@@ -7,6 +7,24 @@ Codex·Claude·팀원이 같이 씁니다. **새 기록은 맨 위에** 더합�
 ```
 
 
+## 2026-11-29 · Claude · taemin (② 파일럿 서버 문항별 task-code 연결)
+- 한 일: 워커가 trial 행에서 `sa_tasks.code` 를 같이 읽어 `execution["task_code"]` 로 넘기고, 운영 설정 서버 인자의 `"{task_code}"`(인자 하나 통째로만)를 그 값으로 바꿈 — `eng_stdio.bind_task_code`, local argv·Docker arguments 둘 다. 자리가 없으면 지금과 같음, 자리가 있는데 코드가 없거나 모양이 이상하면(공백·`-` 시작 등) 시작 안 함. 모델·후보 값은 안 씀. ② 설정 예: `"arguments": ["--task-code", "{task_code}"]` (ENTRYPOINT 가 manifest·data-dir 을 이미 줌). 풀이(attempt)마다 새 컨테이너는 원래 그랬음 → 재시도 카운터 초기화 충족.
+- 검증: `test_eng_stdio.py` DB 왕복(run_once → 서버 argv 에 그 trial 의 문항 코드)·잘못된 코드 거절, `test_eng_docker.py` 같은 설정으로 두 풀이에 다른 코드. 관련 stdio·Docker·worker·serve·practice 시험 통과, Ruff 내 파일 0건(② `test_practice_environment_review.py` import 정렬 1건은 그대로). 추가로 origin/dev 의 ② `Pilot.Dockerfile` 을 임시 폴더에서 빌드해 `DockerStdioConfig`+`{task_code}` 로 띄움: 같은 repo(payment-service)에서 RETRY_TRANSIENT_READ-001 = [실패, 성공, 성공], RETRY_EXHAUSTED_READ-001 = [실패×3], attempt 2 도 처음부터 같은 순서, 남은 컨테이너 0. 확인 스크립트는 세션 임시 폴더(일회성). 커밋 없음. 이어서 origin/dev(minha 4커밋)를 taemin 에 받음(충돌 없음) → 전체 `./scripts/test.ps1` 1773 passed / 1 skipped / 실패 0(740초), Ruff 0건 — 11/28 ② 시험 8건 실패(pack.json 해시)도 풀림.
+- 의문점:
+  - 파일럿 서버는 47문항 밖 코드면 시작을 거절(Unknown pilot task) → 한 실험에 파일럿 밖 문항이 섞이면 그 풀이는 env 오류. 실험 문항을 파일럿 47개로 맞추는 건 ④ 계획 쪽.
+  - 파일럿 매니페스트 칸은 `server_id·version·fixture_content_hash` 라 `expect_manifest` 도 그 칸으로 쓰면 됨(임의 칸 비교라 코드 변경 없음). 이미지 ID 는 PC마다 다름(내 빌드 `sha256:d2a3…`, ② 기록 `sha256:5644…`).
+  - 실제 워커 설정 파일(servers.json 파일럿판)은 아직 안 만듦 — 이미지 고정 방식 정해지면.
+
+## 2026-11-28 · Claude · taemin (P-03 ② 연습 서버 시작 전 검사)
+- 한 일: `StdioTools`·`DockerServer` 에 `expect_manifest` — 도구 목록·스키마 검사 뒤 `resources/read slotagent://practice/manifest` 를 읽어 기대한 칸(server_id·version·data_version·snapshot_hashes)이 모두 같아야 ready, 아니면 `ToolEnvironmentError`(env_mcp_server_down, 계약 오류 코드 그대로)로 풀이를 시작하지 않음. 워커 설정(servers.json kind=docker)에 칸 하나 더 — `load_stdio` 그대로 읽음. 설정 안 하면 지금과 같음.
+- 검증: `test_eng_stdio.py` 매니페스트 일치·불일치 4종(해시·버전·칸 없음·자원 없음)·잘못된 기대값, `test_eng_practice_docker.py` — ② 이미지 `slotagent-it-ops-practice:0.1.1` 을 로컬 빌드해 실제 Docker 로 ② servers.json 기대값 통과 + 데이터 버전·해시 틀리면 거절(이미지 없으면 skip). 관련 stdio·Docker 시험 통과. 커밋 없음.
+- 안 한 일 / 의문점:
+  - **`sa_env_checks` 기록 안 함** — 표가 팩 버전 단위(풀이 칸 없음)이고 `checked_by` 는 사람, `kind` 에 시작 검사 종류가 없음. 또 `packs/loader.py` 잠금 관문이 (kind, target) 최신 행을 보므로 풀이마다 tool_shape/pack 행을 쓰면 사람이 통과시킨 기록을 덮어 팩 잠금을 막음. `detail` 모양은 ② 계약. 풀이별 결과는 지금 trial 오류로만 남음 → 기록 위치(새 kind+0006, 또는 trace span) ①② 결정 필요.
+  - 로컬 빌드 이미지 ID(`sha256:519c…`)가 ② servers.json 의 ID(`sha256:4630…`)와 다름 — ② README 가 말한 재빌드 불일치. 실제 실험 전 이미지 고정 방식(레지스트리 게시) 필요.
+  - ② 서버는 조회 그룹 8유형만. 나머지 42유형 서버는 ② 몫이라 엔진 쪽은 같은 방식으로 붙이기만 하면 됨.
+  - Ruff 1건: ② `tests/test_practice_environment_review.py` import 정렬(내 파일 아님, 안 고침).
+  - 전체 `./scripts/test.ps1`: 1668 passed / 8 failed / 1 skipped. 실패 8건은 모두 ② 시험(`test_pack_next_steps`·`test_practice_environment_review`·`test_role2_policy`)으로 `pack.json` sha256 이 ② 기록값(`724a…`)과 달라서(`736f…`) — 내 변경을 뺀 HEAD 에서도 같은 실패. ② 확인 필요.
+
 ## 2026-11-27 · Claude · taemin (화면 /live — 등록부터 초안까지 실제 API)
 - 한 일: 체험 등록 화면은 도구를 {서비스, 연결 방식}만 받아 agent_spec 계약으로 못 보내므로, 따로 `/live` 화면(`components/live-setup.tsx`, `app/live/page.tsx`)을 둠 — 계약 모양 JSON 을 붙여 넣어 `POST /api/agents` → 자리 고르기 → `POST /api/slots/{id}/candidates`(최대 2개) → 평가팩 번호로 `plan-proposal`(유형·문항·반복·풀이 수·warnings 표시) → `POST /api/experiments` → `/?experiment=번호`. `api.ts` 에 호출 4개. `?experiment=번호` 로 열면 바로 진행 단계(3)가 보이게 바꿈(전에는 홈부터 단계를 눌러야 했음). 체험 화면은 그대로.
 - 확인: 임시 DB + 실제 it_ops v0.1 팩 + API(8000) + `next start`(3001)로 브라우저에서 끝까지 — 실험 #2 초안 저장, 진행 화면 0/276·running·0원(워커 안 띄움, 유료 호출 없음). 거절도 화면에 그대로 나옴: capabilities 없는 후보 → "후보 B 범위 확인이 필요합니다"(④ P-01). `npm run typecheck`, `npm run test:e2e` 10건 통과. 스크립트 `D:\final_test\live_setup\serve_setup.py`. 커밋 없음.

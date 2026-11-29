@@ -61,7 +61,7 @@ def run_trial(
         )
         with conn.cursor(row_factory=dict_row) as cur:
             row = cur.execute(
-                """SELECT t.*, ec.config_snapshot, ec.config_hash, k.prompt, k.seed, k.confirmation, k.write_scenario, e.prereg, e.status AS exp_status
+                """SELECT t.*, ec.config_snapshot, ec.config_hash, k.code AS task_code, k.prompt, k.seed, k.confirmation, k.write_scenario, e.prereg, e.status AS exp_status
                    FROM sa_trials t JOIN sa_experiment_candidates ec USING (experiment_candidate_id)
                    JOIN sa_tasks k USING (task_id) JOIN sa_experiments e ON e.experiment_id=t.experiment_id
                    WHERE t.trial_id=%s FOR UPDATE OF t""",
@@ -174,6 +174,7 @@ def _execute_trial(conn, row, snap, price_id, price, deps, job, stdio=None, canc
                 "attempt": row[col("trials", "attempt")],
                 "job_id": job[col("jobs", "id")] if job else None,
                 "lease_attempt": job[col("jobs", "attempts")] if job else None,
+                "task_code": row["task_code"],
             }
             call_tool = stack.enter_context(
                 stdio.open(snap, cancel_signals=(deps.cancelled, *cancel_signals), execution=execution)

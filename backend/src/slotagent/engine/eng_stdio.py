@@ -2,6 +2,7 @@
 
 명령은 신뢰한 호출자가 argv로 명시하며 스냅샷·모델 출력에서 명령을 만들지 않습니다.
 MCP 2025-11-25의 initialize/tools/list/tools/call과 TextContent만 지원합니다.
+시작 전 검사(P-03): expect_manifest 가 있으면 resources/read 로 연습 서버 매니페스트를 읽어 버전·데이터 해시를 맞춰 봅니다.
 stdio: https://modelcontextprotocol.io/specification/2025-11-25/basic/transports
 연결 자체의 재시도는 없고 실패한 세션은 다시 사용할 수 없습니다.
 """
@@ -13,6 +14,7 @@ import ctypes
 import json
 import math
 import os
+import re
 import signal
 import subprocess
 import time
@@ -30,6 +32,7 @@ VERSION = "2025-11-25"
 MAX_MESSAGE = 1024 * 1024
 MAX_MESSAGES = 128
 TREE_WAIT_SEC = 2.0
+MANIFEST_URI = "slotagent://practice/manifest"  # ② 연습 서버가 내는 매니페스트 자원
 
 
 class _BasicLimits(ctypes.Structure):
@@ -188,6 +191,19 @@ class _WindowsJob:
             self.handle = None
 
 
+TASK_CODE = "{task_code}"  # 운영 설정 인자 자리. 워커가 DB 문항 코드(sa_tasks.code)로 채웁니다.
+
+
+def bind_task_code(argv, execution):
+    """argv 의 {task_code} 인자를 현재 풀이의 문항 코드로 바꿉니다. 모델·후보가 준 값은 쓰지 않습니다."""
+    if TASK_CODE not in argv:
+        return tuple(argv)
+    code = (execution or {}).get("task_code")
+    if not isinstance(code, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}", code):
+        raise ValueError("문항별 서버 인자에 넣을 문항 코드가 없습니다.")
+    return tuple(code if arg == TASK_CODE else arg for arg in argv)
+
+
 def _duration(value):
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value <= 0:
         raise ValueError("제한 시간은 유한한 양수여야 합니다.")
@@ -210,7 +226,11 @@ class StdioTools:
         startup_timeout_sec=None,
         cancelled: Callable[[], bool] = lambda: False,
         cancel_signals=(),
+        expect_manifest=None,
     ):
+        if expect_manifest is not None and (not isinstance(expect_manifest, dict) or not expect_manifest):
+            raise ValueError("expect_manifest 는 비지 않은 객체여야 합니다.")
+        self.expect_manifest = copy.deepcopy(expect_manifest)
         if (
             not isinstance(command, (list, tuple))
             or not command
@@ -349,6 +369,8 @@ class StdioTools:
                     for name, tool in self.tools.items()
                 ):
                     raise ToolEnvironmentError()
+                if self.expect_manifest is not None:
+                    self._check_manifest(deadline)
                 self._transition("ready")
                 self.request_sent.clear()
             except OSError:
@@ -359,6 +381,19 @@ class StdioTools:
                 raise
         finally:
             self._lock.release()
+
+    def _check_manifest(self, deadline):
+        """서버 매니페스트에서 기대한 칸이 모두 같아야 시작합니다. 안 맞으면 실행하지 않습니다."""
+        read = self._rpc("resources/read", {"uri": MANIFEST_URI}, deadline)
+        contents = read.get("contents")
+        if not isinstance(contents, list) or len(contents) != 1 or not isinstance(contents[0], dict):
+            raise ToolEnvironmentError()
+        try:
+            actual = json.loads(contents[0].get("text"))
+        except (TypeError, ValueError):
+            raise ToolEnvironmentError() from None
+        if not isinstance(actual, dict) or any(actual.get(k) != v for k, v in self.expect_manifest.items()):
+            raise ToolEnvironmentError()
 
     def __call__(self, name, arguments, timeout_sec):
         seconds = min(_duration(timeout_sec), self.timeout_sec)
@@ -559,7 +594,7 @@ class LocalStdioConfig:
             for name, tools in grouped.items():
                 client = stack.enter_context(
                     StdioTools(
-                        self.commands[name],
+                        bind_task_code(self.commands[name], execution),
                         tools,
                         timeout_sec=self.timeout_sec,
                         startup_timeout_sec=self.startup_timeout_sec,
