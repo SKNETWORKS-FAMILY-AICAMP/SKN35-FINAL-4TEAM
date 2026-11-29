@@ -14,6 +14,7 @@ import json
 from psycopg.rows import dict_row
 
 from slotagent.common.llm import ModelError, Price
+from slotagent.grading.eng_rules import single_fence
 
 MAX_DESCRIPTION = 1000
 RESULT_PREVIEW = 300
@@ -21,6 +22,8 @@ RESULT_PREVIEW = 300
 SYSTEM = (
     "너는 에이전트 도구 설명을 고치는 도우미다. 실패한 풀이 기록을 보고, 모델이 도구를 더 잘 고르고 쓰도록 "
     "도구 description 만 고쳐라. 도구 이름·인자는 바꿀 수 없다. 특정 문항의 정답이나 값을 설명에 넣지 마라. "
+    "기존 설명에 있는 사실(데이터 범위, 필드, 필터·정렬 지원 여부, 번호 형식)은 빼지 말고 그대로 두거나 더 분명히 하라. "
+    "실패와 관계없는 도구는 답에 넣지 마라. "
     '{"descriptions": {"<도구 이름>": "<새 설명>"}, "reason": "..."} JSON 객체 하나만 답하라.'
 )
 
@@ -37,7 +40,7 @@ def failure_digest(conn, grading_run_id: int, label: str, *, limit: int = 20) ->
         if candidate is None:
             raise ValueError("채점 실행이나 후보가 없습니다.")
         trials = cur.execute(
-            """SELECT t.trial_id, k.prompt, t.final_answer, t.run_outcome
+            """SELECT t.trial_id, t.attempt, k.prompt, t.final_answer, t.run_outcome, t.outcome_reason
                FROM sa_trial_grades g JOIN sa_trials t USING(trial_id)
                JOIN sa_experiment_candidates ec USING(experiment_candidate_id)
                JOIN sa_tasks k ON k.task_id=t.task_id JOIN sa_templates tp ON tp.template_id=k.template_id
@@ -48,11 +51,13 @@ def failure_digest(conn, grading_run_id: int, label: str, *, limit: int = 20) ->
         failures = []
         for t in trials:
             spans = cur.execute(
-                "SELECT name, tool_args, tool_result, error FROM sa_spans WHERE trial_id=%s AND kind='tool' ORDER BY seq",
-                (t["trial_id"],),
+                # 채점한 시도의 기록만 (load_trace 와 같음). 이전 attempt 의 부분 기록은 섞지 않습니다 (Codex 11/29 F1).
+                """SELECT name, tool_args, tool_result, error FROM sa_spans
+                   WHERE trial_id=%s AND attempt=%s AND kind='tool' ORDER BY seq""",
+                (t["trial_id"], t["attempt"]),
             ).fetchall()
             failed = cur.execute(
-                """SELECT c.kind, c.spec->>'key' AS key FROM sa_condition_results r
+                """SELECT c.kind, c.spec->>'key' AS key, r.evidence->'found' AS found FROM sa_condition_results r
                    JOIN sa_answer_conditions c USING(answer_condition_id)
                    WHERE r.grading_run_id=%s AND r.trial_id=%s AND r.passed IS FALSE ORDER BY c.seq""",
                 (grading_run_id, t["trial_id"]),
@@ -61,9 +66,12 @@ def failure_digest(conn, grading_run_id: int, label: str, *, limit: int = 20) ->
                 "prompt": t["prompt"],
                 "final_answer": t["final_answer"],
                 "outcome": t["run_outcome"],
+                "outcome_reason": t["outcome_reason"],
                 "tool_calls": [{"name": s["name"], "args": s["tool_args"], "error": s["error"],
                                 "result": (s["tool_result"] or "")[:RESULT_PREVIEW]} for s in spans],
-                "failed_conditions": [{"kind": f["kind"], "key": f["key"]} for f in failed],
+                # 실패 조건만 읽습니다. found 는 실패에서 모델 답·기록에서 찾은 값입니다 (성공한 link 는 기대 토큰을
+                # 복사하므로 성공 조건은 넣지 않습니다, Codex 11/29).
+                "failed_conditions": [{"kind": f["kind"], "key": f["key"], "found": f["found"]} for f in failed],
             })
     tools = [{"name": t["name"], "description": t["description"], "parameters": t["parameters"]}
              for t in candidate["config_snapshot"]["tools"]]
@@ -71,22 +79,26 @@ def failure_digest(conn, grading_run_id: int, label: str, *, limit: int = 20) ->
 
 
 def propose(model, *, provider: str, model_name: str, digest: dict, price: Price | None = None) -> dict:
-    """모델에게 고친 설명을 받습니다. 형식이 틀리면 빈 제안을 돌려줍니다 (사람이 다시 요청)."""
+    """모델에게 고친 설명을 받습니다. 형식이 틀리면 빈 제안을 돌려줍니다. raw 는 사람이 검토할 원문입니다."""
     reply = model.chat(
         provider=provider, model=model_name,
         messages=[{"role": "system", "content": SYSTEM},
                   {"role": "user", "content": json.dumps(digest, ensure_ascii=False, default=str)}],
-        tools=[], temperature=0, seed=0, max_tokens=4000, max_api_retries=2, timeout_sec=120, price=price or Price(),
+        tools=[], temperature=0, seed=0, max_tokens=16000, max_api_retries=2, timeout_sec=300, price=price or Price(),
     )
     if not isinstance(reply.text, str):
         raise ModelError("bad_reply")
+    empty = {"descriptions": {}, "reason": "", "raw": reply.text}
+    count, inner = single_fence(reply.text)  # 채점이 아니라 초안 받기라 코드 블록 하나는 받아 줍니다.
+    if count and inner is None:
+        return empty  # 블록이 둘 이상이거나 json 이 아닌 블록 (Codex 11/29 F3)
     try:
-        out = json.loads(reply.text)
+        out = json.loads(inner if inner is not None else reply.text)
     except ValueError:
-        return {"descriptions": {}, "reason": ""}
+        return empty
     if not isinstance(out, dict) or not isinstance(out.get("descriptions"), dict):
-        return {"descriptions": {}, "reason": ""}
-    return {"descriptions": out["descriptions"], "reason": str(out.get("reason", ""))}
+        return empty
+    return {"descriptions": out["descriptions"], "reason": str(out.get("reason", "")), "raw": reply.text}
 
 
 def apply_proposal(component: dict, descriptions: dict) -> dict:

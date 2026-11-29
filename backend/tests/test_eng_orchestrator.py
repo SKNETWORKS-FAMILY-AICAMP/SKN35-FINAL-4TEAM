@@ -240,6 +240,37 @@ def test_llm_brain_filters_model_output():
     assert brain.pick({}, []) == {"candidate_ids": [], "reason": ""}  # JSON 아님 → 빈 선택 → 그래프가 blocked
     assert brain.explain({}, {"analysis_id": 7}) == "나쁘지 않습니다"
     assert all(r["tools"] == [] and r["temperature"] == 0 for r in model.requests)
+    assert all(type(r["max_tokens"]) is int for r in model.requests)  # Anthropic 은 필수
+
+
+def test_llm_brain_works_with_anthropic_adapter():
+    # 실제 어댑터 경로: max_tokens 없이는 Anthropic 호출이 ValueError 였음 (11/29).
+    from types import SimpleNamespace
+
+    from slotagent.common.llm import ProviderModel
+
+    class Client:
+        def __init__(self):
+            self.requests = []
+
+        def with_options(self, **_):
+            return self
+
+        @property
+        def messages(self):
+            return self
+
+        def create(self, **request):
+            self.requests.append(request)
+            return SimpleNamespace(
+                usage=SimpleNamespace(input_tokens=5, output_tokens=3), model="claude-x", stop_reason="end_turn",
+                content=[SimpleNamespace(type="thinking"), SimpleNamespace(type="text", text='{"focus": ["cost"]}')],
+            )
+
+    client = Client()
+    brain = LLMBrain(ProviderModel({"anthropic": client}), "anthropic", "claude-x")
+    assert brain.goal("비용") == {"focus": ["cost"], "text": "비용"}
+    assert client.requests[0]["max_tokens"] == 4000 and "temperature" not in client.requests[0]
 
 
 @pytest.mark.parametrize("ids", [[2, 3], [1, 4], [1, 99], [1, 2, 3, 2], [1]])
@@ -449,3 +480,13 @@ def test_step_writes_checkpoint_synchronously():
 
     runtime.step(Spy(), None, "t")
     assert seen == {"durability": "sync"}
+
+
+@pytest.mark.parametrize("text", ["", "   \n"])
+def test_llm_brain_empty_reply_is_model_error(text):
+    # 생각 블록만 온 응답 = 빈 글. 그래프의 ModelError 처리로 blocked 가 되게 합니다 (Codex F2).
+    from slotagent.common.llm import ModelError
+
+    for call in (lambda b: b.goal("비용"), lambda b: b.pick({}, []), lambda b: b.explain({}, {})):
+        with pytest.raises(ModelError):
+            call(LLMBrain(FakeModel([Reply(text=text)]), "openai", "fake"))

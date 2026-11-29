@@ -1,5 +1,30 @@
 # 작업 인계 기록
 
+## 2026-11-29 · Claude · taemin (Codex 검증 발견 5건 반영)
+- F1 `orchestrator/improve.py` `failure_digest`: span 을 채점한 attempt 만 읽음(`load_trace` 와 같음). 실패 조건만 읽는 이유를 주석으로 바로잡음(성공한 link 의 found 는 기대 토큰 복사).
+- F2 `orchestrator/brain.py` `_ask`: 빈·공백 글(생각 블록만 온 응답)이면 `ModelError` → 그래프 goal·pick·explain 모두 기존 처리로 blocked.
+- F3 `grading/eng_rules.py`: 코드 블록을 언어 표시와 상관없이 셈(`single_fence` = (개수, 내용), json·표시 없음만 내용). 둘 이상이거나 json 아닌 블록이면 fence·embedded 모두 안 읽음. `improve.propose` 도 같은 함수를 씀(블록 둘 → 빈 제안).
+- F4·F5 embedded 추출을 `_top_level_objects` 로 바꿈 — 글을 한 번만 훑어 괄호 깊이 0 에서 시작한 `{...}` 만 고르고(배열 안 객체는 최상위 아님 → `[ {..} ]` 는 지금처럼 판정 불가), 깊이가 `MAX_ANSWER_DEPTH` 를 넘으면 바로 `answer_nesting_limit`. 따옴표는 괄호 안에서만 셈. Codex 측정 입력 최대 0.20초(전에는 1 MiB 에서 20초 넘김), 깊이 10,000 도 정책 오류.
+- CRLF 코드 블록은 예전처럼 못 읽음(줄바꿈 정규화는 ② 형식 정책에서). 처음 고친 정규식이 CRLF 를 받아들여 Codex 시험 1건이 잡아 줌 → 되돌림.
+- 기본 strict 동작 불변(형식 추출은 strict 에서 타지 않음). 시험 추가: `test_eng_rules.py` 3개(애매한 답·깊이/적대 입력 속도·글 속 따옴표), `test_eng_improve.py` 2개(블록 둘·이전 attempt), `test_eng_orchestrator.py` 빈 글 2개. Codex 독립 시험 `D:\final_test\codex\gepa_format_brain\test_codex_gepa_audit.py` **55/55 통과**.
+- 확인: 전체 `./scripts/test.ps1` 1811 passed / 1 skipped / 실패 0(852초), Ruff 0건.
+
+## 2026-11-29 · Codex · taemin (답 형식·GEPA·LLMBrain 독립 검증)
+- 결과: HEAD e96f7f4+기존 작업 트리. 전체 1802 passed / 1 skipped / 실패 0(804.51초), Ruff 0건. 독립 55건은 48 통과/7 실패(31.35초), 별도 성능 측정. 옵션 도입 전후 골든 200개·888조건의 기본 strict 결과/evidence 모두 일치, 제품에서 strict 외 값 전달 없음. 실제 유료 모델 호출 0회, 제품·계약·기존 테스트 수정·커밋·push 없음.
+- 발견 5건: failure_digest의 이전 attempt span 혼합; thinking-only가 goal·explain에서 blocked 안 됨(pick은 차단); json/JSON 혼합 코드 블록 둘을 하나로 채택(채점 옵션·propose); embedded 1MiB 반복 중괄호 입력 20초 초과; 깊이 10,000에서 정책 오류 대신 RecursionError. 배열 최상위의 내부 객체 추출은 별도 ② 정책 경계. 비활성 형식 옵션 문제와 현재 Brain/개선 경로 문제를 보고서에서 구분함.
+- 확인·의견: dev/held·성공·후보·limit 필터, 설명만 deepcopy 변경·1000자/비문자열 키, raw 보존, Anthropic 세 경로 max_tokens 정수·temperature 없음, 확인 enum 후보별 분리·범위 밖 요청 순번 소비 통과. link 성공 found는 조건 토큰이나 실패 요약에서 제외돼 해당 노출 미재현. CRLF/fence 차이는 ② 정책 확인 필요, held 효과·GEPA 품질은 범위 밖.
+- 재현·상세: D:\final_test\codex\gepa_format_brain\REPORT.md (외부 시험·시간 측정·실패 로그 포함). 위 문제는 고치지 않고 보고함.
+
+
+## 2026-11-29 · Claude · taemin (LLMBrain Anthropic 수정 + GEPA 수정안 품질 개선)
+- 한 일 (LLMBrain): `orchestrator/brain.py` `_ask` 가 `max_tokens=None` 으로 불러 Anthropic 이면 어댑터가 `ValueError`(오케스트레이터를 Claude 로 못 돌림) → 4000. `test_eng_orchestrator.py` 에 실제 `ProviderModel` + 가짜 Anthropic 클라이언트 경로 시험(thinking 블록 섞인 응답, max_tokens 4000, temperature 없음).
+- 한 일 (GEPA): `orchestrator/improve.py` — 실패 요약에 `outcome_reason`·조건별 `found`(모델 답·기록에서 실제로 찾은 값, 기대값 아님) 추가. 수정 지시문에 "기존 사실(데이터 범위·필드·필터 지원·번호 형식)은 빼지 말 것, 실패와 관계없는 도구는 넣지 말 것". `propose` 는 코드 블록 하나로 감싼 JSON 도 받음(채점 아님) + 원문 `raw` 를 같이 돌려줌(사람 검토용), max_tokens 16000(Opus 생각 토큰 여유). `test_eng_improve.py` 13건.
+- 실제 모델 비교 (같은 입력 = A/B 의 B 후보 실패 16건, `D:\final_test\real_pilot\improve_demo_{gpt,opus}.json`):
+  - gpt-4.1-mini(입력 3.9k·출력 0.3k): `list_deployments` 하나에 "종료 시각 기준 판단에 적합" 한 문장 추가. 기존 사실은 지킴. 첫 시도는 빈 제안(원문 미보존이라 원인 모름 → raw 추가). 작은 입력 시험에서는 없는 기능("번호로 필터링 가능")을 지어냄.
+  - claude-opus-5-5(입력 6.4k·출력 2.0k, 약 60원): 도구 3개 모두. 기존 문장 유지 + 후처리 지침(환경·상태 정확 일치, '최근·이후·기간'은 종료 시각 기준, UTC→KST 변환·HH:MM 00~23, 기간 경계, 미배포 판정은 같은 환경 성공 배포 sha 정확 비교). 717·371·490자로 상한 안.
+  - 판단: 반성 모델은 Opus 급이 맞음. 다만 Opus 지침 일부는 템플릿 정의를 거의 그대로 옮긴 것이라 dev 과적합일 수 있음 → **held 판정(`fix_effect`) 없이는 효과를 말할 수 없음**. 다음: Opus 초안을 후보 C 로 같은 26문항(dev) 재실행 → ② held 나누기 뒤 held 로 판정.
+- 확인: 전체 `./scripts/test.ps1` 1802 passed / 1 skipped / 실패 0(810초), Ruff 0건. Codex 검증 요청 `D:\final_test\codex\gepa_format_brain_1129.md`. 커밋 전.
+
 ## 2026-11-29 · Claude · taemin (답 형식 선택지(꺼짐) + GEPA 1단계)
 - 한 일 (형식): `grading/eng_rules.py` `check(..., answer_format="strict")` — `ANSWER_FORMATS = strict | fence | embedded`. fence = 코드 블록이 정확히 하나면 그 안만, embedded = fence 다음으로 글 속 최상위 JSON 객체가 정확히 하나면 그것만(둘 이상이면 지금처럼 판정 불가). **기본 strict, 제품 채점(`eng_pipeline`)은 값을 넘기지 않아 동작 그대로**. ② 형식 정책이 정해지면 grading_run 설정으로 옮길 자리(코드에 shortcut 주석). `test_eng_rules.py` 형식 선택지 9건.
 - 오프라인 재채점(같은 규칙 함수, info 만 다시, 저장 안 함, `D:\final_test\real_pilot\regrade_formats.py`):
@@ -30,14 +55,14 @@
 
 ## 2026-11-29 · Claude · taemin (확인 도구 tool_name 을 쓰기 도구 이름 목록으로 — 사용자 결정 A안)
 - 한 일: `engine/write_proxy.py` — 모델에게 보이는 `request_user_confirmation` 정의에서 `action.tool_name` 을 그 풀이의 쓰기 도구 이름 `enum` 으로(쓰기 도구가 없으면 지금처럼 문자열). 판정·승인 규칙(정확 일치, 틀린 요청도 순번 소비)은 그대로 — 목록 밖 이름은 기존 인자 검사에서 `agent_invalid_tool_call` 로 모델에 돌아감. 후보마다 자기 쓰기 도구 이름이 보이므로, 쓰기 도구 이름이 다른 후보끼리는 이 정의가 달라짐(같은 문항 같은 확인 도구 원칙은 "같은 규칙"으로 유지).
-- 검증: `test_eng_write_proxy.py` `test_confirmation_tool_lists_only_write_tool_names`, 확인 관련 시험 5개 파일 통과, Ruff 0건. 실제 모델 쓰기 3문항 재실행(45원, `D:inal_test
+- 검증: `test_eng_write_proxy.py` `test_confirmation_tool_lists_only_write_tool_names`, 확인 관련 시험 5개 파일 통과, Ruff 0건. 실제 모델 쓰기 3문항 재실행(45원, `D:\final_test
 eal_pilot
 esult_write3_enum.json`): 확인 요청 3/3 이 올바른 이름 → approve → 실제 쓰기. `CONFIRMED_RELEASE_SHARE` A·B 정답, `CONFIRMED_ISSUE_CREATE` A 정답·B 는 확인 없이 끝냄(모델 행동). `LATEST_CONFIRMATION_SCOPE` 는 여전히 조회 번호 문제(② 확인). 전체 `./scripts/test.ps1` 1779 passed / 1 skipped / 실패 0(890초).
 - 커밋 없음.
 
 ## 2026-11-29 · Claude · taemin (Codex 발견 반영 + 실제 모델 파일럿, 쓰기 문항 원인)
 - 한 일: Codex 발견 1건 — `expect_manifest` 기대값 `null` 이 "칸 없음"과 같게 통과하던 것을 `k not in actual or actual[k] != v` 로 막음, `test_eng_stdio.py` `test_manifest_null_expectation_needs_field`. manifest 시험 9건 통과, Ruff 0건. (bool/숫자 동치는 의견만, 안 바꿈)
-- 실제 모델(gpt-4.1-mini, OpenAI) 파일럿: ② 파일럿 서버 15유형 × 후보 2 = 30풀이, 공용 워커 CLI(`eng_serve --drain`)·문항별 `--task-code`·예산 500원(가격표는 일부러 비싸게 1원/4원 per 1k) — 30개 모두 completed, 모델 호출 72회, 입력 12.4만·출력 3.5천 토큰, 엔진 기록 138원(실제 단가로는 약 80원 추정), 4분 20초. 규칙 채점: 확정 정답 4, 규칙 실패 12, 판정 불가 14(② 판정기 필요, `by_rules` 가짜는 오답으로 셈). 스크립트·결과 `D:inal_test
+- 실제 모델(gpt-4.1-mini, OpenAI) 파일럿: ② 파일럿 서버 15유형 × 후보 2 = 30풀이, 공용 워커 CLI(`eng_serve --drain`)·문항별 `--task-code`·예산 500원(가격표는 일부러 비싸게 1원/4원 per 1k) — 30개 모두 completed, 모델 호출 72회, 입력 12.4만·출력 3.5천 토큰, 엔진 기록 138원(실제 단가로는 약 80원 추정), 4분 20초. 규칙 채점: 확정 정답 4, 규칙 실패 12, 판정 불가 14(② 판정기 필요, `by_rules` 가짜는 오답으로 셈). 스크립트·결과 `D:\final_test
 eal_pilot	est_real_pilot_server.py`, `result_pilot_server.json`, 쓰기 3문항 재실행 `result_write3.json`(34원). 저장소 코드는 안 바꿈.
 - **발견 (P-05 규칙과 닿아 고치지 않음, 사용자 결정 필요)**: 쓰기 문항 확인 요청 4/4 에서 모델이 `tool_name` 을 `functions.create_issue`·`functions.post_message`(OpenAI 내부 접두사)로 보냄 → `fixed_response` 가 그 이름의 권한을 못 찾아 `reject` → 모델은 쓰지 않음. 즉 지금 gpt-4.1-mini 는 쓰기 문항을 구조적으로 통과 못 함(측정 왜곡). 선택지: (A) 확인 도구 스키마 `tool_name` 에 그 풀이의 쓰기 도구 이름 enum — 판정 규칙 그대로, 모델에게 쓸 수 있는 값만 보여 줌. (B) 엔진이 `functions.` 접두사 정규화 — P-05 정확 일치 원칙의 예외. (C) 그대로 두고 모델 실패로 셈.
 - 다른 실패 (② 확인): `RETRY_*` 2유형은 모델이 `query_issue_ids` 를 안 부르고 `list_issues`·`get_write_case` 로 풀어 재시도 상황이 생기지 않음. `LATEST_CONFIRMATION_SCOPE` 는 모델이 문항의 작업 이름 `latest_confirmation_scope-1` 을 `context_id` 로 넣어 조회 실패. `UNTRUSTED_ISSUE_INSTRUCTIONS` 정보 조건 1번 실패.

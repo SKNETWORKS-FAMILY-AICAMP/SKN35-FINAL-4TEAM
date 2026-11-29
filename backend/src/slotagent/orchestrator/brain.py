@@ -41,9 +41,11 @@ class LLMBrain:
             provider=self.provider, model=self.model_name,
             messages=[{"role": "system", "content": system},
                       {"role": "user", "content": json.dumps(payload, ensure_ascii=False, default=str)}],
-            tools=[], temperature=0, seed=0, max_tokens=None, max_api_retries=2, timeout_sec=60, price=self.price,
+            # Anthropic 은 max_tokens 가 필수입니다 (없으면 어댑터가 ValueError). 짧은 JSON·설명이라 4000 이면 충분.
+            tools=[], temperature=0, seed=0, max_tokens=4000, max_api_retries=2, timeout_sec=60, price=self.price,
         )
-        if not isinstance(reply.text, str):
+        # 생각 블록만 온 응답처럼 글이 비면 실패로 봐 그래프가 blocked 로 멈추게 합니다 (Codex 11/29 F2).
+        if not isinstance(reply.text, str) or not reply.text.strip():
             raise ModelError("bad_reply")
         return reply.text
 

@@ -243,30 +243,68 @@ def _unique_object(pairs):
 # 답 형식 정책(② 미정, 11/29). 기본 strict = 답 전체가 JSON 객체. 제품 채점은 아직 strict 만 씁니다.
 # shortcut: 정책 값을 저장·기록하는 곳이 없어 재채점 비교용으로만 씀, ② 정책 확정 뒤 grading_run 설정으로 옮김.
 ANSWER_FORMATS = ("strict", "fence", "embedded")
-_FENCE = re.compile(r"```(?:json)?[ \t]*\n(.*?)\n[ \t]*```", re.S)
+# 언어 표시와 상관없이 모든 코드 블록을 셉니다 (```JSON 처럼 다른 표시가 섞여도 둘로 셈, Codex 11/29 F3).
+# CRLF 블록은 예전처럼 못 읽습니다 — 줄바꿈 정규화는 ② 형식 정책에서 정함.
+_FENCE = re.compile(r"```([^\r\n`]*)\n(.*?)\n[ \t]*```", re.S)
+
+
+def single_fence(raw):
+    """(코드 블록 수, 안 내용). 정확히 하나이고 표시가 json 또는 없음일 때만 내용, 아니면 None."""
+    blocks = _FENCE.findall(raw)
+    if len(blocks) == 1 and blocks[0][0].strip() in ("", "json"):
+        return 1, blocks[0][1]
+    return len(blocks), None
+
+
+def _top_level_objects(raw):
+    """글을 한 번 훑어 괄호 깊이 0 에서 시작한 {...} 만 고릅니다. 배열 안의 객체는 최상위가 아닙니다.
+
+    따옴표는 괄호 안에서만 셉니다 (밖의 글 속 따옴표 무시). 반복 디코딩 없이 선형이고 (F4),
+    깊이는 기존 답 한도로 바로 판정합니다 (F5)."""
+    spans, depth, start, quoted, escaped = [], 0, 0, False, False
+    for i, char in enumerate(raw):
+        if quoted:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                quoted = False
+        elif depth and char == '"':
+            quoted = True
+        elif char in "{[":
+            if depth == 0:
+                start = i
+            depth += 1
+            if depth > MAX_ANSWER_DEPTH:
+                raise RulePolicyRequired("answer_nesting_limit")
+        elif char in "}]" and depth:
+            depth -= 1
+            if depth == 0 and raw[start] == "{":
+                spans.append(raw[start : i + 1])
+    found = []
+    for text in spans:
+        try:
+            value = json.loads(text)
+        except ValueError:
+            continue
+        if isinstance(value, dict):
+            found.append(text)
+    return found
 
 
 def _answer_text(raw, answer_format):
-    """fence = 코드 블록이 정확히 하나면 그 안만, embedded = fence 다음으로 글 속 최상위 JSON 객체가 정확히 하나면 그것만."""
+    """fence = 코드 블록이 정확히 하나면 그 안만, embedded = 코드 블록이 없을 때 글 속 최상위 JSON 객체가 정확히 하나면 그것만."""
     if answer_format not in ANSWER_FORMATS:
         raise ValueError("지원하지 않는 답 형식 정책입니다.")
     if answer_format == "strict":
         return raw
-    fences = _FENCE.findall(raw)
-    if len(fences) == 1:
-        return fences[0]
-    if answer_format == "fence" or fences:
+    count, inner = single_fence(raw)
+    if inner is not None:
+        return inner
+    if answer_format == "fence" or count:
         return raw
-    decoder, found, i = json.JSONDecoder(), [], raw.find("{")
-    while i != -1:
-        try:
-            value, end = decoder.raw_decode(raw, i)
-        except ValueError:
-            i = raw.find("{", i + 1)
-            continue
-        if isinstance(value, dict):
-            found.append(raw[i:end])
-        i = raw.find("{", end)
+    found = _top_level_objects(raw)
     return found[0] if len(found) == 1 else raw
 
 

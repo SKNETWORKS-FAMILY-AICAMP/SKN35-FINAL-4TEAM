@@ -32,7 +32,8 @@ def test_digest_has_failures_without_expected_values(engine_db, failed_run):
         digest = improve.failure_digest(conn, run_id, "A")
     assert len(digest["failures"]) == len(goldens)
     assert all(f["failed_conditions"] for f in digest["failures"])
-    assert all(set(c) == {"kind", "key"} for f in digest["failures"] for c in f["failed_conditions"])
+    assert all(set(c) == {"kind", "key", "found"} for f in digest["failures"] for c in f["failed_conditions"])
+    assert all("outcome_reason" in f for f in digest["failures"])
     assert "expected" not in json.dumps(digest, ensure_ascii=False)  # dev 정답이 모델에 가지 않음
     assert {t["name"] for t in digest["tools"]} >= names_used(goldens)
 
@@ -78,7 +79,15 @@ def test_propose_and_apply_only_change_descriptions(engine_db, failed_run):
 @pytest.mark.parametrize("text", ["설명 아님", "[]", '{"descriptions": []}'])
 def test_bad_model_reply_is_empty_proposal(text):
     model = FakeModel([Reply(text=text, in_tokens=1, out_tokens=1)])
-    assert improve.propose(model, provider="openai", model_name="m", digest={}) == {"descriptions": {}, "reason": ""}
+    out = improve.propose(model, provider="openai", model_name="m", digest={})
+    assert out == {"descriptions": {}, "reason": "", "raw": text}  # 원문은 사람이 볼 수 있게 남김
+
+
+def test_single_fenced_reply_is_read():
+    text = '```json\n{"descriptions": {"list_issues": "이슈 조회"}, "reason": "r"}\n```'
+    model = FakeModel([Reply(text=text, in_tokens=1, out_tokens=1)])
+    out = improve.propose(model, provider="openai", model_name="m", digest={})
+    assert out["descriptions"] == {"list_issues": "이슈 조회"} and out["reason"] == "r"
 
 
 COMPONENT = {"schema_version": 1, "kind": "tool_bundle", "service": "github", "access": "read",
@@ -95,3 +104,29 @@ def test_apply_rejects_bad_proposals(descriptions):
 def test_apply_rejects_other_component_kinds():
     with pytest.raises(ValueError):
         improve.apply_proposal({**COMPONENT, "kind": "custom_tool"}, {"list_issues": "x"})
+
+
+def test_two_fences_with_different_languages_is_empty_proposal():
+    text = '```json\n{"descriptions": {"list_issues": "a"}}\n```\n```JSON\n{"descriptions": {"list_issues": "b"}}\n```'
+    model = FakeModel([Reply(text=text, in_tokens=1, out_tokens=1)])
+    assert improve.propose(model, provider="openai", model_name="m", digest={})["descriptions"] == {}
+
+
+def test_digest_reads_only_the_graded_attempt(engine_db, failed_run):
+    # 이전 attempt 의 부분 기록이 실패 요약에 섞이면 안 됩니다 (Codex F1). 임시 DB 에서만 트리거를 끄고 넣습니다.
+    run_id, _ = failed_run
+    with psycopg.connect(engine_db, autocommit=True) as conn:
+        conn.execute("SET session_replication_role = replica")
+        trial = conn.execute(
+            """SELECT t.trial_id FROM sa_trial_grades g JOIN sa_trials t USING(trial_id)
+               JOIN sa_experiment_candidates ec USING(experiment_candidate_id)
+               WHERE g.grading_run_id=%s AND ec.label='A' AND g.success IS FALSE LIMIT 1""", (run_id,)).fetchone()[0]
+        conn.execute(
+            """INSERT INTO sa_spans(trial_id, attempt, seq, kind, name, started_at, duration_sec, tool_args, tool_result)
+               SELECT trial_id, attempt + 100, seq, kind, 'OLD_ATTEMPT', started_at, duration_sec, tool_args, 'OLD_RESULT'
+               FROM sa_spans WHERE trial_id=%s AND kind='tool' LIMIT 1""", (trial,))
+        try:
+            digest = improve.failure_digest(conn, run_id, "A")
+        finally:
+            conn.execute("DELETE FROM sa_spans WHERE trial_id=%s AND name='OLD_ATTEMPT'", (trial,))
+    assert "OLD_ATTEMPT" not in json.dumps(digest, ensure_ascii=False)
