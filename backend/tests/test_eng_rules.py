@@ -727,3 +727,34 @@ def test_golden_context_audit():
     after_rows = {(r["task"], r["golden"], r["seq"]): r for r in after["comparisons"]}
     assert all(after_rows[key]["actual"] == "판정 불가" for key in approval)
     assert len(after["mutations"]) > 0 and all(value is False for value in after["mutations"])
+
+
+FENCED = '```json\n{"value": 145}\n```\n설명 글'
+EMBEDDED = '확인 결과입니다. {"value": 145} 입니다.'
+
+
+@pytest.mark.parametrize(
+    "text,fmt,result",
+    [
+        (FENCED, "strict", "answer_not_json_object"),  # 기본값은 지금과 같음
+        (FENCED, "fence", True),
+        (FENCED, "embedded", True),
+        (EMBEDDED, "fence", "answer_not_json_object"),
+        (EMBEDDED, "embedded", True),
+        ('```json\n{"value": 145}\n```\n```json\n{"value": 1}\n```', "embedded", "answer_not_json_object"),  # 코드 블록 둘
+        ('{"value": 145} 또는 {"value": 1}', "embedded", "answer_not_json_object"),  # 객체 둘
+        ('```json\n{"value": 1}\n```', "fence", False),  # 벗긴 뒤에도 값은 그대로 비교
+    ],
+)
+def test_answer_format_option_is_off_by_default(text, fmt, result):
+    # ② 형식 정책 미정(11/29). 비교 재채점용 선택지이고 제품 채점은 strict 만 씁니다.
+    if isinstance(result, bool):
+        assert eng_rules.check("info", info(145, "number"), trace(text), answer_format=fmt)[0] is result
+    else:
+        with pytest.raises(eng_rules.RulePolicyRequired, match=result):
+            eng_rules.check("info", info(145, "number"), trace(text), answer_format=fmt)
+
+
+def test_unknown_answer_format_rejected():
+    with pytest.raises(ValueError):
+        eng_rules.check("info", info(145, "number"), trace('{"value": 145}'), answer_format="loose")

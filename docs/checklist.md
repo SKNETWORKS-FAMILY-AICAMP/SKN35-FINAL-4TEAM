@@ -85,6 +85,7 @@
 - [ ] 오케스트레이터 (LangGraph: 후보 찾기 → 설계 → 승인 → 감시 → 추천)
   - [x] 설계 `docs/eng_orchestrator_design_1127.md`, 1차 그래프·승인·Postgres 체크포인트·구동기를 가짜 Backend 로 (`orchestrator/`, `tests/test_eng_orchestrator.py`), 실제 run·status·plan-proposal HTTP 연결 (`orchestrator/http.py`) (11/27). `final_analysis_id`·`complete_analysis_ids` 분리(게이트도 사용) (11/27). 최종 결과 HTTP 읽는 길(계약), 초안 저장 중복 방지 키(계약), 후보 목록 API 남음
 - [ ] 진단·개선 (GEPA) → 고친 후보를 held 문항으로 재판정 🔗 ← ② dev/held 나누기
+  - [x] 1단계: dev 실패 기록 → 도구 설명만 고친 후보 초안 (`orchestrator/improve.py`, 등록·held 판정 전, 11/29)
 - [ ] 시연·README
 
 ## 3. ② 평가팩 + LLM 판정·결과 분류

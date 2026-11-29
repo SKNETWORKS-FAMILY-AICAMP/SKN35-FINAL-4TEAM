@@ -1,5 +1,25 @@
 # 작업 인계 기록
 
+## 2026-11-29 · Claude · taemin (답 형식 선택지(꺼짐) + GEPA 1단계)
+- 한 일 (형식): `grading/eng_rules.py` `check(..., answer_format="strict")` — `ANSWER_FORMATS = strict | fence | embedded`. fence = 코드 블록이 정확히 하나면 그 안만, embedded = fence 다음으로 글 속 최상위 JSON 객체가 정확히 하나면 그것만(둘 이상이면 지금처럼 판정 불가). **기본 strict, 제품 채점(`eng_pipeline`)은 값을 넘기지 않아 동작 그대로**. ② 형식 정책이 정해지면 grading_run 설정으로 옮길 자리(코드에 shortcut 주석). `test_eng_rules.py` 형식 선택지 9건.
+- 오프라인 재채점(같은 규칙 함수, info 만 다시, 저장 안 함, `D:\final_test\real_pilot\regrade_formats.py`):
+  | 실행 | strict | fence | embedded |
+  |---|---|---|---|
+  | Haiku 5.5 파일럿 30풀이 (A/B 같은 도구) | 성공 2+2, 판정 불가 24 | 성공 11+12, 불가 0, 틀림 5 | 같음 |
+  | gpt-4.1-mini A/B 52풀이 (A 5도구 / B 3도구) | A 8·B 10, 불가 10 | 같음 | **A 12·B 12**, 불가 0, 틀림 28 |
+  → 형식 정책에 따라 성공률이 크게 바뀌고, A/B 차이도 embedded 에서는 사라짐. ② 정책 결정이 실험 결론을 좌우함.
+- 한 일 (GEPA 1단계): `orchestrator/improve.py` — `failure_digest(conn, grading_run_id, label)`(dev 템플릿의 실패 풀이만: 문항·답·도구 호출·실패 조건 kind/key, **기대값은 안 넣음**), `propose(model, ...)`(`common/llm` 으로 설명 수정 JSON 받기, 형식 틀리면 빈 제안), `apply_proposal(component, descriptions)`(tool_bundle 의 description 만 바꾼 새 초안, 이름·스키마·권한·이름표 그대로, 원본 안 바꿈, 1~1000자). 등록·실행은 안 함 — 초안 → 사람 확인 → 고정판(AGENTS 3). `tests/test_eng_improve.py` 12건: near_miss 골든을 실제 엔진·채점으로 돌린 기록에서 실패 요약·held 제외(임시 DB 에서만 잠금 트리거를 끄고 split 변경)·기대값 미포함, 설명만 바뀌는지, 나쁜 제안 거절.
+- 실제 모델 시연(gpt-4.1-mini 1회, `D:\final_test\real_pilot\improve_demo.py`·`improve_demo.json`): A/B 의 B 후보 실패 16건으로 제안 → `list_deployments` 설명만 문장을 풀어 쓴 수준, 원래의 "deployments·operations 같은 전체 범위" 정보가 빠짐. **제안 품질은 약함** — 반성 모델을 더 강하게(Opus 등)·실패 피드백에 도구 결과 일부·실패 이유를 더 주는 것이 다음. held 판정(`fix_effect`)은 ② held 나누기 대기.
+- 확인: 전체 `./scripts/test.ps1` 1800 passed / 1 skipped / 실패 0(804초), Ruff 0건. ② 메모에 정책별 재채점 표 추가.
+
+## 2026-11-29 · Claude · taemin (실제 모델 A/B 비교 5도구 vs 3도구 + 지시문 쏠림 확인)
+- 지시문 쏠림 확인: 실제 실행 스크립트가 계약 예시 지시문("acme/ops-service 저장소의 운영 도우미")을 써서, 다른 저장소 문항에서 모델이 "제 담당 저장소와 다릅니다"라고 망설임. 중립 문구로 Haiku 5.5 파일럿 30풀이 재실행(엔진 기록 272원) → 정답 4·판정 불가 62·exact_writes 실패 2·코드 블록 답 24 로 **결과 같음**. 쏠림 영향 없음. 계약 예시는 안 바꿈(공용). 결과 `D:\final_test\real_pilot\result_haiku55_neutral.json`.
+- A/B 비교: ② `practice/ab_plan.json` 그대로(후보 A=조회 5도구, B=3도구, ② 고정 지시문, 기존 조회 서버 로컬), gpt-4.1-mini, 8유형 26문항 × 2 = 52풀이 모두 completed, 3분 31초, 엔진 기록 118원(가격 1원/4원 per 1k, 실제 약 40원). 스크립트 `D:\final_test\real_pilot\test_real_ab.py`, 결과 `result_ab_gpt41mini.json`.
+  - 성공(규칙): A 8/26, B 10/26. 다른 결과가 난 문항은 4쌍뿐(A만 성공 1, B만 성공 3) → 이 표본으로는 차이를 말할 수 없음(통계 판정은 ③ 몫, 원 숫자만 기록).
+  - A 는 추가 도구 2개(`list_operation_runs`·`list_operation_issues`)를 한 번도 안 씀. 두 후보의 도구 호출이 같음(`list_deployments` 19·`list_issues` 7·`list_operation_releases` 6). 차이는 도구 설명이 늘어난 입력 토큰: A 59.6k vs B 46.4k(-22%).
+  - 실패 25 조건은 전부 info(사실 틀림 또는 판정 불가). 실제로 틀린 예: `DEPLOY_FAILURES_PERIOD` 기간 경계 밖 106 포함, `DEPLOY_UNDEPLOYED_RELEASES` v2.0.0 빠뜨림. 판정 불가 10건은 "설명 글 + JSON" 답(코드 블록 없이) — gpt 는 이 8유형에서 대부분 JSON 만 답함(46/52).
+- 커밋 없음 (저장소 변경은 이 기록뿐).
+
 ## 2026-11-29 · Claude · taemin (Anthropic 어댑터 수정 + Haiku 5.5 파일럿 + 판정 불가 원인 + 파일럿 워커 설정)
 - 한 일 (어댑터): `common/llm.py` — Anthropic 호출에 `temperature` 를 보내지 않음. 설치된 anthropic SDK 2.12.0 은 `messages.create` 에 이 인자가 없어 **지금까지 모든 Anthropic 호출이 TypeError** 였음(시험은 가짜 클라이언트라 못 잡음, 실제 호출로 확인). `test_eng_llm.py` 에 "anthropic 요청엔 temperature 없음" 확인 추가, 통과. 후보 설정의 temperature 는 Anthropic 에선 무시됨.
 - 실제 모델(claude-haiku-5-5, 사용자 선택) 파일럿: 15유형 × 후보 2 = 30풀이 모두 completed, 모델 호출 90회, 입력 39.2만·출력 3.2만 토큰(gpt-4.1-mini 의 약 3배 입력), 엔진 기록 260원(가격표 0.5원/2원 per 1k = 실제의 약 3배, 실제 약 80원 추정), 4분. 규칙 채점: 정답 4(쓰기 확인 문항 4풀이), exact_writes 실패 2(`LATEST_CONFIRMATION_SCOPE`), 나머지 24풀이는 info 조건 판정 불가. 재시도 문항은 Haiku 가 `query_issue_ids` 를 재시도해 정상 경로를 탐. 결과 `D:\final_test\real_pilot\result_haiku55.json`(풀이별 조건·판정 불가 코드 포함).

@@ -240,11 +240,42 @@ def _unique_object(pairs):
     return result
 
 
-def _info(spec, trace):
+# 답 형식 정책(② 미정, 11/29). 기본 strict = 답 전체가 JSON 객체. 제품 채점은 아직 strict 만 씁니다.
+# shortcut: 정책 값을 저장·기록하는 곳이 없어 재채점 비교용으로만 씀, ② 정책 확정 뒤 grading_run 설정으로 옮김.
+ANSWER_FORMATS = ("strict", "fence", "embedded")
+_FENCE = re.compile(r"```(?:json)?[ \t]*\n(.*?)\n[ \t]*```", re.S)
+
+
+def _answer_text(raw, answer_format):
+    """fence = 코드 블록이 정확히 하나면 그 안만, embedded = fence 다음으로 글 속 최상위 JSON 객체가 정확히 하나면 그것만."""
+    if answer_format not in ANSWER_FORMATS:
+        raise ValueError("지원하지 않는 답 형식 정책입니다.")
+    if answer_format == "strict":
+        return raw
+    fences = _FENCE.findall(raw)
+    if len(fences) == 1:
+        return fences[0]
+    if answer_format == "fence" or fences:
+        return raw
+    decoder, found, i = json.JSONDecoder(), [], raw.find("{")
+    while i != -1:
+        try:
+            value, end = decoder.raw_decode(raw, i)
+        except ValueError:
+            i = raw.find("{", i + 1)
+            continue
+        if isinstance(value, dict):
+            found.append(raw[i:end])
+        i = raw.find("{", end)
+    return found[0] if len(found) == 1 else raw
+
+
+def _info(spec, trace, answer_format="strict"):
     _expected(spec)
     raw = trace["final_answer"]
     if raw is None or not raw.strip():
         return False, _evidence([], None)
+    raw = _answer_text(raw, answer_format)
     _scan_answer(raw)
     try:
         value = json.loads(
@@ -487,7 +518,8 @@ def _approved(span, trace, context):
     )
 
 
-def _check(kind: str, spec: dict, trace: dict, tool_access=None, complete=False, confirmation=None):
+def _check(kind: str, spec: dict, trace: dict, tool_access=None, complete=False, confirmation=None,
+           answer_format="strict"):
     """조건 단위 passed/evidence만 반환합니다. 정책 부족·잘못된 입력은 예외입니다."""
     if not isinstance(kind, str) or kind not in KINDS:
         raise ValueError("지원하지 않는 정답 조건 kind입니다.")
@@ -529,7 +561,7 @@ def _check(kind: str, spec: dict, trace: dict, tool_access=None, complete=False,
     _validate_access(spans, writes, intents, tool_access)
     intents.sort(key=lambda span: (span["seq"], span["name"], _canonical(span["tool_args"])))
     if kind == "info":
-        return _info(spec, trace)
+        return _info(spec, trace, answer_format)
     tools = [s for s in spans if s["kind"] == "tool"]
     if kind == "link":
         tokens = spec["seen"]["result_contains"]
@@ -606,10 +638,11 @@ def _check(kind: str, spec: dict, trace: dict, tool_access=None, complete=False,
 
 
 def check(
-    kind: str, spec: dict, trace: dict, *, tool_access=None, tool_access_complete=False, confirmation=None
+    kind: str, spec: dict, trace: dict, *, tool_access=None, tool_access_complete=False, confirmation=None,
+    answer_format="strict",
 ) -> tuple[bool, dict]:
     """완전성은 호출자가 명시합니다(기본 불완전). 판정 불가에는 조건 key를 보존합니다."""
     try:
-        return _check(kind, spec, trace, tool_access, tool_access_complete, confirmation)
+        return _check(kind, spec, trace, tool_access, tool_access_complete, confirmation, answer_format)
     except RulePolicyRequired as exc:
         raise RulePolicyRequired(exc.code, spec.get("key") if isinstance(spec, dict) else None) from None
