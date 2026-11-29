@@ -392,7 +392,7 @@ class StdioTools:
             actual = json.loads(contents[0].get("text"))
         except (TypeError, ValueError):
             raise ToolEnvironmentError() from None
-        if not isinstance(actual, dict) or any(actual.get(k) != v for k, v in self.expect_manifest.items()):
+        if not isinstance(actual, dict) or any(k not in actual or actual[k] != v for k, v in self.expect_manifest.items()):
             raise ToolEnvironmentError()
 
     def __call__(self, name, arguments, timeout_sec):

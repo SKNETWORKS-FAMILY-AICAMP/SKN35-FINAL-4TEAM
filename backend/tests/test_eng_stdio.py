@@ -597,6 +597,14 @@ def test_manifest_mismatch_not_started(definitions, manifest):
     assert_closed(client)
 
 
+def test_manifest_null_expectation_needs_field(definitions):
+    # 기대값 null 이 "칸 없음"과 같게 통과하면 안 됩니다 (Codex 11/29).
+    client = session(definitions, server_options={"manifest": MANIFEST}, expect_manifest={"extra": None})
+    with pytest.raises(ToolEnvironmentError):
+        client.start()
+    assert_closed(client)
+
+
 @pytest.mark.parametrize("bad", [{}, [], "x"])
 def test_manifest_expectation_checked(definitions, bad):
     with pytest.raises(ValueError):

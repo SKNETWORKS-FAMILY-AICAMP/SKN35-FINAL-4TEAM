@@ -365,7 +365,10 @@ class ProviderModel:
             raise ModelError("timeout_wall_clock")
         if provider == "anthropic" and max_tokens is None:
             raise ValueError("Anthropic 호출에는 max_tokens를 명시해야 합니다.")
-        request = {"model": model, "temperature": temperature}
+        request = {"model": model}
+        if provider != "anthropic":
+            # Anthropic SDK 2.x 는 temperature 인자가 없고 현재 Claude 모델도 샘플링 값을 받지 않습니다 (11/29 실측).
+            request["temperature"] = temperature
         if provider == "anthropic":
             import anthropic
 

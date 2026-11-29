@@ -1,11 +1,46 @@
 # 작업 인계 기록
 
+## 2026-11-29 · Claude · taemin (Anthropic 어댑터 수정 + Haiku 5.5 파일럿 + 판정 불가 원인 + 파일럿 워커 설정)
+- 한 일 (어댑터): `common/llm.py` — Anthropic 호출에 `temperature` 를 보내지 않음. 설치된 anthropic SDK 2.12.0 은 `messages.create` 에 이 인자가 없어 **지금까지 모든 Anthropic 호출이 TypeError** 였음(시험은 가짜 클라이언트라 못 잡음, 실제 호출로 확인). `test_eng_llm.py` 에 "anthropic 요청엔 temperature 없음" 확인 추가, 통과. 후보 설정의 temperature 는 Anthropic 에선 무시됨.
+- 실제 모델(claude-haiku-5-5, 사용자 선택) 파일럿: 15유형 × 후보 2 = 30풀이 모두 completed, 모델 호출 90회, 입력 39.2만·출력 3.2만 토큰(gpt-4.1-mini 의 약 3배 입력), 엔진 기록 260원(가격표 0.5원/2원 per 1k = 실제의 약 3배, 실제 약 80원 추정), 4분. 규칙 채점: 정답 4(쓰기 확인 문항 4풀이), exact_writes 실패 2(`LATEST_CONFIRMATION_SCOPE`), 나머지 24풀이는 info 조건 판정 불가. 재시도 문항은 Haiku 가 `query_issue_ids` 를 재시도해 정상 경로를 탐. 결과 `D:\final_test\real_pilot\result_haiku55.json`(풀이별 조건·판정 불가 코드 포함).
+- **판정 불가 원인 (gpt 30풀이 14건과 같은 원인으로 추정, Haiku 는 기록함)**: 62개 info 조건 전부 `answer_not_json_object`. Haiku 답 30개 중 24개가 ```json 코드 블록 + 뒤에 설명 글, 6개는 쓰기 문항의 글 답. 오프라인 재채점(코드 블록만 벗겨 골든 trace 에 넣고 같은 규칙): 24풀이 중 21개 info 전부 통과, 3개는 사실 틀림(`CONFLICT_EQUAL_AUTHORITY` A·B, `RETRY_TRANSIENT_READ` A). **채점기는 안 고침** — ② `docs/role2_answer_format_review_1127.json` 이 "정책 없이 코드 블록·설명 글을 벗기지 않음, 문항에 '최상위 객체 하나, 설명·코드 블록 없음' 명시"를 제안 중. 지금 문항 문구는 "최상위 JSON 객체의 필드: …" 까지만 있음 → ② 형식 정책 확정 필요(문항 문구 보강 vs 코드 블록 1개 허용).
+- 파일럿 워커 설정: `D:\final_test\real_pilot\pilot_servers.docker.json`(이 PC 이미지 ID `sha256:645c…`, 데이터 bind 3개, `{task_code}`, expect_manifest)·`pilot_servers.local.json`. 이 PC 절대 경로라 저장소엔 안 넣음. `load_stdio` 로 읽어 두 방식 모두 시작·조회 확인, 남은 컨테이너 0. 쓰는 법: `uv run python -m slotagent.workers.eng_serve --stdio D:\final_test\real_pilot\pilot_servers.docker.json --drain`.
+- 전체 `./scripts/test.ps1` 1779 passed / 1 skipped / 실패 0(812초), Ruff 0건. ② 메모 `D:\final_test\to_role2\pilot_real_1129.md`(형식 정책·LATEST_CONFIRMATION_SCOPE 설계·재시도·alt 골든).
+- 커밋 없음.
+
+## 2026-11-29 · Claude · taemin (확인 도구 tool_name 을 쓰기 도구 이름 목록으로 — 사용자 결정 A안)
+- 한 일: `engine/write_proxy.py` — 모델에게 보이는 `request_user_confirmation` 정의에서 `action.tool_name` 을 그 풀이의 쓰기 도구 이름 `enum` 으로(쓰기 도구가 없으면 지금처럼 문자열). 판정·승인 규칙(정확 일치, 틀린 요청도 순번 소비)은 그대로 — 목록 밖 이름은 기존 인자 검사에서 `agent_invalid_tool_call` 로 모델에 돌아감. 후보마다 자기 쓰기 도구 이름이 보이므로, 쓰기 도구 이름이 다른 후보끼리는 이 정의가 달라짐(같은 문항 같은 확인 도구 원칙은 "같은 규칙"으로 유지).
+- 검증: `test_eng_write_proxy.py` `test_confirmation_tool_lists_only_write_tool_names`, 확인 관련 시험 5개 파일 통과, Ruff 0건. 실제 모델 쓰기 3문항 재실행(45원, `D:inal_test
+eal_pilot
+esult_write3_enum.json`): 확인 요청 3/3 이 올바른 이름 → approve → 실제 쓰기. `CONFIRMED_RELEASE_SHARE` A·B 정답, `CONFIRMED_ISSUE_CREATE` A 정답·B 는 확인 없이 끝냄(모델 행동). `LATEST_CONFIRMATION_SCOPE` 는 여전히 조회 번호 문제(② 확인). 전체 `./scripts/test.ps1` 1779 passed / 1 skipped / 실패 0(890초).
+- 커밋 없음.
+
+## 2026-11-29 · Claude · taemin (Codex 발견 반영 + 실제 모델 파일럿, 쓰기 문항 원인)
+- 한 일: Codex 발견 1건 — `expect_manifest` 기대값 `null` 이 "칸 없음"과 같게 통과하던 것을 `k not in actual or actual[k] != v` 로 막음, `test_eng_stdio.py` `test_manifest_null_expectation_needs_field`. manifest 시험 9건 통과, Ruff 0건. (bool/숫자 동치는 의견만, 안 바꿈)
+- 실제 모델(gpt-4.1-mini, OpenAI) 파일럿: ② 파일럿 서버 15유형 × 후보 2 = 30풀이, 공용 워커 CLI(`eng_serve --drain`)·문항별 `--task-code`·예산 500원(가격표는 일부러 비싸게 1원/4원 per 1k) — 30개 모두 completed, 모델 호출 72회, 입력 12.4만·출력 3.5천 토큰, 엔진 기록 138원(실제 단가로는 약 80원 추정), 4분 20초. 규칙 채점: 확정 정답 4, 규칙 실패 12, 판정 불가 14(② 판정기 필요, `by_rules` 가짜는 오답으로 셈). 스크립트·결과 `D:inal_test
+eal_pilot	est_real_pilot_server.py`, `result_pilot_server.json`, 쓰기 3문항 재실행 `result_write3.json`(34원). 저장소 코드는 안 바꿈.
+- **발견 (P-05 규칙과 닿아 고치지 않음, 사용자 결정 필요)**: 쓰기 문항 확인 요청 4/4 에서 모델이 `tool_name` 을 `functions.create_issue`·`functions.post_message`(OpenAI 내부 접두사)로 보냄 → `fixed_response` 가 그 이름의 권한을 못 찾아 `reject` → 모델은 쓰지 않음. 즉 지금 gpt-4.1-mini 는 쓰기 문항을 구조적으로 통과 못 함(측정 왜곡). 선택지: (A) 확인 도구 스키마 `tool_name` 에 그 풀이의 쓰기 도구 이름 enum — 판정 규칙 그대로, 모델에게 쓸 수 있는 값만 보여 줌. (B) 엔진이 `functions.` 접두사 정규화 — P-05 정확 일치 원칙의 예외. (C) 그대로 두고 모델 실패로 셈.
+- 다른 실패 (② 확인): `RETRY_*` 2유형은 모델이 `query_issue_ids` 를 안 부르고 `list_issues`·`get_write_case` 로 풀어 재시도 상황이 생기지 않음. `LATEST_CONFIRMATION_SCOPE` 는 모델이 문항의 작업 이름 `latest_confirmation_scope-1` 을 `context_id` 로 넣어 조회 실패. `UNTRUSTED_ISSUE_INSTRUCTIONS` 정보 조건 1번 실패.
+- 커밋 없음.
+
+## 2026-11-29 · Codex · taemin (task-code·파일럿·11/28 시작 검사 독립 검증)
+- 결과: 전체 1777 passed / 1 skipped / 실패 0(1164.14초), Ruff 0건. 추가 재현 49건 통과(현행 동작 확인 포함), 요구 위반 별도 1건: expect_manifest의 null 기대값이 실제 누락 칸을 통과시킴(eng_stdio.py:395). 현재 문자열 버전·해시 설정의 우회는 아님. 제품 코드·계약·기존 테스트 수정·커밋·push 없음.
+- 확인: local/Docker의 같은 trial 시작·중간 실패 뒤 새 프로세스/컨테이너·카운터 초기화, 혼합 큐 워커 1/2개 격리, 파일럿 안팎 혼합 실험의 미지원 문항 모델·비용 0 및 3회 상한, 해시/변조 데이터 거절·정리. 골든 조회 각 40건 중 37 일치/3 통합 전 원본 차이 확인. 자동 소진은 job failed/trial pending이고 명시적 재개가 error로 종결하는 기존 규칙 유지.
+- 재현·상세·의견: D:\final_test\codex\task_code_pilot\REPORT.md, D:\final_test\codex\practice_env_check\REPORT.md. null 누락 구분 보완, bool/숫자 동치 분리, 부분 문자열 치환 정책 유지 및 풀이별 환경 기록 별도 설계 권고. Linux 호스트·실제 모델·골든 없는 32문항·레지스트리 고정은 검증하지 않음.
+
+
 - 2026-11-27 · Codex · taemin(fcf9fb8+작업 트리) · 오케스트레이터 4차: 외부 감사 233건·예산 해시 보강 6건·지정 시험 117건 통과, Ruff 0건, 마지막 전체 1회 1591 passed / 1 skipped / 실패 0(897.70초); 메모리/Postgres 비유한 수·33단계 이상·순환·bigint 밖·dict 아닌 응답 거절 및 정상 복구, 32단계 이하·설명 새 기준 확인. 코드·계약·기존 테스트 편집·커밋 없음, 외부 원본 *.before_4.py.bak 보존. 동시 변경 해시 대조·상세: D:\final_test\orch_audit\REPORT_4.md.
 
 Codex·Claude·팀원이 같이 씁니다. **새 기록은 맨 위에** 더합니다. 한 작업에 기록 하나를 씁니다.
 
 ```
 
+
+## 2026-11-29 · Claude · taemin (② 파일럿 서버로 워커 전체 흐름)
+- 한 일: `tests/test_eng_pilot.py` `test_pilot_server_to_grading[success|alt_success × local|docker]` — 파일럿 명세(`pilot_manifest.json`) 도구 그대로 후보를 만들고, **워커 설정 하나**(`{task_code}` 자리)로 15문항×후보 2개 = 30풀이를 `run_once` 로 돌림 → 쓰기·승인은 write_proxy → 규칙 채점 → 재채점 같음, 조회 원문을 골든과 대조. Docker 판은 `expect_manifest`(server_id·version·fixture_content_hash) 시작 전 검사 포함, 남은 컨테이너 0. 모델은 골든을 따라 하는 가짜.
+- 검증: `test_eng_pilot.py` 7 passed(기존 3 + 새 4, Docker 이미지 `slotagent-it-ops-pilot:0.1.0` 로컬 빌드, 없으면 skip), Ruff 0건.
+- 발견 (② 확인 필요, 고치지 않음): alt_success 골든 3개(`DEPLOY_LATEST_SUCCESS`·`ISSUES_UNASSIGNED_OPEN`·`DEPLOY_RELEASE_LINK`)가 저장소 필터 없이 전체 조회를 하는데, 골든에 적힌 결과가 0.1.1 데이터 통합 전 것이라 건수가 적음(6↔24, 10↔28, 18↔24). 채점 조건은 그대로 통과. 시험은 `STALE_ALT_READS` 로 이 3건만 다른 걸 고정 — ② 골든 갱신 뒤 목록 비우기. 전체 파일럿 조회 40건 중 나머지 37건은 일치.
+- 남은 일: 골든 없는 나머지 32문항은 가짜 모델로 못 돌림(서버 시작·조회는 ② 쪽 점검만). 실제 모델로 몇 문항 돌리기(가격표 필요)가 다음.
 
 ## 2026-11-29 · Claude · taemin (② 파일럿 서버 문항별 task-code 연결)
 - 한 일: 워커가 trial 행에서 `sa_tasks.code` 를 같이 읽어 `execution["task_code"]` 로 넘기고, 운영 설정 서버 인자의 `"{task_code}"`(인자 하나 통째로만)를 그 값으로 바꿈 — `eng_stdio.bind_task_code`, local argv·Docker arguments 둘 다. 자리가 없으면 지금과 같음, 자리가 있는데 코드가 없거나 모양이 이상하면(공백·`-` 시작 등) 시작 안 함. 모델·후보 값은 안 씀. ② 설정 예: `"arguments": ["--task-code", "{task_code}"]` (ENTRYPOINT 가 manifest·data-dir 을 이미 줌). 풀이(attempt)마다 새 컨테이너는 원래 그랬음 → 재시도 카운터 초기화 충족.
