@@ -1,5 +1,13 @@
 # 작업 인계 기록
 
+## 2026-11-29 · Claude · taemin (오케스트레이터 실제 LLM 첫 완주 — 판단만 실제, Backend 는 가짜)
+- 실행: `D:\final_test\real_pilot\orch_real.py` — `LLMBrain(ProviderModel)` 만 실제 모델, Backend 는 `tests/eng_orch_fakes.MemBackend`(후보·초안·실행·상태·최종 결과 모두 가짜), 체크포인트는 메모리. goal → 후보 고르기 → 계획 승인 → 실행 승인 → 완료 → 설명. **운영 E2E 아님.** 결과 `orch_real_{모델}.json`.
+- claude-haiku-5-5: 목표 focus=[cost, accuracy], 후보 [1, 3, 2](이유 글 적절), 호출 3회·각 2~5초·합계 입력 약 0.6k·출력 약 1.2k(1원 미만). **첫 실행은 explain 에서 `explanation_rejected`** — 설명 끝에 받은 ID 를 "분석 ID: 7 / 근거 리포트: 70, 71" 로 덧붙여 숫자 검사에 걸림.
+- 고친 것: `orchestrator/brain.py` `explain` 이 결과에서 `*_id`·`*_ids` 칸을 빼고 모델에 넘김(ID 는 facts 로 화면에), 지시문에 "ID·번호 쓰지 말 것", "결과에 없는 사실(비용 변화 등)은 단정하지 말고 없다고 쓸 것". `test_eng_orchestrator.py` `test_llm_brain_explain_does_not_send_ids`. 오케스트레이터·HTTP·MCP 시험 통과, Ruff 0건.
+- 고친 뒤: Haiku 2회 모두 완주, 설명은 판정 뜻 + "비용 변화는 이 결과에 없음" 으로 바름. gpt-4.1-mini 3회 모두 완주했지만 **설명 3회 중 2회가 결과에 없는 "비용 절감 성공"을 단정**(지시문 추가 뒤에도 2회 중 1회). 숫자 검사로는 못 막는 근거 밖 주장 — 설계 3절대로 글은 참고, 원본은 facts. 판단: 설명 모델은 Haiku 이상 권장, 화면은 facts 를 먼저 보여 주고 글에 "모델 설명" 표시 유지. 승인·실험 1개·실행 1회는 모든 실행에서 지켜짐.
+- 남은 것: 후보 목록·초안 저장·최종 결과의 실제 연결(계약 3건, 4명 확인), 오케스트레이터 모델 호출 비용 기록, 실제 DB 판정 행이 설명 전후 그대로인지 대조하는 통합 시험.
+- 확인: 전체 `./scripts/test.ps1` 1816 passed / 1 skipped / 실패 0(808초), Ruff 0건.
+
 ## 2026-11-29 · Claude · taemin (오케스트레이터 Codex 검증 반영 — 실제 모델 실행 전)
 - F1 `orchestrator/brain.py` `_ask`: 어댑터가 응답을 못 읽은 `ValueError`(빈 choices 등)를 `ModelError("bad_response")` 로 → goal·pick·explain 모두 blocked(`model_error`). `_json` 의 try 는 이제 `json.loads` 만 감쌈(전에는 모델 호출까지 감싸 어댑터 오류를 "JSON 실패 → 빈 목표/no_pick"으로 삼킴).
 - Codex 의견 반영: 잘린 응답(`finish_reason` length)·거절(refusal)은 `ModelError("reply_length"|"reply_refusal")` — 잘린 JSON·설명을 저장하지 않음. goal·pick 은 JSON 코드 블록 **하나**는 읽음(`eng_rules.single_fence` 같이 씀, 블록 둘·json 아닌 블록은 빈 결과). 채점 답 형식 정책(② 미정)과는 따로 — 오케스트레이터 구조화 출력이라 사람 승인·후보 ID 검사가 그대로 있음.

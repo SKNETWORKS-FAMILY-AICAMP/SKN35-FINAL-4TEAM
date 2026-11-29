@@ -83,6 +83,10 @@ class LLMBrain:
                 "reason": str(out.get("reason", ""))}
 
     def explain(self, goal: dict, result: dict) -> str:
-        return self._ask("저장된 통계 판정과 리포트를 근거로 목표에 맞춰 결과를 설명하세요. " + NUMBERS,
-                         {"goal": goal, "result": result})
+        # ID 는 화면이 facts 로 보여 주므로 모델에 주지 않습니다. 주면 실제 모델이 "분석 ID: 7" 처럼 덧붙여 숫자 검사에 걸림 (11/29 실측).
+        shown = {k: v for k, v in result.items() if not (k.endswith("_id") or k.endswith("_ids"))}
+        # 결과에 없는 비용 변화를 "개선됐다"고 단정한 실측(gpt-4.1-mini, 11/29)이 있어 근거 밖 단정을 막는 문장을 둡니다.
+        return self._ask("저장된 통계 판정과 리포트를 근거로 목표에 맞춰 결과를 설명하세요. 결과에 없는 사실(예: 비용 변화)은 "
+                         "단정하지 말고 결과에 없다고 쓰세요. ID·번호도 쓰지 마세요. " + NUMBERS,
+                         {"goal": goal, "result": shown})
 

@@ -526,3 +526,11 @@ def test_llm_brain_reads_one_json_fence_only():
     brain = LLMBrain(FakeModel([Reply(text=one), Reply(text=two)]), "openai", "fake")
     assert brain.goal("비용")["focus"] == ["cost"]
     assert brain.goal("비용")["focus"] == []  # 블록 둘은 고르지 않음
+
+
+def test_llm_brain_explain_does_not_send_ids():
+    # 실제 Haiku 가 받은 ID 를 "분석 ID: 7" 처럼 붙여 설명이 숫자 검사에 걸렸음 (11/29). facts 는 그대로 화면에.
+    model = FakeModel([Reply(text="나쁘지 않습니다")])
+    LLMBrain(model, "openai", "fake").explain({}, {"analysis_id": 7, "report_ids": [70, 71], "verdict": "noninferior"})
+    sent = json.loads(model.requests[0]["messages"][1]["content"])
+    assert sent["result"] == {"verdict": "noninferior"}
