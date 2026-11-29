@@ -490,3 +490,39 @@ def test_llm_brain_empty_reply_is_model_error(text):
     for call in (lambda b: b.goal("비용"), lambda b: b.pick({}, []), lambda b: b.explain({}, {})):
         with pytest.raises(ModelError):
             call(LLMBrain(FakeModel([Reply(text=text)]), "openai", "fake"))
+
+
+class _BadAdapter:
+    """어댑터가 응답을 못 읽을 때(빈 choices 등) 내는 ValueError 를 흉내 냅니다."""
+
+    is_fake = True
+
+    def chat(self, **_):
+        raise ValueError("모델 API 응답 또는 사용량이 올바르지 않습니다.")
+
+
+def test_llm_brain_adapter_value_error_is_model_error_on_every_node():
+    # 전에는 goal·pick 이 JSON 실패처럼 삼키고 explain 은 예외가 그래프 밖으로 샜음 (Codex 11/29 오케스트레이터 F1).
+    from slotagent.common.llm import ModelError
+
+    brain = LLMBrain(_BadAdapter(), "openai", "fake")
+    for call in (lambda: brain.goal("비용"), lambda: brain.pick({}, []), lambda: brain.explain({}, {})):
+        with pytest.raises(ModelError, match="bad_response"):
+            call()
+
+
+@pytest.mark.parametrize("reason", ["length", "refusal"])
+def test_llm_brain_truncated_or_refused_reply_is_model_error(reason):
+    from slotagent.common.llm import ModelError
+
+    brain = LLMBrain(FakeModel([Reply(text='{"focus": ["co', finish_reason=reason)]), "openai", "fake")
+    with pytest.raises(ModelError, match=f"reply_{reason}"):
+        brain.goal("비용")
+
+
+def test_llm_brain_reads_one_json_fence_only():
+    one = '```json\n{"focus": ["cost"]}\n```'
+    two = one + '\n```json\n{"focus": ["latency"]}\n```'
+    brain = LLMBrain(FakeModel([Reply(text=one), Reply(text=two)]), "openai", "fake")
+    assert brain.goal("비용")["focus"] == ["cost"]
+    assert brain.goal("비용")["focus"] == []  # 블록 둘은 고르지 않음

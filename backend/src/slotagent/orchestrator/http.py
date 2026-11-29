@@ -47,4 +47,4 @@ class HttpBackend:
         raise BackendError("not_ready", "실험 초안 저장 중복 방지 키 계약 전 (설계 7절 1)")
 
     def final_result(self, experiment_id: int) -> dict | None:
-        raise BackendError("not_ready", "final_analysis_id 분리 전 (설계 8절 5단계)")
+        raise BackendError("not_ready", "최종 분석·리포트를 HTTP 로 읽는 계약 전 (설계 7절 2)")

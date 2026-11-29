@@ -1,5 +1,19 @@
 # 작업 인계 기록
 
+## 2026-11-29 · Claude · taemin (오케스트레이터 Codex 검증 반영 — 실제 모델 실행 전)
+- F1 `orchestrator/brain.py` `_ask`: 어댑터가 응답을 못 읽은 `ValueError`(빈 choices 등)를 `ModelError("bad_response")` 로 → goal·pick·explain 모두 blocked(`model_error`). `_json` 의 try 는 이제 `json.loads` 만 감쌈(전에는 모델 호출까지 감싸 어댑터 오류를 "JSON 실패 → 빈 목표/no_pick"으로 삼킴).
+- Codex 의견 반영: 잘린 응답(`finish_reason` length)·거절(refusal)은 `ModelError("reply_length"|"reply_refusal")` — 잘린 JSON·설명을 저장하지 않음. goal·pick 은 JSON 코드 블록 **하나**는 읽음(`eng_rules.single_fence` 같이 씀, 블록 둘·json 아닌 블록은 빈 결과). 채점 답 형식 정책(② 미정)과는 따로 — 오케스트레이터 구조화 출력이라 사람 승인·후보 ID 검사가 그대로 있음.
+- 낡은 문구: `http.py` `final_result` not_ready → "최종 분석·리포트를 HTTP 로 읽는 계약 전 (설계 7절 2)", 설계 문서 5절 표의 "④ create_experiment_draft 미구현" → 구현됨·중복 방지 키가 남음.
+- 안 한 것: 오케스트레이터 모델 호출의 토큰·비용 기록(Codex 의견: 실험 비용 `sa_cost_ledger` 와 섞지 말고 thread/node 별 따로) — 저장 위치 설계 필요. explain 전후 실제 `sa_trial_grades`·`sa_comparisons` 행 해시 대조 통합 시험도 아직.
+- 시험: `test_eng_orchestrator.py` 3개(어댑터 ValueError 세 노드·length/refusal·코드 블록 하나만). Codex `test_adapter_audit.py` 134 통과 / 12 실패 — 12개는 모두 예전 동작을 기록한 관찰 시험(코드 블록 → 빈 선택, 빈 choices → ValueError)이라 의도대로 바뀐 것. F1 재현 경로(`response_shapes and empty`) 9건 통과, `test_process_audit.py` 5/5 통과. 전체 `./scripts/test.ps1` 1815 passed / 1 skipped / 실패 0(816초), Ruff 0건.
+
+## 2026-11-29 · Codex · taemin (오케스트레이터 실제 모델 실행 전 독립 검증)
+- 기준 HEAD `1b109d9`. 전체 `./scripts/test.ps1` 1811 passed / 1 skipped / 실패 0(848.00초), Ruff 0건. 독립 151건은 148 통과 / 3 실패(같은 원인). 유료 모델 호출 0회, 제품·계약·기존 테스트 수정·커밋·push 없음.
+- 발견: OpenAI·Google·DeepSeek 빈 `choices`가 explain에서 `ValueError`로 누출되어 blocked 안내 없이 중단. PostgreSQL에는 next=explain만 남고 tick은 재개하지 않음. 정상 응답으로 바꿔 step(None)로 수동 복구 가능. 같은 오류가 goal에서는 빈 focus, pick에서는 no_pick으로 삼켜지는 차이도 확인. 고치지 않고 보고.
+- 통과: 네 회사 가짜 SDK 경로·429/500/연결 끊김 재시도 2회·시간 상한 60초(가상 시계), thinking-only 차단, Anthropic 인자/system/cache 토큰, 숫자 설명 차단·facts 보존, 실패별 같은 thread 재개·승인 유지, 세 not_ready 경로 정지, 모델 호출 도중/승인 대기 강제 종료/run 직후 체크포인트 복구. run 직후 종료에서는 요청 2회·실행 효과 1회(요청 exactly-once는 아님).
+- 의견: 오케스트레이터 JSON 코드 블록 단일 허용 검토, 비용/사용량은 실험 원장과 별도 기록. 실제 저장 판정·통계 행의 explain 전후 불변 통합 시험은 미확인. 가짜 Backend+실제 Brain 시연은 실제 HTTP/저장/최종 결과 연결 검증과 구분. 낡은 문구 2곳(http.py의 final_analysis_id 분리 전, 설계 149행의 create_experiment_draft 미구현) 보고. 계약 결정·제품 수정은 남김.
+- 재현·상세: `D:\final_test\codex\orchestrator_real_llm\REPORT.md` 및 같은 폴더의 test_adapter_audit.py·test_process_audit.py·로그. 체크리스트 구현 완료 표시는 변경하지 않음.
+
 ## 2026-11-29 · Claude · taemin (Codex 검증 발견 5건 반영)
 - F1 `orchestrator/improve.py` `failure_digest`: span 을 채점한 attempt 만 읽음(`load_trace` 와 같음). 실패 조건만 읽는 이유를 주석으로 바로잡음(성공한 link 의 found 는 기대 토큰 복사).
 - F2 `orchestrator/brain.py` `_ask`: 빈·공백 글(생각 블록만 온 응답)이면 `ModelError` → 그래프 goal·pick·explain 모두 기존 처리로 blocked.
