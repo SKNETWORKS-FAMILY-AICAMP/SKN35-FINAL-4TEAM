@@ -15,6 +15,7 @@ spec.loader.exec_module(review)
 
 @pytest.fixture(scope='module')
 def bundle():
+    (ROOT / 'tmp').mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='revtest-', dir=ROOT / 'tmp') as directory:
         output = Path(directory).resolve()
         assert output.is_relative_to((ROOT / 'tmp').resolve())

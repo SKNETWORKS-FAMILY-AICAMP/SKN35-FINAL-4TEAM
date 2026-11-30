@@ -215,6 +215,7 @@ def build(output):
 
 
 if __name__ == '__main__':
+    (ROOT / 'tmp').mkdir(parents=True, exist_ok=True)
     directory = Path(tempfile.mkdtemp(prefix='it_ops_review_1130-', dir=ROOT / 'tmp'))
     result = build(directory)
     write(ROOT / 'docs/role2_revision_bundle_1130.json', result)
