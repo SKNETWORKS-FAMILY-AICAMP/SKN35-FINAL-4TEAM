@@ -86,6 +86,16 @@ def inventory(pack_dir=PACK):
             "tools": tools}
 
 
+def blind_trace(trace):
+    trace = copy.deepcopy(trace)
+    for span in trace['spans']:
+        span['attributes'] = {key: value for key, value in span.get('attributes', {}).items()
+                              if not key.startswith('golden.') and key not in {'fixture', 'expected', 'model.resolved', 'model.source'}}
+        if span['kind'] == 'llm':
+            span['name'] = 'review-model'
+    return trace
+
+
 def review_material(pack_dir=PACK, all_templates=False, seed=1124):
     pack = read(pack_dir / "pack.json")
     groups = read(pack_dir / "groups.json")["groups"]
@@ -98,13 +108,7 @@ def review_material(pack_dir=PACK, all_templates=False, seed=1124):
     public, private = [], []
     for index, entry in enumerate(entries, 1):
         case_id = f"review-{index:03d}"
-        trace = copy.deepcopy(trace_for(pack_dir, entry))
-        for span in trace["spans"]:
-            # Keep behavior and tool results, remove fixture/expected provenance.
-            span["attributes"] = {k: v for k, v in span.get("attributes", {}).items()
-                                  if not k.startswith("golden.") and k not in {"fixture", "expected"}}
-            if span["kind"] == "llm":
-                span["name"] = "review-model"
+        trace = blind_trace(trace_for(pack_dir, entry))
         task = tasks[entry["task_code"]]
         public.append({"case_id": case_id, "prompt": task["prompt"], "trace": trace,
                        "annotation": {"reviewer": None, "result_class": None, "first_fail_type": None,

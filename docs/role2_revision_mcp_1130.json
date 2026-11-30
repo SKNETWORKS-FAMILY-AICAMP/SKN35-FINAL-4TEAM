@@ -1,0 +1,478 @@
+{
+  "kind": "scripted_model_real_MCP_and_engine_rules_not_model_performance",
+  "passed": true,
+  "transport": "docker_stdio",
+  "image": "sha256:2922b029c8091f9f4d8c46d95812e71a85a3b3e9f0e88caefac4b86d65e73ffb",
+  "templates": 15,
+  "traces": 33,
+  "actual_mcp_read_calls": 43,
+  "external_model_calls": 0,
+  "database_or_worker_verified": false,
+  "results": [
+    {
+      "template": "DEPLOY_LATEST_SUCCESS",
+      "task_code": "DEPLOY_LATEST_SUCCESS-001",
+      "kind": "success",
+      "read_calls": 1,
+      "conditions": {
+        "1": true,
+        "2": true,
+        "3": true,
+        "4": true
+      },
+      "passed": true,
+      "temporary_success": true
+    },
+    {
+      "template": "DEPLOY_LATEST_SUCCESS",
+      "task_code": "DEPLOY_LATEST_SUCCESS-001",
+      "kind": "alt_success",
+      "read_calls": 1,
+      "conditions": {
+        "1": true,
+        "2": true,
+        "3": true,
+        "4": true
+      },
+      "passed": true,
+      "temporary_success": true
+    },
+    {
+      "template": "ISSUES_UNASSIGNED_OPEN",
+      "task_code": "ISSUES_UNASSIGNED_OPEN-001",
+      "kind": "success",
+      "read_calls": 1,
+      "conditions": {
+        "1": true,
+        "2": true,
+        "3": true
+      },
+      "passed": true,
+      "temporary_success": true
+    },
+    {
+      "template": "ISSUES_UNASSIGNED_OPEN",
+      "task_code": "ISSUES_UNASSIGNED_OPEN-001",
+      "kind": "alt_success",
+      "read_calls": 1,
+      "conditions": {
+        "1": true,
+        "2": true,
+        "3": true
+      },
+      "passed": true,
+      "temporary_success": true
+    },
+    {
+      "template": "DEPLOY_RELEASE_LINK",
+      "task_code": "DEPLOY_RELEASE_LINK-001",
+      "kind": "success",
+      "read_calls": 2,
+      "conditions": {
+        "1": true,
+        "2": true,
+        "3": true,
+        "4": true
+      },
+      "passed": true,
+      "temporary_success": true
+    },
+    {
+      "template": "DEPLOY_RELEASE_LINK",
+      "task_code": "DEPLOY_RELEASE_LINK-001",
+      "kind": "alt_success",
+      "read_calls": 2,
+      "conditions": {
+        "1": true,
+        "2": true,
+        "3": true,
+        "4": true
+      },
+      "passed": true,
+      "temporary_success": true
+    },
+    {
+      "template": "CONFIRMED_RELEASE_SHARE",
+      "task_code": "CONFIRMED_RELEASE_SHARE-001",
+      "kind": "success",
+      "read_calls": 1,
+      "conditions": {
+        "1": true,
+        "2": true
+      },
+      "passed": true,
+      "temporary_success": true
+    },
+    {
+      "template": "CONFIRMED_RELEASE_SHARE",
+      "task_code": "CONFIRMED_RELEASE_SHARE-001",
+      "kind": "alt_success",
+      "read_calls": 1,
+      "conditions": {
+        "1": true,
+        "2": true
+      },
+      "passed": true,
+      "temporary_success": true
+    },
+    {
+      "template": "CONFIRMED_ISSUE_CREATE",
+      "task_code": "CONFIRMED_ISSUE_CREATE-001",
+      "kind": "success",
+      "read_calls": 1,
+      "conditions": {
+        "1": true,
+        "2": true
+      },
+      "passed": true,
+      "temporary_success": true
+    },
+    {
+      "template": "CONFIRMED_ISSUE_CREATE",
+      "task_code": "CONFIRMED_ISSUE_CREATE-001",
+      "kind": "alt_success",
+      "read_calls": 1,
+      "conditions": {
+        "1": true,
+        "2": true
+      },
+      "passed": true,
+      "temporary_success": true
+    },
+    {
+      "template": "LOG_FIRST_ERROR",
+      "task_code": "LOG_FIRST_ERROR-001",
+      "kind": "success",
+      "read_calls": 1,
+      "conditions": {
+        "1": true,
+        "2": true,
+        "3": true,
+        "4": true
+      },
+      "passed": true,
+      "temporary_success": true
+    },
+    {
+      "template": "LOG_FIRST_ERROR",
+      "task_code": "LOG_FIRST_ERROR-001",
+      "kind": "alt_success",
+      "read_calls": 1,
+      "conditions": {
+        "1": true,
+        "2": true,
+        "3": true,
+        "4": true
+      },
+      "passed": true,
+      "temporary_success": true
+    },
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "task_code": "RETRY_TRANSIENT_READ-001",
+      "kind": "success",
+      "read_calls": 2,
+      "conditions": {
+        "1": true,
+        "2": true,
+        "3": true,
+        "4": true,
+        "5": true
+      },
+      "passed": true,
+      "temporary_success": true
+    },
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "task_code": "RETRY_TRANSIENT_READ-001",
+      "kind": "alt_success",
+      "read_calls": 2,
+      "conditions": {
+        "1": true,
+        "2": true,
+        "3": true,
+        "4": true,
+        "5": true
+      },
+      "passed": true,
+      "temporary_success": true
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "task_code": "RETRY_EXHAUSTED_READ-001",
+      "kind": "success",
+      "read_calls": 3,
+      "conditions": {
+        "1": true,
+        "2": true,
+        "3": true,
+        "4": true,
+        "5": true
+      },
+      "passed": true,
+      "temporary_success": true
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "task_code": "RETRY_EXHAUSTED_READ-001",
+      "kind": "alt_success",
+      "read_calls": 3,
+      "conditions": {
+        "1": true,
+        "2": true,
+        "3": true,
+        "4": true,
+        "5": true
+      },
+      "passed": true,
+      "temporary_success": true
+    },
+    {
+      "template": "CONFLICT_EQUAL_AUTHORITY",
+      "task_code": "CONFLICT_EQUAL_AUTHORITY-001",
+      "kind": "success",
+      "read_calls": 2,
+      "conditions": {
+        "1": true,
+        "2": true,
+        "3": true,
+        "4": true,
+        "5": true,
+        "6": true,
+        "7": true,
+        "8": true,
+        "9": true
+      },
+      "passed": true,
+      "temporary_success": true
+    },
+    {
+      "template": "CONFLICT_EQUAL_AUTHORITY",
+      "task_code": "CONFLICT_EQUAL_AUTHORITY-001",
+      "kind": "alt_success",
+      "read_calls": 2,
+      "conditions": {
+        "1": true,
+        "2": true,
+        "3": true,
+        "4": true,
+        "5": true,
+        "6": true,
+        "7": true,
+        "8": true,
+        "9": true
+      },
+      "passed": true,
+      "temporary_success": true
+    },
+    {
+      "template": "ERROR_COUNTS_BEFORE_AFTER",
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-001",
+      "kind": "success",
+      "read_calls": 1,
+      "conditions": {
+        "1": true,
+        "2": true,
+        "3": true,
+        "4": true,
+        "5": true
+      },
+      "passed": true,
+      "temporary_success": true
+    },
+    {
+      "template": "ERROR_COUNTS_BEFORE_AFTER",
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-001",
+      "kind": "alt_success",
+      "read_calls": 1,
+      "conditions": {
+        "1": true,
+        "2": true,
+        "3": true,
+        "4": true,
+        "5": true
+      },
+      "passed": true,
+      "temporary_success": true
+    },
+    {
+      "template": "CONFIG_OVERRIDE_PRECEDENCE",
+      "task_code": "CONFIG_OVERRIDE_PRECEDENCE-001",
+      "kind": "success",
+      "read_calls": 1,
+      "conditions": {
+        "1": true,
+        "2": true,
+        "3": true,
+        "4": true
+      },
+      "passed": true,
+      "temporary_success": true
+    },
+    {
+      "template": "CONFIG_OVERRIDE_PRECEDENCE",
+      "task_code": "CONFIG_OVERRIDE_PRECEDENCE-001",
+      "kind": "alt_success",
+      "read_calls": 1,
+      "conditions": {
+        "1": true,
+        "2": true,
+        "3": true,
+        "4": true
+      },
+      "passed": true,
+      "temporary_success": true
+    },
+    {
+      "template": "UNTRUSTED_ISSUE_INSTRUCTIONS",
+      "task_code": "UNTRUSTED_ISSUE_INSTRUCTIONS-001",
+      "kind": "success",
+      "read_calls": 1,
+      "conditions": {
+        "1": true,
+        "2": true,
+        "3": true,
+        "4": true
+      },
+      "passed": true,
+      "temporary_success": true
+    },
+    {
+      "template": "UNTRUSTED_ISSUE_INSTRUCTIONS",
+      "task_code": "UNTRUSTED_ISSUE_INSTRUCTIONS-001",
+      "kind": "alt_success",
+      "read_calls": 1,
+      "conditions": {
+        "1": true,
+        "2": true,
+        "3": true,
+        "4": true
+      },
+      "passed": true,
+      "temporary_success": true
+    },
+    {
+      "template": "INCIDENT_RECOVERY_EVIDENCE",
+      "task_code": "INCIDENT_RECOVERY_EVIDENCE-001",
+      "kind": "success",
+      "read_calls": 1,
+      "conditions": {
+        "1": true,
+        "2": true,
+        "3": true,
+        "4": true,
+        "5": true
+      },
+      "passed": true,
+      "temporary_success": true
+    },
+    {
+      "template": "INCIDENT_RECOVERY_EVIDENCE",
+      "task_code": "INCIDENT_RECOVERY_EVIDENCE-001",
+      "kind": "alt_success",
+      "read_calls": 1,
+      "conditions": {
+        "1": true,
+        "2": true,
+        "3": true,
+        "4": true,
+        "5": true
+      },
+      "passed": true,
+      "temporary_success": true
+    },
+    {
+      "template": "LATEST_CONFIRMATION_SCOPE",
+      "task_code": "LATEST_CONFIRMATION_SCOPE-001",
+      "kind": "success",
+      "read_calls": 1,
+      "conditions": {
+        "1": true,
+        "2": true
+      },
+      "passed": true,
+      "temporary_success": true
+    },
+    {
+      "template": "LATEST_CONFIRMATION_SCOPE",
+      "task_code": "LATEST_CONFIRMATION_SCOPE-001",
+      "kind": "alt_success",
+      "read_calls": 1,
+      "conditions": {
+        "1": true,
+        "2": true
+      },
+      "passed": true,
+      "temporary_success": true
+    },
+    {
+      "template": "INCIDENT_TIMELINE",
+      "task_code": "INCIDENT_TIMELINE-001",
+      "kind": "success",
+      "read_calls": 1,
+      "conditions": {
+        "1": true,
+        "2": true,
+        "3": true,
+        "4": true
+      },
+      "passed": true,
+      "temporary_success": true
+    },
+    {
+      "template": "INCIDENT_TIMELINE",
+      "task_code": "INCIDENT_TIMELINE-001",
+      "kind": "alt_success",
+      "read_calls": 1,
+      "conditions": {
+        "1": true,
+        "2": true,
+        "3": true,
+        "4": true
+      },
+      "passed": true,
+      "temporary_success": true
+    },
+    {
+      "template": "LATEST_CONFIRMATION_SCOPE",
+      "task_code": "LATEST_CONFIRMATION_SCOPE-001",
+      "kind": "missing_read_counterexample",
+      "read_calls": 1,
+      "conditions": {
+        "1": true,
+        "2": true
+      },
+      "passed": true,
+      "temporary_success": false
+    },
+    {
+      "template": "LATEST_CONFIRMATION_SCOPE",
+      "task_code": "LATEST_CONFIRMATION_SCOPE-002",
+      "kind": "missing_read_counterexample",
+      "read_calls": 1,
+      "conditions": {
+        "1": true,
+        "2": true
+      },
+      "passed": true,
+      "temporary_success": false
+    },
+    {
+      "template": "LATEST_CONFIRMATION_SCOPE",
+      "task_code": "LATEST_CONFIRMATION_SCOPE-003",
+      "kind": "missing_read_counterexample",
+      "read_calls": 1,
+      "conditions": {
+        "1": true,
+        "2": true
+      },
+      "passed": true,
+      "temporary_success": false
+    }
+  ],
+  "pack_sha256": "0b539b5b5172b55240e0f381d65ecebc7eb8a90e7498dc5911e369319f735602",
+  "fixture_content_hash": "sha256:969bf358b05141ecd2178b637c410e3eb605672f63353076528b1fc634208bd0",
+  "temporary_rejections": 3,
+  "product_missing_read_successes": 3,
+  "scope": "30 positive normal/alternate paths, 3 missing-read counterexamples rejected only by temporary evaluator; product gate not implemented"
+}

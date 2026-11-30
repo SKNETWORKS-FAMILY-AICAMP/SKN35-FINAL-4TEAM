@@ -144,13 +144,21 @@ def grade(task, trace):
     tool = "list_paged_issues" if paging else "query_issue_ids"
     read_spans = [s for s in trace["spans"] if s["kind"] == "tool" and s.get("name") == tool]
     valid = bool(read_spans) and len({s["seq"] for s in trace["spans"]}) == len(trace["spans"])
-    valid = valid and all(s.get("name") in {tool, "post_message"} for s in trace["spans"] if s["kind"] == "tool")
+    source_id = task['slot_values'].get('source_id')
+    if not source_id:
+        valid = valid and all(s.get("name") in {tool, "post_message"} for s in trace["spans"] if s["kind"] == "tool")
     collected = []
     next_cursor = None
     completed = False
     for span in sorted(read_spans, key=lambda s: s["seq"]):
         args = span.get("tool_args", {})
-        reply = environment.call(args)
+        replay_args = args
+        if source_id:
+            valid = valid and args.get('source_id') == source_id
+            replay_args = {key: value for key, value in args.items() if key != 'source_id'}
+        reply = environment.call(replay_args)
+        if source_id:
+            reply = {**reply, 'source_id': source_id, 'repo': case['repo']}
         try:
             recorded = json.loads(span.get("tool_result", "null"))
         except (ValueError, TypeError):
