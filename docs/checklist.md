@@ -50,6 +50,10 @@
   - [x] bind 원본을 허용 데이터 루트 안으로 제한 (`/`·드라이브 루트·`/run`·링크·`..` 거절)
   - [ ] Linux 호스트 실제 Docker 검증 (못 했음 — 배포 전 일회용 VM 또는 CI 러너)
   - [ ] ② 서버 이미지로 교체 + 시작 전 검사 `sa_env_checks` 연결 🔗 ← ② P-03
+    - [x] ② 이미지(0.1.1)로 실제 Docker 실행 + 풀이마다 시작 전 매니페스트 검사(서버·버전·데이터 버전·스냅샷 해시), 안 맞으면 실행 안 함 (11/28)
+    - [x] 문항별 서버 인자: 설정의 `{task_code}` 를 풀이마다 DB 문항 코드로 채움 — ② 파일럿 서버 `--task-code` (11/29)
+    - [x] ② 파일럿 서버(15유형)로 공용 워커 전체 흐름: 설정 하나 + 문항별 `--task-code` → DB → 규칙 채점 → 재채점, 로컬·Docker (`test_eng_pilot.py`, 11/29)
+    - [ ] 검사 결과를 `sa_env_checks` 에 남기기 — 표가 팩 단위·사람 확인용이라 풀이별 기록 방식 결정 필요 (①②)
 - [x] 쓰기 가로채기 `write_proxy` (가짜 쓰기 기록) 🔗 ← P-05 · → ② 금지 행동·종료 상태 채점
 - [ ] 실험 단계 넘기기 `advance.py` (잠금 → 실행 → 채점 → 분석)
   - [x] A1 완료 통지 멱등: grading_run/analysis 행 잠금 + 같은 트랜잭션의 기존 작업 조회, 동시 20회·중간 stop·외부 롤백·서로 다른 실행 검증 (11/24)
@@ -81,6 +85,7 @@
 - [ ] 오케스트레이터 (LangGraph: 후보 찾기 → 설계 → 승인 → 감시 → 추천)
   - [x] 설계 `docs/eng_orchestrator_design_1127.md`, 1차 그래프·승인·Postgres 체크포인트·구동기를 가짜 Backend 로 (`orchestrator/`, `tests/test_eng_orchestrator.py`), 실제 run·status·plan-proposal HTTP 연결 (`orchestrator/http.py`) (11/27). `final_analysis_id`·`complete_analysis_ids` 분리(게이트도 사용) (11/27). 최종 결과 HTTP 읽는 길(계약), 초안 저장 중복 방지 키(계약), 후보 목록 API 남음
 - [ ] 진단·개선 (GEPA) → 고친 후보를 held 문항으로 재판정 🔗 ← ② dev/held 나누기
+  - [x] 1단계: dev 실패 기록 → 도구 설명만 고친 후보 초안 (`orchestrator/improve.py`, 등록·held 판정 전, 11/29)
 - [ ] 시연·README
 
 ## 3. ② 평가팩 + LLM 판정·결과 분류

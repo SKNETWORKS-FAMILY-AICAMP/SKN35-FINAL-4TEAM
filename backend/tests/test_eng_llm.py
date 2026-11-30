@@ -459,6 +459,7 @@ def test_provider_request_fields_and_tool_filter(provider):
         assert set(sent["tools"][0]) == {"type", "function"}
         assert set(sent["tools"][0]["function"]) == {"name", "description", "parameters"}
     assert ("seed" in sent) == (provider == "openai")
+    assert ("temperature" in sent) == (provider != "anthropic")  # SDK 2.x 에 인자 없음
     assert sent["max_completion_tokens" if provider == "openai" else "max_tokens"] == 100
     assert "access" in tool["function"]
 

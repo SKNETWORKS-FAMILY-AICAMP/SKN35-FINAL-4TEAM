@@ -146,7 +146,7 @@ LLM 이 쓰는 곳은 `goal`·`candidates`(이유)·`explain` 셋뿐입니다. �
 |---|---|---|
 | `plan-proposal` | 저장 안 함 | 다시 불러도 무해 |
 | 실행 `POST /{id}/run` | draft·locked·running 은 멱등 — `lock_and_enqueue` 는 draft 일 때만 작업을 넣고, locked·running 이면 지금 상태만 돌려줌. **끝난 실험(done·stopped·failed)이면 `experiment_locked` 오류** | 아래 |
-| 초안 저장 `POST /api/experiments` | **중복 방지 없음** — `create_experiment_request` 에 키 칸이 없고 ④ `create_experiment_draft` 는 미구현 | 아래 |
+| 초안 저장 `POST /api/experiments` | **중복 방지 없음** — `create_experiment_request` 에 키 칸이 없음 (④ `create_experiment_draft` 는 구현됨, 재시작 중복 방지 키 계약·구현이 남음, 11/29) | 아래 |
 
 실행 재요청:
 - 실행 요청 성공 → 체크포인트 저장 전 종료 → 그사이 실험 완료 → 오케스트레이터 재시작이면 재요청이 `experiment_locked` 를 받습니다.

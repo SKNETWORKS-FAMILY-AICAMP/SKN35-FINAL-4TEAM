@@ -6,7 +6,11 @@
 servers.json — 운영자가 신뢰한 MCP 서버 설정 (후보·모델에서 추정하지 않음):
   {"kind": "local", "servers": {"github": ["python", "-u", "server.py"]}, "timeout_sec": 20}
   {"kind": "docker", "scope": "demo", "servers": {"github": {"image": "...@sha256:...",
-     "arguments": [], "mounts": [{"source": "D:/data", "target": "/data"}]}}}
+     "arguments": [], "mounts": [{"source": "D:/data", "target": "/data"}],
+     "expect_manifest": {"version": "0.1.1", "data_version": "...", "snapshot_hashes": {...}}}}}
+  expect_manifest(P-03 시작 전 검사)는 ② 연습 서버 매니페스트와 맞춰 보고, 안 맞으면 풀이를 시작하지 않습니다.
+  서버 인자(local argv·docker arguments)의 "{task_code}" 는 풀이마다 DB 문항 코드(sa_tasks.code)로 바뀝니다.
+  예: ② 파일럿 서버 "arguments": ["--task-code", "{task_code}"]. 모델·후보가 고르는 값이 아닙니다.
 
 채점은 ② 판정 함수가 있어야 해서 serve(classify=...) 로만 켭니다. CLI 는 풀이만 돌립니다.
 작업 하나가 실패해도 run_once 가 이미 작업을 돌려준 뒤라, 기록만 하고 다음 작업으로 갑니다.

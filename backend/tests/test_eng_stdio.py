@@ -568,3 +568,69 @@ def test_iserror_then_success_and_trace(definitions):
         assert not any(s.get("error", "").startswith("env_") for s in result.trace["spans"])
         assert "outcome_reason" not in result.trace
         contracts.validate("trace", result.trace)
+
+
+MANIFEST = {"server_id": "it-ops-github-practice", "version": "0.1.1", "data_version": "d1",
+            "snapshot_hashes": {"deployments": "sha256:aa"}}
+
+
+def test_manifest_match_starts(definitions):
+    """P-03 시작 전 검사: 기대한 칸이 모두 같으면 시작하고, 서버의 다른 칸은 상관없습니다."""
+    client = session(definitions, server_options={"manifest": {**MANIFEST, "extra": 1}},
+                     expect_manifest=MANIFEST)
+    with client:
+        assert client.state == "ready"
+        assert client(definitions[0]["name"], ARGS, 2) is not None
+
+
+@pytest.mark.parametrize("manifest", [
+    {**MANIFEST, "snapshot_hashes": {"deployments": "sha256:bb"}},  # 데이터 바뀜
+    {**MANIFEST, "version": "0.1.0"},                                # 서버 버전 다름
+    {k: v for k, v in MANIFEST.items() if k != "data_version"},      # 칸 없음
+    None,                                                            # 매니페스트 자원 없음
+])
+def test_manifest_mismatch_not_started(definitions, manifest):
+    options = {"manifest": manifest} if manifest is not None else {"manifest": "not json object"}
+    client = session(definitions, server_options=options, expect_manifest=MANIFEST)
+    with pytest.raises(ToolEnvironmentError):
+        client.start()
+    assert_closed(client)
+
+
+def test_manifest_null_expectation_needs_field(definitions):
+    # 기대값 null 이 "칸 없음"과 같게 통과하면 안 됩니다 (Codex 11/29).
+    client = session(definitions, server_options={"manifest": MANIFEST}, expect_manifest={"extra": None})
+    with pytest.raises(ToolEnvironmentError):
+        client.start()
+    assert_closed(client)
+
+
+@pytest.mark.parametrize("bad", [{}, [], "x"])
+def test_manifest_expectation_checked(definitions, bad):
+    with pytest.raises(ValueError):
+        session(definitions, expect_manifest=bad)
+
+
+def test_task_code_bound_from_db(experiment, engine_db, definitions):
+    # 문항별 서버 인자: 운영 설정의 {task_code} 자리를 워커가 DB 문항 코드로 채웁니다 (② 파일럿 서버 --task-code).
+    conn, ids = experiment
+    trial = ids["trials"][0]
+    enqueue(conn, trial)
+    code = conn.execute(
+        "SELECT k.code FROM sa_trials t JOIN sa_tasks k USING (task_id) WHERE t.trial_id=%s", (trial,)
+    ).fetchone()[0]
+    tools = [{"name": t["name"], "inputSchema": t["parameters"]} for t in definitions]
+    server = [sys.executable, "-u", str(Path(__file__).with_name("eng_stdio_server.py"))]
+    setting = stdio.LocalStdioConfig(
+        {"github": [*server, json.dumps({"tools": tools, "mode": "echo_argv"}), "--task-code", stdio.TASK_CODE]}
+    )
+    deps = dependencies()
+    assert run_once(connect_to(engine_db), "task-code", deps=deps, stdio=setting)
+    assert json.loads(deps.model.requests[1]["messages"][-1]["content"]) == ["--task-code", code]
+
+
+@pytest.mark.parametrize("execution", [None, {}, {"task_code": ""}, {"task_code": "-x"}, {"task_code": "a b"}])
+def test_task_code_required_when_bound(execution):
+    assert stdio.bind_task_code(("s", "--x"), execution) == ("s", "--x")
+    with pytest.raises(ValueError):
+        stdio.bind_task_code(("s", "--task-code", stdio.TASK_CODE), execution)

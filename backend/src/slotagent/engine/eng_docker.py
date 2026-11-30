@@ -23,7 +23,7 @@ from psycopg import sql
 
 from slotagent.common.db_names import col, table
 from slotagent.engine import fixed_tools
-from slotagent.engine.eng_stdio import StdioTools, _duration
+from slotagent.engine.eng_stdio import StdioTools, _duration, bind_task_code
 from slotagent.engine.loop import ToolEnvironmentError
 
 LABEL = "io.slotagent."
@@ -129,6 +129,7 @@ class DockerServer:
     cpus: float = 1
     pids_limit: int = 64
     allowed_data_roots: tuple[str, ...] = ()
+    expect_manifest: dict | None = None  # 시작 전 검사로 맞춰 볼 매니페스트 칸 (version·data_version·snapshot_hashes 등)
 
     def __post_init__(self):
         if not _token(self.image) or self.image.startswith("-") or any(c.isspace() for c in self.image):
@@ -329,7 +330,12 @@ class DockerStdioTools(StdioTools):
         self._image = control.image_id(server.image)
         argv = docker_run_argv(control.executable, checked, self._image, scope, execution, self.container_name)
         super().__init__(
-            argv, tools, timeout_sec=timeout_sec, startup_timeout_sec=startup_timeout_sec, cancel_signals=cancel_signals
+            argv,
+            tools,
+            timeout_sec=timeout_sec,
+            startup_timeout_sec=startup_timeout_sec,
+            cancel_signals=cancel_signals,
+            expect_manifest=server.expect_manifest,
         )
         self.environment.update(control.environment)
 
@@ -422,10 +428,14 @@ class DockerStdioConfig:
         with ExitStack() as stack:
             routes = {}
             for name, tools in grouped.items():
+                server = self.servers[name]
+                arguments = bind_task_code(server.arguments, execution)
+                if arguments != server.arguments:
+                    server = replace(server, arguments=arguments, environment=dict(server.environment))
                 client = stack.enter_context(
                     DockerStdioTools(
                         self.control,
-                        self.servers[name],
+                        server,
                         tools,
                         scope=self.scope,
                         execution=execution,

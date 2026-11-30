@@ -240,6 +240,37 @@ def test_llm_brain_filters_model_output():
     assert brain.pick({}, []) == {"candidate_ids": [], "reason": ""}  # JSON 아님 → 빈 선택 → 그래프가 blocked
     assert brain.explain({}, {"analysis_id": 7}) == "나쁘지 않습니다"
     assert all(r["tools"] == [] and r["temperature"] == 0 for r in model.requests)
+    assert all(type(r["max_tokens"]) is int for r in model.requests)  # Anthropic 은 필수
+
+
+def test_llm_brain_works_with_anthropic_adapter():
+    # 실제 어댑터 경로: max_tokens 없이는 Anthropic 호출이 ValueError 였음 (11/29).
+    from types import SimpleNamespace
+
+    from slotagent.common.llm import ProviderModel
+
+    class Client:
+        def __init__(self):
+            self.requests = []
+
+        def with_options(self, **_):
+            return self
+
+        @property
+        def messages(self):
+            return self
+
+        def create(self, **request):
+            self.requests.append(request)
+            return SimpleNamespace(
+                usage=SimpleNamespace(input_tokens=5, output_tokens=3), model="claude-x", stop_reason="end_turn",
+                content=[SimpleNamespace(type="thinking"), SimpleNamespace(type="text", text='{"focus": ["cost"]}')],
+            )
+
+    client = Client()
+    brain = LLMBrain(ProviderModel({"anthropic": client}), "anthropic", "claude-x")
+    assert brain.goal("비용") == {"focus": ["cost"], "text": "비용"}
+    assert client.requests[0]["max_tokens"] == 4000 and "temperature" not in client.requests[0]
 
 
 @pytest.mark.parametrize("ids", [[2, 3], [1, 4], [1, 99], [1, 2, 3, 2], [1]])
@@ -449,3 +480,57 @@ def test_step_writes_checkpoint_synchronously():
 
     runtime.step(Spy(), None, "t")
     assert seen == {"durability": "sync"}
+
+
+@pytest.mark.parametrize("text", ["", "   \n"])
+def test_llm_brain_empty_reply_is_model_error(text):
+    # 생각 블록만 온 응답 = 빈 글. 그래프의 ModelError 처리로 blocked 가 되게 합니다 (Codex F2).
+    from slotagent.common.llm import ModelError
+
+    for call in (lambda b: b.goal("비용"), lambda b: b.pick({}, []), lambda b: b.explain({}, {})):
+        with pytest.raises(ModelError):
+            call(LLMBrain(FakeModel([Reply(text=text)]), "openai", "fake"))
+
+
+class _BadAdapter:
+    """어댑터가 응답을 못 읽을 때(빈 choices 등) 내는 ValueError 를 흉내 냅니다."""
+
+    is_fake = True
+
+    def chat(self, **_):
+        raise ValueError("모델 API 응답 또는 사용량이 올바르지 않습니다.")
+
+
+def test_llm_brain_adapter_value_error_is_model_error_on_every_node():
+    # 전에는 goal·pick 이 JSON 실패처럼 삼키고 explain 은 예외가 그래프 밖으로 샜음 (Codex 11/29 오케스트레이터 F1).
+    from slotagent.common.llm import ModelError
+
+    brain = LLMBrain(_BadAdapter(), "openai", "fake")
+    for call in (lambda: brain.goal("비용"), lambda: brain.pick({}, []), lambda: brain.explain({}, {})):
+        with pytest.raises(ModelError, match="bad_response"):
+            call()
+
+
+@pytest.mark.parametrize("reason", ["length", "refusal"])
+def test_llm_brain_truncated_or_refused_reply_is_model_error(reason):
+    from slotagent.common.llm import ModelError
+
+    brain = LLMBrain(FakeModel([Reply(text='{"focus": ["co', finish_reason=reason)]), "openai", "fake")
+    with pytest.raises(ModelError, match=f"reply_{reason}"):
+        brain.goal("비용")
+
+
+def test_llm_brain_reads_one_json_fence_only():
+    one = '```json\n{"focus": ["cost"]}\n```'
+    two = one + '\n```json\n{"focus": ["latency"]}\n```'
+    brain = LLMBrain(FakeModel([Reply(text=one), Reply(text=two)]), "openai", "fake")
+    assert brain.goal("비용")["focus"] == ["cost"]
+    assert brain.goal("비용")["focus"] == []  # 블록 둘은 고르지 않음
+
+
+def test_llm_brain_explain_does_not_send_ids():
+    # 실제 Haiku 가 받은 ID 를 "분석 ID: 7" 처럼 붙여 설명이 숫자 검사에 걸렸음 (11/29). facts 는 그대로 화면에.
+    model = FakeModel([Reply(text="나쁘지 않습니다")])
+    LLMBrain(model, "openai", "fake").explain({}, {"analysis_id": 7, "report_ids": [70, 71], "verdict": "noninferior"})
+    sent = json.loads(model.requests[0]["messages"][1]["content"])
+    assert sent["result"] == {"verdict": "noninferior"}
