@@ -126,10 +126,10 @@ def build(output):
                     span['tool_result'] = json.dumps({**json.loads(span['tool_result']), 'source_id': source_id,
                                                       'repo': span['tool_args']['repo']}, ensure_ascii=False)
             write(output / golden['trace'], trace)
-    write(output / 'review_only/answer_format_contract_proposal.json', {
+    write(output / 'review_only/answer_shape_contract_proposal.json', {
         'status': 'selected_by_role2_pending_shared_contract_review_not_in_pack_yet',
-        'field_path': 'tasks[].answer_format',
-        'rows': [{'task_code': row['task_code'], 'answer_format': {'schema_version': 1, 'mode': 'json_object',
+        'field_path': 'tasks[].answer_shape',
+        'rows': [{'task_code': row['task_code'], 'answer_shape': {'schema_version': 1, 'mode': 'json_object',
                                                                  'json_schema': row['proposed_output_schema']}} for row in overlay['rows']],
         'result_class_proposal': changes['reply_1130_decisions']['format_result'],
         'team_approval_required': changes['reply_1130_decisions']['format_contract_impact']})
@@ -215,6 +215,7 @@ def build(output):
 
 
 if __name__ == '__main__':
+    (ROOT / 'tmp').mkdir(parents=True, exist_ok=True)
     directory = Path(tempfile.mkdtemp(prefix='it_ops_review_1130-', dir=ROOT / 'tmp'))
     result = build(directory)
     write(ROOT / 'docs/role2_revision_bundle_1130.json', result)

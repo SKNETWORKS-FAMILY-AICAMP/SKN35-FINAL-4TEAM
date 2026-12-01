@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from slotagent.grading.review_metrics import error_rate, kappa, summarize
+from slotagent.grading.pack_review_metrics import error_rate, kappa, summarize
 
 ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location('summarize_review', ROOT / 'scripts/summarize_judge_review.py')

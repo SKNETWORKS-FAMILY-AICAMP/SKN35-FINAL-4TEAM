@@ -129,6 +129,7 @@ def build(output, bundle_path=ROOT / 'docs/role2_revision_bundle_1130.json'):
 
 
 if __name__ == '__main__':
+    (ROOT / 'tmp').mkdir(parents=True, exist_ok=True)
     output = Path(tempfile.mkdtemp(prefix='review_delivery_1130-', dir=ROOT / 'tmp'))
     result = build(output)
     (ROOT / 'docs/role2_review_delivery_1130.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')

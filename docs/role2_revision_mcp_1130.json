@@ -7,6 +7,9 @@
   "traces": 33,
   "actual_mcp_read_calls": 43,
   "external_model_calls": 0,
+  "pack_sha256": "0b539b5b5172b55240e0f381d65ecebc7eb8a90e7498dc5911e369319f735602",
+  "fixture_content_hash": "sha256:969bf358b05141ecd2178b637c410e3eb605672f63353076528b1fc634208bd0",
+  "temporary_rejections": 3,
   "database_or_worker_verified": false,
   "results": [
     {
@@ -469,10 +472,5 @@
       "passed": true,
       "temporary_success": false
     }
-  ],
-  "pack_sha256": "0b539b5b5172b55240e0f381d65ecebc7eb8a90e7498dc5911e369319f735602",
-  "fixture_content_hash": "sha256:969bf358b05141ecd2178b637c410e3eb605672f63353076528b1fc634208bd0",
-  "temporary_rejections": 3,
-  "product_missing_read_successes": 3,
-  "scope": "30 positive normal/alternate paths, 3 missing-read counterexamples rejected only by temporary evaluator; product gate not implemented"
+  ]
 }

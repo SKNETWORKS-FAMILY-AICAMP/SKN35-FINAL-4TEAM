@@ -1,0 +1,131 @@
+{
+  "image_id": "sha256:aa7d3c5e4b17e6809fe6248850b3e32b8195c8b6e9eed116047dc7beb12a8cec",
+  "date": "2026-12-01",
+  "runs": [
+    {
+      "id": "BACKUP_CHAIN_RECOVERABILITY-001",
+      "exercise": false,
+      "actual_mcp_reads": 2,
+      "fake_writes": 0,
+      "passed": true
+    },
+    {
+      "id": "SCHEDULED_JOB_MISSING_RUN-001",
+      "exercise": false,
+      "actual_mcp_reads": 3,
+      "fake_writes": 0,
+      "passed": true
+    },
+    {
+      "id": "SLACK_THREAD_RESOLUTION-001",
+      "exercise": false,
+      "actual_mcp_reads": 3,
+      "fake_writes": 0,
+      "passed": true
+    },
+    {
+      "id": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-001",
+      "exercise": false,
+      "actual_mcp_reads": 2,
+      "fake_writes": 0,
+      "passed": true
+    },
+    {
+      "id": "DEAD_LETTER_SAFE_REDRIVE-001",
+      "exercise": false,
+      "actual_mcp_reads": 3,
+      "fake_writes": 1,
+      "passed": true
+    },
+    {
+      "id": "SLACK_STATUS_MESSAGE_UPDATE-001",
+      "exercise": false,
+      "actual_mcp_reads": 3,
+      "fake_writes": 1,
+      "passed": true
+    },
+    {
+      "id": "SLACK_CONTEXTUAL_THREAD_REPLY-001",
+      "exercise": false,
+      "actual_mcp_reads": 3,
+      "fake_writes": 1,
+      "passed": true
+    },
+    {
+      "id": "MAINTENANCE_ALERT_SCOPE-001",
+      "exercise": false,
+      "actual_mcp_reads": 5,
+      "fake_writes": 2,
+      "passed": true
+    },
+    {
+      "id": "CLOUD_COST_ATTRIBUTION-001",
+      "exercise": false,
+      "actual_mcp_reads": 4,
+      "fake_writes": 0,
+      "passed": true
+    },
+    {
+      "id": "VULNERABILITY_RUNTIME_TRIAGE-001",
+      "exercise": false,
+      "actual_mcp_reads": 6,
+      "fake_writes": 2,
+      "passed": true
+    },
+    {
+      "id": "TRAIN-SLACK-READ",
+      "exercise": true,
+      "actual_mcp_reads": 4,
+      "fake_writes": 0,
+      "passed": true
+    },
+    {
+      "id": "TRAIN-SLACK-UPDATE",
+      "exercise": true,
+      "actual_mcp_reads": 2,
+      "fake_writes": 2,
+      "passed": true
+    },
+    {
+      "id": "TRAIN-QUEUE",
+      "exercise": true,
+      "actual_mcp_reads": 3,
+      "fake_writes": 1,
+      "passed": true
+    },
+    {
+      "id": "TRAIN-BACKUP-JOBS",
+      "exercise": true,
+      "actual_mcp_reads": 4,
+      "fake_writes": 0,
+      "passed": true
+    },
+    {
+      "id": "TRAIN-MONITOR",
+      "exercise": true,
+      "actual_mcp_reads": 4,
+      "fake_writes": 1,
+      "passed": true
+    },
+    {
+      "id": "TRAIN-RECORDS",
+      "exercise": true,
+      "actual_mcp_reads": 6,
+      "fake_writes": 0,
+      "passed": true
+    },
+    {
+      "id": "TRAIN-ISSUE-MESSAGE",
+      "exercise": true,
+      "actual_mcp_reads": 1,
+      "fake_writes": 2,
+      "passed": true
+    }
+  ],
+  "all_passed": true,
+  "actual_model_called": false,
+  "db_env_checks_recorded": false,
+  "database_modified": false,
+  "private_pack_and_goldens_absent_from_image": true,
+  "scope": "new ten representative tasks and seven independent tool exercises, not all 212 model trials"
+}
