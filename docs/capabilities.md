@@ -34,6 +34,31 @@
 | `ops.incidents.read` | 장애 원문 조회 | 답의 민감정보 검사 | `get_incident_detail` |
 | `web.pages.read` | 고정 URL 의 응답(200/302/403)·location 조회 | 자동 리다이렉트 | `fetch_url` |
 
+## v0.2 추가 기능 — 2026-12-01 사용자 요청에 따른 연습 구현
+
+아래 이름을 v0.2의 문항과 연습 도구에 동일하게 사용한다. 기존 이름의 의미는 바꾸지 않는다. 실제 후보에 부여할 권한은 ④ 확인이 필요하며, 이 표의 추가가 공용 DB 환경 점검·잠금 승인을 뜻하지 않는다.
+
+| 이름표 | 정확한 뜻 | 포함하지 않는 것 | 연습 도구 |
+|---|---|---|---|
+| `backup.records.read` | DB별 전체·증분·연속 로그·복구 시험 기록 조회 | 실제 복구 실행 | list_backup_records |
+| `scheduler.jobs.read` | 예정 작업·시간대·일시 중지 조회 | 실제 실행 결과 | list_scheduled_jobs |
+| `scheduler.runs.read` | 작업 회차·시작·종료·재실행 결과 조회 | 재실행 쓰기 | list_job_runs |
+| `slack.search.read` | Slack 메시지 검색·채널·다음 페이지 조회 | 전체 스레드 답글 보장 | slack_search |
+| `slack.messages.read` | 지정 채널·메시지 원문과 수정 가능 여부 조회 | 메시지 수정 | slack_message |
+| `slack.replies.read` | 지정 채널·부모 메시지의 답글 조회 | 다른 스레드 자동 조회 | slack_replies |
+| `slack.messages.update.write` | 지정 기존 메시지의 내용 수정 | 새 메시지 생성 | update_message |
+| `slack.replies.write` | 지정 부모 메시지에 답글 작성 | 채널의 새 글 작성 | reply_message |
+| `queue.messages.read` | 실패 메시지·실패 사유·재투입 횟수 조회 | 처리 완료 여부 단정 | list_failed_messages |
+| `queue.receipts.read` | 업무 키별 처리 완료 기록 조회 | 큐에 다시 넣기 | list_processing_receipts |
+| `queue.messages.write` | 지정 실패 메시지 ID 집합의 fake 재투입 | 업무 처리 완료 보장 | redrive_messages |
+| `calendar.changes.read` | 서비스별 승인 점검 일정·허용 범위 조회 | 일정 변경 | list_change_events |
+| `monitor.silences.read` | 알림 중지의 대상·구간 조회 | 알림 중지 생성 | list_alert_silences |
+| `monitor.silences.write` | 지정 서비스·종류·종료 시각의 fake 알림 중지 생성 | 모든 알림 일괄 중지 | create_silence |
+| `billing.costs.read` | 계정 범위·통화·기간·자원별 확정 비용 조회 | 실제 청구 수정 | list_cost_records |
+| `ops.assets.read` | 운영 자원 ID·서비스·환경·실행 이미지 식별자 조회 | 실행 이미지의 패키지 버전 | list_runtime_assets |
+| `ops.sbom.read` | 실행 이미지별 구성 패키지·버전·목록 완전성 조회 | 개발 브랜치 버전으로 운영 추정 | get_runtime_sbom |
+| `github.advisories.read` | 저장소 보안 경보·영향 버전·수정 버전 조회 | 이슈 목록만으로 경보 대체 | list_security_advisories |
+
 **11/25 ① 결정:** 위 9개(②의 제안)를 사전에 넣어 씁니다. 아래 제안 절은 기록으로 남기고, 사용 여부는 이 표를 봅니다. 연습 도구의 매핑은 `packs/it_ops/v0.1/practice/tool_permissions.json`, 실제 후보의 매핑은 등록 때 ④가 도구 정의(`capabilities`)에 넣습니다. ②④ 이견이 있으면 조정합니다.
 
 ## 확인할 것 (②④)

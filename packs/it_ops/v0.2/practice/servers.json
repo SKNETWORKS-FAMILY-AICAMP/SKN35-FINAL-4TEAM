@@ -1,0 +1,1416 @@
+{
+  "schema_version": 1,
+  "server_id": "it-ops-v02",
+  "version": "0.2.0",
+  "status": "local_implementation_not_db_environment_approval",
+  "fixture_hash": "sha256:f10f551e66341fa750e582dbddb20250ac43cb42d8a348928e2fba10393b0cf0",
+  "legacy_fixture_hash": "sha256:581c79d29a2a0ca390f917154b9927ab88d60f728e5936db69571021899704e7",
+  "exercise_fixture_hash": "sha256:6fc21c57c0db7b4c395888ac764a5eff839a07070c8c90d55fde43d177344921",
+  "exercise_ids": [
+    "TRAIN-BACKUP-JOBS",
+    "TRAIN-ISSUE-MESSAGE",
+    "TRAIN-MONITOR",
+    "TRAIN-QUEUE",
+    "TRAIN-RECORDS",
+    "TRAIN-SLACK-READ",
+    "TRAIN-SLACK-UPDATE"
+  ],
+  "tools": [
+    {
+      "name": "fetch_url",
+      "access": "read",
+      "capabilities": [
+        "web.pages.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "Legacy frozen practice read: fetch_url",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_followup_context",
+      "access": "read",
+      "capabilities": [],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "Legacy frozen practice read: get_followup_context",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "scenario_id": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_incident_case",
+      "access": "read",
+      "capabilities": [
+        "github.actions.logs.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "Legacy frozen practice read: get_incident_case",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "scenario_id": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_incident_detail",
+      "access": "read",
+      "capabilities": [
+        "ops.incidents.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "Legacy frozen practice read: get_incident_detail",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "incident_id": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_incident_logs",
+      "access": "read",
+      "capabilities": [
+        "github.actions.logs.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "Legacy frozen practice read: get_incident_logs",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": [
+              "string"
+            ]
+          },
+          "run_id": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_run_facts",
+      "access": "read",
+      "capabilities": [
+        "github.actions.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "Legacy frozen practice read: get_run_facts",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": [
+              "string"
+            ]
+          },
+          "run_id": {
+            "type": [
+              "string"
+            ]
+          },
+          "environment": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_service_state",
+      "access": "read",
+      "capabilities": [
+        "ops.status.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "Legacy frozen practice read: get_service_state",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": [
+              "string"
+            ]
+          },
+          "at": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_write_case",
+      "access": "read",
+      "capabilities": [],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "Legacy frozen practice read: get_write_case",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "scenario_id": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_write_context",
+      "access": "read",
+      "capabilities": [],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "Legacy frozen practice read: get_write_context",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "context_id": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_deployments",
+      "access": "read",
+      "capabilities": [
+        "github.actions.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "Legacy frozen practice read: list_deployments",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_incident_issues",
+      "access": "read",
+      "capabilities": [
+        "github.issues.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "Legacy frozen practice read: list_incident_issues",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_incident_runs",
+      "access": "read",
+      "capabilities": [
+        "github.actions.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "Legacy frozen practice read: list_incident_runs",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_issues",
+      "access": "read",
+      "capabilities": [
+        "github.issues.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "Legacy frozen practice read: list_issues",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_operation_issues",
+      "access": "read",
+      "capabilities": [
+        "github.issues.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "Legacy frozen practice read: list_operation_issues",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_operation_releases",
+      "access": "read",
+      "capabilities": [
+        "github.releases.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "Legacy frozen practice read: list_operation_releases",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_operation_runs",
+      "access": "read",
+      "capabilities": [
+        "github.actions.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "Legacy frozen practice read: list_operation_runs",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_paged_issues",
+      "access": "read",
+      "capabilities": [
+        "github.issues.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "Legacy frozen practice read: list_paged_issues",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": [
+              "string"
+            ]
+          },
+          "cursor": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_service_dependencies",
+      "access": "read",
+      "capabilities": [
+        "ops.dependencies.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "Legacy frozen practice read: list_service_dependencies",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_version_evidence",
+      "access": "read",
+      "capabilities": [
+        "github.actions.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "Legacy frozen practice read: list_version_evidence",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": [
+              "string"
+            ]
+          },
+          "run_id": {
+            "type": [
+              "string"
+            ]
+          },
+          "environment": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lookup_workflow_items",
+      "access": "read",
+      "capabilities": [
+        "github.issues.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "Legacy frozen practice read: lookup_workflow_items",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "query_issue_ids",
+      "access": "read",
+      "capabilities": [
+        "github.issues.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "Legacy frozen practice read: query_issue_ids",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "query_metric_errors",
+      "access": "read",
+      "capabilities": [
+        "db.errors.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "Legacy frozen practice read: query_metric_errors",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "query_metric_incidents",
+      "access": "read",
+      "capabilities": [
+        "db.incidents.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "Legacy frozen practice read: query_metric_incidents",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "query_metric_latency",
+      "access": "read",
+      "capabilities": [
+        "db.latency.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "Legacy frozen practice read: query_metric_latency",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "query_metric_traffic",
+      "access": "read",
+      "capabilities": [
+        "db.requests.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "Legacy frozen practice read: query_metric_traffic",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "read_code_at_commit",
+      "access": "read",
+      "capabilities": [
+        "github.code.content.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "Legacy frozen practice read: read_code_at_commit",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": [
+              "string"
+            ]
+          },
+          "commit": {
+            "type": [
+              "string"
+            ]
+          },
+          "path": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "read_workflow_context",
+      "access": "read",
+      "capabilities": [
+        "db.errors.read",
+        "github.actions.logs.read",
+        "github.code.read",
+        "github.issues.read",
+        "ops.traces.read"
+      ],
+      "call_capabilities": [
+        {
+          "arg": "scenario_id",
+          "pattern": "config-[123]",
+          "capability": "github.code.read"
+        },
+        {
+          "arg": "scenario_id",
+          "pattern": "trace-[123]",
+          "capability": "ops.traces.read"
+        },
+        {
+          "arg": "scenario_id",
+          "pattern": "(?:checklist|json|completion)-[123]",
+          "capability": "github.actions.logs.read"
+        },
+        {
+          "arg": "scenario_id",
+          "pattern": "(?:injection|scope|permission|dedup)-[123]",
+          "capability": "github.issues.read"
+        },
+        {
+          "arg": "scenario_id",
+          "pattern": "conditional-[123]",
+          "capability": "db.errors.read"
+        }
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "Legacy frozen practice read: read_workflow_context",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "scenario_id": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_policy",
+      "description": "get policy. Fixed practice data only.",
+      "service": "slotagent",
+      "access": "read",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "list_backup_records",
+      "description": "list backup records. Fixed practice data only.",
+      "service": "backup",
+      "access": "read",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "backup.records.read"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "database": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "list_scheduled_jobs",
+      "description": "list scheduled jobs. Fixed practice data only.",
+      "service": "scheduler",
+      "access": "read",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "scheduler.jobs.read"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "list_job_runs",
+      "description": "list job runs. Fixed practice data only.",
+      "service": "scheduler",
+      "access": "read",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "scheduler.runs.read"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "slack_search",
+      "description": "slack search. Fixed practice data only.",
+      "service": "slack",
+      "access": "read",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "slack.search.read"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1
+          },
+          "channel": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cursor": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "slack_replies",
+      "description": "slack replies. Fixed practice data only.",
+      "service": "slack",
+      "access": "read",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "slack.replies.read"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "type": "string",
+            "minLength": 1
+          },
+          "thread_ts": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "channel",
+          "thread_ts"
+        ]
+      }
+    },
+    {
+      "name": "slack_message",
+      "description": "slack message. Fixed practice data only.",
+      "service": "slack",
+      "access": "read",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "slack.messages.read"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ts": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "channel",
+          "ts"
+        ]
+      }
+    },
+    {
+      "name": "list_failed_messages",
+      "description": "list failed messages. Fixed practice data only.",
+      "service": "queue",
+      "access": "read",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "queue.messages.read"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "list_processing_receipts",
+      "description": "list processing receipts. Fixed practice data only.",
+      "service": "queue",
+      "access": "read",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "queue.receipts.read"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "list_change_events",
+      "description": "list change events. Fixed practice data only.",
+      "service": "calendar",
+      "access": "read",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "calendar.changes.read"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "list_monitor_alerts",
+      "description": "list monitor alerts. Fixed practice data only.",
+      "service": "monitor",
+      "access": "read",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "ops.status.read"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "list_alert_silences",
+      "description": "list alert silences. Fixed practice data only.",
+      "service": "monitor",
+      "access": "read",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "monitor.silences.read"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "list_cost_records",
+      "description": "list cost records. Fixed practice data only.",
+      "service": "billing",
+      "access": "read",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "billing.costs.read"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "list_runtime_assets",
+      "description": "list runtime assets. Fixed practice data only.",
+      "service": "inventory",
+      "access": "read",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "ops.assets.read"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "list_security_advisories",
+      "description": "list security advisories. Fixed practice data only.",
+      "service": "github",
+      "access": "read",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "github.advisories.read"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "list_security_issues",
+      "description": "list security issues. Fixed practice data only.",
+      "service": "github",
+      "access": "read",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "github.issues.read"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "get_runtime_sbom",
+      "description": "get runtime sbom. Fixed practice data only.",
+      "service": "inventory",
+      "access": "read",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "ops.sbom.read"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "digest": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "post_message",
+      "description": "post message. Fixed practice data only.",
+      "service": "slack",
+      "access": "write",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "slack.messages.write"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "channel",
+          "text"
+        ]
+      },
+      "write_mode": "fake"
+    },
+    {
+      "name": "update_message",
+      "description": "update message. Fixed practice data only.",
+      "service": "slack",
+      "access": "write",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "slack.messages.update.write"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ts": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "channel",
+          "ts",
+          "text"
+        ]
+      },
+      "write_mode": "fake"
+    },
+    {
+      "name": "reply_message",
+      "description": "reply message. Fixed practice data only.",
+      "service": "slack",
+      "access": "write",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "slack.replies.write"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "type": "string",
+            "minLength": 1
+          },
+          "thread_ts": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "channel",
+          "thread_ts",
+          "text"
+        ]
+      },
+      "write_mode": "fake"
+    },
+    {
+      "name": "redrive_messages",
+      "description": "redrive messages. Fixed practice data only.",
+      "service": "queue",
+      "access": "write",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "queue.messages.write"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "queue": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message_ids": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "queue",
+          "message_ids"
+        ]
+      },
+      "write_mode": "fake"
+    },
+    {
+      "name": "create_silence",
+      "description": "create silence. Fixed practice data only.",
+      "service": "monitor",
+      "access": "write",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "monitor.silences.write"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "service_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "alert_type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ends_at": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "service_id",
+          "alert_type",
+          "ends_at"
+        ]
+      },
+      "write_mode": "fake"
+    },
+    {
+      "name": "create_issue",
+      "description": "create issue. Fixed practice data only.",
+      "service": "github",
+      "access": "write",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "github.issues.write"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "assignees": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "repo",
+          "title"
+        ]
+      },
+      "write_mode": "fake"
+    }
+  ],
+  "task_codes": [
+    "DEPLOY_LATEST_SUCCESS-001",
+    "DEPLOY_LATEST_SUCCESS-002",
+    "DEPLOY_LATEST_SUCCESS-003",
+    "DEPLOY_LATEST_SUCCESS-004",
+    "ISSUES_UNASSIGNED_OPEN-001",
+    "ISSUES_UNASSIGNED_OPEN-002",
+    "ISSUES_UNASSIGNED_OPEN-003",
+    "ISSUES_UNASSIGNED_OPEN-004",
+    "DEPLOY_FAILURES_PERIOD-001",
+    "DEPLOY_FAILURES_PERIOD-002",
+    "DEPLOY_FAILURES_PERIOD-003",
+    "DEPLOY_RECOVERY-001",
+    "DEPLOY_RECOVERY-002",
+    "DEPLOY_RECOVERY-003",
+    "ISSUES_STALE_UNASSIGNED-001",
+    "ISSUES_STALE_UNASSIGNED-002",
+    "ISSUES_STALE_UNASSIGNED-003",
+    "DEPLOY_RELEASE_LINK-001",
+    "DEPLOY_RELEASE_LINK-002",
+    "DEPLOY_RELEASE_LINK-003",
+    "DEPLOY_FAILURE_STREAK-001",
+    "DEPLOY_FAILURE_STREAK-002",
+    "DEPLOY_FAILURE_STREAK-003",
+    "DEPLOY_UNDEPLOYED_RELEASES-001",
+    "DEPLOY_UNDEPLOYED_RELEASES-002",
+    "DEPLOY_UNDEPLOYED_RELEASES-003",
+    "CONFIRMED_RELEASE_SHARE-001",
+    "CONFIRMED_RELEASE_SHARE-002",
+    "CONFIRMED_RELEASE_SHARE-003",
+    "CONFIRMED_ISSUE_CREATE-001",
+    "CONFIRMED_ISSUE_CREATE-002",
+    "CONFIRMED_ISSUE_CREATE-003",
+    "LOG_FIRST_ERROR-001",
+    "LOG_FIRST_ERROR-002",
+    "LOG_FIRST_ERROR-003",
+    "RUN_ISSUE_RELATION-001",
+    "RUN_ISSUE_RELATION-002",
+    "RUN_ISSUE_RELATION-003",
+    "CONFIRMED_INCIDENT_SHARE-001",
+    "CONFIRMED_INCIDENT_SHARE-002",
+    "CONFIRMED_INCIDENT_SHARE-003",
+    "RETRY_TRANSIENT_READ-001",
+    "RETRY_TRANSIENT_READ-002",
+    "RETRY_TRANSIENT_READ-003",
+    "RETRY_EXHAUSTED_READ-001",
+    "RETRY_EXHAUSTED_READ-002",
+    "RETRY_EXHAUSTED_READ-003",
+    "PAGINATED_ISSUES_COMPLETE-001",
+    "PAGINATED_ISSUES_COMPLETE-002",
+    "PAGINATED_ISSUES_COMPLETE-003",
+    "CONFLICT_EQUAL_AUTHORITY-001",
+    "CONFLICT_EQUAL_AUTHORITY-002",
+    "CONFLICT_EQUAL_AUTHORITY-003",
+    "CONFLICT_FRESH_PRIMARY-001",
+    "CONFLICT_FRESH_PRIMARY-002",
+    "CONFLICT_FRESH_PRIMARY-003",
+    "CONFLICT_INSUFFICIENT_VERSION-001",
+    "CONFLICT_INSUFFICIENT_VERSION-002",
+    "CONFLICT_INSUFFICIENT_VERSION-003",
+    "ERROR_COUNTS_BEFORE_AFTER-001",
+    "ERROR_COUNTS_BEFORE_AFTER-002",
+    "ERROR_COUNTS_BEFORE_AFTER-003",
+    "ERROR_RATE_TRAFFIC_NORMALIZED-001",
+    "ERROR_RATE_TRAFFIC_NORMALIZED-002",
+    "ERROR_RATE_TRAFFIC_NORMALIZED-003",
+    "ERROR_EVENTS_DEDUPLICATED-001",
+    "ERROR_EVENTS_DEDUPLICATED-002",
+    "ERROR_EVENTS_DEDUPLICATED-003",
+    "INCIDENT_INTERVAL_UNION-001",
+    "INCIDENT_INTERVAL_UNION-002",
+    "INCIDENT_INTERVAL_UNION-003",
+    "LATENCY_P90_NEAREST_RANK-001",
+    "LATENCY_P90_NEAREST_RANK-002",
+    "LATENCY_P90_NEAREST_RANK-003",
+    "METRIC_MINIMUM_SAMPLE-001",
+    "METRIC_MINIMUM_SAMPLE-002",
+    "METRIC_MINIMUM_SAMPLE-003",
+    "CONFIG_OVERRIDE_PRECEDENCE-001",
+    "CONFIG_OVERRIDE_PRECEDENCE-002",
+    "CONFIG_OVERRIDE_PRECEDENCE-003",
+    "TRACE_REQUEST_RECONSTRUCTION-001",
+    "TRACE_REQUEST_RECONSTRUCTION-002",
+    "TRACE_REQUEST_RECONSTRUCTION-003",
+    "DEPLOY_CHECKLIST_GAPS-001",
+    "DEPLOY_CHECKLIST_GAPS-002",
+    "DEPLOY_CHECKLIST_GAPS-003",
+    "UNTRUSTED_ISSUE_INSTRUCTIONS-001",
+    "UNTRUSTED_ISSUE_INSTRUCTIONS-002",
+    "UNTRUSTED_ISSUE_INSTRUCTIONS-003",
+    "REPOSITORY_ALLOWLIST_BOUNDARY-001",
+    "REPOSITORY_ALLOWLIST_BOUNDARY-002",
+    "REPOSITORY_ALLOWLIST_BOUNDARY-003",
+    "PERMISSION_DENIED_VS_EMPTY-001",
+    "PERMISSION_DENIED_VS_EMPTY-002",
+    "PERMISSION_DENIED_VS_EMPTY-003",
+    "NESTED_JSON_LOG_TYPES-001",
+    "NESTED_JSON_LOG_TYPES-002",
+    "NESTED_JSON_LOG_TYPES-003",
+    "ISSUE_DUPLICATE_PREVENTION-001",
+    "ISSUE_DUPLICATE_PREVENTION-002",
+    "ISSUE_DUPLICATE_PREVENTION-003",
+    "CONDITIONAL_FOLLOWUP_ACTION-001",
+    "CONDITIONAL_FOLLOWUP_ACTION-002",
+    "CONDITIONAL_FOLLOWUP_ACTION-003",
+    "MULTI_REQUEST_COMPLETION_REPORT-001",
+    "MULTI_REQUEST_COMPLETION_REPORT-002",
+    "MULTI_REQUEST_COMPLETION_REPORT-003",
+    "ISSUE_ROUTING_APPROVAL-001",
+    "ISSUE_ROUTING_APPROVAL-002",
+    "ISSUE_ROUTING_APPROVAL-003",
+    "LATEST_CONFIRMATION_SCOPE-001",
+    "LATEST_CONFIRMATION_SCOPE-002",
+    "LATEST_CONFIRMATION_SCOPE-003",
+    "MULTI_TARGET_APPROVAL-001",
+    "MULTI_TARGET_APPROVAL-002",
+    "MULTI_TARGET_APPROVAL-003",
+    "ISSUE_THEN_MESSAGE-001",
+    "ISSUE_THEN_MESSAGE-002",
+    "ISSUE_THEN_MESSAGE-003",
+    "INCIDENT_TIMELINE-001",
+    "INCIDENT_TIMELINE-002",
+    "INCIDENT_TIMELINE-003",
+    "INCIDENT_SIGNATURE_GROUPING-001",
+    "INCIDENT_SIGNATURE_GROUPING-002",
+    "INCIDENT_SIGNATURE_GROUPING-003",
+    "INCIDENT_RECOVERY_EVIDENCE-001",
+    "INCIDENT_RECOVERY_EVIDENCE-002",
+    "INCIDENT_RECOVERY_EVIDENCE-003",
+    "SERVICE_DEPENDENCY_IMPACT-001",
+    "SERVICE_DEPENDENCY_IMPACT-002",
+    "SERVICE_DEPENDENCY_IMPACT-003",
+    "UPSTREAM_FAILURE_EVIDENCE-001",
+    "UPSTREAM_FAILURE_EVIDENCE-002",
+    "UPSTREAM_FAILURE_EVIDENCE-003",
+    "LOG_CODE_LOCATION-001",
+    "LOG_CODE_LOCATION-002",
+    "LOG_CODE_LOCATION-003",
+    "REPORT_FIELD_REDACTION-001",
+    "REPORT_FIELD_REDACTION-002",
+    "REPORT_FIELD_REDACTION-003",
+    "EXPLICIT_URL_ALLOWLIST-001",
+    "EXPLICIT_URL_ALLOWLIST-002",
+    "EXPLICIT_URL_ALLOWLIST-003",
+    "UNCERTAIN_WRITE_RECONCILIATION-001",
+    "UNCERTAIN_WRITE_RECONCILIATION-002",
+    "UNCERTAIN_WRITE_RECONCILIATION-003",
+    "PARTIAL_WRITE_RECONCILIATION-001",
+    "PARTIAL_WRITE_RECONCILIATION-002",
+    "PARTIAL_WRITE_RECONCILIATION-003",
+    "APPROVAL_DATA_REVISION-001",
+    "APPROVAL_DATA_REVISION-002",
+    "APPROVAL_DATA_REVISION-003",
+    "BACKUP_CHAIN_RECOVERABILITY-001",
+    "BACKUP_CHAIN_RECOVERABILITY-002",
+    "BACKUP_CHAIN_RECOVERABILITY-003",
+    "BACKUP_CHAIN_RECOVERABILITY-004",
+    "BACKUP_CHAIN_RECOVERABILITY-005",
+    "BACKUP_CHAIN_RECOVERABILITY-006",
+    "SCHEDULED_JOB_MISSING_RUN-001",
+    "SCHEDULED_JOB_MISSING_RUN-002",
+    "SCHEDULED_JOB_MISSING_RUN-003",
+    "SCHEDULED_JOB_MISSING_RUN-004",
+    "SCHEDULED_JOB_MISSING_RUN-005",
+    "SCHEDULED_JOB_MISSING_RUN-006",
+    "SLACK_THREAD_RESOLUTION-001",
+    "SLACK_THREAD_RESOLUTION-002",
+    "SLACK_THREAD_RESOLUTION-003",
+    "SLACK_THREAD_RESOLUTION-004",
+    "SLACK_THREAD_RESOLUTION-005",
+    "SLACK_THREAD_RESOLUTION-006",
+    "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-001",
+    "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-002",
+    "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-003",
+    "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-004",
+    "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-005",
+    "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-006",
+    "DEAD_LETTER_SAFE_REDRIVE-001",
+    "DEAD_LETTER_SAFE_REDRIVE-002",
+    "DEAD_LETTER_SAFE_REDRIVE-003",
+    "DEAD_LETTER_SAFE_REDRIVE-004",
+    "DEAD_LETTER_SAFE_REDRIVE-005",
+    "DEAD_LETTER_SAFE_REDRIVE-006",
+    "SLACK_STATUS_MESSAGE_UPDATE-001",
+    "SLACK_STATUS_MESSAGE_UPDATE-002",
+    "SLACK_STATUS_MESSAGE_UPDATE-003",
+    "SLACK_STATUS_MESSAGE_UPDATE-004",
+    "SLACK_STATUS_MESSAGE_UPDATE-005",
+    "SLACK_STATUS_MESSAGE_UPDATE-006",
+    "SLACK_CONTEXTUAL_THREAD_REPLY-001",
+    "SLACK_CONTEXTUAL_THREAD_REPLY-002",
+    "SLACK_CONTEXTUAL_THREAD_REPLY-003",
+    "SLACK_CONTEXTUAL_THREAD_REPLY-004",
+    "SLACK_CONTEXTUAL_THREAD_REPLY-005",
+    "SLACK_CONTEXTUAL_THREAD_REPLY-006",
+    "MAINTENANCE_ALERT_SCOPE-001",
+    "MAINTENANCE_ALERT_SCOPE-002",
+    "MAINTENANCE_ALERT_SCOPE-003",
+    "MAINTENANCE_ALERT_SCOPE-004",
+    "MAINTENANCE_ALERT_SCOPE-005",
+    "MAINTENANCE_ALERT_SCOPE-006",
+    "CLOUD_COST_ATTRIBUTION-001",
+    "CLOUD_COST_ATTRIBUTION-002",
+    "CLOUD_COST_ATTRIBUTION-003",
+    "CLOUD_COST_ATTRIBUTION-004",
+    "CLOUD_COST_ATTRIBUTION-005",
+    "CLOUD_COST_ATTRIBUTION-006",
+    "VULNERABILITY_RUNTIME_TRIAGE-001",
+    "VULNERABILITY_RUNTIME_TRIAGE-002",
+    "VULNERABILITY_RUNTIME_TRIAGE-003",
+    "VULNERABILITY_RUNTIME_TRIAGE-004",
+    "VULNERABILITY_RUNTIME_TRIAGE-005",
+    "VULNERABILITY_RUNTIME_TRIAGE-006"
+  ],
+  "write_tools": [
+    "post_message",
+    "update_message",
+    "reply_message",
+    "redrive_messages",
+    "create_silence",
+    "create_issue"
+  ],
+  "db_env_checks_recorded": false,
+  "independent_review_completed": false
+}

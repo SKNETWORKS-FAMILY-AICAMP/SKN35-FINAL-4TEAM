@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'backend/src'))
-from slotagent.grading.review_metrics import summarize
+from slotagent.grading.pack_review_metrics import summarize
 
 
 def read_labels(path, pack_hash):

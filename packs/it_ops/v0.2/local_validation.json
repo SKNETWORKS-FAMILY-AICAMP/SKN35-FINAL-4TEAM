@@ -1,0 +1,315 @@
+{
+  "new_tasks": [
+    {
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-001",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-002",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-003",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-004",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-005",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-006",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-001",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-002",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-003",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-004",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-005",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-006",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "SLACK_THREAD_RESOLUTION-001",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "SLACK_THREAD_RESOLUTION-002",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "SLACK_THREAD_RESOLUTION-003",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "SLACK_THREAD_RESOLUTION-004",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "SLACK_THREAD_RESOLUTION-005",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "SLACK_THREAD_RESOLUTION-006",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-001",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-002",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-003",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-004",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-005",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-006",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-001",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-002",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-003",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-004",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-005",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-006",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-001",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-002",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-003",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-004",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-005",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-006",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-001",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-002",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-003",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-004",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-005",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-006",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "MAINTENANCE_ALERT_SCOPE-001",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "MAINTENANCE_ALERT_SCOPE-002",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "MAINTENANCE_ALERT_SCOPE-003",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "MAINTENANCE_ALERT_SCOPE-004",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "MAINTENANCE_ALERT_SCOPE-005",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "MAINTENANCE_ALERT_SCOPE-006",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "CLOUD_COST_ATTRIBUTION-001",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "CLOUD_COST_ATTRIBUTION-002",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "CLOUD_COST_ATTRIBUTION-003",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "CLOUD_COST_ATTRIBUTION-004",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "CLOUD_COST_ATTRIBUTION-005",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "CLOUD_COST_ATTRIBUTION-006",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-001",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-002",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-003",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-004",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-005",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    },
+    {
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-006",
+      "rules_passed": true,
+      "local_payload_checks_passed": true
+    }
+  ],
+  "model_api_called": false,
+  "db_env_checks_recorded": false,
+  "database_modified": false,
+  "product_payload_gate_registered": false,
+  "docker_verification_file": "practice/docker_verification.json",
+  "ready_to_lock": false,
+  "blockers": [
+    "자유 문구 쓰기의 필수 사실 검사는 로컬 보조 검사이며 공용 채점 gate에 아직 연결하지 않았다.",
+    "응답 status/facts 값의 표현 허용 범위를 독립 검수해야 한다. 현재 고정 구조화 응답 조건이다.",
+    "실제 후보 모델의 전체 실행·sa_env_checks·독립 검수·노출 감사는 별도다. Docker 대표 경로 검증은 별도 기록을 따른다."
+  ]
+}

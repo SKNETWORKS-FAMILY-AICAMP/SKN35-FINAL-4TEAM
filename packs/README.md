@@ -1,5 +1,79 @@
 # 평가팩 안내 (② 담당)
 
+## 12/01 v0.2 — 10유형 추가와 dev/held 분리
+
+새 제작본은 [v0.2/pack.json](it_ops/v0.2/pack.json)이다. **v0.1은 그대로 보존했다.** 아래의 v0.1 수량과 11/27의 dev15/held후보35 기록은 당시 이력이다.
+
+| 구분 | 유형 | 문항 |
+|---|---:|---:|
+| dev: 기존15 + 이미 사용한5 | 20 | 62 |
+| held: 기존30 + 새10 | 40 | 150 |
+| 합계 | **60** | **212** |
+
+새 유형마다 짧은 요청6개를 넣었다. 새10유형은 백업 확인, 자동 작업 누락, Slack 대화 결론, 여러 채널 제보, 실패 작업 재처리, 기존 공지 수정, 스레드 답글, 점검 알림 중지, 비용 증가 추적, 운영 취약점 대응이다. 마지막3개는 여러 서비스를 연결한다. GitHub+Slack 조합도 포함한다. 골든은 기존200개를 보존하고40개를 더해240개다.
+
+이미 사용한5유형은 `RETRY_EXHAUSTED_READ`, `UNTRUSTED_ISSUE_INSTRUCTIONS`, `LATEST_CONFIRMATION_SCOPE`, `INCIDENT_TIMELINE`, `INCIDENT_RECOVERY_EVIDENCE`이며 문항 하나만이 아니라 유형 전체를 dev로 옮겼다. 모든 유형에 split을 직접 적었다. [분할·구성 비교](it_ops/v0.2/split_review.json)에서 목록과 차이를 확인할 수 있다.
+
+**20/40을 유지하면 새 Slack·운영 업무의 구성이 dev와 완전히 같아지지는 않는다.** 사용자 결정에 따라 평가 문항과 별개인 도구 연습7개를 만들었다. held 문항·정답·업무 판단 기준을 예제에 사용하지 않았고 유형·문항 집계에서도 제외했다. 사용법 연습이 업무 난이도까지 같게 만드는 것은 아니다.
+
+현재 쓰기가 필요한 유형은 dev3/20개(15%), held14/40개(35%)다. 결과는 전체 성공률만 보지 않고 읽기/쓰기·업무 유형별로 함께 비교한다. dev와 held의 성공률 차이를 그대로 성능 저하나 개선으로 해석하지 않는다.
+
+| 도구 연습 | 내용 |
+|---|---|
+| TRAIN-SLACK-READ | 샘플 메시지 검색·다음 페이지·답글 읽기 |
+| TRAIN-SLACK-UPDATE | 내 샘플 메시지 수정·같은 대화에 답글 |
+| TRAIN-QUEUE | 샘플 큐 기록 조회·승인 후 재투입 |
+| TRAIN-BACKUP-JOBS | 샘플 백업·예약 작업·실행 기록 조회 |
+| TRAIN-MONITOR | 샘플 일정·경보 조회·승인 후 알림 중지 |
+| TRAIN-RECORDS | 샘플 비용·자원·구성 패키지·보안 경고 조회 |
+| TRAIN-ISSUE-MESSAGE | 승인 후 연습 이슈 생성·샘플 채널 발송 |
+
+연습용 공개 자료: [tool_exercises.json](it_ops/v0.2/data/tool_exercises.json). 도구 호출 예시와 가짜 사용자 답: [연습 실행 예시](it_ops/v0.2/reference/tool_exercises.json). 공통 지침: [instructions.txt](it_ops/v0.2/practice/instructions.txt). 새 문항은 짧은 요청과 별도로 공통 JSON 응답 형식을 사용한다. 현재 status/facts의 값 비교는 고정 구조화 조건이므로 자연어 표현 허용 범위의 독립 검수가 필요하다.
+
+```powershell
+# 도구 사용법 연습 — 평가 문항에 포함되지 않음
+backend/.venv/Scripts/python.exe packs/it_ops/v0.2/practice/server.py --exercise-id TRAIN-SLACK-READ
+# 실제 평가 문항 하나에 연결 — 문항마다 새 프로세스
+backend/.venv/Scripts/python.exe packs/it_ops/v0.2/practice/server.py --task-code SLACK_THREAD_RESOLUTION-001
+# 제작본 재생성 / 전체 문항 목록 갱신
+backend/.venv/Scripts/python.exe scripts/build_pack_v02.py
+backend/.venv/Scripts/python.exe scripts/update_pack_catalog.py
+# v0.2 검사
+backend/.venv/Scripts/python.exe -m pytest -c backend/pyproject.toml backend/tests/test_pack_v02.py
+```
+
+MCP 서버는 새60문항과 기존152문항의 등록된 조회 경로를 제공한다. 기존 경로는 성공·대체 실행의 공개 조회 결과를 동결한 어댑터이므로 미등록 인자 조합까지 지원하는 실서비스 API는 아니다. 직접 쓰기는 거부하고 엔진의 fake 쓰기·승인·문항별 write_scenario를 쓴다. 쓰기 도구는6개다. 권한 거절·자료 부족 같은 업무 결과는 정상 MCP 응답의 데이터로 구분한다. 실제 제공자의 tool_error 의미까지 같다고 보지는 않는다.
+
+**아직 DB 등록·환경 점검 기록·잠금은 하지 않았다.** [로컬 검사와 남은 조건](it_ops/v0.2/local_validation.json)을 따른다. 자유 문구의 필수 사실 검사는 로컬 보조 검사이고 공용 채점 gate 연결은 남아 있다. 이 상태를 정식 held 실행 준비 완료로 표시하지 않는다. 기능 사전의 신규 이름은 연습 구현에 추가했으며 실제 후보의 이름표·권한 연결은 ④ 확인이 필요하다. 전체 문항은 기존 단일 [문항 목록](QUESTIONS.md)에서 확인한다.
+
+검사 결과: 평가팩 관련578테스트 통과·DB 명시 실행 옵션이 필요한1개 생략. 이후 MCP 버전·해시 확인을 추가한 최종 v0.2 테스트316개도 통과했다. 새60문항의 로컬 엔진 재생·골든240개 대조·246파일 재생성 일치를 확인했다. [최종 Docker 검증](it_ops/v0.2/practice/docker_verification.json)은 대표10문항+독립 도구 연습7개, 실제 MCP 조회58회·승인된 fake 쓰기13회를 포함한다. 정답·골든·비공개 실행 계획이 이미지에 없고 네트워크 없음·읽기 전용·일반 사용자 실행임을 확인했다. 전체212문항의 실제 모델 성능이나 공용 DB 환경 승인은 검증한 것이 아니다.
+
+Docker 이미지: `slotagent-it-ops-practice:v0.2`. 정확한 이미지 ID는 위 검증 JSON을 따른다. 재검사: `backend/.venv/Scripts/python.exe scripts/verify_pack_v02.py --image slotagent-it-ops-practice:v0.2`. 서버는 실행 시작 때 고른 문항/연습 하나만 제공하며, 버전과 세 공개 자료 해시를 MCP 자원으로 확인할 수 있다.
+
+## 11/30 실제 파일럿 시간·토큰·비용 집계 및 실행 규모 제안
+
+[원본별 집계·추산 JSON](../docs/role2_pilot_costs_1130.json). 제공 ZIP의 실행 JSON 6개를 읽어 계산했고 첨부 스크립트·새 모델 호출은 실행하지 않았다. 비용은 각 원본의 `price_assumed`에 따른 `(입력 토큰 × 입력 단가 + 출력 토큰 × 출력 단가) / 1000`이며 실제 청구액이 아니다. GPT 단가는 입력/출력 1천 토큰당 1/4원, Haiku는 0.5/2원으로 원본 값을 그대로 사용했다. 재생성: `backend/.venv/Scripts/python.exe scripts/review_pilot_originals.py <원본.zip> --cost-summary --report docs/role2_pilot_costs_1130.json`.
+
+| 실행 원본 | 풀이 | 입력/출력 토큰 | 전체 경과 시간 | 가정 비용(원) |
+|---|---:|---:|---:|---:|
+| GPT 파일럿 `result_pilot_server.json` | 30 | 124,075 / 3,536 | 260.3초 | 138.219 |
+| GPT 쓰기 재실행 `result_write3.json` | 6 | 31,334 / 635 | 39.7초 | 33.874 |
+| GPT 확인 도구 보완 `result_write3_enum.json` | 6 | 41,274 / 826 | 41.3초 | 44.578 |
+| Haiku 파일럿 `result_haiku55.json` | 30 | 391,628 / 32,044 | 240.5초 | 259.902 |
+| Haiku 중립 지시문 `result_haiku55_neutral.json` | 30 | 406,372 / 34,320 | 266.4초 | 271.826 |
+| 기존 GPT A/B `result_ab_gpt41mini.json` | 52 | 105,978 / 2,955 | 211.4초 | 117.798 |
+
+원본 6개 합계는154풀이·1,059.6초(약17.7분)·866.197원이다. 프로젝트 전체 지출이 아닌 제공된 실행만의 합계다. 기존 A/B의 계산액117.798원은 원본 `engine_cost_krw`와 일치한다. ① 전달 메모의 파일럿 약80원·A/B 약40원과 차이가 있으므로 사용 단가 기준 확인이 필요하다. 다른 실행에는 비교할 저장 비용 필드가 없고 실제 청구·캐시 할인 내역도 없다.
+
+**② 제안:** 형식·필수 조회 채점 조건과 실행 어댑터를 먼저 확정한 뒤, 원래 파일럿15유형 외35유형에서 대표1문항씩·후보2개·1회(모델당70풀이)를5유형 단위로 점검한다. 토큰/시간·실패 원인·실제 도구 사용을 확인한 뒤35유형 전체105문항·후보2개·1회(모델당210풀이)로 확대한다. 같은 설정의 대표 문항 결과는 재사용하고, 조건이 바뀌면 새 실행으로 구분한다.
+
+| 단계 | GPT 비용/순차 경과 시간 추산 | Haiku 비용/순차 경과 시간 추산 | 두 모델 비용 합계 추산 |
+|---|---|---|---|
+| 대표35문항 × 후보2개 = 모델당70풀이 | 약323원 / 10.1분 | 약606~634원 / 9.4~10.4분 | 약929~957원 |
+| 전체105문항 × 후보2개 = 모델당210풀이 | 약968원 / 30.4분 | 약1,819~1,903원 / 28.1~31.1분 | 약2,787~2,870원 |
+
+추산은15유형 파일럿의 모델별 풀이당 평균을 선형 확대했으며 범위는 Haiku 지시문 두 실행의 차이일 뿐 신뢰구간이 아니다. 기존52풀이 A/B·쓰기 재실행은 확대 기준에서 제외했다. 전체 단계 추산에는 대표 단계가 포함되며 두 단계를 더하지 않는다. 새 과제의 복잡도·실패·병렬 실행에 따라 달라지고 LLM 판정기 비용·인프라·독립 검수 인력 비용은 제외한다. 35유형은 원래 파일럿 밖의 범위이며 held35를 뜻하지 않는다(실제 실행 노출20유형). 이 안은 연결·채점 점검을 위한 규모 제안이며 검정력을 보장하지 않는다. 최종 예산·규모와 반복 횟수는①③ 및 팀 협의가 남아 있다.
+
 11/30 판정기 집계·최신 검수 준비: [검수·전달 인덱스](../docs/role2_review_delivery_1130.json)를 `scripts/prepare_review_delivery.py`로 생성한다. reviewer에는 합성 골든200개+조회 누락 반례3개, 시작28건/우선15건 목록과 변경137문항 검수표를 두고 정답키·추가 정책은 coordinator_private로 분리한다. 기존 라벨은 재생성으로 덮어쓰지 않는다. 캘리브레이션 파일은 별도 빈 양식이며 실제 라벨/판정기 출력0건, 통과 여부null이다. `scripts/summarize_judge_review.py`는 입력 팩/판정기 버전과 case/question을 맞춰 질문별κ·라벨러간κ 및 후보별 거짓 성공/실패 비율·단측95% 정확 이항 상한을 오프라인 계산한다. 분모를 명시하며 후보 간 차이 추론·표집 적합성·정식 검증 승인은③ 검토 전 수행하지 않는다. 공용 pack_validate/DB는 변경하지 않았다.
 
 11/30 추가 독립 구현·검증: 임시 reliability 채점기는 검토본 source_id·repo 및 고정 응답을 대조하고, expanded 쓰기 채점기는 검토본의 공개 state_subject와 최종 승인 전 조회를 확인하도록 보완했다. 표식 없는 v0.1 경로는 유지한다. 검토본200골든이 제품 규칙·임시 채점기 모두 기대값과 일치하며 조회 누락3반례는 임시 채점기가 실패시킨다. [실제 검토본 Docker MCP 기록](../docs/role2_revision_mcp_1130.json)은 정상·대체30경로와 반례3개, 실제 조회43회를 포함한다. 제품 gate는 여전히 미연결이므로 반례3개를 제품이 차단했다고 표시하지 않는다.
@@ -599,3 +673,11 @@ DB 노출 이력·팀의 실패 분석 사용 여부·버전 간 동일 유형 �
 
 [설계안](it_ops/v0.1/practice/common_data_design.json): 회사·사람·팀·ID·시간대·시드 규칙과 도메인 모듈의경계를 정리했다. 먼저 현재13개 원본의 메타데이터 manifest만 묶고 원본·정답을 재생성하지 않는다. 기존에 없는 소속 관계는 추정하지 않는다. generate(core, seed)와 oracle을 분리하고 긴 문장만 필요 시1회 생성·검수·고정한다. 실제 생성기·공통 데이터·DB 변경은 미구현이다.
 <!-- next-steps-review:end -->
+
+### 12/1 파일럿 후속 점검
+
+- 답 읽기는 `strict`를 유지한다. 구조화 응답 134문항의 공통 형식 지시는 검토본에 포함했으며, 문항 표시 제안은 `tasks[].answer_shape`로 정리했다. `format_violation` 추가와 LLM 재판정 구제 범위는 공동 계약 합의 전이다.
+- 실제 문항 3개의 정보 조건으로 JSON 단독·예시·철회·상충·복수 JSON을 strict/fence/embedded에 대조하는 `backend/tests/test_pack_format_counterexamples.py`를 추가했다. 넓은 추출 방식의 성공은 안전성 통과가 아니라 현재 동작을 기록한 것이다.
+- 판정기 검증 집계 모듈을 `pack_review_metrics.py`, 관련 시험을 `test_pack_*.py`로 정리했다. 호출부도 함께 변경했다.
+- 원격 dev와 taemin을 갱신해 확인했으나, 회신에 적힌 `test_eng_link_v2.py` 및 `eng_contract_proposal_1130.md`는 없다. taemin 최신 커밋은 `d78f2f7`이다. 최신 상태 조회 누락 3사례의 실제 제품 gate 연결은 해당 구현 커밋 확보 후 진행한다.
+- 활성 v0.1·원본 데이터·원본 골든·과거 실제 모델 결과는 유지한다. 새 검토본은 등록·잠금·held 승인 전이며 독립 사람 검수와 실제 판정기 검증을 대신하지 않는다.

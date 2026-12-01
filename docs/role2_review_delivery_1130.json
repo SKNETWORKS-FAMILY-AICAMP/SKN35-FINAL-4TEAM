@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
   "kind": "review_and_calibration_preparation_not_completed_labels",
-  "output": "tmp\\review_delivery_1130-50aznala",
+  "output": "tmp\\review_delivery_1130-9jskw5c7",
   "pack_sha256": "0b539b5b5172b55240e0f381d65ecebc7eb8a90e7498dc5911e369319f735602",
   "source_bundle": "docs\\role2_revision_bundle_1130.json",
   "review_cases": 203,
@@ -38,12 +38,5 @@
   "remaining": [
     "Actual labels and real judge outputs not collected.",
     "No production pack_validate implementation, DB writes, team messages or domain approval."
-  ],
-  "preparation_checks": {
-    "focused_tests_passed": 20,
-    "backend_ruff": "passed",
-    "blank_calibration_report": "all kappa values null, records 0, overall_validation_passed null",
-    "production_DB_modified": false,
-    "messages_sent": false
-  }
+  ]
 }

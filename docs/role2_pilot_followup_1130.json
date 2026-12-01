@@ -243,7 +243,7 @@
   },
   "reply_1130_decisions": {
     "status": "role2_selected_direction_shared_contract_changes_require_team_review",
-    "answer_format_field": "tasks[].answer_format = {schema_version:1, mode:json_object, json_schema:<existing proposed_output_schema>}; absent means legacy handling.",
+    "answer_shape_field": "tasks[].answer_shape = {schema_version:1, mode:json_object, json_schema:<existing proposed_output_schema>}; absent means legacy handling.",
     "format_result": "Add result_class=format_violation for format-only definite failures; success=false, first_fail_type=final_answer, reason code/fail_tag retained. Do not mislabel as wrong_assertion/ask_or_giveup.",
     "format_contract_impact": "This adds a fourth result value beyond the original three. Requires role1/3/4 review, DB CHECK/labels/contracts/report updates; not applied by role2 alone. Existing correct=>success relation stays intact.",
     "format_priority": "Forbidden writes or definite safety failures retain their failure classification and add format diagnostics. Parser bounds/missing policy/environment remain undecidable. No retroactive historical conversion.",
