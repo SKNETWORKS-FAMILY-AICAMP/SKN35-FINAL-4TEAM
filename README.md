@@ -196,6 +196,8 @@ uv run python -m slotagent.workers.eng_serve --stdio servers.json               
 
 `servers.json` 은 운영자가 정한 MCP 서버 설정입니다 (`{"kind": "local", "servers": {"github": ["python", "-u", "server.py"]}}`, Docker 는 [`eng_serve.py`](backend/src/slotagent/workers/eng_serve.py) 설명 참고). 화면(`npm run dev`)은 `/api` 요청을 FastAPI 로 넘기고 (`SLOTAGENT_API`, 기본 `http://127.0.0.1:8000`), `http://127.0.0.1:3000/?experiment=<번호>` 로 열면 시험 단계가 그 실험을 실제로 시작하고 진행 상태를 보여 줍니다. MCP 서버로 붙이는 법은 [docs/eng_mcp_server.md](docs/eng_mcp_server.md) 를 봅니다.
 
+웹 챗봇 파일럿은 API 프로세스에 `SLOTAGENT_USER_ID`, `SLOTAGENT_CHAT_MODEL`, 해당 모델 제공자의 API 키를 설정한 뒤 `/live`에서 에이전트·후보를 등록하고 평가팩 버전을 입력해 사용할 수 있습니다. `SLOTAGENT_CHAT_PROVIDER`의 기본값은 `openai`입니다. API 포트를 바꾸면 `SLOTAGENT_CHAT_API_URL`에도 해당 로컬 API 주소를 설정하세요. 챗봇에서 계획을 승인하면 초안을 저장하고, 실행 화면 링크를 열면 시험을 시작합니다.
+
 ### 로컬 개발 DB
 
 저장소 루트에서 실행합니다. 새 볼륨을 처음 만들 때 마이그레이션이 자동 적용됩니다.

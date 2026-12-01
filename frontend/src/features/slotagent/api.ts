@@ -22,3 +22,16 @@ export const registerCandidate = (slotId: number, req: RegisterCandidateRequest)
   call<{ candidate_id: number }>(`/api/slots/${slotId}/candidates`, "POST", req);
 export const proposePlan = (req: PlanProposalRequest) => call<PlanProposalResponse>("/api/experiments/plan-proposal", "POST", req);
 export const createExperiment = (req: CreateExperimentRequest) => call<CreateExperimentResponse>("/api/experiments", "POST", req);
+
+export type ChatContext = { agent_version_id: number; slot_id: number; pack_version_id: number };
+type ChatPending =
+  | { kind: "goal"; goal: { focus?: string[]; text?: string } }
+  | { kind: "plan"; hash: string; summary: { candidates: number[]; n_tasks: number; reps: number; trials: number; reason: string } }
+  | { kind: "draft"; experiment_id: number }
+  | { kind: "blocked"; error: { code: string } };
+export type ChatTurn = { thread_id: string; pending: ChatPending | null };
+
+export const startChat = (context: ChatContext, text: string) =>
+  call<ChatTurn>("/api/chat/threads", "POST", { ...context, text });
+export const answerChat = (threadId: string, kind: "goal" | "plan", action: "approve" | "reject", approvalHash?: string) =>
+  call<ChatTurn>(`/api/chat/threads/${threadId}/answers`, "POST", { kind, action, approval_hash: approvalHash });
