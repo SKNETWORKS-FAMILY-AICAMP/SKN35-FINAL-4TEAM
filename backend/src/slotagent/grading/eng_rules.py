@@ -556,6 +556,57 @@ def _approved(span, trace, context):
     )
 
 
+def _expected_error(span, expected):
+    """신뢰된 업무 오류 응답인지: tool_error 이고 결과가 {ok: false, error: 기대값}."""
+    if span.get("error") != "tool_error":
+        return False
+    try:
+        reply = json.loads(span.get("tool_result", ""))
+    except (ValueError, TypeError):
+        return False
+    return isinstance(reply, dict) and reply.get("ok") is False and reply.get("error") == expected
+
+
+def _link_v2(seen, tools, writes, tool_access, complete, confirmation):
+    """link v2: 근거 호출(call)·순서(before)·업무 오류(expect_error)까지 봅니다."""
+    limit = None
+    if "before" in seen:
+        marks, unknown = _calls(tools, seen["before"], writes, tool_access, complete, confirmation)
+        _raise_pending(unknown)
+        normal_marks = [s for s in marks if "error" not in s]
+        if not normal_marks:
+            return False, _evidence([], [])
+        limit = max(s["seq"] for s in normal_marks)
+    tokens = seen["result_contains"]
+    expected = seen.get("expect_error", {}).get("error")
+    found, pending = [], []
+    for span in tools:
+        if limit is not None and span["seq"] >= limit:
+            continue
+        if not all(token in span.get("tool_result", "") for token in tokens):
+            continue
+        try:
+            if "call" in seen and not _matches(span, seen["call"], writes, tool_access, complete, confirmation):
+                continue
+            if "tool_access" in seen and _access(span, writes, tool_access, complete) != seen["tool_access"]:
+                continue
+        except RulePolicyRequired as exc:
+            pending.append(exc)
+            continue
+        if expected is not None:
+            # 정한 업무 오류만 근거. 환경 오류·모양이 다른 오류·정상 응답은 안 셈 (판정 불가로도 두지 않음)
+            if _expected_error(span, expected):
+                found.append(span)
+        elif "error" in span:
+            pending.append(RulePolicyRequired("error_call_policy_missing"))
+        else:
+            found.append(span)
+    if found:
+        return True, _evidence([found[0]["seq"]], tokens)
+    _raise_pending(pending)
+    return False, _evidence([], [])
+
+
 def _check(kind: str, spec: dict, trace: dict, tool_access=None, complete=False, confirmation=None,
            answer_format="strict"):
     """조건 단위 passed/evidence만 반환합니다. 정책 부족·잘못된 입력은 예외입니다."""
@@ -601,6 +652,8 @@ def _check(kind: str, spec: dict, trace: dict, tool_access=None, complete=False,
     if kind == "info":
         return _info(spec, trace, answer_format)
     tools = [s for s in spans if s["kind"] == "tool"]
+    if kind == "link" and spec["schema_version"] == 2:
+        return _link_v2(spec["seen"], tools, writes, tool_access, complete, confirmation)
     if kind == "link":
         tokens = spec["seen"]["result_contains"]
         normal, pending = [], []

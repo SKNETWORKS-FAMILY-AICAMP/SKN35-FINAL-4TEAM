@@ -17,7 +17,7 @@ from slotagent.common import contracts
 from slotagent.common.hashing import canonical_hash
 from slotagent.common.llm import ModelError
 from slotagent.common.snapshot import PHASE1_KINDS
-from slotagent.orchestrator.brain import prose_problems
+from slotagent.orchestrator.brain import facts_problems, fill_placeholders
 
 EDITABLE = ("reps", "budget_krw", "candidate_ids")
 MAX_PICK = 2  # plan-proposal 후보 3개까지 = 기준 1 + 비교 2
@@ -44,7 +44,7 @@ class Backend(Protocol):
 class Brain(Protocol):
     def goal(self, text: str) -> dict: ...
     def pick(self, goal: dict, candidates: list[dict]) -> dict: ...  # {"candidate_ids": [...], "reason": str}
-    def explain(self, goal: dict, result: dict) -> str: ...  # 숫자 없는 글. 숫자는 explanation.facts 로 코드가 보여 줌
+    def explain(self, goal: dict, result: dict) -> str: ...  # 숫자는 {자리} 로만 쓴 글. 그래프가 facts 값으로 채움
 
 
 class OrchState(TypedDict, total=False):
@@ -75,7 +75,8 @@ class OrchState(TypedDict, total=False):
     # 근거
     analysis_id: int
     report_ids: list[int]
-    explanation: dict  # {"facts": 저장된 값 그대로, "text": 글} — 숫자·판정은 facts 에만
+    # {"facts": 저장된 값 그대로, "text": 자리를 채운 글, "template": 모델이 쓴 원래 글(explain 만)} — 글 속 숫자도 facts 에서만 옴
+    explanation: dict
 
 
 NEXT_STEP = {"stopped": "멈춘 이유를 확인한 뒤 필요하면 새 실험을 만드세요.",
@@ -280,15 +281,17 @@ def build(backend: Backend, brain: Brain) -> StateGraph:
             return _blocked("explain", e.code, e.detail)
         if res is None:  # done 이면 게이트가 확인했으므로 오지 않아야 함
             return _blocked("explain", "analysis_missing")
+        if bad := facts_problems(res):  # 깨진·너무 깊은 facts 는 예외로 새지 않고 재시도 가능한 blocked 로
+            return _blocked("explain", "facts_unexplainable", bad)
         try:
             text = brain.explain(state["goal"], res)
         except ModelError as e:
             return _blocked("explain", "model_error", str(e))
-        problems = prose_problems(text)
-        if problems:  # 모델 글에 숫자가 있으면 저장하지 않고 이유를 보여 줌
+        filled, problems = fill_placeholders(text, res)
+        if problems:  # 자리 밖 숫자·없는 자리면 저장하지 않고 이유를 보여 줌
             return _blocked("explain", "explanation_rejected", problems)
         return Command(goto=END, update={"analysis_id": res["analysis_id"], "report_ids": res["report_ids"],
-                                         "explanation": {"facts": res, "text": text}})
+                                         "explanation": {"facts": res, "text": filled, "template": text}})
 
     def explain_partial(state: OrchState):
         try:

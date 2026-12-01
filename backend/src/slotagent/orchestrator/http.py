@@ -1,12 +1,13 @@
 """오케스트레이터 Backend 의 실제 HTTP 연결부 (설계 6절). 기존 API 를 부르기만 하고 DB 를 직접 쓰지 않습니다.
 
-지금 실제로 잇는 것: plan-proposal·run·status. 나머지는 미정·미구현이라 not_ready 로 멈춥니다 (임의 값으로 넘기지 않음).
+지금 실제로 잇는 것: 후보 목록·plan-proposal·초안 저장(중복 방지 키)·run·status·최종 결과(results?final=true, 시험용).
 """
 
 from __future__ import annotations
 
 import httpx
 
+from slotagent.common.hashing import canonical_hash
 from slotagent.orchestrator.graph import BackendError
 
 
@@ -40,11 +41,16 @@ class HttpBackend:
         return self._call("GET", f"/api/experiments/{experiment_id}/status")
 
     def list_candidates(self, slot_id: int) -> list[dict]:
-        raise BackendError("not_ready", "후보 목록 API 없음 (설계 7절 3)")
+        return self._call("GET", f"/api/slots/{slot_id}/candidates")["candidates"]
 
     def create_experiment(self, req: dict, create_key: str) -> int:
-        # POST /api/experiments 는 있지만 중복 방지 키가 없어 재시작 때 실험이 둘 생길 수 있음 → 계약 전에는 쓰지 않음
-        raise BackendError("not_ready", "실험 초안 저장 중복 방지 키 계약 전 (설계 7절 1)")
+        # 같은 create_key 로 다시 보내면 서버가 처음 만든 실험을 돌려줌 (재시작해도 실험 하나)
+        # 키는 해시로 보냄 — thread_id 에 공백·한글이 있거나 길어도 계약 모양(출력 가능한 ASCII 200자)에 맞음
+        key = canonical_hash(create_key)
+        return self._call("POST", "/api/experiments", {**req, "idempotency_key": key})["experiment_id"]
 
     def final_result(self, experiment_id: int) -> dict | None:
-        raise BackendError("not_ready", "최종 분석·리포트를 HTTP 로 읽는 계약 전 (설계 7절 2)")
+        # 최종 분석만 고름 (?final=true). 아직 없으면 404 not_found → BackendError 로 그래프가 blocked
+        res = self._call("GET", f"/api/experiments/{experiment_id}/results?final=true")
+        return {"analysis_id": res["analysis_id"], "report_ids": [r["report_id"] for r in res["reports"]],
+                "comparisons": res["comparisons"]}

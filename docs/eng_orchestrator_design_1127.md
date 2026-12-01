@@ -97,13 +97,20 @@ class OrchState(TypedDict):
 | `start_run` | 승인 | 승인 확인 → `POST /{id}/run`. `experiment_locked` 면 오류로 끝내지 않고 `status` 를 다시 읽어 `watch` 로 (5절) | — | **DB 쓰기** (draft·locked·running 은 멱등) |
 | `watch` | `experiment_id` | `GET status` 한 번 읽고 상태에 따라 `wait`·`explain`·`explain_partial` 로 | `last_error` | 없음 |
 | `wait` | `experiment_id` | `interrupt({"kind":"wait",...})` 만. `tick` 으로 재개되면 `watch` 로 (4절 "감시 주기") | — | 없음 |
-| `explain` | `experiment_id` | 4절 조건 확인 → 분석·리포트 읽기 → LLM 설명(숫자 없는 글) → `prose_problems` 통과해야 저장. 저장 모양 `{facts: 저장값 그대로, text: 글}` | `analysis_id`, `report_ids`, `explanation` | 없음 |
+| `explain` | `experiment_id` | 4절 조건 확인 → 분석·리포트 읽기 → LLM 설명(숫자는 `{자리}` 로만) → `fill_placeholders` 통과해야 저장. 저장 모양 `{facts: 저장값 그대로, text: 자리를 채운 글, template: 모델이 쓴 원래 글}` | `analysis_id`, `report_ids`, `explanation` | 없음 |
 | `explain_partial` | status | **모델 없이** 정해진 글 + `facts` = status 응답 그대로. 추천하지 않음 | `explanation` | 없음 |
 | `blocked` | `last_error` | 이유 보여 주고 `interrupt` (다시 시도 / 거절) | — | 없음 |
 
-LLM 이 쓰는 곳은 `goal`·`candidates`(이유)·`explain` 셋뿐입니다. 숫자·판정·근거 ID 는 LLM 이 쓰지 않고 `explanation.facts` 에 저장값 그대로 둡니다.
+LLM 이 쓰는 곳은 `goal`·`candidates`(이유)·`explain` 셋뿐입니다. 숫자·판정·근거 ID 는 LLM 이 만들지 않고 `explanation.facts` 에 저장값 그대로 둡니다.
 
-- 설명 글에는 숫자 글자를 쓰지 않게 합니다 (`brain.prose_problems`: 유니코드 숫자 값을 가진 글자 — 아라비아·전각·분수·첨자·원 문자·로마(Ⅰ~)·한자 수 — 와 %·퍼센트가 있으면 저장하지 않고 `blocked(explanation_rejected)`). **말로 쓴 수량("절반", "두 배", "twice", 한글 수사)과 ASCII 로마 숫자(XII)는 막지 않습니다** — 단어 목록으로는 끝이 없고, 프로세스·CLI·CI·LLM 같은 정상 용어까지 막기 때문입니다. 따라서 글에 수치가 없다고 보증하지 않습니다. 숫자·판정의 원본은 `facts` 이고, 화면은 `facts` 를 먼저 보여 주고 `text` 에는 "모델 설명" 출처를 붙여야 합니다 (`text` 에서 수치·판정을 뽑아 쓰지 않음). 판정과 반대되는 글도 같은 이유로 코드가 막지 못합니다.
+- 설명 글의 수치는 **자리표시자**로만 씁니다 (11/30, 숫자 전면 금지에서 바꿈). 모델은 `{comparisons.0}` 처럼 결과의 칸 경로를 쓰고, `brain.fill_placeholders` 가 facts 값으로 채웁니다. 그래서 글에 숫자가 들어가도 전부 DB 값이고, 글에서 숫자를 뽑아 대조할 일이 없습니다.
+  - **숫자는 홀로 자리가 되지 않고 행(객체) 단위로만** 가리킵니다. 코드가 그 행의 끝값을 칸 이름과 함께 `(metric="cost", delta=-12.5, ok=true)`(문자열은 따옴표로 감싸 값 속 `, delta=` 가 다른 칸처럼 안 보임) 처럼 채웁니다. 비용을 말하며 정확도 행을 가리켜도 채운 부분에 `metric="accuracy"` 가 같이 나와 틀린 게 드러납니다. 홀로 쓸 수 있는 끝값은 문자열(판정 이름 등)뿐입니다.
+  - 쓸 수 있는 이름은 `brain.placeholder_values` 가 만든 목록뿐이고 모델에게도 이 목록(`placeholders`)을 줍니다. 행에 보여 줄 끝값은 문자열·유한한 숫자(int·float·Decimal 원래 자릿수)·날짜(ISO)·참거짓이고, null·NaN·객체·목록 칸은 행 글에서 빠지며 보여 줄 끝값이 없는 행은 자리가 되지 않습니다. 목록 칸 자체도 자리가 아닙니다. ID 칸(`*_id`·`*_ids`, 모든 깊이)은 모델에 주지도 않고 자리·행 글에도 안 들어갑니다.
+  - shortcut: 행 글은 칸 이름 그대로(`metric="cost"`)라 사람이 읽기엔 딱딱함. `final_result` 계약이 정해지면 칸 이름 → 한국어 이름·단위 표를 붙임.
+  - 목록에 없는 자리가 하나라도 있으면 저장하지 않고 `blocked(explanation_rejected)`. 자리 밖 글에 숫자 글자(유니코드 숫자 값 — 아라비아·전각·분수·첨자·원 문자·로마(Ⅰ~)·한자 수)나 %·퍼센트가 있어도 같습니다(`brain.prose_problems`, 자리 이름 속 목록 번호는 셈하지 않음).
+  - 설명 전에 `brain.facts_problems` 로 facts 를 검사해 문제가 있으면 모델을 부르지 않고 `blocked(facts_unexplainable)` (재시도 가능): 문자열이 아니거나 비었거나 `. { } = , ( ) "`·공백이 든 칸 이름(경로가 겹치거나 행 글이 흐려짐), 깊이 32 초과(순환 포함), 모르는 값 종류. 글 쪽은 자리를 뺀 뒤 `{`·`}` 가 남으면 거절(`{{x}}`·`{x` 를 반쯤 채워 통과시키지 않음, 글자 그대로의 중괄호 표기는 없음). 채운 값은 다시 훑지 않음(한 번 치환).
+  - 저장은 `text`(채운 글)와 `template`(모델이 쓴 원래 글)를 같이 둡니다. 어느 숫자가 코드가 채운 것인지 나중에 볼 수 있습니다.
+- **말로 쓴 수량("절반", "두 배", "twice", 한글 수사)과 ASCII 로마 숫자(XII)는 막지 않습니다** — 단어 목록으로는 끝이 없고, 프로세스·CLI·CI·LLM 같은 정상 용어까지 막기 때문입니다. 자리를 맞는 행에 썼는지도 코드가 보증하지는 않습니다 — 다만 행 글에 칸 이름이 같이 나와 읽는 사람이 알아챌 수 있습니다. 숫자·판정의 원본은 `facts` 이고, 화면은 `facts` 를 먼저 보여 주고 `text` 에는 "모델 설명" 출처를 붙여야 합니다 (`text` 에서 수치·판정을 뽑아 쓰지 않음). 판정과 반대되는 글도 같은 이유로 코드가 막지 못합니다.
 - `explain_partial` 은 모델을 부르지 않습니다 (추천이 섞일 길을 없앰).
 - 사용자 응답은 `runtime.resume` 으로만 넣습니다. dict 아님·JSON 값 아님(NaN·Infinity 포함)·bigint 범위 밖·32단계보다 깊음(순환 포함)이면 그래프에 넣지 않고 `ValueError("invalid_answer")` (넣으면 체크포인트에 먼저 저장돼 같은 오류가 반복됨). 계획 수정값은 `plan_proposal_request` 계약으로 검사해 어기면 `edit_error`.
 - 승인 응답은 `approve`·`edit`·`reject`(blocked 는 `retry`·`reject`)만. 그 밖의 값(오타·빈 응답)은 끝내지 않고 같은 대기로 돌아갑니다. 명시적 `reject` 만 끝냅니다.
@@ -146,7 +153,7 @@ LLM 이 쓰는 곳은 `goal`·`candidates`(이유)·`explain` 셋뿐입니다. �
 |---|---|---|
 | `plan-proposal` | 저장 안 함 | 다시 불러도 무해 |
 | 실행 `POST /{id}/run` | draft·locked·running 은 멱등 — `lock_and_enqueue` 는 draft 일 때만 작업을 넣고, locked·running 이면 지금 상태만 돌려줌. **끝난 실험(done·stopped·failed)이면 `experiment_locked` 오류** | 아래 |
-| 초안 저장 `POST /api/experiments` | **중복 방지 없음** — `create_experiment_request` 에 키 칸이 없음 (④ `create_experiment_draft` 는 구현됨, 재시작 중복 방지 키 계약·구현이 남음, 11/29) | 아래 |
+| 초안 저장 `POST /api/experiments` | **중복 방지 키 있음 (11/30, ① 먼저 적용)** — `idempotency_key`, 같은 사용자·같은 키면 처음 실험, 다른 요청이면 `idempotency_conflict`. 키와 실험은 api 한 트랜잭션(`sa_create_keys`, 0007) | 아래 |
 
 실행 재요청:
 - 실행 요청 성공 → 체크포인트 저장 전 종료 → 그사이 실험 완료 → 오케스트레이터 재시작이면 재요청이 `experiment_locked` 를 받습니다.
@@ -154,8 +161,8 @@ LLM 이 쓰는 곳은 `goal`·`candidates`(이유)·`explain` 셋뿐입니다. �
 - 실행 승인(`approvals.start_run`)이 없으면 이 복구 경로도 타지 않습니다 — 승인 없이 실행된 실험을 설명으로 넘기지 않기 위해서입니다.
 
 초안 저장:
-- `create_key = f"{thread_id}:{approval_hash}"` 를 승인 시점에 상태에 넣고, 저장 요청에 같이 보냅니다. 요청값이 바뀌면 키도 바뀝니다. 받는 쪽이 같은 키면 기존 `experiment_id` 를 돌려주는 모양을 **제안**합니다 (계약 변경 → ④와 4명 확인, 7절).
-- 그 전까지는 가짜 연결부가 이 동작을 흉내 냅니다. 가짜 시험은 **그래프가 키를 같게 보내는지**만 확인합니다. 실제 저장 API 의 중복 방지는 ④ 구현 뒤 그 API 시험으로 따로 확인해야 하고, 가짜 시험으로 검증됐다고 보지 않습니다.
+- `create_key = f"{thread_id}:{approval_hash}"` 를 승인 시점에 상태에 넣고, 저장 요청에 같이 보냅니다. 요청값이 바뀌면 키도 바뀝니다. 받는 쪽은 같은 키면 기존 `experiment_id` 를 돌려줍니다 (11/30 ① 먼저 적용, `idempotency_key`).
+- 그래프 시험(가짜)은 **그래프가 키를 같게 보내는지**, API 시험(`test_eng_api_intake.py`)은 **서버가 같은 키에 실험을 하나만 만드는지**를 봅니다. 같은 키 동시 요청은 advisory lock 으로 줄 세움 — 동시 요청 시험은 아직 없음.
 - 저장 전에 "같은 제안으로 만든 draft 가 있는지" 조회해서 피하는 방법은 쓰지 않습니다. 동시에 두 번 오면 둘 다 통과합니다.
 
 ## 6. 연결부 (교체 가능하게)
@@ -174,11 +181,11 @@ class Backend(Protocol):
 
 | 연결부 | 지금 상태 | 1차 구현 |
 |---|---|---|
-| `list_candidates` | 후보 목록 API 없음 | 가짜. `HttpBackend` 는 not_ready |
+| `list_candidates` | `GET /api/slots/{slot_id}/candidates` (11/30) | `HttpBackend` 실제 HTTP. 그래프가 PHASE1_KINDS·기준 1개로 다시 거름 |
 | `plan_proposal` | API 있음, ③ `sample_size` 없으면 `501` | 그래프 시험은 가짜, `HttpBackend` 는 실제 HTTP |
-| `create_experiment` | `POST /api/experiments` 있음(11/27), **중복 방지 키 없음** | 가짜 (키 멱등). `HttpBackend` 는 키 계약 전까지 not_ready — 재시작 때 실험이 둘 생길 수 있어 쓰지 않음 |
+| `create_experiment` | `POST /api/experiments` + `idempotency_key` (11/30) | `HttpBackend` 실제 HTTP. 키는 `canonical_hash(create_key)` 로 보냄(thread_id 모양과 상관없이 계약에 맞음). 시험 `test_eng_api_intake.py` |
 | `run`·`status` | **있음** | 실제 HTTP (`orchestrator/http.py`, `tests/test_eng_orch_http.py`) |
-| `final_result` | `engine/advance.final_analysis_id` 있음(11/27), **HTTP 로 읽는 길 없음**(7절 2) | 가짜. `HttpBackend` 는 not_ready → 읽는 길을 정한 뒤 실제 |
+| `final_result` | `engine/advance.final_analysis_id` 있음(11/27), `results?final=true`(11/30, 시험용) | `HttpBackend` 실제 HTTP (analysis_id·report_ids·comparisons) |
 
 시험은 두 갈래로 나눕니다. 가짜 저장이 돌려준 ID 는 실제 DB 에 없으므로 둘을 섞지 않습니다.
 
@@ -193,9 +200,9 @@ class Backend(Protocol):
 
 ## 7. 미정 · 다른 역할과 정할 것
 
-1. **초안 저장 중복 방지 키** — `create_experiment_request` 에 `idempotency_key`(가칭) 추가. 계약 변경, ④·4명 확인.
-2. **최종 결과 읽기 경로** — `final_analysis_id` 를 HTTP 로 어떻게 노출할지 (status 응답에 칸 추가는 계약 변경 / MCP `get_results` 가 최종 분석을 보게 할지).
-3. **후보 목록 API** — ④ 등록 쪽 모양에 맞춤.
+1. ~~초안 저장 중복 방지 키~~ — 11/30 ① 먼저 적용(`idempotency_key`, 0007). 4명 확인 전.
+2. ~~최종 결과 읽기 경로~~ — 11/30 ① 시험용으로 먼저 적용: `GET /api/experiments/{id}/results?final=true` 가 `final_analysis_id` 를 고름(기본은 가장 최근). 라우트 담당(③·공동)·화면용 모양은 ③과 다시 정함. 4명 확인 전.
+3. ~~후보 목록 API~~ — 11/30 ① 먼저 적용(`list_candidates_response`). 구성 명세는 안 줌 — 후보 고르기에 도구 설명이 필요하면 칸을 더함. 4명 확인 전.
 4. **승인 기록을 DB 에도 남길지** — 지금은 체크포인트에만 둡니다. `sa_chat_messages` 에 남기려면 `function_name` 목록 확장 (새 마이그레이션 0007).
 7. **예상 비용** — `propose()` 가 돌려주지 않음. 계산 연결부(③④)가 생기기 전까지 `plan_ok` 는 "산정 전".
 5. **`stopped`·`failed` 설명 범위** — 중간 분석을 보여만 줄지, 아예 숨길지.
