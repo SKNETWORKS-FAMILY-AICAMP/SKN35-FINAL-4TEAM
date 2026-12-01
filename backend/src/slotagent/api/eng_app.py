@@ -43,6 +43,7 @@ MESSAGES = {
     "not_found": "찾을 수 없습니다.",
     "budget_exceeded": "예산을 넘었습니다.",
     "proposal_stale": "제안이 바뀌었습니다. 다시 불러와 주세요.",
+    "idempotency_conflict": "같은 저장 요청 키로 다른 내용을 보냈습니다.",
 }
 
 

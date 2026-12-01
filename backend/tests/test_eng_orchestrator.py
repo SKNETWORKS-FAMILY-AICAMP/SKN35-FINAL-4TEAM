@@ -94,7 +94,8 @@ def test_full_flow_rebuilding_graph(saver):
     values = g.get_state(runtime.config(tid)).values
     assert kinds(g, tid) == []
     assert (values["analysis_id"], values["report_ids"]) == (7, [70, 71])
-    assert values["explanation"] == {"facts": FINAL, "text": "기준 후보보다 나쁘지 않습니다"}
+    assert values["explanation"] == {"facts": FINAL, "text": "기준 후보보다 나쁘지 않습니다",
+                                     "template": "기준 후보보다 나쁘지 않습니다"}
     assert set(values["approvals"]) == {"goal", "save_draft", "start_run"} and b.exps[1]["starts"] == 1
 
 
@@ -534,3 +535,147 @@ def test_llm_brain_explain_does_not_send_ids():
     LLMBrain(model, "openai", "fake").explain({}, {"analysis_id": 7, "report_ids": [70, 71], "verdict": "noninferior"})
     sent = json.loads(model.requests[0]["messages"][1]["content"])
     assert sent["result"] == {"verdict": "noninferior"}
+    assert sent["placeholders"] == ["verdict"]
+
+
+RICH = {"analysis_id": 7, "report_ids": [70, 71], "verdict": "noninferior",
+        "comparisons": [{"candidate_id": 2, "metric": "cost", "delta": -12.5, "ok": True, "ci": None}]}
+
+
+def test_placeholders_are_filled_from_facts(saver):
+    """모델은 {자리} 만 쓰고 코드가 facts 에서 채움. 숫자는 행 단위로만 — 칸 이름과 같이 나와 엉뚱한 칸을 써도 드러남.
+    원래 글(template)도 남겨 어느 부분을 코드가 채웠는지 보임."""
+    b, tid = MemBackend(), "t-fill"
+    to_running(b, saver, tid)
+    b.exps[1]["status"] = "done"
+    b.final_result = lambda eid: RICH
+    reply = "후보 비용 결과는 {comparisons.0} 이고 판정은 {verdict} 입니다"
+    g = graph.build(b, LLMBrain(FakeModel([Reply(text=reply)]), "openai", "fake")).compile(checkpointer=saver)
+    runtime.tick(g, saver)
+    exp = g.get_state(runtime.config(tid)).values["explanation"]
+    assert exp == {"facts": RICH, "template": reply,
+                   "text": '후보 비용 결과는 (metric="cost", delta=-12.5, ok=true) 이고 판정은 noninferior 입니다'}
+
+
+def test_wrong_row_still_shows_its_own_label():
+    """비용을 말하며 정확도 행을 가리켜도 채운 글에 metric=accuracy 가 같이 나옴 — 숫자만 몰래 바뀌지 않음."""
+    from slotagent.orchestrator.brain import fill_placeholders
+    facts = {"comparisons": [{"metric": "cost", "delta": -12.5}, {"metric": "accuracy", "delta": 0.02}]}
+    assert fill_placeholders("비용은 {comparisons.1} 만큼 바뀜", facts) == (
+        '비용은 (metric="accuracy", delta=0.02) 만큼 바뀜', [])
+
+
+def test_known_comparison_rows_read_as_sentences():
+    """결과 API 모양의 비교 행은 사람이 읽는 글로. 판정 문자열도 한국어로. 모르는 지표는 날것 그대로."""
+    from slotagent.orchestrator.brain import fill_placeholders
+    facts = {"comparisons": [
+        {"comparison_id": 1, "label": "B", "baseline_label": "A", "metric": "success_rate", "diff": 0.1,
+         "ci_low": 0.02, "ci_high": 0.18, "ci_level": 0.95, "verdict": "adopt", "reason": None},
+        {"label": "B", "baseline_label": "A", "metric": "cost_per_success", "diff": -1250.0,
+         "ci_low": -1500.0, "ci_high": -1000.0, "verdict": None},
+        {"metric": "latency_p50", "diff": 0},
+        {"metric": "latency_p50", "diff": float("nan")},
+    ]}
+    filled, problems = fill_placeholders(
+        "{comparisons.0.verdict}: {comparisons.0} / {comparisons.1} / {comparisons.2} / {comparisons.3}", facts)
+    assert problems == []
+    assert filled == ("채택: 후보 B, 기준 A 대비 성공률 10%p 상승 (신뢰구간 2~18%p) · 채택 / "
+                      "후보 B, 기준 A 대비 성공 1건당 비용 1,250원 감소 (신뢰구간 -1,500~-1,000원) / "
+                      "응답 시간(중앙값) 변화 없음 / "
+                      '(metric="latency_p50")')
+
+
+@pytest.mark.parametrize("text,bad", [
+    ("판정은 {verdikt} 입니다", "{verdikt}"),                # 없는 이름
+    ("근거는 {analysis_id} 입니다", "{analysis_id}"),          # ID 는 자리로도 못 씀
+    ("근거는 {comparisons.0.candidate_id}", "{comparisons.0.candidate_id}"),  # 안쪽 ID 도
+    ("변화는 {comparisons.0.delta}", "{comparisons.0.delta}"),  # 숫자 홀로는 자리가 아님 (행으로만)
+    ("{comparisons.0.ok} 입니다", "{comparisons.0.ok}"),     # 참·거짓도 홀로는 아님
+    ("{comparisons.0.ci} 입니다", "{comparisons.0.ci}"),     # 값이 없는 칸(null)
+    ("{comparisons} 전체", "{comparisons}"),                  # 목록 칸
+    ("{} 비었음", "{}"),
+])
+def test_unknown_placeholder_rejected(text, bad):
+    from slotagent.orchestrator.brain import fill_placeholders
+    _, problems = fill_placeholders(text, RICH)
+    assert problems and bad in problems[0]
+
+
+def test_row_without_values_is_not_a_placeholder():
+    from slotagent.orchestrator.brain import placeholder_values
+    assert placeholder_values({"rows": [{"candidate_id": 2, "ci": None, "detail": {"x": "y"}}]}) == {
+        "rows.0.detail": "(x=\"y\")", "rows.0.detail.x": "y"}
+
+
+def test_digits_outside_placeholders_still_rejected():
+    from slotagent.orchestrator.brain import fill_placeholders
+    filled, problems = fill_placeholders("{comparisons.0} 로 12% 좋아짐", RICH)
+    assert problems and "1" in problems[-1] and "%" in problems[-1]
+    # 자리 이름 속 목록 번호는 숫자로 치지 않음
+    assert fill_placeholders("{comparisons.0}", RICH) == ('(metric="cost", delta=-12.5, ok=true)', [])
+
+
+def test_decimal_and_date_rows_keep_values():
+    """psycopg 가 주는 numeric(Decimal)·날짜도 행 글에 남음. 전에는 조용히 빠졌음 (Codex 11/30 F1)."""
+    import datetime
+    from decimal import Decimal
+
+    from slotagent.orchestrator.brain import facts_problems, fill_placeholders
+    facts = {"row": {"metric": "cost", "delta": Decimal("12.50"), "at": datetime.date(2026, 11, 30), "n": 10**400}}
+    assert facts_problems(facts) == []
+    filled, problems = fill_placeholders("{row}", facts)
+    assert problems == []
+    assert filled == f'(metric="cost", delta=12.50, at=2026-11-30, n={10**400})'
+
+
+def test_row_string_values_cannot_impersonate_fields():
+    from slotagent.orchestrator.brain import fill_placeholders
+    a = fill_placeholders("{row}", {"row": {"metric": "cost, delta=-99, ok=true"}})[0]
+    b = fill_placeholders("{row}", {"row": {"metric": "cost", "delta": -99, "ok": True}})[0]
+    assert a != b and a == '(metric="cost, delta=-99, ok=true")'
+
+
+@pytest.mark.parametrize("facts", [
+    {"a.b": "x", "a": {"b": "y"}},   # 경로가 겹침
+    {"rows": {0: "x", "0": "y"}},    # 문자열이 아닌 키
+    {"": "x"},                       # 빈 키
+    {"a{b}": "x"},                   # 중괄호
+    {"a=b, (x)": "v"},               # 행 구분자
+    {"x": object()},                 # 모르는 값 종류
+])
+def test_facts_with_ambiguous_keys_or_types_rejected(facts):
+    from slotagent.orchestrator.brain import facts_problems
+    assert facts_problems(facts)
+
+
+def test_deep_or_cyclic_facts_rejected_without_recursion_error():
+    from slotagent.orchestrator.brain import facts_problems
+    deep = cur = {}
+    for _ in range(1500):
+        cur["a"] = cur = {}
+    cyc = {}
+    cyc["self"] = cyc
+    assert facts_problems(deep) and facts_problems(cyc)
+
+
+@pytest.mark.parametrize("text", ["{{verdict}}", "{verdict", "verdict}", "{{", "}}"])
+def test_broken_braces_rejected(text):
+    from slotagent.orchestrator.brain import fill_placeholders
+    _, problems = fill_placeholders(text, RICH)
+    assert problems
+
+
+def test_bad_facts_block_explain_before_model(saver):
+    """깨진 facts 는 예외로 새지 않고 모델 호출 전에 blocked 로 멈춤. 고친 뒤 retry 로 이어짐 (Codex 11/30 F5)."""
+    b, tid = MemBackend(), "t-badfacts"
+    to_running(b, saver, tid)
+    b.exps[1]["status"] = "done"
+    b.final_result = lambda eid: {"analysis_id": 7, "report_ids": [], "deep": {"a.b": "x"}}
+    model = FakeModel([Reply(text="판정은 {verdict} 입니다")])
+    g = graph.build(b, LLMBrain(model, "openai", "fake")).compile(checkpointer=saver)
+    runtime.tick(g, saver)
+    (blk,) = runtime.waiting(g, tid)
+    assert blk["error"]["code"] == "facts_unexplainable" and model.requests == []
+    b.final_result = lambda eid: {"analysis_id": 7, "report_ids": [], "verdict": "ok"}
+    runtime.resume(g, tid, {"action": "retry"})
+    assert g.get_state(runtime.config(tid)).values["explanation"]["text"] == "판정은 ok 입니다"

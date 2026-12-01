@@ -41,6 +41,7 @@ PK: dict[str, str] = {
     "grading_runs": "grading_run_id",
     "condition_results": "condition_result_id",
     "policy_results": "policy_result_id",
+    "create_keys": "create_key_id",
     "llm_votes": "llm_vote_id",
     "trial_grades": "trial_grade_id",
     "labels": "label_id",
@@ -317,6 +318,14 @@ COLUMNS: dict[str, dict[str, str]] = {
         "rule": "rule",
         "passed": "passed",
         "evidence": "evidence",
+    },
+    "create_keys": {
+        "create_key_id": "create_key_id",
+        "user_id": "user_id",
+        "create_key": "create_key",
+        "experiment_id": "experiment_id",
+        "request_hash": "request_hash",
+        "created_at": "created_at",
     },
     "llm_votes": {
         "llm_vote_id": "llm_vote_id",

@@ -1,5 +1,59 @@
 # 작업 인계 기록
 
+## 2026-11-30 · Claude · taemin (답 읽기 방식 반례 대조 — 관찰 시험)
+- `tests/test_eng_format_counterexamples.py` 13개: 예시·철회·상충 반례 9개 + 대조군 2개를 strict·fence·embedded 에 똑같이 넣어 지금 동작을 기록. 답이 아닌 JSON 을 성공으로 읽은 수 = strict 0 / fence 3 / embedded 6. JSON 이 둘이면 세 방식 모두 판정 불가. 제품 코드·계약 변경 없음, 기대값은 정책이 아니라 현재 동작.
+- 확인: `pack_classify.py` 25~37행 — gate 조건이 판정 불가면 판정기 `correct` 도 `ask_or_giveup`(rule_undecidable). 형식 판정 불가를 판정기로 구제하는 흐름은 없음.
+- ② 메모 `D:\final_test\to_role2\pilot_followup_reply_1130.md` 3차: 공통 형식 지시 → 반례 대조 → 기본값·재판정 범위·형식 준수 처리·설정 위치 결정 순서로 제안. 아직 안 보냄.
+- 시험 13 passed(지금 동작 재현이지 안전성 검증 아님), Ruff 0건. 전체 `./scripts/test.ps1` 는 안 돌림(시험 파일 추가만). strict 는 바깥 글이 있으면 거절, fence·embedded 는 꺼낸 JSON 만 봐서 바깥 철회·상충을 반영 못 함. 반례 9개는 오류율 아님. ① 의견: strict 유지, 기본값 변경 보류.
+
+## 2026-11-30 · Claude · taemin (설명 자리 채우기를 사람이 읽는 글로)
+- `orchestrator/brain.py` `placeholder_values`: 결과 API 모양의 비교 행 중 아는 지표(`METRICS`: success_rate·cost_per_success·latency_p50)는 "후보 B, 기준 A 대비 성공률 10%p 상승 (신뢰구간 2~18%p) · 채택" 으로 채움. `verdict` 문자열 자리는 채택·조건부 채택·판단 보류·기각. 모르는 지표·diff 없음·NaN 은 전과 같은 날것 행 글. 보증(숫자는 코드가 facts 에서, 지표 이름이 값과 같이 나옴)은 그대로.
+- 시험 `test_known_comparison_rows_read_as_sentences`. 기존 기대값 변경 없음. 전체 1841 passed / 21 skipped, Ruff 0건.
+- 의문: success_rate diff 를 비율(0.1=10%p)로 봄(시험 값 0.1·0.125 기준, shortcut 주석). cost_per_success 단위 원, latency_p50 단위 초도 가정 — ③에게 저장 단위 확인. 지표가 늘면 `METRICS` 도 늘려야 함. 화면(web)에는 아직 설명을 안 붙임.
+
+## 2026-11-30 · Claude · taemin (오케스트레이터 최종 결과 읽기 — 시험용, ① 먼저 적용)
+- 설계 7절 2: 계약에 있던 `results_response` 라우트를 ① `api/eng_experiments.py` `results` 에 시험용으로 만듦. 기본 = 가장 최근 분석(계약 설명 그대로), `?final=true` = `engine/advance.final_analysis_id`(전체 채점 + 리포트 2종), 없으면 404 `not_found`. 응답 모양 변경 없음, 스키마 설명·CHANGELOG 한 줄, TS 다시 생성.
+- `orchestrator/http.py` `final_result` 실제 HTTP: `{analysis_id, report_ids, comparisons}`. 최종 분석이 없으면 not_found → 그래프 blocked.
+- 시험 `test_eng_orch_http.py::test_results_latest_or_final_over_http`: 분석 전 404, 리포트 있는 A·더 최신인 B → 기본 B·final A, 비교 행 값, `final_result` 모양이 `facts_problems` 통과.
+- 전체 1840 passed / 21 skipped, Ruff 0건.
+- shortcut: 상태와 분석을 한 시점에 읽지 않음, 리포트 content 는 안 줌. 라우트 담당(③·공동)·화면용 모양은 ③과 정함. 4명 확인 전.
+
+## 2026-11-30 · Claude · taemin (오케스트레이터 연결부: 후보 목록·초안 저장 중복 방지 — ① 먼저 적용)
+- 설계 7절 1·3 을 추천안대로 적용(4명 확인 전, CHANGELOG): `POST /api/experiments` 선택 칸 `idempotency_key` — 같은 사용자·같은 키면 처음 실험과 **지금 상태**를 돌려줌, 다른 요청이면 `idempotency_conflict`(409). `GET /api/slots/{slot_id}/candidates` 새 응답 `list_candidates_response`(component_spec 은 뺌).
+- 구현: `api/eng_intake.py` `_create_once` — advisory lock(키·사용자) → 키 조회 → ④ `create_experiment_draft`(고치지 않음, 안쪽 savepoint) → `sa_create_keys` 기록을 한 트랜잭션으로. DB `0007_create_keys.sql`, NAMES.md·db_names. `orchestrator/http.py` 후보 목록·초안 저장 실제 HTTP(키는 `canonical_hash(create_key)`), 최종 결과만 not_ready. TS 다시 생성, tsc 통과.
+- 전체 1839 passed / 21 skipped + 표 개수 시험 1개(34→35)·FK 이름(`user_id`) 고친 뒤 관련 시험 통과, Ruff 0건. 시험: `test_eng_api_intake.py`(목록·404·같은 키 같은 실험·다른 요청 409·다른 키 새 실험·잘못된 키 422·실행 뒤 재요청은 지금 상태·HttpBackend 로 긴 한글 키 재요청), `test_eng_orch_http.py` not_ready 기대값을 final_result 만으로, `test_eng_db.py`·`test_handoff_e2e.py` 표 개수 34→35.
+- 남은 것: 같은 키 동시 요청 시험(지금은 advisory lock 만), 7절 2 최종 결과 읽기(아래), ④에 알림.
+- 7절 2 최종 결과: 계약에 `results_response`(③·공동, "가장 최근 분석")가 이미 있으나 라우트는 없음. 오케스트레이터는 `final_analysis_id`(리포트 두 종류가 다 있는 최종 분석)를 써야 해서, ③과 "가장 최근 vs 최종" 기준과 라우트 담당을 정해야 함.
+
+## 2026-11-30 · Claude · taemin (설명 자리표시자 Codex 검증 F1~F5 반영)
+- `orchestrator/brain.py`: F1 Decimal(원래 자릿수)·날짜(ISO)를 행 글에 넣음. F3 행 안 문자열은 따옴표(`metric="cost"`). F5 정수는 isfinite 안 씀. 새 `facts_problems` — 칸 이름이 문자열 아님·빈 것·`. { } = , ( ) "`·공백 포함(F2 경로 겹침·F3), 깊이 32 초과(순환 포함), 모르는 값 종류를 거름. F4 자리를 뺀 뒤 `{`·`}` 가 남으면 거절.
+- `orchestrator/graph.py` explain: 모델 부르기 전 `facts_problems` → `blocked(facts_unexplainable)`, retry 로 이어짐. 설계 3절 고침.
+- 기존 시험 기대값 4곳이 따옴표 표기로 바뀜(의도한 변경). 새 시험 15건. 전체 1823 passed / 21 skipped(Docker 중지), Ruff 0건. Codex 독립 시험 중 실패는 결함 관찰값·따옴표 표기 차이뿐.
+- 안 한 것: 입력 크기 상한(행 수·글 길이·토큰 예산) — `final_result` 계약 때. 칸 이름 제약도 그 계약에서 다시 확인.
+
+## 2026-11-30 · Claude · taemin (② dev push 대응 — link v2 먼저 적용, 형식 분류는 제안)
+- ② `9275be0`(dev)의 ① 요청 3건 중 **최신 상태 조회·재시도 `source_id` 관문은 `link` v2 로 ① 먼저 적용**(4명 확인 전, CHANGELOG). 전체 1840 passed / 21 skipped, Ruff 0건: `answer_condition.schema.json`(`link` = `link_v1` 또는 `link_v2`), `grading/eng_rules.py` `_link_v2`, `tests/test_eng_link_v2.py` 17개(② 반례 경로 4개 실패·정상·반복 읽기·마지막 확인 기준·오류 확인 호출·업무 오류 7경계·v1 불변). DB 변경 없음. v0.1 팩·골든은 v1 만 써서 결과 불변.
+- 형식 실패 분류(`format_violation`)는 ③④ 파일·DB 0007 이 걸려 제안서에만 둠. dev 는 taemin 에 merge 안 함.
+- 지금 계약으로 안 되는 이유를 확인함: `LATEST_CONFIRMATION_SCOPE` 은 info 조건이 없어 `link` v1(`supports` 필수)을 못 쓰고, `order` v1 은 결과를 안 보며 반복 호출이면 판정 불가.
+- 제안 요지: 문항 칸 `answer_shape`(② 원안 `answer_format` 은 ① 실험 단위 답 읽기 옵션과 이름이 같음) + `result_class=format_violation`, `link` v2(`seen.call`·`seen.before`·`seen.expect_error`, gate 필수, 빈 supports 허용). `source_id` 는 v2 `args_include` 로 표현.
+- ②에게 보낼 답장은 `D:\final_test\to_role2\pilot_followup_reply_1130.md` 끝 "2차"에 있음(이름 규칙: `grading/review_metrics.py` → `pack_` 접두사). 저장소 `tmp/` 폴더 만듦(gitignore 대상).
+- 남은 일: ②가 v0.2 팩 문항에 link v2(gate=true) 조건을 넣기 → ① `STALE_ALT_READS` 제거·전체 파일럿 시험. C1 은 4명 확인 뒤 계약·0007·`eng_rules`.
+
+## 2026-11-30 · Codex · taemin (설명 자리표시자 독립 검증)
+- HEAD `d78f2f7` + 기존 미커밋 변경 기준. 전체 절대 경로 시험 1808 passed / 21 skipped(544.29초, Docker 엔진 중지), 오케스트레이터·HTTP 103 passed, 외부 독립 관찰 시험 58 passed, Ruff 0건. PostgreSQL numeric의 Decimal이 facts에는 남지만 행 글에서 빠진 채 정상 저장됨을 확인했고, 경로 충돌·구분자 모호성·중괄호 부분 치환·과대/깊은 facts 예외도 재현했다. 결함은 수정하지 않았으며 입력·심각도·재현 시험·개선 의견은 `D:\final_test\codex\explain_placeholder\REPORT.md`에만 기록했다. 유료 모델 호출·제품/계약/기존 시험 수정·커밋·push 없음. 남은 일: Claude의 수정 및 실제 final_result 계약 연결 시 타입·입력 상한 확정. 4명 확인 완료로 보지 않음.
+
+## 2026-11-30 · Claude · taemin (미정 사항 P-15·P-16 추가 — 문서만)
+- `docs/decisions_pending.md` 에 P-15(다른 회사 에이전트 비교·순위표 실행 방식: MCP 연결형 / 응답만 받는 형)·P-16(순위표 공개 동의 항목) 추가. 사용자와 수익 구조를 논의하다 나온 제안이고 팀 결정 전. 코드·계약 변경 없음.
+- 같은 논의에서 나온 가격안(에이전트 단위 구독, 회사 대 회사 비교 = 프리미엄)은 짐작 수준이라 문서에 안 넣음.
+
+## 2026-11-30 · Claude · taemin (오케스트레이터 설명: 숫자 전면 금지 → 자리표시자)
+- 바꾼 것: `orchestrator/brain.py` — 모델은 수치를 `{칸 경로}`로만 쓰고 `fill_placeholders` 가 facts 값으로 채움. **숫자는 행 단위로만**: `{comparisons.0}` → `(metric=cost, delta=-12.5, ok=true)` 처럼 칸 이름과 같이 채워, 비용을 말하며 정확도 행을 가리켜도 채운 글에 `metric=accuracy` 가 드러남. 홀로 쓸 수 있는 끝값은 문자열(판정 이름)뿐. 쓸 수 있는 이름은 `placeholder_values` 목록뿐이고 모델에게 `placeholders` 로 같이 줌. 행 글이 칸 이름 그대로라 딱딱함 — `final_result` 계약 때 한국어 이름·단위 표. ID 칸은 `without_ids` 로 **모든 깊이**에서 뺌(전에는 맨 위만) — 모델에 안 주고 자리로도 못 씀. 목록에 없는 자리·자리 밖 숫자 글자·%는 전처럼 `blocked(explanation_rejected)`.
+- `orchestrator/graph.py` explain 저장 모양: `{facts, text: 채운 글, template: 모델 원래 글}`. `explain_partial` 은 그대로(모델 안 부름, template 없음).
+- 이유: 숫자 전면 금지는 설명에 "얼마나"를 못 쓰고 실수 하나로 설명을 통째로 버림. 자리표시자는 글에 숫자가 들어가도 전부 DB 값이라 대조 없이 일치가 보장됨. 못 막는 것: 자리를 엉뚱한 칸에 쓰는 것, 말로 쓴 수량, 숫자 없는 거짓 주장 — 화면은 계속 facts 먼저 + "모델 설명" 표시. 설계 `docs/eng_orchestrator_design_1127.md` 3절 고침.
+- 시험: `test_eng_orchestrator.py` 행 자리 채우기·엉뚱한 행도 칸 이름이 드러남·없는 자리/ID/숫자 홀로/참거짓/null/목록 자리 거절·값 없는 행 제외·자리 밖 숫자 거절, 기존 explain 기대값에 template 추가. 오케스트레이터·HTTP 시험 103 통과, Ruff 0건. 주의: 전체 시험과 다른 pytest 를 같이 돌리면 pgserver 연결 끊김·MemoryError 가 남(11/30 실측) — 하나씩 돌릴 것.
+- 실제 모델로는 아직 안 돌림(모델이 자리표시자를 잘 지키는지 미확인). `final_result` 실제 모양이 계약 전이라 자리 이름은 그때 정해짐.
+- 같은 날 ② 답장용 확인(코드 변경 없음, 결과는 `D:\final_test\to_role2\pilot_followup_reply_1130.md`): alt 골든 3개는 현재 파일럿 서버 응답·조건 판정 모두 일치. `LATEST_CONFIRMATION_SCOPE` 요청 변경 초안은 상태를 다시 읽지 않고도 통과하는 경로가 있음 — `get_write_case` 가 `["ops-N", "release-N"]` 을 같이 줌(로컬·Docker·엔진 연결 객체+매니페스트 검사 세 경로로 확인). ② 형식 결정 중 "형식 위반 = 실패"는 문항 표시 칸·`result_class` 계약 결정 필요.
+
 ## 2026-11-29 · Claude · taemin (오케스트레이터 실제 LLM 첫 완주 — 판단만 실제, Backend 는 가짜)
 - 실행: `D:\final_test\real_pilot\orch_real.py` — `LLMBrain(ProviderModel)` 만 실제 모델, Backend 는 `tests/eng_orch_fakes.MemBackend`(후보·초안·실행·상태·최종 결과 모두 가짜), 체크포인트는 메모리. goal → 후보 고르기 → 계획 승인 → 실행 승인 → 완료 → 설명. **운영 E2E 아님.** 결과 `orch_real_{모델}.json`.
 - claude-haiku-5-5: 목표 focus=[cost, accuracy], 후보 [1, 3, 2](이유 글 적절), 호출 3회·각 2~5초·합계 입력 약 0.6k·출력 약 1.2k(1원 미만). **첫 실행은 explain 에서 `explanation_rejected`** — 설명 끝에 받은 ID 를 "분석 ID: 7 / 근거 리포트: 70, 71" 로 덧붙여 숫자 검사에 걸림.

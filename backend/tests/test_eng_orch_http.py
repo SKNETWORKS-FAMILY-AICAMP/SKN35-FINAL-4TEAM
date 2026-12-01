@@ -3,8 +3,10 @@
 import httpx
 import pytest
 from eng_orch_fakes import MemBackend
+from test_eng_advance_idempotency import analysis
 from test_eng_api import client as client
 from test_eng_api import draft as draft
+from test_eng_completion import grading, report, run
 from test_eng_orchestrator import kinds, resume, to_plan
 from test_eng_orchestrator import saver as saver
 from test_eng_orchestrator import url as url
@@ -13,6 +15,7 @@ from test_eng_worker import experiment as experiment
 
 from slotagent.common import contracts
 from slotagent.orchestrator import graph, runtime
+from slotagent.orchestrator.brain import facts_problems
 from slotagent.orchestrator.http import HttpBackend
 
 
@@ -48,9 +51,40 @@ def test_transport_failure_is_unavailable():
     assert code_of(b.status, 1) == "unavailable"
 
 
-def test_not_ready_parts_stop_instead_of_guessing(client):
-    b = HttpBackend(client)
-    assert {code_of(b.list_candidates, 1), code_of(b.create_experiment, {}, "k"), code_of(b.final_result, 1)} == {"not_ready"}
+def test_results_latest_or_final_over_http(client, experiment):
+    """리포트 2종 있는 A, 더 최신이지만 리포트 없는 B: 기본은 최신 B, ?final=true·final_result 는 A (시험용 읽는 길)."""
+    conn, ids = experiment
+    exp, b = ids["experiment"], HttpBackend(client)
+    refused = client.get(f"/api/experiments/{exp}/results?final=true")
+    assert (refused.status_code, refused.json()["code"]) == (404, "not_found")
+    assert code_of(b.final_result, exp) == "not_found"  # 그래프는 blocked 로 멈춤
+    assert code_of(b.final_result, 2**62) == "not_found"
+
+    run(conn, *ids["trials"])
+    a = analysis(conn, ids, grading(conn, ids))
+    ec = [r[0] for r in conn.execute("SELECT experiment_candidate_id FROM sa_experiment_candidates "
+                                     "WHERE experiment_id=%s ORDER BY label", (exp,)).fetchall()]
+    conn.execute(
+        """INSERT INTO sa_comparisons(analysis_id,exp_candidate_id,baseline_id,metric,diff,ci_low,ci_high,ci_level,
+                                      n_tasks,n_templates,verdict,reason,exclusions)
+           VALUES (%s,%s,%s,'success_rate',0.1,-0.05,0.25,0.95,2,1,'adopt','시험',
+                   '{"by_reason":{},"by_candidate":{},"templates_left":1,"coverage":{}}')""",
+        (a, ec[1], ec[0]),
+    )
+    report(conn, ids, a)
+    newer = analysis(conn, ids, grading(conn, ids, regrade=True))
+
+    latest = contracts.validate("api", client.get(f"/api/experiments/{exp}/results").json(), part="results_response")
+    assert (latest["analysis_id"], latest["reports"], latest["comparisons"]) == (newer, [], [])
+    final = contracts.validate("api", client.get(f"/api/experiments/{exp}/results?final=true").json(),
+                               part="results_response")
+    assert final["analysis_id"] == a and [r["kind"] for r in final["reports"]] == ["one_pager", "detail"]
+    assert final["comparisons"][0]["diff"] == 0.1 and final["comparisons"][0]["verdict"] == "adopt"
+
+    res = b.final_result(exp)
+    assert res == {"analysis_id": a, "report_ids": [r["report_id"] for r in final["reports"]],
+                   "comparisons": final["comparisons"]}
+    assert facts_problems(res) == []  # 그래프 explain 이 그대로 받을 수 있는 모양
 
 
 class Hybrid(MemBackend):

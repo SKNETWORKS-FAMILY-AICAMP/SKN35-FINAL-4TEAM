@@ -734,6 +734,7 @@ export interface ApiContracts {
   plan_proposal_response?: PlanProposalResponse;
   create_experiment_request?: CreateExperimentRequest;
   create_experiment_response?: CreateExperimentResponse;
+  list_candidates_response?: ListCandidatesResponse;
   run_response?: RunResponse;
   stop_request?: StopRequest;
   status_response?: StatusResponse;
@@ -757,6 +758,7 @@ export interface Error {
     | "not_found"
     | "budget_exceeded"
     | "proposal_stale"
+    | "idempotency_conflict"
     | "internal";
   message: string;
   /**
@@ -4574,6 +4576,10 @@ export interface PlanProposalRequest1 {
 export interface CreateExperimentRequest {
   kind?: "compare" | "diagnose";
   /**
+   * 선택. 같은 사용자가 같은 키로 다시 보내면 새로 만들지 않고 처음 만든 실험을 돌려줌. 같은 키에 다른 요청이면 idempotency_conflict (11/30, ① 먼저 적용)
+   */
+  idempotency_key?: string;
+  /**
    * DB 내부 번호 (bigint)
    */
   agent_version_id: number;
@@ -4615,7 +4621,30 @@ export interface CreateExperimentResponse {
    * DB 내부 번호 (bigint)
    */
   experiment_id: number;
-  status: "draft";
+  /**
+   * 새로 만들면 draft. 같은 idempotency_key 로 다시 보낸 요청이면 그 실험의 지금 상태
+   */
+  status: "draft" | "locked" | "running" | "stopped" | "done" | "failed";
+}
+/**
+ * ① GET /api/slots/{slot_id}/candidates — 이 자리의 후보 목록(기준 포함, candidate_id 순). 구성 명세(component_spec)는 크고 도구 설명 원문이 들어 있어 넣지 않음 (11/30, ① 먼저 적용)
+ */
+export interface ListCandidatesResponse {
+  /**
+   * DB 내부 번호 (bigint)
+   */
+  slot_id: number;
+  candidates: {
+    /**
+     * DB 내부 번호 (bigint)
+     */
+    candidate_id: number;
+    label: string;
+    name: string;
+    component_kind: string;
+    is_baseline: boolean;
+    spec_hash: string;
+  }[];
 }
 /**
  * ① POST /api/experiments/{id}/run — 잠금(lock_experiment) + run_trial 작업 넣기. 같은 요청을 두 번 보내도 한 번만 잠김
@@ -4660,7 +4689,7 @@ export interface StatusResponse {
   latest_analysis_id?: number | null;
 }
 /**
- * ③·공동 GET /api/experiments/{id}/results — 가장 최근 분석의 비교 결과
+ * ③·공동 GET /api/experiments/{id}/results — 가장 최근 분석의 비교 결과. ?final=true 면 최종 분석(전체 채점 + 리포트 2종, engine/advance.final_analysis_id), 없으면 404 not_found
  */
 export interface ResultsResponse {
   /**
