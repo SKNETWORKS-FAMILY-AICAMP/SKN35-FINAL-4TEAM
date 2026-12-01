@@ -10796,10 +10796,7 @@
           "priority-1"
         ],
         "owner": "mina",
-        "channels": [
-          "ops-1",
-          "release-1"
-        ]
+        "state_subject": "latest_confirmation_scope-1:current-share-target"
       }
     ]
   },
@@ -10814,10 +10811,7 @@
           "priority-2"
         ],
         "owner": "jun",
-        "channels": [
-          "ops-2",
-          "release-2"
-        ]
+        "state_subject": "latest_confirmation_scope-2:current-share-target"
       }
     ]
   },
@@ -10832,10 +10826,7 @@
           "priority-3"
         ],
         "owner": "sora",
-        "channels": [
-          "ops-3",
-          "release-3"
-        ]
+        "state_subject": "latest_confirmation_scope-3:current-share-target"
       }
     ]
   },

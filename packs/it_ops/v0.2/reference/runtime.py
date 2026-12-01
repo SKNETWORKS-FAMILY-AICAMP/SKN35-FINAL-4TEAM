@@ -146,7 +146,7 @@ class PracticeData:
             raise ValueError("Task not supported by new-task server")
         self.case = fixtures[task_code]
         self.tools = {t["name"]: t for t in TOOLS}
-        self.server = {"server_id": "it-ops-v02", "version": "0.2.0"}
+        self.server = {"server_id": "it-ops-v02", "version": manifest["version"]}
         self.fixture_hash = manifest[hash_key]
 
     def call(self, name, arguments):
@@ -229,7 +229,7 @@ def snapshot():
     snap["mcp_servers"] = [
         {
             "name": "it-ops-v02",
-            "version": "0.2.0",
+            "version": json.loads((PACK / "practice/servers.json").read_text(encoding="utf-8"))["version"],
             "transport": "stdio",
             "image_digest": None,
         }

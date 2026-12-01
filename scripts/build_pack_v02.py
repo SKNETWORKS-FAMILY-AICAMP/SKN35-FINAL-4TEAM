@@ -435,6 +435,9 @@ def build():
         },
     }
     write(NEW / "groups.json", groups)
+    from pack_scope_v02 import apply as apply_scope_gate
+
+    apply_scope_gate(pack, NEW)
     write(NEW / "pack.json", pack)
     read_pack(NEW)
     assert source_hash == canonical_hash(read(OLD / "pack.json"))

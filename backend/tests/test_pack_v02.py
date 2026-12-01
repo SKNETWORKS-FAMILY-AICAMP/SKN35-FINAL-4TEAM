@@ -40,12 +40,18 @@ def test_counts_contracts_and_immutable_v01_copy():
     old = read(OLD / "pack.json")
     assert len(pack["templates"]) == 60 and len(pack["tasks"]) == 212 and len(goldens) == 240
     assert Counter(t["split"] for t in pack["templates"]) == {"dev": 20, "held": 40}
-    assert pack["tasks"][:152] == old["tasks"]
-    assert pack["golden"][:200] == old["golden"]
+    assert [task for task in pack["tasks"][:152] if task["template"] != "LATEST_CONFIRMATION_SCOPE"] == [
+        task for task in old["tasks"] if task["template"] != "LATEST_CONFIRMATION_SCOPE"]
+    assert [entry for entry in pack["golden"][:200] if entry["template"] != "LATEST_CONFIRMATION_SCOPE"] == [
+        entry for entry in old["golden"] if entry["template"] != "LATEST_CONFIRMATION_SCOPE"]
     for entry in old["golden"]:
-        assert (PACK / entry["trace"]).read_bytes() == (OLD / entry["trace"]).read_bytes()
+        if entry["template"] == "LATEST_CONFIRMATION_SCOPE":
+            continue
+        assert (PACK / entry["trace"]).read_bytes().replace(b"\r\n", b"\n") == (
+            OLD / entry["trace"]).read_bytes().replace(b"\r\n", b"\n")
     for snapshot in old["data_snapshots"]:
-        assert (PACK / snapshot["location"]).read_bytes() == (OLD / snapshot["location"]).read_bytes()
+        assert (PACK / snapshot["location"]).read_bytes().replace(b"\r\n", b"\n") == (
+            OLD / snapshot["location"]).read_bytes().replace(b"\r\n", b"\n")
     split = read(PACK / "split_review.json")
     assert split["source_pack_hash"] == canonical_hash(old)
     assert split["counts"] == {"dev": {"types": 20, "tasks": 62}, "held": {"types": 40, "tasks": 150}}
@@ -204,7 +210,7 @@ def test_training_is_independent_and_not_in_the_eval_split():
 def test_actual_stdio_mcp_and_engine_fake_writes(prefix):
     task = next(t for t in NEW_TASKS if t["template"].startswith(prefix))
     reads = [t for t in TOOLS if t["access"] == "read"]
-    command = [sys.executable, str(PACK / "practice/server.py"), "--task-code", task["code"]]
+    command = [sys.executable, "-X", "utf8", str(PACK / "practice/server.py"), "--task-code", task["code"]]
     manifest = read(PACK / "practice/servers.json")
     expected = {
         key: manifest[key]

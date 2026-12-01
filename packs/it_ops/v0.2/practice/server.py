@@ -142,7 +142,7 @@ async def serve(data):
 
     server = Server(
         "slotagent-v02-practice",
-        version="0.2.0",
+        version=data.manifest["version"],
         on_list_tools=list_tools,
         on_call_tool=call_tool,
         on_list_resources=list_resources,

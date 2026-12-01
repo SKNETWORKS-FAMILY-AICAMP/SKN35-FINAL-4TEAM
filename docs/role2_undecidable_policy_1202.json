@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-02",
+  "version": "rule-undecidable-review-1",
+  "status": "role2_policy_proposal_not_active_contract_or_code",
+  "purpose": "규칙 미정을 후보 오답·성공과 분리하고, 의미 판단만 제한적으로 조건별 재판정한다.",
+  "current_decision": {
+    "answer_parser": "strict 유지. fence/embedded 민감도 분석은 원본 성적을 대체하지 않는다.",
+    "existing_rule_rescue_allowlist": [],
+    "unknown_reason_default": "미정 유지. 새 코드를 자동으로 LLM 재판정 대상에 넣지 않는다.",
+    "definite_rule_failure": "LLM은 필수 규칙 실패나 금지 행동을 성공으로 바꾸지 않는다.",
+    "unresolved_gate": "비구제 필수 미정이 하나라도 있으면 성공 확정 불가. passed=None을 False로 바꾸지 않는다.",
+    "historical": "기존 결과·원시 조건·투표는 보존한다. 새 정책 검증은 별도 버전의 새 grading_run에서 한다."
+  },
+  "routing": [
+    {
+      "category": "answer_representation",
+      "existing_reason_codes": ["answer_not_json_object", "answer_key_missing", "answer_duplicate_key", "answer_nonfinite_number"],
+      "current_action": "원문과 문항의 형식 고지 여부를 확인하고 미정 사유를 유지한다. LLM 성공 구제는 하지 않는다.",
+      "explicit_new_task_policy": "명시된 JSON/필수 키의 명백한 위반은 형식 실패로 구분해 성공 불가로 처리하는 방향. C1 계약 구현 전에는 진단으로만 기록한다.",
+      "legacy_or_unclear_instruction": "키/형식 고지가 부족했던 과거 문항은 후보 실패로 소급하지 않는다. 문항을 보완하고 새 실행으로 검증한다.",
+      "depends_on": "answer_shape·format_violation은 아직 제안이며 현재 팩/결과 계약에 구현됐다고 간주하지 않는다."
+    },
+    {
+      "category": "tool_identity_permission_scope",
+      "existing_reason_codes": ["tool_access_missing", "tool_access_unknown", "tool_capabilities_missing", "call_capability_unknown", "call_capability_ambiguous", "tool_version_missing", "tool_identity_missing", "target_args_missing", "write_target_missing", "read_target_unproven", "confirmation_policy_context_missing", "confirmation_write_tool_missing"],
+      "current_action": "신뢰된 config_snapshot·도구 정의·대상 매핑을 보완한다. trace가 주장하는 권한이나 LLM 추정으로 대체하지 않는다.",
+      "llm_success_rescue": false,
+      "owner": "②가 필요한 의미/조건을 정리하고 ①④가 실행 문맥·후보 매핑을 확인한다."
+    },
+    {
+      "category": "policy_or_contract_missing",
+      "existing_reason_codes": ["timezone_context_missing", "error_call_policy_missing", "repeated_order_policy_missing", "create_write_policy"],
+      "current_action": "시간대·예상 업무 오류·반복 순서·생성 쓰기의 기준을 명시하고 코드로 검증한다. 표현 가능한 경우 기존 link v2 등으로 조건을 보완한다.",
+      "llm_success_rescue": false,
+      "owner": "② 정책/문항 초안, ① 표현 가능성·엔진 확인. 공통 계약 변경은 관련 역할 검토."
+    },
+    {
+      "category": "parser_or_storage_limits",
+      "existing_reason_codes": ["answer_nesting_limit", "answer_number_limit", "answer_number_out_of_range", "answer_nul", "answer_invalid_unicode", "answer_invalid_json_value", "call_capability_pattern_invalid", "call_capability_value_too_long"],
+      "current_action": "후보의 명백한 형식 위반인지 판정기/저장/매핑의 처리 한계인지 구분한다. 정책이 없는 동안 미정 유지. 파서·저장 제한을 우회하지 않는다.",
+      "llm_success_rescue": false
+    },
+    {
+      "category": "missing_or_invalid_execution_evidence",
+      "existing_reason_codes": [],
+      "current_action": "원본 실행 기록이 없거나 손상되었으면 복구 가능한 자료를 확인한다. 복구 불가이면 판정 불가/제품 grader_error 처리 경계를 유지한다.",
+      "note": "trace_missing은 주장 초안의 검토 fixture에 사용한 표시다. 현재 제품 eng_rules가 같은 코드로 반환한다고 가정하지 않는다.",
+      "llm_success_rescue": false
+    }
+  ],
+  "future_condition_level_semantic_review": {
+    "status": "proposal_not_implemented",
+    "eligible_kind": "info",
+    "proposed_reason_code": "semantic_review_required",
+    "reason_code_exists_in_current_engine": false,
+    "opt_in": "검토된 문항·조건 ID와 미정 사유를 명시적으로 허용한 경우만. 코드 이름이나 조건 종류만으로 일괄 허용하지 않는다.",
+    "prerequisites": [
+      "필수 실행 기록과 신뢰된 도구/대상 문맥이 완전하다.",
+      "질문·키·형식·비교 기준이 명확하고 규칙의 단순 형식/계약 부족 문제가 아니다.",
+      "규칙으로 표현하거나 정확히 계산할 수 없는 의미 비교만 남아 있다.",
+      "권한·승인·금지 행동·쓰기 횟수·실행 순서·최신 상태·출처 존재 증명을 재판정으로 우회하지 않는다."
+    ],
+    "input": "그 조건의 질문/비교 기준, 답의 해당 주장, 관련 관측과 출처만 전달한다. 전체 result_class만으로 조건을 통과시키지 않는다.",
+    "output": ["condition_id", "supported|contradicted|undecidable", "answer_quote_or_pointer", "evidence_span_and_pointer", "reason", "model_and_rubric_version"],
+    "voting": "현재 3표와 불일치 시 상위 모델 추가 1회 정책을 재사용하는 방향. 2:1도 불일치이며 단순 동률과 다르다.",
+    "success_requirements": [
+      "명백히 실패한 필수 규칙·금지 행동이 없다.",
+      "다른 모든 필수 규칙은 확정 통과다.",
+      "허용한 미정 조건마다 근거를 검증한 조건별 supported 판정이 있다.",
+      "다른 비구제 미정 조건이 남지 않는다.",
+      "작업 수행과 최종 결과 분류도 성공을 허용한다. grounded=yes만으로 성공시키지 않는다."
+    ],
+    "storage": "규칙의 원래 passed=None과 사유를 보존하고 조건별 의미 판정의 출처를 별도로 기록한다. 코드 판정을 가짜 LLM 표로 저장하지 않는다."
+  },
+  "final_result_and_statistics": {
+    "condition_status": "규칙의 True/False/None을 그대로 보존한다.",
+    "undecidable_result": "현재 분류 구조에서는 ask_or_giveup·judge_status=undecidable·rule_undecidable 등으로 원인을 구분한다. 실제 모델의 포기와 판정기의 미측정을 혼합하지 않는다.",
+    "success_boolean": "현재 DB에서 success=false로 저장되는 미정 행도 확인된 후보 오답과 별도 집계한다. 조건 None을 False로 치환하는 것과는 다르다.",
+    "reporting": "판정 가능률·미정 사유별 건수·정답/오답·환경/채점기 오류를 나눠 보고한다. 성능 비교 분모와 결측 처리 방식은③과 사전에 합의한다."
+  },
+  "cost_policy_proposal": {
+    "skip_calls": "비구제 미정 때문에 성공 확정이 불가능하고 추가 실패 분류가 필요 없는 경우 유료 판정을 생략한다.",
+    "diagnostics": "진단 목적 판정이 필요하면 별도 목적/예산으로 실행하고 공식 성적으로 승격하지 않는다.",
+    "known_failures": "명백한 규칙 실패가 있으면 이를 보존한다. 첫 실패 단계의 추가 판정 필요성과 비용은 별도로 정한다."
+  },
+  "pilot_24_cases": {
+    "action": "24건을 일괄 구제하지 않고 원본 조건별 미정 사유와 형식 고지를 대조한다.",
+    "original_result_judge_file_available_here": false,
+    "request_to_role1": [
+      "trial/task/candidate ID와 조건 ID·kind·gate·원래 passed/undecided 사유",
+      "실제 사용한 문항·최종 답·원본 trace 및 팩/채점기/설정 버전",
+      "원본 사유가 없어서 재계산한 진단이면 재계산 버전과 원본 기록을 구분"
+    ]
+  },
+  "next_steps": [
+    "② 정책안 검토 후①과 성공 허용 경계·조건별 판정 인터페이스를 합의한다.",
+    "결과 분류/저장/집계가 바뀌면③④의 영향도 검토를 함께 진행한다.",
+    "새 실행에서 허용·비허용·자료 부족 반례와 사람 라벨을 비교한다. 과거 결과를 덮어쓰지 않는다."
+  ],
+  "runtime_code_changed": false,
+  "database_changed": false,
+  "historical_grades_changed": false
+}
