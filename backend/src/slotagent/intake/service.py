@@ -166,6 +166,24 @@ def register_agent(conn, req: dict, owner_id: int) -> dict:
         return {"agent_id": agent_id, "agent_version_id": agent_version_id, "slots": slots}
 
 
+def list_candidates(conn, slot_id: int, user_id: int) -> dict:
+    """소유한 슬롯의 후보를 list_candidates_response 모양으로 반환한다."""
+    rows = conn.execute(
+        """SELECT c.candidate_id, c.label, c.name, c.component_kind, c.is_baseline, c.spec_hash
+           FROM sa_slots AS s
+           JOIN sa_agent_versions AS v ON v.agent_version_id = s.agent_version_id
+           JOIN sa_agents AS a ON a.agent_id = v.agent_id
+           LEFT JOIN sa_candidates AS c ON c.slot_id = s.slot_id
+           WHERE s.slot_id = %s AND a.owner_id = %s
+           ORDER BY c.candidate_id""",
+        (slot_id, user_id),
+    ).fetchall()
+    if not rows:
+        raise checks.CheckError("not_found", ["존재하지 않는 Slot입니다."])
+    keys = ("candidate_id", "label", "name", "component_kind", "is_baseline", "spec_hash")
+    return {"slot_id": slot_id, "candidates": [dict(zip(keys, row, strict=True)) for row in rows if row[0] is not None]}
+
+
 def register_candidate(conn, slot_id: int, req: dict) -> int:
     """후보 등록 요청과 Slot 적합성을 검사하고 저장된 후보 ID를 반환한다."""
     # ① 요청 JSON 검증
