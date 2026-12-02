@@ -30,7 +30,7 @@ CLOCK_SKEW = timedelta(minutes=5)
 PILOT_TEMPLATE_LIMIT = 15
 ALL_TEMPLATES = 10**6   # select_tasks(allow_shortfall=True) 에 넘겨 '쓸 수 있는 유형 전부'를 받음
 EXPERIMENT_FIELDS = ("reps", "budget_krw", "candidates")
-
+DEFAULT_SECONDARY_METRICS = ["cost_per_success_krw", "latency_p50_sec"]
 
 def proposal_hash(prereg: Mapping[str, Any], plan: Mapping[str, Any]) -> str:
     """제안 {prereg, plan} 의 해시. plan 의 proposal 칸은 빼고 계산."""
@@ -62,6 +62,7 @@ def propose(conn, req: Mapping[str, Any], *, as_of: datetime | None = None, samp
     margin, alpha = setting("ni_margin_pp"), setting("alpha")
     prereg = {
         "schema_version": 1, "primary_metric": "success_rate", "test": "ni_then_sup",
+        "secondary_metrics": list(DEFAULT_SECONDARY_METRICS),
         "margin_pp": margin, "alpha": alpha, "regression_limit": setting("regression_limit"),
         "outcome_rules": {"agent_error": "fail", "timeout": "fail", "env_error": "retry_then_exclude",
                           "grader_error": "exclude", "undecidable": "exclude", "out_of_scope": setting("out_of_scope_rule"),

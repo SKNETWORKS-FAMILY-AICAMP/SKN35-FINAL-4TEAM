@@ -59,6 +59,7 @@ def test_proposal_from_settings_and_selection(setup):
     p = out["prereg"]
     assert (p["margin_pp"], p["alpha"], p["regression_limit"], p["max_env_retries"], p["test"]) == (5, 0.05, 0.05, 1, "ni_then_sup")
     assert p["outcome_rules"]["out_of_scope"] == "fail" and "env_mcp_server_down" in p["outcome_rules"]["env_error_reasons"]
+    assert p["secondary_metrics"] == ["cost_per_success_krw", "latency_p50_sec"]
     contracts.validate("prereg", p)
     assert proposal.propose(conn, {**req, "reps": 2}, sample_size=fake_sample_size)["trials"] == 4
 
