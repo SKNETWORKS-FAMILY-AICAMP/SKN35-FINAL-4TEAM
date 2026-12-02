@@ -9,6 +9,7 @@ from test_eng_worker import engine_db as engine_db
 from test_eng_worker import experiment as experiment
 
 from slotagent.engine import advance
+from slotagent.workers import registry
 from slotagent.workers.eng_main import stats_once
 
 
@@ -79,3 +80,50 @@ def test_unimplemented_fails_job_and_leaves_nothing(experiment, engine_db):
 def test_handlers_must_be_both():
     with pytest.raises(ValueError):
         stats_once(None, "s", handlers={"analyze": lambda *_: 1})
+
+
+def test_real_analyze_chain_reaches_done(experiment, engine_db):
+    """실제 분석 핸들러와 가짜 리포트로 채점 뒤 연결을 검증합니다."""
+    conn, ids = experiment
+    run(conn, *ids["trials"])
+    gr = grading(conn, ids)
+
+    calls = []
+    handlers = fake_handlers(ids, calls)
+    handlers["analyze"] = registry.HANDLERS["analyze"]
+
+    def connect():
+        return psycopg.connect(engine_db, autocommit=True)
+
+    # 실제 analyze 실행
+    assert stats_once(connect, "s", handlers=handlers)
+    assert jobs(conn, "analyze", ids) == [("done",)]
+    assert jobs(conn, "report", ids) == [("queued",)]
+    assert status(conn, ids) == ("running", None)
+
+    # 실제 분석 결과가 DB에 저장되었는지 확인
+    rows = conn.execute(
+        """SELECT analysis_id FROM sa_analyses
+           WHERE grading_run_id=%s AND NOT is_interim""",
+        (gr,),
+    ).fetchall()
+    assert len(rows) == 1
+    analysis_id = rows[0][0]
+
+    # 비교 결과 확인: 템플릿 1개이므로 판단 보류
+    comparisons = conn.execute(
+        """SELECT metric, verdict, n_tasks, n_templates
+           FROM sa_comparisons WHERE analysis_id=%s""",
+        (analysis_id,),
+    ).fetchall()
+    assert comparisons == [("success_rate", "hold", 1, 1)]
+
+    # 가짜 report 실행 및 종료 게이트 확인
+    assert stats_once(connect, "s", handlers=handlers)
+    assert jobs(conn, "report", ids) == [("done",)]
+    assert status(conn, ids) == ("done", None)
+    assert advance.final_analysis_id(conn, ids["experiment"]) == analysis_id
+
+    # 같은 작업이 다시 실행되지 않는지 확인
+    assert not stats_once(connect, "s", handlers=handlers)
+    assert calls == [("report", analysis_id)]
