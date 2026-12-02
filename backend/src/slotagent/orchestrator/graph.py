@@ -3,6 +3,9 @@
 절차만 관리합니다. 표본 수·채점·판정·실험 상태 변경은 Backend(기존 API) 가 하고, 여기서는 요청과 승인만 다룹니다.
 interrupt() 로 멈춘 노드는 재개 때 처음부터 다시 실행되므로, interrupt 하는 노드(goal_ok·plan_ok·run_ok·wait·blocked)
 에는 부수 효과를 두지 않고 쓰기(save_draft·start_run)는 따로 둡니다.
+
+split="dev" 로 시작한 실험은 끝난 뒤 개선(9장)으로 이어집니다: improve(초안 받기) → draft_ok(승인) → register(④ 등록)
+→ propose(같은 기준 + 고친 후보, split="held"). 초안은 Backend 가 만들고(진단·LLM), 그래프는 승인·등록 순서만 관리합니다.
 """
 
 from __future__ import annotations
@@ -39,6 +42,9 @@ class Backend(Protocol):
     def run(self, experiment_id: int) -> dict: ...
     def status(self, experiment_id: int) -> dict: ...
     def final_result(self, experiment_id: int) -> dict | None: ...  # 최종 분석 + 요약·상세 통합 리포트, 없으면 None
+    # dev 실험의 개선 초안 [{source_id, label, method, status, component_spec, focus, reason}] (improve.py, 저장 안 함)
+    def drafts(self, experiment_id: int) -> list[dict]: ...
+    def register_candidate(self, slot_id: int, req: dict) -> int: ...  # ④ 등록 API (register_candidate_request)
 
 
 class Brain(Protocol):
@@ -54,6 +60,7 @@ class OrchState(TypedDict, total=False):
     agent_version_id: int
     slot_id: int
     pack_version_id: int
+    split: str                     # "dev" 면 끝난 뒤 개선으로. 없으면 서버 기본(held)
     goal: dict
     candidate_ids: list[int]
     pool: dict                     # 코드가 거른 후보 {"baseline": id, "allowed": [id...]} — 수정도 이 안에서만
@@ -77,6 +84,12 @@ class OrchState(TypedDict, total=False):
     report_ids: list[int]
     # {"facts": 저장된 값 그대로, "text": 자리를 채운 글, "template": 모델이 쓴 원래 글(explain 만)} — 글 속 숫자도 facts 에서만 옴
     explanation: dict
+    # 개선 (split="dev" 실험 뒤)
+    dev_experiment_id: int
+    drafts: list[dict]
+    drafts_hash: str
+    draft_pick: list[int]          # drafts 의 번호
+    registered: dict               # 고친 후보 label → 등록된 candidate_id
 
 
 NEXT_STEP = {"stopped": "멈춘 이유를 확인한 뒤 필요하면 새 실험을 만드세요.",
@@ -112,6 +125,11 @@ def _approve(state: OrchState, action: str, answer: dict, expected: str) -> dict
 
 def _approved(state: OrchState, action: str, expected: str) -> bool:
     return state.get("approvals", {}).get(action, {}).get("hash") == expected
+
+
+def _new_label(draft: dict) -> str:
+    """고친 후보 label: 원래 label + 방법 (예: B-promote). 계약 label 형식 16자 안."""
+    return f"{draft['label']}-{draft['method']}"[:16]
 
 
 def run_hash(state: OrchState) -> str:
@@ -169,6 +187,7 @@ def build(backend: Backend, brain: Brain) -> StateGraph:
             "pack_version_id": state["pack_version_id"],
             "candidate_ids": edits.get("candidate_ids", state["candidate_ids"]),
             **{k: edits[k] for k in ("reps", "budget_krw") if k in edits},
+            **({"split": state["split"]} if "split" in state else {}),
         }
         try:
             out = backend.plan_proposal(req)
@@ -290,7 +309,8 @@ def build(backend: Backend, brain: Brain) -> StateGraph:
         filled, problems = fill_placeholders(text, res)
         if problems:  # 자리 밖 숫자·없는 자리면 저장하지 않고 이유를 보여 줌
             return _blocked("explain", "explanation_rejected", problems)
-        return Command(goto=END, update={"analysis_id": res["analysis_id"], "report_ids": res["report_ids"],
+        return Command(goto="improve" if state.get("split") == "dev" else END,
+                       update={"analysis_id": res["analysis_id"], "report_ids": res["report_ids"],
                                          "explanation": {"facts": res, "text": filled, "template": text}})
 
     def explain_partial(state: OrchState):
@@ -302,6 +322,63 @@ def build(backend: Backend, brain: Brain) -> StateGraph:
         text = (f"실험이 {st['status']} 상태로 끝나 비교 결과를 추천에 쓰지 않습니다. "
                 + NEXT_STEP.get(st["status"], "현재 상태를 확인하세요."))
         return Command(goto=END, update={"explanation": {"facts": st, "text": text}})
+
+    def improve(state: OrchState):
+        try:
+            drafts = backend.drafts(state["experiment_id"])
+        except BackendError as e:
+            return _blocked("improve", e.code, e.detail)
+        except ModelError as e:  # 설명 초안 모델 오류
+            return _blocked("improve", "model_error", str(e))
+        # 이번 실험에서 비교한 후보를 고친 초안만 (label 은 등록 때 겹치지 않게 새로 붙임)
+        ready = [d for d in drafts if d.get("status") == "draft" and d.get("source_id") in state["candidate_ids"][1:]]
+        if not ready:
+            return Command(goto=END, update={"drafts": drafts})
+        return Command(goto="draft_ok", update={"drafts": ready, "drafts_hash": canonical_hash(ready)})
+
+    def draft_ok(state: OrchState):
+        drafts = state["drafts"]
+        ans = _answer(interrupt({"kind": "draft", "hash": state["drafts_hash"], "drafts": [
+            {"index": i, **{k: d.get(k) for k in ("source_id", "label", "method", "focus", "reason", "component_spec")}}
+            for i, d in enumerate(drafts)]}))
+        if ans.get("action") == "approve":
+            pick = ans.get("pick")
+            ok = (isinstance(pick, list) and 1 <= len(pick) <= MAX_PICK and len(set(pick)) == len(pick)
+                  and all(type(i) is int and 0 <= i < len(drafts) for i in pick))
+            if ans.get("hash") != state["drafts_hash"] or not ans.get("by") or not ok:
+                return Command(goto="draft_ok")
+            expected = canonical_hash({"hash": state["drafts_hash"], "pick": pick})
+            return Command(goto="register", update={
+                "draft_pick": pick, "approvals": _approve(state, "register", ans, expected)})
+        return Command(goto=END) if ans.get("action") == "reject" else Command(goto="draft_ok")
+
+    def register(state: OrchState):
+        pick = state.get("draft_pick", [])
+        if not _approved(state, "register", canonical_hash({"hash": state["drafts_hash"], "pick": pick})):
+            return Command(goto="draft_ok")
+        done = state.get("registered", {})
+        todo = [state["drafts"][i] for i in pick if _new_label(state["drafts"][i]) not in done]
+        if todo:  # 한 번에 하나씩 등록하고 체크포인트 → 실패·재시도에서 이미 등록한 것은 다시 안 보냄
+            d = todo[0]
+            label = _new_label(d)
+            try:
+                cid = backend.register_candidate(state["slot_id"], {
+                    "label": label, "name": f"{d['label']} 개선 ({d['method']})", "component_spec": d["component_spec"]})
+            except BackendError as e:
+                return _blocked("register", e.code, e.detail)
+            # shortcut: 등록 API 에 중복 방지 키가 없어 호출 뒤 체크포인트 전에 죽으면 같은 초안이 두 번 등록될 수 있음.
+            # 등록 계약에 idempotency_key 가 생기면 create_experiment 처럼 키를 보냄
+            return Command(goto="register", update={"registered": {**done, label: cid}})
+        ids = [done[_new_label(state["drafts"][i])] for i in pick]
+        base = state["candidate_ids"][0]
+        edits = {k: v for k, v in state.get("edits", {}).items() if k != "candidate_ids"}
+        # 같은 기준 + 고친 후보로 held 계획. 저장·실행 승인은 처음부터 다시 받음 (계획 hash 가 달라 옛 승인은 안 맞음)
+        return Command(goto="propose", update={
+            "candidate_ids": [base, *ids], "split": "held", "edits": edits, "edit_error": None,
+            "dev_experiment_id": state["experiment_id"], "experiment_id": None,
+            "pool": {"baseline": base, "allowed": sorted({*state["pool"]["allowed"], *ids})},
+            "pick_reason": "dev 개선 초안을 held 문항으로 확인",
+        })
 
     def blocked(state: OrchState):
         err = state["last_error"]
@@ -317,7 +394,7 @@ def build(backend: Backend, brain: Brain) -> StateGraph:
 
     g = StateGraph(OrchState)
     for fn in (goal, goal_ok, candidates, propose, plan_ok, save_draft, run_ok, start_run, watch, wait,
-               explain, explain_partial, blocked):
+               explain, explain_partial, improve, draft_ok, register, blocked):
         g.add_node(fn.__name__, fn)
     g.add_edge(START, "goal")
     return g
