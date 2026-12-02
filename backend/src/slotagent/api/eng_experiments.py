@@ -3,7 +3,7 @@
 POST /api/experiments/{id}/run    잠금 + 풀이 작업 넣기. 같은 요청을 반복해도 한 번만
 POST /api/experiments/{id}/stop   사용자 멈춤. 이미 멈춘 실험이면 지금 상태만 돌려줌
 GET  /api/experiments/{id}/status
-GET  /api/experiments/{id}/results  가장 최근 분석, ?final=true 면 최종 분석(리포트 2종 있는 것, 오케스트레이터용)
+GET  /api/experiments/{id}/results  가장 최근 분석, ?final=true 면 최종 분석(요약·상세 통합 리포트 있는 것, 오케스트레이터용)
 """
 
 from __future__ import annotations

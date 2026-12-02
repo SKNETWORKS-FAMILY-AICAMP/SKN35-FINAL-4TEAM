@@ -622,7 +622,7 @@
       }
     },
     "results_response": {
-      "description": "③·공동 GET /api/experiments/{id}/results — 가장 최근 분석의 비교 결과. ?final=true 면 최종 분석(전체 채점 + 리포트 2종, engine/advance.final_analysis_id), 없으면 404 not_found",
+      "description": "③·공동 GET /api/experiments/{id}/results — 가장 최근 분석의 비교 결과. ?final=true 면 최종 분석(전체 채점 + 요약·상세 통합 리포트, engine/advance.final_analysis_id), 없으면 404 not_found",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -716,7 +716,8 @@
               "kind": {
                 "enum": [
                   "one_pager",
-                  "detail"
+                  "detail",
+                  "unified"
                 ]
               }
             }

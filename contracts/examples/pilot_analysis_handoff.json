@@ -1,0 +1,42 @@
+{
+  "experiment_id": 101,
+  "analysis_id": 201,
+  "is_interim": false,
+  "baseline": {
+    "experiment_candidate_id": 301,
+    "label": "A",
+    "name": "현재 구성",
+    "n_correct": 4,
+    "success_rate": 0.6666666667,
+    "cost_per_success_krw": 2.58,
+    "latency_p50_sec": 4.1
+  },
+  "candidate": {
+    "experiment_candidate_id": 302,
+    "label": "B",
+    "name": "교체 후보",
+    "n_correct": 4,
+    "success_rate": 0.6666666667,
+    "cost_per_success_krw": 2.1,
+    "latency_p50_sec": null
+  },
+  "n_tasks": 6,
+  "n_templates": 2,
+  "comparison": {
+    "comparison_id": 401,
+    "metric": "success_rate",
+    "diff": 0,
+    "ci_low": -0.5,
+    "ci_high": 0.5,
+    "ci_level": 0.95,
+    "verdict": "hold",
+    "reason": "문항 유형이 2개뿐이고 신뢰구간이 넓어 교체 여부를 확정하기 어렵습니다.",
+    "extra_needed": { "templates": 28, "tasks": 84, "cost_krw": 650 }
+  },
+  "cost_per_success_diff_krw": -0.48,
+  "latency_p50_diff_sec": null,
+  "missing_reasons": {
+    "candidate.latency_p50_sec": "후보의 실행 시간 기록이 없습니다.",
+    "latency_p50_diff_sec": "후보의 실행 시간 기록이 없습니다."
+  }
+}

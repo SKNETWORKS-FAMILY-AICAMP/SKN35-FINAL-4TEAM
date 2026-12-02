@@ -323,7 +323,7 @@ def test_6_analyze(conn, ids):
                              n_tasks, n_templates, exclusions) VALUES (%s,%s,%s,'cost_per_success',0,0,0,0.95,3,2,%s)""",
                     an, ids["ec"]["B"], ids["ec"]["A"], Jsonb(excl)) is not None
     advance.on_analysis_done(conn, an)
-    assert one(cur, "SELECT payload->'report_kinds' FROM sa_jobs WHERE kind='report'") == ["one_pager", "detail"]
+    assert one(cur, "SELECT payload->'report_kinds' FROM sa_jobs WHERE kind='report'") == ["unified"]
     ids.update(an=an, comp=comp)
 
 
@@ -341,7 +341,7 @@ def test_7_report_and_chat(conn, ids):
         cur.execute("INSERT INTO sa_reports(experiment_id, analysis_id, kind, content) VALUES (%s,%s,%s,%s)",
                     (ids["exp"], ids["an"], content["kind"], Jsonb(content)))
     # 같은 분석·같은 종류의 리포트는 1개 (3차 4)
-    assert rejected(conn, "INSERT INTO sa_reports(experiment_id, analysis_id, kind, content) VALUES (%s,%s,'one_pager','{}')",
+    assert rejected(conn, "INSERT INTO sa_reports(experiment_id, analysis_id, kind, content) VALUES (%s,%s,'unified','{}')",
                     ids["exp"], ids["an"]) is not None
     advance.on_reports_done(conn, ids["exp"])
     args = contracts.validate("chat", {"experiment_id": ids["exp"]}, part="get_results")   # 함수 인자도 스키마 (3차 2)

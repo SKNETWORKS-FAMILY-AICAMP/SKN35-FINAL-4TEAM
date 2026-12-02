@@ -52,7 +52,7 @@ def test_transport_failure_is_unavailable():
 
 
 def test_results_latest_or_final_over_http(client, experiment):
-    """리포트 2종 있는 A, 더 최신이지만 리포트 없는 B: 기본은 최신 B, ?final=true·final_result 는 A (시험용 읽는 길)."""
+    """통합 리포트 있는 A, 더 최신이지만 리포트 없는 B: 기본은 최신 B, ?final=true·final_result 는 A (시험용 읽는 길)."""
     conn, ids = experiment
     exp, b = ids["experiment"], HttpBackend(client)
     refused = client.get(f"/api/experiments/{exp}/results?final=true")
@@ -78,7 +78,7 @@ def test_results_latest_or_final_over_http(client, experiment):
     assert (latest["analysis_id"], latest["reports"], latest["comparisons"]) == (newer, [], [])
     final = contracts.validate("api", client.get(f"/api/experiments/{exp}/results?final=true").json(),
                                part="results_response")
-    assert final["analysis_id"] == a and [r["kind"] for r in final["reports"]] == ["one_pager", "detail"]
+    assert final["analysis_id"] == a and [r["kind"] for r in final["reports"]] == ["unified"]
     assert final["comparisons"][0]["diff"] == 0.1 and final["comparisons"][0]["verdict"] == "adopt"
 
     res = b.final_result(exp)
