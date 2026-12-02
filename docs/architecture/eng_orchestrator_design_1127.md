@@ -1,6 +1,6 @@
 # 오케스트레이터 1차 설계 (① · 11/27)
 
-범위: 체크리스트 W6~W8 "오케스트레이터 (후보 찾기 → 설계 → 승인 → 감시 → 추천)". GEPA 는 이 흐름이 끝난 뒤에 붙입니다.
+범위: 체크리스트 W6~W8 "오케스트레이터 (후보 찾기 → 설계 → 승인 → 감시 → 추천)". GEPA 는 이 흐름이 끝난 뒤에 붙입니다 (9장, 12/02).
 원칙: 오케스트레이터는 실험 **절차만** 관리합니다. 표본 수·채점·통계 판정·실험 상태 변경은 기존 코드가 하고, 오케스트레이터는 API 로 요청만 합니다 (AGENTS 3 "고도화").
 
 ## 0. 고정 시나리오
@@ -227,3 +227,52 @@ class Backend(Protocol):
 - 게이트 오류 구분 유지: 분석 없음 → `analysis_missing`, 분석은 있고 리포트 모자람 → `reports_missing`
 - `501` 이면 `blocked`, 다시 시도는 실패한 노드로 (저장 뒤 실패면 후보 찾기로 안 돌아감)
 - 풀이가 다 끝나도 `done` 전에는 설명 안 함, 리포트 없는 최신 분석은 근거로 안 고름
+
+## 9. 진단·개선(GEPA) 설계 (① · 12/02 추가)
+
+위 흐름의 `explain` 다음에 붙습니다. 오케스트레이터 원칙(절차만 관리, 판정·통계는 기존 코드)을 그대로 따릅니다. LLM 은 **초안만** 만들고, 판정·통계에는 들어가지 않습니다 (AGENTS 3).
+
+### 9.1 지금 된 것 (12/02, 가짜 모델 시험까지)
+```mermaid
+flowchart LR
+    R[채점 실행] --> D[diagnose: dev 갈림 짝 → 도구별 이유]
+    D --> C[causes: 진 후보의 원인 도구만]
+    C -->|없음| N[no_cause]
+    C --> P[propose: 실패 요약 + diagnosis → 설명 제안]
+    P --> F[원인 도구 밖 제안은 버림 dropped]
+    F --> A[apply_proposal: 설명만 바꾼 초안 B′]
+    A --> H{{사람 확인}}
+    H --> G[④ 등록 → A vs B′ held 실험]
+```
+| 단계 | 함수 | 규칙 |
+|---|---|---|
+| 진단 | `orchestrator/diagnose.py` `load_trials(split="dev")` → `diagnose()` | LLM 없음. 이유 코드 5종. 기대값·답·도구 결과는 안 읽음 |
+| 원인 고르기 | `improve.causes(diag, loser)` | 이긴 쪽만 쓴 도구(`not_found_by_search`·`found_not_called`·`not_called`)만. 진 쪽 증상(오류·헛호출)은 원인으로 안 봄 |
+| 제안 | `improve.propose()` | 입력 = 실패 요약(조건 종류·key 만) + `diagnosis`(도구·이유 코드·짝 수). 정답·문항 코드 안 줌 |
+| 초안 | `improve.draft_from_run()` → `apply_proposal()` | description 만. `tool_bundle`·`tool_search` 둘 다. 원인 도구 밖 제안은 `dropped` 로 남기고 버림. 저장·등록 안 함 |
+| 확인·판정 | (다음) | 사람이 초안 확인 → ④ `register_candidate` → held 문항으로 A vs B′ |
+
+상태값: `no_cause`(dev 에서 진 짝 없음, 모델 안 부름) · `empty_proposal`(원인 도구 제안 없음) · `draft`.
+
+### 9.2 지켜야 할 경계
+- **dev 로 고치고 held 로 판정.** 진단·제안은 dev 만 읽습니다. held 판정은 초안당 한 번만, 노출은 `task_exposures` 로 셉니다. held 를 보고 다시 고치면 그 held 는 dev 가 된 셈이라 판정에 못 씁니다.
+- **정답 누출 막기.** 모델 입력에 기대값·tool_result 전문·held 기록이 없어야 합니다 (`failure_digest` 는 결과 300자 미리보기만 줌 — v0.2 에서 미리보기에 정답 값이 그대로 보이는지 다시 볼 것).
+- **한 자리만 바꿈.** 설명만 바꾸므로 이름·스키마·권한·이름표·서버는 같습니다. `report.premises.one_slot_changed` 가 그대로 true.
+- **사람 확인 없이 실험에 안 씀.** 초안은 체크포인트에만 두고, 확인한 고정판만 등록합니다.
+
+### 9.3 고도화 방향 (순서 = 권장 순서)
+1. **오케스트레이터 노드로 넣기** (12/02 됨: `split="dev"` → improve → draft_ok → register → propose(held)): `explain` 뒤 `diagnose → draft → draft_ok{{승인}} → register → propose(held) → plan_ok …` 로 기존 노드를 재사용. 승인 노드에는 부수 효과 없음(1장 규칙).
+2. **LLM 없는 개선부터** (12/02 `improve.promote` 됨): `tool_search` 는 검색에 안 걸린 도구(`not_found_by_search`)를 `always_loaded` 로 올리는 후보를 코드로 만들 수 있습니다. 싸고 결정적이라 LLM 제안과 비교할 기준선이 됩니다.
+3. **진단을 더 촘촘히**: 검색어(검색 span 의 query) 붙이기 → "검색어 문제 vs 설명 문제" 구분. 같은 도구·다른 인자 비교(인자 스키마 위반·필드 누락). 원인과 증상을 리포트에서 나눠 보이기 (Codex 검증 `D:\final_test\codex\diagnose_1202.md` 결과 반영).
+4. **반복(GEPA 본체)**: 한 번 고치고 끝내지 않고, dev 에서 초안 여러 개 → 문항 유형별 승패로 파레토 고르기(한 유형이라도 더 잘하는 초안은 남김) → 남은 초안의 실패로 다시 진단·제안. 회차·예산 상한(예: 3회, 회차당 dev 실행 비용 ≤ 실험 예산의 20%). held 는 마지막 1개(또는 2개)만.
+5. **바꿀 수 있는 것 넓히기**: 설명 → `tool_search` 설정(top_k·always_loaded) → 도구 묶음(빼기·넣기, `template_scope` 다시 계산 필요) → 지시문(prompt 자리, 1단계 밖이라 기획서 범위 확인 뒤).
+6. **리포트·화면**: 진단은 "왜 갈렸나"(④ 리포트 칸 제안 `D:\final_test\to_role4\tool_reasons_1202.md`), 개선은 "이렇게 고치면" + held 재판정 결과. 둘 다 "진단, 판정에 쓰이지 않음" 표시.
+
+### 9.4 미정 · 다른 역할과 정할 것
+1. **반복의 독립성** — temperature 0 이라 같은 실행의 rep 3회가 거의 같음(12/02 실측, 흔들린 유형 A 0·B 1). 파레토·통계 모두 rep 를 표본으로 쓰므로 실행 나누기·temperature·seed 중 무엇으로 독립성을 만들지 ③과 정함.
+2. **초안 저장 위치** — 지금은 반환값만. 사람 확인 전 초안을 DB 에 남기려면 새 표나 `sa_candidates` 상태 칸이 필요(계약·DB 변경, 4명 확인).
+3. **held 재사용 규칙** — 같은 held 로 초안 몇 개까지 판정할지, 다중 비교 보정(③ Holm 과 맞춤).
+4. **v0.2 dev 20 / held 40** (② 12/03 예정) — 기존 50유형 서버가 재생 전용·info 조건이 엄격하면 dev 진단이 서버 오류로 오염됨 (`D:\final_test\to_role2\realrun_1202.md`). 실측 전에 dev 20 중 실제 모델로 잴 수 있는 유형부터 확인.
+
+### 9.5 내일(v0.2 도착) 할 일
+dev 20 × A(도구 묶음) vs B(tool_search) 실측 → `draft_from_run(label="B", baseline="A")` → 초안 사람 확인 → B′ 등록 → held 40 에서 A vs B′. 비교 기준: B′ 성공이 A 와 같아지면서 토큰 절약이 남는지.
