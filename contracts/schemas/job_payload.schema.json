@@ -114,7 +114,8 @@
           "items": {
             "enum": [
               "one_pager",
-              "detail"
+              "detail",
+              "unified"
             ]
           }
         }

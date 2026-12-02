@@ -88,7 +88,7 @@ def test_rejects_what_must_be_rejected():
     rep = copy.deepcopy(load("grading_analysis_report.json")["report_content"][0])
     rep["evidence"][1]["comparison_id"] = 1                # 근거는 비교 또는 풀이 중 하나만 (검토 26)
     assert contracts.errors("report_content", rep)
-    rep = copy.deepcopy(load("grading_analysis_report.json")["report_content"][1])
+    rep = copy.deepcopy(load("grading_analysis_report.json")["report_content"][0])
     del rep["detail"]                                      # detail 리포트는 detail 칸 필수 (검토 28)
     assert contracts.errors("report_content", rep)
     job = {"schema_version": 1, "kind": "analyze", "experiment_id": 1, "grading_run_id": 1, "is_interim": False}
@@ -107,7 +107,7 @@ def test_rejects_3rd_review():
     assert contracts.errors("chat", {"experiment_id": 1, "extra": 1}, part="start_run")
     js = load("grading_analysis_report.json")["grading.judge_settings"][0]
     assert contracts.errors("grading", dict(js, questions=["is_good"]), part="judge_settings")      # 3: 질문 종류 한 목록
-    rep = copy.deepcopy(load("grading_analysis_report.json")["report_content"][1])
+    rep = copy.deepcopy(load("grading_analysis_report.json")["report_content"][0])
     rep["detail"]["fail_types"]["A"] = {"oops": 1}                                                    # 3: 첫 실패 유형 한 목록
     assert contracts.errors("report_content", rep)
     req = copy.deepcopy(load("api_and_jobs.json")["api.create_experiment_request"])
