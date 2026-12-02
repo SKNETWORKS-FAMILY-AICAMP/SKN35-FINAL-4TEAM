@@ -127,3 +127,75 @@ def test_real_analyze_chain_reaches_done(experiment, engine_db):
     # 같은 작업이 다시 실행되지 않는지 확인
     assert not stats_once(connect, "s", handlers=handlers)
     assert calls == [("report", analysis_id)]
+
+
+def test_resume_failed_analysis(experiment, engine_db):
+    """실패한 분석만 재개하고 기존 채점 결과로 실제 분석을 완료합니다."""
+    conn, ids = experiment
+    run(conn, *ids["trials"])
+    gr = grading(conn, ids)
+
+    def connect():
+        return psycopg.connect(engine_db, autocommit=True)
+
+    def unimplemented(conn, p):
+        raise NotImplementedError
+
+    calls = []
+    handlers = fake_handlers(ids, calls)
+    handlers["analyze"] = unimplemented
+
+    # 아직 실패하지 않은 작업은 재개하지 않음
+    assert not advance.resume_failed_analysis(conn, gr)
+
+    # 미구현 분석 핸들러로 실패 재현
+    with pytest.raises(NotImplementedError):
+        stats_once(connect, "s", handlers=handlers)
+
+    assert jobs(conn, "analyze", ids) == [("failed",)]
+    assert conn.execute(
+        "SELECT count(*) FROM sa_analyses WHERE grading_run_id=%s",
+        (gr,),
+    ).fetchone()[0] == 0
+
+    # 실패한 기존 작업의 ID 확인
+    job_id = conn.execute(
+        """SELECT job_id FROM sa_jobs
+           WHERE kind='analyze' AND payload->>'grading_run_id'=%s""",
+        (str(gr),),
+    ).fetchone()[0]
+
+    # 실패한 작업 재개
+    assert advance.resume_failed_analysis(conn, gr)
+    assert jobs(conn, "analyze", ids) == [("queued",)]
+
+    assert conn.execute(
+        "SELECT status, attempts FROM sa_jobs WHERE job_id=%s",
+        (job_id,),
+    ).fetchone() == ("queued", 0)
+
+    # 중복 재개 방지
+    assert not advance.resume_failed_analysis(conn, gr)
+
+    # 실제 분석 핸들러로 교체하여 재실행
+    handlers["analyze"] = registry.HANDLERS["analyze"]
+    assert stats_once(connect, "s", handlers=handlers)
+    assert jobs(conn, "analyze", ids) == [("done",)]
+
+    # 실제 분석 결과가 정확히 한 건 생성됨
+    rows = conn.execute(
+        "SELECT analysis_id FROM sa_analyses WHERE grading_run_id=%s",
+        (gr,),
+    ).fetchall()
+    assert len(rows) == 1
+
+    # 분석 완료 후에는 재개하지 않음
+    assert not advance.resume_failed_analysis(conn, gr)
+
+    # 가짜 리포트까지 실행하여 실험 완료 확인
+    assert jobs(conn, "report", ids) == [("queued",)]
+    assert stats_once(connect, "s", handlers=handlers)
+    assert jobs(conn, "report", ids) == [("done",)]
+    assert status(conn, ids) == ("done", None)
+    assert advance.final_analysis_id(conn, ids["experiment"]) == rows[0][0]
+    assert not stats_once(connect, "s", handlers=handlers)
