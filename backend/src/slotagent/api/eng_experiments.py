@@ -3,6 +3,7 @@
 POST /api/experiments/{id}/run    잠금 + 풀이 작업 넣기. 같은 요청을 반복해도 한 번만
 POST /api/experiments/{id}/stop   사용자 멈춤. 이미 멈춘 실험이면 지금 상태만 돌려줌
 GET  /api/experiments/{id}/status
+GET  /api/experiments/{id}/results  가장 최근 분석, ?final=true 면 최종 분석(요약·상세 통합 리포트 있는 것, 오케스트레이터용)
 """
 
 from __future__ import annotations
@@ -69,6 +70,41 @@ def status(conn, experiment_id: int) -> dict:
     )
 
 
+def results(conn, experiment_id: int, final: bool = False) -> dict:
+    # shortcut: 시험용 읽는 길 (③·공동 라우트, 4명 확인 전). 상태와 분석을 한 시점에 읽지 않음, 화면에 붙일 때 묶음
+    latest = status(conn, experiment_id)["latest_analysis_id"]
+    analysis_id = advance.final_analysis_id(conn, experiment_id) if final else latest
+    if analysis_id is None:
+        raise CheckError("not_found", ["최종 분석이 아직 없습니다." if final else "분석이 아직 없습니다."])
+    is_interim = conn.execute("SELECT is_interim FROM sa_analyses WHERE analysis_id=%s", (analysis_id,)).fetchone()[0]
+    comparisons = conn.execute(
+        """SELECT c.comparison_id, ec.label, eb.label, c.metric, c.diff::float8, c.ci_low::float8, c.ci_high::float8,
+                  c.ci_level::float8, c.verdict, c.reason
+           FROM sa_comparisons c
+           JOIN sa_experiment_candidates ec ON ec.experiment_candidate_id=c.exp_candidate_id
+           JOIN sa_experiment_candidates eb ON eb.experiment_candidate_id=c.baseline_id
+           WHERE c.analysis_id=%s ORDER BY c.comparison_id""",
+        (analysis_id,),
+    ).fetchall()
+    reports = conn.execute(
+        "SELECT report_id, kind FROM sa_reports WHERE experiment_id=%s AND analysis_id=%s ORDER BY report_id",
+        (experiment_id, analysis_id),
+    ).fetchall()
+    keys = ("comparison_id", "label", "baseline_label", "metric", "diff", "ci_low", "ci_high", "ci_level", "verdict",
+            "reason")
+    return contracts.validate(
+        "api",
+        {
+            "experiment_id": experiment_id,
+            "analysis_id": analysis_id,
+            "is_interim": is_interim,
+            "comparisons": [dict(zip(keys, r, strict=True)) for r in comparisons],
+            "reports": [{"report_id": i, "kind": k} for i, k in reports],
+        },
+        part="results_response",
+    )
+
+
 def stop(conn, experiment_id: int) -> dict:
     with queue.transaction(conn):
         row = conn.execute(
@@ -113,3 +149,9 @@ async def stop_route(request: Request, experiment_id: ExperimentId):
 def status_route(request: Request, experiment_id: ExperimentId):
     with request.app.state.connect() as conn:
         return status(conn, experiment_id)
+
+
+@router.get("/{experiment_id}/results")
+def results_route(request: Request, experiment_id: ExperimentId, final: bool = False):
+    with request.app.state.connect() as conn:
+        return results(conn, experiment_id, final)

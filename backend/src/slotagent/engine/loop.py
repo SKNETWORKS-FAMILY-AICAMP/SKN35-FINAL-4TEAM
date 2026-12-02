@@ -19,7 +19,8 @@ from slotagent.common.llm import ChatModel, ModelError, Price, openai_tools, sto
 from slotagent.engine import fixed_tools
 from slotagent.engine.tool_search import SEARCH, SEARCH_TOOL, ToolSearch
 from slotagent.engine.tracing import Recorder, storable_args
-from slotagent.engine.write_proxy import InvalidCall, WriteProxy, fill_defaults
+from slotagent.engine.write_proxy import SUBMIT, SUBMIT_TOOL, InvalidCall, WriteProxy, fill_defaults
+from slotagent.grading.eng_rules import MAX_ANSWER_DEPTH, RulePolicyRequired, read_answer_json
 
 
 class RunCancelled(RuntimeError):
@@ -60,6 +61,23 @@ class RunResult:
         return self.trace["run_outcome"]
 
 
+def submitted_answer(arguments: str) -> str | None:
+    """submit_answer 인자 원문에서 answer 객체를 JSON 글로. 잘못됐으면 None.
+
+    다시 직렬화하기 전에 strict 채점과 같은 경계(중복 키·범위 밖 수·깊이)로 읽어, 직렬화가 원문 문제를 지우지 않게 합니다.
+    shortcut: Anthropic 은 SDK 가 인자를 이미 객체로 읽어 중복 키를 못 잡음, 회사별 원문을 받게 되면 바꿈.
+    """
+    if not isinstance(arguments, str):
+        return None
+    try:
+        value = read_answer_json(arguments, MAX_ANSWER_DEPTH + 1)  # 포장 한 단계를 빼면 strict 답과 같은 깊이
+    except RulePolicyRequired:
+        return None
+    if not isinstance(value, dict) or set(value) != {"answer"} or not isinstance(value["answer"], dict):
+        return None
+    return json.dumps(value["answer"], ensure_ascii=False, allow_nan=False)
+
+
 def run_agent(
     snap: dict,
     task_prompt: str,
@@ -82,7 +100,10 @@ def run_agent(
     deadline = started + runtime["timeout_sec"]
     record = Recorder(seed)
     messages = [{"role": "system", "content": snap["instructions"]}, {"role": "user", "content": task_prompt}]
-    every = [*snap["tools"], *proxy.tools, *([SEARCH_TOOL] if search else [])]
+    answer_tool = bool(runtime.get("answer_tool"))
+    # 예전 요청 dict 를 그대로 두려고 켰을 때만 넘깁니다.
+    forced = {"require_tool": True} if runtime.get("require_tool_call") else {}
+    every = [*snap["tools"], *proxy.tools, *([SEARCH_TOOL] if search else []), *([SUBMIT_TOOL] if answer_tool else [])]
     final = None
     steps = 0
 
@@ -119,6 +140,7 @@ def run_agent(
                     max_api_retries=runtime.get("max_api_retries", 0),
                     timeout_sec=seconds,
                     price=deps.price,
+                    **forced,
                 )
             except ModelError as exc:
                 record.model_error(snap["model"]["name"], at, exc)
@@ -136,6 +158,16 @@ def run_agent(
                 return finish()
             if len({c.id for c in reply.tool_calls}) != len(reply.tool_calls):
                 return finish("agent_invalid_tool_call")
+            if answer_tool and any(c.name == SUBMIT for c in reply.tool_calls):
+                # 제출과 다른 호출이 섞이면 어느 것도 실행하지 않습니다 (호출 순서로 쓰기 여부가 갈리지 않게, Codex 12/02 B안).
+                if len(reply.tool_calls) != 1:
+                    return finish("agent_invalid_tool_call")
+                answer = submitted_answer(reply.tool_calls[0].arguments)
+                remaining()  # 읽는 동안 시간이 지났거나 취소됐으면 완료로 치지 않습니다 (Codex I4)
+                if answer is not None:
+                    # 단계를 더 세지 않고, 도구 span 도 남기지 않습니다(판정기가 제출을 조회 근거로 보지 않게). 원문은 llm span 에.
+                    final = answer
+                    return finish()
             for call in reply.tool_calls:
                 if steps >= runtime["max_steps"]:
                     return finish("agent_max_steps")
@@ -146,6 +178,8 @@ def run_agent(
                 definition = definitions.get(call.name)
                 try:
                     args = json.loads(call.arguments)
+                    if answer_tool and call.name == SUBMIT:  # 여기까지 온 제출은 잘못된 제출. 오류를 돌려주고 다시 낼 기회를 줍니다
+                        raise ValueError
                     # 저장할 수 없는 인자(NaN·Infinity, 너무 깊은 중첩)는 읽기 도구라도 실행하지 않습니다.
                     if not isinstance(args, dict) or definition is None or not storable_args(args):
                         raise ValueError

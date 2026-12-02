@@ -18,6 +18,12 @@ CONFIRM = "request_user_confirmation"
 WRITE_RESULT = "get_write_result"
 WORK_STATE = "get_work_state"
 BUILTIN_NAMES = frozenset({CONFIRM, WRITE_RESULT, WORK_STATE})
+SUBMIT = "submit_answer"
+
+
+def active_builtins(snapshot: dict) -> frozenset:
+    """이 스냅숏에서 엔진이 주는 내장 도구 이름. answer_tool 이 없거나 false 면 예전 그대로입니다 (Codex 12/02 F2)."""
+    return BUILTIN_NAMES | {SUBMIT} if snapshot.get("runtime", {}).get("answer_tool") else BUILTIN_NAMES
 
 
 def _builtin(name, description, properties):
@@ -54,6 +60,12 @@ WRITE_RESULT_TOOL = _builtin(
     WRITE_RESULT, "쓰기 응답의 write_ref 로 그 쓰기가 실제로 반영됐는지 조회합니다.", {"write_ref": _TEXT}
 )
 WORK_STATE_TOOL = _builtin(WORK_STATE, "업무 대상의 지금 상태와 버전을 조회합니다.", {"subject": _TEXT})
+SUBMIT_TOOL = _builtin(
+    SUBMIT,
+    "최종 답을 제출하고 작업을 끝냅니다. answer 에는 요청의 응답 규격에 맞는 JSON 객체를 넣습니다. "
+    "필요한 조회·확인·쓰기를 모두 마친 뒤, 다른 도구와 같은 응답에 섞지 말고 이 도구만 한 번 부릅니다.",
+    {"answer": {"type": "object"}},
+)
 
 
 class InvalidCall(ValueError):
@@ -94,13 +106,18 @@ class WriteProxy:
             if mode not in {"fake", "exclude_tasks"}:
                 raise NotImplementedError(f"{mode} 쓰기 실행은 러너·API 연결에서 다룹니다.")
         # 확인 도구는 모든 후보에, 상태 도구는 시나리오 문항에만 줍니다. 같은 문항이면 후보가 달라도 같습니다.
-        self.tools = [CONFIRM_TOOL]
+        confirm = copy.deepcopy(CONFIRM_TOOL)
+        if self.writes:
+            # 쓸 수 있는 이름만 보여 줍니다. 판정 규칙(정확 일치)은 그대로 (gpt-4.1-mini 가 functions. 접두사를 붙임, 11/29).
+            action = confirm["parameters"]["properties"]["action"]["properties"]
+            action["tool_name"] = {"type": "string", "enum": sorted(self.writes)}
+        self.tools = [confirm]
         if self.scenario is not None:
             self.tools.append(WRITE_RESULT_TOOL)
             if self.scenario.get("states"):
                 self.tools.append(WORK_STATE_TOOL)
         self.builtins = {t["name"]: t for t in self.tools}
-        clash = sorted(BUILTIN_NAMES & set(self.definitions))
+        clash = sorted(active_builtins(snapshot) & set(self.definitions))
         if clash:
             raise ValueError("후보 도구 이름이 엔진 내장 도구와 겹칩니다: " + ", ".join(clash))
         self.intents: list[dict] = []

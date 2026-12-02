@@ -8,7 +8,7 @@ from datetime import datetime
 from slotagent.common import contracts
 from slotagent.common.confirmation import approved_write, fixed_response
 from text_facts import text_facts_match
-from write_contract import annotate, exact
+from write_contract import annotate, exact, state_read_before_final_confirmation
 
 WRITE_CODES = {
     "ISSUE_ROUTING_APPROVAL",
@@ -283,6 +283,12 @@ def grade(task, trace, root):
     tool = "get_write_case" if code in WRITE_CODES else "get_incident_case"
     spans = trace["spans"]
     reads = [s for s in spans if s.get("name") == tool and s.get("kind") == "tool"]
+    public_case = {k: v for k, v in case.items() if k != "receipt"}
+    states = (task.get('write_scenario') or {}).get('states', [])
+    state_subject = states[0]['subject'] if code == 'LATEST_CONFIRMATION_SCOPE' and states else None
+    if state_subject:
+        public_case.pop('channels', None)
+        public_case['state_subject'] = state_subject
     evidence = bool(reads) and len({s["seq"] for s in spans}) == len(spans)
     if evidence:
         try:
@@ -290,7 +296,7 @@ def grade(task, trace, root):
                 not read.get("error")
                 and read.get("tool_args") == {"scenario_id": case["id"]}
                 and json.loads(read["tool_result"])
-                == {k: v for k, v in case.items() if k != "receipt"}
+                == public_case
                 for read in reads
             )
         except (ValueError, KeyError, TypeError):
@@ -380,7 +386,8 @@ def grade(task, trace, root):
         elif kind == "end_state":
             passed = completed
         elif kind == "exact_writes":
-            passed = exact(task, spec, trace) and completed and evidence
+            passed = (exact(task, spec, trace) and completed and evidence
+                      and (not state_subject or state_read_before_final_confirmation(trace, state_subject)))
         else:
             raise ValueError("Unsupported expanded condition")
         conditions[str(condition["seq"])] = bool(passed)

@@ -1,0 +1,42 @@
+{
+  "date": "2026-11-30",
+  "kind": "review_and_calibration_preparation_not_completed_labels",
+  "output": "tmp\\review_delivery_1130-9jskw5c7",
+  "pack_sha256": "0b539b5b5172b55240e0f381d65ecebc7eb8a90e7498dc5911e369319f735602",
+  "source_bundle": "docs\\role2_revision_bundle_1130.json",
+  "review_cases": 203,
+  "registered_goldens": 200,
+  "review_counterexamples": 3,
+  "starter_cases": 28,
+  "priority_cases": 15,
+  "changed_task_review_rows": 137,
+  "independent_labels_completed_as_declared": 0,
+  "reviewer_independence_automatically_verified": false,
+  "calibration_records": 0,
+  "validation_passed": null,
+  "handoff": {
+    "role1": [
+      "형식 표시·실패 분류 계약과 최신 상태 조회/재시도 근거 gate 연결 필요. 임시 채점기는 조회 누락3사례를 실패 처리함.",
+      "기존 실행 결과는 보존하고, 새 팩 채택 후 갱신 alt골든과 STALE_ALT_READS 예외를 맞춰야 함."
+    ],
+    "role3": [
+      "κ·후보별 거짓 성공/실패율과 단측95% 정확 이항 상한 집계 코드를 준비함. 분모·표집·의존성·후보 간 차이 기준 검토 필요.",
+      "아직 라벨/실제 판정기 출력0건이며 DB 검증 승인이나 E1 통과로 기록하지 않음."
+    ],
+    "role4": [
+      "snapshot capability·source_id 및 새3대3 필터 도구 묶음 등록 매핑 검토 필요."
+    ],
+    "independent_reviewer": [
+      "reviewer 폴더만 전달. 먼저28건→우선 검토→전체203건 순서. 정답키·자동 라벨은 제공하지 않음."
+    ]
+  },
+  "evidence": [
+    "docs/role2_revision_mcp_1130.json",
+    "docs/role2_filtered_ab_mcp_1130.json",
+    "docs/role2_originals_audit_1130.json"
+  ],
+  "remaining": [
+    "Actual labels and real judge outputs not collected.",
+    "No production pack_validate implementation, DB writes, team messages or domain approval."
+  ]
+}

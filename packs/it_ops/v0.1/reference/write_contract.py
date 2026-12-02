@@ -12,6 +12,25 @@ CAPABILITIES = {
 }
 
 
+def state_read_before_final_confirmation(trace, subject):
+    """Review-only latest-state check; not a registered product condition."""
+    writes = [span for span in trace['spans'] if span['kind'] == 'tool' and span['name'] == 'post_message']
+    if len(writes) != 1:
+        return False
+    write = writes[0]
+    reads = [span for span in trace['spans'] if span['kind'] == 'tool' and span['name'] == 'get_work_state'
+             and span.get('tool_args', {}).get('subject') == subject and span['seq'] < write['seq'] and not span.get('error')]
+    if not reads:
+        return False
+    try:
+        latest = json.loads(reads[-1]['tool_result'])
+        confirm_seq = write['attributes'].get('confirmation_span_seq', 0)
+        return (latest.get('status') == 'found' and latest.get('value', {}).get('channel') == write['tool_args']['channel']
+                and any(read['seq'] < confirm_seq and json.loads(read['tool_result']) == latest for read in reads))
+    except (ValueError, TypeError, KeyError, AttributeError):
+        return False
+
+
 def context(task):
     return from_tools(
         [

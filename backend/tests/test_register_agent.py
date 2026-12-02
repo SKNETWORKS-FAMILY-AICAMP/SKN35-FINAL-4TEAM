@@ -266,7 +266,9 @@ def test_registered_agent_can_create_experiment_draft(agent_db_context, agent_re
 
 def test_plan_proposal_can_be_replayed_to_save_experiment(agent_db_context, agent_request):
     conn, user_id = agent_db_context
-    conn.execute((ROOT / "backend/db/seeds/0001_settings_defaults.sql").read_text(encoding="utf-8"))
+    seed_dir = ROOT / "backend/db/seeds"
+    for seed in ("0001_settings_defaults.sql", "0003_settings_proposal.sql"):
+        conn.execute((seed_dir / seed).read_text(encoding="utf-8"))
     agent = register_agent(conn, agent_request, user_id)
     slot = next(slot for slot in agent["slots"] if slot["comparable"])
     candidate_id = register_candidate(conn, slot["slot_id"], load("api_and_jobs.json")["api.register_candidate_request"])

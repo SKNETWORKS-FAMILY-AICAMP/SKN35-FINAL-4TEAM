@@ -144,6 +144,7 @@ class ChatModel(Protocol):
         max_api_retries: int,
         timeout_sec: float,
         price: Price,
+        require_tool: bool = False,
     ) -> Reply: ...
 
 
@@ -357,7 +358,8 @@ class ProviderModel:
         self.clock, self.sleep = clock, sleep
 
     def chat(
-        self, *, provider, model, messages, tools, temperature, seed, max_tokens, max_api_retries, timeout_sec, price
+        self, *, provider, model, messages, tools, temperature, seed, max_tokens, max_api_retries, timeout_sec, price,
+        require_tool=False,
     ):
         if provider not in _KEY_NAMES:
             raise NotImplementedError("지원하지 않는 모델 공급자입니다.")
@@ -365,7 +367,10 @@ class ProviderModel:
             raise ModelError("timeout_wall_clock")
         if provider == "anthropic" and max_tokens is None:
             raise ValueError("Anthropic 호출에는 max_tokens를 명시해야 합니다.")
-        request = {"model": model, "temperature": temperature}
+        request = {"model": model}
+        if provider != "anthropic":
+            # Anthropic SDK 2.x 는 temperature 인자가 없고 현재 Claude 모델도 샘플링 값을 받지 않습니다 (11/29 실측).
+            request["temperature"] = temperature
         if provider == "anthropic":
             import anthropic
 
@@ -390,6 +395,13 @@ class ProviderModel:
                 request["max_completion_tokens" if provider == "openai" else "max_tokens"] = max_tokens
         if tools:
             request["tools"] = _provider_tools(tools, provider)
+        if require_tool:
+            # 풀이 호출에서만 켭니다(runtime.require_tool_call). 하나 이상 호출을 강제할 뿐 '정확히 하나'는 아님 — 섞이면 엔진 B안.
+            # Google 은 OpenAI 호환 API 라 같은 값. shortcut: DeepSeek thinking 모드·일부 Anthropic 설정은 강제 호출을 거절함,
+            # 회사가 거절하면 그대로 모델 오류로 끝남 — 지원 표를 실측한 뒤 등록 때 막음.
+            if not tools:
+                raise ValueError("도구 없이 도구 호출을 강제할 수 없습니다.")
+            request["tool_choice"] = {"type": "any"} if provider == "anthropic" else "required"
         client = self.clients.get(provider)
         owned = client is None
         if owned:
@@ -430,7 +442,8 @@ class OpenAIModel(ProviderModel):
         self.client = client
 
     def chat(
-        self, *, provider, model, messages, tools, temperature, seed, max_tokens, max_api_retries, timeout_sec, price
+        self, *, provider, model, messages, tools, temperature, seed, max_tokens, max_api_retries, timeout_sec, price,
+        require_tool=False,
     ):
         if provider != "openai":
             raise NotImplementedError("OpenAIModel은 OpenAI 전용입니다. 다른 회사는 ProviderModel을 사용하세요.")
@@ -445,6 +458,7 @@ class OpenAIModel(ProviderModel):
             max_api_retries=max_api_retries,
             timeout_sec=timeout_sec,
             price=price,
+            require_tool=require_tool,
         )
 
 

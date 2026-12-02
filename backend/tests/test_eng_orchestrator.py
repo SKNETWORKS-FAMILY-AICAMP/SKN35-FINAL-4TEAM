@@ -1,0 +1,681 @@
+"""① 오케스트레이터 1차 (docs/eng_orchestrator_design_1127.md 8절 완료 기준). 가짜 Backend·가짜 모델, 체크포인트는 pgserver."""
+
+import json
+import os
+import pathlib
+import subprocess
+import sys
+import uuid
+
+import psycopg
+import pytest
+from conftest import database_url
+from eng_orch_fakes import CANDIDATES, FINAL, DbBackend, FakeBrain, MemBackend
+
+from slotagent.common.llm import FakeModel, ModelError, Reply
+from slotagent.orchestrator import graph, runtime
+from slotagent.orchestrator.brain import LLMBrain
+
+PROC = str(pathlib.Path(__file__).with_name("eng_orch_proc.py"))
+START = {"user_id": 1, "text": "비용을 줄이고 싶어. 정확도 차이 비교", "agent_version_id": 1, "slot_id": 1,
+         "pack_version_id": 1}
+
+
+@pytest.fixture
+def url(pg):
+    """시험마다 빈 DB — tick 이 다른 시험의 대기 스레드를 깨우지 않게."""
+    name = "orch_" + uuid.uuid4().hex[:12]
+    with psycopg.connect(pg, autocommit=True) as c:
+        c.execute(f"CREATE DATABASE {name}")
+    return database_url(pg, name)
+
+
+@pytest.fixture
+def saver(url):
+    with runtime.checkpointer(url) as s:
+        yield s
+
+
+def compiled(backend, saver):
+    """그래프 객체를 새로 만듦 (재생성 시험: 같은 체크포인트로 이어져야 함)."""
+    return graph.build(backend, FakeBrain()).compile(checkpointer=saver)
+
+
+def kinds(g, tid):
+    return [v["kind"] for v in runtime.waiting(g, tid)]
+
+
+def resume(backend, saver, tid, value):
+    g = compiled(backend, saver)
+    runtime.resume(g, tid, value)
+    return g
+
+
+def to_plan(backend, saver, tid):
+    g = compiled(backend, saver)
+    runtime.step(g, START, tid)
+    assert kinds(g, tid) == ["goal"]
+    g = resume(backend, saver, tid, {"action": "approve", "by": 1})
+    (plan,) = runtime.waiting(g, tid)
+    assert plan["kind"] == "plan"
+    return plan
+
+
+def approve_plan(backend, saver, tid, plan):
+    return resume(backend, saver, tid, {"action": "approve", "by": 1, "hash": plan["hash"]})
+
+
+def to_running(backend, saver, tid):
+    plan = to_plan(backend, saver, tid)
+    g = approve_plan(backend, saver, tid, plan)
+    (run,) = runtime.waiting(g, tid)
+    assert run["kind"] == "run"
+    return resume(backend, saver, tid, {"action": "approve", "by": 1, "hash": run["hash"]})
+
+
+def test_full_flow_rebuilding_graph(saver):
+    b, tid = MemBackend(), "t-full"
+    plan = to_plan(b, saver, tid)
+    # 코드가 거른 목록 안에서만: 없는 99, 1단계 밖 4 는 빠지고 기준 1 + 최대 2개
+    assert plan["summary"]["candidates"] == [1, 2, 3]
+    assert plan["summary"]["estimated_cost_krw"] == "산정 전"
+    g = approve_plan(b, saver, tid, plan)
+    assert len(b.exps) == 1 and kinds(g, tid) == ["run"]
+    (run,) = runtime.waiting(g, tid)
+    g = resume(b, saver, tid, {"action": "approve", "by": 1, "hash": run["hash"]})
+    assert kinds(g, tid) == ["wait"] and b.exps[1]["starts"] == 1
+    # 재개 25번을 넘어도 반복 한도에 안 걸림
+    for _ in range(30):
+        assert runtime.tick(compiled(b, saver), saver) == [tid]
+    assert kinds(g, tid) == ["wait"]
+    b.exps[1]["status"] = "done"
+    g = compiled(b, saver)
+    runtime.tick(g, saver)
+    values = g.get_state(runtime.config(tid)).values
+    assert kinds(g, tid) == []
+    assert (values["analysis_id"], values["report_ids"]) == (7, [70, 71])
+    assert values["explanation"] == {"facts": FINAL, "text": "기준 후보보다 나쁘지 않습니다",
+                                     "template": "기준 후보보다 나쁘지 않습니다"}
+    assert set(values["approvals"]) == {"goal", "save_draft", "start_run"} and b.exps[1]["starts"] == 1
+
+
+@pytest.mark.parametrize("edit", [{"reps": 5}, {"budget_krw": 10000}, {"candidate_ids": [1, 2]}])
+def test_any_edit_invalidates_old_approval(saver, edit):
+    b, tid = MemBackend(), "t-edit"
+    old = to_plan(b, saver, tid)
+    g = resume(b, saver, tid, {"action": "edit", "edits": edit})
+    (new,) = runtime.waiting(g, tid)
+    assert new["kind"] == "plan" and new["hash"] != old["hash"]
+    g = approve_plan(b, saver, tid, old)  # 옛 계획에 대한 승인
+    assert kinds(g, tid) == ["plan"] and b.exps == {}
+    g = approve_plan(b, saver, tid, new)
+    assert kinds(g, tid) == ["run"] and len(b.exps) == 1
+    assert b.create_calls == [f"{tid}:{new['hash']}"]
+
+
+def test_reject_ends_without_writes(saver):
+    b, tid = MemBackend(), "t-reject"
+    to_plan(b, saver, tid)
+    g = resume(b, saver, tid, {"action": "reject", "by": 1})
+    assert kinds(g, tid) == [] and b.exps == {}
+
+
+def test_tick_wakes_only_wait(saver):
+    b = MemBackend()
+    to_plan(b, saver, "t-a")
+    to_running(b, saver, "t-b")
+    g = compiled(b, saver)
+    assert runtime.tick(g, saver) == ["t-b"]
+    assert kinds(g, "t-a") == ["plan"]
+    # wait 가 tick 아닌 값(승인)을 받아도 다시 wait
+    g = resume(b, saver, "t-b", {"action": "approve", "by": 1})
+    assert kinds(g, "t-b") == ["wait"] and b.exps[1]["starts"] == 1
+
+
+def test_not_ready_blocks_then_retries_same_node(saver):
+    b, tid = MemBackend(), "t-501"
+    b.not_ready = True
+    g = compiled(b, saver)
+    runtime.step(g, START, tid)
+    g = resume(b, saver, tid, {"action": "approve", "by": 1})
+    (blk,) = runtime.waiting(g, tid)
+    assert blk["kind"] == "blocked" and blk["error"]["node"] == "propose" and blk["error"]["code"] == "not_ready"
+    b.not_ready = False
+    g = resume(b, saver, tid, {"action": "retry"})
+    assert kinds(g, tid) == ["plan"]
+
+
+def test_no_candidates_blocks(saver):
+    b, tid = MemBackend([c for c in CANDIDATES if c["is_baseline"] or c["component_kind"] == "prompt"]), "t-none"
+    g = compiled(b, saver)
+    runtime.step(g, START, tid)
+    g = resume(b, saver, tid, {"action": "approve", "by": 1})
+    (blk,) = runtime.waiting(g, tid)
+    assert blk["error"]["code"] == "no_candidates"
+
+
+def test_retry_after_save_does_not_restart(saver):
+    b, tid = MemBackend(), "t-saved"
+    to_running(b, saver, tid)
+    g = compiled(b, saver)
+    real = b.status
+    b.status = lambda eid: (_ for _ in ()).throw(graph.BackendError("not_found"))
+    runtime.tick(g, saver)
+    (blk,) = runtime.waiting(g, tid)
+    assert blk["error"]["node"] == "watch"
+    b.status = real
+    g = resume(b, saver, tid, {"action": "retry"})
+    assert kinds(g, tid) == ["wait"] and len(b.exps) == 1 and b.exps[1]["starts"] == 1
+
+
+@pytest.mark.parametrize("status,text", [("done", "기준 후보보다 나쁘지 않습니다"), ("stopped", "stopped 상태로 끝나")])
+def test_run_after_finished_recovers(saver, status, text):
+    """실행 요청 뒤 체크포인트 전에 죽었고 그사이 끝남 → 재요청이 experiment_locked → 상태로 복구."""
+    b, tid = MemBackend(), "t-locked-" + status
+    plan = to_plan(b, saver, tid)
+    g = approve_plan(b, saver, tid, plan)
+    (run,) = runtime.waiting(g, tid)
+    b.exps[1]["status"] = status  # 이미 실행돼 끝난 실험
+    g = resume(b, saver, tid, {"action": "approve", "by": 1, "hash": run["hash"]})
+    assert kinds(g, tid) == [] and text in g.get_state(runtime.config(tid)).values["explanation"]["text"]
+
+
+def test_done_without_final_is_blocked(saver):
+    b, tid = MemBackend(), "t-nofinal"
+    to_running(b, saver, tid)
+    b.exps[1]["status"] = "done"
+    b.final_result = lambda eid: None
+    g = compiled(b, saver)
+    runtime.tick(g, saver)
+    (blk,) = runtime.waiting(g, tid)
+    assert blk["error"]["code"] == "analysis_missing"
+
+
+def proc(url, tid, cmd, value=None, crash=None):
+    env = {k: v for k, v in os.environ.items() if k != "ORCH_CRASH"} | ({"ORCH_CRASH": crash} if crash else {})
+    args = [sys.executable, PROC, url, tid, cmd] + ([json.dumps(value)] if value is not None else [])
+    out = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", env=env, timeout=120)
+    return out.returncode, (json.loads(out.stdout) if out.returncode == 0 else out.stderr)
+
+
+def test_process_kill_creates_once_and_runs_once(url):
+    tid = "t-proc"
+    assert proc(url, tid, "start")[1]["waiting"][0]["kind"] == "goal"
+    code, out = proc(url, tid, "resume", {"action": "approve", "by": 1})
+    plan = out["waiting"][0]
+    # 저장 직후·체크포인트 전에 종료 → 새 프로세스가 이어서 같은 키로 다시 저장
+    assert proc(url, tid, "resume", {"action": "approve", "by": 1, "hash": plan["hash"]}, crash="create")[0] == 3
+    code, out = proc(url, tid, "continue")
+    assert code == 0 and out["waiting"][0]["kind"] == "run"
+    run = out["waiting"][0]
+    # 실행 직후 종료 → 그사이 실험이 끝남 → 재시작 시 experiment_locked → 설명
+    assert proc(url, tid, "resume", {"action": "approve", "by": 1, "hash": run["hash"]}, crash="run")[0] == 3
+    with psycopg.connect(url, autocommit=True) as c:
+        c.execute("UPDATE orch_fake.experiments SET status='done'")
+    code, out = proc(url, tid, "continue")
+    assert code == 0 and out["waiting"] == [] and out["values"]["analysis_id"] == 7
+    with psycopg.connect(url) as c:
+        rows = c.execute("SELECT create_key, starts FROM orch_fake.experiments").fetchall()
+    assert rows == [(f"{tid}:{plan['hash']}", 1)]
+
+
+def test_db_backend_matches_mem_semantics(url):
+    b = DbBackend(url)
+    eid = b.create_experiment({}, "k")
+    assert b.create_experiment({}, "k") == eid
+    b.run(eid)
+    b.run(eid)
+    assert b._get(eid) == {"status": "running", "starts": 1}
+
+
+def test_llm_brain_filters_model_output():
+    model = FakeModel([
+        Reply(text='{"focus": ["cost", "speed", "accuracy"]}'),
+        Reply(text='{"candidate_ids": [2, "x", 3], "reason": "싸다"}'),
+        Reply(text="그냥 글"),
+        Reply(text="나쁘지 않습니다"),
+    ])
+    brain = LLMBrain(model, "openai", "fake")
+    assert brain.goal("비용") == {"focus": ["cost", "accuracy"], "text": "비용"}
+    assert brain.pick({}, []) == {"candidate_ids": [2, 3], "reason": "싸다"}
+    assert brain.pick({}, []) == {"candidate_ids": [], "reason": ""}  # JSON 아님 → 빈 선택 → 그래프가 blocked
+    assert brain.explain({}, {"analysis_id": 7}) == "나쁘지 않습니다"
+    assert all(r["tools"] == [] and r["temperature"] == 0 for r in model.requests)
+    assert all(type(r["max_tokens"]) is int for r in model.requests)  # Anthropic 은 필수
+
+
+def test_llm_brain_works_with_anthropic_adapter():
+    # 실제 어댑터 경로: max_tokens 없이는 Anthropic 호출이 ValueError 였음 (11/29).
+    from types import SimpleNamespace
+
+    from slotagent.common.llm import ProviderModel
+
+    class Client:
+        def __init__(self):
+            self.requests = []
+
+        def with_options(self, **_):
+            return self
+
+        @property
+        def messages(self):
+            return self
+
+        def create(self, **request):
+            self.requests.append(request)
+            return SimpleNamespace(
+                usage=SimpleNamespace(input_tokens=5, output_tokens=3), model="claude-x", stop_reason="end_turn",
+                content=[SimpleNamespace(type="thinking"), SimpleNamespace(type="text", text='{"focus": ["cost"]}')],
+            )
+
+    client = Client()
+    brain = LLMBrain(ProviderModel({"anthropic": client}), "anthropic", "claude-x")
+    assert brain.goal("비용") == {"focus": ["cost"], "text": "비용"}
+    assert client.requests[0]["max_tokens"] == 4000 and "temperature" not in client.requests[0]
+
+
+@pytest.mark.parametrize("ids", [[2, 3], [1, 4], [1, 99], [1, 2, 3, 2], [1]])
+def test_candidate_edit_stays_inside_pool(saver, ids):
+    """서버는 자리만 확인 → 기준 빠짐·1단계 밖(4)·없는 후보·중복은 그래프가 막음."""
+    b, tid = MemBackend(), "t-pool"
+    old = to_plan(b, saver, tid)
+    g = resume(b, saver, tid, {"action": "edit", "edits": {"candidate_ids": ids}})
+    (plan,) = runtime.waiting(g, tid)
+    assert plan["hash"] == old["hash"] and plan["summary"]["edit_error"]
+
+
+def test_approve_needs_approver(saver):
+    b, tid = MemBackend(), "t-by"
+    plan = to_plan(b, saver, tid)
+    g = resume(b, saver, tid, {"action": "approve", "hash": plan["hash"]})
+    assert kinds(g, tid) == ["plan"] and b.exps == {}
+
+
+def test_model_error_blocks_then_retries(saver):
+    b, tid = MemBackend(), "t-model"
+    brain = FakeBrain()
+    calls = []
+
+    def flaky(text):
+        calls.append(text)
+        if len(calls) == 1:
+            raise ModelError("timeout")
+        return FakeBrain().goal(text)
+
+    brain.goal = flaky
+    g = graph.build(b, brain).compile(checkpointer=saver)
+    runtime.step(g, START, tid)
+    (blk,) = runtime.waiting(g, tid)
+    assert blk["error"] == {"node": "goal", "code": "model_error", "detail": "timeout"}
+    runtime.resume(g, tid, {"action": "retry"})
+    assert kinds(g, tid) == ["goal"]
+
+
+def test_tick_survives_broken_thread_and_resumes_it(saver):
+    b = MemBackend()
+    to_running(b, saver, "t-x")
+    to_running(b, saver, "t-y")
+    real = b.status
+    b.status = lambda eid: (_ for _ in ()).throw(RuntimeError("연결 끊김")) if eid == 1 else real(eid)
+    g = compiled(b, saver)
+    assert runtime.tick(g, saver) == ["t-y"]  # t-x 는 watch 에서 예외, t-y 는 계속
+    assert kinds(g, "t-x") == [] and g.get_state(runtime.config("t-x")).next == ("watch",)
+    b.status = real
+    assert runtime.tick(g, saver) == ["t-x", "t-y"]
+    assert kinds(g, "t-x") == ["wait"]
+
+
+# --- Codex 감사(D:\final_test\orch_audit) 반영 ---
+
+
+def test_candidate_listing_error_blocks(saver):
+    b, tid = MemBackend(), "t-list"
+    real = b.list_candidates
+    b.list_candidates = lambda slot_id: (_ for _ in ()).throw(graph.BackendError("unavailable"))
+    g = compiled(b, saver)
+    runtime.step(g, START, tid)
+    g = resume(b, saver, tid, {"action": "approve", "by": 1})
+    (blk,) = runtime.waiting(g, tid)
+    assert blk["error"]["node"] == "candidates" and blk["error"]["code"] == "unavailable"
+    b.list_candidates = real
+    g = resume(b, saver, tid, {"action": "retry"})
+    assert kinds(g, tid) == ["plan"]
+
+
+@pytest.mark.parametrize("reply", [
+    "성공률 999%, analysis_id=888", "성공률 １２３", "구십구 퍼센트", "Ⅻ", "비용은 ½입니다", "효과는 ²입니다",
+    "후보 ①입니다", "十 배 좋아졌습니다",
+])
+def test_numbers_in_model_prose_rejected(saver, reply):
+    """숫자는 facts(저장값)로만 보여 주고 모델 글에는 없어야 함 — 근거와 맞추는 비교 대신 아예 금지."""
+    b, tid = MemBackend(), "t-explain"
+    to_running(b, saver, tid)
+    b.exps[1]["status"] = "done"
+    g = graph.build(b, LLMBrain(FakeModel([Reply(text=reply)]), "openai", "fake")).compile(checkpointer=saver)
+    runtime.tick(g, saver)
+    (blk,) = runtime.waiting(g, tid)
+    assert blk["error"]["code"] == "explanation_rejected"
+    assert "explanation" not in g.get_state(runtime.config(tid)).values
+
+
+@pytest.mark.parametrize("text", ["기준 후보보다 나쁘지 않습니다", "프로젝트 비용 목표에 맞습니다", "이 후보는 비열등입니다",
+                                  "프로세스를 확인하세요", "포인트를 짚으면 비용입니다", "LLM 호출 비용을 확인하세요",
+                                  "CLI 도구를 확인하세요", "CI 작업을 확인하세요"])
+def test_plain_prose_passes(text):
+    from slotagent.orchestrator.brain import prose_problems
+    assert prose_problems(text) == []
+
+
+def test_partial_does_not_call_model(saver):
+    """정상 완료가 아니면 모델 없이 정해진 글 — 추천 말투가 섞일 길이 없음."""
+    b, tid = MemBackend(), "t-partial"
+    to_running(b, saver, tid)
+    b.exps[1]["status"] = "failed"
+    model = FakeModel([])
+    g = graph.build(b, LLMBrain(model, "openai", "fake")).compile(checkpointer=saver)
+    runtime.tick(g, saver)
+    exp = g.get_state(runtime.config(tid)).values["explanation"]
+    assert model.requests == [] and exp["facts"]["status"] == "failed" and "추천에 쓰지 않습니다" in exp["text"]
+
+
+def _deep(n):
+    v = {}
+    for _ in range(n):
+        v = {"x": v}
+    return v
+
+
+def _cycle():
+    v = {"action": "edit"}
+    v["edits"] = v
+    return v
+
+
+@pytest.mark.parametrize("answer", [None, [], ["x"], "approve", 3, {"action": "edit", "edits": {"candidate_ids": [1, 2**70]}},
+                                    {1: "x"}, {"action": object()},
+                                    *({"action": "edit", "edits": {"budget_krw": x}} for x in (float("nan"), float("inf"), float("-inf"))),
+                                    {"action": "approve", "meta": _deep(400)}, _cycle()])
+def test_resume_rejects_bad_answer_before_graph(saver, answer):
+    b, tid = MemBackend(), "t-bad-answer"
+    plan = to_plan(b, saver, tid)
+    with pytest.raises(ValueError, match="invalid_answer"):
+        runtime.resume(compiled(b, saver), tid, answer)
+    g = approve_plan(b, saver, tid, plan)  # 거절된 응답이 남지 않아 정상 승인이 그대로 됨
+    assert kinds(g, tid) == ["run"]
+
+
+@pytest.mark.parametrize("edits", ["oops", ["oops"], 42, {}, {"reps": 0}, {"reps": 11}, {"reps": "3"},
+                                   {"budget_krw": 0}, {"budget_krw": -1}])
+def test_bad_edits_keep_plan(saver, edits):
+    b, tid = MemBackend(), "t-edits"
+    old = to_plan(b, saver, tid)
+    g = resume(b, saver, tid, {"action": "edit", "edits": edits})
+    (plan,) = runtime.waiting(g, tid)
+    assert plan["hash"] == old["hash"] and plan["summary"]["edit_error"]
+
+
+def test_bool_candidate_id_rejected(saver):
+    b = MemBackend([{"candidate_id": 9, "is_baseline": True, "component_kind": "tool_bundle"},
+                    {"candidate_id": 1, "is_baseline": False, "component_kind": "custom_tool"}])
+    brain = LLMBrain(FakeModel([Reply(text='{"focus":["cost"]}'), Reply(text='{"candidate_ids":[true]}')]),
+                     "openai", "fake")
+    g = graph.build(b, brain).compile(checkpointer=saver)
+    runtime.step(g, START, "t-bool")
+    runtime.resume(g, "t-bool", {"action": "approve", "by": 1})
+    (blk,) = runtime.waiting(g, "t-bool")
+    assert blk["error"]["code"] == "no_pick"
+
+
+@pytest.mark.parametrize("ids", [[1, {}], [1, True], [1, 2.0], "12"])
+def test_malformed_candidate_edit_keeps_plan(saver, ids):
+    b, tid = MemBackend(), "t-bad-edit"
+    old = to_plan(b, saver, tid)
+    g = resume(b, saver, tid, {"action": "edit", "edits": {"candidate_ids": ids}})
+    (plan,) = runtime.waiting(g, tid)
+    assert plan["hash"] == old["hash"] and plan["summary"]["edit_error"]
+
+
+@pytest.mark.parametrize("where", ["goal", "plan", "run", "blocked"])
+def test_typo_keeps_waiting(saver, where):
+    b, tid = MemBackend(), "t-typo-" + where
+    if where == "goal":
+        runtime.step(compiled(b, saver), START, tid)
+    elif where == "blocked":
+        b.not_ready = True
+        runtime.step(compiled(b, saver), START, tid)
+        resume(b, saver, tid, {"action": "approve", "by": 1})
+    else:
+        plan = to_plan(b, saver, tid)
+        if where == "run":
+            approve_plan(b, saver, tid, plan)
+    g = resume(b, saver, tid, {"action": "aprove", "by": 1})
+    assert kinds(g, tid) == [where]
+    g = resume(b, saver, tid, {"action": "reject", "by": 1})
+    assert kinds(g, tid) == []
+
+
+def test_goal_approval_needs_approver(saver):
+    b, tid = MemBackend(), "t-goal-by"
+    runtime.step(compiled(b, saver), START, tid)
+    g = resume(b, saver, tid, {"action": "approve"})
+    assert kinds(g, tid) == ["goal"]
+    g = resume(b, saver, tid, {"action": "approve", "by": 1})
+    assert g.get_state(runtime.config(tid)).values["approvals"]["goal"]["by"] == 1
+
+
+@pytest.mark.parametrize("text", [None, [], 2, {"focus": []}])
+def test_non_text_reply_blocks(saver, text):
+    g = graph.build(MemBackend(), LLMBrain(FakeModel([Reply(text=text)]), "openai", "fake")).compile(checkpointer=saver)
+    runtime.step(g, START, "t-type")
+    (blk,) = runtime.waiting(g, "t-type")
+    assert blk["error"] == {"node": "goal", "code": "model_error", "detail": "bad_reply"}
+
+
+def test_step_writes_checkpoint_synchronously():
+    """프로세스 종료 시험은 타이밍상 async 로도 통과함(Codex 대조) → sync 를 넘기는지 직접 확인."""
+    seen = {}
+
+    class Spy:
+        def invoke(self, value, config, **kw):
+            seen.update(kw)
+
+    runtime.step(Spy(), None, "t")
+    assert seen == {"durability": "sync"}
+
+
+@pytest.mark.parametrize("text", ["", "   \n"])
+def test_llm_brain_empty_reply_is_model_error(text):
+    # 생각 블록만 온 응답 = 빈 글. 그래프의 ModelError 처리로 blocked 가 되게 합니다 (Codex F2).
+    from slotagent.common.llm import ModelError
+
+    for call in (lambda b: b.goal("비용"), lambda b: b.pick({}, []), lambda b: b.explain({}, {})):
+        with pytest.raises(ModelError):
+            call(LLMBrain(FakeModel([Reply(text=text)]), "openai", "fake"))
+
+
+class _BadAdapter:
+    """어댑터가 응답을 못 읽을 때(빈 choices 등) 내는 ValueError 를 흉내 냅니다."""
+
+    is_fake = True
+
+    def chat(self, **_):
+        raise ValueError("모델 API 응답 또는 사용량이 올바르지 않습니다.")
+
+
+def test_llm_brain_adapter_value_error_is_model_error_on_every_node():
+    # 전에는 goal·pick 이 JSON 실패처럼 삼키고 explain 은 예외가 그래프 밖으로 샜음 (Codex 11/29 오케스트레이터 F1).
+    from slotagent.common.llm import ModelError
+
+    brain = LLMBrain(_BadAdapter(), "openai", "fake")
+    for call in (lambda: brain.goal("비용"), lambda: brain.pick({}, []), lambda: brain.explain({}, {})):
+        with pytest.raises(ModelError, match="bad_response"):
+            call()
+
+
+@pytest.mark.parametrize("reason", ["length", "refusal"])
+def test_llm_brain_truncated_or_refused_reply_is_model_error(reason):
+    from slotagent.common.llm import ModelError
+
+    brain = LLMBrain(FakeModel([Reply(text='{"focus": ["co', finish_reason=reason)]), "openai", "fake")
+    with pytest.raises(ModelError, match=f"reply_{reason}"):
+        brain.goal("비용")
+
+
+def test_llm_brain_reads_one_json_fence_only():
+    one = '```json\n{"focus": ["cost"]}\n```'
+    two = one + '\n```json\n{"focus": ["latency"]}\n```'
+    brain = LLMBrain(FakeModel([Reply(text=one), Reply(text=two)]), "openai", "fake")
+    assert brain.goal("비용")["focus"] == ["cost"]
+    assert brain.goal("비용")["focus"] == []  # 블록 둘은 고르지 않음
+
+
+def test_llm_brain_explain_does_not_send_ids():
+    # 실제 Haiku 가 받은 ID 를 "분석 ID: 7" 처럼 붙여 설명이 숫자 검사에 걸렸음 (11/29). facts 는 그대로 화면에.
+    model = FakeModel([Reply(text="나쁘지 않습니다")])
+    LLMBrain(model, "openai", "fake").explain({}, {"analysis_id": 7, "report_ids": [70, 71], "verdict": "noninferior"})
+    sent = json.loads(model.requests[0]["messages"][1]["content"])
+    assert sent["result"] == {"verdict": "noninferior"}
+    assert sent["placeholders"] == ["verdict"]
+
+
+RICH = {"analysis_id": 7, "report_ids": [70, 71], "verdict": "noninferior",
+        "comparisons": [{"candidate_id": 2, "metric": "cost", "delta": -12.5, "ok": True, "ci": None}]}
+
+
+def test_placeholders_are_filled_from_facts(saver):
+    """모델은 {자리} 만 쓰고 코드가 facts 에서 채움. 숫자는 행 단위로만 — 칸 이름과 같이 나와 엉뚱한 칸을 써도 드러남.
+    원래 글(template)도 남겨 어느 부분을 코드가 채웠는지 보임."""
+    b, tid = MemBackend(), "t-fill"
+    to_running(b, saver, tid)
+    b.exps[1]["status"] = "done"
+    b.final_result = lambda eid: RICH
+    reply = "후보 비용 결과는 {comparisons.0} 이고 판정은 {verdict} 입니다"
+    g = graph.build(b, LLMBrain(FakeModel([Reply(text=reply)]), "openai", "fake")).compile(checkpointer=saver)
+    runtime.tick(g, saver)
+    exp = g.get_state(runtime.config(tid)).values["explanation"]
+    assert exp == {"facts": RICH, "template": reply,
+                   "text": '후보 비용 결과는 (metric="cost", delta=-12.5, ok=true) 이고 판정은 noninferior 입니다'}
+
+
+def test_wrong_row_still_shows_its_own_label():
+    """비용을 말하며 정확도 행을 가리켜도 채운 글에 metric=accuracy 가 같이 나옴 — 숫자만 몰래 바뀌지 않음."""
+    from slotagent.orchestrator.brain import fill_placeholders
+    facts = {"comparisons": [{"metric": "cost", "delta": -12.5}, {"metric": "accuracy", "delta": 0.02}]}
+    assert fill_placeholders("비용은 {comparisons.1} 만큼 바뀜", facts) == (
+        '비용은 (metric="accuracy", delta=0.02) 만큼 바뀜', [])
+
+
+def test_known_comparison_rows_read_as_sentences():
+    """결과 API 모양의 비교 행은 사람이 읽는 글로. 판정 문자열도 한국어로. 모르는 지표는 날것 그대로."""
+    from slotagent.orchestrator.brain import fill_placeholders
+    facts = {"comparisons": [
+        {"comparison_id": 1, "label": "B", "baseline_label": "A", "metric": "success_rate", "diff": 0.1,
+         "ci_low": 0.02, "ci_high": 0.18, "ci_level": 0.95, "verdict": "adopt", "reason": None},
+        {"label": "B", "baseline_label": "A", "metric": "cost_per_success", "diff": -1250.0,
+         "ci_low": -1500.0, "ci_high": -1000.0, "verdict": None},
+        {"metric": "latency_p50", "diff": 0},
+        {"metric": "latency_p50", "diff": float("nan")},
+    ]}
+    filled, problems = fill_placeholders(
+        "{comparisons.0.verdict}: {comparisons.0} / {comparisons.1} / {comparisons.2} / {comparisons.3}", facts)
+    assert problems == []
+    assert filled == ("채택: 후보 B, 기준 A 대비 성공률 10%p 상승 (신뢰구간 2~18%p) · 채택 / "
+                      "후보 B, 기준 A 대비 성공 1건당 비용 1,250원 감소 (신뢰구간 -1,500~-1,000원) / "
+                      "응답 시간(중앙값) 변화 없음 / "
+                      '(metric="latency_p50")')
+
+
+@pytest.mark.parametrize("text,bad", [
+    ("판정은 {verdikt} 입니다", "{verdikt}"),                # 없는 이름
+    ("근거는 {analysis_id} 입니다", "{analysis_id}"),          # ID 는 자리로도 못 씀
+    ("근거는 {comparisons.0.candidate_id}", "{comparisons.0.candidate_id}"),  # 안쪽 ID 도
+    ("변화는 {comparisons.0.delta}", "{comparisons.0.delta}"),  # 숫자 홀로는 자리가 아님 (행으로만)
+    ("{comparisons.0.ok} 입니다", "{comparisons.0.ok}"),     # 참·거짓도 홀로는 아님
+    ("{comparisons.0.ci} 입니다", "{comparisons.0.ci}"),     # 값이 없는 칸(null)
+    ("{comparisons} 전체", "{comparisons}"),                  # 목록 칸
+    ("{} 비었음", "{}"),
+])
+def test_unknown_placeholder_rejected(text, bad):
+    from slotagent.orchestrator.brain import fill_placeholders
+    _, problems = fill_placeholders(text, RICH)
+    assert problems and bad in problems[0]
+
+
+def test_row_without_values_is_not_a_placeholder():
+    from slotagent.orchestrator.brain import placeholder_values
+    assert placeholder_values({"rows": [{"candidate_id": 2, "ci": None, "detail": {"x": "y"}}]}) == {
+        "rows.0.detail": "(x=\"y\")", "rows.0.detail.x": "y"}
+
+
+def test_digits_outside_placeholders_still_rejected():
+    from slotagent.orchestrator.brain import fill_placeholders
+    filled, problems = fill_placeholders("{comparisons.0} 로 12% 좋아짐", RICH)
+    assert problems and "1" in problems[-1] and "%" in problems[-1]
+    # 자리 이름 속 목록 번호는 숫자로 치지 않음
+    assert fill_placeholders("{comparisons.0}", RICH) == ('(metric="cost", delta=-12.5, ok=true)', [])
+
+
+def test_decimal_and_date_rows_keep_values():
+    """psycopg 가 주는 numeric(Decimal)·날짜도 행 글에 남음. 전에는 조용히 빠졌음 (Codex 11/30 F1)."""
+    import datetime
+    from decimal import Decimal
+
+    from slotagent.orchestrator.brain import facts_problems, fill_placeholders
+    facts = {"row": {"metric": "cost", "delta": Decimal("12.50"), "at": datetime.date(2026, 11, 30), "n": 10**400}}
+    assert facts_problems(facts) == []
+    filled, problems = fill_placeholders("{row}", facts)
+    assert problems == []
+    assert filled == f'(metric="cost", delta=12.50, at=2026-11-30, n={10**400})'
+
+
+def test_row_string_values_cannot_impersonate_fields():
+    from slotagent.orchestrator.brain import fill_placeholders
+    a = fill_placeholders("{row}", {"row": {"metric": "cost, delta=-99, ok=true"}})[0]
+    b = fill_placeholders("{row}", {"row": {"metric": "cost", "delta": -99, "ok": True}})[0]
+    assert a != b and a == '(metric="cost, delta=-99, ok=true")'
+
+
+@pytest.mark.parametrize("facts", [
+    {"a.b": "x", "a": {"b": "y"}},   # 경로가 겹침
+    {"rows": {0: "x", "0": "y"}},    # 문자열이 아닌 키
+    {"": "x"},                       # 빈 키
+    {"a{b}": "x"},                   # 중괄호
+    {"a=b, (x)": "v"},               # 행 구분자
+    {"x": object()},                 # 모르는 값 종류
+])
+def test_facts_with_ambiguous_keys_or_types_rejected(facts):
+    from slotagent.orchestrator.brain import facts_problems
+    assert facts_problems(facts)
+
+
+def test_deep_or_cyclic_facts_rejected_without_recursion_error():
+    from slotagent.orchestrator.brain import facts_problems
+    deep = cur = {}
+    for _ in range(1500):
+        cur["a"] = cur = {}
+    cyc = {}
+    cyc["self"] = cyc
+    assert facts_problems(deep) and facts_problems(cyc)
+
+
+@pytest.mark.parametrize("text", ["{{verdict}}", "{verdict", "verdict}", "{{", "}}"])
+def test_broken_braces_rejected(text):
+    from slotagent.orchestrator.brain import fill_placeholders
+    _, problems = fill_placeholders(text, RICH)
+    assert problems
+
+
+def test_bad_facts_block_explain_before_model(saver):
+    """깨진 facts 는 예외로 새지 않고 모델 호출 전에 blocked 로 멈춤. 고친 뒤 retry 로 이어짐 (Codex 11/30 F5)."""
+    b, tid = MemBackend(), "t-badfacts"
+    to_running(b, saver, tid)
+    b.exps[1]["status"] = "done"
+    b.final_result = lambda eid: {"analysis_id": 7, "report_ids": [], "deep": {"a.b": "x"}}
+    model = FakeModel([Reply(text="판정은 {verdict} 입니다")])
+    g = graph.build(b, LLMBrain(model, "openai", "fake")).compile(checkpointer=saver)
+    runtime.tick(g, saver)
+    (blk,) = runtime.waiting(g, tid)
+    assert blk["error"]["code"] == "facts_unexplainable" and model.requests == []
+    b.final_result = lambda eid: {"analysis_id": 7, "report_ids": [], "verdict": "ok"}
+    runtime.resume(g, tid, {"action": "retry"})
+    assert g.get_state(runtime.config(tid)).values["explanation"]["text"] == "판정은 ok 입니다"

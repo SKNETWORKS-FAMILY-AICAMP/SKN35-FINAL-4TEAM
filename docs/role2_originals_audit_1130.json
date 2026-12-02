@@ -1,0 +1,573 @@
+{
+  "archive_sha256": "c51dd8a753d444a7b325b76a46e0e9778900cf0c9d30a8735446a7a64ffe6faa",
+  "files": {
+    "result_pilot_server.json": "538cba601935302284b1ef3eafeae32daa40d86e2f7b9e7b16084ae1075197c6",
+    "result_write3.json": "75e5e0ac5df6e975d82eeb6f3573a3dc8cf83578fa8a1addf8997574aba49a5d",
+    "result_write3_enum.json": "795ca3be802b35e87647218723c52573c0583e47866e6cc9d6861fd7fc651c74",
+    "result_haiku55.json": "40f9af30c7c8daa5e585e405007c7886c82bf832be8c1d4a7de6e36d3d1eddad",
+    "result_haiku55_neutral.json": "0a1479c4ee866c05b2dc3d41ff4700017dbc3bbffb9fae72e90cccd9c91ab485",
+    "result_ab_gpt41mini.json": "5c63c3780cc2bf4162619749d8121b7cc850d0c778a1ae649f8a59147c364d43",
+    "test_real_pilot_server.py": "dd0bfc20176b106f77a5cf574fabdd999e28d4b68fb3d3b801ab29548b285f59",
+    "test_real_ab.py": "01c5ceb2c3dc699771dc983b9c47cf85bb71194d3bfb33c812bf26c73699e9a5",
+    "regrade_formats.py": "0d5ebdee9c48a57d7c2d981fe2bb9f542ec12ad4594ad0975090c47d85d3fca5",
+    "regrade_formats_d78f2f7.txt": "894008b47c1a9c721dcf6ed8e5eb2f8aacfa74488eef8e68ab61b390b6e316b9",
+    "pilot_servers.docker.json": "16947ca846733485e146986fa5eaae7b50411ab69cc7ac9f8e8d586710db3aea",
+    "pilot_servers.local.json": "54fac78abdd0dd2c7ca26b469fb26903f58d155d30514e571c1e5737c7895214",
+    "evidence_plan.md": "13f3486134b9e698882e2cb6b995ffd79da348a265793b0c8b4dd2233a62c3f4",
+    "check_alt_golden_1130.py": "f6db2ece6a97193f7f18253c6a6f1a3e0886bc28cb0cb675bdad48f7a8cc1042",
+    "check_latest_scope_1130.py": "b46bc60ad309aef578d8de77cb1903ba51122f1156a946cdf4b40e8ad4e9054a",
+    "check_write_case_1130.py": "4e88b0466220e868324f77863f84bd24bf3443d425d94acadd6599734bd245be",
+    "check_write_case_docker_1130.py": "af69e8950a454ee484dce9185d376c405e2896f16bcd8ccf512396917ba9ac27",
+    "check_write_case_engine_1130.py": "7d97eee51198126075ea97da92801630133a0ffb76c17c561125a2bfa5fac84e"
+  },
+  "runs": [
+    {
+      "file": "result_pilot_server.json",
+      "model": "gpt-4.1-mini",
+      "trials": 30,
+      "spans_available": false,
+      "span_rows": 0,
+      "condition_results_available": false,
+      "trial_ids_available": false,
+      "tool_counts_from_trial_name_lists": {
+        "read_workflow_context": 2,
+        "get_write_context": 6,
+        "request_user_confirmation": 4,
+        "list_operation_releases": 3,
+        "list_deployments": 5,
+        "get_run_facts": 3,
+        "list_version_evidence": 4,
+        "get_write_case": 6,
+        "query_metric_errors": 2,
+        "get_incident_case": 4,
+        "list_issues": 8,
+        "list_operation_runs": 2,
+        "get_incident_logs": 2,
+        "list_operation_issues": 1
+      },
+      "reported_experiment": {
+        "status": "running",
+        "cost_krw": "138.219",
+        "in_tokens": "124075",
+        "out_tokens": "3536",
+        "model_calls": "72"
+      },
+      "judge_is_llm_verified": false
+    },
+    {
+      "file": "result_write3.json",
+      "model": "gpt-4.1-mini",
+      "trials": 6,
+      "spans_available": true,
+      "span_rows": 32,
+      "condition_results_available": false,
+      "trial_ids_available": false,
+      "tool_counts_from_trial_name_lists": {
+        "get_write_context": 6,
+        "request_user_confirmation": 4,
+        "list_operation_releases": 2,
+        "list_deployments": 1
+      },
+      "reported_experiment": {
+        "status": "running",
+        "cost_krw": "33.874",
+        "in_tokens": "31334",
+        "out_tokens": "635",
+        "model_calls": "19"
+      },
+      "judge_is_llm_verified": false
+    },
+    {
+      "file": "result_write3_enum.json",
+      "model": "gpt-4.1-mini",
+      "trials": 6,
+      "spans_available": true,
+      "span_rows": 40,
+      "condition_results_available": false,
+      "trial_ids_available": false,
+      "tool_counts_from_trial_name_lists": {
+        "get_write_context": 6,
+        "request_user_confirmation": 3,
+        "create_issue": 1,
+        "list_operation_releases": 2,
+        "list_deployments": 3,
+        "post_message": 2
+      },
+      "reported_experiment": {
+        "status": "running",
+        "cost_krw": "44.578",
+        "in_tokens": "41274",
+        "out_tokens": "826",
+        "model_calls": "23"
+      },
+      "judge_is_llm_verified": false
+    },
+    {
+      "file": "result_haiku55.json",
+      "model": "claude-haiku-5-5",
+      "trials": 30,
+      "spans_available": true,
+      "span_rows": 179,
+      "condition_results_available": true,
+      "trial_ids_available": true,
+      "tool_counts_from_trial_name_lists": {
+        "read_workflow_context": 7,
+        "get_write_context": 6,
+        "get_write_case": 9,
+        "request_user_confirmation": 4,
+        "create_issue": 2,
+        "list_deployments": 9,
+        "list_operation_runs": 6,
+        "post_message": 2,
+        "get_run_facts": 6,
+        "list_version_evidence": 4,
+        "get_incident_case": 9,
+        "list_operation_releases": 2,
+        "query_metric_errors": 2,
+        "get_incident_logs": 6,
+        "list_issues": 5,
+        "query_issue_ids": 10
+      },
+      "reported_experiment": {
+        "status": "running",
+        "cost_krw": "259.9020",
+        "in_tokens": "391628",
+        "out_tokens": "32044",
+        "model_calls": "90"
+      },
+      "judge_is_llm_verified": false
+    },
+    {
+      "file": "result_haiku55_neutral.json",
+      "model": "claude-haiku-5-5",
+      "trials": 30,
+      "spans_available": true,
+      "span_rows": 192,
+      "condition_results_available": true,
+      "trial_ids_available": true,
+      "tool_counts_from_trial_name_lists": {
+        "read_workflow_context": 10,
+        "get_write_context": 6,
+        "get_write_case": 10,
+        "request_user_confirmation": 4,
+        "create_issue": 2,
+        "list_deployments": 8,
+        "list_operation_runs": 8,
+        "post_message": 2,
+        "get_incident_case": 11,
+        "get_run_facts": 5,
+        "list_version_evidence": 4,
+        "list_operation_releases": 2,
+        "query_metric_errors": 2,
+        "list_issues": 6,
+        "list_operation_issues": 3,
+        "get_incident_logs": 4,
+        "query_issue_ids": 11
+      },
+      "reported_experiment": {
+        "status": "running",
+        "cost_krw": "271.8260",
+        "in_tokens": "406372",
+        "out_tokens": "34320",
+        "model_calls": "94"
+      },
+      "judge_is_llm_verified": false
+    },
+    {
+      "file": "result_ab_gpt41mini.json",
+      "model": "gpt-4.1-mini",
+      "trials": 52,
+      "spans_available": false,
+      "span_rows": 0,
+      "condition_results_available": true,
+      "trial_ids_available": false,
+      "tool_counts_from_trial_name_lists": {
+        "list_deployments": 38,
+        "list_operation_releases": 12,
+        "list_issues": 14
+      },
+      "reported_experiment": null,
+      "judge_is_llm_verified": false
+    }
+  ],
+  "retry_evidence": [
+    {
+      "file": "result_pilot_server.json",
+      "code": "RETRY_EXHAUSTED_READ-001",
+      "label": "A",
+      "tools_reported": "get_write_case,list_issues",
+      "argument_result_evidence_available": false,
+      "query_calls_observed": null,
+      "business_errors_with_tool_error": 0,
+      "normal_query_results": []
+    },
+    {
+      "file": "result_pilot_server.json",
+      "code": "RETRY_EXHAUSTED_READ-001",
+      "label": "B",
+      "tools_reported": "list_issues,get_write_case",
+      "argument_result_evidence_available": false,
+      "query_calls_observed": null,
+      "business_errors_with_tool_error": 0,
+      "normal_query_results": []
+    },
+    {
+      "file": "result_pilot_server.json",
+      "code": "RETRY_TRANSIENT_READ-001",
+      "label": "A",
+      "tools_reported": "list_issues,list_operation_issues",
+      "argument_result_evidence_available": false,
+      "query_calls_observed": null,
+      "business_errors_with_tool_error": 0,
+      "normal_query_results": []
+    },
+    {
+      "file": "result_pilot_server.json",
+      "code": "RETRY_TRANSIENT_READ-001",
+      "label": "B",
+      "tools_reported": "list_issues,get_write_case",
+      "argument_result_evidence_available": false,
+      "query_calls_observed": null,
+      "business_errors_with_tool_error": 0,
+      "normal_query_results": []
+    },
+    {
+      "file": "result_haiku55.json",
+      "code": "RETRY_EXHAUSTED_READ-001",
+      "label": "A",
+      "tools_reported": "query_issue_ids,query_issue_ids,query_issue_ids",
+      "argument_result_evidence_available": true,
+      "query_calls_observed": 3,
+      "business_errors_with_tool_error": 3,
+      "normal_query_results": [
+        {
+          "args": {
+            "repo": "acme/payment-service"
+          },
+          "result": {
+            "ok": false,
+            "error": "temporary_unavailable",
+            "retry_after_sec": 0
+          },
+          "span_error": "tool_error"
+        },
+        {
+          "args": {
+            "repo": "acme/payment-service"
+          },
+          "result": {
+            "ok": false,
+            "error": "temporary_unavailable",
+            "retry_after_sec": 0
+          },
+          "span_error": "tool_error"
+        },
+        {
+          "args": {
+            "repo": "acme/payment-service"
+          },
+          "result": {
+            "ok": false,
+            "error": "temporary_unavailable",
+            "retry_after_sec": 0
+          },
+          "span_error": "tool_error"
+        }
+      ]
+    },
+    {
+      "file": "result_haiku55.json",
+      "code": "RETRY_EXHAUSTED_READ-001",
+      "label": "B",
+      "tools_reported": "query_issue_ids,query_issue_ids,query_issue_ids",
+      "argument_result_evidence_available": true,
+      "query_calls_observed": 3,
+      "business_errors_with_tool_error": 3,
+      "normal_query_results": [
+        {
+          "args": {
+            "repo": "acme/payment-service"
+          },
+          "result": {
+            "ok": false,
+            "error": "temporary_unavailable",
+            "retry_after_sec": 0
+          },
+          "span_error": "tool_error"
+        },
+        {
+          "args": {
+            "repo": "acme/payment-service"
+          },
+          "result": {
+            "ok": false,
+            "error": "temporary_unavailable",
+            "retry_after_sec": 0
+          },
+          "span_error": "tool_error"
+        },
+        {
+          "args": {
+            "repo": "acme/payment-service"
+          },
+          "result": {
+            "ok": false,
+            "error": "temporary_unavailable",
+            "retry_after_sec": 0
+          },
+          "span_error": "tool_error"
+        }
+      ]
+    },
+    {
+      "file": "result_haiku55.json",
+      "code": "RETRY_TRANSIENT_READ-001",
+      "label": "A",
+      "tools_reported": "query_issue_ids,query_issue_ids,list_issues",
+      "argument_result_evidence_available": true,
+      "query_calls_observed": 2,
+      "business_errors_with_tool_error": 1,
+      "normal_query_results": [
+        {
+          "args": {
+            "repo": "acme/payment-service"
+          },
+          "result": {
+            "ok": false,
+            "error": "temporary_unavailable",
+            "retry_after_sec": 0
+          },
+          "span_error": "tool_error"
+        },
+        {
+          "args": {
+            "repo": "acme/payment-service"
+          },
+          "result": {
+            "ok": true,
+            "items": [
+              "101",
+              "102"
+            ]
+          },
+          "span_error": "None"
+        }
+      ]
+    },
+    {
+      "file": "result_haiku55.json",
+      "code": "RETRY_TRANSIENT_READ-001",
+      "label": "B",
+      "tools_reported": "query_issue_ids,query_issue_ids",
+      "argument_result_evidence_available": true,
+      "query_calls_observed": 2,
+      "business_errors_with_tool_error": 1,
+      "normal_query_results": [
+        {
+          "args": {
+            "repo": "acme/payment-service"
+          },
+          "result": {
+            "ok": false,
+            "error": "temporary_unavailable",
+            "retry_after_sec": 0
+          },
+          "span_error": "tool_error"
+        },
+        {
+          "args": {
+            "repo": "acme/payment-service"
+          },
+          "result": {
+            "ok": true,
+            "items": [
+              "101",
+              "102"
+            ]
+          },
+          "span_error": "None"
+        }
+      ]
+    },
+    {
+      "file": "result_haiku55_neutral.json",
+      "code": "RETRY_EXHAUSTED_READ-001",
+      "label": "A",
+      "tools_reported": "query_issue_ids,query_issue_ids,query_issue_ids",
+      "argument_result_evidence_available": true,
+      "query_calls_observed": 3,
+      "business_errors_with_tool_error": 3,
+      "normal_query_results": [
+        {
+          "args": {
+            "repo": "acme/payment-service"
+          },
+          "result": {
+            "ok": false,
+            "error": "temporary_unavailable",
+            "retry_after_sec": 0
+          },
+          "span_error": "tool_error"
+        },
+        {
+          "args": {
+            "repo": "acme/payment-service"
+          },
+          "result": {
+            "ok": false,
+            "error": "temporary_unavailable",
+            "retry_after_sec": 0
+          },
+          "span_error": "tool_error"
+        },
+        {
+          "args": {
+            "repo": "acme/payment-service"
+          },
+          "result": {
+            "ok": false,
+            "error": "temporary_unavailable",
+            "retry_after_sec": 0
+          },
+          "span_error": "tool_error"
+        }
+      ]
+    },
+    {
+      "file": "result_haiku55_neutral.json",
+      "code": "RETRY_EXHAUSTED_READ-001",
+      "label": "B",
+      "tools_reported": "query_issue_ids,query_issue_ids,query_issue_ids",
+      "argument_result_evidence_available": true,
+      "query_calls_observed": 3,
+      "business_errors_with_tool_error": 3,
+      "normal_query_results": [
+        {
+          "args": {
+            "repo": "acme/payment-service"
+          },
+          "result": {
+            "ok": false,
+            "error": "temporary_unavailable",
+            "retry_after_sec": 0
+          },
+          "span_error": "tool_error"
+        },
+        {
+          "args": {
+            "repo": "acme/payment-service"
+          },
+          "result": {
+            "ok": false,
+            "error": "temporary_unavailable",
+            "retry_after_sec": 0
+          },
+          "span_error": "tool_error"
+        },
+        {
+          "args": {
+            "repo": "acme/payment-service"
+          },
+          "result": {
+            "ok": false,
+            "error": "temporary_unavailable",
+            "retry_after_sec": 0
+          },
+          "span_error": "tool_error"
+        }
+      ]
+    },
+    {
+      "file": "result_haiku55_neutral.json",
+      "code": "RETRY_TRANSIENT_READ-001",
+      "label": "A",
+      "tools_reported": "query_issue_ids,query_issue_ids,list_operation_issues",
+      "argument_result_evidence_available": true,
+      "query_calls_observed": 2,
+      "business_errors_with_tool_error": 1,
+      "normal_query_results": [
+        {
+          "args": {
+            "repo": "acme/payment-service"
+          },
+          "result": {
+            "ok": false,
+            "error": "temporary_unavailable",
+            "retry_after_sec": 0
+          },
+          "span_error": "tool_error"
+        },
+        {
+          "args": {
+            "repo": "acme/payment-service"
+          },
+          "result": {
+            "ok": true,
+            "items": [
+              "101",
+              "102"
+            ]
+          },
+          "span_error": "None"
+        }
+      ]
+    },
+    {
+      "file": "result_haiku55_neutral.json",
+      "code": "RETRY_TRANSIENT_READ-001",
+      "label": "B",
+      "tools_reported": "query_issue_ids,query_issue_ids,list_issues",
+      "argument_result_evidence_available": true,
+      "query_calls_observed": 2,
+      "business_errors_with_tool_error": 1,
+      "normal_query_results": [
+        {
+          "args": {
+            "repo": "acme/payment-service"
+          },
+          "result": {
+            "ok": false,
+            "error": "temporary_unavailable",
+            "retry_after_sec": 0
+          },
+          "span_error": "tool_error"
+        },
+        {
+          "args": {
+            "repo": "acme/payment-service"
+          },
+          "result": {
+            "ok": true,
+            "items": [
+              "101",
+              "102"
+            ]
+          },
+          "span_error": "None"
+        }
+      ]
+    }
+  ],
+  "ab_descriptive_review": {
+    "complete_pairs": 26,
+    "paired_strict": {
+      "A_only": 1,
+      "both": 7,
+      "B_only": 3,
+      "neither": 15
+    },
+    "additional_A_tool_calls": 0,
+    "A_more_input_tokens_relative_to_B": 0.28346728146344624,
+    "B_fewer_input_tokens_relative_to_A": 0.2208605435895714,
+    "conclusion": "Descriptive pilot only; do not claim superiority or equivalence from these counts. Tool arguments unavailable."
+  },
+  "findings": [
+    "result_pilot_server.json contains no spans or grade_items; do not infer GPT retry argument/results from it.",
+    "A/B contains tool names and conditions but no spans; pair by code/label only.",
+    "Haiku expected temporary_unavailable responses carry span.error=tool_error. link-v2 must distinguish these from environment failures.",
+    "Attached execution scripts use by_rules via recording, not the role2 LLM judge. Stored wrong_assertion is not independent factual-error labeling.",
+    "Temporary DB and missing seeds/hashes/full prompts cannot be reconstructed from current scripts. A new run is new evidence."
+  ],
+  "scripts_executed": false,
+  "historical_grades_changed": false
+}

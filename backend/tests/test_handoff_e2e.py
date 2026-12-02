@@ -55,7 +55,7 @@ def test_0_naming(conn):
                               WHERE tc.constraint_type = 'PRIMARY KEY' AND tc.table_schema = 'public'""").fetchall())
     wrong = {t: c for t, c in pks.items() if c != db_names.PK[t[3:]]}   # PK = <테이블 단수>_id (domains 는 domain_code)
     assert not wrong, wrong
-    assert len(pks) == sum(1 for _, kind in rels if kind == "BASE TABLE") == 33
+    assert len(pks) == sum(1 for _, kind in rels if kind == "BASE TABLE") == 35  # 0007 sa_create_keys
     # FK 칸: 가리키는 PK 이름 그대로, 아니면 역할 이름 (같은 테이블을 두 번·역할 이름) — 그 목록은 db/README.md
     fks = conn.execute("""SELECT kcu.table_name, kcu.column_name, ccu.table_name, ccu.column_name
                             FROM information_schema.table_constraints tc
@@ -323,7 +323,7 @@ def test_6_analyze(conn, ids):
                              n_tasks, n_templates, exclusions) VALUES (%s,%s,%s,'cost_per_success',0,0,0,0.95,3,2,%s)""",
                     an, ids["ec"]["B"], ids["ec"]["A"], Jsonb(excl)) is not None
     advance.on_analysis_done(conn, an)
-    assert one(cur, "SELECT payload->'report_kinds' FROM sa_jobs WHERE kind='report'") == ["one_pager", "detail"]
+    assert one(cur, "SELECT payload->'report_kinds' FROM sa_jobs WHERE kind='report'") == ["unified"]
     ids.update(an=an, comp=comp)
 
 
@@ -341,7 +341,7 @@ def test_7_report_and_chat(conn, ids):
         cur.execute("INSERT INTO sa_reports(experiment_id, analysis_id, kind, content) VALUES (%s,%s,%s,%s)",
                     (ids["exp"], ids["an"], content["kind"], Jsonb(content)))
     # 같은 분석·같은 종류의 리포트는 1개 (3차 4)
-    assert rejected(conn, "INSERT INTO sa_reports(experiment_id, analysis_id, kind, content) VALUES (%s,%s,'one_pager','{}')",
+    assert rejected(conn, "INSERT INTO sa_reports(experiment_id, analysis_id, kind, content) VALUES (%s,%s,'unified','{}')",
                     ids["exp"], ids["an"]) is not None
     advance.on_reports_done(conn, ids["exp"])
     args = contracts.validate("chat", {"experiment_id": ids["exp"]}, part="get_results")   # 함수 인자도 스키마 (3차 2)

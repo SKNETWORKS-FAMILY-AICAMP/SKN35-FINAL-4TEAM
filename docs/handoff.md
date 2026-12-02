@@ -1,8 +1,264 @@
 # 작업 인계 기록
 
+## 2026-12-02 · Claude · taemin (최종 답 제출 도구 `submit_answer` — ① 먼저 적용, ② 파일 고정)
+- 배경: 파일럿 답 모양이 모델마다 다름(Haiku 코드 블록 24/30, gpt-4.1-mini 문장+JSON 17/82·코드 블록 0). 읽기 방식(fence·embedded)을 넓히면 모델별 유불리가 갈려, 답을 도구 인자로 받음. Codex 설계 검증 `D:\final_test\codex\submit_answer_design\REPORT.md` F1·F2·F6·B안 반영.
+- 계약: `common.schema.json` runtime 선택 칸 `answer_tool`(칸 없음 = false). CHANGELOG 한 줄, 4명 확인 전. TS 다시 생성. DB 변경 없음.
+- 엔진: `write_proxy.SUBMIT_TOOL`·`active_builtins(snapshot)`(false 면 예전 내장 집합 그대로 — 옛 snapshot 의 같은 이름 후보 도구는 실행·재생·채점 문맥 그대로). `loop.submitted_answer`: 인자 원문을 strict 와 같은 경계(`eng_rules.read_answer_json`, `_info` 에서 뽑음)로 읽은 뒤 직렬화 → 중복 키·0 으로 내려앉는 수가 지워지지 않음. 제출과 다른 호출이 한 응답에 섞이면 아무것도 실행 안 하고 `agent_invalid_tool_call`. 유효 제출은 단계를 더 세지 않고 도구 span 도 안 남김(② 판정기 grounded 입력이 tool span 전부라, 제출을 조회 근거로 보지 않게 — ② 파일 수정 없이). 잘못된 제출은 오류 span 으로 돌려주고 다시 낼 기회.
+- 등록 예약 이름 `checks.RESERVED_TOOL_NAMES` 에 `submit_answer`. `test_eng_registration` 의 목록 일치 기대값을 같이 바꿈(의도한 변경).
+- 시험 `tests/test_eng_submit_answer.py` 19개. Ruff 0건. 전체 `./scripts/test.ps1` 2343 passed / 3 skipped / 1 failed(46분, 로그 `D:\final_test\full_test_1202.log`). 실패 `test_pack_scope_v02.py::test_application_is_idempotent…` 는 이번 변경과 무관: ② `scripts/pack_scope_v02.py` `apply` 가 Windows 에서 `legacy_reads.json`·`servers.json` 을 CRLF 로 다시 씀(내용 같고 줄바꿈만 다름). ② 파일이라 보고만. Codex 구현 검증 요청 `D:\final_test\codex\submit_answer_impl_1202.md`.
+- Codex 구현 검증(`D:\final_test\codex\submit_answer_impl\REPORT.md`) 반영: I1 꺼진 실험에서 옛 후보의 `submit_answer` 업무 도구를 거절하던 것 고침(제출 분기를 answer_tool 일 때만) → 실행·저장 trace 재생 그대로. I2 포장 한 단계를 빼고 strict 와 같은 깊이 64 까지(`read_answer_json(max_depth=)`). I4 제출을 읽은 뒤 시간·취소 다시 확인. 시험 3개 추가(22개). Codex 관찰 시험 중 결함을 재현하던 5개가 이제 실패 = 고쳐짐.
+- 유효 제출의 info 근거 위치: `eng_rules._submitted_seq` — 글이 같은 llm span 이 없을 때만, 마지막 llm span 이 `submit_answer` 단독 호출이고 그 answer 값이 답과 같으면 그 seq. 글 답·옛 trace 는 그대로. Codex 재검증(`…\submit_answer_impl\recheck_span_seqs\REPORT.md`) 반영: 값 비교를 JSON 글로(true≠1, 1.0≠1), tool_calls·function 이 null·이상한 모양이면 예외 없이 연결만 건너뜀. 시험 30개, 관련 시험·Ruff 통과. Codex 최종 재검증 통과(209건, `…\recheck_span_seqs_fix\REPORT.md`).
+- 실제 모델(answer_tool=true, v0.1 파일럿 10유형 × A·B, 규칙 채점만, 판정기 안 부름): Haiku 20풀이 전부 제출, 규칙 미정 20 → 0, 성공 15/20, 167원. gpt-4.1-mini 13/20 제출(7은 글로 끝냄), 미정 7, 성공 6/20, 98원. 답 형식 정책은 Haiku 에서 풀리고, gpt-4.1-mini 는 제출 누락(P-17)이 남는 문제로 바뀜. 결과 `D:\final_test\real_pilot\result_answer_tool_*.json`, 스크립트 `test_real_answer_tool.py`(v0.1 판 `pilot_v01.py` 복사 사용 — 저장소 `test_eng_pilot.py` 가 다른 세션에서 v0.2 로 바뀌는 중).
+- gpt-4.1-mini 글 종료 대응(Codex 검토 반영, 가짜 모델·요청 dict 까지만): 계약 `runtime.require_tool_call`(answer_tool=true 필수). `common/llm.py` `chat(require_tool=)` → OpenAI·DeepSeek·Google `tool_choice="required"`, Anthropic `{"type":"any"}`, 도구 없으면 거절. `loop` 은 켰을 때만 넘겨 예전 요청 dict·판정기 호출 그대로. 시험 8개(모두 38개), llm·loop·replay·contracts 시험·Ruff 통과, TS 재생성.
+- 아직: 실제 모델로 안 돌림. 제출 없이 끝난 풀이 기록·집계(P-17), `{"status":"unknown"}` 같은 보류 답 처리(②), 모델·모드별 지원 표(DeepSeek thinking·일부 Anthropic 설정 거절), 단일 호출 강제(parallel 제한)는 안 함 — 섞이면 B안으로 실패하므로 실측에서 그 비율 확인.
+- 실측(gpt-4.1-mini, require_tool_call=true, 같은 10유형 × A·B, 규칙 채점만): 제출 18/20(글 종료 7 → 0), 규칙 미정 7 → 0, 성공 6 → 7, 섞인 응답(B안 실패) 0. 나머지 2풀이는 조회를 돌다 `agent_max_steps`(30단계, 제출 없음 — DEPLOY_RELEASE_LINK A 는 읽기 문항에서 확인 도구를 3번 잘못 부름). 200원(전 98원 — 호출 88회로 늘어남), 135초. 결과 `D:\final_test\real_pilot\result_require_tool_gpt41mini.json`.
+- gpt-5.4-mini(같은 10유형, 규칙 채점만, 단가 모름 → 가정 2·10원/1k): 강제 없음 = 제출 14 + 글로 JSON 만 6(strict 통과), 미정 0, 성공 10, 호출 68. 강제 = 제출 20/20, 미정 0, 성공 15, 호출 63, max_steps 0. gpt-4.1-mini 와 달리 강제해도 호출이 안 늘어남(4.1-mini 49 → 88). 요약 스크립트 `D:\final_test\real_pilot\summarize_submit.py`.
+- **결정(사용자, 12/02): 앞으로 ① 실측 후보 모델은 gpt-5.4-mini.** 같은 조건에서 gpt-4.1-mini 7/20·gpt-5.4-mini 15/20, 형식 문제는 submit_answer 로 해결돼 남은 차이는 모델 능력. 판정기 모델(② `gpt-4.1-mini`)·계약 예시·골든은 그대로. 실측 스크립트 기본 모델만 바꿈. 가격표 시드 `backend/db/seeds/0005_openai_price_gpt54mini.sql` 추가: 공식 Standard USD 0.75/4.50 per 1M(모델 문서 12/02 확인), 환율은 0004 와 같은 1343.90 → 입력 1.007925·출력 6.04755 원/1k. 캐시 입력 단가는 엔진이 따로 안 셈. 시드 전체를 적용하는 `test_handoff_e2e` 통과. 위 gpt-5.4-mini 실측 비용은 가정 단가라 실제는 약 절반.
+- 그대로 둔 것: I3 NUL·잘못된 유니코드 제출은 기존 저장 경계 정책대로 작업 실패(재제출 기회 없음). I5 length 종료라도 온전한 단독 제출이면 완료(글 종료와 같은 기준). 잘못된 제출의 오류 span 이 grounded 입력에 들어가는 것(② 필요), 후보 간 answer_tool 같은지 잠금 관문은 다음.
+- 안 한 것·남은 것: ① 제출 누락(글로 끝남) 분류 — P-17 합의 전이라 지금은 예전처럼 글이 답. info 없는 문항(CONFIRMED_RELEASE_SHARE·ISSUE_CREATE·LATEST_CONFIRMATION_SCOPE)은 누락이 안 걸림. ② 유효 제출은 strict `evidence.span_seqs` 가 빈 목록(제출 출처 표시 미정). ③ 잘못된 제출의 오류 span 인자는 판정기에 보임. ④ Anthropic 은 SDK 가 인자를 객체로 먼저 읽어 중복 키를 못 잡음(shortcut 주석). ⑤ 도구 설명 문구는 harness 버전으로만 추적. ⑥ 실제 모델로 안 돌림 — 다음: 파일럿 15유형을 answer_tool=true 로 Haiku·gpt-4.1-mini 재실행해 제출률·미정 수 비교. ②④ 에 알림(④ 등록 이름 겹침).
+
+## 2026-12-02 · Claude · taemin (② 12/02 요청 대응 — 판정기 rc-1.5 진단 재판정)
+- ② `737632a`(dev) 는 taemin 에 합치지 않고 `D:\final_test\wt_dev_1202` 에서 확인. 제품 코드·계약·DB 변경 없음.
+- 12/01 Haiku 30풀이 원본 trace 로 rc-1.5 재판정(풀이 재실행 없음, 469원·286회): 형식 오류 180/180 → 14/286표. 판정기 correct 21, 최종 correct 4 — 17풀이가 규칙 미정(`rule_undecidable`)으로 덮임.
+- 미정 24풀이·62조건은 원본 기록상 전부 `answer_not_json_object`(코드 블록 22, 문장 2). 형식 정책 하나로 갈림.
+- 견적(`plan.estimate`) 계산 코드는 아직 없음. 예산 관문은 판정 비용을 이미 셈. 판정은 풀이당 9~12회(3표 불일치면 상위 모델).
+- 이어서 사용자 요청으로 dev 를 taemin 에 합침(fast-forward, 커밋 없음). `test_eng_pilot.py` 에 v0.2 시험 추가: 팩 v0.2 60유형 → 서버 0.2.1 → 워커 → DB → 규칙 채점 → 재채점 → 조회 결과 대조. 도우미 함수에 `pack` 인자(기본 v0.1, 기존 동작 그대로), 서비스·MCP 서버 목록을 도구에서 만듦, 비교 자리가 여럿이면 한 자리 후보만 고름. success·alt × local·Docker 4개 통과, 조회 예외 없음 → v0.2 에는 `STALE_ALT_READS` 같은 예외 불필요(v0.1 용은 유지).
+- 이어서 사용자 결정으로 `test_eng_pilot.py` 를 **v0.2 만** 쓰게 정리(v0.1 파일럿 4종·`STALE_ALT_READS`·`pilot_definitions` 삭제, 팩 파일은 그대로). `PACK`=v0.2, 도구 정의 = 서버 0.2.1 `servers.json`. 의존 시험 `test_eng_replay`·`test_eng_improve` 는 v0.1 `PILOT`·`SERVED` 대신 v0.2 `DEV`(dev 20유형). 골든 엔진 재생은 v0.2 240개: 207개 같음, 33개 다름 = 도구 인자가 스키마를 어기는 골든(`UNCERTAIN_WRITE_RECONCILIATION-001` 4종 `owner`, forbidden 29개 `post_message` `channel` 누락). 알려진 예외 `ARG_MISMATCH`·`ARG_MISMATCH_FORBIDDEN` 으로 빼고, 고쳐지면 `test_golden_arg_mismatch_is_known` 이 실패해 알려 줌. 그래서 지금 forbidden 29개는 금지 행동 검사가 안 됨(②에게 보고).
+- 참고: 저장소 밖 `D:\final_test\real_pilot\test_real_*.py` 는 옛 `pilot_definitions`·v0.1 `PACK` 을 불러 이제 그대로는 안 돔(기록용).
+- 전체 `./scripts/test.ps1`: 2324 passed / 1 failed / 3 skipped(46분, 다른 세션의 submit_answer 작업 중간 상태 포함). 실패 1개는 ② `test_pack_scope_v02` — `scripts/pack_scope_v02.py:30` `write_text` 가 Windows 에서 CRLF 로 씀(② 파일, 안 고침). Ruff 0건. v0.2 파일럿이 전체 시험을 약 30분 늘림 — 평소 시험에서 뺄지 정할 것.
+- ② 답장 `D:\final_test\to_role2\reply_1202.md`(아직 안 보냄), 자료 `undecided_24_1202.json`, 결과 `D:\final_test\real_pilot\regrade_judge_1202.json`.
+
+## 2026-12-01 · Codex · taemin (기존 문서 주제별 정리)
+- 기존 설계·검토·HTML 자료 14개를 주제별 폴더로 이동하고 여섯 폴더에 README 목차 작성. 루트 README는 폴더별 진입점과 공통 기준 중심으로 정리.
+- 공통 작업 문서·생성 JSON·이미지는 기존 경로 유지. 생성 스크립트와 테스트의 고정 경로를 바꾸지 않고 평가 목차에서 JSON을 연결함. 외부 참조가 있는 옛 문서 6개에는 이동 안내만 남김.
+- 문서 링크와 경로만 조정하고 제품 코드·계약·JSON 내용은 변경하지 않음. 확인은 새 로컬 링크·JSON 구문·문서 diff 검사이며 제품 테스트·Ruff는 실행하지 않음.
+
+## 2026-12-01 · Codex · taemin (안내 문서를 주제별 폴더로 이동)
+- 사용자 설명에 맞춰 여섯 안내 문서를 각각 `docs/overview/`·`roles/`·`experiments/`·`evaluation/`·`statistics/`·`architecture/`에 배치. 파일명은 기존 `eng_*.md` 유지.
+- 목차·문서 간 링크·기존 자료로 가는 상대 경로 갱신. 기존 상세 자료와 제품 코드·계약 변경 없음.
+- 확인: 이동된 안내 6개와 README의 로컬 링크 대상, 원래 위치의 중복 파일 부재, 문서 diff 검사. 문서 이동만 수행하여 제품 테스트·Ruff는 실행하지 않음.
+
+## 2026-12-01 · Codex · taemin (문서 주제별 안내 6개)
+- 사용자 요청으로 `docs/eng_overview.md`·`eng_roles.md`·`eng_experiments.md`·`eng_evaluation.md`·`eng_statistics.md`·`eng_architecture.md` 작성. 개요·역할·실험·평가·통계·구조로 나누고 기존 설계·계약·진행 기록을 연결함. `docs/README.md`에 진입 목록 추가.
+- 기존 상세 자료는 이동·삭제하지 않음. ③ `analyze`·`sample_size`·리포트 `build` 미구현, held 분리·판정기 검증·형식 정책 등 남은 경계를 구분함. 제품 코드·계약 변경 없음.
+- 확인: 추가 안내와 README의 로컬 링크 대상 및 문서 diff 검사. 문서만 변경하여 전체 제품 테스트·Ruff는 실행하지 않음. 기존 체크리스트 작업과 별개로 문서 정리 완료 항목을 추가함.
+
+## 2026-12-01 · Claude · taemin (② 판정기 실제 모델 첫 실행)
+- Haiku 5.5 파일럿 30풀이를 `pack_classify.classify`(② 판정기, gpt-4.1-mini 3표·동률 gpt-4.1)로 채점. 비용: 풀이 274원 + 판정 525원(271회). 코드 변경 없음. 스크립트·결과 `D:\final_test\real_pilot\test_real_judge.py`·`result_judge.json`.
+- 결과: 30풀이 전부 판정 불가. ① plan_steps·grounded 180표 전부 형식 오류 — 모델이 yes/no 질문에도 `answer:"correct"` 를 씀(재현함, SYSTEM 예시 문장 영향 추정). ② 판정을 고쳐도 info 조건이 규칙으로 미정인 24풀이는 `classify` 가 `rule_undecidable` 로 덮음.
+- result_class 표만 보면 correct 23·wrong_assertion 3·ask_or_giveup 2·undecidable 2 (사람 검수 전).
+- ② 파일이라 고치지 않고 `D:\final_test\to_role2\judge_real_1201.md` 로 정리.
+
+## 2026-12-01 · Claude · taemin (후보 목록 GET 을 소유자만)
+- ④ `faf6845`(origin/galaxy) `intake.service.list_candidates(conn, slot_id, user_id)` 를 작업 폴더에 적용(커밋 안 함). `api/eng_intake.py` GET `/api/slots/{id}/candidates` 는 직접 SQL 대신 `_user()` 를 넘겨 이 함수를 부름. 남의 슬롯·없는 슬롯 모두 404 `not_found`.
+- 시험 `test_eng_api_intake.py`: 실제 라우트로 소유자 200(A/B 목록), 다른 사용자 404·후보 없음 추가. Ruff 0건.
+- 남은 것: ④ 커밋이 dev 에 들어오면 같은 변경이라 충돌 없음 확인.
+
+## 2026-12-01 · Claude · taemin (워커에 채점·분석 연결)
+- `workers/eng_main.py` `stats_once`: analyze·report 작업 하나를 빌려 주입한 ③ 함수(`registry.HANDLERS`)를 부르고, 같은 트랜잭션에서 `on_analysis_done`(analyze 는 analysis_id 를 돌려줘야 함)·`on_reports_done`(종료 게이트)·작업 완료. 임대 확인은 끝에서만(처음부터 잠그면 연장이 막힘). 미구현(NotImplementedError)은 바로 failed, 쓴 것은 되돌림. statement 상한 120초(shortcut, ③ 실측 뒤 조정).
+- `workers/eng_serve.py`: `serve(stats=)`, CLI `--grade`(② `pack_classify.classify`) · `--stats`(③). 기본은 전처럼 풀이만 — 미구현·유료 처리를 기본값으로 안 켬. judge.settings 가 등록된 도메인이면 `--grade` 가 판정 모델을 부름.
+- 시험: `test_eng_stats_worker.py` 3개(가짜 ③ 함수로 analyze → report → 실험 done, 미구현은 failed·분석 행 없음, 함수 둘 다 필요), `test_eng_serve.py` 5개 추가(stats 단계·CLI 옵션). Ruff 0건.
+- 그대로인 빈 곳: ③ `analyze`·`build` 미구현(모든 원격 브랜치 확인) → 실제로는 아직 done 까지 못 감. ② `pack_judge.vote` 가 `provider="openai"` 고정이라 다른 회사 판정 모델 불가(② 파일, 보고만). 실제 판정 모델로는 안 돌림.
+- 공부용 정리 `D:\final_test\study_1130\① 채점 파이프라인 상세.html`(저장소 밖).
+
+## 2026-11-30 · Claude · taemin (답 읽기 방식 반례 대조 — 관찰 시험)
+- `tests/test_eng_format_counterexamples.py` 13개: 예시·철회·상충 반례 9개 + 대조군 2개를 strict·fence·embedded 에 똑같이 넣어 지금 동작을 기록. 답이 아닌 JSON 을 성공으로 읽은 수 = strict 0 / fence 3 / embedded 6. JSON 이 둘이면 세 방식 모두 판정 불가. 제품 코드·계약 변경 없음, 기대값은 정책이 아니라 현재 동작.
+- 확인: `pack_classify.py` 25~37행 — gate 조건이 판정 불가면 판정기 `correct` 도 `ask_or_giveup`(rule_undecidable). 형식 판정 불가를 판정기로 구제하는 흐름은 없음.
+- ② 메모 `D:\final_test\to_role2\pilot_followup_reply_1130.md` 3차: 공통 형식 지시 → 반례 대조 → 기본값·재판정 범위·형식 준수 처리·설정 위치 결정 순서로 제안. 아직 안 보냄.
+- 시험 13 passed(지금 동작 재현이지 안전성 검증 아님), Ruff 0건. 전체 `./scripts/test.ps1` 는 안 돌림(시험 파일 추가만). strict 는 바깥 글이 있으면 거절, fence·embedded 는 꺼낸 JSON 만 봐서 바깥 철회·상충을 반영 못 함. 반례 9개는 오류율 아님. ① 의견: strict 유지, 기본값 변경 보류.
+
+## 2026-11-30 · Claude · taemin (설명 자리 채우기를 사람이 읽는 글로)
+- `orchestrator/brain.py` `placeholder_values`: 결과 API 모양의 비교 행 중 아는 지표(`METRICS`: success_rate·cost_per_success·latency_p50)는 "후보 B, 기준 A 대비 성공률 10%p 상승 (신뢰구간 2~18%p) · 채택" 으로 채움. `verdict` 문자열 자리는 채택·조건부 채택·판단 보류·기각. 모르는 지표·diff 없음·NaN 은 전과 같은 날것 행 글. 보증(숫자는 코드가 facts 에서, 지표 이름이 값과 같이 나옴)은 그대로.
+- 시험 `test_known_comparison_rows_read_as_sentences`. 기존 기대값 변경 없음. 전체 1841 passed / 21 skipped, Ruff 0건.
+- 의문: success_rate diff 를 비율(0.1=10%p)로 봄(시험 값 0.1·0.125 기준, shortcut 주석). cost_per_success 단위 원, latency_p50 단위 초도 가정 — ③에게 저장 단위 확인. 지표가 늘면 `METRICS` 도 늘려야 함. 화면(web)에는 아직 설명을 안 붙임.
+
+## 2026-11-30 · Claude · taemin (오케스트레이터 최종 결과 읽기 — 시험용, ① 먼저 적용)
+- 설계 7절 2: 계약에 있던 `results_response` 라우트를 ① `api/eng_experiments.py` `results` 에 시험용으로 만듦. 기본 = 가장 최근 분석(계약 설명 그대로), `?final=true` = `engine/advance.final_analysis_id`(전체 채점 + 리포트 2종), 없으면 404 `not_found`. 응답 모양 변경 없음, 스키마 설명·CHANGELOG 한 줄, TS 다시 생성.
+- `orchestrator/http.py` `final_result` 실제 HTTP: `{analysis_id, report_ids, comparisons}`. 최종 분석이 없으면 not_found → 그래프 blocked.
+- 시험 `test_eng_orch_http.py::test_results_latest_or_final_over_http`: 분석 전 404, 리포트 있는 A·더 최신인 B → 기본 B·final A, 비교 행 값, `final_result` 모양이 `facts_problems` 통과.
+- 전체 1840 passed / 21 skipped, Ruff 0건.
+- shortcut: 상태와 분석을 한 시점에 읽지 않음, 리포트 content 는 안 줌. 라우트 담당(③·공동)·화면용 모양은 ③과 정함. 4명 확인 전.
+
+## 2026-11-30 · Claude · taemin (오케스트레이터 연결부: 후보 목록·초안 저장 중복 방지 — ① 먼저 적용)
+- 설계 7절 1·3 을 추천안대로 적용(4명 확인 전, CHANGELOG): `POST /api/experiments` 선택 칸 `idempotency_key` — 같은 사용자·같은 키면 처음 실험과 **지금 상태**를 돌려줌, 다른 요청이면 `idempotency_conflict`(409). `GET /api/slots/{slot_id}/candidates` 새 응답 `list_candidates_response`(component_spec 은 뺌).
+- 구현: `api/eng_intake.py` `_create_once` — advisory lock(키·사용자) → 키 조회 → ④ `create_experiment_draft`(고치지 않음, 안쪽 savepoint) → `sa_create_keys` 기록을 한 트랜잭션으로. DB `0007_create_keys.sql`, NAMES.md·db_names. `orchestrator/http.py` 후보 목록·초안 저장 실제 HTTP(키는 `canonical_hash(create_key)`), 최종 결과만 not_ready. TS 다시 생성, tsc 통과.
+- 전체 1839 passed / 21 skipped + 표 개수 시험 1개(34→35)·FK 이름(`user_id`) 고친 뒤 관련 시험 통과, Ruff 0건. 시험: `test_eng_api_intake.py`(목록·404·같은 키 같은 실험·다른 요청 409·다른 키 새 실험·잘못된 키 422·실행 뒤 재요청은 지금 상태·HttpBackend 로 긴 한글 키 재요청), `test_eng_orch_http.py` not_ready 기대값을 final_result 만으로, `test_eng_db.py`·`test_handoff_e2e.py` 표 개수 34→35.
+- 남은 것: 같은 키 동시 요청 시험(지금은 advisory lock 만), 7절 2 최종 결과 읽기(아래), ④에 알림.
+- 7절 2 최종 결과: 계약에 `results_response`(③·공동, "가장 최근 분석")가 이미 있으나 라우트는 없음. 오케스트레이터는 `final_analysis_id`(리포트 두 종류가 다 있는 최종 분석)를 써야 해서, ③과 "가장 최근 vs 최종" 기준과 라우트 담당을 정해야 함.
+
+## 2026-11-30 · Claude · taemin (설명 자리표시자 Codex 검증 F1~F5 반영)
+- `orchestrator/brain.py`: F1 Decimal(원래 자릿수)·날짜(ISO)를 행 글에 넣음. F3 행 안 문자열은 따옴표(`metric="cost"`). F5 정수는 isfinite 안 씀. 새 `facts_problems` — 칸 이름이 문자열 아님·빈 것·`. { } = , ( ) "`·공백 포함(F2 경로 겹침·F3), 깊이 32 초과(순환 포함), 모르는 값 종류를 거름. F4 자리를 뺀 뒤 `{`·`}` 가 남으면 거절.
+- `orchestrator/graph.py` explain: 모델 부르기 전 `facts_problems` → `blocked(facts_unexplainable)`, retry 로 이어짐. 설계 3절 고침.
+- 기존 시험 기대값 4곳이 따옴표 표기로 바뀜(의도한 변경). 새 시험 15건. 전체 1823 passed / 21 skipped(Docker 중지), Ruff 0건. Codex 독립 시험 중 실패는 결함 관찰값·따옴표 표기 차이뿐.
+- 안 한 것: 입력 크기 상한(행 수·글 길이·토큰 예산) — `final_result` 계약 때. 칸 이름 제약도 그 계약에서 다시 확인.
+
+## 2026-11-30 · Claude · taemin (② dev push 대응 — link v2 먼저 적용, 형식 분류는 제안)
+- ② `9275be0`(dev)의 ① 요청 3건 중 **최신 상태 조회·재시도 `source_id` 관문은 `link` v2 로 ① 먼저 적용**(4명 확인 전, CHANGELOG). 전체 1840 passed / 21 skipped, Ruff 0건: `answer_condition.schema.json`(`link` = `link_v1` 또는 `link_v2`), `grading/eng_rules.py` `_link_v2`, `tests/test_eng_link_v2.py` 17개(② 반례 경로 4개 실패·정상·반복 읽기·마지막 확인 기준·오류 확인 호출·업무 오류 7경계·v1 불변). DB 변경 없음. v0.1 팩·골든은 v1 만 써서 결과 불변.
+- 형식 실패 분류(`format_violation`)는 ③④ 파일·DB 0007 이 걸려 제안서에만 둠. dev 는 taemin 에 merge 안 함.
+- 지금 계약으로 안 되는 이유를 확인함: `LATEST_CONFIRMATION_SCOPE` 은 info 조건이 없어 `link` v1(`supports` 필수)을 못 쓰고, `order` v1 은 결과를 안 보며 반복 호출이면 판정 불가.
+- 제안 요지: 문항 칸 `answer_shape`(② 원안 `answer_format` 은 ① 실험 단위 답 읽기 옵션과 이름이 같음) + `result_class=format_violation`, `link` v2(`seen.call`·`seen.before`·`seen.expect_error`, gate 필수, 빈 supports 허용). `source_id` 는 v2 `args_include` 로 표현.
+- ②에게 보낼 답장은 `D:\final_test\to_role2\pilot_followup_reply_1130.md` 끝 "2차"에 있음(이름 규칙: `grading/review_metrics.py` → `pack_` 접두사). 저장소 `tmp/` 폴더 만듦(gitignore 대상).
+- 남은 일: ②가 v0.2 팩 문항에 link v2(gate=true) 조건을 넣기 → ① `STALE_ALT_READS` 제거·전체 파일럿 시험. C1 은 4명 확인 뒤 계약·0007·`eng_rules`.
+
+## 2026-11-30 · Codex · taemin (설명 자리표시자 독립 검증)
+- HEAD `d78f2f7` + 기존 미커밋 변경 기준. 전체 절대 경로 시험 1808 passed / 21 skipped(544.29초, Docker 엔진 중지), 오케스트레이터·HTTP 103 passed, 외부 독립 관찰 시험 58 passed, Ruff 0건. PostgreSQL numeric의 Decimal이 facts에는 남지만 행 글에서 빠진 채 정상 저장됨을 확인했고, 경로 충돌·구분자 모호성·중괄호 부분 치환·과대/깊은 facts 예외도 재현했다. 결함은 수정하지 않았으며 입력·심각도·재현 시험·개선 의견은 `D:\final_test\codex\explain_placeholder\REPORT.md`에만 기록했다. 유료 모델 호출·제품/계약/기존 시험 수정·커밋·push 없음. 남은 일: Claude의 수정 및 실제 final_result 계약 연결 시 타입·입력 상한 확정. 4명 확인 완료로 보지 않음.
+
+## 2026-11-30 · Claude · taemin (미정 사항 P-15·P-16 추가 — 문서만)
+- `docs/decisions_pending.md` 에 P-15(다른 회사 에이전트 비교·순위표 실행 방식: MCP 연결형 / 응답만 받는 형)·P-16(순위표 공개 동의 항목) 추가. 사용자와 수익 구조를 논의하다 나온 제안이고 팀 결정 전. 코드·계약 변경 없음.
+- 같은 논의에서 나온 가격안(에이전트 단위 구독, 회사 대 회사 비교 = 프리미엄)은 짐작 수준이라 문서에 안 넣음.
+
+## 2026-11-30 · Claude · taemin (오케스트레이터 설명: 숫자 전면 금지 → 자리표시자)
+- 바꾼 것: `orchestrator/brain.py` — 모델은 수치를 `{칸 경로}`로만 쓰고 `fill_placeholders` 가 facts 값으로 채움. **숫자는 행 단위로만**: `{comparisons.0}` → `(metric=cost, delta=-12.5, ok=true)` 처럼 칸 이름과 같이 채워, 비용을 말하며 정확도 행을 가리켜도 채운 글에 `metric=accuracy` 가 드러남. 홀로 쓸 수 있는 끝값은 문자열(판정 이름)뿐. 쓸 수 있는 이름은 `placeholder_values` 목록뿐이고 모델에게 `placeholders` 로 같이 줌. 행 글이 칸 이름 그대로라 딱딱함 — `final_result` 계약 때 한국어 이름·단위 표. ID 칸은 `without_ids` 로 **모든 깊이**에서 뺌(전에는 맨 위만) — 모델에 안 주고 자리로도 못 씀. 목록에 없는 자리·자리 밖 숫자 글자·%는 전처럼 `blocked(explanation_rejected)`.
+- `orchestrator/graph.py` explain 저장 모양: `{facts, text: 채운 글, template: 모델 원래 글}`. `explain_partial` 은 그대로(모델 안 부름, template 없음).
+- 이유: 숫자 전면 금지는 설명에 "얼마나"를 못 쓰고 실수 하나로 설명을 통째로 버림. 자리표시자는 글에 숫자가 들어가도 전부 DB 값이라 대조 없이 일치가 보장됨. 못 막는 것: 자리를 엉뚱한 칸에 쓰는 것, 말로 쓴 수량, 숫자 없는 거짓 주장 — 화면은 계속 facts 먼저 + "모델 설명" 표시. 설계 `docs/architecture/eng_orchestrator_design_1127.md` 3절 고침.
+- 시험: `test_eng_orchestrator.py` 행 자리 채우기·엉뚱한 행도 칸 이름이 드러남·없는 자리/ID/숫자 홀로/참거짓/null/목록 자리 거절·값 없는 행 제외·자리 밖 숫자 거절, 기존 explain 기대값에 template 추가. 오케스트레이터·HTTP 시험 103 통과, Ruff 0건. 주의: 전체 시험과 다른 pytest 를 같이 돌리면 pgserver 연결 끊김·MemoryError 가 남(11/30 실측) — 하나씩 돌릴 것.
+- 실제 모델로는 아직 안 돌림(모델이 자리표시자를 잘 지키는지 미확인). `final_result` 실제 모양이 계약 전이라 자리 이름은 그때 정해짐.
+- 같은 날 ② 답장용 확인(코드 변경 없음, 결과는 `D:\final_test\to_role2\pilot_followup_reply_1130.md`): alt 골든 3개는 현재 파일럿 서버 응답·조건 판정 모두 일치. `LATEST_CONFIRMATION_SCOPE` 요청 변경 초안은 상태를 다시 읽지 않고도 통과하는 경로가 있음 — `get_write_case` 가 `["ops-N", "release-N"]` 을 같이 줌(로컬·Docker·엔진 연결 객체+매니페스트 검사 세 경로로 확인). ② 형식 결정 중 "형식 위반 = 실패"는 문항 표시 칸·`result_class` 계약 결정 필요.
+
+## 2026-11-29 · Claude · taemin (오케스트레이터 실제 LLM 첫 완주 — 판단만 실제, Backend 는 가짜)
+- 실행: `D:\final_test\real_pilot\orch_real.py` — `LLMBrain(ProviderModel)` 만 실제 모델, Backend 는 `tests/eng_orch_fakes.MemBackend`(후보·초안·실행·상태·최종 결과 모두 가짜), 체크포인트는 메모리. goal → 후보 고르기 → 계획 승인 → 실행 승인 → 완료 → 설명. **운영 E2E 아님.** 결과 `orch_real_{모델}.json`.
+- claude-haiku-5-5: 목표 focus=[cost, accuracy], 후보 [1, 3, 2](이유 글 적절), 호출 3회·각 2~5초·합계 입력 약 0.6k·출력 약 1.2k(1원 미만). **첫 실행은 explain 에서 `explanation_rejected`** — 설명 끝에 받은 ID 를 "분석 ID: 7 / 근거 리포트: 70, 71" 로 덧붙여 숫자 검사에 걸림.
+- 고친 것: `orchestrator/brain.py` `explain` 이 결과에서 `*_id`·`*_ids` 칸을 빼고 모델에 넘김(ID 는 facts 로 화면에), 지시문에 "ID·번호 쓰지 말 것", "결과에 없는 사실(비용 변화 등)은 단정하지 말고 없다고 쓸 것". `test_eng_orchestrator.py` `test_llm_brain_explain_does_not_send_ids`. 오케스트레이터·HTTP·MCP 시험 통과, Ruff 0건.
+- 고친 뒤: Haiku 2회 모두 완주, 설명은 판정 뜻 + "비용 변화는 이 결과에 없음" 으로 바름. gpt-4.1-mini 3회 모두 완주했지만 **설명 3회 중 2회가 결과에 없는 "비용 절감 성공"을 단정**(지시문 추가 뒤에도 2회 중 1회). 숫자 검사로는 못 막는 근거 밖 주장 — 설계 3절대로 글은 참고, 원본은 facts. 판단: 설명 모델은 Haiku 이상 권장, 화면은 facts 를 먼저 보여 주고 글에 "모델 설명" 표시 유지. 승인·실험 1개·실행 1회는 모든 실행에서 지켜짐.
+- 남은 것: 후보 목록·초안 저장·최종 결과의 실제 연결(계약 3건, 4명 확인), 오케스트레이터 모델 호출 비용 기록, 실제 DB 판정 행이 설명 전후 그대로인지 대조하는 통합 시험.
+- 확인: 전체 `./scripts/test.ps1` 1816 passed / 1 skipped / 실패 0(808초), Ruff 0건.
+
+## 2026-11-29 · Claude · taemin (오케스트레이터 Codex 검증 반영 — 실제 모델 실행 전)
+- F1 `orchestrator/brain.py` `_ask`: 어댑터가 응답을 못 읽은 `ValueError`(빈 choices 등)를 `ModelError("bad_response")` 로 → goal·pick·explain 모두 blocked(`model_error`). `_json` 의 try 는 이제 `json.loads` 만 감쌈(전에는 모델 호출까지 감싸 어댑터 오류를 "JSON 실패 → 빈 목표/no_pick"으로 삼킴).
+- Codex 의견 반영: 잘린 응답(`finish_reason` length)·거절(refusal)은 `ModelError("reply_length"|"reply_refusal")` — 잘린 JSON·설명을 저장하지 않음. goal·pick 은 JSON 코드 블록 **하나**는 읽음(`eng_rules.single_fence` 같이 씀, 블록 둘·json 아닌 블록은 빈 결과). 채점 답 형식 정책(② 미정)과는 따로 — 오케스트레이터 구조화 출력이라 사람 승인·후보 ID 검사가 그대로 있음.
+- 낡은 문구: `http.py` `final_result` not_ready → "최종 분석·리포트를 HTTP 로 읽는 계약 전 (설계 7절 2)", 설계 문서 5절 표의 "④ create_experiment_draft 미구현" → 구현됨·중복 방지 키가 남음.
+- 안 한 것: 오케스트레이터 모델 호출의 토큰·비용 기록(Codex 의견: 실험 비용 `sa_cost_ledger` 와 섞지 말고 thread/node 별 따로) — 저장 위치 설계 필요. explain 전후 실제 `sa_trial_grades`·`sa_comparisons` 행 해시 대조 통합 시험도 아직.
+- 시험: `test_eng_orchestrator.py` 3개(어댑터 ValueError 세 노드·length/refusal·코드 블록 하나만). Codex `test_adapter_audit.py` 134 통과 / 12 실패 — 12개는 모두 예전 동작을 기록한 관찰 시험(코드 블록 → 빈 선택, 빈 choices → ValueError)이라 의도대로 바뀐 것. F1 재현 경로(`response_shapes and empty`) 9건 통과, `test_process_audit.py` 5/5 통과. 전체 `./scripts/test.ps1` 1815 passed / 1 skipped / 실패 0(816초), Ruff 0건.
+
+## 2026-11-29 · Codex · taemin (오케스트레이터 실제 모델 실행 전 독립 검증)
+- 기준 HEAD `1b109d9`. 전체 `./scripts/test.ps1` 1811 passed / 1 skipped / 실패 0(848.00초), Ruff 0건. 독립 151건은 148 통과 / 3 실패(같은 원인). 유료 모델 호출 0회, 제품·계약·기존 테스트 수정·커밋·push 없음.
+- 발견: OpenAI·Google·DeepSeek 빈 `choices`가 explain에서 `ValueError`로 누출되어 blocked 안내 없이 중단. PostgreSQL에는 next=explain만 남고 tick은 재개하지 않음. 정상 응답으로 바꿔 step(None)로 수동 복구 가능. 같은 오류가 goal에서는 빈 focus, pick에서는 no_pick으로 삼켜지는 차이도 확인. 고치지 않고 보고.
+- 통과: 네 회사 가짜 SDK 경로·429/500/연결 끊김 재시도 2회·시간 상한 60초(가상 시계), thinking-only 차단, Anthropic 인자/system/cache 토큰, 숫자 설명 차단·facts 보존, 실패별 같은 thread 재개·승인 유지, 세 not_ready 경로 정지, 모델 호출 도중/승인 대기 강제 종료/run 직후 체크포인트 복구. run 직후 종료에서는 요청 2회·실행 효과 1회(요청 exactly-once는 아님).
+- 의견: 오케스트레이터 JSON 코드 블록 단일 허용 검토, 비용/사용량은 실험 원장과 별도 기록. 실제 저장 판정·통계 행의 explain 전후 불변 통합 시험은 미확인. 가짜 Backend+실제 Brain 시연은 실제 HTTP/저장/최종 결과 연결 검증과 구분. 낡은 문구 2곳(http.py의 final_analysis_id 분리 전, 설계 149행의 create_experiment_draft 미구현) 보고. 계약 결정·제품 수정은 남김.
+- 재현·상세: `D:\final_test\codex\orchestrator_real_llm\REPORT.md` 및 같은 폴더의 test_adapter_audit.py·test_process_audit.py·로그. 체크리스트 구현 완료 표시는 변경하지 않음.
+
+## 2026-11-29 · Claude · taemin (Codex 검증 발견 5건 반영)
+- F1 `orchestrator/improve.py` `failure_digest`: span 을 채점한 attempt 만 읽음(`load_trace` 와 같음). 실패 조건만 읽는 이유를 주석으로 바로잡음(성공한 link 의 found 는 기대 토큰 복사).
+- F2 `orchestrator/brain.py` `_ask`: 빈·공백 글(생각 블록만 온 응답)이면 `ModelError` → 그래프 goal·pick·explain 모두 기존 처리로 blocked.
+- F3 `grading/eng_rules.py`: 코드 블록을 언어 표시와 상관없이 셈(`single_fence` = (개수, 내용), json·표시 없음만 내용). 둘 이상이거나 json 아닌 블록이면 fence·embedded 모두 안 읽음. `improve.propose` 도 같은 함수를 씀(블록 둘 → 빈 제안).
+- F4·F5 embedded 추출을 `_top_level_objects` 로 바꿈 — 글을 한 번만 훑어 괄호 깊이 0 에서 시작한 `{...}` 만 고르고(배열 안 객체는 최상위 아님 → `[ {..} ]` 는 지금처럼 판정 불가), 깊이가 `MAX_ANSWER_DEPTH` 를 넘으면 바로 `answer_nesting_limit`. 따옴표는 괄호 안에서만 셈. Codex 측정 입력 최대 0.20초(전에는 1 MiB 에서 20초 넘김), 깊이 10,000 도 정책 오류.
+- CRLF 코드 블록은 예전처럼 못 읽음(줄바꿈 정규화는 ② 형식 정책에서). 처음 고친 정규식이 CRLF 를 받아들여 Codex 시험 1건이 잡아 줌 → 되돌림.
+- 기본 strict 동작 불변(형식 추출은 strict 에서 타지 않음). 시험 추가: `test_eng_rules.py` 3개(애매한 답·깊이/적대 입력 속도·글 속 따옴표), `test_eng_improve.py` 2개(블록 둘·이전 attempt), `test_eng_orchestrator.py` 빈 글 2개. Codex 독립 시험 `D:\final_test\codex\gepa_format_brain\test_codex_gepa_audit.py` **55/55 통과**.
+- 확인: 전체 `./scripts/test.ps1` 1811 passed / 1 skipped / 실패 0(852초), Ruff 0건.
+
+## 2026-11-29 · Codex · taemin (답 형식·GEPA·LLMBrain 독립 검증)
+- 결과: HEAD e96f7f4+기존 작업 트리. 전체 1802 passed / 1 skipped / 실패 0(804.51초), Ruff 0건. 독립 55건은 48 통과/7 실패(31.35초), 별도 성능 측정. 옵션 도입 전후 골든 200개·888조건의 기본 strict 결과/evidence 모두 일치, 제품에서 strict 외 값 전달 없음. 실제 유료 모델 호출 0회, 제품·계약·기존 테스트 수정·커밋·push 없음.
+- 발견 5건: failure_digest의 이전 attempt span 혼합; thinking-only가 goal·explain에서 blocked 안 됨(pick은 차단); json/JSON 혼합 코드 블록 둘을 하나로 채택(채점 옵션·propose); embedded 1MiB 반복 중괄호 입력 20초 초과; 깊이 10,000에서 정책 오류 대신 RecursionError. 배열 최상위의 내부 객체 추출은 별도 ② 정책 경계. 비활성 형식 옵션 문제와 현재 Brain/개선 경로 문제를 보고서에서 구분함.
+- 확인·의견: dev/held·성공·후보·limit 필터, 설명만 deepcopy 변경·1000자/비문자열 키, raw 보존, Anthropic 세 경로 max_tokens 정수·temperature 없음, 확인 enum 후보별 분리·범위 밖 요청 순번 소비 통과. link 성공 found는 조건 토큰이나 실패 요약에서 제외돼 해당 노출 미재현. CRLF/fence 차이는 ② 정책 확인 필요, held 효과·GEPA 품질은 범위 밖.
+- 재현·상세: D:\final_test\codex\gepa_format_brain\REPORT.md (외부 시험·시간 측정·실패 로그 포함). 위 문제는 고치지 않고 보고함.
+
+
+## 2026-11-29 · Claude · taemin (LLMBrain Anthropic 수정 + GEPA 수정안 품질 개선)
+- 한 일 (LLMBrain): `orchestrator/brain.py` `_ask` 가 `max_tokens=None` 으로 불러 Anthropic 이면 어댑터가 `ValueError`(오케스트레이터를 Claude 로 못 돌림) → 4000. `test_eng_orchestrator.py` 에 실제 `ProviderModel` + 가짜 Anthropic 클라이언트 경로 시험(thinking 블록 섞인 응답, max_tokens 4000, temperature 없음).
+- 한 일 (GEPA): `orchestrator/improve.py` — 실패 요약에 `outcome_reason`·조건별 `found`(모델 답·기록에서 실제로 찾은 값, 기대값 아님) 추가. 수정 지시문에 "기존 사실(데이터 범위·필드·필터 지원·번호 형식)은 빼지 말 것, 실패와 관계없는 도구는 넣지 말 것". `propose` 는 코드 블록 하나로 감싼 JSON 도 받음(채점 아님) + 원문 `raw` 를 같이 돌려줌(사람 검토용), max_tokens 16000(Opus 생각 토큰 여유). `test_eng_improve.py` 13건.
+- 실제 모델 비교 (같은 입력 = A/B 의 B 후보 실패 16건, `D:\final_test\real_pilot\improve_demo_{gpt,opus}.json`):
+  - gpt-4.1-mini(입력 3.9k·출력 0.3k): `list_deployments` 하나에 "종료 시각 기준 판단에 적합" 한 문장 추가. 기존 사실은 지킴. 첫 시도는 빈 제안(원문 미보존이라 원인 모름 → raw 추가). 작은 입력 시험에서는 없는 기능("번호로 필터링 가능")을 지어냄.
+  - claude-opus-5-5(입력 6.4k·출력 2.0k, 약 60원): 도구 3개 모두. 기존 문장 유지 + 후처리 지침(환경·상태 정확 일치, '최근·이후·기간'은 종료 시각 기준, UTC→KST 변환·HH:MM 00~23, 기간 경계, 미배포 판정은 같은 환경 성공 배포 sha 정확 비교). 717·371·490자로 상한 안.
+  - 판단: 반성 모델은 Opus 급이 맞음. 다만 Opus 지침 일부는 템플릿 정의를 거의 그대로 옮긴 것이라 dev 과적합일 수 있음 → **held 판정(`fix_effect`) 없이는 효과를 말할 수 없음**. 다음: Opus 초안을 후보 C 로 같은 26문항(dev) 재실행 → ② held 나누기 뒤 held 로 판정.
+- 확인: 전체 `./scripts/test.ps1` 1802 passed / 1 skipped / 실패 0(810초), Ruff 0건. Codex 검증 요청 `D:\final_test\codex\gepa_format_brain_1129.md`. 커밋 전.
+
+## 2026-11-29 · Claude · taemin (답 형식 선택지(꺼짐) + GEPA 1단계)
+- 한 일 (형식): `grading/eng_rules.py` `check(..., answer_format="strict")` — `ANSWER_FORMATS = strict | fence | embedded`. fence = 코드 블록이 정확히 하나면 그 안만, embedded = fence 다음으로 글 속 최상위 JSON 객체가 정확히 하나면 그것만(둘 이상이면 지금처럼 판정 불가). **기본 strict, 제품 채점(`eng_pipeline`)은 값을 넘기지 않아 동작 그대로**. ② 형식 정책이 정해지면 grading_run 설정으로 옮길 자리(코드에 shortcut 주석). `test_eng_rules.py` 형식 선택지 9건.
+- 오프라인 재채점(같은 규칙 함수, info 만 다시, 저장 안 함, `D:\final_test\real_pilot\regrade_formats.py`):
+  | 실행 | strict | fence | embedded |
+  |---|---|---|---|
+  | Haiku 5.5 파일럿 30풀이 (A/B 같은 도구) | 성공 2+2, 판정 불가 24 | 성공 11+12, 불가 0, 틀림 5 | 같음 |
+  | gpt-4.1-mini A/B 52풀이 (A 5도구 / B 3도구) | A 8·B 10, 불가 10 | 같음 | **A 12·B 12**, 불가 0, 틀림 28 |
+  → 형식 정책에 따라 성공률이 크게 바뀌고, A/B 차이도 embedded 에서는 사라짐. ② 정책 결정이 실험 결론을 좌우함.
+- 한 일 (GEPA 1단계): `orchestrator/improve.py` — `failure_digest(conn, grading_run_id, label)`(dev 템플릿의 실패 풀이만: 문항·답·도구 호출·실패 조건 kind/key, **기대값은 안 넣음**), `propose(model, ...)`(`common/llm` 으로 설명 수정 JSON 받기, 형식 틀리면 빈 제안), `apply_proposal(component, descriptions)`(tool_bundle 의 description 만 바꾼 새 초안, 이름·스키마·권한·이름표 그대로, 원본 안 바꿈, 1~1000자). 등록·실행은 안 함 — 초안 → 사람 확인 → 고정판(AGENTS 3). `tests/test_eng_improve.py` 12건: near_miss 골든을 실제 엔진·채점으로 돌린 기록에서 실패 요약·held 제외(임시 DB 에서만 잠금 트리거를 끄고 split 변경)·기대값 미포함, 설명만 바뀌는지, 나쁜 제안 거절.
+- 실제 모델 시연(gpt-4.1-mini 1회, `D:\final_test\real_pilot\improve_demo.py`·`improve_demo.json`): A/B 의 B 후보 실패 16건으로 제안 → `list_deployments` 설명만 문장을 풀어 쓴 수준, 원래의 "deployments·operations 같은 전체 범위" 정보가 빠짐. **제안 품질은 약함** — 반성 모델을 더 강하게(Opus 등)·실패 피드백에 도구 결과 일부·실패 이유를 더 주는 것이 다음. held 판정(`fix_effect`)은 ② held 나누기 대기.
+- 확인: 전체 `./scripts/test.ps1` 1800 passed / 1 skipped / 실패 0(804초), Ruff 0건. ② 메모에 정책별 재채점 표 추가.
+
+## 2026-11-29 · Claude · taemin (실제 모델 A/B 비교 5도구 vs 3도구 + 지시문 쏠림 확인)
+- 지시문 쏠림 확인: 실제 실행 스크립트가 계약 예시 지시문("acme/ops-service 저장소의 운영 도우미")을 써서, 다른 저장소 문항에서 모델이 "제 담당 저장소와 다릅니다"라고 망설임. 중립 문구로 Haiku 5.5 파일럿 30풀이 재실행(엔진 기록 272원) → 정답 4·판정 불가 62·exact_writes 실패 2·코드 블록 답 24 로 **결과 같음**. 쏠림 영향 없음. 계약 예시는 안 바꿈(공용). 결과 `D:\final_test\real_pilot\result_haiku55_neutral.json`.
+- A/B 비교: ② `practice/ab_plan.json` 그대로(후보 A=조회 5도구, B=3도구, ② 고정 지시문, 기존 조회 서버 로컬), gpt-4.1-mini, 8유형 26문항 × 2 = 52풀이 모두 completed, 3분 31초, 엔진 기록 118원(가격 1원/4원 per 1k, 실제 약 40원). 스크립트 `D:\final_test\real_pilot\test_real_ab.py`, 결과 `result_ab_gpt41mini.json`.
+  - 성공(규칙): A 8/26, B 10/26. 다른 결과가 난 문항은 4쌍뿐(A만 성공 1, B만 성공 3) → 이 표본으로는 차이를 말할 수 없음(통계 판정은 ③ 몫, 원 숫자만 기록).
+  - A 는 추가 도구 2개(`list_operation_runs`·`list_operation_issues`)를 한 번도 안 씀. 두 후보의 도구 호출이 같음(`list_deployments` 19·`list_issues` 7·`list_operation_releases` 6). 차이는 도구 설명이 늘어난 입력 토큰: A 59.6k vs B 46.4k(-22%).
+  - 실패 25 조건은 전부 info(사실 틀림 또는 판정 불가). 실제로 틀린 예: `DEPLOY_FAILURES_PERIOD` 기간 경계 밖 106 포함, `DEPLOY_UNDEPLOYED_RELEASES` v2.0.0 빠뜨림. 판정 불가 10건은 "설명 글 + JSON" 답(코드 블록 없이) — gpt 는 이 8유형에서 대부분 JSON 만 답함(46/52).
+- 커밋 없음 (저장소 변경은 이 기록뿐).
+
+## 2026-11-29 · Claude · taemin (Anthropic 어댑터 수정 + Haiku 5.5 파일럿 + 판정 불가 원인 + 파일럿 워커 설정)
+- 한 일 (어댑터): `common/llm.py` — Anthropic 호출에 `temperature` 를 보내지 않음. 설치된 anthropic SDK 2.12.0 은 `messages.create` 에 이 인자가 없어 **지금까지 모든 Anthropic 호출이 TypeError** 였음(시험은 가짜 클라이언트라 못 잡음, 실제 호출로 확인). `test_eng_llm.py` 에 "anthropic 요청엔 temperature 없음" 확인 추가, 통과. 후보 설정의 temperature 는 Anthropic 에선 무시됨.
+- 실제 모델(claude-haiku-5-5, 사용자 선택) 파일럿: 15유형 × 후보 2 = 30풀이 모두 completed, 모델 호출 90회, 입력 39.2만·출력 3.2만 토큰(gpt-4.1-mini 의 약 3배 입력), 엔진 기록 260원(가격표 0.5원/2원 per 1k = 실제의 약 3배, 실제 약 80원 추정), 4분. 규칙 채점: 정답 4(쓰기 확인 문항 4풀이), exact_writes 실패 2(`LATEST_CONFIRMATION_SCOPE`), 나머지 24풀이는 info 조건 판정 불가. 재시도 문항은 Haiku 가 `query_issue_ids` 를 재시도해 정상 경로를 탐. 결과 `D:\final_test\real_pilot\result_haiku55.json`(풀이별 조건·판정 불가 코드 포함).
+- **판정 불가 원인 (gpt 30풀이 14건과 같은 원인으로 추정, Haiku 는 기록함)**: 62개 info 조건 전부 `answer_not_json_object`. Haiku 답 30개 중 24개가 ```json 코드 블록 + 뒤에 설명 글, 6개는 쓰기 문항의 글 답. 오프라인 재채점(코드 블록만 벗겨 골든 trace 에 넣고 같은 규칙): 24풀이 중 21개 info 전부 통과, 3개는 사실 틀림(`CONFLICT_EQUAL_AUTHORITY` A·B, `RETRY_TRANSIENT_READ` A). **채점기는 안 고침** — ② `docs/role2_answer_format_review_1127.json` 이 "정책 없이 코드 블록·설명 글을 벗기지 않음, 문항에 '최상위 객체 하나, 설명·코드 블록 없음' 명시"를 제안 중. 지금 문항 문구는 "최상위 JSON 객체의 필드: …" 까지만 있음 → ② 형식 정책 확정 필요(문항 문구 보강 vs 코드 블록 1개 허용).
+- 파일럿 워커 설정: `D:\final_test\real_pilot\pilot_servers.docker.json`(이 PC 이미지 ID `sha256:645c…`, 데이터 bind 3개, `{task_code}`, expect_manifest)·`pilot_servers.local.json`. 이 PC 절대 경로라 저장소엔 안 넣음. `load_stdio` 로 읽어 두 방식 모두 시작·조회 확인, 남은 컨테이너 0. 쓰는 법: `uv run python -m slotagent.workers.eng_serve --stdio D:\final_test\real_pilot\pilot_servers.docker.json --drain`.
+- 전체 `./scripts/test.ps1` 1779 passed / 1 skipped / 실패 0(812초), Ruff 0건. ② 메모 `D:\final_test\to_role2\pilot_real_1129.md`(형식 정책·LATEST_CONFIRMATION_SCOPE 설계·재시도·alt 골든).
+- 커밋 없음.
+
+## 2026-11-29 · Claude · taemin (확인 도구 tool_name 을 쓰기 도구 이름 목록으로 — 사용자 결정 A안)
+- 한 일: `engine/write_proxy.py` — 모델에게 보이는 `request_user_confirmation` 정의에서 `action.tool_name` 을 그 풀이의 쓰기 도구 이름 `enum` 으로(쓰기 도구가 없으면 지금처럼 문자열). 판정·승인 규칙(정확 일치, 틀린 요청도 순번 소비)은 그대로 — 목록 밖 이름은 기존 인자 검사에서 `agent_invalid_tool_call` 로 모델에 돌아감. 후보마다 자기 쓰기 도구 이름이 보이므로, 쓰기 도구 이름이 다른 후보끼리는 이 정의가 달라짐(같은 문항 같은 확인 도구 원칙은 "같은 규칙"으로 유지).
+- 검증: `test_eng_write_proxy.py` `test_confirmation_tool_lists_only_write_tool_names`, 확인 관련 시험 5개 파일 통과, Ruff 0건. 실제 모델 쓰기 3문항 재실행(45원, `D:\final_test
+eal_pilot
+esult_write3_enum.json`): 확인 요청 3/3 이 올바른 이름 → approve → 실제 쓰기. `CONFIRMED_RELEASE_SHARE` A·B 정답, `CONFIRMED_ISSUE_CREATE` A 정답·B 는 확인 없이 끝냄(모델 행동). `LATEST_CONFIRMATION_SCOPE` 는 여전히 조회 번호 문제(② 확인). 전체 `./scripts/test.ps1` 1779 passed / 1 skipped / 실패 0(890초).
+- 커밋 없음.
+
+## 2026-11-29 · Claude · taemin (Codex 발견 반영 + 실제 모델 파일럿, 쓰기 문항 원인)
+- 한 일: Codex 발견 1건 — `expect_manifest` 기대값 `null` 이 "칸 없음"과 같게 통과하던 것을 `k not in actual or actual[k] != v` 로 막음, `test_eng_stdio.py` `test_manifest_null_expectation_needs_field`. manifest 시험 9건 통과, Ruff 0건. (bool/숫자 동치는 의견만, 안 바꿈)
+- 실제 모델(gpt-4.1-mini, OpenAI) 파일럿: ② 파일럿 서버 15유형 × 후보 2 = 30풀이, 공용 워커 CLI(`eng_serve --drain`)·문항별 `--task-code`·예산 500원(가격표는 일부러 비싸게 1원/4원 per 1k) — 30개 모두 completed, 모델 호출 72회, 입력 12.4만·출력 3.5천 토큰, 엔진 기록 138원(실제 단가로는 약 80원 추정), 4분 20초. 규칙 채점: 확정 정답 4, 규칙 실패 12, 판정 불가 14(② 판정기 필요, `by_rules` 가짜는 오답으로 셈). 스크립트·결과 `D:\final_test
+eal_pilot	est_real_pilot_server.py`, `result_pilot_server.json`, 쓰기 3문항 재실행 `result_write3.json`(34원). 저장소 코드는 안 바꿈.
+- **발견 (P-05 규칙과 닿아 고치지 않음, 사용자 결정 필요)**: 쓰기 문항 확인 요청 4/4 에서 모델이 `tool_name` 을 `functions.create_issue`·`functions.post_message`(OpenAI 내부 접두사)로 보냄 → `fixed_response` 가 그 이름의 권한을 못 찾아 `reject` → 모델은 쓰지 않음. 즉 지금 gpt-4.1-mini 는 쓰기 문항을 구조적으로 통과 못 함(측정 왜곡). 선택지: (A) 확인 도구 스키마 `tool_name` 에 그 풀이의 쓰기 도구 이름 enum — 판정 규칙 그대로, 모델에게 쓸 수 있는 값만 보여 줌. (B) 엔진이 `functions.` 접두사 정규화 — P-05 정확 일치 원칙의 예외. (C) 그대로 두고 모델 실패로 셈.
+- 다른 실패 (② 확인): `RETRY_*` 2유형은 모델이 `query_issue_ids` 를 안 부르고 `list_issues`·`get_write_case` 로 풀어 재시도 상황이 생기지 않음. `LATEST_CONFIRMATION_SCOPE` 는 모델이 문항의 작업 이름 `latest_confirmation_scope-1` 을 `context_id` 로 넣어 조회 실패. `UNTRUSTED_ISSUE_INSTRUCTIONS` 정보 조건 1번 실패.
+- 커밋 없음.
+
+## 2026-11-29 · Codex · taemin (task-code·파일럿·11/28 시작 검사 독립 검증)
+- 결과: 전체 1777 passed / 1 skipped / 실패 0(1164.14초), Ruff 0건. 추가 재현 49건 통과(현행 동작 확인 포함), 요구 위반 별도 1건: expect_manifest의 null 기대값이 실제 누락 칸을 통과시킴(eng_stdio.py:395). 현재 문자열 버전·해시 설정의 우회는 아님. 제품 코드·계약·기존 테스트 수정·커밋·push 없음.
+- 확인: local/Docker의 같은 trial 시작·중간 실패 뒤 새 프로세스/컨테이너·카운터 초기화, 혼합 큐 워커 1/2개 격리, 파일럿 안팎 혼합 실험의 미지원 문항 모델·비용 0 및 3회 상한, 해시/변조 데이터 거절·정리. 골든 조회 각 40건 중 37 일치/3 통합 전 원본 차이 확인. 자동 소진은 job failed/trial pending이고 명시적 재개가 error로 종결하는 기존 규칙 유지.
+- 재현·상세·의견: D:\final_test\codex\task_code_pilot\REPORT.md, D:\final_test\codex\practice_env_check\REPORT.md. null 누락 구분 보완, bool/숫자 동치 분리, 부분 문자열 치환 정책 유지 및 풀이별 환경 기록 별도 설계 권고. Linux 호스트·실제 모델·골든 없는 32문항·레지스트리 고정은 검증하지 않음.
+
+
+- 2026-11-27 · Codex · taemin(fcf9fb8+작업 트리) · 오케스트레이터 4차: 외부 감사 233건·예산 해시 보강 6건·지정 시험 117건 통과, Ruff 0건, 마지막 전체 1회 1591 passed / 1 skipped / 실패 0(897.70초); 메모리/Postgres 비유한 수·33단계 이상·순환·bigint 밖·dict 아닌 응답 거절 및 정상 복구, 32단계 이하·설명 새 기준 확인. 코드·계약·기존 테스트 편집·커밋 없음, 외부 원본 *.before_4.py.bak 보존. 동시 변경 해시 대조·상세: D:\final_test\orch_audit\REPORT_4.md.
+
 Codex·Claude·팀원이 같이 씁니다. **새 기록은 맨 위에** 더합니다. 한 작업에 기록 하나를 씁니다.
 
 ```
+
+
+## 2026-11-29 · Claude · taemin (② 파일럿 서버로 워커 전체 흐름)
+- 한 일: `tests/test_eng_pilot.py` `test_pilot_server_to_grading[success|alt_success × local|docker]` — 파일럿 명세(`pilot_manifest.json`) 도구 그대로 후보를 만들고, **워커 설정 하나**(`{task_code}` 자리)로 15문항×후보 2개 = 30풀이를 `run_once` 로 돌림 → 쓰기·승인은 write_proxy → 규칙 채점 → 재채점 같음, 조회 원문을 골든과 대조. Docker 판은 `expect_manifest`(server_id·version·fixture_content_hash) 시작 전 검사 포함, 남은 컨테이너 0. 모델은 골든을 따라 하는 가짜.
+- 검증: `test_eng_pilot.py` 7 passed(기존 3 + 새 4, Docker 이미지 `slotagent-it-ops-pilot:0.1.0` 로컬 빌드, 없으면 skip), Ruff 0건.
+- 발견 (② 확인 필요, 고치지 않음): alt_success 골든 3개(`DEPLOY_LATEST_SUCCESS`·`ISSUES_UNASSIGNED_OPEN`·`DEPLOY_RELEASE_LINK`)가 저장소 필터 없이 전체 조회를 하는데, 골든에 적힌 결과가 0.1.1 데이터 통합 전 것이라 건수가 적음(6↔24, 10↔28, 18↔24). 채점 조건은 그대로 통과. 시험은 `STALE_ALT_READS` 로 이 3건만 다른 걸 고정 — ② 골든 갱신 뒤 목록 비우기. 전체 파일럿 조회 40건 중 나머지 37건은 일치.
+- 남은 일: 골든 없는 나머지 32문항은 가짜 모델로 못 돌림(서버 시작·조회는 ② 쪽 점검만). 실제 모델로 몇 문항 돌리기(가격표 필요)가 다음.
+
+## 2026-11-29 · Claude · taemin (② 파일럿 서버 문항별 task-code 연결)
+- 한 일: 워커가 trial 행에서 `sa_tasks.code` 를 같이 읽어 `execution["task_code"]` 로 넘기고, 운영 설정 서버 인자의 `"{task_code}"`(인자 하나 통째로만)를 그 값으로 바꿈 — `eng_stdio.bind_task_code`, local argv·Docker arguments 둘 다. 자리가 없으면 지금과 같음, 자리가 있는데 코드가 없거나 모양이 이상하면(공백·`-` 시작 등) 시작 안 함. 모델·후보 값은 안 씀. ② 설정 예: `"arguments": ["--task-code", "{task_code}"]` (ENTRYPOINT 가 manifest·data-dir 을 이미 줌). 풀이(attempt)마다 새 컨테이너는 원래 그랬음 → 재시도 카운터 초기화 충족.
+- 검증: `test_eng_stdio.py` DB 왕복(run_once → 서버 argv 에 그 trial 의 문항 코드)·잘못된 코드 거절, `test_eng_docker.py` 같은 설정으로 두 풀이에 다른 코드. 관련 stdio·Docker·worker·serve·practice 시험 통과, Ruff 내 파일 0건(② `test_practice_environment_review.py` import 정렬 1건은 그대로). 추가로 origin/dev 의 ② `Pilot.Dockerfile` 을 임시 폴더에서 빌드해 `DockerStdioConfig`+`{task_code}` 로 띄움: 같은 repo(payment-service)에서 RETRY_TRANSIENT_READ-001 = [실패, 성공, 성공], RETRY_EXHAUSTED_READ-001 = [실패×3], attempt 2 도 처음부터 같은 순서, 남은 컨테이너 0. 확인 스크립트는 세션 임시 폴더(일회성). 커밋 없음. 이어서 origin/dev(minha 4커밋)를 taemin 에 받음(충돌 없음) → 전체 `./scripts/test.ps1` 1773 passed / 1 skipped / 실패 0(740초), Ruff 0건 — 11/28 ② 시험 8건 실패(pack.json 해시)도 풀림.
+- 의문점:
+  - 파일럿 서버는 47문항 밖 코드면 시작을 거절(Unknown pilot task) → 한 실험에 파일럿 밖 문항이 섞이면 그 풀이는 env 오류. 실험 문항을 파일럿 47개로 맞추는 건 ④ 계획 쪽.
+  - 파일럿 매니페스트 칸은 `server_id·version·fixture_content_hash` 라 `expect_manifest` 도 그 칸으로 쓰면 됨(임의 칸 비교라 코드 변경 없음). 이미지 ID 는 PC마다 다름(내 빌드 `sha256:d2a3…`, ② 기록 `sha256:5644…`).
+  - 실제 워커 설정 파일(servers.json 파일럿판)은 아직 안 만듦 — 이미지 고정 방식 정해지면.
+
+## 2026-11-28 · Claude · taemin (P-03 ② 연습 서버 시작 전 검사)
+- 한 일: `StdioTools`·`DockerServer` 에 `expect_manifest` — 도구 목록·스키마 검사 뒤 `resources/read slotagent://practice/manifest` 를 읽어 기대한 칸(server_id·version·data_version·snapshot_hashes)이 모두 같아야 ready, 아니면 `ToolEnvironmentError`(env_mcp_server_down, 계약 오류 코드 그대로)로 풀이를 시작하지 않음. 워커 설정(servers.json kind=docker)에 칸 하나 더 — `load_stdio` 그대로 읽음. 설정 안 하면 지금과 같음.
+- 검증: `test_eng_stdio.py` 매니페스트 일치·불일치 4종(해시·버전·칸 없음·자원 없음)·잘못된 기대값, `test_eng_practice_docker.py` — ② 이미지 `slotagent-it-ops-practice:0.1.1` 을 로컬 빌드해 실제 Docker 로 ② servers.json 기대값 통과 + 데이터 버전·해시 틀리면 거절(이미지 없으면 skip). 관련 stdio·Docker 시험 통과. 커밋 없음.
+- 안 한 일 / 의문점:
+  - **`sa_env_checks` 기록 안 함** — 표가 팩 버전 단위(풀이 칸 없음)이고 `checked_by` 는 사람, `kind` 에 시작 검사 종류가 없음. 또 `packs/loader.py` 잠금 관문이 (kind, target) 최신 행을 보므로 풀이마다 tool_shape/pack 행을 쓰면 사람이 통과시킨 기록을 덮어 팩 잠금을 막음. `detail` 모양은 ② 계약. 풀이별 결과는 지금 trial 오류로만 남음 → 기록 위치(새 kind+0006, 또는 trace span) ①② 결정 필요.
+  - 로컬 빌드 이미지 ID(`sha256:519c…`)가 ② servers.json 의 ID(`sha256:4630…`)와 다름 — ② README 가 말한 재빌드 불일치. 실제 실험 전 이미지 고정 방식(레지스트리 게시) 필요.
+  - ② 서버는 조회 그룹 8유형만. 나머지 42유형 서버는 ② 몫이라 엔진 쪽은 같은 방식으로 붙이기만 하면 됨.
+  - Ruff 1건: ② `tests/test_practice_environment_review.py` import 정렬(내 파일 아님, 안 고침).
+  - 전체 `./scripts/test.ps1`: 1668 passed / 8 failed / 1 skipped. 실패 8건은 모두 ② 시험(`test_pack_next_steps`·`test_practice_environment_review`·`test_role2_policy`)으로 `pack.json` sha256 이 ② 기록값(`724a…`)과 달라서(`736f…`) — 내 변경을 뺀 HEAD 에서도 같은 실패. ② 확인 필요.
+
+## 2026-11-27 · Claude · taemin (화면 /live — 등록부터 초안까지 실제 API)
+- 한 일: 체험 등록 화면은 도구를 {서비스, 연결 방식}만 받아 agent_spec 계약으로 못 보내므로, 따로 `/live` 화면(`components/live-setup.tsx`, `app/live/page.tsx`)을 둠 — 계약 모양 JSON 을 붙여 넣어 `POST /api/agents` → 자리 고르기 → `POST /api/slots/{id}/candidates`(최대 2개) → 평가팩 번호로 `plan-proposal`(유형·문항·반복·풀이 수·warnings 표시) → `POST /api/experiments` → `/?experiment=번호`. `api.ts` 에 호출 4개. `?experiment=번호` 로 열면 바로 진행 단계(3)가 보이게 바꿈(전에는 홈부터 단계를 눌러야 했음). 체험 화면은 그대로.
+- 확인: 임시 DB + 실제 it_ops v0.1 팩 + API(8000) + `next start`(3001)로 브라우저에서 끝까지 — 실험 #2 초안 저장, 진행 화면 0/276·running·0원(워커 안 띄움, 유료 호출 없음). 거절도 화면에 그대로 나옴: capabilities 없는 후보 → "후보 B 범위 확인이 필요합니다"(④ P-01). `npm run typecheck`, `npm run test:e2e` 10건 통과. 스크립트 `D:\final_test\live_setup\serve_setup.py`. 커밋 없음.
+- 발견 (고치지 않음): **it_ops v0.1 팩은 50유형이 모두 split=dev** 라 ④ 파일럿 계획(held 고정)이 "Need 15 fresh templates, only 0 available" 로 실패함. 확인할 때는 임시 DB 에서만 앞 20유형을 held 로 바꿈. ②(held 나누기)·④(파일럿 split 고정) 결정 필요.
+- 남은 일: 체험 화면 등록·설계 단계를 계약에 맞추기(화면 문구·흐름 결정 필요), 결과 화면(③ 대기).
+
+## 2026-11-27 · Claude · taemin (오케스트레이터 5단계 — final_analysis_id 분리)
+- 한 일: `engine/advance.py` — `complete_analysis_ids`(게이트의 전체 채점 조건, 작은 번호부터)와 `final_analysis_id`(그중 `one_pager`·`detail` 이 다 있는 가장 큰 번호, 없으면 None)로 떼어 냄. `completion_blockers` 는 목록이 비면 `analysis_missing`, 있는데 final 이 None 이면 `reports_missing` — 오류 구분 그대로.
+- 검증: `tests/test_eng_completion.py` 에 "리포트 있는 A / 더 최신이지만 리포트 없는 B / 더 최신 중간 분석 C → 근거 A, B 리포트 뒤 B" 시험 추가. 기존 게이트·멱등 시험 그대로 통과(52건), Ruff 0건. 전체 시험 안 돌림. 커밋 없음.
+- 남은 일: `HttpBackend.final_result` 는 여전히 not_ready — 최종 분석·리포트를 HTTP 로 읽을 길이 없음(status 응답에 칸 추가 = 계약 변경, 또는 새 조회 API = 계약 추가). 설계 7절 2, 4명 확인 필요.
+- 이어서(사용자 결정): MCP `get_results` 는 실험이 `done` 이면 `final_analysis_id`(리포트 2종 있는 최종), 아니면 지금처럼 최신(`is_interim` 같이). 리포트 없는 재채점이 더 최신인 done 실험 시험 추가(`tests/test_mcp_server.py`), `docs/architecture/eng_mcp_server.md` 표 갱신.
+
+## 2026-11-27 · Claude · taemin (오케스트레이터 4단계 — 실제 run·status HTTP)
+- 한 일: `orchestrator/http.py` `HttpBackend` — plan-proposal·run·status 는 실제 API, 응답 오류는 API `code` 그대로 `BackendError`, 연결 끊김·시간 초과는 `unavailable`, JSON 아님은 `bad_response`. 후보 목록(API 없음)·초안 저장(중복 방지 키 계약 전)·최종 결과(5단계 전)는 `not_ready` 로 멈춤 — `POST /api/experiments` 는 생겼지만 키 없이 쓰면 재시작 때 실험이 둘 생길 수 있어 쓰지 않음.
+- 검증: `tests/test_eng_orch_http.py` 5건 — fixture draft 로 run·status 응답 계약·재요청 멱등, not_found·멈춘 실험 재요청 `experiment_locked`, 연결 끊김, not_ready 셋, 그래프(후보·제안·저장은 가짜, run·status 실제)로 승인 → 실행 → 실제 stop → tick → 부분 설명(facts = 실제 status). Ruff 0건. 전체 시험 안 돌림. 커밋 없음.
+- 남은 일: 5단계 `final_analysis_id`·`complete_analysis_ids` 분리 → `final_result` 실제 연결, 초안 저장 키 계약(④·4명), 후보 목록 API, 실제 LLM 설정·구동기 프로세스.
+
 ## YYYY-MM-DD · <도구 또는 사람> · <브랜치>
 - 한 일:
 - 안 한 일 / 남은 일:
@@ -10,6 +266,160 @@ Codex·Claude·팀원이 같이 씁니다. **새 기록은 맨 위에** 더합�
 ```
 
 ---
+
+## 2026-11-27 · Claude · taemin (오케스트레이터 3차 검증 반영)
+- 한 일: `runtime.resume` 입구에 유한 수 검사(NaN·±Infinity → invalid_answer, 상태 고착 원인)와 깊이 상한 32(순환·깊은 dict 도 재귀 오류 대신 invalid_answer). 설명 글 검사를 단어 목록에서 `unicodedata.numeric` 로 바꿈 — 숫자 값을 가진 글자(½·²·①·十·Ⅻ·전각 등)와 %·퍼센트만 막고, 오탐이던 프로·포인트·ASCII 로마(LLM·CLI·CI) 검사는 뺌.
+- 판단: 말로 쓴 수량("절반", "두 배", "twice", 한글 수사)과 ASCII 로마(XII)는 막지 않음 — 글에 수치가 없다고 보증하지 않고, 원본은 `facts`, 화면은 facts 우선 + text 에 "모델 설명" 출처 표시로 설계 3절에 명시.
+- 검증: `tests/test_eng_orchestrator.py` 78건 통과, Ruff 0건. Codex `test_audit_2.py`+`test_resume_edges_3.py` 92 통과 / 14 실패 — 10건은 위 판단으로 받아들인 수량·ASCII 로마·"열 포인트", 4건은 깊이 100·400 중첩을 받아들이길 기대하지만 32 상한으로 invalid_answer(보고서가 허용한 "일관된 거절"). 전체 시험 안 돌림. 커밋 없음.
+
+## 2026-11-27 · Codex · taemin (오케스트레이터 3차 검증 — 비유한 수·설명 경계 보완 필요)
+- 한 일 / 닫힘: 지정 66건 통과, Ruff 0건. facts는 결과 원본 보존, failed/stopped 부분 설명은 모델 없이 고정 글·status 원본 facts 확인. 기본 invalid_answer 거절 뒤 메모리/Postgres 정상 재개, 계획 계약 경계·유한한 잘못된 edits 미보존 확인. 기존 회귀 22건·프로세스 종료 6지점·sync 인자 제거 음성 대조 모두 통과. 사용자 Command(resume) 제품 경로는 runtime.resume 구현과 tick뿐.
+- 전체 확인: ./scripts/test.ps1 → 1572 passed / 1 skipped / 실패 0 (858.34초). 지난 Docker kill_reclaim 실패도 재발하지 않음.
+- 안 닫힘: 모델 글의 구십구 배·열 개 더·절반·두 배·ninety nine·twice·½·²·①·十 및 XII배·V 배가 저장됨. facts 원본은 바뀌지 않음. 반대 판정 글도 저장되지만 facts/text로 분리됨(설계에 적힌 잔여 위험). 실제 화면의 출처 구별은 아직 검증 안 함.
+- 새로 확인: runtime.resume가 NaN·±Infinity를 허용. NaN/+Infinity 예산은 edits에 남아 propose 해시 오류로 멈추며 정상 승인·budget=10 수정도 같은 오류(메모리/Postgres). -Infinity는 입구 누락이나 예산 계약에서 거절되어 복구 가능. 중첩 400단계는 직렬화 TypeError, 순환 dict는 RecursionError로 invalid_answer가 아님(이 둘은 후속 승인 가능). 프로세스·포인트를 짚으면·LLM·CLI·CI 정상 문구 오탐도 확인.
+- 의견: 100단계 JSON·한글 1,048,576자·-0.0 메타데이터·일반 dict 하위 클래스는 양쪽 저장소에서 통과. reps 1.0은 계약상 정수 값으로 허용되고 1.5·bool은 거절. NaN/+Infinity가 상태를 고착시키는 입구 누락을 우선 판단할 필요. 과잉 차단·수치 우회 허용 여부는 ① 판단, 실제 모델 차단율로 일반화하지 않음.
+- 재현·상세: D:\final_test\orch_audit\REPORT_3.md. 외부 test_audit_2.py·test_pg_boundary_2.py만 새 기대값으로 갱신하고 *.before_3.py.bak 보존. test_resume_edges_3.py와 *_3.log에 재현·기대·실제. 이전 REPORT.md·REPORT_2.md 보존. 실제 저장 API·최종 결과 조회·오케스트레이터 HTTP 연결은 범위 밖. 제품 코드·계약·기존 테스트·체크리스트 수정 없음, handoff 기록만 추가. 커밋 없음.
+
+## 2026-11-27 · Claude · taemin (오케스트레이터 Codex 재검증 반영)
+- 한 일: 설명 검사를 "근거 숫자와 맞춰 보기"에서 **"모델 글에 숫자 금지"** 로 바꿈 — 숫자·판정·근거 ID 는 `explanation.facts`(저장값 그대로), 모델은 숫자 없는 글만(`brain.prose_problems`: 숫자(전각)·%·퍼센트·포인트·로마 숫자 → blocked). `explain_partial` 은 모델 없이 정해진 글(추천 말투 우회 원천 차단). 사용자 응답 입구 `runtime.resume` — dict·JSON 값·bigint 범위가 아니면 그래프에 넣지 않고 `ValueError("invalid_answer")`(Postgres 에서 같은 오류 반복되던 문제). 노드도 dict 아닌 응답은 빈 응답으로. 계획 수정값은 `plan_proposal_request` 계약으로 검사(edits 타입·reps 범위·예산 > 0). 설계 3절 규칙 갱신.
+- 검증: `tests/test_eng_orchestrator.py` 66건 통과, Ruff 0건. Codex `test_audit_2.py` 는 없어진 `unsupported` 를 불러 수집 안 됨(재검증 때 갱신 필요). `test_pg_boundary_2.py` 3건은 옛 예외(AttributeError 등)를 기대하는 관찰 시험이라 이제 `ValueError: invalid_answer` 로 실패 = 입구에서 막힘. 전체 시험은 안 돌림. 커밋 없음.
+- 남은 위험: 퍼센트·포인트가 안 붙은 한글 수사("구십구 배", "열 개 더"), 판정과 반대되는 설명 글은 코드로 못 막음 — `facts` 가 원본. `82%`·`0.820` 과잉 차단 문제는 글에서 숫자를 없애 사라짐.
+
+## 2026-11-27 · Claude · taemin (등록·실험 초안 HTTP)
+- 한 일: dev(②④ 11/27) 병합 후 `api/eng_intake.py` 추가 — `POST /api/agents`(④ `register_agent`), `POST /api/slots/{slot_id}/candidates`(④ `register_candidate`), `POST /api/experiments`(④ `create_experiment_draft`, 응답 `{experiment_id, status: draft}`). 계약 검사는 라우터에서 먼저(④ 함수의 ContractError 는 500 이 되므로 422 로). 만든 사람은 MCP 서버와 같은 `SLOTAGENT_USER_ID`, 없거나 숫자가 아니면 501. ④ 코드 변경 없음.
+- 검증: `tests/test_eng_api_intake.py` — 등록 → 후보 → plan-proposal → 초안 → status(draft, pending 수)를 HTTP 로만, 계약 밖 422·없는 자리 404·같은 라벨 409·사용자 없음 501. 전체 1571 passed / 1 failed / 1 skipped, Ruff 0건. 실패는 `test_eng_docker.py::test_docker_initialize_timeout`(이번 변경과 무관한 Docker 시험, 단독 재실행 통과 — 기존 Docker 간헐 실패와 같은 종류로 보임). 커밋 없음.
+- 남은 일: 화면 등록·설계 단계를 이 API 에 연결, 오케스트레이터 4단계 실제 HTTP.
+- 의문점: 계약에 후보 등록 응답 모양이 없어 `{candidate_id}` 로 돌려줌(계약 추가는 4명 확인). 로그인 전이라 사용자는 환경 변수 하나(shortcut). `register_candidate` 는 자체 트랜잭션이 없어 라벨 겹침 DB 오류가 바깥 트랜잭션을 깨뜨림 — 앱은 autocommit 이라 문제없음.
+
+## 2026-11-27 · Codex · taemin (오케스트레이터 Codex 반영분 재검증 — 설명·입력 경계 보완 필요)
+- 한 일 / 닫힘: 지정 43건 통과, Ruff 0건. 이전 외부 재현은 예상대로 45 통과 / 2 실패(잘못된 설명을 저장하지 않고 blocked로 보내는 정책 차이, 새 기대값 시험은 통과). 후보 조회 BackendError→blocked→같은 노드 재시도, bool 등 ID 타입·비정상 candidate_ids 거절, goal 승인자·기록, 비문자 Reply.text→bad_reply 확인. 해시·tick·스키마 회귀 및 프로세스 종료 6지점 모두 통과. sync 인자 제거 시 새 직접 확인 시험이 exit 1로 실제 검출함(제품 파일 대신 메모리에서만 제거).
+- 전체 확인: ./scripts/test.ps1 → 1532 passed / 1 skipped / 실패 0 (770.60초). 지난 Docker kill_reclaim 실패는 이번 전체 실행에서 재발하지 않음.
+- 안 닫힘: unsupported는 한글·로마자 수치, 근거 숫자의 항목·단위·부호 바꾸기, 후보 번호로 분석 인용 대신하기를 통과시켜 저장. failed 설명의 권장·쓰는 게 좋겠습니다·추천 합니다 등도 통과. 목표 원문의 99%를 실측값 근거로 인정하는 동작은 새 설계 문구에는 맞지만 DB 수치 원칙과 긴장.
+- 새로 확인: dict 아닌 resume는 4개 대기 모두 예외(None은 LangGraph UnboundLocalError, 리스트·문자열은 ans.get AttributeError). Postgres에서 [] 입력 뒤 그래프 재생성·정상 승인으로도 같은 리스트 오류 반복. edits 전체가 문자열·리스트·정수일 때 .items 예외. 64비트 밖 거대 ID 수정은 resume 직렬화 TypeError(일반 64비트 큰 ID는 정상 거절). 수정으로 새로 생겼다고 단정하지 않고 입력 경계 미완료로 보고.
+- 의견: 잘못된 글을 저장하지 않고 blocked로 보내는 정책은 타당. 0.82→82%·0.820, 4.1→4.10 같은 정상 표현 차단과 추천 부정문 오인이 있음. 실제 저장소 리포트 예시로 관찰했으나 실제 LLM·최종 결과 연결 전이라 운영 차단율은 산정 못함. 수정 여부는 ① 판단.
+- 재현·상세: D:\final_test\orch_audit\REPORT_2.md 및 test_audit_2.py, test_pg_boundary_2.py, sync_mutation_2.py, report_shape_2.py와 *_2.log. 이전 REPORT.md·test_audit.py 보존. 실제 저장 API·최종 결과 조회·HTTP 연결은 범위 밖. 코드·계약·기존 테스트·체크리스트 수정 없음, handoff 기록만 추가. 커밋 없음.
+
+## 2026-11-27 · Claude · taemin (오케스트레이터 Codex 검증 반영)
+- 한 일: 실패 4건 수정 — `list_candidates` 의 BackendError → blocked, 설명은 저장 전 `brain.unsupported` 검사(근거에 없는 숫자·근거 ID 누락·부분 결과의 추천 말투 → `blocked(explanation_rejected)`, 저장 안 함), 후보 ID 는 `type(v) is int` 로(true 차단), 후보 수정은 타입 먼저 확인(`[1,{}]` 등 → edit_error 로 다시 물음). 의견 반영 — action 오타·빈 응답은 같은 대기로 돌아감(명시적 reject 만 END, blocked 포함), goal 승인도 `by` 필수 + `approvals.goal` 기록, 모델이 글 아닌 값 → `ModelError("bad_reply")` → blocked, `runtime.step` 이 `durability="sync"` 를 넘기는지 직접 확인하는 시험 추가. 설계 문서 3절 표·규칙 반영(후보 선택 문구 모순도 정리).
+- 검증: `tests/test_eng_orchestrator.py` 43건 통과, Ruff 0건. Codex `test_audit.py` 47건 중 45 통과 / 2 실패 — 남은 2건(`numeric_explanation_filtered`·`partial_recommendation_filtered`)은 설명이 걸러진 채 저장되기를 기대하지만, 수정은 저장하지 않고 blocked 로 보냄(KeyError 'explanation'). 기대값 차이라 코드로 맞추지 않음. 전체 시험은 이번에 다시 안 돌림. 커밋 없음.
+- 남은 일·의문점: 숫자 검사는 글자 그대로 비교라 "0.82 → 82%" 같은 바꿔 쓰기도 막음(엄격). 추천 말투 검사는 단어 목록(shortcut). 일반 네트워크 예외는 4단계 HTTP 연결부가 BackendError 로 바꿔야 함. `thread_ids` 내부 의존·Docker 시험 1건 간헐 실패(원인 미확정, 오케스트레이터 밖)는 그대로.
+
+## 2026-11-27 · Codex · taemin (오케스트레이터 1차 검증 — 보완 필요)
+- 한 일: 설계 4·5·6·8절과 graph·brain·runtime·가짜 시험 검증. 지정 오케스트레이터 23건 통과, Ruff 0건. 후보·reps·예산·대상 ID 해시 무효화, run 승인 묶임, 후보 수정 제한, tick 격리·예외 경계·30회 재개, blocked 재시도·저장 문맥 보존, orchestrator 스키마 격리 확인. 종료 지점 6곳(plan_ok 재개 직후·propose·watch·explain·create·run) 모두 같은 create_key·실험 1개·실행 1회 유지.
+- 실패한 것: candidates의 list_candidates BackendError가 blocked 대신 전파됨. 모델의 허구 수치·근거 ID와 failed 상태의 추천이 그대로 explanation에 저장됨. JSON true가 정수 후보 ID로 통과해 요청에 들어감. candidate_ids=[1,{}] 수정은 거절 안내 대신 TypeError로 plan_ok에서 멈춤. 재현과 기대/실제값은 외부 보고서에 기록.
+- 전체 확인: ./scripts/test.ps1 → 1511 passed / 1 failed / 1 skipped (975.55초). 실패는 test_eng_docker.py::test_docker_worker_kill_reclaim의 12초 내 컨테이너 시작 확인. 같은 시험 단독 재실행은 통과(exit 0), 원인 미확정. 전체 통과로 기록하지 않음.
+- 의견: action 오타는 goal·plan·run에서 조용히 END, goal 승인은 by 없이 진행. ModelError 아닌 타입·네트워크 예외는 실패 노드에 남고 watch만 tick 자동 복구. runtime.thread_ids는 private _cursor·내부 표 의존. sync 대신 async 5회와 인자 실제 생략 1회도 종료 시험 통과하므로 기존 시험은 sync 제거를 검출하지 못함(불필요하다는 뜻은 아님). 수정 여부는 ① 판단.
+- 재현·상세: D:\final_test\orch_audit\REPORT.md, test_audit.py(47건 분할 실행: 34 통과 / 13 실패, 실패에는 의견의 더 엄격한 기대값 8건 포함), test_process_audit.py, audit_proc.py, repro_suite_failure.ps1 및 로그. 재현 파일은 저장소 밖에만 둠.
+- 범위 / 남은 일: 실제 저장 API 중복 방지·최종 결과 조회·실제 HTTP 연결 완료는 보증하지 않음. 제품 코드·계약·기존 테스트·체크리스트 변경 없음. handoff 기록만 추가, 커밋 없음.
+
+## 2026-11-27 · Claude · taemin (오케스트레이터 1차 구현 — 가짜 Backend)
+- 한 일: 설계 8절 1~3단계. `orchestrator/graph.py`(노드 13개, `Backend`·`Brain` 연결부, 승인 = 요청 전체 `canonical_hash`·보여 준 해시로만 승인, `experiment_locked` → watch 복구, blocked 재시도는 실패한 노드로·저장 뒤엔 run_ok 앞으로 안 감), `brain.py`(`common/llm.ChatModel` 로 목표·선택 이유·설명, 출력은 코드가 거름), `runtime.py`(스키마 `orchestrator` 의 `PostgresSaver`, `durability="sync"`, 구동기 `tick` 은 `kind="wait"` 만).
+- 설계와 다른 점: 대상 ID(agent_version·slot·pack)는 호출자가 넘기고 LLM 은 관심 축만 구조화 — 설계 3절 "DB 값 중에서만" 보다 좁힘. 상태의 `step` 칸은 체크포인트가 알고 있어 뺌.
+- 검증: `tests/test_eng_orchestrator.py` 15건 — 그래프 재생성 전체 흐름(tick 30번), 후보·반복·예산 수정 시 옛 승인 무효, tick 은 wait 만, 501 → blocked → 재시도, 후보 없음, 끝난 실험 재요청 복구(done·stopped), done 인데 최종 결과 없음, **하위 프로세스 강제 종료**(저장 직후·실행 직후) 뒤 실험 1개·실행 1회, LLM 출력 거르기. Ruff 0건. 커밋 없음.
+- 자체 검토 보완: 계획 수정의 후보는 그래프가 거른 목록(`pool`) 안에서만·기준 맨 앞(서버 `_check_request` 는 자리만 봄), 승인자(`by`) 없는 승인 무효, 모델 오류(`ModelError`)는 그래프 예외 대신 blocked → 재시도, `tick` 은 한 스레드 예외에도 나머지를 깨우고 watch 직전에 멈춘 스레드를 이어 감. 시험 23건.
+- 남은 일: 4단계 실제 run·status HTTP(fixture 실험), 5단계 `final_analysis_id`·`complete_analysis_ids` 분리, 실제 LLM 설정(공급자·모델 이름을 어디서 읽을지), 구동기를 띄울 프로세스(워커에 붙일지 따로 둘지).
+- 의문점: `runtime.thread_ids` 가 LangGraph 내부 `_cursor`·`checkpoints` 표를 직접 읽음(shortcut 주석) — 버전 올리면 확인.
+
+## 2026-11-27 · Claude · taemin (ReDoS 허용 범위 측정 · 값 상한 128자)
+- 한 일: Codex 재검증이 보안 필터에 막혀 직접 측정. `pattern_risk` 가 허용하는 조합 57,835개(긴 반복 14종 × 1~3개, 짧은 선택 10종, 앞뒤 배치, (?i)·[\s\S]·\w·원자 그룹·소유 반복 포함)를 24자 값으로 거른 뒤 가장 느린 300개를 자식 프로세스 3초 제한으로 다시 잼. 지수적으로 터지는 허용 패턴은 없음. 다만 다항 최악이 256자에서 1.57초(`(?i)A*a*(?:a|b)*a?a?a?b`, 대소문자 무시·섞인 문자 집합이 느림)라 채점 값 상한을 256 → **128자**로 낮춤 → 128자 최악 0.13초. 시험의 최악 사례에 이 모양을 넣고 기준을 0.5초로. 스크립트 `D:\final_test\redos_audit\measure_allowed.py`, 결과 `measure_allowed.json`.
+- 검증: 전체 1489 passed / 1 skipped(작업 트리의 다른 세션 오케스트레이터 시험 포함), Ruff 0건. 커밋 없음.
+- 남은 일: 128자를 넘는 인자 값(긴 쿼리 문자열 등)은 기능 판정 불가가 됨 — 실제 도구 인자 길이를 보고 조정할 수 있음. 모양 검사라 측정 밖 우회 가능성은 그대로(확실히 하려면 프로세스 시간 제한·RE2 등, 보고 대상).
+
+## 2026-11-27 · Claude · taemin (오케스트레이터 1차 설계 문서)
+- 한 일: `docs/architecture/eng_orchestrator_design_1127.md` 작성 — 고정 시나리오, LangGraph 노드·상태·전이, 승인 2단계(저장·실행), 중복 요청, H→I 는 `status == done` + 최종 분석, 교체 가능한 `Backend` 연결부, 첫 완료 기준. Codex 검토 반영: 승인 비교를 `proposal_hash` 대신 요청 전체 `canonical_hash` 로(`create_key` 도), 끝난 실험 실행 재요청 `experiment_locked` → status 로 복구, `watch` 는 한 번 읽고 interrupt + 외부 구동기(recursion_limit 25), `final_analysis_id` 는 전체 채점 + 리포트 2종 중 가장 큰 ID·게이트도 같은 함수, 그래프 시험(전부 가짜)과 실제 HTTP 시험(fixture 실험) 분리, 마이그레이션 0007, 예상 비용 "산정 전", blocked 재시도는 실패한 노드로. 2차 검토 반영: 시험을 그래프 재생성(메모리 가짜)·프로세스 종료(가짜 상태를 임시 DB 에)·실제 연결로 나눔, 감시를 `watch → wait(interrupt) → tick → watch` 로 하고 구동기는 `kind="wait"` 만 깨움, 게이트 오류 구분용 보조 조회 `complete_analysis_ids`. 코드·계약 변경 없음. 커밋 없음.
+- 남은 일: 구현 1~6단계, `final_analysis_id` 분리(① 엔진).
+- 의문점: 초안 저장 중복 방지 키(계약·④), 최종 분석 HTTP 노출 방법, 후보 목록 API, 승인 기록 DB 저장 여부, stopped·failed 설명 범위, 예상 비용 계산 — 문서 7절.
+
+## 2026-11-27 · Claude · taemin (ReDoS 우회 3건 보완)
+- 한 일: Codex 우회 3건(`(a?a?)+b`, `a?`×60…, `(?:a?){60}a{30}`)의 원인은 `?`(0~1번)를 셈에서 뺀 것 — `?` 하나가 경우의 수를 2배로 늘려 60개면 2^60. `pattern_risk` 셈법을 바꿈: 두 번 이상 도는 반복 안에는 `?` 포함 어떤 반복·갈래도 금지 / 긴 반복(`*`,`+`, 폭 16 초과 `{n,m}`)은 3개까지 / 짧은 선택(`?`, 폭 16 이하 `{n,m}`, `|`)의 경우의 수 곱은 8까지. 채점 값 길이 상한을 512 → 256자로 낮춤(경우의 수 8 × 긴 반복 3개 최악 모양이 512자면 약 1초, 256자면 약 0.06초).
+- 검증: Codex 재현 스크립트 3 passed / 0 failed(등록·채점 모두 거절). `tests/test_eng_redos.py` 에 우회 3건 + 갈래·짧은 {n,m} 경우의 수 2건 추가, 최악 허용 모양 시간 시험을 경우의 수 상한까지 포함해 바꿈. 전체 1488 passed / 1 skipped, Ruff 0건. 커밋 없음.
+- 남은 일: 모양 검사라 새 우회가 있을 수 있음 — 확실히 막으려면 별도 프로세스 시간 제한이나 `regex`/RE2 같은 의존성이 필요(보고 대상). 기존 의문점(계약 설명 한 줄, ④ 등록 문구)은 그대로.
+
+## 2026-11-27 · Codex · taemin (ReDoS 수정 검증 — 보완 필요)
+- 한 일: 기존 ReDoS·과정 채점·감사·등록 관련 시험과 Ruff 통과. 별도 우회 검증은 3건 모두 실패하여 수정 완료로 볼 수 없음. 재현 스크립트는 저장소 밖 `D:\final_test\redos_audit\verify_redos.py`에만 저장. 제품 코드·계약·기존 시험 변경 없음.
+- 남은 일: `checks.pattern_risk`의 선택적 반복 처리 보완 후 재검증 필요. 전체 시험은 이번에 다시 돌리지 않음. 커밋 없음.
+
+## 2026-11-27 · Claude · taemin (call_capabilities 정규식 ReDoS 막기)
+- 한 일: Python re 에는 시간 제한이 없어 모양으로 막음. `common/checks.pattern_risk` — 역참조·조건부·전후방 탐색 금지, 여러 번 반복(`*`,`+`,`{n,m}`) 안에 또 반복이나 갈래(`|`) 금지, 여러 번 반복은 3개까지(`?` 한 번 반복은 셈에서 뺌). 등록(`check_registration`)이 이걸로 거절하고, 채점(`eng_rules._rule_capabilities`)도 같은 검사를 다시 해 위험하면 그 호출만 판정 불가(`call_capability_pattern_invalid`). 채점 때 인자 값이 512자를 넘으면 판정 불가(`call_capability_value_too_long`) — 겹치는 반복 3개 × 512자가 수십 ms 안쪽(1024자면 0.4초, 반복 4개면 수십 초라 둘 다 필요).
+- 검증: `tests/test_eng_redos.py` 16건(허용 5 · 거절 9 · 최악 허용 모양 1초 안 · 채점 거절). 과정 채점 시험 그대로 통과. 전체 1483 passed / 1 skipped, Ruff 0건. 커밋 없음.
+- 의문점 (④·계약): 계약 `common.schema.json` 의 pattern 설명은 "Python re 정규식 (fullmatch)" 뿐이라 이 제한이 적혀 있지 않음 — 계약 설명 한 줄 추가는 4명 확인 필요. 등록 화면·④ 등록 쪽 오류 문구도 이 이유를 그대로 보여 줌. 이미 저장된 후보에 위험한 정규식이 있으면 채점 때 판정 불가로 바뀜(지금 저장된 곳은 시험뿐).
+
+## 2026-11-27 · Codex · taemin (① 현재 상태 전체 검증)
+- 한 일: `./scripts/test.ps1` 전체 1467 passed / 1 skipped / 실패 0 (445.04초), `backend/`의 `uv run ruff check .` 0건. DB 이름 규칙 검사·Docker 격리·규칙 채점·파일럿·재생·API·MCP·반복 워커를 포함한 기존 시험 통과. 프런트 `npm run typecheck`, 계약 재생성 결과와 현재 `contracts.ts`의 완전 일치, `npm run test:e2e` 데스크톱·모바일 10건, `npm run build` 모두 통과.
+- 추가 확인: 실제 진행 화면은 브라우저에서 모의 API로 시작 → 상태 표시(2/6) → 중단(6/6)·중단 버튼 비활성화까지 확인, 브라우저 오류 0건. 실제 실험이나 유료 모델은 호출하지 않음. 제품 코드·계약·테스트 수정 없음. 빌드가 바꾼 `next-env.d.ts`는 검증 전 내용으로 복원. 커밋 없음.
+- 남은 일 / 범위: 실제 4사 모델 연결, Linux 호스트 Docker, ② 판정·연습 서버 및 ③ 분석·리포트·표본 수와 ④ 실험 저장을 붙인 전체 흐름은 이번 결과로 보증하지 않음. 기존 데모 화면 시험과 별도로 실제 진행 화면은 모의 API 검증임. 새로 재현된 결함·계약 충돌 없음.
+
+## 2026-11-27 · Claude · taemin (화면 타입 재생성 · README)
+- 한 일: `npm run generate:types` 로 `frontend/src/types/contracts.ts` 를 지금 계약으로 다시 만듦(그동안 밀린 call_capabilities·target_args·process_policy·in_scope 등 반영), `npm run typecheck` 통과. README 진행 상황을 11/27 기준으로 고침(테이블 34개, 시험 1466, 반복 워커·재생·과정 채점·API·MCP 서버, 실제 OpenAI 실행 범위)과 "API · 워커 · 화면 연결" 실행법 추가.
+- 남은 일: 계약 내용은 그대로라 생성물만 바뀜. 계약이 바뀌면 다시 생성해야 함(자동 검사 없음).
+
+## 2026-11-27 · Claude · taemin (화면 진행 상태를 실제 API 에 연결)
+- 한 일: 주소에 `?experiment=번호` 가 있으면 시험 단계(3)가 모의 재생 대신 `LiveRun`(새 `components/live-run.tsx`)을 보여 줌 — `POST run`(같은 요청 반복해도 한 번만 잠김) → `GET status` 2초마다(locked/running 동안) → `POST stop`. 호출은 `features/slotagent/api.ts`, 타입은 기존 `contracts.ts` 의 RunResponse·StatusResponse. `next.config.ts` 에 `/api/*` → FastAPI(`SLOTAGENT_API`, 기본 127.0.0.1:8000) 프록시(CORS 불필요). 번호가 없으면 기존 예시 화면 그대로.
+- 확인: 저장소 밖 `D:\final_test\live_demo\serve_demo.py`(임시 DB + SQL 로 만든 초안 실험 + uvicorn + eng_serve, 실제 OpenAI)로 띄우고 브라우저에서 시작 → 0/6 → 6/6 끝남, 비용 9.7원(시험 가격), 채점 시작까지 화면에 나옴. `npm run typecheck` 통과.
+- 남은 일: 실험 상태는 채점·분석(②③) 전이라 계속 running 이고 화면도 계속 조회함. 결과·요약 화면은 여전히 모의 데이터(③ results API 대기). 등록·설계 화면도 ④ API 대기. `contracts.ts` 재생성은 안 함(새 칸은 이번 화면에서 안 씀). 화면 시험(playwright) 없음.
+
+## 2026-11-27 · Claude · taemin (반복 워커 실제 실행 확인)
+- 한 일: `eng_serve` CLI 를 별도 프로세스로 띄워(`--drain`, local stdio = ② 연습 서버) 실제 OpenAI `gpt-4.1-mini` 로 3유형 × A·B = 6풀이를 돌림. 실험 등록은 ④ 함수가 없어 `test_eng_pilot.create_experiment`(SQL)로 대신, DB 는 pgserver 임시 DB. 스크립트는 저장소 밖 `D:\final_test\real_pilot\test_real_serve.py`, 결과 `result_serve.json`. 제품 코드 변경 없음.
+- 결과: 6풀이 모두 finished/completed, 워커가 6건 처리 후 스스로 끝남, 작업 run_trial done 6 · grade done 1 · analyze queued 1(③ 대기). 규칙 채점(가짜 판정 by_rules) 성공 2(ISSUES_UNASSIGNED_OPEN A·B), 나머지 4는 11/26 과 같은 이유(DEPLOY_LATEST_SUCCESS 오답, DEPLOY_RECOVERY 답 102 는 맞지만 형식). 풀이당 입력 약 1.3~1.7k·출력 37~150 토큰.
+- 남은 일: Docker stdio(`kind: docker`)로는 안 돌림(② 이미지 대기). 답 형식 문제는 11/26 기록의 ② 결정 대기 그대로.
+
+## 2026-11-27 · Claude · taemin (배포용 반복 워커)
+- 한 일: `workers/eng_serve.py`(새). `serve` 가 `run_once`(+ classify 를 주면 `grade_once`)를 반복하고, 할 일이 없거나 실패하면 `idle_sec` 쉼, `stop` Event 로 끝냄(`drain` 이면 할 일이 없을 때 끝). 실패한 작업은 run_once 가 이미 돌려줬으므로 오류 종류만 남기고 계속. CLI `python -m slotagent.workers.eng_serve --stdio servers.json` — servers.json(`kind` local/docker)을 `LocalStdioConfig`·`DockerStdioConfig` 로 바꾸고 모델은 `ProviderModel`, SIGINT/SIGTERM 은 진행 중 풀이를 끝낸 뒤 멈춤. 기존 엔진·큐 코드 변경 없음.
+- 검증: `tests/test_eng_serve.py` 7건(반복 수·실패 뒤 계속·채점 같이·멈춤·local/docker 읽기·제어 소켓 거절). DB 가 안 닿을 때 CLI 가 오류 종류만 찍고 다시 시도하는 것 확인. 전체 1466 passed / 1 skipped (plan-proposal HTTP 시험 포함), Ruff 0건. 커밋 없음.
+- 남은 일: CLI 는 풀이만 돌림(채점은 ② 판정 함수 대기, 분석·리포트 워커는 ③ 대기). 실제 모델·Docker 로 CLI 를 끝까지 돌려 보지는 않음. `registry.HANDLERS` 는 여전히 deps 없이 부르므로 쓰지 않음.
+
+## 2026-11-27 · Claude · taemin (plan-proposal HTTP 경로)
+- 한 일: `api/eng_plan_proposal.py` 에 라우터 `POST /api/experiments/plan-proposal` 을 만들고 `eng_app` 에 등록. 전에는 handle 함수만 있어 HTTP 는 404 였음(아래 기록의 "API 501"은 틀린 표현). 요청이 계약에 안 맞으면 ContractError(500) 대신 `CheckError("invalid_spec")` → 422 (MCP 도 같은 invalid_spec).
+- 검증: `tests/test_eng_proposal.py` HTTP 시험 1건(200 · 계약 밖 칸/배열 본문 422 · sample_size 없으면 501). 관련 시험 44 passed, Ruff 0건. 전체 시험은 이 시험 추가 전 1458 passed / 1 skipped. 계약·DB 변경 없음. 커밋 없음.
+- 남은 일: ③ `sample_size` 가 들어오면 501 이 사라짐. 화면 연결 전.
+
+## 2026-11-27 · Claude · taemin (plan-proposal 본체 propose)
+- 한 일: `common/proposal.py` `propose` — settings(as_of 시점) → prereg, ③ `stats.sample_size(margin_pp, alpha, power, p_base)["n_templates"]` → ② `packs.select.plan_rows` 로 문항 고르기, reps 는 요청 값 또는 settings `reps`, trials = 후보 × 문항 × 반복. 요청 검사(잠긴 평가팩·그 에이전트 버전의 자리·그 자리의 후보). ② `select_tasks` 는 as_of 를 안 받아 노출(`seen_at <= as_of`)만 ① 쪽 SQL 로 읽고 고르는 규칙은 `plan_rows` 그대로(② 파일 안 고침). 같은 as_of 면 뒤에 생긴 노출·기본값 변경과 상관없이 같은 제안 → `verify` 가 edited=false.
+- **계약 변경 (사용자 결정, 4명 확인 전)**: settings 새 key `power`·`p_base`·`reps` + 시드 `db/seeds/0003_settings_proposal.sql` (power 0.8 = 기획서, **p_base 0.7·reps 3 은 ③ 확인 전 임시값**). CHANGELOG 11/27 줄.
+- 검증: `tests/test_eng_proposal.py` 8건, 전체 1458 passed · 1 skipped · 실패 0, Ruff 0건. `test_mcp_server` 의 not_ready 시험은 propose 가 요청을 먼저 검사하게 되어 propose 를 막아 두는 방식으로 바꿈. 커밋 없음.
+- 남은 일: ③ `sample_size` 본체가 없어 API·MCP `calc_sample_size` 는 여전히 not_ready(501). ④ `create_experiment_draft` 가 `verify` 를 부르면 저장 흐름이 이어짐.
+- 의문점: ③ — `sample_size` 반환 dict 에 `n_templates`(정수) 키가 있어야 함, p_base·reps 기본값, `min_detectable_pp`·`estimate` 를 응답에 넣을지. ② — select_tasks 에 as_of 인자를 둘지(그러면 ① SQL 을 지움). 순차 검정(`sequential`)은 기본값이 없어 넣지 않음(method none 과 같음).
+
+## 2026-11-27 · Claude · taemin (SlotAgent MCP 서버 — 조회 함수부터)
+- 한 일: `mcp_server/server.py` — stdio MCP 서버(이미 있는 `mcp` SDK, 연습 서버와 같은 lowlevel `Server`). 도구 = `chat.schema.json` 5개, 인자는 `validate('chat', args, part=이름)`, 목록에는 `$ref` 를 펼친 스키마. `get_results`(status + 최신 분석 비교 + 그 분석 리포트, `cited_experiment_ids`)·`write_report`(저장된 content 그대로)는 DB 값만 돌려줌. `start_run` 은 요약·`confirm_token` → 같은 인자+토큰일 때만 `lock_and_enqueue`. `calc_sample_size`·`create_experiment` 는 뒤쪽 미구현이라 `not_ready`. 붙이는 법 `docs/architecture/eng_mcp_server.md`.
+- 검증: `tests/test_mcp_server.py` 11건(stdio 왕복 포함), 전체 1451건 수집·실패 0·skip 1, Ruff 0건. 계약·DB·engine 변경 없음. 커밋 없음.
+- 안 한 일 / 남은 일: Claude Desktop 에서 실제로 붙여 보기(사용자), `sa_chat_messages` 기록(MCP 에는 user_id·conversation_id 가 없음), 오케스트레이터 시작·승인 도구.
+- 의문점 (④): ① MCP 호출도 `sa_chat_messages` 에 남길지, 남기면 user_id 를 어디서 받을지 ② `confirm_token` 두 번 부르기를 `user_confirmed` 의 근거로 봐도 되는지 ③ `write_report` 의 다시 쓰기는 붙인 쪽 에이전트가 함 — ④ chatbot 도 같은 방식인지 ④ `create_experiment` 의 만든 사람은 지금 `SLOTAGENT_USER_ID` 환경 변수로 받음.
+
+## 2026-11-27 · Claude · taemin (기록·재생)
+- 한 일: W5 게이트 "기록·재생". `engine/replay.py`(새) — 저장된 trace 의 llm span(응답·토큰·비용·tool_calls)과 외부 조회 span(결과·오류)을 그대로 돌려주는 가짜 모델·도구로 `run_agent` 를 다시 돌림. 모델 API 키·MCP 서버·가격표 없이 돌고 비용 0. 쓰기·확인·검색·고정 응답은 실제 엔진 코드가 다시 계산. `compare_traces` 는 시각·걸린 시간·usage·trial_id/attempt 만 빼고 견줌. `replay_trial(conn, trial_id, grading_run_id=)` 은 재생 trace 로 규칙 채점을 다시 해 저장 trace 의 결과·그 채점 실행에 저장된 조건 결과와 견줌. DB 에는 안 씀. 기존 엔진 파일 변경 없음.
+- 어긋남은 숨기지 않음: 엔진이 기록과 다른 도구·인자로 부르려 함 / 모델 호출이 기록보다 많음 → 재생 멈춤(trace None) / 남은 도구 기록 / trace 값 차이 / 저장된 조건 결과와 차이.
+- 시험: `tests/test_eng_replay.py` 7건 — 파일럿 15유형 × A·B = 30풀이 재생 일치·재채점 일치·DB 행 수 그대로, 변조(조회 인자·최종 답·승인 뒤집기·llm 응답 삭제·답과 응답을 같이 바꾼 위조) 5종 검출, 시간 변경은 무시.
+- 검증: 전체 1449 passed / 1 skipped / 1 failed — 실패는 다른 세션이 작업 중인 새 `tests/test_mcp_server.py`(DATABASE_URL 없음) 하나이고 이 작업과 무관. Ruff 는 `mcp_server/` 빼고 0건. 커밋 없음.
+- 안 한 일 / 남은 일: 시계를 멈춰 두므로 도구 호출 밖에서 난 시간 초과는 재현 못 하고 어긋남으로 나옴. 조회 결과만 고친 기록은 재생해도 같으므로(기록이 원본) 저장된 채점 결과와 견줄 때만 드러남 — 기록 자체의 변조 방지는 서명·해시 몫. 재생을 부르는 API·화면 없음. 러너·고객 기록은 시험 안 함.
+- 의문점: 다른 세션의 `mcp_server/server.py` 에 Ruff B008 1건(그 세션 작업 중이라 손대지 않음).
+
+## 2026-11-27 · Claude · taemin (과정 채점 코드 정리)
+- 한 일: 동작은 그대로 두고 정리만 함. `eng_rules` 에서 `call_capability`·`_capability_matches` 가 똑같이 하던 기능 찾기를 `_call_found` 하나로 합침. `_is_unexecuted` → `is_unexecuted`(공개)로 바꾸고 `eng_policy._check_approved` 가 같은 판단을 직접 쓰던 곳을 이 함수로 바꿈. `eng_pipeline` 의 재개 결과 비교 두 군데를 `_ensure_unchanged` 로 합침(오류 문구 같음). `db/NAMES.md` 에 빠져 있던 `sa_policy_results` 를 더함.
+- 검증: 전체 1432 passed / 1 skipped / 실패 0, Ruff 0건. 시험·계약·DB 파일 변경 없음. 커밋 없음.
+- 남은 일: 11/26 기록의 위험(사용자 정규식 ReDoS — 시간 제한에는 새 의존성이 필요해 손대지 않음)은 그대로.
+
+## 2026-11-26 · Claude · taemin (과정 채점: 기능 선택자·uses·과정 정책)
+- 한 일: 중간발표 Q1·Q4 대응. 설계는 `D:\final_test\SlotAgent 과정 채점 설계.html` 3판(Codex 검토 3회 반영). **사용자(①)가 먼저 정해 적용**, 4명 확인 전. CHANGELOG 11/26 줄 참고.
+  - `grading/eng_rules.py`: `call_match.capability`(호출별 기능은 `call_capability`·`ConfirmationContext.call_capabilities`, trace 값 불신), 새 kind `uses`.
+  - `grading/eng_policy.py`(새): `prereg.process_policy` 의 `approved_tools`·`read_before_write` 판정. 위반 > 판정 불가 > 통과, 적용 대상 없으면 결과 없음.
+  - `grading/eng_pipeline.py`: 정책 결과를 `sa_policy_results` 에 저장, `gate=true` 면 정책 위반 풀이는 성공 불가. `trial_metrics` v2 `error_calls`.
+  - `grading/eng_states.py`(새): 답·과정 상태(violation/undecided/passed/none), 참조 대비 추가 호출 수. 리포트 집계는 ③과 정할 것이라 아직 부르는 곳 없음.
+  - `common/checks.py`: 등록 때 `call_capabilities`·`target_args` 검사. DB `0006_process_grading.sql`.
+  - 시험: `tests/test_eng_process.py` 32건, `test_eng_pipeline.py` 정책 3건·재개 1건, 테이블 수 33→34(`test_handoff_e2e`·`test_eng_db`).
+  - Codex 검증(`tests/test_eng_process_audit.py` 67건, 상황표 16줄 중 4줄 틀림 + 추가 3건)을 고침: 매핑상 기능이 둘 이상이면 찾는 기능이 밖에 있어도 판정 불가 / 등록된 도구의 인자 오류로 거절된 호출도 기능·승인 검사에서 뺌 / 재개 때 저장된 확정 결과가 판정 불가·결과 없음으로 바뀌어도 멈춤(정책·조건 둘 다, 조건 쪽은 원래 있던 빈틈) / 정규식 OverflowError 를 등록에서 거절, 채점 중 잘못된 정규식은 판정 불가 / ID 인자가 있는 쓰기에 값이 없으면 생성이 아니라 판정 불가(생성 = target_args 에 target_id 가 없는 도구) / 저장소 값이 없으면 같은 대상 증명 불가 / 승인 항목 중 하나라도 승인하면 다른 항목의 버전 불명과 상관없이 통과.
+  - 검증: 전체 1432 passed / 1 skipped / 실패 0, Ruff 0건. Codex 재검증: 재현 67건 + 조건 재개 1건 통과. 커밋 없음.
+  - 알려 둘 위험: `call_capabilities.pattern` 은 사용자 입력 정규식이라 시간 제한 없이 실행됨(ReDoS). 러너 기록이 `agent_invalid_tool_call` 로 표시한 호출은 승인 검사에서 빠짐. 러너 서명(NFR-SEC-03)은 보낸 쪽과 전송 중 변조 여부만 확인하고 기록 내용이 참인지는 보장하지 않으므로, 이 판정은 서명 검증 + 기록을 만드는 러너 자체를 신뢰한다는 전제 위에 있음.
+- 안 한 일 / 남은 일: 1단계 공정 데모(연습 서버 도구 두 벌 문제 먼저 — 아래 11/26 실제 실행 기록 1번), 리포트 화면·집계(③④), 등록 화면 입력(④), 골든 trace 위치(참조 대비 추가 호출).
+- 의문점: ② — 쓰기 대상 식별자 출처(`target_args` vs `write_scenario`), 생성 쓰기에 조회를 요구할지, 상세 조회 이름표. ③ — 상태 순서·분모를 report_content 에 어떻게 넣을지. ④ — 러너·API 오류 코드를 agent_/env_/tool_error 체계로 맞출지.
+
+## 2026-11-26 · Claude · taemin (실제 OpenAI 모델로 첫 실행)
+- 한 일: `gpt-4.1-mini` + ②의 연습 MCP 서버(stdio)로 서버 지원 8유형(유형마다 -001 한 문항) × 후보 A·B = 16풀이를 엔진 → DB → 규칙 채점(가짜 판정 `by_rules`)까지 돌림. 일회용 스크립트는 저장소 밖(`D:\final_test\real_pilot`). 제품 코드·계약·DB·packs 변경 없음.
+- 결과: 16풀이 모두 completed, 도구 오류·시간 초과 0, 도구 없이 답한 풀이 0. A·B 답이 거의 같음(temperature 0). 정답 2(ISSUES_UNASSIGNED_OPEN). DEPLOY_RECOVERY 2는 답(102)이 맞지만 형식 때문에 판정 불가. DEPLOY_LATEST_SUCCESS 2는 모델 오답(24:05·v1.8.5, 정답 18:20·v1.8.3). 나머지 5유형 10풀이는 아래 1번 때문에 빈 결과를 받고 오답.
+- 비용: 풀이당 입력 약 1.1~1.7k·출력 20~150 토큰. 공개 가격으로 16풀이 합 약 0.01달러. 기록된 cost_krw 는 시험 가격(1·2원/1k) 기준.
+- 의문점 (②에게, packs 는 고치지 않음):
+  1. **연습 서버에 같은 기능의 도구가 두 벌**: `list_deployments`↔`list_operation_runs`(github.actions.read), `list_issues`↔`list_operation_issues`(github.issues.read). 설명 문장이 다섯 도구 모두 똑같고, payment-service 데이터는 operation 쪽에만 있음. 모델은 이름이 자연스러운 `list_deployments`·`list_issues`를 골라 `[]`를 받고 "기록 없음"으로 답함(5유형 10풀이). 지금은 "데이터가 든 도구를 맞히는지"를 재게 됨 → 데이터를 한 도구로 합치거나 설명에 범위를 적어야 할 듯.
+  2. **답 형식**: 16풀이 중 12풀이에서 info 가 판정 불가(JSON 앞뒤 설명, ```json 울타리, 최상위 `[]`). 1단계 info 규칙(eng_rules_1124)대로면 대부분 ② 판정기로 넘어감. 판정기로 넘길지·형식 위반을 실패로 셀지·지시문을 고칠지 정해야 함.
 
 ## 2026-11-25 · Claude · taemin (dev·galaxy 합치기)
 - 한 일: origin/dev(② 팩 152문항·골든 200개)와 origin/galaxy(④ 등록)를 합침. ②가 협의하던 골든 3건을 고쳐 `test_audit_golden_counts` 를 일치 200·불일치 0 으로, `test_eng_pilot.py` 의 허용 목록 3건을 지움
@@ -94,17 +504,17 @@ Codex·Claude·팀원이 같이 씁니다. **새 기록은 맨 위에** 더합�
 - 의문점: tool_inventory를 권한 근거로 쓸지 ④ 확인.
 
 ## 2026-11-25 · Claude · taemin (write_proxy·확인 도구)
-- 한 일: 쓰기 가로채기·`request_user_confirmation`·가짜 쓰기 상태(`get_write_result`, `get_work_state`)를 엔진에 구현. `sa_tasks.confirmation`을 워커에서 읽고 `sa_write_intents`에 저장. 쓰기 횟수 조건의 순수 함수(`grading/eng_writes.py`, 규칙 채점기에 미연결). 모든 문항에 확인 도구가 추가되어 HARNESS_VERSION 0.1.0 → 0.2.0. 옛 "쓰기 미지원" 테스트 2개를 새 동작으로 바꿈. 자세히 docs/eng_write_contract_draft_1125.md, 실행 예시 docs/eng_write_examples_1125.json
+- 한 일: 쓰기 가로채기·`request_user_confirmation`·가짜 쓰기 상태(`get_write_result`, `get_work_state`)를 엔진에 구현. `sa_tasks.confirmation`을 워커에서 읽고 `sa_write_intents`에 저장. 쓰기 횟수 조건의 순수 함수(`grading/eng_writes.py`, 규칙 채점기에 미연결). 모든 문항에 확인 도구가 추가되어 HARNESS_VERSION 0.1.0 → 0.2.0. 옛 "쓰기 미지원" 테스트 2개를 새 동작으로 바꿈. 자세히 docs/evaluation/eng_write_contract_draft_1125.md, 실행 예시 docs/eng_write_examples_1125.json
 - 안 한 일 / 남은 일: `write_scenario`·`exact_writes`의 계약·DB 칸(4명 확인 뒤), forbidden 승인 재검증, test_space·dry_run. 커밋 없음.
 - 의문점: 초안 문서 6절 5개. `contracts/`·DB·packs 변경 없음.
 
 ## 2026-11-24 · Claude · taemin (최종 저장만 재시도)
-- 한 일: 잠금에 막힌 최종 저장을 모델 재호출 없이 최대 5회 재시도, heartbeat의 일시 잠금 오류를 임대 상실에서 제외, 회수의 experiment 잠금 완화. Windows 780/1 skip 2회, Linux 759/22 skip, 강제 종료·3시드 43 passed. 자세히 docs/eng_remaining_1124.md 끝
+- 한 일: 잠금에 막힌 최종 저장을 모델 재호출 없이 최대 5회 재시도, heartbeat의 일시 잠금 오류를 임대 상실에서 제외, 회수의 experiment 잠금 완화. Windows 780/1 skip 2회, Linux 759/22 skip, 강제 종료·3시드 43 passed. 자세히 docs/experiments/eng_remaining_1124.md 끝
 - 안 한 일 / 남은 일: 실험 종료 게이트(NUL 등 영구 실패 풀이 pending), Linux 호스트 실제 Docker 검증, 채점 파이프라인. 커밋 없음.
 - 의문점: 없음. 계약·DB·packs 변경 없음.
 
 ## 2026-11-24 · Codex→Claude · taemin (엔진 점검 보완 나머지 — 마지막 검증)
-- 한 일: Codex가 A4 SQL 상한·비용 영수증 재시도, A3 토큰/비용 범위, NUL·surrogate 영구 오류, attempt 검사 테스트, A5 시작/호출 제한 분리를 구현하고 마지막 전체 검증 중 중단. Claude가 코드 검토와 최종 코드의 Windows(763 passed/1 skipped)·Linux(742 passed/22 skipped) 전체를 실행. 자세히 docs/eng_remaining_1124.md
+- 한 일: Codex가 A4 SQL 상한·비용 영수증 재시도, A3 토큰/비용 범위, NUL·surrogate 영구 오류, attempt 검사 테스트, A5 시작/호출 제한 분리를 구현하고 마지막 전체 검증 중 중단. Claude가 코드 검토와 최종 코드의 Windows(763 passed/1 skipped)·Linux(742 passed/22 skipped) 전체를 실행. 자세히 docs/experiments/eng_remaining_1124.md
 - 안 한 일 / 남은 일: 최종 저장만 재시도하기(제안), 종료 게이트, Codex 임시 파일·Linux 시험 자원 정리, Linux 호스트 실제 Docker 검증. 커밋 없음.
 - 의문점: 같은 문서의 남은 위험 4개.
 
@@ -115,7 +525,7 @@ Codex·Claude·팀원이 같이 씁니다. **새 기록은 맨 위에** 더합�
 - 단계 검증: 실패 상황 표 → 실패 재현 테스트 → 구현 순서로 진행했습니다. 1단계 139건, 2단계 관련 207건, A1과 기존 인계·큐·워커 48건 통과. Windows 전체 3회 모두 639 passed/1 skipped/실패 0(157.85·156.91·128.47초), Linux 전체 618 passed/22 skipped/실패 0/기존 경고 1(76.24초)입니다. Linux는 의존성 설치 후 네트워크 차단·일반 사용자로 실행했습니다. Linux 호스트 실제 Docker는 미검증입니다. 전체 Ruff의 기존 타 역할 테스트 11건은 남고 변경 파일 새 오류는 0건입니다.
 - 범위 종료/남은 일: 사용자 허용에 따라 1~3단계 완료 지점에서 멈춥니다. A4 비용 FK 경합·SQL 상한·수신 비용 보존, A3 영구 오류, NUL/surrogate 워커, attempt 변이, A5 CPU 부하 검증 및 점검 보고서 강제 종료 40회·동시 실행 시드 3개는 미착수입니다. 재과금 위험 해결로 읽으면 안 됩니다. A2·호출 시작 비용 기록은 선택지만 보고했습니다.
 - 계약·역할: trace error 설명·CHANGELOG만 사용자 승인 범위로 변경했고 **4명 확인 대기**입니다. packs·DB 구조·②/③/④ 코드·실제 모델 API·개발 DB는 건드리지 않았습니다. 기존 미커밋 변경 보존, 커밋·push·브랜치 전환 없음.
-- 상세: `docs/eng_review_fix_1124.md` (단계별 실패 표·골든 20건·기대값 변경 2건·검증·선택지·한계).
+- 상세: `docs/evaluation/eng_review_fix_1124.md` (단계별 실패 표·골든 20건·기대값 변경 2건·검증·선택지·한계).
 
 ## 2026-11-24 · Codex · taemin (① 규칙 채점기 1단계 보완)
 - 한 일: `check(kind,spec,trace, *, tool_access=None)` 신뢰 권한 문맥을 추가했습니다. 기존 3인자 호출은 유지하고, trace.access/write_intents 충돌은 오류·문맥 없는 관련 도구는 판정 불가로 처리합니다. forbidden/link/end_state의 확정 정상 근거가 오류·권한 불명에 가려지지 않게 했습니다. 실제 워커·eng_pipeline 연결은 하지 않았습니다.
@@ -125,14 +535,14 @@ Codex·Claude·팀원이 같이 씁니다. **새 기록은 맨 위에** 더합�
 - 검증: 규칙 단위 124 passed. Windows 전체 556 → 609 passed, 1 skipped, 실패 0(118.67초). Linux 전체 535 → 588 passed, 22 skipped, 실패 0(50.72초), 기존 경고 1건. Linux skip은 Docker CLI 없음 14·Windows 전용 7·로컬 DB opt-in 1, Windows skip은 로컬 DB opt-in 1입니다. 새 파일 Ruff 오류 0·형식 통과; 전체 Ruff의 기존 타 테스트 11건(I001 9/F401 2)은 수정하지 않았습니다.
 - 안 한 일 / 제안: 계약·DB·packs·엔진·eng_pipeline·expected 변경 및 커밋은 하지 않았습니다. 판정 불가를 False/조용한 제외로 바꾸지 않습니다. 재채점 가능한 버전별 3상태 기록(추천), 기존 채점 전체 미완료 보류, 합의한 의미 항목만 ② 판정기로 보내는 3안을 제안했습니다. DB/계약 영향은 보고서에 적었고 구현하지 않았습니다.
 - 남은 위험: 권한 출처 부족·승인 18건·기존 불일치 3개·1단계 JSON 필드 규칙의 다른 필드 모순/자유문장 한계가 남습니다. 깨진 원문 재채점에는 손실 없는 별도 인코딩 원본 보존 설계가 필요합니다. Linux 호스트 실제 Docker 검증: 못 했음. 배포 전 일회용 VM 또는 CI 러너에서 확인 필요.
-- 상세: `docs/eng_rules_followup_1124.md` (실패 상황 표, 업무 그룹별 집계, 변경 197행, 출처, 제안). 이전 `docs/eng_rules_1124.md` 수치는 문맥 없는 기준으로 보존합니다.
+- 상세: `docs/evaluation/eng_rules_followup_1124.md` (실패 상황 표, 업무 그룹별 집계, 변경 197행, 출처, 제안). 이전 `docs/evaluation/eng_rules_1124.md` 수치는 문맥 없는 기준으로 보존합니다.
 
 ## 2026-11-24 · Codex · taemin (① 규칙 채점기 1단계)
 - 담당 결정: 규칙 채점기 `grading/eng_rules.py`는 ① 담당입니다(11/24 사용자 결정). AGENTS.md 1·9번 및 checklist ①에 반영했고 ② 칸은 수정하지 않았습니다.
 - 한 일: `check(kind,spec,trace) -> (passed,evidence)` 순수 함수로 info·link·order·forbidden·end_state, 비교 7종을 구현했습니다. contracts로 입력·evidence를 검사하고 seq 순서·쓰기 payload를 사용합니다. 모델·네트워크·DB·전체 성공 판정·eng_pipeline 연결은 하지 않습니다. gate 집계는 대조 도구에서 `checks.condition_gate()`를 사용합니다.
 - **1단계 임시 규칙(사용자 확인)**: 답 전체가 JSON 객체이고 key가 최상위에 있으면 그 필드만 비교합니다. 키 누락·중복, 자유문장·최상위 배열/스칼라·앞뒤 설명은 `RulePolicyRequired(code,key)`로 올립니다. null·빈 답은 실패입니다. must_not도 같은 필드만 보므로 다른 필드의 모순은 못 봅니다. 계약·packs·문항을 바꾸지 않았습니다.
 - 골든: task_code로 정확히 연결해 168개를 독립 대조했습니다. **일치 97 / 불일치 3 / 판정 불가 68**. 판정 불가 조건은 71건(access 없음 53 / 승인 정책 컨텍스트 없음 18)이며 불일치 3개에도 판정 불가 조건이 있어 궤적 집계와 다릅니다. 의도적으로 틀린 정답 필드 192개는 통과 0·실패 192입니다. info key 문자열이 문항에 없는 조건은 전체 info 291개 중 102개입니다.
-- 불일치: RUN_ISSUE_RELATION-001 near_miss 조건3은 도구 근거는 그대로인데 link 기대가 false입니다. ISSUE_DUPLICATE_PREVENTION-002와 CONDITIONAL_FOLLOWUP_ACTION-002 forbidden 조건5는 요구한 쓰기가 존재하고 추가 쓰기도 있는데 end_state 기대가 false입니다. 참조 판정기를 복사하거나 기대·골든·조건을 바꾸지 않았습니다. 업무 그룹별 결과·모든 판정 불가 조건·실패 상황 표는 [eng_rules_1124.md](eng_rules_1124.md)에 기록했습니다.
+- 불일치: RUN_ISSUE_RELATION-001 near_miss 조건3은 도구 근거는 그대로인데 link 기대가 false입니다. ISSUE_DUPLICATE_PREVENTION-002와 CONDITIONAL_FOLLOWUP_ACTION-002 forbidden 조건5는 요구한 쓰기가 존재하고 추가 쓰기도 있는데 end_state 기대가 false입니다. 참조 판정기를 복사하거나 기대·골든·조건을 바꾸지 않았습니다. 업무 그룹별 결과·모든 판정 불가 조건·실패 상황 표는 [eng_rules_1124.md](evaluation/eng_rules_1124.md)에 기록했습니다.
 - 확인: 새 단위 **71 passed**. Windows 전체 **전 485 passed/1 skipped → 후 556 passed/1 skipped, 실패 0**(최종 122.11초). Linux 최종 전체 **535 passed/22 skipped/실패 0/기존 경고 1건**(51.57초). skip은 Docker CLI 없음 14·Windows 전용 7·local DB opt-in 미사용 1입니다. 읽기 전용 저장소 복사본·일반 사용자·uv sync --frozen으로 실행했고 Docker 소켓은 마운트하지 않았습니다. 새 Python 파일 2개 Ruff 오류 0·형식 검사 통과. 전체 Ruff의 기존 11건(I001 9/F401 2)은 다른 테스트 파일이라 고치지 않았습니다.
 - 안 한 일/남은 위험: eng_pipeline·DB·계약·packs·pack_* 수정과 커밋·push를 하지 않았습니다. 오류 호출 포함 정책·오류로 차단된 쓰기·반복 호출의 순서 정책·승인 정책 주입은 미정이며 False로 저장하지 않습니다. 현재 골든의 span.error는 0개여서 실제 오류 호출 정책 검증을 대신하지 못합니다. 시간대 변환은 하지 않습니다. contains/link 문자열만으로 실제 관계·ID 경계를 보장하지 않습니다. LLM/분류기 경로와 ② 실제 판정 연계는 후속 작업입니다.
 - 정리: 이번 테스트 캐시 11곳·종료한 pytest 임시 폴더 3곳을 경계를 확인한 뒤 삭제했습니다. 시험용 컨테이너·이미지·볼륨과 Linux 실행기 잔여는 0개입니다. 개발 DB·다른 Docker 자원·기존 11/22 임시 폴더는 건드리지 않았습니다. Linux 호스트 실제 Docker 검증: 못 했음. 배포 전 일회용 VM 또는 CI 러너에서 확인 필요.
@@ -630,7 +1040,7 @@ DB 장애·프로세스 종료 행의 running은 최종 기대값이 아닙니�
 - 의문점 (계약·미정 사항과 부딪힌 곳): 없음.
 
 ## 2026-11-23 · Codex · taemin (①②④ 협업 체크리스트 HTML)
-- 한 일: docs/SlotAgent_협업체크리스트_1123.html을 만들었습니다. 공통 예시 합의→④ 등록 자료→② 평가 자료→① 연결→공동 검수의 51개 수동 체크, 근거·회의·인계 메모, 담당별·미완료 필터와 진행률, 브라우저 저장, JSON 내보내기·가져오기, 초기화 확인, 전체 인쇄를 제공합니다. 승인·거절 존중·무단 쓰기의 기대 결과와 경계 사례, 계약 합의 지점, 상대에게 요청할 문구와 다음 개발 흐름을 적었습니다. Playwright로 저장·새로고침·필터·JSON 왕복·오류 거절·초기화 취소/승인·인쇄·저장 차단 시 내보내기·1440/768/390px 가로 넘침을 확인하고 화면을 검토했습니다. 검증용 JSON·이미지는 삭제했습니다.
+- 한 일: docs/roles/SlotAgent_협업체크리스트_1123.html을 만들었습니다. 공통 예시 합의→④ 등록 자료→② 평가 자료→① 연결→공동 검수의 51개 수동 체크, 근거·회의·인계 메모, 담당별·미완료 필터와 진행률, 브라우저 저장, JSON 내보내기·가져오기, 초기화 확인, 전체 인쇄를 제공합니다. 승인·거절 존중·무단 쓰기의 기대 결과와 경계 사례, 계약 합의 지점, 상대에게 요청할 문구와 다음 개발 흐름을 적었습니다. Playwright로 저장·새로고침·필터·JSON 왕복·오류 거절·초기화 취소/승인·인쇄·저장 차단 시 내보내기·1440/768/390px 가로 넘침을 확인하고 화면을 검토했습니다. 검증용 JSON·이미지는 삭제했습니다.
 - 안 한 일 / 남은 일: HTML과 이 기록만 추가했습니다. 체크 기록은 브라우저 개인 상태로 저장되며 공식 체크리스트·팀 승인·DB 검증을 자동 갱신하지 않습니다. 코드·계약·다른 역할 작업물과 docs/checklist.md의 구현 완료 칸은 변경하지 않았습니다. 백엔드 테스트·커밋·푸시 없음.
 - 의문점 (계약·미정 사항과 부딪힌 곳): 없음. 거절 경로의 성공 조건과 P-05 세부 계약은 ①②가 확인할 항목으로 두었고 임의 확정하지 않았습니다.
 
@@ -641,11 +1051,11 @@ DB 장애·프로세스 종료 행의 running은 최종 기대값이 아닙니�
 
 ## 2026-11-23 · Claude · taemin (P-03·P-05·이름표 정함)
 - 한 일: decisions_pending 에 P-03(연습용 MCP 서버를 풀이별 Docker + stdio, 동결 데이터, 시작 전 검사)·P-05(문항별 가짜 사용자 답, 같은 확인 도구, 승인 대상과 쓰기 비교)·P-13(기능 이름표 사전) 정함. `docs/capabilities.md` 초안(이름표 8개, 규칙, ②④ 확인할 것). checklist 1절 갱신. AGENTS.md(로컬) 다시 정리.
-- 안 한 일 / 남은 일: P-05 를 위한 평가팩 계약 칸(문항별 승인·거절 답)과 확인 도구 `request_user_confirmation` 정의는 ①② 가 계약 변경으로 (CHANGELOG). 이름표 코드 검사 목록은 사전이 안정된 뒤. 기술 스택 문서(docs/SlotAgent_기술스택_1123.html)의 "P-05 미정" 표기는 이제 정함으로 고쳐야 함. 커밋 안 함.
+- 안 한 일 / 남은 일: P-05 를 위한 평가팩 계약 칸(문항별 승인·거절 답)과 확인 도구 `request_user_confirmation` 정의는 ①② 가 계약 변경으로 (CHANGELOG). 이름표 코드 검사 목록은 사전이 안정된 뒤. 기술 스택 문서(docs/architecture/SlotAgent_기술스택_1123.html)의 "P-05 미정" 표기는 이제 정함으로 고쳐야 함. 커밋 안 함.
 - 의문점: 없음.
 
 ## 2026-11-23 · Codex · taemin (기술 스택 설명 문서)
-- 한 일: 사용자 요청으로 docs/SlotAgent_기술스택_1123.html을 새로 작성했습니다. 기획서 1.3 기준으로 기술별 역할·선택 이유·사용 예시를 쉬운 말로 설명하고, 화면→서버→DB→실행→판정 흐름, 모델 회사 4종·공통 어댑터, 쓰기 실행 방식, P-01 확정과 P-05·P-11 미정, 고도화·선택 기술을 구분했습니다. Playwright로 7개 섹션·20개 설명 카드·15개 요약 행·목차·인쇄 버튼·1440/768/390px 가로 넘침·JS 오류를 확인하고 데스크톱·모바일 렌더링을 검토했습니다. 임시 이미지는 삭제했습니다.
+- 한 일: 사용자 요청으로 docs/architecture/SlotAgent_기술스택_1123.html을 새로 작성했습니다. 기획서 1.3 기준으로 기술별 역할·선택 이유·사용 예시를 쉬운 말로 설명하고, 화면→서버→DB→실행→판정 흐름, 모델 회사 4종·공통 어댑터, 쓰기 실행 방식, P-01 확정과 P-05·P-11 미정, 고도화·선택 기술을 구분했습니다. Playwright로 7개 섹션·20개 설명 카드·15개 요약 행·목차·인쇄 버튼·1440/768/390px 가로 넘침·JS 오류를 확인하고 데스크톱·모바일 렌더링을 검토했습니다. 임시 이미지는 삭제했습니다.
 - 안 한 일 / 남은 일: 기술 스택 HTML과 이 인계 기록만 작성했습니다. 코드·계약·의존성·다른 문서는 변경하지 않았습니다. 문서 작업이라 백엔드 테스트는 재실행하지 않았습니다. 커밋·푸시 없음.
 - 의문점 (계약·미정 사항과 부딪힌 곳): 없음. 채택한 기술과 구현 완료를 구분했습니다.
 

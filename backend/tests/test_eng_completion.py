@@ -114,7 +114,7 @@ def test_missing_grade_blocks(experiment):
     assert advance.on_reports_done(conn, ids["experiment"]) == ["analysis_missing"]
 
 
-def test_parallel_reports_then_gate_in_same_transaction(experiment, engine_db):
+def test_parallel_legacy_reports_then_gate_in_same_transaction(experiment, engine_db):
     """두 워커가 리포트 저장과 통지를 한 트랜잭션에 넣어도 둘 다 저장되고 마지막 쪽이 끝냅니다."""
     conn, ids, an = ready(experiment)
     barrier = threading.Barrier(2)
@@ -126,7 +126,7 @@ def test_parallel_reports_then_gate_in_same_transaction(experiment, engine_db):
             return advance.on_reports_done(c, ids["experiment"])
 
     with ThreadPoolExecutor(2) as pool:
-        result = list(pool.map(write, advance.REPORT_KINDS))
+        result = list(pool.map(write, ("one_pager", "detail")))
     assert sorted(result) == [[], ["reports_missing"]]
     assert status(conn, ids) == ("done", None)
 
@@ -367,3 +367,17 @@ def test_gate_rolls_back_with_caller(experiment):
     assert status(conn, ids) == ("running", None)
     with queue.transaction(conn):
         assert advance.completion_blockers(conn, ids["experiment"]) == []
+
+
+def test_final_analysis_is_newest_with_report(experiment):
+    """리포트 있는 A, 더 최신이지만 리포트 없는 B, 더 최신 중간 분석 C → 근거는 A (status 의 latest 는 C)."""
+    conn, ids, a = ready(experiment)
+    assert advance.final_analysis_id(conn, ids["experiment"]) is None
+    report(conn, ids, a)
+    b = analysis(conn, ids, grading(conn, ids, regrade=True))
+    c = analysis(conn, ids, grading(conn, ids, regrade=True), interim=True)
+    assert advance.complete_analysis_ids(conn, ids["experiment"]) == [a, b]
+    assert advance.final_analysis_id(conn, ids["experiment"]) == a < b < c
+    report(conn, ids, b)
+    assert advance.final_analysis_id(conn, ids["experiment"]) == b
+    assert advance.on_reports_done(conn, ids["experiment"]) == []

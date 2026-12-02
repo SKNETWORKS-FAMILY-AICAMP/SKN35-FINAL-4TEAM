@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from slotagent.engine.tool_search import SEARCH
-from slotagent.engine.write_proxy import BUILTIN_NAMES
+from slotagent.engine.write_proxy import BUILTIN_NAMES, active_builtins
 from slotagent.grading.eng_rules import ConfirmationContext
 
 
@@ -22,11 +22,13 @@ def from_tools(tools: list[dict], confirmation: dict | None, builtins: frozenset
             confirmation,
             frozenset(name for name, value in access.items() if value == "write"),
             {t["name"]: list(t.get("capabilities", [])) for t in tools},
+            {t["name"]: list(t["call_capabilities"]) for t in tools if t.get("call_capabilities")},
         ),
     }
 
 
 def from_snapshot(snapshot: dict, confirmation: dict | None) -> dict:
     # 검색 도구는 검색 후보에만 있으므로 다른 후보에서는 이름을 예약하지 않습니다.
-    builtins = BUILTIN_NAMES | {SEARCH} if snapshot.get("tool_search") else BUILTIN_NAMES
+    builtins = active_builtins(snapshot)
+    builtins = builtins | {SEARCH} if snapshot.get("tool_search") else builtins
     return from_tools(snapshot["tools"], confirmation, builtins)

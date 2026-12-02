@@ -45,6 +45,9 @@ for _ in range(100):
             "capabilities": {"tools": {}},
             "serverInfo": {"name": "eng-test", "version": "1"},
         }
+    elif method == "resources/read":
+        result = {"contents": [{"uri": request["params"]["uri"], "mimeType": "application/json",
+                                "text": json.dumps(config.get("manifest", {}))}]}
     elif method == "tools/list":
         assert initialized
         result = {"tools": tools}
@@ -86,6 +89,8 @@ for _ in range(100):
                 "has_parent_secrets": any(key in os.environ for key in ("OPENAI_API_KEY", "DATABASE_URL")),
             }
             result = {"content": [{"type": "text", "text": json.dumps(probe)}]}
+        if mode == "echo_argv":
+            result = {"content": [{"type": "text", "text": json.dumps(sys.argv[2:])}]}
         if mode == "bad_content":
             result = {"content": []}
         if mode == "tool_error" or (mode == "tool_error_once" and calls == 1):

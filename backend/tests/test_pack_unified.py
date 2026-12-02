@@ -15,7 +15,7 @@ PACK = ROOT / "packs/it_ops/v0.1"
 
 
 def test_one_pack_contains_all_groups():
-    assert list((ROOT / "packs").glob("*/v*/pack.json")) == [PACK / "pack.json"]
+    assert set((ROOT / "packs").glob("*/v*/pack.json")) == {PACK / "pack.json", ROOT / "packs/it_ops/v0.2/pack.json"}
     pack, snapshots, golden = read_pack(PACK)
     assert pack["pack_version"]["pack_code"] == "it_ops"
     assert (len(pack["templates"]), len(pack["tasks"]), len(golden), len(snapshots)) == (50, 152, 200, 13)

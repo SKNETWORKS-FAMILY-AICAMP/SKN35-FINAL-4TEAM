@@ -26,6 +26,7 @@ from test_eng_worker import experiment as experiment
 from slotagent.common import queue
 from slotagent.common.snapshot import merge_snapshot
 from slotagent.engine import eng_docker
+from slotagent.engine.eng_stdio import TASK_CODE
 from slotagent.engine.loop import RunCancelled, ToolEnvironmentError
 from slotagent.workers.eng_main import run_once
 
@@ -652,4 +653,24 @@ def test_docker_bind_allowed_root(docker_resources, tmp_path):
     with setting.open(snapshot(), execution=execution()) as call:
         result = json.loads(call("list_issues", ARGS, 3))
         assert result["data"] == "frozen" and result["write_error"] == "EROFS"
+    assert owned(docker_resources) == []
+
+
+def test_docker_task_code_argument(docker_resources):
+    # 같은 운영 설정으로 풀이마다 다른 문항 코드를 컨테이너 인자로 넘깁니다.
+    tools = [{"name": t["name"], "inputSchema": t["parameters"]} for t in snapshot()["tools"] if t["access"] == "read"]
+    server = eng_docker.DockerServer(
+        image=docker_resources["image"],
+        arguments=(json.dumps({"tools": tools, "mode": "echo_argv"}), "--task-code", TASK_CODE),
+        mounts=(eng_docker.ReadOnlyMount(docker_resources["volume"], "/data", kind="volume"),),
+    )
+    setting = eng_docker.DockerStdioConfig(
+        {"github": server}, scope=docker_resources["scope"], docker=docker_resources["cli"]
+    )
+    for attempt, code in ((1, "TASK-A-001"), (2, "TASK-B-002")):
+        with setting.open(snapshot(), execution={**execution(attempt=attempt), "task_code": code}) as call:
+            assert json.loads(call("list_issues", ARGS, 5)) == ["--task-code", code]
+    with pytest.raises(ValueError):
+        with setting.open(snapshot(), execution=execution()):
+            raise AssertionError("문항 코드 없이 시작하면 안 됩니다.")
     assert owned(docker_resources) == []

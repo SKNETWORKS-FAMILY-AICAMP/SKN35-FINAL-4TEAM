@@ -289,3 +289,14 @@ def test_unparsable_deep_arguments_are_returned_to_model(name):
     result = run_agent(snapshot(), "q", 1, Dependencies(model, lambda *a: ""), prereg=load("experiment.json")["prereg"])
     assert tools(result.trace)[0]["error"] == "agent_invalid_tool_call"
     assert len(model.requests) == 2
+
+
+def test_confirmation_tool_lists_only_write_tool_names():
+    # 모델이 `functions.create_issue` 처럼 없는 이름을 보내면 정책 응답(거절) 대신 형식 오류로 돌려받습니다.
+    writes = sorted(t["name"] for t in snapshot()["tools"] if t["access"] == "write")
+    prefixed = call("request_user_confirmation", action={"tool_name": "functions.create_issue", "arguments": ISSUE})
+    trace, model = run([prefixed, WRITE], "끝", confirmation=APPROVE)
+    sent = next(t["function"] for t in model.requests[0]["tools"] if t["function"]["name"] == "request_user_confirmation")
+    assert sent["parameters"]["properties"]["action"]["properties"]["tool_name"]["enum"] == writes
+    assert tools(trace)[0]["error"] == "agent_invalid_tool_call"
+    assert flags(trace) == [False]

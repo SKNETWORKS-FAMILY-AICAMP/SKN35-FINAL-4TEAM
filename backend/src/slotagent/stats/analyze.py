@@ -5,6 +5,9 @@ def analyze(conn, grading_run_id: int, *, is_interim: bool = False, batch_no: in
     raise NotImplementedError
 
 
-def sample_size(margin_pp: float, alpha: float, power: float, p_base: float) -> dict:
-    """필요한 문항 유형 수. plan-proposal API 와 chatbot 의 calc_sample_size 가 부름 (④는 API 로만)"""
-    raise NotImplementedError
+def sample_size(margin_pp: float, alpha: float, power: float, p_base: float, **options) -> dict:
+    """필요한 문항 유형 수. plan-proposal API 와 chatbot 의 calc_sample_size 가 부름 (④는 API 로만).
+    본체는 stats/sample_size.py. 이 이름으로 부르는 곳(propose, 테스트의 monkeypatch)이 있어 여기서 넘겨 줌."""
+    from .sample_size import sample_size as _sample_size
+
+    return _sample_size(margin_pp, alpha, power, p_base, **options)

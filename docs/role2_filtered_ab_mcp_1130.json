@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "kind": "actual_Docker_stdio_tool_bundle_probe_not_model_AB",
+  "image": "sha256:2922b029c8091f9f4d8c46d95812e71a85a3b3e9f0e88caefac4b86d65e73ffb",
+  "adapter_readonly_bind_sha256": "c4aeb02900245e9ce420656ac21d669c547a5c04b263b6b65b48cec171b58b98",
+  "actual_tool_calls": 6,
+  "data_content_hashes": {
+    "deployments": "sha256:f426541889639d66fb3a240ab0912c1269b97d9e9a2d1ad40119da51e03f671a",
+    "issues": "sha256:6d73d947176a001478f5c37e60b5bcbe0b5c1b06d8d574c6d3eb949cefc612f2",
+    "operations": "sha256:67f85da4bae2a79110ecb4d829e4e52127e5ff7b0e8e306b34adee60134f8138"
+  },
+  "returned_rows": {
+    "A": [
+      6,
+      6,
+      3
+    ],
+    "B": [
+      3,
+      2,
+      3
+    ]
+  },
+  "paid_model_calls": 0,
+  "model_filter_uptake_verified": false
+}

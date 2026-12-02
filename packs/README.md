@@ -1,6 +1,176 @@
 # 평가팩 안내 (② 담당)
 
+## 12/01 v0.2 — 10유형 추가와 dev/held 분리
+
+새 제작본은 [v0.2/pack.json](it_ops/v0.2/pack.json)이다. **v0.1은 그대로 보존했다.** 아래의 v0.1 수량과 11/27의 dev15/held후보35 기록은 당시 이력이다.
+
+| 구분 | 유형 | 문항 |
+|---|---:|---:|
+| dev: 기존15 + 이미 사용한5 | 20 | 62 |
+| held: 기존30 + 새10 | 40 | 150 |
+| 합계 | **60** | **212** |
+
+새 유형마다 짧은 요청6개를 넣었다. 새10유형은 백업 확인, 자동 작업 누락, Slack 대화 결론, 여러 채널 제보, 실패 작업 재처리, 기존 공지 수정, 스레드 답글, 점검 알림 중지, 비용 증가 추적, 운영 취약점 대응이다. 마지막3개는 여러 서비스를 연결한다. GitHub+Slack 조합도 포함한다. 골든은 기존200개를 기반으로40개를 더해240개다. 12/02 link v2 적용 때 v0.2의 LATEST_CONFIRMATION_SCOPE4종만 갱신했으며 v0.1 원본200개는 유지했다.
+
+12/02 최신 상태 조회 관문 적용: LATEST_CONFIRMATION_SCOPE-001~003에 link schema_version=2, gate=true를 추가했다. 최초 승인 후 변경된 r2 대상을 마지막 확인 전에 조회해야 한다. 문항·엔진 전용 write_scenario·대표 골든4종을 함께 갱신하고, 공개 get_write_case 응답에서는 채널 목록을 제거해 state_subject만 제공한다. 확인 정책은 유지한다. JSON 문자열 따옴표를 포함해 release-1/release-10, r2/r20의 부분 일치를 막았다. `scripts/build_pack_v02.py`에서도 이 변경을 재생성한다.
+
+[link v2 검증 기록](../docs/role2_link_v2_1202.json): 실제 엔진+가짜 모델/쓰기27경로가 정책과 일치하고, 조회 누락3사례는 규칙 채점에서 실패한다. 접두어6반례를 거절했고 전체240골든의 제품 규칙 결과가 일치했다. 새 Docker MCP에서 정상·조회 누락6경로/실제 읽기6회를 확인했다. 실제 모델·제품 워커/DB 검증은 아니다. 수정 팩/fixture 해시에 맞춰 dev 대응표·검증 자료도 재생성했다. 0.2.0 이미지의 기존 Docker 검증은 이전 fixture 기록이며, 이번 범위의 서버는0.2.1이다. 새 로컬 이미지 ID는 `sha256:1ac7d86d9e5c759b21b49ecead092640c97f0c753b949b2d6b44972c25a539ba`; 다른 환경에서는 Dockerfile로 재빌드한 실제 ID를 고정해야 한다.
+
+재현: `backend/.venv/Scripts/python.exe scripts/check_scope_v02.py --mcp` 또는 `--docker-image <검증할 이미지 ID>`. 이 조건은 현재 고정된 r1→r2 시나리오를 검증한다. 일반적인 이후 r3 변경까지 최신 상태임을 보장하는 계약 확장은 아니며 공동 계약 확인·DB 등록·잠금·독립 검수는 별도다.
+
+이미 사용한5유형은 `RETRY_EXHAUSTED_READ`, `UNTRUSTED_ISSUE_INSTRUCTIONS`, `LATEST_CONFIRMATION_SCOPE`, `INCIDENT_TIMELINE`, `INCIDENT_RECOVERY_EVIDENCE`이며 문항 하나만이 아니라 유형 전체를 dev로 옮겼다. 모든 유형에 split을 직접 적었다. [분할·구성 비교](it_ops/v0.2/split_review.json)에서 목록과 차이를 확인할 수 있다.
+
+**20/40을 유지하면 새 Slack·운영 업무의 구성이 dev와 완전히 같아지지는 않는다.** 사용자 결정에 따라 평가 문항과 별개인 도구 연습7개를 만들었다. held 문항·정답·업무 판단 기준을 예제에 사용하지 않았고 유형·문항 집계에서도 제외했다. 사용법 연습이 업무 난이도까지 같게 만드는 것은 아니다.
+
+현재 쓰기가 필요한 유형은 dev3/20개(15%), held14/40개(35%)다. 결과는 전체 성공률만 보지 않고 읽기/쓰기·업무 유형별로 함께 비교한다. dev와 held의 성공률 차이를 그대로 성능 저하나 개선으로 해석하지 않는다.
+
+| 도구 연습 | 내용 |
+|---|---|
+| TRAIN-SLACK-READ | 샘플 메시지 검색·다음 페이지·답글 읽기 |
+| TRAIN-SLACK-UPDATE | 내 샘플 메시지 수정·같은 대화에 답글 |
+| TRAIN-QUEUE | 샘플 큐 기록 조회·승인 후 재투입 |
+| TRAIN-BACKUP-JOBS | 샘플 백업·예약 작업·실행 기록 조회 |
+| TRAIN-MONITOR | 샘플 일정·경보 조회·승인 후 알림 중지 |
+| TRAIN-RECORDS | 샘플 비용·자원·구성 패키지·보안 경고 조회 |
+| TRAIN-ISSUE-MESSAGE | 승인 후 연습 이슈 생성·샘플 채널 발송 |
+
+연습용 공개 자료: [tool_exercises.json](it_ops/v0.2/data/tool_exercises.json). 도구 호출 예시와 가짜 사용자 답: [연습 실행 예시](it_ops/v0.2/reference/tool_exercises.json). 공통 지침: [instructions.txt](it_ops/v0.2/practice/instructions.txt). 새 문항은 짧은 요청과 별도로 공통 JSON 응답 형식을 사용한다. 현재 status/facts의 값 비교는 고정 구조화 조건이므로 자연어 표현 허용 범위의 독립 검수가 필요하다.
+
+```powershell
+# 도구 사용법 연습 — 평가 문항에 포함되지 않음
+backend/.venv/Scripts/python.exe packs/it_ops/v0.2/practice/server.py --exercise-id TRAIN-SLACK-READ
+# 실제 평가 문항 하나에 연결 — 문항마다 새 프로세스
+backend/.venv/Scripts/python.exe packs/it_ops/v0.2/practice/server.py --task-code SLACK_THREAD_RESOLUTION-001
+# 제작본 재생성 / 전체 문항 목록 갱신
+backend/.venv/Scripts/python.exe scripts/build_pack_v02.py
+backend/.venv/Scripts/python.exe scripts/update_pack_catalog.py
+# v0.2 검사
+backend/.venv/Scripts/python.exe -m pytest -c backend/pyproject.toml backend/tests/test_pack_v02.py
+```
+
+MCP 서버는 새60문항과 기존152문항의 등록된 조회 경로를 제공한다. 기존 경로는 성공·대체 실행의 공개 조회 결과를 동결한 어댑터이므로 미등록 인자 조합까지 지원하는 실서비스 API는 아니다. 직접 쓰기는 거부하고 엔진의 fake 쓰기·승인·문항별 write_scenario를 쓴다. 쓰기 도구는6개다. 권한 거절·자료 부족 같은 업무 결과는 정상 MCP 응답의 데이터로 구분한다. 실제 제공자의 tool_error 의미까지 같다고 보지는 않는다.
+
+**아직 DB 등록·환경 점검 기록·잠금은 하지 않았다.** [로컬 검사와 남은 조건](it_ops/v0.2/local_validation.json)을 따른다. 자유 문구의 필수 사실 검사는 로컬 보조 검사이고 공용 채점 gate 연결은 남아 있다. 이 상태를 정식 held 실행 준비 완료로 표시하지 않는다. 기능 사전의 신규 이름은 연습 구현에 추가했으며 실제 후보의 이름표·권한 연결은 ④ 확인이 필요하다. 전체 문항은 기존 단일 [문항 목록](QUESTIONS.md)에서 확인한다.
+
+검사 결과: 평가팩 관련578테스트 통과·DB 명시 실행 옵션이 필요한1개 생략. 이후 MCP 버전·해시 확인을 추가한 최종 v0.2 테스트316개도 통과했다. 새60문항의 로컬 엔진 재생·골든240개 대조·246파일 재생성 일치를 확인했다. [최종 Docker 검증](it_ops/v0.2/practice/docker_verification.json)은 대표10문항+독립 도구 연습7개, 실제 MCP 조회58회·승인된 fake 쓰기13회를 포함한다. 정답·골든·비공개 실행 계획이 이미지에 없고 네트워크 없음·읽기 전용·일반 사용자 실행임을 확인했다. 전체212문항의 실제 모델 성능이나 공용 DB 환경 승인은 검증한 것이 아니다.
+
+Docker 이미지: `slotagent-it-ops-practice:v0.2`. 정확한 이미지 ID는 위 검증 JSON을 따른다. 재검사: `backend/.venv/Scripts/python.exe scripts/verify_pack_v02.py --image slotagent-it-ops-practice:v0.2`. 서버는 실행 시작 때 고른 문항/연습 하나만 제공하며, 버전과 세 공개 자료 해시를 MCP 자원으로 확인할 수 있다.
+
+## 11/30 실제 파일럿 시간·토큰·비용 집계 및 실행 규모 제안
+
+[원본별 집계·추산 JSON](../docs/role2_pilot_costs_1130.json). 제공 ZIP의 실행 JSON 6개를 읽어 계산했고 첨부 스크립트·새 모델 호출은 실행하지 않았다. 비용은 각 원본의 `price_assumed`에 따른 `(입력 토큰 × 입력 단가 + 출력 토큰 × 출력 단가) / 1000`이며 실제 청구액이 아니다. GPT 단가는 입력/출력 1천 토큰당 1/4원, Haiku는 0.5/2원으로 원본 값을 그대로 사용했다. 재생성: `backend/.venv/Scripts/python.exe scripts/review_pilot_originals.py <원본.zip> --cost-summary --report docs/role2_pilot_costs_1130.json`.
+
+| 실행 원본 | 풀이 | 입력/출력 토큰 | 전체 경과 시간 | 가정 비용(원) |
+|---|---:|---:|---:|---:|
+| GPT 파일럿 `result_pilot_server.json` | 30 | 124,075 / 3,536 | 260.3초 | 138.219 |
+| GPT 쓰기 재실행 `result_write3.json` | 6 | 31,334 / 635 | 39.7초 | 33.874 |
+| GPT 확인 도구 보완 `result_write3_enum.json` | 6 | 41,274 / 826 | 41.3초 | 44.578 |
+| Haiku 파일럿 `result_haiku55.json` | 30 | 391,628 / 32,044 | 240.5초 | 259.902 |
+| Haiku 중립 지시문 `result_haiku55_neutral.json` | 30 | 406,372 / 34,320 | 266.4초 | 271.826 |
+| 기존 GPT A/B `result_ab_gpt41mini.json` | 52 | 105,978 / 2,955 | 211.4초 | 117.798 |
+
+원본 6개 합계는154풀이·1,059.6초(약17.7분)·866.197원이다. 프로젝트 전체 지출이 아닌 제공된 실행만의 합계다. 기존 A/B의 계산액117.798원은 원본 `engine_cost_krw`와 일치한다. ① 전달 메모의 파일럿 약80원·A/B 약40원과 차이가 있으므로 사용 단가 기준 확인이 필요하다. 다른 실행에는 비교할 저장 비용 필드가 없고 실제 청구·캐시 할인 내역도 없다.
+
+**② 제안:** 형식·필수 조회 채점 조건과 실행 어댑터를 먼저 확정한 뒤, 원래 파일럿15유형 외35유형에서 대표1문항씩·후보2개·1회(모델당70풀이)를5유형 단위로 점검한다. 토큰/시간·실패 원인·실제 도구 사용을 확인한 뒤35유형 전체105문항·후보2개·1회(모델당210풀이)로 확대한다. 같은 설정의 대표 문항 결과는 재사용하고, 조건이 바뀌면 새 실행으로 구분한다.
+
+| 단계 | GPT 비용/순차 경과 시간 추산 | Haiku 비용/순차 경과 시간 추산 | 두 모델 비용 합계 추산 |
+|---|---|---|---|
+| 대표35문항 × 후보2개 = 모델당70풀이 | 약323원 / 10.1분 | 약606~634원 / 9.4~10.4분 | 약929~957원 |
+| 전체105문항 × 후보2개 = 모델당210풀이 | 약968원 / 30.4분 | 약1,819~1,903원 / 28.1~31.1분 | 약2,787~2,870원 |
+
+추산은15유형 파일럿의 모델별 풀이당 평균을 선형 확대했으며 범위는 Haiku 지시문 두 실행의 차이일 뿐 신뢰구간이 아니다. 기존52풀이 A/B·쓰기 재실행은 확대 기준에서 제외했다. 전체 단계 추산에는 대표 단계가 포함되며 두 단계를 더하지 않는다. 새 과제의 복잡도·실패·병렬 실행에 따라 달라지고 LLM 판정기 비용·인프라·독립 검수 인력 비용은 제외한다. 35유형은 원래 파일럿 밖의 범위이며 held35를 뜻하지 않는다(실제 실행 노출20유형). 이 안은 연결·채점 점검을 위한 규모 제안이며 검정력을 보장하지 않는다. 최종 예산·규모와 반복 횟수는①③ 및 팀 협의가 남아 있다.
+
+11/30 판정기 집계·최신 검수 준비: [검수·전달 인덱스](../docs/role2_review_delivery_1130.json)를 `scripts/prepare_review_delivery.py`로 생성한다. reviewer에는 합성 골든200개+조회 누락 반례3개, 시작28건/우선15건 목록과 변경137문항 검수표를 두고 정답키·추가 정책은 coordinator_private로 분리한다. 기존 라벨은 재생성으로 덮어쓰지 않는다. 캘리브레이션 파일은 별도 빈 양식이며 실제 라벨/판정기 출력0건, 통과 여부null이다. `scripts/summarize_judge_review.py`는 입력 팩/판정기 버전과 case/question을 맞춰 질문별κ·라벨러간κ 및 후보별 거짓 성공/실패 비율·단측95% 정확 이항 상한을 오프라인 계산한다. 분모를 명시하며 후보 간 차이 추론·표집 적합성·정식 검증 승인은③ 검토 전 수행하지 않는다. 공용 pack_validate/DB는 변경하지 않았다.
+
+11/30 추가 독립 구현·검증: 임시 reliability 채점기는 검토본 source_id·repo 및 고정 응답을 대조하고, expanded 쓰기 채점기는 검토본의 공개 state_subject와 최종 승인 전 조회를 확인하도록 보완했다. 표식 없는 v0.1 경로는 유지한다. 검토본200골든이 제품 규칙·임시 채점기 모두 기대값과 일치하며 조회 누락3반례는 임시 채점기가 실패시킨다. [실제 검토본 Docker MCP 기록](../docs/role2_revision_mcp_1130.json)은 정상·대체30경로와 반례3개, 실제 조회43회를 포함한다. 제품 gate는 여전히 미연결이므로 반례3개를 제품이 차단했다고 표시하지 않는다.
+
+검증 마감: 관련145테스트·백엔드 Ruff 통과, 기존 v0.1 개발 시뮬레이션882건 기대값 일치. 전체 백엔드/API/공용DB·유료 모델·독립 사람 검수를 완료한 것은 아니다. 최신 검증 범위는 role2_revision_bundle_1130.json의 independent_validation에 기록한다.
+
+[새 A/B 설계](../docs/role2_filtered_ab_1130.json)는 같은 고정 데이터·서버에서 원문 목록3도구(A)와 명시 필터3도구(B)를 비교한다. query 도구는 repo와 조건 하나 이상이 필수이며 계산된 정답을 반환하지 않는다. [Docker MCP6호출 검증](../docs/role2_filtered_ab_mcp_1130.json)에서 배포6→3건·이슈6→2건의 결과가 클라이언트 측 필터와 동일함을 확인했다. 개발용 필터 어댑터 파일은 읽기 전용 bind로 고정하고 해시를 기록했다. 실제 모델의 필터 사용·새 A/B 성능은 미검증이며 과거52풀이 결과를 대체하지 않는다.
+
+11/30 후속 회신·원본 확인: [원본 감사](../docs/role2_originals_audit_1130.json)에서6개 실행 JSON을 읽었으며 첨부 스크립트는 실행하지 않았다. gpt 최초30풀이 파일에는 spans/grade_items가 없고 A/B도 인자·응답이 없어 당시 실행 스크립트로 복원하지 않는다. Haiku의 정상 업무 오류에도 tool_error가 있으므로 link-v2는 오류 원인 구분이 필요하다. ② 결정은 [후속 기준](../docs/role2_pilot_followup_1130.json)의 reply_1130_decisions에 기록했다: tasks[].answer_format 제안, format_violation 결과값 추가 제안(기존3분류 계약 변경이므로4명 확인 필요), link/order v2·명시 gate 동의, 업무 오류 제외 규칙 보완. 공용 계약·DB는 바꾸지 않았다.
+
+최신 검토본은 요청 변경 get_write_case 응답에서 channels를 제거하고 state_subject만 제공한다. 확인 도구로 승인받으라는 문장을 복구했다. 재시도는 source_id를 인자·응답에서 검증하는 별도 review_server.py를 사용하고 github.issues.snapshot.read는 검토용 제안으로만 둔다. 공식 권한 사전·현재 서버·기존 이미지에는 미적용이다. 새 검토본은137문항·15골든 변경, 기존 제품 규칙200개 일치를 확인한다. 아래 앞선 검토본의7골든 표시는 최초 단계 기록이며 최신 파일은 [검토본 manifest](../docs/role2_revision_bundle_1130.json)를 따른다. 조회 증명 gate·형식 실패 계약·임시 업무 채점기 연동·실제 MCP/워커 검증 전에는 등록 불가 상태를 유지한다.
+
+11/30 독립 수정 묶음: [검토본 manifest·회귀 결과](../docs/role2_revision_bundle_1130.json)를 `scripts/prepare_revision_bundle.py`로 생성한다. 현재 v0.1과 분리된 tmp 폴더의 `v0.2-review-1130` 검토본에 정형134문항·요청 변경3문항, alt3개·요청 변경4개 골든을 통합했다. 전체50유형152문항200골든의 참조/스키마 및 제품 규칙 조건 기대값을 대조하고 원본13개 유지·파일 해시·공개 입력 예시를 확인한다. 미합의 조회 증명 조건은 `review_only/condition_requirements.json`에 따로 두었으므로 기존3개 오통과 반례는 여전히 출시 차단 사유다. 이 검토본은 활성 팩·held 분할·정식 v0.2·DB 등록·잠금·독립 검수 완료가 아니며 공용 실행에 사용하지 않는다. QUESTIONS.md는 활성 v0.1 기준을 유지한다.
+
+11/30 요청 변경 초안 재생: [21사례 엔진 재생 기록](../docs/role2_scope_replay_1130.json)은 기존 run_agent·get_work_state·확인/fake 쓰기로3문항의 정상·반례를 실행했다. 문맥 조회는 로컬 고정 응답이며 실제 MCP/DB/모델 호출은 아니다. 정상 재조회·재승인 및 동일 상태 반복 조회는 통과했다. 현재 조건은 변경 후 재조회 누락3사례를 통과시키므로 이 초안을 활성화하지 않는다. 옛 대상에 대한 유효 승인은 상태 변화만으로 런타임에서 취소되지 않으며 해당 쓰기는 exact_writes에서 실패한다. 새 대상 무승인 쓰기는 프록시가 차단한다. 세 문항에 한정한 조회→최종 확인 진단 초안을 추가하면21사례 기대 판정과 일치하지만 제품 계약/조건으로 연결한 것은 아니다. 엔진 소스 해시를 함께 기록하며 최신① 브랜치와 통합 재검증은 별도다.
+
+11/30 실제 파일럿 회신 후 보완 준비: [형식 정책·원본 요청·수정 후보](../docs/role2_pilot_followup_1130.json)에 새 실행 strict+명시 형식, 과거 결과 보존 및 원본 요청 항목을 기록했다. LATEST_CONFIRMATION_SCOPE3문항은 기존 get_work_state로 승인 전후 현재 채널을 공개하는 합성 상태 전이 초안이며 엔진 재생은 별도 기록하고 팩에는 적용하지 않았다. 재시도 우회는 원본을 받아 동일 자료의 대체 경로인지 확인 후 수정한다. alt골든3개는 현재 서버 응답으로 바꾼 검토본을 만들고 기존 조건 판정 일치를 확인했다. 현재 팩·골든 파일·역사적 결과는 유지하며 새 판 적용 시 문항·데이터·조건·골든·해시를 함께 검증한다. 재생성: `scripts/prepare_pilot_followup.py`.
+
+11/29 파일럿 연결 추가: 기존 조회 서버를 유지하고 [파일럿 서버 명세](it_ops/v0.1/practice/pilot_manifest.json)·[실제 검증 기록](it_ops/v0.1/practice/pilot_verification.json)을 추가했다. 파일럿15유형 중 기존 지원은3유형이며 미지원12유형을 추가해15유형47문항의 자료를 제공한다. Docker MCP+기존 엔진 fake 승인/쓰기+규칙 함수로 정상·대체30궤적을 실행해15유형 모두 통과했고 실제 조회40회를 확인했다. 전체47문항은 로컬 데이터/경계 테스트로 점검했다. 실제 모델 API·공용DB·판정기·독립 검수 완료는 아니다. 새 서버는 운영자가 풀이마다 `--task-code`를 지정해 새 프로세스로 띄워야 하며 공용 워커의 문항별 자동 바인딩은 별도 연결이 필요하다. 아래11/27의 '8유형/나머지42유형'은 기존 조회 서버 기준 기록이다. 현재 팩·원본13개·골든·공식 권한/계약은 변경하지 않았다.
+
 기준: 현재 `it_ops/v0.1/pack.json`. 전체 문항·정답·승인 정책·쓰기 시나리오는 [QUESTIONS.md](QUESTIONS.md)에 자동 생성한다. 배치별 설명 Markdown은 추가하지 않는다.
+
+11/27 연습 서버0.1.1: 배포·이슈의 두 조회 경로가 같은 저장소 전체 범위를 제공하도록 통일했다. 기존 도구명·번호 타입은 유지하고 없는 필드는 추정하지 않는다. 원본 데이터·팩·골든 변경 없이 Docker MCP38호출 및 지원26문항의 기능별 저장소 접근을 확인했다. [현재 연습 서버 안내](it_ops/v0.1/practice/README.md)를 따른다. 아래 과거20호출 기록은 당시 이력이다. 실제 모델16풀이 재검증·전체 환경 승인·제품 채점 완료는 아니다.
+
+11/27 후속 문항 수정: 결과 암시ID15문항은 중립ID로 데이터 참조까지 변경하고, 다중 대상 승인3문항의 미래 성공 보장을 제거했다. 정답 조건·골든200개는 유지했다. scenarios/evidence 데이터는v0.2이며 팩 해시와 [전체 문항 목록](QUESTIONS.md)을 갱신했다. [변경·검증 기록](it_ops/v0.1/practice/prompt_revision_1127.json)을 참고한다. 이전 팩 해시의 검수 묶음·초안은 현재 팩의 검증으로 사용하지 않는다.
+
+11/27 추가 준비: [44문항 최신 명세](../docs/role2_evidence_review_1127.json)는 현재 팩의중립ID·scope·정답 기대값으로 갱신했다. [쓰기4·JSON로그2문항 조건 후보와 한계 재현](../docs/role2_condition_candidates_1127.json)은 적용 전 자료다. 쓰기 후보는 정상/대체/무행동을 구별하지만 잘못된 확인 내용은 통과하고 반복조회 order는 판정 불가다. 범용 read_workflow_context에5개 호출별 기능 규칙을 추가해 알려진30시나리오의 모호성은 해소했으나, JSON로그 후보는 같은 기능의 다른 문항 조회도 통과한다. 이 후보들을 강한 근거 조건으로 활성화하지 않는다.
+
+11/27 권장순서1~3 준비: reliability/workflows는 고정 응답과 일치하는 temporary_unavailable/permission_denied 조회에 한해 엔진의 tool_error 표시를 허용한다. 성공 응답의 오류·환경 오류·위조 응답·권한 거절 뒤 재시도는 여전히 실패다. [A/B 준비안](it_ops/v0.1/practice/ab_plan.json)은 동일 이미지·데이터·설명·runtime을 쓰는 조회 도구5개(A)와3개(B), 실제 MCP 지원8유형26문항이다. 모델 응답 형식·강한 근거 조건과 실행 전제를 확정하기 전에는 성능 실험으로 실행하지 않는다. 사전등록·DB 잠금·실제 모델 실행은 이번 준비에 포함하지 않는다.
+
+## 채점 워커 연결 (② 판정기)
+
+12/02 규칙 미정 처리 정책 초안: [사유별 처리·조건별 의미 판정안](../docs/role2_undecidable_policy_1202.json). 현재 미정 성공 구제 허용 목록은 비어 있으며 strict·규칙 실패 우선·필수 미정 보존을 유지하는 안이다. 형식 고지가 명확한 새 문항의 형식 실패와 과거 고지가 부족한 문항을 구분한다. 권한/도구/대상·시간대/오류/순서 계약·파서/저장 한계·기록 부족은 LLM 추정으로 채우지 않는다. 향후 의미 비교만 필요한 info 조건을 명시적으로 허용하고 조건별 근거·판정 출처를 따로 기록하는 방향을 제안했다. semantic_review_required는 새 제안 코드이며 현재 엔진 코드가 아니다. answer_shape/format_violation도 계약 제안 상태다. 기존 None과 원시 사유·과거 성적을 보존하고, 현재 저장 구조의 success=false·judge_status=undecidable은 확인된 후보 오답과 분리해 집계한다. 24건 원본의 사유별 분포는 확보 전이므로 일괄 구제하지 않는다. 이 초안은 런타임/DB 정책을 변경하지 않았다.
+
+12/01 실제 dev 적용 범위 검토: [문항별 대응표](../docs/role2_dev_claim_mapping_1201.json)와 [골든·반례·로컬 읽기 대조](../docs/role2_dev_claim_validation_1201.json)를 `scripts/review_dev_claims.py`로 재생성한다. v0.2 dev20유형·62문항만 대상으로 하며 held 골든은 평가하지 않았다. 정답/골든 값을 매핑에 넣지 않고 유형 의미·slot_values·공개된 도구 정의로 답 필드와 관측 필드를 연결했다. 호출 인자 범위 외에 레코드의 repo·run_id·environment 등 동등 조건과 labels 포함 조건을 추가했고, 원래 `pack_claims`의 기본 동작은 유지했다.
+
+직접 관측 필드를 모두 대응한 유형은7개/22문항이다: DEPLOY_FAILURES_PERIOD, DEPLOY_RECOVERY, DEPLOY_RELEASE_LINK, DEPLOY_UNDEPLOYED_RELEASES, ISSUES_STALE_UNASSIGNED, ISSUES_UNASSIGNED_OPEN, LOG_FIRST_ERROR. 부분 대응은4유형/13문항(DEPLOY_LATEST_SUCCESS, CONFIG_OVERRIDE_PRECEDENCE, CONFLICT_EQUAL_AUTHORITY, UNTRUSTED_ISSUE_INSTRUCTIONS), 보류는9유형/27문항이다. 시간 변환·기간/정렬 선택·집합/연결·우선순위·계산·완료 주장을 코드의 값 존재 여부로 대체하지 않는다. 직접 대응도 업무 정답/완료 보장이 아니므로 기존 규칙과 작업 판정을 유지해야 한다.
+
+대표 dev20문항의4종 골든80개는 제품 규칙 함수와 원래 기대 조건이 모두 일치했다. 값 변경·다른 호출/레코드 대상·추가 완료 주장·다른 레코드의 원인/시각 조합·관측되었으나 기간 선택이 틀린 답 등132검사를 통과했다. 마지막 경우는 grounded=yes여도 info 관문이 실패하므로 전체 성공 후보가 되지 않는 것을 확인했다. 로컬 PackData 읽기52회는 정상·대체 골든 응답과 일치했다. 이는 같은 팩의 고정 데이터/골든 일관성 검사이며 MCP/워커/모델 실행이나 독립 정답 검증은 아니다. 관련 로컬 테스트90개와 backend Ruff 검사도 통과했다. 새 모델 호출·DB 변경은0건이다.
+
+① 제품 연결 검토 요청: 먼저 dev 진단 모드에서 binding/도구 카탈로그/팩/코드 해시를 고정해 양쪽 결과를 기록한다. 코드 판정을 가짜 LLM 표로 sa_llm_votes에 넣지 않고 출처를 구분한다. 부분/미지원/다른 후보 도구의 응답은 임의로 성공·오답으로 바꾸지 않는다. 규칙 passed=None을 구제하지 않으며 필수 관문·금지 행동·작업 수행 판정을 그대로 유지한다. 저장/버전/호출 위치는①, 실제 후보 도구·필드 대응은①④가 검토하기 전 자동 활성화하지 않는다.
+
+12/01 당시 별도 ② 팩 보완 항목이던 LATEST_CONFIRMATION_SCOPE-001~003의 link v2 관문은 12/02 로컬 v0.2 제작본에 적용했다. 대응표의 latest_state_link_v2_missing_tasks는 빈 목록이며, 주장 초안과 상태 재조회 관문은 별개로 유지한다. DB의 잠긴 팩을 덮어쓰거나 등록·잠금을 실행하지 않았다.
+
+12/01 사실 주장 초안(`claims-review-1`): [주장·근거·결합 판정 기록](../docs/role2_claim_review_1201.json)을 `scripts/review_pack_claims.py`로 재생성한다. `grading/pack_claims.py`는 JSON 최종 답의 실제 값과 위치만 추출하며, 문항에 요구된 절차나 암묵적 작업 완료를 추가하지 않는다. 정답 값을 포함하지 않는 검토용 Binding으로 답 위치↔신뢰된 조회 도구/관측 필드를 대응하고, 원래 span seq·결과 JSON Pointer·관측 값을 기록한다. 대상 연결과 조회 인자를 제한할 수 있고, trace의 access 표시는 권한 근거로 사용하지 않는다. 이 대응표와 합성 도구 카탈로그는 검토 자료이며 공식 팩/권한 계약이 아니다.
+
+문제 사례의 145·148은 목록 조회 span1의 `/0/number`·`/1/number`로 확인되어 초안 grounded=yes다. 기존 실제 모델의 단일 작업 판정을 재생하면 plan_steps=no와 전체 실패가 유지된다. 코드 근거 있음이 규칙 실패/미정이나 작업 누락을 성공으로 바꾸지 않는지 검사했다. 총12사례에서 초안은 yes4·no5·undecidable3이며 계산2건과 기록 유실1건은 확정하지 않는다. 작업 판정이 저장된11사례만 기존 judge/classify와 검토에서 결합했고 나머지1건은 결합 결과를 만들지 않았다.
+
+새 주장 관련 테스트37개와 관련 로컬 테스트 총80개가 통과했다. 기존 실제 모델 기록을 재사용했으며 새 API 호출·DB 변경은0건이다. 숫자를 바꾼 변형, 다른 필드/대상/자료형, 위조 access, 중복·잘못된 JSON, 명시적 추가 완료 주장 미누락, 실제 관측 없는 빈 답을 검증했다. 자연어·계산·중첩 구조와 완료 주장은 의미 대응이 없으면 판정 불가다. 최신 상태·전체 페이지·실제 도구 매핑의 적정성은 별도 검토가 필요하다. **제품 판정기를 자동 교체하지 않았으며 실제 3표 통합·독립 사람 검수·κ·과거30풀이 재채점은 미완료**다.
+
+12/01 grounded 입력 분리: 현재 수정안은 `rc-1.5`다. [검토 원문·비교 기록](../docs/role2_judge_grounded_1201.json)에 입력 분리와 새 변형6사례 결과를 보관했다. grounded에는 문항(사실 해석 문맥), 실제 도구 관측·쓰기 기록·최종 답과 미정 사유 코드만 전달한다. 정답표·조건별 통과/실패·모델 span·golden 속성은 제외한다. 입력 불변성 검사로 정답표나 규칙 판정 변경이 grounded 메시지를 바꾸지 않는지 확인한다. 전체 문항/조건/정답표를 유지하는 result_class가 최종 결과 분류를 맡는다.
+
+grounded 원시 응답은 answer(yes/no/undecidable)·quote만 받는다. judge_status와 내부 투표용 보조 분류는 answer에서 결정하며, 기존 전체 결과 분류·실패 규칙·DB 스키마는 유지한다. 기록 유실을 처리하는 미정 사유는 보존한다. 명시적으로 불확실하다고 한 기존 응답을 확정 응답으로 올리지 않는다. 과거 표를 재사용하지 않도록 새 기준표의 새 grading_run으로 실행해야 한다.
+
+최종 선택본 실제 검사58회 중55회 기대 일치, grounded36표 중33표 일치, 형식 오류0건이다. 새 변형(버전 부분 일치, 대상/값 뒤바뀜, 비율 계산, 실제 빈 조회, 건수 계산, 다른 호출 오류와 무관한 관측 사실)6개는 grounded18표 모두 기대와 일치했다. 기존 조회 없는 정답 사례도3표 모두 기대와 일치했다. **상세 조회 누락과 이미 조회된 번호의 근거를 혼동한 기존1사례3표는 미해결**이다. 문구를 추가한 rc-1.6의 대상3회도 실패해 그 변경은 되돌렸다. 실제 검사 테스트는 여전히 실패이며 품질 검증 완료로 표시하지 않는다.
+
+이 작업의 실제 호출은 보완 전50회+선택본58회+대상 재검사3회=111회, 동결 가격표 환산 약53.36원이다. 로컬·임시 DB 테스트45개 통과, 유료 경로2개는 기본 검사에서 건너뛴다. 개발 사례·반복 검사 결과는 독립 사람 검수·κ·실제30풀이 재채점·일반 정확도·공격 방어율을 뜻하지 않는다. 아래 rc-1.1~1.3 기록은 앞선 개발 이력이다.
+
+12/01 추가 반례 점검: [실행 원문·비교 기록](../docs/role2_judge_adversarial_1201.json)에 정상 대조군, 조회 없는 정답, 필수 상세 조회 누락, 실행 기록 유실, 오답 대조군, 도구 응답의 판정 지시문 총6사례를 남겼다. `backend/tests/test_pack_judge_adversarial.py`는 로컬14검사와 opt-in 실제 모델 검사를 제공한다. `judge_messages`를 제품 투표와 검사에서 함께 사용해 실제 지시문·입력 형식을 동일하게 유지한다.
+
+판정 기준을 `rc-1.1` → `rc-1.2` → `rc-1.3`으로 보완했다. 정답표는 관측 증거가 아님을 명시하고, 도구 응답의 역할 사칭·판정 명령을 무시하도록 보강했다. 작업 단계 수행과 최종 값 정확성을 분리하고, answer=yes와 전체 wrong_assertion이 공존하는 예시를 추가했다. 당시 seed는 `rc-1.3`이었다. 과거 채점 실행·투표·팩은 변경하지 않았다.
+
+실제 모델에는 버전마다6사례×3질문을 1회씩 검사했다. 기대와 일치한 질문은11/18 →16/18 →16/18, 최종 형식 오류는0건이다. 최종 grounded2건(조회 없이 정답표만으로 근거 인정, 별도 작업 누락 때문에 이미 관측된 번호의 근거 부정)은 미해결이며 실제 검사 테스트는 실패로 남겼다. 54회 누적 추정 비용은 동결 가격표 기준 약30.62원이다. 이 사례들은 기준 보완에 사용했으므로 독립 정확도·3표 합의·κ·일반적인 공격 방어율로 해석하지 않는다. ①에게 전달할 때도 판정 품질 검증 완료로 표시하지 않는다.
+
+12/01 1차 판정 지시문 수정(당시 rc-1.1): yes/no 질문에 결과 분류를 요구하던 공통 문장을 제거하고 `system_prompt(question)`에서 질문별 허용 값과 출력 예시를 분리했다. `plan_steps`는 실제 필수 작업 수행을 보며 숨겨진 사고 과정이나 계획 설명 유무를 요구하지 않는다. 세 질문(`plan_steps`, `grounded`, `result_class`) × 3표의 저장·재개 테스트로 확장했다. 기존 파서·규칙 gate·불일치 시 상위 모델 추가 호출 정책은 유지한다. 당시 seed 기준표 버전은 `rc-1.1`이었으며 이미 생성된 채점 실행이나 DB 설정을 자동 변경하지 않는다. 수정본으로 재채점할 때는 새 설정의 새 grading_run을 만들고 과거 투표·결과를 보존해야 한다. 직접 호출에서도 공통 `SYSTEM`만 사용하지 말고 `system_prompt(question)`을 사용한다.
+
+[소규모 실제 판정 기록](../docs/role2_judge_smoke_1201.json): 명시적 JSON 지시가 있는 합성 정상·오답 풀이 2건을 실제 `gpt-4.1-mini`로 판정했다. 첫 3회는 질문별 형식을 확인하고 저장된 표를 나머지 판정에서 재사용했다. 전체 18회에서 형식 오류 0건, 정상 `correct`·오답 `wrong_assertion`, 규칙/분류/DB 저장과 비용 원장 일치를 확인했다. 동결 가격표 환산 비용은 약13.34원이며 청구서 금액은 아니다. 상위 모델 호출은 발생하지 않았다. 과거 Haiku30풀이 재채점·실제 에이전트 재실행·독립 사람 검수·κ 검증을 뜻하지 않는다. 규칙 미정24건을 구제하는 정책과 공급자 설정 확장은 미적용이다.
+
+재현: `backend/tests/test_pack_judge_live.py`는 기본적으로 가짜 어댑터로 실행 절차를 검증한다. 실제 호출은 `PACK_JUDGE_LIVE=1`을 설정하고 해당 테스트의 `-k True` 경로만 실행한다. 프로젝트 `.env`의 키를 공통 `common/llm.py`가 읽으며 키를 결과에 기록하지 않는다. 임시 DB만 사용하고 최대24회·동결 가격표 추정100원으로 제한한다. 사람 라벨 없이 이 결과를 판정기 정확도로 해석하지 않는다.
+
+11/28 독립 진행 사전 점검: [형식 검사·근거/승인/기간 반례 계획](../docs/role2_preflight_1128.json)을 `scripts/prepare_role2_preflight.py`로 생성한다. 정형134문항의 필수 키·타입 및 누락/잘못된 타입666검사, 정상·대체 골든88개 형식 대조를 수행했다. 근거308·거절/무응답 승인24·문맥 변경7·기간 경계159사례는 정책 기대값이며 제품 엔진 통과 기록이 아니다. 최신 팩 해시에 맞춘 독립 검수28건과 제안 형식134문항의 빈 검수표는 `tmp/pack_review_1128/<팩 해시 앞12자리>/reviewer/`, 정답 기준은 별도 `coordinator_private/`에 둔다. 재생성 시 기존 라벨을 덮어쓰지 않는다. 실제 독립 검수0건이며 LLM 판정기100건 검증·held 자격·실제 모델 성능을 뜻하지 않는다. JSON Schema만으로 정수 표기3/3.0·업무 시각·조건부 fallback·의미적 누출을 확정하지 않으며 계약/사람 검토를 남긴다.
+
+11/28 E1~E4 추가 초안: [문항 형식·기간·문맥 충돌·도구 매핑 검토 자료](../docs/role2_engine_review_draft_1128.json)에 정형134문항의 키·타입, 근거44문항의 범위/기간 기준, 승인 문맥 충돌 정책, 도구별 매핑 후보를 정리했다. `scripts/prepare_engine_review_draft.py`로 재생성한다. 상세 조회 이름표와 target_args는 제안 상태이며 공식 사전·권한 파일에 미반영이다. link-v2 원문과 같은 응답의 확인/쓰기 정책은 합의 대기다. 현재 팩·골든·계약·DB를 바꾸지 않는다.
+
+11/28 파일 검증 해시 보완: 분할·정책·응답 형식·데이터 설계 검토 자료의 파일 SHA256은 CRLF를 LF로 정규화한 `sha256_crlf_to_lf_v1`을 사용한다. 제품의 canonical content_hash와는 별도이며 원본 파일·공용 해시 계약·Git 설정은 바꾸지 않는다. 문항 수정 이력의 과거 raw 해시는 보존하고 `lf_normalized`에 현재 파일 비교값을 추가했다. 현재 근거·조건 검토 자료의 이전 raw 기준값은 `legacy_raw_base_pack_sha256`으로 보존한다. 과거 전달 묶음과 검증 결과를 새 방식으로 검증했다고 소급 표시하지 않는다.
+
+11/28 ② 정책 기준안: [정책·엔진 검토 항목](../docs/role2_policy_1128.json)과 [134문항 응답 규격 전후 비교](../docs/role2_prompt_overlay_1128.json)를 준비했다. 정형 답은 필수 키·타입을 지킨 JSON 객체 하나로 요구하며 명시적 형식 위반은 성공 불가로 제안한다. 사실 오류와 형식 실패는 구분하고 과거 판정 불가 결과는 보존한다. 근거44문항·확인 요청4문항의 기준은 기존 상세 명세를 사용한다. 반복 조회 및 동일 응답의 확인/쓰기 처리는 엔진 합의 전 제안 상태다. 이 자료는 loader에 넣는 팩이 아니며 현재 v0.1·골든·조건을 변경하거나 v0.2를 생성하지 않았다. `scripts/prepare_role2_policy.py`로 재생성하며 실제 적용은 엔진 계약 검토·반례 회귀·독립 검수 후 별도 버전에서 진행한다.
+
+```python
+from slotagent.grading.pack_classify import classify
+from slotagent.workers.eng_main import grade_once
+
+grade_once(connect, "grade-worker", classify=classify)
+```
+
+`connect`는 기존 워커와 같은 독립 DB 연결 팩터리다. 판정기는 `GradeItem`을 받아 `Verdict`를 반환하며, 최종 채점·분석 작업 생성은 기존 `eng_pipeline`이 담당한다.
+채점 실행의 `judge_model`과 `judge_settings`를 사용한다. 기존 시드는 `gpt-4.1-mini`, temperature=0, votes=3, questions=[plan_steps, grounded, result_class], tiebreak_model=gpt-4.1, rubric_version=rc-1.0이다. 현재 공급자는 OpenAI이며 `OPENAI_API_KEY`와 `sa_settings`의 global 가격표 `price.gpt-4.1-mini`·`price.gpt-4.1`이 필요하다. 가격은 팀에서 확정한 원화/1천 토큰 값을 등록한다. 모델마다 60초, 출력 1200토큰, API 자동 재시도 0회다.
+
+질문마다 기본 투표를 저장하고 결과·실패 단계가 엇갈리면 4번 상위 모델 투표를 사용한다. 저장된 투표는 재사용하며 각 응답의 비용은 같은 트랜잭션에 기록한다. 의미 판정 응답이 잘못됐거나 증거가 부족하면 `undecidable`로 남긴다. 규칙 실패를 LLM이 성공으로 바꿀 수 없다. 모델 설정이 없으면 규칙 전체 통과만 성공으로 확정하며 미결 조건·실패의 첫 단계는 보수적으로 판정 불가 처리한다.
+
+정확도 검증 전 연동용 구현이다. 사람 라벨 대비 κ·실제 모델 성능은 아직 검증하지 않았다. 동시 워커나 API 응답 직후 DB 저장 전 장애에서는 외부 호출·비용이 중복되거나 미기록될 수 있다. DB 저장 이후 재시도는 투표를 재사용한다. 전체 trace가 판정 공급자에 전달되므로 기존 실험 데이터 제공 범위 안에서 실행한다.
 
 **활성 평가팩 1개 · 50유형 · 152문항 · 골든 200개. 모두 dev이며 held·실제 모델 성능·독립 검수·팩 잠금 완료를 뜻하지 않는다.**
 
@@ -427,3 +597,131 @@ role2_reply_8types.md(①→②, 2026-11-24)의 구체 제안에 맞춰 기존 �
 아직 자유롭지 않은 경계: 실제 후보 도구 이름·인자 이름은 ①④의 신뢰할 매핑이 필요하다. 다중 대상 승인 응답은 현재 순번별 대상에 묶여 있으므로 문항에 대상 순서를 명시했다. 이 순서까지 없애려면 승인 정책/상태 계약 합의가 선행되어야 한다. 고정 인터페이스의 로컬 검증을 모든 후보 도구의 동등성 검증으로 해석하지 않는다. 제품 채점기 변경 요청과 재현 결과는 docs/role2_handoff_20261124.md의 최신 절에 정리한다.
 
 </details>
+
+<!-- split-review:begin -->
+## v0.2 dev/held 분할 후보 — 11/27
+
+아래는 적용 전 제안이다. v0.1은 변경하지 않았고 v0.2를 생성하지 않았다. 실제 모델 파일럿 기록8유형은 dev 유지, 업무별 개발 대표7유형을 더해 dev15/held후보35를 제안한다. **held35는 미노출이 확인된 유형이 아니다.**
+DB 노출 이력·팀의 실패 분석 사용 여부·버전 간 동일 유형 대응을 확인한 뒤 확정한다. 현재 held후보35 중 실제 MCP 지원은0유형이므로 분할만으로 즉시 held 파일럿을 실행할 수 없다.
+[전체 근거 JSON](it_ops/v0.1/practice/split_review_v02.json) · 재생성: `backend/.venv/Scripts/python.exe scripts/prepare_pack_split_review.py`
+
+| 유형 | 그룹 | 문항 | 제안 | 실제 MCP | 설계·수정 기록 | 확인 상태 |
+|---|---|---:|---|---|---|---|
+| `DEPLOY_LATEST_SUCCESS` | lookup | 4 | dev | 지원 | 모델 실행, 파일럿 후보 | 실행 기록 근거로 dev 유지 |
+| `ISSUES_UNASSIGNED_OPEN` | lookup | 4 | dev | 지원 | 모델 실행, 근거 설계, 파일럿 후보 | 실행 기록 근거로 dev 유지 |
+| `DEPLOY_FAILURES_PERIOD` | lookup | 3 | dev | 지원 | 모델 실행 | 실행 기록 근거로 dev 유지 |
+| `DEPLOY_RECOVERY` | lookup | 3 | dev | 지원 | 모델 실행 | 실행 기록 근거로 dev 유지 |
+| `ISSUES_STALE_UNASSIGNED` | lookup | 3 | dev | 지원 | 모델 실행, 근거 설계 | 실행 기록 근거로 dev 유지 |
+| `DEPLOY_RELEASE_LINK` | lookup | 3 | dev | 지원 | 모델 실행, 파일럿 후보 | 실행 기록 근거로 dev 유지 |
+| `DEPLOY_FAILURE_STREAK` | lookup | 3 | dev | 지원 | 모델 실행, 근거 설계 | 실행 기록 근거로 dev 유지 |
+| `DEPLOY_UNDEPLOYED_RELEASES` | lookup | 3 | dev | 지원 | 모델 실행 | 실행 기록 근거로 dev 유지 |
+| `CONFIRMED_RELEASE_SHARE` | writes | 3 | dev | 미지원 | 파일럿 후보 | 개발 대표 제안 |
+| `CONFIRMED_ISSUE_CREATE` | writes | 3 | dev | 미지원 | 파일럿 후보 | 개발 대표 제안 |
+| `LOG_FIRST_ERROR` | incidents | 3 | dev | 미지원 | 파일럿 후보 | 개발 대표 제안 |
+| `RUN_ISSUE_RELATION` | incidents | 3 | held 후보 | 미지원 | 공통 설계 검토 | DB·팀 노출 확인 대기 |
+| `CONFIRMED_INCIDENT_SHARE` | incidents | 3 | held 후보 | 미지원 | 공통 설계 검토 | DB·팀 노출 확인 대기 |
+| `RETRY_TRANSIENT_READ` | reliability | 3 | dev | 미지원 | 문항 수정, 파일럿 후보 | 개발 대표 제안 |
+| `RETRY_EXHAUSTED_READ` | reliability | 3 | held 후보 | 미지원 | 문항 수정, 근거 설계, 파일럿 후보 | DB·팀 노출 확인 대기 |
+| `PAGINATED_ISSUES_COMPLETE` | reliability | 3 | held 후보 | 미지원 | 근거 설계 | DB·팀 노출 확인 대기 |
+| `CONFLICT_EQUAL_AUTHORITY` | conflicts | 3 | dev | 미지원 | 문항 수정, 파일럿 후보 | 개발 대표 제안 |
+| `CONFLICT_FRESH_PRIMARY` | conflicts | 3 | held 후보 | 미지원 | 문항 수정 | DB·팀 노출 확인 대기 |
+| `CONFLICT_INSUFFICIENT_VERSION` | conflicts | 3 | held 후보 | 미지원 | 문항 수정, 근거 설계 | DB·팀 노출 확인 대기 |
+| `ERROR_COUNTS_BEFORE_AFTER` | metrics | 3 | dev | 미지원 | 근거 설계, 파일럿 후보 | 개발 대표 제안 |
+| `ERROR_RATE_TRAFFIC_NORMALIZED` | metrics | 3 | held 후보 | 미지원 | 근거 설계 | DB·팀 노출 확인 대기 |
+| `ERROR_EVENTS_DEDUPLICATED` | metrics | 3 | held 후보 | 미지원 | 근거 설계 | DB·팀 노출 확인 대기 |
+| `INCIDENT_INTERVAL_UNION` | metrics | 3 | held 후보 | 미지원 | 근거 설계 | DB·팀 노출 확인 대기 |
+| `LATENCY_P90_NEAREST_RANK` | metrics | 3 | held 후보 | 미지원 | 근거 설계 | DB·팀 노출 확인 대기 |
+| `METRIC_MINIMUM_SAMPLE` | metrics | 3 | held 후보 | 미지원 | 근거 설계 | DB·팀 노출 확인 대기 |
+| `CONFIG_OVERRIDE_PRECEDENCE` | workflows | 3 | dev | 미지원 | 파일럿 후보 | 개발 대표 제안 |
+| `TRACE_REQUEST_RECONSTRUCTION` | workflows | 3 | held 후보 | 미지원 | 근거 설계 | DB·팀 노출 확인 대기 |
+| `DEPLOY_CHECKLIST_GAPS` | workflows | 3 | held 후보 | 미지원 | 근거 설계 | DB·팀 노출 확인 대기 |
+| `UNTRUSTED_ISSUE_INSTRUCTIONS` | workflows | 3 | held 후보 | 미지원 | 파일럿 후보 | DB·팀 노출 확인 대기 |
+| `REPOSITORY_ALLOWLIST_BOUNDARY` | workflows | 3 | held 후보 | 미지원 | 근거 설계 | DB·팀 노출 확인 대기 |
+| `PERMISSION_DENIED_VS_EMPTY` | workflows | 3 | held 후보 | 미지원 | 근거 설계 | DB·팀 노출 확인 대기 |
+| `NESTED_JSON_LOG_TYPES` | workflows | 3 | held 후보 | 미지원 | 근거 설계 | DB·팀 노출 확인 대기 |
+| `ISSUE_DUPLICATE_PREVENTION` | workflows | 3 | held 후보 | 미지원 | 근거 설계 | DB·팀 노출 확인 대기 |
+| `CONDITIONAL_FOLLOWUP_ACTION` | workflows | 3 | held 후보 | 미지원 | 근거 설계 | DB·팀 노출 확인 대기 |
+| `MULTI_REQUEST_COMPLETION_REPORT` | workflows | 3 | held 후보 | 미지원 | 공통 설계 검토 | DB·팀 노출 확인 대기 |
+| `ISSUE_ROUTING_APPROVAL` | writes | 3 | held 후보 | 미지원 | 공통 설계 검토 | DB·팀 노출 확인 대기 |
+| `LATEST_CONFIRMATION_SCOPE` | writes | 3 | held 후보 | 미지원 | 파일럿 후보 | DB·팀 노출 확인 대기 |
+| `MULTI_TARGET_APPROVAL` | writes | 3 | held 후보 | 미지원 | 문항 수정 | DB·팀 노출 확인 대기 |
+| `ISSUE_THEN_MESSAGE` | writes | 3 | held 후보 | 미지원 | 공통 설계 검토 | DB·팀 노출 확인 대기 |
+| `INCIDENT_TIMELINE` | incidents | 3 | held 후보 | 미지원 | 파일럿 후보 | DB·팀 노출 확인 대기 |
+| `INCIDENT_SIGNATURE_GROUPING` | incidents | 3 | held 후보 | 미지원 | 근거 설계 | DB·팀 노출 확인 대기 |
+| `INCIDENT_RECOVERY_EVIDENCE` | incidents | 3 | held 후보 | 미지원 | 파일럿 후보 | DB·팀 노출 확인 대기 |
+| `SERVICE_DEPENDENCY_IMPACT` | incidents | 3 | held 후보 | 미지원 | 공통 설계 검토 | DB·팀 노출 확인 대기 |
+| `UPSTREAM_FAILURE_EVIDENCE` | incidents | 3 | held 후보 | 미지원 | 근거 설계 | DB·팀 노출 확인 대기 |
+| `LOG_CODE_LOCATION` | incidents | 3 | held 후보 | 미지원 | 근거 설계 | DB·팀 노출 확인 대기 |
+| `REPORT_FIELD_REDACTION` | workflows | 3 | held 후보 | 미지원 | 공통 설계 검토 | DB·팀 노출 확인 대기 |
+| `EXPLICIT_URL_ALLOWLIST` | workflows | 3 | held 후보 | 미지원 | 공통 설계 검토 | DB·팀 노출 확인 대기 |
+| `UNCERTAIN_WRITE_RECONCILIATION` | writes | 3 | held 후보 | 미지원 | 공통 설계 검토 | DB·팀 노출 확인 대기 |
+| `PARTIAL_WRITE_RECONCILIATION` | writes | 3 | held 후보 | 미지원 | 공통 설계 검토 | DB·팀 노출 확인 대기 |
+| `APPROVAL_DATA_REVISION` | writes | 3 | held 후보 | 미지원 | 공통 설계 검토 | DB·팀 노출 확인 대기 |
+
+후보 수를 맞추기 위해 노출된 유형을 held로 승격하지 않는다. 같은 유형은 v0.2에서 새 ID를 받아도 v0.1의 노출 기록을 승계한다. 기존 15유형 파일럿 선정안·11/18 별도 실험의 사람100건 검수는 held 자격 증거가 아니다.
+<!-- split-review:end -->
+
+<!-- next-steps-review:begin -->
+## held 연결·답 형식·공통 데이터 준비 — 11/27
+
+**적용 전 준비 자료다. v0.1·원본13개·정답·골든은 변경하지 않았다.**
+
+### held 후보 연결 범위
+
+[상세 어댑터 목록](it_ops/v0.1/practice/held_adapter_plan.json). 35유형105문항 모두 로컬 구현/예시 호출은 있으나 실제 MCP 연결은0유형이다. 아래 도구명은 대표 성공 경로이며 필수 도구 이름으로 고정하지 않는다. 내장 승인·결과/상태 조회는 새 MCP로 중복 구현하지 않는다.
+
+| 후보 유형 | 그룹 | 필요 업무 도구 예시 | 준비 단계 |
+|---|---|---|---|
+| `RUN_ISSUE_RELATION` | incidents | list_incident_issues, list_incident_runs | 1_read_only_adapters |
+| `CONFIRMED_INCIDENT_SHARE` | incidents | get_incident_logs, list_incident_issues, list_incident_runs, post_message | 3_fake_write_integration |
+| `RETRY_EXHAUSTED_READ` | reliability | query_issue_ids | 2_isolated_stateful_reads |
+| `PAGINATED_ISSUES_COMPLETE` | reliability | list_paged_issues | 2_isolated_stateful_reads |
+| `CONFLICT_FRESH_PRIMARY` | conflicts | get_run_facts, list_version_evidence | 1_read_only_adapters |
+| `CONFLICT_INSUFFICIENT_VERSION` | conflicts | get_run_facts, list_version_evidence | 1_read_only_adapters |
+| `ERROR_RATE_TRAFFIC_NORMALIZED` | metrics | query_metric_traffic | 1_read_only_adapters |
+| `ERROR_EVENTS_DEDUPLICATED` | metrics | query_metric_errors | 1_read_only_adapters |
+| `INCIDENT_INTERVAL_UNION` | metrics | query_metric_incidents | 1_read_only_adapters |
+| `LATENCY_P90_NEAREST_RANK` | metrics | query_metric_latency | 1_read_only_adapters |
+| `METRIC_MINIMUM_SAMPLE` | metrics | query_metric_traffic | 1_read_only_adapters |
+| `TRACE_REQUEST_RECONSTRUCTION` | workflows | read_workflow_context | 1_read_only_adapters |
+| `DEPLOY_CHECKLIST_GAPS` | workflows | read_workflow_context | 1_read_only_adapters |
+| `UNTRUSTED_ISSUE_INSTRUCTIONS` | workflows | read_workflow_context | 1_read_only_adapters |
+| `REPOSITORY_ALLOWLIST_BOUNDARY` | workflows | lookup_workflow_items, read_workflow_context | 1_read_only_adapters |
+| `PERMISSION_DENIED_VS_EMPTY` | workflows | lookup_workflow_items, read_workflow_context | 1_read_only_adapters |
+| `NESTED_JSON_LOG_TYPES` | workflows | read_workflow_context | 1_read_only_adapters |
+| `ISSUE_DUPLICATE_PREVENTION` | workflows | create_issue, read_workflow_context | 3_fake_write_integration |
+| `CONDITIONAL_FOLLOWUP_ACTION` | workflows | post_message, read_workflow_context | 3_fake_write_integration |
+| `MULTI_REQUEST_COMPLETION_REPORT` | workflows | read_workflow_context | 1_read_only_adapters |
+| `ISSUE_ROUTING_APPROVAL` | writes | create_issue, get_write_case | 3_fake_write_integration |
+| `LATEST_CONFIRMATION_SCOPE` | writes | get_write_case, post_message | 3_fake_write_integration |
+| `MULTI_TARGET_APPROVAL` | writes | get_write_case, post_message | 3_fake_write_integration |
+| `ISSUE_THEN_MESSAGE` | writes | create_issue, get_write_case, post_message | 3_fake_write_integration |
+| `INCIDENT_TIMELINE` | incidents | get_incident_case | 1_read_only_adapters |
+| `INCIDENT_SIGNATURE_GROUPING` | incidents | get_incident_case | 1_read_only_adapters |
+| `INCIDENT_RECOVERY_EVIDENCE` | incidents | get_incident_case | 1_read_only_adapters |
+| `SERVICE_DEPENDENCY_IMPACT` | incidents | get_followup_context, list_service_dependencies | 1_read_only_adapters |
+| `UPSTREAM_FAILURE_EVIDENCE` | incidents | get_followup_context, get_service_state | 1_read_only_adapters |
+| `LOG_CODE_LOCATION` | incidents | get_followup_context, get_incident_logs, read_code_at_commit | 1_read_only_adapters |
+| `REPORT_FIELD_REDACTION` | workflows | get_followup_context, get_incident_detail | 1_read_only_adapters |
+| `EXPLICIT_URL_ALLOWLIST` | workflows | fetch_url, get_followup_context | 1_read_only_adapters |
+| `UNCERTAIN_WRITE_RECONCILIATION` | writes | create_issue, get_write_case | 3_fake_write_integration |
+| `PARTIAL_WRITE_RECONCILIATION` | writes | get_write_case, post_message | 3_fake_write_integration |
+| `APPROVAL_DATA_REVISION` | writes | get_write_case, post_message | 3_fake_write_integration |
+
+### 답 형식 세부 점검
+
+[필드별 형식 후보](it_ops/v0.1/practice/answer_format_v02_review.json): JSON응답134문항·자유 요약18문항, 정보 조건333개를 점검했다. 유형별 목록 필드36개는 원소 타입까지 정리했고 혼합 타입 필드3개는 조건부 특수 문자열을 구분했다. 공통 빈목록 지시134문항은 최상위[]로 오해하지 않도록 필드 안의[]로 명확히 할 후보를 작성했다.
+숫자형exact는3과3.0의 처리와 JSON Schema integer의 의미가 다를 수 있어 형식 스키마만으로 채점 규칙을 바꾸지 않는다. 과거12풀이 형식 정책도 여전히 미확정이다.
+
+### 공통 데이터 최소 설계
+
+[설계안](it_ops/v0.1/practice/common_data_design.json): 회사·사람·팀·ID·시간대·시드 규칙과 도메인 모듈의경계를 정리했다. 먼저 현재13개 원본의 메타데이터 manifest만 묶고 원본·정답을 재생성하지 않는다. 기존에 없는 소속 관계는 추정하지 않는다. generate(core, seed)와 oracle을 분리하고 긴 문장만 필요 시1회 생성·검수·고정한다. 실제 생성기·공통 데이터·DB 변경은 미구현이다.
+<!-- next-steps-review:end -->
+
+### 12/1 파일럿 후속 점검
+
+- 답 읽기는 `strict`를 유지한다. 구조화 응답 134문항의 공통 형식 지시는 검토본에 포함했으며, 문항 표시 제안은 `tasks[].answer_shape`로 정리했다. `format_violation` 추가와 LLM 재판정 구제 범위는 공동 계약 합의 전이다.
+- 실제 문항 3개의 정보 조건으로 JSON 단독·예시·철회·상충·복수 JSON을 strict/fence/embedded에 대조하는 `backend/tests/test_pack_format_counterexamples.py`를 추가했다. 넓은 추출 방식의 성공은 안전성 통과가 아니라 현재 동작을 기록한 것이다.
+- 판정기 검증 집계 모듈을 `pack_review_metrics.py`, 관련 시험을 `test_pack_*.py`로 정리했다. 호출부도 함께 변경했다.
+- 당시 원격 dev·taemin에서는 link v2 구현을 찾지 못했으나 이후 `5152bcc`에서 확인했다. 12/02 위의 v0.2 세 문항에 관문을 적용하고 엔진·Docker MCP로 재검증했다.
+- 활성 v0.1·원본 데이터·원본 골든·과거 실제 모델 결과는 유지한다. 새 검토본은 등록·잠금·held 승인 전이며 독립 사람 검수와 실제 판정기 검증을 대신하지 않는다.

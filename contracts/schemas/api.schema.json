@@ -27,6 +27,7 @@
             "not_found",
             "budget_exceeded",
             "proposal_stale",
+            "idempotency_conflict",
             "internal"
           ]
         },
@@ -372,6 +373,11 @@
           ],
           "default": "compare"
         },
+        "idempotency_key": {
+          "description": "선택. 같은 사용자가 같은 키로 다시 보내면 새로 만들지 않고 처음 만든 실험을 돌려줌. 같은 키에 다른 요청이면 idempotency_conflict (11/30, ① 먼저 적용)",
+          "type": "string",
+          "pattern": "^[!-~]{1,200}$"
+        },
         "agent_version_id": {
           "$ref": "common.schema.json#/$defs/id"
         },
@@ -437,7 +443,47 @@
           "$ref": "common.schema.json#/$defs/id"
         },
         "status": {
-          "const": "draft"
+          "description": "새로 만들면 draft. 같은 idempotency_key 로 다시 보낸 요청이면 그 실험의 지금 상태",
+          "enum": ["draft", "locked", "running", "stopped", "done", "failed"]
+        }
+      }
+    },
+    "list_candidates_response": {
+      "description": "① GET /api/slots/{slot_id}/candidates — 이 자리의 후보 목록(기준 포함, candidate_id 순). 구성 명세(component_spec)는 크고 도구 설명 원문이 들어 있어 넣지 않음 (11/30, ① 먼저 적용)",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["slot_id", "candidates"],
+      "properties": {
+        "slot_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["candidate_id", "label", "name", "component_kind", "is_baseline", "spec_hash"],
+            "properties": {
+              "candidate_id": {
+                "$ref": "common.schema.json#/$defs/id"
+              },
+              "label": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "component_kind": {
+                "type": "string"
+              },
+              "is_baseline": {
+                "type": "boolean"
+              },
+              "spec_hash": {
+                "type": "string"
+              }
+            }
+          }
         }
       }
     },
@@ -576,7 +622,7 @@
       }
     },
     "results_response": {
-      "description": "③·공동 GET /api/experiments/{id}/results — 가장 최근 분석의 비교 결과",
+      "description": "③·공동 GET /api/experiments/{id}/results — 가장 최근 분석의 비교 결과. ?final=true 면 최종 분석(전체 채점 + 요약·상세 통합 리포트, engine/advance.final_analysis_id), 없으면 404 not_found",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -670,7 +716,8 @@
               "kind": {
                 "enum": [
                   "one_pager",
-                  "detail"
+                  "detail",
+                  "unified"
                 ]
               }
             }
