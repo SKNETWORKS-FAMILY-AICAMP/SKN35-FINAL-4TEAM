@@ -12,7 +12,9 @@ servers.json — 운영자가 신뢰한 MCP 서버 설정 (후보·모델에서 
   서버 인자(local argv·docker arguments)의 "{task_code}" 는 풀이마다 DB 문항 코드(sa_tasks.code)로 바뀝니다.
   예: ② 파일럿 서버 "arguments": ["--task-code", "{task_code}"]. 모델·후보가 고르는 값이 아닙니다.
 
-채점은 ② 판정 함수가 있어야 해서 serve(classify=...) 로만 켭니다. CLI 는 풀이만 돌립니다.
+기본은 풀이만 돌립니다. 다음 단계는 옵션으로 켭니다 (미구현·유료 처리를 기본값으로 돌리지 않음):
+  --grade  ② 분류 함수(pack_classify.classify)로 채점. judge.settings 가 등록된 도메인이면 판정 모델을 부릅니다.
+  --stats  ③ 분석·리포트(registry.HANDLERS). ③ 함수가 미구현이면 그 작업이 바로 failed 가 되니 구현 뒤에 켜세요.
 작업 하나가 실패해도 run_once 가 이미 작업을 돌려준 뒤라, 기록만 하고 다음 작업으로 갑니다.
 """
 
@@ -32,7 +34,7 @@ from slotagent.common.llm import ProviderModel
 from slotagent.engine.eng_docker import DockerServer, DockerStdioConfig, ReadOnlyMount
 from slotagent.engine.eng_stdio import LocalStdioConfig
 from slotagent.engine.loop import Dependencies
-from slotagent.workers.eng_main import grade_once, run_once
+from slotagent.workers.eng_main import STATS_KINDS, grade_once, run_once, stats_once
 
 log = logging.getLogger(__name__)
 
@@ -68,14 +70,21 @@ def _step(label, fn) -> bool | None:
         return None
 
 
-def serve(connect, worker_id, *, deps, stdio, classify=None, idle_sec=2.0, stop: Event | None = None, drain=False):
-    """stop 이 켜질 때까지 반복합니다. drain 이면 할 일이 없어지는 순간 끝냅니다. 처리한 작업 수를 돌려줍니다."""
+def serve(
+    connect, worker_id, *, deps, stdio, classify=None, stats=None, idle_sec=2.0, stop: Event | None = None, drain=False
+):
+    """stop 이 켜질 때까지 반복합니다. drain 이면 할 일이 없어지는 순간 끝냅니다. 처리한 작업 수를 돌려줍니다.
+
+    classify 를 주면 채점, stats({"analyze": fn, "report": fn})를 주면 분석·리포트 작업도 같이 처리합니다.
+    """
     stop = stop or Event()
     done = 0
     while not stop.is_set():
         steps = [_step("풀이", lambda: run_once(connect, worker_id, deps=deps, stdio=stdio))]
         if classify is not None and not stop.is_set():
             steps.append(_step("채점", lambda: grade_once(connect, f"{worker_id}-grade", classify=classify)))
+        if stats is not None and not stop.is_set():
+            steps.append(_step("분석", lambda: stats_once(connect, f"{worker_id}-stats", handlers=stats)))
         done += steps.count(True)
         if True in steps:
             continue
@@ -85,12 +94,26 @@ def serve(connect, worker_id, *, deps, stdio, classify=None, idle_sec=2.0, stop:
     return done
 
 
+def _classify():
+    from slotagent.grading.pack_classify import classify  # ② 판정기·모델 어댑터는 켤 때만 불러옵니다
+
+    return classify
+
+
+def _stats():
+    from slotagent.workers.registry import HANDLERS  # ③ 모듈은 켤 때만 불러옵니다
+
+    return {k: HANDLERS[k] for k in STATS_KINDS}
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="slotagent.workers.eng_serve")
     parser.add_argument("--stdio", required=True, help="MCP 서버 설정 JSON 경로")
     parser.add_argument("--worker-id", default=socket.gethostname())
     parser.add_argument("--idle-sec", type=float, default=2.0)
     parser.add_argument("--drain", action="store_true", help="할 일이 없으면 끝냄")
+    parser.add_argument("--grade", action="store_true", help="② 분류 함수로 채점 작업도 처리")
+    parser.add_argument("--stats", action="store_true", help="③ 분석·리포트 작업도 처리 (③ 구현 뒤)")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
@@ -102,6 +125,8 @@ def main(argv=None) -> int:
         args.worker_id,
         deps=Dependencies(ProviderModel(), _no_fixed_tool),
         stdio=load_stdio(args.stdio),
+        classify=_classify() if args.grade else None,
+        stats=_stats() if args.stats else None,
         idle_sec=args.idle_sec,
         stop=stop,
         drain=args.drain,

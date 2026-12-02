@@ -87,6 +87,14 @@ def test_register_to_draft_over_http(agent_db_context, agent_request, monkeypatc
     assert [(c["candidate_id"], c["is_baseline"]) for c in listed["candidates"]] == [
         (slot["baseline_candidate_id"], True), (candidate_id, False)]
     refused(client.get(f"/api/slots/{2**62}/candidates"), 404, "not_found")
+    # 남의 슬롯은 없는 슬롯과 같은 404, 후보를 안 보여 줌
+    stranger = conn.execute("INSERT INTO sa_users(email, name) VALUES ('stranger@x.test','s') RETURNING user_id"
+                            ).fetchone()[0]
+    monkeypatch.setenv("SLOTAGENT_USER_ID", str(stranger))
+    response = client.get(f"/api/slots/{slot['slot_id']}/candidates")
+    refused(response, 404, "not_found")
+    assert "candidates" not in response.json()
+    monkeypatch.setenv("SLOTAGENT_USER_ID", str(user_id))
 
     # 중복 방지 키: 같은 키·같은 요청 → 같은 실험, 같은 키·다른 요청 → 409, 다른 키 → 새 실험
     keyed = {**create, "idempotency_key": "thread-1:sha256:abc"}

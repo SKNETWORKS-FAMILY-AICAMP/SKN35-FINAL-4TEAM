@@ -3830,6 +3830,14 @@ export interface Runtime {
    * LLM 호출 한 번의 출력 토큰 상한. 비우면 모델 기본값
    */
   max_output_tokens?: number;
+  /**
+   * true 면 최종 답을 엔진 내장 도구 submit_answer 의 answer(객체)로 받음. 칸 없음 = false (예전 실험 그대로, 글로 끝난 답)
+   */
+  answer_tool?: boolean;
+  /**
+   * true 면 풀이 모델 호출마다 도구 호출을 강제(OpenAI·DeepSeek·Google 호환 tool_choice=required, Anthropic any). 글만 쓰고 끝나는 길을 막음. answer_tool=true 일 때만. 칸 없음 = false. 판정기 호출에는 안 씀
+   */
+  require_tool_call?: boolean;
 }
 export interface RegisterAgentResponse {
   /**

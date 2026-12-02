@@ -2,7 +2,7 @@
 
 POST /api/agents                      에이전트 + 첫 버전 + 자리별 기준 후보 A
 POST /api/slots/{slot_id}/candidates  기준이 아닌 후보
-GET  /api/slots/{slot_id}/candidates  이 자리의 후보 목록 (오케스트레이터 후보 고르기)
+GET  /api/slots/{slot_id}/candidates  내 자리의 후보 목록 (오케스트레이터 후보 고르기)
 POST /api/experiments                 실험 초안 (plan-proposal 응답 값 + proposal 출처, idempotency_key 선택)
 
 로그인이 정해지기 전이라 만든 사람은 SLOTAGENT_USER_ID (MCP 서버와 같은 값). 없으면 501.
@@ -54,17 +54,10 @@ def register_candidate_route(request: Request, slot_id: Id, body: Annotated[dict
 
 @router.get("/slots/{slot_id}/candidates")
 def list_candidates_route(request: Request, slot_id: Id):
+    user = _user()
     with request.app.state.connect() as conn:
-        if conn.execute("SELECT 1 FROM sa_slots WHERE slot_id = %s", (slot_id,)).fetchone() is None:
-            raise CheckError("not_found", ["존재하지 않는 Slot입니다."])
-        rows = conn.execute(
-            """SELECT candidate_id, label, name, component_kind, is_baseline, spec_hash
-               FROM sa_candidates WHERE slot_id = %s ORDER BY candidate_id""",
-            (slot_id,),
-        ).fetchall()
-    keys = ("candidate_id", "label", "name", "component_kind", "is_baseline", "spec_hash")
-    return contracts.validate("api", {"slot_id": slot_id, "candidates": [dict(zip(keys, r, strict=True)) for r in rows]},
-                              part="list_candidates_response")
+        # 남의 슬롯과 없는 슬롯은 같은 404 (④ 함수)
+        return contracts.validate("api", service.list_candidates(conn, slot_id, user), part="list_candidates_response")
 
 
 @router.post("/experiments")

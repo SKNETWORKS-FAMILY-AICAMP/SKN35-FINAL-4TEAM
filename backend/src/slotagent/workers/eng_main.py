@@ -104,6 +104,49 @@ def grade_once(connect, worker_id, *, classify, heartbeat_sec=20, max_attempts=M
         return True
 
 
+STATS_KINDS = ("analyze", "report")
+# shortcut: ③ 분석이 한 트랜잭션에서 오래 걸릴 수 있어 큐 기본 상한(5초) 대신 씀, ③ 실제 소요를 재 보고 조정
+STATS_STATEMENT_MS = 120_000
+
+
+def _after_stats(conn, job, result) -> None:
+    """③ 함수가 끝난 같은 트랜잭션에서 다음 단계로 넘깁니다. ③이 직접 불러도 두 번째 호출은 아무것도 안 합니다."""
+    if job["kind"] == "analyze":
+        advance.on_analysis_done(conn, result)
+    else:
+        experiment_id = conn.execute(
+            "SELECT experiment_id FROM sa_analyses WHERE analysis_id=%s", (job["payload"]["analysis_id"],)
+        ).fetchone()[0]
+        advance.on_reports_done(conn, experiment_id)
+
+
+def stats_once(connect, worker_id, *, handlers, heartbeat_sec=20, max_attempts=MAX_ATTEMPTS) -> bool:
+    """③ 분석·리포트 작업 하나. handlers = {"analyze": fn, "report": fn} (보통 registry.HANDLERS).
+
+    analyze 처리 함수는 analysis_id 를 돌려줘야 합니다. 결과 저장·다음 작업·작업 완료를 한 트랜잭션으로 묶어
+    "분석은 있는데 리포트 작업이 없는" 상태가 생기지 않게 합니다. 미구현(NotImplementedError)이면 바로 failed.
+    """
+    if set(handlers) != set(STATS_KINDS) or not all(map(callable, handlers.values())):
+        raise ValueError("분석·리포트 처리 함수를 둘 다 넘기세요.")
+    _check_limits(heartbeat_sec, max_attempts)
+    with connect() as conn:
+        queue.reclaim(conn, max_attempts=max_attempts, kinds=STATS_KINDS)
+        job = queue.lease(conn, worker_id, kinds=STATS_KINDS)
+        if job is None:
+            return False
+        with _heartbeat(connect, job, heartbeat_sec):
+            try:
+                # 임대 확인은 끝(finish)에서만 합니다. 처음부터 작업 행을 잠그면 임대 연장이 막힙니다.
+                with queue.transaction(conn, statement_ms=STATS_STATEMENT_MS):
+                    result = handlers[job["kind"]](conn, job["payload"])
+                    _after_stats(conn, job, result)
+                    queue.finish(conn, job)
+            except BaseException as exc:
+                _give_back(conn, job, exc, type(exc).__name__, max_attempts)
+                raise
+        return True
+
+
 def run_once(connect, worker_id, *, deps, heartbeat_sec=20, max_attempts=MAX_ATTEMPTS, stdio=None) -> bool:
     """만료 회수 후 풀이 하나를 처리합니다. 작업이 없으면 False, 오류는 원래대로 올립니다."""
     _check_limits(heartbeat_sec, max_attempts)

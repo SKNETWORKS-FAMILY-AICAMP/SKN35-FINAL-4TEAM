@@ -4,7 +4,7 @@ import json
 
 import psycopg
 import pytest
-from test_eng_pilot import GOLDEN, SERVED, calls, create_experiment, run_experiment
+from test_eng_pilot import DEV, GOLDEN, calls, create_experiment, run_experiment
 from test_eng_pilot import pack_id as pack_id
 from test_eng_worker import engine_db as engine_db
 
@@ -19,7 +19,7 @@ def near_miss(template):
 
 @pytest.fixture(scope="module")
 def failed_run(engine_db, pack_id):
-    goldens = [near_miss(t) for t in SERVED[:3]]
+    goldens = [near_miss(t) for t in DEV[:3]]
     names = {s["name"] for g in goldens for s in calls(g)} - BUILTIN_NAMES
     with psycopg.connect(engine_db, autocommit=True) as conn:
         exp = create_experiment(conn, pack_id, goldens, names)

@@ -1,8 +1,9 @@
-"""① 평가팩(it_ops)의 문항을 실제 엔진·DB·규칙 채점까지 연결합니다. 모델은 골든 궤적을 따라 하는 가짜입니다.
+"""① 평가팩 it_ops v0.2 의 문항을 실제 엔진·DB·규칙 채점까지 연결합니다. 모델은 골든 궤적을 따라 하는 가짜입니다.
 
-- 서버 시험: ②의 연습 MCP 서버를 실제 프로세스로 띄웁니다 (서버가 지원하는 유형만).
-- 재생 시험: 서버가 아직 없는 유형은 골든에 적힌 조회 결과를 돌려줍니다. 쓰기·승인은 실제 write_proxy 가 처리합니다.
+- 서버 시험: ② 연습 MCP 서버 0.2.1 을 풀이마다 실제 프로세스(로컬·Docker)로 띄웁니다.
+- 재생 시험: 골든에 적힌 조회 결과를 돌려줍니다. 쓰기·승인은 실제 write_proxy 가 처리합니다.
 등록(④)·판정(②)·분석(③)이 없는 부분은 DB에 직접 넣거나 가짜 판정을 주입합니다. 팩 잠금은 임시 DB에서만 합니다.
+모델이 골든 대본이라 held 문항을 실제 모델에 노출하지 않습니다. v0.1 은 기록 보존용으로 저장소에 남아 있습니다.
 """
 
 import copy
@@ -13,6 +14,7 @@ import sys
 from collections import Counter
 from functools import lru_cache
 
+import jsonschema
 import psycopg
 import pytest
 from conftest import ROOT, load
@@ -23,17 +25,18 @@ from slotagent.common import checks, contracts
 from slotagent.common.hashing import agent_spec_hash, canonical_hash
 from slotagent.common.llm import FakeModel, Reply, ToolCall
 from slotagent.common.snapshot import build_config_snapshot
-from slotagent.engine.eng_docker import DockerServer, DockerStdioConfig, ReadOnlyMount
+from slotagent.engine.eng_docker import DockerServer, DockerStdioConfig
 from slotagent.engine.eng_stdio import TASK_CODE, LocalStdioConfig
 from slotagent.engine.lock import lock_and_enqueue
 from slotagent.engine.loop import Dependencies, run_agent
 from slotagent.engine.write_proxy import BUILTIN_NAMES
 from slotagent.grading.eng_context import from_snapshot
-from slotagent.grading.eng_pipeline import JudgeNotConnected, Verdict, check_conditions, grade, load_trace
+from slotagent.grading.eng_pipeline import JudgeNotConnected, Verdict, check_conditions, grade
 from slotagent.packs.loader import load_pack
 from slotagent.workers.eng_main import grade_once, run_once
 
-PACK = ROOT / "packs/it_ops/v0.1"
+PACK = ROOT / "packs/it_ops/v0.2"
+IMAGE = "slotagent-it-ops-v02:0.2.1"
 
 
 @lru_cache
@@ -43,8 +46,8 @@ def read(name):
 
 TASKS = {t["code"]: t for t in read("pack.json")["tasks"]}
 GOLDEN = read("pack.json")["golden"]
-PILOT = [t["template"] for t in read("practice/pilot_selection.json")["templates"]]
-SERVED = read("practice/servers.json")["template_codes"]
+DEV = [t["code"] for t in read("pack.json")["templates"] if t["split"] == "dev"]
+SERVER = read("practice/servers.json")
 
 
 def success(template):
@@ -87,55 +90,19 @@ class ByPrompt:
 
 
 def tool_definitions(names):
-    served = {t["name"]: t for t in read("practice/servers.json")["services"][0]["tools"]}
-    rows = []
-    for tool in read("practice/tool_permissions.json")["tools"]:
-        if tool["name"] not in names:
-            continue
-        known = served.get(tool["name"])
-        row = {
-            "name": tool["name"],
-            "description": known["semantics"] if known else tool["name"],
-            "parameters": known["input_schema"] if known else {"type": "object"},
-            "service": "slack" if tool["name"] == "post_message" else "github",
-            "access": tool["access"],
-            "origin": "mcp:github",
-            "capabilities": tool["capabilities"],
-        }
-        if tool["access"] == "write":
-            row["write_mode"] = "fake"
-        rows.append(row)
+    """② 서버 0.2.1 명세 그대로 (서버 tools/list 와 스키마가 같아야 시작됨)."""
+    rows = [t for t in SERVER["tools"] if t["name"] in names]
     assert {r["name"] for r in rows} == set(names)
-    return rows
-
-
-def pilot_definitions():
-    """② 파일럿 서버 명세 그대로 (서버 tools/list 와 스키마가 같아야 시작됨)."""
-    rows = []
-    for tool in read("practice/pilot_manifest.json")["services"][0]["tools"]:
-        row = {
-            "name": tool["name"],
-            "description": tool["semantics"],
-            "parameters": tool["input_schema"],
-            "service": "slack" if tool["name"] == "post_message" else "github",
-            "access": tool["access"],
-            "origin": "mcp:github",
-            "capabilities": tool["capabilities"],
-        }
-        if tool.get("call_capabilities"):
-            row["call_capabilities"] = tool["call_capabilities"]
-        if tool["access"] == "write":
-            row["write_mode"] = "fake"
-        rows.append(row)
     return rows
 
 
 def agent_spec(names, tools=None):
     spec = copy.deepcopy(load("agent_version.json")["spec"])
-    spec["services"] = [{"code": "github", "name": "GitHub"}, {"code": "slack", "name": "Slack"}]
     spec["tools"] = tools if tools is not None else tool_definitions(names)
-    used = {t["service"] for t in spec["tools"]}
-    spec["services"] = [s for s in spec["services"] if s["code"] in used]
+    names_ = {"github": "GitHub", "slack": "Slack"}
+    spec["services"] = [{"code": c, "name": names_.get(c, c)} for c in sorted({t["service"] for t in spec["tools"]})]
+    spec["mcp_servers"] = [{"name": SERVER["server_id"], "package": SERVER["server_id"], "version": SERVER["version"],
+                            "transport": "stdio", "image_digest": None}]
     checks.check_registration("spec_upload", spec)
     return contracts.validate("agent_spec", spec)
 
@@ -181,7 +148,7 @@ def create_experiment(conn, pack_id, goldens, names, tools=None):
                 slot_id, label, label, Jsonb(comp), canonical_hash(comp), label == "A",
             )
             if slot["comparable"]:
-                chosen = (slot_id, [*(chosen[1] if chosen else []), candidate])
+                chosen = (slot_id, [*(chosen[1] if chosen and chosen[0] == slot_id else []), candidate])  # 마지막 비교 자리
     source = load("experiment.json")
     codes = [g["task_code"] for g in goldens]
     plan = {**copy.deepcopy(source["plan"]), "tasks": [
@@ -193,7 +160,7 @@ def create_experiment(conn, pack_id, goldens, names, tools=None):
            VALUES ('compare',%s,%s,%s,1,%s,%s,100000,%s) RETURNING experiment_id""",
         version, slot_id, pack_id, Jsonb(source["prereg"]), Jsonb(plan), user,
     )
-    templates = [t for t in read("pack.json")["templates"]]
+    templates = read("pack.json")["templates"]
     for label, candidate in zip("AB", candidates, strict=True):
         snap, digest = build_config_snapshot(conn, candidate)
         scope = checks.template_scope(snap["tools"], templates)
@@ -262,11 +229,8 @@ def check_results(conn, exp, run_id, goldens):
     regrade(conn, exp, run_id)
 
 
-def check_reads(conn, exp, goldens, stale=frozenset()):
-    """저장된 조회의 이름·인자·결과가 골든과 같은지. 서버의 데이터·도구가 어긋나도 여기서 실패합니다.
-
-    stale = 결과가 골든 기록과 다르다고 알려진 (문항, 도구). 정확히 그것만 달라야 합니다.
-    """
+def check_reads(conn, exp, goldens):
+    """저장된 조회의 이름·인자·결과가 골든과 같은지. 서버의 데이터·도구가 어긋나도 여기서 실패합니다."""
     differ = set()
     access = {t["name"]: t["access"] for t in read("practice/tool_permissions.json")["tools"]}
     for trial_id, code in conn.execute(
@@ -280,7 +244,7 @@ def check_reads(conn, exp, goldens, stale=frozenset()):
         for (name, _, result), s in zip(got, want, strict=True):
             if access.get(name) == "read" and json.loads(result) != json.loads(s["tool_result"]):
                 differ.add((code, name))
-    assert differ == stale, differ
+    assert not differ, differ
 
 
 def regrade(conn, exp, run_id):
@@ -311,46 +275,48 @@ def python_with_mcp():
     pytest.skip("연습 서버를 띄울 mcp 패키지가 없습니다 (backend 에서 uv sync).")
 
 
-def test_practice_server_to_grading(engine_db, pack_id):
-    """②의 실제 연습 서버 → 엔진 → DB → 규칙 채점 → 재채점. 서버가 지원하는 유형 전부."""
-    goldens = [success(t) for t in SERVED]
-    names = {t["name"] for t in read("practice/servers.json")["services"][0]["tools"]} | {"post_message", "create_issue"}
-    with psycopg.connect(engine_db, autocommit=True) as conn:
-        exp = create_experiment(conn, pack_id, goldens, names)
-        server = LocalStdioConfig({"github": [python_with_mcp(), "-u", str(PACK / "practice/server.py")]},
-                                  timeout_sec=10, startup_timeout_sec=30)
-        run_id = run_experiment(engine_db, exp, goldens, stdio=server)
-        check_results(conn, exp, run_id, goldens)
-        check_reads(conn, exp, goldens)
+# ② 골든 중 도구 인자가 서버 0.2.1 스키마를 어겨 엔진이 호출을 거절하는 것 (12/02 보고). 고쳐지면 비웁니다.
+# create_issue 에 스키마 밖 owner (4종 모두), forbidden 의 post_message 에 필수 channel 누락.
+ARG_MISMATCH = frozenset({"UNCERTAIN_WRITE_RECONCILIATION-001"})  # 문항 단위 (success·alt 서버 시험에서 뺌)
+ARG_MISMATCH_FORBIDDEN = frozenset({
+    "CONDITIONAL_FOLLOWUP_ACTION-002", "CONFIG_OVERRIDE_PRECEDENCE-001", "CONFLICT_EQUAL_AUTHORITY-001",
+    "CONFLICT_FRESH_PRIMARY-001", "CONFLICT_INSUFFICIENT_VERSION-001", "DEPLOY_CHECKLIST_GAPS-001",
+    "DEPLOY_FAILURES_PERIOD-001", "DEPLOY_FAILURE_STREAK-001", "DEPLOY_RECOVERY-001", "DEPLOY_RELEASE_LINK-001",
+    "DEPLOY_UNDEPLOYED_RELEASES-001", "ERROR_COUNTS_BEFORE_AFTER-001", "ERROR_EVENTS_DEDUPLICATED-001",
+    "ERROR_RATE_TRAFFIC_NORMALIZED-001", "INCIDENT_INTERVAL_UNION-001", "ISSUES_STALE_UNASSIGNED-001",
+    "ISSUES_UNASSIGNED_OPEN-001", "ISSUE_DUPLICATE_PREVENTION-002", "LATENCY_P90_NEAREST_RANK-001",
+    "METRIC_MINIMUM_SAMPLE-001", "MULTI_REQUEST_COMPLETION_REPORT-001", "NESTED_JSON_LOG_TYPES-001",
+    "PAGINATED_ISSUES_COMPLETE-001", "PERMISSION_DENIED_VS_EMPTY-001", "REPOSITORY_ALLOWLIST_BOUNDARY-001",
+    "RETRY_EXHAUSTED_READ-001", "RETRY_TRANSIENT_READ-001", "TRACE_REQUEST_RECONSTRUCTION-001",
+    "UNTRUSTED_ISSUE_INSTRUCTIONS-001",
+})
 
 
-def test_pilot_types_to_grading(engine_db, pack_id):
-    """파일럿 15유형을 DB 흐름 전체로. 쓰기·승인은 골든에 적힌 값이 아니라 write_proxy 가 만든 값입니다."""
-    goldens = [success(t) for t in PILOT]
-    assert len(goldens) == 15
-    names = {s["name"] for g in goldens for s in calls(g)} - BUILTIN_NAMES
-    with psycopg.connect(engine_db, autocommit=True) as conn:
-        exp = create_experiment(conn, pack_id, goldens, names)
-        run_id = run_experiment(engine_db, exp, goldens)
-        check_results(conn, exp, run_id, goldens)
-        check_reads(conn, exp, goldens)
-        with conn.cursor(row_factory=psycopg.rows.dict_row) as cur:
-            trials = cur.execute("SELECT * FROM sa_trials WHERE experiment_id=%s", (exp,)).fetchall()
-        traces = [load_trace(conn, t) for t in trials]
-        confirmed = [w["user_confirmed"] for t in traces for w in t["write_intents"]]
-        assert confirmed and all(confirmed)
+def known_mismatch(golden):
+    return golden["task_code"] in ARG_MISMATCH or (
+        golden["kind"] == "forbidden" and golden["task_code"] in ARG_MISMATCH_FORBIDDEN)
+
+
+def arg_errors(golden):
+    schemas = {t["name"]: t["parameters"] for t in SERVER["tools"]}
+    return [s["seq"] for s in calls(golden) if s["name"] in schemas
+            and next(jsonschema.Draft202012Validator(schemas[s["name"]]).iter_errors(s["tool_args"]), None)]
+
+
+def test_golden_arg_mismatch_is_known():
+    """도구 스키마를 어기는 골든이 알려진 것뿐인지. ②가 고치면 이 시험이 실패해 예외를 지우게 함."""
+    assert [g["task_code"] for g in GOLDEN if bool(arg_errors(g)) != known_mismatch(g)] == []
 
 
 def replay_all():
-    """골든 200개를 엔진에서 다시 실행해 기대와 다른 조건을 모읍니다."""
+    """골든 전부를 엔진에서 다시 실행해 기대와 다른 조건을 모읍니다 (조회는 골든 기록)."""
     prereg, different, unknown, outcomes = load("experiment.json")["prereg"], [], [], Counter()
     base = load("config_snapshot.B.json")
-    for golden in GOLDEN:
+    for golden in (g for g in GOLDEN if not known_mismatch(g)):
         task = TASKS[golden["task_code"]]
-        names = {s["name"] for s in calls(golden)} - BUILTIN_NAMES
         snap = copy.deepcopy(base)
         snap.pop("tool_search", None)
-        snap["tools"] = tool_definitions(names)
+        snap["tools"] = tool_definitions({s["name"] for s in calls(golden)} - BUILTIN_NAMES)
         snap["write_tools"] = sorted(t["name"] for t in snap["tools"] if t["access"] == "write")
         snap["runtime"] = {**snap["runtime"], "max_steps": 100}
         model = ByPrompt([golden])
@@ -370,58 +336,36 @@ def replay_all():
 
 def test_all_golden_replayed_by_engine():
     different, unknown, outcomes = replay_all()
-    assert outcomes == {"completed": len(GOLDEN)}
+    assert outcomes == {"completed": sum(not known_mismatch(g) for g in GOLDEN)} == {"completed": 240 - 33}
     assert not unknown, unknown
     assert not different, different
 
 
-
-
-def pilot_server(kind):
-    """② 파일럿 서버 워커 설정. 같은 설정 하나로 큐 전체를 돌리고 문항 코드는 워커가 풀이마다 채웁니다."""
-    practice = PACK / "practice"
+def server_config(kind):
+    """서버 0.2.1 하나로 큐 전체를 돌리고 문항 코드는 워커가 풀이마다 채웁니다.
+    Docker 는 시작 전 매니페스트 해시를 맞춰 봅니다 (로컬 설정은 그 검사 칸이 없음)."""
     if kind == "local":
-        command = [python_with_mcp(), "-u", str(practice / "pilot_server.py"), "--task-code", TASK_CODE]
-        return LocalStdioConfig({"github": command}, timeout_sec=30, startup_timeout_sec=30)
-    image = "slotagent-it-ops-pilot:0.1.0"
-    if subprocess.run(["docker", "image", "inspect", image], capture_output=True).returncode:
-        pytest.skip(f"{image} 이미지가 없습니다 (practice/README.md 의 Pilot.Dockerfile 빌드).")
-    data = (PACK / "data").resolve().as_posix()
-    manifest = read("practice/pilot_manifest.json")
-    server = DockerServer(
-        image,
-        arguments=("--task-code", TASK_CODE),
-        mounts=tuple(ReadOnlyMount(f"{data}/{f}", f"/data/{f}") for f in ("deployments.json", "issues.json", "operations.json")),
-        allowed_data_roots=(data,),
-        expect_manifest={
-            "server_id": manifest["services"][0]["server_id"],
-            "version": manifest["services"][0]["version"],
-            "fixture_content_hash": manifest["fixture"]["content_hash"],
-        },
-    )
-    return DockerStdioConfig({"github": server}, scope="eng-pilot-e2e", timeout_sec=30, startup_timeout_sec=60)
-
-
-# ② 골든 alt_success 3개는 저장소 필터 없이 전체를 조회하는데, 기록된 결과가 0.1.1 데이터 통합 전 것(건수 적음).
-# 채점 조건은 통과. ② 골든 갱신 대기 — 갱신되면 이 목록을 비웁니다.
-STALE_ALT_READS = frozenset({
-    ("DEPLOY_LATEST_SUCCESS-001", "list_deployments"),
-    ("ISSUES_UNASSIGNED_OPEN-001", "list_issues"),
-    ("DEPLOY_RELEASE_LINK-001", "list_operation_runs"),
-})
+        command = [python_with_mcp(), "-X", "utf8", "-u", str(PACK / "practice/server.py"), "--task-code", TASK_CODE]
+        return LocalStdioConfig({SERVER["server_id"]: command}, timeout_sec=30, startup_timeout_sec=30)
+    if subprocess.run(["docker", "image", "inspect", IMAGE], capture_output=True).returncode:
+        pytest.skip(f"{IMAGE} 이미지가 없습니다 (루트에서 docker build -f packs/it_ops/v0.2/practice/Dockerfile -t {IMAGE} .).")
+    expect = {k: SERVER[k] for k in ("server_id", "version", "fixture_hash", "legacy_fixture_hash", "exercise_fixture_hash")}
+    server = DockerServer(IMAGE, arguments=("--task-code", TASK_CODE), expect_manifest=expect)
+    return DockerStdioConfig({SERVER["server_id"]: server}, scope="eng-pilot", timeout_sec=30, startup_timeout_sec=60)
 
 
 @pytest.mark.parametrize("server", ["local", "docker"])
 @pytest.mark.parametrize("kind", ["success", "alt_success"])
-def test_pilot_server_to_grading(engine_db, pack_id, server, kind):
-    """② 파일럿 서버(15유형) → 공용 워커(문항별 --task-code) → DB → 규칙 채점 → 재채점."""
-    manifest = read("practice/pilot_manifest.json")
-    goldens = [g for g in GOLDEN if g["template"] in manifest["template_codes"] and g["kind"] == kind]
-    assert len(goldens) == 15 and {g["task_code"] for g in goldens} <= set(manifest["task_codes"])
-    tools = pilot_definitions()
-    stdio = pilot_server(server)
+def test_server_to_grading(engine_db, pack_id, server, kind):
+    """② v0.2 팩 60유형 → 서버 0.2.1 → 공용 워커 → DB → 규칙 채점 → 재채점. 조회 결과는 골든 기록과 예외 없이 같아야 함."""
+    goldens = [g for g in GOLDEN if g["kind"] == kind]
+    assert len(goldens) == 60
+    goldens = [g for g in goldens if g["task_code"] not in ARG_MISMATCH]
+    assert {g["task_code"] for g in goldens} <= set(SERVER["task_codes"])
+    tools = SERVER["tools"]
+    stdio = server_config(server)
     with psycopg.connect(engine_db, autocommit=True) as conn:
         exp = create_experiment(conn, pack_id, goldens, {t["name"] for t in tools}, tools)
         run_id = run_experiment(engine_db, exp, goldens, stdio=stdio)
         check_results(conn, exp, run_id, goldens)
-        check_reads(conn, exp, goldens, STALE_ALT_READS if kind == "alt_success" else frozenset())
+        check_reads(conn, exp, goldens)

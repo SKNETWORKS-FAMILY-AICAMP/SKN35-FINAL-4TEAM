@@ -17,7 +17,7 @@ from slotagent.common.llm import ModelError, Reply, ToolCall
 from slotagent.common.snapshot import trial_seed
 from slotagent.engine import fixed_tools
 from slotagent.engine.loop import Dependencies, ToolEnvironmentError, ToolExecutionError, run_agent
-from slotagent.engine.write_proxy import BUILTIN_NAMES
+from slotagent.engine.write_proxy import active_builtins
 from slotagent.grading.eng_context import from_snapshot
 from slotagent.grading.eng_pipeline import ConditionResult, check_conditions, load_trace
 
@@ -32,7 +32,7 @@ class ReplayDivergence(Exception):
 
 def _external(snap: dict) -> set[str]:
     """실행 루프가 deps.call_tool 로 보내는 도구 이름. 쓰기·내장·고정 응답·검색은 엔진 안에서 처리합니다."""
-    inside = set(snap["write_tools"]) | BUILTIN_NAMES
+    inside = set(snap["write_tools"]) | active_builtins(snap)
     return {t["name"] for t in snap["tools"] if t["access"] != "write" and t["name"] not in inside
             and not fixed_tools.is_fixed_read(t)}
 

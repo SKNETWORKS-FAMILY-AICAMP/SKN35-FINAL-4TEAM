@@ -70,7 +70,8 @@ def check_write_modes(connection_type: str, agent_spec: Mapping[str, Any]) -> No
 
 # ---- 등록: 자리와 이름 ------------------------------------------------------
 # 엔진이 주는 도구 이름. engine 과 같은지는 test_eng_registration 이 확인
-RESERVED_TOOL_NAMES = frozenset({"request_user_confirmation", "get_write_result", "get_work_state", "search_tools"})
+RESERVED_TOOL_NAMES = frozenset({"request_user_confirmation", "get_write_result", "get_work_state", "search_tools",
+                                 "submit_answer"})
 NOT_COMPARABLE_API = "API 연결 또는 통제 수준 C0·C1이라 자리 교체 비교를 하지 않습니다"
 NOT_COMPARABLE_WRITE = "쓰기 자리는 비교 대상이 아닙니다"
 NOT_COMPARABLE_CUSTOM = "코드를 받지 못한 자체 도구가 있어 비교할 수 없습니다"

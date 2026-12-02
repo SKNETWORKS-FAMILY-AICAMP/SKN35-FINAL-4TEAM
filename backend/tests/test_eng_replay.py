@@ -10,7 +10,7 @@ import json
 import psycopg
 import pytest
 from psycopg.rows import dict_row
-from test_eng_pilot import PILOT, calls, create_experiment, run_experiment, success
+from test_eng_pilot import ARG_MISMATCH, DEV, calls, create_experiment, run_experiment, success
 from test_eng_pilot import pack_id as pack_id
 from test_eng_worker import engine_db as engine_db
 
@@ -21,7 +21,7 @@ from slotagent.grading.eng_pipeline import load_trace
 
 @pytest.fixture(scope="module")
 def pilot(engine_db, pack_id):
-    goldens = [success(t) for t in PILOT]
+    goldens = [success(t) for t in DEV if success(t)["task_code"] not in ARG_MISMATCH]
     names = {s["name"] for g in goldens for s in calls(g)} - BUILTIN_NAMES
     with psycopg.connect(engine_db, autocommit=True) as conn:
         exp = create_experiment(conn, pack_id, goldens, names)
