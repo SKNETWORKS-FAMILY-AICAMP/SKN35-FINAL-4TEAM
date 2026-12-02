@@ -262,7 +262,7 @@
     "reports": [
       {
         "report_id": 1,
-        "kind": "one_pager"
+        "kind": "unified"
       }
     ]
   },
@@ -314,8 +314,7 @@
       "kind": "report",
       "analysis_id": 1,
       "report_kinds": [
-        "one_pager",
-        "detail"
+        "unified"
       ]
     },
     {

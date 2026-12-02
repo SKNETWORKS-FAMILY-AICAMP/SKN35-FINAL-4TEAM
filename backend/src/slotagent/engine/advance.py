@@ -278,7 +278,7 @@ def on_analysis_done(conn, analysis_id: int) -> None:
         enqueue(conn, {"schema_version": 1, "kind": "report", "analysis_id": analysis_id, "report_kinds": list(REPORT_KINDS)})
 
 
-REPORT_KINDS = ("one_pager", "detail")
+REPORT_KINDS = ("unified",)
 
 
 def completion_blockers(conn, experiment_id: int) -> list[str]:
@@ -326,16 +326,17 @@ def complete_analysis_ids(conn, experiment_id: int) -> list[int]:
 
 
 def final_analysis_id(conn, experiment_id: int) -> int | None:
-    """결과 설명의 근거: 최종 분석 중 리포트 두 종류가 다 있는 것의 가장 큰 번호. 없으면 None.
+    """결과 설명의 근거: 최종 분석 중 통합 리포트 또는 기존 리포트 두 건이 있는 가장 큰 번호. 없으면 None.
     status 의 latest_analysis_id(= max, 중간 분석일 수 있음)와 다름. 게이트도 이 함수로 판단해 기준이 하나."""
     analyses = complete_analysis_ids(conn, experiment_id)
     if not analyses:
         return None
     row = conn.execute(
         """SELECT max(analysis_id) FROM (
-             SELECT analysis_id FROM sa_reports WHERE experiment_id=%s AND analysis_id=ANY(%s) AND kind=ANY(%s)
-             GROUP BY analysis_id HAVING count(DISTINCT kind)=%s) ready""",
-        (experiment_id, analyses, list(REPORT_KINDS), len(REPORT_KINDS)),
+             SELECT analysis_id FROM sa_reports WHERE experiment_id=%s AND analysis_id=ANY(%s)
+             GROUP BY analysis_id
+             HAVING bool_or(kind='unified') OR count(*) FILTER (WHERE kind IN ('one_pager', 'detail'))=2) ready""",
+        (experiment_id, analyses),
     ).fetchone()
     return row[0]
 

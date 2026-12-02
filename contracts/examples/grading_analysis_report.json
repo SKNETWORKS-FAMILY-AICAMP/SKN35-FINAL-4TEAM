@@ -30,7 +30,7 @@
   "analysis.extra_needed": { "templates": 28, "tasks": 84, "cost_krw": 650 },
   "report_content": [
     {
-      "schema_version": 1, "kind": "one_pager", "light": "yellow", "verdict": "hold",
+      "schema_version": 1, "kind": "unified", "light": "yellow", "verdict": "hold",
       "headline": "B는 배포 질문을 모두 맞혔지만, 이슈 질문은 도구를 빼서 못 풀었어요",
       "candidates": [
         { "label": "A", "name": "지금 구성 (MCP 조회 도구 4개)", "role": "baseline", "success": { "k": 4, "n": 6 }, "monthly_cost_krw": 5160, "latency_p50_sec": 4.1 },
@@ -42,12 +42,6 @@
       ],
       "risks": ["B로 바꾸면 이슈 조회(list_issues)를 못 해요 — 이 자리에서 뺀 도구가 필요한 질문이 있어요", "문항 유형이 2개뿐이라 결과가 크게 흔들릴 수 있음"],
       "premises": ["같은 연습 저장소·같은 모델에서의 상대 비교", "평가팩 it_ops v1.0", "월 비용 = 풀이 1번 평균 비용 × 월 3,000번 (등록 때 입력)"],
-      "caveats": { "exploratory": false, "grader_validated": false, "cause_identifiable": true }
-    },
-    {
-      "schema_version": 1, "kind": "detail", "light": "yellow", "verdict": "hold",
-      "headline": "B는 배포 질문을 모두 맞혔지만, 이슈 질문은 도구를 빼서 못 풀었어요",
-      "evidence": [ { "text": "정답률 차이 B−A 0%p (95% 구간 −50~+50)", "comparison_id": 1 } ],
       "caveats": { "exploratory": false, "grader_validated": false, "cause_identifiable": true },
       "detail": {
         "by_template": [

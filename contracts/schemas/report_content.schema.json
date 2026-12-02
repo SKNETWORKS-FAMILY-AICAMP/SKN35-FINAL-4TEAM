@@ -21,7 +21,8 @@
     "kind": {
       "enum": [
         "one_pager",
-        "detail"
+        "detail",
+        "unified"
       ]
     },
     "light": {
@@ -164,7 +165,7 @@
       }
     },
     "detail": {
-      "description": "kind=detail 일 때만 (개발자용 자세히 보기)",
+      "description": "상세 설명. unified 리포트는 상단 요약 필드와 이 상세 설명을 한 건에 담음",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -289,7 +290,7 @@
       "if": {
         "properties": {
           "kind": {
-            "const": "detail"
+            "enum": ["detail", "unified"]
           }
         }
       },

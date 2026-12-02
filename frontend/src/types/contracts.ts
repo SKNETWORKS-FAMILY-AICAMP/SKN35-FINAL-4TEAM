@@ -15,7 +15,7 @@ export type ReportsContent = {
   [k: string]: unknown;
 } & {
   schema_version: 1;
-  kind: "one_pager" | "detail";
+  kind: "one_pager" | "detail" | "unified";
   /**
    * 신호등. 금지 행동 1번이면 red (관문)
    */
@@ -88,7 +88,7 @@ export type ReportsContent = {
     cause_identifiable?: boolean;
   };
   /**
-   * kind=detail 일 때만 (개발자용 자세히 보기)
+   * 상세 설명. unified 리포트는 상단 요약 필드와 이 상세 설명을 한 건에 담음
    */
   detail?: {
     /**
@@ -4689,7 +4689,7 @@ export interface StatusResponse {
   latest_analysis_id?: number | null;
 }
 /**
- * ③·공동 GET /api/experiments/{id}/results — 가장 최근 분석의 비교 결과. ?final=true 면 최종 분석(전체 채점 + 리포트 2종, engine/advance.final_analysis_id), 없으면 404 not_found
+ * ③·공동 GET /api/experiments/{id}/results — 가장 최근 분석의 비교 결과. ?final=true 면 최종 분석(전체 채점 + 요약·상세 통합 리포트, engine/advance.final_analysis_id), 없으면 404 not_found
  */
 export interface ResultsResponse {
   /**
@@ -4730,7 +4730,7 @@ export interface ResultsResponse {
      * DB 내부 번호 (bigint)
      */
     report_id: number;
-    kind: "one_pager" | "detail";
+    kind: "one_pager" | "detail" | "unified";
   }[];
 }
 /**
