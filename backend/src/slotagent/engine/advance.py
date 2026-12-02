@@ -255,6 +255,32 @@ def resume_failed_grading(conn, grading_run_id: int) -> bool:
             job) is not None
 
 
+def resume_failed_analysis(conn, grading_run_id: int) -> bool:
+    """사람이 원인을 고친 뒤 failed 로 끝난 analyze 작업을 다시 넣습니다. 이미 분석이 있으면 False."""
+    with queue.transaction(conn):
+        exists = _one(
+            conn,
+            "SELECT grading_run_id FROM sa_grading_runs WHERE grading_run_id=%s FOR UPDATE",
+            grading_run_id,
+        )
+        if exists is None:
+            raise ValueError("채점 실행이 없습니다.")
+
+        if _one(
+            conn,
+            "SELECT analysis_id FROM sa_analyses WHERE grading_run_id=%s LIMIT 1",
+            grading_run_id,
+        ) is not None:
+            return False
+
+        job = _event_job(conn, "analyze", "grading_run_id", grading_run_id)
+        return job is not None and _one(
+            conn,
+            "UPDATE sa_jobs SET status='queued', attempts=0, updated_at=now() WHERE job_id=%s AND status='failed' RETURNING job_id",
+            job,
+        ) is not None
+
+
 def _event_job(conn, kind: str, field: str, event_id: int) -> int | None:
     """호출자는 대응하는 부모 행을 같은 트랜잭션에서 잠근 뒤 조회합니다."""
     return _one(conn, """SELECT job_id FROM sa_jobs WHERE kind=%s AND payload->>%s=%s
