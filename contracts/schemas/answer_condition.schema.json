@@ -5,7 +5,7 @@
   "description": "쓰는 역할 ② · 읽는 역할 ①(규칙 채점). answer_conditions.kind 칸에 따라 $defs 중 하나로 검사함 (validate('answer_condition', spec, part=kind)). 어떤 도구로 얻었는지는 따지지 않음. 성공 = gate 가 true 인 조건이 모두 통과. gate 를 비우면 kind 별 기본값: info·order·end_state·exact_writes = true, link·uses = false (근거·진단용). forbidden 은 gate 칸이 없고 항상 true (관문). 기본값 풀이는 common.checks.condition_gate() 한 곳에서만",
   "$defs": {
     "match": {
-      "description": "값 비교 방법. 18시 20분 = 18:20 같은 표기 차이는 normalize 가 맞춤",
+      "description": "값 비교 방법. 18시 20분 = 18:20 같은 표기 차이는 normalize 가 맞춤. set_contains = expected(배열)의 모든 원소가 최종 답 배열에 있음, 순서·중복·추가 값 무관, 원소는 정확히 비교(부분 문자열·동의어 추정 안 함). 추가 값이 맞는지는 판정기(grounded·result_class)가 따로 봄 — 판정기 없이는 성공으로 확정하지 않음(GradeItem.requires_truth_judge)",
       "enum": [
         "exact",
         "normalized",
@@ -13,7 +13,8 @@
         "time_hhmm",
         "date",
         "set_equal",
-        "contains"
+        "contains",
+        "set_contains"
       ]
     },
     "info": {
@@ -40,7 +41,7 @@
           "pattern": "^[a-z][a-z0-9_]*$"
         },
         "expected": {
-          "description": "set_equal 이면 배열",
+          "description": "set_equal·set_contains 이면 배열",
           "type": [
             "string",
             "number",
@@ -60,7 +61,9 @@
             ]
           }
         }
-      }
+      },
+      "if": {"properties": {"match": {"const": "set_contains"}}, "required": ["match"]},
+      "then": {"properties": {"expected": {"type": "array"}}}
     },
     "link": {
       "description": "연결 근거. schema_version 1 = 옛 판(그대로 읽음), 2 = 호출·순서·업무 오류까지 보는 판 (11/30)",

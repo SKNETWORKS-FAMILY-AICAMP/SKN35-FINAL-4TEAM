@@ -5,6 +5,7 @@
 
 | 날짜 | 스키마 | 버전 | 바뀐 것 | 누가 |
 |------|--------|------|---------|------|
+| 2026-12-03 | answer_condition · grading(GradeItem, 코드) | 1 | **② 제안(`docs/role2_grading_contract_proposal_1203.json`)을 ① 이 먼저 적용, ③④ 확인 전.** `match` 에 `set_contains`(expected 배열 원소가 답 배열에 모두 있음, 추가 값 허용, 정확 비교, `must_not` 은 원소별). 추가 값 진위는 판정기가 봄. ① `GradeItem.requires_truth_judge` = gate 인 info 조건 중 set_contains 가 있으면 true — ② 분류기가 판정기 없이 성공 처리하지 않는 데 씀. 기존 match·골든 결과는 그대로, 활성화(팩에서 set_contains 사용)는 ② | 태민 |
 | 2026-12-03 | grading.judge_settings | 1 | grounded_model 선택 필드 추가. 생략하면 기존 judge_model 유지, 지정 시 grounded 질문에만 같은 provider의 해당 모델을 사용. 나머지 질문·기존 실행은 유지. rc-1.9 예시/시드에서 grounded만 gpt-4.1 지정. 공유 DB 설정은 자동 변경하지 않음 | ② |
 | 2026-12-03 | common.runtime | 1 | ① 커밋37e340b의 `answer_tool`·`require_tool_call`을② 작업본에 선별 통합. 생략 시 기존 동작 유지, require_tool_call=true는 answer_tool=true일 때만 허용. 예시 `runtime.answer_tool.json`, 생성 TS 및 경계 시험 동기화. 제출 누락 P-17의 새 분류는 적용하지 않음. 공유 브랜치 병합·팀 합의 완료를 뜻하지 않음 | ② |
 | 2026-12-02 | common(runtime) | 1 | **① 결정으로 먼저 적용, ②③④에 알림 (4명 확인 전).** 선택 칸 `runtime.require_tool_call`(boolean, 칸 없음 = false, true 면 `answer_tool=true` 필수 — if/then). 풀이 모델 호출마다 도구 호출 강제(OpenAI·DeepSeek·Google 호환 `tool_choice=required`, Anthropic `{type:any}`). 글만 쓰고 끝나는 길을 막을 뿐 제출을 보장하진 않음(조회 반복 → max_steps, 잘못된 제출·거절·잘림). 하나 이상 강제이지 정확히 하나는 아님 — 섞이면 기존 B안. 판정기 호출에는 안 씀. 지원 안 하는 모델·모드는 회사 오류로 끝남(실측 전) | 태민 |

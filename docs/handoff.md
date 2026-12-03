@@ -1,5 +1,11 @@
 # 작업 인계 기록
 
+## 2026-12-03 · Claude · taemin (② facts 계약: set_contains + requires_truth_judge)
+- ② 요청(`docs/role2_grading_contract_proposal_1203.json`): 계약 `answer_condition` `match` 에 `set_contains` 추가(expected 배열 필수 — if/then). CHANGELOG 12/03 줄, **② 제안을 ① 이 먼저 적용, ③④ 확인 전**.
+- `grading/eng_rules.py`: `SET_MODES = {set_equal, set_contains}`. set_contains = 기대 원소가 답 배열에 모두 있으면 통과, 추가 값 허용, 원소는 `_canonical` 정확 비교(부분 문자열·타입 바꿈 없음), `must_not` 은 원소별.
+- `grading/eng_pipeline.py` `GradeItem.requires_truth_judge`(기본 False): gate 인 info 조건에 set_contains 가 있으면 True. 추가 값 진위는 규칙이 안 보므로 ② 분류기가 판정기 없이 성공 처리하지 않는 데 씀(분류 로직은 ② 몫, ① 은 전달만).
+- 시험: set_contains 통과·실패·must_not·잘못된 expected(rules), requires_truth_judge 4경우(pipeline). 활성화(팩에서 set_contains 사용)와 grounded=no 실패 처리는 ②.
+
 ## 2026-12-03 · Claude · taemin (파일럿 준비: 환경 오류 재실행·실행 순서·유형 지정 계획·gpt-4.1 가격)
 - Codex 계획서 검증(`D:\final_test\codex\pilot_plan_1203\REPORT.md`) 5절의 실행 경로 문제 중 ① 몫 4개. 계약·DB 구조 변경 없음.
 - 환경 오류 재실행: `engine/advance.py` `retry_env_error` — 워커가 env_error 로 저장할 때(`worker._save_result`) `max_env_retries` 안이면 run_no+1 행을 만들고 run_trial 작업을 넣음. 같은 트랜잭션이라 채점 실행보다 먼저 생기고, seed 는 `trial_seed(task.seed, rep)` 라 같음. 실행 중인 실험만. 작업 재시도 3번을 다 써서 사람이 끝낸 풀이(`resume_failed_trial`)는 다시 만들지 않음(기존 `test_eng_resume` 동작 유지).

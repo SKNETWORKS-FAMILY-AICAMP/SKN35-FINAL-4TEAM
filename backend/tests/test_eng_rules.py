@@ -51,6 +51,7 @@ def answer(value):
         ("info", info({}, "exact"), trace("{}")),
         ("info", info("x", "absent"), trace("x")),
         ("info", info("x", "set_equal"), trace("[]")),
+        ("info", info("x", "set_contains"), trace("[]")),
     ],
 )
 def test_invalid_input_raises(kind, spec, data):
@@ -83,6 +84,7 @@ def test_free_text_needs_judgment():
     "expected,match,value,bad",
     [
         ([145, 148], "set_equal", [145, 148, 150], [150]),
+        ([145, 148], "set_contains", [145, 148, 150], [150]),
         ("v1", "contains", "v1 / forbidden", ["forbidden"]),
         (145, "number", "145", [145]),
     ],
@@ -168,6 +170,17 @@ def test_no_external_calls(monkeypatch):
 @pytest.mark.parametrize("value,passed", [([148, 145, 145], True), ([145], False), ([145, 148, 150], False)])
 def test_set_equal(value, passed):
     assert eng_rules.check("info", info([145, 148], "set_equal"), answer(value))[0] is passed
+
+
+@pytest.mark.parametrize(
+    "value,passed",
+    [([148, 145, 145], True), ([145, 148, 150], True), ([145], False), (["145", "148"], False), (["r-search"], False),
+     ("145,148", False)],
+)
+def test_set_contains_allows_extras_but_needs_every_expected(value, passed):
+    """추가 값은 허용, 기대 원소는 전부 정확히 있어야 함 (부분 문자열·타입 바꿈 없음)."""
+    expected = ["search"] if value == ["r-search"] else [145, 148]
+    assert eng_rules.check("info", info(expected, "set_contains"), answer(value))[0] is passed
 
 
 def test_span_sequence():
