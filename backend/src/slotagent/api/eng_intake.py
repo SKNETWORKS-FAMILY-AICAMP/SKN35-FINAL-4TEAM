@@ -16,6 +16,7 @@ from fastapi import APIRouter, Body, Path, Request
 from slotagent.common import contracts
 from slotagent.common.checks import CheckError
 from slotagent.common.hashing import canonical_hash
+from slotagent.engine.advance import final_analysis_id
 from slotagent.intake import service
 
 router = APIRouter(prefix="/api")
@@ -47,9 +48,43 @@ def register_agent_route(request: Request, body: Annotated[dict, Body()]):
 @router.post("/slots/{slot_id}/candidates")
 def register_candidate_route(request: Request, slot_id: Id, body: Annotated[dict, Body()]):
     req = _checked(body, "register_candidate_request")
+    key = req.get("idempotency_key")
     with request.app.state.connect() as conn:
-        # 계약에 응답 모양이 없어 저장한 ID 만 돌려줌
-        return {"candidate_id": service.register_candidate(conn, slot_id, req)}
+        candidate_id = (
+            service.register_candidate(conn, slot_id, req)
+            if key is None else _register_candidate_once(conn, slot_id, req, key, _user())
+        )
+    return {"candidate_id": candidate_id}
+
+
+def _register_candidate_once(conn, slot_id: int, req: dict, key: str, user: int) -> int:
+    payload = {name: value for name, value in req.items() if name != "idempotency_key"}
+    request_hash = canonical_hash({"slot_id": slot_id, "request": payload})
+    with conn.transaction():
+        owned = conn.execute(
+            """SELECT 1 FROM sa_slots s JOIN sa_agent_versions v USING (agent_version_id)
+               JOIN sa_agents a USING (agent_id) WHERE s.slot_id = %s AND a.owner_id = %s""",
+            (slot_id, user),
+        ).fetchone()
+        if owned is None:
+            raise CheckError("not_found", ["슬롯이 없습니다."])
+        conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, %s))", ("candidate:" + key, user))
+        row = conn.execute(
+            """SELECT candidate_id, request_hash FROM sa_candidate_create_keys
+                WHERE user_id = %s AND create_key = %s""",
+            (user, key),
+        ).fetchone()
+        if row is not None:
+            if row[1] != request_hash:
+                raise CheckError("idempotency_conflict", ["같은 키로 다른 요청을 보냈습니다."])
+            return row[0]
+        candidate_id = service.register_candidate(conn, slot_id, payload)
+        conn.execute(
+            """INSERT INTO sa_candidate_create_keys (user_id, create_key, candidate_id, request_hash)
+               VALUES (%s, %s, %s, %s)""",
+            (user, key, candidate_id, request_hash),
+        )
+        return candidate_id
 
 
 @router.get("/slots/{slot_id}/candidates")
@@ -94,3 +129,21 @@ def _create_once(conn, req: dict, key: str, user: int) -> tuple[int, str]:
             (user, key, experiment_id, request_hash),
         )
     return experiment_id, "draft"
+
+
+@router.get("/reports/{report_id}")
+def read_report(request: Request, report_id: Id):
+    user_id = _user()
+    with request.app.state.connect() as conn:
+        row = conn.execute(
+            """SELECT r.experiment_id, r.analysis_id, r.content
+                 FROM sa_reports r JOIN sa_experiments e USING (experiment_id)
+                WHERE r.report_id = %s AND e.created_by = %s AND e.status = 'done'""",
+            (report_id, user_id),
+        ).fetchone()
+        if row is None or final_analysis_id(conn, row[0]) != row[1]:
+            raise CheckError("not_found", ["최종 리포트를 찾을 수 없습니다."])
+    return contracts.validate(
+        "api", {"report_id": report_id, "experiment_id": row[0], "content": row[2]},
+        part="report_response",
+    )
