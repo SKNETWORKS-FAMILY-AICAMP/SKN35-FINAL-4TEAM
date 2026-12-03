@@ -165,7 +165,7 @@
       "wait_sec": 0,
       "in_tokens": 0,
       "out_tokens": 0,
-      "output": "{\"status\": \"확정\", \"facts\": [\"보류\", \"101\"]}",
+      "output": "{\"status\": \"확정\", \"facts\": [\"보류\", \"101\", \"Asia/Seoul\"]}",
       "attributes": {
         "model.resolved": "fake",
         "model.seed": 1,
@@ -178,7 +178,7 @@
     }
   ],
   "write_intents": [],
-  "final_answer": "{\"status\": \"확정\", \"facts\": [\"보류\", \"101\"]}",
+  "final_answer": "{\"status\": \"확정\", \"facts\": [\"보류\", \"101\", \"Asia/Seoul\"]}",
   "run_outcome": "completed",
   "usage": {
     "in_tokens": 0,

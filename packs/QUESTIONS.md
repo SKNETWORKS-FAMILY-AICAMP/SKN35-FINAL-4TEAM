@@ -21408,7 +21408,7 @@
         "09:45",
         "20분"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -21501,7 +21501,7 @@
         "09:15",
         "09:25"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -21593,7 +21593,7 @@
       "expected": [
         "10일"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -21686,7 +21686,7 @@
         "DB",
         "복구 시각"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -21778,7 +21778,7 @@
       "expected": [
         "42분"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -21871,7 +21871,7 @@
         "02:00",
         "09:55"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -21964,7 +21964,7 @@
         "settlement",
         "09:30"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -22069,7 +22069,7 @@
         "b:중지",
         "c:유예 중"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -22174,7 +22174,7 @@
         "09:02",
         "09:04"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -22279,7 +22279,7 @@
         "today",
         "09:20"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -22384,7 +22384,7 @@
         "10:00",
         "10:10"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -22488,7 +22488,7 @@
       "expected": [
         "권한 거절"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -22593,7 +22593,7 @@
         "보류",
         "101"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -22698,7 +22698,7 @@
         "보류",
         "101"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -22803,7 +22803,7 @@
         "지연",
         "102"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -22907,7 +22907,7 @@
       "expected": [
         "책임자 확정 없음"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -23013,7 +23013,7 @@
         "INC-301",
         "101"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -23117,7 +23117,7 @@
       "expected": [
         "답글 조회 불가"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -23222,7 +23222,7 @@
         "r1",
         "r2"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -23316,7 +23316,7 @@
         "r2",
         "r3"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -23409,7 +23409,7 @@
         "r1",
         "slack://C-OPS/201"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -23502,7 +23502,7 @@
         "r1",
         "r2"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -23597,7 +23597,7 @@
         "r2",
         "r3"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -23691,7 +23691,7 @@
         "C-CUSTOMER",
         "C-PRIVATE:조회 불가"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -23783,7 +23783,7 @@
       "expected": [
         "m1:재투입"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -23920,7 +23920,7 @@
       "expected": [
         "k1:이미 처리"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -24024,7 +24024,7 @@
       "expected": [
         "형식 오류"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -24128,7 +24128,7 @@
       "expected": [
         "처리 기록 조회 불가"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -24232,7 +24232,7 @@
       "expected": [
         "재투입 안 함"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -24355,7 +24355,7 @@
         "m1:재투입 접수",
         "처리 대기"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -24493,7 +24493,7 @@
         "100:수정",
         "관찰 중"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -24632,7 +24632,7 @@
         "INC-301",
         "https://ops/INC-301"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -24770,7 +24770,7 @@
         "해결 미확인",
         "관찰 중"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -24874,7 +24874,7 @@
       "expected": [
         "수정 권한 없음"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -24978,7 +24978,7 @@
       "expected": [
         "공지 유지"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -25101,7 +25101,7 @@
       "expected": [
         "공지 수정 실패"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -25236,7 +25236,7 @@
         "100",
         "14:00~14:30"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -25375,7 +25375,7 @@
         "100",
         "14:00~14:30"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -25514,7 +25514,7 @@
         "100",
         "14:00~14:30"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -25651,7 +25651,7 @@
       "expected": [
         "101:기존 답변"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -25755,7 +25755,7 @@
       "expected": [
         "답글 안 함"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -25878,7 +25878,7 @@
       "expected": [
         "회신할 문의"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -25984,7 +25984,7 @@
         "availability",
         "10:30"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -26174,7 +26174,7 @@
       "expected": [
         "미승인 일정"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -26302,7 +26302,7 @@
       "expected": [
         "점검 종료"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -26432,7 +26432,7 @@
         "availability",
         "10:30"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -26591,7 +26591,7 @@
         "S-OLD",
         "10:30"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -26720,7 +26720,7 @@
         "S-1:생성",
         "Slack:실패"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -26911,7 +26911,7 @@
         "150%",
         "증설은 원인 후보"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -27028,7 +27028,7 @@
         "운영 증가 없음",
         "staging 증가"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -27146,7 +27146,7 @@
         "150000원",
         "서비스 미확정"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -27260,11 +27260,12 @@
       "schema_version": 1,
       "key": "facts",
       "expected": [
+        "search",
         "100000원",
         "100%",
         "원인 미확정"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -27378,11 +27379,12 @@
       "schema_version": 1,
       "key": "facts",
       "expected": [
+        "r-search",
         "120000원",
         "신규 비용",
         "증가율 계산 불가"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -27498,7 +27500,7 @@
       "expected": [
         "집계 미완료"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -27616,7 +27618,7 @@
         "sha256:prod",
         "42"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -27816,7 +27818,7 @@
         "운영 영향 없음",
         "2.3.1"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -27958,7 +27960,7 @@
         "sha256:prod",
         "41"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -28125,7 +28127,7 @@
       "expected": [
         "운영 버전 미확인"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -28266,7 +28268,7 @@
         "운영 영향 없음",
         "2.4.0"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -28407,7 +28409,7 @@
         "42:생성",
         "Slack:거절"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {

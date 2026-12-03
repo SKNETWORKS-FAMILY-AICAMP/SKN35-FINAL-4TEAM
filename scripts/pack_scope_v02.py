@@ -32,6 +32,11 @@ def write(path, value):
     pending.replace(path)
 
 
+def truth_judge_required(task):
+    return any(c["kind"] == "info" and c["spec"].get("match") == "set_contains"
+               and checks.condition_gate(c["kind"], c["spec"]) for c in task["conditions"])
+
+
 def snapshot(root=PACK):
     examples = ROOT / "contracts/examples"
     candidates = read(examples / "slot_and_candidates.json")

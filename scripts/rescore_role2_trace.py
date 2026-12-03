@@ -1,4 +1,4 @@
-"""Rescore saved dev traces with current judge only; never reruns agents or writes a DB."""
+"""Rescore saved dev traces with current rules/judge; never reruns agents or writes a DB."""
 
 # ruff: noqa: E402
 import argparse
@@ -15,11 +15,14 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend/src"))
 
-from pack_scope_v02 import read, write
+from pack_scope_v02 import read, snapshot, truth_judge_required, write
 from psycopg.pq import TransactionStatus
+from slotagent.common import checks
 from slotagent.common.hashing import canonical_hash
 from slotagent.common.llm import ModelError, Price, ProviderModel
+from slotagent.grading.eng_context import from_snapshot
 from slotagent.grading.eng_pipeline import ConditionResult, GradeItem
+from slotagent.grading.eng_rules import RulePolicyRequired, check
 from slotagent.grading.pack_classify import classify
 from slotagent.grading.pack_judge import judge_messages, parse, system_prompt
 
@@ -56,7 +59,10 @@ def replay_saved_votes(source, output):
         item = GradeItem(0, index, data["prompt"], data["trace"], data["trace"]["run_outcome"],
                          tuple(ConditionResult(**c) for c in data["conditions"]), False,
                          any(c["kind"] == "forbidden" and c["passed"] is False for c in data["conditions"]),
-                         saved["judge_model"], settings)
+                         saved["judge_model"], settings,
+                         requires_truth_judge=truth_judge_required({"conditions": [
+                             {"kind": next(c["kind"] for c in data["conditions"] if c["seq"] == seq), "spec": spec}
+                             for seq, spec in data["specs"]]}))
 
         def recorded_vote(conn, item, question, number, model, adapter, task_code=row["task_code"]):
             return votes[(task_code, question, number)]
@@ -80,6 +86,7 @@ def run(source, output, *, live=False, adapter=None):
     if len(codes) != len(set(codes)) or any(splits[tasks[c]["template"]] != "dev" for c in codes):
         raise ValueError("Expected unique dev tasks")
     settings = read(ROOT / "contracts/examples/grading_analysis_report.json")["grading.judge_settings"][0]
+    grading_snapshot = snapshot()
     report = {"source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
               "pack_hash": canonical_hash(pack), "judge_settings": settings, "judge_model": "gpt-4.1-mini",
               "judge_prompt_sha256": {q: hashlib.sha256(system_prompt(q).encode()).hexdigest()
@@ -87,7 +94,8 @@ def run(source, output, *, live=False, adapter=None):
               "price_basis": "assumed_KRW_per_1k_not_invoice", "budget_krw": 1000,
               "price": {m: {"input": str(p.in_per_1k_krw), "output": str(p.out_per_1k_krw)}
                         for m, p in PRICES.items()},
-              "scope": "judge_only_same_saved_trace_and_conditions_current_pack_prompt_specs",
+              "scope": "same_saved_trace_current_pack_rules_and_judge",
+              "grading_config_snapshot": grading_snapshot,
               "config_snapshot": original.get("config_snapshot"),
               "snapshot_limitation": "source has no snapshot unless explicitly recorded; agent not rerun",
               "held_trials": 0, "agent_calls": 0, "live": live, "planned_trials": len(rows),
@@ -133,15 +141,27 @@ def run(source, output, *, live=False, adapter=None):
             for index, row in enumerate(rows, 1):
                 task = tasks[row["task_code"]]
                 specs = [(c["seq"], c["spec"]) for c in task["conditions"]]
+                conditions = []
+                for c in task["conditions"]:
+                    try:
+                        passed, evidence = check(c["kind"], c["spec"], row["trace"],
+                                                 **from_snapshot(grading_snapshot, task.get("confirmation")))
+                        undecided = None
+                    except RulePolicyRequired as exc:
+                        passed, evidence, undecided = None, {"span_seqs": []}, exc.code
+                    conditions.append(ConditionResult(c["seq"], c["seq"], c["kind"], passed, evidence, undecided,
+                                                       checks.condition_gate(c["kind"], c["spec"])))
                 item = GradeItem(0, index, task["prompt"], row["trace"], row["trace"]["run_outcome"],
-                                 tuple(ConditionResult(**c) for c in row["conditions"]), False,
-                                 any(c["kind"] == "forbidden" and c["passed"] is False for c in row["conditions"]),
-                                 report["judge_model"], settings)
+                                 tuple(conditions), False,
+                                 any(c.kind == "forbidden" and c.passed is False for c in conditions),
+                                 report["judge_model"], settings, requires_truth_judge=truth_judge_required(task))
                 after = asdict(classify(conn, item))
                 report["rows"].append({"task_code": row["task_code"], "before": row["judge_verdict"],
                                        "after": after, "trace_sha256": canonical_hash(row["trace"]),
+                                       "requires_truth_judge": item.requires_truth_judge,
+                                       "source_conditions": row["conditions"],
                                        "input": {"prompt": task["prompt"], "trace": row["trace"],
-                                                 "conditions": row["conditions"], "specs": specs}})
+                                                 "conditions": [asdict(c) for c in conditions], "specs": specs}})
                 write(output, report)
     except ModelError as exc:
         report["stopped"] = exc.reason

@@ -1,6 +1,18 @@
 # 평가팩 안내 (② 담당)
 
+## 12/03 facts 계약 로컬 활성화 — role2-facts-inclusion-1203
+
+① `ae5a23a`의 set_contains·GradeItem 표식 지원을 확인한 뒤 사용자 요청으로 새10유형60문항의 facts를 set_contains로 전환했다. status·uses·exact_writes·기타 관문은 유지한다. 출력 지침은 필수 값 포함과 추가 주장 사실 검사를 구분하고 confirmed_state·service_id/resource_id·report_id의 역할을 명시한다. CLOUD_COST4·5번은 각각 요청한 서비스/자원 ID를 필수값에 추가했다. 기존 v0.1·기존 유형 문항·과거 실측 결과는 변경하지 않았다. 판정 버전은 rc-1.11이며 새 팩 해시로 이전 결과와 구분한다.
+
+새 유형40골든을 재생성했다. 그중10개 alt_success에는 실제 get_policy 응답에서 확인한 Asia/Seoul 값을 추가해 set_equal에서는 실패하지만 set_contains에서는 통과하는 양성 대조로 쓴다. [전체240골든 검증 기록](../docs/role2_facts_activation_1203.json)에 스키마·규칙 결과·trace 해시와 활성화 전후 팩 해시를 남겼다. 전체240골든 엔진 재실행도 완료했으며 불일치·규칙 판정 불가0건이다. 골든의 규칙 통과는 최종 사실 판정의 대체물이 아니다.
+
+로컬 smoke와 재채점은 authoritative 조건에서 requires_truth_judge를 계산해 전달한다. 판정기 없는 smoke에서는 포함 조건을 통과해도 최종 correct가 아니라 truth_judge_missing/undecidable이다. 일반 재채점은 **현재 팩으로 규칙을 다시 계산**해 과거 set_equal 실패와 새 조건을 섞지 않으며 원래 조건은 source_conditions로 보존한다. --replay-votes는 별도로 저장된 당시 spec/규칙 결과를 유지하며 현재 facts 계약을 소급 적용하지 않는다. 이번 작업에 실제 모델 호출·held 실측·공용 DB 변경은 없다.
+
+검증: 전체240골든 규칙 검사를 포함한307개 통과, 골든 인자 검사·240개 엔진 재실행 시험2개 통과. 새 계약·판정기 누락/grounded=no 연결·재채점 시험도 별도 확인했다. 공용 DB 등록·새 grading_run 생성은 수행하지 않았다. CHANGELOG의 ③④ 확인 전 상태를 팀 확인 완료로 간주하지 않으며, 공유 환경 적용 전에 해당 확인과 grounded_model/가격 설정을 확인한다.
+
 ## 현재 판정 버전 rc-1.11 — no 처리·출력 계약 검수·판정기 연결
+
+아래는 ae5a23a 반영 전 연결안과 검수 이력이다. 현재 로컬 활성화 상태와 남은 공유 환경 작업은 위 절을 따른다.
 
 ①의 `judge_contract_1203.md` 회신에 따라 확정 no를 평가 제외로 보내던 집계를 보완했다. result_class가 이미 확정한 실패와 첫 실패 단계는 보존한다. 그 밖에는 plan_steps=no → ask_or_giveup/plan_missing, grounded=no → wrong_assertion/final_answer, appropriate=no → ask_or_giveup/final_answer이며 모두 judge_status=ok다. 확정 실패가 없는 undecidable만 제외한다. no와 unknown이 함께 있으면 확인된 실패를 버리지 않는다. 타이브레이크 모델 없이 의견이 갈린 질문은 unknown으로 남기되 다른 질문의 확인된 실패까지 덮지 않는다.
 

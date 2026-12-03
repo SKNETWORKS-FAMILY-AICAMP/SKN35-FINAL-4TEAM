@@ -665,10 +665,10 @@ def cases():
         if i == 4:
             costs[1]["krw"] = 200000
             messages[0].update(text="증설 취소", change_state="cancelled")
-            facts = ["100000원", "100%", "원인 미확정"]
+            facts = ["search", "100000원", "100%", "원인 미확정"]
         if i == 5:
             costs[0]["krw"], costs[1]["krw"] = 0, 120000
-            facts = ["120000원", "신규 비용", "증가율 계산 불가"]
+            facts = ["r-search", "120000원", "신규 비용", "증가율 계산 불가"]
         if i == 6:
             costs[1]["finalized"] = False
             status, facts = "확인 필요", ["집계 미완료"]

@@ -49,3 +49,21 @@ def test_saved_vote_replay_has_no_api_calls_and_preserves_all_thirty_inputs(tmp_
     assert len(report["rows"]) == 30
     saved = json.loads((tmp_path / "replay.json").read_text(encoding="utf-8"))
     assert all(r["before"] == r["after"] for r in saved["rows"])
+
+
+def test_new_contract_rescore_recomputes_old_equal_failure_and_sets_truth_marker(tmp_path):
+    saved = json.loads((ROOT / "docs/role2_rescore_rc110_1203.json").read_text(encoding="utf-8"))
+    old = next(r for r in saved["rows"] if r["task_code"] == "SCHEDULED_JOB_MISSING_RUN-001")
+    row = {"task_code": old["task_code"], "trace": old["input"]["trace"],
+           "conditions": old["input"]["conditions"], "judge_verdict": old["after"]}
+    source = tmp_path / "source.json"
+    source.write_text(json.dumps({"rows": [row]}), encoding="utf-8")
+    yes = Reply(text='{"answer":"yes","quote":"observed"}')
+    correct = Reply(text='{"answer":"correct","result_class":"correct","first_fail_type":null,'
+                         '"judge_status":"ok","quote":"observed"}')
+    report = rescore.run(source, tmp_path / "output.json", live=True, adapter=FakeModel([yes] * 6 + [correct] * 3))
+    result = report["rows"][0]
+    assert result["requires_truth_judge"] is True
+    assert result["source_conditions"][1]["passed"] is False
+    assert result["input"]["conditions"][1]["passed"] is True
+    assert result["after"]["result_class"] == "correct"
