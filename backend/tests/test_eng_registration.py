@@ -6,7 +6,6 @@ import json
 import pytest
 from conftest import load
 from eng_write_examples import call, run, snapshot
-
 from slotagent.common import checks, contracts
 from slotagent.engine import eng_docker
 from slotagent.engine.eng_stdio import LocalStdioConfig

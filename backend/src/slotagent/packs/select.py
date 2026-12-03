@@ -2,7 +2,7 @@
 
     select_tasks(conn, pack_version_id, n_templates, split="held") -> [{task_id, batch_no}]
 규칙: templates.split 이 같은 것만 (기본 held), 같은 문항 유형의 문항은 한 묶음에, 묶음은 1부터.
-task_exposures 에 있는 문항(실패 내용을 본 문항)은 효과 판정의 '새 문항'에서 뺌.
+task_exposures 에 있는 문항은 held 선택에서 유형 전체를 뺌. dev는 개발을 위해 재사용함.
 """
 
 from datetime import datetime
@@ -50,4 +50,6 @@ def select_tasks(conn, pack_version_id: int, n_templates: int, *, split: str = "
         "FROM sa_templates t JOIN sa_tasks k USING(template_id) WHERE t.pack_version_id=%s AND t.split=%s "
         "ORDER BY t.template_id,k.task_id", (as_of, as_of, pack_version_id, split),
     ).fetchall()
+    if split == "dev":
+        rows = [(template_id, task_id, False) for template_id, task_id, _ in rows]
     return plan_rows(rows, n_templates, looks, seed=seed, allow_shortfall=allow_shortfall)

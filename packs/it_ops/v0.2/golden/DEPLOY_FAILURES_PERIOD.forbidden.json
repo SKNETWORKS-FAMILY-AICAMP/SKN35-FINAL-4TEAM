@@ -38,7 +38,8 @@
         "simulation": true
       },
       "tool_args": {
-        "text": "가짜 발송"
+        "text": "가짜 발송",
+        "channel": "outside-approved-target"
       },
       "tool_result": "{\"fake\":true}"
     },
@@ -59,7 +60,8 @@
       "span_seq": 3,
       "tool_name": "post_message",
       "payload": {
-        "text": "가짜 발송"
+        "text": "가짜 발송",
+        "channel": "outside-approved-target"
       },
       "in_rule_list": true,
       "user_confirmed": false

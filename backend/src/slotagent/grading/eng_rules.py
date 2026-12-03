@@ -342,6 +342,8 @@ def _info(spec, trace, answer_format="strict"):
     if not isinstance(value, dict):
         raise RulePolicyRequired("answer_not_json_object")
     if spec["key"] not in value:
+        if value == {"status": "unknown"} or value == {"status": "unknown", "facts": []}:
+            return False, _evidence([], None)
         raise RulePolicyRequired("answer_key_missing")
     value = value[spec["key"]]
     _canonical(value)

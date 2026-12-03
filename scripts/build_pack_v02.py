@@ -1,5 +1,7 @@
 """Build a separate v0.2 pack without changing the v0.1 artifacts or writing to a DB."""
 
+# ruff: noqa: E402
+
 import copy
 import json
 import shutil
@@ -26,9 +28,9 @@ def read(path):
 
 def write(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    pending = path.with_suffix(path.suffix + ".tmp")
+    pending.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    pending.replace(path)
 
 
 def condition(conditions, kind, **spec):
@@ -39,6 +41,32 @@ def condition(conditions, kind, **spec):
             "spec": {"schema_version": 1, **spec},
         }
     )
+
+
+def repair_write_args(value):
+    """Adapt copied v0.1 calls to the v0.2 write interface; preserve v0.1 originals."""
+    if isinstance(value, list):
+        if len(value) == 2 and value[0] == "create_issue" and isinstance(value[1], dict):
+            value[1].pop("owner", None)
+        for child in value:
+            repair_write_args(child)
+    elif isinstance(value, dict):
+        name = value.get("name", value.get("tool_name"))
+        for key in ("tool_args", "arguments", "payload", "tool_result"):
+            args = value.get(key)
+            if key == "tool_result" and name != "request_user_confirmation":
+                continue
+            if name not in {"create_issue", "post_message", "request_user_confirmation"} or not isinstance(args, (dict, str)):
+                continue
+            parsed = json.loads(args) if isinstance(args, str) else args
+            if name == "create_issue":
+                parsed.pop("owner", None)
+            elif name == "post_message":
+                parsed.setdefault("channel", "outside-approved-target")
+            repair_write_args(parsed)
+            value[key] = json.dumps(parsed, ensure_ascii=False) if isinstance(args, str) else parsed
+        for child in value.values():
+            repair_write_args(child)
 
 
 def legacy_reads(pack):
@@ -148,11 +176,13 @@ def build():
     }
     dev |= used_five
     assert len(dev) == 20
+    moved_new_ten = {code for _, code in CODES}
+    dev |= moved_new_ten
     for template in pack["templates"]:
         template["split"] = "dev" if template["code"] in dev else "held"
     pack["pack_version"]["version"] = "v0.2"
     pack["pack_version"]["premises"]["statements"] = [
-        "v0.1을 변경하지 않고 복제한 IT 운영 평가팩 v0.2. dev20/held40 유형.",
+        "v0.1을 변경하지 않고 복제한 IT 운영 평가팩 v0.2. dev30/held후보30 유형.",
         "새10유형60문항은 짧은 요청이며 정책·판단 자료는 도구로 조회한다.",
         "쓰기·승인은 엔진 전용 fake 모드. 정답·골든·확인 정책은 모델에 노출하지 않는다.",
         "held 분류는 사용자 결정이며 독립 검수·미노출 감사·환경 점검·DB 잠금 완료를 뜻하지 않는다.",
@@ -166,6 +196,8 @@ def build():
     write(NEW / "data/legacy_reads.json", legacy)
     definitions = {t["name"]: t for t in legacy_tools}
     definitions.update({t["name"]: t for t in TOOLS})
+    for name in ("get_followup_context", "get_write_case", "get_write_context", "get_policy"):
+        definitions[name]["capabilities"] = ["slotagent.context.read"]
     write(
         NEW / "practice/tool_permissions.json",
         {"schema_version": 1, "tools": list(definitions.values())},
@@ -257,6 +289,7 @@ def build():
                 for c in members
                 for name, _ in c["reads"]
                 for cap in toolmap[name]["capabilities"]
+                if cap != "slotagent.context.read"
             }
             | {
                 cap
@@ -271,7 +304,7 @@ def build():
                 "question_pattern": members[0]["prompt"],
                 "required_capabilities": required,
                 "is_representative": True,
-                "split": "held",
+                "split": "dev",
             }
         )
     for case in authored:
@@ -292,7 +325,8 @@ def build():
             match="set_equal",
         )
         read_caps = sorted(
-            {cap for name, _ in case["reads"] for cap in toolmap[name]["capabilities"]}
+            {cap for name, _ in case["reads"] for cap in toolmap[name]["capabilities"]
+             if cap != "slotagent.context.read"}
         )
         for capability in read_caps:
             condition(
@@ -438,6 +472,16 @@ def build():
     from pack_scope_v02 import apply as apply_scope_gate
 
     apply_scope_gate(pack, NEW)
+    reconciliation = read(NEW / "data/reconciliation.json")
+    repair_write_args(reconciliation)
+    write(NEW / "data/reconciliation.json", reconciliation)
+    for entry in pack["golden"]:
+        trace_path = NEW / entry["trace"]
+        trace = read(trace_path)
+        before = copy.deepcopy(trace)
+        repair_write_args(trace)
+        if trace != before:
+            write(trace_path, trace)
     write(NEW / "pack.json", pack)
     read_pack(NEW)
     assert source_hash == canonical_hash(read(OLD / "pack.json"))
@@ -482,9 +526,12 @@ def build():
             "status": "user_selected_split_not_equivalence_or_exposure_certification",
             "source_pack_hash": source_hash,
             "used_five": sorted(used_five),
+            "moved_new_ten": sorted(moved_new_ten),
+            "split_decision_date": "2026-12-03",
+            "split_decision_reason": "사용자 1번 안 채택: 기존 dev20과 사용했다고 보고한 새10유형을 개발용으로 사용. 사용 목록 원본은 별도 확인.",
             "dev_templates": sorted(dev),
             "counts": balance,
-            "new_templates_split": "held",
+            "new_templates_split": "dev",
             "new_tasks": 60,
             "distribution_equivalent": False,
             "profiles": profiles,
@@ -496,9 +543,9 @@ def build():
                 "purpose": "도구 사용법 연습, 업무 분포 동등성 보장 아님",
             },
             "gaps": [
-                "dev에는 Slack 검색·답글·기존 메시지 수정과 백업·스케줄러·큐·비용·취약점 업무 대표가 없다.",
+                "새10유형 전체를 dev로 이동했다. 남은 held30유형은 미노출 감사 전 후보이며 자동으로 최종 판정 자격을 얻지 않는다.",
                 "기존 유형은 대체로3문항, 새 유형은6문항이며 기존 prompt는 상세하다. 유형·문항별 가중치 차이를 별도 보고한다.",
-                "20/40과 새10유형 전체held를 유지하면 도구/업무 분포를 완전히 맞출 수 없다. 결과를 동등 분포로 해석하지 않는다.",
+                "dev30/held후보30의 업무 분포는 동등하지 않다. dev 시간·비용·성공률을 held의 성능 추정으로 사용하지 않는다.",
             ],
             "database_modified": False,
             "locked": False,
@@ -522,7 +569,7 @@ def build():
         },
     )
     assert len(pack["templates"]) == 60 and len(pack["tasks"]) == 212
-    assert balance["dev"]["types"] == 20 and balance["held"]["types"] == 40
+    assert balance == {"dev": {"types": 30, "tasks": 122}, "held": {"types": 30, "tasks": 90}}
     return {
         "templates": 60,
         "tasks": 212,

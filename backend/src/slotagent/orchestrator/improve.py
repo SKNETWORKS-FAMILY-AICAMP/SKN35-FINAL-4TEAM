@@ -30,6 +30,9 @@ SYSTEM = (
     "diagnosis 가 있으면 거기 적힌 도구만 고쳐라. diagnosis 는 성공한 풀이와의 도구 사용 차이일 뿐 원인 확정이 아니다. "
     "not_found_by_search 는 도구 검색에 안 걸렸다는 뜻이니 이 도구가 언제 필요한지 사용자가 쓸 만한 낱말로 설명하고, "
     "not_called·found_not_called·not_searched 는 언제 이 도구를 불러야 하는지 분명히 하라. "
+    # 12/03 실측: 이 두 문장 없이는 문항 채점 규칙(횟수 세는 법·상태 값)을 설명에 옮겨 적음 (dev 에서만 확인)
+    "설명에는 도구가 무엇을 돌려주는지와 어떤 요청에서 다른 도구 대신 이 도구를 불러야 하는지만 1~3문장으로 써라. "
+    "실패 풀이의 답 형식·필드 이름·상태 값·횟수 세는 법·보고 방법 같은 문항의 채점 규칙은 설명에 넣지 마라. "
     '{"descriptions": {"<도구 이름>": "<새 설명>"}, "reason": "..."} JSON 객체 하나만 답하라.'
 )
 
@@ -158,7 +161,17 @@ def draft_from_run(conn, model, *, grading_run_id: int, label: str, baseline: st
         draft = apply_proposal(component, kept)
     except ValueError:
         return {**out, "status": "empty_proposal", "proposal": proposal}
-    return {**out, "status": "draft", "proposal": proposal, "draft": draft}
+    return {**out, "status": "draft", "proposal": proposal, "draft": draft,
+            "leaked_keys": leaked_keys(digest, component, kept)}
+
+
+def leaked_keys(digest: dict, component: dict, descriptions: dict) -> dict[str, list[str]]:
+    """사람 확인용 경고: 실패 조건 key 가 새 설명에 새로 나타났는지 (원래 설명에 있던 것은 뺌). 막지는 않습니다.
+
+    shortcut: 글자 일치만 봄 — 번역·바꿔 쓴 채점 지시는 못 잡고 status 같은 흔한 낱말은 오탐. 사람 검토를 대신하지 않음."""
+    keys = {c["key"] for f in digest["failures"] for c in f["failed_conditions"] if c.get("key")}
+    before = {t["name"]: t["description"] for t in component["tools"]}
+    return {name: sorted(k for k in keys if k in text and k not in before[name]) for name, text in descriptions.items()}
 
 
 def _component(conn, grading_run_id: int, label: str) -> dict:

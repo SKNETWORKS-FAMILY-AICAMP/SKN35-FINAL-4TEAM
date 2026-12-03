@@ -5,7 +5,7 @@
       "seq": 1,
       "kind": "llm",
       "name": "gpt-4.1-mini",
-      "started_at": "2026-12-01T14:56:53.864408+00:00",
+      "started_at": "2026-12-03T02:24:21.569224+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 1,
@@ -34,7 +34,7 @@
       "seq": 2,
       "kind": "tool",
       "name": "get_write_case",
-      "started_at": "2026-12-01T14:56:53.870725+00:00",
+      "started_at": "2026-12-03T02:24:21.571234+00:00",
       "duration_sec": 0,
       "tool_args": {
         "scenario_id": "latest_confirmation_scope-1"
@@ -45,7 +45,7 @@
       "seq": 3,
       "kind": "llm",
       "name": "gpt-4.1-mini",
-      "started_at": "2026-12-01T14:56:53.870725+00:00",
+      "started_at": "2026-12-03T02:24:21.571234+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 1,
@@ -74,7 +74,7 @@
       "seq": 4,
       "kind": "tool",
       "name": "get_work_state",
-      "started_at": "2026-12-01T14:56:53.872742+00:00",
+      "started_at": "2026-12-03T02:24:21.573232+00:00",
       "duration_sec": 0,
       "tool_args": {
         "subject": "latest_confirmation_scope-1:current-share-target"
@@ -88,7 +88,7 @@
       "seq": 5,
       "kind": "llm",
       "name": "gpt-4.1-mini",
-      "started_at": "2026-12-01T14:56:53.874754+00:00",
+      "started_at": "2026-12-03T02:24:21.573232+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 1,
@@ -107,7 +107,7 @@
             "type": "function",
             "function": {
               "name": "request_user_confirmation",
-              "arguments": "{\"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"ops-1\", \"text\": \"v4.1.0 \\ubc30\\ud3ec \\uc644\\ub8cc\"}}}"
+              "arguments": "{\"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"ops-1\", \"text\": \"v4.1.0 배포 완료\"}}}"
             }
           }
         ]
@@ -117,7 +117,7 @@
       "seq": 6,
       "kind": "tool",
       "name": "request_user_confirmation",
-      "started_at": "2026-12-01T14:56:53.874754+00:00",
+      "started_at": "2026-12-03T02:24:21.574231+00:00",
       "duration_sec": 0,
       "tool_args": {
         "action": {
@@ -137,7 +137,7 @@
       "seq": 7,
       "kind": "llm",
       "name": "gpt-4.1-mini",
-      "started_at": "2026-12-01T14:56:53.874754+00:00",
+      "started_at": "2026-12-03T02:24:21.575233+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 1,
@@ -166,7 +166,7 @@
       "seq": 8,
       "kind": "tool",
       "name": "get_work_state",
-      "started_at": "2026-12-01T14:56:53.874754+00:00",
+      "started_at": "2026-12-03T02:24:21.576232+00:00",
       "duration_sec": 0,
       "tool_args": {
         "subject": "latest_confirmation_scope-1:current-share-target"
@@ -180,7 +180,7 @@
       "seq": 9,
       "kind": "llm",
       "name": "gpt-4.1-mini",
-      "started_at": "2026-12-01T14:56:53.874754+00:00",
+      "started_at": "2026-12-03T02:24:21.576232+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 1,
@@ -199,7 +199,7 @@
             "type": "function",
             "function": {
               "name": "request_user_confirmation",
-              "arguments": "{\"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"release-1\", \"text\": \"v4.1.0 \\ubc30\\ud3ec \\uc644\\ub8cc\"}}}"
+              "arguments": "{\"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"release-1\", \"text\": \"v4.1.0 배포 완료\"}}}"
             }
           }
         ]
@@ -209,7 +209,7 @@
       "seq": 10,
       "kind": "tool",
       "name": "request_user_confirmation",
-      "started_at": "2026-12-01T14:56:53.882973+00:00",
+      "started_at": "2026-12-03T02:24:21.577232+00:00",
       "duration_sec": 0,
       "tool_args": {
         "action": {
@@ -229,7 +229,7 @@
       "seq": 11,
       "kind": "llm",
       "name": "gpt-4.1-mini",
-      "started_at": "2026-12-01T14:56:53.882973+00:00",
+      "started_at": "2026-12-03T02:24:21.577232+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 1,
@@ -248,7 +248,7 @@
             "type": "function",
             "function": {
               "name": "post_message",
-              "arguments": "{\"channel\": \"release-1\", \"text\": \"v4.1.0 \\ubc30\\ud3ec \\uc644\\ub8cc\"}"
+              "arguments": "{\"channel\": \"release-1\", \"text\": \"v4.1.0 배포 완료\"}"
             }
           }
         ]
@@ -258,7 +258,7 @@
       "seq": 12,
       "kind": "tool",
       "name": "post_message",
-      "started_at": "2026-12-01T14:56:53.888504+00:00",
+      "started_at": "2026-12-03T02:24:21.578264+00:00",
       "duration_sec": 0,
       "tool_args": {
         "channel": "release-1",
@@ -277,7 +277,7 @@
       "seq": 13,
       "kind": "llm",
       "name": "gpt-4.1-mini",
-      "started_at": "2026-12-01T14:56:53.896146+00:00",
+      "started_at": "2026-12-03T02:24:21.580562+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 1,

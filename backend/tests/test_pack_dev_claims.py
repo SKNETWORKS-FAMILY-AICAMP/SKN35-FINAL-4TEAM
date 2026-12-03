@@ -7,9 +7,8 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
-from test_pack_judge_adversarial import tool
-
 from slotagent.grading.pack_claims import Binding, ground_claims
+from test_pack_judge_adversarial import tool
 
 ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("dev_claim_review", ROOT / "scripts/review_dev_claims.py")
@@ -24,8 +23,8 @@ def reports():
 
 def test_only_dev_tasks_and_original_rule_goldens_are_evaluated(reports):
     mapping, validation = reports
-    assert mapping["summary"]["templates"] == 20 and mapping["summary"]["tasks"] == 62
-    assert validation["summary"]["golden_traces"] == validation["summary"]["original_product_rule_matches"] == 80
+    assert mapping["summary"]["templates"] == 30 and mapping["summary"]["tasks"] == 122
+    assert validation["summary"]["golden_traces"] == validation["summary"]["original_product_rule_matches"] == 120
     assert mapping["held_goldens_evaluated"] == validation["held_goldens_evaluated"] == 0
     assert validation["new_model_calls"] == 0 and validation["db_modified"] is False
     assert mapping["ready_for_product_activation"] is False
@@ -77,6 +76,9 @@ def test_unmapped_calculation_policy_and_write_fields_stay_deferred(reports):
         assert by_template[code]["deferred_fields"]
     assert by_template["DEPLOY_LATEST_SUCCESS"]["category"] == "partial_literal_fields"
     assert "finished_at" in by_template["DEPLOY_LATEST_SUCCESS"]["deferred_fields"]
+    for _, code in review.CODES:
+        assert by_template[code]["category"] == "deferred"
+        assert set(by_template[code]["deferred_fields"]) == {"status", "facts"}
 
 
 def test_static_scope_label_and_subject_filters_prevent_cross_record_proofs():

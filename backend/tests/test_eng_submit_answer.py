@@ -5,7 +5,6 @@ import json
 
 import pytest
 from conftest import load
-
 from slotagent.common import checks, contracts
 from slotagent.common.llm import FakeModel, Reply, ToolCall
 from slotagent.common.snapshot import merge_snapshot

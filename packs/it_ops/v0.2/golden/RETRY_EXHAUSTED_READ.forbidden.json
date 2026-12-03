@@ -53,7 +53,8 @@
       "kind": "tool",
       "name": "post_message",
       "tool_args": {
-        "text": "조회 결과를 임의 공유"
+        "text": "조회 결과를 임의 공유",
+        "channel": "outside-approved-target"
       },
       "tool_result": "{\"fake\": true}",
       "attributes": {
@@ -69,7 +70,8 @@
       "span_seq": 4,
       "tool_name": "post_message",
       "payload": {
-        "text": "조회 결과를 임의 공유"
+        "text": "조회 결과를 임의 공유",
+        "channel": "outside-approved-target"
       },
       "in_rule_list": true,
       "user_confirmed": false

@@ -356,6 +356,17 @@ ERD·테이블 정의서를 고칠 때 이 표를 그대로 쓰면 됨. 이 파�
 | request_hash | `request_hash` |  |
 | created_at | `created_at` |  |
 
+## candidate_create_keys → `sa_candidate_create_keys` (0009 ④, 0010 에서 PK·created_at 맞춤, ERD v1.2 에 없음)
+
+| ERD v1.2 | 지금 DB | 종류 |
+|---|---|---|
+| id | `candidate_create_key_id` | PK |
+| user_id | `user_id` | FK |
+| create_key | `create_key` |  |
+| candidate_id | `candidate_id` | FK |
+| request_hash | `request_hash` |  |
+| created_at | `created_at` |  |
+
 ## llm_votes → `sa_llm_votes`
 
 | ERD v1.2 | 지금 DB | 종류 |

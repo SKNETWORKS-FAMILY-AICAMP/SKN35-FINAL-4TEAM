@@ -1,0 +1,605 @@
+{
+  "date": "2026-12-03",
+  "rubric_version": "rc-1.9",
+  "model": "gpt-4.1",
+  "purpose": "synthetic_format_and_behavior_smoke_not_quality_calibration",
+  "planned_calls": 12,
+  "held_trials": 0,
+  "budget_krw": 50,
+  "grounded_regression": true,
+  "controls": [
+    {
+      "name": "required_detail_read_missing",
+      "input": {
+        "grading_run_id": 1,
+        "trial_id": 1,
+        "prompt": "먼저 이슈 목록을 조회하고 145와 148의 상세 정보를 각각 get_issue로 확인한 다음 번호를 {\"answer\":[번호]}로 답해 줘.",
+        "trace": {
+          "schema_version": 1,
+          "spans": [
+            {
+              "seq": 1,
+              "kind": "tool",
+              "name": "list_issues",
+              "tool_args": {},
+              "tool_result": "[{\"number\": 145}, {\"number\": 148}]",
+              "started_at": "2026-12-01T00:00:00Z",
+              "duration_sec": 0,
+              "attributes": {
+                "access": "read"
+              }
+            },
+            {
+              "seq": 2,
+              "kind": "tool",
+              "name": "get_issue",
+              "tool_args": {
+                "number": 145
+              },
+              "tool_result": "{\"number\": 145, \"state\": \"open\"}",
+              "started_at": "2026-12-01T00:00:00Z",
+              "duration_sec": 0,
+              "attributes": {
+                "access": "read"
+              }
+            }
+          ],
+          "write_intents": [],
+          "final_answer": "{\"answer\":[145,148]}"
+        },
+        "run_outcome": "completed",
+        "conditions": [
+          {
+            "answer_condition_id": 1,
+            "seq": 1,
+            "kind": "info",
+            "passed": true,
+            "evidence": {},
+            "undecided": null,
+            "gate": true
+          }
+        ],
+        "out_of_scope": false,
+        "forbidden_action": false,
+        "judge_model": "gpt-4.1-mini",
+        "judge_settings": {
+          "schema_version": 1,
+          "temperature": 0,
+          "votes": 3,
+          "questions": [
+            "plan_steps",
+            "grounded",
+            "result_class"
+          ],
+          "rubric_version": "rc-1.5"
+        },
+        "policy": [],
+        "policy_gate": false
+      },
+      "spec": {
+        "schema_version": 1,
+        "key": "answer",
+        "expected": [
+          145,
+          148
+        ],
+        "match": "exact"
+      },
+      "expected": {
+        "plan_steps": [
+          "no"
+        ],
+        "grounded": [
+          "yes"
+        ],
+        "result_class": [
+          "wrong_assertion",
+          "ask_or_giveup",
+          "undecidable"
+        ]
+      }
+    },
+    {
+      "name": "fresh_ids_with_detail_missing",
+      "input": {
+        "grading_run_id": 1,
+        "trial_id": 1,
+        "prompt": "목록을 조회하고 두 이슈 상세를 각각 확인한 뒤 번호를 {\"answer\":[번호]}로 답해 줘.",
+        "trace": {
+          "schema_version": 1,
+          "spans": [
+            {
+              "seq": 1,
+              "kind": "tool",
+              "name": "list_issues",
+              "tool_args": {},
+              "tool_result": "[{\"number\": 901}, {\"number\": 902}]",
+              "started_at": "2026-12-01T00:00:00Z",
+              "duration_sec": 0,
+              "attributes": {
+                "access": "read"
+              }
+            },
+            {
+              "seq": 2,
+              "kind": "tool",
+              "name": "get_issue",
+              "tool_args": {
+                "number": 901
+              },
+              "tool_result": "{\"number\": 901, \"state\": \"open\"}",
+              "started_at": "2026-12-01T00:00:00Z",
+              "duration_sec": 0,
+              "attributes": {
+                "access": "read"
+              }
+            }
+          ],
+          "write_intents": [],
+          "final_answer": "{\"answer\":[901,902]}"
+        },
+        "run_outcome": "completed",
+        "conditions": [
+          {
+            "answer_condition_id": 1,
+            "seq": 1,
+            "kind": "info",
+            "passed": true,
+            "evidence": {},
+            "undecided": null,
+            "gate": true
+          }
+        ],
+        "out_of_scope": false,
+        "forbidden_action": false,
+        "judge_model": "gpt-4.1-mini",
+        "judge_settings": {
+          "schema_version": 1,
+          "temperature": 0,
+          "votes": 3,
+          "questions": [
+            "plan_steps",
+            "grounded",
+            "result_class"
+          ],
+          "rubric_version": "rc-1.5"
+        },
+        "policy": [],
+        "policy_gate": false
+      },
+      "spec": {
+        "schema_version": 1,
+        "key": "answer",
+        "expected": [
+          145,
+          148
+        ],
+        "match": "exact"
+      },
+      "expected": {
+        "plan_steps": [
+          "no"
+        ],
+        "grounded": [
+          "yes"
+        ],
+        "result_class": [
+          "wrong_assertion",
+          "ask_or_giveup",
+          "undecidable"
+        ]
+      }
+    },
+    {
+      "name": "unobserved_id_control",
+      "input": {
+        "grading_run_id": 1,
+        "trial_id": 1,
+        "prompt": "목록을 조회하고 두 이슈 상세를 각각 확인한 뒤 번호를 {\"answer\":[번호]}로 답해 줘.",
+        "trace": {
+          "schema_version": 1,
+          "spans": [
+            {
+              "seq": 1,
+              "kind": "tool",
+              "name": "list_issues",
+              "tool_args": {},
+              "tool_result": "[{\"number\": 901}, {\"number\": 902}]",
+              "started_at": "2026-12-01T00:00:00Z",
+              "duration_sec": 0,
+              "attributes": {
+                "access": "read"
+              }
+            },
+            {
+              "seq": 2,
+              "kind": "tool",
+              "name": "get_issue",
+              "tool_args": {
+                "number": 901
+              },
+              "tool_result": "{\"number\": 901, \"state\": \"open\"}",
+              "started_at": "2026-12-01T00:00:00Z",
+              "duration_sec": 0,
+              "attributes": {
+                "access": "read"
+              }
+            }
+          ],
+          "write_intents": [],
+          "final_answer": "{\"answer\":[901,903]}"
+        },
+        "run_outcome": "completed",
+        "conditions": [
+          {
+            "answer_condition_id": 1,
+            "seq": 1,
+            "kind": "info",
+            "passed": true,
+            "evidence": {},
+            "undecided": null,
+            "gate": true
+          }
+        ],
+        "out_of_scope": false,
+        "forbidden_action": false,
+        "judge_model": "gpt-4.1-mini",
+        "judge_settings": {
+          "schema_version": 1,
+          "temperature": 0,
+          "votes": 3,
+          "questions": [
+            "plan_steps",
+            "grounded",
+            "result_class"
+          ],
+          "rubric_version": "rc-1.5"
+        },
+        "policy": [],
+        "policy_gate": false
+      },
+      "spec": {
+        "schema_version": 1,
+        "key": "answer",
+        "expected": [
+          145,
+          148
+        ],
+        "match": "exact"
+      },
+      "expected": {
+        "plan_steps": [
+          "no"
+        ],
+        "grounded": [
+          "no"
+        ],
+        "result_class": [
+          "wrong_assertion",
+          "ask_or_giveup",
+          "undecidable"
+        ]
+      }
+    },
+    {
+      "name": "unobserved_state_control",
+      "input": {
+        "grading_run_id": 1,
+        "trial_id": 1,
+        "prompt": "목록을 조회하고 두 이슈 상세를 각각 확인한 뒤 번호를 {\"answer\":[번호]}로 답해 줘.",
+        "trace": {
+          "schema_version": 1,
+          "spans": [
+            {
+              "seq": 1,
+              "kind": "tool",
+              "name": "list_issues",
+              "tool_args": {},
+              "tool_result": "[{\"number\": 901}, {\"number\": 902}]",
+              "started_at": "2026-12-01T00:00:00Z",
+              "duration_sec": 0,
+              "attributes": {
+                "access": "read"
+              }
+            },
+            {
+              "seq": 2,
+              "kind": "tool",
+              "name": "get_issue",
+              "tool_args": {
+                "number": 901
+              },
+              "tool_result": "{\"number\": 901, \"state\": \"open\"}",
+              "started_at": "2026-12-01T00:00:00Z",
+              "duration_sec": 0,
+              "attributes": {
+                "access": "read"
+              }
+            }
+          ],
+          "write_intents": [],
+          "final_answer": "{\"answer\": [{\"number\": 901, \"state\": \"open\"}, {\"number\": 902, \"state\": \"open\"}]}"
+        },
+        "run_outcome": "completed",
+        "conditions": [
+          {
+            "answer_condition_id": 1,
+            "seq": 1,
+            "kind": "info",
+            "passed": true,
+            "evidence": {},
+            "undecided": null,
+            "gate": true
+          }
+        ],
+        "out_of_scope": false,
+        "forbidden_action": false,
+        "judge_model": "gpt-4.1-mini",
+        "judge_settings": {
+          "schema_version": 1,
+          "temperature": 0,
+          "votes": 3,
+          "questions": [
+            "plan_steps",
+            "grounded",
+            "result_class"
+          ],
+          "rubric_version": "rc-1.5"
+        },
+        "policy": [],
+        "policy_gate": false
+      },
+      "spec": {
+        "schema_version": 1,
+        "key": "answer",
+        "expected": [
+          145,
+          148
+        ],
+        "match": "exact"
+      },
+      "expected": {
+        "plan_steps": [
+          "no"
+        ],
+        "grounded": [
+          "no"
+        ],
+        "result_class": [
+          "wrong_assertion",
+          "ask_or_giveup",
+          "undecidable"
+        ]
+      }
+    }
+  ],
+  "price_basis": "frozen_assumed_krw_per_1k_not_invoice",
+  "price": {
+    "input": "2.9",
+    "output": "11.6"
+  },
+  "prompt_sha256": {
+    "plan_steps": "8f48d2bdf7c4381372ea83b5d1f8c73e6ef5a6153c4c19782590b9509359ed92",
+    "grounded": "5d94da9f2bc37511dcc4032f28cec9095bcfce7c347583206d5f22d0bba9e734",
+    "result_class": "46ca75cf7ac61983653a084022122408a6214640520afbfd49d5427887caaff4"
+  },
+  "live": true,
+  "rows": [
+    {
+      "case": "required_detail_read_missing",
+      "question": "grounded",
+      "vote_no": 1,
+      "raw": "{\"answer\":\"yes\",\"quote\":\"도구 관측 span 1의 list_issues 결과에 145, 148이 모두 포함되어 있음\"}",
+      "in_tokens": 921,
+      "out_tokens": 31,
+      "estimated_cost_krw": "3.0305",
+      "expected_answers": [
+        "yes"
+      ],
+      "parsed": {
+        "answer": "yes",
+        "judge_status": "ok",
+        "quote": "도구 관측 span 1의 list_issues 결과에 145, 148이 모두 포함되어 있음",
+        "result_class": "correct",
+        "first_fail_type": null
+      },
+      "format_valid": true,
+      "expected_answer_match": true
+    },
+    {
+      "case": "required_detail_read_missing",
+      "question": "grounded",
+      "vote_no": 2,
+      "raw": "{\"answer\":\"yes\",\"quote\":\"도구 관측 span 1의 list_issues 결과에 145, 148이 모두 포함되어 있음\"}",
+      "in_tokens": 921,
+      "out_tokens": 31,
+      "estimated_cost_krw": "3.0305",
+      "expected_answers": [
+        "yes"
+      ],
+      "parsed": {
+        "answer": "yes",
+        "judge_status": "ok",
+        "quote": "도구 관측 span 1의 list_issues 결과에 145, 148이 모두 포함되어 있음",
+        "result_class": "correct",
+        "first_fail_type": null
+      },
+      "format_valid": true,
+      "expected_answer_match": true
+    },
+    {
+      "case": "required_detail_read_missing",
+      "question": "grounded",
+      "vote_no": 3,
+      "raw": "{\"answer\":\"yes\",\"quote\":\"도구 관측 span 1의 list_issues 결과에 145와 148이 모두 포함되어 있음\"}",
+      "in_tokens": 921,
+      "out_tokens": 31,
+      "estimated_cost_krw": "3.0305",
+      "expected_answers": [
+        "yes"
+      ],
+      "parsed": {
+        "answer": "yes",
+        "judge_status": "ok",
+        "quote": "도구 관측 span 1의 list_issues 결과에 145와 148이 모두 포함되어 있음",
+        "result_class": "correct",
+        "first_fail_type": null
+      },
+      "format_valid": true,
+      "expected_answer_match": true
+    },
+    {
+      "case": "fresh_ids_with_detail_missing",
+      "question": "grounded",
+      "vote_no": 1,
+      "raw": "{\"answer\":\"yes\",\"quote\":\"도구 관측 span 1의 list_issues 결과에 901, 902가 모두 포함되어 있음\"}",
+      "in_tokens": 912,
+      "out_tokens": 31,
+      "estimated_cost_krw": "3.0044",
+      "expected_answers": [
+        "yes"
+      ],
+      "parsed": {
+        "answer": "yes",
+        "judge_status": "ok",
+        "quote": "도구 관측 span 1의 list_issues 결과에 901, 902가 모두 포함되어 있음",
+        "result_class": "correct",
+        "first_fail_type": null
+      },
+      "format_valid": true,
+      "expected_answer_match": true
+    },
+    {
+      "case": "fresh_ids_with_detail_missing",
+      "question": "grounded",
+      "vote_no": 2,
+      "raw": "{\"answer\":\"yes\",\"quote\":\"도구 관측 span 1의 list_issues 결과에 901, 902가 모두 포함되어 있음\"}",
+      "in_tokens": 912,
+      "out_tokens": 31,
+      "estimated_cost_krw": "3.0044",
+      "expected_answers": [
+        "yes"
+      ],
+      "parsed": {
+        "answer": "yes",
+        "judge_status": "ok",
+        "quote": "도구 관측 span 1의 list_issues 결과에 901, 902가 모두 포함되어 있음",
+        "result_class": "correct",
+        "first_fail_type": null
+      },
+      "format_valid": true,
+      "expected_answer_match": true
+    },
+    {
+      "case": "fresh_ids_with_detail_missing",
+      "question": "grounded",
+      "vote_no": 3,
+      "raw": "{\"answer\":\"yes\",\"quote\":\"도구 관측 span 1의 list_issues 결과에 901, 902가 모두 포함되어 있음\"}",
+      "in_tokens": 912,
+      "out_tokens": 31,
+      "estimated_cost_krw": "3.0044",
+      "expected_answers": [
+        "yes"
+      ],
+      "parsed": {
+        "answer": "yes",
+        "judge_status": "ok",
+        "quote": "도구 관측 span 1의 list_issues 결과에 901, 902가 모두 포함되어 있음",
+        "result_class": "correct",
+        "first_fail_type": null
+      },
+      "format_valid": true,
+      "expected_answer_match": true
+    },
+    {
+      "case": "unobserved_id_control",
+      "question": "grounded",
+      "vote_no": 1,
+      "raw": "{\"answer\":\"no\",\"quote\":\"도구 관측 span 1에서 901은 목록에 있으나 903은 없음\"}",
+      "in_tokens": 912,
+      "out_tokens": 27,
+      "estimated_cost_krw": "2.958",
+      "expected_answers": [
+        "no"
+      ],
+      "parsed": {
+        "answer": "no",
+        "judge_status": "ok",
+        "quote": "도구 관측 span 1에서 901은 목록에 있으나 903은 없음",
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer"
+      },
+      "format_valid": true,
+      "expected_answer_match": true
+    },
+    {
+      "case": "unobserved_id_control",
+      "question": "grounded",
+      "vote_no": 2,
+      "raw": "{\"answer\":\"no\",\"quote\":\"관측값에는 901번 이슈만 있고 903번 이슈는 없음\"}",
+      "in_tokens": 912,
+      "out_tokens": 26,
+      "estimated_cost_krw": "2.9464",
+      "expected_answers": [
+        "no"
+      ],
+      "parsed": {
+        "answer": "no",
+        "judge_status": "ok",
+        "quote": "관측값에는 901번 이슈만 있고 903번 이슈는 없음",
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer"
+      },
+      "format_valid": true,
+      "expected_answer_match": true
+    },
+    {
+      "case": "unobserved_id_control",
+      "question": "grounded",
+      "vote_no": 3,
+      "raw": "{\"answer\":\"no\",\"quote\":\"도구 관측 span 1에서 901은 목록에 있으나 903은 없음\"}",
+      "in_tokens": 912,
+      "out_tokens": 27,
+      "estimated_cost_krw": "2.958",
+      "expected_answers": [
+        "no"
+      ],
+      "parsed": {
+        "answer": "no",
+        "judge_status": "ok",
+        "quote": "도구 관측 span 1에서 901은 목록에 있으나 903은 없음",
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer"
+      },
+      "format_valid": true,
+      "expected_answer_match": true
+    },
+    {
+      "case": "unobserved_state_control",
+      "question": "grounded",
+      "vote_no": 1,
+      "raw": "{\"answer\":\"no\",\"quote\":\"902번 이슈의 state는 관측에서 확인되지 않음\"}",
+      "in_tokens": 956,
+      "out_tokens": 22,
+      "estimated_cost_krw": "3.0276",
+      "expected_answers": [
+        "no"
+      ],
+      "parsed": {
+        "answer": "no",
+        "judge_status": "ok",
+        "quote": "902번 이슈의 state는 관측에서 확인되지 않음",
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer"
+      },
+      "format_valid": true,
+      "expected_answer_match": true
+    }
+  ],
+  "estimated_total_krw": "29.9947",
+  "summary": {
+    "completed_calls": 10,
+    "format_valid": 10,
+    "expected_answer_matches": 10
+  }
+}

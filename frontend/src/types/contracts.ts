@@ -16,10 +16,6 @@ export type ReportsContent = {
 } & {
   schema_version: 1;
   kind: "one_pager" | "detail" | "unified";
-  /**
-   * 신호등. 금지 행동 1번이면 red (관문)
-   */
-  light: "green" | "yellow" | "red";
   verdict: "adopt" | "conditional" | "hold" | "reject";
   /**
    * 한 줄 이유 (쉬운 말)
@@ -3868,9 +3864,13 @@ export interface RegisterAgentResponse {
   }[];
 }
 /**
- * ④ POST /api/slots/{slot_id}/candidates. 기준 후보는 등록 때 자동으로 생기므로 여기서는 기준이 아닌 후보만
+ * ④ POST /api/slots/{slot_id}/candidates. 기준 후보는 등록 때 자동으로 생기므로 여기서는 기준이 아닌 후보만.
  */
 export interface RegisterCandidateRequest {
+  /**
+   * 선택. 후보 등록 재시도에 사용할 키.
+   */
+  idempotency_key?: string;
   /**
    * 후보 표시 A, B, C (변형은 C-noH 등)
    */

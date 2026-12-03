@@ -1,5 +1,7 @@
 """Frozen task-scoped MCP reads for v0.2. Writes are always engine-fake-only."""
 
+# ruff: noqa: E402
+
 import argparse
 import asyncio
 import copy
@@ -22,6 +24,10 @@ from runtime import PracticeData
 from slotagent.common.hashing import canonical_hash
 
 RESOURCE = "slotagent://practice/manifest"
+
+
+class RequestError(ValueError):
+    pass
 
 
 class PackData:
@@ -49,17 +55,19 @@ class PackData:
             self.routes = fixture[task_code]
 
     def call(self, name, arguments):
+        if name not in self.tools:
+            raise RequestError("unknown_tool")
         definition = self.tools[name]
         Draft202012Validator(definition["parameters"]).validate(arguments)
         if definition["access"] == "write":
-            raise ValueError("Writes require engine proxy")
+            raise RequestError("writes_require_engine_proxy")
         if self.new is not None:
             if name not in self.new.tools:
-                raise ValueError("Read outside new task")
+                return {"ok": False, "error": "unsupported_task_query"}
             return self.new.call(name, arguments)
         key = json.dumps([name, arguments], sort_keys=True, ensure_ascii=False)
         if key not in self.routes:
-            raise ValueError("Read outside legacy task fixture")
+            return {"ok": False, "error": "unsupported_task_query"}
         rows = self.routes[key]
         index = min(self.used[key], len(rows) - 1)
         self.used[key] += 1
@@ -103,10 +111,11 @@ async def serve(data):
     async def call_tool(context, params):
         try:
             result = data.call(params.name, params.arguments or {})
-        except (ValueError, KeyError, TypeError, ValidationError):
+        except (ValueError, KeyError, TypeError, ValidationError) as exc:
+            code = str(exc) if isinstance(exc, RequestError) else "invalid_tool_arguments"
             return types.CallToolResult(
                 isError=True,
-                content=[types.TextContent(type="text", text="invalid_tool_request")],
+                content=[types.TextContent(type="text", text=json.dumps({"ok": False, "error": code}))],
             )
         # A domain outcome (permission denied / missing data) is returned as data, not an MCP transport failure.
         return types.CallToolResult(
