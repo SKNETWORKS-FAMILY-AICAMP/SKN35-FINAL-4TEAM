@@ -17,8 +17,11 @@ export function LiveRun({ experimentId, onBack }: { experimentId: number; onBack
   const [reportError, setReportError] = useState("");
   const [retry, setRetry] = useState(0);
   const [botOpen, setBotOpen] = useState(false);
+  const [showFailures, setShowFailures] = useState(false);
   const completed = status?.experiment_id === experimentId && status.status === "done";
   const content = report?.experiment_id === experimentId ? report.content : null;
+  const detail = content?.detail;
+  const failures = content?.evidence.filter((entry) => typeof entry.trial_id === "number") ?? [];
 
   useEffect(() => {
     if (!completed) return;
@@ -74,13 +77,38 @@ export function LiveRun({ experimentId, onBack }: { experimentId: number; onBack
         <p>{VERDICT[content.verdict]} · {content.caveats.grader_validated ? "채점 검증 완료" : "채점 검증 전"}</p>
         <p>{content.headline}</p>
         <ul>{content.evidence.map((entry, index) => <li key={index}>{String(entry.text)}</li>)}</ul>
+        {detail && <>
+          {detail.by_template.length > 0 && <details>
+            <summary>문항 유형별 결과</summary>
+            <p>공통 범위 문항 유형 {detail.in_scope.common_templates}개</p>
+            <ul>{detail.by_template.map((row) => <li key={`${row.template_code}-${row.label}`}>
+              {row.template_code} · 후보 {row.label} · 정답 {row.k}/{row.n} · 범위 밖 {row.out_of_scope ?? 0}건
+            </li>)}</ul>
+          </details>}
+          {detail.tool_time_top.length > 0 && <details>
+            <summary>도구 실행 시간</summary>
+            <ul>{detail.tool_time_top.map((row) => <li key={`${row.tool}-${row.label}`}>
+              {row.tool} · 후보 {row.label} · {row.calls}회 · 중앙값 {row.median_sec.toFixed(3)}초
+              {row.total_sec !== undefined && ` · 합계 ${row.total_sec.toFixed(3)}초`}
+            </li>)}</ul>
+          </details>}
+        </>}
         <Button variant="outline" className="mt-4" aria-expanded={botOpen} onClick={() => setBotOpen(!botOpen)}>
           SlotBot에서 결과 보기
         </Button>
         {botOpen && <section className="mt-4" aria-label="SlotBot 실험 결과" aria-live="polite">
           <h3>SlotBot · 실험 #{experimentId} 결과</h3>
           <p>{VERDICT[content.verdict]} · {content.caveats.grader_validated ? "채점 검증 완료" : "채점 검증 전"}</p>
-          <ul>{content.evidence.map((entry, index) => <li key={index}>{String(entry.text)}</li>)}</ul>
+          <ul>{content.evidence.filter((entry) => typeof entry.comparison_id === "number")
+            .map((entry, index) => <li key={index}>{String(entry.text)}</li>)}</ul>
+          <Button variant="outline" aria-expanded={showFailures} onClick={() => setShowFailures(!showFailures)}>
+            어떤 풀이에서 실패했나요?
+          </Button>
+          {showFailures && (failures.length > 0
+            ? <ul>{failures.map((entry) => <li key={String(entry.trial_id)}>
+                풀이 #{String(entry.trial_id)} · {String(entry.text)}
+              </li>)}</ul>
+            : <p>이 리포트에는 개별 풀이의 실패 근거가 기록되어 있지 않아요.</p>)}
         </section>}
       </> : reportError ? <>
         <p role="alert">{reportError}</p>
