@@ -442,3 +442,19 @@ def test_resume_rejects_saved_condition_becoming_undecided(experiment, monkeypat
     monkeypatch.setattr(eng_pipeline, "check_conditions", undecided)
     with pytest.raises(ValueError, match="규칙 결과"):
         grade(conn, run_id, classify=by_rules)
+
+
+@pytest.mark.parametrize("match,expected,gate,flag", [("set_contains", ["145"], True, True), ("set_contains", ["145"], False, False),
+                                                      ("set_equal", ["145"], True, False), ("exact", "145", True, False)])
+def test_requires_truth_judge_marks_gated_set_contains(experiment, match, expected, gate, flag):
+    """gate 인 info 조건이 set_contains 면 추가 값 진위를 규칙이 안 보므로 ② 분류기에 알림."""
+    spec = {"schema_version": 1, "key": "facts", "expected": expected, "match": match, "gate": gate}
+    conn, _, run_id = prepare(experiment, ("info", spec))
+    seen = []
+
+    def capture(conn, item):
+        seen.append(item.requires_truth_judge)
+        return Verdict("ask_or_giveup", "final_answer", judge_status="undecidable")
+
+    grade(conn, run_id, classify=capture)
+    assert seen and set(seen) == {flag}

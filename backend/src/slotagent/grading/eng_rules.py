@@ -163,14 +163,17 @@ def _date(value):
         return None
 
 
+SET_MODES = {"set_equal", "set_contains"}
+
+
 def _expected(spec):
     value, mode = spec["expected"], spec["match"]
     _canonical(value)
     if mode == "number":
         _number(value)
-    elif mode == "set_equal":
+    elif mode in SET_MODES:
         if not isinstance(value, list):
-            raise ValueError("set_equal expected는 배열이어야 합니다.")
+            raise ValueError(f"{mode} expected는 배열이어야 합니다.")
     elif mode in {"normalized", "contains", "time_hhmm", "date"}:
         if not isinstance(value, str):
             raise ValueError("이 비교의 expected는 문자열이어야 합니다.")
@@ -180,7 +183,7 @@ def _expected(spec):
             raise ValueError("expected는 시:분 또는 시/분 표기여야 합니다. 24시는 변환하지 않습니다.")
         if mode == "date" and _date(value) is None:
             raise ValueError("expected는 유효한 ISO 날짜여야 합니다.")
-    if mode != "set_equal":
+    if mode not in SET_MODES:
         for bad in spec.get("must_not", []):
             _expected({**spec, "expected": str(bad) if mode in {"normalized", "contains"} else bad, "must_not": []})
 
@@ -195,10 +198,12 @@ def _compare(actual, expected, mode):
         return value == _normalized(expected), value
     if mode == "contains":
         return isinstance(actual, str) and expected in actual, actual
-    if mode == "set_equal":
+    if mode in SET_MODES:
         if not isinstance(actual, list):
             return False, actual if not isinstance(actual, dict) else None
-        return {_canonical(v) for v in actual} == {_canonical(v) for v in expected}, actual
+        got, want = {_canonical(v) for v in actual}, {_canonical(v) for v in expected}
+        # set_contains 는 추가 값을 허용 — 그 값이 맞는지는 판정기 몫 (GradeItem.requires_truth_judge)
+        return (got == want if mode == "set_equal" else want <= got), actual
     if mode == "number":
         if isinstance(actual, str):
             text = unicodedata.normalize("NFKC", actual).strip()
@@ -355,7 +360,7 @@ def _info(spec, trace, answer_format="strict"):
         return False, _evidence([], value)
     passed, found = _compare(value, spec["expected"], spec["match"])
     for bad in spec.get("must_not", []):
-        if spec["match"] == "set_equal":
+        if spec["match"] in SET_MODES:
             blocked = isinstance(value, list) and any(_canonical(item) == _canonical(bad) for item in value)
         else:
             blocked, _ = _compare(

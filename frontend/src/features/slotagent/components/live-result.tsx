@@ -17,6 +17,9 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
   const content = report?.experiment_id === experimentId ? report.content : null;
   const detail = content?.detail;
   const failures = content?.evidence.filter((entry) => typeof entry.trial_id === "number") ?? [];
+  const failureCounts = Object.entries(detail?.fail_types ?? {}).flatMap(([label, counts]) =>
+    Object.entries(counts).map(([type, count]) => ({ label, type, count })),
+  );
 
   useEffect(() => {
     let alive = true;
@@ -35,25 +38,35 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
         </Button>}
       </div>
       {content ? <>
+        <h2>상단 요약</h2>
         <p>{VERDICT[content.verdict]} · {content.caveats.grader_validated ? "채점 검증 완료" : "채점 검증 전"}</p>
         <p>{content.headline}</p>
-        <ul>{content.evidence.map((entry, index) => <li key={index}>{String(entry.text)}</li>)}</ul>
-        {detail && <>
-          {detail.by_template.length > 0 && <details>
-            <summary>문항 유형별 결과</summary>
+        <ul>{content.evidence.filter((entry) => typeof entry.trial_id !== "number")
+          .map((entry, index) => <li key={index}>{String(entry.text)}</li>)}</ul>
+          <section className="mt-4">
+            <h2>문제 유형별 결과</h2>
+            {detail?.by_template.length ? <>
             <p>공통 범위 문항 유형 {detail.in_scope.common_templates}개</p>
             <ul>{detail.by_template.map((row) => <li key={`${row.template_code}-${row.label}`}>
               {row.template_code} · 후보 {row.label} · 정답 {row.k}/{row.n} · 범위 밖 {row.out_of_scope ?? 0}건
             </li>)}</ul>
-          </details>}
-          {detail.tool_time_top.length > 0 && <details>
-            <summary>도구 실행 시간</summary>
-            <ul>{detail.tool_time_top.map((row) => <li key={`${row.tool}-${row.label}`}>
+            </> : <p>문제 유형별 집계가 없습니다.</p>}
+          </section>
+          <section className="mt-4">
+            <h2>도구 사용 차이</h2>
+            {detail?.tool_time_top.length ? <ul>{[...detail.tool_time_top]
+              .sort((a, b) => a.tool.localeCompare(b.tool) || a.label.localeCompare(b.label))
+              .map((row) => <li key={`${row.tool}-${row.label}`}>
               {row.tool} · 후보 {row.label} · {row.calls}회 · 중앙값 {row.median_sec.toFixed(3)}초
               {row.total_sec !== undefined && ` · 합계 ${row.total_sec.toFixed(3)}초`}
-            </li>)}</ul>
-          </details>}
-        </>}
+            </li>)}</ul> : <p>도구 실행 기록이 없습니다.</p>}
+          </section>
+          <section className="mt-4">
+            <h2>첫 실패 유형</h2>
+            {failureCounts.length ? <ul>{failureCounts.map(({ label, type, count }) => (
+              <li key={`${label}-${type}`}>후보 {label} · {type} · {count}건</li>
+            ))}</ul> : <p>{detail ? "기록된 첫 실패가 없습니다." : "첫 실패 유형 집계가 없습니다."}</p>}
+          </section>
         <Button variant="outline" className="mt-4" aria-expanded={botOpen} onClick={() => setBotOpen(!botOpen)}>
           SlotBot에서 결과 보기
         </Button>
