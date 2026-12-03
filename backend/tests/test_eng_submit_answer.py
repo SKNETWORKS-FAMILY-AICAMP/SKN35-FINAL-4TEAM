@@ -155,6 +155,19 @@ def test_info_evidence_points_at_submitting_llm_span():
     assert check("info", spec, forged)[1]["span_seqs"] == []
 
 
+@pytest.mark.parametrize("answer", ["{}", '{"status":"unknown","note":"x"}'])
+def test_valid_submit_missing_key_is_failure(answer):
+    """유효 제출의 필수 키 누락은 모양과 상관없이 실패 (② 12/03 동의). 글 답은 판정 불가 그대로."""
+    from slotagent.grading.eng_rules import RulePolicyRequired, check
+    spec = {"schema_version": 1, "key": "n", "expected": 2, "match": "exact"}
+    result, _, _ = run(snap(), [Reply(tool_calls=(submit('{"answer":' + answer + "}"),))])
+    passed, evidence = check("info", spec, result.trace)
+    assert passed is False and evidence["span_seqs"] == [1]
+    text, _, _ = run(snap(), [Reply(text=answer)])
+    with pytest.raises(RulePolicyRequired, match="answer_key_missing"):
+        check("info", spec, text.trace)
+
+
 @pytest.mark.parametrize("final", ['{"n":true}', '{"n":1.0}'])
 def test_evidence_not_linked_when_values_differ_in_type(final):
     from slotagent.grading.eng_rules import check

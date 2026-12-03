@@ -13,6 +13,11 @@ from slotagent.common.llm import ModelError, Reply, _tokens, add_cost, storage_c
 MAX_ARGS_DEPTH = 64
 
 
+def _rate_limited(count: int) -> dict:
+    """429 수는 있을 때만 적음. 칸이 없던 12/03 전 기록을 재생해도 어긋나지 않게."""
+    return {"api_429": count} if count else {}
+
+
 def storable_args(value) -> bool:
     """jsonb에 넣을 수 있는 인자인지. 재귀 없이 유한한 수와 중첩 깊이를 봅니다."""
     stack = [(value, 1)]
@@ -72,6 +77,7 @@ class Recorder:
                 "model.source": reply.source,
                 "model.finish_reason": reply.finish_reason,
                 "api_retries": reply.api_retries,
+                **_rate_limited(reply.api_429),
                 "cost_krw": str(reply.cost_krw),
                 "tool_calls": [c.as_dict() for c in reply.tool_calls],
             },
@@ -85,7 +91,7 @@ class Recorder:
             error.duration_sec,
             wait_sec=error.wait_sec,
             error=error.reason,
-            attributes={"model.seed": self.seed, "api_retries": error.api_retries},
+            attributes={"model.seed": self.seed, "api_retries": error.api_retries, **_rate_limited(error.api_429)},
         )
 
     def finish(self, outcome: str, reason: str | None, final_answer: str | None, write_intents=()) -> dict:

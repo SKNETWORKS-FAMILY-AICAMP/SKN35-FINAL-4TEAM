@@ -10,6 +10,7 @@ from slotagent.common import contracts
 from slotagent.common.llm import FakeModel, ModelError, Reply, ToolCall
 from slotagent.common.snapshot import merge_snapshot
 from slotagent.engine.loop import Dependencies, RunCancelled, ToolEnvironmentError, run_agent
+from slotagent.engine.replay import replay
 
 
 @pytest.fixture
@@ -103,10 +104,22 @@ def test_rate_limit_classification_comes_from_preregistration(snapshot):
         config = copy.deepcopy(prereg)
         if env:
             config["outcome_rules"]["env_error_reasons"].append("llm_api_429")
-        model = FakeModel([ModelError("llm_api_429", wait_sec=1, api_retries=1)])
+        model = FakeModel([ModelError("llm_api_429", wait_sec=1, api_retries=1, api_429=2)])
         result = run_agent(snapshot, "조회", 1, Dependencies(model, lambda *a: ""), prereg=config)
         assert result.outcome == expected
         assert result.trace["usage"]["api_retries"] == 1
+        assert result.trace["spans"][-1]["attributes"]["api_429"] == 2
+
+
+@pytest.mark.parametrize("limited", [0, 1])
+def test_successful_reply_records_429_and_replays(snapshot, limited):
+    prereg = load("experiment.json")["prereg"]
+    model = FakeModel([Reply(text='{"answer": 1}', api_retries=limited, api_429=limited)])
+    trace = run_agent(snapshot, "조회", 1, Dependencies(model, lambda *a: ""), prereg=prereg).trace
+    attrs = trace["spans"][-1]["attributes"]
+    assert attrs.get("api_429") == (limited or None)  # 0 이면 칸 자체가 없음 (옛 기록과 같은 모양)
+    replayed, diffs = replay(snapshot, "조회", 1, trace, prereg=prereg)
+    assert replayed is not None and diffs == []
 
 
 def test_max_steps_stops_repeated_calls(snapshot):

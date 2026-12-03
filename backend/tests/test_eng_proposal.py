@@ -287,3 +287,15 @@ def test_bad_sample_size_result_is_error(setup):
     conn, req, _ = setup
     with pytest.raises(ValueError):
         proposal.propose(conn, req, sample_size=lambda *_: {"n_templates": 0})
+
+
+def test_tasks_for_templates_takes_all_tasks_of_named_types(experiment):
+    """파일럿처럼 유형을 사람이 고르면 그 유형 문항 전부, split·코드가 안 맞으면 거절."""
+    conn, ids = experiment
+    pack = conn.execute("SELECT pack_version_id FROM sa_experiments WHERE experiment_id=%s", (ids["experiment"],)).fetchone()[0]
+    task = conn.execute("SELECT task_id FROM sa_trials WHERE trial_id=%s", (ids["trials"][0],)).fetchone()[0]
+    assert proposal.tasks_for_templates(conn, pack, ["T2"], "held") == [{"task_id": task, "batch_no": 1}]
+    for codes, split in [(["T2"], "dev"), (["T2", "NOPE"], "held"), (["T2", "T2"], "held")]:
+        with pytest.raises(CheckError) as caught:
+            proposal.tasks_for_templates(conn, pack, codes, split)
+        assert caught.value.code == "invalid_plan"

@@ -1,10 +1,27 @@
 # 작업 인계 기록
 
+## 2026-12-03 · Claude · taemin (파일럿 준비: 환경 오류 재실행·실행 순서·유형 지정 계획·gpt-4.1 가격)
+- Codex 계획서 검증(`D:\final_test\codex\pilot_plan_1203\REPORT.md`) 5절의 실행 경로 문제 중 ① 몫 4개. 계약·DB 구조 변경 없음.
+- 환경 오류 재실행: `engine/advance.py` `retry_env_error` — 워커가 env_error 로 저장할 때(`worker._save_result`) `max_env_retries` 안이면 run_no+1 행을 만들고 run_trial 작업을 넣음. 같은 트랜잭션이라 채점 실행보다 먼저 생기고, seed 는 `trial_seed(task.seed, rep)` 라 같음. 실행 중인 실험만. 작업 재시도 3번을 다 써서 사람이 끝낸 풀이(`resume_failed_trial`)는 다시 만들지 않음(기존 `test_eng_resume` 동작 유지).
+- 실행 순서: `engine/lock.py` `run_order` — (묶음, 반복, 계획 문항) 블록마다 후보 순서를 섞어 작업을 넣음. seed = experiment_id 라 다시 계산 가능. 워커 여러 개면 대략적인 순서.
+- 유형 지정 계획: `common/proposal.py` `tasks_for_templates(conn, pack, codes, split)` — 정한 유형의 문항 전부로 plan.tasks. plan-proposal 은 유형을 못 거르므로 제안의 plan.tasks 를 바꿔 저장(→ `plan.proposal.edited`). 계약 변경 없음.
+- 가격: 판정기 grounded·tiebreak 의 `price.gpt-4.1` 이 시드에 없어 새 시드 `backend/db/seeds/0006_openai_price_gpt41.sql`(USD 2.00/8.00 per 1M, 문서 12/03 확인, "사용 중단 예정" 표시 → 2.6878/10.7512 원/1k). 판정 모델은 그대로(사용자: 판정기는 나중에 파인튜닝). `test_handoff_e2e`(시드 전체 적용·settings 스키마 검사) 통과. ② 알림 `D:\final_test\to_role2\judge_contract_1203.md` 1절.
+- 시험 3개 추가(`test_env_error_is_rerun_once_before_grading`, `test_run_order_mixes_candidates_within_task_rep_blocks`, `test_tasks_for_templates_takes_all_tasks_of_named_types`). worker·queue·proposal·resume·handoff_e2e·pilot·final_save·costs·api_audit 시험 통과(Docker 2개 건너뜀). 전체 시험은 안 돌림. 바꾼 파일 Ruff 0건(`test_eng_proposal.py` I001 은 원래 있던 것).
+
+## 2026-12-03 · Claude · taemin (② 568c36d 병합 + 필수 키 누락 = 실패)
+- origin/dev(② `568c36d`: result_class 지시문 계산값 인정, 파일럿 계획이 요청 split 사용)를 `--no-commit` 으로 병합. 충돌 없음.
+- `grading/eng_rules.py` `_info`: 유효한 단독 submit_answer 제출에서 필수 키가 없으면 모양과 상관없이 실패(근거 = 제출 llm span). 글 답은 `answer_key_missing` 그대로, `{"status":"unknown"}` 특례 유지(② 12/03 동의). 시험 `test_valid_submit_missing_key_is_failure`. 채점·엔진·골든 관련 시험 통과, 전체 시험은 안 돌림.
+- 2차 스모크 30문항 재채점(`D:\final_test\dev_smoke_1203\rescore_1203.py`, 결과 `rescore_*_1203.json`, 약 556원): ERROR_COUNTS wrong_assertion → correct, 나머지 29문항 중 wrong→correct 0건. 대신 판정기가 `submit_answer` 를 쓰기로 오인해 규칙 전부 통과한 DEPLOY_FAILURE_STREAK 이 forbidden 실패(옛 판정에도 있던 오인) — ② 에 지시문 한 줄·반대 방향 rule_conflict 처리 요청. 스모크 스크립트에 config_snapshot·config_hash·pack/판정 지시문 sha256 기록 추가.
+- 도구 목록 확인: 같은 snapshot 으로 첫 요청 도구 52개에 `list_deployments` 등 5개 모두 있음 → 모델이 안 고른 것.
+- Ruff I001 13건은 HEAD 파일에서도 같게 나옴(import 구역 분류 문제, 이번 변경과 무관). 남은 것: 공용 DB `grounded_model`(주소 없음), ② 시드 `rubric_version` 올리기, facts 계약 협의. ② 답장 `D:\final_test\to_role2\smoke_1203.md` 5절.
+
 ## 2026-12-03 · Claude · taemin (② dev 9da0f35 병합 + 판정기 스모크)
 - origin/dev(② `09dd6d6`·`9da0f35`: 골든 33개 인자 수정, grounded_model, dev30/held후보30, submit_answer 선별 통합)를 taemin 에 병합. 충돌 없음.
 - ① `test_eng_pilot.py`: ② 가 골든 인자를 고쳐 스키마 위반이 0개라 `ARG_MISMATCH`·`ARG_MISMATCH_FORBIDDEN` 을 비우고 재실행 기대값 207→240. pilot·replay 시험 통과.
 - 전체 시험(Docker 2파일·`test_server_to_grading` 뺌): 2755 passed / 4 failed. 남은 실패 3개 `test_eng_proposal.py::test_pilot_template_limit`(② 수정분, dev 원본에서도 같음)와 ruff I001 12건(② 시험 파일)은 ② 에게 알림 — `D:\final_test\to_role2\smoke_1203.md`.
 - dev 30유형 스모크(gpt-5.4-mini, answer_tool+require_tool_call, 로컬 서버, DB 없음): 규칙 판정 불가 0(형식 문제 해결). 판정기 켠 2차: 214표 중 형식 오류 2. 남은 문제 — 새 10유형 `facts` set_equal 로 거의 실패, 고정 호출 유형은 녹화 밖 도구를 고르면 `unsupported_task_query` 로 막힘, result_class 판정기가 규칙 전부 통과한 정답(ERROR_COUNTS_BEFORE_AFTER)을 실패로 봄. 결과 `D:\final_test\dev_smoke_1203\`.
+- 429 따로 세기(커밋 전): `common/llm.py` 재시도 루프가 받은 429 수를 `api_429` 로 셈(`Reply`·`ModelError`), `engine/tracing.py` 가 llm span attributes 에 `api_429` 를 **0 이 아닐 때만** 기록(칸이 없던 옛 기록을 재생해도 어긋나지 않게. 계약상 attributes 는 자유 형식이라 계약 변경 없음, trace `usage` 에는 안 넣음), `engine/replay.py` 는 없으면 0. 시험: 소진·5xx·429/5xx 섞임(llm), 실패 span·성공 span 기록과 재생 일치(loop). 엔진 시험 180 통과, 그 전 전체 시험 2760 passed / 3 failed(② `test_pilot_template_limit` 그대로).
+- 후보별 제외 건수: `stats/analyze.py` 의 `by_candidate` 가 짝 합계를 양쪽에 같게 적음. ③ 파일이라 안 고치고 `D:\final_test\to_role3\exclusions_by_candidate_1203.md` 로 제안. 파일럿 보고서에는 ① 이 `sa_effective_trials` 에서 후보별 env_error 를 직접 셈.
 - 남은 것: 공용 DB `grounded_model` 적용, P-17·`{}` 제출 처리 ② 와 합의, ② 수정 뒤 파일럿(20유형 92문항 × 3후보 × 3회).
 
 ## 2026-12-03 · Claude · taemin (④ 0009 후보 등록 키를 이름 규칙에 맞춤 — 0010)
