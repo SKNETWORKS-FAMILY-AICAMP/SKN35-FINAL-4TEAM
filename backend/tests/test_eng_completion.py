@@ -7,7 +7,7 @@ import psycopg
 import pytest
 from psycopg.types.json import Jsonb
 from test_eng_advance_idempotency import analysis
-from test_eng_worker import dependencies
+from test_eng_worker import dependencies, no_env_rerun
 from test_eng_worker import engine_db as engine_db
 from test_eng_worker import experiment as experiment
 
@@ -162,6 +162,7 @@ def test_env_errors_in_later_batch_do_not_hide_partial_scope(experiment):
     from slotagent.engine.loop import ToolEnvironmentError
 
     conn, ids = experiment
+    no_env_rerun(conn, ids)
     with conn.transaction():
         conn.execute("SET LOCAL session_replication_role=replica")
         conn.execute("UPDATE sa_trials SET batch_no=2 WHERE trial_id=%s", (ids["trials"][1],))
@@ -194,6 +195,7 @@ def test_env_error_trial_does_not_block(experiment):
     from slotagent.engine.loop import ToolEnvironmentError
 
     conn, ids = experiment
+    no_env_rerun(conn, ids)
 
     def down(*_):
         raise ToolEnvironmentError()

@@ -479,3 +479,13 @@ def test_env_error_is_rerun_once_before_grading(experiment):
     assert result.trace["spans"][0]["attributes"]["model.seed"] == trial_seed(ids["seed"], 0)
     assert conn.execute("SELECT max(run_no) FROM sa_trials WHERE experiment_id=%s", (ids["experiment"],)).fetchone() == (2,)
     assert conn.execute("SELECT count(*) FROM sa_grading_runs WHERE experiment_id=%s", (ids["experiment"],)).fetchone() == (1,)
+
+
+def no_env_rerun(conn, ids):
+    """환경 오류를 '끝난 풀이'로만 쓰는 시험용: max_env_retries=0 으로 자동 재실행을 끔 (잠긴 실험이라 트리거만 잠시 끔)."""
+    conn.execute("SET session_replication_role = replica")
+    conn.execute(
+        "UPDATE sa_experiments SET prereg = prereg || '{\"max_env_retries\": 0}' WHERE experiment_id=%s",
+        (ids["experiment"],),
+    )
+    conn.execute("SET session_replication_role = DEFAULT")

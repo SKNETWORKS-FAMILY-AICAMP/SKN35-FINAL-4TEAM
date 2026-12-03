@@ -7,6 +7,7 @@
 - 유형 지정 계획: `common/proposal.py` `tasks_for_templates(conn, pack, codes, split)` — 정한 유형의 문항 전부로 plan.tasks. plan-proposal 은 유형을 못 거르므로 제안의 plan.tasks 를 바꿔 저장(→ `plan.proposal.edited`). 계약 변경 없음.
 - 가격: 판정기 grounded·tiebreak 의 `price.gpt-4.1` 이 시드에 없어 새 시드 `backend/db/seeds/0006_openai_price_gpt41.sql`(USD 2.00/8.00 per 1M, 문서 12/03 확인, "사용 중단 예정" 표시 → 2.6878/10.7512 원/1k). 판정 모델은 그대로(사용자: 판정기는 나중에 파인튜닝). `test_handoff_e2e`(시드 전체 적용·settings 스키마 검사) 통과. ② 알림 `D:\final_test\to_role2\judge_contract_1203.md` 1절.
 - 시험 3개 추가(`test_env_error_is_rerun_once_before_grading`, `test_run_order_mixes_candidates_within_task_rep_blocks`, `test_tasks_for_templates_takes_all_tasks_of_named_types`). worker·queue·proposal·resume·handoff_e2e·pilot·final_save·costs·api_audit 시험 통과(Docker 2개 건너뜀). 전체 시험은 안 돌림. 바꾼 파일 Ruff 0건(`test_eng_proposal.py` I001 은 원래 있던 것).
+- 병합·전체 시험(12/03 밤): 커밋 `c09287a` 뒤 origin/dev(② rc-1.10) 병합(충돌 없음). 전체 시험에서 37건 실패 — 모두 자동 재실행 때문(기존 시험이 환경 오류를 "끝난 풀이" 준비로 씀, 남은 재실행 작업이 다음 시험 큐에 섞임). 사용자 결정으로 시험을 새 동작에 맞춤: `test_eng_worker.no_env_rerun`(max_env_retries=0) 을 idempotency·completion·pipeline·stdio 의 준비에 넣고, 손으로 run_no=2 를 넣던 api·pipeline_audit 시험은 자동으로 생긴 행을 씀. Ruff I001 15건은 원래 있던 종류(② 새 시험 3개 포함).
 
 ## 2026-12-03 · Claude · taemin (② 568c36d 병합 + 필수 키 누락 = 실패)
 - origin/dev(② `568c36d`: result_class 지시문 계산값 인정, 파일럿 계획이 요청 split 사용)를 `--no-commit` 으로 병합. 충돌 없음.
