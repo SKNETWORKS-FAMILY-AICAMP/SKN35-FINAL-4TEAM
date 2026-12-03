@@ -70,7 +70,7 @@ class _Script:
         attrs = span.get("attributes", {})
         if "in_tokens" not in span:
             raise ModelError(span["error"], duration_sec=span["duration_sec"], wait_sec=span.get("wait_sec", 0),
-                             api_retries=attrs.get("api_retries", 0))
+                             api_retries=attrs.get("api_retries", 0), api_429=attrs.get("api_429", 0))
         return Reply(
             text=span.get("output") or "",
             tool_calls=tuple(ToolCall(c["id"], c["function"]["name"], c["function"]["arguments"])
@@ -82,6 +82,7 @@ class _Script:
             duration_sec=span["duration_sec"],
             wait_sec=span.get("wait_sec", 0),
             api_retries=attrs["api_retries"],
+            api_429=attrs.get("api_429", 0),  # 12/03 전 기록에는 없음
             cost_krw=Decimal(attrs["cost_krw"]),
             source=attrs["model.source"],
         )

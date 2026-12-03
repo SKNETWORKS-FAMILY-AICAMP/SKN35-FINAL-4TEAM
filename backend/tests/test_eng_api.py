@@ -98,12 +98,7 @@ def test_env_rerun_counts_last_run_only(client, experiment):
 
     conn, data = experiment
     trial = data["trials"][0]
-    run_trial(conn, trial, deps=dependencies(down))
-    conn.execute(
-        """INSERT INTO sa_trials(experiment_id,experiment_candidate_id,task_id,rep,run_no,batch_no)
-           SELECT experiment_id,experiment_candidate_id,task_id,rep,2,batch_no FROM sa_trials WHERE trial_id=%s""",
-        (trial,),
-    )
+    run_trial(conn, trial, deps=dependencies(down))   # 환경 오류 → 워커가 run_no=2 행을 자동으로 만듦
     body = ok(client.get(url(data["experiment"], "status")))
     assert (body["trials_total"], body["env_reruns"]) == (2, 1)
     assert body["trials"] == {"pending": 2, "running": 0, "finished": 0, "error": 0, "cancelled": 0}

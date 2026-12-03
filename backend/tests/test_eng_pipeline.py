@@ -6,7 +6,7 @@ import psycopg
 import pytest
 from conftest import load
 from psycopg.types.json import Jsonb
-from test_eng_worker import dependencies
+from test_eng_worker import dependencies, no_env_rerun
 from test_eng_worker import engine_db as engine_db
 from test_eng_worker import experiment as experiment
 
@@ -276,6 +276,7 @@ def test_env_error_trials_are_skipped(experiment):
     def down(*a):
         raise ToolEnvironmentError()
 
+    no_env_rerun(*experiment)
     conn, data, run_id = prepare(experiment, deps=[dependencies(down), dependencies()])
     assert conn.execute("SELECT run_outcome FROM sa_trials WHERE trial_id=%s", (data["trials"][0],)).fetchone() == ("env_error",)
     grade(conn, run_id, classify=by_rules)

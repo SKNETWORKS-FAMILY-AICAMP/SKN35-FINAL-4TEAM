@@ -14,7 +14,7 @@ from test_eng_worker import experiment as experiment
 
 from slotagent.common import queue
 from slotagent.engine import advance
-from slotagent.engine.lock import lock_and_enqueue
+from slotagent.engine.lock import lock_and_enqueue, run_order
 from slotagent.engine.loop import RunCancelled
 from slotagent.engine.worker import run_trial
 from slotagent.workers.eng_main import run_once
@@ -353,3 +353,16 @@ def test_reclaim_stops_requeueing_at_max_attempts(experiment, engine_db):
     )
     with pytest.raises(ValueError):
         queue.reclaim(conn, max_attempts=0)
+
+
+def test_run_order_mixes_candidates_within_task_rep_blocks():
+    """잠금 SQL 순서(후보 → 문항 → 반복)를 (반복, 문항) 블록으로 묶고 블록 안 후보 순서만 섞음. 같은 실험이면 같은 순서."""
+    # trial_id = 후보*100 + 문항*10 + 반복, 문항 7·3 은 계획 순서(7 먼저)
+    trials = [(c * 100 + t * 10 + r, t, r, 1) for c in (1, 2, 3) for t in (7, 3) for r in (0, 1)]
+    order = run_order(5, trials)
+    assert order == run_order(5, trials)
+    assert sorted(order) == sorted(t[0] for t in trials)
+    blocks = [order[i:i + 3] for i in range(0, len(order), 3)]
+    assert [{(x // 10 % 10, x % 10) for x in b} for b in blocks] == [{(7, 0)}, {(3, 0)}, {(7, 1)}, {(3, 1)}]
+    firsts = {run_order(e, trials)[0] // 100 for e in range(30)}
+    assert firsts == {1, 2, 3}

@@ -6,6 +6,12 @@ from psycopg.types.json import Jsonb
 
 from slotagent.common.contracts import validate
 from slotagent.stats.analyze import _read_pair
+from slotagent.stats.exclusion_diagnostics import (
+    env_retry_history,
+    final_errors,
+    pair_error_sides,
+    unit_errors,
+)
 
 
 def _details(conn, grading_run_id, candidate_count, evidence):
@@ -116,6 +122,10 @@ def build(conn, analysis_id: int, kind: str) -> dict:
     # 여러 후보가 있으면 각 비교의 판정은 근거에 남기고 대표 판정은 가장 보수적인 값으로 표시한다.
     priority = ("adopt", "conditional", "hold", "reject")
     verdict, headline = "adopt", ""
+    # 후보별 오류 발생(최종 풀이)은 짝 제외와 따로 센다. 원인·책임은 정하지 않는다.
+    errors = unit_errors(conn, grading_run_id)
+    error_counts = final_errors(conn, grading_run_id, errors)
+    retries = env_retry_history(conn, grading_run_id)
     for cid, base, candidate, diff, lo, hi, level, tasks, templates, decision, reason in comparisons:
         units, pair, _ = _read_pair(conn, grading_run_id, experiment_id, base, candidate, reps)
         a, b = candidates[base]["label"], candidates[candidate]["label"]
@@ -136,6 +146,19 @@ def build(conn, analysis_id: int, kind: str) -> dict:
         scope = f"{total_templates}개 유형 중 {templates}개 포함"
         for cause, count in sorted(excluded.items()):
             scope += f" · {exclusion_labels.get(cause, cause)} 비교 쌍 {count}건 제외"
+        if excluded:
+            sides = pair_error_sides(units, errors, base, candidate)
+            scope += (f" · 제외 쌍의 오류 발생 위치: {a}만 {sides['baseline_only']}건, {b}만 {sides['candidate_only']}건, "
+                      f"양쪽 {sides['both']}건")
+            if sides["neither"]:
+                scope += f", 풀이 오류 없음 {sides['neither']}건"
+            parts = [f"{label} {exclusion_labels.get(cause, cause)} {count}건"
+                     for label in (a, b) for cause, count in error_counts[label].items() if count]
+            if parts:
+                scope += " · 후보별 오류 발생(최종 풀이): " + ", ".join(parts)
+        recovered = [f"{label} {retries[label]['recovered']}건" for label in (a, b) if retries[label]["recovered"]]
+        if recovered:
+            scope += " · 환경 오류 뒤 재실행으로 복구: " + ", ".join(recovered)
         evidence.append({"comparison_id": cid, "text": f"{result} · {scope} · {interval} · {decision}: {reason}"})
         if not headline or priority.index(decision) > priority.index(verdict):
             verdict, headline = decision, reason

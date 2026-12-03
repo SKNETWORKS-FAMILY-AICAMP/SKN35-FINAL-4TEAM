@@ -579,9 +579,8 @@ def test_env_error_run_two_is_graded_without_old_run(experiment):
 
     first = data["trials"][0]
     worker.run_trial(conn, first, deps=dependencies(down))
-    second = conn.execute(
-        "INSERT INTO sa_trials(experiment_id,experiment_candidate_id,task_id,rep,run_no,batch_no) SELECT experiment_id,experiment_candidate_id,task_id,rep,2,batch_no FROM sa_trials WHERE trial_id=%s RETURNING trial_id",
-        (first,),
+    second = conn.execute(  # 환경 오류라 워커가 run_no=2 행을 자동으로 만듦
+        "SELECT trial_id FROM sa_trials WHERE experiment_id=%s AND run_no=2", (data["experiment"],)
     ).fetchone()[0]
     worker.run_trial(conn, data["trials"][1], deps=dependencies())
     worker.run_trial(conn, second, deps=dependencies())

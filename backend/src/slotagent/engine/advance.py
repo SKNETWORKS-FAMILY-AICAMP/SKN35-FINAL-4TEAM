@@ -201,6 +201,22 @@ def _scope_for(conn, experiment_id: int, batch_no: int) -> int | None | bool:
     return upto
 
 
+def retry_env_error(conn, trial_id: int) -> int | None:
+    """환경 오류로 끝난 풀이를 prereg.max_env_retries 안에서 새 행(run_no+1, 같은 seed)으로 다시 넣음.
+    채점 실행을 만들기 전에 불러야 함 (만든 뒤엔 DB trg_trials 가 막음). 실행 중인 실험만. 돌려주는 값: 새 trial_id 또는 None.
+    워커가 풀이를 끝까지 돌려 저장할 때만 부름. 작업 재시도 3번을 다 쓰고 사람이 끝낸 풀이(resume_failed_trial)는 이미 여러 번
+    돌았으므로 다시 만들지 않고 바로 제외 쪽으로 감."""
+    new_id = _one(conn, """INSERT INTO sa_trials(experiment_id, experiment_candidate_id, task_id, rep, batch_no, run_no)
+                           SELECT t.experiment_id, t.experiment_candidate_id, t.task_id, t.rep, t.batch_no, t.run_no + 1
+                             FROM sa_trials t JOIN sa_experiments e USING (experiment_id)
+                            WHERE t.trial_id=%s AND t.run_outcome='env_error' AND e.status='running'
+                              AND t.run_no <= (e.prereg->>'max_env_retries')::int
+                           RETURNING trial_id""", trial_id)
+    if new_id is not None:
+        enqueue(conn, {"schema_version": 1, "kind": "run_trial", "trial_id": new_id})
+    return new_id
+
+
 def on_trial_finished(conn, trial_id: int) -> int | None:
     """범위 안 풀이가 모두 끝났으면 initial 채점 실행 1개 + grade 작업. 이미 있으면 아무것도 안 함.
     워커 여러 개가 동시에 와도 grading_runs_one_initial(0003)이 하나만 남김. 돌려주는 값: 새 grading_run_id 또는 None."""

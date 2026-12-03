@@ -342,6 +342,10 @@ def _info(spec, trace, answer_format="strict"):
     if not isinstance(value, dict):
         raise RulePolicyRequired("answer_not_json_object")
     if spec["key"] not in value:
+        # 유효한 submit_answer 제출이면 모양과 상관없이 정보 누락 실패 (② 12/03 동의). 글 답은 형식 문제라 판정 불가 유지
+        seqs = _submitted_seq(trace, raw)
+        if seqs:
+            return False, _evidence(seqs, None)
         if value == {"status": "unknown"} or value == {"status": "unknown", "facts": []}:
             return False, _evidence([], None)
         raise RulePolicyRequired("answer_key_missing")

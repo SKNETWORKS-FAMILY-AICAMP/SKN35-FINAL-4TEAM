@@ -18,7 +18,7 @@ import pytest
 from conftest import load
 from psycopg import sql
 from test_eng_queue import clean_queue as clean_queue
-from test_eng_worker import dependencies
+from test_eng_worker import dependencies, no_env_rerun
 from test_eng_worker import engine_db as engine_db
 from test_eng_worker import experiment as experiment
 
@@ -247,6 +247,7 @@ def test_trial_round_trip(experiment, engine_db, definitions):
 @pytest.mark.parametrize("mode,reason", [("exit", "env_mcp_server_down"), ("call_timeout", "env_mcp_server_down")])
 def test_call_failure_is_saved(experiment, engine_db, definitions, mode, reason):
     conn, ids = experiment
+    no_env_rerun(conn, ids)
     trial = ids["trials"][0]
     job = enqueue(conn, trial)
     with session(definitions, mode, timeout_sec=0.5, startup_timeout_sec=5) as client:

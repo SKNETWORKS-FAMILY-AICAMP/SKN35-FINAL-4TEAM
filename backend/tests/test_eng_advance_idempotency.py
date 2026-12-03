@@ -6,7 +6,7 @@ from threading import Barrier
 import psycopg
 import pytest
 from psycopg.types.json import Jsonb
-from test_eng_worker import dependencies
+from test_eng_worker import dependencies, no_env_rerun
 from test_eng_worker import engine_db as engine_db
 from test_eng_worker import experiment as experiment
 
@@ -17,6 +17,7 @@ from slotagent.engine.worker import run_trial
 
 def finished_grading(conn, ids, *, extra=False):
     if not extra:
+        no_env_rerun(conn, ids)
 
         def fail(*args):
             raise ToolEnvironmentError()
