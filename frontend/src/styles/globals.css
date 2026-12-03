@@ -146,7 +146,10 @@ dt { color: var(--muted); } dd { margin: 0; font-weight: 500; }
   .tool-safety-row { flex-wrap: wrap; }
   .summary-paper .friendly-facts { grid-template-columns: 1fr; }
 }
+.demo-print-report { display: none; }
 @media print {
+  .demo-result-screen { display: none; }
+  .demo-print-report { display: block; }
   .top,.menu,.chatfab,.chat,.toast,.page-actions,.summary-side { display: none !important; }
   .wrap { padding: 0; margin: 0; }
   .summary-layout { display: block; }
