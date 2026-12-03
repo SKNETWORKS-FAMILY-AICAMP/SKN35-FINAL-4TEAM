@@ -177,7 +177,8 @@
       }
     },
     "register_candidate_request": {
-      "description": "④ POST /api/slots/{slot_id}/candidates. 기준 후보는 등록 때 자동으로 생기므로 여기서는 기준이 아닌 후보만",
+      "description": "④ POST /api/slots/{slot_id}/candidates. 기준 후보는 등록 때 자동으로 생기므로 여기서는 기준이 아닌 후보만.",
+      "$comment": "같은 사용자와 키로 같은 요청을 재전송하면 기존 후보 ID를 반환하고, 슬롯 또는 요청 내용이 다르면 409를 반환합니다.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -186,6 +187,11 @@
         "component_spec"
       ],
       "properties": {
+        "idempotency_key": {
+          "description": "선택. 후보 등록 재시도에 사용할 키.",
+          "type": "string",
+          "pattern": "^[!-~]{1,200}$"
+        },
         "label": {
           "$ref": "common.schema.json#/$defs/label"
         },

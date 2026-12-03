@@ -361,13 +361,14 @@ def build(backend: Backend, brain: Brain) -> StateGraph:
         if todo:  # 한 번에 하나씩 등록하고 체크포인트 → 실패·재시도에서 이미 등록한 것은 다시 안 보냄
             d = todo[0]
             label = _new_label(d)
+            key = canonical_hash({"experiment_id": state["experiment_id"], "drafts_hash": state["drafts_hash"],
+                                  "label": label})
             try:
                 cid = backend.register_candidate(state["slot_id"], {
-                    "label": label, "name": f"{d['label']} 개선 ({d['method']})", "component_spec": d["component_spec"]})
+                    "label": label, "name": f"{d['label']} 개선 ({d['method']})", "component_spec": d["component_spec"],
+                    "idempotency_key": key})
             except BackendError as e:
                 return _blocked("register", e.code, e.detail)
-            # shortcut: 등록 API 에 중복 방지 키가 없어 호출 뒤 체크포인트 전에 죽으면 같은 초안이 두 번 등록될 수 있음.
-            # 등록 계약에 idempotency_key 가 생기면 create_experiment 처럼 키를 보냄
             return Command(goto="register", update={"registered": {**done, label: cid}})
         ids = [done[_new_label(state["drafts"][i])] for i in pick]
         base = state["candidate_ids"][0]

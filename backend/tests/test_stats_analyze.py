@@ -493,3 +493,24 @@ def test_no_included_data_is_hold_not_zero(bigger):
         assert "포함 데이터 없음 — 차이 0은 측정값 아님" in r["reason"] and "추가 비용 추정 불가" in r["reason"]
         assert r["exclusions"]["unmeasurable"] == [COST, SEC, "regression_rate"] and r["exclusions"]["templates_left"] == 0
         assert r["extra_needed"]["tasks"] == 2 * r["extra_needed"]["templates"]   # 계획값: 템플릿당 문항 2개
+
+
+def test_final_analysis_builds_one_unified_report(experiment):
+    from slotagent.reports import build
+
+    conn, ids = experiment
+    run(conn, *ids["trials"])
+    analysis_id = sa.analyze(conn, grading(conn, ids))
+    content = build(conn, analysis_id, "unified")
+
+    assert [candidate["label"] for candidate in content["candidates"]] == ["A", "B"]
+    assert content["verdict"] == "hold"
+    assert content["caveats"]["grader_validated"] is False
+    evidence, = content["evidence"]
+    assert "A 100.0%, B 100.0%" in evidence["text"]
+    assert "1개 유형 중 1개 포함" in evidence["text"]
+    assert "신뢰구간 산출 불가" in evidence["text"]
+    assert build(conn, analysis_id, "unified") == content
+    assert conn.execute(
+        "SELECT count(*) FROM sa_reports WHERE analysis_id = %s", (analysis_id,),
+    ).fetchone()[0] == 1
