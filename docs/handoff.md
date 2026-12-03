@@ -1,5 +1,15 @@
 # 작업 인계 기록
 
+## 2026-12-03 · Claude · taemin (② cdbf768 병합 + 회귀 시험)
+- origin/dev(② `cdbf768`: facts set_contains 로컬 활성화, 판정기 rc-1.11, 판정기 없으면 `undecidable`, grounded=no 실패, CLOUD_COST 4·5 필수 ID)를 fast-forward 병합. 코드 변경 없음.
+- 전체 시험(Docker 2파일·`test_server_to_grading` 뺌): 2925 passed / 3 skipped, 10분 7초. 전에 남던 ② `test_pack_scope_v02`·`test_pilot_template_limit` 실패도 해결됨. Ruff I001 18건은 모두 시험 파일 import 정렬(원래 있던 종류, ② 새 시험 포함).
+- ③ 영향: 판정기 빠진 facts 풀이는 `analysis_units` 의 기존 `undecidable` 사유로 빠짐 → 분석 코드·계약 변경 없음. 파일럿 전 판정기 설정이 실험에 들어가는지 확인 필요(빠지면 coverage 감소).
+- 파일럿 전 남은 것: P-17 합의, 안·max_steps·max_output_tokens·P-02·unknown/conflict·gate 처리 고정, 공용 DB `grounded_model`·판정 가격·`sa_env_checks`, 예산(안1 약 3.0~3.2만 원).
+- P-17: ② 결정안을 ① 이 수락(사용자 승인) → `decisions_pending.md` 맨 위 절·표 갱신. 계약·코드 변경 없음. ② 알림 `D:\final_test\to_role2\judge_contract_1203.md` 3~6절.
+- rc-1.11 재채점(2차 스모크 set_contains 10유형 trace, 풀이 재실행 없음, 약 149원): 판정기 형식 오류 0/54, 정답→실패 0, SCHEDULED_JOB 판정 불가→correct. 남은 실패는 주로 모델 누락. 결과 `D:\final_test\dev_smoke_1203\rescore_facts10_rc111_1203.json`.
+- 공용 DB 확인(시도): `.env` 의 `DATABASE_URL` 은 로컬(127.0.0.1:5432)이고 이 PC 에 Docker·Postgres 가 안 떠 있어 조회 못 함. 공용 DB 주소는 저장소에 없음. 파일 기준으로는 준비됨 — 시드 0002(judge.settings rc-1.11, grounded_model gpt-4.1)·0004~0006(가격 gpt-4.1-mini·gpt-5.4-mini·gpt-4.1). 단 compose 는 migrations 만 자동 적용하고 **seeds 는 손으로 적용**. `sa_env_checks` 는 팩 fingerprint 에 묶인 독립 검사(tool_shape·data_design·prompt_leak·유형별 golden_test, checked_by 필요, `packs/loader.py`) → ② 가 팩을 고칠 때마다 다시 해야 함. 파일럿 DB 에서 내일 확인.
+- 새 의문(② 에 질문): `pack_classify` 에서 규칙 관문 실패 + 판정기 correct → `judge_status=undecidable`(`rule_conflict`) → 분석에서 제외. 판정기 `no`→실패와 방향이 어긋남. 파일럿 전 결정 필요.
+
 ## 2026-12-03 · Claude · taemin (② facts 계약: set_contains + requires_truth_judge)
 - ② 요청(`docs/role2_grading_contract_proposal_1203.json`): 계약 `answer_condition` `match` 에 `set_contains` 추가(expected 배열 필수 — if/then). CHANGELOG 12/03 줄, **② 제안을 ① 이 먼저 적용, ③④ 확인 전**.
 - `grading/eng_rules.py`: `SET_MODES = {set_equal, set_contains}`. set_contains = 기대 원소가 답 배열에 모두 있으면 통과, 추가 값 허용, 원소는 `_canonical` 정확 비교(부분 문자열·타입 바꿈 없음), `must_not` 은 원소별.
