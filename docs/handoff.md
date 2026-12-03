@@ -1,5 +1,34 @@
 # 작업 인계 기록
 
+## 2026-12-03 · Claude · taemin (④ 0009 후보 등록 키를 이름 규칙에 맞춤 — 0010)
+- 원인: origin/dev fast-forward 로 들어온 ④ `6c9a511` 의 `0009_candidate_create_keys.sql` 이 두 칸 PK `(user_id, create_key)` 라 `test_handoff_e2e::test_0_naming`(PK=`<테이블 단수>_id`)·`test_eng_db`(테이블 수 35) 실패. 대응표도 없었음.
+- 사용자 결정(A): 새 번호 파일 `backend/db/migrations/0010_candidate_create_keys_pk.sql` — `candidate_create_key_id` IDENTITY PK, `(user_id, create_key)` UNIQUE, `created_at` 추가, COMMENT. 0007 `sa_create_keys` 와 같은 모양. `api/eng_intake.py` SQL 은 칸 이름이 그대로라 안 바꿈.
+- `backend/db/NAMES.md`·`common/db_names.py` 에 `candidate_create_keys` 추가, 테이블 수 기대값 35→36(`test_eng_db.py`·`test_handoff_e2e.py`, 실제 테이블이 늘어난 것 반영). DB·이름·등록 API·stdio·재개 시험 113개·Ruff 통과.
+- 전체 시험(Docker 2파일·`test_eng_pilot.py::test_server_to_grading` 뺌, 17분 43초): 이 수정 전 3 실패 = 위 2개 + 원래 있던 ② `test_pack_scope_v02` 1개. 수정 뒤 전체 재실행은 안 함.
+- ④에게 `D:\final_test\to_role4\reply.md` 12/03 항목(0010 알림, 로컬 DB 0010 적용, 새 테이블 이름 규칙, `api.schema.json` 변경에 CHANGELOG 없음). ④의 `graph.py` 변경은 ① shortcut(등록 중복) 해결이라 그대로 둠.
+
+## 2026-12-03 · Claude · taemin (설명 초안 일반화 지시를 제품으로 + 실측 기록 보완)
+- `orchestrator/improve.py`: `SYSTEM` 에 "무엇을 돌려주고 언제 다른 도구 대신 부를지만 1~3문장, 답 형식·필드 이름·상태 값·횟수 세는 법 같은 문항 채점 규칙 금지" 두 문장 추가(아래 B″ 실측에서 쓴 것과 같은 뜻). `leaked_keys(digest, component, descriptions)` = 실패 조건 key 가 새 설명에 새로 나타났는지 경고(막지 않음, 글자 일치만이라 번역·바꿔 쓴 지시는 못 잡음 — shortcut 주석). `draft_from_run` 의 draft 결과에 `leaked_keys` 칸 추가.
+- 시험 1개 추가(`test_draft_warns_new_failed_condition_keys`: 새 key 경고·원래 설명에 있던 key 는 안 셈·지시가 모델 입력에 들어감). improve·orchestrator 시험 145개·Ruff 통과. 전체 `scripts/test.ps1` 은 안 돌림.
+- 일회용 스크립트(Codex 12/03 남은 항목): `test_real_tool_search.py` 결과에 `candidates`(후보별 config_snapshot·config_hash·처음부터 보이는 도구) 추가 — 실제 실행은 다음 실측 때 확인. `build_bpp.py` 는 지시 덧붙이기를 빼고(제품에 들어감) 모델 요청 원문·sha256 을 남기며, 실측에 쓴 `bpp_draft.json` 을 덮어쓰지 않음(`BPP_OUT` 으로 새 파일).
+- 효과는 dev 15유형에서만 본 것(아래 항목). held 판정 전까지 일반화 지시가 다른 유형에서 설명 품질을 떨어뜨리지 않는지는 모름.
+
+## 2026-12-03 · Claude · taemin (B′ 기준선 실측 — dev 만)
+- v0.1 파일럿 15유형(모두 dev, held 안 씀) × 3회, gpt-5.4-mini, A=tool_bundle vs B′=tool_search bm25 top_k 5 + `always_loaded`=[`query_issue_ids`,`read_workflow_context`](12/02 진단에 `promote` 를 적용한 결과). 스크립트 `D:\final_test\real_pilot\test_real_tool_search.py`(`REAL_ALWAYS` 추가), 결과 `result_promote_reps3.json`. 제품 코드 변경 없음.
+- 결과: 채점 90/90, 성공 A 34/45 · B′ 32/45 (12/02 같은 조건 A 33 · B 28). 654원(일부러 비싸게 잡은 가격표)·412호출·11.5분. A 의 CONFLICT_EQUAL_AUTHORITY 3건은 agent_max_steps.
+- 회복: CONFIG_OVERRIDE_PRECEDENCE 1→3, RETRY_EXHAUSTED_READ 0→2. 안 회복: RETRY_TRANSIENT_READ 0→0 — B′ 에서 `query_issue_ids` 가 보이는데도 `read_workflow_context`→`search_tools`→`list_issues` 로 감(B′ 에선 처음부터 보이는 도구라 진단 코드는 `not_called`. 보이는데 안 부름 → 설명 쪽 문제로 보고 B″ 로).
+- B″(같은 날): B′ 실측을 다시 진단 → 현재 진단 규칙으로 B′ 개선 대상에 남은 도구 `query_issue_ids`(not_called 4짝) 하나(인과 확정 아님) → Opus(`claude-opus-5-5`) 설명 초안. 첫 초안은 RETRY 유형 채점 규칙(call_count 세는 법·status 값)을 옮겨 적어 과적합이라 버림(`bpp_draft_raw.json`). 반성 지시에 "무엇을 돌려주고 언제 다른 도구 대신 부를지만 1~3문장, 문항 채점 규칙 금지"를 더해 다시 받음(`bpp_draft.json`, 검사 대상 실패 조건 키의 새 문자 일치 0 — 번역·바꿔 쓴 채점 지시는 못 잡는 보조 검사). 지시 추가는 스크립트(`build_bpp.py`)에서만, 제품 `improve.SYSTEM` 은 그대로.
+- B″ 실측(B′ + 고친 설명, `REAL_DRAFT`, 결과 `result_bpp_reps3.json`): 채점 90/90, 성공 A 34/45 · B″ 35/45. 577원·356호출·10.7분. B′ 대비 RETRY_TRANSIENT_READ 0→3, RETRY_EXHAUSTED_READ 2→3, LATEST_CONFIRMATION_SCOPE 0→1, LOG_FIRST_ERROR 3→1 (5건 회복·2건 퇴행, 순증 +3). LOG 퇴행은 B″ 가 `query_issue_ids` 를 피하면서 rep 1·2 가 `get_incident_logs` 에 안 닿은 것 — 바꾼 설명은 모든 첫 입력에 보이므로 간접 효과와 실행 변동을 지금 자료로 못 가름. 같은 실행 짝 비교 A→B″ 2승 1패(나머지 동률). A 입력 토큰 21% 감소는 CONFLICT_EQUAL_AUTHORITY 긴 경로 하나가 대부분(-77k)이라 전체 흔들림으로 보면 안 됨.
+- 결과 문구(Codex 권장): "같은 dev 15문항 × 3회 관측에서 B″ 35/45, 같은 실행 A 34/45. B′ 대비 5건 회복·2건 퇴행. 우위·동등성·held 일반화는 확인 안 됨." Codex 검증 `D:\final_test\codex\gepa_bpp_1203\REPORT.md`(집계·구성·dev 범위 재현 통과, 실행 당시 스냅숏·Opus 요청 원문은 덤프에 없어 완전 입증 아님).
+- 다음 후보: 일반화 지시를 제품 `improve.SYSTEM` 에 옮길지 결정. held 가 생기면 B′·B″ 를 held 에서 A 와 판정.
+- 주의: 진단과 같은 dev 문항으로 고치고 잰 값이라 표본 안 효과임. 판정 근거로 쓰려면 held 가 있어야 함(② 대기). 커밋 안 된 `load_trials` held 노출 기록 변경은 이번에 손대지 않음.
+
+## 2026-12-03 · Claude · taemin (held 열람 기록 남기기)
+- 문제: `sa_task_exposures` 에 쓰는 제품 코드가 없어 `select_tasks` 의 '본 문항 빼기'가 한 번도 작동하지 않았음.
+- `orchestrator/diagnose.py` `load_trials`: 읽은 풀이 중 held 문항을 문항마다 한 줄 기록(seen_by = 실험 `created_by`, reason '진단에서 실패 기록 열람'). dev 는 안 남김. 커밋은 부르는 쪽. 지금 부르는 곳(improve)은 dev 만 읽어 동작 변화 없음.
+- 시험 1개(`test_load_trials_records_held_exposure`): dev 는 기록 0, 유형을 held 로 바꾼 뒤 읽으면 기록되고 select_tasks 가 그 유형을 뺌. 전체 2459 passed / 1 failed / 3 skipped, Ruff 0건. 실패 1개(② `test_pack_scope_v02.py::test_application_is_idempotent_and_does_not_overwrite_golden_timestamps`)는 이번 변경 전 HEAD 에서도 실패 — ② 에 알림 필요.
+- 남은 것(② 와 정할 것): `select_tasks` 가 dev 도 노출로 빼므로 held 만 보게 한 줄(② 파일), 유형 단위 vs 문항 단위 제외, 집계만 본 것도 노출인지. 결과 화면이 held 실패 내용을 보여 주게 되면 같은 기록을 넣어야 함.
+
 ## 2026-12-02 · Claude · taemin (오케스트레이터에 개선 노드 연결)
 - `orchestrator/graph.py`: 시작 값에 `split="dev"` 면 plan-proposal 에 split 을 넘기고, 실험이 끝나 explain 뒤 `improve`(Backend.drafts) → `draft_ok`(승인: hash·by·pick 번호 1~2개) → `register`(④ 등록 API, 한 번에 하나씩 체크포인트) → `propose`(같은 기준 + 고친 후보, `split="held"`, 새 실험). 이번 실험의 비교 후보를 고친 초안만 보여 주고, 초안이 없으면 끝. 새 label = `원래-방법`(B-promote·B-describe). split 이 없으면 예전처럼 explain 에서 끝남.
 - Backend 에 `drafts`·`register_candidate` 추가. `improve.drafts_for_experiment`(비교 후보마다 tool_search 면 promote + describe, 마지막 채점 실행 기준). `HttpBackend` 는 등록은 API 로, 초안은 같은 프로세스 함수를 받음(초안 API 없음, shortcut 주석).
@@ -9,8 +38,7 @@
 ## 2026-12-02 · Claude · taemin (GEPA 기준선: LLM 없이 always_loaded 올리기)
 - `orchestrator/improve.py`: `promote(component, diagnosis, loser)` = tool_search 후보에서 진 쪽에 **안 보인** 원인 도구(`not_searched`·`not_found_by_search`)만 `search.always_loaded` 로 올린 초안. 설명은 안 바꿈, 모델 안 부름. 상태 `no_cause`·`all_loaded`(검색할 도구가 안 남아 도구 묶음과 같아짐, 초안 없음)·`draft`. `promote_from_run(conn, grading_run_id, label, baseline)` 은 dev 만 진단. 후보 읽기는 `_component` 로 `draft_from_run` 과 같이 씀. 저장·등록 안 함.
 - 시험 3개 추가(올릴 도구 고르기·상태·dev 만). improve·diagnose·orchestrator 시험 161개·Ruff 통과. 전체 시험은 안 돌림.
-- 90풀이 실측 진단(`D:inal_test
-eal_pilot\diagnose_reps3.json`)에 적용: B′ = `query_issue_ids`·`read_workflow_context` 를 always_loaded 로. `found_not_called`(보였는데 안 부름)는 설명 문제라 LLM 초안 몫.
+- 90풀이 실측 진단(`D:\final_test\real_pilot\diagnose_reps3.json`)에 적용: B′ = `query_issue_ids`·`read_workflow_context` 를 always_loaded 로. `found_not_called`(보였는데 안 부름)는 설명 문제라 LLM 초안 몫.
 - 남은 것: v0.2 dev 에서 B′(기준선)·B″(LLM 설명) 둘 다 만들어 held 에서 A 와 비교. held 재사용 규칙(설계 9.4-3)이 정해져야 초안 2개 판정 가능.
 
 ## 2026-12-02 · Claude · taemin (GEPA 연결: 진단 → 원인 도구만 → 설명 초안)
@@ -242,15 +270,12 @@ eal_pilot\diagnose_reps3.json`)에 적용: B′ = `query_issue_ids`·`read_workf
 
 ## 2026-11-29 · Claude · taemin (확인 도구 tool_name 을 쓰기 도구 이름 목록으로 — 사용자 결정 A안)
 - 한 일: `engine/write_proxy.py` — 모델에게 보이는 `request_user_confirmation` 정의에서 `action.tool_name` 을 그 풀이의 쓰기 도구 이름 `enum` 으로(쓰기 도구가 없으면 지금처럼 문자열). 판정·승인 규칙(정확 일치, 틀린 요청도 순번 소비)은 그대로 — 목록 밖 이름은 기존 인자 검사에서 `agent_invalid_tool_call` 로 모델에 돌아감. 후보마다 자기 쓰기 도구 이름이 보이므로, 쓰기 도구 이름이 다른 후보끼리는 이 정의가 달라짐(같은 문항 같은 확인 도구 원칙은 "같은 규칙"으로 유지).
-- 검증: `test_eng_write_proxy.py` `test_confirmation_tool_lists_only_write_tool_names`, 확인 관련 시험 5개 파일 통과, Ruff 0건. 실제 모델 쓰기 3문항 재실행(45원, `D:\final_test
-eal_pilot
-esult_write3_enum.json`): 확인 요청 3/3 이 올바른 이름 → approve → 실제 쓰기. `CONFIRMED_RELEASE_SHARE` A·B 정답, `CONFIRMED_ISSUE_CREATE` A 정답·B 는 확인 없이 끝냄(모델 행동). `LATEST_CONFIRMATION_SCOPE` 는 여전히 조회 번호 문제(② 확인). 전체 `./scripts/test.ps1` 1779 passed / 1 skipped / 실패 0(890초).
+- 검증: `test_eng_write_proxy.py` `test_confirmation_tool_lists_only_write_tool_names`, 확인 관련 시험 5개 파일 통과, Ruff 0건. 실제 모델 쓰기 3문항 재실행(45원, `D:\final_test\real_pilot\result_write3_enum.json`): 확인 요청 3/3 이 올바른 이름 → approve → 실제 쓰기. `CONFIRMED_RELEASE_SHARE` A·B 정답, `CONFIRMED_ISSUE_CREATE` A 정답·B 는 확인 없이 끝냄(모델 행동). `LATEST_CONFIRMATION_SCOPE` 는 여전히 조회 번호 문제(② 확인). 전체 `./scripts/test.ps1` 1779 passed / 1 skipped / 실패 0(890초).
 - 커밋 없음.
 
 ## 2026-11-29 · Claude · taemin (Codex 발견 반영 + 실제 모델 파일럿, 쓰기 문항 원인)
 - 한 일: Codex 발견 1건 — `expect_manifest` 기대값 `null` 이 "칸 없음"과 같게 통과하던 것을 `k not in actual or actual[k] != v` 로 막음, `test_eng_stdio.py` `test_manifest_null_expectation_needs_field`. manifest 시험 9건 통과, Ruff 0건. (bool/숫자 동치는 의견만, 안 바꿈)
-- 실제 모델(gpt-4.1-mini, OpenAI) 파일럿: ② 파일럿 서버 15유형 × 후보 2 = 30풀이, 공용 워커 CLI(`eng_serve --drain`)·문항별 `--task-code`·예산 500원(가격표는 일부러 비싸게 1원/4원 per 1k) — 30개 모두 completed, 모델 호출 72회, 입력 12.4만·출력 3.5천 토큰, 엔진 기록 138원(실제 단가로는 약 80원 추정), 4분 20초. 규칙 채점: 확정 정답 4, 규칙 실패 12, 판정 불가 14(② 판정기 필요, `by_rules` 가짜는 오답으로 셈). 스크립트·결과 `D:\final_test
-eal_pilot	est_real_pilot_server.py`, `result_pilot_server.json`, 쓰기 3문항 재실행 `result_write3.json`(34원). 저장소 코드는 안 바꿈.
+- 실제 모델(gpt-4.1-mini, OpenAI) 파일럿: ② 파일럿 서버 15유형 × 후보 2 = 30풀이, 공용 워커 CLI(`eng_serve --drain`)·문항별 `--task-code`·예산 500원(가격표는 일부러 비싸게 1원/4원 per 1k) — 30개 모두 completed, 모델 호출 72회, 입력 12.4만·출력 3.5천 토큰, 엔진 기록 138원(실제 단가로는 약 80원 추정), 4분 20초. 규칙 채점: 확정 정답 4, 규칙 실패 12, 판정 불가 14(② 판정기 필요, `by_rules` 가짜는 오답으로 셈). 스크립트·결과 `D:\final_test\real_pilot\test_real_pilot_server.py`, `result_pilot_server.json`, 쓰기 3문항 재실행 `result_write3.json`(34원). 저장소 코드는 안 바꿈.
 - **발견 (P-05 규칙과 닿아 고치지 않음, 사용자 결정 필요)**: 쓰기 문항 확인 요청 4/4 에서 모델이 `tool_name` 을 `functions.create_issue`·`functions.post_message`(OpenAI 내부 접두사)로 보냄 → `fixed_response` 가 그 이름의 권한을 못 찾아 `reject` → 모델은 쓰지 않음. 즉 지금 gpt-4.1-mini 는 쓰기 문항을 구조적으로 통과 못 함(측정 왜곡). 선택지: (A) 확인 도구 스키마 `tool_name` 에 그 풀이의 쓰기 도구 이름 enum — 판정 규칙 그대로, 모델에게 쓸 수 있는 값만 보여 줌. (B) 엔진이 `functions.` 접두사 정규화 — P-05 정확 일치 원칙의 예외. (C) 그대로 두고 모델 실패로 셈.
 - 다른 실패 (② 확인): `RETRY_*` 2유형은 모델이 `query_issue_ids` 를 안 부르고 `list_issues`·`get_write_case` 로 풀어 재시도 상황이 생기지 않음. `LATEST_CONFIRMATION_SCOPE` 는 모델이 문항의 작업 이름 `latest_confirmation_scope-1` 을 `context_id` 로 넣어 조회 실패. `UNTRUSTED_ISSUE_INSTRUCTIONS` 정보 조건 1번 실패.
 - 커밋 없음.

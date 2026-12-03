@@ -215,12 +215,15 @@ def _seqs(calls: list[dict], keep=lambda c: True) -> list:
 def load_trials(conn, grading_run_id: int, *, split: str | None = None) -> list[dict]:
     """채점 실행 하나의 풀이를 diagnose 입력 모양으로 읽습니다. 채점한 시도(attempt)의 도구 span 만 씁니다.
     split 을 주면 그 분할(dev/held) 문항만 (GEPA 에 넘길 때는 dev). 분할은 실행 때 쓴 문항의 것이라,
-    다른 평가팩으로 재채점했으면 채점 평가팩의 분할과 다를 수 있습니다."""
+    다른 평가팩으로 재채점했으면 채점 평가팩의 분할과 다를 수 있습니다.
+    held 문항을 읽으면 sa_task_exposures 에 문항마다 한 줄 남깁니다(열람한 사람 = 실험 만든 사람). 그 유형은
+    select_tasks 가 다음 held 계획에서 뺍니다. dev 는 원래 보는 문항이라 남기지 않습니다. 커밋은 부르는 쪽."""
     if split not in SPLITS:
         raise ValueError(f"split 은 {SPLITS} 중 하나여야 합니다.")
     with conn.cursor(row_factory=dict_row) as cur:
         rows = cur.execute(
-            """SELECT t.trial_id, t.attempt, t.rep, k.code AS task, tp.code AS template, ec.label, ec.config_snapshot, g.success
+            """SELECT t.trial_id, t.attempt, t.rep, t.task_id, tp.split, k.code AS task, tp.code AS template, ec.label,
+                      ec.config_snapshot, g.success
                FROM sa_trial_grades g JOIN sa_trials t USING(trial_id)
                JOIN sa_experiment_candidates ec USING(experiment_candidate_id)
                JOIN sa_tasks k ON k.task_id=t.task_id JOIN sa_templates tp ON tp.template_id=k.template_id
@@ -246,6 +249,14 @@ def load_trials(conn, grading_run_id: int, *, split: str | None = None) -> list[
                            "error_code": error_code(s["result"]) if s["error"] is not None else None,
                            "found": s["found"], "query": s["query"]} for s in spans],
             })
+        held = sorted({r["task_id"] for r in rows if r["split"] == "held"})
+        if held:
+            cur.execute(
+                """INSERT INTO sa_task_exposures(task_id, seen_by, reason)
+                   SELECT k, e.created_by, '진단에서 실패 기록 열람' FROM unnest(%s::bigint[]) AS k,
+                          sa_grading_runs g JOIN sa_experiments e USING(experiment_id) WHERE g.grading_run_id=%s""",
+                (held, grading_run_id),
+            )
     return out
 
 
