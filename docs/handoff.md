@@ -1,5 +1,12 @@
 # 작업 인계 기록
 
+## 2026-12-03 · Claude · taemin (② a4d888b 병합, rc-1.12 기록)
+- origin/dev(② `530c979`·`a4d888b`: rc-1.12 관문 실패 분모 포함, P-17 제출 판정 `pack_classify` 적용, 재채점 `--resume-from`)를 fast-forward 병합. 아래 "새 의문"의 rule_conflict 제외 문제는 rc-1.12로 해결(① 결정 그대로).
+- `eng_rules._submitted_seq` → 공개 이름 `submitted_seq`. ② `pack_classify` 가 옛 이름을 가져가므로 별칭 유지 — ②가 새 이름으로 옮기면 지움.
+- `decisions_pending.md` 에 rc-1.12 절 추가(③: 성공률 그대로, 실패 유형만 ask_or_giveup→wrong_assertion 이동 가능).
+- 관련 시험(분류기·관문 집계·재채점·submit_answer·eng 규칙/파이프라인) 통과. 전체 test.ps1 은 안 돌림. Ruff I001 20건은 원래 있던 시험 import 정렬.
+- ② 확인 필요: ① 파일 `eng_pipeline.py` 에 `answer_tool` 추가(내용은 그대로 받음), `docs/` 에 판정 결과 JSON 약 0.85MB.
+
 ## 2026-12-03 · Claude · taemin (② cdbf768 병합 + 회귀 시험)
 - origin/dev(② `cdbf768`: facts set_contains 로컬 활성화, 판정기 rc-1.11, 판정기 없으면 `undecidable`, grounded=no 실패, CLOUD_COST 4·5 필수 ID)를 fast-forward 병합. 코드 변경 없음.
 - 전체 시험(Docker 2파일·`test_server_to_grading` 뺌): 2925 passed / 3 skipped, 10분 7초. 전에 남던 ② `test_pack_scope_v02`·`test_pilot_template_limit` 실패도 해결됨. Ruff I001 18건은 모두 시험 파일 import 정렬(원래 있던 종류, ② 새 시험 포함).

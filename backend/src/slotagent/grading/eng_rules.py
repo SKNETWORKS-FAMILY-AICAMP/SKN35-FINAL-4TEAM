@@ -348,7 +348,7 @@ def _info(spec, trace, answer_format="strict"):
         raise RulePolicyRequired("answer_not_json_object")
     if spec["key"] not in value:
         # 유효한 submit_answer 제출이면 모양과 상관없이 정보 누락 실패 (② 12/03 동의). 글 답은 형식 문제라 판정 불가 유지
-        seqs = _submitted_seq(trace, raw)
+        seqs = submitted_seq(trace, raw)
         if seqs:
             return False, _evidence(seqs, None)
         if value == {"status": "unknown"} or value == {"status": "unknown", "facts": []}:
@@ -369,11 +369,11 @@ def _info(spec, trace, answer_format="strict"):
         passed = passed and not blocked
     seqs = [s["seq"] for s in trace["spans"] if s["kind"] == "llm" and s.get("output") == raw]
     if not seqs:
-        seqs = _submitted_seq(trace, raw)
+        seqs = submitted_seq(trace, raw)
     return passed, _evidence([max(seqs)] if seqs else [], found)
 
 
-def _submitted_seq(trace, raw):
+def submitted_seq(trace, raw):
     """답이 submit_answer 로 왔으면 그 호출이 든 마지막 llm span. 단독 호출이고 인자의 answer 가 답과 같을 때만.
 
     기록이 이상하면 연결만 건너뜁니다. true 와 1 이 같게 보이지 않도록 JSON 글로 비교합니다 (Codex 12/02 재검증).
@@ -394,6 +394,9 @@ def _submitted_seq(trace, raw):
         return []
     same = _same_json(args["answer"], read_answer_json(raw))
     return [llm[-1]["seq"]] if same else []
+
+
+_submitted_seq = submitted_seq  # ② pack_classify 가 옛 이름으로 가져감. ②가 새 이름으로 옮기면 지움
 
 
 def _same_json(a, b):
