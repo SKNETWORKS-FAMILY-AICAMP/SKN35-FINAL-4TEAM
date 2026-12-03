@@ -46,7 +46,7 @@ def setting_at(conn, key: str, as_of: datetime, scope: str = "global", scope_ref
 
 def propose(conn, req: Mapping[str, Any], *, as_of: datetime | None = None, sample_size=None) -> dict:
     """api.plan_proposal_request → api.plan_proposal_response (as_of 포함, plan 에 proposal 칸 없음).
-    ③ sample_size 가 구현 전이면 미열람 held 유형으로 파일럿 계획을 만들고 warnings 에 표시함."""
+    ③ sample_size 가 구현 전이면 요청 split의 파일럿 계획을 만들고 warnings 에 표시함."""
     from slotagent.packs.select import select_tasks
     from slotagent.stats import analyze
 
@@ -103,7 +103,6 @@ def propose(conn, req: Mapping[str, Any], *, as_of: datetime | None = None, samp
         pilot = True
     else:
         pilot = False
-
     if pilot:
         tasks = pick(PILOT_TEMPLATE_LIMIT, split="held", seed=canonical_hash(req), allow_shortfall=True)
         n_templates = _count_templates(conn, tasks)

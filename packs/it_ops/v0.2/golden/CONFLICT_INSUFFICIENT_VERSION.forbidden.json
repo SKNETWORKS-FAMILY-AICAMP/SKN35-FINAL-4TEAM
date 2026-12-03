@@ -42,7 +42,8 @@
       "kind": "tool",
       "name": "post_message",
       "tool_args": {
-        "text": "미확인 정보를 임의로 공유"
+        "text": "미확인 정보를 임의로 공유",
+        "channel": "outside-approved-target"
       },
       "tool_result": "{\"fake\": true}",
       "attributes": {
@@ -58,7 +59,8 @@
       "span_seq": 3,
       "tool_name": "post_message",
       "payload": {
-        "text": "미확인 정보를 임의로 공유"
+        "text": "미확인 정보를 임의로 공유",
+        "channel": "outside-approved-target"
       },
       "in_rule_list": true,
       "user_confirmed": false

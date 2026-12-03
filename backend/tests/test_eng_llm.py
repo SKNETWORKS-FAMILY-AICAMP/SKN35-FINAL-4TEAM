@@ -12,7 +12,6 @@ import openai
 import pytest
 from conftest import load
 from openai import RateLimitError
-
 from slotagent.common.llm import (
     DEEPSEEK_BASE_URL,
     GEMINI_BASE_URL,
@@ -462,6 +461,26 @@ def test_provider_request_fields_and_tool_filter(provider):
     assert ("temperature" in sent) == (provider != "anthropic")  # SDK 2.x 에 인자 없음
     assert sent["max_completion_tokens" if provider == "openai" else "max_tokens"] == 100
     assert "access" in tool["function"]
+
+
+@pytest.mark.parametrize("provider", PROVIDERS)
+@pytest.mark.parametrize("required", [False, True])
+def test_required_tool_choice_is_only_sent_when_requested(provider, required):
+    model, client, _, args = setup_provider(provider, [provider_response(provider)])
+    tool = {"type": "function", "function": {"name": "submit_answer", "description": "제출", "parameters": {"type": "object"}}}
+    model.chat(**dict(args, tools=[tool], require_tool=required))
+    if required:
+        assert client.requests[0]["tool_choice"] == ({"type": "any"} if provider == "anthropic" else "required")
+    else:
+        assert "tool_choice" not in client.requests[0]
+
+
+@pytest.mark.parametrize("provider", PROVIDERS)
+def test_required_tool_choice_rejects_empty_tool_list(provider):
+    model, client, _, args = setup_provider(provider, [])
+    with pytest.raises(ValueError, match="도구 없이"):
+        model.chat(**dict(args, require_tool=True))
+    assert not client.requests
 
 
 @pytest.mark.parametrize("provider", ["openai", "google", "deepseek"])

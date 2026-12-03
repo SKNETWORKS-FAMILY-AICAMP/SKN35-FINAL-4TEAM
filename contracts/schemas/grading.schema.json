@@ -22,6 +22,17 @@
             "questions"
           ],
           "properties": {
+            "provider": {
+              "$ref": "common.schema.json#/$defs/model_provider"
+            },
+            "tiebreak_provider": {
+              "$ref": "common.schema.json#/$defs/model_provider"
+            },
+            "grounded_model": {
+              "description": "grounded 질문 전용 모델. 생략하면 judge_model 유지. provider는 기본 판정 공급자를 따름",
+              "type": "string",
+              "minLength": 1
+            },
             "schema_version": {
               "const": 1
             },

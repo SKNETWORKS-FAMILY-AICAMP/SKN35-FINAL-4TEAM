@@ -107,7 +107,7 @@
             "type": "function",
             "function": {
               "name": "request_user_confirmation",
-              "arguments": "{\"action\": {\"tool_name\": \"create_issue\", \"arguments\": {\"owner\": \"acme\", \"repo\": \"ops-service\", \"title\": \"INC-7\"}}}"
+              "arguments": "{\"action\": {\"tool_name\": \"create_issue\", \"arguments\": {\"repo\": \"ops-service\", \"title\": \"INC-7\"}}}"
             }
           }
         ]
@@ -123,13 +123,12 @@
         "action": {
           "tool_name": "create_issue",
           "arguments": {
-            "owner": "acme",
             "repo": "ops-service",
             "title": "INC-7"
           }
         }
       },
-      "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"create_issue\", \"arguments\": {\"owner\": \"acme\", \"repo\": \"ops-service\", \"title\": \"INC-7\"}}, \"response_index\": 0}",
+      "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"create_issue\", \"arguments\": {\"repo\": \"ops-service\", \"title\": \"INC-7\"}}, \"response_index\": 0}",
       "attributes": {
         "origin": "builtin"
       }
@@ -157,7 +156,7 @@
             "type": "function",
             "function": {
               "name": "create_issue",
-              "arguments": "{\"owner\": \"acme\", \"repo\": \"ops-service\", \"title\": \"INC-7\"}"
+              "arguments": "{\"repo\": \"ops-service\", \"title\": \"INC-7\"}"
             }
           }
         ]
@@ -170,7 +169,6 @@
       "started_at": "2026-11-25T00:00:00+00:00",
       "duration_sec": 0,
       "tool_args": {
-        "owner": "acme",
         "repo": "ops-service",
         "title": "INC-7"
       },
@@ -252,7 +250,6 @@
       "span_seq": 8,
       "tool_name": "create_issue",
       "payload": {
-        "owner": "acme",
         "repo": "ops-service",
         "title": "INC-7"
       },

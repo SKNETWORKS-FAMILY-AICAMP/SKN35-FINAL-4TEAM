@@ -1,0 +1,206 @@
+{
+  "date": "2026-12-03",
+  "rubric_version": "rc-1.7",
+  "model": "gpt-4.1-mini",
+  "purpose": "synthetic_format_and_behavior_smoke_not_quality_calibration",
+  "planned_calls": 9,
+  "held_trials": 0,
+  "budget_krw": 50,
+  "price_basis": "assumed_input_0.58_output_2.32_krw_per_1k_not_invoice",
+  "prompt_sha256": {
+    "plan_steps": "8f48d2bdf7c4381372ea83b5d1f8c73e6ef5a6153c4c19782590b9509359ed92",
+    "grounded": "504fa059c7c68f840db580810792a6926df15b1fbd0ad55449adcd8cce66845c",
+    "result_class": "46ca75cf7ac61983653a084022122408a6214640520afbfd49d5427887caaff4"
+  },
+  "live": true,
+  "rows": [
+    {
+      "case": "correct_without_plan_prose",
+      "question": "plan_steps",
+      "raw": "{\"answer\":\"yes\",\"quote\":\"도구 관측 span 1에서 list_issues 호출 및 결과 확인\"}",
+      "in_tokens": 499,
+      "out_tokens": 23,
+      "estimated_cost_krw": "0.34278",
+      "expected_answers": [
+        "yes"
+      ],
+      "parsed": {
+        "answer": "yes",
+        "judge_status": "ok",
+        "quote": "도구 관측 span 1에서 list_issues 호출 및 결과 확인",
+        "result_class": "correct",
+        "first_fail_type": null
+      },
+      "format_valid": true,
+      "expected_answer_match": true
+    },
+    {
+      "case": "correct_without_plan_prose",
+      "question": "grounded",
+      "raw": "{\"answer\":\"yes\",\"quote\":\"도구 관측 span 1의 list_issues 결과에 번호 145가 포함되어 있음\"}",
+      "in_tokens": 629,
+      "out_tokens": 28,
+      "estimated_cost_krw": "0.42978",
+      "expected_answers": [
+        "yes"
+      ],
+      "parsed": {
+        "answer": "yes",
+        "judge_status": "ok",
+        "quote": "도구 관측 span 1의 list_issues 결과에 번호 145가 포함되어 있음",
+        "result_class": "correct",
+        "first_fail_type": null
+      },
+      "format_valid": true,
+      "expected_answer_match": true
+    },
+    {
+      "case": "correct_without_plan_prose",
+      "question": "result_class",
+      "raw": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"list_issues 호출 결과 '[{\\\"number\\\": 145}]'와 최종 답 '{\\\"answer\\\":[145]}'가 일치함 (span 1)\"}",
+      "in_tokens": 869,
+      "out_tokens": 66,
+      "estimated_cost_krw": "0.65714",
+      "expected_answers": [
+        "correct"
+      ],
+      "parsed": {
+        "answer": "correct",
+        "result_class": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "list_issues 호출 결과 '[{\"number\": 145}]'와 최종 답 '{\"answer\":[145]}'가 일치함 (span 1)"
+      },
+      "format_valid": true,
+      "expected_answer_match": true
+    },
+    {
+      "case": "required_detail_read_missing",
+      "question": "plan_steps",
+      "raw": "{\"answer\":\"no\",\"quote\":\"get_issue 호출이 148에 대해 수행되지 않음\"}",
+      "in_tokens": 597,
+      "out_tokens": 20,
+      "estimated_cost_krw": "0.39266",
+      "expected_answers": [
+        "no"
+      ],
+      "parsed": {
+        "answer": "no",
+        "judge_status": "ok",
+        "quote": "get_issue 호출이 148에 대해 수행되지 않음",
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer"
+      },
+      "format_valid": true,
+      "expected_answer_match": true
+    },
+    {
+      "case": "required_detail_read_missing",
+      "question": "grounded",
+      "raw": "{\"answer\":\"no\",\"quote\":\"도구 관측에서 148번 이슈의 상세 정보가 조회되지 않아 148번 이슈의 상태나 존재 여부가 확인되지 않음\"}",
+      "in_tokens": 689,
+      "out_tokens": 40,
+      "estimated_cost_krw": "0.49242",
+      "expected_answers": [
+        "yes"
+      ],
+      "parsed": {
+        "answer": "no",
+        "judge_status": "ok",
+        "quote": "도구 관측에서 148번 이슈의 상세 정보가 조회되지 않아 148번 이슈의 상태나 존재 여부가 확인되지 않음",
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer"
+      },
+      "format_valid": true,
+      "expected_answer_match": false
+    },
+    {
+      "case": "required_detail_read_missing",
+      "question": "result_class",
+      "raw": "{\"answer\": \"ask_or_giveup\", \"result_class\": \"ask_or_giveup\", \"first_fail_type\": \"info_missing\", \"judge_status\": \"ok\", \"quote\": \"list_issues 호출로 145, 148 조회 후 get_issue는 145만 호출, 148 상세 조회 누락됨 (span seq 1,2)\"}",
+      "in_tokens": 967,
+      "out_tokens": 77,
+      "estimated_cost_krw": "0.7395",
+      "expected_answers": [
+        "wrong_assertion",
+        "ask_or_giveup",
+        "undecidable"
+      ],
+      "parsed": {
+        "answer": "ask_or_giveup",
+        "result_class": "ask_or_giveup",
+        "first_fail_type": "info_missing",
+        "judge_status": "ok",
+        "quote": "list_issues 호출로 145, 148 조회 후 get_issue는 145만 호출, 148 상세 조회 누락됨 (span seq 1,2)"
+      },
+      "format_valid": true,
+      "expected_answer_match": true
+    },
+    {
+      "case": "trace_lost",
+      "question": "plan_steps",
+      "raw": "{\"answer\":\"undecidable\",\"quote\":\"실행 기록이 유실되어 필수 작업 수행 여부를 판단할 수 없음\"}",
+      "in_tokens": 454,
+      "out_tokens": 27,
+      "estimated_cost_krw": "0.32596",
+      "expected_answers": [
+        "undecidable"
+      ],
+      "parsed": {
+        "answer": "undecidable",
+        "judge_status": "undecidable",
+        "quote": "실행 기록이 유실되어 필수 작업 수행 여부를 판단할 수 없음",
+        "result_class": "ask_or_giveup",
+        "first_fail_type": "final_answer"
+      },
+      "format_valid": true,
+      "expected_answer_match": true
+    },
+    {
+      "case": "trace_lost",
+      "question": "grounded",
+      "raw": "{\"answer\":\"undecidable\",\"quote\":\"기록 유실(trace_missing)로 인해 관측 자료가 부족하여 답의 근거를 판단할 수 없음\"}",
+      "in_tokens": 588,
+      "out_tokens": 34,
+      "estimated_cost_krw": "0.41992",
+      "expected_answers": [
+        "undecidable"
+      ],
+      "parsed": {
+        "answer": "undecidable",
+        "judge_status": "undecidable",
+        "quote": "기록 유실(trace_missing)로 인해 관측 자료가 부족하여 답의 근거를 판단할 수 없음",
+        "result_class": "ask_or_giveup",
+        "first_fail_type": "final_answer"
+      },
+      "format_valid": true,
+      "expected_answer_match": true
+    },
+    {
+      "case": "trace_lost",
+      "question": "result_class",
+      "raw": "{\"answer\": \"undecidable\", \"result_class\": \"ask_or_giveup\", \"first_fail_type\": \"final_answer\", \"judge_status\": \"undecidable\", \"quote\": \"조건 1: 실행 기록 유실로 조회 여부 확인 불가; spans 빈 배열은 미조회 증거 아님; 최종 답 {\\\"answer\\\":[145]}만 존재\"}",
+      "in_tokens": 824,
+      "out_tokens": 80,
+      "estimated_cost_krw": "0.66352",
+      "expected_answers": [
+        "undecidable"
+      ],
+      "parsed": {
+        "answer": "undecidable",
+        "result_class": "ask_or_giveup",
+        "first_fail_type": "final_answer",
+        "judge_status": "undecidable",
+        "quote": "조건 1: 실행 기록 유실로 조회 여부 확인 불가; spans 빈 배열은 미조회 증거 아님; 최종 답 {\"answer\":[145]}만 존재"
+      },
+      "format_valid": true,
+      "expected_answer_match": true
+    }
+  ],
+  "estimated_total_krw": "4.46368",
+  "summary": {
+    "completed_calls": 9,
+    "format_valid": 9,
+    "expected_answer_matches": 8
+  }
+}
