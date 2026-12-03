@@ -1,6 +1,6 @@
 # SlotAgent 시작 체크리스트 (① · ② · ④) — 11/23
 
-> ② 담당 상태는 2026-11-25 현재 코드·산출물 기준으로 갱신했습니다. ①·④의 기존 체크는 각 담당자의 기록으로 보존하며, 최신 쓰기 계약은 [P-05](P05_confirmation_handoff.md), 전체 진행은 [프로젝트 README](../README.md#진행-상황)를 함께 봅니다.
+> ② 담당 상태는 2026-11-25 현재 코드·산출물 기준으로 갱신했습니다. ①·④의 기존 체크는 각 담당자의 기록으로 보존하며, 최신 쓰기 계약은 [P-05](evaluation/P05_confirmation_handoff.md), 전체 진행은 [프로젝트 README](../README.md#진행-상황)를 함께 봅니다.
 
 - 끝나면 `[ ]` → `[x]` 로 바꾸고 커밋. 남의 칸도 보고 확인만 함 (고치지 않음)
 - 🔗 = 다른 사람 일과 이어짐. `→ ④` 는 "④가 이걸 받아서 씀"
@@ -23,6 +23,8 @@
   - [ ] ②④ 초안 확인 ("확인할 것" 3개) → 파일럿 15개에 필요한 이름표 채우기
 
 ## 2. ① 실행 엔진 + 고도화 (나)
+- [x] 주제별 폴더 6개에 기존 설계·검토 자료 분류, 폴더별 목차와 `docs/README.md` 정리 (개요·역할·실험·평가·통계·구조, 12/01 사용자 요청)
+
 **W3~4 (~12/3) — 남들이 기다리는 것부터**
 - [x] 공통 DB 연결 `common/db.py` — 환경 변수/루트 .env의 DATABASE_URL, 연결 종료·커밋·롤백, 로컬 PostgreSQL 17 제품 테이블 조회 확인
 - [ ] 모델 호출 어댑터 `common/llm.py` (4개 회사, 토큰·비용·시간·오류 기록) 🔗 → ② 판정기, ④ chatbot 이 이걸로만 호출
@@ -33,7 +35,7 @@
   - [x] DB 큐 임대·연장·만료 회수·토큰 검사, 풀이 복구와 큐 반환 원자화, 명시적 deps의 `workers/eng_main.run_once` (별도 연결의 20초 연장)
   - [x] Docker 의존성 연결: `run_once(stdio=...)` 로 풀이별 컨테이너 생성·정리, 만료 임대 회수 때 남은 컨테이너 먼저 제거
   - [x] 배포용 반복 실행 진입점 `workers/eng_serve.py` (servers.json → local/Docker stdio, ProviderModel, 멈춤 신호, `--drain`) (11/27)
-  - [ ] 분석·리포트 워커 (③ `analyze`·`build` 대기), 채점은 ② 판정 함수가 오면 `serve(classify=)` 로
+  - [x] 분석·리포트 워커 `stats_once` + `eng_serve --grade`(② `pack_classify`)·`--stats`(③ 함수) (12/01). ③ `analyze`·`build` 구현 뒤 `--stats` 로 켬
   - [x] `run_trial` 읽기 경로: 시작 전 예산·스냅샷 검사, attempt 확인, 결과 원자적 저장, `advance` 채점 작업 생성 (임시 DB)
   - [x] 잡을 수 있는 예외 후 현재 attempt만 pending 반환·번호 증가·재실행 확인, 중단된 실험 취소, `sa_spans.error` 저장
   - [x] 중간 비용 보존: 응답별 커밋, 임대 상실 뒤 비용 기록, (trial·attempt·span seq) 중복/값 충돌 검사, 최종 저장 중복 방지·기존 작업 재시도 상한 연결 (임시 DB·가짜 모델)
@@ -64,14 +66,15 @@
   - [x] 가짜 모델: ② 연습 서버 8유형·파일럿 15유형을 잠금 → 실행 → 규칙 채점 → 재채점까지 (`test_eng_pilot.py`, 11/25)
   - [ ] 실제 모델 + ② 판정 + ④ 등록으로 한 건
 - [x] 규칙 채점기 1단계 `grading/eng_rules.py` — **① 담당(11/24 사용자 결정)**. info·link·order·forbidden·end_state 순수 함수·7종 비교·골든 168개 독립 대조. 계약 부족/LLM 판정 필요는 통과·실패로 숨기지 않음. `eng_pipeline`·DB·계약 변경은 별도.
-  - [x] 1단계 보완: 신뢰 권한 문맥·확정 근거 우선·모델 비정상 값 분류·jsonb 14종·골든 출처/197조건 변화 기록. 승인 18건 및 재채점 파이프라인은 미연결. 상세: `docs/eng_rules_followup_1124.md`.
-  - [x] 잔여 보완: 이름/결과 조건의 권한 요구 제거·완전 문맥 명시(기본 불완전)·문맥 밖 invalid 호출의 access 제외. 골든 변화 20건 개별 기록, 기존 불일치 1건 재노출 (11/24, `docs/eng_review_fix_1124.md`)
+  - [x] 1단계 보완: 신뢰 권한 문맥·확정 근거 우선·모델 비정상 값 분류·jsonb 14종·골든 출처/197조건 변화 기록. 승인 18건 및 재채점 파이프라인은 미연결. 상세: `docs/evaluation/eng_rules_followup_1124.md`.
+  - [x] 잔여 보완: 이름/결과 조건의 권한 요구 제거·완전 문맥 명시(기본 불완전)·문맥 밖 invalid 호출의 access 제외. 골든 변화 20건 개별 기록, 기존 불일치 1건 재노출 (11/24, `docs/evaluation/eng_review_fix_1124.md`)
 
 **W5 (12/4~12/10) — 게이트**
 - [x] 기록·재생 (키 없이 다시 채점, 재생 10건이 원래와 같음) `engine/replay.py` — 파일럿 30풀이 재생 일치 (11/27)
 - [x] 도구 검색 후보 실행 `engine/tool_search.py` (BM25)
+- [x] 최종 답 제출 도구 `runtime.answer_tool` → `submit_answer` (12/02 ① 먼저 적용, 4명 확인 전). 실제 모델로는 아직 안 돌림, 제출 누락 분류는 P-17 대기
 - [ ] SlotAgent MCP 서버 (조회 함수부터) 🔗 ← ④ chatbot 함수 5개 모양
-  - [x] stdio 서버·도구 5개, `get_results`·`write_report` 저장값 조회, `start_run` 확인 뒤 실행 (`docs/eng_mcp_server.md`). `calc_sample_size`·`create_experiment` 는 ③④ 뒤쪽 구현 대기, Claude Desktop 실제 연결 확인 전
+  - [x] stdio 서버·도구 5개, `get_results`·`write_report` 저장값 조회, `start_run` 확인 뒤 실행 (`docs/architecture/eng_mcp_server.md`). `calc_sample_size`·`create_experiment` 는 ③④ 뒤쪽 구현 대기, Claude Desktop 실제 연결 확인 전
 - [x] API (FastAPI) + plan-proposal 🔗 → ④ 등록·실험 저장 함수가 여기 붙음
   - [x] plan-proposal 본체 `common/proposal.propose` (settings + ② 문항 고르기, as_of 재현). ③ `sample_size` 대기 (11/27)
   - [x] HTTP `POST /api/experiments/plan-proposal` 등록 (계약 밖 요청 422, `sample_size` 없으면 501) (11/27)
@@ -84,7 +87,7 @@
 **W6~W8 — 고도화**
 - [ ] 오케스트레이터 (LangGraph: 후보 찾기 → 설계 → 승인 → 감시 → 추천)
   - [x] 설명 자리표시자 Codex 독립 검증 (11/30): 재현·회귀 확인, 결함 보고 완료. 수정·실제 final_result 연결은 별도
-  - [x] 설계 `docs/eng_orchestrator_design_1127.md`, 1차 그래프·승인·Postgres 체크포인트·구동기를 가짜 Backend 로 (`orchestrator/`, `tests/test_eng_orchestrator.py`), 실제 run·status·plan-proposal HTTP 연결 (`orchestrator/http.py`) (11/27). `final_analysis_id`·`complete_analysis_ids` 분리(게이트도 사용) (11/27). 최종 결과 HTTP 읽는 길(계약), 초안 저장 중복 방지 키·후보 목록 API·최종 결과 읽기(`results?final=true`, 시험용) 11/30 ① 먼저 적용 (4명 확인 전)
+  - [x] 설계 `docs/architecture/eng_orchestrator_design_1127.md`, 1차 그래프·승인·Postgres 체크포인트·구동기를 가짜 Backend 로 (`orchestrator/`, `tests/test_eng_orchestrator.py`), 실제 run·status·plan-proposal HTTP 연결 (`orchestrator/http.py`) (11/27). `final_analysis_id`·`complete_analysis_ids` 분리(게이트도 사용) (11/27). 최종 결과 HTTP 읽는 길(계약), 초안 저장 중복 방지 키·후보 목록 API·최종 결과 읽기(`results?final=true`, 시험용) 11/30 ① 먼저 적용 (4명 확인 전)
 - [ ] 진단·개선 (GEPA) → 고친 후보를 held 문항으로 재판정 🔗 ← ② dev/held 나누기
   - [x] 1단계: dev 실패 기록 → 도구 설명만 고친 후보 초안 (`orchestrator/improve.py`, 등록·held 판정 전, 11/29)
 - [ ] 시연·README

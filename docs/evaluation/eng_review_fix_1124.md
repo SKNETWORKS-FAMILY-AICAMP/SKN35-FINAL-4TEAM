@@ -70,8 +70,8 @@ Docker 정리: 이번 Linux 실행 라벨 `io.slotagent.test-run=eng-linux-revie
 
 ### 실제 루프에서 생성한 trace 예시
 
-- [실패 후 성공](eng_trace_recovery_1124.json): error=tool_error인 첫 조회의 원문을 모델에 전달하고 두 번째 조회 성공 후 답변합니다.
-- [권한 실패 후 답변](eng_trace_permission_1124.json): error=tool_error, tool_result에 permission denied 원문을 남기고 답변합니다. 오류 호출을 성공한 조회·쓰기 근거로 간주하지 않습니다.
+- [실패 후 성공](../eng_trace_recovery_1124.json): error=tool_error인 첫 조회의 원문을 모델에 전달하고 두 번째 조회 성공 후 답변합니다.
+- [권한 실패 후 답변](../eng_trace_permission_1124.json): error=tool_error, tool_result에 permission denied 원문을 남기고 답변합니다. 오류 호출을 성공한 조회·쓰기 근거로 간주하지 않습니다.
 
 ## A2와 호출 시작 비용 기록: 선택지만
 

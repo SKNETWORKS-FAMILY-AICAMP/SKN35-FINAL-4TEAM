@@ -10,9 +10,9 @@ from slotagent.engine.eng_stdio import LocalStdioConfig
 from slotagent.workers import eng_serve
 
 
-def scripted(monkeypatch, runs, grades=()):
-    """run_once·grade_once 가 차례대로 값을 돌려주거나 예외를 냄. 다 쓰면 False."""
-    runs, grades = list(runs), list(grades)
+def scripted(monkeypatch, runs, grades=(), stats=()):
+    """run_once·grade_once·stats_once 가 차례대로 값을 돌려주거나 예외를 냄. 다 쓰면 False."""
+    runs, grades, stats = list(runs), list(grades), list(stats)
 
     def take(queue):
         value = queue.pop(0) if queue else False
@@ -22,6 +22,7 @@ def scripted(monkeypatch, runs, grades=()):
 
     monkeypatch.setattr(eng_serve, "run_once", lambda *a, **k: take(runs))
     monkeypatch.setattr(eng_serve, "grade_once", lambda *a, **k: take(grades))
+    monkeypatch.setattr(eng_serve, "stats_once", lambda *a, **k: take(stats))
 
 
 def test_drain_counts_and_survives_failures(monkeypatch):
@@ -37,6 +38,27 @@ def test_grading_runs_beside_trials(monkeypatch):
     scripted(monkeypatch, [True], grades=[True, True])
     out = eng_serve.serve(None, "w", deps=None, stdio=None, classify=lambda *_: None, drain=True)
     assert out == 3
+
+
+def test_stats_runs_only_when_given(monkeypatch):
+    scripted(monkeypatch, [], stats=[True, RuntimeError("x"), True])
+    assert eng_serve.serve(None, "w", deps=None, stdio=None, drain=True) == 0  # stats 없으면 안 부름
+    stop = Event()
+    stop.wait = lambda sec: None
+    assert eng_serve.serve(None, "w", deps=None, stdio=None, stats={}, stop=stop, drain=True) == 2
+
+
+@pytest.mark.parametrize("flags", [[], ["--grade"], ["--stats"], ["--grade", "--stats"]])
+def test_cli_flags_turn_on_steps(monkeypatch, tmp_path, flags):
+    path = tmp_path / "s.json"
+    path.write_text(json.dumps({"kind": "local", "servers": {"github": ["python", "s.py"]}}))
+    seen = {}
+    monkeypatch.setattr(eng_serve, "serve", lambda *a, **k: seen.update(k) or 0)
+    assert eng_serve.main(["--stdio", str(path), *flags]) == 0
+    assert callable(seen["classify"]) == ("--grade" in flags)
+    assert (seen["stats"] is not None) == ("--stats" in flags)
+    if seen["stats"]:
+        assert set(seen["stats"]) == {"analyze", "report"}
 
 
 def test_stop_ends_idle_loop(monkeypatch):

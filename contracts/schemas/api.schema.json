@@ -177,7 +177,8 @@
       }
     },
     "register_candidate_request": {
-      "description": "④ POST /api/slots/{slot_id}/candidates. 기준 후보는 등록 때 자동으로 생기므로 여기서는 기준이 아닌 후보만",
+      "description": "④ POST /api/slots/{slot_id}/candidates. 기준 후보는 등록 때 자동으로 생기므로 여기서는 기준이 아닌 후보만.",
+      "$comment": "같은 사용자와 키로 같은 요청을 재전송하면 기존 후보 ID를 반환하고, 슬롯 또는 요청 내용이 다르면 409를 반환합니다.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -186,6 +187,11 @@
         "component_spec"
       ],
       "properties": {
+        "idempotency_key": {
+          "description": "선택. 후보 등록 재시도에 사용할 키.",
+          "type": "string",
+          "pattern": "^[!-~]{1,200}$"
+        },
         "label": {
           "$ref": "common.schema.json#/$defs/label"
         },
@@ -622,7 +628,7 @@
       }
     },
     "results_response": {
-      "description": "③·공동 GET /api/experiments/{id}/results — 가장 최근 분석의 비교 결과. ?final=true 면 최종 분석(전체 채점 + 리포트 2종, engine/advance.final_analysis_id), 없으면 404 not_found",
+      "description": "③·공동 GET /api/experiments/{id}/results — 가장 최근 분석의 비교 결과. ?final=true 면 최종 분석(전체 채점 + 요약·상세 통합 리포트, engine/advance.final_analysis_id), 없으면 404 not_found",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -716,7 +722,8 @@
               "kind": {
                 "enum": [
                   "one_pager",
-                  "detail"
+                  "detail",
+                  "unified"
                 ]
               }
             }

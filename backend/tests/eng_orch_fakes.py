@@ -35,6 +35,10 @@ class MemBackend:
         self.exps: dict[int, dict] = {}
         self.keys: dict[str, int] = {}
         self.create_calls: list[str] = []
+        self.draft_list: list[dict] = []
+        self.registered: list[tuple[int, dict]] = []
+        self.register_fail = False
+        self.proposal_reqs: list[dict] = []
 
     def list_candidates(self, slot_id):
         return self.candidates
@@ -42,6 +46,7 @@ class MemBackend:
     def plan_proposal(self, req):
         if self.not_ready:
             raise BackendError("not_ready", "sample_size")
+        self.proposal_reqs.append(req)
         reps = req.get("reps", 3)
         return {"prereg": {"schema_version": 1, "test": "ni_then_sup"}, "plan": {"schema_version": 1, "tasks": [1, 2]},
                 "as_of": "2026-11-27T00:00:00+00:00", "reps": reps, "n_templates": 1, "n_tasks": 2,
@@ -76,6 +81,15 @@ class MemBackend:
 
     def final_result(self, eid):
         return FINAL if self._get(eid)["status"] == "done" else None
+
+    def drafts(self, eid):
+        return self.draft_list
+
+    def register_candidate(self, slot_id, req):
+        if self.register_fail:
+            raise BackendError("wrong_slot")
+        self.registered.append((slot_id, req))
+        return 100 + len(self.registered)
 
 
 class DbBackend(MemBackend):

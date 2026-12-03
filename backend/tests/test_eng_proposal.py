@@ -58,6 +58,7 @@ def test_proposal_from_settings_and_selection(setup):
     p = out["prereg"]
     assert (p["margin_pp"], p["alpha"], p["regression_limit"], p["max_env_retries"], p["test"]) == (5, 0.05, 0.05, 1, "ni_then_sup")
     assert p["outcome_rules"]["out_of_scope"] == "fail" and "env_mcp_server_down" in p["outcome_rules"]["env_error_reasons"]
+    assert p["secondary_metrics"] == ["cost_per_success_krw", "latency_p50_sec"]
     contracts.validate("prereg", p)
     assert proposal.propose(conn, {**req, "reps": 2}, sample_size=fake_sample_size)["trials"] == 4
 
@@ -236,3 +237,53 @@ def test_http_route(setup, engine_db, monkeypatch):
     assert pilot["warnings"]
     assert pilot["plan"]["tasks"] == [{"task_id": task, "batch_no": 1}]
     assert (pilot["reps"], pilot["n_templates"], pilot["n_tasks"], pilot["trials"]) == (3, 1, 1, 6)
+
+
+def test_sample_size_gets_pool_and_settings(setup):
+    """③ sample_size 에 쓸 수 있는 유형 수·유형당 문항 수·반복·비교 수, settings 의 실측값을 키워드 인자로 넘김."""
+    conn, req, _ = setup
+    seen = []
+
+    def spy(margin_pp, alpha, power, p_base, **kw):
+        seen.append(kw)
+        return {"n_templates": 1}
+
+    proposal.propose(conn, req, sample_size=spy)
+    kw = seen[-1]
+    assert (kw["available_templates"], kw["tasks_per_template"], kw["reps"]) == (1, 1.0, 3)
+    assert kw["n_comparisons"] == max(1, len(req["candidate_ids"]) - 1)
+    assert "discordance" not in kw and "design_effect" not in kw   # settings 에 없으면 넘기지 않음 → 보수적 기본값
+    now = datetime.now(UTC)
+    for key, value in (("sample_size.discordance", 0.15), ("sample_size.design_effect", 2.0)):
+        conn.execute("INSERT INTO sa_settings(scope,scope_ref,key,value,valid_from) VALUES ('global','',%s,%s,%s)",
+                     (key, Jsonb(value), now - timedelta(seconds=1)))
+    proposal.propose(conn, req, as_of=now, sample_size=spy)
+    assert (seen[-1]["discordance"], seen[-1]["design_effect"]) == (0.15, 2.0)
+
+
+def test_shortfall_uses_available_and_warns(setup):
+    """필요한 유형 수가 쓸 수 있는 수보다 많으면 거절하지 않고 있는 만큼 쓰고 warnings 에 이유·최소 차이."""
+    conn, req, task = setup
+    out = proposal.propose(conn, req, sample_size=lambda *_: {"n_templates": 5, "mde_pp": 12.3})
+    contracts.validate("api", out, part="plan_proposal_response")
+    assert out["plan"]["tasks"] == [{"task_id": task, "batch_no": 1}]
+    assert (out["n_templates"], out["n_tasks"]) == (1, 1)
+    assert len(out["warnings"]) == 1 and "5개" in out["warnings"][0] and "12.3%p" in out["warnings"][0]
+    as_of = datetime.fromisoformat(out["as_of"])
+    assert proposal.propose(conn, req, as_of=as_of, sample_size=lambda *_: {"n_templates": 5, "mde_pp": 12.3}) == out
+
+
+def test_real_sample_size_end_to_end(setup):
+    """실제 ③ sample_size 로 제안 — 유형 1개뿐이라 필요 수에 못 미쳐 경고와 최소 차이가 붙음."""
+    from slotagent.stats.sample_size import sample_size as real
+
+    conn, req, task = setup
+    out = contracts.validate("api", proposal.propose(conn, req, sample_size=real), part="plan_proposal_response")
+    assert out["plan"]["tasks"] == [{"task_id": task, "batch_no": 1}]
+    assert out["warnings"] and "%p" in out["warnings"][0]
+
+
+def test_bad_sample_size_result_is_error(setup):
+    conn, req, _ = setup
+    with pytest.raises(ValueError):
+        proposal.propose(conn, req, sample_size=lambda *_: {"n_templates": 0})

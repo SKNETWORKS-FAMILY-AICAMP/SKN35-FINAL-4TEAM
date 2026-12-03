@@ -1,9 +1,11 @@
 """오케스트레이터 Backend 의 실제 HTTP 연결부 (설계 6절). 기존 API 를 부르기만 하고 DB 를 직접 쓰지 않습니다.
 
-지금 실제로 잇는 것: 후보 목록·plan-proposal·초안 저장(중복 방지 키)·run·status·최종 결과(results?final=true, 시험용).
+지금 실제로 잇는 것: 후보 목록·plan-proposal·초안 저장(중복 방지 키)·run·status·최종 결과(results?final=true, 시험용)·후보 등록.
 """
 
 from __future__ import annotations
+
+from collections.abc import Callable
 
 import httpx
 
@@ -12,8 +14,11 @@ from slotagent.orchestrator.graph import BackendError
 
 
 class HttpBackend:
-    def __init__(self, client: httpx.Client):
+    def __init__(self, client: httpx.Client, drafts: Callable[[int], list[dict]] | None = None):
         self.client = client  # base_url 이 정해진 클라이언트 (시험은 FastAPI TestClient)
+        # shortcut: 개선 초안 API 가 없어 같은 프로세스 함수(improve.drafts_for_experiment 를 감싼 것)를 받음.
+        # 오케스트레이터를 API 서버와 떼어 놓을 때 초안 API 를 만듦
+        self._drafts = drafts
 
     def _call(self, method: str, path: str, body: dict | None = None) -> dict:
         try:
@@ -54,3 +59,14 @@ class HttpBackend:
         res = self._call("GET", f"/api/experiments/{experiment_id}/results?final=true")
         return {"analysis_id": res["analysis_id"], "report_ids": [r["report_id"] for r in res["reports"]],
                 "comparisons": res["comparisons"]}
+
+    def register_candidate(self, slot_id: int, req: dict) -> int:
+        return self._call("POST", f"/api/slots/{slot_id}/candidates", req)["candidate_id"]
+
+    def drafts(self, experiment_id: int) -> list[dict]:
+        if self._drafts is None:
+            raise BackendError("not_supported", "개선 초안 함수가 연결되지 않았습니다")
+        try:
+            return self._drafts(experiment_id)
+        except ValueError as e:  # 채점 실행 없음 등 → blocked 로 보여 줌
+            raise BackendError("not_ready", str(e)) from None

@@ -8,9 +8,16 @@
 - settings 는 valid_from <= as_of 인 행만 (setting_at)
 - task_exposures 는 seen_at <= as_of 인 행만, 파일럿 문항 선택 seed 는 canonical_hash(request) 에서
 - as_of 는 지금부터 MAX_AGE 안이어야 함 (아주 옛 기본값으로 "제안 그대로"를 만들지 못하게) → 넘으면 proposal_stale
+
+  sample_size 연결
+- 순서 인자 4개(margin, alpha, power, p_base)는 그대로. 키워드 인자로 쓸 수 있는 유형 수·유형당 문항 수·반복 수·
+  비교 수와, settings 에 있으면 예비 실험 실측값(sample_size.discordance / .design_effect / .expected_diff_pp)을 넘김
+- 필요한 유형 수가 쓸 수 있는 유형 수보다 많으면 거절(invalid_plan)하지 않고 있는 만큼 쓰고 warnings 에 이유·최소 차이를 적음
+- 쓸 수 있는 유형이 0개면 이전처럼 invalid_plan
 """
 from __future__ import annotations
 
+import inspect
 from collections.abc import Mapping
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -21,8 +28,9 @@ from .hashing import canonical_hash
 MAX_AGE = timedelta(hours=24)
 CLOCK_SKEW = timedelta(minutes=5)
 PILOT_TEMPLATE_LIMIT = 15
+ALL_TEMPLATES = 10**6   # select_tasks(allow_shortfall=True) 에 넘겨 '쓸 수 있는 유형 전부'를 받음
 EXPERIMENT_FIELDS = ("reps", "budget_krw", "candidates")
-
+DEFAULT_SECONDARY_METRICS = ["cost_per_success_krw", "latency_p50_sec"]
 
 def proposal_hash(prereg: Mapping[str, Any], plan: Mapping[str, Any]) -> str:
     """제안 {prereg, plan} 의 해시. plan 의 proposal 칸은 빼고 계산."""
@@ -54,6 +62,7 @@ def propose(conn, req: Mapping[str, Any], *, as_of: datetime | None = None, samp
     margin, alpha = setting("ni_margin_pp"), setting("alpha")
     prereg = {
         "schema_version": 1, "primary_metric": "success_rate", "test": "ni_then_sup",
+        "secondary_metrics": list(DEFAULT_SECONDARY_METRICS),
         "margin_pp": margin, "alpha": alpha, "regression_limit": setting("regression_limit"),
         "outcome_rules": {"agent_error": "fail", "timeout": "fail", "env_error": "retry_then_exclude",
                           "grader_error": "exclude", "undecidable": "exclude", "out_of_scope": setting("out_of_scope_rule"),
@@ -61,34 +70,85 @@ def propose(conn, req: Mapping[str, Any], *, as_of: datetime | None = None, samp
         "max_env_retries": setting("max_env_retries"),
     }
     power, p_base = setting("power"), setting("p_base")
+    reps = req.get("reps") or setting("reps")
+    split = req.get("split", "held")
+    warnings: list[str] = []
+
+    def pick(n: int, **options) -> list[dict]:
+        try:
+            return select_tasks(conn, req["pack_version_id"], n, as_of=as_of, **options)
+        except ValueError as exc:
+            raise CheckError("invalid_plan", [f"문항을 고를 수 없습니다: {exc}"]) from None
+
+    # sample_size 에 넘길 '쓸 수 있는 문항 유형' — select_tasks 와 같은 규칙(같은 split, as_of 시점에 노출 안 된 유형)
     try:
-        size = (sample_size or analyze.sample_size)(margin, alpha, power, p_base)
+        pool = select_tasks(conn, req["pack_version_id"], ALL_TEMPLATES, split=split, as_of=as_of, allow_shortfall=True)
+    except ValueError:
+        pool = []   # 0개면 아래에서 invalid_plan (파일럿 계획은 원래대로 held 에서 고름)
+    available = _count_templates(conn, pool) if pool else 0
+    options = {
+        # 예비 실험 실측값. settings 에 없으면 넘기지 않음 → sample_size 의 보수적 기본값
+        "discordance": setting_at(conn, "sample_size.discordance", as_of),
+        "design_effect": setting_at(conn, "sample_size.design_effect", as_of),
+        "expected_diff_pp": setting_at(conn, "sample_size.expected_diff_pp", as_of),
+        "tasks_per_template": len(pool) / available if available else None,
+        "reps": reps,
+        "n_comparisons": max(1, len(req["candidate_ids"]) - 1),   # 기준 대비 비교 수 (Holm)
+        "available_templates": available or None,
+    }
+    try:
+        size = _call_sample_size(sample_size or analyze.sample_size, margin, alpha, power, p_base,
+                                 {k: v for k, v in options.items() if v is not None})
     except NotImplementedError:
         pilot = True
     else:
         pilot = False
-    n_templates = PILOT_TEMPLATE_LIMIT if pilot else size["n_templates"]
-    split = req.get("split", "held")
-    try:
-        tasks = select_tasks(
-            conn, req["pack_version_id"], n_templates, split=split,
-            as_of=as_of, seed=canonical_hash(req) if pilot else None, allow_shortfall=pilot,
-        )
-    except ValueError as exc:
-        raise CheckError("invalid_plan", [f"문항을 고를 수 없습니다: {exc}"]) from None
     if pilot:
-        n_templates = conn.execute(
-            "SELECT count(DISTINCT template_id) FROM sa_tasks WHERE task_id = ANY(%s)",
-            ([task["task_id"] for task in tasks],),
-        ).fetchone()[0]
-    reps = req.get("reps") or setting("reps")
+        tasks = pick(PILOT_TEMPLATE_LIMIT, split="held", seed=canonical_hash(req), allow_shortfall=True)
+        n_templates = _count_templates(conn, tasks)
+        warnings.append("검정력 계산을 적용하지 않은 파일럿 계획입니다. 미열람 held 문항 유형을 최대 15개 사용합니다.")
+    else:
+        need = size.get("n_templates") if isinstance(size, Mapping) else None
+        if isinstance(need, bool) or not isinstance(need, int) or need < 1:
+            raise ValueError(f"sample_size 결과의 n_templates 가 1 이상 정수가 아닙니다: {need!r}")
+        if not available:
+            raise CheckError("invalid_plan", [f"문항을 고를 수 없습니다: 쓸 수 있는 {split} 문항 유형이 없습니다 (노출된 유형 제외)"])
+        n_templates = min(need, available)
+        tasks = pool if n_templates == available else pick(n_templates, split=split)
+        if need > available:
+            mde = size.get("mde_pp")
+            warnings.append(
+                f"필요한 문항 유형은 {need}개지만 쓸 수 있는 유형이 {available}개라 {available}개만 사용합니다. "
+                + (f"이 설계로 구별할 수 있는 최소 차이는 약 {mde}%p 입니다. " if mde is not None else "")
+                + f"마진 {margin}%p 비열등성은 입증하지 못하고 판단 보류가 될 수 있습니다."
+            )
+
     response = {"prereg": prereg, "plan": {"schema_version": 1, "tasks": tasks}, "reps": reps,
                 "n_templates": n_templates, "n_tasks": len(tasks), "trials": len(req["candidate_ids"]) * len(tasks) * reps,
                 "as_of": as_of.isoformat()}
-    if pilot:
-        scope = "개발용 dev" if split == "dev" else "미열람 held"
-        response["warnings"] = [f"검정력 계산을 적용하지 않은 파일럿 계획입니다. {scope} 문항 유형을 최대 15개 사용합니다."]
+    if warnings:
+        response["warnings"] = warnings
     return response
+
+
+def _count_templates(conn, tasks: list[dict]) -> int:
+    return conn.execute(
+        "SELECT count(DISTINCT template_id) FROM sa_tasks WHERE task_id = ANY(%s)",
+        ([task["task_id"] for task in tasks],),
+    ).fetchone()[0]
+
+
+def _call_sample_size(fn, margin, alpha, power, p_base, options: Mapping[str, Any]):
+    """순서 인자 4개는 늘 넘기고, 키워드 인자는 fn 이 받는 것만 넘김.
+    (인자 4개만 받는 예전 형태·테스트용 가짜 함수도 그대로 동작하게)"""
+    try:
+        params = inspect.signature(fn).parameters.values()
+    except (TypeError, ValueError):
+        return fn(margin, alpha, power, p_base)
+    if any(p.kind is inspect.Parameter.VAR_KEYWORD for p in params):
+        return fn(margin, alpha, power, p_base, **options)
+    names = {p.name for p in params if p.kind in (inspect.Parameter.KEYWORD_ONLY, inspect.Parameter.POSITIONAL_OR_KEYWORD)}
+    return fn(margin, alpha, power, p_base, **{k: v for k, v in options.items() if k in names})
 
 
 def _check_request(conn, req: Mapping[str, Any]) -> None:

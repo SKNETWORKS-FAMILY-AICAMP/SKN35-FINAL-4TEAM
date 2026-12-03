@@ -87,6 +87,14 @@ def test_register_to_draft_over_http(agent_db_context, agent_request, monkeypatc
     assert [(c["candidate_id"], c["is_baseline"]) for c in listed["candidates"]] == [
         (slot["baseline_candidate_id"], True), (candidate_id, False)]
     refused(client.get(f"/api/slots/{2**62}/candidates"), 404, "not_found")
+    # 남의 슬롯은 없는 슬롯과 같은 404, 후보를 안 보여 줌
+    stranger = conn.execute("INSERT INTO sa_users(email, name) VALUES ('stranger@x.test','s') RETURNING user_id"
+                            ).fetchone()[0]
+    monkeypatch.setenv("SLOTAGENT_USER_ID", str(stranger))
+    response = client.get(f"/api/slots/{slot['slot_id']}/candidates")
+    refused(response, 404, "not_found")
+    assert "candidates" not in response.json()
+    monkeypatch.setenv("SLOTAGENT_USER_ID", str(user_id))
 
     # 중복 방지 키: 같은 키·같은 요청 → 같은 실험, 같은 키·다른 요청 → 409, 다른 키 → 새 실험
     keyed = {**create, "idempotency_key": "thread-1:sha256:abc"}
@@ -109,6 +117,19 @@ def test_register_to_draft_over_http(agent_db_context, agent_request, monkeypatc
     made = backend.create_experiment(create, key)
     assert backend.create_experiment(create, key) == made not in {first["experiment_id"], other["experiment_id"]}
     assert conn.execute("SELECT count(*) FROM sa_create_keys WHERE user_id=%s", (user_id,)).fetchone()[0] == 3
+    candidate_url = f"/api/slots/{slot['slot_id']}/candidates"
+    keyed_candidate = {**candidate, "label": "Y", "idempotency_key": "approved-draft-1"}
+    created = client.post(candidate_url, json=keyed_candidate)
+    assert created.status_code == 200, created.text
+    assert client.post(candidate_url, json=keyed_candidate).json() == created.json()
+    refused(client.post(candidate_url, json={**keyed_candidate, "label": "Z"}), 409, "idempotency_conflict")
+    assert conn.execute(
+        "SELECT count(*) FROM sa_candidates WHERE slot_id = %s AND label IN ('Y', 'Z')", (slot["slot_id"],),
+    ).fetchone() == (1,)
+    monkeypatch.setenv("SLOTAGENT_USER_ID", str(stranger))
+    refused(client.post(candidate_url, json=keyed_candidate), 404, "not_found")
+    monkeypatch.setenv("SLOTAGENT_USER_ID", str(user_id))
+
     # DB 오류로 거절 → 시험 트랜잭션이 깨지므로 맨 끝에
     refused(client.post(f"/api/slots/{slot['slot_id']}/candidates", json=candidate), 409, "label_taken")
 

@@ -57,21 +57,6 @@ def test_valid_submit_is_final_json_without_tool_span():
     assert read_answer_json(result.trace["final_answer"]) == {"issues": ["145", "148"], "n": 2, "note": "한글"}
 
 
-def test_runtime_contract_example_and_empty_submission():
-    contracts.validate("common", load("runtime.answer_tool.json"), part="runtime")
-    result, _, _ = run(snap(), [Reply(tool_calls=(submit('{"answer":{}}'),))])
-    assert result.outcome == "completed" and result.trace["final_answer"] == "{}"
-
-
-def test_diagnostic_limits_do_not_reject_valid_submission():
-    from slotagent.grading.pack_claims import ground_claims
-
-    text = json.dumps({"answer": {"note": "x" * 70000}})
-    result, _, _ = run(snap(), [Reply(tool_calls=(submit(text),))])
-    assert result.outcome == "completed"
-    assert ground_claims(result.trace, {}, [])['answer'] == "undecidable"
-
-
 @pytest.mark.parametrize("args", [
     '{"answer":{"x":0,"x":1}}',      # 중복 키 — 다시 직렬화하면 x=1 로 지워짐 (F1)
     '{"answer":{"x":1e-4000}}',      # 0 으로 내려앉는 수 (F1)

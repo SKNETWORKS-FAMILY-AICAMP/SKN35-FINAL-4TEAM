@@ -2,7 +2,7 @@
 
 POST /api/agents                      에이전트 + 첫 버전 + 자리별 기준 후보 A
 POST /api/slots/{slot_id}/candidates  기준이 아닌 후보
-GET  /api/slots/{slot_id}/candidates  이 자리의 후보 목록 (오케스트레이터 후보 고르기)
+GET  /api/slots/{slot_id}/candidates  내 자리의 후보 목록 (오케스트레이터 후보 고르기)
 POST /api/experiments                 실험 초안 (plan-proposal 응답 값 + proposal 출처, idempotency_key 선택)
 
 로그인이 정해지기 전이라 만든 사람은 SLOTAGENT_USER_ID (MCP 서버와 같은 값). 없으면 501.
@@ -16,6 +16,7 @@ from fastapi import APIRouter, Body, Path, Request
 from slotagent.common import contracts
 from slotagent.common.checks import CheckError
 from slotagent.common.hashing import canonical_hash
+from slotagent.engine.advance import final_analysis_id
 from slotagent.intake import service
 
 router = APIRouter(prefix="/api")
@@ -47,24 +48,51 @@ def register_agent_route(request: Request, body: Annotated[dict, Body()]):
 @router.post("/slots/{slot_id}/candidates")
 def register_candidate_route(request: Request, slot_id: Id, body: Annotated[dict, Body()]):
     req = _checked(body, "register_candidate_request")
+    key = req.get("idempotency_key")
     with request.app.state.connect() as conn:
-        # 계약에 응답 모양이 없어 저장한 ID 만 돌려줌
-        return {"candidate_id": service.register_candidate(conn, slot_id, req)}
+        candidate_id = (
+            service.register_candidate(conn, slot_id, req)
+            if key is None else _register_candidate_once(conn, slot_id, req, key, _user())
+        )
+    return {"candidate_id": candidate_id}
+
+
+def _register_candidate_once(conn, slot_id: int, req: dict, key: str, user: int) -> int:
+    payload = {name: value for name, value in req.items() if name != "idempotency_key"}
+    request_hash = canonical_hash({"slot_id": slot_id, "request": payload})
+    with conn.transaction():
+        owned = conn.execute(
+            """SELECT 1 FROM sa_slots s JOIN sa_agent_versions v USING (agent_version_id)
+               JOIN sa_agents a USING (agent_id) WHERE s.slot_id = %s AND a.owner_id = %s""",
+            (slot_id, user),
+        ).fetchone()
+        if owned is None:
+            raise CheckError("not_found", ["슬롯이 없습니다."])
+        conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, %s))", ("candidate:" + key, user))
+        row = conn.execute(
+            """SELECT candidate_id, request_hash FROM sa_candidate_create_keys
+                WHERE user_id = %s AND create_key = %s""",
+            (user, key),
+        ).fetchone()
+        if row is not None:
+            if row[1] != request_hash:
+                raise CheckError("idempotency_conflict", ["같은 키로 다른 요청을 보냈습니다."])
+            return row[0]
+        candidate_id = service.register_candidate(conn, slot_id, payload)
+        conn.execute(
+            """INSERT INTO sa_candidate_create_keys (user_id, create_key, candidate_id, request_hash)
+               VALUES (%s, %s, %s, %s)""",
+            (user, key, candidate_id, request_hash),
+        )
+        return candidate_id
 
 
 @router.get("/slots/{slot_id}/candidates")
 def list_candidates_route(request: Request, slot_id: Id):
+    user = _user()
     with request.app.state.connect() as conn:
-        if conn.execute("SELECT 1 FROM sa_slots WHERE slot_id = %s", (slot_id,)).fetchone() is None:
-            raise CheckError("not_found", ["존재하지 않는 Slot입니다."])
-        rows = conn.execute(
-            """SELECT candidate_id, label, name, component_kind, is_baseline, spec_hash
-               FROM sa_candidates WHERE slot_id = %s ORDER BY candidate_id""",
-            (slot_id,),
-        ).fetchall()
-    keys = ("candidate_id", "label", "name", "component_kind", "is_baseline", "spec_hash")
-    return contracts.validate("api", {"slot_id": slot_id, "candidates": [dict(zip(keys, r, strict=True)) for r in rows]},
-                              part="list_candidates_response")
+        # 남의 슬롯과 없는 슬롯은 같은 404 (④ 함수)
+        return contracts.validate("api", service.list_candidates(conn, slot_id, user), part="list_candidates_response")
 
 
 @router.post("/experiments")
@@ -101,3 +129,21 @@ def _create_once(conn, req: dict, key: str, user: int) -> tuple[int, str]:
             (user, key, experiment_id, request_hash),
         )
     return experiment_id, "draft"
+
+
+@router.get("/reports/{report_id}")
+def read_report(request: Request, report_id: Id):
+    user_id = _user()
+    with request.app.state.connect() as conn:
+        row = conn.execute(
+            """SELECT r.experiment_id, r.analysis_id, r.content
+                 FROM sa_reports r JOIN sa_experiments e USING (experiment_id)
+                WHERE r.report_id = %s AND e.created_by = %s AND e.status = 'done'""",
+            (report_id, user_id),
+        ).fetchone()
+        if row is None or final_analysis_id(conn, row[0]) != row[1]:
+            raise CheckError("not_found", ["최종 리포트를 찾을 수 없습니다."])
+    return contracts.validate(
+        "api", {"report_id": report_id, "experiment_id": row[0], "content": row[2]},
+        part="report_response",
+    )

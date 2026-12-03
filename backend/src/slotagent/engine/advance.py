@@ -255,6 +255,32 @@ def resume_failed_grading(conn, grading_run_id: int) -> bool:
             job) is not None
 
 
+def resume_failed_analysis(conn, grading_run_id: int) -> bool:
+    """사람이 원인을 고친 뒤 failed 로 끝난 analyze 작업을 다시 넣습니다. 이미 분석이 있으면 False."""
+    with queue.transaction(conn):
+        exists = _one(
+            conn,
+            "SELECT grading_run_id FROM sa_grading_runs WHERE grading_run_id=%s FOR UPDATE",
+            grading_run_id,
+        )
+        if exists is None:
+            raise ValueError("채점 실행이 없습니다.")
+
+        if _one(
+            conn,
+            "SELECT analysis_id FROM sa_analyses WHERE grading_run_id=%s LIMIT 1",
+            grading_run_id,
+        ) is not None:
+            return False
+
+        job = _event_job(conn, "analyze", "grading_run_id", grading_run_id)
+        return job is not None and _one(
+            conn,
+            "UPDATE sa_jobs SET status='queued', attempts=0, updated_at=now() WHERE job_id=%s AND status='failed' RETURNING job_id",
+            job,
+        ) is not None
+
+
 def _event_job(conn, kind: str, field: str, event_id: int) -> int | None:
     """호출자는 대응하는 부모 행을 같은 트랜잭션에서 잠근 뒤 조회합니다."""
     return _one(conn, """SELECT job_id FROM sa_jobs WHERE kind=%s AND payload->>%s=%s
@@ -278,7 +304,7 @@ def on_analysis_done(conn, analysis_id: int) -> None:
         enqueue(conn, {"schema_version": 1, "kind": "report", "analysis_id": analysis_id, "report_kinds": list(REPORT_KINDS)})
 
 
-REPORT_KINDS = ("one_pager", "detail")
+REPORT_KINDS = ("unified",)
 
 
 def completion_blockers(conn, experiment_id: int) -> list[str]:
@@ -326,16 +352,17 @@ def complete_analysis_ids(conn, experiment_id: int) -> list[int]:
 
 
 def final_analysis_id(conn, experiment_id: int) -> int | None:
-    """결과 설명의 근거: 최종 분석 중 리포트 두 종류가 다 있는 것의 가장 큰 번호. 없으면 None.
+    """결과 설명의 근거: 최종 분석 중 통합 리포트 또는 기존 리포트 두 건이 있는 가장 큰 번호. 없으면 None.
     status 의 latest_analysis_id(= max, 중간 분석일 수 있음)와 다름. 게이트도 이 함수로 판단해 기준이 하나."""
     analyses = complete_analysis_ids(conn, experiment_id)
     if not analyses:
         return None
     row = conn.execute(
         """SELECT max(analysis_id) FROM (
-             SELECT analysis_id FROM sa_reports WHERE experiment_id=%s AND analysis_id=ANY(%s) AND kind=ANY(%s)
-             GROUP BY analysis_id HAVING count(DISTINCT kind)=%s) ready""",
-        (experiment_id, analyses, list(REPORT_KINDS), len(REPORT_KINDS)),
+             SELECT analysis_id FROM sa_reports WHERE experiment_id=%s AND analysis_id=ANY(%s)
+             GROUP BY analysis_id
+             HAVING bool_or(kind='unified') OR count(*) FILTER (WHERE kind IN ('one_pager', 'detail'))=2) ready""",
+        (experiment_id, analyses),
     ).fetchone()
     return row[0]
 

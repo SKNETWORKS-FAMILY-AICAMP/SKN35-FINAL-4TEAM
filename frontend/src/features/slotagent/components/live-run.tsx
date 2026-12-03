@@ -2,16 +2,32 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import type { StatusResponse } from "@/types/contracts";
-import { getStatus, runExperiment, stopExperiment } from "../api";
+import type { ReportResponse, StatusResponse } from "@/types/contracts";
+import { getFinalReport, getStatus, runExperiment, stopExperiment } from "../api";
 
 const LABELS = { pending: "대기", running: "실행 중", finished: "끝남", error: "오류", cancelled: "취소" } as const;
+const VERDICT = { adopt: "채택", conditional: "조건부 채택", hold: "판단 보류", reject: "기각" } as const;
 const ACTIVE = new Set(["locked", "running"]);
 
 // 실제 실험 진행 화면. 시작(run)은 같은 요청을 두 번 보내도 한 번만 잠기므로 화면을 다시 열어도 안전합니다.
 export function LiveRun({ experimentId, onBack }: { experimentId: number; onBack: () => void }) {
   const [status, setStatus] = useState<StatusResponse | null>(null);
   const [error, setError] = useState("");
+  const [report, setReport] = useState<ReportResponse | null>(null);
+  const [reportError, setReportError] = useState("");
+  const [retry, setRetry] = useState(0);
+  const [botOpen, setBotOpen] = useState(false);
+  const completed = status?.experiment_id === experimentId && status.status === "done";
+  const content = report?.experiment_id === experimentId ? report.content : null;
+
+  useEffect(() => {
+    if (!completed) return;
+    let alive = true;
+    getFinalReport(experimentId)
+      .then((result) => { if (alive) setReport(result); })
+      .catch((err: Error) => { if (alive) setReportError(err.message); });
+    return () => { alive = false; };
+  }, [completed, experimentId, retry]);
 
   useEffect(() => {
     let alive = true;
@@ -52,6 +68,25 @@ export function LiveRun({ experimentId, onBack }: { experimentId: number; onBack
         <div className="run-stat"><p>채점 · 분석</p><strong>{status?.latest_grading_run_id ? "채점 시작" : "대기"}</strong><small>{status?.latest_analysis_id ? `분석 #${status.latest_analysis_id}` : "분석 결과 없음"}</small></div>
       </aside>
     </div>
+    {completed && <section className="card mt-4" aria-labelledby="live-report-title">
+      <h2 id="live-report-title">실험 결과</h2>
+      {content ? <>
+        <p>{VERDICT[content.verdict]} · {content.caveats.grader_validated ? "채점 검증 완료" : "채점 검증 전"}</p>
+        <p>{content.headline}</p>
+        <ul>{content.evidence.map((entry, index) => <li key={index}>{String(entry.text)}</li>)}</ul>
+        <Button variant="outline" className="mt-4" aria-expanded={botOpen} onClick={() => setBotOpen(!botOpen)}>
+          SlotBot에서 결과 보기
+        </Button>
+        {botOpen && <section className="mt-4" aria-label="SlotBot 실험 결과" aria-live="polite">
+          <h3>SlotBot · 실험 #{experimentId} 결과</h3>
+          <p>{VERDICT[content.verdict]} · {content.caveats.grader_validated ? "채점 검증 완료" : "채점 검증 전"}</p>
+          <ul>{content.evidence.map((entry, index) => <li key={index}>{String(entry.text)}</li>)}</ul>
+        </section>}
+      </> : reportError ? <>
+        <p role="alert">{reportError}</p>
+        <Button variant="outline" onClick={() => { setReportError(""); setRetry(retry + 1); }}>리포트 다시 불러오기</Button>
+      </> : <p role="status">리포트를 불러오는 중이에요.</p>}
+    </section>}
     <div className="page-actions"><Button variant="outline" onClick={onBack}>설정으로</Button><Button variant="outline" onClick={stop} disabled={!status || !ACTIVE.has(status.status)}>실험 멈추기</Button></div>
   </>;
 }

@@ -58,20 +58,20 @@ def test_get_results_returns_stored_values(experiment):
     assert out["status"]["latest_analysis_id"] == an
     (c,) = out["analysis"]["comparisons"]
     assert (c["metric"], float(c["diff"]), float(c["p_value"]), c["verdict"]) == ("success_rate", 0.125, 0.21, "reject")
-    assert sorted(r["kind"] for r in out["reports"]) == ["detail", "one_pager"]
+    assert sorted(r["kind"] for r in out["reports"]) == ["unified"]
     rep = server.call(conn, "write_report", {"report_id": out["reports"][0]["report_id"]})
     assert (rep["experiment_id"], rep["audience"], rep["content"]) == (exp, "manager", {})
 
 
 def test_done_experiment_reads_final_analysis_not_latest(experiment):
-    """끝난 실험에 리포트 없는 재채점 분석이 더 최신이어도 리포트 2종이 있는 최종 분석을 보여 줌."""
+    """끝난 실험에 리포트 없는 재채점 분석이 더 최신이어도 통합 리포트이 있는 최종 분석을 보여 줌."""
     conn, exp, an = finished(experiment)
     ids = experiment[1]
     assert advance.on_reports_done(conn, exp) == []
     newer = analysis(conn, ids, grading(conn, ids, regrade=True))
     out = server.call(conn, "get_results", {"experiment_id": exp})
     assert out["status"]["status"] == "done" and out["status"]["latest_analysis_id"] == newer > an
-    assert out["analysis"]["analysis_id"] == an and sorted(r["kind"] for r in out["reports"]) == ["detail", "one_pager"]
+    assert out["analysis"]["analysis_id"] == an and sorted(r["kind"] for r in out["reports"]) == ["unified"]
 
 
 @pytest.mark.parametrize(
