@@ -189,6 +189,29 @@ def test_draft_fixes_only_cause_tools(engine_db, failed_run, monkeypatch):
     assert sent["diagnosis"] == [{"tool": tool, "reasons": [{"code": "not_called", "count": 1}]}]
 
 
+def test_draft_warns_new_failed_condition_keys(engine_db, failed_run, monkeypatch):
+    """새 설명에 실패 조건 key 가 새로 나타나면 경고로 남김 (막지 않음). 원래 설명에 있던 key 는 경고 안 함."""
+    run_id, _ = failed_run
+    with psycopg.connect(engine_db, autocommit=True) as conn:
+        component = component_of(conn, run_id)
+        tool = component["tools"][0]["name"]
+        key = next(c["key"] for f in improve.failure_digest(conn, run_id, "A")["failures"]
+                   for c in f["failed_conditions"] if c["key"] and c["key"] not in component["tools"][0]["description"])
+        monkeypatch.setattr(improve.diagnose, "load_trials", lambda *_a, **_k: [
+            {"label": "A", "task": "T1", "rep": 0, "success": False, "deferred": [], "calls": []},
+            {"label": "B", "task": "T1", "rep": 0, "success": True, "deferred": [],
+             "calls": [{"name": tool, "error": False, "found": None}]}])
+        model = FakeModel([Reply(text=json.dumps({"descriptions": {tool: f"{key} 를 세어 답하세요."}}),
+                                 in_tokens=1, out_tokens=1)])
+        out = improve.draft_from_run(conn, model, grading_run_id=run_id, label="A", baseline="B",
+                                     provider="openai", model_name="m")
+    assert out["status"] == "draft" and out["leaked_keys"] == {tool: [key]}
+    assert "채점 규칙은 설명에 넣지 마라" in model.requests[0]["messages"][0]["content"]
+    assert improve.leaked_keys({"failures": [{"failed_conditions": [{"key": "status"}]}]},
+                               {"tools": [{"name": "t", "description": "status 를 돌려줌"}]},
+                               {"t": "status 와 목록"}) == {"t": []}
+
+
 def test_draft_with_only_non_cause_proposals_is_empty(engine_db, failed_run, monkeypatch):
     run_id, _ = failed_run
     with psycopg.connect(engine_db, autocommit=True) as conn:

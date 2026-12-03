@@ -32,7 +32,7 @@
   "analysis.extra_needed": { "templates": 28, "tasks": 84, "cost_krw": 650 },
   "report_content": [
     {
-      "schema_version": 1, "kind": "unified", "light": "yellow", "verdict": "hold",
+      "schema_version": 1, "kind": "unified", "verdict": "hold",
       "headline": "B는 배포 질문을 모두 맞혔지만, 이슈 질문은 도구를 빼서 못 풀었어요",
       "candidates": [
         { "label": "A", "name": "지금 구성 (MCP 조회 도구 4개)", "role": "baseline", "success": { "k": 4, "n": 6 }, "monthly_cost_krw": 5160, "latency_p50_sec": 4.1 },

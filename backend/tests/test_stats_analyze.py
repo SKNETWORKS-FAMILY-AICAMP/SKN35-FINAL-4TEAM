@@ -510,6 +510,10 @@ def test_final_analysis_builds_one_unified_report(experiment):
     assert "A 100.0%, B 100.0%" in evidence["text"]
     assert "1개 유형 중 1개 포함" in evidence["text"]
     assert "신뢰구간 산출 불가" in evidence["text"]
+    assert [(row["label"], row["k"], row["n"]) for row in content["detail"]["by_template"]] == [
+        ("A", 1, 1), ("B", 1, 1),
+    ]
+    assert content["detail"]["in_scope"]["common_templates"] == 1
     assert build(conn, analysis_id, "unified") == content
     assert conn.execute(
         "SELECT count(*) FROM sa_reports WHERE analysis_id = %s", (analysis_id,),

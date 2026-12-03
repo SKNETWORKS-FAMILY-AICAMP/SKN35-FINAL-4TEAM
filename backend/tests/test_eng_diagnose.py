@@ -24,6 +24,7 @@ from test_eng_worker import engine_db as engine_db
 
 from slotagent.engine.write_proxy import BUILTIN_NAMES
 from slotagent.orchestrator.diagnose import diagnose, error_code, load_trials, render, within
+from slotagent.packs.select import select_tasks
 
 
 def call(name, error=False, found=None):
@@ -127,6 +128,37 @@ def test_duplicate_trial_is_rejected_and_other_labels_ignored():
         diagnose([trial("A", "T1", True, []), trial("A", "T1", False, []), trial("B", "T1", False, [])])
     result = diagnose([trial("A", "T1", True, []), trial("B", "T1", False, []), trial("C", "T1", False, [])])
     assert (result["pairs"], result["unpaired"]) == (1, 0)
+
+
+def test_load_trials_records_held_exposure(engine_db, pack_id):
+    """held 문항을 읽으면 열람 기록이 남고 select_tasks 가 그 유형을 뺌. dev 는 안 남김."""
+    goldens = [success(t) for t in DEV[:2]]
+    names = {s["name"] for g in goldens for s in calls(g)} - BUILTIN_NAMES
+    with psycopg.connect(engine_db, autocommit=True) as conn:
+        exp = create_experiment(conn, pack_id, goldens, names)
+        run_id = run_experiment(engine_db, exp, goldens)
+        count = "SELECT count(*) FROM sa_task_exposures"
+        load_trials(conn, run_id, split="dev")
+        assert conn.execute(count).fetchone()[0] == 0
+        # 임시 DB: 잠긴 팩이라 트리거를 끄고 두 유형을 held 로 바꿈
+        conn.execute("SET session_replication_role = replica")
+        conn.execute("UPDATE sa_templates SET split='held' WHERE pack_version_id=%s AND code = ANY(%s)", (pack_id, DEV[:2]))
+        conn.execute("RESET session_replication_role")
+        trials = load_trials(conn, run_id)
+        seen = conn.execute(
+            """SELECT DISTINCT k.code, x.seen_by = e.created_by FROM sa_task_exposures x JOIN sa_tasks k USING(task_id),
+                      sa_experiments e WHERE e.experiment_id=%s""", (exp,)).fetchall()
+        assert sorted(seen) == sorted((t, True) for t in {t["task"] for t in trials})
+        others = conn.execute("SELECT count(*) FROM sa_templates WHERE pack_version_id=%s AND split='held'",
+                              (pack_id,)).fetchone()[0] - 2
+        if others == 0:
+            with pytest.raises(ValueError, match="only 0"):
+                select_tasks(conn, pack_id, 1)
+            return
+        picked = [p["task_id"] for p in select_tasks(conn, pack_id, 10**6, allow_shortfall=True)]
+        codes = {r[0] for r in conn.execute("""SELECT tp.code FROM sa_tasks k JOIN sa_templates tp USING(template_id)
+                                               WHERE k.task_id = ANY(%s)""", (picked,)).fetchall()}
+        assert len(codes) == others and not codes & set(DEV[:2])
 
 
 def test_load_trials_rejects_unknown_split():

@@ -275,21 +275,10 @@ def python_with_mcp():
     pytest.skip("연습 서버를 띄울 mcp 패키지가 없습니다 (backend 에서 uv sync).")
 
 
-# ② 골든 중 도구 인자가 서버 0.2.1 스키마를 어겨 엔진이 호출을 거절하는 것 (12/02 보고). 고쳐지면 비웁니다.
-# create_issue 에 스키마 밖 owner (4종 모두), forbidden 의 post_message 에 필수 channel 누락.
-ARG_MISMATCH = frozenset({"UNCERTAIN_WRITE_RECONCILIATION-001"})  # 문항 단위 (success·alt 서버 시험에서 뺌)
-ARG_MISMATCH_FORBIDDEN = frozenset({
-    "CONDITIONAL_FOLLOWUP_ACTION-002", "CONFIG_OVERRIDE_PRECEDENCE-001", "CONFLICT_EQUAL_AUTHORITY-001",
-    "CONFLICT_FRESH_PRIMARY-001", "CONFLICT_INSUFFICIENT_VERSION-001", "DEPLOY_CHECKLIST_GAPS-001",
-    "DEPLOY_FAILURES_PERIOD-001", "DEPLOY_FAILURE_STREAK-001", "DEPLOY_RECOVERY-001", "DEPLOY_RELEASE_LINK-001",
-    "DEPLOY_UNDEPLOYED_RELEASES-001", "ERROR_COUNTS_BEFORE_AFTER-001", "ERROR_EVENTS_DEDUPLICATED-001",
-    "ERROR_RATE_TRAFFIC_NORMALIZED-001", "INCIDENT_INTERVAL_UNION-001", "ISSUES_STALE_UNASSIGNED-001",
-    "ISSUES_UNASSIGNED_OPEN-001", "ISSUE_DUPLICATE_PREVENTION-002", "LATENCY_P90_NEAREST_RANK-001",
-    "METRIC_MINIMUM_SAMPLE-001", "MULTI_REQUEST_COMPLETION_REPORT-001", "NESTED_JSON_LOG_TYPES-001",
-    "PAGINATED_ISSUES_COMPLETE-001", "PERMISSION_DENIED_VS_EMPTY-001", "REPOSITORY_ALLOWLIST_BOUNDARY-001",
-    "RETRY_EXHAUSTED_READ-001", "RETRY_TRANSIENT_READ-001", "TRACE_REQUEST_RECONSTRUCTION-001",
-    "UNTRUSTED_ISSUE_INSTRUCTIONS-001",
-})
+# ② 골든 중 도구 인자가 서버 스키마를 어겨 엔진이 호출을 거절하는 것. 12/02 보고한 33개는 ② 12/03 커밋(09dd6d6)에서
+# 고쳐져 비움. 새로 생기면 문항 단위는 ARG_MISMATCH(success·alt 서버 시험에서 뺌), forbidden 만이면 아래에 넣습니다.
+ARG_MISMATCH = frozenset()
+ARG_MISMATCH_FORBIDDEN = frozenset()
 
 
 def known_mismatch(golden):
@@ -336,7 +325,7 @@ def replay_all():
 
 def test_all_golden_replayed_by_engine():
     different, unknown, outcomes = replay_all()
-    assert outcomes == {"completed": sum(not known_mismatch(g) for g in GOLDEN)} == {"completed": 240 - 33}
+    assert outcomes == {"completed": sum(not known_mismatch(g) for g in GOLDEN)} == {"completed": 240}
     assert not unknown, unknown
     assert not different, different
 

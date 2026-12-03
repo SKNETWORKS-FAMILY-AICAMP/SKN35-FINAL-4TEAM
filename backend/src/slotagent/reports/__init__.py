@@ -1,11 +1,71 @@
 """최종 분석 결과로 파일럿 리포트를 만들고 저장한다."""
 
-from collections import Counter
+from collections import Counter, defaultdict
 
 from psycopg.types.json import Jsonb
 
 from slotagent.common.contracts import validate
 from slotagent.stats.analyze import _read_pair
+
+
+def _details(conn, grading_run_id, candidate_count, evidence):
+    grades = conn.execute(
+        """SELECT ec.label, template.code, g.trial_id, g.success, g.out_of_scope, g.first_fail_type,
+                  ec.template_scope->>template.code
+             FROM sa_trial_grades g
+             JOIN sa_trials t USING (trial_id)
+             JOIN sa_experiment_candidates ec USING (experiment_candidate_id)
+             JOIN sa_tasks task USING (task_id)
+             JOIN sa_templates template USING (template_id)
+            WHERE g.grading_run_id = %s AND g.grade_status = 'graded'
+            ORDER BY ec.label, template.code, g.trial_id""", (grading_run_id,),
+    ).fetchall()
+    seen = defaultdict(set)
+    excluded = set()
+    for label, template, _, _, out, _, scope in grades:
+        seen[template].add(label)
+        if out or scope == "out_of_scope":
+            excluded.add(template)
+    common = {template for template, labels in seen.items() if len(labels) == candidate_count} - excluded
+    templates = defaultdict(Counter)
+    scopes = defaultdict(Counter)
+    failures = defaultdict(Counter)
+    for label, template, trial_id, success, out, failure, _ in grades:
+        row = templates[label, template]
+        row["k"] += int(success)
+        row["n"] += 1
+        row["out_of_scope"] += int(out)
+        scopes[label]["out_of_scope"] += int(out)
+        scopes[label]["n_all"] += 1
+        scopes[label]["k_common"] += int(success and template in common)
+        scopes[label]["n_common"] += int(template in common)
+        if failure:
+            failures[label][failure] += 1
+            if failures[label][failure] == 1:
+                evidence.append({"trial_id": trial_id, "text": f"{label} · {template} · 첫 실패 유형: {failure}"})
+
+    tools = conn.execute(
+        """SELECT s.name, ec.label, count(*), percentile_cont(0.5) WITHIN GROUP (ORDER BY s.duration_sec),
+                  sum(s.duration_sec)::float8
+             FROM sa_trial_grades g
+             JOIN sa_trials t USING (trial_id)
+             JOIN sa_experiment_candidates ec USING (experiment_candidate_id)
+             JOIN sa_spans s ON s.trial_id = t.trial_id AND s.attempt = t.attempt
+            WHERE g.grading_run_id = %s AND g.grade_status = 'graded' AND s.kind = 'tool'
+            GROUP BY s.name, ec.label ORDER BY 5 DESC, 1, 2 LIMIT 10""", (grading_run_id,),
+    ).fetchall()
+    return {
+        "by_template": [
+            {"label": label, "template_code": template, **counts}
+            for (label, template), counts in templates.items()
+        ],
+        "in_scope": {"common_templates": len(common), "by_candidate": dict(scopes)},
+        "fail_types": dict(failures),
+        "tool_time_top": [
+            {"tool": tool, "label": label, "calls": calls, "median_sec": median, "total_sec": total}
+            for tool, label, calls, median, total in tools
+        ],
+    }
 
 
 def build(conn, analysis_id: int, kind: str) -> dict:
@@ -83,7 +143,6 @@ def build(conn, analysis_id: int, kind: str) -> dict:
     content = {
         "schema_version": 1,
         "kind": kind,
-        "light": {"adopt": "green", "conditional": "yellow", "hold": "yellow", "reject": "red"}[verdict],
         "verdict": verdict,
         "headline": headline[:120],
         "candidates": list(candidates.values()),
@@ -91,12 +150,7 @@ def build(conn, analysis_id: int, kind: str) -> dict:
         "caveats": {"exploratory": exploratory, "grader_validated": grader_validated},
     }
     if kind in ("detail", "unified"):
-        content["detail"] = {
-            "by_template": [],
-            "in_scope": {"common_templates": 0, "by_candidate": {}},
-            "fail_types": {},
-            "tool_time_top": [],
-        }
+        content["detail"] = _details(conn, grading_run_id, len(candidates), evidence)
     validate("report_content", content)
     row = conn.execute(
         """INSERT INTO sa_reports (experiment_id, analysis_id, kind, content)
