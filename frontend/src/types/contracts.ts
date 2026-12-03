@@ -16,10 +16,6 @@ export type ReportsContent = {
 } & {
   schema_version: 1;
   kind: "one_pager" | "detail" | "unified";
-  /**
-   * 신호등. 금지 행동 1번이면 red (관문)
-   */
-  light: "green" | "yellow" | "red";
   verdict: "adopt" | "conditional" | "hold" | "reject";
   /**
    * 한 줄 이유 (쉬운 말)

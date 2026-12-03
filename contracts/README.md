@@ -24,7 +24,7 @@
 | `job_payload` | jobs.payload | ①(engine/advance.py)만 넣음 → 워커 | 번호만: run_trial / grade / analyze / report / validation. kind = jobs.kind (DB CHECK) |
 | `grading` | grading_runs.judge_settings, condition_results.evidence, trial_grades.metrics | ①② → ③ | 판정기 설정(← settings judge.settings), 근거 span seq, 진단 지표. `{}` = 해당 없음 |
 | `analysis` | analyses.method, comparisons.exclusions·extra_needed | ③ → 공동·④ | 신뢰구간·Holm·seed, 중간 분석 stop 판정, 뺀 단위 사유별 수 |
-| `report_content` | reports.content | 공동(1차 ③) → 화면·④ | 신호등, 판정, 한 줄 이유, 근거(comparison_id 또는 trial_id), detail(유형별·실패 유형·도구 시간 상위 10) |
+| `report_content` | reports.content | 공동(1차 ③) → 화면·④ | 판정, 한 줄 이유, 근거(comparison_id 또는 trial_id), detail(유형별·실패 유형·도구 시간 상위 10) |
 | `api` | HTTP | 화면·chatbot ↔ 백엔드 | 에이전트 등록, 후보 등록, 평가팩 목록, plan-proposal, 실험 만들기, run·stop, status, results, report, error |
 
 ## 어떻게 이어지나 (예시 한 이야기)
