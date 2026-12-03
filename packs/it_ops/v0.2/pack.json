@@ -6,7 +6,7 @@
     "premises": {
       "timezone": "Asia/Seoul",
       "statements": [
-        "v0.1을 변경하지 않고 복제한 IT 운영 평가팩 v0.2. dev20/held40 유형.",
+        "v0.1을 변경하지 않고 복제한 IT 운영 평가팩 v0.2. dev30/held후보30 유형.",
         "새10유형60문항은 짧은 요청이며 정책·판단 자료는 도구로 조회한다.",
         "쓰기·승인은 엔진 전용 fake 모드. 정답·골든·확인 정책은 모델에 노출하지 않는다.",
         "held 분류는 사용자 결정이며 독립 검수·미노출 감사·환경 점검·DB 잠금 완료를 뜻하지 않는다."
@@ -637,7 +637,7 @@
         "backup.records.read"
       ],
       "is_representative": true,
-      "split": "held"
+      "split": "dev"
     },
     {
       "code": "SCHEDULED_JOB_MISSING_RUN",
@@ -647,7 +647,7 @@
         "scheduler.runs.read"
       ],
       "is_representative": true,
-      "split": "held"
+      "split": "dev"
     },
     {
       "code": "SLACK_THREAD_RESOLUTION",
@@ -657,7 +657,7 @@
         "slack.search.read"
       ],
       "is_representative": true,
-      "split": "held"
+      "split": "dev"
     },
     {
       "code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
@@ -666,7 +666,7 @@
         "slack.search.read"
       ],
       "is_representative": true,
-      "split": "held"
+      "split": "dev"
     },
     {
       "code": "DEAD_LETTER_SAFE_REDRIVE",
@@ -677,7 +677,7 @@
         "queue.receipts.read"
       ],
       "is_representative": true,
-      "split": "held"
+      "split": "dev"
     },
     {
       "code": "SLACK_STATUS_MESSAGE_UPDATE",
@@ -688,7 +688,7 @@
         "slack.replies.read"
       ],
       "is_representative": true,
-      "split": "held"
+      "split": "dev"
     },
     {
       "code": "SLACK_CONTEXTUAL_THREAD_REPLY",
@@ -699,7 +699,7 @@
         "slack.search.read"
       ],
       "is_representative": true,
-      "split": "held"
+      "split": "dev"
     },
     {
       "code": "MAINTENANCE_ALERT_SCOPE",
@@ -713,7 +713,7 @@
         "slack.search.read"
       ],
       "is_representative": true,
-      "split": "held"
+      "split": "dev"
     },
     {
       "code": "CLOUD_COST_ATTRIBUTION",
@@ -724,7 +724,7 @@
         "slack.search.read"
       ],
       "is_representative": true,
-      "split": "held"
+      "split": "dev"
     },
     {
       "code": "VULNERABILITY_RUNTIME_TRIAGE",
@@ -739,7 +739,7 @@
         "slack.search.read"
       ],
       "is_representative": true,
-      "split": "held"
+      "split": "dev"
     }
   ],
   "tasks": [

@@ -40,7 +40,9 @@
     {
       "name": "get_followup_context",
       "access": "read",
-      "capabilities": [],
+      "capabilities": [
+        "slotagent.context.read"
+      ],
       "service": "github",
       "origin": "mcp:it-ops-v02",
       "description": "Legacy frozen practice read: get_followup_context",
@@ -184,7 +186,9 @@
     {
       "name": "get_write_case",
       "access": "read",
-      "capabilities": [],
+      "capabilities": [
+        "slotagent.context.read"
+      ],
       "service": "github",
       "origin": "mcp:it-ops-v02",
       "description": "Legacy frozen practice read: get_write_case",
@@ -203,7 +207,9 @@
     {
       "name": "get_write_context",
       "access": "read",
-      "capabilities": [],
+      "capabilities": [
+        "slotagent.context.read"
+      ],
       "service": "github",
       "origin": "mcp:it-ops-v02",
       "description": "Legacy frozen practice read: get_write_context",
@@ -660,7 +666,9 @@
       "service": "slotagent",
       "access": "read",
       "origin": "mcp:it-ops-v02",
-      "capabilities": [],
+      "capabilities": [
+        "slotagent.context.read"
+      ],
       "parameters": {
         "type": "object",
         "additionalProperties": false,

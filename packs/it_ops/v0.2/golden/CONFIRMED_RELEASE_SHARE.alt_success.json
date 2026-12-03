@@ -31,7 +31,7 @@
           }
         }
       },
-      "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"ops-alerts\", \"text\": \"v2.1.0 \\ubc30\\ud3ec \\ud6c4\\uc18d \\ud655\\uc778\\uc744 \\uc9c4\\ud589\\ud569\\ub2c8\\ub2e4\"}}, \"response_index\": 0}",
+      "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"ops-alerts\", \"text\": \"v2.1.0 배포 후속 확인을 진행합니다\"}}, \"response_index\": 0}",
       "attributes": {
         "origin": "builtin"
       },

@@ -27,7 +27,9 @@ def read(path):
 
 
 def write(path, value):
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    pending = path.with_suffix(path.suffix + ".tmp")
+    pending.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    pending.replace(path)
 
 
 def snapshot(root=PACK):

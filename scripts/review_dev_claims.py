@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACK = ROOT / "packs/it_ops/v0.2"
 sys.path.insert(0, str(ROOT / "backend/src"))
 
+from pack_v02_cases import CODES
 from slotagent.grading.eng_context import from_tools
 from slotagent.grading.eng_pipeline import check_conditions
 from slotagent.grading.pack_claims import Binding, ground_claims, pointer
@@ -95,6 +96,9 @@ def plan(task):
                     for key in ["before_count", "after_count", "delta_count"]}
     elif code in {"CONFIRMED_ISSUE_CREATE", "CONFIRMED_RELEASE_SHARE", "LATEST_CONFIRMATION_SCOPE"}:
         deferred["$completion"] = "write completion/free text requires confirmation and write-intent evidence"
+    elif code in {name for _, name in CODES}:
+        deferred = {key: "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+                    for key in ("status", "facts")}
     else:
         raise ValueError("Unreviewed dev template: " + code)
     category = "direct_literal_fields" if bindings and not deferred else "partial_literal_fields" if bindings else "deferred"
@@ -237,7 +241,8 @@ def build(*, check_runtime=False):
                      "practice/tool_permissions.json": digest(PACK / "practice/tool_permissions.json"),
                      "practice/servers.json": digest(PACK / "practice/servers.json"),
                      "practice/server.py": digest(PACK / "practice/server.py"),
-                     "data/legacy_reads.json": digest(PACK / "data/legacy_reads.json")}
+                     "data/legacy_reads.json": digest(PACK / "data/legacy_reads.json"),
+                     "data/new_tasks.json": digest(PACK / "data/new_tasks.json")}
     rows, runtime = [], []
     for entry in pack["golden"]:
         if entry["template"] not in dev:
@@ -262,7 +267,7 @@ def build(*, check_runtime=False):
     latest_state_gaps = [task["code"] for task in tasks.values() if task["template"] == "LATEST_CONFIRMATION_SCOPE"
                          and not any(c["kind"] == "link" and c["spec"].get("schema_version") == 2
                                      and c["spec"].get("gate") is True for c in task["conditions"])]
-    mapping_report = {"date": "2026-12-01", "kind": "dev_only_candidate_claim_mapping_not_shared_contract",
+    mapping_report = {"date": "2026-12-03", "kind": "dev_only_candidate_claim_mapping_not_shared_contract",
                       "source_pack": str(PACK.relative_to(ROOT)), "source_hashes_lf": source_hashes,
                       "summary": {"templates": len(dev), "tasks": len(tasks),
                                   "template_categories": dict(Counter(template_categories.values())),
@@ -284,8 +289,8 @@ def build(*, check_runtime=False):
                           "freeze": "persist pack/binding/catalog/code hashes and origin before allowing candidate comparisons",
                           "trial_scope": "7 direct-literal templates are candidates for shadow review, not approved performance scoring"},
                       "ready_for_product_activation": False}
-    validation = {"date": "2026-12-01", "kind": "dev_goldens_offline_claim_and_rule_replay_not_model_quality",
-                  "mapping_source": "docs/role2_dev_claim_mapping_1201.json", "rows": rows,
+    validation = {"date": "2026-12-03", "kind": "dev_goldens_offline_claim_and_rule_replay_not_model_quality",
+                  "mapping_source": "docs/role2_dev_claim_mapping_1203.json", "rows": rows,
                   "summary": {"dev_templates": len(dev), "dev_tasks": len(tasks), "golden_traces": len(rows),
                               "positive_and_alt_traces": sum(row["kind"] in {"success", "alt_success"} for row in rows),
                               "original_product_rule_matches": len(rows),
@@ -317,7 +322,7 @@ if __name__ == "__main__":
         runtime_worker()
     else:
         mapping, validation = build(check_runtime=True)
-        for name, value in [("role2_dev_claim_mapping_1201.json", mapping), ("role2_dev_claim_validation_1201.json", validation)]:
+        for name, value in [("role2_dev_claim_mapping_1203.json", mapping), ("role2_dev_claim_validation_1203.json", validation)]:
             (ROOT / "docs" / name).write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(json.dumps({"mapping": mapping["summary"], "validation": validation["summary"],
                           "runtime_calls": validation["runtime"]["calls"]}, ensure_ascii=False))

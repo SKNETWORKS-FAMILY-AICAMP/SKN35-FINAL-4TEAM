@@ -38,7 +38,7 @@ def setting_at(conn, key: str, as_of: datetime, scope: str = "global", scope_ref
 
 def propose(conn, req: Mapping[str, Any], *, as_of: datetime | None = None, sample_size=None) -> dict:
     """api.plan_proposal_request → api.plan_proposal_response (as_of 포함, plan 에 proposal 칸 없음).
-    ③ sample_size 가 구현 전이면 미열람 held 유형으로 파일럿 계획을 만들고 warnings 에 표시함."""
+    ③ sample_size 가 구현 전이면 요청 split의 파일럿 계획을 만들고 warnings 에 표시함."""
     from slotagent.packs.select import select_tasks
     from slotagent.stats import analyze
 
@@ -68,9 +68,10 @@ def propose(conn, req: Mapping[str, Any], *, as_of: datetime | None = None, samp
     else:
         pilot = False
     n_templates = PILOT_TEMPLATE_LIMIT if pilot else size["n_templates"]
+    split = req.get("split", "held")
     try:
         tasks = select_tasks(
-            conn, req["pack_version_id"], n_templates, split="held" if pilot else req.get("split", "held"),
+            conn, req["pack_version_id"], n_templates, split=split,
             as_of=as_of, seed=canonical_hash(req) if pilot else None, allow_shortfall=pilot,
         )
     except ValueError as exc:
@@ -85,7 +86,8 @@ def propose(conn, req: Mapping[str, Any], *, as_of: datetime | None = None, samp
                 "n_templates": n_templates, "n_tasks": len(tasks), "trials": len(req["candidate_ids"]) * len(tasks) * reps,
                 "as_of": as_of.isoformat()}
     if pilot:
-        response["warnings"] = ["검정력 계산을 적용하지 않은 파일럿 계획입니다. 미열람 held 문항 유형을 최대 15개 사용합니다."]
+        scope = "개발용 dev" if split == "dev" else "미열람 held"
+        response["warnings"] = [f"검정력 계산을 적용하지 않은 파일럿 계획입니다. {scope} 문항 유형을 최대 15개 사용합니다."]
     return response
 
 

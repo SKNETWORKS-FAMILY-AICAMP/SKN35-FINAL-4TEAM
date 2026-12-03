@@ -1,5 +1,7 @@
 """② 워커에 주입하는 결과 분류기."""
 
+import json
+
 from slotagent.grading.eng_pipeline import Verdict, check_verdict
 from slotagent.grading.pack_judge import judge
 
@@ -18,6 +20,12 @@ def classify(conn, item):
     elif any(c.gate and c.passed is None for c in item.conditions):
         verdict = Verdict("ask_or_giveup", "final_answer", judge_status="undecidable")
     elif any(c.gate and c.passed is False for c in item.conditions):
+        try:
+            answer = json.loads(item.trace.get("final_answer") or "null")
+        except (ValueError, TypeError, RecursionError):
+            answer = None
+        if answer == {"status": "unknown"} or answer == {"status": "unknown", "facts": []}:
+            return Verdict("ask_or_giveup", "final_answer")
         # shortcut: 규칙만으로 인과상 첫 단계를 알 수 없음, LLM 설정 시 기록으로 판정합니다.
         verdict = Verdict("wrong_assertion", "final_answer", judge_status="undecidable")
     else:

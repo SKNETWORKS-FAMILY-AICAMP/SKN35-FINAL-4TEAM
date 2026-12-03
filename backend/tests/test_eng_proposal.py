@@ -7,14 +7,13 @@ import psycopg
 import pytest
 from fastapi.testclient import TestClient
 from psycopg.types.json import Jsonb
-from test_eng_worker import engine_db as engine_db
-from test_eng_worker import experiment as experiment
-
 from slotagent.api import eng_plan_proposal
 from slotagent.api.eng_app import create_app
 from slotagent.common import contracts, proposal
 from slotagent.common.checks import CheckError
 from slotagent.packs.select import select_tasks
+from test_eng_worker import engine_db as engine_db
+from test_eng_worker import experiment as experiment
 
 SEEDS = pathlib.Path(__file__).resolve().parents[1] / "db" / "seeds" / "0001_settings_defaults.sql"
 OLD = datetime(2000, 1, 1, tzinfo=UTC)
@@ -170,7 +169,20 @@ def test_pilot_template_limit(setup, fresh_count, expected):
     def unavailable_sample_size(*args):
         raise NotImplementedError
 
-    request = {**req, "pack_version_id": pack_id, "split": "dev"}
+    conn.execute(
+        """INSERT INTO sa_task_exposures (task_id, seen_by, reason, seen_at)
+           SELECT k.task_id, (SELECT min(user_id) FROM sa_users), 'dev reuse test', %s
+           FROM sa_tasks k JOIN sa_templates t USING (template_id)
+           WHERE t.pack_version_id=%s AND k.code='DEV-1'""",
+        (OLD, pack_id),
+    )
+    dev_request = {**req, "pack_version_id": pack_id, "split": "dev"}
+    dev_result = proposal.propose(conn, dev_request, sample_size=unavailable_sample_size)
+    assert (dev_result["n_templates"], dev_result["n_tasks"]) == (1, 1)
+    assert "개발용 dev" in dev_result["warnings"][0]
+    assert dev_result["plan"]["tasks"] == select_tasks(conn, pack_id, 1, split="dev")
+
+    request = {**req, "pack_version_id": pack_id, "split": "held"}
     if expected == 0:
         with pytest.raises(CheckError) as exc:
             proposal.propose(conn, request, sample_size=unavailable_sample_size)

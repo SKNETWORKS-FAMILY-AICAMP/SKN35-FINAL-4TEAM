@@ -38,7 +38,7 @@ def tool(name, service, capability, fields=(), required=(), *, write=False):
 
 
 TOOLS = [
-    tool("get_policy", "slotagent", None),
+    tool("get_policy", "slotagent", "slotagent.context.read"),
     tool("list_backup_records", "backup", "backup.records.read", ("database",)),
     tool("list_scheduled_jobs", "scheduler", "scheduler.jobs.read"),
     tool("list_job_runs", "scheduler", "scheduler.runs.read", ("job_id",)),
@@ -156,7 +156,9 @@ class PracticeData:
             raise ValueError("Writes require engine proxy")
         if name == "get_policy":
             return copy.deepcopy(self.case["policy"])
-        table = self.case["tables"].get(name, {"items": []})
+        if name not in self.case["tables"]:
+            return {"ok": False, "error": "not_found"}
+        table = self.case["tables"][name]
         if table.get("ok") is False:
             return copy.deepcopy(table)
         if name == "slack_search":

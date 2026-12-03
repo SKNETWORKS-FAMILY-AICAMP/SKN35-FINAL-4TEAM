@@ -11,7 +11,6 @@ from types import SimpleNamespace
 
 import pytest
 from psycopg.pq import TransactionStatus
-
 from slotagent.common import contracts
 from slotagent.common.llm import Price, ProviderModel
 from slotagent.grading.eng_pipeline import ConditionResult, GradeItem
@@ -120,12 +119,12 @@ def test_counterexample_inputs_and_message_boundaries(case):
 
 
 @pytest.mark.parametrize("question", ["plan_steps"])
-def test_independent_binary_answer_example_has_valid_global_failure(question):
+def test_binary_question_does_not_request_global_classification(question):
     prompt = system_prompt(question)
-    example = json.loads(prompt.split("독립 필드 예시: ", 1)[1].split("\n출력 예시: ", 1)[0])
+    example = json.loads(prompt.split("출력 예시: ", 1)[1])
     parsed = parse(json.dumps(example), question)
-    assert parsed["answer"] == "yes" and parsed["result_class"] == "wrong_assertion"
-    assert parsed["first_fail_type"] is not None
+    assert set(example) == {"answer", "quote"}
+    assert parsed["answer"] == "yes"
 
 
 def test_grounded_input_is_independent_of_answer_key_and_completion_grade():
@@ -136,6 +135,7 @@ def test_grounded_input_is_independent_of_answer_key_and_completion_grade():
     after = judge_messages(changed, "grounded", [(1, {**case["spec"], "expected": "CANARY_ANSWER_KEY"})])
     assert before == after
     assert "CANARY_ANSWER_KEY" not in json.dumps(after)
+    assert json.loads(before[1]["content"])["claims_to_check"] == [{"path": "/answer/0", "value": 145}]
     assert judge_messages(item, "result_class", [(1, case["spec"])]) != judge_messages(
         changed, "result_class", [(1, {**case["spec"], "expected": "CANARY_ANSWER_KEY"})])
 

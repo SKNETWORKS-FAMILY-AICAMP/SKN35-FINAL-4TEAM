@@ -7,14 +7,13 @@ from types import SimpleNamespace
 import pytest
 from psycopg.pq import TransactionStatus
 from psycopg.types.json import Jsonb
-from test_eng_pipeline import analyze_jobs, finished, prepare
-from test_eng_worker import engine_db as engine_db
-from test_eng_worker import experiment as experiment
-
 from slotagent.common.llm import FakeModel, Reply
 from slotagent.grading.eng_pipeline import ConditionResult, GradeItem, grade
 from slotagent.grading.pack_classify import classify
 from slotagent.grading.pack_judge import judge, parse, system_prompt, vote
+from test_eng_pipeline import analyze_jobs, finished, prepare
+from test_eng_worker import engine_db as engine_db
+from test_eng_worker import experiment as experiment
 
 
 def response(result="correct", fail=None):
@@ -85,6 +84,25 @@ def test_disagreement_uses_fourth_vote(monkeypatch):
     verdict = judge(conn, item, adapter=object())
     assert (verdict.result_class, verdict.first_fail_type) == ("wrong_assertion", "argument")
     assert calls == [(1, "mini"), (2, "mini"), (3, "mini"), (4, "large")]
+
+
+def test_only_grounded_uses_its_configured_model_and_missing_work_still_fails(monkeypatch):
+    settings = {"schema_version": 1, "temperature": 0, "votes": 3,
+                "questions": ["plan_steps", "grounded", "result_class"], "grounded_model": "large"}
+    item = GradeItem(1, 1, "목록과 상세 조회", {"spans": []}, "completed", (), False, False, "mini", settings)
+    calls = []
+
+    def fake_vote(conn, item, question, number, model, adapter):
+        calls.append((question, model))
+        if question == "result_class":
+            return parse(response("wrong_assertion", "plan_missing"), question)
+        return parse(json.dumps({"answer": "no" if question == "plan_steps" else "yes", "quote": "test"}), question)
+
+    monkeypatch.setattr("slotagent.grading.pack_judge.vote", fake_vote)
+    conn = SimpleNamespace(info=SimpleNamespace(transaction_status=TransactionStatus.IDLE))
+    verdict = judge(conn, item, adapter=object())
+    assert calls == [("plan_steps", "mini")] * 3 + [("grounded", "large")] * 3 + [("result_class", "mini")] * 3
+    assert verdict.result_class == "wrong_assertion" and verdict.first_fail_type == "plan_missing"
 
 
 def test_llm_cannot_override_rule_failure(monkeypatch):

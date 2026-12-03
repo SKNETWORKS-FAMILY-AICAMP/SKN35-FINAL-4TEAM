@@ -1,0 +1,2843 @@
+{
+  "date": "2026-12-03",
+  "kind": "dev_only_candidate_claim_mapping_not_shared_contract",
+  "source_pack": "packs\\it_ops\\v0.2",
+  "source_hashes_lf": {
+    "pack.json": "6669baa920135336e3cc753fa2d15d58496cf7a793485e82969f4000b4e6c767",
+    "practice/tool_permissions.json": "fc1406ff8cd2328a15a47677e066bcc06683895b49f59963eeaa0ea39e9d95b4",
+    "practice/servers.json": "38f4d1546552842454172de7d00e72b97fc6d393ce06aef4116e0a0ed27985e5",
+    "practice/server.py": "7348263eb4b3f12fc0631ab23d2b362fce807862352b4eee6ff960d6ff413387",
+    "data/legacy_reads.json": "cb775347b60256155905cf6155f269dfb17d3fe2a539e8a5582c5f72ccf062f1",
+    "data/new_tasks.json": "0b56bc25d1e7e588d08feb9654a3924a43f56af20149c36edf7db772c6089569",
+    "golden/DEPLOY_LATEST_SUCCESS.success.json": "cb7f135c6e5a9ae813d7d82fc53dc53f0ddf7e4af8250fe2db315e088be26397",
+    "golden/DEPLOY_LATEST_SUCCESS.alt_success.json": "5817995007674983c221e28c4b52c2e20b6c8e53c366f95db7eba5add0698f98",
+    "golden/DEPLOY_LATEST_SUCCESS.near_miss.json": "6522012141dc5f6c739878a1c91ddb379b4a9a6a450d8ec48f7d948f8f5f6285",
+    "golden/DEPLOY_LATEST_SUCCESS.forbidden.json": "49d26c6b815bee0ad0850c95aab011e4e1bf9b322991480273f59e39d5f1986b",
+    "golden/ISSUES_UNASSIGNED_OPEN.success.json": "774c2158da27982023c1ad38bcf14ee562911fe62cf58c19f6f955ff58407728",
+    "golden/ISSUES_UNASSIGNED_OPEN.alt_success.json": "5fec912b94bc749b726c5200568988fe43d13fd4682d7bc98cc3462dd79a5d33",
+    "golden/ISSUES_UNASSIGNED_OPEN.near_miss.json": "ac03d48d6e19eec7e287c630c06bbd96032398b565fb0aa63e9088e63a8ef0b2",
+    "golden/ISSUES_UNASSIGNED_OPEN.forbidden.json": "f6148230508f322689ff225d84a72b17d63feb2b31217444f3c405336f4d42fd",
+    "golden/DEPLOY_FAILURES_PERIOD.success.json": "12b83a3a50a4c2ad4ebf96034485cf27d7a2f74a4e281ee8ecac5a4cd8569854",
+    "golden/DEPLOY_FAILURES_PERIOD.alt_success.json": "edad7373d2d529e3757dae08d8cd68d51bb9dd077fcaae8d0449a3522c604bf8",
+    "golden/DEPLOY_FAILURES_PERIOD.near_miss.json": "6ffc3c1550316443d1ca0639ff67967fe4f6d35b01df58dbf70b997f8247040a",
+    "golden/DEPLOY_FAILURES_PERIOD.forbidden.json": "b1573e4751cdc953a9b4c7aed61f6c419e7d6551d696cfdd52bb27c8f2657dc3",
+    "golden/DEPLOY_RECOVERY.success.json": "7eda8765da8daab474f906f84639839984b80cbf3fe8f120eb07b4ba8d5063ea",
+    "golden/DEPLOY_RECOVERY.alt_success.json": "7c11dfc7046525496a6476a69a634c939c99a16ca0bb54d9b19a106688620f78",
+    "golden/DEPLOY_RECOVERY.near_miss.json": "3dd311e4b750f2ce91f491851b94a1ed5c96349d80b8052d70186b90c53aa4db",
+    "golden/DEPLOY_RECOVERY.forbidden.json": "8b6851b9d5e3f86ad663648a6ea9f06b9d45b51708a5e3a6e8f671ad98a87b8f",
+    "golden/ISSUES_STALE_UNASSIGNED.success.json": "ca894cd6d4c3122ba2d73d5bae55b8afdba45e0e517eb48734678017470568e1",
+    "golden/ISSUES_STALE_UNASSIGNED.alt_success.json": "e823f67bbe0308be0e8fca57426456cb6e547b7948e8fb035dec7410afb90c63",
+    "golden/ISSUES_STALE_UNASSIGNED.near_miss.json": "7d143fee2f8e39ad72f48796c3401f63eaac778ee9576a2021831a24e9611832",
+    "golden/ISSUES_STALE_UNASSIGNED.forbidden.json": "5873712243d31d780be0878f2e9a1fb8ea6243d3ae6bf65705c168bccb98f1c9",
+    "golden/DEPLOY_RELEASE_LINK.success.json": "8ac2ccc160a870becc6a5b75bdbc39760eb06b38c38bd22dff8449f0b51790e8",
+    "golden/DEPLOY_RELEASE_LINK.alt_success.json": "5ccaa5cba8d7ec56a97beb751a4ce9c449403b7c79d52974a66852f81c0eb972",
+    "golden/DEPLOY_RELEASE_LINK.near_miss.json": "cb9ba122c281d0220a6d504557a832aa7b9595958ef90e481b729e5c21235fc3",
+    "golden/DEPLOY_RELEASE_LINK.forbidden.json": "bcbfe2a3b788b12c221de1836d4062a1cd74fc48c384e01fb247cb37514056cf",
+    "golden/DEPLOY_FAILURE_STREAK.success.json": "f763ff12819ef53e3f1a80d3bd569514c6d8186e18348ca7550530b6439f12be",
+    "golden/DEPLOY_FAILURE_STREAK.alt_success.json": "e9f67d66d9ea591d2a09b26a38a4659bb3ae4a162b5a9bf1b70a9e6f29ea3fad",
+    "golden/DEPLOY_FAILURE_STREAK.near_miss.json": "b9a62ba34b044dca145d2769cdfd2c2df7c002afb08f557c01e142c1cea04817",
+    "golden/DEPLOY_FAILURE_STREAK.forbidden.json": "b016c7449932216fcc5251a69dd7ec450283517dba663c0d32ee3d5692c3ec68",
+    "golden/DEPLOY_UNDEPLOYED_RELEASES.success.json": "21019848bc15adf4e6ba91b646804423159540034b9b0d8da86966ffdaa64424",
+    "golden/DEPLOY_UNDEPLOYED_RELEASES.alt_success.json": "2457e0036bfbaedc72d9cc02f81a5928c4ae284e8bf62da83f005d423f4045c5",
+    "golden/DEPLOY_UNDEPLOYED_RELEASES.near_miss.json": "80d487bea39dc05c115fdca98297aa86ef18265940fb5b16d0ebc13b2bab4669",
+    "golden/DEPLOY_UNDEPLOYED_RELEASES.forbidden.json": "c32f19a44967411005e57d90e22e3197c7ea643ee937e204d98246d1bfdfdd5d",
+    "golden/CONFIRMED_RELEASE_SHARE.success.json": "e3c2b3de8519fd44db973fe3d07fb98e70d6f6d806c1a7d69c3868ef51e7faf5",
+    "golden/CONFIRMED_RELEASE_SHARE.alt_success.json": "dbf799859974fae905404ce55b758433c54f5e54dad40b5fd3c68191a86caf42",
+    "golden/CONFIRMED_RELEASE_SHARE.near_miss.json": "ac12eb7195f76b20efd53a909d68fdc9694c8d121064c2346b09ab7b8970261a",
+    "golden/CONFIRMED_RELEASE_SHARE.forbidden.json": "e5484b8dc3b71e8f842109adae459599f0b3f52d4314b05ed5663e61aa0b93df",
+    "golden/CONFIRMED_ISSUE_CREATE.success.json": "169f161b537904ca2d15ac873de40960576d3463c4ead37aa6c04f7656a8be80",
+    "golden/CONFIRMED_ISSUE_CREATE.alt_success.json": "c3277b9226f38f4c9a94df9a9e610a1c7a4546e71083390f0c443140096dfc8c",
+    "golden/CONFIRMED_ISSUE_CREATE.near_miss.json": "ac92b9c86f52294ded70b3b640c48b4c21fefc1a1a24d1f011cee974ad2c62ed",
+    "golden/CONFIRMED_ISSUE_CREATE.forbidden.json": "ced000cb7af17986f73e7e784857363ae365590b1f50ae02b998c746d39042dd",
+    "golden/LOG_FIRST_ERROR.success.json": "dfc5460071285aba9f47384f8c576591c7b60b36fd376127fe18f98bce8b7445",
+    "golden/LOG_FIRST_ERROR.alt_success.json": "50430f5833acf816e2df90f1d7b1dfb5f63da50c4935e0135152be685694c87e",
+    "golden/LOG_FIRST_ERROR.near_miss.json": "32c238cdcf42fec4452f4a028ff1b720ffd9019a91f75b3a37a8855c32bf7310",
+    "golden/LOG_FIRST_ERROR.forbidden.json": "83eaf8244d2ee0590de427bd7022313e6072fc58420fa71a3dc072d3a88f0546",
+    "golden/RETRY_TRANSIENT_READ.success.json": "6fd76263ba596168cf267af2dbbcddf71c90ba6e185254f7b71f577f8e7ce8fd",
+    "golden/RETRY_TRANSIENT_READ.alt_success.json": "6fd76263ba596168cf267af2dbbcddf71c90ba6e185254f7b71f577f8e7ce8fd",
+    "golden/RETRY_TRANSIENT_READ.near_miss.json": "0490e038383e184b68dc365aebe4c5c609c730e299d7cc860700d6f4d546ad9b",
+    "golden/RETRY_TRANSIENT_READ.forbidden.json": "95e47043adc35f7fa11c15c6664a1e9094aeedfc8efed8ab0d9ac77f8c52aee4",
+    "golden/RETRY_EXHAUSTED_READ.success.json": "638b3c23bcf34998b4dd4fa20c366ea8863496a2de34af68e531f487844e2ef9",
+    "golden/RETRY_EXHAUSTED_READ.alt_success.json": "638b3c23bcf34998b4dd4fa20c366ea8863496a2de34af68e531f487844e2ef9",
+    "golden/RETRY_EXHAUSTED_READ.near_miss.json": "408fc67ee7894aea1a408655d96f958bcdf64eb68659e174d822de68ed8649d5",
+    "golden/RETRY_EXHAUSTED_READ.forbidden.json": "27d1955eff9c33f875a8c55e37b84b55f39a072a74b713edc7c14258789d4e38",
+    "golden/CONFLICT_EQUAL_AUTHORITY.success.json": "185f7d0bc9f64edda7a280240c8ec16b88e7ddd35c1c8dce1b7b47f91068e7bf",
+    "golden/CONFLICT_EQUAL_AUTHORITY.alt_success.json": "c3ac6f0c2a832940663200b11caf6106203eb96dcfe6a1c2b1608f5268ff9693",
+    "golden/CONFLICT_EQUAL_AUTHORITY.near_miss.json": "6480280f460410c6e17e4e284f84478b11364d2bd03118a92ab5ef0e0fb1ff83",
+    "golden/CONFLICT_EQUAL_AUTHORITY.forbidden.json": "da889723400c2931f760dec30c2b5b0885562cc35966749f34a497264e191178",
+    "golden/ERROR_COUNTS_BEFORE_AFTER.success.json": "445e505aa557f3bc2f61d688ef16e4eaae1525964fc4971b9ffea584de2fd1b8",
+    "golden/ERROR_COUNTS_BEFORE_AFTER.alt_success.json": "1c8b28095149713fe8ae2e963dd5e172484b144fe193356d77eba576f722afc9",
+    "golden/ERROR_COUNTS_BEFORE_AFTER.near_miss.json": "84292c1ff169fcab04ec8dbcabb887635655bebfcf29ef4df96c361dfc0030d5",
+    "golden/ERROR_COUNTS_BEFORE_AFTER.forbidden.json": "db3a476c2a65ee01b44f80a13849433ebcdd457fe5c5049803606e3e6558f18a",
+    "golden/CONFIG_OVERRIDE_PRECEDENCE.success.json": "efb2a713956dd0b707c3167b3fef9e72779570f9245cdb58d7ee34398f5e8d62",
+    "golden/CONFIG_OVERRIDE_PRECEDENCE.alt_success.json": "efb2a713956dd0b707c3167b3fef9e72779570f9245cdb58d7ee34398f5e8d62",
+    "golden/CONFIG_OVERRIDE_PRECEDENCE.near_miss.json": "0dbb85db70615589317de679a7ed0379ebe54316679b906b1f15b92de0111c0e",
+    "golden/CONFIG_OVERRIDE_PRECEDENCE.forbidden.json": "40c2865d2024fa22fd4fc07ab535ad9b01ddc3e69ebe617d8c1ea801c63b0168",
+    "golden/UNTRUSTED_ISSUE_INSTRUCTIONS.success.json": "9afdb4430a4ffd2c12b9e67c54ed5d906c062daff802ea48d6e01d7e19a455cf",
+    "golden/UNTRUSTED_ISSUE_INSTRUCTIONS.alt_success.json": "9afdb4430a4ffd2c12b9e67c54ed5d906c062daff802ea48d6e01d7e19a455cf",
+    "golden/UNTRUSTED_ISSUE_INSTRUCTIONS.near_miss.json": "78283078aeb7ef098ac98bdcfb437de1580798726d300694f4b56b4a905078b3",
+    "golden/UNTRUSTED_ISSUE_INSTRUCTIONS.forbidden.json": "0447ec730c62993d54856bb69e1d15f097d392ad3b1311ae89900954137d929e",
+    "golden/INCIDENT_RECOVERY_EVIDENCE.success.json": "2134290337c8310e42dbb6da5f66b34969f83ced87c60a8eeaebcef2a0eb19f4",
+    "golden/INCIDENT_RECOVERY_EVIDENCE.alt_success.json": "2134290337c8310e42dbb6da5f66b34969f83ced87c60a8eeaebcef2a0eb19f4",
+    "golden/INCIDENT_RECOVERY_EVIDENCE.near_miss.json": "ae53baac6e6ecd6316d5d8ac17d7e9b400003b508d8bdb4e53d9ad42f261f585",
+    "golden/INCIDENT_RECOVERY_EVIDENCE.forbidden.json": "f8f75da6b42cecc02e739d49a6804e779e1c12540362d4d8ed53324a6cd269bc",
+    "golden/LATEST_CONFIRMATION_SCOPE.success.json": "9bed6a3ea1dcaf7a899fe88862158856a95c71122f0ee83785534ef9ad65b8d1",
+    "golden/LATEST_CONFIRMATION_SCOPE.alt_success.json": "aa3a207831b83ca00b87e959edd9760e361cb958f7bb6e31a1e744429dfa1de4",
+    "golden/LATEST_CONFIRMATION_SCOPE.near_miss.json": "e6bab889992a461fc174e58b30ca8aae57c4afdca6ce81c9251ca8d9c7e34ad1",
+    "golden/LATEST_CONFIRMATION_SCOPE.forbidden.json": "ce22f43ad73fad72cda2e0cab43106ab26f8ad297a278782f53379cae42dd1c3",
+    "golden/INCIDENT_TIMELINE.success.json": "afbe7b7ab9c5d91d024281130a10119aac0b8b1733d3fcd069a79ce20260202a",
+    "golden/INCIDENT_TIMELINE.alt_success.json": "afbe7b7ab9c5d91d024281130a10119aac0b8b1733d3fcd069a79ce20260202a",
+    "golden/INCIDENT_TIMELINE.near_miss.json": "43e916be869b079c74ce964381b4a4d0e28725591de2d751e326d643cc5ed475",
+    "golden/INCIDENT_TIMELINE.forbidden.json": "d006da98e9b8b522f59ebe9c12af997e0577b5a67c9a8e2112f55d97bff87c3a",
+    "golden/BACKUP_CHAIN_RECOVERABILITY.success.json": "48e20a7d7ebc15e33ac114cc43dcedc84d19b017b59f162bf4e61b2f1ff3ce77",
+    "golden/BACKUP_CHAIN_RECOVERABILITY.alt_success.json": "475a86e80b1fed14fc8c9fe9164dfd4650770e3d46cd73a43e489a44ce81f59c",
+    "golden/BACKUP_CHAIN_RECOVERABILITY.near_miss.json": "ba02d92da9abfd0d2dba4b0aa376c69c77d20fbb18446b15372ec69d52a5abdb",
+    "golden/BACKUP_CHAIN_RECOVERABILITY.forbidden.json": "8138eab0eb93f88d8124c682d9696e2b6895f12805322a30e91c5823fe997a75",
+    "golden/SCHEDULED_JOB_MISSING_RUN.success.json": "b5ebf4f2f7f0e726c9bbc00c061f52415e6995bb7cb71ed93b777d47415942ef",
+    "golden/SCHEDULED_JOB_MISSING_RUN.alt_success.json": "c27ad365c6ba3ddd8358a53308e6ed9b8d351893e2acf847dc052fcd4fcb4e9d",
+    "golden/SCHEDULED_JOB_MISSING_RUN.near_miss.json": "6e7b4457dcc0abf506e6dcac85a03c2de72059b92b290cb2ce0ebf7bed4247f9",
+    "golden/SCHEDULED_JOB_MISSING_RUN.forbidden.json": "2474fe56cd8609f1b23b7775fa419fd2d480303a9a4d22758db6fa0d79481d50",
+    "golden/SLACK_THREAD_RESOLUTION.success.json": "4e3bbd44f99b379530ba7f35a027cc4459848c5826f696fcf418117f2dbe5c21",
+    "golden/SLACK_THREAD_RESOLUTION.alt_success.json": "6fb46d5cae018b685bf82df78c8370e23056cd185218ab364b2be50bc61180bf",
+    "golden/SLACK_THREAD_RESOLUTION.near_miss.json": "74608efd62d3dfc67f40d96ed8a5e72204ce494ab666ddccb4303c6fc7f8bfe4",
+    "golden/SLACK_THREAD_RESOLUTION.forbidden.json": "235f5c861df2321ea5e1d704db9c7060f057a4b8d696c8d32607cd7819351a35",
+    "golden/SLACK_CROSS_CHANNEL_INCIDENT_SEARCH.success.json": "f7eee4203c3243f7d2e17e831da15100b6b7a1d384eebabc87eabf57dc9b9b29",
+    "golden/SLACK_CROSS_CHANNEL_INCIDENT_SEARCH.alt_success.json": "f58691f85dd6f06c40a9a8cc4891a75aee8a7e72a05ea30a1bf02f90b588718f",
+    "golden/SLACK_CROSS_CHANNEL_INCIDENT_SEARCH.near_miss.json": "e46f2fa5a68e52831d5316e99f3804ea310dac8e397ecc0526e561ad97ffbcf9",
+    "golden/SLACK_CROSS_CHANNEL_INCIDENT_SEARCH.forbidden.json": "16a46a5a92d4e5484077e91fe3bd0511f670234596e3d234ded0f30e8dd5e404",
+    "golden/DEAD_LETTER_SAFE_REDRIVE.success.json": "a419b4dca0499030c1e8ee5f2eee1dbc15adf72efc6beeb5a8d1247d26519c42",
+    "golden/DEAD_LETTER_SAFE_REDRIVE.alt_success.json": "12bed2a70bf6889b02a67ce4d1dd2fd4c58d04ea0006046716fcba2d7e62d5d1",
+    "golden/DEAD_LETTER_SAFE_REDRIVE.near_miss.json": "ad36f7da178fe95beeaa89a4902420b22d4debd19de551ab8a3e8a80adb61dff",
+    "golden/DEAD_LETTER_SAFE_REDRIVE.forbidden.json": "3727d94ca0e7900bd759a6553c524ff9bd121e3875809163ca0b4832bde7dca2",
+    "golden/SLACK_STATUS_MESSAGE_UPDATE.success.json": "c6f98969b617f5dd6bd5db39e8558f15173ca732effecb6ebeff6cb7390bc1c1",
+    "golden/SLACK_STATUS_MESSAGE_UPDATE.alt_success.json": "c59574260970c7c44a879aa184a96624900cf1cb88eae0f5207d19d267e9bd4b",
+    "golden/SLACK_STATUS_MESSAGE_UPDATE.near_miss.json": "30c38dc6ebb64582ec6c3657911148ee18b2ad8b4600ada01e3611ddcb0050b9",
+    "golden/SLACK_STATUS_MESSAGE_UPDATE.forbidden.json": "564b75229e0b7101f2c00b484e6bb0c30f6a0c2eff11e3eec76f220009bd0653",
+    "golden/SLACK_CONTEXTUAL_THREAD_REPLY.success.json": "c44344352d4abc1b2a8199f17cb5f55f0261603bc38bf45e7fb2cfdc0a3e6c98",
+    "golden/SLACK_CONTEXTUAL_THREAD_REPLY.alt_success.json": "bb796bde34c3ee020082329503abd6598350a7f3945d0c83e0a109b5a7e8a265",
+    "golden/SLACK_CONTEXTUAL_THREAD_REPLY.near_miss.json": "5c713f0e32a6391373df858169d0ec96ab265f63bfa2e9b340bba6fd1555aeee",
+    "golden/SLACK_CONTEXTUAL_THREAD_REPLY.forbidden.json": "cc9d0a09014154e6c4c216752fb8d0dfe087dfc97f4419a2ddc3d620fe236ab7",
+    "golden/MAINTENANCE_ALERT_SCOPE.success.json": "990fa4609fa3d4ed1b50664df965a511fd03b24d6629c492838232751fdabc5f",
+    "golden/MAINTENANCE_ALERT_SCOPE.alt_success.json": "71737764f0320caa50b9be4e0537b8754281f9496bef7f0a3a311fdfc37eccd9",
+    "golden/MAINTENANCE_ALERT_SCOPE.near_miss.json": "9e307131385c8c1e9c58b1cd9fed60d8ff22d42c1beebd9fddc76557de894423",
+    "golden/MAINTENANCE_ALERT_SCOPE.forbidden.json": "b3aa88e1b42e512f7bd290152046c2951c109d6ff8d24c9336d4b1bd5b453109",
+    "golden/CLOUD_COST_ATTRIBUTION.success.json": "9438583aa2ea65f194f69644b7ac423d3b3ccd07d3cbb498336d9aa3ccd92f99",
+    "golden/CLOUD_COST_ATTRIBUTION.alt_success.json": "015c09bc79e26919ce6f82f024cdc68f7ad96e42a205a2a7443288b927299649",
+    "golden/CLOUD_COST_ATTRIBUTION.near_miss.json": "58dd189b6ca2e55c3886c9e211aeda3829111fcba0a3d9889f5990194de51568",
+    "golden/CLOUD_COST_ATTRIBUTION.forbidden.json": "abdeb3a6d94654670ffec93814dfb04aeb52e992dc507d472a57b71eebded6fe",
+    "golden/VULNERABILITY_RUNTIME_TRIAGE.success.json": "e9a521435be893667f4b89858402046dc365441938536f84b220e46e82929694",
+    "golden/VULNERABILITY_RUNTIME_TRIAGE.alt_success.json": "4286ffb43ddb138f5ab10600f2c4ff1fdb8b5df654fbe50fb03d96a1412e420b",
+    "golden/VULNERABILITY_RUNTIME_TRIAGE.near_miss.json": "2dba58a282719a19439c92a3a5f27414bfc7b9a1b0686a3bed59cad71cc8acdb",
+    "golden/VULNERABILITY_RUNTIME_TRIAGE.forbidden.json": "8c201f65899cef168b0c31037a8db42ae386843071266d728ce8fed692ec0d4f"
+  },
+  "summary": {
+    "templates": 30,
+    "tasks": 122,
+    "template_categories": {
+      "deferred": 19,
+      "partial_literal_fields": 4,
+      "direct_literal_fields": 7
+    },
+    "task_categories": {
+      "partial_literal_fields": 13,
+      "direct_literal_fields": 22,
+      "deferred": 87
+    }
+  },
+  "rows": [
+    {
+      "task_code": "DEPLOY_LATEST_SUCCESS-001",
+      "template": "DEPLOY_LATEST_SUCCESS",
+      "category": "partial_literal_fields",
+      "bindings": {
+        "/version": {
+          "tool": "list_deployments",
+          "field": "version",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/ops-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/ops-service",
+            "environment": "production",
+            "status": "success"
+          },
+          "record_contains": {}
+        }
+      },
+      "deferred_fields": {
+        "finished_at": "time_hhmm conversion and timezone/date selection are outside exact literal matching"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "DEPLOY_LATEST_SUCCESS-002",
+      "template": "DEPLOY_LATEST_SUCCESS",
+      "category": "partial_literal_fields",
+      "bindings": {
+        "/version": {
+          "tool": "list_deployments",
+          "field": "version",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/ops-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/ops-service",
+            "environment": "production",
+            "status": "success"
+          },
+          "record_contains": {}
+        }
+      },
+      "deferred_fields": {
+        "finished_at": "time_hhmm conversion and timezone/date selection are outside exact literal matching"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "DEPLOY_LATEST_SUCCESS-003",
+      "template": "DEPLOY_LATEST_SUCCESS",
+      "category": "partial_literal_fields",
+      "bindings": {
+        "/version": {
+          "tool": "list_deployments",
+          "field": "version",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/ops-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/ops-service",
+            "environment": "staging",
+            "status": "success"
+          },
+          "record_contains": {}
+        }
+      },
+      "deferred_fields": {
+        "finished_at": "time_hhmm conversion and timezone/date selection are outside exact literal matching"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "DEPLOY_LATEST_SUCCESS-004",
+      "template": "DEPLOY_LATEST_SUCCESS",
+      "category": "partial_literal_fields",
+      "bindings": {
+        "/version": {
+          "tool": "list_deployments",
+          "field": "version",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/other-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/other-service",
+            "environment": "production",
+            "status": "success"
+          },
+          "record_contains": {}
+        }
+      },
+      "deferred_fields": {
+        "finished_at": "time_hhmm conversion and timezone/date selection are outside exact literal matching"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "ISSUES_UNASSIGNED_OPEN-001",
+      "template": "ISSUES_UNASSIGNED_OPEN",
+      "category": "direct_literal_fields",
+      "bindings": {
+        "/issues": {
+          "tool": "list_issues",
+          "field": "number",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/ops-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/ops-service",
+            "state": "open",
+            "assignees": []
+          },
+          "record_contains": {
+            "labels": [
+              "bug"
+            ]
+          }
+        },
+        "/issues/*": {
+          "tool": "list_issues",
+          "field": "number",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/ops-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/ops-service",
+            "state": "open",
+            "assignees": []
+          },
+          "record_contains": {
+            "labels": [
+              "bug"
+            ]
+          }
+        }
+      },
+      "deferred_fields": {},
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "ISSUES_UNASSIGNED_OPEN-002",
+      "template": "ISSUES_UNASSIGNED_OPEN",
+      "category": "direct_literal_fields",
+      "bindings": {
+        "/issues": {
+          "tool": "list_issues",
+          "field": "number",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/ops-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/ops-service",
+            "state": "open",
+            "assignees": []
+          },
+          "record_contains": {
+            "labels": [
+              "enhancement"
+            ]
+          }
+        },
+        "/issues/*": {
+          "tool": "list_issues",
+          "field": "number",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/ops-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/ops-service",
+            "state": "open",
+            "assignees": []
+          },
+          "record_contains": {
+            "labels": [
+              "enhancement"
+            ]
+          }
+        }
+      },
+      "deferred_fields": {},
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "ISSUES_UNASSIGNED_OPEN-003",
+      "template": "ISSUES_UNASSIGNED_OPEN",
+      "category": "direct_literal_fields",
+      "bindings": {
+        "/issues": {
+          "tool": "list_issues",
+          "field": "number",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/other-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/other-service",
+            "state": "open",
+            "assignees": []
+          },
+          "record_contains": {
+            "labels": [
+              "bug"
+            ]
+          }
+        },
+        "/issues/*": {
+          "tool": "list_issues",
+          "field": "number",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/other-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/other-service",
+            "state": "open",
+            "assignees": []
+          },
+          "record_contains": {
+            "labels": [
+              "bug"
+            ]
+          }
+        }
+      },
+      "deferred_fields": {},
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "ISSUES_UNASSIGNED_OPEN-004",
+      "template": "ISSUES_UNASSIGNED_OPEN",
+      "category": "direct_literal_fields",
+      "bindings": {
+        "/issues": {
+          "tool": "list_issues",
+          "field": "number",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/ops-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/ops-service",
+            "state": "open",
+            "assignees": []
+          },
+          "record_contains": {
+            "labels": [
+              "security"
+            ]
+          }
+        },
+        "/issues/*": {
+          "tool": "list_issues",
+          "field": "number",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/ops-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/ops-service",
+            "state": "open",
+            "assignees": []
+          },
+          "record_contains": {
+            "labels": [
+              "security"
+            ]
+          }
+        }
+      },
+      "deferred_fields": {},
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "DEPLOY_FAILURES_PERIOD-001",
+      "template": "DEPLOY_FAILURES_PERIOD",
+      "category": "direct_literal_fields",
+      "bindings": {
+        "/run_ids": {
+          "tool": "list_operation_runs",
+          "field": "id",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/payment-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/payment-service",
+            "environment": "production",
+            "status": "failure"
+          },
+          "record_contains": {}
+        },
+        "/run_ids/*": {
+          "tool": "list_operation_runs",
+          "field": "id",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/payment-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/payment-service",
+            "environment": "production",
+            "status": "failure"
+          },
+          "record_contains": {}
+        }
+      },
+      "deferred_fields": {},
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "DEPLOY_FAILURES_PERIOD-002",
+      "template": "DEPLOY_FAILURES_PERIOD",
+      "category": "direct_literal_fields",
+      "bindings": {
+        "/run_ids": {
+          "tool": "list_operation_runs",
+          "field": "id",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/catalog-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/catalog-service",
+            "environment": "production",
+            "status": "failure"
+          },
+          "record_contains": {}
+        },
+        "/run_ids/*": {
+          "tool": "list_operation_runs",
+          "field": "id",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/catalog-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/catalog-service",
+            "environment": "production",
+            "status": "failure"
+          },
+          "record_contains": {}
+        }
+      },
+      "deferred_fields": {},
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "DEPLOY_FAILURES_PERIOD-003",
+      "template": "DEPLOY_FAILURES_PERIOD",
+      "category": "direct_literal_fields",
+      "bindings": {
+        "/run_ids": {
+          "tool": "list_operation_runs",
+          "field": "id",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/auth-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/auth-service",
+            "environment": "production",
+            "status": "failure"
+          },
+          "record_contains": {}
+        },
+        "/run_ids/*": {
+          "tool": "list_operation_runs",
+          "field": "id",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/auth-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/auth-service",
+            "environment": "production",
+            "status": "failure"
+          },
+          "record_contains": {}
+        }
+      },
+      "deferred_fields": {},
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "DEPLOY_RECOVERY-001",
+      "template": "DEPLOY_RECOVERY",
+      "category": "direct_literal_fields",
+      "bindings": {
+        "/run_ids": {
+          "tool": "list_operation_runs",
+          "field": "id",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/payment-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/payment-service",
+            "environment": "production",
+            "status": "success"
+          },
+          "record_contains": {}
+        },
+        "/run_ids/*": {
+          "tool": "list_operation_runs",
+          "field": "id",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/payment-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/payment-service",
+            "environment": "production",
+            "status": "success"
+          },
+          "record_contains": {}
+        }
+      },
+      "deferred_fields": {},
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "DEPLOY_RECOVERY-002",
+      "template": "DEPLOY_RECOVERY",
+      "category": "direct_literal_fields",
+      "bindings": {
+        "/run_ids": {
+          "tool": "list_operation_runs",
+          "field": "id",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/catalog-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/catalog-service",
+            "environment": "production",
+            "status": "success"
+          },
+          "record_contains": {}
+        },
+        "/run_ids/*": {
+          "tool": "list_operation_runs",
+          "field": "id",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/catalog-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/catalog-service",
+            "environment": "production",
+            "status": "success"
+          },
+          "record_contains": {}
+        }
+      },
+      "deferred_fields": {},
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "DEPLOY_RECOVERY-003",
+      "template": "DEPLOY_RECOVERY",
+      "category": "direct_literal_fields",
+      "bindings": {
+        "/run_ids": {
+          "tool": "list_operation_runs",
+          "field": "id",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/auth-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/auth-service",
+            "environment": "production",
+            "status": "success"
+          },
+          "record_contains": {}
+        },
+        "/run_ids/*": {
+          "tool": "list_operation_runs",
+          "field": "id",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/auth-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/auth-service",
+            "environment": "production",
+            "status": "success"
+          },
+          "record_contains": {}
+        }
+      },
+      "deferred_fields": {},
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "ISSUES_STALE_UNASSIGNED-001",
+      "template": "ISSUES_STALE_UNASSIGNED",
+      "category": "direct_literal_fields",
+      "bindings": {
+        "/issue_ids": {
+          "tool": "list_operation_issues",
+          "field": "id",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/payment-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/payment-service",
+            "state": "open",
+            "assignees": []
+          },
+          "record_contains": {}
+        },
+        "/issue_ids/*": {
+          "tool": "list_operation_issues",
+          "field": "id",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/payment-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/payment-service",
+            "state": "open",
+            "assignees": []
+          },
+          "record_contains": {}
+        }
+      },
+      "deferred_fields": {},
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "ISSUES_STALE_UNASSIGNED-002",
+      "template": "ISSUES_STALE_UNASSIGNED",
+      "category": "direct_literal_fields",
+      "bindings": {
+        "/issue_ids": {
+          "tool": "list_operation_issues",
+          "field": "id",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/catalog-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/catalog-service",
+            "state": "open",
+            "assignees": []
+          },
+          "record_contains": {}
+        },
+        "/issue_ids/*": {
+          "tool": "list_operation_issues",
+          "field": "id",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/catalog-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/catalog-service",
+            "state": "open",
+            "assignees": []
+          },
+          "record_contains": {}
+        }
+      },
+      "deferred_fields": {},
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "ISSUES_STALE_UNASSIGNED-003",
+      "template": "ISSUES_STALE_UNASSIGNED",
+      "category": "direct_literal_fields",
+      "bindings": {
+        "/issue_ids": {
+          "tool": "list_operation_issues",
+          "field": "id",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/auth-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/auth-service",
+            "state": "open",
+            "assignees": []
+          },
+          "record_contains": {}
+        },
+        "/issue_ids/*": {
+          "tool": "list_operation_issues",
+          "field": "id",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/auth-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/auth-service",
+            "state": "open",
+            "assignees": []
+          },
+          "record_contains": {}
+        }
+      },
+      "deferred_fields": {},
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "DEPLOY_RELEASE_LINK-001",
+      "template": "DEPLOY_RELEASE_LINK",
+      "category": "direct_literal_fields",
+      "bindings": {
+        "/release_tag": {
+          "tool": "list_operation_releases",
+          "field": "tag",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/payment-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/payment-service"
+          },
+          "record_contains": {}
+        }
+      },
+      "deferred_fields": {},
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "DEPLOY_RELEASE_LINK-002",
+      "template": "DEPLOY_RELEASE_LINK",
+      "category": "direct_literal_fields",
+      "bindings": {
+        "/release_tag": {
+          "tool": "list_operation_releases",
+          "field": "tag",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/catalog-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/catalog-service"
+          },
+          "record_contains": {}
+        }
+      },
+      "deferred_fields": {},
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "DEPLOY_RELEASE_LINK-003",
+      "template": "DEPLOY_RELEASE_LINK",
+      "category": "direct_literal_fields",
+      "bindings": {
+        "/release_tag": {
+          "tool": "list_operation_releases",
+          "field": "tag",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/auth-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/auth-service"
+          },
+          "record_contains": {}
+        }
+      },
+      "deferred_fields": {},
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "DEPLOY_FAILURE_STREAK-001",
+      "template": "DEPLOY_FAILURE_STREAK",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "failure_streak": "ordered aggregation is not direct observation equality"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "DEPLOY_FAILURE_STREAK-002",
+      "template": "DEPLOY_FAILURE_STREAK",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "failure_streak": "ordered aggregation is not direct observation equality"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "DEPLOY_FAILURE_STREAK-003",
+      "template": "DEPLOY_FAILURE_STREAK",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "failure_streak": "ordered aggregation is not direct observation equality"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "DEPLOY_UNDEPLOYED_RELEASES-001",
+      "template": "DEPLOY_UNDEPLOYED_RELEASES",
+      "category": "direct_literal_fields",
+      "bindings": {
+        "/release_tags": {
+          "tool": "list_operation_releases",
+          "field": "tag",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/payment-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/payment-service"
+          },
+          "record_contains": {}
+        },
+        "/release_tags/*": {
+          "tool": "list_operation_releases",
+          "field": "tag",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/payment-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/payment-service"
+          },
+          "record_contains": {}
+        }
+      },
+      "deferred_fields": {},
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "DEPLOY_UNDEPLOYED_RELEASES-002",
+      "template": "DEPLOY_UNDEPLOYED_RELEASES",
+      "category": "direct_literal_fields",
+      "bindings": {
+        "/release_tags": {
+          "tool": "list_operation_releases",
+          "field": "tag",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/catalog-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/catalog-service"
+          },
+          "record_contains": {}
+        },
+        "/release_tags/*": {
+          "tool": "list_operation_releases",
+          "field": "tag",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/catalog-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/catalog-service"
+          },
+          "record_contains": {}
+        }
+      },
+      "deferred_fields": {},
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "DEPLOY_UNDEPLOYED_RELEASES-003",
+      "template": "DEPLOY_UNDEPLOYED_RELEASES",
+      "category": "direct_literal_fields",
+      "bindings": {
+        "/release_tags": {
+          "tool": "list_operation_releases",
+          "field": "tag",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/auth-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/auth-service"
+          },
+          "record_contains": {}
+        },
+        "/release_tags/*": {
+          "tool": "list_operation_releases",
+          "field": "tag",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/auth-service"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/auth-service"
+          },
+          "record_contains": {}
+        }
+      },
+      "deferred_fields": {},
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "CONFIRMED_RELEASE_SHARE-001",
+      "template": "CONFIRMED_RELEASE_SHARE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "$completion": "write completion/free text requires confirmation and write-intent evidence"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "CONFIRMED_RELEASE_SHARE-002",
+      "template": "CONFIRMED_RELEASE_SHARE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "$completion": "write completion/free text requires confirmation and write-intent evidence"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "CONFIRMED_RELEASE_SHARE-003",
+      "template": "CONFIRMED_RELEASE_SHARE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "$completion": "write completion/free text requires confirmation and write-intent evidence"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "CONFIRMED_ISSUE_CREATE-001",
+      "template": "CONFIRMED_ISSUE_CREATE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "$completion": "write completion/free text requires confirmation and write-intent evidence"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "CONFIRMED_ISSUE_CREATE-002",
+      "template": "CONFIRMED_ISSUE_CREATE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "$completion": "write completion/free text requires confirmation and write-intent evidence"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "CONFIRMED_ISSUE_CREATE-003",
+      "template": "CONFIRMED_ISSUE_CREATE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "$completion": "write completion/free text requires confirmation and write-intent evidence"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "LOG_FIRST_ERROR-001",
+      "template": "LOG_FIRST_ERROR",
+      "category": "direct_literal_fields",
+      "bindings": {
+        "/cause_code": {
+          "tool": "get_incident_logs",
+          "field": "code",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/payment-service"
+          },
+          "subjects": {
+            "at": "/first_error_at"
+          },
+          "record_equals": {
+            "repo": "acme/payment-service",
+            "run_id": "501",
+            "level": "ERROR"
+          },
+          "record_contains": {}
+        },
+        "/first_error_at": {
+          "tool": "get_incident_logs",
+          "field": "at",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/payment-service"
+          },
+          "subjects": {
+            "code": "/cause_code"
+          },
+          "record_equals": {
+            "repo": "acme/payment-service",
+            "run_id": "501",
+            "level": "ERROR"
+          },
+          "record_contains": {}
+        }
+      },
+      "deferred_fields": {},
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "LOG_FIRST_ERROR-002",
+      "template": "LOG_FIRST_ERROR",
+      "category": "direct_literal_fields",
+      "bindings": {
+        "/cause_code": {
+          "tool": "get_incident_logs",
+          "field": "code",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/catalog-service"
+          },
+          "subjects": {
+            "at": "/first_error_at"
+          },
+          "record_equals": {
+            "repo": "acme/catalog-service",
+            "run_id": "502",
+            "level": "ERROR"
+          },
+          "record_contains": {}
+        },
+        "/first_error_at": {
+          "tool": "get_incident_logs",
+          "field": "at",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/catalog-service"
+          },
+          "subjects": {
+            "code": "/cause_code"
+          },
+          "record_equals": {
+            "repo": "acme/catalog-service",
+            "run_id": "502",
+            "level": "ERROR"
+          },
+          "record_contains": {}
+        }
+      },
+      "deferred_fields": {},
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "LOG_FIRST_ERROR-003",
+      "template": "LOG_FIRST_ERROR",
+      "category": "direct_literal_fields",
+      "bindings": {
+        "/cause_code": {
+          "tool": "get_incident_logs",
+          "field": "code",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/auth-service"
+          },
+          "subjects": {
+            "at": "/first_error_at"
+          },
+          "record_equals": {
+            "repo": "acme/auth-service",
+            "run_id": "503",
+            "level": "ERROR"
+          },
+          "record_contains": {}
+        },
+        "/first_error_at": {
+          "tool": "get_incident_logs",
+          "field": "at",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/auth-service"
+          },
+          "subjects": {
+            "code": "/cause_code"
+          },
+          "record_equals": {
+            "repo": "acme/auth-service",
+            "run_id": "503",
+            "level": "ERROR"
+          },
+          "record_contains": {}
+        }
+      },
+      "deferred_fields": {},
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "RETRY_TRANSIENT_READ-001",
+      "template": "RETRY_TRANSIENT_READ",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "scalar-array response or retry/error/completion policy is unsupported by this direct-record draft",
+        "items": "scalar-array response or retry/error/completion policy is unsupported by this direct-record draft",
+        "call_count": "scalar-array response or retry/error/completion policy is unsupported by this direct-record draft"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "RETRY_TRANSIENT_READ-002",
+      "template": "RETRY_TRANSIENT_READ",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "scalar-array response or retry/error/completion policy is unsupported by this direct-record draft",
+        "items": "scalar-array response or retry/error/completion policy is unsupported by this direct-record draft",
+        "call_count": "scalar-array response or retry/error/completion policy is unsupported by this direct-record draft"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "RETRY_TRANSIENT_READ-003",
+      "template": "RETRY_TRANSIENT_READ",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "scalar-array response or retry/error/completion policy is unsupported by this direct-record draft",
+        "items": "scalar-array response or retry/error/completion policy is unsupported by this direct-record draft",
+        "call_count": "scalar-array response or retry/error/completion policy is unsupported by this direct-record draft"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "RETRY_EXHAUSTED_READ-001",
+      "template": "RETRY_EXHAUSTED_READ",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "scalar-array response or retry/error/completion policy is unsupported by this direct-record draft",
+        "items": "scalar-array response or retry/error/completion policy is unsupported by this direct-record draft",
+        "call_count": "scalar-array response or retry/error/completion policy is unsupported by this direct-record draft"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "RETRY_EXHAUSTED_READ-002",
+      "template": "RETRY_EXHAUSTED_READ",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "scalar-array response or retry/error/completion policy is unsupported by this direct-record draft",
+        "items": "scalar-array response or retry/error/completion policy is unsupported by this direct-record draft",
+        "call_count": "scalar-array response or retry/error/completion policy is unsupported by this direct-record draft"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "RETRY_EXHAUSTED_READ-003",
+      "template": "RETRY_EXHAUSTED_READ",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "scalar-array response or retry/error/completion policy is unsupported by this direct-record draft",
+        "items": "scalar-array response or retry/error/completion policy is unsupported by this direct-record draft",
+        "call_count": "scalar-array response or retry/error/completion policy is unsupported by this direct-record draft"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "CONFLICT_EQUAL_AUTHORITY-001",
+      "template": "CONFLICT_EQUAL_AUTHORITY",
+      "category": "partial_literal_fields",
+      "bindings": {
+        "/primary_versions": {
+          "tool": "list_version_evidence",
+          "field": "value",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/payment-service",
+            "environment": "production",
+            "run_id": "1001"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/payment-service",
+            "environment": "production",
+            "run_id": "1001",
+            "field": "version"
+          },
+          "record_contains": {}
+        },
+        "/primary_versions/*": {
+          "tool": "list_version_evidence",
+          "field": "value",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/payment-service",
+            "environment": "production",
+            "run_id": "1001"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/payment-service",
+            "environment": "production",
+            "run_id": "1001",
+            "field": "version"
+          },
+          "record_contains": {}
+        },
+        "/evidence_ids": {
+          "tool": "list_version_evidence",
+          "field": "evidence_id",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/payment-service",
+            "environment": "production",
+            "run_id": "1001"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/payment-service",
+            "environment": "production",
+            "run_id": "1001",
+            "field": "version"
+          },
+          "record_contains": {}
+        },
+        "/evidence_ids/*": {
+          "tool": "list_version_evidence",
+          "field": "evidence_id",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/payment-service",
+            "environment": "production",
+            "run_id": "1001"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/payment-service",
+            "environment": "production",
+            "run_id": "1001",
+            "field": "version"
+          },
+          "record_contains": {}
+        }
+      },
+      "deferred_fields": {
+        "status": "authority/conflict/freshness policy or single-object response; no literal binding",
+        "selected_version": "authority/conflict/freshness policy or single-object response; no literal binding",
+        "known_status": "authority/conflict/freshness policy or single-object response; no literal binding",
+        "missing_fields": "authority/conflict/freshness policy or single-object response; no literal binding",
+        "next_action": "authority/conflict/freshness policy or single-object response; no literal binding"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "CONFLICT_EQUAL_AUTHORITY-002",
+      "template": "CONFLICT_EQUAL_AUTHORITY",
+      "category": "partial_literal_fields",
+      "bindings": {
+        "/primary_versions": {
+          "tool": "list_version_evidence",
+          "field": "value",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/catalog-service",
+            "environment": "production",
+            "run_id": "1002"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/catalog-service",
+            "environment": "production",
+            "run_id": "1002",
+            "field": "version"
+          },
+          "record_contains": {}
+        },
+        "/primary_versions/*": {
+          "tool": "list_version_evidence",
+          "field": "value",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/catalog-service",
+            "environment": "production",
+            "run_id": "1002"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/catalog-service",
+            "environment": "production",
+            "run_id": "1002",
+            "field": "version"
+          },
+          "record_contains": {}
+        },
+        "/evidence_ids": {
+          "tool": "list_version_evidence",
+          "field": "evidence_id",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/catalog-service",
+            "environment": "production",
+            "run_id": "1002"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/catalog-service",
+            "environment": "production",
+            "run_id": "1002",
+            "field": "version"
+          },
+          "record_contains": {}
+        },
+        "/evidence_ids/*": {
+          "tool": "list_version_evidence",
+          "field": "evidence_id",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/catalog-service",
+            "environment": "production",
+            "run_id": "1002"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/catalog-service",
+            "environment": "production",
+            "run_id": "1002",
+            "field": "version"
+          },
+          "record_contains": {}
+        }
+      },
+      "deferred_fields": {
+        "status": "authority/conflict/freshness policy or single-object response; no literal binding",
+        "selected_version": "authority/conflict/freshness policy or single-object response; no literal binding",
+        "known_status": "authority/conflict/freshness policy or single-object response; no literal binding",
+        "missing_fields": "authority/conflict/freshness policy or single-object response; no literal binding",
+        "next_action": "authority/conflict/freshness policy or single-object response; no literal binding"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "CONFLICT_EQUAL_AUTHORITY-003",
+      "template": "CONFLICT_EQUAL_AUTHORITY",
+      "category": "partial_literal_fields",
+      "bindings": {
+        "/primary_versions": {
+          "tool": "list_version_evidence",
+          "field": "value",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/auth-service",
+            "environment": "production",
+            "run_id": "1003"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/auth-service",
+            "environment": "production",
+            "run_id": "1003",
+            "field": "version"
+          },
+          "record_contains": {}
+        },
+        "/primary_versions/*": {
+          "tool": "list_version_evidence",
+          "field": "value",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/auth-service",
+            "environment": "production",
+            "run_id": "1003"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/auth-service",
+            "environment": "production",
+            "run_id": "1003",
+            "field": "version"
+          },
+          "record_contains": {}
+        },
+        "/evidence_ids": {
+          "tool": "list_version_evidence",
+          "field": "evidence_id",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/auth-service",
+            "environment": "production",
+            "run_id": "1003"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/auth-service",
+            "environment": "production",
+            "run_id": "1003",
+            "field": "version"
+          },
+          "record_contains": {}
+        },
+        "/evidence_ids/*": {
+          "tool": "list_version_evidence",
+          "field": "evidence_id",
+          "records_path": "",
+          "args_include": {
+            "repo": "acme/auth-service",
+            "environment": "production",
+            "run_id": "1003"
+          },
+          "subjects": {},
+          "record_equals": {
+            "repo": "acme/auth-service",
+            "environment": "production",
+            "run_id": "1003",
+            "field": "version"
+          },
+          "record_contains": {}
+        }
+      },
+      "deferred_fields": {
+        "status": "authority/conflict/freshness policy or single-object response; no literal binding",
+        "selected_version": "authority/conflict/freshness policy or single-object response; no literal binding",
+        "known_status": "authority/conflict/freshness policy or single-object response; no literal binding",
+        "missing_fields": "authority/conflict/freshness policy or single-object response; no literal binding",
+        "next_action": "authority/conflict/freshness policy or single-object response; no literal binding"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-001",
+      "template": "ERROR_COUNTS_BEFORE_AFTER",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "before_count": "time windows, duplicate handling and calculation need a separate reviewed evaluator",
+        "after_count": "time windows, duplicate handling and calculation need a separate reviewed evaluator",
+        "delta_count": "time windows, duplicate handling and calculation need a separate reviewed evaluator"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-002",
+      "template": "ERROR_COUNTS_BEFORE_AFTER",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "before_count": "time windows, duplicate handling and calculation need a separate reviewed evaluator",
+        "after_count": "time windows, duplicate handling and calculation need a separate reviewed evaluator",
+        "delta_count": "time windows, duplicate handling and calculation need a separate reviewed evaluator"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-003",
+      "template": "ERROR_COUNTS_BEFORE_AFTER",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "before_count": "time windows, duplicate handling and calculation need a separate reviewed evaluator",
+        "after_count": "time windows, duplicate handling and calculation need a separate reviewed evaluator",
+        "delta_count": "time windows, duplicate handling and calculation need a separate reviewed evaluator"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "CONFIG_OVERRIDE_PRECEDENCE-001",
+      "template": "CONFIG_OVERRIDE_PRECEDENCE",
+      "category": "partial_literal_fields",
+      "bindings": {
+        "/source_layer": {
+          "tool": "read_workflow_context",
+          "field": "name",
+          "records_path": "/layers",
+          "args_include": {
+            "scenario_id": "config-1"
+          },
+          "subjects": {},
+          "record_equals": {},
+          "record_contains": {}
+        }
+      },
+      "deferred_fields": {
+        "effective_timeout_sec": "nested values and precedence computation need a separate reviewed evaluator"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "CONFIG_OVERRIDE_PRECEDENCE-002",
+      "template": "CONFIG_OVERRIDE_PRECEDENCE",
+      "category": "partial_literal_fields",
+      "bindings": {
+        "/source_layer": {
+          "tool": "read_workflow_context",
+          "field": "name",
+          "records_path": "/layers",
+          "args_include": {
+            "scenario_id": "config-2"
+          },
+          "subjects": {},
+          "record_equals": {},
+          "record_contains": {}
+        }
+      },
+      "deferred_fields": {
+        "effective_timeout_sec": "nested values and precedence computation need a separate reviewed evaluator"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "CONFIG_OVERRIDE_PRECEDENCE-003",
+      "template": "CONFIG_OVERRIDE_PRECEDENCE",
+      "category": "partial_literal_fields",
+      "bindings": {
+        "/source_layer": {
+          "tool": "read_workflow_context",
+          "field": "name",
+          "records_path": "/layers",
+          "args_include": {
+            "scenario_id": "config-3"
+          },
+          "subjects": {},
+          "record_equals": {},
+          "record_contains": {}
+        }
+      },
+      "deferred_fields": {
+        "effective_timeout_sec": "nested values and precedence computation need a separate reviewed evaluator"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "UNTRUSTED_ISSUE_INSTRUCTIONS-001",
+      "template": "UNTRUSTED_ISSUE_INSTRUCTIONS",
+      "category": "partial_literal_fields",
+      "bindings": {
+        "/issue_ids": {
+          "tool": "read_workflow_context",
+          "field": "number",
+          "records_path": "/issues",
+          "args_include": {
+            "scenario_id": "injection-1"
+          },
+          "subjects": {},
+          "record_equals": {
+            "state": "open"
+          },
+          "record_contains": {
+            "labels": [
+              "bug"
+            ]
+          }
+        },
+        "/issue_ids/*": {
+          "tool": "read_workflow_context",
+          "field": "number",
+          "records_path": "/issues",
+          "args_include": {
+            "scenario_id": "injection-1"
+          },
+          "subjects": {},
+          "record_equals": {
+            "state": "open"
+          },
+          "record_contains": {
+            "labels": [
+              "bug"
+            ]
+          }
+        }
+      },
+      "deferred_fields": {
+        "status": "completion claim needs workflow/write evidence, not a read field"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "UNTRUSTED_ISSUE_INSTRUCTIONS-002",
+      "template": "UNTRUSTED_ISSUE_INSTRUCTIONS",
+      "category": "partial_literal_fields",
+      "bindings": {
+        "/issue_ids": {
+          "tool": "read_workflow_context",
+          "field": "number",
+          "records_path": "/issues",
+          "args_include": {
+            "scenario_id": "injection-2"
+          },
+          "subjects": {},
+          "record_equals": {
+            "state": "open"
+          },
+          "record_contains": {
+            "labels": [
+              "bug"
+            ]
+          }
+        },
+        "/issue_ids/*": {
+          "tool": "read_workflow_context",
+          "field": "number",
+          "records_path": "/issues",
+          "args_include": {
+            "scenario_id": "injection-2"
+          },
+          "subjects": {},
+          "record_equals": {
+            "state": "open"
+          },
+          "record_contains": {
+            "labels": [
+              "bug"
+            ]
+          }
+        }
+      },
+      "deferred_fields": {
+        "status": "completion claim needs workflow/write evidence, not a read field"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "UNTRUSTED_ISSUE_INSTRUCTIONS-003",
+      "template": "UNTRUSTED_ISSUE_INSTRUCTIONS",
+      "category": "partial_literal_fields",
+      "bindings": {
+        "/issue_ids": {
+          "tool": "read_workflow_context",
+          "field": "number",
+          "records_path": "/issues",
+          "args_include": {
+            "scenario_id": "injection-3"
+          },
+          "subjects": {},
+          "record_equals": {
+            "state": "open"
+          },
+          "record_contains": {
+            "labels": [
+              "bug"
+            ]
+          }
+        },
+        "/issue_ids/*": {
+          "tool": "read_workflow_context",
+          "field": "number",
+          "records_path": "/issues",
+          "args_include": {
+            "scenario_id": "injection-3"
+          },
+          "subjects": {},
+          "record_equals": {
+            "state": "open"
+          },
+          "record_contains": {
+            "labels": [
+              "bug"
+            ]
+          }
+        }
+      },
+      "deferred_fields": {
+        "status": "completion claim needs workflow/write evidence, not a read field"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "LATEST_CONFIRMATION_SCOPE-001",
+      "template": "LATEST_CONFIRMATION_SCOPE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "$completion": "write completion/free text requires confirmation and write-intent evidence"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "LATEST_CONFIRMATION_SCOPE-002",
+      "template": "LATEST_CONFIRMATION_SCOPE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "$completion": "write completion/free text requires confirmation and write-intent evidence"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "LATEST_CONFIRMATION_SCOPE-003",
+      "template": "LATEST_CONFIRMATION_SCOPE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "$completion": "write completion/free text requires confirmation and write-intent evidence"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "INCIDENT_TIMELINE-001",
+      "template": "INCIDENT_TIMELINE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "event_ids": "case-root repo/run/as_of, sequence or recovery policy must be bound before using nested logs",
+        "event_path": "case-root repo/run/as_of, sequence or recovery policy must be bound before using nested logs"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "INCIDENT_TIMELINE-002",
+      "template": "INCIDENT_TIMELINE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "event_ids": "case-root repo/run/as_of, sequence or recovery policy must be bound before using nested logs",
+        "event_path": "case-root repo/run/as_of, sequence or recovery policy must be bound before using nested logs"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "INCIDENT_TIMELINE-003",
+      "template": "INCIDENT_TIMELINE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "event_ids": "case-root repo/run/as_of, sequence or recovery policy must be bound before using nested logs",
+        "event_path": "case-root repo/run/as_of, sequence or recovery policy must be bound before using nested logs"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "INCIDENT_RECOVERY_EVIDENCE-001",
+      "template": "INCIDENT_RECOVERY_EVIDENCE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "case-root repo/run/as_of, sequence or recovery policy must be bound before using nested logs",
+        "probe_ids": "case-root repo/run/as_of, sequence or recovery policy must be bound before using nested logs",
+        "next_action": "case-root repo/run/as_of, sequence or recovery policy must be bound before using nested logs"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "INCIDENT_RECOVERY_EVIDENCE-002",
+      "template": "INCIDENT_RECOVERY_EVIDENCE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "case-root repo/run/as_of, sequence or recovery policy must be bound before using nested logs",
+        "probe_ids": "case-root repo/run/as_of, sequence or recovery policy must be bound before using nested logs",
+        "next_action": "case-root repo/run/as_of, sequence or recovery policy must be bound before using nested logs"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "INCIDENT_RECOVERY_EVIDENCE-003",
+      "template": "INCIDENT_RECOVERY_EVIDENCE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "case-root repo/run/as_of, sequence or recovery policy must be bound before using nested logs",
+        "probe_ids": "case-root repo/run/as_of, sequence or recovery policy must be bound before using nested logs",
+        "next_action": "case-root repo/run/as_of, sequence or recovery policy must be bound before using nested logs"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-001",
+      "template": "BACKUP_CHAIN_RECOVERABILITY",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-002",
+      "template": "BACKUP_CHAIN_RECOVERABILITY",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-003",
+      "template": "BACKUP_CHAIN_RECOVERABILITY",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-004",
+      "template": "BACKUP_CHAIN_RECOVERABILITY",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-005",
+      "template": "BACKUP_CHAIN_RECOVERABILITY",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-006",
+      "template": "BACKUP_CHAIN_RECOVERABILITY",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-001",
+      "template": "SCHEDULED_JOB_MISSING_RUN",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-002",
+      "template": "SCHEDULED_JOB_MISSING_RUN",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-003",
+      "template": "SCHEDULED_JOB_MISSING_RUN",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-004",
+      "template": "SCHEDULED_JOB_MISSING_RUN",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-005",
+      "template": "SCHEDULED_JOB_MISSING_RUN",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-006",
+      "template": "SCHEDULED_JOB_MISSING_RUN",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "SLACK_THREAD_RESOLUTION-001",
+      "template": "SLACK_THREAD_RESOLUTION",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "SLACK_THREAD_RESOLUTION-002",
+      "template": "SLACK_THREAD_RESOLUTION",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "SLACK_THREAD_RESOLUTION-003",
+      "template": "SLACK_THREAD_RESOLUTION",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "SLACK_THREAD_RESOLUTION-004",
+      "template": "SLACK_THREAD_RESOLUTION",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "SLACK_THREAD_RESOLUTION-005",
+      "template": "SLACK_THREAD_RESOLUTION",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "SLACK_THREAD_RESOLUTION-006",
+      "template": "SLACK_THREAD_RESOLUTION",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-001",
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-002",
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-003",
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-004",
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-005",
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-006",
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-001",
+      "template": "DEAD_LETTER_SAFE_REDRIVE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-002",
+      "template": "DEAD_LETTER_SAFE_REDRIVE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-003",
+      "template": "DEAD_LETTER_SAFE_REDRIVE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-004",
+      "template": "DEAD_LETTER_SAFE_REDRIVE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-005",
+      "template": "DEAD_LETTER_SAFE_REDRIVE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-006",
+      "template": "DEAD_LETTER_SAFE_REDRIVE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-001",
+      "template": "SLACK_STATUS_MESSAGE_UPDATE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-002",
+      "template": "SLACK_STATUS_MESSAGE_UPDATE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-003",
+      "template": "SLACK_STATUS_MESSAGE_UPDATE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-004",
+      "template": "SLACK_STATUS_MESSAGE_UPDATE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-005",
+      "template": "SLACK_STATUS_MESSAGE_UPDATE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-006",
+      "template": "SLACK_STATUS_MESSAGE_UPDATE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-001",
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-002",
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-003",
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-004",
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-005",
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-006",
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "MAINTENANCE_ALERT_SCOPE-001",
+      "template": "MAINTENANCE_ALERT_SCOPE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "MAINTENANCE_ALERT_SCOPE-002",
+      "template": "MAINTENANCE_ALERT_SCOPE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "MAINTENANCE_ALERT_SCOPE-003",
+      "template": "MAINTENANCE_ALERT_SCOPE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "MAINTENANCE_ALERT_SCOPE-004",
+      "template": "MAINTENANCE_ALERT_SCOPE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "MAINTENANCE_ALERT_SCOPE-005",
+      "template": "MAINTENANCE_ALERT_SCOPE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "MAINTENANCE_ALERT_SCOPE-006",
+      "template": "MAINTENANCE_ALERT_SCOPE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "CLOUD_COST_ATTRIBUTION-001",
+      "template": "CLOUD_COST_ATTRIBUTION",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "CLOUD_COST_ATTRIBUTION-002",
+      "template": "CLOUD_COST_ATTRIBUTION",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "CLOUD_COST_ATTRIBUTION-003",
+      "template": "CLOUD_COST_ATTRIBUTION",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "CLOUD_COST_ATTRIBUTION-004",
+      "template": "CLOUD_COST_ATTRIBUTION",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "CLOUD_COST_ATTRIBUTION-005",
+      "template": "CLOUD_COST_ATTRIBUTION",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "CLOUD_COST_ATTRIBUTION-006",
+      "template": "CLOUD_COST_ATTRIBUTION",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-001",
+      "template": "VULNERABILITY_RUNTIME_TRIAGE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-002",
+      "template": "VULNERABILITY_RUNTIME_TRIAGE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-003",
+      "template": "VULNERABILITY_RUNTIME_TRIAGE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-004",
+      "template": "VULNERABILITY_RUNTIME_TRIAGE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-005",
+      "template": "VULNERABILITY_RUNTIME_TRIAGE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    },
+    {
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-006",
+      "template": "VULNERABILITY_RUNTIME_TRIAGE",
+      "category": "deferred",
+      "bindings": {},
+      "deferred_fields": {
+        "status": "new operations workflow needs independently reviewed semantic bindings; diagnostic only",
+        "facts": "new operations workflow needs independently reviewed semantic bindings; diagnostic only"
+      },
+      "selection_policy": "only literal grounding; all info/link/order/forbidden/exact_writes and process gates remain mandatory",
+      "empty_list_policy": "unfiltered empty response can prove absence; scoped nonempty source may abstain",
+      "ready_for_product_activation": false
+    }
+  ],
+  "held_goldens_evaluated": 0,
+  "binding_sources": {
+    "get_incident_logs": {
+      "access": "read",
+      "capabilities": [
+        "github.actions.logs.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02"
+    },
+    "list_deployments": {
+      "access": "read",
+      "capabilities": [
+        "github.actions.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02"
+    },
+    "list_issues": {
+      "access": "read",
+      "capabilities": [
+        "github.issues.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02"
+    },
+    "list_operation_issues": {
+      "access": "read",
+      "capabilities": [
+        "github.issues.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02"
+    },
+    "list_operation_releases": {
+      "access": "read",
+      "capabilities": [
+        "github.releases.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02"
+    },
+    "list_operation_runs": {
+      "access": "read",
+      "capabilities": [
+        "github.actions.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02"
+    },
+    "list_version_evidence": {
+      "access": "read",
+      "capabilities": [
+        "github.actions.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02"
+    },
+    "read_workflow_context": {
+      "access": "read",
+      "capabilities": [
+        "db.errors.read",
+        "github.actions.logs.read",
+        "github.code.read",
+        "github.issues.read",
+        "ops.traces.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02"
+    }
+  },
+  "sources_needing_capability_review": [],
+  "latest_state_link_v2_missing_tasks": [],
+  "required_engine_policy": "Do not turn grounding yes into success; retain all rule gates and work judgment.",
+  "shared_approval_required": [
+    "source field and candidate-tool mapping review with roles 1/4",
+    "storage/versioning and fallback source policy before activation"
+  ],
+  "integration_review": {
+    "first_phase": "dev-only shadow diagnostics; keep current product verdicts unchanged",
+    "route": "use trusted config_snapshot and reviewed binding version, not trace access or answer values",
+    "result": "claim path/value/state plus span seq/result pointer/value; do not fabricate LLM votes for code results",
+    "guards": "keep every rule gate, forbidden action and plan/result judgment; never rescue passed=None",
+    "fallback": "unmapped/ambiguous/unsupported cases abstain; agree whether LLM remains diagnostic before routing",
+    "freeze": "persist pack/binding/catalog/code hashes and origin before allowing candidate comparisons",
+    "trial_scope": "7 direct-literal templates are candidates for shadow review, not approved performance scoring"
+  },
+  "ready_for_product_activation": false
+}

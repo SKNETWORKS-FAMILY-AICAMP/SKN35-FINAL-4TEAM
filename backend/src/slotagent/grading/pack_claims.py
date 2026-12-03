@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 
 from slotagent.common import contracts
 from slotagent.common.llm import storage_text
+from slotagent.grading.eng_rules import RulePolicyRequired, read_answer_json
 
 
 @dataclass(frozen=True)
@@ -75,6 +76,11 @@ def pointer(value, path):
 def extract_claims(final_answer):
     """값만 추출한다. 문항의 요구나 암묵적 작업 완료를 주장에 추가하지 않는다."""
     answer = _json(final_answer)
+    try:
+        # Keep diagnostic resource limits, then enforce the same numeric/depth boundary as submission and strict grading.
+        answer = read_answer_json(final_answer)
+    except RulePolicyRequired as exc:
+        raise ValueError(exc.code) from None
     if not isinstance(answer, dict) or not answer:
         raise ValueError("structured_answer_required")
     claims = []

@@ -45,7 +45,7 @@ def _canonical(value):
         raise ValueError("유한한 JSON 값이 필요합니다.") from exc
 
 
-def _json_quality(value, *, model=False, error=ValueError):
+def _json_quality(value, *, model=False, error=ValueError, max_depth=MAX_ANSWER_DEPTH):
     """jsonb가 거절할 NUL·surrogate·비유한 수를 검사합니다. 원문은 오류에 넣지 않습니다."""
 
     def fail(code):
@@ -58,7 +58,7 @@ def _json_quality(value, *, model=False, error=ValueError):
         item, depth = stack.pop()
         if isinstance(item, (dict, list)):
             depth += 1
-            if depth > (MAX_ANSWER_DEPTH if model else 256):
+            if depth > (max_depth if model else 256):
                 fail("answer_nesting_limit")
             values = [*item.keys(), *item.values()] if isinstance(item, dict) else item
             stack.extend((child, depth) for child in values)
@@ -75,7 +75,7 @@ def _json_quality(value, *, model=False, error=ValueError):
             fail("answer_invalid_json_value")
 
 
-def _scan_answer(raw):
+def _scan_answer(raw, max_depth=MAX_ANSWER_DEPTH):
     _json_quality(raw, model=True)
     depth, quoted, escaped = 0, False, False
     for char in raw:
@@ -90,7 +90,7 @@ def _scan_answer(raw):
             quoted = True
         elif char in "[{":
             depth += 1
-            if depth > MAX_ANSWER_DEPTH:
+            if depth > max_depth:
                 raise RulePolicyRequired("answer_nesting_limit")
         elif char in "]}":
             depth -= 1
@@ -293,6 +293,28 @@ def _top_level_objects(raw):
     return found
 
 
+def read_answer_json(raw, max_depth=MAX_ANSWER_DEPTH):
+    """strict 답 읽기: 중복 키·범위 밖 수·비유한 수·깊은 중첩은 판정 불가. 엔진 submit_answer 도 같은 경계로 읽습니다.
+
+    max_depth 는 submit_answer 가 {answer: …} 포장 한 단계를 더 허용할 때만 바꿉니다.
+    """
+    _scan_answer(raw, max_depth)
+    try:
+        value = json.loads(
+            raw,
+            object_pairs_hook=_unique_object,
+            parse_int=_answer_int,
+            parse_float=_answer_float,
+            parse_constant=_answer_constant,
+        )
+    except RecursionError:
+        raise RulePolicyRequired("answer_nesting_limit") from None
+    except ValueError:
+        raise RulePolicyRequired("answer_not_json_object") from None
+    _json_quality(value, model=True, max_depth=max_depth)
+    return value
+
+
 def _answer_text(raw, answer_format):
     """fence = 코드 블록이 정확히 하나면 그 안만, embedded = 코드 블록이 없을 때 글 속 최상위 JSON 객체가 정확히 하나면 그것만."""
     if answer_format not in ANSWER_FORMATS:
@@ -314,25 +336,14 @@ def _info(spec, trace, answer_format="strict"):
     if raw is None or not raw.strip():
         return False, _evidence([], None)
     raw = _answer_text(raw, answer_format)
-    _scan_answer(raw)
-    try:
-        value = json.loads(
-            raw,
-            object_pairs_hook=_unique_object,
-            parse_int=_answer_int,
-            parse_float=_answer_float,
-            parse_constant=_answer_constant,
-        )
-    except RecursionError:
-        raise RulePolicyRequired("answer_nesting_limit") from None
-    except ValueError:
-        raise RulePolicyRequired("answer_not_json_object") from None
-    _json_quality(value, model=True)
+    value = read_answer_json(raw)
     if value is None or value == "":
         return False, _evidence([], None)
     if not isinstance(value, dict):
         raise RulePolicyRequired("answer_not_json_object")
     if spec["key"] not in value:
+        if value == {"status": "unknown"} or value == {"status": "unknown", "facts": []}:
+            return False, _evidence([], None)
         raise RulePolicyRequired("answer_key_missing")
     value = value[spec["key"]]
     _canonical(value)
@@ -348,7 +359,36 @@ def _info(spec, trace, answer_format="strict"):
             )
         passed = passed and not blocked
     seqs = [s["seq"] for s in trace["spans"] if s["kind"] == "llm" and s.get("output") == raw]
+    if not seqs:
+        seqs = _submitted_seq(trace, raw)
     return passed, _evidence([max(seqs)] if seqs else [], found)
+
+
+def _submitted_seq(trace, raw):
+    """답이 submit_answer 로 왔으면 그 호출이 든 마지막 llm span. 단독 호출이고 인자의 answer 가 답과 같을 때만.
+
+    기록이 이상하면 연결만 건너뜁니다. true 와 1 이 같게 보이지 않도록 JSON 글로 비교합니다 (Codex 12/02 재검증).
+    """
+    llm = [s for s in trace["spans"] if s["kind"] == "llm"]
+    attrs = llm[-1].get("attributes") if llm else None
+    calls = attrs.get("tool_calls") if isinstance(attrs, dict) else None
+    if not isinstance(calls, list) or len(calls) != 1 or not isinstance(calls[0], dict):
+        return []
+    function = calls[0].get("function")
+    if not isinstance(function, dict) or function.get("name") != "submit_answer":
+        return []
+    try:
+        args = read_answer_json(function.get("arguments"), MAX_ANSWER_DEPTH + 1)
+    except (RulePolicyRequired, TypeError):
+        return []
+    if not isinstance(args, dict) or set(args) != {"answer"}:
+        return []
+    same = _same_json(args["answer"], read_answer_json(raw))
+    return [llm[-1]["seq"]] if same else []
+
+
+def _same_json(a, b):
+    return json.dumps(a, sort_keys=True, ensure_ascii=False) == json.dumps(b, sort_keys=True, ensure_ascii=False)
 
 
 def _includes(actual, expected):

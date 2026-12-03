@@ -9,7 +9,6 @@ from pathlib import Path
 
 import pytest
 from jsonschema import Draft202012Validator
-
 from slotagent.common import contracts
 from slotagent.common.hashing import canonical_hash
 from slotagent.engine.eng_stdio import StdioTools
@@ -19,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PACK = ROOT / "packs/it_ops/v0.2"
 OLD = ROOT / "packs/it_ops/v0.1"
 sys.path.insert(0, str(PACK / "reference"))
+sys.path.insert(0, str(ROOT / "scripts"))
 from runtime import TOOLS, PracticeData, grade, replay  # noqa: E402
 
 spec = importlib.util.spec_from_file_location("pack_v02_server", PACK / "practice/server.py")
@@ -39,7 +39,7 @@ def test_counts_contracts_and_immutable_v01_copy():
     pack, snapshots, goldens = read_pack(PACK)
     old = read(OLD / "pack.json")
     assert len(pack["templates"]) == 60 and len(pack["tasks"]) == 212 and len(goldens) == 240
-    assert Counter(t["split"] for t in pack["templates"]) == {"dev": 20, "held": 40}
+    assert Counter(t["split"] for t in pack["templates"]) == {"dev": 30, "held": 30}
     assert [task for task in pack["tasks"][:152] if task["template"] != "LATEST_CONFIRMATION_SCOPE"] == [
         task for task in old["tasks"] if task["template"] != "LATEST_CONFIRMATION_SCOPE"]
     assert [entry for entry in pack["golden"][:200] if entry["template"] != "LATEST_CONFIRMATION_SCOPE"] == [
@@ -47,16 +47,30 @@ def test_counts_contracts_and_immutable_v01_copy():
     for entry in old["golden"]:
         if entry["template"] == "LATEST_CONFIRMATION_SCOPE":
             continue
-        assert (PACK / entry["trace"]).read_bytes().replace(b"\r\n", b"\n") == (
-            OLD / entry["trace"]).read_bytes().replace(b"\r\n", b"\n")
+        from build_pack_v02 import repair_write_args
+
+        original = read(OLD / entry["trace"])
+        repair_write_args(original)
+        assert read(PACK / entry["trace"]) == original
     for snapshot in old["data_snapshots"]:
+        if snapshot["location"] == "data/reconciliation.json":
+            original = read(OLD / snapshot["location"])
+            repair_write_args(original)
+            assert read(PACK / snapshot["location"]) == original
+            continue
         assert (PACK / snapshot["location"]).read_bytes().replace(b"\r\n", b"\n") == (
             OLD / snapshot["location"]).read_bytes().replace(b"\r\n", b"\n")
     split = read(PACK / "split_review.json")
     assert split["source_pack_hash"] == canonical_hash(old)
-    assert split["counts"] == {"dev": {"types": 20, "tasks": 62}, "held": {"types": 40, "tasks": 150}}
+    assert split["counts"] == {"dev": {"types": 30, "tasks": 122}, "held": {"types": 30, "tasks": 90}}
+    assert len(split["moved_new_ten"]) == 10 and split["new_templates_split"] == "dev"
+    assert set(split["moved_new_ten"]) <= set(split["dev_templates"])
     assert split["distribution_equivalent"] is False
     assert set(split["used_five"]) <= set(split["dev_templates"])
+    original_split = read(OLD / "practice/split_review_v02.json")
+    original_dev = {row["template"] for row in original_split["rows"] if row["proposed_split"] == "dev"}
+    assert set(split["dev_templates"]) == original_dev | set(split["used_five"]) | set(split["moved_new_ten"])
+    assert all(t["code"] not in split["moved_new_ten"] for t in pack["templates"] if t["split"] == "held")
     assert len(snapshots) == len(old["data_snapshots"]) + 2
 
 
@@ -64,7 +78,7 @@ def test_six_per_new_type_and_dictionary_names_and_write_limit():
     assert len(NEW_TASKS) == 60
     assert set(Counter(t["template"] for t in NEW_TASKS).values()) == {6}
     new_codes = {t["template"] for t in NEW_TASKS}
-    assert all(t["split"] == "held" for t in DATA["templates"] if t["code"] in new_codes)
+    assert all(t["split"] == "dev" for t in DATA["templates"] if t["code"] in new_codes)
     dictionary = (ROOT / "docs/capabilities.md").read_text(encoding="utf-8")
     for template in DATA["templates"]:
         assert all(f"`{cap}`" in dictionary for cap in template["required_capabilities"])
@@ -74,6 +88,23 @@ def test_six_per_new_type_and_dictionary_names_and_write_limit():
     assert len([t for t in TOOLS if t["access"] == "write"]) <= 10
     assert all(t.get("confirmation") is not None and t.get("write_scenario") is not None for t in NEW_TASKS)
     assert all("\n" not in t["prompt"] and len(t["prompt"]) < 100 for t in NEW_TASKS)
+
+
+def test_new_status_vocabulary_and_value_formats_are_public():
+    instructions = (PACK / "practice/instructions.txt").read_text(encoding="utf-8")
+    for task in NEW_TASKS:
+        line = next(line for line in instructions.splitlines() if line.startswith(task["template"] + ":"))
+        allowed = line.split("status=", 1)[1].split(".", 1)[0].split("/")
+        status = next(c["spec"]["expected"] for c in task["conditions"] if c["kind"] == "info" and c["spec"]["key"] == "status")
+        assert status in allowed, task["code"]
+    for token in ("HH:MM", "식별자:결과", "정수+원", "숫자+%"):
+        assert token in instructions
+    task = next(t for t in NEW_TASKS if t["template"] == "DEAD_LETTER_SAFE_REDRIVE")
+    trace = replay(task, PLANS[task["code"]])
+    answer = json.loads(trace["final_answer"])
+    answer["status"] = "답변 완료"
+    trace["final_answer"] = json.dumps(answer)
+    assert not grade(task, trace)["success"]
 
 
 def assert_public(value):
@@ -137,8 +168,7 @@ def test_legacy_reads_all_have_valid_schemas_and_are_task_scoped():
             Draft202012Validator(data.tools[name]["parameters"]).validate(args)
             assert data.call(name, args) == outcomes[0]
             assert_public(data.call(name, args))
-        with pytest.raises(ValueError, match="outside"):
-            data.call("list_backup_records", {})
+        assert data.call("list_backup_records", {}) == {"ok": False, "error": "unsupported_task_query"}
 
 
 def test_scoped_server_refuses_direct_writes():

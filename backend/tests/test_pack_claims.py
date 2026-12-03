@@ -7,9 +7,8 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
-from test_pack_judge_adversarial import cases, tool
-
 from slotagent.grading.pack_claims import Binding, extract_claims, ground_claims, pointer
+from test_pack_judge_adversarial import cases, tool
 
 ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("review_claims", ROOT / "scripts/review_pack_claims.py")
@@ -65,6 +64,13 @@ def test_invalid_or_empty_claims_never_succeed(raw):
     trace = case("correct_without_plan_prose")["item"].trace
     trace["final_answer"] = raw
     assert ground_claims(trace, review.binding_plan("correct_without_plan_prose"), TOOLS)["answer"] == "undecidable"
+
+
+@pytest.mark.parametrize("raw", ['{"answer":1e-4000}', '{"answer":' + "1" * 1100 + '}',
+                                '{"answer":' + '[' * 64 + '0' + ']' * 64 + '}'])
+def test_claims_keep_submission_numeric_and_depth_boundaries(raw):
+    with pytest.raises(ValueError):
+        extract_claims(raw)
 
 
 @pytest.mark.parametrize("value", [True, "145", 145.0])

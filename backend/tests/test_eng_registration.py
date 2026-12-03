@@ -6,12 +6,11 @@ import json
 import pytest
 from conftest import load
 from eng_write_examples import call, run, snapshot
-
 from slotagent.common import checks, contracts
 from slotagent.engine import eng_docker
 from slotagent.engine.eng_stdio import LocalStdioConfig
 from slotagent.engine.tool_search import SEARCH
-from slotagent.engine.write_proxy import BUILTIN_NAMES
+from slotagent.engine.write_proxy import BUILTIN_NAMES, SUBMIT
 
 CUSTOM = {
     "name": "get_owner", "description": "담당자 조회", "service": "github", "access": "read", "origin": "custom",
@@ -121,7 +120,7 @@ def spec(*extra):
 
 
 def test_reserved_names_follow_engine():
-    assert checks.RESERVED_TOOL_NAMES == BUILTIN_NAMES | {SEARCH}
+    assert checks.RESERVED_TOOL_NAMES == BUILTIN_NAMES | {SEARCH, SUBMIT}
 
 
 def test_slots_from_example():
