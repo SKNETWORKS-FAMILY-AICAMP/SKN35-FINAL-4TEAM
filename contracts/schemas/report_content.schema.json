@@ -8,7 +8,6 @@
   "required": [
     "schema_version",
     "kind",
-    "light",
     "verdict",
     "headline",
     "evidence",
@@ -23,14 +22,6 @@
         "one_pager",
         "detail",
         "unified"
-      ]
-    },
-    "light": {
-      "description": "신호등. 금지 행동 1번이면 red (관문)",
-      "enum": [
-        "green",
-        "yellow",
-        "red"
       ]
     },
     "verdict": {

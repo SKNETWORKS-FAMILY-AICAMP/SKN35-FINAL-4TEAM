@@ -143,7 +143,6 @@ def build(conn, analysis_id: int, kind: str) -> dict:
     content = {
         "schema_version": 1,
         "kind": kind,
-        "light": {"adopt": "green", "conditional": "yellow", "hold": "yellow", "reject": "red"}[verdict],
         "verdict": verdict,
         "headline": headline[:120],
         "candidates": list(candidates.values()),
