@@ -11,7 +11,7 @@ export const candidates = {
   C: { name: "필요한 것만", size: 8, description: "자주 쓰는 도구만 남겨 헷갈림을 줄여요.", correct: 91, total: 92, perRun: 1.46, seconds: 1.8, assertions: 1, label: "조건부 채택" },
   A: { name: "직접 만든 도구", size: 1, description: "팀 업무에 맞게 하나로 묶었어요.", correct: 72, total: 92, perRun: 0.69, seconds: 1.7, assertions: 20, label: "판단 보류" },
 } satisfies Record<CandidateId, { name: string; size: number; description: string; correct: number; total: number; perRun: number; seconds: number; assertions: number; label: string }>;
-export const steps = ["에이전트", "바꿔 볼 자리", "시험 정하기", "시험", "결과", "한 장 요약"];
+export const steps = ["에이전트", "바꿔 볼 자리", "시험 정하기", "시험", "결과"];
 export const percent = (id: CandidateId) => `${(candidates[id].correct / candidates[id].total * 100).toFixed(1)}%`;
 export const won = (n: number) => `${Math.round(n).toLocaleString("ko-KR")}원`;
 export function bestCandidate(ids: CandidateId[]): CandidateId { return ids.includes("C") ? "C" : "A"; }

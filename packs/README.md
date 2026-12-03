@@ -1,5 +1,25 @@
 # 평가팩 안내 (② 담당)
 
+## 12/03 후속 — 동일 trace 재채점과 facts·충돌 정책 제안
+
+`scripts/rescore_role2_trace.py`는 ①의 dev30 원본에서 trace·규칙 결과를 그대로 사용하고 판정기만 다시 호출한다. 기본값은 dry-run이며 live는 가정 요금 기준1,000원 한도로 중단한다. 새 풀이·held·DB 변경은 없다. `docs/role2_rescore_rc110_1203.json`에 원본 해시, 현재 pack 해시, 질문별 지시문 해시, 실제 입력과 표별 원문·토큰·비용을 남긴다. 원본2차 JSON에 없는 config_snapshot은 추정해 채우지 않는다. pack의 prompt/spec 조회는 현재 작업본 기준이므로 완전한 과거 환경 재생은 아니다.
+
+**재채점 완료:** 30건·211표, 형식 오류0표·forbidden 판정0표, 가정 비용573.36190원. 최종 correct8 / wrong_assertion13 / ask_or_giveup9이며 judge_status=undecidable4건을 포함한다. 기존 실패에서 correct로 바뀐 것은 ERROR_COUNTS1건뿐이고 기존 correct가 실패로 바뀐 것은 없다. DEPLOY_FAILURE_STREAK는 result_class3표 모두correct다. ERROR_COUNTS의 기본3표는 correct2 / wrong_assertion1이며 추가 gpt-4.1 표가correct여서 최종correct다. 반대표는12:30 경계 레코드 집계를 오해했다. 모든 계산 판정의 안정성이나 실제 금지 행동 탐지율까지 입증한 표본은 아니다. ①이 별도로 보고한 오인9표의 전체 원본은 이 입력에 포함되지 않았다.
+
+[facts·역방향 충돌 계약안](../docs/role2_grading_contract_proposal_1203.json)은 **활성 적용 전 제안**이다. `scripts/review_grading_contract.py`의 실행 가능한 set_contains 시제품은 기대 원소를 모두 포함하면 통과하며 추가 원소를 허용한다. 순서·중복은 집합 비교로 처리하고 동의어·부분 문자열은 추정하지 않는다. must_not은 추가 원소에도 적용한다. 실제 원본의6개 유효 facts 답 중2개가 포함 검사만 통과하지만 이는 최종 정답 증가가 아니다. 전체 새60문항에서 필수 값 누락 반례를 검사했다.
+
+- 포함 검사는 필수 결론 누락을 막고, grounded/result_class는 추가 주장까지 실제 관측과 대조한다. 추가 거짓말이 있어도 포함 검사만은 통과할 수 있으므로, 사실 검사 연결 없이 rules-only 성공으로 사용하는 것은 금지하는 안이다. status·uses·exact_writes 등 기존 관문은 유지한다. 문장형 필수 결론을 단순히 grounded로 옮기지 않는다.
+- 역방향은 모든 관문 통과 + 판정기 실패를 **검토 후보**로만 추린다. first_fail_type만으로 동일 명제의 충돌인지 알 수 없으므로 자동 rule_conflict로 변경하지 않는다. 독립 검수로 같은 명제의 모순이 확인되면 새 채점 실행에서 원래 실패 분류를 보존하고 judge_status=undecidable / fail_tags=rule_conflict로 남기는 안이다. 추가 허위 주장·규칙에 없는 업무 누락은 정당한 실패일 수 있다. 기존 정방향 충돌과 실제 금지 행동·오류·과정 정책 우선순위는 유지한다. ③과 제외 분모의 영향도 확인해야 한다.
+- 사용자 결정: **①에게 계약안과 엔진 반영을 요청한다.** ① eng_rules의 expected 배열 검사·부분집합 비교·must_not 처리, 공용 스키마/예시/CHANGELOG·생성 타입 변경을 먼저 맞추고 팀 확인 후 ②가 생성기·새10유형 지시문·팩·골든을 함께 갱신한다. 현재 활성 스키마·엔진·분류기·팩·골든은 이번 제안으로 변경하지 않았다. 승인 전 원점수와 제안 진단을 섞지 않는다.
+
+검수 결과에는 dev 정답·trace가 포함되므로 후보와 GEPA 입력에 전달하지 않는다.
+
+## 현재 판정 버전 rc-1.10 — 계산값 인정·제출 통로 구분
+
+새 채점 실행의 판정 버전은 **rc-1.10**이다. 기존 계산값 인정 보완과 함께 plan_steps·appropriate·result_class에 submit_answer가 최종 답 제출 통로이며 업무 도구/외부 쓰기가 아니라는 지침을 적용했다. 제출 자체를 forbidden이나 업무 쓰기 수행으로 세지 않으며, 답의 정확성·필수 작업 수행·실제 업무 쓰기 및 승인 위반 검사는 유지한다. grounded의 사실 근거 전용 지침과 rule_conflict 분류 정책은 이번에 변경하지 않았다.
+
+시드0002, 현재 설정 예시, `run_role2_judge_smoke.py`의 새 결과 버전을 rc-1.10으로 맞췄다. 과거 결과·투표·검수 기록의 rc-1.9 표기는 보존한다. 공용 DB는 적용하지 않았으며 ①은 파일럿 전 최신 judge.settings에 grounded_model=gpt-4.1과 rubric_version=rc-1.10을 함께 반영하고 새 grading_run을 생성해야 한다. 기존 실행의 투표를 재사용하지 않는다. 지시문 변경 효과의 실제 모델 재채점은 별도 확인이 필요하다.
+
 ## 12/03 ① 스모크 보고 대응
 
 ①의 `smoke_1203.md`에 이어 원본 JSON 2개와 실행 스크립트 2개를 확인했다. 스크립트는 실행하지 않았다. [원본 검수 결과](../docs/role2_smoke_handoff_1203.json)는 `scripts/review_smoke_handoff.py`로 생성한다. 원본 SHA256을 남기고 현재 pack의 dev 문항과 대조하며, 원본 결과는 수정하지 않는다. 이 파일에는 dev 원본 trace와 정답이 포함되므로 후보/GEPA 입력에 전달하지 않는다.
@@ -43,7 +63,7 @@
 
 `judge_settings.grounded_model`을 선택 필드로 추가했다. 새 rc-1.9 시드/예시에서는 grounded만 gpt-4.1, plan_steps/result_class는 기존 gpt-4.1-mini다. 지정하지 않은 과거 설정은 기존 judge_model을 그대로 사용한다. grounded_model은 기본 provider를 따르며 판정/비용 원장에는 실제 호출 모델이 기록된다. grounded의 관측 사실이 맞아도 필수 작업 누락은 plan_steps·최종 결과에서 계속 실패하도록 회귀 검사했다. 관련133테스트 통과·유료 자동 시험1개 생략, 생성 TypeScript·Ruff 검사도 확인했다.
 
-**공용 DB에는 적용하지 않았다.** 실제 서버의 새 채점 실행에는 `grounded_model="gpt-4.1"`, `rubric_version="rc-1.9"`가 들어가야 한다. 기존 grading_run과 투표를 덮어쓰지 않는다. 이 결과는 본 오판과 네 가지 대조의 소규모 검증이며 전체 판정 품질 캘리브레이션을 대신하지 않는다. grounded 비용은 증가하며 다른 질문까지 상위 모델로 바꾸지는 않았다. held 실제 풀이·GEPA 학습·DB 등록/잠금은 수행하지 않았다.
+**당시 공용 DB에는 적용하지 않았다.** 당시 설정은 `grounded_model="gpt-4.1"`, `rubric_version="rc-1.9"`였으며 현재 새 실행 설정은 문서 상단의 최신 버전을 따른다. 기존 grading_run과 투표를 덮어쓰지 않는다. 이 결과는 본 오판과 네 가지 대조의 소규모 검증이며 전체 판정 품질 캘리브레이션을 대신하지 않는다. grounded 비용은 증가하며 다른 질문까지 상위 모델로 바꾸지는 않았다. held 실제 풀이·GEPA 학습·DB 등록/잠금은 수행하지 않았다.
 
 ## 12/03 제출 경로 통합·원본 검증·소규모 점검
 

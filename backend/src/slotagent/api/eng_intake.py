@@ -11,7 +11,7 @@ POST /api/experiments                 실험 초안 (plan-proposal 응답 값 + 
 import os
 from typing import Annotated
 
-from fastapi import APIRouter, Body, Path, Request
+from fastapi import APIRouter, Body, Path, Request, Response
 
 from slotagent.common import contracts
 from slotagent.common.checks import CheckError
@@ -146,4 +146,20 @@ def read_report(request: Request, report_id: Id):
     return contracts.validate(
         "api", {"report_id": report_id, "experiment_id": row[0], "content": row[2]},
         part="report_response",
+    )
+
+
+
+@router.get("/reports/{report_id}/pdf", response_class=Response, responses={200: {"content": {"application/pdf": {}}}})
+def download_report(request: Request, report_id: Id):
+    from slotagent.reports.pdf import render_report_pdf
+
+    report = read_report(request, report_id)
+    return Response(
+        render_report_pdf(report),
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="slotagent-report-{report["experiment_id"]}.pdf"',
+            "Cache-Control": "private, no-store",
+        },
     )
