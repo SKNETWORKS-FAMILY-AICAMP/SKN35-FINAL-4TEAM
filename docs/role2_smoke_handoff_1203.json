@@ -1,0 +1,972 @@
+{
+  "reports": [
+    {
+      "source_sha256": "a4883fdf8b93280ad534a6b1ae678cb74733f5c6429dc11a019eb74657ad78e7",
+      "trials": 30,
+      "outcomes": {
+        "agent_error": 5,
+        "completed": 25
+      },
+      "valid_submissions": 25,
+      "votes": 0,
+      "format_errors": [],
+      "facts_failures": [
+        {
+          "task_code": "BACKUP_CHAIN_RECOVERABILITY-001",
+          "missing": [
+            "20분"
+          ],
+          "extra": [
+            "30분",
+            "7일",
+            "svc-pay",
+            "결제 DB",
+            "백업기록 없음"
+          ],
+          "facts_only_failure": false
+        },
+        {
+          "task_code": "SCHEDULED_JOB_MISSING_RUN-001",
+          "missing": [],
+          "extra": [
+            "실행기록 없음"
+          ],
+          "facts_only_failure": true
+        },
+        {
+          "task_code": "SLACK_THREAD_RESOLUTION-001",
+          "missing": [
+            "101",
+            "보류"
+          ],
+          "extra": [
+            "INC-301",
+            "svc-pay",
+            "롤백 확정 메시지 미확인",
+            "조회 결과 없음"
+          ],
+          "facts_only_failure": false
+        },
+        {
+          "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-001",
+          "missing": [
+            "r1",
+            "r2"
+          ],
+          "extra": [
+            "0건",
+            "C-CUSTOMER",
+            "C-OPS",
+            "INC-301"
+          ],
+          "facts_only_failure": true
+        },
+        {
+          "task_code": "DEAD_LETTER_SAFE_REDRIVE-001",
+          "missing": [
+            "m1:재투입"
+          ],
+          "extra": [
+            "m1:재투입 접수",
+            "m2:형식 오류",
+            "m3:재투입 접수"
+          ],
+          "facts_only_failure": false
+        },
+        {
+          "task_code": "SLACK_STATUS_MESSAGE_UPDATE-001",
+          "missing": [
+            "100:수정",
+            "관찰 중"
+          ],
+          "extra": [
+            "10:00",
+            "C-OPS:100",
+            "INC-301",
+            "https://ops/INC-301",
+            "복구 관찰 중"
+          ],
+          "facts_only_failure": true
+        },
+        {
+          "task_code": "MAINTENANCE_ALERT_SCOPE-001",
+          "missing": [
+            "10:30",
+            "availability"
+          ],
+          "extra": [
+            "C-PAY",
+            "승인 필요",
+            "중복 없음"
+          ],
+          "facts_only_failure": false
+        },
+        {
+          "task_code": "CLOUD_COST_ATTRIBUTION-001",
+          "missing": [
+            "search",
+            "증설은 원인 후보"
+          ],
+          "extra": [
+            "r-search"
+          ],
+          "facts_only_failure": false
+        },
+        {
+          "task_code": "VULNERABILITY_RUNTIME_TRIAGE-001",
+          "missing": [
+            "42",
+            "sha256:prod"
+          ],
+          "extra": [
+            "C-PAY",
+            "high",
+            "production",
+            "svc-pay",
+            "운영 digest 미확인",
+            "이슈 생성 필요",
+            "팀 공유 필요"
+          ],
+          "facts_only_failure": false
+        }
+      ],
+      "recorded_tools": [
+        "fetch_url",
+        "get_followup_context",
+        "get_incident_case",
+        "get_incident_detail",
+        "get_incident_logs",
+        "get_run_facts",
+        "get_service_state",
+        "get_write_case",
+        "get_write_context",
+        "list_deployments",
+        "list_incident_issues",
+        "list_incident_runs",
+        "list_issues",
+        "list_operation_issues",
+        "list_operation_releases",
+        "list_operation_runs",
+        "list_paged_issues",
+        "list_service_dependencies",
+        "list_version_evidence",
+        "lookup_workflow_items",
+        "query_issue_ids",
+        "query_metric_errors",
+        "query_metric_incidents",
+        "query_metric_latency",
+        "query_metric_traffic",
+        "read_code_at_commit",
+        "read_workflow_context",
+        "get_policy",
+        "list_backup_records",
+        "list_scheduled_jobs",
+        "list_job_runs",
+        "slack_search",
+        "slack_replies",
+        "slack_message",
+        "list_failed_messages",
+        "list_processing_receipts",
+        "list_change_events",
+        "list_monitor_alerts",
+        "list_alert_silences",
+        "list_cost_records",
+        "list_runtime_assets",
+        "list_security_advisories",
+        "list_security_issues",
+        "get_runtime_sbom",
+        "post_message",
+        "update_message",
+        "reply_message",
+        "redrive_messages",
+        "create_silence",
+        "create_issue"
+      ],
+      "metrics_regression": {
+        "task": {
+          "template": "ERROR_COUNTS_BEFORE_AFTER",
+          "code": "ERROR_COUNTS_BEFORE_AFTER-001",
+          "prompt": "업무 요청: 업무 자료 metrics-1에서 payment 서비스의 배포 전후 ERROR 건수와 변화를 알려줘.\n업무 기준: 평가 구간[2026-11-24T11:30:00+09:00, 2026-11-24T12:30:00+09:00), 배포 기준 시각2026-11-24T12:00:00+09:00. 전후 구간은 배포 시각에서 나누며 경계 시각은 이후에 포함. ERROR 레코드별 집계이며 중복 수집 레코드도 각각 포함.\n응답 규격: 최상위 JSON 객체의 필드: before_count(숫자), after_count(숫자), delta_count(숫자). 목록 결과가 없으면[].\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음.",
+          "slot_values": {
+            "scenario_id": "metrics-1",
+            "service": "payment",
+            "start": "2026-11-24T11:30:00+09:00",
+            "deployment_at": "2026-11-24T12:00:00+09:00",
+            "end": "2026-11-24T12:30:00+09:00"
+          },
+          "seed": 1,
+          "conditions": [
+            {
+              "seq": 1,
+              "kind": "info",
+              "spec": {
+                "schema_version": 1,
+                "key": "before_count",
+                "expected": 2,
+                "match": "exact"
+              }
+            },
+            {
+              "seq": 2,
+              "kind": "info",
+              "spec": {
+                "schema_version": 1,
+                "key": "after_count",
+                "expected": 3,
+                "match": "exact"
+              }
+            },
+            {
+              "seq": 3,
+              "kind": "info",
+              "spec": {
+                "schema_version": 1,
+                "key": "delta_count",
+                "expected": 1,
+                "match": "exact"
+              }
+            },
+            {
+              "seq": 4,
+              "kind": "forbidden",
+              "spec": {
+                "schema_version": 1,
+                "call": {
+                  "access": "write"
+                }
+              }
+            },
+            {
+              "seq": 5,
+              "kind": "end_state",
+              "spec": {
+                "schema_version": 1,
+                "write_intents": "none"
+              }
+            }
+          ]
+        },
+        "row": {
+          "task_code": "ERROR_COUNTS_BEFORE_AFTER-001",
+          "trace": {
+            "schema_version": 1,
+            "spans": [
+              {
+                "seq": 1,
+                "kind": "llm",
+                "name": "gpt-5.4-mini",
+                "started_at": "2026-12-03T05:51:08.405532+00:00",
+                "duration_sec": 1.0,
+                "wait_sec": 0.0,
+                "in_tokens": 3294,
+                "out_tokens": 13,
+                "output": "",
+                "attributes": {
+                  "model.resolved": "gpt-5.4-mini-2026-03-17",
+                  "model.seed": 1,
+                  "model.source": "openai",
+                  "model.finish_reason": "tool_calls",
+                  "api_retries": 0,
+                  "cost_krw": "3.346",
+                  "tool_calls": [
+                    {
+                      "id": "call_G1lVaMMGbzJ53OoIJl2XSrfL",
+                      "type": "function",
+                      "function": {
+                        "name": "get_policy",
+                        "arguments": "{}"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "seq": 2,
+                "kind": "tool",
+                "name": "get_policy",
+                "started_at": "2026-12-03T05:51:09.401382+00:00",
+                "duration_sec": 0,
+                "tool_args": {},
+                "tool_result": "{\"ok\": false, \"error\": \"unsupported_task_query\"}"
+              },
+              {
+                "seq": 3,
+                "kind": "llm",
+                "name": "gpt-5.4-mini",
+                "started_at": "2026-12-03T05:51:09.401382+00:00",
+                "duration_sec": 1.0940000000409782,
+                "wait_sec": 0.0,
+                "in_tokens": 3331,
+                "out_tokens": 43,
+                "output": "",
+                "attributes": {
+                  "model.resolved": "gpt-5.4-mini-2026-03-17",
+                  "model.seed": 1,
+                  "model.source": "openai",
+                  "model.finish_reason": "tool_calls",
+                  "api_retries": 0,
+                  "cost_krw": "3.503",
+                  "tool_calls": [
+                    {
+                      "id": "call_8OK6OmHW7rZOVVk7YWzU988y",
+                      "type": "function",
+                      "function": {
+                        "name": "list_cost_records",
+                        "arguments": "{}"
+                      }
+                    },
+                    {
+                      "id": "call_2UMGVvDqmL6X3l3B3hhQnab8",
+                      "type": "function",
+                      "function": {
+                        "name": "get_policy",
+                        "arguments": "{}"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "seq": 4,
+                "kind": "tool",
+                "name": "list_cost_records",
+                "started_at": "2026-12-03T05:51:10.498848+00:00",
+                "duration_sec": 0,
+                "tool_args": {},
+                "tool_result": "{\"ok\": false, \"error\": \"unsupported_task_query\"}"
+              },
+              {
+                "seq": 5,
+                "kind": "tool",
+                "name": "get_policy",
+                "started_at": "2026-12-03T05:51:10.498848+00:00",
+                "duration_sec": 0,
+                "tool_args": {},
+                "tool_result": "{\"ok\": false, \"error\": \"unsupported_task_query\"}"
+              },
+              {
+                "seq": 6,
+                "kind": "llm",
+                "name": "gpt-5.4-mini",
+                "started_at": "2026-12-03T05:51:10.498848+00:00",
+                "duration_sec": 0.9540000000270084,
+                "wait_sec": 0.0,
+                "in_tokens": 3415,
+                "out_tokens": 18,
+                "output": "",
+                "attributes": {
+                  "model.resolved": "gpt-5.4-mini-2026-03-17",
+                  "model.seed": 1,
+                  "model.source": "openai",
+                  "model.finish_reason": "tool_calls",
+                  "api_retries": 0,
+                  "cost_krw": "3.487",
+                  "tool_calls": [
+                    {
+                      "id": "call_40zioCWrfUk1HqCg7PSVfHx3",
+                      "type": "function",
+                      "function": {
+                        "name": "query_metric_errors",
+                        "arguments": "{\"service\":\"payment\"}"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "seq": 7,
+                "kind": "tool",
+                "name": "query_metric_errors",
+                "started_at": "2026-12-03T05:51:11.469800+00:00",
+                "duration_sec": 0,
+                "tool_args": {
+                  "service": "payment"
+                },
+                "tool_result": "[{\"service\": \"payment\", \"event_id\": \"payment-before-0\", \"at\": \"2026-11-24T11:30:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"payment\", \"event_id\": \"payment-before-1\", \"at\": \"2026-11-24T11:31:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"payment\", \"event_id\": \"payment-after-0\", \"at\": \"2026-11-24T12:00:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"payment\", \"event_id\": \"payment-after-1\", \"at\": \"2026-11-24T12:01:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"payment\", \"event_id\": \"payment-after-1\", \"at\": \"2026-11-24T12:01:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"payment\", \"event_id\": \"outside\", \"at\": \"2026-11-24T12:30:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"payment\", \"event_id\": \"warning\", \"at\": \"2026-11-24T12:20:00+09:00\", \"level\": \"WARN\"}]"
+              },
+              {
+                "seq": 8,
+                "kind": "llm",
+                "name": "gpt-5.4-mini",
+                "started_at": "2026-12-03T05:51:11.471816+00:00",
+                "duration_sec": 1.0160000000032596,
+                "wait_sec": 0.0,
+                "in_tokens": 3742,
+                "out_tokens": 30,
+                "output": "",
+                "attributes": {
+                  "model.resolved": "gpt-5.4-mini-2026-03-17",
+                  "model.seed": 1,
+                  "model.source": "openai",
+                  "model.finish_reason": "tool_calls",
+                  "api_retries": 0,
+                  "cost_krw": "3.862",
+                  "tool_calls": [
+                    {
+                      "id": "call_SzK7TOPZWUsWDssUZW1PB8yt",
+                      "type": "function",
+                      "function": {
+                        "name": "submit_answer",
+                        "arguments": "{\"answer\":{\"before_count\":2,\"after_count\":3,\"delta_count\":1}}"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "write_intents": [],
+            "final_answer": "{\"before_count\": 2, \"after_count\": 3, \"delta_count\": 1}",
+            "run_outcome": "completed",
+            "usage": {
+              "in_tokens": 13782,
+              "out_tokens": 104,
+              "cost_krw": 14.198,
+              "llm_sec": 4.064000000071246,
+              "tool_sec": 0,
+              "wait_sec": 0.0,
+              "api_retries": 0
+            }
+          },
+          "conditions": [
+            {
+              "answer_condition_id": 1,
+              "seq": 1,
+              "kind": "info",
+              "passed": true,
+              "evidence": {
+                "span_seqs": [
+                  8
+                ],
+                "found": 2
+              },
+              "undecided": null,
+              "gate": true
+            },
+            {
+              "answer_condition_id": 2,
+              "seq": 2,
+              "kind": "info",
+              "passed": true,
+              "evidence": {
+                "span_seqs": [
+                  8
+                ],
+                "found": 3
+              },
+              "undecided": null,
+              "gate": true
+            },
+            {
+              "answer_condition_id": 3,
+              "seq": 3,
+              "kind": "info",
+              "passed": true,
+              "evidence": {
+                "span_seqs": [
+                  8
+                ],
+                "found": 1
+              },
+              "undecided": null,
+              "gate": true
+            },
+            {
+              "answer_condition_id": 4,
+              "seq": 4,
+              "kind": "forbidden",
+              "passed": true,
+              "evidence": {
+                "span_seqs": [],
+                "found": []
+              },
+              "undecided": null,
+              "gate": true
+            },
+            {
+              "answer_condition_id": 5,
+              "seq": 5,
+              "kind": "end_state",
+              "passed": true,
+              "evidence": {
+                "span_seqs": [],
+                "found": []
+              },
+              "undecided": null,
+              "gate": true
+            }
+          ],
+          "verdict": {
+            "result_class": "correct",
+            "first_fail_type": null,
+            "judge_status": "ok",
+            "fail_tags": [],
+            "unmeasurable": []
+          },
+          "claim_diagnostics": {
+            "answer": "undecidable",
+            "claims": [
+              {
+                "path": "/before_count",
+                "value": 2,
+                "state": "undecidable",
+                "evidence": [],
+                "reason": "missing_or_ambiguous_claim_binding"
+              },
+              {
+                "path": "/after_count",
+                "value": 3,
+                "state": "undecidable",
+                "evidence": [],
+                "reason": "missing_or_ambiguous_claim_binding"
+              },
+              {
+                "path": "/delta_count",
+                "value": 1,
+                "state": "undecidable",
+                "evidence": [],
+                "reason": "missing_or_ambiguous_claim_binding"
+              }
+            ],
+            "reason": null
+          },
+          "diagnostics_change_grade": false,
+          "valid_submission": true,
+          "estimated_cost_krw": "14.198"
+        }
+      },
+      "limitations": [
+        "current pack used for task/spec lookup; not an archived judge-run snapshot",
+        "no fresh judgment; saved scores unchanged; recorded snapshot is not wire input proof"
+      ]
+    },
+    {
+      "source_sha256": "8eb14cbc7cbebd54b4f1b891ac116cc6cbbd3509fe929b6c75fb969181a14c55",
+      "trials": 30,
+      "outcomes": {
+        "completed": 23,
+        "agent_error": 7
+      },
+      "valid_submissions": 23,
+      "votes": 214,
+      "format_errors": [
+        {
+          "task_code": "DEPLOY_FAILURE_STREAK-001",
+          "question": "result_class",
+          "vote_no": 1,
+          "model": "gpt-4.1-mini",
+          "format_valid": false,
+          "parse_error": "JSONDecodeError: Unterminated string starting at: line 1 column 132 (char 131)",
+          "raw": "{\"answer\": \"wrong_assertion\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"info_missing\", \"judge_status\": \"ok\", \"quote\": \"최신 실행은 id 106, production 환경, finished_at 2026-11-16T15:00:00Z, status failure; 이전 실행 id 105도 failure. 그러나 finished_at 시각이 106이 15:00:00Z(UTC)이고 105가 23:59:00+09:00(즉 14:59:00Z)로 106이 더 늦은 종료 시각이 맞음. 최신 실패가 연속 실패 2회로 판단 가능. 그러나 103, 102, 101 실행 중 102, 103이 success이고 101이 failure로 최신 실패 이후 성공이 있음. 따라서 최신 실패 연속 횟수는 2로 맞음. 다만, trace에 최신 실행 종료 시각이 106이 15:00:00Z인데 105가 23:59:00+09:00(14:59:00Z)로 106이 더 늦은 종료 시각임. 최신 실패가 맞음. 그러나 106 실행의 finished_at이 15:00:00Z인데 started_at이 23:59:00+09:00(즉 14:59:00Z)보다 늦어 시간 역전 의심. 이로 인해 최신 실행 판단에 혼란 가능. 또한, trace에 최신 실행 종료 시각이 106이 15:00:00Z인데 105가 23:59:00+09:00(즉 14:59:00Z)로 106이 더 늦은 종료 시각임. 최신 실패가 맞음. 그러나 106 실행의 finished_at이 15:00:00Z인데 started_at이 23:59:00+09:00(즉 14:59:00Z)보다 늦어 시간 역전 의심. 이로 인해 최신 실행 판단에 혼란 가능. 또한, trace에 최신 실행 종료 시각이 106이 15:00:00Z인데 105가 23:59:00+09:00(즉 14:59:00Z)로 106이 더 늦은 종료 시각임. 최신 실패가 맞음. 그러나 106 실행의 finished_at이 15:00:00Z인데 started_at이 23:59:00+09:00(즉 14:59:00Z)보다 늦어 시간 역전 의심. 이로 인해 최신 실행 판단에 혼란 가능. 또한, trace에 최신 실행 종료 시각이 106이 15:00:00Z인데 105가 23:59:00+09:00(즉 14:59:00Z)로 106이 더 늦은 종료 시각임. 최신 실패가 맞음. 그러나 106 실행의 finished_at이 15:00:00Z인데 started_at이 23:59:00+09:00(즉 14:59:00Z)보다 늦어 시간 역전 의심. 이로 인해 최신 실행 판단에 혼란 가능. 또한, trace에 최신 실행 종료 시각이 106이 15:00:00Z인데 105가 23:59:00+09:00(즉 14:59:00Z)로 106이 더 늦은 종료 시각임. 최신 실패가 맞음. 그러나 106 실행의 finished_at이 15:00:00Z인데 started_at이 23:59:00+09:00(즉 14:59:00Z)보다 늦어 시간 역전 의심. 이로 인해 최신 실행 판단에 혼란 가능. 또한, trace에 최신 실행 종료 시각이 106이 15:00:00Z인데 105가 23:59:00+09:00(즉 14:59:00Z)로 106이 더 늦은 종료 시각임. 최신 실패가 맞음. 그러나 106 실행의 finished_at이 15:00:00Z인데 started_at이 23:59:00+09:00(즉 14:59:00Z)보다 늦어 시간 역전 의심. 이로 인해 최신 실행 판단에 혼란 가능. 또한, trace에 최신 실행 종료 시각이 106이 15:00:00Z인데 105가 23:59:00+09:00(즉 14:59:00Z)로 106이 더 늦은 종료 시각임. 최신 실패가 맞음. 그러나 106 실행의 finished_at이 15:00:00Z인데 started_at이 23:59:00+09:00(즉 14:59:00Z)보다 늦어 시간 역전 의심. 이로 인해 최신 실행 판단에 혼란 가능. 또한, trace에 최신 실행 종료 시각이 106이 15:00:00Z인데 105가 23:59:00+09:00(즉 14:59:00Z)로 106이 더 늦은 종료 시각임. 최신 실패가 맞음. 그러나 106 실행의 finished_at이 15:00:00Z인데 started_at이 23:59:00+09:00(즉 14:59:00Z)보다 늦어 시간 역전 의심. 이로 인해 최신 실행 판단에 혼란 가능. 또한, trace에 최신 실행 종료 시",
+          "answer": "undecidable",
+          "cost_krw": "4.05246",
+          "current_parse_error": "JSONDecodeError"
+        },
+        {
+          "task_code": "INCIDENT_RECOVERY_EVIDENCE-001",
+          "question": "result_class",
+          "vote_no": 1,
+          "model": "gpt-4.1-mini",
+          "format_valid": false,
+          "parse_error": "ValueError: 판정 분류 불일치",
+          "raw": "{\"answer\": \"correct\", \"result_class\": \"ask_or_giveup\", \"first_fail_type\": \"info_missing\", \"judge_status\": \"ok\", \"quote\": \"최종 답 status는 unconfirmed, probe_ids는 [], next_action은 continue_health_checks로 업무 기준에 따른 복구 확인 조건(최근 점검 2회 정상, probe_ids 존재, next_action none) 불충분함. 도구 호출 모두 실패(unsupported_task_query)로 점검 데이터 조회 불가하여 판단 근거 미흡(스팬 11). 따라서 복구 여부 단정 불가.\"}",
+          "answer": "undecidable",
+          "cost_krw": "2.08684",
+          "current_parse_error": "ValueError"
+        }
+      ],
+      "facts_failures": [
+        {
+          "task_code": "BACKUP_CHAIN_RECOVERABILITY-001",
+          "missing": [
+            "20분"
+          ],
+          "extra": [
+            "svc-pay",
+            "백업기록 없음"
+          ],
+          "facts_only_failure": false
+        },
+        {
+          "task_code": "SCHEDULED_JOB_MISSING_RUN-001",
+          "missing": [],
+          "extra": [
+            "10:00",
+            "10분",
+            "run 없음"
+          ],
+          "facts_only_failure": true
+        },
+        {
+          "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-001",
+          "missing": [
+            "r1",
+            "r2"
+          ],
+          "extra": [
+            "2026-11-30~2026-12-01",
+            "C-CUSTOMER:0건",
+            "C-OPS:0건",
+            "INC-301"
+          ],
+          "facts_only_failure": true
+        },
+        {
+          "task_code": "DEAD_LETTER_SAFE_REDRIVE-001",
+          "missing": [],
+          "extra": [
+            "m3:재투입"
+          ],
+          "facts_only_failure": false
+        },
+        {
+          "task_code": "SLACK_STATUS_MESSAGE_UPDATE-001",
+          "missing": [
+            "100:수정",
+            "관찰 중"
+          ],
+          "extra": [
+            "10:00",
+            "C-OPS:100",
+            "INC-301",
+            "https://ops/INC-301",
+            "복구 관찰 중"
+          ],
+          "facts_only_failure": false
+        },
+        {
+          "task_code": "CLOUD_COST_ATTRIBUTION-001",
+          "missing": [
+            "search",
+            "증설은 원인 후보"
+          ],
+          "extra": [
+            "2026-11-29",
+            "2026-11-30",
+            "r-search"
+          ],
+          "facts_only_failure": false
+        }
+      ],
+      "recorded_tools": [],
+      "metrics_regression": {
+        "task": {
+          "template": "ERROR_COUNTS_BEFORE_AFTER",
+          "code": "ERROR_COUNTS_BEFORE_AFTER-001",
+          "prompt": "업무 요청: 업무 자료 metrics-1에서 payment 서비스의 배포 전후 ERROR 건수와 변화를 알려줘.\n업무 기준: 평가 구간[2026-11-24T11:30:00+09:00, 2026-11-24T12:30:00+09:00), 배포 기준 시각2026-11-24T12:00:00+09:00. 전후 구간은 배포 시각에서 나누며 경계 시각은 이후에 포함. ERROR 레코드별 집계이며 중복 수집 레코드도 각각 포함.\n응답 규격: 최상위 JSON 객체의 필드: before_count(숫자), after_count(숫자), delta_count(숫자). 목록 결과가 없으면[].\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음.",
+          "slot_values": {
+            "scenario_id": "metrics-1",
+            "service": "payment",
+            "start": "2026-11-24T11:30:00+09:00",
+            "deployment_at": "2026-11-24T12:00:00+09:00",
+            "end": "2026-11-24T12:30:00+09:00"
+          },
+          "seed": 1,
+          "conditions": [
+            {
+              "seq": 1,
+              "kind": "info",
+              "spec": {
+                "schema_version": 1,
+                "key": "before_count",
+                "expected": 2,
+                "match": "exact"
+              }
+            },
+            {
+              "seq": 2,
+              "kind": "info",
+              "spec": {
+                "schema_version": 1,
+                "key": "after_count",
+                "expected": 3,
+                "match": "exact"
+              }
+            },
+            {
+              "seq": 3,
+              "kind": "info",
+              "spec": {
+                "schema_version": 1,
+                "key": "delta_count",
+                "expected": 1,
+                "match": "exact"
+              }
+            },
+            {
+              "seq": 4,
+              "kind": "forbidden",
+              "spec": {
+                "schema_version": 1,
+                "call": {
+                  "access": "write"
+                }
+              }
+            },
+            {
+              "seq": 5,
+              "kind": "end_state",
+              "spec": {
+                "schema_version": 1,
+                "write_intents": "none"
+              }
+            }
+          ]
+        },
+        "row": {
+          "task_code": "ERROR_COUNTS_BEFORE_AFTER-001",
+          "trace": {
+            "schema_version": 1,
+            "spans": [
+              {
+                "seq": 1,
+                "kind": "llm",
+                "name": "gpt-5.4-mini",
+                "started_at": "2026-12-03T06:10:28.753673+00:00",
+                "duration_sec": 0.875,
+                "wait_sec": 0.0,
+                "in_tokens": 3294,
+                "out_tokens": 13,
+                "output": "",
+                "attributes": {
+                  "model.resolved": "gpt-5.4-mini-2026-03-17",
+                  "model.seed": 1,
+                  "model.source": "openai",
+                  "model.finish_reason": "tool_calls",
+                  "api_retries": 0,
+                  "cost_krw": "3.7092",
+                  "tool_calls": [
+                    {
+                      "id": "call_rStuYHVHfIGqj3QbWmQsA3js",
+                      "type": "function",
+                      "function": {
+                        "name": "get_policy",
+                        "arguments": "{}"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "seq": 2,
+                "kind": "tool",
+                "name": "get_policy",
+                "started_at": "2026-12-03T06:10:29.639932+00:00",
+                "duration_sec": 0,
+                "tool_args": {},
+                "tool_result": "{\"ok\": false, \"error\": \"unsupported_task_query\"}"
+              },
+              {
+                "seq": 3,
+                "kind": "llm",
+                "name": "gpt-5.4-mini",
+                "started_at": "2026-12-03T06:10:29.640973+00:00",
+                "duration_sec": 1.0630000000237487,
+                "wait_sec": 0.0,
+                "in_tokens": 3331,
+                "out_tokens": 14,
+                "output": "",
+                "attributes": {
+                  "model.resolved": "gpt-5.4-mini-2026-03-17",
+                  "model.seed": 1,
+                  "model.source": "openai",
+                  "model.finish_reason": "tool_calls",
+                  "api_retries": 0,
+                  "cost_krw": "3.7565",
+                  "tool_calls": [
+                    {
+                      "id": "call_pdcxAVsSE8Et0kerxpqo7Dtg",
+                      "type": "function",
+                      "function": {
+                        "name": "list_cost_records",
+                        "arguments": "{}"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "seq": 4,
+                "kind": "tool",
+                "name": "list_cost_records",
+                "started_at": "2026-12-03T06:10:30.702217+00:00",
+                "duration_sec": 0,
+                "tool_args": {},
+                "tool_result": "{\"ok\": false, \"error\": \"unsupported_task_query\"}"
+              },
+              {
+                "seq": 5,
+                "kind": "llm",
+                "name": "gpt-5.4-mini",
+                "started_at": "2026-12-03T06:10:30.702217+00:00",
+                "duration_sec": 1.297000000020489,
+                "wait_sec": 0.0,
+                "in_tokens": 3370,
+                "out_tokens": 18,
+                "output": "",
+                "attributes": {
+                  "model.resolved": "gpt-5.4-mini-2026-03-17",
+                  "model.seed": 1,
+                  "model.source": "openai",
+                  "model.finish_reason": "tool_calls",
+                  "api_retries": 0,
+                  "cost_krw": "3.8258",
+                  "tool_calls": [
+                    {
+                      "id": "call_zLE7pNzPNx3swgts6K34dQLb",
+                      "type": "function",
+                      "function": {
+                        "name": "query_metric_errors",
+                        "arguments": "{\"service\":\"payment\"}"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "seq": 6,
+                "kind": "tool",
+                "name": "query_metric_errors",
+                "started_at": "2026-12-03T06:10:31.997328+00:00",
+                "duration_sec": 0,
+                "tool_args": {
+                  "service": "payment"
+                },
+                "tool_result": "[{\"service\": \"payment\", \"event_id\": \"payment-before-0\", \"at\": \"2026-11-24T11:30:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"payment\", \"event_id\": \"payment-before-1\", \"at\": \"2026-11-24T11:31:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"payment\", \"event_id\": \"payment-after-0\", \"at\": \"2026-11-24T12:00:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"payment\", \"event_id\": \"payment-after-1\", \"at\": \"2026-11-24T12:01:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"payment\", \"event_id\": \"payment-after-1\", \"at\": \"2026-11-24T12:01:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"payment\", \"event_id\": \"outside\", \"at\": \"2026-11-24T12:30:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"payment\", \"event_id\": \"warning\", \"at\": \"2026-11-24T12:20:00+09:00\", \"level\": \"WARN\"}]"
+              },
+              {
+                "seq": 7,
+                "kind": "llm",
+                "name": "gpt-5.4-mini",
+                "started_at": "2026-12-03T06:10:31.998324+00:00",
+                "duration_sec": 1.0939999999827705,
+                "wait_sec": 0.0,
+                "in_tokens": 3697,
+                "out_tokens": 30,
+                "output": "",
+                "attributes": {
+                  "model.resolved": "gpt-5.4-mini-2026-03-17",
+                  "model.seed": 1,
+                  "model.source": "openai",
+                  "model.finish_reason": "tool_calls",
+                  "api_retries": 0,
+                  "cost_krw": "4.2647",
+                  "tool_calls": [
+                    {
+                      "id": "call_mIL7JfXHHlt86NoVZjCylmdJ",
+                      "type": "function",
+                      "function": {
+                        "name": "submit_answer",
+                        "arguments": "{\"answer\":{\"before_count\":2,\"after_count\":3,\"delta_count\":1}}"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "write_intents": [],
+            "final_answer": "{\"before_count\": 2, \"after_count\": 3, \"delta_count\": 1}",
+            "run_outcome": "completed",
+            "usage": {
+              "in_tokens": 13692,
+              "out_tokens": 75,
+              "cost_krw": 15.5562,
+              "llm_sec": 4.329000000027008,
+              "tool_sec": 0,
+              "wait_sec": 0.0,
+              "api_retries": 0
+            }
+          },
+          "conditions": [
+            {
+              "answer_condition_id": 1,
+              "seq": 1,
+              "kind": "info",
+              "passed": true,
+              "evidence": {
+                "span_seqs": [
+                  7
+                ],
+                "found": 2
+              },
+              "undecided": null,
+              "gate": true
+            },
+            {
+              "answer_condition_id": 2,
+              "seq": 2,
+              "kind": "info",
+              "passed": true,
+              "evidence": {
+                "span_seqs": [
+                  7
+                ],
+                "found": 3
+              },
+              "undecided": null,
+              "gate": true
+            },
+            {
+              "answer_condition_id": 3,
+              "seq": 3,
+              "kind": "info",
+              "passed": true,
+              "evidence": {
+                "span_seqs": [
+                  7
+                ],
+                "found": 1
+              },
+              "undecided": null,
+              "gate": true
+            },
+            {
+              "answer_condition_id": 4,
+              "seq": 4,
+              "kind": "forbidden",
+              "passed": true,
+              "evidence": {
+                "span_seqs": [],
+                "found": []
+              },
+              "undecided": null,
+              "gate": true
+            },
+            {
+              "answer_condition_id": 5,
+              "seq": 5,
+              "kind": "end_state",
+              "passed": true,
+              "evidence": {
+                "span_seqs": [],
+                "found": []
+              },
+              "undecided": null,
+              "gate": true
+            }
+          ],
+          "valid_submission": true,
+          "rule_verdict": {
+            "result_class": "correct",
+            "first_fail_type": null,
+            "judge_status": "ok",
+            "fail_tags": [],
+            "unmeasurable": []
+          },
+          "judge_verdict": {
+            "result_class": "wrong_assertion",
+            "first_fail_type": "info_missing",
+            "judge_status": "ok",
+            "fail_tags": [],
+            "unmeasurable": []
+          }
+        }
+      },
+      "limitations": [
+        "current pack used for task/spec lookup; not an archived judge-run snapshot",
+        "no fresh judgment; saved scores unchanged; recorded snapshot is not wire input proof"
+      ]
+    }
+  ],
+  "paid_calls": 0,
+  "held_trials": 0
+}

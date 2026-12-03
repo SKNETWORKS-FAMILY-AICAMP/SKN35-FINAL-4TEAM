@@ -127,6 +127,13 @@ def test_binary_question_does_not_request_global_classification(question):
     assert parsed["answer"] == "yes"
 
 
+def test_result_class_accepts_derived_values_without_waiving_required_reads():
+    prompt = system_prompt("result_class")
+    assert "별도 계산 도구 호출이나 계산 과정 설명 없이도 인정" in prompt
+    assert "문항이 명시적으로 요구한 집계 도구 호출은 생략할 수 없" in prompt
+    assert "조회 범위·페이지가 부족하거나 계산값이 틀리면 인정하지 않" in prompt
+
+
 def test_grounded_input_is_independent_of_answer_key_and_completion_grade():
     case = cases()[0]
     item = case["item"]
