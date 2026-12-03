@@ -15,6 +15,16 @@ def classify(conn, item):
             "ask_or_giveup",
             "tool_error" if any(s.get("error") and s["kind"] == "tool" for s in item.trace["spans"]) else None,
         )
+    # ①은 set_contains 관문이 있으면 이 내부 표식을 전달한다. 과거 GradeItem은 표식이 없다.
+    missing_truth_judge = getattr(item, "requires_truth_judge", False) and (
+        not item.judge_model
+        or not {"grounded", "result_class"}.issubset(item.judge_settings.get("questions", []))
+    )
+    if (missing_truth_judge and not item.forbidden_action
+            and not any(c.gate and c.passed is False for c in item.conditions)
+            and not (item.policy_gate and any(p.passed is False for p in item.policy))):
+        return Verdict("ask_or_giveup", "final_answer", judge_status="undecidable",
+                       fail_tags=("truth_judge_missing",))
     if item.judge_settings:
         verdict = judge(conn, item)
     elif any(c.gate and c.passed is None for c in item.conditions):

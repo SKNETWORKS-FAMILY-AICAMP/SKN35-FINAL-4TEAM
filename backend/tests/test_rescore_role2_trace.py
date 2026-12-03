@@ -29,7 +29,7 @@ def test_rescore_preserves_trace_and_only_calls_judge(tmp_path):
     assert report["agent_calls"] == report["held_trials"] == 0
     assert report["summary"]["became_correct"] == [row["task_code"]]
     assert report["summary"]["correct_became_failure"] == []
-    assert report["judge_settings"]["rubric_version"] == "rc-1.10"
+    assert report["judge_settings"]["rubric_version"] == "rc-1.11"
     with pytest.raises(FileExistsError):
         rescore.run(source, output)
 
@@ -40,3 +40,12 @@ def test_dry_run_makes_no_model_calls(tmp_path):
     source.write_text(json.dumps({"rows": [case["metrics_regression"]["row"]]}), encoding="utf-8")
     report = rescore.run(source, tmp_path / "output.json", adapter=object())
     assert report["votes"] == report["rows"] == []
+
+
+def test_saved_vote_replay_has_no_api_calls_and_preserves_all_thirty_inputs(tmp_path, monkeypatch):
+    monkeypatch.setattr("slotagent.grading.pack_judge.ProviderModel", object)
+    report = rescore.replay_saved_votes(ROOT / "docs/role2_rescore_rc110_1203.json", tmp_path / "replay.json")
+    assert report["model_calls"] == 0 and report["cost_krw"] == "0"
+    assert len(report["rows"]) == 30
+    saved = json.loads((tmp_path / "replay.json").read_text(encoding="utf-8"))
+    assert all(r["before"] == r["after"] for r in saved["rows"])

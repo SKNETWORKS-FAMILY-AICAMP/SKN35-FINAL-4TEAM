@@ -38,6 +38,36 @@ def summarize(report):
                                        if r["before"]["result_class"] == "correct" and r["after"]["result_class"] != "correct"]}
 
 
+def replay_saved_votes(source, output):
+    """Reuse saved votes to isolate aggregation changes; no API or old-result rewrite."""
+    if output.exists():
+        raise FileExistsError("Preserve previous results")
+    saved = read(source)
+    settings = read(ROOT / "contracts/examples/grading_analysis_report.json")["grading.judge_settings"][0]
+    votes = {(v["task_code"], v["question"], v["vote_no"]): v["parsed"] for v in saved["votes"]}
+    conn = SimpleNamespace(info=SimpleNamespace(transaction_status=TransactionStatus.IDLE))
+    report = {"source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(), "judge_settings": settings,
+              "implementation_sha256": {name: hashlib.sha256((ROOT / "backend/src/slotagent/grading" / name).read_bytes()).hexdigest()
+                                        for name in ("pack_judge.py", "pack_classify.py")},
+              "mode": "saved_votes_aggregation_only_not_new_model_judgment", "model_calls": 0,
+              "cost_krw": "0", "rows": []}
+    for index, row in enumerate(saved["rows"], 1):
+        data = row["input"]
+        item = GradeItem(0, index, data["prompt"], data["trace"], data["trace"]["run_outcome"],
+                         tuple(ConditionResult(**c) for c in data["conditions"]), False,
+                         any(c["kind"] == "forbidden" and c["passed"] is False for c in data["conditions"]),
+                         saved["judge_model"], settings)
+
+        def recorded_vote(conn, item, question, number, model, adapter, task_code=row["task_code"]):
+            return votes[(task_code, question, number)]
+
+        with patch("slotagent.grading.pack_judge.vote", recorded_vote):
+            after = asdict(classify(conn, item))
+        report["rows"].append({"task_code": row["task_code"], "before": row["after"], "after": after})
+    write(output, report)
+    return report
+
+
 def run(source, output, *, live=False, adapter=None):
     if output.exists():
         raise FileExistsError("Preserve previous results")
@@ -128,8 +158,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--live", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--live", action="store_true")
+    mode.add_argument("--replay-votes", action="store_true")
     args = parser.parse_args()
-    result = run(args.source, args.output, live=args.live)
-    print(json.dumps({"trials": len(result["rows"]), "votes": len(result["votes"]),
-                      "cost_krw": result.get("estimated_total_krw"), "stopped": result.get("stopped")}))
+    result = (replay_saved_votes(args.source, args.output) if args.replay_votes
+              else run(args.source, args.output, live=args.live))
+    print(json.dumps({"trials": len(result["rows"]), "votes": len(result.get("votes", [])),
+                      "cost_krw": result.get("estimated_total_krw", result.get("cost_krw")),
+                      "stopped": result.get("stopped")}))

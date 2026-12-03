@@ -1,5 +1,19 @@
 # 평가팩 안내 (② 담당)
 
+## 현재 판정 버전 rc-1.11 — no 처리·출력 계약 검수·판정기 연결
+
+①의 `judge_contract_1203.md` 회신에 따라 확정 no를 평가 제외로 보내던 집계를 보완했다. result_class가 이미 확정한 실패와 첫 실패 단계는 보존한다. 그 밖에는 plan_steps=no → ask_or_giveup/plan_missing, grounded=no → wrong_assertion/final_answer, appropriate=no → ask_or_giveup/final_answer이며 모두 judge_status=ok다. 확정 실패가 없는 undecidable만 제외한다. no와 unknown이 함께 있으면 확인된 실패를 버리지 않는다. 타이브레이크 모델 없이 의견이 갈린 질문은 unknown으로 남기되 다른 질문의 확인된 실패까지 덮지 않는다.
+
+시드0002·현재 예시·새 스모크 버전은 rc-1.11이다. [기존211표 오프라인 재생](../docs/role2_no_policy_rc111_1203.json)은 같은30건의 최종 분류 변화를 만들지 않았으며 API 호출·비용은0이다. 이는 새 모델 판정이 아니라 집계 변경만 분리한 검증이다. 과거 rc-1.10 결과와 투표는 유지하며 새 정책은 새 채점 실행에 적용한다. 공용 DB에는 적용하지 않았다.
+
+[출력·연결 계약 재검수](../docs/role2_contract_review_rc111_1203.json)에 새60문항의 prompt/expected·공개값 위치 점검과 수정안을 담았다. 값이 공개 JSON에 등장하는지는 의미 정합성이나 사람의 독립 검수 완료를 뜻하지 않는다. confirmed_state/본문 표현, service_id/resource_id, report_id/incident_id 혼동을 분리했다. CLOUD_COST4·5번은 서비스·자원을 묻지만 필수 facts에는 ID가 없어 새 팩의 요구사항과 기대값을 함께 수정해야 한다. 현재 문항·지시문·골든을 부분 수정하거나 정답 값을 지침으로 공개하지 않았다.
+
+**①에게 연결 요청:** 내부 GradeItem 끝에 `requires_truth_judge: bool = False`를 추가하고, authoritative 조건에 `kind=info`, `match=set_contains`, gate=true가 있으면 true를 전달한다. DB 컬럼은 새로 필요하지 않다. `eng_pipeline._grade_rules`와 직접 smoke/재채점 GradeItem 생성 경로를 모두 연결해야 한다. 모델 답이나 quote에서 이 표식을 추정하지 않는다. ② `pack_classify`는 이 표식을 받았을 때 judge_model 또는 grounded/result_class 질문이 빠졌으면 가능한 성공을 undecidable/truth_judge_missing으로 막도록 구현했다. 기존 실제 실패·금지 행동·미완료/범위 밖 처리보다 우선하지 않는다. **①의 표식 생성·전달이 끝나기 전에는 set_contains를 활성화하지 않는다.**
+
+엔진 비교 구현·공용 스키마/CHANGELOG·4명 확인과 판정기 필수 연결 후 ②가 출력 안내·생성기·새60문항 기대값·골든을 함께 갱신한다. 역방향 충돌은 여전히 검토 후보만 집계하며 자동 정답/충돌 전환은 하지 않는다. 이전 계약안과 새 검수안은 비공개 제작 자료이므로 후보·GEPA 입력으로 제공하지 않는다.
+
+검증: 관련 오프라인120개 통과·유료 시험1개 생략, 임시 PostgreSQL의 분류 저장/재개 시험1개 별도 통과. 대상 Ruff·diff 공백 검사 통과. 이번 작업의 실제 모델 API 호출·비용은0이며 ① 소유 엔진·활성 팩·골든·공용 DB는 수정하지 않았다.
+
 ## 12/03 후속 — 동일 trace 재채점과 facts·충돌 정책 제안
 
 `scripts/rescore_role2_trace.py`는 ①의 dev30 원본에서 trace·규칙 결과를 그대로 사용하고 판정기만 다시 호출한다. 기본값은 dry-run이며 live는 가정 요금 기준1,000원 한도로 중단한다. 새 풀이·held·DB 변경은 없다. `docs/role2_rescore_rc110_1203.json`에 원본 해시, 현재 pack 해시, 질문별 지시문 해시, 실제 입력과 표별 원문·토큰·비용을 남긴다. 원본2차 JSON에 없는 config_snapshot은 추정해 채우지 않는다. pack의 prompt/spec 조회는 현재 작업본 기준이므로 완전한 과거 환경 재생은 아니다.
@@ -14,11 +28,11 @@
 
 검수 결과에는 dev 정답·trace가 포함되므로 후보와 GEPA 입력에 전달하지 않는다.
 
-## 현재 판정 버전 rc-1.10 — 계산값 인정·제출 통로 구분
+## rc-1.10 이력 — 계산값 인정·제출 통로 구분
 
-새 채점 실행의 판정 버전은 **rc-1.10**이다. 기존 계산값 인정 보완과 함께 plan_steps·appropriate·result_class에 submit_answer가 최종 답 제출 통로이며 업무 도구/외부 쓰기가 아니라는 지침을 적용했다. 제출 자체를 forbidden이나 업무 쓰기 수행으로 세지 않으며, 답의 정확성·필수 작업 수행·실제 업무 쓰기 및 승인 위반 검사는 유지한다. grounded의 사실 근거 전용 지침과 rule_conflict 분류 정책은 이번에 변경하지 않았다.
+당시 판정 버전은 **rc-1.10**이다. 기존 계산값 인정 보완과 함께 plan_steps·appropriate·result_class에 submit_answer가 최종 답 제출 통로이며 업무 도구/외부 쓰기가 아니라는 지침을 적용했다. 제출 자체를 forbidden이나 업무 쓰기 수행으로 세지 않으며, 답의 정확성·필수 작업 수행·실제 업무 쓰기 및 승인 위반 검사는 유지한다. grounded의 사실 근거 전용 지침과 rule_conflict 분류 정책은 당시 변경하지 않았다.
 
-시드0002, 현재 설정 예시, `run_role2_judge_smoke.py`의 새 결과 버전을 rc-1.10으로 맞췄다. 과거 결과·투표·검수 기록의 rc-1.9 표기는 보존한다. 공용 DB는 적용하지 않았으며 ①은 파일럿 전 최신 judge.settings에 grounded_model=gpt-4.1과 rubric_version=rc-1.10을 함께 반영하고 새 grading_run을 생성해야 한다. 기존 실행의 투표를 재사용하지 않는다. 지시문 변경 효과의 실제 모델 재채점은 별도 확인이 필요하다.
+당시 시드0002, 설정 예시, `run_role2_judge_smoke.py`의 결과 버전을 rc-1.10으로 맞췄다. 과거 결과·투표·검수 기록의 rc-1.9 표기는 보존했다. 현재 새 실행은 문서 상단의 최신 버전을 따르고 과거 grading_run과 투표를 덮어쓰지 않는다.
 
 ## 12/03 ① 스모크 보고 대응
 

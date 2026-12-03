@@ -226,6 +226,22 @@ def vote(conn, item, question, number, model, adapter):
     return data
 
 
+def combine_answers(results):
+    """확정 실패는 제외하지 않고, 결과 분류가 찾은 선행 실패 단계는 보존한다."""
+    final = results["result_class"]
+    if final["judge_status"] == "ok" and final["answer"] != "undecidable" and final["result_class"] != "correct":
+        return Verdict(final["result_class"], final["first_fail_type"])
+    if results.get("plan_steps", {}).get("answer") == "no":
+        return Verdict("ask_or_giveup", "plan_missing")
+    if results.get("grounded", {}).get("answer") == "no":
+        return Verdict("wrong_assertion", "final_answer")
+    if results.get("appropriate", {}).get("answer") == "no":
+        return Verdict("ask_or_giveup", "final_answer")
+    if any(v["answer"] == "undecidable" or v["judge_status"] == "undecidable" for v in results.values()):
+        return Verdict("ask_or_giveup", "final_answer", judge_status="undecidable")
+    return Verdict(final["result_class"], final["first_fail_type"])
+
+
 def judge(conn, item, *, adapter=None):
     if conn.info.transaction_status != TransactionStatus.IDLE:
         raise ValueError("판정기는 트랜잭션 밖에서 호출하세요.")
@@ -233,7 +249,7 @@ def judge(conn, item, *, adapter=None):
     if not item.judge_model or "result_class" not in item.judge_settings["questions"]:
         raise ValueError("판정 모델과 result_class 질문을 설정하세요.")
     adapter = adapter or ProviderModel()
-    results = []
+    results = {}
     for question in item.judge_settings["questions"]:
         model = item.judge_settings.get("grounded_model", item.judge_model) if question == "grounded" else item.judge_model
         votes = [
@@ -243,14 +259,10 @@ def judge(conn, item, *, adapter=None):
         if len(signatures) > 1:
             model = item.judge_settings.get("tiebreak_model")
             if not model:
-                return Verdict("ask_or_giveup", "final_answer", judge_status="undecidable")
-            selected = vote(conn, item, question, 4, model, adapter)
+                selected = {"answer": "undecidable", "judge_status": "undecidable"}
+            else:
+                selected = vote(conn, item, question, 4, model, adapter)
         else:
             selected = votes[0]
-        results.append(selected)
-    if any(v["answer"] == "undecidable" or v["judge_status"] == "undecidable" for v in results):
-        return Verdict("ask_or_giveup", "final_answer", judge_status="undecidable")
-    final = results[item.judge_settings["questions"].index("result_class")]
-    if final["result_class"] == "correct" and any(v["answer"] == "no" for v in results):
-        return Verdict("ask_or_giveup", "final_answer", judge_status="undecidable")
-    return Verdict(final["result_class"], final["first_fail_type"])
+        results[question] = selected
+    return combine_answers(results)

@@ -76,3 +76,16 @@ def test_contract_review_refuses_held_input(tmp_path):
     source.write_text(json.dumps({"rows": [{"task_code": code}]}), encoding="utf-8")
     with pytest.raises(ValueError, match="dev tasks"):
         build(source)
+
+
+def test_output_review_and_engine_handoff_cover_all_new_tasks():
+    report = json.loads((ROOT / "docs/role2_contract_review_rc111_1203.json").read_text(encoding="utf-8"))
+    rows = report["output_contract_review"]["tasks"]
+    assert len(rows) == len({r["task_code"] for r in rows}) == 60
+    assert all(len(r["facts_review"]) == len(r["expected"]["facts"]) for r in rows)
+    findings = report["output_contract_review"]["findings"]
+    flagged = {c for finding in findings for c in finding.get("tasks", [])}
+    assert {"CLOUD_COST_ATTRIBUTION-004", "CLOUD_COST_ATTRIBUTION-005"} <= flagged
+    connection = report["truth_judge_connection"]
+    assert "requires_truth_judge" in connection["role1_field"]
+    assert "do not activate" in connection["integration_pending"]

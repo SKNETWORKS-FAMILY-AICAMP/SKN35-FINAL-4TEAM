@@ -64,7 +64,7 @@ def run(output, *, live=False, grounded_regression=False, model="gpt-4.1-mini", 
               "gpt-4.1": Price(Decimal("2.9"), Decimal("11.6"))}
     if model not in prices:
         raise ValueError("No frozen price for smoke model")
-    report = {"date": "2026-12-03", "rubric_version": "rc-1.10", "model": model,
+    report = {"date": "2026-12-03", "rubric_version": "rc-1.11", "model": model,
               "purpose": "synthetic_format_and_behavior_smoke_not_quality_calibration",
               "planned_calls": len(controls) * len(questions) * repeats, "held_trials": 0, "budget_krw": 50,
               "grounded_regression": grounded_regression, "controls": controls,
