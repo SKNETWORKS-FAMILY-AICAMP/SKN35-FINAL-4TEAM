@@ -1,24 +1,51 @@
-"""필요한 문항 유형 수와 구별 가능한 최소 차이 
+"""필요한 문항 유형 수와 구별 가능한 최소 차이
 
-부르는 곳: common.proposal.propose (plan-proposal API · chatbot calc_sample_size). 결과는 저장하지 않음.
+부르는 곳: common.proposal.propose (plan-proposal API · chatbot calc_sample_size).
+결과는 저장하지 않음.
 
-짝 비교 설계 기준. 같은 문항을 기준·후보가 함께 풀기 때문에 차이를 만드는 것은 결과가 엇갈린 풀이뿐이다.
+짝 비교 설계 기준. 같은 문항을 기준·후보가 함께 풀기 때문에
+차이를 만드는 것은 결과가 엇갈린 풀이뿐이다.
 
-    엇갈림 비율        d = p10 + p01            (A만 성공 + B만 성공)
-    풀이 1개당 분산    ≈ d                      (정확히는 d − (p01 − p10)², 차이가 작으면 거의 d → 보수적)
+    엇갈림 비율        d = p10 + p01 (A만 성공 + B만 성공)
+    풀이 1개당 분산    ≈ d (정확히는 d − (p01 − p10)²)
     필요 풀이 단위 수  n_units = (z_{1−α/2} + z_power)² × d / (margin + expected_diff)²
     필요 문항 유형 수  n_templates = n_units × design_effect / (유형당 문항 수 × 반복 수)
 
-- z 는 양측 α/2 (판정이 "95% 신뢰구간 하한 > −마진" 이라서). 후보가 여럿이면 α/n_comparisons
-  (Holm 의 첫 단계와 같음 → 보수적).
-- design_effect = 같은 문항 유형끼리 결과가 같이 움직여서 분산이 커지는 배수 (유형 단위 분산 ÷ 풀이 단위 분산).
-- 모르는 값은 필요한 수가 커지는 쪽(보수적)으로 둔다:
-    discordance  → 2 × p_base × (1 − p_base)   A·B 결과가 서로 상관없다고 가정 (p_base=0.5 일 때 최대 0.5)
-    design_effect → 3.2                        11/18 연습 실험에서 유형 단위 신뢰구간이 최대 1.8배 넓어짐 (1.8² ≈ 3.2)
-    expected_diff_pp → 0                       후보가 더 나을 거라는 기대를 넣지 않음
-- 여기서는 상한을 두지 않는다 (필요한 수를 정직하게). 남은 유형이 모자라면 propose 가 있는 만큼 쓰고 경고한다.
-- 잘못된 입력은 ValueError. NotImplementedError 를 내면 propose 가 '파일럿 계획'으로 바꾸므로 쓰지 않는다.
+- z는 양측 α/2를 사용한다.
+  후보가 여럿이면 α/n_comparisons를 사용한다
+  (Holm의 첫 단계와 같음).
+
+- design_effect는 같은 문항 유형 내 결과의 상관 등으로 인해
+  성공률 차이 추정량의 분산이 커지는 배수이다.
+  (군집 구조를 반영한 추정량의 분산 ÷ 같은 수의 풀이를
+  독립으로 가정했을 때의 추정량의 분산).
+
+- 실측값이 없으면 다음 계획용 가정값을 사용한다.
+  모든 실험 조건에서 보수적이라고 보장하지는 않는다.
+
+    discordance → 2 × p_base × (1 − p_base)
+        A·B의 성공률이 같고 결과가 서로 독립이라고 가정.
+
+    design_effect → 3.2
+        11/18 연습 실험에서 얻은 신뢰구간 너비 비율 기반 임시 근사값.
+        모든 모델·자리에서 보수적이라고 보장할 수 없음.
+
+    expected_diff_pp → 0
+        후보가 더 나을 것이라는 기대를 넣지 않음.
+
+- 현재 1차판은 반복을 독립 풀이처럼 계산한다.
+  반복 간 상관이 강하면 필요한 문항 유형 수를 과소 추정할 수 있다.
+  본 실험 사전 등록 전 실측 표준편차 경로와
+  반복을 1회로 세는 근사 경로를 추가할 예정이다.
+
+- 필요한 문항 유형 수에 상한을 두지 않는다.
+  남은 유형이 모자라면 propose가 있는 만큼 쓰고 경고한다.
+
+- 잘못된 입력은 ValueError.
+  NotImplementedError를 내면 propose가 파일럿 계획으로 바꾸므로
+  사용하지 않는다.
 """
+
 from __future__ import annotations
 
 from math import ceil, isfinite, sqrt

@@ -1,0 +1,135 @@
+"""Rescore saved dev traces with current judge only; never reruns agents or writes a DB."""
+
+# ruff: noqa: E402
+import argparse
+import hashlib
+import json
+import sys
+from collections import Counter
+from dataclasses import asdict
+from decimal import Decimal
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "backend/src"))
+
+from pack_scope_v02 import read, write
+from psycopg.pq import TransactionStatus
+from slotagent.common.hashing import canonical_hash
+from slotagent.common.llm import ModelError, Price, ProviderModel
+from slotagent.grading.eng_pipeline import ConditionResult, GradeItem
+from slotagent.grading.pack_classify import classify
+from slotagent.grading.pack_judge import judge_messages, parse, system_prompt
+
+PRICES = {"gpt-4.1-mini": Price(Decimal("0.58"), Decimal("2.32")),
+          "gpt-4.1": Price(Decimal("2.9"), Decimal("11.6"))}
+
+
+def summarize(report):
+    return {"completed_trials": len(report["rows"]), "completed_votes": len(report["votes"]),
+            "invalid_votes": sum(not v["format_valid"] for v in report["votes"]),
+            "forbidden_votes": sum(v["parsed"]["first_fail_type"] == "forbidden" for v in report["votes"]),
+            "after_classes": dict(Counter(r["after"]["result_class"] for r in report["rows"])),
+            "became_correct": [r["task_code"] for r in report["rows"]
+                               if r["before"]["result_class"] != "correct" and r["after"]["result_class"] == "correct"],
+            "correct_became_failure": [r["task_code"] for r in report["rows"]
+                                       if r["before"]["result_class"] == "correct" and r["after"]["result_class"] != "correct"]}
+
+
+def run(source, output, *, live=False, adapter=None):
+    if output.exists():
+        raise FileExistsError("Preserve previous results")
+    original = read(source)
+    pack = read(ROOT / "packs/it_ops/v0.2/pack.json")
+    tasks = {t["code"]: t for t in pack["tasks"]}
+    splits = {t["code"]: t["split"] for t in pack["templates"]}
+    rows = original["rows"]
+    codes = [r["task_code"] for r in rows]
+    if len(codes) != len(set(codes)) or any(splits[tasks[c]["template"]] != "dev" for c in codes):
+        raise ValueError("Expected unique dev tasks")
+    settings = read(ROOT / "contracts/examples/grading_analysis_report.json")["grading.judge_settings"][0]
+    report = {"source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+              "pack_hash": canonical_hash(pack), "judge_settings": settings, "judge_model": "gpt-4.1-mini",
+              "judge_prompt_sha256": {q: hashlib.sha256(system_prompt(q).encode()).hexdigest()
+                                      for q in settings["questions"]},
+              "price_basis": "assumed_KRW_per_1k_not_invoice", "budget_krw": 1000,
+              "price": {m: {"input": str(p.in_per_1k_krw), "output": str(p.out_per_1k_krw)}
+                        for m, p in PRICES.items()},
+              "scope": "judge_only_same_saved_trace_and_conditions_current_pack_prompt_specs",
+              "config_snapshot": original.get("config_snapshot"),
+              "snapshot_limitation": "source has no snapshot unless explicitly recorded; agent not rerun",
+              "held_trials": 0, "agent_calls": 0, "live": live, "planned_trials": len(rows),
+              "rows": [], "votes": []}
+    write(output, report)
+    if not live:
+        return report
+    model_adapter = adapter or ProviderModel()
+    spent = Decimal(0)
+    conn = SimpleNamespace(info=SimpleNamespace(transaction_status=TransactionStatus.IDLE))
+
+    def recorded_vote(conn, item, question, number, model, adapter):
+        nonlocal spent
+        messages = judge_messages(item, question, specs)
+        price = PRICES[model]
+        bound = price.calculate(len(json.dumps(messages, ensure_ascii=False).encode()) + 1024, 1200)
+        if spent + bound > report["budget_krw"]:
+            raise ValueError("assumed_price_budget_guard")
+        provider = (settings.get("tiebreak_provider", settings.get("provider", "openai"))
+                    if number == 4 else settings.get("provider", "openai"))
+        reply = model_adapter.chat(provider=provider, model=model, messages=messages, tools=[],
+                             temperature=settings["temperature"], seed=number, max_tokens=1200,
+                             max_api_retries=0, timeout_sec=60, price=price)
+        spent += reply.cost_krw
+        error = None
+        try:
+            data = parse(reply.text, question)
+        except (ValueError, KeyError, TypeError) as exc:
+            error = type(exc).__name__
+            data = {"answer": "undecidable", "result_class": "ask_or_giveup", "first_fail_type": "final_answer",
+                    "judge_status": "undecidable", "quote": "invalid_judge_response"}
+        report["votes"].append({"task_code": row["task_code"], "question": question, "vote_no": number,
+                                "model": model, "provider": provider, "raw": reply.text, "parsed": data,
+                                "format_valid": error is None, "parse_error": error,
+                                "in_tokens": reply.in_tokens, "out_tokens": reply.out_tokens,
+                                "cost_krw": str(reply.cost_krw)})
+        report["estimated_total_krw"] = str(spent)
+        write(output, report)
+        return data
+
+    try:
+        with patch("slotagent.grading.pack_judge.vote", recorded_vote):
+            for index, row in enumerate(rows, 1):
+                task = tasks[row["task_code"]]
+                specs = [(c["seq"], c["spec"]) for c in task["conditions"]]
+                item = GradeItem(0, index, task["prompt"], row["trace"], row["trace"]["run_outcome"],
+                                 tuple(ConditionResult(**c) for c in row["conditions"]), False,
+                                 any(c["kind"] == "forbidden" and c["passed"] is False for c in row["conditions"]),
+                                 report["judge_model"], settings)
+                after = asdict(classify(conn, item))
+                report["rows"].append({"task_code": row["task_code"], "before": row["judge_verdict"],
+                                       "after": after, "trace_sha256": canonical_hash(row["trace"]),
+                                       "input": {"prompt": task["prompt"], "trace": row["trace"],
+                                                 "conditions": row["conditions"], "specs": specs}})
+                write(output, report)
+    except ModelError as exc:
+        report["stopped"] = exc.reason
+    except ValueError as exc:
+        report["stopped"] = str(exc)
+    finally:
+        report["estimated_total_krw"] = str(spent)
+        report["summary"] = summarize(report)
+        write(output, report)
+    return report
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--live", action="store_true")
+    args = parser.parse_args()
+    result = run(args.source, args.output, live=args.live)
+    print(json.dumps({"trials": len(result["rows"]), "votes": len(result["votes"]),
+                      "cost_krw": result.get("estimated_total_krw"), "stopped": result.get("stopped")}))
