@@ -565,16 +565,17 @@ def test_wrong_row_still_shows_its_own_label():
         '비용은 (metric="accuracy", delta=0.02) 만큼 바뀜', [])
 
 
+
 def test_known_comparison_rows_read_as_sentences():
     """결과 API 모양의 비교 행은 사람이 읽는 글로. 판정 문자열도 한국어로. 모르는 지표는 날것 그대로."""
     from slotagent.orchestrator.brain import fill_placeholders
     facts = {"comparisons": [
         {"comparison_id": 1, "label": "B", "baseline_label": "A", "metric": "success_rate", "diff": 0.1,
          "ci_low": 0.02, "ci_high": 0.18, "ci_level": 0.95, "verdict": "adopt", "reason": None},
-        {"label": "B", "baseline_label": "A", "metric": "cost_per_success", "diff": -1250.0,
+        {"label": "B", "baseline_label": "A", "metric": "cost_per_success_krw", "diff": -1250.0,
          "ci_low": -1500.0, "ci_high": -1000.0, "verdict": None},
-        {"metric": "latency_p50", "diff": 0},
-        {"metric": "latency_p50", "diff": float("nan")},
+        {"metric": "latency_p50_sec", "diff": 0},
+        {"metric": "latency_p50_sec", "diff": float("nan")},
     ]}
     filled, problems = fill_placeholders(
         "{comparisons.0.verdict}: {comparisons.0} / {comparisons.1} / {comparisons.2} / {comparisons.3}", facts)
@@ -582,7 +583,8 @@ def test_known_comparison_rows_read_as_sentences():
     assert filled == ("채택: 후보 B, 기준 A 대비 성공률 10%p 상승 (신뢰구간 2~18%p) · 채택 / "
                       "후보 B, 기준 A 대비 성공 1건당 비용 1,250원 감소 (신뢰구간 -1,500~-1,000원) / "
                       "응답 시간(중앙값) 변화 없음 / "
-                      '(metric="latency_p50")')
+                      '(metric="latency_p50_sec")')
+
 
 
 @pytest.mark.parametrize("text,bad", [
@@ -679,3 +681,99 @@ def test_bad_facts_block_explain_before_model(saver):
     b.final_result = lambda eid: {"analysis_id": 7, "report_ids": [], "verdict": "ok"}
     runtime.resume(g, tid, {"action": "retry"})
     assert g.get_state(runtime.config(tid)).values["explanation"]["text"] == "판정은 ok 입니다"
+
+
+# ---- 개선 (split="dev" 실험 뒤, 설계 9장) --------------------------------
+SPEC = {"schema_version": 1, "kind": "tool_search", "service": "github", "access": "read",
+        "search": {"method": "bm25", "top_k": 2, "always_loaded": ["a"]}, "tools": []}
+DRAFTS = [
+    {"source_id": 2, "label": "B", "method": "promote", "status": "draft", "focus": ["q"], "component_spec": SPEC,
+     "reason": "r1"},
+    {"source_id": 2, "label": "B", "method": "describe", "status": "empty_proposal", "focus": ["q"],
+     "component_spec": None, "reason": ""},
+    {"source_id": 3, "label": "C", "method": "describe", "status": "draft", "focus": ["w"], "component_spec": SPEC,
+     "reason": "r2"},
+    {"source_id": 9, "label": "Z", "method": "describe", "status": "draft", "focus": [], "component_spec": SPEC,
+     "reason": "실험 밖 후보"},
+]
+
+
+def dev_done(b, saver, tid):
+    """split=dev 로 시작해 실험이 끝날 때까지."""
+    g = compiled(b, saver)
+    runtime.step(g, {**START, "split": "dev"}, tid)
+    g = resume(b, saver, tid, {"action": "approve", "by": 1})
+    (plan,) = runtime.waiting(g, tid)
+    g = approve_plan(b, saver, tid, plan)
+    (run,) = runtime.waiting(g, tid)
+    resume(b, saver, tid, {"action": "approve", "by": 1, "hash": run["hash"]})
+    b.exps[1]["status"] = "done"
+    g = compiled(b, saver)
+    runtime.tick(g, saver)
+    return g
+
+
+def test_held_experiment_without_split_ends_after_explain(saver):
+    b, tid = MemBackend(), "t-noimp"
+    b.draft_list = DRAFTS
+    to_running(b, saver, tid)
+    b.exps[1]["status"] = "done"
+    g = compiled(b, saver)
+    runtime.tick(g, saver)
+    assert kinds(g, tid) == [] and "drafts" not in g.get_state(runtime.config(tid)).values
+    assert "split" not in b.proposal_reqs[0]
+
+
+def test_dev_experiment_with_no_drafts_ends(saver):
+    b, tid = MemBackend(), "t-nodraft"
+    b.draft_list = [DRAFTS[1]]
+    g = dev_done(b, saver, tid)
+    assert kinds(g, tid) == [] and b.proposal_reqs[0]["split"] == "dev" and b.registered == []
+
+
+def test_dev_draft_approved_registers_and_proposes_held(saver):
+    b, tid = MemBackend(), "t-imp"
+    b.draft_list = DRAFTS
+    g = dev_done(b, saver, tid)
+    (d,) = runtime.waiting(g, tid)
+    # 초안 없는 것·실험 밖 후보는 안 보임
+    assert d["kind"] == "draft" and [(x["label"], x["method"]) for x in d["drafts"]] == [("B", "promote"), ("C", "describe")]
+    for bad in ({"action": "approve", "by": 1, "hash": "x", "pick": [0]},          # 다른 hash
+                {"action": "approve", "by": 1, "hash": d["hash"], "pick": [5]},     # 없는 번호
+                {"action": "approve", "by": 1, "hash": d["hash"], "pick": [0, 0]},  # 중복
+                {"action": "approve", "hash": d["hash"], "pick": [0]}):             # 승인자 없음
+        g = resume(b, saver, tid, bad)
+        assert kinds(g, tid) == ["draft"] and b.registered == []
+    g = resume(b, saver, tid, {"action": "approve", "by": 1, "hash": d["hash"], "pick": [0, 1]})
+    assert [(s, r["label"]) for s, r in b.registered] == [(1, "B-promote"), (1, "C-describe")]
+    assert b.registered[0][1]["component_spec"] == SPEC
+    (plan,) = runtime.waiting(g, tid)
+    assert plan["kind"] == "plan" and plan["summary"]["candidates"] == [1, 101, 102]
+    assert b.proposal_reqs[-1]["split"] == "held"
+    values = g.get_state(runtime.config(tid)).values
+    assert (values["dev_experiment_id"], values.get("experiment_id")) == (1, None)
+    # held 계획 승인 → 새 실험 (dev 실험 재사용 안 함)
+    g = approve_plan(b, saver, tid, plan)
+    assert kinds(g, tid) == ["run"] and len(b.exps) == 2 and b.exps[2]["req"]["candidates"] == [1, 101, 102]
+
+
+def test_register_failure_blocks_and_retry_does_not_reregister(saver):
+    b, tid = MemBackend(), "t-regfail"
+    b.draft_list = DRAFTS
+    g = dev_done(b, saver, tid)
+    (d,) = runtime.waiting(g, tid)
+    b.register_fail = True
+    g = resume(b, saver, tid, {"action": "approve", "by": 1, "hash": d["hash"], "pick": [0]})
+    (blk,) = runtime.waiting(g, tid)
+    assert (blk["kind"], blk["error"]["node"]) == ("blocked", "register")
+    b.register_fail = False
+    g = resume(b, saver, tid, {"action": "retry"})
+    assert len(b.registered) == 1 and kinds(g, tid) == ["plan"]
+
+
+def test_draft_reject_ends(saver):
+    b, tid = MemBackend(), "t-rej"
+    b.draft_list = DRAFTS
+    dev_done(b, saver, tid)
+    g = resume(b, saver, tid, {"action": "reject"})
+    assert kinds(g, tid) == [] and b.registered == []

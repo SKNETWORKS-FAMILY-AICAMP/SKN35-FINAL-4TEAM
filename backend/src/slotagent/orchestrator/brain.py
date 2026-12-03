@@ -94,8 +94,8 @@ def _scalar(value) -> str | None:
 # shortcut: success_rate diff 를 비율(0.1=10%p)로 봄 — ③ 저장 단위가 정해지면 확인. 표에 없는 지표는 날것 행 글로.
 METRICS = {
     "success_rate": ("성공률", 100, "%p", "상승", "하락"),
-    "cost_per_success": ("성공 1건당 비용", 1, "원", "증가", "감소"),
-    "latency_p50": ("응답 시간(중앙값)", 1, "초", "증가", "단축"),
+    "cost_per_success_krw": ("성공 1건당 비용", 1, "원", "증가", "감소"),
+    "latency_p50_sec": ("응답 시간(중앙값)", 1, "초", "증가", "단축"),
 }
 VERDICTS = {"adopt": "채택", "conditional": "조건부 채택", "hold": "판단 보류", "reject": "기각"}
 
