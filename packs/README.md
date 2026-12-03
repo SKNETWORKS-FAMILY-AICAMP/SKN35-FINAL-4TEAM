@@ -1,5 +1,27 @@
 # 평가팩 안내 (② 담당)
 
+## 현재 판정 버전 rc-1.12 — 관문 실패는 분모에 포함
+
+사용자 전달 결정에 따라 gate=true 규칙이 False이면 wrong_assertion·judge_status=ok로 집계한다. 판정기가correct라고 해도 실패이며 rule_conflict는 검토 표식으로만 남긴다. 판정기 없이 규칙이 실패하거나 다른 조건/판정기가unknown이어도 확인된 관문 실패를 제외하지 않는다. 비관문 진단 실패와 규칙None만 있는 경우는 별개다. 기존 제출 누락·환경 오류·범위 밖·미완료 처리 우선순위는 유지한다. 원인을 판정기가 이미 찾았다면 첫 실패 단계는 보존하며, 규칙만으로 단계가 불명확한 경우 final_answer를 기본값으로 쓴다.
+
+시드0002·현재 예시·새 스모크 버전은 rc-1.12다. 과거 채점·팩·골든·실측 결과는 덮어쓰지 않는다. 검토에서 규칙/표기 결함이 확인되면 정답 조건·골든·공개 안내를 다음 팩에 반영하며 기존 점수를 조용히 바꾸지 않는다. 역방향(규칙 통과·판정기 실패)은 여전히 별도 검토 후보이며 자동 정답 처리하지 않는다.
+
+[동일 저장 투표의 정책 재생](../docs/role2_rule_failure_rc112_1203.json): dev30, 새 API 호출/비용0. correct8 / wrong_assertion15 / ask_or_giveup7, judge_status=undecidable0이다. 이전에 rule_conflict로 제외되던3건은 표식을 유지한 실패로 포함됐으며 정답 수는 바뀌지 않았다. 이는 분류·집계 정책 변경이며 후보 성능 개선이나 새 모델 재채점이 아니다. 관련339개 검사와 임시 PostgreSQL analysis_units의 판정기 유/무2개 시험이 통과했다. 실제 분석 함수가 해당 실패를 included=true로 반환하는 것을 확인했다.
+
+① 파일럿은 공용 DB의 최신 judge.settings에 rc-1.12를 반영한 **새 grading_run**으로 시작한다. 로컬 변경을 공용 DB 반영 완료로 간주하지 않는다.
+
+## 12/03 제출 판정 합의
+
+`answer_tool=true`는 정상 `submit_answer` 호출로 제출을 인정한다. 미제출(글 종료·max_steps·응답 잘림)은 `ask_or_giveup/final_answer`, 진단은 `submission_missing`이다. 선행 업무 오류·금지 행동과 환경 오류는 보존한다. 잘못된 제출 뒤 정상 제출은 마지막 제출로 채점하며 잘못된 호출은 원본 trace에만 남긴다. 기존 3분류를 유지하고 `format_violation`은 추가하지 않는다. 새 채점 실행에 적용하며 과거 결과는 보존한다.
+
+## 12/03 활성 facts 판정기 실행 결과
+
+현재 facts 계약으로 ①의 저장 dev30 trace를 재채점했다. [완료 결과](../docs/role2_judge_active_facts_1203_resumed.json)와 [검수 요약](../docs/role2_judge_active_facts_review_1203.json)에 입력·규칙·표 원문을 보존했다. 30건 처리·209표, 형식 오류0·forbidden 판정0, 가정 비용556.65906원이다. 최종 correct8 / wrong_assertion12 / ask_or_giveup10이며 wrong_assertion 중3건은 rule_conflict·judge_status=undecidable이다. 기존 풀이 재사용이므로 후보 모델의 새 성능 측정으로 해석하지 않는다.
+
+SCHEDULED_JOB는 추가 사실 때문에 탈락하던 facts가 통과하고 최종correct가 됐다. DEAD_LETTER도 facts는 통과하지만 다른 실패가 남았다. ERROR_COUNTS는 plan_steps·grounded 모두yes인데 result_class3표가 구간 밖 레코드가 조회 결과에 포함됐다는 이유로 올바른 최종 집계까지wrong으로 봤다. 독립 집계는 전2·후3·차이1이며, 이 오판을 원점수에서 자동 수정하지 않고 별도 검토 사항으로 남겼다.
+
+Windows 파일 잠금으로10건·83표 저장 후 중단돼 원본 부분 결과를 보존하고 이어서 실행했다. 저장 시 PermissionError를 짧게 재시도하며, --resume-from은 입력·팩·설정·지시문·가격·예산·누적 비용의 일치를 확인하고 저장 표를 재사용한다. 기존83표를 포함한 총액이며 중복 투표 키는0이다. 복구 관련6개 시험과 대상 Ruff가 통과했다. 공용 DB·held 실제 풀이·새 후보 실행은 수행하지 않았다.
+
 ## 12/03 facts 계약 로컬 활성화 — role2-facts-inclusion-1203
 
 ① `ae5a23a`의 set_contains·GradeItem 표식 지원을 확인한 뒤 사용자 요청으로 새10유형60문항의 facts를 set_contains로 전환했다. status·uses·exact_writes·기타 관문은 유지한다. 출력 지침은 필수 값 포함과 추가 주장 사실 검사를 구분하고 confirmed_state·service_id/resource_id·report_id의 역할을 명시한다. CLOUD_COST4·5번은 각각 요청한 서비스/자원 ID를 필수값에 추가했다. 기존 v0.1·기존 유형 문항·과거 실측 결과는 변경하지 않았다. 판정 버전은 rc-1.11이며 새 팩 해시로 이전 결과와 구분한다.
@@ -10,7 +32,7 @@
 
 검증: 전체240골든 규칙 검사를 포함한307개 통과, 골든 인자 검사·240개 엔진 재실행 시험2개 통과. 새 계약·판정기 누락/grounded=no 연결·재채점 시험도 별도 확인했다. 공용 DB 등록·새 grading_run 생성은 수행하지 않았다. CHANGELOG의 ③④ 확인 전 상태를 팀 확인 완료로 간주하지 않으며, 공유 환경 적용 전에 해당 확인과 grounded_model/가격 설정을 확인한다.
 
-## 현재 판정 버전 rc-1.11 — no 처리·출력 계약 검수·판정기 연결
+## rc-1.11 이력 — no 처리·출력 계약 검수·판정기 연결
 
 아래는 ae5a23a 반영 전 연결안과 검수 이력이다. 현재 로컬 활성화 상태와 남은 공유 환경 작업은 위 절을 따른다.
 

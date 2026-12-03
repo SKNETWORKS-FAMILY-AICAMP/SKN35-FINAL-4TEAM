@@ -6,6 +6,7 @@
 import copy
 import json
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,7 +30,14 @@ def read(path):
 def write(path, value):
     pending = path.with_suffix(path.suffix + ".tmp")
     pending.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
-    pending.replace(path)
+    for attempt in range(5):
+        try:
+            pending.replace(path)
+            break
+        except PermissionError:
+            if attempt == 4:
+                raise
+            time.sleep(0.05 * 2**attempt)
 
 
 def truth_judge_required(task):

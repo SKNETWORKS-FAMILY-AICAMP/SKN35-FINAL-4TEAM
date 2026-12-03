@@ -133,7 +133,7 @@ def test_bare_abstention_is_unsuccessful_without_missing_key_uncertainty(answer)
     item = GradeItem(1, 1, "test", trace, "completed", (ConditionResult(1, 1, "info", passed, evidence),),
                      False, False, None, {})
     verdict = classify(None, item)
-    assert verdict.result_class == "ask_or_giveup" and verdict.judge_status == "ok"
+    assert verdict.result_class == "wrong_assertion" and verdict.judge_status == "ok"
 
 
 def test_provider_contract_accepts_independent_tiebreak():

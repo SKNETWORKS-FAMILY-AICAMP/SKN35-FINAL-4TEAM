@@ -93,7 +93,8 @@ def run(output, *, live=False):
                                                gate=checks.condition_gate(condition["kind"], condition["spec"])))
         forbidden = any(c.kind == "forbidden" and c.passed is False for c in conditions)
         item = GradeItem(0, 0, task["prompt"], trace, trace["run_outcome"], tuple(conditions),
-                         False, forbidden, None, {}, requires_truth_judge=truth_judge_required(grading_task))
+                         False, forbidden, None, {}, requires_truth_judge=truth_judge_required(grading_task),
+                         answer_tool=bool(snap["runtime"].get("answer_tool")))
         verdict = classify(None, item)
         mapping = plan(grading_task)
         diagnostics = ground_claims(trace, mapping["bindings"], snap["tools"])
