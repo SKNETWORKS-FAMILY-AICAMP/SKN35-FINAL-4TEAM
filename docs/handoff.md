@@ -1,5 +1,12 @@
 # 작업 인계 기록
 
+## 2026-12-03 · Claude · taemin (② dev 9da0f35 병합 + 판정기 스모크)
+- origin/dev(② `09dd6d6`·`9da0f35`: 골든 33개 인자 수정, grounded_model, dev30/held후보30, submit_answer 선별 통합)를 taemin 에 병합. 충돌 없음.
+- ① `test_eng_pilot.py`: ② 가 골든 인자를 고쳐 스키마 위반이 0개라 `ARG_MISMATCH`·`ARG_MISMATCH_FORBIDDEN` 을 비우고 재실행 기대값 207→240. pilot·replay 시험 통과.
+- 전체 시험(Docker 2파일·`test_server_to_grading` 뺌): 2755 passed / 4 failed. 남은 실패 3개 `test_eng_proposal.py::test_pilot_template_limit`(② 수정분, dev 원본에서도 같음)와 ruff I001 12건(② 시험 파일)은 ② 에게 알림 — `D:\final_test\to_role2\smoke_1203.md`.
+- dev 30유형 스모크(gpt-5.4-mini, answer_tool+require_tool_call, 로컬 서버, DB 없음): 규칙 판정 불가 0(형식 문제 해결). 판정기 켠 2차: 214표 중 형식 오류 2. 남은 문제 — 새 10유형 `facts` set_equal 로 거의 실패, 고정 호출 유형은 녹화 밖 도구를 고르면 `unsupported_task_query` 로 막힘, result_class 판정기가 규칙 전부 통과한 정답(ERROR_COUNTS_BEFORE_AFTER)을 실패로 봄. 결과 `D:\final_test\dev_smoke_1203\`.
+- 남은 것: 공용 DB `grounded_model` 적용, P-17·`{}` 제출 처리 ② 와 합의, ② 수정 뒤 파일럿(20유형 92문항 × 3후보 × 3회).
+
 ## 2026-12-03 · Claude · taemin (④ 0009 후보 등록 키를 이름 규칙에 맞춤 — 0010)
 - 원인: origin/dev fast-forward 로 들어온 ④ `6c9a511` 의 `0009_candidate_create_keys.sql` 이 두 칸 PK `(user_id, create_key)` 라 `test_handoff_e2e::test_0_naming`(PK=`<테이블 단수>_id`)·`test_eng_db`(테이블 수 35) 실패. 대응표도 없었음.
 - 사용자 결정(A): 새 번호 파일 `backend/db/migrations/0010_candidate_create_keys_pk.sql` — `candidate_create_key_id` IDENTITY PK, `(user_id, create_key)` UNIQUE, `created_at` 추가, COMMENT. 0007 `sa_create_keys` 와 같은 모양. `api/eng_intake.py` SQL 은 칸 이름이 그대로라 안 바꿈.
