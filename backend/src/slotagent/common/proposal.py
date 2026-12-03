@@ -84,7 +84,7 @@ def propose(conn, req: Mapping[str, Any], *, as_of: datetime | None = None, samp
     try:
         pool = select_tasks(conn, req["pack_version_id"], ALL_TEMPLATES, split=split, as_of=as_of, allow_shortfall=True)
     except ValueError:
-        pool = []   # 0개면 아래에서 invalid_plan (파일럿 계획은 원래대로 held 에서 고름)
+        pool = []   # 0개면 아래 선택 단계에서 invalid_plan
     available = _count_templates(conn, pool) if pool else 0
     options = {
         # 예비 실험 실측값. settings 에 없으면 넘기지 않음 → sample_size 의 보수적 기본값
@@ -104,9 +104,10 @@ def propose(conn, req: Mapping[str, Any], *, as_of: datetime | None = None, samp
     else:
         pilot = False
     if pilot:
-        tasks = pick(PILOT_TEMPLATE_LIMIT, split="held", seed=canonical_hash(req), allow_shortfall=True)
+        tasks = pick(PILOT_TEMPLATE_LIMIT, split=split, seed=canonical_hash(req), allow_shortfall=True)
         n_templates = _count_templates(conn, tasks)
-        warnings.append("검정력 계산을 적용하지 않은 파일럿 계획입니다. 미열람 held 문항 유형을 최대 15개 사용합니다.")
+        scope = "개발용 dev" if split == "dev" else "미열람 held"
+        warnings.append(f"검정력 계산을 적용하지 않은 파일럿 계획입니다. {scope} 문항 유형을 최대 15개 사용합니다.")
     else:
         need = size.get("n_templates") if isinstance(size, Mapping) else None
         if isinstance(need, bool) or not isinstance(need, int) or need < 1:
