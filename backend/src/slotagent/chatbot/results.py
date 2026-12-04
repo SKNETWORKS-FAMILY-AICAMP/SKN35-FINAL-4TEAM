@@ -15,7 +15,9 @@ def metric_line(row: dict) -> str:
     name, scale, unit, _, _ = METRICS[row["metric"]]
     diff = Decimal(str(row["diff"])) * scale
     line = f"후보 {row['label']} − 기준 {row['baseline_label']} · {name} 차이 {diff:+f}{unit}"
-    if row["ci_low"] is not None and row["ci_high"] is not None:
+    if row["n_templates"] < 2:
+        line += " (신뢰구간 산출 불가)"
+    elif row["ci_low"] is not None and row["ci_high"] is not None:
         low = Decimal(str(row["ci_low"])) * scale
         high = Decimal(str(row["ci_high"])) * scale
         line += f" (신뢰구간 {low:+f} ~ {high:+f}{unit})"
@@ -54,7 +56,10 @@ def answer(conn, experiment_id: int, user_id: int, question: str) -> dict:
         for row in comparisons_for_analysis(conn, analysis_id)
     ]
     selected = [row for row in comparisons if not chosen or row["metric"] in chosen]
-    lines = [metric_line(row) for row in selected if row["metric"] in METRICS and row["diff"] is not None]
+    lines = [
+        metric_line(row) for row in selected
+        if row["metric"] in METRICS and row["diff"] is not None and row["n_tasks"] > 0
+    ]
     comparison_ids = {row["comparison_id"] for row in selected}
     report_notes = [row["reason"] for row in selected if row["reason"]]
     cited_trials = []

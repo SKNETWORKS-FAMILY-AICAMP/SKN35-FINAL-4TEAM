@@ -43,6 +43,7 @@ def test_result_chat_matches_generated_final_report(experiment, engine_db, monke
         experiment_id, analysis_id, [report_id],
     )
     assert content["verdict"] == "hold" and answer["verdict"] == "판단 보류"
+    assert any("신뢰구간 산출 불가" in line for line in answer["metrics"])
     for entry in content["evidence"]:
         assert entry["text"] in answer["notes"]
     for row in content["detail"]["by_template"]:

@@ -73,7 +73,7 @@ def status(conn, experiment_id: int) -> dict:
 def comparisons_for_analysis(conn, analysis_id: int) -> list[dict]:
     comparisons = conn.execute(
         """SELECT c.comparison_id, ec.label, eb.label, c.metric, c.diff::float8, c.ci_low::float8, c.ci_high::float8,
-                  c.ci_level::float8, c.verdict, c.reason
+                  c.ci_level::float8, c.verdict, c.reason, c.n_templates, c.n_tasks
            FROM sa_comparisons c
            JOIN sa_experiment_candidates ec ON ec.experiment_candidate_id=c.exp_candidate_id
            JOIN sa_experiment_candidates eb ON eb.experiment_candidate_id=c.baseline_id
@@ -81,7 +81,7 @@ def comparisons_for_analysis(conn, analysis_id: int) -> list[dict]:
         (analysis_id,),
     ).fetchall()
     keys = ("comparison_id", "label", "baseline_label", "metric", "diff", "ci_low", "ci_high", "ci_level", "verdict",
-            "reason")
+            "reason", "n_templates", "n_tasks")
     return [dict(zip(keys, row, strict=True)) for row in comparisons]
 
 
@@ -102,7 +102,10 @@ def results(conn, experiment_id: int, final: bool = False) -> dict:
             "experiment_id": experiment_id,
             "analysis_id": analysis_id,
             "is_interim": is_interim,
-            "comparisons": comparisons_for_analysis(conn, analysis_id),
+            "comparisons": [
+                {key: value for key, value in row.items() if key not in {"n_templates", "n_tasks"}}
+                for row in comparisons_for_analysis(conn, analysis_id)
+            ],
             "reports": [{"report_id": i, "kind": k} for i, k in reports],
         },
         part="results_response",
