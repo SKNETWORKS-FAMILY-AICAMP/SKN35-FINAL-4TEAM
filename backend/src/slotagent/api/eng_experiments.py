@@ -70,13 +70,7 @@ def status(conn, experiment_id: int) -> dict:
     )
 
 
-def results(conn, experiment_id: int, final: bool = False) -> dict:
-    # shortcut: 시험용 읽는 길 (③·공동 라우트, 4명 확인 전). 상태와 분석을 한 시점에 읽지 않음, 화면에 붙일 때 묶음
-    latest = status(conn, experiment_id)["latest_analysis_id"]
-    analysis_id = advance.final_analysis_id(conn, experiment_id) if final else latest
-    if analysis_id is None:
-        raise CheckError("not_found", ["최종 분석이 아직 없습니다." if final else "분석이 아직 없습니다."])
-    is_interim = conn.execute("SELECT is_interim FROM sa_analyses WHERE analysis_id=%s", (analysis_id,)).fetchone()[0]
+def comparisons_for_analysis(conn, analysis_id: int) -> list[dict]:
     comparisons = conn.execute(
         """SELECT c.comparison_id, ec.label, eb.label, c.metric, c.diff::float8, c.ci_low::float8, c.ci_high::float8,
                   c.ci_level::float8, c.verdict, c.reason
@@ -86,19 +80,29 @@ def results(conn, experiment_id: int, final: bool = False) -> dict:
            WHERE c.analysis_id=%s ORDER BY c.comparison_id""",
         (analysis_id,),
     ).fetchall()
+    keys = ("comparison_id", "label", "baseline_label", "metric", "diff", "ci_low", "ci_high", "ci_level", "verdict",
+            "reason")
+    return [dict(zip(keys, row, strict=True)) for row in comparisons]
+
+
+def results(conn, experiment_id: int, final: bool = False) -> dict:
+    # shortcut: 시험용 읽는 길 (③·공동 라우트, 4명 확인 전). 상태와 분석을 한 시점에 읽지 않음, 화면에 붙일 때 묶음
+    latest = status(conn, experiment_id)["latest_analysis_id"]
+    analysis_id = advance.final_analysis_id(conn, experiment_id) if final else latest
+    if analysis_id is None:
+        raise CheckError("not_found", ["최종 분석이 아직 없습니다." if final else "분석이 아직 없습니다."])
+    is_interim = conn.execute("SELECT is_interim FROM sa_analyses WHERE analysis_id=%s", (analysis_id,)).fetchone()[0]
     reports = conn.execute(
         "SELECT report_id, kind FROM sa_reports WHERE experiment_id=%s AND analysis_id=%s ORDER BY report_id",
         (experiment_id, analysis_id),
     ).fetchall()
-    keys = ("comparison_id", "label", "baseline_label", "metric", "diff", "ci_low", "ci_high", "ci_level", "verdict",
-            "reason")
     return contracts.validate(
         "api",
         {
             "experiment_id": experiment_id,
             "analysis_id": analysis_id,
             "is_interim": is_interim,
-            "comparisons": [dict(zip(keys, r, strict=True)) for r in comparisons],
+            "comparisons": comparisons_for_analysis(conn, analysis_id),
             "reports": [{"report_id": i, "kind": k} for i, k in reports],
         },
         part="results_response",

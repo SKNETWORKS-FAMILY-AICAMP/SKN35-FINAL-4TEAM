@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { ReportResponse } from "@/types/contracts";
 import { getFinalReport } from "../api";
+import { ResultChat } from "./result-chat";
 
 const VERDICT = { adopt: "채택", conditional: "조건부 채택", hold: "판단 보류", reject: "기각" } as const;
 
@@ -13,10 +14,8 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
   const [reportError, setReportError] = useState("");
   const [retry, setRetry] = useState(0);
   const [botOpen, setBotOpen] = useState(false);
-  const [showFailures, setShowFailures] = useState(false);
   const content = report?.experiment_id === experimentId ? report.content : null;
   const detail = content?.detail;
-  const failures = content?.evidence.filter((entry) => typeof entry.trial_id === "number") ?? [];
   const failureCounts = Object.entries(detail?.fail_types ?? {}).flatMap(([label, counts]) =>
     Object.entries(counts).map(([type, count]) => ({ label, type, count })),
   );
@@ -68,22 +67,9 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
             ))}</ul> : <p>{detail ? "기록된 첫 실패가 없습니다." : "첫 실패 유형 집계가 없습니다."}</p>}
           </section>
         <Button variant="outline" className="mt-4" aria-expanded={botOpen} onClick={() => setBotOpen(!botOpen)}>
-          SlotBot에서 결과 보기
+          SlotBot에게 실험 결과 묻기
         </Button>
-        {botOpen && <section className="mt-4" aria-label="SlotBot 실험 결과" aria-live="polite">
-          <h3>SlotBot · 실험 #{experimentId} 결과</h3>
-          <p>{VERDICT[content.verdict]} · {content.caveats.grader_validated ? "채점 검증 완료" : "채점 검증 전"}</p>
-          <ul>{content.evidence.filter((entry) => typeof entry.comparison_id === "number")
-            .map((entry, index) => <li key={index}>{String(entry.text)}</li>)}</ul>
-          <Button variant="outline" aria-expanded={showFailures} onClick={() => setShowFailures(!showFailures)}>
-            어떤 풀이에서 실패했나요?
-          </Button>
-          {showFailures && (failures.length > 0
-            ? <ul>{failures.map((entry) => <li key={String(entry.trial_id)}>
-                풀이 #{String(entry.trial_id)} · {String(entry.text)}
-              </li>)}</ul>
-            : <p>이 리포트에는 개별 풀이의 실패 근거가 기록되어 있지 않아요.</p>)}
-        </section>}
+        {botOpen && <ResultChat key={experimentId} experimentId={experimentId} />}
       </> : reportError ? <>
         <p role="alert">{reportError}</p>
         <Button variant="outline" onClick={() => { setReportError(""); setRetry(retry + 1); }}>리포트 다시 불러오기</Button>

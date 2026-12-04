@@ -44,3 +44,20 @@ export const startChat = (context: ChatContext, text: string) =>
   call<ChatTurn>("/api/chat/threads", "POST", { ...context, text });
 export const answerChat = (threadId: string, kind: "goal" | "plan", action: "approve" | "reject", approvalHash?: string) =>
   call<ChatTurn>(`/api/chat/threads/${threadId}/answers`, "POST", { kind, action, approval_hash: approvalHash });
+
+export type ResultAnswer = { message: string } | {
+  experiment_id: number;
+  analysis_id: number;
+  report_ids: number[];
+  verdict: string | null;
+  metrics: string[];
+  notes: string[];
+  trials: {
+    trial_id: number; task_id: number; label: string; success: boolean;
+    first_fail_type: string | null; cost_krw: string | null; tool_sec: string | null; cited: boolean;
+    steps: { seq: number; kind: string; name: string | null; seconds: string; failed: boolean }[];
+  }[];
+};
+
+export const askResult = (id: number, text: string) =>
+  call<ResultAnswer>(`/api/chat/experiments/${id}/questions`, "POST", { text });
