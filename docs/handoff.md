@@ -1,5 +1,26 @@
 # 작업 인계 기록
 
+## 2026-12-05 · Claude · taemin (Codex 검증 F1~F7 반영)
+- Codex 보고서 `D:\final_test\codex\pilot_1205\REPORT.md` 의 F1~F7 을 스크립트에서 고침. 제품 코드·계약·DB 변경 없음.
+- F1 상태 파일 유실: `register` 가 먼저 같은 사용자·이름·모델·지시문·명세의 최근 에이전트 버전을 찾아 다시 씀(S·B 는 같은 멱등 키라 같은 행). F2: `create` 가 `sa_create_keys` 에서 같은 키의 실험을 먼저 찾아 돌려줌(as_of 가 매번 달라 409 나던 것).
+- F3: 검색 기록·unsupported·종료 사유·도구 오류는 `sa_effective_trials` 기준. 비용은 재실행 포함 합 ÷ 논리적 풀이 수(`cost_per_trial`). 환경 오류 재실행은 report `reruns` 에 따로.
+- F4: `gate_numbers` 는 끝나지 않은 풀이가 있으면 거절, 채점은 purpose initial·regrade 만. F7: report 에 `graded.submission_missing`(후보별)·판정기 형식 오류율.
+- F5: `run_model_gates.py run|report --stage gate|held`. F6: `run --stage held` 직전에 held 열람·묶음 밖 풀이를 다시 확인, 하나라도 있으면 아무것도 시작 안 함. **남은 빈틈**: API `/run` 을 직접 부르면 재검사 없음 — 완전한 보호는 `engine/lock.py` 에서(팀 결정 필요).
+- 시험 `test_eng_pilot_1205.py` 7개(새 3개: 상태 유실, 재실행·관문 완료·제출 누락, held run·report·열람 재검사) 통과, Ruff 0건. Codex 재현 시험은 결함 재현용 5개가 이제 실패(고쳐졌다는 뜻), F6 API 직접 경로 2개는 그대로 통과.
+- Codex 재검증 F8~F11 반영: F8 같은 키라도 에이전트·자리·팩·반복·후보·문항이 다르면 거절, F9 반복 일치율은 실험의 reps 기준, F10 비용 없는(NULL) 실행 수를 report 에 내고 `cost` 는 예산 제안 거절, F11 재관문은 `--round N`(새 이름 → 새 에이전트 버전·키). 시험 7개 통과, Ruff 0건.
+
+## 2026-12-05 · Claude · taemin (예비 실험·기술 관문 스크립트, 수정 가이드 태민 1·2·4·5·7절)
+- `scripts/run_pilot_1205.py`: D:/final_test 의 `run_pilot.py`(15유형)를 저장소로 옮겨 dev 30유형판으로 바꿈. 에이전트 = 연습 서버 도구 50개, github 조회 자리 A(자동 29개)·S(tool_search bm25 top_k 5, always_loaded 없음)·B(dev 필수 기능 × capabilities, 골든 안 봄). 관문 30문항×3후보×1회=90, 본 실행 122×3×3=1,098(`--budget` 필수, `cost` 명령이 관문 실측 × 1,098 × 1.3 제안). prereg 에 `llm_api_429` 추가·`max_env_retries`=1. `plan`(DB 없이 범위 계산·candidates_1205.md), `gate-check`(멈춤 기준 + S 검색 기록 + unsupported_task_query 받은 풀이 수). 상태 파일은 실행 폴더의 `pilot_state_1205.json`.
+- `scripts/check_bm25_offline.py`: S 스냅숏의 ToolSearch 에 dev 122문항 문장을 넣어 필수 기능(github 조회 자리 것만) 적중을 유형별로 셈. 지금(필수 기능 보완 전) 기능 단위 57.1%, 빈 결과 60문항(한국어 문장 vs 영어 설명). 기록용, 설정은 안 고침.
+- `scripts/run_model_gates.py`: 모델별 에이전트 등록 + A·S × dev 30유형 첫 문항 × 2회(120). 가격 시드 없으면 거절. `report` = 후보별 종료 사유·도구 오류 span·검색 기록·시행당 비용·2회 성공 일치율.
+- 시험 `tests/test_eng_pilot_1205.py`(임시 DB): 등록·재등록 멱등, 관문/본 실행 생성(문항 수·반복·prereg·held 없음), 잠금 뒤 90·120 풀이, 조회 SQL 실행, **A2(기준과 같은 명세) 재등록 가능** 확인, BM25 점검. 통과, 새 파일 Ruff 0건. 전체 시험(Docker 2파일·`test_server_to_grading` 뺌): 실패 2건 `test_judge_handoff[14]`·`[29]` — result_class 기대 ask_or_giveup, 실제 wrong_assertion. ② 시험·스크립트(`review_judge_handoff`)만 쓰고 이번 변경과 무관, rc-1.12 의 ask_or_giveup→wrong_assertion 이동과 같은 방향 → ② 에 저장된 기대값 갱신 요청.
+- 지금 B = 19개. ② 가 18유형에 `slotagent.context.read` 를 더하면 컨텍스트 도구 3개(github 조회 자리에 있음)가 들어가 22개 → 그 뒤 `plan`·BM25 점검 다시.
+- 가격 시드(사용자: 저가형 임시, 나중에 바꿀 수 있음): 0007 `claude-haiku-5-5` USD 0.10/0.50(프롬프트 100K 이하 구간), 0008 `gemini-3.1-flash-lite` 0.25/1.50, 0009 `deepseek-flash` 피크 0.30/1.20(비피크 절반). 환율 0004 기준. 공식 가격표 12/05 확인. 엔진은 Haiku 100K 초과 구간·DeepSeek 비피크를 안 나눔. 시드는 손으로 적용.
+- 본 실험 held: `run_model_gates.py held --i-registered` — 관문 때 등록한 모델별 에이전트·A·S 로 held 문항 전부(90). held 문항에 열람 기록(`sa_task_exposures`)이나 풀이가 하나라도 있으면 거절 → held 실험(모델 4종, 프롬프트·E3)은 모두 만든 뒤 run. 프롬프트·E3 실험 생성은 아직 없음.
+- 실행 절차서 `scripts/README_pilot_1205.md`(현주용, 가이드 2절): 시작 전 확인, 명령 순서, 멈춤 기준, 실행 기록.
+- 안 한 것: Docker 재빌드·`sa_env_checks`(② 수정 뒤), `PHASE1_KINDS` 에 prompt 추가(자리 정의·계약 → 팀 결정), held 실험·노출 확인(사전 등록 뒤).
+- 가이드와 안 맞는 점: 예상 방향 문구("S·B가 기준보다 나쁘지 않고 더 쌈")는 prereg 스키마 `expected` 가 `better_label`·`diff_pp` 만 받아 못 넣음 → 사전 등록 문서에만 적음.
+
 ## 2026-12-03 · Claude · taemin (② a4d888b 병합, rc-1.12 기록)
 - origin/dev(② `530c979`·`a4d888b`: rc-1.12 관문 실패 분모 포함, P-17 제출 판정 `pack_classify` 적용, 재채점 `--resume-from`)를 fast-forward 병합. 아래 "새 의문"의 rule_conflict 제외 문제는 rc-1.12로 해결(① 결정 그대로).
 - `eng_rules._submitted_seq` → 공개 이름 `submitted_seq`. ② `pack_classify` 가 옛 이름을 가져가므로 별칭 유지 — ②가 새 이름으로 옮기면 지움.
