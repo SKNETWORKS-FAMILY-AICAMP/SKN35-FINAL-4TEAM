@@ -70,7 +70,7 @@
   "profiles": {
     "dev": {
       "write_types": 8,
-      "multiple_service_types": 3,
+      "multiple_service_types": 13,
       "median_prompt_characters": 163.0,
       "capabilities": [
         "backup.records.read",
@@ -99,12 +99,13 @@
         "slack.messages.write",
         "slack.replies.read",
         "slack.replies.write",
-        "slack.search.read"
+        "slack.search.read",
+        "slotagent.context.read"
       ]
     },
     "held": {
       "write_types": 9,
-      "multiple_service_types": 3,
+      "multiple_service_types": 7,
       "median_prompt_characters": 334.0,
       "capabilities": [
         "db.errors.read",
@@ -121,6 +122,7 @@
         "ops.status.read",
         "ops.traces.read",
         "slack.messages.write",
+        "slotagent.context.read",
         "web.pages.read"
       ]
     }

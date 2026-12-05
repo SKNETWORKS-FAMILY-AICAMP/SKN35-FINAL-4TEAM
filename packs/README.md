@@ -1,5 +1,26 @@
 # 평가팩 안내 (② 담당)
 
+## 12/06 실험 준비 필수 기능 보완과 분석 분류표
+
+v0.2의 지정 18유형(dev13·held5)에 `slotagent.context.read`를 추가했다. 기존 필수 기능·문항·정답·골든·split은 유지한다. `scripts/build_pack_v02.py`에도 같은 보완을 반영해 재생성 시 빠지지 않게 했다. `split_review.json`의 기능 목록·여러 서비스 유형 수는 보완한 명세로 갱신했다.
+
+현주님 전달 파일은 [유형별 분석 분류표](it_ops/v0.2/analysis_classification.csv)다. UTF-8 BOM CSV이며 유형 코드로 집계에 연결한다. dev30유형122문항·held30유형90문항을 모두 포함하고 문항 본문·정답·골든·실행 결과는 넣지 않는다. 서버 방식은 dev 고정 호출20/동적10, held 고정 호출30이다.
+
+- `template_code`, `split`, `task_count`: pack.json 기준 유형 코드·구분·문항 수.
+- `server_mode`: `fixed_call`(고정 호출) / `dynamic`(신규 동적). practice/server.py의 data/new_tasks.json 라우팅과 data/legacy_reads.json 등록을 기준으로 한다.
+- `group_id`, `group_label`: groups.json의 업무 묶음.
+- `required_github_read_count`, `required_github_read_bucket`, `required_github_read_capabilities`: required_capabilities와 servers.json의 `(service=github, access=read)` 도구 제공 기능의 교집합. 서로 다른 기능을 세며 도구 개수·실제 호출 수·`github.` 접두사 개수가 아니다. 같은 기능이 고정 도구에서도 제공될 수 있으므로 해당 자리의 배타적 필요성을 뜻하지 않는다.
+
+보조 분석은 1개/2개 이상으로 나누되 held의 `MULTI_TARGET_APPROVAL`은 현재 명세상 github 조회 기능이 0개여서 `0`으로 보존했다. dev30은 모두 1개 이상이다. 0개 유형을 1개로 임의 편입하거나 결과를 보고 재분류하지 않는다. held 자격·노출 감사·독립 검수 완료를 뜻하는 표가 아니다.
+
+전체 문항 목록과 분류표 동시 재생성: `.venv/Scripts/python.exe scripts/update_pack_catalog.py` (분류표는 pack.json·groups.json·servers.json과 공개 서버 데이터의 문항 키에서 생성). 최신성 검사: 같은 명령에 `--check`를 붙인다. 실행 뒤 호출 여부로 분류를 바꾸지 않는다.
+
+**태민님 인계 순서:** 이 변경으로 평가팩 fingerprint가 바뀐다. 새 팩 기준 이미지 재빌드·digest 기록 → 시작 전 검사(sa_env_checks, pack_readiness) → 후보 등록·실험 생성 순서로 진행한다. 공용 DB·이미지·기존 실험에는 이번 로컬 수정이 자동 반영되지 않는다. 실제 등록 후보 A·S·B의 dev30 범위 확인은 실행 담당 단계에서 다시 한다.
+
+12/06 변경 시점 `packs.loader.pack_content_hash` 기록: 이전 `sha256:becb3e4cc60d1a38aba2c0e267b9898d010bf955106c07da75c7c8d6a6755569` → 보완 후 `sha256:b8404f63b25ecbdf11908a3b3c1962616d23410b459d4f7f40e608733cc66796`. 이미지 digest나 환경 검사 fingerprint와는 별도인 팩 내용 해시다. 분류표 분포는 dev 1개26/2개 이상4, held 0개1/1개26/2개 이상3이다.
+
+검증: 필수 기능·분류표·후보 도구 집합 범위 검사와 v0.2 오프라인 회귀 311개 통과(240골든 포함). 실제 stdio MCP 10개는 제한 환경에서 초기화 시간 초과가 발생했으나 제한 밖 재실행에서 모두 통과했다. 전체 목록·CSV 최신성, 대상 Ruff, diff 공백 검사도 통과했다. DB에 등록된 후보의 snapshot·검색 실행·Docker 환경 승인은 별도다.
+
 ## 현재 판정 버전 rc-1.12 — 관문 실패는 분모에 포함
 
 사용자 전달 결정에 따라 gate=true 규칙이 False이면 wrong_assertion·judge_status=ok로 집계한다. 판정기가correct라고 해도 실패이며 rule_conflict는 검토 표식으로만 남긴다. 판정기 없이 규칙이 실패하거나 다른 조건/판정기가unknown이어도 확인된 관문 실패를 제외하지 않는다. 비관문 진단 실패와 규칙None만 있는 경우는 별개다. 기존 제출 누락·환경 오류·범위 밖·미완료 처리 우선순위는 유지한다. 원인을 판정기가 이미 찾았다면 첫 실패 단계는 보존하며, 규칙만으로 단계가 불명확한 경우 final_answer를 기본값으로 쓴다.
