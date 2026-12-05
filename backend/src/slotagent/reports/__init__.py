@@ -2,6 +2,7 @@
 
 from collections import Counter, defaultdict
 
+import numpy as np
 from psycopg.types.json import Jsonb
 
 from slotagent.common.contracts import validate
@@ -76,7 +77,7 @@ def _details(conn, grading_run_id, candidate_count, evidence):
 
 def build(conn, analysis_id: int, kind: str) -> dict:
     analysis = conn.execute(
-        """SELECT a.experiment_id, a.grading_run_id, e.reps, e.exploratory,
+        """SELECT a.experiment_id, a.grading_run_id, e.reps, e.exploratory, e.prereg,
                   d.validated_at IS NOT NULL
              FROM sa_analyses a JOIN sa_experiments e USING (experiment_id)
              JOIN sa_pack_versions p USING (pack_version_id)
@@ -94,10 +95,10 @@ def build(conn, analysis_id: int, kind: str) -> dict:
     if existing is not None:
         return existing[0]
 
-    experiment_id, grading_run_id, reps, exploratory, grader_validated = analysis
+    experiment_id, grading_run_id, reps, exploratory, prereg, grader_validated = analysis
     comparisons = conn.execute(
         """SELECT comparison_id, baseline_id, exp_candidate_id, diff, ci_low, ci_high,
-                  ci_level, n_tasks, n_templates, verdict, reason
+                  ci_level, n_tasks, n_templates, verdict, reason, detectable_difference
              FROM sa_comparisons WHERE analysis_id = %s AND metric = 'success_rate'
             ORDER BY comparison_id""",
         (analysis_id,),
@@ -115,6 +116,72 @@ def build(conn, analysis_id: int, kind: str) -> dict:
         ).fetchall()
     }
     evidence = []
+    comparison_details = []
+    absolute_values = defaultdict(list)
+    for base, candidate, metric, value_a, value_b in conn.execute(
+        """SELECT baseline_id, exp_candidate_id, metric, baseline_value::float8, candidate_value::float8
+             FROM sa_comparisons WHERE analysis_id=%s AND baseline_value IS NOT NULL
+              AND candidate_value IS NOT NULL AND metric IN ('cost_per_success_krw', 'latency_p50_sec')
+             ORDER BY metric""", (analysis_id,),
+    ).fetchall():
+        if metric == "cost_per_success_krw":
+            absolute_values[base, candidate].append(f"성공 1건당 비용 기준 {value_a:.4f}원 · 후보 {value_b:.4f}원")
+        else:
+            absolute_values[base, candidate].append(f"풀이 시간 중앙값 기준 {value_a:.3f}초 · 후보 {value_b:.3f}초")
+    premises = []
+    reporting = prereg.get("pilot_reporting", {})
+    for model, reason in reporting.get("excluded_models", {}).items():
+        premises.append(f"기술 관문 제외: {model} · {reason}")
+    if cohort := reporting.get("cohort"):
+        model_verdicts = conn.execute(
+            """SELECT DISTINCT ON (m.model) m.model, c.verdict
+                 FROM sa_experiments subject
+                 JOIN sa_experiments e ON e.created_by=subject.created_by AND e.pack_version_id=subject.pack_version_id
+                 JOIN sa_analyses a ON a.experiment_id=e.experiment_id AND NOT a.is_interim
+                 JOIN sa_comparisons c ON c.analysis_id=a.analysis_id
+                 JOIN sa_experiment_candidates ec ON ec.experiment_candidate_id=c.exp_candidate_id
+                 CROSS JOIN LATERAL (SELECT ec.config_snapshot->'model'->>'name' AS model) m
+                WHERE subject.experiment_id=%s AND e.prereg->'pilot_reporting'->>'cohort'=%s
+                  AND (e.status='done' OR e.experiment_id=subject.experiment_id)
+                  AND c.metric='success_rate' AND ec.label='S' AND c.verdict IS NOT NULL
+                ORDER BY m.model, a.analysis_id DESC""", (experiment_id, cohort),
+        ).fetchall()
+        if model_verdicts:
+            agreed = Counter(verdict for _, verdict in model_verdicts).most_common(1)[0][1]
+            premises.append(f"리포트 생성 시점 모델 간 판정 일치 (참고): {agreed}/{len(model_verdicts)} · "
+                            + ", ".join(f"{model}: {verdict}" for model, verdict in model_verdicts))
+    metadata = {
+        template_id: (code, sum(cap.startswith("github.") and cap.endswith(".read") for cap in caps))
+        for template_id, code, caps in conn.execute(
+            """SELECT DISTINCT k.template_id, template.code, template.required_capabilities
+                 FROM sa_trials t JOIN sa_tasks k USING (task_id) JOIN sa_templates template USING (template_id)
+                WHERE t.experiment_id=%s""", (experiment_id,),
+        ).fetchall()
+    }
+    spans = conn.execute(
+        """SELECT t.task_id, t.rep, ec.experiment_candidate_id, ec.label, s.name,
+                  s.attributes->'tool_search.loaded', COALESCE(s.tool_result, '') LIKE '%%unsupported_task_query%%'
+             FROM sa_trial_grades g JOIN sa_trials t USING (trial_id)
+             JOIN sa_experiment_candidates ec USING (experiment_candidate_id)
+             JOIN sa_spans s ON s.trial_id=t.trial_id AND s.attempt=t.attempt
+            WHERE g.grading_run_id=%s AND s.kind='tool'
+              AND (s.name='search_tools' OR COALESCE(s.tool_result, '') LIKE '%%unsupported_task_query%%')""",
+        (grading_run_id,),
+    ).fetchall()
+    suspect = defaultdict(set)
+    search_calls, loaded_tools = Counter(), Counter()
+    for task, rep, ec, label, name, loaded, unsupported in spans:
+        if unsupported:
+            suspect[ec].add((task, rep))
+        if name == "search_tools":
+            search_calls[label] += 1
+            loaded_tools[label] += len(loaded or [])
+    for (label,) in conn.execute(
+        """SELECT label FROM sa_experiment_candidates
+            WHERE experiment_id=%s AND config_snapshot ? 'tool_search' ORDER BY label""", (experiment_id,),
+    ).fetchall():
+        calls = search_calls[label]
+        premises.append(f"{label} · 검색 호출 {calls}회 · 누적 신규 노출 도구 {loaded_tools[label]}개")
     exclusion_labels = {
         "not_finished": "미완료", "env_error": "환경 오류", "ungraded": "미채점",
         "grader_error": "채점 오류", "undecidable": "판정 불가", "missing_candidate": "후보 풀이 누락",
@@ -126,12 +193,10 @@ def build(conn, analysis_id: int, kind: str) -> dict:
     errors = unit_errors(conn, grading_run_id)
     error_counts = final_errors(conn, grading_run_id, errors)
     retries = env_retry_history(conn, grading_run_id)
-    for cid, base, candidate, diff, lo, hi, level, tasks, templates, decision, reason in comparisons:
+    for cid, base, candidate, diff, lo, hi, level, tasks, templates, decision, reason, detectable in comparisons:
         units, pair, _ = _read_pair(conn, grading_run_id, experiment_id, base, candidate, reps)
         a, b = candidates[base]["label"], candidates[candidate]["label"]
         if tasks:
-            import numpy as np
-
             rate_a = np.nanmean(pair.succ_b, axis=1).mean()
             rate_b = np.nanmean(pair.succ_c, axis=1).mean()
             result = f"{a} {rate_a:.1%}, {b} {rate_b:.1%}, 차이({b}−{a}) {diff * 100:+.1f}%p"
@@ -160,6 +225,45 @@ def build(conn, analysis_id: int, kind: str) -> dict:
         if recovered:
             scope += " · 환경 오류 뒤 재실행으로 복구: " + ", ".join(recovered)
         evidence.append({"comparison_id": cid, "text": f"{result} · {scope} · {interval} · {decision}: {reason}"})
+        for values in absolute_values[base, candidate]:
+            evidence.append({"comparison_id": cid, "text": values})
+        summary = {"comparison_id": cid, "detectable_difference": detectable, "groups": []}
+        if decision == "hold":
+            summary["hold_reason"] = reason
+        if detectable:
+            evidence.append({"comparison_id": cid, "text":
+                f"최소 차이 ({'실측' if detectable['method'] == 'measured' else '근사'}) · 우월성 {detectable['superiority_pp']}%p · "
+                f"비열등성에 필요한 실제 차이 {detectable['noninferiority_pp']}%p"})
+        groups = defaultdict(list)
+        for i, template_id in enumerate(pair.template_ids):
+            code, cap_count = metadata[template_id]
+            groups["필수 GitHub 조회 기능 수", str(cap_count)].append(i)
+            for dimension, field in (("서버 방식", "server_mode"), ("업무 묶음", "work_group")):
+                label = reporting.get("templates", {}).get(code, {}).get(field)
+                if label is not None:
+                    groups[dimension, label].append(i)
+        for (dimension, label), indices in sorted(groups.items()):
+            baseline = float(np.nanmean(pair.succ_b[indices], axis=1).mean())
+            challenger = float(np.nanmean(pair.succ_c[indices], axis=1).mean())
+            summary["groups"].append({"dimension": dimension, "label": label, "tasks": len(indices),
+                                      "baseline_rate": baseline, "candidate_rate": challenger})
+        flagged = suspect[base] | suspect[candidate]
+        if tasks:
+            delta = pair.succ_c - pair.succ_b
+            excluded_pairs = 0
+            for i, task in enumerate(pair.task_ids):
+                for j in range(reps):
+                    if (task, j) in flagged and np.isfinite(delta[i, j]):
+                        delta[i, j] = np.nan
+                        excluded_pairs += 1
+            kept = delta[np.isfinite(delta).any(axis=1)]
+            sensitivity = float(np.nanmean(kept, axis=1).mean()) if len(kept) else None
+            summary["server_support_sensitivity"] = {"excluded_pairs": excluded_pairs, "diff": sensitivity}
+            if excluded_pairs:
+                result_text = f"{sensitivity * 100:+.1f}%p" if sensitivity is not None else "산출 불가"
+                evidence.append({"comparison_id": cid, "text":
+                    f"서버 지원 범위 영향 · 의심 쌍 {excluded_pairs}건 제외 후 성공률 차이 {result_text}"})
+        comparison_details.append(summary)
         if not headline or priority.index(decision) > priority.index(verdict):
             verdict, headline = decision, reason
 
@@ -170,10 +274,12 @@ def build(conn, analysis_id: int, kind: str) -> dict:
         "headline": headline[:120],
         "candidates": list(candidates.values()),
         "evidence": evidence,
+        "premises": premises,
         "caveats": {"exploratory": exploratory, "grader_validated": grader_validated},
     }
     if kind in ("detail", "unified"):
         content["detail"] = _details(conn, grading_run_id, len(candidates), evidence)
+        content["detail"]["pilot_comparisons"] = comparison_details
     validate("report_content", content)
     row = conn.execute(
         """INSERT INTO sa_reports (experiment_id, analysis_id, kind, content)

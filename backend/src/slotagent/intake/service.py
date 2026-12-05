@@ -1,10 +1,13 @@
 """④ 저장 함수. 형식 검사(contracts) → 내용 검사(common.checks) → DB 저장 → DB 오류를 api.error 로 바꿈."""
 
+from datetime import UTC, datetime
+
 from psycopg.types.json import Jsonb
 
 from slotagent.common import checks, contracts, proposal
 from slotagent.common.hashing import agent_spec_hash, canonical_hash
 from slotagent.common.snapshot import build_config_snapshot
+from slotagent.common.tool_tokens import candidate_tool_tokens
 
 
 def _check_registration_tools(
@@ -169,7 +172,8 @@ def register_agent(conn, req: dict, owner_id: int) -> dict:
 def list_candidates(conn, slot_id: int, user_id: int) -> dict:
     """소유한 슬롯의 후보를 list_candidates_response 모양으로 반환한다."""
     rows = conn.execute(
-        """SELECT c.candidate_id, c.label, c.name, c.component_kind, c.is_baseline, c.spec_hash
+        """SELECT c.candidate_id, c.label, c.name, c.component_kind, c.is_baseline, c.spec_hash,
+                  c.component_spec, v.model, v.model_provider, v.connection_type
            FROM sa_slots AS s
            JOIN sa_agent_versions AS v ON v.agent_version_id = s.agent_version_id
            JOIN sa_agents AS a ON a.agent_id = v.agent_id
@@ -181,7 +185,35 @@ def list_candidates(conn, slot_id: int, user_id: int) -> dict:
     if not rows:
         raise checks.CheckError("not_found", ["존재하지 않는 Slot입니다."])
     keys = ("candidate_id", "label", "name", "component_kind", "is_baseline", "spec_hash")
-    return {"slot_id": slot_id, "candidates": [dict(zip(keys, row, strict=True)) for row in rows if row[0] is not None]}
+    candidates = []
+    for *fields, component, model, provider, connection in rows:
+        if fields[0] is None:
+            continue
+        candidate = dict(zip(keys, fields, strict=True))
+        if connection == "spec_upload" and (estimate := candidate_tool_tokens(component, model, provider)):
+            calls, minimum, maximum = conn.execute(
+                """SELECT avg(calls.n)::float8, min(t.cost_krw)::float8, max(t.cost_krw)::float8
+                     FROM sa_effective_trials t
+                     JOIN sa_experiment_candidates ec USING (experiment_candidate_id)
+                     JOIN sa_tasks k USING (task_id)
+                     JOIN sa_templates template USING (template_id)
+                     CROSS JOIN LATERAL (
+                         SELECT count(*) AS n FROM sa_spans s
+                          WHERE s.trial_id=t.trial_id AND s.attempt=t.attempt AND s.kind='llm'
+                     ) calls
+                    WHERE ec.candidate_id=%s AND ec.config_snapshot->'model'->>'name'=%s
+                      AND template.split='dev' AND t.status='finished' AND t.cost_krw > 0 AND calls.n > 0""",
+                (candidate["candidate_id"], model),
+            ).fetchone()
+            price = proposal.setting_at(conn, "price." + model, datetime.now(UTC))
+            estimate["observed_trial_cost_krw"] = [minimum, maximum] if minimum is not None else None
+            estimate["estimated_description_cost_krw"] = (
+                [estimate[key] * float(price["in_per_1k_krw"]) * calls / 1000
+                 for key in ("initial_tokens", "max_tokens")] if calls is not None and price else None
+            )
+            candidate["tool_tokens"] = estimate
+        candidates.append(candidate)
+    return {"slot_id": slot_id, "candidates": candidates}
 
 
 def register_candidate(conn, slot_id: int, req: dict) -> int:

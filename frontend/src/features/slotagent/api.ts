@@ -1,6 +1,6 @@
 // ① 실제 API 호출. 주소는 next.config 의 /api 프록시가 FastAPI(기본 127.0.0.1:8000)로 넘깁니다.
 import type {
-  CreateExperimentRequest, CreateExperimentResponse, PlanProposalRequest, PlanProposalResponse,
+  ListCandidatesResponse, CreateExperimentRequest, CreateExperimentResponse, PlanProposalRequest, PlanProposalResponse,
   RegisterAgentRequest, RegisterAgentResponse, RegisterCandidateRequest, ReportResponse, ResultsResponse, RunResponse, StatusResponse,
 } from "@/types/contracts";
 
@@ -29,6 +29,7 @@ export const registerAgent = (req: RegisterAgentRequest) => call<RegisterAgentRe
 // 계약에 응답 모양이 없어 백엔드가 저장한 ID 만 돌려줍니다.
 export const registerCandidate = (slotId: number, req: RegisterCandidateRequest) =>
   call<{ candidate_id: number }>(`/api/slots/${slotId}/candidates`, "POST", req);
+export const listCandidates = (slotId: number) => call<ListCandidatesResponse>(`/api/slots/${slotId}/candidates`);
 export const proposePlan = (req: PlanProposalRequest) => call<PlanProposalResponse>("/api/experiments/plan-proposal", "POST", req);
 export const createExperiment = (req: CreateExperimentRequest) => call<CreateExperimentResponse>("/api/experiments", "POST", req);
 

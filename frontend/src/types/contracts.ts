@@ -87,6 +87,29 @@ export type ReportsContent = {
    * 상세 설명. unified 리포트는 상단 요약 필드와 이 상세 설명을 한 건에 담음
    */
   detail?: {
+    pilot_comparisons?: {
+      /**
+       * DB 내부 번호 (bigint)
+       */
+      comparison_id: number;
+      hold_reason?: string;
+      detectable_difference: {
+        superiority_pp: number;
+        noninferiority_pp: number;
+        method: string;
+      } | null;
+      groups: {
+        dimension: string;
+        label: string;
+        tasks: number;
+        baseline_rate: number;
+        candidate_rate: number;
+      }[];
+      server_support_sensitivity?: {
+        excluded_pairs: number;
+        diff: number | null;
+      };
+    }[];
     /**
      * 문항 유형별 결과
      */
@@ -4330,6 +4353,29 @@ export interface PlanProposalResponse {
  * 내용을 정하는 역할 ③ · 저장하는 역할 ④(초안) · 읽는 역할 ①(오류 처리)·③(판정). ④는 값을 직접 정하지 않고 POST /api/experiments/plan-proposal 이 돌려준 prereg 를 그대로 저장함 (기본값은 settings, 계산은 ③). 잠근 뒤 바꾸면 exploratory=true. outcome_rules·max_env_retries 가 없으면 DB가 잠금을 막음
  */
 export interface ExperimentsPrereg {
+  /**
+   * Optional reporting metadata. It does not enter the statistical decision.
+   */
+  pilot_reporting?: {
+    excluded_models?: {
+      [k: string]: string;
+    };
+    cohort?: string;
+    /**
+     * Locked output from the pilot sample-size calculation, in percentage points.
+     */
+    detectable_difference?: {
+      superiority_pp: number;
+      noninferiority_pp: number;
+      method: "measured" | "approximate";
+    };
+    templates?: {
+      [k: string]: {
+        server_mode?: string;
+        work_group?: string;
+      };
+    };
+  };
   schema_version: 1;
   primary_metric: "success_rate";
   /**
@@ -4652,6 +4698,21 @@ export interface ListCandidatesResponse {
     component_kind: string;
     is_baseline: boolean;
     spec_hash: string;
+    tool_tokens?: {
+      initial_tokens: number;
+      max_tokens: number;
+      approximate: boolean;
+      /**
+       * @minItems 2
+       * @maxItems 2
+       */
+      estimated_description_cost_krw: [number, number] | null;
+      /**
+       * @minItems 2
+       * @maxItems 2
+       */
+      observed_trial_cost_krw: [number, number] | null;
+    };
   }[];
 }
 /**

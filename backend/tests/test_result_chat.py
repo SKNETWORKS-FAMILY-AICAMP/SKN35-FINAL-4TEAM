@@ -43,6 +43,16 @@ def test_result_chat_matches_generated_final_report(experiment, engine_db, monke
         experiment_id, analysis_id, [report_id],
     )
     assert content["verdict"] == "hold" and answer["verdict"] == "판단 보류"
+    baseline, candidate, detectable = conn.execute(
+        """SELECT baseline_value, candidate_value, detectable_difference
+             FROM sa_comparisons WHERE analysis_id=%s AND metric='success_rate'""", (analysis_id,),
+    ).fetchone()
+    assert (baseline, candidate) == (1, 0)
+    assert content["detail"]["pilot_comparisons"][0]["detectable_difference"] == detectable
+    minimum = client.post(url, json={"text": "몇 %p까지 구별되나요?"}).json()
+    assert f"{detectable['superiority_pp']}%p" in minimum["metrics"][0]
+    hold = client.post(url, json={"text": "왜 판단 보류인가요?"}).json()
+    assert content["detail"]["pilot_comparisons"][0]["hold_reason"] in hold["metrics"][0]
     assert any("신뢰구간 산출 불가" in line for line in answer["metrics"])
     for entry in content["evidence"]:
         assert entry["text"] in answer["notes"]

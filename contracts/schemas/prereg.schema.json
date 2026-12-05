@@ -15,6 +15,40 @@
     "max_env_retries"
   ],
   "properties": {
+    "pilot_reporting": {
+      "description": "Optional reporting metadata. It does not enter the statistical decision.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "excluded_models": {
+          "type": "object",
+          "additionalProperties": {"type": "string", "minLength": 1}
+        },
+        "cohort": {"type": "string", "minLength": 1, "maxLength": 100},
+        "detectable_difference": {
+          "description": "Locked output from the pilot sample-size calculation, in percentage points.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["superiority_pp", "noninferiority_pp", "method"],
+          "properties": {
+            "superiority_pp": {"type": "number", "minimum": 0},
+            "noninferiority_pp": {"type": "number"},
+            "method": {"enum": ["measured", "approximate"]}
+          }
+        },
+        "templates": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "server_mode": {"type": "string", "minLength": 1},
+              "work_group": {"type": "string", "minLength": 1}
+            }
+          }
+        }
+      }
+    },
     "schema_version": {
       "const": 1
     },

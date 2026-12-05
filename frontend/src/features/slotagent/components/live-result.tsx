@@ -40,6 +40,7 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
         <h2>상단 요약</h2>
         <p>{VERDICT[content.verdict]} · {content.caveats.grader_validated ? "채점 검증 완료" : "채점 검증 전"}</p>
         <p>{content.headline}</p>
+        {content.premises?.map((premise) => <p key={premise}>{premise}</p>)}
         <ul>{content.evidence.filter((entry) => typeof entry.trial_id !== "number")
           .map((entry, index) => <li key={index}>{String(entry.text)}</li>)}</ul>
           <section className="mt-4">
@@ -51,6 +52,17 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
             </li>)}</ul>
             </> : <p>문제 유형별 집계가 없습니다.</p>}
           </section>
+          {detail?.pilot_comparisons?.some((item) => item.groups.length > 0) && <section className="mt-4">
+            <h2>보조 보고 단위별 성공률</h2>
+            {detail.pilot_comparisons.map(({ comparison_id, groups }) => groups.length > 0 && (
+              <div key={comparison_id}>
+                <h3>비교 #{comparison_id}</h3>
+                <ul>{groups.map((group) => <li key={`${group.dimension}:${group.label}`}>
+                  {group.dimension} · {group.label} · {group.tasks}문항 · 기준 {(group.baseline_rate * 100).toFixed(1)}% · 후보 {(group.candidate_rate * 100).toFixed(1)}%
+                </li>)}</ul>
+              </div>
+            ))}
+          </section>}
           <section className="mt-4">
             <h2>도구 사용 차이</h2>
             {detail?.tool_time_top.length ? <ul>{[...detail.tool_time_top]

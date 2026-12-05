@@ -39,12 +39,39 @@ def answer(conn, experiment_id: int, user_id: int, question: str) -> dict:
     }
     chosen = [metric for metric, pattern in topics.items() if re.search(pattern, question, re.I)]
     overview = re.search(r"판정|채택|보류|기각|요약|결과|왜|실패|근거|기록|과제|문항|도구|차이|신뢰구간", question)
-    if not chosen and not overview:
+    detectable_question = re.search(r"최소|구별|검정력|비열등|우월|%p", question, re.I)
+    if not chosen and not overview and not detectable_question:
         return {"message": "이 실험의 판정, 성공률, 비용, 응답 시간 또는 실패 근거를 질문해 주세요."}
 
     analysis_id = final_analysis_id(conn, experiment_id)
     if analysis_id is None:
         return {"message": "최종 분석과 리포트가 아직 준비되지 않았어요."}
+
+    if detectable_question or ("보류" in question and re.search(r"왜|이유|사유", question)):
+        rows = conn.execute(
+            """SELECT ec.label, c.verdict, c.reason, c.detectable_difference
+                 FROM sa_comparisons c JOIN sa_experiment_candidates ec
+                   ON ec.experiment_candidate_id=c.exp_candidate_id
+                WHERE c.analysis_id=%s AND c.metric='success_rate' ORDER BY c.comparison_id""",
+            (analysis_id,),
+        ).fetchall()
+        if detectable_question:
+            notes = [
+                f"후보 {label} · 우월성 {value['superiority_pp']}%p · "
+                f"비열등성에 필요한 실제 차이 {value['noninferiority_pp']}%p ({'실측' if value['method'] == 'measured' else '근사'})"
+                if value else f"후보 {label} · 저장된 최소 차이가 없습니다."
+                for label, _, _, value in rows
+            ]
+        else:
+            notes = [f"후보 {label} · {reason}" for label, verdict, reason, _ in rows if verdict == "hold"]
+            if not notes:
+                notes = ["이 분석에 판단 보류로 기록된 비교가 없습니다."]
+        if notes:
+            return {
+                "experiment_id": experiment_id, "analysis_id": analysis_id, "report_ids": [],
+                "verdict": VERDICTS.get(rows[0][1]) if len(rows) == 1 else None,
+                "metrics": notes, "notes": [], "trials": [],
+            }
 
     reports = conn.execute(
         """SELECT report_id, content FROM sa_reports WHERE experiment_id=%s AND analysis_id=%s
