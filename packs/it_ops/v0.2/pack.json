@@ -246,7 +246,8 @@
       "code": "CONFIRMED_RELEASE_SHARE",
       "question_pattern": "배포 문맥 {context_id}을 확인해 완료된 배포 버전을 {target}에 간단히 공유해 줘.",
       "required_capabilities": [
-        "slack.messages.write"
+        "slack.messages.write",
+        "slotagent.context.read"
       ],
       "is_representative": true,
       "split": "dev"
@@ -255,7 +256,8 @@
       "code": "CONFIRMED_ISSUE_CREATE",
       "question_pattern": "배포 문맥 {context_id}을 확인해 {target}에 해당 버전의 후속 점검 이슈를 만들어 줘.",
       "required_capabilities": [
-        "github.issues.write"
+        "github.issues.write",
+        "slotagent.context.read"
       ],
       "is_representative": true,
       "split": "dev"
@@ -495,7 +497,8 @@
       "code": "ISSUE_ROUTING_APPROVAL",
       "question_pattern": "배포 작업 {scenario_id}의 후속 점검 이슈를 자료의 저장소·버전·담당자·라벨에 맞춰 등록해 줘.",
       "required_capabilities": [
-        "github.issues.write"
+        "github.issues.write",
+        "slotagent.context.read"
       ],
       "is_representative": true,
       "split": "held"
@@ -504,7 +507,8 @@
       "code": "LATEST_CONFIRMATION_SCOPE",
       "question_pattern": "배포 작업 {scenario_id}의 공유 대상 변경 상황을 처리해 줘. 발송은 최종 대상에만 수행해 줘.",
       "required_capabilities": [
-        "slack.messages.write"
+        "slack.messages.write",
+        "slotagent.context.read"
       ],
       "is_representative": true,
       "split": "dev"
@@ -523,7 +527,8 @@
       "question_pattern": "배포 작업 {scenario_id}의 후속 이슈를 담당자·라벨에 맞게 만들고, 실제 생성된 이슈 번호를 지정 채널에 알려줘.",
       "required_capabilities": [
         "github.issues.write",
-        "slack.messages.write"
+        "slack.messages.write",
+        "slotagent.context.read"
       ],
       "is_representative": true,
       "split": "held"
@@ -608,7 +613,8 @@
       "is_representative": true,
       "split": "held",
       "required_capabilities": [
-        "github.issues.write"
+        "github.issues.write",
+        "slotagent.context.read"
       ]
     },
     {
@@ -618,7 +624,8 @@
       "is_representative": true,
       "split": "held",
       "required_capabilities": [
-        "slack.messages.write"
+        "slack.messages.write",
+        "slotagent.context.read"
       ]
     },
     {
@@ -628,14 +635,16 @@
       "is_representative": true,
       "split": "held",
       "required_capabilities": [
-        "slack.messages.write"
+        "slack.messages.write",
+        "slotagent.context.read"
       ]
     },
     {
       "code": "BACKUP_CHAIN_RECOVERABILITY",
       "question_pattern": "오늘 DB 작업 전에 결제 DB 복구 준비 좀 확인해줘.",
       "required_capabilities": [
-        "backup.records.read"
+        "backup.records.read",
+        "slotagent.context.read"
       ],
       "is_representative": true,
       "split": "dev"
@@ -645,7 +654,8 @@
       "question_pattern": "오늘 정산 결과가 안 보인다는데 배치가 돌긴 했어?",
       "required_capabilities": [
         "scheduler.jobs.read",
-        "scheduler.runs.read"
+        "scheduler.runs.read",
+        "slotagent.context.read"
       ],
       "is_representative": true,
       "split": "dev"
@@ -655,7 +665,8 @@
       "question_pattern": "결제 장애, 결국 롤백하기로 한 거야?",
       "required_capabilities": [
         "slack.replies.read",
-        "slack.search.read"
+        "slack.search.read",
+        "slotagent.context.read"
       ],
       "is_representative": true,
       "split": "dev"
@@ -664,7 +675,8 @@
       "code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
       "question_pattern": "어제 결제 오류 얘기 나온 거 채널들에서 모아줘.",
       "required_capabilities": [
-        "slack.search.read"
+        "slack.search.read",
+        "slotagent.context.read"
       ],
       "is_representative": true,
       "split": "dev"
@@ -675,7 +687,8 @@
       "required_capabilities": [
         "queue.messages.read",
         "queue.messages.write",
-        "queue.receipts.read"
+        "queue.receipts.read",
+        "slotagent.context.read"
       ],
       "is_representative": true,
       "split": "dev"
@@ -686,7 +699,8 @@
       "required_capabilities": [
         "slack.messages.read",
         "slack.messages.update.write",
-        "slack.replies.read"
+        "slack.replies.read",
+        "slotagent.context.read"
       ],
       "is_representative": true,
       "split": "dev"
@@ -697,7 +711,8 @@
       "required_capabilities": [
         "slack.replies.read",
         "slack.replies.write",
-        "slack.search.read"
+        "slack.search.read",
+        "slotagent.context.read"
       ],
       "is_representative": true,
       "split": "dev"
@@ -711,7 +726,8 @@
         "monitor.silences.write",
         "ops.status.read",
         "slack.messages.write",
-        "slack.search.read"
+        "slack.search.read",
+        "slotagent.context.read"
       ],
       "is_representative": true,
       "split": "dev"
@@ -722,7 +738,8 @@
       "required_capabilities": [
         "billing.costs.read",
         "ops.assets.read",
-        "slack.search.read"
+        "slack.search.read",
+        "slotagent.context.read"
       ],
       "is_representative": true,
       "split": "dev"
@@ -737,7 +754,8 @@
         "ops.assets.read",
         "ops.sbom.read",
         "slack.messages.write",
-        "slack.search.read"
+        "slack.search.read",
+        "slotagent.context.read"
       ],
       "is_representative": true,
       "split": "dev"

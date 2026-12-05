@@ -13,6 +13,25 @@ from statistics import median
 ROOT = Path(__file__).resolve().parents[1]
 OLD = ROOT / "packs/it_ops/v0.1"
 NEW = ROOT / "packs/it_ops/v0.2"
+CONTEXT_REQUIRED = frozenset("""
+MAINTENANCE_ALERT_SCOPE CLOUD_COST_ATTRIBUTION VULNERABILITY_RUNTIME_TRIAGE
+SLACK_CONTEXTUAL_THREAD_REPLY CONFIRMED_ISSUE_CREATE LATEST_CONFIRMATION_SCOPE
+DEAD_LETTER_SAFE_REDRIVE SLACK_STATUS_MESSAGE_UPDATE BACKUP_CHAIN_RECOVERABILITY
+SLACK_THREAD_RESOLUTION CONFIRMED_RELEASE_SHARE SLACK_CROSS_CHANNEL_INCIDENT_SEARCH
+SCHEDULED_JOB_MISSING_RUN UNCERTAIN_WRITE_RECONCILIATION APPROVAL_DATA_REVISION
+ISSUE_THEN_MESSAGE PARTIAL_WRITE_RECONCILIATION ISSUE_ROUTING_APPROVAL
+""".split())
+
+
+def complete_context_capabilities(pack):
+    assert CONTEXT_REQUIRED <= {t["code"] for t in pack["templates"]}
+    for template in pack["templates"]:
+        if template["code"] in CONTEXT_REQUIRED:
+            capabilities = template["required_capabilities"]
+            if "slotagent.context.read" not in capabilities:
+                capabilities.append("slotagent.context.read")
+
+
 sys.path.insert(0, str(ROOT / "backend/src"))
 sys.path.insert(0, str(NEW / "reference"))
 
@@ -483,6 +502,7 @@ def build():
         repair_write_args(trace)
         if trace != before:
             write(trace_path, trace)
+    complete_context_capabilities(pack)
     write(NEW / "pack.json", pack)
     read_pack(NEW)
     assert source_hash == canonical_hash(read(OLD / "pack.json"))

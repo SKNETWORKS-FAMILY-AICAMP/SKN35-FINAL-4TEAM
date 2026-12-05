@@ -1,11 +1,52 @@
 """pack.json을 기준으로 단일 전체 문항 목록을 갱신한다. --check는 수정 없이 최신성 검사."""
 
 import argparse
+import csv
+import io
 import json
 from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def classification_rows(root=ROOT):
+    base = Path(root) / "packs/it_ops/v0.2"
+    def read(name):
+        return json.loads((base / name).read_text(encoding="utf-8"))
+    pack = read("pack.json")
+    groups = read("groups.json")["groups"]
+    github_caps = {cap for tool in read("practice/servers.json")["tools"]
+                   if (tool["service"], tool["access"]) == ("github", "read")
+                   for cap in tool["capabilities"]}
+    dynamic = set(read("data/new_tasks.json"))
+    frozen = set(read("data/legacy_reads.json"))
+    rows = []
+    for template in pack["templates"]:
+        code = template["code"]
+        tasks = {t["code"] for t in pack["tasks"] if t["template"] == code}
+        assert tasks and tasks <= dynamic | frozen and not tasks & dynamic & frozen, code
+        modes = {"dynamic" if task in dynamic else "fixed_call" for task in tasks}
+        assert len(modes) == 1, f"Mixed server modes: {code}"
+        membership = [(key, group) for key, group in groups.items() if code in group["template_codes"]]
+        assert len(membership) == 1, code
+        group_id, group = membership[0]
+        required = sorted(set(template["required_capabilities"]) & github_caps)
+        rows.append(dict(template_code=code, split=template["split"], task_count=len(tasks),
+                         server_mode=modes.pop(), group_id=group_id, group_label=group["label"],
+                         required_github_read_count=len(required),
+                         required_github_read_bucket=str(len(required)) if len(required) < 2 else "2+",
+                         required_github_read_capabilities=";".join(required)))
+    return rows
+
+
+def render_classification(root=ROOT):
+    rows = classification_rows(root)
+    output = io.StringIO(newline="")
+    writer = csv.DictWriter(output, fieldnames=list(rows[0]), lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
+    return output.getvalue()
 
 
 def render_catalog(root=ROOT):
@@ -27,8 +68,9 @@ def render_catalog(root=ROOT):
         lines += [f"## {version['pack_code']} / {version['version']}", "",
                   f"원본: [pack.json]({relative}) · 도메인: `{version['domain_code']}`", "",
                   f"템플릿 {len(pack['templates'])}개 · 문항 {len(pack['tasks'])}개 · 골든 {len(pack['golden'])}개", "",
-                  "| 템플릿 | 문항 수 | 구분 |", "|---|---:|---|"]
-        lines += [f"| {t['code']} | {counts[t['code']]} | {t.get('split', 'held')} |" for t in pack["templates"]]
+                  "| 템플릿 | 문항 수 | 구분 | 필수 기능 |", "|---|---:|---|---|"]
+        lines += [f"| {t['code']} | {counts[t['code']]} | {t.get('split', 'held')} | {', '.join(t.get('required_capabilities', []))} |"
+                  for t in pack["templates"]]
         groups_path = path.parent / "groups.json"
         if groups_path.exists():
             groups = json.loads(groups_path.read_text(encoding="utf-8"))["groups"]
@@ -64,3 +106,12 @@ if __name__ == "__main__":
         print("전체 문항 목록이 pack.json과 일치합니다.")
     else:
         print(write_catalog())
+    classification = ROOT / "packs/it_ops/v0.2/analysis_classification.csv"
+    expected = render_classification()
+    if args.check:
+        if not classification.exists() or classification.read_text(encoding="utf-8-sig") != expected:
+            raise SystemExit("분류표가 오래되었습니다. update_pack_catalog.py를 실행하세요.")
+        print("분류표가 평가팩 명세와 일치합니다.")
+    else:
+        classification.write_text(expected, encoding="utf-8-sig", newline="\n")
+        print(classification)
