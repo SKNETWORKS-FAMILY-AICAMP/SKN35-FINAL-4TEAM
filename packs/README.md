@@ -1,5 +1,23 @@
 # 평가팩 안내 (② 담당)
 
+## 12/06 파일럿 DB 적용 전 로컬 검증
+
+[검증 근거](../docs/role2_pilot_env_1206.json): 전체 240골든 제품 규칙 검사·팩 구조 검사 1개·도구 정의 50개 스키마 검사를 통과했다. 문장 누설 패턴 검사 212문항은 결과 암시 패턴 0건이며, 어휘 겹침 29건·절차 표현 15건은 독립 의미 검토를 대신하지 않는다.
+
+사용자 선택으로 현재 로컬 `slotagent-it-ops-v02:0.2.1` 이미지를 검증했다. 실제 image_id는 `sha256:1ac7d86d9e5c759b21b49ecead092640c97f0c753b949b2d6b44972c25a539ba`이며 태민님 전달 이미지 `sha256:d9acf501…`와 다르다. [Docker 검증 기록](it_ops/v0.2/practice/docker_verification.json)은 17세션·읽기58·가짜쓰기13 전체 통과이며 새10유형 대표 문항과 연습7개 범위다. 이 실제 ID로 인계하며 태그만으로 동일 이미지를 가정하지 않는다.
+
+태민님 확인과 사용자 승인으로 민하님 로컬 DB(`127.0.0.1:5432/slotagent`)를 파일럿 DB로 확정했다. 처음 등록은 오래된 조건 CHECK가 `uses`를 허용하지 않아 전체 롤백됐고, 빠진 기존 마이그레이션 0006~0011을 적용한 뒤 시드 0001~0010과 팩을 등록했다. 기존 데이터를 삭제하거나 팩을 덮어쓰지 않았다.
+
+등록된 v0.2는 `pack_version_id=8`, 상태 `draft`다. 실제 DB의 `pack_readiness` fingerprint는 `sha256:8c267c3646570302976ba4b83a4ff79cbd2c13670ed7962c00ee221c3224fc99`다. 로컬 전용 실행자 박민하는 `user_id=1`(`minha@slotagent.local.invalid`), 독립 검토자 조현주는 `user_id=2`(`hyunju@slotagent.local.invalid`)로 등록했다. 실행 시 PowerShell에 `$env:SLOTAGENT_USER_ID = "1"`을 설정한다. 접속 비밀번호는 이 문서나 검토 자료에 기록하지 않는다.
+
+`check` 결과는 dev30·122문항/held30·90문항·판정 rc-1.12·가격 시드·B22·A/S/B 범위 모두 정상이며, 남은 blocker는 독립 검토 63건뿐이다. 현주님은 [검토 자료](../docs/role2_pilot_env_1206.json)의 `independent_review.items`에서 환경 3종과 유형별 골든 60항목(총240골든)을 확인한다. 각 항목에는 DB fingerprint가 있고, 골든에는 기대값·실제 조건 판정·trace 위치와 해시가 있다. 이 자료는 정답 포함 검수용이므로 후보·에이전트 입력으로 제공하지 않는다.
+
+현주님이 실제 통과를 확인한 뒤에만 `checked_by=2`로 sa_env_checks를 기록한다. 현재 검토 전이므로 DB 검사 기록은 0건이며 팩 잠금·워커·실제 관문은 실행하지 않았다. 승인 후 `check → lock → check(준비됨) → servers → 관문` 순서로 진행한다. OpenAI 키는 설정돼 있으며, 현재 확정된 GPT·DeepSeek 2종 기술 관문 전에는 `DEEPSEEK_API_KEY`가 추가로 필요하다. Google 모델을 별도로 선택할 경우 현재 코드가 읽는 키 이름은 `GEMINI_API_KEY`이며 `GOOGLE_API_KEY`가 아니다.
+
+독립 검토 전 추가 준비로 `tmp/pilot_1206/pilot_servers_1205.json`을 실제 검증 image_id에 고정해 생성했다. 서버 설정 생성만 했으며 컨테이너·워커·실험은 시작하지 않았다. `tmp/pilot_1206/bm25_1206.json`에는 dev122문항 BM25 오프라인 결과(기능 적중47/146 = 32.2%, 빈 검색60문항)를 기록했다. 도구 설명·top_k는 유지했다. `tmp/pilot_1206/check_before_review.txt`는 DB 재확인 결과이며 남은 항목은 독립 검토63건이다. 이 로컬 준비 파일들은 Git 제외 대상이다.
+
+후속 실행에서도 같은 폴더를 사용하려면 저장소 루트에서 `$env:PILOT_STATE = "$PWD/tmp/pilot_1206/pilot_state_1205.json"`, `$env:GATE_STATE = "$PWD/tmp/pilot_1206/gate_state.json"`, `$env:SLOTAGENT_USER_ID = "1"`을 설정한다. 두 상태 파일은 등록/실험 생성 명령이 실제 실행된 뒤 만들어지므로 현재 비어 있는 가짜 파일을 만들지 않는다. 독립 검토 승인 전에는 register/create/run/lock을 진행하지 않는다.
+
 ## 12/06 실험 준비 필수 기능 보완과 분석 분류표
 
 v0.2의 지정 18유형(dev13·held5)에 `slotagent.context.read`를 추가했다. 기존 필수 기능·문항·정답·골든·split은 유지한다. `scripts/build_pack_v02.py`에도 같은 보완을 반영해 재생성 시 빠지지 않게 했다. `split_review.json`의 기능 목록·여러 서비스 유형 수는 보완한 명세로 갱신했다.

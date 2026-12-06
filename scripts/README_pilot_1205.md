@@ -51,6 +51,8 @@ uv run python ../scripts/run_pilot_1205.py status --stage main
 
 ## 2. 모델별 기술 관문 (dev 30유형 × A·S × 2회 = 모델당 120)
 
+12/06 결정 기준 모델은 GPT·DeepSeek 2종이며 기술 관문은 합계 240시행이다. 기존 1.3 PDF·수정 가이드의 4종 계획을 이번 실행에 적용하지 않는다. 본 실험 사전 등록·report도 2종 기준으로 작성하고, 기존 "4종 중 3종 이상 판정 일치" 기준은 사용하지 않는다. 모델별 판정은 각각 보고한다.
+
 ```powershell
 uv run python ../scripts/run_model_gates.py create --model deepseek:deepseek-flash --model openai:gpt-5.4-mini
 uv run python ../scripts/run_model_gates.py run --stage gate
