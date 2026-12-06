@@ -357,6 +357,12 @@ def test_analyze_refuses_unsupported(experiment):
                         WHERE experiment_id=%s""", (ids["experiment"],))
         with pytest.raises(NotImplementedError, match="순차 검정"):
             sa.analyze(conn, gr)
+    with conn.transaction(force_rollback=True):
+        conn.execute("SET LOCAL session_replication_role=replica")
+        conn.execute("""UPDATE sa_experiments SET prereg=jsonb_set(prereg,'{margin_pp}','null')
+                        WHERE experiment_id=%s""", (ids["experiment"],))
+        with pytest.raises(ValueError, match="margin_pp"):
+            sa.analyze(conn, gr)
     assert conn.execute("SELECT count(*) FROM sa_analyses WHERE grading_run_id=%s", (gr,)).fetchone()[0] == 0
 
 
@@ -506,10 +512,15 @@ def test_final_analysis_builds_one_unified_report(experiment):
     assert [candidate["label"] for candidate in content["candidates"]] == ["A", "B"]
     assert content["verdict"] == "hold"
     assert content["caveats"]["grader_validated"] is False
-    evidence, = content["evidence"]
-    assert "A 100.0%, B 100.0%" in evidence["text"]
-    assert "1개 유형 중 1개 포함" in evidence["text"]
-    assert "신뢰구간 산출 불가" in evidence["text"]
+    comparison, = content["detail"]["pilot_comparisons"]
+    assert {item["comparison_id"] for item in content["evidence"]} == {comparison["comparison_id"]}
+    summary, = [item["text"] for item in content["evidence"] if "A 100.0%, B 100.0%" in item["text"]]
+    assert "1개 유형 중 1개 포함" in summary
+    assert "신뢰구간 산출 불가" in summary
+    minimum, = [item["text"] for item in content["evidence"] if item["text"].startswith("최소 차이")]
+    detectable = comparison["detectable_difference"]
+    assert f"우월성 {detectable['superiority_pp']}%p" in minimum
+    assert f"비열등성에 필요한 실제 차이 {detectable['noninferiority_pp']}%p" in minimum
     assert [(row["label"], row["k"], row["n"]) for row in content["detail"]["by_template"]] == [
         ("A", 1, 1), ("B", 1, 1),
     ]

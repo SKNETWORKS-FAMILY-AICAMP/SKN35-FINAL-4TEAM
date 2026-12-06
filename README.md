@@ -184,6 +184,19 @@ uv sync
 uv run pytest
 ```
 
+### 오프라인 워커의 도구 토큰 캐시
+
+실행 기록에서 도구 설명 토큰을 따로 얻을 수 없어 `tiktoken`으로 모델에 전달하는 도구 정의의 토큰 수를 정적으로 계산합니다. OpenAI 계열은 모델별 인코딩을 사용하고, 다른 제공자의 결과는 근사치로 표시합니다.
+
+인터넷에 연결된 환경에서 `backend` 디렉터리의 의존성을 설치한 뒤, 사용할 모델명에 맞춰 캐시를 준비합니다.
+
+```powershell
+$env:TIKTOKEN_CACHE_DIR = Join-Path $PWD "tiktoken-cache"
+uv run python -c "import tiktoken; tiktoken.encoding_for_model('gpt-5.4-mini'); tiktoken.get_encoding('o200k_base')"
+```
+
+다른 OpenAI 모델을 사용하면 해당 모델명으로도 같은 명령을 실행합니다. 생성한 캐시 디렉터리 전체를 오프라인 워커로 복사하고, 워커 시작 전에 `TIKTOKEN_CACHE_DIR`에 복사한 경로를 지정합니다.
+
 ### API · 워커 · 화면 연결
 
 `DATABASE_URL` 과 모델 API 키는 저장소 루트 `.env` 에 둡니다. 로그인이 아직 없어 127.0.0.1 에서만 띄웁니다.
@@ -210,8 +223,10 @@ docker compose up -d
 이미 만든 볼륨에는 새 마이그레이션 파일이 자동으로 들어가지 않습니다. 볼륨을 지우지 말고 새 파일만 직접 넣습니다 (파일 이름만 바꿔서).
 
 ```powershell
-docker compose exec -T postgres psql -U slotagent -d slotagent -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/0006_process_grading.sql
+docker compose exec -T postgres psql -U slotagent -d slotagent -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/0011_comparison_absolute_values.sql
 ```
+
+기존 볼륨에서 `0011`이 아직 적용되지 않았다면 새 분석을 실행하기 전에 위 명령을 실행합니다. 후보별 절대값은 새 분석부터 채워집니다.
 
 ## 저장소 구조
 

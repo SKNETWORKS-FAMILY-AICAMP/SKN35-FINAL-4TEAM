@@ -529,7 +529,10 @@ def analyze(conn, grading_run_id: int, *, is_interim: bool = False, batch_no: in
         raise ValueError("기준 1개와 비교할 후보가 있어야 분석할 수 있습니다.")
     base_id, base_label = baselines[0]
 
-    alpha, delta, test = prereg["alpha"], prereg["margin_pp"] / 100, prereg["test"]
+    margin_pp = prereg.get("margin_pp")
+    if margin_pp is None:
+        raise ValueError("분석하려면 사전 등록에 비열등성 마진(margin_pp)이 있어야 합니다.")
+    alpha, delta, test = prereg["alpha"], margin_pp / 100, prereg["test"]
     seed = make_seed(experiment_id, grading_run_id)
     incomplete = _incomplete_reason(conn, experiment_id, status, stop_reason, upto)
     read = {label: _read_pair(conn, grading_run_id, experiment_id, base_id, ec, reps) for ec, label in candidates}
@@ -579,7 +582,7 @@ def analyze(conn, grading_run_id: int, *, is_interim: bool = False, batch_no: in
             extra = None
             if verdict == "hold":
                 need, notes = extra_needed(
-                    boot, margin_pp=prereg["margin_pp"], alpha=alpha, power=power, p_base=p_base, reps=reps,
+                    boot, margin_pp=margin_pp, alpha=alpha, power=power, p_base=p_base, reps=reps,
                     n_comparisons=len(candidates),
                     planned_tasks_per_template=n_planned / n_planned_templates if n_planned_templates else None)
                 extra, reason = Jsonb(need), ", ".join([reason, *notes])
@@ -588,14 +591,14 @@ def analyze(conn, grading_run_id: int, *, is_interim: bool = False, batch_no: in
             detectable = Jsonb(locked_detectable) if locked_detectable is not None else None
             if detectable is None and n_planned_templates:
                 size = sample_size(
-                    prereg["margin_pp"] or 1, alpha, 0.8 if power is None else power, 0.5 if p_base is None else p_base,
+                    margin_pp, alpha, 0.8 if power is None else power, 0.5 if p_base is None else p_base,
                     discordance=boot.discordance if boot.discordance > 0 else None,
                     tasks_per_template=n_planned / n_planned_templates, reps=1,
                     n_comparisons=len(candidates), available_templates=n_planned_templates,
                 )
                 detectable = Jsonb({
                     "superiority_pp": size["mde_pp"],
-                    "noninferiority_pp": round(size["mde_pp"] - prereg["margin_pp"], 1),
+                    "noninferiority_pp": round(size["mde_pp"] - margin_pp, 1),
                     "method": "approximate",
                 })
             _insert_comparison(

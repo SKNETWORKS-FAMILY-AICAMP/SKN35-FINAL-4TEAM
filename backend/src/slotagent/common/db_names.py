@@ -412,6 +412,9 @@ COLUMNS: dict[str, dict[str, str]] = {
         "reason": "reason",
         "extra_needed": "extra_needed",
         "exclusions": "exclusions",
+        "baseline_value": "baseline_value",
+        "candidate_value": "candidate_value",
+        "detectable_difference": "detectable_difference",
     },
     "reports": {
         "report_id": "report_id",
