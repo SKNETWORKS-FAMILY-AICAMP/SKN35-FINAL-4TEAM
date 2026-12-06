@@ -1,5 +1,11 @@
 # 작업 인계 기록
 
+## 2026-12-06 · Claude · taemin (② 파일럿 DB 등록 병합)
+- taemin 을 `origin/dev` abb06a7 로 fast-forward. 바뀐 것: 문서·검증 기록(`docs/role2_pilot_env_1206.json`, `packs/README.md`, `docker_verification.json`, `README_pilot_1205.md`)과 `verify_pack_v02.py` 날짜 자동화뿐. 제품 코드·계약·DB 변경 없음.
+- 이미지: 파일럿은 민하 PC `sha256:1ac7d86d…`(② 검증 17세션 통과) 기준. 위 기록의 `d9acf501…` 은 ① PC 빌드라 쓰지 않음.
+- ruff: `verify_pack_v02.py` 3건 → 1건(import 정렬, 기존 부채와 같은 종류).
+- 남은 일: 현주 63건 승인 → ② check·lock·servers·관문, ① DeepSeek 키.
+
 ## 2026-12-06 · Claude · taemin (dev 병합·이미지 재빌드)
 - taemin 을 `origin/dev` a06c2a5 로 fast-forward 했어요(② `3d7d74f`, ④ `385412c` 등). 로컬 DB 에 0011 을 손으로 적용했어요.
 - 전체 시험(Docker 3종 제외): 2954 통과 / 2 실패. 실패는 ④ `385412c` 때문이에요.
