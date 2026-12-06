@@ -10,8 +10,8 @@
 | 할 일 | 확인 |
 |---|---|
 | ② 필수 기능 보완(18유형 `slotagent.context.read`)이 dev 에 올라왔는지 | `git log origin/dev` |
-| `.env`: `DATABASE_URL`(파일럿 DB), `OPENAI_API_KEY` (관문 전 `ANTHROPIC_API_KEY`·`GEMINI_API_KEY`·`DEEPSEEK_API_KEY`) | 키는 커밋 금지 |
-| 시드 적용: compose 는 migrations 만 자동, **seeds 는 손으로** `backend/db/seeds/*.sql` 0001~0009 | 아래 `check` |
+| `.env`: `DATABASE_URL`(파일럿 DB), `OPENAI_API_KEY` (관문 전 `DEEPSEEK_API_KEY`) | 키는 커밋 금지 |
+| 시드 적용: compose 는 migrations 만 자동, **seeds 는 손으로** `backend/db/seeds/*.sql` 0001~0010 (0010 = it_ops 도메인 행) | 아래 `check` |
 | 연습 서버 이미지 재빌드(루트): `docker build -f packs/it_ops/v0.2/practice/Dockerfile -t slotagent-it-ops-v02:0.2.1 .` 뒤 digest 기록 | `docker image inspect` |
 | 팩 v0.2 를 DB 에 넣고(②) 시작 전 검사(`sa_env_checks`)를 다시 남김 | `check` 의 "시작 전 검사 통과" |
 | `$env:SLOTAGENT_USER_ID = "<sa_users.user_id>"` | |
@@ -52,7 +52,7 @@ uv run python ../scripts/run_pilot_1205.py status --stage main
 ## 2. 모델별 기술 관문 (dev 30유형 × A·S × 2회 = 모델당 120)
 
 ```powershell
-uv run python ../scripts/run_model_gates.py create --model anthropic:claude-haiku-5-5 --model google:gemini-3.1-flash-lite --model deepseek:deepseek-flash --model openai:gpt-5.4-mini
+uv run python ../scripts/run_model_gates.py create --model deepseek:deepseek-flash --model openai:gpt-5.4-mini
 uv run python ../scripts/run_model_gates.py run --stage gate
 uv run python ../scripts/run_model_gates.py report --stage gate --out gates_1205.json
 ```
@@ -64,7 +64,7 @@ uv run python ../scripts/run_model_gates.py report --stage gate --out gates_1205
 ## 3. 본 실험 (held) — 사전 등록·평가팩·후보 잠금 뒤에만
 
 ```powershell
-uv run python ../scripts/run_model_gates.py held --reps <정한 값> --budget <모델당 원> --model claude-haiku-5-5 --model gemini-3.1-flash-lite --model deepseek-flash --model gpt-5.4-mini --i-registered
+uv run python ../scripts/run_model_gates.py held --reps <정한 값> --budget <모델당 원> --model deepseek-flash --model gpt-5.4-mini --i-registered
 uv run python ../scripts/run_model_gates.py run --stage held      # 시작 직전 held 열람·묶음 밖 풀이를 다시 확인
 uv run python ../scripts/run_model_gates.py report --stage held --out held_1205.json
 ```

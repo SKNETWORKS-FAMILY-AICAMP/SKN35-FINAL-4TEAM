@@ -1,5 +1,30 @@
 # 작업 인계 기록
 
+## 2026-12-06 · Claude · taemin (dev 병합·이미지 재빌드)
+- taemin 을 `origin/dev` a06c2a5 로 fast-forward 했어요(② `3d7d74f`, ④ `385412c` 등). 로컬 DB 에 0011 을 손으로 적용했어요.
+- 전체 시험(Docker 3종 제외): 2954 통과 / 2 실패. 실패는 ④ `385412c` 때문이에요.
+  - `test_0_naming`: 0011 칸 3개가 NAMES 에 없음
+  - `test_final_analysis_builds_one_unified_report`: evidence 가 늘어남
+  - 고치지 않았고 ④에게 보낼 메모를 써 뒀어요.
+- ruff 20건(import 정렬)은 병합 전부터 있던 거예요.
+- 연습 서버 이미지 재빌드: `slotagent-it-ops-v02:0.2.1` = `sha256:d9acf501794b6d397a9fdb48d56bd858f47d308117ac914fd5913b4f3073ca38`
+- `verify_pack_v02.py` 결과: 참조 계획 17세션, 읽기 58, 가짜 쓰기 13, 모두 통과. 이건 60유형 전체가 아니라 참조 계획만 본 거예요. 결과는 `D:\final_test\real_pilot\1206\verify_image_1206.json` 에 있어요.
+- 멈춘 곳: 로컬 DB 가 비어 있고(팩·사용자·시드 없음) 파일럿 DB 주소는 저장소에 없어요. `sa_env_checks` 는 사람이 확인했다는 `checked_by` 가 필요한 독립 검사라 ① 이 대신 쓰지 않았어요.
+  → ② 가 새 팩을 넣고 env check 를 남긴 다음 `check`·`lock`·`servers --image slotagent-it-ops-v02@sha256:d9acf501…` 순서로 진행.
+- 로컬 리허설(로컬 Docker DB 만 썼고 공용 DB 는 건드리지 않음)
+  - 준비: 0010(옛 볼륨이라 빠져 있었음) 적용 → 시드 0001~0009 → `sa_domains` it_ops 행 손으로 추가 → `load_pack` v0.2 (pack_version_id 2)
+  - `plan` 결과: exit 0, B 22개, A·S·B 범위 밖 0
+  - `check` 결과: 판정 rc-1.12, dev (30,122)·held (30,90), 가격 시드 다 있음. 빠진 건 env check 63건(tool_shape·data_design·prompt_leak 각 1, golden_test 60)뿐이에요.
+  - 발견: **어느 시드에도 `sa_domains` it_ops 행이 없어서** 새 DB 에서는 `load_pack` 이 FK 로 실패했어요. 시험은 픽스처에서 직접 넣고 있었어요.
+    → 새 시드 `backend/db/seeds/0010_domain_it_ops.sql` 을 추가했어요(`ON CONFLICT DO NOTHING` 이라 이미 있는 DB 는 안 바뀜). README 시드 범위도 0001~0010 으로 고쳤어요.
+    → 시드를 쓰는 시험 4개 파일: 29 통과, 실패 1건은 이미 알고 있는 ④ `test_0_naming` 이에요. 팀에 알려야 해요.
+  - 주의: `verify_pack_v02.py` 를 돌리면 ② 파일 `practice/docker_verification.json` 의 image_id 를 덮어써요. ① 은 원래대로 되돌렸어요.
+
+## 2026-12-06 · Claude · taemin (관문 모델 축소)
+- 사용자 결정: 모델 관문·held 본 실험은 `gpt-5.4-mini`(OpenAI 제공분) + `deepseek-flash` 둘만. Haiku·Gemini Flash-Lite 는 안 씀. `scripts/README_pilot_1205.md` 명령·키 목록만 고침(스크립트는 `--model` 인자라 그대로). 시드 0007·0008·시험 픽스처는 남겨 둠(안 써도 무해). 가이드 7절·은하 report "모델 간 판정 일치"는 4종 전제라 팀에 알려야 함.
+- ② 필수 기능 보완(`3d7d74f`) 뒤 `plan` 다시: B = 22개, A·S·B 모두 dev 30유형 범위 밖 0. BM25 점검 다시: 기능 단위 적중 57.1% → 32.2%, 빈 결과 60문항 그대로(새로 더한 `slotagent.context.read` 가 한국어 문장에 안 걸려 분모만 늘어남). 기록용이라 설정 안 고침. 결과는 `D:\final_test\real_pilot\1206\`.
+- 다음: Docker 이미지 재빌드·digest·`sa_env_checks`(fingerprint 바뀜) → `check`·`lock` → 관문 90.
+
 ## 2026-12-05 · Claude · taemin (Codex 검증 F1~F7 반영)
 - Codex 보고서 `D:\final_test\codex\pilot_1205\REPORT.md` 의 F1~F7 을 스크립트에서 고침. 제품 코드·계약·DB 변경 없음.
 - F1 상태 파일 유실: `register` 가 먼저 같은 사용자·이름·모델·지시문·명세의 최근 에이전트 버전을 찾아 다시 씀(S·B 는 같은 멱등 키라 같은 행). F2: `create` 가 `sa_create_keys` 에서 같은 키의 실험을 먼저 찾아 돌려줌(as_of 가 매번 달라 409 나던 것).
