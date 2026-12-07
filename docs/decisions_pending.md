@@ -1,14 +1,23 @@
 # 팀이 정해야 하는 것 (2026-11-22)
 
-## 12/03 ②의 P-17 결정안 — ①과 합의 전
+## 12/03 ②의 P-17 결정안 — ①② 합의 (12/03 밤, ③④ 알림)
 
-- `answer_tool=true` 실행은 유효한 단독 submit_answer가 있으면 제출 완료로 본다. 빈 객체도 제출 구조상 유효하며 문항의 필수 정보 충족 여부는 별도다.
-- 제출이 없으면 성공으로 세지 않는다. 글로 종료하거나 max_steps로 끝나 유효한 답이 없는 경우 기존 result_class=`ask_or_giveup`, 첫 실패 단계 후보=`final_answer`로 분류하자는 안이다. 실제 실행한 업무 도구의 선행 오류·금지 행동·환경 오류는 보존하며 누락을 이유로 덮지 않는다. 잘못된 submit_answer 호출 자체를 업무 도구 오류의 증거로 쓰지 않는다. 환경 오류는 후보 실패로 바꾸지 않는다.
-- 잘못된 제출 뒤 유효하게 다시 제출하면 최종 제출로 채점한다. 잘못된 호출은 감사용 trace에 남기고 grounded 근거에서 제외한다.
-- `format_violation` 같은 새 result_class는 추가하지 않는 안이다. 기존3분류로 시작하고 형식/제출 누락 사유는 별도 진단으로 보존한다.
-- pack_claims의64KB·4096노드·256주장 제한은 진단 자원 한도다. 제출을 거절하거나 원점수를 바꾸는 기준이 아니다. 숫자·중복 키·깊이 경계는 공통 read_answer_json으로 맞췄다.
+- `answer_tool=true`일 때 유효한 단독 `submit_answer` 호출을 제출로 인정한다. 빈 객체도 제출이며 필수 정보는 별도로 채점한다.
+- 글 종료·max_steps·응답 잘림으로 제출이 없으면 `ask_or_giveup`, `first_fail_type=final_answer`, 진단 `submission_missing`이다.
+- 선행 업무 도구 오류·금지 행동은 보존하며 환경 오류를 후보 실패로 바꾸지 않는다.
+- 잘못된 제출 후 정상 재제출은 최종 제출로 채점한다. 잘못된 제출 기록은 원본 trace에만 유지하고 판정 입력에서 제외한다.
+- 기존 3분류를 유지한다. `format_violation`을 추가하지 않고 형식·제출 누락은 별도 진단으로 남긴다.
+- 과거 저장 결과를 덮어쓰지 않는다. 변경 기준은 새 채점 실행에 적용한다. `answer_tool=false`인 기존 실행은 유지한다.
 
-이 절은 합의할 구체안이다. 기존 answer_tool만 켠 실행에서 글 답을 허용하는 엔진 동작이나 제품 최종 분류를 이 안으로 소급 변경하지 않았다. 로컬 dev 점검은 require_tool_call도 켜고 실제 유효 제출 여부를 별도로 기록한다.① 확인 후 적용 범위와 버전을 고정한다.
+**12/03 밤 ① 수락**: 위 안 그대로, 판정기 rc-1.11·엔진 `answer_tool` 판부터 적용. 빈 객체 등 유효 제출에서 필수 키가 없으면 모양과 상관없이 실패(① `eng_rules._info`). 새 분류 값이 없어 계약 변경 없음.
+
+## 12/03 rc-1.12 관문 실패 집계 — ① 결정, ② 적용 (③④ 알림)
+
+- gate=true 규칙이 확정 실패(False)면 `wrong_assertion`·`judge_status=ok`로 세고 분모에 남긴다. 판정기가 correct여도, 다른 조건·판정기가 unknown이어도 마찬가지. 포기 답(`{"status":"unknown"}`)도 이 경우 `wrong_assertion`.
+- 판정기가 correct였으면 `rule_conflict` 표식만 붙인다 (평가에서 빼지 않음). 판정기가 찾은 `first_fail_type`은 그대로 두고, 없으면 `final_answer`.
+- 비관문 진단 실패, 규칙 None만 있는 경우는 그대로 (`rule_undecidable`). 제출 누락·환경 오류·범위 밖·미완료의 우선순위도 그대로.
+- 새 채점 실행부터 적용, 과거 결과는 덮어쓰지 않음. 분류 값이 그대로라 계약 변경 없음 (예시·시드 버전 문자열만 rc-1.12). 코드 `grading/pack_classify.py`, 근거 `docs/role2_rule_failure_rc112_1203.json`.
+- ③ 영향: 성공률은 그대로, 실패 유형 분포는 `ask_or_giveup` → `wrong_assertion` 으로 옮겨 갈 수 있음.
 
 뼈대에는 **임시 값**을 넣어 두었습니다. 정하면 이 표에서 지우고, 바뀌는 파일을 고칩니다.
 
@@ -32,4 +41,4 @@
 | P-14 | 표본 크기 계산을 쓸 수 없을 때 계획 제안 방식 | 501 대신 파일럿 제안. ②12/03 작업본은 요청 split 적용, 최대15유형. 생략 기본 held, dev는 노출 문항 재사용 | 공유 환경 적용·최종 합의 확인 | `common/proposal.py`, 관련 테스트 | 팀 4명 확인 |
 | P-15 | 다른 회사 에이전트끼리 비교·순위표(리더보드)를 어떻게 실행할지 (11/30 제안) | 없음 (지금은 한 에이전트 안 자리 교체만, `PHASE1_KINDS`) | **MCP 연결형**: 후보 에이전트에 같은 연습용 MCP 서버를 꽂고 루프만 그쪽 것. 도구 호출·쓰기·최종 답은 서버 쪽에서 기록 → P-01·P-05 그대로 적용, `request_user_confirmation`·write_proxy 는 서버 쪽에서 제공. 비용은 그쪽 보고값·요금표, 속도는 전체 소요 시간. 자체 내장 도구 사용은 범위 밖 행동으로 기록 / **응답만 받는 형**: API 로 질문·답만, 최종 답만 판정기로 "제한된 비교" 표시 / 둘 다. 순위는 통계적으로 구분 안 되는 후보를 같은 등급으로 묶고 안전·비용·속도를 따로 표시. held 문항 비공개 | 실행 방식(① — "자체 실행 루프" 결정 밖), 후보 종류·계약(4명), 통계 등급(③), 등록(④) | 팀 |
 | P-16 | 순위표 공개 동의 (11/30 제안) | 없음 | 제출할 때 동의받음: 공개 항목(이름·점수·등수·비용·속도), 철회, 제출 권한 확인, 측정 조건(연습용 서버·버전 고정·내장 도구 제한), 이의 제기·재실행 절차, 버전 표시. 문구는 실제 서비스 전 법률 검토. 데모는 우리가 만든·오픈소스 에이전트만 | 등록 화면·약관, 리포트 표시 | 팀 |
-| P-17 | 답 형식 실패 분류·근거 조회 관문 (11/30, ② 파일럿 후속) | link v2(근거 호출·순서·업무 오류)는 11/30 ① 먼저 적용. 형식 단독 실패 분류는 미정 | ① 제안 `docs/evaluation/eng_contract_proposal_1130.md`: 문항 칸 `answer_shape` + `result_class=format_violation`, `link` v2(`seen.call`·`seen.before`·`seen.expect_error`, gate 필수) / ② 원안(`answer_format` 이름) / 다른 안 | contracts(pack·common·answer_condition), DB 0007, `eng_rules`, ③ 분류 목록, ④ 화면 라벨, ② v0.2 팩 | 팀 4명 확인 |
+| P-17 | 답 형식 실패 분류·근거 조회 관문 (11/30, ② 파일럿 후속) | link v2(근거 호출·순서·업무 오류)는 11/30 ① 먼저 적용. 형식·제출 누락은 12/03 ①② 합의(맨 위 절: 새 분류 없이 ask_or_giveup + 별도 진단) | ① 제안 `docs/evaluation/eng_contract_proposal_1130.md`: 문항 칸 `answer_shape` + `result_class=format_violation`, `link` v2(`seen.call`·`seen.before`·`seen.expect_error`, gate 필수) / ② 원안(`answer_format` 이름) / 다른 안 | contracts(pack·common·answer_condition), DB 0007, `eng_rules`, ③ 분류 목록, ④ 화면 라벨, ② v0.2 팩 | 팀 4명 확인 |

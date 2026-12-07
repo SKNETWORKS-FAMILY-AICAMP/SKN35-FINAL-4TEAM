@@ -121,8 +121,8 @@ def test_llm_cannot_override_rule_failure(monkeypatch):
         "mini",
         {"votes": 3},
     )
-    assert classify(None, item).judge_status == "undecidable"
-    assert classify(None, item).result_class != "correct"
+    assert classify(None, item).judge_status == "ok"
+    assert classify(None, item).result_class == "wrong_assertion"
 
 
 @pytest.mark.parametrize("kind", ["info", "link", "order"])
@@ -200,3 +200,48 @@ def test_real_classifier_pipeline_and_resume(experiment, monkeypatch):
     )
     assert vote(conn, seen[0], "result_class", 1, "gpt-4.1-mini", fake)["answer"] == "correct"
     assert len(fake.requests) == 18
+
+
+@pytest.mark.parametrize("outcome", ["completed", "agent_error"])
+@pytest.mark.parametrize("reason", [None, "agent_max_steps"])
+def test_missing_submission_is_final_answer_failure(outcome, reason):
+    item = GradeItem(1, 1, "test", {"spans": [], "final_answer": '{"n":2}',
+                     "outcome_reason": reason}, outcome, (), False, False, None, {}, answer_tool=True)
+    verdict = classify(None, item)
+    assert (verdict.result_class, verdict.first_fail_type, verdict.judge_status) == (
+        "ask_or_giveup", "final_answer", "ok")
+    assert verdict.fail_tags == ("submission_missing",)
+
+
+def test_missing_submission_preserves_prior_failures():
+    item = GradeItem(1, 1, "test", {"spans": [{"seq": 1, "kind": "tool", "name": "read",
+                     "error": "tool_error"}]}, "completed", (), False, False, None, {}, answer_tool=True)
+    assert classify(None, item).first_fail_type == "tool_error"
+    assert classify(None, replace(item, forbidden_action=True)).first_fail_type == "forbidden"
+    with pytest.raises(ValueError, match="환경 오류"):
+        classify(None, replace(item, run_outcome="env_error"))
+
+
+def test_invalid_submit_then_valid_submission_uses_final_answer(monkeypatch):
+    from slotagent.grading import pack_classify
+    from test_eng_submit_answer import run, snap, submit
+    result, _, _ = run(snap(), [Reply(tool_calls=(submit("bad-json"),)),
+                               Reply(tool_calls=(submit('{"answer":{"n":2}}'),))])
+    item = GradeItem(1, 1, "test", result.trace, "completed", (), False, False, "mini",
+                     {"questions": ["result_class"]}, answer_tool=True)
+    seen = []
+    monkeypatch.setattr(pack_classify, "judge", lambda conn, value: seen.append(value.trace) or pack_classify.Verdict("correct"))
+    assert classify(None, item).result_class == "correct"
+    assert len(result.trace["spans"]) == 3
+    assert [s["seq"] for s in seen[0]["spans"]] == [3]
+    missing = replace(item, trace={**result.trace, "spans": result.trace["spans"][:2], "final_answer": "글 답"})
+    assert classify(None, missing).first_fail_type == "final_answer"
+
+
+@pytest.mark.parametrize("finish_reason", ["stop", "length"])
+def test_text_only_engine_result_is_missing_submission(finish_reason):
+    from test_eng_submit_answer import run, snap
+
+    result, _, _ = run(snap(), [Reply(text='{"n":2}', finish_reason=finish_reason)])
+    item = GradeItem(1, 1, "test", result.trace, result.outcome, (), False, False, None, {}, answer_tool=True)
+    assert classify(None, item).fail_tags == ("submission_missing",)

@@ -107,6 +107,7 @@ class Reply:
     duration_sec: float = 0
     wait_sec: float = 0
     api_retries: int = 0
+    api_429: int = 0  # 받은 429 응답 수 (api_retries 에 5xx 와 섞여 있어 따로 셈)
     cost_krw: Decimal = Decimal(0)
     source: str = "fake"
 
@@ -120,12 +121,14 @@ class Reply:
 class ModelError(RuntimeError):
     """기존 이유 코드와 측정값만 노출하고 SDK의 원문 오류는 포함하지 않습니다."""
 
-    def __init__(self, reason: str, *, duration_sec: float = 0, wait_sec: float = 0, api_retries: int = 0):
+    def __init__(self, reason: str, *, duration_sec: float = 0, wait_sec: float = 0, api_retries: int = 0,
+                 api_429: int = 0):
         super().__init__(reason)
         self.reason = reason
         self.duration_sec = duration_sec
         self.wait_sec = wait_sec
         self.api_retries = api_retries
+        self.api_429 = api_429
 
 
 class ChatModel(Protocol):
@@ -161,10 +164,10 @@ _KEY_NAMES = {
 
 def _with_retries(send, *, errors, timeouts, max_api_retries, timeout_sec, clock, sleep):
     """네 회사가 공유하는 유일한 재시도 루프. 대기와 요청 시간을 나눠 기록합니다."""
-    started, wait, retries = clock(), 0.0, 0
+    started, wait, retries, limited = clock(), 0.0, 0, 0
 
     def measurements():
-        return dict(duration_sec=max(0, clock() - started - wait), wait_sec=wait, api_retries=retries)
+        return dict(duration_sec=max(0, clock() - started - wait), wait_sec=wait, api_retries=retries, api_429=limited)
 
     while True:
         remaining = timeout_sec - (clock() - started)
@@ -178,6 +181,7 @@ def _with_retries(send, *, errors, timeouts, max_api_retries, timeout_sec, clock
                 reason, retryable = "timeout_wall_clock", False
             elif status == 429:
                 reason, retryable = "llm_api_429", True
+                limited += 1
             elif status is not None and status < 500:
                 raise ValueError("모델 API 인증 또는 요청 설정을 확인하세요.") from None
             else:

@@ -487,6 +487,18 @@
               },
               "spec_hash": {
                 "type": "string"
+              },
+              "tool_tokens": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["initial_tokens", "max_tokens", "approximate", "estimated_description_cost_krw", "observed_trial_cost_krw"],
+                "properties": {
+                  "initial_tokens": {"type": "integer", "minimum": 0},
+                  "max_tokens": {"type": "integer", "minimum": 0},
+                  "approximate": {"type": "boolean"},
+                  "estimated_description_cost_krw": {"type": ["array", "null"], "items": {"type": "number", "minimum": 0}, "minItems": 2, "maxItems": 2},
+                  "observed_trial_cost_krw": {"type": ["array", "null"], "items": {"type": "number", "minimum": 0}, "minItems": 2, "maxItems": 2}
+                }
               }
             }
           }

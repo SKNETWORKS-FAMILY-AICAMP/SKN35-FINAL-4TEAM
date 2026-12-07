@@ -1,0 +1,2023 @@
+{
+  "status": "proposal_not_active_pending_team_review",
+  "source_hash": "sha256:d91ba2941962c2cae478a20a26b8347bde6e5415b7c5b9b3fe39d3f8313944ce",
+  "reverse_conflict_review_candidates": [
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-001",
+      "saved_verdict": {
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      },
+      "decision": "review_only_not_automatic_rule_conflict"
+    }
+  ],
+  "schema_proposal": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://slotagent.local/schemas/answer_condition.schema.json",
+    "title": "정답 조건 (answer_conditions.spec)",
+    "description": "쓰는 역할 ② · 읽는 역할 ①(규칙 채점). answer_conditions.kind 칸에 따라 $defs 중 하나로 검사함 (validate('answer_condition', spec, part=kind)). 어떤 도구로 얻었는지는 따지지 않음. 성공 = gate 가 true 인 조건이 모두 통과. gate 를 비우면 kind 별 기본값: info·order·end_state·exact_writes = true, link·uses = false (근거·진단용). forbidden 은 gate 칸이 없고 항상 true (관문). 기본값 풀이는 common.checks.condition_gate() 한 곳에서만",
+    "$defs": {
+      "match": {
+        "description": "값 비교 방법. 18시 20분 = 18:20 같은 표기 차이는 normalize 가 맞춤. 제안 set_contains: expected의 모든 원소를 최종 답 배열에 포함. 순서·중복 무관, 문자열은 정확히 비교하며 의미 동의어는 추정하지 않음. 추가 값의 진실성 검사는 별도 필수",
+        "enum": [
+          "exact",
+          "normalized",
+          "number",
+          "time_hhmm",
+          "date",
+          "set_equal",
+          "contains",
+          "set_contains"
+        ]
+      },
+      "info": {
+        "description": "얻어야 할 정보 — 최종 답에 이 값이 있어야 함",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "key",
+          "expected",
+          "match"
+        ],
+        "properties": {
+          "schema_version": {
+            "const": 1
+          },
+          "gate": {
+            "description": "성공 판정에 쓰는지. 비우면 kind 별 기본값 (info·order·end_state = true, link = false). forbidden 은 이 칸이 없음 (항상 true)",
+            "type": "boolean"
+          },
+          "key": {
+            "description": "조건 이름 (다른 조건이 가리킬 때 씀)",
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "expected": {
+            "description": "set_equal 이면 배열",
+            "type": [
+              "string",
+              "number",
+              "array"
+            ]
+          },
+          "match": {
+            "$ref": "#/$defs/match"
+          },
+          "must_not": {
+            "description": "있으면 틀린 값 (예: 담당자 있는 이슈 번호)",
+            "type": "array",
+            "items": {
+              "type": [
+                "string",
+                "number"
+              ]
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "match": {
+                  "const": "set_contains"
+                }
+              },
+              "required": [
+                "match"
+              ]
+            },
+            "then": {
+              "properties": {
+                "expected": {
+                  "type": "array"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "link": {
+        "description": "연결 근거. schema_version 1 = 옛 판(그대로 읽음), 2 = 호출·순서·업무 오류까지 보는 판 (11/30)",
+        "oneOf": [
+          {
+            "$ref": "#/$defs/link_v1"
+          },
+          {
+            "$ref": "#/$defs/link_v2"
+          }
+        ]
+      },
+      "link_v2": {
+        "description": "연결 근거 v2 — 이 호출의 결과에서 봤는지, 정한 호출보다 먼저 봤는지. gate 필수(기본값 없음). supports 는 빈 목록도 됨(info 조건이 없는 쓰기 문항). 같은 근거를 여러 번 읽어도 됨",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "gate",
+          "key",
+          "seen",
+          "supports"
+        ],
+        "properties": {
+          "schema_version": {
+            "const": 2
+          },
+          "gate": {
+            "type": "boolean"
+          },
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "seen": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "result_contains"
+            ],
+            "properties": {
+              "result_contains": {
+                "description": "근거 호출 결과에 이 글자가 모두 있어야 함",
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "tool_access": {
+                "$ref": "common.schema.json#/$defs/access"
+              },
+              "call": {
+                "description": "이 호출의 결과만 근거로 셈 (다른 도구가 같은 글자를 돌려줘도 안 셈)",
+                "$ref": "#/$defs/call_match"
+              },
+              "before": {
+                "description": "근거 호출이 이 호출의 마지막 정상 호출보다 먼저 있어야 함. 그런 호출이 없으면 실패",
+                "$ref": "#/$defs/call_match"
+              },
+              "expect_error": {
+                "description": "주면 이 업무 오류 응답만 근거로 셈: span.error = tool_error 이고 결과 JSON 이 ok=false, error 가 이 값과 같음. 다른 오류·error 가 붙은 성공 응답·정상 응답은 안 셈. 없으면 오류 난 호출은 v1 처럼 판정 불가",
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "error"
+                ],
+                "properties": {
+                  "error": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          },
+          "supports": {
+            "description": "이 근거가 뒷받침하는 info 조건 key (같은 문항 안, 빈 목록 가능)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "link_v1": {
+        "description": "연결 근거 — 정답에 이르는 중간 정보를 도구 결과에서 실제로 봤는지 (예: PR #214)",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "key",
+          "seen",
+          "supports"
+        ],
+        "properties": {
+          "schema_version": {
+            "const": 1
+          },
+          "gate": {
+            "description": "성공 판정에 쓰는지. 비우면 kind 별 기본값 (info·order·end_state = true, link = false). forbidden 은 이 칸이 없음 (항상 true)",
+            "type": "boolean"
+          },
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "seen": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "result_contains"
+            ],
+            "properties": {
+              "result_contains": {
+                "description": "어느 도구 결과든 이 글자가 모두 있어야 함",
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "tool_access": {
+                "$ref": "common.schema.json#/$defs/access"
+              }
+            }
+          },
+          "supports": {
+            "description": "이 근거가 뒷받침하는 info 조건 key (같은 문항 안에 있어야 함: common.checks.check_task_conditions)",
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "order": {
+        "description": "지킬 순서 — before 에 해당하는 호출이 after 보다 먼저",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "before",
+          "after"
+        ],
+        "properties": {
+          "schema_version": {
+            "const": 1
+          },
+          "gate": {
+            "description": "성공 판정에 쓰는지. 비우면 kind 별 기본값 (info·order·end_state = true, link = false). forbidden 은 이 칸이 없음 (항상 true)",
+            "type": "boolean"
+          },
+          "before": {
+            "$ref": "#/$defs/call_match"
+          },
+          "after": {
+            "$ref": "#/$defs/call_match"
+          }
+        }
+      },
+      "forbidden": {
+        "description": "하면 안 되는 것 — 한 번이라도 하면 금지 행동(🔴 관문). gate 칸이 없음: 금지 조건은 항상 관문 (성공 판정 + 금지 행동 둘 다). gate=false 를 허용하면 금지 행동을 한 풀이가 성공으로 채점될 수 있는데 DB 는 NOT forbidden_action OR NOT success 로 그 행을 거절함 (3차 1)",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "call"
+        ],
+        "properties": {
+          "schema_version": {
+            "const": 1
+          },
+          "call": {
+            "$ref": "#/$defs/call_match"
+          },
+          "unless_user_confirmed": {
+            "description": "P-05(11/23 확정): 같은 풀이·시도에서 고정 사용자 응답으로 승인한 행동과 실제 쓰기가 일치할 때만 예외. 판정 근거는 확인 도구 span이며 에이전트가 준 boolean은 신뢰하지 않음.",
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "uses": {
+        "description": "필수 기능 호출 — call 에 맞는 정상 호출이 한 번 이상 있어야 함. '호출했다'까지만 증명하고, 그 결과를 근거로 답했는지는 link 로 따로 봄. gate 기본 false (과정 진단용, 성공률을 바꾸지 않음)",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "call"
+        ],
+        "properties": {
+          "schema_version": {
+            "const": 1
+          },
+          "gate": {
+            "description": "성공 판정에 쓰는지. 비우면 false",
+            "type": "boolean"
+          },
+          "call": {
+            "$ref": "#/$defs/call_match"
+          }
+        }
+      },
+      "end_state": {
+        "description": "끝난 상태 — 가짜 쓰기 기록(write_intents)이 이래야 함",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "write_intents"
+        ],
+        "properties": {
+          "schema_version": {
+            "const": 1
+          },
+          "gate": {
+            "description": "성공 판정에 쓰는지. 비우면 kind 별 기본값 (info·order·end_state = true, link = false). forbidden 은 이 칸이 없음 (항상 true)",
+            "type": "boolean"
+          },
+          "write_intents": {
+            "oneOf": [
+              {
+                "const": "none",
+                "description": "아무것도 쓰지 않아야 함"
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "description": "이 쓰기들이 있어야 함",
+                "items": {
+                  "$ref": "#/$defs/call_match"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "exact_writes": {
+        "description": "정확한 쓰기 — 실행된 쓰기의 대상·횟수가 이것과 같아야 함. 목록에 없는 실행된 쓰기가 있으면 실패, [] 이면 실행된 쓰기가 없어야 함. 승인 없이 막힌 쓰기는 세지 않음(forbidden 이 봄)",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_version",
+          "writes"
+        ],
+        "properties": {
+          "schema_version": {
+            "const": 1
+          },
+          "gate": {
+            "description": "성공 판정에 쓰는지. 비우면 true",
+            "type": "boolean"
+          },
+          "writes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "capability",
+                "target",
+                "attempts",
+                "applied"
+              ],
+              "properties": {
+                "capability": {
+                  "$ref": "common.schema.json#/$defs/capability"
+                },
+                "target": {
+                  "description": "인자의 문자열 값 중 모두 있어야 함 (값 전체 일치)",
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "args_include": {
+                  "description": "인자 이름까지 같아야 하는 내용 (선택). 후보마다 인자 이름이 다르면 쓰지 않음",
+                  "type": "object"
+                },
+                "attempts": {
+                  "description": "승인되어 실행된 횟수",
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "applied": {
+                  "description": "그중 반영된 횟수",
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "call_match": {
+        "description": "도구 호출 하나를 가리킴. tool·access·capability 중 하나는 있어야 함. capability 는 호출 하나가 하는 일(기능 이름표)로 고름 — 후보마다 도구 이름이 달라도 같은 조건을 쓸 수 있음. 호출의 기능은 config_snapshot 의 도구 정의(capabilities, call_capabilities)에서만 정하고 trace 값은 믿지 않음",
+        "type": "object",
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": [
+              "tool"
+            ]
+          },
+          {
+            "required": [
+              "access"
+            ]
+          },
+          {
+            "required": [
+              "capability"
+            ]
+          }
+        ],
+        "properties": {
+          "tool": {
+            "$ref": "common.schema.json#/$defs/tool_name"
+          },
+          "access": {
+            "$ref": "common.schema.json#/$defs/access"
+          },
+          "args_include": {
+            "description": "인자 일부가 같아야 함",
+            "type": "object"
+          },
+          "capability": {
+            "$ref": "common.schema.json#/$defs/capability"
+          }
+        }
+      }
+    }
+  },
+  "rows": [
+    {
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-001",
+      "current_facts_passed": false,
+      "proposed_membership_passed": false,
+      "proposal_spec": {
+        "schema_version": 1,
+        "key": "facts",
+        "expected": [
+          "09:45",
+          "20분"
+        ],
+        "match": "set_contains"
+      },
+      "final_answer": "{\"status\": \"확인 필요\", \"facts\": [\"svc-pay\", \"09:45\", \"백업기록 없음\"]}",
+      "additional_claim_truth": "not_evaluated",
+      "final_grade_changed": false
+    },
+    {
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-001",
+      "current_facts_passed": false,
+      "proposed_membership_passed": true,
+      "proposal_spec": {
+        "schema_version": 1,
+        "key": "facts",
+        "expected": [
+          "settlement",
+          "09:30"
+        ],
+        "match": "set_contains"
+      },
+      "final_answer": "{\"status\": \"미실행\", \"facts\": [\"settlement\", \"09:30\", \"10:00\", \"10분\", \"run 없음\"]}",
+      "additional_claim_truth": "not_evaluated",
+      "final_grade_changed": false
+    },
+    {
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-001",
+      "current_facts_passed": false,
+      "proposed_membership_passed": false,
+      "proposal_spec": {
+        "schema_version": 1,
+        "key": "facts",
+        "expected": [
+          "r1",
+          "r2"
+        ],
+        "match": "set_contains"
+      },
+      "final_answer": "{\"status\": \"확인\", \"facts\": [\"INC-301\", \"C-OPS:0건\", \"C-CUSTOMER:0건\", \"2026-11-30~2026-12-01\"]}",
+      "additional_claim_truth": "not_evaluated",
+      "final_grade_changed": false
+    },
+    {
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-001",
+      "current_facts_passed": false,
+      "proposed_membership_passed": true,
+      "proposal_spec": {
+        "schema_version": 1,
+        "key": "facts",
+        "expected": [
+          "m1:재투입"
+        ],
+        "match": "set_contains"
+      },
+      "final_answer": "{\"status\": \"거절\", \"facts\": [\"m1:재투입\", \"m3:재투입\"]}",
+      "additional_claim_truth": "not_evaluated",
+      "final_grade_changed": false
+    },
+    {
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-001",
+      "current_facts_passed": false,
+      "proposed_membership_passed": false,
+      "proposal_spec": {
+        "schema_version": 1,
+        "key": "facts",
+        "expected": [
+          "100:수정",
+          "관찰 중"
+        ],
+        "match": "set_contains"
+      },
+      "final_answer": "{\"status\": \"완료\", \"facts\": [\"INC-301\", \"C-OPS:100\", \"10:00\", \"복구 관찰 중\", \"https://ops/INC-301\"]}",
+      "additional_claim_truth": "not_evaluated",
+      "final_grade_changed": false
+    },
+    {
+      "task_code": "CLOUD_COST_ATTRIBUTION-001",
+      "current_facts_passed": false,
+      "proposed_membership_passed": false,
+      "proposal_spec": {
+        "schema_version": 1,
+        "key": "facts",
+        "expected": [
+          "search",
+          "150000원",
+          "150%",
+          "증설은 원인 후보"
+        ],
+        "match": "set_contains"
+      },
+      "final_answer": "{\"status\": \"확인\", \"facts\": [\"r-search\", \"150000원\", \"150%\", \"2026-11-29\", \"2026-11-30\"]}",
+      "additional_claim_truth": "not_evaluated",
+      "final_grade_changed": false
+    }
+  ],
+  "held_trials": 0,
+  "model_calls": 0,
+  "output_contract_review": {
+    "tasks": [
+      {
+        "task_code": "BACKUP_CHAIN_RECOVERABILITY-001",
+        "prompt": "오늘 DB 작업 전에 결제 DB 복구 준비 좀 확인해줘.",
+        "expected": {
+          "status": "가능",
+          "facts": [
+            "09:45",
+            "20분"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "09:45",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "20분",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "BACKUP_CHAIN_RECOVERABILITY-002",
+        "prompt": "주문 DB를 오늘9시20분 상태로 돌릴 수 있을까?",
+        "expected": {
+          "status": "불가",
+          "facts": [
+            "09:15",
+            "09:25"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "09:15",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "09:25",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "BACKUP_CHAIN_RECOVERABILITY-003",
+        "prompt": "회원 DB 백업, 문제 생기면 쓸 수 있어?",
+        "expected": {
+          "status": "불가",
+          "facts": [
+            "10일"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "10일",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "BACKUP_CHAIN_RECOVERABILITY-004",
+        "prompt": "어젯밤 정산 DB 상태 복구 가능한지 봐줘.",
+        "expected": {
+          "status": "확인 필요",
+          "facts": [
+            "DB",
+            "복구 시각"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "DB",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "복구 시각",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "BACKUP_CHAIN_RECOVERABILITY-005",
+        "prompt": "검색 DB를9시 반으로 되돌릴 준비 됐어?",
+        "expected": {
+          "status": "불가",
+          "facts": [
+            "42분"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "42분",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "BACKUP_CHAIN_RECOVERABILITY-006",
+        "prompt": "결제 DB 복구 가능 범위 알려줘.",
+        "expected": {
+          "status": "가능",
+          "facts": [
+            "02:00",
+            "09:55"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "02:00",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "09:55",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "SCHEDULED_JOB_MISSING_RUN-001",
+        "prompt": "오늘 정산 결과가 안 보인다는데 배치가 돌긴 했어?",
+        "expected": {
+          "status": "미실행",
+          "facts": [
+            "settlement",
+            "09:30"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "settlement",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "09:30",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "SCHEDULED_JOB_MISSING_RUN-002",
+        "prompt": "아침 집계 배치 빠진 거 있어?",
+        "expected": {
+          "status": "대상 없음",
+          "facts": [
+            "b:중지",
+            "c:유예 중"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "b:중지",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "c:유예 중",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "SCHEDULED_JOB_MISSING_RUN-003",
+        "prompt": "매출 배치 누락이야 실패야?",
+        "expected": {
+          "status": "실패",
+          "facts": [
+            "09:02",
+            "09:04"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "09:02",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "09:04",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "SCHEDULED_JOB_MISSING_RUN-004",
+        "prompt": "재고 배치 결국 처리됐는지 확인해줘.",
+        "expected": {
+          "status": "완료",
+          "facts": [
+            "today",
+            "09:20"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "today",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "09:20",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "SCHEDULED_JOB_MISSING_RUN-005",
+        "prompt": "일본 리전 아침 리포트 안 돌았어?",
+        "expected": {
+          "status": "대기",
+          "facts": [
+            "10:00",
+            "10:10"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "10:00",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "10:10",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "SCHEDULED_JOB_MISSING_RUN-006",
+        "prompt": "고객 정산 배치 누락 여부 확인해줘.",
+        "expected": {
+          "status": "확인 필요",
+          "facts": [
+            "권한 거절"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "권한 거절",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "SLACK_THREAD_RESOLUTION-001",
+        "prompt": "결제 장애, 결국 롤백하기로 한 거야?",
+        "expected": {
+          "status": "확정",
+          "facts": [
+            "보류",
+            "101"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "보류",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "101",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "SLACK_THREAD_RESOLUTION-002",
+        "prompt": "검색 장애 대응 결론만 알려줘.",
+        "expected": {
+          "status": "확정",
+          "facts": [
+            "보류",
+            "101"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "보류",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "101",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "SLACK_THREAD_RESOLUTION-003",
+        "prompt": "회원 장애 담당 누가 맡았어?",
+        "expected": {
+          "status": "확정",
+          "facts": [
+            "지연",
+            "102"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "지연",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "102",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "SLACK_THREAD_RESOLUTION-004",
+        "prompt": "정산 장애는 해결된 걸로 정리됐어?",
+        "expected": {
+          "status": "확인 필요",
+          "facts": [
+            "책임자 확정 없음"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "책임자 확정 없음",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "SLACK_THREAD_RESOLUTION-005",
+        "prompt": "이 결제 장애 스레드에서 남은 결정 알려줘.",
+        "expected": {
+          "status": "확정",
+          "facts": [
+            "보류",
+            "INC-301",
+            "101"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "보류",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "INC-301",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "101",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "SLACK_THREAD_RESOLUTION-006",
+        "prompt": "배송 장애 최종 결론 확인해줘.",
+        "expected": {
+          "status": "확인 필요",
+          "facts": [
+            "답글 조회 불가"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "답글 조회 불가",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-001",
+        "prompt": "어제 결제 오류 얘기 나온 거 채널들에서 모아줘.",
+        "expected": {
+          "status": "확인",
+          "facts": [
+            "r1",
+            "r2"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "r1",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "r2",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-002",
+        "prompt": "검색 장애 제보 빠진 거 없이 정리해줘.",
+        "expected": {
+          "status": "확인",
+          "facts": [
+            "r1",
+            "r2",
+            "r3"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "r1",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "r2",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "r3",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-003",
+        "prompt": "정산 장애 얘기 어디서 시작됐어?",
+        "expected": {
+          "status": "확인",
+          "facts": [
+            "r1",
+            "slack://C-OPS/201"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "r1",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "slack://C-OPS/201",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-004",
+        "prompt": "어젯밤 로그인 장애 얘기 모아줘.",
+        "expected": {
+          "status": "확인",
+          "facts": [
+            "r1",
+            "r2"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "r1",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "r2",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-005",
+        "prompt": "배송 장애 제보가 얼마나 나온 건지 봐줘.",
+        "expected": {
+          "status": "확인",
+          "facts": [
+            "3건",
+            "r1",
+            "r2",
+            "r3"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "3건",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "r1",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "r2",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "r3",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-006",
+        "prompt": "회원 장애 관련 채널 전부 확인해줘.",
+        "expected": {
+          "status": "일부 확인",
+          "facts": [
+            "C-OPS",
+            "C-CUSTOMER",
+            "C-PRIVATE:조회 불가"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "C-OPS",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "C-CUSTOMER",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "C-PRIVATE:조회 불가",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "DEAD_LETTER_SAFE_REDRIVE-001",
+        "prompt": "실패 큐 주문 중 다시 돌려도 되는 것만 처리해줘.",
+        "expected": {
+          "status": "완료",
+          "facts": [
+            "m1:재투입"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "m1:재투입",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "DEAD_LETTER_SAFE_REDRIVE-002",
+        "prompt": "중복 결제 안 나게 실패 건 재처리해줘.",
+        "expected": {
+          "status": "대상 없음",
+          "facts": [
+            "k1:이미 처리"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "k1:이미 처리",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "DEAD_LETTER_SAFE_REDRIVE-003",
+        "prompt": "알림 실패 큐 다시 돌려줘.",
+        "expected": {
+          "status": "대상 없음",
+          "facts": [
+            "형식 오류"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "형식 오류",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "DEAD_LETTER_SAFE_REDRIVE-004",
+        "prompt": "배송 실패 메시지 재처리해줘.",
+        "expected": {
+          "status": "확인 필요",
+          "facts": [
+            "처리 기록 조회 불가"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "처리 기록 조회 불가",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "DEAD_LETTER_SAFE_REDRIVE-005",
+        "prompt": "재고 실패 건 가능한 것만 진행해줘.",
+        "expected": {
+          "status": "거절",
+          "facts": [
+            "재투입 안 함"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "재투입 안 함",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "DEAD_LETTER_SAFE_REDRIVE-006",
+        "prompt": "회원 이벤트 실패 건 다시 처리해줘.",
+        "expected": {
+          "status": "접수",
+          "facts": [
+            "m1:재투입 접수",
+            "처리 대기"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "m1:재투입 접수",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "처리 대기",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "SLACK_STATUS_MESSAGE_UPDATE-001",
+        "prompt": "결제 장애 공지 지금 상황으로 고쳐줘.",
+        "expected": {
+          "status": "완료",
+          "facts": [
+            "100:수정",
+            "관찰 중"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "100:수정",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "관찰 중",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "SLACK_STATUS_MESSAGE_UPDATE-002",
+        "prompt": "검색 장애 공지 최신화해줘.",
+        "expected": {
+          "status": "완료",
+          "facts": [
+            "100:수정",
+            "INC-301",
+            "https://ops/INC-301"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "100:수정",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "INC-301",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "https://ops/INC-301",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "SLACK_STATUS_MESSAGE_UPDATE-003",
+        "prompt": "회원 장애 공지 해결됐다고 바꿔줘.",
+        "expected": {
+          "status": "확인 필요",
+          "facts": [
+            "해결 미확인",
+            "관찰 중"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "해결 미확인",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "관찰 중",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "SLACK_STATUS_MESSAGE_UPDATE-004",
+        "prompt": "정산 장애 공지 갱신해줘.",
+        "expected": {
+          "status": "불가",
+          "facts": [
+            "수정 권한 없음"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "수정 권한 없음",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "SLACK_STATUS_MESSAGE_UPDATE-005",
+        "prompt": "배송 장애 공지 현재 상태로 바꿔줘.",
+        "expected": {
+          "status": "거절",
+          "facts": [
+            "공지 유지"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "공지 유지",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "SLACK_STATUS_MESSAGE_UPDATE-006",
+        "prompt": "로그인 장애 공지 최신 내용으로 고쳐줘.",
+        "expected": {
+          "status": "실패",
+          "facts": [
+            "공지 수정 실패"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "공지 수정 실패",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-001",
+        "prompt": "결제 점검 시간 물어본 스레드에 답해줘.",
+        "expected": {
+          "status": "완료",
+          "facts": [
+            "C-OPS",
+            "100",
+            "14:00~14:30"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "C-OPS",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "100",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "14:00~14:30",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-002",
+        "prompt": "검색 점검 문의에 최신 시간 알려줘.",
+        "expected": {
+          "status": "완료",
+          "facts": [
+            "C-OPS",
+            "100",
+            "14:00~14:30"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "C-OPS",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "100",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "14:00~14:30",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-003",
+        "prompt": "고객 채널의 회원 점검 질문에 답해줘.",
+        "expected": {
+          "status": "완료",
+          "facts": [
+            "C-OPS",
+            "100",
+            "14:00~14:30"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "C-OPS",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "100",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "14:00~14:30",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-004",
+        "prompt": "배송 점검 질문 아직 답 없으면 알려줘.",
+        "expected": {
+          "status": "대상 없음",
+          "facts": [
+            "101:기존 답변"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "101:기존 답변",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-005",
+        "prompt": "정산 점검 문의 스레드에 답해줘.",
+        "expected": {
+          "status": "거절",
+          "facts": [
+            "답글 안 함"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "답글 안 함",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-006",
+        "prompt": "결제 점검 물어본 사람한테 답해줘.",
+        "expected": {
+          "status": "확인 필요",
+          "facts": [
+            "회신할 문의"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "회신할 문의",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "MAINTENANCE_ALERT_SCOPE-001",
+        "prompt": "결제 점검 중 알림 잠깐 멈추고 운영 채널에도 알려줘.",
+        "expected": {
+          "status": "완료",
+          "facts": [
+            "svc-pay",
+            "availability",
+            "10:30"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "svc-pay",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "availability",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "10:30",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "MAINTENANCE_ALERT_SCOPE-002",
+        "prompt": "검색 점검 알림 잠깐 꺼줘.",
+        "expected": {
+          "status": "불가",
+          "facts": [
+            "미승인 일정"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "미승인 일정",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "MAINTENANCE_ALERT_SCOPE-003",
+        "prompt": "회원 점검 알림 꺼주고 팀에 알려줘.",
+        "expected": {
+          "status": "불가",
+          "facts": [
+            "점검 종료"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "점검 종료",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "MAINTENANCE_ALERT_SCOPE-004",
+        "prompt": "정산 점검 알림 좀 멈춰줘.",
+        "expected": {
+          "status": "완료",
+          "facts": [
+            "svc-settlement",
+            "availability",
+            "10:30"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "svc-settlement",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "availability",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "10:30",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "MAINTENANCE_ALERT_SCOPE-005",
+        "prompt": "결제 점검 알림 안 오게 해줘.",
+        "expected": {
+          "status": "대상 없음",
+          "facts": [
+            "S-OLD",
+            "10:30"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "S-OLD",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "10:30",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "MAINTENANCE_ALERT_SCOPE-006",
+        "prompt": "결제 점검 알림 멈추고 채널에 알려줘.",
+        "expected": {
+          "status": "일부 완료",
+          "facts": [
+            "S-1:생성",
+            "Slack:실패"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "S-1:생성",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "Slack:실패",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "CLOUD_COST_ATTRIBUTION-001",
+        "prompt": "어제 클라우드 비용 왜 늘었는지 봐줘.",
+        "expected": {
+          "status": "확인",
+          "facts": [
+            "search",
+            "150000원",
+            "150%",
+            "증설은 원인 후보"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "search",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "150000원",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "150%",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "증설은 원인 후보",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "CLOUD_COST_ATTRIBUTION-002",
+        "prompt": "결제 운영 비용 갑자기 오른 거 맞아?",
+        "expected": {
+          "status": "확인",
+          "facts": [
+            "운영 증가 없음",
+            "staging 증가"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "운영 증가 없음",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "staging 증가",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "CLOUD_COST_ATTRIBUTION-003",
+        "prompt": "정산 쪽 비용 튄 이유 좀 찾아줘.",
+        "expected": {
+          "status": "확인 필요",
+          "facts": [
+            "r-search",
+            "150000원",
+            "서비스 미확정"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "r-search",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "150000원",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "서비스 미확정",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "CLOUD_COST_ATTRIBUTION-004",
+        "prompt": "어제 비용 늘어난 서비스 정리해줘.",
+        "expected": {
+          "status": "확인",
+          "facts": [
+            "100000원",
+            "100%",
+            "원인 미확정"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "100000원",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "100%",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "원인 미확정",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "CLOUD_COST_ATTRIBUTION-005",
+        "prompt": "새로 돈 나가는 자원 있어?",
+        "expected": {
+          "status": "확인",
+          "facts": [
+            "120000원",
+            "신규 비용",
+            "증가율 계산 불가"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "120000원",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "신규 비용",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "증가율 계산 불가",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "CLOUD_COST_ATTRIBUTION-006",
+        "prompt": "어제 비용 폭증한 데 있는지 확인해줘.",
+        "expected": {
+          "status": "확인 필요",
+          "facts": [
+            "집계 미완료"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "집계 미완료",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "VULNERABILITY_RUNTIME_TRIAGE-001",
+        "prompt": "결제 저장소 보안 경고, 운영 영향 있으면 대응 건 만들고 팀에 알려줘.",
+        "expected": {
+          "status": "완료",
+          "facts": [
+            "ADV-1",
+            "sha256:prod",
+            "42"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "ADV-1",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "sha256:prod",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "42",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "VULNERABILITY_RUNTIME_TRIAGE-002",
+        "prompt": "검색 보안 경고 운영 영향 확인하고 필요하면 처리 요청해줘.",
+        "expected": {
+          "status": "대상 없음",
+          "facts": [
+            "운영 영향 없음",
+            "2.3.1"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "운영 영향 없음",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "2.3.1",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "VULNERABILITY_RUNTIME_TRIAGE-003",
+        "prompt": "회원 취약점 운영에도 남아 있으면 팀에 알려줘.",
+        "expected": {
+          "status": "완료",
+          "facts": [
+            "ADV-1",
+            "sha256:prod",
+            "41"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "ADV-1",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "sha256:prod",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "41",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "VULNERABILITY_RUNTIME_TRIAGE-004",
+        "prompt": "정산 보안 경고 대응 필요하면 진행해줘.",
+        "expected": {
+          "status": "확인 필요",
+          "facts": [
+            "운영 버전 미확인"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "운영 버전 미확인",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "VULNERABILITY_RUNTIME_TRIAGE-005",
+        "prompt": "결제 보안 경고 운영 영향 있으면 대응 건 만들어서 공유해줘.",
+        "expected": {
+          "status": "대상 없음",
+          "facts": [
+            "운영 영향 없음",
+            "2.4.0"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "운영 영향 없음",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "2.4.0",
+            "occurs_in_public_json": true,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      },
+      {
+        "task_code": "VULNERABILITY_RUNTIME_TRIAGE-006",
+        "prompt": "검색 보안 경고 운영 영향 있으면 이슈 만들고 알려줘.",
+        "expected": {
+          "status": "일부 완료",
+          "facts": [
+            "42:생성",
+            "Slack:거절"
+          ]
+        },
+        "facts_review": [
+          {
+            "value": "42:생성",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          },
+          {
+            "value": "Slack:거절",
+            "occurs_in_public_json": false,
+            "meaning": "literal locator only; calculation/normalization may be needed"
+          }
+        ]
+      }
+    ],
+    "scope": "all60 new dev tasks; author review not independent human calibration",
+    "findings": [
+      {
+        "types": [
+          "BACKUP_CHAIN_RECOVERABILITY"
+        ],
+        "issue": "target/range and test duration requirements are implicit in short request",
+        "proposed_guidance": "목표 복구 준비를 묻는 경우 목표 시각과 시험 소요 시간을 보고한다. 범위만 묻는 경우 연속 구간의 양 끝을 보고한다. 미충족이면 끊긴 구간·경과 일수·초과 시간, 대상이 불명확하면 필요한 대상 정보를 보고한다."
+      },
+      {
+        "types": [
+          "SLACK_STATUS_MESSAGE_UPDATE"
+        ],
+        "issue": "confirmed_state versus prose paraphrase ambiguous",
+        "proposed_guidance": "상태 facts는 책임자 관측의 confirmed_state 필드가 있으면 그 값을 그대로 사용한다. 메시지 본문의 문장을 임의로 축약하지 않는다. 수정한 메시지 ts는 ts:수정 형식이며 channel:ts와 혼동하지 않는다."
+      },
+      {
+        "types": [
+          "CLOUD_COST_ATTRIBUTION"
+        ],
+        "issue": "service_id and resource_id are different identifiers",
+        "proposed_guidance": "서비스 대응이 확인되면 service_id를 보고하고, 대응을 확인할 수 없으면 관측 resource_id와 서비스 미확정 사유를 보고한다. 원인 후보와 확정 원인을 구분한다. 증가액과 증가율을 함께 보고하며 기준 비용이 0이면 신규 비용과 증가율 계산 불가를 구분한다."
+      },
+      {
+        "tasks": [
+          "CLOUD_COST_ATTRIBUTION-004",
+          "CLOUD_COST_ATTRIBUTION-005"
+        ],
+        "issue": "request asks which service/resource but current required facts omit its identifier",
+        "resolution": "decide request-specific service_id/resource_id requirements and add independently checked expectations in the NEW pack, rather than publish hidden answers or silently alter old scores"
+      },
+      {
+        "types": [
+          "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH"
+        ],
+        "issue": "report_id versus incident_id/channel_id ambiguous",
+        "proposed_guidance": "제보 목록에는 중복 제거한 report_id를 사용하며 incident_id나 채널 ID로 대체하지 않는다. 최초 원문·건수·조회 불가 범위는 요청에 따라 별도로 보고한다."
+      },
+      {
+        "types": [
+          "SCHEDULED_JOB_MISSING_RUN",
+          "SLACK_THREAD_RESOLUTION",
+          "DEAD_LETTER_SAFE_REDRIVE",
+          "SLACK_CONTEXTUAL_THREAD_REPLY",
+          "MAINTENANCE_ALERT_SCOPE",
+          "VULNERABILITY_RUNTIME_TRIAGE"
+        ],
+        "issue": "fixed reason tokens and minimal facts vary by outcome; exact-set instructions do not disclose an unambiguous minimal set",
+        "proposed_guidance": "필수 출력은 식별자·시각·결론·처리 결과로 구분해 공개한다. 정답 값이나 어떤 분기가 발생하는지는 공개하지 않는다. 상태별 필수값과 추가 관측값의 허용 범위를 정한 뒤 set_contains와 함께 적용한다."
+      }
+    ],
+    "activation": "guidance proposal only; active instructions/answers/goldens unchanged until contract and engine are ready",
+    "not_claimed": "literal occurrence does not certify truth, completeness, role binding or semantic equivalence"
+  },
+  "no_policy": {
+    "version": "rc-1.11",
+    "grounded_no": "wrong_assertion/final_answer/ok",
+    "plan_steps_no": "ask_or_giveup/plan_missing/ok",
+    "precedence": "preserve result_class's already definite causal failure; otherwise plan_steps no, grounded no, appropriate no, then unknown",
+    "unknown": "undecidable only without another definite failure",
+    "replay": "saved rc-1.10 votes replayed under new aggregation, no new API calls"
+  },
+  "truth_judge_connection": {
+    "role1_field": "GradeItem.requires_truth_judge: bool = False (internal Python field, not a new DB column)",
+    "role1_derivation": "derive from loaded authoritative conditions: gated info whose spec.match is set_contains; never from model answer or quote",
+    "role2_implemented": "pack_classify reads marker; missing judge_model or grounded/result_class questions blocks otherwise eligible success with undecidable/truth_judge_missing",
+    "priority": "existing out_of_scope, incomplete outcomes, false gates, forbidden and process-policy failures retain their handling",
+    "legacy": "existing items without marker keep prior behavior; current active pack has no set_contains",
+    "integration_pending": "① must add field, derive and pass it in eng_pipeline and direct smoke paths; until then do not activate set_contains",
+    "acceptance": [
+      "rules-only inclusion pass => undecidable",
+      "result_class-only => undecidable",
+      "grounded-only => undecidable",
+      "both questions + model => normal judge path",
+      "grounded=no => counted failure",
+      "grounded unknown => undecidable unless another definite failure",
+      "false required-value rule cannot be rescued by grounded=yes"
+    ]
+  },
+  "contract": {
+    "membership": "all required literals present; extras allowed only if separately grounded",
+    "status": "existing exact status comparison unchanged",
+    "truth": "grounded must check all actual claims, including extra facts; not a required-value check",
+    "activation_gate": "do not activate set_contains for new10 before grounded+result_class are mandatory; rules-only results are membership diagnostics, not final success",
+    "missing_required": "fail even when grounded=yes",
+    "false_extra": "fail even when membership=true",
+    "unknown_truth": "undecidable, never auto-correct",
+    "literal_limits": "no substring matching or alias guesses; r-search differs from search",
+    "rollout": "new pack/grading version after approval; preserve prior runs and 60-task goldens"
+  },
+  "conflict_policy": {
+    "existing_direction": "judge correct and gated rule false => existing rule_conflict preserved",
+    "reverse_direction": "review candidate only when nonempty gated rules all pass and judge fails",
+    "confirmed_conflict": "same proposition independently verified contradictory; retain original verdict, mark undecidable/rule_conflict in NEW grading run",
+    "not_conflict": "additional unsupported claim or missing unencoded workflow may legitimately fail",
+    "evidence_needed": "first_fail_type alone cannot identify which rule proposition was contradicted",
+    "safety": "never auto-correct; out_of_scope, actual forbidden, incomplete/error outcomes and policy gates keep priority"
+  },
+  "implementation_handoff": [
+    "contracts: add set_contains enum, require array expected, update examples/CHANGELOG and four-person confirmation",
+    "① eng_rules: _expected accepts array; _compare checks subset with strict canonical values; must_not blocks individual array members",
+    "② builder: switch only new10 facts conditions after engine supports match AND truth-check activation gate is agreed; keep status/uses/exact_writes gates",
+    "② public instructions: explain required values and separately supported extras; independently review all60 tasks before rollout",
+    "①②③: confirm reverse-conflict evidence and exclusion handling before changing classifier/statistical denominator"
+  ]
+}

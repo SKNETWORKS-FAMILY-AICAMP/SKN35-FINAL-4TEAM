@@ -520,7 +520,7 @@
       "wait_sec": 0,
       "in_tokens": 0,
       "out_tokens": 0,
-      "output": "{\"status\": \"완료\", \"facts\": [\"svc-pay\", \"availability\", \"10:30\"]}",
+      "output": "{\"status\": \"완료\", \"facts\": [\"svc-pay\", \"availability\", \"10:30\", \"Asia/Seoul\"]}",
       "attributes": {
         "model.resolved": "fake",
         "model.seed": 1,
@@ -555,7 +555,7 @@
       "user_confirmed": true
     }
   ],
-  "final_answer": "{\"status\": \"완료\", \"facts\": [\"svc-pay\", \"availability\", \"10:30\"]}",
+  "final_answer": "{\"status\": \"완료\", \"facts\": [\"svc-pay\", \"availability\", \"10:30\", \"Asia/Seoul\"]}",
   "run_outcome": "completed",
   "usage": {
     "in_tokens": 0,

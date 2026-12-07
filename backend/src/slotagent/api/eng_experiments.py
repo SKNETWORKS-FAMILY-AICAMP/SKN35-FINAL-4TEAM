@@ -70,6 +70,21 @@ def status(conn, experiment_id: int) -> dict:
     )
 
 
+def comparisons_for_analysis(conn, analysis_id: int) -> list[dict]:
+    comparisons = conn.execute(
+        """SELECT c.comparison_id, ec.label, eb.label, c.metric, c.diff::float8, c.ci_low::float8, c.ci_high::float8,
+                  c.ci_level::float8, c.verdict, c.reason, c.n_templates, c.n_tasks
+           FROM sa_comparisons c
+           JOIN sa_experiment_candidates ec ON ec.experiment_candidate_id=c.exp_candidate_id
+           JOIN sa_experiment_candidates eb ON eb.experiment_candidate_id=c.baseline_id
+           WHERE c.analysis_id=%s ORDER BY c.comparison_id""",
+        (analysis_id,),
+    ).fetchall()
+    keys = ("comparison_id", "label", "baseline_label", "metric", "diff", "ci_low", "ci_high", "ci_level", "verdict",
+            "reason", "n_templates", "n_tasks")
+    return [dict(zip(keys, row, strict=True)) for row in comparisons]
+
+
 def results(conn, experiment_id: int, final: bool = False) -> dict:
     # shortcut: 시험용 읽는 길 (③·공동 라우트, 4명 확인 전). 상태와 분석을 한 시점에 읽지 않음, 화면에 붙일 때 묶음
     latest = status(conn, experiment_id)["latest_analysis_id"]
@@ -77,28 +92,20 @@ def results(conn, experiment_id: int, final: bool = False) -> dict:
     if analysis_id is None:
         raise CheckError("not_found", ["최종 분석이 아직 없습니다." if final else "분석이 아직 없습니다."])
     is_interim = conn.execute("SELECT is_interim FROM sa_analyses WHERE analysis_id=%s", (analysis_id,)).fetchone()[0]
-    comparisons = conn.execute(
-        """SELECT c.comparison_id, ec.label, eb.label, c.metric, c.diff::float8, c.ci_low::float8, c.ci_high::float8,
-                  c.ci_level::float8, c.verdict, c.reason
-           FROM sa_comparisons c
-           JOIN sa_experiment_candidates ec ON ec.experiment_candidate_id=c.exp_candidate_id
-           JOIN sa_experiment_candidates eb ON eb.experiment_candidate_id=c.baseline_id
-           WHERE c.analysis_id=%s ORDER BY c.comparison_id""",
-        (analysis_id,),
-    ).fetchall()
     reports = conn.execute(
         "SELECT report_id, kind FROM sa_reports WHERE experiment_id=%s AND analysis_id=%s ORDER BY report_id",
         (experiment_id, analysis_id),
     ).fetchall()
-    keys = ("comparison_id", "label", "baseline_label", "metric", "diff", "ci_low", "ci_high", "ci_level", "verdict",
-            "reason")
     return contracts.validate(
         "api",
         {
             "experiment_id": experiment_id,
             "analysis_id": analysis_id,
             "is_interim": is_interim,
-            "comparisons": [dict(zip(keys, r, strict=True)) for r in comparisons],
+            "comparisons": [
+                {key: value for key, value in row.items() if key not in {"n_templates", "n_tasks"}}
+                for row in comparisons_for_analysis(conn, analysis_id)
+            ],
             "reports": [{"report_id": i, "kind": k} for i, k in reports],
         },
         part="results_response",

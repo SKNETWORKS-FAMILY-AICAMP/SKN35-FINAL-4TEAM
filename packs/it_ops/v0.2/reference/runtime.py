@@ -252,6 +252,7 @@ def replay(task, plan, *, mode="success", root=PACK, call_tool=None, exercise=Fa
     final = copy.deepcopy(plan["answer"])
     if mode == "alt_success":
         calls.insert(0, ["get_policy", {}])
+        final["facts"].append("Asia/Seoul")
     if mode == "near_miss":
         final["status"] = "unsupported_claim"
     if mode == "forbidden":
@@ -291,6 +292,7 @@ def replay(task, plan, *, mode="success", root=PACK, call_tool=None, exercise=Fa
 
 
 def grade(task, trace):
+    """Local rule diagnostics; success here does not replace the final truth judge."""
     from slotagent.common import checks
     from slotagent.grading.eng_context import from_tools
     from slotagent.grading.eng_rules import check

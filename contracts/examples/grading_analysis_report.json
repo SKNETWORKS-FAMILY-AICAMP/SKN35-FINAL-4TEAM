@@ -2,7 +2,7 @@
   "_note": "뒷단 예시 묶음. 키 이름 = '스키마.부분' (contracts.validate(스키마, 값, part=부분)). 이야기: A(조회 도구 4개)는 T1-1 에서 배포 '끝난' 시각 대신 시작 시각을 답해 틀림(작업 단계 조회가 없음). B(3개)는 T1 을 모두 맞혔지만 list_issues 를 뺐기 때문에 T2 이슈 질문은 도구 범위 밖 → out_of_scope=fail 이라 실패로 셈. 둘 다 4/6. P-01 = fail 확정(11/23, 기획서 1.3). 범위 밖을 뺀 공통 문항(T1)만의 범위 안 성공률은 detail.in_scope: A 2/4 vs B 4/4",
   "grading.judge_settings": [
     { "schema_version": 1, "temperature": 0, "votes": 3, "grounded_model": "gpt-4.1",
-      "tiebreak_model": "gpt-4.1", "questions": ["plan_steps", "grounded", "result_class"], "rubric_version": "rc-1.10" },
+      "tiebreak_model": "gpt-4.1", "questions": ["plan_steps", "grounded", "result_class"], "rubric_version": "rc-1.12" },
     { "schema_version": 1, "temperature": 0, "votes": 3, "tiebreak_model": "gpt-4.1",
       "questions": ["grounded", "result_class"], "rubric_version": "rc-1.0" },
     {}

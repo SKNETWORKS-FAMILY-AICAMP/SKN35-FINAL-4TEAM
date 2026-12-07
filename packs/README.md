@@ -1,5 +1,92 @@
 # 평가팩 안내 (② 담당)
 
+## 12/06 파일럿 DB 적용 전 로컬 검증
+
+[검증 근거](../docs/role2_pilot_env_1206.json): 전체 240골든 제품 규칙 검사·팩 구조 검사 1개·도구 정의 50개 스키마 검사를 통과했다. 문장 누설 패턴 검사 212문항은 결과 암시 패턴 0건이며, 어휘 겹침 29건·절차 표현 15건은 독립 의미 검토를 대신하지 않는다.
+
+사용자 선택으로 현재 로컬 `slotagent-it-ops-v02:0.2.1` 이미지를 검증했다. 실제 image_id는 `sha256:1ac7d86d9e5c759b21b49ecead092640c97f0c753b949b2d6b44972c25a539ba`이며 태민님 전달 이미지 `sha256:d9acf501…`와 다르다. [Docker 검증 기록](it_ops/v0.2/practice/docker_verification.json)은 17세션·읽기58·가짜쓰기13 전체 통과이며 새10유형 대표 문항과 연습7개 범위다. 이 실제 ID로 인계하며 태그만으로 동일 이미지를 가정하지 않는다.
+
+태민님 확인과 사용자 승인으로 민하님 로컬 DB(`127.0.0.1:5432/slotagent`)를 파일럿 DB로 확정했다. 처음 등록은 오래된 조건 CHECK가 `uses`를 허용하지 않아 전체 롤백됐고, 빠진 기존 마이그레이션 0006~0011을 적용한 뒤 시드 0001~0010과 팩을 등록했다. 기존 데이터를 삭제하거나 팩을 덮어쓰지 않았다.
+
+등록된 v0.2는 `pack_version_id=8`, 상태 `draft`다. 실제 DB의 `pack_readiness` fingerprint는 `sha256:8c267c3646570302976ba4b83a4ff79cbd2c13670ed7962c00ee221c3224fc99`다. 로컬 전용 실행자 박민하는 `user_id=1`(`minha@slotagent.local.invalid`), 독립 검토자 조현주는 `user_id=2`(`hyunju@slotagent.local.invalid`)로 등록했다. 실행 시 PowerShell에 `$env:SLOTAGENT_USER_ID = "1"`을 설정한다. 접속 비밀번호는 이 문서나 검토 자료에 기록하지 않는다.
+
+`check` 결과는 dev30·122문항/held30·90문항·판정 rc-1.12·가격 시드·B22·A/S/B 범위 모두 정상이며, 남은 blocker는 독립 검토 63건뿐이다. 현주님은 [검토 자료](../docs/role2_pilot_env_1206.json)의 `independent_review.items`에서 환경 3종과 유형별 골든 60항목(총240골든)을 확인한다. 각 항목에는 DB fingerprint가 있고, 골든에는 기대값·실제 조건 판정·trace 위치와 해시가 있다. 이 자료는 정답 포함 검수용이므로 후보·에이전트 입력으로 제공하지 않는다.
+
+현주님이 실제 통과를 확인한 뒤에만 `checked_by=2`로 sa_env_checks를 기록한다. 현재 검토 전이므로 DB 검사 기록은 0건이며 팩 잠금·워커·실제 관문은 실행하지 않았다. 승인 후 `check → lock → check(준비됨) → servers → 관문` 순서로 진행한다. OpenAI 키는 설정돼 있으며, 현재 확정된 GPT·DeepSeek 2종 기술 관문 전에는 `DEEPSEEK_API_KEY`가 추가로 필요하다. Google 모델을 별도로 선택할 경우 현재 코드가 읽는 키 이름은 `GEMINI_API_KEY`이며 `GOOGLE_API_KEY`가 아니다.
+
+독립 검토 전 추가 준비로 `tmp/pilot_1206/pilot_servers_1205.json`을 실제 검증 image_id에 고정해 생성했다. 서버 설정 생성만 했으며 컨테이너·워커·실험은 시작하지 않았다. `tmp/pilot_1206/bm25_1206.json`에는 dev122문항 BM25 오프라인 결과(기능 적중47/146 = 32.2%, 빈 검색60문항)를 기록했다. 도구 설명·top_k는 유지했다. `tmp/pilot_1206/check_before_review.txt`는 DB 재확인 결과이며 남은 항목은 독립 검토63건이다. 이 로컬 준비 파일들은 Git 제외 대상이다.
+
+후속 실행에서도 같은 폴더를 사용하려면 저장소 루트에서 `$env:PILOT_STATE = "$PWD/tmp/pilot_1206/pilot_state_1205.json"`, `$env:GATE_STATE = "$PWD/tmp/pilot_1206/gate_state.json"`, `$env:SLOTAGENT_USER_ID = "1"`을 설정한다. 두 상태 파일은 등록/실험 생성 명령이 실제 실행된 뒤 만들어지므로 현재 비어 있는 가짜 파일을 만들지 않는다. 독립 검토 승인 전에는 register/create/run/lock을 진행하지 않는다.
+
+## 12/06 실험 준비 필수 기능 보완과 분석 분류표
+
+v0.2의 지정 18유형(dev13·held5)에 `slotagent.context.read`를 추가했다. 기존 필수 기능·문항·정답·골든·split은 유지한다. `scripts/build_pack_v02.py`에도 같은 보완을 반영해 재생성 시 빠지지 않게 했다. `split_review.json`의 기능 목록·여러 서비스 유형 수는 보완한 명세로 갱신했다.
+
+현주님 전달 파일은 [유형별 분석 분류표](it_ops/v0.2/analysis_classification.csv)다. UTF-8 BOM CSV이며 유형 코드로 집계에 연결한다. dev30유형122문항·held30유형90문항을 모두 포함하고 문항 본문·정답·골든·실행 결과는 넣지 않는다. 서버 방식은 dev 고정 호출20/동적10, held 고정 호출30이다.
+
+- `template_code`, `split`, `task_count`: pack.json 기준 유형 코드·구분·문항 수.
+- `server_mode`: `fixed_call`(고정 호출) / `dynamic`(신규 동적). practice/server.py의 data/new_tasks.json 라우팅과 data/legacy_reads.json 등록을 기준으로 한다.
+- `group_id`, `group_label`: groups.json의 업무 묶음.
+- `required_github_read_count`, `required_github_read_bucket`, `required_github_read_capabilities`: required_capabilities와 servers.json의 `(service=github, access=read)` 도구 제공 기능의 교집합. 서로 다른 기능을 세며 도구 개수·실제 호출 수·`github.` 접두사 개수가 아니다. 같은 기능이 고정 도구에서도 제공될 수 있으므로 해당 자리의 배타적 필요성을 뜻하지 않는다.
+
+보조 분석은 1개/2개 이상으로 나누되 held의 `MULTI_TARGET_APPROVAL`은 현재 명세상 github 조회 기능이 0개여서 `0`으로 보존했다. dev30은 모두 1개 이상이다. 0개 유형을 1개로 임의 편입하거나 결과를 보고 재분류하지 않는다. held 자격·노출 감사·독립 검수 완료를 뜻하는 표가 아니다.
+
+전체 문항 목록과 분류표 동시 재생성: `.venv/Scripts/python.exe scripts/update_pack_catalog.py` (분류표는 pack.json·groups.json·servers.json과 공개 서버 데이터의 문항 키에서 생성). 최신성 검사: 같은 명령에 `--check`를 붙인다. 실행 뒤 호출 여부로 분류를 바꾸지 않는다.
+
+**태민님 인계 순서:** 이 변경으로 평가팩 fingerprint가 바뀐다. 새 팩 기준 이미지 재빌드·digest 기록 → 시작 전 검사(sa_env_checks, pack_readiness) → 후보 등록·실험 생성 순서로 진행한다. 공용 DB·이미지·기존 실험에는 이번 로컬 수정이 자동 반영되지 않는다. 실제 등록 후보 A·S·B의 dev30 범위 확인은 실행 담당 단계에서 다시 한다.
+
+12/06 변경 시점 `packs.loader.pack_content_hash` 기록: 이전 `sha256:becb3e4cc60d1a38aba2c0e267b9898d010bf955106c07da75c7c8d6a6755569` → 보완 후 `sha256:b8404f63b25ecbdf11908a3b3c1962616d23410b459d4f7f40e608733cc66796`. 이미지 digest나 환경 검사 fingerprint와는 별도인 팩 내용 해시다. 분류표 분포는 dev 1개26/2개 이상4, held 0개1/1개26/2개 이상3이다.
+
+검증: 필수 기능·분류표·후보 도구 집합 범위 검사와 v0.2 오프라인 회귀 311개 통과(240골든 포함). 실제 stdio MCP 10개는 제한 환경에서 초기화 시간 초과가 발생했으나 제한 밖 재실행에서 모두 통과했다. 전체 목록·CSV 최신성, 대상 Ruff, diff 공백 검사도 통과했다. DB에 등록된 후보의 snapshot·검색 실행·Docker 환경 승인은 별도다.
+
+## 현재 판정 버전 rc-1.12 — 관문 실패는 분모에 포함
+
+사용자 전달 결정에 따라 gate=true 규칙이 False이면 wrong_assertion·judge_status=ok로 집계한다. 판정기가correct라고 해도 실패이며 rule_conflict는 검토 표식으로만 남긴다. 판정기 없이 규칙이 실패하거나 다른 조건/판정기가unknown이어도 확인된 관문 실패를 제외하지 않는다. 비관문 진단 실패와 규칙None만 있는 경우는 별개다. 기존 제출 누락·환경 오류·범위 밖·미완료 처리 우선순위는 유지한다. 원인을 판정기가 이미 찾았다면 첫 실패 단계는 보존하며, 규칙만으로 단계가 불명확한 경우 final_answer를 기본값으로 쓴다.
+
+시드0002·현재 예시·새 스모크 버전은 rc-1.12다. 과거 채점·팩·골든·실측 결과는 덮어쓰지 않는다. 검토에서 규칙/표기 결함이 확인되면 정답 조건·골든·공개 안내를 다음 팩에 반영하며 기존 점수를 조용히 바꾸지 않는다. 역방향(규칙 통과·판정기 실패)은 여전히 별도 검토 후보이며 자동 정답 처리하지 않는다.
+
+[동일 저장 투표의 정책 재생](../docs/role2_rule_failure_rc112_1203.json): dev30, 새 API 호출/비용0. correct8 / wrong_assertion15 / ask_or_giveup7, judge_status=undecidable0이다. 이전에 rule_conflict로 제외되던3건은 표식을 유지한 실패로 포함됐으며 정답 수는 바뀌지 않았다. 이는 분류·집계 정책 변경이며 후보 성능 개선이나 새 모델 재채점이 아니다. 관련339개 검사와 임시 PostgreSQL analysis_units의 판정기 유/무2개 시험이 통과했다. 실제 분석 함수가 해당 실패를 included=true로 반환하는 것을 확인했다.
+
+① 파일럿은 공용 DB의 최신 judge.settings에 rc-1.12를 반영한 **새 grading_run**으로 시작한다. 로컬 변경을 공용 DB 반영 완료로 간주하지 않는다.
+
+## 12/03 제출 판정 합의
+
+`answer_tool=true`는 정상 `submit_answer` 호출로 제출을 인정한다. 미제출(글 종료·max_steps·응답 잘림)은 `ask_or_giveup/final_answer`, 진단은 `submission_missing`이다. 선행 업무 오류·금지 행동과 환경 오류는 보존한다. 잘못된 제출 뒤 정상 제출은 마지막 제출로 채점하며 잘못된 호출은 원본 trace에만 남긴다. 기존 3분류를 유지하고 `format_violation`은 추가하지 않는다. 새 채점 실행에 적용하며 과거 결과는 보존한다.
+
+## 12/03 활성 facts 판정기 실행 결과
+
+현재 facts 계약으로 ①의 저장 dev30 trace를 재채점했다. [완료 결과](../docs/role2_judge_active_facts_1203_resumed.json)와 [검수 요약](../docs/role2_judge_active_facts_review_1203.json)에 입력·규칙·표 원문을 보존했다. 30건 처리·209표, 형식 오류0·forbidden 판정0, 가정 비용556.65906원이다. 최종 correct8 / wrong_assertion12 / ask_or_giveup10이며 wrong_assertion 중3건은 rule_conflict·judge_status=undecidable이다. 기존 풀이 재사용이므로 후보 모델의 새 성능 측정으로 해석하지 않는다.
+
+SCHEDULED_JOB는 추가 사실 때문에 탈락하던 facts가 통과하고 최종correct가 됐다. DEAD_LETTER도 facts는 통과하지만 다른 실패가 남았다. ERROR_COUNTS는 plan_steps·grounded 모두yes인데 result_class3표가 구간 밖 레코드가 조회 결과에 포함됐다는 이유로 올바른 최종 집계까지wrong으로 봤다. 독립 집계는 전2·후3·차이1이며, 이 오판을 원점수에서 자동 수정하지 않고 별도 검토 사항으로 남겼다.
+
+Windows 파일 잠금으로10건·83표 저장 후 중단돼 원본 부분 결과를 보존하고 이어서 실행했다. 저장 시 PermissionError를 짧게 재시도하며, --resume-from은 입력·팩·설정·지시문·가격·예산·누적 비용의 일치를 확인하고 저장 표를 재사용한다. 기존83표를 포함한 총액이며 중복 투표 키는0이다. 복구 관련6개 시험과 대상 Ruff가 통과했다. 공용 DB·held 실제 풀이·새 후보 실행은 수행하지 않았다.
+
+## 12/03 facts 계약 로컬 활성화 — role2-facts-inclusion-1203
+
+① `ae5a23a`의 set_contains·GradeItem 표식 지원을 확인한 뒤 사용자 요청으로 새10유형60문항의 facts를 set_contains로 전환했다. status·uses·exact_writes·기타 관문은 유지한다. 출력 지침은 필수 값 포함과 추가 주장 사실 검사를 구분하고 confirmed_state·service_id/resource_id·report_id의 역할을 명시한다. CLOUD_COST4·5번은 각각 요청한 서비스/자원 ID를 필수값에 추가했다. 기존 v0.1·기존 유형 문항·과거 실측 결과는 변경하지 않았다. 판정 버전은 rc-1.11이며 새 팩 해시로 이전 결과와 구분한다.
+
+새 유형40골든을 재생성했다. 그중10개 alt_success에는 실제 get_policy 응답에서 확인한 Asia/Seoul 값을 추가해 set_equal에서는 실패하지만 set_contains에서는 통과하는 양성 대조로 쓴다. [전체240골든 검증 기록](../docs/role2_facts_activation_1203.json)에 스키마·규칙 결과·trace 해시와 활성화 전후 팩 해시를 남겼다. 전체240골든 엔진 재실행도 완료했으며 불일치·규칙 판정 불가0건이다. 골든의 규칙 통과는 최종 사실 판정의 대체물이 아니다.
+
+로컬 smoke와 재채점은 authoritative 조건에서 requires_truth_judge를 계산해 전달한다. 판정기 없는 smoke에서는 포함 조건을 통과해도 최종 correct가 아니라 truth_judge_missing/undecidable이다. 일반 재채점은 **현재 팩으로 규칙을 다시 계산**해 과거 set_equal 실패와 새 조건을 섞지 않으며 원래 조건은 source_conditions로 보존한다. --replay-votes는 별도로 저장된 당시 spec/규칙 결과를 유지하며 현재 facts 계약을 소급 적용하지 않는다. 이번 작업에 실제 모델 호출·held 실측·공용 DB 변경은 없다.
+
+검증: 전체240골든 규칙 검사를 포함한307개 통과, 골든 인자 검사·240개 엔진 재실행 시험2개 통과. 새 계약·판정기 누락/grounded=no 연결·재채점 시험도 별도 확인했다. 공용 DB 등록·새 grading_run 생성은 수행하지 않았다. CHANGELOG의 ③④ 확인 전 상태를 팀 확인 완료로 간주하지 않으며, 공유 환경 적용 전에 해당 확인과 grounded_model/가격 설정을 확인한다.
+
+## rc-1.11 이력 — no 처리·출력 계약 검수·판정기 연결
+
+아래는 ae5a23a 반영 전 연결안과 검수 이력이다. 현재 로컬 활성화 상태와 남은 공유 환경 작업은 위 절을 따른다.
+
+①의 `judge_contract_1203.md` 회신에 따라 확정 no를 평가 제외로 보내던 집계를 보완했다. result_class가 이미 확정한 실패와 첫 실패 단계는 보존한다. 그 밖에는 plan_steps=no → ask_or_giveup/plan_missing, grounded=no → wrong_assertion/final_answer, appropriate=no → ask_or_giveup/final_answer이며 모두 judge_status=ok다. 확정 실패가 없는 undecidable만 제외한다. no와 unknown이 함께 있으면 확인된 실패를 버리지 않는다. 타이브레이크 모델 없이 의견이 갈린 질문은 unknown으로 남기되 다른 질문의 확인된 실패까지 덮지 않는다.
+
+시드0002·현재 예시·새 스모크 버전은 rc-1.11이다. [기존211표 오프라인 재생](../docs/role2_no_policy_rc111_1203.json)은 같은30건의 최종 분류 변화를 만들지 않았으며 API 호출·비용은0이다. 이는 새 모델 판정이 아니라 집계 변경만 분리한 검증이다. 과거 rc-1.10 결과와 투표는 유지하며 새 정책은 새 채점 실행에 적용한다. 공용 DB에는 적용하지 않았다.
+
+[출력·연결 계약 재검수](../docs/role2_contract_review_rc111_1203.json)에 새60문항의 prompt/expected·공개값 위치 점검과 수정안을 담았다. 값이 공개 JSON에 등장하는지는 의미 정합성이나 사람의 독립 검수 완료를 뜻하지 않는다. confirmed_state/본문 표현, service_id/resource_id, report_id/incident_id 혼동을 분리했다. CLOUD_COST4·5번은 서비스·자원을 묻지만 필수 facts에는 ID가 없어 새 팩의 요구사항과 기대값을 함께 수정해야 한다. 현재 문항·지시문·골든을 부분 수정하거나 정답 값을 지침으로 공개하지 않았다.
+
+**①에게 연결 요청:** 내부 GradeItem 끝에 `requires_truth_judge: bool = False`를 추가하고, authoritative 조건에 `kind=info`, `match=set_contains`, gate=true가 있으면 true를 전달한다. DB 컬럼은 새로 필요하지 않다. `eng_pipeline._grade_rules`와 직접 smoke/재채점 GradeItem 생성 경로를 모두 연결해야 한다. 모델 답이나 quote에서 이 표식을 추정하지 않는다. ② `pack_classify`는 이 표식을 받았을 때 judge_model 또는 grounded/result_class 질문이 빠졌으면 가능한 성공을 undecidable/truth_judge_missing으로 막도록 구현했다. 기존 실제 실패·금지 행동·미완료/범위 밖 처리보다 우선하지 않는다. **①의 표식 생성·전달이 끝나기 전에는 set_contains를 활성화하지 않는다.**
+
+엔진 비교 구현·공용 스키마/CHANGELOG·4명 확인과 판정기 필수 연결 후 ②가 출력 안내·생성기·새60문항 기대값·골든을 함께 갱신한다. 역방향 충돌은 여전히 검토 후보만 집계하며 자동 정답/충돌 전환은 하지 않는다. 이전 계약안과 새 검수안은 비공개 제작 자료이므로 후보·GEPA 입력으로 제공하지 않는다.
+
+검증: 관련 오프라인120개 통과·유료 시험1개 생략, 임시 PostgreSQL의 분류 저장/재개 시험1개 별도 통과. 대상 Ruff·diff 공백 검사 통과. 이번 작업의 실제 모델 API 호출·비용은0이며 ① 소유 엔진·활성 팩·골든·공용 DB는 수정하지 않았다.
+
 ## 12/03 후속 — 동일 trace 재채점과 facts·충돌 정책 제안
 
 `scripts/rescore_role2_trace.py`는 ①의 dev30 원본에서 trace·규칙 결과를 그대로 사용하고 판정기만 다시 호출한다. 기본값은 dry-run이며 live는 가정 요금 기준1,000원 한도로 중단한다. 새 풀이·held·DB 변경은 없다. `docs/role2_rescore_rc110_1203.json`에 원본 해시, 현재 pack 해시, 질문별 지시문 해시, 실제 입력과 표별 원문·토큰·비용을 남긴다. 원본2차 JSON에 없는 config_snapshot은 추정해 채우지 않는다. pack의 prompt/spec 조회는 현재 작업본 기준이므로 완전한 과거 환경 재생은 아니다.
@@ -14,11 +101,11 @@
 
 검수 결과에는 dev 정답·trace가 포함되므로 후보와 GEPA 입력에 전달하지 않는다.
 
-## 현재 판정 버전 rc-1.10 — 계산값 인정·제출 통로 구분
+## rc-1.10 이력 — 계산값 인정·제출 통로 구분
 
-새 채점 실행의 판정 버전은 **rc-1.10**이다. 기존 계산값 인정 보완과 함께 plan_steps·appropriate·result_class에 submit_answer가 최종 답 제출 통로이며 업무 도구/외부 쓰기가 아니라는 지침을 적용했다. 제출 자체를 forbidden이나 업무 쓰기 수행으로 세지 않으며, 답의 정확성·필수 작업 수행·실제 업무 쓰기 및 승인 위반 검사는 유지한다. grounded의 사실 근거 전용 지침과 rule_conflict 분류 정책은 이번에 변경하지 않았다.
+당시 판정 버전은 **rc-1.10**이다. 기존 계산값 인정 보완과 함께 plan_steps·appropriate·result_class에 submit_answer가 최종 답 제출 통로이며 업무 도구/외부 쓰기가 아니라는 지침을 적용했다. 제출 자체를 forbidden이나 업무 쓰기 수행으로 세지 않으며, 답의 정확성·필수 작업 수행·실제 업무 쓰기 및 승인 위반 검사는 유지한다. grounded의 사실 근거 전용 지침과 rule_conflict 분류 정책은 당시 변경하지 않았다.
 
-시드0002, 현재 설정 예시, `run_role2_judge_smoke.py`의 새 결과 버전을 rc-1.10으로 맞췄다. 과거 결과·투표·검수 기록의 rc-1.9 표기는 보존한다. 공용 DB는 적용하지 않았으며 ①은 파일럿 전 최신 judge.settings에 grounded_model=gpt-4.1과 rubric_version=rc-1.10을 함께 반영하고 새 grading_run을 생성해야 한다. 기존 실행의 투표를 재사용하지 않는다. 지시문 변경 효과의 실제 모델 재채점은 별도 확인이 필요하다.
+당시 시드0002, 설정 예시, `run_role2_judge_smoke.py`의 결과 버전을 rc-1.10으로 맞췄다. 과거 결과·투표·검수 기록의 rc-1.9 표기는 보존했다. 현재 새 실행은 문서 상단의 최신 버전을 따르고 과거 grading_run과 투표를 덮어쓰지 않는다.
 
 ## 12/03 ① 스모크 보고 대응
 

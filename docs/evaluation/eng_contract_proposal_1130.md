@@ -1,3 +1,5 @@
+> 2026-12-03 ①② 합의: 아래 format_violation 추가 제안은 채택하지 않는다. 기존 3분류와 미제출 ask_or_giveup/final_answer 기준은 [현재 결정](../decisions_pending.md)을 따른다.
+
 # ① 계약 변경 제안 (11/30, ② 파일럿 후속 요청 대응)
 
 **상태 (11/30):** C2·C3(`link` v2)은 ① 결정으로 먼저 적용함 — `answer_condition.schema.json`, `grading/eng_rules.py` `_link_v2`, 시험 `tests/test_eng_link_v2.py`, CHANGELOG. 4명 확인 전. **C1 은 ③④ 파일(통계 분류 목록·화면)과 DB 0007 이 걸려 제안으로만 둠.**

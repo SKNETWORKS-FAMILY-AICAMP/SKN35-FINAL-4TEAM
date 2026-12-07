@@ -61,6 +61,12 @@ def render_report_pdf(report: dict) -> bytes:
             for row in detail["by_template"]:
                 add(f"{row['template_code']} · 후보 {row['label']} · 정답 {row['k']}/{row['n']}"
                     f" · 범위 밖 {row.get('out_of_scope', 0)}건")
+        for comparison in detail.get("pilot_comparisons", []):
+            if comparison["groups"]:
+                add(f"보조 보고 단위별 성공률 · 비교 #{comparison['comparison_id']}", heading)
+                for group in comparison["groups"]:
+                    add(f"{group['dimension']} · {group['label']} · {group['tasks']}문항"
+                        f" · 기준 {group['baseline_rate']:.1%} · 후보 {group['candidate_rate']:.1%}")
         if detail["tool_time_top"]:
             add("도구 실행 시간", heading)
             for row in detail["tool_time_top"]:

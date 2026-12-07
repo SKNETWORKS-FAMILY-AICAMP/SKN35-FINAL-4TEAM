@@ -4,15 +4,17 @@ import argparse
 import json
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 PACK = ROOT / "packs/it_ops/v0.2"
 sys.path.insert(0, str(ROOT / "backend/src"))
 sys.path.insert(0, str(PACK / "reference"))
 
-from runtime import TOOLS, grade, replay
-from slotagent.engine.eng_stdio import StdioTools
+from runtime import TOOLS, grade, replay  # noqa: E402
+from slotagent.engine.eng_stdio import StdioTools  # noqa: E402
 
 
 def read(path):
@@ -118,7 +120,7 @@ def verify(image):
     )
     report = {
         "image_id": image_id,
-        "date": "2026-12-01",
+        "date": datetime.now(ZoneInfo("Asia/Seoul")).date().isoformat(),
         "runs": results,
         "all_passed": True,
         "actual_model_called": False,

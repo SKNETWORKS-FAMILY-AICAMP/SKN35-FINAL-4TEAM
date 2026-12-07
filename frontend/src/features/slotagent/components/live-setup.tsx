@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import type { PlanProposalRequest, PlanProposalResponse, RegisterAgentResponse } from "@/types/contracts";
-import { createExperiment, proposePlan, registerAgent, registerCandidate } from "../api";
+import type { ListCandidatesResponse, PlanProposalRequest, PlanProposalResponse, RegisterAgentResponse } from "@/types/contracts";
+import { createExperiment, listCandidates, proposePlan, registerAgent, registerCandidate } from "../api";
 import { PilotChat } from "./pilot-chat";
 
 // 실제 API 로 등록 → 후보 → 계획 제안 → 초안. 입력은 계약 모양 JSON 그대로 (검사는 백엔드가 함).
@@ -23,7 +23,26 @@ export function LiveSetup() {
   const [experimentId, setExperimentId] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [candidateList, setCandidateList] = useState<ListCandidatesResponse | null>(null);
+  const [candidateError, setCandidateError] = useState("");
+  const candidateCount = extra.length;
+
+  useEffect(() => {
+    if (slotId === null) return;
+    let current = true;
+    listCandidates(slotId).then(
+      (result) => { if (current) { setCandidateList(result); setCandidateError(""); } },
+      (reason: Error) => { if (current) setCandidateError(reason.message); },
+    );
+    return () => { current = false; };
+  }, [slotId, candidateCount]);
   const slot = agent?.slots.find((s) => s.slot_id === slotId);
+  const estimates = candidateList && candidateList.slot_id === slotId
+    ? candidateList.candidates.filter((candidate) => candidate.is_baseline || extra.includes(candidate.candidate_id))
+    : [];
+  const cost = (range: number[] | null) => range
+    ? [...new Set(range.map((value) => value.toLocaleString("ko-KR", { maximumFractionDigits: 4 })))].join("~") + "원"
+    : "실측 전";
 
   async function act(work: () => Promise<void>) {
     setError(""); setBusy(true);
@@ -73,10 +92,31 @@ export function LiveSetup() {
       <div className="field"><label htmlFor="candidate-json">후보 요청 (register_candidate_request)</label><textarea id="candidate-json" rows={6} value={candidateJson} onChange={(e) => setCandidateJson(e.target.value)} placeholder='{"label": "B", "name": "...", "component_spec": {...}}' /></div>
       <Button onClick={addCandidate} disabled={busy || !candidateJson.trim() || extra.length >= 2}>후보 추가</Button>
       <p className="small muted mt-2">후보: 기준 #{slot.baseline_candidate_id}{extra.map((id) => `, #${id}`).join("")}</p>
+      {candidateError && <p role="status">{candidateError}</p>}
+      <dl className="friendly-facts">
+        {estimates.map(({ candidate_id, label, name, tool_tokens: tokens }) => tokens && (
+          <div key={candidate_id} className="contents">
+            <dt>{label} · {name}</dt>
+            <dd>도구 설명 {tokens.approximate ? "약 " : ""}{tokens.initial_tokens.toLocaleString("ko-KR")} 토큰
+              {tokens.max_tokens > tokens.initial_tokens && ` (처음 노출 · 검색으로 최대 ${tokens.max_tokens.toLocaleString("ko-KR")} 토큰)`}
+            </dd>
+          </div>
+        ))}
+      </dl>
     </section>}
     {slot && extra.length > 0 && <section className="card mt-4">
       <h2>3. 계획 제안</h2>
       <div className="field"><label htmlFor="pack">평가팩 버전 번호 (잠긴 팩)</label><input id="pack" type="number" min={1} value={packId} onChange={(e) => setPackId(e.target.value)} /></div>
+      <dl className="friendly-facts">
+        {estimates.map(({ candidate_id, label, tool_tokens: tokens }) => tokens && (
+          <div key={candidate_id} className="contents">
+            <dt>{label} · 시행당 도구 설명 예상 비용</dt>
+            <dd>{cost(tokens.estimated_description_cost_krw)}</dd>
+            <dt>{label} · 시행당 전체 비용 실측 범위</dt>
+            <dd>{cost(tokens.observed_trial_cost_krw)}</dd>
+          </div>
+        ))}
+      </dl>
       <Button onClick={propose} disabled={busy}>계획 받기</Button>
       {proposal && <><dl className="friendly-facts mt-4"><dt>문항 유형</dt><dd>{proposal.n_templates}개</dd><dt>문항</dt><dd>{proposal.n_tasks}개</dd><dt>반복</dt><dd>{proposal.reps}번</dd><dt>전체 풀이</dt><dd>{proposal.trials}회</dd></dl>
         {proposal.warnings?.map((w) => <p key={w} className="banner">{w}</p>)}</>}

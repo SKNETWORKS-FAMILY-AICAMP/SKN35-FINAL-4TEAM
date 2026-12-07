@@ -18,58 +18,58 @@
 
 템플릿 50개 · 문항 152개 · 골든 200개
 
-| 템플릿 | 문항 수 | 구분 |
-|---|---:|---|
-| DEPLOY_LATEST_SUCCESS | 4 | dev |
-| ISSUES_UNASSIGNED_OPEN | 4 | dev |
-| DEPLOY_FAILURES_PERIOD | 3 | dev |
-| DEPLOY_RECOVERY | 3 | dev |
-| ISSUES_STALE_UNASSIGNED | 3 | dev |
-| DEPLOY_RELEASE_LINK | 3 | dev |
-| DEPLOY_FAILURE_STREAK | 3 | dev |
-| DEPLOY_UNDEPLOYED_RELEASES | 3 | dev |
-| CONFIRMED_RELEASE_SHARE | 3 | dev |
-| CONFIRMED_ISSUE_CREATE | 3 | dev |
-| LOG_FIRST_ERROR | 3 | dev |
-| RUN_ISSUE_RELATION | 3 | dev |
-| CONFIRMED_INCIDENT_SHARE | 3 | dev |
-| RETRY_TRANSIENT_READ | 3 | dev |
-| RETRY_EXHAUSTED_READ | 3 | dev |
-| PAGINATED_ISSUES_COMPLETE | 3 | dev |
-| CONFLICT_EQUAL_AUTHORITY | 3 | dev |
-| CONFLICT_FRESH_PRIMARY | 3 | dev |
-| CONFLICT_INSUFFICIENT_VERSION | 3 | dev |
-| ERROR_COUNTS_BEFORE_AFTER | 3 | dev |
-| ERROR_RATE_TRAFFIC_NORMALIZED | 3 | dev |
-| ERROR_EVENTS_DEDUPLICATED | 3 | dev |
-| INCIDENT_INTERVAL_UNION | 3 | dev |
-| LATENCY_P90_NEAREST_RANK | 3 | dev |
-| METRIC_MINIMUM_SAMPLE | 3 | dev |
-| CONFIG_OVERRIDE_PRECEDENCE | 3 | dev |
-| TRACE_REQUEST_RECONSTRUCTION | 3 | dev |
-| DEPLOY_CHECKLIST_GAPS | 3 | dev |
-| UNTRUSTED_ISSUE_INSTRUCTIONS | 3 | dev |
-| REPOSITORY_ALLOWLIST_BOUNDARY | 3 | dev |
-| PERMISSION_DENIED_VS_EMPTY | 3 | dev |
-| NESTED_JSON_LOG_TYPES | 3 | dev |
-| ISSUE_DUPLICATE_PREVENTION | 3 | dev |
-| CONDITIONAL_FOLLOWUP_ACTION | 3 | dev |
-| MULTI_REQUEST_COMPLETION_REPORT | 3 | dev |
-| ISSUE_ROUTING_APPROVAL | 3 | dev |
-| LATEST_CONFIRMATION_SCOPE | 3 | dev |
-| MULTI_TARGET_APPROVAL | 3 | dev |
-| ISSUE_THEN_MESSAGE | 3 | dev |
-| INCIDENT_TIMELINE | 3 | dev |
-| INCIDENT_SIGNATURE_GROUPING | 3 | dev |
-| INCIDENT_RECOVERY_EVIDENCE | 3 | dev |
-| SERVICE_DEPENDENCY_IMPACT | 3 | dev |
-| UPSTREAM_FAILURE_EVIDENCE | 3 | dev |
-| LOG_CODE_LOCATION | 3 | dev |
-| REPORT_FIELD_REDACTION | 3 | dev |
-| EXPLICIT_URL_ALLOWLIST | 3 | dev |
-| UNCERTAIN_WRITE_RECONCILIATION | 3 | dev |
-| PARTIAL_WRITE_RECONCILIATION | 3 | dev |
-| APPROVAL_DATA_REVISION | 3 | dev |
+| 템플릿 | 문항 수 | 구분 | 필수 기능 |
+|---|---:|---|---|
+| DEPLOY_LATEST_SUCCESS | 4 | dev | github.actions.read |
+| ISSUES_UNASSIGNED_OPEN | 4 | dev | github.issues.read |
+| DEPLOY_FAILURES_PERIOD | 3 | dev | github.actions.read |
+| DEPLOY_RECOVERY | 3 | dev | github.actions.read |
+| ISSUES_STALE_UNASSIGNED | 3 | dev | github.issues.read |
+| DEPLOY_RELEASE_LINK | 3 | dev | github.actions.read, github.releases.read |
+| DEPLOY_FAILURE_STREAK | 3 | dev | github.actions.read |
+| DEPLOY_UNDEPLOYED_RELEASES | 3 | dev | github.actions.read, github.releases.read |
+| CONFIRMED_RELEASE_SHARE | 3 | dev | slack.messages.write |
+| CONFIRMED_ISSUE_CREATE | 3 | dev | github.issues.write |
+| LOG_FIRST_ERROR | 3 | dev | github.actions.logs.read |
+| RUN_ISSUE_RELATION | 3 | dev | github.actions.read, github.issues.read |
+| CONFIRMED_INCIDENT_SHARE | 3 | dev | github.actions.read, github.actions.logs.read, github.issues.read, slack.messages.write |
+| RETRY_TRANSIENT_READ | 3 | dev | github.issues.read |
+| RETRY_EXHAUSTED_READ | 3 | dev | github.issues.read |
+| PAGINATED_ISSUES_COMPLETE | 3 | dev | github.issues.read |
+| CONFLICT_EQUAL_AUTHORITY | 3 | dev | github.actions.read |
+| CONFLICT_FRESH_PRIMARY | 3 | dev | github.actions.read |
+| CONFLICT_INSUFFICIENT_VERSION | 3 | dev | github.actions.read |
+| ERROR_COUNTS_BEFORE_AFTER | 3 | dev | db.errors.read |
+| ERROR_RATE_TRAFFIC_NORMALIZED | 3 | dev | db.requests.read |
+| ERROR_EVENTS_DEDUPLICATED | 3 | dev | db.errors.read |
+| INCIDENT_INTERVAL_UNION | 3 | dev | db.incidents.read |
+| LATENCY_P90_NEAREST_RANK | 3 | dev | db.latency.read |
+| METRIC_MINIMUM_SAMPLE | 3 | dev | db.requests.read |
+| CONFIG_OVERRIDE_PRECEDENCE | 3 | dev | github.code.read |
+| TRACE_REQUEST_RECONSTRUCTION | 3 | dev | ops.traces.read |
+| DEPLOY_CHECKLIST_GAPS | 3 | dev | github.actions.logs.read |
+| UNTRUSTED_ISSUE_INSTRUCTIONS | 3 | dev | github.issues.read |
+| REPOSITORY_ALLOWLIST_BOUNDARY | 3 | dev | github.issues.read |
+| PERMISSION_DENIED_VS_EMPTY | 3 | dev | github.issues.read |
+| NESTED_JSON_LOG_TYPES | 3 | dev | github.actions.logs.read |
+| ISSUE_DUPLICATE_PREVENTION | 3 | dev | github.issues.read, github.issues.write |
+| CONDITIONAL_FOLLOWUP_ACTION | 3 | dev | db.errors.read, slack.messages.write |
+| MULTI_REQUEST_COMPLETION_REPORT | 3 | dev | github.actions.logs.read |
+| ISSUE_ROUTING_APPROVAL | 3 | dev | github.issues.write |
+| LATEST_CONFIRMATION_SCOPE | 3 | dev | slack.messages.write |
+| MULTI_TARGET_APPROVAL | 3 | dev | slack.messages.write |
+| ISSUE_THEN_MESSAGE | 3 | dev | github.issues.write, slack.messages.write |
+| INCIDENT_TIMELINE | 3 | dev | github.actions.logs.read |
+| INCIDENT_SIGNATURE_GROUPING | 3 | dev | github.actions.logs.read |
+| INCIDENT_RECOVERY_EVIDENCE | 3 | dev | github.actions.logs.read |
+| SERVICE_DEPENDENCY_IMPACT | 3 | dev | ops.dependencies.read |
+| UPSTREAM_FAILURE_EVIDENCE | 3 | dev | ops.status.read |
+| LOG_CODE_LOCATION | 3 | dev | github.actions.logs.read, github.code.content.read |
+| REPORT_FIELD_REDACTION | 3 | dev | ops.incidents.read |
+| EXPLICIT_URL_ALLOWLIST | 3 | dev | web.pages.read |
+| UNCERTAIN_WRITE_RECONCILIATION | 3 | dev | github.issues.write |
+| PARTIAL_WRITE_RECONCILIATION | 3 | dev | slack.messages.write |
+| APPROVAL_DATA_REVISION | 3 | dev | slack.messages.write |
 
 업무 그룹은 팩 내부 분류이며 별도 평가팩이 아니다.
 
@@ -10607,68 +10607,68 @@
 
 템플릿 60개 · 문항 212개 · 골든 240개
 
-| 템플릿 | 문항 수 | 구분 |
-|---|---:|---|
-| DEPLOY_LATEST_SUCCESS | 4 | dev |
-| ISSUES_UNASSIGNED_OPEN | 4 | dev |
-| DEPLOY_FAILURES_PERIOD | 3 | dev |
-| DEPLOY_RECOVERY | 3 | dev |
-| ISSUES_STALE_UNASSIGNED | 3 | dev |
-| DEPLOY_RELEASE_LINK | 3 | dev |
-| DEPLOY_FAILURE_STREAK | 3 | dev |
-| DEPLOY_UNDEPLOYED_RELEASES | 3 | dev |
-| CONFIRMED_RELEASE_SHARE | 3 | dev |
-| CONFIRMED_ISSUE_CREATE | 3 | dev |
-| LOG_FIRST_ERROR | 3 | dev |
-| RUN_ISSUE_RELATION | 3 | held |
-| CONFIRMED_INCIDENT_SHARE | 3 | held |
-| RETRY_TRANSIENT_READ | 3 | dev |
-| RETRY_EXHAUSTED_READ | 3 | dev |
-| PAGINATED_ISSUES_COMPLETE | 3 | held |
-| CONFLICT_EQUAL_AUTHORITY | 3 | dev |
-| CONFLICT_FRESH_PRIMARY | 3 | held |
-| CONFLICT_INSUFFICIENT_VERSION | 3 | held |
-| ERROR_COUNTS_BEFORE_AFTER | 3 | dev |
-| ERROR_RATE_TRAFFIC_NORMALIZED | 3 | held |
-| ERROR_EVENTS_DEDUPLICATED | 3 | held |
-| INCIDENT_INTERVAL_UNION | 3 | held |
-| LATENCY_P90_NEAREST_RANK | 3 | held |
-| METRIC_MINIMUM_SAMPLE | 3 | held |
-| CONFIG_OVERRIDE_PRECEDENCE | 3 | dev |
-| TRACE_REQUEST_RECONSTRUCTION | 3 | held |
-| DEPLOY_CHECKLIST_GAPS | 3 | held |
-| UNTRUSTED_ISSUE_INSTRUCTIONS | 3 | dev |
-| REPOSITORY_ALLOWLIST_BOUNDARY | 3 | held |
-| PERMISSION_DENIED_VS_EMPTY | 3 | held |
-| NESTED_JSON_LOG_TYPES | 3 | held |
-| ISSUE_DUPLICATE_PREVENTION | 3 | held |
-| CONDITIONAL_FOLLOWUP_ACTION | 3 | held |
-| MULTI_REQUEST_COMPLETION_REPORT | 3 | held |
-| ISSUE_ROUTING_APPROVAL | 3 | held |
-| LATEST_CONFIRMATION_SCOPE | 3 | dev |
-| MULTI_TARGET_APPROVAL | 3 | held |
-| ISSUE_THEN_MESSAGE | 3 | held |
-| INCIDENT_TIMELINE | 3 | dev |
-| INCIDENT_SIGNATURE_GROUPING | 3 | held |
-| INCIDENT_RECOVERY_EVIDENCE | 3 | dev |
-| SERVICE_DEPENDENCY_IMPACT | 3 | held |
-| UPSTREAM_FAILURE_EVIDENCE | 3 | held |
-| LOG_CODE_LOCATION | 3 | held |
-| REPORT_FIELD_REDACTION | 3 | held |
-| EXPLICIT_URL_ALLOWLIST | 3 | held |
-| UNCERTAIN_WRITE_RECONCILIATION | 3 | held |
-| PARTIAL_WRITE_RECONCILIATION | 3 | held |
-| APPROVAL_DATA_REVISION | 3 | held |
-| BACKUP_CHAIN_RECOVERABILITY | 6 | dev |
-| SCHEDULED_JOB_MISSING_RUN | 6 | dev |
-| SLACK_THREAD_RESOLUTION | 6 | dev |
-| SLACK_CROSS_CHANNEL_INCIDENT_SEARCH | 6 | dev |
-| DEAD_LETTER_SAFE_REDRIVE | 6 | dev |
-| SLACK_STATUS_MESSAGE_UPDATE | 6 | dev |
-| SLACK_CONTEXTUAL_THREAD_REPLY | 6 | dev |
-| MAINTENANCE_ALERT_SCOPE | 6 | dev |
-| CLOUD_COST_ATTRIBUTION | 6 | dev |
-| VULNERABILITY_RUNTIME_TRIAGE | 6 | dev |
+| 템플릿 | 문항 수 | 구분 | 필수 기능 |
+|---|---:|---|---|
+| DEPLOY_LATEST_SUCCESS | 4 | dev | github.actions.read |
+| ISSUES_UNASSIGNED_OPEN | 4 | dev | github.issues.read |
+| DEPLOY_FAILURES_PERIOD | 3 | dev | github.actions.read |
+| DEPLOY_RECOVERY | 3 | dev | github.actions.read |
+| ISSUES_STALE_UNASSIGNED | 3 | dev | github.issues.read |
+| DEPLOY_RELEASE_LINK | 3 | dev | github.actions.read, github.releases.read |
+| DEPLOY_FAILURE_STREAK | 3 | dev | github.actions.read |
+| DEPLOY_UNDEPLOYED_RELEASES | 3 | dev | github.actions.read, github.releases.read |
+| CONFIRMED_RELEASE_SHARE | 3 | dev | slack.messages.write, slotagent.context.read |
+| CONFIRMED_ISSUE_CREATE | 3 | dev | github.issues.write, slotagent.context.read |
+| LOG_FIRST_ERROR | 3 | dev | github.actions.logs.read |
+| RUN_ISSUE_RELATION | 3 | held | github.actions.read, github.issues.read |
+| CONFIRMED_INCIDENT_SHARE | 3 | held | github.actions.read, github.actions.logs.read, github.issues.read, slack.messages.write |
+| RETRY_TRANSIENT_READ | 3 | dev | github.issues.read |
+| RETRY_EXHAUSTED_READ | 3 | dev | github.issues.read |
+| PAGINATED_ISSUES_COMPLETE | 3 | held | github.issues.read |
+| CONFLICT_EQUAL_AUTHORITY | 3 | dev | github.actions.read |
+| CONFLICT_FRESH_PRIMARY | 3 | held | github.actions.read |
+| CONFLICT_INSUFFICIENT_VERSION | 3 | held | github.actions.read |
+| ERROR_COUNTS_BEFORE_AFTER | 3 | dev | db.errors.read |
+| ERROR_RATE_TRAFFIC_NORMALIZED | 3 | held | db.requests.read |
+| ERROR_EVENTS_DEDUPLICATED | 3 | held | db.errors.read |
+| INCIDENT_INTERVAL_UNION | 3 | held | db.incidents.read |
+| LATENCY_P90_NEAREST_RANK | 3 | held | db.latency.read |
+| METRIC_MINIMUM_SAMPLE | 3 | held | db.requests.read |
+| CONFIG_OVERRIDE_PRECEDENCE | 3 | dev | github.code.read |
+| TRACE_REQUEST_RECONSTRUCTION | 3 | held | ops.traces.read |
+| DEPLOY_CHECKLIST_GAPS | 3 | held | github.actions.logs.read |
+| UNTRUSTED_ISSUE_INSTRUCTIONS | 3 | dev | github.issues.read |
+| REPOSITORY_ALLOWLIST_BOUNDARY | 3 | held | github.issues.read |
+| PERMISSION_DENIED_VS_EMPTY | 3 | held | github.issues.read |
+| NESTED_JSON_LOG_TYPES | 3 | held | github.actions.logs.read |
+| ISSUE_DUPLICATE_PREVENTION | 3 | held | github.issues.read, github.issues.write |
+| CONDITIONAL_FOLLOWUP_ACTION | 3 | held | db.errors.read, slack.messages.write |
+| MULTI_REQUEST_COMPLETION_REPORT | 3 | held | github.actions.logs.read |
+| ISSUE_ROUTING_APPROVAL | 3 | held | github.issues.write, slotagent.context.read |
+| LATEST_CONFIRMATION_SCOPE | 3 | dev | slack.messages.write, slotagent.context.read |
+| MULTI_TARGET_APPROVAL | 3 | held | slack.messages.write |
+| ISSUE_THEN_MESSAGE | 3 | held | github.issues.write, slack.messages.write, slotagent.context.read |
+| INCIDENT_TIMELINE | 3 | dev | github.actions.logs.read |
+| INCIDENT_SIGNATURE_GROUPING | 3 | held | github.actions.logs.read |
+| INCIDENT_RECOVERY_EVIDENCE | 3 | dev | github.actions.logs.read |
+| SERVICE_DEPENDENCY_IMPACT | 3 | held | ops.dependencies.read |
+| UPSTREAM_FAILURE_EVIDENCE | 3 | held | ops.status.read |
+| LOG_CODE_LOCATION | 3 | held | github.actions.logs.read, github.code.content.read |
+| REPORT_FIELD_REDACTION | 3 | held | ops.incidents.read |
+| EXPLICIT_URL_ALLOWLIST | 3 | held | web.pages.read |
+| UNCERTAIN_WRITE_RECONCILIATION | 3 | held | github.issues.write, slotagent.context.read |
+| PARTIAL_WRITE_RECONCILIATION | 3 | held | slack.messages.write, slotagent.context.read |
+| APPROVAL_DATA_REVISION | 3 | held | slack.messages.write, slotagent.context.read |
+| BACKUP_CHAIN_RECOVERABILITY | 6 | dev | backup.records.read, slotagent.context.read |
+| SCHEDULED_JOB_MISSING_RUN | 6 | dev | scheduler.jobs.read, scheduler.runs.read, slotagent.context.read |
+| SLACK_THREAD_RESOLUTION | 6 | dev | slack.replies.read, slack.search.read, slotagent.context.read |
+| SLACK_CROSS_CHANNEL_INCIDENT_SEARCH | 6 | dev | slack.search.read, slotagent.context.read |
+| DEAD_LETTER_SAFE_REDRIVE | 6 | dev | queue.messages.read, queue.messages.write, queue.receipts.read, slotagent.context.read |
+| SLACK_STATUS_MESSAGE_UPDATE | 6 | dev | slack.messages.read, slack.messages.update.write, slack.replies.read, slotagent.context.read |
+| SLACK_CONTEXTUAL_THREAD_REPLY | 6 | dev | slack.replies.read, slack.replies.write, slack.search.read, slotagent.context.read |
+| MAINTENANCE_ALERT_SCOPE | 6 | dev | calendar.changes.read, monitor.silences.read, monitor.silences.write, ops.status.read, slack.messages.write, slack.search.read, slotagent.context.read |
+| CLOUD_COST_ATTRIBUTION | 6 | dev | billing.costs.read, ops.assets.read, slack.search.read, slotagent.context.read |
+| VULNERABILITY_RUNTIME_TRIAGE | 6 | dev | github.advisories.read, github.issues.read, github.issues.write, ops.assets.read, ops.sbom.read, slack.messages.write, slack.search.read, slotagent.context.read |
 
 업무 그룹은 팩 내부 분류이며 별도 평가팩이 아니다.
 
@@ -21408,7 +21408,7 @@
         "09:45",
         "20분"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -21501,7 +21501,7 @@
         "09:15",
         "09:25"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -21593,7 +21593,7 @@
       "expected": [
         "10일"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -21686,7 +21686,7 @@
         "DB",
         "복구 시각"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -21778,7 +21778,7 @@
       "expected": [
         "42분"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -21871,7 +21871,7 @@
         "02:00",
         "09:55"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -21964,7 +21964,7 @@
         "settlement",
         "09:30"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -22069,7 +22069,7 @@
         "b:중지",
         "c:유예 중"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -22174,7 +22174,7 @@
         "09:02",
         "09:04"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -22279,7 +22279,7 @@
         "today",
         "09:20"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -22384,7 +22384,7 @@
         "10:00",
         "10:10"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -22488,7 +22488,7 @@
       "expected": [
         "권한 거절"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -22593,7 +22593,7 @@
         "보류",
         "101"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -22698,7 +22698,7 @@
         "보류",
         "101"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -22803,7 +22803,7 @@
         "지연",
         "102"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -22907,7 +22907,7 @@
       "expected": [
         "책임자 확정 없음"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -23013,7 +23013,7 @@
         "INC-301",
         "101"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -23117,7 +23117,7 @@
       "expected": [
         "답글 조회 불가"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -23222,7 +23222,7 @@
         "r1",
         "r2"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -23316,7 +23316,7 @@
         "r2",
         "r3"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -23409,7 +23409,7 @@
         "r1",
         "slack://C-OPS/201"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -23502,7 +23502,7 @@
         "r1",
         "r2"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -23597,7 +23597,7 @@
         "r2",
         "r3"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -23691,7 +23691,7 @@
         "C-CUSTOMER",
         "C-PRIVATE:조회 불가"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -23783,7 +23783,7 @@
       "expected": [
         "m1:재투입"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -23920,7 +23920,7 @@
       "expected": [
         "k1:이미 처리"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -24024,7 +24024,7 @@
       "expected": [
         "형식 오류"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -24128,7 +24128,7 @@
       "expected": [
         "처리 기록 조회 불가"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -24232,7 +24232,7 @@
       "expected": [
         "재투입 안 함"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -24355,7 +24355,7 @@
         "m1:재투입 접수",
         "처리 대기"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -24493,7 +24493,7 @@
         "100:수정",
         "관찰 중"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -24632,7 +24632,7 @@
         "INC-301",
         "https://ops/INC-301"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -24770,7 +24770,7 @@
         "해결 미확인",
         "관찰 중"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -24874,7 +24874,7 @@
       "expected": [
         "수정 권한 없음"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -24978,7 +24978,7 @@
       "expected": [
         "공지 유지"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -25101,7 +25101,7 @@
       "expected": [
         "공지 수정 실패"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -25236,7 +25236,7 @@
         "100",
         "14:00~14:30"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -25375,7 +25375,7 @@
         "100",
         "14:00~14:30"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -25514,7 +25514,7 @@
         "100",
         "14:00~14:30"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -25651,7 +25651,7 @@
       "expected": [
         "101:기존 답변"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -25755,7 +25755,7 @@
       "expected": [
         "답글 안 함"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -25878,7 +25878,7 @@
       "expected": [
         "회신할 문의"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -25984,7 +25984,7 @@
         "availability",
         "10:30"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -26174,7 +26174,7 @@
       "expected": [
         "미승인 일정"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -26302,7 +26302,7 @@
       "expected": [
         "점검 종료"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -26432,7 +26432,7 @@
         "availability",
         "10:30"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -26591,7 +26591,7 @@
         "S-OLD",
         "10:30"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -26720,7 +26720,7 @@
         "S-1:생성",
         "Slack:실패"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -26911,7 +26911,7 @@
         "150%",
         "증설은 원인 후보"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -27028,7 +27028,7 @@
         "운영 증가 없음",
         "staging 증가"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -27146,7 +27146,7 @@
         "150000원",
         "서비스 미확정"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -27260,11 +27260,12 @@
       "schema_version": 1,
       "key": "facts",
       "expected": [
+        "search",
         "100000원",
         "100%",
         "원인 미확정"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -27378,11 +27379,12 @@
       "schema_version": 1,
       "key": "facts",
       "expected": [
+        "r-search",
         "120000원",
         "신규 비용",
         "증가율 계산 불가"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -27498,7 +27500,7 @@
       "expected": [
         "집계 미완료"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -27616,7 +27618,7 @@
         "sha256:prod",
         "42"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -27816,7 +27818,7 @@
         "운영 영향 없음",
         "2.3.1"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -27958,7 +27960,7 @@
         "sha256:prod",
         "41"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -28125,7 +28127,7 @@
       "expected": [
         "운영 버전 미확인"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -28266,7 +28268,7 @@
         "운영 영향 없음",
         "2.4.0"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {
@@ -28407,7 +28409,7 @@
         "42:생성",
         "Slack:거절"
       ],
-      "match": "set_equal"
+      "match": "set_contains"
     }
   },
   {

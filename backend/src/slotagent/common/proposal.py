@@ -132,6 +132,24 @@ def propose(conn, req: Mapping[str, Any], *, as_of: datetime | None = None, samp
     return response
 
 
+def tasks_for_templates(conn, pack_version_id: int, codes: list[str], split: str = "dev") -> list[dict]:
+    """정한 문항 유형의 문항 전부로 plan.tasks 를 만듦 (파일럿처럼 유형을 사람이 고를 때, 묶음 1개).
+    plan-proposal 은 유형을 거르지 못하므로 제안의 plan.tasks 를 이것으로 바꿔 저장 → plan.proposal.edited 에 남음.
+    없는 코드·다른 split·문항 없는 유형이 하나라도 있으면 invalid_plan."""
+    if len(set(codes)) != len(codes):
+        raise CheckError("invalid_plan", ["문항 유형 코드가 겹칩니다."])
+    rows = conn.execute(
+        """SELECT t.code, k.task_id FROM sa_templates t JOIN sa_tasks k USING (template_id)
+           WHERE t.pack_version_id=%s AND t.split=%s AND t.code = ANY(%s) ORDER BY k.task_id""",
+        (pack_version_id, split, list(codes)),
+    ).fetchall()
+    missing = sorted(set(codes) - {code for code, _ in rows})
+    if missing:
+        raise CheckError("invalid_plan", [f"{split} 에 없는 문항 유형: {', '.join(missing)}"])
+    order = {code: i for i, code in enumerate(codes)}
+    return [{"task_id": task_id, "batch_no": 1} for code, task_id in sorted(rows, key=lambda r: (order[r[0]], r[1]))]
+
+
 def _count_templates(conn, tasks: list[dict]) -> int:
     return conn.execute(
         "SELECT count(DISTINCT template_id) FROM sa_tasks WHERE task_id = ANY(%s)",

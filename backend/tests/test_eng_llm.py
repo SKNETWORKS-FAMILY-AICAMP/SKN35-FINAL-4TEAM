@@ -256,6 +256,7 @@ def test_provider_429_exhaustion_table(provider):
     with pytest.raises(ModelError, match="llm_api_429") as caught:
         model.chat(**args)
     assert_measurements(caught.value, 2, 3, 0.3)
+    assert caught.value.api_429 == 3  # 재시도 2번 + 마지막에 포기한 1번
     assert len(client.requests) == 3
     assert SECRET not in str(caught.value)
     assert caught.value.__suppress_context__
@@ -268,12 +269,21 @@ def test_provider_5xx_then_success_table(provider, status):
     model, client, clock, args = setup_provider(provider, [sdk_error(provider, status), provider_response(provider)])
     reply = model.chat(**args)
     assert_measurements(reply, 1, 1, 0.2)
+    assert reply.api_429 == 0
     assert reply.source == provider
     assert reply.model == "resolved-model"
     assert (reply.in_tokens, reply.out_tokens, reply.cost_krw) == (100, 20, Decimal("0.28"))
     assert client.requests[0] == client.requests[1]
     assert all(options["max_retries"] == 0 for options in client.options)
     assert client.options[1]["timeout"] == pytest.approx(8.9)
+
+
+@pytest.mark.parametrize("provider", PROVIDERS)
+def test_provider_429_counted_apart_from_5xx(provider):
+    errors = [sdk_error(provider, 429), sdk_error(provider, 503), sdk_error(provider, 429)]
+    model, client, clock, args = setup_provider(provider, [*errors, provider_response(provider)])
+    reply = model.chat(**dict(args, max_api_retries=3))
+    assert (reply.api_retries, reply.api_429) == (3, 2)
 
 
 @pytest.mark.parametrize("provider", PROVIDERS)

@@ -6,11 +6,11 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 import httpx
-from fastapi import APIRouter
+from fastapi import APIRouter, Path, Request
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from slotagent.api.eng_intake import _user
-from slotagent.chatbot import web
+from slotagent.chatbot import results, web
 from slotagent.common import db
 from slotagent.common.checks import CheckError
 from slotagent.common.llm import ProviderModel
@@ -20,12 +20,13 @@ from slotagent.orchestrator.http import HttpBackend
 
 router = APIRouter(prefix="/api/chat")
 Id = Annotated[int, Field(gt=0, le=runtime.BIGINT)]
+ChatText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
 
 
 class StartRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
-    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+    text: ChatText
     agent_version_id: Id
     slot_id: Id
     pack_version_id: Id
@@ -37,6 +38,19 @@ class AnswerRequest(BaseModel):
     kind: Literal["goal", "plan"]
     action: Literal["approve", "reject"]
     approval_hash: Annotated[str, Field(max_length=100)] | None = None
+
+
+class ResultQuestion(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    text: ChatText
+
+
+@router.post("/experiments/{experiment_id}/questions")
+def ask_result(request: Request, experiment_id: Annotated[int, Path(gt=0, le=runtime.BIGINT)], body: ResultQuestion):
+    user_id = _user()
+    with request.app.state.connect() as conn:
+        return results.answer(conn, experiment_id, user_id, body.text)
 
 
 def _brain():

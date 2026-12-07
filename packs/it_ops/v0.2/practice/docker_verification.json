@@ -1,6 +1,6 @@
 {
-  "image_id": "sha256:aa7d3c5e4b17e6809fe6248850b3e32b8195c8b6e9eed116047dc7beb12a8cec",
-  "date": "2026-12-01",
+  "image_id": "sha256:1ac7d86d9e5c759b21b49ecead092640c97f0c753b949b2d6b44972c25a539ba",
+  "date": "2026-12-06",
   "runs": [
     {
       "id": "BACKUP_CHAIN_RECOVERABILITY-001",

@@ -61,6 +61,9 @@ class GradeItem:
     judge_settings: dict
     policy: tuple[PolicyResult, ...] = ()  # prereg.process_policy 규칙별 결과 (없으면 비어 있음)
     policy_gate: bool = False  # true 면 정책 위반 풀이는 성공일 수 없음
+    # gate 인 info 조건에 set_contains 가 있음 → 추가 값 진위를 규칙이 안 봄. 판정기 없이 성공으로 확정하지 말 것 (②)
+    requires_truth_judge: bool = False
+    answer_tool: bool = False
 
 
 @dataclass(frozen=True)
@@ -332,6 +335,9 @@ def _grade_rules(conn, run, trial_id, job) -> GradeItem | None:
         run["judge_settings"],
         policy_results,
         bool((policy or {}).get("gate", False)),
+        any(c["kind"] == "info" and checks.condition_gate(c["kind"], c["spec"]) and c["spec"]["match"] == "set_contains"
+            for c in conditions),
+        answer_tool=bool(trial["config_snapshot"]["runtime"].get("answer_tool")),
     )
 
 

@@ -298,6 +298,8 @@ def _save_result(conn, row, trace, outcome, price_id, job):
                 row["attempt"],
             ),
         )
+        if outcome == "env_error":
+            advance.retry_env_error(conn, trial_id)   # 새 행이 생기면 아래는 채점 범위 미완료라 아무것도 안 함
         advance.on_trial_finished(conn, trial_id)
         if job is not None:
             queue.finish(conn, job)

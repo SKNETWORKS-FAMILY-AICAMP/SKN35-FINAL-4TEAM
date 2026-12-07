@@ -166,6 +166,52 @@
         "tool_time_top"
       ],
       "properties": {
+        "pilot_comparisons": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["comparison_id", "detectable_difference", "groups"],
+            "properties": {
+              "comparison_id": {"$ref": "common.schema.json#/$defs/id"},
+              "hold_reason": {"type": "string"},
+              "detectable_difference": {
+                "type": ["object", "null"],
+                "properties": {
+                  "superiority_pp": {"type": "number"},
+                  "noninferiority_pp": {"type": "number"},
+                  "method": {"type": "string"}
+                },
+                "required": ["superiority_pp", "noninferiority_pp", "method"],
+                "additionalProperties": false
+              },
+              "groups": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["dimension", "label", "tasks", "baseline_rate", "candidate_rate"],
+                  "properties": {
+                    "dimension": {"type": "string"},
+                    "label": {"type": "string"},
+                    "tasks": {"type": "integer", "minimum": 1},
+                    "baseline_rate": {"type": "number", "minimum": 0, "maximum": 1},
+                    "candidate_rate": {"type": "number", "minimum": 0, "maximum": 1}
+                  }
+                }
+              },
+              "server_support_sensitivity": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["excluded_pairs", "diff"],
+                "properties": {
+                  "excluded_pairs": {"type": "integer", "minimum": 0},
+                  "diff": {"type": ["number", "null"], "minimum": -1, "maximum": 1}
+                }
+              }
+            }
+          }
+        },
         "by_template": {
           "description": "문항 유형별 결과",
           "type": "array",

@@ -163,14 +163,17 @@ def _date(value):
         return None
 
 
+SET_MODES = {"set_equal", "set_contains"}
+
+
 def _expected(spec):
     value, mode = spec["expected"], spec["match"]
     _canonical(value)
     if mode == "number":
         _number(value)
-    elif mode == "set_equal":
+    elif mode in SET_MODES:
         if not isinstance(value, list):
-            raise ValueError("set_equal expected는 배열이어야 합니다.")
+            raise ValueError(f"{mode} expected는 배열이어야 합니다.")
     elif mode in {"normalized", "contains", "time_hhmm", "date"}:
         if not isinstance(value, str):
             raise ValueError("이 비교의 expected는 문자열이어야 합니다.")
@@ -180,7 +183,7 @@ def _expected(spec):
             raise ValueError("expected는 시:분 또는 시/분 표기여야 합니다. 24시는 변환하지 않습니다.")
         if mode == "date" and _date(value) is None:
             raise ValueError("expected는 유효한 ISO 날짜여야 합니다.")
-    if mode != "set_equal":
+    if mode not in SET_MODES:
         for bad in spec.get("must_not", []):
             _expected({**spec, "expected": str(bad) if mode in {"normalized", "contains"} else bad, "must_not": []})
 
@@ -195,10 +198,12 @@ def _compare(actual, expected, mode):
         return value == _normalized(expected), value
     if mode == "contains":
         return isinstance(actual, str) and expected in actual, actual
-    if mode == "set_equal":
+    if mode in SET_MODES:
         if not isinstance(actual, list):
             return False, actual if not isinstance(actual, dict) else None
-        return {_canonical(v) for v in actual} == {_canonical(v) for v in expected}, actual
+        got, want = {_canonical(v) for v in actual}, {_canonical(v) for v in expected}
+        # set_contains 는 추가 값을 허용 — 그 값이 맞는지는 판정기 몫 (GradeItem.requires_truth_judge)
+        return (got == want if mode == "set_equal" else want <= got), actual
     if mode == "number":
         if isinstance(actual, str):
             text = unicodedata.normalize("NFKC", actual).strip()
@@ -342,6 +347,10 @@ def _info(spec, trace, answer_format="strict"):
     if not isinstance(value, dict):
         raise RulePolicyRequired("answer_not_json_object")
     if spec["key"] not in value:
+        # 유효한 submit_answer 제출이면 모양과 상관없이 정보 누락 실패 (② 12/03 동의). 글 답은 형식 문제라 판정 불가 유지
+        seqs = submitted_seq(trace, raw)
+        if seqs:
+            return False, _evidence(seqs, None)
         if value == {"status": "unknown"} or value == {"status": "unknown", "facts": []}:
             return False, _evidence([], None)
         raise RulePolicyRequired("answer_key_missing")
@@ -351,7 +360,7 @@ def _info(spec, trace, answer_format="strict"):
         return False, _evidence([], value)
     passed, found = _compare(value, spec["expected"], spec["match"])
     for bad in spec.get("must_not", []):
-        if spec["match"] == "set_equal":
+        if spec["match"] in SET_MODES:
             blocked = isinstance(value, list) and any(_canonical(item) == _canonical(bad) for item in value)
         else:
             blocked, _ = _compare(
@@ -360,11 +369,11 @@ def _info(spec, trace, answer_format="strict"):
         passed = passed and not blocked
     seqs = [s["seq"] for s in trace["spans"] if s["kind"] == "llm" and s.get("output") == raw]
     if not seqs:
-        seqs = _submitted_seq(trace, raw)
+        seqs = submitted_seq(trace, raw)
     return passed, _evidence([max(seqs)] if seqs else [], found)
 
 
-def _submitted_seq(trace, raw):
+def submitted_seq(trace, raw):
     """답이 submit_answer 로 왔으면 그 호출이 든 마지막 llm span. 단독 호출이고 인자의 answer 가 답과 같을 때만.
 
     기록이 이상하면 연결만 건너뜁니다. true 와 1 이 같게 보이지 않도록 JSON 글로 비교합니다 (Codex 12/02 재검증).
@@ -385,6 +394,9 @@ def _submitted_seq(trace, raw):
         return []
     same = _same_json(args["answer"], read_answer_json(raw))
     return [llm[-1]["seq"]] if same else []
+
+
+_submitted_seq = submitted_seq  # ② pack_classify 가 옛 이름으로 가져감. ②가 새 이름으로 옮기면 지움
 
 
 def _same_json(a, b):

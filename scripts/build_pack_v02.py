@@ -13,6 +13,25 @@ from statistics import median
 ROOT = Path(__file__).resolve().parents[1]
 OLD = ROOT / "packs/it_ops/v0.1"
 NEW = ROOT / "packs/it_ops/v0.2"
+CONTEXT_REQUIRED = frozenset("""
+MAINTENANCE_ALERT_SCOPE CLOUD_COST_ATTRIBUTION VULNERABILITY_RUNTIME_TRIAGE
+SLACK_CONTEXTUAL_THREAD_REPLY CONFIRMED_ISSUE_CREATE LATEST_CONFIRMATION_SCOPE
+DEAD_LETTER_SAFE_REDRIVE SLACK_STATUS_MESSAGE_UPDATE BACKUP_CHAIN_RECOVERABILITY
+SLACK_THREAD_RESOLUTION CONFIRMED_RELEASE_SHARE SLACK_CROSS_CHANNEL_INCIDENT_SEARCH
+SCHEDULED_JOB_MISSING_RUN UNCERTAIN_WRITE_RECONCILIATION APPROVAL_DATA_REVISION
+ISSUE_THEN_MESSAGE PARTIAL_WRITE_RECONCILIATION ISSUE_ROUTING_APPROVAL
+""".split())
+
+
+def complete_context_capabilities(pack):
+    assert CONTEXT_REQUIRED <= {t["code"] for t in pack["templates"]}
+    for template in pack["templates"]:
+        if template["code"] in CONTEXT_REQUIRED:
+            capabilities = template["required_capabilities"]
+            if "slotagent.context.read" not in capabilities:
+                capabilities.append("slotagent.context.read")
+
+
 sys.path.insert(0, str(ROOT / "backend/src"))
 sys.path.insert(0, str(NEW / "reference"))
 
@@ -186,6 +205,7 @@ def build():
         "새10유형60문항은 짧은 요청이며 정책·판단 자료는 도구로 조회한다.",
         "쓰기·승인은 엔진 전용 fake 모드. 정답·골든·확인 정책은 모델에 노출하지 않는다.",
         "held 분류는 사용자 결정이며 독립 검수·미노출 감사·환경 점검·DB 잠금 완료를 뜻하지 않는다.",
+        "새10유형 facts 계약 role2-facts-inclusion-1203: 필수 값 포함과 추가 주장 사실 검사를 분리하며 grounded/result_class 판정기 없이 성공 확정하지 않는다.",
     ]
     authored = cases()
     public = {c["code"]: c["public"] for c in authored}
@@ -322,7 +342,7 @@ def build():
             "info",
             key="facts",
             expected=case["answer"]["facts"],
-            match="set_equal",
+            match="set_contains",
         )
         read_caps = sorted(
             {cap for name, _ in case["reads"] for cap in toolmap[name]["capabilities"]
@@ -482,6 +502,7 @@ def build():
         repair_write_args(trace)
         if trace != before:
             write(trace_path, trace)
+    complete_context_capabilities(pack)
     write(NEW / "pack.json", pack)
     read_pack(NEW)
     assert source_hash == canonical_hash(read(OLD / "pack.json"))
@@ -555,6 +576,8 @@ def build():
         NEW / "local_validation.json",
         {
             "new_tasks": local_validation,
+            "facts_contract": "role2-facts-inclusion-1203",
+            "rules_only_not_final_success": True,
             "model_api_called": False,
             "db_env_checks_recorded": False,
             "database_modified": False,
@@ -563,7 +586,7 @@ def build():
             "ready_to_lock": False,
             "blockers": [
                 "자유 문구 쓰기의 필수 사실 검사는 로컬 보조 검사이며 공용 채점 gate에 아직 연결하지 않았다.",
-                "응답 status/facts 값의 표현 허용 범위를 독립 검수해야 한다. 현재 고정 구조화 응답 조건이다.",
+                "status는 고정 어휘, facts는 필수 값 포함과 추가 주장 판정을 사용한다. 독립 의미 검수는 별도다.",
                 "실제 후보 모델의 전체 실행·sa_env_checks·독립 검수·노출 감사는 별도다. Docker 대표 경로 검증은 별도 기록을 따른다.",
             ],
         },

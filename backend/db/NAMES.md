@@ -461,6 +461,9 @@ ERD·테이블 정의서를 고칠 때 이 표를 그대로 쓰면 됨. 이 파�
 | reason | `reason` |  |
 | extra_needed | `extra_needed` |  |
 | exclusions | `exclusions` |  |
+| baseline_value | `baseline_value` |  |
+| candidate_value | `candidate_value` |  |
+| detectable_difference | `detectable_difference` |  |
 
 ## reports → `sa_reports`
 

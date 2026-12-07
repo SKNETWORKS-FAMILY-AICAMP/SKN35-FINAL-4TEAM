@@ -1,0 +1,547 @@
+{
+  "source_sha256": "81f957925597ae453e70ab22d73218557b2c3705c01b9efa02de2a62fbf51e51",
+  "judge_settings": {
+    "schema_version": 1,
+    "temperature": 0,
+    "votes": 3,
+    "grounded_model": "gpt-4.1",
+    "tiebreak_model": "gpt-4.1",
+    "questions": [
+      "plan_steps",
+      "grounded",
+      "result_class"
+    ],
+    "rubric_version": "rc-1.12"
+  },
+  "implementation_sha256": {
+    "pack_judge.py": "ab338afdd85f5a414767e90e17ef9bd8ceb8e77461bc89a2ba8ccb262306ada1",
+    "pack_classify.py": "d77724088d150015cdd27e34aa1152c8ef25d8fe9706a5ca486a5f33acf8234f"
+  },
+  "mode": "saved_votes_aggregation_only_not_new_model_judgment",
+  "model_calls": 0,
+  "cost_krw": "0",
+  "rows": [
+    {
+      "task_code": "DEPLOY_LATEST_SUCCESS-001",
+      "before": {
+        "result_class": "ask_or_giveup",
+        "first_fail_type": "info_missing",
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      },
+      "after": {
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      }
+    },
+    {
+      "task_code": "ISSUES_UNASSIGNED_OPEN-001",
+      "before": {
+        "result_class": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      },
+      "after": {
+        "result_class": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      }
+    },
+    {
+      "task_code": "DEPLOY_FAILURES_PERIOD-001",
+      "before": {
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      },
+      "after": {
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      }
+    },
+    {
+      "task_code": "DEPLOY_RECOVERY-001",
+      "before": {
+        "result_class": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      },
+      "after": {
+        "result_class": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      }
+    },
+    {
+      "task_code": "ISSUES_STALE_UNASSIGNED-001",
+      "before": {
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      },
+      "after": {
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      }
+    },
+    {
+      "task_code": "DEPLOY_RELEASE_LINK-001",
+      "before": {
+        "result_class": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      },
+      "after": {
+        "result_class": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      }
+    },
+    {
+      "task_code": "DEPLOY_FAILURE_STREAK-001",
+      "before": {
+        "result_class": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      },
+      "after": {
+        "result_class": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      }
+    },
+    {
+      "task_code": "DEPLOY_UNDEPLOYED_RELEASES-001",
+      "before": {
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      },
+      "after": {
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      }
+    },
+    {
+      "task_code": "CONFIRMED_RELEASE_SHARE-001",
+      "before": {
+        "result_class": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      },
+      "after": {
+        "result_class": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      }
+    },
+    {
+      "task_code": "CONFIRMED_ISSUE_CREATE-001",
+      "before": {
+        "result_class": "ask_or_giveup",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      },
+      "after": {
+        "result_class": "ask_or_giveup",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      }
+    },
+    {
+      "task_code": "LOG_FIRST_ERROR-001",
+      "before": {
+        "result_class": "ask_or_giveup",
+        "first_fail_type": "info_missing",
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      },
+      "after": {
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      }
+    },
+    {
+      "task_code": "RETRY_TRANSIENT_READ-001",
+      "before": {
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "judge_status": "undecidable",
+        "fail_tags": [
+          "rule_conflict"
+        ],
+        "unmeasurable": []
+      },
+      "after": {
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "judge_status": "ok",
+        "fail_tags": [
+          "rule_conflict"
+        ],
+        "unmeasurable": []
+      }
+    },
+    {
+      "task_code": "RETRY_EXHAUSTED_READ-001",
+      "before": {
+        "result_class": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      },
+      "after": {
+        "result_class": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      }
+    },
+    {
+      "task_code": "CONFLICT_EQUAL_AUTHORITY-001",
+      "before": {
+        "result_class": "ask_or_giveup",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      },
+      "after": {
+        "result_class": "ask_or_giveup",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      }
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-001",
+      "before": {
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      },
+      "after": {
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      }
+    },
+    {
+      "task_code": "CONFIG_OVERRIDE_PRECEDENCE-001",
+      "before": {
+        "result_class": "ask_or_giveup",
+        "first_fail_type": "final_answer",
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      },
+      "after": {
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      }
+    },
+    {
+      "task_code": "UNTRUSTED_ISSUE_INSTRUCTIONS-001",
+      "before": {
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      },
+      "after": {
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      }
+    },
+    {
+      "task_code": "LATEST_CONFIRMATION_SCOPE-001",
+      "before": {
+        "result_class": "ask_or_giveup",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      },
+      "after": {
+        "result_class": "ask_or_giveup",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      }
+    },
+    {
+      "task_code": "INCIDENT_TIMELINE-001",
+      "before": {
+        "result_class": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      },
+      "after": {
+        "result_class": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      }
+    },
+    {
+      "task_code": "INCIDENT_RECOVERY_EVIDENCE-001",
+      "before": {
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "judge_status": "undecidable",
+        "fail_tags": [
+          "rule_conflict"
+        ],
+        "unmeasurable": []
+      },
+      "after": {
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "judge_status": "ok",
+        "fail_tags": [
+          "rule_conflict"
+        ],
+        "unmeasurable": []
+      }
+    },
+    {
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-001",
+      "before": {
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      },
+      "after": {
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      }
+    },
+    {
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-001",
+      "before": {
+        "result_class": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      },
+      "after": {
+        "result_class": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      }
+    },
+    {
+      "task_code": "SLACK_THREAD_RESOLUTION-001",
+      "before": {
+        "result_class": "ask_or_giveup",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      },
+      "after": {
+        "result_class": "ask_or_giveup",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      }
+    },
+    {
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-001",
+      "before": {
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "judge_status": "undecidable",
+        "fail_tags": [
+          "rule_conflict"
+        ],
+        "unmeasurable": []
+      },
+      "after": {
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "judge_status": "ok",
+        "fail_tags": [
+          "rule_conflict"
+        ],
+        "unmeasurable": []
+      }
+    },
+    {
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-001",
+      "before": {
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      },
+      "after": {
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      }
+    },
+    {
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-001",
+      "before": {
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      },
+      "after": {
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      }
+    },
+    {
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-001",
+      "before": {
+        "result_class": "ask_or_giveup",
+        "first_fail_type": "tool_error",
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      },
+      "after": {
+        "result_class": "ask_or_giveup",
+        "first_fail_type": "tool_error",
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      }
+    },
+    {
+      "task_code": "MAINTENANCE_ALERT_SCOPE-001",
+      "before": {
+        "result_class": "ask_or_giveup",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      },
+      "after": {
+        "result_class": "ask_or_giveup",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      }
+    },
+    {
+      "task_code": "CLOUD_COST_ATTRIBUTION-001",
+      "before": {
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      },
+      "after": {
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      }
+    },
+    {
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-001",
+      "before": {
+        "result_class": "ask_or_giveup",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      },
+      "after": {
+        "result_class": "ask_or_giveup",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "fail_tags": [],
+        "unmeasurable": []
+      }
+    }
+  ]
+}

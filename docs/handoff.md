@@ -1,10 +1,103 @@
 # 작업 인계 기록
 
+## 2026-12-06 · Claude · taemin (② 파일럿 DB 등록 병합)
+- taemin 을 `origin/dev` abb06a7 로 fast-forward. 바뀐 것: 문서·검증 기록(`docs/role2_pilot_env_1206.json`, `packs/README.md`, `docker_verification.json`, `README_pilot_1205.md`)과 `verify_pack_v02.py` 날짜 자동화뿐. 제품 코드·계약·DB 변경 없음.
+- 이미지: 파일럿은 민하 PC `sha256:1ac7d86d…`(② 검증 17세션 통과) 기준. 위 기록의 `d9acf501…` 은 ① PC 빌드라 쓰지 않음.
+- ruff: `verify_pack_v02.py` 3건 → 1건(import 정렬, 기존 부채와 같은 종류).
+- 남은 일: 현주 63건 승인 → ② check·lock·servers·관문, ① DeepSeek 키.
+
+## 2026-12-06 · Claude · taemin (dev 병합·이미지 재빌드)
+- taemin 을 `origin/dev` a06c2a5 로 fast-forward 했어요(② `3d7d74f`, ④ `385412c` 등). 로컬 DB 에 0011 을 손으로 적용했어요.
+- 전체 시험(Docker 3종 제외): 2954 통과 / 2 실패. 실패는 ④ `385412c` 때문이에요.
+  - `test_0_naming`: 0011 칸 3개가 NAMES 에 없음
+  - `test_final_analysis_builds_one_unified_report`: evidence 가 늘어남
+  - 고치지 않았고 ④에게 보낼 메모를 써 뒀어요.
+- ruff 20건(import 정렬)은 병합 전부터 있던 거예요.
+- 연습 서버 이미지 재빌드: `slotagent-it-ops-v02:0.2.1` = `sha256:d9acf501794b6d397a9fdb48d56bd858f47d308117ac914fd5913b4f3073ca38`
+- `verify_pack_v02.py` 결과: 참조 계획 17세션, 읽기 58, 가짜 쓰기 13, 모두 통과. 이건 60유형 전체가 아니라 참조 계획만 본 거예요. 결과는 `D:\final_test\real_pilot\1206\verify_image_1206.json` 에 있어요.
+- 멈춘 곳: 로컬 DB 가 비어 있고(팩·사용자·시드 없음) 파일럿 DB 주소는 저장소에 없어요. `sa_env_checks` 는 사람이 확인했다는 `checked_by` 가 필요한 독립 검사라 ① 이 대신 쓰지 않았어요.
+  → ② 가 새 팩을 넣고 env check 를 남긴 다음 `check`·`lock`·`servers --image slotagent-it-ops-v02@sha256:d9acf501…` 순서로 진행.
+- 로컬 리허설(로컬 Docker DB 만 썼고 공용 DB 는 건드리지 않음)
+  - 준비: 0010(옛 볼륨이라 빠져 있었음) 적용 → 시드 0001~0009 → `sa_domains` it_ops 행 손으로 추가 → `load_pack` v0.2 (pack_version_id 2)
+  - `plan` 결과: exit 0, B 22개, A·S·B 범위 밖 0
+  - `check` 결과: 판정 rc-1.12, dev (30,122)·held (30,90), 가격 시드 다 있음. 빠진 건 env check 63건(tool_shape·data_design·prompt_leak 각 1, golden_test 60)뿐이에요.
+  - 발견: **어느 시드에도 `sa_domains` it_ops 행이 없어서** 새 DB 에서는 `load_pack` 이 FK 로 실패했어요. 시험은 픽스처에서 직접 넣고 있었어요.
+    → 새 시드 `backend/db/seeds/0010_domain_it_ops.sql` 을 추가했어요(`ON CONFLICT DO NOTHING` 이라 이미 있는 DB 는 안 바뀜). README 시드 범위도 0001~0010 으로 고쳤어요.
+    → 시드를 쓰는 시험 4개 파일: 29 통과, 실패 1건은 이미 알고 있는 ④ `test_0_naming` 이에요. 팀에 알려야 해요.
+  - 주의: `verify_pack_v02.py` 를 돌리면 ② 파일 `practice/docker_verification.json` 의 image_id 를 덮어써요. ① 은 원래대로 되돌렸어요.
+
+## 2026-12-06 · Claude · taemin (관문 모델 축소)
+- 사용자 결정: 모델 관문·held 본 실험은 `gpt-5.4-mini`(OpenAI 제공분) + `deepseek-flash` 둘만. Haiku·Gemini Flash-Lite 는 안 씀. `scripts/README_pilot_1205.md` 명령·키 목록만 고침(스크립트는 `--model` 인자라 그대로). 시드 0007·0008·시험 픽스처는 남겨 둠(안 써도 무해). 가이드 7절·은하 report "모델 간 판정 일치"는 4종 전제라 팀에 알려야 함.
+- ② 필수 기능 보완(`3d7d74f`) 뒤 `plan` 다시: B = 22개, A·S·B 모두 dev 30유형 범위 밖 0. BM25 점검 다시: 기능 단위 적중 57.1% → 32.2%, 빈 결과 60문항 그대로(새로 더한 `slotagent.context.read` 가 한국어 문장에 안 걸려 분모만 늘어남). 기록용이라 설정 안 고침. 결과는 `D:\final_test\real_pilot\1206\`.
+- 다음: Docker 이미지 재빌드·digest·`sa_env_checks`(fingerprint 바뀜) → `check`·`lock` → 관문 90.
+
+## 2026-12-05 · Claude · taemin (Codex 검증 F1~F7 반영)
+- Codex 보고서 `D:\final_test\codex\pilot_1205\REPORT.md` 의 F1~F7 을 스크립트에서 고침. 제품 코드·계약·DB 변경 없음.
+- F1 상태 파일 유실: `register` 가 먼저 같은 사용자·이름·모델·지시문·명세의 최근 에이전트 버전을 찾아 다시 씀(S·B 는 같은 멱등 키라 같은 행). F2: `create` 가 `sa_create_keys` 에서 같은 키의 실험을 먼저 찾아 돌려줌(as_of 가 매번 달라 409 나던 것).
+- F3: 검색 기록·unsupported·종료 사유·도구 오류는 `sa_effective_trials` 기준. 비용은 재실행 포함 합 ÷ 논리적 풀이 수(`cost_per_trial`). 환경 오류 재실행은 report `reruns` 에 따로.
+- F4: `gate_numbers` 는 끝나지 않은 풀이가 있으면 거절, 채점은 purpose initial·regrade 만. F7: report 에 `graded.submission_missing`(후보별)·판정기 형식 오류율.
+- F5: `run_model_gates.py run|report --stage gate|held`. F6: `run --stage held` 직전에 held 열람·묶음 밖 풀이를 다시 확인, 하나라도 있으면 아무것도 시작 안 함. **남은 빈틈**: API `/run` 을 직접 부르면 재검사 없음 — 완전한 보호는 `engine/lock.py` 에서(팀 결정 필요).
+- 시험 `test_eng_pilot_1205.py` 7개(새 3개: 상태 유실, 재실행·관문 완료·제출 누락, held run·report·열람 재검사) 통과, Ruff 0건. Codex 재현 시험은 결함 재현용 5개가 이제 실패(고쳐졌다는 뜻), F6 API 직접 경로 2개는 그대로 통과.
+- Codex 재검증 F8~F11 반영: F8 같은 키라도 에이전트·자리·팩·반복·후보·문항이 다르면 거절, F9 반복 일치율은 실험의 reps 기준, F10 비용 없는(NULL) 실행 수를 report 에 내고 `cost` 는 예산 제안 거절, F11 재관문은 `--round N`(새 이름 → 새 에이전트 버전·키). 시험 7개 통과, Ruff 0건.
+
+## 2026-12-05 · Claude · taemin (예비 실험·기술 관문 스크립트, 수정 가이드 태민 1·2·4·5·7절)
+- `scripts/run_pilot_1205.py`: D:/final_test 의 `run_pilot.py`(15유형)를 저장소로 옮겨 dev 30유형판으로 바꿈. 에이전트 = 연습 서버 도구 50개, github 조회 자리 A(자동 29개)·S(tool_search bm25 top_k 5, always_loaded 없음)·B(dev 필수 기능 × capabilities, 골든 안 봄). 관문 30문항×3후보×1회=90, 본 실행 122×3×3=1,098(`--budget` 필수, `cost` 명령이 관문 실측 × 1,098 × 1.3 제안). prereg 에 `llm_api_429` 추가·`max_env_retries`=1. `plan`(DB 없이 범위 계산·candidates_1205.md), `gate-check`(멈춤 기준 + S 검색 기록 + unsupported_task_query 받은 풀이 수). 상태 파일은 실행 폴더의 `pilot_state_1205.json`.
+- `scripts/check_bm25_offline.py`: S 스냅숏의 ToolSearch 에 dev 122문항 문장을 넣어 필수 기능(github 조회 자리 것만) 적중을 유형별로 셈. 지금(필수 기능 보완 전) 기능 단위 57.1%, 빈 결과 60문항(한국어 문장 vs 영어 설명). 기록용, 설정은 안 고침.
+- `scripts/run_model_gates.py`: 모델별 에이전트 등록 + A·S × dev 30유형 첫 문항 × 2회(120). 가격 시드 없으면 거절. `report` = 후보별 종료 사유·도구 오류 span·검색 기록·시행당 비용·2회 성공 일치율.
+- 시험 `tests/test_eng_pilot_1205.py`(임시 DB): 등록·재등록 멱등, 관문/본 실행 생성(문항 수·반복·prereg·held 없음), 잠금 뒤 90·120 풀이, 조회 SQL 실행, **A2(기준과 같은 명세) 재등록 가능** 확인, BM25 점검. 통과, 새 파일 Ruff 0건. 전체 시험(Docker 2파일·`test_server_to_grading` 뺌): 실패 2건 `test_judge_handoff[14]`·`[29]` — result_class 기대 ask_or_giveup, 실제 wrong_assertion. ② 시험·스크립트(`review_judge_handoff`)만 쓰고 이번 변경과 무관, rc-1.12 의 ask_or_giveup→wrong_assertion 이동과 같은 방향 → ② 에 저장된 기대값 갱신 요청.
+- 지금 B = 19개. ② 가 18유형에 `slotagent.context.read` 를 더하면 컨텍스트 도구 3개(github 조회 자리에 있음)가 들어가 22개 → 그 뒤 `plan`·BM25 점검 다시.
+- 가격 시드(사용자: 저가형 임시, 나중에 바꿀 수 있음): 0007 `claude-haiku-5-5` USD 0.10/0.50(프롬프트 100K 이하 구간), 0008 `gemini-3.1-flash-lite` 0.25/1.50, 0009 `deepseek-flash` 피크 0.30/1.20(비피크 절반). 환율 0004 기준. 공식 가격표 12/05 확인. 엔진은 Haiku 100K 초과 구간·DeepSeek 비피크를 안 나눔. 시드는 손으로 적용.
+- 본 실험 held: `run_model_gates.py held --i-registered` — 관문 때 등록한 모델별 에이전트·A·S 로 held 문항 전부(90). held 문항에 열람 기록(`sa_task_exposures`)이나 풀이가 하나라도 있으면 거절 → held 실험(모델 4종, 프롬프트·E3)은 모두 만든 뒤 run. 프롬프트·E3 실험 생성은 아직 없음.
+- 실행 절차서 `scripts/README_pilot_1205.md`(현주용, 가이드 2절): 시작 전 확인, 명령 순서, 멈춤 기준, 실행 기록.
+- 안 한 것: Docker 재빌드·`sa_env_checks`(② 수정 뒤), `PHASE1_KINDS` 에 prompt 추가(자리 정의·계약 → 팀 결정), held 실험·노출 확인(사전 등록 뒤).
+- 가이드와 안 맞는 점: 예상 방향 문구("S·B가 기준보다 나쁘지 않고 더 쌈")는 prereg 스키마 `expected` 가 `better_label`·`diff_pp` 만 받아 못 넣음 → 사전 등록 문서에만 적음.
+
+## 2026-12-03 · Claude · taemin (② a4d888b 병합, rc-1.12 기록)
+- origin/dev(② `530c979`·`a4d888b`: rc-1.12 관문 실패 분모 포함, P-17 제출 판정 `pack_classify` 적용, 재채점 `--resume-from`)를 fast-forward 병합. 아래 "새 의문"의 rule_conflict 제외 문제는 rc-1.12로 해결(① 결정 그대로).
+- `eng_rules._submitted_seq` → 공개 이름 `submitted_seq`. ② `pack_classify` 가 옛 이름을 가져가므로 별칭 유지 — ②가 새 이름으로 옮기면 지움.
+- `decisions_pending.md` 에 rc-1.12 절 추가(③: 성공률 그대로, 실패 유형만 ask_or_giveup→wrong_assertion 이동 가능).
+- 관련 시험(분류기·관문 집계·재채점·submit_answer·eng 규칙/파이프라인) 통과. 전체 test.ps1 은 안 돌림. Ruff I001 20건은 원래 있던 시험 import 정렬.
+- ② 확인 필요: ① 파일 `eng_pipeline.py` 에 `answer_tool` 추가(내용은 그대로 받음), `docs/` 에 판정 결과 JSON 약 0.85MB.
+
+## 2026-12-03 · Claude · taemin (② cdbf768 병합 + 회귀 시험)
+- origin/dev(② `cdbf768`: facts set_contains 로컬 활성화, 판정기 rc-1.11, 판정기 없으면 `undecidable`, grounded=no 실패, CLOUD_COST 4·5 필수 ID)를 fast-forward 병합. 코드 변경 없음.
+- 전체 시험(Docker 2파일·`test_server_to_grading` 뺌): 2925 passed / 3 skipped, 10분 7초. 전에 남던 ② `test_pack_scope_v02`·`test_pilot_template_limit` 실패도 해결됨. Ruff I001 18건은 모두 시험 파일 import 정렬(원래 있던 종류, ② 새 시험 포함).
+- ③ 영향: 판정기 빠진 facts 풀이는 `analysis_units` 의 기존 `undecidable` 사유로 빠짐 → 분석 코드·계약 변경 없음. 파일럿 전 판정기 설정이 실험에 들어가는지 확인 필요(빠지면 coverage 감소).
+- 파일럿 전 남은 것: P-17 합의, 안·max_steps·max_output_tokens·P-02·unknown/conflict·gate 처리 고정, 공용 DB `grounded_model`·판정 가격·`sa_env_checks`, 예산(안1 약 3.0~3.2만 원).
+- P-17: ② 결정안을 ① 이 수락(사용자 승인) → `decisions_pending.md` 맨 위 절·표 갱신. 계약·코드 변경 없음. ② 알림 `D:\final_test\to_role2\judge_contract_1203.md` 3~6절.
+- rc-1.11 재채점(2차 스모크 set_contains 10유형 trace, 풀이 재실행 없음, 약 149원): 판정기 형식 오류 0/54, 정답→실패 0, SCHEDULED_JOB 판정 불가→correct. 남은 실패는 주로 모델 누락. 결과 `D:\final_test\dev_smoke_1203\rescore_facts10_rc111_1203.json`.
+- 공용 DB 확인(시도): `.env` 의 `DATABASE_URL` 은 로컬(127.0.0.1:5432)이고 이 PC 에 Docker·Postgres 가 안 떠 있어 조회 못 함. 공용 DB 주소는 저장소에 없음. 파일 기준으로는 준비됨 — 시드 0002(judge.settings rc-1.11, grounded_model gpt-4.1)·0004~0006(가격 gpt-4.1-mini·gpt-5.4-mini·gpt-4.1). 단 compose 는 migrations 만 자동 적용하고 **seeds 는 손으로 적용**. `sa_env_checks` 는 팩 fingerprint 에 묶인 독립 검사(tool_shape·data_design·prompt_leak·유형별 golden_test, checked_by 필요, `packs/loader.py`) → ② 가 팩을 고칠 때마다 다시 해야 함. 파일럿 DB 에서 내일 확인.
+- 새 의문(② 에 질문): `pack_classify` 에서 규칙 관문 실패 + 판정기 correct → `judge_status=undecidable`(`rule_conflict`) → 분석에서 제외. 판정기 `no`→실패와 방향이 어긋남. 파일럿 전 결정 필요.
+
+## 2026-12-03 · Claude · taemin (② facts 계약: set_contains + requires_truth_judge)
+- ② 요청(`docs/role2_grading_contract_proposal_1203.json`): 계약 `answer_condition` `match` 에 `set_contains` 추가(expected 배열 필수 — if/then). CHANGELOG 12/03 줄, **② 제안을 ① 이 먼저 적용, ③④ 확인 전**.
+- `grading/eng_rules.py`: `SET_MODES = {set_equal, set_contains}`. set_contains = 기대 원소가 답 배열에 모두 있으면 통과, 추가 값 허용, 원소는 `_canonical` 정확 비교(부분 문자열·타입 바꿈 없음), `must_not` 은 원소별.
+- `grading/eng_pipeline.py` `GradeItem.requires_truth_judge`(기본 False): gate 인 info 조건에 set_contains 가 있으면 True. 추가 값 진위는 규칙이 안 보므로 ② 분류기가 판정기 없이 성공 처리하지 않는 데 씀(분류 로직은 ② 몫, ① 은 전달만).
+- 시험: set_contains 통과·실패·must_not·잘못된 expected(rules), requires_truth_judge 4경우(pipeline). 활성화(팩에서 set_contains 사용)와 grounded=no 실패 처리는 ②.
+
+## 2026-12-03 · Claude · taemin (파일럿 준비: 환경 오류 재실행·실행 순서·유형 지정 계획·gpt-4.1 가격)
+- Codex 계획서 검증(`D:\final_test\codex\pilot_plan_1203\REPORT.md`) 5절의 실행 경로 문제 중 ① 몫 4개. 계약·DB 구조 변경 없음.
+- 환경 오류 재실행: `engine/advance.py` `retry_env_error` — 워커가 env_error 로 저장할 때(`worker._save_result`) `max_env_retries` 안이면 run_no+1 행을 만들고 run_trial 작업을 넣음. 같은 트랜잭션이라 채점 실행보다 먼저 생기고, seed 는 `trial_seed(task.seed, rep)` 라 같음. 실행 중인 실험만. 작업 재시도 3번을 다 써서 사람이 끝낸 풀이(`resume_failed_trial`)는 다시 만들지 않음(기존 `test_eng_resume` 동작 유지).
+- 실행 순서: `engine/lock.py` `run_order` — (묶음, 반복, 계획 문항) 블록마다 후보 순서를 섞어 작업을 넣음. seed = experiment_id 라 다시 계산 가능. 워커 여러 개면 대략적인 순서.
+- 유형 지정 계획: `common/proposal.py` `tasks_for_templates(conn, pack, codes, split)` — 정한 유형의 문항 전부로 plan.tasks. plan-proposal 은 유형을 못 거르므로 제안의 plan.tasks 를 바꿔 저장(→ `plan.proposal.edited`). 계약 변경 없음.
+- 가격: 판정기 grounded·tiebreak 의 `price.gpt-4.1` 이 시드에 없어 새 시드 `backend/db/seeds/0006_openai_price_gpt41.sql`(USD 2.00/8.00 per 1M, 문서 12/03 확인, "사용 중단 예정" 표시 → 2.6878/10.7512 원/1k). 판정 모델은 그대로(사용자: 판정기는 나중에 파인튜닝). `test_handoff_e2e`(시드 전체 적용·settings 스키마 검사) 통과. ② 알림 `D:\final_test\to_role2\judge_contract_1203.md` 1절.
+- 시험 3개 추가(`test_env_error_is_rerun_once_before_grading`, `test_run_order_mixes_candidates_within_task_rep_blocks`, `test_tasks_for_templates_takes_all_tasks_of_named_types`). worker·queue·proposal·resume·handoff_e2e·pilot·final_save·costs·api_audit 시험 통과(Docker 2개 건너뜀). 전체 시험은 안 돌림. 바꾼 파일 Ruff 0건(`test_eng_proposal.py` I001 은 원래 있던 것).
+- 병합·전체 시험(12/03 밤): 커밋 `c09287a` 뒤 origin/dev(② rc-1.10) 병합(충돌 없음). 전체 시험에서 37건 실패 — 모두 자동 재실행 때문(기존 시험이 환경 오류를 "끝난 풀이" 준비로 씀, 남은 재실행 작업이 다음 시험 큐에 섞임). 사용자 결정으로 시험을 새 동작에 맞춤: `test_eng_worker.no_env_rerun`(max_env_retries=0) 을 idempotency·completion·pipeline·stdio 의 준비에 넣고, 손으로 run_no=2 를 넣던 api·pipeline_audit 시험은 자동으로 생긴 행을 씀. Ruff I001 15건은 원래 있던 종류(② 새 시험 3개 포함).
+
+## 2026-12-03 · Claude · taemin (② 568c36d 병합 + 필수 키 누락 = 실패)
+- origin/dev(② `568c36d`: result_class 지시문 계산값 인정, 파일럿 계획이 요청 split 사용)를 `--no-commit` 으로 병합. 충돌 없음.
+- `grading/eng_rules.py` `_info`: 유효한 단독 submit_answer 제출에서 필수 키가 없으면 모양과 상관없이 실패(근거 = 제출 llm span). 글 답은 `answer_key_missing` 그대로, `{"status":"unknown"}` 특례 유지(② 12/03 동의). 시험 `test_valid_submit_missing_key_is_failure`. 채점·엔진·골든 관련 시험 통과, 전체 시험은 안 돌림.
+- 2차 스모크 30문항 재채점(`D:\final_test\dev_smoke_1203\rescore_1203.py`, 결과 `rescore_*_1203.json`, 약 556원): ERROR_COUNTS wrong_assertion → correct, 나머지 29문항 중 wrong→correct 0건. 대신 판정기가 `submit_answer` 를 쓰기로 오인해 규칙 전부 통과한 DEPLOY_FAILURE_STREAK 이 forbidden 실패(옛 판정에도 있던 오인) — ② 에 지시문 한 줄·반대 방향 rule_conflict 처리 요청. 스모크 스크립트에 config_snapshot·config_hash·pack/판정 지시문 sha256 기록 추가.
+- 도구 목록 확인: 같은 snapshot 으로 첫 요청 도구 52개에 `list_deployments` 등 5개 모두 있음 → 모델이 안 고른 것.
+- Ruff I001 13건은 HEAD 파일에서도 같게 나옴(import 구역 분류 문제, 이번 변경과 무관). 남은 것: 공용 DB `grounded_model`(주소 없음), ② 시드 `rubric_version` 올리기, facts 계약 협의. ② 답장 `D:\final_test\to_role2\smoke_1203.md` 5절.
+
 ## 2026-12-03 · Claude · taemin (② dev 9da0f35 병합 + 판정기 스모크)
 - origin/dev(② `09dd6d6`·`9da0f35`: 골든 33개 인자 수정, grounded_model, dev30/held후보30, submit_answer 선별 통합)를 taemin 에 병합. 충돌 없음.
 - ① `test_eng_pilot.py`: ② 가 골든 인자를 고쳐 스키마 위반이 0개라 `ARG_MISMATCH`·`ARG_MISMATCH_FORBIDDEN` 을 비우고 재실행 기대값 207→240. pilot·replay 시험 통과.
 - 전체 시험(Docker 2파일·`test_server_to_grading` 뺌): 2755 passed / 4 failed. 남은 실패 3개 `test_eng_proposal.py::test_pilot_template_limit`(② 수정분, dev 원본에서도 같음)와 ruff I001 12건(② 시험 파일)은 ② 에게 알림 — `D:\final_test\to_role2\smoke_1203.md`.
 - dev 30유형 스모크(gpt-5.4-mini, answer_tool+require_tool_call, 로컬 서버, DB 없음): 규칙 판정 불가 0(형식 문제 해결). 판정기 켠 2차: 214표 중 형식 오류 2. 남은 문제 — 새 10유형 `facts` set_equal 로 거의 실패, 고정 호출 유형은 녹화 밖 도구를 고르면 `unsupported_task_query` 로 막힘, result_class 판정기가 규칙 전부 통과한 정답(ERROR_COUNTS_BEFORE_AFTER)을 실패로 봄. 결과 `D:\final_test\dev_smoke_1203\`.
+- 429 따로 세기(커밋 전): `common/llm.py` 재시도 루프가 받은 429 수를 `api_429` 로 셈(`Reply`·`ModelError`), `engine/tracing.py` 가 llm span attributes 에 `api_429` 를 **0 이 아닐 때만** 기록(칸이 없던 옛 기록을 재생해도 어긋나지 않게. 계약상 attributes 는 자유 형식이라 계약 변경 없음, trace `usage` 에는 안 넣음), `engine/replay.py` 는 없으면 0. 시험: 소진·5xx·429/5xx 섞임(llm), 실패 span·성공 span 기록과 재생 일치(loop). 엔진 시험 180 통과, 그 전 전체 시험 2760 passed / 3 failed(② `test_pilot_template_limit` 그대로).
+- 후보별 제외 건수: `stats/analyze.py` 의 `by_candidate` 가 짝 합계를 양쪽에 같게 적음. ③ 파일이라 안 고치고 `D:\final_test\to_role3\exclusions_by_candidate_1203.md` 로 제안. 파일럿 보고서에는 ① 이 `sa_effective_trials` 에서 후보별 env_error 를 직접 셈.
 - 남은 것: 공용 DB `grounded_model` 적용, P-17·`{}` 제출 처리 ② 와 합의, ② 수정 뒤 파일럿(20유형 92문항 × 3후보 × 3회).
 
 ## 2026-12-03 · Claude · taemin (④ 0009 후보 등록 키를 이름 규칙에 맞춤 — 0010)

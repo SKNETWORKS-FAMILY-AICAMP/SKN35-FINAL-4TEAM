@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend/src"))
 
-from pack_scope_v02 import read, snapshot, write
+from pack_scope_v02 import read, snapshot, truth_judge_required, write
 from review_dev_claims import plan
 from slotagent.common import checks
 from slotagent.common.hashing import canonical_hash
@@ -93,7 +93,8 @@ def run(output, *, live=False):
                                                gate=checks.condition_gate(condition["kind"], condition["spec"])))
         forbidden = any(c.kind == "forbidden" and c.passed is False for c in conditions)
         item = GradeItem(0, 0, task["prompt"], trace, trace["run_outcome"], tuple(conditions),
-                         False, forbidden, None, {})
+                         False, forbidden, None, {}, requires_truth_judge=truth_judge_required(grading_task),
+                         answer_tool=bool(snap["runtime"].get("answer_tool")))
         verdict = classify(None, item)
         mapping = plan(grading_task)
         diagnostics = ground_claims(trace, mapping["bindings"], snap["tools"])

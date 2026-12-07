@@ -30,6 +30,7 @@ dependencies = [
     "scikit-learn>=1.9.1",
     "scipy>=1.18.1",
     "statsmodels>=0.15.0",
+    "tiktoken>=0.12",
     "uvicorn[standard]>=0.54.0",
 ]
 

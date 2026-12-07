@@ -17,7 +17,7 @@ from slotagent.common.hashing import agent_spec_hash, canonical_hash
 from slotagent.common.llm import FakeModel, Reply, ToolCall
 from slotagent.common.snapshot import build_config_snapshot, trial_seed
 from slotagent.engine import advance
-from slotagent.engine.loop import Dependencies, RunCancelled
+from slotagent.engine.loop import Dependencies, RunCancelled, ToolEnvironmentError
 from slotagent.engine.worker import run_trial
 
 
@@ -454,3 +454,38 @@ def test_read_tool_unstorable_args_are_rejected_and_saved(experiment, value):
             (data["trials"][0],),
         ).fetchone()[0]]
     ).replace('\\"', '"')
+
+
+def test_env_error_is_rerun_once_before_grading(experiment):
+    """환경 오류 풀이는 채점 전에 같은 seed 로 run_no=2 행이 자동으로 생기고, 다시 오류면 더 안 만듦 (max_env_retries=1)."""
+    conn, ids = experiment
+
+    def down(*args):
+        raise ToolEnvironmentError()
+
+    first, other = ids["trials"]
+    assert run_trial(conn, first, deps=dependencies(down)).outcome == "env_error"
+    assert run_trial(conn, other, deps=dependencies()).outcome == "completed"
+    retry = conn.execute(
+        "SELECT trial_id,status,run_no FROM sa_trials WHERE experiment_id=%s AND run_no=2", (ids["experiment"],)
+    ).fetchone()
+    assert retry[1:] == ("pending", 2)
+    assert conn.execute(
+        "SELECT count(*) FROM sa_jobs WHERE kind='run_trial' AND payload->>'trial_id'=%s", (str(retry[0]),)
+    ).fetchone() == (1,)
+    assert conn.execute("SELECT count(*) FROM sa_grading_runs WHERE experiment_id=%s", (ids["experiment"],)).fetchone() == (0,)
+    result = run_trial(conn, retry[0], deps=dependencies(down))
+    assert result.outcome == "env_error"
+    assert result.trace["spans"][0]["attributes"]["model.seed"] == trial_seed(ids["seed"], 0)
+    assert conn.execute("SELECT max(run_no) FROM sa_trials WHERE experiment_id=%s", (ids["experiment"],)).fetchone() == (2,)
+    assert conn.execute("SELECT count(*) FROM sa_grading_runs WHERE experiment_id=%s", (ids["experiment"],)).fetchone() == (1,)
+
+
+def no_env_rerun(conn, ids):
+    """환경 오류를 '끝난 풀이'로만 쓰는 시험용: max_env_retries=0 으로 자동 재실행을 끔 (잠긴 실험이라 트리거만 잠시 끔)."""
+    conn.execute("SET session_replication_role = replica")
+    conn.execute(
+        "UPDATE sa_experiments SET prereg = prereg || '{\"max_env_retries\": 0}' WHERE experiment_id=%s",
+        (ids["experiment"],),
+    )
+    conn.execute("SET session_replication_role = DEFAULT")

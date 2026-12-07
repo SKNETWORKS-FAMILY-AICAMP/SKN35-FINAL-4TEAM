@@ -484,13 +484,14 @@ def _exclusions(units: Sequence[tuple], labels: tuple[str, str], unmeasurable: l
 
 
 def _insert_comparison(conn, **row) -> None:
-    row = {"p_value": None, "regression_rate": None, "verdict": None, "extra_needed": None, **row}
+    row = {"p_value": None, "regression_rate": None, "verdict": None, "extra_needed": None, "detectable_difference": None, **row}
     conn.execute(
         """INSERT INTO sa_comparisons(analysis_id, exp_candidate_id, baseline_id, metric, diff, ci_low, ci_high, ci_level,
-                                      p_value, n_tasks, n_templates, regression_rate, verdict, reason, extra_needed, exclusions)
+                                      p_value, n_tasks, n_templates, regression_rate, verdict, reason, extra_needed, exclusions,
+                                      baseline_value, candidate_value, detectable_difference)
            VALUES (%(analysis_id)s, %(exp_candidate_id)s, %(baseline_id)s, %(metric)s, %(diff)s, %(ci_low)s, %(ci_high)s,
                    %(ci_level)s, %(p_value)s, %(n_tasks)s, %(n_templates)s, %(regression_rate)s, %(verdict)s, %(reason)s,
-                   %(extra_needed)s, %(exclusions)s)""", row)
+                   %(extra_needed)s, %(exclusions)s, %(baseline_value)s, %(candidate_value)s, %(detectable_difference)s)""", row)
 
 
 def analyze(conn, grading_run_id: int, *, is_interim: bool = False, batch_no: int | None = None) -> int:
@@ -528,7 +529,10 @@ def analyze(conn, grading_run_id: int, *, is_interim: bool = False, batch_no: in
         raise ValueError("기준 1개와 비교할 후보가 있어야 분석할 수 있습니다.")
     base_id, base_label = baselines[0]
 
-    alpha, delta, test = prereg["alpha"], prereg["margin_pp"] / 100, prereg["test"]
+    margin_pp = prereg.get("margin_pp")
+    if margin_pp is None:
+        raise ValueError("분석하려면 사전 등록에 비열등성 마진(margin_pp)이 있어야 합니다.")
+    alpha, delta, test = prereg["alpha"], margin_pp / 100, prereg["test"]
     seed = make_seed(experiment_id, grading_run_id)
     incomplete = _incomplete_reason(conn, experiment_id, status, stop_reason, upto)
     read = {label: _read_pair(conn, grading_run_id, experiment_id, base_id, ec, reps) for ec, label in candidates}
@@ -558,6 +562,7 @@ def analyze(conn, grading_run_id: int, *, is_interim: bool = False, batch_no: in
                VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING analysis_id""",
             (experiment_id, grading_run_id, Jsonb(method), _code_version(), canonical_hash(used), is_interim, batch_no),
         ).fetchone()[0]
+        locked_detectable = prereg.get("pilot_reporting", {}).get("detectable_difference")
         for ec, label in candidates:
             (units, _, forbidden), boot = read[label], boots[label]
             measured, unmeasurable = {}, []
@@ -577,19 +582,35 @@ def analyze(conn, grading_run_id: int, *, is_interim: bool = False, batch_no: in
             extra = None
             if verdict == "hold":
                 need, notes = extra_needed(
-                    boot, margin_pp=prereg["margin_pp"], alpha=alpha, power=power, p_base=p_base, reps=reps,
+                    boot, margin_pp=margin_pp, alpha=alpha, power=power, p_base=p_base, reps=reps,
                     n_comparisons=len(candidates),
                     planned_tasks_per_template=n_planned / n_planned_templates if n_planned_templates else None)
                 extra, reason = Jsonb(need), ", ".join([reason, *notes])
             # 구간을 낼 수 없으면 DB 가 숫자를 요구해 [−1, 1] (측정값이 아니라는 말은 reason 에)
             ci = _success_interval(boot, levels[label]) if boot.n_templates >= 2 else Interval(-1.0, 1.0)
+            detectable = Jsonb(locked_detectable) if locked_detectable is not None else None
+            if detectable is None and n_planned_templates:
+                size = sample_size(
+                    margin_pp, alpha, 0.8 if power is None else power, 0.5 if p_base is None else p_base,
+                    discordance=boot.discordance if boot.discordance > 0 else None,
+                    tasks_per_template=n_planned / n_planned_templates, reps=1,
+                    n_comparisons=len(candidates), available_templates=n_planned_templates,
+                )
+                detectable = Jsonb({
+                    "superiority_pp": size["mde_pp"],
+                    "noninferiority_pp": round(size["mde_pp"] - margin_pp, 1),
+                    "method": "approximate",
+                })
             _insert_comparison(
-                conn, **common, metric="success_rate", diff=boot.diff if boot.n_tasks else 0.0, ci_low=ci.low,
+                conn, **common, baseline_value=boot.rate_b if boot.n_tasks else None,
+                candidate_value=boot.rate_c if boot.n_tasks else None, detectable_difference=detectable,
+                metric="success_rate", diff=boot.diff if boot.n_tasks else 0.0, ci_low=ci.low,
                 ci_high=ci.high, ci_level=levels[label], p_value=tail_share(boot, delta=delta, test=test),
                 regression_rate=boot.regression, verdict=verdict, reason=reason, extra_needed=extra)
             for metric, result in measured.items():
                 ci = _secondary_interval(metric, result, 1 - alpha)
-                _insert_comparison(conn, **common, metric=metric, diff=result.diff, ci_low=ci.low, ci_high=ci.high,
+                _insert_comparison(conn, **common, baseline_value=result.value_b, candidate_value=result.value_c,
+                                   metric=metric, diff=result.diff, ci_low=ci.low, ci_high=ci.high,
                                    ci_level=1 - alpha, reason=ci.note)
     return analysis_id
 
