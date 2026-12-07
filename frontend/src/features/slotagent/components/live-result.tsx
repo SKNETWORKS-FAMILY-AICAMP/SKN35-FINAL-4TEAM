@@ -3,18 +3,22 @@
 import { Download } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import type { ReportResponse } from "@/types/contracts";
 import { getFinalReport } from "../api";
 import { ResultChat } from "./result-chat";
 
 const VERDICT = { adopt: "채택", conditional: "조건부 채택", hold: "판단 보류", reject: "기각" } as const;
 
 export function LiveResult({ experimentId }: { experimentId: number }) {
-  const [report, setReport] = useState<ReportResponse | null>(null);
+  const [finalResult, setFinalResult] = useState<Awaited<ReturnType<typeof getFinalReport>> | null>(null);
   const [reportError, setReportError] = useState("");
   const [retry, setRetry] = useState(0);
   const [botOpen, setBotOpen] = useState(false);
-  const content = report?.experiment_id === experimentId ? report.content : null;
+  const result = finalResult?.report.experiment_id === experimentId ? finalResult : null;
+  const report = result?.report;
+  const content = report?.content;
+  const comparisonLabels = new Map(result?.comparisons.map(({ comparison_id, label, baseline_label }) =>
+    [comparison_id, `${label} − ${baseline_label}`] as const,
+  ));
   const detail = content?.detail;
   const failureCounts = Object.entries(detail?.fail_types ?? {}).flatMap(([label, counts]) =>
     Object.entries(counts).map(([type, count]) => ({ label, type, count })),
@@ -23,7 +27,7 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
   useEffect(() => {
     let alive = true;
     getFinalReport(experimentId)
-      .then((result) => { if (alive) setReport(result); })
+      .then((result) => { if (alive) setFinalResult(result); })
       .catch((err: Error) => { if (alive) setReportError(err.message); });
     return () => { alive = false; };
   }, [experimentId, retry]);
@@ -42,7 +46,10 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
         <p>{content.headline}</p>
         {content.premises?.map((premise) => <p key={premise}>{premise}</p>)}
         <ul>{content.evidence.filter((entry) => typeof entry.trial_id !== "number")
-          .map((entry, index) => <li key={index}>{String(entry.text)}</li>)}</ul>
+          .map((entry, index) => {
+            const label = typeof entry.comparison_id === "number" ? comparisonLabels.get(entry.comparison_id) : undefined;
+            return <li key={index}>{label && <strong>{label} · </strong>}{String(entry.text)}</li>;
+          })}</ul>
           <section className="mt-4">
             <h2>문제 유형별 결과</h2>
             {detail?.by_template.length ? <>
@@ -56,7 +63,7 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
             <h2>보조 보고 단위별 성공률</h2>
             {detail.pilot_comparisons.map(({ comparison_id, groups }) => groups.length > 0 && (
               <div key={comparison_id}>
-                <h3>비교 #{comparison_id}</h3>
+                <h3>{comparisonLabels.get(comparison_id) ?? "비교"} #{comparison_id}</h3>
                 <ul>{groups.map((group) => <li key={`${group.dimension}:${group.label}`}>
                   {group.dimension} · {group.label} · {group.tasks}문항 · 기준 {(group.baseline_rate * 100).toFixed(1)}% · 후보 {(group.candidate_rate * 100).toFixed(1)}%
                 </li>)}</ul>
