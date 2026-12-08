@@ -9,19 +9,33 @@ from slotagent.engine.advance import final_analysis_id
 from slotagent.orchestrator.brain import METRICS, VERDICTS
 
 METRIC_ALIASES = {"cost_per_success_krw": "cost_per_success", "latency_p50_sec": "latency_p50"}
+RESULT_METRICS = {METRIC_ALIASES.get(metric, metric): details for metric, details in METRICS.items()}
 
 
 def metric_line(row: dict) -> str:
-    name, scale, unit, _, _ = METRICS[row["metric"]]
+    name, scale, unit, _, _ = RESULT_METRICS[row["metric"]]
     diff = Decimal(str(row["diff"])) * scale
-    line = f"후보 {row['label']} − 기준 {row['baseline_label']} · {name} 차이 {diff:+f}{unit}"
+    is_cost = row["metric"] == "cost_per_success"
+    if is_cost:
+        name = "성공 1건당 풀이 비용"
+    precision = "+.2f" if is_cost else "+f"
+    line = f"후보 {row['label']} − 기준 {row['baseline_label']} · {name} 차이 {diff:{precision}}{unit}"
     if row["n_templates"] < 2:
         line += " (신뢰구간 산출 불가)"
     elif row["ci_low"] is not None and row["ci_high"] is not None:
         low = Decimal(str(row["ci_low"])) * scale
         high = Decimal(str(row["ci_high"])) * scale
-        line += f" (신뢰구간 {low:+f} ~ {high:+f}{unit})"
-    return f"{line} · {VERDICTS.get(row['verdict'], row['verdict'])}"
+        level = f"{row['ci_level'] * 100:g}% " if is_cost and row["ci_level"] is not None else ""
+        line += f" ({level}신뢰구간 {low:{precision}} ~ {high:{precision}}{unit})"
+    if is_cost:
+        for role, label_key, value_key in (
+            ("기준", "baseline_label", "baseline_value"),
+            ("후보", "label", "candidate_value"),
+        ):
+            if (value := row[value_key]) is not None:
+                line += f" · {role} {row[label_key]} {value:.2f}{unit}"
+    verdict = row["verdict"]
+    return f"{line} · {VERDICTS.get(verdict, verdict)}" if verdict is not None else line
 
 
 def answer(conn, experiment_id: int, user_id: int, question: str) -> dict:
@@ -80,24 +94,48 @@ def answer(conn, experiment_id: int, user_id: int, question: str) -> dict:
     ).fetchall()
     comparisons = [
         {**row, "metric": METRIC_ALIASES.get(row["metric"], row["metric"])}
-        for row in comparisons_for_analysis(conn, analysis_id)
+        for row in comparisons_for_analysis(conn, analysis_id, include_values=True)
     ]
-    selected = [row for row in comparisons if not chosen or row["metric"] in chosen]
+    candidate_labels = sorted({
+        row["label"] for row in comparisons
+        if re.search(rf"(?<![A-Za-z0-9_]){re.escape(row['label'])}(?![A-Za-z0-9_])", question, re.I)
+    })
+    scoped = [row for row in comparisons if not candidate_labels or row["label"] in candidate_labels]
+    selected = [row for row in scoped if not chosen or row["metric"] in chosen]
     lines = [
         metric_line(row) for row in selected
-        if row["metric"] in METRICS and row["diff"] is not None and row["n_tasks"] > 0
+        if row["metric"] in RESULT_METRICS and row["diff"] is not None and row["n_tasks"] > 0
     ]
-    comparison_ids = {row["comparison_id"] for row in selected}
-    report_notes = [row["reason"] for row in selected if row["reason"]]
+    verdict_rows = [row for row in scoped if row["verdict"] is not None]
+    if "cost_per_success" in chosen:
+        cost_rows = {
+            (row["label"], row["baseline_label"]): row for row in selected if row["metric"] == "cost_per_success"
+        }
+        for row in verdict_rows:
+            pair = (row["label"], row["baseline_label"])
+            cost = cost_rows.get(pair)
+            if cost is not None and cost["diff"] is not None and cost["n_tasks"] > 0:
+                continue
+            # The analyzer can omit an unmeasurable cost comparison and record its reason on the verdict instead.
+            match = re.search(r"측정 불가\(성공 1건당 비용: ([^)]+)\)", row["reason"] or "")
+            reason = (cost and cost["reason"]) or (match[1] if match else "저장된 비교 수치가 없어요.")
+            lines.append(f"후보 {pair[0]} − 기준 {pair[1]} · 성공 1건당 비용 비교 산출 불가 · {reason}")
+    evidence_rows = selected + (verdict_rows if candidate_labels else [])
+    comparison_ids = {row["comparison_id"] for row in evidence_rows}
+    report_notes = [row["reason"] for row in evidence_rows if row["reason"]]
     cited_trials = []
+    trial_notes = []
     verdict = None
     for _, content in reports:
         verdict = verdict or content.get("verdict")
         if not chosen or "success_rate" in chosen:
             for row in (content.get("detail") or {}).get("by_template", []):
-                lines.append(f"{row['template_code']} · 후보 {row['label']} · 성공 {row['k']} / {row['n']}건")
+                if not candidate_labels or row["label"] in candidate_labels:
+                    lines.append(f"{row['template_code']} · 후보 {row['label']} · 성공 {row['k']} / {row['n']}건")
         for candidate in content.get("candidates", []):
             label = candidate["label"]
+            if candidate_labels and label not in candidate_labels:
+                continue
             if (not chosen or "success_rate" in chosen) and (success := candidate.get("success")):
                 lines.append(f"후보 {label} · 성공 {success['k']} / {success['n']}건")
             if (not chosen or "cost_per_success" in chosen) and (cost := candidate.get("monthly_cost_krw")) is not None:
@@ -109,10 +147,17 @@ def answer(conn, experiment_id: int, user_id: int, question: str) -> dict:
         if content.get("caveats", {}).get("cause_identifiable") is False:
             report_notes.append("실행 기록에서 관측된 차이입니다. 저장된 근거로는 원인을 특정할 수 없어요.")
         for entry in content.get("evidence", []):
-            if not chosen or entry.get("comparison_id") in comparison_ids:
+            trial_id = entry.get("trial_id")
+            comparison_id = entry.get("comparison_id")
+            if candidate_labels and comparison_id is not None and comparison_id not in comparison_ids:
+                continue
+            if type(trial_id) is int:
+                cited_trials.append(trial_id)
+                if candidate_labels:
+                    trial_notes.append((trial_id, entry["text"]))
+                    continue
+            if (not chosen and not candidate_labels) or comparison_id in comparison_ids:
                 report_notes.append(entry["text"])
-            if type(entry.get("trial_id")) is int:
-                cited_trials.append(entry["trial_id"])
 
     # shortcut: show up to four evidence trials and twenty steps each, add pagination for full traces.
     trials = conn.execute(
@@ -127,14 +172,24 @@ def answer(conn, experiment_id: int, user_id: int, question: str) -> dict:
            JOIN sa_trials t USING (trial_id)
            JOIN sa_experiment_candidates c USING (experiment_candidate_id)
            WHERE a.analysis_id=%s AND t.experiment_id=%s AND g.grade_status='graded'
-           ORDER BY (t.trial_id=ANY(%s::bigint[])) DESC, g.success, t.trial_id LIMIT 4""",
-        (cited_trials, analysis_id, experiment_id, cited_trials),
+             AND (NOT %s OR c.label=ANY(%s::text[]))
+           ORDER BY (%s AND g.forbidden_action) DESC NULLS LAST,
+                    (t.trial_id=ANY(%s::bigint[])) DESC, g.success, t.trial_id LIMIT 4""",
+        (cited_trials, analysis_id, experiment_id, bool(candidate_labels), candidate_labels,
+         bool(candidate_labels), cited_trials),
     ).fetchall()
     keys = ("trial_id", "task_id", "label", "success", "first_fail_type", "cost_krw", "tool_sec", "cited", "steps")
+    trial_ids = {row[0] for row in trials}
+    report_notes.extend(note for trial_id, note in trial_notes if trial_id in trial_ids)
+    verdict_text = VERDICTS.get(verdict)
+    if candidate_labels:
+        verdict_text = " · ".join(
+            f"후보 {row['label']} {VERDICTS.get(row['verdict'], row['verdict'])}" for row in verdict_rows
+        ) or None
     return {
         "experiment_id": experiment_id, "analysis_id": analysis_id,
         "report_ids": [report_id for report_id, _ in reports],
-        "verdict": VERDICTS.get(verdict), "metrics": list(dict.fromkeys(lines)),
+        "verdict": verdict_text, "metrics": list(dict.fromkeys(lines)),
         "notes": list(dict.fromkeys(report_notes)),
         "trials": [dict(zip(keys, row, strict=True)) for row in trials],
     }
