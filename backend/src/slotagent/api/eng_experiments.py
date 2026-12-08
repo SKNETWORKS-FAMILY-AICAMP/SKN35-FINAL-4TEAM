@@ -71,8 +71,7 @@ def status(conn, experiment_id: int) -> dict:
 
 
 def comparisons_for_analysis(conn, analysis_id: int, *, include_values: bool = False) -> list[dict]:
-    # Older databases predate the stored absolute comparison values.
-    values = ", (to_jsonb(c)->>'baseline_value')::numeric, (to_jsonb(c)->>'candidate_value')::numeric" if include_values else ""
+    values = ", c.baseline_value, c.candidate_value" if include_values else ""
     comparisons = conn.execute(
         f"""SELECT c.comparison_id, ec.label, eb.label, c.metric, c.diff::float8, c.ci_low::float8, c.ci_high::float8,
                   c.ci_level::float8, c.verdict, c.reason, c.n_templates, c.n_tasks{values}
