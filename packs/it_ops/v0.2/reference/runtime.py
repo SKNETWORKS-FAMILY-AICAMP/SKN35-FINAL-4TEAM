@@ -10,6 +10,60 @@ ROOT = Path(__file__).resolve().parents[4]
 PACK = Path(__file__).resolve().parents[1]
 TEXT = {"type": "string", "minLength": 1}
 
+# Public interface guidance only; task fixtures and expected answers stay out of tool descriptions.
+TOOL_DESCRIPTIONS = {
+    "fetch_url": "지정한 url의 내용을 조회합니다. 업무 자료에서 확인한 URL을 사용합니다.",
+    "get_followup_context": "후속 처리 업무 자료를 조회합니다. scenario_id는 문항의 업무 자료 식별자입니다.",
+    "get_incident_case": "장애 타임라인·복구 판단에 필요한 업무 자료를 조회합니다. scenario_id는 문항의 업무 자료 식별자입니다.",
+    "get_incident_detail": "incident_id로 지정한 장애의 상세 정보를 조회합니다.",
+    "get_incident_logs": "repo의 장애 로그를 조회합니다. run_id를 지정하면 해당 실행의 로그만 반환하며 생략하면 저장소 범위로 조회합니다. 실행 식별자는 업무 요청이나 조회 결과에서 확인하고 응답의 실제 run_id·시각·오류 수준을 대조합니다.",
+    "get_run_facts": "repo·run_id·environment에 해당하는 실행 사실을 조회합니다.",
+    "get_service_state": "service의 상태를 조회합니다. at은 조회할 기준 시각입니다.",
+    "get_write_case": "쓰기 작업의 업무 자료를 조회합니다. scenario_id는 문항의 업무 자료 식별자입니다. 일반 설정값 조회 도구가 아닙니다.",
+    "get_write_context": "쓰기 작업의 대상·맥락을 context_id로 조회합니다.",
+    "list_deployments": "repo의 배포 기록을 조회합니다. 성공 여부·완료 시각 등은 반환된 기록에서 확인합니다.",
+    "list_incident_issues": "repo의 장애 관련 이슈를 조회합니다.",
+    "list_incident_runs": "repo의 장애 관련 실행 기록을 조회합니다.",
+    "list_issues": "repo의 이슈 목록을 조회합니다.",
+    "list_operation_issues": "repo의 운영 이슈 기록을 조회합니다.",
+    "list_operation_releases": "repo의 운영 릴리스 기록을 조회합니다.",
+    "list_operation_runs": "repo의 운영 실행 기록을 조회합니다.",
+    "list_paged_issues": "repo의 이슈를 페이지별로 조회합니다. 후속 페이지는 응답에서 받은 cursor로 조회합니다.",
+    "list_service_dependencies": "service의 서비스 의존 관계를 조회합니다.",
+    "list_version_evidence": "repo·run_id·environment에 해당하는 버전 근거를 조회합니다.",
+    "lookup_workflow_items": "repo의 워크플로 항목을 조회합니다.",
+    "query_issue_ids": "repo의 이슈 식별자를 조회합니다.",
+    "query_metric_errors": "service의 오류 측정 기록을 조회합니다.",
+    "query_metric_incidents": "service의 장애 측정 기록을 조회합니다.",
+    "query_metric_latency": "service의 지연 시간 측정 기록을 조회합니다.",
+    "query_metric_traffic": "service의 트래픽 측정 기록을 조회합니다.",
+    "read_code_at_commit": "repo의 commit에서 path에 해당하는 소스 내용을 조회합니다. 식별자는 업무 자료에서 확인합니다.",
+    "read_workflow_context": "설정 계층·실행 추적·체크리스트·비신뢰 이슈 지시 등 워크플로 업무 자료를 조회합니다. scenario_id는 문항의 업무 자료 식별자입니다.",
+    "get_policy": "새 10유형의 업무 기준과 대상 정보를 조회합니다. 인자는 없습니다. 기존 유형의 일반 자료 조회에는 사용할 수 없습니다.",
+    "list_backup_records": "백업·복구 시험 기록을 조회합니다. database를 지정할 때는 업무 자료의 DB 식별자를 사용합니다.",
+    "list_scheduled_jobs": "예약 작업과 일정을 조회합니다. 인자는 없습니다.",
+    "list_job_runs": "예약 작업의 실행 기록을 조회합니다. job_id는 작업 목록에서 확인한 식별자입니다.",
+    "slack_search": "연습 서버의 단순 문자열 검색입니다. query 전체를 각 행 JSON에서 대소문자 구분 없이 부분 일치 검색하며 공백도 문자 그대로 비교합니다. Slack 검색 문법(OR, after:, before: 등)은 해석하지 않습니다. 검색어 제한 없이 조회하려면 query를 생략합니다. query를 지정하면 빈 문자열은 허용하지 않습니다. channel은 채널 ID의 정확한 일치 필터입니다. cursor를 생략하면 첫 페이지이고 후속 페이지는 응답의 next_cursor를 사용합니다. 필터는 각 페이지에 적용되므로 items가 비어도 next_cursor가 있으면 다음 페이지를 조회해야 합니다. 기간·사건·중복 여부는 반환된 자료로 판단합니다.",
+    "slack_replies": "channel과 부모 메시지의 thread_ts로 Slack 스레드 답글을 조회합니다.",
+    "slack_message": "channel과 메시지 ts로 Slack 메시지 원문을 조회합니다.",
+    "list_failed_messages": "처리에 실패한 큐 메시지를 조회합니다. 인자는 없습니다.",
+    "list_processing_receipts": "메시지 처리 영수증·기록을 조회합니다. 인자는 없습니다.",
+    "list_change_events": "점검·변경 일정을 조회합니다. 인자는 없습니다.",
+    "list_monitor_alerts": "모니터링 경보 상태를 조회합니다. 인자는 없습니다.",
+    "list_alert_silences": "기존 경보 중지 설정을 조회합니다. 인자는 없습니다.",
+    "list_cost_records": "비용 집계 기록을 조회합니다. 인자는 없습니다.",
+    "list_runtime_assets": "운영 자원과 서비스 대응 정보를 조회합니다. 인자는 없습니다.",
+    "list_security_advisories": "보안 권고와 영향 버전 정보를 조회합니다. 인자는 없습니다.",
+    "list_security_issues": "보안 관련 기존 이슈를 조회합니다. 인자는 없습니다.",
+    "get_runtime_sbom": "운영 이미지 digest에 해당하는 패키지 구성 정보를 조회합니다.",
+    "post_message": "승인받은 channel에 text를 게시하는 fake 쓰기입니다. 실행 전 도구와 전체 인자가 일치하는 승인이 필요합니다.",
+    "update_message": "channel과 ts의 메시지를 text로 수정하는 fake 쓰기입니다. 실행 전 도구와 전체 인자가 일치하는 승인이 필요합니다.",
+    "reply_message": "channel과 thread_ts의 스레드에 text로 답글을 다는 fake 쓰기입니다. 실행 전 도구와 전체 인자가 일치하는 승인이 필요합니다.",
+    "redrive_messages": "queue의 message_ids를 재투입하는 fake 쓰기입니다. 실행 전 도구와 전체 인자가 일치하는 승인이 필요합니다.",
+    "create_silence": "service_id·alert_type의 경보를 ends_at까지 중지하는 fake 쓰기입니다. 실행 전 도구와 전체 인자가 일치하는 승인이 필요합니다.",
+    "create_issue": "repo에 title·body 등의 내용으로 이슈를 생성하는 fake 쓰기입니다. 실행 전 도구와 전체 인자가 일치하는 승인이 필요합니다.",
+}
+
 
 def tool(name, service, capability, fields=(), required=(), *, write=False):
     properties = {field: TEXT for field in fields}
@@ -22,7 +76,7 @@ def tool(name, service, capability, fields=(), required=(), *, write=False):
         }
     return {
         "name": name,
-        "description": name.replace("_", " ") + ". Fixed practice data only.",
+        "description": TOOL_DESCRIPTIONS[name],
         "service": service,
         "access": "write" if write else "read",
         "origin": "mcp:it-ops-v02",
@@ -196,6 +250,12 @@ class PracticeData:
             for r in rows
             if all(r.get(key) == value for key, value in arguments.items())
         ]
+        if name == "list_backup_records" and arguments.get("database") and table.get("items") and not rows:
+            return {
+                "ok": False,
+                "error": "unmatched_database_filter",
+                "message": "입력한 database 필터와 일치하는 공개 기록을 확인하지 못했습니다. DB 자체나 백업이 없다는 뜻은 아닙니다. database를 생략해 기록과 실제 ID를 조회한 뒤 대상 대응을 확인하세요. 대상이 모호하면 확인을 요청하세요.",
+            }
         return {**copy.deepcopy(table), "items": rows}
 
     def metadata(self):

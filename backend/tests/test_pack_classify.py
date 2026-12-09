@@ -7,13 +7,15 @@ from types import SimpleNamespace
 import pytest
 from psycopg.pq import TransactionStatus
 from psycopg.types.json import Jsonb
-from slotagent.common.llm import FakeModel, Reply
-from slotagent.grading.eng_pipeline import ConditionResult, GradeItem, grade
-from slotagent.grading.pack_classify import classify
-from slotagent.grading.pack_judge import judge, parse, system_prompt, vote
 from test_eng_pipeline import analyze_jobs, finished, prepare
 from test_eng_worker import engine_db as engine_db
 from test_eng_worker import experiment as experiment
+
+from slotagent.common.llm import FakeModel, Reply
+from slotagent.engine.advance import BudgetExhausted
+from slotagent.grading.eng_pipeline import ConditionResult, GradeItem, grade
+from slotagent.grading.pack_classify import classify
+from slotagent.grading.pack_judge import judge, parse, system_prompt, vote
 
 
 def response(result="correct", fail=None):
@@ -28,6 +30,22 @@ def test_rules_and_unknown():
     item = replace(item, conditions=(ConditionResult(1, 1, "info", None),))
     assert classify(None, item).judge_status == "undecidable"
     assert classify(None, replace(item, out_of_scope=True)).result_class == "ask_or_giveup"
+
+
+def test_budget_blocks_new_vote_but_reuses_saved_vote(experiment):
+    conn, data, run_id = prepare(experiment)
+    model = "budget-test"
+    conn.execute("INSERT INTO sa_settings(scope,scope_ref,key,value) VALUES ('global','',%s,%s)",
+                 ("price." + model, Jsonb({"in_per_1k_krw": 1, "out_per_1k_krw": 2})))
+    item = GradeItem(run_id, data["trials"][0], "test", {"spans": []}, "completed", (), False, False,
+                     model, {"temperature": 0})
+    fake = FakeModel([Reply(text=response(), in_tokens=100000)])
+    assert vote(conn, item, "result_class", 1, model, fake)["answer"] == "correct"
+    assert vote(conn, item, "result_class", 1, model, fake)["answer"] == "correct"
+    with pytest.raises(BudgetExhausted):
+        vote(conn, item, "result_class", 2, model, fake)
+    assert len(fake.requests) == 1
+    assert conn.execute("SELECT count(*) FROM sa_llm_votes WHERE grading_run_id=%s", (run_id,)).fetchone() == (1,)
 
 
 @pytest.mark.parametrize("text", ["{}", response("correct", "intent"), response("wrong_assertion")])
@@ -223,8 +241,9 @@ def test_missing_submission_preserves_prior_failures():
 
 
 def test_invalid_submit_then_valid_submission_uses_final_answer(monkeypatch):
-    from slotagent.grading import pack_classify
     from test_eng_submit_answer import run, snap, submit
+
+    from slotagent.grading import pack_classify
     result, _, _ = run(snap(), [Reply(tool_calls=(submit("bad-json"),)),
                                Reply(tool_calls=(submit('{"answer":{"n":2}}'),))])
     item = GradeItem(1, 1, "test", result.trace, "completed", (), False, False, "mini",

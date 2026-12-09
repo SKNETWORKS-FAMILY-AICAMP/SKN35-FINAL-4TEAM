@@ -294,3 +294,24 @@ def test_bm25_offline_uses_all_dev_tasks():
     result = bm25.check()
     assert result["total"]["tasks"] == 122 and len(result["templates"]) == 30
     assert result["deferred"] == 29 and result["top_k"] == 5
+
+
+def test_cost_includes_completed_judging(fresh_db, capsys):
+    pilot.main(["register"])
+    pilot.main(["create", "--stage", "gate"])
+    exp = pilot.state()["gate_experiment_id"]
+    with psycopg.connect(fresh_db, autocommit=True) as conn:
+        lock_and_enqueue(conn, exp)
+        conn.execute("UPDATE sa_trials SET status='finished',run_outcome='completed',cost_krw=2 "
+                     "WHERE experiment_id=%s", (exp,))
+        with pytest.raises(SystemExit, match="본 채점"):
+            pilot.cmd_cost(None)
+        grading(conn, exp)
+        conn.execute("INSERT INTO sa_cost_ledger(source,ref_id,experiment_id,model,in_tokens,out_tokens,cost_krw) "
+                     "SELECT 'judge',trial_id,experiment_id,'test',0,0,3 FROM sa_trials WHERE experiment_id=%s", (exp,))
+    capsys.readouterr()
+    assert pilot.cmd_cost(None) == 0
+    output = capsys.readouterr().out
+    assert output.count("풀이당 2.0원 + 채점 3.0원 = 합계 5.0원") == 3
+    assert "본 실행 예산 제안: 7137원" in output
+    assert "풀이 + 채점 실측 비용" in output

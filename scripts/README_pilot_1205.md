@@ -39,7 +39,7 @@ $env:PYTHONPATH = "src"; uv run python -m slotagent.workers.eng_serve --stdio pi
 관문 채점이 끝나면:
 ```powershell
 uv run python ../scripts/run_pilot_1205.py gate-check   # 종료 코드 1 = 멈춤
-uv run python ../scripts/run_pilot_1205.py cost         # 본 실행 예산 제안
+uv run python ../scripts/run_pilot_1205.py cost         # 완료된 관문 풀이+채점 비용에 여유 30%를 더한 총예산 제안
 uv run python ../scripts/run_pilot_1205.py create --stage main --budget <제안값>   # 1,098시행
 uv run python ../scripts/run_pilot_1205.py run --stage main
 uv run python ../scripts/run_pilot_1205.py status --stage main
@@ -48,6 +48,13 @@ uv run python ../scripts/run_pilot_1205.py status --stage main
 **멈춤 기준** (관문, 실험 탭 6.3): 판정 불가 + 환경 오류 > 5% 또는 판정기 형식 오류 > 3% → 본 실행 금지, 팀에 알리고
 원인을 고친 뒤 관문을 다시: **새 상태 파일 + `register --round 2`**(모델 관문은 `create --round 2`). `--round` 없이 상태 파일만 새로 하면 지난 관문을 그대로 다시 찾아옵니다(복구). `gate-check` 는 끝나지 않은 풀이가 있거나 본 채점(initial·regrade)이 없으면 거절합니다. S 검색 기록에서 S 의 검색 호출이 0 이면 검색 기록 저장을 먼저 확인.
 본 실행 중 예산이 바닥나면 엔진이 멈추고 불완전 실험으로 남습니다. 반복 수(3회)는 실행 중에 바꾸지 않습니다.
+
+채점도 풀이와 같은 총예산을 사용합니다. 관문의 풀이·본 채점이 모두 완료돼야 `cost`가 견적을 제안하며,
+풀이 비용과 채점 비용을 후보별로 나눠 표시합니다. 관문과 본 실행의 난이도·판정 호출 수가 달라 실제 비용은 달라질 수 있습니다.
+채점 예산이 소진되면 실험은 `stopped`, 사유는 `budget`, 채점 작업 오류는 `BudgetExhausted`로 남습니다.
+완료된 채점과 저장된 투표는 유지되며, 예산 부족이 해소된 뒤 `advance.resume_failed_grading`으로 같은 채점 실행을 재개합니다.
+예산이 여전히 부족하면 재개를 거절합니다. 잠긴 실험의 예산은 DB가 변경을 금지하므로 이 변경이 예산을 자동 상향하거나
+잠금 제한을 우회하지 않습니다. 예산 변경 절차는 별도로 정해야 합니다. 채점 기준·모델·프롬프트는 바뀌지 않습니다.
 
 ## 2. 모델별 기술 관문 (dev 30유형 × A·S × 2회 = 모델당 120)
 

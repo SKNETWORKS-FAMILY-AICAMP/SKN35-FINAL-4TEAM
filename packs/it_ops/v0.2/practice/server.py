@@ -21,9 +21,16 @@ sys.path.insert(0, str(PACK.parents[2] / "backend/src"))
 sys.path.insert(0, str(PACK / "reference"))
 
 from runtime import PracticeData
+
 from slotagent.common.hashing import canonical_hash
 
 RESOURCE = "slotagent://practice/manifest"
+ERROR_MESSAGES = {
+    "unknown_tool": "도구 목록에서 도구 이름을 확인하세요.",
+    "invalid_tool_arguments": "도구의 인자 스키마에서 필수 항목·자료형·빈 문자열 허용 여부를 확인하세요.",
+    "writes_require_engine_proxy": "쓰기는 이 조회 서버가 아니라 엔진의 승인·fake 쓰기 경로로 수행해야 합니다.",
+    "unsupported_task_query": "이 업무에서는 해당 도구·인자 조합을 지원하지 않습니다. 자료가 없다는 뜻이 아닙니다. 업무 요청과 도구 설명을 확인해 다른 도구나 인자를 선택하세요.",
+}
 
 
 class RequestError(ValueError):
@@ -66,12 +73,23 @@ class PackData:
                 return {"ok": False, "error": "unsupported_task_query"}
             return self.new.call(name, arguments)
         key = json.dumps([name, arguments], sort_keys=True, ensure_ascii=False)
-        if key not in self.routes:
+        lookup_key = key
+        filter_run = False
+        if key not in self.routes and name == "get_incident_logs" and "run_id" in arguments:
+            # The public schema allows this filter; older fixtures froze only the repo-wide read.
+            base = {k: v for k, v in arguments.items() if k != "run_id"}
+            base_key = json.dumps([name, base], sort_keys=True, ensure_ascii=False)
+            if base_key in self.routes and all(isinstance(value, list) for value in self.routes[base_key]):
+                lookup_key, filter_run = base_key, True
+        if lookup_key not in self.routes:
             return {"ok": False, "error": "unsupported_task_query"}
-        rows = self.routes[key]
+        rows = self.routes[lookup_key]
         index = min(self.used[key], len(rows) - 1)
         self.used[key] += 1
-        return copy.deepcopy(rows[index])
+        result = copy.deepcopy(rows[index])
+        if filter_run:
+            result = [row for row in result if row.get("run_id") == arguments["run_id"]]
+        return result
 
     def metadata(self):
         return {
@@ -92,6 +110,25 @@ class PackData:
         }
 
 
+def call_result(data, name, arguments):
+    """Keep protocol errors distinct from task-scoped domain outcomes."""
+    try:
+        result = data.call(name, arguments)
+    except (ValueError, KeyError, TypeError, ValidationError) as exc:
+        code = str(exc) if isinstance(exc, RequestError) else "invalid_tool_arguments"
+        return types.CallToolResult(
+            isError=True,
+            content=[types.TextContent(type="text", text=json.dumps(
+                {"ok": False, "error": code, "message": ERROR_MESSAGES[code]}, ensure_ascii=False))],
+        )
+    if isinstance(result, dict) and result.get("error") == "unsupported_task_query":
+        result = {**result, "message": ERROR_MESSAGES["unsupported_task_query"]}
+    return types.CallToolResult(
+        isError=False,
+        content=[types.TextContent(type="text", text=json.dumps(result, ensure_ascii=False))],
+    )
+
+
 async def serve(data):
     async def list_tools(context, params):
         return types.ListToolsResult(
@@ -109,23 +146,7 @@ async def serve(data):
         )
 
     async def call_tool(context, params):
-        try:
-            result = data.call(params.name, params.arguments or {})
-        except (ValueError, KeyError, TypeError, ValidationError) as exc:
-            code = str(exc) if isinstance(exc, RequestError) else "invalid_tool_arguments"
-            return types.CallToolResult(
-                isError=True,
-                content=[types.TextContent(type="text", text=json.dumps({"ok": False, "error": code}))],
-            )
-        # A domain outcome (permission denied / missing data) is returned as data, not an MCP transport failure.
-        return types.CallToolResult(
-            isError=False,
-            content=[
-                types.TextContent(
-                    type="text", text=json.dumps(result, ensure_ascii=False)
-                )
-            ],
-        )
+        return call_result(data, params.name, params.arguments or {})
 
     async def list_resources(context, params):
         return types.ListResourcesResult(

@@ -15,7 +15,8 @@
     풀이(source=trial)와 판정기(source=judge) 비용을 같은 예산에서 셈 — cost_ledger 의 그 실험 행 합계.
     확인은 풀이를 시작하기 전에만 하므로 넘을 수 있음 — 상한: **동시 워커 수 × 풀이 1번 예상 비용**
     (워커마다 같은 남은 예산을 보고 동시에 시작할 수 있으므로) + 진행 중인 채점 비용.
-    멈춘 뒤에도 이미 끝난 풀이의 채점은 끝까지 함 (판정을 내기 위해). 예약 장부는 두지 않음 (3차, 필요하면 cost_ledger 에 칸 추가).
+    채점도 새 판정 호출 전에 같은 예산을 확인하며, 소진되면 저장된 결과를 보존하고 중단함.
+    예약 장부는 두지 않음 (3차, 필요하면 cost_ledger 에 칸 추가).
 
 부르는 곳
     engine.lock.lock_and_enqueue        → mark_running
@@ -56,6 +57,14 @@ class UnmappedFailureError(ValueError):
     def __init__(self, classification):
         super().__init__("기존 실패 원인에 대응하지 않는 작업 오류입니다. 원인을 확인하세요.")
         self.classification = classification
+
+
+class BudgetExhausted(ValueError):
+    """추가 유료 호출을 막되, 저장된 풀이·채점은 재개할 수 있는 예산 부족."""
+
+    def __init__(self, experiment_id: int):
+        super().__init__("실험 예산이 소진되었습니다. 예산 확보 후 같은 채점 실행을 재개하세요.")
+        self.experiment_id = experiment_id
 
 
 @dataclass(frozen=True)
@@ -266,9 +275,23 @@ def resume_failed_grading(conn, grading_run_id: int) -> bool:
         if done:
             return False
         job = _event_job(conn, "grade", "grading_run_id", grading_run_id)
-        return job is not None and _one(
+        if job is None or _one(conn, "SELECT status FROM sa_jobs WHERE job_id=%s FOR UPDATE", job) != "failed":
+            return False
+        exp_id, budget, spent = conn.execute(
+            "SELECT e.experiment_id,e.budget_krw,"
+            "(SELECT coalesce(sum(cost_krw),0) FROM sa_cost_ledger WHERE experiment_id=e.experiment_id) "
+            "FROM sa_experiments e JOIN sa_grading_runs g USING (experiment_id) WHERE g.grading_run_id=%s",
+            (grading_run_id,),
+        ).fetchone()
+        if budget is not None and spent >= budget:
+            raise BudgetExhausted(exp_id)
+        resumed = _one(
             conn, "UPDATE sa_jobs SET status='queued', attempts=0, updated_at=now() WHERE job_id=%s AND status='failed' RETURNING job_id",
             job) is not None
+        if resumed:
+            conn.execute("UPDATE sa_experiments SET status='running',stop_reason=NULL "
+                         "WHERE experiment_id=%s AND status='stopped' AND stop_reason='budget'", (exp_id,))
+        return resumed
 
 
 def resume_failed_analysis(conn, grading_run_id: int) -> bool:

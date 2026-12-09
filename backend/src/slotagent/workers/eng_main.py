@@ -99,6 +99,8 @@ def grade_once(connect, worker_id, *, classify, heartbeat_sec=20, max_attempts=M
             except BaseException as exc:
                 if conn.info.transaction_status != TransactionStatus.IDLE:
                     conn.rollback()  # 판정 함수가 열어 둔 트랜잭션이 작업 반환을 막지 않게 합니다.
+                if isinstance(exc, advance.BudgetExhausted):
+                    advance.stop_experiment(conn, exc.experiment_id, "budget")
                 _give_back(conn, job, exc, type(exc).__name__, max_attempts)
                 raise
         return True
