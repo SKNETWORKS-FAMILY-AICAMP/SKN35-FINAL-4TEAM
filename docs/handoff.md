@@ -1,5 +1,9 @@
 # 작업 인계 기록
 
+## 2026-12-09 · Claude · taemin (digest 고정 강제 · 사전 등록 초안 정리)
+- `run_pilot_1205.py servers --image` 는 `이름@sha256:<digest>` 가 아니면 거절(실험 2 는 태그만 남아 빌드를 못 가렸음). 시험 `test_servers_needs_pinned_digest`. 한계: 엔진은 여전히 snapshot `image_digest` 를 채우지 않음 — digest 는 워커 설정 파일과 사전 등록 문서에만 남음.
+- 사전 등록 초안: 이미지 칸에 0.2.4 digest, 모델 칸에 gpt-5.4-mini 고정·temperature 0·나머지 3종 정확한 ID 적기. 남은 것에서 해결된 `unsupported_task_query` 행(0.2.4 에서 isError=true)과 0.2.3 빌드 행을 빼고 "digest 공유·0.2.5 확인 → 등록"으로.
+
 ## 2026-12-09 · Claude · taemin (P 초안을 새 instructions 기준으로)
 - `D:\final_test\prompt_1209\P_instructions_draft.txt` = 0.2.4 `instructions.txt` 원문(바이트 그대로) + 작업 방식 5줄, sha `1b0b45759cb9…`, `prompt_component` 통과. 예전 파일은 CRLF 였고 원문 내용은 같았음.
 - 새 원문과 겹쳐 뺀 것: 옛 4번(목록 조건·페이지 → 원문의 "다른 대상·환경 섞임"·slack next_cursor 줄과 겹침), 옛 1번의 "추측 금지·보류"(원문 "불명확하면 확인·보류"와 겹침).

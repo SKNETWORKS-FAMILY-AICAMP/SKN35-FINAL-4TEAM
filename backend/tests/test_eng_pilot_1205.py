@@ -93,6 +93,15 @@ def test_plan_scope_has_no_gaps(tmp_path, monkeypatch):
     assert {t["name"] for t in comps["B"]["tools"]} < {t["name"] for t in comps["A"]["tools"]}
 
 
+def test_servers_needs_pinned_digest(tmp_path, monkeypatch):
+    monkeypatch.setattr(pilot, "STATE", tmp_path / "s.json")
+    with pytest.raises(SystemExit, match="sha256"):
+        pilot.main(["servers", "--image", "slotagent-it-ops-v02:0.2.4"])
+    assert pilot.main(["servers", "--image", "slotagent-it-ops-v02@sha256:" + "d" * 64]) == 0
+    config = json.loads((tmp_path / "pilot_servers_1205.json").read_text(encoding="utf-8"))
+    assert [s["image"] for s in config["servers"].values()] == ["slotagent-it-ops-v02@sha256:" + "d" * 64]
+
+
 def test_pilot_end_to_end_on_temp_db(pilot_db):
     assert pilot.main(["register"]) == 0
     st = pilot.state()

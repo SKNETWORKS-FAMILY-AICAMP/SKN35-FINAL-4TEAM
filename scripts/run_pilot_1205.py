@@ -562,6 +562,9 @@ def cmd_cost(_args) -> int:
 
 
 def cmd_servers(args) -> int:
+    # 실험 2 는 이름 태그만 적혀 어떤 빌드였는지 못 가렸음. 재빌드마다 digest 가 달라져 기록값으로만 고정
+    if "@sha256:" not in args.image:
+        raise SystemExit(f"--image 는 이름@sha256:<digest> 로 고정합니다: {args.image}")
     srv = server()
     expect = {k: srv[k] for k in ("server_id", "version", "fixture_hash", "legacy_fixture_hash", "exercise_fixture_hash")}
     config = {"kind": "docker", "scope": TAG, "timeout_sec": 30, "startup_timeout_sec": 60,
@@ -585,7 +588,7 @@ def main(argv=None) -> int:
     create_ = sub.add_parser("create")
     create_.add_argument("--stage", choices=list(STAGES), required=True)
     create_.add_argument("--budget", type=int, help="본 실행 예산(원)")
-    sub.add_parser("servers").add_argument("--image", required=True, help="② 가 재검증한 이미지 (가능하면 @sha256 digest)")
+    sub.add_parser("servers").add_argument("--image", required=True, help="② 가 재검증한 이미지, 이름@sha256:<digest> 만")
     args = parser.parse_args(argv)
     return globals()["cmd_" + args.cmd.replace("-", "_")](args)
 
