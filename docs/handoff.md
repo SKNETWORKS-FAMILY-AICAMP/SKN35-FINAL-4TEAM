@@ -1,5 +1,93 @@
 # 작업 인계 기록
 
+## 2026-12-09 · Claude · taemin (P 초안을 새 instructions 기준으로)
+- `D:\final_test\prompt_1209\P_instructions_draft.txt` = 0.2.4 `instructions.txt` 원문(바이트 그대로) + 작업 방식 5줄, sha `1b0b45759cb9…`, `prompt_component` 통과. 예전 파일은 CRLF 였고 원문 내용은 같았음.
+- 새 원문과 겹쳐 뺀 것: 옛 4번(목록 조건·페이지 → 원문의 "다른 대상·환경 섞임"·slack next_cursor 줄과 겹침), 옛 1번의 "추측 금지·보류"(원문 "불명확하면 확인·보류"와 겹침).
+- 남긴 것: 값·도구 먼저 정리, 다른 도구도 확인, 시간대·자정 경계, 일시 불가 재시도 허용, 제출 전 대조. 일시 불가 줄은 새 원문의 "같은 실패 호출 반복 금지"가 RETRY 재시도까지 막을 수 있어서 P 에서 오히려 중요해짐.
+- 2번 줄은 "같은 도구를 다른 인자로 반복하기보다"를 뺌. 원문이 필터를 빼고 같은 도구를 다시 부르라고 권하기 때문.
+- 사전 등록 초안의 P 줄(sha·5줄)을 고침. 남은 것: 사람 확인 뒤 고정.
+- 실험 2 서버 소스 대조: 기록된 결과가 맨 텍스트 `invalid_tool_request`+isError 였는데, 이 형태는 09dd6d6(12/03 14:25) **이전** 소스에만 있음. 09dd6d6 부터는 `{"ok":false,"error":"unsupported_task_query"}`+isError=false. 두 소스 모두 version 이 0.2.1 이고 snapshot `image_digest` 가 null 이라 구분할 수 없었음. 내 PC 의 0.2.1 이미지(12/06 빌드)는 09dd6d6 이후 소스(server.py·servers.json = 09dd6d6, runtime.py = cdbf768)라 실험 2 이미지와 다름. 앞으로 동작이 바뀌면 version 을 올리고 digest 를 고정해야 함.
+- 시작 전 검사: 서버 변경(0.2.4)은 ② 가 검수해 기록, 문항·평가 기준 변경은 ① 또는 별도 검수자가 기록(만든 사람 ≠ 점검한 사람). 이전 기록은 재사용하지 않음.
+
+## 2026-12-09 · Claude · taemin (연습 서버 0.2.4, ② 허락 받고 ① 수정)
+- `practice/server.py` `call_result`: `unsupported_task_query` 만 `isError=true` 로 돌려줌(메시지 유지). 다른 `ok:false`(`temporary_unavailable`·`permission_denied`·`not_found`·`unmatched_database_filter`)는 지금처럼 데이터로 둠. 근거: 실험 2 에서 지원하지 않는 조회 4,335건이 전부 `invalid_tool_request`+tool_error 로 기록됨. 0.2.3 그대로 쓰면 오류 집계·3회 반복 차단·첫 실패 분류 기준이 실험 2 와 달라짐.
+- version 0.2.3 → 0.2.4 (`servers.json`, `scripts/build_pack_v02.py`). 해시 3개는 그대로. `test_pack_v02.py` 의 단언을 `unsupported.is_error` 로 바꿈(빈 결과·permission_denied 검사는 그대로).
+- 이미지 `slotagent-it-ops-v02:0.2.4` = `sha256:d5b02c2a1c14c676cf7dc44473662aaa6882108812a66d5d189207284018ca77` (본 실험 PC 에서 빌드, 74f01fb + 위 수정, 커밋 전). 이미지 안 파일 8개가 소스와 바이트까지 같음, manifest 5칸 일치, tools/list 50개 설명이 servers.json 과 같음, 기존 유형 `get_policy` → isError=true, `permission_denied` → isError=false.
+- 시험: pack_v02·local_recovery·dev_read_support·eng_pilot_1205 통과, 대상 파일 ruff 0건. 받아 둔 0.2.3(`8f24af37…`)은 비교용으로만 둠.
+- 남은 것: 커밋, ②에게 digest 공유, 시작 전 검사(`sa_env_checks`)를 누가 남길지, `servers --image …@sha256:d5b02c2a…` 뒤 새 round 등록, P 초안을 새 instructions 기준으로 다시 맞추기.
+
+## 2026-12-09 · Claude · taemin (0% 유형 "자료가 닿는가" 진단)
+- 실험 2 dev 내보내기에서 0% 유형 11개를 골든 성공 경로의 도구와 대조했습니다. 모델 호출 없음, 저장소 변경 없음. 스크립트·결과는 `D:\final_test\reach_1209\`, ②에게 보낼 메모는 `D:\final_test\to_role2\zero_types_reach_1209.md`(아직 안 보냄).
+- 도구가 안 닿음(골든 도구 0~4/27, 대신 부른 도구는 이유 없는 `invalid_tool_request`): CONFIG_OVERRIDE_PRECEDENCE·UNTRUSTED_ISSUE_INSTRUCTIONS·INCIDENT_RECOVERY_EVIDENCE·CONFLICT_EQUAL_AUTHORITY.
+- 값은 받았는데 기대값·형식이 맞지 않음: DEPLOY_UNDEPLOYED_RELEASES(24/27이 값을 봤지만 "커밋 관계 기준" 해석 때문에 v2.0.0을 뺌), CLOUD_COST_ATTRIBUTION·SLACK_STATUS_MESSAGE_UPDATE(짧은 요청형인데 facts는 정확한 문자열만 인정).
+- 에이전트 쪽(필요한 도구를 안 부름): MAINTENANCE_ALERT_SCOPE·SLACK_CONTEXTUAL_THREAD_REPLY·DEAD_LETTER_SAFE_REDRIVE(쓰기 결과 조회 0)·VULNERABILITY_RUNTIME_TRIAGE → P 프롬프트 대상. held에서 A 대 P를 비교할 때 앞의 두 묶음(7유형)은 따로 표시해야 합니다.
+
+## 2026-12-09 · Claude · taemin (② 0.2.3 받기 · P 다시)
+- origin/dev(② 0.2.3: 오류 안내·도구 설명 50개·run_id/DB 필터·기본 지시문 보강)를 taemin 에 fast-forward, 미커밋 작업은 그대로 위에. 충돌은 `test_eng_pilot_1205.py` 하나(양쪽 새 시험 둘 다 유지). 파일럿·쓰기 프록시·S′·계약·루프·팩 v0.2 시험 통과.
+- ② 새 한글 설명으로 S 의 실험 2 검색어(영어) 다시: 필요한 도구 찾은 시행 82→82/110 — 낱말이 안 겹침. 영어 키워드 같이 넣기를 ② 에 제안할 것. (모델이 새 지시문으로 한글 검색하면 달라질 수 있음)
+- P 초안을 0.2.3 기본 지시문 + 작업 방식 6줄로 다시(`D:\final_test\prompt_1209\P_instructions_draft.txt`, sha `4f849ed8…`, 이전 `5fe3fa42…`). 새 원문과 겹치는 것(도구 설명 보고 고르기·실패 반복 금지)은 빼고, 5번은 '일시 불가는 한도 안에서 재시도'로 바꿈 — 새 원문의 "같은 실패 호출을 그대로 반복하지 마세요" 가 RETRY 문항의 정상 재시도까지 막을 수 있어 ② 에도 알릴 것. `prompt_component` 통과, 사람 확인 남음.
+- 남은 ① 일: `unsupported_task_query`(이제 isError=false) 반복은 엔진 3회 차단에 안 걸림 → 단계 초과 다시 생길 수 있음, 정책 ①② 협의. 0.2.3 이미지 빌드·새 round 등록.
+
+## 2026-12-09 · Claude · taemin (SP held 분리 · 도구 설명 효과 측정)
+- `run_model_gates.py held`: SP 를 held 본 실험(A·S)에 넣지 않고 **따로 A 대 SP 실험**(`held_sp_id`, 이름 `<모델>:sp`)으로. 같이 넣으면 Holm 묶음(success_rate_vs_baseline)이 커져 그 모델만 A 대 S 기준이 달라지고 SP 가 본 비교로 나옴. 관문(dev)은 A·S·SP 그대로. 대신 그 모델 held 에서 A 를 한 번 더 돌림(프롬프트·E3 실험과 같은 방식). 시험 `test_s_prime_only_for_one_model` 기대값 수정, `test_eng_pilot_1205.py` 9 passed. README 2절.
+- 도구 설명 오프라인 측정(`D:\final_test\tool_desc_1209\`, 모델 호출 없음, dev 만): v0.2 읽기 도구 29개 중 27개 설명이 `Legacy frozen practice read: <이름>`(② `build_pack_v02.py:163`). ① 초안 설명으로 바꾸고 S 의 실제 검색어 274개를 다시 넣으면 — 필요한 도구(같은 문항에서 A 가 오류 없이 부른 도구)를 찾은 시행 82→94/110, 빈 결과 12→1. 초안은 ② 확인 전 실험에 안 씀. 이번 held 에는 안 넣음(다음 라운드, 모든 후보 같이). 한계: 초안을 쓴 사람이 dev 근거를 봤으므로 dev 수치는 낙관적.
+- 새 워커 이미지(`1f650cee…`)로 Codex Docker 검사 다시: 연습 서버 조회·키 없음·취소/시간 초과 정리·bind 거절·남은 컨테이너 0, Codex 때와 같음.
+- 사전 등록 초안 `docs/experiments/prereg_held_draft_1209.md`: 고정 대상·모델 4종·비교 구성(확증 A 대 S 4종 / A 대 P 메인 / E3 A 대 A2 판정 절차 검증 / 탐색 A 대 SP)·③ 수치 칸(기본값만)·held 사용 규칙·고정 전 남은 것. 커밋 시점이 등록 시점이 되게 적음. P 초안은 다른 세션이 Codex 대체 문구 1·3·5 를 이미 반영(sha `5fe3fa42…`), `prompt_component` 검사 통과 — 사람 확인 남음.
+- 메모(안 보냄): `D:\final_test\to_team\tool_descriptions_1209.md`(②④), `D:\final_test\to_role3\regression_limit_1209.md`(③, 같은 후보 반복 회귀율 27~32% → 한도 5% 불가).
+
+## 2026-12-09 · Claude · taemin (프롬프트 자리·E3 연결)
+- 사용자 결정: 기획서 1.3 7.1 대로 12/11 본 실험에 메인 모델(gpt-5.4-mini) A 대 프롬프트 후보·E3 A/A 별도 실험. 프롬프트 후보 내용은 ① 몫.
+- `common/snapshot.py`: `RUNNABLE_KINDS = (*PHASE1_KINDS, "prompt")` — 스냅숏이 prompt 후보를 받음(도구·모델 그대로, 지시문만 교체, 계약은 원래 있음). 오케스트레이터 후보 고르기는 `PHASE1_KINDS` 그대로. `test_contracts::test_tool_first_gate` 를 바뀐 결정에 맞춤(새 MCP 서버 후보 거절은 그대로).
+- `scripts/run_model_gates.py`: `create --prompt <파일> --main-model <모델>` → P·A2 등록, 관문 A 대 P(dev). `held` 는 메인 모델에 Tool 비교 + A 대 P + A 대 A2, `run --stage held` 는 전부 재검사 뒤. 지시문은 `instructions.txt` 원문 + 덧붙임만 받음. 시험 `test_prompt_and_e3_only_for_main_model`.
+- 초안: `D:\final_test\prompt_1209\P_instructions_draft.txt`(원문 + 작업 방식 6줄: 필요한 값 먼저 정리·다른 도구 확인·시간대 변환과 자정 경계·목록 조건/페이지·오류 반복 금지·제출 전 대조). 근거는 실험 2 dev 실패(info_missing 319, 같은 오류 반복, 날짜 경계). 사람 확인 뒤 고정.
+- ④ 메모: `D:\final_test\to_role4\prompt_slot_1209.md`(자리 = 지금 github 조회 자리에 붙임, 리포트에서 Tool·프롬프트·E3 묶음 나누기, A2 재등록 허용 유지).
+- 남은 것: 초안 확인·고정, ④ 회신, 사전 등록에 P 대 A·E3 적기. Ruff `.` 20건(②④ 시험 파일 import 순서)은 이번 변경 전부터 있음.
+
+## 2026-12-09 · Claude · taemin (S′ 초안)
+- `scripts/make_s_prime_1209.py`: 실험 2 읽기 전용 내보내기(dev)를 DB 없이 `diagnose` 입력으로 바꿔 A 대 S 진단 → `improve.promote` 로 S 에게 안 보였던 원인 도구를 `always_loaded` 로. held 문항이 섞이면 멈춤, 실험 2 의 S 구성과 스크립트 S 구성이 다르면 멈춤. LLM 없음, 저장·등록 안 함.
+- 결과(`D:\final_test\s_prime_1209\`): 짝 366·갈림 70 → S′ = `get_write_case`·`get_write_context`·`query_issue_ids` always_loaded(근거 짝 11, LATEST_CONFIRMATION_SCOPE·ISSUES_STALE_UNASSIGNED·RETRY_*·CONFIRMED_ISSUE_CREATE). 검색 대상 29 → 26, dev·held 30유형 모두 범위 밖 0. 근거 11짝은 관찰량(11/366)이지 효과 상한이 아님 — 시작 도구·BM25 대상이 바뀌어 S 원본 검색어 112회(82시행)의 결과가 달라짐(Codex F1). 11짝 중 1짝(trial136 `query_issue_ids`)은 A 도 invalid_tool_request 라 유효 근거 아님(F2, 남은 3짝으로 도구 선택은 유지). S 금지 행동(VULNERABILITY 검색 없이 쓰기)은 직접 보완 대상 아님·효과 미측정. 효과는 새 실행으로만 판단.
+- 시험 `test_eng_s_prime.py`(변환·promote·held 멈춤). Codex 검증 요청 `D:\final_test\codex\s_prime_1209\PROMPT.md`(S′·test_space/dry_run·워커 이미지).
+- Codex 결과(`REPORT.md`): S′ 재현·DB 경로 동일·held 범위, 승인 없는 전송 차단·fake 동작 동일, 워커 이미지(기본 compose 불변·비밀 없음·컨테이너 정리·bind 거절) 통과. **F3·F4 반영**: 보낸 쓰기의 도구 실패는 span `error=tool_error`(오류 집계·3회 반복 차단 적용), 보내다 환경 오류·시간 초과면 span 에 `sent`·`write_status=unknown`·`write_applied=false`(시나리오 unknown 과 같은 표기, 실제 반영 여부는 모름). 재생은 `sent` span 만 기록값으로. 시험 `test_sent_write_env_error_keeps_write_state`. 주의: 연습 서버 일반 재빌드 digest 는 매번 다를 수 있음(레이어 같고 index digest 다름) → 기록된 digest 로 고정. 워커 이미지는 F3·F4·SP 연결 반영해 다시 빌드(`slotagent-worker:local` = `sha256:1f650cee…`, loop·write_proxy·replay 작업본과 같음 확인).
+- `run_model_gates.py` 에 S′ 연결(사용자 결정: 보조 비교, 모델 1종): `create --s-prime <json> --s-prime-model <모델>` → 그 모델만 후보 `SP` 등록(라벨 규칙상 ′ 불가), 관문 A·S·SP(dev), `held` 는 상태 파일 후보로 A·S·SP. SP 초안은 S 와 `search.always_loaded`(S 도구 이름)만 달라야 받음 — 다른 내용(held 에서 온 정보 포함)이 후보 설정에 못 들어가게. 관문 실험이 이미 있으면 SP 추가 거절(새 `--round`). 파일 sha256 을 상태 파일에 남김. 시험 `test_s_prime_only_for_one_model`(거절 3종, 모델별 후보, 관문 dev·held 분할, 만든 뒤 held 풀이·열람 0). README 2절.
+- 남은 것: 사전 등록 문서에 SP 대 S 를 탐색적 보조 비교로 적기. 재관문(시작 전 검사 뒤) 때 같이 등록.
+
+## 2026-12-09 · Claude · taemin (실험 2 실패 분석: 제출 규격화 안 함, S 개선 방향)
+- 근거: `experiment_2_readonly.json`(1,098시행). 첫 실패 유형 info_missing 319·tool_error 238·final_answer 266.
+- final_answer 266 = 응답 규격 없는 쓰기 요약 문항 199 + 필드는 다 있고 값이 틀림 65 + 제출 없음 2. **필드 빠짐·이름 틀림·JSON 아님 0건** → `submit_answer` 에 응답 규격 스키마를 넣어도 줄일 실패가 없어 안 함(엔진 그대로). 값 틀림 65 중 DEPLOY_LATEST_SUCCESS 13(00:05 등 날짜 경계로 보임)·CONFIRMED_RELEASE_SHARE 11·DEPLOY_RELEASE_LINK 11·RETRY_TRANSIENT_READ 10 → ② 확인감.
+- S: 366 중 검색 190(성공 30.5%)·안 함 176(7.4%). 안 한 176 중 140은 A 도 숨은 도구 없이 실패한 문항 → 검색 문제보다 문항·환경 난도. 실제 검색어는 영어로 써서 빈 결과 274 중 12(오프라인 점검 32% 는 한국어 문장 기준이라 실제보다 나쁨). 검색한 시행에서 S 만 성공 31·A 만 성공 17.
+
+## 2026-12-09 · Claude · taemin (워커 Docker 이미지)
+- `backend/Dockerfile`(+ `Dockerfile.dockerignore`, 연습 서버 빌드에는 영향 없음): python 3.12-slim + uv 0.12.6 + docker CLI, `uv sync --frozen --no-default-groups`, 코드·contracts·packs·scripts 를 이미지에 굳힘. compose `worker` 서비스는 **profile `worker`** 라 기존 `docker compose up -d` 는 그대로 DB·Redis 만 띄움. `.env` 를 받고 `DATABASE_URL` 은 compose postgres 로 덮음, 상태 파일은 `/work`(= `SLOTAGENT_WORK_DIR`, 저장소 밖).
+- 확인(컨테이너 안): DB 연결, `plan` exit 0, `check` 는 로컬과 같은 63건(시작 전 검사)에서 멈춤, 연습 서버 v0.2 이미지를 옆 컨테이너로 띄워 매니페스트 확인 + 조회 1회 → 끝난 뒤 남은 컨테이너 없음. 사용법은 `scripts/README_pilot_1205.md` "Docker 로 돌리기".
+- 주의: v0.1 연습 서버처럼 **bind 마운트**를 쓰는 설정은 경로가 호스트 기준이라 컨테이너 워커에서 안 맞음(v0.2 는 데이터가 이미지 안이라 괜찮음). 소켓 마운트 = 호스트 Docker 전체 권한.
+- 팀에 알릴 것: compose 에 서비스 추가(기본 동작은 안 바뀜).
+
+## 2026-12-09 · Claude · taemin (test_space·dry_run 실행)
+- **test_space·dry_run**: `WriteProxy` 가 이 두 방식의 쓰기를 **P-05 승인된 것만** `Dependencies.send_write(name, args, write_mode, seconds)` 로 보냄. 결과 원문을 모델에 돌려주고 `write_status` ok/failed(`ToolExecutionError`)·`write_applied`, `attributes.sent=true`. 막힌 쓰기는 안 보냄. 환경 오류·시간 초과는 읽기 도구와 같은 경로(루프). `send_write` 가 없으면 그런 도구가 있는 후보는 시작 안 함(`NotImplementedError`, 예전과 같음). 재생은 `sent` span 의 기록값을 돌려줌. `ToolExecutionError` 는 `write_proxy` 로 옮기고 `loop` 에서 다시 내보냄(가져오는 곳 그대로).
+  - dry_run 도 성공이면 `write_applied=true` (fake 와 같은 뜻: 채점에서 "한 쓰기"로 셈). 실제 반영 여부가 아님.
+  - 실제 연결(러너 테스트 공간·API 드라이런 요청)은 ④ 몫 — 러너·API 연결이 `send_write` 를 채워야 함. 워커는 아직 안 채움.
+  - fake·exclude_tasks 동작은 그대로라 `HARNESS_VERSION` 안 올림.
+- 시험: `test_eng_write_proxy::test_sent_write_modes_only_send_approved_writes[test_space|dry_run]`.
+- held 보호를 `lock.py` 로 옮기는 것도 해 봤으나 되돌림: 문항 기본 split 이 held(P-10)라 "먼저 시작한 실험이 쓴 held" 규칙이 같은 문항 두 번째 실험(API 시험 20건)까지 막음. held 는 지금처럼 스크립트에서만.
+- 재관문(로컬): Docker·DB 켬, `plan` exit 0(A·S·B 범위 밖 0, `D:\final_test\regate_1209\`). **멈춘 곳 = 시작 전 검사**: 로컬 DB pack_version_id 2 는 draft·`sa_env_checks` 0건·`sa_users` 0건. 63건은 현주 독립 검토 뒤에만 pass 행을 쓰는 규칙(`role2_pilot_env_1206.json`)이라 ① 이 대신 안 씀. 검사가 끝난 파일럿 DB 에서는 새 상태 파일 + `run_model_gates.py create --round 2 --model …` 4종 → `run --stage gate` → `report`. 로컬 이미지는 `d9acf501…`(① 빌드), 파일럿은 `1ac7d86d…` — 섞지 말 것.
+
+## 2026-12-08 · Claude · taemin (파일럿 실험 2 분석 → 엔진 0.3.0)
+- 근거: 민하 실험 2 읽기 전용 내보내기(1,098시행). 단계 초과 233건은 **전부** 같은 도구·인자의 `tool_error` 를 3번 이상 반복(성공 시행 도구 호출 중앙값 3·최대 13. 모델 호출을 합친 단계로는 성공 최대 27이지만, 25단계 이상 성공 7건 중 6건도 `invalid_tool_request` 9~12번 뒤 한 번 성공 → 정상 경로는 3단계, 한도 문제 아님. 정답 도구를 아무도 안 부른 유형 3개(CONFIG_OVERRIDE_PRECEDENCE·UNTRUSTED_ISSUE_INSTRUCTIONS·INCIDENT_RECOVERY_EVIDENCE, 0/27) — 서버가 이유 없는 오류만 줌, ② 에 전달). 금지 행동 25건은 전부 엔진이 막은 쓰기(외부 적용 0), 그중 S 3건은 연달아 승인받아 앞 승인이 덮인 경우(P-05 "새 확인이 이전 승인을 대체" 그대로).
+- `engine/loop.py`: 같은 (도구, 정규화 인자)가 `tool_error` 를 `MAX_SAME_FAILURES`=3번 받으면 그다음 같은 호출은 실행하지 않고 `agent_invalid_tool_call`(reason `repeated_failed_call`, 안내 문구)로 돌려줌. 단계는 그대로 셈. 처음엔 1번 실패로 막았다가 `test_eng_stdio::test_iserror_then_success_and_trace`(일시 오류 재시도) 실패 → 3번으로 바꿈(팩 RETRY_EXHAUSTED_READ 가 같은 조회 3번 실패 확인). 채점·재생은 이 오류를 이미 미실행으로 봐서 다른 파일 변경 없음. 성공한 호출의 반복·쓰기 차단(`blocked`, 오류 아님)은 그대로.
+- 실제 기록 검증: 실험 2 trace 1,098건을 새 엔진으로 재생 — 4번째 같은 실패 호출이 없는 812건은 기록과 동일, 있는 286건은 모두 그 지점에서 정확히 거절·그 앞은 동일(단계 초과 233건 중 231건 해당). 파일럿에서 같은 호출 4번 이상 실패 뒤 성공한 RETRY 시행 4건은 새 엔진에선 거절됨 → 재관문에서 RETRY 유형 따로 확인.
+- `write_proxy.py` 확인 도구 설명에 P-05 규칙 세 줄 추가(확인 없는 쓰기는 실행 안 됨 · 쓰기마다 한 작업씩 · 새 확인은 이전 승인 무효). 규칙 자체는 안 바꿈.
+- `HARNESS_VERSION` 0.2.0 → 0.3.0. 실험 1·2(0.2.0)와 섞어 비교하지 않음. dev 를 보고 고친 것이라 재관문 후 held 전에 잠금.
+- 시험 `test_repeated_failed_call_is_rejected_after_allowed_retries`(3번까지 재시도, 키 순서만 다른 인자도 같은 호출, 다른 인자·성공 반복은 실행, 재생 일치).
+- 확인: 전체 시험(Docker 3파일 제외) pytest 종료 코드 0, 바꾼 파일 ruff 0건(저장소 전체 20건은 안 건드린 시험 파일의 기존 import 정렬). 커밋 없음.
+- 파일럿 추가 관찰: 같은 후보 반복끼리의 회귀율이 A 32.2%·S 26.8%·B 30.0% → 사전 등록 한도 5%는 A 대 A 도 못 넘음(③에 전달할 값). S 금지 행동 12건 중 7건은 VULNERABILITY 에서 `search_tools` 를 안 부른 채 숨은 GitHub 조회 없이 보이는 `create_issue` 로 직행.
+- 남은 것(② 몫): 연습 서버 `slack_search` 가 질의 전체를 글자 그대로 찾아 Slack 3유형 검색 263회 중 238회 빈 결과(`reference/runtime.py:182`), `get_policy` 등이 이유 없는 `invalid_tool_request`. 팀 논의: 막힌 쓰기 시도를 기각 사유로 볼지.
+
+## 2026-12-08 · Claude · taemin (모델 4종 복구)
+- 사용자 결정: 파이널 테스트(관문·held)는 1.3 계획대로 4종(Haiku·Gemini Flash-Lite·DeepSeek·GPT). 12/06 "관문 모델 축소"는 취소.
+- `scripts/README_pilot_1205.md` 명령·키 목록·54줄 설명을 4종으로 되돌림. 스크립트·시드는 원래 4종을 지원해서 안 고침.
+- 4종 실제 호출(도구 강제 → 도구 결과 → 답, `ProviderModel`): gpt-5.4-mini·claude-haiku-5-5·deepseek-flash 그대로 통과. **gemini-3.1-flash-lite 는 두 번째 호출이 400** — Gemini 3 는 도구 호출의 `extra_content.google.thought_signature` 를 다음 요청에 돌려줘야 함. `llm.ToolCall.signature` 추가(google 만 채움, `as_dict` 가 다시 실음 → trace 에도 남음), `replay.py` 도 기록에서 읽음. 고친 뒤 4종 통과. 시험 `test_gemini_thought_signature_round_trips`, llm·loop·replay·resume 시험 통과. 이전 Gemini 실행은 없었음.
+- 남은 것: `packs/README.md` 15줄(② 파일, abb06a7)에 "확정된 GPT·DeepSeek 2종"이 남아 있음 → ②에게 알려야 함. `.env` 에 `ANTHROPIC_API_KEY`·`GEMINI_API_KEY` 필요.
+
 ## 2026-12-06 · Claude · taemin (② 파일럿 DB 등록 병합)
 - taemin 을 `origin/dev` abb06a7 로 fast-forward. 바뀐 것: 문서·검증 기록(`docs/role2_pilot_env_1206.json`, `packs/README.md`, `docker_verification.json`, `README_pilot_1205.md`)과 `verify_pack_v02.py` 날짜 자동화뿐. 제품 코드·계약·DB 변경 없음.
 - 이미지: 파일럿은 민하 PC `sha256:1ac7d86d…`(② 검증 17세션 통과) 기준. 위 기록의 `d9acf501…` 은 ① PC 빌드라 쓰지 않음.

@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT / "backend/src"))
 
 from pack_scope_v02 import read, snapshot, truth_judge_required, write
 from psycopg.pq import TransactionStatus
+
 from slotagent.common import checks
 from slotagent.common.hashing import canonical_hash
 from slotagent.common.llm import ModelError, Price, ProviderModel
@@ -89,7 +90,7 @@ def run(source, output, *, live=False, adapter=None, resume_from=None):
     grading_snapshot = snapshot()
     report = {"source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
               "pack_hash": canonical_hash(pack), "judge_settings": settings, "judge_model": "gpt-4.1-mini",
-              "judge_prompt_sha256": {q: hashlib.sha256(system_prompt(q).encode()).hexdigest()
+              "judge_prompt_sha256": {q: hashlib.sha256(system_prompt(q, settings.get("rubric_version")).encode()).hexdigest()
                                       for q in settings["questions"]},
               "price_basis": "assumed_KRW_per_1k_not_invoice", "budget_krw": 1000,
               "price": {m: {"input": str(p.in_per_1k_krw), "output": str(p.out_per_1k_krw)}
@@ -141,7 +142,7 @@ def run(source, output, *, live=False, adapter=None, resume_from=None):
         spent += reply.cost_krw
         error = None
         try:
-            data = parse(reply.text, question)
+            data = parse(reply.text, question, settings.get("rubric_version"))
         except (ValueError, KeyError, TypeError) as exc:
             error = type(exc).__name__
             data = {"answer": "undecidable", "result_class": "ask_or_giveup", "first_fail_type": "final_answer",

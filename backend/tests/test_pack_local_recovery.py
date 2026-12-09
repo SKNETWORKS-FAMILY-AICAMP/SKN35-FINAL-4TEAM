@@ -212,3 +212,14 @@ def test_dev_smoke_rejects_either_held_side_and_runs_with_fake_model(tmp_path, m
     assert all(row["valid_submission"] for row in report["rows"])
     with pytest.raises(FileExistsError, match="Preserve previous results"):
         smoke.run(tmp_path / "smoke.json")
+
+
+def test_dev_smoke_budget_guard_stops_before_an_api_call(tmp_path, monkeypatch):
+    import run_role2_dev_smoke as smoke
+
+    fake = FakeModel([])
+    monkeypatch.setattr(smoke, "ProviderModel", lambda: fake)
+    report = smoke.run(tmp_path / "bounded-smoke.json", live=True,
+                       task_codes=[smoke.DEFAULT_TASKS[0]], max_steps=30, budget_krw="0.01")
+    assert report["stop_reason"] == "budget_or_call_limit"
+    assert report["rows"] == report["model_calls"] == fake.requests == []

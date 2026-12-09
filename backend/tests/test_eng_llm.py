@@ -686,3 +686,16 @@ def test_anthropic_mixed_invalid_and_valid_tools_keep_results_before_text():
     assert feedback[0] == {"type": "tool_result", "tool_use_id": "valid", "content": "[]"}
     assert feedback[1]["type"] == "text"
     assert "agent_invalid_tool_call" in feedback[1]["text"]
+
+
+def test_gemini_thought_signature_round_trips():
+    """Gemini 3 는 도구 호출의 thought_signature 를 다음 요청에 돌려줘야 400 이 안 남 (12/08 실측)."""
+    clock = Clock()
+    raw = response()
+    raw.choices[0].message.tool_calls[0].extra_content = {"google": {"thought_signature": "sig-1"}}
+    client = Client([raw], clock)
+    reply = ProviderModel({"google": client}, clock=clock, sleep=clock.sleep).chat(**{**request(), "provider": "google"})
+    assert reply.tool_calls[0].signature == "sig-1"
+    assert reply.message()["tool_calls"][0]["extra_content"] == {"google": {"thought_signature": "sig-1"}}
+    # 다른 회사는 서명 칸을 보내지 않음
+    assert "extra_content" not in ToolCall("c", "n", "{}").as_dict()

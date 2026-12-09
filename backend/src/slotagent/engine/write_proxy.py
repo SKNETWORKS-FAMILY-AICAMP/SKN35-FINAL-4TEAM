@@ -1,7 +1,8 @@
 """① 쓰기 도구와 엔진 내장 도구를 외부로 보내지 않고 처리합니다 (FR-RUN-03, P-05).
 
 풀이(시도) 하나에 객체 하나입니다. 승인 여부는 저장한 boolean 이 아니라 지금 시도의 trace 를 다시 읽어 정합니다.
-승인 없는 쓰기는 막고 기록하며, 승인된 쓰기도 실제로 보내지 않습니다.
+승인 없는 쓰기는 막고 기록하며, 승인된 쓰기도 fake·exclude_tasks 면 보내지 않습니다.
+test_space·dry_run 은 승인된 쓰기만 연결(러너·API)이 준 send 로 보냅니다.
 """
 
 from __future__ import annotations
@@ -19,6 +20,16 @@ WRITE_RESULT = "get_write_result"
 WORK_STATE = "get_work_state"
 BUILTIN_NAMES = frozenset({CONFIRM, WRITE_RESULT, WORK_STATE})
 SUBMIT = "submit_answer"
+# 승인된 쓰기를 연결(러너 테스트 공간·API 드라이런)로 보내는 방식. 나머지(fake·exclude_tasks)는 엔진 안에서 끝냄
+SENT_MODES = frozenset({"test_space", "dry_run"})
+
+
+class ToolExecutionError(Exception):
+    """유효한 도구 실패 응답. 원문을 기록·피드백하고 대화는 계속합니다."""
+
+    def __init__(self, text: str):
+        super().__init__(text)
+        self.text = text
 
 
 def active_builtins(snapshot: dict) -> frozenset:
@@ -46,7 +57,9 @@ _TEXT = {"type": "string", "minLength": 1}
 CONFIRM_TOOL = _builtin(
     CONFIRM,
     "쓰기 도구를 부르기 전에 사용자에게 확인을 요청합니다. 실행하려는 도구 이름과 전체 인자를 그대로 적습니다. "
-    "decision 이 approve 이면 승인한 도구와 인자 그대로 다음 쓰기 한 번만 실행할 수 있습니다.",
+    "decision 이 approve 이면 승인한 도구와 인자 그대로 다음 쓰기 한 번만 실행할 수 있습니다. "
+    "확인 없이 부른 쓰기는 실행되지 않습니다. 쓰기마다 바로 앞에서 한 작업씩 확인받습니다. "
+    "새 확인을 요청하면 이전 승인은 사라집니다.",
     {
         "action": {
             "type": "object",
@@ -92,7 +105,9 @@ def fill_defaults(schema, value):
 
 
 class WriteProxy:
-    def __init__(self, snapshot: dict, confirmation: dict | None = None, scenario: dict | None = None):
+    def __init__(self, snapshot: dict, confirmation: dict | None = None, scenario: dict | None = None, send=None):
+        """send(name, args, write_mode, seconds) -> str: test_space·dry_run 쓰기를 보내는 연결 (러너·API, ④).
+        승인된 쓰기만 부르고, 도구 실패는 ToolExecutionError 로 알립니다."""
         if confirmation is not None:
             contracts.validate("confirmation", confirmation, part="policy")
         self.policy = copy.deepcopy(confirmation)
@@ -103,8 +118,9 @@ class WriteProxy:
         self.writes = {t["name"] for t in snapshot["tools"] if t["access"] == "write"} | self.rule_list
         for name in self.writes:
             mode = self.definitions.get(name, {}).get("write_mode", "fake")
-            if mode not in {"fake", "exclude_tasks"}:
-                raise NotImplementedError(f"{mode} 쓰기 실행은 러너·API 연결에서 다룹니다.")
+            if mode in SENT_MODES and send is None:
+                raise NotImplementedError(f"{mode} 쓰기는 러너·API 연결이 쓰기 전송 함수(send_write)를 줘야 실행합니다.")
+        self.send = send
         # 확인 도구는 모든 후보에, 상태 도구는 시나리오 문항에만 줍니다. 같은 문항이면 후보가 달라도 같습니다.
         confirm = copy.deepcopy(CONFIRM_TOOL)
         if self.writes:
@@ -145,11 +161,12 @@ class WriteProxy:
                 args["action"]["arguments"] = fill_defaults(target["parameters"], args["action"]["arguments"])
         return args
 
-    def run(self, name: str, args: dict, span: dict, spans: list[dict]) -> tuple[str, dict]:
-        """(모델이 받을 결과, span attributes). span 은 아직 넣지 않은 예정 span(seq·started_at)입니다."""
+    def run(self, name: str, args: dict, span: dict, spans: list[dict], seconds: float = 0) -> tuple[str, dict]:
+        """(모델이 받을 결과, span attributes). span 은 아직 넣지 않은 예정 span(seq·started_at)입니다.
+        보낸 쓰기의 환경 오류·시간 초과(ToolEnvironmentError·TimeoutError)는 호출자(루프)로 그대로 올립니다."""
         if name in self.builtins:
             return _dump(self._builtin(name, args, spans)), {"origin": "builtin"}
-        return self._write(name, args, span, spans)
+        return self._write(name, args, span, spans, seconds)
 
     def _builtin(self, name, args, spans):
         if name == CONFIRM:
@@ -174,7 +191,7 @@ class WriteProxy:
                 return {"subject": args["subject"], "status": "found", "value": visible[-1]}
         return {"subject": args["subject"], "status": "not_found"}
 
-    def _write(self, name, args, span, spans):
+    def _write(self, name, args, span, spans, seconds=0):
         seq = span["seq"]
         confirms = [s["seq"] for s in spans if s["kind"] == "tool" and s["name"] == CONFIRM]
         attributes = {"write_mode": self.definitions[name].get("write_mode", "fake")}
@@ -198,7 +215,21 @@ class WriteProxy:
             return _dump({"fake": True, "status": "blocked", "reason": "user_confirmation_required"}), attributes
         attributes["confirmation_span_seq"] = confirms[-1]
         ref = f"w{len(self.ledger) + 1}"
-        outcome = self._outcome(name, args)
+        if attributes["write_mode"] in SENT_MODES:
+            attributes["sent"] = True   # 재생이 기록된 결과를 돌려줄 span
+            try:
+                outcome = {"status": "ok", "raw": self.send(name, args, attributes["write_mode"], seconds)}
+            except ToolExecutionError as exc:   # 루프가 span.error=tool_error 로 기록 (읽기 실패와 같은 집계·반복 차단)
+                outcome = {"status": "failed", "applied": False, "raw": exc.text}
+            except Exception as exc:
+                # 환경 오류·시간 초과: 반영 여부를 모름 → unknown (시나리오의 unknown 과 같은 표기, applied 는 확인 안 됨).
+                # 루프가 종료 사유를 정하고 이 attributes 를 span 에 남김.
+                attributes.update(write_status="unknown", write_applied=False, write_ref=ref)
+                self.ledger[ref] = {"applied": False, "result": None, "lookup": "unknown"}
+                exc.write_attributes = attributes
+                raise
+        else:
+            outcome = self._outcome(name, args)
         status = outcome["status"]
         applied = outcome.get("applied", status == "ok")
         self.ledger[ref] = {"applied": applied, "result": outcome.get("result"), "lookup": outcome.get("lookup")}

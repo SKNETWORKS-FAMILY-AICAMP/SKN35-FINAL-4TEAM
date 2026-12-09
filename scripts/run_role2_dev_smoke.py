@@ -3,6 +3,7 @@
 # ruff: noqa: E402
 
 import argparse
+import hashlib
 import importlib.util
 import json
 import sys
@@ -10,16 +11,19 @@ from dataclasses import asdict
 from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend/src"))
 
 from pack_scope_v02 import read, snapshot, truth_judge_required, write
 from review_dev_claims import plan
+
 from slotagent.common import checks
 from slotagent.common.hashing import canonical_hash
 from slotagent.common.llm import Price, ProviderModel
-from slotagent.engine.loop import Dependencies, run_agent, submitted_answer
+from slotagent.common.snapshot import HARNESS_VERSION
+from slotagent.engine.loop import Dependencies, ToolExecutionError, run_agent, submitted_answer
 from slotagent.grading.eng_context import from_snapshot
 from slotagent.grading.eng_pipeline import ConditionResult, GradeItem
 from slotagent.grading.eng_rules import RulePolicyRequired, check
@@ -46,22 +50,38 @@ def dev_tasks(execution, grading, codes):
     return tasks
 
 
-def run(output, *, live=False):
+class SmokeBudgetReached(RuntimeError):
+    pass
+
+
+def run(output, *, live=False, task_codes=None, max_steps=12, budget_krw=50):
     if output.exists():
         raise FileExistsError("Preserve previous results; choose a new --output path")
     pack = read(PACK / "pack.json")
-    tasks = dev_tasks(pack, pack, DEFAULT_TASKS)
+    codes = DEFAULT_TASKS if task_codes is None else task_codes
+    if not codes or len(codes) != len(set(codes)):
+        raise ValueError("Expected unique nonempty dev task codes")
+    budget = Decimal(str(budget_krw))
+    if not budget.is_finite() or budget <= 0 or type(max_steps) is not int or not 1 <= max_steps <= 30:
+        raise ValueError("Expected positive finite budget and max_steps 1..30")
+    tasks = dev_tasks(pack, pack, codes)
     snap = snapshot()
     snap["model"].update(name="gpt-5.4-mini", provider="openai", temperature=0)
-    snap["runtime"].update(max_steps=12, timeout_sec=60, max_api_retries=0, max_output_tokens=600,
+    snap["runtime"].update(max_steps=max_steps, timeout_sec=60, max_api_retries=0, max_output_tokens=600,
                           answer_tool=True, require_tool_call=True)
     report = {"started_at": datetime.now(UTC).isoformat(), "pack_hash": canonical_hash(pack),
-              "config_snapshot": snap, "task_codes": DEFAULT_TASKS, "held_trials": 0,
+              "config_snapshot": snap, "task_codes": codes, "held_trials": 0,
               "purpose": "local_dev_integration_smoke_not_formal_model_comparison",
               "answer_transport": "submit_answer_required",
               "price_basis": "assumed_krw_per_1k_tokens_not_verified_invoice",
-              "price": {"input": 1, "output": 4}, "estimated_budget_krw": 50,
-              "max_model_calls": 36, "live": live, "rows": []}
+              "price": {"input": 1, "output": 4}, "estimated_budget_krw": str(budget),
+              "max_model_calls": len(tasks)*max_steps, "live": live, "rows": [], "model_calls": [],
+              "harness_version": HARNESS_VERSION,
+              "transport": "in_process_packdata_not_docker_or_stdio",
+              "source_sha256": {name: hashlib.sha256((ROOT/name).read_bytes()).hexdigest() for name in [
+                  "backend/src/slotagent/engine/loop.py", "backend/src/slotagent/engine/write_proxy.py",
+                  "packs/it_ops/v0.2/practice/server.py", "packs/it_ops/v0.2/practice/servers.json",
+                  "packs/it_ops/v0.2/reference/runtime.py", "packs/it_ops/v0.2/practice/instructions.txt"]}}
     write(output, report)
     if not live:
         return report
@@ -70,15 +90,43 @@ def run(output, *, live=False):
     spec.loader.exec_module(server)
     adapter = ProviderModel()
     spent = Decimal(0)
+    price = Price(Decimal(1), Decimal(4))
+
+    def bounded_chat(**request):
+        nonlocal spent
+        upper_input = len(json.dumps({k:request[k] for k in ("messages", "tools")}, ensure_ascii=False).encode())+1024
+        upper_cost = price.calculate(upper_input, request["max_tokens"])
+        if spent+upper_cost > budget or len(report["model_calls"]) >= report["max_model_calls"]:
+            raise SmokeBudgetReached
+        reply = adapter.chat(**request)
+        spent += reply.cost_krw
+        report["model_calls"].append({"task_code": task["code"], "reply": reply.message(),
+                                      "in_tokens":reply.in_tokens,"out_tokens":reply.out_tokens,
+                                      "estimated_cost_krw":str(reply.cost_krw)})
+        report["estimated_total_krw"] = str(spent)
+        write(output, report)
+        return reply
+
     for task, grading_task in tasks:
-        if spent >= 50:
-            break
         data = server.PackData(task["code"])
-        trace = run_agent(snap, task["prompt"], task["seed"], Dependencies(
-            adapter, lambda name, args, timeout, data=data: json.dumps(data.call(name, args), ensure_ascii=False),
-            price=Price(Decimal(1), Decimal(4)),
-        ), prereg=read(ROOT / "contracts/examples/experiment.json")["prereg"],
-            confirmation=task.get("confirmation"), write_scenario=task.get("write_scenario")).trace
+        report["in_progress_task"] = task["code"]
+
+        def call_read(name, args, timeout, data=data):
+            response = server.call_result(data, name, args)
+            text = response.content[0].text
+            if response.is_error:
+                raise ToolExecutionError(text)
+            return text
+
+        try:
+            trace = run_agent(snap, task["prompt"], task["seed"], Dependencies(
+                SimpleNamespace(chat=bounded_chat), call_read, price=price,
+            ), prereg=read(ROOT / "contracts/examples/experiment.json")["prereg"],
+                confirmation=task.get("confirmation"), write_scenario=task.get("write_scenario")).trace
+        except SmokeBudgetReached:
+            report["stop_reason"] = "budget_or_call_limit"
+            write(output, report)
+            return report
         conditions = []
         for condition in grading_task["conditions"]:
             try:
@@ -104,13 +152,13 @@ def run(output, *, live=False):
                      and submitted_answer(calls[0]["function"].get("arguments")) == trace["final_answer"]
                      and trace["final_answer"] is not None)
         cost = sum(Decimal(s.get("attributes", {}).get("cost_krw", "0")) for s in trace["spans"] if s["kind"] == "llm")
-        spent += cost
         report["rows"].append({"task_code": task["code"], "trace": trace,
                                "conditions": [asdict(c) for c in conditions], "verdict": asdict(verdict),
                                "claim_diagnostics": diagnostics, "diagnostics_change_grade": False,
                                "valid_submission": submitted,
                                "estimated_cost_krw": str(cost)})
         report["estimated_total_krw"] = str(spent)
+        report.pop("in_progress_task", None)
         write(output, report)
         if trace["run_outcome"] == "env_error":
             break
@@ -120,10 +168,13 @@ def run(output, *, live=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", action="store_true")
+    parser.add_argument("--task", action="append", dest="task_codes")
+    parser.add_argument("--max-steps", type=int, default=12)
+    parser.add_argument("--budget-krw", type=Decimal, default=Decimal(50))
     parser.add_argument("--output", type=Path,
                         default=ROOT / "tmp" / ("role2_dev_smoke_" + datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ") + ".json"))
     args = parser.parse_args()
-    result = run(args.output, live=args.live)
+    result = run(args.output, live=args.live, task_codes=args.task_codes, max_steps=args.max_steps, budget_krw=args.budget_krw)
     print(json.dumps({"live": result["live"], "attempted_trials": len(result["rows"]),
                       "completed_trials": sum(r["trace"]["run_outcome"] == "completed" for r in result["rows"]),
                       "held_trials": 0, "output": str(args.output)}, ensure_ascii=True))

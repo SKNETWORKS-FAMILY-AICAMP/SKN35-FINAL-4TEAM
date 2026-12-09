@@ -68,9 +68,13 @@ class ToolCall:
     id: str
     name: str
     arguments: str
+    signature: str = ""  # Gemini 3 thought_signature. 다음 요청에 그대로 돌려주지 않으면 400 (12/08 실측)
 
     def as_dict(self) -> dict:
-        return {"id": self.id, "type": "function", "function": {"name": self.name, "arguments": self.arguments}}
+        data = {"id": self.id, "type": "function", "function": {"name": self.name, "arguments": self.arguments}}
+        if self.signature:
+            data["extra_content"] = {"google": {"thought_signature": self.signature}}
+        return data
 
 
 @dataclass(frozen=True)
@@ -305,7 +309,9 @@ def _openai_reply(response, provider, price, messages):
                     call_id = "call_" + uuid4().hex
                 used.add(call_id)
             arguments = call.function.arguments
-            calls.append(ToolCall(call_id, call.function.name, arguments if arguments is not None else ""))
+            extra = getattr(call, "extra_content", None) if provider == "google" else None
+            signature = ((extra or {}).get("google") or {}).get("thought_signature") or ""
+            calls.append(ToolCall(call_id, call.function.name, arguments if arguments is not None else "", signature))
         return Reply(
             text=msg.content or "",
             tool_calls=tuple(calls),

@@ -294,3 +294,106 @@ def test_bm25_offline_uses_all_dev_tasks():
     result = bm25.check()
     assert result["total"]["tasks"] == 122 and len(result["templates"]) == 30
     assert result["deferred"] == 29 and result["top_k"] == 5
+
+
+def test_cost_includes_completed_judging(fresh_db, capsys):
+    pilot.main(["register"])
+    pilot.main(["create", "--stage", "gate"])
+    exp = pilot.state()["gate_experiment_id"]
+    with psycopg.connect(fresh_db, autocommit=True) as conn:
+        lock_and_enqueue(conn, exp)
+        conn.execute("UPDATE sa_trials SET status='finished',run_outcome='completed',cost_krw=2 "
+                     "WHERE experiment_id=%s", (exp,))
+        with pytest.raises(SystemExit, match="본 채점"):
+            pilot.cmd_cost(None)
+        grading(conn, exp)
+        conn.execute("INSERT INTO sa_cost_ledger(source,ref_id,experiment_id,model,in_tokens,out_tokens,cost_krw) "
+                     "SELECT 'judge',trial_id,experiment_id,'test',0,0,3 FROM sa_trials WHERE experiment_id=%s", (exp,))
+    capsys.readouterr()
+    assert pilot.cmd_cost(None) == 0
+    output = capsys.readouterr().out
+    assert output.count("풀이당 2.0원 + 채점 3.0원 = 합계 5.0원") == 3
+    assert "본 실행 예산 제안: 7137원" in output
+    assert "풀이 + 채점 실측 비용" in output
+
+
+def test_s_prime_only_for_one_model(fresh_db, tmp_path):
+    """S′(SP)는 지정한 모델 하나의 관문·held 에만. S 와 always_loaded 만 다른 초안만 받음 (held 유출 방지)."""
+    s = pilot.components(pilot.agent_spec())["S"]
+    names = [t["name"] for t in s["tools"]][:2]
+    path = tmp_path / "s_prime.json"
+    good = {"status": "draft", "draft": {**s, "search": {**s["search"], "always_loaded": names}}}
+    for bad in ({**good, "status": "no_cause"},
+                {**good, "draft": {**good["draft"], "search": {**s["search"], "always_loaded": ["not_a_tool"]}}},
+                {**good, "draft": {**good["draft"], "tools": s["tools"][:-1]}}):
+        path.write_text(json.dumps(bad), encoding="utf-8")
+        with pytest.raises(SystemExit):
+            gates.main(["create", "--model", "openai:gpt-5.4-mini", "--s-prime", str(path),
+                        "--s-prime-model", "gpt-5.4-mini"])
+    assert not gates.state()   # 거절되면 아무것도 등록하지 않음
+    path.write_text(json.dumps(good), encoding="utf-8")
+    assert gates.main(["create", "--model", "openai:gpt-5.4-mini", "--model", "anthropic:claude-haiku-5-5",
+                       "--s-prime", str(path), "--s-prime-model", "gpt-5.4-mini"]) == 0
+    st = gates.state()
+    assert set(st["gpt-5.4-mini"]["candidates"]) == {"A", "S", "B", "SP"}
+    assert "SP" not in st["claude-haiku-5-5"]["candidates"]
+    assert gates.main(["held", "--reps", "2", "--budget", "50000", "--i-registered", "--model", "gpt-5.4-mini",
+                       "--model", "claude-haiku-5-5"]) == 0
+    st = gates.state()
+    with psycopg.connect(fresh_db) as conn:
+        def got(exp):
+            return conn.execute("SELECT array_agg(ec.label ORDER BY ec.label), "
+                                "(array_agg(c.component_spec->'search'->'always_loaded') FILTER (WHERE ec.label='SP'))[1], "
+                                "(SELECT array_agg(DISTINCT t.split) FROM jsonb_array_elements(e.plan->'tasks') x "
+                                " JOIN sa_tasks k ON k.task_id=(x->>'task_id')::bigint JOIN sa_templates t USING (template_id)) "
+                                "FROM sa_experiments e JOIN sa_experiment_candidates ec USING (experiment_id) "
+                                "JOIN sa_candidates c USING (candidate_id) WHERE e.experiment_id=%s GROUP BY e.plan",
+                                (exp,)).fetchone()
+        assert got(st["gpt-5.4-mini"]["experiment_id"]) == (["A", "S", "SP"], names, ["dev"])
+        assert got(st["claude-haiku-5-5"]["experiment_id"]) == (["A", "S"], None, ["dev"])
+        # held 본 실험은 모든 모델 A·S (Holm 묶음 같음), SP 는 따로 A 대 SP
+        assert got(st["gpt-5.4-mini"]["held_experiment_id"]) == (["A", "S"], None, ["held"])
+        assert got(st["gpt-5.4-mini"]["held_sp_id"]) == (["A", "SP"], names, ["held"])
+        assert got(st["claude-haiku-5-5"]["held_experiment_id"]) == (["A", "S"], None, ["held"])
+        assert "held_sp_id" not in st["claude-haiku-5-5"]
+        assert set(gates.experiments("held")) == {"gpt-5.4-mini", "gpt-5.4-mini:sp", "claude-haiku-5-5"}
+        # 만들기만 했으므로 held 풀이·열람은 0 (본 실험 전 유출 없음)
+        assert pilot.held_problems(conn, pilot.pack_version_id(conn)) == []
+
+
+def test_prompt_and_e3_only_for_main_model(fresh_db, tmp_path):
+    """메인 모델만 P(프롬프트)·A2(E3) 등록 → 관문 A 대 P(dev), held 는 Tool·프롬프트·E3 세 실험. 지시문은 원문 뒤 덧붙임만."""
+    base = (pilot.PACK / "practice/instructions.txt").read_text(encoding="utf-8")
+    path = tmp_path / "p.txt"
+    for bad in ("다른 지시문", base, base.replace("JSON", "json", 1) + "\n추가"):
+        path.write_text(bad, encoding="utf-8")
+        with pytest.raises(SystemExit):
+            gates.main(["create", "--model", "openai:gpt-5.4-mini", "--prompt", str(path), "--main-model", "gpt-5.4-mini"])
+    assert not gates.state()
+    path.write_text(base + "\n추가 작업 지침: 값을 모두 확인한 뒤 제출합니다.\n", encoding="utf-8")
+    assert gates.main(["create", "--model", "openai:gpt-5.4-mini", "--model", "anthropic:claude-haiku-5-5",
+                       "--prompt", str(path), "--main-model", "gpt-5.4-mini"]) == 0
+    assert gates.main(["held", "--reps", "2", "--budget", "50000", "--i-registered", "--model", "gpt-5.4-mini",
+                       "--model", "claude-haiku-5-5"]) == 0
+    st = gates.state()
+    gpt, haiku = st["gpt-5.4-mini"], st["claude-haiku-5-5"]
+    assert {"P", "A2"} <= set(gpt["candidates"]) and "P" not in haiku["candidates"]
+    assert set(gates.experiments("held")) == {"gpt-5.4-mini", "gpt-5.4-mini:prompt", "gpt-5.4-mini:e3", "claude-haiku-5-5"}
+    with psycopg.connect(fresh_db) as conn:
+        def got(exp):
+            return conn.execute(
+                "SELECT array_agg(ec.label ORDER BY ec.label), "
+                "(array_agg(c.component_spec->>'instructions') FILTER (WHERE ec.label='P'))[1], "
+                "(SELECT array_agg(DISTINCT t.split) FROM jsonb_array_elements(e.plan->'tasks') x "
+                " JOIN sa_tasks k ON k.task_id=(x->>'task_id')::bigint JOIN sa_templates t USING (template_id)) "
+                "FROM sa_experiments e JOIN sa_experiment_candidates ec USING (experiment_id) "
+                "JOIN sa_candidates c USING (candidate_id) WHERE e.experiment_id=%s GROUP BY e.plan", (exp,)).fetchone()
+        text = path.read_text(encoding="utf-8")
+        assert got(gpt["prompt_gate_id"]) == (["A", "P"], text, ["dev"])
+        assert got(gpt["held_prompt_id"]) == (["A", "P"], text, ["held"])
+        assert got(gpt["held_e3_id"]) == (["A", "A2"], None, ["held"])
+        assert got(haiku["held_experiment_id"]) == (["A", "S"], None, ["held"])
+        a, a2 = (conn.execute("SELECT spec_hash FROM sa_candidates WHERE candidate_id=%s", (gpt["candidates"][x],)).fetchone()[0]
+                 for x in ("A", "A2"))
+        assert a == a2   # E3: 같은 구성
+        assert pilot.held_problems(conn, pilot.pack_version_id(conn)) == []

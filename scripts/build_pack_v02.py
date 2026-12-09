@@ -37,6 +37,7 @@ sys.path.insert(0, str(NEW / "reference"))
 
 from pack_v02_cases import CODES, cases
 from pack_v02_exercises import exercises
+
 from slotagent.common.hashing import canonical_hash
 from slotagent.packs.loader import read_pack
 
@@ -90,6 +91,8 @@ def repair_write_args(value):
 
 def legacy_reads(pack):
     """Freeze public read responses from the established adapters, never their answers."""
+    from runtime import TOOL_DESCRIPTIONS
+
     sys.path.insert(0, str(OLD / "reference"))
     import run_pack
 
@@ -160,7 +163,7 @@ def legacy_reads(pack):
                 **permission,
                 "service": "github",
                 "origin": "mcp:it-ops-v02",
-                "description": f"Legacy frozen practice read: {permission['name']}",
+                "description": TOOL_DESCRIPTIONS[permission["name"]],
                 "parameters": {
                     "type": "object",
                     "properties": parameters[permission["name"]],
@@ -227,7 +230,7 @@ def build():
         {
             "schema_version": 1,
             "server_id": "it-ops-v02",
-            "version": "0.2.0",
+            "version": "0.2.4",
             "status": "local_implementation_not_db_environment_approval",
             "fixture_hash": canonical_hash(public),
             "legacy_fixture_hash": canonical_hash(legacy),

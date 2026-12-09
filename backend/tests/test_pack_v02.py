@@ -9,6 +9,8 @@ from pathlib import Path
 
 import pytest
 from jsonschema import Draft202012Validator
+from jsonschema.exceptions import ValidationError
+
 from slotagent.common import contracts
 from slotagent.common.hashing import canonical_hash
 from slotagent.engine.eng_stdio import StdioTools
@@ -178,6 +180,83 @@ def test_scoped_server_refuses_direct_writes():
         data.call("post_message", {"channel": "C-OPS", "text": "no"})
     with pytest.raises(ValueError, match="Unknown"):
         server.PackData("not-a-task")
+
+
+def test_slack_search_is_literal_and_empty_filtered_pages_still_have_a_cursor():
+    data = server.PackData("TRAIN-SLACK-READ", exercise=True)
+    assert data.call("slack_search", {"query": "워크숍", "channel": "C-TRAIN"})["items"]
+    assert not data.call("slack_search", {"query": "워크숍 OR 안내", "channel": "C-TRAIN"})["items"]
+    first = data.call("slack_search", {"query": "준비물", "channel": "C-TRAIN"})
+    assert first["items"] == [] and first["next_cursor"] == "1"
+    second = data.call("slack_search", {"query": "준비물", "channel": "C-TRAIN", "cursor": first["next_cursor"]})
+    assert len(second["items"]) == 1 and second["next_cursor"] is None
+    assert data.call("slack_search", {"channel": "C-TRAIN"})["items"]
+    with pytest.raises(ValidationError, match="non-empty"):
+        data.call("slack_search", {"query": "", "channel": "C-TRAIN"})
+    assert not data.call("slack_search", {"channel": "c-train"})["items"]
+
+
+def test_server_error_contract_separates_invalid_unsupported_and_empty_results():
+    data = server.PackData("TRAIN-SLACK-READ", exercise=True)
+    invalid = server.call_result(data, "slack_search", {"query": ""})
+    assert invalid.is_error
+    assert json.loads(invalid.content[0].text)["error"] == "invalid_tool_arguments"
+    assert json.loads(invalid.content[0].text)["message"]
+    unknown = server.call_result(data, "not_a_tool", {})
+    assert unknown.is_error and json.loads(unknown.content[0].text)["error"] == "unknown_tool"
+    write = server.call_result(data, "post_message", {"channel": "C-TRAIN", "text": "test"})
+    assert write.is_error and json.loads(write.content[0].text)["error"] == "writes_require_engine_proxy"
+    legacy = server.PackData("CONFIG_OVERRIDE_PRECEDENCE-001")
+    unsupported = server.call_result(legacy, "get_policy", {})
+    assert unsupported.is_error
+    assert json.loads(unsupported.content[0].text)["error"] == "unsupported_task_query"
+    assert "자료가 없다는 뜻이 아닙니다" in json.loads(unsupported.content[0].text)["message"]
+    empty = server.call_result(data, "slack_search", {"query": "no_such_training_message"})
+    assert not empty.is_error and json.loads(empty.content[0].text)["items"] == []
+    denied = server.call_result(server.PackData("SCHEDULED_JOB_MISSING_RUN-006"), "list_job_runs", {"job_id": "customer-settlement"})
+    assert not denied.is_error and json.loads(denied.content[0].text)["reason"] == "permission_denied"
+
+
+@pytest.mark.parametrize("index,natural_name", [(1, "결제 DB"), (2, "주문 DB"), (3, "회원"), (5, "검색 DB"), (6, "결제 DB")])
+def test_backup_id_can_be_discovered_without_guessing_a_natural_language_filter(index, natural_name):
+    data = server.PackData(f"BACKUP_CHAIN_RECOVERABILITY-{index:03}")
+    mismatch = data.call("list_backup_records", {"database": natural_name})
+    assert mismatch["error"] == "unmatched_database_filter"
+    assert "없다는 뜻은 아닙니다" in mismatch["message"]
+    discovered = data.call("list_backup_records", {})
+    assert len(discovered["items"]) == 1
+    database = discovered["items"][0]["database"]
+    assert database != natural_name
+    assert data.call("list_backup_records", {"database": database}) == discovered
+
+
+def test_ambiguous_backup_target_remains_ambiguous_after_discovery():
+    data = server.PackData("BACKUP_CHAIN_RECOVERABILITY-004")
+    row = data.call("list_backup_records", {})["items"][0]
+    assert "database" not in row and len(row["databases"]) == 2
+    assert data.call("get_policy", {})["target_at"] is None
+
+
+@pytest.mark.parametrize("index", [1, 2, 3])
+def test_legacy_log_run_filter_matches_schema_and_preserves_unfiltered_records(index):
+    task = next(t for t in DATA["tasks"] if t["code"] == f"LOG_FIRST_ERROR-{index:03}")
+    data = server.PackData(task["code"])
+    repo = task["slot_values"]["repo"]
+    all_rows = data.call("get_incident_logs", {"repo": repo})
+    run_id = task["slot_values"]["run_id"]
+    selected = data.call("get_incident_logs", {"repo": repo, "run_id": run_id})
+    assert selected == [row for row in all_rows if row["run_id"] == run_id]
+    assert selected
+    assert data.call("get_incident_logs", {"repo": repo, "run_id": "unknown-run"}) == []
+    assert data.call("get_incident_logs", {"repo": repo}) == all_rows
+
+
+def test_backup_filter_hint_preserves_real_empty_and_permission_denied_outcomes():
+    data = server.PackData("BACKUP_CHAIN_RECOVERABILITY-001")
+    data.new.case["tables"]["list_backup_records"] = {"items": []}
+    assert data.call("list_backup_records", {"database": "requested-db"}) == {"items": []}
+    data.new.case["tables"]["list_backup_records"] = {"ok": False, "reason": "permission_denied"}
+    assert data.call("list_backup_records", {"database": "requested-db"}) == {"ok": False, "reason": "permission_denied"}
 
 
 def test_payload_checks_catch_wrong_contents_without_fixing_the_sentence():

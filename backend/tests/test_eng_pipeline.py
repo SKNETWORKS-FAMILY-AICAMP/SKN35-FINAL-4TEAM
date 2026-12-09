@@ -326,6 +326,52 @@ def test_permanent_failure_can_be_resumed_by_person(experiment, engine_db):
     assert finished(conn, run_id) and advance.resume_failed_grading(conn, run_id) is False
 
 
+def test_budget_stop_keeps_completed_grades_and_resumes_only_remaining(experiment, engine_db):
+    conn, data, run_id = prepare(experiment)
+    only_this(conn, run_id)
+    connect = lambda: psycopg.connect(engine_db, autocommit=True)  # noqa: E731
+    seen = []
+
+    def limited(c, item):
+        seen.append(item.trial_id)
+        if len(seen) == 2:
+            c.execute("INSERT INTO sa_cost_ledger(source,experiment_id,model,in_tokens,out_tokens,cost_krw) "
+                      "VALUES ('judge',%s,'test',0,0,100)", (data["experiment"],))
+            raise advance.BudgetExhausted(data["experiment"])
+        return by_rules(c, item)
+
+    with pytest.raises(advance.BudgetExhausted):
+        grade_once(connect, "g", classify=limited)
+    saved = grades(conn, run_id)
+    assert len(saved) == 1 and not finished(conn, run_id)
+    assert job_status(conn, run_id) == "failed"
+    assert conn.execute("SELECT status,stop_reason FROM sa_experiments WHERE experiment_id=%s",
+                        (data["experiment"],)).fetchone() == ("stopped", "budget")
+    assert conn.execute("SELECT last_error FROM sa_jobs WHERE kind='grade' AND payload->>'grading_run_id'=%s",
+                        (str(run_id),)).fetchone() == ("BudgetExhausted",)
+    with pytest.raises(advance.BudgetExhausted):
+        advance.resume_failed_grading(conn, run_id)
+    assert grades(conn, run_id) == saved and job_status(conn, run_id) == "failed"
+
+    # 시험용 예산 확보. 실제 DB의 잠긴 예산 변경 제한은 우회하지 않는다.
+    with conn.transaction():
+        conn.execute("SET LOCAL session_replication_role=replica")
+        conn.execute("UPDATE sa_experiments SET budget_krw=1000 WHERE experiment_id=%s", (data["experiment"],))
+    assert advance.resume_failed_grading(conn, run_id)
+    resumed = []
+
+    def remaining(c, item):
+        resumed.append(item.trial_id)
+        return by_rules(c, item)
+
+    assert grade_once(connect, "g", classify=remaining)
+    assert resumed == [seen[1]]
+    assert grades(conn, run_id)[0] == saved[0]
+    assert finished(conn, run_id) and analyze_jobs(conn, run_id) == 1
+    assert conn.execute("SELECT status,stop_reason FROM sa_experiments WHERE experiment_id=%s",
+                        (data["experiment"],)).fetchone() == ("running", None)
+
+
 def test_lost_lease_saves_no_grade(experiment, engine_db):
     conn, _, run_id = prepare(experiment)
     only_this(conn, run_id)
