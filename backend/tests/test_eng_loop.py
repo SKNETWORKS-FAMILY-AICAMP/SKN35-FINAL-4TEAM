@@ -9,7 +9,14 @@ from conftest import load
 from slotagent.common import contracts
 from slotagent.common.llm import FakeModel, ModelError, Reply, ToolCall
 from slotagent.common.snapshot import merge_snapshot
-from slotagent.engine.loop import Dependencies, RunCancelled, ToolEnvironmentError, run_agent
+from slotagent.engine.loop import (
+    MAX_SAME_FAILURES,
+    Dependencies,
+    RunCancelled,
+    ToolEnvironmentError,
+    ToolExecutionError,
+    run_agent,
+)
 from slotagent.engine.replay import replay
 
 
@@ -118,6 +125,36 @@ def test_successful_reply_records_429_and_replays(snapshot, limited):
     trace = run_agent(snapshot, "조회", 1, Dependencies(model, lambda *a: ""), prereg=prereg).trace
     attrs = trace["spans"][-1]["attributes"]
     assert attrs.get("api_429") == (limited or None)  # 0 이면 칸 자체가 없음 (옛 기록과 같은 모양)
+    replayed, diffs = replay(snapshot, "조회", 1, trace, prereg=prereg)
+    assert replayed is not None and diffs == []
+
+
+def test_repeated_failed_call_is_rejected_after_allowed_retries(snapshot):
+    prereg = load("experiment.json")["prereg"]
+    same = '{"owner":"acme","repo":"ops-service"}'
+    reordered = '{"repo":"ops-service","owner":"acme"}'  # 키 순서만 다른 같은 호출
+    fake = FakeModel([
+        *[Reply(tool_calls=(ToolCall(f"f{i}", "list_issues", args),)) for i, args in enumerate([same, reordered, same])],
+        Reply(tool_calls=(ToolCall("g", "list_issues", reordered),)),  # 4번째 같은 호출 → 거절
+        Reply(tool_calls=(ToolCall("c", "list_issues", '{"owner":"acme","repo":"other"}'),)),
+        Reply(tool_calls=(ToolCall("d", "list_releases", same), ToolCall("e", "list_releases", same))),
+        Reply(text="끝"),
+    ])
+    executed = []
+
+    def tool(name, args, _timeout):
+        executed.append((name, args))
+        if name == "list_issues" and args["repo"] == "ops-service":
+            raise ToolExecutionError("invalid_tool_request")
+        return "[]"
+
+    trace = run_agent(snapshot, "조회", 1, Dependencies(fake, tool), prereg=prereg).trace
+    tools = [s for s in trace["spans"] if s["kind"] == "tool"]
+    assert [s.get("error") for s in tools] == [*["tool_error"] * MAX_SAME_FAILURES, "agent_invalid_tool_call",
+                                              None, None, None]
+    assert json.loads(tools[3]["tool_result"])["reason"] == "repeated_failed_call"
+    # 허용 횟수까지는 재시도하고, 인자가 다르거나 성공한 호출의 반복은 그대로 실행합니다.
+    assert [n for n, _ in executed] == ["list_issues"] * 4 + ["list_releases"] * 2
     replayed, diffs = replay(snapshot, "조회", 1, trace, prereg=prereg)
     assert replayed is not None and diffs == []
 

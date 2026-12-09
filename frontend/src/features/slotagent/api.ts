@@ -14,13 +14,13 @@ async function call<T>(path: string, method = "GET", body?: unknown): Promise<T>
 const base = (id: number) => `/api/experiments/${id}`;
 export const runExperiment = (id: number) => call<RunResponse>(`${base(id)}/run`, "POST");
 export const getStatus = (id: number) => call<StatusResponse>(`${base(id)}/status`);
-export async function getFinalReport(experimentId: number): Promise<ReportResponse> {
+export async function getFinalReport(experimentId: number) {
   const results = await call<ResultsResponse>(`${base(experimentId)}/results?final=true`);
   const entry = results.reports.find((report) => report.kind === "unified");
   if (!entry) throw new Error("통합 리포트를 찾을 수 없습니다.");
   const report = await call<ReportResponse>(`/api/reports/${entry.report_id}`);
   if (report.experiment_id !== experimentId) throw new Error("실험과 리포트가 일치하지 않습니다.");
-  return report;
+  return { report, comparisons: results.comparisons };
 }
 
 export const stopExperiment = (id: number) => call<StatusResponse>(`${base(id)}/stop`, "POST");

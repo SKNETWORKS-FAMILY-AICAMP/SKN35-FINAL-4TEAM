@@ -73,7 +73,8 @@ class _Script:
                              api_retries=attrs.get("api_retries", 0), api_429=attrs.get("api_429", 0))
         return Reply(
             text=span.get("output") or "",
-            tool_calls=tuple(ToolCall(c["id"], c["function"]["name"], c["function"]["arguments"])
+            tool_calls=tuple(ToolCall(c["id"], c["function"]["name"], c["function"]["arguments"],
+                                      c.get("extra_content", {}).get("google", {}).get("thought_signature", ""))
                              for c in attrs["tool_calls"]),
             in_tokens=span["in_tokens"],
             out_tokens=span["out_tokens"],

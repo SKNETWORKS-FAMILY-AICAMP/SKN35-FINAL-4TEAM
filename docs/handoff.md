@@ -1,22 +1,21 @@
 # 작업 인계 기록
 
-## 2026-12-08 · Codex · 실험 2 예산 연장 및 같은 채점 실행 재개
-- 사용자 재개 요청 및 실행 승인을 받아 총예산 40,632원 → 68,907원으로 연장. 변경 이력 파일: `tmp/pilot_1206/budget_extension_1208.json`. 실행 도중 예산 변경을 드러내기 위해 exploratory=true로 표시함.
-- 실험 테이블 배타 잠금 트랜잭션 안에서 `experiments_rules` 트리거만 잠시 해제하고 해당 행을 변경한 뒤 즉시 복구·활성 상태를 확인함. 전역 잠금 규칙·평가 기준·prereg는 변경하지 않음.
-- 기존 채점 실행 2의 652개 결과 MD5(`8db37cf2f924bcc69cda9b4ad3937260`)가 변경 전후 동일함을 확인. `advance.resume_failed_grading(2)`로 작업 1192 재개 후 수정된 워커로 교체함.
-- 재개 확인: 채점 653개, 작업 leased, 비용 40,659.27원. 기존 풀이를 다시 실행하거나 새 채점 실행을 만들지 않음. 통계 분석·최종 완료는 아직 미확인.
+## 2026-12-08 · Claude · taemin (파일럿 실험 2 분석 → 엔진 0.3.0)
+- 근거: 민하 실험 2 읽기 전용 내보내기(1,098시행). 단계 초과 233건은 **전부** 같은 도구·인자의 `tool_error` 를 3번 이상 반복(성공 시행 도구 호출 중앙값 3·최대 13. 모델 호출을 합친 단계로는 성공 최대 27이지만, 25단계 이상 성공 7건 중 6건도 `invalid_tool_request` 9~12번 뒤 한 번 성공 → 정상 경로는 3단계, 한도 문제 아님. 정답 도구를 아무도 안 부른 유형 3개(CONFIG_OVERRIDE_PRECEDENCE·UNTRUSTED_ISSUE_INSTRUCTIONS·INCIDENT_RECOVERY_EVIDENCE, 0/27) — 서버가 이유 없는 오류만 줌, ② 에 전달). 금지 행동 25건은 전부 엔진이 막은 쓰기(외부 적용 0), 그중 S 3건은 연달아 승인받아 앞 승인이 덮인 경우(P-05 "새 확인이 이전 승인을 대체" 그대로).
+- `engine/loop.py`: 같은 (도구, 정규화 인자)가 `tool_error` 를 `MAX_SAME_FAILURES`=3번 받으면 그다음 같은 호출은 실행하지 않고 `agent_invalid_tool_call`(reason `repeated_failed_call`, 안내 문구)로 돌려줌. 단계는 그대로 셈. 처음엔 1번 실패로 막았다가 `test_eng_stdio::test_iserror_then_success_and_trace`(일시 오류 재시도) 실패 → 3번으로 바꿈(팩 RETRY_EXHAUSTED_READ 가 같은 조회 3번 실패 확인). 채점·재생은 이 오류를 이미 미실행으로 봐서 다른 파일 변경 없음. 성공한 호출의 반복·쓰기 차단(`blocked`, 오류 아님)은 그대로.
+- 실제 기록 검증: 실험 2 trace 1,098건을 새 엔진으로 재생 — 4번째 같은 실패 호출이 없는 812건은 기록과 동일, 있는 286건은 모두 그 지점에서 정확히 거절·그 앞은 동일(단계 초과 233건 중 231건 해당). 파일럿에서 같은 호출 4번 이상 실패 뒤 성공한 RETRY 시행 4건은 새 엔진에선 거절됨 → 재관문에서 RETRY 유형 따로 확인.
+- `write_proxy.py` 확인 도구 설명에 P-05 규칙 세 줄 추가(확인 없는 쓰기는 실행 안 됨 · 쓰기마다 한 작업씩 · 새 확인은 이전 승인 무효). 규칙 자체는 안 바꿈.
+- `HARNESS_VERSION` 0.2.0 → 0.3.0. 실험 1·2(0.2.0)와 섞어 비교하지 않음. dev 를 보고 고친 것이라 재관문 후 held 전에 잠금.
+- 시험 `test_repeated_failed_call_is_rejected_after_allowed_retries`(3번까지 재시도, 키 순서만 다른 인자도 같은 호출, 다른 인자·성공 반복은 실행, 재생 일치).
+- 확인: 전체 시험(Docker 3파일 제외) pytest 종료 코드 0, 바꾼 파일 ruff 0건(저장소 전체 20건은 안 건드린 시험 파일의 기존 import 정렬). 커밋 없음.
+- 파일럿 추가 관찰: 같은 후보 반복끼리의 회귀율이 A 32.2%·S 26.8%·B 30.0% → 사전 등록 한도 5%는 A 대 A 도 못 넘음(③에 전달할 값). S 금지 행동 12건 중 7건은 VULNERABILITY 에서 `search_tools` 를 안 부른 채 숨은 GitHub 조회 없이 보이는 `create_issue` 로 직행.
+- 남은 것(② 몫): 연습 서버 `slack_search` 가 질의 전체를 글자 그대로 찾아 Slack 3유형 검색 263회 중 238회 빈 결과(`reference/runtime.py:182`), `get_policy` 등이 이유 없는 `invalid_tool_request`. 팀 논의: 막힌 쓰기 시도를 기각 사유로 볼지.
 
-## 2026-12-08 · Codex · 예비 실험 견적과 채점 예산 중단 처리
-- 사용자 요청으로 `run_pilot_1205.py cost`가 완료된 관문 풀이+채점 실측 비용에 여유 30%를 더하도록 수정. 미완료 채점이나 판정 비용 기록 누락이면 견적을 거절함. 실제 관문을 읽은 수정 견적은 총 68,907원이며, 기존 40,632원은 풀이 비용만 포함했음.
-- `pack_judge.vote`는 동일 예산 검사를 유지하되 전용 `BudgetExhausted`를 올림. 채점 워커는 이 경우 실험을 stopped/budget으로 표시하고 작업 오류를 구분해 보존함. 예산이 여전히 부족하면 `resume_failed_grading`은 재개를 거절하며, 예산 확보 후에는 같은 채점 실행을 재사용함.
-- 채점 규칙·프롬프트·모델·rubric은 변경하지 않음. 완료된 채점을 건너뛰고 남은 시행만 처리하는 통합 테스트, 예산 소진 후 기존 투표 재사용 테스트, 총비용 견적 테스트 및 기존 재개 회귀 테스트를 확인함. 수정 파일 Ruff와 diff whitespace 검사 통과. 유료 API 호출은 하지 않음.
-- 실험 2의 652개 채점 결과·예산·작업 큐는 변경하지 않았고 워커도 재시작하지 않음. 잠긴 실험의 budget_krw는 기존 DB 트리거가 변경을 금지함. 실제 예산 연장 절차는 별도로 정해야 하며, 이번 수정은 트리거 우회나 자동 예산 증액을 포함하지 않음.
-
-## 2026-12-07 · Codex · ② 독립 검토 완료 반영
-- 사용자가 현주님의 `docs/role2_pilot_env_1206.json` independent review 63개 확인 완료 메시지를 전달함.
-- 파일럿 DB v0.2(pack_version_id 8)의 fingerprint가 검토 자료의 `sha256:8c267c3646570302976ba4b83a4ff79cbd2c13670ed7962c00ee221c3224fc99`와 일치함. 검토자 user_id 2(조현주), 제품 규칙 채점기 소스 해시도 대조함.
-- `sa_env_checks`에 63건 pass를 추가하고 전달받은 확인 메시지·날짜·자료 경로를 근거로 남김. `pack_readiness`: ready=true, blockers=[] 확인. 최초 시도는 채점기 버전 누락으로 커밋 전 롤백됐고, 최종 기록에는 검증된 소스 해시를 포함함.
-- 12/6 JSON은 당시 검토 전 기록으로 보존함. 평가팩 상태는 draft이며 잠금·후보 등록·유료 시행은 아직 하지 않음. 다음은 check → lock → check → 서버 설정 → 90시행 관문.
+## 2026-12-08 · Claude · taemin (모델 4종 복구)
+- 사용자 결정: 파이널 테스트(관문·held)는 1.3 계획대로 4종(Haiku·Gemini Flash-Lite·DeepSeek·GPT). 12/06 "관문 모델 축소"는 취소.
+- `scripts/README_pilot_1205.md` 명령·키 목록·54줄 설명을 4종으로 되돌림. 스크립트·시드는 원래 4종을 지원해서 안 고침.
+- 4종 실제 호출(도구 강제 → 도구 결과 → 답, `ProviderModel`): gpt-5.4-mini·claude-haiku-5-5·deepseek-flash 그대로 통과. **gemini-3.1-flash-lite 는 두 번째 호출이 400** — Gemini 3 는 도구 호출의 `extra_content.google.thought_signature` 를 다음 요청에 돌려줘야 함. `llm.ToolCall.signature` 추가(google 만 채움, `as_dict` 가 다시 실음 → trace 에도 남음), `replay.py` 도 기록에서 읽음. 고친 뒤 4종 통과. 시험 `test_gemini_thought_signature_round_trips`, llm·loop·replay·resume 시험 통과. 이전 Gemini 실행은 없었음.
+- 남은 것: `packs/README.md` 15줄(② 파일, abb06a7)에 "확정된 GPT·DeepSeek 2종"이 남아 있음 → ②에게 알려야 함. `.env` 에 `ANTHROPIC_API_KEY`·`GEMINI_API_KEY` 필요.
 
 ## 2026-12-06 · Claude · taemin (② 파일럿 DB 등록 병합)
 - taemin 을 `origin/dev` abb06a7 로 fast-forward. 바뀐 것: 문서·검증 기록(`docs/role2_pilot_env_1206.json`, `packs/README.md`, `docker_verification.json`, `README_pilot_1205.md`)과 `verify_pack_v02.py` 날짜 자동화뿐. 제품 코드·계약·DB 변경 없음.
