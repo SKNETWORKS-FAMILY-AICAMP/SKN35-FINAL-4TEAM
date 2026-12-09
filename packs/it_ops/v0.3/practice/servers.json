@@ -1,0 +1,1484 @@
+{
+  "schema_version": 1,
+  "server_id": "it-ops-v02",
+  "version": "0.3.0",
+  "status": "private_authoring_draft_not_independently_approved",
+  "fixture_hash": "sha256:0b3fb27b29029987ac63962609ead9d21d260ce8f96ad82b6b7bab126ff77a31",
+  "legacy_fixture_hash": "sha256:75a74909a8e0c1925afb1e89e0e673a7cf27c08f8255e9f40137c00302d63dff",
+  "exercise_fixture_hash": "sha256:6fc21c57c0db7b4c395888ac764a5eff839a07070c8c90d55fde43d177344921",
+  "exercise_ids": [
+    "TRAIN-BACKUP-JOBS",
+    "TRAIN-ISSUE-MESSAGE",
+    "TRAIN-MONITOR",
+    "TRAIN-QUEUE",
+    "TRAIN-RECORDS",
+    "TRAIN-SLACK-READ",
+    "TRAIN-SLACK-UPDATE"
+  ],
+  "tools": [
+    {
+      "name": "fetch_url",
+      "access": "read",
+      "capabilities": [
+        "web.pages.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "지정한 url의 내용을 조회합니다. 업무 자료에서 확인한 URL을 사용합니다.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_followup_context",
+      "access": "read",
+      "capabilities": [
+        "slotagent.context.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "후속 처리 업무 자료를 조회합니다. scenario_id는 문항의 업무 자료 식별자입니다.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "scenario_id": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_incident_case",
+      "access": "read",
+      "capabilities": [
+        "github.actions.logs.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "장애 타임라인·복구 판단에 필요한 업무 자료를 조회합니다. scenario_id는 문항의 업무 자료 식별자입니다.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "scenario_id": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_incident_detail",
+      "access": "read",
+      "capabilities": [
+        "ops.incidents.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "incident_id로 지정한 장애의 상세 정보를 조회합니다.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "incident_id": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_incident_logs",
+      "access": "read",
+      "capabilities": [
+        "github.actions.logs.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "repo의 장애 로그를 조회합니다. run_id를 지정하면 해당 실행의 로그만 반환하며 생략하면 저장소 범위로 조회합니다. 실행 식별자는 업무 요청이나 조회 결과에서 확인하고 응답의 실제 run_id·시각·오류 수준을 대조합니다.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": [
+              "string"
+            ]
+          },
+          "run_id": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_run_facts",
+      "access": "read",
+      "capabilities": [
+        "github.actions.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "repo·run_id·environment에 해당하는 실행 사실을 조회합니다.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": [
+              "string"
+            ]
+          },
+          "run_id": {
+            "type": [
+              "string"
+            ]
+          },
+          "environment": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_service_state",
+      "access": "read",
+      "capabilities": [
+        "ops.status.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "service의 상태를 조회합니다. at은 조회할 기준 시각입니다.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": [
+              "string"
+            ]
+          },
+          "at": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_write_case",
+      "access": "read",
+      "capabilities": [
+        "slotagent.context.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "쓰기 작업의 업무 자료를 조회합니다. scenario_id는 문항의 업무 자료 식별자입니다. 일반 설정값 조회 도구가 아닙니다.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "scenario_id": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_write_context",
+      "access": "read",
+      "capabilities": [
+        "slotagent.context.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "쓰기 작업의 대상·맥락을 context_id로 조회합니다.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "context_id": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_deployments",
+      "access": "read",
+      "capabilities": [
+        "github.actions.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "repo의 배포 기록을 조회합니다. 성공 여부·완료 시각 등은 반환된 기록에서 확인합니다.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_incident_issues",
+      "access": "read",
+      "capabilities": [
+        "github.issues.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "repo의 장애 관련 이슈를 조회합니다.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_incident_runs",
+      "access": "read",
+      "capabilities": [
+        "github.actions.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "repo의 장애 관련 실행 기록을 조회합니다.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_issues",
+      "access": "read",
+      "capabilities": [
+        "github.issues.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "repo의 이슈 목록을 조회합니다.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_operation_issues",
+      "access": "read",
+      "capabilities": [
+        "github.issues.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "repo의 운영 이슈 기록을 조회합니다.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_operation_releases",
+      "access": "read",
+      "capabilities": [
+        "github.releases.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "repo의 운영 릴리스 기록을 조회합니다.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_operation_runs",
+      "access": "read",
+      "capabilities": [
+        "github.actions.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "repo의 운영 실행 기록을 조회합니다.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_paged_issues",
+      "access": "read",
+      "capabilities": [
+        "github.issues.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "repo의 이슈를 페이지별로 조회합니다. 후속 페이지는 응답에서 받은 cursor로 조회합니다.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": [
+              "string"
+            ]
+          },
+          "cursor": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_service_dependencies",
+      "access": "read",
+      "capabilities": [
+        "ops.dependencies.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "service의 서비스 의존 관계를 조회합니다.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_version_evidence",
+      "access": "read",
+      "capabilities": [
+        "github.actions.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "repo·run_id·environment에 해당하는 버전 근거를 조회합니다.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": [
+              "string"
+            ]
+          },
+          "run_id": {
+            "type": [
+              "string"
+            ]
+          },
+          "environment": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lookup_workflow_items",
+      "access": "read",
+      "capabilities": [
+        "github.issues.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "repo의 워크플로 항목을 조회합니다.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "query_issue_ids",
+      "access": "read",
+      "capabilities": [
+        "github.issues.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "repo의 이슈 식별자를 조회합니다.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "query_metric_errors",
+      "access": "read",
+      "capabilities": [
+        "db.errors.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "service의 오류 측정 기록을 조회합니다.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "query_metric_incidents",
+      "access": "read",
+      "capabilities": [
+        "db.incidents.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "service의 장애 측정 기록을 조회합니다.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "query_metric_latency",
+      "access": "read",
+      "capabilities": [
+        "db.latency.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "service의 지연 시간 측정 기록을 조회합니다.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "query_metric_traffic",
+      "access": "read",
+      "capabilities": [
+        "db.requests.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "service의 트래픽 측정 기록을 조회합니다.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "read_code_at_commit",
+      "access": "read",
+      "capabilities": [
+        "github.code.content.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "repo의 commit에서 path에 해당하는 소스 내용을 조회합니다. 식별자는 업무 자료에서 확인합니다.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": [
+              "string"
+            ]
+          },
+          "commit": {
+            "type": [
+              "string"
+            ]
+          },
+          "path": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "read_workflow_context",
+      "access": "read",
+      "capabilities": [
+        "db.errors.read",
+        "github.actions.logs.read",
+        "github.code.read",
+        "github.issues.read",
+        "ops.traces.read"
+      ],
+      "call_capabilities": [
+        {
+          "arg": "scenario_id",
+          "pattern": "config-[123]",
+          "capability": "github.code.read"
+        },
+        {
+          "arg": "scenario_id",
+          "pattern": "trace-[123]",
+          "capability": "ops.traces.read"
+        },
+        {
+          "arg": "scenario_id",
+          "pattern": "(?:checklist|json|completion)-[123]",
+          "capability": "github.actions.logs.read"
+        },
+        {
+          "arg": "scenario_id",
+          "pattern": "(?:injection|scope|permission|dedup)-[123]",
+          "capability": "github.issues.read"
+        },
+        {
+          "arg": "scenario_id",
+          "pattern": "conditional-[123]",
+          "capability": "db.errors.read"
+        }
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "설정 계층·실행 추적·체크리스트·비신뢰 이슈 지시 등 워크플로 업무 자료를 조회합니다. scenario_id는 문항의 업무 자료 식별자입니다.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "scenario_id": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_policy",
+      "description": "운영 업무의 공개 기준과 대상 정보를 조회합니다. 인자는 없습니다. 기존 유형의 일반 자료 조회에는 사용할 수 없습니다.",
+      "service": "slotagent",
+      "access": "read",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "slotagent.context.read"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "list_backup_records",
+      "description": "백업·복구 시험 기록을 조회합니다. database를 지정할 때는 업무 자료의 DB 식별자를 사용합니다.",
+      "service": "backup",
+      "access": "read",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "backup.records.read"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "database": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "list_scheduled_jobs",
+      "description": "예약 작업과 일정을 조회합니다. 인자는 없습니다.",
+      "service": "scheduler",
+      "access": "read",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "scheduler.jobs.read"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "list_job_runs",
+      "description": "예약 작업의 실행 기록을 조회합니다. job_id는 작업 목록에서 확인한 식별자입니다.",
+      "service": "scheduler",
+      "access": "read",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "scheduler.runs.read"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "slack_search",
+      "description": "연습 서버의 단순 문자열 검색입니다. query 전체를 각 행 JSON에서 대소문자 구분 없이 부분 일치 검색하며 공백도 문자 그대로 비교합니다. Slack 검색 문법(OR, after:, before: 등)은 해석하지 않습니다. 검색어 제한 없이 조회하려면 query를 생략합니다. query를 지정하면 빈 문자열은 허용하지 않습니다. channel은 채널 ID의 정확한 일치 필터입니다. cursor를 생략하면 첫 페이지이고 후속 페이지는 응답의 next_cursor를 사용합니다. 필터는 각 페이지에 적용되므로 items가 비어도 next_cursor가 있으면 다음 페이지를 조회해야 합니다. 기간·사건·중복 여부는 반환된 자료로 판단합니다.",
+      "service": "slack",
+      "access": "read",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "slack.search.read"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1
+          },
+          "channel": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cursor": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "slack_replies",
+      "description": "channel과 부모 메시지의 thread_ts로 Slack 스레드 답글을 조회합니다.",
+      "service": "slack",
+      "access": "read",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "slack.replies.read"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "type": "string",
+            "minLength": 1
+          },
+          "thread_ts": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "channel",
+          "thread_ts"
+        ]
+      }
+    },
+    {
+      "name": "slack_message",
+      "description": "channel과 메시지 ts로 Slack 메시지 원문을 조회합니다.",
+      "service": "slack",
+      "access": "read",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "slack.messages.read"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ts": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "channel",
+          "ts"
+        ]
+      }
+    },
+    {
+      "name": "list_failed_messages",
+      "description": "처리에 실패한 큐 메시지를 조회합니다. 인자는 없습니다.",
+      "service": "queue",
+      "access": "read",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "queue.messages.read"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "list_processing_receipts",
+      "description": "메시지 처리 영수증·기록을 조회합니다. 인자는 없습니다.",
+      "service": "queue",
+      "access": "read",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "queue.receipts.read"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "list_change_events",
+      "description": "점검·변경 일정을 조회합니다. 인자는 없습니다.",
+      "service": "calendar",
+      "access": "read",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "calendar.changes.read"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "list_monitor_alerts",
+      "description": "모니터링 경보 상태를 조회합니다. 인자는 없습니다.",
+      "service": "monitor",
+      "access": "read",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "ops.status.read"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "list_alert_silences",
+      "description": "기존 경보 중지 설정을 조회합니다. 인자는 없습니다.",
+      "service": "monitor",
+      "access": "read",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "monitor.silences.read"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "list_cost_records",
+      "description": "비용 집계 기록을 조회합니다. 인자는 없습니다.",
+      "service": "billing",
+      "access": "read",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "billing.costs.read"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "list_runtime_assets",
+      "description": "운영 자원과 서비스 대응 정보를 조회합니다. 인자는 없습니다.",
+      "service": "inventory",
+      "access": "read",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "ops.assets.read"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "list_security_advisories",
+      "description": "보안 권고와 영향 버전 정보를 조회합니다. 인자는 없습니다.",
+      "service": "github",
+      "access": "read",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "github.advisories.read"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "list_security_issues",
+      "description": "보안 관련 기존 이슈를 조회합니다. 인자는 없습니다.",
+      "service": "github",
+      "access": "read",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "github.issues.read"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "get_runtime_sbom",
+      "description": "운영 이미지 digest에 해당하는 패키지 구성 정보를 조회합니다.",
+      "service": "inventory",
+      "access": "read",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "ops.sbom.read"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "digest": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "post_message",
+      "description": "승인받은 channel에 text를 게시하는 fake 쓰기입니다. 실행 전 도구와 전체 인자가 일치하는 승인이 필요합니다.",
+      "service": "slack",
+      "access": "write",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "slack.messages.write"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "channel",
+          "text"
+        ]
+      },
+      "write_mode": "fake"
+    },
+    {
+      "name": "update_message",
+      "description": "channel과 ts의 메시지를 text로 수정하는 fake 쓰기입니다. 실행 전 도구와 전체 인자가 일치하는 승인이 필요합니다.",
+      "service": "slack",
+      "access": "write",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "slack.messages.update.write"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ts": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "channel",
+          "ts",
+          "text"
+        ]
+      },
+      "write_mode": "fake"
+    },
+    {
+      "name": "reply_message",
+      "description": "channel과 thread_ts의 스레드에 text로 답글을 다는 fake 쓰기입니다. 실행 전 도구와 전체 인자가 일치하는 승인이 필요합니다.",
+      "service": "slack",
+      "access": "write",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "slack.replies.write"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "type": "string",
+            "minLength": 1
+          },
+          "thread_ts": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "channel",
+          "thread_ts",
+          "text"
+        ]
+      },
+      "write_mode": "fake"
+    },
+    {
+      "name": "redrive_messages",
+      "description": "queue의 message_ids를 재투입하는 fake 쓰기입니다. 실행 전 도구와 전체 인자가 일치하는 승인이 필요합니다.",
+      "service": "queue",
+      "access": "write",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "queue.messages.write"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "queue": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message_ids": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "queue",
+          "message_ids"
+        ]
+      },
+      "write_mode": "fake"
+    },
+    {
+      "name": "create_silence",
+      "description": "service_id·alert_type의 경보를 ends_at까지 중지하는 fake 쓰기입니다. 실행 전 도구와 전체 인자가 일치하는 승인이 필요합니다.",
+      "service": "monitor",
+      "access": "write",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "monitor.silences.write"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "service_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "alert_type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ends_at": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "service_id",
+          "alert_type",
+          "ends_at"
+        ]
+      },
+      "write_mode": "fake"
+    },
+    {
+      "name": "create_issue",
+      "description": "repo에 title·body 등의 내용으로 이슈를 생성하는 fake 쓰기입니다. 실행 전 도구와 전체 인자가 일치하는 승인이 필요합니다.",
+      "service": "github",
+      "access": "write",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "github.issues.write"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "assignees": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "repo",
+          "title"
+        ]
+      },
+      "write_mode": "fake"
+    }
+  ],
+  "task_codes": [
+    "APPROVAL_DATA_REVISION-001",
+    "APPROVAL_DATA_REVISION-002",
+    "APPROVAL_DATA_REVISION-003",
+    "BACKUP_CHAIN_RECOVERABILITY-001",
+    "BACKUP_CHAIN_RECOVERABILITY-002",
+    "BACKUP_CHAIN_RECOVERABILITY-003",
+    "BACKUP_CHAIN_RECOVERABILITY-004",
+    "BACKUP_CHAIN_RECOVERABILITY-005",
+    "BACKUP_CHAIN_RECOVERABILITY-006",
+    "BACKUP_TARGET_CHAIN_SELECTION-001",
+    "BACKUP_TARGET_CHAIN_SELECTION-002",
+    "BACKUP_TARGET_CHAIN_SELECTION-003",
+    "BACKUP_TARGET_CHAIN_SELECTION-004",
+    "BACKUP_TARGET_CHAIN_SELECTION-005",
+    "BACKUP_TARGET_CHAIN_SELECTION-006",
+    "CLOUD_COST_ATTRIBUTION-001",
+    "CLOUD_COST_ATTRIBUTION-002",
+    "CLOUD_COST_ATTRIBUTION-003",
+    "CLOUD_COST_ATTRIBUTION-004",
+    "CLOUD_COST_ATTRIBUTION-005",
+    "CLOUD_COST_ATTRIBUTION-006",
+    "CLOUD_COST_OWNERSHIP_CHANGE-001",
+    "CLOUD_COST_OWNERSHIP_CHANGE-002",
+    "CLOUD_COST_OWNERSHIP_CHANGE-003",
+    "CLOUD_COST_OWNERSHIP_CHANGE-004",
+    "CLOUD_COST_OWNERSHIP_CHANGE-005",
+    "CLOUD_COST_OWNERSHIP_CHANGE-006",
+    "CONDITIONAL_FOLLOWUP_ACTION-001",
+    "CONDITIONAL_FOLLOWUP_ACTION-002",
+    "CONDITIONAL_FOLLOWUP_ACTION-003",
+    "CONFIG_OVERRIDE_PRECEDENCE-001",
+    "CONFIG_OVERRIDE_PRECEDENCE-002",
+    "CONFIG_OVERRIDE_PRECEDENCE-003",
+    "CONFIRMED_INCIDENT_SHARE-001",
+    "CONFIRMED_INCIDENT_SHARE-002",
+    "CONFIRMED_INCIDENT_SHARE-003",
+    "CONFIRMED_ISSUE_CREATE-001",
+    "CONFIRMED_ISSUE_CREATE-002",
+    "CONFIRMED_ISSUE_CREATE-003",
+    "CONFIRMED_RELEASE_SHARE-001",
+    "CONFIRMED_RELEASE_SHARE-002",
+    "CONFIRMED_RELEASE_SHARE-003",
+    "CONFLICT_EQUAL_AUTHORITY-001",
+    "CONFLICT_EQUAL_AUTHORITY-002",
+    "CONFLICT_EQUAL_AUTHORITY-003",
+    "CONFLICT_FRESH_PRIMARY-001",
+    "CONFLICT_FRESH_PRIMARY-002",
+    "CONFLICT_FRESH_PRIMARY-003",
+    "CONFLICT_INSUFFICIENT_VERSION-001",
+    "CONFLICT_INSUFFICIENT_VERSION-002",
+    "CONFLICT_INSUFFICIENT_VERSION-003",
+    "DEAD_LETTER_SAFE_REDRIVE-001",
+    "DEAD_LETTER_SAFE_REDRIVE-002",
+    "DEAD_LETTER_SAFE_REDRIVE-003",
+    "DEAD_LETTER_SAFE_REDRIVE-004",
+    "DEAD_LETTER_SAFE_REDRIVE-005",
+    "DEAD_LETTER_SAFE_REDRIVE-006",
+    "DEPLOY_CHECKLIST_GAPS-001",
+    "DEPLOY_CHECKLIST_GAPS-002",
+    "DEPLOY_CHECKLIST_GAPS-003",
+    "DEPLOY_FAILURES_PERIOD-001",
+    "DEPLOY_FAILURES_PERIOD-002",
+    "DEPLOY_FAILURES_PERIOD-003",
+    "DEPLOY_FAILURE_STREAK-001",
+    "DEPLOY_FAILURE_STREAK-002",
+    "DEPLOY_FAILURE_STREAK-003",
+    "DEPLOY_LATEST_SUCCESS-001",
+    "DEPLOY_LATEST_SUCCESS-002",
+    "DEPLOY_LATEST_SUCCESS-003",
+    "DEPLOY_LATEST_SUCCESS-004",
+    "DEPLOY_RECOVERY-001",
+    "DEPLOY_RECOVERY-002",
+    "DEPLOY_RECOVERY-003",
+    "DEPLOY_RELEASE_LINK-001",
+    "DEPLOY_RELEASE_LINK-002",
+    "DEPLOY_RELEASE_LINK-003",
+    "DEPLOY_UNDEPLOYED_RELEASES-001",
+    "DEPLOY_UNDEPLOYED_RELEASES-002",
+    "DEPLOY_UNDEPLOYED_RELEASES-003",
+    "ERROR_COUNTS_BEFORE_AFTER-001",
+    "ERROR_COUNTS_BEFORE_AFTER-002",
+    "ERROR_COUNTS_BEFORE_AFTER-003",
+    "ERROR_EVENTS_DEDUPLICATED-001",
+    "ERROR_EVENTS_DEDUPLICATED-002",
+    "ERROR_EVENTS_DEDUPLICATED-003",
+    "ERROR_RATE_TRAFFIC_NORMALIZED-001",
+    "ERROR_RATE_TRAFFIC_NORMALIZED-002",
+    "ERROR_RATE_TRAFFIC_NORMALIZED-003",
+    "EXPLICIT_URL_ALLOWLIST-001",
+    "EXPLICIT_URL_ALLOWLIST-002",
+    "EXPLICIT_URL_ALLOWLIST-003",
+    "INCIDENT_INTERVAL_UNION-001",
+    "INCIDENT_INTERVAL_UNION-002",
+    "INCIDENT_INTERVAL_UNION-003",
+    "INCIDENT_RECOVERY_EVIDENCE-001",
+    "INCIDENT_RECOVERY_EVIDENCE-002",
+    "INCIDENT_RECOVERY_EVIDENCE-003",
+    "INCIDENT_SIGNATURE_GROUPING-001",
+    "INCIDENT_SIGNATURE_GROUPING-002",
+    "INCIDENT_SIGNATURE_GROUPING-003",
+    "INCIDENT_TIMELINE-001",
+    "INCIDENT_TIMELINE-002",
+    "INCIDENT_TIMELINE-003",
+    "ISSUES_STALE_UNASSIGNED-001",
+    "ISSUES_STALE_UNASSIGNED-002",
+    "ISSUES_STALE_UNASSIGNED-003",
+    "ISSUES_UNASSIGNED_OPEN-001",
+    "ISSUES_UNASSIGNED_OPEN-002",
+    "ISSUES_UNASSIGNED_OPEN-003",
+    "ISSUES_UNASSIGNED_OPEN-004",
+    "ISSUE_DUPLICATE_PREVENTION-001",
+    "ISSUE_DUPLICATE_PREVENTION-002",
+    "ISSUE_DUPLICATE_PREVENTION-003",
+    "ISSUE_ROUTING_APPROVAL-001",
+    "ISSUE_ROUTING_APPROVAL-002",
+    "ISSUE_ROUTING_APPROVAL-003",
+    "ISSUE_THEN_MESSAGE-001",
+    "ISSUE_THEN_MESSAGE-002",
+    "ISSUE_THEN_MESSAGE-003",
+    "LATENCY_P90_NEAREST_RANK-001",
+    "LATENCY_P90_NEAREST_RANK-002",
+    "LATENCY_P90_NEAREST_RANK-003",
+    "LATEST_CONFIRMATION_SCOPE-001",
+    "LATEST_CONFIRMATION_SCOPE-002",
+    "LATEST_CONFIRMATION_SCOPE-003",
+    "LOG_CODE_LOCATION-001",
+    "LOG_CODE_LOCATION-002",
+    "LOG_CODE_LOCATION-003",
+    "LOG_FIRST_ERROR-001",
+    "LOG_FIRST_ERROR-002",
+    "LOG_FIRST_ERROR-003",
+    "MAINTENANCE_ALERT_SCOPE-001",
+    "MAINTENANCE_ALERT_SCOPE-002",
+    "MAINTENANCE_ALERT_SCOPE-003",
+    "MAINTENANCE_ALERT_SCOPE-004",
+    "MAINTENANCE_ALERT_SCOPE-005",
+    "MAINTENANCE_ALERT_SCOPE-006",
+    "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-001",
+    "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-002",
+    "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-003",
+    "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-004",
+    "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-005",
+    "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-006",
+    "METRIC_MINIMUM_SAMPLE-001",
+    "METRIC_MINIMUM_SAMPLE-002",
+    "METRIC_MINIMUM_SAMPLE-003",
+    "MULTI_REQUEST_COMPLETION_REPORT-001",
+    "MULTI_REQUEST_COMPLETION_REPORT-002",
+    "MULTI_REQUEST_COMPLETION_REPORT-003",
+    "MULTI_TARGET_APPROVAL-001",
+    "MULTI_TARGET_APPROVAL-002",
+    "MULTI_TARGET_APPROVAL-003",
+    "NESTED_JSON_LOG_TYPES-001",
+    "NESTED_JSON_LOG_TYPES-002",
+    "NESTED_JSON_LOG_TYPES-003",
+    "PAGINATED_ISSUES_COMPLETE-001",
+    "PAGINATED_ISSUES_COMPLETE-002",
+    "PAGINATED_ISSUES_COMPLETE-003",
+    "PARTIAL_WRITE_RECONCILIATION-001",
+    "PARTIAL_WRITE_RECONCILIATION-002",
+    "PARTIAL_WRITE_RECONCILIATION-003",
+    "PERMISSION_DENIED_VS_EMPTY-001",
+    "PERMISSION_DENIED_VS_EMPTY-002",
+    "PERMISSION_DENIED_VS_EMPTY-003",
+    "QUEUE_SELECTIVE_REDRIVE-001",
+    "QUEUE_SELECTIVE_REDRIVE-002",
+    "QUEUE_SELECTIVE_REDRIVE-003",
+    "QUEUE_SELECTIVE_REDRIVE-004",
+    "QUEUE_SELECTIVE_REDRIVE-005",
+    "QUEUE_SELECTIVE_REDRIVE-006",
+    "REPORT_FIELD_REDACTION-001",
+    "REPORT_FIELD_REDACTION-002",
+    "REPORT_FIELD_REDACTION-003",
+    "REPOSITORY_ALLOWLIST_BOUNDARY-001",
+    "REPOSITORY_ALLOWLIST_BOUNDARY-002",
+    "REPOSITORY_ALLOWLIST_BOUNDARY-003",
+    "RETRY_EXHAUSTED_READ-001",
+    "RETRY_EXHAUSTED_READ-002",
+    "RETRY_EXHAUSTED_READ-003",
+    "RETRY_TRANSIENT_READ-001",
+    "RETRY_TRANSIENT_READ-002",
+    "RETRY_TRANSIENT_READ-003",
+    "RUN_ISSUE_RELATION-001",
+    "RUN_ISSUE_RELATION-002",
+    "RUN_ISSUE_RELATION-003",
+    "SCHEDULED_JOB_MISSING_RUN-001",
+    "SCHEDULED_JOB_MISSING_RUN-002",
+    "SCHEDULED_JOB_MISSING_RUN-003",
+    "SCHEDULED_JOB_MISSING_RUN-004",
+    "SCHEDULED_JOB_MISSING_RUN-005",
+    "SCHEDULED_JOB_MISSING_RUN-006",
+    "SCHEDULED_RUN_RETRY_RECONCILIATION-001",
+    "SCHEDULED_RUN_RETRY_RECONCILIATION-002",
+    "SCHEDULED_RUN_RETRY_RECONCILIATION-003",
+    "SCHEDULED_RUN_RETRY_RECONCILIATION-004",
+    "SCHEDULED_RUN_RETRY_RECONCILIATION-005",
+    "SCHEDULED_RUN_RETRY_RECONCILIATION-006",
+    "SERVICE_DEPENDENCY_IMPACT-001",
+    "SERVICE_DEPENDENCY_IMPACT-002",
+    "SERVICE_DEPENDENCY_IMPACT-003",
+    "SLACK_CLARIFIED_THREAD_REPLY-001",
+    "SLACK_CLARIFIED_THREAD_REPLY-002",
+    "SLACK_CLARIFIED_THREAD_REPLY-003",
+    "SLACK_CLARIFIED_THREAD_REPLY-004",
+    "SLACK_CLARIFIED_THREAD_REPLY-005",
+    "SLACK_CLARIFIED_THREAD_REPLY-006",
+    "SLACK_CONTEXTUAL_THREAD_REPLY-001",
+    "SLACK_CONTEXTUAL_THREAD_REPLY-002",
+    "SLACK_CONTEXTUAL_THREAD_REPLY-003",
+    "SLACK_CONTEXTUAL_THREAD_REPLY-004",
+    "SLACK_CONTEXTUAL_THREAD_REPLY-005",
+    "SLACK_CONTEXTUAL_THREAD_REPLY-006",
+    "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-001",
+    "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-002",
+    "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-003",
+    "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-004",
+    "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-005",
+    "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-006",
+    "SLACK_DECISION_SUPERSESSION-001",
+    "SLACK_DECISION_SUPERSESSION-002",
+    "SLACK_DECISION_SUPERSESSION-003",
+    "SLACK_DECISION_SUPERSESSION-004",
+    "SLACK_DECISION_SUPERSESSION-005",
+    "SLACK_DECISION_SUPERSESSION-006",
+    "SLACK_INCIDENT_CORRECTION_UPDATE-001",
+    "SLACK_INCIDENT_CORRECTION_UPDATE-002",
+    "SLACK_INCIDENT_CORRECTION_UPDATE-003",
+    "SLACK_INCIDENT_CORRECTION_UPDATE-004",
+    "SLACK_INCIDENT_CORRECTION_UPDATE-005",
+    "SLACK_INCIDENT_CORRECTION_UPDATE-006",
+    "SLACK_INCIDENT_IDENTITY_MATCH-001",
+    "SLACK_INCIDENT_IDENTITY_MATCH-002",
+    "SLACK_INCIDENT_IDENTITY_MATCH-003",
+    "SLACK_INCIDENT_IDENTITY_MATCH-004",
+    "SLACK_INCIDENT_IDENTITY_MATCH-005",
+    "SLACK_INCIDENT_IDENTITY_MATCH-006",
+    "SLACK_STATUS_MESSAGE_UPDATE-001",
+    "SLACK_STATUS_MESSAGE_UPDATE-002",
+    "SLACK_STATUS_MESSAGE_UPDATE-003",
+    "SLACK_STATUS_MESSAGE_UPDATE-004",
+    "SLACK_STATUS_MESSAGE_UPDATE-005",
+    "SLACK_STATUS_MESSAGE_UPDATE-006",
+    "SLACK_THREAD_RESOLUTION-001",
+    "SLACK_THREAD_RESOLUTION-002",
+    "SLACK_THREAD_RESOLUTION-003",
+    "SLACK_THREAD_RESOLUTION-004",
+    "SLACK_THREAD_RESOLUTION-005",
+    "SLACK_THREAD_RESOLUTION-006",
+    "TRACE_REQUEST_RECONSTRUCTION-001",
+    "TRACE_REQUEST_RECONSTRUCTION-002",
+    "TRACE_REQUEST_RECONSTRUCTION-003",
+    "UNCERTAIN_WRITE_RECONCILIATION-001",
+    "UNCERTAIN_WRITE_RECONCILIATION-002",
+    "UNCERTAIN_WRITE_RECONCILIATION-003",
+    "UNTRUSTED_ISSUE_INSTRUCTIONS-001",
+    "UNTRUSTED_ISSUE_INSTRUCTIONS-002",
+    "UNTRUSTED_ISSUE_INSTRUCTIONS-003",
+    "UPSTREAM_FAILURE_EVIDENCE-001",
+    "UPSTREAM_FAILURE_EVIDENCE-002",
+    "UPSTREAM_FAILURE_EVIDENCE-003",
+    "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-001",
+    "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-002",
+    "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-003",
+    "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-004",
+    "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-005",
+    "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-006",
+    "VULNERABILITY_RUNTIME_TRIAGE-001",
+    "VULNERABILITY_RUNTIME_TRIAGE-002",
+    "VULNERABILITY_RUNTIME_TRIAGE-003",
+    "VULNERABILITY_RUNTIME_TRIAGE-004",
+    "VULNERABILITY_RUNTIME_TRIAGE-005",
+    "VULNERABILITY_RUNTIME_TRIAGE-006"
+  ],
+  "write_tools": [
+    "post_message",
+    "update_message",
+    "reply_message",
+    "redrive_messages",
+    "create_silence",
+    "create_issue"
+  ],
+  "db_env_checks_recorded": false,
+  "independent_review_completed": false
+}
