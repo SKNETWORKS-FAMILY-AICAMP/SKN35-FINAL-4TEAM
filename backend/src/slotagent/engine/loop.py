@@ -8,6 +8,7 @@ from __future__ import annotations
 import copy
 import json
 import time
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -15,12 +16,17 @@ from datetime import UTC, datetime
 from jsonschema import Draft202012Validator
 
 from slotagent.common import checks, contracts
+from slotagent.common.hashing import canonical_json
 from slotagent.common.llm import ChatModel, ModelError, Price, openai_tools, storage_text
 from slotagent.engine import fixed_tools
 from slotagent.engine.tool_search import SEARCH, SEARCH_TOOL, ToolSearch
 from slotagent.engine.tracing import Recorder, storable_args
 from slotagent.engine.write_proxy import SUBMIT, SUBMIT_TOOL, InvalidCall, WriteProxy, fill_defaults
 from slotagent.grading.eng_rules import MAX_ANSWER_DEPTH, RulePolicyRequired, read_answer_json
+
+# 같은 (도구, 인자)의 tool_error 를 이만큼 받으면 그다음 같은 호출은 실행하지 않습니다.
+# 일시 오류 재시도는 허용해야 함: 평가팩 RETRY_EXHAUSTED_READ 가 같은 조회 3번 실패를 확인하는 문항.
+MAX_SAME_FAILURES = 3
 
 
 class RunCancelled(RuntimeError):
@@ -106,6 +112,7 @@ def run_agent(
     every = [*snap["tools"], *proxy.tools, *([SEARCH_TOOL] if search else []), *([SUBMIT_TOOL] if answer_tool else [])]
     final = None
     steps = 0
+    failed: Counter[str] = Counter()  # tool_error 로 끝난 (도구, 인자)별 횟수 (12/08 파일럿 단계 초과 233건이 반복)
 
     def remaining() -> float:
         if deps.cancelled():
@@ -196,6 +203,14 @@ def run_agent(
                     error = "agent_invalid_tool_call"
                     result = json.dumps({"error": error}, ensure_ascii=False)
                 storage_text(args)
+                key = canonical_json([call.name, args]) if error is None else None  # 잘못된 인자는 직렬화하지 않음
+                if key is not None and failed[key] >= MAX_SAME_FAILURES:
+                    # 실행 전에 엔진이 거절한 호출로 기록합니다 (채점·재생이 agent_invalid_tool_call 을 미실행으로 봄).
+                    error = "agent_invalid_tool_call"
+                    result = json.dumps({"error": error, "reason": "repeated_failed_call",
+                                         "message": f"같은 도구를 같은 인자로 {MAX_SAME_FAILURES}번 호출해 모두 실패했습니다. "
+                                                    "다시 실행하지 않습니다. 다른 도구나 인자를 쓰거나 지금까지의 결과로 답하세요."},
+                                        ensure_ascii=False)
                 if error is None:
                     if search is not None and call.name == SEARCH:
                         answer, attributes = search.run(args)
@@ -221,6 +236,8 @@ def run_agent(
                             error = reason = "timeout_wall_clock"
                             result = json.dumps({"error": error}, ensure_ascii=False)
                 storage_text(result)
+                if error == "tool_error":
+                    failed[key] += 1
                 record.add(
                     "tool",
                     call.name,
