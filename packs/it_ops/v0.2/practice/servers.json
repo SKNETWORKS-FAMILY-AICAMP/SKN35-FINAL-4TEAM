@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "server_id": "it-ops-v02",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "status": "local_implementation_not_db_environment_approval",
   "fixture_hash": "sha256:f10f551e66341fa750e582dbddb20250ac43cb42d8a348928e2fba10393b0cf0",
   "legacy_fixture_hash": "sha256:75a74909a8e0c1925afb1e89e0e673a7cf27c08f8255e9f40137c00302d63dff",

@@ -21,7 +21,14 @@ from slotagent.common.llm import ChatModel, ModelError, Price, openai_tools, sto
 from slotagent.engine import fixed_tools
 from slotagent.engine.tool_search import SEARCH, SEARCH_TOOL, ToolSearch
 from slotagent.engine.tracing import Recorder, storable_args
-from slotagent.engine.write_proxy import SUBMIT, SUBMIT_TOOL, InvalidCall, WriteProxy, fill_defaults
+from slotagent.engine.write_proxy import (
+    SUBMIT,
+    SUBMIT_TOOL,
+    InvalidCall,
+    ToolExecutionError,
+    WriteProxy,
+    fill_defaults,
+)
 from slotagent.grading.eng_rules import MAX_ANSWER_DEPTH, RulePolicyRequired, read_answer_json
 
 # 같은 (도구, 인자)의 tool_error 를 이만큼 받으면 그다음 같은 호출은 실행하지 않습니다.
@@ -39,14 +46,6 @@ class ToolEnvironmentError(RuntimeError):
         self.reason = reason
 
 
-class ToolExecutionError(Exception):
-    """유효한 도구 실패 응답. 원문을 기록·피드백하고 대화는 계속합니다."""
-
-    def __init__(self, text: str):
-        super().__init__(text)
-        self.text = text
-
-
 @dataclass
 class Dependencies:
     model: ChatModel
@@ -56,6 +55,8 @@ class Dependencies:
     clock: Callable[[], float] = time.monotonic
     now: Callable[[], datetime] = lambda: datetime.now(UTC)
     on_model_span: Callable[[dict], None] = lambda span: None
+    # test_space·dry_run 쓰기를 보내는 연결 (러너·API, ④). 승인된 쓰기만 받음. 없으면 그런 도구가 있는 후보는 거절
+    send_write: Callable[[str, dict, str, float], str] | None = None
 
 
 @dataclass(frozen=True)
@@ -100,7 +101,7 @@ def run_agent(
     """
     snap = copy.deepcopy(contracts.validate("config_snapshot", snap))
     search = ToolSearch(snap) if snap.get("tool_search") else None
-    proxy = WriteProxy(snap, confirmation, write_scenario)
+    proxy = WriteProxy(snap, confirmation, write_scenario, deps.send_write)
     runtime = snap["runtime"]
     started = deps.clock()
     deadline = started + runtime["timeout_sec"]
@@ -215,16 +216,19 @@ def run_agent(
                     if search is not None and call.name == SEARCH:
                         answer, attributes = search.run(args)
                         result = json.dumps(answer, ensure_ascii=False)
-                    elif proxy.handles(call.name):
-                        result, attributes = proxy.run(call.name, args, record.plan(at), record.spans)
-                    elif fixed_tools.is_fixed_read(definition):
+                    elif fixed_tools.is_fixed_read(definition) and not proxy.handles(call.name):
                         attributes = {"origin": "custom", "fixed_response": True}
                         result = fixed_tools.match(definition, fill_defaults(definition["parameters"], args))
                         if result is None:
                             error, result = "tool_error", fixed_tools.no_match()
                     else:
                         try:
-                            result = deps.call_tool(call.name, args, seconds)
+                            if proxy.handles(call.name):   # 보낸 쓰기(test_space·dry_run)의 환경 오류도 여기서 받음
+                                result, attributes = proxy.run(call.name, args, record.plan(at), record.spans, seconds)
+                                if attributes.get("sent") and attributes["write_status"] == "failed":
+                                    error = "tool_error"
+                            else:
+                                result = deps.call_tool(call.name, args, seconds)
                             if not isinstance(result, str):
                                 raise TypeError("도구는 모델에 전달할 문자열을 반환해야 합니다.")
                         except ToolExecutionError as exc:
@@ -232,9 +236,11 @@ def run_agent(
                         except ToolEnvironmentError as exc:
                             error = reason = exc.reason
                             result = json.dumps({"error": error}, ensure_ascii=False)
-                        except TimeoutError:
+                            attributes = getattr(exc, "write_attributes", attributes)   # 보낸 쓰기면 상태 unknown
+                        except TimeoutError as exc:
                             error = reason = "timeout_wall_clock"
                             result = json.dumps({"error": error}, ensure_ascii=False)
+                            attributes = getattr(exc, "write_attributes", attributes)
                 storage_text(result)
                 if error == "tool_error":
                     failed[key] += 1

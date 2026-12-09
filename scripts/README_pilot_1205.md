@@ -5,6 +5,20 @@
 모든 명령은 **backend 폴더**에서 PowerShell 로 실행합니다. 상태 파일(`pilot_state_1205.json`, `gate_state.json`)과
 결과 파일은 명령을 실행한 폴더에 생기니(잃어도 같은 이름·명세의 에이전트와 같은 키의 실험을 다시 찾아 씀) 실행할 폴더를 정해 두고 바꾸지 마세요(저장소 밖 폴더 권장, `PILOT_STATE`·`GATE_STATE` 로 경로 지정 가능).
 
+## Docker 로 돌리기 (12/09, 선택)
+
+워커·스크립트를 이미지(`backend/Dockerfile`, compose `worker` 프로필)로 돌릴 수 있습니다. 아래 명령은 **루트**에서 실행하고,
+`uv run python ../scripts/X.py` 대신 `docker compose run --rm worker python /app/scripts/X.py` 를 씁니다.
+상태 파일·`pilot_servers_1205.json` 은 `SLOTAGENT_WORK_DIR`(기본 `../final_test/slotagent_work`) = 컨테이너 `/work` 에 생깁니다.
+코드를 고치면 `build` 를 다시 해야 반영됩니다. 실행 기록에 워커 이미지 digest 도 남깁니다.
+
+```powershell
+docker compose --profile worker build worker
+docker compose run --rm worker python /app/scripts/run_pilot_1205.py check
+docker compose --profile worker up -d --scale worker=2      # 워커 (기본 명령 = --stdio /work/pilot_servers_1205.json --grade --stats)
+```
+워커는 호스트 Docker 소켓으로 연습 서버를 옆 컨테이너로 띄웁니다(호스트 Docker 전체 권한). 다른 DB 를 쓰려면 compose 의 `DATABASE_URL` 을 바꿉니다.
+
 ## 0. 시작 전 (한 번)
 
 | 할 일 | 확인 |
@@ -69,6 +83,20 @@ uv run python ../scripts/run_model_gates.py report --stage gate --out gates_1205
 제출 누락(`graded.submission_missing`), 판정기 형식 오류율, 2회 반복 일치율을 봅니다. 횟수는 최종 유효 풀이 기준입니다.
 반복 일치율은 성공률이 아닙니다(둘 다 실패해도 일치).
 관문을 통과하지 못한 모델은 본 실험에서 빼고 report 에 사유를 적습니다. 가격 시드가 없는 모델은 거절됩니다.
+
+**S′(SP, 보조 비교, 12/09)**: dev 진단으로 만든 S 개선안을 모델 하나에만 넣습니다. 재관문 `create` 에 두 옵션을 더하면 그 모델은
+관문 A·S·SP(dev 연기 확인, 그 모델 예산은 1.5배로), held 는 본 실험 A·S 와 **따로** A 대 SP 실험(`held_sp_id`)으로 만들어집니다(SP 를 본 실험에 넣으면 Holm 묶음이 커져 그 모델만 A 대 S 기준이 달라짐). 다른 모델은 A·S 그대로.
+```powershell
+uv run python ../scripts/make_s_prime_1209.py <experiment_2_readonly.json> --out <폴더>    # dev 문항만 읽음, held 섞이면 멈춤
+uv run python ../scripts/run_model_gates.py create --round 2 --model ... --s-prime <폴더>/s_prime_1209.json --s-prime-model gpt-5.4-mini
+```
+SP 는 S 와 `search.always_loaded`(S 도구 이름)만 달라야 등록됩니다. 등록 뒤에는 상태 파일의 후보 ID 를 쓰므로 S′ 파일을 바꿔도 반영되지 않습니다(파일 sha256 은 상태 파일 `s_prime_sha256`).
+사전 등록에는 SP 대 S 를 **탐색적 보조 비교**(그 모델 하나, dev 에서 진단해 만든 후보)로 적습니다.
+
+**프롬프트 자리·E3 (메인 모델 1종, 기획서 7.1)**: `create` 에 `--prompt <지시문 파일> --main-model gpt-5.4-mini` 를 더하면
+그 모델에 P(프롬프트)·A2(A 와 같은 명세) 를 등록하고 관문 A 대 P(dev, `prompt_gate_id`)를 따로 만듭니다. `held` 는 그 모델에
+Tool 비교 + A 대 P(`held_prompt_id`) + A 대 A2(`held_e3_id`) 를 만들고, `run --stage held` 가 모두 재검사 뒤 함께 돌립니다.
+지시문 파일은 `practice/instructions.txt` 원문 뒤에 덧붙인 것만 받습니다(② 응답 규칙은 A 와 같게). 파일 sha256 은 상태 파일 `prompt_sha256`.
 
 ## 3. 본 실험 (held) — 사전 등록·평가팩·후보 잠금 뒤에만
 

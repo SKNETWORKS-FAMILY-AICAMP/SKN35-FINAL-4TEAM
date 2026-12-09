@@ -208,7 +208,7 @@ def test_server_error_contract_separates_invalid_unsupported_and_empty_results()
     assert write.is_error and json.loads(write.content[0].text)["error"] == "writes_require_engine_proxy"
     legacy = server.PackData("CONFIG_OVERRIDE_PRECEDENCE-001")
     unsupported = server.call_result(legacy, "get_policy", {})
-    assert not unsupported.is_error
+    assert unsupported.is_error
     assert json.loads(unsupported.content[0].text)["error"] == "unsupported_task_query"
     assert "자료가 없다는 뜻이 아닙니다" in json.loads(unsupported.content[0].text)["message"]
     empty = server.call_result(data, "slack_search", {"query": "no_such_training_message"})

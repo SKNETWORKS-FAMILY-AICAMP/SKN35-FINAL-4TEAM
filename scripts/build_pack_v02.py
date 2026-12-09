@@ -230,7 +230,7 @@ def build():
         {
             "schema_version": 1,
             "server_id": "it-ops-v02",
-            "version": "0.2.3",
+            "version": "0.2.4",
             "status": "local_implementation_not_db_environment_approval",
             "fixture_hash": canonical_hash(public),
             "legacy_fixture_hash": canonical_hash(legacy),

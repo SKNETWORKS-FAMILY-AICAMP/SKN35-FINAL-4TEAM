@@ -121,10 +121,12 @@ def call_result(data, name, arguments):
             content=[types.TextContent(type="text", text=json.dumps(
                 {"ok": False, "error": code, "message": ERROR_MESSAGES[code]}, ensure_ascii=False))],
         )
-    if isinstance(result, dict) and result.get("error") == "unsupported_task_query":
+    # 지원하지 않는 조회는 자료가 아니라 호출 실패 (엔진 tool_error·반복 차단, 실험 2 와 같은 기준). 다른 ok:false 는 데이터.
+    unsupported = isinstance(result, dict) and result.get("error") == "unsupported_task_query"
+    if unsupported:
         result = {**result, "message": ERROR_MESSAGES["unsupported_task_query"]}
     return types.CallToolResult(
-        isError=False,
+        isError=unsupported,
         content=[types.TextContent(type="text", text=json.dumps(result, ensure_ascii=False))],
     )
 

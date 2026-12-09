@@ -50,8 +50,8 @@ class _Script:
         spans = self.trace["spans"]
         external = _external(self.snap)
         self.model_spans = [s for s in spans if s["kind"] == "llm"]
-        self.tool_spans = [s for s in spans if s["kind"] == "tool" and s["name"] in external
-                           and s.get("error") != "agent_invalid_tool_call"]
+        self.tool_spans = [s for s in spans if s["kind"] == "tool" and s.get("error") != "agent_invalid_tool_call"
+                           and (s["name"] in external or s.get("attributes", {}).get("sent"))]   # 보낸 쓰기(test_space·dry_run)
         # span 하나를 만들 때마다 now() 를 한 번 부릅니다. 승인 순서 검사가 원래 시각을 보도록 그대로 돌려줍니다.
         self.times = [datetime.fromisoformat(s["started_at"]) for s in spans]
 
@@ -112,7 +112,8 @@ def replay(snap: dict, task_prompt: str, seed: int, trace: dict, *, prereg: dict
     shortcut: 시계는 멈춰 두므로 모델 호출 사이(도구 호출 밖)에서 난 시간 초과는 재현하지 못하고 어긋남으로 나옵니다.
     """
     script = _Script(trace, snap)
-    deps = Dependencies(script, script.call_tool, clock=lambda: 0.0, now=script.now)
+    deps = Dependencies(script, script.call_tool, clock=lambda: 0.0, now=script.now,
+                        send_write=lambda name, args, _mode, seconds: script.call_tool(name, args, seconds))
     try:
         result = run_agent(snap, task_prompt, seed, deps, prereg=prereg, confirmation=confirmation,
                            write_scenario=write_scenario)
