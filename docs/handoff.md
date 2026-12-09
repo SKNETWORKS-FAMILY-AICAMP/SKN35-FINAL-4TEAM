@@ -1,5 +1,14 @@
 # 작업 인계 기록
 
+## 2026-12-09 · Claude · taemin (P 초안을 새 instructions 기준으로)
+- `D:\final_test\prompt_1209\P_instructions_draft.txt` = 0.2.4 `instructions.txt` 원문(바이트 그대로) + 작업 방식 5줄, sha `1b0b45759cb9…`, `prompt_component` 통과. 예전 파일은 CRLF 였고 원문 내용은 같았음.
+- 새 원문과 겹쳐 뺀 것: 옛 4번(목록 조건·페이지 → 원문의 "다른 대상·환경 섞임"·slack next_cursor 줄과 겹침), 옛 1번의 "추측 금지·보류"(원문 "불명확하면 확인·보류"와 겹침).
+- 남긴 것: 값·도구 먼저 정리, 다른 도구도 확인, 시간대·자정 경계, 일시 불가 재시도 허용, 제출 전 대조. 일시 불가 줄은 새 원문의 "같은 실패 호출 반복 금지"가 RETRY 재시도까지 막을 수 있어서 P 에서 오히려 중요해짐.
+- 2번 줄은 "같은 도구를 다른 인자로 반복하기보다"를 뺌. 원문이 필터를 빼고 같은 도구를 다시 부르라고 권하기 때문.
+- 사전 등록 초안의 P 줄(sha·5줄)을 고침. 남은 것: 사람 확인 뒤 고정.
+- 실험 2 서버 소스 대조: 기록된 결과가 맨 텍스트 `invalid_tool_request`+isError 였는데, 이 형태는 09dd6d6(12/03 14:25) **이전** 소스에만 있음. 09dd6d6 부터는 `{"ok":false,"error":"unsupported_task_query"}`+isError=false. 두 소스 모두 version 이 0.2.1 이고 snapshot `image_digest` 가 null 이라 구분할 수 없었음. 내 PC 의 0.2.1 이미지(12/06 빌드)는 09dd6d6 이후 소스(server.py·servers.json = 09dd6d6, runtime.py = cdbf768)라 실험 2 이미지와 다름. 앞으로 동작이 바뀌면 version 을 올리고 digest 를 고정해야 함.
+- 시작 전 검사: 서버 변경(0.2.4)은 ② 가 검수해 기록, 문항·평가 기준 변경은 ① 또는 별도 검수자가 기록(만든 사람 ≠ 점검한 사람). 이전 기록은 재사용하지 않음.
+
 ## 2026-12-09 · Claude · taemin (연습 서버 0.2.4, ② 허락 받고 ① 수정)
 - `practice/server.py` `call_result`: `unsupported_task_query` 만 `isError=true` 로 돌려줌(메시지 유지). 다른 `ok:false`(`temporary_unavailable`·`permission_denied`·`not_found`·`unmatched_database_filter`)는 지금처럼 데이터로 둠. 근거: 실험 2 에서 지원하지 않는 조회 4,335건이 전부 `invalid_tool_request`+tool_error 로 기록됨. 0.2.3 그대로 쓰면 오류 집계·3회 반복 차단·첫 실패 분류 기준이 실험 2 와 달라짐.
 - version 0.2.3 → 0.2.4 (`servers.json`, `scripts/build_pack_v02.py`). 해시 3개는 그대로. `test_pack_v02.py` 의 단언을 `unsupported.is_error` 로 바꿈(빈 결과·permission_denied 검사는 그대로).
