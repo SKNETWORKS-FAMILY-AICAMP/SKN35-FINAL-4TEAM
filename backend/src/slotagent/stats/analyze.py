@@ -575,7 +575,7 @@ def _exclusions(units: Sequence[tuple], labels: tuple[str, str], unmeasurable: l
 
 
 def _insert_comparison(conn, **row) -> None:
-    # reason_codes·diagnostics (12/10, 0012 마이그레이션): 판정이 있는 success_rate 행만 채우고 2차 지표 행은 빈 배열·NULL
+    # reason_codes·diagnostics (0013 마이그레이션)
     row = {"p_value": None, "regression_rate": None, "verdict": None, "extra_needed": None, "detectable_difference": None,
            "reason_codes": [], "diagnostics": None, **row}
     conn.execute(
