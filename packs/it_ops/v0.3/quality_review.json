@@ -1198,7 +1198,7 @@
   },
   "grader020_integration": {
     "grader_version": "0.2.0",
-    "pack_content_hash": "sha256:e23045854c6057489fbf3b63b2cd8918f8db053d6b9fbb4617a03348d9ca3a5d",
+    "pack_content_hash": "sha256:763143a9eddd2f470037679c7aca3689b652929e55a15c8a4f0ad7e1430cf546",
     "registered_goldens": {
       "checked": 573,
       "mismatched": 0

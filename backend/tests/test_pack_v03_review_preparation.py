@@ -83,7 +83,7 @@ def test_db_binding_requires_matching_content_and_read_only_transaction(monkeypa
             if sql.startswith("SET "):
                 rows = []
             elif sql.startswith("SELECT pack_version_id"):
-                rows = [(3, "it_ops", "it_ops", "v0.3", "draft")]
+                rows = [(3, "it_ops", "it_ops", pack["pack_version"]["version"], "draft")]
             elif sql.startswith("SELECT to_jsonb(t)"):
                 rows = [(t,) for t in templates]
             elif sql.startswith("SELECT to_jsonb(k)"):

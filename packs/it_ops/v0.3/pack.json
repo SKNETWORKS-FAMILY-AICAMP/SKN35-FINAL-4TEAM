@@ -2,7 +2,7 @@
   "pack_version": {
     "domain_code": "it_ops",
     "pack_code": "it_ops",
-    "version": "v0.3",
+    "version": "v0.3-grader020",
     "premises": {
       "timezone": "Asia/Seoul",
       "statements": [

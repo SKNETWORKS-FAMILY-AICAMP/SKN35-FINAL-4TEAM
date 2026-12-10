@@ -76,6 +76,7 @@ def verify_entries(pack, root, entries):
 def refresh_public_summary(pack):
     path = ROOT / "packs/it_ops/v0.3.public.json"
     summary = read(path)
+    summary["pack_version"]["version"] = pack["pack_version"]["version"]
     summary["golden"] = [{"template": g["template"], "kind": g["kind"]} for g in pack["golden"]]
     summary["counts"]["goldens"] = len(pack["golden"])
     summary["counts"]["new_goldens"] = len(pack["golden"]) - len(read(ROOT / "packs/it_ops/v0.2/pack.json")["golden"])
@@ -136,17 +137,11 @@ def apply(root=PACK):
     return pack, previous
 
 
-def registration_pack(pack):
-    result = copy.deepcopy(pack)
-    result["pack_version"]["version"] += "-grader020"
-    return result
-
-
 def register_and_replay(pack, root, output):
     """Append a version; never replace existing packs, trials or validation approvals."""
     from slotagent.common.db import connect
 
-    registered = registration_pack(pack)
+    registered = pack
     with tempfile.TemporaryDirectory(prefix="grader020-", dir=ROOT / "tmp") as directory:
         stage = Path(directory)
         for folder in ("data", "golden"):

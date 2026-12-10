@@ -37,10 +37,9 @@ def test_representative_negatives_are_registered_and_older_cases_preserved():
     assert all(not c["expected"]["success"] for c in manifest["cases"] if c["case"] in {"one_required_label_missing", "wrong_cursor", "missing_next_cursor", "call_after_last_page"})
 
 
-def test_registration_uses_a_distinct_version_and_keeps_local_version():
-    source = {"pack_version": {"version": "v0.3"}}
-    assert integration.registration_pack(source)["pack_version"]["version"] == "v0.3-grader020"
-    assert source["pack_version"]["version"] == "v0.3"
+def test_source_version_matches_registered_revision():
+    pack = integration.read(integration.PACK / "pack.json")
+    assert pack["pack_version"]["version"] == "v0.3-grader020"
 
 
 def test_public_aggregate_has_only_type_and_counts():
