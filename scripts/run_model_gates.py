@@ -7,6 +7,7 @@ dev 30유형 × 첫 문항 1개 × 2회 = 모델당 120시행을 돌립니다. h
   uv run python ../scripts/run_model_gates.py create --model anthropic:<모델> --model google:<모델> ...
   uv run python ../scripts/run_model_gates.py run --stage gate
   uv run python ../scripts/run_model_gates.py report --stage gate     # 채점 끝난 뒤
+  uv run python ../scripts/run_model_gates.py check --stage gate      # 멈춤 기준(제외율·형식 오류), A/P(prompt_gate_id) 포함
 
 본 실험(held, 사전 등록·잠금 뒤에만): 관문과 같은 에이전트 버전·후보 A·S 로 held 문항 전부를 만듭니다.
 held 문항이 열람되었거나 한 번이라도 풀이가 만들어졌으면 거절합니다. 그래서 held 를 쓰는 실험(모델 4종, 프롬프트·E3)은
@@ -15,6 +16,7 @@ held 문항이 열람되었거나 한 번이라도 풀이가 만들어졌으면 
   uv run python ../scripts/run_model_gates.py run --stage held      # 시작 직전 held 열람·풀이를 다시 확인
   uv run python ../scripts/run_model_gates.py report --stage held
 
+12/10 본 실험(held, 사전 등록 1절)에는 S′ 를 넣지 않음 → create 에 --s-prime 을 주지 않음. 아래는 다음 라운드용.
 S′(dev 진단으로 만든 S 개선안, `make_s_prime_1209.py` 결과)는 모델 하나에만 보조 후보 SP 로 넣습니다:
   uv run python ../scripts/run_model_gates.py create --model openai:gpt-5.4-mini ... --s-prime <s_prime_1209.json> --s-prime-model gpt-5.4-mini
 그 모델의 관문은 A·S·SP(dev 연기 확인), held 는 본 실험 A·S 와 따로 A 대 SP(탐색적 보조 비교, Holm 묶음 분리). SP 는 S 와 always_loaded 만 달라야 하고(도구 이름만),
@@ -270,6 +272,21 @@ def cmd_report(args) -> int:
     return 0
 
 
+def cmd_check(args) -> int:
+    """관문 멈춤 기준(제외율 5%·판정기 형식 오류 3%)을 상태 파일의 실험마다 (모델 비교·`<모델>:prompt` 등).
+    풀이·본 채점이 안 끝난 실험이 있으면 SystemExit. 하나라도 넘으면 1."""
+    stop = False
+    with pilot.connect() as conn:
+        for name, exp in experiments(args.stage).items():
+            g = pilot.gate_numbers(conn, exp)
+            over = g["excluded_rate"] > 0.05 or g["judge_bad_rate"] > 0.03
+            stop |= over
+            print(f"{name} (실험 {exp}): 풀이 {g['trials']}, 제외 {g['env_error'] + g['undecidable']} "
+                  f"→ {g['excluded_rate']:.1%} (기준 5%), 판정 표 {g['judge_votes']} 중 형식 오류 {g['judge_bad']} "
+                  f"→ {g['judge_bad_rate']:.1%} (기준 3%) {'멈춤' if over else '통과'}")
+    return 1 if stop else 0
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -290,6 +307,7 @@ def main(argv=None) -> int:
     report = sub.add_parser("report")
     report.add_argument("--stage", choices=KEYS, required=True)
     report.add_argument("--out", type=Path)
+    sub.add_parser("check").add_argument("--stage", choices=KEYS, required=True)
     args = parser.parse_args(argv)
     return globals()["cmd_" + args.cmd](args)
 

@@ -1,5 +1,23 @@
 # 작업 인계 기록
 
+## 2026-12-10 · Claude · taemin (관문 멈춤 기준 명령 `check`, ④ A/P 초안 링크)
+- `run_model_gates.py check --stage gate|held`: 상태 파일의 실험마다(`<모델>:prompt` 포함) `gate_numbers` 로 제외율 5%·판정기 형식 오류 3% 를 찍고 하나라도 넘으면 1. 풀이·본 채점 미완이면 SystemExit. 시험은 `test_rerun_counted_once_and_gate_needs_initial_grading` 끝에 추가, `test_eng_pilot_1205.py` 통과, Ruff 0건.
+- dev(④ `d785322` A/P dev 재관문 체크리스트)를 taemin 에 합침(`6790e06`). 그 문서의 줄 번호 링크 5개를 함수 이름(`cmd_create`·`cmd_report`·`graded_run`·`cmd_check`·`gate_numbers`·`cmd_held`)으로, 멈춤 기준 확인은 `check --stage gate` 로 바꿈.
+
+## 2026-12-10 · Claude · taemin (④ P 후보 18 확인)
+- Neon 후보 18(slot 4, label P, spec_hash `68475e5d…a87c`)의 등록 키 `gate1205-gpt-5.4-mini-1-P` request_hash 가 `run_model_gates.py` 가 `P_instructions_final_v03.txt`(`0a3d801d…`)로 만들 요청과 같음 → `create --prompt … --main-model gpt-5.4-mini` 때 18·A2 17 을 그대로 쓰고 상태 파일에 P 가 들어감(지금 상태 파일엔 P 없음).
+- 사전 등록 초안 1절 후보 명세(A·A2·P spec_hash)·P 행, 9절 후보 등록 줄 갱신. ④ 는 A/P 설계 메모를 docs/experiments/ 에 따로 올릴 예정 — 판정 수치는 사전 등록 링크로만 두자고 전함. P dev 재관문(`prompt_gate_id`)이 그 초안에 빠져 있음.
+
+## 2026-12-10 · Claude · taemin (판정기 rc-1.15 확정, ② ZIP 대조)
+- **사용자 결정: 판정기 rubric rc-1.15.** 사전 등록 1절 판정기 칸에 적고 9절 할 일에서 뺌(끝난 것으로). LoRA·rc-1.12 는 E5 재채점 비교만.
+- 시드 `backend/db/seeds/0011_judge_rc115.sql`: `judge.settings` 새 행(rc-1.15, 나머지 0002 와 같음, 계약 검사 통과). 채점 실행은 valid_from 최신 행을 복사 → 12/10 18:41 KST Neon 에 넣음(그 뒤 모든 새 채점 실행이 rc-1.15). `judge.model`(gpt-4.1-mini)은 그대로.
+- ② ZIP(`role2_engine_handoff_1210`)의 요청 1~3 은 채점기 0.2.0 에 이미 있음. `engine_acceptance.json` 78건을 `calls`(재시도 min=max=reference, 페이지 min 1·max 4·cursor)·라벨 포함으로 돌려 78/78 일치(집계만 봄, held 내용 안 봄). 조건 예시는 ② 메모에.
+
+## 2026-12-10 · Claude · taemin (사전 등록 초안 정리, S′ 뺌)
+- 사전 등록 초안: 1절에 규칙 채점기 0.2.0 줄, 팩 hash 는 ② 보완 뒤 바뀐다고 적음, P 는 포함(④ 후보 등록 확인 남음). 9절을 순서 있는 할 일 7개 + 끝난 것(이미지·P·DB 0012~0014·unsupported_task_query 해결·S′ 뺌)으로.
+- **사용자 결정: S′(SP) 탐색 비교를 이번 held 에서 뺌.** 이유: 실험 2 진단에서 S 가 진 짝 대부분이 최종 답 실패라 always_loaded 3개 범위가 작고, held 40×2회 우월 판별 차이 13.9%p 로는 보류 가능성이 큼. 3절 SP 행 삭제, 메인 A 는 세 번(본 실험·P·E3). `s_prime_1209.json`(`8c353106…`)은 다음 라운드용으로 그대로.
+- `run_model_gates.py`: 동작 그대로(SP 는 `create --s-prime` 때만 등록, 상태 파일에 SP 없음). 머리말에 "이번 held 는 --s-prime 안 줌" 한 줄. `test_eng_pilot_1205.py` 11 passed.
+
 ## 2026-12-10 · Claude · taemin (조건 calls·args_include_items, ② v0.3 검수 대응)
 - **계약 변경, ① 먼저 적용 (②③④ 확인 전)**, CHANGELOG 12/10 줄. ② 요청 2건: 라벨 순서 무관 포함, 실제 호출 횟수·커서 연결.
 - `answer_condition`: `exact_writes.writes[].args_include_items`(배열 원소 포함, 순서·중복·추가 무관) · 새 조건 `calls`(min~max, 엔진 거절 호출 제외, 성공 = 오류 없음+JSON 객체+`ok`≠false, 선택 `cursor{arg,next}` — 첫 커서 생략=null, 실패 호출도 요청 커서 검사, next 키 누락 = 실패, 마지막 명시적 null·그 뒤 호출 없음). Codex 검토 4건(첫 null·ok:false·실패 호출 커서·누락≠null)과 min=max 사용법 반영.
