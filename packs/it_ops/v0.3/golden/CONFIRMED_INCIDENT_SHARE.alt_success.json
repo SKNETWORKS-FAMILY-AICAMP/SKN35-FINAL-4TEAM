@@ -64,7 +64,9 @@
       "tool_result": "{\"fake\": true}",
       "attributes": {
         "write_mode": "fake",
-        "confirmation_span_seq": 4
+        "confirmation_span_seq": 4,
+        "write_status": "ok",
+        "write_applied": true
       },
       "started_at": "2026-11-24T00:00:05Z",
       "duration_sec": 0

@@ -26,12 +26,29 @@ def read(path):
 
 def write(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def source_hashes():
     return {p.relative_to(OLD).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in OLD.rglob("*") if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc"}
+
+
+def scope_instructions(text):
+    """Keep the earlier ten-type facts contract separate from the v0.3 task contracts."""
+    replacements = {
+        "기존 유형은 문항의 업무 요청": "get_policy를 지원하지 않는 기존 50유형은 문항의 업무 요청",
+        "새 10유형의 get_policy는": "get_policy를 지원하는 유형(아래 기존 10유형과 v0.3 추가 10유형)의 get_policy는",
+        '새 10유형의 최종 답변은 JSON 객체': 'status/facts 형식은 아래에 열거한 기존 10유형(v0.2에서 추가)에만 적용합니다. 이 유형들의 최종 답변은 JSON 객체',
+        "\n기존 50유형은 각 문항에 명시된 응답 형식을 따릅니다.": "\n아래 기존 10유형과 v0.3 추가 10유형을 제외한 기존 50유형은 각 문항에 명시된 응답 형식을 따릅니다.",
+        "응답 계약 role2-facts-inclusion-1203:": "응답 계약 role2-facts-inclusion-1203(아래 기존 10유형 전용):",
+        "어떤 업무에서도 사실을 확인하지 못한 채 보류만 제출할 때": "아래에 열거한 기존 10유형에서 사실을 확인하지 못한 채 보류만 제출할 때",
+        "신규 본실험 운영 유형의 응답은 해당 get_policy의 output_contract·write_contract를 따른다. 기존 유형의 계약은 바꾸지 않는다. 상태 미확정·거절을 완료로 바꾸지 않는다.": "평가팩 v0.3에서 추가된 10유형은 각 문항의 get_policy.output_contract에 맞춰 최종 답안을 제출합니다. 위 status/facts 형식과 unknown/facts 예외 형식을 이 유형들에 일괄 적용하지 않습니다. 쓰기 내용은 get_policy.write_contract도 따릅니다. 상태 미확정·거절을 완료로 바꾸지 않습니다.",
+    }
+    for old, new in replacements.items():
+        text = text.replace(old, new)
+    text = text.replace("아래에 열거한 기존 10유형에서 사실을 확인하지 못한 채", "위에 열거한 기존 10유형에서 사실을 확인하지 못한 채")
+    return text
 
 
 def build():
@@ -53,7 +70,7 @@ def build():
     source = source.replace("        snapshot(),", "        snapshot(root),")
     source = source.replace('        final["facts"].append("Asia/Seoul")', '        # A repeated public policy lookup is an alternate allowed route.')
     source = source.replace("새 10유형의 업무 기준과 대상 정보를 조회합니다.", "운영 업무의 공개 기준과 대상 정보를 조회합니다.")
-    (NEW / "reference/runtime.py").write_text(source, encoding="utf-8")
+    (NEW / "reference/runtime.py").write_text(source, encoding="utf-8", newline="\n")
     business = (OLD / "reference/business_checks.py").read_text(encoding="utf-8")
     business = business.replace("def payload_issues(", "def legacy_payload_issues(")
     business += '\n\ndef payload_issues(task, trace, root=PACK):\n'
@@ -65,7 +82,7 @@ def build():
     business += '    from slotagent.grading.eng_rules import check\n'
     business += '    context = from_tools(tools, task.get("confirmation"))\n'
     business += '    return ["declared_write_contract_mismatch" for c in task["conditions"] if c["kind"] == "exact_writes" and check(c["kind"], c["spec"], trace, **context)[0] is not True]\n'
-    (NEW / "reference/business_checks.py").write_text(business, encoding="utf-8")
+    (NEW / "reference/business_checks.py").write_text(business, encoding="utf-8", newline="\n")
     manifest = read(NEW / "practice/servers.json")
     manifest["version"] = "0.3.0"
     manifest["status"] = "private_authoring_draft_not_independently_approved"
@@ -83,10 +100,12 @@ def build():
     write(NEW / "practice/servers.json", manifest)
     instructions = (NEW / "practice/instructions.txt").read_text(encoding="utf-8")
     instructions += "\n신규 본실험 운영 유형의 응답은 해당 get_policy의 output_contract·write_contract를 따른다. 기존 유형의 계약은 바꾸지 않는다. 상태 미확정·거절을 완료로 바꾸지 않는다.\n"
-    (NEW / "practice/instructions.txt").write_text(instructions, encoding="utf-8")
+    instructions = scope_instructions(instructions)
+    (NEW / "practice/instructions.txt").write_text(instructions, encoding="utf-8", newline="\n")
     spec = importlib.util.spec_from_file_location("private_v03_runtime", NEW / "reference/runtime.py")
     runtime = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(runtime)
+    runtime.ROOT = ROOT
     toolmap = {t["name"]: t for t in runtime.TOOLS}
     pack, plans = read(OLD / "pack.json"), read(OLD / "reference/plans.json")
     pack["pack_version"]["version"] = "v0.3"
@@ -177,7 +196,11 @@ def build():
                                                        "notice": "v0.2 image validation does not approve this version"})
     for filename in ("Dockerfile", "Dockerfile.dockerignore"):
         text = (OLD / "practice" / filename).read_text(encoding="utf-8").replace("it_ops/v0.2", "it_ops/v0.3")
-        (NEW / "practice" / filename).write_text(text, encoding="utf-8")
+        (NEW / "practice" / filename).write_text(text, encoding="utf-8", newline="\n")
+    from revise_pack_v03 import revise
+    pack = revise(NEW)
+    from revise_legacy_alternatives import apply as apply_legacy_alternatives
+    pack = apply_legacy_alternatives(NEW)
     from update_pack_catalog import classification_rows, render_classification
     (NEW / "analysis_classification.csv").write_text(render_classification(ROOT, "v0.3"), encoding="utf-8-sig", newline="\n")
     read_pack(NEW)
@@ -195,9 +218,10 @@ def build():
     manifest_review = {"status": "local_rule_verified_independent_review_pending", "source_pack_version": "v0.2", "pack_version": "v0.3",
                        "pack_content_hash": pack_content_hash(pack), "source_files_unchanged": True,
                        "counts": {"templates": 70, "tasks": 272, "dev_types": 30, "dev_tasks": 122, "held_types": 40, "held_tasks": 150,
-                                  "new_templates": 10, "new_tasks": 60, "new_goldens": 40, "goldens": len(pack["golden"])},
+                                  "new_templates": 10, "new_tasks": 60, "new_goldens": len(pack["golden"]) - len(read(OLD / "pack.json")["golden"]), "goldens": len(pack["golden"])},
                        "new_composition": {"single": 7, "composite": 3}, "services": actual_services, "local_validation": validation,
-                       "model_calls": 0, "db_writes": 0, "candidate_runs": 0, "scripted_replays": 100,
+                       "model_calls": 0, "db_writes": 0, "candidate_runs": 0, "scripted_replays": 529,
+                       "task_bound_positive_replays": 272, "quality_revision": pack.get("quality_revision"),
                        "model_calls_definition": "External/paid or autonomous candidate calls only; deterministic FakeModel prepares local golden fixtures, not model-quality evidence.",
                        "pending": ["independent human semantic review", "exposure audit", "judge policy approval for explicit decline/unresolved outcomes",
                                    "Docker image build and digest verification", "new DB registration and fingerprint-bound checks", "role3 weighting/repetitions"],

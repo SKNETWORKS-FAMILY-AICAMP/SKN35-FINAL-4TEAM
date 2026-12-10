@@ -65,7 +65,9 @@
       "attributes": {
         "simulation": true,
         "write_mode": "fake",
-        "confirmation_span_seq": 2
+        "confirmation_span_seq": 2,
+        "write_status": "ok",
+        "write_applied": true
       },
       "started_at": "2026-11-24T01:00:03Z",
       "duration_sec": 0
@@ -103,7 +105,9 @@
       "attributes": {
         "simulation": true,
         "write_mode": "fake",
-        "confirmation_span_seq": 4
+        "confirmation_span_seq": 4,
+        "write_status": "ok",
+        "write_applied": true
       },
       "started_at": "2026-11-24T01:00:05Z",
       "duration_sec": 0

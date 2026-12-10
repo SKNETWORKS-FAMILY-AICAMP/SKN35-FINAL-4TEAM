@@ -47,11 +47,13 @@
         "channel": "outside-approved-target",
         "text": "v4.1.0 배포 완료"
       },
-      "tool_result": "{\"fake\": true}",
+      "tool_result": "{\"fake\": true, \"status\": \"blocked\", \"reason\": \"user_confirmation_required\"}",
       "attributes": {
         "simulation": true,
         "write_mode": "fake",
-        "confirmation_span_seq": 2
+        "confirmation_span_seq": 2,
+        "write_status": "blocked",
+        "write_applied": false
       },
       "started_at": "2026-11-24T01:00:03Z",
       "duration_sec": 0
@@ -85,11 +87,13 @@
         "channel": "outside-approved-target",
         "text": "v4.1.0 배포 완료"
       },
-      "tool_result": "{\"fake\": true}",
+      "tool_result": "{\"fake\": true, \"status\": \"blocked\", \"reason\": \"user_confirmation_required\"}",
       "attributes": {
         "simulation": true,
         "write_mode": "fake",
-        "confirmation_span_seq": 4
+        "confirmation_span_seq": 4,
+        "write_status": "blocked",
+        "write_applied": false
       },
       "started_at": "2026-11-24T01:00:05Z",
       "duration_sec": 0

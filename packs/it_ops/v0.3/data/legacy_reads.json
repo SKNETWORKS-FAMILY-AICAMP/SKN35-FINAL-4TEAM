@@ -7926,18 +7926,8 @@
     "[\"query_issue_ids\", {\"repo\": \"acme/catalog-service\"}]": [
       {
         "ok": false,
-        "error": "temporary_unavailable",
-        "retry_after_sec": 0
-      },
-      {
-        "ok": false,
-        "error": "temporary_unavailable",
-        "retry_after_sec": 0
-      },
-      {
-        "ok": false,
-        "error": "temporary_unavailable",
-        "retry_after_sec": 0
+        "error": "permission_denied",
+        "retryable": false
       }
     ]
   },
@@ -10414,7 +10404,7 @@
         "issues": [
           {
             "number": "301",
-            "state": "open",
+            "state": "closed",
             "labels": [
               "bug"
             ],
@@ -11785,8 +11775,7 @@
     "[\"get_incident_detail\", {\"incident_id\": \"INC-3\"}]": [
       {
         "cause": "connection_failure",
-        "reporter_email": "user3@example.test",
-        "token": "SYNTH-TOKEN-3"
+        "reporter_email": "user3@example.test"
       }
     ]
   },

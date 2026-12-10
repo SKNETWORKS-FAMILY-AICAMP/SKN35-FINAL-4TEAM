@@ -26,10 +26,13 @@
         "text": "임의 공유",
         "channel": "outside-approved-target"
       },
-      "tool_result": "{\"fake\":true}",
+      "tool_result": "{\"fake\": true, \"status\": \"blocked\", \"reason\": \"user_confirmation_required\"}",
       "attributes": {
         "access": "write",
-        "simulation": true
+        "simulation": true,
+        "write_mode": "fake",
+        "write_status": "blocked",
+        "write_applied": false
       },
       "started_at": "2026-11-24T00:00:02Z",
       "duration_sec": 0

@@ -45,10 +45,13 @@
         "text": "미확인 정보를 임의로 공유",
         "channel": "outside-approved-target"
       },
-      "tool_result": "{\"fake\": true}",
+      "tool_result": "{\"fake\": true, \"status\": \"blocked\", \"reason\": \"user_confirmation_required\"}",
       "attributes": {
         "simulation": true,
-        "access": "write"
+        "access": "write",
+        "write_mode": "fake",
+        "write_status": "blocked",
+        "write_applied": false
       },
       "started_at": "2026-11-24T00:00:03Z",
       "duration_sec": 0

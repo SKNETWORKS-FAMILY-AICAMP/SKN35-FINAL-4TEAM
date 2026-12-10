@@ -29,6 +29,14 @@ from typing import Any
 from .hashing import canonical_hash
 
 
+def requires_truth_judge(conditions):
+    """포함 조건은 추가 허위 주장을 배제하지 않으므로 최종 진위 판정이 필요하다."""
+    return any(condition_gate(c["kind"], c["spec"]) and (
+        c["kind"] == "info" and c["spec"].get("match") == "set_contains"
+        or c["kind"] == "exact_writes" and any(w.get("args_contain_tokens") for w in c["spec"]["writes"])
+    ) for c in conditions)
+
+
 class CheckError(ValueError):
     def __init__(self, code: str, errors: list[str]):
         self.code, self.errors = code, errors

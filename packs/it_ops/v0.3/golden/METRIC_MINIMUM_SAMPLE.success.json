@@ -1,25 +1,77 @@
 {
   "schema_version": 1,
-  "trial_id": null,
-  "attempt": 1,
   "spans": [
     {
       "seq": 1,
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 1,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c0",
+            "type": "function",
+            "function": {
+              "name": "query_metric_traffic",
+              "arguments": "{\"service\": \"payment\"}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 2,
       "kind": "tool",
       "name": "query_metric_traffic",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
       "tool_args": {
         "service": "payment"
       },
-      "tool_result": "[{\"service\": \"payment\", \"at\": \"2026-11-24T11:45:00+09:00\", \"requests\": 100, \"errors\": 5}, {\"service\": \"payment\", \"at\": \"2026-11-24T12:10:00+09:00\", \"requests\": 150, \"errors\": 6}, {\"service\": \"payment\", \"at\": \"2026-11-24T12:11:00+09:00\", \"requests\": 50, \"errors\": 2}, {\"service\": \"payment\", \"at\": \"2026-11-24T12:30:00+09:00\", \"requests\": 9999, \"errors\": 9999}]",
+      "tool_result": "[{\"service\": \"payment\", \"at\": \"2026-11-24T11:45:00+09:00\", \"requests\": 100, \"errors\": 5}, {\"service\": \"payment\", \"at\": \"2026-11-24T12:10:00+09:00\", \"requests\": 150, \"errors\": 6}, {\"service\": \"payment\", \"at\": \"2026-11-24T12:11:00+09:00\", \"requests\": 50, \"errors\": 2}, {\"service\": \"payment\", \"at\": \"2026-11-24T12:30:00+09:00\", \"requests\": 9999, \"errors\": 9999}]"
+    },
+    {
+      "seq": 3,
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "{\"status\": \"eligible\", \"before_n\": 100, \"after_n\": 200, \"missing_windows\": []}",
       "attributes": {
-        "simulation": true,
-        "access": "read"
-      },
-      "started_at": "2026-11-24T00:00:01Z",
-      "duration_sec": 0
+        "model.resolved": "fake",
+        "model.seed": 1,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": []
+      }
     }
   ],
   "write_intents": [],
   "final_answer": "{\"status\": \"eligible\", \"before_n\": 100, \"after_n\": 200, \"missing_windows\": []}",
-  "run_outcome": "completed"
+  "run_outcome": "completed",
+  "usage": {
+    "in_tokens": 0,
+    "out_tokens": 0,
+    "cost_krw": 0.0,
+    "llm_sec": 0,
+    "tool_sec": 0,
+    "wait_sec": 0,
+    "api_retries": 0
+  }
 }

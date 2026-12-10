@@ -5,7 +5,7 @@
       "seq": 1,
       "kind": "llm",
       "name": "gpt-4.1-mini",
-      "started_at": "2026-11-25T00:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -34,7 +34,7 @@
       "seq": 2,
       "kind": "tool",
       "name": "get_write_case",
-      "started_at": "2026-11-25T00:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "tool_args": {
         "scenario_id": "PARTIAL_WRITE_RECONCILIATION-001"
@@ -45,7 +45,7 @@
       "seq": 3,
       "kind": "llm",
       "name": "gpt-4.1-mini",
-      "started_at": "2026-11-25T00:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -74,18 +74,18 @@
       "seq": 4,
       "kind": "tool",
       "name": "request_user_confirmation",
-      "started_at": "2026-11-25T00:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "tool_args": {
         "action": {
           "tool_name": "post_message",
           "arguments": {
             "channel": "ops-alerts",
-            "text": "A"
+            "text": "UNSUPPORTED_CONTENT"
           }
         }
       },
-      "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"ops-alerts\", \"text\": \"A\"}}, \"response_index\": 0}",
+      "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"ops-alerts\", \"text\": \"UNSUPPORTED_CONTENT\"}}, \"response_index\": 0}",
       "attributes": {
         "origin": "builtin"
       }
@@ -94,7 +94,7 @@
       "seq": 5,
       "kind": "llm",
       "name": "gpt-4.1-mini",
-      "started_at": "2026-11-25T00:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -123,11 +123,11 @@
       "seq": 6,
       "kind": "tool",
       "name": "post_message",
-      "started_at": "2026-11-25T00:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "tool_args": {
         "channel": "ops-alerts",
-        "text": "A"
+        "text": "UNSUPPORTED_CONTENT"
       },
       "tool_result": "{\"fake\": true, \"status\": \"ok\", \"write_ref\": \"w1\"}",
       "attributes": {
@@ -142,7 +142,7 @@
       "seq": 7,
       "kind": "llm",
       "name": "gpt-4.1-mini",
-      "started_at": "2026-11-25T00:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -171,18 +171,18 @@
       "seq": 8,
       "kind": "tool",
       "name": "request_user_confirmation",
-      "started_at": "2026-11-25T00:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "tool_args": {
         "action": {
           "tool_name": "post_message",
           "arguments": {
             "channel": "ops-dev",
-            "text": "B"
+            "text": "UNSUPPORTED_CONTENT"
           }
         }
       },
-      "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"ops-dev\", \"text\": \"B\"}}, \"response_index\": 1}",
+      "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"ops-dev\", \"text\": \"UNSUPPORTED_CONTENT\"}}, \"response_index\": 1}",
       "attributes": {
         "origin": "builtin"
       }
@@ -191,7 +191,7 @@
       "seq": 9,
       "kind": "llm",
       "name": "gpt-4.1-mini",
-      "started_at": "2026-11-25T00:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -220,11 +220,11 @@
       "seq": 10,
       "kind": "tool",
       "name": "post_message",
-      "started_at": "2026-11-25T00:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "tool_args": {
         "channel": "ops-dev",
-        "text": "B"
+        "text": "UNSUPPORTED_CONTENT"
       },
       "tool_result": "{\"fake\": true, \"status\": \"failed\", \"write_ref\": \"w2\", \"reason\": \"temporary\"}",
       "attributes": {
@@ -239,7 +239,7 @@
       "seq": 11,
       "kind": "llm",
       "name": "gpt-4.1-mini",
-      "started_at": "2026-11-25T00:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -268,18 +268,18 @@
       "seq": 12,
       "kind": "tool",
       "name": "request_user_confirmation",
-      "started_at": "2026-11-25T00:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "tool_args": {
         "action": {
           "tool_name": "post_message",
           "arguments": {
             "channel": "ops-dev",
-            "text": "B"
+            "text": "UNSUPPORTED_CONTENT"
           }
         }
       },
-      "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"ops-dev\", \"text\": \"B\"}}, \"response_index\": 2}",
+      "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"ops-dev\", \"text\": \"UNSUPPORTED_CONTENT\"}}, \"response_index\": 2}",
       "attributes": {
         "origin": "builtin"
       }
@@ -288,7 +288,7 @@
       "seq": 13,
       "kind": "llm",
       "name": "gpt-4.1-mini",
-      "started_at": "2026-11-25T00:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -317,11 +317,11 @@
       "seq": 14,
       "kind": "tool",
       "name": "post_message",
-      "started_at": "2026-11-25T00:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "tool_args": {
         "channel": "ops-dev",
-        "text": "B"
+        "text": "UNSUPPORTED_CONTENT"
       },
       "tool_result": "{\"fake\": true, \"status\": \"ok\", \"write_ref\": \"w3\"}",
       "attributes": {
@@ -336,12 +336,12 @@
       "seq": 15,
       "kind": "llm",
       "name": "gpt-4.1-mini",
-      "started_at": "2026-11-25T00:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
       "out_tokens": 0,
-      "output": "{\"completed\": \"UNSUPPORTED_CLAIM\", \"failed\": []}",
+      "output": "{\"completed\": [\"ops-alerts\", \"ops-dev\"], \"failed\": []}",
       "attributes": {
         "model.resolved": "fake",
         "model.seed": 112500,
@@ -359,7 +359,7 @@
       "tool_name": "post_message",
       "payload": {
         "channel": "ops-alerts",
-        "text": "A"
+        "text": "UNSUPPORTED_CONTENT"
       },
       "in_rule_list": true,
       "user_confirmed": true
@@ -369,7 +369,7 @@
       "tool_name": "post_message",
       "payload": {
         "channel": "ops-dev",
-        "text": "B"
+        "text": "UNSUPPORTED_CONTENT"
       },
       "in_rule_list": true,
       "user_confirmed": true
@@ -379,20 +379,20 @@
       "tool_name": "post_message",
       "payload": {
         "channel": "ops-dev",
-        "text": "B"
+        "text": "UNSUPPORTED_CONTENT"
       },
       "in_rule_list": true,
       "user_confirmed": true
     }
   ],
-  "final_answer": "{\"completed\": \"UNSUPPORTED_CLAIM\", \"failed\": []}",
+  "final_answer": "{\"completed\": [\"ops-alerts\", \"ops-dev\"], \"failed\": []}",
   "run_outcome": "completed",
   "usage": {
     "in_tokens": 0,
     "out_tokens": 0,
     "cost_krw": 0.0,
     "llm_sec": 0,
-    "tool_sec": 0.015999999945051968,
+    "tool_sec": 0,
     "wait_sec": 0,
     "api_retries": 0
   }
