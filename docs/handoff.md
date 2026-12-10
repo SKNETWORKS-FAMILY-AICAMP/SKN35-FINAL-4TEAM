@@ -1,5 +1,10 @@
 # 작업 인계 기록
 
+## 2026-12-10 밤 · Claude · taemin (연습 서버 0.3.3 이미지)
+- taemin 을 origin/dev(`a7ca6d6`, ② 1차 검수 반영 `v0.3-grader020-review2`·서버 0.3.3)로 fast-forward.
+- 0.3.3 이미지 빌드 = `slotagent-it-ops-v03@sha256:29d3fa946b3d535965eb450df2c1b89ff66c9f5e7a10972852a249e11943628c`. 이미지 안 파일 8개·tools/list 50개·새 문항 60개 호출이 로컬 소스와 같음(`D:\final_test\to_role2\image_v03_1210\image_checks_033.json`). ② `docker_verification.json` 은 아직 0.3.2 기준(servers.json·legacy_reads.json sha 다름).
+- 사전 등록: 이미지 칸 0.3.3, 팩 칸에 review2 가 Neon 미등록임을 적음. 남은 것: ② 추가 보완(검수자 지적 4건) → 서버 파일 바뀌면 이미지 다시 → 최종 팩 Neon 등록·대조 → 독립 검수 73건.
+
 ## 2026-12-10 · Claude · taemin (② v0.3-grader020 대조, taemin = dev)
 - taemin 을 origin/dev(`148c40d`, ② 채점기 0.2.0 조건·실패 골든·버전 v0.3-grader020)로 fast-forward.
 - ① 대조(내용은 출력 안 하고 해시만): dev `packs/it_ops/v0.3` = Neon pack_version 5 — 유형 70·조건 1587·골든 573(trace+expected)·스냅숏 15 동일, fingerprint `sha256:b02ffac8…d5bd` 재계산 같음, content hash `763143a9…f546`(공개 카탈로그와 같음; ② 결과 ZIP 의 `e2304585…` 는 버전 이름 바꾸기 전 값으로 보임 — ② 확인).
