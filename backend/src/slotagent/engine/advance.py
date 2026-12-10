@@ -326,13 +326,35 @@ def _event_job(conn, kind: str, field: str, event_id: int) -> int | None:
                          ORDER BY job_id LIMIT 1""", kind, field, str(event_id))
 
 
+def comparison_kind(conn, experiment_id: int) -> str:
+    rows = conn.execute(
+        """SELECT ec.label, c.component_kind, c.spec_hash
+             FROM sa_experiment_candidates ec JOIN sa_candidates c USING (candidate_id)
+            WHERE ec.experiment_id=%s ORDER BY ec.label""",
+        (experiment_id,),
+    ).fetchall()
+    if len(rows) == 2 and rows[0][0] == "A":
+        label, kind, spec_hash = rows[1]
+        if label == "A2" and (kind, spec_hash) == rows[0][1:]:
+            return "e3"
+        if label == "P" and kind == "prompt":
+            return "prompt"
+        if label == "S" and kind == "tool_search":
+            return "tool"
+    return "standard"
+
+
 def on_analysis_done(conn, analysis_id: int) -> None:
-    """③의 판정을 실행: 중간 분석이 stop 이면 멈추고 리포트, 계속이면 아무것도 안 함(다음 묶음 풀이가 이어서 돎). 최종이면 리포트."""
+    """일반 분석은 판정 흐름을 따르고, E3는 전체 풀이 분석이 끝나면 완료를 확인한다."""
     with queue.transaction(conn):
         exp_id, interim, method = conn.execute(
             "SELECT experiment_id, is_interim, method FROM sa_analyses WHERE analysis_id=%s FOR UPDATE",
             (analysis_id,),
         ).fetchone()
+        if comparison_kind(conn, exp_id) == "e3":
+            if not interim:
+                on_reports_done(conn, exp_id)
+            return
         stop = bool(method.get("sequential", {}).get("stop"))
         if interim and not stop:
             return
@@ -352,7 +374,7 @@ def completion_blockers(conn, experiment_id: int) -> list[str]:
     trials_unfinished  대기·실행 중 풀이가 있음 (작업이 끝내 실패해 pending 으로 남은 것 포함)
     trials_cancelled   멈추지 않은 실험에 취소된 풀이가 있음
     analysis_missing   전체를 채점한 최종 분석이 없음 (일부만 채점한 이른 분석은 세지 않음)
-    reports_missing    그 분석의 리포트 두 종류가 다 있지 않음
+    reports_missing    E3 이외 실험의 최종 리포트가 없음
     """
     blockers = []
     unfinished, cancelled = conn.execute(
@@ -366,7 +388,7 @@ def completion_blockers(conn, experiment_id: int) -> list[str]:
         blockers.append("trials_cancelled")
     if not complete_analysis_ids(conn, experiment_id):
         blockers.append("analysis_missing")
-    elif final_analysis_id(conn, experiment_id) is None:
+    elif comparison_kind(conn, experiment_id) != "e3" and final_analysis_id(conn, experiment_id) is None:
         blockers.append("reports_missing")
     return blockers
 

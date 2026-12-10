@@ -16,7 +16,7 @@ from fastapi import APIRouter, Body, Path, Request, Response
 from slotagent.common import contracts
 from slotagent.common.checks import CheckError
 from slotagent.common.hashing import canonical_hash
-from slotagent.engine.advance import final_analysis_id
+from slotagent.engine.advance import comparison_kind, complete_analysis_ids, final_analysis_id
 from slotagent.intake import service
 
 router = APIRouter(prefix="/api")
@@ -131,6 +131,28 @@ def _create_once(conn, req: dict, key: str, user: int) -> tuple[int, str]:
     return experiment_id, "draft"
 
 
+@router.get("/experiments/{experiment_id}/comparison-summary")
+def read_comparison_summary(request: Request, experiment_id: Id):
+    with request.app.state.connect() as conn:
+        owner = conn.execute(
+            "SELECT 1 FROM sa_experiments WHERE experiment_id=%s AND created_by=%s",
+            (experiment_id, _user()),
+        ).fetchone()
+        if owner is None:
+            raise CheckError("not_found", ["실험이 없습니다."])
+        kind = comparison_kind(conn, experiment_id)
+        summary = None
+        if kind == "e3" and (analyses := complete_analysis_ids(conn, experiment_id)):
+            row = conn.execute(
+                """SELECT diff::float8, ci_low::float8, ci_high::float8, ci_level::float8, n_tasks, n_templates
+                     FROM sa_comparisons WHERE analysis_id=%s AND metric='success_rate'""",
+                (analyses[-1],),
+            ).fetchone()
+            if row is not None:
+                summary = dict(zip(("diff", "ci_low", "ci_high", "ci_level", "n_tasks", "n_templates"), row, strict=True))
+    return {"kind": kind, "summary": summary}
+
+
 @router.get("/reports/{report_id}")
 def read_report(request: Request, report_id: Id):
     user_id = _user()
@@ -141,7 +163,7 @@ def read_report(request: Request, report_id: Id):
                 WHERE r.report_id = %s AND e.created_by = %s AND e.status = 'done'""",
             (report_id, user_id),
         ).fetchone()
-        if row is None or final_analysis_id(conn, row[0]) != row[1]:
+        if row is None or comparison_kind(conn, row[0]) == "e3" or final_analysis_id(conn, row[0]) != row[1]:
             raise CheckError("not_found", ["최종 리포트를 찾을 수 없습니다."])
     return contracts.validate(
         "api", {"report_id": report_id, "experiment_id": row[0], "content": row[2]},
