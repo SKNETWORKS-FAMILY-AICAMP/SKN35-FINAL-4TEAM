@@ -15,6 +15,11 @@ held 문항이 열람되었거나 한 번이라도 풀이가 만들어졌으면 
   uv run python ../scripts/run_model_gates.py run --stage held      # 시작 직전 held 열람·풀이를 다시 확인
   uv run python ../scripts/run_model_gates.py report --stage held
 
+S′(dev 진단으로 만든 S 개선안, `make_s_prime_1209.py` 결과)는 모델 하나에만 보조 후보 SP 로 넣습니다:
+  uv run python ../scripts/run_model_gates.py create --model openai:gpt-5.4-mini ... --s-prime <s_prime_1209.json> --s-prime-model gpt-5.4-mini
+그 모델의 관문은 A·S·SP(dev 연기 확인), held 는 본 실험 A·S 와 따로 A 대 SP(탐색적 보조 비교, Holm 묶음 분리). SP 는 S 와 always_loaded 만 달라야 하고(도구 이름만),
+등록한 뒤에는 상태 파일의 후보 ID 로만 씀 — held 를 만든 뒤 S′ 파일을 바꿔도 반영되지 않음.
+
 모델 이름은 config_snapshot 의 model.name 이고, settings 에 price.<모델 이름> 이 있어야 실행됩니다.
 상태 파일은 지금 폴더의 gate_state.json (GATE_STATE 로 바꿀 수 있음).
 """
@@ -22,6 +27,7 @@ held 문항이 열람되었거나 한 번이라도 풀이가 만들어졌으면 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -35,7 +41,10 @@ STATE = Path(os.environ.get("GATE_STATE", "gate_state.json")).resolve()
 REPS = 2
 BUDGET_KRW = 10000   # 모델 하나 120시행. 비싼 모델이면 --budget 으로 올림
 PROVIDERS = ("openai", "anthropic", "google", "deepseek")
-KEYS = {"gate": "experiment_id", "held": "held_experiment_id"}   # --stage → 상태 파일의 실험 칸
+KEYS = {"gate": "experiment_id", "held": "held_experiment_id"}   # --stage → 상태 파일의 Tool 비교 실험 칸
+# 메인 모델 하나의 별도 실험 (기획서 1.3 7.1): 프롬프트 자리 A 대 P, E3 A/A(A 대 A2). 실험 이름 = "<모델>:<종류>"
+EXTRA = {"gate": {"prompt": "prompt_gate_id"},
+         "held": {"prompt": "held_prompt_id", "e3": "held_e3_id", "sp": "held_sp_id"}}
 
 
 def state() -> dict:
@@ -55,7 +64,69 @@ def parse_model(text: str) -> dict:
     return {"model_provider": provider, "model": name, "temperature": 0}
 
 
+SP = "SP"   # S′ 라벨 (계약 라벨 규칙에 ′ 가 없음)
+P, A2 = "P", "A2"   # 프롬프트 후보, E3 용 A 복제(같은 명세)
+PAIRS = {"prompt": ["A", P], "e3": ["A", A2], "sp": ["A", SP]}
+
+
+def prompt_component(path: Path) -> dict:
+    """프롬프트 후보: 평가팩 지시문(instructions.txt) 원문 뒤에 덧붙인 것만 받음. ② 의 응답 규칙·업무 기준이
+    A 와 똑같아야 결과 차이가 답 형식이 아니라 일하는 방식에서 나옴."""
+    base = (pilot.PACK / "practice/instructions.txt").read_text(encoding="utf-8")
+    text = path.read_text(encoding="utf-8")
+    if not text.startswith(base) or not text[len(base):].strip():
+        raise SystemExit("프롬프트 후보는 instructions.txt 원문을 그대로 두고 뒤에 덧붙인 것이어야 합니다")
+    return {"schema_version": 1, "kind": "prompt", "instructions": text}
+
+
+def add_main_candidates(client, st: dict, prompt: dict, tag: str) -> dict:
+    """P(프롬프트)·A2(A 와 같은 명세, E3 A/A) 등록. 둘 다 github 조회 자리에 붙임 (자리 정의는 ④ 와 확인 중)."""
+    ids = {}
+    for label, comp, name in ((P, prompt, "P (프롬프트 후보)"),
+                              (A2, pilot.components(pilot.agent_spec())["A"], "A2 (E3: A 와 같은 구성)")):
+        ids[label] = pilot.call(client, "POST", f"/api/slots/{st['slot_id']}/candidates",
+                                {"label": label, "name": name, "component_spec": comp,
+                                 "idempotency_key": f"{tag}-{st['agent_version_id']}-{label}"})["candidate_id"]
+    return ids
+
+
+def s_prime_component(path: Path) -> dict:
+    """S′ 초안 검사: status draft, S 와 search.always_loaded 만 다르고 그 값은 S 도구 이름. 다른 내용이 섞이면 거절
+    (dev 진단 결과 밖의 정보, 특히 held 에서 온 것이 후보 설정에 들어가지 않게)."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if data.get("status") != "draft":
+        raise SystemExit(f"S′ 초안이 아닙니다 (status {data.get('status')})")
+    draft, s = data["draft"], pilot.components(pilot.agent_spec())["S"]
+    def rest(c):
+        return {**c, "search": {k: v for k, v in c["search"].items() if k != "always_loaded"}}
+    loaded = draft["search"].get("always_loaded", [])
+    if rest(draft) != rest(s) or not loaded or not set(loaded) <= {t["name"] for t in s["tools"]}:
+        raise SystemExit("S′ 는 S 에서 search.always_loaded(S 도구 이름)만 달라야 합니다")
+    return draft
+
+
+def add_s_prime(client, st: dict, comp: dict, tag: str) -> int:
+    out = pilot.call(client, "POST", f"/api/slots/{st['slot_id']}/candidates",
+                     {"label": SP, "name": f"S′ (tool_search, always_loaded {len(comp['search']['always_loaded'])}개)",
+                      "component_spec": comp, "idempotency_key": f"{tag}-{st['agent_version_id']}-{SP}"})
+    return out["candidate_id"]
+
+
+def labels(st: dict) -> list[str]:
+    return ["A", "S", *[SP] * (SP in st["candidates"])]
+
+
 def cmd_create(args) -> int:
+    if bool(args.s_prime) != bool(args.s_prime_model):
+        raise SystemExit("--s-prime 과 --s-prime-model 은 같이 씁니다")
+    if args.s_prime_model and args.s_prime_model not in [parse_model(m)["model"] for m in args.model]:
+        raise SystemExit("--s-prime-model 은 --model 중 하나여야 합니다")
+    comp = s_prime_component(args.s_prime) if args.s_prime else None
+    if bool(args.prompt) != bool(args.main_model):
+        raise SystemExit("--prompt 와 --main-model 은 같이 씁니다")
+    if args.main_model and args.main_model not in [parse_model(m)["model"] for m in args.model]:
+        raise SystemExit("--main-model 은 --model 중 하나여야 합니다")
+    prompt = prompt_component(args.prompt) if args.prompt else None
     client = pilot.api()
     with pilot.connect() as conn:
         missing = [m for m in args.model
@@ -71,8 +142,22 @@ def cmd_create(args) -> int:
             save(name, provider=model["model_provider"], round=args.round,
                  **pilot.register(client, model, tag, pilot.round_name(f"기술 관문 {name}", args.round)))
         st = state()[name]
+        if name == args.s_prime_model and SP not in st["candidates"]:
+            if "experiment_id" in st:
+                raise SystemExit(f"{name}: 관문 실험이 이미 있어 SP 를 넣을 수 없습니다 (새 --round 로)")
+            save(name, candidates={**st["candidates"], SP: add_s_prime(client, st, comp, tag)},
+                 s_prime_sha256=hashlib.sha256(args.s_prime.read_bytes()).hexdigest())
+            st = state()[name]
+        if name == args.main_model and P not in st["candidates"]:
+            save(name, candidates={**st["candidates"], **add_main_candidates(client, st, prompt, tag)},
+                 prompt_sha256=hashlib.sha256(args.prompt.read_bytes()).hexdigest())
+            st = state()[name]
+        if P in st["candidates"] and "prompt_gate_id" not in st:   # 새 지시문 dev 연기 확인 (A 대 P)
+            out = pilot.create(client, st, PAIRS["prompt"], tasks_per_type="first", reps=REPS, budget_krw=args.budget,
+                               expected_tasks=pilot.STAGES["gate"]["tasks"], key=f"{tag}-prompt-{st['agent_version_id']}")
+            save(name, prompt_gate_id=out["experiment_id"])
         if "experiment_id" not in st:
-            out = pilot.create(client, st, ["A", "S"], tasks_per_type="first", reps=REPS, budget_krw=args.budget,
+            out = pilot.create(client, st, labels(st), tasks_per_type="first", reps=REPS, budget_krw=args.budget,
                                expected_tasks=pilot.STAGES["gate"]["tasks"], key=f"{tag}-{st['agent_version_id']}")
             save(name, experiment_id=out["experiment_id"])
         print(name, state()[name])
@@ -81,7 +166,10 @@ def cmd_create(args) -> int:
 
 def experiments(stage: str) -> dict[str, int]:
     """상태 파일에서 그 단계 실험이 있는 모델 → 실험 ID."""
-    return {name: st[KEYS[stage]] for name, st in state().items() if KEYS[stage] in st}
+    out = {name: st[KEYS[stage]] for name, st in state().items() if KEYS[stage] in st}
+    out.update({f"{name}:{kind}": st[key] for name, st in state().items()
+                for kind, key in EXTRA[stage].items() if key in st})
+    return out
 
 
 def cmd_run(args) -> int:
@@ -154,13 +242,21 @@ def cmd_held(args) -> int:
     for name in args.model:
         if name not in st:
             raise SystemExit(f"{name}: 기술 관문(create)부터")
-        if "held_experiment_id" in st[name]:
-            print(name, "held 실험 이미 있음:", st[name]["held_experiment_id"])
-            continue
-        out = pilot.create(client, st[name], ["A", "S"], tasks_per_type="all", reps=args.reps,
-                           budget_krw=args.budget, expected_tasks=None, split="held",
-                           key=f"held1205-{name}-{st[name]['agent_version_id']}")
-        save(name, held_experiment_id=out["experiment_id"])
+        # Tool 비교 + (메인 모델이면) 프롬프트 자리·E3. 모두 만든 뒤에 run (held 는 run 때 한꺼번에 재검사)
+        # SP 는 본 실험(A·S)에 안 넣음: 같이 넣으면 Holm 묶음이 커져 그 모델만 A 대 S 기준이 달라짐 → 따로 A 대 SP
+        todo = [("", "held_experiment_id", ["A", "S"])]
+        if SP in st[name]["candidates"]:
+            todo.append(("sp-", EXTRA["held"]["sp"], PAIRS["sp"]))
+        if P in st[name]["candidates"]:
+            todo += [(f"{kind}-", EXTRA["held"][kind], PAIRS[kind]) for kind in ("prompt", "e3")]
+        for prefix, key, pair in todo:
+            if key in st[name]:
+                print(name, key, "이미 있음:", st[name][key])
+                continue
+            out = pilot.create(client, st[name], pair, tasks_per_type="all", reps=args.reps,
+                               budget_krw=args.budget, expected_tasks=None, split="held",
+                               key=f"held1205-{prefix}{name}-{st[name]['agent_version_id']}")
+            save(name, **{key: out["experiment_id"]})
     return 0
 
 
@@ -181,6 +277,10 @@ def main(argv=None) -> int:
     create.add_argument("--model", action="append", required=True, help="provider:모델이름 (여러 번)")
     create.add_argument("--budget", type=int, default=BUDGET_KRW, help="모델 하나 실험 예산(원)")
     create.add_argument("--round", type=int, default=1, help="관문을 새로 할 때 2, 3… (새 상태 파일과 함께). 1 은 복구")
+    create.add_argument("--s-prime", type=Path, help="make_s_prime_1209.py 의 s_prime_1209.json")
+    create.add_argument("--s-prime-model", help="SP 를 넣을 모델 이름 하나 (관문·held 모두)")
+    create.add_argument("--prompt", type=Path, help="프롬프트 후보 지시문 파일 (instructions.txt 뒤에 덧붙인 것)")
+    create.add_argument("--main-model", help="프롬프트 자리·E3 를 돌릴 메인 모델 이름 (기획서: gpt-5.4-mini)")
     sub.add_parser("run").add_argument("--stage", choices=KEYS, required=True)
     held = sub.add_parser("held")
     held.add_argument("--model", action="append", required=True, help="관문을 통과한 모델 이름 (여러 번)")

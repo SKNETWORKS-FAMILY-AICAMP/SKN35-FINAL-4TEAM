@@ -4,8 +4,13 @@ from test_eng_pipeline import answer as model_answer
 from test_eng_pipeline import by_rules, info, prepare
 from test_eng_worker import engine_db as engine_db
 from test_eng_worker import experiment as experiment
+from test_stats_analyze import bigger as bigger
 
 from slotagent.api.eng_app import create_app
+from slotagent.api.eng_experiments import comparisons_for_analysis
+from slotagent.chatbot.results import metric_line
+from slotagent.reports import build as build_report
+from slotagent.stats.analyze import analyze
 from slotagent.workers.eng_main import grade_once, stats_once
 from slotagent.workers.registry import HANDLERS
 
@@ -70,3 +75,53 @@ def test_result_chat_matches_generated_final_report(experiment, engine_db, monke
     assert "message" in client.post(url, json={"text": "날씨 알려줘"}).json()
     monkeypatch.setenv("SLOTAGENT_USER_ID", str(owner + 1))
     assert client.post(url, json={"text": "결과 요약"}).status_code == 404
+
+
+def test_result_chat_scopes_verdict_cost_and_trials_by_candidate(bigger, engine_db, monkeypatch):
+    conn, build = bigger
+
+    def outcome(label, template, task, rep):
+        if label == "A":
+            return {"success": rep == 0, "cost": 10}
+        if label == "B":
+            return {"success": True, "cost": 4}
+        return {"success": False, "forbidden": (template, task, rep) == (5, 1, 1)}
+
+    analysis_id = analyze(conn, build(outcome))
+    experiment_id, owner = conn.execute(
+        """SELECT experiment_id, created_by FROM sa_analyses
+           JOIN sa_experiments USING (experiment_id) WHERE analysis_id=%s""",
+        (analysis_id,),
+    ).fetchone()
+    build_report(conn, analysis_id, "unified")
+    monkeypatch.setenv("SLOTAGENT_USER_ID", str(owner))
+    client = TestClient(create_app(connect=lambda: psycopg.connect(engine_db, autocommit=True)))
+    url = f"/api/chat/experiments/{experiment_id}/questions"
+
+    measured = client.post(url, json={"text": "후보 B 비용"}).json()
+    assert measured["verdict"] == "후보 B 판단 보류"
+    cost_line, = [line for line in measured["metrics"] if "풀이 비용 차이" in line]
+    assert " · 기준 A 20.00원 · 후보 B 4.00원" in cost_line
+    assert all("후보 C" not in line for line in measured["metrics"])
+    assert {trial["label"] for trial in measured["trials"]} == {"B"}
+
+    unmeasured = client.post(url, json={"text": "후보 C 비용"}).json()
+    assert unmeasured["verdict"] == "후보 C 기각"
+    assert (
+        "후보 C − 기준 A · 성공 1건당 비용 비교 산출 불가 · 저장된 비교 수치가 없어요."
+        in unmeasured["metrics"]
+    )
+    assert all("후보 B" not in line for line in unmeasured["metrics"])
+    first, second, *_ = unmeasured["trials"]
+    assert {trial["label"] for trial in unmeasured["trials"]} == {"C"}
+    assert (first["first_fail_type"], second["first_fail_type"]) == ("forbidden", "final_answer")
+    assert first["trial_id"] > second["trial_id"]
+
+    stored_cost, = [
+        row for row in comparisons_for_analysis(conn, analysis_id, include_values=True)
+        if row["label"] == "B" and row["metric"] == "cost_per_success_krw"
+    ]
+    without_values = metric_line({
+        **stored_cost, "metric": "cost_per_success", "baseline_value": None, "candidate_value": None,
+    })
+    assert without_values == cost_line.split(" · 기준 A 20.00원")[0]

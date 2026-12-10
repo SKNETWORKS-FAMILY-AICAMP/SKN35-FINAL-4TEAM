@@ -70,7 +70,8 @@ def test_engine_paths_and_whole_pack_rule_goldens(result):
             assert writes[0]["attributes"]["write_applied"] is False
 
 
-def test_application_is_idempotent_and_does_not_overwrite_golden_timestamps(tmp_path):
+@pytest.mark.parametrize("version", ["0.2.4", "0.2.99"])
+def test_application_is_idempotent_and_does_not_overwrite_golden_timestamps(tmp_path, version):
     pack = scope.read(scope.PACK / "pack.json")
     names = ["data/write_scenarios.json", "data/legacy_reads.json", "practice/servers.json",
              "practice/tool_permissions.json", "practice/instructions.txt"]
@@ -79,6 +80,10 @@ def test_application_is_idempotent_and_does_not_overwrite_golden_timestamps(tmp_
         path = tmp_path / name
         path.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(scope.PACK / name, path)
+    manifest_path = tmp_path / "practice/servers.json"
+    manifest = scope.read(manifest_path)
+    manifest["version"] = version
+    scope.write(manifest_path, manifest)
     before = {name: (tmp_path / name).read_bytes() for name in names}
     candidate = copy.deepcopy(pack)
     applied = scope.apply(candidate, tmp_path)

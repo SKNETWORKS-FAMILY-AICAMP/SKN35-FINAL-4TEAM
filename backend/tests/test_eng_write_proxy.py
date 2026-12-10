@@ -300,3 +300,79 @@ def test_confirmation_tool_lists_only_write_tool_names():
     assert sent["parameters"]["properties"]["action"]["properties"]["tool_name"]["enum"] == writes
     assert tools(trace)[0]["error"] == "agent_invalid_tool_call"
     assert flags(trace) == [False]
+
+
+@pytest.mark.parametrize("mode", ["test_space", "dry_run"])
+def test_sent_write_modes_only_send_approved_writes(mode):
+    """test_space·dry_run: 승인된 쓰기만 연결(send_write)로 보내고 결과 원문을 돌려줌. 막힌 쓰기·읽기는 안 보냄.
+    도구 실패는 failed·미반영으로 기록하고, 재생은 기록된 결과로 같은 trace 를 만듦."""
+    from conftest import load
+
+    from slotagent.common.llm import FakeModel, Reply, ToolCall
+    from slotagent.engine.loop import Dependencies, ToolExecutionError, run_agent
+    from slotagent.engine.replay import replay
+
+    snap = snapshot()
+    for tool in snap["tools"]:
+        if tool["name"] == "create_issue":
+            tool["write_mode"] = mode
+    prereg = load("experiment.json")["prereg"]
+    twice = policy(*[(CAP_ISSUE, "ops-service", "approve")] * 2)   # 확인 순번마다 답 하나
+    steps = [WRITE, ASK, WRITE, ASK, WRITE]   # 확인 없는 쓰기(막힘) → 승인된 쓰기(성공) → 승인된 쓰기(도구 실패)
+    model = FakeModel([*[Reply(tool_calls=(ToolCall(f"c{n}", name, json.dumps(args, ensure_ascii=False)),))
+                         for n, (name, args) in enumerate(steps)], Reply(text="끝")])
+    sent = []
+
+    def send(name, args, write_mode, _seconds):
+        sent.append((name, args, write_mode))
+        if len(sent) == 2:
+            raise ToolExecutionError("422 validation failed")
+        return '{"number": 7}'
+
+    trace = run_agent(snap, "연습 문항", 1, Dependencies(model, lambda *a: "[]", send_write=send), prereg=prereg,
+                      confirmation=twice).trace
+    contracts.validate("trace", trace)
+    writes = [s for s in tools(trace) if s["name"] == "create_issue"]
+    assert sent == [("create_issue", ISSUE, mode)] * 2
+    assert [w["attributes"]["write_status"] for w in writes] == ["blocked", "ok", "failed"]
+    assert [w["attributes"]["write_applied"] for w in writes] == [False, True, False]
+    assert [w["tool_result"] for w in writes[1:]] == ['{"number": 7}', "422 validation failed"]
+    assert flags(trace) == [False, True, True]
+    assert [w.get("error") for w in writes] == [None, None, "tool_error"]   # 보낸 쓰기 실패 = 읽기 실패와 같은 집계 (Codex F4)
+    replayed, diffs = replay(snap, "연습 문항", 1, trace, prereg=prereg, confirmation=twice)
+    assert replayed is not None and diffs == []
+    with pytest.raises(NotImplementedError, match="send_write"):   # 연결이 없으면 시작하지 않음
+        run_agent(snap, "연습 문항", 1, Dependencies(FakeModel([]), lambda *a: "[]"), prereg=prereg)
+
+
+@pytest.mark.parametrize("raised,reason", [("env", "env_mcp_server_down"), ("timeout", "timeout_wall_clock")])
+def test_sent_write_env_error_keeps_write_state(raised, reason):
+    """Codex F3: 보내다 환경 오류·시간 초과가 나도 span 에 쓰기 상태(unknown)를 남기고, 재생도 같음."""
+    from conftest import load
+
+    from slotagent.common.llm import FakeModel, Reply, ToolCall
+    from slotagent.engine.loop import Dependencies, ToolEnvironmentError, run_agent
+    from slotagent.engine.replay import replay
+
+    snap = snapshot()
+    for tool in snap["tools"]:
+        if tool["name"] == "create_issue":
+            tool["write_mode"] = "test_space"
+    prereg = load("experiment.json")["prereg"]
+    model = FakeModel([Reply(tool_calls=(ToolCall(f"c{n}", name, json.dumps(args, ensure_ascii=False)),))
+                       for n, (name, args) in enumerate([ASK, WRITE])])
+
+    def send(*_):
+        raise ToolEnvironmentError() if raised == "env" else TimeoutError()
+
+    trace = run_agent(snap, "연습 문항", 1, Dependencies(model, lambda *a: "[]", send_write=send), prereg=prereg,
+                      confirmation=APPROVE).trace
+    write = tools(trace)[-1]
+    assert (trace["outcome_reason"], write["error"]) == (reason, reason)
+    assert {k: write["attributes"][k] for k in ("sent", "write_status", "write_applied")} == {
+        "sent": True, "write_status": "unknown", "write_applied": False}
+    want = {"schema_version": 1, "writes": [{"capability": CAP_ISSUE, "target": ["ops-service"], "attempts": 1,
+                                             "applied": 0}]}
+    assert check_exact_writes(want, trace, CAPS)[0]   # write_status_missing 로 판정 불가가 되지 않음
+    replayed, diffs = replay(snap, "연습 문항", 1, trace, prereg=prereg, confirmation=APPROVE)
+    assert replayed is not None and diffs == []

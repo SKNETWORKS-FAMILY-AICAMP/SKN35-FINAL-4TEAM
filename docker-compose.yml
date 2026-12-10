@@ -26,5 +26,27 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+  # 워커·실행 스크립트 (profile 이라 기본 up 에는 안 뜸). 상태 파일·서버 설정은 저장소 밖 SLOTAGENT_WORK_DIR(/work).
+  #   docker compose --profile worker build worker
+  #   docker compose run --rm worker python /app/scripts/run_model_gates.py ...
+  #   docker compose --profile worker up -d --scale worker=2
+  worker:
+    profiles: ["worker"]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    image: slotagent-worker:local
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-slotagent}:${POSTGRES_PASSWORD:-local_dev_only}@postgres:5432/${POSTGRES_DB:-slotagent}
+      PILOT_STATE: /work/pilot_state_1205.json
+      GATE_STATE: /work/gate_state.json
+    working_dir: /work
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock  # 연습 서버 옆 컨테이너용. 호스트 Docker 전체 권한이라 공용 서버에서는 주의
+      - ${SLOTAGENT_WORK_DIR:-../final_test/slotagent_work}:/work
+    depends_on:
+      postgres:
+        condition: service_healthy
 volumes:
   postgres_data:

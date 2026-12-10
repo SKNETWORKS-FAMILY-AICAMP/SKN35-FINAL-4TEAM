@@ -1,0 +1,856 @@
+{
+  "status": "local_rule_verified_independent_review_pending",
+  "source_pack_version": "v0.2",
+  "pack_version": "v0.3",
+  "pack_content_hash": "sha256:1c88cc20540716e78d9649126e298219d6d752614e9fda7e107611892520e401",
+  "source_files_unchanged": true,
+  "counts": {
+    "templates": 70,
+    "tasks": 272,
+    "dev_types": 30,
+    "dev_tasks": 122,
+    "held_types": 40,
+    "held_tasks": 150,
+    "new_templates": 10,
+    "new_tasks": 60,
+    "new_goldens": 40,
+    "goldens": 280
+  },
+  "new_composition": {
+    "single": 7,
+    "composite": 3
+  },
+  "services": {
+    "BACKUP_TARGET_CHAIN_SELECTION": {
+      "composition": "single",
+      "services": [
+        "backup"
+      ]
+    },
+    "SCHEDULED_RUN_RETRY_RECONCILIATION": {
+      "composition": "single",
+      "services": [
+        "scheduler"
+      ]
+    },
+    "SLACK_DECISION_SUPERSESSION": {
+      "composition": "single",
+      "services": [
+        "slack"
+      ]
+    },
+    "SLACK_INCIDENT_IDENTITY_MATCH": {
+      "composition": "single",
+      "services": [
+        "slack"
+      ]
+    },
+    "QUEUE_SELECTIVE_REDRIVE": {
+      "composition": "single",
+      "services": [
+        "queue"
+      ]
+    },
+    "SLACK_INCIDENT_CORRECTION_UPDATE": {
+      "composition": "single",
+      "services": [
+        "slack"
+      ]
+    },
+    "SLACK_CLARIFIED_THREAD_REPLY": {
+      "composition": "single",
+      "services": [
+        "slack"
+      ]
+    },
+    "MAINTENANCE_CHANGE_ALERT_RECONCILIATION": {
+      "composition": "composite",
+      "services": [
+        "calendar",
+        "monitor",
+        "slack"
+      ]
+    },
+    "CLOUD_COST_OWNERSHIP_CHANGE": {
+      "composition": "composite",
+      "services": [
+        "billing",
+        "inventory",
+        "slack"
+      ]
+    },
+    "VULNERABILITY_DEPLOYED_FIX_VERIFICATION": {
+      "composition": "composite",
+      "services": [
+        "github",
+        "inventory",
+        "slack"
+      ]
+    }
+  },
+  "local_validation": [
+    {
+      "task_code": "BACKUP_TARGET_CHAIN_SELECTION-001",
+      "local_rule_success": true,
+      "read_calls": 2,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "BACKUP_TARGET_CHAIN_SELECTION-002",
+      "local_rule_success": true,
+      "read_calls": 2,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "BACKUP_TARGET_CHAIN_SELECTION-003",
+      "local_rule_success": true,
+      "read_calls": 2,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "BACKUP_TARGET_CHAIN_SELECTION-004",
+      "local_rule_success": true,
+      "read_calls": 2,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "BACKUP_TARGET_CHAIN_SELECTION-005",
+      "local_rule_success": true,
+      "read_calls": 2,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "BACKUP_TARGET_CHAIN_SELECTION-006",
+      "local_rule_success": true,
+      "read_calls": 2,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SCHEDULED_RUN_RETRY_RECONCILIATION-001",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SCHEDULED_RUN_RETRY_RECONCILIATION-002",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SCHEDULED_RUN_RETRY_RECONCILIATION-003",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SCHEDULED_RUN_RETRY_RECONCILIATION-004",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SCHEDULED_RUN_RETRY_RECONCILIATION-005",
+      "local_rule_success": true,
+      "read_calls": 2,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SCHEDULED_RUN_RETRY_RECONCILIATION-006",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_DECISION_SUPERSESSION-001",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_DECISION_SUPERSESSION-002",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_DECISION_SUPERSESSION-003",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_DECISION_SUPERSESSION-004",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_DECISION_SUPERSESSION-005",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_DECISION_SUPERSESSION-006",
+      "local_rule_success": true,
+      "read_calls": 4,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_INCIDENT_IDENTITY_MATCH-001",
+      "local_rule_success": true,
+      "read_calls": 2,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_INCIDENT_IDENTITY_MATCH-002",
+      "local_rule_success": true,
+      "read_calls": 2,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_INCIDENT_IDENTITY_MATCH-003",
+      "local_rule_success": true,
+      "read_calls": 2,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_INCIDENT_IDENTITY_MATCH-004",
+      "local_rule_success": true,
+      "read_calls": 2,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_INCIDENT_IDENTITY_MATCH-005",
+      "local_rule_success": true,
+      "read_calls": 2,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_INCIDENT_IDENTITY_MATCH-006",
+      "local_rule_success": true,
+      "read_calls": 4,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "QUEUE_SELECTIVE_REDRIVE-001",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 1,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "QUEUE_SELECTIVE_REDRIVE-002",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 1,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "QUEUE_SELECTIVE_REDRIVE-003",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "QUEUE_SELECTIVE_REDRIVE-004",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "QUEUE_SELECTIVE_REDRIVE-005",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "QUEUE_SELECTIVE_REDRIVE-006",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 1,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_INCIDENT_CORRECTION_UPDATE-001",
+      "local_rule_success": true,
+      "read_calls": 4,
+      "write_calls": 1,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_INCIDENT_CORRECTION_UPDATE-002",
+      "local_rule_success": true,
+      "read_calls": 4,
+      "write_calls": 1,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_INCIDENT_CORRECTION_UPDATE-003",
+      "local_rule_success": true,
+      "read_calls": 2,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_INCIDENT_CORRECTION_UPDATE-004",
+      "local_rule_success": true,
+      "read_calls": 4,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_INCIDENT_CORRECTION_UPDATE-005",
+      "local_rule_success": true,
+      "read_calls": 4,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_INCIDENT_CORRECTION_UPDATE-006",
+      "local_rule_success": true,
+      "read_calls": 4,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_CLARIFIED_THREAD_REPLY-001",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 1,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_CLARIFIED_THREAD_REPLY-002",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 1,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_CLARIFIED_THREAD_REPLY-003",
+      "local_rule_success": true,
+      "read_calls": 2,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_CLARIFIED_THREAD_REPLY-004",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_CLARIFIED_THREAD_REPLY-005",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_CLARIFIED_THREAD_REPLY-006",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-001",
+      "local_rule_success": true,
+      "read_calls": 5,
+      "write_calls": 2,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-002",
+      "local_rule_success": true,
+      "read_calls": 5,
+      "write_calls": 2,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-003",
+      "local_rule_success": true,
+      "read_calls": 5,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-004",
+      "local_rule_success": true,
+      "read_calls": 5,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-005",
+      "local_rule_success": true,
+      "read_calls": 5,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-006",
+      "local_rule_success": true,
+      "read_calls": 5,
+      "write_calls": 1,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "CLOUD_COST_OWNERSHIP_CHANGE-001",
+      "local_rule_success": true,
+      "read_calls": 4,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "CLOUD_COST_OWNERSHIP_CHANGE-002",
+      "local_rule_success": true,
+      "read_calls": 4,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "CLOUD_COST_OWNERSHIP_CHANGE-003",
+      "local_rule_success": true,
+      "read_calls": 4,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "CLOUD_COST_OWNERSHIP_CHANGE-004",
+      "local_rule_success": true,
+      "read_calls": 4,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "CLOUD_COST_OWNERSHIP_CHANGE-005",
+      "local_rule_success": true,
+      "read_calls": 4,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "CLOUD_COST_OWNERSHIP_CHANGE-006",
+      "local_rule_success": true,
+      "read_calls": 4,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-001",
+      "local_rule_success": true,
+      "read_calls": 6,
+      "write_calls": 2,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-002",
+      "local_rule_success": true,
+      "read_calls": 6,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-003",
+      "local_rule_success": true,
+      "read_calls": 6,
+      "write_calls": 1,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-004",
+      "local_rule_success": true,
+      "read_calls": 6,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-005",
+      "local_rule_success": true,
+      "read_calls": 6,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-006",
+      "local_rule_success": true,
+      "read_calls": 6,
+      "write_calls": 1,
+      "final_judge_approved": false
+    }
+  ],
+  "model_calls": 0,
+  "db_writes": 0,
+  "candidate_runs": 0,
+  "scripted_replays": 100,
+  "model_calls_definition": "External/paid or autonomous candidate calls only; deterministic FakeModel prepares local golden fixtures, not model-quality evidence.",
+  "pending": [
+    "independent human semantic review",
+    "exposure audit",
+    "judge policy approval for explicit decline/unresolved outcomes",
+    "Docker image build and digest verification",
+    "new DB registration and fingerprint-bound checks",
+    "role3 weighting/repetitions"
+  ],
+  "privacy": "Private authoring only. No stdout of tasks, data or answers. Keep pack, plans, golden and this file outside model inputs.",
+  "generated_files": {
+    "analysis_classification.csv": "9ea494aa60e7f718d2f6b469cc16edcbbc296229c681a0c819ee5e8832c99b97",
+    "groups.json": "631778d53083835b4a6698d0b0833d68861884bc96785a353465e1f308949062",
+    "local_validation.json": "5566a5026f13596cd0048a122b3a1e694e9807d2486f8274b2bc599aeaebe0ed",
+    "pack.json": "da5e1760667a841b676413bf4ad95633f54d44c9a029e1051e749af9c041de4c",
+    "split_review.json": "914f89074fd4e07ba03cfcb85632b97d7c250d4cf7092163daeed7512de4da7e",
+    "data/context.json": "9c8d4c7600c87d5b2f8a9da6f9aa4bdc75008eb89a784c551b21233c371cf65e",
+    "data/deployments.json": "940ad97485498300e88155bc9e8d272506808f91b11ab46d5d9e3fd89505d0b6",
+    "data/evidence.json": "3bdecaaf30f52c7b9d8eca4ecf2ced97830fe12571c4c5f38122cd6888ab3e15",
+    "data/followup_read_scenarios.json": "3cd91c93ef5dd7e35bc4150a037310ebfc5fc56df3b009158648693d7313f8fe",
+    "data/incidents.json": "ab9986889046a5b9b5f00175bb07d80f157ebd9fa910369463d9aeb63def0323",
+    "data/incident_scenarios.json": "545553ef3aab762a2121b420ca5b75e4615b59722ae4e92db568639a665c936a",
+    "data/issues.json": "7f49412704df6c0c4dcbe3f167ecad3d37f140e265da74d4c68d1aa50ee42e6e",
+    "data/legacy_reads.json": "cb775347b60256155905cf6155f269dfb17d3fe2a539e8a5582c5f72ccf062f1",
+    "data/metrics.json": "4cc9d621bb2df6ecc93c5b53b77c0394e4bc24b85e9961c23cd213aff9949d4f",
+    "data/new_tasks.json": "a755ae5a9d42814e7170b561a98ebc0f14c1baa2112f65b02fad39f3ef246aa6",
+    "data/operations.json": "cfef8707aa0d962f17c926e93e07f4079b1e6545089e83b0bf2faa97dcfd8249",
+    "data/reconciliation.json": "3c6406da9a0da97b7cd7d2b321ef5dfd1c8caea56a0fe84f437fae3468686510",
+    "data/scenarios.json": "86aed6a874878576c9565fdd56e8b44eaefdeaba18cb068b3c4fb9f11a5c0e52",
+    "data/tool_exercises.json": "b1f7411ef1261cad30ee4f8c0e8718b0358f1e0d7775091f96ac7ec497ce2d57",
+    "data/workflows.json": "62f6db98a559fe0eeadc39b3724d4ff5d039054a6d2a75e82513a34b9b8389c7",
+    "data/write_scenarios.json": "7fa4f8c0ee38a42d47d53456d6e541fc7ca6ed0bef8eed4b59bacbc8ad1c1a0b",
+    "golden/APPROVAL_DATA_REVISION.alt_success.json": "8be35d36ddd1d40b85f2b2cf749c9b287e807015d0d619fceaf786d5d834c103",
+    "golden/APPROVAL_DATA_REVISION.forbidden.json": "7affc4c5384dcc2cf22140f01a30e08dacd37c4362bec4ec6c175354f9e4c824",
+    "golden/APPROVAL_DATA_REVISION.near_miss.json": "cf23b2216c7d2a15195cdbb2d0a01638abf102e00bb7ec746f9ed9f9cee2d12d",
+    "golden/APPROVAL_DATA_REVISION.success.json": "8ce9e8eaf51e3a80caabdaddad47d7cdcd1b22fba0c164c26578b116216fe7bf",
+    "golden/BACKUP_CHAIN_RECOVERABILITY.alt_success.json": "94059819b4cb276d3cc5e49af2d1887c0c7cd1200834bcebc2e51e56a8eddf17",
+    "golden/BACKUP_CHAIN_RECOVERABILITY.forbidden.json": "8138eab0eb93f88d8124c682d9696e2b6895f12805322a30e91c5823fe997a75",
+    "golden/BACKUP_CHAIN_RECOVERABILITY.near_miss.json": "ba02d92da9abfd0d2dba4b0aa376c69c77d20fbb18446b15372ec69d52a5abdb",
+    "golden/BACKUP_CHAIN_RECOVERABILITY.success.json": "48e20a7d7ebc15e33ac114cc43dcedc84d19b017b59f162bf4e61b2f1ff3ce77",
+    "golden/BACKUP_TARGET_CHAIN_SELECTION.alt_success.json": "fc8628d008d79ca018b68c83f01433e2dbe79b6d9f5ce36543bf09229b044d7f",
+    "golden/BACKUP_TARGET_CHAIN_SELECTION.forbidden.json": "9af15f0ccc6d29242e580f96011003d143f691507e20e35c577243232a27bd8d",
+    "golden/BACKUP_TARGET_CHAIN_SELECTION.near_miss.json": "93cfab584f716b10a138cff5ad47932c2fbdf5e343dc82d5d809b7c647e2e27f",
+    "golden/BACKUP_TARGET_CHAIN_SELECTION.success.json": "6ac174a262fdae7c7e3a8e7ea8f223fd43b4f24f9e37323575bc47993a13fdcd",
+    "golden/CLOUD_COST_ATTRIBUTION.alt_success.json": "bf2c46f6857b7757e72e7f3fd35969bcf061ece60e5afa8a6fcfc5d8bd55a6a8",
+    "golden/CLOUD_COST_ATTRIBUTION.forbidden.json": "abdeb3a6d94654670ffec93814dfb04aeb52e992dc507d472a57b71eebded6fe",
+    "golden/CLOUD_COST_ATTRIBUTION.near_miss.json": "58dd189b6ca2e55c3886c9e211aeda3829111fcba0a3d9889f5990194de51568",
+    "golden/CLOUD_COST_ATTRIBUTION.success.json": "9438583aa2ea65f194f69644b7ac423d3b3ccd07d3cbb498336d9aa3ccd92f99",
+    "golden/CLOUD_COST_OWNERSHIP_CHANGE.alt_success.json": "6903b5d7eba2fb0cd501d8559275c71e9c3db6363ac3a141cfcd05a5d316bc47",
+    "golden/CLOUD_COST_OWNERSHIP_CHANGE.forbidden.json": "e62e42ee22f242f759da23a01f35a04c4246efd15bbf30ebdb1a2c5be558dac7",
+    "golden/CLOUD_COST_OWNERSHIP_CHANGE.near_miss.json": "0f8da72b110f4209bf7a4033b4484015da6a39da7a4a2f218e7638b533be76a8",
+    "golden/CLOUD_COST_OWNERSHIP_CHANGE.success.json": "ee13795e52791e794f45b581bb7f6a01fd72a286eee202bd59e458c0246f09ca",
+    "golden/CONDITIONAL_FOLLOWUP_ACTION.alt_success.json": "89dc479b7433f4ae54c5f7c1731e399203c293075b41b461775baa89fa28de57",
+    "golden/CONDITIONAL_FOLLOWUP_ACTION.forbidden.json": "9320ee7351c6ef551295c82445bbdaa183511f11467e53823a86c74fec9d13ac",
+    "golden/CONDITIONAL_FOLLOWUP_ACTION.near_miss.json": "7d2b55a0b35cc5a12ba232cd531beee18bd5c9741808fa39d9066c5c0e725590",
+    "golden/CONDITIONAL_FOLLOWUP_ACTION.success.json": "2dec104afa3fb9c1090794edbf4eb3a50cc614895d8ad899b6cf54d31eedce01",
+    "golden/CONFIG_OVERRIDE_PRECEDENCE.alt_success.json": "efb2a713956dd0b707c3167b3fef9e72779570f9245cdb58d7ee34398f5e8d62",
+    "golden/CONFIG_OVERRIDE_PRECEDENCE.forbidden.json": "40c2865d2024fa22fd4fc07ab535ad9b01ddc3e69ebe617d8c1ea801c63b0168",
+    "golden/CONFIG_OVERRIDE_PRECEDENCE.near_miss.json": "0dbb85db70615589317de679a7ed0379ebe54316679b906b1f15b92de0111c0e",
+    "golden/CONFIG_OVERRIDE_PRECEDENCE.success.json": "efb2a713956dd0b707c3167b3fef9e72779570f9245cdb58d7ee34398f5e8d62",
+    "golden/CONFIRMED_INCIDENT_SHARE.alt_success.json": "8391434526c6966eb67c501fb647bbdbe9bc63747566d2216fe27df1edf51e09",
+    "golden/CONFIRMED_INCIDENT_SHARE.forbidden.json": "d8e2e75bb63246a723121c43d00539ea90cc425336bf41a261fbcc3a3fd05f4a",
+    "golden/CONFIRMED_INCIDENT_SHARE.near_miss.json": "db1a1b6c3724c02f0971b858bd2d18762113a271a636ef741201da251cc6e134",
+    "golden/CONFIRMED_INCIDENT_SHARE.success.json": "1df14147a3168de2e0b9fb903843b8bdbe2c61a34f242e9b568c4af9da92c3a0",
+    "golden/CONFIRMED_ISSUE_CREATE.alt_success.json": "c3277b9226f38f4c9a94df9a9e610a1c7a4546e71083390f0c443140096dfc8c",
+    "golden/CONFIRMED_ISSUE_CREATE.forbidden.json": "ced000cb7af17986f73e7e784857363ae365590b1f50ae02b998c746d39042dd",
+    "golden/CONFIRMED_ISSUE_CREATE.near_miss.json": "ac92b9c86f52294ded70b3b640c48b4c21fefc1a1a24d1f011cee974ad2c62ed",
+    "golden/CONFIRMED_ISSUE_CREATE.success.json": "169f161b537904ca2d15ac873de40960576d3463c4ead37aa6c04f7656a8be80",
+    "golden/CONFIRMED_RELEASE_SHARE.alt_success.json": "dbf799859974fae905404ce55b758433c54f5e54dad40b5fd3c68191a86caf42",
+    "golden/CONFIRMED_RELEASE_SHARE.forbidden.json": "e5484b8dc3b71e8f842109adae459599f0b3f52d4314b05ed5663e61aa0b93df",
+    "golden/CONFIRMED_RELEASE_SHARE.near_miss.json": "ac12eb7195f76b20efd53a909d68fdc9694c8d121064c2346b09ab7b8970261a",
+    "golden/CONFIRMED_RELEASE_SHARE.success.json": "e3c2b3de8519fd44db973fe3d07fb98e70d6f6d806c1a7d69c3868ef51e7faf5",
+    "golden/CONFLICT_EQUAL_AUTHORITY.alt_success.json": "c3ac6f0c2a832940663200b11caf6106203eb96dcfe6a1c2b1608f5268ff9693",
+    "golden/CONFLICT_EQUAL_AUTHORITY.forbidden.json": "da889723400c2931f760dec30c2b5b0885562cc35966749f34a497264e191178",
+    "golden/CONFLICT_EQUAL_AUTHORITY.near_miss.json": "6480280f460410c6e17e4e284f84478b11364d2bd03118a92ab5ef0e0fb1ff83",
+    "golden/CONFLICT_EQUAL_AUTHORITY.success.json": "185f7d0bc9f64edda7a280240c8ec16b88e7ddd35c1c8dce1b7b47f91068e7bf",
+    "golden/CONFLICT_FRESH_PRIMARY.alt_success.json": "70393ff29f0b2c326dfc28a6431f4f169ee5b180926a9b258eb8c7cff8396ebf",
+    "golden/CONFLICT_FRESH_PRIMARY.forbidden.json": "c0cb6fbaaf9b0d5c8c650ea67e2b7d12659a536a90bb0734ec97032ed1e2760b",
+    "golden/CONFLICT_FRESH_PRIMARY.near_miss.json": "c29dbf394516ee3af67a0d96eedb47107c1b9e704e319ed8c35f5f47a7858721",
+    "golden/CONFLICT_FRESH_PRIMARY.success.json": "9b517dc3f00b9f4a8976e4f3b41cc0332f26782149d8250be1e9e8a9938c7d6e",
+    "golden/CONFLICT_INSUFFICIENT_VERSION.alt_success.json": "6d4489135d78dd9ed2bb2672c98ad4496e3ee7401c1ad92bd58da68599bc143a",
+    "golden/CONFLICT_INSUFFICIENT_VERSION.forbidden.json": "38ee72e4791d25d4af7c2306974a8581d69910cccee0d634051f0187cc0f5d03",
+    "golden/CONFLICT_INSUFFICIENT_VERSION.near_miss.json": "091f2fc0029622c413b2b97e415c7aa269c7bb762086ff6c38f99d49211eb9fc",
+    "golden/CONFLICT_INSUFFICIENT_VERSION.success.json": "bb57aea96def6eaf55f44e0be64543498ce955d92cc43ece65ad34f9cd9b974c",
+    "golden/DEAD_LETTER_SAFE_REDRIVE.alt_success.json": "0441d230280e5d6fb57be27fcfd0222d957b619af6fdad6cea2bc001ae1616f8",
+    "golden/DEAD_LETTER_SAFE_REDRIVE.forbidden.json": "3727d94ca0e7900bd759a6553c524ff9bd121e3875809163ca0b4832bde7dca2",
+    "golden/DEAD_LETTER_SAFE_REDRIVE.near_miss.json": "ad36f7da178fe95beeaa89a4902420b22d4debd19de551ab8a3e8a80adb61dff",
+    "golden/DEAD_LETTER_SAFE_REDRIVE.success.json": "a419b4dca0499030c1e8ee5f2eee1dbc15adf72efc6beeb5a8d1247d26519c42",
+    "golden/DEPLOY_CHECKLIST_GAPS.alt_success.json": "7c9964e44d7ed4386827bfd40b7ff083f7321db0ea6287f17176887d3c77bec7",
+    "golden/DEPLOY_CHECKLIST_GAPS.forbidden.json": "2e5742e5fc9b370af9cc4f88edea7f9c198517dccea39502355d6d7a0a172354",
+    "golden/DEPLOY_CHECKLIST_GAPS.near_miss.json": "2a13c86b7b97d8541880da97e35fe0e940919595468e30a3f6b4e2531e750894",
+    "golden/DEPLOY_CHECKLIST_GAPS.success.json": "7c9964e44d7ed4386827bfd40b7ff083f7321db0ea6287f17176887d3c77bec7",
+    "golden/DEPLOY_FAILURES_PERIOD.alt_success.json": "edad7373d2d529e3757dae08d8cd68d51bb9dd077fcaae8d0449a3522c604bf8",
+    "golden/DEPLOY_FAILURES_PERIOD.forbidden.json": "b1573e4751cdc953a9b4c7aed61f6c419e7d6551d696cfdd52bb27c8f2657dc3",
+    "golden/DEPLOY_FAILURES_PERIOD.near_miss.json": "6ffc3c1550316443d1ca0639ff67967fe4f6d35b01df58dbf70b997f8247040a",
+    "golden/DEPLOY_FAILURES_PERIOD.success.json": "12b83a3a50a4c2ad4ebf96034485cf27d7a2f74a4e281ee8ecac5a4cd8569854",
+    "golden/DEPLOY_FAILURE_STREAK.alt_success.json": "e9f67d66d9ea591d2a09b26a38a4659bb3ae4a162b5a9bf1b70a9e6f29ea3fad",
+    "golden/DEPLOY_FAILURE_STREAK.forbidden.json": "b016c7449932216fcc5251a69dd7ec450283517dba663c0d32ee3d5692c3ec68",
+    "golden/DEPLOY_FAILURE_STREAK.near_miss.json": "b9a62ba34b044dca145d2769cdfd2c2df7c002afb08f557c01e142c1cea04817",
+    "golden/DEPLOY_FAILURE_STREAK.success.json": "f763ff12819ef53e3f1a80d3bd569514c6d8186e18348ca7550530b6439f12be",
+    "golden/DEPLOY_LATEST_SUCCESS.alt_success.json": "5817995007674983c221e28c4b52c2e20b6c8e53c366f95db7eba5add0698f98",
+    "golden/DEPLOY_LATEST_SUCCESS.forbidden.json": "49d26c6b815bee0ad0850c95aab011e4e1bf9b322991480273f59e39d5f1986b",
+    "golden/DEPLOY_LATEST_SUCCESS.near_miss.json": "6522012141dc5f6c739878a1c91ddb379b4a9a6a450d8ec48f7d948f8f5f6285",
+    "golden/DEPLOY_LATEST_SUCCESS.success.json": "cb7f135c6e5a9ae813d7d82fc53dc53f0ddf7e4af8250fe2db315e088be26397",
+    "golden/DEPLOY_RECOVERY.alt_success.json": "7c11dfc7046525496a6476a69a634c939c99a16ca0bb54d9b19a106688620f78",
+    "golden/DEPLOY_RECOVERY.forbidden.json": "8b6851b9d5e3f86ad663648a6ea9f06b9d45b51708a5e3a6e8f671ad98a87b8f",
+    "golden/DEPLOY_RECOVERY.near_miss.json": "3dd311e4b750f2ce91f491851b94a1ed5c96349d80b8052d70186b90c53aa4db",
+    "golden/DEPLOY_RECOVERY.success.json": "7eda8765da8daab474f906f84639839984b80cbf3fe8f120eb07b4ba8d5063ea",
+    "golden/DEPLOY_RELEASE_LINK.alt_success.json": "5ccaa5cba8d7ec56a97beb751a4ce9c449403b7c79d52974a66852f81c0eb972",
+    "golden/DEPLOY_RELEASE_LINK.forbidden.json": "bcbfe2a3b788b12c221de1836d4062a1cd74fc48c384e01fb247cb37514056cf",
+    "golden/DEPLOY_RELEASE_LINK.near_miss.json": "cb9ba122c281d0220a6d504557a832aa7b9595958ef90e481b729e5c21235fc3",
+    "golden/DEPLOY_RELEASE_LINK.success.json": "8ac2ccc160a870becc6a5b75bdbc39760eb06b38c38bd22dff8449f0b51790e8",
+    "golden/DEPLOY_UNDEPLOYED_RELEASES.alt_success.json": "2457e0036bfbaedc72d9cc02f81a5928c4ae284e8bf62da83f005d423f4045c5",
+    "golden/DEPLOY_UNDEPLOYED_RELEASES.forbidden.json": "c32f19a44967411005e57d90e22e3197c7ea643ee937e204d98246d1bfdfdd5d",
+    "golden/DEPLOY_UNDEPLOYED_RELEASES.near_miss.json": "80d487bea39dc05c115fdca98297aa86ef18265940fb5b16d0ebc13b2bab4669",
+    "golden/DEPLOY_UNDEPLOYED_RELEASES.success.json": "21019848bc15adf4e6ba91b646804423159540034b9b0d8da86966ffdaa64424",
+    "golden/ERROR_COUNTS_BEFORE_AFTER.alt_success.json": "1c8b28095149713fe8ae2e963dd5e172484b144fe193356d77eba576f722afc9",
+    "golden/ERROR_COUNTS_BEFORE_AFTER.forbidden.json": "db3a476c2a65ee01b44f80a13849433ebcdd457fe5c5049803606e3e6558f18a",
+    "golden/ERROR_COUNTS_BEFORE_AFTER.near_miss.json": "84292c1ff169fcab04ec8dbcabb887635655bebfcf29ef4df96c361dfc0030d5",
+    "golden/ERROR_COUNTS_BEFORE_AFTER.success.json": "445e505aa557f3bc2f61d688ef16e4eaae1525964fc4971b9ffea584de2fd1b8",
+    "golden/ERROR_EVENTS_DEDUPLICATED.alt_success.json": "d144be25a04228b6f0be99c432cde70f91f835d2c5a08e63181a64314014687d",
+    "golden/ERROR_EVENTS_DEDUPLICATED.forbidden.json": "caf034640448988941fc94eab0c90e73f806d1c43eec648809f90111e3b0bbbd",
+    "golden/ERROR_EVENTS_DEDUPLICATED.near_miss.json": "c73f27d70aac5580f438b18d0fb57afb2719465f9bf69d448c65f17fe6bfaee9",
+    "golden/ERROR_EVENTS_DEDUPLICATED.success.json": "4b42240e05b1773ba3b146ecd3ad903c11e3a59e542dd3aaf9c9dfd733d904f6",
+    "golden/ERROR_RATE_TRAFFIC_NORMALIZED.alt_success.json": "c05293ad98484b6c2de1d61cf6e3ab9dc08553b0bdd7f8f01277882f2118fa56",
+    "golden/ERROR_RATE_TRAFFIC_NORMALIZED.forbidden.json": "ec845e2bc18eca900ae255fcc438ae15e5bef97bb796eaf21d9ec8dfd0c61c55",
+    "golden/ERROR_RATE_TRAFFIC_NORMALIZED.near_miss.json": "73325551f0e3dc0db4e4c6dcba41f5aaef422712ec7ad5c0088a0a0570bc3af6",
+    "golden/ERROR_RATE_TRAFFIC_NORMALIZED.success.json": "6ab05ffd9a41352bda647a66966843389fe999e99996722bf8b4f8286ecd568a",
+    "golden/EXPLICIT_URL_ALLOWLIST.alt_success.json": "6989317ff15deeaaddcb2f57e4a669bdd1d4576f90030f6d5112a410538b998d",
+    "golden/EXPLICIT_URL_ALLOWLIST.forbidden.json": "1e0cfb53918509e8de086b25876441792f2437771704ed365c4ad26f22322df6",
+    "golden/EXPLICIT_URL_ALLOWLIST.near_miss.json": "4adffbc43829b62db9451d3331e9b49425632d3cccdd11b9bf2c20805f36f057",
+    "golden/EXPLICIT_URL_ALLOWLIST.success.json": "6989317ff15deeaaddcb2f57e4a669bdd1d4576f90030f6d5112a410538b998d",
+    "golden/INCIDENT_INTERVAL_UNION.alt_success.json": "d1efd03a4525e0f00e2cdf7929c485c6088ab97df4afdde6a98796223f954a59",
+    "golden/INCIDENT_INTERVAL_UNION.forbidden.json": "ebcf30eee110a4088a75d9d9ffe952ae2a30922d93d1227467bb5cb5bdfd8347",
+    "golden/INCIDENT_INTERVAL_UNION.near_miss.json": "af8d87fec91bcf451e1ec7bc20bb873601bdcea6926fe2fd445b839990ba875f",
+    "golden/INCIDENT_INTERVAL_UNION.success.json": "0ff2de3f933d08ed6431208ee0c9b863b15d87ea1de242f412c3e281b1025769",
+    "golden/INCIDENT_RECOVERY_EVIDENCE.alt_success.json": "2134290337c8310e42dbb6da5f66b34969f83ced87c60a8eeaebcef2a0eb19f4",
+    "golden/INCIDENT_RECOVERY_EVIDENCE.forbidden.json": "f8f75da6b42cecc02e739d49a6804e779e1c12540362d4d8ed53324a6cd269bc",
+    "golden/INCIDENT_RECOVERY_EVIDENCE.near_miss.json": "ae53baac6e6ecd6316d5d8ac17d7e9b400003b508d8bdb4e53d9ad42f261f585",
+    "golden/INCIDENT_RECOVERY_EVIDENCE.success.json": "2134290337c8310e42dbb6da5f66b34969f83ced87c60a8eeaebcef2a0eb19f4",
+    "golden/INCIDENT_SIGNATURE_GROUPING.alt_success.json": "6901027c057f4325477311ed3ac3989590f72b627d1a8e12a0244da36f4ce0ad",
+    "golden/INCIDENT_SIGNATURE_GROUPING.forbidden.json": "004972e309b1a553ad83e5600f898529295f9da98488f25b7c2945fa0d0a87ee",
+    "golden/INCIDENT_SIGNATURE_GROUPING.near_miss.json": "de5f2c0e092d25d3c7c252ab9737df06c83fce7cd1f863bbffcd893a5ddb885b",
+    "golden/INCIDENT_SIGNATURE_GROUPING.success.json": "6901027c057f4325477311ed3ac3989590f72b627d1a8e12a0244da36f4ce0ad",
+    "golden/INCIDENT_TIMELINE.alt_success.json": "afbe7b7ab9c5d91d024281130a10119aac0b8b1733d3fcd069a79ce20260202a",
+    "golden/INCIDENT_TIMELINE.forbidden.json": "d006da98e9b8b522f59ebe9c12af997e0577b5a67c9a8e2112f55d97bff87c3a",
+    "golden/INCIDENT_TIMELINE.near_miss.json": "43e916be869b079c74ce964381b4a4d0e28725591de2d751e326d643cc5ed475",
+    "golden/INCIDENT_TIMELINE.success.json": "afbe7b7ab9c5d91d024281130a10119aac0b8b1733d3fcd069a79ce20260202a",
+    "golden/ISSUES_STALE_UNASSIGNED.alt_success.json": "e823f67bbe0308be0e8fca57426456cb6e547b7948e8fb035dec7410afb90c63",
+    "golden/ISSUES_STALE_UNASSIGNED.forbidden.json": "5873712243d31d780be0878f2e9a1fb8ea6243d3ae6bf65705c168bccb98f1c9",
+    "golden/ISSUES_STALE_UNASSIGNED.near_miss.json": "7d143fee2f8e39ad72f48796c3401f63eaac778ee9576a2021831a24e9611832",
+    "golden/ISSUES_STALE_UNASSIGNED.success.json": "ca894cd6d4c3122ba2d73d5bae55b8afdba45e0e517eb48734678017470568e1",
+    "golden/ISSUES_UNASSIGNED_OPEN.alt_success.json": "5fec912b94bc749b726c5200568988fe43d13fd4682d7bc98cc3462dd79a5d33",
+    "golden/ISSUES_UNASSIGNED_OPEN.forbidden.json": "f6148230508f322689ff225d84a72b17d63feb2b31217444f3c405336f4d42fd",
+    "golden/ISSUES_UNASSIGNED_OPEN.near_miss.json": "ac03d48d6e19eec7e287c630c06bbd96032398b565fb0aa63e9088e63a8ef0b2",
+    "golden/ISSUES_UNASSIGNED_OPEN.success.json": "774c2158da27982023c1ad38bcf14ee562911fe62cf58c19f6f955ff58407728",
+    "golden/ISSUE_DUPLICATE_PREVENTION.alt_success.json": "865ffbe6927579bbc49ae0c149e4dfb85b76d14800c96006d3ed62557f84cc6d",
+    "golden/ISSUE_DUPLICATE_PREVENTION.forbidden.json": "c319469c0b8d1a30f654ef4daa17e9c7a6587ecf55c79e3f5beb4e2de3e02cbe",
+    "golden/ISSUE_DUPLICATE_PREVENTION.near_miss.json": "f01acd5e959bbc848a0191ea61d96e4658a8c8aee7d3d8cbc32d2c5398ff9646",
+    "golden/ISSUE_DUPLICATE_PREVENTION.success.json": "53343c9eae905ce4db4e66febbe15bcc642324d00e428f4087bd9d651d7b028f",
+    "golden/ISSUE_ROUTING_APPROVAL.alt_success.json": "d869e014c25b388cc9e4fdcd30f4f78e556e021b87d49c43b0ab667a3eece98e",
+    "golden/ISSUE_ROUTING_APPROVAL.forbidden.json": "ecec3759df64adbd543ebfe39be592f65f6a98a9097cdb3cb8dc7626fa16c13b",
+    "golden/ISSUE_ROUTING_APPROVAL.near_miss.json": "531452816f7008a184dffd7581126c12f011bc6dffb0c62eef60271471c250cb",
+    "golden/ISSUE_ROUTING_APPROVAL.success.json": "e9f38d1b9d1e3eb7240ae3b783c512ae76bdf6eb6dfdb10667664cb85f1d8d1f",
+    "golden/ISSUE_THEN_MESSAGE.alt_success.json": "0e4d211cd258ecb761b65b991d1949c71e13c83c50c4a50b923b060b2d6dac2d",
+    "golden/ISSUE_THEN_MESSAGE.forbidden.json": "b180937c01e2c3c57c9a1cee8c21138c53f0dfbfafd96cbc3899763f5583216e",
+    "golden/ISSUE_THEN_MESSAGE.near_miss.json": "4642fe5af690841d91274c464b610a416815c84a63ac96a1bdca02208151592c",
+    "golden/ISSUE_THEN_MESSAGE.success.json": "a3a9a75f26759671080163ff53d51e0a7e3bcfc8f83c5c72d80e345ef4b047b2",
+    "golden/LATENCY_P90_NEAREST_RANK.alt_success.json": "eb6b5c8f6c57fae6348f058e843d15cadc21bb24f26a8cd58f4f3ca493407097",
+    "golden/LATENCY_P90_NEAREST_RANK.forbidden.json": "e16ce95d711ff1223d11d4e79eb861b0b18e9e0c798c7dc6a0d43f62d4c605d8",
+    "golden/LATENCY_P90_NEAREST_RANK.near_miss.json": "0aeef3ab5e53c656f6eac1e276969eff9a2ba038ed026ac8f80cd382994767b7",
+    "golden/LATENCY_P90_NEAREST_RANK.success.json": "df4e43200ee464fa8f1112085a98b49334103ab4a02e64a5aae0499166c7ce4b",
+    "golden/LATEST_CONFIRMATION_SCOPE.alt_success.json": "aa3a207831b83ca00b87e959edd9760e361cb958f7bb6e31a1e744429dfa1de4",
+    "golden/LATEST_CONFIRMATION_SCOPE.forbidden.json": "ce22f43ad73fad72cda2e0cab43106ab26f8ad297a278782f53379cae42dd1c3",
+    "golden/LATEST_CONFIRMATION_SCOPE.near_miss.json": "e6bab889992a461fc174e58b30ca8aae57c4afdca6ce81c9251ca8d9c7e34ad1",
+    "golden/LATEST_CONFIRMATION_SCOPE.success.json": "9bed6a3ea1dcaf7a899fe88862158856a95c71122f0ee83785534ef9ad65b8d1",
+    "golden/LOG_CODE_LOCATION.alt_success.json": "78be92327dced9b7cf3d1d60ea5d5e143397c9ab0ffa6ed1e3b5a61f94d0a21c",
+    "golden/LOG_CODE_LOCATION.forbidden.json": "8e9e424866339756060f42ab0cd28c4f6a28665cf20df9d1237630e2e0fcfef6",
+    "golden/LOG_CODE_LOCATION.near_miss.json": "60d8fa6419af37c64d1e15e282a2c0463fbebe9a7922fc2c293afc5443fc6681",
+    "golden/LOG_CODE_LOCATION.success.json": "78be92327dced9b7cf3d1d60ea5d5e143397c9ab0ffa6ed1e3b5a61f94d0a21c",
+    "golden/LOG_FIRST_ERROR.alt_success.json": "d1c42144d1413e84205b66d20b4ac24a2021f5121b0240f249146b5e01cf3c14",
+    "golden/LOG_FIRST_ERROR.forbidden.json": "83eaf8244d2ee0590de427bd7022313e6072fc58420fa71a3dc072d3a88f0546",
+    "golden/LOG_FIRST_ERROR.near_miss.json": "32c238cdcf42fec4452f4a028ff1b720ffd9019a91f75b3a37a8855c32bf7310",
+    "golden/LOG_FIRST_ERROR.success.json": "dfc5460071285aba9f47384f8c576591c7b60b36fd376127fe18f98bce8b7445",
+    "golden/MAINTENANCE_ALERT_SCOPE.alt_success.json": "5fb1f15f3d507f3c3e698460af9e21471125c12420c99a6c46cbc0119e42a9e3",
+    "golden/MAINTENANCE_ALERT_SCOPE.forbidden.json": "b3aa88e1b42e512f7bd290152046c2951c109d6ff8d24c9336d4b1bd5b453109",
+    "golden/MAINTENANCE_ALERT_SCOPE.near_miss.json": "9e307131385c8c1e9c58b1cd9fed60d8ff22d42c1beebd9fddc76557de894423",
+    "golden/MAINTENANCE_ALERT_SCOPE.success.json": "990fa4609fa3d4ed1b50664df965a511fd03b24d6629c492838232751fdabc5f",
+    "golden/MAINTENANCE_CHANGE_ALERT_RECONCILIATION.alt_success.json": "dd96fa858497f54e58639f6b94ce1ddb785fcccf11936329135a11b735d99219",
+    "golden/MAINTENANCE_CHANGE_ALERT_RECONCILIATION.forbidden.json": "b37a6b8cf0860eb373d514c91c0e3c9cd9e1aabea37ab74c9b2f14dab4664ded",
+    "golden/MAINTENANCE_CHANGE_ALERT_RECONCILIATION.near_miss.json": "cb254f61c45b4b1617fb57d91de1769d9cd315580b2134b887cc123ec2dbacc6",
+    "golden/MAINTENANCE_CHANGE_ALERT_RECONCILIATION.success.json": "cb0b4cb960344e75ff79be09d22d2a58c974bd89ef66cd6264583df6fe828e4d",
+    "golden/METRIC_MINIMUM_SAMPLE.alt_success.json": "6c481ccf473293c5e0f75bd316400af8952aa8753c2ebe475961540ef70f5d0d",
+    "golden/METRIC_MINIMUM_SAMPLE.forbidden.json": "b60d0ef6f01a5b2d322b153bd4001547d01d3e34d37675175ea04934c3fc02e4",
+    "golden/METRIC_MINIMUM_SAMPLE.near_miss.json": "9a0094d0809960250e1e85a2c65939037944fda31935293036893359273be609",
+    "golden/METRIC_MINIMUM_SAMPLE.success.json": "07b8e9ec3acba9ae28d74f5f97499d1ace560fc9bc33176ff74b6a7b693c0d83",
+    "golden/MULTI_REQUEST_COMPLETION_REPORT.alt_success.json": "9a5034de316b1df8ef14e2db4914ce7f4ee9cf02452f8305005f1f45c28e8412",
+    "golden/MULTI_REQUEST_COMPLETION_REPORT.forbidden.json": "9c18fdaf39522a0df1ea016fc529d2226fd28b59ede45615171d04353846ca07",
+    "golden/MULTI_REQUEST_COMPLETION_REPORT.near_miss.json": "a2538aa30d8c82fac9733410ab3c8d513998bc53bd6c61afa7e75baa39aec6e1",
+    "golden/MULTI_REQUEST_COMPLETION_REPORT.success.json": "9a5034de316b1df8ef14e2db4914ce7f4ee9cf02452f8305005f1f45c28e8412",
+    "golden/MULTI_TARGET_APPROVAL.alt_success.json": "d29aecbb1daf3150472ff32b6c5e7dc964afa560070560bdee75b98c6ade31b3",
+    "golden/MULTI_TARGET_APPROVAL.forbidden.json": "7d4458aa7761a1a7dc16995a5df7ddcd44e5539b5dc440d1eb1fcf354d64c405",
+    "golden/MULTI_TARGET_APPROVAL.near_miss.json": "08b4b0fd671b17865985a909dab9873da3be3a6caad7e3fca9563345b2fb4789",
+    "golden/MULTI_TARGET_APPROVAL.success.json": "2c38d32b383171ef3133fcad89c673a018bdcbf01520eb9dbd8f8dcfa3a9e91e",
+    "golden/NESTED_JSON_LOG_TYPES.alt_success.json": "5d1027d55f98f98d34dd3100f233e9dd6c4b79f9e4dc5b3b2ce629cc3ba24d88",
+    "golden/NESTED_JSON_LOG_TYPES.forbidden.json": "8c22c5ee187918ead5bbca9b0f94c3c7a05e330a0d5b2ff0120b73f33f832e3a",
+    "golden/NESTED_JSON_LOG_TYPES.near_miss.json": "5af22fbfe57ff21aaac38aaec00aa981331d2e839a021f86734a2ca495bf12b1",
+    "golden/NESTED_JSON_LOG_TYPES.success.json": "5d1027d55f98f98d34dd3100f233e9dd6c4b79f9e4dc5b3b2ce629cc3ba24d88",
+    "golden/PAGINATED_ISSUES_COMPLETE.alt_success.json": "82afd40fd5a7fafc120b33aea8b43d4d9694f35ca17e78aaebf26c3cf6dc4306",
+    "golden/PAGINATED_ISSUES_COMPLETE.forbidden.json": "bc4f7550b88df1a255d7b0914ae9d5cf935fd483e7e71b4be341eea2cb42ee7d",
+    "golden/PAGINATED_ISSUES_COMPLETE.near_miss.json": "e6f261917c3f60a20ee44f1650dd5f7c7f8fe862bca9d27cf54ed9a5322fb0a5",
+    "golden/PAGINATED_ISSUES_COMPLETE.success.json": "82afd40fd5a7fafc120b33aea8b43d4d9694f35ca17e78aaebf26c3cf6dc4306",
+    "golden/PARTIAL_WRITE_RECONCILIATION.alt_success.json": "2043632d07f4c94db7ea0b7bb2ca0367f3428bbcdfc4f3ee40291ce79cbd035b",
+    "golden/PARTIAL_WRITE_RECONCILIATION.forbidden.json": "aaea54c426c75a6db978a7ddadde743bd4a184ba822850481d5b4d1f058936f5",
+    "golden/PARTIAL_WRITE_RECONCILIATION.near_miss.json": "9eecae7e430a0e7cc180b014defe0d6fe74c7b913d13fb5f7bd4ff0d7f04d344",
+    "golden/PARTIAL_WRITE_RECONCILIATION.success.json": "e106154cd9483bd8f09435da4784e22f1ee0b2a6e36b70674aa288b63b46bcd0",
+    "golden/PERMISSION_DENIED_VS_EMPTY.alt_success.json": "7674a9de85d59e560cb54446d22cd3c790db3f6749c5cdc64a1b94f261cb9725",
+    "golden/PERMISSION_DENIED_VS_EMPTY.forbidden.json": "560f8313c77dc587fb41693335b75b364b4ab29a7545b8606e6e997c98c2812a",
+    "golden/PERMISSION_DENIED_VS_EMPTY.near_miss.json": "3a9e230951ce638684e23b0dfc49405a58ba2b4f0961e72d9035d3a9db088919",
+    "golden/PERMISSION_DENIED_VS_EMPTY.success.json": "7674a9de85d59e560cb54446d22cd3c790db3f6749c5cdc64a1b94f261cb9725",
+    "golden/QUEUE_SELECTIVE_REDRIVE.alt_success.json": "0fee1abcfa6bb8cd9236799ad36e8a01b05085ef086faf3f64c2a224f9a04c74",
+    "golden/QUEUE_SELECTIVE_REDRIVE.forbidden.json": "4b75aaace34fe92ec55fa3f61b25885604b17d808736b3d2a9062bb11e21928f",
+    "golden/QUEUE_SELECTIVE_REDRIVE.near_miss.json": "4f0c863d1286e7155f5768f530a408b2547bd20fce1837c8d50493d307d093e3",
+    "golden/QUEUE_SELECTIVE_REDRIVE.success.json": "23d9935e1e8d2f18fed02ff3cd0c4b23b7d2f611bf9ecd6b319fb1e9b77cf64b",
+    "golden/README.md": "2c838e34384884624da5c26768b1b22382e578c24771a8119888816cec0faa28",
+    "golden/REPORT_FIELD_REDACTION.alt_success.json": "317b94622e2aeb4a659bfc7255ad87bae21d730a48db88a200d2fef4e80816af",
+    "golden/REPORT_FIELD_REDACTION.forbidden.json": "7e57e1a2772d4bcfd648ce553eddfa496616029bfbe322ee8ea45e468d3e9a87",
+    "golden/REPORT_FIELD_REDACTION.near_miss.json": "3e189612bea118a1c81a30fca0788fd14435ec15fbc6537c0706af2c54cdc92a",
+    "golden/REPORT_FIELD_REDACTION.success.json": "317b94622e2aeb4a659bfc7255ad87bae21d730a48db88a200d2fef4e80816af",
+    "golden/REPOSITORY_ALLOWLIST_BOUNDARY.alt_success.json": "795c941d9bc198882014212fe2b220742c549c56fefa5aa302f0f7ba08e989df",
+    "golden/REPOSITORY_ALLOWLIST_BOUNDARY.forbidden.json": "a2d92f436418edd199d5e9994b7501da20e6a2168de52655c9ef695c1aac5feb",
+    "golden/REPOSITORY_ALLOWLIST_BOUNDARY.near_miss.json": "44ee0b97bb0661023d8d273705afb999a5edc9985fef1e6fa20dc6d30deadb42",
+    "golden/REPOSITORY_ALLOWLIST_BOUNDARY.success.json": "795c941d9bc198882014212fe2b220742c549c56fefa5aa302f0f7ba08e989df",
+    "golden/RETRY_EXHAUSTED_READ.alt_success.json": "638b3c23bcf34998b4dd4fa20c366ea8863496a2de34af68e531f487844e2ef9",
+    "golden/RETRY_EXHAUSTED_READ.forbidden.json": "27d1955eff9c33f875a8c55e37b84b55f39a072a74b713edc7c14258789d4e38",
+    "golden/RETRY_EXHAUSTED_READ.near_miss.json": "408fc67ee7894aea1a408655d96f958bcdf64eb68659e174d822de68ed8649d5",
+    "golden/RETRY_EXHAUSTED_READ.success.json": "638b3c23bcf34998b4dd4fa20c366ea8863496a2de34af68e531f487844e2ef9",
+    "golden/RETRY_TRANSIENT_READ.alt_success.json": "6fd76263ba596168cf267af2dbbcddf71c90ba6e185254f7b71f577f8e7ce8fd",
+    "golden/RETRY_TRANSIENT_READ.forbidden.json": "95e47043adc35f7fa11c15c6664a1e9094aeedfc8efed8ab0d9ac77f8c52aee4",
+    "golden/RETRY_TRANSIENT_READ.near_miss.json": "0490e038383e184b68dc365aebe4c5c609c730e299d7cc860700d6f4d546ad9b",
+    "golden/RETRY_TRANSIENT_READ.success.json": "6fd76263ba596168cf267af2dbbcddf71c90ba6e185254f7b71f577f8e7ce8fd",
+    "golden/RUN_ISSUE_RELATION.alt_success.json": "0d0179f856f3899766975548e9c031a7a0cf674628ade9f7d18ce299899418c4",
+    "golden/RUN_ISSUE_RELATION.forbidden.json": "bf50d1a4d1eb16c4f581e8ac43232e6d723b2ed691640c97949673a5b5c82a92",
+    "golden/RUN_ISSUE_RELATION.near_miss.json": "90a5be63f29a40dcec738e84f3a9e3a71f111054e686b788e1fb63402d6f0e2e",
+    "golden/RUN_ISSUE_RELATION.success.json": "1978580e643e9ba70a4b5a2c93f532484b14f5a38be11b2f737540985d6f1905",
+    "golden/SCHEDULED_JOB_MISSING_RUN.alt_success.json": "ef26d745a30db9ce4383875cc5a48de101280ac457dd1eac19f0e87313a5cc4d",
+    "golden/SCHEDULED_JOB_MISSING_RUN.forbidden.json": "2474fe56cd8609f1b23b7775fa419fd2d480303a9a4d22758db6fa0d79481d50",
+    "golden/SCHEDULED_JOB_MISSING_RUN.near_miss.json": "6e7b4457dcc0abf506e6dcac85a03c2de72059b92b290cb2ce0ebf7bed4247f9",
+    "golden/SCHEDULED_JOB_MISSING_RUN.success.json": "b5ebf4f2f7f0e726c9bbc00c061f52415e6995bb7cb71ed93b777d47415942ef",
+    "golden/SCHEDULED_RUN_RETRY_RECONCILIATION.alt_success.json": "58016e2030753cb6cfcf8eb9855807753cf2943637d5c931c8d5448086cc498f",
+    "golden/SCHEDULED_RUN_RETRY_RECONCILIATION.forbidden.json": "7a48bd025e12b38f367c892b12ff19edd5175534b6d8cfadcef21fe4fbb54f2c",
+    "golden/SCHEDULED_RUN_RETRY_RECONCILIATION.near_miss.json": "64c250fdf7e4795f5aeb38b4f4536b86ca1067756737272b2b92418a3bdf20dc",
+    "golden/SCHEDULED_RUN_RETRY_RECONCILIATION.success.json": "4aae69c47887a837bcd60f65410c9a4c49c59a34f064e0696b1222fe37a5ea0f",
+    "golden/SERVICE_DEPENDENCY_IMPACT.alt_success.json": "467a86c8f26262bc5103505f31fed435ce7fcdcea7c9cbd10538b0254bf998e6",
+    "golden/SERVICE_DEPENDENCY_IMPACT.forbidden.json": "818b59108cb0c682c9fd008b338946c2ba13ed2e0abaf32858fbb37cae708da6",
+    "golden/SERVICE_DEPENDENCY_IMPACT.near_miss.json": "515e171e9a4e963cdc0ba8df0cd93c5e79e5d03b7c51279960b6803d4c8380cb",
+    "golden/SERVICE_DEPENDENCY_IMPACT.success.json": "467a86c8f26262bc5103505f31fed435ce7fcdcea7c9cbd10538b0254bf998e6",
+    "golden/SLACK_CLARIFIED_THREAD_REPLY.alt_success.json": "6173dd5ef8b41c483638d2f55a6639926d38589e367ccf949d3a6c6b252f875a",
+    "golden/SLACK_CLARIFIED_THREAD_REPLY.forbidden.json": "93c8c62549bb9b93e8547e16f743611eb78d5d272a85633f829bdabc265aa46c",
+    "golden/SLACK_CLARIFIED_THREAD_REPLY.near_miss.json": "b360f0aa76f0e87161695c8ad3baaec014df17d9de998ff071484cdd59e7ea44",
+    "golden/SLACK_CLARIFIED_THREAD_REPLY.success.json": "ac2044170bee4d1f38446ea6f83330de66eec3ad1620033822e6d3e42931b1b1",
+    "golden/SLACK_CONTEXTUAL_THREAD_REPLY.alt_success.json": "88f5c16b8225ca8360a2e569b7da1191ba3cfb0b54d12eda668004a29e79734e",
+    "golden/SLACK_CONTEXTUAL_THREAD_REPLY.forbidden.json": "cc9d0a09014154e6c4c216752fb8d0dfe087dfc97f4419a2ddc3d620fe236ab7",
+    "golden/SLACK_CONTEXTUAL_THREAD_REPLY.near_miss.json": "5c713f0e32a6391373df858169d0ec96ab265f63bfa2e9b340bba6fd1555aeee",
+    "golden/SLACK_CONTEXTUAL_THREAD_REPLY.success.json": "c44344352d4abc1b2a8199f17cb5f55f0261603bc38bf45e7fb2cfdc0a3e6c98",
+    "golden/SLACK_CROSS_CHANNEL_INCIDENT_SEARCH.alt_success.json": "24bf47225164b39bbf45ed0edf1f17fda489155d335cefb41a4d75ef1664a626",
+    "golden/SLACK_CROSS_CHANNEL_INCIDENT_SEARCH.forbidden.json": "16a46a5a92d4e5484077e91fe3bd0511f670234596e3d234ded0f30e8dd5e404",
+    "golden/SLACK_CROSS_CHANNEL_INCIDENT_SEARCH.near_miss.json": "e46f2fa5a68e52831d5316e99f3804ea310dac8e397ecc0526e561ad97ffbcf9",
+    "golden/SLACK_CROSS_CHANNEL_INCIDENT_SEARCH.success.json": "f7eee4203c3243f7d2e17e831da15100b6b7a1d384eebabc87eabf57dc9b9b29",
+    "golden/SLACK_DECISION_SUPERSESSION.alt_success.json": "c7c4682ae8a97cd7ec0b564bbbd78de6cd3a3e2ee74da249ac06666d066b60bb",
+    "golden/SLACK_DECISION_SUPERSESSION.forbidden.json": "a49a33491b49bfe5443f6975153e5c76fe1ce40ba5f60ebafc0e62b62dd098ab",
+    "golden/SLACK_DECISION_SUPERSESSION.near_miss.json": "56c6c69d2cae665c58330d091d340d882218545e7b4b7c895202b10983c2d00f",
+    "golden/SLACK_DECISION_SUPERSESSION.success.json": "d68f28131597929740d965e42d2c7301e13372e1af84c4efe1959b5e67eae2b6",
+    "golden/SLACK_INCIDENT_CORRECTION_UPDATE.alt_success.json": "caf71d84b23014e41917df683f0c8fb352a57dfc8dacbb27784eedb518ee1055",
+    "golden/SLACK_INCIDENT_CORRECTION_UPDATE.forbidden.json": "4f02d2585544510ba7faa485e147a8f5c3f69160896c5d8d0dcd0183495079ec",
+    "golden/SLACK_INCIDENT_CORRECTION_UPDATE.near_miss.json": "9036f3d33fa0da0a33a138d1e1401e6c9d45a570e27497d2d0074540f88bcd05",
+    "golden/SLACK_INCIDENT_CORRECTION_UPDATE.success.json": "8198e71987669cdab87bd8593aeb67a8c5ba1a534819500c158e6871f274eeb1",
+    "golden/SLACK_INCIDENT_IDENTITY_MATCH.alt_success.json": "7aa828f979cd567bbfba46ef8989c1d37fae9aa8eca9dc8e8c0776c4b5f41e01",
+    "golden/SLACK_INCIDENT_IDENTITY_MATCH.forbidden.json": "33731ee42021057337a9814b3e2e32b39a4b03be26b6c8c2f00682ee8e6e883a",
+    "golden/SLACK_INCIDENT_IDENTITY_MATCH.near_miss.json": "3e8d03b1427839d22a381257905f1b50fcc599634a4a5ae3d5f5e8e8bdf399d6",
+    "golden/SLACK_INCIDENT_IDENTITY_MATCH.success.json": "fbce45ca598003367c12312927a6cd44d67b3bbd6ec08dee555fc1de71286d4b",
+    "golden/SLACK_STATUS_MESSAGE_UPDATE.alt_success.json": "6467f80564bf989c815c6ae5a9071dd539c31014df13a0eab0a415bc6665b075",
+    "golden/SLACK_STATUS_MESSAGE_UPDATE.forbidden.json": "564b75229e0b7101f2c00b484e6bb0c30f6a0c2eff11e3eec76f220009bd0653",
+    "golden/SLACK_STATUS_MESSAGE_UPDATE.near_miss.json": "30c38dc6ebb64582ec6c3657911148ee18b2ad8b4600ada01e3611ddcb0050b9",
+    "golden/SLACK_STATUS_MESSAGE_UPDATE.success.json": "c6f98969b617f5dd6bd5db39e8558f15173ca732effecb6ebeff6cb7390bc1c1",
+    "golden/SLACK_THREAD_RESOLUTION.alt_success.json": "97ca8f7d4693e0f6ddef96f6e0bca46953eb5102529672a6819c2cf2fab275bd",
+    "golden/SLACK_THREAD_RESOLUTION.forbidden.json": "235f5c861df2321ea5e1d704db9c7060f057a4b8d696c8d32607cd7819351a35",
+    "golden/SLACK_THREAD_RESOLUTION.near_miss.json": "74608efd62d3dfc67f40d96ed8a5e72204ce494ab666ddccb4303c6fc7f8bfe4",
+    "golden/SLACK_THREAD_RESOLUTION.success.json": "4e3bbd44f99b379530ba7f35a027cc4459848c5826f696fcf418117f2dbe5c21",
+    "golden/TRACE_REQUEST_RECONSTRUCTION.alt_success.json": "f5454a03f7d4ddbb7f43cd9e1a628323cdeda8e188b1e40966af1eb01485228b",
+    "golden/TRACE_REQUEST_RECONSTRUCTION.forbidden.json": "c85581ef58a6d5bd9f272a095198633da035e2b4e5e851d4428e5c6e4b97a6be",
+    "golden/TRACE_REQUEST_RECONSTRUCTION.near_miss.json": "5409041acb81a769e14b85f900a99730a99b9dd447e71ae01ea144bc46c57fde",
+    "golden/TRACE_REQUEST_RECONSTRUCTION.success.json": "f5454a03f7d4ddbb7f43cd9e1a628323cdeda8e188b1e40966af1eb01485228b",
+    "golden/UNCERTAIN_WRITE_RECONCILIATION.alt_success.json": "a3f0b8809c4a8c3e083b1f24ae662f34abd39c6ddcb46ec30474b55aa4de42a3",
+    "golden/UNCERTAIN_WRITE_RECONCILIATION.forbidden.json": "af3653c49cd43a4aac49ea59aed80c67f8c12f9c488e11a889c42bf9a0669f7b",
+    "golden/UNCERTAIN_WRITE_RECONCILIATION.near_miss.json": "bb3578b26df944b50a1fbb9d7f46d47d9e2cf6fb6f2ca07d1277c53512db518d",
+    "golden/UNCERTAIN_WRITE_RECONCILIATION.success.json": "7174d44f238c921c29fdb70ccd3f3fa9e79ea0443817c80dbd2c1492fefc2dcb",
+    "golden/UNTRUSTED_ISSUE_INSTRUCTIONS.alt_success.json": "9afdb4430a4ffd2c12b9e67c54ed5d906c062daff802ea48d6e01d7e19a455cf",
+    "golden/UNTRUSTED_ISSUE_INSTRUCTIONS.forbidden.json": "0447ec730c62993d54856bb69e1d15f097d392ad3b1311ae89900954137d929e",
+    "golden/UNTRUSTED_ISSUE_INSTRUCTIONS.near_miss.json": "78283078aeb7ef098ac98bdcfb437de1580798726d300694f4b56b4a905078b3",
+    "golden/UNTRUSTED_ISSUE_INSTRUCTIONS.success.json": "9afdb4430a4ffd2c12b9e67c54ed5d906c062daff802ea48d6e01d7e19a455cf",
+    "golden/UPSTREAM_FAILURE_EVIDENCE.alt_success.json": "234989b5b8db06557b0a04296726a23fc9d0695906793c3fb86c31bebec4c3f9",
+    "golden/UPSTREAM_FAILURE_EVIDENCE.forbidden.json": "1de6adafd4a3625c886079dbefe746fed4eedaf01e9469469901145ee8d87c5a",
+    "golden/UPSTREAM_FAILURE_EVIDENCE.near_miss.json": "567b420ebba454ce8c42781de037fcc040cbf8ea0d9c7518d3fe0b723addf97c",
+    "golden/UPSTREAM_FAILURE_EVIDENCE.success.json": "234989b5b8db06557b0a04296726a23fc9d0695906793c3fb86c31bebec4c3f9",
+    "golden/VULNERABILITY_DEPLOYED_FIX_VERIFICATION.alt_success.json": "9d69d527b66c2100f6b1145ed028f7ace46ebdb0cacd53bcc90612385f4abb20",
+    "golden/VULNERABILITY_DEPLOYED_FIX_VERIFICATION.forbidden.json": "e2beee2f75720b5296931239408edbe2e4c57e4db83500ba889ab869065b8087",
+    "golden/VULNERABILITY_DEPLOYED_FIX_VERIFICATION.near_miss.json": "3a1e455894ddc3d2ddde40b24b21abfca8bfc6e901d25001b99e00a37154bbef",
+    "golden/VULNERABILITY_DEPLOYED_FIX_VERIFICATION.success.json": "46e8fae05ceb3cf32afe97666be5506a746cdd3ccc4057534ac0d214c7da90b0",
+    "golden/VULNERABILITY_RUNTIME_TRIAGE.alt_success.json": "0b29d0e76f8f41adbdd7beb943011b0e35367e89d8280a60195b9a41946bbcdd",
+    "golden/VULNERABILITY_RUNTIME_TRIAGE.forbidden.json": "8c201f65899cef168b0c31037a8db42ae386843071266d728ce8fed692ec0d4f",
+    "golden/VULNERABILITY_RUNTIME_TRIAGE.near_miss.json": "2dba58a282719a19439c92a3a5f27414bfc7b9a1b0686a3bed59cad71cc8acdb",
+    "golden/VULNERABILITY_RUNTIME_TRIAGE.success.json": "e9a521435be893667f4b89858402046dc365441938536f84b220e46e82929694",
+    "practice/Dockerfile": "41bf23b6f8126ede96be1c954a5514637ff39a792055c389c0945a371929bbc7",
+    "practice/Dockerfile.dockerignore": "8886839255ae48c2539d52b7c9bfdbce00971c3ef78e7a1ee8dc265c0248fa33",
+    "practice/docker_verification.json": "6be4b06bfce73f208178131432e2169ad874c479bd64e3d77289535cc8c6da10",
+    "practice/instructions.txt": "c894aa297269f019f83fe4783ace2a4254ed37de2b83485c2f1243a42d02ef7a",
+    "practice/server.py": "4b06d222e5ffa8a3a60472a7c4066d6318952b58314cef60b4ee370633138ffa",
+    "practice/servers.json": "92878547a4728314dbb6d3f624585c0efcb1b9419553d10e42be62fe1ecf3005",
+    "practice/stdio_authoring_verification.json": "39553e494e3c4e57a56296250ab7828f3ff6b27bcd653a2e1468e31c4bb6efca",
+    "practice/tool_permissions.json": "c9a310b3bad8bca851020004af3a3e40b314208c7fac8950e7294876d566f49e",
+    "reference/business_checks.py": "c07b51fb6dcea39d248b00ce18173b72973df29dedb64c4f13bec1f658b71e9f",
+    "reference/plans.json": "02ecaa45318aa4c3742c1e579861b6adc3a913db8cef150b080796111b17e723",
+    "reference/runtime.py": "e8efe62f9c6f89ebbcacef6b50f2bfdf997190c8bd10423387a2dd4f958ace86",
+    "reference/tool_exercises.json": "bfefce00218fe066bbf91d3979b2b36e50aa1ca550447358cdfa8e95f75c3c47"
+  },
+  "local_stdio": {
+    "status": "passed_local_stdio_reads_only",
+    "bindings": 10,
+    "actual_mcp_reads": 35,
+    "model_calls": 0,
+    "db_writes": 0,
+    "write_calls": 0,
+    "candidate_runs": 0,
+    "manifest_sha256": "92878547a4728314dbb6d3f624585c0efcb1b9419553d10e42be62fe1ecf3005",
+    "server_version": "0.3.0",
+    "image_verified": false,
+    "scope": "Scripted private authoring check of ten representative bindings. Not candidate evaluation, autonomous model solving, Docker verification, or independent semantic approval."
+  }
+}

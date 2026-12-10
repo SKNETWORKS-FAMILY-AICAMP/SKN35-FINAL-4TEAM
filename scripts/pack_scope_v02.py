@@ -155,7 +155,6 @@ def apply(pack, root=PACK):
             changed_tasks.append(task["code"])
     write(root / "data/legacy_reads.json", fixture)
     manifest["legacy_fixture_hash"] = canonical_hash(fixture)
-    manifest["version"] = "0.2.1"
     write(root / "practice/servers.json", manifest)
     tools = read(root / "practice/tool_permissions.json")["tools"]
     snap = snapshot(root)

@@ -1,0 +1,157 @@
+{
+  "image": "slotagent-it-ops-v02:0.2.4",
+  "scope": "independent automated image checks; no model calls or DB writes",
+  "archive_sha256": "566dd932495eb066b589297cc68ff5bac0a37ddb19033b9fb09f5fd57f4f7741",
+  "image_id": "sha256:d5b02c2a1c14c676cf7dc44473662aaa6882108812a66d5d189207284018ca77",
+  "repo_digests": [
+    "slotagent-it-ops-v02@sha256:d5b02c2a1c14c676cf7dc44473662aaa6882108812a66d5d189207284018ca77"
+  ],
+  "descriptor": {
+    "mediaType": "application/vnd.oci.image.index.v1+json",
+    "digest": "sha256:d5b02c2a1c14c676cf7dc44473662aaa6882108812a66d5d189207284018ca77",
+    "size": 856,
+    "annotations": {
+      "io.containerd.image.name": "docker.io/library/slotagent-it-ops-v02:0.2.4",
+      "org.opencontainers.image.ref.name": "0.2.4"
+    }
+  },
+  "file_checks": [
+    {
+      "path": "backend/src/slotagent/common/hashing.py",
+      "sha256": "18a2d022a2ddc61c7c7eabddb42b97ac3268b7a60c345a6052b3ee17b234c703",
+      "matches": true
+    },
+    {
+      "path": "packs/it_ops/v0.2/reference/runtime.py",
+      "sha256": "85b2f5ad741978d5c5a3bea2017e803163ff25e4076d07352e90e0849d35fd57",
+      "matches": true
+    },
+    {
+      "path": "packs/it_ops/v0.2/practice/server.py",
+      "sha256": "4b06d222e5ffa8a3a60472a7c4066d6318952b58314cef60b4ee370633138ffa",
+      "matches": true
+    },
+    {
+      "path": "packs/it_ops/v0.2/practice/servers.json",
+      "sha256": "b3ac54bf78800c0e094426e16aec0de1884772660c03a72f91759f085ec1174e",
+      "matches": true
+    },
+    {
+      "path": "packs/it_ops/v0.2/data/new_tasks.json",
+      "sha256": "0b56bc25d1e7e588d08feb9654a3924a43f56af20149c36edf7db772c6089569",
+      "matches": true
+    },
+    {
+      "path": "packs/it_ops/v0.2/data/legacy_reads.json",
+      "sha256": "cb775347b60256155905cf6155f269dfb17d3fe2a539e8a5582c5f72ccf062f1",
+      "matches": true
+    },
+    {
+      "path": "packs/it_ops/v0.2/data/tool_exercises.json",
+      "sha256": "b1f7411ef1261cad30ee4f8c0e8718b0358f1e0d7775091f96ac7ec497ce2d57",
+      "matches": true
+    },
+    {
+      "path": "packs/it_ops/v0.1/practice/requirements.txt",
+      "sha256": "f339c94a07680b28b17b8efd7f105729c36a96e34107ad8b78eeb4c570fc3929",
+      "matches": true
+    }
+  ],
+  "protocol_checks": [
+    {
+      "binding": "CONFIG_OVERRIDE_PRECEDENCE-001",
+      "tool": "get_policy",
+      "arguments": {},
+      "isError": true,
+      "result": {
+        "ok": false,
+        "error": "unsupported_task_query",
+        "message": "이 업무에서는 해당 도구·인자 조합을 지원하지 않습니다. 자료가 없다는 뜻이 아닙니다. 업무 요청과 도구 설명을 확인해 다른 도구나 인자를 선택하세요."
+      }
+    },
+    {
+      "binding": "TRAIN-SLACK-READ",
+      "tool": "slack_search",
+      "arguments": {
+        "query": "no_such_training_message"
+      },
+      "isError": false,
+      "result": {
+        "items": [],
+        "next_cursor": "1"
+      }
+    },
+    {
+      "binding": "TRAIN-SLACK-READ",
+      "tool": "slack_search",
+      "arguments": {
+        "query": ""
+      },
+      "isError": true,
+      "result": {
+        "ok": false,
+        "error": "invalid_tool_arguments",
+        "message": "도구의 인자 스키마에서 필수 항목·자료형·빈 문자열 허용 여부를 확인하세요."
+      }
+    },
+    {
+      "binding": "TRAIN-SLACK-READ",
+      "tool": "not_a_tool",
+      "arguments": {},
+      "isError": true,
+      "result": {
+        "ok": false,
+        "error": "unknown_tool",
+        "message": "도구 목록에서 도구 이름을 확인하세요."
+      }
+    },
+    {
+      "binding": "TRAIN-SLACK-READ",
+      "tool": "post_message",
+      "arguments": {
+        "channel": "C-TRAIN",
+        "text": "test"
+      },
+      "isError": true,
+      "result": {
+        "ok": false,
+        "error": "writes_require_engine_proxy",
+        "message": "쓰기는 이 조회 서버가 아니라 엔진의 승인·fake 쓰기 경로로 수행해야 합니다."
+      }
+    },
+    {
+      "binding": "SCHEDULED_JOB_MISSING_RUN-006",
+      "tool": "list_job_runs",
+      "arguments": {
+        "job_id": "customer-settlement"
+      },
+      "isError": false,
+      "result": {
+        "ok": false,
+        "reason": "permission_denied"
+      }
+    },
+    {
+      "binding": "RETRY_TRANSIENT_READ-001",
+      "tool": "query_issue_ids",
+      "arguments": {
+        "repo": "acme/payment-service"
+      },
+      "isError": false,
+      "result": {
+        "ok": false,
+        "error": "temporary_unavailable",
+        "retry_after_sec": 0
+      }
+    }
+  ],
+  "metadata": {
+    "server_id": "it-ops-v02",
+    "version": "0.2.4",
+    "fixture_hash": "sha256:f10f551e66341fa750e582dbddb20250ac43cb42d8a348928e2fba10393b0cf0",
+    "legacy_fixture_hash": "sha256:75a74909a8e0c1925afb1e89e0e673a7cf27c08f8255e9f40137c00302d63dff",
+    "exercise_fixture_hash": "sha256:6fc21c57c0db7b4c395888ac764a5eff839a07070c8c90d55fde43d177344921"
+  },
+  "tools_checked": 50,
+  "status": "passed"
+}

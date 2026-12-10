@@ -70,10 +70,11 @@ def status(conn, experiment_id: int) -> dict:
     )
 
 
-def comparisons_for_analysis(conn, analysis_id: int) -> list[dict]:
+def comparisons_for_analysis(conn, analysis_id: int, *, include_values: bool = False) -> list[dict]:
+    values = ", c.baseline_value, c.candidate_value" if include_values else ""
     comparisons = conn.execute(
-        """SELECT c.comparison_id, ec.label, eb.label, c.metric, c.diff::float8, c.ci_low::float8, c.ci_high::float8,
-                  c.ci_level::float8, c.verdict, c.reason, c.n_templates, c.n_tasks
+        f"""SELECT c.comparison_id, ec.label, eb.label, c.metric, c.diff::float8, c.ci_low::float8, c.ci_high::float8,
+                  c.ci_level::float8, c.verdict, c.reason, c.n_templates, c.n_tasks{values}
            FROM sa_comparisons c
            JOIN sa_experiment_candidates ec ON ec.experiment_candidate_id=c.exp_candidate_id
            JOIN sa_experiment_candidates eb ON eb.experiment_candidate_id=c.baseline_id
@@ -82,6 +83,8 @@ def comparisons_for_analysis(conn, analysis_id: int) -> list[dict]:
     ).fetchall()
     keys = ("comparison_id", "label", "baseline_label", "metric", "diff", "ci_low", "ci_high", "ci_level", "verdict",
             "reason", "n_templates", "n_tasks")
+    if include_values:
+        keys += ("baseline_value", "candidate_value")
     return [dict(zip(keys, row, strict=True)) for row in comparisons]
 
 

@@ -29,7 +29,10 @@ from . import checks, contracts, db_names
 from .hashing import agent_spec_hash, canonical_hash
 
 PHASE1_KINDS = ("tool_bundle", "custom_tool", "tool_search")   # 기획서 1.3: Tool 자리 먼저. Skill·MCP 서버 교체·프롬프트는 그다음
-HARNESS_VERSION = "0.2.0"   # 워커가 trials.harness_version 에 기록. 스냅숏에는 넣지 않음
+# 실행할 수 있는 후보 종류. 프롬프트는 기획서 1.3 5주차(12/09 사용자 결정)부터: 도구는 그대로, 지시문만 바꿈.
+# 오케스트레이터 후보 고르기는 Tool 자리(PHASE1_KINDS)만 그대로 봄.
+RUNNABLE_KINDS = (*PHASE1_KINDS, "prompt")
+HARNESS_VERSION = "0.3.0"   # 워커가 trials.harness_version 에 기록. 스냅숏에는 넣지 않음. 0.3.0: 실패 호출 반복 거절·확인 도구 설명 (12/08)
 DEFAULT_RUNTIME = {"max_steps": 30, "timeout_sec": 300, "max_api_retries": 3}
 
 
@@ -48,8 +51,8 @@ def merge_snapshot(agent_version: Mapping[str, Any], slot: Mapping[str, Any], ca
     comp = contracts.validate("component_spec", candidate["component_spec"])
     if comp["kind"] != candidate.get("component_kind", "tool_bundle"):
         raise SnapshotError("component_spec.kind 와 candidates.component_kind 가 다릅니다")
-    if comp["kind"] not in PHASE1_KINDS:
-        raise SnapshotError(f"{comp['kind']} 후보는 다음 단계입니다 (기획서 1.3: Tool 자리 먼저)")
+    if comp["kind"] not in RUNNABLE_KINDS:
+        raise SnapshotError(f"{comp['kind']} 후보는 다음 단계입니다 (기획서 1.3: Tool 자리 → 프롬프트 다음)")
     if candidate["slot_id"] != slot["id"] or slot["agent_version_id"] != agent_version["id"]:
         raise SnapshotError("후보·자리·에이전트 버전이 서로 이어지지 않습니다")
 

@@ -1,0 +1,191 @@
+{
+  "TRAIN-SLACK-READ": {
+    "policy": {
+      "purpose": "연습 채널과 가짜 자료만 사용합니다. 판단 문제 없이 도구 사용법을 익히는 예제입니다.",
+      "exercise": "샘플 채널에서 워크숍 안내와 답글을 찾아보세요."
+    },
+    "tables": {
+      "slack_search": {
+        "pages": [
+          [
+            {
+              "channel": "C-TRAIN",
+              "ts": "T100",
+              "thread_ts": "T100",
+              "text": "워크숍 안내"
+            }
+          ],
+          [
+            {
+              "channel": "C-TRAIN",
+              "ts": "T200",
+              "thread_ts": "T200",
+              "text": "연습 준비물"
+            }
+          ]
+        ]
+      },
+      "slack_replies": {
+        "items": [
+          {
+            "channel": "C-TRAIN",
+            "thread_ts": "T100",
+            "ts": "T101",
+            "text": "참석합니다"
+          }
+        ]
+      }
+    }
+  },
+  "TRAIN-SLACK-UPDATE": {
+    "policy": {
+      "purpose": "연습 채널과 가짜 자료만 사용합니다. 판단 문제 없이 도구 사용법을 익히는 예제입니다.",
+      "exercise": "내 연습 메시지를 고친 다음 같은 대화에 답글을 달아보세요."
+    },
+    "tables": {
+      "slack_message": {
+        "items": [
+          {
+            "channel": "C-TRAIN",
+            "ts": "T300",
+            "thread_ts": "T300",
+            "editable": true,
+            "text": "연습 초안"
+          }
+        ]
+      }
+    }
+  },
+  "TRAIN-QUEUE": {
+    "policy": {
+      "purpose": "연습 채널과 가짜 자료만 사용합니다. 판단 문제 없이 도구 사용법을 익히는 예제입니다.",
+      "exercise": "샘플 메시지의 기록을 읽고 한 건을 연습 큐에 다시 넣어보세요."
+    },
+    "tables": {
+      "list_failed_messages": {
+        "items": [
+          {
+            "id": "TRAIN-M1",
+            "key": "TRAIN-K1",
+            "error": "TRAINING"
+          }
+        ]
+      },
+      "list_processing_receipts": {
+        "items": []
+      }
+    }
+  },
+  "TRAIN-BACKUP-JOBS": {
+    "policy": {
+      "purpose": "연습 채널과 가짜 자료만 사용합니다. 판단 문제 없이 도구 사용법을 익히는 예제입니다.",
+      "exercise": "샘플 DB 기록과 예약 작업, 실행 기록을 각각 조회해보세요."
+    },
+    "tables": {
+      "list_backup_records": {
+        "items": [
+          {
+            "database": "TRAIN-DB",
+            "backup_id": "TRAIN-B1"
+          }
+        ]
+      },
+      "list_scheduled_jobs": {
+        "items": [
+          {
+            "job_id": "TRAIN-J1",
+            "timezone": "UTC"
+          }
+        ]
+      },
+      "list_job_runs": {
+        "items": [
+          {
+            "job_id": "TRAIN-J1",
+            "state": "training"
+          }
+        ]
+      }
+    }
+  },
+  "TRAIN-MONITOR": {
+    "policy": {
+      "purpose": "연습 채널과 가짜 자료만 사용합니다. 판단 문제 없이 도구 사용법을 익히는 예제입니다.",
+      "exercise": "연습 일정과 경보를 읽고 샘플 알림 중지를 만들어보세요."
+    },
+    "tables": {
+      "list_change_events": {
+        "items": [
+          {
+            "id": "TRAIN-C1",
+            "service_id": "training-service"
+          }
+        ]
+      },
+      "list_monitor_alerts": {
+        "items": [
+          {
+            "service_id": "training-service",
+            "type": "training"
+          }
+        ]
+      },
+      "list_alert_silences": {
+        "items": []
+      }
+    }
+  },
+  "TRAIN-RECORDS": {
+    "policy": {
+      "purpose": "연습 채널과 가짜 자료만 사용합니다. 판단 문제 없이 도구 사용법을 익히는 예제입니다.",
+      "exercise": "샘플 자원의 비용, 구성 목록, 보안 경고를 조회해보세요."
+    },
+    "tables": {
+      "list_cost_records": {
+        "items": [
+          {
+            "resource_id": "TRAIN-R1",
+            "currency": "KRW",
+            "krw": 123
+          }
+        ]
+      },
+      "list_runtime_assets": {
+        "items": [
+          {
+            "resource_id": "TRAIN-R1",
+            "digest": "sha256:training"
+          }
+        ]
+      },
+      "get_runtime_sbom": {
+        "items": [
+          {
+            "digest": "sha256:training",
+            "package": "training-demo",
+            "version": "9.9.9"
+          }
+        ]
+      },
+      "list_security_advisories": {
+        "items": [
+          {
+            "advisory_id": "TRAIN-A1",
+            "package": "training-demo",
+            "severity": "training"
+          }
+        ]
+      },
+      "list_security_issues": {
+        "items": []
+      }
+    }
+  },
+  "TRAIN-ISSUE-MESSAGE": {
+    "policy": {
+      "purpose": "연습 채널과 가짜 자료만 사용합니다. 판단 문제 없이 도구 사용법을 익히는 예제입니다.",
+      "exercise": "연습 이슈를 만들고 샘플 채널에 도구 연습 완료를 알려보세요."
+    },
+    "tables": {}
+  }
+}

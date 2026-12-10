@@ -1,0 +1,12 @@
+{
+  "pack_version_id": 8,
+  "pack_fingerprint": "sha256:8c267c3646570302976ba4b83a4ff79cbd2c13670ed7962c00ee221c3224fc99",
+  "env_check_id": 127,
+  "kind": "version_change",
+  "target": "practice_server/0.2.4/sha256:d5b02c2a1c14c676cf7dc44473662aaa6882108812a66d5d189207284018ca77",
+  "result": "pass",
+  "checked_by": 1,
+  "inserted": true,
+  "scope": "server 0.2.3 to 0.2.4 error-contract change only; existing tool_shape/data_design/prompt_leak/golden approvals unchanged",
+  "review_method": "Codex automated independent server-change checks on behalf of role2 user_id 1; not a new independent human review of the whole pack"
+}

@@ -21,7 +21,7 @@
   run --stage S         실험 시작 (잠금 + 풀이 작업 넣기)
   status --stage S      진행 상태
   gate-check            관문 멈춤 기준 + S 검색 기록 + unsupported_task_query 비율 (멈춤이면 종료 코드 1)
-  cost                  관문 후보별 시행당 비용과 본 실행 예산 제안 (× 1,098 × 1.3)
+  cost                  관문 후보별 풀이·채점 비용과 본 실행 총예산 제안 (× 1,098 × 1.3)
   servers --image IMG   워커용 Docker 서버 설정(pilot_servers_1205.json) 쓰기
 
 상태 파일(만든 번호)은 지금 폴더의 pilot_state_1205.json (PILOT_STATE 로 바꿀 수 있음). 같은 명령을 다시
@@ -529,18 +529,35 @@ def cmd_cost(_args) -> int:
     exp = experiment("gate")
     with connect() as conn:
         rows = [r for r in cost_per_trial(conn, exp) if r[1]]
+        graded_run(conn, exp)  # 미완료 관문의 일부 채점 비용으로 전체 예산을 작게 잡지 않는다.
+        judge_rows = conn.execute(
+            "SELECT ec.label,coalesce(sum(l.cost_krw),0) FROM sa_experiment_candidates ec "
+            "LEFT JOIN sa_trials t USING (experiment_candidate_id) "
+            "LEFT JOIN sa_cost_ledger l ON l.ref_id=t.trial_id AND l.source='judge' AND l.experiment_id=ec.experiment_id "
+            "WHERE ec.experiment_id=%s GROUP BY ec.label", (exp,),
+        ).fetchall()
+        missing_judge_cost = conn.execute(
+            "SELECT EXISTS (SELECT 1 FROM sa_llm_votes v JOIN sa_trials t USING (trial_id) "
+            "WHERE t.experiment_id=%s AND NOT EXISTS (SELECT 1 FROM sa_cost_ledger l "
+            "WHERE l.source='judge' AND l.ref_id=t.trial_id AND l.experiment_id=t.experiment_id))", (exp,),
+        ).fetchone()[0]
     if not rows:
         raise SystemExit("관문 시행 비용이 아직 없습니다.")
     if missing := {label: m for label, *_, m in rows if m}:
         raise SystemExit(f"비용이 기록되지 않은 실행이 있어 예산을 제안하지 않습니다 (후보별 개수 {missing}). 원인 확인 뒤 다시.")
+    if missing_judge_cost:
+        raise SystemExit("판정 투표의 비용 기록이 없어 예산을 제안하지 않습니다.")
+    judge_costs = dict(judge_rows)
     per_trial = 0.0
     for label, n, cost, tin, tout, _ in rows:
         cost, tin, tout = float(cost) / n, float(tin or 0) / n, float(tout or 0) / n
-        print(f"{label}: 풀이 {n}개, 풀이당 {cost:.1f}원 (재실행 포함, 입력 {tin:.0f} / 출력 {tout:.0f} 토큰)")
-        per_trial += cost
+        judge_cost = float(judge_costs[label]) / n
+        print(f"{label}: 풀이 {n}개, 풀이당 {cost:.1f}원 + 채점 {judge_cost:.1f}원 "
+              f"= 합계 {cost + judge_cost:.1f}원 (재실행 포함, 입력 {tin:.0f} / 출력 {tout:.0f} 토큰)")
+        per_trial += cost + judge_cost
     main = STAGES["main"]
     budget = int(per_trial * main["tasks"] * main["reps"] * 1.3)   # 후보 합 × 문항 × 반복 × 여유 30%
-    print(f"본 실행 예산 제안: {budget}원 (풀이 모델만. 판정기 비용은 채점 단계에서 따로 듦)")
+    print(f"본 실행 예산 제안: {budget}원 (풀이 + 채점 실측 비용, 여유 30% 포함; 실제 비용은 달라질 수 있음)")
     return 0
 
 

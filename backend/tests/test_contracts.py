@@ -274,11 +274,12 @@ def test_model_provider_and_tool_count():
 
 
 def test_tool_first_gate():
-    """기획서 1.3: Tool 자리 먼저 — 프롬프트 후보·새 MCP 서버 후보는 다음 단계"""
-    av, slot, (_, b) = _rows()
+    """기획서 1.3: Tool 자리 먼저 — 새 MCP 서버 후보는 다음 단계. 프롬프트 후보는 5주차부터 실행(12/09):
+    도구는 에이전트 그대로, 지시문만 바뀜."""
+    av, slot, (a, b) = _rows()
     p = dict(b, component_kind="prompt", component_spec={"schema_version": 1, "kind": "prompt", "instructions": "x"})
-    with pytest.raises(SnapshotError, match="다음 단계"):
-        merge_snapshot(av, slot, p)
+    got, base = merge_snapshot(av, slot, p), merge_snapshot(av, slot, a)
+    assert got["instructions"] == "x" and got["tools"] == base["tools"] and got["model"] == base["model"]
     nb = copy.deepcopy(b)
     nb["component_spec"]["mcp_server"] = dict(nb["component_spec"]["mcp_server"], name="github-b")
     for t in nb["component_spec"]["tools"]:
