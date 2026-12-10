@@ -7,10 +7,10 @@
 
 | 무엇 | 값 | 비고 |
 |---|---|---|
-| 평가팩 | it_ops **v0.3-grader020** (Neon `pack_version_id 5`, draft), content hash `(잠금 직전 값)` | 12/10 ② 조건 보완(라벨 `args_include_items` 6문항, `calls` 9문항) 뒤 등록본. 현재 content hash `sha256:763143a9…f546`(공개 카탈로그와 같음), DB fingerprint `sha256:b02ffac8…d5bd`, 골든 573건 채점기 0.2.0 재생 불일치 0. ① 이 dev 파일과 DB 를 대조(조건 1587·골든 573·스냅숏 15 동일). 독립 검토 73건(팩 공통 3 + 유형별 골든 70) 뒤 최종 값을 적음. 옛 v0.3(pack_version_id 4, 골든 563)·v0.2(8)·63건 승인은 쓰지 않음 |
+| 평가팩 | it_ops **v0.3-grader020** (Neon `pack_version_id 5`, draft), content hash `(잠금 직전 값)` | **12/10 밤 dev 는 1차 검수 반영판 `v0.3-grader020-review2`(hash `41b1ee29…`, 서버 0.3.3)로 바뀌었고 Neon 미등록. ② 추가 보완 뒤 최종 팩을 새로 등록·대조.** 아래는 pack 5 기록. 12/10 ② 조건 보완(라벨 `args_include_items` 6문항, `calls` 9문항) 뒤 등록본. 현재 content hash `sha256:763143a9…f546`(공개 카탈로그와 같음), DB fingerprint `sha256:b02ffac8…d5bd`, 골든 573건 채점기 0.2.0 재생 불일치 0. ① 이 dev 파일과 DB 를 대조(조건 1587·골든 573·스냅숏 15 동일). 독립 검토 73건(팩 공통 3 + 유형별 골든 70) 뒤 최종 값을 적음. 옛 v0.3(pack_version_id 4, 골든 563)·v0.2(8)·63건 승인은 쓰지 않음 |
 | 규칙 채점기 | 0.2.0 (`engine/advance.GRADER_VERSION`, 조건 `calls`·`args_include_items`, DB 0014) | 12/10 dev `7b021cd`. 골든 재생·독립 검토·재관문·held 모두 같은 버전. 바뀌면 검토부터 다시 |
 | 문항 | held 40유형 · 150문항 전부 (기존 30유형 × 3문항 + 새 10유형 × 6문항) | dev 30유형·122문항은 설계에만 씀 |
-| 연습 서버 이미지 | `slotagent-it-ops-v03@sha256:0a0ec1ee2a45…267619` (0.3.2, 12/10 본 실험 PC 빌드. 소스 8파일이 ② 검수 기록 sha 와 같고, 이미지 파일·tools/list 50개·새 문항 60개 호출이 소스 실행과 같음. ② 검수 이미지 `3aef3cba…` 와 digest 는 다름(재빌드)). 재관문과 held 는 같은 digest | 0.2.1(`1ac7d86d…`·`d9acf501…`)·0.2.4(`d5b02c2a…`)와 섞지 않음. 일반 재빌드 digest 는 달라져 기록값으로 고정. `servers --image` 는 `@sha256:` 없으면 거절 |
+| 연습 서버 이미지 | `slotagent-it-ops-v03@sha256:29d3fa946b3d…943628c` (0.3.3, 12/10 밤 본 실험 PC 빌드, dev `a7ca6d6`) | 이미지 안 파일 8개 바이트·tools/list 50개(이름·설명)·새 문항 60개 도구 호출이 로컬 소스 실행과 같음(`image_checks_033.json`, ① 메모 폴더). 0.3.3 은 `legacy_reads.json`·`servers.json` 이 바뀐 판이라 ② `docker_verification.json`(0.3.2 기준)의 sha 와는 그 두 파일이 다름. ② 추가 보완에서 서버 파일이 또 바뀌면 다시 빌드. 0.3.2(`0a0ec1ee…`)·0.3.0 은 안 씀 |
 | 판정기 | rubric **rc-1.15**, grounded·동률 판정 모델 gpt-4.1, 3표 (시드 `0011_judge_rc115.sql`) | 12/10 확정(근거: ② 12/09 대조군 18표 형식 18·기대 17, rc-1.14 의 기간 답 거절·분류 모순 해소. 소규모 대조군이라 κ 검증은 아님). 재관문부터 같은 설정. 잠금 뒤 바꾸지 않음. rc-1.12·LoRA 는 E5 재채점에서 별도 채점 실행으로만 비교 |
 | 엔진 | 0.3.0 (같은 실패 호출 3회 뒤 거절) | 실험 2(0.2)와 결과를 이어 붙이지 않음 |
 | 분석 코드 | `stats/analyze.py` 커밋 `(잠금 시점 커밋)` + 마이그레이션 0013(reason_codes·diagnostics) | 판정 규칙은 원인 코드 추가 전과 같음 |
@@ -93,14 +93,14 @@ A/P 비교의 상세 설계는 [A/P 프롬프트 본 실험 설계 초안](prere
 | 할 일 | 누구 |
 |---|---|
 | 1. v0.3-grader020(pack 5) 독립 검토 73건(팩 공통 3 + 유형별 골든 70, 검토자 배정 필요) → Neon 기록(fingerprint·채점기 버전) → 최종 content hash 1절에 | 검토자 미정, 기록 고태민 |
-| 2. `servers --image slotagent-it-ops-v03@sha256:<0.3.2 digest>` 뒤 새 round 후보 등록(P 는 ④ 등록 18 확인됨, 서브 3종 정확한 모델 ID), spec_hash 기록 | 고태민 |
+| 2. `servers --image slotagent-it-ops-v03@sha256:<0.3.3 digest>` 뒤 새 round 후보 등록(P 는 ④ 등록 18 확인됨, 서브 3종 정확한 모델 ID), spec_hash 기록 | 고태민 |
 | 3. 재관문 4종 통과 확인(엔진 0.3.0, 채점기 0.2.0, RETRY 유형 따로) → 모델별 예산 기록 | 고태민 |
 | 4. 실험 생성 시 prereg 에 `pilot_reporting.detectable_difference` 추가, 분석 코드 커밋 1절에 | 고태민 |
 | 5. 4명 확인 → 이 파일 커밋 = 사전 등록 | 전원 |
 
 끝난 것
 - ~~② 팩 조건 보완·재적재~~ 완료(12/10, ② 가 Neon pack 5 `v0.3-grader020` 으로 등록, 골든 573 재생 불일치 0, ① dev 파일·DB 대조 동일)
-- ~~v0.3 이미지 빌드·digest~~ 완료(12/10, 0.3.2 `0a0ec1ee…` 1절에). 0.3.0(`b05c78ab…`)·pack_version_id 3 은 옛 팩이라 안 씀
+- ~~v0.3 이미지 빌드·digest~~ 0.3.3 으로 다시 빌드·대조(12/10 밤, `29d3fa94…` 1절에). 0.3.2·0.3.0·pack_version_id 3·4 는 안 씀
 - ~~S′(SP) 탐색 비교~~ 뺌(12/10, 1절)
 - ~~판정기 버전~~ rc-1.15 확정·Neon 적용(12/10 18:41 KST, 시드 0011, 1절)
 - ~~P 지시문 고정본 sha256~~ 완료(12/10, ④ 최종 `0a3d801d…77ff`, 1절에)
