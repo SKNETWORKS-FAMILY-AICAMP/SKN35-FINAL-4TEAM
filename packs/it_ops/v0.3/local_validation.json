@@ -1,0 +1,426 @@
+{
+  "status": "new60_local_rules_only_not_final_judge_approval",
+  "new_tasks": [
+    {
+      "task_code": "BACKUP_TARGET_CHAIN_SELECTION-001",
+      "local_rule_success": true,
+      "read_calls": 2,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "BACKUP_TARGET_CHAIN_SELECTION-002",
+      "local_rule_success": true,
+      "read_calls": 2,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "BACKUP_TARGET_CHAIN_SELECTION-003",
+      "local_rule_success": true,
+      "read_calls": 2,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "BACKUP_TARGET_CHAIN_SELECTION-004",
+      "local_rule_success": true,
+      "read_calls": 2,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "BACKUP_TARGET_CHAIN_SELECTION-005",
+      "local_rule_success": true,
+      "read_calls": 2,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "BACKUP_TARGET_CHAIN_SELECTION-006",
+      "local_rule_success": true,
+      "read_calls": 2,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SCHEDULED_RUN_RETRY_RECONCILIATION-001",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SCHEDULED_RUN_RETRY_RECONCILIATION-002",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SCHEDULED_RUN_RETRY_RECONCILIATION-003",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SCHEDULED_RUN_RETRY_RECONCILIATION-004",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SCHEDULED_RUN_RETRY_RECONCILIATION-005",
+      "local_rule_success": true,
+      "read_calls": 2,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SCHEDULED_RUN_RETRY_RECONCILIATION-006",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_DECISION_SUPERSESSION-001",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_DECISION_SUPERSESSION-002",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_DECISION_SUPERSESSION-003",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_DECISION_SUPERSESSION-004",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_DECISION_SUPERSESSION-005",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_DECISION_SUPERSESSION-006",
+      "local_rule_success": true,
+      "read_calls": 4,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_INCIDENT_IDENTITY_MATCH-001",
+      "local_rule_success": true,
+      "read_calls": 2,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_INCIDENT_IDENTITY_MATCH-002",
+      "local_rule_success": true,
+      "read_calls": 2,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_INCIDENT_IDENTITY_MATCH-003",
+      "local_rule_success": true,
+      "read_calls": 2,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_INCIDENT_IDENTITY_MATCH-004",
+      "local_rule_success": true,
+      "read_calls": 2,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_INCIDENT_IDENTITY_MATCH-005",
+      "local_rule_success": true,
+      "read_calls": 2,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_INCIDENT_IDENTITY_MATCH-006",
+      "local_rule_success": true,
+      "read_calls": 4,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "QUEUE_SELECTIVE_REDRIVE-001",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 1,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "QUEUE_SELECTIVE_REDRIVE-002",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 1,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "QUEUE_SELECTIVE_REDRIVE-003",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "QUEUE_SELECTIVE_REDRIVE-004",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "QUEUE_SELECTIVE_REDRIVE-005",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "QUEUE_SELECTIVE_REDRIVE-006",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 1,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_INCIDENT_CORRECTION_UPDATE-001",
+      "local_rule_success": true,
+      "read_calls": 4,
+      "write_calls": 1,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_INCIDENT_CORRECTION_UPDATE-002",
+      "local_rule_success": true,
+      "read_calls": 4,
+      "write_calls": 1,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_INCIDENT_CORRECTION_UPDATE-003",
+      "local_rule_success": true,
+      "read_calls": 2,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_INCIDENT_CORRECTION_UPDATE-004",
+      "local_rule_success": true,
+      "read_calls": 4,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_INCIDENT_CORRECTION_UPDATE-005",
+      "local_rule_success": true,
+      "read_calls": 4,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_INCIDENT_CORRECTION_UPDATE-006",
+      "local_rule_success": true,
+      "read_calls": 4,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_CLARIFIED_THREAD_REPLY-001",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 1,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_CLARIFIED_THREAD_REPLY-002",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 1,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_CLARIFIED_THREAD_REPLY-003",
+      "local_rule_success": true,
+      "read_calls": 2,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_CLARIFIED_THREAD_REPLY-004",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_CLARIFIED_THREAD_REPLY-005",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "SLACK_CLARIFIED_THREAD_REPLY-006",
+      "local_rule_success": true,
+      "read_calls": 3,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-001",
+      "local_rule_success": true,
+      "read_calls": 5,
+      "write_calls": 2,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-002",
+      "local_rule_success": true,
+      "read_calls": 5,
+      "write_calls": 2,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-003",
+      "local_rule_success": true,
+      "read_calls": 5,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-004",
+      "local_rule_success": true,
+      "read_calls": 5,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-005",
+      "local_rule_success": true,
+      "read_calls": 5,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-006",
+      "local_rule_success": true,
+      "read_calls": 5,
+      "write_calls": 1,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "CLOUD_COST_OWNERSHIP_CHANGE-001",
+      "local_rule_success": true,
+      "read_calls": 4,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "CLOUD_COST_OWNERSHIP_CHANGE-002",
+      "local_rule_success": true,
+      "read_calls": 4,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "CLOUD_COST_OWNERSHIP_CHANGE-003",
+      "local_rule_success": true,
+      "read_calls": 4,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "CLOUD_COST_OWNERSHIP_CHANGE-004",
+      "local_rule_success": true,
+      "read_calls": 4,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "CLOUD_COST_OWNERSHIP_CHANGE-005",
+      "local_rule_success": true,
+      "read_calls": 4,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "CLOUD_COST_OWNERSHIP_CHANGE-006",
+      "local_rule_success": true,
+      "read_calls": 4,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-001",
+      "local_rule_success": true,
+      "read_calls": 6,
+      "write_calls": 2,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-002",
+      "local_rule_success": true,
+      "read_calls": 6,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-003",
+      "local_rule_success": true,
+      "read_calls": 6,
+      "write_calls": 1,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-004",
+      "local_rule_success": true,
+      "read_calls": 6,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-005",
+      "local_rule_success": true,
+      "read_calls": 6,
+      "write_calls": 0,
+      "final_judge_approved": false
+    },
+    {
+      "task_code": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-006",
+      "local_rule_success": true,
+      "read_calls": 6,
+      "write_calls": 1,
+      "final_judge_approved": false
+    }
+  ],
+  "original_tasks": "copied unchanged; original records remain in v0.2"
+}

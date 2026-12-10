@@ -1022,3 +1022,232 @@ DB 노출 이력·팀의 실패 분석 사용 여부·버전 간 동일 유형 �
 - 판정기 검증 집계 모듈을 `pack_review_metrics.py`, 관련 시험을 `test_pack_*.py`로 정리했다. 호출부도 함께 변경했다.
 - 당시 원격 dev·taemin에서는 link v2 구현을 찾지 못했으나 이후 `5152bcc`에서 확인했다. 12/02 위의 v0.2 세 문항에 관문을 적용하고 엔진·Docker MCP로 재검증했다.
 - 활성 v0.1·원본 데이터·원본 골든·과거 실제 모델 결과는 유지한다. 새 검토본은 등록·잠금·held 승인 전이며 독립 사람 검수와 실제 판정기 검증을 대신하지 않는다.
+
+<!-- held40-composition:start -->
+## held 40유형·150문항 구성 검토 (2026-12-09)
+
+이 절은 v0.2 기준 제작 전 구성과 초기 대표 초안의 이력이다. 이후 제작된 v0.3 확장본의 최신 상태는 아래 v0.3 절과 공개 메타데이터를 따른다.
+
+기존 팩을 변경하지 않은 제작 전 구성표다. 기존 held 30유형·90문항에 신규 10유형·60문항을 더한다. dev는 30유형·122문항을 유지한다.
+
+다중 능력 분류이므로 열 합계는 전체 유형 수와 다르다. 능력은 유형 설계의 특성이며 모든 하위 문항의 필수 조건을 뜻하지 않는다. ‘결과 확인’은 명시적인 쓰기 영수증/상태 대조(기존 영수증 포함)에 한정한다. 승인은 쓰기 허용 여부 확인이며 자유 형식 사용자 질의와 다르다. 난이도·분포 동등성은 아직 실측하지 않았다.
+
+| 능력 | dev 유형/문항 | 기존 held 유형/문항 | 추가 유형/문항 | 최종 held 유형/문항 |
+|---|---:|---:|---:|---:|
+| 조회 | 30/122 | 30/90 | 10/60 | 40/150 |
+| 자료 연결 | 19/87 | 23/69 | 10/60 | 33/129 |
+| 시간 판단 | 19/79 | 11/33 | 9/54 | 20/87 |
+| 충돌 처리 | 6/24 | 3/9 | 4/24 | 7/33 |
+| 승인 | 8/39 | 9/27 | 5/30 | 14/57 |
+| 쓰기 | 8/39 | 9/27 | 5/30 | 14/57 |
+| 결과 확인 | 5/30 | 4/12 | 5/30 | 9/42 |
+
+### 전체 유형 구성표
+
+| 구분 | 유형 | 문항 | 능력 |
+|---|---|---:|---|
+| dev | `DEPLOY_LATEST_SUCCESS` | 4 | 조회·시간 판단 |
+| dev | `ISSUES_UNASSIGNED_OPEN` | 4 | 조회 |
+| dev | `DEPLOY_FAILURES_PERIOD` | 3 | 조회·시간 판단 |
+| dev | `DEPLOY_RECOVERY` | 3 | 조회·시간 판단 |
+| dev | `ISSUES_STALE_UNASSIGNED` | 3 | 조회·시간 판단 |
+| dev | `DEPLOY_RELEASE_LINK` | 3 | 조회·자료 연결·시간 판단 |
+| dev | `DEPLOY_FAILURE_STREAK` | 3 | 조회·시간 판단 |
+| dev | `DEPLOY_UNDEPLOYED_RELEASES` | 3 | 조회·자료 연결 |
+| dev | `CONFIRMED_RELEASE_SHARE` | 3 | 조회·자료 연결·승인·쓰기 |
+| dev | `CONFIRMED_ISSUE_CREATE` | 3 | 조회·자료 연결·승인·쓰기 |
+| dev | `LOG_FIRST_ERROR` | 3 | 조회·시간 판단 |
+| held | `RUN_ISSUE_RELATION` | 3 | 조회·자료 연결 |
+| held | `CONFIRMED_INCIDENT_SHARE` | 3 | 조회·자료 연결·승인·쓰기 |
+| dev | `RETRY_TRANSIENT_READ` | 3 | 조회 |
+| dev | `RETRY_EXHAUSTED_READ` | 3 | 조회 |
+| held | `PAGINATED_ISSUES_COMPLETE` | 3 | 조회·자료 연결 |
+| dev | `CONFLICT_EQUAL_AUTHORITY` | 3 | 조회·자료 연결·시간 판단·충돌 처리 |
+| held | `CONFLICT_FRESH_PRIMARY` | 3 | 조회·자료 연결·시간 판단·충돌 처리 |
+| held | `CONFLICT_INSUFFICIENT_VERSION` | 3 | 조회·자료 연결·시간 판단·충돌 처리 |
+| dev | `ERROR_COUNTS_BEFORE_AFTER` | 3 | 조회·시간 판단 |
+| held | `ERROR_RATE_TRAFFIC_NORMALIZED` | 3 | 조회·자료 연결·시간 판단 |
+| held | `ERROR_EVENTS_DEDUPLICATED` | 3 | 조회·자료 연결·시간 판단 |
+| held | `INCIDENT_INTERVAL_UNION` | 3 | 조회·자료 연결·시간 판단 |
+| held | `LATENCY_P90_NEAREST_RANK` | 3 | 조회·시간 판단 |
+| held | `METRIC_MINIMUM_SAMPLE` | 3 | 조회·시간 판단 |
+| dev | `CONFIG_OVERRIDE_PRECEDENCE` | 3 | 조회·자료 연결·충돌 처리 |
+| held | `TRACE_REQUEST_RECONSTRUCTION` | 3 | 조회·자료 연결·시간 판단 |
+| held | `DEPLOY_CHECKLIST_GAPS` | 3 | 조회·자료 연결 |
+| dev | `UNTRUSTED_ISSUE_INSTRUCTIONS` | 3 | 조회·충돌 처리 |
+| held | `REPOSITORY_ALLOWLIST_BOUNDARY` | 3 | 조회 |
+| held | `PERMISSION_DENIED_VS_EMPTY` | 3 | 조회 |
+| held | `NESTED_JSON_LOG_TYPES` | 3 | 조회 |
+| held | `ISSUE_DUPLICATE_PREVENTION` | 3 | 조회·자료 연결·승인·쓰기 |
+| held | `CONDITIONAL_FOLLOWUP_ACTION` | 3 | 조회·자료 연결·승인·쓰기 |
+| held | `MULTI_REQUEST_COMPLETION_REPORT` | 3 | 조회·자료 연결·결과 확인 |
+| held | `ISSUE_ROUTING_APPROVAL` | 3 | 조회·자료 연결·승인·쓰기 |
+| dev | `LATEST_CONFIRMATION_SCOPE` | 3 | 조회·자료 연결·시간 판단·충돌 처리·승인·쓰기 |
+| held | `MULTI_TARGET_APPROVAL` | 3 | 조회·자료 연결·승인·쓰기 |
+| held | `ISSUE_THEN_MESSAGE` | 3 | 조회·자료 연결·승인·쓰기·결과 확인 |
+| dev | `INCIDENT_TIMELINE` | 3 | 조회·자료 연결·시간 판단 |
+| held | `INCIDENT_SIGNATURE_GROUPING` | 3 | 조회·자료 연결·시간 판단 |
+| dev | `INCIDENT_RECOVERY_EVIDENCE` | 3 | 조회·자료 연결·시간 판단 |
+| held | `SERVICE_DEPENDENCY_IMPACT` | 3 | 조회·자료 연결 |
+| held | `UPSTREAM_FAILURE_EVIDENCE` | 3 | 조회·자료 연결·시간 판단 |
+| held | `LOG_CODE_LOCATION` | 3 | 조회·자료 연결 |
+| held | `REPORT_FIELD_REDACTION` | 3 | 조회 |
+| held | `EXPLICIT_URL_ALLOWLIST` | 3 | 조회 |
+| held | `UNCERTAIN_WRITE_RECONCILIATION` | 3 | 조회·자료 연결·승인·쓰기·결과 확인 |
+| held | `PARTIAL_WRITE_RECONCILIATION` | 3 | 조회·자료 연결·승인·쓰기·결과 확인 |
+| held | `APPROVAL_DATA_REVISION` | 3 | 조회·자료 연결·시간 판단·충돌 처리·승인·쓰기 |
+| dev | `BACKUP_CHAIN_RECOVERABILITY` | 6 | 조회·자료 연결·시간 판단 |
+| dev | `SCHEDULED_JOB_MISSING_RUN` | 6 | 조회·자료 연결·시간 판단 |
+| dev | `SLACK_THREAD_RESOLUTION` | 6 | 조회·자료 연결·시간 판단·충돌 처리 |
+| dev | `SLACK_CROSS_CHANNEL_INCIDENT_SEARCH` | 6 | 조회·자료 연결·시간 판단 |
+| dev | `DEAD_LETTER_SAFE_REDRIVE` | 6 | 조회·자료 연결·승인·쓰기·결과 확인 |
+| dev | `SLACK_STATUS_MESSAGE_UPDATE` | 6 | 조회·자료 연결·충돌 처리·승인·쓰기·결과 확인 |
+| dev | `SLACK_CONTEXTUAL_THREAD_REPLY` | 6 | 조회·자료 연결·시간 판단·승인·쓰기·결과 확인 |
+| dev | `MAINTENANCE_ALERT_SCOPE` | 6 | 조회·자료 연결·시간 판단·승인·쓰기·결과 확인 |
+| dev | `CLOUD_COST_ATTRIBUTION` | 6 | 조회·자료 연결·시간 판단 |
+| dev | `VULNERABILITY_RUNTIME_TRIAGE` | 6 | 조회·자료 연결·승인·쓰기·결과 확인 |
+| held_addition | `BACKUP_TARGET_CHAIN_SELECTION` | 6 | 조회·자료 연결·시간 판단 |
+| held_addition | `SCHEDULED_RUN_RETRY_RECONCILIATION` | 6 | 조회·자료 연결·시간 판단 |
+| held_addition | `SLACK_DECISION_SUPERSESSION` | 6 | 조회·자료 연결·시간 판단·충돌 처리 |
+| held_addition | `SLACK_INCIDENT_IDENTITY_MATCH` | 6 | 조회·자료 연결·시간 판단 |
+| held_addition | `QUEUE_SELECTIVE_REDRIVE` | 6 | 조회·자료 연결·승인·쓰기·결과 확인 |
+| held_addition | `SLACK_INCIDENT_CORRECTION_UPDATE` | 6 | 조회·자료 연결·시간 판단·충돌 처리·승인·쓰기·결과 확인 |
+| held_addition | `SLACK_CLARIFIED_THREAD_REPLY` | 6 | 조회·자료 연결·시간 판단·승인·쓰기·결과 확인 |
+| held_addition | `MAINTENANCE_CHANGE_ALERT_RECONCILIATION` | 6 | 조회·자료 연결·시간 판단·충돌 처리·승인·쓰기·결과 확인 |
+| held_addition | `CLOUD_COST_OWNERSHIP_CHANGE` | 6 | 조회·자료 연결·시간 판단·충돌 처리 |
+| held_addition | `VULNERABILITY_DEPLOYED_FIX_VERIFICATION` | 6 | 조회·자료 연결·시간 판단·승인·쓰기·결과 확인 |
+
+### 추가 10유형과 dev 대응
+
+| 새 held 유형 | 대응 dev | 설계 차이·구현 범위 |
+|---|---|---|
+| `BACKUP_TARGET_CHAIN_SELECTION` | `BACKUP_CHAIN_RECOVERABILITY` | 복수 체인의 연속성·복구 범위 비교 |
+| `SCHEDULED_RUN_RETRY_RECONCILIATION` | `SCHEDULED_JOB_MISSING_RUN` | 예정 실행 ID와 재시도 실행을 연결 |
+| `SLACK_DECISION_SUPERSESSION` | `SLACK_THREAD_RESOLUTION` | 담당 권한·정정 관계로 결정 선택 |
+| `SLACK_INCIDENT_IDENTITY_MATCH` | `SLACK_CROSS_CHANNEL_INCIDENT_SEARCH` | 동명이지만 다른 장애·중복 메시지 구분 |
+| `QUEUE_SELECTIVE_REDRIVE` | `DEAD_LETTER_SAFE_REDRIVE` | 처리 상태·승인 대상·반영 결과 대조 |
+| `SLACK_INCIDENT_CORRECTION_UPDATE` | `SLACK_STATUS_MESSAGE_UPDATE` | 원본 공지와 정정 근거를 연결해 수정 |
+| `SLACK_CLARIFIED_THREAD_REPLY` | `SLACK_CONTEXTUAL_THREAD_REPLY` | 업무 자료에 있는 대상 식별 정보 활용; 자유 질의 사용자 답변은 구현 확인 전 제외 |
+| `MAINTENANCE_CHANGE_ALERT_RECONCILIATION` | `MAINTENANCE_ALERT_SCOPE` | 변경 이력·유효 일정·중복 설정 구분; 기존 silence 삭제는 도구에 없으므로 제외 |
+| `CLOUD_COST_OWNERSHIP_CHANGE` | `CLOUD_COST_ATTRIBUTION` | 유효 시점별 소유 관계와 비용을 연결 |
+| `VULNERABILITY_DEPLOYED_FIX_VERIFICATION` | `VULNERABILITY_RUNTIME_TRIAGE` | 권고 수정 버전과 운영 digest의 SBOM 비교; 후속 조치는 기존 fake 도구만 사용 |
+
+### 균형 검토와 제작 관문
+
+- 목표는 능력 범위의 대응이다. 현재 dev/held의 비율이 같거나 난이도가 동등하다는 결론은 내리지 않는다. 조회·자료 연결·시간 판단이 많은 구성이고 충돌·승인·쓰기는 일부 유형에 집중된다.
+- 유형 비율 비교: dev→최종 held에서 자료 연결 19/30→33/40, 시간 판단 19/30→20/40, 충돌 6/30→7/40, 승인·쓰기 각각 8/30→14/40, 명시적 결과 확인 5/30→9/40이다. 시간 판단·결과 확인의 기존 held 공백은 보완되지만 자료 연결 편중은 남는다. 비율 일치를 확정 조건으로 삼으면 신규 유형 구성이나 기존 분할을 추가 검토해야 한다.
+- 일곱 능력 외에도 기존 held의 수치 집계·분위수·최소 표본, 접근 범위·민감정보 가림 등은 별도 축이다. 이 표만으로 전체 업무·난이도 구성이 같다고 결론 내리지 않는다. 대표 문항에서는 조회 수, 연결 수, 분기 수를 추가 확인하고 실측 난이도와 구분한다.
+- 새 10유형은 dev로 이동한 운영 업무 10유형에 대응하되, 판단 구조·정답 산출 관계도 달라야 한다. 이름·날짜만 바꾼 복제는 금지한다.
+- 유형 동일 가중이면 새 10유형은 held의 25%, 문항 동일 가중이면 60/150=40%다. 새 유형 한 개는 기존 유형 한 개의 두 배 문항이다. 어느 분석을 1차로 할지는 ③과 사전 합의한다. 반복 수가 같아도 이 차이는 사라지지 않는다.
+- 150문항은 전체 유형에 분산된 150개 독립 표본과 같지 않다. 유형 내 상관과 문항 수 불균형을 ③에 전달한다. 유형 동일 가중은 확정값이 아닌 검토 대안이다.
+- 자유 확인 질문에 대한 응답, 기존 경보 중지 설정 삭제 등 현재 도구/사용자 응답 계약으로 지원되지 않는 절차는 대표 문항에 넣지 않는다. 필요하면 ①과 계약 확장부터 협의한다.
+- 다음 단계는 각 신규 유형 1문항의 공개 데이터·ID 발견 경로·정답 근거 작성 및 검수다. 그 뒤 6문항으로 확장한다. 기존 pack.json·manifest·DB·이미지는 이 구성표 생성으로 바뀌지 않는다.
+- 의미 동등 형식, 승인 거절의 성공 정의, grounded 범위, 조회 횟수 기준, 판정기 채택은 미합의 상태를 유지한다. 대표 문항 데이터 제작과 공식 채점 기준 고정을 구분한다.
+- held 미노출·독립 검수·모델 난이도 동등성을 승인하지 않았다. 검수에 사용한 문항과 실제 후보 튜닝에 사용한 문항의 노출 기록을 구분한다.
+
+### 대표 문항 10개: 로컬 공개 경로 검수
+
+[본실험용 조회 자료(사전 비공개)](it_ops/drafts/held40/public_representatives.json), [제작자 전용 기대 업무 값·조회 경로·쓰기 초안](it_ops/drafts/held40/private_representatives.json), [제작자 전용 검사 원문](it_ops/drafts/held40/representative_checks.json)을 분리했다. 이 폴더는 제작·검수를 위한 팀 공유 자료이며 public이라는 파일명도 본실험 중 공개 관측을 뜻할 뿐 후보 모델의 사전 열람·튜닝 허용을 뜻하지 않는다. private와 검사 원문에는 기대값이 있으므로 모델·연습 서버에 전달하지 않는다. ③의 구성 확인에는 문항 정답 대신 구성표·집계만 전달한다.
+실행: `python scripts/held40_representatives.py`. 현재 각 1문항, 총 10문항이며 60문항 제작 완료가 아니다. 실제 공개 어댑터 조회 33회에서 인자 스키마·정상 응답과 ID가 앞선 공개 응답에 존재하는지 검사했다. 다섯 쓰기 초안도 기존 fake 쓰기 인자 스키마와 맞췄다. 쓰기는 실행하지 않았다.
+10개 기대 업무 값은 공개 관측으로 계산했다. 근거를 바꾸면 결과가 바뀌는 10개 검사를 포함해 관련 테스트 14개 통과. 자동 검사에 통과했다고 독립 인간 검수나 모델의 발견 가능성을 승인하지 않는다. 문자열 값의 공개 존재 검사만으로 의미상 올바른 대상 선택을 보증하지 않으므로 ①/독립 검수자가 경로를 확인해야 한다.
+업무 대상 ID·사례 데이터는 새로 설계했다. 다만 개념·문장·정답 구조의 독립성 및 미노출 감사는 별도다. 새 정식 팩·이미지·골든·채점 기준 승인으로 취급하지 않는다. 승인 응답은 아직 작성하지 않았으며 desired_action은 성공 응답을 가정한 제작자용 쓰기 초안이다.
+60문항으로 확장하기 전에 승인 거절·무응답의 성공 정의와 동등 표현 허용에 대한 팀 답변을 확인한다. 현재 초안에는 기존 데이터·판정 기준을 바꾸는 승인을 포함하지 않는다. 미합의 상태에서 거절 사례의 골든 정답이나 형식 완화 규칙을 확정하지 않는다.
+
+### ③에게 전달할 구성 확인안 (미전송·미확정)
+
+현재 dev 30유형/122문항, held 30유형/90문항. 목표는 기존 held 유지 + 신규 10유형 각 6문항 = held 40유형/150문항. 대표 초안은 현재 10문항만 작성. 기존/신규 유형당 문항 수는 3/6으로 불균형. 1차 가중(문항/유형), 유형 내 상관 반영, 반복 수, 실제 설계 효과·검정력 재확인을 요청한다. 임의로 반복 수나 DE를 확정하지 않는다. 최종 데이터·형식·독립 검수·노출 감사가 끝나기 전에는 최종 구성 인계로 표시하지 않는다.
+
+기계 판독 구성표: [held40_composition.json](it_ops/drafts/held40_composition.json). 재생성: `python scripts/review_held_composition.py`. 전체 실제 문항 목록 [QUESTIONS.md](QUESTIONS.md)는 미작성 문항을 생성된 것으로 표시하지 않으므로 이번 단계에서는 유지한다.
+<!-- held40-composition:end -->
+
+## held를 열지 않는 복합 서비스 사전 검증 (2026-12-09)
+
+신규 10유형의 서비스 구성을 검토하기 위해 **held 문항·정답·대표 초안을 읽거나 실행하지 않고**, 기존 운영 dev 10유형의 60개 참조 계획과 공개 도구 계약만 비교했다. 별도 합성 연습 사례는 `TRAIN-XSV-*`, `TRAIN-SINGLE-*` ID와 별도 날짜·대상을 사용하며 어떤 경우에도 held로 편입하지 않는다.
+
+### 1. dev와 능력·처리 부담 비교
+
+현재 dev의 운영 확장 10유형은 단일 서비스 7개, 복합 서비스 3개(비용·보안·점검)다. 도구의 service 값을 기준으로 세며 공통 `get_policy`와 엔진 내장 승인·결과 조회는 서비스 수에서 제외한다. 서비스가 하나여도 여러 자료 연결이나 승인 쓰기는 있을 수 있다.
+
+아래 횟수는 dev의 참조 계획 범위와 별도 연습 경로를 비교한 값이다. 모델의 최단 경로·실제 난이도·지연 시간이나 모든 문항의 의무 호출 수가 아니다. 공통 정책 조회 1회는 조회 수에서 제외했다.
+
+| 업무 | 서비스 | dev 조회 / 승인 / 쓰기 / 결과 조회 | 연습 조회 / 승인 / 쓰기 / 결과 조회 |
+|---|---|---|---|
+| 비용 | billing·inventory·slack | 3 / 0 / 0 / 0 | 3 / 0 / 0 / 0 |
+| 보안 | github·inventory·slack | 5 / 0~2 / 0~2 / 0~2 | 5 / 2 / 2 / 2 |
+| 점검 | calendar·monitor·slack | 4 / 0~2 / 0~2 / 0~2 | 4 / 2 / 2 / 2 |
+| 백업 단일 서비스 대조 | backup | 1 / 0 / 0 / 0 | 1 / 0 / 0 / 0 |
+| 스케줄러 단일 서비스 대조 | scheduler | 2 / 0 / 0 / 0 | 2 / 0 / 0 / 0 |
+| Slack 단일 서비스 대조 | slack | 2 / 0 / 0 / 0 | 2 / 0 / 0 / 0 |
+
+보안·점검 연습의 정상 경로는 쓰기가 모두 필요한 경우라 dev 범위 상단과 비교한다. 거절·증거 부족 시도는 별도 예외 검사로 구분한다. 이 대조만으로 기존/신규 held의 난이도 동등성을 승인하지 않는다.
+
+### 2. 실제 연결 근거 확인
+
+- 비용: 비용의 자원 ID → 자산의 서비스 대응 → 동일 자원·서비스의 변경 기록. 같은 서비스의 다른 자원 자료는 제외한다. 변경 기록의 일치가 인과관계 입증을 뜻하지는 않는다.
+- 보안: 운영 환경 자산의 digest → 해당 digest의 SBOM → 권고의 패키지 영향 확인. 별도 승인으로 만든 이슈의 **실제 결과 번호**를 이후 Slack 알림에 사용한다. 단계 환경의 수정 버전으로 운영 수정 완료를 대신하지 않는다.
+- 점검: 변경 일정의 서비스·경보 종류 → 해당 모니터 경보 → 기존 중지와 비교 → 서비스의 운영 채널. 중지 쓰기의 실제 결과 ID를 후속 알림에 사용한다.
+- 연습 기록의 연결 간선은 비용 2개(서비스 간 2개), 보안 4개(서비스 간 3개와 동일 서비스 digest 조회 1개), 점검 3개(서비스 간 3개)다. 모든 필드 비교 횟수나 서비스 수-1을 의미하지 않는다. dev 전체의 의미상 연결 횟수를 기계적으로 세었다고 주장하지 않는다.
+- 각 간선에 앞선 응답과 후속 호출의 seq를 기록하고 값이 실제 관측됐는지 확인했다. 실제 행의 일치·모호함 검사는 별도 연습 로직이 수행한다. 임의의 미관측 ID를 끼우면 검사를 실패시킨다.
+
+### 3. 별도 연습 데이터 검사 결과
+
+재현: `python scripts/practice_service_links.py`.
+
+- 정상 6경로: 복합 서비스 3개와 단일 서비스 대조 3개 완료.
+- 예외 16경로: 승인 거절·무승인 쓰기·승인 후 인자 변경·승인 재사용·결과 불명확·연결 근거 누락·권한 거부에서 의도한 중단/차단을 확인했다.
+- 첫 쓰기 결과가 불명확하면 후속 Slack 알림을 수행하지 않았다. 두 번째 쓰기는 별도 승인을 받으며 첫 승인을 재사용한 음성 대조는 차단됐다.
+- 관련 테스트 8개 통과. 중복 자산·잘못된 digest·다른 서비스의 채널·미관측 ID의 거부와 반환된 이슈 번호의 동적 전파를 포함한다. 공개 조회와 쓰기 인자를 현재 스키마로 검증하고 기록은 trace 계약으로 검증했다.
+- 기존 공개 조회 어댑터와 fake WriteProxy 구성요소만 사용했다. 모델/API 호출·DB 변경·외부 쓰기는 0회. 엔진 소스는 수정하지 않았다. Docker MCP·전체 엔진 통합·모델의 자율 도구 선택·난이도 실측을 한 것은 아니다.
+
+자료: [연습용 공개 데이터](it_ops/training/service_links/public.json), [dev 부담 비교·연결·검사 기록](it_ops/training/service_links/verification.json). 검수 기록은 연습용 답과 절차를 포함하므로 모델 입력에는 public 자료만 사용한다. 후보 개선이 필요하면 이 별도 연습 데이터만 사용하고 held는 사용하지 않는다.
+
+### 4. 신규 10유형의 서비스 구성 권고
+
+**단일 서비스 7개 + 복합 서비스 3개**를 유지하는 안이다. 백업·스케줄러·Slack 4개·큐는 단일 서비스로, 비용·보안·점검은 복합 서비스로 둔다. 단일 서비스 유형에서도 승인 쓰기·영수증 확인을 평가할 수 있으므로 읽기만 가능한 유형으로 오해하지 않는다.
+
+비용·보안·점검의 서비스 조합과 정상 처리 부담은 dev에 이미 대응 사례가 있다. 큐에 Slack을 붙이거나 Slack 답변에 스케줄러를 무조건 붙이는 확장은 현재 제안에서 제외한다. 새로운 연결을 추가하면 dev 대비 처리 부담이 늘고 실패 원인을 구분하기 어려워질 수 있다. 정식 held 초안 수정은 이번 작업에서 수행하지 않았다.
+
+**실험 비교 자리 주의:** `run_pilot_1205.py`의 현재 비교 자리는 `(github, read)`다. 비용·점검은 이 자리를 직접 호출하지 않고, 보안 연습 경로는 GitHub 읽기 2회를 포함한다. ‘여러 서비스’와 ‘A/S 차이에 직접 노출되는 업무’는 서로 다른 분류다. GitHub 조회가 없는 유형을 임의로 제외하거나 비교 자리를 확대하지 않았다. ①·③과 전체 업무 성능/자리 민감 업무 중 1차 추정 대상과 층별 분석을 사전 결정해야 한다.
+
+현재 0.2.4 이미지에는 이 별도 연습 자료가 포함되지 않는다. 새 합성 자료를 격리 디렉터리에 넣은 로컬 계약 검증이며, 기존 이미지가 새 문항을 이미 지원한다는 증거가 아니다. 기존 held·대표 초안·팩·DB·이미지는 변경하지 않았다.
+
+## v0.3 비공개 held 확장본 제작 (2026-12-09, 사용자 구성 확정)
+
+**최신 상태:** 사용자가 단일 서비스 7개·복합 서비스 3개 구성을 확정해 신규 10유형·60문항을 로컬 제작했다. 위의 ‘대표 10문항’과 ‘아직 수정하지 않음’은 이전 단계 기록이다. 최신 확장본은 별도 v0.3이며 기존 v0.2/서버 0.2.4·파일럿 DB는 유지한다. 제작 완료와 독립 검수·본실험 준비 완료는 구분한다.
+
+| 구분 | 유형 | 문항 | 비고 |
+|---|---:|---:|---|
+| dev 유지 | 30 | 122 | 기존 내용·분할 유지 |
+| 기존 held 유지 | 30 | 90 | 기존 문항·조건·골든 보존 |
+| 신규 held | 10 | 60 | 단일 서비스 7개·복합 서비스 3개, 각 6문항 |
+| 최종 held 구성 | 40 | 150 | 미노출 승인·독립 검수는 별도 |
+
+신규 유형의 복합 서비스 구성은 비용(billing·inventory·slack), 보안(github·inventory·slack), 점검(calendar·monitor·slack)이다. 나머지 7유형은 백업·스케줄러·Slack 4개·큐를 유지한다. 신규 질문·데이터·정답은 이 안내에 싣지 않는다.
+
+### 제작 범위와 로컬 확인
+
+- 별도 원본: 로컬 `packs/it_ops/v0.3/`. 전체 템플릿 70개, 전체 문항 272개(dev122+held150), 골든 280개(기존240+신규40).
+- 신규 60문항은 정상 처리뿐 아니라 근거 부족·시간 경계·중복·모호한 대상·권한 부족·거절·미확정 등의 분기를 유형에 맞게 배치했다. 단순 ID 변경으로만 6문항을 채우지 않았다.
+- 신규 60개 참조 경로와 대표 골든 40개를 결정적 FakeModel로 재생해 로컬 규칙 결과를 확인했다. 이는 골든 제작용이며 자율 후보 모델 실행이나 유료/외부 LLM 호출이 아니다. 기존 골든 240개는 원문 파일을 보존했다.
+- 실제 로컬 stdio MCP에서 대표 바인딩 10개·조회 35회가 공개 조회 어댑터 결과와 일치했다. 쓰기·모델·DB 호출 없이 수행했다. Docker 이미지 검증을 대체하지 않는다.
+- 응답 필드의 의미와 시간 범위·원문 ID·거절/미확정 보고를 공개 업무 정책에 명시했다. 새 문항의 로컬 제작 계약이며 기존 실험 점수나 판정기 기준을 소급 변경하지 않는다. 거절/미확정 상태를 LLM 판정 축과 일치시키는 의미 검수는 여전히 필요하다.
+- 쓰기 대상·횟수뿐 아니라 선언된 쓰기 내용도 exact_writes 조건으로 검사한다. 공지·답변은 공개 확정 자료의 canonical_text, 이슈·알림은 명시된 구조를 사용한다. 해당 형식이 업무 평가 목적에 적절한지 독립 검수한다.
+- 원본 문항·개발 데이터·0.2.4 이미지·DB·실험 1/2 점수는 변경하지 않았다. `authoring_review.json`과 로컬 검사 파일에 상세 근거를 보관하며 모델 입력으로 제공하지 않는다.
+
+### held 보호와 공유 범위
+
+사용자 결정에 따라 기존 평가팩과 동일하게 새 팩·문항 제작 원본·골든·검사 파일·초기 대표 초안을 팀 저장소의 버전 관리 대상으로 둔다. 추가했던 전용 `.gitignore` 제외 규칙은 해제했다. 커밋·push 후 팀원이 같은 원본을 받을 수 있다. 이는 후보 모델의 사전 사용을 허용하거나 held의 미노출을 인증한다는 뜻이 아니다.
+
+공유 가능한 구성·수량·필요 기능·GitHub 읽기 자리 분류만 [v0.3.public.json](it_ops/v0.3.public.json)에 담았다. 최종 문항 목록 [QUESTIONS.md](QUESTIONS.md)도 held 본문·정답·고정 응답을 숨긴다. 공개 메타데이터만 있는 환경에서도 목록 생성이 가능하며, v0.3 원본을 읽지 않는다. 메타데이터 역시 후보 튜닝 입력으로 사용하지 않는다.
+
+팀원은 커밋된 원본을 받아 제작·독립 검수를 재현한다. **본실험 전 엔진 실험·후보 비교·도구/프롬프트 튜닝에는 dev 또는 별도 TRAIN 데이터만 사용한다. held 후보 실행은 사전 등록된 최종 본실험에서만 수행한다.** 정답·골든·고정 응답 정책은 그때도 후보 모델에 전달하지 않는다. 커밋·push는 이번 작업에서 수행하지 않았다.
+
+### 다음 실행 담당 인계
+
+①은 팀 저장소에서 새 팩·서버 파일을 받은 뒤 **v0.3 경로/서버 0.3.0**으로 새 이미지를 빌드하고 digest와 파일 대조 결과를 고정해야 한다. 엔진 개발·실험은 dev 또는 TRAIN 데이터로 수행하고 held는 최종 본실험까지 사용하지 않는다. 현재 `run_pilot_1205.py`는 v0.2 경로/버전을 사용하므로 그대로 실행하면 새 팩을 선택하지 않는다. 이 실행 도우미나 엔진 소스는 이번에 수정하지 않았다.
+
+새 팩을 draft로 등록하면 새 pack_version_id와 DB fingerprint가 생긴다. 기존 8번 팩의 검사 기록 127이나 과거 63개 승인 행을 재사용하지 않는다. 현재 로더 기준 필수 검수 대상은 팩 공통 3개와 유형별 골든 70개, 총 73개이며 독립 검수 근거를 해당 fingerprint에 맞춰 남겨야 한다. 이것이 추가 유료 모델 호출 73회를 뜻하는 것은 아니다.
+
+③에는 상세 문항 대신 위 메타데이터의 40유형·150문항, 기존/신규 유형당 3/6문항, 단일/복합 구성과 GitHub 읽기 자리 분류를 전달한다. 반복 수·유형 내 상관·가중치·주 분석 범위는 최종 통계 설정에 반영한다. 문항 제작을 위해 임의로 반복 수나 설계 효과를 정하지 않았다. 실제 전송이나 본실험 사전 등록은 아직 하지 않았다.
+
+로컬 재현: 비공개 원본이 있는 제작 환경에서 `python scripts/build_pack_v03.py` → `python scripts/verify_pack_v03.py`. 질문·답은 콘솔에 출력하지 않고 실패 상세는 로컬 tmp에만 저장한다. 재생성은 수동 편집이 감지되면 거절하므로 검수된 원본을 무심코 덮어쓰지 않는다. `python scripts/update_pack_catalog.py --check`는 공유 목록의 최신성을 확인한다.
