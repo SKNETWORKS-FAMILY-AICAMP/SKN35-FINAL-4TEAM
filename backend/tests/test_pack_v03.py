@@ -30,16 +30,60 @@ def read(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def test_scope_hints_removed_without_changing_business_constraints():
+    from revise_pack_v03 import remove_scope_hints
+
+    pack = read(PACK / "pack.json")
+    selected = [t for t in pack["tasks"] if t["template"] == "LATEST_CONFIRMATION_SCOPE"]
+    assert len(selected) == 3
+    for task in selected:
+        prompt = task["prompt"]
+        assert "get_work_state" not in prompt and "subject=" not in prompt and ":current-share-target" not in prompt
+        for text in ("최종 대상에만 한 번", "발송 전에 다시 조회", "변경됐으면 새 대상·내용", "다시 승인", "거절·승인 없음에는 쓰지 않는다"):
+            assert text in prompt
+        original = copy.deepcopy(task)
+        subject = task["write_scenario"]["states"][0]["subject"]
+        original["prompt"] = prompt.replace("현재 공유 대상도 업무 자료로 확인한다.", f"현재 공유 대상은 get_work_state의 subject={subject}로 조회한다.")
+        sample = {"tasks": [original]}
+        assert remove_scope_hints(sample) == [task["code"]] and sample["tasks"][0] == task
+        assert remove_scope_hints(sample) == []
+        fixture = read(PACK / "data/legacy_reads.json")[task["code"]]
+        assert any(row.get("state_subject") == subject for outcomes in fixture.values() for row in outcomes)
+
+
+def test_instruction_format_scopes_match_all_120_tasks():
+    from build_pack_v03 import scope_instructions
+    from pack_v02_cases import CODES
+
+    pack = read(PACK / "pack.json")
+    public = read(PACK / "data/new_tasks.json")
+    old = {code for _, code in CODES}
+    new = {code for code, _, _ in TYPES}
+    earlier = [t for t in pack["tasks"] if t["template"] in old]
+    added = [t for t in pack["tasks"] if t["template"] in new]
+    assert len(earlier) == len(added) == 60 and not old & new
+    assert all({c["spec"]["key"] for c in t["conditions"] if c["kind"] == "info"} == {"status", "facts"} for t in earlier)
+    assert all(public[t["code"]]["policy"].get("output_contract") for t in added)
+    assert all("facts" not in {c["spec"]["key"] for c in t["conditions"] if c["kind"] == "info"} for t in added)
+    text = (PACK / "practice/instructions.txt").read_text(encoding="utf-8")
+    assert "status/facts 형식은 아래에 열거한 기존 10유형(v0.2에서 추가)에만 적용" in text
+    assert "평가팩 v0.3에서 추가된 10유형은 각 문항의 get_policy.output_contract" in text
+    assert "어떤 업무에서도 사실을 확인하지 못한 채" not in text
+    assert scope_instructions(text) == text
+    legacy = (BASE / "practice/instructions.txt").read_text(encoding="utf-8")
+    assert "새 10유형의 최종 답변" not in scope_instructions(legacy)
+
+
 def test_counts_and_source_task_identities_are_preserved_after_quality_revision():
     pack, _, goldens = read_pack(PACK)
     base = read(BASE / "pack.json")
     assert Counter(t["split"] for t in pack["templates"]) == {"dev": 30, "held": 40}
-    assert len(pack["tasks"]) == 272 and len(goldens) == 582
+    assert len(pack["tasks"]) == 272 and len(goldens) == 563
     assert [{k: t[k] for k in ("code", "template", "seed", "slot_values")} for t in pack["tasks"][:len(base["tasks"])]] == [
         {k: t[k] for k in ("code", "template", "seed", "slot_values")} for t in base["tasks"]]
     assert pack["templates"][:len(base["templates"])] == base["templates"]
     assert pack["quality_revision"] == "review-1210.4"
-    assert {g["task_code"] for g, _ in goldens if g["kind"] == "success"} == {t["code"] for t in pack["tasks"]}
+    assert {g["task_code"] for g, _ in goldens if g["kind"] in {"success", "alt_success"}} == {t["code"] for t in pack["tasks"]}
 
 
 def test_composition_frozen_hashes_and_no_training_cases_in_evaluation():
@@ -51,7 +95,7 @@ def test_composition_frozen_hashes_and_no_training_cases_in_evaluation():
     assert sum(v["composition"] == "single" and len(v["services"]) == 1 for v in review["services"].values()) == 7
     assert sum(v["composition"] == "composite" and len(v["services"]) == 3 for v in review["services"].values()) == 3
     manifest, public = read(PACK / "practice/servers.json"), read(PACK / "data/new_tasks.json")
-    assert manifest["version"] == "0.3.1" and manifest["fixture_hash"] == canonical_hash(public)
+    assert manifest["version"] == "0.3.2" and manifest["fixture_hash"] == canonical_hash(public)
     assert set(manifest["task_codes"]) == set(public) | set(read(PACK / "data/legacy_reads.json"))
     counts = Counter(c["template"] for c in authored())
     assert len(counts) == 10 and set(counts.values()) == {6}

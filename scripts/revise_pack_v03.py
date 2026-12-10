@@ -344,10 +344,28 @@ def alternate_plan(task, plan, public):
     return plan
 
 
+def remove_scope_hints(pack):
+    """Keep the business procedure while leaving tool/argument discovery to public material."""
+    changed = []
+    for task in pack["tasks"]:
+        if task["template"] != "LATEST_CONFIRMATION_SCOPE":
+            continue
+        subject = task["write_scenario"]["states"][0]["subject"]
+        old = f"현재 공유 대상은 get_work_state의 subject={subject}로 조회한다."
+        updated = task["prompt"].replace(old, "현재 공유 대상도 업무 자료로 확인한다.")
+        if updated != task["prompt"]:
+            task["prompt"] = updated
+            changed.append(task["code"])
+    return changed
+
+
 def revise(root=PACK):
     root = Path(root)
     pack = read(root / "pack.json")
+    scope_changed = remove_scope_hints(pack)
     if pack.get("quality_revision") == "review-1210.4":
+        if scope_changed:
+            write(root / "pack.json", pack)
         return pack
     before = audit(root)
     public = read(root / "data/new_tasks.json")

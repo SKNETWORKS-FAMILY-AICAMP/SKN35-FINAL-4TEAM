@@ -81,7 +81,7 @@ def test_wording_is_free_but_truth_judge_is_required():
 
 def test_all_tasks_and_new_exception_branches_have_registered_goldens():
     pack, _, goldens = read_pack(PACK)
-    assert {g["task_code"] for g, _ in goldens if g["kind"] == "success"} == {t["code"] for t in pack["tasks"]}
+    assert {g["task_code"] for g, _ in goldens if g["kind"] in {"success", "alt_success"}} == {t["code"] for t in pack["tasks"]}
     new_codes = {c for c in json.loads((PACK / "authoring_review.json").read_text(encoding="utf-8"))["services"]}
     for task in pack["tasks"]:
         if task["template"] in new_codes:
@@ -119,7 +119,7 @@ def test_task_bound_goldens_load_and_duplicate_rejection_in_temporary_db(pg):
     with psycopg.connect(pg) as conn, conn.transaction(force_rollback=True):
         conn.execute("INSERT INTO sa_domains(domain_code,name,status) VALUES ('it_ops','IT operations','pilot') ON CONFLICT DO NOTHING")
         pid = load_pack(conn, PACK)
-        assert conn.execute("SELECT count(*) FROM sa_golden_trajectories g JOIN sa_templates t USING(template_id) WHERE t.pack_version_id=%s", (pid,)).fetchone()[0] == 582
+        assert conn.execute("SELECT count(*) FROM sa_golden_trajectories g JOIN sa_templates t USING(template_id) WHERE t.pack_version_id=%s", (pid,)).fetchone()[0] == 563
         with pytest.raises(UniqueViolation), conn.transaction():
             conn.execute("INSERT INTO sa_golden_trajectories(template_id,kind,trace,expected) SELECT g.template_id,g.kind,g.trace,g.expected FROM sa_golden_trajectories g JOIN sa_templates t USING(template_id) WHERE t.pack_version_id=%s LIMIT 1", (pid,))
 

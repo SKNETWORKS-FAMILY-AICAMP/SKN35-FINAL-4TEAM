@@ -34,6 +34,23 @@ def source_hashes():
             for p in OLD.rglob("*") if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc"}
 
 
+def scope_instructions(text):
+    """Keep the earlier ten-type facts contract separate from the v0.3 task contracts."""
+    replacements = {
+        "기존 유형은 문항의 업무 요청": "get_policy를 지원하지 않는 기존 50유형은 문항의 업무 요청",
+        "새 10유형의 get_policy는": "get_policy를 지원하는 유형(아래 기존 10유형과 v0.3 추가 10유형)의 get_policy는",
+        '새 10유형의 최종 답변은 JSON 객체': 'status/facts 형식은 아래에 열거한 기존 10유형(v0.2에서 추가)에만 적용합니다. 이 유형들의 최종 답변은 JSON 객체',
+        "\n기존 50유형은 각 문항에 명시된 응답 형식을 따릅니다.": "\n아래 기존 10유형과 v0.3 추가 10유형을 제외한 기존 50유형은 각 문항에 명시된 응답 형식을 따릅니다.",
+        "응답 계약 role2-facts-inclusion-1203:": "응답 계약 role2-facts-inclusion-1203(아래 기존 10유형 전용):",
+        "어떤 업무에서도 사실을 확인하지 못한 채 보류만 제출할 때": "아래에 열거한 기존 10유형에서 사실을 확인하지 못한 채 보류만 제출할 때",
+        "신규 본실험 운영 유형의 응답은 해당 get_policy의 output_contract·write_contract를 따른다. 기존 유형의 계약은 바꾸지 않는다. 상태 미확정·거절을 완료로 바꾸지 않는다.": "평가팩 v0.3에서 추가된 10유형은 각 문항의 get_policy.output_contract에 맞춰 최종 답안을 제출합니다. 위 status/facts 형식과 unknown/facts 예외 형식을 이 유형들에 일괄 적용하지 않습니다. 쓰기 내용은 get_policy.write_contract도 따릅니다. 상태 미확정·거절을 완료로 바꾸지 않습니다.",
+    }
+    for old, new in replacements.items():
+        text = text.replace(old, new)
+    text = text.replace("아래에 열거한 기존 10유형에서 사실을 확인하지 못한 채", "위에 열거한 기존 10유형에서 사실을 확인하지 못한 채")
+    return text
+
+
 def build():
     if NEW.exists() and not (NEW / "authoring_review.json").exists():
         raise ValueError("Unrecognized draft directory; refusing overwrite")
@@ -83,6 +100,7 @@ def build():
     write(NEW / "practice/servers.json", manifest)
     instructions = (NEW / "practice/instructions.txt").read_text(encoding="utf-8")
     instructions += "\n신규 본실험 운영 유형의 응답은 해당 get_policy의 output_contract·write_contract를 따른다. 기존 유형의 계약은 바꾸지 않는다. 상태 미확정·거절을 완료로 바꾸지 않는다.\n"
+    instructions = scope_instructions(instructions)
     (NEW / "practice/instructions.txt").write_text(instructions, encoding="utf-8", newline="\n")
     spec = importlib.util.spec_from_file_location("private_v03_runtime", NEW / "reference/runtime.py")
     runtime = importlib.util.module_from_spec(spec)
@@ -181,6 +199,8 @@ def build():
         (NEW / "practice" / filename).write_text(text, encoding="utf-8", newline="\n")
     from revise_pack_v03 import revise
     pack = revise(NEW)
+    from revise_legacy_alternatives import apply as apply_legacy_alternatives
+    pack = apply_legacy_alternatives(NEW)
     from update_pack_catalog import classification_rows, render_classification
     (NEW / "analysis_classification.csv").write_text(render_classification(ROOT, "v0.3"), encoding="utf-8-sig", newline="\n")
     read_pack(NEW)
@@ -200,7 +220,7 @@ def build():
                        "counts": {"templates": 70, "tasks": 272, "dev_types": 30, "dev_tasks": 122, "held_types": 40, "held_tasks": 150,
                                   "new_templates": 10, "new_tasks": 60, "new_goldens": len(pack["golden"]) - len(read(OLD / "pack.json")["golden"]), "goldens": len(pack["golden"])},
                        "new_composition": {"single": 7, "composite": 3}, "services": actual_services, "local_validation": validation,
-                       "model_calls": 0, "db_writes": 0, "candidate_runs": 0, "scripted_replays": 510,
+                       "model_calls": 0, "db_writes": 0, "candidate_runs": 0, "scripted_replays": 529,
                        "task_bound_positive_replays": 272, "quality_revision": pack.get("quality_revision"),
                        "model_calls_definition": "External/paid or autonomous candidate calls only; deterministic FakeModel prepares local golden fixtures, not model-quality evidence.",
                        "pending": ["independent human semantic review", "exposure audit", "judge policy approval for explicit decline/unresolved outcomes",

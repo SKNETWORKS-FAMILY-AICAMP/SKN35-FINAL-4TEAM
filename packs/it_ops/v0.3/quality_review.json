@@ -669,8 +669,104 @@
     "pack_content_hash": "sha256:1c88cc20540716e78d9649126e298219d6d752614e9fda7e107611892520e401"
   },
   "after": {
-    "pack_content_hash": "sha256:47caa3f9127552868fae2311c23cc5ce903ebcb7bb1f4782fa9d05826f9c716d",
-    "pack_json_canonical_hash": "sha256:bb430eec1d3880d292212252aa613f648143ab104066e5219fb7a37eb0259028",
+    "pack_content_hash": "sha256:727fd5419e0ce027f140dc90232b79ec54407d152296c4f836b7eaf899a85eab",
+    "pack_json_canonical_hash": "sha256:6e85cc95661f8ee28f67331899fcc98a30dd858d14f08633093973c29384b378",
+    "scope": "All registered tasks/goldens; pure rule checks and approved-content mutations, no live judge or DB.",
+    "counts": {
+      "tasks": 272,
+      "goldens": 563,
+      "golden_bound_tasks": 272,
+      "new_tasks": 60,
+      "new_golden_bound_tasks": 60,
+      "distinct_tool_paths": 432
+    },
+    "uncovered_task_codes": [],
+    "missing_final_verdict_expectations": [],
+    "inconsistent_final_verdict_expectations": [],
+    "rule_mismatches": [],
+    "identical_success_alt_templates": [],
+    "approved_wrong_content_rule_passes": [],
+    "ambiguous_empty_list_tasks": [],
+    "report_id_source_id_mismatch_goldens": [],
+    "new_branch_statuses": {
+      "confirmed": 14,
+      "none": 10,
+      "unresolved": 11,
+      "completed": 11,
+      "failed": 1,
+      "missing": 1,
+      "running": 1,
+      "paused": 1,
+      "unavailable": 5,
+      "declined": 5
+    },
+    "model_calls": 0,
+    "database_modified": false
+  },
+  "tests": {
+    "core_tests.xml": {
+      "tests": 375,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "pack_tests.xml": {
+      "tests": 26,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "content_example_test.xml": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "db_pytest.xml": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "alternate_test.xml": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "database_rollback_test": {
+    "migration_and_load_passed": true,
+    "goldens_loaded_in_rollback_test": 582,
+    "bound_tasks": 272,
+    "duplicate_same_task_kind_rejected": true,
+    "old_dump_fingerprint_unchanged": true,
+    "approval_rows_written": 0,
+    "test_transaction_rolled_back": true,
+    "source_database_modified": false
+  },
+  "remaining": [
+    "Live truth-judge accuracy and independent human semantic approval are not established",
+    "Apply schema migration and register the revised pack under a new version before actual approval"
+  ],
+  "external_model_calls": 0,
+  "source_database_modified": false,
+  "scope_hint_revision": {
+    "changed_tasks": [
+      "LATEST_CONFIRMATION_SCOPE-001",
+      "LATEST_CONFIRMATION_SCOPE-002",
+      "LATEST_CONFIRMATION_SCOPE-003"
+    ],
+    "changed_fields": [
+      "prompt"
+    ],
+    "policies_conditions_data_goldens_unchanged": true,
+    "validation_file": "tmp/scope_hint_removal_1210/validation.json",
+    "live_model_performance_measured": false
+  },
+  "before_legacy_alternatives": {
+    "pack_content_hash": "sha256:8473a2910d14d1680eaedea9686b64d23ad16a2f9dff3b3ffe6ac4c80b9804f4",
+    "pack_json_canonical_hash": "sha256:e722d377549e37e344e862bc9ee05468f8e0ee7e9e751a4736d6afd18527d5ea",
     "scope": "All registered tasks/goldens; pure rule checks and approved-content mutations, no live judge or DB.",
     "counts": {
       "tasks": 272,
@@ -723,54 +819,15 @@
     "model_calls": 0,
     "database_modified": false
   },
-  "tests": {
-    "core_tests.xml": {
-      "tests": 375,
-      "failures": 0,
-      "errors": 0,
-      "skipped": 0
-    },
-    "pack_tests.xml": {
-      "tests": 26,
-      "failures": 0,
-      "errors": 0,
-      "skipped": 0
-    },
-    "content_example_test.xml": {
-      "tests": 1,
-      "failures": 0,
-      "errors": 0,
-      "skipped": 0
-    },
-    "db_pytest.xml": {
-      "tests": 1,
-      "failures": 0,
-      "errors": 0,
-      "skipped": 0
-    },
-    "alternate_test.xml": {
-      "tests": 1,
-      "failures": 0,
-      "errors": 0,
-      "skipped": 0
-    }
-  },
-  "tests_passed": 404,
-  "database_rollback_test": {
-    "migration_and_load_passed": true,
-    "goldens_loaded_in_rollback_test": 582,
-    "bound_tasks": 272,
-    "duplicate_same_task_kind_rejected": true,
-    "old_dump_fingerprint_unchanged": true,
-    "approval_rows_written": 0,
-    "test_transaction_rolled_back": true,
-    "source_database_modified": false
-  },
-  "remaining": [
-    "19 legacy alternative aliases are retained for the four-kind contract and excluded from distinct tool-path counts",
-    "Live truth-judge accuracy and independent human semantic approval are not established",
-    "Apply schema migration and register the revised pack under a new version before actual approval"
-  ],
-  "external_model_calls": 0,
-  "source_database_modified": false
+  "legacy_alternatives_review": "reference/legacy_alternatives_review.json",
+  "prior_revision_tests_passed": 404,
+  "legacy_alternatives_validation": {
+    "engine_paths": 19,
+    "wrong_branch_controls": 19,
+    "duplicate_registered_alternatives": 0,
+    "registered_goldens": 563,
+    "all_272_tasks_positive_covered": true,
+    "docker_sessions": 148,
+    "live_model_calls": 0
+  }
 }

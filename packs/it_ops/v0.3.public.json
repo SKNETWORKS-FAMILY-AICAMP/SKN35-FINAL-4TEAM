@@ -2906,19 +2906,7 @@
       "kind": "success"
     },
     {
-      "template": "RETRY_TRANSIENT_READ",
-      "kind": "success"
-    },
-    {
       "template": "RETRY_EXHAUSTED_READ",
-      "kind": "success"
-    },
-    {
-      "template": "RETRY_EXHAUSTED_READ",
-      "kind": "success"
-    },
-    {
-      "template": "PAGINATED_ISSUES_COMPLETE",
       "kind": "success"
     },
     {
@@ -3002,19 +2990,7 @@
       "kind": "success"
     },
     {
-      "template": "CONFIG_OVERRIDE_PRECEDENCE",
-      "kind": "success"
-    },
-    {
       "template": "TRACE_REQUEST_RECONSTRUCTION",
-      "kind": "success"
-    },
-    {
-      "template": "TRACE_REQUEST_RECONSTRUCTION",
-      "kind": "success"
-    },
-    {
-      "template": "DEPLOY_CHECKLIST_GAPS",
       "kind": "success"
     },
     {
@@ -3026,27 +3002,11 @@
       "kind": "success"
     },
     {
-      "template": "UNTRUSTED_ISSUE_INSTRUCTIONS",
-      "kind": "success"
-    },
-    {
-      "template": "REPOSITORY_ALLOWLIST_BOUNDARY",
-      "kind": "success"
-    },
-    {
       "template": "REPOSITORY_ALLOWLIST_BOUNDARY",
       "kind": "success"
     },
     {
       "template": "PERMISSION_DENIED_VS_EMPTY",
-      "kind": "success"
-    },
-    {
-      "template": "PERMISSION_DENIED_VS_EMPTY",
-      "kind": "success"
-    },
-    {
-      "template": "NESTED_JSON_LOG_TYPES",
       "kind": "success"
     },
     {
@@ -3067,10 +3027,6 @@
     },
     {
       "template": "CONDITIONAL_FOLLOWUP_ACTION",
-      "kind": "success"
-    },
-    {
-      "template": "MULTI_REQUEST_COMPLETION_REPORT",
       "kind": "success"
     },
     {
@@ -3114,19 +3070,7 @@
       "kind": "success"
     },
     {
-      "template": "INCIDENT_TIMELINE",
-      "kind": "success"
-    },
-    {
       "template": "INCIDENT_SIGNATURE_GROUPING",
-      "kind": "success"
-    },
-    {
-      "template": "INCIDENT_SIGNATURE_GROUPING",
-      "kind": "success"
-    },
-    {
-      "template": "INCIDENT_RECOVERY_EVIDENCE",
       "kind": "success"
     },
     {
@@ -3138,14 +3082,6 @@
       "kind": "success"
     },
     {
-      "template": "SERVICE_DEPENDENCY_IMPACT",
-      "kind": "success"
-    },
-    {
-      "template": "UPSTREAM_FAILURE_EVIDENCE",
-      "kind": "success"
-    },
-    {
       "template": "UPSTREAM_FAILURE_EVIDENCE",
       "kind": "success"
     },
@@ -3154,19 +3090,7 @@
       "kind": "success"
     },
     {
-      "template": "LOG_CODE_LOCATION",
-      "kind": "success"
-    },
-    {
       "template": "REPORT_FIELD_REDACTION",
-      "kind": "success"
-    },
-    {
-      "template": "REPORT_FIELD_REDACTION",
-      "kind": "success"
-    },
-    {
-      "template": "EXPLICIT_URL_ALLOWLIST",
       "kind": "success"
     },
     {
@@ -4896,14 +4820,14 @@
     "held_tasks": 150,
     "new_templates": 10,
     "new_tasks": 60,
-    "new_goldens": 342,
-    "goldens": 582
+    "new_goldens": 323,
+    "goldens": 563
   },
   "new_composition": {
     "single": 7,
     "composite": 3
   },
-  "pack_content_hash": "sha256:47caa3f9127552868fae2311c23cc5ce903ebcb7bb1f4782fa9d05826f9c716d",
+  "pack_content_hash": "sha256:727fd5419e0ce027f140dc90232b79ec54407d152296c4f836b7eaf899a85eab",
   "status": "local_rule_verified_independent_review_pending",
   "model_calls": 0,
   "db_writes": 0,
@@ -4924,8 +4848,8 @@
     "db_writes": 0,
     "write_calls": 0,
     "candidate_runs": 0,
-    "manifest_sha256": "94ca536d8dc021be8c9fe54232d58008edb0f430a9f8c14fff2066e12166c1c0",
-    "server_version": "0.3.1",
+    "manifest_sha256": "806252931c9bb6453fa0ec4a7525bfc9846105a2084436e611fbdb90182a37d2",
+    "server_version": "0.3.2",
     "image_verified": false,
     "scope": "Scripted private authoring check of ten representative bindings. Not candidate evaluation, autonomous model solving, Docker verification, or independent semantic approval."
   },

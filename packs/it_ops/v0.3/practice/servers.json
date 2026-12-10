@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "server_id": "it-ops-v02",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "status": "private_authoring_draft_not_independently_approved",
   "fixture_hash": "sha256:d01b20904ccef24f30bf325a13621c3c0596a0516f322787de5484e20a326518",
-  "legacy_fixture_hash": "sha256:75a74909a8e0c1925afb1e89e0e673a7cf27c08f8255e9f40137c00302d63dff",
+  "legacy_fixture_hash": "sha256:06bd4cb070c45abcb3c1de76ae9a611f630a908cda3eb2cbe09f99a2f080a70f",
   "exercise_fixture_hash": "sha256:6fc21c57c0db7b4c395888ac764a5eff839a07070c8c90d55fde43d177344921",
   "exercise_ids": [
     "TRAIN-BACKUP-JOBS",

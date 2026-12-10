@@ -13,7 +13,7 @@ from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 PACK = ROOT / "packs/it_ops/v0.3"
-IMAGE = "sha256:62c351b5094010bbe6cbba964993c19aeae7ed1db1eb8d84ed2da6c56409056f"
+IMAGE = "sha256:3aef3cba7ce555422913e381c5b1022eb0d710d7d765411ba299e9ef7580cb5b"
 sys.path[:0] = [
     str(ROOT / "backend/src"),
     str(PACK / "reference"),
@@ -93,6 +93,8 @@ def verify(image=IMAGE):
         for code in plans
         if code.endswith("-001") or code.rsplit("-", 1)[0] in new_codes
     ]
+    alternate_tasks = {g["task_code"] for g in read(PACK / "pack.json")["golden"] if g["kind"] == "alt_success"}
+    selected = sorted(set(selected) | alternate_tasks)
     bindings = [(code, plans[code], False) for code in selected]
     bindings += [
         (v["task"]["code"], v["plan"], True)

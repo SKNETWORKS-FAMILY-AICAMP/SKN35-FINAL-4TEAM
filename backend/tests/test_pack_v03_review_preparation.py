@@ -14,7 +14,7 @@ spec.loader.exec_module(review)
 def test_review_covers_all_goldens_but_never_creates_approval(tmp_path):
     report = review.build(tmp_path)
     assert report["counts"]["review_items"] == 73
-    assert report["automatic_summary"]["goldens_matched"] == report["counts"]["goldens"] == 582
+    assert report["automatic_summary"]["goldens_matched"] == report["counts"]["goldens"] == 563
     assert report["human_reviews_completed"] == 0 and not report["env_checks_written"]
     assert report["database"]["pack_fingerprint"] is None
     assert all(i["review_status"] == "pending" and i["checked_by"] is None for i in report["items"])

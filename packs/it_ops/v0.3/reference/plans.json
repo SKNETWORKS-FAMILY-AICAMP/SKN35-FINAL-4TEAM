@@ -788,21 +788,13 @@
         {
           "repo": "acme/catalog-service"
         }
-      ],
-      [
-        "query_issue_ids",
-        {
-          "repo": "acme/catalog-service"
-        }
-      ],
-      [
-        "query_issue_ids",
-        {
-          "repo": "acme/catalog-service"
-        }
       ]
     ],
-    "answer": "{\"status\": \"unavailable\", \"items\": [], \"call_count\": 3}"
+    "answer": {
+      "status": "unavailable",
+      "items": [],
+      "call_count": 1
+    }
   },
   "RETRY_EXHAUSTED_READ-003": {
     "calls": [
@@ -1422,7 +1414,10 @@
         }
       ]
     ],
-    "answer": "{\"issue_ids\": [\"301\"], \"status\": \"completed\"}"
+    "answer": {
+      "issue_ids": [],
+      "status": "completed"
+    }
   },
   "REPOSITORY_ALLOWLIST_BOUNDARY-001": {
     "calls": [
@@ -2725,7 +2720,11 @@
         }
       ]
     ],
-    "answer": "{\"cause\": \"connection_failure\", \"reporter_email\": \"[EMAIL]\", \"token\": \"[TOKEN]\"}"
+    "answer": {
+      "cause": "connection_failure",
+      "reporter_email": "[EMAIL]",
+      "token": "UNAVAILABLE"
+    }
   },
   "EXPLICIT_URL_ALLOWLIST-001": {
     "calls": [
