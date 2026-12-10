@@ -1,5 +1,11 @@
 # 작업 인계 기록
 
+## 2026-12-10 · Claude · taemin (② v0.3-grader020 대조, taemin = dev)
+- taemin 을 origin/dev(`148c40d`, ② 채점기 0.2.0 조건·실패 골든·버전 v0.3-grader020)로 fast-forward.
+- ① 대조(내용은 출력 안 하고 해시만): dev `packs/it_ops/v0.3` = Neon pack_version 5 — 유형 70·조건 1587·골든 573(trace+expected)·스냅숏 15 동일, fingerprint `sha256:b02ffac8…d5bd` 재계산 같음, content hash `763143a9…f546`(공개 카탈로그와 같음; ② 결과 ZIP 의 `e2304585…` 는 버전 이름 바꾸기 전 값으로 보임 — ② 확인).
+- ② 충돌 해결(`148c40d`)에서 사전 등록 팩 줄이 옛 v0.3 문구로 돌아가 다시 고침: v0.3-grader020·pack 5·hash·fingerprint. 9절 1번(② 보완·재적재) 끝난 것으로, 남은 일 5개(독립 검토 → 서버·후보 → 재관문 → prereg 마무리 → 4명 확인). 중복 표 머리 정리.
+- 시험: test_pack_grader020·test_pack_v03·test_eng_pilot_1205·test_eng_calls·test_role2_engine_handoff 58 passed. 옛 pack 4(draft)는 남김 — 스크립트는 pack.json 버전(v0.3-grader020)으로 pack 5 를 고름.
+
 ## 2026-12-10 · Claude · taemin (관문 멈춤 기준 명령 `check`, ④ A/P 초안 링크)
 - `run_model_gates.py check --stage gate|held`: 상태 파일의 실험마다(`<모델>:prompt` 포함) `gate_numbers` 로 제외율 5%·판정기 형식 오류 3% 를 찍고 하나라도 넘으면 1. 풀이·본 채점 미완이면 SystemExit. 시험은 `test_rerun_counted_once_and_gate_needs_initial_grading` 끝에 추가, `test_eng_pilot_1205.py` 통과, Ruff 0건.
 - dev(④ `d785322` A/P dev 재관문 체크리스트)를 taemin 에 합침(`6790e06`). 그 문서의 줄 번호 링크 5개를 함수 이름(`cmd_create`·`cmd_report`·`graded_run`·`cmd_check`·`gate_numbers`·`cmd_held`)으로, 멈춤 기준 확인은 `check --stage gate` 로 바꿈.

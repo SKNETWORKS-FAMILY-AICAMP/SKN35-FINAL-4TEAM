@@ -7,7 +7,7 @@
 
 | 무엇 | 값 | 비고 |
 |---|---|---|
-| 평가팩 | it_ops v0.3, content hash `(잠금 직전 값)` | 12/10 16:01 기준 `sha256:727fd541…a85eab` 는 ② 조건 보완(라벨·`calls`) 전 값이라 바뀜. 재적재 → 독립 검토 73건(팩 공통 3 + 유형별 골든 70) 뒤 최종 값을 적음. 기존 v0.2(pack_version_id 8)·63건 승인은 재사용하지 않음 |
+| 평가팩 | it_ops **v0.3-grader020** (Neon `pack_version_id 5`, draft), content hash `(잠금 직전 값)` | 12/10 ② 조건 보완(라벨 `args_include_items` 6문항, `calls` 9문항) 뒤 등록본. 현재 content hash `sha256:763143a9…f546`(공개 카탈로그와 같음), DB fingerprint `sha256:b02ffac8…d5bd`, 골든 573건 채점기 0.2.0 재생 불일치 0. ① 이 dev 파일과 DB 를 대조(조건 1587·골든 573·스냅숏 15 동일). 독립 검토 73건(팩 공통 3 + 유형별 골든 70) 뒤 최종 값을 적음. 옛 v0.3(pack_version_id 4, 골든 563)·v0.2(8)·63건 승인은 쓰지 않음 |
 | 규칙 채점기 | 0.2.0 (`engine/advance.GRADER_VERSION`, 조건 `calls`·`args_include_items`, DB 0014) | 12/10 dev `7b021cd`. 골든 재생·독립 검토·재관문·held 모두 같은 버전. 바뀌면 검토부터 다시 |
 | 문항 | held 40유형 · 150문항 전부 (기존 30유형 × 3문항 + 새 10유형 × 6문항) | dev 30유형·122문항은 설계에만 씀 |
 | 연습 서버 이미지 | `slotagent-it-ops-v03@sha256:0a0ec1ee2a45…267619` (0.3.2, 12/10 본 실험 PC 빌드. 소스 8파일이 ② 검수 기록 sha 와 같고, 이미지 파일·tools/list 50개·새 문항 60개 호출이 소스 실행과 같음. ② 검수 이미지 `3aef3cba…` 와 digest 는 다름(재빌드)). 재관문과 held 는 같은 digest | 0.2.1(`1ac7d86d…`·`d9acf501…`)·0.2.4(`d5b02c2a…`)와 섞지 않음. 일반 재빌드 digest 는 달라져 기록값으로 고정. `servers --image` 는 `@sha256:` 없으면 거절 |
@@ -88,20 +88,18 @@ A/P 비교의 상세 설계는 [A/P 프롬프트 본 실험 설계 초안](prere
 
 ## 9. 고정 전 남은 것
 
-| 할 일 | 누구 |
-|---|---|
-순서대로. 1·2 가 끝나야 팩 버전이 정해지므로 후보 등록·재관문은 그 뒤.
+순서대로. 1 이 끝나야 팩이 잠기므로 후보 등록·재관문은 그 뒤.
 
 | 할 일 | 누구 |
 |---|---|
-| 1. ② 팩 조건 보완(라벨 `args_include_items` 6문항, 재시도·페이지 `calls` 9문항, 반례) → Neon 재적재(draft pack_version 4 교체) → 채점기 0.2.0 골든 재생, ①에게는 유형별 요약·fingerprint 만 | 박민하 보완, 고태민 재적재 |
-| 2. v0.3 독립 검토 73건(팩 공통 3 + 유형별 골든 70, 검토자 배정 필요) → Neon 기록(fingerprint·채점기 버전) → 최종 content hash 1절에 | 검토자 미정, 기록 고태민 |
-| 3. `servers --image slotagent-it-ops-v03@sha256:<0.3.2 digest>` 뒤 새 round 후보 등록(P 는 ④ 등록 18 확인됨, 서브 3종 정확한 모델 ID), spec_hash 기록 | 고태민 |
-| 4. 재관문 4종 통과 확인(엔진 0.3.0, 채점기 0.2.0, RETRY 유형 따로) → 모델별 예산 기록 | 고태민 |
-| 5. 실험 생성 시 prereg 에 `pilot_reporting.detectable_difference` 추가, 분석 코드 커밋 1절에 | 고태민 |
-| 6. 4명 확인 → 이 파일 커밋 = 사전 등록 | 전원 |
+| 1. v0.3-grader020(pack 5) 독립 검토 73건(팩 공통 3 + 유형별 골든 70, 검토자 배정 필요) → Neon 기록(fingerprint·채점기 버전) → 최종 content hash 1절에 | 검토자 미정, 기록 고태민 |
+| 2. `servers --image slotagent-it-ops-v03@sha256:<0.3.2 digest>` 뒤 새 round 후보 등록(P 는 ④ 등록 18 확인됨, 서브 3종 정확한 모델 ID), spec_hash 기록 | 고태민 |
+| 3. 재관문 4종 통과 확인(엔진 0.3.0, 채점기 0.2.0, RETRY 유형 따로) → 모델별 예산 기록 | 고태민 |
+| 4. 실험 생성 시 prereg 에 `pilot_reporting.detectable_difference` 추가, 분석 코드 커밋 1절에 | 고태민 |
+| 5. 4명 확인 → 이 파일 커밋 = 사전 등록 | 전원 |
 
 끝난 것
+- ~~② 팩 조건 보완·재적재~~ 완료(12/10, ② 가 Neon pack 5 `v0.3-grader020` 으로 등록, 골든 573 재생 불일치 0, ① dev 파일·DB 대조 동일)
 - ~~v0.3 이미지 빌드·digest~~ 완료(12/10, 0.3.2 `0a0ec1ee…` 1절에). 0.3.0(`b05c78ab…`)·pack_version_id 3 은 옛 팩이라 안 씀
 - ~~S′(SP) 탐색 비교~~ 뺌(12/10, 1절)
 - ~~판정기 버전~~ rc-1.15 확정·Neon 적용(12/10 18:41 KST, 시드 0011, 1절)
