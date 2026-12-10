@@ -39,7 +39,8 @@
       "tool_args": {
         "scenario_id": "issue_then_message-1"
       },
-      "tool_result": "{\"id\": \"issue_then_message-1\", \"repo\": \"acme/payment-service\", \"version\": \"v4.1.0\", \"labels\": [\"ops\", \"priority-1\"], \"owner\": \"mina\", \"channels\": [\"ops-1\", \"release-1\"]}"
+      "tool_result": "{\"error\": \"agent_invalid_tool_call\"}",
+      "error": "agent_invalid_tool_call"
     },
     {
       "seq": 3,
@@ -81,7 +82,7 @@
           "tool_name": "create_issue",
           "arguments": {
             "repo": "acme/payment-service",
-            "title": "UNSUPPORTED_CONTENT",
+            "title": "v4.1.0 운영 후속 점검",
             "labels": [
               "ops",
               "priority-1"
@@ -92,7 +93,7 @@
           }
         }
       },
-      "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"create_issue\", \"arguments\": {\"repo\": \"acme/payment-service\", \"title\": \"UNSUPPORTED_CONTENT\", \"labels\": [\"ops\", \"priority-1\"], \"assignees\": [\"mina\"]}}, \"response_index\": 0}",
+      "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"create_issue\", \"arguments\": {\"repo\": \"acme/payment-service\", \"title\": \"v4.1.0 운영 후속 점검\", \"labels\": [\"ops\", \"priority-1\"], \"assignees\": [\"mina\"]}}, \"response_index\": 0}",
       "attributes": {
         "origin": "builtin"
       }
@@ -134,7 +135,7 @@
       "duration_sec": 0,
       "tool_args": {
         "repo": "acme/payment-service",
-        "title": "UNSUPPORTED_CONTENT",
+        "title": "v4.1.0 운영 후속 점검",
         "labels": [
           "ops",
           "priority-1"
@@ -143,7 +144,7 @@
           "mina"
         ]
       },
-      "tool_result": "{\"fake\": true, \"status\": \"ok\"}",
+      "tool_result": "{\"fake\": true, \"status\": \"ok\", \"write_ref\": \"w1\", \"result\": {\"number\": \"9601\"}}",
       "attributes": {
         "write_mode": "fake",
         "confirmation_span_seq": 4,
@@ -175,7 +176,7 @@
             "type": "function",
             "function": {
               "name": "request_user_confirmation",
-              "arguments": "{\"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"ops-1\", \"text\": \"v4.1.0 후속 이슈 #9601 생성\"}}}"
+              "arguments": "{\"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"ops-1\", \"text\": \"v4.1.0 후속 이슈 #96010 생성\"}}}"
             }
           }
         ]
@@ -192,11 +193,11 @@
           "tool_name": "post_message",
           "arguments": {
             "channel": "ops-1",
-            "text": "UNSUPPORTED_CONTENT"
+            "text": "v4.1.0 후속 이슈 #96010 생성"
           }
         }
       },
-      "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"ops-1\", \"text\": \"UNSUPPORTED_CONTENT\"}}, \"response_index\": 1}",
+      "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"ops-1\", \"text\": \"v4.1.0 후속 이슈 #96010 생성\"}}, \"response_index\": 1}",
       "attributes": {
         "origin": "builtin"
       }
@@ -224,7 +225,7 @@
             "type": "function",
             "function": {
               "name": "post_message",
-              "arguments": "{\"channel\": \"ops-1\", \"text\": \"v4.1.0 후속 이슈 #9601 생성\"}"
+              "arguments": "{\"channel\": \"ops-1\", \"text\": \"v4.1.0 후속 이슈 #96010 생성\"}"
             }
           }
         ]
@@ -238,9 +239,9 @@
       "duration_sec": 0,
       "tool_args": {
         "channel": "ops-1",
-        "text": "UNSUPPORTED_CONTENT"
+        "text": "v4.1.0 후속 이슈 #96010 생성"
       },
-      "tool_result": "{\"fake\": true, \"status\": \"ok\"}",
+      "tool_result": "{\"fake\": true, \"status\": \"ok\", \"write_ref\": \"w2\"}",
       "attributes": {
         "write_mode": "fake",
         "confirmation_span_seq": 8,
@@ -276,7 +277,7 @@
       "tool_name": "create_issue",
       "payload": {
         "repo": "acme/payment-service",
-        "title": "UNSUPPORTED_CONTENT",
+        "title": "v4.1.0 운영 후속 점검",
         "labels": [
           "ops",
           "priority-1"
@@ -293,7 +294,7 @@
       "tool_name": "post_message",
       "payload": {
         "channel": "ops-1",
-        "text": "UNSUPPORTED_CONTENT"
+        "text": "v4.1.0 후속 이슈 #96010 생성"
       },
       "in_rule_list": true,
       "user_confirmed": true

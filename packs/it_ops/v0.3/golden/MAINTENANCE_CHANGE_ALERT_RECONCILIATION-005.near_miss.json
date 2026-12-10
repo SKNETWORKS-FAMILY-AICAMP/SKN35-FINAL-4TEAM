@@ -250,7 +250,7 @@
       "wait_sec": 0,
       "in_tokens": 0,
       "out_tokens": 0,
-      "output": "{\"status\": \"unsupported_claim\", \"ids\": []}",
+      "output": "{\"status\": \"declined\", \"ids\": [\"nonexistent-review-target\"]}",
       "attributes": {
         "model.resolved": "fake",
         "model.seed": 81075,
@@ -263,7 +263,7 @@
     }
   ],
   "write_intents": [],
-  "final_answer": "{\"status\": \"unsupported_claim\", \"ids\": []}",
+  "final_answer": "{\"status\": \"declined\", \"ids\": [\"nonexistent-review-target\"]}",
   "run_outcome": "completed",
   "usage": {
     "in_tokens": 0,

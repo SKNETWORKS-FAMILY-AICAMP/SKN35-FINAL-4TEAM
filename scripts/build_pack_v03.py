@@ -201,6 +201,8 @@ def build():
     pack = revise(NEW)
     from revise_legacy_alternatives import apply as apply_legacy_alternatives
     pack = apply_legacy_alternatives(NEW)
+    from repair_pack_v03_review import apply as repair_review
+    pack = repair_review(NEW)
     from update_pack_catalog import classification_rows, render_classification
     (NEW / "analysis_classification.csv").write_text(render_classification(ROOT, "v0.3"), encoding="utf-8-sig", newline="\n")
     read_pack(NEW)

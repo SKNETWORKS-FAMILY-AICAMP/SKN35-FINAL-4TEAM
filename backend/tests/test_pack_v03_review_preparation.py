@@ -20,6 +20,10 @@ def test_review_covers_all_goldens_but_never_creates_approval(tmp_path):
     assert all(i["review_status"] == "pending" and i["checked_by"] is None for i in report["items"])
     html = (tmp_path / "review.html").read_text(encoding="utf-8")
     assert "__REVIEW_DATA__" not in html and 'id="data"' in html
+    for item in report["items"]:
+        for golden in item["evidence"].get("goldens", []):
+            assert set(golden["compared_fields"]) == set(golden["actual"])
+            assert golden["excluded_expected_fields"] == ["out_of_scope"]
 
 
 def test_wrong_golden_expectation_is_flagged_for_review(tmp_path, monkeypatch):

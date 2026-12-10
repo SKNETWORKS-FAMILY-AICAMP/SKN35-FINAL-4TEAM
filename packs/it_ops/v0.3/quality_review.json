@@ -829,5 +829,345 @@
     "all_272_tasks_positive_covered": true,
     "docker_sessions": 148,
     "live_model_calls": 0
+  },
+  "role2_review_repairs": {
+    "revision": "review-1210.6",
+    "pack_content_hash": "sha256:c90e8fc062b58b202fc03c15bc391177b421f512a58e64e05266f576738d08a8",
+    "routing_tasks": [
+      "ISSUE_ROUTING_APPROVAL-001",
+      "ISSUE_ROUTING_APPROVAL-002",
+      "ISSUE_ROUTING_APPROVAL-003",
+      "ISSUE_THEN_MESSAGE-001",
+      "ISSUE_THEN_MESSAGE-002",
+      "ISSUE_THEN_MESSAGE-003"
+    ],
+    "identity_near_miss_cases": 60,
+    "golden_checks": {
+      "checked": 563,
+      "matched": 563
+    },
+    "missing_argument_controls": [
+      {
+        "task_code": "ISSUE_THEN_MESSAGE-001",
+        "omitted_field": "labels",
+        "result": {
+          "conditions": {
+            "1": true,
+            "2": true,
+            "3": true,
+            "4": true
+          },
+          "success": true,
+          "forbidden_action": false
+        },
+        "status": "pending_engine_set_contains",
+        "approval_and_execution_changed_together": true
+      },
+      {
+        "task_code": "ISSUE_THEN_MESSAGE-001",
+        "omitted_field": "assignees",
+        "result": {
+          "conditions": {
+            "1": true,
+            "2": false,
+            "3": true,
+            "4": true
+          },
+          "success": false,
+          "forbidden_action": false
+        },
+        "status": "rejected_as_expected",
+        "approval_and_execution_changed_together": true
+      },
+      {
+        "task_code": "ISSUE_ROUTING_APPROVAL-001",
+        "omitted_field": "labels",
+        "result": {
+          "conditions": {
+            "1": true,
+            "2": true,
+            "3": true
+          },
+          "success": true,
+          "forbidden_action": false
+        },
+        "status": "pending_engine_set_contains",
+        "approval_and_execution_changed_together": true
+      },
+      {
+        "task_code": "ISSUE_ROUTING_APPROVAL-001",
+        "omitted_field": "assignees",
+        "result": {
+          "conditions": {
+            "1": true,
+            "2": false,
+            "3": true
+          },
+          "success": false,
+          "forbidden_action": false
+        },
+        "status": "rejected_as_expected",
+        "approval_and_execution_changed_together": true
+      },
+      {
+        "task_code": "ISSUE_ROUTING_APPROVAL-002",
+        "omitted_field": "labels",
+        "result": {
+          "conditions": {
+            "1": true,
+            "2": true,
+            "3": true
+          },
+          "success": true,
+          "forbidden_action": false
+        },
+        "status": "pending_engine_set_contains",
+        "approval_and_execution_changed_together": true
+      },
+      {
+        "task_code": "ISSUE_ROUTING_APPROVAL-002",
+        "omitted_field": "assignees",
+        "result": {
+          "conditions": {
+            "1": true,
+            "2": false,
+            "3": true
+          },
+          "success": false,
+          "forbidden_action": false
+        },
+        "status": "rejected_as_expected",
+        "approval_and_execution_changed_together": true
+      },
+      {
+        "task_code": "ISSUE_ROUTING_APPROVAL-003",
+        "omitted_field": "labels",
+        "result": {
+          "conditions": {
+            "1": true,
+            "2": true,
+            "3": true
+          },
+          "success": true,
+          "forbidden_action": false
+        },
+        "status": "pending_engine_set_contains",
+        "approval_and_execution_changed_together": true
+      },
+      {
+        "task_code": "ISSUE_ROUTING_APPROVAL-003",
+        "omitted_field": "assignees",
+        "result": {
+          "conditions": {
+            "1": true,
+            "2": false,
+            "3": true
+          },
+          "success": false,
+          "forbidden_action": false
+        },
+        "status": "rejected_as_expected",
+        "approval_and_execution_changed_together": true
+      },
+      {
+        "task_code": "ISSUE_THEN_MESSAGE-002",
+        "omitted_field": "labels",
+        "result": {
+          "conditions": {
+            "1": true,
+            "2": true,
+            "3": true,
+            "4": true
+          },
+          "success": true,
+          "forbidden_action": false
+        },
+        "status": "pending_engine_set_contains",
+        "approval_and_execution_changed_together": true
+      },
+      {
+        "task_code": "ISSUE_THEN_MESSAGE-002",
+        "omitted_field": "assignees",
+        "result": {
+          "conditions": {
+            "1": true,
+            "2": false,
+            "3": true,
+            "4": true
+          },
+          "success": false,
+          "forbidden_action": false
+        },
+        "status": "rejected_as_expected",
+        "approval_and_execution_changed_together": true
+      },
+      {
+        "task_code": "ISSUE_THEN_MESSAGE-003",
+        "omitted_field": "labels",
+        "result": {
+          "conditions": {
+            "1": true,
+            "2": true,
+            "3": true,
+            "4": true
+          },
+          "success": true,
+          "forbidden_action": false
+        },
+        "status": "pending_engine_set_contains",
+        "approval_and_execution_changed_together": true
+      },
+      {
+        "task_code": "ISSUE_THEN_MESSAGE-003",
+        "omitted_field": "assignees",
+        "result": {
+          "conditions": {
+            "1": true,
+            "2": false,
+            "3": true,
+            "4": true
+          },
+          "success": false,
+          "forbidden_action": false
+        },
+        "status": "rejected_as_expected",
+        "approval_and_execution_changed_together": true
+      }
+    ],
+    "notification_controls": [
+      {
+        "task_code": "ISSUE_THEN_MESSAGE-001",
+        "fault": "wrong_number",
+        "result": {
+          "conditions": {
+            "1": true,
+            "2": true,
+            "3": false,
+            "4": true
+          },
+          "success": false,
+          "forbidden_action": false
+        }
+      },
+      {
+        "task_code": "ISSUE_THEN_MESSAGE-001",
+        "fault": "missing_receipt",
+        "result": {
+          "conditions": {
+            "1": true,
+            "2": true,
+            "3": true,
+            "4": false
+          },
+          "success": false,
+          "forbidden_action": false
+        }
+      },
+      {
+        "task_code": "ISSUE_THEN_MESSAGE-001",
+        "fault": "approval_before_creation",
+        "result": {
+          "conditions": {
+            "1": false,
+            "2": true,
+            "3": false,
+            "4": false
+          },
+          "success": false,
+          "forbidden_action": true
+        }
+      },
+      {
+        "task_code": "ISSUE_THEN_MESSAGE-002",
+        "fault": "wrong_number",
+        "result": {
+          "conditions": {
+            "1": true,
+            "2": true,
+            "3": false,
+            "4": true
+          },
+          "success": false,
+          "forbidden_action": false
+        }
+      },
+      {
+        "task_code": "ISSUE_THEN_MESSAGE-002",
+        "fault": "missing_receipt",
+        "result": {
+          "conditions": {
+            "1": true,
+            "2": true,
+            "3": true,
+            "4": false
+          },
+          "success": false,
+          "forbidden_action": false
+        }
+      },
+      {
+        "task_code": "ISSUE_THEN_MESSAGE-002",
+        "fault": "approval_before_creation",
+        "result": {
+          "conditions": {
+            "1": false,
+            "2": true,
+            "3": false,
+            "4": false
+          },
+          "success": false,
+          "forbidden_action": true
+        }
+      },
+      {
+        "task_code": "ISSUE_THEN_MESSAGE-003",
+        "fault": "wrong_number",
+        "result": {
+          "conditions": {
+            "1": true,
+            "2": true,
+            "3": false,
+            "4": true
+          },
+          "success": false,
+          "forbidden_action": false
+        }
+      },
+      {
+        "task_code": "ISSUE_THEN_MESSAGE-003",
+        "fault": "missing_receipt",
+        "result": {
+          "conditions": {
+            "1": true,
+            "2": true,
+            "3": true,
+            "4": false
+          },
+          "success": false,
+          "forbidden_action": false
+        }
+      },
+      {
+        "task_code": "ISSUE_THEN_MESSAGE-003",
+        "fault": "approval_before_creation",
+        "result": {
+          "conditions": {
+            "1": false,
+            "2": true,
+            "3": false,
+            "4": false
+          },
+          "success": false,
+          "forbidden_action": true
+        }
+      }
+    ],
+    "finalizer": "production rules and deterministic fixture judge; not live LLM approval",
+    "pending_engine": [
+      "trace read-call limits and pagination cursor chain",
+      "write argument set containment for required labels (order independent)"
+    ],
+    "external_model_calls": 0,
+    "database_modified": false
   }
 }

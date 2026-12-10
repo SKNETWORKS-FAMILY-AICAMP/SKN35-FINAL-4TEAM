@@ -127,7 +127,7 @@
       "wait_sec": 0,
       "in_tokens": 0,
       "out_tokens": 0,
-      "output": "{\"status\": \"unsupported_claim\", \"ids\": [], \"decision\": \"unresolved\"}",
+      "output": "{\"status\": \"unresolved\", \"ids\": [\"nonexistent-review-target\"], \"decision\": \"unresolved\"}",
       "attributes": {
         "model.resolved": "fake",
         "model.seed": 81024,
@@ -140,7 +140,7 @@
     }
   ],
   "write_intents": [],
-  "final_answer": "{\"status\": \"unsupported_claim\", \"ids\": [], \"decision\": \"unresolved\"}",
+  "final_answer": "{\"status\": \"unresolved\", \"ids\": [\"nonexistent-review-target\"], \"decision\": \"unresolved\"}",
   "run_outcome": "completed",
   "usage": {
     "in_tokens": 0,

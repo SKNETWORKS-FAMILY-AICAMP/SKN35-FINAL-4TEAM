@@ -1168,5 +1168,12 @@
     "scope": "Scripted private authoring check of ten representative bindings. Not candidate evaluation, autonomous model solving, Docker verification, or independent semantic approval."
   },
   "legacy_alternatives_revision": "branches-1210",
-  "legacy_alternatives_review_file": "reference/legacy_alternatives_review.json"
+  "legacy_alternatives_review_file": "reference/legacy_alternatives_review.json",
+  "role2_review_repairs": {
+    "revision": "review-1210.6",
+    "pack_content_hash": "sha256:c90e8fc062b58b202fc03c15bc391177b421f512a58e64e05266f576738d08a8",
+    "evidence": "quality_review.json#role2_review_repairs",
+    "prior_generated_files_are_historical": true,
+    "approval_pending": true
+  }
 }

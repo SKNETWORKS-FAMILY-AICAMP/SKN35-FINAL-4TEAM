@@ -335,6 +335,8 @@ def build(output, use_database=False):
                 "actual": actual,
                 "matched": not mismatches,
                 "mismatch_fields": mismatches,
+                "compared_fields": sorted(actual),
+                "excluded_expected_fields": sorted(set(entry["expected"]) - set(actual)),
                 "trace": trace,
                 "finalizer_check": "production pack_classify with deterministic fixture judge, not live LLM validation",
             }

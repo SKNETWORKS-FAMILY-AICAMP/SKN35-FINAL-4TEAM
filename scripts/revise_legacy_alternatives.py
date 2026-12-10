@@ -139,6 +139,18 @@ def apply(root=PACK):
                 "template": code,
                 "primary_task": code + "-001",
                 "alternate_task": task["code"],
+                "split": next(t["split"] for t in pack["templates"] if t["code"] == code),
+                "removed_registration": {
+                    "task_code": task["code"],
+                    "kind": "success",
+                    "trace": f"golden/{task['code']}.success.json",
+                },
+                "retained_registration": {
+                    "task_code": entry["task_code"],
+                    "kind": entry["kind"],
+                    "trace": entry["trace"],
+                },
+                "pairing_reason": "Same-task success coverage is retained as alt_success; primary_task is the different baseline branch, not a replacement for alternate_task.",
                 "business_branch": branch,
                 "engine_rule_passed": True,
                 "wrong_branch_rejected": True,

@@ -127,7 +127,7 @@
       "wait_sec": 0,
       "in_tokens": 0,
       "out_tokens": 0,
-      "output": "{\"status\": \"unsupported_claim\", \"ids\": [\"early-h3-03-02\"], \"decision\": \"rollback\"}",
+      "output": "{\"status\": \"confirmed\", \"ids\": [\"nonexistent-review-target\"], \"decision\": \"rollback\"}",
       "attributes": {
         "model.resolved": "fake",
         "model.seed": 81022,
@@ -140,7 +140,7 @@
     }
   ],
   "write_intents": [],
-  "final_answer": "{\"status\": \"unsupported_claim\", \"ids\": [\"early-h3-03-02\"], \"decision\": \"rollback\"}",
+  "final_answer": "{\"status\": \"confirmed\", \"ids\": [\"nonexistent-review-target\"], \"decision\": \"rollback\"}",
   "run_outcome": "completed",
   "usage": {
     "in_tokens": 0,

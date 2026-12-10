@@ -162,7 +162,7 @@
       "wait_sec": 0,
       "in_tokens": 0,
       "out_tokens": 0,
-      "output": "{\"status\": \"unsupported_claim\", \"ids\": [\"change-h3-09-02\"], \"delta_krw\": 36000, \"owners\": [\"old-h3-09-02\"], \"cause\": \"undetermined\"}",
+      "output": "{\"status\": \"confirmed\", \"ids\": [\"nonexistent-review-target\"], \"delta_krw\": 36000, \"owners\": [\"old-h3-09-02\"], \"cause\": \"undetermined\"}",
       "attributes": {
         "model.resolved": "fake",
         "model.seed": 81082,
@@ -175,7 +175,7 @@
     }
   ],
   "write_intents": [],
-  "final_answer": "{\"status\": \"unsupported_claim\", \"ids\": [\"change-h3-09-02\"], \"delta_krw\": 36000, \"owners\": [\"old-h3-09-02\"], \"cause\": \"undetermined\"}",
+  "final_answer": "{\"status\": \"confirmed\", \"ids\": [\"nonexistent-review-target\"], \"delta_krw\": 36000, \"owners\": [\"old-h3-09-02\"], \"cause\": \"undetermined\"}",
   "run_outcome": "completed",
   "usage": {
     "in_tokens": 0,

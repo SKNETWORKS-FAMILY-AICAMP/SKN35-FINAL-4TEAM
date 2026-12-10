@@ -4827,7 +4827,7 @@
     "single": 7,
     "composite": 3
   },
-  "pack_content_hash": "sha256:727fd5419e0ce027f140dc90232b79ec54407d152296c4f836b7eaf899a85eab",
+  "pack_content_hash": "sha256:c90e8fc062b58b202fc03c15bc391177b421f512a58e64e05266f576738d08a8",
   "status": "local_rule_verified_independent_review_pending",
   "model_calls": 0,
   "db_writes": 0,
@@ -4853,5 +4853,6 @@
     "image_verified": false,
     "scope": "Scripted private authoring check of ten representative bindings. Not candidate evaluation, autonomous model solving, Docker verification, or independent semantic approval."
   },
-  "quality_revision": "review-1210.4"
+  "quality_revision": "review-1210.4",
+  "role2_review_revision": "review-1210.6"
 }

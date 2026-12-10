@@ -1,5 +1,15 @@
 # 평가팩 안내 (② 담당)
 
+## 12/10 독립 검수 지적의 ② 보완 — review-1210.6
+
+`backend/.venv/Scripts/python.exe scripts/repair_pack_v03_review.py`로 재현한다. 기존 70유형·272문항·563골든은 유지한다. ISSUE_ROUTING_APPROVAL·ISSUE_THEN_MESSAGE의 6문항은 공개 시나리오 owner를 create_issue 쓰기 인자의 assignees와 비교한다. 승인 내용과 실행 내용에서 담당자를 함께 제거한 6반례가 승인 위반이 아닌 종료 조건 실패로 거절된다. 신규 60문항의 near_miss는 정상 상태·다른 필드를 유지하고 ids만 잘못된 대상으로 바꾸었다. 검증 결과는 기존 `it_ops/v0.3/quality_review.json`의 `role2_review_repairs`에 기록한다. 전체 골든 검사는 제품 규칙과 고정 참조 판정 기준이며 실제 LLM·독립 검수·DB 승인 완료를 뜻하지 않는다.
+
+HTML의 일치 비교는 conditions·success·forbidden_action·result_class·first_fail_type에 한정하며 out_of_scope는 제외한다고 명시한다. 새 검토본은 `output/role2_review_repairs_1210/review.html`이다. 과거 리포트와 이미지 검증은 당시 자료이며 새 팩 fingerprint의 승인을 대신하지 않는다.
+
+ISSUE_THEN_MESSAGE의 3문항은 기존 write_scenario로 생성 number를 result에 반환하고, 알림 text에는 버전과 해당 번호 토큰을 요구한다. link-v2 gate는 같은 repo의 create_issue 응답에서 고정 시나리오 번호를 관측했는지와 post_message 최종 승인보다 앞선 관측인지 검사한다. 성공·대체 성공 골든도 실제 엔진으로 재생했다. 기존 near_miss 1개는 다른 필드는 유지하고 번호만 틀린 기록으로 교체했다. 3문항 각각 번호 오류·번호 응답 누락·생성 전 알림 승인 9반례를 거절했다. 번호 오류는 승인과 실행을 함께 바꿔도 exact_writes만 실패하고, 응답 누락은 link만 실패한다. 조기 승인은 link 실패와 기존 승인 정책 실패가 함께 날 수 있다. 이 검사는 고정 합성 시나리오 번호에 대한 것으로 임의 응답의 JSON 값을 동적으로 추출·비교하는 범용 조건은 아니다.
+
+① 요청(승인 전 미해결): (1) 쓰기 인자의 labels·assignees는 필수 집합 포함을 순서 무관으로 검사할 수 있어야 한다. 현재 args_include는 배열 순서까지 비교한다. 라벨 누락 6반례는 여전히 통과하므로 보완 완료로 보지 않는다. 담당자는 현재 단일 원소 정확 일치이며 추가 담당자 허용 여부를 함께 합의한다. (2) 지정 읽기 도구의 실제 호출 상한·성공/재시도 불가 후 중단 및 페이지 첫 cursor=null → 직전 응답 next_cursor → 마지막 next_cursor=null 연결을 trace에서 검사할 조건 계약이 필요하다. 답의 call_count만으로 판정하지 않는다. 기존 uses는 1회 이상, order는 상대 순서, link는 결과 문자열 관측을 검사하므로 임의 재시도 횟수·전체 커서 사슬을 표현할 수 없다. 계약 모양은 ①과 확정 후 ②가 문항 조건과 반례에 반영한다. 후보 모델 출력·실제 LLM 호출 없이 검증하며 dev 채점 변경은 과거 점수에 소급하지 않는다. 이슈 번호 반환을 위한 엔진 수정 요청은 철회한다.
+
 ## 12/10 기존 19유형 대체 골든 보강 — 서버 0.3.2
 
 [분기별 근거](it_ops/v0.3/reference/legacy_alternatives_review.json): 동일 기록이던 19개 대체 골든을 복구 재시도 횟수 차이, 빈 결과, 접근 차단, 파싱 실패, 0 설정 상속, 복구 미확정, 직접 영향만 존재하는 경우 등 다른 업무 분기에 연결했다. 이미 정상 골든에 등록된 동일 사례는 대체 골든으로 재분류하고 중복 정상 파일은 정리해 총 등록 수는 582→563개다. 전체 272문항의 정상 경로와 신규 60문항 예외 검증은 유지된다. 별도 의미가 없는 ID 변경이나 정책 재조회로 대체 경로 수를 늘리지 않았다.

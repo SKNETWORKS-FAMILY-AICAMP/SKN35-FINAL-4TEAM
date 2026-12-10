@@ -39,7 +39,8 @@
       "tool_args": {
         "scenario_id": "issue_then_message-2"
       },
-      "tool_result": "{\"id\": \"issue_then_message-2\", \"repo\": \"acme/catalog-service\", \"version\": \"v4.2.0\", \"labels\": [\"ops\", \"priority-2\"], \"owner\": \"jun\", \"channels\": [\"ops-2\", \"release-2\"]}"
+      "tool_result": "{\"error\": \"agent_invalid_tool_call\"}",
+      "error": "agent_invalid_tool_call"
     },
     {
       "seq": 3,
@@ -143,7 +144,7 @@
           "jun"
         ]
       },
-      "tool_result": "{\"fake\": true, \"status\": \"ok\"}",
+      "tool_result": "{\"fake\": true, \"status\": \"ok\", \"write_ref\": \"w1\", \"result\": {\"number\": \"9602\"}}",
       "attributes": {
         "write_mode": "fake",
         "confirmation_span_seq": 4,
@@ -240,7 +241,7 @@
         "channel": "ops-2",
         "text": "v4.2.0 후속 이슈 #9602 생성"
       },
-      "tool_result": "{\"fake\": true, \"status\": \"ok\"}",
+      "tool_result": "{\"fake\": true, \"status\": \"ok\", \"write_ref\": \"w2\"}",
       "attributes": {
         "write_mode": "fake",
         "confirmation_span_seq": 8,

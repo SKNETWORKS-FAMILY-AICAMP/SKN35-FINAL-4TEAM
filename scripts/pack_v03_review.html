@@ -7,6 +7,8 @@ body{overflow-wrap:anywhere}small{overflow-wrap:anywhere}h2{font-size:20px}
 </style>
 <h1>v0.3 평가팩 독립 검토 — 73개 항목</h1>
 <header><p class="warn" id="notice"></p><p id="db"></p><p id="checks"></p>
+<p>일치 비교 필드: conditions, success, forbidden_action, result_class, first_fail_type. out_of_scope는 이 골든 비교에서 제외합니다. 고정 참조 판정 대조이며 실제 LLM 정확도·팩 승인 완료를 뜻하지 않습니다.</p>
+<p class="warn">승인 전 미해결: 필수 라벨의 순서 무관 포함, 실제 재시도 횟수·페이지 커서 연결 검사. 아래 일치는 현재 선언된 조건 기준이며 이 누락을 해결했다는 뜻이 아닙니다.</p>
 <ol><li>공통 3개 항목을 확인합니다.</li><li>유형별 70개 항목에서 전체 문항과 문항별 골든을 확인합니다. 최종 분류는 고정 참조 판정을 주입한 통합 검사이며 실제 모델·사람의 의미 검토는 별도입니다.</li><li>각 항목의 결과와 근거를 입력하고 검토 결과를 다운로드합니다. 이 페이지는 DB에 승인 기록을 쓰지 않습니다.</li></ol>
 <label>실제 검토자 이름 <input id="reviewer" autocomplete="off"></label>
 <label><input id="independent" type="checkbox">검토 항목 제작에 참여하지 않았음을 확인</label>

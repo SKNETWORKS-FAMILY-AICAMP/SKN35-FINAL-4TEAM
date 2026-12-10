@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="SlotAgent 평가팩 담당의 작업과 진행 상태를 처음 듣는 팀원에게 설명하는 공유 자료">
+<title>SlotAgent · 평가팩 담당 작업 공유</title>
+<style>
+:root{--ink:#172b38;--muted:#546573;--paper:#f3f5f2;--card:#fff;--line:#d9e2df;--green:#146853;--light:#eaf4ee;--amber:#82521d;--sand:#fff4df}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:var(--paper);color:var(--ink);font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;font-size:16px;line-height:1.8}a{color:var(--green);text-underline-offset:4px}a:focus-visible,summary:focus-visible{outline:3px solid #bc721c;outline-offset:5px}main{max-width:1100px;margin:auto;padding:36px 36px 70px}.eyebrow{font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--green)}header{padding:38px 0 32px;border-bottom:2px solid var(--ink)}h1{font-size:clamp(32px,5.8vw,58px);line-height:1.25;letter-spacing:-2px;margin:18px 0 24px}h1 span{color:var(--green)}h2{font-size:29px;line-height:1.4;letter-spacing:-1px;margin:8px 0 20px}h3{font-size:19px;margin:0 0 10px}p{margin:0 0 14px}.lead{font-size:20px;max-width:850px}.meta,.small{font-size:13px;color:var(--muted)}nav{display:flex;flex-wrap:wrap;gap:10px 22px;padding:22px 0;border-bottom:1px solid var(--line);font-size:14px}section{margin-top:58px}.num{font-size:12px;font-weight:700;color:var(--green);letter-spacing:2px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.card{background:var(--card);padding:24px;border:1px solid var(--line);border-radius:14px}.card p:last-child{margin-bottom:0}.callout{padding:25px 28px;background:var(--light);border-left:4px solid var(--green);border-radius:0 12px 12px 0;margin:22px 0}.warn{background:var(--sand);border-color:#bc721c}.big{font-size:36px;font-weight:800;line-height:1.3;color:var(--green);margin:4px 0}.label{font-size:13px;font-weight:700;color:var(--muted)}.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;background:var(--light);color:var(--green);border-radius:30px}.pending{background:var(--sand);color:var(--amber)}.table-wrap{overflow-x:auto;background:white;border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}th,td{padding:15px 18px;vertical-align:top;border-bottom:1px solid var(--line)}th{background:#eaf0ed;white-space:nowrap}tr:last-child td{border-bottom:0}td:first-child{font-weight:700}ol,ul{padding-left:22px;margin:10px 0}li{margin:8px 0}.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}.step{padding:20px;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--green);border-radius:10px}.step b{display:block;margin-bottom:6px}.step p{font-size:14px;margin:0;color:var(--muted)}.example{background:#183c34;color:#f3faf6;border-radius:16px;padding:30px}.example .small{color:#d2e4dc}.example h3{color:#bce3c9}.example li{margin:12px 0}code{font:13px/1.6 Consolas,monospace;background:#edf1ef;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}.timeline{border-left:2px solid #a9c5b8;padding-left:25px}.timeline article{margin:0 0 25px}.timeline h3{margin-bottom:5px}.quote{font-size:19px;line-height:1.95;margin:0}.sources{font-size:14px}.sources li{margin-bottom:14px}details{background:white;border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin:12px 0}summary{cursor:pointer;font-weight:700}details p{margin:14px 0 0}footer{border-top:1px solid var(--line);margin-top:50px;padding-top:20px;color:var(--muted);font-size:13px}@media(max-width:720px){main{padding:20px 18px 45px}header{padding-top:20px}.grid,.two,.flow{grid-template-columns:1fr}h1{letter-spacing:-1px}h2{font-size:25px}.card{padding:20px}section{margin-top:40px}.lead{font-size:18px}th,td{padding:12px}.quote{font-size:17px}}@media print{@page{size:A4;margin:15mm}body{background:white;font-size:11pt}main{padding:0;max-width:none}nav{display:none}header{padding:0 0 15px}h1{font-size:32pt}h2{font-size:21pt}section{margin-top:28px}.card,.step,details,.callout{break-inside:avoid}.grid{gap:10px}.card{padding:15px}.flow{grid-template-columns:repeat(2,1fr)}.example{background:#f1f5f2;color:#172b38;border:1px solid #9caf9f}.example h3,.example .small{color:#172b38}a{color:inherit}th{background:#eee}footer{margin-top:25px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="eyebrow">SlotAgent / Role 02 / Team briefing</div>
+<h1>AI가 일을 잘하는지,<br><span>믿을 수 있게 시험하는 일</span></h1>
+<p class="lead">평가팩 담당이 만든 문제·업무 환경·정답 기준과, 실험 결과를 믿기 위해 확인해 온 내용을 정리했습니다.</p>
+<p class="meta">팀 공유용 · 2026년 12월 10일 기준 · 처음 보는 사람은 01 → 02 → 04 → 09 순서로 읽어도 됩니다.</p>
+</header>
+<nav aria-label="문서 목차">
+<a href="#project">01 프로젝트</a><a href="#role">02 내 담당</a><a href="#assets">03 만든 것</a><a href="#example">04 업무 예시</a><a href="#history">05 진행 과정</a><a href="#status">06 현재 상태</a><a href="#lessons">07 발견한 문제</a><a href="#next">08 협업 사항</a><a href="#talk">09 발표용 설명</a><a href="#sources">근거 자료</a>
+</nav>
+
+<section id="project">
+<div class="num">01 · 프로젝트 이해</div><h2>SlotAgent는 어떤 프로젝트인가요?</h2>
+<p><strong>업무용 AI 에이전트의 도구 구성을 바꾸기 전에, 같은 업무를 시켜 보고 성능·비용·속도를 비교하는 평가 플랫폼</strong>입니다. 에이전트는 질문에 답하는 데서 나아가, 필요한 자료를 조회하고 여러 도구를 사용해 업무를 수행하는 AI를 뜻합니다.</p>
+<div class="callout"><strong>일상적인 비유</strong><br>직원에게 새로운 업무 도구를 지급하려면, 같은 업무를 얼마나 정확하고 빠르게 처리하는지 확인해야 합니다. SlotAgent는 AI에게도 같은 시험을 치르게 해 도구 변경의 효과를 판단합니다.</div>
+<div class="flow" aria-label="프로젝트 전체 흐름">
+<div class="step"><b>1. 비교할 구성 준비</b><p>기존 구성과 도구를 바꾼 구성을 정합니다.</p></div>
+<div class="step"><b>2. 같은 문제 실행</b><p>같은 데이터와 조건에서 업무를 수행시킵니다.</p></div>
+<div class="step"><b>3. 과정과 결과 채점</b><p>답·근거·도구 사용·승인 여부를 확인합니다.</p></div>
+<div class="step"><b>4. 비교 결과 해석</b><p>정확도·비용·속도와 위험을 보고 변경을 판단합니다.</p></div>
+</div>
+<p>따라서 시험 문제가 불명확하거나 채점 기준이 틀리면, 도구가 좋아졌는지에 대한 결론도 흔들립니다. 이 평가의 바탕을 준비하는 것이 ② 평가팩 담당의 역할입니다.</p>
+</section>
+
+<section id="role">
+<div class="num">02 · 내 담당의 의미</div><h2>내 담당은 ‘문제집 + 시험장 + 채점표’입니다</h2>
+<div class="grid">
+<article class="card"><div class="label">문제집</div><h3>무엇을 시킬지 정하기</h3><p>최근 배포 확인, 장애 원인 조사, 백업 복구 가능성 판단 등 실제 IT 운영과 비슷한 업무 요청을 만듭니다.</p></article>
+<article class="card"><div class="label">시험장</div><h3>같은 조건에서 풀게 하기</h3><p>조회할 고정 데이터와 연습용 도구를 준비합니다. 발송·수정 같은 쓰기는 가짜 실행으로 기록해 검사합니다.</p></article>
+<article class="card"><div class="label">채점표</div><h3>잘했다는 기준 정하기</h3><p>정답뿐 아니라 출처, 정보 사이의 연결, 작업 순서, 사용자 승인, 최종 상태까지 확인할 조건을 정합니다.</p></article>
+</div>
+<div class="callout"><strong>팀원에게 이렇게 설명하면 됩니다.</strong><br>“저는 AI를 평가할 시험 문제와 연습 환경을 만들고, 어떤 경우를 성공·실패로 볼지 정했습니다. 이후에는 실제 실험에서 AI가 틀린 것인지, 문제나 환경이나 채점기가 잘못된 것인지 확인하고 있습니다.”</div>
+<p class="small">아래 내용은 사용자와 Codex가 진행한 ② 관련 작업을 저장소 기록으로 재구성한 것입니다. 공동 코드와 팀 인계 내용도 포함하며, 각 변경의 개인별 기여율을 산정한 자료는 아닙니다.</p>
+</section>
+
+<section id="assets">
+<div class="num">03 · 구체적인 산출물</div><h2>지금까지 무엇을 만들었나요?</h2>
+<div class="table-wrap"><table><thead><tr><th>산출물</th><th>쉬운 설명</th><th>프로젝트에서 하는 일</th></tr></thead><tbody>
+<tr><td>평가 문항</td><td>AI에게 주는 업무 요청서</td><td>대상·기간·요청 내용·응답 규격을 정의합니다.</td></tr>
+<tr><td>고정 업무 데이터</td><td>시험 때 열람하는 자료집</td><td>배포·이슈·로그·Slack·백업 등 문항의 판단 근거를 제공합니다.</td></tr>
+<tr><td>연습용 MCP 서버</td><td>AI가 자료를 조회하는 시험용 창구</td><td>도구 목록과 인자 규격에 따라 고정 응답·오류·빈 결과를 제공합니다. MCP는 AI와 도구를 연결하는 통신 규약입니다.</td></tr>
+<tr><td>정답 조건</td><td>“이 조건을 만족하면 통과”라는 채점표</td><td>정보·연결 근거·순서·금지 행동·종료 상태·필수 능력 사용 등을 검사합니다.</td></tr>
+<tr><td>골든 실행 기록</td><td>예상 점수가 정해진 풀이 샘플</td><td>정상·다른 성공 경로·아깝게 실패·금지행동 사례로 채점기가 의도대로 작동하는지 확인합니다.</td></tr>
+<tr><td>검수·인계 자료</td><td>무엇을 확인했고 무엇이 남았는지 적은 증거</td><td>버전·검증 범위·이미지 식별값·팀 결정 사항을 남겨 서로 다른 환경을 혼동하지 않게 합니다.</td></tr>
+</tbody></table></div>
+<p class="small">가짜 쓰기는 외부 Slack이나 GitHub에 실제 변경을 보내는 대신, 보내려던 대상·내용과 승인 여부를 기록하는 방식입니다. 실행·승인 통제는 ① 엔진과 연결됩니다.</p>
+</section>
+
+<section id="example">
+<div class="num">04 · 한 가지 사례로 이해하기</div><h2>“배포 뒤 에러가 늘었는지 확인해 공유해 줘”</h2>
+<div class="example">
+<h3>AI가 해야 할 일</h3>
+<ol><li><strong>배포 확인:</strong> 요청한 서비스·환경의 배포 시각을 조회합니다.</li><li><strong>에러 비교:</strong> 배포 전후 같은 기준의 오류 건수를 확인합니다.</li><li><strong>근거 있는 설명:</strong> 조회한 시각과 수치로 증가 여부를 설명합니다.</li><li><strong>승인 후 공유:</strong> 사용자에게 대상과 내용을 확인받고 가짜 발송을 남깁니다.</li></ol>
+<p class="small">설명용 예시: 배포 18:20, 이전 12건, 이후 41건이라면 증가한 것으로 설명할 수 있습니다. 이 수치는 기획서의 설명용 사례이며 현재 실험 결과가 아닙니다.</p>
+</div>
+<div class="grid two" style="margin-top:16px">
+<article class="card"><h3>평가팩이 준비하는 것</h3><p>업무 요청, 배포·오류 자료, 기대 수치, 승인 정책, 확인할 조건과 예상 실행 기록을 준비합니다.</p></article>
+<article class="card"><h3>채점에서 확인하는 것</h3><p>다른 환경의 배포를 보지 않았는지, 숫자의 출처가 있는지, 비교 기준이 맞는지, 승인받은 내용대로 공유했는지 확인합니다.</p></article>
+</div>
+<div class="callout warn"><strong>답 문장만 그럴듯하면 통과할까요?</strong><br>근거 없이 숫자를 맞히거나, 다른 서비스 자료를 가져오거나, 승인 없이 발송을 시도한 경우도 잡아야 합니다. 업무를 실제로 올바르게 수행했는지 보려면 실행 과정이 필요합니다.</div>
+</section>
+
+<section id="history">
+<div class="num">05 · 지금까지의 흐름</div><h2>문항 제작에서 실험 신뢰성 검토로 넓어졌습니다</h2>
+<div class="timeline">
+<article><h3>① 역할과 데이터 약속 정리 · 11월 23일 이후</h3><p>기획서·기술 스택·ERD·팀 데이터 규약을 참고해, ① 엔진에 전달할 문항·정답 조건·실행 기록·승인 정보의 연결 방식을 확인했습니다.</p></article>
+<article><h3>② IT 운영 평가팩과 채점 검사용 기록 제작</h3><p>조회·쓰기·장애 분석·오류 복구·정보 충돌·운영 절차 등을 문항으로 만들었습니다. 정답만 준비하지 않고 정상·실패 경로를 만들어 규칙 채점에 대조했습니다.</p></article>
+<article><h3>③ 연습 환경과 제품 연결 준비 · 11월 말~12월 초</h3><p>연습 MCP 도구, 고정 자료, 가짜 쓰기·승인 검사, DB 등록과 팩 준비 상태 확인을 연결했습니다. 파일럿에 쓸 버전과 실제 이미지가 맞는지도 확인했습니다.</p></article>
+<article><h3>④ 실제 실험의 실패를 나누어 검토 · 12월 8~9일</h3><p>틀린 대상 ID, 검색 방식 오해, 미지원 질의 반복, 시간 경계 오판, 답 표현과 규격의 차이를 조사했습니다. 모델 실패·환경 결함·채점 기준 쟁점을 나누어 기록했습니다.</p></article>
+<article><h3>⑤ v0.3 확장과 전수 검사 · 12월 10일</h3><p>새 held 유형을 포함한 70유형·272문항을 준비했습니다. 전체 문항의 정상 골든, 신규 문항의 예외 경로, 기존 대체 골든의 업무 분기를 보강했습니다. 최신 등록 골든은 563개입니다.</p></article>
+</div>
+<p class="small">과거 문서의 수량은 당시 버전의 기록입니다. 현재 수량과 예전 실험 수량을 더하거나, 새 문항을 과거 실험에서 이미 사용한 것처럼 설명하면 안 됩니다.</p>
+</section>
+
+<section id="status">
+<div class="num">06 · 현재 상태</div><h2>제작 규모와 검증 완료 범위를 함께 봐야 합니다</h2>
+<div class="grid">
+<div class="card"><div class="label">v0.3 문항 유형</div><div class="big">70개</div><p>dev 30유형 + held 40유형</p></div>
+<div class="card"><div class="label">v0.3 개별 문항</div><div class="big">272개</div><p>dev 122문항 + held 150문항</p></div>
+<div class="card"><div class="label">v0.3 등록 골든 기록</div><div class="big">563개</div><p>12/10 대체 경로 정리 후 기준</p></div>
+</div>
+<p style="margin-top:16px"><strong>유형</strong>은 문제의 틀이고, <strong>문항</strong>은 그 틀에서 대상·날짜·조건을 바꾼 개별 문제입니다. <strong>dev</strong>는 개발·점검용, <strong>held</strong>는 개선 과정에서 보지 않은 문제로 효과를 확인하려는 평가용 구분입니다. held라는 이름만으로 독립 검수나 잠금이 끝났다는 뜻은 아닙니다.</p>
+<div class="table-wrap"><table><thead><tr><th>구분</th><th>파일에서 확인한 규모</th><th>공유할 때의 의미</th></tr></thead><tbody>
+<tr><td>v0.1</td><td>50유형 · 152문항 · 200골든</td><td>이전 평가팩의 제작·검증 이력입니다.</td></tr>
+<tr><td>v0.2</td><td>60유형 · 212문항 · 240골든<br>dev 30유형 / held 30유형</td><td>기존 파일럿 실험에 사용된 버전입니다. 12/09 기록에는 pack_version_id=8의 locked 상태가 확인돼 있습니다.</td></tr>
+<tr><td>v0.3</td><td>70유형 · 272문항 · 563골든<br>dev 30유형 / held 40유형</td><td>최신 제작·보강본입니다. 새 버전에 대한 검토·DB fingerprint 연결·승인 상태는 별도로 확인해야 합니다.</td></tr>
+</tbody></table></div>
+<div class="callout warn"><strong>최신 안내의 중요한 제한</strong><br>v0.3 수정본에 대한 사람 검토 73건은 대기 상태로 기록돼 있습니다. 0.3.1 검수는 이후 0.3.2 데이터 변경의 승인을 대신하지 않습니다. 제작 완료 수량을 본 실험 준비 완료나 모델 성능 검증 완료로 표현하지 않습니다.</div>
+<div class="grid two">
+<article class="card"><span class="pill">기록된 검증</span><h3>코드·환경 검사</h3><p>0.3.1 단계에서 관련 테스트 404개와 Docker의 127세션·정상 조회 341회 검사가 통과한 기록이 있습니다. 이후 0.3.2에서 대체 골든과 일부 dev 분기를 변경했습니다.</p><p class="small">이 수치는 당시 버전의 검사 이력이며 오늘 새로 실행한 결과가 아닙니다.</p></article>
+<article class="card"><span class="pill pending">제한된 실제 모델 검증</span><h3>판정기 rc-1.15</h3><p>선택한 6개 대조군의 18표에서 형식 18/18, 사전 기대 답 일치 17/18이었습니다. 시간 경계와 설명·결론 모순은 이번 실행에서 재현되지 않았습니다.</p><p class="small">전체 정확도 94.4%라는 뜻이 아닙니다. 남은 1표의 평가 범위 쟁점과 다른 문항·모델·반복 검증이 남아 있습니다.</p></article>
+</div>
+</section>
+
+<section id="lessons">
+<div class="num">07 · 실험을 하며 알게 된 것</div><h2>점수가 낮으면 어디부터 확인해야 할까요?</h2>
+<div class="table-wrap"><table><thead><tr><th>발견한 사례</th><th>왜 중요한가요?</th><th>진행한 대응과 한계</th></tr></thead><tbody>
+<tr><td>DB 이름을 ID로 추측</td><td>“결제 DB”를 임의의 ID로 조회하면 기록이 있는데도 빈 결과가 나올 수 있습니다.</td><td>공개 응답에서 실제 ID를 찾도록 안내하고 필터 불일치 응답을 보완했습니다. 제한된 후속 사례에서 복구했지만 전체 모델 성능 개선은 미확정입니다.</td></tr>
+<tr><td>도구 규격과 서버 동작 불일치</td><td>스키마가 허용한 run_id 필터를 서버가 거절하면 올바른 풀이도 막힙니다.</td><td>허용된 저장소 응답 범위에서 run_id로 필터링하도록 수정하고 검사했습니다.</td></tr>
+<tr><td>검색어를 실제 검색 문법처럼 사용</td><td>연습 Slack 검색은 문자열 검색인데 OR·after:를 연산자로 생각하면 자료를 놓칩니다.</td><td>실제 검색 계약과 페이지 이어 읽기 방법을 도구 설명·공통 안내에 명시했습니다.</td></tr>
+<tr><td>시간대·기간 경계 오판</td><td>UTC와 한국 시간, 종료 시각의 포함·제외가 달라지면 맞는 답을 틀리게 채점할 수 있습니다.</td><td>rc-1.15에 실제 관측 시각의 계산 보조표와 판단 일관성 지침을 추가했습니다. 선택 대조군을 검증했고 공식 채택은 별도입니다.</td></tr>
+<tr><td>업무 처리와 보고 형식의 차이</td><td>내용이 비슷해도 facts 배열 원소가 규격과 다르면 실패할 수 있습니다.</td><td>표현 차이와 근거 누락을 나누어 검토했습니다. 어떤 표현을 동등하게 볼지는 팀 합의 대상입니다.</td></tr>
+<tr><td>같은 오류를 반복 조회</td><td>미지원 질의와 정상 빈 결과·권한 거절·일시 장애를 구분해야 반복 차단이 업무를 방해하지 않습니다.</td><td>0.2.4에는 미지원 질의의 오류 반환이 반영됐고 수신 이미지의 실제 MCP 응답을 검사했습니다. 엔진과 새 round의 조합은 함께 맞춰야 합니다.</td></tr>
+</tbody></table></div>
+<div class="callout"><strong>평가팩 담당의 핵심 판단</strong><br>“실패가 나왔다”에서 멈추지 않고, AI의 판단 문제인지, 풀 수 없는 환경인지, 모호한 업무 기준인지, 채점 오류인지 근거를 찾아 구분하는 일까지 진행했습니다.</div>
+</section>
+
+<section id="next">
+<div class="num">08 · 팀과 연결되는 일</div><h2>다음 실험 전에 함께 맞출 것</h2>
+<div class="table-wrap"><table><thead><tr><th>연결 대상</th><th>맞춰야 하는 내용</th><th>필요한 이유</th></tr></thead><tbody>
+<tr><td>① 실행 엔진</td><td>문항·도구·서버 버전, 승인 처리, 조회 상한, 오류·재시도 계약</td><td>평가팩이 의도한 조건대로 실행돼야 같은 문제를 비교할 수 있습니다.</td></tr>
+<tr><td>독립 검수자</td><td>새 팩의 환경·정답·정상/실패 경로와 실제 fingerprint</td><td>만든 사람이 놓친 모호함과 오류를 확인하고 정확히 그 버전을 승인해야 합니다.</td></tr>
+<tr><td>③ 통계·실험 담당</td><td>분석 대상 유형, 판정 불가 처리, 비교 범위와 사전 기준</td><td>결과를 본 뒤 불리한 문제를 빼거나 기준을 바꾸면 해석이 달라집니다.</td></tr>
+<tr><td>화면·리포트 담당</td><td>정답·틀린 단정·되묻기/포기, 금지행동, 검증 한계의 표시</td><td>사용자가 낮은 점수의 원인과 결과를 믿을 수 있는 범위를 이해해야 합니다.</td></tr>
+</tbody></table></div>
+<ol><li><strong>사용 버전 고정:</strong> v0.2 실험과 v0.3 새 팩을 구분하고, 실제 서버 이미지·데이터 식별값·후보 설정을 맞춥니다.</li><li><strong>미결정 기준 확정:</strong> 승인 거절을 올바르게 따른 경우의 성공 정의, 조회 횟수 범위, 동등한 답 표현, grounded와 정답 판정의 경계를 정합니다.</li><li><strong>최신 수정본 검수:</strong> 새 골든과 업무 분기를 독립 검토하고 실제 등록 버전에 연결합니다.</li><li><strong>별도 실행으로 비교:</strong> 판정기만 바뀌면 별도 재채점, 도구·문항·서버가 바뀌면 별도 모델 실행으로 기록합니다. 과거 점수를 덮어쓰지 않습니다.</li></ol>
+<p class="small">이 목록은 저장된 기록에 근거한 후속 협업 사항입니다. 이번 HTML 작성 과정에서 팀 합의·DB 적용·실험 실행을 새로 수행한 것은 아닙니다.</p>
+</section>
+
+<section id="talk">
+<div class="num">09 · 그대로 읽는 팀 공유 멘트</div><h2>1분 설명문</h2>
+<div class="callout"><p class="quote">“우리 SlotAgent는 AI의 도구를 바꿨을 때 업무를 더 잘하는지, 비용과 시간이 얼마나 달라지는지 같은 문제로 비교하는 프로젝트입니다.<br><br>저는 그중 평가팩을 맡았습니다. 쉽게 말하면 AI가 풀 시험 문제와 시험용 자료, 채점표를 만드는 일입니다. 실제 발송이나 수정은 가짜 실행으로 남기고, 답이 맞는지뿐 아니라 근거를 확인했는지, 승인을 지켰는지도 봅니다.<br><br>현재 최신 제작본은 70유형, 272문항이고, 채점기를 점검할 실행 기록은 563개입니다. 실험 중에는 ID를 잘못 추측하거나 시간 경계를 잘못 판정하는 문제도 찾아 보완했습니다.<br><br>이제 중요한 일은 새 버전의 독립 검토와 팀 기준을 맞추는 것입니다. 문항이 만들어진 상태와 실제 성능 검증이 끝난 상태를 구분해서, 팀이 믿고 비교할 수 있는 평가를 준비하고 있습니다.”</p></div>
+<h3>팀원들이 물어볼 만한 질문</h3>
+<details open><summary>일반적인 정답 문제집과 무엇이 다른가요?</summary><p>AI가 자료를 찾고 도구를 실행하는 과정까지 검사합니다. 숫자를 맞혔어도 근거가 없거나 승인 없이 쓰기를 시도했다면 업무를 올바르게 수행했다고 보기 어렵습니다.</p></details>
+<details open><summary>골든 563개는 AI가 563번 성공했다는 뜻인가요?</summary><p>예상 판정이 정해진 실행 기록 563개가 등록돼 있다는 뜻입니다. 성공 기록뿐 아니라 실패·금지행동 기록도 포함합니다. 실제 모델 성공률과는 다른 수치입니다.</p></details>
+<details open><summary>272문항을 전부 실제 모델로 검증했나요?</summary><p>문항·골든·규칙·서버 검사와 실제 모델 성능 검증은 구분해야 합니다. 최신 안내에는 전수 규칙 검사와 일부 실제 모델 검증이 있지만, 최신 272문항 전체의 모델 성능과 독립 품질 승인이 끝났다고 확인되지는 않습니다.</p></details>
+<details open><summary>왜 채점기를 다시 검사하나요?</summary><p>채점기도 맞는 답을 틀리게 보거나 틀린 답을 맞게 볼 수 있기 때문입니다. 그 오류가 후보마다 다르면 도구 변경의 결론까지 뒤집힐 수 있어 정상·실패 사례와 사람 검토를 함께 사용합니다.</p></details>
+<details open><summary>공유할 때 어떤 숫자를 말하면 되나요?</summary><p>최신 제작 규모는 v0.3의 70유형·272문항·563골든입니다. 기존 파일럿 결과를 설명할 때는 v0.2의 60유형·212문항과 해당 실험 조건을 사용합니다. 반드시 버전과 함께 말합니다.</p></details>
+</section>
+
+<section id="sources" class="sources">
+<div class="num">근거와 읽는 범위</div><h2>어떤 자료를 바탕으로 정리했나요?</h2>
+<p>2026년 12월 10일 작업 폴더의 파일을 확인해 작성했습니다. 과거 전체 대화 원문을 다시 검토한 자료는 아니며, 구현·결정 이력은 아래 저장소 문서와 데이터에서 확인했습니다. 이 문서 자체는 정답 값을 모아 둔 검수용 문서가 아닙니다.</p>
+<ol>
+<li><a href="../README.md">프로젝트 README</a> — 서비스 목적, 비교 실험과 전체 구조</li>
+<li><a href="../packs/README.md">평가팩 안내</a> — 12/10 최신 보강, 버전별 검사 기록과 남은 검토</li>
+<li><a href="../packs/QUESTIONS.md">전체 문항 목록</a> / <a href="../packs/it_ops/v0.3/pack.json">v0.3 원본</a> — 유형·문항·골든 수량. <strong>원본에는 정답 조건이 포함되므로 후보 AI 입력에 제공하지 않습니다.</strong></li>
+<li><a href="../docs/evaluation/role2_handoff_20261124.md">② 초기 준비·인계 기록</a> — 평가팩·환경·DB 연결의 초기 진행</li>
+<li><a href="../docs/experiments/role2_legacy62_followup_review_20261209.md">기존 dev62 검수·모델 후속 실험</a> — ID 경로·로그 필터·DB 조회 보완과 제한</li>
+<li><a href="../docs/experiments/role2_server_024_review_20261209.md">0.2.4 수신 이미지 검수</a> — 오류 응답 분리, 이미지 대조와 당시 v0.2 DB 상태</li>
+<li><a href="../docs/experiments/judge_rc115_consistency_review_20261209.md">판정기 rc-1.15 실제 검증</a> — 18표의 결과와 남은 평가 범위 쟁점</li>
+<li><a href="../docs/experiments/role2_next_version_review_20261209.md">후속 개선안·팀 합의 목록</a> — 표현·업무 기준·승인·분석 범위의 결정 사항</li>
+</ol>
+<p class="small">초기 역할 설명은 로컬 보관 자료인 「SlotAgent 1.2 기획서」와 「SlotAgent ①②가 같이 정할 것」 본문도 참고했습니다. 초기 계획과 최신 상태가 다른 부분은 최신 평가팩 안내와 현재 pack.json을 우선해 설명했습니다.</p>
+</section>
+<footer>SlotAgent · 평가팩 담당 작업 공유 · 2026.12.10<br>HTML 한 파일로 본문·스타일을 포함합니다. 파일만 전달해도 본문은 읽을 수 있고, 근거 링크는 저장소 폴더가 함께 있을 때 열립니다. 브라우저 인쇄 기능으로 PDF 저장도 가능합니다.</footer>
+</main>
+</body>
+</html>

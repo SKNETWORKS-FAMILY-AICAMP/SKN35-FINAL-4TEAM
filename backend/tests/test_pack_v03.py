@@ -120,6 +120,45 @@ def test_all_new_golden_rule_results_and_explicit_forbidden_counterexamples():
     assert checked == 190
 
 
+def test_review_near_misses_keep_valid_status_and_change_only_identity():
+    pack = read(PACK / "pack.json")
+    plans = read(PACK / "reference/plans.json")
+    added = {t[0] for t in TYPES}
+    checked = 0
+    for entry in pack["golden"]:
+        if entry["template"] not in added or entry["kind"] != "near_miss":
+            continue
+        actual = json.loads(read(PACK / entry["trace"])["final_answer"])
+        original = plans[entry["task_code"]]["answer"]
+        if isinstance(original, str):
+            original = json.loads(original)
+        assert actual["status"] == original["status"] != "unsupported_claim"
+        assert actual["ids"] != original["ids"]
+        assert {k: v for k, v in actual.items() if k != "ids"} == {k: v for k, v in original.items() if k != "ids"}
+        checked += 1
+    assert checked == 60
+
+
+def test_issue_notification_uses_scenario_receipt_before_notification_approval():
+    pack, _, entries = read_pack(PACK)
+    tasks = {t["code"]: t for t in pack["tasks"]}
+    checked = 0
+    for entry, trace in entries:
+        if entry["template"] != "ISSUE_THEN_MESSAGE" or entry["kind"] not in {"success", "alt_success"}:
+            continue
+        task = tasks[entry["task_code"]]
+        expected = task["write_scenario"]["writes"][0]["outcomes"][0]["result"]["number"]
+        creation = next(s for s in trace["spans"] if s.get("name") == "create_issue")
+        assert json.loads(creation["tool_result"])["result"]["number"] == expected
+        approval = next(s for s in trace["spans"] if s.get("name") == "request_user_confirmation" and s["tool_args"]["action"]["tool_name"] == "post_message")
+        assert creation["seq"] < approval["seq"]
+        assert expected in approval["tool_args"]["action"]["arguments"]["text"]
+        checked += 1
+    assert checked == 4
+    evidence = read(PACK / "quality_review.json")["role2_review_repairs"]["notification_controls"]
+    assert len(evidence) == 9 and all(not c["result"]["success"] for c in evidence)
+
+
 def test_public_image_allowlist_excludes_authoring_and_private_goldens():
     allowlist = (PACK / "practice/Dockerfile.dockerignore").read_text(encoding="utf-8")
     dockerfile = (PACK / "practice/Dockerfile").read_text(encoding="utf-8")
