@@ -135,7 +135,7 @@ def final_expectation(task, trace, tools):
     }
 
 
-def replay(task, plan, root, runtime, server, *, public_tools=False, answer_tool=False):
+def replay(task, plan, root, runtime, server, *, public_tools=False, answer_tool=False, protocol_errors=False):
     data = server.PackData(task["code"], root)
     replies = [
         Reply(
@@ -159,13 +159,25 @@ def replay(task, plan, root, runtime, server, *, public_tools=False, answer_tool
     if public_tools:
         snapshot["tools"] = data.manifest["tools"]
         snapshot["write_tools"] = [tool["name"] for tool in snapshot["tools"] if tool["access"] == "write"]
+
+    def call_tool(name, args, _timeout):
+        if not protocol_errors:
+            return json.dumps(data.call(name, args), ensure_ascii=False)
+        from slotagent.engine.write_proxy import ToolExecutionError
+
+        result = server.call_result(data, name, args)
+        text = "\n".join(block.text for block in result.content)
+        if result.is_error:
+            raise ToolExecutionError(text)
+        return text
+
     result = run_agent(
         snapshot,
         task["prompt"],
         task["seed"],
         Dependencies(
             FakeModel(replies),
-            lambda name, args, _: json.dumps(data.call(name, args), ensure_ascii=False),
+            call_tool,
         ),
         prereg=prereg,
         confirmation=task.get("confirmation"),
