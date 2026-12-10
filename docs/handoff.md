@@ -1,5 +1,31 @@
 # 작업 인계 기록
 
+## 2026-12-10 밤 · Claude · taemin (타사 에이전트 비교 설계, 제안)
+- 엔진 고도화는 지금 상태로 마무리. 다음 고도화 = 타사 에이전트 비교, 설계 `docs/architecture/eng_external_agent_design_1210.md` (P-15 MCP 연결형 구체화, **제안·4명 확인 전, 코드 없음**).
+- 확인한 사실: 승인 판정은 tool span 만 봄 → 게이트웨이에서 그대로 동작. trace 계약은 llm span 없이도 유효. `mcp` 에 streamable HTTP 있음(새 의존성 없음).
+- 막히는 곳: 제출 인식이 llm span `tool_calls` 기준(`eng_rules.submitted_seq`·② `pack_classify`) → 외부 trace 는 항상 제출 누락. ②와 같이 고쳐야 함.
+- Codex 검토 반영(P1 4건): 2.4 격리 프로필(못 하면 안전 `측정 불가`, B−), 3.1 첫 유효 제출이 풀이 확정·이후 호출 거절, 5.1 비용 출처·`NULL`·`wall_sec`·관측 불가 후보 예산 상한, 5.2 새 job 대신 `run_trial` 에서 `execution` 분기·후보 소속. 검증은 pack 6 골든 573건 건별 대조, 15×3 은 연결 점검만, held 150 은 최종 실행만.
+- 다음: E0 먼저 정할 셋(격리·제출 확정·비용 저장)과 9장 결정을 팀에 올림 → E1.
+
+## 2026-12-10 밤 · Claude · taemin (서버·후보 등록, 재관문 실험 생성)
+- `run_pilot_1205.py servers --image slotagent-it-ops-v03@sha256:29d3fa94…` → `D:\final_test\slotagent_work\pilot_servers_1205.json` 0.3.3(옛 v0.2 판은 `.v02.bak.json`).
+- round 1 후보(12/10 17:37 등록, A 4·S 15·P 18…)는 `mcp_server.version` 0.3.2 라 지금 명세(0.3.3)와 달라 같은 키 등록이 409 → 상태 파일을 `gate_state.round1_v032.json` 으로 옮기고 `create --round 2`.
+- 서브 3종 모델 ID 는 업체 모델 목록 API 로 확인(정확한 ID 그대로): claude-haiku-5-5, gemini-3.1-flash-lite, deepseek-flash.
+- 결과: 에이전트 버전 2~5, 관문 실험 1(gpt A/P)·2(gpt A/S)·3(haiku)·4(gemini)·5(deepseek), 모두 pack 6·draft·120시행·예산 1만 원. P 후보 35 = ④ 18 과 spec_hash 같음(`68475e5d…`). **아직 run 안 함(모델 호출 0)**.
+- 다음: 워커 띄우고 `run --stage gate` → `report`·`check --stage gate` → 예산.
+
+## 2026-12-10 밤 · Claude · taemin (pack 6 독립 검수 기록·잠금)
+- 독립 검수 끝(검수자 고태민, 팩 작성자 아님, 전부 통과). Neon `sa_env_checks` 에 pack 6 기록 73건(팩 공통 3 + golden_test 70) 추가: result pass, checked_by 1(공용 사용자뿐), detail 에 fingerprint·content hash·검수자·방법·오염 없음 확인, golden_test 는 `product_grader_version` 0.2.0.
+- readiness blockers 73 → 0, `lock_pack(6)` → **locked 12/10 20:52 KST**. fingerprint 그대로 `dc4bfbba…3b87`.
+- 사전 등록 1절 팩 칸 = 잠긴 값(content hash `e3dc0962…`), 9절 남은 일 4개(서버·후보 → 재관문 → prereg 마무리 → 4명 확인).
+
+## 2026-12-10 밤 · Claude · taemin (review2 Neon 등록·골든 재생)
+- taemin = origin/dev `fec5ffb`(② 추가 검수 지적 4건 반영). 서버 파일 변경 없음 → 0.3.3 이미지(`29d3fa94…`) 그대로.
+- Neon 에 `v0.3-grader020-review2` 를 새 draft 로 등록 = **pack_version_id 6**. content hash `sha256:e3dc0962…7cba`(검수자 값과 같음), fingerprint `sha256:dc4bfbbab77272e17cdd1f2f397ab1ec4842c6d35d257409e8c083fa5e9e3b87`.
+- ② `apply_pack_grader020.register_and_replay` 함수만 불러 씀(팩 파일을 다시 쓰는 `build` 는 안 씀, 결과 파일은 저장소 밖). DB 조건으로 골든 573건(70유형, 성공 323) 재생 불일치 0, 파일·DB 대조 matched. readiness blockers 73 = 독립 검수 몫.
+- 0.3.3 이미지 dev 문항 호출 확인: `legacy_reads.json` 152문항·280호출을 이미지와 로컬 소스에서 실제 호출 → 응답 전부 같음, 파일의 첫 응답과 280/280 같음, 오류 0(`image_checks_033_legacy.json`, 스크립트 `check_legacy_reads.py`, 같은 메모 폴더). 내용은 출력 안 함.
+- 사전 등록 팩 칸·9절 1번을 pack 6 으로. 남은 것: 독립 검수 73건(검수자) → 잠금 → 서버·후보 → 재관문 → 사전 등록 마무리·4명 확인.
+
 ## 2026-12-10 밤 · Claude · taemin (연습 서버 0.3.3 이미지)
 - taemin 을 origin/dev(`a7ca6d6`, ② 1차 검수 반영 `v0.3-grader020-review2`·서버 0.3.3)로 fast-forward.
 - 0.3.3 이미지 빌드 = `slotagent-it-ops-v03@sha256:29d3fa946b3d535965eb450df2c1b89ff66c9f5e7a10972852a249e11943628c`. 이미지 안 파일 8개·tools/list 50개·새 문항 60개 호출이 로컬 소스와 같음(`D:\final_test\to_role2\image_v03_1210\image_checks_033.json`). ② `docker_verification.json` 은 아직 0.3.2 기준(servers.json·legacy_reads.json sha 다름).
