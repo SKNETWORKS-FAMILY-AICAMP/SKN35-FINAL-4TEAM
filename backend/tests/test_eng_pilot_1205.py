@@ -254,6 +254,9 @@ def test_rerun_counted_once_and_gate_needs_initial_grading(fresh_db, capsys):
     assert report["cost_per_trial_krw"] == [["A", 2.0, 0], ["S", 130 / 60, 0]]
     assert report["graded"]["submission_missing"] == [["A", 60, 60], ["S", 60, 60]]
     assert report["rep_agreement"] == [["A", 30, 30, 1.0], ["S", 30, 30, 1.0]]
+    capsys.readouterr()
+    assert gates.main(["check", "--stage", "gate"]) == 0   # 제외 0%·판정 표 0개 → 통과
+    assert f"gpt-5.4-mini (실험 {exp}): 풀이 120, 제외 0" in capsys.readouterr().out
 
 
 def test_held_run_report_and_exposure_recheck(fresh_db, capsys):

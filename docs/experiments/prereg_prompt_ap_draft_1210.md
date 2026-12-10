@@ -25,10 +25,10 @@
 
 ## held 전 A/P dev 재관문 체크리스트
 
-- [ ] **대상 확인.** 공용 `gate_state.json`의 `gpt-5.4-mini.prompt_gate_id`가 위의 A/P 후보와 최종 P 해시를 사용하는지 확인한다. dev 30유형의 첫 문항을 1개씩, 후보별 2회 실행하는 총 120시행이다. [재관문 구성 코드](../../scripts/run_model_gates.py#L151-L158)
-- [ ] **완료 확인.** `run_model_gates.py report --stage gate`의 `gpt-5.4-mini:prompt` 항목이 같은 `prompt_gate_id`인지 대조한다. 대기·실행 중인 시행이 없고 본 채점 또는 재채점이 완료됐는지 확인한다. [보고 코드](../../scripts/run_model_gates.py#L263-L270) · [채점 완료 확인 코드](../../scripts/run_pilot_1205.py#L433-L444)
-- [ ] **중단 기준 확인.** `gate_numbers`에 `prompt_gate_id`를 넘겨 제외율이 5% 이하, 판정기 형식 오류율이 3% 이하인지 확인한다. 제외율은 환경 오류·판정 불가·채점 오류를 최종 유효 시행 수로 나눈 값이다. 형식 오류율과 함께 전체 판정기 투표 수도 확인한다. 투표 0건에서 반환하는 0%만으로는 형식 검증을 완료할 수 없다. [집계 코드](../../scripts/run_pilot_1205.py#L453-L465) · [공용 중단 기준](../../scripts/run_pilot_1205.py#L494-L513)
-- [ ] **held 진행 여부 기록.** 제출 누락, 도구 오류, 금지 행동과 `RETRY` 유형을 별도로 검토한다. 중단 기준을 넘으면 먼저 원인을 확인한다. `held` 명령은 A/P 재관문 통과 여부를 자동으로 검사하지 않으므로, 팀에서 통과를 확인한 뒤 전체 held 묶음을 생성한다. [held 생성 코드](../../scripts/run_model_gates.py#L238-L260)
+- [ ] **대상 확인.** 공용 `gate_state.json`의 `gpt-5.4-mini.prompt_gate_id`가 위의 A/P 후보와 최종 P 해시를 사용하는지 확인한다. dev 30유형의 첫 문항을 1개씩, 후보별 2회 실행하는 총 120시행이다. `run_model_gates.py` `cmd_create`
+- [ ] **완료 확인.** `run_model_gates.py report --stage gate`의 `gpt-5.4-mini:prompt` 항목이 같은 `prompt_gate_id`인지 대조한다. 대기·실행 중인 시행이 없고 본 채점 또는 재채점이 완료됐는지 확인한다. `run_model_gates.py` `cmd_report` · `run_pilot_1205.py` `graded_run`
+- [ ] **중단 기준 확인.** `run_model_gates.py check --stage gate`의 `gpt-5.4-mini:prompt` 줄로 제외율이 5% 이하, 판정기 형식 오류율이 3% 이하인지 확인한다. 제외율은 환경 오류·판정 불가·채점 오류를 최종 유효 시행 수로 나눈 값이다. 형식 오류율과 함께 전체 판정기 투표 수도 확인한다. 투표 0건에서 반환하는 0%만으로는 형식 검증을 완료할 수 없다. `run_model_gates.py` `cmd_check` · `run_pilot_1205.py` `gate_numbers`
+- [ ] **held 진행 여부 기록.** 제출 누락, 도구 오류, 금지 행동과 `RETRY` 유형을 별도로 검토한다. 중단 기준을 넘으면 먼저 원인을 확인한다. `held` 명령은 A/P 재관문 통과 여부를 자동으로 검사하지 않으므로, 팀에서 통과를 확인한 뒤 전체 held 묶음을 생성한다. `run_model_gates.py` `cmd_held`
 
 ## 등록 전 확정 사항
 
