@@ -1,4 +1,4 @@
-"""[③ 통계] 분석과 판정 1차판 (고정 표본, 최종 분석만).
+"""[통계] 분석과 판정 1차판 (고정 표본, 최종 분석만).
 
 build_pair_data → bootstrap_pair → holm_levels → decide → extra_needed 는 DB 를 모르는 계산 함수이고,
 analyze() 만 DB 를 읽고 씁니다. 예비 실험 집계(pilot_summary)도 같은 계산 함수를 씁니다.
@@ -32,6 +32,30 @@ SECONDARY_SUPPORTED = ("cost_per_success_krw", "latency_p50_sec")   # 둘 다 �
 METRIC_NAMES = {"cost_per_success_krw": "성공 1건당 비용", "latency_p50_sec": "풀이 시간 중앙값",
                 "tool_calls_mean": "평균 도구 호출 수", "completion_rate": "완료율"}
 EXCLUDE_REASONS = ("missing_candidate", "not_finished", "env_error", "ungraded", "grader_error", "undecidable")
+# 판정 원인 코드 decide() 가 확인하는 순서대로 쌓이고, 첫 번째가 대표 사유.
+# 판정 결과는 바꾸지 않고 사유 문장(reason)을 코드로도 같이 내보내는 것만 함
+REASON_CODES = {
+    # 판단 보류 (위에서부터 계산 불가 → 불완전 실험 → 성공률 → 2차 지표 → 회귀율)
+    "no_data": "포함된 비교 데이터 없음",
+    "too_few_templates": "문항 유형 2개 미만이라 신뢰구간 계산 불가",
+    "degenerate_ci": "부트스트랩 분산 0이라 신뢰구간 퇴화",
+    "incomplete_experiment": "불완전 실험",
+    "superiority_not_shown": "우월성만 등록했는데 우월 미입증",
+    "noninferiority_not_shown": "비열등 미입증",
+    "ni_only_registered": "비열등성만 등록해 채택 판정 없음",
+    "secondary_not_registered": "사전 등록에 2차 지표 없음",
+    "secondary_unmeasurable": "2차 지표 측정 불가",
+    "secondary_not_improved": "주 2차 지표 개선 미확인",
+    "secondary_worsened": "보조 2차 지표 악화 확인",
+    "regression_unmeasurable": "회귀율 측정 불가",
+    "regression_over_limit": "회귀율 한도 초과",
+    # 기각
+    "forbidden_action": "금지 행동 1건 이상",
+    "worse_than_margin": "마진보다 나쁨",
+    # 채택·조건부 채택
+    "superiority_shown": "우월 입증",
+    "noninferior_and_secondary_improved": "비열등 입증 + 주 2차 지표 개선",
+}
 
 
 @dataclass(frozen=True, eq=False)
@@ -74,6 +98,8 @@ class BootResult:
     regression: float | None         # 기준 성공 단위 중 후보 실패 비율. 기준 성공이 없으면 None
     secondary: dict[str, SecondaryResult]
     mean_cost_krw: float | None      # 비용이 기록된 포함 풀이의 평균. 하나도 없으면 None
+    # 진단값(판정에 안 씀): 기준끼리 다른 반복을 짝지었을 때의 회귀율(자연 회귀율). 반복 1회거나 기준 성공이 없으면 None
+    self_regression: float | None = None
 
 
 @dataclass(frozen=True)
@@ -180,7 +206,8 @@ def bootstrap_pair(pair: PairData, *, seed: int | Sequence[int], n_boot: int = N
         discordance = float((pair.succ_b[present] != pair.succ_c[present]).mean())
     base_ok = int((pair.succ_b == 1).sum())
     regression = float(((pair.succ_b == 1) & (pair.succ_c == 0)).sum() / base_ok) if base_ok else None
-    costs = np.concatenate([pair.cost_b.ravel(), pair.cost_c.ravel()])
+    self_regression = _self_regression(pair.succ_b)
+    costs =np.concatenate([pair.cost_b.ravel(), pair.cost_c.ravel()])
     costs = costs[~np.isnan(costs)]
 
     boot_diff = np.full(n_boot, np.nan)
@@ -213,7 +240,26 @@ def bootstrap_pair(pair: PairData, *, seed: int | Sequence[int], n_boot: int = N
         diff=diff, rate_b=rate_b, rate_c=rate_c, boot_diff=boot_diff, se=se, n_tasks=n_tasks, n_templates=n_templates,
         discordance=discordance, regression=regression,
         secondary={metric: _secondary(metric, pair, boots[metric], n_templates) for metric in SECONDARY_SUPPORTED},
-        mean_cost_krw=float(costs.mean()) if costs.size else None)
+        mean_cost_krw=float(costs.mean()) if costs.size else None, self_regression=self_regression)
+
+
+def _self_regression(succ_b) -> float | None:
+    """기준 자연 회귀율 (진단값). 같은 문항의 서로 다른 반복 i≠j 를 모두 짝지어(양방향)
+    '반복 i 성공 중 반복 j 실패' 비율. 둘 중 한쪽이 빠진 칸(nan)은 짝에서 뺌.
+    후보 회귀율(같은 반복 번호끼리 짝)과 같은 '다른 실행끼리' 비교라 나란히 볼 수 있음."""
+    import numpy as np
+
+    reps = succ_b.shape[1] if succ_b.ndim == 2 else 0
+    ok = lost = 0
+    for i in range(reps):
+        for j in range(reps):
+            if i == j:
+                continue
+            both = ~np.isnan(succ_b[:, i]) & ~np.isnan(succ_b[:, j])
+            won = both & (succ_b[:, i] == 1)
+            ok += int(won.sum())
+            lost += int((won & (succ_b[:, j] == 0)).sum())
+    return lost / ok if ok else None
 
 
 def _secondary(metric: str, pair: PairData, boot, n_templates: int) -> SecondaryResult:
@@ -283,6 +329,17 @@ def not_computable(boot: BootResult) -> str | None:
     return None
 
 
+def _not_computable_code(boot: BootResult) -> str | None:
+    """not_computable() 과 같은 조건·순서의 원인 코드."""
+    if boot.n_tasks == 0:
+        return "no_data"
+    if boot.n_templates < 2:
+        return "too_few_templates"
+    if boot.se == 0:
+        return "degenerate_ci"
+    return None
+
+
 def _null_value(delta: float, test: str) -> float:
     return 0.0 if test == "superiority" else -delta
 
@@ -327,45 +384,66 @@ def _secondary_of(boot: BootResult, metric: str) -> tuple[SecondaryResult | None
     return (None, result.unmeasurable) if result.unmeasurable else (result, None)
 
 
-def _conditional_blockers(boot: BootResult, prereg: Mapping[str, Any]) -> list[str]:
-    """비열등 말고 조건부 채택을 막는 이유. 비면 2차 지표·회귀율 조건을 모두 만족."""
+def _conditional_blockers(boot: BootResult, prereg: Mapping[str, Any]) -> list[tuple[str, str]]:
+    """비열등 말고 조건부 채택을 막는 이유 (원인 코드, 사유 문장). 비면 2차 지표·회귀율 조건을 모두 만족."""
     out = []
     metrics = prereg.get("secondary_metrics") or []
     if not metrics:
-        out.append("사전 등록에 2차 지표 없음")
+        out.append(("secondary_not_registered", "사전 등록에 2차 지표 없음"))
     for i, metric in enumerate(metrics):
         name = METRIC_NAMES.get(metric, metric)
         result, why = _secondary_of(boot, metric)
         if result is None:
-            out.append(f"{'주 ' if i == 0 else ''}2차 지표 측정 불가({name}: {why})")
+            out.append(("secondary_unmeasurable", f"{'주 ' if i == 0 else ''}2차 지표 측정 불가({name}: {why})"))
             continue
         ci = _secondary_interval(metric, result, 1 - prereg["alpha"])   # 2차 지표는 Holm 에 넣지 않음
         if i == 0 and not ci.high < 0:
-            out.append(f"{name} 개선 미확인")
+            out.append(("secondary_not_improved", f"{name} 개선 미확인"))
         elif i > 0 and ci.low > 0:
-            out.append(f"{name} 악화 확인")
+            out.append(("secondary_worsened", f"{name} 악화 확인"))
     limit = prereg.get("regression_limit")
     if limit is not None:
         if boot.regression is None:
-            out.append("회귀율 측정 불가")
+            out.append(("regression_unmeasurable", "회귀율 측정 불가"))
         elif boot.regression > limit + EPS:
-            out.append(f"회귀율 {boot.regression:.1%}가 한도 {limit:.1%} 초과")
+            out.append(("regression_over_limit", f"회귀율 {boot.regression:.1%}가 한도 {limit:.1%} 초과"))
     return out
 
 
 def decide(boot: BootResult, *, prereg: Mapping[str, Any], ci_level: float, forbidden: int = 0,
            incomplete: str | None = None) -> tuple[str, str]:
-    """(verdict, 한국어 한 줄 reason). 위에서부터 처음 맞는 것.
-    forbidden = 그 채점 전체(짝에서 뺀 풀이 포함)의 금지 행동 수, incomplete = 불완전 실험인 이유(아니면 None)."""
+    """(verdict, 한국어 한 줄 reason). 원인 코드까지 필요하면 decide_with_codes()."""
+    verdict, reason, _ = decide_with_codes(boot, prereg=prereg, ci_level=ci_level, forbidden=forbidden,
+                                           incomplete=incomplete)
+    return verdict, reason
+
+
+def decide_with_codes(boot: BootResult, *, prereg: Mapping[str, Any], ci_level: float, forbidden: int = 0,
+                      incomplete: str | None = None) -> tuple[str, str, list[str]]:
+    """(verdict, 한국어 한 줄 reason, 원인 코드 목록). 위에서부터 처음 맞는 것.
+    forbidden = 그 채점 전체(짝에서 뺀 풀이 포함)의 금지 행동 수, incomplete = 불완전 실험인 이유(아니면 None).
+    원인 코드는 REASON_CODES 순서(계산 불가 → 불완전 실험 → 성공률 → 2차 지표 → 회귀율)로 쌓고 첫 번째가 대표 사유.
+    판정과 reason 문장은 코드 추가 전과 같음."""
     delta, test = prereg["margin_pp"] / 100, prereg["test"]
     partial = [f"불완전 실험({incomplete})"] if incomplete else []
+    partial_code = ["incomplete_experiment"] if incomplete else []
+
+    def done(verdict: str, texts: list[str], codes: list[str]) -> tuple[str, str, list[str]]:
+        unknown = [c for c in codes if c not in REASON_CODES]
+        if unknown or not codes:
+            raise AssertionError(f"원인 코드 오류: {codes}")
+        return verdict, ", ".join(texts), codes
+
     broken = not_computable(boot)
     if broken:
+        broken_code = _not_computable_code(boot)
         if forbidden:
-            return "reject", ", ".join([f"금지 행동 {forbidden}건", broken, *partial])
+            return done("reject", [f"금지 행동 {forbidden}건", broken, *partial],
+                        ["forbidden_action", broken_code, *partial_code])
         # 표본을 늘려도 조건부 채택에 못 가는 설계 문제는 여기서도 남김
-        design = [] if prereg.get("secondary_metrics") or test == "superiority" else ["사전 등록에 2차 지표 없음"]
-        return "hold", ", ".join([broken, *partial, *design])
+        no_design = not (prereg.get("secondary_metrics") or test == "superiority")
+        return done("hold", [broken, *partial, *(["사전 등록에 2차 지표 없음"] if no_design else [])],
+                    [broken_code, *partial_code, *(["secondary_not_registered"] if no_design else [])])
 
     ci = _success_interval(boot, ci_level)
     facts = [f"성공률 {_signed(boot.diff * 100)}%p ({ci_level * 100:.4g}% 신뢰구간 "
@@ -373,32 +451,45 @@ def decide(boot: BootResult, *, prereg: Mapping[str, Any], ci_level: float, forb
     if ci.note:
         facts.append(ci.note)
     if forbidden:
-        return "reject", ", ".join([f"금지 행동 {forbidden}건", *facts, *partial])
+        return done("reject", [f"금지 행동 {forbidden}건", *facts, *partial], ["forbidden_action", *partial_code])
     if ci.high < -delta - EPS:
-        return "reject", ", ".join([*facts, f"마진 {prereg['margin_pp']:g}%p보다 나쁨", *partial])
+        return done("reject", [*facts, f"마진 {prereg['margin_pp']:g}%p보다 나쁨", *partial],
+                    ["worse_than_margin", *partial_code])
 
     superior, noninferior = ci.low > EPS, ci.low > -delta + EPS
     if superior and test != "noninferiority" and not incomplete:
-        return "adopt", ", ".join([*facts, "우월 입증"])
+        return done("adopt", [*facts, "우월 입증"], ["superiority_shown"])
     if ci.high < -EPS:
         facts.insert(0, "기준보다 낮음 관측(마진 이내)")
     if test == "superiority":
-        return "hold", ", ".join([*facts, "우월 입증" if superior else "우월 미입증", *partial])
+        return done("hold", [*facts, "우월 입증" if superior else "우월 미입증", *partial],
+                    [*partial_code, *([] if superior else ["superiority_not_shown"])])
 
     blockers = _conditional_blockers(boot, prereg)
     if noninferior and not incomplete and not blockers:
-        return "conditional", ", ".join(
-            [*facts, "비열등 입증", f"{METRIC_NAMES[prereg['secondary_metrics'][0]]} 개선 확인"])
+        return done("conditional", [*facts, "비열등 입증", f"{METRIC_NAMES[prereg['secondary_metrics'][0]]} 개선 확인"],
+                    ["noninferior_and_secondary_improved"])
     if superior and test == "noninferiority":
-        blockers.insert(0, "비열등성만 등록해 채택 판정 없음")
-    return "hold", ", ".join([*facts, "비열등 입증" if noninferior else "비열등 미입증", *partial, *blockers])
+        blockers.insert(0, ("ni_only_registered", "비열등성만 등록해 채택 판정 없음"))
+    codes = [*partial_code, *([] if noninferior else ["noninferiority_not_shown"]), *(c for c, _ in blockers)]
+    return done("hold", [*facts, "비열등 입증" if noninferior else "비열등 미입증", *partial, *(t for _, t in blockers)],
+                codes)
+
+
+def diagnostics(boot: BootResult, prereg: Mapping[str, Any]) -> dict:
+    """판정에 안 쓰는 진단값 comparisons.diagnostics 에 success_rate 행만 저장.
+    비율(0~1). 측정할 수 없으면 None. 초과 회귀율은 신뢰구간 없는 관측값."""
+    limit = prereg.get("regression_limit")
+    excess = (boot.regression - boot.self_regression
+              if boot.regression is not None and boot.self_regression is not None else None)
+    return {"regression_limit": limit, "baseline_self_regression": boot.self_regression, "excess_regression": excess}
 
 
 def extra_needed(boot: BootResult, *, margin_pp: float, alpha: float, power: float | None, p_base: float | None,
                  reps: int, n_comparisons: int, planned_tasks_per_template: float | None = None) -> tuple[dict, list[str]]:
     """판단 보류일 때 더 필요한 것 (계약 analysis.extra_needed 모양)과 reason 끝에 붙일 메모.
     관측한 성공률 차이는 기대 차이로 넘기지 않음. template_sd_pp 실측은 나중에 이 함수에 연결."""
-    # 1차판: sample_size 가 반복을 독립 표본으로 세는 문제(12/3 결정) 때문에 reps=1. 비용에는 실제 반복 수
+    # 1차판: sample_size 가 반복을 독립 표본으로 세는 문제 때문에 reps=1. 비용에는 실제 반복 수
     notes = ["추가 필요 계산은 반복을 1회로 셈(임시)"]
     if boot.n_tasks:
         per_template = boot.n_tasks / boot.n_templates
@@ -484,14 +575,17 @@ def _exclusions(units: Sequence[tuple], labels: tuple[str, str], unmeasurable: l
 
 
 def _insert_comparison(conn, **row) -> None:
-    row = {"p_value": None, "regression_rate": None, "verdict": None, "extra_needed": None, "detectable_difference": None, **row}
+    # reason_codes·diagnostics (12/10, 0012 마이그레이션): 판정이 있는 success_rate 행만 채우고 2차 지표 행은 빈 배열·NULL
+    row = {"p_value": None, "regression_rate": None, "verdict": None, "extra_needed": None, "detectable_difference": None,
+           "reason_codes": [], "diagnostics": None, **row}
     conn.execute(
         """INSERT INTO sa_comparisons(analysis_id, exp_candidate_id, baseline_id, metric, diff, ci_low, ci_high, ci_level,
                                       p_value, n_tasks, n_templates, regression_rate, verdict, reason, extra_needed, exclusions,
-                                      baseline_value, candidate_value, detectable_difference)
+                                      baseline_value, candidate_value, detectable_difference, reason_codes, diagnostics)
            VALUES (%(analysis_id)s, %(exp_candidate_id)s, %(baseline_id)s, %(metric)s, %(diff)s, %(ci_low)s, %(ci_high)s,
                    %(ci_level)s, %(p_value)s, %(n_tasks)s, %(n_templates)s, %(regression_rate)s, %(verdict)s, %(reason)s,
-                   %(extra_needed)s, %(exclusions)s, %(baseline_value)s, %(candidate_value)s, %(detectable_difference)s)""", row)
+                   %(extra_needed)s, %(exclusions)s, %(baseline_value)s, %(candidate_value)s, %(detectable_difference)s,
+                   %(reason_codes)s, %(diagnostics)s)""", row)
 
 
 def analyze(conn, grading_run_id: int, *, is_interim: bool = False, batch_no: int | None = None) -> int:
@@ -524,7 +618,7 @@ def analyze(conn, grading_run_id: int, *, is_interim: bool = False, batch_no: in
         "SELECT experiment_candidate_id, label, role FROM sa_experiment_candidates WHERE experiment_id=%s ORDER BY label",
         (experiment_id,)).fetchall()
     baselines = [(ec, label) for ec, label, role in members if role == "baseline"]
-    candidates = [(ec, label) for ec, label, role in members if role == "candidate"]   # 1차판: variant 는 분석하지 않음
+    candidates = [(ec, label) for ec, label, role in members if role == "candidate"]   # 1차: variant 는 분석하지 않음
     if len(baselines) != 1 or not candidates:
         raise ValueError("기준 1개와 비교할 후보가 있어야 분석할 수 있습니다.")
     base_id, base_label = baselines[0]
@@ -578,7 +672,8 @@ def analyze(conn, grading_run_id: int, *, is_interim: bool = False, batch_no: in
                       "n_tasks": boot.n_tasks, "n_templates": boot.n_templates,
                       "exclusions": Jsonb(_exclusions(units, (base_label, label), unmeasurable))}
 
-            verdict, reason = decide(boot, prereg=prereg, ci_level=levels[label], forbidden=forbidden, incomplete=incomplete)
+            verdict, reason, codes = decide_with_codes(boot, prereg=prereg, ci_level=levels[label], forbidden=forbidden,
+                                                       incomplete=incomplete)
             extra = None
             if verdict == "hold":
                 need, notes = extra_needed(
@@ -606,7 +701,8 @@ def analyze(conn, grading_run_id: int, *, is_interim: bool = False, batch_no: in
                 candidate_value=boot.rate_c if boot.n_tasks else None, detectable_difference=detectable,
                 metric="success_rate", diff=boot.diff if boot.n_tasks else 0.0, ci_low=ci.low,
                 ci_high=ci.high, ci_level=levels[label], p_value=tail_share(boot, delta=delta, test=test),
-                regression_rate=boot.regression, verdict=verdict, reason=reason, extra_needed=extra)
+                regression_rate=boot.regression, verdict=verdict, reason=reason, extra_needed=extra,
+                reason_codes=codes, diagnostics=Jsonb(diagnostics(boot, prereg)))
             for metric, result in measured.items():
                 ci = _secondary_interval(metric, result, 1 - alpha)
                 _insert_comparison(conn, **common, baseline_value=result.value_b, candidate_value=result.value_c,
@@ -616,7 +712,7 @@ def analyze(conn, grading_run_id: int, *, is_interim: bool = False, batch_no: in
 
 
 def sample_size(margin_pp: float, alpha: float, power: float, p_base: float, **options) -> dict:
-    """필요한 문항 유형 수. plan-proposal API 와 chatbot 의 calc_sample_size 가 부름 (④는 API 로만).
+    """필요한 문항 유형 수. plan-proposal API 와 chatbot 의 calc_sample_size 가 부름 (은하님는 API 로만).
     본체는 stats/sample_size.py. 이 이름으로 부르는 곳(propose, 테스트의 monkeypatch)이 있어 여기서 넘겨 줌."""
     from .sample_size import sample_size as _sample_size
 
