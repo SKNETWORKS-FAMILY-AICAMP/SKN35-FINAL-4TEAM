@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>v0.3 평가팩 독립 검토</title>
+<style>
+body{font:16px/1.6 system-ui,sans-serif;margin:32px auto;padding:0 20px;max-width:1100px;color:#17212e;background:#f7f8fa}h1{font-size:26px}article,header{background:white;border:1px solid #d9dfe8;border-radius:8px;padding:20px;margin:16px 0}summary{cursor:pointer;font-weight:600}details{margin:12px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f6f9;padding:14px;font:14px/1.6 monospace}textarea{display:block;width:95%;min-height:65px;margin-top:8px}input,select,button{font:inherit;padding:7px;margin:4px}small{color:#546477}.warn{background:#fff2d6;padding:12px}.ok{color:#146239}.bad{color:#a62424}.tag{font-size:13px;padding:3px 7px;background:#edf0f5;border-radius:4px}label{display:inline-block}button{cursor:pointer}nav{position:sticky;top:0;background:#f7f8fa;padding:10px 0;border-bottom:1px solid #ddd}
+body{overflow-wrap:anywhere}small{overflow-wrap:anywhere}h2{font-size:20px}
+</style>
+<h1>v0.3 평가팩 독립 검토 — 73개 항목</h1>
+<header><p class="warn" id="notice"></p><p id="db"></p><p id="checks"></p>
+<ol><li>공통 3개 항목을 확인합니다.</li><li>유형별 70개 항목에서 전체 문항과 문항별 골든을 확인합니다. 최종 분류는 고정 참조 판정을 주입한 통합 검사이며 실제 모델·사람의 의미 검토는 별도입니다.</li><li>각 항목의 결과와 근거를 입력하고 검토 결과를 다운로드합니다. 이 페이지는 DB에 승인 기록을 쓰지 않습니다.</li></ol>
+<label>실제 검토자 이름 <input id="reviewer" autocomplete="off"></label>
+<label><input id="independent" type="checkbox">검토 항목 제작에 참여하지 않았음을 확인</label>
+<p><small>제작에 참여한 항목은 독립 승인하지 말고 미검토로 두세요. 입력 내용은 이 페이지를 닫으면 사라지므로 다운로드해 보관하세요.</small></p>
+</header>
+<nav><input id="filter" placeholder="유형 코드·제목 검색"><span id="progress"></span><button id="download">검토 결과 JSON 다운로드</button></nav>
+<main id="items"></main>
+<script type="application/json" id="data">__REVIEW_DATA__</script>
+<script>
+const data=JSON.parse(document.getElementById('data').textContent);
+const $=id=>document.getElementById(id);
+const el=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e};
+const pretty=v=>JSON.stringify(v,null,2);
+function fold(parent,title,value){const d=el('details');d.append(el('summary',title),el('pre',typeof value==='string'?value:pretty(value)));parent.append(d);}
+$('notice').textContent=data.notice;
+$('db').textContent=data.database.status==='matched'?`DB 대조 완료${data.database.origin?' (전달받은 덤프 시점 기준)':''}: 팩 ${data.database.pack_version_id} / ${data.database.pack_fingerprint}`:`DB 연결 확인 필요: ${data.database.status}. 실제 v0.3 fingerprint에 아직 연결되지 않았습니다. 검토 자료 준비용이며 승인 등록은 보류하세요.`;
+$('checks').textContent=`골든 규칙·고정 참조 최종 분류 대조 ${data.automatic_summary.goldens_matched}/${data.counts.goldens} 일치 · 패턴 탐지 ${data.automatic_summary.prompt_outcome_cue_tasks}문항 · 어휘 겹침 검토 후보 ${data.automatic_summary.prompt_literal_overlap_tasks}문항 · 사람 검토 0/73`;
+const decisions=data.items.map(x=>({kind:x.kind,target:x.target,result:'pending',reason:''}));
+function progress(){$('progress').textContent=`입력 ${decisions.filter(x=>x.result!=='pending').length}/73`;}
+for(const [i,item] of data.items.entries()){
+ const a=el('article');a.dataset.search=(item.target+' '+item.title).toLowerCase();
+ a.append(el('h2',`${i+1}. ${item.target} — ${item.title}`),el('span',item.automatic_passed?'자동 검사 일치 · 사람 검토 대기':'자동 검사 불일치/추가 확인 필요'),el('p',item.review_focus));
+ if(item.kind==='golden_test'){
+  for(const t of item.evidence.tasks){const d=el('details');d.append(el('summary',`${t.code} 문제·정답 조건`),el('p',t.prompt));fold(d,'정답 조건·승인 정책·슬롯',t);a.append(d);}
+  for(const g of item.evidence.goldens){const d=el('details');d.append(el('summary',`${g.task_code} / ${g.kind}: ${g.matched?'기대값 일치':'불일치'}`));fold(d,'기대값과 규칙·고정 참조 최종 분류 결과',{expected:g.expected,actual:g.actual,mismatch_fields:g.mismatch_fields,scope:g.finalizer_check});fold(d,'골든 실행 기록 전체',g.trace);d.append(el('small',`${g.trace_path} · SHA256 ${g.trace_sha256}`));a.append(d);}
+ }else if(item.kind==='prompt_leak'){
+  fold(a,'공개 응답 지침',item.evidence.public_instructions);
+  for(const p of item.evidence.prompts){const scan=item.evidence.prompt_scans.find(x=>x.code===p.code);fold(a,p.code,{prompt:p.prompt,scan});}
+ }else{fold(a,'검사 근거 전체',item.evidence);}
+ const select=el('select');for(const [v,t] of [['pending','미검토'],['pass','적절함'],['needs_changes','수정 필요']]){const o=el('option',t);o.value=v;select.append(o);}select.onchange=()=>{decisions[i].result=select.value;progress();};
+ const note=el('textarea');note.placeholder='검토 근거 또는 수정할 내용을 적어 주세요.';note.oninput=()=>decisions[i].reason=note.value;
+ a.append(el('label','검토 결과 '),select,note);$('items').append(a);
+}
+$('filter').oninput=()=>{for(const a of $('items').children)a.hidden=!a.dataset.search.includes($('filter').value.toLowerCase());};
+$('download').onclick=()=>{
+ const result={pack_content_hash:data.pack_content_hash,pack_version_id:data.database.pack_version_id,pack_fingerprint:data.database.pack_fingerprint,product_grader_version:data.product_grader_version,reviewer:$('reviewer').value,independence_confirmed:$('independent').checked,items:decisions,notice:'Human-entered review draft only; no DB approvals written.'};
+ const url=URL.createObjectURL(new Blob([pretty(result)],{type:'application/json'}));const link=el('a');link.href=url;link.download='v03_review_decisions.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};progress();
+</script></html>

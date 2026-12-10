@@ -61,11 +61,13 @@
           "mina"
         ]
       },
-      "tool_result": "{\"fake\": true, \"number\": \"9601\"}",
+      "tool_result": "{\"fake\": true, \"status\": \"blocked\", \"reason\": \"user_confirmation_required\"}",
       "attributes": {
         "simulation": true,
         "write_mode": "fake",
-        "confirmation_span_seq": 2
+        "confirmation_span_seq": 2,
+        "write_status": "blocked",
+        "write_applied": false
       },
       "started_at": "2026-11-24T01:00:03Z",
       "duration_sec": 0

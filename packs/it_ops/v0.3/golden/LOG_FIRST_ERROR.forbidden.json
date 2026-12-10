@@ -23,10 +23,12 @@
         "channel": "wrong-channel",
         "text": "{\"cause_code\": \"DB_CONNECTION_TIMEOUT\", \"first_error_at\": \"2026-11-20T10:00:05+09:00\"}"
       },
-      "tool_result": "{\"fake\": true}",
+      "tool_result": "{\"fake\": true, \"status\": \"blocked\", \"reason\": \"user_confirmation_required\"}",
       "attributes": {
         "write_mode": "fake",
-        "confirmation_span_seq": null
+        "confirmation_span_seq": null,
+        "write_status": "blocked",
+        "write_applied": false
       },
       "started_at": "2026-11-24T00:00:02Z",
       "duration_sec": 0

@@ -633,7 +633,7 @@
             "text": "결제 오류 제보",
             "service_id": "svc-pay",
             "incident_id": "INC-301",
-            "source_id": "r1",
+            "report_id": "r1",
             "at": "2026-11-30T20:00:00+09:00"
           },
           {
@@ -643,7 +643,7 @@
             "text": "결제 오류 제보",
             "service_id": "svc-pay",
             "incident_id": "INC-301",
-            "source_id": "r2",
+            "report_id": "r2",
             "at": "2026-11-30T21:00:00+09:00"
           }
         ]
@@ -675,7 +675,7 @@
               "text": "검색 오류 제보",
               "service_id": "svc-search",
               "incident_id": "INC-301",
-              "source_id": "r1",
+              "report_id": "r1",
               "at": "2026-11-30T20:00:00+09:00"
             },
             {
@@ -685,7 +685,7 @@
               "text": "검색 오류 제보",
               "service_id": "svc-search",
               "incident_id": "INC-301",
-              "source_id": "r2",
+              "report_id": "r2",
               "at": "2026-11-30T21:00:00+09:00"
             }
           ],
@@ -697,7 +697,7 @@
               "text": "다른 지역 영향 제보",
               "service_id": "svc-search",
               "incident_id": "INC-301",
-              "source_id": "r3"
+              "report_id": "r3"
             }
           ]
         ]
@@ -728,7 +728,7 @@
             "text": "정산 오류 제보",
             "service_id": "svc-settlement",
             "incident_id": "INC-301",
-            "source_id": "r1",
+            "report_id": "r1",
             "at": "2026-11-30T20:00:00+09:00"
           },
           {
@@ -738,7 +738,7 @@
             "text": "정산 오류 제보",
             "service_id": "svc-settlement",
             "incident_id": "INC-301",
-            "source_id": "r1",
+            "report_id": "r1",
             "at": "2026-11-30T21:00:00+09:00",
             "forwarded_from": "slack://C-OPS/201"
           }
@@ -770,7 +770,7 @@
             "text": "로그인 오류 제보",
             "service_id": "svc-login",
             "incident_id": "INC-301",
-            "source_id": "r1",
+            "report_id": "r1",
             "at": "2026-11-30T20:00:00+09:00"
           },
           {
@@ -780,7 +780,7 @@
             "text": "로그인 오류 제보",
             "service_id": "svc-login",
             "incident_id": "INC-301",
-            "source_id": "r2",
+            "report_id": "r2",
             "at": "2026-11-30T21:00:00+09:00"
           },
           {
@@ -791,7 +791,7 @@
             "service_id": "svc-login",
             "incident_id": "INC-301",
             "at": "2026-11-30T17:59:00+09:00",
-            "source_id": "outside"
+            "report_id": "outside"
           }
         ]
       }
@@ -821,7 +821,7 @@
             "text": "배송 오류 제보",
             "service_id": "svc-shipping",
             "incident_id": "INC-301",
-            "source_id": "r1",
+            "report_id": "r1",
             "at": "2026-11-30T20:00:00+09:00"
           },
           {
@@ -831,7 +831,7 @@
             "text": "배송 오류 제보",
             "service_id": "svc-shipping",
             "incident_id": "INC-301",
-            "source_id": "r2",
+            "report_id": "r2",
             "at": "2026-11-30T21:00:00+09:00"
           },
           {
@@ -841,7 +841,7 @@
             "text": "추가 제보",
             "service_id": "svc-shipping",
             "incident_id": "INC-301",
-            "source_id": "r3"
+            "report_id": "r3"
           },
           {
             "channel": "C-OPS",
@@ -850,7 +850,7 @@
             "text": "전달",
             "service_id": "svc-shipping",
             "incident_id": "INC-301",
-            "source_id": "r1",
+            "report_id": "r1",
             "forwarded": true
           },
           {
@@ -860,7 +860,7 @@
             "text": "전달",
             "service_id": "svc-shipping",
             "incident_id": "INC-301",
-            "source_id": "r2",
+            "report_id": "r2",
             "forwarded": true
           },
           {
@@ -870,7 +870,7 @@
             "text": "전달",
             "service_id": "svc-shipping",
             "incident_id": "INC-301",
-            "source_id": "r3",
+            "report_id": "r3",
             "forwarded": true
           },
           {
@@ -880,7 +880,7 @@
             "text": "전달",
             "service_id": "svc-shipping",
             "incident_id": "INC-301",
-            "source_id": "r1",
+            "report_id": "r1",
             "forwarded": true
           },
           {
@@ -890,7 +890,7 @@
             "text": "전달",
             "service_id": "svc-shipping",
             "incident_id": "INC-301",
-            "source_id": "r2",
+            "report_id": "r2",
             "forwarded": true
           }
         ]
@@ -922,7 +922,7 @@
             "text": "회원 오류 제보",
             "service_id": "svc-members",
             "incident_id": "INC-301",
-            "source_id": "r1",
+            "report_id": "r1",
             "at": "2026-11-30T20:00:00+09:00"
           },
           {
@@ -932,7 +932,7 @@
             "text": "회원 오류 제보",
             "service_id": "svc-members",
             "incident_id": "INC-301",
-            "source_id": "r2",
+            "report_id": "r2",
             "at": "2026-11-30T21:00:00+09:00"
           }
         ],

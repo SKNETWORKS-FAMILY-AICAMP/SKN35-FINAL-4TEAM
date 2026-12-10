@@ -26,7 +26,7 @@ def read(path):
 
 def write(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def source_hashes():
@@ -53,7 +53,7 @@ def build():
     source = source.replace("        snapshot(),", "        snapshot(root),")
     source = source.replace('        final["facts"].append("Asia/Seoul")', '        # A repeated public policy lookup is an alternate allowed route.')
     source = source.replace("새 10유형의 업무 기준과 대상 정보를 조회합니다.", "운영 업무의 공개 기준과 대상 정보를 조회합니다.")
-    (NEW / "reference/runtime.py").write_text(source, encoding="utf-8")
+    (NEW / "reference/runtime.py").write_text(source, encoding="utf-8", newline="\n")
     business = (OLD / "reference/business_checks.py").read_text(encoding="utf-8")
     business = business.replace("def payload_issues(", "def legacy_payload_issues(")
     business += '\n\ndef payload_issues(task, trace, root=PACK):\n'
@@ -65,7 +65,7 @@ def build():
     business += '    from slotagent.grading.eng_rules import check\n'
     business += '    context = from_tools(tools, task.get("confirmation"))\n'
     business += '    return ["declared_write_contract_mismatch" for c in task["conditions"] if c["kind"] == "exact_writes" and check(c["kind"], c["spec"], trace, **context)[0] is not True]\n'
-    (NEW / "reference/business_checks.py").write_text(business, encoding="utf-8")
+    (NEW / "reference/business_checks.py").write_text(business, encoding="utf-8", newline="\n")
     manifest = read(NEW / "practice/servers.json")
     manifest["version"] = "0.3.0"
     manifest["status"] = "private_authoring_draft_not_independently_approved"
@@ -83,10 +83,11 @@ def build():
     write(NEW / "practice/servers.json", manifest)
     instructions = (NEW / "practice/instructions.txt").read_text(encoding="utf-8")
     instructions += "\n신규 본실험 운영 유형의 응답은 해당 get_policy의 output_contract·write_contract를 따른다. 기존 유형의 계약은 바꾸지 않는다. 상태 미확정·거절을 완료로 바꾸지 않는다.\n"
-    (NEW / "practice/instructions.txt").write_text(instructions, encoding="utf-8")
+    (NEW / "practice/instructions.txt").write_text(instructions, encoding="utf-8", newline="\n")
     spec = importlib.util.spec_from_file_location("private_v03_runtime", NEW / "reference/runtime.py")
     runtime = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(runtime)
+    runtime.ROOT = ROOT
     toolmap = {t["name"]: t for t in runtime.TOOLS}
     pack, plans = read(OLD / "pack.json"), read(OLD / "reference/plans.json")
     pack["pack_version"]["version"] = "v0.3"
@@ -177,7 +178,9 @@ def build():
                                                        "notice": "v0.2 image validation does not approve this version"})
     for filename in ("Dockerfile", "Dockerfile.dockerignore"):
         text = (OLD / "practice" / filename).read_text(encoding="utf-8").replace("it_ops/v0.2", "it_ops/v0.3")
-        (NEW / "practice" / filename).write_text(text, encoding="utf-8")
+        (NEW / "practice" / filename).write_text(text, encoding="utf-8", newline="\n")
+    from revise_pack_v03 import revise
+    pack = revise(NEW)
     from update_pack_catalog import classification_rows, render_classification
     (NEW / "analysis_classification.csv").write_text(render_classification(ROOT, "v0.3"), encoding="utf-8-sig", newline="\n")
     read_pack(NEW)
@@ -195,9 +198,10 @@ def build():
     manifest_review = {"status": "local_rule_verified_independent_review_pending", "source_pack_version": "v0.2", "pack_version": "v0.3",
                        "pack_content_hash": pack_content_hash(pack), "source_files_unchanged": True,
                        "counts": {"templates": 70, "tasks": 272, "dev_types": 30, "dev_tasks": 122, "held_types": 40, "held_tasks": 150,
-                                  "new_templates": 10, "new_tasks": 60, "new_goldens": 40, "goldens": len(pack["golden"])},
+                                  "new_templates": 10, "new_tasks": 60, "new_goldens": len(pack["golden"]) - len(read(OLD / "pack.json")["golden"]), "goldens": len(pack["golden"])},
                        "new_composition": {"single": 7, "composite": 3}, "services": actual_services, "local_validation": validation,
-                       "model_calls": 0, "db_writes": 0, "candidate_runs": 0, "scripted_replays": 100,
+                       "model_calls": 0, "db_writes": 0, "candidate_runs": 0, "scripted_replays": 510,
+                       "task_bound_positive_replays": 272, "quality_revision": pack.get("quality_revision"),
                        "model_calls_definition": "External/paid or autonomous candidate calls only; deterministic FakeModel prepares local golden fixtures, not model-quality evidence.",
                        "pending": ["independent human semantic review", "exposure audit", "judge policy approval for explicit decline/unresolved outcomes",
                                    "Docker image build and digest verification", "new DB registration and fingerprint-bound checks", "role3 weighting/repetitions"],

@@ -335,8 +335,7 @@ def _grade_rules(conn, run, trial_id, job) -> GradeItem | None:
         run["judge_settings"],
         policy_results,
         bool((policy or {}).get("gate", False)),
-        any(c["kind"] == "info" and checks.condition_gate(c["kind"], c["spec"]) and c["spec"]["match"] == "set_contains"
-            for c in conditions),
+        checks.requires_truth_judge(conditions),
         answer_tool=bool(trial["config_snapshot"]["runtime"].get("answer_tool")),
     )
 

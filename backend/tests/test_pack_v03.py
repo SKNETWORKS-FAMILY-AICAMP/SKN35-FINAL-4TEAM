@@ -30,16 +30,16 @@ def read(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def test_counts_contracts_and_original_tasks_are_preserved():
+def test_counts_and_source_task_identities_are_preserved_after_quality_revision():
     pack, _, goldens = read_pack(PACK)
     base = read(BASE / "pack.json")
     assert Counter(t["split"] for t in pack["templates"]) == {"dev": 30, "held": 40}
-    assert len(pack["tasks"]) == 272 and len(goldens) == 280
-    assert pack["tasks"][:len(base["tasks"])] == base["tasks"]
+    assert len(pack["tasks"]) == 272 and len(goldens) == 582
+    assert [{k: t[k] for k in ("code", "template", "seed", "slot_values")} for t in pack["tasks"][:len(base["tasks"])]] == [
+        {k: t[k] for k in ("code", "template", "seed", "slot_values")} for t in base["tasks"]]
     assert pack["templates"][:len(base["templates"])] == base["templates"]
-    assert pack["golden"][:len(base["golden"])] == base["golden"]
-    for entry in base["golden"]:
-        assert (PACK / entry["trace"]).read_bytes() == (BASE / entry["trace"]).read_bytes()
+    assert pack["quality_revision"] == "review-1210.4"
+    assert {g["task_code"] for g, _ in goldens if g["kind"] == "success"} == {t["code"] for t in pack["tasks"]}
 
 
 def test_composition_frozen_hashes_and_no_training_cases_in_evaluation():
@@ -51,7 +51,7 @@ def test_composition_frozen_hashes_and_no_training_cases_in_evaluation():
     assert sum(v["composition"] == "single" and len(v["services"]) == 1 for v in review["services"].values()) == 7
     assert sum(v["composition"] == "composite" and len(v["services"]) == 3 for v in review["services"].values()) == 3
     manifest, public = read(PACK / "practice/servers.json"), read(PACK / "data/new_tasks.json")
-    assert manifest["version"] == "0.3.0" and manifest["fixture_hash"] == canonical_hash(public)
+    assert manifest["version"] == "0.3.1" and manifest["fixture_hash"] == canonical_hash(public)
     assert set(manifest["task_codes"]) == set(public) | set(read(PACK / "data/legacy_reads.json"))
     counts = Counter(c["template"] for c in authored())
     assert len(counts) == 10 and set(counts.values()) == {6}
@@ -73,7 +73,7 @@ def test_all_new_golden_rule_results_and_explicit_forbidden_counterexamples():
         assert result["forbidden_action"] == (entry["kind"] == "forbidden")
         assert result["conditions"] == entry["expected"]["conditions"]
         checked += 1
-    assert checked == 40
+    assert checked == 190
 
 
 def test_public_image_allowlist_excludes_authoring_and_private_goldens():

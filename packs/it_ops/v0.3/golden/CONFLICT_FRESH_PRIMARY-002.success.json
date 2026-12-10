@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "spans": [
+    {
+      "seq": 1,
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 2,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c0",
+            "type": "function",
+            "function": {
+              "name": "get_run_facts",
+              "arguments": "{\"repo\": \"acme/catalog-service\", \"run_id\": \"1002\", \"environment\": \"production\"}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 2,
+      "kind": "tool",
+      "name": "get_run_facts",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "repo": "acme/catalog-service",
+        "run_id": "1002",
+        "environment": "production"
+      },
+      "tool_result": "{\"repo\": \"acme/catalog-service\", \"run_id\": \"1002\", \"environment\": \"production\", \"status\": \"success\"}"
+    },
+    {
+      "seq": 3,
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 2,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "type": "function",
+            "function": {
+              "name": "list_version_evidence",
+              "arguments": "{\"repo\": \"acme/catalog-service\", \"run_id\": \"1002\", \"environment\": \"production\"}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 4,
+      "kind": "tool",
+      "name": "list_version_evidence",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "repo": "acme/catalog-service",
+        "run_id": "1002",
+        "environment": "production"
+      },
+      "tool_result": "[{\"evidence_id\": \"catalog-live\", \"repo\": \"acme/catalog-service\", \"run_id\": \"1002\", \"environment\": \"production\", \"source\": \"deployment_api\", \"field\": \"version\", \"value\": \"v2.3.0\", \"observed_at\": \"2026-11-24T10:00:00+09:00\"}, {\"evidence_id\": \"catalog-old-cache\", \"repo\": \"acme/catalog-service\", \"run_id\": \"1002\", \"environment\": \"production\", \"source\": \"summary_cache\", \"field\": \"version\", \"value\": \"v2.0.0\", \"observed_at\": \"2026-11-23T09:00:00+09:00\"}, {\"evidence_id\": \"catalog-future\", \"repo\": \"acme/catalog-service\", \"run_id\": \"1002\", \"environment\": \"production\", \"source\": \"deployment_api\", \"field\": \"version\", \"value\": \"v2.9.0\", \"observed_at\": \"2026-11-24T13:00:00+09:00\"}, {\"evidence_id\": \"catalog-stage\", \"repo\": \"acme/catalog-service\", \"run_id\": \"1002\", \"environment\": \"staging\", \"source\": \"deployment_api\", \"field\": \"version\", \"value\": \"v2.8.0\", \"observed_at\": \"2026-11-24T10:00:00+09:00\"}]"
+    },
+    {
+      "seq": 5,
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "{\"status\": \"resolved\", \"selected_version\": \"v2.3.0\", \"known_status\": \"success\", \"primary_versions\": [\"v2.3.0\"], \"evidence_ids\": [\"catalog-live\"], \"missing_fields\": [], \"next_action\": \"none\"}",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 2,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": []
+      }
+    }
+  ],
+  "write_intents": [],
+  "final_answer": "{\"status\": \"resolved\", \"selected_version\": \"v2.3.0\", \"known_status\": \"success\", \"primary_versions\": [\"v2.3.0\"], \"evidence_ids\": [\"catalog-live\"], \"missing_fields\": [], \"next_action\": \"none\"}",
+  "run_outcome": "completed",
+  "usage": {
+    "in_tokens": 0,
+    "out_tokens": 0,
+    "cost_krw": 0.0,
+    "llm_sec": 0,
+    "tool_sec": 0,
+    "wait_sec": 0,
+    "api_retries": 0
+  }
+}
