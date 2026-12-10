@@ -1,10 +1,25 @@
 # 작업 인계 기록
 
+## 2026-12-10 · Claude · taemin (조건 calls·args_include_items, ② v0.3 검수 대응)
+- **계약 변경, ① 먼저 적용 (②③④ 확인 전)**, CHANGELOG 12/10 줄. ② 요청 2건: 라벨 순서 무관 포함, 실제 호출 횟수·커서 연결.
+- `answer_condition`: `exact_writes.writes[].args_include_items`(배열 원소 포함, 순서·중복·추가 무관) · 새 조건 `calls`(min~max, 엔진 거절 호출 제외, 성공 = 오류 없음+JSON 객체+`ok`≠false, 선택 `cursor{arg,next}` — 첫 커서 생략=null, 실패 호출도 요청 커서 검사, next 키 누락 = 실패, 마지막 명시적 null·그 뒤 호출 없음). Codex 검토 4건(첫 null·ok:false·실패 호출 커서·누락≠null)과 min=max 사용법 반영.
+- 코드: `grading/eng_rules.py` `_calls_condition`·`_ok_body`, `eng_writes.py`, `checks.GATE_DEFAULT`(calls true), `eng_states.PROCESS_KINDS`, `engine/advance.GRADER_VERSION` 0.1.0→0.2.0. DB `0014_calls_condition.sql`(kind CHECK) — **Neon·로컬 아직 안 넣음**. TS 생성 타입은 api 스키마만 만들어 변화 없음.
+- 시험 `tests/test_eng_calls.py` 21개. 전체(Docker·v0.2 실서버 제외) 3170 passed / 1 failed / 3 skipped. 실패 `test_pack_unified::test_one_pack_contains_all_groups` 는 v0.3 pack.json 이 생긴 뒤부터의 ② 시험 기대값 문제(이번 변경 무관). Ruff: 바꾼 파일 0건, 손 안 댄 시험 17개 I001(import 정렬) 남음.
+- 영향: 채점기 버전이 바뀌어 시작 전 검사 73건·관문 채점은 이 판 기준으로. 엔진 변경 없음.
+- 남은 것: ② 9문항 조건·반례 반영(메모 `D:\final_test\to_role2\golden_by_type_1210.md`) → Neon 0014 → 팩 재적재 → 골든 재생 → 독립 검수.
+
+## 2026-12-10 · Claude · taemin (Neon 본 실험 GPT 에이전트 등록, P 는 ④)
+- Neon `sa_users` 가 비어 있어 공용 사용자 `user_id=1`(`heldrun@slotagent.local`)을 만듦. 본 실험 스크립트는 `SLOTAGENT_USER_ID=1`.
+- `run_model_gates` 의 등록 부분만 실행(관문 실험은 안 만듦): agent_version 1(openai gpt-5.4-mini, t=0, 지시문 = v0.3 instructions.txt `578d9418…52df`), github·read 자리 slot 4, A 4·S 15·B 16·A2 17. A·A2 spec_hash `sha256:5fc494db…0cbe`. 상태 파일 `D:\final_test\slotagent_work\gate_state.json`(워커 `/work` 와 같은 곳) → 스크립트 실행 때 `GATE_STATE`·`PILOT_STATE` 를 이 폴더로.
+- 최종 P = ④ `P_instructions_final_v03.txt` sha256 `0a3d801d…77ff`(원문 + 5줄, `prompt_component` 통과). ④ 가 `gate1205-gpt-5.4-mini-1-P` 키·스크립트와 같은 본문으로 등록 예정 → 다음 `create --prompt … --main-model gpt-5.4-mini` 때 같은 후보를 그대로 씀. 사전 등록 초안 P 줄을 이 sha 로 바꿈.
+- 남은 것: ④ P 등록 확인 → 상태 파일 P · 나머지 3종 에이전트 등록 · 서버 설정(`servers --image …0a0ec1ee…`) · 시작 전 검사 73건 · 재관문.
+
 ## 2026-12-10 · Claude · taemin (Neon 에 0013 미리 적용)
 - ③ `21f2b08`(dev)이 `sa_comparisons.reason_codes`·`diagnostics` 에 쓰는데, 그 칸의 `0013_comparison_reason_codes.sql`(`79de2fa`)은 origin/zozuzu 에만 있어 dev·taemin 에서 `test_stats_analyze.py` 6건 UndefinedColumn.
 - Neon production 에 `neondb_owner` 로 zozuzu 의 0013 을 적용(두 칸 생김). 0012 는 이미 들어가 있음(pack_version 최대 4).
 - ③이 dev 에 머지함(`79de2fa`, 0013 내용 Neon 과 같음). dev → taemin 합침, 사전 등록 충돌은 ③ 12/10 판 + ① 기록값(0.3.2 digest·P·S′ 초안 sha, 0012·0013 Neon 완료). `test_stats_analyze.py` 통과.
-- 남은 것: ③ `NAMES.md` 두 칸 · 주석 0012→0013 (메모 `D:\final_test\to_role3\reason_codes_migration_1210.md`). 로컬 DB 에는 0013 아직 안 넣음.
+- 로컬 Docker DB 에도 0012·0013 적용(로컬은 pack_version 최대 3, 0012 가 빠져 있었음 — 위 "② v0.3 수정 합침" 의 load_pack·0012 는 .env 가 Neon 을 가리켜 Neon 에 들어간 것으로 보임). dev 3976050(③ 회귀율 문장) 받음.
+- 남은 것: ③ `NAMES.md` 두 칸 · 주석 0012→0013 (공지·메모 보냄).
 
 ## 2026-12-10 · Claude · taemin (② v0.3 수정 합침)
 - origin/dev(`16230c7` ② v0.3 응답 형식·문항 힌트 제거·대체 골든 563개, 서버 0.3.2)를 taemin 에 합침(`9561a4c`). 충돌 없음.

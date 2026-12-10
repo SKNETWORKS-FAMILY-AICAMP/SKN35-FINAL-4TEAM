@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://slotagent.local/schemas/answer_condition.schema.json",
   "title": "정답 조건 (answer_conditions.spec)",
-  "description": "쓰는 역할 ② · 읽는 역할 ①(규칙 채점). answer_conditions.kind 칸에 따라 $defs 중 하나로 검사함 (validate('answer_condition', spec, part=kind)). 어떤 도구로 얻었는지는 따지지 않음. 성공 = gate 가 true 인 조건이 모두 통과. gate 를 비우면 kind 별 기본값: info·order·end_state·exact_writes = true, link·uses = false (근거·진단용). forbidden 은 gate 칸이 없고 항상 true (관문). 기본값 풀이는 common.checks.condition_gate() 한 곳에서만",
+  "description": "쓰는 역할 ② · 읽는 역할 ①(규칙 채점). answer_conditions.kind 칸에 따라 $defs 중 하나로 검사함 (validate('answer_condition', spec, part=kind)). 어떤 도구로 얻었는지는 따지지 않음. 성공 = gate 가 true 인 조건이 모두 통과. gate 를 비우면 kind 별 기본값: info·order·end_state·exact_writes·calls = true, link·uses = false (근거·진단용). forbidden 은 gate 칸이 없고 항상 true (관문). 기본값 풀이는 common.checks.condition_gate() 한 곳에서만",
   "$defs": {
     "match": {
       "description": "값 비교 방법. 18시 20분 = 18:20 같은 표기 차이는 normalize 가 맞춤. set_contains = expected(배열)의 모든 원소가 최종 답 배열에 있음, 순서·중복·추가 값 무관, 원소는 정확히 비교(부분 문자열·동의어 추정 안 함). 추가 값이 맞는지는 판정기(grounded·result_class)가 따로 봄 — 판정기 없이는 성공으로 확정하지 않음(GradeItem.requires_truth_judge)",
@@ -265,6 +265,58 @@
         }
       }
     },
+    "calls": {
+      "description": "실제 호출 기록 — call 에 맞는 실행된 호출(엔진이 실행 전에 거절한 agent_invalid_tool_call 은 뺌) 수가 min~max. 성공 도달·재시도 소진까지 요구하면 고정 응답 기준 min=max=필요 횟수로 적음. 응답 성공 = span 오류 없음 + 결과가 JSON 객체 + ok 가 false 아님 (isError=false 인 ok:false 업무 오류는 실패). cursor 가 있으면: 기대 커서는 처음 null(인자 생략 = null), 모든 호출(실패 포함)의 요청 커서가 기대 커서와 같아야 함, 성공 응답은 next 키가 꼭 있어야 하고(없으면 실패) 그 값이 다음 기대 커서, 실패 응답은 기대 커서 유지(같은 커서 재시도만 허용), 마지막 성공 응답의 next 가 명시적 null 이어야 하고 그 뒤 호출이 없어야 통과. gate 기본 true",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "call",
+        "min",
+        "max"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "gate": {
+          "description": "성공 판정에 쓰는지. 비우면 true",
+          "type": "boolean"
+        },
+        "call": {
+          "$ref": "#/$defs/call_match"
+        },
+        "min": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cursor": {
+          "description": "페이지 커서 연결 (선택)",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "arg",
+            "next"
+          ],
+          "properties": {
+            "arg": {
+              "description": "요청의 커서 인자 이름",
+              "type": "string",
+              "minLength": 1
+            },
+            "next": {
+              "description": "응답 최상위 객체의 다음 커서 키",
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
     "end_state": {
       "description": "끝난 상태 — 가짜 쓰기 기록(write_intents)이 이래야 함",
       "type": "object",
@@ -343,6 +395,16 @@
               "args_include": {
                 "description": "인자 이름까지 같아야 하는 내용 (선택). 후보마다 인자 이름이 다르면 쓰지 않음",
                 "type": "object"
+              },
+              "args_include_items": {
+                "description": "배열 인자에 반드시 있어야 할 원소 (선택). 순서·중복·추가 원소 무관, 원소는 정확히 비교. 예: {\"labels\": [\"bug\", \"p1\"]}",
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
               },
               "args_contain_tokens": {
                 "description": "자유 문장 인자에 반드시 포함할 관측 사실 토큰. 단어/식별자 경계로 비교하며 추가 주장의 진위는 grounded/result_class 판정이 필요함",

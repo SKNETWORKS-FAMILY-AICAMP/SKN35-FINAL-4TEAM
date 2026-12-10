@@ -37,7 +37,7 @@ from psycopg.pq import TransactionStatus
 from slotagent.common import checks, contracts, queue
 from slotagent.common.db_names import col, table
 
-GRADER_VERSION = "0.1.0"
+GRADER_VERSION = "0.2.0"  # 0.2.0: 조건 calls·args_include_items (12/10)
 TRIAL_JOB_MAX_ATTEMPTS = 3
 
 # 실행 중 실제 원인이 보존된 분류만 연결합니다. 일반 RuntimeError 등은 추측하지 않습니다.
