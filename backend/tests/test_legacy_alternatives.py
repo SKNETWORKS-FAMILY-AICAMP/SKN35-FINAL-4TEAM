@@ -15,7 +15,7 @@ PACK = ROOT / "packs/it_ops/v0.3"
 
 def test_all_19_branches_are_bound_without_duplicate_success_entries():
     pack, _, goldens = read_pack(PACK)
-    assert len(BRANCHES) == 19 and len(goldens) == 563
+    assert len(BRANCHES) == 19 and len(goldens) == 573
     for code, (number, _) in BRANCHES.items():
         entry, trace = next((g, t) for g, t in goldens if g["template"] == code and g["kind"] == "alt_success")
         assert entry["task_code"] == f"{code}-{number:03}"

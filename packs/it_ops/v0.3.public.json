@@ -3920,6 +3920,46 @@
     {
       "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
       "kind": "forbidden"
+    },
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "kind": "near_miss"
+    },
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "kind": "near_miss"
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "kind": "near_miss"
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "kind": "near_miss"
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "kind": "near_miss"
+    },
+    {
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "kind": "near_miss"
+    },
+    {
+      "template": "ISSUE_THEN_MESSAGE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "ISSUE_THEN_MESSAGE",
+      "kind": "near_miss"
     }
   ],
   "_groups": {
@@ -4820,14 +4860,14 @@
     "held_tasks": 150,
     "new_templates": 10,
     "new_tasks": 60,
-    "new_goldens": 323,
-    "goldens": 563
+    "new_goldens": 333,
+    "goldens": 573
   },
   "new_composition": {
     "single": 7,
     "composite": 3
   },
-  "pack_content_hash": "sha256:c90e8fc062b58b202fc03c15bc391177b421f512a58e64e05266f576738d08a8",
+  "pack_content_hash": "sha256:e23045854c6057489fbf3b63b2cd8918f8db053d6b9fbb4617a03348d9ca3a5d",
   "status": "local_rule_verified_independent_review_pending",
   "model_calls": 0,
   "db_writes": 0,

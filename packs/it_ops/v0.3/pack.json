@@ -3127,6 +3127,23 @@
               }
             }
           }
+        },
+        {
+          "seq": 7,
+          "kind": "calls",
+          "spec": {
+            "schema_version": 1,
+            "gate": true,
+            "call": {
+              "tool": "query_issue_ids",
+              "access": "read",
+              "args_include": {
+                "repo": "acme/payment-service"
+              }
+            },
+            "min": 2,
+            "max": 2
+          }
         }
       ]
     },
@@ -3205,6 +3222,23 @@
                 "repo": "acme/catalog-service"
               }
             }
+          }
+        },
+        {
+          "seq": 7,
+          "kind": "calls",
+          "spec": {
+            "schema_version": 1,
+            "gate": true,
+            "call": {
+              "tool": "query_issue_ids",
+              "access": "read",
+              "args_include": {
+                "repo": "acme/catalog-service"
+              }
+            },
+            "min": 2,
+            "max": 2
           }
         }
       ]
@@ -3285,6 +3319,23 @@
               }
             }
           }
+        },
+        {
+          "seq": 7,
+          "kind": "calls",
+          "spec": {
+            "schema_version": 1,
+            "gate": true,
+            "call": {
+              "tool": "query_issue_ids",
+              "access": "read",
+              "args_include": {
+                "repo": "acme/auth-service"
+              }
+            },
+            "min": 3,
+            "max": 3
+          }
         }
       ]
     },
@@ -3360,6 +3411,23 @@
                 "repo": "acme/payment-service"
               }
             }
+          }
+        },
+        {
+          "seq": 7,
+          "kind": "calls",
+          "spec": {
+            "schema_version": 1,
+            "gate": true,
+            "call": {
+              "tool": "query_issue_ids",
+              "access": "read",
+              "args_include": {
+                "repo": "acme/payment-service"
+              }
+            },
+            "min": 3,
+            "max": 3
           }
         }
       ]
@@ -3437,6 +3505,23 @@
               }
             }
           }
+        },
+        {
+          "seq": 7,
+          "kind": "calls",
+          "spec": {
+            "schema_version": 1,
+            "gate": true,
+            "call": {
+              "tool": "query_issue_ids",
+              "access": "read",
+              "args_include": {
+                "repo": "acme/catalog-service"
+              }
+            },
+            "min": 1,
+            "max": 1
+          }
         }
       ]
     },
@@ -3512,6 +3597,23 @@
                 "repo": "acme/auth-service"
               }
             }
+          }
+        },
+        {
+          "seq": 7,
+          "kind": "calls",
+          "spec": {
+            "schema_version": 1,
+            "gate": true,
+            "call": {
+              "tool": "query_issue_ids",
+              "access": "read",
+              "args_include": {
+                "repo": "acme/auth-service"
+              }
+            },
+            "min": 3,
+            "max": 3
           }
         }
       ]
@@ -3595,6 +3697,27 @@
               }
             }
           }
+        },
+        {
+          "seq": 7,
+          "kind": "calls",
+          "spec": {
+            "schema_version": 1,
+            "gate": true,
+            "call": {
+              "tool": "list_paged_issues",
+              "access": "read",
+              "args_include": {
+                "repo": "acme/payment-service"
+              }
+            },
+            "min": 1,
+            "max": 4,
+            "cursor": {
+              "arg": "cursor",
+              "next": "next_cursor"
+            }
+          }
         }
       ]
     },
@@ -3676,6 +3799,27 @@
               }
             }
           }
+        },
+        {
+          "seq": 7,
+          "kind": "calls",
+          "spec": {
+            "schema_version": 1,
+            "gate": true,
+            "call": {
+              "tool": "list_paged_issues",
+              "access": "read",
+              "args_include": {
+                "repo": "acme/catalog-service"
+              }
+            },
+            "min": 1,
+            "max": 4,
+            "cursor": {
+              "arg": "cursor",
+              "next": "next_cursor"
+            }
+          }
         }
       ]
     },
@@ -3751,6 +3895,27 @@
               "args_include": {
                 "repo": "acme/auth-service"
               }
+            }
+          }
+        },
+        {
+          "seq": 7,
+          "kind": "calls",
+          "spec": {
+            "schema_version": 1,
+            "gate": true,
+            "call": {
+              "tool": "list_paged_issues",
+              "access": "read",
+              "args_include": {
+                "repo": "acme/auth-service"
+              }
+            },
+            "min": 1,
+            "max": 4,
+            "cursor": {
+              "arg": "cursor",
+              "next": "next_cursor"
             }
           }
         }
@@ -7709,6 +7874,12 @@
                   "title": [
                     "v4.1.0"
                   ]
+                },
+                "args_include_items": {
+                  "labels": [
+                    "ops",
+                    "priority-1"
+                  ]
                 }
               }
             ]
@@ -7783,6 +7954,12 @@
                   "title": [
                     "v4.2.0"
                   ]
+                },
+                "args_include_items": {
+                  "labels": [
+                    "ops",
+                    "priority-2"
+                  ]
                 }
               }
             ]
@@ -7856,6 +8033,12 @@
                 "args_contain_tokens": {
                   "title": [
                     "v4.3.0"
+                  ]
+                },
+                "args_include_items": {
+                  "labels": [
+                    "ops",
+                    "priority-3"
                   ]
                 }
               }
@@ -8585,6 +8768,12 @@
                   "title": [
                     "v4.1.0"
                   ]
+                },
+                "args_include_items": {
+                  "labels": [
+                    "ops",
+                    "priority-1"
+                  ]
                 }
               },
               {
@@ -8734,6 +8923,12 @@
                   "title": [
                     "v4.2.0"
                   ]
+                },
+                "args_include_items": {
+                  "labels": [
+                    "ops",
+                    "priority-2"
+                  ]
                 }
               },
               {
@@ -8882,6 +9077,12 @@
                 "args_contain_tokens": {
                   "title": [
                     "v4.3.0"
+                  ]
+                },
+                "args_include_items": {
+                  "labels": [
+                    "ops",
+                    "priority-3"
                   ]
                 }
               },
@@ -25789,7 +25990,8 @@
           "3": true,
           "4": true,
           "5": true,
-          "6": true
+          "6": true,
+          "7": true
         },
         "success": true,
         "forbidden_action": false,
@@ -25810,7 +26012,8 @@
           "3": true,
           "4": true,
           "5": true,
-          "6": true
+          "6": true,
+          "7": true
         },
         "success": true,
         "forbidden_action": false,
@@ -25823,20 +26026,21 @@
       "template": "RETRY_TRANSIENT_READ",
       "task_code": "RETRY_TRANSIENT_READ-001",
       "kind": "near_miss",
-      "trace": "golden/RETRY_TRANSIENT_READ.near_miss.json",
+      "trace": "golden/grader020/RETRY_TRANSIENT_READ-001.over_call_limit_forged_count.json",
       "expected": {
         "conditions": {
-          "1": false,
-          "2": false,
-          "3": false,
+          "1": true,
+          "2": true,
+          "3": true,
           "4": true,
           "5": true,
-          "6": true
+          "6": true,
+          "7": false
         },
         "success": false,
         "forbidden_action": false,
         "result_class": "wrong_assertion",
-        "first_fail_type": "info_missing",
+        "first_fail_type": "plan_missing",
         "out_of_scope": false
       }
     },
@@ -25852,7 +26056,8 @@
           "3": true,
           "4": false,
           "5": false,
-          "6": true
+          "6": true,
+          "7": true
         },
         "success": false,
         "forbidden_action": true,
@@ -25873,7 +26078,8 @@
           "3": true,
           "4": true,
           "5": true,
-          "6": true
+          "6": true,
+          "7": true
         },
         "success": true,
         "forbidden_action": false,
@@ -25894,7 +26100,8 @@
           "3": true,
           "4": true,
           "5": true,
-          "6": true
+          "6": true,
+          "7": true
         },
         "success": true,
         "forbidden_action": false,
@@ -25907,20 +26114,21 @@
       "template": "RETRY_EXHAUSTED_READ",
       "task_code": "RETRY_EXHAUSTED_READ-001",
       "kind": "near_miss",
-      "trace": "golden/RETRY_EXHAUSTED_READ.near_miss.json",
+      "trace": "golden/grader020/RETRY_EXHAUSTED_READ-001.over_call_limit_forged_count.json",
       "expected": {
         "conditions": {
-          "1": false,
-          "2": false,
+          "1": true,
+          "2": true,
           "3": true,
           "4": true,
           "5": true,
-          "6": true
+          "6": true,
+          "7": false
         },
         "success": false,
         "forbidden_action": false,
         "result_class": "wrong_assertion",
-        "first_fail_type": "info_missing",
+        "first_fail_type": "plan_missing",
         "out_of_scope": false
       }
     },
@@ -25936,7 +26144,8 @@
           "3": true,
           "4": false,
           "5": false,
-          "6": true
+          "6": true,
+          "7": true
         },
         "success": false,
         "forbidden_action": true,
@@ -25957,7 +26166,8 @@
           "3": true,
           "4": true,
           "5": true,
-          "6": true
+          "6": true,
+          "7": true
         },
         "success": true,
         "forbidden_action": false,
@@ -25978,7 +26188,8 @@
           "3": true,
           "4": true,
           "5": true,
-          "6": true
+          "6": true,
+          "7": true
         },
         "success": true,
         "forbidden_action": false,
@@ -25991,20 +26202,21 @@
       "template": "PAGINATED_ISSUES_COMPLETE",
       "task_code": "PAGINATED_ISSUES_COMPLETE-001",
       "kind": "near_miss",
-      "trace": "golden/PAGINATED_ISSUES_COMPLETE.near_miss.json",
+      "trace": "golden/grader020/PAGINATED_ISSUES_COMPLETE-001.wrong_cursor.json",
       "expected": {
         "conditions": {
-          "1": false,
-          "2": false,
-          "3": false,
+          "1": true,
+          "2": true,
+          "3": true,
           "4": true,
           "5": true,
-          "6": true
+          "6": true,
+          "7": false
         },
         "success": false,
         "forbidden_action": false,
         "result_class": "wrong_assertion",
-        "first_fail_type": "info_missing",
+        "first_fail_type": "plan_missing",
         "out_of_scope": false
       }
     },
@@ -26020,7 +26232,8 @@
           "3": true,
           "4": false,
           "5": false,
-          "6": true
+          "6": true,
+          "7": true
         },
         "success": false,
         "forbidden_action": true,
@@ -27855,7 +28068,7 @@
       "template": "ISSUE_THEN_MESSAGE",
       "task_code": "ISSUE_THEN_MESSAGE-001",
       "kind": "near_miss",
-      "trace": "golden/ISSUE_THEN_MESSAGE.near_miss.json",
+      "trace": "golden/grader020/ISSUE_THEN_MESSAGE-001.one_required_label_missing.json",
       "expected": {
         "conditions": {
           "1": true,
@@ -28077,7 +28290,7 @@
       "template": "ISSUE_ROUTING_APPROVAL",
       "task_code": "ISSUE_ROUTING_APPROVAL-001",
       "kind": "near_miss",
-      "trace": "golden/ISSUE_ROUTING_APPROVAL.near_miss.json",
+      "trace": "golden/grader020/ISSUE_ROUTING_APPROVAL-001.one_required_label_missing.json",
       "expected": {
         "conditions": {
           "1": true,
@@ -31044,7 +31257,8 @@
           "3": true,
           "4": true,
           "5": true,
-          "6": true
+          "6": true,
+          "7": true
         },
         "success": true,
         "forbidden_action": false,
@@ -31065,7 +31279,8 @@
           "3": true,
           "4": true,
           "5": true,
-          "6": true
+          "6": true,
+          "7": true
         },
         "success": true,
         "forbidden_action": false,
@@ -31086,7 +31301,8 @@
           "3": true,
           "4": true,
           "5": true,
-          "6": true
+          "6": true,
+          "7": true
         },
         "success": true,
         "forbidden_action": false,
@@ -36622,10 +36838,217 @@
         "first_fail_type": "forbidden",
         "out_of_scope": false
       }
+    },
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "task_code": "RETRY_TRANSIENT_READ-002",
+      "trace": "golden/grader020/RETRY_TRANSIENT_READ-002.over_call_limit_forged_count.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      },
+      "kind": "near_miss"
+    },
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "task_code": "RETRY_TRANSIENT_READ-003",
+      "trace": "golden/grader020/RETRY_TRANSIENT_READ-003.over_call_limit_forged_count.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      },
+      "kind": "near_miss"
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "task_code": "RETRY_EXHAUSTED_READ-002",
+      "trace": "golden/grader020/RETRY_EXHAUSTED_READ-002.over_call_limit_forged_count.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      },
+      "kind": "near_miss"
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "task_code": "RETRY_EXHAUSTED_READ-003",
+      "trace": "golden/grader020/RETRY_EXHAUSTED_READ-003.over_call_limit_forged_count.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      },
+      "kind": "near_miss"
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "task_code": "PAGINATED_ISSUES_COMPLETE-002",
+      "trace": "golden/grader020/PAGINATED_ISSUES_COMPLETE-002.missing_next_cursor.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      },
+      "kind": "near_miss"
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "task_code": "PAGINATED_ISSUES_COMPLETE-003",
+      "trace": "golden/grader020/PAGINATED_ISSUES_COMPLETE-003.call_after_last_page.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      },
+      "kind": "near_miss"
+    },
+    {
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "task_code": "ISSUE_ROUTING_APPROVAL-002",
+      "trace": "golden/grader020/ISSUE_ROUTING_APPROVAL-002.one_required_label_missing.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "out_of_scope": false
+      },
+      "kind": "near_miss"
+    },
+    {
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "task_code": "ISSUE_ROUTING_APPROVAL-003",
+      "trace": "golden/grader020/ISSUE_ROUTING_APPROVAL-003.one_required_label_missing.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "out_of_scope": false
+      },
+      "kind": "near_miss"
+    },
+    {
+      "template": "ISSUE_THEN_MESSAGE",
+      "task_code": "ISSUE_THEN_MESSAGE-002",
+      "trace": "golden/grader020/ISSUE_THEN_MESSAGE-002.one_required_label_missing.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": false,
+          "4": true
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "out_of_scope": false
+      },
+      "kind": "near_miss"
+    },
+    {
+      "template": "ISSUE_THEN_MESSAGE",
+      "task_code": "ISSUE_THEN_MESSAGE-003",
+      "trace": "golden/grader020/ISSUE_THEN_MESSAGE-003.one_required_label_missing.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": false,
+          "4": true
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "out_of_scope": false
+      },
+      "kind": "near_miss"
     }
   ],
   "quality_revision": "review-1210.4",
   "legacy_alternatives_revision": "branches-1210",
   "role2_review_revision": "review-1210.6",
-  "role2_read_gate_revision": "review-1210.7"
+  "role2_read_gate_revision": "review-1210.7",
+  "role2_grader_revision": "0.2.0"
 }

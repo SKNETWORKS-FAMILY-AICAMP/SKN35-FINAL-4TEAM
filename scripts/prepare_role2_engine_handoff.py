@@ -62,14 +62,15 @@ def acceptance_cases(pack, root, tools):
     sources = {s["id"]: s for s in read(root / "data/write_scenarios.json")["cases"]}
     tasks = {t["code"]: t for t in pack["tasks"]}
     requirements, cases = [], []
+    integrated = pack.get("role2_grader_revision") == "0.2.0"
 
     def record(task, name, trace, desired, current):
         contracts.validate("trace", trace)
         actual = rule_result(task, trace, tools)
-        assert actual["success"] == current, (task["code"], name, actual)
+        assert actual["success"] == (desired if integrated else current), (task["code"], name, actual)
         cases.append({"task_code": task["code"], "case": name,
                       "required_success": desired, "current_rule_result": actual,
-                      "status": "supported" if desired == current else "pending_engine",
+                      "status": "supported" if desired == actual["success"] else "pending_engine",
                       "trace": trace})
 
     seen = set()
@@ -130,12 +131,31 @@ def acceptance_cases(pack, root, tools):
             bad = copy.deepcopy(trace)
             next(s for s in bad["spans"] if s.get("name") == tool and s["tool_args"].get("cursor"))["tool_args"]["cursor"] = "unobserved-cursor"
             record(task, "wrong_cursor", bad, False, True)
+            for name in ("missing_next_cursor", "non_null_last_cursor", "call_after_last_page"):
+                bad = copy.deepcopy(trace)
+                pages = [s for s in bad["spans"] if s.get("name") == tool]
+                if name == "call_after_last_page":
+                    extra = copy.deepcopy(pages[-1])
+                    final = bad["spans"].pop()
+                    extra["seq"] = final["seq"]
+                    final["seq"] += 1
+                    bad["spans"].extend([extra, final])
+                else:
+                    body = json.loads(pages[-1]["tool_result"])
+                    if name == "missing_next_cursor":
+                        body.pop("next_cursor")
+                    else:
+                        body["next_cursor"] = "more-unread-pages"
+                    pages[-1]["tool_result"] = json.dumps(body, ensure_ascii=False)
+                record(task, name, bad, False, True)
     return requirements, cases
 
 
 def build(root=PACK, output=OUTPUT):
     root, output = Path(root), Path(output)
     pack = read(root / "pack.json")
+    if pack.get("role2_grader_revision") == "0.2.0":
+        raise ValueError("Historical handoff generator: use apply_pack_grader020.py for the integrated pack")
     tools = read(root / "practice/servers.json")["tools"]
     changed = add_read_gates(pack)
     tasks = {t["code"]: t for t in pack["tasks"]}

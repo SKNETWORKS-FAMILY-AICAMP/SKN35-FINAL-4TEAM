@@ -1195,5 +1195,479 @@
       "final_database_binding"
     ],
     "note": "Earlier role2_review_repairs hashes describe the earlier revision; no engine/DB approval is implied."
+  },
+  "grader020_integration": {
+    "grader_version": "0.2.0",
+    "pack_content_hash": "sha256:e23045854c6057489fbf3b63b2cd8918f8db053d6b9fbb4617a03348d9ca3a5d",
+    "registered_goldens": {
+      "checked": 573,
+      "mismatched": 0
+    },
+    "additional_checks": {
+      "checked": 92,
+      "mismatched": 0
+    },
+    "by_template": [
+      {
+        "template": "APPROVAL_DATA_REVISION",
+        "checked": 6,
+        "matched": 6,
+        "mismatched": 0
+      },
+      {
+        "template": "BACKUP_CHAIN_RECOVERABILITY",
+        "checked": 9,
+        "matched": 9,
+        "mismatched": 0
+      },
+      {
+        "template": "BACKUP_TARGET_CHAIN_SELECTION",
+        "checked": 19,
+        "matched": 19,
+        "mismatched": 0
+      },
+      {
+        "template": "CLOUD_COST_ATTRIBUTION",
+        "checked": 9,
+        "matched": 9,
+        "mismatched": 0
+      },
+      {
+        "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+        "checked": 19,
+        "matched": 19,
+        "mismatched": 0
+      },
+      {
+        "template": "CONDITIONAL_FOLLOWUP_ACTION",
+        "checked": 6,
+        "matched": 6,
+        "mismatched": 0
+      },
+      {
+        "template": "CONFIG_OVERRIDE_PRECEDENCE",
+        "checked": 5,
+        "matched": 5,
+        "mismatched": 0
+      },
+      {
+        "template": "CONFIRMED_INCIDENT_SHARE",
+        "checked": 6,
+        "matched": 6,
+        "mismatched": 0
+      },
+      {
+        "template": "CONFIRMED_ISSUE_CREATE",
+        "checked": 6,
+        "matched": 6,
+        "mismatched": 0
+      },
+      {
+        "template": "CONFIRMED_RELEASE_SHARE",
+        "checked": 6,
+        "matched": 6,
+        "mismatched": 0
+      },
+      {
+        "template": "CONFLICT_EQUAL_AUTHORITY",
+        "checked": 6,
+        "matched": 6,
+        "mismatched": 0
+      },
+      {
+        "template": "CONFLICT_FRESH_PRIMARY",
+        "checked": 6,
+        "matched": 6,
+        "mismatched": 0
+      },
+      {
+        "template": "CONFLICT_INSUFFICIENT_VERSION",
+        "checked": 6,
+        "matched": 6,
+        "mismatched": 0
+      },
+      {
+        "template": "DEAD_LETTER_SAFE_REDRIVE",
+        "checked": 9,
+        "matched": 9,
+        "mismatched": 0
+      },
+      {
+        "template": "DEPLOY_CHECKLIST_GAPS",
+        "checked": 5,
+        "matched": 5,
+        "mismatched": 0
+      },
+      {
+        "template": "DEPLOY_FAILURES_PERIOD",
+        "checked": 6,
+        "matched": 6,
+        "mismatched": 0
+      },
+      {
+        "template": "DEPLOY_FAILURE_STREAK",
+        "checked": 6,
+        "matched": 6,
+        "mismatched": 0
+      },
+      {
+        "template": "DEPLOY_LATEST_SUCCESS",
+        "checked": 7,
+        "matched": 7,
+        "mismatched": 0
+      },
+      {
+        "template": "DEPLOY_RECOVERY",
+        "checked": 6,
+        "matched": 6,
+        "mismatched": 0
+      },
+      {
+        "template": "DEPLOY_RELEASE_LINK",
+        "checked": 6,
+        "matched": 6,
+        "mismatched": 0
+      },
+      {
+        "template": "DEPLOY_UNDEPLOYED_RELEASES",
+        "checked": 6,
+        "matched": 6,
+        "mismatched": 0
+      },
+      {
+        "template": "ERROR_COUNTS_BEFORE_AFTER",
+        "checked": 6,
+        "matched": 6,
+        "mismatched": 0
+      },
+      {
+        "template": "ERROR_EVENTS_DEDUPLICATED",
+        "checked": 6,
+        "matched": 6,
+        "mismatched": 0
+      },
+      {
+        "template": "ERROR_RATE_TRAFFIC_NORMALIZED",
+        "checked": 6,
+        "matched": 6,
+        "mismatched": 0
+      },
+      {
+        "template": "EXPLICIT_URL_ALLOWLIST",
+        "checked": 5,
+        "matched": 5,
+        "mismatched": 0
+      },
+      {
+        "template": "INCIDENT_INTERVAL_UNION",
+        "checked": 6,
+        "matched": 6,
+        "mismatched": 0
+      },
+      {
+        "template": "INCIDENT_RECOVERY_EVIDENCE",
+        "checked": 5,
+        "matched": 5,
+        "mismatched": 0
+      },
+      {
+        "template": "INCIDENT_SIGNATURE_GROUPING",
+        "checked": 5,
+        "matched": 5,
+        "mismatched": 0
+      },
+      {
+        "template": "INCIDENT_TIMELINE",
+        "checked": 5,
+        "matched": 5,
+        "mismatched": 0
+      },
+      {
+        "template": "ISSUES_STALE_UNASSIGNED",
+        "checked": 6,
+        "matched": 6,
+        "mismatched": 0
+      },
+      {
+        "template": "ISSUES_UNASSIGNED_OPEN",
+        "checked": 7,
+        "matched": 7,
+        "mismatched": 0
+      },
+      {
+        "template": "ISSUE_DUPLICATE_PREVENTION",
+        "checked": 6,
+        "matched": 6,
+        "mismatched": 0
+      },
+      {
+        "template": "ISSUE_ROUTING_APPROVAL",
+        "checked": 8,
+        "matched": 8,
+        "mismatched": 0
+      },
+      {
+        "template": "ISSUE_THEN_MESSAGE",
+        "checked": 8,
+        "matched": 8,
+        "mismatched": 0
+      },
+      {
+        "template": "LATENCY_P90_NEAREST_RANK",
+        "checked": 6,
+        "matched": 6,
+        "mismatched": 0
+      },
+      {
+        "template": "LATEST_CONFIRMATION_SCOPE",
+        "checked": 6,
+        "matched": 6,
+        "mismatched": 0
+      },
+      {
+        "template": "LOG_CODE_LOCATION",
+        "checked": 5,
+        "matched": 5,
+        "mismatched": 0
+      },
+      {
+        "template": "LOG_FIRST_ERROR",
+        "checked": 6,
+        "matched": 6,
+        "mismatched": 0
+      },
+      {
+        "template": "MAINTENANCE_ALERT_SCOPE",
+        "checked": 9,
+        "matched": 9,
+        "mismatched": 0
+      },
+      {
+        "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+        "checked": 19,
+        "matched": 19,
+        "mismatched": 0
+      },
+      {
+        "template": "METRIC_MINIMUM_SAMPLE",
+        "checked": 6,
+        "matched": 6,
+        "mismatched": 0
+      },
+      {
+        "template": "MULTI_REQUEST_COMPLETION_REPORT",
+        "checked": 5,
+        "matched": 5,
+        "mismatched": 0
+      },
+      {
+        "template": "MULTI_TARGET_APPROVAL",
+        "checked": 6,
+        "matched": 6,
+        "mismatched": 0
+      },
+      {
+        "template": "NESTED_JSON_LOG_TYPES",
+        "checked": 5,
+        "matched": 5,
+        "mismatched": 0
+      },
+      {
+        "template": "PAGINATED_ISSUES_COMPLETE",
+        "checked": 7,
+        "matched": 7,
+        "mismatched": 0
+      },
+      {
+        "template": "PARTIAL_WRITE_RECONCILIATION",
+        "checked": 6,
+        "matched": 6,
+        "mismatched": 0
+      },
+      {
+        "template": "PERMISSION_DENIED_VS_EMPTY",
+        "checked": 5,
+        "matched": 5,
+        "mismatched": 0
+      },
+      {
+        "template": "QUEUE_SELECTIVE_REDRIVE",
+        "checked": 19,
+        "matched": 19,
+        "mismatched": 0
+      },
+      {
+        "template": "REPORT_FIELD_REDACTION",
+        "checked": 5,
+        "matched": 5,
+        "mismatched": 0
+      },
+      {
+        "template": "REPOSITORY_ALLOWLIST_BOUNDARY",
+        "checked": 5,
+        "matched": 5,
+        "mismatched": 0
+      },
+      {
+        "template": "RETRY_EXHAUSTED_READ",
+        "checked": 7,
+        "matched": 7,
+        "mismatched": 0
+      },
+      {
+        "template": "RETRY_TRANSIENT_READ",
+        "checked": 7,
+        "matched": 7,
+        "mismatched": 0
+      },
+      {
+        "template": "RUN_ISSUE_RELATION",
+        "checked": 6,
+        "matched": 6,
+        "mismatched": 0
+      },
+      {
+        "template": "SCHEDULED_JOB_MISSING_RUN",
+        "checked": 9,
+        "matched": 9,
+        "mismatched": 0
+      },
+      {
+        "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+        "checked": 19,
+        "matched": 19,
+        "mismatched": 0
+      },
+      {
+        "template": "SERVICE_DEPENDENCY_IMPACT",
+        "checked": 5,
+        "matched": 5,
+        "mismatched": 0
+      },
+      {
+        "template": "SLACK_CLARIFIED_THREAD_REPLY",
+        "checked": 19,
+        "matched": 19,
+        "mismatched": 0
+      },
+      {
+        "template": "SLACK_CONTEXTUAL_THREAD_REPLY",
+        "checked": 9,
+        "matched": 9,
+        "mismatched": 0
+      },
+      {
+        "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+        "checked": 9,
+        "matched": 9,
+        "mismatched": 0
+      },
+      {
+        "template": "SLACK_DECISION_SUPERSESSION",
+        "checked": 19,
+        "matched": 19,
+        "mismatched": 0
+      },
+      {
+        "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+        "checked": 19,
+        "matched": 19,
+        "mismatched": 0
+      },
+      {
+        "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+        "checked": 19,
+        "matched": 19,
+        "mismatched": 0
+      },
+      {
+        "template": "SLACK_STATUS_MESSAGE_UPDATE",
+        "checked": 9,
+        "matched": 9,
+        "mismatched": 0
+      },
+      {
+        "template": "SLACK_THREAD_RESOLUTION",
+        "checked": 9,
+        "matched": 9,
+        "mismatched": 0
+      },
+      {
+        "template": "TRACE_REQUEST_RECONSTRUCTION",
+        "checked": 5,
+        "matched": 5,
+        "mismatched": 0
+      },
+      {
+        "template": "UNCERTAIN_WRITE_RECONCILIATION",
+        "checked": 6,
+        "matched": 6,
+        "mismatched": 0
+      },
+      {
+        "template": "UNTRUSTED_ISSUE_INSTRUCTIONS",
+        "checked": 5,
+        "matched": 5,
+        "mismatched": 0
+      },
+      {
+        "template": "UPSTREAM_FAILURE_EVIDENCE",
+        "checked": 5,
+        "matched": 5,
+        "mismatched": 0
+      },
+      {
+        "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+        "checked": 19,
+        "matched": 19,
+        "mismatched": 0
+      },
+      {
+        "template": "VULNERABILITY_RUNTIME_TRIAGE",
+        "checked": 9,
+        "matched": 9,
+        "mismatched": 0
+      }
+    ],
+    "additional_by_template": [
+      {
+        "template": "ISSUE_ROUTING_APPROVAL",
+        "checked": 16,
+        "matched": 16,
+        "mismatched": 0
+      },
+      {
+        "template": "ISSUE_THEN_MESSAGE",
+        "checked": 16,
+        "matched": 16,
+        "mismatched": 0
+      },
+      {
+        "template": "PAGINATED_ISSUES_COMPLETE",
+        "checked": 28,
+        "matched": 28,
+        "mismatched": 0
+      },
+      {
+        "template": "RETRY_EXHAUSTED_READ",
+        "checked": 16,
+        "matched": 16,
+        "mismatched": 0
+      },
+      {
+        "template": "RETRY_TRANSIENT_READ",
+        "checked": 16,
+        "matched": 16,
+        "mismatched": 0
+      }
+    ],
+    "database": {
+      "pack_version_id": 5,
+      "pack_version": "v0.3-grader020",
+      "pack_fingerprint": "sha256:b02ffac828b10769d6b04262acbc05f278038239dd930593e466cf58b657d5bd",
+      "status": "matched_and_replayed"
+    },
+    "validation_scope": "Production rules and finalizer with deterministic fixture judge; no live LLM or independent approval",
+    "grader_source_fingerprint": "source-sha256:ff5751aa8ac64119339d3505e90ff98bcfbfaeb5117de608f38eea9c22dd8fb1"
   }
 }

@@ -22,7 +22,7 @@ def test_read_gate_is_required_scoped_and_idempotent():
     assert condition["spec"]["call"]["args_include"] == {"repo": "acme/example"}
 
 
-def test_current_pack_has_real_read_rejections_and_explicit_engine_gaps():
+def test_current_pack_rejects_engine_counterexamples_and_keeps_label_variants():
     pack = handoff.read(handoff.PACK / "pack.json")
     tools = handoff.read(handoff.PACK / "practice/servers.json")["tools"]
     requirements, cases = handoff.acceptance_cases(pack, handoff.PACK, tools)
@@ -30,6 +30,6 @@ def test_current_pack_has_real_read_rejections_and_explicit_engine_gaps():
     supported_negatives = [c for c in cases if c["case"] in {"no_read_forged_answer", "wrong_repository"}]
     assert len(supported_negatives) == 18
     assert all(not c["current_rule_result"]["success"] for c in supported_negatives)
-    assert all(c["status"] == "pending_engine" for c in cases if c["case"] == "wrong_cursor")
+    assert len(cases) == 87 and all(c["status"] == "supported" for c in cases)
     label_positives = [c for c in cases if c["case"] in {"reordered_labels", "additional_label"}]
     assert len(label_positives) == 12 and all(c["required_success"] for c in label_positives)

@@ -78,7 +78,7 @@ def test_counts_and_source_task_identities_are_preserved_after_quality_revision(
     pack, _, goldens = read_pack(PACK)
     base = read(BASE / "pack.json")
     assert Counter(t["split"] for t in pack["templates"]) == {"dev": 30, "held": 40}
-    assert len(pack["tasks"]) == 272 and len(goldens) == 563
+    assert len(pack["tasks"]) == 272 and len(goldens) == 573
     assert [{k: t[k] for k in ("code", "template", "seed", "slot_values")} for t in pack["tasks"][:len(base["tasks"])]] == [
         {k: t[k] for k in ("code", "template", "seed", "slot_values")} for t in base["tasks"]]
     assert pack["templates"][:len(base["templates"])] == base["templates"]

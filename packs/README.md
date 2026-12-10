@@ -1239,6 +1239,14 @@ DB 노출 이력·팀의 실패 분석 사용 여부·버전 간 동일 유형 �
 
 ## v0.3 비공개 held 확장본 제작 (2026-12-09, 사용자 구성 확정)
 
+### 2026-12-10 채점기 0.2.0 반영
+
+- `exact_writes.writes[].args_include_items.labels`를 이슈 생성 6문항에 추가했다. 필수 라벨은 순서·중복·추가 원소와 무관하게 모두 포함되어야 한다. 재시도 6문항에는 `calls`의 고정 횟수(유형별 2·2·3 / 3·1·3), 페이지 조회 3문항에는 최대 호출 한도와 `cursor {arg: cursor, next: next_cursor}`를 연결했다. 기존 최소 조회 gate도 유지한다.
+- 등록 골든은 573건이다. 15문항의 대표 실패 반례를 등록하면서 기존 near_miss 5건은 파일과 보존 목록에 남겼고, near_miss가 없던 10문항에는 새 등록을 추가했다. 라벨 하나 누락, 상한 초과, 커서 건너뜀, next 누락, 마지막 페이지 뒤 호출을 포함한다. [추가 인수 검사 목록](it_ops/v0.3/reference/grader020_checks.json)은 정상·경계 대조 87건과 교체 전 반례 5건을 별도로 재검증한다. 이 목록과 골든 파일은 정답을 포함한 제작자용 자료다.
+- 재현: `.venv/Scripts/python.exe scripts/apply_pack_grader020.py`. `--register`는 설정된 DB에 `v0.3-grader020`을 별도 draft로 적재하고 DB 저장 조건·골든으로 재판정한다. 기존 v0.3과 실험·검수 승인 기록을 덮어쓰지 않는다. DB에 0014가 선적용되어 있어야 한다. 동일 버전이 이미 있으면 전체 내용이 일치할 때만 재사용한다.
+- 태민님에게는 [유형별 집계 JSON](../output/role2_grader020_1210/TAEMIN_RESULTS.json)과 [짧은 전달 문구](../output/role2_grader020_1210/TAEMIN_MESSAGE.txt)만 전달한다. 여기에는 문항·정답·슬롯·실행 기록이 없다. 예전 ZIP과 새 검수 화면·보존 목록에는 held 내용이 있으므로 태민님에게 보내지 않는다.
+- 독립 검수 화면 재생성: `.venv/Scripts/python.exe scripts/prepare_pack_v03_review.py --database --registration-version v0.3-grader020 --output output/role2_grader020_1210/private_review`. 로컬 팩의 버전 이름은 v0.3이며 등록용 사본만 버전 이름을 바꾼다. 화면에는 로컬 원본 해시와 등록 사본 해시를 구분해 보관한다. 조건·현재 코드·회귀 결과와 DB 대조가 일치해야 시작 가능 상태가 되며, 독립 검수 완료나 DB 승인 기록은 자동으로 생성하지 않는다.
+
 ### 2026-12-10 검수 지적 후 ② 보완 (review-1210.7)
 
 - 재시도·페이지 조회 9문항에 해당 도구·repo의 실제 조회를 요구하는 `uses(gate=true)`를 추가하고 관련 골든의 기대 조건을 갱신했다. 기존 실행 기록 원문과 v0.1/v0.2는 보존했다. 이 조건은 최소 1회 조회만 보장하며 호출 횟수·커서 연결 검사를 대신하지 않는다.

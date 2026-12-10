@@ -19,6 +19,7 @@ from check_practice_environment import scan_prompt
 from revise_pack_v03 import classify_reference
 from slotagent.common import checks
 from slotagent.common.hashing import canonical_hash
+from slotagent.engine.advance import GRADER_VERSION
 from slotagent.grading.eng_context import from_tools
 from slotagent.grading.eng_rules import check
 from slotagent.packs.loader import pack_content_hash, pack_readiness, read_pack
@@ -32,13 +33,14 @@ def file_hash(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def review_readiness(database):
-    # Declared unresolved contract requirements; a DB match alone cannot clear them.
-    blockers = ["required_labels_order_independent", "actual_read_call_limits", "pagination_cursor_chain"]
+def review_readiness(database, condition_checks=None):
+    checks_passed = (condition_checks or {}).get("verified", False)
+    blockers = [] if checks_passed else ["required_labels_order_independent", "actual_read_call_limits", "pagination_cursor_chain"]
     if database["status"] != "matched" or not database.get("pack_fingerprint") or not database.get("pack_version_id"):
         blockers.append("final_database_binding")
-    return {"independent_review_eligible": False, "blocking_reasons": blockers,
-            "status": "draft_blocked", "requirements_source": "role2 review-1210.7; engine acceptance pending"}
+    return {"independent_review_eligible": not blockers, "blocking_reasons": blockers,
+            "status": "draft_blocked" if blockers else "ready_for_independent_review",
+            "requirements_source": "grader 0.2.0 condition integration and deterministic regression"}
 
 
 def database_evidence(pack, snapshots, goldens):
@@ -197,7 +199,7 @@ def database_evidence(pack, snapshots, goldens):
         return result
 
 
-def build(output, use_database=False):
+def build(output, use_database=False, registration_version=None):
     pack, snapshots, goldens = read_pack(PACK)
     manifest = read(PACK / "practice/servers.json")
     permissions = read(PACK / "practice/tool_permissions.json")["tools"]
@@ -242,8 +244,11 @@ def build(output, use_database=False):
         Draft202012Validator.check_schema(tool["parameters"])
     assert len(tools) == len({t["name"] for t in tools}) == 50
     scans = [scan_prompt(t) for t in pack["tasks"]]
+    registered_pack = copy.deepcopy(pack)
+    if registration_version:
+        registered_pack["pack_version"]["version"] = registration_version
     database = (
-        database_evidence(pack, snapshots, goldens)
+        database_evidence(registered_pack, snapshots, goldens)
         if use_database
         else {
             "status": "not_checked",
@@ -392,17 +397,32 @@ def build(output, use_database=False):
             "pack_classify.py",
         )
     }
+    integration = read(PACK / "quality_review.json").get("grader020_integration", {})
+    condition_checks = {"verified": (
+        pack.get("role2_grader_revision") == GRADER_VERSION == "0.2.0"
+        and integration.get("pack_content_hash") == source_hash
+        and integration.get("grader_source_fingerprint") == "source-sha256:" + canonical_hash(grader_hashes).removeprefix("sha256:")
+        and integration.get("registered_goldens") == {"checked": len(checked), "mismatched": 0}
+        and integration.get("additional_checks", {}).get("checked", 0) >= 87
+        and integration.get("additional_checks", {}).get("mismatched") == 0
+        and all(g["matched"] for g in checked))}
+    readiness = review_readiness(database, condition_checks)
     report = {
         "schema_version": 1,
         "date": datetime.now(ZoneInfo("Asia/Seoul")).date().isoformat(),
-        "status": "draft_blocked",
-        "review_readiness": review_readiness(database),
+        "status": readiness["status"],
+        "review_readiness": readiness,
+        "condition_checks": condition_checks,
+        "registered_pack_content_hash": pack_content_hash(registered_pack) if registration_version else None,
         "private_material": True,
         "notice": "정답·held 자료 포함. 검토자에게만 제공하고 후보 모델·튜닝 입력으로 사용하지 마세요. DB 승인 기록이 아닙니다.",
         "pack_content_hash": source_hash,
+        "source_pack_version": pack["pack_version"]["version"],
+        "registered_pack_version": registration_version,
         "pack_json_sha256": file_hash(PACK / "pack.json"),
         "database": database,
-        "product_grader_version": "source-sha256:"
+        "product_grader_version": GRADER_VERSION,
+        "grader_source_fingerprint": "source-sha256:"
         + canonical_hash(grader_hashes).removeprefix("sha256:"),
         "grader_source_sha256": grader_hashes,
         "counts": {
@@ -452,10 +472,11 @@ def build(output, use_database=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "tmp/v03_review_1210")
+    parser.add_argument("--registration-version", help="Version of an append-only DB registration with otherwise identical contents")
     parser.add_argument(
         "--database",
         action="store_true",
         help="Read the configured DB in a read-only transaction",
     )
     args = parser.parse_args()
-    build(args.output, args.database)
+    build(args.output, args.database, args.registration_version)

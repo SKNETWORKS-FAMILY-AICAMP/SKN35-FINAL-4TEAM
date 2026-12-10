@@ -7,7 +7,16 @@ from pathlib import Path
 
 from audit_pack_v03 import rule_result
 from pack_v03_cases import TYPES
-from revise_pack_v03 import PACK, ROOT, classify_reference, final_expectation, module, read, replay, write
+from revise_pack_v03 import (
+    PACK,
+    ROOT,
+    classify_reference,
+    final_expectation,
+    module,
+    read,
+    replay,
+    write,
+)
 from slotagent.common import contracts
 from slotagent.packs.loader import pack_content_hash, read_pack
 
@@ -15,6 +24,8 @@ from slotagent.packs.loader import pack_content_hash, read_pack
 def apply(root=PACK):
     root = Path(root)
     pack = read(root / "pack.json")
+    if pack.get("role2_grader_revision") == "0.2.0":
+        raise ValueError("Historical repair generator: use apply_pack_grader020.py for grader 0.2.0")
     tools = read(root / "practice/servers.json")["tools"]
     tasks = {t["code"]: t for t in pack["tasks"]}
     scenarios = {s["id"]: s for s in read(root / "data/write_scenarios.json")["cases"]}
@@ -124,9 +135,9 @@ def apply(root=PACK):
                 if intent["tool_name"] == "create_issue":
                     intent["payload"].pop(field, None)
 
-            def omit(value):
+            def omit(value, omitted_field=field):
                 if isinstance(value, dict):
-                    return {k: omit(v) for k, v in value.items() if k != field}
+                    return {k: omit(v) for k, v in value.items() if k != omitted_field}
                 if isinstance(value, list):
                     return [omit(v) for v in value]
                 return value

@@ -14,7 +14,7 @@ spec.loader.exec_module(review)
 def test_review_covers_all_goldens_but_never_creates_approval(tmp_path):
     report = review.build(tmp_path)
     assert report["counts"]["review_items"] == 73
-    assert report["automatic_summary"]["goldens_matched"] == report["counts"]["goldens"] == 563
+    assert report["automatic_summary"]["goldens_matched"] == report["counts"]["goldens"] == 573
     assert report["human_reviews_completed"] == 0 and not report["env_checks_written"]
     assert report["database"]["pack_fingerprint"] is None
     assert report["review_readiness"]["status"] == "draft_blocked"
@@ -33,6 +33,13 @@ def test_db_match_does_not_clear_missing_engine_requirements():
     assert readiness["independent_review_eligible"] is False
     assert "final_database_binding" not in readiness["blocking_reasons"]
     assert len(readiness["blocking_reasons"]) == 3
+
+
+def test_verified_conditions_and_binding_allow_review_but_not_missing_fingerprint():
+    db = {"status": "matched", "pack_fingerprint": "sha256:test", "pack_version_id": 3}
+    assert review.review_readiness(db, {"verified": True})["independent_review_eligible"]
+    db["pack_fingerprint"] = None
+    assert review.review_readiness(db, {"verified": True})["blocking_reasons"] == ["final_database_binding"]
 
 
 def test_wrong_golden_expectation_is_flagged_for_review(tmp_path, monkeypatch):
