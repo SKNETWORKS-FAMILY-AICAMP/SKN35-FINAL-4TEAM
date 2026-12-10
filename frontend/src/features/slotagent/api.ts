@@ -56,7 +56,7 @@ export type ResultAnswer = { message: string } | {
   trials: {
     trial_id: number; task_id: number; label: string; success: boolean;
     first_fail_type: string | null; cost_krw: string | null; tool_sec: string | null; cited: boolean;
-    steps: { seq: number; kind: string; name: string | null; seconds: string; failed: boolean }[];
+    steps: { seq: number; kind: string; name: string | null; seconds: string; failed: boolean; error_code?: string | null }[];
   }[];
 };
 
