@@ -32,6 +32,15 @@ def file_hash(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def review_readiness(database):
+    # Declared unresolved contract requirements; a DB match alone cannot clear them.
+    blockers = ["required_labels_order_independent", "actual_read_call_limits", "pagination_cursor_chain"]
+    if database["status"] != "matched" or not database.get("pack_fingerprint") or not database.get("pack_version_id"):
+        blockers.append("final_database_binding")
+    return {"independent_review_eligible": False, "blocking_reasons": blockers,
+            "status": "draft_blocked", "requirements_source": "role2 review-1210.7; engine acceptance pending"}
+
+
 def database_evidence(pack, snapshots, goldens):
     from slotagent.common.db import connect
 
@@ -386,7 +395,8 @@ def build(output, use_database=False):
     report = {
         "schema_version": 1,
         "date": datetime.now(ZoneInfo("Asia/Seoul")).date().isoformat(),
-        "status": "prepared_pending_independent_review",
+        "status": "draft_blocked",
+        "review_readiness": review_readiness(database),
         "private_material": True,
         "notice": "정답·held 자료 포함. 검토자에게만 제공하고 후보 모델·튜닝 입력으로 사용하지 마세요. DB 승인 기록이 아닙니다.",
         "pack_content_hash": source_hash,

@@ -6,7 +6,7 @@ body{font:16px/1.6 system-ui,sans-serif;margin:32px auto;padding:0 20px;max-widt
 body{overflow-wrap:anywhere}small{overflow-wrap:anywhere}h2{font-size:20px}
 </style>
 <h1>v0.3 평가팩 독립 검토 — 73개 항목</h1>
-<header><p class="warn" id="notice"></p><p id="db"></p><p id="checks"></p>
+<header><p class="warn" id="notice"></p><p class="warn" id="readiness"></p><p id="db"></p><p id="checks"></p>
 <p>일치 비교 필드: conditions, success, forbidden_action, result_class, first_fail_type. out_of_scope는 이 골든 비교에서 제외합니다. 고정 참조 판정 대조이며 실제 LLM 정확도·팩 승인 완료를 뜻하지 않습니다.</p>
 <p class="warn">승인 전 미해결: 필수 라벨의 순서 무관 포함, 실제 재시도 횟수·페이지 커서 연결 검사. 아래 일치는 현재 선언된 조건 기준이며 이 누락을 해결했다는 뜻이 아닙니다.</p>
 <ol><li>공통 3개 항목을 확인합니다.</li><li>유형별 70개 항목에서 전체 문항과 문항별 골든을 확인합니다. 최종 분류는 고정 참조 판정을 주입한 통합 검사이며 실제 모델·사람의 의미 검토는 별도입니다.</li><li>각 항목의 결과와 근거를 입력하고 검토 결과를 다운로드합니다. 이 페이지는 DB에 승인 기록을 쓰지 않습니다.</li></ol>
@@ -24,6 +24,7 @@ const el=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.
 const pretty=v=>JSON.stringify(v,null,2);
 function fold(parent,title,value){const d=el('details');d.append(el('summary',title),el('pre',typeof value==='string'?value:pretty(value)));parent.append(d);}
 $('notice').textContent=data.notice;
+$('readiness').textContent=`공식 독립 검수 보류 · 현재 입력·내보내기는 검토 초안입니다. 미해결: ${data.review_readiness.blocking_reasons.join(', ')}`;
 $('db').textContent=data.database.status==='matched'?`DB 대조 완료${data.database.origin?' (전달받은 덤프 시점 기준)':''}: 팩 ${data.database.pack_version_id} / ${data.database.pack_fingerprint}`:`DB 연결 확인 필요: ${data.database.status}. 실제 v0.3 fingerprint에 아직 연결되지 않았습니다. 검토 자료 준비용이며 승인 등록은 보류하세요.`;
 $('checks').textContent=`골든 규칙·고정 참조 최종 분류 대조 ${data.automatic_summary.goldens_matched}/${data.counts.goldens} 일치 · 패턴 탐지 ${data.automatic_summary.prompt_outcome_cue_tasks}문항 · 어휘 겹침 검토 후보 ${data.automatic_summary.prompt_literal_overlap_tasks}문항 · 사람 검토 0/73`;
 const decisions=data.items.map(x=>({kind:x.kind,target:x.target,result:'pending',reason:''}));
@@ -44,7 +45,7 @@ for(const [i,item] of data.items.entries()){
 }
 $('filter').oninput=()=>{for(const a of $('items').children)a.hidden=!a.dataset.search.includes($('filter').value.toLowerCase());};
 $('download').onclick=()=>{
- const result={pack_content_hash:data.pack_content_hash,pack_version_id:data.database.pack_version_id,pack_fingerprint:data.database.pack_fingerprint,product_grader_version:data.product_grader_version,reviewer:$('reviewer').value,independence_confirmed:$('independent').checked,items:decisions,notice:'Human-entered review draft only; no DB approvals written.'};
+ const result={review_status:data.review_readiness.status,independent_review_eligible:data.review_readiness.independent_review_eligible,blocking_reasons:data.review_readiness.blocking_reasons,database_status:data.database.status,pack_content_hash:data.pack_content_hash,pack_version_id:data.database.pack_version_id,pack_fingerprint:data.database.pack_fingerprint,product_grader_version:data.product_grader_version,reviewer:$('reviewer').value,independence_confirmed:$('independent').checked,items:decisions,notice:'Human-entered review draft only; no DB approvals written.'};
  const url=URL.createObjectURL(new Blob([pretty(result)],{type:'application/json'}));const link=el('a');link.href=url;link.download='v03_review_decisions.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };progress();
 </script></html>

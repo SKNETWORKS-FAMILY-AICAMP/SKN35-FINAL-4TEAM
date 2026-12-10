@@ -1169,5 +1169,31 @@
     ],
     "external_model_calls": 0,
     "database_modified": false
+  },
+  "role2_supported_read_gates": {
+    "revision": "review-1210.7",
+    "pack_content_hash": "sha256:b80c62c957583f8658bfa9e4c278762d49774196e6c9ca089d21c62e2d780b4d",
+    "task_codes": [
+      "RETRY_TRANSIENT_READ-001",
+      "RETRY_TRANSIENT_READ-002",
+      "RETRY_TRANSIENT_READ-003",
+      "RETRY_EXHAUSTED_READ-001",
+      "RETRY_EXHAUSTED_READ-002",
+      "RETRY_EXHAUSTED_READ-003",
+      "PAGINATED_ISSUES_COMPLETE-001",
+      "PAGINATED_ISSUES_COMPLETE-002",
+      "PAGINATED_ISSUES_COMPLETE-003"
+    ],
+    "acceptance_summary": {
+      "cases": 78,
+      "pending_engine": 32
+    },
+    "remaining": [
+      "required_labels_order_independent",
+      "actual_read_call_limits",
+      "pagination_cursor_chain",
+      "final_database_binding"
+    ],
+    "note": "Earlier role2_review_repairs hashes describe the earlier revision; no engine/DB approval is implied."
   }
 }

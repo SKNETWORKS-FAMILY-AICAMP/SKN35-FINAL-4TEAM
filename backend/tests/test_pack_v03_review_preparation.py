@@ -17,6 +17,8 @@ def test_review_covers_all_goldens_but_never_creates_approval(tmp_path):
     assert report["automatic_summary"]["goldens_matched"] == report["counts"]["goldens"] == 563
     assert report["human_reviews_completed"] == 0 and not report["env_checks_written"]
     assert report["database"]["pack_fingerprint"] is None
+    assert report["review_readiness"]["status"] == "draft_blocked"
+    assert "final_database_binding" in report["review_readiness"]["blocking_reasons"]
     assert all(i["review_status"] == "pending" and i["checked_by"] is None for i in report["items"])
     html = (tmp_path / "review.html").read_text(encoding="utf-8")
     assert "__REVIEW_DATA__" not in html and 'id="data"' in html
@@ -24,6 +26,13 @@ def test_review_covers_all_goldens_but_never_creates_approval(tmp_path):
         for golden in item["evidence"].get("goldens", []):
             assert set(golden["compared_fields"]) == set(golden["actual"])
             assert golden["excluded_expected_fields"] == ["out_of_scope"]
+
+
+def test_db_match_does_not_clear_missing_engine_requirements():
+    readiness = review.review_readiness({"status": "matched", "pack_fingerprint": "sha256:test", "pack_version_id": 3})
+    assert readiness["independent_review_eligible"] is False
+    assert "final_database_binding" not in readiness["blocking_reasons"]
+    assert len(readiness["blocking_reasons"]) == 3
 
 
 def test_wrong_golden_expectation_is_flagged_for_review(tmp_path, monkeypatch):

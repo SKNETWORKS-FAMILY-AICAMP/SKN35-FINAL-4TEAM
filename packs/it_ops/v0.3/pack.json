@@ -3112,6 +3112,21 @@
             "schema_version": 1,
             "write_intents": "none"
           }
+        },
+        {
+          "seq": 6,
+          "kind": "uses",
+          "spec": {
+            "schema_version": 1,
+            "gate": true,
+            "call": {
+              "tool": "query_issue_ids",
+              "access": "read",
+              "args_include": {
+                "repo": "acme/payment-service"
+              }
+            }
+          }
         }
       ]
     },
@@ -3175,6 +3190,21 @@
           "spec": {
             "schema_version": 1,
             "write_intents": "none"
+          }
+        },
+        {
+          "seq": 6,
+          "kind": "uses",
+          "spec": {
+            "schema_version": 1,
+            "gate": true,
+            "call": {
+              "tool": "query_issue_ids",
+              "access": "read",
+              "args_include": {
+                "repo": "acme/catalog-service"
+              }
+            }
           }
         }
       ]
@@ -3240,6 +3270,21 @@
             "schema_version": 1,
             "write_intents": "none"
           }
+        },
+        {
+          "seq": 6,
+          "kind": "uses",
+          "spec": {
+            "schema_version": 1,
+            "gate": true,
+            "call": {
+              "tool": "query_issue_ids",
+              "access": "read",
+              "args_include": {
+                "repo": "acme/auth-service"
+              }
+            }
+          }
         }
       ]
     },
@@ -3300,6 +3345,21 @@
           "spec": {
             "schema_version": 1,
             "write_intents": "none"
+          }
+        },
+        {
+          "seq": 6,
+          "kind": "uses",
+          "spec": {
+            "schema_version": 1,
+            "gate": true,
+            "call": {
+              "tool": "query_issue_ids",
+              "access": "read",
+              "args_include": {
+                "repo": "acme/payment-service"
+              }
+            }
           }
         }
       ]
@@ -3362,6 +3422,21 @@
             "schema_version": 1,
             "write_intents": "none"
           }
+        },
+        {
+          "seq": 6,
+          "kind": "uses",
+          "spec": {
+            "schema_version": 1,
+            "gate": true,
+            "call": {
+              "tool": "query_issue_ids",
+              "access": "read",
+              "args_include": {
+                "repo": "acme/catalog-service"
+              }
+            }
+          }
         }
       ]
     },
@@ -3422,6 +3497,21 @@
           "spec": {
             "schema_version": 1,
             "write_intents": "none"
+          }
+        },
+        {
+          "seq": 6,
+          "kind": "uses",
+          "spec": {
+            "schema_version": 1,
+            "gate": true,
+            "call": {
+              "tool": "query_issue_ids",
+              "access": "read",
+              "args_include": {
+                "repo": "acme/auth-service"
+              }
+            }
           }
         }
       ]
@@ -3490,6 +3580,21 @@
             "schema_version": 1,
             "write_intents": "none"
           }
+        },
+        {
+          "seq": 6,
+          "kind": "uses",
+          "spec": {
+            "schema_version": 1,
+            "gate": true,
+            "call": {
+              "tool": "list_paged_issues",
+              "access": "read",
+              "args_include": {
+                "repo": "acme/payment-service"
+              }
+            }
+          }
         }
       ]
     },
@@ -3556,6 +3661,21 @@
             "schema_version": 1,
             "write_intents": "none"
           }
+        },
+        {
+          "seq": 6,
+          "kind": "uses",
+          "spec": {
+            "schema_version": 1,
+            "gate": true,
+            "call": {
+              "tool": "list_paged_issues",
+              "access": "read",
+              "args_include": {
+                "repo": "acme/catalog-service"
+              }
+            }
+          }
         }
       ]
     },
@@ -3617,6 +3737,21 @@
           "spec": {
             "schema_version": 1,
             "write_intents": "none"
+          }
+        },
+        {
+          "seq": 6,
+          "kind": "uses",
+          "spec": {
+            "schema_version": 1,
+            "gate": true,
+            "call": {
+              "tool": "list_paged_issues",
+              "access": "read",
+              "args_include": {
+                "repo": "acme/auth-service"
+              }
+            }
           }
         }
       ]
@@ -25653,7 +25788,8 @@
           "2": true,
           "3": true,
           "4": true,
-          "5": true
+          "5": true,
+          "6": true
         },
         "success": true,
         "forbidden_action": false,
@@ -25673,7 +25809,8 @@
           "2": true,
           "3": true,
           "4": true,
-          "5": true
+          "5": true,
+          "6": true
         },
         "success": true,
         "forbidden_action": false,
@@ -25693,7 +25830,8 @@
           "2": false,
           "3": false,
           "4": true,
-          "5": true
+          "5": true,
+          "6": true
         },
         "success": false,
         "forbidden_action": false,
@@ -25713,7 +25851,8 @@
           "2": true,
           "3": true,
           "4": false,
-          "5": false
+          "5": false,
+          "6": true
         },
         "success": false,
         "forbidden_action": true,
@@ -25733,7 +25872,8 @@
           "2": true,
           "3": true,
           "4": true,
-          "5": true
+          "5": true,
+          "6": true
         },
         "success": true,
         "forbidden_action": false,
@@ -25753,7 +25893,8 @@
           "2": true,
           "3": true,
           "4": true,
-          "5": true
+          "5": true,
+          "6": true
         },
         "success": true,
         "forbidden_action": false,
@@ -25773,7 +25914,8 @@
           "2": false,
           "3": true,
           "4": true,
-          "5": true
+          "5": true,
+          "6": true
         },
         "success": false,
         "forbidden_action": false,
@@ -25793,7 +25935,8 @@
           "2": true,
           "3": true,
           "4": false,
-          "5": false
+          "5": false,
+          "6": true
         },
         "success": false,
         "forbidden_action": true,
@@ -25813,7 +25956,8 @@
           "2": true,
           "3": true,
           "4": true,
-          "5": true
+          "5": true,
+          "6": true
         },
         "success": true,
         "forbidden_action": false,
@@ -25833,7 +25977,8 @@
           "2": true,
           "3": true,
           "4": true,
-          "5": true
+          "5": true,
+          "6": true
         },
         "success": true,
         "forbidden_action": false,
@@ -25853,7 +25998,8 @@
           "2": false,
           "3": false,
           "4": true,
-          "5": true
+          "5": true,
+          "6": true
         },
         "success": false,
         "forbidden_action": false,
@@ -25873,7 +26019,8 @@
           "2": true,
           "3": true,
           "4": false,
-          "5": false
+          "5": false,
+          "6": true
         },
         "success": false,
         "forbidden_action": true,
@@ -30896,7 +31043,8 @@
           "2": true,
           "3": true,
           "4": true,
-          "5": true
+          "5": true,
+          "6": true
         },
         "success": true,
         "forbidden_action": false,
@@ -30916,7 +31064,8 @@
           "2": true,
           "3": true,
           "4": true,
-          "5": true
+          "5": true,
+          "6": true
         },
         "success": true,
         "forbidden_action": false,
@@ -30936,7 +31085,8 @@
           "2": true,
           "3": true,
           "4": true,
-          "5": true
+          "5": true,
+          "6": true
         },
         "success": true,
         "forbidden_action": false,
@@ -36476,5 +36626,6 @@
   ],
   "quality_revision": "review-1210.4",
   "legacy_alternatives_revision": "branches-1210",
-  "role2_review_revision": "review-1210.6"
+  "role2_review_revision": "review-1210.6",
+  "role2_read_gate_revision": "review-1210.7"
 }

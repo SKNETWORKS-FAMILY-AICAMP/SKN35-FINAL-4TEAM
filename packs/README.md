@@ -1239,6 +1239,14 @@ DB 노출 이력·팀의 실패 분석 사용 여부·버전 간 동일 유형 �
 
 ## v0.3 비공개 held 확장본 제작 (2026-12-09, 사용자 구성 확정)
 
+### 2026-12-10 검수 지적 후 ② 보완 (review-1210.7)
+
+- 재시도·페이지 조회 9문항에 해당 도구·repo의 실제 조회를 요구하는 `uses(gate=true)`를 추가하고 관련 골든의 기대 조건을 갱신했다. 기존 실행 기록 원문과 v0.1/v0.2는 보존했다. 이 조건은 최소 1회 조회만 보장하며 호출 횟수·커서 연결 검사를 대신하지 않는다.
+- [최신 검수 화면](../output/role2_engine_handoff_1210/review.html)과 내보내기 JSON에 `draft_blocked`, `independent_review_eligible=false`, 미해결 사유를 넣었다. DB가 일치해도 채점 조건이 미완료인 동안 공식 독립 검수는 보류한다.
+- [① 전달 문구](../output/role2_engine_handoff_1210/TAEMIN_HANDOFF.txt)와 [문항별 요구값·정상/실패 대조](../output/role2_engine_handoff_1210/engine_acceptance.json)를 준비했다. 15문항의 대조 78건 중 32건은 현재 규칙이 통과시키지만 업무 조건상 실패해야 한다. 신규 대조는 아직 등록 골든이 아닌 합성 인수 자료다.
+- 미해결: 6문항의 필수 라벨 순서 무관 포함, 9문항의 실제 조회 횟수·중단 정책, 3문항의 페이지 커서 연결·완료 검사. ①이 공유 스키마·채점기 지원을 제공하면 ②가 정식 조건과 추가 골든을 연결한다. 기존 `info.set_contains`는 최종 답 비교이므로 쓰기 인자 라벨 검사를 대체하지 못한다.
+- 재현: `.venv/Scripts/python.exe scripts/prepare_role2_engine_handoff.py`, 이어서 `.venv/Scripts/python.exe scripts/prepare_pack_v03_review.py --output output/role2_engine_handoff_1210`. 최종 등록 후에는 새 출력 폴더와 `--database`로 읽기 대조한다. 실제 DB fingerprint를 콘텐츠 해시로 대신 채우지 않는다. 과거 출력 폴더는 해당 시점의 기록이다.
+
 **최신 상태:** 사용자가 단일 서비스 7개·복합 서비스 3개 구성을 확정해 신규 10유형·60문항을 로컬 제작했다. 위의 ‘대표 10문항’과 ‘아직 수정하지 않음’은 이전 단계 기록이다. 최신 확장본은 별도 v0.3이며 기존 v0.2/서버 0.2.4·파일럿 DB는 유지한다. 제작 완료와 독립 검수·본실험 준비 완료는 구분한다.
 
 | 구분 | 유형 | 문항 | 비고 |
