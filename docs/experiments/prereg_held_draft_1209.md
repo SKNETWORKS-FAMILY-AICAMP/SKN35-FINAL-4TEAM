@@ -14,7 +14,7 @@
 | 엔진 | 0.3.0 (같은 실패 호출 3회 뒤 거절) | 실험 2(0.2)와 결과를 이어 붙이지 않음 |
 | 분석 코드 | `stats/analyze.py` 커밋 `(잠금 시점 커밋)` + 마이그레이션 0013(reason_codes·diagnostics) | 판정 규칙은 원인 코드 추가 전과 같음 |
 | 후보 명세 | 등록 후 `sa_candidates.spec_hash` 를 여기에 적음 | 상태 파일 `gate_state.json` |
-| P 지시문 | `P_instructions_draft.txt` 고정본의 sha256 (12/10 초안 `91304927…f937`, v0.3 기본 지시문 + 작업 방식 5줄) | 상태 파일 `prompt_sha256`. v0.3 지시문은 0.2.4 끝에 get_policy 계약 줄이 붙어 기준을 바꿈 (이거 근데 넣을지 말지 아직 안 정함 )|
+| P 지시문 | `P_instructions_final_v03.txt` sha256 `0a3d801d…77ff` (④ 12/10 최종, v0.3 기본 지시문 `578d9418…52df` 원문 + 작업 방식 5줄, 4번만 일시 오류·입력 오류 구분으로 수정) | 상태 파일 `prompt_sha256`. v0.3 지시문은 0.2.4 끝에 get_policy 계약 줄이 붙어 기준을 바꿈 (이거 근데 넣을지 말지 아직 안 정함 )|
 | S′ 초안 | `s_prime_1209.json` sha256 `8c353106…9865` | 상태 파일 `s_prime_sha256`. always_loaded 3개(실험 2 진단)는 그대로, S 기준만 v0.3 서버 명세로 바꿈(`rebased` 칸) (이거 근데 넣을지 말지 아직 안 정함 )|
 
 ## 2. 모델
