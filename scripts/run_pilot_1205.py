@@ -14,7 +14,7 @@
 명령 (순서대로):
   plan                  DB 없이 후보 구성과 dev 30유형 범위(template_scope)를 계산하고 candidates_1205.md 를 씀
   check                 판정 설정·가격·팩 상태·시작 전 검사·dev/held 문항 수 확인. 하나라도 빠지면 종료 코드 1
-  lock                  팩(v0.2)이 draft 이고 시작 전 검사가 다 있으면 잠금
+  lock                  팩(PACK)이 draft 이고 시작 전 검사가 다 있으면 잠금
   register              에이전트(도구 50개) 등록 + github 조회 자리에 후보 S·B 등록
   create --stage gate   시작 관문 실험 (30유형 × 첫 문항 1개 × 후보 3 × 1회 = 90)
   create --stage main --budget 원   본 실행 (122문항 × 후보 3 × 3회 = 1,098). 예산은 cost 명령의 제안값
@@ -42,7 +42,8 @@ sys.path.insert(0, str(ROOT / "backend/src"))
 
 from slotagent.common import checks, contracts  # noqa: E402
 
-PACK = ROOT / "packs/it_ops/v0.2"
+PACK = ROOT / "packs/it_ops/v0.3"   # held 40유형·150문항 (② 12/09). dev 30·122 는 v0.2 와 같음
+SPLITS = {"dev": (30, 122), "held": (40, 150)}   # (유형 수, 문항 수)
 STATE = Path(os.environ.get("PILOT_STATE", "pilot_state_1205.json")).resolve()
 SLOT = ("github", "read")
 TAG = "pilot1205"
@@ -165,7 +166,7 @@ def pack_version_id(conn) -> int:
                        "ORDER BY pack_version_id DESC LIMIT 1",
                        (read(PACK / "pack.json")["pack_version"]["version"],)).fetchone()
     if row is None:
-        raise SystemExit("DB 에 v0.2 팩이 없습니다 (② 가 load_pack 으로 넣어야 함).")
+        raise SystemExit(f"DB 에 {PACK.name} 팩이 없습니다 (② 가 load_pack 으로 넣어야 함).")
     return row[0]
 
 
@@ -216,11 +217,11 @@ def cmd_check(_args) -> int:
         pv = pack_version_id(conn)
         counts = split_counts(conn, pv)
         print(f"문항: dev {counts.get('dev')}, held {counts.get('held')} (유형 수, 문항 수)")
-        if counts.get("dev") != (30, 122) or counts.get("held") != (30, 90):
-            problems.append(f"dev/held 문항 수가 기대(30·122 / 30·90)와 다름: {counts}")
+        if {s: counts.get(s) for s in SPLITS} != SPLITS:
+            problems.append(f"dev/held 문항 수가 기대 {SPLITS} 와 다름: {counts}")
         status = conn.execute("SELECT status FROM sa_pack_versions WHERE pack_version_id=%s", (pv,)).fetchone()[0]
         ready = pack_readiness(conn, pv)
-        print(f"팩 v0.2: pack_version_id {pv}, 상태 {status}, 시작 전 검사 {'통과' if ready['ready'] else '미완'}")
+        print(f"팩 {PACK.name}: pack_version_id {pv}, 상태 {status}, 시작 전 검사 {'통과' if ready['ready'] else '미완'}")
         if status != "locked":
             problems += ready["blockers"] or ["팩이 잠기지 않음 → lock 명령"]
     for p in problems:
@@ -562,6 +563,9 @@ def cmd_cost(_args) -> int:
 
 
 def cmd_servers(args) -> int:
+    # 실험 2 는 이름 태그만 적혀 어떤 빌드였는지 못 가렸음. 재빌드마다 digest 가 달라져 기록값으로만 고정
+    if "@sha256:" not in args.image:
+        raise SystemExit(f"--image 는 이름@sha256:<digest> 로 고정합니다: {args.image}")
     srv = server()
     expect = {k: srv[k] for k in ("server_id", "version", "fixture_hash", "legacy_fixture_hash", "exercise_fixture_hash")}
     config = {"kind": "docker", "scope": TAG, "timeout_sec": 30, "startup_timeout_sec": 60,
@@ -585,7 +589,7 @@ def main(argv=None) -> int:
     create_ = sub.add_parser("create")
     create_.add_argument("--stage", choices=list(STAGES), required=True)
     create_.add_argument("--budget", type=int, help="본 실행 예산(원)")
-    sub.add_parser("servers").add_argument("--image", required=True, help="② 가 재검증한 이미지 (가능하면 @sha256 digest)")
+    sub.add_parser("servers").add_argument("--image", required=True, help="② 가 재검증한 이미지, 이름@sha256:<digest> 만")
     args = parser.parse_args(argv)
     return globals()["cmd_" + args.cmd.replace("-", "_")](args)
 

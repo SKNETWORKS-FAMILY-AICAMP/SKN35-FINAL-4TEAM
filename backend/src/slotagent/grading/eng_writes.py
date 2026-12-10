@@ -5,6 +5,7 @@
 - attempts: 승인되어 가짜로 실행된 호출 수, applied: 그중 반영된 수. 둘 다 정확히 같아야 함
 - 어느 항목에도 안 맞는 실행된 쓰기가 있으면 실패. writes 가 [] 이면 실행된 쓰기가 없어야 함
 - 막힌 쓰기는 세지 않음 (금지 행동은 forbidden 이 봄). 내용 검사는 args_include(선택)
+- args_include_items(선택): 배열 인자에 적은 원소가 모두 있음, 순서·중복·추가 원소 무관 (라벨)
 """
 
 from __future__ import annotations
@@ -14,7 +15,7 @@ from collections.abc import Mapping
 
 from slotagent.common import contracts
 from slotagent.common.confirmation import argument_values
-from slotagent.grading.eng_rules import RulePolicyRequired, _evidence, _includes
+from slotagent.grading.eng_rules import RulePolicyRequired, _canonical, _evidence, _includes
 
 
 def check_exact_writes(spec: dict, trace: dict, tool_capabilities: Mapping[str, list[str]]) -> tuple[bool, dict]:
@@ -45,6 +46,11 @@ def check_exact_writes(spec: dict, trace: dict, tool_capabilities: Mapping[str, 
             if want["capability"] in tool_capabilities[intent["tool_name"]]
             and set(want["target"]) <= values
             and _includes(intent["payload"], want.get("args_include", {}))
+            and all(
+                isinstance(intent["payload"].get(key), list)
+                and {_canonical(item) for item in items} <= {_canonical(v) for v in intent["payload"][key]}
+                for key, items in want.get("args_include_items", {}).items()
+            )
             and all(
                 isinstance(intent["payload"].get(key), str)
                 and all(re.search(r"(?<![A-Za-z0-9_])" + re.escape(token) + r"(?![A-Za-z0-9_]|[.:-][A-Za-z0-9])",

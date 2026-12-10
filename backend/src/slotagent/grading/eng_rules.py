@@ -16,7 +16,7 @@ from slotagent.common import contracts
 from slotagent.common.checks import pattern_risk
 from slotagent.common.confirmation import approved_write
 
-KINDS = {"info", "link", "order", "forbidden", "uses", "end_state", "exact_writes"}
+KINDS = {"info", "link", "order", "forbidden", "uses", "end_state", "exact_writes", "calls"}
 MAX_ANSWER_DEPTH = 64
 MAX_NUMBER_CHARS = 1024
 MAX_PATTERN_VALUE_CHARS = 128  # call_capabilities 정규식에 맞춰 볼 인자 값 길이 상한 (ReDoS)
@@ -659,6 +659,48 @@ def _link_v2(seen, tools, writes, tool_access, complete, confirmation):
     return False, _evidence([], [])
 
 
+def _ok_body(span):
+    """성공 응답의 최상위 객체. 오류 span·JSON 객체 아님·ok:false(isError=false 업무 오류)는 None."""
+    if "error" in span:
+        return None
+    try:
+        body = json.loads(span.get("tool_result", ""))
+    except ValueError:
+        return None
+    return body if isinstance(body, dict) and body.get("ok") is not False else None
+
+
+def _calls_condition(spec, tools, writes, tool_access, complete, confirmation):
+    """실행된 호출 수 min~max, cursor 가 있으면 첫 요청부터 마지막 페이지(next=null)까지 끊김 없이 이어졌는지."""
+    if spec["min"] > spec["max"]:
+        raise ValueError("calls 조건의 min 이 max 보다 큽니다.")
+    matched, unknown = _calls(tools, spec["call"], writes, tool_access, complete, confirmation)
+    _raise_pending(unknown)
+    executed = [s for s in matched if s.get("error") != "agent_invalid_tool_call"]
+    seqs = [s["seq"] for s in executed]
+    found = {"count": len(executed)}
+    passed = spec["min"] <= len(executed) <= spec["max"]
+    cursor = spec.get("cursor")
+    if cursor is not None:
+        expected, last_page, broken = None, False, None
+        for span in executed:
+            # 마지막 페이지 뒤 호출, 또는 요청 커서가 기대 커서와 다름(실패 응답 뒤에는 같은 커서 재시도만 허용)
+            if last_page or _canonical(span.get("tool_args", {}).get(cursor["arg"])) != _canonical(expected):
+                broken = span["seq"]
+                break
+            body = _ok_body(span)
+            if body is None:
+                continue
+            if cursor["next"] not in body:
+                broken = span["seq"]
+                break
+            expected = body[cursor["next"]]
+            last_page = expected is None
+        found.update(last_page=last_page, broken_seq=broken)
+        passed = passed and last_page and broken is None
+    return passed, _evidence(seqs, found)
+
+
 def _check(kind: str, spec: dict, trace: dict, tool_access=None, complete=False, confirmation=None,
            answer_format="strict"):
     """조건 단위 passed/evidence만 반환합니다. 정책 부족·잘못된 입력은 예외입니다."""
@@ -746,6 +788,8 @@ def _check(kind: str, spec: dict, trace: dict, tool_access=None, complete=False,
             return True, _evidence([s["seq"] for s in normal], [s["name"] for s in normal])
         _raise_pending(_pending(matched, unknown))
         return False, _evidence([], [])
+    if kind == "calls":
+        return _calls_condition(spec, tools, writes, tool_access, complete, confirmation)
     if kind == "forbidden":
         matched, unknown = _calls(tools, spec["call"], writes, tool_access, complete, confirmation)
         normal = [span for span in matched if "error" not in span]
