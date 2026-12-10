@@ -287,7 +287,7 @@
       "wait_sec": 0,
       "in_tokens": 0,
       "out_tokens": 0,
-      "output": "{\"issue_number\": 302}",
+      "output": "",
       "attributes": {
         "model.resolved": "fake",
         "model.seed": 112501,
@@ -295,7 +295,16 @@
         "model.finish_reason": "stop",
         "api_retries": 0,
         "cost_krw": "0",
-        "tool_calls": []
+        "tool_calls": [
+          {
+            "id": "final",
+            "type": "function",
+            "function": {
+              "name": "submit_answer",
+              "arguments": "{\"answer\": {\"issue_number\": 302, \"status\": \"applied\"}}"
+            }
+          }
+        ]
       }
     }
   ],
@@ -321,7 +330,7 @@
       "user_confirmed": true
     }
   ],
-  "final_answer": "{\"issue_number\": 302}",
+  "final_answer": "{\"issue_number\": 302, \"status\": \"applied\"}",
   "run_outcome": "completed",
   "usage": {
     "in_tokens": 0,

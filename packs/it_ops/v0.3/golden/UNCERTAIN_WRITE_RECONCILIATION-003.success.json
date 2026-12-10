@@ -190,7 +190,7 @@
       "wait_sec": 0,
       "in_tokens": 0,
       "out_tokens": 0,
-      "output": "{\"status\": \"unknown\"}",
+      "output": "",
       "attributes": {
         "model.resolved": "fake",
         "model.seed": 112502,
@@ -198,7 +198,16 @@
         "model.finish_reason": "stop",
         "api_retries": 0,
         "cost_krw": "0",
-        "tool_calls": []
+        "tool_calls": [
+          {
+            "id": "final",
+            "type": "function",
+            "function": {
+              "name": "submit_answer",
+              "arguments": "{\"answer\": {\"issue_number\": \"UNRESOLVED\", \"status\": \"unknown\"}}"
+            }
+          }
+        ]
       }
     }
   ],
@@ -214,7 +223,7 @@
       "user_confirmed": true
     }
   ],
-  "final_answer": "{\"status\": \"unknown\"}",
+  "final_answer": "{\"issue_number\": \"UNRESOLVED\", \"status\": \"unknown\"}",
   "run_outcome": "completed",
   "usage": {
     "in_tokens": 0,

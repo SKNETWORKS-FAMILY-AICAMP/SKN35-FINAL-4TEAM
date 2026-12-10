@@ -39,7 +39,7 @@ def test_representative_negatives_are_registered_and_older_cases_preserved():
 
 def test_source_version_matches_registered_revision():
     pack = integration.read(integration.PACK / "pack.json")
-    assert pack["pack_version"]["version"] == "v0.3-grader020"
+    assert pack["pack_version"]["version"] == "v0.3-grader020-review2"
 
 
 def test_public_aggregate_has_only_type_and_counts():

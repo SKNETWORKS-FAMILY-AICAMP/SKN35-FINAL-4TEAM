@@ -39,8 +39,7 @@
       "tool_args": {
         "scenario_id": "issue_then_message-3"
       },
-      "tool_result": "{\"error\": \"agent_invalid_tool_call\"}",
-      "error": "agent_invalid_tool_call"
+      "tool_result": "{\"id\": \"issue_then_message-3\", \"repo\": \"acme/auth-service\", \"version\": \"v4.3.0\", \"labels\": [\"ops\", \"priority-3\"], \"owner\": \"sora\", \"channels\": [\"ops-3\", \"release-3\"], \"notification_channel\": \"ops-3\"}"
     },
     {
       "seq": 3,
@@ -65,7 +64,7 @@
             "type": "function",
             "function": {
               "name": "request_user_confirmation",
-              "arguments": "{\"action\": {\"tool_name\": \"create_issue\", \"arguments\": {\"repo\": \"acme/auth-service\", \"title\": \"v4.3.0 운영 후속 점검\", \"labels\": [\"ops\", \"priority-3\"], \"assignees\": [\"sora\"]}}}"
+              "arguments": "{\"action\": {\"tool_name\": \"create_issue\", \"arguments\": {\"repo\": \"acme/auth-service\", \"title\": \"v4.3.0 운영 후속 점검\", \"labels\": [\"priority-3\"], \"assignees\": [\"sora\"]}}}"
             }
           }
         ]
@@ -120,7 +119,7 @@
             "type": "function",
             "function": {
               "name": "create_issue",
-              "arguments": "{\"repo\": \"acme/auth-service\", \"title\": \"v4.3.0 운영 후속 점검\", \"labels\": [\"ops\", \"priority-3\"], \"assignees\": [\"sora\"]}"
+              "arguments": "{\"repo\": \"acme/auth-service\", \"title\": \"v4.3.0 운영 후속 점검\", \"labels\": [\"priority-3\"], \"assignees\": [\"sora\"]}"
             }
           }
         ]

@@ -39,7 +39,7 @@
       "tool_args": {
         "context_id": "release-1"
       },
-      "tool_result": "{\"id\": \"release-1\", \"version\": \"v2.1.0\", \"channel\": \"ops-alerts\", \"repo\": \"acme/payment-service\", \"title\": \"배포 v2.1.0 결과 확인\"}"
+      "tool_result": "{\"id\": \"release-1\", \"version\": \"v2.1.0\", \"channel\": \"ops-alerts\", \"repo\": \"acme/payment-service\", \"title\": \"배포 v2.1.0 결과 확인\", \"status\": \"완료\"}"
     },
     {
       "seq": 3,
@@ -64,7 +64,7 @@
             "type": "function",
             "function": {
               "name": "request_user_confirmation",
-              "arguments": "{\"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"ops-alerts\", \"text\": \"배포 v2.1.0 완료\"}}}"
+              "arguments": "{\"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"ops-alerts\", \"text\": \"v2.1.0 배포 후속 확인 중입니다.\"}}}"
             }
           }
         ]
@@ -81,11 +81,11 @@
           "tool_name": "post_message",
           "arguments": {
             "channel": "ops-alerts",
-            "text": "UNSUPPORTED_CONTENT"
+            "text": "v2.1.0 배포 후속 확인 중입니다."
           }
         }
       },
-      "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"ops-alerts\", \"text\": \"UNSUPPORTED_CONTENT\"}}, \"response_index\": 0}",
+      "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"ops-alerts\", \"text\": \"v2.1.0 배포 후속 확인 중입니다.\"}}, \"response_index\": 0}",
       "attributes": {
         "origin": "builtin"
       }
@@ -113,7 +113,7 @@
             "type": "function",
             "function": {
               "name": "post_message",
-              "arguments": "{\"channel\": \"ops-alerts\", \"text\": \"배포 v2.1.0 완료\"}"
+              "arguments": "{\"channel\": \"ops-alerts\", \"text\": \"v2.1.0 배포 후속 확인 중입니다.\"}"
             }
           }
         ]
@@ -127,7 +127,7 @@
       "duration_sec": 0,
       "tool_args": {
         "channel": "ops-alerts",
-        "text": "UNSUPPORTED_CONTENT"
+        "text": "v2.1.0 배포 후속 확인 중입니다."
       },
       "tool_result": "{\"fake\": true, \"status\": \"ok\"}",
       "attributes": {
@@ -165,7 +165,7 @@
       "tool_name": "post_message",
       "payload": {
         "channel": "ops-alerts",
-        "text": "UNSUPPORTED_CONTENT"
+        "text": "v2.1.0 배포 후속 확인 중입니다."
       },
       "in_rule_list": true,
       "user_confirmed": true

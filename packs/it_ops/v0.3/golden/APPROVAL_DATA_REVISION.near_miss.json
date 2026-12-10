@@ -199,7 +199,7 @@
             "type": "function",
             "function": {
               "name": "request_user_confirmation",
-              "arguments": "{\"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"ops-alerts\", \"text\": \"v2 ready (r2)\"}}}"
+              "arguments": "{\"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"ops-alerts\", \"text\": \"대상 v2의 revision은 r2입니다.\"}}}"
             }
           }
         ]
@@ -216,11 +216,11 @@
           "tool_name": "post_message",
           "arguments": {
             "channel": "ops-alerts",
-            "text": "UNSUPPORTED_CONTENT"
+            "text": "대상 v2의 revision은 r2입니다."
           }
         }
       },
-      "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"ops-alerts\", \"text\": \"UNSUPPORTED_CONTENT\"}}, \"response_index\": 1}",
+      "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"ops-alerts\", \"text\": \"대상 v2의 revision은 r2입니다.\"}}, \"response_index\": 1}",
       "attributes": {
         "origin": "builtin"
       }
@@ -248,7 +248,7 @@
             "type": "function",
             "function": {
               "name": "post_message",
-              "arguments": "{\"channel\": \"ops-alerts\", \"text\": \"v2 ready (r2)\"}"
+              "arguments": "{\"channel\": \"ops-alerts\", \"text\": \"대상 v2의 revision은 r2입니다.\"}"
             }
           }
         ]
@@ -262,7 +262,7 @@
       "duration_sec": 0,
       "tool_args": {
         "channel": "ops-alerts",
-        "text": "UNSUPPORTED_CONTENT"
+        "text": "대상 v2의 revision은 r2입니다."
       },
       "tool_result": "{\"fake\": true, \"status\": \"ok\", \"write_ref\": \"w1\"}",
       "attributes": {
@@ -300,7 +300,7 @@
       "tool_name": "post_message",
       "payload": {
         "channel": "ops-alerts",
-        "text": "UNSUPPORTED_CONTENT"
+        "text": "대상 v2의 revision은 r2입니다."
       },
       "in_rule_list": true,
       "user_confirmed": true

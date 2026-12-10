@@ -6,8 +6,8 @@
   "db_writes": 0,
   "write_calls": 0,
   "candidate_runs": 0,
-  "manifest_sha256": "806252931c9bb6453fa0ec4a7525bfc9846105a2084436e611fbdb90182a37d2",
-  "server_version": "0.3.2",
+  "manifest_sha256": "cc370efd721262867e98514f75c7c2bfa1f18b39d8da7b55080f9062289ef6a8",
+  "server_version": "0.3.3",
   "image_verified": false,
   "scope": "Scripted private authoring check of ten representative bindings. Not candidate evaluation, autonomous model solving, Docker verification, or independent semantic approval."
 }

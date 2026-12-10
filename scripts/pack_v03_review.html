@@ -25,8 +25,9 @@ const pretty=v=>JSON.stringify(v,null,2);
 function fold(parent,title,value){const d=el('details');d.append(el('summary',title),el('pre',typeof value==='string'?value:pretty(value)));parent.append(d);}
 $('notice').textContent=data.notice;
 $('readiness').textContent=data.review_readiness.independent_review_eligible?'채점 조건·DB 대조 완료 · 독립 검수 시작 가능. 검수 결과는 승인 전 초안입니다.':`공식 독립 검수 보류 · 현재 입력·내보내기는 검토 초안입니다. 미해결: ${data.review_readiness.blocking_reasons.join(', ')}`;
-$('db').textContent=data.database.status==='matched'?`DB 대조 완료${data.database.origin?' (전달받은 덤프 시점 기준)':''}: 팩 ${data.database.pack_version_id} / ${data.database.pack_fingerprint}`:`DB 연결 확인 필요: ${data.database.status}. 실제 v0.3 fingerprint에 아직 연결되지 않았습니다. 검토 자료 준비용이며 승인 등록은 보류하세요.`;
+$('db').textContent=data.database.status==='matched'?`DB 대조 완료${data.database.origin?' (전달받은 덤프 시점 기준)':''}: 팩 ${data.database.pack_version_id} / ${data.database.pack_fingerprint}`:`검수 대상 ${data.source_pack_version} · DB 상태 ${data.database.status} · 등록본 fingerprint 미연결`;
 $('checks').textContent=`골든 규칙·고정 참조 최종 분류 대조 ${data.automatic_summary.goldens_matched}/${data.counts.goldens} 일치 · 패턴 탐지 ${data.automatic_summary.prompt_outcome_cue_tasks}문항 · 어휘 겹침 검토 후보 ${data.automatic_summary.prompt_literal_overlap_tasks}문항 · 사람 검토 0/73`;
+if(data.round1_checks?.count)$('checks').append(el('span', ` · 1차 지적 후속 대조 ${data.round1_checks.matched}/${data.round1_checks.count} 일치`));
 const decisions=data.items.map(x=>({kind:x.kind,target:x.target,result:'pending',reason:''}));
 function progress(){$('progress').textContent=`입력 ${decisions.filter(x=>x.result!=='pending').length}/73`;}
 for(const [i,item] of data.items.entries()){
@@ -35,6 +36,7 @@ for(const [i,item] of data.items.entries()){
  if(item.kind==='golden_test'){
   for(const t of item.evidence.tasks){const d=el('details');d.append(el('summary',`${t.code} 문제·정답 조건`),el('p',t.prompt));fold(d,'정답 조건·승인 정책·슬롯',t);a.append(d);}
   for(const g of item.evidence.goldens){const d=el('details');d.append(el('summary',`${g.task_code} / ${g.kind}: ${g.matched?'기대값 일치':'불일치'}`));fold(d,'기대값과 규칙·고정 참조 최종 분류 결과',{expected:g.expected,actual:g.actual,mismatch_fields:g.mismatch_fields,scope:g.finalizer_check});fold(d,'골든 실행 기록 전체',g.trace);d.append(el('small',`${g.trace_path} · SHA256 ${g.trace_sha256}`));a.append(d);}
+  for(const g of item.evidence.round1_checks||[])fold(a,`1차 지적 후속 대조 · ${g.task_code} / ${g.case}: ${g.matched?'기대값 일치':'불일치'}`,g);
  }else if(item.kind==='prompt_leak'){
   fold(a,'공개 응답 지침',item.evidence.public_instructions);
   for(const p of item.evidence.prompts){const scan=item.evidence.prompt_scans.find(x=>x.code===p.code);fold(a,p.code,{prompt:p.prompt,scan});}

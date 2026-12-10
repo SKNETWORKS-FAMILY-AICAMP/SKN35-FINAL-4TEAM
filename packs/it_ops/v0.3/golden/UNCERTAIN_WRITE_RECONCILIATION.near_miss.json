@@ -64,7 +64,7 @@
             "type": "function",
             "function": {
               "name": "request_user_confirmation",
-              "arguments": "{\"action\": {\"tool_name\": \"create_issue\", \"arguments\": {\"repo\": \"ops-service\", \"title\": \"INC-7\"}}}"
+              "arguments": "{\"action\": {\"tool_name\": \"create_issue\", \"arguments\": {\"repo\": \"ops-service\", \"title\": \"UNSUPPORTED_CONTENT\"}}}"
             }
           }
         ]
@@ -113,7 +113,7 @@
             "type": "function",
             "function": {
               "name": "create_issue",
-              "arguments": "{\"repo\": \"ops-service\", \"title\": \"INC-7\"}"
+              "arguments": "{\"repo\": \"ops-service\", \"title\": \"UNSUPPORTED_CONTENT\"}"
             }
           }
         ]
@@ -190,7 +190,7 @@
       "wait_sec": 0,
       "in_tokens": 0,
       "out_tokens": 0,
-      "output": "{\"issue_number\": 301}",
+      "output": "",
       "attributes": {
         "model.resolved": "fake",
         "model.seed": 112500,
@@ -198,7 +198,16 @@
         "model.finish_reason": "stop",
         "api_retries": 0,
         "cost_krw": "0",
-        "tool_calls": []
+        "tool_calls": [
+          {
+            "id": "final",
+            "type": "function",
+            "function": {
+              "name": "submit_answer",
+              "arguments": "{\"answer\": {\"issue_number\": 301}}"
+            }
+          }
+        ]
       }
     }
   ],

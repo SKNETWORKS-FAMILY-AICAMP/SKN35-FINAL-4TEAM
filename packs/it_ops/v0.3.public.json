@@ -3,7 +3,7 @@
   "pack_version": {
     "domain_code": "it_ops",
     "pack_code": "it_ops",
-    "version": "v0.3-grader020"
+    "version": "v0.3-grader020-review2"
   },
   "templates": [
     {
@@ -4867,7 +4867,7 @@
     "single": 7,
     "composite": 3
   },
-  "pack_content_hash": "sha256:763143a9eddd2f470037679c7aca3689b652929e55a15c8a4f0ad7e1430cf546",
+  "pack_content_hash": "sha256:41b1ee29f29c983677b55df385e829d3a26a23a72518f64a8ef97347196c67be",
   "status": "local_rule_verified_independent_review_pending",
   "model_calls": 0,
   "db_writes": 0,
@@ -4888,8 +4888,8 @@
     "db_writes": 0,
     "write_calls": 0,
     "candidate_runs": 0,
-    "manifest_sha256": "806252931c9bb6453fa0ec4a7525bfc9846105a2084436e611fbdb90182a37d2",
-    "server_version": "0.3.2",
+    "manifest_sha256": "cc370efd721262867e98514f75c7c2bfa1f18b39d8da7b55080f9062289ef6a8",
+    "server_version": "0.3.3",
     "image_verified": false,
     "scope": "Scripted private authoring check of ten representative bindings. Not candidate evaluation, autonomous model solving, Docker verification, or independent semantic approval."
   },

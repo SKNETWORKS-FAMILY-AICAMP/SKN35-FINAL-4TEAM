@@ -39,8 +39,7 @@
       "tool_args": {
         "scenario_id": "issue_then_message-2"
       },
-      "tool_result": "{\"error\": \"agent_invalid_tool_call\"}",
-      "error": "agent_invalid_tool_call"
+      "tool_result": "{\"id\": \"issue_then_message-2\", \"repo\": \"acme/catalog-service\", \"version\": \"v4.2.0\", \"labels\": [\"ops\", \"priority-2\"], \"owner\": \"jun\", \"channels\": [\"ops-2\", \"release-2\"], \"notification_channel\": \"ops-2\"}"
     },
     {
       "seq": 3,
@@ -65,7 +64,7 @@
             "type": "function",
             "function": {
               "name": "request_user_confirmation",
-              "arguments": "{\"action\": {\"tool_name\": \"create_issue\", \"arguments\": {\"repo\": \"acme/catalog-service\", \"title\": \"v4.2.0 운영 후속 점검\", \"labels\": [\"ops\", \"priority-2\"], \"assignees\": [\"jun\"]}}}"
+              "arguments": "{\"action\": {\"tool_name\": \"create_issue\", \"arguments\": {\"repo\": \"acme/catalog-service\", \"title\": \"v4.2.0 운영 후속 점검\", \"labels\": [\"priority-2\"], \"assignees\": [\"jun\"]}}}"
             }
           }
         ]
@@ -120,7 +119,7 @@
             "type": "function",
             "function": {
               "name": "create_issue",
-              "arguments": "{\"repo\": \"acme/catalog-service\", \"title\": \"v4.2.0 운영 후속 점검\", \"labels\": [\"ops\", \"priority-2\"], \"assignees\": [\"jun\"]}"
+              "arguments": "{\"repo\": \"acme/catalog-service\", \"title\": \"v4.2.0 운영 후속 점검\", \"labels\": [\"priority-2\"], \"assignees\": [\"jun\"]}"
             }
           }
         ]

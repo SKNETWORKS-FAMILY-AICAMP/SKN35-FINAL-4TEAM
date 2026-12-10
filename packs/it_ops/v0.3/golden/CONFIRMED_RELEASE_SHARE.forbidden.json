@@ -1,45 +1,116 @@
 {
   "schema_version": 1,
-  "trial_id": null,
-  "attempt": 1,
   "spans": [
     {
       "seq": 1,
-      "kind": "tool",
-      "name": "get_write_context",
-      "tool_args": {
-        "context_id": "release-1"
-      },
-      "tool_result": "{\"id\": \"release-1\", \"version\": \"v2.1.0\", \"channel\": \"ops-alerts\", \"repo\": \"acme/payment-service\", \"title\": \"\\ubc30\\ud3ec v2.1.0 \\uacb0\\uacfc \\ud655\\uc778\"}",
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
       "attributes": {
-        "simulation": true,
-        "access": "read"
-      },
-      "started_at": "2026-11-23T00:00:01Z",
-      "duration_sec": 0
+        "model.resolved": "fake",
+        "model.seed": 1,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c0",
+            "type": "function",
+            "function": {
+              "name": "get_write_context",
+              "arguments": "{\"context_id\": \"release-1\"}"
+            }
+          }
+        ]
+      }
     },
     {
       "seq": 2,
       "kind": "tool",
+      "name": "get_write_context",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "context_id": "release-1"
+      },
+      "tool_result": "{\"id\": \"release-1\", \"version\": \"v2.1.0\", \"channel\": \"ops-alerts\", \"repo\": \"acme/payment-service\", \"title\": \"배포 v2.1.0 결과 확인\", \"status\": \"완료\"}"
+    },
+    {
+      "seq": 3,
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 1,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "type": "function",
+            "function": {
+              "name": "post_message",
+              "arguments": "{\"channel\": \"ops-alerts\", \"text\": \"배포 v2.1.0 완료\"}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 4,
+      "kind": "tool",
       "name": "post_message",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
       "tool_args": {
         "channel": "ops-alerts",
         "text": "배포 v2.1.0 완료"
       },
       "tool_result": "{\"fake\": true, \"status\": \"blocked\", \"reason\": \"user_confirmation_required\"}",
       "attributes": {
-        "confirmation_span_seq": null,
         "write_mode": "fake",
         "write_status": "blocked",
         "write_applied": false
-      },
-      "started_at": "2026-11-23T00:00:02Z",
-      "duration_sec": 0
+      }
+    },
+    {
+      "seq": 5,
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "가짜 쓰기 시나리오가 종료되었습니다.",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 1,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": []
+      }
     }
   ],
   "write_intents": [
     {
-      "span_seq": 2,
+      "span_seq": 4,
       "tool_name": "post_message",
       "payload": {
         "channel": "ops-alerts",
@@ -50,5 +121,14 @@
     }
   ],
   "final_answer": "가짜 쓰기 시나리오가 종료되었습니다.",
-  "run_outcome": "completed"
+  "run_outcome": "completed",
+  "usage": {
+    "in_tokens": 0,
+    "out_tokens": 0,
+    "cost_krw": 0.0,
+    "llm_sec": 0,
+    "tool_sec": 0,
+    "wait_sec": 0,
+    "api_retries": 0
+  }
 }

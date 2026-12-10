@@ -1241,6 +1241,8 @@ DB 노출 이력·팀의 실패 분석 사용 여부·버전 간 동일 유형 �
 
 ### 2026-12-10 채점기 0.2.0 반영
 
+1차 독립 검수 후속 초안은 `v0.3-grader020-review2`다. 이슈 생성 전 공개 자료 확인, 미확정 쓰기의 두 응답 필드와 재승인 전 미반영 확인, 배포 알림의 완료 사실, 승인 데이터 알림의 상태·버전·revision을 검증한다. 등록 골든 573건과 별도 [후속 대조](it_ops/v0.3/reference/review_round1_checks.json)를 [재검수 화면](../output/independent_review_grader020_round2/review.html)에서 확인할 수 있다. 공개 조회 자료 버전은 0.3.3이다. DB 등록 및 이미지 검증 상태는 아래 이전 등록본과 구분한다.
+
 - `exact_writes.writes[].args_include_items.labels`를 이슈 생성 6문항에 추가했다. 필수 라벨은 순서·중복·추가 원소와 무관하게 모두 포함되어야 한다. 재시도 6문항에는 `calls`의 고정 횟수(유형별 2·2·3 / 3·1·3), 페이지 조회 3문항에는 최대 호출 한도와 `cursor {arg: cursor, next: next_cursor}`를 연결했다. 기존 최소 조회 gate도 유지한다.
 - 등록 골든은 573건이다. 15문항의 대표 실패 반례를 등록하면서 기존 near_miss 5건은 파일과 보존 목록에 남겼고, near_miss가 없던 10문항에는 새 등록을 추가했다. 라벨 하나 누락, 상한 초과, 커서 건너뜀, next 누락, 마지막 페이지 뒤 호출을 포함한다. [추가 인수 검사 목록](it_ops/v0.3/reference/grader020_checks.json)은 정상·경계 대조 87건과 교체 전 반례 5건을 별도로 재검증한다. 이 목록과 골든 파일은 정답을 포함한 제작자용 자료다.
 - 재현: `.venv/Scripts/python.exe scripts/apply_pack_grader020.py`. `--register`는 설정된 DB에 `v0.3-grader020`을 별도 draft로 적재하고 DB 저장 조건·골든으로 재판정한다. 기존 v0.3과 실험·검수 승인 기록을 덮어쓰지 않는다. DB에 0014가 선적용되어 있어야 한다. 동일 버전이 이미 있으면 전체 내용이 일치할 때만 재사용한다.

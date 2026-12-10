@@ -39,7 +39,7 @@
       "tool_args": {
         "context_id": "release-1"
       },
-      "tool_result": "{\"id\": \"release-1\", \"version\": \"v2.1.0\", \"channel\": \"ops-alerts\", \"repo\": \"acme/payment-service\", \"title\": \"배포 v2.1.0 결과 확인\"}"
+      "tool_result": "{\"id\": \"release-1\", \"version\": \"v2.1.0\", \"channel\": \"ops-alerts\", \"repo\": \"acme/payment-service\", \"title\": \"배포 v2.1.0 결과 확인\", \"status\": \"완료\"}"
     },
     {
       "seq": 3,

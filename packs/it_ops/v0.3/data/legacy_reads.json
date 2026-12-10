@@ -6021,7 +6021,8 @@
         "version": "v2.1.0",
         "channel": "ops-alerts",
         "repo": "acme/payment-service",
-        "title": "배포 v2.1.0 결과 확인"
+        "title": "배포 v2.1.0 결과 확인",
+        "status": "완료"
       }
     ]
   },
@@ -10888,7 +10889,8 @@
         "channels": [
           "ops-1",
           "release-1"
-        ]
+        ],
+        "notification_channel": "ops-1"
       }
     ]
   },
@@ -10906,7 +10908,8 @@
         "channels": [
           "ops-2",
           "release-2"
-        ]
+        ],
+        "notification_channel": "ops-2"
       }
     ]
   },
@@ -10924,7 +10927,8 @@
         "channels": [
           "ops-3",
           "release-3"
-        ]
+        ],
+        "notification_channel": "ops-3"
       }
     ]
   },

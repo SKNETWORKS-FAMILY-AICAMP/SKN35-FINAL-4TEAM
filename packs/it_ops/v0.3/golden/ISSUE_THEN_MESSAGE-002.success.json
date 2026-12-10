@@ -39,8 +39,7 @@
       "tool_args": {
         "scenario_id": "issue_then_message-2"
       },
-      "tool_result": "{\"error\": \"agent_invalid_tool_call\"}",
-      "error": "agent_invalid_tool_call"
+      "tool_result": "{\"id\": \"issue_then_message-2\", \"repo\": \"acme/catalog-service\", \"version\": \"v4.2.0\", \"labels\": [\"ops\", \"priority-2\"], \"owner\": \"jun\", \"channels\": [\"ops-2\", \"release-2\"], \"notification_channel\": \"ops-2\"}"
     },
     {
       "seq": 3,

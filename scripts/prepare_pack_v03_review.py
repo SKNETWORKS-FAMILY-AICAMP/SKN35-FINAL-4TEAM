@@ -15,6 +15,7 @@ from jsonschema import Draft202012Validator
 ROOT = Path(__file__).resolve().parents[1]
 PACK = ROOT / "packs/it_ops/v0.3"
 sys.path[:0] = [str(ROOT / "backend/src"), str(ROOT / "scripts")]
+from apply_pack_grader020 import verify_entries
 from check_practice_environment import scan_prompt
 from revise_pack_v03 import classify_reference
 from slotagent.common import checks
@@ -36,6 +37,10 @@ def file_hash(path):
 def review_readiness(database, condition_checks=None):
     checks_passed = (condition_checks or {}).get("verified", False)
     blockers = [] if checks_passed else ["required_labels_order_independent", "actual_read_call_limits", "pagination_cursor_chain"]
+    if condition_checks and condition_checks.get("round1_verified") is False:
+        blockers.append("round1_regression")
+    if condition_checks and condition_checks.get("current_image_verified") is False:
+        blockers.append("current_practice_image")
     if database["status"] != "matched" or not database.get("pack_fingerprint") or not database.get("pack_version_id"):
         blockers.append("final_database_binding")
     return {"independent_review_eligible": not blockers, "blocking_reasons": blockers,
@@ -204,6 +209,9 @@ def build(output, use_database=False, registration_version=None):
     manifest = read(PACK / "practice/servers.json")
     permissions = read(PACK / "practice/tool_permissions.json")["tools"]
     source_hash = pack_content_hash(pack)
+    round1_path = PACK / "reference/review_round1_checks.json"
+    round1 = read(round1_path) if round1_path.exists() else None
+    round1_rows = verify_entries(pack, PACK, round1["cases"]) if round1 else []
     original = read(ROOT / "packs/it_ops/v0.2/pack.json")
     byte_changes = [
         g["trace"]
@@ -273,6 +281,8 @@ def build(output, use_database=False, registration_version=None):
             "evidence": {
                 "tools": tools,
                 "image_verification": image,
+                "current_server_version": manifest["version"],
+                "image_verification_scope": "기록된 이미지 빌드 시점의 검사입니다. 현재 소스와의 일치 여부를 아래에서 확인하세요.",
                 "image_source_files_still_match": current_image_files,
             },
         },
@@ -375,6 +385,11 @@ def build(output, use_database=False, registration_version=None):
                         t for t in pack["tasks"] if t["template"] == template["code"]
                     ],
                     "goldens": results,
+                    "round1_checks": [
+                        {**case, "matched": row["matched"], "trace": read(PACK / case["trace"])}
+                        for case, row in zip(round1["cases"] if round1 else [], round1_rows, strict=True)
+                        if case["template"] == template["code"]
+                    ],
                 },
             }
         )
@@ -406,6 +421,16 @@ def build(output, use_database=False, registration_version=None):
         and integration.get("additional_checks", {}).get("checked", 0) >= 87
         and integration.get("additional_checks", {}).get("mismatched") == 0
         and all(g["matched"] for g in checked))}
+    if round1:
+        round1_verified = (round1["pack_content_hash"] == source_hash
+                           and len(round1_rows) == round1["additional_count"]
+                           and all(row["matched"] for row in round1_rows))
+        condition_checks = {
+            "verified": round1_verified and all(g["matched"] for g in checked),
+            "round1_verified": round1_verified,
+            "current_image_verified": bool(current_image_files) and all(current_image_files.values())
+            and image.get("all_passed", False),
+        }
     readiness = review_readiness(database, condition_checks)
     report = {
         "schema_version": 1,
@@ -413,6 +438,7 @@ def build(output, use_database=False, registration_version=None):
         "status": readiness["status"],
         "review_readiness": readiness,
         "condition_checks": condition_checks,
+        "round1_checks": {"count": len(round1_rows), "matched": sum(r["matched"] for r in round1_rows)},
         "registered_pack_content_hash": pack_content_hash(registered_pack) if registration_version else None,
         "private_material": True,
         "notice": "정답·held 자료 포함. 검토자에게만 제공하고 후보 모델·튜닝 입력으로 사용하지 마세요. DB 승인 기록이 아닙니다.",

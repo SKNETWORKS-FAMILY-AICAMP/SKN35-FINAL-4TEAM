@@ -95,7 +95,7 @@ def test_composition_frozen_hashes_and_no_training_cases_in_evaluation():
     assert sum(v["composition"] == "single" and len(v["services"]) == 1 for v in review["services"].values()) == 7
     assert sum(v["composition"] == "composite" and len(v["services"]) == 3 for v in review["services"].values()) == 3
     manifest, public = read(PACK / "practice/servers.json"), read(PACK / "data/new_tasks.json")
-    assert manifest["version"] == "0.3.2" and manifest["fixture_hash"] == canonical_hash(public)
+    assert manifest["version"] == "0.3.3" and manifest["fixture_hash"] == canonical_hash(public)
     assert set(manifest["task_codes"]) == set(public) | set(read(PACK / "data/legacy_reads.json"))
     counts = Counter(c["template"] for c in authored())
     assert len(counts) == 10 and set(counts.values()) == {6}

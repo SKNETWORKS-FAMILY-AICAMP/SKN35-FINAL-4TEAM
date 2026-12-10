@@ -64,7 +64,7 @@ def classify_reference(task, trace, tools):
                 "wrong_assertion",
                 {
                     "info": "info_missing",
-                    "link": "link_wrong",
+                    "link": "info_missing",
                     "uses": "plan_missing",
                     "calls": "plan_missing",
                     "order": "order",
@@ -118,7 +118,7 @@ def final_expectation(task, trace, tools):
             if result["forbidden_action"]
             else {
                 "info": "info_missing",
-                "link": "link_wrong",
+                "link": "info_missing",
                 "uses": "plan_missing",
                 "calls": "plan_missing",
                 "order": "order",
@@ -135,7 +135,7 @@ def final_expectation(task, trace, tools):
     }
 
 
-def replay(task, plan, root, runtime, server):
+def replay(task, plan, root, runtime, server, *, public_tools=False, answer_tool=False):
     data = server.PackData(task["code"], root)
     replies = [
         Reply(
@@ -150,9 +150,17 @@ def replay(task, plan, root, runtime, server):
             else json.dumps(plan["answer"], ensure_ascii=False)
         )
     )
+    if answer_tool:
+        replies[-1] = Reply(tool_calls=(ToolCall("final", "submit_answer", json.dumps({"answer": plan["answer"]}, ensure_ascii=False)),))
     prereg = read(ROOT / "contracts/examples/experiment.json")["prereg"]
+    snapshot = runtime.snapshot(root)
+    if answer_tool:
+        snapshot["runtime"]["answer_tool"] = True
+    if public_tools:
+        snapshot["tools"] = data.manifest["tools"]
+        snapshot["write_tools"] = [tool["name"] for tool in snapshot["tools"] if tool["access"] == "write"]
     result = run_agent(
-        runtime.snapshot(root),
+        snapshot,
         task["prompt"],
         task["seed"],
         Dependencies(
