@@ -254,7 +254,7 @@ def cmd_held(args) -> int:
                 print(name, key, "이미 있음:", st[name][key])
                 continue
             out = pilot.create(client, st[name], pair, tasks_per_type="all", reps=args.reps,
-                               budget_krw=args.budget, expected_tasks=None, split="held",
+                               budget_krw=args.budget, expected_tasks=pilot.SPLITS["held"][1], split="held",
                                key=f"held1205-{prefix}{name}-{st[name]['agent_version_id']}")
             save(name, **{key: out["experiment_id"]})
     return 0

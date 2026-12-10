@@ -33,6 +33,11 @@
   응답을 받았거나 의도된 오류(RETRYABLE)를 받음 ×2 + 진 쪽은 안 부름 ×1. 이긴 쪽 호출이 모두 헛걸음
   (invalid_tool_request 등)인 도구가 이름순으로 먼저 오는 것을 막습니다 (12/02 실측 top_k 10 CONFIG).
 - 정렬은 top 근거가 붙은 고유 문항 유형 수(유형이 없으면 문항) 순 → 이름순. 중요도 순이 아닙니다.
+- fail_types = 엇갈린 짝을 (이긴 쪽, 진 쪽 채점 first_fail_type) 로 센 것과 그중 unexplained·uncovered 수.
+  도구 이름으로 설명 못 한 짝이 어떤 실패(정보 부족·최종 답 등)인지 봅니다. 유형이 없으면 unknown.
+  same_calls = uncovered 중 도구별 호출 수(검색·답 제출 도구는 뺌)가 양쪽 같고 진 쪽 총 오류 수가 더 많지 않은 짝
+  (실험 2 에서 uncovered 13 중 9). 호출 패턴이 같다는 관찰일 뿐, 인자·결과·순서·오류 난 도구는 안 보므로 같은 정보를
+  얻었다는 뜻이 아닙니다 (Codex 12/10).
 - 기대값·답은 읽지 않습니다. 결과에는 도구 이름·문항 코드·횟수만 남습니다 (dev 정답이 GEPA 설명으로 새지 않게).
 """
 
@@ -40,7 +45,7 @@ from __future__ import annotations
 
 import copy
 import json
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 from psycopg.rows import dict_row
 
@@ -58,7 +63,7 @@ PUBLIC_ERRORS = frozenset({"temporary_unavailable", "invalid_tool_request", "not
 
 def diagnose(trials: list[dict], *, baseline: str = "A", candidate: str = "B", pairing: str = "rep") -> dict:
     """trials: {"trial_id"·"attempt"·"template"(선택, 문항 유형 코드), "label", "task", "rep", "success", "deferred"(검색 대상 이름 목록, 없으면 []),
-    "snapshot"(선택, 검색 순위용 config_snapshot),
+    "snapshot"(선택, 검색 순위용 config_snapshot), "fail_type"(선택, 채점 first_fail_type),
     "calls": [{"seq"(선택), "name", "error"(bool), "error_code"(선택), "found"(검색 결과 이름 목록 또는 None),
                "query"(선택, 검색어)}]} 목록."""
     if pairing not in ("rep", "cross"):
@@ -84,6 +89,7 @@ def diagnose(trials: list[dict], *, baseline: str = "A", candidate: str = "B", p
             unpaired += 0 if a_side and b_side else len(a_side) + len(b_side)
     tools: dict[str, dict[tuple, list]] = defaultdict(lambda: defaultdict(list))
     ungraded = diverging = unexplained = uncovered = 0
+    fails: dict[tuple, Counter] = defaultdict(Counter)  # (이긴 쪽, 진 쪽 첫 실패 유형) → 짝 수
     for a, b in pairs:
         if a["success"] is None or b["success"] is None:
             ungraded += 1
@@ -134,6 +140,10 @@ def diagnose(trials: list[dict], *, baseline: str = "A", candidate: str = "B", p
             })
         unexplained += not found_reasons
         uncovered += not main
+        same = not main and _counts(win) == _counts(lose) \
+            and sum(c["error"] for c in lose["calls"]) <= sum(c["error"] for c in win["calls"])
+        fails[(win["label"], lose.get("fail_type") or "unknown")].update(
+            pairs=1, unexplained=int(not found_reasons), uncovered=int(not main), same_calls=int(same))  # 빈 Counter 는 값을 그대로 넣어 bool 이 남음
     rows = []
     for name, reasons in tools.items():
         items = [{"code": code, "winner": label, "count": len(ev), "tasks": sorted({e["task"] for e in ev}),
@@ -145,7 +155,10 @@ def diagnose(trials: list[dict], *, baseline: str = "A", candidate: str = "B", p
                              r["tool"]))
     return {"baseline": baseline, "candidate": candidate, "pairs": len(pairs), "ungraded": ungraded,
             "pairing": pairing, "unpaired": unpaired,
-            "diverging": diverging, "unexplained": unexplained, "uncovered": uncovered, "tools": rows}
+            "diverging": diverging, "unexplained": unexplained, "uncovered": uncovered, "tools": rows,
+            "fail_types": [{"winner": w, "fail_type": f, "pairs": c["pairs"], "unexplained": c["unexplained"],
+                            "uncovered": c["uncovered"], "same_calls": c["same_calls"]}
+                           for (w, f), c in sorted(fails.items(), key=lambda kv: (kv[0][0], -kv[1]["pairs"], kv[0][1]))]}
 
 
 def within(trials: list[dict], label: str) -> list[dict]:
@@ -157,6 +170,10 @@ def within(trials: list[dict], label: str) -> list[dict]:
 
 def _used(trial: dict) -> set[str]:
     return {c["name"] for c in trial["calls"] if c["name"] not in IGNORED}
+
+
+def _counts(trial: dict) -> Counter:
+    return Counter(c["name"] for c in trial["calls"] if c["name"] not in IGNORED)
 
 
 def _score(win: dict, lose: dict, name: str) -> int:
@@ -223,7 +240,7 @@ def load_trials(conn, grading_run_id: int, *, split: str | None = None) -> list[
     with conn.cursor(row_factory=dict_row) as cur:
         rows = cur.execute(
             """SELECT t.trial_id, t.attempt, t.rep, t.task_id, tp.split, k.code AS task, tp.code AS template, ec.label,
-                      ec.config_snapshot, g.success
+                      ec.config_snapshot, g.success, g.first_fail_type
                FROM sa_trial_grades g JOIN sa_trials t USING(trial_id)
                JOIN sa_experiment_candidates ec USING(experiment_candidate_id)
                JOIN sa_tasks k ON k.task_id=t.task_id JOIN sa_templates tp ON tp.template_id=k.template_id
@@ -243,6 +260,7 @@ def load_trials(conn, grading_run_id: int, *, split: str | None = None) -> list[
             out.append({
                 "trial_id": r["trial_id"], "attempt": r["attempt"],
                 "label": r["label"], "task": r["task"], "template": r["template"], "rep": r["rep"], "success": r["success"],
+                "fail_type": r["first_fail_type"],
                 "deferred": (r["config_snapshot"].get("tool_search") or {}).get("deferred", []),
                 "snapshot": r["config_snapshot"],
                 "calls": [{"seq": s["seq"], "name": s["name"], "error": s["error"] is not None,

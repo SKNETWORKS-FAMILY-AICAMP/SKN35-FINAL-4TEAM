@@ -164,7 +164,7 @@ def test_model_gates_create_on_temp_db(pilot_db):
     exp = gates.state()["claude-haiku-5-5"]["held_experiment_id"]
     with psycopg.connect(pilot_db, autocommit=True) as conn:
         labels, prereg, plan, reps = experiment(conn, exp)
-        assert labels == ["A", "S"] and reps == 2 and len(plan["tasks"]) == 90
+        assert labels == ["A", "S"] and reps == 2 and len(plan["tasks"]) == 150
         splits = conn.execute("SELECT DISTINCT t.split FROM sa_tasks k JOIN sa_templates t USING (template_id) "
                               "WHERE k.task_id = ANY(%s)", ([t["task_id"] for t in plan["tasks"]],)).fetchall()
         assert splits == [("held",)]
@@ -270,7 +270,7 @@ def test_held_run_report_and_exposure_recheck(fresh_db, capsys):
                            (list(ids.values()),)).fetchall()
         assert {s for _, s in got} == {"running"}
         assert conn.execute("SELECT count(*) FROM sa_trials WHERE experiment_id = ANY(%s)",
-                            (list(ids.values()),)).fetchone()[0] == 1080
+                            (list(ids.values()),)).fetchone()[0] == 1800   # held 150 × 후보 2 × 3회 × 모델 2
         assert conn.execute("SELECT status FROM sa_experiments WHERE experiment_id=%s",
                             (gates.state()["gpt-5.4-mini"]["experiment_id"],)).fetchone()[0] == "draft"
         capsys.readouterr()
@@ -283,7 +283,7 @@ def test_held_run_report_and_exposure_recheck(fresh_db, capsys):
                      "WHERE experiment_id=%s", (exp, exp))
         grading(conn, exp)
         report = gates.report_one(conn, exp)
-        assert report["rep_agreement"] == [["A", 90, 90, 1.0], ["S", 90, 90, 1.0]]
+        assert report["rep_agreement"] == [["A", 150, 150, 1.0], ["S", 150, 150, 1.0]]
         # F10: 비용 없는 실행 수를 내고(값은 덜 센 것), 예산 제안은 거절
         assert sorted(m for *_, m in report["cost_per_trial_krw"]) == [0, 1]
     pilot.save(gate_experiment_id=exp)

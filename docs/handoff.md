@@ -1,5 +1,58 @@
 # 작업 인계 기록
 
+## 2026-12-10 · Claude · taemin (Neon 에 0013 미리 적용)
+- ③ `21f2b08`(dev)이 `sa_comparisons.reason_codes`·`diagnostics` 에 쓰는데, 그 칸의 `0013_comparison_reason_codes.sql`(`79de2fa`)은 origin/zozuzu 에만 있어 dev·taemin 에서 `test_stats_analyze.py` 6건 UndefinedColumn.
+- Neon production 에 `neondb_owner` 로 zozuzu 의 0013 을 적용(두 칸 생김). 0012 는 이미 들어가 있음(pack_version 최대 4).
+- ③이 dev 에 머지함(`79de2fa`, 0013 내용 Neon 과 같음). dev → taemin 합침, 사전 등록 충돌은 ③ 12/10 판 + ① 기록값(0.3.2 digest·P·S′ 초안 sha, 0012·0013 Neon 완료). `test_stats_analyze.py` 통과.
+- 남은 것: ③ `NAMES.md` 두 칸 · 주석 0012→0013 (메모 `D:\final_test\to_role3\reason_codes_migration_1210.md`). 로컬 DB 에는 0013 아직 안 넣음.
+
+## 2026-12-10 · Claude · taemin (② v0.3 수정 합침)
+- origin/dev(`16230c7` ② v0.3 응답 형식·문항 힌트 제거·대체 골든 563개, 서버 0.3.2)를 taemin 에 합침(`9561a4c`). 충돌 없음.
+- 영향: 팩 hash·연습 서버(0.3.2, 고정 데이터 hash 바뀜)·공통 지시문이 바뀜. 도구 50개 설명은 그대로라 S·S′ 영향 없음. P 는 새 원문 + 같은 5줄로 다시 만들어야 함(아직 안 만듦, sha 바뀜). DB pack_version 3·이미지 0.3.0(`b05c78ab…`)·시작 전 검사 73건은 옛 팩 기준이라 새 팩으로 다시.
+- ④ 메모: `D:\final_test\to_role4\prompt_slot_1209.md` "추가 (12/10)" (아직 안 보냄).
+- 0.3.2 이미지 빌드(본 실험 PC) = `slotagent-it-ops-v03@sha256:0a0ec1ee2a457913fe93f25a7f09f718b6aa7fda03286556299c886e6b267619`. 소스 8파일이 ② `docker_verification.json` 의 sha 와 같음, 이미지 안 파일 바이트·tools/list 50개(이름·설명)·새 문항 60개 도구 호출이 로컬 소스 실행과 같음(`D:\final_test\to_role2\image_v03_1210\image_checks_032.json`). ② 검수 이미지(`3aef3cba…`)와 digest 는 다름(이 PC 에 없어 레이어 비교 못 함). dev 문항(legacy_reads) 호출은 파일 바이트 대조로만 봄. 사전 등록 1절 이미지 칸 갱신.
+- 로컬 DB: 0012(`task_bound_goldens`) 적용, 옛 v0.3 pack_version 3(draft, 실험·검사·열람 0건)을 지우고(사용자 승인) 새 v0.3 을 `load_pack` → **pack_version_id 4**, dev (30, 122)·held (40, 150), 골든 563. `check` = 시작 전 검사 73건(팩 3 + 골든 70) 미완 — 독립 검수 대기.
+
+## 2026-12-10 · Claude · taemin (GEPA: dev 겹 나누기 · prompt_side · Codex 검증 반영)
+- `orchestrator/improve.py`: `folds(templates)` = dev 유형 코드를 sha256 순으로 줄 세워 i % 3 배정(v0.3 dev 30 → 10·10·10, 사용자 결정). `holdout`(0~2) 번째 겹이 select, 나머지 fit. `draft_from_run`·`promote_from_run`·`failure_digest` 에 `fold_`·`holdout`, `drafts_for_experiment` 는 fit 만 보고 초안. `failure_digest` 는 그 채점 실행의 dev 유형 전체를 따로 읽어 진단과 같은 배정을 씀. 결과에 `fold` 칸(which·holdout·유형 수·유형 목록 sha). `select_score(trials, labels, templates, holdout)` 는 초안 때 유형 목록을 받아 같은 배정으로 셈(판정 아님, 단순 합계).
+- `draft_from_run` 결과 `prompt_side` = label 이 진 uncovered 짝을 진 쪽 `first_fail_type` 별로(`pairs`·`same_calls`). 원인 도구가 없고 그런 짝만 있으면 모델을 안 부르고 status `prompt_side`(예전 no_cause). `drafts_for_experiment` 도 `prompt_side`·`fold` 를 넘김. 관찰 분류이지 "지시문이 원인"의 판정 아님.
+- `diagnose` `fail_types.same_calls` = uncovered 중 도구별 호출 수(search_tools·submit_answer 뺌)가 같고 진 쪽 총 오류가 더 많지 않은 짝. 호출 패턴 요약일 뿐 인자·결과는 안 봄.
+- 시험: improve·diagnose 추가·갱신, improve·orchestrator·diagnose 통과, 바꾼 파일 Ruff 0건. `ruff check .` 의 기존 I001 17건은 ①·② 시험 파일에 섞여 있음(안 건드림).
+- 오프라인 점검(`D:\final_test\gepa_fold_1210\README.md`, 실험 2·12/03 기록, LLM·DB 안 씀): promote 초안의 원인 도구 덮기 — 표본 안 11/29, 3겹 표본 밖 4/29(겹별 0/9·1/14·3/6). 탐색 지표일 뿐 성공률 효과의 상한·하한 아님, "이번 promote 규칙의 표본 밖 덮기 범위가 작다"로만 말함. 12/03 B″(옛 해시 배정): 전체 +3 = select +4·fit -1. 30유형 중 12유형은 A·S 엇갈림 0. same_calls 13 중 9.
+- Codex 검증 `D:\final_test\codex\gepa_fold_1210\REPORT.md`: 배정·fit 입력 분리·prompt_side·기존 동작 통과. 반영: same_calls 기준(6/13→9/13, 검색·제출 뺌), 문구 좁히기, select_score 유형 목록 인자, fold 메타, prompt_side 전달. 의견만 남김: select 열람 자체를 막는 구조는 아님(메모리에서 거름), 완료된 채점 실행·잠긴 팩 전제.
+- Codex 재검증 `D:\final_test\codex\gepa_fold_1210_re\REPORT.md`: 1차 지적 반영 통과. 새 지적 반영: `select_score` 가 유형 목록을 한 번만 읽고(iterator 도 후보마다 같은 배정) None·빈 목록·문자열은 거절, README 제목·"정보 없음"·평가량 문구 좁힘.
+- 남은 것: select 평가 단계는 오케스트레이터에 없음(초안 → held 바로) · 유형 제한 실행 계획 없음(평가량 절감 미구현) · 고르기 기준을 미리 정하기 · fit 에 원인 도구가 있으면 final_answer 실패 풀이도 설명 초안 입력에 들어감 · 다음 개선 대상은 지시문(P 고정이라 본 실험 등록 뒤).
+
+## 2026-12-10 · Claude · taemin (공용 DB = Neon, 본 실험은 여기서)
+- Neon 프로젝트(Singapore, PostgreSQL 17.12, pgvector 0.8.7)에 로컬 `slotagent` 덤프(`D:\final_test\to_role2\slotagent_1210.dump`, 10:27 시점)를 복원. 표 36개 행 수가 로컬과 모두 같음(3,841행), `pack_version_id` 2·3 그대로. 왕복 약 75ms.
+- `.env`(로컬, 커밋 안 함): `DATABASE_URL` = Neon direct, `DATABASE_URL_POOLED` = pooler, 로컬은 `DATABASE_URL_LOCAL` 로 이름만 바꿔 남김. `POSTGRES_*` 는 로컬 컨테이너용이라 그대로.
+- `docker-compose.yml` worker: `DATABASE_URL` 덮어쓰기와 postgres `depends_on` 을 빼서 `.env` 값(Neon)을 씀. 워커 컨테이너에서 Neon 17.12·pack 3 조회 확인.
+- 테스트는 각자 pgserver 주소를 넣어 Neon 을 안 건드림. 10:27 뒤 로컬 기록은 Neon 에 없음.
+- `pack_readiness(3)`: Neon·로컬 fingerprint 같음 `sha256:e3a23045…c234`. 둘 다 `sa_env_checks` 0건이라 ready=false(막힘 73 = 팩 3 + golden_test 70). 시작 전 검사는 이제 Neon 에 기록해야 함.
+- 계정: `minha`(②)·`zozuzu`(③)·`galaxy`(④)·`taemin`(①) = DB·스키마·모든 표·시퀀스에 넘길 수 있는 권한 전부(삭제·TRUNCATE·새 표 포함, 앞으로 owner 가 만드는 표에도 자동). owner 역할 자체는 Neon 이 넘기지 못하게 막아 기존 표 DROP·ALTER 와 마이그레이션은 `neondb_owner` 만. 접속 문자열 `D:\final_test\to_role2·3·4\neon.env`, `D:\final_test\neon_taemin.env`(아직 안 보냄).
+- 운영: Neon branch 안 씀, production 하나. production 주소로는 본 실험에 남길 것만 실행하고, 손 시험은 각자 로컬 Docker DB(`DATABASE_URL_LOCAL`), 자동 테스트는 pgserver. DB 변경은 마이그레이션 파일 → ①이 production 에 적용.
+- 남은 것: 접속 파일 전달, `.env.example` 안내.
+
+## 2026-12-10 · Claude · taemin (진단에 채점 실패 유형 붙이기)
+- `orchestrator/diagnose.py`: 입력에 `fail_type`(채점 `first_fail_type`, 선택) 추가, 결과에 `fail_types` = (이긴 쪽, 진 쪽 실패 유형)별 엇갈린 짝 수와 그중 unexplained·uncovered. `load_trials` 는 `sa_trial_grades.first_fail_type` 를, `make_s_prime_1209.trials_from_export` 는 내보내기 grade 에서 읽음. 계약 밖(내부 진단 결과). 시험 `test_fail_types_count_loser_first_fail_and_unexplained`.
+- 실험 2 A 대 S (`D:\final_test\s_prime_1209\fail_types_1210.txt`, 내보내기는 `Downloads\role4_experiment_2_20261208\experiment_2_readonly.json` 에 있음): A 가 이긴 29짝 = final_answer 18(설명 못 함 9·uncovered 11)·tool_error 6·info_missing 4·argument 1. S 가 이긴 41짝은 A 쪽 tool_error 23 이 가장 많음.
+- 읽을 점: S 가 A 에게 지는 짝의 대부분은 도구가 안 보인 것이 아니라 **최종 답** 실패이고, 도구 이름 비교로 설명 못 한 짝도 거기 몰림. S′(always_loaded)가 겨냥한 범위는 작음. 다음 개선안은 지시문(최종 답 점검) 쪽이 맞음 — 본 실험 등록 뒤 다음 라운드용.
+- 남은 것: `render`·화면에는 아직 안 보임. 판정기 rc 수정 뒤 재채점하면 실패 유형 분포가 바뀔 수 있음.
+
+## 2026-12-10 · Claude · taemin (파일럿 스크립트를 v0.3 으로)
+- `run_pilot_1205.py`: `PACK` = v0.3, `SPLITS` dev (30, 122)·held (40, 150) 를 `check` 가 기대. `run_model_gates.py held` 는 150문항이 아니면 안 만듦. 시험 `test_eng_pilot_1205.py` held 기대값 90→150 (시행 1080→1800).
+- P 초안(`D:\final_test\prompt_1209\P_instructions_draft.txt`): v0.3 `instructions.txt`(0.2.4 끝에 get_policy 계약 줄 추가) + 같은 5줄, sha `91304927…f937`, `prompt_component` 통과.
+- S′(`D:\final_test\s_prime_1209\s_prime_1209.json`): 옛 0.2.1 설명 기준이라 검사에 걸림. 실험 2 내보내기 파일이 없어 다시 진단 못 하고 always_loaded 3개는 그대로, S 기준만 v0.3 명세로 교체(`rebased` 칸), sha `8c353106…9865`. held 40유형 범위 밖: A·S·SP 0 (B 는 8개지만 held 에 안 씀).
+- 사전 등록 초안: 팩 v0.3 `sha256:1c88cc20…e401`, held 150문항, P·S′ sha.
+- 의문: 초안 6절 "도구 설명 보완은 이번 held 에 넣지 않음"은 0.2.4·0.3.0 서버가 이미 새 설명을 담고 있어 실제와 다름(모든 후보에 같이 들어감) — 문구 정리 필요.
+
+## 2026-12-10 · Claude · taemin (v0.3 연습 서버 0.3.0 이미지 빌드 · DB 등록)
+- 본 실험 PC에서 `ad880bc` 소스로 `slotagent-it-ops-v03:0.3.0` 빌드 = `sha256:b05c78ab8989d30e099e7d8ad3a3678a7f71b065994037e5137e11b32d6383bd`.
+- 대조: 이미지 안 파일 8개가 소스와 바이트까지 같음, tools/list 50개 이름·설명이 servers.json 과 같음, 새 문항 60개마다 도구 50개 빈 인자 호출 결과가 이미지와 로컬 소스 실행에서 같음. 기록·스크립트는 `D:\final_test\to_role2\image_v03_1210\`, ②에게 보낼 메모 `server_030_1210.md`(아직 안 보냄).
+- DB: v0.3 `load_pack` → pack_version_id 3, draft, dev 30·122 / held 40·150. `run_pilot_1205.py check` 는 시작 전 검사 73건(팩 3 + 골든 70) 미완으로 멈춤.
+- 사전 등록 초안의 이미지 칸에 digest 적음. `docker_verification.json`(② 파일)은 ② 검수 뒤 ②가 채움.
+- 남은 것: ② 독립 검수, 시작 전 검사 기록자 정하기, `servers --image slotagent-it-ops-v03@sha256:b05c78ab…` 뒤 새 round 등록·재관문.
+
 ## 2026-12-09 · ② 사용자 결정: 평가팩 공유와 held 사용 범위
 
 - 신규 v0.3 팩·제작 원본·정답·골든·검사 파일은 기존 평가팩처럼 팀 저장소 버전 관리 대상으로 공유한다. 새로 추가했던 해당 파일의 `.gitignore` 제외 규칙은 해제했다. 커밋·push는 아직 수행하지 않았다.

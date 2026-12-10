@@ -36,17 +36,13 @@ services:
       context: .
       dockerfile: backend/Dockerfile
     image: slotagent-worker:local
-    env_file: .env
+    env_file: .env  # DATABASE_URL 은 .env 값 그대로 (12/10 공용 DB = Neon)
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-slotagent}:${POSTGRES_PASSWORD:-local_dev_only}@postgres:5432/${POSTGRES_DB:-slotagent}
       PILOT_STATE: /work/pilot_state_1205.json
       GATE_STATE: /work/gate_state.json
     working_dir: /work
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock  # 연습 서버 옆 컨테이너용. 호스트 Docker 전체 권한이라 공용 서버에서는 주의
       - ${SLOTAGENT_WORK_DIR:-../final_test/slotagent_work}:/work
-    depends_on:
-      postgres:
-        condition: service_healthy
 volumes:
   postgres_data:
