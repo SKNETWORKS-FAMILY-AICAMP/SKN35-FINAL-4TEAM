@@ -1,0 +1,100 @@
+{
+  "model": {
+    "repo_id": "Qwen/Qwen3-4B-Instruct-2507",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "tokenizer_dir": "C:\\study\\SKN35-FINAL-4TEAM\\tmp\\judge_tokenizer_check\\tokenizer",
+    "model_weights_downloaded": false
+  },
+  "tokenizer_files_sha256": {
+    "config.json": "5beea1a4a34c62782bfb2f911c606741a3bab8f92d80a118fa053c28af12e8ba",
+    "generation_config.json": "835fffe355c9438e7a25be099b3fccaa98350b83451f9fd2d99512e74f1ade48",
+    "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "tokenizer_config.json": "a62ff0a2472a0fa1b8eaabcb57c59b58afa42a22831dc141400b6e0cf2b65ce3",
+    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+  },
+  "dataset_manifest_sha256": "2340b9fa24a34ae4406d7e378c5b67442f543765598db9f1ec6aa679d488c27d",
+  "versions": {
+    "transformers": "5.27.0",
+    "tokenizers": "0.23.3",
+    "trl": "1.20.0",
+    "torch": "2.15.0+cpu",
+    "datasets": "5.2.0",
+    "accelerate": "1.16.0",
+    "jinja2": "3.1.6",
+    "huggingface-hub": "2.6.0"
+  },
+  "native_template_has_generation_markers": false,
+  "training_template_source": "Installed TRL get_training_chat_template for Qwen3-Instruct-2507",
+  "native_template_sha256": "64f85b198065d0fba2a81f37e10ed68161ce2c19a754c7100e67e0ca2ee9c326",
+  "training_template_sha256": "48e17aa3caf5bf20075b6e7366864ee943e00b6f0752aadfe8b670c2ab0291a5",
+  "lengths": {
+    "train": {
+      "examples": 198,
+      "min": 1886,
+      "median": 3000.0,
+      "p95_nearest_rank": 4002,
+      "max": 4388,
+      "max_prompt_tokens": 4221,
+      "max_supervised_tokens": 219
+    },
+    "validation": {
+      "examples": 39,
+      "min": 1856,
+      "median": 2903.0,
+      "p95_nearest_rank": 4046,
+      "max": 4051,
+      "max_prompt_tokens": 3932,
+      "max_supervised_tokens": 168
+    },
+    "test": {
+      "examples": 48,
+      "min": 1858,
+      "median": 2863.5,
+      "p95_nearest_rank": 3576,
+      "max": 3659,
+      "max_prompt_tokens": 3512,
+      "max_supervised_tokens": 153
+    }
+  },
+  "recommended_max_length_from_train_only": 5120,
+  "examples_over_recommended_length": {
+    "train": 0,
+    "validation": 0,
+    "test": 0
+  },
+  "mask_checks": {
+    "examples_checked": 285,
+    "native_render_and_tokens_unchanged": true,
+    "target_json_and_eos_exact": true,
+    "trainer_labels_match_assistant_mask": true,
+    "prompt_labels_all_minus_100": true,
+    "zero_supervision_examples": 0,
+    "batch_rows_checked": 285,
+    "padding_tokens_checked": 156714,
+    "padding_labels_all_minus_100": true,
+    "truncation_applied": false
+  },
+  "cpu_pipeline_fixture": {
+    "model": "random tiny Qwen3, 1 layer / hidden size 16",
+    "purpose": "SFTTrainer preprocessing and real data collator only",
+    "train_called": false,
+    "forward_or_backward_called": false,
+    "candidate_performance_measured": false
+  },
+  "runpod_settings": {
+    "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "assistant_only_loss": true,
+    "chat_template_path": "training_chat_template.jinja",
+    "max_length": 5120,
+    "packing": false,
+    "note": "Use the saved template and pinned versions; CUDA torch build and GPU memory require a later smoke check."
+  },
+  "limits": [
+    "No candidate model weights downloaded, no inference, no training, no GPU memory measurement.",
+    "CPU dependency versions are recorded; Linux/CUDA stack has not been verified.",
+    "Masks are verified for current non-packed single-assistant examples; recheck if packing/template/data changes.",
+    "The saved template preserves native rendering but supplies the assistant-mask markers the native template lacks."
+  ]
+}
