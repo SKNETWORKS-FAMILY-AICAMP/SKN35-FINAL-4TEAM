@@ -16,6 +16,7 @@ def metric_line(row: dict) -> str:
     name, scale, unit, _, _ = RESULT_METRICS[row["metric"]]
     diff = Decimal(str(row["diff"])) * scale
     is_cost = row["metric"] == "cost_per_success"
+    is_success = row["metric"] == "success_rate"
     if is_cost:
         name = "성공 1건당 풀이 비용"
     precision = "+.2f" if is_cost else "+f"
@@ -25,15 +26,16 @@ def metric_line(row: dict) -> str:
     elif row["ci_low"] is not None and row["ci_high"] is not None:
         low = Decimal(str(row["ci_low"])) * scale
         high = Decimal(str(row["ci_high"])) * scale
-        level = f"{row['ci_level'] * 100:g}% " if is_cost and row["ci_level"] is not None else ""
+        level = f"{row['ci_level'] * 100:g}% " if (is_cost or is_success) and row["ci_level"] is not None else ""
         line += f" ({level}신뢰구간 {low:{precision}} ~ {high:{precision}}{unit})"
-    if is_cost:
+    if is_cost or is_success:
         for role, label_key, value_key in (
             ("기준", "baseline_label", "baseline_value"),
             ("후보", "label", "candidate_value"),
         ):
             if (value := row[value_key]) is not None:
-                line += f" · {role} {row[label_key]} {value:.2f}{unit}"
+                displayed = f"{Decimal(str(value)) * 100:.2f}%" if is_success else f"{value:.2f}{unit}"
+                line += f" · {role} {row[label_key]} {displayed}"
     verdict = row["verdict"]
     return f"{line} · {VERDICTS.get(verdict, verdict)}" if verdict is not None else line
 
@@ -53,7 +55,9 @@ def answer(conn, experiment_id: int, user_id: int, question: str) -> dict:
     }
     chosen = [metric for metric, pattern in topics.items() if re.search(pattern, question, re.I)]
     overview = re.search(r"판정|채택|보류|기각|요약|결과|왜|실패|근거|기록|과제|문항|도구|차이|신뢰구간", question)
+    cause_question = bool(re.search(r"도구.*(?:때문|원인)|실패.*(?:원인|이유)", question))
     detectable_question = re.search(r"최소|구별|검정력|비열등|우월|%p", question, re.I)
+    hold_question = "보류" in question and re.search(r"왜|이유|사유", question)
     if not chosen and not overview and not detectable_question:
         return {"message": "이 실험의 판정, 성공률, 비용, 응답 시간 또는 실패 근거를 질문해 주세요."}
 
@@ -61,25 +65,20 @@ def answer(conn, experiment_id: int, user_id: int, question: str) -> dict:
     if analysis_id is None:
         return {"message": "최종 분석과 리포트가 아직 준비되지 않았어요."}
 
-    if detectable_question or ("보류" in question and re.search(r"왜|이유|사유", question)):
+    if detectable_question and not hold_question:
         rows = conn.execute(
-            """SELECT ec.label, c.verdict, c.reason, c.detectable_difference
+            """SELECT ec.label, c.verdict, c.detectable_difference
                  FROM sa_comparisons c JOIN sa_experiment_candidates ec
                    ON ec.experiment_candidate_id=c.exp_candidate_id
                 WHERE c.analysis_id=%s AND c.metric='success_rate' ORDER BY c.comparison_id""",
             (analysis_id,),
         ).fetchall()
-        if detectable_question:
-            notes = [
-                f"후보 {label} · 우월성 {value['superiority_pp']}%p · "
-                f"비열등성에 필요한 실제 차이 {value['noninferiority_pp']}%p ({'실측' if value['method'] == 'measured' else '근사'})"
-                if value else f"후보 {label} · 저장된 최소 차이가 없습니다."
-                for label, _, _, value in rows
-            ]
-        else:
-            notes = [f"후보 {label} · {reason}" for label, verdict, reason, _ in rows if verdict == "hold"]
-            if not notes:
-                notes = ["이 분석에 판단 보류로 기록된 비교가 없습니다."]
+        notes = [
+            f"후보 {label} · 우월성 {value['superiority_pp']}%p · "
+            f"비열등성에 필요한 실제 차이 {value['noninferiority_pp']}%p ({'실측' if value['method'] == 'measured' else '근사'})"
+            if value else f"후보 {label} · 저장된 최소 차이가 없습니다."
+            for label, _, value in rows
+        ]
         if notes:
             return {
                 "experiment_id": experiment_id, "analysis_id": analysis_id, "report_ids": [],
@@ -107,6 +106,30 @@ def answer(conn, experiment_id: int, user_id: int, question: str) -> dict:
         if row["metric"] in RESULT_METRICS and row["diff"] is not None and row["n_tasks"] > 0
     ]
     verdict_rows = [row for row in scoped if row["verdict"] is not None]
+    if hold_question:
+        hold_reasons = [
+            f"후보 {row['label']} · {row['reason'] or '저장된 판단 보류 사유가 없어요.'}"
+            for row in verdict_rows if row["metric"] == "success_rate" and row["verdict"] == "hold"
+        ]
+        lines[:0] = hold_reasons or ["이 분석에 판단 보류로 기록된 비교가 없습니다."]
+    displayed_unavailable_reasons = set()
+    for metric, name in (("success_rate", "성공률"), ("latency_p50", "응답 시간")):
+        if metric not in chosen:
+            continue
+        metric_rows = {
+            (row["label"], row["baseline_label"]): row for row in selected if row["metric"] == metric
+        }
+        pairs = dict.fromkeys([(row["label"], row["baseline_label"]) for row in verdict_rows] + list(metric_rows))
+        missing = f"{name} 차이 산출 불가"
+        if not pairs:
+            lines.append(f"{missing} · 저장된 비교 수치가 없어요.")
+        for label, baseline in pairs:
+            row = metric_rows.get((label, baseline))
+            if row is not None and row["diff"] is not None and row["n_tasks"] > 0:
+                continue
+            reason = (row and row["reason"]) or "저장된 비교 수치가 없어요."
+            lines.append(f"후보 {label} − 기준 {baseline} · {missing} · {reason}")
+            displayed_unavailable_reasons.add(reason)
     if "cost_per_success" in chosen:
         cost_rows = {
             (row["label"], row["baseline_label"]): row for row in selected if row["metric"] == "cost_per_success"
@@ -120,11 +143,44 @@ def answer(conn, experiment_id: int, user_id: int, question: str) -> dict:
             match = re.search(r"측정 불가\(성공 1건당 비용: ([^)]+)\)", row["reason"] or "")
             reason = (cost and cost["reason"]) or (match[1] if match else "저장된 비교 수치가 없어요.")
             lines.append(f"후보 {pair[0]} − 기준 {pair[1]} · 성공 1건당 비용 비교 산출 불가 · {reason}")
+            displayed_unavailable_reasons.add(reason)
     evidence_rows = selected + (verdict_rows if candidate_labels else [])
     comparison_ids = {row["comparison_id"] for row in evidence_rows}
-    report_notes = [row["reason"] for row in evidence_rows if row["reason"]]
+    report_notes = [
+        row["reason"] for row in evidence_rows
+        if row["reason"] and not (hold_question and row["metric"] == "success_rate" and row["verdict"] == "hold")
+    ]
     cited_trials = []
     trial_notes = []
+    paired_question = re.search(r"성공.*실패|결과가\s*갈린|엇갈린|discordant", question, re.I)
+    paired_ids = []
+    if paired_question:
+        pair = conn.execute(
+            """SELECT b.trial_id, p.trial_id, p.task_id, p.rep, pg.first_fail_type
+               FROM sa_analyses a
+               JOIN sa_effective_trials p ON p.experiment_id=%s
+               JOIN sa_experiment_candidates pc ON pc.experiment_candidate_id=p.experiment_candidate_id
+               JOIN sa_effective_trials b ON b.experiment_id=p.experiment_id
+                    AND b.task_id=p.task_id AND b.rep=p.rep
+               JOIN sa_experiment_candidates bc ON bc.experiment_candidate_id=b.experiment_candidate_id
+               JOIN sa_trial_grades pg ON pg.grading_run_id=a.grading_run_id AND pg.trial_id=p.trial_id
+               JOIN sa_trial_grades bg ON bg.grading_run_id=a.grading_run_id AND bg.trial_id=b.trial_id
+               WHERE a.analysis_id=%s AND bc.role='baseline' AND pc.role='candidate'
+                 AND pg.grade_status='graded' AND bg.grade_status='graded'
+                 AND bg.success AND NOT pg.success
+                 AND (NOT %s OR pc.label=ANY(%s::text[]))
+               ORDER BY p.task_id, p.rep, pc.label LIMIT 1""",
+            (experiment_id, analysis_id, bool(candidate_labels), candidate_labels),
+        ).fetchone()
+        if pair:
+            baseline_id, candidate_id, task_id, rep, failure = pair
+            paired_ids = [baseline_id, candidate_id]
+            report_notes.append(
+                f"과제 #{task_id} · 반복 {rep + 1}회차 · 기준 성공 시행 #{baseline_id} · "
+                f"후보 실패 시행 #{candidate_id} · 첫 실패 단계 {failure or '기록 없음'}"
+            )
+        else:
+            report_notes.append("같은 과제·반복 회차에서 기준이 성공하고 후보가 실패한 시행 쌍이 없어요.")
     verdict = None
     for _, content in reports:
         verdict = verdict or content.get("verdict")
@@ -164,23 +220,35 @@ def answer(conn, experiment_id: int, user_id: int, question: str) -> dict:
         """SELECT t.trial_id, t.task_id, c.label, g.success, g.first_fail_type, t.cost_krw::text, t.tool_sec::text,
                   t.trial_id=ANY(%s::bigint[]), coalesce((SELECT jsonb_agg(jsonb_build_object(
                       'seq', s.seq, 'kind', s.kind, 'name', s.name,
-                      'seconds', s.duration_sec::text, 'failed', s.error IS NOT NULL) ORDER BY s.seq)
+                      'seconds', s.duration_sec::text, 'failed', s.error IS NOT NULL,
+                      'error_code', CASE WHEN s.kind='tool' THEN s.error END) ORDER BY s.seq)
                     FROM (SELECT seq, kind, name, duration_sec, error FROM sa_spans
-                          WHERE trial_id=t.trial_id AND attempt=t.attempt ORDER BY seq LIMIT 20) s), '[]')
+                          WHERE trial_id=t.trial_id AND attempt=t.attempt AND (NOT %s OR kind='tool')
+                          ORDER BY (%s AND error IS NOT NULL) DESC, seq LIMIT 20) s), '[]')
            FROM sa_analyses a
            JOIN sa_trial_grades g USING (grading_run_id)
            JOIN sa_trials t USING (trial_id)
            JOIN sa_experiment_candidates c USING (experiment_candidate_id)
            WHERE a.analysis_id=%s AND t.experiment_id=%s AND g.grade_status='graded'
-             AND (NOT %s OR c.label=ANY(%s::text[]))
+             AND CASE WHEN %s THEN t.trial_id=ANY(%s::bigint[])
+                      ELSE (NOT %s OR NOT g.success) AND (NOT %s OR c.label=ANY(%s::text[])) END
            ORDER BY (%s AND g.forbidden_action) DESC NULLS LAST,
                     (t.trial_id=ANY(%s::bigint[])) DESC, g.success, t.trial_id LIMIT 4""",
-        (cited_trials, analysis_id, experiment_id, bool(candidate_labels), candidate_labels,
+        (cited_trials, cause_question, cause_question, analysis_id, experiment_id,
+         bool(paired_question), paired_ids, cause_question,
+         bool(candidate_labels), candidate_labels,
          bool(candidate_labels), cited_trials),
     ).fetchall()
     keys = ("trial_id", "task_id", "label", "success", "first_fail_type", "cost_krw", "tool_sec", "cited", "steps")
     trial_ids = {row[0] for row in trials}
     report_notes.extend(note for trial_id, note in trial_notes if trial_id in trial_ids)
+    if cause_question:
+        steps = [step for row in trials for step in row[-1]]
+        if not steps:
+            report_notes.append("표시할 실패 시행의 도구 호출 기록이 없어요.")
+        elif not any(step["failed"] for step in steps):
+            report_notes.append("표시된 실패 시행의 도구 호출에는 오류 기록이 없어요.")
+        report_notes.append("도구 호출과 첫 실패 단계는 관측된 기록이에요. 이 기록만으로는 실패 원인을 특정할 수 없어요.")
     verdict_text = VERDICTS.get(verdict)
     if candidate_labels:
         verdict_text = " · ".join(
@@ -190,6 +258,8 @@ def answer(conn, experiment_id: int, user_id: int, question: str) -> dict:
         "experiment_id": experiment_id, "analysis_id": analysis_id,
         "report_ids": [report_id for report_id, _ in reports],
         "verdict": verdict_text, "metrics": list(dict.fromkeys(lines)),
-        "notes": list(dict.fromkeys(report_notes)),
-        "trials": [dict(zip(keys, row, strict=True)) for row in trials],
+        "notes": list(dict.fromkeys(note for note in report_notes if note not in displayed_unavailable_reasons)),
+        "trials": [dict(zip(keys, row, strict=True)) for row in (
+            sorted(trials, key=lambda row: paired_ids.index(row[0])) if paired_ids else trials
+        )],
     }
