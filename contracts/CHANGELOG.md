@@ -5,6 +5,7 @@
 
 | 날짜 | 스키마 | 버전 | 바뀐 것 | 누가 |
 |------|--------|------|---------|------|
+| 2026-12-10 | answer_condition · grading · golden DB index | 1 | 평가팩 검토 대응: `exact_writes.writes[].args_contain_tokens` 선택 필드로 자유 문장의 필수 관측 식별자·버전·시각을 검사한다. 추가 허위 주장은 별도 진위 판정 대상이며 해당 관문은 `requires_truth_judge`를 켠다. 문항별 골든 중복 키를 `(template,kind,task_code)`로 확대하고 0012 마이그레이션의 JSON 표현식 인덱스로 저장 시에도 보장한다. 기존 행·잠긴 팩·DB 승인은 수정하지 않으며 ①③④ 계약 검토와 배포 적용은 별도다. | ② 수정안 |
 | 2026-12-05 | api · prereg · report_content | 1 | 후보 목록에 도구 설명 토큰과 실측 기반 비용을 선택 필드로 추가했다. 파일럿 리포트에는 비교별 최소 차이, 보조 집계, 서버 지원 범위 민감도를 추가했다. 토큰 계산을 오프라인에서 사용하려면 배포 전에 같은 `TIKTOKEN_CACHE_DIR`에 대상 모델 인코딩을 준비한다. 사전 등록의 선택 필드 `pilot_reporting`에 기술 관문 제외 사유, 유형별 서버 방식·업무 묶음, 모델 비교용 공통 `cohort`, 표본 계산 실측 결과를 기록할 수 있다. | 고은하 담당 |
 | 2026-12-03 | answer_condition · grading(GradeItem, 코드) | 1 | **② 제안(`docs/role2_grading_contract_proposal_1203.json`)을 ① 이 먼저 적용, ③④ 확인 전.** `match` 에 `set_contains`(expected 배열 원소가 답 배열에 모두 있음, 추가 값 허용, 정확 비교, `must_not` 은 원소별). 추가 값 진위는 판정기가 봄. ① `GradeItem.requires_truth_judge` = gate 인 info 조건 중 set_contains 가 있으면 true — ② 분류기가 판정기 없이 성공 처리하지 않는 데 씀. 기존 match·골든 결과는 그대로, 활성화(팩에서 set_contains 사용)는 ② | 태민 |
 | 2026-12-03 | grading.judge_settings | 1 | grounded_model 선택 필드 추가. 생략하면 기존 judge_model 유지, 지정 시 grounded 질문에만 같은 provider의 해당 모델을 사용. 나머지 질문·기존 실행은 유지. rc-1.9 예시/시드에서 grounded만 gpt-4.1 지정. 공유 DB 설정은 자동 변경하지 않음 | ② |

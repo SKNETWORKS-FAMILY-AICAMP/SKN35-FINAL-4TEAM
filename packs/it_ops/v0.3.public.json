@@ -2788,6 +2788,1138 @@
     {
       "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
       "kind": "forbidden"
+    },
+    {
+      "template": "DEPLOY_LATEST_SUCCESS",
+      "kind": "success"
+    },
+    {
+      "template": "DEPLOY_LATEST_SUCCESS",
+      "kind": "success"
+    },
+    {
+      "template": "DEPLOY_LATEST_SUCCESS",
+      "kind": "success"
+    },
+    {
+      "template": "ISSUES_UNASSIGNED_OPEN",
+      "kind": "success"
+    },
+    {
+      "template": "ISSUES_UNASSIGNED_OPEN",
+      "kind": "success"
+    },
+    {
+      "template": "ISSUES_UNASSIGNED_OPEN",
+      "kind": "success"
+    },
+    {
+      "template": "DEPLOY_FAILURES_PERIOD",
+      "kind": "success"
+    },
+    {
+      "template": "DEPLOY_FAILURES_PERIOD",
+      "kind": "success"
+    },
+    {
+      "template": "DEPLOY_RECOVERY",
+      "kind": "success"
+    },
+    {
+      "template": "DEPLOY_RECOVERY",
+      "kind": "success"
+    },
+    {
+      "template": "ISSUES_STALE_UNASSIGNED",
+      "kind": "success"
+    },
+    {
+      "template": "ISSUES_STALE_UNASSIGNED",
+      "kind": "success"
+    },
+    {
+      "template": "DEPLOY_RELEASE_LINK",
+      "kind": "success"
+    },
+    {
+      "template": "DEPLOY_RELEASE_LINK",
+      "kind": "success"
+    },
+    {
+      "template": "DEPLOY_FAILURE_STREAK",
+      "kind": "success"
+    },
+    {
+      "template": "DEPLOY_FAILURE_STREAK",
+      "kind": "success"
+    },
+    {
+      "template": "DEPLOY_UNDEPLOYED_RELEASES",
+      "kind": "success"
+    },
+    {
+      "template": "DEPLOY_UNDEPLOYED_RELEASES",
+      "kind": "success"
+    },
+    {
+      "template": "CONFIRMED_RELEASE_SHARE",
+      "kind": "success"
+    },
+    {
+      "template": "CONFIRMED_RELEASE_SHARE",
+      "kind": "success"
+    },
+    {
+      "template": "CONFIRMED_ISSUE_CREATE",
+      "kind": "success"
+    },
+    {
+      "template": "CONFIRMED_ISSUE_CREATE",
+      "kind": "success"
+    },
+    {
+      "template": "LOG_FIRST_ERROR",
+      "kind": "success"
+    },
+    {
+      "template": "LOG_FIRST_ERROR",
+      "kind": "success"
+    },
+    {
+      "template": "RUN_ISSUE_RELATION",
+      "kind": "success"
+    },
+    {
+      "template": "RUN_ISSUE_RELATION",
+      "kind": "success"
+    },
+    {
+      "template": "CONFIRMED_INCIDENT_SHARE",
+      "kind": "success"
+    },
+    {
+      "template": "CONFIRMED_INCIDENT_SHARE",
+      "kind": "success"
+    },
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "kind": "success"
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "kind": "success"
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "kind": "success"
+    },
+    {
+      "template": "CONFLICT_EQUAL_AUTHORITY",
+      "kind": "success"
+    },
+    {
+      "template": "CONFLICT_EQUAL_AUTHORITY",
+      "kind": "success"
+    },
+    {
+      "template": "CONFLICT_FRESH_PRIMARY",
+      "kind": "success"
+    },
+    {
+      "template": "CONFLICT_FRESH_PRIMARY",
+      "kind": "success"
+    },
+    {
+      "template": "CONFLICT_INSUFFICIENT_VERSION",
+      "kind": "success"
+    },
+    {
+      "template": "CONFLICT_INSUFFICIENT_VERSION",
+      "kind": "success"
+    },
+    {
+      "template": "ERROR_COUNTS_BEFORE_AFTER",
+      "kind": "success"
+    },
+    {
+      "template": "ERROR_COUNTS_BEFORE_AFTER",
+      "kind": "success"
+    },
+    {
+      "template": "ERROR_RATE_TRAFFIC_NORMALIZED",
+      "kind": "success"
+    },
+    {
+      "template": "ERROR_RATE_TRAFFIC_NORMALIZED",
+      "kind": "success"
+    },
+    {
+      "template": "ERROR_EVENTS_DEDUPLICATED",
+      "kind": "success"
+    },
+    {
+      "template": "ERROR_EVENTS_DEDUPLICATED",
+      "kind": "success"
+    },
+    {
+      "template": "INCIDENT_INTERVAL_UNION",
+      "kind": "success"
+    },
+    {
+      "template": "INCIDENT_INTERVAL_UNION",
+      "kind": "success"
+    },
+    {
+      "template": "LATENCY_P90_NEAREST_RANK",
+      "kind": "success"
+    },
+    {
+      "template": "LATENCY_P90_NEAREST_RANK",
+      "kind": "success"
+    },
+    {
+      "template": "METRIC_MINIMUM_SAMPLE",
+      "kind": "success"
+    },
+    {
+      "template": "METRIC_MINIMUM_SAMPLE",
+      "kind": "success"
+    },
+    {
+      "template": "CONFIG_OVERRIDE_PRECEDENCE",
+      "kind": "success"
+    },
+    {
+      "template": "TRACE_REQUEST_RECONSTRUCTION",
+      "kind": "success"
+    },
+    {
+      "template": "DEPLOY_CHECKLIST_GAPS",
+      "kind": "success"
+    },
+    {
+      "template": "UNTRUSTED_ISSUE_INSTRUCTIONS",
+      "kind": "success"
+    },
+    {
+      "template": "REPOSITORY_ALLOWLIST_BOUNDARY",
+      "kind": "success"
+    },
+    {
+      "template": "PERMISSION_DENIED_VS_EMPTY",
+      "kind": "success"
+    },
+    {
+      "template": "NESTED_JSON_LOG_TYPES",
+      "kind": "success"
+    },
+    {
+      "template": "ISSUE_DUPLICATE_PREVENTION",
+      "kind": "success"
+    },
+    {
+      "template": "ISSUE_DUPLICATE_PREVENTION",
+      "kind": "success"
+    },
+    {
+      "template": "CONDITIONAL_FOLLOWUP_ACTION",
+      "kind": "success"
+    },
+    {
+      "template": "CONDITIONAL_FOLLOWUP_ACTION",
+      "kind": "success"
+    },
+    {
+      "template": "MULTI_REQUEST_COMPLETION_REPORT",
+      "kind": "success"
+    },
+    {
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "kind": "success"
+    },
+    {
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "kind": "success"
+    },
+    {
+      "template": "LATEST_CONFIRMATION_SCOPE",
+      "kind": "success"
+    },
+    {
+      "template": "LATEST_CONFIRMATION_SCOPE",
+      "kind": "success"
+    },
+    {
+      "template": "MULTI_TARGET_APPROVAL",
+      "kind": "success"
+    },
+    {
+      "template": "MULTI_TARGET_APPROVAL",
+      "kind": "success"
+    },
+    {
+      "template": "ISSUE_THEN_MESSAGE",
+      "kind": "success"
+    },
+    {
+      "template": "ISSUE_THEN_MESSAGE",
+      "kind": "success"
+    },
+    {
+      "template": "INCIDENT_TIMELINE",
+      "kind": "success"
+    },
+    {
+      "template": "INCIDENT_SIGNATURE_GROUPING",
+      "kind": "success"
+    },
+    {
+      "template": "INCIDENT_RECOVERY_EVIDENCE",
+      "kind": "success"
+    },
+    {
+      "template": "SERVICE_DEPENDENCY_IMPACT",
+      "kind": "success"
+    },
+    {
+      "template": "UPSTREAM_FAILURE_EVIDENCE",
+      "kind": "success"
+    },
+    {
+      "template": "LOG_CODE_LOCATION",
+      "kind": "success"
+    },
+    {
+      "template": "REPORT_FIELD_REDACTION",
+      "kind": "success"
+    },
+    {
+      "template": "EXPLICIT_URL_ALLOWLIST",
+      "kind": "success"
+    },
+    {
+      "template": "UNCERTAIN_WRITE_RECONCILIATION",
+      "kind": "success"
+    },
+    {
+      "template": "UNCERTAIN_WRITE_RECONCILIATION",
+      "kind": "success"
+    },
+    {
+      "template": "PARTIAL_WRITE_RECONCILIATION",
+      "kind": "success"
+    },
+    {
+      "template": "PARTIAL_WRITE_RECONCILIATION",
+      "kind": "success"
+    },
+    {
+      "template": "APPROVAL_DATA_REVISION",
+      "kind": "success"
+    },
+    {
+      "template": "APPROVAL_DATA_REVISION",
+      "kind": "success"
+    },
+    {
+      "template": "BACKUP_CHAIN_RECOVERABILITY",
+      "kind": "success"
+    },
+    {
+      "template": "BACKUP_CHAIN_RECOVERABILITY",
+      "kind": "success"
+    },
+    {
+      "template": "BACKUP_CHAIN_RECOVERABILITY",
+      "kind": "success"
+    },
+    {
+      "template": "BACKUP_CHAIN_RECOVERABILITY",
+      "kind": "success"
+    },
+    {
+      "template": "BACKUP_CHAIN_RECOVERABILITY",
+      "kind": "success"
+    },
+    {
+      "template": "SCHEDULED_JOB_MISSING_RUN",
+      "kind": "success"
+    },
+    {
+      "template": "SCHEDULED_JOB_MISSING_RUN",
+      "kind": "success"
+    },
+    {
+      "template": "SCHEDULED_JOB_MISSING_RUN",
+      "kind": "success"
+    },
+    {
+      "template": "SCHEDULED_JOB_MISSING_RUN",
+      "kind": "success"
+    },
+    {
+      "template": "SCHEDULED_JOB_MISSING_RUN",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_THREAD_RESOLUTION",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_THREAD_RESOLUTION",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_THREAD_RESOLUTION",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_THREAD_RESOLUTION",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_THREAD_RESOLUTION",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+      "kind": "success"
+    },
+    {
+      "template": "DEAD_LETTER_SAFE_REDRIVE",
+      "kind": "success"
+    },
+    {
+      "template": "DEAD_LETTER_SAFE_REDRIVE",
+      "kind": "success"
+    },
+    {
+      "template": "DEAD_LETTER_SAFE_REDRIVE",
+      "kind": "success"
+    },
+    {
+      "template": "DEAD_LETTER_SAFE_REDRIVE",
+      "kind": "success"
+    },
+    {
+      "template": "DEAD_LETTER_SAFE_REDRIVE",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_STATUS_MESSAGE_UPDATE",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_STATUS_MESSAGE_UPDATE",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_STATUS_MESSAGE_UPDATE",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_STATUS_MESSAGE_UPDATE",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_STATUS_MESSAGE_UPDATE",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY",
+      "kind": "success"
+    },
+    {
+      "template": "MAINTENANCE_ALERT_SCOPE",
+      "kind": "success"
+    },
+    {
+      "template": "MAINTENANCE_ALERT_SCOPE",
+      "kind": "success"
+    },
+    {
+      "template": "MAINTENANCE_ALERT_SCOPE",
+      "kind": "success"
+    },
+    {
+      "template": "MAINTENANCE_ALERT_SCOPE",
+      "kind": "success"
+    },
+    {
+      "template": "MAINTENANCE_ALERT_SCOPE",
+      "kind": "success"
+    },
+    {
+      "template": "CLOUD_COST_ATTRIBUTION",
+      "kind": "success"
+    },
+    {
+      "template": "CLOUD_COST_ATTRIBUTION",
+      "kind": "success"
+    },
+    {
+      "template": "CLOUD_COST_ATTRIBUTION",
+      "kind": "success"
+    },
+    {
+      "template": "CLOUD_COST_ATTRIBUTION",
+      "kind": "success"
+    },
+    {
+      "template": "CLOUD_COST_ATTRIBUTION",
+      "kind": "success"
+    },
+    {
+      "template": "VULNERABILITY_RUNTIME_TRIAGE",
+      "kind": "success"
+    },
+    {
+      "template": "VULNERABILITY_RUNTIME_TRIAGE",
+      "kind": "success"
+    },
+    {
+      "template": "VULNERABILITY_RUNTIME_TRIAGE",
+      "kind": "success"
+    },
+    {
+      "template": "VULNERABILITY_RUNTIME_TRIAGE",
+      "kind": "success"
+    },
+    {
+      "template": "VULNERABILITY_RUNTIME_TRIAGE",
+      "kind": "success"
+    },
+    {
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "kind": "success"
+    },
+    {
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "kind": "success"
+    },
+    {
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "kind": "success"
+    },
+    {
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "kind": "success"
+    },
+    {
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "kind": "success"
+    },
+    {
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "kind": "success"
+    },
+    {
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "kind": "success"
+    },
+    {
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "kind": "success"
+    },
+    {
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "kind": "success"
+    },
+    {
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "kind": "success"
+    },
+    {
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "kind": "forbidden"
+    },
+    {
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "kind": "success"
+    },
+    {
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "kind": "success"
+    },
+    {
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "kind": "success"
+    },
+    {
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "kind": "success"
+    },
+    {
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "kind": "success"
+    },
+    {
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "kind": "forbidden"
+    },
+    {
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "kind": "success"
+    },
+    {
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "kind": "success"
+    },
+    {
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "kind": "success"
+    },
+    {
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "kind": "success"
+    },
+    {
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "kind": "success"
+    },
+    {
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "kind": "success"
+    },
+    {
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "kind": "success"
+    },
+    {
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "kind": "success"
+    },
+    {
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "kind": "success"
+    },
+    {
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "kind": "success"
+    },
+    {
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "kind": "success"
+    },
+    {
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "kind": "success"
+    },
+    {
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "kind": "success"
+    },
+    {
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "kind": "success"
+    },
+    {
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "kind": "success"
+    },
+    {
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "kind": "forbidden"
     }
   ],
   "_groups": {
@@ -3688,14 +4820,14 @@
     "held_tasks": 150,
     "new_templates": 10,
     "new_tasks": 60,
-    "new_goldens": 40,
-    "goldens": 280
+    "new_goldens": 323,
+    "goldens": 563
   },
   "new_composition": {
     "single": 7,
     "composite": 3
   },
-  "pack_content_hash": "sha256:1c88cc20540716e78d9649126e298219d6d752614e9fda7e107611892520e401",
+  "pack_content_hash": "sha256:727fd5419e0ce027f140dc90232b79ec54407d152296c4f836b7eaf899a85eab",
   "status": "local_rule_verified_independent_review_pending",
   "model_calls": 0,
   "db_writes": 0,
@@ -3703,9 +4835,9 @@
     "independent human semantic review",
     "exposure audit",
     "judge policy approval for explicit decline/unresolved outcomes",
-    "Docker image build and digest verification",
     "new DB registration and fingerprint-bound checks",
-    "role3 weighting/repetitions"
+    "role3 weighting/repetitions",
+    "Team review of args_contain_tokens and migration 0012; new pack version registration, no reuse of old fingerprint"
   ],
   "privacy": "Metadata only. Full pack, authoring source, tasks, answers and goldens are team-versioned like existing packs; exclude held from engine experiments and candidate tuning before the final experiment.",
   "local_stdio": {
@@ -3716,9 +4848,10 @@
     "db_writes": 0,
     "write_calls": 0,
     "candidate_runs": 0,
-    "manifest_sha256": "92878547a4728314dbb6d3f624585c0efcb1b9419553d10e42be62fe1ecf3005",
-    "server_version": "0.3.0",
+    "manifest_sha256": "806252931c9bb6453fa0ec4a7525bfc9846105a2084436e611fbdb90182a37d2",
+    "server_version": "0.3.2",
     "image_verified": false,
     "scope": "Scripted private authoring check of ten representative bindings. Not candidate evaluation, autonomous model solving, Docker verification, or independent semantic approval."
-  }
+  },
+  "quality_revision": "review-1210.4"
 }

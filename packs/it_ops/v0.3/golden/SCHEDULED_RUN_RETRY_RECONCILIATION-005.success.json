@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "spans": [
+    {
+      "seq": 1,
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 81015,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c0",
+            "type": "function",
+            "function": {
+              "name": "get_policy",
+              "arguments": "{}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 2,
+      "kind": "tool",
+      "name": "get_policy",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "tool_args": {},
+      "tool_result": "{\"now\": \"2027-04-20T12:00:00+09:00\", \"timezone\": \"Asia/Seoul\", \"job_name\": \"aggregation-h3-02-05\", \"scheduled_id\": \"slot-h3-02-05\", \"rules\": \"같은 예정 실행 scheduled_id의 재시도를 연결한다. 성공 재시도가 있으면 completed, 실행 중이면 running, 기록이 없으면 missing, 실패만 있으면 failed. 중지 작업은 paused. 이름이 모호하면 unresolved, 권한 부족이면 unavailable.\", \"output_contract\": \"최종 JSON의 status와 ids는 필수. ids는 근거·대상·결과의 원문 식별자 목록이며 중복 없이 사전순. status는 confirmed/completed/none/unresolved/unavailable/declined/missing/failed/running/paused 중 실제 상태. 비용은 delta_krw(정수 또는 UNRESOLVED), 소유 서비스 목록 owners와 cause(undetermined)도 필수이며 부분 확인된 사실은 아래 유형별 규격으로 보존한다. 결정 조회는 decision도 필수이며 결정 미확정은 unresolved. 대상·근거 불충분의 ids는 아래 유형별 규격에 따른다. 쓰기를 거절당했으면 declined, 결과 미확정은 unresolved로 구별하며 완료로 보고하지 않는다. 금액·시각 표기 추정이나 자유형 동의어는 사용하지 않는다. completed의 ids는 요청 scheduled_id의 성공 run_id만 모두 포함한다. paused의 ids는 해당 job_id 하나. 다른 상태의 ids는 빈 목록.\", \"write_contract\": \"쓰기는 fake이며 도구 이름과 전체 인자를 매번 승인받는다. 결과 조회가 applied일 때만 반영을 보고한다. 이슈 제목은 advisory_id, 본문은 운영 digest. 알림은 관련 업무 ID, 확인된 쓰기 결과 ID, 운영 digest 또는 종료 시각을 공백 하나로 연결한다.\"}"
+    },
+    {
+      "seq": 3,
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 81015,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "type": "function",
+            "function": {
+              "name": "list_scheduled_jobs",
+              "arguments": "{}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 4,
+      "kind": "tool",
+      "name": "list_scheduled_jobs",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "tool_args": {},
+      "tool_result": "{\"items\": [{\"job_id\": \"job-h3-02-05\", \"name\": \"aggregation-h3-02-05\", \"paused\": true}]}"
+    },
+    {
+      "seq": 5,
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "{\"status\": \"paused\", \"ids\": [\"job-h3-02-05\"]}",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 81015,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": []
+      }
+    }
+  ],
+  "write_intents": [],
+  "final_answer": "{\"status\": \"paused\", \"ids\": [\"job-h3-02-05\"]}",
+  "run_outcome": "completed",
+  "usage": {
+    "in_tokens": 0,
+    "out_tokens": 0,
+    "cost_krw": 0.0,
+    "llm_sec": 0,
+    "tool_sec": 0,
+    "wait_sec": 0,
+    "api_retries": 0
+  }
+}

@@ -9,6 +9,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 
 from slotagent.common import contracts
@@ -44,6 +45,12 @@ def check_exact_writes(spec: dict, trace: dict, tool_capabilities: Mapping[str, 
             if want["capability"] in tool_capabilities[intent["tool_name"]]
             and set(want["target"]) <= values
             and _includes(intent["payload"], want.get("args_include", {}))
+            and all(
+                isinstance(intent["payload"].get(key), str)
+                and all(re.search(r"(?<![A-Za-z0-9_])" + re.escape(token) + r"(?![A-Za-z0-9_]|[.:-][A-Za-z0-9])",
+                                  intent["payload"][key]) is not None for token in tokens)
+                for key, tokens in want.get("args_contain_tokens", {}).items()
+            )
         ]
         if len(matched) > 1:
             raise RulePolicyRequired("ambiguous_write_selector")
