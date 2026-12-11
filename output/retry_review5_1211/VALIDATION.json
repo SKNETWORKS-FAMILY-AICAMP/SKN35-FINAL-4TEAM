@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-11",
+  "pack_version": "v0.3-grader020-review5",
+  "pack_content_hash": "sha256:98aaea60f02dc52084451aedcd1429d183ea6ec2d41510130e332722ce392e4f",
+  "pytest": {
+    "tests": 4,
+    "errors": 0,
+    "failures": 0,
+    "command": ".venv/Scripts/python.exe -m pytest backend/tests/test_retry_review_revision.py --basetemp=tmp/retry_review5_tests_r2_1211 --junitxml=tmp/retry_review5_tests_r2_1211_results.xml -q"
+  },
+  "ruff_passed": true,
+  "catalog_check_passed": true,
+  "archive_files_verified": 739,
+  "common_instructions_sha256": "578d9418462ff85ed5ef7af395d7da6a67ebbf679c1ac314109c8804d7f952df",
+  "source_pack_7_local_files_unchanged": true,
+  "database_modified": false,
+  "live_model_calls": 0,
+  "human_approvals_written": 0,
+  "registered_goldens": {
+    "checked": 573,
+    "mismatched": 0,
+    "positive": 323
+  },
+  "current_regression": {
+    "checked": 49,
+    "mismatched": 0
+  },
+  "historical_checks": {
+    "checked": 92,
+    "matched": 76,
+    "inherited_mismatches": 16,
+    "changed_verdicts": 0
+  }
+}

@@ -17753,9 +17753,9 @@
 
 유형: `VULNERABILITY_DEPLOYED_FIX_VERIFICATION` · 메타데이터 전용: 상세 비공개
 
-## it_ops / v0.3-grader020-review4
+## it_ops / v0.3-grader020-review5
 
-원본: [pack.json](it_ops/v0.3-grader020-review4/pack.json) · 도메인: `it_ops`
+원본: [pack.json](it_ops/v0.3-grader020-review5/pack.json) · 도메인: `it_ops`
 
 템플릿 70개 · 문항 272개 · 골든 573개
 

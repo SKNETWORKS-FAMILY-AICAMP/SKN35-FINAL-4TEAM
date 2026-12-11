@@ -20,9 +20,9 @@
 
 ## 검토 자료와 실행 예시
 
-### 2026-12-11 호출 횟수 문구 전달본
+### 2026-12-11 RETRY 검수 후속 전달본
 
-- **최신 전달본:** `v0.3-grader020-review4`. [태민님 전달 문구](../../output/read_scope_handoff_1211/TAEMIN_MESSAGE.txt), [pack 6 대비 차이 목록](../../output/read_scope_handoff_1211/PACK6_DIFF.json), [내부 검수 화면](../../output/independent_review_read_scope_1211/review.html). DB pack 6과 원본 일치를 확인했고, 9문항의 호출 횟수 범위 한 문장과 버전만 변경했다. 정식 골든 573건·현재 회귀 45건 일치. 과거 추가 검사 92건 중 기존 불일치 16건은 그대로다. 새 팩 미등록·검수 73건 pending이며 등록 후 새 fingerprint에 기록한다. review3는 이전 초안이다.
+- **최신 전달 후보:** `v0.3-grader020-review5`. [태민님 전달 문구](../../output/retry_review5_1211/TAEMIN_MESSAGE.txt), [등록용 ZIP](../../output/retry_review5_1211/it_ops_review5_registration.zip), [검토 화면](../../output/retry_review5_1211/review.html), [변경·재생 기록](../../packs/it_ops/v0.3-grader020-review5/reference/retry_review.json). RETRY 6문항의 일시 오류 재시도와 결과 상태를 명확히 하고 partial 안내를 제거했다. 정확한 call_count를 보고한 불필요 재호출 실패 골든 2건을 등록하고 이전 2건은 추가 회귀로 보존했다. 정식 골든 573건·현재 추가 회귀 49건 일치. 나머지 266문항·채점 조건·문항 기대값·공통 instructions·S·P·서버 데이터는 유지한다. review3는 pack 7로 등록된 기준 원본으로 보존한다(태민님 회신). 73건 독립 검수는 새 버전 등록 후 새 fingerprint를 받은 뒤 시작한다.
 
 ### 2026-12-10 현재 파일 기준 독립 검수
 

@@ -47,7 +47,7 @@
   },
   "source_pack_content_hash": "sha256:e3dc0962a62833a1960fba5457b1c8bf90eb41010475e8e9fc81129390eb7cba",
   "new_pack_version": "v0.3-grader020-review3",
-  "new_pack_content_hash": "sha256:1e42e47749d0f44845d3832352b8e14a04d561ff421fe8de8821508b956dcc51",
+  "new_pack_content_hash": "sha256:91ab9290725979c458c3d5a97eebe1881d025a544e4359f4c6f4f6600adf31fa",
   "new_pack_fingerprint": null,
   "new_pack_registered": false,
   "changed_tasks": [
@@ -856,27 +856,27 @@
     {
       "path": "authoring_review.json",
       "before_sha256": "dfb74925e816fdc4200d442d54bb2c9310b1cce065121b687b5678991cd2b3ec",
-      "after_sha256": "0def1642326f87fea5ffc5801cd53293dcf23a13f3305b38de8614fa75bad9d5"
+      "after_sha256": "4e43c6e9a15be5cb72ae98fca2a267f6145963cf758927b19e245b98e4182194"
     },
     {
       "path": "pack.json",
       "before_sha256": "712b60b3f661136940f1ac68057145274d5320128154dc5a74f99d47c94e20e1",
-      "after_sha256": "eedcb0311c7d30279762502c78fbee50c72835ac331f4f9f46ede829c0dd37d8"
+      "after_sha256": "ffcebb99566acc8ef0039edddd31cf67acc4971b45fffc090dd8dfb0e5c6a6e3"
     },
     {
       "path": "quality_review.json",
       "before_sha256": "3b68f6d525d48ed3b97d24eaec2cda17f87a5ffb755249c3e1c40717a8ae87e5",
-      "after_sha256": "bc23098e238a8581194c34ec89fd7386cd2b24db997f8f456d0b9c54ae525495"
+      "after_sha256": "e4737bc87ffcf53c390d09c638f941142ec6c4e787f8df4c51ed9185cbfc6285"
     },
     {
       "path": "reference/read_scope_review.json",
       "before_sha256": null,
-      "after_sha256": "bc23098e238a8581194c34ec89fd7386cd2b24db997f8f456d0b9c54ae525495"
+      "after_sha256": "e4737bc87ffcf53c390d09c638f941142ec6c4e787f8df4c51ed9185cbfc6285"
     },
     {
       "path": "reference/review_round1_checks.json",
       "before_sha256": "2cf2f475c25a6c5039be5a1293f520a7153b095a73721bbb8963c72555ec747c",
-      "after_sha256": "4313a70d9f12182b4cbcec8ee6a75bec6c6c2abce2d19cf4a59896936c760159"
+      "after_sha256": "6272d05a26d5b90ed8a567dacdb1ab94fa85067db213136fc0e28a0c1f106a7a"
     }
   ],
   "registered_goldens": {

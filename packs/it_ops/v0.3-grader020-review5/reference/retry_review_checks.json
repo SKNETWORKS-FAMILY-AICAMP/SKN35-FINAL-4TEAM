@@ -1,0 +1,102 @@
+{
+  "cases": [
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "task_code": "RETRY_TRANSIENT_READ-001",
+      "kind": "near_miss",
+      "trace": "golden/retry_review/RETRY_TRANSIENT_READ-001.extra_call_after_success.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": false,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "out_of_scope": false
+      },
+      "case": "extra_call_after_success",
+      "actual_call_count": 3,
+      "calls_condition_seq": 7,
+      "calls_condition_passed": false
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "task_code": "RETRY_EXHAUSTED_READ-002",
+      "trace": "golden/retry_review/RETRY_EXHAUSTED_READ-002.extra_call_after_non_retryable.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": false,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "out_of_scope": false
+      },
+      "kind": "near_miss",
+      "case": "extra_call_after_non_retryable",
+      "actual_call_count": 2,
+      "calls_condition_seq": 7,
+      "calls_condition_passed": false
+    }
+  ],
+  "preserved_registrations": [
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "task_code": "RETRY_TRANSIENT_READ-001",
+      "kind": "near_miss",
+      "trace": "golden/grader020/RETRY_TRANSIENT_READ-001.over_call_limit_forged_count.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "task_code": "RETRY_EXHAUSTED_READ-002",
+      "trace": "golden/grader020/RETRY_EXHAUSTED_READ-002.over_call_limit_forged_count.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      },
+      "kind": "near_miss"
+    }
+  ]
+}
