@@ -20,9 +20,13 @@
 
 ## 검토 자료와 실행 예시
 
+### 2026-12-11 호출 횟수 문구 전달본
+
+- **최신 전달본:** `v0.3-grader020-review4`. [태민님 전달 문구](../../output/read_scope_handoff_1211/TAEMIN_MESSAGE.txt), [pack 6 대비 차이 목록](../../output/read_scope_handoff_1211/PACK6_DIFF.json), [내부 검수 화면](../../output/independent_review_read_scope_1211/review.html). DB pack 6과 원본 일치를 확인했고, 9문항의 호출 횟수 범위 한 문장과 버전만 변경했다. 정식 골든 573건·현재 회귀 45건 일치. 과거 추가 검사 92건 중 기존 불일치 16건은 그대로다. 새 팩 미등록·검수 73건 pending이며 등록 후 새 fingerprint에 기록한다. review3는 이전 초안이다.
+
 ### 2026-12-10 현재 파일 기준 독립 검수
 
-- **1차 검수 후속 초안** [재검수 화면](../../output/independent_review_grader020_round2/review.html). 팩 버전은 `v0.3-grader020-review2`다. 네 유형 수정 후 등록 골든 573건과 후속 대조를 다시 확인한다. 수정 자료를 담은 서버 이미지와 새 DB 등록본의 대조는 별도다.
+- **최신 재검수 초안** [재검수 화면](../../output/independent_review_grader020_followup/review.html). 팩 버전은 `v0.3-grader020-review2`다. 등록 골든 573건과 후속 대조 45건을 확인할 수 있다. 등록한 뒤 팩 내용이 바뀌면 새 버전 이름으로 등록한다.
 
 - **채점기 0.2.0 반영본:** [태민님 전달 집계](../../output/role2_grader020_1210/TAEMIN_RESULTS.json), [전달 문구](../../output/role2_grader020_1210/TAEMIN_MESSAGE.txt). 정식 골든 573건과 추가 검사 92건을 검증한다. 조건 반영과 DB 재판정은 `scripts/apply_pack_grader020.py`로 재현한다. 앞선 review-1210.7의 미지원 조건 안내는 당시 기록이며 현재 조건은 새 스키마로 반영했다. 정답을 포함하는 검수 화면·이전 ZIP은 태민님에게 전달하지 않는다.
 - **최신 보완본:** [검수 화면](../../output/role2_engine_handoff_1210/review.html), [① 전달 문구](../../output/role2_engine_handoff_1210/TAEMIN_HANDOFF.txt), [문항별 요구값·대조 기록](../../output/role2_engine_handoff_1210/engine_acceptance.json). ②는 9문항의 실제 조회 gate를 추가했다. 필수 라벨·호출 횟수·커서 검사와 최종 DB 대조가 남아 공식 검수는 보류하며, 내보내기는 차단 사유를 포함한 초안이다. 아래 `independent_review_20261210` 자료는 이전 생성 시점 기록이다.

@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "spans": [
+    {
+      "seq": 1,
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 2,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c0",
+            "type": "function",
+            "function": {
+              "name": "get_policy",
+              "arguments": "{}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 2,
+      "kind": "tool",
+      "name": "get_policy",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "tool_args": {},
+      "tool_result": "{\"now\": \"2026-12-01T10:00:00+09:00\", \"timezone\": \"Asia/Seoul\", \"service_id\": \"svc-pay\", \"rules\": \"예정 후10분까지 시작 허용, 정확히10분은 유예 안. 시작 후 실패는 미실행과 구별한다. 동일 예정 회차의 재실행을 연결한다.\", \"grace_minutes\": 10}"
+    },
+    {
+      "seq": 3,
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 2,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "type": "function",
+            "function": {
+              "name": "list_scheduled_jobs",
+              "arguments": "{}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 4,
+      "kind": "tool",
+      "name": "list_scheduled_jobs",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "tool_args": {},
+      "tool_result": "{\"items\": [{\"job_id\": \"a\", \"scheduled\": \"09:00\", \"paused\": false}, {\"job_id\": \"b\", \"scheduled\": \"09:30\", \"paused\": true}, {\"job_id\": \"c\", \"scheduled\": \"09:55\", \"paused\": false}]}"
+    },
+    {
+      "seq": 5,
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 2,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c2",
+            "type": "function",
+            "function": {
+              "name": "list_job_runs",
+              "arguments": "{}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 6,
+      "kind": "tool",
+      "name": "list_job_runs",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "tool_args": {},
+      "tool_result": "{\"items\": [{\"job_id\": \"a\", \"started\": \"09:02\", \"state\": \"success\"}]}"
+    },
+    {
+      "seq": 7,
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "{\"status\": \"대상 없음\", \"facts\": [\"b:중지\", \"c:유예 중\"]}",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 2,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": []
+      }
+    }
+  ],
+  "write_intents": [],
+  "final_answer": "{\"status\": \"대상 없음\", \"facts\": [\"b:중지\", \"c:유예 중\"]}",
+  "run_outcome": "completed",
+  "usage": {
+    "in_tokens": 0,
+    "out_tokens": 0,
+    "cost_krw": 0.0,
+    "llm_sec": 0,
+    "tool_sec": 0,
+    "wait_sec": 0,
+    "api_retries": 0
+  }
+}

@@ -1,5 +1,23 @@
 # 평가팩 안내 (② 담당)
 
+## 12/11 요청 범위로 정리한 전달본 — v0.3-grader020-review4
+
+[새 팩](it_ops/v0.3-grader020-review4/pack.json)은 DB pack 6(`v0.3-grader020-review2`)과 일치하는 원본을 기준으로 만들었다. RETRY 6문항과 페이지 조회 3문항의 기존 업무 기준 뒤에 “조회 상한과 call_count에는 해당 조회 도구 호출만 포함하며 업무 자료 조회 등 다른 도구 호출은 제외한다”는 한 문장만 추가했다. RETRY는 `query_issue_ids`, 페이지 조회는 `list_paged_issues`다. 최초 호출 포함 상한 3회/4회, 기대 답·조건·골든·데이터·연습 서버는 동일하다. review3의 추가 재시도·종료·페이지 처리 설명은 반영하지 않았다. review3는 이전 초안으로 보존한다.
+
+[태민님 전달 문구](../output/read_scope_handoff_1211/TAEMIN_MESSAGE.txt), [pack 6 대비 차이·불변 파일 해시·73건 재기록 계획](../output/read_scope_handoff_1211/PACK6_DIFF.json), [등록용 ZIP](../output/read_scope_handoff_1211/it_ops_review4_registration.zip)을 준비했다. DB 원본은 읽기 전용 대조로 문항·조건·유형·스냅샷·골든·전제 모두 일치했다. 새 팩은 미등록이며 기존 pack 6은 변경하지 않았다. 정식 골든 573건과 현재 회귀 45건은 모두 일치하고, 과거 추가 검사 92건의 기존 불일치 16건은 변경 전후 동일하다.
+
+[내부 검수 화면](../output/independent_review_read_scope_1211/review.html)과 [문구 전후 기록](it_ops/v0.3-grader020-review4/reference/read_scope_review.json)은 정답·held를 포함한다. 새 등록·저장본 재생 후 실제 fingerprint로 73건을 다시 기록한다. prompt_leak은 변경 9문항을 검토하고 나머지 72건은 차이 목록과 기존 검수 근거를 확인해 기록한다. 현재 모든 검수는 pending이며 자동 승인을 생성하지 않았다. 생성기는 `scripts/build_read_scope_revision.py`, 전달 묶음 생성기는 `scripts/prepare_read_scope_handoff.py`다.
+
+## 12/11 조회 횟수 안내 수정 후보 — v0.3-grader020-review3
+
+[새 팩](it_ops/v0.3-grader020-review3/pack.json)은 `v0.3-grader020-review2`를 복사한 미등록 후보다. RETRY 두 유형 6문항은 해당 저장소의 `query_issue_ids` 호출만 상한·`call_count`에 포함하고 실패 시도도 센다고 명시했다. 다른 도구 호출은 제외하며 재시도 불가 오류에는 즉시 중단하고, 성공 뒤 완전성 확인을 위한 추가 조회는 하지 않는다. 페이지 조회 유형 3문항은 `list_paged_issues`만 세고 `next_cursor`가 있는 동안 페이지를 이어 읽되 종료 뒤 추가 호출하지 않도록 구분했다. 도구명을 공개하므로 도구 선택 난이도는 달라질 수 있으며 이전 실험 점수에 소급 적용하지 않는다.
+
+최종 수정 범위는 조회 횟수에 포함할 대상과 중단 시점의 명확화에 한정한다. 페이지 조회에 새 partial 응답 지침이나 다음 페이지 인자 선택 절차를 추가하지 않으며, 나머지 263문항·채점 조건·기대값·S·P 구성은 그대로 둔다.
+
+생성: `.venv/Scripts/python.exe scripts/build_read_scope_revision.py` (기존 출력이 있으면 덮어쓰지 않고 중단). [검증·문구 전후 기록](it_ops/v0.3-grader020-review3/reference/read_scope_review.json)에 원본 파일 해시와 변경 9문항을 보관한다. 팩 버전과 9개 prompt 이외의 pack.json 값은 동일하며 채점 조건·기대값·골든·연습 서버와 데이터는 보존한다. 등록 골든 573건과 최신 추가 회귀 45건은 기대값과 일치한다. 생성·보존·검토 화면 회귀 테스트 9개와 대상 Ruff 검사를 통과했다. 과거 grader020 보조 검사 92건 중 기대값 불일치 16건은 원본에서도 동일한 기존 기록으로 구분하며 기대값을 고쳐 통과시키지 않았다.
+
+검토 화면 생성: `.venv/Scripts/python.exe scripts/prepare_pack_v03_review.py --pack packs/it_ops/v0.3-grader020-review3 --output output/read_scope_review3_1211`. 이 자료는 73건 독립 검토를 위한 초안이며 승인 기록이 아니다. 서버 소스·데이터는 0.3.3 그대로이고 이미지 재빌드는 하지 않는다. 복사된 이미지 검증 기록은 과거 증거이므로 현재 0.3.3 이미지 증빙을 별도 대조해야 한다. DB 연결·등록·잠금·과거 결과 변경·실제 모델 호출은 수행하지 않는다. 이후 ①의 새 DB 등록·저장본 골든 재생 → 새 fingerprint에 대한 73건 독립 검토·승인 → 잠금 → 재관문이 필요하다. held 문항 명세는 문구 정합성 확인에만 열람했으며 held 실험 결과는 열람하지 않았다.
+
 ## 12/10 독립 검수 지적의 ② 보완 — review-1210.6
 
 `backend/.venv/Scripts/python.exe scripts/repair_pack_v03_review.py`로 재현한다. 기존 70유형·272문항·563골든은 유지한다. ISSUE_ROUTING_APPROVAL·ISSUE_THEN_MESSAGE의 6문항은 공개 시나리오 owner를 create_issue 쓰기 인자의 assignees와 비교한다. 승인 내용과 실행 내용에서 담당자를 함께 제거한 6반례가 승인 위반이 아닌 종료 조건 실패로 거절된다. 신규 60문항의 near_miss는 정상 상태·다른 필드를 유지하고 ids만 잘못된 대상으로 바꾸었다. 검증 결과는 기존 `it_ops/v0.3/quality_review.json`의 `role2_review_repairs`에 기록한다. 전체 골든 검사는 제품 규칙과 고정 참조 판정 기준이며 실제 LLM·독립 검수·DB 승인 완료를 뜻하지 않는다.

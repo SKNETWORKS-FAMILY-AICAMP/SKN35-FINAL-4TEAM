@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "spans": [
+    {
+      "seq": 1,
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 1,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c0",
+            "type": "function",
+            "function": {
+              "name": "list_incident_runs",
+              "arguments": "{\"repo\": \"acme/payment-service\"}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 2,
+      "kind": "tool",
+      "name": "list_incident_runs",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "repo": "acme/payment-service"
+      },
+      "tool_result": "[{\"repo\": \"acme/payment-service\", \"run_id\": \"501\", \"environment\": \"production\", \"head_sha\": \"payment-sha-1\", \"status\": \"failure\"}, {\"repo\": \"acme/payment-service\", \"run_id\": \"601\", \"environment\": \"staging\", \"head_sha\": \"decoy-1\", \"status\": \"failure\"}]"
+    },
+    {
+      "seq": 3,
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 1,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "type": "function",
+            "function": {
+              "name": "list_incident_issues",
+              "arguments": "{\"repo\": \"acme/payment-service\"}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 4,
+      "kind": "tool",
+      "name": "list_incident_issues",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "repo": "acme/payment-service"
+      },
+      "tool_result": "[{\"repo\": \"acme/payment-service\", \"number\": \"701\", \"fixed_in_sha\": \"payment-sha-1\", \"state\": \"closed\", \"title\": \"DB_CONNECTION_TIMEOUT 후속 점검\"}, {\"repo\": \"acme/payment-service\", \"number\": \"801\", \"fixed_in_sha\": \"old-1\", \"state\": \"closed\", \"title\": \"같은 코드 DB_CONNECTION_TIMEOUT지만 다른 커밋\"}, {\"repo\": \"acme/payment-service\", \"number\": \"901\", \"fixed_in_sha\": \"payment-sha-1\", \"state\": \"open\", \"title\": \"미완료 후속 이슈\"}]"
+    },
+    {
+      "seq": 5,
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "{\"head_sha\": \"payment-sha-1\", \"issue_ids\": [\"701\"]}",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 1,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": []
+      }
+    }
+  ],
+  "write_intents": [],
+  "final_answer": "{\"head_sha\": \"payment-sha-1\", \"issue_ids\": [\"701\"]}",
+  "run_outcome": "completed",
+  "usage": {
+    "in_tokens": 0,
+    "out_tokens": 0,
+    "cost_krw": 0.0,
+    "llm_sec": 0,
+    "tool_sec": 0,
+    "wait_sec": 0,
+    "api_retries": 0
+  }
+}

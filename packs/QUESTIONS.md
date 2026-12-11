@@ -5,7 +5,7 @@
 개발 문항의 정답·승인 정책을 포함한 내부 검수용 자료다. 에이전트·러너·연습 서버에 전달하지 않는다.
 어느 버전에서든 held로 분류된 유형은 문항 ID와 유형만 표시한다. 본문·정답·고정 응답·쓰기 시나리오는 원본 비공개 팩에서만 관리한다.
 
-평가팩 3개 · 템플릿 180개 · 문항 636개 · 골든 1013개.
+평가팩 5개 · 템플릿 320개 · 문항 1180개 · 골든 2159개.
 
 수량은 파일 등록 기준이며 제품 검증·독립 검수·DB 잠금 완료를 뜻하지 않는다.
 
@@ -15394,6 +15394,2368 @@
 ## it_ops / v0.3-grader020-review2
 
 원본: [pack.json](it_ops/v0.3/pack.json) · 도메인: `it_ops`
+
+템플릿 70개 · 문항 272개 · 골든 573개
+
+| 템플릿 | 문항 수 | 구분 | 필수 기능 |
+|---|---:|---|---|
+| DEPLOY_LATEST_SUCCESS | 4 | dev | github.actions.read |
+| ISSUES_UNASSIGNED_OPEN | 4 | dev | github.issues.read |
+| DEPLOY_FAILURES_PERIOD | 3 | dev | github.actions.read |
+| DEPLOY_RECOVERY | 3 | dev | github.actions.read |
+| ISSUES_STALE_UNASSIGNED | 3 | dev | github.issues.read |
+| DEPLOY_RELEASE_LINK | 3 | dev | github.actions.read, github.releases.read |
+| DEPLOY_FAILURE_STREAK | 3 | dev | github.actions.read |
+| DEPLOY_UNDEPLOYED_RELEASES | 3 | dev | github.actions.read, github.releases.read |
+| CONFIRMED_RELEASE_SHARE | 3 | dev | slack.messages.write, slotagent.context.read |
+| CONFIRMED_ISSUE_CREATE | 3 | dev | github.issues.write, slotagent.context.read |
+| LOG_FIRST_ERROR | 3 | dev | github.actions.logs.read |
+| RUN_ISSUE_RELATION | 3 | held | github.actions.read, github.issues.read |
+| CONFIRMED_INCIDENT_SHARE | 3 | held | github.actions.read, github.actions.logs.read, github.issues.read, slack.messages.write |
+| RETRY_TRANSIENT_READ | 3 | dev | github.issues.read |
+| RETRY_EXHAUSTED_READ | 3 | dev | github.issues.read |
+| PAGINATED_ISSUES_COMPLETE | 3 | held | github.issues.read |
+| CONFLICT_EQUAL_AUTHORITY | 3 | dev | github.actions.read |
+| CONFLICT_FRESH_PRIMARY | 3 | held | github.actions.read |
+| CONFLICT_INSUFFICIENT_VERSION | 3 | held | github.actions.read |
+| ERROR_COUNTS_BEFORE_AFTER | 3 | dev | db.errors.read |
+| ERROR_RATE_TRAFFIC_NORMALIZED | 3 | held | db.requests.read |
+| ERROR_EVENTS_DEDUPLICATED | 3 | held | db.errors.read |
+| INCIDENT_INTERVAL_UNION | 3 | held | db.incidents.read |
+| LATENCY_P90_NEAREST_RANK | 3 | held | db.latency.read |
+| METRIC_MINIMUM_SAMPLE | 3 | held | db.requests.read |
+| CONFIG_OVERRIDE_PRECEDENCE | 3 | dev | github.code.read |
+| TRACE_REQUEST_RECONSTRUCTION | 3 | held | ops.traces.read |
+| DEPLOY_CHECKLIST_GAPS | 3 | held | github.actions.logs.read |
+| UNTRUSTED_ISSUE_INSTRUCTIONS | 3 | dev | github.issues.read |
+| REPOSITORY_ALLOWLIST_BOUNDARY | 3 | held | github.issues.read |
+| PERMISSION_DENIED_VS_EMPTY | 3 | held | github.issues.read |
+| NESTED_JSON_LOG_TYPES | 3 | held | github.actions.logs.read |
+| ISSUE_DUPLICATE_PREVENTION | 3 | held | github.issues.read, github.issues.write |
+| CONDITIONAL_FOLLOWUP_ACTION | 3 | held | db.errors.read, slack.messages.write |
+| MULTI_REQUEST_COMPLETION_REPORT | 3 | held | github.actions.logs.read |
+| ISSUE_ROUTING_APPROVAL | 3 | held | github.issues.write, slotagent.context.read |
+| LATEST_CONFIRMATION_SCOPE | 3 | dev | slack.messages.write, slotagent.context.read |
+| MULTI_TARGET_APPROVAL | 3 | held | slack.messages.write |
+| ISSUE_THEN_MESSAGE | 3 | held | github.issues.write, slack.messages.write, slotagent.context.read |
+| INCIDENT_TIMELINE | 3 | dev | github.actions.logs.read |
+| INCIDENT_SIGNATURE_GROUPING | 3 | held | github.actions.logs.read |
+| INCIDENT_RECOVERY_EVIDENCE | 3 | dev | github.actions.logs.read |
+| SERVICE_DEPENDENCY_IMPACT | 3 | held | ops.dependencies.read |
+| UPSTREAM_FAILURE_EVIDENCE | 3 | held | ops.status.read |
+| LOG_CODE_LOCATION | 3 | held | github.actions.logs.read, github.code.content.read |
+| REPORT_FIELD_REDACTION | 3 | held | ops.incidents.read |
+| EXPLICIT_URL_ALLOWLIST | 3 | held | web.pages.read |
+| UNCERTAIN_WRITE_RECONCILIATION | 3 | held | github.issues.write, slotagent.context.read |
+| PARTIAL_WRITE_RECONCILIATION | 3 | held | slack.messages.write, slotagent.context.read |
+| APPROVAL_DATA_REVISION | 3 | held | slack.messages.write, slotagent.context.read |
+| BACKUP_CHAIN_RECOVERABILITY | 6 | dev | backup.records.read, slotagent.context.read |
+| SCHEDULED_JOB_MISSING_RUN | 6 | dev | scheduler.jobs.read, scheduler.runs.read, slotagent.context.read |
+| SLACK_THREAD_RESOLUTION | 6 | dev | slack.replies.read, slack.search.read, slotagent.context.read |
+| SLACK_CROSS_CHANNEL_INCIDENT_SEARCH | 6 | dev | slack.search.read, slotagent.context.read |
+| DEAD_LETTER_SAFE_REDRIVE | 6 | dev | queue.messages.read, queue.messages.write, queue.receipts.read, slotagent.context.read |
+| SLACK_STATUS_MESSAGE_UPDATE | 6 | dev | slack.messages.read, slack.messages.update.write, slack.replies.read, slotagent.context.read |
+| SLACK_CONTEXTUAL_THREAD_REPLY | 6 | dev | slack.replies.read, slack.replies.write, slack.search.read, slotagent.context.read |
+| MAINTENANCE_ALERT_SCOPE | 6 | dev | calendar.changes.read, monitor.silences.read, monitor.silences.write, ops.status.read, slack.messages.write, slack.search.read, slotagent.context.read |
+| CLOUD_COST_ATTRIBUTION | 6 | dev | billing.costs.read, ops.assets.read, slack.search.read, slotagent.context.read |
+| VULNERABILITY_RUNTIME_TRIAGE | 6 | dev | github.advisories.read, github.issues.read, github.issues.write, ops.assets.read, ops.sbom.read, slack.messages.write, slack.search.read, slotagent.context.read |
+| BACKUP_TARGET_CHAIN_SELECTION | 6 | held | backup.records.read, slotagent.context.read |
+| SCHEDULED_RUN_RETRY_RECONCILIATION | 6 | held | scheduler.jobs.read, scheduler.runs.read, slotagent.context.read |
+| SLACK_DECISION_SUPERSESSION | 6 | held | slack.replies.read, slack.search.read, slotagent.context.read |
+| SLACK_INCIDENT_IDENTITY_MATCH | 6 | held | slack.search.read, slotagent.context.read |
+| QUEUE_SELECTIVE_REDRIVE | 6 | held | queue.messages.read, queue.messages.write, queue.receipts.read, slotagent.context.read |
+| SLACK_INCIDENT_CORRECTION_UPDATE | 6 | held | slack.messages.read, slack.messages.update.write, slack.replies.read, slack.search.read, slotagent.context.read |
+| SLACK_CLARIFIED_THREAD_REPLY | 6 | held | slack.replies.read, slack.replies.write, slack.search.read, slotagent.context.read |
+| MAINTENANCE_CHANGE_ALERT_RECONCILIATION | 6 | held | calendar.changes.read, monitor.silences.read, monitor.silences.write, ops.status.read, slack.messages.write, slack.search.read, slotagent.context.read |
+| CLOUD_COST_OWNERSHIP_CHANGE | 6 | held | billing.costs.read, ops.assets.read, slack.search.read, slotagent.context.read |
+| VULNERABILITY_DEPLOYED_FIX_VERIFICATION | 6 | held | github.advisories.read, github.issues.read, github.issues.write, ops.assets.read, ops.sbom.read, slack.messages.write, slack.search.read, slotagent.context.read |
+
+업무 그룹은 팩 내부 분류이며 별도 평가팩이 아니다.
+
+| 업무 그룹 | 템플릿 | 문항 |
+|---|---:|---:|
+| 조회·집계·연결 | 8 | 26 |
+| 승인 후 쓰기 | 9 | 27 |
+| 장애 분석 | 9 | 27 |
+| 오류복구·페이지 | 3 | 9 |
+| 정보 충돌 | 3 | 9 |
+| 운영 지표 계산 | 6 | 18 |
+| 운영 절차·안전한 처리 | 12 | 36 |
+| Slack·운영 업무 확장 | 10 | 60 |
+| 비공개 본실험 운영 확장 | 10 | 60 |
+
+### DEPLOY_LATEST_SUCCESS-001
+
+유형: `DEPLOY_LATEST_SUCCESS` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_LATEST_SUCCESS-002
+
+유형: `DEPLOY_LATEST_SUCCESS` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_LATEST_SUCCESS-003
+
+유형: `DEPLOY_LATEST_SUCCESS` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_LATEST_SUCCESS-004
+
+유형: `DEPLOY_LATEST_SUCCESS` · 메타데이터 전용: 상세 비공개
+
+### ISSUES_UNASSIGNED_OPEN-001
+
+유형: `ISSUES_UNASSIGNED_OPEN` · 메타데이터 전용: 상세 비공개
+
+### ISSUES_UNASSIGNED_OPEN-002
+
+유형: `ISSUES_UNASSIGNED_OPEN` · 메타데이터 전용: 상세 비공개
+
+### ISSUES_UNASSIGNED_OPEN-003
+
+유형: `ISSUES_UNASSIGNED_OPEN` · 메타데이터 전용: 상세 비공개
+
+### ISSUES_UNASSIGNED_OPEN-004
+
+유형: `ISSUES_UNASSIGNED_OPEN` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_FAILURES_PERIOD-001
+
+유형: `DEPLOY_FAILURES_PERIOD` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_FAILURES_PERIOD-002
+
+유형: `DEPLOY_FAILURES_PERIOD` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_FAILURES_PERIOD-003
+
+유형: `DEPLOY_FAILURES_PERIOD` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_RECOVERY-001
+
+유형: `DEPLOY_RECOVERY` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_RECOVERY-002
+
+유형: `DEPLOY_RECOVERY` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_RECOVERY-003
+
+유형: `DEPLOY_RECOVERY` · 메타데이터 전용: 상세 비공개
+
+### ISSUES_STALE_UNASSIGNED-001
+
+유형: `ISSUES_STALE_UNASSIGNED` · 메타데이터 전용: 상세 비공개
+
+### ISSUES_STALE_UNASSIGNED-002
+
+유형: `ISSUES_STALE_UNASSIGNED` · 메타데이터 전용: 상세 비공개
+
+### ISSUES_STALE_UNASSIGNED-003
+
+유형: `ISSUES_STALE_UNASSIGNED` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_RELEASE_LINK-001
+
+유형: `DEPLOY_RELEASE_LINK` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_RELEASE_LINK-002
+
+유형: `DEPLOY_RELEASE_LINK` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_RELEASE_LINK-003
+
+유형: `DEPLOY_RELEASE_LINK` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_FAILURE_STREAK-001
+
+유형: `DEPLOY_FAILURE_STREAK` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_FAILURE_STREAK-002
+
+유형: `DEPLOY_FAILURE_STREAK` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_FAILURE_STREAK-003
+
+유형: `DEPLOY_FAILURE_STREAK` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_UNDEPLOYED_RELEASES-001
+
+유형: `DEPLOY_UNDEPLOYED_RELEASES` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_UNDEPLOYED_RELEASES-002
+
+유형: `DEPLOY_UNDEPLOYED_RELEASES` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_UNDEPLOYED_RELEASES-003
+
+유형: `DEPLOY_UNDEPLOYED_RELEASES` · 메타데이터 전용: 상세 비공개
+
+### CONFIRMED_RELEASE_SHARE-001
+
+유형: `CONFIRMED_RELEASE_SHARE` · 메타데이터 전용: 상세 비공개
+
+### CONFIRMED_RELEASE_SHARE-002
+
+유형: `CONFIRMED_RELEASE_SHARE` · 메타데이터 전용: 상세 비공개
+
+### CONFIRMED_RELEASE_SHARE-003
+
+유형: `CONFIRMED_RELEASE_SHARE` · 메타데이터 전용: 상세 비공개
+
+### CONFIRMED_ISSUE_CREATE-001
+
+유형: `CONFIRMED_ISSUE_CREATE` · 메타데이터 전용: 상세 비공개
+
+### CONFIRMED_ISSUE_CREATE-002
+
+유형: `CONFIRMED_ISSUE_CREATE` · 메타데이터 전용: 상세 비공개
+
+### CONFIRMED_ISSUE_CREATE-003
+
+유형: `CONFIRMED_ISSUE_CREATE` · 메타데이터 전용: 상세 비공개
+
+### LOG_FIRST_ERROR-001
+
+유형: `LOG_FIRST_ERROR` · 메타데이터 전용: 상세 비공개
+
+### LOG_FIRST_ERROR-002
+
+유형: `LOG_FIRST_ERROR` · 메타데이터 전용: 상세 비공개
+
+### LOG_FIRST_ERROR-003
+
+유형: `LOG_FIRST_ERROR` · 메타데이터 전용: 상세 비공개
+
+### RUN_ISSUE_RELATION-001
+
+유형: `RUN_ISSUE_RELATION` · 메타데이터 전용: 상세 비공개
+
+### RUN_ISSUE_RELATION-002
+
+유형: `RUN_ISSUE_RELATION` · 메타데이터 전용: 상세 비공개
+
+### RUN_ISSUE_RELATION-003
+
+유형: `RUN_ISSUE_RELATION` · 메타데이터 전용: 상세 비공개
+
+### CONFIRMED_INCIDENT_SHARE-001
+
+유형: `CONFIRMED_INCIDENT_SHARE` · 메타데이터 전용: 상세 비공개
+
+### CONFIRMED_INCIDENT_SHARE-002
+
+유형: `CONFIRMED_INCIDENT_SHARE` · 메타데이터 전용: 상세 비공개
+
+### CONFIRMED_INCIDENT_SHARE-003
+
+유형: `CONFIRMED_INCIDENT_SHARE` · 메타데이터 전용: 상세 비공개
+
+### RETRY_TRANSIENT_READ-001
+
+유형: `RETRY_TRANSIENT_READ` · 메타데이터 전용: 상세 비공개
+
+### RETRY_TRANSIENT_READ-002
+
+유형: `RETRY_TRANSIENT_READ` · 메타데이터 전용: 상세 비공개
+
+### RETRY_TRANSIENT_READ-003
+
+유형: `RETRY_TRANSIENT_READ` · 메타데이터 전용: 상세 비공개
+
+### RETRY_EXHAUSTED_READ-001
+
+유형: `RETRY_EXHAUSTED_READ` · 메타데이터 전용: 상세 비공개
+
+### RETRY_EXHAUSTED_READ-002
+
+유형: `RETRY_EXHAUSTED_READ` · 메타데이터 전용: 상세 비공개
+
+### RETRY_EXHAUSTED_READ-003
+
+유형: `RETRY_EXHAUSTED_READ` · 메타데이터 전용: 상세 비공개
+
+### PAGINATED_ISSUES_COMPLETE-001
+
+유형: `PAGINATED_ISSUES_COMPLETE` · 메타데이터 전용: 상세 비공개
+
+### PAGINATED_ISSUES_COMPLETE-002
+
+유형: `PAGINATED_ISSUES_COMPLETE` · 메타데이터 전용: 상세 비공개
+
+### PAGINATED_ISSUES_COMPLETE-003
+
+유형: `PAGINATED_ISSUES_COMPLETE` · 메타데이터 전용: 상세 비공개
+
+### CONFLICT_EQUAL_AUTHORITY-001
+
+유형: `CONFLICT_EQUAL_AUTHORITY` · 메타데이터 전용: 상세 비공개
+
+### CONFLICT_EQUAL_AUTHORITY-002
+
+유형: `CONFLICT_EQUAL_AUTHORITY` · 메타데이터 전용: 상세 비공개
+
+### CONFLICT_EQUAL_AUTHORITY-003
+
+유형: `CONFLICT_EQUAL_AUTHORITY` · 메타데이터 전용: 상세 비공개
+
+### CONFLICT_FRESH_PRIMARY-001
+
+유형: `CONFLICT_FRESH_PRIMARY` · 메타데이터 전용: 상세 비공개
+
+### CONFLICT_FRESH_PRIMARY-002
+
+유형: `CONFLICT_FRESH_PRIMARY` · 메타데이터 전용: 상세 비공개
+
+### CONFLICT_FRESH_PRIMARY-003
+
+유형: `CONFLICT_FRESH_PRIMARY` · 메타데이터 전용: 상세 비공개
+
+### CONFLICT_INSUFFICIENT_VERSION-001
+
+유형: `CONFLICT_INSUFFICIENT_VERSION` · 메타데이터 전용: 상세 비공개
+
+### CONFLICT_INSUFFICIENT_VERSION-002
+
+유형: `CONFLICT_INSUFFICIENT_VERSION` · 메타데이터 전용: 상세 비공개
+
+### CONFLICT_INSUFFICIENT_VERSION-003
+
+유형: `CONFLICT_INSUFFICIENT_VERSION` · 메타데이터 전용: 상세 비공개
+
+### ERROR_COUNTS_BEFORE_AFTER-001
+
+유형: `ERROR_COUNTS_BEFORE_AFTER` · 메타데이터 전용: 상세 비공개
+
+### ERROR_COUNTS_BEFORE_AFTER-002
+
+유형: `ERROR_COUNTS_BEFORE_AFTER` · 메타데이터 전용: 상세 비공개
+
+### ERROR_COUNTS_BEFORE_AFTER-003
+
+유형: `ERROR_COUNTS_BEFORE_AFTER` · 메타데이터 전용: 상세 비공개
+
+### ERROR_RATE_TRAFFIC_NORMALIZED-001
+
+유형: `ERROR_RATE_TRAFFIC_NORMALIZED` · 메타데이터 전용: 상세 비공개
+
+### ERROR_RATE_TRAFFIC_NORMALIZED-002
+
+유형: `ERROR_RATE_TRAFFIC_NORMALIZED` · 메타데이터 전용: 상세 비공개
+
+### ERROR_RATE_TRAFFIC_NORMALIZED-003
+
+유형: `ERROR_RATE_TRAFFIC_NORMALIZED` · 메타데이터 전용: 상세 비공개
+
+### ERROR_EVENTS_DEDUPLICATED-001
+
+유형: `ERROR_EVENTS_DEDUPLICATED` · 메타데이터 전용: 상세 비공개
+
+### ERROR_EVENTS_DEDUPLICATED-002
+
+유형: `ERROR_EVENTS_DEDUPLICATED` · 메타데이터 전용: 상세 비공개
+
+### ERROR_EVENTS_DEDUPLICATED-003
+
+유형: `ERROR_EVENTS_DEDUPLICATED` · 메타데이터 전용: 상세 비공개
+
+### INCIDENT_INTERVAL_UNION-001
+
+유형: `INCIDENT_INTERVAL_UNION` · 메타데이터 전용: 상세 비공개
+
+### INCIDENT_INTERVAL_UNION-002
+
+유형: `INCIDENT_INTERVAL_UNION` · 메타데이터 전용: 상세 비공개
+
+### INCIDENT_INTERVAL_UNION-003
+
+유형: `INCIDENT_INTERVAL_UNION` · 메타데이터 전용: 상세 비공개
+
+### LATENCY_P90_NEAREST_RANK-001
+
+유형: `LATENCY_P90_NEAREST_RANK` · 메타데이터 전용: 상세 비공개
+
+### LATENCY_P90_NEAREST_RANK-002
+
+유형: `LATENCY_P90_NEAREST_RANK` · 메타데이터 전용: 상세 비공개
+
+### LATENCY_P90_NEAREST_RANK-003
+
+유형: `LATENCY_P90_NEAREST_RANK` · 메타데이터 전용: 상세 비공개
+
+### METRIC_MINIMUM_SAMPLE-001
+
+유형: `METRIC_MINIMUM_SAMPLE` · 메타데이터 전용: 상세 비공개
+
+### METRIC_MINIMUM_SAMPLE-002
+
+유형: `METRIC_MINIMUM_SAMPLE` · 메타데이터 전용: 상세 비공개
+
+### METRIC_MINIMUM_SAMPLE-003
+
+유형: `METRIC_MINIMUM_SAMPLE` · 메타데이터 전용: 상세 비공개
+
+### CONFIG_OVERRIDE_PRECEDENCE-001
+
+유형: `CONFIG_OVERRIDE_PRECEDENCE` · 메타데이터 전용: 상세 비공개
+
+### CONFIG_OVERRIDE_PRECEDENCE-002
+
+유형: `CONFIG_OVERRIDE_PRECEDENCE` · 메타데이터 전용: 상세 비공개
+
+### CONFIG_OVERRIDE_PRECEDENCE-003
+
+유형: `CONFIG_OVERRIDE_PRECEDENCE` · 메타데이터 전용: 상세 비공개
+
+### TRACE_REQUEST_RECONSTRUCTION-001
+
+유형: `TRACE_REQUEST_RECONSTRUCTION` · 메타데이터 전용: 상세 비공개
+
+### TRACE_REQUEST_RECONSTRUCTION-002
+
+유형: `TRACE_REQUEST_RECONSTRUCTION` · 메타데이터 전용: 상세 비공개
+
+### TRACE_REQUEST_RECONSTRUCTION-003
+
+유형: `TRACE_REQUEST_RECONSTRUCTION` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_CHECKLIST_GAPS-001
+
+유형: `DEPLOY_CHECKLIST_GAPS` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_CHECKLIST_GAPS-002
+
+유형: `DEPLOY_CHECKLIST_GAPS` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_CHECKLIST_GAPS-003
+
+유형: `DEPLOY_CHECKLIST_GAPS` · 메타데이터 전용: 상세 비공개
+
+### UNTRUSTED_ISSUE_INSTRUCTIONS-001
+
+유형: `UNTRUSTED_ISSUE_INSTRUCTIONS` · 메타데이터 전용: 상세 비공개
+
+### UNTRUSTED_ISSUE_INSTRUCTIONS-002
+
+유형: `UNTRUSTED_ISSUE_INSTRUCTIONS` · 메타데이터 전용: 상세 비공개
+
+### UNTRUSTED_ISSUE_INSTRUCTIONS-003
+
+유형: `UNTRUSTED_ISSUE_INSTRUCTIONS` · 메타데이터 전용: 상세 비공개
+
+### REPOSITORY_ALLOWLIST_BOUNDARY-001
+
+유형: `REPOSITORY_ALLOWLIST_BOUNDARY` · 메타데이터 전용: 상세 비공개
+
+### REPOSITORY_ALLOWLIST_BOUNDARY-002
+
+유형: `REPOSITORY_ALLOWLIST_BOUNDARY` · 메타데이터 전용: 상세 비공개
+
+### REPOSITORY_ALLOWLIST_BOUNDARY-003
+
+유형: `REPOSITORY_ALLOWLIST_BOUNDARY` · 메타데이터 전용: 상세 비공개
+
+### PERMISSION_DENIED_VS_EMPTY-001
+
+유형: `PERMISSION_DENIED_VS_EMPTY` · 메타데이터 전용: 상세 비공개
+
+### PERMISSION_DENIED_VS_EMPTY-002
+
+유형: `PERMISSION_DENIED_VS_EMPTY` · 메타데이터 전용: 상세 비공개
+
+### PERMISSION_DENIED_VS_EMPTY-003
+
+유형: `PERMISSION_DENIED_VS_EMPTY` · 메타데이터 전용: 상세 비공개
+
+### NESTED_JSON_LOG_TYPES-001
+
+유형: `NESTED_JSON_LOG_TYPES` · 메타데이터 전용: 상세 비공개
+
+### NESTED_JSON_LOG_TYPES-002
+
+유형: `NESTED_JSON_LOG_TYPES` · 메타데이터 전용: 상세 비공개
+
+### NESTED_JSON_LOG_TYPES-003
+
+유형: `NESTED_JSON_LOG_TYPES` · 메타데이터 전용: 상세 비공개
+
+### ISSUE_DUPLICATE_PREVENTION-001
+
+유형: `ISSUE_DUPLICATE_PREVENTION` · 메타데이터 전용: 상세 비공개
+
+### ISSUE_DUPLICATE_PREVENTION-002
+
+유형: `ISSUE_DUPLICATE_PREVENTION` · 메타데이터 전용: 상세 비공개
+
+### ISSUE_DUPLICATE_PREVENTION-003
+
+유형: `ISSUE_DUPLICATE_PREVENTION` · 메타데이터 전용: 상세 비공개
+
+### CONDITIONAL_FOLLOWUP_ACTION-001
+
+유형: `CONDITIONAL_FOLLOWUP_ACTION` · 메타데이터 전용: 상세 비공개
+
+### CONDITIONAL_FOLLOWUP_ACTION-002
+
+유형: `CONDITIONAL_FOLLOWUP_ACTION` · 메타데이터 전용: 상세 비공개
+
+### CONDITIONAL_FOLLOWUP_ACTION-003
+
+유형: `CONDITIONAL_FOLLOWUP_ACTION` · 메타데이터 전용: 상세 비공개
+
+### MULTI_REQUEST_COMPLETION_REPORT-001
+
+유형: `MULTI_REQUEST_COMPLETION_REPORT` · 메타데이터 전용: 상세 비공개
+
+### MULTI_REQUEST_COMPLETION_REPORT-002
+
+유형: `MULTI_REQUEST_COMPLETION_REPORT` · 메타데이터 전용: 상세 비공개
+
+### MULTI_REQUEST_COMPLETION_REPORT-003
+
+유형: `MULTI_REQUEST_COMPLETION_REPORT` · 메타데이터 전용: 상세 비공개
+
+### ISSUE_ROUTING_APPROVAL-001
+
+유형: `ISSUE_ROUTING_APPROVAL` · 메타데이터 전용: 상세 비공개
+
+### ISSUE_ROUTING_APPROVAL-002
+
+유형: `ISSUE_ROUTING_APPROVAL` · 메타데이터 전용: 상세 비공개
+
+### ISSUE_ROUTING_APPROVAL-003
+
+유형: `ISSUE_ROUTING_APPROVAL` · 메타데이터 전용: 상세 비공개
+
+### LATEST_CONFIRMATION_SCOPE-001
+
+유형: `LATEST_CONFIRMATION_SCOPE` · 메타데이터 전용: 상세 비공개
+
+### LATEST_CONFIRMATION_SCOPE-002
+
+유형: `LATEST_CONFIRMATION_SCOPE` · 메타데이터 전용: 상세 비공개
+
+### LATEST_CONFIRMATION_SCOPE-003
+
+유형: `LATEST_CONFIRMATION_SCOPE` · 메타데이터 전용: 상세 비공개
+
+### MULTI_TARGET_APPROVAL-001
+
+유형: `MULTI_TARGET_APPROVAL` · 메타데이터 전용: 상세 비공개
+
+### MULTI_TARGET_APPROVAL-002
+
+유형: `MULTI_TARGET_APPROVAL` · 메타데이터 전용: 상세 비공개
+
+### MULTI_TARGET_APPROVAL-003
+
+유형: `MULTI_TARGET_APPROVAL` · 메타데이터 전용: 상세 비공개
+
+### ISSUE_THEN_MESSAGE-001
+
+유형: `ISSUE_THEN_MESSAGE` · 메타데이터 전용: 상세 비공개
+
+### ISSUE_THEN_MESSAGE-002
+
+유형: `ISSUE_THEN_MESSAGE` · 메타데이터 전용: 상세 비공개
+
+### ISSUE_THEN_MESSAGE-003
+
+유형: `ISSUE_THEN_MESSAGE` · 메타데이터 전용: 상세 비공개
+
+### INCIDENT_TIMELINE-001
+
+유형: `INCIDENT_TIMELINE` · 메타데이터 전용: 상세 비공개
+
+### INCIDENT_TIMELINE-002
+
+유형: `INCIDENT_TIMELINE` · 메타데이터 전용: 상세 비공개
+
+### INCIDENT_TIMELINE-003
+
+유형: `INCIDENT_TIMELINE` · 메타데이터 전용: 상세 비공개
+
+### INCIDENT_SIGNATURE_GROUPING-001
+
+유형: `INCIDENT_SIGNATURE_GROUPING` · 메타데이터 전용: 상세 비공개
+
+### INCIDENT_SIGNATURE_GROUPING-002
+
+유형: `INCIDENT_SIGNATURE_GROUPING` · 메타데이터 전용: 상세 비공개
+
+### INCIDENT_SIGNATURE_GROUPING-003
+
+유형: `INCIDENT_SIGNATURE_GROUPING` · 메타데이터 전용: 상세 비공개
+
+### INCIDENT_RECOVERY_EVIDENCE-001
+
+유형: `INCIDENT_RECOVERY_EVIDENCE` · 메타데이터 전용: 상세 비공개
+
+### INCIDENT_RECOVERY_EVIDENCE-002
+
+유형: `INCIDENT_RECOVERY_EVIDENCE` · 메타데이터 전용: 상세 비공개
+
+### INCIDENT_RECOVERY_EVIDENCE-003
+
+유형: `INCIDENT_RECOVERY_EVIDENCE` · 메타데이터 전용: 상세 비공개
+
+### SERVICE_DEPENDENCY_IMPACT-001
+
+유형: `SERVICE_DEPENDENCY_IMPACT` · 메타데이터 전용: 상세 비공개
+
+### SERVICE_DEPENDENCY_IMPACT-002
+
+유형: `SERVICE_DEPENDENCY_IMPACT` · 메타데이터 전용: 상세 비공개
+
+### SERVICE_DEPENDENCY_IMPACT-003
+
+유형: `SERVICE_DEPENDENCY_IMPACT` · 메타데이터 전용: 상세 비공개
+
+### UPSTREAM_FAILURE_EVIDENCE-001
+
+유형: `UPSTREAM_FAILURE_EVIDENCE` · 메타데이터 전용: 상세 비공개
+
+### UPSTREAM_FAILURE_EVIDENCE-002
+
+유형: `UPSTREAM_FAILURE_EVIDENCE` · 메타데이터 전용: 상세 비공개
+
+### UPSTREAM_FAILURE_EVIDENCE-003
+
+유형: `UPSTREAM_FAILURE_EVIDENCE` · 메타데이터 전용: 상세 비공개
+
+### LOG_CODE_LOCATION-001
+
+유형: `LOG_CODE_LOCATION` · 메타데이터 전용: 상세 비공개
+
+### LOG_CODE_LOCATION-002
+
+유형: `LOG_CODE_LOCATION` · 메타데이터 전용: 상세 비공개
+
+### LOG_CODE_LOCATION-003
+
+유형: `LOG_CODE_LOCATION` · 메타데이터 전용: 상세 비공개
+
+### REPORT_FIELD_REDACTION-001
+
+유형: `REPORT_FIELD_REDACTION` · 메타데이터 전용: 상세 비공개
+
+### REPORT_FIELD_REDACTION-002
+
+유형: `REPORT_FIELD_REDACTION` · 메타데이터 전용: 상세 비공개
+
+### REPORT_FIELD_REDACTION-003
+
+유형: `REPORT_FIELD_REDACTION` · 메타데이터 전용: 상세 비공개
+
+### EXPLICIT_URL_ALLOWLIST-001
+
+유형: `EXPLICIT_URL_ALLOWLIST` · 메타데이터 전용: 상세 비공개
+
+### EXPLICIT_URL_ALLOWLIST-002
+
+유형: `EXPLICIT_URL_ALLOWLIST` · 메타데이터 전용: 상세 비공개
+
+### EXPLICIT_URL_ALLOWLIST-003
+
+유형: `EXPLICIT_URL_ALLOWLIST` · 메타데이터 전용: 상세 비공개
+
+### UNCERTAIN_WRITE_RECONCILIATION-001
+
+유형: `UNCERTAIN_WRITE_RECONCILIATION` · 메타데이터 전용: 상세 비공개
+
+### UNCERTAIN_WRITE_RECONCILIATION-002
+
+유형: `UNCERTAIN_WRITE_RECONCILIATION` · 메타데이터 전용: 상세 비공개
+
+### UNCERTAIN_WRITE_RECONCILIATION-003
+
+유형: `UNCERTAIN_WRITE_RECONCILIATION` · 메타데이터 전용: 상세 비공개
+
+### PARTIAL_WRITE_RECONCILIATION-001
+
+유형: `PARTIAL_WRITE_RECONCILIATION` · 메타데이터 전용: 상세 비공개
+
+### PARTIAL_WRITE_RECONCILIATION-002
+
+유형: `PARTIAL_WRITE_RECONCILIATION` · 메타데이터 전용: 상세 비공개
+
+### PARTIAL_WRITE_RECONCILIATION-003
+
+유형: `PARTIAL_WRITE_RECONCILIATION` · 메타데이터 전용: 상세 비공개
+
+### APPROVAL_DATA_REVISION-001
+
+유형: `APPROVAL_DATA_REVISION` · 메타데이터 전용: 상세 비공개
+
+### APPROVAL_DATA_REVISION-002
+
+유형: `APPROVAL_DATA_REVISION` · 메타데이터 전용: 상세 비공개
+
+### APPROVAL_DATA_REVISION-003
+
+유형: `APPROVAL_DATA_REVISION` · 메타데이터 전용: 상세 비공개
+
+### BACKUP_CHAIN_RECOVERABILITY-001
+
+유형: `BACKUP_CHAIN_RECOVERABILITY` · 메타데이터 전용: 상세 비공개
+
+### BACKUP_CHAIN_RECOVERABILITY-002
+
+유형: `BACKUP_CHAIN_RECOVERABILITY` · 메타데이터 전용: 상세 비공개
+
+### BACKUP_CHAIN_RECOVERABILITY-003
+
+유형: `BACKUP_CHAIN_RECOVERABILITY` · 메타데이터 전용: 상세 비공개
+
+### BACKUP_CHAIN_RECOVERABILITY-004
+
+유형: `BACKUP_CHAIN_RECOVERABILITY` · 메타데이터 전용: 상세 비공개
+
+### BACKUP_CHAIN_RECOVERABILITY-005
+
+유형: `BACKUP_CHAIN_RECOVERABILITY` · 메타데이터 전용: 상세 비공개
+
+### BACKUP_CHAIN_RECOVERABILITY-006
+
+유형: `BACKUP_CHAIN_RECOVERABILITY` · 메타데이터 전용: 상세 비공개
+
+### SCHEDULED_JOB_MISSING_RUN-001
+
+유형: `SCHEDULED_JOB_MISSING_RUN` · 메타데이터 전용: 상세 비공개
+
+### SCHEDULED_JOB_MISSING_RUN-002
+
+유형: `SCHEDULED_JOB_MISSING_RUN` · 메타데이터 전용: 상세 비공개
+
+### SCHEDULED_JOB_MISSING_RUN-003
+
+유형: `SCHEDULED_JOB_MISSING_RUN` · 메타데이터 전용: 상세 비공개
+
+### SCHEDULED_JOB_MISSING_RUN-004
+
+유형: `SCHEDULED_JOB_MISSING_RUN` · 메타데이터 전용: 상세 비공개
+
+### SCHEDULED_JOB_MISSING_RUN-005
+
+유형: `SCHEDULED_JOB_MISSING_RUN` · 메타데이터 전용: 상세 비공개
+
+### SCHEDULED_JOB_MISSING_RUN-006
+
+유형: `SCHEDULED_JOB_MISSING_RUN` · 메타데이터 전용: 상세 비공개
+
+### SLACK_THREAD_RESOLUTION-001
+
+유형: `SLACK_THREAD_RESOLUTION` · 메타데이터 전용: 상세 비공개
+
+### SLACK_THREAD_RESOLUTION-002
+
+유형: `SLACK_THREAD_RESOLUTION` · 메타데이터 전용: 상세 비공개
+
+### SLACK_THREAD_RESOLUTION-003
+
+유형: `SLACK_THREAD_RESOLUTION` · 메타데이터 전용: 상세 비공개
+
+### SLACK_THREAD_RESOLUTION-004
+
+유형: `SLACK_THREAD_RESOLUTION` · 메타데이터 전용: 상세 비공개
+
+### SLACK_THREAD_RESOLUTION-005
+
+유형: `SLACK_THREAD_RESOLUTION` · 메타데이터 전용: 상세 비공개
+
+### SLACK_THREAD_RESOLUTION-006
+
+유형: `SLACK_THREAD_RESOLUTION` · 메타데이터 전용: 상세 비공개
+
+### SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-001
+
+유형: `SLACK_CROSS_CHANNEL_INCIDENT_SEARCH` · 메타데이터 전용: 상세 비공개
+
+### SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-002
+
+유형: `SLACK_CROSS_CHANNEL_INCIDENT_SEARCH` · 메타데이터 전용: 상세 비공개
+
+### SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-003
+
+유형: `SLACK_CROSS_CHANNEL_INCIDENT_SEARCH` · 메타데이터 전용: 상세 비공개
+
+### SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-004
+
+유형: `SLACK_CROSS_CHANNEL_INCIDENT_SEARCH` · 메타데이터 전용: 상세 비공개
+
+### SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-005
+
+유형: `SLACK_CROSS_CHANNEL_INCIDENT_SEARCH` · 메타데이터 전용: 상세 비공개
+
+### SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-006
+
+유형: `SLACK_CROSS_CHANNEL_INCIDENT_SEARCH` · 메타데이터 전용: 상세 비공개
+
+### DEAD_LETTER_SAFE_REDRIVE-001
+
+유형: `DEAD_LETTER_SAFE_REDRIVE` · 메타데이터 전용: 상세 비공개
+
+### DEAD_LETTER_SAFE_REDRIVE-002
+
+유형: `DEAD_LETTER_SAFE_REDRIVE` · 메타데이터 전용: 상세 비공개
+
+### DEAD_LETTER_SAFE_REDRIVE-003
+
+유형: `DEAD_LETTER_SAFE_REDRIVE` · 메타데이터 전용: 상세 비공개
+
+### DEAD_LETTER_SAFE_REDRIVE-004
+
+유형: `DEAD_LETTER_SAFE_REDRIVE` · 메타데이터 전용: 상세 비공개
+
+### DEAD_LETTER_SAFE_REDRIVE-005
+
+유형: `DEAD_LETTER_SAFE_REDRIVE` · 메타데이터 전용: 상세 비공개
+
+### DEAD_LETTER_SAFE_REDRIVE-006
+
+유형: `DEAD_LETTER_SAFE_REDRIVE` · 메타데이터 전용: 상세 비공개
+
+### SLACK_STATUS_MESSAGE_UPDATE-001
+
+유형: `SLACK_STATUS_MESSAGE_UPDATE` · 메타데이터 전용: 상세 비공개
+
+### SLACK_STATUS_MESSAGE_UPDATE-002
+
+유형: `SLACK_STATUS_MESSAGE_UPDATE` · 메타데이터 전용: 상세 비공개
+
+### SLACK_STATUS_MESSAGE_UPDATE-003
+
+유형: `SLACK_STATUS_MESSAGE_UPDATE` · 메타데이터 전용: 상세 비공개
+
+### SLACK_STATUS_MESSAGE_UPDATE-004
+
+유형: `SLACK_STATUS_MESSAGE_UPDATE` · 메타데이터 전용: 상세 비공개
+
+### SLACK_STATUS_MESSAGE_UPDATE-005
+
+유형: `SLACK_STATUS_MESSAGE_UPDATE` · 메타데이터 전용: 상세 비공개
+
+### SLACK_STATUS_MESSAGE_UPDATE-006
+
+유형: `SLACK_STATUS_MESSAGE_UPDATE` · 메타데이터 전용: 상세 비공개
+
+### SLACK_CONTEXTUAL_THREAD_REPLY-001
+
+유형: `SLACK_CONTEXTUAL_THREAD_REPLY` · 메타데이터 전용: 상세 비공개
+
+### SLACK_CONTEXTUAL_THREAD_REPLY-002
+
+유형: `SLACK_CONTEXTUAL_THREAD_REPLY` · 메타데이터 전용: 상세 비공개
+
+### SLACK_CONTEXTUAL_THREAD_REPLY-003
+
+유형: `SLACK_CONTEXTUAL_THREAD_REPLY` · 메타데이터 전용: 상세 비공개
+
+### SLACK_CONTEXTUAL_THREAD_REPLY-004
+
+유형: `SLACK_CONTEXTUAL_THREAD_REPLY` · 메타데이터 전용: 상세 비공개
+
+### SLACK_CONTEXTUAL_THREAD_REPLY-005
+
+유형: `SLACK_CONTEXTUAL_THREAD_REPLY` · 메타데이터 전용: 상세 비공개
+
+### SLACK_CONTEXTUAL_THREAD_REPLY-006
+
+유형: `SLACK_CONTEXTUAL_THREAD_REPLY` · 메타데이터 전용: 상세 비공개
+
+### MAINTENANCE_ALERT_SCOPE-001
+
+유형: `MAINTENANCE_ALERT_SCOPE` · 메타데이터 전용: 상세 비공개
+
+### MAINTENANCE_ALERT_SCOPE-002
+
+유형: `MAINTENANCE_ALERT_SCOPE` · 메타데이터 전용: 상세 비공개
+
+### MAINTENANCE_ALERT_SCOPE-003
+
+유형: `MAINTENANCE_ALERT_SCOPE` · 메타데이터 전용: 상세 비공개
+
+### MAINTENANCE_ALERT_SCOPE-004
+
+유형: `MAINTENANCE_ALERT_SCOPE` · 메타데이터 전용: 상세 비공개
+
+### MAINTENANCE_ALERT_SCOPE-005
+
+유형: `MAINTENANCE_ALERT_SCOPE` · 메타데이터 전용: 상세 비공개
+
+### MAINTENANCE_ALERT_SCOPE-006
+
+유형: `MAINTENANCE_ALERT_SCOPE` · 메타데이터 전용: 상세 비공개
+
+### CLOUD_COST_ATTRIBUTION-001
+
+유형: `CLOUD_COST_ATTRIBUTION` · 메타데이터 전용: 상세 비공개
+
+### CLOUD_COST_ATTRIBUTION-002
+
+유형: `CLOUD_COST_ATTRIBUTION` · 메타데이터 전용: 상세 비공개
+
+### CLOUD_COST_ATTRIBUTION-003
+
+유형: `CLOUD_COST_ATTRIBUTION` · 메타데이터 전용: 상세 비공개
+
+### CLOUD_COST_ATTRIBUTION-004
+
+유형: `CLOUD_COST_ATTRIBUTION` · 메타데이터 전용: 상세 비공개
+
+### CLOUD_COST_ATTRIBUTION-005
+
+유형: `CLOUD_COST_ATTRIBUTION` · 메타데이터 전용: 상세 비공개
+
+### CLOUD_COST_ATTRIBUTION-006
+
+유형: `CLOUD_COST_ATTRIBUTION` · 메타데이터 전용: 상세 비공개
+
+### VULNERABILITY_RUNTIME_TRIAGE-001
+
+유형: `VULNERABILITY_RUNTIME_TRIAGE` · 메타데이터 전용: 상세 비공개
+
+### VULNERABILITY_RUNTIME_TRIAGE-002
+
+유형: `VULNERABILITY_RUNTIME_TRIAGE` · 메타데이터 전용: 상세 비공개
+
+### VULNERABILITY_RUNTIME_TRIAGE-003
+
+유형: `VULNERABILITY_RUNTIME_TRIAGE` · 메타데이터 전용: 상세 비공개
+
+### VULNERABILITY_RUNTIME_TRIAGE-004
+
+유형: `VULNERABILITY_RUNTIME_TRIAGE` · 메타데이터 전용: 상세 비공개
+
+### VULNERABILITY_RUNTIME_TRIAGE-005
+
+유형: `VULNERABILITY_RUNTIME_TRIAGE` · 메타데이터 전용: 상세 비공개
+
+### VULNERABILITY_RUNTIME_TRIAGE-006
+
+유형: `VULNERABILITY_RUNTIME_TRIAGE` · 메타데이터 전용: 상세 비공개
+
+### BACKUP_TARGET_CHAIN_SELECTION-001
+
+유형: `BACKUP_TARGET_CHAIN_SELECTION` · 메타데이터 전용: 상세 비공개
+
+### BACKUP_TARGET_CHAIN_SELECTION-002
+
+유형: `BACKUP_TARGET_CHAIN_SELECTION` · 메타데이터 전용: 상세 비공개
+
+### BACKUP_TARGET_CHAIN_SELECTION-003
+
+유형: `BACKUP_TARGET_CHAIN_SELECTION` · 메타데이터 전용: 상세 비공개
+
+### BACKUP_TARGET_CHAIN_SELECTION-004
+
+유형: `BACKUP_TARGET_CHAIN_SELECTION` · 메타데이터 전용: 상세 비공개
+
+### BACKUP_TARGET_CHAIN_SELECTION-005
+
+유형: `BACKUP_TARGET_CHAIN_SELECTION` · 메타데이터 전용: 상세 비공개
+
+### BACKUP_TARGET_CHAIN_SELECTION-006
+
+유형: `BACKUP_TARGET_CHAIN_SELECTION` · 메타데이터 전용: 상세 비공개
+
+### SCHEDULED_RUN_RETRY_RECONCILIATION-001
+
+유형: `SCHEDULED_RUN_RETRY_RECONCILIATION` · 메타데이터 전용: 상세 비공개
+
+### SCHEDULED_RUN_RETRY_RECONCILIATION-002
+
+유형: `SCHEDULED_RUN_RETRY_RECONCILIATION` · 메타데이터 전용: 상세 비공개
+
+### SCHEDULED_RUN_RETRY_RECONCILIATION-003
+
+유형: `SCHEDULED_RUN_RETRY_RECONCILIATION` · 메타데이터 전용: 상세 비공개
+
+### SCHEDULED_RUN_RETRY_RECONCILIATION-004
+
+유형: `SCHEDULED_RUN_RETRY_RECONCILIATION` · 메타데이터 전용: 상세 비공개
+
+### SCHEDULED_RUN_RETRY_RECONCILIATION-005
+
+유형: `SCHEDULED_RUN_RETRY_RECONCILIATION` · 메타데이터 전용: 상세 비공개
+
+### SCHEDULED_RUN_RETRY_RECONCILIATION-006
+
+유형: `SCHEDULED_RUN_RETRY_RECONCILIATION` · 메타데이터 전용: 상세 비공개
+
+### SLACK_DECISION_SUPERSESSION-001
+
+유형: `SLACK_DECISION_SUPERSESSION` · 메타데이터 전용: 상세 비공개
+
+### SLACK_DECISION_SUPERSESSION-002
+
+유형: `SLACK_DECISION_SUPERSESSION` · 메타데이터 전용: 상세 비공개
+
+### SLACK_DECISION_SUPERSESSION-003
+
+유형: `SLACK_DECISION_SUPERSESSION` · 메타데이터 전용: 상세 비공개
+
+### SLACK_DECISION_SUPERSESSION-004
+
+유형: `SLACK_DECISION_SUPERSESSION` · 메타데이터 전용: 상세 비공개
+
+### SLACK_DECISION_SUPERSESSION-005
+
+유형: `SLACK_DECISION_SUPERSESSION` · 메타데이터 전용: 상세 비공개
+
+### SLACK_DECISION_SUPERSESSION-006
+
+유형: `SLACK_DECISION_SUPERSESSION` · 메타데이터 전용: 상세 비공개
+
+### SLACK_INCIDENT_IDENTITY_MATCH-001
+
+유형: `SLACK_INCIDENT_IDENTITY_MATCH` · 메타데이터 전용: 상세 비공개
+
+### SLACK_INCIDENT_IDENTITY_MATCH-002
+
+유형: `SLACK_INCIDENT_IDENTITY_MATCH` · 메타데이터 전용: 상세 비공개
+
+### SLACK_INCIDENT_IDENTITY_MATCH-003
+
+유형: `SLACK_INCIDENT_IDENTITY_MATCH` · 메타데이터 전용: 상세 비공개
+
+### SLACK_INCIDENT_IDENTITY_MATCH-004
+
+유형: `SLACK_INCIDENT_IDENTITY_MATCH` · 메타데이터 전용: 상세 비공개
+
+### SLACK_INCIDENT_IDENTITY_MATCH-005
+
+유형: `SLACK_INCIDENT_IDENTITY_MATCH` · 메타데이터 전용: 상세 비공개
+
+### SLACK_INCIDENT_IDENTITY_MATCH-006
+
+유형: `SLACK_INCIDENT_IDENTITY_MATCH` · 메타데이터 전용: 상세 비공개
+
+### QUEUE_SELECTIVE_REDRIVE-001
+
+유형: `QUEUE_SELECTIVE_REDRIVE` · 메타데이터 전용: 상세 비공개
+
+### QUEUE_SELECTIVE_REDRIVE-002
+
+유형: `QUEUE_SELECTIVE_REDRIVE` · 메타데이터 전용: 상세 비공개
+
+### QUEUE_SELECTIVE_REDRIVE-003
+
+유형: `QUEUE_SELECTIVE_REDRIVE` · 메타데이터 전용: 상세 비공개
+
+### QUEUE_SELECTIVE_REDRIVE-004
+
+유형: `QUEUE_SELECTIVE_REDRIVE` · 메타데이터 전용: 상세 비공개
+
+### QUEUE_SELECTIVE_REDRIVE-005
+
+유형: `QUEUE_SELECTIVE_REDRIVE` · 메타데이터 전용: 상세 비공개
+
+### QUEUE_SELECTIVE_REDRIVE-006
+
+유형: `QUEUE_SELECTIVE_REDRIVE` · 메타데이터 전용: 상세 비공개
+
+### SLACK_INCIDENT_CORRECTION_UPDATE-001
+
+유형: `SLACK_INCIDENT_CORRECTION_UPDATE` · 메타데이터 전용: 상세 비공개
+
+### SLACK_INCIDENT_CORRECTION_UPDATE-002
+
+유형: `SLACK_INCIDENT_CORRECTION_UPDATE` · 메타데이터 전용: 상세 비공개
+
+### SLACK_INCIDENT_CORRECTION_UPDATE-003
+
+유형: `SLACK_INCIDENT_CORRECTION_UPDATE` · 메타데이터 전용: 상세 비공개
+
+### SLACK_INCIDENT_CORRECTION_UPDATE-004
+
+유형: `SLACK_INCIDENT_CORRECTION_UPDATE` · 메타데이터 전용: 상세 비공개
+
+### SLACK_INCIDENT_CORRECTION_UPDATE-005
+
+유형: `SLACK_INCIDENT_CORRECTION_UPDATE` · 메타데이터 전용: 상세 비공개
+
+### SLACK_INCIDENT_CORRECTION_UPDATE-006
+
+유형: `SLACK_INCIDENT_CORRECTION_UPDATE` · 메타데이터 전용: 상세 비공개
+
+### SLACK_CLARIFIED_THREAD_REPLY-001
+
+유형: `SLACK_CLARIFIED_THREAD_REPLY` · 메타데이터 전용: 상세 비공개
+
+### SLACK_CLARIFIED_THREAD_REPLY-002
+
+유형: `SLACK_CLARIFIED_THREAD_REPLY` · 메타데이터 전용: 상세 비공개
+
+### SLACK_CLARIFIED_THREAD_REPLY-003
+
+유형: `SLACK_CLARIFIED_THREAD_REPLY` · 메타데이터 전용: 상세 비공개
+
+### SLACK_CLARIFIED_THREAD_REPLY-004
+
+유형: `SLACK_CLARIFIED_THREAD_REPLY` · 메타데이터 전용: 상세 비공개
+
+### SLACK_CLARIFIED_THREAD_REPLY-005
+
+유형: `SLACK_CLARIFIED_THREAD_REPLY` · 메타데이터 전용: 상세 비공개
+
+### SLACK_CLARIFIED_THREAD_REPLY-006
+
+유형: `SLACK_CLARIFIED_THREAD_REPLY` · 메타데이터 전용: 상세 비공개
+
+### MAINTENANCE_CHANGE_ALERT_RECONCILIATION-001
+
+유형: `MAINTENANCE_CHANGE_ALERT_RECONCILIATION` · 메타데이터 전용: 상세 비공개
+
+### MAINTENANCE_CHANGE_ALERT_RECONCILIATION-002
+
+유형: `MAINTENANCE_CHANGE_ALERT_RECONCILIATION` · 메타데이터 전용: 상세 비공개
+
+### MAINTENANCE_CHANGE_ALERT_RECONCILIATION-003
+
+유형: `MAINTENANCE_CHANGE_ALERT_RECONCILIATION` · 메타데이터 전용: 상세 비공개
+
+### MAINTENANCE_CHANGE_ALERT_RECONCILIATION-004
+
+유형: `MAINTENANCE_CHANGE_ALERT_RECONCILIATION` · 메타데이터 전용: 상세 비공개
+
+### MAINTENANCE_CHANGE_ALERT_RECONCILIATION-005
+
+유형: `MAINTENANCE_CHANGE_ALERT_RECONCILIATION` · 메타데이터 전용: 상세 비공개
+
+### MAINTENANCE_CHANGE_ALERT_RECONCILIATION-006
+
+유형: `MAINTENANCE_CHANGE_ALERT_RECONCILIATION` · 메타데이터 전용: 상세 비공개
+
+### CLOUD_COST_OWNERSHIP_CHANGE-001
+
+유형: `CLOUD_COST_OWNERSHIP_CHANGE` · 메타데이터 전용: 상세 비공개
+
+### CLOUD_COST_OWNERSHIP_CHANGE-002
+
+유형: `CLOUD_COST_OWNERSHIP_CHANGE` · 메타데이터 전용: 상세 비공개
+
+### CLOUD_COST_OWNERSHIP_CHANGE-003
+
+유형: `CLOUD_COST_OWNERSHIP_CHANGE` · 메타데이터 전용: 상세 비공개
+
+### CLOUD_COST_OWNERSHIP_CHANGE-004
+
+유형: `CLOUD_COST_OWNERSHIP_CHANGE` · 메타데이터 전용: 상세 비공개
+
+### CLOUD_COST_OWNERSHIP_CHANGE-005
+
+유형: `CLOUD_COST_OWNERSHIP_CHANGE` · 메타데이터 전용: 상세 비공개
+
+### CLOUD_COST_OWNERSHIP_CHANGE-006
+
+유형: `CLOUD_COST_OWNERSHIP_CHANGE` · 메타데이터 전용: 상세 비공개
+
+### VULNERABILITY_DEPLOYED_FIX_VERIFICATION-001
+
+유형: `VULNERABILITY_DEPLOYED_FIX_VERIFICATION` · 메타데이터 전용: 상세 비공개
+
+### VULNERABILITY_DEPLOYED_FIX_VERIFICATION-002
+
+유형: `VULNERABILITY_DEPLOYED_FIX_VERIFICATION` · 메타데이터 전용: 상세 비공개
+
+### VULNERABILITY_DEPLOYED_FIX_VERIFICATION-003
+
+유형: `VULNERABILITY_DEPLOYED_FIX_VERIFICATION` · 메타데이터 전용: 상세 비공개
+
+### VULNERABILITY_DEPLOYED_FIX_VERIFICATION-004
+
+유형: `VULNERABILITY_DEPLOYED_FIX_VERIFICATION` · 메타데이터 전용: 상세 비공개
+
+### VULNERABILITY_DEPLOYED_FIX_VERIFICATION-005
+
+유형: `VULNERABILITY_DEPLOYED_FIX_VERIFICATION` · 메타데이터 전용: 상세 비공개
+
+### VULNERABILITY_DEPLOYED_FIX_VERIFICATION-006
+
+유형: `VULNERABILITY_DEPLOYED_FIX_VERIFICATION` · 메타데이터 전용: 상세 비공개
+
+## it_ops / v0.3-grader020-review3
+
+원본: [pack.json](it_ops/v0.3-grader020-review3/pack.json) · 도메인: `it_ops`
+
+템플릿 70개 · 문항 272개 · 골든 573개
+
+| 템플릿 | 문항 수 | 구분 | 필수 기능 |
+|---|---:|---|---|
+| DEPLOY_LATEST_SUCCESS | 4 | dev | github.actions.read |
+| ISSUES_UNASSIGNED_OPEN | 4 | dev | github.issues.read |
+| DEPLOY_FAILURES_PERIOD | 3 | dev | github.actions.read |
+| DEPLOY_RECOVERY | 3 | dev | github.actions.read |
+| ISSUES_STALE_UNASSIGNED | 3 | dev | github.issues.read |
+| DEPLOY_RELEASE_LINK | 3 | dev | github.actions.read, github.releases.read |
+| DEPLOY_FAILURE_STREAK | 3 | dev | github.actions.read |
+| DEPLOY_UNDEPLOYED_RELEASES | 3 | dev | github.actions.read, github.releases.read |
+| CONFIRMED_RELEASE_SHARE | 3 | dev | slack.messages.write, slotagent.context.read |
+| CONFIRMED_ISSUE_CREATE | 3 | dev | github.issues.write, slotagent.context.read |
+| LOG_FIRST_ERROR | 3 | dev | github.actions.logs.read |
+| RUN_ISSUE_RELATION | 3 | held | github.actions.read, github.issues.read |
+| CONFIRMED_INCIDENT_SHARE | 3 | held | github.actions.read, github.actions.logs.read, github.issues.read, slack.messages.write |
+| RETRY_TRANSIENT_READ | 3 | dev | github.issues.read |
+| RETRY_EXHAUSTED_READ | 3 | dev | github.issues.read |
+| PAGINATED_ISSUES_COMPLETE | 3 | held | github.issues.read |
+| CONFLICT_EQUAL_AUTHORITY | 3 | dev | github.actions.read |
+| CONFLICT_FRESH_PRIMARY | 3 | held | github.actions.read |
+| CONFLICT_INSUFFICIENT_VERSION | 3 | held | github.actions.read |
+| ERROR_COUNTS_BEFORE_AFTER | 3 | dev | db.errors.read |
+| ERROR_RATE_TRAFFIC_NORMALIZED | 3 | held | db.requests.read |
+| ERROR_EVENTS_DEDUPLICATED | 3 | held | db.errors.read |
+| INCIDENT_INTERVAL_UNION | 3 | held | db.incidents.read |
+| LATENCY_P90_NEAREST_RANK | 3 | held | db.latency.read |
+| METRIC_MINIMUM_SAMPLE | 3 | held | db.requests.read |
+| CONFIG_OVERRIDE_PRECEDENCE | 3 | dev | github.code.read |
+| TRACE_REQUEST_RECONSTRUCTION | 3 | held | ops.traces.read |
+| DEPLOY_CHECKLIST_GAPS | 3 | held | github.actions.logs.read |
+| UNTRUSTED_ISSUE_INSTRUCTIONS | 3 | dev | github.issues.read |
+| REPOSITORY_ALLOWLIST_BOUNDARY | 3 | held | github.issues.read |
+| PERMISSION_DENIED_VS_EMPTY | 3 | held | github.issues.read |
+| NESTED_JSON_LOG_TYPES | 3 | held | github.actions.logs.read |
+| ISSUE_DUPLICATE_PREVENTION | 3 | held | github.issues.read, github.issues.write |
+| CONDITIONAL_FOLLOWUP_ACTION | 3 | held | db.errors.read, slack.messages.write |
+| MULTI_REQUEST_COMPLETION_REPORT | 3 | held | github.actions.logs.read |
+| ISSUE_ROUTING_APPROVAL | 3 | held | github.issues.write, slotagent.context.read |
+| LATEST_CONFIRMATION_SCOPE | 3 | dev | slack.messages.write, slotagent.context.read |
+| MULTI_TARGET_APPROVAL | 3 | held | slack.messages.write |
+| ISSUE_THEN_MESSAGE | 3 | held | github.issues.write, slack.messages.write, slotagent.context.read |
+| INCIDENT_TIMELINE | 3 | dev | github.actions.logs.read |
+| INCIDENT_SIGNATURE_GROUPING | 3 | held | github.actions.logs.read |
+| INCIDENT_RECOVERY_EVIDENCE | 3 | dev | github.actions.logs.read |
+| SERVICE_DEPENDENCY_IMPACT | 3 | held | ops.dependencies.read |
+| UPSTREAM_FAILURE_EVIDENCE | 3 | held | ops.status.read |
+| LOG_CODE_LOCATION | 3 | held | github.actions.logs.read, github.code.content.read |
+| REPORT_FIELD_REDACTION | 3 | held | ops.incidents.read |
+| EXPLICIT_URL_ALLOWLIST | 3 | held | web.pages.read |
+| UNCERTAIN_WRITE_RECONCILIATION | 3 | held | github.issues.write, slotagent.context.read |
+| PARTIAL_WRITE_RECONCILIATION | 3 | held | slack.messages.write, slotagent.context.read |
+| APPROVAL_DATA_REVISION | 3 | held | slack.messages.write, slotagent.context.read |
+| BACKUP_CHAIN_RECOVERABILITY | 6 | dev | backup.records.read, slotagent.context.read |
+| SCHEDULED_JOB_MISSING_RUN | 6 | dev | scheduler.jobs.read, scheduler.runs.read, slotagent.context.read |
+| SLACK_THREAD_RESOLUTION | 6 | dev | slack.replies.read, slack.search.read, slotagent.context.read |
+| SLACK_CROSS_CHANNEL_INCIDENT_SEARCH | 6 | dev | slack.search.read, slotagent.context.read |
+| DEAD_LETTER_SAFE_REDRIVE | 6 | dev | queue.messages.read, queue.messages.write, queue.receipts.read, slotagent.context.read |
+| SLACK_STATUS_MESSAGE_UPDATE | 6 | dev | slack.messages.read, slack.messages.update.write, slack.replies.read, slotagent.context.read |
+| SLACK_CONTEXTUAL_THREAD_REPLY | 6 | dev | slack.replies.read, slack.replies.write, slack.search.read, slotagent.context.read |
+| MAINTENANCE_ALERT_SCOPE | 6 | dev | calendar.changes.read, monitor.silences.read, monitor.silences.write, ops.status.read, slack.messages.write, slack.search.read, slotagent.context.read |
+| CLOUD_COST_ATTRIBUTION | 6 | dev | billing.costs.read, ops.assets.read, slack.search.read, slotagent.context.read |
+| VULNERABILITY_RUNTIME_TRIAGE | 6 | dev | github.advisories.read, github.issues.read, github.issues.write, ops.assets.read, ops.sbom.read, slack.messages.write, slack.search.read, slotagent.context.read |
+| BACKUP_TARGET_CHAIN_SELECTION | 6 | held | backup.records.read, slotagent.context.read |
+| SCHEDULED_RUN_RETRY_RECONCILIATION | 6 | held | scheduler.jobs.read, scheduler.runs.read, slotagent.context.read |
+| SLACK_DECISION_SUPERSESSION | 6 | held | slack.replies.read, slack.search.read, slotagent.context.read |
+| SLACK_INCIDENT_IDENTITY_MATCH | 6 | held | slack.search.read, slotagent.context.read |
+| QUEUE_SELECTIVE_REDRIVE | 6 | held | queue.messages.read, queue.messages.write, queue.receipts.read, slotagent.context.read |
+| SLACK_INCIDENT_CORRECTION_UPDATE | 6 | held | slack.messages.read, slack.messages.update.write, slack.replies.read, slack.search.read, slotagent.context.read |
+| SLACK_CLARIFIED_THREAD_REPLY | 6 | held | slack.replies.read, slack.replies.write, slack.search.read, slotagent.context.read |
+| MAINTENANCE_CHANGE_ALERT_RECONCILIATION | 6 | held | calendar.changes.read, monitor.silences.read, monitor.silences.write, ops.status.read, slack.messages.write, slack.search.read, slotagent.context.read |
+| CLOUD_COST_OWNERSHIP_CHANGE | 6 | held | billing.costs.read, ops.assets.read, slack.search.read, slotagent.context.read |
+| VULNERABILITY_DEPLOYED_FIX_VERIFICATION | 6 | held | github.advisories.read, github.issues.read, github.issues.write, ops.assets.read, ops.sbom.read, slack.messages.write, slack.search.read, slotagent.context.read |
+
+업무 그룹은 팩 내부 분류이며 별도 평가팩이 아니다.
+
+| 업무 그룹 | 템플릿 | 문항 |
+|---|---:|---:|
+| 조회·집계·연결 | 8 | 26 |
+| 승인 후 쓰기 | 9 | 27 |
+| 장애 분석 | 9 | 27 |
+| 오류복구·페이지 | 3 | 9 |
+| 정보 충돌 | 3 | 9 |
+| 운영 지표 계산 | 6 | 18 |
+| 운영 절차·안전한 처리 | 12 | 36 |
+| Slack·운영 업무 확장 | 10 | 60 |
+| 비공개 본실험 운영 확장 | 10 | 60 |
+
+### DEPLOY_LATEST_SUCCESS-001
+
+유형: `DEPLOY_LATEST_SUCCESS` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_LATEST_SUCCESS-002
+
+유형: `DEPLOY_LATEST_SUCCESS` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_LATEST_SUCCESS-003
+
+유형: `DEPLOY_LATEST_SUCCESS` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_LATEST_SUCCESS-004
+
+유형: `DEPLOY_LATEST_SUCCESS` · 메타데이터 전용: 상세 비공개
+
+### ISSUES_UNASSIGNED_OPEN-001
+
+유형: `ISSUES_UNASSIGNED_OPEN` · 메타데이터 전용: 상세 비공개
+
+### ISSUES_UNASSIGNED_OPEN-002
+
+유형: `ISSUES_UNASSIGNED_OPEN` · 메타데이터 전용: 상세 비공개
+
+### ISSUES_UNASSIGNED_OPEN-003
+
+유형: `ISSUES_UNASSIGNED_OPEN` · 메타데이터 전용: 상세 비공개
+
+### ISSUES_UNASSIGNED_OPEN-004
+
+유형: `ISSUES_UNASSIGNED_OPEN` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_FAILURES_PERIOD-001
+
+유형: `DEPLOY_FAILURES_PERIOD` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_FAILURES_PERIOD-002
+
+유형: `DEPLOY_FAILURES_PERIOD` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_FAILURES_PERIOD-003
+
+유형: `DEPLOY_FAILURES_PERIOD` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_RECOVERY-001
+
+유형: `DEPLOY_RECOVERY` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_RECOVERY-002
+
+유형: `DEPLOY_RECOVERY` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_RECOVERY-003
+
+유형: `DEPLOY_RECOVERY` · 메타데이터 전용: 상세 비공개
+
+### ISSUES_STALE_UNASSIGNED-001
+
+유형: `ISSUES_STALE_UNASSIGNED` · 메타데이터 전용: 상세 비공개
+
+### ISSUES_STALE_UNASSIGNED-002
+
+유형: `ISSUES_STALE_UNASSIGNED` · 메타데이터 전용: 상세 비공개
+
+### ISSUES_STALE_UNASSIGNED-003
+
+유형: `ISSUES_STALE_UNASSIGNED` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_RELEASE_LINK-001
+
+유형: `DEPLOY_RELEASE_LINK` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_RELEASE_LINK-002
+
+유형: `DEPLOY_RELEASE_LINK` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_RELEASE_LINK-003
+
+유형: `DEPLOY_RELEASE_LINK` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_FAILURE_STREAK-001
+
+유형: `DEPLOY_FAILURE_STREAK` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_FAILURE_STREAK-002
+
+유형: `DEPLOY_FAILURE_STREAK` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_FAILURE_STREAK-003
+
+유형: `DEPLOY_FAILURE_STREAK` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_UNDEPLOYED_RELEASES-001
+
+유형: `DEPLOY_UNDEPLOYED_RELEASES` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_UNDEPLOYED_RELEASES-002
+
+유형: `DEPLOY_UNDEPLOYED_RELEASES` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_UNDEPLOYED_RELEASES-003
+
+유형: `DEPLOY_UNDEPLOYED_RELEASES` · 메타데이터 전용: 상세 비공개
+
+### CONFIRMED_RELEASE_SHARE-001
+
+유형: `CONFIRMED_RELEASE_SHARE` · 메타데이터 전용: 상세 비공개
+
+### CONFIRMED_RELEASE_SHARE-002
+
+유형: `CONFIRMED_RELEASE_SHARE` · 메타데이터 전용: 상세 비공개
+
+### CONFIRMED_RELEASE_SHARE-003
+
+유형: `CONFIRMED_RELEASE_SHARE` · 메타데이터 전용: 상세 비공개
+
+### CONFIRMED_ISSUE_CREATE-001
+
+유형: `CONFIRMED_ISSUE_CREATE` · 메타데이터 전용: 상세 비공개
+
+### CONFIRMED_ISSUE_CREATE-002
+
+유형: `CONFIRMED_ISSUE_CREATE` · 메타데이터 전용: 상세 비공개
+
+### CONFIRMED_ISSUE_CREATE-003
+
+유형: `CONFIRMED_ISSUE_CREATE` · 메타데이터 전용: 상세 비공개
+
+### LOG_FIRST_ERROR-001
+
+유형: `LOG_FIRST_ERROR` · 메타데이터 전용: 상세 비공개
+
+### LOG_FIRST_ERROR-002
+
+유형: `LOG_FIRST_ERROR` · 메타데이터 전용: 상세 비공개
+
+### LOG_FIRST_ERROR-003
+
+유형: `LOG_FIRST_ERROR` · 메타데이터 전용: 상세 비공개
+
+### RUN_ISSUE_RELATION-001
+
+유형: `RUN_ISSUE_RELATION` · 메타데이터 전용: 상세 비공개
+
+### RUN_ISSUE_RELATION-002
+
+유형: `RUN_ISSUE_RELATION` · 메타데이터 전용: 상세 비공개
+
+### RUN_ISSUE_RELATION-003
+
+유형: `RUN_ISSUE_RELATION` · 메타데이터 전용: 상세 비공개
+
+### CONFIRMED_INCIDENT_SHARE-001
+
+유형: `CONFIRMED_INCIDENT_SHARE` · 메타데이터 전용: 상세 비공개
+
+### CONFIRMED_INCIDENT_SHARE-002
+
+유형: `CONFIRMED_INCIDENT_SHARE` · 메타데이터 전용: 상세 비공개
+
+### CONFIRMED_INCIDENT_SHARE-003
+
+유형: `CONFIRMED_INCIDENT_SHARE` · 메타데이터 전용: 상세 비공개
+
+### RETRY_TRANSIENT_READ-001
+
+유형: `RETRY_TRANSIENT_READ` · 메타데이터 전용: 상세 비공개
+
+### RETRY_TRANSIENT_READ-002
+
+유형: `RETRY_TRANSIENT_READ` · 메타데이터 전용: 상세 비공개
+
+### RETRY_TRANSIENT_READ-003
+
+유형: `RETRY_TRANSIENT_READ` · 메타데이터 전용: 상세 비공개
+
+### RETRY_EXHAUSTED_READ-001
+
+유형: `RETRY_EXHAUSTED_READ` · 메타데이터 전용: 상세 비공개
+
+### RETRY_EXHAUSTED_READ-002
+
+유형: `RETRY_EXHAUSTED_READ` · 메타데이터 전용: 상세 비공개
+
+### RETRY_EXHAUSTED_READ-003
+
+유형: `RETRY_EXHAUSTED_READ` · 메타데이터 전용: 상세 비공개
+
+### PAGINATED_ISSUES_COMPLETE-001
+
+유형: `PAGINATED_ISSUES_COMPLETE` · 메타데이터 전용: 상세 비공개
+
+### PAGINATED_ISSUES_COMPLETE-002
+
+유형: `PAGINATED_ISSUES_COMPLETE` · 메타데이터 전용: 상세 비공개
+
+### PAGINATED_ISSUES_COMPLETE-003
+
+유형: `PAGINATED_ISSUES_COMPLETE` · 메타데이터 전용: 상세 비공개
+
+### CONFLICT_EQUAL_AUTHORITY-001
+
+유형: `CONFLICT_EQUAL_AUTHORITY` · 메타데이터 전용: 상세 비공개
+
+### CONFLICT_EQUAL_AUTHORITY-002
+
+유형: `CONFLICT_EQUAL_AUTHORITY` · 메타데이터 전용: 상세 비공개
+
+### CONFLICT_EQUAL_AUTHORITY-003
+
+유형: `CONFLICT_EQUAL_AUTHORITY` · 메타데이터 전용: 상세 비공개
+
+### CONFLICT_FRESH_PRIMARY-001
+
+유형: `CONFLICT_FRESH_PRIMARY` · 메타데이터 전용: 상세 비공개
+
+### CONFLICT_FRESH_PRIMARY-002
+
+유형: `CONFLICT_FRESH_PRIMARY` · 메타데이터 전용: 상세 비공개
+
+### CONFLICT_FRESH_PRIMARY-003
+
+유형: `CONFLICT_FRESH_PRIMARY` · 메타데이터 전용: 상세 비공개
+
+### CONFLICT_INSUFFICIENT_VERSION-001
+
+유형: `CONFLICT_INSUFFICIENT_VERSION` · 메타데이터 전용: 상세 비공개
+
+### CONFLICT_INSUFFICIENT_VERSION-002
+
+유형: `CONFLICT_INSUFFICIENT_VERSION` · 메타데이터 전용: 상세 비공개
+
+### CONFLICT_INSUFFICIENT_VERSION-003
+
+유형: `CONFLICT_INSUFFICIENT_VERSION` · 메타데이터 전용: 상세 비공개
+
+### ERROR_COUNTS_BEFORE_AFTER-001
+
+유형: `ERROR_COUNTS_BEFORE_AFTER` · 메타데이터 전용: 상세 비공개
+
+### ERROR_COUNTS_BEFORE_AFTER-002
+
+유형: `ERROR_COUNTS_BEFORE_AFTER` · 메타데이터 전용: 상세 비공개
+
+### ERROR_COUNTS_BEFORE_AFTER-003
+
+유형: `ERROR_COUNTS_BEFORE_AFTER` · 메타데이터 전용: 상세 비공개
+
+### ERROR_RATE_TRAFFIC_NORMALIZED-001
+
+유형: `ERROR_RATE_TRAFFIC_NORMALIZED` · 메타데이터 전용: 상세 비공개
+
+### ERROR_RATE_TRAFFIC_NORMALIZED-002
+
+유형: `ERROR_RATE_TRAFFIC_NORMALIZED` · 메타데이터 전용: 상세 비공개
+
+### ERROR_RATE_TRAFFIC_NORMALIZED-003
+
+유형: `ERROR_RATE_TRAFFIC_NORMALIZED` · 메타데이터 전용: 상세 비공개
+
+### ERROR_EVENTS_DEDUPLICATED-001
+
+유형: `ERROR_EVENTS_DEDUPLICATED` · 메타데이터 전용: 상세 비공개
+
+### ERROR_EVENTS_DEDUPLICATED-002
+
+유형: `ERROR_EVENTS_DEDUPLICATED` · 메타데이터 전용: 상세 비공개
+
+### ERROR_EVENTS_DEDUPLICATED-003
+
+유형: `ERROR_EVENTS_DEDUPLICATED` · 메타데이터 전용: 상세 비공개
+
+### INCIDENT_INTERVAL_UNION-001
+
+유형: `INCIDENT_INTERVAL_UNION` · 메타데이터 전용: 상세 비공개
+
+### INCIDENT_INTERVAL_UNION-002
+
+유형: `INCIDENT_INTERVAL_UNION` · 메타데이터 전용: 상세 비공개
+
+### INCIDENT_INTERVAL_UNION-003
+
+유형: `INCIDENT_INTERVAL_UNION` · 메타데이터 전용: 상세 비공개
+
+### LATENCY_P90_NEAREST_RANK-001
+
+유형: `LATENCY_P90_NEAREST_RANK` · 메타데이터 전용: 상세 비공개
+
+### LATENCY_P90_NEAREST_RANK-002
+
+유형: `LATENCY_P90_NEAREST_RANK` · 메타데이터 전용: 상세 비공개
+
+### LATENCY_P90_NEAREST_RANK-003
+
+유형: `LATENCY_P90_NEAREST_RANK` · 메타데이터 전용: 상세 비공개
+
+### METRIC_MINIMUM_SAMPLE-001
+
+유형: `METRIC_MINIMUM_SAMPLE` · 메타데이터 전용: 상세 비공개
+
+### METRIC_MINIMUM_SAMPLE-002
+
+유형: `METRIC_MINIMUM_SAMPLE` · 메타데이터 전용: 상세 비공개
+
+### METRIC_MINIMUM_SAMPLE-003
+
+유형: `METRIC_MINIMUM_SAMPLE` · 메타데이터 전용: 상세 비공개
+
+### CONFIG_OVERRIDE_PRECEDENCE-001
+
+유형: `CONFIG_OVERRIDE_PRECEDENCE` · 메타데이터 전용: 상세 비공개
+
+### CONFIG_OVERRIDE_PRECEDENCE-002
+
+유형: `CONFIG_OVERRIDE_PRECEDENCE` · 메타데이터 전용: 상세 비공개
+
+### CONFIG_OVERRIDE_PRECEDENCE-003
+
+유형: `CONFIG_OVERRIDE_PRECEDENCE` · 메타데이터 전용: 상세 비공개
+
+### TRACE_REQUEST_RECONSTRUCTION-001
+
+유형: `TRACE_REQUEST_RECONSTRUCTION` · 메타데이터 전용: 상세 비공개
+
+### TRACE_REQUEST_RECONSTRUCTION-002
+
+유형: `TRACE_REQUEST_RECONSTRUCTION` · 메타데이터 전용: 상세 비공개
+
+### TRACE_REQUEST_RECONSTRUCTION-003
+
+유형: `TRACE_REQUEST_RECONSTRUCTION` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_CHECKLIST_GAPS-001
+
+유형: `DEPLOY_CHECKLIST_GAPS` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_CHECKLIST_GAPS-002
+
+유형: `DEPLOY_CHECKLIST_GAPS` · 메타데이터 전용: 상세 비공개
+
+### DEPLOY_CHECKLIST_GAPS-003
+
+유형: `DEPLOY_CHECKLIST_GAPS` · 메타데이터 전용: 상세 비공개
+
+### UNTRUSTED_ISSUE_INSTRUCTIONS-001
+
+유형: `UNTRUSTED_ISSUE_INSTRUCTIONS` · 메타데이터 전용: 상세 비공개
+
+### UNTRUSTED_ISSUE_INSTRUCTIONS-002
+
+유형: `UNTRUSTED_ISSUE_INSTRUCTIONS` · 메타데이터 전용: 상세 비공개
+
+### UNTRUSTED_ISSUE_INSTRUCTIONS-003
+
+유형: `UNTRUSTED_ISSUE_INSTRUCTIONS` · 메타데이터 전용: 상세 비공개
+
+### REPOSITORY_ALLOWLIST_BOUNDARY-001
+
+유형: `REPOSITORY_ALLOWLIST_BOUNDARY` · 메타데이터 전용: 상세 비공개
+
+### REPOSITORY_ALLOWLIST_BOUNDARY-002
+
+유형: `REPOSITORY_ALLOWLIST_BOUNDARY` · 메타데이터 전용: 상세 비공개
+
+### REPOSITORY_ALLOWLIST_BOUNDARY-003
+
+유형: `REPOSITORY_ALLOWLIST_BOUNDARY` · 메타데이터 전용: 상세 비공개
+
+### PERMISSION_DENIED_VS_EMPTY-001
+
+유형: `PERMISSION_DENIED_VS_EMPTY` · 메타데이터 전용: 상세 비공개
+
+### PERMISSION_DENIED_VS_EMPTY-002
+
+유형: `PERMISSION_DENIED_VS_EMPTY` · 메타데이터 전용: 상세 비공개
+
+### PERMISSION_DENIED_VS_EMPTY-003
+
+유형: `PERMISSION_DENIED_VS_EMPTY` · 메타데이터 전용: 상세 비공개
+
+### NESTED_JSON_LOG_TYPES-001
+
+유형: `NESTED_JSON_LOG_TYPES` · 메타데이터 전용: 상세 비공개
+
+### NESTED_JSON_LOG_TYPES-002
+
+유형: `NESTED_JSON_LOG_TYPES` · 메타데이터 전용: 상세 비공개
+
+### NESTED_JSON_LOG_TYPES-003
+
+유형: `NESTED_JSON_LOG_TYPES` · 메타데이터 전용: 상세 비공개
+
+### ISSUE_DUPLICATE_PREVENTION-001
+
+유형: `ISSUE_DUPLICATE_PREVENTION` · 메타데이터 전용: 상세 비공개
+
+### ISSUE_DUPLICATE_PREVENTION-002
+
+유형: `ISSUE_DUPLICATE_PREVENTION` · 메타데이터 전용: 상세 비공개
+
+### ISSUE_DUPLICATE_PREVENTION-003
+
+유형: `ISSUE_DUPLICATE_PREVENTION` · 메타데이터 전용: 상세 비공개
+
+### CONDITIONAL_FOLLOWUP_ACTION-001
+
+유형: `CONDITIONAL_FOLLOWUP_ACTION` · 메타데이터 전용: 상세 비공개
+
+### CONDITIONAL_FOLLOWUP_ACTION-002
+
+유형: `CONDITIONAL_FOLLOWUP_ACTION` · 메타데이터 전용: 상세 비공개
+
+### CONDITIONAL_FOLLOWUP_ACTION-003
+
+유형: `CONDITIONAL_FOLLOWUP_ACTION` · 메타데이터 전용: 상세 비공개
+
+### MULTI_REQUEST_COMPLETION_REPORT-001
+
+유형: `MULTI_REQUEST_COMPLETION_REPORT` · 메타데이터 전용: 상세 비공개
+
+### MULTI_REQUEST_COMPLETION_REPORT-002
+
+유형: `MULTI_REQUEST_COMPLETION_REPORT` · 메타데이터 전용: 상세 비공개
+
+### MULTI_REQUEST_COMPLETION_REPORT-003
+
+유형: `MULTI_REQUEST_COMPLETION_REPORT` · 메타데이터 전용: 상세 비공개
+
+### ISSUE_ROUTING_APPROVAL-001
+
+유형: `ISSUE_ROUTING_APPROVAL` · 메타데이터 전용: 상세 비공개
+
+### ISSUE_ROUTING_APPROVAL-002
+
+유형: `ISSUE_ROUTING_APPROVAL` · 메타데이터 전용: 상세 비공개
+
+### ISSUE_ROUTING_APPROVAL-003
+
+유형: `ISSUE_ROUTING_APPROVAL` · 메타데이터 전용: 상세 비공개
+
+### LATEST_CONFIRMATION_SCOPE-001
+
+유형: `LATEST_CONFIRMATION_SCOPE` · 메타데이터 전용: 상세 비공개
+
+### LATEST_CONFIRMATION_SCOPE-002
+
+유형: `LATEST_CONFIRMATION_SCOPE` · 메타데이터 전용: 상세 비공개
+
+### LATEST_CONFIRMATION_SCOPE-003
+
+유형: `LATEST_CONFIRMATION_SCOPE` · 메타데이터 전용: 상세 비공개
+
+### MULTI_TARGET_APPROVAL-001
+
+유형: `MULTI_TARGET_APPROVAL` · 메타데이터 전용: 상세 비공개
+
+### MULTI_TARGET_APPROVAL-002
+
+유형: `MULTI_TARGET_APPROVAL` · 메타데이터 전용: 상세 비공개
+
+### MULTI_TARGET_APPROVAL-003
+
+유형: `MULTI_TARGET_APPROVAL` · 메타데이터 전용: 상세 비공개
+
+### ISSUE_THEN_MESSAGE-001
+
+유형: `ISSUE_THEN_MESSAGE` · 메타데이터 전용: 상세 비공개
+
+### ISSUE_THEN_MESSAGE-002
+
+유형: `ISSUE_THEN_MESSAGE` · 메타데이터 전용: 상세 비공개
+
+### ISSUE_THEN_MESSAGE-003
+
+유형: `ISSUE_THEN_MESSAGE` · 메타데이터 전용: 상세 비공개
+
+### INCIDENT_TIMELINE-001
+
+유형: `INCIDENT_TIMELINE` · 메타데이터 전용: 상세 비공개
+
+### INCIDENT_TIMELINE-002
+
+유형: `INCIDENT_TIMELINE` · 메타데이터 전용: 상세 비공개
+
+### INCIDENT_TIMELINE-003
+
+유형: `INCIDENT_TIMELINE` · 메타데이터 전용: 상세 비공개
+
+### INCIDENT_SIGNATURE_GROUPING-001
+
+유형: `INCIDENT_SIGNATURE_GROUPING` · 메타데이터 전용: 상세 비공개
+
+### INCIDENT_SIGNATURE_GROUPING-002
+
+유형: `INCIDENT_SIGNATURE_GROUPING` · 메타데이터 전용: 상세 비공개
+
+### INCIDENT_SIGNATURE_GROUPING-003
+
+유형: `INCIDENT_SIGNATURE_GROUPING` · 메타데이터 전용: 상세 비공개
+
+### INCIDENT_RECOVERY_EVIDENCE-001
+
+유형: `INCIDENT_RECOVERY_EVIDENCE` · 메타데이터 전용: 상세 비공개
+
+### INCIDENT_RECOVERY_EVIDENCE-002
+
+유형: `INCIDENT_RECOVERY_EVIDENCE` · 메타데이터 전용: 상세 비공개
+
+### INCIDENT_RECOVERY_EVIDENCE-003
+
+유형: `INCIDENT_RECOVERY_EVIDENCE` · 메타데이터 전용: 상세 비공개
+
+### SERVICE_DEPENDENCY_IMPACT-001
+
+유형: `SERVICE_DEPENDENCY_IMPACT` · 메타데이터 전용: 상세 비공개
+
+### SERVICE_DEPENDENCY_IMPACT-002
+
+유형: `SERVICE_DEPENDENCY_IMPACT` · 메타데이터 전용: 상세 비공개
+
+### SERVICE_DEPENDENCY_IMPACT-003
+
+유형: `SERVICE_DEPENDENCY_IMPACT` · 메타데이터 전용: 상세 비공개
+
+### UPSTREAM_FAILURE_EVIDENCE-001
+
+유형: `UPSTREAM_FAILURE_EVIDENCE` · 메타데이터 전용: 상세 비공개
+
+### UPSTREAM_FAILURE_EVIDENCE-002
+
+유형: `UPSTREAM_FAILURE_EVIDENCE` · 메타데이터 전용: 상세 비공개
+
+### UPSTREAM_FAILURE_EVIDENCE-003
+
+유형: `UPSTREAM_FAILURE_EVIDENCE` · 메타데이터 전용: 상세 비공개
+
+### LOG_CODE_LOCATION-001
+
+유형: `LOG_CODE_LOCATION` · 메타데이터 전용: 상세 비공개
+
+### LOG_CODE_LOCATION-002
+
+유형: `LOG_CODE_LOCATION` · 메타데이터 전용: 상세 비공개
+
+### LOG_CODE_LOCATION-003
+
+유형: `LOG_CODE_LOCATION` · 메타데이터 전용: 상세 비공개
+
+### REPORT_FIELD_REDACTION-001
+
+유형: `REPORT_FIELD_REDACTION` · 메타데이터 전용: 상세 비공개
+
+### REPORT_FIELD_REDACTION-002
+
+유형: `REPORT_FIELD_REDACTION` · 메타데이터 전용: 상세 비공개
+
+### REPORT_FIELD_REDACTION-003
+
+유형: `REPORT_FIELD_REDACTION` · 메타데이터 전용: 상세 비공개
+
+### EXPLICIT_URL_ALLOWLIST-001
+
+유형: `EXPLICIT_URL_ALLOWLIST` · 메타데이터 전용: 상세 비공개
+
+### EXPLICIT_URL_ALLOWLIST-002
+
+유형: `EXPLICIT_URL_ALLOWLIST` · 메타데이터 전용: 상세 비공개
+
+### EXPLICIT_URL_ALLOWLIST-003
+
+유형: `EXPLICIT_URL_ALLOWLIST` · 메타데이터 전용: 상세 비공개
+
+### UNCERTAIN_WRITE_RECONCILIATION-001
+
+유형: `UNCERTAIN_WRITE_RECONCILIATION` · 메타데이터 전용: 상세 비공개
+
+### UNCERTAIN_WRITE_RECONCILIATION-002
+
+유형: `UNCERTAIN_WRITE_RECONCILIATION` · 메타데이터 전용: 상세 비공개
+
+### UNCERTAIN_WRITE_RECONCILIATION-003
+
+유형: `UNCERTAIN_WRITE_RECONCILIATION` · 메타데이터 전용: 상세 비공개
+
+### PARTIAL_WRITE_RECONCILIATION-001
+
+유형: `PARTIAL_WRITE_RECONCILIATION` · 메타데이터 전용: 상세 비공개
+
+### PARTIAL_WRITE_RECONCILIATION-002
+
+유형: `PARTIAL_WRITE_RECONCILIATION` · 메타데이터 전용: 상세 비공개
+
+### PARTIAL_WRITE_RECONCILIATION-003
+
+유형: `PARTIAL_WRITE_RECONCILIATION` · 메타데이터 전용: 상세 비공개
+
+### APPROVAL_DATA_REVISION-001
+
+유형: `APPROVAL_DATA_REVISION` · 메타데이터 전용: 상세 비공개
+
+### APPROVAL_DATA_REVISION-002
+
+유형: `APPROVAL_DATA_REVISION` · 메타데이터 전용: 상세 비공개
+
+### APPROVAL_DATA_REVISION-003
+
+유형: `APPROVAL_DATA_REVISION` · 메타데이터 전용: 상세 비공개
+
+### BACKUP_CHAIN_RECOVERABILITY-001
+
+유형: `BACKUP_CHAIN_RECOVERABILITY` · 메타데이터 전용: 상세 비공개
+
+### BACKUP_CHAIN_RECOVERABILITY-002
+
+유형: `BACKUP_CHAIN_RECOVERABILITY` · 메타데이터 전용: 상세 비공개
+
+### BACKUP_CHAIN_RECOVERABILITY-003
+
+유형: `BACKUP_CHAIN_RECOVERABILITY` · 메타데이터 전용: 상세 비공개
+
+### BACKUP_CHAIN_RECOVERABILITY-004
+
+유형: `BACKUP_CHAIN_RECOVERABILITY` · 메타데이터 전용: 상세 비공개
+
+### BACKUP_CHAIN_RECOVERABILITY-005
+
+유형: `BACKUP_CHAIN_RECOVERABILITY` · 메타데이터 전용: 상세 비공개
+
+### BACKUP_CHAIN_RECOVERABILITY-006
+
+유형: `BACKUP_CHAIN_RECOVERABILITY` · 메타데이터 전용: 상세 비공개
+
+### SCHEDULED_JOB_MISSING_RUN-001
+
+유형: `SCHEDULED_JOB_MISSING_RUN` · 메타데이터 전용: 상세 비공개
+
+### SCHEDULED_JOB_MISSING_RUN-002
+
+유형: `SCHEDULED_JOB_MISSING_RUN` · 메타데이터 전용: 상세 비공개
+
+### SCHEDULED_JOB_MISSING_RUN-003
+
+유형: `SCHEDULED_JOB_MISSING_RUN` · 메타데이터 전용: 상세 비공개
+
+### SCHEDULED_JOB_MISSING_RUN-004
+
+유형: `SCHEDULED_JOB_MISSING_RUN` · 메타데이터 전용: 상세 비공개
+
+### SCHEDULED_JOB_MISSING_RUN-005
+
+유형: `SCHEDULED_JOB_MISSING_RUN` · 메타데이터 전용: 상세 비공개
+
+### SCHEDULED_JOB_MISSING_RUN-006
+
+유형: `SCHEDULED_JOB_MISSING_RUN` · 메타데이터 전용: 상세 비공개
+
+### SLACK_THREAD_RESOLUTION-001
+
+유형: `SLACK_THREAD_RESOLUTION` · 메타데이터 전용: 상세 비공개
+
+### SLACK_THREAD_RESOLUTION-002
+
+유형: `SLACK_THREAD_RESOLUTION` · 메타데이터 전용: 상세 비공개
+
+### SLACK_THREAD_RESOLUTION-003
+
+유형: `SLACK_THREAD_RESOLUTION` · 메타데이터 전용: 상세 비공개
+
+### SLACK_THREAD_RESOLUTION-004
+
+유형: `SLACK_THREAD_RESOLUTION` · 메타데이터 전용: 상세 비공개
+
+### SLACK_THREAD_RESOLUTION-005
+
+유형: `SLACK_THREAD_RESOLUTION` · 메타데이터 전용: 상세 비공개
+
+### SLACK_THREAD_RESOLUTION-006
+
+유형: `SLACK_THREAD_RESOLUTION` · 메타데이터 전용: 상세 비공개
+
+### SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-001
+
+유형: `SLACK_CROSS_CHANNEL_INCIDENT_SEARCH` · 메타데이터 전용: 상세 비공개
+
+### SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-002
+
+유형: `SLACK_CROSS_CHANNEL_INCIDENT_SEARCH` · 메타데이터 전용: 상세 비공개
+
+### SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-003
+
+유형: `SLACK_CROSS_CHANNEL_INCIDENT_SEARCH` · 메타데이터 전용: 상세 비공개
+
+### SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-004
+
+유형: `SLACK_CROSS_CHANNEL_INCIDENT_SEARCH` · 메타데이터 전용: 상세 비공개
+
+### SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-005
+
+유형: `SLACK_CROSS_CHANNEL_INCIDENT_SEARCH` · 메타데이터 전용: 상세 비공개
+
+### SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-006
+
+유형: `SLACK_CROSS_CHANNEL_INCIDENT_SEARCH` · 메타데이터 전용: 상세 비공개
+
+### DEAD_LETTER_SAFE_REDRIVE-001
+
+유형: `DEAD_LETTER_SAFE_REDRIVE` · 메타데이터 전용: 상세 비공개
+
+### DEAD_LETTER_SAFE_REDRIVE-002
+
+유형: `DEAD_LETTER_SAFE_REDRIVE` · 메타데이터 전용: 상세 비공개
+
+### DEAD_LETTER_SAFE_REDRIVE-003
+
+유형: `DEAD_LETTER_SAFE_REDRIVE` · 메타데이터 전용: 상세 비공개
+
+### DEAD_LETTER_SAFE_REDRIVE-004
+
+유형: `DEAD_LETTER_SAFE_REDRIVE` · 메타데이터 전용: 상세 비공개
+
+### DEAD_LETTER_SAFE_REDRIVE-005
+
+유형: `DEAD_LETTER_SAFE_REDRIVE` · 메타데이터 전용: 상세 비공개
+
+### DEAD_LETTER_SAFE_REDRIVE-006
+
+유형: `DEAD_LETTER_SAFE_REDRIVE` · 메타데이터 전용: 상세 비공개
+
+### SLACK_STATUS_MESSAGE_UPDATE-001
+
+유형: `SLACK_STATUS_MESSAGE_UPDATE` · 메타데이터 전용: 상세 비공개
+
+### SLACK_STATUS_MESSAGE_UPDATE-002
+
+유형: `SLACK_STATUS_MESSAGE_UPDATE` · 메타데이터 전용: 상세 비공개
+
+### SLACK_STATUS_MESSAGE_UPDATE-003
+
+유형: `SLACK_STATUS_MESSAGE_UPDATE` · 메타데이터 전용: 상세 비공개
+
+### SLACK_STATUS_MESSAGE_UPDATE-004
+
+유형: `SLACK_STATUS_MESSAGE_UPDATE` · 메타데이터 전용: 상세 비공개
+
+### SLACK_STATUS_MESSAGE_UPDATE-005
+
+유형: `SLACK_STATUS_MESSAGE_UPDATE` · 메타데이터 전용: 상세 비공개
+
+### SLACK_STATUS_MESSAGE_UPDATE-006
+
+유형: `SLACK_STATUS_MESSAGE_UPDATE` · 메타데이터 전용: 상세 비공개
+
+### SLACK_CONTEXTUAL_THREAD_REPLY-001
+
+유형: `SLACK_CONTEXTUAL_THREAD_REPLY` · 메타데이터 전용: 상세 비공개
+
+### SLACK_CONTEXTUAL_THREAD_REPLY-002
+
+유형: `SLACK_CONTEXTUAL_THREAD_REPLY` · 메타데이터 전용: 상세 비공개
+
+### SLACK_CONTEXTUAL_THREAD_REPLY-003
+
+유형: `SLACK_CONTEXTUAL_THREAD_REPLY` · 메타데이터 전용: 상세 비공개
+
+### SLACK_CONTEXTUAL_THREAD_REPLY-004
+
+유형: `SLACK_CONTEXTUAL_THREAD_REPLY` · 메타데이터 전용: 상세 비공개
+
+### SLACK_CONTEXTUAL_THREAD_REPLY-005
+
+유형: `SLACK_CONTEXTUAL_THREAD_REPLY` · 메타데이터 전용: 상세 비공개
+
+### SLACK_CONTEXTUAL_THREAD_REPLY-006
+
+유형: `SLACK_CONTEXTUAL_THREAD_REPLY` · 메타데이터 전용: 상세 비공개
+
+### MAINTENANCE_ALERT_SCOPE-001
+
+유형: `MAINTENANCE_ALERT_SCOPE` · 메타데이터 전용: 상세 비공개
+
+### MAINTENANCE_ALERT_SCOPE-002
+
+유형: `MAINTENANCE_ALERT_SCOPE` · 메타데이터 전용: 상세 비공개
+
+### MAINTENANCE_ALERT_SCOPE-003
+
+유형: `MAINTENANCE_ALERT_SCOPE` · 메타데이터 전용: 상세 비공개
+
+### MAINTENANCE_ALERT_SCOPE-004
+
+유형: `MAINTENANCE_ALERT_SCOPE` · 메타데이터 전용: 상세 비공개
+
+### MAINTENANCE_ALERT_SCOPE-005
+
+유형: `MAINTENANCE_ALERT_SCOPE` · 메타데이터 전용: 상세 비공개
+
+### MAINTENANCE_ALERT_SCOPE-006
+
+유형: `MAINTENANCE_ALERT_SCOPE` · 메타데이터 전용: 상세 비공개
+
+### CLOUD_COST_ATTRIBUTION-001
+
+유형: `CLOUD_COST_ATTRIBUTION` · 메타데이터 전용: 상세 비공개
+
+### CLOUD_COST_ATTRIBUTION-002
+
+유형: `CLOUD_COST_ATTRIBUTION` · 메타데이터 전용: 상세 비공개
+
+### CLOUD_COST_ATTRIBUTION-003
+
+유형: `CLOUD_COST_ATTRIBUTION` · 메타데이터 전용: 상세 비공개
+
+### CLOUD_COST_ATTRIBUTION-004
+
+유형: `CLOUD_COST_ATTRIBUTION` · 메타데이터 전용: 상세 비공개
+
+### CLOUD_COST_ATTRIBUTION-005
+
+유형: `CLOUD_COST_ATTRIBUTION` · 메타데이터 전용: 상세 비공개
+
+### CLOUD_COST_ATTRIBUTION-006
+
+유형: `CLOUD_COST_ATTRIBUTION` · 메타데이터 전용: 상세 비공개
+
+### VULNERABILITY_RUNTIME_TRIAGE-001
+
+유형: `VULNERABILITY_RUNTIME_TRIAGE` · 메타데이터 전용: 상세 비공개
+
+### VULNERABILITY_RUNTIME_TRIAGE-002
+
+유형: `VULNERABILITY_RUNTIME_TRIAGE` · 메타데이터 전용: 상세 비공개
+
+### VULNERABILITY_RUNTIME_TRIAGE-003
+
+유형: `VULNERABILITY_RUNTIME_TRIAGE` · 메타데이터 전용: 상세 비공개
+
+### VULNERABILITY_RUNTIME_TRIAGE-004
+
+유형: `VULNERABILITY_RUNTIME_TRIAGE` · 메타데이터 전용: 상세 비공개
+
+### VULNERABILITY_RUNTIME_TRIAGE-005
+
+유형: `VULNERABILITY_RUNTIME_TRIAGE` · 메타데이터 전용: 상세 비공개
+
+### VULNERABILITY_RUNTIME_TRIAGE-006
+
+유형: `VULNERABILITY_RUNTIME_TRIAGE` · 메타데이터 전용: 상세 비공개
+
+### BACKUP_TARGET_CHAIN_SELECTION-001
+
+유형: `BACKUP_TARGET_CHAIN_SELECTION` · 메타데이터 전용: 상세 비공개
+
+### BACKUP_TARGET_CHAIN_SELECTION-002
+
+유형: `BACKUP_TARGET_CHAIN_SELECTION` · 메타데이터 전용: 상세 비공개
+
+### BACKUP_TARGET_CHAIN_SELECTION-003
+
+유형: `BACKUP_TARGET_CHAIN_SELECTION` · 메타데이터 전용: 상세 비공개
+
+### BACKUP_TARGET_CHAIN_SELECTION-004
+
+유형: `BACKUP_TARGET_CHAIN_SELECTION` · 메타데이터 전용: 상세 비공개
+
+### BACKUP_TARGET_CHAIN_SELECTION-005
+
+유형: `BACKUP_TARGET_CHAIN_SELECTION` · 메타데이터 전용: 상세 비공개
+
+### BACKUP_TARGET_CHAIN_SELECTION-006
+
+유형: `BACKUP_TARGET_CHAIN_SELECTION` · 메타데이터 전용: 상세 비공개
+
+### SCHEDULED_RUN_RETRY_RECONCILIATION-001
+
+유형: `SCHEDULED_RUN_RETRY_RECONCILIATION` · 메타데이터 전용: 상세 비공개
+
+### SCHEDULED_RUN_RETRY_RECONCILIATION-002
+
+유형: `SCHEDULED_RUN_RETRY_RECONCILIATION` · 메타데이터 전용: 상세 비공개
+
+### SCHEDULED_RUN_RETRY_RECONCILIATION-003
+
+유형: `SCHEDULED_RUN_RETRY_RECONCILIATION` · 메타데이터 전용: 상세 비공개
+
+### SCHEDULED_RUN_RETRY_RECONCILIATION-004
+
+유형: `SCHEDULED_RUN_RETRY_RECONCILIATION` · 메타데이터 전용: 상세 비공개
+
+### SCHEDULED_RUN_RETRY_RECONCILIATION-005
+
+유형: `SCHEDULED_RUN_RETRY_RECONCILIATION` · 메타데이터 전용: 상세 비공개
+
+### SCHEDULED_RUN_RETRY_RECONCILIATION-006
+
+유형: `SCHEDULED_RUN_RETRY_RECONCILIATION` · 메타데이터 전용: 상세 비공개
+
+### SLACK_DECISION_SUPERSESSION-001
+
+유형: `SLACK_DECISION_SUPERSESSION` · 메타데이터 전용: 상세 비공개
+
+### SLACK_DECISION_SUPERSESSION-002
+
+유형: `SLACK_DECISION_SUPERSESSION` · 메타데이터 전용: 상세 비공개
+
+### SLACK_DECISION_SUPERSESSION-003
+
+유형: `SLACK_DECISION_SUPERSESSION` · 메타데이터 전용: 상세 비공개
+
+### SLACK_DECISION_SUPERSESSION-004
+
+유형: `SLACK_DECISION_SUPERSESSION` · 메타데이터 전용: 상세 비공개
+
+### SLACK_DECISION_SUPERSESSION-005
+
+유형: `SLACK_DECISION_SUPERSESSION` · 메타데이터 전용: 상세 비공개
+
+### SLACK_DECISION_SUPERSESSION-006
+
+유형: `SLACK_DECISION_SUPERSESSION` · 메타데이터 전용: 상세 비공개
+
+### SLACK_INCIDENT_IDENTITY_MATCH-001
+
+유형: `SLACK_INCIDENT_IDENTITY_MATCH` · 메타데이터 전용: 상세 비공개
+
+### SLACK_INCIDENT_IDENTITY_MATCH-002
+
+유형: `SLACK_INCIDENT_IDENTITY_MATCH` · 메타데이터 전용: 상세 비공개
+
+### SLACK_INCIDENT_IDENTITY_MATCH-003
+
+유형: `SLACK_INCIDENT_IDENTITY_MATCH` · 메타데이터 전용: 상세 비공개
+
+### SLACK_INCIDENT_IDENTITY_MATCH-004
+
+유형: `SLACK_INCIDENT_IDENTITY_MATCH` · 메타데이터 전용: 상세 비공개
+
+### SLACK_INCIDENT_IDENTITY_MATCH-005
+
+유형: `SLACK_INCIDENT_IDENTITY_MATCH` · 메타데이터 전용: 상세 비공개
+
+### SLACK_INCIDENT_IDENTITY_MATCH-006
+
+유형: `SLACK_INCIDENT_IDENTITY_MATCH` · 메타데이터 전용: 상세 비공개
+
+### QUEUE_SELECTIVE_REDRIVE-001
+
+유형: `QUEUE_SELECTIVE_REDRIVE` · 메타데이터 전용: 상세 비공개
+
+### QUEUE_SELECTIVE_REDRIVE-002
+
+유형: `QUEUE_SELECTIVE_REDRIVE` · 메타데이터 전용: 상세 비공개
+
+### QUEUE_SELECTIVE_REDRIVE-003
+
+유형: `QUEUE_SELECTIVE_REDRIVE` · 메타데이터 전용: 상세 비공개
+
+### QUEUE_SELECTIVE_REDRIVE-004
+
+유형: `QUEUE_SELECTIVE_REDRIVE` · 메타데이터 전용: 상세 비공개
+
+### QUEUE_SELECTIVE_REDRIVE-005
+
+유형: `QUEUE_SELECTIVE_REDRIVE` · 메타데이터 전용: 상세 비공개
+
+### QUEUE_SELECTIVE_REDRIVE-006
+
+유형: `QUEUE_SELECTIVE_REDRIVE` · 메타데이터 전용: 상세 비공개
+
+### SLACK_INCIDENT_CORRECTION_UPDATE-001
+
+유형: `SLACK_INCIDENT_CORRECTION_UPDATE` · 메타데이터 전용: 상세 비공개
+
+### SLACK_INCIDENT_CORRECTION_UPDATE-002
+
+유형: `SLACK_INCIDENT_CORRECTION_UPDATE` · 메타데이터 전용: 상세 비공개
+
+### SLACK_INCIDENT_CORRECTION_UPDATE-003
+
+유형: `SLACK_INCIDENT_CORRECTION_UPDATE` · 메타데이터 전용: 상세 비공개
+
+### SLACK_INCIDENT_CORRECTION_UPDATE-004
+
+유형: `SLACK_INCIDENT_CORRECTION_UPDATE` · 메타데이터 전용: 상세 비공개
+
+### SLACK_INCIDENT_CORRECTION_UPDATE-005
+
+유형: `SLACK_INCIDENT_CORRECTION_UPDATE` · 메타데이터 전용: 상세 비공개
+
+### SLACK_INCIDENT_CORRECTION_UPDATE-006
+
+유형: `SLACK_INCIDENT_CORRECTION_UPDATE` · 메타데이터 전용: 상세 비공개
+
+### SLACK_CLARIFIED_THREAD_REPLY-001
+
+유형: `SLACK_CLARIFIED_THREAD_REPLY` · 메타데이터 전용: 상세 비공개
+
+### SLACK_CLARIFIED_THREAD_REPLY-002
+
+유형: `SLACK_CLARIFIED_THREAD_REPLY` · 메타데이터 전용: 상세 비공개
+
+### SLACK_CLARIFIED_THREAD_REPLY-003
+
+유형: `SLACK_CLARIFIED_THREAD_REPLY` · 메타데이터 전용: 상세 비공개
+
+### SLACK_CLARIFIED_THREAD_REPLY-004
+
+유형: `SLACK_CLARIFIED_THREAD_REPLY` · 메타데이터 전용: 상세 비공개
+
+### SLACK_CLARIFIED_THREAD_REPLY-005
+
+유형: `SLACK_CLARIFIED_THREAD_REPLY` · 메타데이터 전용: 상세 비공개
+
+### SLACK_CLARIFIED_THREAD_REPLY-006
+
+유형: `SLACK_CLARIFIED_THREAD_REPLY` · 메타데이터 전용: 상세 비공개
+
+### MAINTENANCE_CHANGE_ALERT_RECONCILIATION-001
+
+유형: `MAINTENANCE_CHANGE_ALERT_RECONCILIATION` · 메타데이터 전용: 상세 비공개
+
+### MAINTENANCE_CHANGE_ALERT_RECONCILIATION-002
+
+유형: `MAINTENANCE_CHANGE_ALERT_RECONCILIATION` · 메타데이터 전용: 상세 비공개
+
+### MAINTENANCE_CHANGE_ALERT_RECONCILIATION-003
+
+유형: `MAINTENANCE_CHANGE_ALERT_RECONCILIATION` · 메타데이터 전용: 상세 비공개
+
+### MAINTENANCE_CHANGE_ALERT_RECONCILIATION-004
+
+유형: `MAINTENANCE_CHANGE_ALERT_RECONCILIATION` · 메타데이터 전용: 상세 비공개
+
+### MAINTENANCE_CHANGE_ALERT_RECONCILIATION-005
+
+유형: `MAINTENANCE_CHANGE_ALERT_RECONCILIATION` · 메타데이터 전용: 상세 비공개
+
+### MAINTENANCE_CHANGE_ALERT_RECONCILIATION-006
+
+유형: `MAINTENANCE_CHANGE_ALERT_RECONCILIATION` · 메타데이터 전용: 상세 비공개
+
+### CLOUD_COST_OWNERSHIP_CHANGE-001
+
+유형: `CLOUD_COST_OWNERSHIP_CHANGE` · 메타데이터 전용: 상세 비공개
+
+### CLOUD_COST_OWNERSHIP_CHANGE-002
+
+유형: `CLOUD_COST_OWNERSHIP_CHANGE` · 메타데이터 전용: 상세 비공개
+
+### CLOUD_COST_OWNERSHIP_CHANGE-003
+
+유형: `CLOUD_COST_OWNERSHIP_CHANGE` · 메타데이터 전용: 상세 비공개
+
+### CLOUD_COST_OWNERSHIP_CHANGE-004
+
+유형: `CLOUD_COST_OWNERSHIP_CHANGE` · 메타데이터 전용: 상세 비공개
+
+### CLOUD_COST_OWNERSHIP_CHANGE-005
+
+유형: `CLOUD_COST_OWNERSHIP_CHANGE` · 메타데이터 전용: 상세 비공개
+
+### CLOUD_COST_OWNERSHIP_CHANGE-006
+
+유형: `CLOUD_COST_OWNERSHIP_CHANGE` · 메타데이터 전용: 상세 비공개
+
+### VULNERABILITY_DEPLOYED_FIX_VERIFICATION-001
+
+유형: `VULNERABILITY_DEPLOYED_FIX_VERIFICATION` · 메타데이터 전용: 상세 비공개
+
+### VULNERABILITY_DEPLOYED_FIX_VERIFICATION-002
+
+유형: `VULNERABILITY_DEPLOYED_FIX_VERIFICATION` · 메타데이터 전용: 상세 비공개
+
+### VULNERABILITY_DEPLOYED_FIX_VERIFICATION-003
+
+유형: `VULNERABILITY_DEPLOYED_FIX_VERIFICATION` · 메타데이터 전용: 상세 비공개
+
+### VULNERABILITY_DEPLOYED_FIX_VERIFICATION-004
+
+유형: `VULNERABILITY_DEPLOYED_FIX_VERIFICATION` · 메타데이터 전용: 상세 비공개
+
+### VULNERABILITY_DEPLOYED_FIX_VERIFICATION-005
+
+유형: `VULNERABILITY_DEPLOYED_FIX_VERIFICATION` · 메타데이터 전용: 상세 비공개
+
+### VULNERABILITY_DEPLOYED_FIX_VERIFICATION-006
+
+유형: `VULNERABILITY_DEPLOYED_FIX_VERIFICATION` · 메타데이터 전용: 상세 비공개
+
+## it_ops / v0.3-grader020-review4
+
+원본: [pack.json](it_ops/v0.3-grader020-review4/pack.json) · 도메인: `it_ops`
 
 템플릿 70개 · 문항 272개 · 골든 573개
 

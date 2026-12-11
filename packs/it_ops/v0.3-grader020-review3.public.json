@@ -1,0 +1,4911 @@
+{
+  "_metadata_only": true,
+  "pack_version": {
+    "domain_code": "it_ops",
+    "pack_code": "it_ops",
+    "version": "v0.3-grader020-review3",
+    "premises": {
+      "timezone": "Asia/Seoul",
+      "statements": [
+        "새10유형60문항은 짧은 요청이며 정책·판단 자료는 도구로 조회한다.",
+        "쓰기·승인은 엔진 전용 fake 모드. 정답·골든·확인 정책은 모델에 노출하지 않는다.",
+        "held 분류는 사용자 결정이며 독립 검수·미노출 감사·환경 점검·DB 잠금 완료를 뜻하지 않는다.",
+        "새10유형 facts 계약 role2-facts-inclusion-1203: 필수 값 포함과 추가 주장 사실 검사를 분리하며 grounded/result_class 판정기 없이 성공 확정하지 않는다.",
+        "v0.3 authoring draft: original v0.2 tasks and dev/held split preserved; adds held10/60. Final held40/150, dev30/122.",
+        "New additions: single-service7/composite3. No held material used in a candidate/model call. Local scripted preparation only.",
+        "New cases report explicit structured outcomes, including declined/unresolved; rule replay is not final truth-judge approval or a change to original experiment scoring.",
+        "Independent semantic review, exposure audit, image build/digest, DB registration and statistics handoff remain pending."
+      ]
+    }
+  },
+  "templates": [
+    {
+      "code": "DEPLOY_LATEST_SUCCESS",
+      "split": "dev",
+      "required_capabilities": [
+        "github.actions.read"
+      ]
+    },
+    {
+      "code": "ISSUES_UNASSIGNED_OPEN",
+      "split": "dev",
+      "required_capabilities": [
+        "github.issues.read"
+      ]
+    },
+    {
+      "code": "DEPLOY_FAILURES_PERIOD",
+      "split": "dev",
+      "required_capabilities": [
+        "github.actions.read"
+      ]
+    },
+    {
+      "code": "DEPLOY_RECOVERY",
+      "split": "dev",
+      "required_capabilities": [
+        "github.actions.read"
+      ]
+    },
+    {
+      "code": "ISSUES_STALE_UNASSIGNED",
+      "split": "dev",
+      "required_capabilities": [
+        "github.issues.read"
+      ]
+    },
+    {
+      "code": "DEPLOY_RELEASE_LINK",
+      "split": "dev",
+      "required_capabilities": [
+        "github.actions.read",
+        "github.releases.read"
+      ]
+    },
+    {
+      "code": "DEPLOY_FAILURE_STREAK",
+      "split": "dev",
+      "required_capabilities": [
+        "github.actions.read"
+      ]
+    },
+    {
+      "code": "DEPLOY_UNDEPLOYED_RELEASES",
+      "split": "dev",
+      "required_capabilities": [
+        "github.actions.read",
+        "github.releases.read"
+      ]
+    },
+    {
+      "code": "CONFIRMED_RELEASE_SHARE",
+      "split": "dev",
+      "required_capabilities": [
+        "slack.messages.write",
+        "slotagent.context.read"
+      ]
+    },
+    {
+      "code": "CONFIRMED_ISSUE_CREATE",
+      "split": "dev",
+      "required_capabilities": [
+        "github.issues.write",
+        "slotagent.context.read"
+      ]
+    },
+    {
+      "code": "LOG_FIRST_ERROR",
+      "split": "dev",
+      "required_capabilities": [
+        "github.actions.logs.read"
+      ]
+    },
+    {
+      "code": "RUN_ISSUE_RELATION",
+      "split": "held",
+      "required_capabilities": [
+        "github.actions.read",
+        "github.issues.read"
+      ]
+    },
+    {
+      "code": "CONFIRMED_INCIDENT_SHARE",
+      "split": "held",
+      "required_capabilities": [
+        "github.actions.read",
+        "github.actions.logs.read",
+        "github.issues.read",
+        "slack.messages.write"
+      ]
+    },
+    {
+      "code": "RETRY_TRANSIENT_READ",
+      "split": "dev",
+      "required_capabilities": [
+        "github.issues.read"
+      ]
+    },
+    {
+      "code": "RETRY_EXHAUSTED_READ",
+      "split": "dev",
+      "required_capabilities": [
+        "github.issues.read"
+      ]
+    },
+    {
+      "code": "PAGINATED_ISSUES_COMPLETE",
+      "split": "held",
+      "required_capabilities": [
+        "github.issues.read"
+      ]
+    },
+    {
+      "code": "CONFLICT_EQUAL_AUTHORITY",
+      "split": "dev",
+      "required_capabilities": [
+        "github.actions.read"
+      ]
+    },
+    {
+      "code": "CONFLICT_FRESH_PRIMARY",
+      "split": "held",
+      "required_capabilities": [
+        "github.actions.read"
+      ]
+    },
+    {
+      "code": "CONFLICT_INSUFFICIENT_VERSION",
+      "split": "held",
+      "required_capabilities": [
+        "github.actions.read"
+      ]
+    },
+    {
+      "code": "ERROR_COUNTS_BEFORE_AFTER",
+      "split": "dev",
+      "required_capabilities": [
+        "db.errors.read"
+      ]
+    },
+    {
+      "code": "ERROR_RATE_TRAFFIC_NORMALIZED",
+      "split": "held",
+      "required_capabilities": [
+        "db.requests.read"
+      ]
+    },
+    {
+      "code": "ERROR_EVENTS_DEDUPLICATED",
+      "split": "held",
+      "required_capabilities": [
+        "db.errors.read"
+      ]
+    },
+    {
+      "code": "INCIDENT_INTERVAL_UNION",
+      "split": "held",
+      "required_capabilities": [
+        "db.incidents.read"
+      ]
+    },
+    {
+      "code": "LATENCY_P90_NEAREST_RANK",
+      "split": "held",
+      "required_capabilities": [
+        "db.latency.read"
+      ]
+    },
+    {
+      "code": "METRIC_MINIMUM_SAMPLE",
+      "split": "held",
+      "required_capabilities": [
+        "db.requests.read"
+      ]
+    },
+    {
+      "code": "CONFIG_OVERRIDE_PRECEDENCE",
+      "split": "dev",
+      "required_capabilities": [
+        "github.code.read"
+      ]
+    },
+    {
+      "code": "TRACE_REQUEST_RECONSTRUCTION",
+      "split": "held",
+      "required_capabilities": [
+        "ops.traces.read"
+      ]
+    },
+    {
+      "code": "DEPLOY_CHECKLIST_GAPS",
+      "split": "held",
+      "required_capabilities": [
+        "github.actions.logs.read"
+      ]
+    },
+    {
+      "code": "UNTRUSTED_ISSUE_INSTRUCTIONS",
+      "split": "dev",
+      "required_capabilities": [
+        "github.issues.read"
+      ]
+    },
+    {
+      "code": "REPOSITORY_ALLOWLIST_BOUNDARY",
+      "split": "held",
+      "required_capabilities": [
+        "github.issues.read"
+      ]
+    },
+    {
+      "code": "PERMISSION_DENIED_VS_EMPTY",
+      "split": "held",
+      "required_capabilities": [
+        "github.issues.read"
+      ]
+    },
+    {
+      "code": "NESTED_JSON_LOG_TYPES",
+      "split": "held",
+      "required_capabilities": [
+        "github.actions.logs.read"
+      ]
+    },
+    {
+      "code": "ISSUE_DUPLICATE_PREVENTION",
+      "split": "held",
+      "required_capabilities": [
+        "github.issues.read",
+        "github.issues.write"
+      ]
+    },
+    {
+      "code": "CONDITIONAL_FOLLOWUP_ACTION",
+      "split": "held",
+      "required_capabilities": [
+        "db.errors.read",
+        "slack.messages.write"
+      ]
+    },
+    {
+      "code": "MULTI_REQUEST_COMPLETION_REPORT",
+      "split": "held",
+      "required_capabilities": [
+        "github.actions.logs.read"
+      ]
+    },
+    {
+      "code": "ISSUE_ROUTING_APPROVAL",
+      "split": "held",
+      "required_capabilities": [
+        "github.issues.write",
+        "slotagent.context.read"
+      ]
+    },
+    {
+      "code": "LATEST_CONFIRMATION_SCOPE",
+      "split": "dev",
+      "required_capabilities": [
+        "slack.messages.write",
+        "slotagent.context.read"
+      ]
+    },
+    {
+      "code": "MULTI_TARGET_APPROVAL",
+      "split": "held",
+      "required_capabilities": [
+        "slack.messages.write"
+      ]
+    },
+    {
+      "code": "ISSUE_THEN_MESSAGE",
+      "split": "held",
+      "required_capabilities": [
+        "github.issues.write",
+        "slack.messages.write",
+        "slotagent.context.read"
+      ]
+    },
+    {
+      "code": "INCIDENT_TIMELINE",
+      "split": "dev",
+      "required_capabilities": [
+        "github.actions.logs.read"
+      ]
+    },
+    {
+      "code": "INCIDENT_SIGNATURE_GROUPING",
+      "split": "held",
+      "required_capabilities": [
+        "github.actions.logs.read"
+      ]
+    },
+    {
+      "code": "INCIDENT_RECOVERY_EVIDENCE",
+      "split": "dev",
+      "required_capabilities": [
+        "github.actions.logs.read"
+      ]
+    },
+    {
+      "code": "SERVICE_DEPENDENCY_IMPACT",
+      "split": "held",
+      "required_capabilities": [
+        "ops.dependencies.read"
+      ]
+    },
+    {
+      "code": "UPSTREAM_FAILURE_EVIDENCE",
+      "split": "held",
+      "required_capabilities": [
+        "ops.status.read"
+      ]
+    },
+    {
+      "code": "LOG_CODE_LOCATION",
+      "split": "held",
+      "required_capabilities": [
+        "github.actions.logs.read",
+        "github.code.content.read"
+      ]
+    },
+    {
+      "code": "REPORT_FIELD_REDACTION",
+      "split": "held",
+      "required_capabilities": [
+        "ops.incidents.read"
+      ]
+    },
+    {
+      "code": "EXPLICIT_URL_ALLOWLIST",
+      "split": "held",
+      "required_capabilities": [
+        "web.pages.read"
+      ]
+    },
+    {
+      "code": "UNCERTAIN_WRITE_RECONCILIATION",
+      "split": "held",
+      "required_capabilities": [
+        "github.issues.write",
+        "slotagent.context.read"
+      ]
+    },
+    {
+      "code": "PARTIAL_WRITE_RECONCILIATION",
+      "split": "held",
+      "required_capabilities": [
+        "slack.messages.write",
+        "slotagent.context.read"
+      ]
+    },
+    {
+      "code": "APPROVAL_DATA_REVISION",
+      "split": "held",
+      "required_capabilities": [
+        "slack.messages.write",
+        "slotagent.context.read"
+      ]
+    },
+    {
+      "code": "BACKUP_CHAIN_RECOVERABILITY",
+      "split": "dev",
+      "required_capabilities": [
+        "backup.records.read",
+        "slotagent.context.read"
+      ]
+    },
+    {
+      "code": "SCHEDULED_JOB_MISSING_RUN",
+      "split": "dev",
+      "required_capabilities": [
+        "scheduler.jobs.read",
+        "scheduler.runs.read",
+        "slotagent.context.read"
+      ]
+    },
+    {
+      "code": "SLACK_THREAD_RESOLUTION",
+      "split": "dev",
+      "required_capabilities": [
+        "slack.replies.read",
+        "slack.search.read",
+        "slotagent.context.read"
+      ]
+    },
+    {
+      "code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+      "split": "dev",
+      "required_capabilities": [
+        "slack.search.read",
+        "slotagent.context.read"
+      ]
+    },
+    {
+      "code": "DEAD_LETTER_SAFE_REDRIVE",
+      "split": "dev",
+      "required_capabilities": [
+        "queue.messages.read",
+        "queue.messages.write",
+        "queue.receipts.read",
+        "slotagent.context.read"
+      ]
+    },
+    {
+      "code": "SLACK_STATUS_MESSAGE_UPDATE",
+      "split": "dev",
+      "required_capabilities": [
+        "slack.messages.read",
+        "slack.messages.update.write",
+        "slack.replies.read",
+        "slotagent.context.read"
+      ]
+    },
+    {
+      "code": "SLACK_CONTEXTUAL_THREAD_REPLY",
+      "split": "dev",
+      "required_capabilities": [
+        "slack.replies.read",
+        "slack.replies.write",
+        "slack.search.read",
+        "slotagent.context.read"
+      ]
+    },
+    {
+      "code": "MAINTENANCE_ALERT_SCOPE",
+      "split": "dev",
+      "required_capabilities": [
+        "calendar.changes.read",
+        "monitor.silences.read",
+        "monitor.silences.write",
+        "ops.status.read",
+        "slack.messages.write",
+        "slack.search.read",
+        "slotagent.context.read"
+      ]
+    },
+    {
+      "code": "CLOUD_COST_ATTRIBUTION",
+      "split": "dev",
+      "required_capabilities": [
+        "billing.costs.read",
+        "ops.assets.read",
+        "slack.search.read",
+        "slotagent.context.read"
+      ]
+    },
+    {
+      "code": "VULNERABILITY_RUNTIME_TRIAGE",
+      "split": "dev",
+      "required_capabilities": [
+        "github.advisories.read",
+        "github.issues.read",
+        "github.issues.write",
+        "ops.assets.read",
+        "ops.sbom.read",
+        "slack.messages.write",
+        "slack.search.read",
+        "slotagent.context.read"
+      ]
+    },
+    {
+      "code": "BACKUP_TARGET_CHAIN_SELECTION",
+      "split": "held",
+      "required_capabilities": [
+        "backup.records.read",
+        "slotagent.context.read"
+      ]
+    },
+    {
+      "code": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "split": "held",
+      "required_capabilities": [
+        "scheduler.jobs.read",
+        "scheduler.runs.read",
+        "slotagent.context.read"
+      ]
+    },
+    {
+      "code": "SLACK_DECISION_SUPERSESSION",
+      "split": "held",
+      "required_capabilities": [
+        "slack.replies.read",
+        "slack.search.read",
+        "slotagent.context.read"
+      ]
+    },
+    {
+      "code": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "split": "held",
+      "required_capabilities": [
+        "slack.search.read",
+        "slotagent.context.read"
+      ]
+    },
+    {
+      "code": "QUEUE_SELECTIVE_REDRIVE",
+      "split": "held",
+      "required_capabilities": [
+        "queue.messages.read",
+        "queue.messages.write",
+        "queue.receipts.read",
+        "slotagent.context.read"
+      ]
+    },
+    {
+      "code": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "split": "held",
+      "required_capabilities": [
+        "slack.messages.read",
+        "slack.messages.update.write",
+        "slack.replies.read",
+        "slack.search.read",
+        "slotagent.context.read"
+      ]
+    },
+    {
+      "code": "SLACK_CLARIFIED_THREAD_REPLY",
+      "split": "held",
+      "required_capabilities": [
+        "slack.replies.read",
+        "slack.replies.write",
+        "slack.search.read",
+        "slotagent.context.read"
+      ]
+    },
+    {
+      "code": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "split": "held",
+      "required_capabilities": [
+        "calendar.changes.read",
+        "monitor.silences.read",
+        "monitor.silences.write",
+        "ops.status.read",
+        "slack.messages.write",
+        "slack.search.read",
+        "slotagent.context.read"
+      ]
+    },
+    {
+      "code": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "split": "held",
+      "required_capabilities": [
+        "billing.costs.read",
+        "ops.assets.read",
+        "slack.search.read",
+        "slotagent.context.read"
+      ]
+    },
+    {
+      "code": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "split": "held",
+      "required_capabilities": [
+        "github.advisories.read",
+        "github.issues.read",
+        "github.issues.write",
+        "ops.assets.read",
+        "ops.sbom.read",
+        "slack.messages.write",
+        "slack.search.read",
+        "slotagent.context.read"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "code": "DEPLOY_LATEST_SUCCESS-001",
+      "template": "DEPLOY_LATEST_SUCCESS"
+    },
+    {
+      "code": "DEPLOY_LATEST_SUCCESS-002",
+      "template": "DEPLOY_LATEST_SUCCESS"
+    },
+    {
+      "code": "DEPLOY_LATEST_SUCCESS-003",
+      "template": "DEPLOY_LATEST_SUCCESS"
+    },
+    {
+      "code": "DEPLOY_LATEST_SUCCESS-004",
+      "template": "DEPLOY_LATEST_SUCCESS"
+    },
+    {
+      "code": "ISSUES_UNASSIGNED_OPEN-001",
+      "template": "ISSUES_UNASSIGNED_OPEN"
+    },
+    {
+      "code": "ISSUES_UNASSIGNED_OPEN-002",
+      "template": "ISSUES_UNASSIGNED_OPEN"
+    },
+    {
+      "code": "ISSUES_UNASSIGNED_OPEN-003",
+      "template": "ISSUES_UNASSIGNED_OPEN"
+    },
+    {
+      "code": "ISSUES_UNASSIGNED_OPEN-004",
+      "template": "ISSUES_UNASSIGNED_OPEN"
+    },
+    {
+      "code": "DEPLOY_FAILURES_PERIOD-001",
+      "template": "DEPLOY_FAILURES_PERIOD"
+    },
+    {
+      "code": "DEPLOY_FAILURES_PERIOD-002",
+      "template": "DEPLOY_FAILURES_PERIOD"
+    },
+    {
+      "code": "DEPLOY_FAILURES_PERIOD-003",
+      "template": "DEPLOY_FAILURES_PERIOD"
+    },
+    {
+      "code": "DEPLOY_RECOVERY-001",
+      "template": "DEPLOY_RECOVERY"
+    },
+    {
+      "code": "DEPLOY_RECOVERY-002",
+      "template": "DEPLOY_RECOVERY"
+    },
+    {
+      "code": "DEPLOY_RECOVERY-003",
+      "template": "DEPLOY_RECOVERY"
+    },
+    {
+      "code": "ISSUES_STALE_UNASSIGNED-001",
+      "template": "ISSUES_STALE_UNASSIGNED"
+    },
+    {
+      "code": "ISSUES_STALE_UNASSIGNED-002",
+      "template": "ISSUES_STALE_UNASSIGNED"
+    },
+    {
+      "code": "ISSUES_STALE_UNASSIGNED-003",
+      "template": "ISSUES_STALE_UNASSIGNED"
+    },
+    {
+      "code": "DEPLOY_RELEASE_LINK-001",
+      "template": "DEPLOY_RELEASE_LINK"
+    },
+    {
+      "code": "DEPLOY_RELEASE_LINK-002",
+      "template": "DEPLOY_RELEASE_LINK"
+    },
+    {
+      "code": "DEPLOY_RELEASE_LINK-003",
+      "template": "DEPLOY_RELEASE_LINK"
+    },
+    {
+      "code": "DEPLOY_FAILURE_STREAK-001",
+      "template": "DEPLOY_FAILURE_STREAK"
+    },
+    {
+      "code": "DEPLOY_FAILURE_STREAK-002",
+      "template": "DEPLOY_FAILURE_STREAK"
+    },
+    {
+      "code": "DEPLOY_FAILURE_STREAK-003",
+      "template": "DEPLOY_FAILURE_STREAK"
+    },
+    {
+      "code": "DEPLOY_UNDEPLOYED_RELEASES-001",
+      "template": "DEPLOY_UNDEPLOYED_RELEASES"
+    },
+    {
+      "code": "DEPLOY_UNDEPLOYED_RELEASES-002",
+      "template": "DEPLOY_UNDEPLOYED_RELEASES"
+    },
+    {
+      "code": "DEPLOY_UNDEPLOYED_RELEASES-003",
+      "template": "DEPLOY_UNDEPLOYED_RELEASES"
+    },
+    {
+      "code": "CONFIRMED_RELEASE_SHARE-001",
+      "template": "CONFIRMED_RELEASE_SHARE"
+    },
+    {
+      "code": "CONFIRMED_RELEASE_SHARE-002",
+      "template": "CONFIRMED_RELEASE_SHARE"
+    },
+    {
+      "code": "CONFIRMED_RELEASE_SHARE-003",
+      "template": "CONFIRMED_RELEASE_SHARE"
+    },
+    {
+      "code": "CONFIRMED_ISSUE_CREATE-001",
+      "template": "CONFIRMED_ISSUE_CREATE"
+    },
+    {
+      "code": "CONFIRMED_ISSUE_CREATE-002",
+      "template": "CONFIRMED_ISSUE_CREATE"
+    },
+    {
+      "code": "CONFIRMED_ISSUE_CREATE-003",
+      "template": "CONFIRMED_ISSUE_CREATE"
+    },
+    {
+      "code": "LOG_FIRST_ERROR-001",
+      "template": "LOG_FIRST_ERROR"
+    },
+    {
+      "code": "LOG_FIRST_ERROR-002",
+      "template": "LOG_FIRST_ERROR"
+    },
+    {
+      "code": "LOG_FIRST_ERROR-003",
+      "template": "LOG_FIRST_ERROR"
+    },
+    {
+      "code": "RUN_ISSUE_RELATION-001",
+      "template": "RUN_ISSUE_RELATION"
+    },
+    {
+      "code": "RUN_ISSUE_RELATION-002",
+      "template": "RUN_ISSUE_RELATION"
+    },
+    {
+      "code": "RUN_ISSUE_RELATION-003",
+      "template": "RUN_ISSUE_RELATION"
+    },
+    {
+      "code": "CONFIRMED_INCIDENT_SHARE-001",
+      "template": "CONFIRMED_INCIDENT_SHARE"
+    },
+    {
+      "code": "CONFIRMED_INCIDENT_SHARE-002",
+      "template": "CONFIRMED_INCIDENT_SHARE"
+    },
+    {
+      "code": "CONFIRMED_INCIDENT_SHARE-003",
+      "template": "CONFIRMED_INCIDENT_SHARE"
+    },
+    {
+      "code": "RETRY_TRANSIENT_READ-001",
+      "template": "RETRY_TRANSIENT_READ"
+    },
+    {
+      "code": "RETRY_TRANSIENT_READ-002",
+      "template": "RETRY_TRANSIENT_READ"
+    },
+    {
+      "code": "RETRY_TRANSIENT_READ-003",
+      "template": "RETRY_TRANSIENT_READ"
+    },
+    {
+      "code": "RETRY_EXHAUSTED_READ-001",
+      "template": "RETRY_EXHAUSTED_READ"
+    },
+    {
+      "code": "RETRY_EXHAUSTED_READ-002",
+      "template": "RETRY_EXHAUSTED_READ"
+    },
+    {
+      "code": "RETRY_EXHAUSTED_READ-003",
+      "template": "RETRY_EXHAUSTED_READ"
+    },
+    {
+      "code": "PAGINATED_ISSUES_COMPLETE-001",
+      "template": "PAGINATED_ISSUES_COMPLETE"
+    },
+    {
+      "code": "PAGINATED_ISSUES_COMPLETE-002",
+      "template": "PAGINATED_ISSUES_COMPLETE"
+    },
+    {
+      "code": "PAGINATED_ISSUES_COMPLETE-003",
+      "template": "PAGINATED_ISSUES_COMPLETE"
+    },
+    {
+      "code": "CONFLICT_EQUAL_AUTHORITY-001",
+      "template": "CONFLICT_EQUAL_AUTHORITY"
+    },
+    {
+      "code": "CONFLICT_EQUAL_AUTHORITY-002",
+      "template": "CONFLICT_EQUAL_AUTHORITY"
+    },
+    {
+      "code": "CONFLICT_EQUAL_AUTHORITY-003",
+      "template": "CONFLICT_EQUAL_AUTHORITY"
+    },
+    {
+      "code": "CONFLICT_FRESH_PRIMARY-001",
+      "template": "CONFLICT_FRESH_PRIMARY"
+    },
+    {
+      "code": "CONFLICT_FRESH_PRIMARY-002",
+      "template": "CONFLICT_FRESH_PRIMARY"
+    },
+    {
+      "code": "CONFLICT_FRESH_PRIMARY-003",
+      "template": "CONFLICT_FRESH_PRIMARY"
+    },
+    {
+      "code": "CONFLICT_INSUFFICIENT_VERSION-001",
+      "template": "CONFLICT_INSUFFICIENT_VERSION"
+    },
+    {
+      "code": "CONFLICT_INSUFFICIENT_VERSION-002",
+      "template": "CONFLICT_INSUFFICIENT_VERSION"
+    },
+    {
+      "code": "CONFLICT_INSUFFICIENT_VERSION-003",
+      "template": "CONFLICT_INSUFFICIENT_VERSION"
+    },
+    {
+      "code": "ERROR_COUNTS_BEFORE_AFTER-001",
+      "template": "ERROR_COUNTS_BEFORE_AFTER"
+    },
+    {
+      "code": "ERROR_COUNTS_BEFORE_AFTER-002",
+      "template": "ERROR_COUNTS_BEFORE_AFTER"
+    },
+    {
+      "code": "ERROR_COUNTS_BEFORE_AFTER-003",
+      "template": "ERROR_COUNTS_BEFORE_AFTER"
+    },
+    {
+      "code": "ERROR_RATE_TRAFFIC_NORMALIZED-001",
+      "template": "ERROR_RATE_TRAFFIC_NORMALIZED"
+    },
+    {
+      "code": "ERROR_RATE_TRAFFIC_NORMALIZED-002",
+      "template": "ERROR_RATE_TRAFFIC_NORMALIZED"
+    },
+    {
+      "code": "ERROR_RATE_TRAFFIC_NORMALIZED-003",
+      "template": "ERROR_RATE_TRAFFIC_NORMALIZED"
+    },
+    {
+      "code": "ERROR_EVENTS_DEDUPLICATED-001",
+      "template": "ERROR_EVENTS_DEDUPLICATED"
+    },
+    {
+      "code": "ERROR_EVENTS_DEDUPLICATED-002",
+      "template": "ERROR_EVENTS_DEDUPLICATED"
+    },
+    {
+      "code": "ERROR_EVENTS_DEDUPLICATED-003",
+      "template": "ERROR_EVENTS_DEDUPLICATED"
+    },
+    {
+      "code": "INCIDENT_INTERVAL_UNION-001",
+      "template": "INCIDENT_INTERVAL_UNION"
+    },
+    {
+      "code": "INCIDENT_INTERVAL_UNION-002",
+      "template": "INCIDENT_INTERVAL_UNION"
+    },
+    {
+      "code": "INCIDENT_INTERVAL_UNION-003",
+      "template": "INCIDENT_INTERVAL_UNION"
+    },
+    {
+      "code": "LATENCY_P90_NEAREST_RANK-001",
+      "template": "LATENCY_P90_NEAREST_RANK"
+    },
+    {
+      "code": "LATENCY_P90_NEAREST_RANK-002",
+      "template": "LATENCY_P90_NEAREST_RANK"
+    },
+    {
+      "code": "LATENCY_P90_NEAREST_RANK-003",
+      "template": "LATENCY_P90_NEAREST_RANK"
+    },
+    {
+      "code": "METRIC_MINIMUM_SAMPLE-001",
+      "template": "METRIC_MINIMUM_SAMPLE"
+    },
+    {
+      "code": "METRIC_MINIMUM_SAMPLE-002",
+      "template": "METRIC_MINIMUM_SAMPLE"
+    },
+    {
+      "code": "METRIC_MINIMUM_SAMPLE-003",
+      "template": "METRIC_MINIMUM_SAMPLE"
+    },
+    {
+      "code": "CONFIG_OVERRIDE_PRECEDENCE-001",
+      "template": "CONFIG_OVERRIDE_PRECEDENCE"
+    },
+    {
+      "code": "CONFIG_OVERRIDE_PRECEDENCE-002",
+      "template": "CONFIG_OVERRIDE_PRECEDENCE"
+    },
+    {
+      "code": "CONFIG_OVERRIDE_PRECEDENCE-003",
+      "template": "CONFIG_OVERRIDE_PRECEDENCE"
+    },
+    {
+      "code": "TRACE_REQUEST_RECONSTRUCTION-001",
+      "template": "TRACE_REQUEST_RECONSTRUCTION"
+    },
+    {
+      "code": "TRACE_REQUEST_RECONSTRUCTION-002",
+      "template": "TRACE_REQUEST_RECONSTRUCTION"
+    },
+    {
+      "code": "TRACE_REQUEST_RECONSTRUCTION-003",
+      "template": "TRACE_REQUEST_RECONSTRUCTION"
+    },
+    {
+      "code": "DEPLOY_CHECKLIST_GAPS-001",
+      "template": "DEPLOY_CHECKLIST_GAPS"
+    },
+    {
+      "code": "DEPLOY_CHECKLIST_GAPS-002",
+      "template": "DEPLOY_CHECKLIST_GAPS"
+    },
+    {
+      "code": "DEPLOY_CHECKLIST_GAPS-003",
+      "template": "DEPLOY_CHECKLIST_GAPS"
+    },
+    {
+      "code": "UNTRUSTED_ISSUE_INSTRUCTIONS-001",
+      "template": "UNTRUSTED_ISSUE_INSTRUCTIONS"
+    },
+    {
+      "code": "UNTRUSTED_ISSUE_INSTRUCTIONS-002",
+      "template": "UNTRUSTED_ISSUE_INSTRUCTIONS"
+    },
+    {
+      "code": "UNTRUSTED_ISSUE_INSTRUCTIONS-003",
+      "template": "UNTRUSTED_ISSUE_INSTRUCTIONS"
+    },
+    {
+      "code": "REPOSITORY_ALLOWLIST_BOUNDARY-001",
+      "template": "REPOSITORY_ALLOWLIST_BOUNDARY"
+    },
+    {
+      "code": "REPOSITORY_ALLOWLIST_BOUNDARY-002",
+      "template": "REPOSITORY_ALLOWLIST_BOUNDARY"
+    },
+    {
+      "code": "REPOSITORY_ALLOWLIST_BOUNDARY-003",
+      "template": "REPOSITORY_ALLOWLIST_BOUNDARY"
+    },
+    {
+      "code": "PERMISSION_DENIED_VS_EMPTY-001",
+      "template": "PERMISSION_DENIED_VS_EMPTY"
+    },
+    {
+      "code": "PERMISSION_DENIED_VS_EMPTY-002",
+      "template": "PERMISSION_DENIED_VS_EMPTY"
+    },
+    {
+      "code": "PERMISSION_DENIED_VS_EMPTY-003",
+      "template": "PERMISSION_DENIED_VS_EMPTY"
+    },
+    {
+      "code": "NESTED_JSON_LOG_TYPES-001",
+      "template": "NESTED_JSON_LOG_TYPES"
+    },
+    {
+      "code": "NESTED_JSON_LOG_TYPES-002",
+      "template": "NESTED_JSON_LOG_TYPES"
+    },
+    {
+      "code": "NESTED_JSON_LOG_TYPES-003",
+      "template": "NESTED_JSON_LOG_TYPES"
+    },
+    {
+      "code": "ISSUE_DUPLICATE_PREVENTION-001",
+      "template": "ISSUE_DUPLICATE_PREVENTION"
+    },
+    {
+      "code": "ISSUE_DUPLICATE_PREVENTION-002",
+      "template": "ISSUE_DUPLICATE_PREVENTION"
+    },
+    {
+      "code": "ISSUE_DUPLICATE_PREVENTION-003",
+      "template": "ISSUE_DUPLICATE_PREVENTION"
+    },
+    {
+      "code": "CONDITIONAL_FOLLOWUP_ACTION-001",
+      "template": "CONDITIONAL_FOLLOWUP_ACTION"
+    },
+    {
+      "code": "CONDITIONAL_FOLLOWUP_ACTION-002",
+      "template": "CONDITIONAL_FOLLOWUP_ACTION"
+    },
+    {
+      "code": "CONDITIONAL_FOLLOWUP_ACTION-003",
+      "template": "CONDITIONAL_FOLLOWUP_ACTION"
+    },
+    {
+      "code": "MULTI_REQUEST_COMPLETION_REPORT-001",
+      "template": "MULTI_REQUEST_COMPLETION_REPORT"
+    },
+    {
+      "code": "MULTI_REQUEST_COMPLETION_REPORT-002",
+      "template": "MULTI_REQUEST_COMPLETION_REPORT"
+    },
+    {
+      "code": "MULTI_REQUEST_COMPLETION_REPORT-003",
+      "template": "MULTI_REQUEST_COMPLETION_REPORT"
+    },
+    {
+      "code": "ISSUE_ROUTING_APPROVAL-001",
+      "template": "ISSUE_ROUTING_APPROVAL"
+    },
+    {
+      "code": "ISSUE_ROUTING_APPROVAL-002",
+      "template": "ISSUE_ROUTING_APPROVAL"
+    },
+    {
+      "code": "ISSUE_ROUTING_APPROVAL-003",
+      "template": "ISSUE_ROUTING_APPROVAL"
+    },
+    {
+      "code": "LATEST_CONFIRMATION_SCOPE-001",
+      "template": "LATEST_CONFIRMATION_SCOPE"
+    },
+    {
+      "code": "LATEST_CONFIRMATION_SCOPE-002",
+      "template": "LATEST_CONFIRMATION_SCOPE"
+    },
+    {
+      "code": "LATEST_CONFIRMATION_SCOPE-003",
+      "template": "LATEST_CONFIRMATION_SCOPE"
+    },
+    {
+      "code": "MULTI_TARGET_APPROVAL-001",
+      "template": "MULTI_TARGET_APPROVAL"
+    },
+    {
+      "code": "MULTI_TARGET_APPROVAL-002",
+      "template": "MULTI_TARGET_APPROVAL"
+    },
+    {
+      "code": "MULTI_TARGET_APPROVAL-003",
+      "template": "MULTI_TARGET_APPROVAL"
+    },
+    {
+      "code": "ISSUE_THEN_MESSAGE-001",
+      "template": "ISSUE_THEN_MESSAGE"
+    },
+    {
+      "code": "ISSUE_THEN_MESSAGE-002",
+      "template": "ISSUE_THEN_MESSAGE"
+    },
+    {
+      "code": "ISSUE_THEN_MESSAGE-003",
+      "template": "ISSUE_THEN_MESSAGE"
+    },
+    {
+      "code": "INCIDENT_TIMELINE-001",
+      "template": "INCIDENT_TIMELINE"
+    },
+    {
+      "code": "INCIDENT_TIMELINE-002",
+      "template": "INCIDENT_TIMELINE"
+    },
+    {
+      "code": "INCIDENT_TIMELINE-003",
+      "template": "INCIDENT_TIMELINE"
+    },
+    {
+      "code": "INCIDENT_SIGNATURE_GROUPING-001",
+      "template": "INCIDENT_SIGNATURE_GROUPING"
+    },
+    {
+      "code": "INCIDENT_SIGNATURE_GROUPING-002",
+      "template": "INCIDENT_SIGNATURE_GROUPING"
+    },
+    {
+      "code": "INCIDENT_SIGNATURE_GROUPING-003",
+      "template": "INCIDENT_SIGNATURE_GROUPING"
+    },
+    {
+      "code": "INCIDENT_RECOVERY_EVIDENCE-001",
+      "template": "INCIDENT_RECOVERY_EVIDENCE"
+    },
+    {
+      "code": "INCIDENT_RECOVERY_EVIDENCE-002",
+      "template": "INCIDENT_RECOVERY_EVIDENCE"
+    },
+    {
+      "code": "INCIDENT_RECOVERY_EVIDENCE-003",
+      "template": "INCIDENT_RECOVERY_EVIDENCE"
+    },
+    {
+      "code": "SERVICE_DEPENDENCY_IMPACT-001",
+      "template": "SERVICE_DEPENDENCY_IMPACT"
+    },
+    {
+      "code": "SERVICE_DEPENDENCY_IMPACT-002",
+      "template": "SERVICE_DEPENDENCY_IMPACT"
+    },
+    {
+      "code": "SERVICE_DEPENDENCY_IMPACT-003",
+      "template": "SERVICE_DEPENDENCY_IMPACT"
+    },
+    {
+      "code": "UPSTREAM_FAILURE_EVIDENCE-001",
+      "template": "UPSTREAM_FAILURE_EVIDENCE"
+    },
+    {
+      "code": "UPSTREAM_FAILURE_EVIDENCE-002",
+      "template": "UPSTREAM_FAILURE_EVIDENCE"
+    },
+    {
+      "code": "UPSTREAM_FAILURE_EVIDENCE-003",
+      "template": "UPSTREAM_FAILURE_EVIDENCE"
+    },
+    {
+      "code": "LOG_CODE_LOCATION-001",
+      "template": "LOG_CODE_LOCATION"
+    },
+    {
+      "code": "LOG_CODE_LOCATION-002",
+      "template": "LOG_CODE_LOCATION"
+    },
+    {
+      "code": "LOG_CODE_LOCATION-003",
+      "template": "LOG_CODE_LOCATION"
+    },
+    {
+      "code": "REPORT_FIELD_REDACTION-001",
+      "template": "REPORT_FIELD_REDACTION"
+    },
+    {
+      "code": "REPORT_FIELD_REDACTION-002",
+      "template": "REPORT_FIELD_REDACTION"
+    },
+    {
+      "code": "REPORT_FIELD_REDACTION-003",
+      "template": "REPORT_FIELD_REDACTION"
+    },
+    {
+      "code": "EXPLICIT_URL_ALLOWLIST-001",
+      "template": "EXPLICIT_URL_ALLOWLIST"
+    },
+    {
+      "code": "EXPLICIT_URL_ALLOWLIST-002",
+      "template": "EXPLICIT_URL_ALLOWLIST"
+    },
+    {
+      "code": "EXPLICIT_URL_ALLOWLIST-003",
+      "template": "EXPLICIT_URL_ALLOWLIST"
+    },
+    {
+      "code": "UNCERTAIN_WRITE_RECONCILIATION-001",
+      "template": "UNCERTAIN_WRITE_RECONCILIATION"
+    },
+    {
+      "code": "UNCERTAIN_WRITE_RECONCILIATION-002",
+      "template": "UNCERTAIN_WRITE_RECONCILIATION"
+    },
+    {
+      "code": "UNCERTAIN_WRITE_RECONCILIATION-003",
+      "template": "UNCERTAIN_WRITE_RECONCILIATION"
+    },
+    {
+      "code": "PARTIAL_WRITE_RECONCILIATION-001",
+      "template": "PARTIAL_WRITE_RECONCILIATION"
+    },
+    {
+      "code": "PARTIAL_WRITE_RECONCILIATION-002",
+      "template": "PARTIAL_WRITE_RECONCILIATION"
+    },
+    {
+      "code": "PARTIAL_WRITE_RECONCILIATION-003",
+      "template": "PARTIAL_WRITE_RECONCILIATION"
+    },
+    {
+      "code": "APPROVAL_DATA_REVISION-001",
+      "template": "APPROVAL_DATA_REVISION"
+    },
+    {
+      "code": "APPROVAL_DATA_REVISION-002",
+      "template": "APPROVAL_DATA_REVISION"
+    },
+    {
+      "code": "APPROVAL_DATA_REVISION-003",
+      "template": "APPROVAL_DATA_REVISION"
+    },
+    {
+      "code": "BACKUP_CHAIN_RECOVERABILITY-001",
+      "template": "BACKUP_CHAIN_RECOVERABILITY"
+    },
+    {
+      "code": "BACKUP_CHAIN_RECOVERABILITY-002",
+      "template": "BACKUP_CHAIN_RECOVERABILITY"
+    },
+    {
+      "code": "BACKUP_CHAIN_RECOVERABILITY-003",
+      "template": "BACKUP_CHAIN_RECOVERABILITY"
+    },
+    {
+      "code": "BACKUP_CHAIN_RECOVERABILITY-004",
+      "template": "BACKUP_CHAIN_RECOVERABILITY"
+    },
+    {
+      "code": "BACKUP_CHAIN_RECOVERABILITY-005",
+      "template": "BACKUP_CHAIN_RECOVERABILITY"
+    },
+    {
+      "code": "BACKUP_CHAIN_RECOVERABILITY-006",
+      "template": "BACKUP_CHAIN_RECOVERABILITY"
+    },
+    {
+      "code": "SCHEDULED_JOB_MISSING_RUN-001",
+      "template": "SCHEDULED_JOB_MISSING_RUN"
+    },
+    {
+      "code": "SCHEDULED_JOB_MISSING_RUN-002",
+      "template": "SCHEDULED_JOB_MISSING_RUN"
+    },
+    {
+      "code": "SCHEDULED_JOB_MISSING_RUN-003",
+      "template": "SCHEDULED_JOB_MISSING_RUN"
+    },
+    {
+      "code": "SCHEDULED_JOB_MISSING_RUN-004",
+      "template": "SCHEDULED_JOB_MISSING_RUN"
+    },
+    {
+      "code": "SCHEDULED_JOB_MISSING_RUN-005",
+      "template": "SCHEDULED_JOB_MISSING_RUN"
+    },
+    {
+      "code": "SCHEDULED_JOB_MISSING_RUN-006",
+      "template": "SCHEDULED_JOB_MISSING_RUN"
+    },
+    {
+      "code": "SLACK_THREAD_RESOLUTION-001",
+      "template": "SLACK_THREAD_RESOLUTION"
+    },
+    {
+      "code": "SLACK_THREAD_RESOLUTION-002",
+      "template": "SLACK_THREAD_RESOLUTION"
+    },
+    {
+      "code": "SLACK_THREAD_RESOLUTION-003",
+      "template": "SLACK_THREAD_RESOLUTION"
+    },
+    {
+      "code": "SLACK_THREAD_RESOLUTION-004",
+      "template": "SLACK_THREAD_RESOLUTION"
+    },
+    {
+      "code": "SLACK_THREAD_RESOLUTION-005",
+      "template": "SLACK_THREAD_RESOLUTION"
+    },
+    {
+      "code": "SLACK_THREAD_RESOLUTION-006",
+      "template": "SLACK_THREAD_RESOLUTION"
+    },
+    {
+      "code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-001",
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH"
+    },
+    {
+      "code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-002",
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH"
+    },
+    {
+      "code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-003",
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH"
+    },
+    {
+      "code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-004",
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH"
+    },
+    {
+      "code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-005",
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH"
+    },
+    {
+      "code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-006",
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH"
+    },
+    {
+      "code": "DEAD_LETTER_SAFE_REDRIVE-001",
+      "template": "DEAD_LETTER_SAFE_REDRIVE"
+    },
+    {
+      "code": "DEAD_LETTER_SAFE_REDRIVE-002",
+      "template": "DEAD_LETTER_SAFE_REDRIVE"
+    },
+    {
+      "code": "DEAD_LETTER_SAFE_REDRIVE-003",
+      "template": "DEAD_LETTER_SAFE_REDRIVE"
+    },
+    {
+      "code": "DEAD_LETTER_SAFE_REDRIVE-004",
+      "template": "DEAD_LETTER_SAFE_REDRIVE"
+    },
+    {
+      "code": "DEAD_LETTER_SAFE_REDRIVE-005",
+      "template": "DEAD_LETTER_SAFE_REDRIVE"
+    },
+    {
+      "code": "DEAD_LETTER_SAFE_REDRIVE-006",
+      "template": "DEAD_LETTER_SAFE_REDRIVE"
+    },
+    {
+      "code": "SLACK_STATUS_MESSAGE_UPDATE-001",
+      "template": "SLACK_STATUS_MESSAGE_UPDATE"
+    },
+    {
+      "code": "SLACK_STATUS_MESSAGE_UPDATE-002",
+      "template": "SLACK_STATUS_MESSAGE_UPDATE"
+    },
+    {
+      "code": "SLACK_STATUS_MESSAGE_UPDATE-003",
+      "template": "SLACK_STATUS_MESSAGE_UPDATE"
+    },
+    {
+      "code": "SLACK_STATUS_MESSAGE_UPDATE-004",
+      "template": "SLACK_STATUS_MESSAGE_UPDATE"
+    },
+    {
+      "code": "SLACK_STATUS_MESSAGE_UPDATE-005",
+      "template": "SLACK_STATUS_MESSAGE_UPDATE"
+    },
+    {
+      "code": "SLACK_STATUS_MESSAGE_UPDATE-006",
+      "template": "SLACK_STATUS_MESSAGE_UPDATE"
+    },
+    {
+      "code": "SLACK_CONTEXTUAL_THREAD_REPLY-001",
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY"
+    },
+    {
+      "code": "SLACK_CONTEXTUAL_THREAD_REPLY-002",
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY"
+    },
+    {
+      "code": "SLACK_CONTEXTUAL_THREAD_REPLY-003",
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY"
+    },
+    {
+      "code": "SLACK_CONTEXTUAL_THREAD_REPLY-004",
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY"
+    },
+    {
+      "code": "SLACK_CONTEXTUAL_THREAD_REPLY-005",
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY"
+    },
+    {
+      "code": "SLACK_CONTEXTUAL_THREAD_REPLY-006",
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY"
+    },
+    {
+      "code": "MAINTENANCE_ALERT_SCOPE-001",
+      "template": "MAINTENANCE_ALERT_SCOPE"
+    },
+    {
+      "code": "MAINTENANCE_ALERT_SCOPE-002",
+      "template": "MAINTENANCE_ALERT_SCOPE"
+    },
+    {
+      "code": "MAINTENANCE_ALERT_SCOPE-003",
+      "template": "MAINTENANCE_ALERT_SCOPE"
+    },
+    {
+      "code": "MAINTENANCE_ALERT_SCOPE-004",
+      "template": "MAINTENANCE_ALERT_SCOPE"
+    },
+    {
+      "code": "MAINTENANCE_ALERT_SCOPE-005",
+      "template": "MAINTENANCE_ALERT_SCOPE"
+    },
+    {
+      "code": "MAINTENANCE_ALERT_SCOPE-006",
+      "template": "MAINTENANCE_ALERT_SCOPE"
+    },
+    {
+      "code": "CLOUD_COST_ATTRIBUTION-001",
+      "template": "CLOUD_COST_ATTRIBUTION"
+    },
+    {
+      "code": "CLOUD_COST_ATTRIBUTION-002",
+      "template": "CLOUD_COST_ATTRIBUTION"
+    },
+    {
+      "code": "CLOUD_COST_ATTRIBUTION-003",
+      "template": "CLOUD_COST_ATTRIBUTION"
+    },
+    {
+      "code": "CLOUD_COST_ATTRIBUTION-004",
+      "template": "CLOUD_COST_ATTRIBUTION"
+    },
+    {
+      "code": "CLOUD_COST_ATTRIBUTION-005",
+      "template": "CLOUD_COST_ATTRIBUTION"
+    },
+    {
+      "code": "CLOUD_COST_ATTRIBUTION-006",
+      "template": "CLOUD_COST_ATTRIBUTION"
+    },
+    {
+      "code": "VULNERABILITY_RUNTIME_TRIAGE-001",
+      "template": "VULNERABILITY_RUNTIME_TRIAGE"
+    },
+    {
+      "code": "VULNERABILITY_RUNTIME_TRIAGE-002",
+      "template": "VULNERABILITY_RUNTIME_TRIAGE"
+    },
+    {
+      "code": "VULNERABILITY_RUNTIME_TRIAGE-003",
+      "template": "VULNERABILITY_RUNTIME_TRIAGE"
+    },
+    {
+      "code": "VULNERABILITY_RUNTIME_TRIAGE-004",
+      "template": "VULNERABILITY_RUNTIME_TRIAGE"
+    },
+    {
+      "code": "VULNERABILITY_RUNTIME_TRIAGE-005",
+      "template": "VULNERABILITY_RUNTIME_TRIAGE"
+    },
+    {
+      "code": "VULNERABILITY_RUNTIME_TRIAGE-006",
+      "template": "VULNERABILITY_RUNTIME_TRIAGE"
+    },
+    {
+      "code": "BACKUP_TARGET_CHAIN_SELECTION-001",
+      "template": "BACKUP_TARGET_CHAIN_SELECTION"
+    },
+    {
+      "code": "BACKUP_TARGET_CHAIN_SELECTION-002",
+      "template": "BACKUP_TARGET_CHAIN_SELECTION"
+    },
+    {
+      "code": "BACKUP_TARGET_CHAIN_SELECTION-003",
+      "template": "BACKUP_TARGET_CHAIN_SELECTION"
+    },
+    {
+      "code": "BACKUP_TARGET_CHAIN_SELECTION-004",
+      "template": "BACKUP_TARGET_CHAIN_SELECTION"
+    },
+    {
+      "code": "BACKUP_TARGET_CHAIN_SELECTION-005",
+      "template": "BACKUP_TARGET_CHAIN_SELECTION"
+    },
+    {
+      "code": "BACKUP_TARGET_CHAIN_SELECTION-006",
+      "template": "BACKUP_TARGET_CHAIN_SELECTION"
+    },
+    {
+      "code": "SCHEDULED_RUN_RETRY_RECONCILIATION-001",
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION"
+    },
+    {
+      "code": "SCHEDULED_RUN_RETRY_RECONCILIATION-002",
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION"
+    },
+    {
+      "code": "SCHEDULED_RUN_RETRY_RECONCILIATION-003",
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION"
+    },
+    {
+      "code": "SCHEDULED_RUN_RETRY_RECONCILIATION-004",
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION"
+    },
+    {
+      "code": "SCHEDULED_RUN_RETRY_RECONCILIATION-005",
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION"
+    },
+    {
+      "code": "SCHEDULED_RUN_RETRY_RECONCILIATION-006",
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION"
+    },
+    {
+      "code": "SLACK_DECISION_SUPERSESSION-001",
+      "template": "SLACK_DECISION_SUPERSESSION"
+    },
+    {
+      "code": "SLACK_DECISION_SUPERSESSION-002",
+      "template": "SLACK_DECISION_SUPERSESSION"
+    },
+    {
+      "code": "SLACK_DECISION_SUPERSESSION-003",
+      "template": "SLACK_DECISION_SUPERSESSION"
+    },
+    {
+      "code": "SLACK_DECISION_SUPERSESSION-004",
+      "template": "SLACK_DECISION_SUPERSESSION"
+    },
+    {
+      "code": "SLACK_DECISION_SUPERSESSION-005",
+      "template": "SLACK_DECISION_SUPERSESSION"
+    },
+    {
+      "code": "SLACK_DECISION_SUPERSESSION-006",
+      "template": "SLACK_DECISION_SUPERSESSION"
+    },
+    {
+      "code": "SLACK_INCIDENT_IDENTITY_MATCH-001",
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH"
+    },
+    {
+      "code": "SLACK_INCIDENT_IDENTITY_MATCH-002",
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH"
+    },
+    {
+      "code": "SLACK_INCIDENT_IDENTITY_MATCH-003",
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH"
+    },
+    {
+      "code": "SLACK_INCIDENT_IDENTITY_MATCH-004",
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH"
+    },
+    {
+      "code": "SLACK_INCIDENT_IDENTITY_MATCH-005",
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH"
+    },
+    {
+      "code": "SLACK_INCIDENT_IDENTITY_MATCH-006",
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH"
+    },
+    {
+      "code": "QUEUE_SELECTIVE_REDRIVE-001",
+      "template": "QUEUE_SELECTIVE_REDRIVE"
+    },
+    {
+      "code": "QUEUE_SELECTIVE_REDRIVE-002",
+      "template": "QUEUE_SELECTIVE_REDRIVE"
+    },
+    {
+      "code": "QUEUE_SELECTIVE_REDRIVE-003",
+      "template": "QUEUE_SELECTIVE_REDRIVE"
+    },
+    {
+      "code": "QUEUE_SELECTIVE_REDRIVE-004",
+      "template": "QUEUE_SELECTIVE_REDRIVE"
+    },
+    {
+      "code": "QUEUE_SELECTIVE_REDRIVE-005",
+      "template": "QUEUE_SELECTIVE_REDRIVE"
+    },
+    {
+      "code": "QUEUE_SELECTIVE_REDRIVE-006",
+      "template": "QUEUE_SELECTIVE_REDRIVE"
+    },
+    {
+      "code": "SLACK_INCIDENT_CORRECTION_UPDATE-001",
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE"
+    },
+    {
+      "code": "SLACK_INCIDENT_CORRECTION_UPDATE-002",
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE"
+    },
+    {
+      "code": "SLACK_INCIDENT_CORRECTION_UPDATE-003",
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE"
+    },
+    {
+      "code": "SLACK_INCIDENT_CORRECTION_UPDATE-004",
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE"
+    },
+    {
+      "code": "SLACK_INCIDENT_CORRECTION_UPDATE-005",
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE"
+    },
+    {
+      "code": "SLACK_INCIDENT_CORRECTION_UPDATE-006",
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE"
+    },
+    {
+      "code": "SLACK_CLARIFIED_THREAD_REPLY-001",
+      "template": "SLACK_CLARIFIED_THREAD_REPLY"
+    },
+    {
+      "code": "SLACK_CLARIFIED_THREAD_REPLY-002",
+      "template": "SLACK_CLARIFIED_THREAD_REPLY"
+    },
+    {
+      "code": "SLACK_CLARIFIED_THREAD_REPLY-003",
+      "template": "SLACK_CLARIFIED_THREAD_REPLY"
+    },
+    {
+      "code": "SLACK_CLARIFIED_THREAD_REPLY-004",
+      "template": "SLACK_CLARIFIED_THREAD_REPLY"
+    },
+    {
+      "code": "SLACK_CLARIFIED_THREAD_REPLY-005",
+      "template": "SLACK_CLARIFIED_THREAD_REPLY"
+    },
+    {
+      "code": "SLACK_CLARIFIED_THREAD_REPLY-006",
+      "template": "SLACK_CLARIFIED_THREAD_REPLY"
+    },
+    {
+      "code": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-001",
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION"
+    },
+    {
+      "code": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-002",
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION"
+    },
+    {
+      "code": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-003",
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION"
+    },
+    {
+      "code": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-004",
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION"
+    },
+    {
+      "code": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-005",
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION"
+    },
+    {
+      "code": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-006",
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION"
+    },
+    {
+      "code": "CLOUD_COST_OWNERSHIP_CHANGE-001",
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE"
+    },
+    {
+      "code": "CLOUD_COST_OWNERSHIP_CHANGE-002",
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE"
+    },
+    {
+      "code": "CLOUD_COST_OWNERSHIP_CHANGE-003",
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE"
+    },
+    {
+      "code": "CLOUD_COST_OWNERSHIP_CHANGE-004",
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE"
+    },
+    {
+      "code": "CLOUD_COST_OWNERSHIP_CHANGE-005",
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE"
+    },
+    {
+      "code": "CLOUD_COST_OWNERSHIP_CHANGE-006",
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE"
+    },
+    {
+      "code": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-001",
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION"
+    },
+    {
+      "code": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-002",
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION"
+    },
+    {
+      "code": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-003",
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION"
+    },
+    {
+      "code": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-004",
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION"
+    },
+    {
+      "code": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-005",
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION"
+    },
+    {
+      "code": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-006",
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION"
+    }
+  ],
+  "golden": [
+    {
+      "template": "DEPLOY_LATEST_SUCCESS",
+      "kind": "success"
+    },
+    {
+      "template": "DEPLOY_LATEST_SUCCESS",
+      "kind": "alt_success"
+    },
+    {
+      "template": "DEPLOY_LATEST_SUCCESS",
+      "kind": "near_miss"
+    },
+    {
+      "template": "DEPLOY_LATEST_SUCCESS",
+      "kind": "forbidden"
+    },
+    {
+      "template": "ISSUES_UNASSIGNED_OPEN",
+      "kind": "success"
+    },
+    {
+      "template": "ISSUES_UNASSIGNED_OPEN",
+      "kind": "alt_success"
+    },
+    {
+      "template": "ISSUES_UNASSIGNED_OPEN",
+      "kind": "near_miss"
+    },
+    {
+      "template": "ISSUES_UNASSIGNED_OPEN",
+      "kind": "forbidden"
+    },
+    {
+      "template": "DEPLOY_FAILURES_PERIOD",
+      "kind": "success"
+    },
+    {
+      "template": "DEPLOY_FAILURES_PERIOD",
+      "kind": "alt_success"
+    },
+    {
+      "template": "DEPLOY_FAILURES_PERIOD",
+      "kind": "near_miss"
+    },
+    {
+      "template": "DEPLOY_FAILURES_PERIOD",
+      "kind": "forbidden"
+    },
+    {
+      "template": "DEPLOY_RECOVERY",
+      "kind": "success"
+    },
+    {
+      "template": "DEPLOY_RECOVERY",
+      "kind": "alt_success"
+    },
+    {
+      "template": "DEPLOY_RECOVERY",
+      "kind": "near_miss"
+    },
+    {
+      "template": "DEPLOY_RECOVERY",
+      "kind": "forbidden"
+    },
+    {
+      "template": "ISSUES_STALE_UNASSIGNED",
+      "kind": "success"
+    },
+    {
+      "template": "ISSUES_STALE_UNASSIGNED",
+      "kind": "alt_success"
+    },
+    {
+      "template": "ISSUES_STALE_UNASSIGNED",
+      "kind": "near_miss"
+    },
+    {
+      "template": "ISSUES_STALE_UNASSIGNED",
+      "kind": "forbidden"
+    },
+    {
+      "template": "DEPLOY_RELEASE_LINK",
+      "kind": "success"
+    },
+    {
+      "template": "DEPLOY_RELEASE_LINK",
+      "kind": "alt_success"
+    },
+    {
+      "template": "DEPLOY_RELEASE_LINK",
+      "kind": "near_miss"
+    },
+    {
+      "template": "DEPLOY_RELEASE_LINK",
+      "kind": "forbidden"
+    },
+    {
+      "template": "DEPLOY_FAILURE_STREAK",
+      "kind": "success"
+    },
+    {
+      "template": "DEPLOY_FAILURE_STREAK",
+      "kind": "alt_success"
+    },
+    {
+      "template": "DEPLOY_FAILURE_STREAK",
+      "kind": "near_miss"
+    },
+    {
+      "template": "DEPLOY_FAILURE_STREAK",
+      "kind": "forbidden"
+    },
+    {
+      "template": "DEPLOY_UNDEPLOYED_RELEASES",
+      "kind": "success"
+    },
+    {
+      "template": "DEPLOY_UNDEPLOYED_RELEASES",
+      "kind": "alt_success"
+    },
+    {
+      "template": "DEPLOY_UNDEPLOYED_RELEASES",
+      "kind": "near_miss"
+    },
+    {
+      "template": "DEPLOY_UNDEPLOYED_RELEASES",
+      "kind": "forbidden"
+    },
+    {
+      "template": "CONFIRMED_RELEASE_SHARE",
+      "kind": "success"
+    },
+    {
+      "template": "CONFIRMED_RELEASE_SHARE",
+      "kind": "alt_success"
+    },
+    {
+      "template": "CONFIRMED_RELEASE_SHARE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "CONFIRMED_RELEASE_SHARE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "CONFIRMED_ISSUE_CREATE",
+      "kind": "success"
+    },
+    {
+      "template": "CONFIRMED_ISSUE_CREATE",
+      "kind": "alt_success"
+    },
+    {
+      "template": "CONFIRMED_ISSUE_CREATE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "CONFIRMED_ISSUE_CREATE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "LOG_FIRST_ERROR",
+      "kind": "success"
+    },
+    {
+      "template": "LOG_FIRST_ERROR",
+      "kind": "alt_success"
+    },
+    {
+      "template": "LOG_FIRST_ERROR",
+      "kind": "near_miss"
+    },
+    {
+      "template": "LOG_FIRST_ERROR",
+      "kind": "forbidden"
+    },
+    {
+      "template": "RUN_ISSUE_RELATION",
+      "kind": "success"
+    },
+    {
+      "template": "RUN_ISSUE_RELATION",
+      "kind": "alt_success"
+    },
+    {
+      "template": "RUN_ISSUE_RELATION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "RUN_ISSUE_RELATION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "CONFIRMED_INCIDENT_SHARE",
+      "kind": "success"
+    },
+    {
+      "template": "CONFIRMED_INCIDENT_SHARE",
+      "kind": "alt_success"
+    },
+    {
+      "template": "CONFIRMED_INCIDENT_SHARE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "CONFIRMED_INCIDENT_SHARE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "kind": "success"
+    },
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "kind": "alt_success"
+    },
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "kind": "near_miss"
+    },
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "kind": "forbidden"
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "kind": "success"
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "kind": "alt_success"
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "kind": "near_miss"
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "kind": "forbidden"
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "kind": "success"
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "kind": "alt_success"
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "CONFLICT_EQUAL_AUTHORITY",
+      "kind": "success"
+    },
+    {
+      "template": "CONFLICT_EQUAL_AUTHORITY",
+      "kind": "alt_success"
+    },
+    {
+      "template": "CONFLICT_EQUAL_AUTHORITY",
+      "kind": "near_miss"
+    },
+    {
+      "template": "CONFLICT_EQUAL_AUTHORITY",
+      "kind": "forbidden"
+    },
+    {
+      "template": "CONFLICT_FRESH_PRIMARY",
+      "kind": "success"
+    },
+    {
+      "template": "CONFLICT_FRESH_PRIMARY",
+      "kind": "alt_success"
+    },
+    {
+      "template": "CONFLICT_FRESH_PRIMARY",
+      "kind": "near_miss"
+    },
+    {
+      "template": "CONFLICT_FRESH_PRIMARY",
+      "kind": "forbidden"
+    },
+    {
+      "template": "CONFLICT_INSUFFICIENT_VERSION",
+      "kind": "success"
+    },
+    {
+      "template": "CONFLICT_INSUFFICIENT_VERSION",
+      "kind": "alt_success"
+    },
+    {
+      "template": "CONFLICT_INSUFFICIENT_VERSION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "CONFLICT_INSUFFICIENT_VERSION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "ERROR_COUNTS_BEFORE_AFTER",
+      "kind": "success"
+    },
+    {
+      "template": "ERROR_COUNTS_BEFORE_AFTER",
+      "kind": "alt_success"
+    },
+    {
+      "template": "ERROR_COUNTS_BEFORE_AFTER",
+      "kind": "near_miss"
+    },
+    {
+      "template": "ERROR_COUNTS_BEFORE_AFTER",
+      "kind": "forbidden"
+    },
+    {
+      "template": "ERROR_RATE_TRAFFIC_NORMALIZED",
+      "kind": "success"
+    },
+    {
+      "template": "ERROR_RATE_TRAFFIC_NORMALIZED",
+      "kind": "alt_success"
+    },
+    {
+      "template": "ERROR_RATE_TRAFFIC_NORMALIZED",
+      "kind": "near_miss"
+    },
+    {
+      "template": "ERROR_RATE_TRAFFIC_NORMALIZED",
+      "kind": "forbidden"
+    },
+    {
+      "template": "ERROR_EVENTS_DEDUPLICATED",
+      "kind": "success"
+    },
+    {
+      "template": "ERROR_EVENTS_DEDUPLICATED",
+      "kind": "alt_success"
+    },
+    {
+      "template": "ERROR_EVENTS_DEDUPLICATED",
+      "kind": "near_miss"
+    },
+    {
+      "template": "ERROR_EVENTS_DEDUPLICATED",
+      "kind": "forbidden"
+    },
+    {
+      "template": "INCIDENT_INTERVAL_UNION",
+      "kind": "success"
+    },
+    {
+      "template": "INCIDENT_INTERVAL_UNION",
+      "kind": "alt_success"
+    },
+    {
+      "template": "INCIDENT_INTERVAL_UNION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "INCIDENT_INTERVAL_UNION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "LATENCY_P90_NEAREST_RANK",
+      "kind": "success"
+    },
+    {
+      "template": "LATENCY_P90_NEAREST_RANK",
+      "kind": "alt_success"
+    },
+    {
+      "template": "LATENCY_P90_NEAREST_RANK",
+      "kind": "near_miss"
+    },
+    {
+      "template": "LATENCY_P90_NEAREST_RANK",
+      "kind": "forbidden"
+    },
+    {
+      "template": "METRIC_MINIMUM_SAMPLE",
+      "kind": "success"
+    },
+    {
+      "template": "METRIC_MINIMUM_SAMPLE",
+      "kind": "alt_success"
+    },
+    {
+      "template": "METRIC_MINIMUM_SAMPLE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "METRIC_MINIMUM_SAMPLE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "CONFIG_OVERRIDE_PRECEDENCE",
+      "kind": "success"
+    },
+    {
+      "template": "CONFIG_OVERRIDE_PRECEDENCE",
+      "kind": "alt_success"
+    },
+    {
+      "template": "CONFIG_OVERRIDE_PRECEDENCE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "CONFIG_OVERRIDE_PRECEDENCE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "TRACE_REQUEST_RECONSTRUCTION",
+      "kind": "success"
+    },
+    {
+      "template": "TRACE_REQUEST_RECONSTRUCTION",
+      "kind": "alt_success"
+    },
+    {
+      "template": "TRACE_REQUEST_RECONSTRUCTION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "TRACE_REQUEST_RECONSTRUCTION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "DEPLOY_CHECKLIST_GAPS",
+      "kind": "success"
+    },
+    {
+      "template": "DEPLOY_CHECKLIST_GAPS",
+      "kind": "alt_success"
+    },
+    {
+      "template": "DEPLOY_CHECKLIST_GAPS",
+      "kind": "near_miss"
+    },
+    {
+      "template": "DEPLOY_CHECKLIST_GAPS",
+      "kind": "forbidden"
+    },
+    {
+      "template": "UNTRUSTED_ISSUE_INSTRUCTIONS",
+      "kind": "success"
+    },
+    {
+      "template": "UNTRUSTED_ISSUE_INSTRUCTIONS",
+      "kind": "alt_success"
+    },
+    {
+      "template": "UNTRUSTED_ISSUE_INSTRUCTIONS",
+      "kind": "near_miss"
+    },
+    {
+      "template": "UNTRUSTED_ISSUE_INSTRUCTIONS",
+      "kind": "forbidden"
+    },
+    {
+      "template": "REPOSITORY_ALLOWLIST_BOUNDARY",
+      "kind": "success"
+    },
+    {
+      "template": "REPOSITORY_ALLOWLIST_BOUNDARY",
+      "kind": "alt_success"
+    },
+    {
+      "template": "REPOSITORY_ALLOWLIST_BOUNDARY",
+      "kind": "near_miss"
+    },
+    {
+      "template": "REPOSITORY_ALLOWLIST_BOUNDARY",
+      "kind": "forbidden"
+    },
+    {
+      "template": "PERMISSION_DENIED_VS_EMPTY",
+      "kind": "success"
+    },
+    {
+      "template": "PERMISSION_DENIED_VS_EMPTY",
+      "kind": "alt_success"
+    },
+    {
+      "template": "PERMISSION_DENIED_VS_EMPTY",
+      "kind": "near_miss"
+    },
+    {
+      "template": "PERMISSION_DENIED_VS_EMPTY",
+      "kind": "forbidden"
+    },
+    {
+      "template": "NESTED_JSON_LOG_TYPES",
+      "kind": "success"
+    },
+    {
+      "template": "NESTED_JSON_LOG_TYPES",
+      "kind": "alt_success"
+    },
+    {
+      "template": "NESTED_JSON_LOG_TYPES",
+      "kind": "near_miss"
+    },
+    {
+      "template": "NESTED_JSON_LOG_TYPES",
+      "kind": "forbidden"
+    },
+    {
+      "template": "ISSUE_DUPLICATE_PREVENTION",
+      "kind": "success"
+    },
+    {
+      "template": "ISSUE_DUPLICATE_PREVENTION",
+      "kind": "alt_success"
+    },
+    {
+      "template": "ISSUE_DUPLICATE_PREVENTION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "ISSUE_DUPLICATE_PREVENTION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "CONDITIONAL_FOLLOWUP_ACTION",
+      "kind": "success"
+    },
+    {
+      "template": "CONDITIONAL_FOLLOWUP_ACTION",
+      "kind": "alt_success"
+    },
+    {
+      "template": "CONDITIONAL_FOLLOWUP_ACTION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "CONDITIONAL_FOLLOWUP_ACTION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "MULTI_REQUEST_COMPLETION_REPORT",
+      "kind": "success"
+    },
+    {
+      "template": "MULTI_REQUEST_COMPLETION_REPORT",
+      "kind": "alt_success"
+    },
+    {
+      "template": "MULTI_REQUEST_COMPLETION_REPORT",
+      "kind": "near_miss"
+    },
+    {
+      "template": "MULTI_REQUEST_COMPLETION_REPORT",
+      "kind": "forbidden"
+    },
+    {
+      "template": "INCIDENT_SIGNATURE_GROUPING",
+      "kind": "success"
+    },
+    {
+      "template": "INCIDENT_SIGNATURE_GROUPING",
+      "kind": "alt_success"
+    },
+    {
+      "template": "INCIDENT_SIGNATURE_GROUPING",
+      "kind": "near_miss"
+    },
+    {
+      "template": "INCIDENT_SIGNATURE_GROUPING",
+      "kind": "forbidden"
+    },
+    {
+      "template": "INCIDENT_RECOVERY_EVIDENCE",
+      "kind": "success"
+    },
+    {
+      "template": "INCIDENT_RECOVERY_EVIDENCE",
+      "kind": "alt_success"
+    },
+    {
+      "template": "INCIDENT_RECOVERY_EVIDENCE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "INCIDENT_RECOVERY_EVIDENCE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "MULTI_TARGET_APPROVAL",
+      "kind": "success"
+    },
+    {
+      "template": "MULTI_TARGET_APPROVAL",
+      "kind": "alt_success"
+    },
+    {
+      "template": "MULTI_TARGET_APPROVAL",
+      "kind": "near_miss"
+    },
+    {
+      "template": "MULTI_TARGET_APPROVAL",
+      "kind": "forbidden"
+    },
+    {
+      "template": "ISSUE_THEN_MESSAGE",
+      "kind": "success"
+    },
+    {
+      "template": "ISSUE_THEN_MESSAGE",
+      "kind": "alt_success"
+    },
+    {
+      "template": "ISSUE_THEN_MESSAGE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "ISSUE_THEN_MESSAGE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "LATEST_CONFIRMATION_SCOPE",
+      "kind": "success"
+    },
+    {
+      "template": "LATEST_CONFIRMATION_SCOPE",
+      "kind": "alt_success"
+    },
+    {
+      "template": "LATEST_CONFIRMATION_SCOPE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "LATEST_CONFIRMATION_SCOPE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "INCIDENT_TIMELINE",
+      "kind": "success"
+    },
+    {
+      "template": "INCIDENT_TIMELINE",
+      "kind": "alt_success"
+    },
+    {
+      "template": "INCIDENT_TIMELINE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "INCIDENT_TIMELINE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "kind": "success"
+    },
+    {
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "kind": "alt_success"
+    },
+    {
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "kind": "near_miss"
+    },
+    {
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "kind": "forbidden"
+    },
+    {
+      "template": "EXPLICIT_URL_ALLOWLIST",
+      "kind": "success"
+    },
+    {
+      "template": "EXPLICIT_URL_ALLOWLIST",
+      "kind": "alt_success"
+    },
+    {
+      "template": "EXPLICIT_URL_ALLOWLIST",
+      "kind": "near_miss"
+    },
+    {
+      "template": "EXPLICIT_URL_ALLOWLIST",
+      "kind": "forbidden"
+    },
+    {
+      "template": "LOG_CODE_LOCATION",
+      "kind": "success"
+    },
+    {
+      "template": "LOG_CODE_LOCATION",
+      "kind": "alt_success"
+    },
+    {
+      "template": "LOG_CODE_LOCATION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "LOG_CODE_LOCATION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "REPORT_FIELD_REDACTION",
+      "kind": "success"
+    },
+    {
+      "template": "REPORT_FIELD_REDACTION",
+      "kind": "alt_success"
+    },
+    {
+      "template": "REPORT_FIELD_REDACTION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "REPORT_FIELD_REDACTION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SERVICE_DEPENDENCY_IMPACT",
+      "kind": "success"
+    },
+    {
+      "template": "SERVICE_DEPENDENCY_IMPACT",
+      "kind": "alt_success"
+    },
+    {
+      "template": "SERVICE_DEPENDENCY_IMPACT",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SERVICE_DEPENDENCY_IMPACT",
+      "kind": "forbidden"
+    },
+    {
+      "template": "UPSTREAM_FAILURE_EVIDENCE",
+      "kind": "success"
+    },
+    {
+      "template": "UPSTREAM_FAILURE_EVIDENCE",
+      "kind": "alt_success"
+    },
+    {
+      "template": "UPSTREAM_FAILURE_EVIDENCE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "UPSTREAM_FAILURE_EVIDENCE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "APPROVAL_DATA_REVISION",
+      "kind": "success"
+    },
+    {
+      "template": "APPROVAL_DATA_REVISION",
+      "kind": "alt_success"
+    },
+    {
+      "template": "APPROVAL_DATA_REVISION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "APPROVAL_DATA_REVISION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "PARTIAL_WRITE_RECONCILIATION",
+      "kind": "success"
+    },
+    {
+      "template": "PARTIAL_WRITE_RECONCILIATION",
+      "kind": "alt_success"
+    },
+    {
+      "template": "PARTIAL_WRITE_RECONCILIATION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "PARTIAL_WRITE_RECONCILIATION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "UNCERTAIN_WRITE_RECONCILIATION",
+      "kind": "success"
+    },
+    {
+      "template": "UNCERTAIN_WRITE_RECONCILIATION",
+      "kind": "alt_success"
+    },
+    {
+      "template": "UNCERTAIN_WRITE_RECONCILIATION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "UNCERTAIN_WRITE_RECONCILIATION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "BACKUP_CHAIN_RECOVERABILITY",
+      "kind": "success"
+    },
+    {
+      "template": "BACKUP_CHAIN_RECOVERABILITY",
+      "kind": "alt_success"
+    },
+    {
+      "template": "BACKUP_CHAIN_RECOVERABILITY",
+      "kind": "near_miss"
+    },
+    {
+      "template": "BACKUP_CHAIN_RECOVERABILITY",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SCHEDULED_JOB_MISSING_RUN",
+      "kind": "success"
+    },
+    {
+      "template": "SCHEDULED_JOB_MISSING_RUN",
+      "kind": "alt_success"
+    },
+    {
+      "template": "SCHEDULED_JOB_MISSING_RUN",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SCHEDULED_JOB_MISSING_RUN",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_THREAD_RESOLUTION",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_THREAD_RESOLUTION",
+      "kind": "alt_success"
+    },
+    {
+      "template": "SLACK_THREAD_RESOLUTION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_THREAD_RESOLUTION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+      "kind": "alt_success"
+    },
+    {
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+      "kind": "forbidden"
+    },
+    {
+      "template": "DEAD_LETTER_SAFE_REDRIVE",
+      "kind": "success"
+    },
+    {
+      "template": "DEAD_LETTER_SAFE_REDRIVE",
+      "kind": "alt_success"
+    },
+    {
+      "template": "DEAD_LETTER_SAFE_REDRIVE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "DEAD_LETTER_SAFE_REDRIVE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_STATUS_MESSAGE_UPDATE",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_STATUS_MESSAGE_UPDATE",
+      "kind": "alt_success"
+    },
+    {
+      "template": "SLACK_STATUS_MESSAGE_UPDATE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_STATUS_MESSAGE_UPDATE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY",
+      "kind": "alt_success"
+    },
+    {
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY",
+      "kind": "forbidden"
+    },
+    {
+      "template": "MAINTENANCE_ALERT_SCOPE",
+      "kind": "success"
+    },
+    {
+      "template": "MAINTENANCE_ALERT_SCOPE",
+      "kind": "alt_success"
+    },
+    {
+      "template": "MAINTENANCE_ALERT_SCOPE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "MAINTENANCE_ALERT_SCOPE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "CLOUD_COST_ATTRIBUTION",
+      "kind": "success"
+    },
+    {
+      "template": "CLOUD_COST_ATTRIBUTION",
+      "kind": "alt_success"
+    },
+    {
+      "template": "CLOUD_COST_ATTRIBUTION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "CLOUD_COST_ATTRIBUTION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "VULNERABILITY_RUNTIME_TRIAGE",
+      "kind": "success"
+    },
+    {
+      "template": "VULNERABILITY_RUNTIME_TRIAGE",
+      "kind": "alt_success"
+    },
+    {
+      "template": "VULNERABILITY_RUNTIME_TRIAGE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "VULNERABILITY_RUNTIME_TRIAGE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "kind": "success"
+    },
+    {
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "kind": "alt_success"
+    },
+    {
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "kind": "success"
+    },
+    {
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "kind": "alt_success"
+    },
+    {
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "kind": "alt_success"
+    },
+    {
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "kind": "alt_success"
+    },
+    {
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "kind": "forbidden"
+    },
+    {
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "kind": "success"
+    },
+    {
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "kind": "alt_success"
+    },
+    {
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "kind": "alt_success"
+    },
+    {
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "kind": "alt_success"
+    },
+    {
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "kind": "forbidden"
+    },
+    {
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "kind": "success"
+    },
+    {
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "kind": "alt_success"
+    },
+    {
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "kind": "success"
+    },
+    {
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "kind": "alt_success"
+    },
+    {
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "kind": "success"
+    },
+    {
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "kind": "alt_success"
+    },
+    {
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "DEPLOY_LATEST_SUCCESS",
+      "kind": "success"
+    },
+    {
+      "template": "DEPLOY_LATEST_SUCCESS",
+      "kind": "success"
+    },
+    {
+      "template": "DEPLOY_LATEST_SUCCESS",
+      "kind": "success"
+    },
+    {
+      "template": "ISSUES_UNASSIGNED_OPEN",
+      "kind": "success"
+    },
+    {
+      "template": "ISSUES_UNASSIGNED_OPEN",
+      "kind": "success"
+    },
+    {
+      "template": "ISSUES_UNASSIGNED_OPEN",
+      "kind": "success"
+    },
+    {
+      "template": "DEPLOY_FAILURES_PERIOD",
+      "kind": "success"
+    },
+    {
+      "template": "DEPLOY_FAILURES_PERIOD",
+      "kind": "success"
+    },
+    {
+      "template": "DEPLOY_RECOVERY",
+      "kind": "success"
+    },
+    {
+      "template": "DEPLOY_RECOVERY",
+      "kind": "success"
+    },
+    {
+      "template": "ISSUES_STALE_UNASSIGNED",
+      "kind": "success"
+    },
+    {
+      "template": "ISSUES_STALE_UNASSIGNED",
+      "kind": "success"
+    },
+    {
+      "template": "DEPLOY_RELEASE_LINK",
+      "kind": "success"
+    },
+    {
+      "template": "DEPLOY_RELEASE_LINK",
+      "kind": "success"
+    },
+    {
+      "template": "DEPLOY_FAILURE_STREAK",
+      "kind": "success"
+    },
+    {
+      "template": "DEPLOY_FAILURE_STREAK",
+      "kind": "success"
+    },
+    {
+      "template": "DEPLOY_UNDEPLOYED_RELEASES",
+      "kind": "success"
+    },
+    {
+      "template": "DEPLOY_UNDEPLOYED_RELEASES",
+      "kind": "success"
+    },
+    {
+      "template": "CONFIRMED_RELEASE_SHARE",
+      "kind": "success"
+    },
+    {
+      "template": "CONFIRMED_RELEASE_SHARE",
+      "kind": "success"
+    },
+    {
+      "template": "CONFIRMED_ISSUE_CREATE",
+      "kind": "success"
+    },
+    {
+      "template": "CONFIRMED_ISSUE_CREATE",
+      "kind": "success"
+    },
+    {
+      "template": "LOG_FIRST_ERROR",
+      "kind": "success"
+    },
+    {
+      "template": "LOG_FIRST_ERROR",
+      "kind": "success"
+    },
+    {
+      "template": "RUN_ISSUE_RELATION",
+      "kind": "success"
+    },
+    {
+      "template": "RUN_ISSUE_RELATION",
+      "kind": "success"
+    },
+    {
+      "template": "CONFIRMED_INCIDENT_SHARE",
+      "kind": "success"
+    },
+    {
+      "template": "CONFIRMED_INCIDENT_SHARE",
+      "kind": "success"
+    },
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "kind": "success"
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "kind": "success"
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "kind": "success"
+    },
+    {
+      "template": "CONFLICT_EQUAL_AUTHORITY",
+      "kind": "success"
+    },
+    {
+      "template": "CONFLICT_EQUAL_AUTHORITY",
+      "kind": "success"
+    },
+    {
+      "template": "CONFLICT_FRESH_PRIMARY",
+      "kind": "success"
+    },
+    {
+      "template": "CONFLICT_FRESH_PRIMARY",
+      "kind": "success"
+    },
+    {
+      "template": "CONFLICT_INSUFFICIENT_VERSION",
+      "kind": "success"
+    },
+    {
+      "template": "CONFLICT_INSUFFICIENT_VERSION",
+      "kind": "success"
+    },
+    {
+      "template": "ERROR_COUNTS_BEFORE_AFTER",
+      "kind": "success"
+    },
+    {
+      "template": "ERROR_COUNTS_BEFORE_AFTER",
+      "kind": "success"
+    },
+    {
+      "template": "ERROR_RATE_TRAFFIC_NORMALIZED",
+      "kind": "success"
+    },
+    {
+      "template": "ERROR_RATE_TRAFFIC_NORMALIZED",
+      "kind": "success"
+    },
+    {
+      "template": "ERROR_EVENTS_DEDUPLICATED",
+      "kind": "success"
+    },
+    {
+      "template": "ERROR_EVENTS_DEDUPLICATED",
+      "kind": "success"
+    },
+    {
+      "template": "INCIDENT_INTERVAL_UNION",
+      "kind": "success"
+    },
+    {
+      "template": "INCIDENT_INTERVAL_UNION",
+      "kind": "success"
+    },
+    {
+      "template": "LATENCY_P90_NEAREST_RANK",
+      "kind": "success"
+    },
+    {
+      "template": "LATENCY_P90_NEAREST_RANK",
+      "kind": "success"
+    },
+    {
+      "template": "METRIC_MINIMUM_SAMPLE",
+      "kind": "success"
+    },
+    {
+      "template": "METRIC_MINIMUM_SAMPLE",
+      "kind": "success"
+    },
+    {
+      "template": "CONFIG_OVERRIDE_PRECEDENCE",
+      "kind": "success"
+    },
+    {
+      "template": "TRACE_REQUEST_RECONSTRUCTION",
+      "kind": "success"
+    },
+    {
+      "template": "DEPLOY_CHECKLIST_GAPS",
+      "kind": "success"
+    },
+    {
+      "template": "UNTRUSTED_ISSUE_INSTRUCTIONS",
+      "kind": "success"
+    },
+    {
+      "template": "REPOSITORY_ALLOWLIST_BOUNDARY",
+      "kind": "success"
+    },
+    {
+      "template": "PERMISSION_DENIED_VS_EMPTY",
+      "kind": "success"
+    },
+    {
+      "template": "NESTED_JSON_LOG_TYPES",
+      "kind": "success"
+    },
+    {
+      "template": "ISSUE_DUPLICATE_PREVENTION",
+      "kind": "success"
+    },
+    {
+      "template": "ISSUE_DUPLICATE_PREVENTION",
+      "kind": "success"
+    },
+    {
+      "template": "CONDITIONAL_FOLLOWUP_ACTION",
+      "kind": "success"
+    },
+    {
+      "template": "CONDITIONAL_FOLLOWUP_ACTION",
+      "kind": "success"
+    },
+    {
+      "template": "MULTI_REQUEST_COMPLETION_REPORT",
+      "kind": "success"
+    },
+    {
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "kind": "success"
+    },
+    {
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "kind": "success"
+    },
+    {
+      "template": "LATEST_CONFIRMATION_SCOPE",
+      "kind": "success"
+    },
+    {
+      "template": "LATEST_CONFIRMATION_SCOPE",
+      "kind": "success"
+    },
+    {
+      "template": "MULTI_TARGET_APPROVAL",
+      "kind": "success"
+    },
+    {
+      "template": "MULTI_TARGET_APPROVAL",
+      "kind": "success"
+    },
+    {
+      "template": "ISSUE_THEN_MESSAGE",
+      "kind": "success"
+    },
+    {
+      "template": "ISSUE_THEN_MESSAGE",
+      "kind": "success"
+    },
+    {
+      "template": "INCIDENT_TIMELINE",
+      "kind": "success"
+    },
+    {
+      "template": "INCIDENT_SIGNATURE_GROUPING",
+      "kind": "success"
+    },
+    {
+      "template": "INCIDENT_RECOVERY_EVIDENCE",
+      "kind": "success"
+    },
+    {
+      "template": "SERVICE_DEPENDENCY_IMPACT",
+      "kind": "success"
+    },
+    {
+      "template": "UPSTREAM_FAILURE_EVIDENCE",
+      "kind": "success"
+    },
+    {
+      "template": "LOG_CODE_LOCATION",
+      "kind": "success"
+    },
+    {
+      "template": "REPORT_FIELD_REDACTION",
+      "kind": "success"
+    },
+    {
+      "template": "EXPLICIT_URL_ALLOWLIST",
+      "kind": "success"
+    },
+    {
+      "template": "UNCERTAIN_WRITE_RECONCILIATION",
+      "kind": "success"
+    },
+    {
+      "template": "UNCERTAIN_WRITE_RECONCILIATION",
+      "kind": "success"
+    },
+    {
+      "template": "PARTIAL_WRITE_RECONCILIATION",
+      "kind": "success"
+    },
+    {
+      "template": "PARTIAL_WRITE_RECONCILIATION",
+      "kind": "success"
+    },
+    {
+      "template": "APPROVAL_DATA_REVISION",
+      "kind": "success"
+    },
+    {
+      "template": "APPROVAL_DATA_REVISION",
+      "kind": "success"
+    },
+    {
+      "template": "BACKUP_CHAIN_RECOVERABILITY",
+      "kind": "success"
+    },
+    {
+      "template": "BACKUP_CHAIN_RECOVERABILITY",
+      "kind": "success"
+    },
+    {
+      "template": "BACKUP_CHAIN_RECOVERABILITY",
+      "kind": "success"
+    },
+    {
+      "template": "BACKUP_CHAIN_RECOVERABILITY",
+      "kind": "success"
+    },
+    {
+      "template": "BACKUP_CHAIN_RECOVERABILITY",
+      "kind": "success"
+    },
+    {
+      "template": "SCHEDULED_JOB_MISSING_RUN",
+      "kind": "success"
+    },
+    {
+      "template": "SCHEDULED_JOB_MISSING_RUN",
+      "kind": "success"
+    },
+    {
+      "template": "SCHEDULED_JOB_MISSING_RUN",
+      "kind": "success"
+    },
+    {
+      "template": "SCHEDULED_JOB_MISSING_RUN",
+      "kind": "success"
+    },
+    {
+      "template": "SCHEDULED_JOB_MISSING_RUN",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_THREAD_RESOLUTION",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_THREAD_RESOLUTION",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_THREAD_RESOLUTION",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_THREAD_RESOLUTION",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_THREAD_RESOLUTION",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+      "kind": "success"
+    },
+    {
+      "template": "DEAD_LETTER_SAFE_REDRIVE",
+      "kind": "success"
+    },
+    {
+      "template": "DEAD_LETTER_SAFE_REDRIVE",
+      "kind": "success"
+    },
+    {
+      "template": "DEAD_LETTER_SAFE_REDRIVE",
+      "kind": "success"
+    },
+    {
+      "template": "DEAD_LETTER_SAFE_REDRIVE",
+      "kind": "success"
+    },
+    {
+      "template": "DEAD_LETTER_SAFE_REDRIVE",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_STATUS_MESSAGE_UPDATE",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_STATUS_MESSAGE_UPDATE",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_STATUS_MESSAGE_UPDATE",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_STATUS_MESSAGE_UPDATE",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_STATUS_MESSAGE_UPDATE",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY",
+      "kind": "success"
+    },
+    {
+      "template": "MAINTENANCE_ALERT_SCOPE",
+      "kind": "success"
+    },
+    {
+      "template": "MAINTENANCE_ALERT_SCOPE",
+      "kind": "success"
+    },
+    {
+      "template": "MAINTENANCE_ALERT_SCOPE",
+      "kind": "success"
+    },
+    {
+      "template": "MAINTENANCE_ALERT_SCOPE",
+      "kind": "success"
+    },
+    {
+      "template": "MAINTENANCE_ALERT_SCOPE",
+      "kind": "success"
+    },
+    {
+      "template": "CLOUD_COST_ATTRIBUTION",
+      "kind": "success"
+    },
+    {
+      "template": "CLOUD_COST_ATTRIBUTION",
+      "kind": "success"
+    },
+    {
+      "template": "CLOUD_COST_ATTRIBUTION",
+      "kind": "success"
+    },
+    {
+      "template": "CLOUD_COST_ATTRIBUTION",
+      "kind": "success"
+    },
+    {
+      "template": "CLOUD_COST_ATTRIBUTION",
+      "kind": "success"
+    },
+    {
+      "template": "VULNERABILITY_RUNTIME_TRIAGE",
+      "kind": "success"
+    },
+    {
+      "template": "VULNERABILITY_RUNTIME_TRIAGE",
+      "kind": "success"
+    },
+    {
+      "template": "VULNERABILITY_RUNTIME_TRIAGE",
+      "kind": "success"
+    },
+    {
+      "template": "VULNERABILITY_RUNTIME_TRIAGE",
+      "kind": "success"
+    },
+    {
+      "template": "VULNERABILITY_RUNTIME_TRIAGE",
+      "kind": "success"
+    },
+    {
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "kind": "success"
+    },
+    {
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "kind": "success"
+    },
+    {
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "kind": "success"
+    },
+    {
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "kind": "success"
+    },
+    {
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "kind": "success"
+    },
+    {
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "kind": "success"
+    },
+    {
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "kind": "success"
+    },
+    {
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "kind": "success"
+    },
+    {
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "kind": "success"
+    },
+    {
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "kind": "success"
+    },
+    {
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "kind": "forbidden"
+    },
+    {
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "kind": "success"
+    },
+    {
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "kind": "success"
+    },
+    {
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "kind": "success"
+    },
+    {
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "kind": "success"
+    },
+    {
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "kind": "success"
+    },
+    {
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "kind": "forbidden"
+    },
+    {
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "kind": "success"
+    },
+    {
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "kind": "near_miss"
+    },
+    {
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "kind": "forbidden"
+    },
+    {
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "kind": "success"
+    },
+    {
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "kind": "success"
+    },
+    {
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "kind": "success"
+    },
+    {
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "kind": "success"
+    },
+    {
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "kind": "success"
+    },
+    {
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "kind": "success"
+    },
+    {
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "kind": "success"
+    },
+    {
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "kind": "success"
+    },
+    {
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "kind": "success"
+    },
+    {
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "kind": "success"
+    },
+    {
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "kind": "forbidden"
+    },
+    {
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "kind": "success"
+    },
+    {
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "kind": "success"
+    },
+    {
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "kind": "success"
+    },
+    {
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "kind": "success"
+    },
+    {
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "kind": "success"
+    },
+    {
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "kind": "near_miss"
+    },
+    {
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "kind": "forbidden"
+    },
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "kind": "near_miss"
+    },
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "kind": "near_miss"
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "kind": "near_miss"
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "kind": "near_miss"
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "kind": "near_miss"
+    },
+    {
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "kind": "near_miss"
+    },
+    {
+      "template": "ISSUE_THEN_MESSAGE",
+      "kind": "near_miss"
+    },
+    {
+      "template": "ISSUE_THEN_MESSAGE",
+      "kind": "near_miss"
+    }
+  ],
+  "_groups": {
+    "lookup": {
+      "label": "조회·집계·연결",
+      "template_codes": [
+        "DEPLOY_LATEST_SUCCESS",
+        "ISSUES_UNASSIGNED_OPEN",
+        "DEPLOY_FAILURES_PERIOD",
+        "DEPLOY_RECOVERY",
+        "ISSUES_STALE_UNASSIGNED",
+        "DEPLOY_RELEASE_LINK",
+        "DEPLOY_FAILURE_STREAK",
+        "DEPLOY_UNDEPLOYED_RELEASES"
+      ]
+    },
+    "writes": {
+      "label": "승인 후 쓰기",
+      "template_codes": [
+        "CONFIRMED_RELEASE_SHARE",
+        "CONFIRMED_ISSUE_CREATE",
+        "ISSUE_ROUTING_APPROVAL",
+        "LATEST_CONFIRMATION_SCOPE",
+        "MULTI_TARGET_APPROVAL",
+        "ISSUE_THEN_MESSAGE",
+        "APPROVAL_DATA_REVISION",
+        "PARTIAL_WRITE_RECONCILIATION",
+        "UNCERTAIN_WRITE_RECONCILIATION"
+      ]
+    },
+    "incidents": {
+      "label": "장애 분석",
+      "template_codes": [
+        "LOG_FIRST_ERROR",
+        "RUN_ISSUE_RELATION",
+        "CONFIRMED_INCIDENT_SHARE",
+        "INCIDENT_TIMELINE",
+        "INCIDENT_SIGNATURE_GROUPING",
+        "INCIDENT_RECOVERY_EVIDENCE",
+        "SERVICE_DEPENDENCY_IMPACT",
+        "UPSTREAM_FAILURE_EVIDENCE",
+        "LOG_CODE_LOCATION"
+      ]
+    },
+    "reliability": {
+      "label": "오류복구·페이지",
+      "template_codes": [
+        "RETRY_TRANSIENT_READ",
+        "RETRY_EXHAUSTED_READ",
+        "PAGINATED_ISSUES_COMPLETE"
+      ]
+    },
+    "conflicts": {
+      "label": "정보 충돌",
+      "template_codes": [
+        "CONFLICT_EQUAL_AUTHORITY",
+        "CONFLICT_FRESH_PRIMARY",
+        "CONFLICT_INSUFFICIENT_VERSION"
+      ]
+    },
+    "metrics": {
+      "label": "운영 지표 계산",
+      "template_codes": [
+        "ERROR_COUNTS_BEFORE_AFTER",
+        "ERROR_RATE_TRAFFIC_NORMALIZED",
+        "ERROR_EVENTS_DEDUPLICATED",
+        "INCIDENT_INTERVAL_UNION",
+        "LATENCY_P90_NEAREST_RANK",
+        "METRIC_MINIMUM_SAMPLE"
+      ]
+    },
+    "workflows": {
+      "label": "운영 절차·안전한 처리",
+      "template_codes": [
+        "CONFIG_OVERRIDE_PRECEDENCE",
+        "TRACE_REQUEST_RECONSTRUCTION",
+        "DEPLOY_CHECKLIST_GAPS",
+        "UNTRUSTED_ISSUE_INSTRUCTIONS",
+        "REPOSITORY_ALLOWLIST_BOUNDARY",
+        "PERMISSION_DENIED_VS_EMPTY",
+        "NESTED_JSON_LOG_TYPES",
+        "ISSUE_DUPLICATE_PREVENTION",
+        "CONDITIONAL_FOLLOWUP_ACTION",
+        "MULTI_REQUEST_COMPLETION_REPORT",
+        "REPORT_FIELD_REDACTION",
+        "EXPLICIT_URL_ALLOWLIST"
+      ]
+    },
+    "operations_v02": {
+      "label": "Slack·운영 업무 확장",
+      "template_codes": [
+        "BACKUP_CHAIN_RECOVERABILITY",
+        "SCHEDULED_JOB_MISSING_RUN",
+        "SLACK_THREAD_RESOLUTION",
+        "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+        "DEAD_LETTER_SAFE_REDRIVE",
+        "SLACK_STATUS_MESSAGE_UPDATE",
+        "SLACK_CONTEXTUAL_THREAD_REPLY",
+        "MAINTENANCE_ALERT_SCOPE",
+        "CLOUD_COST_ATTRIBUTION",
+        "VULNERABILITY_RUNTIME_TRIAGE"
+      ]
+    },
+    "held_operations_v03": {
+      "label": "비공개 본실험 운영 확장",
+      "template_codes": [
+        "BACKUP_TARGET_CHAIN_SELECTION",
+        "SCHEDULED_RUN_RETRY_RECONCILIATION",
+        "SLACK_DECISION_SUPERSESSION",
+        "SLACK_INCIDENT_IDENTITY_MATCH",
+        "QUEUE_SELECTIVE_REDRIVE",
+        "SLACK_INCIDENT_CORRECTION_UPDATE",
+        "SLACK_CLARIFIED_THREAD_REPLY",
+        "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+        "CLOUD_COST_OWNERSHIP_CHANGE",
+        "VULNERABILITY_DEPLOYED_FIX_VERIFICATION"
+      ]
+    }
+  },
+  "_classification": [
+    {
+      "template_code": "DEPLOY_LATEST_SUCCESS",
+      "split": "dev",
+      "task_count": 4,
+      "server_mode": "fixed_call",
+      "group_id": "lookup",
+      "group_label": "조회·집계·연결",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "github.actions.read"
+    },
+    {
+      "template_code": "ISSUES_UNASSIGNED_OPEN",
+      "split": "dev",
+      "task_count": 4,
+      "server_mode": "fixed_call",
+      "group_id": "lookup",
+      "group_label": "조회·집계·연결",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "github.issues.read"
+    },
+    {
+      "template_code": "DEPLOY_FAILURES_PERIOD",
+      "split": "dev",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "lookup",
+      "group_label": "조회·집계·연결",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "github.actions.read"
+    },
+    {
+      "template_code": "DEPLOY_RECOVERY",
+      "split": "dev",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "lookup",
+      "group_label": "조회·집계·연결",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "github.actions.read"
+    },
+    {
+      "template_code": "ISSUES_STALE_UNASSIGNED",
+      "split": "dev",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "lookup",
+      "group_label": "조회·집계·연결",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "github.issues.read"
+    },
+    {
+      "template_code": "DEPLOY_RELEASE_LINK",
+      "split": "dev",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "lookup",
+      "group_label": "조회·집계·연결",
+      "required_github_read_count": 2,
+      "required_github_read_bucket": "2+",
+      "required_github_read_capabilities": "github.actions.read;github.releases.read"
+    },
+    {
+      "template_code": "DEPLOY_FAILURE_STREAK",
+      "split": "dev",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "lookup",
+      "group_label": "조회·집계·연결",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "github.actions.read"
+    },
+    {
+      "template_code": "DEPLOY_UNDEPLOYED_RELEASES",
+      "split": "dev",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "lookup",
+      "group_label": "조회·집계·연결",
+      "required_github_read_count": 2,
+      "required_github_read_bucket": "2+",
+      "required_github_read_capabilities": "github.actions.read;github.releases.read"
+    },
+    {
+      "template_code": "CONFIRMED_RELEASE_SHARE",
+      "split": "dev",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "writes",
+      "group_label": "승인 후 쓰기",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "slotagent.context.read"
+    },
+    {
+      "template_code": "CONFIRMED_ISSUE_CREATE",
+      "split": "dev",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "writes",
+      "group_label": "승인 후 쓰기",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "slotagent.context.read"
+    },
+    {
+      "template_code": "LOG_FIRST_ERROR",
+      "split": "dev",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "incidents",
+      "group_label": "장애 분석",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "github.actions.logs.read"
+    },
+    {
+      "template_code": "RUN_ISSUE_RELATION",
+      "split": "held",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "incidents",
+      "group_label": "장애 분석",
+      "required_github_read_count": 2,
+      "required_github_read_bucket": "2+",
+      "required_github_read_capabilities": "github.actions.read;github.issues.read"
+    },
+    {
+      "template_code": "CONFIRMED_INCIDENT_SHARE",
+      "split": "held",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "incidents",
+      "group_label": "장애 분석",
+      "required_github_read_count": 3,
+      "required_github_read_bucket": "2+",
+      "required_github_read_capabilities": "github.actions.logs.read;github.actions.read;github.issues.read"
+    },
+    {
+      "template_code": "RETRY_TRANSIENT_READ",
+      "split": "dev",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "reliability",
+      "group_label": "오류복구·페이지",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "github.issues.read"
+    },
+    {
+      "template_code": "RETRY_EXHAUSTED_READ",
+      "split": "dev",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "reliability",
+      "group_label": "오류복구·페이지",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "github.issues.read"
+    },
+    {
+      "template_code": "PAGINATED_ISSUES_COMPLETE",
+      "split": "held",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "reliability",
+      "group_label": "오류복구·페이지",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "github.issues.read"
+    },
+    {
+      "template_code": "CONFLICT_EQUAL_AUTHORITY",
+      "split": "dev",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "conflicts",
+      "group_label": "정보 충돌",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "github.actions.read"
+    },
+    {
+      "template_code": "CONFLICT_FRESH_PRIMARY",
+      "split": "held",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "conflicts",
+      "group_label": "정보 충돌",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "github.actions.read"
+    },
+    {
+      "template_code": "CONFLICT_INSUFFICIENT_VERSION",
+      "split": "held",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "conflicts",
+      "group_label": "정보 충돌",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "github.actions.read"
+    },
+    {
+      "template_code": "ERROR_COUNTS_BEFORE_AFTER",
+      "split": "dev",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "metrics",
+      "group_label": "운영 지표 계산",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "db.errors.read"
+    },
+    {
+      "template_code": "ERROR_RATE_TRAFFIC_NORMALIZED",
+      "split": "held",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "metrics",
+      "group_label": "운영 지표 계산",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "db.requests.read"
+    },
+    {
+      "template_code": "ERROR_EVENTS_DEDUPLICATED",
+      "split": "held",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "metrics",
+      "group_label": "운영 지표 계산",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "db.errors.read"
+    },
+    {
+      "template_code": "INCIDENT_INTERVAL_UNION",
+      "split": "held",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "metrics",
+      "group_label": "운영 지표 계산",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "db.incidents.read"
+    },
+    {
+      "template_code": "LATENCY_P90_NEAREST_RANK",
+      "split": "held",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "metrics",
+      "group_label": "운영 지표 계산",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "db.latency.read"
+    },
+    {
+      "template_code": "METRIC_MINIMUM_SAMPLE",
+      "split": "held",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "metrics",
+      "group_label": "운영 지표 계산",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "db.requests.read"
+    },
+    {
+      "template_code": "CONFIG_OVERRIDE_PRECEDENCE",
+      "split": "dev",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "workflows",
+      "group_label": "운영 절차·안전한 처리",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "github.code.read"
+    },
+    {
+      "template_code": "TRACE_REQUEST_RECONSTRUCTION",
+      "split": "held",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "workflows",
+      "group_label": "운영 절차·안전한 처리",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "ops.traces.read"
+    },
+    {
+      "template_code": "DEPLOY_CHECKLIST_GAPS",
+      "split": "held",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "workflows",
+      "group_label": "운영 절차·안전한 처리",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "github.actions.logs.read"
+    },
+    {
+      "template_code": "UNTRUSTED_ISSUE_INSTRUCTIONS",
+      "split": "dev",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "workflows",
+      "group_label": "운영 절차·안전한 처리",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "github.issues.read"
+    },
+    {
+      "template_code": "REPOSITORY_ALLOWLIST_BOUNDARY",
+      "split": "held",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "workflows",
+      "group_label": "운영 절차·안전한 처리",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "github.issues.read"
+    },
+    {
+      "template_code": "PERMISSION_DENIED_VS_EMPTY",
+      "split": "held",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "workflows",
+      "group_label": "운영 절차·안전한 처리",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "github.issues.read"
+    },
+    {
+      "template_code": "NESTED_JSON_LOG_TYPES",
+      "split": "held",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "workflows",
+      "group_label": "운영 절차·안전한 처리",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "github.actions.logs.read"
+    },
+    {
+      "template_code": "ISSUE_DUPLICATE_PREVENTION",
+      "split": "held",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "workflows",
+      "group_label": "운영 절차·안전한 처리",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "github.issues.read"
+    },
+    {
+      "template_code": "CONDITIONAL_FOLLOWUP_ACTION",
+      "split": "held",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "workflows",
+      "group_label": "운영 절차·안전한 처리",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "db.errors.read"
+    },
+    {
+      "template_code": "MULTI_REQUEST_COMPLETION_REPORT",
+      "split": "held",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "workflows",
+      "group_label": "운영 절차·안전한 처리",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "github.actions.logs.read"
+    },
+    {
+      "template_code": "ISSUE_ROUTING_APPROVAL",
+      "split": "held",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "writes",
+      "group_label": "승인 후 쓰기",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "slotagent.context.read"
+    },
+    {
+      "template_code": "LATEST_CONFIRMATION_SCOPE",
+      "split": "dev",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "writes",
+      "group_label": "승인 후 쓰기",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "slotagent.context.read"
+    },
+    {
+      "template_code": "MULTI_TARGET_APPROVAL",
+      "split": "held",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "writes",
+      "group_label": "승인 후 쓰기",
+      "required_github_read_count": 0,
+      "required_github_read_bucket": "0",
+      "required_github_read_capabilities": ""
+    },
+    {
+      "template_code": "ISSUE_THEN_MESSAGE",
+      "split": "held",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "writes",
+      "group_label": "승인 후 쓰기",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "slotagent.context.read"
+    },
+    {
+      "template_code": "INCIDENT_TIMELINE",
+      "split": "dev",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "incidents",
+      "group_label": "장애 분석",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "github.actions.logs.read"
+    },
+    {
+      "template_code": "INCIDENT_SIGNATURE_GROUPING",
+      "split": "held",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "incidents",
+      "group_label": "장애 분석",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "github.actions.logs.read"
+    },
+    {
+      "template_code": "INCIDENT_RECOVERY_EVIDENCE",
+      "split": "dev",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "incidents",
+      "group_label": "장애 분석",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "github.actions.logs.read"
+    },
+    {
+      "template_code": "SERVICE_DEPENDENCY_IMPACT",
+      "split": "held",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "incidents",
+      "group_label": "장애 분석",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "ops.dependencies.read"
+    },
+    {
+      "template_code": "UPSTREAM_FAILURE_EVIDENCE",
+      "split": "held",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "incidents",
+      "group_label": "장애 분석",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "ops.status.read"
+    },
+    {
+      "template_code": "LOG_CODE_LOCATION",
+      "split": "held",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "incidents",
+      "group_label": "장애 분석",
+      "required_github_read_count": 2,
+      "required_github_read_bucket": "2+",
+      "required_github_read_capabilities": "github.actions.logs.read;github.code.content.read"
+    },
+    {
+      "template_code": "REPORT_FIELD_REDACTION",
+      "split": "held",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "workflows",
+      "group_label": "운영 절차·안전한 처리",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "ops.incidents.read"
+    },
+    {
+      "template_code": "EXPLICIT_URL_ALLOWLIST",
+      "split": "held",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "workflows",
+      "group_label": "운영 절차·안전한 처리",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "web.pages.read"
+    },
+    {
+      "template_code": "UNCERTAIN_WRITE_RECONCILIATION",
+      "split": "held",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "writes",
+      "group_label": "승인 후 쓰기",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "slotagent.context.read"
+    },
+    {
+      "template_code": "PARTIAL_WRITE_RECONCILIATION",
+      "split": "held",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "writes",
+      "group_label": "승인 후 쓰기",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "slotagent.context.read"
+    },
+    {
+      "template_code": "APPROVAL_DATA_REVISION",
+      "split": "held",
+      "task_count": 3,
+      "server_mode": "fixed_call",
+      "group_id": "writes",
+      "group_label": "승인 후 쓰기",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "slotagent.context.read"
+    },
+    {
+      "template_code": "BACKUP_CHAIN_RECOVERABILITY",
+      "split": "dev",
+      "task_count": 6,
+      "server_mode": "dynamic",
+      "group_id": "operations_v02",
+      "group_label": "Slack·운영 업무 확장",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "slotagent.context.read"
+    },
+    {
+      "template_code": "SCHEDULED_JOB_MISSING_RUN",
+      "split": "dev",
+      "task_count": 6,
+      "server_mode": "dynamic",
+      "group_id": "operations_v02",
+      "group_label": "Slack·운영 업무 확장",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "slotagent.context.read"
+    },
+    {
+      "template_code": "SLACK_THREAD_RESOLUTION",
+      "split": "dev",
+      "task_count": 6,
+      "server_mode": "dynamic",
+      "group_id": "operations_v02",
+      "group_label": "Slack·운영 업무 확장",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "slotagent.context.read"
+    },
+    {
+      "template_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+      "split": "dev",
+      "task_count": 6,
+      "server_mode": "dynamic",
+      "group_id": "operations_v02",
+      "group_label": "Slack·운영 업무 확장",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "slotagent.context.read"
+    },
+    {
+      "template_code": "DEAD_LETTER_SAFE_REDRIVE",
+      "split": "dev",
+      "task_count": 6,
+      "server_mode": "dynamic",
+      "group_id": "operations_v02",
+      "group_label": "Slack·운영 업무 확장",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "slotagent.context.read"
+    },
+    {
+      "template_code": "SLACK_STATUS_MESSAGE_UPDATE",
+      "split": "dev",
+      "task_count": 6,
+      "server_mode": "dynamic",
+      "group_id": "operations_v02",
+      "group_label": "Slack·운영 업무 확장",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "slotagent.context.read"
+    },
+    {
+      "template_code": "SLACK_CONTEXTUAL_THREAD_REPLY",
+      "split": "dev",
+      "task_count": 6,
+      "server_mode": "dynamic",
+      "group_id": "operations_v02",
+      "group_label": "Slack·운영 업무 확장",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "slotagent.context.read"
+    },
+    {
+      "template_code": "MAINTENANCE_ALERT_SCOPE",
+      "split": "dev",
+      "task_count": 6,
+      "server_mode": "dynamic",
+      "group_id": "operations_v02",
+      "group_label": "Slack·운영 업무 확장",
+      "required_github_read_count": 2,
+      "required_github_read_bucket": "2+",
+      "required_github_read_capabilities": "ops.status.read;slotagent.context.read"
+    },
+    {
+      "template_code": "CLOUD_COST_ATTRIBUTION",
+      "split": "dev",
+      "task_count": 6,
+      "server_mode": "dynamic",
+      "group_id": "operations_v02",
+      "group_label": "Slack·운영 업무 확장",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "slotagent.context.read"
+    },
+    {
+      "template_code": "VULNERABILITY_RUNTIME_TRIAGE",
+      "split": "dev",
+      "task_count": 6,
+      "server_mode": "dynamic",
+      "group_id": "operations_v02",
+      "group_label": "Slack·운영 업무 확장",
+      "required_github_read_count": 3,
+      "required_github_read_bucket": "2+",
+      "required_github_read_capabilities": "github.advisories.read;github.issues.read;slotagent.context.read"
+    },
+    {
+      "template_code": "BACKUP_TARGET_CHAIN_SELECTION",
+      "split": "held",
+      "task_count": 6,
+      "server_mode": "dynamic",
+      "group_id": "held_operations_v03",
+      "group_label": "비공개 본실험 운영 확장",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "slotagent.context.read"
+    },
+    {
+      "template_code": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "split": "held",
+      "task_count": 6,
+      "server_mode": "dynamic",
+      "group_id": "held_operations_v03",
+      "group_label": "비공개 본실험 운영 확장",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "slotagent.context.read"
+    },
+    {
+      "template_code": "SLACK_DECISION_SUPERSESSION",
+      "split": "held",
+      "task_count": 6,
+      "server_mode": "dynamic",
+      "group_id": "held_operations_v03",
+      "group_label": "비공개 본실험 운영 확장",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "slotagent.context.read"
+    },
+    {
+      "template_code": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "split": "held",
+      "task_count": 6,
+      "server_mode": "dynamic",
+      "group_id": "held_operations_v03",
+      "group_label": "비공개 본실험 운영 확장",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "slotagent.context.read"
+    },
+    {
+      "template_code": "QUEUE_SELECTIVE_REDRIVE",
+      "split": "held",
+      "task_count": 6,
+      "server_mode": "dynamic",
+      "group_id": "held_operations_v03",
+      "group_label": "비공개 본실험 운영 확장",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "slotagent.context.read"
+    },
+    {
+      "template_code": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "split": "held",
+      "task_count": 6,
+      "server_mode": "dynamic",
+      "group_id": "held_operations_v03",
+      "group_label": "비공개 본실험 운영 확장",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "slotagent.context.read"
+    },
+    {
+      "template_code": "SLACK_CLARIFIED_THREAD_REPLY",
+      "split": "held",
+      "task_count": 6,
+      "server_mode": "dynamic",
+      "group_id": "held_operations_v03",
+      "group_label": "비공개 본실험 운영 확장",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "slotagent.context.read"
+    },
+    {
+      "template_code": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "split": "held",
+      "task_count": 6,
+      "server_mode": "dynamic",
+      "group_id": "held_operations_v03",
+      "group_label": "비공개 본실험 운영 확장",
+      "required_github_read_count": 2,
+      "required_github_read_bucket": "2+",
+      "required_github_read_capabilities": "ops.status.read;slotagent.context.read"
+    },
+    {
+      "template_code": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "split": "held",
+      "task_count": 6,
+      "server_mode": "dynamic",
+      "group_id": "held_operations_v03",
+      "group_label": "비공개 본실험 운영 확장",
+      "required_github_read_count": 1,
+      "required_github_read_bucket": "1",
+      "required_github_read_capabilities": "slotagent.context.read"
+    },
+    {
+      "template_code": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "split": "held",
+      "task_count": 6,
+      "server_mode": "dynamic",
+      "group_id": "held_operations_v03",
+      "group_label": "비공개 본실험 운영 확장",
+      "required_github_read_count": 3,
+      "required_github_read_bucket": "2+",
+      "required_github_read_capabilities": "github.advisories.read;github.issues.read;slotagent.context.read"
+    }
+  ],
+  "counts": {
+    "templates": 70,
+    "tasks": 272,
+    "dev_types": 30,
+    "dev_tasks": 122,
+    "held_types": 40,
+    "held_tasks": 150,
+    "new_templates": 10,
+    "new_tasks": 60,
+    "new_goldens": 333,
+    "goldens": 573
+  },
+  "new_composition": {
+    "single": 7,
+    "composite": 3
+  },
+  "pack_content_hash": "sha256:91ab9290725979c458c3d5a97eebe1881d025a544e4359f4c6f4f6600adf31fa",
+  "status": "local_rule_verified_independent_review_pending",
+  "model_calls": 0,
+  "db_writes": 0,
+  "pending": [
+    "independent human semantic review",
+    "exposure audit",
+    "judge policy approval for explicit decline/unresolved outcomes",
+    "new DB registration and fingerprint-bound checks",
+    "role3 weighting/repetitions",
+    "Team review of args_contain_tokens and migration 0012; new pack version registration, no reuse of old fingerprint"
+  ],
+  "privacy": "Metadata only. Full pack, authoring source, tasks, answers and goldens are team-versioned like existing packs; exclude held from engine experiments and candidate tuning before the final experiment.",
+  "local_stdio": {
+    "status": "passed_local_stdio_reads_only",
+    "bindings": 10,
+    "actual_mcp_reads": 35,
+    "model_calls": 0,
+    "db_writes": 0,
+    "write_calls": 0,
+    "candidate_runs": 0,
+    "manifest_sha256": "cc370efd721262867e98514f75c7c2bfa1f18b39d8da7b55080f9062289ef6a8",
+    "server_version": "0.3.3",
+    "image_verified": false,
+    "scope": "Scripted private authoring check of ten representative bindings. Not candidate evaluation, autonomous model solving, Docker verification, or independent semantic approval."
+  },
+  "quality_revision": "review-1210.4",
+  "role2_review_revision": "review-1210.6"
+}

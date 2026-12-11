@@ -204,30 +204,32 @@ def database_evidence(pack, snapshots, goldens):
         return result
 
 
-def build(output, use_database=False, registration_version=None):
-    pack, snapshots, goldens = read_pack(PACK)
-    manifest = read(PACK / "practice/servers.json")
-    permissions = read(PACK / "practice/tool_permissions.json")["tools"]
+def build(output, use_database=False, registration_version=None, *, pack_root=None):
+    # Keep the default for existing callers; revisions must use their own evidence root.
+    root = Path(pack_root) if pack_root is not None else PACK
+    pack, snapshots, goldens = read_pack(root)
+    manifest = read(root / "practice/servers.json")
+    permissions = read(root / "practice/tool_permissions.json")["tools"]
     source_hash = pack_content_hash(pack)
-    round1_path = PACK / "reference/review_round1_checks.json"
+    round1_path = root / "reference/review_round1_checks.json"
     round1 = read(round1_path) if round1_path.exists() else None
-    round1_rows = verify_entries(pack, PACK, round1["cases"]) if round1 else []
+    round1_rows = verify_entries(pack, root, round1["cases"]) if round1 else []
     original = read(ROOT / "packs/it_ops/v0.2/pack.json")
     byte_changes = [
         g["trace"]
         for g in original["golden"]
-        if (PACK / g["trace"]).read_bytes()
+        if (root / g["trace"]).read_bytes()
         != (ROOT / "packs/it_ops/v0.2" / g["trace"]).read_bytes()
     ]
     substantive_changes = [
         p
         for p in byte_changes
-        if (PACK / p).read_bytes().replace(b"\r\n", b"\n")
+        if (root / p).read_bytes().replace(b"\r\n", b"\n")
         != (ROOT / "packs/it_ops/v0.2" / p).read_bytes().replace(b"\r\n", b"\n")
     ]
-    manifest_bytes = (PACK / "practice/servers.json").read_bytes()
+    manifest_bytes = (root / "practice/servers.json").read_bytes()
     recorded = (
-        read(PACK / "authoring_review.json")
+        read(root / "authoring_review.json")
         .get("local_stdio", {})
         .get("manifest_sha256")
     )
@@ -241,12 +243,15 @@ def build(output, use_database=False, registration_version=None):
         ).hexdigest()
         == recorded,
         "quality_revision": pack.get("quality_revision"),
-        "note": "Revision deliberately changes prompts, payload conditions and goldens; old v0.2 artifacts are preserved.",
+        "note": "Comparison with original v0.2, including inherited earlier revisions; not the current revision delta. Old v0.2 artifacts are preserved.",
     }
-    image = read(PACK / "practice/docker_verification.json")
-    current_image_files = {
-        p: file_hash(ROOT / p) == h for p, h in image.get("file_sha256", {}).items()
-    }
+    image = read(root / "practice/docker_verification.json")
+    current_image_files = {}
+    for name, expected_hash in image.get("file_sha256", {}).items():
+        path = ROOT / name
+        if path.is_relative_to(PACK):
+            path = root / path.relative_to(PACK)
+        current_image_files[name] = file_hash(path) == expected_hash
     tools = manifest["tools"]
     for tool in tools:
         Draft202012Validator.check_schema(tool["parameters"])
@@ -305,7 +310,7 @@ def build(output, use_database=False, registration_version=None):
             "automatic_passed": not any(s["findings"] for s in scans),
             "review_focus": "아래 272개 문항 전체와 공개 지침·도구 설명을 보세요. 어휘 겹침은 검토 후보이며 누설 확정이 아닙니다. 정답 상태·수치·풀이 절차를 과도하게 알려주는지 판단하세요.",
             "evidence": {
-                "public_instructions": (PACK / "practice/instructions.txt").read_text(
+                "public_instructions": (root / "practice/instructions.txt").read_text(
                     encoding="utf-8"
                 ),
                 "prompt_scans": scans,
@@ -353,8 +358,8 @@ def build(output, use_database=False, registration_version=None):
             row = {
                 "kind": entry["kind"],
                 "task_code": entry["task_code"],
-                "trace_path": "packs/it_ops/v0.3/" + entry["trace"],
-                "trace_sha256": file_hash(PACK / entry["trace"]),
+                "trace_path": str(root / entry["trace"]),
+                "trace_sha256": file_hash(root / entry["trace"]),
                 "expected": entry["expected"],
                 "actual": actual,
                 "matched": not mismatches,
@@ -386,7 +391,7 @@ def build(output, use_database=False, registration_version=None):
                     ],
                     "goldens": results,
                     "round1_checks": [
-                        {**case, "matched": row["matched"], "trace": read(PACK / case["trace"])}
+                        {**case, "matched": row["matched"], "trace": read(root / case["trace"])}
                         for case, row in zip(round1["cases"] if round1 else [], round1_rows, strict=True)
                         if case["template"] == template["code"]
                     ],
@@ -402,7 +407,7 @@ def build(output, use_database=False, registration_version=None):
             }
         )
     assert len(items) == 73 and len(checked) == len(pack["golden"])
-    assert source_hash == pack_content_hash(read(PACK / "pack.json"))
+    assert source_hash == pack_content_hash(read(root / "pack.json"))
     grader_hashes = {
         name: file_hash(ROOT / "backend/src/slotagent/grading" / name)
         for name in (
@@ -412,7 +417,7 @@ def build(output, use_database=False, registration_version=None):
             "pack_classify.py",
         )
     }
-    integration = read(PACK / "quality_review.json").get("grader020_integration", {})
+    integration = read(root / "quality_review.json").get("grader020_integration", {})
     condition_checks = {"verified": (
         pack.get("role2_grader_revision") == GRADER_VERSION == "0.2.0"
         and integration.get("pack_content_hash") == source_hash
@@ -445,7 +450,7 @@ def build(output, use_database=False, registration_version=None):
         "pack_content_hash": source_hash,
         "source_pack_version": pack["pack_version"]["version"],
         "registered_pack_version": registration_version,
-        "pack_json_sha256": file_hash(PACK / "pack.json"),
+        "pack_json_sha256": file_hash(root / "pack.json"),
         "database": database,
         "product_grader_version": GRADER_VERSION,
         "grader_source_fingerprint": "source-sha256:"
@@ -498,6 +503,7 @@ def build(output, use_database=False, registration_version=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "tmp/v03_review_1210")
+    parser.add_argument("--pack", type=Path, default=PACK)
     parser.add_argument("--registration-version", help="Version of an append-only DB registration with otherwise identical contents")
     parser.add_argument(
         "--database",
@@ -505,4 +511,4 @@ if __name__ == "__main__":
         help="Read the configured DB in a read-only transaction",
     )
     args = parser.parse_args()
-    build(args.output, args.database, args.registration_version)
+    build(args.output, args.database, args.registration_version, pack_root=args.pack)

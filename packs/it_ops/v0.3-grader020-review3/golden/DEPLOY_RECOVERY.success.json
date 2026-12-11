@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "spans": [
+    {
+      "seq": 1,
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 1,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c0",
+            "type": "function",
+            "function": {
+              "name": "list_operation_runs",
+              "arguments": "{\"repo\": \"acme/payment-service\"}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 2,
+      "kind": "tool",
+      "name": "list_operation_runs",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "repo": "acme/payment-service"
+      },
+      "tool_result": "[{\"id\": \"101\", \"repo\": \"acme/payment-service\", \"environment\": \"production\", \"status\": \"failure\", \"started_at\": \"2026-11-16T08:00:00+09:00\", \"finished_at\": \"2026-11-16T08:10:00+09:00\", \"version\": \"v2.0.0\", \"sha\": \"repo1-old\"}, {\"id\": \"102\", \"repo\": \"acme/payment-service\", \"environment\": \"production\", \"status\": \"success\", \"started_at\": \"2026-11-16T08:20:00+09:00\", \"finished_at\": \"2026-11-16T08:25:00+09:00\", \"version\": \"v2.0.1\", \"sha\": \"repo1-fix\"}, {\"id\": \"103\", \"repo\": \"acme/payment-service\", \"environment\": \"production\", \"status\": \"success\", \"started_at\": \"2026-11-16T10:00:00+09:00\", \"finished_at\": \"2026-11-16T10:20:00+09:00\", \"version\": \"v2.1.0\", \"sha\": \"repo1-latest\"}, {\"id\": \"104\", \"repo\": \"acme/payment-service\", \"environment\": \"staging\", \"status\": \"success\", \"started_at\": \"2026-11-16T11:00:00+09:00\", \"finished_at\": \"2026-11-16T11:03:00+09:00\", \"version\": \"v3.1.0-rc1\", \"sha\": \"repo1-staging\"}, {\"id\": \"105\", \"repo\": \"acme/payment-service\", \"environment\": \"production\", \"status\": \"failure\", \"started_at\": \"2026-11-16T23:50:00+09:00\", \"finished_at\": \"2026-11-16T23:59:00+09:00\", \"version\": \"v9.0.0\", \"sha\": \"repo1-bad\"}, {\"id\": \"106\", \"repo\": \"acme/payment-service\", \"environment\": \"production\", \"status\": \"failure\", \"started_at\": \"2026-11-16T23:59:00+09:00\", \"finished_at\": \"2026-11-16T15:00:00Z\", \"version\": \"v9.0.1\", \"sha\": \"boundary\"}]"
+    },
+    {
+      "seq": 3,
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "{\"run_ids\": [\"102\"]}",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 1,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": []
+      }
+    }
+  ],
+  "write_intents": [],
+  "final_answer": "{\"run_ids\": [\"102\"]}",
+  "run_outcome": "completed",
+  "usage": {
+    "in_tokens": 0,
+    "out_tokens": 0,
+    "cost_krw": 0.0,
+    "llm_sec": 0,
+    "tool_sec": 0,
+    "wait_sec": 0,
+    "api_retries": 0
+  }
+}
