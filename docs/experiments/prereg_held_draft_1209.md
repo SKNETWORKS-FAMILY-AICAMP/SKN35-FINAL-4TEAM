@@ -1,6 +1,6 @@
-# 본 실험(held) 사전 등록 — 초안 (12/11 update)
+# 본 실험(held) 사전 등록 — 등록 (12/11)
 
-**상태: 초안. 아직 등록한 것이 아님.** 아래 "고정 전 남은 것"이 다 채워지고 4명이 확인한 뒤, 이 파일을 커밋한 시점이 사전 등록 시점입니다.
+**상태: 등록(12/11, 4명 확인).** 이 파일을 커밋한 시점이 사전 등록 시점입니다. 이후 바꾸는 것은 exploratory 로 따로 적습니다.
 그 뒤에 `run_model_gates.py held --i-registered` 를 부릅니다. 통계 수치(4·5·6절)는 조현주가 정했음
 
 ## 1. 고정 대상
@@ -95,7 +95,7 @@ A/P 비교의 상세 설계는 [A/P 프롬프트 본 실험 설계 초안](prere
 | ~~0. 실행 스크립트 팩 경로~~ 완료(12/11): `run_pilot_1205.PACK` = `packs/it_ops/v0.3-grader020-review5` → pack 7. 지시문·서버 파일·도구 권한·legacy_reads 는 v0.3 과 바이트 같음 | 고태민 |
 | ~~1. 재관문~~ 완료(12/11): 실험 1·2·3·5 통과(판정 형식 오류 산식 수정 뒤 다시 셈: 형식 오류 0~2건 ≤0.2%, 제외 ≤0.8%). gemini 는 실험 6(pack 6, round 3) 제외 1/120 = 0.8%(시행 629 작업 시도 소진 → env_worker_lost, 사용자 승인 종결), 형식 오류 0/706 통과, 성공률 A 44.1%·S 20.0%(실험 4 결함 기준 0%). `gate_state.json` 의 gemini 를 round 3 으로 교체(백업 `gate_state.before_gemini_r3_1211.json`). 재관문은 pack 6, 본 실험은 pack 7(차이 = RETRY·PAGINATED 지시문 문구만). 예산 4절 | 고태민 |
 | ~~2. detectable_difference·분석 코드 커밋~~ 완료(12/11): held 실험 생성 때 `pilot_reporting.detectable_difference` 를 4절 값으로 넣음(`run_pilot_1205.HELD_DETECTABLE`), 분석 코드 커밋 1절 | 고태민 |
-| 3. 4명 확인 → 이 파일 커밋 = 사전 등록 | 전원 |
+| ~~3. 4명 확인 → 이 파일 커밋 = 사전 등록~~ 완료(12/11) | 전원 |
 
 끝난 것
 - ~~서버·후보 등록~~ 완료(12/10 밤, round 2). 서버 파일 = 0.3.3 이미지 `29d3fa94…`. round 1 후보(A 4·P 18 등)는 서버 0.3.2 명세라 안 씀. 에이전트 버전 2(gpt-5.4-mini)·3(haiku)·4(gemini)·5(deepseek), 모두 temperature 0. spec_hash: A `6652ec68…4221`(4종·A2 같음), S `35ac8107…8086`(4종 같음), P `68475e5d…a87c`(④ 등록 18 과 같은 명세, 후보 35). 관문 실험(draft, pack 6, 각 120시행·예산 1만 원): 1 = gpt A/P, 2 = gpt A/S, 3 = haiku, 4 = gemini, 5 = deepseek. 상태 파일 `gate_state.json`(옛 판 `gate_state.round1_v032.json`)
