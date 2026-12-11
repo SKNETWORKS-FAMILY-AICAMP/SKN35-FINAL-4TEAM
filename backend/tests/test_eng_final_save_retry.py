@@ -249,3 +249,76 @@ def test_recover_lock_allows_cost(case, engine_db):
             other = next(t for t in ids["trials"] if t != trial)
             pool.submit(record_trial_cost, cost, **receipt(ids, other)).result(timeout=3)
     assert ledger(conn, other)[0] == 1
+
+
+@pytest.fixture
+def quick_retry(monkeypatch):
+    monkeypatch.setattr(queue, "TRANSIENT_DELAYS", (0.01, 0.01))
+
+
+def test_start_lock_retried_without_spending_job_attempt(case, engine_db, monkeypatch, quick_retry):
+    """12/11 시행 629: 시작 트랜잭션의 잠금 경합이 작업 시도 3회를 다 써 버림 → 그 자리에서 다시 시도."""
+    conn, ids, trial, job_id = case
+    original, seen = worker._start_trial, []
+
+    def start(*args):
+        seen.append(1)
+        if len(seen) <= 2:
+            raise psycopg.errors.LockNotAvailable("모의 시작 잠금")
+        return original(*args)
+
+    monkeypatch.setattr(worker, "_start_trial", start)
+    assert run_once(lambda: psycopg.connect(engine_db), "start", deps=dependencies())
+    assert len(seen) == 3
+    assert states(conn, trial, job_id) == (("finished", 1), ("done", 1))
+
+
+def test_start_lock_gives_up_after_limit(case, engine_db, monkeypatch, quick_retry):
+    conn, ids, trial, job_id = case
+    seen = []
+
+    def start(*args):
+        seen.append(1)
+        raise psycopg.errors.LockNotAvailable("계속 잠김")
+
+    monkeypatch.setattr(worker, "_start_trial", start)
+    with pytest.raises(psycopg.errors.LockNotAvailable):
+        run_once(lambda: psycopg.connect(engine_db), "start", deps=dependencies())
+    assert len(seen) == 3  # 지연 2번 + 마지막 1번
+    assert states(conn, trial, job_id) == (("pending", 1), ("queued", 1))  # 반환은 됨, 임대에 묶이지 않음
+
+
+def test_give_back_lock_retried_so_job_not_left_leased(case, engine_db, monkeypatch, quick_retry):
+    """작업 반환이 잠금으로 실패하면 임대 만료까지 묶임 → 반환도 다시 시도."""
+    conn, ids, trial, job_id = case
+    original, seen = queue.fail, []
+
+    def fail(*args, **kwargs):
+        seen.append(1)
+        if len(seen) == 1:
+            raise psycopg.errors.LockNotAvailable("모의 반환 잠금")
+        return original(*args, **kwargs)
+
+    def broken_model(**kwargs):
+        raise RuntimeError("모델 실패")
+
+    deps = dependencies()
+    deps.model.chat = broken_model
+    monkeypatch.setattr(queue, "fail", fail)
+    with pytest.raises(RuntimeError):
+        run_once(lambda: psycopg.connect(engine_db), "giveback", deps=deps)
+    assert len(seen) == 2
+    status, attempts = states(conn, trial, job_id)[1]
+    assert status == "queued" and attempts == 1
+
+
+def test_retry_transient_only_retries_rolled_back_errors():
+    calls = []
+
+    def boom():
+        calls.append(1)
+        raise ValueError("영구 오류")
+
+    with pytest.raises(ValueError):
+        queue.retry_transient(boom, delays=(0, 0), sleep=lambda s: None)
+    assert len(calls) == 1

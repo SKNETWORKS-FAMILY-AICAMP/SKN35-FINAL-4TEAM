@@ -1,4 +1,4 @@
-# 본 실험(held) 사전 등록 — 초안 (12/10 update)
+# 본 실험(held) 사전 등록 — 초안 (12/11 update)
 
 **상태: 초안. 아직 등록한 것이 아님.** 아래 "고정 전 남은 것"이 다 채워지고 4명이 확인한 뒤, 이 파일을 커밋한 시점이 사전 등록 시점입니다.
 그 뒤에 `run_model_gates.py held --i-registered` 를 부릅니다. 통계 수치(4·5·6절)는 조현주가 정했음
@@ -7,7 +7,7 @@
 
 | 무엇 | 값 | 비고 |
 |---|---|---|
-| 평가팩 | it_ops **v0.3-grader020-review2** (Neon `pack_version_id 6`, **locked** 12/10 20:52 KST), content hash `sha256:e3dc0962a62833a1960fba5457b1c8bf90eb41010475e8e9fc81129390eb7cba` | DB fingerprint `sha256:dc4bfbbab77272e17cdd1f2f397ab1ec4842c6d35d257409e8c083fa5e9e3b87`. ② 1·2차 검수 지적 반영판(dev `fec5ffb`). 채점기 0.2.0 골든 573건(70유형, 성공 323) DB 재생 불일치 0. 독립 검수 73건(팩 공통 3 + 유형별 골든 70) 전부 pass, 검수자 고태민(팩 작성자 아님), `sa_env_checks` 에 fingerprint·채점기 0.2.0 기록 → `lock_pack`. pack 5·v0.2 는 쓰지 않음 |
+| 평가팩 | it_ops **v0.3-grader020-review5** (Neon `pack_version_id 7`, **locked** 12/11 11:01 KST), content hash `sha256:a7635501ccd34ed29a34db82be6cebb534f356d74e6db49ff333b4f08de5cf8c` | DB fingerprint `sha256:89079b6d131c1769f2515157f3db7dada33d33b35620fb7e06861a6f368bc580`. pack 6(review2) 대비 RETRY 6문항(dev)·PAGINATED 3문항(held) 문구만 다름(조회 횟수 세는 범위·재시도 중단·결과 상태), 조건·split 같음, 실패 골든 2건 교체. 공통 지시문 `578d9418…` 같음. 채점기 0.2.0 골든 573건(70유형, 성공 323) DB 재생 불일치 0(12/11). 독립 검수 73건 전부 pass, 검수자 고태민(팩 작성자 아님), `sa_env_checks` 에 fingerprint·채점기 0.2.0 기록 → `lock_pack`. pack 6 은 locked 그대로 두고 held 에 안 씀(재관문 실험 1~6 은 pack 6) |
 | 규칙 채점기 | 0.2.0 (`engine/advance.GRADER_VERSION`, 조건 `calls`·`args_include_items`, DB 0014) | 12/10 dev `7b021cd`. 골든 재생·독립 검토·재관문·held 모두 같은 버전. 바뀌면 검토부터 다시 |
 | 문항 | held 40유형 · 150문항 전부 (기존 30유형 × 3문항 + 새 10유형 × 6문항) | dev 30유형·122문항은 설계에만 씀 |
 | 연습 서버 이미지 | `slotagent-it-ops-v03@sha256:29d3fa946b3d…943628c` (0.3.3, 12/10 밤 본 실험 PC 빌드, dev `a7ca6d6`) | 이미지 안 파일 8개 바이트·tools/list 50개(이름·설명)·새 문항 60개 도구 호출이 로컬 소스 실행과 같음(`image_checks_033.json`, ① 메모 폴더), 기존 문항 `legacy_reads` 152문항·280호출도 같음(`image_checks_033_legacy.json`). 0.3.3 은 `legacy_reads.json`·`servers.json` 이 바뀐 판이라 ② `docker_verification.json`(0.3.2 기준)의 sha 와는 그 두 파일이 다름. ② 추가 보완에서 서버 파일이 또 바뀌면 다시 빌드. 0.3.2(`0a0ec1ee…`)·0.3.0 은 안 씀 |
@@ -88,10 +88,11 @@ A/P 비교의 상세 설계는 [A/P 프롬프트 본 실험 설계 초안](prere
 
 ## 9. 고정 전 남은 것
 
-순서대로. 팩은 잠겼음(pack 6).
+순서대로. held 팩 = pack 7(review5, locked 12/11).
 
 | 할 일 | 누구 |
 |---|---|
+| 0. 실행 스크립트 팩 경로(`run_pilot_1205.PACK`)를 review5 로 | 고태민 |
 | 1. 재관문 4종 통과 확인(엔진 0.3.0, 채점기 0.2.0, RETRY 유형 따로) → 모델별 예산 기록 | 고태민 |
 | 2. 실험 생성 시 prereg 에 `pilot_reporting.detectable_difference` 추가, 분석 코드 커밋 1절에 | 고태민 |
 | 3. 4명 확인 → 이 파일 커밋 = 사전 등록 | 전원 |

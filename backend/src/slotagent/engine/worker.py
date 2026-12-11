@@ -49,6 +49,37 @@ def run_trial(
         raise NotImplementedError("모델과 읽기 도구 어댑터를 deps로 명시하세요. Docker 연결은 다음 단계입니다.")
     if conn.info.transaction_status != TransactionStatus.IDLE:
         raise ValueError("실행 시작 전 외부 트랜잭션을 끝내고 독립된 연결을 넘기세요.")
+    # 시작 트랜잭션은 모델·도구를 부르기 전이라 잠금 경합으로 롤백되면 그대로 다시 해도 안전합니다.
+    started = queue.retry_transient(lambda: _start_trial(conn, trial_id, deps, job))
+    if started is None:
+        return None
+    row, snap, price_id, price = started
+
+    try:
+        return _execute_trial(conn, row, snap, price_id, price, deps, job, stdio, cancel_signals)
+    except BaseException as exc:
+        # 모델·도구·최종 저장 어디서 실패해도 현재 시도만 반환합니다.
+        # 자동 재호출은 하지 않습니다. 호출자가 원인을 고친 뒤 다시 실행합니다.
+        try:
+            if job is None:
+                queue.retry_transient(lambda: _release_attempt(conn, trial_id, row["attempt"], row["experiment_id"]))
+            else:
+
+                def release():
+                    with queue.transaction(conn):
+                        queue.guard(conn, job)
+                        _release_attempt(conn, trial_id, row["attempt"], row["experiment_id"])
+
+                queue.retry_transient(release)
+        except queue.LeaseLost:
+            pass  # 만료 뒤의 상태 복구는 회수 워커만 담당합니다.
+        except Exception as recovery_error:
+            exc.add_note(f"풀이 상태 복구 실패({type(recovery_error).__name__}): DB 연결과 현재 attempt를 확인하세요.")
+        raise
+
+
+def _start_trial(conn, trial_id, deps, job):
+    """시작 검사와 running 표시를 한 트랜잭션으로. 실행하지 않을 풀이면 None (작업은 이미 끝냄)."""
     with queue.transaction(conn):
         if job is not None:
             if job["kind"] != "run_trial" or job["payload"]["trial_id"] != trial_id:
@@ -101,24 +132,7 @@ def run_trial(
             "UPDATE sa_trials SET status='running', started_at=now(), harness_version=%s WHERE trial_id=%s",
             (HARNESS_VERSION, trial_id),
         )
-
-    try:
-        return _execute_trial(conn, row, snap, price_id, price, deps, job, stdio, cancel_signals)
-    except BaseException as exc:
-        # 모델·도구·최종 저장 어디서 실패해도 현재 시도만 반환합니다.
-        # 자동 재호출은 하지 않습니다. 호출자가 원인을 고친 뒤 다시 실행합니다.
-        try:
-            if job is None:
-                _release_attempt(conn, trial_id, row["attempt"], row["experiment_id"])
-            else:
-                with queue.transaction(conn):
-                    queue.guard(conn, job)
-                    _release_attempt(conn, trial_id, row["attempt"], row["experiment_id"])
-        except queue.LeaseLost:
-            pass  # 만료 뒤의 상태 복구는 회수 워커만 담당합니다.
-        except Exception as recovery_error:
-            exc.add_note(f"풀이 상태 복구 실패({type(recovery_error).__name__}): DB 연결과 현재 attempt를 확인하세요.")
-        raise
+    return row, snap, price_id, price
 
 
 def _release_attempt(conn, trial_id, attempt, experiment_id):
@@ -138,9 +152,7 @@ def _release_attempt(conn, trial_id, attempt, experiment_id):
 def _execute_trial(conn, row, snap, price_id, price, deps, job, stdio=None, cancel_signals=()):
     trial_id = row["trial_id"]
 
-    def cancelled() -> bool:
-        if deps.cancelled():
-            return True
+    def owner_lost() -> bool:
         with queue.transaction(conn):
             if job is not None:
                 try:
@@ -154,6 +166,9 @@ def _execute_trial(conn, row, snap, price_id, price, deps, job, stdio=None, canc
             ).fetchone()
         return current is None or current[:2] != ("running", row["attempt"]) or current[2] not in {"locked", "running"}
 
+    def cancelled() -> bool:
+        return deps.cancelled() or queue.retry_transient(owner_lost)
+
     def model_received(span):
         # 임대 상실 뒤 도착한 응답도 비용은 보존합니다. 결과 펜싱과 분리합니다.
         record_trial_cost(
@@ -166,8 +181,20 @@ def _execute_trial(conn, row, snap, price_id, price, deps, job, stdio=None, canc
         )
         deps.on_model_span(span)
 
+    def before_model_call():
+        # 보고서 ⑨: 시작 전 한 번만 보면 진행 중 풀이가 예산을 계속 넘김. 새 호출마다 커밋된 장부 합으로 확인.
+        # shortcut: 예약 장부 없음 → 확인을 통과한 동시 호출(풀이·판정)의 비용만큼은 넘을 수 있음. 상한 보장이 필요하면 예약 칸 추가
+        def budget_ok():
+            with queue.transaction(conn):
+                return advance.check_budget(conn, row["experiment_id"])   # 넘었으면 실험 stopped(budget)까지 커밋
+
+        ok = queue.retry_transient(budget_ok)
+        if not ok:
+            raise RunCancelled("예산에 도달해 새 모델 호출을 보내지 않습니다.")
+
     with ExitStack() as stack:
-        active = replace(deps, price=price, cancelled=cancelled, on_model_span=model_received)
+        active = replace(deps, price=price, cancelled=cancelled, on_model_span=model_received,
+                         before_model_call=before_model_call)
         if stdio is not None:
             execution = {
                 "trial_id": trial_id,

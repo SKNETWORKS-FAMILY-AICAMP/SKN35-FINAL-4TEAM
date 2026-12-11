@@ -437,17 +437,30 @@ def graded_run(conn, exp: int) -> int:
                            (exp,)).fetchone()[0]
     if pending:
         raise SystemExit(f"끝나지 않은 풀이 {pending}개가 있습니다. 풀이·채점이 끝난 뒤 다시.")
+    status, cancelled = conn.execute(
+        "SELECT status,(SELECT count(*) FROM sa_trials WHERE experiment_id=%s AND status='cancelled') "
+        "FROM sa_experiments WHERE experiment_id=%s", (exp, exp)).fetchone()
+    if status in ("stopped", "failed") or cancelled:
+        raise SystemExit(f"실험이 {status} 이고 취소된 풀이가 {cancelled}개입니다. 관문 근거로 쓸 수 없습니다.")
+    # 전체 범위(upto_batch_no 없음) 채점만. 중간 범위 채점은 관문 근거가 아님.
     run = conn.execute("SELECT grading_run_id FROM sa_grading_runs WHERE experiment_id=%s AND finished_at IS NOT NULL "
-                       "AND purpose IN ('initial','regrade') ORDER BY grading_run_id DESC LIMIT 1", (exp,)).fetchone()
+                       "AND upto_batch_no IS NULL AND purpose IN ('initial','regrade') "
+                       "ORDER BY grading_run_id DESC LIMIT 1", (exp,)).fetchone()
     if run is None:
-        raise SystemExit("본 채점(initial·regrade)이 아직 안 끝났습니다 (워커 --grade).")
-    return run[0]
+        raise SystemExit("본 채점(initial·regrade, 전체 범위)이 아직 안 끝났습니다 (워커 --grade).")
+    return run[0]   # 범위 안 풀이가 모두 채점돼야 끝남(finished_at)은 DB trg_grading_runs 가 보장
 
 
 def judge_bad(conn, run: int) -> tuple[int, int]:
-    """판정기 형식 오류 표 수, 전체 표 수 (pack_judge 가 파싱 실패를 quote='invalid_judge_response' 로 저장)."""
-    return conn.execute("SELECT count(*) FILTER (WHERE quote='invalid_judge_response'), count(*) FROM sa_llm_votes "
-                        "WHERE grading_run_id=%s", (run,)).fetchone()
+    """판정기 형식 오류 표 수, 전체 표 수. pack_judge 는 표 전체를 JSON 으로 quote 칸에 저장하고
+    파싱 실패는 그 안의 quote 키를 'invalid_judge_response' 로 둠. 판정기를 쓰는 채점인데 표가 0개면 SystemExit."""
+    bad, votes, judge = conn.execute(
+        "SELECT count(*) FILTER (WHERE quote::jsonb->>'quote'='invalid_judge_response'), count(*), "
+        "(SELECT judge_model FROM sa_grading_runs WHERE grading_run_id=%s) FROM sa_llm_votes WHERE grading_run_id=%s",
+        (run, run)).fetchone()
+    if judge is not None and not votes:
+        raise SystemExit(f"채점 실행 {run} 은 판정기({judge})를 쓰는데 판정 표가 0개입니다.")
+    return bad, votes
 
 
 def gate_numbers(conn, exp: int) -> dict:

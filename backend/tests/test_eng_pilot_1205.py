@@ -13,6 +13,7 @@ from psycopg import sql
 from psycopg.types.json import Jsonb
 from test_eng_worker import engine_db as engine_db
 
+from slotagent.engine import advance
 from slotagent.engine.lock import lock_and_enqueue
 from slotagent.packs.loader import load_pack
 
@@ -257,6 +258,56 @@ def test_rerun_counted_once_and_gate_needs_initial_grading(fresh_db, capsys):
     capsys.readouterr()
     assert gates.main(["check", "--stage", "gate"]) == 0   # 제외 0%·판정 표 0개 → 통과
     assert f"gpt-5.4-mini (실험 {exp}): 풀이 120, 제외 0" in capsys.readouterr().out
+
+
+def test_gate_counts_json_judge_errors_and_blocks_partial_evidence(fresh_db, capsys):
+    """12/11 감독관 ④·Codex: quote 칸 JSON 안의 형식 오류 표식을 세고, 판정기 0표·취소·채점 누락·중간 범위는 관문 근거가 아님."""
+    gates.main(["create", "--model", "openai:gpt-5.4-mini"])
+    exp = gates.state()["gpt-5.4-mini"]["experiment_id"]
+    with psycopg.connect(fresh_db, autocommit=True) as conn:
+        lock_and_enqueue(conn, exp)
+        conn.execute("UPDATE sa_trials SET status='finished',run_outcome='completed' WHERE experiment_id=%s", (exp,))
+        pv = conn.execute("SELECT pack_version_id FROM sa_experiments WHERE experiment_id=%s", (exp,)).fetchone()[0]
+
+        def run(judge=None, upto=None):
+            r = conn.execute("INSERT INTO sa_grading_runs(experiment_id,pack_version_id,grader_version,judge_model,"
+                             "purpose,upto_batch_no) VALUES (%s,%s,'test',%s,'initial',%s) RETURNING grading_run_id",
+                             (exp, pv, judge, upto)).fetchone()[0]
+            conn.execute("INSERT INTO sa_trial_grades(grading_run_id,trial_id,success,result_class) "
+                         "SELECT %s,e.trial_id,true,'correct' FROM sa_effective_trials e JOIN sa_trials t USING (trial_id) "
+                         "WHERE e.experiment_id=%s AND (%s::int IS NULL OR t.batch_no <= %s)", (r, exp, upto, upto))
+            conn.execute("UPDATE sa_grading_runs SET finished_at=now() WHERE grading_run_id=%s", (r,))
+            return r
+
+        run(upto=1)   # 중간 범위만 있으면 근거 아님
+        with pytest.raises(SystemExit, match="전체 범위"):
+            pilot.gate_numbers(conn, exp)
+        r = run(judge="gpt-5.4-mini")
+        with pytest.raises(SystemExit, match="판정 표가 0개"):
+            pilot.gate_numbers(conn, exp)
+        trials = [t for (t,) in conn.execute("SELECT trial_id FROM sa_effective_trials WHERE experiment_id=%s "
+                                             "ORDER BY trial_id LIMIT 10", (exp,))]
+        for i, t in enumerate(trials):   # pack_judge.vote 와 같은 저장 모양: 표 전체 JSON
+            quote = {"answer": "undecidable", "quote": "invalid_judge_response"} if i == 0 else {"answer": "yes",
+                                                                                                "quote": "근거"}
+            conn.execute("INSERT INTO sa_llm_votes(grading_run_id,trial_id,question_kind,vote_no,model,answer,quote) "
+                         "VALUES (%s,%s,'grounded',1,'m',%s,%s)", (r, t, quote["answer"], json.dumps(quote)))
+        g = pilot.gate_numbers(conn, exp)
+        assert (g["judge_bad"], g["judge_votes"], g["judge_bad_rate"]) == (1, 10, 0.1)
+        capsys.readouterr()
+        assert gates.main(["check", "--stage", "gate"]) == 1   # 10% > 3% → 멈춤
+
+
+def test_gate_rejects_cancelled_trials(fresh_db):
+    gates.main(["create", "--model", "openai:gpt-5.4-mini"])
+    exp = gates.state()["gpt-5.4-mini"]["experiment_id"]
+    with psycopg.connect(fresh_db, autocommit=True) as conn:
+        lock_and_enqueue(conn, exp)
+        conn.execute("UPDATE sa_trials SET status='finished',run_outcome='completed' WHERE experiment_id=%s "
+                     "AND trial_id<>(SELECT min(trial_id) FROM sa_trials WHERE experiment_id=%s)", (exp, exp))
+        advance.stop_experiment(conn, exp, "budget")   # 남은 1건은 취소됨
+        with pytest.raises(SystemExit, match="취소된 풀이가 1개"):
+            pilot.gate_numbers(conn, exp)
 
 
 def test_held_run_report_and_exposure_recheck(fresh_db, capsys):

@@ -55,6 +55,8 @@ class Dependencies:
     clock: Callable[[], float] = time.monotonic
     now: Callable[[], datetime] = lambda: datetime.now(UTC)
     on_model_span: Callable[[dict], None] = lambda span: None
+    # 새 모델 호출 직전에만 부름 (예산 확인). 막으려면 RunCancelled. 받은 응답 뒤에는 부르지 않아 마지막 답은 저장됨
+    before_model_call: Callable[[], None] = lambda: None
     # test_space·dry_run 쓰기를 보내는 연결 (러너·API, ④). 승인된 쓰기만 받음. 없으면 그런 도구가 있는 후보는 거절
     send_write: Callable[[str, dict, str, float], str] | None = None
 
@@ -131,6 +133,7 @@ def run_agent(
             if steps >= runtime["max_steps"]:
                 return finish("agent_max_steps")
             seconds = remaining()
+            deps.before_model_call()
             steps += 1
             at = deps.now()
             # 이번 요청에 보여 준 도구만 부를 수 있습니다. 같은 응답에서 검색한 도구는 다음 요청부터입니다.

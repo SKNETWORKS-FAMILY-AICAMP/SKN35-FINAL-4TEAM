@@ -1,5 +1,44 @@
 # 작업 인계 기록
 
+## 2026-12-11 · Claude · taemin (감독관 추가 테스트 보고서 ④ 관문 산식·⑨ 예산)
+- 근거: 12/10 감독관 검토 보고서, Codex 계획 검증 `D:\final_test\codex\review_1211_plan\REPORT.md`, 수정 계획 `D:\final_test\claude_review_1211_revision_plan.md`.
+- ④ `scripts/run_pilot_1205.py`: `judge_bad` 가 quote 칸 JSON 안의 `quote` 키로 형식 오류를 셈(이전엔 열 전체 비교라 1/10 을 0/10 으로 셈). 판정기 쓰는 채점인데 표 0개, 실험 stopped/failed·취소 풀이, 중간 범위(`upto_batch_no`) 채점만 있음 → 관문 근거 아님(SystemExit). **12/10 이전 `check --stage gate` 의 판정 형식 오류 0% 는 새 산식으로 다시 볼 것.**
+- ⑨ `engine/loop.py` `Dependencies.before_model_call` + `worker.py`: 새 모델 호출 직전에만 커밋된 장부 합으로 예산 확인 → 넘었으면 `stopped(budget)`·그 풀이 cancelled·받은 비용 보존. 마지막 답을 받은 풀이는 저장. 예약 장부 없음 → 확인을 통과한 동시 호출(풀이·판정)만큼은 넘을 수 있음(shortcut 주석).
+- 테스트: `test_eng_pilot_1205.py` 2개, `test_eng_worker.py` 2개 추가. Docker 빼고 전체 통과.
+- 같은 시간 다른 도구가 `queue.retry_transient`(worker·queue·eng_main·`test_eng_final_save_retry.py`)를 넣음 — 이 기록에 포함 안 함.
+- 남은 것: ② 환경 오류 풀이 금지 판정은 ②③과 기준·집계 단위 합의 뒤(규칙 채점기의 forbidden 조건만 재실행 방향). ④ held 승인 목록·자동 차단은 관문 대상 팩(pack 6/7/8) 확정 뒤. ⑦ E3 실제 DB·화면, ⑧ 장애 주입 대조표, ⑩ Linux Docker·업그레이드, ⑥ 실제 API 1건 미착수. 커밋 안 함.
+
+## 2026-12-11 · Claude · taemin (pack 7 독립 검수 기록·잠금)
+- 독립 검수 끝(검수자 고태민, 팩 작성자 아님, 전부 통과, 사용자 확인). Neon `sa_env_checks` 에 pack 7 기록 73건(팩 공통 3 + golden_test 70), pack 6 과 같은 형식: result pass, checked_by 1, detail 에 fingerprint·content hash·검수자·방법·오염 없음 확인, golden_test 는 `product_grader_version` 0.2.0. 기록과 잠금을 한 트랜잭션으로.
+- readiness blockers 73 → 0, `lock_pack(7)` → **locked 12/11 11:01 KST**. fingerprint 그대로 `89079b6d…c580`. 스크립트 `D:\final_test\to_role2\review5_1211\record_and_lock.py`.
+- 사전 등록 1절 팩 칸 = locked, 9절 0번은 `run_pilot_1205.PACK` 경로만 남음. 아래 "본실험 준비 점검"의 draft·blockers 73 줄은 이걸로 해소.
+
+## 2026-12-11 · Claude · taemin (본실험 준비 점검, pack 7 기준)
+- 읽기 전용 점검: pack 7 held 40유형·150문항(pack 6 과 같은 수), 모든 팩 held 문항 노출·풀이 0, 판정기 최신 설정 rc-1.15·gpt-4.1. review5 의 `analysis_classification.csv`·공통 지시문은 v0.3 폴더와 바이트 같음.
+- pack 7 은 아직 draft, `sa_env_checks` 0건(blockers 73) → held 생성 불가. 재관문 실험 6(gemini)은 pack 6 으로 진행 중.
+- 실행 스크립트 `run_pilot_1205.PACK` 은 아직 `packs/it_ops/v0.3`(= review2, pack 6) → held 전에 review5 로 바꿔야 함. 이 파일에 다른 작업의 미커밋 수정이 있어 손대지 않음.
+- 사전 등록 초안: 1절 팩 칸 = pack 7(review5, draft, hash·fingerprint), 9절 맨 앞에 "0. 독립 검수 73건 → lock_pack(7) · PACK 경로" 추가.
+
+## 2026-12-11 · Claude · taemin (review5 Neon 등록 = pack 7)
+- origin/dev(`77d1b4e`, ② review5 = RETRY 검수 반영)를 taemin 에 합침(`3189079`).
+- 처음엔 pack 8 로 들어가서, 사용자 승인으로 draft pack 7(review3)·8(review5)을 지움(실험·검수·채점·노출·시행 참조 0 확인, 한 트랜잭션) → 시퀀스를 남은 최대값으로(pack 6) → 다시 등록. 아래 review3 항목의 pack 7·fingerprint `e4455206…` 와 pack 8 fingerprint `6bceb459…` 는 **없어진 값**.
+- Neon draft **pack_version_id 7** `v0.3-grader020-review5`. content hash `sha256:a7635501…cf8c`(② 값과 같음), fingerprint `sha256:89079b6d131c1769f2515157f3db7dada33d33b35620fb7e06861a6f368bc580`. 골든 573건(성공 323) DB 재생 불일치 0, 파일·DB matched.
+- DB pack 6 대비: 문구 = RETRY 6 + PAGINATED 3 문항, 조건·split 변화 0, 골든 2건 교체(near_miss). 공통 instructions sha `578d9418…` 그대로(P 기준 원문 같음). 0.3.3 이미지 서버 파일 6개 바이트 같음. pack 6 은 locked·blockers 0 그대로.
+- pack 7 readiness blockers 73 = 이 fingerprint 기준 독립 검수 기록 필요 → `lock_pack(7)` → 재관문. 스크립트·결과 `D:\final_test\to_role2\review5_1211\`.
+
+## 2026-12-11 · Claude · taemin (review3 Neon 등록·골든 재생·이미지 대조)
+- taemin 을 origin/dev(`6f02ee9`, ② `fd3950d` review3·review4)로 fast-forward. dev 에 review3(조회 횟수 + 실패 시도 포함·재시도 불가 시 중단·다음 페이지 없으면 중단)와 review4(조회 횟수 한 문장만)가 같이 있고 ② 메시지끼리 다름 → **사용자 결정: review3 등록**. 두 팩 차이는 9문항 문구뿐.
+- Neon 새 draft **pack_version_id 7** `v0.3-grader020-review3`. content hash `sha256:91ab9290…31fa`(② 자료값과 같음), fingerprint `sha256:e445520690071add81f016474d7a4de86b369ec44ddfd192162c11761c98ce5c`. ② `register_and_replay` 그대로(파일·DB 대조 matched), DB 조건으로 골든 573건(성공 323) 불일치 0.
+- DB pack 6·7 대조: 272문항 중 문구 바뀐 것 = RETRY_TRANSIENT·RETRY_EXHAUSTED·PAGINATED 각 001~003 9개, 조건·확인·split·골든 변화 0. pack 6 은 locked·blockers 0 그대로. pack 7 readiness blockers 73(독립 검수 몫).
+- 0.3.3 이미지(`29d3fa94…`) 안 서버 파일 6개가 review3 파일과 바이트 같음, 엔진 `hashing.py`·requirements 변화 없음 → 12/10 호출 대조(280/280·새 60문항) 그대로 유효. 스크립트·결과 `D:\final_test\to_role2\review3_1211\`.
+- 남은 것: 제작자 아닌 검수자가 fingerprint `e4455206…` 로 73건 기록 → `lock_pack(7)` → 재관문(S·P·설정 그대로, pack 7 버전·fingerprint 실행 기록). Gemini 어댑터(아래 항목)는 `cdc3caf` 로 taemin 에 커밋·push 됨, `test_eng_llm.py` 143 passed — 실험 4 재관문은 워커 이미지 재빌드 뒤.
+
+## 2026-12-11 오전 · Claude · taemin (작업 시도를 잠금 경합에 쓰지 않게)
+- 증상: gemini 재관문(실험 6, pack 6, round 3)에서 시행 629 가 `lease_expired` 로 작업 시도 3회를 다 써 대기 상태로 남음 → `resume_failed_trial` 로 env_error(env_worker_lost) 종결(사용자 승인). 같은 seed 로컬 재현 3회는 3~6초 정상 → 모델·문항 문제 아님.
+- 원인(추정, 반환 실패 로그는 없음): 잠금 상한 1초(`queue.SQL_LOCK_TIMEOUT_MS`)인데 Neon 왕복이 느리고 워커 4개가 같은 실험 행을 `FOR NO KEY UPDATE` → 시작 트랜잭션 `LockNotAvailable` 이 작업 시도를 소모(실험 6 에서 2회 18건, 3회 11건). 반환(`queue.fail`)까지 잠금에 걸리면 임대 600초 만료까지 묶임.
+- 수정: `queue.retry_transient`(롤백 확정 오류만 0.5·1·2·4초 재시도) 를 풀이 시작(`worker._start_trial` 로 분리), 도중 소유권 확인·예산 확인, 시도 반환(`_release_attempt`), 작업 반환(`eng_main._give_back`)에 적용. 최종 저장 재시도는 그대로. 테스트 `test_eng_final_save_retry.py` 4개 추가.
+- 남은 일: 워커 이미지 재빌드 후 본실험. 실험 6 결과 확인.
+
 ## 2026-12-11 · Claude · taemin (Gemini 자유 객체 인자 수정)
 - 재관문 실험 4(gemini-3.1-flash-lite) 0/120 원인: Google OpenAI 호환 경로가 속성 없는 `{"type":"object"}` 인자를 늘 빈 객체로 만듦. `submit_answer.answer` 70/70, `request_user_confirmation.action.arguments` 148/148 빈 객체(다른 모델 0, haiku 확인만 9/46 별도 확인 필요).
 - `common/llm.py`: Google 로 보낼 때만 그 자리를 JSON 문자열 인자로 바꾸고, 받은 호출에서 객체로 되돌림. 다른 회사 도구 정의·토큰은 그대로. 실제 gemini 호출 2건으로 객체가 채워지는 것 확인. 테스트 `test_eng_llm.py` 2개 추가.
