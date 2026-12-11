@@ -1,5 +1,12 @@
 # 작업 인계 기록
 
+## 2026-12-11 낮 · Claude · taemin (pack 7 본실험 준비)
+- `run_pilot_1205.PACK` → `packs/it_ops/v0.3-grader020-review5`(= Neon pack 7 locked). 지시문·servers.json·tool_permissions·server.py·legacy_reads 는 v0.3 과 sha 같음 → round 2·3 후보·P 지시문 그대로 유효. held 읽기 점검: 40유형·150문항, 열람·풀이 0.
+- held 실험 생성 때 `prereg.pilot_reporting.detectable_difference` = 사전 등록 4절 값(`HELD_DETECTABLE`), 계약 검사·`test_eng_pilot_1205` 통과.
+- gemini 재관문 실험 6 통과(제외 0.8%, 형식 오류 0/706, A 44.1%·S 20.0%). 채점 중 OpenAI 503 으로 grade 작업 실패 → `resume_failed_grading(6)` 로 이어 채점. `gate_state.json` gemini = round 3(av 6, A 88·S 99), 백업 있음.
+- 사전 등록: 분석 코드 `4c21402`, 후보 번호, 예산 제안(실험당 gpt 6만·나머지 5만, 예상 합 약 22만·상한 33만), 9절 0·1·2 완료 표시. 워커 이미지 재빌드·교체(4개).
+- 남은 것: 예산 포함 4명 확인 → 사전 등록 커밋 → 모델마다 `held --i-registered --reps 2 --budget <값> --model <모델>` → `run --stage held`. 판정기 503 재시도 정책은 확인 안 함.
+
 ## 2026-12-11 · Claude · taemin (감독관 추가 테스트 보고서 ④ 관문 산식·⑨ 예산)
 - 근거: 12/10 감독관 검토 보고서, Codex 계획 검증 `D:\final_test\codex\review_1211_plan\REPORT.md`, 수정 계획 `D:\final_test\claude_review_1211_revision_plan.md`.
 - ④ `scripts/run_pilot_1205.py`: `judge_bad` 가 quote 칸 JSON 안의 `quote` 키로 형식 오류를 셈(이전엔 열 전체 비교라 1/10 을 0/10 으로 셈). 판정기 쓰는 채점인데 표 0개, 실험 stopped/failed·취소 풀이, 중간 범위(`upto_batch_no`) 채점만 있음 → 관문 근거 아님(SystemExit). **12/10 이전 `check --stage gate` 의 판정 형식 오류 0% 는 새 산식으로 다시 볼 것.**

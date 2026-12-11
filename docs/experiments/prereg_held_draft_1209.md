@@ -13,8 +13,8 @@
 | 연습 서버 이미지 | `slotagent-it-ops-v03@sha256:29d3fa946b3d…943628c` (0.3.3, 12/10 밤 본 실험 PC 빌드, dev `a7ca6d6`) | 이미지 안 파일 8개 바이트·tools/list 50개(이름·설명)·새 문항 60개 도구 호출이 로컬 소스 실행과 같음(`image_checks_033.json`, ① 메모 폴더), 기존 문항 `legacy_reads` 152문항·280호출도 같음(`image_checks_033_legacy.json`). 0.3.3 은 `legacy_reads.json`·`servers.json` 이 바뀐 판이라 ② `docker_verification.json`(0.3.2 기준)의 sha 와는 그 두 파일이 다름. ② 추가 보완에서 서버 파일이 또 바뀌면 다시 빌드. 0.3.2(`0a0ec1ee…`)·0.3.0 은 안 씀 |
 | 판정기 | rubric **rc-1.15**, grounded·동률 판정 모델 gpt-4.1, 3표 (시드 `0011_judge_rc115.sql`) | 12/10 확정(근거: ② 12/09 대조군 18표 형식 18·기대 17, rc-1.14 의 기간 답 거절·분류 모순 해소. 소규모 대조군이라 κ 검증은 아님). 재관문부터 같은 설정. 잠금 뒤 바꾸지 않음. rc-1.12·LoRA 는 E5 재채점에서 별도 채점 실행으로만 비교 |
 | 엔진 | 0.3.0 (같은 실패 호출 3회 뒤 거절) | 실험 2(0.2)와 결과를 이어 붙이지 않음 |
-| 분석 코드 | `stats/analyze.py` 커밋 `(잠금 시점 커밋)` + 마이그레이션 0013(reason_codes·diagnostics) | 판정 규칙은 원인 코드 추가 전과 같음 |
-| 후보 명세 | gpt-5.4-mini(agent_version 1, slot 4): A·A2 `sha256:5fc494db…0cbe`(후보 4·17), P `sha256:68475e5d…a87c`(후보 18). 서브 3종은 등록 뒤 적음 | 상태 파일 `gate_state.json` |
+| 분석 코드 | `stats/analyze.py` 마지막 변경 커밋 `4c21402`(12/10) + 마이그레이션 0013(reason_codes·diagnostics). 실행 엔진·스크립트는 사전 등록 커밋 시점 taemin | 판정 규칙은 원인 코드 추가 전과 같음 |
+| 후보 명세 | round 2(서버 0.3.3): gpt-5.4-mini agent_version 2·slot 18, 후보 A 22·S 33·P 35·A2 36 / claude-haiku-5-5 av 3, A 40·S 51 / deepseek-flash av 5, A 72·S 83. gemini-3.1-flash-lite 는 어댑터 수정(`cdc3caf`) 뒤 round 3: av 6·slot 74, A 88·S 99 (round 2 의 av 4·실험 4 는 결함 기준이라 안 씀). spec_hash 는 9절 "끝난 것" | 상태 파일 `gate_state.json` (gemini 는 `gate_state_gemini_r3.json` 값으로 교체) |
 | P 지시문 | `P_instructions_final_v03.txt` sha256 `0a3d801d…77ff` (④ 12/10 최종, v0.3 기본 지시문 `578d9418…52df` 원문 + 작업 방식 5줄, 4번만 일시 오류·입력 오류 구분으로 수정) | 상태 파일 `prompt_sha256`. v0.3 지시문은 0.2.4 끝에 get_policy 계약 줄이 붙어 기준을 바꿈. **포함(12/10)**. ④ 가 Neon 후보 18 로 등록(키 `gate1205-gpt-5.4-mini-1-P`, 스크립트 요청 해시와 같음 → `create --prompt` 때 18 을 그대로 씀). A/P 설계는 [④ 초안](prereg_prompt_ap_draft_1210.md) |
 | S′ 초안 | **이번 held 에서 뺌(12/10)**. `s_prime_1209.json` sha256 `8c353106…9865` 는 다음 라운드용으로 그대로 둠 | 실험 2 진단에서 S 가 진 짝 대부분이 최종 답 실패라 always_loaded 3개가 겨냥하는 범위가 작고, held 40·반복 2회의 우월 판별 차이(13.9%p)로는 보류가 될 가능성이 커 held 를 쓰지 않음. `create` 에 `--s-prime` 을 주지 않음 |
 
@@ -48,7 +48,7 @@ A/P 비교의 상세 설계는 [A/P 프롬프트 본 실험 설계 초안](prere
 | 회귀율 한도 | 0.05 (정의: 같은 문항·같은 반복 번호 짝에서 기준 성공 칸 중 후보 실패 비율, `analyze.py` 그대로) |
 | 반복 수 | 2회 (`held --reps 2`) |
 | 최소 판별 차이 | prereg `pilot_reporting.detectable_difference` = `{"superiority_pp": 13.9, "noninferiority_pp": 8.9, "method": "approximate"}` (예비 실험 S−A, 엇갈림 비율 0.19 · 설계 효과 1.94, held 40·반복 2회 근사 경로. 차이 0일 때 비열등 검정력 약 17%) |
-| 예산 | 모델당 `(재관문 실측 시행당 비용으로 기록)`원. 넘으면 멈춤(불완전 실험, 채택 판정 없음). 실행 중 예산을 바꾸면 exploratory |
+| 예산 | **실험 하나당**(600시행: 150문항 × 후보 2 × 2회, 풀이 + 판정기 비용 합): gpt-5.4-mini 60,000원(본 실험·P·E3 각각), claude-haiku-5-5 50,000원, deepseek-flash 50,000원, gemini-3.1-flash-lite 50,000원. 근거 = 재관문 120시행 실측 합 × 5 × 약 1.5(held 새 10유형이 길 수 있음): gpt 8,074~8,279원 → 약 4.1만, haiku 6,205 → 3.1만, deepseek 6,808 → 3.4만, gemini(실험 6) 약 6,000 → 3.0만. 예상 합 약 22만 원, 상한 합 33만 원. 넘으면 멈춤(불완전 실험, 채택 판정 없음). 실행 중 예산을 바꾸면 exploratory | `held --budget` 은 한 번 부를 때 모든 실험에 같은 값 → 모델마다 따로 부름 |
 
 회귀율 한도 5% 관련 문장:
 "회귀율 한도 5% (업무 위험 근거가 없어 기본값 유지, 검증된 값은 아님). 사전 모의실험 결과 같은 구성끼리 회귀율이 약 29%라 조건부 채택이 제한될 가능성이 높음. 이번 판정에는 5%만 쓰고, 다음 라운드 한도는 이번 결과를 근거로 다시 정할 수 있음 본실험 결과에 대해 5·10·15·20·30% 한도별 민감도 분석을 참고용으로 함께 보고하며, 공식 판정은 5% 기준만 사용"
@@ -92,9 +92,9 @@ A/P 비교의 상세 설계는 [A/P 프롬프트 본 실험 설계 초안](prere
 
 | 할 일 | 누구 |
 |---|---|
-| 0. 실행 스크립트 팩 경로(`run_pilot_1205.PACK`)를 review5 로 | 고태민 |
-| 1. 재관문 4종 통과 확인(엔진 0.3.0, 채점기 0.2.0, RETRY 유형 따로) → 모델별 예산 기록 | 고태민 |
-| 2. 실험 생성 시 prereg 에 `pilot_reporting.detectable_difference` 추가, 분석 코드 커밋 1절에 | 고태민 |
+| ~~0. 실행 스크립트 팩 경로~~ 완료(12/11): `run_pilot_1205.PACK` = `packs/it_ops/v0.3-grader020-review5` → pack 7. 지시문·서버 파일·도구 권한·legacy_reads 는 v0.3 과 바이트 같음 | 고태민 |
+| ~~1. 재관문~~ 완료(12/11): 실험 1·2·3·5 통과(판정 형식 오류 산식 수정 뒤 다시 셈: 형식 오류 0~2건 ≤0.2%, 제외 ≤0.8%). gemini 는 실험 6(pack 6, round 3) 제외 1/120 = 0.8%(시행 629 작업 시도 소진 → env_worker_lost, 사용자 승인 종결), 형식 오류 0/706 통과, 성공률 A 44.1%·S 20.0%(실험 4 결함 기준 0%). `gate_state.json` 의 gemini 를 round 3 으로 교체(백업 `gate_state.before_gemini_r3_1211.json`). 재관문은 pack 6, 본 실험은 pack 7(차이 = RETRY·PAGINATED 지시문 문구만). 예산 4절 | 고태민 |
+| ~~2. detectable_difference·분석 코드 커밋~~ 완료(12/11): held 실험 생성 때 `pilot_reporting.detectable_difference` 를 4절 값으로 넣음(`run_pilot_1205.HELD_DETECTABLE`), 분석 코드 커밋 1절 | 고태민 |
 | 3. 4명 확인 → 이 파일 커밋 = 사전 등록 | 전원 |
 
 끝난 것

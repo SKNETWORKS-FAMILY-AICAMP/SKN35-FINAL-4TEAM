@@ -42,7 +42,7 @@ sys.path.insert(0, str(ROOT / "backend/src"))
 
 from slotagent.common import checks, contracts  # noqa: E402
 
-PACK = ROOT / "packs/it_ops/v0.3"   # held 40유형·150문항 (② 12/09). dev 30·122 는 v0.2 와 같음
+PACK = ROOT / "packs/it_ops/v0.3-grader020-review5"   # pack 7 (12/11 locked). held 40유형·150문항, 지시문·서버 파일은 v0.3 과 바이트 같음
 SPLITS = {"dev": (30, 122), "held": (40, 150)}   # (유형 수, 문항 수)
 STATE = Path(os.environ.get("PILOT_STATE", "pilot_state_1205.json")).resolve()
 SLOT = ("github", "read")
@@ -57,6 +57,8 @@ GATE_BUDGET_KRW = 10000   # 관문 90시행. 12/03 스모크 실측(시행당 �
 JUDGE_MODELS = ["gpt-4.1-mini", "gpt-4.1"]
 ENV_RETRIES = 1
 EXTRA_ENV_REASON = "llm_api_429"   # 전역 시드는 팀 확정 전이라 이 실험 사전 등록에만 넣음
+# 사전 등록 4절(조현주 계산, 예비 실험 S−A·held 40·반복 2 근사). 바꾸면 사전 등록 문서도 같이
+HELD_DETECTABLE = {"superiority_pp": 13.9, "noninferiority_pp": 8.9, "method": "approximate"}
 
 
 def read(path: Path):
@@ -386,6 +388,8 @@ def create(client, reg: dict, labels: list[str], *, tasks_per_type: str, reps: i
     if EXTRA_ENV_REASON not in reasons:
         reasons.append(EXTRA_ENV_REASON)
     prereg["max_env_retries"] = ENV_RETRIES
+    if split == "held":   # 사전 등록 4절 최소 판별 차이. 판정에는 안 들어가고 리포트에만 (prereg 계약 pilot_reporting)
+        prereg.setdefault("pilot_reporting", {})["detectable_difference"] = dict(HELD_DETECTABLE)
     out = call(client, "POST", "/api/experiments", {
         "agent_version_id": reg["agent_version_id"], "slot_id": reg["slot_id"], "pack_version_id": pv,
         "reps": reps, "budget_krw": budget_krw, "prereg": prereg, "plan": plan, "candidates": ids,

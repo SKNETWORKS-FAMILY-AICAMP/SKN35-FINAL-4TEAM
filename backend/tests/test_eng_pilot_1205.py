@@ -166,7 +166,8 @@ def test_model_gates_create_on_temp_db(pilot_db):
     with psycopg.connect(pilot_db, autocommit=True) as conn:
         labels, prereg, plan, reps = experiment(conn, exp)
         assert labels == ["A", "S"] and reps == 2 and len(plan["tasks"]) == 150
-        splits = conn.execute("SELECT DISTINCT t.split FROM sa_tasks k JOIN sa_templates t USING (template_id) "
+        assert prereg["pilot_reporting"]["detectable_difference"] == pilot.HELD_DETECTABLE   # 사전 등록 4절
+        splits =conn.execute("SELECT DISTINCT t.split FROM sa_tasks k JOIN sa_templates t USING (template_id) "
                               "WHERE k.task_id = ANY(%s)", ([t["task_id"] for t in plan["tasks"]],)).fetchall()
         assert splits == [("held",)]
         lock_and_enqueue(conn, exp)   # held 풀이가 생긴 뒤에는 다른 모델도 held 실험을 못 만듦
