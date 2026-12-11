@@ -14,8 +14,8 @@ from revise_pack_v03 import read, write
 from slotagent.packs.loader import pack_content_hash
 
 
-def build():
-    output = ROOT / "output/read_scope_handoff_1211"
+def build(output=None):
+    output = Path(output) if output is not None else ROOT / "output/read_scope_handoff_1211"
     output.mkdir(parents=True, exist_ok=True)
     baseline = read(ROOT / "output/read_scope_pack6_database.json")
     assert baseline["status"] == "matched" and baseline["pack_version_id"] == 6
@@ -76,7 +76,8 @@ def build():
     }
     write(output / "PACK6_DIFF.json", summary)
     shutil.copyfile(ROOT / "output/read_scope_pack6_database.json", output / "PACK6_DATABASE.json")
-    with zipfile.ZipFile(output / "it_ops_review4_registration.zip", "w", zipfile.ZIP_DEFLATED) as archive:
+    archive_name = f"it_ops_{report['pack_version'].rsplit('-', 1)[-1]}_registration.zip"
+    with zipfile.ZipFile(output / archive_name, "w", zipfile.ZIP_DEFLATED) as archive:
         for path in sorted(DESTINATION.rglob("*")):
             if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc":
                 archive.write(path, Path(DESTINATION.name) / path.relative_to(DESTINATION))
@@ -88,10 +89,11 @@ def build():
 새 content hash: {report['pack_content_hash']} (DB fingerprint와 별개)
 
 변경: RETRY_TRANSIENT_READ·RETRY_EXHAUSTED_READ 각 001~003, PAGINATED_ISSUES_COMPLETE 001~003, 총 9문항.
-기존 업무 기준 문장 뒤에 조회 상한·call_count가 해당 조회 도구 호출만 센다는 한 문장만 추가했습니다.
-RETRY는 query_issue_ids, 페이지 조회는 list_paged_issues이며 업무 자료 조회 등 다른 도구 호출은 제외합니다.
-최초 호출 포함 3회(RETRY)/4회(페이지 조회), 기대 답·조건·골든·공개 지침·서버·데이터는 그대로입니다.
-재시도·종료·페이지 처리 방법을 추가했던 review3 초안은 전달 대상에서 제외했습니다.
+조회 상한·call_count의 대상과 재시도·조회 중단 시점만 명확히 했습니다.
+RETRY는 해당 저장소의 query_issue_ids, 페이지 조회는 list_paged_issues이며 실패한 시도도 세고 다른 도구 호출은 제외합니다.
+RETRY는 상한 안에서 일시 오류만 재시도하고 성공·재시도 불가 오류에는 중단합니다. 페이지 조회는 다음 페이지가 없으면 중단합니다.
+최초 호출 포함 상한 3회(RETRY)/4회(페이지 조회), 나머지 263문항·기대 답·조건·골든·공개 지침·서버·데이터·S·P 구성은 그대로입니다.
+전달·등록·검토 기준은 review3 하나로 통일합니다.
 
 검증: 정식 골든 573/573, 현재 후속 회귀 45/45 일치.
 과거 grader020 추가 대조는 92건 중 76건 일치/16건 기존 불일치입니다.
@@ -99,8 +101,8 @@ RETRY는 query_issue_ids, 페이지 조회는 list_paged_issues이며 업무 자
 test_pack_unified의 버전 목록 고정을 없애고 단일 업무 팩 및 그룹 통합 검사를 유지했습니다.
 
 PACK6_DIFF.json: 변경 문항·변경 파일·불변 파일 SHA-256·73건 재기록 계획.
-등록용 ZIP: it_ops_review4_registration.zip (정답·held 포함, 등록 환경용).
-문구 전후 전문/검수 화면은 별도 내부 자료 output/independent_review_read_scope_1211/ 및
+등록용 ZIP: {archive_name} (정답·held 포함, 등록 환경용).
+문구 전후 전문/검수 화면은 별도 내부 자료 output/read_scope_review3_1211/ 및
 팩 reference/read_scope_review.json에 있습니다. 후보 입력으로 전달하지 않습니다.
 
 새 이름으로 등록 후 저장 골든을 재생하고 실제 pack_version_id/fingerprint를 알려주세요.
@@ -113,6 +115,7 @@ PACK6_DIFF.json: 변경 문항·변경 파일·불변 파일 SHA-256·73건 재�
               if p.is_file() and p.name != "SHA256.json"}
     write(output / "SHA256.json", hashes)
     print(json.dumps({"output": str(output), "changed_tasks": len(changes), "review_records": len(reviews)}))
+    return summary
 
 
 if __name__ == "__main__":

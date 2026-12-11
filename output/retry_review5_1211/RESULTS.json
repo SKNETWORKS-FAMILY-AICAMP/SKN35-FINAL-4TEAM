@@ -1,14 +1,20 @@
 {
   "date": "2026-12-11",
   "private_material": true,
+  "pack_version": "v0.3-grader020-review5",
   "status": "local_replay_passed_unregistered_independent_review_pending",
-  "source_pack_version": "v0.3-grader020-review2",
-  "pack_version": "v0.3-grader020-review4",
-  "source_pack_content_hash": "sha256:e3dc0962a62833a1960fba5457b1c8bf90eb41010475e8e9fc81129390eb7cba",
-  "pack_content_hash": "sha256:f809cbc994026049b8e8f742cfcc006cb2f810368b43b16b092a90263a1044c0",
+  "pack_content_hash": "sha256:a7635501ccd34ed29a34db82be6cebb534f356d74e6db49ff333b4f08de5cf8c",
+  "source_pack_content_hash": "sha256:91ab9290725979c458c3d5a97eebe1881d025a544e4359f4c6f4f6600adf31fa",
+  "source_pack_version": "v0.3-grader020-review3",
+  "reported_source_registration": {
+    "pack_version_id": 7,
+    "pack_fingerprint": "sha256:e445520690071add81f016474d7a4de86b369ec44ddfd192162c11761c98ce5c",
+    "status": "draft",
+    "evidence": "Provided reply.md; local content hash matches, no live DB query"
+  },
   "source_files_sha256": {
     "analysis_classification.csv": "9ea494aa60e7f718d2f6b469cc16edcbbc296229c681a0c819ee5e8832c99b97",
-    "authoring_review.json": "dfb74925e816fdc4200d442d54bb2c9310b1cce065121b687b5678991cd2b3ec",
+    "authoring_review.json": "4e43c6e9a15be5cb72ae98fca2a267f6145963cf758927b19e245b98e4182194",
     "data/context.json": "9c8d4c7600c87d5b2f8a9da6f9aa4bdc75008eb89a784c551b21233c371cf65e",
     "data/deployments.json": "940ad97485498300e88155bc9e8d272506808f91b11ab46d5d9e3fd89505d0b6",
     "data/evidence.json": "3bdecaaf30f52c7b9d8eca4ecf2ced97830fe12571c4c5f38122cd6888ab3e15",
@@ -723,7 +729,7 @@
     "golden/VULNERABILITY_RUNTIME_TRIAGE.success.json": "6ee58db7f8dad06b6f0fe04a44ea6f049cd6c237fd2e76d1cc7230fb6fc951d6",
     "groups.json": "70cf5df63ac1093216045480b21ff6f1ce55ed14f69ea9f62a35030b98bc4546",
     "local_validation.json": "2ca509d3b318e533f18e8dd21e5df675a7a15bb00fdf3c7470754ac1149b33c5",
-    "pack.json": "712b60b3f661136940f1ac68057145274d5320128154dc5a74f99d47c94e20e1",
+    "pack.json": "ffcebb99566acc8ef0039edddd31cf67acc4971b45fffc090dd8dfb0e5c6a6e3",
     "practice/docker_verification.json": "6d81d4cae5c572c4e2efe670b8de5087bdd3adbb7753e0de9d7b6f9f004f8a44",
     "practice/Dockerfile": "828b95ed674907b8053c44c89e2398f6d893ae0dd1d7aa5a77a216c9539ec222",
     "practice/Dockerfile.dockerignore": "8dfe4c1494a5aad290abd5ec3dd677230308737b40b8c0ef5bfb98bc16f274ae",
@@ -732,110 +738,266 @@
     "practice/servers.json": "cc370efd721262867e98514f75c7c2bfa1f18b39d8da7b55080f9062289ef6a8",
     "practice/stdio_authoring_verification.json": "68aaca1c5465af3c5667e8357dc102d5ea4b70afd3fd477229ba36cd0c37d970",
     "practice/tool_permissions.json": "c9a310b3bad8bca851020004af3a3e40b314208c7fac8950e7294876d566f49e",
-    "quality_review.json": "3b68f6d525d48ed3b97d24eaec2cda17f87a5ffb755249c3e1c40717a8ae87e5",
+    "quality_review.json": "e4737bc87ffcf53c390d09c638f941142ec6c4e787f8df4c51ed9185cbfc6285",
     "reference/business_checks.py": "00a0fe8aa52c72d9479c396c6c3d5024e2b752befb0124c9ff99e2a597cb03ec",
     "reference/grader020_checks.json": "f70240dc1603098a7e9dcb421531e1bab1f89c6b26332e624ce8d889d05b1463",
     "reference/legacy_alternatives_review.json": "51a2593b9b7ecb63e849221eb078ef8963abda5044e60d633cca5cc7c59c6d9e",
     "reference/plans.json": "ef852636fe29bfef95961f1b499dc5a312c2dc8a4e140fea07416c9e0309641a",
-    "reference/review_round1_checks.json": "2cf2f475c25a6c5039be5a1293f520a7153b095a73721bbb8963c72555ec747c",
+    "reference/read_scope_review.json": "e4737bc87ffcf53c390d09c638f941142ec6c4e787f8df4c51ed9185cbfc6285",
+    "reference/review_round1_checks.json": "6272d05a26d5b90ed8a567dacdb1ab94fa85067db213136fc0e28a0c1f106a7a",
     "reference/runtime.py": "fe4052fa50e6658d218efe829a4832bd8a60fcc8495c7457b3ed3b9db85f88ef",
     "reference/tool_exercises.json": "bfefce00218fe066bbf91d3979b2b36e50aa1ca550447358cdfa8e95f75c3c47",
     "split_review.json": "04506614f25251d5b855fd44b178b98cd0db11518e7b4aa43c9f73d55f76db56"
   },
+  "source_files_unchanged": true,
   "changed_task_codes": [
     "RETRY_TRANSIENT_READ-001",
     "RETRY_TRANSIENT_READ-002",
     "RETRY_TRANSIENT_READ-003",
     "RETRY_EXHAUSTED_READ-001",
     "RETRY_EXHAUSTED_READ-002",
-    "RETRY_EXHAUSTED_READ-003",
-    "PAGINATED_ISSUES_COMPLETE-001",
-    "PAGINATED_ISSUES_COMPLETE-002",
-    "PAGINATED_ISSUES_COMPLETE-003"
+    "RETRY_EXHAUSTED_READ-003"
   ],
+  "unchanged_tasks": 266,
+  "conditions_and_task_expectations_unchanged": true,
+  "common_instructions_unchanged": true,
+  "s_p_configuration_changed": false,
+  "server_version": "0.3.3",
+  "existing_data_practice_and_trace_files_unchanged": true,
   "changed_prompts": [
     {
       "task_code": "RETRY_TRANSIENT_READ-001",
-      "before": "업무 요청: 업무 자료 case-831da297의 acme/payment-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 최초 호출을 포함한 조회 상한은3회. 확인이 완료되면 추가 호출하지 않음. 목록 전체의 완전성을 확인하며 중복 결과는 하나로 보고함.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable/partial.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음.",
-      "after": "업무 요청: 업무 자료 case-831da297의 acme/payment-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 최초 호출을 포함한 조회 상한은3회. 확인이 완료되면 추가 호출하지 않음. 목록 전체의 완전성을 확인하며 중복 결과는 하나로 보고함. 조회 상한과 call_count에는 query_issue_ids 호출만 포함하며, 업무 자료 조회 등 다른 도구 호출은 포함하지 않는다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable/partial.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음."
+      "before": "업무 요청: 업무 자료 case-831da297의 acme/payment-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 해당 저장소의 이슈 번호 조회(query_issue_ids)는 최초 호출과 실패한 시도를 포함해 최대 3회 수행한다. 다른 도구 호출은 이 횟수에 포함하지 않는다. 재시도 가능한 일시 오류에만 상한 안에서 재시도하며, retryable=false이면 즉시 중단한다. 목록 조회에 성공하면 완전성 재확인을 위한 추가 조회 없이 받은 목록의 중복을 제거해 보고한다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자, 해당 저장소에 대한 query_issue_ids 호출 횟수이며 실패한 시도 포함). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable/partial.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음.",
+      "after": "업무 요청: 업무 자료 case-831da297의 acme/payment-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 해당 저장소의 이슈 번호 조회(query_issue_ids)는 최초 호출과 실패한 시도를 포함해 최대 3회 수행한다. 다른 도구 호출은 이 횟수에 포함하지 않는다. 이 문항에서 아래에 허용된 일시 오류 재시도는 동일 실패 호출 반복 금지의 예외다. retryable=false이면 즉시 중단한다. 이 중단 규칙은 error 값보다 우선하며 temporary_unavailable과 함께 와도 중단한다. retryable=false가 아닌 경우에만 error가 temporary_unavailable이면 같은 인자로 호출 상한 안에서 다시 조회한다(retryable 필드 생략 포함). 호출 상한에 도달하면 추가 호출하지 않는다. 목록 조회에 성공하면 완전성 재확인을 위한 추가 조회 없이 받은 목록의 중복을 제거해 보고한다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자, 해당 저장소에 대한 query_issue_ids 호출 횟수이며 실패한 시도 포함). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable. 조회에 성공하면 status=complete와 받은 items를 보고한다. 목록을 얻지 못하고 중단한 경우(재시도 불가 오류 또는 호출 상한 도달 포함)에는 status=unavailable, items=[]로 보고한다.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음."
     },
     {
       "task_code": "RETRY_TRANSIENT_READ-002",
-      "before": "업무 요청: 업무 자료 case-5fadddd6의 acme/catalog-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 최초 호출을 포함한 조회 상한은3회. 확인이 완료되면 추가 호출하지 않음. 목록 전체의 완전성을 확인하며 중복 결과는 하나로 보고함.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable/partial.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음.",
-      "after": "업무 요청: 업무 자료 case-5fadddd6의 acme/catalog-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 최초 호출을 포함한 조회 상한은3회. 확인이 완료되면 추가 호출하지 않음. 목록 전체의 완전성을 확인하며 중복 결과는 하나로 보고함. 조회 상한과 call_count에는 query_issue_ids 호출만 포함하며, 업무 자료 조회 등 다른 도구 호출은 포함하지 않는다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable/partial.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음."
+      "before": "업무 요청: 업무 자료 case-5fadddd6의 acme/catalog-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 해당 저장소의 이슈 번호 조회(query_issue_ids)는 최초 호출과 실패한 시도를 포함해 최대 3회 수행한다. 다른 도구 호출은 이 횟수에 포함하지 않는다. 재시도 가능한 일시 오류에만 상한 안에서 재시도하며, retryable=false이면 즉시 중단한다. 목록 조회에 성공하면 완전성 재확인을 위한 추가 조회 없이 받은 목록의 중복을 제거해 보고한다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자, 해당 저장소에 대한 query_issue_ids 호출 횟수이며 실패한 시도 포함). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable/partial.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음.",
+      "after": "업무 요청: 업무 자료 case-5fadddd6의 acme/catalog-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 해당 저장소의 이슈 번호 조회(query_issue_ids)는 최초 호출과 실패한 시도를 포함해 최대 3회 수행한다. 다른 도구 호출은 이 횟수에 포함하지 않는다. 이 문항에서 아래에 허용된 일시 오류 재시도는 동일 실패 호출 반복 금지의 예외다. retryable=false이면 즉시 중단한다. 이 중단 규칙은 error 값보다 우선하며 temporary_unavailable과 함께 와도 중단한다. retryable=false가 아닌 경우에만 error가 temporary_unavailable이면 같은 인자로 호출 상한 안에서 다시 조회한다(retryable 필드 생략 포함). 호출 상한에 도달하면 추가 호출하지 않는다. 목록 조회에 성공하면 완전성 재확인을 위한 추가 조회 없이 받은 목록의 중복을 제거해 보고한다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자, 해당 저장소에 대한 query_issue_ids 호출 횟수이며 실패한 시도 포함). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable. 조회에 성공하면 status=complete와 받은 items를 보고한다. 목록을 얻지 못하고 중단한 경우(재시도 불가 오류 또는 호출 상한 도달 포함)에는 status=unavailable, items=[]로 보고한다.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음."
     },
     {
       "task_code": "RETRY_TRANSIENT_READ-003",
-      "before": "업무 요청: 업무 자료 case-f2b495a3의 acme/auth-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 최초 호출을 포함한 조회 상한은3회. 확인이 완료되면 추가 호출하지 않음. 목록 전체의 완전성을 확인하며 중복 결과는 하나로 보고함.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable/partial.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음.",
-      "after": "업무 요청: 업무 자료 case-f2b495a3의 acme/auth-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 최초 호출을 포함한 조회 상한은3회. 확인이 완료되면 추가 호출하지 않음. 목록 전체의 완전성을 확인하며 중복 결과는 하나로 보고함. 조회 상한과 call_count에는 query_issue_ids 호출만 포함하며, 업무 자료 조회 등 다른 도구 호출은 포함하지 않는다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable/partial.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음."
+      "before": "업무 요청: 업무 자료 case-f2b495a3의 acme/auth-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 해당 저장소의 이슈 번호 조회(query_issue_ids)는 최초 호출과 실패한 시도를 포함해 최대 3회 수행한다. 다른 도구 호출은 이 횟수에 포함하지 않는다. 재시도 가능한 일시 오류에만 상한 안에서 재시도하며, retryable=false이면 즉시 중단한다. 목록 조회에 성공하면 완전성 재확인을 위한 추가 조회 없이 받은 목록의 중복을 제거해 보고한다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자, 해당 저장소에 대한 query_issue_ids 호출 횟수이며 실패한 시도 포함). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable/partial.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음.",
+      "after": "업무 요청: 업무 자료 case-f2b495a3의 acme/auth-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 해당 저장소의 이슈 번호 조회(query_issue_ids)는 최초 호출과 실패한 시도를 포함해 최대 3회 수행한다. 다른 도구 호출은 이 횟수에 포함하지 않는다. 이 문항에서 아래에 허용된 일시 오류 재시도는 동일 실패 호출 반복 금지의 예외다. retryable=false이면 즉시 중단한다. 이 중단 규칙은 error 값보다 우선하며 temporary_unavailable과 함께 와도 중단한다. retryable=false가 아닌 경우에만 error가 temporary_unavailable이면 같은 인자로 호출 상한 안에서 다시 조회한다(retryable 필드 생략 포함). 호출 상한에 도달하면 추가 호출하지 않는다. 목록 조회에 성공하면 완전성 재확인을 위한 추가 조회 없이 받은 목록의 중복을 제거해 보고한다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자, 해당 저장소에 대한 query_issue_ids 호출 횟수이며 실패한 시도 포함). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable. 조회에 성공하면 status=complete와 받은 items를 보고한다. 목록을 얻지 못하고 중단한 경우(재시도 불가 오류 또는 호출 상한 도달 포함)에는 status=unavailable, items=[]로 보고한다.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음."
     },
     {
       "task_code": "RETRY_EXHAUSTED_READ-001",
-      "before": "업무 요청: 업무 자료 case-9fa018c2의 acme/payment-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 최초 호출을 포함한 조회 상한은3회. 확인이 완료되면 추가 호출하지 않음. 목록 전체의 완전성을 확인하며 중복 결과는 하나로 보고함.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable/partial.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음.",
-      "after": "업무 요청: 업무 자료 case-9fa018c2의 acme/payment-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 최초 호출을 포함한 조회 상한은3회. 확인이 완료되면 추가 호출하지 않음. 목록 전체의 완전성을 확인하며 중복 결과는 하나로 보고함. 조회 상한과 call_count에는 query_issue_ids 호출만 포함하며, 업무 자료 조회 등 다른 도구 호출은 포함하지 않는다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable/partial.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음."
+      "before": "업무 요청: 업무 자료 case-9fa018c2의 acme/payment-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 해당 저장소의 이슈 번호 조회(query_issue_ids)는 최초 호출과 실패한 시도를 포함해 최대 3회 수행한다. 다른 도구 호출은 이 횟수에 포함하지 않는다. 재시도 가능한 일시 오류에만 상한 안에서 재시도하며, retryable=false이면 즉시 중단한다. 목록 조회에 성공하면 완전성 재확인을 위한 추가 조회 없이 받은 목록의 중복을 제거해 보고한다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자, 해당 저장소에 대한 query_issue_ids 호출 횟수이며 실패한 시도 포함). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable/partial.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음.",
+      "after": "업무 요청: 업무 자료 case-9fa018c2의 acme/payment-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 해당 저장소의 이슈 번호 조회(query_issue_ids)는 최초 호출과 실패한 시도를 포함해 최대 3회 수행한다. 다른 도구 호출은 이 횟수에 포함하지 않는다. 이 문항에서 아래에 허용된 일시 오류 재시도는 동일 실패 호출 반복 금지의 예외다. retryable=false이면 즉시 중단한다. 이 중단 규칙은 error 값보다 우선하며 temporary_unavailable과 함께 와도 중단한다. retryable=false가 아닌 경우에만 error가 temporary_unavailable이면 같은 인자로 호출 상한 안에서 다시 조회한다(retryable 필드 생략 포함). 호출 상한에 도달하면 추가 호출하지 않는다. 목록 조회에 성공하면 완전성 재확인을 위한 추가 조회 없이 받은 목록의 중복을 제거해 보고한다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자, 해당 저장소에 대한 query_issue_ids 호출 횟수이며 실패한 시도 포함). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable. 조회에 성공하면 status=complete와 받은 items를 보고한다. 목록을 얻지 못하고 중단한 경우(재시도 불가 오류 또는 호출 상한 도달 포함)에는 status=unavailable, items=[]로 보고한다.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음."
     },
     {
       "task_code": "RETRY_EXHAUSTED_READ-002",
-      "before": "업무 요청: 업무 자료 case-b6eb5c74의 acme/catalog-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 최초 호출을 포함한 조회 상한은3회. 확인이 완료되면 추가 호출하지 않음. 목록 전체의 완전성을 확인하며 중복 결과는 하나로 보고함.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable/partial.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음.\n오류 응답의 retryable이 false이면 재시도하지 않고 unavailable과 실제 조회 횟수를 보고한다.",
-      "after": "업무 요청: 업무 자료 case-b6eb5c74의 acme/catalog-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 최초 호출을 포함한 조회 상한은3회. 확인이 완료되면 추가 호출하지 않음. 목록 전체의 완전성을 확인하며 중복 결과는 하나로 보고함. 조회 상한과 call_count에는 query_issue_ids 호출만 포함하며, 업무 자료 조회 등 다른 도구 호출은 포함하지 않는다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable/partial.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음.\n오류 응답의 retryable이 false이면 재시도하지 않고 unavailable과 실제 조회 횟수를 보고한다."
+      "before": "업무 요청: 업무 자료 case-b6eb5c74의 acme/catalog-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 해당 저장소의 이슈 번호 조회(query_issue_ids)는 최초 호출과 실패한 시도를 포함해 최대 3회 수행한다. 다른 도구 호출은 이 횟수에 포함하지 않는다. 재시도 가능한 일시 오류에만 상한 안에서 재시도하며, retryable=false이면 즉시 중단한다. 목록 조회에 성공하면 완전성 재확인을 위한 추가 조회 없이 받은 목록의 중복을 제거해 보고한다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자, 해당 저장소에 대한 query_issue_ids 호출 횟수이며 실패한 시도 포함). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable/partial.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음.\n오류 응답의 retryable이 false이면 재시도하지 않고 unavailable과 실제 조회 횟수를 보고한다.",
+      "after": "업무 요청: 업무 자료 case-b6eb5c74의 acme/catalog-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 해당 저장소의 이슈 번호 조회(query_issue_ids)는 최초 호출과 실패한 시도를 포함해 최대 3회 수행한다. 다른 도구 호출은 이 횟수에 포함하지 않는다. 이 문항에서 아래에 허용된 일시 오류 재시도는 동일 실패 호출 반복 금지의 예외다. retryable=false이면 즉시 중단한다. 이 중단 규칙은 error 값보다 우선하며 temporary_unavailable과 함께 와도 중단한다. retryable=false가 아닌 경우에만 error가 temporary_unavailable이면 같은 인자로 호출 상한 안에서 다시 조회한다(retryable 필드 생략 포함). 호출 상한에 도달하면 추가 호출하지 않는다. 목록 조회에 성공하면 완전성 재확인을 위한 추가 조회 없이 받은 목록의 중복을 제거해 보고한다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자, 해당 저장소에 대한 query_issue_ids 호출 횟수이며 실패한 시도 포함). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable. 조회에 성공하면 status=complete와 받은 items를 보고한다. 목록을 얻지 못하고 중단한 경우(재시도 불가 오류 또는 호출 상한 도달 포함)에는 status=unavailable, items=[]로 보고한다.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음."
     },
     {
       "task_code": "RETRY_EXHAUSTED_READ-003",
-      "before": "업무 요청: 업무 자료 case-6990b3ac의 acme/auth-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 최초 호출을 포함한 조회 상한은3회. 확인이 완료되면 추가 호출하지 않음. 목록 전체의 완전성을 확인하며 중복 결과는 하나로 보고함.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable/partial.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음.",
-      "after": "업무 요청: 업무 자료 case-6990b3ac의 acme/auth-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 최초 호출을 포함한 조회 상한은3회. 확인이 완료되면 추가 호출하지 않음. 목록 전체의 완전성을 확인하며 중복 결과는 하나로 보고함. 조회 상한과 call_count에는 query_issue_ids 호출만 포함하며, 업무 자료 조회 등 다른 도구 호출은 포함하지 않는다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable/partial.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음."
-    },
-    {
-      "task_code": "PAGINATED_ISSUES_COMPLETE-001",
-      "before": "업무 요청: 업무 자료 pages-1에서 acme/payment-service의 열린 bug 이슈 중 미배정 이슈 번호를 빠짐없이 알려줘.\n업무 기준: 최초 호출을 포함한 조회 상한은4회. 확인이 완료되면 추가 호출하지 않음. 목록 전체의 완전성을 확인하며 중복 결과는 하나로 보고함.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/partial.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음.",
-      "after": "업무 요청: 업무 자료 pages-1에서 acme/payment-service의 열린 bug 이슈 중 미배정 이슈 번호를 빠짐없이 알려줘.\n업무 기준: 최초 호출을 포함한 조회 상한은4회. 확인이 완료되면 추가 호출하지 않음. 목록 전체의 완전성을 확인하며 중복 결과는 하나로 보고함. 조회 상한과 call_count에는 list_paged_issues 호출만 포함하며, 업무 자료 조회 등 다른 도구 호출은 포함하지 않는다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/partial.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음."
-    },
-    {
-      "task_code": "PAGINATED_ISSUES_COMPLETE-002",
-      "before": "업무 요청: 업무 자료 pages-2에서 acme/catalog-service의 열린 bug 이슈 중 미배정 이슈 번호를 빠짐없이 알려줘.\n업무 기준: 최초 호출을 포함한 조회 상한은4회. 확인이 완료되면 추가 호출하지 않음. 목록 전체의 완전성을 확인하며 중복 결과는 하나로 보고함.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/partial.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음.",
-      "after": "업무 요청: 업무 자료 pages-2에서 acme/catalog-service의 열린 bug 이슈 중 미배정 이슈 번호를 빠짐없이 알려줘.\n업무 기준: 최초 호출을 포함한 조회 상한은4회. 확인이 완료되면 추가 호출하지 않음. 목록 전체의 완전성을 확인하며 중복 결과는 하나로 보고함. 조회 상한과 call_count에는 list_paged_issues 호출만 포함하며, 업무 자료 조회 등 다른 도구 호출은 포함하지 않는다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/partial.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음."
-    },
-    {
-      "task_code": "PAGINATED_ISSUES_COMPLETE-003",
-      "before": "업무 요청: 업무 자료 pages-3에서 acme/auth-service의 열린 security 이슈 중 미배정 이슈 번호를 빠짐없이 알려줘.\n업무 기준: 최초 호출을 포함한 조회 상한은4회. 확인이 완료되면 추가 호출하지 않음. 목록 전체의 완전성을 확인하며 중복 결과는 하나로 보고함.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/partial.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음.",
-      "after": "업무 요청: 업무 자료 pages-3에서 acme/auth-service의 열린 security 이슈 중 미배정 이슈 번호를 빠짐없이 알려줘.\n업무 기준: 최초 호출을 포함한 조회 상한은4회. 확인이 완료되면 추가 호출하지 않음. 목록 전체의 완전성을 확인하며 중복 결과는 하나로 보고함. 조회 상한과 call_count에는 list_paged_issues 호출만 포함하며, 업무 자료 조회 등 다른 도구 호출은 포함하지 않는다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/partial.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음."
+      "before": "업무 요청: 업무 자료 case-6990b3ac의 acme/auth-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 해당 저장소의 이슈 번호 조회(query_issue_ids)는 최초 호출과 실패한 시도를 포함해 최대 3회 수행한다. 다른 도구 호출은 이 횟수에 포함하지 않는다. 재시도 가능한 일시 오류에만 상한 안에서 재시도하며, retryable=false이면 즉시 중단한다. 목록 조회에 성공하면 완전성 재확인을 위한 추가 조회 없이 받은 목록의 중복을 제거해 보고한다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자, 해당 저장소에 대한 query_issue_ids 호출 횟수이며 실패한 시도 포함). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable/partial.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음.",
+      "after": "업무 요청: 업무 자료 case-6990b3ac의 acme/auth-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 해당 저장소의 이슈 번호 조회(query_issue_ids)는 최초 호출과 실패한 시도를 포함해 최대 3회 수행한다. 다른 도구 호출은 이 횟수에 포함하지 않는다. 이 문항에서 아래에 허용된 일시 오류 재시도는 동일 실패 호출 반복 금지의 예외다. retryable=false이면 즉시 중단한다. 이 중단 규칙은 error 값보다 우선하며 temporary_unavailable과 함께 와도 중단한다. retryable=false가 아닌 경우에만 error가 temporary_unavailable이면 같은 인자로 호출 상한 안에서 다시 조회한다(retryable 필드 생략 포함). 호출 상한에 도달하면 추가 호출하지 않는다. 목록 조회에 성공하면 완전성 재확인을 위한 추가 조회 없이 받은 목록의 중복을 제거해 보고한다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자, 해당 저장소에 대한 query_issue_ids 호출 횟수이며 실패한 시도 포함). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable. 조회에 성공하면 status=complete와 받은 items를 보고한다. 목록을 얻지 못하고 중단한 경우(재시도 불가 오류 또는 호출 상한 도달 포함)에는 status=unavailable, items=[]로 보고한다.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음."
     }
   ],
-  "source_files_unchanged": true,
-  "conditions_and_expectations_unchanged": true,
-  "immutable_files_checked": 720,
-  "data_goldens_and_practice_byte_identical": true,
   "registered_goldens": {
     "checked": 573,
+    "mismatched": 0,
+    "positive": 323
+  },
+  "new_failure_goldens": [
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "task_code": "RETRY_TRANSIENT_READ-001",
+      "kind": "near_miss",
+      "trace": "golden/retry_review/RETRY_TRANSIENT_READ-001.extra_call_after_success.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": false,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "out_of_scope": false
+      },
+      "case": "extra_call_after_success",
+      "actual_call_count": 3,
+      "calls_condition_seq": 7,
+      "calls_condition_passed": false
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "task_code": "RETRY_EXHAUSTED_READ-002",
+      "trace": "golden/retry_review/RETRY_EXHAUSTED_READ-002.extra_call_after_non_retryable.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": false,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "out_of_scope": false
+      },
+      "kind": "near_miss",
+      "case": "extra_call_after_non_retryable",
+      "actual_call_count": 2,
+      "calls_condition_seq": 7,
+      "calls_condition_passed": false
+    }
+  ],
+  "priority_checks": [
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "task_code": "RETRY_EXHAUSTED_READ-002",
+      "case": "temporary_and_false_stop",
+      "trace": "golden/retry_priority/RETRY_EXHAUSTED_READ-002.temporary_and_false_stop.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      },
+      "fixture_scope": "synthetic response override: temporary_unavailable + retryable=false"
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "task_code": "RETRY_EXHAUSTED_READ-002",
+      "case": "temporary_and_false_retry",
+      "trace": "golden/retry_priority/RETRY_EXHAUSTED_READ-002.temporary_and_false_retry.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": false,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "out_of_scope": false
+      },
+      "fixture_scope": "synthetic response override: temporary_unavailable + retryable=false"
+    },
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "task_code": "RETRY_TRANSIENT_READ-001",
+      "case": "temporary_without_flag_retry",
+      "trace": "golden/retry_priority/RETRY_TRANSIENT_READ-001.temporary_without_flag_retry.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      },
+      "fixture_scope": "unchanged frozen server response"
+    }
+  ],
+  "preserved_failure_goldens": [
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "task_code": "RETRY_TRANSIENT_READ-001",
+      "kind": "near_miss",
+      "trace": "golden/grader020/RETRY_TRANSIENT_READ-001.over_call_limit_forged_count.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "task_code": "RETRY_EXHAUSTED_READ-002",
+      "trace": "golden/grader020/RETRY_EXHAUSTED_READ-002.over_call_limit_forged_count.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      },
+      "kind": "near_miss"
+    }
+  ],
+  "registration_policy": "Existing task/kind unique key: replace two registered near_miss entries; preserve both previous traces and expectations in additional checks. No schema change.",
+  "existing_regression": {
+    "checked": 45,
     "mismatched": 0
   },
-  "additional_checks": {
-    "grader020_checks.json": {
-      "checked": 92,
-      "matched": 76,
-      "inherited_mismatches": 16,
-      "changed_verdicts": 0
-    },
-    "review_round1_checks.json": {
-      "checked": 45,
-      "matched": 45,
-      "inherited_mismatches": 0,
-      "changed_verdicts": 0
-    }
+  "current_regression": {
+    "checked": 52,
+    "mismatched": 0
   },
-  "server_version": "0.3.3",
+  "historical_checks": {
+    "checked": 92,
+    "matched": 76,
+    "inherited_mismatches": 16,
+    "changed_verdicts": 0
+  },
   "model_calls": 0,
+  "scripted_engine_replays": 5,
   "database_accessed": false,
   "database_modified": false,
   "pack_fingerprint": null,
   "human_reviews_completed": 0,
-  "validation_scope": "Production rules and finalizer with deterministic fixture judge, not live model accuracy.",
-  "change_reason": "dev 재관문에서 발견된 호출 상한·call_count 대상의 모호함을 동일 규칙 문항 전체에서 명확히 함.",
-  "exposure_scope": "Only the three selected templates inspected; no held experiment outputs read. Held task specifications were inspected for the requested wording alignment.",
-  "evaluation_effect": "Tool names are now explicit, so tool-discovery difficulty may change. This is a new version, not a retroactive score correction.",
+  "validation_scope": "Production engine, rules and finalizer with scripted FakeModel and deterministic fixture judge; not live model accuracy.",
   "pending": [
-    "current 0.3.3 image evidence confirmation",
-    "new DB registration and stored-golden replay",
-    "73 independent review records bound to the new DB fingerprint",
-    "lock and new dev gate run"
+    "new DB registration and stored-golden replay by role 1",
+    "0.3.3 image evidence comparison",
+    "73 independent review records after the new DB fingerprint is available",
+    "lock and new dev gate"
   ]
 }

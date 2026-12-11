@@ -1,16 +1,22 @@
 # 평가팩 안내 (② 담당)
 
-## 12/11 요청 범위로 정리한 전달본 — v0.3-grader020-review4
+## 12/11 RETRY 검수 후속 반영 — v0.3-grader020-review5
 
-[새 팩](it_ops/v0.3-grader020-review4/pack.json)은 DB pack 6(`v0.3-grader020-review2`)과 일치하는 원본을 기준으로 만들었다. RETRY 6문항과 페이지 조회 3문항의 기존 업무 기준 뒤에 “조회 상한과 call_count에는 해당 조회 도구 호출만 포함하며 업무 자료 조회 등 다른 도구 호출은 제외한다”는 한 문장만 추가했다. RETRY는 `query_issue_ids`, 페이지 조회는 `list_paged_issues`다. 최초 호출 포함 상한 3회/4회, 기대 답·조건·골든·데이터·연습 서버는 동일하다. review3의 추가 재시도·종료·페이지 처리 설명은 반영하지 않았다. review3는 이전 초안으로 보존한다.
+최신 전달·등록 후보는 [review5](it_ops/v0.3-grader020-review5/pack.json)다. 태민님 회신에 보고된 DB pack 7의 review3 content hash와 로컬 원본이 일치함을 확인한 뒤 별도 버전으로 복사했다. 등록된 review3·기존 DB·과거 실험 결과는 수정하지 않는다. RETRY 6문항에서 `retryable=false` 중단 규칙을 최우선으로 명시했다. `temporary_unavailable`과 함께 와도 중단하며, false가 아닌 일시 오류에만 같은 인자로 상한 안에서 재시도한다(retryable 생략 포함). 허용된 일시 오류 재시도는 동일 실패 호출 반복 금지의 예외라고 문항에 명시했다. 성공은 complete, 목록을 얻지 못하고 중단하면 unavailable과 `items: []`를 보고하도록 통일했다. 기존 RETRY 골든에 partial 경로가 없음을 확인하고 해당 안내를 제거했다.
 
-[태민님 전달 문구](../output/read_scope_handoff_1211/TAEMIN_MESSAGE.txt), [pack 6 대비 차이·불변 파일 해시·73건 재기록 계획](../output/read_scope_handoff_1211/PACK6_DIFF.json), [등록용 ZIP](../output/read_scope_handoff_1211/it_ops_review4_registration.zip)을 준비했다. DB 원본은 읽기 전용 대조로 문항·조건·유형·스냅샷·골든·전제 모두 일치했다. 새 팩은 미등록이며 기존 pack 6은 변경하지 않았다. 정식 골든 573건과 현재 회귀 45건은 모두 일치하고, 과거 추가 검사 92건의 기존 불일치 16건은 변경 전후 동일하다.
+성공 후 추가 호출·정확한 call_count=3과 재시도 불가 오류 후 추가 호출·정확한 call_count=2의 실패 골든을 실제 엔진과 FakeModel로 재생했다. 두 건 모두 기존 `calls` min=max 조건에서 실패한다. 한 문항·종류당 하나의 등록만 허용하는 현행 계약에 맞춰 정식 near_miss 2건을 새 사례로 교체하고 기존 2건은 파일·기대값을 유지한 추가 회귀로 보존했다. [변경·재생 기록](it_ops/v0.3-grader020-review5/reference/retry_review.json)에 사유와 비교 결과가 있다. 정식 골든은 573건(성공 323), 현재 추가 회귀는 기존 45건·새/보존 대조 4건·우선순위 검사 3건을 합친 52건이다. 우선순위 검사에는 temporary_unavailable + retryable=false의 정상 중단·잘못된 재호출과 retryable 생략 일시 오류의 정상 재시도를 포함한다. 충돌 조합은 명시적으로 표시한 합성 응답 검사이며 동결 서버 데이터의 실제 실행 경로와 구분한다. 과거 92건 중 기존 불일치 16건은 그대로이며 기대값을 고쳐 통과시키지 않았다.
 
-[내부 검수 화면](../output/independent_review_read_scope_1211/review.html)과 [문구 전후 기록](it_ops/v0.3-grader020-review4/reference/read_scope_review.json)은 정답·held를 포함한다. 새 등록·저장본 재생 후 실제 fingerprint로 73건을 다시 기록한다. prompt_leak은 변경 9문항을 검토하고 나머지 72건은 차이 목록과 기존 검수 근거를 확인해 기록한다. 현재 모든 검수는 pending이며 자동 승인을 생성하지 않았다. 생성기는 `scripts/build_read_scope_revision.py`, 전달 묶음 생성기는 `scripts/prepare_read_scope_handoff.py`다.
+나머지 266문항·채점 조건·문항 기대값·공통 `practice/instructions.txt`·S·P 구성·서버/데이터·기존 trace 파일은 그대로다. 서버는 0.3.3을 유지한다. 보존·실패 판정·등록 ZIP·검토 화면 테스트 5개, 대상 Ruff 및 전체 문항 목록 최신성 검사를 통과했다. 생성: `.venv/Scripts/python.exe scripts/build_retry_review_revision.py`. 기존 출력은 덮어쓰지 않는다. 검토 화면: `.venv/Scripts/python.exe scripts/prepare_pack_v03_review.py --pack packs/it_ops/v0.3-grader020-review5 --output output/retry_review5_1211`. 전달 묶음: `.venv/Scripts/python.exe -c "import sys; sys.path.insert(0,'scripts'); from build_retry_review_revision import handoff; handoff()"`.
+
+[태민님 전달 문구](../output/retry_review5_1211/TAEMIN_MESSAGE.txt), [등록용 ZIP](../output/retry_review5_1211/it_ops_review5_registration.zip), [검토 화면](../output/retry_review5_1211/review.html)은 review5 기준이다. ①의 새 팩 등록·저장본 재생·0.3.3 이미지 대조 후 새 fingerprint를 받아 73건 독립 검수를 시작한다. pack 7 기준 승인이나 자동 승인은 생성하지 않는다. DB 등록 상태·이미지 대조 결과는 회신에 보고된 것으로 이번 생성기에서 DB 접속·이미지 실행·실제 모델 호출은 하지 않았다.
+
+review5의 DB 미등록을 읽기 전용으로 확인한 뒤 같은 미등록 버전에서 우선순위를 보완했다. 이전 review5 ZIP은 새 content hash의 전달본으로 교체하며 DB 등록 전 SHA256.json과 대조한다. 공통 instructions의 SHA-256과 S·P 구성은 그대로다. 실제 모델의 예외 해석 성능은 별도 재관문에서 확인한다.
 
 ## 12/11 조회 횟수 안내 수정 후보 — v0.3-grader020-review3
 
-[새 팩](it_ops/v0.3-grader020-review3/pack.json)은 `v0.3-grader020-review2`를 복사한 미등록 후보다. RETRY 두 유형 6문항은 해당 저장소의 `query_issue_ids` 호출만 상한·`call_count`에 포함하고 실패 시도도 센다고 명시했다. 다른 도구 호출은 제외하며 재시도 불가 오류에는 즉시 중단하고, 성공 뒤 완전성 확인을 위한 추가 조회는 하지 않는다. 페이지 조회 유형 3문항은 `list_paged_issues`만 세고 `next_cursor`가 있는 동안 페이지를 이어 읽되 종료 뒤 추가 호출하지 않도록 구분했다. 도구명을 공개하므로 도구 선택 난이도는 달라질 수 있으며 이전 실험 점수에 소급 적용하지 않는다.
+review3는 이번 RETRY 보완의 기준 원본이다. 아래 [이전 전달 문구](../output/read_scope_handoff_1211/TAEMIN_MESSAGE.txt), [이전 등록용 ZIP](../output/read_scope_handoff_1211/it_ops_review3_registration.zip), [pack 6 대비 차이](../output/read_scope_handoff_1211/PACK6_DIFF.json)는 당시 기록으로 보존한다. 최신 전달 후보는 위 review5다.
+
+[이전 팩](it_ops/v0.3-grader020-review3/pack.json)은 `v0.3-grader020-review2`를 복사해 만들었으며 태민님 회신에 따르면 pack 7(draft)로 등록됐다. RETRY 두 유형 6문항은 해당 저장소의 `query_issue_ids` 호출만 상한·`call_count`에 포함하고 실패 시도도 센다고 명시했다. 다른 도구 호출은 제외하며 재시도 불가 오류에는 즉시 중단하고, 성공 뒤 완전성 확인을 위한 추가 조회는 하지 않는다. 페이지 조회 유형 3문항은 `list_paged_issues`만 세고 `next_cursor`가 있는 동안 페이지를 이어 읽되 종료 뒤 추가 호출하지 않도록 구분했다. 도구명을 공개하므로 도구 선택 난이도는 달라질 수 있으며 이전 실험 점수에 소급 적용하지 않는다.
 
 최종 수정 범위는 조회 횟수에 포함할 대상과 중단 시점의 명확화에 한정한다. 페이지 조회에 새 partial 응답 지침이나 다음 페이지 인자 선택 절차를 추가하지 않으며, 나머지 263문항·채점 조건·기대값·S·P 구성은 그대로 둔다.
 

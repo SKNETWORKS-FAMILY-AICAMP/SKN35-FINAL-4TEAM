@@ -3,7 +3,7 @@
   "pack_version": {
     "domain_code": "it_ops",
     "pack_code": "it_ops",
-    "version": "v0.3-grader020-review4",
+    "version": "v0.3-grader020-review5",
     "premises": {
       "timezone": "Asia/Seoul",
       "statements": [
@@ -4880,17 +4880,15 @@
     "single": 7,
     "composite": 3
   },
-  "pack_content_hash": "sha256:f809cbc994026049b8e8f742cfcc006cb2f810368b43b16b092a90263a1044c0",
-  "status": "local_rule_verified_independent_review_pending",
+  "pack_content_hash": "sha256:a7635501ccd34ed29a34db82be6cebb534f356d74e6db49ff333b4f08de5cf8c",
+  "status": "local_replay_passed_unregistered_independent_review_pending",
   "model_calls": 0,
   "db_writes": 0,
   "pending": [
-    "independent human semantic review",
-    "exposure audit",
-    "judge policy approval for explicit decline/unresolved outcomes",
-    "new DB registration and fingerprint-bound checks",
-    "role3 weighting/repetitions",
-    "Team review of args_contain_tokens and migration 0012; new pack version registration, no reuse of old fingerprint"
+    "new DB registration and stored-golden replay by role 1",
+    "0.3.3 image evidence comparison",
+    "73 independent review records after the new DB fingerprint is available",
+    "lock and new dev gate"
   ],
   "privacy": "Metadata only. Full pack, authoring source, tasks, answers and goldens are team-versioned like existing packs; exclude held from engine experiments and candidate tuning before the final experiment.",
   "local_stdio": {

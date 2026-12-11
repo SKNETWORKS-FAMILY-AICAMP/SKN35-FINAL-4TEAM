@@ -1,26 +1,25 @@
 {
   "date": "2026-12-11",
-  "pack_version": "v0.3-grader020-review4",
+  "pack_version": "v0.3-grader020-review3",
+  "pack_content_hash": "sha256:91ab9290725979c458c3d5a97eebe1881d025a544e4359f4c6f4f6600adf31fa",
   "pytest": {
-    "command": "backend/.venv/Scripts/python.exe -m pytest tests/test_pack_unified.py tests/test_read_scope_revision.py --basetemp ../tmp/readscope-tests-1211 -q",
-    "cwd": "backend",
+    "command": ".venv/Scripts/python.exe -m pytest backend/tests/test_read_scope_handoff.py backend/tests/test_pack_unified.py --basetemp=tmp/review3_only_tests_1211 --junitxml=tmp/review3_only_tests_1211_results.xml -q",
     "exit_code": 0,
-    "tests": 9
+    "tests": 6
   },
   "ruff": {
     "files": [
-      "scripts/build_read_scope_revision.py",
       "scripts/prepare_read_scope_handoff.py",
-      "backend/tests/test_read_scope_revision.py",
-      "backend/tests/test_pack_unified.py"
+      "backend/tests/test_read_scope_handoff.py"
     ],
     "exit_code": 0
   },
   "catalog_check": {
-    "command": "backend/.venv/Scripts/python.exe scripts/update_pack_catalog.py --check",
+    "command": ".venv/Scripts/python.exe scripts/update_pack_catalog.py --check",
     "exit_code": 0
   },
   "registration_archive": {
+    "file": "it_ops_review3_registration.zip",
     "verified_files": 735,
     "all_bytes_match_new_pack": true
   },
@@ -28,23 +27,26 @@
     "checked": 573,
     "mismatched": 0
   },
-  "current_regression": {
-    "checked": 45,
-    "mismatched": 0
+  "additional_checks": {
+    "grader020_checks.json": {
+      "checked": 92,
+      "matched": 76,
+      "inherited_mismatches": 16,
+      "changed_verdicts": 0
+    },
+    "review_round1_checks.json": {
+      "checked": 45,
+      "matched": 45,
+      "inherited_mismatches": 0,
+      "changed_verdicts": 0
+    }
   },
-  "historical_checks": {
-    "checked": 92,
-    "matched": 76,
-    "inherited_mismatches": 16,
-    "changed_verdicts": 0
-  },
-  "baseline_database": {
-    "pack_version_id": 6,
-    "read_only": true,
-    "matched": true
-  },
+  "replay_evidence": "packs/it_ops/v0.3-grader020-review3/reference/read_scope_review.json",
+  "replay_scope": "Previously verified pack remains byte-identical; this cleanup verifies packaging and references without changing task content.",
+  "database_usage_check": "USAGE_CHECK.json",
   "new_database_registration": false,
   "live_model_calls": 0,
   "human_approval_records_written": 0,
-  "scope": "Deterministic rule/finalizer replay; not live model or independent human validation."
+  "protected_pack_hashes_unchanged": true,
+  "scope": "One active handoff version: review3. No DB or past experiment changes."
 }
