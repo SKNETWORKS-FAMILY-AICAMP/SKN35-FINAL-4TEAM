@@ -22,7 +22,7 @@
 
 ### 2026-12-11 RETRY 검수 후속 전달본
 
-- **최신 전달 후보:** `v0.3-grader020-review5`. [태민님 전달 문구](../../output/retry_review5_1211/TAEMIN_MESSAGE.txt), [등록용 ZIP](../../output/retry_review5_1211/it_ops_review5_registration.zip), [검토 화면](../../output/retry_review5_1211/review.html), [변경·재생 기록](../../packs/it_ops/v0.3-grader020-review5/reference/retry_review.json). RETRY 6문항의 일시 오류 재시도와 결과 상태를 명확히 하고 partial 안내를 제거했다. 정확한 call_count를 보고한 불필요 재호출 실패 골든 2건을 등록하고 이전 2건은 추가 회귀로 보존했다. 정식 골든 573건·현재 추가 회귀 49건 일치. 나머지 266문항·채점 조건·문항 기대값·공통 instructions·S·P·서버 데이터는 유지한다. review3는 pack 7로 등록된 기준 원본으로 보존한다(태민님 회신). 73건 독립 검수는 새 버전 등록 후 새 fingerprint를 받은 뒤 시작한다.
+- **최신 전달 후보:** `v0.3-grader020-review5`. [태민님 전달 문구](../../output/retry_review5_1211/TAEMIN_MESSAGE.txt), [등록용 ZIP](../../output/retry_review5_1211/it_ops_review5_registration.zip), [검토 화면](../../output/retry_review5_1211/review.html), [변경·재생 기록](../../packs/it_ops/v0.3-grader020-review5/reference/retry_review.json). RETRY 6문항의 일시 오류 재시도·결과 상태와 retryable=false의 최우선 중단을 명확히 하고 partial 안내를 제거했다. 허용된 일시 오류 재시도를 반복 금지의 예외로 명시했다. 정확한 call_count를 보고한 불필요 재호출 실패 골든 2건을 등록하고 이전 2건은 추가 회귀로 보존했다. 정식 골든 573건·현재 추가 회귀 52건 일치(충돌 플래그 합성 검사와 기존 서버 대조 포함). 나머지 266문항·채점 조건·문항 기대값·공통 instructions·S·P·서버 데이터는 유지한다. review3는 pack 7로 등록된 기준 원본으로 보존한다(태민님 회신). 73건 독립 검수는 새 버전 등록 후 새 fingerprint를 받은 뒤 시작한다.
 
 ### 2026-12-10 현재 파일 기준 독립 검수
 

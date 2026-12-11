@@ -33,8 +33,11 @@ def test_only_six_prompts_change_and_common_instructions_and_grading_are_frozen(
     for before, after in zip(old["tasks"], new["tasks"], strict=True):
         if after["template"] in revision.RETRIES:
             assert "temporary_unavailable" in after["prompt"]
-            assert "같은 인자로" in after["prompt"] and "retryable 필드 유무와 관계없이" in after["prompt"]
+            assert "같은 인자로" in after["prompt"] and "동일 실패 호출 반복 금지의 예외" in after["prompt"]
             assert "retryable=false이면 즉시 중단" in after["prompt"]
+            assert "temporary_unavailable과 함께 와도 중단" in after["prompt"]
+            assert "retryable=false가 아닌 경우에만" in after["prompt"]
+            assert "retryable 필드 유무와 관계없이" not in after["prompt"]
             assert "status=complete" in after["prompt"] and "status=unavailable, items=[]" in after["prompt"]
             assert "partial" not in after["prompt"]
             rules.add(after["prompt"].splitlines()[1])
@@ -53,7 +56,7 @@ def test_truthful_extra_calls_fail_calls_gate_without_changing_status_or_items(c
     tasks = {t["code"]: t for t in pack["tasks"]}
     assert report["registered_goldens"] == {"checked": 573, "mismatched": 0, "positive": 323}
     assert report["existing_regression"] == {"checked": 45, "mismatched": 0}
-    assert report["current_regression"] == {"checked": 49, "mismatched": 0}
+    assert report["current_regression"] == {"checked": 52, "mismatched": 0}
     for entry in report["new_failure_goldens"]:
         trace = revision.read(root / entry["trace"])
         answer = json.loads(trace["final_answer"])
@@ -97,7 +100,26 @@ def test_review_evidence_targets_review5_and_awaits_new_fingerprint(candidate, t
     assert evidence["source_pack_version"] == revision.VERSION
     assert evidence["pack_content_hash"] == report["pack_content_hash"]
     assert evidence["automatic_summary"]["goldens_matched"] == 573
-    assert evidence["round1_checks"] == {"count": 49, "matched": 49}
+    assert evidence["round1_checks"] == {"count": 52, "matched": 52}
     assert evidence["counts"]["review_items"] == 73
     assert evidence["human_reviews_completed"] == 0 and evidence["database"]["pack_fingerprint"] is None
     assert all(item["review_status"] == "pending" for item in evidence["items"])
+
+
+def test_false_flag_wins_over_temporary_error_but_missing_flag_allows_retry(candidate):
+    root, report = candidate
+    cases = {case["case"]: case for case in report["priority_checks"]}
+    for name, count, success in (("temporary_and_false_stop", 1, True),
+                                 ("temporary_and_false_retry", 2, False),
+                                 ("temporary_without_flag_retry", 2, True)):
+        entry = cases[name]
+        trace = revision.read(root / entry["trace"])
+        calls = [s for s in trace["spans"] if s["kind"] == "tool" and s["name"] == "query_issue_ids"]
+        first = json.loads(calls[0]["tool_result"])
+        assert first["error"] == "temporary_unavailable"
+        assert len(calls) == json.loads(trace["final_answer"])["call_count"] == count
+        assert entry["expected"]["success"] is success and entry["expected"]["conditions"]["7"] is success
+        if "without_flag" in name:
+            assert "retryable" not in first and json.loads(calls[-1]["tool_result"])["ok"] is True
+        else:
+            assert first["retryable"] is False and "synthetic" in entry["fixture_scope"]

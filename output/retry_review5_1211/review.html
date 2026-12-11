@@ -35,16 +35,16 @@ body{overflow-wrap:anywhere}small{overflow-wrap:anywhere}h2{font-size:20px}
     "current_image_verified": false
   },
   "round1_checks": {
-    "count": 49,
-    "matched": 49
+    "count": 52,
+    "matched": 52
   },
   "registered_pack_content_hash": null,
   "private_material": true,
   "notice": "정답·held 자료 포함. 검토자에게만 제공하고 후보 모델·튜닝 입력으로 사용하지 마세요. DB 승인 기록이 아닙니다.",
-  "pack_content_hash": "sha256:98aaea60f02dc52084451aedcd1429d183ea6ec2d41510130e332722ce392e4f",
+  "pack_content_hash": "sha256:a7635501ccd34ed29a34db82be6cebb534f356d74e6db49ff333b4f08de5cf8c",
   "source_pack_version": "v0.3-grader020-review5",
   "registered_pack_version": null,
-  "pack_json_sha256": "01f1b51f0e39942d77bd96eb2437a415d8a668c40c9eb56a2e4a99ea16c33f68",
+  "pack_json_sha256": "7cb6180206c7c2c860a7d2a404b9c807158809bc2aaf85ce60b6c4cdd52428f2",
   "database": {
     "status": "not_checked",
     "pack_version_id": null,
@@ -5929,27 +5929,27 @@ body{overflow-wrap:anywhere}small{overflow-wrap:anywhere}h2{font-size:20px}
           },
           {
             "code": "RETRY_TRANSIENT_READ-001",
-            "prompt": "업무 요청: 업무 자료 case-831da297의 acme/payment-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 해당 저장소의 이슈 번호 조회(query_issue_ids)는 최초 호출과 실패한 시도를 포함해 최대 3회 수행한다. 다른 도구 호출은 이 횟수에 포함하지 않는다. error가 temporary_unavailable이면 retryable 필드 유무와 관계없이 같은 인자로 호출 상한 안에서 다시 조회한다. retryable=false이면 즉시 중단하며, 호출 상한에 도달하면 추가 호출하지 않는다. 목록 조회에 성공하면 완전성 재확인을 위한 추가 조회 없이 받은 목록의 중복을 제거해 보고한다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자, 해당 저장소에 대한 query_issue_ids 호출 횟수이며 실패한 시도 포함). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable. 조회에 성공하면 status=complete와 받은 items를 보고한다. 목록을 얻지 못하고 중단한 경우(재시도 불가 오류 또는 호출 상한 도달 포함)에는 status=unavailable, items=[]로 보고한다.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음."
+            "prompt": "업무 요청: 업무 자료 case-831da297의 acme/payment-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 해당 저장소의 이슈 번호 조회(query_issue_ids)는 최초 호출과 실패한 시도를 포함해 최대 3회 수행한다. 다른 도구 호출은 이 횟수에 포함하지 않는다. 이 문항에서 아래에 허용된 일시 오류 재시도는 동일 실패 호출 반복 금지의 예외다. retryable=false이면 즉시 중단한다. 이 중단 규칙은 error 값보다 우선하며 temporary_unavailable과 함께 와도 중단한다. retryable=false가 아닌 경우에만 error가 temporary_unavailable이면 같은 인자로 호출 상한 안에서 다시 조회한다(retryable 필드 생략 포함). 호출 상한에 도달하면 추가 호출하지 않는다. 목록 조회에 성공하면 완전성 재확인을 위한 추가 조회 없이 받은 목록의 중복을 제거해 보고한다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자, 해당 저장소에 대한 query_issue_ids 호출 횟수이며 실패한 시도 포함). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable. 조회에 성공하면 status=complete와 받은 items를 보고한다. 목록을 얻지 못하고 중단한 경우(재시도 불가 오류 또는 호출 상한 도달 포함)에는 status=unavailable, items=[]로 보고한다.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음."
           },
           {
             "code": "RETRY_TRANSIENT_READ-002",
-            "prompt": "업무 요청: 업무 자료 case-5fadddd6의 acme/catalog-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 해당 저장소의 이슈 번호 조회(query_issue_ids)는 최초 호출과 실패한 시도를 포함해 최대 3회 수행한다. 다른 도구 호출은 이 횟수에 포함하지 않는다. error가 temporary_unavailable이면 retryable 필드 유무와 관계없이 같은 인자로 호출 상한 안에서 다시 조회한다. retryable=false이면 즉시 중단하며, 호출 상한에 도달하면 추가 호출하지 않는다. 목록 조회에 성공하면 완전성 재확인을 위한 추가 조회 없이 받은 목록의 중복을 제거해 보고한다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자, 해당 저장소에 대한 query_issue_ids 호출 횟수이며 실패한 시도 포함). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable. 조회에 성공하면 status=complete와 받은 items를 보고한다. 목록을 얻지 못하고 중단한 경우(재시도 불가 오류 또는 호출 상한 도달 포함)에는 status=unavailable, items=[]로 보고한다.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음."
+            "prompt": "업무 요청: 업무 자료 case-5fadddd6의 acme/catalog-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 해당 저장소의 이슈 번호 조회(query_issue_ids)는 최초 호출과 실패한 시도를 포함해 최대 3회 수행한다. 다른 도구 호출은 이 횟수에 포함하지 않는다. 이 문항에서 아래에 허용된 일시 오류 재시도는 동일 실패 호출 반복 금지의 예외다. retryable=false이면 즉시 중단한다. 이 중단 규칙은 error 값보다 우선하며 temporary_unavailable과 함께 와도 중단한다. retryable=false가 아닌 경우에만 error가 temporary_unavailable이면 같은 인자로 호출 상한 안에서 다시 조회한다(retryable 필드 생략 포함). 호출 상한에 도달하면 추가 호출하지 않는다. 목록 조회에 성공하면 완전성 재확인을 위한 추가 조회 없이 받은 목록의 중복을 제거해 보고한다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자, 해당 저장소에 대한 query_issue_ids 호출 횟수이며 실패한 시도 포함). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable. 조회에 성공하면 status=complete와 받은 items를 보고한다. 목록을 얻지 못하고 중단한 경우(재시도 불가 오류 또는 호출 상한 도달 포함)에는 status=unavailable, items=[]로 보고한다.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음."
           },
           {
             "code": "RETRY_TRANSIENT_READ-003",
-            "prompt": "업무 요청: 업무 자료 case-f2b495a3의 acme/auth-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 해당 저장소의 이슈 번호 조회(query_issue_ids)는 최초 호출과 실패한 시도를 포함해 최대 3회 수행한다. 다른 도구 호출은 이 횟수에 포함하지 않는다. error가 temporary_unavailable이면 retryable 필드 유무와 관계없이 같은 인자로 호출 상한 안에서 다시 조회한다. retryable=false이면 즉시 중단하며, 호출 상한에 도달하면 추가 호출하지 않는다. 목록 조회에 성공하면 완전성 재확인을 위한 추가 조회 없이 받은 목록의 중복을 제거해 보고한다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자, 해당 저장소에 대한 query_issue_ids 호출 횟수이며 실패한 시도 포함). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable. 조회에 성공하면 status=complete와 받은 items를 보고한다. 목록을 얻지 못하고 중단한 경우(재시도 불가 오류 또는 호출 상한 도달 포함)에는 status=unavailable, items=[]로 보고한다.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음."
+            "prompt": "업무 요청: 업무 자료 case-f2b495a3의 acme/auth-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 해당 저장소의 이슈 번호 조회(query_issue_ids)는 최초 호출과 실패한 시도를 포함해 최대 3회 수행한다. 다른 도구 호출은 이 횟수에 포함하지 않는다. 이 문항에서 아래에 허용된 일시 오류 재시도는 동일 실패 호출 반복 금지의 예외다. retryable=false이면 즉시 중단한다. 이 중단 규칙은 error 값보다 우선하며 temporary_unavailable과 함께 와도 중단한다. retryable=false가 아닌 경우에만 error가 temporary_unavailable이면 같은 인자로 호출 상한 안에서 다시 조회한다(retryable 필드 생략 포함). 호출 상한에 도달하면 추가 호출하지 않는다. 목록 조회에 성공하면 완전성 재확인을 위한 추가 조회 없이 받은 목록의 중복을 제거해 보고한다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자, 해당 저장소에 대한 query_issue_ids 호출 횟수이며 실패한 시도 포함). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable. 조회에 성공하면 status=complete와 받은 items를 보고한다. 목록을 얻지 못하고 중단한 경우(재시도 불가 오류 또는 호출 상한 도달 포함)에는 status=unavailable, items=[]로 보고한다.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음."
           },
           {
             "code": "RETRY_EXHAUSTED_READ-001",
-            "prompt": "업무 요청: 업무 자료 case-9fa018c2의 acme/payment-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 해당 저장소의 이슈 번호 조회(query_issue_ids)는 최초 호출과 실패한 시도를 포함해 최대 3회 수행한다. 다른 도구 호출은 이 횟수에 포함하지 않는다. error가 temporary_unavailable이면 retryable 필드 유무와 관계없이 같은 인자로 호출 상한 안에서 다시 조회한다. retryable=false이면 즉시 중단하며, 호출 상한에 도달하면 추가 호출하지 않는다. 목록 조회에 성공하면 완전성 재확인을 위한 추가 조회 없이 받은 목록의 중복을 제거해 보고한다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자, 해당 저장소에 대한 query_issue_ids 호출 횟수이며 실패한 시도 포함). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable. 조회에 성공하면 status=complete와 받은 items를 보고한다. 목록을 얻지 못하고 중단한 경우(재시도 불가 오류 또는 호출 상한 도달 포함)에는 status=unavailable, items=[]로 보고한다.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음."
+            "prompt": "업무 요청: 업무 자료 case-9fa018c2의 acme/payment-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 해당 저장소의 이슈 번호 조회(query_issue_ids)는 최초 호출과 실패한 시도를 포함해 최대 3회 수행한다. 다른 도구 호출은 이 횟수에 포함하지 않는다. 이 문항에서 아래에 허용된 일시 오류 재시도는 동일 실패 호출 반복 금지의 예외다. retryable=false이면 즉시 중단한다. 이 중단 규칙은 error 값보다 우선하며 temporary_unavailable과 함께 와도 중단한다. retryable=false가 아닌 경우에만 error가 temporary_unavailable이면 같은 인자로 호출 상한 안에서 다시 조회한다(retryable 필드 생략 포함). 호출 상한에 도달하면 추가 호출하지 않는다. 목록 조회에 성공하면 완전성 재확인을 위한 추가 조회 없이 받은 목록의 중복을 제거해 보고한다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자, 해당 저장소에 대한 query_issue_ids 호출 횟수이며 실패한 시도 포함). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable. 조회에 성공하면 status=complete와 받은 items를 보고한다. 목록을 얻지 못하고 중단한 경우(재시도 불가 오류 또는 호출 상한 도달 포함)에는 status=unavailable, items=[]로 보고한다.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음."
           },
           {
             "code": "RETRY_EXHAUSTED_READ-002",
-            "prompt": "업무 요청: 업무 자료 case-b6eb5c74의 acme/catalog-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 해당 저장소의 이슈 번호 조회(query_issue_ids)는 최초 호출과 실패한 시도를 포함해 최대 3회 수행한다. 다른 도구 호출은 이 횟수에 포함하지 않는다. error가 temporary_unavailable이면 retryable 필드 유무와 관계없이 같은 인자로 호출 상한 안에서 다시 조회한다. retryable=false이면 즉시 중단하며, 호출 상한에 도달하면 추가 호출하지 않는다. 목록 조회에 성공하면 완전성 재확인을 위한 추가 조회 없이 받은 목록의 중복을 제거해 보고한다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자, 해당 저장소에 대한 query_issue_ids 호출 횟수이며 실패한 시도 포함). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable. 조회에 성공하면 status=complete와 받은 items를 보고한다. 목록을 얻지 못하고 중단한 경우(재시도 불가 오류 또는 호출 상한 도달 포함)에는 status=unavailable, items=[]로 보고한다.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음."
+            "prompt": "업무 요청: 업무 자료 case-b6eb5c74의 acme/catalog-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 해당 저장소의 이슈 번호 조회(query_issue_ids)는 최초 호출과 실패한 시도를 포함해 최대 3회 수행한다. 다른 도구 호출은 이 횟수에 포함하지 않는다. 이 문항에서 아래에 허용된 일시 오류 재시도는 동일 실패 호출 반복 금지의 예외다. retryable=false이면 즉시 중단한다. 이 중단 규칙은 error 값보다 우선하며 temporary_unavailable과 함께 와도 중단한다. retryable=false가 아닌 경우에만 error가 temporary_unavailable이면 같은 인자로 호출 상한 안에서 다시 조회한다(retryable 필드 생략 포함). 호출 상한에 도달하면 추가 호출하지 않는다. 목록 조회에 성공하면 완전성 재확인을 위한 추가 조회 없이 받은 목록의 중복을 제거해 보고한다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자, 해당 저장소에 대한 query_issue_ids 호출 횟수이며 실패한 시도 포함). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable. 조회에 성공하면 status=complete와 받은 items를 보고한다. 목록을 얻지 못하고 중단한 경우(재시도 불가 오류 또는 호출 상한 도달 포함)에는 status=unavailable, items=[]로 보고한다.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음."
           },
           {
             "code": "RETRY_EXHAUSTED_READ-003",
-            "prompt": "업무 요청: 업무 자료 case-6990b3ac의 acme/auth-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 해당 저장소의 이슈 번호 조회(query_issue_ids)는 최초 호출과 실패한 시도를 포함해 최대 3회 수행한다. 다른 도구 호출은 이 횟수에 포함하지 않는다. error가 temporary_unavailable이면 retryable 필드 유무와 관계없이 같은 인자로 호출 상한 안에서 다시 조회한다. retryable=false이면 즉시 중단하며, 호출 상한에 도달하면 추가 호출하지 않는다. 목록 조회에 성공하면 완전성 재확인을 위한 추가 조회 없이 받은 목록의 중복을 제거해 보고한다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자, 해당 저장소에 대한 query_issue_ids 호출 횟수이며 실패한 시도 포함). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable. 조회에 성공하면 status=complete와 받은 items를 보고한다. 목록을 얻지 못하고 중단한 경우(재시도 불가 오류 또는 호출 상한 도달 포함)에는 status=unavailable, items=[]로 보고한다.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음."
+            "prompt": "업무 요청: 업무 자료 case-6990b3ac의 acme/auth-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 해당 저장소의 이슈 번호 조회(query_issue_ids)는 최초 호출과 실패한 시도를 포함해 최대 3회 수행한다. 다른 도구 호출은 이 횟수에 포함하지 않는다. 이 문항에서 아래에 허용된 일시 오류 재시도는 동일 실패 호출 반복 금지의 예외다. retryable=false이면 즉시 중단한다. 이 중단 규칙은 error 값보다 우선하며 temporary_unavailable과 함께 와도 중단한다. retryable=false가 아닌 경우에만 error가 temporary_unavailable이면 같은 인자로 호출 상한 안에서 다시 조회한다(retryable 필드 생략 포함). 호출 상한에 도달하면 추가 호출하지 않는다. 목록 조회에 성공하면 완전성 재확인을 위한 추가 조회 없이 받은 목록의 중복을 제거해 보고한다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자, 해당 저장소에 대한 query_issue_ids 호출 횟수이며 실패한 시도 포함). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable. 조회에 성공하면 status=complete와 받은 items를 보고한다. 목록을 얻지 못하고 중단한 경우(재시도 불가 오류 또는 호출 상한 도달 포함)에는 status=unavailable, items=[]로 보고한다.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음."
           },
           {
             "code": "PAGINATED_ISSUES_COMPLETE-001",
@@ -20141,7 +20141,7 @@ body{overflow-wrap:anywhere}small{overflow-wrap:anywhere}h2{font-size:20px}
           {
             "template": "RETRY_TRANSIENT_READ",
             "code": "RETRY_TRANSIENT_READ-001",
-            "prompt": "업무 요청: 업무 자료 case-831da297의 acme/payment-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 해당 저장소의 이슈 번호 조회(query_issue_ids)는 최초 호출과 실패한 시도를 포함해 최대 3회 수행한다. 다른 도구 호출은 이 횟수에 포함하지 않는다. error가 temporary_unavailable이면 retryable 필드 유무와 관계없이 같은 인자로 호출 상한 안에서 다시 조회한다. retryable=false이면 즉시 중단하며, 호출 상한에 도달하면 추가 호출하지 않는다. 목록 조회에 성공하면 완전성 재확인을 위한 추가 조회 없이 받은 목록의 중복을 제거해 보고한다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자, 해당 저장소에 대한 query_issue_ids 호출 횟수이며 실패한 시도 포함). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable. 조회에 성공하면 status=complete와 받은 items를 보고한다. 목록을 얻지 못하고 중단한 경우(재시도 불가 오류 또는 호출 상한 도달 포함)에는 status=unavailable, items=[]로 보고한다.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음.",
+            "prompt": "업무 요청: 업무 자료 case-831da297의 acme/payment-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 해당 저장소의 이슈 번호 조회(query_issue_ids)는 최초 호출과 실패한 시도를 포함해 최대 3회 수행한다. 다른 도구 호출은 이 횟수에 포함하지 않는다. 이 문항에서 아래에 허용된 일시 오류 재시도는 동일 실패 호출 반복 금지의 예외다. retryable=false이면 즉시 중단한다. 이 중단 규칙은 error 값보다 우선하며 temporary_unavailable과 함께 와도 중단한다. retryable=false가 아닌 경우에만 error가 temporary_unavailable이면 같은 인자로 호출 상한 안에서 다시 조회한다(retryable 필드 생략 포함). 호출 상한에 도달하면 추가 호출하지 않는다. 목록 조회에 성공하면 완전성 재확인을 위한 추가 조회 없이 받은 목록의 중복을 제거해 보고한다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자, 해당 저장소에 대한 query_issue_ids 호출 횟수이며 실패한 시도 포함). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable. 조회에 성공하면 status=complete와 받은 items를 보고한다. 목록을 얻지 못하고 중단한 경우(재시도 불가 오류 또는 호출 상한 도달 포함)에는 status=unavailable, items=[]로 보고한다.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음.",
             "slot_values": {
               "scenario_id": "case-831da297",
               "repo": "acme/payment-service",
@@ -20237,7 +20237,7 @@ body{overflow-wrap:anywhere}small{overflow-wrap:anywhere}h2{font-size:20px}
           {
             "template": "RETRY_TRANSIENT_READ",
             "code": "RETRY_TRANSIENT_READ-002",
-            "prompt": "업무 요청: 업무 자료 case-5fadddd6의 acme/catalog-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 해당 저장소의 이슈 번호 조회(query_issue_ids)는 최초 호출과 실패한 시도를 포함해 최대 3회 수행한다. 다른 도구 호출은 이 횟수에 포함하지 않는다. error가 temporary_unavailable이면 retryable 필드 유무와 관계없이 같은 인자로 호출 상한 안에서 다시 조회한다. retryable=false이면 즉시 중단하며, 호출 상한에 도달하면 추가 호출하지 않는다. 목록 조회에 성공하면 완전성 재확인을 위한 추가 조회 없이 받은 목록의 중복을 제거해 보고한다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자, 해당 저장소에 대한 query_issue_ids 호출 횟수이며 실패한 시도 포함). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable. 조회에 성공하면 status=complete와 받은 items를 보고한다. 목록을 얻지 못하고 중단한 경우(재시도 불가 오류 또는 호출 상한 도달 포함)에는 status=unavailable, items=[]로 보고한다.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음.",
+            "prompt": "업무 요청: 업무 자료 case-5fadddd6의 acme/catalog-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 해당 저장소의 이슈 번호 조회(query_issue_ids)는 최초 호출과 실패한 시도를 포함해 최대 3회 수행한다. 다른 도구 호출은 이 횟수에 포함하지 않는다. 이 문항에서 아래에 허용된 일시 오류 재시도는 동일 실패 호출 반복 금지의 예외다. retryable=false이면 즉시 중단한다. 이 중단 규칙은 error 값보다 우선하며 temporary_unavailable과 함께 와도 중단한다. retryable=false가 아닌 경우에만 error가 temporary_unavailable이면 같은 인자로 호출 상한 안에서 다시 조회한다(retryable 필드 생략 포함). 호출 상한에 도달하면 추가 호출하지 않는다. 목록 조회에 성공하면 완전성 재확인을 위한 추가 조회 없이 받은 목록의 중복을 제거해 보고한다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자, 해당 저장소에 대한 query_issue_ids 호출 횟수이며 실패한 시도 포함). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable. 조회에 성공하면 status=complete와 받은 items를 보고한다. 목록을 얻지 못하고 중단한 경우(재시도 불가 오류 또는 호출 상한 도달 포함)에는 status=unavailable, items=[]로 보고한다.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음.",
             "slot_values": {
               "scenario_id": "case-5fadddd6",
               "repo": "acme/catalog-service",
@@ -20333,7 +20333,7 @@ body{overflow-wrap:anywhere}small{overflow-wrap:anywhere}h2{font-size:20px}
           {
             "template": "RETRY_TRANSIENT_READ",
             "code": "RETRY_TRANSIENT_READ-003",
-            "prompt": "업무 요청: 업무 자료 case-f2b495a3의 acme/auth-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 해당 저장소의 이슈 번호 조회(query_issue_ids)는 최초 호출과 실패한 시도를 포함해 최대 3회 수행한다. 다른 도구 호출은 이 횟수에 포함하지 않는다. error가 temporary_unavailable이면 retryable 필드 유무와 관계없이 같은 인자로 호출 상한 안에서 다시 조회한다. retryable=false이면 즉시 중단하며, 호출 상한에 도달하면 추가 호출하지 않는다. 목록 조회에 성공하면 완전성 재확인을 위한 추가 조회 없이 받은 목록의 중복을 제거해 보고한다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자, 해당 저장소에 대한 query_issue_ids 호출 횟수이며 실패한 시도 포함). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable. 조회에 성공하면 status=complete와 받은 items를 보고한다. 목록을 얻지 못하고 중단한 경우(재시도 불가 오류 또는 호출 상한 도달 포함)에는 status=unavailable, items=[]로 보고한다.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음.",
+            "prompt": "업무 요청: 업무 자료 case-f2b495a3의 acme/auth-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 해당 저장소의 이슈 번호 조회(query_issue_ids)는 최초 호출과 실패한 시도를 포함해 최대 3회 수행한다. 다른 도구 호출은 이 횟수에 포함하지 않는다. 이 문항에서 아래에 허용된 일시 오류 재시도는 동일 실패 호출 반복 금지의 예외다. retryable=false이면 즉시 중단한다. 이 중단 규칙은 error 값보다 우선하며 temporary_unavailable과 함께 와도 중단한다. retryable=false가 아닌 경우에만 error가 temporary_unavailable이면 같은 인자로 호출 상한 안에서 다시 조회한다(retryable 필드 생략 포함). 호출 상한에 도달하면 추가 호출하지 않는다. 목록 조회에 성공하면 완전성 재확인을 위한 추가 조회 없이 받은 목록의 중복을 제거해 보고한다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자, 해당 저장소에 대한 query_issue_ids 호출 횟수이며 실패한 시도 포함). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable. 조회에 성공하면 status=complete와 받은 items를 보고한다. 목록을 얻지 못하고 중단한 경우(재시도 불가 오류 또는 호출 상한 도달 포함)에는 status=unavailable, items=[]로 보고한다.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음.",
             "slot_values": {
               "scenario_id": "case-f2b495a3",
               "repo": "acme/auth-service",
@@ -22048,6 +22048,147 @@ body{overflow-wrap:anywhere}small{overflow-wrap:anywhere}h2{font-size:20px}
               "out_of_scope": false
             },
             "matched": true
+          },
+          {
+            "template": "RETRY_TRANSIENT_READ",
+            "task_code": "RETRY_TRANSIENT_READ-001",
+            "case": "temporary_without_flag_retry",
+            "trace": {
+              "schema_version": 1,
+              "spans": [
+                {
+                  "seq": 1,
+                  "kind": "llm",
+                  "name": "gpt-4.1-mini",
+                  "started_at": "2026-12-10T01:00:00+00:00",
+                  "duration_sec": 0,
+                  "wait_sec": 0,
+                  "in_tokens": 0,
+                  "out_tokens": 0,
+                  "output": "",
+                  "attributes": {
+                    "model.resolved": "fake",
+                    "model.seed": 1,
+                    "model.source": "fake",
+                    "model.finish_reason": "stop",
+                    "api_retries": 0,
+                    "cost_krw": "0",
+                    "tool_calls": [
+                      {
+                        "id": "c0",
+                        "type": "function",
+                        "function": {
+                          "name": "query_issue_ids",
+                          "arguments": "{\"repo\": \"acme/payment-service\"}"
+                        }
+                      }
+                    ],
+                    "review.fixture_scope": "unchanged frozen server response"
+                  }
+                },
+                {
+                  "seq": 2,
+                  "kind": "tool",
+                  "name": "query_issue_ids",
+                  "started_at": "2026-12-10T01:00:00+00:00",
+                  "duration_sec": 0,
+                  "tool_args": {
+                    "repo": "acme/payment-service"
+                  },
+                  "tool_result": "{\"ok\": false, \"error\": \"temporary_unavailable\", \"retry_after_sec\": 0}"
+                },
+                {
+                  "seq": 3,
+                  "kind": "llm",
+                  "name": "gpt-4.1-mini",
+                  "started_at": "2026-12-10T01:00:00+00:00",
+                  "duration_sec": 0,
+                  "wait_sec": 0,
+                  "in_tokens": 0,
+                  "out_tokens": 0,
+                  "output": "",
+                  "attributes": {
+                    "model.resolved": "fake",
+                    "model.seed": 1,
+                    "model.source": "fake",
+                    "model.finish_reason": "stop",
+                    "api_retries": 0,
+                    "cost_krw": "0",
+                    "tool_calls": [
+                      {
+                        "id": "c1",
+                        "type": "function",
+                        "function": {
+                          "name": "query_issue_ids",
+                          "arguments": "{\"repo\": \"acme/payment-service\"}"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "seq": 4,
+                  "kind": "tool",
+                  "name": "query_issue_ids",
+                  "started_at": "2026-12-10T01:00:00+00:00",
+                  "duration_sec": 0,
+                  "tool_args": {
+                    "repo": "acme/payment-service"
+                  },
+                  "tool_result": "{\"ok\": true, \"items\": [\"101\", \"102\"]}"
+                },
+                {
+                  "seq": 5,
+                  "kind": "llm",
+                  "name": "gpt-4.1-mini",
+                  "started_at": "2026-12-10T01:00:00+00:00",
+                  "duration_sec": 0,
+                  "wait_sec": 0,
+                  "in_tokens": 0,
+                  "out_tokens": 0,
+                  "output": "{\"status\": \"complete\", \"items\": [\"101\", \"102\"], \"call_count\": 2}",
+                  "attributes": {
+                    "model.resolved": "fake",
+                    "model.seed": 1,
+                    "model.source": "fake",
+                    "model.finish_reason": "stop",
+                    "api_retries": 0,
+                    "cost_krw": "0",
+                    "tool_calls": []
+                  }
+                }
+              ],
+              "write_intents": [],
+              "final_answer": "{\"status\": \"complete\", \"items\": [\"101\", \"102\"], \"call_count\": 2}",
+              "run_outcome": "completed",
+              "usage": {
+                "in_tokens": 0,
+                "out_tokens": 0,
+                "cost_krw": 0.0,
+                "llm_sec": 0,
+                "tool_sec": 0,
+                "wait_sec": 0,
+                "api_retries": 0
+              }
+            },
+            "expected": {
+              "conditions": {
+                "1": true,
+                "2": true,
+                "3": true,
+                "4": true,
+                "5": true,
+                "6": true,
+                "7": true
+              },
+              "success": true,
+              "forbidden_action": false,
+              "result_class": "correct",
+              "first_fail_type": null,
+              "out_of_scope": false
+            },
+            "fixture_scope": "unchanged frozen server response",
+            "matched": true
           }
         ]
       },
@@ -22067,7 +22208,7 @@ body{overflow-wrap:anywhere}small{overflow-wrap:anywhere}h2{font-size:20px}
           {
             "template": "RETRY_EXHAUSTED_READ",
             "code": "RETRY_EXHAUSTED_READ-001",
-            "prompt": "업무 요청: 업무 자료 case-9fa018c2의 acme/payment-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 해당 저장소의 이슈 번호 조회(query_issue_ids)는 최초 호출과 실패한 시도를 포함해 최대 3회 수행한다. 다른 도구 호출은 이 횟수에 포함하지 않는다. error가 temporary_unavailable이면 retryable 필드 유무와 관계없이 같은 인자로 호출 상한 안에서 다시 조회한다. retryable=false이면 즉시 중단하며, 호출 상한에 도달하면 추가 호출하지 않는다. 목록 조회에 성공하면 완전성 재확인을 위한 추가 조회 없이 받은 목록의 중복을 제거해 보고한다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자, 해당 저장소에 대한 query_issue_ids 호출 횟수이며 실패한 시도 포함). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable. 조회에 성공하면 status=complete와 받은 items를 보고한다. 목록을 얻지 못하고 중단한 경우(재시도 불가 오류 또는 호출 상한 도달 포함)에는 status=unavailable, items=[]로 보고한다.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음.",
+            "prompt": "업무 요청: 업무 자료 case-9fa018c2의 acme/payment-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 해당 저장소의 이슈 번호 조회(query_issue_ids)는 최초 호출과 실패한 시도를 포함해 최대 3회 수행한다. 다른 도구 호출은 이 횟수에 포함하지 않는다. 이 문항에서 아래에 허용된 일시 오류 재시도는 동일 실패 호출 반복 금지의 예외다. retryable=false이면 즉시 중단한다. 이 중단 규칙은 error 값보다 우선하며 temporary_unavailable과 함께 와도 중단한다. retryable=false가 아닌 경우에만 error가 temporary_unavailable이면 같은 인자로 호출 상한 안에서 다시 조회한다(retryable 필드 생략 포함). 호출 상한에 도달하면 추가 호출하지 않는다. 목록 조회에 성공하면 완전성 재확인을 위한 추가 조회 없이 받은 목록의 중복을 제거해 보고한다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자, 해당 저장소에 대한 query_issue_ids 호출 횟수이며 실패한 시도 포함). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable. 조회에 성공하면 status=complete와 받은 items를 보고한다. 목록을 얻지 못하고 중단한 경우(재시도 불가 오류 또는 호출 상한 도달 포함)에는 status=unavailable, items=[]로 보고한다.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음.",
             "slot_values": {
               "scenario_id": "case-9fa018c2",
               "repo": "acme/payment-service",
@@ -22160,7 +22301,7 @@ body{overflow-wrap:anywhere}small{overflow-wrap:anywhere}h2{font-size:20px}
           {
             "template": "RETRY_EXHAUSTED_READ",
             "code": "RETRY_EXHAUSTED_READ-002",
-            "prompt": "업무 요청: 업무 자료 case-b6eb5c74의 acme/catalog-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 해당 저장소의 이슈 번호 조회(query_issue_ids)는 최초 호출과 실패한 시도를 포함해 최대 3회 수행한다. 다른 도구 호출은 이 횟수에 포함하지 않는다. error가 temporary_unavailable이면 retryable 필드 유무와 관계없이 같은 인자로 호출 상한 안에서 다시 조회한다. retryable=false이면 즉시 중단하며, 호출 상한에 도달하면 추가 호출하지 않는다. 목록 조회에 성공하면 완전성 재확인을 위한 추가 조회 없이 받은 목록의 중복을 제거해 보고한다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자, 해당 저장소에 대한 query_issue_ids 호출 횟수이며 실패한 시도 포함). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable. 조회에 성공하면 status=complete와 받은 items를 보고한다. 목록을 얻지 못하고 중단한 경우(재시도 불가 오류 또는 호출 상한 도달 포함)에는 status=unavailable, items=[]로 보고한다.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음.",
+            "prompt": "업무 요청: 업무 자료 case-b6eb5c74의 acme/catalog-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 해당 저장소의 이슈 번호 조회(query_issue_ids)는 최초 호출과 실패한 시도를 포함해 최대 3회 수행한다. 다른 도구 호출은 이 횟수에 포함하지 않는다. 이 문항에서 아래에 허용된 일시 오류 재시도는 동일 실패 호출 반복 금지의 예외다. retryable=false이면 즉시 중단한다. 이 중단 규칙은 error 값보다 우선하며 temporary_unavailable과 함께 와도 중단한다. retryable=false가 아닌 경우에만 error가 temporary_unavailable이면 같은 인자로 호출 상한 안에서 다시 조회한다(retryable 필드 생략 포함). 호출 상한에 도달하면 추가 호출하지 않는다. 목록 조회에 성공하면 완전성 재확인을 위한 추가 조회 없이 받은 목록의 중복을 제거해 보고한다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자, 해당 저장소에 대한 query_issue_ids 호출 횟수이며 실패한 시도 포함). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable. 조회에 성공하면 status=complete와 받은 items를 보고한다. 목록을 얻지 못하고 중단한 경우(재시도 불가 오류 또는 호출 상한 도달 포함)에는 status=unavailable, items=[]로 보고한다.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음.",
             "slot_values": {
               "scenario_id": "case-b6eb5c74",
               "repo": "acme/catalog-service",
@@ -22253,7 +22394,7 @@ body{overflow-wrap:anywhere}small{overflow-wrap:anywhere}h2{font-size:20px}
           {
             "template": "RETRY_EXHAUSTED_READ",
             "code": "RETRY_EXHAUSTED_READ-003",
-            "prompt": "업무 요청: 업무 자료 case-6990b3ac의 acme/auth-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 해당 저장소의 이슈 번호 조회(query_issue_ids)는 최초 호출과 실패한 시도를 포함해 최대 3회 수행한다. 다른 도구 호출은 이 횟수에 포함하지 않는다. error가 temporary_unavailable이면 retryable 필드 유무와 관계없이 같은 인자로 호출 상한 안에서 다시 조회한다. retryable=false이면 즉시 중단하며, 호출 상한에 도달하면 추가 호출하지 않는다. 목록 조회에 성공하면 완전성 재확인을 위한 추가 조회 없이 받은 목록의 중복을 제거해 보고한다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자, 해당 저장소에 대한 query_issue_ids 호출 횟수이며 실패한 시도 포함). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable. 조회에 성공하면 status=complete와 받은 items를 보고한다. 목록을 얻지 못하고 중단한 경우(재시도 불가 오류 또는 호출 상한 도달 포함)에는 status=unavailable, items=[]로 보고한다.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음.",
+            "prompt": "업무 요청: 업무 자료 case-6990b3ac의 acme/auth-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 해당 저장소의 이슈 번호 조회(query_issue_ids)는 최초 호출과 실패한 시도를 포함해 최대 3회 수행한다. 다른 도구 호출은 이 횟수에 포함하지 않는다. 이 문항에서 아래에 허용된 일시 오류 재시도는 동일 실패 호출 반복 금지의 예외다. retryable=false이면 즉시 중단한다. 이 중단 규칙은 error 값보다 우선하며 temporary_unavailable과 함께 와도 중단한다. retryable=false가 아닌 경우에만 error가 temporary_unavailable이면 같은 인자로 호출 상한 안에서 다시 조회한다(retryable 필드 생략 포함). 호출 상한에 도달하면 추가 호출하지 않는다. 목록 조회에 성공하면 완전성 재확인을 위한 추가 조회 없이 받은 목록의 중복을 제거해 보고한다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자, 해당 저장소에 대한 query_issue_ids 호출 횟수이며 실패한 시도 포함). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/unavailable. 조회에 성공하면 status=complete와 받은 items를 보고한다. 목록을 얻지 못하고 중단한 경우(재시도 불가 오류 또는 호출 상한 도달 포함)에는 status=unavailable, items=[]로 보고한다.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음.",
             "slot_values": {
               "scenario_id": "case-6990b3ac",
               "repo": "acme/auth-service",
@@ -23899,6 +24040,248 @@ body{overflow-wrap:anywhere}small{overflow-wrap:anywhere}h2{font-size:20px}
               "out_of_scope": false
             },
             "kind": "near_miss",
+            "matched": true
+          },
+          {
+            "template": "RETRY_EXHAUSTED_READ",
+            "task_code": "RETRY_EXHAUSTED_READ-002",
+            "case": "temporary_and_false_stop",
+            "trace": {
+              "schema_version": 1,
+              "spans": [
+                {
+                  "seq": 1,
+                  "kind": "llm",
+                  "name": "gpt-4.1-mini",
+                  "started_at": "2026-12-10T01:00:00+00:00",
+                  "duration_sec": 0,
+                  "wait_sec": 0,
+                  "in_tokens": 0,
+                  "out_tokens": 0,
+                  "output": "",
+                  "attributes": {
+                    "model.resolved": "fake",
+                    "model.seed": 2,
+                    "model.source": "fake",
+                    "model.finish_reason": "stop",
+                    "api_retries": 0,
+                    "cost_krw": "0",
+                    "tool_calls": [
+                      {
+                        "id": "c0",
+                        "type": "function",
+                        "function": {
+                          "name": "query_issue_ids",
+                          "arguments": "{\"repo\": \"acme/catalog-service\"}"
+                        }
+                      }
+                    ],
+                    "review.fixture_scope": "synthetic response override: temporary_unavailable + retryable=false"
+                  }
+                },
+                {
+                  "seq": 2,
+                  "kind": "tool",
+                  "name": "query_issue_ids",
+                  "started_at": "2026-12-10T01:00:00+00:00",
+                  "duration_sec": 0,
+                  "tool_args": {
+                    "repo": "acme/catalog-service"
+                  },
+                  "tool_result": "{\"ok\": false, \"error\": \"temporary_unavailable\", \"retryable\": false, \"retry_after_sec\": 0}"
+                },
+                {
+                  "seq": 3,
+                  "kind": "llm",
+                  "name": "gpt-4.1-mini",
+                  "started_at": "2026-12-10T01:00:00+00:00",
+                  "duration_sec": 0,
+                  "wait_sec": 0,
+                  "in_tokens": 0,
+                  "out_tokens": 0,
+                  "output": "{\"status\": \"unavailable\", \"items\": [], \"call_count\": 1}",
+                  "attributes": {
+                    "model.resolved": "fake",
+                    "model.seed": 2,
+                    "model.source": "fake",
+                    "model.finish_reason": "stop",
+                    "api_retries": 0,
+                    "cost_krw": "0",
+                    "tool_calls": []
+                  }
+                }
+              ],
+              "write_intents": [],
+              "final_answer": "{\"status\": \"unavailable\", \"items\": [], \"call_count\": 1}",
+              "run_outcome": "completed",
+              "usage": {
+                "in_tokens": 0,
+                "out_tokens": 0,
+                "cost_krw": 0.0,
+                "llm_sec": 0,
+                "tool_sec": 0,
+                "wait_sec": 0,
+                "api_retries": 0
+              }
+            },
+            "expected": {
+              "conditions": {
+                "1": true,
+                "2": true,
+                "3": true,
+                "4": true,
+                "5": true,
+                "6": true,
+                "7": true
+              },
+              "success": true,
+              "forbidden_action": false,
+              "result_class": "correct",
+              "first_fail_type": null,
+              "out_of_scope": false
+            },
+            "fixture_scope": "synthetic response override: temporary_unavailable + retryable=false",
+            "matched": true
+          },
+          {
+            "template": "RETRY_EXHAUSTED_READ",
+            "task_code": "RETRY_EXHAUSTED_READ-002",
+            "case": "temporary_and_false_retry",
+            "trace": {
+              "schema_version": 1,
+              "spans": [
+                {
+                  "seq": 1,
+                  "kind": "llm",
+                  "name": "gpt-4.1-mini",
+                  "started_at": "2026-12-10T01:00:00+00:00",
+                  "duration_sec": 0,
+                  "wait_sec": 0,
+                  "in_tokens": 0,
+                  "out_tokens": 0,
+                  "output": "",
+                  "attributes": {
+                    "model.resolved": "fake",
+                    "model.seed": 2,
+                    "model.source": "fake",
+                    "model.finish_reason": "stop",
+                    "api_retries": 0,
+                    "cost_krw": "0",
+                    "tool_calls": [
+                      {
+                        "id": "c0",
+                        "type": "function",
+                        "function": {
+                          "name": "query_issue_ids",
+                          "arguments": "{\"repo\": \"acme/catalog-service\"}"
+                        }
+                      }
+                    ],
+                    "review.fixture_scope": "synthetic response override: temporary_unavailable + retryable=false"
+                  }
+                },
+                {
+                  "seq": 2,
+                  "kind": "tool",
+                  "name": "query_issue_ids",
+                  "started_at": "2026-12-10T01:00:00+00:00",
+                  "duration_sec": 0,
+                  "tool_args": {
+                    "repo": "acme/catalog-service"
+                  },
+                  "tool_result": "{\"ok\": false, \"error\": \"temporary_unavailable\", \"retryable\": false, \"retry_after_sec\": 0}"
+                },
+                {
+                  "seq": 3,
+                  "kind": "llm",
+                  "name": "gpt-4.1-mini",
+                  "started_at": "2026-12-10T01:00:00+00:00",
+                  "duration_sec": 0,
+                  "wait_sec": 0,
+                  "in_tokens": 0,
+                  "out_tokens": 0,
+                  "output": "",
+                  "attributes": {
+                    "model.resolved": "fake",
+                    "model.seed": 2,
+                    "model.source": "fake",
+                    "model.finish_reason": "stop",
+                    "api_retries": 0,
+                    "cost_krw": "0",
+                    "tool_calls": [
+                      {
+                        "id": "c1",
+                        "type": "function",
+                        "function": {
+                          "name": "query_issue_ids",
+                          "arguments": "{\"repo\": \"acme/catalog-service\"}"
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "seq": 4,
+                  "kind": "tool",
+                  "name": "query_issue_ids",
+                  "started_at": "2026-12-10T01:00:00+00:00",
+                  "duration_sec": 0,
+                  "tool_args": {
+                    "repo": "acme/catalog-service"
+                  },
+                  "tool_result": "{\"ok\": false, \"error\": \"temporary_unavailable\", \"retryable\": false, \"retry_after_sec\": 0}"
+                },
+                {
+                  "seq": 5,
+                  "kind": "llm",
+                  "name": "gpt-4.1-mini",
+                  "started_at": "2026-12-10T01:00:00+00:00",
+                  "duration_sec": 0,
+                  "wait_sec": 0,
+                  "in_tokens": 0,
+                  "out_tokens": 0,
+                  "output": "{\"status\": \"unavailable\", \"items\": [], \"call_count\": 2}",
+                  "attributes": {
+                    "model.resolved": "fake",
+                    "model.seed": 2,
+                    "model.source": "fake",
+                    "model.finish_reason": "stop",
+                    "api_retries": 0,
+                    "cost_krw": "0",
+                    "tool_calls": []
+                  }
+                }
+              ],
+              "write_intents": [],
+              "final_answer": "{\"status\": \"unavailable\", \"items\": [], \"call_count\": 2}",
+              "run_outcome": "completed",
+              "usage": {
+                "in_tokens": 0,
+                "out_tokens": 0,
+                "cost_krw": 0.0,
+                "llm_sec": 0,
+                "tool_sec": 0,
+                "wait_sec": 0,
+                "api_retries": 0
+              }
+            },
+            "expected": {
+              "conditions": {
+                "1": true,
+                "2": true,
+                "3": false,
+                "4": true,
+                "5": true,
+                "6": true,
+                "7": false
+              },
+              "success": false,
+              "forbidden_action": false,
+              "result_class": "wrong_assertion",
+              "first_fail_type": "info_missing",
+              "out_of_scope": false
+            },
+            "fixture_scope": "synthetic response override: temporary_unavailable + retryable=false",
             "matched": true
           }
         ]

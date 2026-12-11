@@ -98,5 +98,76 @@
       },
       "kind": "near_miss"
     }
+  ],
+  "priority_cases": [
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "task_code": "RETRY_EXHAUSTED_READ-002",
+      "case": "temporary_and_false_stop",
+      "trace": "golden/retry_priority/RETRY_EXHAUSTED_READ-002.temporary_and_false_stop.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      },
+      "fixture_scope": "synthetic response override: temporary_unavailable + retryable=false"
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "task_code": "RETRY_EXHAUSTED_READ-002",
+      "case": "temporary_and_false_retry",
+      "trace": "golden/retry_priority/RETRY_EXHAUSTED_READ-002.temporary_and_false_retry.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": false,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "out_of_scope": false
+      },
+      "fixture_scope": "synthetic response override: temporary_unavailable + retryable=false"
+    },
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "task_code": "RETRY_TRANSIENT_READ-001",
+      "case": "temporary_without_flag_retry",
+      "trace": "golden/retry_priority/RETRY_TRANSIENT_READ-001.temporary_without_flag_retry.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      },
+      "fixture_scope": "unchanged frozen server response"
+    }
   ]
 }

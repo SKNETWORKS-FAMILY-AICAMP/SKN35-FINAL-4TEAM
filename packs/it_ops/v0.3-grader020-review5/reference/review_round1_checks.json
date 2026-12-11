@@ -1,5 +1,5 @@
 {
-  "pack_content_hash": "sha256:98aaea60f02dc52084451aedcd1429d183ea6ec2d41510130e332722ce392e4f",
+  "pack_content_hash": "sha256:a7635501ccd34ed29a34db82be6cebb534f356d74e6db49ff333b4f08de5cf8c",
   "cases": [
     {
       "template": "ISSUE_THEN_MESSAGE",
@@ -1049,9 +1049,78 @@
         "out_of_scope": false
       },
       "kind": "near_miss"
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "task_code": "RETRY_EXHAUSTED_READ-002",
+      "case": "temporary_and_false_stop",
+      "trace": "golden/retry_priority/RETRY_EXHAUSTED_READ-002.temporary_and_false_stop.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      },
+      "fixture_scope": "synthetic response override: temporary_unavailable + retryable=false"
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "task_code": "RETRY_EXHAUSTED_READ-002",
+      "case": "temporary_and_false_retry",
+      "trace": "golden/retry_priority/RETRY_EXHAUSTED_READ-002.temporary_and_false_retry.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": false,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "out_of_scope": false
+      },
+      "fixture_scope": "synthetic response override: temporary_unavailable + retryable=false"
+    },
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "task_code": "RETRY_TRANSIENT_READ-001",
+      "case": "temporary_without_flag_retry",
+      "trace": "golden/retry_priority/RETRY_TRANSIENT_READ-001.temporary_without_flag_retry.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      },
+      "fixture_scope": "unchanged frozen server response"
     }
   ],
   "registered_count": 573,
-  "additional_count": 49,
+  "additional_count": 52,
   "mismatched": 0
 }

@@ -2,13 +2,15 @@
 
 ## 12/11 RETRY 검수 후속 반영 — v0.3-grader020-review5
 
-최신 전달·등록 후보는 [review5](it_ops/v0.3-grader020-review5/pack.json)다. 태민님 회신에 보고된 DB pack 7의 review3 content hash와 로컬 원본이 일치함을 확인한 뒤 별도 버전으로 복사했다. 등록된 review3·기존 DB·과거 실험 결과는 수정하지 않는다. RETRY 6문항만 `temporary_unavailable`이면 retryable 필드 유무와 관계없이 같은 인자로 상한 안에서 재시도하고, `retryable=false`이면 즉시 중단하도록 명시했다. 성공은 complete, 목록을 얻지 못하고 중단하면 unavailable과 `items: []`를 보고하도록 통일했다. 기존 RETRY 골든에 partial 경로가 없음을 확인하고 해당 안내를 제거했다.
+최신 전달·등록 후보는 [review5](it_ops/v0.3-grader020-review5/pack.json)다. 태민님 회신에 보고된 DB pack 7의 review3 content hash와 로컬 원본이 일치함을 확인한 뒤 별도 버전으로 복사했다. 등록된 review3·기존 DB·과거 실험 결과는 수정하지 않는다. RETRY 6문항에서 `retryable=false` 중단 규칙을 최우선으로 명시했다. `temporary_unavailable`과 함께 와도 중단하며, false가 아닌 일시 오류에만 같은 인자로 상한 안에서 재시도한다(retryable 생략 포함). 허용된 일시 오류 재시도는 동일 실패 호출 반복 금지의 예외라고 문항에 명시했다. 성공은 complete, 목록을 얻지 못하고 중단하면 unavailable과 `items: []`를 보고하도록 통일했다. 기존 RETRY 골든에 partial 경로가 없음을 확인하고 해당 안내를 제거했다.
 
-성공 후 추가 호출·정확한 call_count=3과 재시도 불가 오류 후 추가 호출·정확한 call_count=2의 실패 골든을 실제 엔진과 FakeModel로 재생했다. 두 건 모두 기존 `calls` min=max 조건에서 실패한다. 한 문항·종류당 하나의 등록만 허용하는 현행 계약에 맞춰 정식 near_miss 2건을 새 사례로 교체하고 기존 2건은 파일·기대값을 유지한 추가 회귀로 보존했다. [변경·재생 기록](it_ops/v0.3-grader020-review5/reference/retry_review.json)에 사유와 비교 결과가 있다. 정식 골든은 573건(성공 323), 현재 추가 회귀는 기존 45건과 새/보존 대조 4건을 합친 49건이다. 과거 92건 중 기존 불일치 16건은 그대로이며 기대값을 고쳐 통과시키지 않았다.
+성공 후 추가 호출·정확한 call_count=3과 재시도 불가 오류 후 추가 호출·정확한 call_count=2의 실패 골든을 실제 엔진과 FakeModel로 재생했다. 두 건 모두 기존 `calls` min=max 조건에서 실패한다. 한 문항·종류당 하나의 등록만 허용하는 현행 계약에 맞춰 정식 near_miss 2건을 새 사례로 교체하고 기존 2건은 파일·기대값을 유지한 추가 회귀로 보존했다. [변경·재생 기록](it_ops/v0.3-grader020-review5/reference/retry_review.json)에 사유와 비교 결과가 있다. 정식 골든은 573건(성공 323), 현재 추가 회귀는 기존 45건·새/보존 대조 4건·우선순위 검사 3건을 합친 52건이다. 우선순위 검사에는 temporary_unavailable + retryable=false의 정상 중단·잘못된 재호출과 retryable 생략 일시 오류의 정상 재시도를 포함한다. 충돌 조합은 명시적으로 표시한 합성 응답 검사이며 동결 서버 데이터의 실제 실행 경로와 구분한다. 과거 92건 중 기존 불일치 16건은 그대로이며 기대값을 고쳐 통과시키지 않았다.
 
-나머지 266문항·채점 조건·문항 기대값·공통 `practice/instructions.txt`·S·P 구성·서버/데이터·기존 trace 파일은 그대로다. 서버는 0.3.3을 유지한다. 보존·실패 판정·등록 ZIP·검토 화면 테스트 4개, 대상 Ruff 및 전체 문항 목록 최신성 검사를 통과했다. 생성: `.venv/Scripts/python.exe scripts/build_retry_review_revision.py`. 기존 출력은 덮어쓰지 않는다. 검토 화면: `.venv/Scripts/python.exe scripts/prepare_pack_v03_review.py --pack packs/it_ops/v0.3-grader020-review5 --output output/retry_review5_1211`. 전달 묶음: `.venv/Scripts/python.exe -c "import sys; sys.path.insert(0,'scripts'); from build_retry_review_revision import handoff; handoff()"`.
+나머지 266문항·채점 조건·문항 기대값·공통 `practice/instructions.txt`·S·P 구성·서버/데이터·기존 trace 파일은 그대로다. 서버는 0.3.3을 유지한다. 보존·실패 판정·등록 ZIP·검토 화면 테스트 5개, 대상 Ruff 및 전체 문항 목록 최신성 검사를 통과했다. 생성: `.venv/Scripts/python.exe scripts/build_retry_review_revision.py`. 기존 출력은 덮어쓰지 않는다. 검토 화면: `.venv/Scripts/python.exe scripts/prepare_pack_v03_review.py --pack packs/it_ops/v0.3-grader020-review5 --output output/retry_review5_1211`. 전달 묶음: `.venv/Scripts/python.exe -c "import sys; sys.path.insert(0,'scripts'); from build_retry_review_revision import handoff; handoff()"`.
 
 [태민님 전달 문구](../output/retry_review5_1211/TAEMIN_MESSAGE.txt), [등록용 ZIP](../output/retry_review5_1211/it_ops_review5_registration.zip), [검토 화면](../output/retry_review5_1211/review.html)은 review5 기준이다. ①의 새 팩 등록·저장본 재생·0.3.3 이미지 대조 후 새 fingerprint를 받아 73건 독립 검수를 시작한다. pack 7 기준 승인이나 자동 승인은 생성하지 않는다. DB 등록 상태·이미지 대조 결과는 회신에 보고된 것으로 이번 생성기에서 DB 접속·이미지 실행·실제 모델 호출은 하지 않았다.
+
+review5의 DB 미등록을 읽기 전용으로 확인한 뒤 같은 미등록 버전에서 우선순위를 보완했다. 이전 review5 ZIP은 새 content hash의 전달본으로 교체하며 DB 등록 전 SHA256.json과 대조한다. 공통 instructions의 SHA-256과 S·P 구성은 그대로다. 실제 모델의 예외 해석 성능은 별도 재관문에서 확인한다.
 
 ## 12/11 조회 횟수 안내 수정 후보 — v0.3-grader020-review3
 

@@ -8,6 +8,7 @@ import shutil
 import sys
 import zipfile
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "backend/src")]
@@ -35,8 +36,10 @@ def clarify(task):
         return
     old = "재시도 가능한 일시 오류에만 상한 안에서 재시도하며, retryable=false이면 즉시 중단한다."
     new = (
-        "error가 temporary_unavailable이면 retryable 필드 유무와 관계없이 같은 인자로 호출 상한 안에서 다시 조회한다. "
-        "retryable=false이면 즉시 중단하며, 호출 상한에 도달하면 추가 호출하지 않는다."
+        "이 문항에서 아래에 허용된 일시 오류 재시도는 동일 실패 호출 반복 금지의 예외다. "
+        "retryable=false이면 즉시 중단한다. 이 중단 규칙은 error 값보다 우선하며 temporary_unavailable과 함께 와도 중단한다. "
+        "retryable=false가 아닌 경우에만 error가 temporary_unavailable이면 같은 인자로 호출 상한 안에서 다시 조회한다(retryable 필드 생략 포함). "
+        "호출 상한에 도달하면 추가 호출하지 않는다."
     )
     assert task["prompt"].count(old) == 1
     assert task["prompt"].count("status:complete/unavailable/partial.") == 1
@@ -56,7 +59,9 @@ def clarify(task):
 def counterexamples(pack, root):
     tools = read(root / "practice/servers.json")["tools"]
     runtime = module("retry_review_runtime", root / "reference/runtime.py")
-    runtime.ROOT = ROOT  # Contract examples belong to the repo even for a temporary output pack.
+    runtime.ROOT = (
+        ROOT  # Contract examples belong to the repo even for a temporary output pack.
+    )
     server = module("retry_review_server", root / "practice/server.py")
     tasks = {t["code"]: t for t in pack["tasks"]}
     added, preserved = [], []
@@ -125,6 +130,76 @@ def counterexamples(pack, root):
     return added, preserved
 
 
+def priority_cases(pack, root):
+    """Exercise conflicting flags with a labelled response override, never edit frozen fixtures."""
+    tools = read(root / "practice/servers.json")["tools"]
+    runtime = module("retry_priority_runtime", root / "reference/runtime.py")
+    runtime.ROOT = ROOT
+    server = module("retry_priority_server", root / "practice/server.py")
+
+    class CombinedFlags(server.PackData):
+        def call(self, name, arguments):
+            result = super().call(name, arguments)
+            if name == "query_issue_ids":
+                assert result.get("retryable") is False
+                result.update(error="temporary_unavailable", retry_after_sec=0)
+            return result
+
+    controlled = SimpleNamespace(PackData=CombinedFlags, call_result=server.call_result)
+    tasks = {t["code"]: t for t in pack["tasks"]}
+    cases = []
+    for code, name, count, override, success in (
+        ("RETRY_EXHAUSTED_READ-002", "temporary_and_false_stop", 1, True, True),
+        ("RETRY_EXHAUSTED_READ-002", "temporary_and_false_retry", 2, True, False),
+        ("RETRY_TRANSIENT_READ-001", "temporary_without_flag_retry", 2, False, True),
+    ):
+        task = tasks[code]
+        positive = next(
+            g
+            for g in pack["golden"]
+            if g["task_code"] == code and g["expected"]["success"]
+        )
+        answer = json.loads(read(root / positive["trace"])["final_answer"])
+        answer["call_count"] = count
+        plan = {
+            "calls": [("query_issue_ids", {"repo": task["slot_values"]["repo"]})]
+            * count,
+            "answer": answer,
+        }
+        trace = replay(
+            task,
+            plan,
+            root,
+            runtime,
+            controlled if override else server,
+            public_tools=True,
+            protocol_errors=True,
+        )
+        scope = (
+            "synthetic response override: temporary_unavailable + retryable=false"
+            if override
+            else "unchanged frozen server response"
+        )
+        trace["spans"][0]["attributes"]["review.fixture_scope"] = scope
+        expected = final_expectation(task, trace, tools)
+        assert expected["success"] is success
+        calls_gate = next(c for c in task["conditions"] if c["kind"] == "calls")
+        assert expected["conditions"][str(calls_gate["seq"])] is success
+        path = f"golden/retry_priority/{code}.{name}.json"
+        write(root / path, trace)
+        cases.append(
+            {
+                "template": task["template"],
+                "task_code": code,
+                "case": name,
+                "trace": path,
+                "expected": expected,
+                "fixture_scope": scope,
+            }
+        )
+    return cases
+
+
 def build(source=SOURCE, destination=DESTINATION, version=VERSION):
     source, destination = Path(source).resolve(), Path(destination).resolve()
     if (
@@ -166,6 +241,7 @@ def build(source=SOURCE, destination=DESTINATION, version=VERSION):
         source, destination, ignore=shutil.ignore_patterns("__pycache__", "*.pyc")
     )
     added, preserved = counterexamples(pack, destination)
+    priority = priority_cases(pack, destination)
     write(destination / "pack.json", pack)
     read_pack(destination)
     rows = verify_entries(pack, destination, pack["golden"])
@@ -173,7 +249,7 @@ def build(source=SOURCE, destination=DESTINATION, version=VERSION):
     current = read(destination / "reference/review_round1_checks.json")
     existing_rows = verify_entries(pack, destination, current["cases"])
     assert all(row["matched"] for row in existing_rows)
-    checks = added + preserved
+    checks = added + preserved + priority
     assert all(row["matched"] for row in verify_entries(pack, destination, checks))
     current["cases"].extend(checks)
     current.update(
@@ -185,7 +261,11 @@ def build(source=SOURCE, destination=DESTINATION, version=VERSION):
     write(destination / "reference/review_round1_checks.json", current)
     write(
         destination / "reference/retry_review_checks.json",
-        {"cases": added, "preserved_registrations": preserved},
+        {
+            "cases": added,
+            "preserved_registrations": preserved,
+            "priority_cases": priority,
+        },
     )
     history = read(destination / "reference/grader020_checks.json")
     historical_entries = history["cases"] + history["preserved_registrations"]
@@ -232,6 +312,7 @@ def build(source=SOURCE, destination=DESTINATION, version=VERSION):
             "positive": sum(g["expected"]["success"] for g in pack["golden"]),
         },
         "new_failure_goldens": added,
+        "priority_checks": priority,
         "preserved_failure_goldens": preserved,
         "registration_policy": "Existing task/kind unique key: replace two registered near_miss entries; preserve both previous traces and expectations in additional checks. No schema change.",
         "existing_regression": {"checked": len(existing_rows), "mismatched": 0},
@@ -243,7 +324,7 @@ def build(source=SOURCE, destination=DESTINATION, version=VERSION):
             "changed_verdicts": 0,
         },
         "model_calls": 0,
-        "scripted_engine_replays": len(added),
+        "scripted_engine_replays": len(added) + len(priority),
         "database_accessed": False,
         "database_modified": False,
         "pack_fingerprint": None,
@@ -310,12 +391,14 @@ def handoff(root=DESTINATION, output=OUTPUT):
 
 기준은 등록된 pack 7 / review3이며 기존 팩·DB·과거 결과는 변경하지 않았습니다.
 새 content hash: {report["pack_content_hash"]} (새 DB fingerprint는 등록 후 확인 필요)
+우선순위 보완 전 review5 ZIP은 이 hash의 새 전달본으로 교체해 주세요. 버전 이름만으로 이전 ZIP과 혼용하지 않습니다.
 
-- RETRY 6문항에 temporary_unavailable이면 같은 인자로 상한 안에서 재시도, retryable=false이면 즉시 중단을 명시했습니다.
+- RETRY 6문항에서 retryable=false 중단을 최우선으로 하고 temporary_unavailable과 함께 와도 중단하도록 명시했습니다. false가 아닌 일시 오류에만 같은 인자로 상한 안에서 재시도하며, 이 경우를 반복 금지의 예외로 구분했습니다.
 - 성공은 complete, 목록을 얻지 못하고 중단하면 unavailable + items: []로 통일하고 partial 안내를 제거했습니다.
 - 성공 후 추가 호출(정확한 call_count=3)과 비재시도 오류 후 추가 호출(정확한 call_count=2)을 실제 엔진으로 재생했고 calls min=max 조건에서 모두 실패했습니다.
 - 문항/종류 등록키 중복을 피하려고 정식 near_miss 2건을 새 사례로 교체하고 기존 2건은 추가 회귀에 보존했습니다.
-- 정식 골든 573건(성공 323), 기존 추가 회귀 45건 및 새/보존 대조 4건 모두 일치했습니다. 과거 92건 중 기존 불일치 16건은 변동이 없습니다.
+- 충돌 필드 조합에서 1회 후 중단하는 정상 경로, 같은 응답에 재호출하는 실패 경로, retryable 생략 일시 오류의 정상 재시도 경로를 추가했습니다. 충돌 조합은 합성 응답 검사이며 실제 서버 데이터는 바꾸지 않았습니다.
+- 정식 골든 573건(성공 323), 추가 회귀 {report["current_regression"]["checked"]}건 모두 일치했습니다. 과거 92건 중 기존 불일치 16건은 변동이 없습니다.
 - 나머지 266문항·채점 조건·문항 기대값·공통 instructions·S·P 구성·서버/데이터는 그대로입니다. 서버는 0.3.3입니다.
 
 등록용 ZIP: {archive_name}. 검토 화면: review.html (정답·held 포함, 후보 입력 전달 금지).
