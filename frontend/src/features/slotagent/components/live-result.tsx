@@ -3,13 +3,18 @@
 import { Download } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { getFinalReport } from "../api";
+import { getComparisonSummary, getFinalReport, getStatus } from "../api";
 import { ResultChat } from "./result-chat";
 
 const VERDICT = { adopt: "채택", conditional: "조건부 채택", hold: "판단 보류", reject: "기각" } as const;
 
 export function LiveResult({ experimentId }: { experimentId: number }) {
   const [finalResult, setFinalResult] = useState<Awaited<ReturnType<typeof getFinalReport>> | null>(null);
+  const [comparison, setComparison] = useState<{
+    experimentId: number;
+    data: Awaited<ReturnType<typeof getComparisonSummary>>;
+    status?: Awaited<ReturnType<typeof getStatus>>["status"];
+  } | null>(null);
   const [reportError, setReportError] = useState("");
   const [retry, setRetry] = useState(0);
   const [botOpen, setBotOpen] = useState(false);
@@ -20,22 +25,59 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
     [comparison_id, `${label} − ${baseline_label}`] as const,
   ));
   const detail = content?.detail;
+  const current = comparison?.experimentId === experimentId ? comparison : null;
+  const e3 = current?.data.kind === "e3" ? current : null;
+  const summary = e3?.data.summary;
   const failureCounts = Object.entries(detail?.fail_types ?? {}).flatMap(([label, counts]) =>
     Object.entries(counts).map(([type, count]) => ({ label, type, count })),
   );
 
   useEffect(() => {
     let alive = true;
-    getFinalReport(experimentId)
-      .then((result) => { if (alive) setFinalResult(result); })
+    async function loadResult() {
+      const data = await getComparisonSummary(experimentId);
+      if (!alive) return;
+      if (data.kind === "e3") {
+        const status = await getStatus(experimentId);
+        if (alive) setComparison({ experimentId, data, status: status.status });
+      } else {
+        const result = await getFinalReport(experimentId);
+        if (alive) {
+          setComparison({ experimentId, data });
+          setFinalResult(result);
+        }
+      }
+    }
+    loadResult()
       .catch((err: Error) => { if (alive) setReportError(err.message); });
     return () => { alive = false; };
   }, [experimentId, retry]);
 
+  if (e3) {
+    const interval = summary && summary.n_templates >= 2 && summary.ci_low !== null
+      && summary.ci_high !== null && summary.ci_level !== null
+      ? `${(summary.ci_level * 100).toFixed(1)}% · [${(summary.ci_low * 100).toFixed(1)}, ${(summary.ci_high * 100).toFixed(1)}]%p`
+      : "산출 불가";
+    return <section className="card mt-4" aria-labelledby="live-report-title">
+      <h1 id="live-report-title" tabIndex={-1}>E3 동일 구성 검증 · A/A2</h1>
+      <h2>실제 반복 결과</h2>
+      <p>{e3.status === "done" ? "실행만 함" : `실험 상태 · ${e3.status}`}</p>
+      {summary ? <dl className="friendly-facts">
+        <dt>성공률 차이 (A2 − A)</dt>
+        <dd>{summary.diff === null || summary.n_tasks === 0 ? "산출 불가" : `${(summary.diff * 100).toFixed(1)}%p`}</dd>
+        <dt>신뢰구간</dt><dd>{interval}</dd>
+        <dt>비교 문항 수</dt><dd>{summary.n_tasks}개</dd>
+      </dl> : <p>최종 비교 결과가 아직 없어요.</p>}
+      <h2>모의실험</h2>
+      <p>결과 미등록</p>
+    </section>;
+  }
+
   return (
     <section className="card mt-4" aria-labelledby="live-report-title">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 id="live-report-title" tabIndex={-1}>실험 결과</h1>
+        <h1 id="live-report-title" tabIndex={-1}>{current?.data.kind === "prompt" ? "프롬프트 비교 · A/P"
+          : current?.data.kind === "tool" ? "도구 비교 · A/S" : "실험 결과"}</h1>
         {content && report && <Button asChild>
           <a href={`/api/reports/${report.report_id}/pdf`}><Download size={16} /> 리포트 PDF 다운로드</a>
         </Button>}

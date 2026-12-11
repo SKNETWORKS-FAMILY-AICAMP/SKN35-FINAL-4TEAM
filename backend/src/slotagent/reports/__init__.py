@@ -6,6 +6,7 @@ import numpy as np
 from psycopg.types.json import Jsonb
 
 from slotagent.common.contracts import validate
+from slotagent.engine.advance import comparison_kind
 from slotagent.stats.analyze import _read_pair
 from slotagent.stats.exclusion_diagnostics import (
     env_retry_history,
@@ -75,7 +76,7 @@ def _details(conn, grading_run_id, candidate_count, evidence):
     }
 
 
-def build(conn, analysis_id: int, kind: str) -> dict:
+def build(conn, analysis_id: int, kind: str) -> dict | None:
     analysis = conn.execute(
         """SELECT a.experiment_id, a.grading_run_id, e.reps, e.exploratory, e.prereg,
                   d.validated_at IS NOT NULL
@@ -87,6 +88,9 @@ def build(conn, analysis_id: int, kind: str) -> dict:
     ).fetchone()
     if analysis is None:
         raise ValueError(f"최종 분석을 찾을 수 없습니다: {analysis_id}")
+    # 이미 큐에 들어간 E3 리포트 작업도 판정 리포트를 만들지 않는다.
+    if comparison_kind(conn, analysis[0]) == "e3":
+        return None
 
     existing = conn.execute(
         "SELECT content FROM sa_reports WHERE analysis_id = %s AND kind = %s",
