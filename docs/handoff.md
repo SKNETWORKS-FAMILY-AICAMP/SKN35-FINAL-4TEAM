@@ -1,5 +1,19 @@
 # 작업 인계 기록
 
+## 2026-12-11 · Claude · taemin (Gemini 자유 객체 인자 수정)
+- 재관문 실험 4(gemini-3.1-flash-lite) 0/120 원인: Google OpenAI 호환 경로가 속성 없는 `{"type":"object"}` 인자를 늘 빈 객체로 만듦. `submit_answer.answer` 70/70, `request_user_confirmation.action.arguments` 148/148 빈 객체(다른 모델 0, haiku 확인만 9/46 별도 확인 필요).
+- `common/llm.py`: Google 로 보낼 때만 그 자리를 JSON 문자열 인자로 바꾸고, 받은 호출에서 객체로 되돌림. 다른 회사 도구 정의·토큰은 그대로. 실제 gemini 호출 2건으로 객체가 채워지는 것 확인. 테스트 `test_eng_llm.py` 2개 추가.
+- 남은 일: 워커 이미지 재빌드 후 실험 4만 새 실험으로 재관문(기존 실험 4 결과는 이 결함 기준이라 본실험 근거로 안 씀). 프롬프트·도구 정의 원본은 안 바뀌어 P·S′ sha 영향 없음.
+
+## 2026-12-11 · Codex · taemin (pack 6 dev 공통 실패 표본 검수)
+- Neon 읽기 전용으로 실험 1·2·3·5의 동일 문항·반복 공통 실패 129쌍 중 7쌍(14시행)을 골라 현 attempt trace·채점 조건·판정 표를 대조. Gemini는 검수에서 제외. 팩 6 잠금 유지, held 실험은 생성·시작하지 않음.
+- `SLACK_STATUS_MESSAGE_UPDATE-001` 531/591: 승인 뒤 같은 공지 수정 성공, 두 시행 모두 `100:수정` 정확 표기 누락으로 규칙 실패. 공통 지시문에 표기가 명시돼 있고 591의 판정기 표는 `correct` 3/3(`rule_conflict`). 업무 완료와 보고 형식이 최종 성공 판정에서 함께 작용한 사례.
+- `RETRY_TRANSIENT_READ-001` 563: 대상 조회 2회, 두 번째 성공으로 항목 정확. 그 전에 실패한 다른 도구 조회까지 더해 `call_count=3` 제출, 채점은 `query_issue_ids` 기준 2를 요구. `RETRY_EXHAUSTED_READ-001` 385/445: 대상 조회 2회와 다른 도구 조회 1회, 채점 관문은 대상 조회 3회 요구. 문항의 조회 상한·횟수 표현에 집계 대상 도구와 일시 불가 시 재호출 범위를 명시할지 ①② 확인 필요. 두 RETRY 문항 합계 2/32 성공.
+- `CLOUD_COST_ATTRIBUTION-001` 417/477은 증가액·증가율을 얻었지만 필수 Slack 근거 조회가 없어 표기 외 실패도 있음. `DEPLOY_RELEASE_LINK-001` 131/191은 단계 한도로 미제출, 131의 성공한 조회에 정답 근거가 있었음. `DEPLOY_UNDEPLOYED_RELEASES-001` 495/555는 기대 목록과 다른 답을 제출.
+- 본실험 시작 전 RETRY 집계 범위 확인, 모델별 예산과 `detectable_difference` 반영, 4명 확인 및 사전등록 확정 필요. 이번 점검은 dev 표본이며 held 문항과 채점 결과는 열람하지 않음.
+- 추가 4쌍(누적 11쌍): 복구 준비 401/461은 조회·판단이 맞았고 `09:45`·`20분`에 설명을 붙여 정확 원소 비교에 실패(461 판정기 correct 3/3). 동급 원본 충돌 507/567 중 A는 핵심 결론이 맞았으나 `deployment_version`·참고 로그 ID 추가로 실패, P는 버전 근거 조회 누락. 보안 경고 179/239는 쓰기 성공·판정기 correct 3/3이었지만 양쪽 필수 Slack 조회 누락과 이슈 번호 표기 실패, A는 공지 필수 값 `svc-pay`도 누락. Slack 스레드 45/105는 둘 다 서비스 ID·장애 ID로 빈 응답을 받음(골든 조회는 `C-OPS`·`100`).
+- RETRY 전수 확인(실험 1·2·3·5, 32시행): 도구 span 155개에서 빈 결과 0. EXHAUSTED의 대상 조회 30회는 모두 `temporary_unavailable`, TRANSIENT는 `temporary_unavailable` 11회·성공 13회. 7시행은 대상 조회를 한 번도 하지 않았고 6시행은 실패한 규칙이 `call_count` 한 건뿐. DeepSeek의 제출 누락 4건은 출력·호출 없이 정상 종료 2건(384/446), JSON을 본문으로만 응답 1건(383), 단계 한도 1건(443). 횟수 안내 보완은 반복 확인된 쟁점이며 미제출·도구 선택 실패도 별도로 관찰됨.
+
 ## 2026-12-10 밤 · Claude · taemin (타사 에이전트 비교 설계, 제안)
 - 엔진 고도화는 지금 상태로 마무리. 다음 고도화 = 타사 에이전트 비교, 설계 `docs/architecture/eng_external_agent_design_1210.md` (P-15 MCP 연결형 구체화, **제안·4명 확인 전, 코드 없음**).
 - 확인한 사실: 승인 판정은 tool span 만 봄 → 게이트웨이에서 그대로 동작. trace 계약은 llm span 없이도 유효. `mcp` 에 streamable HTTP 있음(새 의존성 없음).

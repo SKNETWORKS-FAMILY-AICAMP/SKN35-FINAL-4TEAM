@@ -699,3 +699,35 @@ def test_gemini_thought_signature_round_trips():
     assert reply.message()["tool_calls"][0]["extra_content"] == {"google": {"thought_signature": "sig-1"}}
     # 다른 회사는 서명 칸을 보내지 않음
     assert "extra_content" not in ToolCall("c", "n", "{}").as_dict()
+
+
+@pytest.mark.parametrize("provider", ["google", "openai"])
+def test_gemini_free_object_args_sent_as_text_and_restored(provider):
+    """Gemini 는 속성 없는 객체 인자를 빈 객체로만 채움(12/11 재관문). Google 만 문자열로 보내고 받은 뒤 되돌림."""
+    from slotagent.engine.write_proxy import CONFIRM_TOOL, SUBMIT_TOOL
+
+    sent = '{"answer": "{\\"status\\": \\"ok\\", \\"n\\": 2}"}' if provider == "google" else '{"answer": {"status": "ok"}}'
+    raw = provider_response(provider, arguments=sent)
+    raw.choices[0].message.tool_calls[0].function.name = "submit_answer"
+    model, client, clock, args = setup_provider(provider, [raw])
+    reply = model.chat(**{**args, "tools": [SUBMIT_TOOL, CONFIRM_TOOL]})
+    schemas = {t["function"]["name"]: t["function"]["parameters"] for t in client.requests[0]["tools"]}
+    answer = schemas["submit_answer"]["properties"]["answer"]
+    inner = schemas["request_user_confirmation"]["properties"]["action"]["properties"]["arguments"]
+    got = json.loads(reply.tool_calls[0].arguments)
+    if provider == "google":
+        assert answer["type"] == inner["type"] == "string"
+        assert got == {"answer": {"status": "ok", "n": 2}}
+    else:
+        assert answer == inner == {"type": "object"}
+        assert got == {"answer": {"status": "ok"}}
+    assert SUBMIT_TOOL["parameters"]["properties"]["answer"] == {"type": "object"}  # 원본 정의는 안 바뀜
+
+
+def test_gemini_restore_keeps_unparsable_text():
+    from slotagent.common.llm import _restore_free_objects
+
+    assert json.loads(_restore_free_objects('{"answer": "not json"}', [("answer",)])) == {"answer": "not json"}
+    assert _restore_free_objects("broken", [("answer",)]) == "broken"
+    nested = _restore_free_objects('{"action": {"tool_name": "x", "arguments": "{\\"a\\": 1}"}}', [("action", "arguments")])
+    assert json.loads(nested) == {"action": {"tool_name": "x", "arguments": {"a": 1}}}
