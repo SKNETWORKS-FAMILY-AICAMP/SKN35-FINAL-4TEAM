@@ -11,6 +11,7 @@ from slotagent.common import contracts
 from slotagent.common.llm import ModelError, Reply, _tokens, add_cost, storage_cost
 
 MAX_ARGS_DEPTH = 64
+OUTPUT_TRUNCATION_ATTR = "engine.output_truncated"
 
 
 def _rate_limited(count: int) -> dict:
@@ -57,7 +58,7 @@ class Recorder:
         self.spans.append(span)
         return span
 
-    def model(self, name: str, started_at: datetime, reply: Reply) -> None:
+    def model(self, name: str, started_at: datetime, reply: Reply, *, output_truncated: bool = False) -> None:
         _tokens(reply.in_tokens)
         _tokens(reply.out_tokens)
         storage_cost(reply.cost_krw)
@@ -76,6 +77,7 @@ class Recorder:
                 "model.seed": self.seed,
                 "model.source": reply.source,
                 "model.finish_reason": reply.finish_reason,
+                **({OUTPUT_TRUNCATION_ATTR: True} if output_truncated else {}),
                 "api_retries": reply.api_retries,
                 **_rate_limited(reply.api_429),
                 "cost_krw": str(reply.cost_krw),

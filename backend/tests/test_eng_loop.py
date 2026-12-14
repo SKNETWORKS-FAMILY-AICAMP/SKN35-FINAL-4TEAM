@@ -17,7 +17,7 @@ from slotagent.engine.loop import (
     ToolExecutionError,
     run_agent,
 )
-from slotagent.engine.replay import replay
+from slotagent.engine.replay import _stops_on_truncation, replay
 
 
 @pytest.fixture
@@ -127,6 +127,53 @@ def test_successful_reply_records_429_and_replays(snapshot, limited):
     assert attrs.get("api_429") == (limited or None)  # 0 이면 칸 자체가 없음 (옛 기록과 같은 모양)
     replayed, diffs = replay(snapshot, "조회", 1, trace, prereg=prereg)
     assert replayed is not None and diffs == []
+
+
+@pytest.mark.parametrize(
+    "text,tool_calls",
+    [
+        ("", ()),
+        ("잘린 답", ()),
+        ("", (ToolCall("lookup", "list_issues", '{"owner":"acme","repo":"ops-service"}'),)),
+        ("", (ToolCall("submit", "submit_answer", '{"answer":{"status":"ok"}}'),)),
+    ],
+)
+def test_output_truncation_stops_before_answer_or_tool_execution(snapshot, text, tool_calls):
+    snapshot["runtime"].update(answer_tool=True, max_output_tokens=1000)
+    prereg = load("experiment.json")["prereg"]
+    model = FakeModel([Reply(text=text, tool_calls=tool_calls, finish_reason="length", out_tokens=1000)])
+    recorded = []
+
+    def unexpected_tool(*args):
+        pytest.fail("잘린 응답의 도구 호출을 실행했습니다.")
+
+    deps = Dependencies(model, unexpected_tool, on_model_span=recorded.append)
+    result = run_agent(snapshot, "조회", 1, deps, prereg=prereg)
+    assert result.outcome == "agent_error"
+    assert result.trace["outcome_reason"] == "agent_output_truncated"
+    assert result.trace["final_answer"] is None
+    assert result.trace["usage"]["out_tokens"] == 1000
+    assert recorded == result.trace["spans"]
+    assert recorded[0]["attributes"]["model.finish_reason"] == "length"
+    assert len(model.requests) == 1
+    _, differences = replay(snapshot, "조회", 1, result.trace, prereg=prereg)
+    assert differences == []
+
+
+def test_legacy_output_truncation_replays_as_recorded(snapshot):
+    prereg = load("experiment.json")["prereg"]
+    deps = Dependencies(FakeModel([Reply(text="", finish_reason="length", out_tokens=1000)]), lambda *args: "")
+    original = run_agent(snapshot, "조회", 1, deps, prereg=prereg, stop_on_output_truncation=False).trace
+    assert original["run_outcome"] == "completed"
+    assert original["final_answer"] == ""
+    assert "outcome_reason" not in original
+    _, differences = replay(snapshot, "조회", 1, original, prereg=prereg)
+    assert differences == []
+    # DB 재생은 엔진 버전으로 규칙을 고름: 0.3.0 기록은 옛 규칙, 새 규칙을 강제하면 어긋남이 드러남
+    assert _stops_on_truncation("0.3.0") is False and _stops_on_truncation("0.3.1") is True
+    assert _stops_on_truncation(None) is None and _stops_on_truncation("abc123") is None
+    _, differences = replay(snapshot, "조회", 1, original, prereg=prereg, stop_on_output_truncation=True)
+    assert differences
 
 
 def test_repeated_failed_call_is_rejected_after_allowed_retries(snapshot):

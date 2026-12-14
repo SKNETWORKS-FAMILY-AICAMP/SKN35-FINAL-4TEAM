@@ -190,6 +190,24 @@ def test_trial_read_and_atomic_storage_and_single_grading_handoff(experiment):
     assert not fake.model.requests
 
 
+def test_trial_persists_output_truncation(experiment):
+    conn, ids = experiment
+    trial = ids["trials"][0]
+    model = FakeModel([Reply(text="", finish_reason="length", out_tokens=1000)])
+    result = run_trial(conn, trial, deps=Dependencies(model, lambda *args: ""))
+    assert result.outcome == "agent_error"
+    row = conn.execute(
+        "SELECT status,run_outcome,outcome_reason,final_answer,out_tokens FROM sa_trials WHERE trial_id=%s",
+        (trial,),
+    ).fetchone()
+    assert row == ("error", "agent_error", "agent_output_truncated", None, 1000)
+    row = conn.execute(
+        "SELECT attributes->>'engine.output_truncated' FROM sa_spans WHERE trial_id=%s",
+        (trial,),
+    ).fetchone()
+    assert row == ("true",)
+
+
 def test_budget_exhaustion_does_not_call_model(experiment):
     conn, ids = experiment
     conn.execute(

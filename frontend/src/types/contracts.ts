@@ -3857,6 +3857,10 @@ export interface Runtime {
    * true 면 풀이 모델 호출마다 도구 호출을 강제(OpenAI·DeepSeek·Google 호환 tool_choice=required, Anthropic any). 글만 쓰고 끝나는 길을 막음. answer_tool=true 일 때만. 칸 없음 = false. 판정기 호출에는 안 씀
    */
   require_tool_call?: boolean;
+  /**
+   * 풀이 모델의 reasoning 강도 (12/13). 지금은 OpenAI 만 전달하고 다른 회사는 실행 전에 막음. 칸 없음 = 회사 기본값(gpt-5.4-mini 는 none). OpenAI 는 none 이 아니면 temperature 1 만 받음. reasoning 토큰도 max_output_tokens 안에 셈. 주의: gpt-5.4-mini 는 Chat Completions 에서 도구와 none 이 아닌 값을 같이 쓰면 400 거절(Responses API 필요, 12/13 실측) → 지금 어댑터로는 풀이에 none 만 실제로 동작
+   */
+  reasoning_effort?: "none" | "low" | "medium" | "high";
 }
 export interface RegisterAgentResponse {
   /**
@@ -4455,6 +4459,7 @@ export interface ExperimentsPrereg {
         | "agent_max_steps"
         | "agent_invalid_tool_call"
         | "agent_llm_refused"
+        | "agent_output_truncated"
         | "agent_crash"
         | "timeout_wall_clock"
       ) &
@@ -4475,6 +4480,7 @@ export interface ExperimentsPrereg {
         | "agent_max_steps"
         | "agent_invalid_tool_call"
         | "agent_llm_refused"
+        | "agent_output_truncated"
         | "agent_crash"
         | "timeout_wall_clock"
       ) &

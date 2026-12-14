@@ -69,11 +69,14 @@ class ToolCall:
     name: str
     arguments: str
     signature: str = ""  # Gemini 3 thought_signature. 다음 요청에 그대로 돌려주지 않으면 400 (12/08 실측)
+    reasoning: str = ""  # OpenAI Responses 의 암호화된 reasoning 항목(JSON 목록). 응답의 첫 호출에만 붙이고 다음 요청에 돌려줌
 
     def as_dict(self) -> dict:
         data = {"id": self.id, "type": "function", "function": {"name": self.name, "arguments": self.arguments}}
         if self.signature:
             data["extra_content"] = {"google": {"thought_signature": self.signature}}
+        if self.reasoning:
+            data["extra_content"] = {**data.get("extra_content", {}), "openai": {"reasoning": self.reasoning}}
         return data
 
 
@@ -152,6 +155,7 @@ class ChatModel(Protocol):
         timeout_sec: float,
         price: Price,
         require_tool: bool = False,
+        reasoning_effort: str | None = None,
     ) -> Reply: ...
 
 
@@ -385,6 +389,58 @@ def _openai_reply(response, provider, price, messages, free_paths=None):
         raise ValueError("모델 API 응답 또는 사용량이 올바르지 않습니다.") from None
 
 
+def _responses_input(messages):
+    """Chat Completions 모양 대화 → Responses input 항목. 첫 호출에 붙은 reasoning 항목을 호출들 앞에 돌려 놓습니다."""
+    items = []
+    for m in messages:
+        if m["role"] == "tool":
+            items.append({"type": "function_call_output", "call_id": m["tool_call_id"], "output": m["content"]})
+            continue
+        if m.get("content"):
+            items.append({"role": m["role"], "content": m["content"]})
+        for c in m.get("tool_calls") or []:
+            saved = (c.get("extra_content") or {}).get("openai", {}).get("reasoning")
+            if saved:
+                items.extend(json.loads(saved))
+            items.append({"type": "function_call", "call_id": c["id"], "name": c["function"]["name"],
+                          "arguments": c["function"]["arguments"]})
+    return items
+
+
+def _responses_reply(response, price):
+    try:
+        usage = response.usage
+        in_tokens, out_tokens = _tokens(usage.input_tokens), _tokens(usage.output_tokens)
+        reasoning, calls, text = [], [], []
+        for item in response.output:
+            if item.type == "reasoning":
+                reasoning.append(item.model_dump(exclude_none=True))
+            elif item.type == "function_call":
+                calls.append(ToolCall(item.call_id, item.name, item.arguments or ""))
+            elif item.type == "message":
+                text.extend(part.text for part in item.content if part.type == "output_text")
+        if calls and reasoning:
+            calls[0] = ToolCall(calls[0].id, calls[0].name, calls[0].arguments,
+                                reasoning=json.dumps(reasoning, ensure_ascii=False))
+        incomplete = getattr(response, "incomplete_details", None)
+        if response.status == "incomplete" and getattr(incomplete, "reason", None) == "max_output_tokens":
+            finish = "length"
+        else:
+            finish = "tool_calls" if calls else "stop"
+        return Reply(
+            text="".join(text),
+            tool_calls=tuple(calls),
+            in_tokens=in_tokens,
+            out_tokens=out_tokens,
+            model=response.model,
+            finish_reason=finish,
+            cost_krw=price.calculate(in_tokens, out_tokens),
+            source="openai",
+        )
+    except (AttributeError, TypeError):
+        raise ValueError("모델 API 응답 또는 사용량이 올바르지 않습니다.") from None
+
+
 def _anthropic_reply(response, price):
     try:
         usage = response.usage
@@ -428,7 +484,7 @@ class ProviderModel:
 
     def chat(
         self, *, provider, model, messages, tools, temperature, seed, max_tokens, max_api_retries, timeout_sec, price,
-        require_tool=False,
+        require_tool=False, reasoning_effort=None,
     ):
         if provider not in _KEY_NAMES:
             raise NotImplementedError("지원하지 않는 모델 공급자입니다.")
@@ -437,6 +493,9 @@ class ProviderModel:
         if provider == "anthropic" and max_tokens is None:
             raise ValueError("Anthropic 호출에는 max_tokens를 명시해야 합니다.")
         request = {"model": model}
+        if reasoning_effort is not None and provider != "openai":
+            # shortcut: 회사마다 인자 이름·값이 달라 OpenAI 만 연결. 다른 회사는 실측 뒤 추가.
+            raise NotImplementedError("reasoning_effort 는 지금 OpenAI 만 지원합니다.")
         if provider != "anthropic":
             # Anthropic SDK 2.x 는 temperature 인자가 없고 현재 Claude 모델도 샘플링 값을 받지 않습니다 (11/29 실측).
             request["temperature"] = temperature
@@ -460,10 +519,23 @@ class ProviderModel:
             # 호환 API의 공식 인자 목록에 seed가 없으므로 OpenAI에만 전달합니다.
             if provider == "openai":
                 request["seed"] = seed
+            if reasoning_effort is not None:
+                request["reasoning_effort"] = reasoning_effort
             if max_tokens is not None:
                 request["max_completion_tokens" if provider == "openai" else "max_tokens"] = max_tokens
+        # Chat Completions 는 gpt-5.4-mini 에서 도구 + reasoning 을 400 으로 거절(12/13 실측) → 그때만 Responses API.
+        # 기존 요청(reasoning 없음·none)은 Chat Completions 그대로라 예전 실험과 같습니다.
+        responses = provider == "openai" and reasoning_effort not in (None, "none")
         if tools:
             request["tools"] = _provider_tools(tools, provider)
+        if responses:
+            # store=False 라 서버에 대화를 남기지 않고, 암호화된 reasoning 을 받아 다음 요청에 직접 돌려줍니다. seed 는 Responses 에 없음.
+            request = {"model": model, "temperature": temperature, "input": _responses_input(request["messages"]),
+                       "reasoning": {"effort": reasoning_effort}, "store": False,
+                       "include": ["reasoning.encrypted_content"],
+                       **({"max_output_tokens": max_tokens} if max_tokens is not None else {}),
+                       **({"tools": [{"type": "function", **t["function"]} for t in request["tools"]]}
+                          if "tools" in request else {})}
         if require_tool:
             # 풀이 호출에서만 켭니다(runtime.require_tool_call). 하나 이상 호출을 강제할 뿐 '정확히 하나'는 아님 — 섞이면 엔진 B안.
             # Google 은 OpenAI 호환 API 라 같은 값. shortcut: DeepSeek thinking 모드·일부 Anthropic 설정은 강제 호출을 거절함,
@@ -484,6 +556,8 @@ class ProviderModel:
                 configured = client.with_options(max_retries=0, timeout=remaining)
                 if provider == "anthropic":
                     return _anthropic_reply(configured.messages.create(**copy.deepcopy(request)), price)
+                if responses:
+                    return _responses_reply(configured.responses.create(**copy.deepcopy(request)), price)
                 response = configured.chat.completions.create(**copy.deepcopy(request))
                 free_paths = _google_free_paths(tools) if provider == "google" and tools else None
                 return _openai_reply(response, provider, price, messages, free_paths)
@@ -513,7 +587,7 @@ class OpenAIModel(ProviderModel):
 
     def chat(
         self, *, provider, model, messages, tools, temperature, seed, max_tokens, max_api_retries, timeout_sec, price,
-        require_tool=False,
+        require_tool=False, reasoning_effort=None,
     ):
         if provider != "openai":
             raise NotImplementedError("OpenAIModel은 OpenAI 전용입니다. 다른 회사는 ProviderModel을 사용하세요.")
@@ -529,6 +603,7 @@ class OpenAIModel(ProviderModel):
             timeout_sec=timeout_sec,
             price=price,
             require_tool=require_tool,
+            reasoning_effort=reasoning_effort,
         )
 
 

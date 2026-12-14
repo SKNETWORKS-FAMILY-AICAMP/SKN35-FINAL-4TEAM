@@ -96,10 +96,12 @@ def run_agent(
     prereg: dict,
     confirmation: dict | None = None,
     write_scenario: dict | None = None,
+    stop_on_output_truncation: bool = True,
 ) -> RunResult:
     """설정·정답 없는 문항만 받아 trace를 만듭니다. 입력 dict는 변경하지 않습니다.
 
     confirmation(P-05 고정 답)과 write_scenario는 엔진 전용이며 모델 메시지에 넣지 않습니다.
+    stop_on_output_truncation=False는 변경 전 trace를 재생할 때만 사용합니다.
     """
     snap = copy.deepcopy(contracts.validate("config_snapshot", snap))
     search = ToolSearch(snap) if snap.get("tool_search") else None
@@ -112,6 +114,8 @@ def run_agent(
     answer_tool = bool(runtime.get("answer_tool"))
     # 예전 요청 dict 를 그대로 두려고 켰을 때만 넘깁니다.
     forced = {"require_tool": True} if runtime.get("require_tool_call") else {}
+    if "reasoning_effort" in runtime:
+        forced["reasoning_effort"] = runtime["reasoning_effort"]
     every = [*snap["tools"], *proxy.tools, *([SEARCH_TOOL] if search else []), *([SUBMIT_TOOL] if answer_tool else [])]
     final = None
     steps = 0
@@ -156,11 +160,14 @@ def run_agent(
             except ModelError as exc:
                 record.model_error(snap["model"]["name"], at, exc)
                 return finish(exc.reason)
-            record.model(snap["model"]["name"], at, reply)
+            output_truncated = stop_on_output_truncation and reply.finish_reason == "length"
+            record.model(snap["model"]["name"], at, reply, output_truncated=output_truncated)
             # 소유권·취소 검사보다 먼저, 이미 받은 응답의 비용을 호출자에게 넘깁니다.
             deps.on_model_span(copy.deepcopy(record.spans[-1]))
             storage_text(reply.message())
             remaining()
+            if output_truncated:
+                return finish("agent_output_truncated")
             messages.append(reply.message())
             if reply.finish_reason == "refusal":
                 return finish("agent_llm_refused")
