@@ -1,6 +1,7 @@
 """외부 에이전트 API v1 시험 호출. 로컬 테스트 서버에서 계약을 확인한다."""
 
 import math
+from time import perf_counter
 from typing import Annotated
 
 import httpx
@@ -39,6 +40,48 @@ def probe_agent_v1(
     timeout_sec: float = 5,
 ) -> TrialResponse:
     """유효한 응답을 반환하고 HTTP·연결·형식 실패는 ProbeError로 구분한다."""
+    result, _ = _request_trial(endpoint, api_key, request, timeout_sec)
+    return result
+
+
+def diagnose_agent_v1(
+    endpoint: str,
+    api_key: str,
+    request: TrialRequest,
+    *,
+    timeout_sec: float = 5,
+) -> dict[str, JsonValue]:
+    """시험 호출 한 건을 기본 진단 JSON으로 변환한다. elapsed_ms는 클라이언트가 측정한 경과 시간이다."""
+    started = perf_counter()
+    try:
+        result, http_status = _request_trial(endpoint, api_key, request, timeout_sec)
+    except ProbeError as error:
+        outcome = {
+            "status": "failed",
+            "error_code": error.code,
+            "http_status": error.status_code,
+            "response_format_valid": False if error.code == "invalid_response" else None,
+            "output": None,
+            "agent_version": None,
+        }
+    else:
+        outcome = {
+            "status": "ok",
+            "error_code": None,
+            "http_status": http_status,
+            "response_format_valid": True,
+            "output": result.output,
+            "agent_version": result.agent_version,
+        }
+    return {
+        "trial_id": request.trial_id,
+        **outcome,
+        "elapsed_ms": round((perf_counter() - started) * 1000, 1),
+        "unavailable_metrics": ["token_cost", "tool_diagnostics"],
+    }
+
+
+def _request_trial(endpoint: str, api_key: str, request: TrialRequest, timeout_sec: float) -> tuple[TrialResponse, int]:
     try:
         url = httpx.URL(endpoint)
     except (httpx.InvalidURL, TypeError):
@@ -73,4 +116,4 @@ def probe_agent_v1(
         raise ProbeError("invalid_response", response.status_code) from None
     if result.trial_id != request.trial_id:
         raise ProbeError("invalid_response", response.status_code)
-    return result
+    return result, response.status_code

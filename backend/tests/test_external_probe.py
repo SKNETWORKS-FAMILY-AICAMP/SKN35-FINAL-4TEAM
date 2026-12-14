@@ -4,9 +4,10 @@ from time import monotonic, sleep
 
 import pytest
 import uvicorn
+from conftest import load
 from external_api_v1_fixture import TEST_KEY, app
 
-from slotagent.api.external_probe import ProbeError, TrialRequest, probe_agent_v1
+from slotagent.api.external_probe import ProbeError, TrialRequest, diagnose_agent_v1, probe_agent_v1
 
 
 @pytest.fixture(scope="module")
@@ -59,3 +60,20 @@ def test_probe_distinguishes_http_failures(endpoint, path, key, timeout, code, s
 def test_probe_rejects_non_loopback_url():
     with pytest.raises(ProbeError, match="invalid_endpoint"):
         probe_agent_v1("https://example.test/v1/agent", TEST_KEY, TrialRequest(trial_id=27, input="check"))
+
+
+@pytest.mark.parametrize(
+    "example",
+    load("external_api_basic_diagnostic.json")["cases"],
+    ids=lambda example: example["scenario"],
+)
+def test_basic_diagnostic_matches_example_over_http(endpoint, example):
+    path, key, timeout = {
+        "normal": ("", TEST_KEY, 5),
+        "authentication_failed": ("", "invalid-key", 5),
+        "timeout": ("/slow", TEST_KEY, 0.1),
+        "invalid_response": ("/invalid-response", TEST_KEY, 5),
+    }[example["scenario"]]
+    result = diagnose_agent_v1(endpoint + path, key, TrialRequest.model_validate(example["input"]), timeout_sec=timeout)
+    assert isinstance(result["elapsed_ms"], (int, float)) and result["elapsed_ms"] >= 0
+    assert result == {**example["output"], "elapsed_ms": result["elapsed_ms"]}
