@@ -1,5 +1,27 @@
 # 작업 인계 기록
 
+## 2026-12-13 밤 · Claude · taemin (E1 감사 준비·held 채점 확인·재채점 대조 도구, 중단)
+- 로드맵(제안, 4명 확인 전): `D:\final_test\to_team\roadmap_1213.html` — 완료 범위 = 기술 검증. 0 E1 감사 → 1+2 채점 기준 개편·여러 경로 환경(한 팩 버전) ∥ E 엔진 통제 비교 → 3 실패 근거 화면 → 4 외부 에이전트 실제 실행 1건.
+- E1 감사 표본(실험 7, 100건·이중 30): `D:\final_test\audit_e1_1213\`. 사람 라벨 0건(①이 1차 예정). `labels_r1_AI.csv` 는 AI 라벨 → E1 아님, 대조만(`ai_label_compare.md`, 일치 86/100).
+- AI 대조에서 나온 4건을 held 6실험으로 확인 → ② 확인 요청 `D:\final_test\to_role2\audit_followups_1213.md`(전달됨): JSON 문자열 exact 비교 거짓 실패 25, 판정기 grounded 반대 41(후보), UNCERTAIN_WRITE order 6(실험 7 S), APPROVAL_DATA_REVISION 쓰기 뒤 재확인 통과 6(거짓 성공 후보). held 점수는 안 고침.
+- 새 도구 `scripts/eng_held_regrade_check.py`(읽기 전용, 저장된 투표만, 새 판정기 호출 시 missing_vote): 채점 7 = 600/600 same. JSON 파싱 비교를 임시로 끼우면 시행 1147 이 diff 로 잡힘(감지 확인). **채점 8~12 는 돌리다 중단** → 내일 `--runs 8 9 10 11 12`(약 30분, 백그라운드).
+- 남은 것: 8~12 대조 → 결과를 로드맵 "기존 기록 보존" 기준선으로. E 단계 바꿀 동작 합의(제안: 남은 단계 안내). 커밋 안 함.
+- 12/14 커밋·push: 시험(Docker 제외) 3222 통과·3 실패 = test_server_to_grading 의 docker 2개(Docker 꺼짐)·alt_success-local 1개(단독 재실행 통과, 전체 실행 때만 실패). ruff I001 17건은 이번 변경과 무관한 import 순서라 손대지 않음(원인 미확인).
+
+## 2026-12-13 오후 · Claude · taemin (reasoning 설정, ① 먼저 적용·4명 확인 전)
+- 실측: gpt-5.4-mini 기본 reasoning = none (held gpt 실험 전부 reasoning 없이 돎). none 이 아니면 temperature 1 만 받음. **Chat Completions 에서 도구 + reasoning 은 400 거절**("use /v1/responses").
+- 계약 `runtime.reasoning_effort`(선택, none·low·medium·high) + `llm.py` OpenAI 만 전달(다른 회사는 NotImplementedError) + 루프 전달 + 시험. 칸 없으면 요청 그대로 → 기존 해시·실험 불변. Neon 0015 적용.
+- 실험 13(gpt low, temp 1, 상한 2000)·14(같은 팩 7·문항의 기준) 만들고 시작 → 13 이 400 으로 실패해 둘 다 stop(시행 240 취소, 비용 0). 스크립트·상태 `D:\final_test\reasoning_1213\`. 실험 2 는 팩 6 이라 기준으로 못 씀.
+- Responses 경로 추가: OpenAI + reasoning_effort(none 제외)일 때만 `/v1/responses`(store=False, 암호화 reasoning 항목을 첫 도구 호출 `ToolCall.reasoning` → `extra_content.openai` 로 다음 요청에 돌려줌, 재생도 복원). 그 밖의 호출은 Chat Completions 그대로. 실제 2턴 호출 확인.
+- 실험 15(low, temp 1, 상한 2000)·16(기준, held 와 같은 gpt 버전) 실행 중 일시 정지(12/13 저녁): 15 = 77/120 완료, 16 = 0/120. 잘림·단계 한도 0. 규칙 관문 근사(판정기 없음, 실험 2 에서 공식과 57/59·58/60 일치): 15 A 66%·S 53% (부분). 다시 시작 = `docker compose --profile worker up -d --scale worker=2`, 상태 `D:\final_test\reasoning_1213\status.py`·`preview.py`. 워커 이미지 `slotagent-worker:local` = 지금 작업 트리.
+- 별건: held 단계 한도 거절 표본 → ② 메모 `D:\final_test\to_role2\held_sibling_tools_1213.md`. DeepSeek·Gemini 실제 청구가 DB 비용보다 훨씬 적음(캐시 적중·비피크 할인 미반영) — 가격표 보정은 보류.
+
+## 2026-12-13 · Claude · taemin (출력 잘림 종료 사유, ① 먼저 적용·4명 확인 전)
+- 근거: held(실험 7~12) 제출 누락 620건 중 deepseek 157건 = `max_output_tokens=1000` 에서 `finish_reason=length`, 본문·호출 없음 → 엔진이 정상 완료로 처리. 잘린 응답 있던 시행 A 106/300·S 72/300. 집계·판단 `D:\final_test\to_team\generality_1213.md`, 팀 공지 `notice_1213.md`.
+- Codex 검토 패치 적용: 계약 outcome_reason `agent_output_truncated`(agent_error), DB 0015(CHECK 확장, Neon 12/13 적용), 엔진 0.3.1 `loop.py` length 면 바로 종료(잘린 응답 안 호출·제출 미사용), 예시 trace, TS 타입, 테스트. ① 보강: `replay_trial` 은 `harness_version`(0.3.1~ 새 규칙), trace 만이면 span 속성 — 실제 held deepseek 잘림 시행 재생 일치.
+- 영향: 잃은 157건 회복 없음. 새 동작이면 held 에서 잘린 뒤 계속 풀어 성공한 9건(A 3·S 6)은 실패.
+- 남은 것: 4명 확인 → 커밋·dev. deepseek dev 상한 짝 실행(A·S × 1000·2000, 지금 엔진). 리포트 잘림 표시. AGENTS.md 의 "다음은 0006" 은 오래된 문구(실제 다음 0016).
+
 ## 2026-12-11 낮 · Claude · taemin (pack 7 본실험 준비)
 - `run_pilot_1205.PACK` → `packs/it_ops/v0.3-grader020-review5`(= Neon pack 7 locked). 지시문·servers.json·tool_permissions·server.py·legacy_reads 는 v0.3 과 sha 같음 → round 2·3 후보·P 지시문 그대로 유효. held 읽기 점검: 40유형·150문항, 열람·풀이 0.
 - held 실험 생성 때 `prereg.pilot_reporting.detectable_difference` = 사전 등록 4절 값(`HELD_DETECTABLE`), 계약 검사·`test_eng_pilot_1205` 통과.
