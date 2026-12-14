@@ -1,0 +1,181 @@
+"""Local runner CLI for preparing and verifying signed trial submissions."""
+
+import argparse
+import base64
+import hashlib
+import json
+import os
+from datetime import datetime
+from pathlib import Path
+
+import httpx
+from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
+from cryptography.hazmat.primitives.serialization import load_pem_private_key
+
+from slotagent.common import contracts
+from slotagent.common.hashing import canonical_hash, canonical_json
+
+
+def key_id(public_key: Ed25519PublicKey) -> str:
+    return "sha256:" + hashlib.sha256(public_key.public_bytes_raw()).hexdigest()
+
+
+def signing_bytes(payload: dict) -> bytes:
+    return canonical_json(payload).encode("utf-8")
+
+
+def sign_submission(
+    work: dict, trace: dict, private_key: Ed25519PrivateKey, *, started_at: str, finished_at: str
+) -> dict:
+    job, trial, lease = work["job"], work["trial"], work["lease"]
+    # shortcut: runner_trial is a draft kind. Validate the shared shape until the queue schema adds it.
+    if job["kind"] != "runner_trial":
+        raise ValueError("Expected runner_trial")
+    contracts.validate("job_payload", {**job, "kind": "run_trial"})
+    snapshot = contracts.validate("config_snapshot", trial["config_snapshot"])
+    digest = canonical_hash(snapshot)
+    if digest != trial["config_hash"]:
+        raise ValueError("Configuration hash mismatch")
+    job_id, lease_id = lease["job_id"], lease["lease_id"]
+    if type(job_id) is not int or job_id < 1 or not isinstance(lease_id, str) or not lease_id:
+        raise ValueError("Invalid lease")
+    if type(trial["attempt"]) is not int or trial["attempt"] < 1:
+        raise ValueError("Invalid trial attempt")
+    for field, expected in (("trial_id", job["trial_id"]), ("attempt", trial["attempt"])):
+        if field in trace and trace[field] is not None and (type(trace[field]) is not int or trace[field] != expected):
+            raise ValueError(f"Trace {field} does not match the leased trial")
+    trace = contracts.validate("trace", {**trace, "trial_id": job["trial_id"], "attempt": trial["attempt"]})
+    start, end = datetime.fromisoformat(started_at), datetime.fromisoformat(finished_at)
+    if start.tzinfo is None or end.tzinfo is None or end < start:
+        raise ValueError("Trial timestamps must have time zones and be in order")
+    payload = {
+        "schema_version": 1,
+        "lease": {"job_id": job_id, "lease_id": lease_id},
+        "started_at": started_at,
+        "finished_at": finished_at,
+        "config_hash": digest,
+        "trace": trace,
+    }
+    return {
+        "payload": payload,
+        "signature": {
+            "algorithm": "Ed25519",
+            "key_id": key_id(private_key.public_key()),
+            "value_base64": base64.b64encode(private_key.sign(signing_bytes(payload))).decode("ascii"),
+        },
+    }
+
+
+def verify_submission(submission: dict, public_key: Ed25519PublicKey) -> None:
+    signature = submission["signature"]
+    if signature["algorithm"] != "Ed25519" or signature["key_id"] != key_id(public_key):
+        raise InvalidSignature
+    raw = base64.b64decode(signature["value_base64"], validate=True)
+    if base64.b64encode(raw).decode("ascii") != signature["value_base64"]:
+        raise InvalidSignature
+    public_key.verify(raw, signing_bytes(submission["payload"]))
+
+
+def read_json(path: Path) -> dict:
+    def unique_keys(pairs):
+        result = dict(pairs)
+        if len(result) != len(pairs):
+            raise ValueError("Duplicate JSON key")
+        return result
+
+    value = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_keys)
+    if not isinstance(value, dict):
+        raise ValueError("Expected a JSON object")
+    return value
+
+
+def request_local(base_url: str, route: str, body: dict | None = None) -> dict | None:
+    url = httpx.URL(base_url)
+    # shortcut: Use a fixed loopback origin until the platform runner endpoints are ready.
+    if url.scheme != "http" or url.host != "127.0.0.1" or url.path != "/" or url.userinfo or url.query or url.fragment:
+        raise ValueError("Expected a local HTTP origin")
+    token = os.environ.get("SLOTAGENT_RUNNER_TOKEN", "")
+    if not token or not token.isascii() or not all(33 <= ord(char) <= 126 for char in token):
+        raise ValueError("Set SLOTAGENT_RUNNER_TOKEN to a valid bearer token")
+    with httpx.Client(timeout=5, trust_env=False, follow_redirects=False) as client:
+        response = client.post(url.copy_with(path=route), headers={"Authorization": f"Bearer {token}"}, json=body)
+    response.raise_for_status()
+    if route == "/runner/v1/lease" and response.status_code == 204:
+        return None
+    value = response.json()
+    if not isinstance(value, dict):
+        raise ValueError("Expected a JSON response object")
+    return value
+
+
+def write_json(path: Path, value: dict) -> None:
+    encoded = json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False)
+    with path.open("x", encoding="utf-8") as output:
+        output.write(encoded + "\n")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    sign = commands.add_parser("sign")
+    for name in ("job", "trace", "private-key", "output"):
+        sign.add_argument(f"--{name}", type=Path, required=True)
+    sign.add_argument("--started-at", required=True)
+    sign.add_argument("--finished-at", required=True)
+    verify = commands.add_parser("verify")
+    verify.add_argument("--submission", type=Path, required=True)
+    verify.add_argument("--public-key-base64", required=True)
+    lease = commands.add_parser("lease")
+    lease.add_argument("--base-url", required=True)
+    lease.add_argument("--output", type=Path, required=True)
+    submit = commands.add_parser("submit")
+    submit.add_argument("--base-url", required=True)
+    submit.add_argument("--submission", type=Path, required=True)
+    args = parser.parse_args()
+    try:
+        if args.command == "verify":
+            document = read_json(args.submission)
+            public = Ed25519PublicKey.from_public_bytes(base64.b64decode(args.public_key_base64, validate=True))
+            verify_submission(document.get("submission", document), public)
+            print("Signature verified")
+        elif args.command == "sign":
+            document = read_json(args.job)
+            key = load_pem_private_key(args.private_key.read_bytes(), password=None)
+            if not isinstance(key, Ed25519PrivateKey):
+                raise ValueError("Expected an Ed25519 private key")
+            submission = sign_submission(
+                document.get("payload", document),
+                read_json(args.trace),
+                key,
+                started_at=args.started_at,
+                finished_at=args.finished_at,
+            )
+            write_json(args.output, submission)
+        elif args.command == "lease":
+            if args.output.exists():
+                raise FileExistsError(args.output)
+            work = request_local(args.base_url, "/runner/v1/lease")
+            if work is None:
+                print("No work available")
+            else:
+                write_json(args.output, work)
+        else:
+            document = read_json(args.submission)
+            receipt = request_local(args.base_url, "/runner/v1/submit", document.get("submission", document))
+            print(json.dumps(receipt, ensure_ascii=True))
+    except httpx.HTTPStatusError as error:
+        parser.exit(1, f"Runner request failed (HTTP {error.response.status_code})\n")
+    except httpx.TimeoutException:
+        parser.exit(1, "Runner request timed out\n")
+    except httpx.RequestError:
+        parser.exit(1, "Could not connect to the local runner server\n")
+    except InvalidSignature:
+        parser.exit(1, "Signature verification failed\n")
+    except (OSError, ValueError, KeyError, TypeError, OverflowError, UnsupportedAlgorithm, httpx.InvalidURL):
+        parser.exit(1, "Invalid runner input, key or output path\n")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
