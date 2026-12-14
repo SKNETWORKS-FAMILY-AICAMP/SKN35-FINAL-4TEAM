@@ -1,0 +1,27 @@
+# Genspark Custom Agent 설정 (git이 원본)
+name: genspark-it-ops-plan-verify
+platform: genspark_custom_agent
+task_type: custom_super_agent
+
+# Genspark 에이전트 설정 화면에서 확인해 채운다. 비어 있으면 실행 스크립트가 실행을 거부한다.
+agent_config_id: ""
+
+# Genspark 설정값을 그대로 적는다 (추측하지 않는다).
+model: ""
+temperature: ""
+
+# 연습 MCP 연결 상태: connected | knowledge_files | none | unknown
+mcp_connection: unknown
+
+# 연결한 도구 목록. 연습 MCP면 packs/it_ops/v0.2/practice/servers.json의 도구 50개.
+tools: []
+
+# 공유 범위: only_me | link | store
+sharing: link
+
+# 비교군 설명
+expected_structure: plan_and_verify
+notes: |
+  - SlotAgent 자체 ReAct 엔진과 구조가 다른 비교군이다.
+  - 연습 MCP를 붙이지 못하면 결과 채점만 가능하므로 "제한된 비교"로 표기한다.
+  - 실행마다 과금되므로 파일럿은 10~15문항, 3회 반복으로 제한한다.

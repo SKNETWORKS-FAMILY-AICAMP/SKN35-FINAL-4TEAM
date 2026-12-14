@@ -4,6 +4,7 @@
 
 ## 안내와 상세 문서
 
+- [테스트 에이전트와 Genspark 제안 에이전트 구조 비교 — 2026-12-14](agent_structure_comparison_20261214.md)
 - [rc-1.15 시간·판정 일관성 보완 — 실제18표·기대17표, 2026-12-09](judge_rc115_consistency_review_20261209.md)
 - [rc-1.14 실제 재검증 — 형식18/18·기대15/18, 2026-12-09](judge_rc114_live_review_20261209.md)
 - [판정기 rc-1.14 결과·실패 단계 출력 규칙 보완 — 2026-12-09](judge_rc114_result_format_20261209.md)
