@@ -165,7 +165,15 @@ def main() -> int:
             receipt = request_local(args.base_url, "/runner/v1/submit", document.get("submission", document))
             print(json.dumps(receipt, ensure_ascii=True))
     except httpx.HTTPStatusError as error:
-        parser.exit(1, f"Runner request failed (HTTP {error.response.status_code})\n")
+        status = error.response.status_code
+        if status == 403:
+            try:
+                body = error.response.json()
+            except ValueError:
+                body = None
+            if isinstance(body, dict) and body.get("code") == "signature_invalid":
+                parser.exit(1, "Runner request failed (HTTP 403): signature_invalid\n")
+        parser.exit(1, f"Runner request failed (HTTP {status})\n")
     except httpx.TimeoutException:
         parser.exit(1, "Runner request timed out\n")
     except httpx.RequestError:

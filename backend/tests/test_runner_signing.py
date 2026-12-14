@@ -5,13 +5,16 @@ import socket
 from pathlib import Path
 from threading import Thread
 from time import monotonic, sleep
+from typing import Annotated
 
+import httpx
 import pytest
 import uvicorn
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives.serialization import Encoding, NoEncryption, PrivateFormat
 from fastapi import FastAPI, Header, HTTPException, Response
+from fastapi.responses import JSONResponse
 
 from slotagent.common.hashing import canonical_hash
 from slotagent.runner_signing import main, sign_submission, verify_submission
@@ -111,7 +114,7 @@ def test_runner_cli_round_trip_over_http(inputs, tmp_path, monkeypatch, capsys):
     accepted = {}
 
     @app.post("/runner/v1/lease")
-    def lease(authorization: str = Header()):
+    def lease(authorization: Annotated[str | None, Header()] = None):
         nonlocal leased
         if authorization != "Bearer local-test-token":
             raise HTTPException(401)
@@ -121,13 +124,13 @@ def test_runner_cli_round_trip_over_http(inputs, tmp_path, monkeypatch, capsys):
         return work
 
     @app.post("/runner/v1/submit")
-    def submit(submission: dict, authorization: str = Header()):
+    def submit(submission: dict, authorization: Annotated[str | None, Header()] = None):
         if authorization != "Bearer local-test-token":
             raise HTTPException(401)
         try:
             verify_submission(submission, key.public_key())
-        except InvalidSignature:
-            raise HTTPException(422) from None
+        except (InvalidSignature, KeyError, TypeError, ValueError):
+            return JSONResponse({"code": "signature_invalid"}, status_code=403)
         payload = submission["payload"]
         assert payload["lease"] == work["lease"]
         assert payload["trace"]["trial_id"] == work["job"]["trial_id"]
@@ -184,12 +187,25 @@ def test_runner_cli_round_trip_over_http(inputs, tmp_path, monkeypatch, capsys):
                 assert cli("submit", "--base-url", url, "--submission", submission_path) == 0
                 assert json.loads(capsys.readouterr().out) == {"receipt_id": 1, "trial_id": 1201}
             assert len(accepted) == 1
+            previous_key_submission = sign_submission(work, trace, Ed25519PrivateKey.generate(), **TIMES)
+            with httpx.Client(base_url=url, trust_env=False) as client:
+                for headers in ({}, {"Authorization": "Bearer wrong-token"}):
+                    response = client.post("/runner/v1/submit", json=previous_key_submission, headers=headers)
+                    assert response.status_code == 401
+                response = client.post(
+                    "/runner/v1/submit",
+                    json=previous_key_submission,
+                    headers={"Authorization": "Bearer local-test-token"},
+                )
+                assert (response.status_code, response.json()) == (403, {"code": "signature_invalid"})
             changed = json.loads(submission_path.read_text(encoding="utf-8"))
             changed["payload"]["trace"]["attempt"] += 1
             submission_path.write_text(json.dumps(changed), encoding="utf-8")
             with pytest.raises(SystemExit) as rejected:
                 cli("submit", "--base-url", url, "--submission", submission_path)
-            assert rejected.value.code == 1 and "HTTP 422" in capsys.readouterr().err
+            assert rejected.value.code == 1
+            assert "HTTP 403): signature_invalid" in capsys.readouterr().err
+            assert len(accepted) == 1
         finally:
             server.should_exit = True
             thread.join(timeout=5)
