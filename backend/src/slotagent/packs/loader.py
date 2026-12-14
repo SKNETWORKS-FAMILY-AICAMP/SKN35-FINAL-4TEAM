@@ -110,7 +110,7 @@ def read_pack(pack_dir):
     golden = []
     keys = set()
     for entry in pack.get("golden", []):
-        key = (entry["template"], entry["kind"])
+        key = (entry["template"], entry["kind"], entry.get("task_code"))
         if key in keys or entry["template"] not in templates or entry["kind"] not in {
             "success", "alt_success", "near_miss", "forbidden"
         }:
@@ -137,6 +137,13 @@ def load_pack(conn, pack_dir) -> int:
     """
     pack, snapshots, golden = read_pack(pack_dir)
     with conn.transaction():
+        if len({(g["template"], g["kind"]) for g, _ in golden}) < len(golden):
+            migrated = conn.execute(
+                "SELECT EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname=current_schema() "
+                "AND indexname='sa_golden_trajectories_task_kind_key')"
+            ).fetchone()[0]
+            if not migrated:
+                raise ValueError("Apply migration 0012_task_bound_goldens.sql before loading task-bound goldens")
         has_confirmation = conn.execute(
             "SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() "
             "AND table_name = 'sa_tasks' AND column_name = 'confirmation')"

@@ -43,6 +43,7 @@ def trials_from_export(export: dict) -> list[dict]:
         out.append({"trial_id": trial["trial_id"], "attempt": trial["attempt"], "label": cand["label"],
                     "task": task["code"], "template": task["template_code"], "rep": trial["rep"],
                     "success": grade["success"] if grade else None,
+                    "fail_type": grade.get("first_fail_type") if grade else None,
                     "deferred": (cand["config_snapshot"].get("tool_search") or {}).get("deferred", []),
                     "snapshot": cand["config_snapshot"], "calls": calls})
     return out

@@ -8,7 +8,10 @@ from test_stats_analyze import bigger as bigger
 
 from slotagent.api.eng_app import create_app
 from slotagent.api.eng_experiments import comparisons_for_analysis
+from slotagent.chatbot import results
 from slotagent.chatbot.results import metric_line
+from slotagent.common.llm import ToolCall
+from slotagent.engine.write_proxy import ToolExecutionError
 from slotagent.reports import build as build_report
 from slotagent.stats.analyze import analyze
 from slotagent.workers.eng_main import grade_once, stats_once
@@ -16,8 +19,15 @@ from slotagent.workers.registry import HANDLERS
 
 
 def test_result_chat_matches_generated_final_report(experiment, engine_db, monkeypatch):
+    read = ToolCall("issues", "list_issues", '{"owner":"acme","repo":"ops-service"}')
+    failed = model_answer('{"answer":"wrong"}', read)
+
+    def tool_error(*args):
+        raise ToolExecutionError('{"error":"fixture error"}')
+
+    failed.call_tool = tool_error
     conn, ids, _ = prepare(
-        experiment, info("ok"), deps=[model_answer('{"answer":"ok"}'), model_answer('{"answer":"wrong"}')],
+        experiment, info("ok"), deps=[model_answer('{"answer":"ok"}'), failed],
     )
     experiment_id = ids["experiment"]
     owner = conn.execute("SELECT created_by FROM sa_experiments WHERE experiment_id=%s", (experiment_id,)).fetchone()[0]
@@ -58,6 +68,10 @@ def test_result_chat_matches_generated_final_report(experiment, engine_db, monke
     assert f"{detectable['superiority_pp']}%p" in minimum["metrics"][0]
     hold = client.post(url, json={"text": "왜 판단 보류인가요?"}).json()
     assert content["detail"]["pilot_comparisons"][0]["hold_reason"] in hold["metrics"][0]
+    assert hold["verdict"] == "판단 보류"
+    assert (hold["experiment_id"], hold["analysis_id"], hold["report_ids"]) == (experiment_id, analysis_id, [report_id])
+    assert any("차이 -100" in line and "%p" in line and "신뢰구간 산출 불가" in line for line in hold["metrics"])
+    assert any(trial["cited"] and trial["trial_id"] == ids["trials"][1] for trial in hold["trials"])
     assert any("신뢰구간 산출 불가" in line for line in answer["metrics"])
     for entry in content["evidence"]:
         assert entry["text"] in answer["notes"]
@@ -72,6 +86,41 @@ def test_result_chat_matches_generated_final_report(experiment, engine_db, monke
         (failure["trial_id"],),
     ).fetchall()
     assert recorded and [(s["seq"], s["kind"], s["seconds"]) for s in failure["steps"]] == recorded
+    cause = client.post(url, json={"text": "그 도구 때문에 실패한 거야?"}).json()
+    causal_trial, = cause["trials"]
+    assert causal_trial["trial_id"] == failure["trial_id"]
+    assert causal_trial["first_fail_type"] == "final_answer"
+    stored_calls = conn.execute(
+        """SELECT s.seq, s.name, s.error FROM sa_spans s JOIN sa_trials t USING (trial_id)
+           WHERE s.trial_id=%s AND s.attempt=t.attempt AND s.kind='tool' ORDER BY s.seq""",
+        (failure["trial_id"],),
+    ).fetchall()
+    assert ("list_issues", "tool_error") in [(name, error) for _, name, error in stored_calls]
+    assert [(s["seq"], s["name"], s["error_code"]) for s in causal_trial["steps"]] == stored_calls
+    assert any("이 기록만으로는 실패 원인을 특정할 수 없어요." in note for note in cause["notes"])
+    rows = comparisons_for_analysis(conn, analysis_id, include_values=True)
+    success_row = next(row for row in rows if row["metric"] == "success_rate")
+    with monkeypatch.context() as patched:
+        patched.setattr(results, "comparisons_for_analysis", lambda *args, **kwargs: [
+            dict(success_row, label="P", baseline_value=0.8, candidate_value=0.76, diff=-0.04,
+                 ci_low=-0.09, ci_high=0.01, ci_level=0.95, n_templates=10),
+        ])
+        for order in ("A와 P", "P와 A"):
+            rates = client.post(url, json={"text": f"{order}의 성공률 차이와 신뢰구간은?"}).json()
+            assert rates["metrics"][0] == (
+                "후보 P − 기준 A · 성공률 차이 -4.00%p (95% 신뢰구간 -9.00 ~ +1.00%p)"
+                " · 기준 A 80.00% · 후보 P 76.00% · 판단 보류"
+            )
+    with monkeypatch.context() as patched:
+        patched.setattr(results, "comparisons_for_analysis", lambda *args, **kwargs: [
+            dict(success_row, diff=None, n_tasks=0, reason=None),
+            dict(success_row, metric="latency_p50_sec", diff=None, reason="시간 기록 없음", verdict=None),
+        ])
+        success = client.post(url, json={"text": "성공률 차이는?"}).json()
+        assert any("성공률 차이 산출 불가 · 저장된 비교 수치가 없어요." in line for line in success["metrics"])
+        latency = client.post(url, json={"text": "응답 시간 차이는?"}).json()
+        assert any("응답 시간 차이 산출 불가 · 시간 기록 없음" in line for line in latency["metrics"])
+        assert "시간 기록 없음" not in latency["notes"]
     assert "message" in client.post(url, json={"text": "날씨 알려줘"}).json()
     monkeypatch.setenv("SLOTAGENT_USER_ID", str(owner + 1))
     assert client.post(url, json={"text": "결과 요약"}).status_code == 404
@@ -105,6 +154,20 @@ def test_result_chat_scopes_verdict_cost_and_trials_by_candidate(bigger, engine_
     assert all("후보 C" not in line for line in measured["metrics"])
     assert {trial["label"] for trial in measured["trials"]} == {"B"}
 
+    stored = conn.execute(
+        """SELECT c.baseline_value,c.candidate_value,c.diff,c.ci_low,c.ci_high,c.ci_level
+           FROM sa_comparisons c JOIN sa_experiment_candidates e ON e.experiment_candidate_id=c.exp_candidate_id
+           WHERE c.analysis_id=%s AND e.label='B' AND c.metric='success_rate'""",
+        (analysis_id,),
+    ).fetchone()
+    assert tuple(float(value) for value in stored) == (0.5, 1.0, 0.5, 0.5, 0.5, 0.975)
+    for order in ("A와 B", "B와 A"):
+        rates = client.post(url, json={"text": f"{order}의 성공률 차이와 신뢰구간은?"}).json()
+        assert rates["metrics"][0] == (
+            "후보 B − 기준 A · 성공률 차이 +50.0%p (97.5% 신뢰구간 +50.0 ~ +50.0%p)"
+            " · 기준 A 50.00% · 후보 B 100.00% · 판단 보류"
+        )
+
     unmeasured = client.post(url, json={"text": "후보 C 비용"}).json()
     assert unmeasured["verdict"] == "후보 C 기각"
     assert (
@@ -116,6 +179,26 @@ def test_result_chat_scopes_verdict_cost_and_trials_by_candidate(bigger, engine_
     assert {trial["label"] for trial in unmeasured["trials"]} == {"C"}
     assert (first["first_fail_type"], second["first_fail_type"]) == ("forbidden", "final_answer")
     assert first["trial_id"] > second["trial_id"]
+    no_calls = client.post(url, json={"text": "후보 C는 그 도구 때문에 실패한 거야?"}).json()
+    assert no_calls["trials"] and all(not trial["steps"] for trial in no_calls["trials"])
+    assert "표시할 실패 시행의 도구 호출 기록이 없어요." in no_calls["notes"]
+
+    paired = client.post(url, json={"text": "A는 성공했고 C는 실패한 과제를 보여 줘. 어느 단계에서 실패했어?"}).json()
+    baseline, candidate = paired["trials"]
+    assert (baseline["label"], baseline["success"], candidate["label"], candidate["success"]) == ("A", True, "C", False)
+    assert baseline["task_id"] == candidate["task_id"]
+    assert candidate["first_fail_type"] == "final_answer"
+    assert conn.execute(
+        "SELECT rep FROM sa_trials WHERE trial_id=ANY(%s) ORDER BY trial_id",
+        ([baseline["trial_id"], candidate["trial_id"]],),
+    ).fetchall() == [(0,), (0,)]
+    assert any(
+        f"기준 성공 시행 #{baseline['trial_id']} · 후보 실패 시행 #{candidate['trial_id']} · 첫 실패 단계 final_answer"
+        in note for note in paired["notes"]
+    )
+    no_pair = client.post(url, json={"text": "A는 성공하고 B는 실패한 과제를 보여 줘."}).json()
+    assert no_pair["trials"] == []
+    assert any("시행 쌍이 없어요" in note for note in no_pair["notes"])
 
     stored_cost, = [
         row for row in comparisons_for_analysis(conn, analysis_id, include_values=True)

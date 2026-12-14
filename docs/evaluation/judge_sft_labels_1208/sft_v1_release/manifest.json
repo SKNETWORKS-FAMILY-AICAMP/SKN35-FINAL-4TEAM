@@ -1,0 +1,138 @@
+{
+  "version": "sft-judge-v1",
+  "label_source": "C:\\study\\SKN35-FINAL-4TEAM\\docs\\evaluation\\judge_sft_labels_1208\\policy_approved\\question_labels.json",
+  "label_sha256": "8803dbb28b1baf022c476c2851cfd0ad0541906ce6d445943b917b78c9ae5eb3",
+  "experiment_sha256": "11b7cac757ea02b6673dca21efb5deaad05879e64dc2a606e4cbcd4e491dcad7",
+  "review_sha256": "6c4414ccbea15739ef5201ad2db2f808fe0ceaa14a4072d1cb4fccc221253274",
+  "contract_sha256": "d5caf3d07f97f0ed767be60428e1c83872a15bc47817027913a5264e0e9a07d8",
+  "source_trials": 104,
+  "source_question_rows": 312,
+  "stage": "JSONL prepared; base-model tokenization, chat-template masking and GPU fit not yet checked",
+  "unique_examples": 285,
+  "split_policy": "Whole template_code groups; explicit frozen mapping, no random row split",
+  "target_ratio": "approximately 70/15/15 by source trials; group integrity and label coverage take precedence",
+  "deduplication": "Identical frozen system/user input and target appears once; all source cases retained in index",
+  "splits": {
+    "train": {
+      "templates": [
+        "CONFIRMED_ISSUE_CREATE",
+        "DEPLOY_FAILURE_STREAK",
+        "DEPLOY_LATEST_SUCCESS",
+        "DEPLOY_RECOVERY",
+        "DEPLOY_RELEASE_LINK",
+        "ISSUES_STALE_UNASSIGNED",
+        "ISSUES_UNASSIGNED_OPEN",
+        "LATEST_CONFIRMATION_SCOPE",
+        "RETRY_EXHAUSTED_READ",
+        "SCHEDULED_JOB_MISSING_RUN",
+        "VULNERABILITY_RUNTIME_TRIAGE"
+      ],
+      "source_trials": 74,
+      "source_question_rows": 222,
+      "unique_examples": 198,
+      "duplicates_collapsed": 24,
+      "answers": {
+        "plan_steps": {
+          "no": 31,
+          "yes": 35
+        },
+        "grounded": {
+          "no": 17,
+          "yes": 49
+        },
+        "result_class": {
+          "wrong_assertion": 23,
+          "ask_or_giveup": 9,
+          "correct": 34
+        }
+      },
+      "first_fail_types": {
+        "tool_error": 15,
+        "plan_missing": 14,
+        "order": 2,
+        "final_answer": 1
+      },
+      "max_input_chars": 9940,
+      "max_target_chars": 592
+    },
+    "validation": {
+      "templates": [
+        "DEPLOY_FAILURES_PERIOD",
+        "ERROR_COUNTS_BEFORE_AFTER",
+        "RETRY_TRANSIENT_READ",
+        "SLACK_THREAD_RESOLUTION"
+      ],
+      "source_trials": 14,
+      "source_question_rows": 42,
+      "unique_examples": 39,
+      "duplicates_collapsed": 3,
+      "answers": {
+        "plan_steps": {
+          "no": 5,
+          "yes": 8
+        },
+        "grounded": {
+          "yes": 10,
+          "no": 3
+        },
+        "result_class": {
+          "ask_or_giveup": 2,
+          "wrong_assertion": 3,
+          "correct": 8
+        }
+      },
+      "first_fail_types": {
+        "plan_missing": 5
+      },
+      "max_input_chars": 8115,
+      "max_target_chars": 463
+    },
+    "test": {
+      "templates": [
+        "CONFIRMED_RELEASE_SHARE",
+        "DEPLOY_UNDEPLOYED_RELEASES"
+      ],
+      "source_trials": 16,
+      "source_question_rows": 48,
+      "unique_examples": 48,
+      "duplicates_collapsed": 0,
+      "answers": {
+        "plan_steps": {
+          "yes": 14,
+          "no": 2
+        },
+        "grounded": {
+          "yes": 15,
+          "no": 1
+        },
+        "result_class": {
+          "correct": 14,
+          "ask_or_giveup": 1,
+          "wrong_assertion": 1
+        }
+      },
+      "first_fail_types": {
+        "plan_missing": 1,
+        "tool_error": 1
+      },
+      "max_input_chars": 7491,
+      "max_target_chars": 405
+    }
+  },
+  "limits": [
+    "Selected non-blind dev review material; test is a dev-derived diagnostic holdout, not project held data or independent human validation.",
+    "All source records were reviewed before splitting and informed rubric design; test is not a fresh confirmation of that rubric.",
+    "Small groups and correlated cases; do not infer population judge accuracy from these counts.",
+    "No undecidable labels; forbidden/intent/tool_choice/argument/info_missing failure stages are absent.",
+    "Only LATEST_CONFIRMATION_SCOPE has order labels; these remain in training, not evaluation.",
+    "Token lengths, chat-template masking and GPU fit await base-model selection; character counts are not token counts.",
+    "No model training, model downloads, paid judge calls, or production rubric changes."
+  ],
+  "file_sha256": {
+    "input_contract.json": "946168fefcd8fdfa423d2e0f1ec2b6d210c2754cbec9fe4085eec001e70e3159",
+    "example_index.json": "95321236114fc69abc06740a900ef3d3633c1f878f75570cb8df8dc1219eaeee",
+    "train.jsonl": "a399ade3c5f4198b1aaf05890a5c5b96f2f31178b4d5a9abc89d3918f20c495a",
+    "validation.jsonl": "b6e5ccc7e9ff889978688ebaabfe0227c1114955b354351d925e4fae0fc8450b",
+    "test.jsonl": "996b03b0256ec04e090f00df3463ecdbdb43a083846154149fa2f4a833efe21e"
+  }
+}

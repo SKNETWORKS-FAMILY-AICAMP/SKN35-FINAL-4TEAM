@@ -1,0 +1,28 @@
+RunPod Qwen LoRA smoke — 학습 연결 검사 전용
+
+1. Python 3.12 + CUDA PyTorch 2.15.0 환경, BF16 지원 단일 GPU를 준비합니다.
+   CPU용 torch를 설치하지 마세요. 버전·CUDA 가용성 검사는 모델 다운로드 전에 수행됩니다.
+   작업·모델 캐시·outputs는 보존되는 /workspace 저장소에 두세요.
+2. ZIP을 업로드해 압축을 푼 뒤, 압축을 푼 runpod_smoke 폴더에서 터미널을 엽니다.
+3. python run_smoke.py --check-only
+4. python -m pip install -r requirements.txt
+5. export HF_HOME=/workspace/hf-cache
+   export HF_HUB_DISABLE_TELEMETRY=1
+   export HF_DATASETS_CACHE=/workspace/datasets-cache
+6. python run_smoke.py --steps 10
+
+위 마지막 명령부터 모델 가중치 다운로드와 실제 GPU 학습이 시작됩니다.
+최대 20스텝만 허용하며 기본은 10스텝입니다. 학습 예제 8개만 포함됩니다.
+별도로 가장 긴 4,388토큰 예제의 forward/backward를 한 번 먼저 검사하며 이때 가중치는 갱신하지 않습니다.
+고정: LoRA rank 16 / alpha 32 / dropout 0 / all-linear / batch 1 / accumulation 1 /
+learning rate 1e-4 / BF16 / max_length 5120 / packing off / assistant-only loss.
+Attention은 PyTorch SDPA를 사용하며 별도 flash-attn 빌드를 요구하지 않습니다.
+외부 서비스에 데이터·로그·어댑터를 게시하지 않습니다. 검증·시험 파일도 포함하지 않습니다.
+
+outputs/<실행시각>/report.json 및 adapter/를 내려받아 보관하세요.
+pipeline_passed=true는 학습 연결·가중치 갱신·저장/재로딩 검사 통과를 뜻합니다.
+format_valid_count는 학습 예제 3개에 대한 JSON 형식 진단이며 정확도나 일반화 성능이 아닙니다.
+짧은 학습에서 JSON 형식이 틀려도 학습 연결 실패와 별도로 보고합니다.
+오류·OOM은 report.json에 기록하고 종료합니다. 자동 재시도·GPU 증설·본 학습은 하지 않습니다.
+GPU 메모리·속도와 Linux/CUDA 호환성은 아직 실측하지 않았습니다.
+사용을 마쳤다면 결과를 백업한 뒤 RunPod 콘솔에서 컴퓨트 과금 상태를 확인하세요.

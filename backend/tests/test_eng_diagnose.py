@@ -105,10 +105,33 @@ def test_load_trials_from_graded_run(engine_db, pack_id, split):
     by_task = {g["task_code"]: [s["name"] for s in calls(g)] for g in goldens}
     for t in trials:
         assert [c["name"] for c in t["calls"]] == by_task[t["task"]]
-        assert t["deferred"] == [] and t["success"] is True and t["attempt"] >= 1
+        assert t["deferred"] == [] and t["success"] is True and t["attempt"] >= 1 and "fail_type" in t
         assert [c["seq"] for c in t["calls"]] == sorted(c["seq"] for c in t["calls"])
     result = diagnose(trials)
     assert (result["pairs"], result["diverging"], result["tools"]) == (2, 0, [])
+
+
+def test_fail_types_count_loser_first_fail_and_unexplained():
+    """엇갈린 짝을 진 쪽 채점 실패 유형으로 셈. 도구가 같아 설명 못 한 짝은 그 유형의 unexplained 로."""
+    same = [call("x")]
+    result = diagnose([
+        trial("A", "T1", True, same), {**trial("B", "T1", False, same), "fail_type": "final_answer"},
+        trial("A", "T2", True, [call("q")]), {**trial("B", "T2", False, [call("z")]), "fail_type": "info_missing"},
+        trial("A", "T3", True, same, rep=1), trial("B", "T3", False, same, rep=1),
+        {**trial("A", "T4", False, same), "fail_type": "tool_error"}, trial("B", "T4", True, [call("y")]),
+        # 같은 도구지만 진 쪽만 오류 → uncovered 이나 same_calls 아님. 호출 수가 다르면 same_calls 아님.
+        trial("A", "T5", True, same), {**trial("B", "T5", False, [call("x", error=True)]), "fail_type": "final_answer"},
+        trial("A", "T6", True, same * 2), {**trial("B", "T6", False, same), "fail_type": "final_answer"},
+        # 진 쪽이 검색을 한 번 더 한 것뿐 → 검색·제출 도구는 안 세므로 same_calls (Codex 12/10 문제 A)
+        trial("A", "T7", True, same), {**trial("B", "T7", False, [call("search_tools")] + same), "fail_type": "final_answer"},
+    ])
+    assert result["fail_types"] == [
+        {"winner": "A", "fail_type": "final_answer", "pairs": 4, "unexplained": 3, "uncovered": 4, "same_calls": 2},
+        {"winner": "A", "fail_type": "info_missing", "pairs": 1, "unexplained": 0, "uncovered": 0, "same_calls": 0},
+        {"winner": "A", "fail_type": "unknown", "pairs": 1, "unexplained": 1, "uncovered": 1, "same_calls": 1},
+        {"winner": "B", "fail_type": "tool_error", "pairs": 1, "unexplained": 0, "uncovered": 0, "same_calls": 0},
+    ]
+    assert all(type(v) is int for r in result["fail_types"] for k, v in r.items() if k not in ("winner", "fail_type"))
 
 
 def test_search_not_tried_is_not_a_search_miss():

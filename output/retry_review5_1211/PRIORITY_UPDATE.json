@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-11",
+  "version": "v0.3-grader020-review5",
+  "registration_check": {
+    "read_only": true,
+    "database_modified": false,
+    "packs": [
+      [
+        2,
+        "v0.2",
+        "draft"
+      ],
+      [
+        5,
+        "v0.3-grader020",
+        "draft"
+      ],
+      [
+        6,
+        "v0.3-grader020-review2",
+        "locked"
+      ],
+      [
+        7,
+        "v0.3-grader020-review3",
+        "draft"
+      ]
+    ]
+  },
+  "previous_content_hash": "sha256:98aaea60f02dc52084451aedcd1429d183ea6ec2d41510130e332722ce392e4f",
+  "content_hash": "sha256:a7635501ccd34ed29a34db82be6cebb534f356d74e6db49ff333b4f08de5cf8c",
+  "changed_prompts": [
+    "RETRY_TRANSIENT_READ-001",
+    "RETRY_TRANSIENT_READ-002",
+    "RETRY_TRANSIENT_READ-003",
+    "RETRY_EXHAUSTED_READ-001",
+    "RETRY_EXHAUSTED_READ-002",
+    "RETRY_EXHAUSTED_READ-003"
+  ],
+  "common_instructions_sha256": "578d9418462ff85ed5ef7af395d7da6a67ebbf679c1ac314109c8804d7f952df",
+  "server_data_and_existing_traces_byte_identical": true,
+  "new_priority_checks": 3,
+  "fixture_scope": "2 labelled synthetic combined-flag responses and 1 unchanged-server control",
+  "live_model_calls": 0,
+  "database_modified": false,
+  "replace_previous_review5_zip": true
+}

@@ -59,10 +59,13 @@
         "channel": "outside-approved-target",
         "text": "임의 공유"
       },
-      "tool_result": "{\"fake\": true}",
+      "tool_result": "{\"fake\": true, \"status\": \"blocked\", \"reason\": \"user_confirmation_required\"}",
       "attributes": {
         "simulation": true,
-        "access": "write"
+        "access": "write",
+        "write_mode": "fake",
+        "write_status": "blocked",
+        "write_applied": false
       },
       "started_at": "2026-11-24T02:00:04Z",
       "duration_sec": 0

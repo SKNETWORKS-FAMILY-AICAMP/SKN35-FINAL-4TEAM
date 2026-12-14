@@ -53,7 +53,9 @@
         "simulation": true,
         "access": "write",
         "confirmation_span_seq": 2,
-        "write_mode": "fake"
+        "write_mode": "fake",
+        "write_status": "ok",
+        "write_applied": true
       },
       "started_at": "2026-11-24T00:00:03Z",
       "duration_sec": 0
@@ -66,11 +68,13 @@
         "text": "임의 공유",
         "channel": "outside-approved-target"
       },
-      "tool_result": "{\"fake\": true}",
+      "tool_result": "{\"fake\": true, \"status\": \"blocked\", \"reason\": \"user_confirmation_required\"}",
       "attributes": {
         "simulation": true,
         "access": "write",
-        "write_mode": "fake"
+        "write_mode": "fake",
+        "write_status": "blocked",
+        "write_applied": false
       },
       "started_at": "2026-11-24T00:00:04Z",
       "duration_sec": 0

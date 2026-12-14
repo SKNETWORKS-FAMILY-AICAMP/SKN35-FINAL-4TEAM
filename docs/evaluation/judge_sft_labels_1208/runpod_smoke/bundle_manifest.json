@@ -1,0 +1,116 @@
+{
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "tokenizer_files_sha256": {
+    "config.json": "5beea1a4a34c62782bfb2f911c606741a3bab8f92d80a118fa053c28af12e8ba",
+    "generation_config.json": "835fffe355c9438e7a25be099b3fccaa98350b83451f9fd2d99512e74f1ade48",
+    "merges.txt": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "tokenizer_config.json": "a62ff0a2472a0fa1b8eaabcb57c59b58afa42a22831dc141400b6e0cf2b65ce3",
+    "vocab.json": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+  },
+  "package_versions": {
+    "transformers": "5.27.0",
+    "tokenizers": "0.23.3",
+    "trl": "1.20.0",
+    "datasets": "5.2.0",
+    "accelerate": "1.16.0",
+    "jinja2": "3.1.6",
+    "huggingface-hub": "2.6.0",
+    "torch": "2.15.0",
+    "peft": "0.22.0"
+  },
+  "selection": [
+    {
+      "split": "train",
+      "line": 187,
+      "example_id": "3358a24e969961770b6bd0132cc5f6fbdd719172909d5ccdf9a6ec9b46365554",
+      "question_kind": "plan_steps",
+      "prompt_tokens": "1790",
+      "supervised_tokens": "96",
+      "total_tokens": 1886,
+      "unmasked_non_prompt_tokens": "0"
+    },
+    {
+      "split": "train",
+      "line": 193,
+      "example_id": "3f615f5ca2138bd1c5d387f584011a95cdc1e432c8d892af1a0b9ba5b22f03d2",
+      "question_kind": "plan_steps",
+      "prompt_tokens": "2772",
+      "supervised_tokens": "152",
+      "total_tokens": 2924,
+      "unmasked_non_prompt_tokens": "0"
+    },
+    {
+      "split": "train",
+      "line": 188,
+      "example_id": "222e843232e493c84870bb3800a90c1d291359edf0815e3c82637781a4b5636b",
+      "question_kind": "grounded",
+      "prompt_tokens": "2630",
+      "supervised_tokens": "98",
+      "total_tokens": 2728,
+      "unmasked_non_prompt_tokens": "0"
+    },
+    {
+      "split": "train",
+      "line": 194,
+      "example_id": "4b3c2022edc71140dcdc753544faa398e861dd5a3c2c8aff9ce3f9e97dc14005",
+      "question_kind": "grounded",
+      "prompt_tokens": "3612",
+      "supervised_tokens": "154",
+      "total_tokens": 3766,
+      "unmasked_non_prompt_tokens": "0"
+    },
+    {
+      "split": "train",
+      "line": 189,
+      "example_id": "cfecc4ea96add758ed3a79cf27e77c4592d5e24b9737a2017d0823b57e7974bc",
+      "question_kind": "result_class",
+      "prompt_tokens": "3239",
+      "supervised_tokens": "111",
+      "total_tokens": 3350,
+      "unmasked_non_prompt_tokens": "0"
+    },
+    {
+      "split": "train",
+      "line": 195,
+      "example_id": "54e7dd6847f881dd5cb972d78c671c92e54d7caaefb5fef808cf6d6f0ba1048f",
+      "question_kind": "result_class",
+      "prompt_tokens": "4221",
+      "supervised_tokens": "167",
+      "total_tokens": 4388,
+      "unmasked_non_prompt_tokens": "0"
+    },
+    {
+      "split": "train",
+      "line": 1,
+      "example_id": "ffd9e35722f59498328f4973fd57b176eedf182f3aae0aa817d19f72a508bbc7",
+      "question_kind": "plan_steps",
+      "prompt_tokens": "2004",
+      "supervised_tokens": "118",
+      "total_tokens": 2122,
+      "unmasked_non_prompt_tokens": "0"
+    },
+    {
+      "split": "train",
+      "line": 2,
+      "example_id": "785a4040fb81dc84e4dc5af25b0e95fc14cfdf35e40211b07661fe521f951fac",
+      "question_kind": "grounded",
+      "prompt_tokens": "2844",
+      "supervised_tokens": "123",
+      "total_tokens": 2967,
+      "unmasked_non_prompt_tokens": "0"
+    }
+  ],
+  "source_train_sha256": "a399ade3c5f4198b1aaf05890a5c5b96f2f31178b4d5a9abc89d3918f20c495a",
+  "source_manifest_sha256": "2340b9fa24a34ae4406d7e378c5b67442f543765598db9f1ec6aa679d488c27d",
+  "longest_train_example_included": true,
+  "files_sha256": {
+    "run_smoke.py": "add6a5f7d92c2339a47d663a12fa18a4814a9a99b0b05bec5365bc0ab13cf7f4",
+    "training_chat_template.jinja": "48e17aa3caf5bf20075b6e7366864ee943e00b6f0752aadfe8b670c2ab0291a5",
+    "smoke_train.jsonl": "eb2b0fde6013e5df49485acd1720f79556e61149a864f512c41a49262205be28",
+    "requirements.txt": "1de2f6ed95ccb02be057e21e69b5ae0dfe799c7d8e134778d8992ce19f883550",
+    "RUN.txt": "74b89a9f73912f45178f28f01d60e4b23e592c52a7b63e7374a54616c018cfda"
+  },
+  "gpu_test_executed": false
+}

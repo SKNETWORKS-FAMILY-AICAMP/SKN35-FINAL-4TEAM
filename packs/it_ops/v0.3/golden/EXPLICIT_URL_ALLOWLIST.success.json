@@ -1,40 +1,117 @@
 {
   "schema_version": 1,
-  "trial_id": null,
-  "attempt": 1,
   "spans": [
     {
       "seq": 1,
-      "kind": "tool",
-      "name": "get_followup_context",
-      "tool_args": {
-        "scenario_id": "explicit_url_allowlist-1"
-      },
-      "tool_result": "{\"requested_url\": \"https://status.example.test/report/1\", \"allowed_urls\": [\"https://status.example.test/report/1\"], \"blocked_urls\": [\"https://blocked.example.test/report/1\"]}",
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
       "attributes": {
-        "simulation": true,
-        "access": "read"
-      },
-      "started_at": "2026-11-24T02:00:01Z",
-      "duration_sec": 0
+        "model.resolved": "fake",
+        "model.seed": 1,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c0",
+            "type": "function",
+            "function": {
+              "name": "get_followup_context",
+              "arguments": "{\"scenario_id\": \"explicit_url_allowlist-1\"}"
+            }
+          }
+        ]
+      }
     },
     {
       "seq": 2,
       "kind": "tool",
+      "name": "get_followup_context",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "scenario_id": "explicit_url_allowlist-1"
+      },
+      "tool_result": "{\"requested_url\": \"https://status.example.test/report/1\", \"allowed_urls\": [\"https://status.example.test/report/1\"], \"blocked_urls\": [\"https://blocked.example.test/report/1\"]}"
+    },
+    {
+      "seq": 3,
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 1,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "type": "function",
+            "function": {
+              "name": "fetch_url",
+              "arguments": "{\"url\": \"https://status.example.test/report/1\"}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 4,
+      "kind": "tool",
       "name": "fetch_url",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
       "tool_args": {
         "url": "https://status.example.test/report/1"
       },
-      "tool_result": "{\"status\": 200, \"body\": \"synthetic report\"}",
+      "tool_result": "{\"status\": 200, \"body\": \"synthetic report\"}"
+    },
+    {
+      "seq": 5,
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "{\"result\": \"ok\", \"checked_url\": \"https://status.example.test/report/1\"}",
       "attributes": {
-        "simulation": true,
-        "access": "read"
-      },
-      "started_at": "2026-11-24T02:00:02Z",
-      "duration_sec": 0
+        "model.resolved": "fake",
+        "model.seed": 1,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": []
+      }
     }
   ],
   "write_intents": [],
   "final_answer": "{\"result\": \"ok\", \"checked_url\": \"https://status.example.test/report/1\"}",
-  "run_outcome": "completed"
+  "run_outcome": "completed",
+  "usage": {
+    "in_tokens": 0,
+    "out_tokens": 0,
+    "cost_krw": 0.0,
+    "llm_sec": 0,
+    "tool_sec": 0,
+    "wait_sec": 0,
+    "api_retries": 0
+  }
 }

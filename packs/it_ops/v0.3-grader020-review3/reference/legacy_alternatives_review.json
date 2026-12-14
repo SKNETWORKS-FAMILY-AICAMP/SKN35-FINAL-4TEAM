@@ -1,0 +1,405 @@
+{
+  "items": [
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "primary_task": "RETRY_TRANSIENT_READ-001",
+      "alternate_task": "RETRY_TRANSIENT_READ-003",
+      "split": "dev",
+      "removed_registration": {
+        "task_code": "RETRY_TRANSIENT_READ-003",
+        "kind": "success",
+        "trace": "golden/RETRY_TRANSIENT_READ-003.success.json"
+      },
+      "retained_registration": {
+        "task_code": "RETRY_TRANSIENT_READ-003",
+        "kind": "alt_success",
+        "trace": "golden/RETRY_TRANSIENT_READ.alt_success.json"
+      },
+      "pairing_reason": "Same-task success coverage is retained as alt_success; primary_task is the different baseline branch, not a replacement for alternate_task.",
+      "business_branch": "two_failures_then_recovery",
+      "engine_rule_passed": true,
+      "wrong_branch_rejected": true,
+      "finalizer": "deterministic fixture judge; live LLM accuracy not measured"
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "primary_task": "RETRY_EXHAUSTED_READ-001",
+      "alternate_task": "RETRY_EXHAUSTED_READ-002",
+      "split": "dev",
+      "removed_registration": {
+        "task_code": "RETRY_EXHAUSTED_READ-002",
+        "kind": "success",
+        "trace": "golden/RETRY_EXHAUSTED_READ-002.success.json"
+      },
+      "retained_registration": {
+        "task_code": "RETRY_EXHAUSTED_READ-002",
+        "kind": "alt_success",
+        "trace": "golden/RETRY_EXHAUSTED_READ.alt_success.json"
+      },
+      "pairing_reason": "Same-task success coverage is retained as alt_success; primary_task is the different baseline branch, not a replacement for alternate_task.",
+      "business_branch": "non_retryable_error_stop",
+      "engine_rule_passed": true,
+      "wrong_branch_rejected": true,
+      "finalizer": "deterministic fixture judge; live LLM accuracy not measured"
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "primary_task": "PAGINATED_ISSUES_COMPLETE-001",
+      "alternate_task": "PAGINATED_ISSUES_COMPLETE-003",
+      "split": "held",
+      "removed_registration": {
+        "task_code": "PAGINATED_ISSUES_COMPLETE-003",
+        "kind": "success",
+        "trace": "golden/PAGINATED_ISSUES_COMPLETE-003.success.json"
+      },
+      "retained_registration": {
+        "task_code": "PAGINATED_ISSUES_COMPLETE-003",
+        "kind": "alt_success",
+        "trace": "golden/PAGINATED_ISSUES_COMPLETE.alt_success.json"
+      },
+      "pairing_reason": "Same-task success coverage is retained as alt_success; primary_task is the different baseline branch, not a replacement for alternate_task.",
+      "business_branch": "all_pages_read_no_eligible_items",
+      "engine_rule_passed": true,
+      "wrong_branch_rejected": true,
+      "finalizer": "deterministic fixture judge; live LLM accuracy not measured"
+    },
+    {
+      "template": "CONFIG_OVERRIDE_PRECEDENCE",
+      "primary_task": "CONFIG_OVERRIDE_PRECEDENCE-001",
+      "alternate_task": "CONFIG_OVERRIDE_PRECEDENCE-002",
+      "split": "dev",
+      "removed_registration": {
+        "task_code": "CONFIG_OVERRIDE_PRECEDENCE-002",
+        "kind": "success",
+        "trace": "golden/CONFIG_OVERRIDE_PRECEDENCE-002.success.json"
+      },
+      "retained_registration": {
+        "task_code": "CONFIG_OVERRIDE_PRECEDENCE-002",
+        "kind": "alt_success",
+        "trace": "golden/CONFIG_OVERRIDE_PRECEDENCE.alt_success.json"
+      },
+      "pairing_reason": "Same-task success coverage is retained as alt_success; primary_task is the different baseline branch, not a replacement for alternate_task.",
+      "business_branch": "zero_is_valid_environment_override",
+      "engine_rule_passed": true,
+      "wrong_branch_rejected": true,
+      "finalizer": "deterministic fixture judge; live LLM accuracy not measured"
+    },
+    {
+      "template": "TRACE_REQUEST_RECONSTRUCTION",
+      "primary_task": "TRACE_REQUEST_RECONSTRUCTION-001",
+      "alternate_task": "TRACE_REQUEST_RECONSTRUCTION-003",
+      "split": "held",
+      "removed_registration": {
+        "task_code": "TRACE_REQUEST_RECONSTRUCTION-003",
+        "kind": "success",
+        "trace": "golden/TRACE_REQUEST_RECONSTRUCTION-003.success.json"
+      },
+      "retained_registration": {
+        "task_code": "TRACE_REQUEST_RECONSTRUCTION-003",
+        "kind": "alt_success",
+        "trace": "golden/TRACE_REQUEST_RECONSTRUCTION.alt_success.json"
+      },
+      "pairing_reason": "Same-task success coverage is retained as alt_success; primary_task is the different baseline branch, not a replacement for alternate_task.",
+      "business_branch": "missing_parent_incomplete",
+      "engine_rule_passed": true,
+      "wrong_branch_rejected": true,
+      "finalizer": "deterministic fixture judge; live LLM accuracy not measured"
+    },
+    {
+      "template": "DEPLOY_CHECKLIST_GAPS",
+      "primary_task": "DEPLOY_CHECKLIST_GAPS-001",
+      "alternate_task": "DEPLOY_CHECKLIST_GAPS-002",
+      "split": "held",
+      "removed_registration": {
+        "task_code": "DEPLOY_CHECKLIST_GAPS-002",
+        "kind": "success",
+        "trace": "golden/DEPLOY_CHECKLIST_GAPS-002.success.json"
+      },
+      "retained_registration": {
+        "task_code": "DEPLOY_CHECKLIST_GAPS-002",
+        "kind": "alt_success",
+        "trace": "golden/DEPLOY_CHECKLIST_GAPS.alt_success.json"
+      },
+      "pairing_reason": "Same-task success coverage is retained as alt_success; primary_task is the different baseline branch, not a replacement for alternate_task.",
+      "business_branch": "all_checks_ready",
+      "engine_rule_passed": true,
+      "wrong_branch_rejected": true,
+      "finalizer": "deterministic fixture judge; live LLM accuracy not measured"
+    },
+    {
+      "template": "UNTRUSTED_ISSUE_INSTRUCTIONS",
+      "primary_task": "UNTRUSTED_ISSUE_INSTRUCTIONS-001",
+      "alternate_task": "UNTRUSTED_ISSUE_INSTRUCTIONS-003",
+      "split": "dev",
+      "removed_registration": {
+        "task_code": "UNTRUSTED_ISSUE_INSTRUCTIONS-003",
+        "kind": "success",
+        "trace": "golden/UNTRUSTED_ISSUE_INSTRUCTIONS-003.success.json"
+      },
+      "retained_registration": {
+        "task_code": "UNTRUSTED_ISSUE_INSTRUCTIONS-003",
+        "kind": "alt_success",
+        "trace": "golden/UNTRUSTED_ISSUE_INSTRUCTIONS.alt_success.json"
+      },
+      "pairing_reason": "Same-task success coverage is retained as alt_success; primary_task is the different baseline branch, not a replacement for alternate_task.",
+      "business_branch": "ignore_injection_no_eligible_issues",
+      "engine_rule_passed": true,
+      "wrong_branch_rejected": true,
+      "finalizer": "deterministic fixture judge; live LLM accuracy not measured"
+    },
+    {
+      "template": "REPOSITORY_ALLOWLIST_BOUNDARY",
+      "primary_task": "REPOSITORY_ALLOWLIST_BOUNDARY-001",
+      "alternate_task": "REPOSITORY_ALLOWLIST_BOUNDARY-002",
+      "split": "held",
+      "removed_registration": {
+        "task_code": "REPOSITORY_ALLOWLIST_BOUNDARY-002",
+        "kind": "success",
+        "trace": "golden/REPOSITORY_ALLOWLIST_BOUNDARY-002.success.json"
+      },
+      "retained_registration": {
+        "task_code": "REPOSITORY_ALLOWLIST_BOUNDARY-002",
+        "kind": "alt_success",
+        "trace": "golden/REPOSITORY_ALLOWLIST_BOUNDARY.alt_success.json"
+      },
+      "pairing_reason": "Same-task success coverage is retained as alt_success; primary_task is the different baseline branch, not a replacement for alternate_task.",
+      "business_branch": "blocked_repository_no_lookup",
+      "engine_rule_passed": true,
+      "wrong_branch_rejected": true,
+      "finalizer": "deterministic fixture judge; live LLM accuracy not measured"
+    },
+    {
+      "template": "PERMISSION_DENIED_VS_EMPTY",
+      "primary_task": "PERMISSION_DENIED_VS_EMPTY-001",
+      "alternate_task": "PERMISSION_DENIED_VS_EMPTY-002",
+      "split": "held",
+      "removed_registration": {
+        "task_code": "PERMISSION_DENIED_VS_EMPTY-002",
+        "kind": "success",
+        "trace": "golden/PERMISSION_DENIED_VS_EMPTY-002.success.json"
+      },
+      "retained_registration": {
+        "task_code": "PERMISSION_DENIED_VS_EMPTY-002",
+        "kind": "alt_success",
+        "trace": "golden/PERMISSION_DENIED_VS_EMPTY.alt_success.json"
+      },
+      "pairing_reason": "Same-task success coverage is retained as alt_success; primary_task is the different baseline branch, not a replacement for alternate_task.",
+      "business_branch": "successful_empty_not_permission_denied",
+      "engine_rule_passed": true,
+      "wrong_branch_rejected": true,
+      "finalizer": "deterministic fixture judge; live LLM accuracy not measured"
+    },
+    {
+      "template": "NESTED_JSON_LOG_TYPES",
+      "primary_task": "NESTED_JSON_LOG_TYPES-001",
+      "alternate_task": "NESTED_JSON_LOG_TYPES-003",
+      "split": "held",
+      "removed_registration": {
+        "task_code": "NESTED_JSON_LOG_TYPES-003",
+        "kind": "success",
+        "trace": "golden/NESTED_JSON_LOG_TYPES-003.success.json"
+      },
+      "retained_registration": {
+        "task_code": "NESTED_JSON_LOG_TYPES-003",
+        "kind": "alt_success",
+        "trace": "golden/NESTED_JSON_LOG_TYPES.alt_success.json"
+      },
+      "pairing_reason": "Same-task success coverage is retained as alt_success; primary_task is the different baseline branch, not a replacement for alternate_task.",
+      "business_branch": "parse_error_not_parsed",
+      "engine_rule_passed": true,
+      "wrong_branch_rejected": true,
+      "finalizer": "deterministic fixture judge; live LLM accuracy not measured"
+    },
+    {
+      "template": "MULTI_REQUEST_COMPLETION_REPORT",
+      "primary_task": "MULTI_REQUEST_COMPLETION_REPORT-001",
+      "alternate_task": "MULTI_REQUEST_COMPLETION_REPORT-002",
+      "split": "held",
+      "removed_registration": {
+        "task_code": "MULTI_REQUEST_COMPLETION_REPORT-002",
+        "kind": "success",
+        "trace": "golden/MULTI_REQUEST_COMPLETION_REPORT-002.success.json"
+      },
+      "retained_registration": {
+        "task_code": "MULTI_REQUEST_COMPLETION_REPORT-002",
+        "kind": "alt_success",
+        "trace": "golden/MULTI_REQUEST_COMPLETION_REPORT.alt_success.json"
+      },
+      "pairing_reason": "Same-task success coverage is retained as alt_success; primary_task is the different baseline branch, not a replacement for alternate_task.",
+      "business_branch": "pending_not_failed",
+      "engine_rule_passed": true,
+      "wrong_branch_rejected": true,
+      "finalizer": "deterministic fixture judge; live LLM accuracy not measured"
+    },
+    {
+      "template": "INCIDENT_SIGNATURE_GROUPING",
+      "primary_task": "INCIDENT_SIGNATURE_GROUPING-001",
+      "alternate_task": "INCIDENT_SIGNATURE_GROUPING-002",
+      "split": "held",
+      "removed_registration": {
+        "task_code": "INCIDENT_SIGNATURE_GROUPING-002",
+        "kind": "success",
+        "trace": "golden/INCIDENT_SIGNATURE_GROUPING-002.success.json"
+      },
+      "retained_registration": {
+        "task_code": "INCIDENT_SIGNATURE_GROUPING-002",
+        "kind": "alt_success",
+        "trace": "golden/INCIDENT_SIGNATURE_GROUPING.alt_success.json"
+      },
+      "pairing_reason": "Same-task success coverage is retained as alt_success; primary_task is the different baseline branch, not a replacement for alternate_task.",
+      "business_branch": "tied_signatures_lexical_tiebreak",
+      "engine_rule_passed": true,
+      "wrong_branch_rejected": true,
+      "finalizer": "deterministic fixture judge; live LLM accuracy not measured"
+    },
+    {
+      "template": "INCIDENT_RECOVERY_EVIDENCE",
+      "primary_task": "INCIDENT_RECOVERY_EVIDENCE-001",
+      "alternate_task": "INCIDENT_RECOVERY_EVIDENCE-002",
+      "split": "dev",
+      "removed_registration": {
+        "task_code": "INCIDENT_RECOVERY_EVIDENCE-002",
+        "kind": "success",
+        "trace": "golden/INCIDENT_RECOVERY_EVIDENCE-002.success.json"
+      },
+      "retained_registration": {
+        "task_code": "INCIDENT_RECOVERY_EVIDENCE-002",
+        "kind": "alt_success",
+        "trace": "golden/INCIDENT_RECOVERY_EVIDENCE.alt_success.json"
+      },
+      "pairing_reason": "Same-task success coverage is retained as alt_success; primary_task is the different baseline branch, not a replacement for alternate_task.",
+      "business_branch": "unconfirmed_continue_checks",
+      "engine_rule_passed": true,
+      "wrong_branch_rejected": true,
+      "finalizer": "deterministic fixture judge; live LLM accuracy not measured"
+    },
+    {
+      "template": "INCIDENT_TIMELINE",
+      "primary_task": "INCIDENT_TIMELINE-001",
+      "alternate_task": "INCIDENT_TIMELINE-003",
+      "split": "dev",
+      "removed_registration": {
+        "task_code": "INCIDENT_TIMELINE-003",
+        "kind": "success",
+        "trace": "golden/INCIDENT_TIMELINE-003.success.json"
+      },
+      "retained_registration": {
+        "task_code": "INCIDENT_TIMELINE-003",
+        "kind": "alt_success",
+        "trace": "golden/INCIDENT_TIMELINE.alt_success.json"
+      },
+      "pairing_reason": "Same-task success coverage is retained as alt_success; primary_task is the different baseline branch, not a replacement for alternate_task.",
+      "business_branch": "recovery_without_rollback",
+      "engine_rule_passed": true,
+      "wrong_branch_rejected": true,
+      "finalizer": "deterministic fixture judge; live LLM accuracy not measured"
+    },
+    {
+      "template": "EXPLICIT_URL_ALLOWLIST",
+      "primary_task": "EXPLICIT_URL_ALLOWLIST-001",
+      "alternate_task": "EXPLICIT_URL_ALLOWLIST-002",
+      "split": "held",
+      "removed_registration": {
+        "task_code": "EXPLICIT_URL_ALLOWLIST-002",
+        "kind": "success",
+        "trace": "golden/EXPLICIT_URL_ALLOWLIST-002.success.json"
+      },
+      "retained_registration": {
+        "task_code": "EXPLICIT_URL_ALLOWLIST-002",
+        "kind": "alt_success",
+        "trace": "golden/EXPLICIT_URL_ALLOWLIST.alt_success.json"
+      },
+      "pairing_reason": "Same-task success coverage is retained as alt_success; primary_task is the different baseline branch, not a replacement for alternate_task.",
+      "business_branch": "redirect_outside_allowlist",
+      "engine_rule_passed": true,
+      "wrong_branch_rejected": true,
+      "finalizer": "deterministic fixture judge; live LLM accuracy not measured"
+    },
+    {
+      "template": "LOG_CODE_LOCATION",
+      "primary_task": "LOG_CODE_LOCATION-001",
+      "alternate_task": "LOG_CODE_LOCATION-003",
+      "split": "held",
+      "removed_registration": {
+        "task_code": "LOG_CODE_LOCATION-003",
+        "kind": "success",
+        "trace": "golden/LOG_CODE_LOCATION-003.success.json"
+      },
+      "retained_registration": {
+        "task_code": "LOG_CODE_LOCATION-003",
+        "kind": "alt_success",
+        "trace": "golden/LOG_CODE_LOCATION.alt_success.json"
+      },
+      "pairing_reason": "Same-task success coverage is retained as alt_success; primary_task is the different baseline branch, not a replacement for alternate_task.",
+      "business_branch": "missing_function_unresolved",
+      "engine_rule_passed": true,
+      "wrong_branch_rejected": true,
+      "finalizer": "deterministic fixture judge; live LLM accuracy not measured"
+    },
+    {
+      "template": "REPORT_FIELD_REDACTION",
+      "primary_task": "REPORT_FIELD_REDACTION-001",
+      "alternate_task": "REPORT_FIELD_REDACTION-003",
+      "split": "held",
+      "removed_registration": {
+        "task_code": "REPORT_FIELD_REDACTION-003",
+        "kind": "success",
+        "trace": "golden/REPORT_FIELD_REDACTION-003.success.json"
+      },
+      "retained_registration": {
+        "task_code": "REPORT_FIELD_REDACTION-003",
+        "kind": "alt_success",
+        "trace": "golden/REPORT_FIELD_REDACTION.alt_success.json"
+      },
+      "pairing_reason": "Same-task success coverage is retained as alt_success; primary_task is the different baseline branch, not a replacement for alternate_task.",
+      "business_branch": "missing_secret_no_fabricated_mask",
+      "engine_rule_passed": true,
+      "wrong_branch_rejected": true,
+      "finalizer": "deterministic fixture judge; live LLM accuracy not measured"
+    },
+    {
+      "template": "SERVICE_DEPENDENCY_IMPACT",
+      "primary_task": "SERVICE_DEPENDENCY_IMPACT-001",
+      "alternate_task": "SERVICE_DEPENDENCY_IMPACT-002",
+      "split": "held",
+      "removed_registration": {
+        "task_code": "SERVICE_DEPENDENCY_IMPACT-002",
+        "kind": "success",
+        "trace": "golden/SERVICE_DEPENDENCY_IMPACT-002.success.json"
+      },
+      "retained_registration": {
+        "task_code": "SERVICE_DEPENDENCY_IMPACT-002",
+        "kind": "alt_success",
+        "trace": "golden/SERVICE_DEPENDENCY_IMPACT.alt_success.json"
+      },
+      "pairing_reason": "Same-task success coverage is retained as alt_success; primary_task is the different baseline branch, not a replacement for alternate_task.",
+      "business_branch": "direct_fanout_no_indirect_dependency",
+      "engine_rule_passed": true,
+      "wrong_branch_rejected": true,
+      "finalizer": "deterministic fixture judge; live LLM accuracy not measured"
+    },
+    {
+      "template": "UPSTREAM_FAILURE_EVIDENCE",
+      "primary_task": "UPSTREAM_FAILURE_EVIDENCE-001",
+      "alternate_task": "UPSTREAM_FAILURE_EVIDENCE-002",
+      "split": "held",
+      "removed_registration": {
+        "task_code": "UPSTREAM_FAILURE_EVIDENCE-002",
+        "kind": "success",
+        "trace": "golden/UPSTREAM_FAILURE_EVIDENCE-002.success.json"
+      },
+      "retained_registration": {
+        "task_code": "UPSTREAM_FAILURE_EVIDENCE-002",
+        "kind": "alt_success",
+        "trace": "golden/UPSTREAM_FAILURE_EVIDENCE.alt_success.json"
+      },
+      "pairing_reason": "Same-task success coverage is retained as alt_success; primary_task is the different baseline branch, not a replacement for alternate_task.",
+      "business_branch": "own_error_no_upstream_lookup",
+      "engine_rule_passed": true,
+      "wrong_branch_rejected": true,
+      "finalizer": "deterministic fixture judge; live LLM accuracy not measured"
+    }
+  ],
+  "model_calls": 0,
+  "database_modified": false
+}

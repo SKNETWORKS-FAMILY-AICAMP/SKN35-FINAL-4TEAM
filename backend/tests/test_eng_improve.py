@@ -303,4 +303,89 @@ def test_drafts_for_experiment_lists_each_compared_candidate(engine_db, failed_r
         out = improve.drafts_for_experiment(conn, model, experiment_id=eid, provider="openai", model_name="m")
     assert [(d["label"], d["method"], d["status"], d["component_spec"]) for d in out] == [
         ("B", "describe", "no_cause", None)]
+    assert (out[0]["fold"]["which"], out[0]["fold"]["holdout"], out[0]["prompt_side"]) == ("fit", 0, [])
     assert model.requests == []
+
+
+# ---- dev 나누기(fit·select) · 도구로 설명 못 한 진 짝(prompt_side) ----------------------------------
+def test_folds_round_robin_in_hash_order():
+    """30유형 → 10·10·10, 넘긴 순서와 무관. 유형 모르는 풀이는 늘 fit. 잘못된 쪽·겹 번호는 거절."""
+    codes = [f"T{i}" for i in range(30)]
+    index = improve.folds(codes)
+    assert index == improve.folds(reversed(codes + [None]))
+    assert sorted(list(index.values()).count(k) for k in range(improve.FOLD_K)) == [10, 10, 10]
+    trials = [{"template": None}, {"template": "T0"}]
+    assert improve._in_fold(trials, "fit", templates=codes)[0] == {"template": None}
+    with pytest.raises(ValueError):
+        improve._in_fold([], "held")
+    with pytest.raises(ValueError):
+        improve._in_fold([], "fit", 3)
+
+
+def test_select_score_counts_only_select_templates():
+    """두 유형 → 해시 순으로 LOG_FIRST_ERROR 0번·RETRY_TRANSIENT_READ 1번 겹. holdout 1 의 select 만 셈."""
+    assert improve.folds(["RETRY_TRANSIENT_READ", "LOG_FIRST_ERROR"]) == {"LOG_FIRST_ERROR": 0, "RETRY_TRANSIENT_READ": 1}
+    trials = [{"label": "A", "template": "RETRY_TRANSIENT_READ", "success": True},
+              {"label": "A", "template": "RETRY_TRANSIENT_READ", "success": False},
+              {"label": "A", "template": "RETRY_TRANSIENT_READ", "success": None},
+              {"label": "A", "template": "LOG_FIRST_ERROR", "success": True},
+              {"label": "B", "template": "RETRY_TRANSIENT_READ", "success": True}]
+    both = ["RETRY_TRANSIENT_READ", "LOG_FIRST_ERROR"]
+    assert improve.select_score(trials, ["A", "B"], both, holdout=1) == {
+        "A": {"success": 1, "graded": 2, "by_template": {"RETRY_TRANSIENT_READ": 1}},
+        "B": {"success": 1, "graded": 1, "by_template": {"RETRY_TRANSIENT_READ": 1}}}
+    # 평가 실행에 한 유형만 있어도 초안 때 유형 목록으로 배정 (스스로 다시 배정하면 RETRY 가 0번 겹이 됨)
+    only_retry = [t for t in trials if t["template"] == "RETRY_TRANSIENT_READ"]
+    assert improve.select_score(only_retry, ["B"], both, holdout=0)["B"]["graded"] == 0
+    # iterator 도 후보마다 같은 배정, 목록 없음(None·빈 목록·문자열)은 거절 (Codex 12/10 재검증 7번)
+    assert improve.select_score(trials, ["A", "B"], iter(both), holdout=1) == improve.select_score(trials, ["A", "B"], both, 1)
+    for bad in (None, [], "LOG_FIRST_ERROR"):
+        with pytest.raises(ValueError):
+            improve.select_score(trials, ["A"], bad)
+
+
+def lost_pair(tool, template, *, fail_type="final_answer", same_tools=False):
+    """A 가 진 짝 하나. same_tools 면 도구 사용이 같아 원인 도구가 안 잡힘(uncovered)."""
+    return [{"label": "A", "task": f"{template}-1", "template": template, "rep": 0, "success": False,
+             "fail_type": fail_type, "deferred": [],
+             "calls": [{"name": tool, "error": False, "found": None}] if same_tools else []},
+            {"label": "B", "task": f"{template}-1", "template": template, "rep": 0, "success": True, "deferred": [],
+             "calls": [{"name": tool, "error": False, "found": None}]}]
+
+
+def test_uncovered_losses_are_prompt_side_without_model(engine_db, failed_run, monkeypatch):
+    run_id, _ = failed_run
+    with psycopg.connect(engine_db, autocommit=True) as conn:
+        tool = component_of(conn, run_id)["tools"][0]["name"]
+        monkeypatch.setattr(improve.diagnose, "load_trials",
+                            lambda *_a, **_k: lost_pair(tool, "LOG_FIRST_ERROR", same_tools=True))
+        model = FakeModel([])
+        out = improve.draft_from_run(conn, model, grading_run_id=run_id, label="A", baseline="B",
+                                     provider="openai", model_name="m")
+    assert (out["status"], out["focus"]) == ("prompt_side", [])
+    assert out["prompt_side"] == [{"fail_type": "final_answer", "pairs": 1, "same_calls": 1}] and model.requests == []
+
+
+def test_fit_fold_ignores_select_templates(engine_db, failed_run, monkeypatch):
+    """select 유형에서만 진 짝은 fit 초안에 안 들어감. fold 없이 보면 원인 도구로 잡힘."""
+    run_id, _ = failed_run
+    with psycopg.connect(engine_db, autocommit=True) as conn:
+        tool = component_of(conn, run_id)["tools"][0]["name"]
+        monkeypatch.setattr(improve.diagnose, "load_trials", lambda *_a, **_k: lost_pair(tool, "RETRY_TRANSIENT_READ"))
+        model = FakeModel([])
+        fit = improve.draft_from_run(conn, model, grading_run_id=run_id, label="A", baseline="B",
+                                     provider="openai", model_name="m", fold_="fit")
+        assert (fit["status"], fit["diagnosis"]["pairs"]) == ("no_cause", 0)
+        assert {k: fit["fold"][k] for k in ("which", "holdout", "templates")} == {"which": "fit", "holdout": 0, "templates": 1}
+        assert fit["fold"]["templates_sha"] == improve.fold_meta(["RETRY_TRANSIENT_READ"], "fit", 0)["templates_sha"]
+        model = FakeModel([Reply(text=json.dumps({"descriptions": {tool: "이럴 때 부르세요."}}), in_tokens=1, out_tokens=1)])
+        out = improve.draft_from_run(conn, model, grading_run_id=run_id, label="A", baseline="B", provider="openai", model_name="m")
+    assert (out["status"], out["focus"]) == ("draft", [tool])
+
+
+def test_holdout_rotates_select_fold():
+    """겹마다 select 가 다르고 세 겹을 합치면 모든 유형이 한 번씩 select."""
+    trials = [{"template": f"T{i}"} for i in range(30)]
+    picks = [{t["template"] for t in improve._in_fold(trials, "select", h)} for h in range(improve.FOLD_K)]
+    assert set().union(*picks) == {t["template"] for t in trials} and sum(map(len, picks)) == len(trials)
+    assert not picks[0] & picks[1]

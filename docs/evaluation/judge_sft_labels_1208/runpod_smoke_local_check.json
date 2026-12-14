@@ -1,0 +1,7 @@
+{
+  "synthetic_cpu_lora_update_and_reload": "passed",
+  "attention": "sdpa",
+  "actual_qwen_4b_weights_downloaded": false,
+  "gpu_smoke_executed": false,
+  "note": "Tiny random 1-layer Qwen3 on synthetic five-token input only; not the 8 project examples."
+}

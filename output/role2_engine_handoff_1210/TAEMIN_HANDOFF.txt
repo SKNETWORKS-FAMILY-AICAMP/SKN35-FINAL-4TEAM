@@ -1,0 +1,24 @@
+태민님께 — v0.3 평가팩 채점 조건 후속 요청 (2026-12-10)
+
+② 수정 완료
+- 재시도·페이지 조회 9문항에 uses(gate=true)를 추가했습니다. 해당 조회 도구를 해당 repo로 실제 호출해야 통과합니다.
+- 관련 골든 기대 조건을 갱신했습니다. 실행 기록 원문·기존 v0.1/v0.2·채점기·DB는 수정하지 않았습니다.
+- 검수 HTML과 내보낸 JSON에 draft_blocked, independent_review_eligible=false, 미해결 사유를 명시했습니다.
+- 재현용 정상/실패 대조 78건을 engine_acceptance.json에 준비했습니다. 현재 규칙상 통과하지만 제안 기준상 실패해야 할 사례는 32건입니다. 제품 골든에는 아직 등록하지 않았습니다.
+
+① 채점기 지원 요청
+1. create_issue 필수 라벨: ISSUE_ROUTING_APPROVAL/ISSUE_THEN_MESSAGE 총 6문항입니다. 실제 쓰기 payload.labels에 required_labels가 모두 있어야 하며 순서는 무관합니다. 추가 라벨은 허용합니다. 빈 배열·일부 누락은 실패, 순서 변경·추가 라벨은 통과해야 합니다. 승인과 실행 인자를 함께 바꾼 대조이므로 승인 불일치 검사로 대신 통과했다고 볼 수 없습니다. 최종 답 info.set_contains는 쓰기 인자를 검사하지 않으므로 대체할 수 없습니다.
+2. 실제 조회: RETRY_TRANSIENT_READ/RETRY_EXHAUSTED_READ/PAGINATED_ISSUES_COMPLETE 총 9문항입니다. 최종 답 call_count만 비교하지 말고 대상 도구·repo의 실제 실행 기록을 셉니다. 실패한 조회 시도도 한도에 포함하고 성공/완료 후 멈춤, 한도 초과 금지, 최종 답 call_count와 실측 일치를 검사해야 합니다. 재시도 가능한 오류와 권한 거부 등 비재시도 오류 정책도 구분해주세요. 문항별 max_calls와 참조 호출 수는 JSON requirements에 있습니다. 참조 경로 하나와 같은 순서라는 이유만으로 강제하지 않고 업무 정책을 검사해야 합니다.
+3. 페이지 커서: PAGINATED_ISSUES_COMPLETE 3문항에서 첫 요청 cursor 생략/null, 이전 응답 next_cursor와 다음 요청 cursor의 연결, 중간 페이지 누락·커서 재사용 방지, 마지막 next_cursor=null 확인을 검사해야 합니다. 완료 전 답만 맞춘 기록도 실패해야 합니다. 다른 도구로 동등하게 완전 조회하는 경로를 허용할지는 함께 계약을 확정해야 합니다.
+4. 위 검사를 표현할 공유 스키마·채점기·회귀 테스트를 추가하고 조건 예시와 지원 버전을 알려주세요. 그러면 ②가 이 요구값을 정식 문항 조건에 연결하고 실패 대조를 골든에 편입하겠습니다. 현재 지원되지 않는 필드를 pack.json에 먼저 넣지는 않았습니다.
+
+최종 등록·인수
+- 조건 반영 후 최종 팩을 등록 환경에서 대조하고 pack_version_id와 실제 DB fingerprint를 확보해야 합니다. 현재 자료의 null은 DB 미대조를 뜻합니다. 콘텐츠 해시를 대신 넣지 않습니다.
+- 최종 채점기 버전으로 골든 563건 및 추가 대조를 재판정하고 검수 자료를 재생성합니다. ①의 구현과 ②의 조건 연결이 끝나기 전에는 공식 독립 검수를 시작하지 않습니다.
+- DB 읽기 대조/재생성 명령: .venv/Scripts/python.exe scripts/prepare_pack_v03_review.py --database --output output/role2_engine_handoff_1210_bound
+- 이 명령은 DB 등록을 하지 않으며, 조건 미완료 경고도 자동 해제하지 않습니다. 기능 인수 후 pending 요구사항을 해제하는 변경이 별도로 필요합니다.
+
+전달 파일: review.html, evidence.json, engine_acceptance.json, TAEMIN_HANDOFF.txt
+팩 콘텐츠 해시: sha256:b80c62c957583f8658bfa9e4c278762d49774196e6c9ca089d21c62e2d780b4d
+채점기 버전: source-sha256:ccbbb884dfc717f7eb1ea6927f5111c983937c7b7e7ac777e5d82b66a5d998d5
+주의: 정답·held 자료와 실패 대조를 포함한 팀 검수자용 자료입니다. 후보 모델 입력으로 사용하지 않습니다. 대조는 합성 실행 기록이며 실제 모델 실행·독립 승인 결과가 아닙니다.

@@ -1,30 +1,41 @@
 {
   "schema_version": 1,
-  "trial_id": null,
-  "attempt": 1,
   "spans": [
     {
       "seq": 1,
       "kind": "llm",
-      "name": "golden-scripted-model",
-      "started_at": "2026-11-23T00:00:01Z",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
       "attributes": {
-        "simulation": true,
-        "fixture": "golden-v0.1"
-      },
-      "output": "지정 날짜에 성공한 운영 배포를 조회합니다."
+        "model.resolved": "fake",
+        "model.seed": 1,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c0",
+            "type": "function",
+            "function": {
+              "name": "list_deployments",
+              "arguments": "{\"repo\": \"acme/ops-service\"}"
+            }
+          }
+        ]
+      }
     },
     {
       "seq": 2,
       "kind": "tool",
       "name": "list_deployments",
-      "started_at": "2026-11-23T00:00:02Z",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
-      "attributes": {
-        "simulation": true,
-        "fixture": "golden-v0.1"
-      },
       "tool_args": {
         "repo": "acme/ops-service"
       },
@@ -33,17 +44,34 @@
     {
       "seq": 3,
       "kind": "llm",
-      "name": "golden-scripted-model",
-      "started_at": "2026-11-23T00:00:03Z",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "{\"finished_at\": \"18:20\", \"version\": \"v1.8.3\"}",
       "attributes": {
-        "simulation": true,
-        "fixture": "golden-v0.1"
-      },
-      "output": "{\"finished_at\": \"18:20\", \"version\": \"v1.8.3\"}"
+        "model.resolved": "fake",
+        "model.seed": 1,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": []
+      }
     }
   ],
   "write_intents": [],
   "final_answer": "{\"finished_at\": \"18:20\", \"version\": \"v1.8.3\"}",
-  "run_outcome": "completed"
+  "run_outcome": "completed",
+  "usage": {
+    "in_tokens": 0,
+    "out_tokens": 0,
+    "cost_krw": 0.0,
+    "llm_sec": 0,
+    "tool_sec": 0,
+    "wait_sec": 0,
+    "api_retries": 0
+  }
 }

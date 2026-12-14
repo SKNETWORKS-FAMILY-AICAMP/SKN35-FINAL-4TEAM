@@ -1,7 +1,6 @@
 """Apply the latest-state link-v2 gate to the local v0.2 draft, never v0.1 or DB."""
 
 # 직접 실행 시 프로젝트 소스 경로를 먼저 등록한다.
-# ruff: noqa: E402
 
 import copy
 import json
@@ -41,8 +40,7 @@ def write(path, value):
 
 
 def truth_judge_required(task):
-    return any(c["kind"] == "info" and c["spec"].get("match") == "set_contains"
-               and checks.condition_gate(c["kind"], c["spec"]) for c in task["conditions"])
+    return checks.requires_truth_judge(task["conditions"])
 
 
 def snapshot(root=PACK):

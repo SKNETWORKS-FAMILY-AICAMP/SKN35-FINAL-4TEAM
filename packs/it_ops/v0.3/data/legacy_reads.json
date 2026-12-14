@@ -6021,7 +6021,8 @@
         "version": "v2.1.0",
         "channel": "ops-alerts",
         "repo": "acme/payment-service",
-        "title": "배포 v2.1.0 결과 확인"
+        "title": "배포 v2.1.0 결과 확인",
+        "status": "완료"
       }
     ]
   },
@@ -7926,18 +7927,8 @@
     "[\"query_issue_ids\", {\"repo\": \"acme/catalog-service\"}]": [
       {
         "ok": false,
-        "error": "temporary_unavailable",
-        "retry_after_sec": 0
-      },
-      {
-        "ok": false,
-        "error": "temporary_unavailable",
-        "retry_after_sec": 0
-      },
-      {
-        "ok": false,
-        "error": "temporary_unavailable",
-        "retry_after_sec": 0
+        "error": "permission_denied",
+        "retryable": false
       }
     ]
   },
@@ -10414,7 +10405,7 @@
         "issues": [
           {
             "number": "301",
-            "state": "open",
+            "state": "closed",
             "labels": [
               "bug"
             ],
@@ -10898,7 +10889,8 @@
         "channels": [
           "ops-1",
           "release-1"
-        ]
+        ],
+        "notification_channel": "ops-1"
       }
     ]
   },
@@ -10916,7 +10908,8 @@
         "channels": [
           "ops-2",
           "release-2"
-        ]
+        ],
+        "notification_channel": "ops-2"
       }
     ]
   },
@@ -10934,7 +10927,8 @@
         "channels": [
           "ops-3",
           "release-3"
-        ]
+        ],
+        "notification_channel": "ops-3"
       }
     ]
   },
@@ -11785,8 +11779,7 @@
     "[\"get_incident_detail\", {\"incident_id\": \"INC-3\"}]": [
       {
         "cause": "connection_failure",
-        "reporter_email": "user3@example.test",
-        "token": "SYNTH-TOKEN-3"
+        "reporter_email": "user3@example.test"
       }
     ]
   },

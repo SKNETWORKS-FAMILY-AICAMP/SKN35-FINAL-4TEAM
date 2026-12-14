@@ -46,7 +46,7 @@ export function ResultChat({ experimentId }: { experimentId: number }) {
             {trial.cost_krw != null && <p>기록된 시행 비용 {trial.cost_krw}원</p>}
             {trial.tool_sec != null && <p>기록된 도구 사용 시간 {trial.tool_sec}초</p>}
             {trial.steps.length ? <ol>{trial.steps.map((step) => <li key={step.seq}>
-              단계 {step.seq} · {step.kind} · {step.name ?? "이름 없음"} · {step.seconds}초{step.failed ? " · 오류 기록 있음" : ""}
+              단계 {step.seq} · {step.kind} · {step.name ?? "이름 없음"} · {step.seconds}초{step.failed && <> · 오류 {step.error_code ?? "기록 있음"}</>}
             </li>)}</ol> : <p>저장된 실행 단계가 없어요.</p>}
           </details>)}
           <p className="muted">출처 · 실험 #{answer.experiment_id} · 분석 #{answer.analysis_id} · 리포트 {answer.report_ids.map((id) => `#${id}`).join(", ")}</p>

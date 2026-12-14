@@ -1,0 +1,35 @@
+{
+  "checked_at_utc": "2026-12-11T00:47:55.447274+00:00",
+  "read_only": true,
+  "database_modified": false,
+  "review4_registration": [],
+  "metadata_reference_counts": {
+    "sa_experiments": 0,
+    "sa_experiment_candidates": 0,
+    "sa_candidates": 0,
+    "sa_agent_versions": 0,
+    "sa_slots": 0
+  },
+  "available_packs": [
+    [
+      2,
+      "v0.2",
+      "draft"
+    ],
+    [
+      5,
+      "v0.3-grader020",
+      "draft"
+    ],
+    [
+      6,
+      "v0.3-grader020-review2",
+      "locked"
+    ]
+  ],
+  "pack6_status": [
+    "v0.3-grader020-review2",
+    "locked"
+  ],
+  "can_remove_unused_review4": true
+}

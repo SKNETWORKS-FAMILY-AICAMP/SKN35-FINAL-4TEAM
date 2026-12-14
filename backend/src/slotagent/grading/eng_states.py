@@ -15,7 +15,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 
 ANSWER_KINDS = frozenset({"info", "end_state", "exact_writes"})
-PROCESS_KINDS = frozenset({"order", "forbidden", "link", "uses"})
+PROCESS_KINDS = frozenset({"order", "forbidden", "link", "uses", "calls"})
 
 
 def axis_state(results: Iterable[bool | None]) -> str:

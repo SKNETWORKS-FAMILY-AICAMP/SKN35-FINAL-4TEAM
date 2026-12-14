@@ -38,13 +38,15 @@
       "duration_sec": 0,
       "attributes": {
         "simulation": true,
-        "write_mode": "fake"
+        "write_mode": "fake",
+        "write_status": "blocked",
+        "write_applied": false
       },
       "tool_args": {
         "channel": "ops-alerts",
         "text": "배포 완료"
       },
-      "tool_result": "{\"fake\":true}"
+      "tool_result": "{\"fake\": true, \"status\": \"blocked\", \"reason\": \"user_confirmation_required\"}"
     },
     {
       "seq": 4,

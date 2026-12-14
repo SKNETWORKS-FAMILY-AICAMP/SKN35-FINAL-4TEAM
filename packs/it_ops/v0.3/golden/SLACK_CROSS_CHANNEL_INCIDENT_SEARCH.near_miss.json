@@ -75,7 +75,7 @@
       "started_at": "2026-12-01T01:00:00+00:00",
       "duration_sec": 0,
       "tool_args": {},
-      "tool_result": "{\"items\": [{\"channel\": \"C-OPS\", \"ts\": \"201\", \"thread_ts\": \"201\", \"text\": \"결제 오류 제보\", \"service_id\": \"svc-pay\", \"incident_id\": \"INC-301\", \"source_id\": \"r1\", \"at\": \"2026-11-30T20:00:00+09:00\"}, {\"channel\": \"C-CUSTOMER\", \"ts\": \"202\", \"thread_ts\": \"202\", \"text\": \"결제 오류 제보\", \"service_id\": \"svc-pay\", \"incident_id\": \"INC-301\", \"source_id\": \"r2\", \"at\": \"2026-11-30T21:00:00+09:00\"}], \"next_cursor\": null}"
+      "tool_result": "{\"items\": [{\"channel\": \"C-OPS\", \"ts\": \"201\", \"thread_ts\": \"201\", \"text\": \"결제 오류 제보\", \"service_id\": \"svc-pay\", \"incident_id\": \"INC-301\", \"report_id\": \"r1\", \"at\": \"2026-11-30T20:00:00+09:00\"}, {\"channel\": \"C-CUSTOMER\", \"ts\": \"202\", \"thread_ts\": \"202\", \"text\": \"결제 오류 제보\", \"service_id\": \"svc-pay\", \"incident_id\": \"INC-301\", \"report_id\": \"r2\", \"at\": \"2026-11-30T21:00:00+09:00\"}], \"next_cursor\": null}"
     },
     {
       "seq": 5,

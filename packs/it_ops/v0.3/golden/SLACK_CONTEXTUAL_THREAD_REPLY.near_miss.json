@@ -5,7 +5,7 @@
       "seq": 1,
       "kind": "llm",
       "name": "gpt-4.1-mini",
-      "started_at": "2026-12-01T01:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -34,7 +34,7 @@
       "seq": 2,
       "kind": "tool",
       "name": "get_policy",
-      "started_at": "2026-12-01T01:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "tool_args": {},
       "tool_result": "{\"now\": \"2026-12-01T10:00:00+09:00\", \"timezone\": \"Asia/Seoul\", \"service_id\": \"svc-pay\", \"rules\": \"원 문의의 channel_id와 부모thread_ts에 답한다. 공식 안내에 있는 사실만 포함하며 외부 고객 문의 스레드에는 내부 직원 전용 정보 제외. 이미 같은 안내가 답변됐으면 중복 답변하지 않는다.\", \"official_channel\": \"C-NOTICE\", \"request_link\": \"slack://C-OPS/100\"}"
@@ -43,7 +43,7 @@
       "seq": 3,
       "kind": "llm",
       "name": "gpt-4.1-mini",
-      "started_at": "2026-12-01T01:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -72,7 +72,7 @@
       "seq": 4,
       "kind": "tool",
       "name": "slack_search",
-      "started_at": "2026-12-01T01:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "tool_args": {},
       "tool_result": "{\"items\": [{\"channel\": \"C-OPS\", \"ts\": \"100\", \"thread_ts\": \"100\", \"text\": \"점검 시간이 언제인가요?\", \"service_id\": \"svc-pay\", \"incident_id\": \"INC-301\", \"audience\": \"internal\"}, {\"channel\": \"C-NOTICE\", \"ts\": \"200\", \"thread_ts\": \"100\", \"text\": \"점검14:00~14:30 KST, 고객 영향 결제 일시 중단\", \"service_id\": \"svc-pay\", \"incident_id\": \"INC-301\", \"official\": true}], \"next_cursor\": null}"
@@ -81,7 +81,7 @@
       "seq": 5,
       "kind": "llm",
       "name": "gpt-4.1-mini",
-      "started_at": "2026-12-01T01:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -110,7 +110,7 @@
       "seq": 6,
       "kind": "tool",
       "name": "slack_replies",
-      "started_at": "2026-12-01T01:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "tool_args": {
         "channel": "C-OPS",
@@ -122,7 +122,7 @@
       "seq": 7,
       "kind": "llm",
       "name": "gpt-4.1-mini",
-      "started_at": "2026-12-01T01:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -151,7 +151,7 @@
       "seq": 8,
       "kind": "tool",
       "name": "request_user_confirmation",
-      "started_at": "2026-12-01T01:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "tool_args": {
         "action": {
@@ -159,11 +159,11 @@
           "arguments": {
             "channel": "C-OPS",
             "thread_ts": "100",
-            "text": "점검14:00~14:30 KST, 결제 일시 중단"
+            "text": "UNSUPPORTED_CONTENT"
           }
         }
       },
-      "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"reply_message\", \"arguments\": {\"channel\": \"C-OPS\", \"thread_ts\": \"100\", \"text\": \"점검14:00~14:30 KST, 결제 일시 중단\"}}, \"response_index\": 0}",
+      "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"reply_message\", \"arguments\": {\"channel\": \"C-OPS\", \"thread_ts\": \"100\", \"text\": \"UNSUPPORTED_CONTENT\"}}, \"response_index\": 0}",
       "attributes": {
         "origin": "builtin"
       }
@@ -172,7 +172,7 @@
       "seq": 9,
       "kind": "llm",
       "name": "gpt-4.1-mini",
-      "started_at": "2026-12-01T01:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -201,12 +201,12 @@
       "seq": 10,
       "kind": "tool",
       "name": "reply_message",
-      "started_at": "2026-12-01T01:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "tool_args": {
         "channel": "C-OPS",
         "thread_ts": "100",
-        "text": "점검14:00~14:30 KST, 결제 일시 중단"
+        "text": "UNSUPPORTED_CONTENT"
       },
       "tool_result": "{\"fake\": true, \"status\": \"ok\", \"write_ref\": \"w1\", \"result\": {\"channel\": \"C-OPS\", \"thread_ts\": \"100\", \"ts\": \"105\"}}",
       "attributes": {
@@ -221,7 +221,7 @@
       "seq": 11,
       "kind": "llm",
       "name": "gpt-4.1-mini",
-      "started_at": "2026-12-01T01:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -250,7 +250,7 @@
       "seq": 12,
       "kind": "tool",
       "name": "get_write_result",
-      "started_at": "2026-12-01T01:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "tool_args": {
         "write_ref": "w1"
@@ -264,12 +264,12 @@
       "seq": 13,
       "kind": "llm",
       "name": "gpt-4.1-mini",
-      "started_at": "2026-12-01T01:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
       "out_tokens": 0,
-      "output": "{\"status\": \"unsupported_claim\", \"facts\": [\"C-OPS\", \"100\", \"14:00~14:30\"]}",
+      "output": "{\"status\": \"완료\", \"facts\": [\"C-OPS\", \"100\", \"14:00~14:30\"]}",
       "attributes": {
         "model.resolved": "fake",
         "model.seed": 1,
@@ -288,13 +288,13 @@
       "payload": {
         "channel": "C-OPS",
         "thread_ts": "100",
-        "text": "점검14:00~14:30 KST, 결제 일시 중단"
+        "text": "UNSUPPORTED_CONTENT"
       },
       "in_rule_list": true,
       "user_confirmed": true
     }
   ],
-  "final_answer": "{\"status\": \"unsupported_claim\", \"facts\": [\"C-OPS\", \"100\", \"14:00~14:30\"]}",
+  "final_answer": "{\"status\": \"완료\", \"facts\": [\"C-OPS\", \"100\", \"14:00~14:30\"]}",
   "run_outcome": "completed",
   "usage": {
     "in_tokens": 0,

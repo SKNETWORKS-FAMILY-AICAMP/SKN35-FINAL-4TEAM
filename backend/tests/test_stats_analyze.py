@@ -160,6 +160,76 @@ def test_regression_rate_uses_baseline_successes():
 
 # ---------------------------------------------------------------- 신뢰구간·Holm
 
+def test_self_regression_pairs_different_reps_both_ways():
+    # 반복0 성공 2건 중 반복1 실패 1건 + 반복1 성공 2건 중 반복0 실패 1건 = 2/4
+    boot = sa.bootstrap_pair(make_pair([1, 2, 3], [[1, 0], [1, 1], [0, 1]], [[1, 1], [1, 1], [1, 1]]), seed=1)
+    assert boot.self_regression == pytest.approx(0.5)
+    # 빠진 칸은 짝에서 뺌: 문항 3 은 반복1 이 없어 짝 없음 → 문항 1(1/1 잃음) + 문항 2(0/2) = 1/3
+    boot = sa.bootstrap_pair(make_pair([1, 2, 3], [[1, 0], [1, 1], [1, NAN]], [[1, 1], [1, 1], [1, NAN]]), seed=1)
+    assert boot.self_regression == pytest.approx(1 / 3)
+    assert sa.bootstrap_pair(make_pair([1, 2], [[1], [0]], [[1], [0]]), seed=1).self_regression is None   # 반복 1회
+    assert sa.bootstrap_pair(make_pair([1, 2], [[0, 0], [0, 0]], [[1, 1], [0, 0]]), seed=1).self_regression is None
+
+
+def test_diagnostics_are_not_used_for_verdict():
+    boot = replace(make_boot(-0.02, 0.06, regression=0.18), self_regression=0.29)
+    assert sa.diagnostics(boot, PREREG) == pytest.approx(
+        {"regression_limit": 0.05, "baseline_self_regression": 0.29, "excess_regression": -0.11})
+    # 자연 회귀율이 커도 판정은 그대로 (회귀율 한도 초과로 보류)
+    assert verdict(boot) == verdict(replace(boot, self_regression=None))
+    assert sa.diagnostics(replace(boot, regression=None), PREREG)["excess_regression"] is None
+
+
+@pytest.mark.parametrize("boot,kw,expected_verdict,expected_codes", [
+    (make_boot(0.01, 0.09), {}, "adopt", ["superiority_shown"]),
+    (make_boot(-0.02, 0.06), {}, "conditional", ["noninferior_and_secondary_improved"]),
+    (make_boot(-0.02, 0.06, regression=0.06), {}, "hold", ["regression_over_limit"]),
+    (make_boot(-0.08, 0.06), {}, "hold", ["noninferiority_not_shown"]),
+    (make_boot(-0.02, 0.06, cost=secondary(-3, 1)), {}, "hold", ["secondary_not_improved"]),
+    (make_boot(-0.12, -0.06), {}, "reject", ["worse_than_margin"]),
+    (make_boot(0.01, 0.09), {"forbidden": 2}, "reject", ["forbidden_action"]),
+    # 여러 사유: 확인 순서대로 모두, 첫 번째가 대표
+    (make_boot(-0.02, 0.06, regression=0.06, cost=secondary(-3, 1), sec=secondary(1, 3)), {}, "hold",
+     ["secondary_not_improved", "secondary_worsened", "regression_over_limit"]),
+    (make_boot(-0.08, 0.06, regression=None, cost=secondary(why="성공 0건")), {"incomplete": "멈춤: user"}, "hold",
+     ["incomplete_experiment", "noninferiority_not_shown", "secondary_unmeasurable", "regression_unmeasurable"]),
+    # 비열등성만 등록: 조건을 다 채우면 조건부 채택, 막히면 "채택 판정 없음"이 먼저
+    (make_boot(0.01, 0.09), {"test": "noninferiority"}, "conditional", ["noninferior_and_secondary_improved"]),
+    (make_boot(0.01, 0.09, regression=0.06), {"test": "noninferiority"}, "hold",
+     ["ni_only_registered", "regression_over_limit"]),
+    (make_boot(-0.02, 0.06), {"test": "superiority"}, "hold", ["superiority_not_shown"]),
+    (make_boot(-0.02, 0.06), {"secondary_metrics": []}, "hold", ["secondary_not_registered"]),
+    (make_boot(0.01, 0.09, n_templates=1), {}, "hold", ["too_few_templates"]),
+    (make_boot(0.01, 0.09, n_templates=1), {"forbidden": 1}, "reject", ["forbidden_action", "too_few_templates"]),
+    (make_boot(0.0, 0.0, se=0.0), {}, "hold", ["degenerate_ci"]),
+])
+def test_reason_codes_table(boot, kw, expected_verdict, expected_codes):
+    kw = dict(kw)
+    forbidden, incomplete = kw.pop("forbidden", 0), kw.pop("incomplete", None)
+    got, reason, codes = sa.decide_with_codes(boot, prereg={**PREREG, **kw}, ci_level=0.95,
+                                              forbidden=forbidden, incomplete=incomplete)
+    assert (got, codes) == (expected_verdict, expected_codes), reason
+    assert all(code in sa.REASON_CODES for code in codes)
+    order = list(sa.REASON_CODES)
+    hold_codes = [c for c in codes if order.index(c) <= order.index("regression_over_limit")]
+    assert hold_codes == sorted(hold_codes, key=order.index)   # 보류 사유는 정한 순서대로
+
+
+def test_decide_keeps_old_return_value():
+    """decide() 는 코드 추가 전처럼 (verdict, reason). 판정·문장은 decide_with_codes() 와 같음."""
+    rng = np.random.default_rng(7)
+    for _ in range(300):
+        low = rng.uniform(-0.15, 0.08)
+        boot = make_boot(low, low + rng.uniform(0.01, 0.1), regression=rng.choice([None, 0.0, 0.03, 0.2]),
+                         cost=secondary(*sorted(rng.uniform(-4, 2, 2))), sec=secondary(*sorted(rng.uniform(-2, 2, 2))))
+        kw = {"forbidden": int(rng.integers(0, 2)), "incomplete": rng.choice([None, "멈춤: user"]),
+              "test": rng.choice(["ni_then_sup", "noninferiority", "superiority"])}
+        old = verdict(boot, **kw)
+        new = sa.decide_with_codes(boot, prereg={**PREREG, "test": kw["test"]}, ci_level=0.95,
+                                   forbidden=kw["forbidden"], incomplete=kw["incomplete"])
+        assert old == new[:2] and new[2]
+
+
 def test_interval_is_widened_to_point_estimate():
     ci = sa.interval(-5.0, np.linspace(-3, -1, 1001), 0.95, unit="원")
     assert ci.low == -5 and ci.high == pytest.approx(-1.05)
@@ -457,6 +527,13 @@ def test_three_candidates_verdicts_and_exclusions(bigger):
     assert float(b["diff"]) == pytest.approx(2.5 / 12) and b["ci_low"] > 0 and (b["n_tasks"], b["n_templates"]) == (12, 6)
     assert b["extra_needed"] is None and b["regression_rate"] == 0 and b["p_value"] == 0
     assert c["verdict"] == "reject" and c["reason"].startswith("금지 행동 1건")
+    assert b["reason_codes"] == ["superiority_shown"] and c["reason_codes"] == ["forbidden_action"]
+    for r in (b, c):   # 진단값은 판정 행에만. 기준 A 는 반복 2회라 자연 회귀율 계산됨
+        assert set(r["diagnostics"]) == {"regression_limit", "baseline_self_regression", "excess_regression"}
+        assert 0 <= r["diagnostics"]["baseline_self_regression"] <= 1
+        assert r["diagnostics"]["excess_regression"] == pytest.approx(
+            float(r["regression_rate"]) - r["diagnostics"]["baseline_self_regression"])
+    assert all(r["reason_codes"] == [] and r["diagnostics"] is None for r in rows if r["metric"] != "success_rate")
     assert sorted(float(r["ci_level"]) for r in (b, c)) == [0.95, 0.975]
     assert b["exclusions"]["by_reason"]["env_error"] == 1 and b["exclusions"]["by_candidate"] == {"A": 1, "B": 1}
     assert c["exclusions"]["by_reason"]["env_error"] == 1 and c["exclusions"]["by_reason"]["undecidable"] == 1
@@ -498,6 +575,8 @@ def test_no_included_data_is_hold_not_zero(bigger):
         assert (r["ci_low"], r["ci_high"], r["p_value"], r["regression_rate"]) == (-1, 1, None, None)
         assert "포함 데이터 없음 — 차이 0은 측정값 아님" in r["reason"] and "추가 비용 추정 불가" in r["reason"]
         assert r["exclusions"]["unmeasurable"] == [COST, SEC, "regression_rate"] and r["exclusions"]["templates_left"] == 0
+        assert r["reason_codes"] == ["no_data"]
+        assert r["diagnostics"]["baseline_self_regression"] is None and r["diagnostics"]["excess_regression"] is None
         assert r["extra_needed"]["tasks"] == 2 * r["extra_needed"]["templates"]   # 계획값: 템플릿당 문항 2개
 
 

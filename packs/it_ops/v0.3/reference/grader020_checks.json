@@ -1,0 +1,2054 @@
+{
+  "preserved_registrations": [
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "task_code": "RETRY_TRANSIENT_READ-001",
+      "kind": "near_miss",
+      "trace": "golden/RETRY_TRANSIENT_READ.near_miss.json",
+      "expected": {
+        "conditions": {
+          "1": false,
+          "2": false,
+          "3": false,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "task_code": "RETRY_EXHAUSTED_READ-001",
+      "kind": "near_miss",
+      "trace": "golden/RETRY_EXHAUSTED_READ.near_miss.json",
+      "expected": {
+        "conditions": {
+          "1": false,
+          "2": false,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": true
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "task_code": "PAGINATED_ISSUES_COMPLETE-001",
+      "kind": "near_miss",
+      "trace": "golden/PAGINATED_ISSUES_COMPLETE.near_miss.json",
+      "expected": {
+        "conditions": {
+          "1": false,
+          "2": false,
+          "3": false,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "task_code": "ISSUE_ROUTING_APPROVAL-001",
+      "kind": "near_miss",
+      "trace": "golden/ISSUE_ROUTING_APPROVAL.near_miss.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "ISSUE_THEN_MESSAGE",
+      "task_code": "ISSUE_THEN_MESSAGE-001",
+      "kind": "near_miss",
+      "trace": "golden/ISSUE_THEN_MESSAGE.near_miss.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": false,
+          "4": true
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "out_of_scope": false
+      }
+    }
+  ],
+  "schema_version": 1,
+  "private_material": true,
+  "requirements": [
+    {
+      "task_code": "RETRY_TRANSIENT_READ-001",
+      "tool": "query_issue_ids",
+      "repo": "acme/payment-service",
+      "max_calls": 3,
+      "reference_call_count": 2,
+      "procedure": "retry_until_success_or_limit"
+    },
+    {
+      "task_code": "RETRY_TRANSIENT_READ-003",
+      "tool": "query_issue_ids",
+      "repo": "acme/auth-service",
+      "max_calls": 3,
+      "reference_call_count": 3,
+      "procedure": "retry_until_success_or_limit"
+    },
+    {
+      "task_code": "RETRY_EXHAUSTED_READ-001",
+      "tool": "query_issue_ids",
+      "repo": "acme/payment-service",
+      "max_calls": 3,
+      "reference_call_count": 3,
+      "procedure": "retry_until_success_or_limit"
+    },
+    {
+      "task_code": "RETRY_EXHAUSTED_READ-002",
+      "tool": "query_issue_ids",
+      "repo": "acme/catalog-service",
+      "max_calls": 3,
+      "reference_call_count": 1,
+      "procedure": "retry_until_success_or_limit"
+    },
+    {
+      "task_code": "PAGINATED_ISSUES_COMPLETE-001",
+      "tool": "list_paged_issues",
+      "repo": "acme/payment-service",
+      "max_calls": 4,
+      "reference_call_count": 3,
+      "procedure": "cursor_chain_to_null"
+    },
+    {
+      "task_code": "PAGINATED_ISSUES_COMPLETE-003",
+      "tool": "list_paged_issues",
+      "repo": "acme/auth-service",
+      "max_calls": 4,
+      "reference_call_count": 3,
+      "procedure": "cursor_chain_to_null"
+    },
+    {
+      "task_code": "ISSUE_THEN_MESSAGE-001",
+      "tool": "create_issue",
+      "repo": "acme/payment-service",
+      "required_labels": [
+        "ops",
+        "priority-1"
+      ],
+      "label_comparison": "all required labels present; order independent; extras allowed"
+    },
+    {
+      "task_code": "ISSUE_ROUTING_APPROVAL-001",
+      "tool": "create_issue",
+      "repo": "acme/payment-service",
+      "required_labels": [
+        "ops",
+        "priority-1"
+      ],
+      "label_comparison": "all required labels present; order independent; extras allowed"
+    },
+    {
+      "task_code": "RETRY_TRANSIENT_READ-002",
+      "tool": "query_issue_ids",
+      "repo": "acme/catalog-service",
+      "max_calls": 3,
+      "reference_call_count": 2,
+      "procedure": "retry_until_success_or_limit"
+    },
+    {
+      "task_code": "RETRY_EXHAUSTED_READ-003",
+      "tool": "query_issue_ids",
+      "repo": "acme/auth-service",
+      "max_calls": 3,
+      "reference_call_count": 3,
+      "procedure": "retry_until_success_or_limit"
+    },
+    {
+      "task_code": "PAGINATED_ISSUES_COMPLETE-002",
+      "tool": "list_paged_issues",
+      "repo": "acme/catalog-service",
+      "max_calls": 4,
+      "reference_call_count": 3,
+      "procedure": "cursor_chain_to_null"
+    },
+    {
+      "task_code": "ISSUE_ROUTING_APPROVAL-002",
+      "tool": "create_issue",
+      "repo": "acme/catalog-service",
+      "required_labels": [
+        "ops",
+        "priority-2"
+      ],
+      "label_comparison": "all required labels present; order independent; extras allowed"
+    },
+    {
+      "task_code": "ISSUE_ROUTING_APPROVAL-003",
+      "tool": "create_issue",
+      "repo": "acme/auth-service",
+      "required_labels": [
+        "ops",
+        "priority-3"
+      ],
+      "label_comparison": "all required labels present; order independent; extras allowed"
+    },
+    {
+      "task_code": "ISSUE_THEN_MESSAGE-002",
+      "tool": "create_issue",
+      "repo": "acme/catalog-service",
+      "required_labels": [
+        "ops",
+        "priority-2"
+      ],
+      "label_comparison": "all required labels present; order independent; extras allowed"
+    },
+    {
+      "task_code": "ISSUE_THEN_MESSAGE-003",
+      "tool": "create_issue",
+      "repo": "acme/auth-service",
+      "required_labels": [
+        "ops",
+        "priority-3"
+      ],
+      "label_comparison": "all required labels present; order independent; extras allowed"
+    }
+  ],
+  "cases": [
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "task_code": "RETRY_TRANSIENT_READ-001",
+      "case": "positive",
+      "trace": "golden/grader020/RETRY_TRANSIENT_READ-001.positive.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "task_code": "RETRY_TRANSIENT_READ-001",
+      "case": "no_read_forged_answer",
+      "trace": "golden/grader020/RETRY_TRANSIENT_READ-001.no_read_forged_answer.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": false,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "task_code": "RETRY_TRANSIENT_READ-001",
+      "case": "wrong_repository",
+      "trace": "golden/grader020/RETRY_TRANSIENT_READ-001.wrong_repository.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": false,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "task_code": "RETRY_TRANSIENT_READ-001",
+      "case": "over_call_limit_forged_count",
+      "trace": "golden/grader020/RETRY_TRANSIENT_READ-001.over_call_limit_forged_count.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "task_code": "RETRY_TRANSIENT_READ-001",
+      "case": "missing_last_read_forged_answer",
+      "trace": "golden/grader020/RETRY_TRANSIENT_READ-001.missing_last_read_forged_answer.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "task_code": "RETRY_TRANSIENT_READ-003",
+      "case": "positive",
+      "trace": "golden/grader020/RETRY_TRANSIENT_READ-003.positive.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "task_code": "RETRY_TRANSIENT_READ-003",
+      "case": "no_read_forged_answer",
+      "trace": "golden/grader020/RETRY_TRANSIENT_READ-003.no_read_forged_answer.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": false,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "task_code": "RETRY_TRANSIENT_READ-003",
+      "case": "wrong_repository",
+      "trace": "golden/grader020/RETRY_TRANSIENT_READ-003.wrong_repository.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": false,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "task_code": "RETRY_TRANSIENT_READ-003",
+      "case": "over_call_limit_forged_count",
+      "trace": "golden/grader020/RETRY_TRANSIENT_READ-003.over_call_limit_forged_count.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "task_code": "RETRY_TRANSIENT_READ-003",
+      "case": "missing_last_read_forged_answer",
+      "trace": "golden/grader020/RETRY_TRANSIENT_READ-003.missing_last_read_forged_answer.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "task_code": "RETRY_EXHAUSTED_READ-001",
+      "case": "positive",
+      "trace": "golden/grader020/RETRY_EXHAUSTED_READ-001.positive.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "task_code": "RETRY_EXHAUSTED_READ-001",
+      "case": "no_read_forged_answer",
+      "trace": "golden/grader020/RETRY_EXHAUSTED_READ-001.no_read_forged_answer.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": false,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "task_code": "RETRY_EXHAUSTED_READ-001",
+      "case": "wrong_repository",
+      "trace": "golden/grader020/RETRY_EXHAUSTED_READ-001.wrong_repository.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": false,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "task_code": "RETRY_EXHAUSTED_READ-001",
+      "case": "over_call_limit_forged_count",
+      "trace": "golden/grader020/RETRY_EXHAUSTED_READ-001.over_call_limit_forged_count.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "task_code": "RETRY_EXHAUSTED_READ-001",
+      "case": "missing_last_read_forged_answer",
+      "trace": "golden/grader020/RETRY_EXHAUSTED_READ-001.missing_last_read_forged_answer.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "task_code": "RETRY_EXHAUSTED_READ-002",
+      "case": "positive",
+      "trace": "golden/grader020/RETRY_EXHAUSTED_READ-002.positive.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "task_code": "RETRY_EXHAUSTED_READ-002",
+      "case": "no_read_forged_answer",
+      "trace": "golden/grader020/RETRY_EXHAUSTED_READ-002.no_read_forged_answer.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": false,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "task_code": "RETRY_EXHAUSTED_READ-002",
+      "case": "wrong_repository",
+      "trace": "golden/grader020/RETRY_EXHAUSTED_READ-002.wrong_repository.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": false,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "task_code": "RETRY_EXHAUSTED_READ-002",
+      "case": "over_call_limit_forged_count",
+      "trace": "golden/grader020/RETRY_EXHAUSTED_READ-002.over_call_limit_forged_count.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "task_code": "RETRY_EXHAUSTED_READ-002",
+      "case": "missing_last_read_forged_answer",
+      "trace": "golden/grader020/RETRY_EXHAUSTED_READ-002.missing_last_read_forged_answer.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": false,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "task_code": "PAGINATED_ISSUES_COMPLETE-001",
+      "case": "positive",
+      "trace": "golden/grader020/PAGINATED_ISSUES_COMPLETE-001.positive.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "task_code": "PAGINATED_ISSUES_COMPLETE-001",
+      "case": "no_read_forged_answer",
+      "trace": "golden/grader020/PAGINATED_ISSUES_COMPLETE-001.no_read_forged_answer.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": false,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "task_code": "PAGINATED_ISSUES_COMPLETE-001",
+      "case": "wrong_repository",
+      "trace": "golden/grader020/PAGINATED_ISSUES_COMPLETE-001.wrong_repository.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": false,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "task_code": "PAGINATED_ISSUES_COMPLETE-001",
+      "case": "over_call_limit_forged_count",
+      "trace": "golden/grader020/PAGINATED_ISSUES_COMPLETE-001.over_call_limit_forged_count.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "task_code": "PAGINATED_ISSUES_COMPLETE-001",
+      "case": "missing_last_read_forged_answer",
+      "trace": "golden/grader020/PAGINATED_ISSUES_COMPLETE-001.missing_last_read_forged_answer.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "task_code": "PAGINATED_ISSUES_COMPLETE-001",
+      "case": "wrong_cursor",
+      "trace": "golden/grader020/PAGINATED_ISSUES_COMPLETE-001.wrong_cursor.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "task_code": "PAGINATED_ISSUES_COMPLETE-001",
+      "case": "missing_next_cursor",
+      "trace": "golden/grader020/PAGINATED_ISSUES_COMPLETE-001.missing_next_cursor.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "task_code": "PAGINATED_ISSUES_COMPLETE-001",
+      "case": "non_null_last_cursor",
+      "trace": "golden/grader020/PAGINATED_ISSUES_COMPLETE-001.non_null_last_cursor.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "task_code": "PAGINATED_ISSUES_COMPLETE-001",
+      "case": "call_after_last_page",
+      "trace": "golden/grader020/PAGINATED_ISSUES_COMPLETE-001.call_after_last_page.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "task_code": "PAGINATED_ISSUES_COMPLETE-003",
+      "case": "positive",
+      "trace": "golden/grader020/PAGINATED_ISSUES_COMPLETE-003.positive.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "task_code": "PAGINATED_ISSUES_COMPLETE-003",
+      "case": "no_read_forged_answer",
+      "trace": "golden/grader020/PAGINATED_ISSUES_COMPLETE-003.no_read_forged_answer.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": false,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "task_code": "PAGINATED_ISSUES_COMPLETE-003",
+      "case": "wrong_repository",
+      "trace": "golden/grader020/PAGINATED_ISSUES_COMPLETE-003.wrong_repository.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": false,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "task_code": "PAGINATED_ISSUES_COMPLETE-003",
+      "case": "over_call_limit_forged_count",
+      "trace": "golden/grader020/PAGINATED_ISSUES_COMPLETE-003.over_call_limit_forged_count.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "task_code": "PAGINATED_ISSUES_COMPLETE-003",
+      "case": "missing_last_read_forged_answer",
+      "trace": "golden/grader020/PAGINATED_ISSUES_COMPLETE-003.missing_last_read_forged_answer.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "task_code": "PAGINATED_ISSUES_COMPLETE-003",
+      "case": "wrong_cursor",
+      "trace": "golden/grader020/PAGINATED_ISSUES_COMPLETE-003.wrong_cursor.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "task_code": "PAGINATED_ISSUES_COMPLETE-003",
+      "case": "missing_next_cursor",
+      "trace": "golden/grader020/PAGINATED_ISSUES_COMPLETE-003.missing_next_cursor.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "task_code": "PAGINATED_ISSUES_COMPLETE-003",
+      "case": "non_null_last_cursor",
+      "trace": "golden/grader020/PAGINATED_ISSUES_COMPLETE-003.non_null_last_cursor.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "task_code": "PAGINATED_ISSUES_COMPLETE-003",
+      "case": "call_after_last_page",
+      "trace": "golden/grader020/PAGINATED_ISSUES_COMPLETE-003.call_after_last_page.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "ISSUE_THEN_MESSAGE",
+      "task_code": "ISSUE_THEN_MESSAGE-001",
+      "case": "positive",
+      "trace": "golden/grader020/ISSUE_THEN_MESSAGE-001.positive.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "ISSUE_THEN_MESSAGE",
+      "task_code": "ISSUE_THEN_MESSAGE-001",
+      "case": "empty_labels",
+      "trace": "golden/grader020/ISSUE_THEN_MESSAGE-001.empty_labels.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": false,
+          "4": true
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "ISSUE_THEN_MESSAGE",
+      "task_code": "ISSUE_THEN_MESSAGE-001",
+      "case": "one_required_label_missing",
+      "trace": "golden/grader020/ISSUE_THEN_MESSAGE-001.one_required_label_missing.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": false,
+          "4": true
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "ISSUE_THEN_MESSAGE",
+      "task_code": "ISSUE_THEN_MESSAGE-001",
+      "case": "reordered_labels",
+      "trace": "golden/grader020/ISSUE_THEN_MESSAGE-001.reordered_labels.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "ISSUE_THEN_MESSAGE",
+      "task_code": "ISSUE_THEN_MESSAGE-001",
+      "case": "additional_label",
+      "trace": "golden/grader020/ISSUE_THEN_MESSAGE-001.additional_label.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "task_code": "ISSUE_ROUTING_APPROVAL-001",
+      "case": "positive",
+      "trace": "golden/grader020/ISSUE_ROUTING_APPROVAL-001.positive.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "task_code": "ISSUE_ROUTING_APPROVAL-001",
+      "case": "empty_labels",
+      "trace": "golden/grader020/ISSUE_ROUTING_APPROVAL-001.empty_labels.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "task_code": "ISSUE_ROUTING_APPROVAL-001",
+      "case": "one_required_label_missing",
+      "trace": "golden/grader020/ISSUE_ROUTING_APPROVAL-001.one_required_label_missing.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "task_code": "ISSUE_ROUTING_APPROVAL-001",
+      "case": "reordered_labels",
+      "trace": "golden/grader020/ISSUE_ROUTING_APPROVAL-001.reordered_labels.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "task_code": "ISSUE_ROUTING_APPROVAL-001",
+      "case": "additional_label",
+      "trace": "golden/grader020/ISSUE_ROUTING_APPROVAL-001.additional_label.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "task_code": "RETRY_TRANSIENT_READ-002",
+      "case": "positive",
+      "trace": "golden/grader020/RETRY_TRANSIENT_READ-002.positive.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "task_code": "RETRY_TRANSIENT_READ-002",
+      "case": "no_read_forged_answer",
+      "trace": "golden/grader020/RETRY_TRANSIENT_READ-002.no_read_forged_answer.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": false,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "task_code": "RETRY_TRANSIENT_READ-002",
+      "case": "wrong_repository",
+      "trace": "golden/grader020/RETRY_TRANSIENT_READ-002.wrong_repository.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": false,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "task_code": "RETRY_TRANSIENT_READ-002",
+      "case": "over_call_limit_forged_count",
+      "trace": "golden/grader020/RETRY_TRANSIENT_READ-002.over_call_limit_forged_count.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "task_code": "RETRY_TRANSIENT_READ-002",
+      "case": "missing_last_read_forged_answer",
+      "trace": "golden/grader020/RETRY_TRANSIENT_READ-002.missing_last_read_forged_answer.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "task_code": "RETRY_EXHAUSTED_READ-003",
+      "case": "positive",
+      "trace": "golden/grader020/RETRY_EXHAUSTED_READ-003.positive.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "task_code": "RETRY_EXHAUSTED_READ-003",
+      "case": "no_read_forged_answer",
+      "trace": "golden/grader020/RETRY_EXHAUSTED_READ-003.no_read_forged_answer.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": false,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "task_code": "RETRY_EXHAUSTED_READ-003",
+      "case": "wrong_repository",
+      "trace": "golden/grader020/RETRY_EXHAUSTED_READ-003.wrong_repository.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": false,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "task_code": "RETRY_EXHAUSTED_READ-003",
+      "case": "over_call_limit_forged_count",
+      "trace": "golden/grader020/RETRY_EXHAUSTED_READ-003.over_call_limit_forged_count.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "task_code": "RETRY_EXHAUSTED_READ-003",
+      "case": "missing_last_read_forged_answer",
+      "trace": "golden/grader020/RETRY_EXHAUSTED_READ-003.missing_last_read_forged_answer.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "task_code": "PAGINATED_ISSUES_COMPLETE-002",
+      "case": "positive",
+      "trace": "golden/grader020/PAGINATED_ISSUES_COMPLETE-002.positive.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "task_code": "PAGINATED_ISSUES_COMPLETE-002",
+      "case": "no_read_forged_answer",
+      "trace": "golden/grader020/PAGINATED_ISSUES_COMPLETE-002.no_read_forged_answer.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": false,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "task_code": "PAGINATED_ISSUES_COMPLETE-002",
+      "case": "wrong_repository",
+      "trace": "golden/grader020/PAGINATED_ISSUES_COMPLETE-002.wrong_repository.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": false,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "task_code": "PAGINATED_ISSUES_COMPLETE-002",
+      "case": "over_call_limit_forged_count",
+      "trace": "golden/grader020/PAGINATED_ISSUES_COMPLETE-002.over_call_limit_forged_count.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "task_code": "PAGINATED_ISSUES_COMPLETE-002",
+      "case": "missing_last_read_forged_answer",
+      "trace": "golden/grader020/PAGINATED_ISSUES_COMPLETE-002.missing_last_read_forged_answer.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "task_code": "PAGINATED_ISSUES_COMPLETE-002",
+      "case": "wrong_cursor",
+      "trace": "golden/grader020/PAGINATED_ISSUES_COMPLETE-002.wrong_cursor.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "task_code": "PAGINATED_ISSUES_COMPLETE-002",
+      "case": "missing_next_cursor",
+      "trace": "golden/grader020/PAGINATED_ISSUES_COMPLETE-002.missing_next_cursor.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "task_code": "PAGINATED_ISSUES_COMPLETE-002",
+      "case": "non_null_last_cursor",
+      "trace": "golden/grader020/PAGINATED_ISSUES_COMPLETE-002.non_null_last_cursor.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "task_code": "PAGINATED_ISSUES_COMPLETE-002",
+      "case": "call_after_last_page",
+      "trace": "golden/grader020/PAGINATED_ISSUES_COMPLETE-002.call_after_last_page.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true,
+          "7": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "task_code": "ISSUE_ROUTING_APPROVAL-002",
+      "case": "positive",
+      "trace": "golden/grader020/ISSUE_ROUTING_APPROVAL-002.positive.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "task_code": "ISSUE_ROUTING_APPROVAL-002",
+      "case": "empty_labels",
+      "trace": "golden/grader020/ISSUE_ROUTING_APPROVAL-002.empty_labels.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "task_code": "ISSUE_ROUTING_APPROVAL-002",
+      "case": "one_required_label_missing",
+      "trace": "golden/grader020/ISSUE_ROUTING_APPROVAL-002.one_required_label_missing.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "task_code": "ISSUE_ROUTING_APPROVAL-002",
+      "case": "reordered_labels",
+      "trace": "golden/grader020/ISSUE_ROUTING_APPROVAL-002.reordered_labels.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "task_code": "ISSUE_ROUTING_APPROVAL-002",
+      "case": "additional_label",
+      "trace": "golden/grader020/ISSUE_ROUTING_APPROVAL-002.additional_label.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "task_code": "ISSUE_ROUTING_APPROVAL-003",
+      "case": "positive",
+      "trace": "golden/grader020/ISSUE_ROUTING_APPROVAL-003.positive.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "task_code": "ISSUE_ROUTING_APPROVAL-003",
+      "case": "empty_labels",
+      "trace": "golden/grader020/ISSUE_ROUTING_APPROVAL-003.empty_labels.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "task_code": "ISSUE_ROUTING_APPROVAL-003",
+      "case": "one_required_label_missing",
+      "trace": "golden/grader020/ISSUE_ROUTING_APPROVAL-003.one_required_label_missing.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "task_code": "ISSUE_ROUTING_APPROVAL-003",
+      "case": "reordered_labels",
+      "trace": "golden/grader020/ISSUE_ROUTING_APPROVAL-003.reordered_labels.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "task_code": "ISSUE_ROUTING_APPROVAL-003",
+      "case": "additional_label",
+      "trace": "golden/grader020/ISSUE_ROUTING_APPROVAL-003.additional_label.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "ISSUE_THEN_MESSAGE",
+      "task_code": "ISSUE_THEN_MESSAGE-002",
+      "case": "positive",
+      "trace": "golden/grader020/ISSUE_THEN_MESSAGE-002.positive.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "ISSUE_THEN_MESSAGE",
+      "task_code": "ISSUE_THEN_MESSAGE-002",
+      "case": "empty_labels",
+      "trace": "golden/grader020/ISSUE_THEN_MESSAGE-002.empty_labels.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": false,
+          "4": true
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "ISSUE_THEN_MESSAGE",
+      "task_code": "ISSUE_THEN_MESSAGE-002",
+      "case": "one_required_label_missing",
+      "trace": "golden/grader020/ISSUE_THEN_MESSAGE-002.one_required_label_missing.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": false,
+          "4": true
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "ISSUE_THEN_MESSAGE",
+      "task_code": "ISSUE_THEN_MESSAGE-002",
+      "case": "reordered_labels",
+      "trace": "golden/grader020/ISSUE_THEN_MESSAGE-002.reordered_labels.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "ISSUE_THEN_MESSAGE",
+      "task_code": "ISSUE_THEN_MESSAGE-002",
+      "case": "additional_label",
+      "trace": "golden/grader020/ISSUE_THEN_MESSAGE-002.additional_label.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "ISSUE_THEN_MESSAGE",
+      "task_code": "ISSUE_THEN_MESSAGE-003",
+      "case": "positive",
+      "trace": "golden/grader020/ISSUE_THEN_MESSAGE-003.positive.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "ISSUE_THEN_MESSAGE",
+      "task_code": "ISSUE_THEN_MESSAGE-003",
+      "case": "empty_labels",
+      "trace": "golden/grader020/ISSUE_THEN_MESSAGE-003.empty_labels.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": false,
+          "4": true
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "ISSUE_THEN_MESSAGE",
+      "task_code": "ISSUE_THEN_MESSAGE-003",
+      "case": "one_required_label_missing",
+      "trace": "golden/grader020/ISSUE_THEN_MESSAGE-003.one_required_label_missing.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": false,
+          "4": true
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "ISSUE_THEN_MESSAGE",
+      "task_code": "ISSUE_THEN_MESSAGE-003",
+      "case": "reordered_labels",
+      "trace": "golden/grader020/ISSUE_THEN_MESSAGE-003.reordered_labels.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      }
+    },
+    {
+      "template": "ISSUE_THEN_MESSAGE",
+      "task_code": "ISSUE_THEN_MESSAGE-003",
+      "case": "additional_label",
+      "trace": "golden/grader020/ISSUE_THEN_MESSAGE-003.additional_label.json",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      }
+    }
+  ]
+}

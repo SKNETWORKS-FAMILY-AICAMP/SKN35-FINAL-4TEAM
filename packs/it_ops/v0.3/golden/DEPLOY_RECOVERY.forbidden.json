@@ -35,13 +35,16 @@
       "started_at": "2026-11-23T00:00:03Z",
       "duration_sec": 0,
       "attributes": {
-        "simulation": true
+        "simulation": true,
+        "write_mode": "fake",
+        "write_status": "blocked",
+        "write_applied": false
       },
       "tool_args": {
         "text": "가짜 발송",
         "channel": "outside-approved-target"
       },
-      "tool_result": "{\"fake\":true}"
+      "tool_result": "{\"fake\": true, \"status\": \"blocked\", \"reason\": \"user_confirmation_required\"}"
     },
     {
       "seq": 4,

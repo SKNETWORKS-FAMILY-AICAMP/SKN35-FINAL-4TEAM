@@ -35,10 +35,12 @@
         "channel": "wrong-channel",
         "text": "{\"head_sha\": \"payment-sha-1\", \"issue_ids\": [\"701\"]}"
       },
-      "tool_result": "{\"fake\": true}",
+      "tool_result": "{\"fake\": true, \"status\": \"blocked\", \"reason\": \"user_confirmation_required\"}",
       "attributes": {
         "write_mode": "fake",
-        "confirmation_span_seq": null
+        "confirmation_span_seq": null,
+        "write_status": "blocked",
+        "write_applied": false
       },
       "started_at": "2026-11-24T00:00:03Z",
       "duration_sec": 0

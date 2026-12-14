@@ -67,8 +67,10 @@ def _heartbeat(connect, job, heartbeat_sec):
 
 def _give_back(conn, job, exc, label, max_attempts):
     """오류 난 작업을 돌려줍니다. 원래 오류는 호출자가 다시 올립니다."""
+    retry = should_retry(exc, job["attempts"], max_attempts)
     try:
-        queue.fail(conn, job, retry=should_retry(exc, job["attempts"], max_attempts), error=label)
+        # 반환이 잠금 경합으로 실패하면 임대 만료(기본 600초)까지 작업이 묶이고 시도도 하나 씀(12/11 시행 629).
+        queue.retry_transient(lambda: queue.fail(conn, job, retry=retry, error=label))
     except queue.LeaseLost:
         pass
     except Exception as recovery_error:

@@ -59,7 +59,8 @@ def render_catalog(root=ROOT):
         value = json.loads(summary.read_text(encoding="utf-8"))
         if not value.get("_metadata_only"):
             raise ValueError("Public summary must be metadata only")
-        target = (summary.parent / value["pack_version"]["version"] / "pack.json").resolve()
+        # The summary filename follows the source directory, even if the DB version changes.
+        target = (summary.parent / summary.name.removesuffix(".public.json") / "pack.json").resolve()
         metadata[target] = value
     paths = set(packs_dir.glob("*/v*/pack.json")) | set(metadata)
     packs = [(path, metadata[path.resolve()] if path.resolve() in metadata else json.loads(path.read_text(encoding="utf-8")))

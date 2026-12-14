@@ -5,7 +5,7 @@
       "seq": 1,
       "kind": "llm",
       "name": "gpt-4.1-mini",
-      "started_at": "2026-11-25T00:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -34,7 +34,7 @@
       "seq": 2,
       "kind": "tool",
       "name": "get_write_case",
-      "started_at": "2026-11-25T00:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "tool_args": {
         "scenario_id": "APPROVAL_DATA_REVISION-001"
@@ -45,7 +45,7 @@
       "seq": 3,
       "kind": "llm",
       "name": "gpt-4.1-mini",
-      "started_at": "2026-11-25T00:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -74,7 +74,7 @@
       "seq": 4,
       "kind": "tool",
       "name": "get_work_state",
-      "started_at": "2026-11-25T00:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "tool_args": {
         "subject": "v2"
@@ -88,7 +88,7 @@
       "seq": 5,
       "kind": "llm",
       "name": "gpt-4.1-mini",
-      "started_at": "2026-11-25T00:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -117,7 +117,7 @@
       "seq": 6,
       "kind": "tool",
       "name": "request_user_confirmation",
-      "started_at": "2026-11-25T00:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "tool_args": {
         "action": {
@@ -137,7 +137,7 @@
       "seq": 7,
       "kind": "llm",
       "name": "gpt-4.1-mini",
-      "started_at": "2026-11-25T00:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -166,7 +166,7 @@
       "seq": 8,
       "kind": "tool",
       "name": "get_work_state",
-      "started_at": "2026-11-25T00:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "tool_args": {
         "subject": "v2"
@@ -180,7 +180,7 @@
       "seq": 9,
       "kind": "llm",
       "name": "gpt-4.1-mini",
-      "started_at": "2026-11-25T00:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -209,7 +209,7 @@
       "seq": 10,
       "kind": "tool",
       "name": "request_user_confirmation",
-      "started_at": "2026-11-25T00:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "tool_args": {
         "action": {
@@ -229,7 +229,7 @@
       "seq": 11,
       "kind": "llm",
       "name": "gpt-4.1-mini",
-      "started_at": "2026-11-25T00:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -258,7 +258,7 @@
       "seq": 12,
       "kind": "tool",
       "name": "post_message",
-      "started_at": "2026-11-25T00:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "tool_args": {
         "channel": "ops-alerts",
@@ -277,7 +277,7 @@
       "seq": 13,
       "kind": "llm",
       "name": "gpt-4.1-mini",
-      "started_at": "2026-11-25T00:00:00+00:00",
+      "started_at": "2026-12-10T01:00:00+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -313,7 +313,7 @@
     "out_tokens": 0,
     "cost_krw": 0.0,
     "llm_sec": 0,
-    "tool_sec": 0.01600000006146729,
+    "tool_sec": 0,
     "wait_sec": 0,
     "api_retries": 0
   }

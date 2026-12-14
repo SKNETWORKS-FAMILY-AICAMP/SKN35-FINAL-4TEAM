@@ -14,6 +14,14 @@ async function call<T>(path: string, method = "GET", body?: unknown): Promise<T>
 const base = (id: number) => `/api/experiments/${id}`;
 export const runExperiment = (id: number) => call<RunResponse>(`${base(id)}/run`, "POST");
 export const getStatus = (id: number) => call<StatusResponse>(`${base(id)}/status`);
+export const getComparisonSummary = (id: number) => call<{
+  kind: "standard" | "tool" | "prompt" | "e3";
+  summary: {
+    diff: number | null; ci_low: number | null; ci_high: number | null;
+    ci_level: number | null; n_tasks: number; n_templates: number;
+  } | null;
+}>(`${base(id)}/comparison-summary`);
+
 export async function getFinalReport(experimentId: number) {
   const results = await call<ResultsResponse>(`${base(experimentId)}/results?final=true`);
   const entry = results.reports.find((report) => report.kind === "unified");
@@ -56,7 +64,7 @@ export type ResultAnswer = { message: string } | {
   trials: {
     trial_id: number; task_id: number; label: string; success: boolean;
     first_fail_type: string | null; cost_krw: string | null; tool_sec: string | null; cited: boolean;
-    steps: { seq: number; kind: string; name: string | null; seconds: string; failed: boolean }[];
+    steps: { seq: number; kind: string; name: string | null; seconds: string; failed: boolean; error_code?: string | null }[];
   }[];
 };
 

@@ -14,7 +14,7 @@
 명령 (순서대로):
   plan                  DB 없이 후보 구성과 dev 30유형 범위(template_scope)를 계산하고 candidates_1205.md 를 씀
   check                 판정 설정·가격·팩 상태·시작 전 검사·dev/held 문항 수 확인. 하나라도 빠지면 종료 코드 1
-  lock                  팩(v0.2)이 draft 이고 시작 전 검사가 다 있으면 잠금
+  lock                  팩(PACK)이 draft 이고 시작 전 검사가 다 있으면 잠금
   register              에이전트(도구 50개) 등록 + github 조회 자리에 후보 S·B 등록
   create --stage gate   시작 관문 실험 (30유형 × 첫 문항 1개 × 후보 3 × 1회 = 90)
   create --stage main --budget 원   본 실행 (122문항 × 후보 3 × 3회 = 1,098). 예산은 cost 명령의 제안값
@@ -42,7 +42,8 @@ sys.path.insert(0, str(ROOT / "backend/src"))
 
 from slotagent.common import checks, contracts  # noqa: E402
 
-PACK = ROOT / "packs/it_ops/v0.2"
+PACK = ROOT / "packs/it_ops/v0.3-grader020-review5"   # pack 7 (12/11 locked). held 40유형·150문항, 지시문·서버 파일은 v0.3 과 바이트 같음
+SPLITS = {"dev": (30, 122), "held": (40, 150)}   # (유형 수, 문항 수)
 STATE = Path(os.environ.get("PILOT_STATE", "pilot_state_1205.json")).resolve()
 SLOT = ("github", "read")
 TAG = "pilot1205"
@@ -56,6 +57,8 @@ GATE_BUDGET_KRW = 10000   # 관문 90시행. 12/03 스모크 실측(시행당 �
 JUDGE_MODELS = ["gpt-4.1-mini", "gpt-4.1"]
 ENV_RETRIES = 1
 EXTRA_ENV_REASON = "llm_api_429"   # 전역 시드는 팀 확정 전이라 이 실험 사전 등록에만 넣음
+# 사전 등록 4절(조현주 계산, 예비 실험 S−A·held 40·반복 2 근사). 바꾸면 사전 등록 문서도 같이
+HELD_DETECTABLE = {"superiority_pp": 13.9, "noninferiority_pp": 8.9, "method": "approximate"}
 
 
 def read(path: Path):
@@ -165,7 +168,7 @@ def pack_version_id(conn) -> int:
                        "ORDER BY pack_version_id DESC LIMIT 1",
                        (read(PACK / "pack.json")["pack_version"]["version"],)).fetchone()
     if row is None:
-        raise SystemExit("DB 에 v0.2 팩이 없습니다 (② 가 load_pack 으로 넣어야 함).")
+        raise SystemExit(f"DB 에 {PACK.name} 팩이 없습니다 (② 가 load_pack 으로 넣어야 함).")
     return row[0]
 
 
@@ -216,11 +219,11 @@ def cmd_check(_args) -> int:
         pv = pack_version_id(conn)
         counts = split_counts(conn, pv)
         print(f"문항: dev {counts.get('dev')}, held {counts.get('held')} (유형 수, 문항 수)")
-        if counts.get("dev") != (30, 122) or counts.get("held") != (30, 90):
-            problems.append(f"dev/held 문항 수가 기대(30·122 / 30·90)와 다름: {counts}")
+        if {s: counts.get(s) for s in SPLITS} != SPLITS:
+            problems.append(f"dev/held 문항 수가 기대 {SPLITS} 와 다름: {counts}")
         status = conn.execute("SELECT status FROM sa_pack_versions WHERE pack_version_id=%s", (pv,)).fetchone()[0]
         ready = pack_readiness(conn, pv)
-        print(f"팩 v0.2: pack_version_id {pv}, 상태 {status}, 시작 전 검사 {'통과' if ready['ready'] else '미완'}")
+        print(f"팩 {PACK.name}: pack_version_id {pv}, 상태 {status}, 시작 전 검사 {'통과' if ready['ready'] else '미완'}")
         if status != "locked":
             problems += ready["blockers"] or ["팩이 잠기지 않음 → lock 명령"]
     for p in problems:
@@ -385,6 +388,8 @@ def create(client, reg: dict, labels: list[str], *, tasks_per_type: str, reps: i
     if EXTRA_ENV_REASON not in reasons:
         reasons.append(EXTRA_ENV_REASON)
     prereg["max_env_retries"] = ENV_RETRIES
+    if split == "held":   # 사전 등록 4절 최소 판별 차이. 판정에는 안 들어가고 리포트에만 (prereg 계약 pilot_reporting)
+        prereg.setdefault("pilot_reporting", {})["detectable_difference"] = dict(HELD_DETECTABLE)
     out = call(client, "POST", "/api/experiments", {
         "agent_version_id": reg["agent_version_id"], "slot_id": reg["slot_id"], "pack_version_id": pv,
         "reps": reps, "budget_krw": budget_krw, "prereg": prereg, "plan": plan, "candidates": ids,
@@ -436,17 +441,30 @@ def graded_run(conn, exp: int) -> int:
                            (exp,)).fetchone()[0]
     if pending:
         raise SystemExit(f"끝나지 않은 풀이 {pending}개가 있습니다. 풀이·채점이 끝난 뒤 다시.")
+    status, cancelled = conn.execute(
+        "SELECT status,(SELECT count(*) FROM sa_trials WHERE experiment_id=%s AND status='cancelled') "
+        "FROM sa_experiments WHERE experiment_id=%s", (exp, exp)).fetchone()
+    if status in ("stopped", "failed") or cancelled:
+        raise SystemExit(f"실험이 {status} 이고 취소된 풀이가 {cancelled}개입니다. 관문 근거로 쓸 수 없습니다.")
+    # 전체 범위(upto_batch_no 없음) 채점만. 중간 범위 채점은 관문 근거가 아님.
     run = conn.execute("SELECT grading_run_id FROM sa_grading_runs WHERE experiment_id=%s AND finished_at IS NOT NULL "
-                       "AND purpose IN ('initial','regrade') ORDER BY grading_run_id DESC LIMIT 1", (exp,)).fetchone()
+                       "AND upto_batch_no IS NULL AND purpose IN ('initial','regrade') "
+                       "ORDER BY grading_run_id DESC LIMIT 1", (exp,)).fetchone()
     if run is None:
-        raise SystemExit("본 채점(initial·regrade)이 아직 안 끝났습니다 (워커 --grade).")
-    return run[0]
+        raise SystemExit("본 채점(initial·regrade, 전체 범위)이 아직 안 끝났습니다 (워커 --grade).")
+    return run[0]   # 범위 안 풀이가 모두 채점돼야 끝남(finished_at)은 DB trg_grading_runs 가 보장
 
 
 def judge_bad(conn, run: int) -> tuple[int, int]:
-    """판정기 형식 오류 표 수, 전체 표 수 (pack_judge 가 파싱 실패를 quote='invalid_judge_response' 로 저장)."""
-    return conn.execute("SELECT count(*) FILTER (WHERE quote='invalid_judge_response'), count(*) FROM sa_llm_votes "
-                        "WHERE grading_run_id=%s", (run,)).fetchone()
+    """판정기 형식 오류 표 수, 전체 표 수. pack_judge 는 표 전체를 JSON 으로 quote 칸에 저장하고
+    파싱 실패는 그 안의 quote 키를 'invalid_judge_response' 로 둠. 판정기를 쓰는 채점인데 표가 0개면 SystemExit."""
+    bad, votes, judge = conn.execute(
+        "SELECT count(*) FILTER (WHERE quote::jsonb->>'quote'='invalid_judge_response'), count(*), "
+        "(SELECT judge_model FROM sa_grading_runs WHERE grading_run_id=%s) FROM sa_llm_votes WHERE grading_run_id=%s",
+        (run, run)).fetchone()
+    if judge is not None and not votes:
+        raise SystemExit(f"채점 실행 {run} 은 판정기({judge})를 쓰는데 판정 표가 0개입니다.")
+    return bad, votes
 
 
 def gate_numbers(conn, exp: int) -> dict:
@@ -562,6 +580,9 @@ def cmd_cost(_args) -> int:
 
 
 def cmd_servers(args) -> int:
+    # 실험 2 는 이름 태그만 적혀 어떤 빌드였는지 못 가렸음. 재빌드마다 digest 가 달라져 기록값으로만 고정
+    if "@sha256:" not in args.image:
+        raise SystemExit(f"--image 는 이름@sha256:<digest> 로 고정합니다: {args.image}")
     srv = server()
     expect = {k: srv[k] for k in ("server_id", "version", "fixture_hash", "legacy_fixture_hash", "exercise_fixture_hash")}
     config = {"kind": "docker", "scope": TAG, "timeout_sec": 30, "startup_timeout_sec": 60,
@@ -585,7 +606,7 @@ def main(argv=None) -> int:
     create_ = sub.add_parser("create")
     create_.add_argument("--stage", choices=list(STAGES), required=True)
     create_.add_argument("--budget", type=int, help="본 실행 예산(원)")
-    sub.add_parser("servers").add_argument("--image", required=True, help="② 가 재검증한 이미지 (가능하면 @sha256 digest)")
+    sub.add_parser("servers").add_argument("--image", required=True, help="② 가 재검증한 이미지, 이름@sha256:<digest> 만")
     args = parser.parse_args(argv)
     return globals()["cmd_" + args.cmd.replace("-", "_")](args)
 

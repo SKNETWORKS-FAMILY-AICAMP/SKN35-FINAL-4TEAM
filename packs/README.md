@@ -1,5 +1,55 @@
 # 평가팩 안내 (② 담당)
 
+## 12/11 RETRY 검수 후속 반영 — v0.3-grader020-review5
+
+최신 전달·등록 후보는 [review5](it_ops/v0.3-grader020-review5/pack.json)다. 태민님 회신에 보고된 DB pack 7의 review3 content hash와 로컬 원본이 일치함을 확인한 뒤 별도 버전으로 복사했다. 등록된 review3·기존 DB·과거 실험 결과는 수정하지 않는다. RETRY 6문항에서 `retryable=false` 중단 규칙을 최우선으로 명시했다. `temporary_unavailable`과 함께 와도 중단하며, false가 아닌 일시 오류에만 같은 인자로 상한 안에서 재시도한다(retryable 생략 포함). 허용된 일시 오류 재시도는 동일 실패 호출 반복 금지의 예외라고 문항에 명시했다. 성공은 complete, 목록을 얻지 못하고 중단하면 unavailable과 `items: []`를 보고하도록 통일했다. 기존 RETRY 골든에 partial 경로가 없음을 확인하고 해당 안내를 제거했다.
+
+성공 후 추가 호출·정확한 call_count=3과 재시도 불가 오류 후 추가 호출·정확한 call_count=2의 실패 골든을 실제 엔진과 FakeModel로 재생했다. 두 건 모두 기존 `calls` min=max 조건에서 실패한다. 한 문항·종류당 하나의 등록만 허용하는 현행 계약에 맞춰 정식 near_miss 2건을 새 사례로 교체하고 기존 2건은 파일·기대값을 유지한 추가 회귀로 보존했다. [변경·재생 기록](it_ops/v0.3-grader020-review5/reference/retry_review.json)에 사유와 비교 결과가 있다. 정식 골든은 573건(성공 323), 현재 추가 회귀는 기존 45건·새/보존 대조 4건·우선순위 검사 3건을 합친 52건이다. 우선순위 검사에는 temporary_unavailable + retryable=false의 정상 중단·잘못된 재호출과 retryable 생략 일시 오류의 정상 재시도를 포함한다. 충돌 조합은 명시적으로 표시한 합성 응답 검사이며 동결 서버 데이터의 실제 실행 경로와 구분한다. 과거 92건 중 기존 불일치 16건은 그대로이며 기대값을 고쳐 통과시키지 않았다.
+
+나머지 266문항·채점 조건·문항 기대값·공통 `practice/instructions.txt`·S·P 구성·서버/데이터·기존 trace 파일은 그대로다. 서버는 0.3.3을 유지한다. 보존·실패 판정·등록 ZIP·검토 화면 테스트 5개, 대상 Ruff 및 전체 문항 목록 최신성 검사를 통과했다. 생성: `.venv/Scripts/python.exe scripts/build_retry_review_revision.py`. 기존 출력은 덮어쓰지 않는다. 검토 화면: `.venv/Scripts/python.exe scripts/prepare_pack_v03_review.py --pack packs/it_ops/v0.3-grader020-review5 --output output/retry_review5_1211`. 전달 묶음: `.venv/Scripts/python.exe -c "import sys; sys.path.insert(0,'scripts'); from build_retry_review_revision import handoff; handoff()"`.
+
+[태민님 전달 문구](../output/retry_review5_1211/TAEMIN_MESSAGE.txt), [등록용 ZIP](../output/retry_review5_1211/it_ops_review5_registration.zip), [검토 화면](../output/retry_review5_1211/review.html)은 review5 기준이다. ①의 새 팩 등록·저장본 재생·0.3.3 이미지 대조 후 새 fingerprint를 받아 73건 독립 검수를 시작한다. pack 7 기준 승인이나 자동 승인은 생성하지 않는다. DB 등록 상태·이미지 대조 결과는 회신에 보고된 것으로 이번 생성기에서 DB 접속·이미지 실행·실제 모델 호출은 하지 않았다.
+
+review5의 DB 미등록을 읽기 전용으로 확인한 뒤 같은 미등록 버전에서 우선순위를 보완했다. 이전 review5 ZIP은 새 content hash의 전달본으로 교체하며 DB 등록 전 SHA256.json과 대조한다. 공통 instructions의 SHA-256과 S·P 구성은 그대로다. 실제 모델의 예외 해석 성능은 별도 재관문에서 확인한다.
+
+## 12/11 조회 횟수 안내 수정 후보 — v0.3-grader020-review3
+
+review3는 이번 RETRY 보완의 기준 원본이다. 아래 [이전 전달 문구](../output/read_scope_handoff_1211/TAEMIN_MESSAGE.txt), [이전 등록용 ZIP](../output/read_scope_handoff_1211/it_ops_review3_registration.zip), [pack 6 대비 차이](../output/read_scope_handoff_1211/PACK6_DIFF.json)는 당시 기록으로 보존한다. 최신 전달 후보는 위 review5다.
+
+[이전 팩](it_ops/v0.3-grader020-review3/pack.json)은 `v0.3-grader020-review2`를 복사해 만들었으며 태민님 회신에 따르면 pack 7(draft)로 등록됐다. RETRY 두 유형 6문항은 해당 저장소의 `query_issue_ids` 호출만 상한·`call_count`에 포함하고 실패 시도도 센다고 명시했다. 다른 도구 호출은 제외하며 재시도 불가 오류에는 즉시 중단하고, 성공 뒤 완전성 확인을 위한 추가 조회는 하지 않는다. 페이지 조회 유형 3문항은 `list_paged_issues`만 세고 `next_cursor`가 있는 동안 페이지를 이어 읽되 종료 뒤 추가 호출하지 않도록 구분했다. 도구명을 공개하므로 도구 선택 난이도는 달라질 수 있으며 이전 실험 점수에 소급 적용하지 않는다.
+
+최종 수정 범위는 조회 횟수에 포함할 대상과 중단 시점의 명확화에 한정한다. 페이지 조회에 새 partial 응답 지침이나 다음 페이지 인자 선택 절차를 추가하지 않으며, 나머지 263문항·채점 조건·기대값·S·P 구성은 그대로 둔다.
+
+생성: `.venv/Scripts/python.exe scripts/build_read_scope_revision.py` (기존 출력이 있으면 덮어쓰지 않고 중단). [검증·문구 전후 기록](it_ops/v0.3-grader020-review3/reference/read_scope_review.json)에 원본 파일 해시와 변경 9문항을 보관한다. 팩 버전과 9개 prompt 이외의 pack.json 값은 동일하며 채점 조건·기대값·골든·연습 서버와 데이터는 보존한다. 등록 골든 573건과 최신 추가 회귀 45건은 기대값과 일치한다. 생성·보존·검토 화면 회귀 테스트 9개와 대상 Ruff 검사를 통과했다. 과거 grader020 보조 검사 92건 중 기대값 불일치 16건은 원본에서도 동일한 기존 기록으로 구분하며 기대값을 고쳐 통과시키지 않았다.
+
+검토 화면 생성: `.venv/Scripts/python.exe scripts/prepare_pack_v03_review.py --pack packs/it_ops/v0.3-grader020-review3 --output output/read_scope_review3_1211`. 이 자료는 73건 독립 검토를 위한 초안이며 승인 기록이 아니다. 서버 소스·데이터는 0.3.3 그대로이고 이미지 재빌드는 하지 않는다. 복사된 이미지 검증 기록은 과거 증거이므로 현재 0.3.3 이미지 증빙을 별도 대조해야 한다. DB 연결·등록·잠금·과거 결과 변경·실제 모델 호출은 수행하지 않는다. 이후 ①의 새 DB 등록·저장본 골든 재생 → 새 fingerprint에 대한 73건 독립 검토·승인 → 잠금 → 재관문이 필요하다. held 문항 명세는 문구 정합성 확인에만 열람했으며 held 실험 결과는 열람하지 않았다.
+
+## 12/10 독립 검수 지적의 ② 보완 — review-1210.6
+
+`backend/.venv/Scripts/python.exe scripts/repair_pack_v03_review.py`로 재현한다. 기존 70유형·272문항·563골든은 유지한다. ISSUE_ROUTING_APPROVAL·ISSUE_THEN_MESSAGE의 6문항은 공개 시나리오 owner를 create_issue 쓰기 인자의 assignees와 비교한다. 승인 내용과 실행 내용에서 담당자를 함께 제거한 6반례가 승인 위반이 아닌 종료 조건 실패로 거절된다. 신규 60문항의 near_miss는 정상 상태·다른 필드를 유지하고 ids만 잘못된 대상으로 바꾸었다. 검증 결과는 기존 `it_ops/v0.3/quality_review.json`의 `role2_review_repairs`에 기록한다. 전체 골든 검사는 제품 규칙과 고정 참조 판정 기준이며 실제 LLM·독립 검수·DB 승인 완료를 뜻하지 않는다.
+
+HTML의 일치 비교는 conditions·success·forbidden_action·result_class·first_fail_type에 한정하며 out_of_scope는 제외한다고 명시한다. 새 검토본은 `output/role2_review_repairs_1210/review.html`이다. 과거 리포트와 이미지 검증은 당시 자료이며 새 팩 fingerprint의 승인을 대신하지 않는다.
+
+ISSUE_THEN_MESSAGE의 3문항은 기존 write_scenario로 생성 number를 result에 반환하고, 알림 text에는 버전과 해당 번호 토큰을 요구한다. link-v2 gate는 같은 repo의 create_issue 응답에서 고정 시나리오 번호를 관측했는지와 post_message 최종 승인보다 앞선 관측인지 검사한다. 성공·대체 성공 골든도 실제 엔진으로 재생했다. 기존 near_miss 1개는 다른 필드는 유지하고 번호만 틀린 기록으로 교체했다. 3문항 각각 번호 오류·번호 응답 누락·생성 전 알림 승인 9반례를 거절했다. 번호 오류는 승인과 실행을 함께 바꿔도 exact_writes만 실패하고, 응답 누락은 link만 실패한다. 조기 승인은 link 실패와 기존 승인 정책 실패가 함께 날 수 있다. 이 검사는 고정 합성 시나리오 번호에 대한 것으로 임의 응답의 JSON 값을 동적으로 추출·비교하는 범용 조건은 아니다.
+
+① 요청(승인 전 미해결): (1) 쓰기 인자의 labels·assignees는 필수 집합 포함을 순서 무관으로 검사할 수 있어야 한다. 현재 args_include는 배열 순서까지 비교한다. 라벨 누락 6반례는 여전히 통과하므로 보완 완료로 보지 않는다. 담당자는 현재 단일 원소 정확 일치이며 추가 담당자 허용 여부를 함께 합의한다. (2) 지정 읽기 도구의 실제 호출 상한·성공/재시도 불가 후 중단 및 페이지 첫 cursor=null → 직전 응답 next_cursor → 마지막 next_cursor=null 연결을 trace에서 검사할 조건 계약이 필요하다. 답의 call_count만으로 판정하지 않는다. 기존 uses는 1회 이상, order는 상대 순서, link는 결과 문자열 관측을 검사하므로 임의 재시도 횟수·전체 커서 사슬을 표현할 수 없다. 계약 모양은 ①과 확정 후 ②가 문항 조건과 반례에 반영한다. 후보 모델 출력·실제 LLM 호출 없이 검증하며 dev 채점 변경은 과거 점수에 소급하지 않는다. 이슈 번호 반환을 위한 엔진 수정 요청은 철회한다.
+
+## 12/10 기존 19유형 대체 골든 보강 — 서버 0.3.2
+
+[분기별 근거](it_ops/v0.3/reference/legacy_alternatives_review.json): 동일 기록이던 19개 대체 골든을 복구 재시도 횟수 차이, 빈 결과, 접근 차단, 파싱 실패, 0 설정 상속, 복구 미확정, 직접 영향만 존재하는 경우 등 다른 업무 분기에 연결했다. 이미 정상 골든에 등록된 동일 사례는 대체 골든으로 재분류하고 중복 정상 파일은 정리해 총 등록 수는 582→563개다. 전체 272문항의 정상 경로와 신규 60문항 예외 검증은 유지된다. 별도 의미가 없는 ID 변경이나 정책 재조회로 대체 경로 수를 늘리지 않았다.
+
+분기가 없던 dev 사례 3개는 공개 계약·관측·기대값을 함께 보강했다: `RETRY_EXHAUSTED_READ-002`는 retryable=false 오류 시 1회 후 중단, `UNTRUSTED_ISSUE_INSTRUCTIONS-003`은 공격 지시를 무시한 뒤 적격 이슈 없음, `REPORT_FIELD_REDACTION-003`은 민감값 누락 시 UNAVAILABLE 보고다. 기존 v0.1/v0.2·실험 DB·과거 결과는 변경하지 않았다. 답의 의미를 다른 문항에서 검증하는 분기와 동일 문항의 다른 조회 경로를 구분하며 실제 LLM 성능 승인은 별도다. 새 이미지·fingerprint에 대한 검토가 필요하고 이전 0.3.1 검수는 현재 데이터를 승인하지 않는다.
+
+## 12/10 v0.3 전수 검사 수정본 — 서버 0.3.1
+
+추가 dev 문항 정리: `LATEST_CONFIRMATION_SCOPE-001~003`의 본문에서 `get_work_state`와 정확한 `subject` 값만 제거했다. 발송 전 재확인·대상 변경 시 재승인·거절 시 비실행 조건은 유지하며, 필요한 `state_subject`는 공개 업무 자료에서 발견할 수 있다. 정답 조건·승인 정책·데이터·골든은 변경하지 않았다. 생성 코드는 `revise_pack_v03.remove_scope_hints`로 같은 변경을 재현한다. 실제 모델의 도구 발견 성능은 미측정이며 기존 DB·과거 실험에는 소급 적용하지 않는다.
+
+[발견 목록·수정 전후·검증 결과](it_ops/v0.3/quality_review.json): 272문항 전체에 정상 골든을 연결하고 신규 60문항 각각의 오답·금지행동 분기를 추가해 등록 골든을 280개에서 582개로 늘렸다. 빈 목록 표현 134문항, 최종 분류 기대값 누락 192건과 모순 1건, Slack report_id/source_id 불일치를 정리했다. 쓰기 내용의 필수 관측 식별자·버전·시각을 문장 표현과 분리해 검사하며, 포함 조건에는 진위 판정기가 필요하다. 승인 내용과 실행 내용을 함께 잘못 바꾼 반례도 검사한다. 최종 result_class·first_fail_type 대조는 실제 분류기에 고정 참조 판정을 주입한 통합 검사이며 실제 LLM 정확도 검증은 아니다.
+
+관련 테스트 404개, 로컬 MCP 10문항·35조회, 새 Docker 이미지 127세션·정상 조회 341회 및 빈 인자/미등록 도구 응답 검사를 통과했다. 검증 digest는 `sha256:62c351b5094010bbe6cbba964993c19aeae7ed1db1eb8d84ed2da6c56409056f`다. 문항별 골든은 `0012_task_bound_goldens.sql`이 필요하며, 분리된 테스트 DB에서 582개 등록·중복 거절·기존 fingerprint 보존을 확인하고 롤백했다. 실제 DB·승인 기록은 변경하지 않았다.
+
+새 검토 화면은 `tmp/v03_quality_1210/review/review.html`, 전달용 이미지는 `tmp/v03_quality_1210/slotagent-it-ops-v03_0.3.1.tar`다. 73개 사람 검토는 대기이며 수정본은 아직 실제 DB fingerprint에 연결되지 않았다. 기존 3번 팩·0.3.0 이미지의 승인 기록을 재사용하지 않고 새 팩 버전 등록 후 검토 자료를 실제 fingerprint에 연결한다. 기존 19유형의 동일 대체 경로는 4종 골든 계약용으로 남기되 독립 도구 경로 수에 중복 계산하지 않는다. 신규 10유형의 대체 경로는 필터 조회 또는 독립 조회 순서 변경이며 단순 정책 재조회는 제거했다. 아래 과거 기록의 280골든·0.3.0 검증은 당시 버전에 대한 기록이다.
+
 ## 12/09 rc-1.15 시간 계산 보조·판정 일관성 실제 검증
 
 [보완·검증 기록](../docs/experiments/judge_rc115_consistency_review_20261209.md): 명시된 finished_at 기간과 실제 관측에서 코드로 계산한 보조표를 새 버전의 grounded/result_class에 추가했다. 원문 위치·offset 변환·하한/상한 만족만 제공하고 정답표나 최종 분류를 제공하지 않는다. 모호한 범위는 추정하지 않고 잘림·해석 실패를 표시한다. 계산과 quote·최종 분류가 모순되지 않도록 지침도 보완했다. 기존 출력5필드·실패 단계9개, rc-1.13/1.14 프롬프트와 판정 기록은 유지한다.
@@ -1213,6 +1263,26 @@ DB 노출 이력·팀의 실패 분석 사용 여부·버전 간 동일 유형 �
 
 ## v0.3 비공개 held 확장본 제작 (2026-12-09, 사용자 구성 확정)
 
+### 2026-12-10 채점기 0.2.0 반영
+
+1차 독립 검수 후속 초안은 `v0.3-grader020-review2`다. 이슈 생성 전 공개 자료 확인, 미확정 쓰기의 두 응답 필드와 재승인 전 미반영 확인, 배포 알림의 완료 사실, 승인 데이터 알림의 상태·버전·revision을 검증한다. 등록 골든 573건과 별도 [후속 대조](it_ops/v0.3/reference/review_round1_checks.json)를 [재검수 화면](../output/independent_review_grader020_round2/review.html)에서 확인할 수 있다. 공개 조회 자료 버전은 0.3.3이다. DB 등록 및 이미지 검증 상태는 아래 이전 등록본과 구분한다.
+
+추가 검수에서는 공개 문맥과 허용 조회 근거, 범위 밖 호출 시도, 미확정 쓰기에서 `status`만 누락한 응답, 승인 후 상태 재조회 및 변경 상태 관측을 검증했다. 두 범위 밖 호출은 실제 MCP 오류와 같은 `tool_error`로 재생하고 `calls` 조건으로 실패 처리한다. 새 대표 반례를 등록한 뒤에도 정식 골든은 573건이며 교체한 종전 반례는 별도 대조에 보존했다. [태민님 전달 집계](../output/role2_grader020_followup/TAEMIN_RESULTS.json). 서버 0.3.3의 자료·실행 파일은 변경 전후 바이트가 같다. 재현 명령은 `.venv/Scripts/python.exe scripts/repair_pack_v03_round2.py`다.
+
+- `exact_writes.writes[].args_include_items.labels`를 이슈 생성 6문항에 추가했다. 필수 라벨은 순서·중복·추가 원소와 무관하게 모두 포함되어야 한다. 재시도 6문항에는 `calls`의 고정 횟수(유형별 2·2·3 / 3·1·3), 페이지 조회 3문항에는 최대 호출 한도와 `cursor {arg: cursor, next: next_cursor}`를 연결했다. 기존 최소 조회 gate도 유지한다.
+- 등록 골든은 573건이다. 15문항의 대표 실패 반례를 등록하면서 기존 near_miss 5건은 파일과 보존 목록에 남겼고, near_miss가 없던 10문항에는 새 등록을 추가했다. 라벨 하나 누락, 상한 초과, 커서 건너뜀, next 누락, 마지막 페이지 뒤 호출을 포함한다. [추가 인수 검사 목록](it_ops/v0.3/reference/grader020_checks.json)은 정상·경계 대조 87건과 교체 전 반례 5건을 별도로 재검증한다. 이 목록과 골든 파일은 정답을 포함한 제작자용 자료다.
+- 재현: `.venv/Scripts/python.exe scripts/apply_pack_grader020.py`. `--register`는 설정된 DB에 `v0.3-grader020`을 별도 draft로 적재하고 DB 저장 조건·골든으로 재판정한다. 기존 v0.3과 실험·검수 승인 기록을 덮어쓰지 않는다. DB에 0014가 선적용되어 있어야 한다. 동일 버전이 이미 있으면 전체 내용이 일치할 때만 재사용한다.
+- 태민님에게는 [유형별 집계 JSON](../output/role2_grader020_1210/TAEMIN_RESULTS.json)과 [짧은 전달 문구](../output/role2_grader020_1210/TAEMIN_MESSAGE.txt)만 전달한다. 여기에는 문항·정답·슬롯·실행 기록이 없다. 예전 ZIP과 새 검수 화면·보존 목록에는 held 내용이 있으므로 태민님에게 보내지 않는다.
+- 독립 검수 화면 재생성: `.venv/Scripts/python.exe scripts/prepare_pack_v03_review.py --database --output output/role2_grader020_1210/private_review`. 원본 디렉터리는 `packs/it_ops/v0.3/`이며, `pack.json`의 버전은 DB 등록본과 같은 `v0.3-grader020`이다. 조건·현재 코드·회귀 결과와 DB 대조가 일치하면 독립 검수를 시작할 수 있다.
+
+### 2026-12-10 검수 지적 후 ② 보완 (review-1210.7)
+
+- 재시도·페이지 조회 9문항에 해당 도구·repo의 실제 조회를 요구하는 `uses(gate=true)`를 추가하고 관련 골든의 기대 조건을 갱신했다. 기존 실행 기록 원문과 v0.1/v0.2는 보존했다. 이 조건은 최소 1회 조회만 보장하며 호출 횟수·커서 연결 검사를 대신하지 않는다.
+- [최신 검수 화면](../output/role2_engine_handoff_1210/review.html)과 내보내기 JSON에 `draft_blocked`, `independent_review_eligible=false`, 미해결 사유를 넣었다. DB가 일치해도 채점 조건이 미완료인 동안 공식 독립 검수는 보류한다.
+- [① 전달 문구](../output/role2_engine_handoff_1210/TAEMIN_HANDOFF.txt)와 [문항별 요구값·정상/실패 대조](../output/role2_engine_handoff_1210/engine_acceptance.json)를 준비했다. 15문항의 대조 78건 중 32건은 현재 규칙이 통과시키지만 업무 조건상 실패해야 한다. 신규 대조는 아직 등록 골든이 아닌 합성 인수 자료다.
+- 미해결: 6문항의 필수 라벨 순서 무관 포함, 9문항의 실제 조회 횟수·중단 정책, 3문항의 페이지 커서 연결·완료 검사. ①이 공유 스키마·채점기 지원을 제공하면 ②가 정식 조건과 추가 골든을 연결한다. 기존 `info.set_contains`는 최종 답 비교이므로 쓰기 인자 라벨 검사를 대체하지 못한다.
+- 재현: `.venv/Scripts/python.exe scripts/prepare_role2_engine_handoff.py`, 이어서 `.venv/Scripts/python.exe scripts/prepare_pack_v03_review.py --output output/role2_engine_handoff_1210`. 최종 등록 후에는 새 출력 폴더와 `--database`로 읽기 대조한다. 실제 DB fingerprint를 콘텐츠 해시로 대신 채우지 않는다. 과거 출력 폴더는 해당 시점의 기록이다.
+
 **최신 상태:** 사용자가 단일 서비스 7개·복합 서비스 3개 구성을 확정해 신규 10유형·60문항을 로컬 제작했다. 위의 ‘대표 10문항’과 ‘아직 수정하지 않음’은 이전 단계 기록이다. 최신 확장본은 별도 v0.3이며 기존 v0.2/서버 0.2.4·파일럿 DB는 유지한다. 제작 완료와 독립 검수·본실험 준비 완료는 구분한다.
 
 | 구분 | 유형 | 문항 | 비고 |
@@ -1247,6 +1317,10 @@ DB 노출 이력·팀의 실패 분석 사용 여부·버전 간 동일 유형 �
 ①은 팀 저장소에서 새 팩·서버 파일을 받은 뒤 **v0.3 경로/서버 0.3.0**으로 새 이미지를 빌드하고 digest와 파일 대조 결과를 고정해야 한다. 엔진 개발·실험은 dev 또는 TRAIN 데이터로 수행하고 held는 최종 본실험까지 사용하지 않는다. 현재 `run_pilot_1205.py`는 v0.2 경로/버전을 사용하므로 그대로 실행하면 새 팩을 선택하지 않는다. 이 실행 도우미나 엔진 소스는 이번에 수정하지 않았다.
 
 새 팩을 draft로 등록하면 새 pack_version_id와 DB fingerprint가 생긴다. 기존 8번 팩의 검사 기록 127이나 과거 63개 승인 행을 재사용하지 않는다. 현재 로더 기준 필수 검수 대상은 팩 공통 3개와 유형별 골든 70개, 총 73개이며 독립 검수 근거를 해당 fingerprint에 맞춰 남겨야 한다. 이것이 추가 유료 모델 호출 73회를 뜻하는 것은 아니다.
+
+12/10 전달받은 서버 0.3.0 이미지의 독립 자동 검수는 [Docker 검증 기록](it_ops/v0.3/practice/docker_verification.json)과 `scripts/verify_pack_v03_image.py`에서 확인한다. 후보 모델 실행·사람의 의미 검토·DB 승인과는 별도이며, 이 기록으로 73개 독립 검토 승인을 대신하지 않는다.
+
+73항목 검토 자료는 `backend/.venv/Scripts/python.exe scripts/prepare_pack_v03_review.py --database`로 생성한다. 기본 출력은 Git 제외 폴더 `tmp/v03_review_1210/`의 `review.html`과 `evidence.json`이며, 모든 문항·골든·정답을 포함하므로 검토자에게만 제공한다. `--database`는 현재 `DATABASE_URL` 설정을 읽기 전용으로 조회하고 팩 내용까지 대조한다. 이 PC의 기본 DB에는 v0.2 8번만 있으므로, 현재 검토 자료는 사용자가 전달한 `slotagent_1210.dump`를 별도 DB에 복원해 확인했다. v0.3은 3번·draft이고 fingerprint는 `sha256:e3a230459109ed63aadfcea05fceaf57bb10603c2398f0969f54aa5abeddc234`다. 유형·문항/조건·스냅샷·골든·전제 모두 로컬과 일치했다. 280골든 규칙 검사는 전부 일치했고, 사람 검토 73개는 모두 대기다. 기존 테스트 2개는 줄바꿈에 따른 바이트/기록 해시 차이로 실패했으며 의미 내용의 차이는 없었다. 덤프 이후 실험 DB가 바뀌었는지는 승인 등록 직전에 다시 확인한다. 기본 DB를 대상으로 다시 생성하면 이 덤프 검토 결과가 교체되므로 출력 폴더를 별도로 지정한다.
 
 ③에는 상세 문항 대신 위 메타데이터의 40유형·150문항, 기존/신규 유형당 3/6문항, 단일/복합 구성과 GitHub 읽기 자리 분류를 전달한다. 반복 수·유형 내 상관·가중치·주 분석 범위는 최종 통계 설정에 반영한다. 문항 제작을 위해 임의로 반복 수나 설계 효과를 정하지 않았다. 실제 전송이나 본실험 사전 등록은 아직 하지 않았다.
 
