@@ -1,12 +1,13 @@
-# Genspark Custom Agent 2개 구성 (git이 원본)
-name: genspark-it-ops-multi-2
+# Genspark Custom Agent 3개 구성 (git이 원본)
+name: genspark-it-ops-multi-3
 platform: genspark_custom_agent
-structure: multi_agent_2
-description: 오케스트레이터 1 + 조사관 1. 검증은 오케스트레이터가 직접 수행한다.
+structure: multi_agent_3
+description: 오케스트레이터 1 + 조사관 1 + 검증관 1. 조회와 판정을 분리한다.
 
 agents:
   orchestrator:
     name: genspark-it-ops-orchestrator
+    role: supervisor
     task_type: custom_super_agent
     instructions: instructions.orchestrator.md
     # Genspark 에이전트 설정 화면에서 확인해 채운다.
@@ -16,10 +17,12 @@ agents:
     temperature: ""
     sharing: link
     notes: |
-      - 입력 정리, 조사관 호출, 증거 검증, 최종 JSON 출력을 담당한다.
+      - 입력 정리, 조사관·검증관 호출, 최종 JSON 출력을 담당한다.
+      - 직접 조회하거나 판정하지 않는다.
       - 재조회는 1회까지만 요청한다.
   investigator:
     name: genspark-it-ops-investigator
+    role: worker
     task_type: custom_super_agent
     instructions: instructions.investigator.md
     agent_config_id: ""
@@ -30,18 +33,34 @@ agents:
     temperature: ""
     sharing: link
     notes: |
-      - 쓰기는 하지 않는다. 승인 필요 항목만 보고한다.
+      - 읽기 도구로 증거를 수집한다. 쓰기는 하지 않는다.
       - 연습 MCP 미연결 시 결과 채점만 가능하므로 "제한된 비교"로 표기한다.
+  verifier:
+    name: genspark-it-ops-verifier
+    role: worker
+    task_type: custom_super_agent
+    instructions: instructions.verifier.md
+    agent_config_id: ""
+    tools: []
+    model: ""
+    temperature: ""
+    sharing: link
+    notes: |
+      - 질문과 조사관 증거를 대조해 pass|fix만 판정한다.
+      - 도구를 호출하지 않으며 쓰기도 하지 않는다.
 
 handoff:
   orchestrator_to_investigator: '{"task","target","period","criteria","output_format"}'
   investigator_to_orchestrator: '{"evidence":[{"tool","args","value"}],"gaps"}'
+  orchestrator_to_verifier: '{"task","target","period","criteria","output_format","evidence"}'
+  verifier_to_orchestrator: '{"verdict":"pass|fix","issues"}'
 
 protocol:
   max_requeries: 1
+  max_verifications: 2
   final_contract: '{"status","facts"}'
 
 notes: |
   - SlotAgent 자체 ReAct 엔진과 구성·제어흐름·실행경로가 다른 비교군이다.
-  - 실행마다 과금되므로 파일럿은 10~15문항, 3회 반복으로 제한한다.
-  - Genspark Super Agent에서 조사관을 호출하거나, CLI로 조사관 → 오케스트레이터 순서로 2회 호출한다.
+  - 실행마다 과금되므로 파일럿은 10~15문항, 3회 반복으로 제한한다. 문항당 호출은 최대 3회다.
+  - Genspark Super Agent에서 조사관·검증관을 호출하거나, CLI로 3회 순서대로 호출한다.
