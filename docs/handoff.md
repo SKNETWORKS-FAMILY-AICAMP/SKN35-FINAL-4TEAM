@@ -13,7 +13,7 @@
 - 계약 `runtime.reasoning_effort`(선택, none·low·medium·high) + `llm.py` OpenAI 만 전달(다른 회사는 NotImplementedError) + 루프 전달 + 시험. 칸 없으면 요청 그대로 → 기존 해시·실험 불변. Neon 0015 적용.
 - 실험 13(gpt low, temp 1, 상한 2000)·14(같은 팩 7·문항의 기준) 만들고 시작 → 13 이 400 으로 실패해 둘 다 stop(시행 240 취소, 비용 0). 스크립트·상태 `D:\final_test\reasoning_1213\`. 실험 2 는 팩 6 이라 기준으로 못 씀.
 - Responses 경로 추가: OpenAI + reasoning_effort(none 제외)일 때만 `/v1/responses`(store=False, 암호화 reasoning 항목을 첫 도구 호출 `ToolCall.reasoning` → `extra_content.openai` 로 다음 요청에 돌려줌, 재생도 복원). 그 밖의 호출은 Chat Completions 그대로. 실제 2턴 호출 확인.
-- 실험 15(low, temp 1, 상한 2000)·16(기준, held 와 같은 gpt 버전) 실행 중 일시 정지(12/13 저녁): 15 = 77/120 완료, 16 = 0/120. 잘림·단계 한도 0. 규칙 관문 근사(판정기 없음, 실험 2 에서 공식과 57/59·58/60 일치): 15 A 66%·S 53% (부분). 다시 시작 = `docker compose --profile worker up -d --scale worker=2`, 상태 `D:\final_test\reasoning_1213\status.py`·`preview.py`. 워커 이미지 `slotagent-worker:local` = 지금 작업 트리.
+- 실험 15(low, temp 1, 상한 2000)·16(기준, held 와 같은 gpt 버전, 팩 7 같은 문항) 완료 12/14. 규칙 관문 짝 비교(판정기 없음, `D:\final_test\reasoning_1213\compare.py`): A 55.0→60.0%(+5.0%p, 부호 검정 p=0.63), S 36.7→45.0%(+8.3%p, p=0.33), S−A −18.3→−15.0%p. 출력 토큰 3~4배, DB 비용 시행당 비슷. **유의한 차이 없음.** 실험 15 채점은 110/120 에서 예산(15,000원) 초과로 멈춤: 암호화 reasoning 이 판정기 입력에 들어가 judge 입력 4천→2.2만 토큰 → `eng_pipeline.without_reasoning` 로 채점 trace 에서 뺌(시험 추가, 워커 이미지엔 아직 없음). 실험 15 판정기 결과는 쓰지 않음.
 - 별건: held 단계 한도 거절 표본 → ② 메모 `D:\final_test\to_role2\held_sibling_tools_1213.md`. DeepSeek·Gemini 실제 청구가 DB 비용보다 훨씬 적음(캐시 적중·비피크 할인 미반영) — 가격표 보정은 보류.
 
 ## 2026-12-13 · Claude · taemin (출력 잘림 종료 사유, ① 먼저 적용·4명 확인 전)
