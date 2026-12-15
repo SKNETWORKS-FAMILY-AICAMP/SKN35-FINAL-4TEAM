@@ -46,3 +46,5 @@ python -m slotagent.runner_check check --auto-review --gateway-root "C:\path\to\
 게이트웨이가 발급한 시행으로 `CONFIG_OVERRIDE_PRECEDENCE-001` 한 건을 실행합니다. 결과 JSONL의 한 시행에서 Codex 종료, MCP 조회, 최종 답 접수, 규칙 채점 결과를 확인합니다.
 
 이미 저장한 단일 시행을 다시 확인할 때는 `python -m slotagent.runner_check inspect gateway-check.jsonl`을 사용합니다. 이 명령은 에이전트를 다시 실행하지 않고 기록을 읽습니다.
+
+게이트웨이에서 답이 접수되지 않은 경우 종료 사유를 먼저 봅니다. 실행 실패·시간 초과·비정상 종료를 구분하고, 종료 사유 없이 제출 기록이 없으면 ‘최종 답 제출 미확인’으로 표시합니다.

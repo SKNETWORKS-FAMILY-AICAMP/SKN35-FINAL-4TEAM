@@ -119,20 +119,35 @@ def check_gateway_result(row: dict) -> str | None:
     if trace.get("trial_id") not in (None, trial_id) or row["grading_mode"] != "dev_rules_only":
         return "gateway_result_invalid"
     print(f"시행 ID: {trial_id}")
-    if row.get("termination_reason") == "timeout_wall_clock":
-        return "agent_timeout"
-    if row["cli_diagnostics"]["exit_code"] != 0:
-        return "agent_exit_failed"
+    submitted = row["submitted"]
+    if type(submitted) is not bool:
+        return "gateway_result_invalid"
+    if not submitted:
+        reason = row["termination_reason"]
+        if reason is not None:
+            return {
+                "agent_launch_failed": "agent_start_failed",
+                "timeout_wall_clock": "agent_timeout",
+                "agent_nonzero_exit": "agent_exit_failed",
+            }.get(reason, "gateway_result_invalid")
     print("에이전트 실행 완료")
-    if not any(span.get("kind") == "tool" and span.get("name") == "read_workflow_context" for span in trace["spans"]):
-        return "mcp_lookup_missing"
-    print("평가 MCP 조회 확인")
+    saw_lookup = any(
+        span.get("kind") == "tool" and span.get("name") == "read_workflow_context" for span in trace["spans"]
+    )
+    if saw_lookup:
+        print("평가 MCP 조회 확인")
+    elif not trace["spans"]:
+        print("평가 도구 호출 기록 없음")
+    if not submitted:
+        return "answer_missing"
     submission = row["submission"] or {}
     if submission.get("name") != "submit_answer" or submission.get("submission") != "accepted":
         return "answer_missing"
     if not isinstance(row["output"], dict) or json.loads(trace["final_answer"]) != row["output"]:
         return "gateway_result_invalid"
     print("같은 시행의 최종 답 제출 확인")
+    if not saw_lookup:
+        return "mcp_lookup_missing"
     if row["rule_success"] is not True:
         return "rule_grading_failed"
     print("기존 규칙 채점 통과")
