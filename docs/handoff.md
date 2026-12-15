@@ -1,5 +1,54 @@
 # 작업 인계 기록
 
+## 2026-12-15 · Claude · taemin (Codex CLI 로 로컬 평가 MCP 확인)
+- Codex CLI 0.167(데스크톱 앱 동봉 `codex.exe`)로 `CONFIG_OVERRIDE_PRECEDENCE-001` 실행. 문항 글만 주면 조회는 하지만 답을 글로 내 `submission_missing`(시행 `37fcdd64…`). 고정 지시 한 줄("submit_answer 로 제출")을 인자로 붙이면 제출 접수·dev 규칙 4개 통과(시행 `470d02fb…`, 13.1초). 결과 `D:\final_test\codex_connect_1215\result.jsonl`.
+- 설정: `-c mcp_servers.slotagent.url={mcp_url}`, `bearer_token_env_var=SLOTAGENT_MCP_TOKEN`, `default_tools_approval_mode=approve`, `approval_policy=never`, `--ignore-user-config --ephemeral -s read-only`. Windows 에서는 npm 의 `codex.cmd` 가 아니라 `.exe` 를 직접 지정해야 함(`push_args` 가 배치 파일 거절).
+- 발견: `--capture-cli-output` 가림이 값 `1` 같은 짧은 환경 변수까지 잡아 stderr 의 숫자 `1` 이 모두 `[REDACTED]` 로 바뀜(진단 가독성만 문제, 채점 무관).
+
+## 2026-12-15 · Codex · taemin (실제 외부 CLI 제출 점검)
+- Claude Code 2.1.332(Haiku)로 `CONFIG_OVERRIDE_PRECEDENCE-001` 한 건을 로컬 평가 MCP에서 실행. 시행 `8d6986cf15034e149a318a196bd03370`에 `read_workflow_context` 1회와 `submit_answer` 접수 영수증이 함께 남았다. 답은 `effective_timeout_sec=5`, `source_layer=runtime`이며 dev 규칙 4개를 모두 통과했다. 런처 시작부터 접수까지 8.16초였다.
+- 같은 문항의 합성 CLI 대조에서 동일한 조회와 답으로 제출 경로만 바꿨다. `submit_answer`를 부른 시행은 규칙 4개를 통과했고, 터미널 출력만 남기고 종료 코드 0으로 끝낸 시행은 조회 기록을 보존하고 `submission_missing`으로 처리했다.
+- 첫 Claude Code 실행은 샌드박스에서 Anthropic 주소를 해석하지 못해 시간 초과됐고, 네트워크 허용 후 재실행했다. 수신 확인 범위는 로컬 읽기 전용 dev이며 P-03 고정 이미지 검증과 CLI 비용 집계는 남았다.
+
+## 2026-12-15 · Codex · taemin (외부 CLI 출력 진단 보완)
+- `eng_agent_connect.py`는 원본 바이트에서 보존할 꼬리의 시작을 정하고, 그 경계를 걸친 인증값까지 가립니다. 이전 코드에서 합성 비밀값 20바이트가 남는 문제를 재현했고 회귀 테스트를 추가했습니다. 매우 짧은 환경 변수 값은 출력의 모든 일치 부분이 가려지고, CLI 설정 파일에서 읽은 값은 가림 대상에서 빠집니다.
+- 캡처를 켜면 CLI가 종료 코드 0으로 끝났어도 제출이 없는 시행의 stdout·stderr 꼬리를 기록합니다. 캡처 켬·끔을 대조했고 실행 결과와 종료 사유는 기존 값으로 확인했습니다.
+- 비노출 호출 뒤 정상 제출은 직접 엔진과 게이트웨이의 dev 규칙을 모두 통과했습니다. 직접 엔진은 거절을 `steps`·`tool_calls`·에이전트 오류에 각각 포함합니다. 게이트웨이의 `rejected_calls`는 span 집계에 포함되지 않으며, 게이트웨이 trace에는 모델 span이 없어 기존 모델 재생을 적용할 수 없습니다.
+- 검증: 관련 회귀 171개 통과, 변경 파일 Ruff 0건. Docker 두 테스트 파일과 `test_server_to_grading`을 제외한 전체 실행은 3,251개 통과·3개 건너뜀. 백엔드 전체 Ruff에는 기존 `I001` 17건.
+
+## 2026-12-14 · Codex · taemin (외부 CLI dev 점검 보완)
+- 게이트웨이는 P-01의 시작 전 `template_scope`로 채점. 비노출 호출은 거절하고 `rejected_calls`에 남김. HTTP를 거친 기준형도 같은 규칙과 시행의 남은 시간을 적용. 이름 오타 뒤 정상 제출은 `in_scope`에서 통과하고, 실제 `out_of_scope` 문항은 같은 답으로도 실패함을 확인.
+- `--local-dev`를 요구하고 JSONL에 `practice_environment=local_pack_source`, `p03_verified=false`, `grading_mode=dev_rules_only`, `tool_profile=read_only_and_submit`을 기록. 기준형 도구 목록에는 확인 도구가 없음. 직접/HTTP 대조는 보조 실행기와 게이트웨이의 dev 규칙 결과를 검증함.
+- CLI 종료 코드는 `cli_diagnostics.exit_code`에 남김. `--capture-cli-output`을 주면 비정상 종료·시간 초과 시 stdout·stderr에서 각각 마지막 4KiB를 기록하고, 게이트웨이 토큰과 환경 변수에서 확인한 인증값을 가림.
+- 검증: 게이트웨이·실행기·엔진 루프·규칙 채점 회귀 테스트 169개 통과. 변경 파일 Ruff 통과. 백엔드 전체에는 기존 `I001` 17건.
+- `./scripts/test.ps1` 전체 실행은 3,307 통과·3 건너뜀·3 실패. 이전 기록과 같은 v0.2 `test_server_to_grading` 실패(서버 매니페스트 불일치 2건, 로컬 `alt_success` 작업 횟수 불일치 1건).
+- 남은 일: 실제 CLI 점검. 공식 실행에 쓰려면 P-03 고정 이미지·stdio와 시작 전 검사 기록을 연결해야 함. `sa_env_checks` 풀이별 기록 방식은 ①② 결정 대기. 공식 채점은 외부 제출 영수증을 채점 근거로 인정하는 방식과 후보 공통 판정 입력을 ②와 확인해야 함.
+
+## Codex · taemin · 12/15 인계 작업 (로컬 push 평가 게이트웨이)
+- `engine/eng_gateway.py`와 `scripts/eng_agent_connect.py`로 pack 7의 검증된 읽기 전용 dev 53문항을 실행. 루프백 Streamable HTTP, 시행별 Bearer와 PackData, 첫 유효 제출만 확정. 동시에 온 조회·제출은 시행 잠금 순서로 처리하고, 제출 확정 후에는 업무 도구 호출을 거절. 문항은 런처가 stdin 또는 단일 argv 항목으로 전달. 어댑터에서 새 대화를 시작하고 `SLOTAGENT_MCP_URL`·`SLOTAGENT_MCP_TOKEN`을 설정에 사용.
+- 실행 예시: backend Python 환경에서 `python ../scripts/eng_agent_connect.py --local-dev --capture-cli-output --candidate local --task CONFIG_OVERRIDE_PRECEDENCE-001 --out <JSONL> -- <실행 파일> <고정 인자> {mcp_url} {prompt}`. `{prompt}`를 빼면 stdin으로 전달. `run_baseline`은 기준형 A의 조회와 확정 제출을 동일 게이트웨이로 전달하며 테스트는 가짜 모델로 실행.
+- JSONL에 `output`·`usage`·`trace`, 서버 제출 영수증, 규칙 결과와 판정 보류, `time_basis`, `cost_krw=null`·`cost_source=none`, 게이트웨이 밖 관측 불가를 기록. 유효 제출의 필수 키 누락은 dev 규칙 채점에서 확정 실패. 실행 어댑터 종료 사유는 JSONL의 `termination_reason`에 보존하고 trace는 기존 종료 코드를 사용.
+- 보조 실행기에서 도구 없는 역할의 고정 조회를 제거. 엔진 내장 확인은 `hidden_confirmation_spans`로 표시하고, `rule_undecidable`을 진위 판정 보류와 분리. 거절된 제출 tool span은 채점용 기록에서 제외하고 원본 trace에 보존.
+- 로컬 HTTP·합성 CLI로 시행 격리, 동시 제출 한 건 확정, 잘못된 제출 뒤 재제출, 확정 뒤 조회 거절, 제출 누락·타임아웃, 정상 답과 필수 키 누락의 직접/HTTP 판정 일치, 미측정 비용을 검증. 기준형 A가 노출 목록에 없는 내장 도구를 시도하면 범위 위반으로 기록하는 테스트까지 관련 107개 통과. 변경 파일 Ruff 통과, backend 전체는 12/14 기록과 같은 기존 I001 17건.
+- `scripts/test.ps1` 확장 회귀는 3,182 통과·3 건너뜀·3 실패. `test_server_to_grading`을 별도 파일로 잘못 제외해 `test_eng_pilot.py`의 v0.2 시험 4건이 들어갔고, 실패는 그중 3건(Docker 매니페스트 불일치 2건·로컬 `alt_success` 완료 수 불일치 1건)에만 있었음. 다음 실행의 `-k "not held and not test_server_to_grading"`이 해당 4건을 제외함을 수집 단계에서 확인. 실제 모델·Neon 호출 없이 로컬 시험 환경에서 검증.
+- 다음은 사용자 승인 후 실제 CLI 2종 스모크. 호스팅 pull은 `get_task` 전 업무 도구를 막고, 재호출은 동일 문항과 최초 시작 시각을 유지하며, 미호출은 `task_not_delivered`로 기록할 안. 팀 확인 안건은 ② 워커의 외부 제출 근거 및 공통 판정기 입력, ③ NULL 비용과 시간 구간, ④ API·러너 결과 칸 통일. 현행 워커는 usage 필수 키·모델 span 비용 장부를 사용하고 ③ 지연은 `llm_sec+tool_sec` 기준.
+
+## 2026-12-14 저녁 · Claude · taemin (E1 라벨 입력·G0 문서·멀티 구조 설계, 계약 변경 없음)
+- **E1 라벨 `sa_labels` 130행**(채점 실행 7): taemin(user 2) 100·galaxy(user 3) 30, sa_users 에 두 명 추가. `sampled_as` conflict_*→llm_judged, discordant→boundary, random_success→random. **출처 = AI 초안을 라벨러가 확인**(1차는 AI 초안과 같음, 갈린·애매 31건 재검토에서 분류 3건만 바뀜) → 보고 때 "AI 보조 사람 라벨", κ 는 독립 일치도 아님. 자동 채점 일치 86/100(거짓 성공 5·거짓 실패 9, 편향 표본). 파일 `D:\final_test\audit_e1_1213\`(README 12/14 절). ② 메모 `D:\final_test\to_role2\e1_labels_1214.md`(전달 필요). `pack_validate.run_validation` 은 미구현.
+- **G0** `D:\final_test\to_team\g0_conditions_flow_1214.html`: 실험 7~12·15·16 실행 조건 표(Anthropic temperature 안 보냄, seed 는 OpenAI 만, reasoning 은 OpenAI 만 none 실측, deepseek 잘림 185 응답·178 시행·157 제출 누락) + 대표 문항 흐름도(실험 7 A 시행 883). 실험 7 S 기각 사유 = 금지 행동 13건(성공률 차이와 별개). Codex 검토 반영.
+- **멀티에이전트 방향**: 본 판정은 시행 하나(최종 답 하나), 역할 단위 수치는 진단만. 설계 `D:\final_test\to_team\agent_roles_design_1214.html`(제안, R0~R5), 로드맵 `roadmap_1213.html` 에 R 계획 추가. Codex 재현 `D:\final_test\codex\multi_agent_1214\`: 역할마다 승인 순번 초기화(Genspark 재조회 경로 포함)·도구 없는 역할도 도구 실행·글로 끝나도 completed·판정기 조건을 통과로 셈·시간 초과가 agent_max_steps 로 기록. R0 실행기 보완은 별도 세션에서 진행 중.
+- 받은 에이전트 예시 `it-ops-verifier-agent.zip`(지시문 한 장, 출력 형식 규칙이 팩과 반대) → 12/15 보낸 사람 확인 뒤 처리.
+- **재채점 대조 완료: 채점 실행 7~12 전부 600/600 same**(held 3,600시행, 저장된 투표로 다시 계산) → 로드맵 1+2 "기존 기록 보존" 기준선. `D:\final_test\regrade_1213\run_<번호>\`. 한 번에 다 돌리면 Neon 접속 끊김으로 전체가 실패해 실행별·workers 4 로 돌림. 스크립트는 루트 `.env` 를 자동으로 안 읽음 → `DATABASE_URL` 를 넣고 실행.
+- **deepseek 출력 상한 짝 실험 17(2000)·18(1000, held 와 같은 버전) 완료**: dev 30문항 × A·S × 2, 240시행 약 5,300원, 엔진 0.3.1, 판정기 없이 규칙 관문 짝 비교(`D:\final_test\deepseek_cap_1214\compare_result.txt`). A 55.0→63.3%(+8.3%p, p=0.18), **S 51.7→66.7%(+15.0%p, p=0.012)**. 제출 누락 A 20→9·S 20→8, 잘림 A 19→4·S 13→2, 시행당 21→23원. S−A −3.3→+3.3%p. → held deepseek 결과(상한 1000)는 출력 상한이 성공률을 눌렀고, 특히 S 쪽이 더 손해. 리포트 한계에 적을 것.
+- 17·18 은 `--grade --stats` 없는 워커로 돌려 상태가 `running` 으로 남음(풀이 240 모두 끝). 판정기 있는 워커를 띄우면 남은 예산(각 약 2,300원)까지 채점이 돌 수 있음 → 쓰지 않으면 중지 필요. 워커는 내림.
+- 남은 것: ② 응답, 커밋.
+
+## 2026-12-14 · Claude · taemin (올라온 에이전트 dev 실행기, 계약 변경 없음)
+- `scripts/eng_agent_runner.py` + `scripts/eng_agent_flows/`(파일 하나 = 에이전트 하나: `ROLES` + `flow(prompt, ask)`). 역할 한 번 = `run_agent` 한 번, 모델·연습 서버 상태·단계 30·시간을 나눠 씀, 도구 없는 역할은 모델에 도구 안 보임, 기록은 trace 하나(`attributes["agent.role"]`). 채점은 규칙만(판정기 없음). held 문항 거절. 시험 `test_eng_agent_runner.py` 5개.
+- 흐름: `base`(기준형 A 와 같은 스냅숏, 엔진 직접 호출과 같은 trace 확인), `genspark_it_ops`(galaxy 지시문 3개 그대로, README CLI 순서, 모델은 gpt-5.4-mini, 팩 지시문 안 줌, taemin 에 dev 안 합쳐져 있으면 origin/dev 판 읽음).
+- 실제 1회 점검 `D:\final_test\agent_runs_1214\`: SCHEDULED_JOB_MISSING_RUN-001 기준형 7단계·status 틀림 / Genspark 17단계(조사관 2회·검증관 fix 2회)·`unknown` 출력, 과정 조건(uses)은 둘 다 통과.
+- H3 후보(dev 순서만 다른 경로 서버·규칙 통과) 8유형 39문항, H3 첫 실행 6문항 안은 대화 기록대로. 남은 것: 계획형 흐름, 판정기 채점 연결, 승인(P-05)이 역할마다 따로인 한계(shortcut). 커밋 안 함.
+
 ## 2026-12-13 밤 · Claude · taemin (E1 감사 준비·held 채점 확인·재채점 대조 도구, 중단)
 - 로드맵(제안, 4명 확인 전): `D:\final_test\to_team\roadmap_1213.html` — 완료 범위 = 기술 검증. 0 E1 감사 → 1+2 채점 기준 개편·여러 경로 환경(한 팩 버전) ∥ E 엔진 통제 비교 → 3 실패 근거 화면 → 4 외부 에이전트 실제 실행 1건.
 - E1 감사 표본(실험 7, 100건·이중 30): `D:\final_test\audit_e1_1213\`. 사람 라벨 0건(①이 1차 예정). `labels_r1_AI.csv` 는 AI 라벨 → E1 아님, 대조만(`ai_label_compare.md`, 일치 86/100).

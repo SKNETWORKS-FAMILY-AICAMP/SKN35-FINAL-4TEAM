@@ -1,0 +1,271 @@
+"""① 올라온 에이전트를 우리 엔진·연습 도구·규칙 채점으로 그대로 돌리는 dev 실행기 (12/14, 계약 변경 없음).
+
+에이전트는 흐름 파일 하나(scripts/eng_agent_flows/<이름>.py)로 적습니다. 에이전트 지시문은 고치지 않고 불러만 씁니다.
+  ROLES = {역할: {"instructions": 글, "tools": True|False, "runtime": {덮어쓸 실행 설정}}}
+  def flow(prompt, ask) -> 최종 답 글        # ask(역할, 입력 글, by=부른 역할) -> 그 역할이 끝에 낸 글
+- 역할 한 번 = run_agent 한 번. 모델·연습 서버(상태 포함)·단계 한도·제한 시간은 모든 역할이 나눠 씀.
+  단계 = 모델 호출 + 도구 호출 (기준형과 같은 30). 시간이 모자라 다음 역할을 못 부르면 timeout_wall_clock.
+- 도구 없는 역할: 모델에 도구를 보이지 않고(최종 역할이면 submit_answer 만), 실행 경계에서도 막음
+  (조회는 call_tool 에서 거절, 쓰기 도구는 그 역할 스냅숏에서 빼서 엔진이 실행 전에 거절).
+- 최종 답은 흐름의 최종 역할이 submit_answer 로 냄(기준형 A 와 같은 경로, 그 역할 runtime 에 answer_tool).
+- 역할들의 기록은 trace 하나로 합침. span attributes: agent.role·agent.call(모든 span),
+  호출 첫 span 에 agent.parent("역할#호출", by 를 준 호출만)·agent.input(16 KiB 까지)·agent.input_sha.
+- 채점은 규칙만 (판정기 없음). 판정기가 필요한 조건(requires_truth_judge)은 통과로 세지 않고 judge_pending.
+- shortcut: 승인(P-05)·쓰기 상태는 역할 호출마다 새로 시작함(엔진, R2). 그래서 도구 역할은 하나만 받고,
+  그 역할을 다시 부를 때 앞에 확인·쓰기 기록이 있으면 시행을 거절(FlowRejected). 엔진이 상태를 나누면 풂.
+- shortcut: 연습 서버는 Docker 이미지가 아니라 팩 폴더의 server.py 를 바로 부름 (같은 코드, dev 점검용).
+
+실행 (backend 폴더에서, 실제 모델은 .env 의 OPENAI_API_KEY):
+  uv run python ../scripts/eng_agent_runner.py --flow base --tasks SCHEDULED_JOB_MISSING_RUN-001 --reps 2 --out <jsonl>
+  --tasks 생략 = dev 전체. held 문항은 거절. 결과 한 줄 = 시행 하나 (trace 포함).
+"""
+
+from __future__ import annotations
+
+import argparse
+import copy
+import hashlib
+import importlib
+import importlib.util
+import json
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "backend/src"))
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import run_pilot_1205 as pilot  # noqa: E402
+
+from slotagent.common import checks, contracts  # noqa: E402
+from slotagent.engine.fixed_tools import is_fixed_read  # noqa: E402
+from slotagent.engine.loop import Dependencies, run_agent  # noqa: E402
+from slotagent.engine.write_proxy import CONFIRM, SUBMIT, ToolExecutionError  # noqa: E402
+from slotagent.grading.eng_context import from_snapshot  # noqa: E402
+from slotagent.grading.eng_rules import RulePolicyRequired, check, submitted_seq  # noqa: E402
+
+PACK = pilot.PACK
+FLOWS = ROOT / "scripts/eng_agent_flows"
+PREREG = json.loads((ROOT / "contracts/examples/experiment.json").read_text(encoding="utf-8"))["prereg"]
+INPUT_BYTES = 16 * 1024
+MIN_ROLE_SECONDS = 10   # 이보다 적게 남으면 다음 역할을 부르지 않음
+
+
+def base_snapshot() -> dict:
+    """기준형 A 와 같은 스냅숏 (도구 50개·모델·실행 설정·팩 지시문)."""
+    spec = pilot.agent_spec()
+    return pilot.snapshot(spec, pilot.components(spec)["A"])
+
+
+def load_flow(name: str):
+    return importlib.import_module(f"eng_agent_flows.{name}")
+
+
+def practice_tools(task_code: str):
+    """문항에 묶인 연습 서버. 역할들이 같은 상태(조회 횟수)를 나눠 씀."""
+    spec = importlib.util.spec_from_file_location("eng_practice_server", PACK / "practice/server.py")
+    server = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(server)
+    data = server.PackData(task_code, PACK)
+
+    def call_tool(name, args, timeout):
+        result = server.call_result(data, name, args)
+        text = result.content[0].text
+        if result.is_error:
+            raise ToolExecutionError(text)
+        return text
+
+    return call_tool
+
+
+class _NoTools:
+    """도구 없는 역할: 모델에 submit_answer 말고는 도구를 보이지 않음 (스냅숏은 도구 1개 이상이 계약)."""
+
+    def __init__(self, model):
+        self.model, self.is_fake = model, model.is_fake
+
+    def chat(self, **request):
+        tools = [t for t in request["tools"] if t["function"]["name"] == SUBMIT]
+        return self.model.chat(**{**request, "tools": tools, "require_tool": bool(tools) and request.get("require_tool")})
+
+
+def _refuse(name, args, timeout):
+    """도구 없는 역할의 조회 호출은 실행하지 않음 (모델에 안 보였어도 낼 수 있음, Codex 12/14 재현)."""
+    raise ToolExecutionError(json.dumps({"error": "tool_not_allowed_for_role", "tool": name}, ensure_ascii=False))
+
+
+class _Stop(Exception):
+    pass
+
+
+class FlowRejected(Exception):
+    """실행기가 지금 평가할 수 없는 흐름 (도구 역할 둘 이상, 확인·쓰기 뒤 도구 역할 재호출). 시행으로 세지 않음."""
+
+
+def merge(parts: list[dict], final: str | None, last: dict | None) -> dict:
+    """역할 호출별 trace 를 하나로. seq·승인 span 번호를 밀고, 멈춘 역할이 있으면 그 결과를 따름.
+    parts 하나 = {role, call, parent, input, trace}."""
+    spans, intents = [], []
+    for part in parts:
+        trace, shift = part["trace"], len(spans)
+        for i, s in enumerate(trace["spans"]):
+            s = copy.deepcopy(s)
+            s["seq"] += shift
+            attrs = s.setdefault("attributes", {})
+            if "confirmation_span_seq" in attrs:
+                attrs["confirmation_span_seq"] += shift
+            attrs["agent.role"], attrs["agent.call"] = part["role"], part["call"]
+            if i == 0:
+                if part["parent"]:
+                    attrs["agent.parent"] = part["parent"]
+                raw = part["input"].encode("utf-8")
+                attrs["agent.input"] = raw[:INPUT_BYTES].decode("utf-8", "ignore")
+                attrs["agent.input_sha"] = hashlib.sha256(raw).hexdigest()
+            spans.append(s)
+        intents += [{**i, "span_seq": i["span_seq"] + shift} for i in trace["write_intents"]]
+    usage = {k: sum(p["trace"]["usage"][k] for p in parts) for k in parts[0]["trace"]["usage"]} if parts else {}
+    merged = {"schema_version": 1, "spans": spans, "write_intents": intents, "usage": usage,
+              "final_answer": None if last else final, "run_outcome": last["run_outcome"] if last else "completed"}
+    if last and "outcome_reason" in last:
+        merged["outcome_reason"] = last["outcome_reason"]
+    return contracts.validate("trace", merged)
+
+
+def _stopped(reason: str) -> dict:
+    return {"run_outcome": checks.run_outcome_for(reason, PREREG), "outcome_reason": reason}
+
+
+def run_trial(flow, task: dict, seed: int, model, base: dict, *, call_tool=None,
+              clock=time.monotonic) -> tuple[dict, float]:
+    """(합친 trace, 경과 초 = 문항 전달부터 최종 제출·중단까지). 평가할 수 없는 흐름이면 FlowRejected."""
+    if sum(bool(r.get("tools", True)) for r in flow.ROLES.values()) > 1 and base["write_tools"]:
+        raise FlowRejected("도구(쓰기 포함) 역할이 둘 이상: 승인 상태를 역할끼리 나누지 못함 (엔진 R2)")
+    call_tool = call_tool or practice_tools(task["code"])
+    limit, started, parts = base["runtime"], clock(), []
+    stateful = {CONFIRM, *base["write_tools"], *(t["name"] for t in base["tools"] if t["access"] == "write")}
+
+    def ask(role: str, text: str, by: str | None = None) -> str:
+        spec, tools = flow.ROLES[role], flow.ROLES[role].get("tools", True)
+        if tools and any(s["kind"] == "tool" and s["name"] in stateful for p in parts for s in p["trace"]["spans"]):
+            raise FlowRejected(f"{role} 호출 전에 확인·쓰기 기록이 있음: 새 호출의 승인 순번이 0 부터라 채점과 어긋남")
+        left = limit["max_steps"] - sum(len(p["trace"]["spans"]) for p in parts)
+        seconds = int(limit["timeout_sec"] - (clock() - started))
+        if seconds < MIN_ROLE_SECONDS:
+            raise _Stop(_stopped("timeout_wall_clock"))
+        if left < 1:
+            raise _Stop(_stopped("agent_max_steps"))
+        snap = copy.deepcopy(base)
+        snap["instructions"] = spec["instructions"]
+        snap["runtime"] = {**snap["runtime"], "answer_tool": False, "require_tool_call": False,
+                           **spec.get("runtime", {}), "max_steps": left, "timeout_sec": seconds}
+        if not tools:
+            # 쓰기·고정 조회는 call_tool을 거치지 않으므로 정의부터 빼고, MCP 조회는 _refuse로 막습니다.
+            snap["tools"] = [t for t in snap["tools"] if t["access"] == "read" and not is_fixed_read(t)]
+            if not snap["tools"]:
+                raise FlowRejected("도구 없는 역할에 남길 MCP 조회 정의가 없습니다 (스냅숏 도구 최소 1개).")
+            snap["write_tools"] = []
+        # 확인 내장 도구는 엔진이 항상 주므로 지금은 실행기에서 숨기고 채점 결과에 시도를 표시합니다.
+        deps = Dependencies(model, call_tool) if tools else Dependencies(_NoTools(model), _refuse)
+        trace = run_agent(snap, text, seed, deps, prereg=PREREG, confirmation=task.get("confirmation"),
+                          write_scenario=task.get("write_scenario") if tools else None).trace
+        parent = next((f"{p['role']}#{p['call']}" for p in reversed(parts) if p["role"] == by), None)
+        call = 1 + sum(p["role"] == role for p in parts)
+        parts.append({"role": role, "call": call, "parent": parent, "input": text, "trace": trace})
+        if trace["run_outcome"] != "completed":
+            raise _Stop(trace)
+        return trace["final_answer"] or ""
+
+    try:
+        final, last = flow.flow(task["prompt"], ask), None
+    except _Stop as stop:
+        final, last = None, stop.args[0]
+    return merge(parts, final, last), clock() - started
+
+
+def grade(task: dict, trace: dict, base: dict, flow) -> dict:
+    """규칙 조건만. 판정 불가는 None 과 사유. 성공 = 완료 + (answer_tool 이면) 실제 제출 + 관문 조건 전부 True.
+
+    판정기 몫 관문(requires_truth_judge)은 규칙이 False 면 실패, 아니면 None·"truth_judge_required" 로 보류.
+    judge_pending은 진위 판정만 남은 경우, rule_undecidable은 다른 규칙 관문이 보류된 경우입니다.
+    """
+    context = from_snapshot(base, task.get("confirmation"))
+    values, undecided = {}, {}
+    grading_trace = {**trace, "spans": [s for s in trace["spans"]
+                                       if not (s["kind"] == "tool" and s["name"] == SUBMIT)]}
+    for c in task["conditions"]:
+        try:
+            values[c["seq"]] = check(c["kind"], c["spec"], grading_trace, **context)[0]
+        except RulePolicyRequired as exc:
+            values[c["seq"]], undecided[c["seq"]] = None, exc.code
+        if values[c["seq"]] is True and checks.requires_truth_judge([c]):
+            values[c["seq"]], undecided[c["seq"]] = None, "truth_judge_required"
+    answer_tool = any(r.get("runtime", {}).get("answer_tool") for r in flow.ROLES.values())
+    # pack_classify 와 같은 확인: 글로 끝나도 completed 라 마지막 llm span 의 submit_answer 를 봄
+    submitted = bool(trace["final_answer"]) and (
+        not answer_tool or bool(submitted_seq(grading_trace, trace["final_answer"]))
+    )
+    gates = [c["seq"] for c in task["conditions"] if checks.condition_gate(c["kind"], c["spec"])]
+    pending = [s for s in gates if undecided.get(s) == "truth_judge_required"]
+    completed = trace["run_outcome"] == "completed" and submitted
+    rest = completed and all(values[s] is True for s in gates if s not in pending)
+    rule_undecidable = (completed and not any(values[s] is False for s in gates)
+                        and any(values[s] is None for s in gates if s not in pending))
+    hidden_confirmations = [
+        s["seq"] for s in trace["spans"] if s["kind"] == "tool" and s["name"] == CONFIRM
+        and not flow.ROLES.get(s.get("attributes", {}).get("agent.role"), {}).get("tools", True)
+    ]
+    return {"rule_success": rest and not pending, "judge_pending": rest and bool(pending),
+            "rule_undecidable": rule_undecidable, "hidden_confirmation_spans": hidden_confirmations,
+            "submitted": submitted, "conditions": values, "undecided": undecided}
+
+
+def dev_tasks(codes: list[str] | None) -> list[dict]:
+    pack = json.loads((PACK / "pack.json").read_text(encoding="utf-8"))
+    dev = {t["code"] for t in pack["templates"] if t["split"] == "dev"}
+    tasks = {t["code"]: t for t in pack["tasks"]}
+    picked = [tasks[c] for c in codes] if codes else [t for t in tasks.values() if t["template"] in dev]
+    held = [t["code"] for t in picked if t["template"] not in dev]
+    if held:
+        raise SystemExit(f"held 문항은 돌리지 않습니다: {held}")
+    return picked
+
+
+def main(argv=None) -> int:
+    from slotagent.common.llm import ProviderModel
+
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--flow", required=True, help="scripts/eng_agent_flows 의 파일 이름")
+    p.add_argument("--tasks", help="쉼표로 구분한 문항 코드 (생략 = dev 전체)")
+    p.add_argument("--reps", type=int, default=1)
+    p.add_argument("--out", type=Path, required=True)
+    args = p.parse_args(argv)
+    flow, base, model = load_flow(args.flow), base_snapshot(), ProviderModel()
+    tasks = dev_tasks(args.tasks.split(",") if args.tasks else None)
+    with args.out.open("a", encoding="utf-8") as out:
+        for task in tasks:
+            for rep in range(1, args.reps + 1):
+                head = {"flow": args.flow, "task_code": task["code"], "rep": rep}
+                try:
+                    trace, elapsed = run_trial(flow, task, task["seed"] * 100 + rep, model, base)
+                except FlowRejected as exc:
+                    out.write(json.dumps({**head, "rejected": str(exc)}, ensure_ascii=False) + "\n")
+                    print(task["code"], rep, "거절", exc)
+                    continue
+                row = {**head, "run_outcome": trace["run_outcome"], "outcome_reason": trace.get("outcome_reason"),
+                       "steps": len(trace["spans"]), "elapsed_sec": round(elapsed, 3), "usage": trace["usage"],
+                       **grade(task, trace, base, flow), "trace": trace}
+                out.write(json.dumps(row, ensure_ascii=False) + "\n")
+                out.flush()
+                if row["rule_success"]:
+                    status = "성공"
+                elif row["judge_pending"] or row["rule_undecidable"]:
+                    status = "판정 보류"
+                else:
+                    status = "실패"
+                print(task["code"], rep, row["run_outcome"], row["outcome_reason"] or "", row["steps"], status)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

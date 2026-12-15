@@ -1,0 +1,323 @@
+"""① 기존 에이전트에 로컬 평가 MCP를 붙여 읽기 전용 dev 문항을 push합니다.
+
+backend의 Python 환경으로 실행합니다.
+  python ../scripts/eng_agent_connect.py --local-dev --candidate local --task CONFIG_OVERRIDE_PRECEDENCE-001
+      --out <결과.jsonl> -- <실행 파일> <고정 인자> {mcp_url} {prompt}
+
+로컬 팩 소스와 읽기 전용 dev 규칙 채점을 사용합니다. CLI가 실패하거나 제출 없이 끝났을 때
+출력 끝부분을 결과 파일에 기록하려면 --capture-cli-output을 추가합니다.
+
+{prompt}는 한 argv 항목 전체를 차지하거나 생략해 stdin으로 받습니다.
+어댑터는 SLOTAGENT_MCP_URL과 SLOTAGENT_MCP_TOKEN으로 서버 주소·Bearer 값을 받고
+매번 새 대화로 실행해야 합니다. 토큰은 명령 인자나 결과 파일로 전달하지 않습니다.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import copy
+import json
+import os
+import re
+import shutil
+import signal
+import socket
+import subprocess
+import sys
+from contextlib import asynccontextmanager, suppress
+from pathlib import Path
+
+import httpx2
+import uvicorn
+from mcp import ClientSession
+from mcp.client.streamable_http import streamable_http_client
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "backend/src"))
+
+from slotagent.engine.eng_gateway import Gateway, ReadOnlyPack, TrialKey  # noqa: E402
+from slotagent.engine.eng_stdio import _WindowsJob  # noqa: E402
+from slotagent.engine.loop import Dependencies, ToolEnvironmentError, run_agent  # noqa: E402
+from slotagent.engine.write_proxy import SUBMIT, ToolExecutionError  # noqa: E402
+from slotagent.grading.eng_rules import submitted_seq  # noqa: E402
+
+PACK = ROOT / "packs/it_ops/v0.3-grader020-review5"
+_SHELLS = {"cmd", "command", "powershell", "pwsh", "sh", "dash", "bash", "zsh", "fish", "wsl", "busybox"}
+_CLI_TAIL_BYTES = 4096
+_SECRET_ENV_NAME = re.compile(r"API_KEY|ACCESS_KEY|PRIVATE_KEY|TOKEN|PASSWORD|PASSWD|SECRET|AUTH|CREDENTIAL|COOKIE|DSN|DATABASE_URL")
+
+
+def push_args(template: list[str], prompt: str, url: str) -> tuple[list[str], bytes | None]:
+    if not template or "{" in template[0] or "}" in template[0]:
+        raise ValueError("고정된 실행 파일을 지정해야 합니다.")
+    exe = shutil.which(template[0])
+    if exe is None:
+        raise ValueError("실행 파일을 찾을 수 없습니다.")
+    path = Path(exe).resolve()
+    if path.stem.lower() in _SHELLS or (os.name == "nt" and path.suffix.lower() != ".exe"):
+        raise ValueError("셸이나 배치 파일 대신 실행 파일을 직접 지정해야 합니다.")
+    if template.count("{prompt}") > 1 or any("{prompt}" in arg and arg != "{prompt}" for arg in template):
+        raise ValueError("{prompt}는 한 argv 항목 전체로 한 번만 사용할 수 있습니다.")
+    stdin = None if "{prompt}" in template else (prompt + "\n").encode("utf-8")
+    return [str(path), *(prompt if arg == "{prompt}" else arg.replace("{mcp_url}", url) for arg in template[1:])], stdin
+
+
+@asynccontextmanager
+async def local_gateway(pack: ReadOnlyPack):
+    # 포트를 먼저 묶어 할당과 실제 실행 사이에 다른 프로세스가 가져가지 못하게 합니다.
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        listener.listen()
+        port = listener.getsockname()[1]
+        gateway = Gateway(pack, port)
+        server = uvicorn.Server(uvicorn.Config(
+            gateway, host="127.0.0.1", port=port, lifespan="off", access_log=False, log_level="error",
+            timeout_graceful_shutdown=3, proxy_headers=False,
+        ))
+        task = asyncio.create_task(server.serve(sockets=[listener]))
+        try:
+            async with asyncio.timeout(5):
+                while not server.started and not task.done():
+                    await asyncio.sleep(0.01)
+            if not server.started:
+                await task
+                raise RuntimeError("로컬 MCP 게이트웨이를 시작하지 못했습니다.")
+            yield gateway
+        finally:
+            server.should_exit = True
+            await task
+
+
+async def _read_tail(stream, tail: bytearray, limit: int):
+    while chunk := await stream.read(_CLI_TAIL_BYTES):
+        tail.extend(chunk)
+        del tail[:-limit]
+
+
+def _redact_tail(data: bytes, secrets: set[bytes]) -> str:
+    # 출력 경계는 원본 바이트 위치로 고정합니다. 앞쪽 여유분은 경계를 걸친 인증값을 찾는 데만 씁니다.
+    start = max(0, len(data) - _CLI_TAIL_BYTES)
+    matches = []
+    for secret in secrets:
+        offset = max(0, start - len(secret) + 1)
+        while (found := data.find(secret, offset)) != -1:
+            matches.append((max(start, found), found + len(secret)))
+            offset = found + 1
+
+    tail = bytearray()
+    cursor = start
+    for left, right in sorted(matches):
+        if left >= cursor:
+            tail.extend(data[cursor:left])
+            tail.extend(b"[REDACTED]")
+        cursor = max(cursor, right)
+    tail.extend(data[cursor:])
+    return tail[-_CLI_TAIL_BYTES:].decode("utf-8", errors="replace")
+
+
+async def _wait_cli(process, stdin: bytes | None):
+    if process.stdin is not None:
+        try:
+            process.stdin.write(stdin)
+            await process.stdin.drain()
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        finally:
+            process.stdin.close()
+    await process.wait()
+
+
+async def _push(trial, command, stdin, url, *, capture_cli_output: bool) -> tuple[str | None, dict]:
+    env = {**os.environ, "SLOTAGENT_MCP_URL": url, "SLOTAGENT_MCP_TOKEN": trial.credential}
+    secrets = {value.encode() for name, value in env.items()
+               if value and _SECRET_ENV_NAME.search(name.upper())} if capture_cli_output else set()
+    tail_limit = _CLI_TAIL_BYTES + max(map(len, secrets), default=0)
+    tails = {"stdout_tail": bytearray(), "stderr_tail": bytearray()}
+    readers = []
+    redirect = subprocess.PIPE if capture_cli_output else subprocess.DEVNULL
+    windows = os.name == "nt"
+    job = None
+    process = None
+    launch_error = None
+    trial.start()
+    try:
+        if windows:
+            job = _WindowsJob()
+        process = await asyncio.create_subprocess_exec(
+            *command, stdin=subprocess.PIPE if stdin is not None else subprocess.DEVNULL,
+            stdout=redirect, stderr=redirect, env=env,
+            creationflags=(subprocess.CREATE_NO_WINDOW | 0x4) if windows else 0,
+            start_new_session=not windows,
+        )
+        if job is not None:
+            # stdio 실행과 같은 Job에, 새 프로세스가 자식을 만들기 전에 등록합니다.
+            native = process._transport.get_extra_info("subprocess")
+            job.assign(native)
+            job.resume(native)
+        if capture_cli_output:
+            readers = [asyncio.create_task(_read_tail(stream, tail, tail_limit))
+                       for stream, tail in zip((process.stdout, process.stderr), tails.values(), strict=True)]
+        await asyncio.wait_for(_wait_cli(process, stdin), timeout=trial.remaining_sec())
+        reason = None if process.returncode == 0 else "agent_nonzero_exit"
+    except TimeoutError:
+        reason = "timeout_wall_clock"
+    except OSError as exc:
+        reason = "agent_launch_failed"
+        launch_error = {"errno": exc.errno, "winerror": getattr(exc, "winerror", None)}
+    finally:
+        trial.close()
+        if job is not None:
+            job.close()
+        if process is not None:
+            if windows and process.returncode is None:
+                with suppress(ProcessLookupError):
+                    process.kill()
+            if not windows:
+                with suppress(ProcessLookupError):
+                    os.killpg(process.pid, signal.SIGKILL)
+            if readers:
+                try:
+                    async with asyncio.timeout(1):
+                        await asyncio.gather(*readers)
+                except TimeoutError:
+                    # 분리된 자식이 출력 파이프를 계속 열고 있어도 시행을 끝냅니다.
+                    for fd in (1, 2):
+                        pipe = process._transport.get_pipe_transport(fd)
+                        if pipe is not None:
+                            pipe.close()
+            await process.wait()
+
+    diagnostics = {"exit_code": process.returncode if process is not None else None}
+    if launch_error is not None:
+        diagnostics["launch_error"] = launch_error
+    if capture_cli_output and (reason is not None or trial.answer is None):
+        for name, tail in tails.items():
+            diagnostics[name] = _redact_tail(bytes(tail), secrets)
+    return reason, diagnostics
+
+
+async def run_push(gateway: Gateway, key: TrialKey, template: list[str], timeout_sec: float,
+                   *, capture_cli_output: bool = False) -> dict:
+    task = gateway.pack.task(key.task_code)
+    command, stdin = push_args(template, task["prompt"], gateway.url)
+    async with gateway.open(key, timeout_sec=timeout_sec) as trial:
+        reason, diagnostics = await _push(trial, command, stdin, gateway.url, capture_cli_output=capture_cli_output)
+        return {**trial.result(termination_reason=reason), "cli_diagnostics": diagnostics}
+
+
+class _GatewayModel:
+    def __init__(self, model, names):
+        self.model, self.names, self.is_fake = model, names, model.is_fake
+
+    def chat(self, **request):
+        request["tools"] = [tool for tool in request["tools"] if tool["function"]["name"] in self.names]
+        return self.model.chat(**request)
+
+
+async def run_baseline(gateway: Gateway, key: TrialKey, snapshot: dict, seed: int, model, prereg: dict) -> dict:
+    """기준형 A의 루프를 로컬 읽기·제출 도구 구성으로 실행합니다."""
+    timeout = snapshot["runtime"]["timeout_sec"]
+    async with gateway.open(key, timeout_sec=timeout) as trial:
+        async with httpx2.AsyncClient(headers={"Authorization": f"Bearer {trial.credential}"},
+                                     trust_env=False) as http:
+            async with streamable_http_client(gateway.url, http_client=http) as streams:
+                async with ClientSession(*streams) as client:
+                    await client.initialize()
+                    advertised = {tool.name for tool in (await client.list_tools()).tools}
+                    if advertised != set(trial.allowed) | {SUBMIT}:
+                        raise RuntimeError("기준형과 게이트웨이의 도구 목록이 다릅니다.")
+                    loop = asyncio.get_running_loop()
+
+                    def call(name, arguments, seconds=None):
+                        remaining = trial.remaining_sec()
+                        if seconds is not None:
+                            remaining = min(remaining, seconds)
+                        if remaining <= 0:
+                            raise TimeoutError
+                        future = asyncio.run_coroutine_threadsafe(client.call_tool(name, arguments), loop)
+                        try:
+                            return future.result(timeout=remaining)
+                        except TimeoutError:
+                            future.cancel()
+                            raise
+
+                    def read_via_gateway(name, arguments, seconds):
+                        result = call(name, arguments, seconds)
+                        if result.is_error:
+                            raise ToolExecutionError(result.content[0].text)
+                        return result.content[0].text
+
+                    def solve():
+                        snap = copy.deepcopy(snapshot)
+                        snap["tools"] = list(trial.allowed.values())
+                        snap["write_tools"] = []
+                        deps = Dependencies(_GatewayModel(model, advertised), read_via_gateway)
+                        trace = run_agent(snap, trial.task["prompt"], seed, deps, prereg=prereg).trace
+                        # 루프 내장 도구나 정의 없는 호출도 게이트웨이와 같은 실행 진단에 남깁니다.
+                        trial.rejected_calls.extend(
+                            {"name": span["name"], "reason": "tool_not_allowed"}
+                            for span in trace["spans"]
+                            if span["kind"] == "tool" and span["name"] not in advertised
+                            and trial.credential not in span["name"]
+                        )
+                        if trace["run_outcome"] != "completed":
+                            return trace["outcome_reason"]
+                        if trace["final_answer"] and submitted_seq(trace, trace["final_answer"]):
+                            result = call(SUBMIT, {"answer": json.loads(trace["final_answer"])})
+                            if result.is_error:
+                                if json.loads(result.content[0].text).get("error") == "attempt_expired":
+                                    return "timeout_wall_clock"
+                                raise ToolEnvironmentError()
+                        return None
+
+                    trial.start()
+                    try:
+                        reason = await asyncio.to_thread(solve)
+                    except TimeoutError:
+                        reason = "timeout_wall_clock"
+                    except ToolEnvironmentError as exc:
+                        reason = exc.reason
+                    finally:
+                        trial.close()
+        return trial.result(termination_reason=reason)
+
+
+async def _main(args):
+    pack = ReadOnlyPack(PACK)
+    codes = list(dict.fromkeys(args.task))
+    for code in codes:
+        push_args(args.command, pack.task(code)["prompt"], "http://127.0.0.1/mcp")
+    async with local_gateway(pack) as gateway:
+        with args.out.open("a", encoding="utf-8") as out:
+            for code in codes:
+                for rep in range(1, args.reps + 1):
+                    row = await run_push(gateway, TrialKey(args.candidate, code, rep), args.command, args.timeout,
+                                         capture_cli_output=args.capture_cli_output)
+                    out.write(json.dumps(row, ensure_ascii=False, allow_nan=False) + "\n")
+                    out.flush()
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--local-dev", action="store_true", required=True, help="로컬 소스 기반 dev 점검을 실행")
+    parser.add_argument("--capture-cli-output", action="store_true", help="실패·미제출 시 stdout·stderr 끝부분을 JSONL에 기록")
+    parser.add_argument("--candidate", required=True)
+    parser.add_argument("--task", action="append", required=True, help="읽기 전용 dev 코드. 여러 번 지정 가능")
+    parser.add_argument("--reps", type=int, default=1)
+    parser.add_argument("--timeout", type=float, default=300)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("command", nargs=argparse.REMAINDER)
+    args = parser.parse_args(argv)
+    if args.command[:1] == ["--"]:
+        args.command.pop(0)
+    if args.reps < 1:
+        parser.error("--reps는 양수여야 합니다.")
+    try:
+        asyncio.run(_main(args))
+    except ValueError as exc:
+        parser.error(str(exc))
+
+
+if __name__ == "__main__":
+    main()

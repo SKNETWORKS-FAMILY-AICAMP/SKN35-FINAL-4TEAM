@@ -72,6 +72,8 @@
 **W5 (12/4~12/10) — 게이트**
 - [x] 기록·재생 (키 없이 다시 채점, 재생 10건이 원래와 같음) `engine/replay.py` — 파일럿 30풀이 재생 일치 (11/27)
 - [x] 도구 검색 후보 실행 `engine/tool_search.py` (BM25)
+- [x] 로컬 외부 CLI dev 점검: 시행 전 문항 범위로 채점, 비노출 호출 진단, 실패 출력·종료 코드와 제출 시간 한도 검증 (12/14)
+  - [x] 실제 Claude Code로 읽기 전용 dev 1문항의 조회·답 제출을 같은 시행에서 확인 (12/15)
 - [x] 최종 답 제출 도구 `runtime.answer_tool` → `submit_answer` (12/02 ① 먼저 적용, 4명 확인 전). 실제 모델로는 아직 안 돌림, 제출 누락 분류는 P-17 대기
 - [ ] SlotAgent MCP 서버 (조회 함수부터) 🔗 ← ④ chatbot 함수 5개 모양
   - [x] stdio 서버·도구 5개, `get_results`·`write_report` 저장값 조회, `start_run` 확인 뒤 실행 (`docs/architecture/eng_mcp_server.md`). `calc_sample_size`·`create_experiment` 는 ③④ 뒤쪽 구현 대기, Claude Desktop 실제 연결 확인 전
