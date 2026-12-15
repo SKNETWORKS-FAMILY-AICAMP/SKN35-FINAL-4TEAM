@@ -25,3 +25,24 @@ python -m slotagent.runner_signing submit --base-url http://127.0.0.1:8000 --sub
 ```
 
 DB 없이 FastAPI 테스트 서버를 띄우는 왕복 검증은 `cd backend` 후 `uv run pytest tests/test_runner_signing.py`로 실행합니다.
+
+## 평가 MCP 기반 로컬 check
+
+백엔드 Python 환경과 로그인된 Codex CLI로 실행합니다. 합성 배포 조회 과제 한 건에서 **Codex 프로세스 실행, 평가 MCP 조회, 같은 시행의 최종 답 접수**를 순서대로 확인합니다.
+
+```powershell
+$env:PYTHONPATH = "backend/src"
+python -m slotagent.runner_check check --auto-review
+```
+
+`--auto-review`는 비대화형 Codex의 도구 호출에 내장 승인 검토를 사용합니다. 위 명령은 임시 로컬 stdio MCP의 접수 기록을 확인합니다.
+
+태민님 게이트웨이의 로컬 dev 규칙 채점까지 확인하려면, `eng_agent_connect.py`가 포함된 체크아웃(검증 기준 `7d79251`)과 새 결과 파일 경로를 지정합니다.
+
+```powershell
+python -m slotagent.runner_check check --auto-review --gateway-root "C:\path\to\taemin-checkout" --output gateway-check.jsonl
+```
+
+게이트웨이가 발급한 시행으로 `CONFIG_OVERRIDE_PRECEDENCE-001` 한 건을 실행합니다. 결과 JSONL의 한 시행에서 Codex 종료, MCP 조회, 최종 답 접수, 규칙 채점 결과를 확인합니다.
+
+이미 저장한 단일 시행을 다시 확인할 때는 `python -m slotagent.runner_check inspect gateway-check.jsonl`을 사용합니다. 이 명령은 에이전트를 다시 실행하지 않고 기록을 읽습니다.
