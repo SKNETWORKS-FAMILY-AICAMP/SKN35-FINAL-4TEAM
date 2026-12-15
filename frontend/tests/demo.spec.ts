@@ -58,7 +58,7 @@ for (const format of ["json", "yaml"]) {
     await page.getByRole("button", { name: "파일 업로드로 연결" }).click();
     const input = page.getByLabel("설정 파일 (JSON·YAML)");
     await input.setInputFiles({ name: "invalid.json", mimeType: "application/json", buffer: Buffer.from('{"tools":"bad"}') });
-    await expect(page.getByRole("alert")).toContainText("구성 명세 형식");
+    await expect(page.getByRole("main").getByRole("alert")).toContainText("구성 명세 형식");
     const downloadReady = page.waitForEvent("download");
     await page.getByRole("link", { name: format.toUpperCase() + " 예시 다운로드" }).click();
     const download = await downloadReady;
@@ -71,11 +71,11 @@ for (const format of ["json", "yaml"]) {
     await page.getByLabel("에이전트 이름").fill("확인한 에이전트");
     await page.getByRole("button", { name: "다음", exact: true }).click();
     await page.getByRole("button", { name: "다음", exact: true }).click();
-    await expect(page.getByRole("alert")).toContainText("확인란에 체크");
+    await expect(page.getByRole("main").getByRole("alert")).toContainText("확인란에 체크");
     await page.getByRole("checkbox", { name: "도구의 읽기·쓰기 구분과 시험 방식을 확인했어요." }).check();
     await page.getByRole("button", { name: "다음", exact: true }).click();
     await page.getByRole("button", { name: "서버에 등록", exact: true }).click();
-    await expect(page.getByRole("alert")).toContainText("등록 설정을 확인해 주세요.");
+    await expect(page.getByRole("main").getByRole("alert")).toContainText("등록 설정을 확인해 주세요.");
     await page.getByRole("button", { name: "서버에 등록", exact: true }).click();
     await expect(page.getByText(/에이전트 #42 · 버전 #51/)).toBeVisible();
     await expect(page.getByText(/기준 후보 #10/)).toBeVisible();
