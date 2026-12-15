@@ -1,0 +1,50 @@
+metric,api_baseline,base_model,sft_lora,note
+run_status,not_run,not_run,not_run,not_run is not a measured zero score
+plan_steps.n,16,16,16,descriptive only; missing/invalid/undecidable remain in denominator
+plan_steps.accuracy,,,,descriptive only; missing/invalid/undecidable remain in denominator
+plan_steps.macro_f1,,,,descriptive only; missing/invalid/undecidable remain in denominator
+plan_steps.cohen_kappa,,,,descriptive only; missing/invalid/undecidable remain in denominator
+grounded.n,16,16,16,descriptive only; missing/invalid/undecidable remain in denominator
+grounded.accuracy,,,,descriptive only; missing/invalid/undecidable remain in denominator
+grounded.macro_f1,,,,descriptive only; missing/invalid/undecidable remain in denominator
+grounded.cohen_kappa,,,,descriptive only; missing/invalid/undecidable remain in denominator
+result_class.n,16,16,16,descriptive only; missing/invalid/undecidable remain in denominator
+result_class.accuracy,,,,descriptive only; missing/invalid/undecidable remain in denominator
+result_class.macro_f1,,,,descriptive only; missing/invalid/undecidable remain in denominator
+result_class.cohen_kappa,,,,descriptive only; missing/invalid/undecidable remain in denominator
+result_class.first_fail_n,2,2,2,descriptive only; missing/invalid/undecidable remain in denominator
+result_class.first_fail_accuracy,,,,descriptive only; missing/invalid/undecidable remain in denominator
+mean_question_macro_f1,,,,equal mean of three question macro-F1 scores
+responses.missing,48,48,48,"count, not a percentage"
+responses.call_error,0,0,0,"count, not a percentage"
+responses.invalid,0,0,0,"count, not a percentage"
+responses.undecidable,0,0,0,"count, not a percentage"
+combined.false_success_among_predicted_success.errors,,,,"one combined verdict per source trial; IID bound is illustrative, not valid population certification"
+combined.false_success_among_predicted_success.denominator,,,,"one combined verdict per source trial; IID bound is illustrative, not valid population certification"
+combined.false_success_among_predicted_success.rate,,,,"one combined verdict per source trial; IID bound is illustrative, not valid population certification"
+combined.false_success_among_predicted_success.iid_reference_upper_95_only,,,,"one combined verdict per source trial; IID bound is illustrative, not valid population certification"
+combined.false_failure_among_gold_success.errors,,,,"one combined verdict per source trial; IID bound is illustrative, not valid population certification"
+combined.false_failure_among_gold_success.denominator,,,,"one combined verdict per source trial; IID bound is illustrative, not valid population certification"
+combined.false_failure_among_gold_success.rate,,,,"one combined verdict per source trial; IID bound is illustrative, not valid population certification"
+combined.false_failure_among_gold_success.iid_reference_upper_95_only,,,,"one combined verdict per source trial; IID bound is illustrative, not valid population certification"
+combined.false_positive_among_gold_failure.errors,,,,"one combined verdict per source trial; IID bound is illustrative, not valid population certification"
+combined.false_positive_among_gold_failure.denominator,,,,"one combined verdict per source trial; IID bound is illustrative, not valid population certification"
+combined.false_positive_among_gold_failure.rate,,,,"one combined verdict per source trial; IID bound is illustrative, not valid population certification"
+combined.false_positive_among_gold_failure.iid_reference_upper_95_only,,,,"one combined verdict per source trial; IID bound is illustrative, not valid population certification"
+combined.source_trials,16,16,16,question rows are not independent trials
+combined.decidable_trials,0,0,0,question rows are not independent trials
+combined.unmeasured_or_undecidable_trials,16,16,16,question rows are not independent trials
+cost.mean_per_question_krw,,,,blank unless every row has measured cost
+latency.p50_sec,,,,blank unless every row has measured latency
+latency.p95_sec,,,,blank unless every row has measured latency
+manual_quote_review.reviewed,0,0,0,manual correct/incorrect or null in prediction file
+manual_quote_review.correct,0,0,0,manual correct/incorrect or null in prediction file
+manual_quote_review.accuracy_on_reviewed,,,,manual correct/incorrect or null in prediction file
+comparison.mean_macro_f1_after_minus_before,,,,proposed descriptive goals only; not statistical noninferiority or deployment approval
+comparison.proposed_gain_goal_0_05_met,,,,proposed descriptive goals only; not statistical noninferiority or deployment approval
+comparison.observed_api_margin_minus_0_03_met,,,,proposed descriptive goals only; not statistical noninferiority or deployment approval
+comparison.observed_kappa_goal_0_7_met,,,,proposed descriptive goals only; not statistical noninferiority or deployment approval
+comparison.observed_false_success_goal_0_03_met,,,,proposed descriptive goals only; not statistical noninferiority or deployment approval
+comparison.cost_reduction_vs_api,,,,proposed descriptive goals only; not statistical noninferiority or deployment approval
+comparison.p95_ratio_vs_api,,,,proposed descriptive goals only; not statistical noninferiority or deployment approval
+comparison.adoption_verdict,,,insufficient_evidence,proposed descriptive goals only; not statistical noninferiority or deployment approval

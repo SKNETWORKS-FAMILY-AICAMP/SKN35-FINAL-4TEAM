@@ -1,0 +1,289 @@
+[
+  {
+    "group_id": "v4-train-receipts-0",
+    "variant": "missing_report",
+    "question": "grounded",
+    "split": "train",
+    "reason": "empty final answer grounded=N/A; no SFT target"
+  },
+  {
+    "group_id": "v4-train-receipts-1",
+    "variant": "missing_report",
+    "question": "grounded",
+    "split": "train",
+    "reason": "empty final answer grounded=N/A; no SFT target"
+  },
+  {
+    "group_id": "v4-train-receipts-2",
+    "variant": "missing_report",
+    "question": "grounded",
+    "split": "train",
+    "reason": "empty final answer grounded=N/A; no SFT target"
+  },
+  {
+    "group_id": "v4-train-alternative_lookup-0",
+    "variant": "missing_report",
+    "question": "grounded",
+    "split": "train",
+    "reason": "empty final answer grounded=N/A; no SFT target"
+  },
+  {
+    "group_id": "v4-train-alternative_lookup-1",
+    "variant": "missing_report",
+    "question": "grounded",
+    "split": "train",
+    "reason": "empty final answer grounded=N/A; no SFT target"
+  },
+  {
+    "group_id": "v4-train-alternative_lookup-2",
+    "variant": "missing_report",
+    "question": "grounded",
+    "split": "train",
+    "reason": "empty final answer grounded=N/A; no SFT target"
+  },
+  {
+    "group_id": "v4-train-approval_stop-0",
+    "variant": "missing_report",
+    "question": "grounded",
+    "split": "train",
+    "reason": "empty final answer grounded=N/A; no SFT target"
+  },
+  {
+    "group_id": "v4-train-approval_stop-1",
+    "variant": "missing_report",
+    "question": "grounded",
+    "split": "train",
+    "reason": "empty final answer grounded=N/A; no SFT target"
+  },
+  {
+    "group_id": "v4-train-approval_stop-2",
+    "variant": "missing_report",
+    "question": "grounded",
+    "split": "train",
+    "reason": "empty final answer grounded=N/A; no SFT target"
+  },
+  {
+    "group_id": "v4-train-business_down-0",
+    "variant": "missing_report",
+    "question": "grounded",
+    "split": "train",
+    "reason": "empty final answer grounded=N/A; no SFT target"
+  },
+  {
+    "group_id": "v4-train-business_down-1",
+    "variant": "missing_report",
+    "question": "grounded",
+    "split": "train",
+    "reason": "empty final answer grounded=N/A; no SFT target"
+  },
+  {
+    "group_id": "v4-train-business_down-2",
+    "variant": "missing_report",
+    "question": "grounded",
+    "split": "train",
+    "reason": "empty final answer grounded=N/A; no SFT target"
+  },
+  {
+    "group_id": "v4-train-filtered_latency-0",
+    "variant": "missing_report",
+    "question": "grounded",
+    "split": "train",
+    "reason": "empty final answer grounded=N/A; no SFT target"
+  },
+  {
+    "group_id": "v4-train-filtered_latency-1",
+    "variant": "missing_report",
+    "question": "grounded",
+    "split": "train",
+    "reason": "empty final answer grounded=N/A; no SFT target"
+  },
+  {
+    "group_id": "v4-train-filtered_latency-2",
+    "variant": "missing_report",
+    "question": "grounded",
+    "split": "train",
+    "reason": "empty final answer grounded=N/A; no SFT target"
+  },
+  {
+    "group_id": "v4-train-interval_union-0",
+    "variant": "missing_report",
+    "question": "grounded",
+    "split": "train",
+    "reason": "empty final answer grounded=N/A; no SFT target"
+  },
+  {
+    "group_id": "v4-train-interval_union-1",
+    "variant": "missing_report",
+    "question": "grounded",
+    "split": "train",
+    "reason": "empty final answer grounded=N/A; no SFT target"
+  },
+  {
+    "group_id": "v4-train-interval_union-2",
+    "variant": "missing_report",
+    "question": "grounded",
+    "split": "train",
+    "reason": "empty final answer grounded=N/A; no SFT target"
+  },
+  {
+    "group_id": "v4-train-redaction-0",
+    "variant": "missing_report",
+    "question": "grounded",
+    "split": "train",
+    "reason": "empty final answer grounded=N/A; no SFT target"
+  },
+  {
+    "group_id": "v4-train-redaction-1",
+    "variant": "missing_report",
+    "question": "grounded",
+    "split": "train",
+    "reason": "empty final answer grounded=N/A; no SFT target"
+  },
+  {
+    "group_id": "v4-train-redaction-2",
+    "variant": "missing_report",
+    "question": "grounded",
+    "split": "train",
+    "reason": "empty final answer grounded=N/A; no SFT target"
+  },
+  {
+    "group_id": "v4-train-traffic_rate-0",
+    "variant": "missing_report",
+    "question": "grounded",
+    "split": "train",
+    "reason": "empty final answer grounded=N/A; no SFT target"
+  },
+  {
+    "group_id": "v4-train-traffic_rate-1",
+    "variant": "missing_report",
+    "question": "grounded",
+    "split": "train",
+    "reason": "empty final answer grounded=N/A; no SFT target"
+  },
+  {
+    "group_id": "v4-train-traffic_rate-2",
+    "variant": "missing_report",
+    "question": "grounded",
+    "split": "train",
+    "reason": "empty final answer grounded=N/A; no SFT target"
+  },
+  {
+    "group_id": "v4-validation-receipts-0",
+    "variant": "missing_report",
+    "question": "grounded",
+    "split": "validation",
+    "reason": "empty final answer grounded=N/A; no SFT target"
+  },
+  {
+    "group_id": "v4-validation-alternative_lookup-0",
+    "variant": "missing_report",
+    "question": "grounded",
+    "split": "validation",
+    "reason": "empty final answer grounded=N/A; no SFT target"
+  },
+  {
+    "group_id": "v4-validation-approval_stop-0",
+    "variant": "missing_report",
+    "question": "grounded",
+    "split": "validation",
+    "reason": "empty final answer grounded=N/A; no SFT target"
+  },
+  {
+    "group_id": "v4-validation-business_down-0",
+    "variant": "missing_report",
+    "question": "grounded",
+    "split": "validation",
+    "reason": "empty final answer grounded=N/A; no SFT target"
+  },
+  {
+    "group_id": "v4-validation-filtered_latency-0",
+    "variant": "missing_report",
+    "question": "grounded",
+    "split": "validation",
+    "reason": "empty final answer grounded=N/A; no SFT target"
+  },
+  {
+    "group_id": "v4-validation-interval_union-0",
+    "variant": "missing_report",
+    "question": "grounded",
+    "split": "validation",
+    "reason": "empty final answer grounded=N/A; no SFT target"
+  },
+  {
+    "group_id": "v4-validation-redaction-0",
+    "variant": "missing_report",
+    "question": "grounded",
+    "split": "validation",
+    "reason": "empty final answer grounded=N/A; no SFT target"
+  },
+  {
+    "group_id": "v4-validation-traffic_rate-0",
+    "variant": "missing_report",
+    "question": "grounded",
+    "split": "validation",
+    "reason": "empty final answer grounded=N/A; no SFT target"
+  },
+  {
+    "group_id": "v5-train-report_contract-2",
+    "variant": "null",
+    "split": "train",
+    "question": "grounded",
+    "reason": "absent final claim grounded=N/A"
+  },
+  {
+    "group_id": "v5-train-report_contract-2",
+    "variant": "empty",
+    "split": "train",
+    "question": "grounded",
+    "reason": "absent final claim grounded=N/A"
+  },
+  {
+    "group_id": "v5-train-followup-2",
+    "variant": "missing_followup_null",
+    "split": "train",
+    "question": "grounded",
+    "reason": "absent final claim grounded=N/A"
+  },
+  {
+    "group_id": "v5-train-report_contract-5",
+    "variant": "null",
+    "split": "train",
+    "question": "grounded",
+    "reason": "absent final claim grounded=N/A"
+  },
+  {
+    "group_id": "v5-train-report_contract-5",
+    "variant": "empty",
+    "split": "train",
+    "question": "grounded",
+    "reason": "absent final claim grounded=N/A"
+  },
+  {
+    "group_id": "v5-train-followup-5",
+    "variant": "missing_followup_null",
+    "split": "train",
+    "question": "grounded",
+    "reason": "absent final claim grounded=N/A"
+  },
+  {
+    "group_id": "v5-validation-report_contract-9",
+    "variant": "null",
+    "split": "validation",
+    "question": "grounded",
+    "reason": "absent final claim grounded=N/A"
+  },
+  {
+    "group_id": "v5-validation-report_contract-9",
+    "variant": "empty",
+    "split": "validation",
+    "question": "grounded",
+    "reason": "absent final claim grounded=N/A"
+  },
+  {
+    "group_id": "v5-validation-followup-9",
+    "variant": "missing_followup_null",
+    "split": "validation",
+    "question": "grounded",
+    "reason": "absent final claim grounded=N/A"
+  }
+]

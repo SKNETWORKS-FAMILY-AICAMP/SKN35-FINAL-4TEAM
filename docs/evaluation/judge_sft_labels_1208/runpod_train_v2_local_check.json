@@ -1,0 +1,24 @@
+{
+  "real_trainer_tiny_cpu_train_and_resume": true,
+  "scripted_epoch_answer_accuracy": [
+    0.3333333333333333,
+    1.0,
+    0.6666666666666666
+  ],
+  "scripted_epoch_loss": [
+    0.3,
+    0.2,
+    0.1
+  ],
+  "selected_epoch": 2,
+  "restored_checkpointing_and_cache": true,
+  "resume_selected_adapter_identical": true,
+  "backup_created": true,
+  "generation_mocked": true,
+  "candidate_model_weights_downloaded": false,
+  "gpu_training_executed": false,
+  "limits": "Synthetic CPU fixture verifies selection/save/resume control flow; no real Qwen generation quality claim.",
+  "unit_tests_passed": 9,
+  "ruff_passed": true,
+  "actual_dataset_masks_checked": 345
+}

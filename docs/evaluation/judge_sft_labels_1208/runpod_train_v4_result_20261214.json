@@ -1,0 +1,477 @@
+{
+  "completed": true,
+  "pod_id": "61b4jwqrqsfbur",
+  "pod_stopped_verified": true,
+  "gpu": "NVIDIA A40",
+  "display_balance_usd": 0.06,
+  "display_balance_before_usd": 1.47,
+  "approx_balance_decrease_usd": 1.41,
+  "stopped_volume_usd_per_hour": 0.014,
+  "training": {
+    "training_completed": true,
+    "counts": {
+      "train": 603,
+      "validation": 142,
+      "test": 48
+    },
+    "optimizer_steps": 228,
+    "selection_rule": "maximum generated validation result_class answer accuracy; invalid/undecidable is wrong; ties keep earliest epoch; other questions and first-failure reported; no held/test data used for selection",
+    "selection_metric": "eval_result_accuracy",
+    "best_selection_metric": 0.98,
+    "best_checkpoint": "trainer/checkpoint-228",
+    "adapter_sha256": "ed7259f536b9d599a04ff1846490c6fe9af3487e4002affb1509c753e71dc90c",
+    "peak_training_allocated_gib": 9.740323066711426,
+    "reload_outputs_identical": true,
+    "validation": {
+      "by_question": {
+        "plan_steps": {
+          "count": 50,
+          "format_valid_count": 50,
+          "answer_accuracy": 1.0,
+          "macro_f1_fixed_classes": 1.0,
+          "label_exact_accuracy_excluding_quote": 1.0,
+          "first_fail_count": 0,
+          "first_fail_accuracy": null
+        },
+        "grounded": {
+          "count": 42,
+          "format_valid_count": 41,
+          "answer_accuracy": 0.8809523809523809,
+          "macro_f1_fixed_classes": 0.8869047619047619,
+          "label_exact_accuracy_excluding_quote": 0.8809523809523809,
+          "first_fail_count": 0,
+          "first_fail_accuracy": null
+        },
+        "result_class": {
+          "count": 50,
+          "format_valid_count": 50,
+          "answer_accuracy": 0.98,
+          "macro_f1_fixed_classes": 0.978494623655914,
+          "label_exact_accuracy_excluding_quote": 0.98,
+          "first_fail_count": 35,
+          "first_fail_accuracy": 0.9714285714285714
+        }
+      },
+      "quote_correctness_measured": false
+    },
+    "gpu": "NVIDIA A40",
+    "torch": "2.15.0+cu132",
+    "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "test_evaluated": false,
+    "limitation": "Dev-derived diagnostic data; quote correctness is not measured."
+  },
+  "regression39": {
+    "completed": true,
+    "models": {
+      "base": {
+        "by_question": {
+          "plan_steps": {
+            "count": 39,
+            "format_valid_count": 39,
+            "answer_accuracy": 0.7948717948717948,
+            "macro_f1_fixed_classes": 0.6517857142857143,
+            "label_exact_accuracy_excluding_quote": 0.7948717948717948,
+            "first_fail_count": 0,
+            "first_fail_accuracy": null
+          },
+          "grounded": {
+            "count": 23,
+            "format_valid_count": 22,
+            "answer_accuracy": 0.5652173913043478,
+            "macro_f1_fixed_classes": 0.3611111111111111,
+            "label_exact_accuracy_excluding_quote": 0.5652173913043478,
+            "first_fail_count": 0,
+            "first_fail_accuracy": null
+          },
+          "result_class": {
+            "count": 39,
+            "format_valid_count": 35,
+            "answer_accuracy": 0.46153846153846156,
+            "macro_f1_fixed_classes": 0.26666666666666666,
+            "label_exact_accuracy_excluding_quote": 0.46153846153846156,
+            "first_fail_count": 18,
+            "first_fail_accuracy": 0.3333333333333333
+          }
+        },
+        "quote_correctness_measured": false,
+        "correct_count": 62,
+        "question_count": 101,
+        "micro_accuracy": 0.6138613861386139,
+        "question_mean_accuracy": 0.607209215904868,
+        "format_valid_count": 96,
+        "false_success": 6,
+        "false_failure": 0,
+        "undecidable_or_invalid_result_count": 15,
+        "strict_first_fail_correct": 0,
+        "strict_first_fail_count": 18
+      },
+      "v3": {
+        "by_question": {
+          "plan_steps": {
+            "count": 39,
+            "format_valid_count": 39,
+            "answer_accuracy": 0.8974358974358975,
+            "macro_f1_fixed_classes": 0.803030303030303,
+            "label_exact_accuracy_excluding_quote": 0.8974358974358975,
+            "first_fail_count": 0,
+            "first_fail_accuracy": null
+          },
+          "grounded": {
+            "count": 23,
+            "format_valid_count": 23,
+            "answer_accuracy": 0.9130434782608695,
+            "macro_f1_fixed_classes": 0.4772727272727273,
+            "label_exact_accuracy_excluding_quote": 0.9130434782608695,
+            "first_fail_count": 0,
+            "first_fail_accuracy": null
+          },
+          "result_class": {
+            "count": 39,
+            "format_valid_count": 39,
+            "answer_accuracy": 0.3333333333333333,
+            "macro_f1_fixed_classes": 0.2128654970760234,
+            "label_exact_accuracy_excluding_quote": 0.3333333333333333,
+            "first_fail_count": 18,
+            "first_fail_accuracy": 0.05555555555555555
+          }
+        },
+        "quote_correctness_measured": false,
+        "correct_count": 69,
+        "question_count": 101,
+        "micro_accuracy": 0.6831683168316832,
+        "question_mean_accuracy": 0.7146042363433668,
+        "format_valid_count": 101,
+        "false_success": 12,
+        "false_failure": 9,
+        "undecidable_or_invalid_result_count": 0,
+        "strict_first_fail_correct": 1,
+        "strict_first_fail_count": 18
+      },
+      "v4": {
+        "by_question": {
+          "plan_steps": {
+            "count": 39,
+            "format_valid_count": 39,
+            "answer_accuracy": 0.8974358974358975,
+            "macro_f1_fixed_classes": 0.6388888888888888,
+            "label_exact_accuracy_excluding_quote": 0.8974358974358975,
+            "first_fail_count": 0,
+            "first_fail_accuracy": null
+          },
+          "grounded": {
+            "count": 23,
+            "format_valid_count": 23,
+            "answer_accuracy": 0.8260869565217391,
+            "macro_f1_fixed_classes": 0.4523809523809524,
+            "label_exact_accuracy_excluding_quote": 0.8260869565217391,
+            "first_fail_count": 0,
+            "first_fail_accuracy": null
+          },
+          "result_class": {
+            "count": 39,
+            "format_valid_count": 39,
+            "answer_accuracy": 0.7692307692307693,
+            "macro_f1_fixed_classes": 0.551829268292683,
+            "label_exact_accuracy_excluding_quote": 0.48717948717948717,
+            "first_fail_count": 18,
+            "first_fail_accuracy": 0.16666666666666666
+          }
+        },
+        "quote_correctness_measured": false,
+        "correct_count": 84,
+        "question_count": 101,
+        "micro_accuracy": 0.8316831683168316,
+        "question_mean_accuracy": 0.8309178743961353,
+        "format_valid_count": 101,
+        "false_success": 4,
+        "false_failure": 5,
+        "undecidable_or_invalid_result_count": 0,
+        "strict_first_fail_correct": 3,
+        "strict_first_fail_count": 18
+      }
+    },
+    "transitions_to_v4": {
+      "base": {
+        "new_correct": [
+          {
+            "review_id": "IND-001",
+            "question": "plan_steps"
+          },
+          {
+            "review_id": "IND-002",
+            "question": "grounded"
+          },
+          {
+            "review_id": "IND-003",
+            "question": "result_class"
+          },
+          {
+            "review_id": "IND-004",
+            "question": "result_class"
+          },
+          {
+            "review_id": "IND-005",
+            "question": "result_class"
+          },
+          {
+            "review_id": "IND-006",
+            "question": "result_class"
+          },
+          {
+            "review_id": "IND-007",
+            "question": "result_class"
+          },
+          {
+            "review_id": "IND-010",
+            "question": "plan_steps"
+          },
+          {
+            "review_id": "IND-012",
+            "question": "plan_steps"
+          },
+          {
+            "review_id": "IND-014",
+            "question": "plan_steps"
+          },
+          {
+            "review_id": "IND-014",
+            "question": "grounded"
+          },
+          {
+            "review_id": "IND-014",
+            "question": "result_class"
+          },
+          {
+            "review_id": "IND-018",
+            "question": "result_class"
+          },
+          {
+            "review_id": "IND-020",
+            "question": "grounded"
+          },
+          {
+            "review_id": "IND-021",
+            "question": "grounded"
+          },
+          {
+            "review_id": "IND-022",
+            "question": "result_class"
+          },
+          {
+            "review_id": "IND-026",
+            "question": "result_class"
+          },
+          {
+            "review_id": "IND-027",
+            "question": "result_class"
+          },
+          {
+            "review_id": "IND-030",
+            "question": "plan_steps"
+          },
+          {
+            "review_id": "IND-030",
+            "question": "result_class"
+          },
+          {
+            "review_id": "IND-031",
+            "question": "result_class"
+          },
+          {
+            "review_id": "IND-034",
+            "question": "grounded"
+          },
+          {
+            "review_id": "IND-035",
+            "question": "result_class"
+          },
+          {
+            "review_id": "IND-036",
+            "question": "result_class"
+          },
+          {
+            "review_id": "IND-037",
+            "question": "grounded"
+          },
+          {
+            "review_id": "IND-037",
+            "question": "result_class"
+          },
+          {
+            "review_id": "IND-039",
+            "question": "plan_steps"
+          },
+          {
+            "review_id": "IND-040",
+            "question": "result_class"
+          }
+        ],
+        "new_wrong": [
+          {
+            "review_id": "IND-004",
+            "question": "plan_steps"
+          },
+          {
+            "review_id": "IND-006",
+            "question": "plan_steps"
+          },
+          {
+            "review_id": "IND-010",
+            "question": "result_class"
+          },
+          {
+            "review_id": "IND-017",
+            "question": "result_class"
+          },
+          {
+            "review_id": "IND-021",
+            "question": "result_class"
+          },
+          {
+            "review_id": "IND-039",
+            "question": "result_class"
+          }
+        ]
+      },
+      "v3": {
+        "new_correct": [
+          {
+            "review_id": "IND-001",
+            "question": "result_class"
+          },
+          {
+            "review_id": "IND-003",
+            "question": "result_class"
+          },
+          {
+            "review_id": "IND-004",
+            "question": "result_class"
+          },
+          {
+            "review_id": "IND-005",
+            "question": "result_class"
+          },
+          {
+            "review_id": "IND-006",
+            "question": "result_class"
+          },
+          {
+            "review_id": "IND-007",
+            "question": "plan_steps"
+          },
+          {
+            "review_id": "IND-007",
+            "question": "result_class"
+          },
+          {
+            "review_id": "IND-008",
+            "question": "result_class"
+          },
+          {
+            "review_id": "IND-010",
+            "question": "plan_steps"
+          },
+          {
+            "review_id": "IND-012",
+            "question": "result_class"
+          },
+          {
+            "review_id": "IND-018",
+            "question": "result_class"
+          },
+          {
+            "review_id": "IND-026",
+            "question": "result_class"
+          },
+          {
+            "review_id": "IND-027",
+            "question": "result_class"
+          },
+          {
+            "review_id": "IND-028",
+            "question": "result_class"
+          },
+          {
+            "review_id": "IND-030",
+            "question": "plan_steps"
+          },
+          {
+            "review_id": "IND-030",
+            "question": "result_class"
+          },
+          {
+            "review_id": "IND-031",
+            "question": "result_class"
+          },
+          {
+            "review_id": "IND-035",
+            "question": "result_class"
+          },
+          {
+            "review_id": "IND-036",
+            "question": "result_class"
+          },
+          {
+            "review_id": "IND-040",
+            "question": "result_class"
+          }
+        ],
+        "new_wrong": [
+          {
+            "review_id": "IND-001",
+            "question": "grounded"
+          },
+          {
+            "review_id": "IND-004",
+            "question": "plan_steps"
+          },
+          {
+            "review_id": "IND-005",
+            "question": "plan_steps"
+          },
+          {
+            "review_id": "IND-006",
+            "question": "plan_steps"
+          },
+          {
+            "review_id": "IND-017",
+            "question": "grounded"
+          }
+        ]
+      }
+    },
+    "primary_cases": 39,
+    "scored_questions": 101,
+    "grounded_na": 16,
+    "base_v3_reused": true,
+    "independent_held": false,
+    "reference_provenance": "AI-assisted; user confirmed shared policies and exclusion; not independent human gold",
+    "warning": "Regression evaluation: these errors informed v4 development. No checkpoint selection here.",
+    "elapsed_sec": 688.7591094002128,
+    "max_gpu_allocated_gib": 9.238730907440186
+  },
+  "prior_nine_regressions_recovered": 5,
+  "backup": {
+    "static": {
+      "bytes": 1226063713,
+      "sha256": "b7ee1c6f476edb444dbb6e6127cc8dcfd69472b9c1b459b89146982ae0f9d146",
+      "files": 41
+    },
+    "results": {
+      "bytes": 438193,
+      "sha256": "0e6f8fcf1f8543a88a001f6e2ffb18d1e52ced92b2e2072fa2897ea36d59aeca",
+      "files": 50
+    },
+    "run_files": 91,
+    "all_archive_sha256_crc_and_member_sha256_verified": true,
+    "selected_adapter_matches_report": true
+  },
+  "limitations": [
+    "39 cases informed v4 error analysis; regression evaluation, not independent held test.",
+    "AI-assisted reference labels; no complete independent human gold.",
+    "Quote correctness not automatically measured.",
+    "Old48 diagnostic not rerun."
+  ],
+  "recommendation": "Result classification improved; audit remaining9 result errors, grounded regressions and strict first-failure3/18 before operational replacement."
+}

@@ -1,0 +1,11 @@
+판정기 3종 오프라인 비교. 이 스크립트는 모델을 호출하거나 비용을 발생시키지 않습니다.
+1. requests.jsonl의 messages 두 개(system/user)만 각 모델에 그대로 전달합니다. SFT 파일의 assistant 정답은 보내지 않습니다.
+2. api_baseline.json, base_model.json, sft_lora.json을 별도 predictions 폴더에 복사합니다.
+3. models의 질문별 model_id/revision, generation, environment, cost_basis를 실제 실행 조건으로 채웁니다. sft_lora에는 adapter_sha256도 기록합니다.
+4. example_id에 해당하는 원문 응답을 response_text에, 호출 실패는 error에 기록합니다. 미호출은 null로 둡니다. 잘못된 JSON을 고쳐 넣지 않습니다.
+5. cost_krw와 latency_sec에는 재시도 등을 포함한 측정치를 넣습니다. 근거 의미를 검수한 경우에만 quote_review를 correct/incorrect로 입력합니다.
+6. 모델 비교는 질문별 1응답과 같은 generation 설정을 사용합니다. 학습 전후 models의 기본 모델과 revision은 같아야 합니다.
+7. 저장 응답 채점 명령(새 결과 폴더 지정):
+backend/.venv/Scripts/python.exe scripts/evaluate_judge_models.py score --dataset "docs\evaluation\judge_sft_labels_1208\sft_v1_release" --split validation --predictions-dir YOUR_PREDICTIONS --output-dir NEW_RESULTS
+설정 선택은 validation에서 하고 test는 선택 종료 후 평가합니다. 현재 test는 이미 검수한 dev 자료를 나눈 진단용으로 독립 held 시험이 아닙니다.
+현재 summary.json과 comparison.csv는 not_run 양식이며 실제 성능이 아닙니다. 소규모 자료로 채택 통과를 자동 선언하지 않습니다.
