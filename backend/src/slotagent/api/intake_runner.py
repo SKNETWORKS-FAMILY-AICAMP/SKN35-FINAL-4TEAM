@@ -17,6 +17,7 @@ from slotagent.runner_signing import verify_submission
 
 Id = Annotated[int, Field(gt=0, le=2**63 - 1)]
 Hash = Annotated[str, Field(pattern=r"^sha256:[a-f0-9]{64}$")]
+HarnessVersion = Annotated[str, Field(min_length=1, max_length=128)]
 
 
 class SignedFieldModel(BaseModel):
@@ -34,6 +35,7 @@ class Payload(SignedFieldModel):
     started_at: str
     finished_at: str
     config_hash: Hash
+    harness_version: HarnessVersion | None = None
     trace: dict
 
 
@@ -69,7 +71,9 @@ class SubmissionTransaction(Protocol):
         """Read the receipt for the trial and attempt locked by the transaction."""
         ...
 
-    def check_lease(self, runner_id: int, payload: Payload) -> Literal["active", "expired", "invalid"]:
+    def check_lease(
+        self, runner_id: int, payload: Payload,
+    ) -> Literal["active", "expired", "invalid", "version_mismatch"]:
         """Check server-owned assignment, identity, configuration hash and current lease."""
         ...
 
@@ -116,11 +120,13 @@ def submit_router(
             if start.utcoffset() is None or end.utcoffset() is None or end < start:
                 raise ValueError("Invalid execution timestamps")
             contracts.validate("trace", payload.trace)
-            payload_hash = canonical_hash(payload.model_dump())
+            # Legacy signed documents may be replayed for their existing receipts.
+            signed_document = submission.model_dump(exclude_unset=True)
+            payload_hash = canonical_hash(signed_document["payload"])
         except (ValueError, OverflowError, RecursionError):
             return _error(422, "invalid_submission")
         try:
-            verify_submission(submission.model_dump(), runner.public_key)
+            verify_submission(signed_document, runner.public_key)
         except (InvalidSignature, ValueError):
             return _error(403, "signature_invalid")
 
@@ -137,6 +143,8 @@ def submit_router(
                 lease = transaction.check_lease(runner.runner_id, payload)
                 if lease == "expired":
                     return _error(410, "lease_expired")
+                if lease == "version_mismatch":
+                    return _error(409, "runner_version_mismatch")
                 if lease != "active":
                     return _error(404, "assignment_not_found")
                 receipt = transaction.accept(runner.runner_id, submission, payload_hash)

@@ -82,6 +82,8 @@ class PostgresSubmission:
             != ("running", "runner", assignment["attempt"], payload.config_hash)
         ):
             return "invalid"
+        if payload.harness_version is None or trial["harness_version"] != payload.harness_version:
+            return "version_mismatch"
         self.job, self.trial = job, trial
         return "active"
 

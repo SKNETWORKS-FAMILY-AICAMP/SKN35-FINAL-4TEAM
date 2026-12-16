@@ -15,6 +15,11 @@ from cryptography.hazmat.primitives.serialization import load_pem_private_key
 
 from slotagent.common import contracts
 from slotagent.common.hashing import canonical_hash, canonical_json
+from slotagent.common.snapshot import HARNESS_VERSION
+
+
+class RunnerVersionMismatch(httpx.HTTPStatusError):
+    """The platform rejected the Runner's harness version."""
 
 
 def key_id(public_key: Ed25519PublicKey) -> str:
@@ -55,6 +60,7 @@ def sign_submission(
         "started_at": started_at,
         "finished_at": finished_at,
         "config_hash": digest,
+        "harness_version": HARNESS_VERSION,
         "trace": trace,
     }
     return {
@@ -100,6 +106,15 @@ def request_local(base_url: str, route: str, body: dict | None = None) -> dict |
         raise ValueError("Set SLOTAGENT_RUNNER_TOKEN to a valid bearer token")
     with httpx.Client(timeout=5, trust_env=False, follow_redirects=False) as client:
         response = client.post(url.copy_with(path=route), headers={"Authorization": f"Bearer {token}"}, json=body)
+    if response.status_code == 409:
+        try:
+            error = response.json()
+        except ValueError:
+            error = None
+        if isinstance(error, dict) and error.get("code") == "runner_version_mismatch":
+            raise RunnerVersionMismatch(
+                "runner_version_mismatch", request=response.request, response=response,
+            )
     response.raise_for_status()
     if route in {"/runner/v1/lease", "/runner/v1/renew"} and response.status_code == 204:
         return None
@@ -155,7 +170,7 @@ def main() -> int:
         elif args.command == "lease":
             if args.output.exists():
                 raise FileExistsError(args.output)
-            work = request_local(args.base_url, "/runner/v1/lease")
+            work = request_local(args.base_url, "/runner/v1/lease", {"harness_version": HARNESS_VERSION})
             if work is None:
                 print("No work available")
             else:
@@ -164,6 +179,8 @@ def main() -> int:
             document = read_json(args.submission)
             receipt = request_local(args.base_url, "/runner/v1/submit", document.get("submission", document))
             print(json.dumps(receipt, ensure_ascii=True))
+    except RunnerVersionMismatch:
+        parser.exit(1, "Runner request failed (HTTP 409): runner_version_mismatch\n")
     except httpx.HTTPStatusError as error:
         status = error.response.status_code
         if status == 403:

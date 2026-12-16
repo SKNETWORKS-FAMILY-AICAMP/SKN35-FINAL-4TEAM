@@ -12,6 +12,7 @@ from test_eng_worker import experiment as experiment
 from slotagent.api.intake_runner import Runner, submit_router
 from slotagent.common import queue
 from slotagent.common.llm import FakeModel, Reply
+from slotagent.common.snapshot import HARNESS_VERSION
 from slotagent.engine import advance
 from slotagent.engine.loop import Dependencies
 from slotagent.intake.runner_submission import submission_transactions
@@ -42,8 +43,9 @@ def _assign(conn, ids, key, agent_id):
             ("price." + snap["model"]["name"],),
         ).fetchone()
         conn.execute(
-            "UPDATE sa_trials SET status='running', record_source='runner', started_at=now() WHERE trial_id=%s",
-            (trial_id,),
+            """UPDATE sa_trials SET status='running', record_source='runner', started_at=now(), harness_version=%s
+               WHERE trial_id=%s""",
+            (HARNESS_VERSION, trial_id),
         )
         conn.execute(
             """INSERT INTO sa_runner_assignments(trial_id, attempt, agent_id, job_id, lease_attempt,

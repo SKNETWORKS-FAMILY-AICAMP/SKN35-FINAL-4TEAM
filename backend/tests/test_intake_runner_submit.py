@@ -1,3 +1,4 @@
+import base64
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from threading import Barrier, Lock
@@ -10,7 +11,8 @@ from fastapi.testclient import TestClient
 from test_intake_runner_execute import work_item
 
 from slotagent.api.intake_runner import Accepted, Runner, submit_router
-from slotagent.runner_signing import sign_submission
+from slotagent.common.hashing import canonical_hash
+from slotagent.runner_signing import sign_submission, signing_bytes
 
 AUTH = {"Authorization": "Bearer runner-token"}
 RECEIPT = {"receipt_id": 1, "trial_id": 1201}
@@ -63,9 +65,14 @@ def runner_api():
     runners = {"runner-token": Runner(101, key.public_key()), "other-token": Runner(102, key.public_key())}
     app.include_router(submit_router(runners.get, store.transaction))
 
-    def signed(finished_at="2026-12-15T10:00:04Z"):
+    def signed(finished_at="2026-12-15T10:00:04Z", *, legacy=False):
         trace = {**load("trace.json"), "trial_id": 1201, "attempt": 1}
-        return sign_submission(work, trace, key, started_at="2026-12-15T10:00:00Z", finished_at=finished_at)
+        document = sign_submission(work, trace, key, started_at="2026-12-15T10:00:00Z", finished_at=finished_at)
+        if legacy:
+            del document["payload"]["harness_version"]
+            signature = key.sign(signing_bytes(document["payload"]))
+            document["signature"]["value_base64"] = base64.b64encode(signature).decode("ascii")
+        return document
 
     return TestClient(app, raise_server_exceptions=False), signed, store
 
@@ -92,6 +99,16 @@ def test_expired_first_submit_returns_gone(runner_api):
     response = client.post("/runner/v1/submit", json=signed(), headers=AUTH)
     assert (response.status_code, response.json()) == (410, {"code": "lease_expired"})
     assert store.writes == 0
+
+
+def test_legacy_signed_submission_can_retrieve_saved_receipt(runner_api):
+    client, signed, store = runner_api
+    document = signed(legacy=True)
+    store.accepted = Accepted(101, canonical_hash(document["payload"]), RECEIPT)
+    store.expired = True
+    response = client.post("/runner/v1/submit", json=document, headers=AUTH)
+    assert (response.status_code, response.json()) == (200, RECEIPT)
+    assert store.writes == store.checks == 0
 
 
 def test_auth_and_signature_checked_before_returning_existing_receipt(runner_api):

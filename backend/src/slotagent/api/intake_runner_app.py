@@ -5,10 +5,23 @@ from typing import Annotated
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from fastapi import Header, Response
 
-from slotagent.api.intake_runner import Lease, Runner, _error, authenticated_runner, submit_router
+from slotagent.api.intake_runner import (
+    HarnessVersion,
+    Lease,
+    Runner,
+    SignedFieldModel,
+    _error,
+    authenticated_runner,
+    submit_router,
+)
+from slotagent.common.snapshot import HARNESS_VERSION
 from slotagent.intake.runner_credentials import token_hash
 from slotagent.intake.runner_lease import lease_work, renew_work
 from slotagent.intake.runner_submission import submission_transactions
+
+
+class LeaseRequest(SignedFieldModel):
+    harness_version: HarnessVersion
 
 
 def runner_router(connect):
@@ -26,10 +39,12 @@ def runner_router(connect):
     router = submit_router(authenticate, submission_transactions(connect))
 
     @router.post("/lease")
-    def lease(authorization: Annotated[str | None, Header()] = None):
+    def lease(body: LeaseRequest | None = None, authorization: Annotated[str | None, Header()] = None):
         runner = authenticated_runner(authenticate, authorization)
         if runner is None:
             return _error(401, "runner_unauthorized")
+        if body is None or body.harness_version != HARNESS_VERSION:
+            return _error(409, "runner_version_mismatch")
         with connect() as conn:
             work = lease_work(conn, runner.runner_id)
         return Response(status_code=204) if work is None else work

@@ -8,6 +8,7 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 from threading import Event, Thread
+from uuid import uuid4
 
 import httpx
 from cryptography.exceptions import InvalidSignature
@@ -18,7 +19,7 @@ from slotagent import runner_signing
 from slotagent.common import contracts
 from slotagent.common.hashing import canonical_hash
 from slotagent.common.llm import Price, ProviderModel
-from slotagent.common.snapshot import trial_seed
+from slotagent.common.snapshot import HARNESS_VERSION, trial_seed
 from slotagent.engine import fixed_tools
 from slotagent.engine.loop import Dependencies, run_agent
 
@@ -90,7 +91,7 @@ def run_once(base_url: str, outbox: Path, key: Ed25519PrivateKey, execute_work) 
         submission = runner_signing.read_json(outbox)
         runner_signing.verify_submission(submission, key.public_key())
     else:
-        work = runner_signing.request_local(base_url, "/runner/v1/lease")
+        work = runner_signing.request_local(base_url, "/runner/v1/lease", {"harness_version": HARNESS_VERSION})
         if work is None:
             return None
         started = datetime.now(UTC).isoformat()
@@ -99,7 +100,12 @@ def run_once(base_url: str, outbox: Path, key: Ed25519PrivateKey, execute_work) 
         finished = datetime.now(UTC).isoformat()
         submission = runner_signing.sign_submission(work, trace, key, started_at=started, finished_at=finished)
         runner_signing.write_json(outbox, submission)
-    receipt = runner_signing.request_local(base_url, "/runner/v1/submit", submission)
+    try:
+        receipt = runner_signing.request_local(base_url, "/runner/v1/submit", submission)
+    except runner_signing.RunnerVersionMismatch:
+        rejected = outbox.with_name(f"{outbox.stem}.{uuid4().hex}.version-mismatch{outbox.suffix}")
+        outbox.rename(rejected)
+        raise
     if not isinstance(receipt, dict) or receipt.get("trial_id") != submission["payload"]["trace"]["trial_id"]:
         raise ValueError("Invalid receipt; keep the outbox for reconciliation")
     return receipt
@@ -128,6 +134,8 @@ def main() -> int:
 
         receipt = run_once(args.base_url, args.outbox, key, run)
         print("No work available" if receipt is None else json.dumps(receipt, ensure_ascii=True))
+    except runner_signing.RunnerVersionMismatch:
+        parser.exit(1, "Runner version mismatch (HTTP 409). Match the platform and Runner versions.\n")
     except (OSError, ValueError, TypeError, KeyError, InvalidSignature, httpx.HTTPError) as exc:
         parser.exit(1, f"Runner failed ({type(exc).__name__}); retain any outbox file.\n")
     return 0

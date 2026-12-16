@@ -12,10 +12,10 @@ from eng_write_examples import snapshot
 
 from slotagent.common.hashing import canonical_hash
 from slotagent.common.llm import FakeModel, Reply
-from slotagent.common.snapshot import trial_seed
+from slotagent.common.snapshot import HARNESS_VERSION, trial_seed
 from slotagent.engine.loop import Dependencies
 from slotagent.runner_execute import execute, run_once
-from slotagent.runner_signing import verify_submission
+from slotagent.runner_signing import RunnerVersionMismatch, verify_submission
 
 
 def work_item():
@@ -42,6 +42,7 @@ def test_execute_rejects_changed_snapshot_before_model_call():
 def test_execute_sign_submit_and_resume_without_rerun(tmp_path, monkeypatch):
     work, key = work_item(), Ed25519PrivateKey.generate()
     received, leases, submissions, executions = [], [], [], []
+    reject_version = False
 
     class Gateway(BaseHTTPRequestHandler):
         def do_POST(self):
@@ -49,13 +50,17 @@ def test_execute_sign_submit_and_resume_without_rerun(tmp_path, monkeypatch):
                 self.send_error(401)
                 return
             if self.path == "/runner/v1/lease":
+                requested = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                assert requested == {"harness_version": HARNESS_VERSION}
                 leases.append(True)
                 body, status = work, 200
             elif self.path == "/runner/v1/submit":
                 submission = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
                 verify_submission(submission, key.public_key())
                 submissions.append(submission)
-                if len(submissions) == 1:
+                if reject_version:
+                    body, status = {"code": "runner_version_mismatch"}, 409
+                elif len(submissions) == 1:
                     body, status = {}, 503
                 else:
                     received.append(submission)
@@ -100,6 +105,14 @@ def test_execute_sign_submit_and_resume_without_rerun(tmp_path, monkeypatch):
         assert run_once(url, outbox, key, run) == {"receipt_id": 1, "trial_id": 1201}
         assert len(leases) == len(executions) == len(received) == 1
         assert submissions[0] == submissions[1]
+        assert submissions[0]["payload"]["harness_version"] == HARNESS_VERSION
+        reject_version = True
+        with pytest.raises(RunnerVersionMismatch):
+            run_once(url, outbox, key, run)
+        assert not outbox.exists()
+        rejected, = tmp_path.glob("submission.*.version-mismatch.json")
+        assert json.loads(rejected.read_text(encoding="utf-8")) == submissions[0]
+        assert len(leases) == len(executions) == 1
     finally:
         server.shutdown()
         server.server_close()
