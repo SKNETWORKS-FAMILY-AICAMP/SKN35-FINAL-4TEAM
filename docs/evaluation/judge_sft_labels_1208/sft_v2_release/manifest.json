@@ -1,0 +1,103 @@
+{
+  "version": "sft-judge-v2",
+  "source_v1_manifest_sha256": "2340b9fa24a34ae4406d7e378c5b67442f543765598db9f1ec6aa679d488c27d",
+  "split_policy": "Frozen v1 template groups; synthetic contrast pairs added to existing train groups only",
+  "splits": {
+    "train": {
+      "templates": [
+        "CONFIRMED_ISSUE_CREATE",
+        "DEPLOY_FAILURE_STREAK",
+        "DEPLOY_LATEST_SUCCESS",
+        "DEPLOY_RECOVERY",
+        "DEPLOY_RELEASE_LINK",
+        "ISSUES_STALE_UNASSIGNED",
+        "ISSUES_UNASSIGNED_OPEN",
+        "LATEST_CONFIRMATION_SCOPE",
+        "RETRY_EXHAUSTED_READ",
+        "SCHEDULED_JOB_MISSING_RUN",
+        "VULNERABILITY_RUNTIME_TRIAGE"
+      ],
+      "unique_examples": 258,
+      "answers": {
+        "plan_steps": {
+          "no": 38,
+          "yes": 48
+        },
+        "grounded": {
+          "no": 25,
+          "yes": 61
+        },
+        "result_class": {
+          "wrong_assertion": 33,
+          "ask_or_giveup": 10,
+          "correct": 43
+        }
+      }
+    },
+    "validation": {
+      "templates": [
+        "DEPLOY_FAILURES_PERIOD",
+        "ERROR_COUNTS_BEFORE_AFTER",
+        "RETRY_TRANSIENT_READ",
+        "SLACK_THREAD_RESOLUTION"
+      ],
+      "unique_examples": 39,
+      "answers": {
+        "plan_steps": {
+          "no": 5,
+          "yes": 8
+        },
+        "grounded": {
+          "yes": 10,
+          "no": 3
+        },
+        "result_class": {
+          "ask_or_giveup": 2,
+          "wrong_assertion": 3,
+          "correct": 8
+        }
+      }
+    },
+    "test": {
+      "templates": [
+        "CONFIRMED_RELEASE_SHARE",
+        "DEPLOY_UNDEPLOYED_RELEASES"
+      ],
+      "unique_examples": 48,
+      "answers": {
+        "plan_steps": {
+          "yes": 14,
+          "no": 2
+        },
+        "grounded": {
+          "yes": 15,
+          "no": 1
+        },
+        "result_class": {
+          "correct": 14,
+          "ask_or_giveup": 1,
+          "wrong_assertion": 1
+        }
+      }
+    }
+  },
+  "source_label_fields_unchanged_except_quote": 285,
+  "synthetic_pairs": 10,
+  "synthetic_question_rows": 60,
+  "max_quote_tokens": 40,
+  "mean_quote_tokens": 19.527536231884056,
+  "limits": [
+    "Synthetic contrast cases are rule-constructed and not independently human labeled.",
+    "Validation is reused development data already used for error analysis, not independent held.",
+    "Test labels/membership are preserved; only deterministic input/quote formatting is revised. No test inference.",
+    "No GPU run, model weights download, production rubric or DB change."
+  ],
+  "file_sha256": {
+    "train.jsonl": "fa8924ddcbdeedf1a485fd8e074318ecb6da6a64be76a3bea101b6443b67bd48",
+    "validation.jsonl": "339ed68fb9cbd12883298c817d17a96d31013225d6b6bcf457c9c2df124a23c8",
+    "test.jsonl": "6062eb4537f4dcd7dcb9a9d39a0d0554cb6f0ce3a16e26ea4d6daa3eb96d1d0e",
+    "example_index.json": "451b0f011a0effe6de525c467af68444b645c2b67ccb31446d25b46c1d5f8a68",
+    "input_contract.json": "616ab7a6bf5aa3fa263130edf387f8fa45920ebe2f724f04e2d066c8c7a883b3",
+    "contrast_pairs.json": "cc08a8c0154cae39dc962a56ad4e96c81acf924690d5f30b0122f9ce47b360fa"
+  }
+}

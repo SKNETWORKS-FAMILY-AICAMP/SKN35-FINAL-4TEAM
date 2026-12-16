@@ -58,9 +58,21 @@
                   "approve",
                   "reject"
                 ]
+              },
+              "args_include": {
+                "type": "object",
+                "description": "선택: 인자 키와 값 전체의 일치 조건. target 문자열이 제목 등에 우연히 포함된 경우와 실제 대상 인자를 구분한다."
               }
             }
           }
+        },
+        "selection": {
+          "type": "string",
+          "enum": [
+            "sequence",
+            "matching_rule"
+          ],
+          "description": "생략=기존 고정 순서. 개발용 matching_rule=기능·대상에 유일하게 맞는 응답 규칙을 매 요청에 적용. 실제 쓰기마다 별도 승인 필요."
         }
       },
       "description": "문항별 엔진 전용 고정 정책. target의 모든 문자열이 요청 인자의 JSON 값 중 정확히 존재해야 함."

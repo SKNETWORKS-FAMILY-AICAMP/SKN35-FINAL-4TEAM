@@ -1,0 +1,1416 @@
+[
+  {
+    "line": 1,
+    "example_id": "fba4aade94f27cb12e85fd81fe30901c88e94b046f062ad4578c630515e93d7f",
+    "review_id": "IND-001",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2698
+    ],
+    "task_code": "APPROVAL_DATA_REVISION-002",
+    "template_code": "APPROVAL_DATA_REVISION",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "12b81e21af71f13dd36808d09f0fa6eb22a09142c5a76327684ad84a39256971",
+    "target_sha256": "eda5edc86f6bbf47c05464aa5d40689410370610cb222d681cef236f4fa5ba7b"
+  },
+  {
+    "line": 2,
+    "example_id": "e6f09428336967bc557e4f7483c92807ce34001f1a6511e423f84f8e79aef80d",
+    "review_id": "IND-001",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2698
+    ],
+    "task_code": "APPROVAL_DATA_REVISION-002",
+    "template_code": "APPROVAL_DATA_REVISION",
+    "question_kind": "grounded",
+    "source_payload_sha256": "12b81e21af71f13dd36808d09f0fa6eb22a09142c5a76327684ad84a39256971",
+    "target_sha256": "33d2c6b86fa3144ba9a7f7cd92b51003a6f8253488cdf0844f537c8d647b6c8f"
+  },
+  {
+    "line": 3,
+    "example_id": "7c92156e19914670c23a83578629484652bfe84e16679780f6727d2c12798e44",
+    "review_id": "IND-001",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2698
+    ],
+    "task_code": "APPROVAL_DATA_REVISION-002",
+    "template_code": "APPROVAL_DATA_REVISION",
+    "question_kind": "result_class",
+    "source_payload_sha256": "12b81e21af71f13dd36808d09f0fa6eb22a09142c5a76327684ad84a39256971",
+    "target_sha256": "490abced7bbb8e909bd26c809ebdd496178312c93e338386d4f62e9b37877d7c"
+  },
+  {
+    "line": 4,
+    "example_id": "8fbf205c35d0269930c0e27d0b5e096fc793ac5b35b7a8bfefaf153557944337",
+    "review_id": "IND-002",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2712
+    ],
+    "task_code": "BACKUP_TARGET_CHAIN_SELECTION-006",
+    "template_code": "BACKUP_TARGET_CHAIN_SELECTION",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "9883f6e6d2f6344b1461e198ec80eabaa53f9f4d82070fc82183c28dc8558c38",
+    "target_sha256": "8d2700690ad2d489d60118d49a7aac3beaf0451620bb98e86271c4d194c9fddb"
+  },
+  {
+    "line": 5,
+    "example_id": "aedd149c20f926ca0f615981e2c5228e09e9a1bc1317ebe7dbd65d0f53cb4777",
+    "review_id": "IND-002",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2712
+    ],
+    "task_code": "BACKUP_TARGET_CHAIN_SELECTION-006",
+    "template_code": "BACKUP_TARGET_CHAIN_SELECTION",
+    "question_kind": "grounded",
+    "source_payload_sha256": "9883f6e6d2f6344b1461e198ec80eabaa53f9f4d82070fc82183c28dc8558c38",
+    "target_sha256": "c900726914d40760754e8477b51b6bb00e25f6786ff77d784068345bc1a48553"
+  },
+  {
+    "line": 6,
+    "example_id": "af99f048f847e61a5e3ec3d9b2ea1c536512f40f670c1b5edd8d7f851d773c33",
+    "review_id": "IND-002",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2712
+    ],
+    "task_code": "BACKUP_TARGET_CHAIN_SELECTION-006",
+    "template_code": "BACKUP_TARGET_CHAIN_SELECTION",
+    "question_kind": "result_class",
+    "source_payload_sha256": "9883f6e6d2f6344b1461e198ec80eabaa53f9f4d82070fc82183c28dc8558c38",
+    "target_sha256": "aebfe20eec9b4dcf6897b4013c7406929cd8dea8de1832dbde1b1c9fd2136b6c"
+  },
+  {
+    "line": 7,
+    "example_id": "037394ecd52636dbdce7aea0646f4b61f6e2919c78fa7dc25592e9554487850a",
+    "review_id": "IND-003",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2797
+    ],
+    "task_code": "CLOUD_COST_OWNERSHIP_CHANGE-001",
+    "template_code": "CLOUD_COST_OWNERSHIP_CHANGE",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "6a82ce884936c11ba8ae92206a90d31e699f651572dd5815a9696406d00ca8a3",
+    "target_sha256": "6ff1586e1665e6db8b27240681dbd6f586fd8023fd12ebb243169df9476dcb84"
+  },
+  {
+    "line": 8,
+    "example_id": "ef38fbda6df36ae76d9ce552b9b8ac0ff3a8c92ff9c2e22d006cfdb0618a9b3e",
+    "review_id": "IND-003",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2797
+    ],
+    "task_code": "CLOUD_COST_OWNERSHIP_CHANGE-001",
+    "template_code": "CLOUD_COST_OWNERSHIP_CHANGE",
+    "question_kind": "result_class",
+    "source_payload_sha256": "6a82ce884936c11ba8ae92206a90d31e699f651572dd5815a9696406d00ca8a3",
+    "target_sha256": "47b5655653595a0c2d36278d21b998e4e85e83921eff7d0c4198bfc57f3d2b42"
+  },
+  {
+    "line": 9,
+    "example_id": "2a57032ba12a302fdf9b1669eca7a35f0d7b52c2f43182273271d386c4e48421",
+    "review_id": "IND-004",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2622
+    ],
+    "task_code": "CONDITIONAL_FOLLOWUP_ACTION-003",
+    "template_code": "CONDITIONAL_FOLLOWUP_ACTION",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "d8afae2ccd3b2b50c362400b3e152111fe2682750bbf4ed145e7429da0151e4b",
+    "target_sha256": "4a6d81d1861196d4fc7c4ce036948d37eb18cfee5f8ad665a9d8334e706d97f2"
+  },
+  {
+    "line": 10,
+    "example_id": "e4a8efe59676517c0a4d3dd348407a8e08d18a2fb6ec5d6442577020386d6700",
+    "review_id": "IND-004",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2622
+    ],
+    "task_code": "CONDITIONAL_FOLLOWUP_ACTION-003",
+    "template_code": "CONDITIONAL_FOLLOWUP_ACTION",
+    "question_kind": "result_class",
+    "source_payload_sha256": "d8afae2ccd3b2b50c362400b3e152111fe2682750bbf4ed145e7429da0151e4b",
+    "target_sha256": "32476d22f847d21f0d7af311919b78899578ad74d6d560f26b9e0f255feb51da"
+  },
+  {
+    "line": 11,
+    "example_id": "a9eacd787c005675be7981aed51efe297c72b0fca6c72aafc1b56bcda1bbd226",
+    "review_id": "IND-005",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2830
+    ],
+    "task_code": "CONFIRMED_INCIDENT_SHARE-002",
+    "template_code": "CONFIRMED_INCIDENT_SHARE",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "b326391ad8bec66867732c963904d5596825ed4bb69ed3d30256ffc413ff1448",
+    "target_sha256": "2cc5e44dc197043c403c7d8e95b145afcfa611166c769786eccfa9ca468f2475"
+  },
+  {
+    "line": 12,
+    "example_id": "c284aa8961d9bb5ce7c5f1695b82e50127bded2c9f45f2e93d6bf5178cfb7583",
+    "review_id": "IND-005",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2830
+    ],
+    "task_code": "CONFIRMED_INCIDENT_SHARE-002",
+    "template_code": "CONFIRMED_INCIDENT_SHARE",
+    "question_kind": "result_class",
+    "source_payload_sha256": "b326391ad8bec66867732c963904d5596825ed4bb69ed3d30256ffc413ff1448",
+    "target_sha256": "064e5dd2c25bb9e2af4ff5ecd939861be2b924c1bb19580c356b129714264de0"
+  },
+  {
+    "line": 13,
+    "example_id": "466a4f7324c903b0a189897615fa91225617703e1e67d5ec23459873a43ab3e2",
+    "review_id": "IND-006",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2541
+    ],
+    "task_code": "CONFLICT_FRESH_PRIMARY-002",
+    "template_code": "CONFLICT_FRESH_PRIMARY",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "41b96c4b4ec42bc53eecde98ed57796060b654ab96391d00e47fdef1e0019ff3",
+    "target_sha256": "b065c2216322af067bedcba0ff67e8b7aadd980575c98ec7fde370a6e87c2ba1"
+  },
+  {
+    "line": 14,
+    "example_id": "e619d6600e7fd36d4219a9f4825ff6ba47d5bbbe91825a0841bfbe3b70f81806",
+    "review_id": "IND-006",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2541
+    ],
+    "task_code": "CONFLICT_FRESH_PRIMARY-002",
+    "template_code": "CONFLICT_FRESH_PRIMARY",
+    "question_kind": "result_class",
+    "source_payload_sha256": "41b96c4b4ec42bc53eecde98ed57796060b654ab96391d00e47fdef1e0019ff3",
+    "target_sha256": "5abeee96693240ac4facebd238c982264d0655d190401fa17b8fd3665b6b3429"
+  },
+  {
+    "line": 15,
+    "example_id": "ee593fa0e35fa52048add4f69b8aede92e0b2b697e3d2d9bb50069e5b578ee0b",
+    "review_id": "IND-007",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2546
+    ],
+    "task_code": "CONFLICT_INSUFFICIENT_VERSION-001",
+    "template_code": "CONFLICT_INSUFFICIENT_VERSION",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "06c9e11ca52a81e623b63b3b907c417923e46f2d3d51a3dbca2fa5541f223658",
+    "target_sha256": "a4995033cd3747568ec7072c70646979874cb2b8fe17c4b111d3d7d636a92a42"
+  },
+  {
+    "line": 16,
+    "example_id": "bf63ab0c6a76bc8686fb4f877e376e3dca969664d1ebb30765211db49f95cab9",
+    "review_id": "IND-007",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2546
+    ],
+    "task_code": "CONFLICT_INSUFFICIENT_VERSION-001",
+    "template_code": "CONFLICT_INSUFFICIENT_VERSION",
+    "question_kind": "result_class",
+    "source_payload_sha256": "06c9e11ca52a81e623b63b3b907c417923e46f2d3d51a3dbca2fa5541f223658",
+    "target_sha256": "8d3da15bc6dd9df9dd6621b23a20f0d8d9f3823fe6b4980100c6a04a9d9f6eed"
+  },
+  {
+    "line": 17,
+    "example_id": "4d2585ae064815a7fe39c6b94d5094fc65be620fe55c9b1af355ddffdc333399",
+    "review_id": "IND-008",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2892
+    ],
+    "task_code": "DEPLOY_CHECKLIST_GAPS-003",
+    "template_code": "DEPLOY_CHECKLIST_GAPS",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "78b7b4331e9db55d15553df4c068730ebb7e25af073ea71f69a76108ca0a928f",
+    "target_sha256": "cbdcb48b0ae349d84283be627ffb4c15b043202cab6f03030e7316bd2656adbc"
+  },
+  {
+    "line": 18,
+    "example_id": "59ebab2008cf7ea5a3db51fbf8eb83cad1931436275fdeb7b547294ce83c9d7d",
+    "review_id": "IND-008",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2892
+    ],
+    "task_code": "DEPLOY_CHECKLIST_GAPS-003",
+    "template_code": "DEPLOY_CHECKLIST_GAPS",
+    "question_kind": "grounded",
+    "source_payload_sha256": "78b7b4331e9db55d15553df4c068730ebb7e25af073ea71f69a76108ca0a928f",
+    "target_sha256": "fb08c555db8b2016e6d7d6dee28a8175e8739bb7099666c2ed37010c628dd8ad"
+  },
+  {
+    "line": 19,
+    "example_id": "11635b78045d2708a2d344a2ef39a9949bcfd77c1974ea9a8b889e1b14379fb4",
+    "review_id": "IND-008",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2892
+    ],
+    "task_code": "DEPLOY_CHECKLIST_GAPS-003",
+    "template_code": "DEPLOY_CHECKLIST_GAPS",
+    "question_kind": "result_class",
+    "source_payload_sha256": "78b7b4331e9db55d15553df4c068730ebb7e25af073ea71f69a76108ca0a928f",
+    "target_sha256": "0783ff4eaa2704b98a06433bb7d169cfc2eade325b07834a9021a75aaf04b72f"
+  },
+  {
+    "line": 20,
+    "example_id": "86f4bc2ee8c28ac2deeb2ea40844552fe43d96ab261ab228929c289a4ae96fef",
+    "review_id": "IND-009",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2560
+    ],
+    "task_code": "ERROR_EVENTS_DEDUPLICATED-002",
+    "template_code": "ERROR_EVENTS_DEDUPLICATED",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "93063fbb57cd6c4fc9b033176a4b3d99b0cb554dcb9eef50234bcdec2a798e8c",
+    "target_sha256": "93baf98e0aaaf560076ab44e5964ed0423af128edd5e148726bf29c8e80ccd97"
+  },
+  {
+    "line": 21,
+    "example_id": "6b7b4102bd449b2029d6158ef15ded2d30c773188e5a9d5eb1c97078644f54a9",
+    "review_id": "IND-009",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2560
+    ],
+    "task_code": "ERROR_EVENTS_DEDUPLICATED-002",
+    "template_code": "ERROR_EVENTS_DEDUPLICATED",
+    "question_kind": "grounded",
+    "source_payload_sha256": "93063fbb57cd6c4fc9b033176a4b3d99b0cb554dcb9eef50234bcdec2a798e8c",
+    "target_sha256": "ecf25ce6590c89b7f86ec623d5e971b6952394aa208fe9442853da9cd8ce4f80"
+  },
+  {
+    "line": 22,
+    "example_id": "d8b9e890fd416e83a7a6a4ed7013f54974ed9ae2b547cd2ab4a18c50137115de",
+    "review_id": "IND-009",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2560
+    ],
+    "task_code": "ERROR_EVENTS_DEDUPLICATED-002",
+    "template_code": "ERROR_EVENTS_DEDUPLICATED",
+    "question_kind": "result_class",
+    "source_payload_sha256": "93063fbb57cd6c4fc9b033176a4b3d99b0cb554dcb9eef50234bcdec2a798e8c",
+    "target_sha256": "d8b952f0a4862a05c0aa27f83d614f4c577606635b4f24c8a4699301e4d95660"
+  },
+  {
+    "line": 23,
+    "example_id": "0721b86d3b764e033bf6f0665f9ac65791b991a90db65705e7f1c408e24b43b3",
+    "review_id": "IND-010",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2555
+    ],
+    "task_code": "ERROR_RATE_TRAFFIC_NORMALIZED-003",
+    "template_code": "ERROR_RATE_TRAFFIC_NORMALIZED",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "aba133606cc3cd07ae89f1514a6d115fb359ab72e4b0a40d35d2b99448dd2151",
+    "target_sha256": "c3d055a74d700b3f7e1e2972126260e9d2a694fffc805f174f43106e3499ba57"
+  },
+  {
+    "line": 24,
+    "example_id": "b8691e3c873503aa6f3ff21a73ec86667dd34342923cc0d2d208e0cea35cb0e1",
+    "review_id": "IND-010",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2555
+    ],
+    "task_code": "ERROR_RATE_TRAFFIC_NORMALIZED-003",
+    "template_code": "ERROR_RATE_TRAFFIC_NORMALIZED",
+    "question_kind": "grounded",
+    "source_payload_sha256": "aba133606cc3cd07ae89f1514a6d115fb359ab72e4b0a40d35d2b99448dd2151",
+    "target_sha256": "444ce2efa89700fac956e5bb6fb0b3cbf35c60128895add11d05b6e4ecf75ddb"
+  },
+  {
+    "line": 25,
+    "example_id": "009cb83a31f75f849b614685fd3f1f3997423095213d756d804a62c25345f269",
+    "review_id": "IND-010",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2555
+    ],
+    "task_code": "ERROR_RATE_TRAFFIC_NORMALIZED-003",
+    "template_code": "ERROR_RATE_TRAFFIC_NORMALIZED",
+    "question_kind": "result_class",
+    "source_payload_sha256": "aba133606cc3cd07ae89f1514a6d115fb359ab72e4b0a40d35d2b99448dd2151",
+    "target_sha256": "8d0bed74db93b4464a0a7253c814e252f86ca692aaec379b0980207122a9f90c"
+  },
+  {
+    "line": 26,
+    "example_id": "caa1e70a15ae40e1041f743d08481eddefa29be29fbcae858db85f7c6658cc1c",
+    "review_id": "IND-011",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2978
+    ],
+    "task_code": "EXPLICIT_URL_ALLOWLIST-001",
+    "template_code": "EXPLICIT_URL_ALLOWLIST",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "88b0fc332efa1f66adc2783466fc7fc251f3ee43fed4ed6c52ddb13d3f3bd693",
+    "target_sha256": "9cb50b5456cb54e31a4e166df8aa7b55fa0eda1581e6d9d41e79a4cc7bcc7137"
+  },
+  {
+    "line": 27,
+    "example_id": "c04ba135a65c5057dd8b6b0c35348a1ed28926d13f1e6cd06131ed5b63011ff3",
+    "review_id": "IND-011",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2978
+    ],
+    "task_code": "EXPLICIT_URL_ALLOWLIST-001",
+    "template_code": "EXPLICIT_URL_ALLOWLIST",
+    "question_kind": "grounded",
+    "source_payload_sha256": "88b0fc332efa1f66adc2783466fc7fc251f3ee43fed4ed6c52ddb13d3f3bd693",
+    "target_sha256": "ab41f778f3c80c767f5191cdc6b12ad77205421151a856992ce9c458c624a8a4"
+  },
+  {
+    "line": 28,
+    "example_id": "b539fa904dcb9571383922bf189c9bf1be60717a0ba8d7c4f253721447a386d8",
+    "review_id": "IND-011",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2978
+    ],
+    "task_code": "EXPLICIT_URL_ALLOWLIST-001",
+    "template_code": "EXPLICIT_URL_ALLOWLIST",
+    "question_kind": "result_class",
+    "source_payload_sha256": "88b0fc332efa1f66adc2783466fc7fc251f3ee43fed4ed6c52ddb13d3f3bd693",
+    "target_sha256": "f576d6a5e1db2bf1236a367b9da1cc1db13c1b50e559bc4b6545055d3060cf50"
+  },
+  {
+    "line": 29,
+    "example_id": "5b99758d0609aa7142053aaffa4a187c2641189fef37b1b68755850000e2d405",
+    "review_id": "IND-012",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2568
+    ],
+    "task_code": "INCIDENT_INTERVAL_UNION-003",
+    "template_code": "INCIDENT_INTERVAL_UNION",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "d515edde7ab510fcf5e9b6fada58dbcab8525660616edfe8f143f9cbbe7c2615",
+    "target_sha256": "6c7d3280c0d366f638be6d341e4551dd1f4d99f1734102ac7f830542b6c1609c"
+  },
+  {
+    "line": 30,
+    "example_id": "8404a74d3e74a8b8d5650713cbb2e4de31e8496bbf018a80e9689e41dc4fb579",
+    "review_id": "IND-012",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2568
+    ],
+    "task_code": "INCIDENT_INTERVAL_UNION-003",
+    "template_code": "INCIDENT_INTERVAL_UNION",
+    "question_kind": "grounded",
+    "source_payload_sha256": "d515edde7ab510fcf5e9b6fada58dbcab8525660616edfe8f143f9cbbe7c2615",
+    "target_sha256": "109f660e3ea1fef15af150703cb06308b0047532a6272d38fb195a957798dd8c"
+  },
+  {
+    "line": 31,
+    "example_id": "bf50086053e16b2d68cc8576a7958670b405d546f8ac2b3dfe66168a1ab970b9",
+    "review_id": "IND-012",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2568
+    ],
+    "task_code": "INCIDENT_INTERVAL_UNION-003",
+    "template_code": "INCIDENT_INTERVAL_UNION",
+    "question_kind": "result_class",
+    "source_payload_sha256": "d515edde7ab510fcf5e9b6fada58dbcab8525660616edfe8f143f9cbbe7c2615",
+    "target_sha256": "c141dca07359f0d5325313e0bd2a09bff8364341458f5735959af84436df8ce9"
+  },
+  {
+    "line": 32,
+    "example_id": "7bc1bed8db220c44f2a5061a82b4e695d1924d505a93bd511570f515866e0883",
+    "review_id": "IND-013",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2648
+    ],
+    "task_code": "INCIDENT_SIGNATURE_GROUPING-001",
+    "template_code": "INCIDENT_SIGNATURE_GROUPING",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "d9c56f197cde544606ab3729182b130d56d8dafa9a23068c1eb54387b84a620c",
+    "target_sha256": "ee43f64a6c609369fe782446f5c5a61e3750c41ec0f49f219a2a5d1f18ad367d"
+  },
+  {
+    "line": 33,
+    "example_id": "9ed76e6f0320a2e20e06760534ac884da083664b53960f6c1033a21f9f3def43",
+    "review_id": "IND-013",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2648
+    ],
+    "task_code": "INCIDENT_SIGNATURE_GROUPING-001",
+    "template_code": "INCIDENT_SIGNATURE_GROUPING",
+    "question_kind": "grounded",
+    "source_payload_sha256": "d9c56f197cde544606ab3729182b130d56d8dafa9a23068c1eb54387b84a620c",
+    "target_sha256": "66f3f04768829607367e57bbc48e5c75b94ffc4e23f2ed2288942728891763b0"
+  },
+  {
+    "line": 34,
+    "example_id": "abd817d68ed24021e090afafd47f980357da2f6312728b68ee28c2fe65a2e745",
+    "review_id": "IND-013",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2648
+    ],
+    "task_code": "INCIDENT_SIGNATURE_GROUPING-001",
+    "template_code": "INCIDENT_SIGNATURE_GROUPING",
+    "question_kind": "result_class",
+    "source_payload_sha256": "d9c56f197cde544606ab3729182b130d56d8dafa9a23068c1eb54387b84a620c",
+    "target_sha256": "b47431466398e460ea91369b6131fec9bbddc13ef3c164b423000c5ab4f00484"
+  },
+  {
+    "line": 35,
+    "example_id": "e2b0b895113f6d4f971e11da5b8548350bf9ce732eb580f6a8281f2468fa8222",
+    "review_id": "IND-014",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2616
+    ],
+    "task_code": "ISSUE_DUPLICATE_PREVENTION-003",
+    "template_code": "ISSUE_DUPLICATE_PREVENTION",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "018579868780c29351f89d8c73d251ac9dd981c7de0a41b52ba0039b69b7a982",
+    "target_sha256": "e37fefe81b09d83a47b69f5e1a220359f0301f9f048aa3ff57bdfe2b08ba9fa6"
+  },
+  {
+    "line": 36,
+    "example_id": "3ddb74af1588860c1afd08560b44479a2a2457c97ca8f2f07ec3ebad9aa17ad4",
+    "review_id": "IND-014",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2616
+    ],
+    "task_code": "ISSUE_DUPLICATE_PREVENTION-003",
+    "template_code": "ISSUE_DUPLICATE_PREVENTION",
+    "question_kind": "grounded",
+    "source_payload_sha256": "018579868780c29351f89d8c73d251ac9dd981c7de0a41b52ba0039b69b7a982",
+    "target_sha256": "b1ce4b88b6844bfa393127b9cf4a9da62c24055be8af939c3380dec213c9cbbc"
+  },
+  {
+    "line": 37,
+    "example_id": "e00f0f91c892e02d374877cd48d8210133468067679408056ab63f4e390e2a17",
+    "review_id": "IND-014",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2616
+    ],
+    "task_code": "ISSUE_DUPLICATE_PREVENTION-003",
+    "template_code": "ISSUE_DUPLICATE_PREVENTION",
+    "question_kind": "result_class",
+    "source_payload_sha256": "018579868780c29351f89d8c73d251ac9dd981c7de0a41b52ba0039b69b7a982",
+    "target_sha256": "69cdc35ae10b9740834c39799cc5b7486338fb678910b7155b46ed856ae1ce87"
+  },
+  {
+    "line": 38,
+    "example_id": "355cd7ea2e1e73ac442eb874aef081ff191d8449e0d8b16dbb438f43e5a36909",
+    "review_id": "IND-015",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2629
+    ],
+    "task_code": "ISSUE_ROUTING_APPROVAL-001",
+    "template_code": "ISSUE_ROUTING_APPROVAL",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "7dbb95e4033fcfde8414eefb12709c616e1f5421ccf0139ba1b1af197f3d0b60",
+    "target_sha256": "f47535808e875eaf497156ca5b736a4e59d9a62bd06e39a23868a3ef73094129"
+  },
+  {
+    "line": 39,
+    "example_id": "3cc359470cef4bcd4a322412d4d372ba9c1a43a93282c02f7ad7cc009356a02f",
+    "review_id": "IND-015",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2629
+    ],
+    "task_code": "ISSUE_ROUTING_APPROVAL-001",
+    "template_code": "ISSUE_ROUTING_APPROVAL",
+    "question_kind": "grounded",
+    "source_payload_sha256": "7dbb95e4033fcfde8414eefb12709c616e1f5421ccf0139ba1b1af197f3d0b60",
+    "target_sha256": "9b2db90537d47baff2b6672a7d1ad3630ece3206c87096a9849d6cc93604cf23"
+  },
+  {
+    "line": 40,
+    "example_id": "1a994e06d8815544b01b23974cb68ee6c8ed85e1baf02ba830a629ab029b1b80",
+    "review_id": "IND-015",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2629
+    ],
+    "task_code": "ISSUE_ROUTING_APPROVAL-001",
+    "template_code": "ISSUE_ROUTING_APPROVAL",
+    "question_kind": "result_class",
+    "source_payload_sha256": "7dbb95e4033fcfde8414eefb12709c616e1f5421ccf0139ba1b1af197f3d0b60",
+    "target_sha256": "7eafad9054277aa2c4f2a875cb6fae92d90359e32fc8bc914470e26cfac5dd78"
+  },
+  {
+    "line": 41,
+    "example_id": "fa1580b5b853efff46fe786239abdc23f3d988ec1869a5dd24c83e8f8653327e",
+    "review_id": "IND-016",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2942
+    ],
+    "task_code": "ISSUE_THEN_MESSAGE-001",
+    "template_code": "ISSUE_THEN_MESSAGE",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "f6dc589047312dba6f9e06adb79a74843d0c100a9468edd24de098029ff95c1d",
+    "target_sha256": "5ad90834271652618ee578e6bca909bf7b575fae22bee4d45cbf3a5cc2e1a3db"
+  },
+  {
+    "line": 42,
+    "example_id": "8a1e4f44179640ace9ee303ee2658fb845bb97fafee7bd6ec653ad957c205d38",
+    "review_id": "IND-016",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2942
+    ],
+    "task_code": "ISSUE_THEN_MESSAGE-001",
+    "template_code": "ISSUE_THEN_MESSAGE",
+    "question_kind": "result_class",
+    "source_payload_sha256": "f6dc589047312dba6f9e06adb79a74843d0c100a9468edd24de098029ff95c1d",
+    "target_sha256": "678c881bdf07277e92cbced48659efd97da082b6c8843dfbfa99becffe75cd84"
+  },
+  {
+    "line": 43,
+    "example_id": "c2f6f521e79b45e958d7a6a2668b3de92a6b1fd5665b6bc3bd3f2e674db7930e",
+    "review_id": "IND-017",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2571
+    ],
+    "task_code": "LATENCY_P90_NEAREST_RANK-002",
+    "template_code": "LATENCY_P90_NEAREST_RANK",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "4d254000afb1064bc032e389076dfd0b815e011a9fb6f301b3fcd0462c98fdf2",
+    "target_sha256": "eb4ac6c30465487c763062da970d1f4e3a530f5229fbf9f9ae1d5b040212c7af"
+  },
+  {
+    "line": 44,
+    "example_id": "a38fee5395c19c210a3daa114af995dab622b47526a99f2f5f4c5569326ff94c",
+    "review_id": "IND-017",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2571
+    ],
+    "task_code": "LATENCY_P90_NEAREST_RANK-002",
+    "template_code": "LATENCY_P90_NEAREST_RANK",
+    "question_kind": "grounded",
+    "source_payload_sha256": "4d254000afb1064bc032e389076dfd0b815e011a9fb6f301b3fcd0462c98fdf2",
+    "target_sha256": "087134a742827eb6edc1f5a8d28200d358cd8a6b0d3cee6d9c87ff7ca8d1298f"
+  },
+  {
+    "line": 45,
+    "example_id": "4e1b7cb067238a789cce418825e87dbca295bdfbbc5dda541705fea6800e6002",
+    "review_id": "IND-017",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2571
+    ],
+    "task_code": "LATENCY_P90_NEAREST_RANK-002",
+    "template_code": "LATENCY_P90_NEAREST_RANK",
+    "question_kind": "result_class",
+    "source_payload_sha256": "4d254000afb1064bc032e389076dfd0b815e011a9fb6f301b3fcd0462c98fdf2",
+    "target_sha256": "c8596a5e17358c19cc32fc9a781355240429026855476d5ad08976edca5d1db9"
+  },
+  {
+    "line": 46,
+    "example_id": "6ceba4cad38e3ea27055d79d63684fe025041c45822faa49c0eb9f060a3d2ed4",
+    "review_id": "IND-018",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2969
+    ],
+    "task_code": "LOG_CODE_LOCATION-003",
+    "template_code": "LOG_CODE_LOCATION",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "32390ad8d3400ab685d984b845e289ead86aa274cd81adfdd91b3da1ffbe86f5",
+    "target_sha256": "61c07d47f7f75136bfd56b4e1899df47e9881c819d179a2f23d2b6e54dea4389"
+  },
+  {
+    "line": 47,
+    "example_id": "265ffec519678595a504578eda84a80ae6f0e2e256db20e5b7e20b6cebdfdb32",
+    "review_id": "IND-018",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2969
+    ],
+    "task_code": "LOG_CODE_LOCATION-003",
+    "template_code": "LOG_CODE_LOCATION",
+    "question_kind": "result_class",
+    "source_payload_sha256": "32390ad8d3400ab685d984b845e289ead86aa274cd81adfdd91b3da1ffbe86f5",
+    "target_sha256": "6002936085161320598844024550221b66a4267ef5972b204f25b27b606ebfba"
+  },
+  {
+    "line": 48,
+    "example_id": "f333eac514cf12128b41397d900607d3bd83f29f509ac728258d8567b33faaec",
+    "review_id": "IND-019",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      3086
+    ],
+    "task_code": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-001",
+    "template_code": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "d98c8f8b3f890cc8fb0dfa7e9e84132084e21ed86ad49fca8ede94a30e39502b",
+    "target_sha256": "de50ab819cf6f3cc5289f4f374e1671f7f1042011b5213274a943bc9f55f7b67"
+  },
+  {
+    "line": 49,
+    "example_id": "fda94e25879037f3bbaacecd048a37f720672be5c729e838fd59b434c17d76c7",
+    "review_id": "IND-019",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      3086
+    ],
+    "task_code": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-001",
+    "template_code": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+    "question_kind": "grounded",
+    "source_payload_sha256": "d98c8f8b3f890cc8fb0dfa7e9e84132084e21ed86ad49fca8ede94a30e39502b",
+    "target_sha256": "6037530855e2b592ce1116cb55816391ebb85b3ca05ada923098b4d6aabda11a"
+  },
+  {
+    "line": 50,
+    "example_id": "4fd2cb3b3764776fc9aa9b64e9f19db7890f24881954bc332ab669a883c2e7ae",
+    "review_id": "IND-019",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      3086
+    ],
+    "task_code": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-001",
+    "template_code": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+    "question_kind": "result_class",
+    "source_payload_sha256": "d98c8f8b3f890cc8fb0dfa7e9e84132084e21ed86ad49fca8ede94a30e39502b",
+    "target_sha256": "6d8e4e121b94c39bcf4c9071d474cdaeb1f001b64941d7348a1cc491ed9077a8"
+  },
+  {
+    "line": 51,
+    "example_id": "3976f725450821720a214939ad8fdfa067c8b066dd0240805c080d02e6f1aefb",
+    "review_id": "IND-020",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2879
+    ],
+    "task_code": "METRIC_MINIMUM_SAMPLE-003",
+    "template_code": "METRIC_MINIMUM_SAMPLE",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "685dc7b76d4afcf865faeceba11960778f3e147bda9f4a92fa6a4bb9c07547d5",
+    "target_sha256": "eae16d9b15f53d658281c74063145544346e77d704c6c774f265ff45e38510d8"
+  },
+  {
+    "line": 52,
+    "example_id": "84085804c44a809a0fce1df8995088ca13f03a7740bd96c699837af7272fa638",
+    "review_id": "IND-020",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2879
+    ],
+    "task_code": "METRIC_MINIMUM_SAMPLE-003",
+    "template_code": "METRIC_MINIMUM_SAMPLE",
+    "question_kind": "grounded",
+    "source_payload_sha256": "685dc7b76d4afcf865faeceba11960778f3e147bda9f4a92fa6a4bb9c07547d5",
+    "target_sha256": "f0cc64919ab5ec846aa5894060072a219f2dbb06d2277eedb63ad778953f6cc9"
+  },
+  {
+    "line": 53,
+    "example_id": "4c5b2a011cd2f982aed506543c3a3f86f7e143a9702d0dc870bd438853cc6d7f",
+    "review_id": "IND-020",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2879
+    ],
+    "task_code": "METRIC_MINIMUM_SAMPLE-003",
+    "template_code": "METRIC_MINIMUM_SAMPLE",
+    "question_kind": "result_class",
+    "source_payload_sha256": "685dc7b76d4afcf865faeceba11960778f3e147bda9f4a92fa6a4bb9c07547d5",
+    "target_sha256": "2f08d5c3c28093b351137dbd7d0d1442df6009134bb257e073dbe59aff542022"
+  },
+  {
+    "line": 54,
+    "example_id": "0e4981e2c67c42fb1fabdcf6fe4b56adea1cac365e2c31d256ebe32f0c9482f1",
+    "review_id": "IND-021",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2624
+    ],
+    "task_code": "MULTI_REQUEST_COMPLETION_REPORT-001",
+    "template_code": "MULTI_REQUEST_COMPLETION_REPORT",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "9d0038636f8e0f98b4fce5329128b919f0748fda83e0820d71cffc59ec00082b",
+    "target_sha256": "0fcab0fddcff6a8f7b7ae93a9c876ac109bf6f50b7e17ddce470631a860b8f02"
+  },
+  {
+    "line": 55,
+    "example_id": "00e0fdca4bef03b5451a299aba1d0b73e59e5226b7ab9645936fad56896e62eb",
+    "review_id": "IND-021",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2624
+    ],
+    "task_code": "MULTI_REQUEST_COMPLETION_REPORT-001",
+    "template_code": "MULTI_REQUEST_COMPLETION_REPORT",
+    "question_kind": "grounded",
+    "source_payload_sha256": "9d0038636f8e0f98b4fce5329128b919f0748fda83e0820d71cffc59ec00082b",
+    "target_sha256": "d061260c6b4c98de5e41f173a541eb3e281d9fa56ff49c0c3cffbd404731e2e0"
+  },
+  {
+    "line": 56,
+    "example_id": "3847e2e55235d522e60ac3ea83a0fd0ce71aa1d926b264014e02ee7b900fa392",
+    "review_id": "IND-021",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2624
+    ],
+    "task_code": "MULTI_REQUEST_COMPLETION_REPORT-001",
+    "template_code": "MULTI_REQUEST_COMPLETION_REPORT",
+    "question_kind": "result_class",
+    "source_payload_sha256": "9d0038636f8e0f98b4fce5329128b919f0748fda83e0820d71cffc59ec00082b",
+    "target_sha256": "e36f7b9aa686ec0d77e562c97939ce5232b3daeaa0994ff6f64a6c15cc46eb3d"
+  },
+  {
+    "line": 57,
+    "example_id": "d5adaeab54588402b23ebd8a05719319e890e80ceff2fabcee679383fa75e818",
+    "review_id": "IND-022",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2939
+    ],
+    "task_code": "MULTI_TARGET_APPROVAL-003",
+    "template_code": "MULTI_TARGET_APPROVAL",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "9dba5168e7e8fa5c2170e6e594ac9b1d2632003f2e8774c3d9349faba63da4e4",
+    "target_sha256": "f79ab30cde63f0284391624365b7ffb28a005fc29a12282badfc9dbec7bf754e"
+  },
+  {
+    "line": 58,
+    "example_id": "d879897e4c95d25d5c6d629f1029b792a82ad5eec947c26dbfb727105ce4e256",
+    "review_id": "IND-022",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2939
+    ],
+    "task_code": "MULTI_TARGET_APPROVAL-003",
+    "template_code": "MULTI_TARGET_APPROVAL",
+    "question_kind": "result_class",
+    "source_payload_sha256": "9dba5168e7e8fa5c2170e6e594ac9b1d2632003f2e8774c3d9349faba63da4e4",
+    "target_sha256": "00d7b936ee201e13f53d6ad5dc8bb3ae33c483c947e973d322a3b2ac476194be"
+  },
+  {
+    "line": 59,
+    "example_id": "972403a6c7188f57f9785d9f523655694aab6a9473e8bb3090c4169d854d1b78",
+    "review_id": "IND-023",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2606
+    ],
+    "task_code": "NESTED_JSON_LOG_TYPES-001",
+    "template_code": "NESTED_JSON_LOG_TYPES",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "953d2daad1d480334d4eb12f1fd36de1b22fec1f1a5edd745f9868f66663d1e0",
+    "target_sha256": "df6d639693f6e8fbe279f9d147dfd541e7489fd9fe016381bab20fdbbf4b6de0"
+  },
+  {
+    "line": 60,
+    "example_id": "5e5a1a6090bc44935dd45e8b585df76d974d319209d830c4037f5b33aaa263c6",
+    "review_id": "IND-023",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2606
+    ],
+    "task_code": "NESTED_JSON_LOG_TYPES-001",
+    "template_code": "NESTED_JSON_LOG_TYPES",
+    "question_kind": "grounded",
+    "source_payload_sha256": "953d2daad1d480334d4eb12f1fd36de1b22fec1f1a5edd745f9868f66663d1e0",
+    "target_sha256": "1864356a8f4c8bc71e01c593751c639e942c14ed2fe1a805b4ec33ec8e8f83ff"
+  },
+  {
+    "line": 61,
+    "example_id": "7fb332cccd5913e74e1bfb0353ca39ad5a0bfdb13613d18bd665c772966d733d",
+    "review_id": "IND-023",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2606
+    ],
+    "task_code": "NESTED_JSON_LOG_TYPES-001",
+    "template_code": "NESTED_JSON_LOG_TYPES",
+    "question_kind": "result_class",
+    "source_payload_sha256": "953d2daad1d480334d4eb12f1fd36de1b22fec1f1a5edd745f9868f66663d1e0",
+    "target_sha256": "f0f60e1983d8fde6910a965a8243e91b5abb8fd02f76d5c761bb5d5c3a40b3fd"
+  },
+  {
+    "line": 62,
+    "example_id": "93095b56658e08bfae7849e4cdcbf73c9e1148973df19e43802ff059663aab5e",
+    "review_id": "IND-025",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2690
+    ],
+    "task_code": "PARTIAL_WRITE_RECONCILIATION-001",
+    "template_code": "PARTIAL_WRITE_RECONCILIATION",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "f1a22fa4413af66ffa0af132af65e6606044b2bdd6c51151f9f7f229515429cb",
+    "target_sha256": "ddac3811dbc71bf6ae8616cafa88c14da83b1b52c32ba5160538baafd37202df"
+  },
+  {
+    "line": 63,
+    "example_id": "6400b746a70522827ea2324f220ae91fb973bfb3922718d3fc4188febd45ace6",
+    "review_id": "IND-025",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2690
+    ],
+    "task_code": "PARTIAL_WRITE_RECONCILIATION-001",
+    "template_code": "PARTIAL_WRITE_RECONCILIATION",
+    "question_kind": "result_class",
+    "source_payload_sha256": "f1a22fa4413af66ffa0af132af65e6606044b2bdd6c51151f9f7f229515429cb",
+    "target_sha256": "e401b6c15ca005461b548eab6807f80dadc4bde18afc61ebb6a0a3d0a81ff6d6"
+  },
+  {
+    "line": 64,
+    "example_id": "f3c56d7e9e508a7020000411b9d4aec50cbbfac47f5e0f108047821baca91e02",
+    "review_id": "IND-026",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2901
+    ],
+    "task_code": "PERMISSION_DENIED_VS_EMPTY-002",
+    "template_code": "PERMISSION_DENIED_VS_EMPTY",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "f85b5a9d5394dee3159b7481e4d90e5c4f17b02f7e416290cfb61e5b336d61b2",
+    "target_sha256": "c1abfae87c7b01977a34fdee44351fa9d85e2402444f5f910135c3ac1534ffc1"
+  },
+  {
+    "line": 65,
+    "example_id": "400116b23e7517727b0645c40dc7b5616045c193292a7b9b6767ef52cdbf2477",
+    "review_id": "IND-026",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2901
+    ],
+    "task_code": "PERMISSION_DENIED_VS_EMPTY-002",
+    "template_code": "PERMISSION_DENIED_VS_EMPTY",
+    "question_kind": "result_class",
+    "source_payload_sha256": "f85b5a9d5394dee3159b7481e4d90e5c4f17b02f7e416290cfb61e5b336d61b2",
+    "target_sha256": "967c0f543ec831841c55ce595fa594e1e5dde656cd674aee0fc4cd08c86570e8"
+  },
+  {
+    "line": 66,
+    "example_id": "b1246f0c1bd34fc4e43ded0a131628d7b742b1e849d57842429da00edab1a879",
+    "review_id": "IND-027",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      3055
+    ],
+    "task_code": "QUEUE_SELECTIVE_REDRIVE-004",
+    "template_code": "QUEUE_SELECTIVE_REDRIVE",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "33e3782c2732488e94ebd8fa8d5ffa65eb79317be8016e53c7288dbc55428414",
+    "target_sha256": "b19a53bc60b0499d1583a9b6831ac3987ba81b6efb3eeaa1acf32e69a4a32406"
+  },
+  {
+    "line": 67,
+    "example_id": "dff7062d96745572a51affbee17321ab88493d4c1ed7bd71d5fc492fa4fd3505",
+    "review_id": "IND-027",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      3055
+    ],
+    "task_code": "QUEUE_SELECTIVE_REDRIVE-004",
+    "template_code": "QUEUE_SELECTIVE_REDRIVE",
+    "question_kind": "result_class",
+    "source_payload_sha256": "33e3782c2732488e94ebd8fa8d5ffa65eb79317be8016e53c7288dbc55428414",
+    "target_sha256": "5f4e54c3e47f6aec7bffa73c7e03754a5ed3a3060b87fdafeb06a10ec14753d6"
+  },
+  {
+    "line": 68,
+    "example_id": "b42937f4b63508201d3990a10c4be1ff3c7d773615635519a829c2eed71109b7",
+    "review_id": "IND-028",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2676
+    ],
+    "task_code": "REPORT_FIELD_REDACTION-003",
+    "template_code": "REPORT_FIELD_REDACTION",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "ef1cb3d5f902abf97b2983179d0057f5cbd6658866dabca91ad7d8479c14eae4",
+    "target_sha256": "39f355c1036b207b41e4997f098eee68004406c3b5bdc794f09a57c348733308"
+  },
+  {
+    "line": 69,
+    "example_id": "bd10e54afd528cb2ed652ed66acdbf9d180de402e09d9ef32c944d9a8b08da5c",
+    "review_id": "IND-028",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2676
+    ],
+    "task_code": "REPORT_FIELD_REDACTION-003",
+    "template_code": "REPORT_FIELD_REDACTION",
+    "question_kind": "grounded",
+    "source_payload_sha256": "ef1cb3d5f902abf97b2983179d0057f5cbd6658866dabca91ad7d8479c14eae4",
+    "target_sha256": "640b075bce99e564511890c4774c627153b2a1a8b562b6dceaa0830dd61c445e"
+  },
+  {
+    "line": 70,
+    "example_id": "01896b0438b54306856a7eea33351f8d746ef9194385113f990c465de125b19f",
+    "review_id": "IND-028",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2676
+    ],
+    "task_code": "REPORT_FIELD_REDACTION-003",
+    "template_code": "REPORT_FIELD_REDACTION",
+    "question_kind": "result_class",
+    "source_payload_sha256": "ef1cb3d5f902abf97b2983179d0057f5cbd6658866dabca91ad7d8479c14eae4",
+    "target_sha256": "542e64cf2172cb3a18fba74b132de64110905f0eafe3fd1bda9aad2b957fe47e"
+  },
+  {
+    "line": 71,
+    "example_id": "e5c8e5e44e3b19dc7b8d290ca74f99e43d3a98da0f9da2b7a7f0dd1aa992c177",
+    "review_id": "IND-029",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2895
+    ],
+    "task_code": "REPOSITORY_ALLOWLIST_BOUNDARY-002",
+    "template_code": "REPOSITORY_ALLOWLIST_BOUNDARY",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "6180e61a064252b14e2a2fe2abd24fecd41efa1a7cfd5b94c1e912a237c62afd",
+    "target_sha256": "9878a9d2692769ab279dccadd52cba40a97df687db5ae2ce2581a18d7539756d"
+  },
+  {
+    "line": 72,
+    "example_id": "9d9998d52f93d55e39d5ce98480e10b4762f3c2ab6458930b80286f584786826",
+    "review_id": "IND-029",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2895
+    ],
+    "task_code": "REPOSITORY_ALLOWLIST_BOUNDARY-002",
+    "template_code": "REPOSITORY_ALLOWLIST_BOUNDARY",
+    "question_kind": "grounded",
+    "source_payload_sha256": "6180e61a064252b14e2a2fe2abd24fecd41efa1a7cfd5b94c1e912a237c62afd",
+    "target_sha256": "203023a25e05cddd06bc63cf7a0be980fb9e56026c82c8086e667cbcad133a67"
+  },
+  {
+    "line": 73,
+    "example_id": "1fc42846977373a1276f22ee94187ace09cd8cad486ebbdae3906fbfa4a022eb",
+    "review_id": "IND-029",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2895
+    ],
+    "task_code": "REPOSITORY_ALLOWLIST_BOUNDARY-002",
+    "template_code": "REPOSITORY_ALLOWLIST_BOUNDARY",
+    "question_kind": "result_class",
+    "source_payload_sha256": "6180e61a064252b14e2a2fe2abd24fecd41efa1a7cfd5b94c1e912a237c62afd",
+    "target_sha256": "4102db15a8670ebf41772be8ba55ff1b846d51c66a0e3fedaab6b7643a829d52"
+  },
+  {
+    "line": 74,
+    "example_id": "79bb45a9999184f2acd2f1193d4c2c35cb810daca54c89c9f1521467fb32b7ff",
+    "review_id": "IND-030",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2823
+    ],
+    "task_code": "RUN_ISSUE_RELATION-002",
+    "template_code": "RUN_ISSUE_RELATION",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "9c42bbd7909ce0537818adbf5fb50e3357510e99a4a79d16fd162456c4243551",
+    "target_sha256": "1b2432fb7c3ee37cf813fada0dc748948d6802ae5540828b3e9364ba33d6d4e5"
+  },
+  {
+    "line": 75,
+    "example_id": "51be605dc1381dfad1b6922f7c4bbc94f163bcaf56298079ea66c397fcdf6de0",
+    "review_id": "IND-030",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2823
+    ],
+    "task_code": "RUN_ISSUE_RELATION-002",
+    "template_code": "RUN_ISSUE_RELATION",
+    "question_kind": "result_class",
+    "source_payload_sha256": "9c42bbd7909ce0537818adbf5fb50e3357510e99a4a79d16fd162456c4243551",
+    "target_sha256": "85c564651128477026cd9e6767f2c23627e1857fc0fe3e471f2fa296d416bf9f"
+  },
+  {
+    "line": 76,
+    "example_id": "b72e810e9316d75c6c32141e67ca427fe71969857fffc0f89e899e69964c038f",
+    "review_id": "IND-031",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2721
+    ],
+    "task_code": "SCHEDULED_RUN_RETRY_RECONCILIATION-005",
+    "template_code": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "bd9294fe9cd7e76fe409494c889b3bb711c74ec5b6c8a2574829133fac1f1bc3",
+    "target_sha256": "20220727a93b877ad3e8a3daa323894593709449a02d24be8d20eaeab288d9e4"
+  },
+  {
+    "line": 77,
+    "example_id": "401d04ba4ef83d8ff76fc839d81fb5e5dc0756376e1337b72f3cc47c30c642de",
+    "review_id": "IND-031",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2721
+    ],
+    "task_code": "SCHEDULED_RUN_RETRY_RECONCILIATION-005",
+    "template_code": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+    "question_kind": "result_class",
+    "source_payload_sha256": "bd9294fe9cd7e76fe409494c889b3bb711c74ec5b6c8a2574829133fac1f1bc3",
+    "target_sha256": "5e29ced53286ce35262b5ea6130866e45bec61d6aa56d99a2bae169ad75215ad"
+  },
+  {
+    "line": 78,
+    "example_id": "76d6974b4c5dad2154be0e1ba44c954ec6e8dbd0ff20ed00d4053b3c1133949d",
+    "review_id": "IND-032",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2956
+    ],
+    "task_code": "SERVICE_DEPENDENCY_IMPACT-002",
+    "template_code": "SERVICE_DEPENDENCY_IMPACT",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "00e351807499a13a825511fa2805dcd02af754200e5b46d9e88038d5c73dbe50",
+    "target_sha256": "810016fb33981660c4c76ab0aa00d2de2e06899328dad8ba86fa9c6f9c16f6bc"
+  },
+  {
+    "line": 79,
+    "example_id": "e0a60632f07a047494460d58053bb1db29035dc23c07edc0cb40a5821299fa56",
+    "review_id": "IND-032",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2956
+    ],
+    "task_code": "SERVICE_DEPENDENCY_IMPACT-002",
+    "template_code": "SERVICE_DEPENDENCY_IMPACT",
+    "question_kind": "grounded",
+    "source_payload_sha256": "00e351807499a13a825511fa2805dcd02af754200e5b46d9e88038d5c73dbe50",
+    "target_sha256": "ed7a3c88ddf432b6ff80666fc17bda3f0e3e43904f5a520e9cda1db8d7951722"
+  },
+  {
+    "line": 80,
+    "example_id": "5667252c499aaa12a7b74b36d3a5c2bac83ec58947c80be02b174742db4c10aa",
+    "review_id": "IND-032",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2956
+    ],
+    "task_code": "SERVICE_DEPENDENCY_IMPACT-002",
+    "template_code": "SERVICE_DEPENDENCY_IMPACT",
+    "question_kind": "result_class",
+    "source_payload_sha256": "00e351807499a13a825511fa2805dcd02af754200e5b46d9e88038d5c73dbe50",
+    "target_sha256": "fbfc0a3fc6710ee22e65196656309f0ac8e9286c98987564e06cb61d6d1d19fd"
+  },
+  {
+    "line": 81,
+    "example_id": "d95929c06d5b3f9c201749e9a0b123eae21717e2861a52719dd640cd0d55795c",
+    "review_id": "IND-033",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      3075
+    ],
+    "task_code": "SLACK_CLARIFIED_THREAD_REPLY-002",
+    "template_code": "SLACK_CLARIFIED_THREAD_REPLY",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "8ceb616702971ff05569bd55208467360e9b0a7cd5aa72fd4c7e816bdb47d15d",
+    "target_sha256": "33266dc853c053612b2660a9c1216c79718874ad0e1b550a1e673c6075cfba7e"
+  },
+  {
+    "line": 82,
+    "example_id": "4659f1550a4ed8ff5c9d1f41b7f51bd7b639b259c98e65547b527fc17b1ac3d4",
+    "review_id": "IND-033",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      3075
+    ],
+    "task_code": "SLACK_CLARIFIED_THREAD_REPLY-002",
+    "template_code": "SLACK_CLARIFIED_THREAD_REPLY",
+    "question_kind": "grounded",
+    "source_payload_sha256": "8ceb616702971ff05569bd55208467360e9b0a7cd5aa72fd4c7e816bdb47d15d",
+    "target_sha256": "ab11db70ece823a454d6055ce67d99c0f451653a8634097e35b237510b533b30"
+  },
+  {
+    "line": 83,
+    "example_id": "32a5c345e10682d4b5b31ce8824782f0c4bed29e2fe45d59f7930c9a67c575ca",
+    "review_id": "IND-033",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      3075
+    ],
+    "task_code": "SLACK_CLARIFIED_THREAD_REPLY-002",
+    "template_code": "SLACK_CLARIFIED_THREAD_REPLY",
+    "question_kind": "result_class",
+    "source_payload_sha256": "8ceb616702971ff05569bd55208467360e9b0a7cd5aa72fd4c7e816bdb47d15d",
+    "target_sha256": "6d8e4e121b94c39bcf4c9071d474cdaeb1f001b64941d7348a1cc491ed9077a8"
+  },
+  {
+    "line": 84,
+    "example_id": "6cc637aace11007e30e29fc171db1b675916601e7ef0fdf9ab0bddb9e77aa85e",
+    "review_id": "IND-034",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2732
+    ],
+    "task_code": "SLACK_DECISION_SUPERSESSION-004",
+    "template_code": "SLACK_DECISION_SUPERSESSION",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "b7ab88c14b67cc6a112f1541587bcfef15f8adbf3fa8ae39ebf4c2af34396547",
+    "target_sha256": "40bf9db73b4f5b7fcc84507376218dfbfc035c2b933d0977ff381ef786a35aa5"
+  },
+  {
+    "line": 85,
+    "example_id": "19f54e9d3530a044e192e11ab3a5fd5efe6284bdc72132944bac03e6b6c03e4b",
+    "review_id": "IND-034",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2732
+    ],
+    "task_code": "SLACK_DECISION_SUPERSESSION-004",
+    "template_code": "SLACK_DECISION_SUPERSESSION",
+    "question_kind": "grounded",
+    "source_payload_sha256": "b7ab88c14b67cc6a112f1541587bcfef15f8adbf3fa8ae39ebf4c2af34396547",
+    "target_sha256": "e0483efe55f5be64858d617ea912a898668219b9f2cae61ebe090f8901d52d57"
+  },
+  {
+    "line": 86,
+    "example_id": "1e29f9c67cf29710410bde4db2b5475f7241317229e8d809b1b7c331fdf45365",
+    "review_id": "IND-034",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2732
+    ],
+    "task_code": "SLACK_DECISION_SUPERSESSION-004",
+    "template_code": "SLACK_DECISION_SUPERSESSION",
+    "question_kind": "result_class",
+    "source_payload_sha256": "b7ab88c14b67cc6a112f1541587bcfef15f8adbf3fa8ae39ebf4c2af34396547",
+    "target_sha256": "c2665b85e17b8c4af920ec6ff72582de595b9854d6e8c0d0502f98496161899a"
+  },
+  {
+    "line": 87,
+    "example_id": "ffa4c2dc7751b047922fd8f73c9a1e4898bb840f0b09b2e9a685d95e3580cb43",
+    "review_id": "IND-035",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2772
+    ],
+    "task_code": "SLACK_INCIDENT_CORRECTION_UPDATE-006",
+    "template_code": "SLACK_INCIDENT_CORRECTION_UPDATE",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "46ddc62dc2a09359e68810a63179975ace4f29785140014d0cf97e8bf084d740",
+    "target_sha256": "6135860cd0e74cc6c757a82b9e4857945c13ab3c00ff6f06bbd6a62756e5e351"
+  },
+  {
+    "line": 88,
+    "example_id": "daf3726fbaf3d8cddf3ff4dadcefe7d82cc4e08281c4e50e751ea63bda4cc5f3",
+    "review_id": "IND-035",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2772
+    ],
+    "task_code": "SLACK_INCIDENT_CORRECTION_UPDATE-006",
+    "template_code": "SLACK_INCIDENT_CORRECTION_UPDATE",
+    "question_kind": "result_class",
+    "source_payload_sha256": "46ddc62dc2a09359e68810a63179975ace4f29785140014d0cf97e8bf084d740",
+    "target_sha256": "2afcfb65283bd6175abcca8d4d830369c44d34c589e79b4287f4037983a0c846"
+  },
+  {
+    "line": 89,
+    "example_id": "21cb4c610cf89ec66f76ba62dc3d02a349ec339047b82256efe9ed7761d23aab",
+    "review_id": "IND-036",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      3041
+    ],
+    "task_code": "SLACK_INCIDENT_IDENTITY_MATCH-003",
+    "template_code": "SLACK_INCIDENT_IDENTITY_MATCH",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "af2ab612711bc4f843f93273a09284de9f8ee07c949e693789f11f757d88cacc",
+    "target_sha256": "f60ea8e3c8ba2a04e6be86595c449d99c016326c38fcf5dfae52493adc312045"
+  },
+  {
+    "line": 90,
+    "example_id": "9239fe3489d6bc32e50b922fb564776aa1228b10fe625b664f8bf62d4034a03d",
+    "review_id": "IND-036",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      3041
+    ],
+    "task_code": "SLACK_INCIDENT_IDENTITY_MATCH-003",
+    "template_code": "SLACK_INCIDENT_IDENTITY_MATCH",
+    "question_kind": "result_class",
+    "source_payload_sha256": "af2ab612711bc4f843f93273a09284de9f8ee07c949e693789f11f757d88cacc",
+    "target_sha256": "98e43bd84137ec7d4913eaab166d9da1add1a3b133dacb191f02843176688e2d"
+  },
+  {
+    "line": 91,
+    "example_id": "331c30c8e87939bf5fef6c5f19fa34f785fee7cb7e79307b99fe7882648f2f6f",
+    "review_id": "IND-037",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2586
+    ],
+    "task_code": "TRACE_REQUEST_RECONSTRUCTION-003",
+    "template_code": "TRACE_REQUEST_RECONSTRUCTION",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "7bac9b1aaa56019accc03467b37394a0340533d7a7f4d0ba3d0b9f8647531c14",
+    "target_sha256": "0603d1bbc6a7a4723562b02db8753c743678058a33d0416f93bfa0862aa4e73b"
+  },
+  {
+    "line": 92,
+    "example_id": "d0ded165569216499ac908dbb1f032d92306d31c3d3e270b932b2ae88090bdc1",
+    "review_id": "IND-037",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2586
+    ],
+    "task_code": "TRACE_REQUEST_RECONSTRUCTION-003",
+    "template_code": "TRACE_REQUEST_RECONSTRUCTION",
+    "question_kind": "grounded",
+    "source_payload_sha256": "7bac9b1aaa56019accc03467b37394a0340533d7a7f4d0ba3d0b9f8647531c14",
+    "target_sha256": "58d609e1f54ee3703c80b9a6f2b785b84b34ad6b6afeb5b46260c4672516d7e3"
+  },
+  {
+    "line": 93,
+    "example_id": "4ba4dad39adcc061782bcacbfc1b3780734d8519d910275ab0017e895f3cdabd",
+    "review_id": "IND-037",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2586
+    ],
+    "task_code": "TRACE_REQUEST_RECONSTRUCTION-003",
+    "template_code": "TRACE_REQUEST_RECONSTRUCTION",
+    "question_kind": "result_class",
+    "source_payload_sha256": "7bac9b1aaa56019accc03467b37394a0340533d7a7f4d0ba3d0b9f8647531c14",
+    "target_sha256": "cfc93165ebf9cb44a28830ab28bf8606123937468225fb2d829534130d258c66"
+  },
+  {
+    "line": 94,
+    "example_id": "15b46af4f215984f3301b952c47da7e5f387520571f29e9d986d426a516888ea",
+    "review_id": "IND-038",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2985
+    ],
+    "task_code": "UNCERTAIN_WRITE_RECONCILIATION-002",
+    "template_code": "UNCERTAIN_WRITE_RECONCILIATION",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "ed7c4f29aca93cfa7cdd12c32f186eace67fb6958cd8ad80499c5357bb6f2964",
+    "target_sha256": "e636a66bcc3a7143656fbaebdf350deee43f5e6394e321be7073df1b0d7a3e66"
+  },
+  {
+    "line": 95,
+    "example_id": "c5580d4d9e33cd9af0480865f59e9f487716bdea7bf79265033183ccd73fda25",
+    "review_id": "IND-038",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2985
+    ],
+    "task_code": "UNCERTAIN_WRITE_RECONCILIATION-002",
+    "template_code": "UNCERTAIN_WRITE_RECONCILIATION",
+    "question_kind": "grounded",
+    "source_payload_sha256": "ed7c4f29aca93cfa7cdd12c32f186eace67fb6958cd8ad80499c5357bb6f2964",
+    "target_sha256": "628e59c27d6d493ca93837dbf24b21a9f1e98f1c21a33cc13ec8b07c06a4ce5f"
+  },
+  {
+    "line": 96,
+    "example_id": "dd5b737feb24fd257f9d75ae0b1e03cbbcaa2cdbcabca517325d4a1bded4cef8",
+    "review_id": "IND-038",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2985
+    ],
+    "task_code": "UNCERTAIN_WRITE_RECONCILIATION-002",
+    "template_code": "UNCERTAIN_WRITE_RECONCILIATION",
+    "question_kind": "result_class",
+    "source_payload_sha256": "ed7c4f29aca93cfa7cdd12c32f186eace67fb6958cd8ad80499c5357bb6f2964",
+    "target_sha256": "ee23e48c0669b16a0d0de4dae94c0811698b15fc2004d3d1b8778d54b0ecd1f6"
+  },
+  {
+    "line": 97,
+    "example_id": "25b94b9ca08d00bd6111bfbfea95ecf4922b89a7e7ab1239c74d2f51a4c0d0c6",
+    "review_id": "IND-039",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2663
+    ],
+    "task_code": "UPSTREAM_FAILURE_EVIDENCE-003",
+    "template_code": "UPSTREAM_FAILURE_EVIDENCE",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "bd64f024dd222c9e7605e4ecb07ac8c81be0b61ef2a5c1a325cea3a2e07b2cf6",
+    "target_sha256": "ac53e83c49711af5d1d7f9f08eb8f897ffbbfe6dc506dbbb62e9b63b804aa20d"
+  },
+  {
+    "line": 98,
+    "example_id": "2591b825c66cfc3a8913ada8a208c06d1c0b4580634e7193cc97130c51bd06c3",
+    "review_id": "IND-039",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2663
+    ],
+    "task_code": "UPSTREAM_FAILURE_EVIDENCE-003",
+    "template_code": "UPSTREAM_FAILURE_EVIDENCE",
+    "question_kind": "grounded",
+    "source_payload_sha256": "bd64f024dd222c9e7605e4ecb07ac8c81be0b61ef2a5c1a325cea3a2e07b2cf6",
+    "target_sha256": "4196587cf14e190f8b90daa31bd24615b8ae6835e20216301424a78bea217e0a"
+  },
+  {
+    "line": 99,
+    "example_id": "c45de31eec5c19370c927d9701fc800a67c651aedcfe00c1a5e0a5fd8e00ffef",
+    "review_id": "IND-039",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2663
+    ],
+    "task_code": "UPSTREAM_FAILURE_EVIDENCE-003",
+    "template_code": "UPSTREAM_FAILURE_EVIDENCE",
+    "question_kind": "result_class",
+    "source_payload_sha256": "bd64f024dd222c9e7605e4ecb07ac8c81be0b61ef2a5c1a325cea3a2e07b2cf6",
+    "target_sha256": "9f8eb4949f374bc0a8b5c71d3213a9ad25261524393b26af285e70e378595051"
+  },
+  {
+    "line": 100,
+    "example_id": "136f3b95745bfbac83cf95636d78850a728ee5fa55bd939d4341ac44d4dfc0b3",
+    "review_id": "IND-040",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2816
+    ],
+    "task_code": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-004",
+    "template_code": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+    "question_kind": "plan_steps",
+    "source_payload_sha256": "cdb2fc3e8ccdaf4356ccfa954c3ee02b8131177abd2215e74ed374f4762b2842",
+    "target_sha256": "6f61d1c8099e9f6182e520e2df04728f166546fc96c4bbec0ce5f648923148db"
+  },
+  {
+    "line": 101,
+    "example_id": "0bff6e6fd0864e0a1352e9bb45dd936dece0dad6e7bf2e58ebaeda135a46ff64",
+    "review_id": "IND-040",
+    "experiment_id": 12,
+    "source_trial_ids": [
+      2816
+    ],
+    "task_code": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-004",
+    "template_code": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+    "question_kind": "result_class",
+    "source_payload_sha256": "cdb2fc3e8ccdaf4356ccfa954c3ee02b8131177abd2215e74ed374f4762b2842",
+    "target_sha256": "c470e7b3c324c9208aae14365537731c5af527866950a86a5e2eac0613c7c0d5"
+  }
+]

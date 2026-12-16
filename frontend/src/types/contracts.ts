@@ -3850,6 +3850,10 @@ export interface Runtime {
    */
   max_output_tokens?: number;
   /**
+   * 선택, 기본 false. 잘못된 호출에 공개 도구 이름/인자 스키마를 피드백한다. 호출 거절·권한·채점은 그대로 유지.
+   */
+  clarify_invalid_calls?: boolean;
+  /**
    * true 면 최종 답을 엔진 내장 도구 submit_answer 의 answer(객체)로 받음. 칸 없음 = false (예전 실험 그대로, 글로 끝난 답)
    */
   answer_tool?: boolean;

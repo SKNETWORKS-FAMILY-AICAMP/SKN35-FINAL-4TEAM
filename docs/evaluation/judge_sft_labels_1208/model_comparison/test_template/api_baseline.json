@@ -1,0 +1,415 @@
+{
+  "run": "api_baseline",
+  "dataset_manifest_sha256": "2340b9fa24a34ae4406d7e378c5b67442f543765598db9f1ec6aa679d488c27d",
+  "input_contract_sha256": "946168fefcd8fdfa423d2e0f1ec2b6d210c2754cbec9fe4085eec001e70e3159",
+  "split": "test",
+  "models": {
+    "plan_steps": {
+      "model_id": null,
+      "revision": null
+    },
+    "grounded": {
+      "model_id": null,
+      "revision": null
+    },
+    "result_class": {
+      "model_id": null,
+      "revision": null
+    }
+  },
+  "adapter_sha256": null,
+  "cost_basis": null,
+  "environment": null,
+  "generation": {
+    "temperature": 0,
+    "seed": 42,
+    "max_output_tokens": 1200,
+    "votes": 1
+  },
+  "records": [
+    {
+      "example_id": "1637736f2d38f80ad9cc3e8b04cc1aa84a3db1ffa1d6230d2fbf14feb4f9a872",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "35d844ab5d42a7a3fcfe439432473fec730fbbc58c90bb8a3d924cd7911a4d01",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "eb2c048c967f7475f5529497f1f64dcac6bc1d40bca65eecfd5bce7bad4a2242",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "898216199eda0f2d6a1e7128097ede38df424ee3271a7c289b8b965f62ebe4bf",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "3c54c67d1732a2787e9663bdac94b556a0313021bb8f9018122b313073935586",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "a8a52aa4f66bf14373d8b1698538c587b8256420dcbeb8cd0a8d925a281d8dfb",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "17cd566ba64ce9838452e3616cefb04ff93cc4373c33ec8c17cb2d3300c381e6",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "3896ba71467c84357647fa6a8f088ccf24b297c689c202eda7bc93ea4897e8f5",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "9b3124c4b4a9b8591cfed31c6c6ecb3fc5afb97cd3031d0469fd803f7b6cb66d",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "aa5c286387aa3dede6c07953f4527c9e35c423f798e9a6b5c79b4a023a542943",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "4fa689baa92194e919d42d35e6db9792d3b8214fea8197dd51b7f37a38357849",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "eb3eb746c054e5c5e9d3b99aa3cae943e3d5493adcc31e36302d95744e18a2e6",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "9164a7894d9dbeb39d735e92d06ae80093c389bb068c8cd1aa62f32ee57e2ba8",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "dd2625079c4791bde1ddbcbfd07bc898697e8785ee9c4695631910b3ff18ff39",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "05f0698fd5d553c2259e06dadcd5f152508569b70289245dee5fbbb6486a6abd",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "225ef62f7814b5e4bccac53d01d66ee4c15efaf3a2c37d838d7b001a257e2e14",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "0983257c12e0b6e032271c0926186b736d8e8120cf50111ac902eedcd3bdbdf7",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "eccb39a2af60c3ae8ac118e1e81fea10bf47867b8be00ce472ca40d7829b72da",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "e1f985e5c39b6d48d9d0eedad6044a040eba73b4a3d3b473b7448d885f4b14fd",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "8d0d61e09155c62e1acc69b190fdb513afde9e3642269ff3cf951d9ed5bc46ca",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "455a704930a85420ef47f4f6fabeb3aece2bf22d9220753155cac49e8a9dc4fb",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "eb5ec213845e2065b504f4e7188e2c9318c952211eb0e2bea5a3cfb79333a81f",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "6ebb2c3bc1c4a29d66c9e9c548191d2061390258aefce6a87b902a3088430f38",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "bee2bfb460fe98178552b526cf6ead9c6bc4646e02be87d34429e87fcbb37f87",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "9ed240f4ba6fa7cfcaf7a356b25016b5d00b8545240969ea1ffa511ad5c9be9e",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "3d997279ac0c2dfaecee18469895d2d56448a02f4a82a5b60983f06eb3863b6b",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "0746c4ec7697c9ae0c572eb998df0c807d5bcdb4c2e1d51e3b39ce675e41cf64",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "624943171fd94238b45dee3a6662803c32700f7bcb61b497ad0e6d1f82a62d04",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "7e558741279cb05bf169495193da3f86d2fd756f02401537f332d678742e64bd",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "f069d7aba79cfbfaf5ea0af73783efbea352335ada0fc4c945226a5c0634a63b",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "3672ce50d80b5f64931322a1629aa4fa43d1101ec47477c97e81b10e3239f112",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "fbbe06e685de888cb2439b7eff4d3fe0b4aa05358fc0682c5d55bf87365840ad",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "1a253f73bc019ef3c9faef0166ebbe497b00c9aba2e34e4125381c2f18c7ba55",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "862ef86133c38920b7dd0919ce6c9c24320bf27f0ececb84e18b9266181188bf",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "5472fee3f8b3c4938ddf7a28bc3ac1ed59f68777d157914322169f514f573ebd",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "91a411783c1b15a57e5bbd522561456f0c6d8f4e6f69920bdd6ddabbf9f1bc06",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "51882007d282cb21867af44729e36d7dd814c29f26c42f7b50a60d5165541067",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "82c7e7baf78d7b7769e8ffe033063537c35ff7c0b5a229cdc6f35ea01559be50",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "dd9c0509a471b2a32f56617f11059475d423db0ec66d1ca0d033066c6de00626",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "a0cfbfde0bf3992a4efe57642906f22f070829ae4295d6202691854b59100ee0",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "509769ba0bcb6e53355248348a020ac779b141d70c0f7f158ce76882f47471e7",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "10a07b4e8ade3578d243f0e08168b2307ef8615eb33811cfd2529a2f73fee8b7",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "309756f222e30f7021fe6f11ba9175907ca666a53908f9cc9482fcfb2ccfd621",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "a39e31d43d996743bf3c5be13c699e50e944883ecc5df5929b1331e3a7056761",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "f9ea758f454301f6443d27420393d880feb751616c8e50015431d32b52540f89",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "60f960cbee926284da96266c756ae549f1f2a162297dab2d61d90e260cc8e166",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "3ac36d306a49d3c9e60904800504984f8cffd708c36393a6d31f100dd9b27a89",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    },
+    {
+      "example_id": "a6b83ad05cc74be2f3cd2e89ee2be524592b6bdc9785cf00bd2cc05a25f32b4d",
+      "response_text": null,
+      "error": null,
+      "cost_krw": null,
+      "latency_sec": null,
+      "quote_review": null
+    }
+  ]
+}

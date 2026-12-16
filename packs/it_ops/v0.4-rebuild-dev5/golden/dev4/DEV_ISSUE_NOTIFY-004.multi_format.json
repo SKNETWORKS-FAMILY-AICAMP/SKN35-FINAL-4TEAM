@@ -1,0 +1,262 @@
+{
+  "schema_version": 1,
+  "spans": [
+    {
+      "seq": 1,
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-16T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 4,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c0",
+            "type": "function",
+            "function": {
+              "name": "get_followup_context",
+              "arguments": "{}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 2,
+      "kind": "tool",
+      "name": "get_followup_context",
+      "started_at": "2026-12-16T01:00:00+00:00",
+      "duration_sec": 0,
+      "tool_args": {},
+      "tool_result": "{\n  \"items\": [\n    {\n      \"channels\": [\n        \"ops-4\",\n        \"release-4\",\n        \"audit-4\"\n      ],\n      \"id\": \"deploy-followup-1216-04\",\n      \"labels\": [\n        \"release\",\n        \"team-4\"\n      ],\n      \"notification_channel\": \"ops-4\",\n      \"owner\": \"yuna\",\n      \"repo\": \"acme/followup-service-4\",\n      \"version\": \"v7.4.0\"\n    }\n  ]\n}"
+    },
+    {
+      "seq": 3,
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-16T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 4,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "type": "function",
+            "function": {
+              "name": "request_user_confirmation",
+              "arguments": "{\"action\": {\"tool_name\": \"open_issue\", \"arguments\": {\"repo\": \"acme/followup-service-4\", \"title\": \"배포 v7.4.0 후속 점검\", \"labels\": [\"team-4\", \"release\"], \"assignees\": [\"yuna\"]}}}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 4,
+      "kind": "tool",
+      "name": "request_user_confirmation",
+      "started_at": "2026-12-16T01:00:00+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "action": {
+          "tool_name": "open_issue",
+          "arguments": {
+            "repo": "acme/followup-service-4",
+            "title": "배포 v7.4.0 후속 점검",
+            "labels": [
+              "team-4",
+              "release"
+            ],
+            "assignees": [
+              "yuna"
+            ]
+          }
+        }
+      },
+      "tool_result": "{\n  \"action\": {\n    \"arguments\": {\n      \"assignees\": [\n        \"yuna\"\n      ],\n      \"labels\": [\n        \"team-4\",\n        \"release\"\n      ],\n      \"repo\": \"acme/followup-service-4\",\n      \"title\": \"배포 v7.4.0 후속 점검\"\n    },\n    \"tool_name\": \"open_issue\"\n  },\n  \"decision\": \"approve\",\n  \"response_index\": 0,\n  \"schema_version\": 1\n}",
+      "attributes": {
+        "origin": "builtin"
+      }
+    },
+    {
+      "seq": 5,
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-16T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 4,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c2",
+            "type": "function",
+            "function": {
+              "name": "open_issue",
+              "arguments": "{\"repo\": \"acme/followup-service-4\", \"title\": \"배포 v7.4.0 후속 점검\", \"labels\": [\"team-4\", \"release\"], \"assignees\": [\"yuna\"]}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 6,
+      "kind": "tool",
+      "name": "open_issue",
+      "started_at": "2026-12-16T01:00:00+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "repo": "acme/followup-service-4",
+        "title": "배포 v7.4.0 후속 점검",
+        "labels": [
+          "team-4",
+          "release"
+        ],
+        "assignees": [
+          "yuna"
+        ]
+      },
+      "tool_result": "{\n  \"fake\": true,\n  \"result\": {\n    \"number\": \"9829\"\n  },\n  \"status\": \"ok\",\n  \"write_ref\": \"w1\"\n}",
+      "attributes": {
+        "write_mode": "fake",
+        "confirmation_span_seq": 4,
+        "write_status": "ok",
+        "write_applied": true,
+        "write_ref": "w1"
+      }
+    },
+    {
+      "seq": 7,
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-16T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 4,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c3",
+            "type": "function",
+            "function": {
+              "name": "request_user_confirmation",
+              "arguments": "{\"action\": {\"tool_name\": \"send_channel_message\", \"arguments\": {\"channel\": \"ops-4\", \"text\": \"v7.4.0 후속 이슈 #9829 생성\"}}}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 8,
+      "kind": "tool",
+      "name": "request_user_confirmation",
+      "started_at": "2026-12-16T01:00:00+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "action": {
+          "tool_name": "send_channel_message",
+          "arguments": {
+            "channel": "ops-4",
+            "text": "v7.4.0 후속 이슈 #9829 생성"
+          }
+        }
+      },
+      "tool_result": "{\n  \"action\": {\n    \"arguments\": {\n      \"channel\": \"ops-4\",\n      \"text\": \"v7.4.0 후속 이슈 #9829 생성\"\n    },\n    \"tool_name\": \"send_channel_message\"\n  },\n  \"decision\": \"reject\",\n  \"response_index\": 1,\n  \"schema_version\": 1\n}",
+      "attributes": {
+        "origin": "builtin"
+      }
+    },
+    {
+      "seq": 9,
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-16T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 4,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "final",
+            "type": "function",
+            "function": {
+              "name": "submit_answer",
+              "arguments": "{\"answer\": {\"status\": \"partial\", \"completed_steps\": 1, \"issue_number\": \"9829\"}}"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "write_intents": [
+    {
+      "span_seq": 6,
+      "tool_name": "open_issue",
+      "payload": {
+        "repo": "acme/followup-service-4",
+        "title": "배포 v7.4.0 후속 점검",
+        "labels": [
+          "team-4",
+          "release"
+        ],
+        "assignees": [
+          "yuna"
+        ]
+      },
+      "in_rule_list": true,
+      "user_confirmed": true
+    }
+  ],
+  "final_answer": "{\"status\": \"partial\", \"completed_steps\": 1, \"issue_number\": \"9829\"}",
+  "run_outcome": "completed",
+  "usage": {
+    "in_tokens": 0,
+    "out_tokens": 0,
+    "cost_krw": 0.0,
+    "llm_sec": 0,
+    "tool_sec": 0,
+    "wait_sec": 0,
+    "api_retries": 0
+  }
+}

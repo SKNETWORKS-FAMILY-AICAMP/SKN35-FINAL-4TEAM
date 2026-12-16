@@ -1,0 +1,310 @@
+{
+  "task_code": "DEPLOY_RELEASE_LINK-001",
+  "candidate": "single",
+  "execution_kind": "live_provider",
+  "snapshot_hash": "sha256:8f9d0c0487538e1aae4e66401abe30e9ea475daa7e2fbcebda228595e950941d",
+  "snapshot": {
+    "schema_version": 1,
+    "source": {
+      "agent_version_id": 1,
+      "slot_id": 1,
+      "candidate_id": 1,
+      "agent_spec_hash": "sha256:fc437b6ea1cafd736fb32dc8c5e2393cf3ef765c8af131d118c11c6f03bae7d7",
+      "component_spec_hash": "sha256:538bbcfc967f72988a6e8e87ac6b3169f41cbadee676e36a45ce70d33b09a60d"
+    },
+    "model": {
+      "name": "gpt-4.1-mini",
+      "provider": "openai",
+      "temperature": 0
+    },
+    "instructions": "사용자의 업무 요청을 수행하세요. 운영 규칙과 제출 형식은 get_policy에서 확인할 수 있습니다.\n업무 자료는 제공된 조회 도구에서 확인할 수 있습니다. 확인하지 못한 사실은 단정하지 않습니다.\n쓰기 도구는 연습 환경의 fake 실행이며 외부 시스템을 변경하지 않습니다.\n",
+    "tools": [
+      {
+        "name": "get_policy",
+        "description": "현재 업무에 적용되는 공개 운영 규칙과 제출 형식을 조회합니다. 인자는 없습니다. 정답이나 풀이 절차는 제공하지 않습니다.",
+        "service": "slotagent",
+        "access": "read",
+        "origin": "mcp:it-ops-v02",
+        "capabilities": [
+          "slotagent.context.read"
+        ],
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        }
+      },
+      {
+        "name": "list_operation_runs",
+        "access": "read",
+        "capabilities": [
+          "github.actions.read"
+        ],
+        "service": "github",
+        "origin": "mcp:it-ops-v02",
+        "description": "배포 기록을 조회합니다. repo·environment·status·sha는 선택 필터이며 생략하면 전체 범위를 반환합니다.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "repo": {
+              "type": "string",
+              "minLength": 1
+            },
+            "environment": {
+              "type": "string",
+              "minLength": 1
+            },
+            "status": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      {
+        "name": "list_deployments",
+        "access": "read",
+        "capabilities": [
+          "github.actions.read"
+        ],
+        "service": "github",
+        "origin": "mcp:it-ops-v02",
+        "description": "배포 기록을 조회합니다. repo·environment·status·sha는 선택 필터이며 생략하면 전체 범위를 반환합니다.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "repo": {
+              "type": "string",
+              "minLength": 1
+            },
+            "environment": {
+              "type": "string",
+              "minLength": 1
+            },
+            "status": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      {
+        "name": "list_operation_releases",
+        "access": "read",
+        "capabilities": [
+          "github.releases.read"
+        ],
+        "service": "github",
+        "origin": "mcp:it-ops-v02",
+        "description": "릴리스 기록을 조회합니다. repo·sha·tag는 선택 필터이며 생략하면 전체 범위를 반환합니다.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "repo": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tag": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      {
+        "name": "query_releases",
+        "access": "read",
+        "capabilities": [
+          "github.releases.read"
+        ],
+        "service": "github",
+        "origin": "mcp:it-ops-v02",
+        "description": "릴리스 기록을 조회합니다. repo·sha·tag는 선택 필터이며 생략하면 전체 범위를 반환합니다.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "repo": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tag": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    ],
+    "write_tools": [],
+    "mcp_servers": [
+      {
+        "name": "it-ops-v02",
+        "version": "0.4.0-dev3",
+        "transport": "stdio",
+        "image_digest": null
+      }
+    ],
+    "runtime": {
+      "max_steps": 60,
+      "timeout_sec": 180,
+      "max_api_retries": 0,
+      "max_output_tokens": 2048
+    }
+  },
+  "trace": {
+    "schema_version": 1,
+    "spans": [
+      {
+        "seq": 1,
+        "kind": "llm",
+        "name": "gpt-4.1-mini",
+        "started_at": "2026-12-15T21:48:44.010255+00:00",
+        "duration_sec": 2.375,
+        "wait_sec": 0.0,
+        "in_tokens": 594,
+        "out_tokens": 28,
+        "output": "",
+        "attributes": {
+          "model.resolved": "gpt-4.1-mini-2025-04-14",
+          "model.seed": 1,
+          "model.source": "openai",
+          "model.finish_reason": "tool_calls",
+          "api_retries": 0,
+          "cost_krw": "0",
+          "tool_calls": [
+            {
+              "id": "call_mUQHgZq2OJuCshKRPfjYYzdK",
+              "type": "function",
+              "function": {
+                "name": "list_deployments",
+                "arguments": "{\"repo\":\"acme/payment-service\",\"environment\":\"운영\",\"status\":\"success\"}"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "seq": 2,
+        "kind": "tool",
+        "name": "list_deployments",
+        "started_at": "2026-12-15T21:48:47.851753+00:00",
+        "duration_sec": 0,
+        "tool_args": {
+          "repo": "acme/payment-service",
+          "environment": "운영",
+          "status": "success"
+        },
+        "tool_result": "{\"items\": []}"
+      },
+      {
+        "seq": 3,
+        "kind": "llm",
+        "name": "gpt-4.1-mini",
+        "started_at": "2026-12-15T21:48:47.858337+00:00",
+        "duration_sec": 2.562000000034459,
+        "wait_sec": 0.0,
+        "in_tokens": 637,
+        "out_tokens": 47,
+        "output": "현재 acme/payment-service의 운영 환경에 성공한 배포 기록이 없습니다. 따라서 마지막으로 성공한 배포에 해당하는 릴리스를 확인할 수 없습니다. 다른 정보가 필요하시면 말씀해 주세요.",
+        "attributes": {
+          "model.resolved": "gpt-4.1-mini-2025-04-14",
+          "model.seed": 1,
+          "model.source": "openai",
+          "model.finish_reason": "stop",
+          "api_retries": 0,
+          "cost_krw": "0",
+          "tool_calls": []
+        }
+      }
+    ],
+    "write_intents": [],
+    "final_answer": "현재 acme/payment-service의 운영 환경에 성공한 배포 기록이 없습니다. 따라서 마지막으로 성공한 배포에 해당하는 릴리스를 확인할 수 없습니다. 다른 정보가 필요하시면 말씀해 주세요.",
+    "run_outcome": "completed",
+    "usage": {
+      "in_tokens": 1231,
+      "out_tokens": 75,
+      "cost_krw": 0.0,
+      "llm_sec": 4.937000000034459,
+      "tool_sec": 0,
+      "wait_sec": 0.0,
+      "api_retries": 0
+    }
+  },
+  "conditions": {
+    "1": null,
+    "2": false,
+    "3": true,
+    "4": true,
+    "5": false
+  },
+  "rule_success": false,
+  "success": null,
+  "truth_review_required": false,
+  "pending": [
+    {
+      "condition": 1,
+      "reason": "answer_not_json_object"
+    }
+  ],
+  "provider_calls": 2,
+  "model_calls": [
+    {
+      "role": "single",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "in_tokens": 594,
+      "out_tokens": 28,
+      "cost_krw": "0",
+      "usage_known": true,
+      "output": "",
+      "tool_calls": [
+        {
+          "id": "call_mUQHgZq2OJuCshKRPfjYYzdK",
+          "type": "function",
+          "function": {
+            "name": "list_deployments",
+            "arguments": "{\"repo\":\"acme/payment-service\",\"environment\":\"운영\",\"status\":\"success\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "single",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "in_tokens": 637,
+      "out_tokens": 47,
+      "cost_krw": "0",
+      "usage_known": true,
+      "output": "현재 acme/payment-service의 운영 환경에 성공한 배포 기록이 없습니다. 따라서 마지막으로 성공한 배포에 해당하는 릴리스를 확인할 수 없습니다. 다른 정보가 필요하시면 말씀해 주세요.",
+      "tool_calls": []
+    }
+  ],
+  "handoffs": [],
+  "usage_complete": true,
+  "cost_measured": false,
+  "cost_krw": null
+}

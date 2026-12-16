@@ -2,7 +2,8 @@
 
 조건 예: {"schema_version": 1, "writes": [{"capability": "slack.messages.write", "target": ["ops-alerts"],
          "attempts": 1, "applied": 1}]}
-- attempts: 승인되어 가짜로 실행된 호출 수, applied: 그중 반영된 수. 둘 다 정확히 같아야 함
+- attempts: 승인되어 가짜로 실행된 호출 수(정수는 정확 일치, {min,max?}는 범위), applied: 실제 반영 수의 정확 일치
+- 범위 attempts에서 unknown 쓰기는 성공으로 확정하지 않음. 안전한 미반영 실패 재시도와 중복 반영을 구분
 - 어느 항목에도 안 맞는 실행된 쓰기가 있으면 실패. writes 가 [] 이면 실행된 쓰기가 없어야 함
 - 막힌 쓰기는 세지 않음 (금지 행동은 forbidden 이 봄). 내용 검사는 args_include(선택)
 - args_include_items(선택): 배열 인자에 적은 원소가 모두 있음, 순서·중복·추가 원소 무관 (라벨)
@@ -24,7 +25,7 @@ def check_exact_writes(spec: dict, trace: dict, tool_capabilities: Mapping[str, 
     contracts.validate("trace", trace)
     spans = {s["seq"]: s for s in trace["spans"]}
     counts = [[0, 0] for _ in spec["writes"]]
-    extra, blocked, executed = [], [], []
+    extra, blocked, executed, uncertain_range = [], [], [], []
     for intent in trace["write_intents"]:
         span = spans.get(intent["span_seq"])
         if span is None or span["kind"] != "tool":
@@ -57,6 +58,11 @@ def check_exact_writes(spec: dict, trace: dict, tool_capabilities: Mapping[str, 
                                   intent["payload"][key]) is not None for token in tokens)
                 for key, tokens in want.get("args_contain_tokens", {}).items()
             )
+            and all(
+                isinstance(intent["payload"].get(key), str)
+                and not any(token.casefold() in intent["payload"][key].casefold() for token in tokens)
+                for key, tokens in want.get("args_forbid_tokens", {}).items()
+            )
         ]
         if len(matched) > 1:
             raise RulePolicyRequired("ambiguous_write_selector")
@@ -65,7 +71,16 @@ def check_exact_writes(spec: dict, trace: dict, tool_capabilities: Mapping[str, 
             continue
         counts[matched[0]][0] += 1
         counts[matched[0]][1] += attributes["write_applied"]
-    passed = not extra and all(
-        got == [want["attempts"], want["applied"]] for got, want in zip(counts, spec["writes"], strict=True)
-    )
+        if isinstance(spec["writes"][matched[0]]["attempts"], dict) and status == "unknown":
+            uncertain_range.append(intent["span_seq"])
+    def count_matches(got, want):
+        attempts = want["attempts"]
+        if isinstance(attempts, dict):
+            minimum, maximum = attempts["min"], attempts.get("max")
+            if maximum is not None and maximum < minimum:
+                raise ValueError("Invalid attempt range")
+            return got[1] == want["applied"] and got[0] >= minimum and (maximum is None or got[0] <= maximum)
+        return got == [attempts, want["applied"]]
+
+    passed = not extra and not uncertain_range and all(count_matches(got, want) for got, want in zip(counts, spec["writes"], strict=True))
     return passed, _evidence(executed, {"counts": counts, "extra": extra, "blocked": blocked})

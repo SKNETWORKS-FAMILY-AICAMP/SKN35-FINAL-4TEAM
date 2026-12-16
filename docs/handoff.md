@@ -1,5 +1,13 @@
 # 작업 인계 기록
 
+## 2026-12-16 · Claude · taemin (② dev8 팩 검토, taemin 을 dev 에 합침)
+- 사용자 결정으로 `origin/dev`(`51d1d34`, ② 팩 `v0.4-rebuild-dev8`·판정기 학습 자료)를 `taemin` 에 합치고 `dev` 에도 올린다. 충돌은 `contracts/CHANGELOG.md` 하나(양쪽 줄 유지). 화면 타입 `contracts.ts` 를 다시 만들었다.
+- **합친 것은 코드 공유이지 dev8 승인이 아니다.** ②의 계약 변경(`link` v3, `exact_writes` 범위·`args_forbid_tokens`, `info.allow_empty`, 승인 `matching_rule`, `runtime.clarify_invalid_calls`)은 선택 칸이고 4명 확인 전이다.
+- 확인: 골든 300건 재채점 불일치 0. 성공 골든에서 조회를 한 종류씩 빼면 205건 중 189건 실패(통과 16건은 대부분 없어도 되는 Slack 검색).
+- ②에게 요청할 것: (1) `CLOUD_COST_ATTRIBUTION` 5문항의 `cause` 허용값(`candidate`·`undetermined`)이 공개 자료에 없음. (2) 연습 서버가 문항마다 다른 도구만 보여 줘 고정 도구 목록으로 열면 `env_mcp_server_down`. 답 규격 주입도 ② 스크립트에만 있음. (3) 이름만 다른 같은 도구 29묶음, 대체 풀이 70/75 가 같은 기능. (4) `absent_record` 가 다음 페이지·조회 불가 채널이 남아도 부재로 인정. (5) 이름표 `slotagent.operations.read`·`slotagent.records.read` 가 사전에 없음. (6) 판정기 학습 시험 4건 실패(CRLF 기준 해시).
+- 시험: 같은 코드의 사본에서 3,452 통과·5 실패(Docker 시험 파일 2개와 `test_server_to_grading` 제외). 4건은 위 (6), 1건은 아래 기록의 ④ 시험. 백엔드 Ruff 0건, 화면 타입 검사 통과.
+- 남은 일(①): 새 조건이 들어갔는데 `GRADER_VERSION` 이 `0.2.0` 그대로라 올릴지 정하기, dev8 이 고쳐지면 `eng_gateway.py` 의 팩 고정값 바꾸기. dev8 로 실제 모델을 돌린 기록은 없다.
+
 ## 2026-12-16 · Claude · taemin (dev 병합·taemin push)
 - `origin/dev`(`2eba8c6`, ④ 명세 파일 업로드·러너 서명·외부 API 진단)를 `taemin` 에 합치고(`5c557a4`, 충돌 없음) `origin/taemin` 에 push 했다. `dev`·`main` 에는 올리지 않음.
 - 확인: 백엔드 3,306 통과·1 실패(Docker 시험 파일 2개와 `test_server_to_grading` 제외), Ruff 0건, 화면 타입 검사 통과, Playwright 14 통과·2 실패.
