@@ -1,0 +1,68 @@
+const assert = require("node:assert/strict");
+const { createServer } = require("node:http");
+const path = require("node:path");
+const next = require("next");
+const { chromium } = require("@playwright/test");
+const examples = require("../../contracts/examples/api_and_jobs.json");
+
+async function main() {
+  const hostname = "127.0.0.1";
+  const server = createServer();
+  await new Promise((resolve) => server.listen(0, hostname, resolve));
+  const { port } = server.address();
+  const app = next({ dev: true, webpack: true, dir: process.cwd(), hostname, port });
+  let browser;
+  let page;
+  try {
+    await app.prepare();
+    server.on("request", app.getRequestHandler());
+    browser = await chromium.launch({ executablePath: process.env.SLOTAGENT_BROWSER });
+    page = await browser.newPage({ baseURL: `http://${hostname}:${port}` });
+    await page.goto("/");
+    await page.getByRole("button", { name: "첫 비교 시작하기" }).click();
+    await page.getByRole("button", { name: "파일 업로드로 연결" }).click();
+    await page.locator("#config-file").setInputFiles(path.resolve("public/examples/agent-spec.yaml"));
+    await page.getByRole("button", { name: "다음", exact: true }).click();
+    await page.getByRole("checkbox", { name: "도구의 읽기·쓰기 구분과 시험 방식을 확인했어요." }).check();
+    await page.getByRole("button", { name: "다음", exact: true }).click();
+    const registration = page.waitForResponse((r) => r.url().endsWith("/api/agents") && r.request().method() === "POST");
+    await page.getByRole("button", { name: "서버에 등록", exact: true }).click();
+    const saved = await registration;
+    assert.equal(saved.status(), 200, await saved.text());
+    const agent = await saved.json();
+    const slot = agent.slots.find((row) => row.comparable);
+    await page.getByRole("link", { name: /실험 만들기/ }).click();
+    await page.waitForURL(new RegExp(`/live\\?version=${agent.agent_version_id}&slot=${slot.slot_id}$`));
+    await page.locator("#candidate-json").fill(JSON.stringify(examples["api.register_candidate_request"]));
+    await page.getByRole("button", { name: "후보 추가" }).click();
+    await page.locator("#pack").fill(process.env.SLOTAGENT_DEMO_PACK);
+    await page.getByRole("button", { name: "계획 받기" }).click();
+    await page.getByRole("button", { name: "이 계획으로 초안 저장" }).click();
+    await page.getByRole("button", { name: /실험 #\d+ 실행 화면으로/ }).click();
+    const pdf = page.getByRole("link", { name: "리포트 PDF 다운로드" });
+    await pdf.waitFor({ state: "visible", timeout: 90000 });
+    const experimentId = new URL(page.url()).searchParams.get("experiment");
+    const status = await page.request.get(`/api/experiments/${experimentId}/status`);
+    const data = await status.json();
+    assert.equal(data.status, "done");
+    assert.equal(data.trials.finished, data.trials_total);
+    const result = await page.request.get(`/api/experiments/${experimentId}/results?final=true`);
+    assert.equal(result.status(), 200);
+    const { reports } = await result.json();
+    assert.equal(reports[0].kind, "unified");
+    assert.equal(await pdf.getAttribute("href"), `/api/reports/${reports[0].report_id}/pdf`);
+    console.log(`Browser demo passed. Experiment ${experimentId}, ${data.trials_total} trials, report ${reports[0].report_id}.`);
+  } catch (error) {
+    if (page) console.error((await page.locator("body").innerText()).slice(0, 1500));
+    throw error;
+  } finally {
+    if (browser) await browser.close();
+    server.close();
+    await app.close();
+  }
+}
+
+main().then(() => process.exit(0), (error) => {
+  console.error(error);
+  process.exit(1);
+});

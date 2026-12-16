@@ -6,7 +6,7 @@ const api = process.env.SLOTAGENT_API ?? "http://127.0.0.1:8000";
 
 const nextConfig: NextConfig = {
   devIndicators: false,
-  turbopack: { root: path.resolve(__dirname) },
+  turbopack: { root: path.resolve(__dirname, "..") }, // Diagnostic examples live in the shared contracts directory.
   rewrites: async () => [{ source: "/api/:path*", destination: `${api}/api/:path*` }],
 };
 export default nextConfig;
