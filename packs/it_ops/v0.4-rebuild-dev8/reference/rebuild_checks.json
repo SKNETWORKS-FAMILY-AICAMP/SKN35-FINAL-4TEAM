@@ -14113,7 +14113,7 @@
   ],
   "source_files_unchanged": true,
   "source_pack_content_hash": "sha256:488182596f6597751cfe30327b440c7f23dd31ad99736f9f67e5e764cba781b5",
-  "pack_content_hash": "sha256:0f7bb4d56129e6d267189124eb78a6da5580af1b4294983aef3458f4eef15cb1",
+  "pack_content_hash": "sha256:139268b49c183dd68dc7e43248f39b18423fdbaa68cd2d90dc7c65d200f1e86e",
   "task_count": 75,
   "golden_count": 300,
   "checks": 470,
@@ -14125,5 +14125,6 @@
     "Optional contract extension review"
   ],
   "baseline_pack_hash": "sha256:21144cd48e881f12f04c83174c5a439e2c0582108419d3b6b0816c8b77f63c3b",
-  "import_source": "v0.3-grader020-review5 dev only"
+  "import_source": "v0.3-grader020-review5 dev only",
+  "product_grader_version": "0.3.0"
 }

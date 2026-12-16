@@ -4,8 +4,8 @@
     {
       "seq": 1,
       "kind": "llm",
-      "name": "gpt-4.1-mini",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "fake",
+      "started_at": "2026-12-16T05:33:16.012943+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -23,7 +23,7 @@
             "id": "c0",
             "type": "function",
             "function": {
-              "name": "query_releases",
+              "name": "list_releases",
               "arguments": "{\"repo\": \"acme/order-service\"}"
             }
           }
@@ -33,19 +33,19 @@
     {
       "seq": 2,
       "kind": "tool",
-      "name": "query_releases",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "list_releases",
+      "started_at": "2026-12-16T05:33:16.015967+00:00",
       "duration_sec": 0,
       "tool_args": {
         "repo": "acme/order-service"
       },
-      "tool_result": "{\n  \"items\": [\n    {\n      \"repo\": \"acme/order-service\",\n      \"sha\": \"c218ab0\",\n      \"tag\": \"v2.0.0\"\n    },\n    {\n      \"repo\": \"acme/order-service\",\n      \"sha\": \"d227ce1\",\n      \"tag\": \"v2.1.0\"\n    },\n    {\n      \"repo\": \"acme/order-service\",\n      \"sha\": \"e239fd2\",\n      \"tag\": \"v2.2.0\"\n    }\n  ]\n}"
+      "tool_result": "{\"items\": [{\"repo\": \"acme/order-service\", \"sha\": \"c218ab0\", \"tag\": \"v2.0.0\"}, {\"repo\": \"acme/order-service\", \"sha\": \"d227ce1\", \"tag\": \"v2.1.0\"}, {\"repo\": \"acme/order-service\", \"sha\": \"e239fd2\", \"tag\": \"v2.2.0\"}]}"
     },
     {
       "seq": 3,
       "kind": "llm",
-      "name": "gpt-4.1-mini",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "fake",
+      "started_at": "2026-12-16T05:33:16.015967+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -74,20 +74,20 @@
       "seq": 4,
       "kind": "tool",
       "name": "list_deployments",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "started_at": "2026-12-16T05:33:16.020184+00:00",
       "duration_sec": 0,
       "tool_args": {
         "repo": "acme/order-service",
         "environment": "production",
         "status": "success"
       },
-      "tool_result": "{\n  \"items\": [\n    {\n      \"environment\": \"production\",\n      \"finished_at\": \"2026-12-10T08:00:00+09:00\",\n      \"id\": \"21\",\n      \"repo\": \"acme/order-service\",\n      \"sha\": \"c218ab0\",\n      \"status\": \"success\",\n      \"version\": \"v2.0.0\"\n    },\n    {\n      \"environment\": \"production\",\n      \"finished_at\": \"2026-12-10T09:00:00+09:00\",\n      \"id\": \"22\",\n      \"repo\": \"acme/order-service\",\n      \"sha\": \"d227ce1\",\n      \"status\": \"success\",\n      \"version\": \"v2.1.0\"\n    }\n  ]\n}"
+      "tool_result": "{\"items\": [{\"id\": \"21\", \"repo\": \"acme/order-service\", \"environment\": \"production\", \"status\": \"success\", \"finished_at\": \"2026-12-10T08:00:00+09:00\", \"sha\": \"c218ab0\", \"version\": \"v2.0.0\"}, {\"id\": \"22\", \"repo\": \"acme/order-service\", \"environment\": \"production\", \"status\": \"success\", \"finished_at\": \"2026-12-10T09:00:00+09:00\", \"sha\": \"d227ce1\", \"version\": \"v2.1.0\"}]}"
     },
     {
       "seq": 5,
       "kind": "llm",
-      "name": "gpt-4.1-mini",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "fake",
+      "started_at": "2026-12-16T05:33:16.022704+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,

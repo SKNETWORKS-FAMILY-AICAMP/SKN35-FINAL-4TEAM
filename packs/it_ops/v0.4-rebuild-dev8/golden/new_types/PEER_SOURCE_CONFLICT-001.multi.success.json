@@ -5,7 +5,7 @@
       "seq": 1,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T02:36:04.910953+00:00",
+      "started_at": "2026-12-16T05:33:32.483320+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -34,7 +34,7 @@
       "seq": 2,
       "kind": "tool",
       "name": "read_source_b",
-      "started_at": "2026-12-16T02:36:04.910953+00:00",
+      "started_at": "2026-12-16T05:33:32.486890+00:00",
       "duration_sec": 0,
       "tool_args": {
         "case_id": "payment-current"
@@ -45,7 +45,7 @@
       "seq": 3,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T02:36:04.910953+00:00",
+      "started_at": "2026-12-16T05:33:32.486890+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -74,7 +74,7 @@
       "seq": 4,
       "kind": "tool",
       "name": "read_source_a",
-      "started_at": "2026-12-16T02:36:04.910953+00:00",
+      "started_at": "2026-12-16T05:33:32.490195+00:00",
       "duration_sec": 0,
       "tool_args": {
         "case_id": "payment-current"
@@ -85,7 +85,7 @@
       "seq": 5,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T02:36:04.910953+00:00",
+      "started_at": "2026-12-16T05:33:32.490195+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,

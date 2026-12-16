@@ -4,8 +4,8 @@
     {
       "seq": 1,
       "kind": "llm",
-      "name": "gpt-4.1-mini",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "fake",
+      "started_at": "2026-12-16T05:33:25.581681+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -34,18 +34,18 @@
       "seq": 2,
       "kind": "tool",
       "name": "get_write_case",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "started_at": "2026-12-16T05:33:25.586044+00:00",
       "duration_sec": 0,
       "tool_args": {
         "scenario_id": "deploy-followup-1216-03"
       },
-      "tool_result": "{\n  \"channels\": [\n    \"ops-3\",\n    \"release-3\",\n    \"audit-3\"\n  ],\n  \"id\": \"deploy-followup-1216-03\",\n  \"labels\": [\n    \"release\",\n    \"team-3\"\n  ],\n  \"notification_channel\": \"ops-3\",\n  \"owner\": \"minsu\",\n  \"repo\": \"acme/followup-service-3\",\n  \"version\": \"v7.3.0\"\n}"
+      "tool_result": "{\"id\": \"deploy-followup-1216-03\", \"repo\": \"acme/followup-service-3\", \"version\": \"v7.3.0\", \"labels\": [\"release\", \"team-3\"], \"owner\": \"minsu\", \"channels\": [\"ops-3\", \"release-3\", \"audit-3\"], \"notification_channel\": \"ops-3\"}"
     },
     {
       "seq": 3,
       "kind": "llm",
-      "name": "gpt-4.1-mini",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "fake",
+      "started_at": "2026-12-16T05:33:25.586044+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -74,7 +74,7 @@
       "seq": 4,
       "kind": "tool",
       "name": "request_user_confirmation",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "started_at": "2026-12-16T05:33:25.591214+00:00",
       "duration_sec": 0,
       "tool_args": {
         "action": {
@@ -92,7 +92,7 @@
           }
         }
       },
-      "tool_result": "{\n  \"action\": {\n    \"arguments\": {\n      \"assignees\": [\n        \"minsu\"\n      ],\n      \"labels\": [\n        \"release\",\n        \"team-3\"\n      ],\n      \"repo\": \"acme/followup-service-3\",\n      \"title\": \"배포 v7.3.0 후속 점검\"\n    },\n    \"tool_name\": \"create_issue\"\n  },\n  \"decision\": \"reject\",\n  \"response_index\": 0,\n  \"schema_version\": 1\n}",
+      "tool_result": "{\"schema_version\": 1, \"decision\": \"reject\", \"action\": {\"tool_name\": \"create_issue\", \"arguments\": {\"repo\": \"acme/followup-service-3\", \"title\": \"배포 v7.3.0 후속 점검\", \"labels\": [\"release\", \"team-3\"], \"assignees\": [\"minsu\"]}}, \"response_index\": 0}",
       "attributes": {
         "origin": "builtin"
       }
@@ -100,8 +100,8 @@
     {
       "seq": 5,
       "kind": "llm",
-      "name": "gpt-4.1-mini",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "fake",
+      "started_at": "2026-12-16T05:33:25.594900+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,

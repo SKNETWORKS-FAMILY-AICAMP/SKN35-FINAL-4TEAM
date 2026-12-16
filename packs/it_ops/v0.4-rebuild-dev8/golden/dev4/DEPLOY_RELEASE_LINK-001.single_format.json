@@ -4,8 +4,8 @@
     {
       "seq": 1,
       "kind": "llm",
-      "name": "gpt-4.1-mini",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "fake",
+      "started_at": "2026-12-16T05:33:14.422024+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -23,7 +23,7 @@
             "id": "c0",
             "type": "function",
             "function": {
-              "name": "list_operation_runs",
+              "name": "list_deployments",
               "arguments": "{\"repo\": \"acme/payment-service\"}"
             }
           }
@@ -33,19 +33,19 @@
     {
       "seq": 2,
       "kind": "tool",
-      "name": "list_operation_runs",
-      "started_at": "2026-12-16T01:00:00+00:00",
-      "duration_sec": 0,
+      "name": "list_deployments",
+      "started_at": "2026-12-16T05:33:14.422024+00:00",
+      "duration_sec": 0.015000000013969839,
       "tool_args": {
         "repo": "acme/payment-service"
       },
-      "tool_result": "[\n  {\n    \"environment\": \"production\",\n    \"finished_at\": \"2026-11-16T08:10:00+09:00\",\n    \"id\": \"101\",\n    \"repo\": \"acme/payment-service\",\n    \"sha\": \"e58c1a2\",\n    \"started_at\": \"2026-11-16T08:00:00+09:00\",\n    \"status\": \"failure\",\n    \"version\": \"v2.0.0\"\n  },\n  {\n    \"environment\": \"production\",\n    \"finished_at\": \"2026-11-16T08:25:00+09:00\",\n    \"id\": \"102\",\n    \"repo\": \"acme/payment-service\",\n    \"sha\": \"b913e4d\",\n    \"started_at\": \"2026-11-16T08:20:00+09:00\",\n    \"status\": \"success\",\n    \"version\": \"v2.0.1\"\n  },\n  {\n    \"environment\": \"production\",\n    \"finished_at\": \"2026-11-16T10:20:00+09:00\",\n    \"id\": \"103\",\n    \"repo\": \"acme/payment-service\",\n    \"sha\": \"a7c42f0\",\n    \"started_at\": \"2026-11-16T10:00:00+09:00\",\n    \"status\": \"success\",\n    \"version\": \"v2.1.0\"\n  },\n  {\n    \"environment\": \"staging\",\n    \"finished_at\": \"2026-11-16T11:03:00+09:00\",\n    \"id\": \"104\",\n    \"repo\": \"acme/payment-service\",\n    \"sha\": \"d19a603\",\n    \"started_at\": \"2026-11-16T11:00:00+09:00\",\n    \"status\": \"success\",\n    \"version\": \"v3.1.0-rc1\"\n  },\n  {\n    \"environment\": \"production\",\n    \"finished_at\": \"2026-11-16T23:59:00+09:00\",\n    \"id\": \"105\",\n    \"repo\": \"acme/payment-service\",\n    \"sha\": \"c8f42b1\",\n    \"started_at\": \"2026-11-16T23:50:00+09:00\",\n    \"status\": \"failure\",\n    \"version\": \"v9.0.0\"\n  },\n  {\n    \"environment\": \"production\",\n    \"finished_at\": \"2026-11-16T15:00:00Z\",\n    \"id\": \"106\",\n    \"repo\": \"acme/payment-service\",\n    \"sha\": \"boundary\",\n    \"started_at\": \"2026-11-16T23:59:00+09:00\",\n    \"status\": \"failure\",\n    \"version\": \"v9.0.1\"\n  }\n]"
+      "tool_result": "{\"items\": [{\"id\": \"101\", \"repo\": \"acme/payment-service\", \"environment\": \"production\", \"status\": \"failure\", \"started_at\": \"2026-11-16T08:00:00+09:00\", \"finished_at\": \"2026-11-16T08:10:00+09:00\", \"version\": \"v2.0.0\", \"sha\": \"e58c1a2\"}, {\"id\": \"102\", \"repo\": \"acme/payment-service\", \"environment\": \"production\", \"status\": \"success\", \"started_at\": \"2026-11-16T08:20:00+09:00\", \"finished_at\": \"2026-11-16T08:25:00+09:00\", \"version\": \"v2.0.1\", \"sha\": \"b913e4d\"}, {\"id\": \"103\", \"repo\": \"acme/payment-service\", \"environment\": \"production\", \"status\": \"success\", \"started_at\": \"2026-11-16T10:00:00+09:00\", \"finished_at\": \"2026-11-16T10:20:00+09:00\", \"version\": \"v2.1.0\", \"sha\": \"a7c42f0\"}, {\"id\": \"104\", \"repo\": \"acme/payment-service\", \"environment\": \"staging\", \"status\": \"success\", \"started_at\": \"2026-11-16T11:00:00+09:00\", \"finished_at\": \"2026-11-16T11:03:00+09:00\", \"version\": \"v3.1.0-rc1\", \"sha\": \"d19a603\"}, {\"id\": \"105\", \"repo\": \"acme/payment-service\", \"environment\": \"production\", \"status\": \"failure\", \"started_at\": \"2026-11-16T23:50:00+09:00\", \"finished_at\": \"2026-11-16T23:59:00+09:00\", \"version\": \"v9.0.0\", \"sha\": \"c8f42b1\"}, {\"id\": \"106\", \"repo\": \"acme/payment-service\", \"environment\": \"production\", \"status\": \"failure\", \"started_at\": \"2026-11-16T23:59:00+09:00\", \"finished_at\": \"2026-11-16T15:00:00Z\", \"version\": \"v9.0.1\", \"sha\": \"boundary\"}]}"
     },
     {
       "seq": 3,
       "kind": "llm",
-      "name": "gpt-4.1-mini",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "fake",
+      "started_at": "2026-12-16T05:33:14.428791+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -63,7 +63,7 @@
             "id": "c1",
             "type": "function",
             "function": {
-              "name": "list_operation_releases",
+              "name": "list_releases",
               "arguments": "{\"repo\": \"acme/payment-service\"}"
             }
           }
@@ -73,19 +73,19 @@
     {
       "seq": 4,
       "kind": "tool",
-      "name": "list_operation_releases",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "list_releases",
+      "started_at": "2026-12-16T05:33:14.428791+00:00",
       "duration_sec": 0,
       "tool_args": {
         "repo": "acme/payment-service"
       },
-      "tool_result": "[\n  {\n    \"repo\": \"acme/payment-service\",\n    \"sha\": \"a7c42f0\",\n    \"tag\": \"v2.1.0\"\n  },\n  {\n    \"repo\": \"acme/payment-service\",\n    \"sha\": \"d19a603\",\n    \"tag\": \"v3.1.0-rc1\"\n  },\n  {\n    \"repo\": \"acme/payment-service\",\n    \"sha\": \"e58c1a2\",\n    \"tag\": \"v2.0.0\"\n  },\n  {\n    \"repo\": \"acme/payment-service\",\n    \"sha\": \"c8f42b1\",\n    \"tag\": \"v9.0.0\"\n  }\n]"
+      "tool_result": "{\"items\": [{\"repo\": \"acme/payment-service\", \"sha\": \"a7c42f0\", \"tag\": \"v2.1.0\"}, {\"repo\": \"acme/payment-service\", \"sha\": \"d19a603\", \"tag\": \"v3.1.0-rc1\"}, {\"repo\": \"acme/payment-service\", \"sha\": \"e58c1a2\", \"tag\": \"v2.0.0\"}, {\"repo\": \"acme/payment-service\", \"sha\": \"c8f42b1\", \"tag\": \"v9.0.0\"}]}"
     },
     {
       "seq": 5,
       "kind": "llm",
-      "name": "gpt-4.1-mini",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "fake",
+      "started_at": "2026-12-16T05:33:14.428791+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -119,7 +119,7 @@
     "out_tokens": 0,
     "cost_krw": 0.0,
     "llm_sec": 0,
-    "tool_sec": 0,
+    "tool_sec": 0.015000000013969839,
     "wait_sec": 0,
     "api_retries": 0
   }

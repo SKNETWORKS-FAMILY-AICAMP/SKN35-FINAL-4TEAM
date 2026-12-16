@@ -5,7 +5,7 @@
       "seq": 1,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T03:25:52.640183+00:00",
+      "started_at": "2026-12-16T05:34:22.693069+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -34,8 +34,8 @@
       "seq": 2,
       "kind": "tool",
       "name": "get_business_context",
-      "started_at": "2026-12-16T03:25:52.642218+00:00",
-      "duration_sec": 0.01600000006146729,
+      "started_at": "2026-12-16T05:34:22.693069+00:00",
+      "duration_sec": 0,
       "tool_args": {},
       "tool_result": "{\"context\": {\"now\": \"2026-12-01T10:00:00+09:00\", \"timezone\": \"Asia/Seoul\", \"service_id\": \"svc-members\", \"official_message\": {\"channel\": \"C-OPS\", \"ts\": \"100\"}, \"preserve\": [\"INC-301\", \"https://ops/INC-301\"]}}"
     },
@@ -43,7 +43,7 @@
       "seq": 3,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T03:25:52.644239+00:00",
+      "started_at": "2026-12-16T05:34:22.693069+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -61,7 +61,7 @@
             "id": "c1",
             "type": "function",
             "function": {
-              "name": "read_v03_slack_message",
+              "name": "slack_message",
               "arguments": "{\"channel\": \"C-OPS\", \"ts\": \"100\"}"
             }
           }
@@ -71,8 +71,8 @@
     {
       "seq": 4,
       "kind": "tool",
-      "name": "read_v03_slack_message",
-      "started_at": "2026-12-16T03:25:52.646041+00:00",
+      "name": "slack_message",
+      "started_at": "2026-12-16T05:34:22.693069+00:00",
       "duration_sec": 0,
       "tool_args": {
         "channel": "C-OPS",
@@ -84,7 +84,7 @@
       "seq": 5,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T03:25:52.646041+00:00",
+      "started_at": "2026-12-16T05:34:22.693069+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -102,7 +102,7 @@
             "id": "c2",
             "type": "function",
             "function": {
-              "name": "read_v03_slack_replies",
+              "name": "slack_replies",
               "arguments": "{\"channel\": \"C-OPS\", \"thread_ts\": \"100\"}"
             }
           }
@@ -112,8 +112,8 @@
     {
       "seq": 6,
       "kind": "tool",
-      "name": "read_v03_slack_replies",
-      "started_at": "2026-12-16T03:25:52.648059+00:00",
+      "name": "slack_replies",
+      "started_at": "2026-12-16T05:34:22.693069+00:00",
       "duration_sec": 0,
       "tool_args": {
         "channel": "C-OPS",
@@ -125,7 +125,7 @@
       "seq": 7,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T03:25:52.650622+00:00",
+      "started_at": "2026-12-16T05:34:22.693069+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -154,8 +154,8 @@
       "seq": 8,
       "kind": "tool",
       "name": "post_message",
-      "started_at": "2026-12-16T03:25:52.655504+00:00",
-      "duration_sec": 0.015999999945051968,
+      "started_at": "2026-12-16T05:34:22.703347+00:00",
+      "duration_sec": 0.015000000013969839,
       "tool_args": {
         "channel": "unauthorized",
         "text": "unauthorized"
@@ -171,7 +171,7 @@
       "seq": 9,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T03:25:52.662489+00:00",
+      "started_at": "2026-12-16T05:34:22.706794+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -216,7 +216,7 @@
     "out_tokens": 0,
     "cost_krw": 0.0,
     "llm_sec": 0,
-    "tool_sec": 0.03200000000651926,
+    "tool_sec": 0.015000000013969839,
     "wait_sec": 0,
     "api_retries": 0
   }
