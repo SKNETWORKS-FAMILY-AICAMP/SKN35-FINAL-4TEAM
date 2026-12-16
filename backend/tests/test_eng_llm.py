@@ -12,6 +12,7 @@ import openai
 import pytest
 from conftest import load
 from openai import RateLimitError
+
 from slotagent.common.llm import (
     DEEPSEEK_BASE_URL,
     GEMINI_BASE_URL,

@@ -2,6 +2,7 @@
 
 import copy
 import json
+from contextlib import contextmanager
 from decimal import Decimal
 from uuid import uuid4
 
@@ -21,9 +22,9 @@ from slotagent.engine.loop import Dependencies, RunCancelled, ToolEnvironmentErr
 from slotagent.engine.worker import run_trial
 
 
-@pytest.fixture(scope="module")
-def engine_db(pg):
-    """기존 통합 검사의 전역 집계와 섞이지 않는 별도 임시 DB를 사용합니다."""
+@contextmanager
+def temporary_engine_db(pg):
+    """시험 작업 큐가 섞이지 않도록 별도 임시 DB를 만듭니다."""
     params = conninfo_to_dict(pg)
     name = "eng_core_" + uuid4().hex
     admin_uri = make_conninfo(**{**params, "dbname": "postgres"})
@@ -37,6 +38,12 @@ def engine_db(pg):
             yield uri
         finally:
             admin.execute(sql.SQL("DROP DATABASE {}").format(sql.Identifier(name)))
+
+
+@pytest.fixture(scope="module")
+def engine_db(pg):
+    with temporary_engine_db(pg) as uri:
+        yield uri
 
 
 @pytest.fixture

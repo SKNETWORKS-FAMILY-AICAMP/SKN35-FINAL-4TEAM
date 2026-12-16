@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 from jsonschema import Draft202012Validator
+
 from slotagent.grading.eng_rules import RulePolicyRequired
 
 ROOT = Path(__file__).resolve().parents[2]
