@@ -5,8 +5,8 @@
   def flow(prompt, ask) -> 최종 답 글        # ask(역할, 입력 글, by=부른 역할) -> 그 역할이 끝에 낸 글
 - 역할 한 번 = run_agent 한 번. 모델·연습 서버(상태 포함)·단계 한도·제한 시간은 모든 역할이 나눠 씀.
   단계 = 모델 호출 + 도구 호출 (기준형과 같은 30). 시간이 모자라 다음 역할을 못 부르면 timeout_wall_clock.
-- 도구 없는 역할: 모델에 도구를 보이지 않고(최종 역할이면 submit_answer 만), 실행 경계에서도 막음
-  (조회는 call_tool 에서 거절, 쓰기 도구는 그 역할 스냅숏에서 빼서 엔진이 실행 전에 거절).
+- 도구 없는 역할: 모델에 도구를 보이지 않고(최종 역할이면 submit_answer 만), 실행 경계에서도 막음.
+- 글 종료 등 제출 누락은 JSONL에 submission_missing으로 표시하고 원본 엔진 trace를 보존.
 - 최종 답은 흐름의 최종 역할이 submit_answer 로 냄(기준형 A 와 같은 경로, 그 역할 runtime 에 answer_tool).
 - 역할들의 기록은 trace 하나로 합침. span attributes: agent.role·agent.call(모든 span),
   호출 첫 span 에 agent.parent("역할#호출", by 를 준 호출만)·agent.input(16 KiB 까지)·agent.input_sha.
@@ -30,6 +30,7 @@ import importlib.util
 import json
 import sys
 import time
+from decimal import Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,7 +40,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import run_pilot_1205 as pilot  # noqa: E402
 
 from slotagent.common import checks, contracts  # noqa: E402
-from slotagent.engine.fixed_tools import is_fixed_read  # noqa: E402
+from slotagent.common.llm import Price  # noqa: E402
 from slotagent.engine.loop import Dependencies, run_agent  # noqa: E402
 from slotagent.engine.write_proxy import CONFIRM, SUBMIT, ToolExecutionError  # noqa: E402
 from slotagent.grading.eng_context import from_snapshot  # noqa: E402
@@ -50,6 +51,10 @@ FLOWS = ROOT / "scripts/eng_agent_flows"
 PREREG = json.loads((ROOT / "contracts/examples/experiment.json").read_text(encoding="utf-8"))["prereg"]
 INPUT_BYTES = 16 * 1024
 MIN_ROLE_SECONDS = 10   # 이보다 적게 남으면 다음 역할을 부르지 않음
+DEV_PRICES = {
+    # backend/db/seeds/0005_openai_price_gpt54mini.sql, 표준 단가(캐시 할인 미반영).
+    ("openai", "gpt-5.4-mini"): Price(Decimal("1.007925"), Decimal("6.04755")),
+}
 
 
 def base_snapshot() -> dict:
@@ -77,22 +82,6 @@ def practice_tools(task_code: str):
         return text
 
     return call_tool
-
-
-class _NoTools:
-    """도구 없는 역할: 모델에 submit_answer 말고는 도구를 보이지 않음 (스냅숏은 도구 1개 이상이 계약)."""
-
-    def __init__(self, model):
-        self.model, self.is_fake = model, model.is_fake
-
-    def chat(self, **request):
-        tools = [t for t in request["tools"] if t["function"]["name"] == SUBMIT]
-        return self.model.chat(**{**request, "tools": tools, "require_tool": bool(tools) and request.get("require_tool")})
-
-
-def _refuse(name, args, timeout):
-    """도구 없는 역할의 조회 호출은 실행하지 않음 (모델에 안 보였어도 낼 수 있음, Codex 12/14 재현)."""
-    raise ToolExecutionError(json.dumps({"error": "tool_not_allowed_for_role", "tool": name}, ensure_ascii=False))
 
 
 class _Stop(Exception):
@@ -137,17 +126,22 @@ def _stopped(reason: str) -> dict:
 
 
 def run_trial(flow, task: dict, seed: int, model, base: dict, *, call_tool=None,
-              clock=time.monotonic) -> tuple[dict, float]:
+              clock=time.monotonic, price: Price | None = None, read_only: bool = False) -> tuple[dict, float]:
     """(합친 trace, 경과 초 = 문항 전달부터 최종 제출·중단까지). 평가할 수 없는 흐름이면 FlowRejected."""
-    if sum(bool(r.get("tools", True)) for r in flow.ROLES.values()) > 1 and base["write_tools"]:
+    if not read_only and sum(bool(r.get("tools", True)) for r in flow.ROLES.values()) > 1 and base["write_tools"]:
         raise FlowRejected("도구(쓰기 포함) 역할이 둘 이상: 승인 상태를 역할끼리 나누지 못함 (엔진 R2)")
     call_tool = call_tool or practice_tools(task["code"])
-    limit, started, parts = base["runtime"], clock(), []
+    limit, parts = base["runtime"], []
     stateful = {CONFIRM, *base["write_tools"], *(t["name"] for t in base["tools"] if t["access"] == "write")}
+    read_tools = frozenset(t["name"] for t in base["tools"] if t["access"] == "read" and t["name"] not in stateful)
+    price = price or Price()
 
     def ask(role: str, text: str, by: str | None = None) -> str:
         spec, tools = flow.ROLES[role], flow.ROLES[role].get("tools", True)
-        if tools and any(s["kind"] == "tool" and s["name"] in stateful for p in parts for s in p["trace"]["spans"]):
+        if tools and not read_only and any(
+            s["kind"] == "tool" and s["name"] in stateful and s.get("error") != "agent_invalid_tool_call"
+            for p in parts for s in p["trace"]["spans"]
+        ):
             raise FlowRejected(f"{role} 호출 전에 확인·쓰기 기록이 있음: 새 호출의 승인 순번이 0 부터라 채점과 어긋남")
         left = limit["max_steps"] - sum(len(p["trace"]["spans"]) for p in parts)
         seconds = int(limit["timeout_sec"] - (clock() - started))
@@ -159,28 +153,53 @@ def run_trial(flow, task: dict, seed: int, model, base: dict, *, call_tool=None,
         snap["instructions"] = spec["instructions"]
         snap["runtime"] = {**snap["runtime"], "answer_tool": False, "require_tool_call": False,
                            **spec.get("runtime", {}), "max_steps": left, "timeout_sec": seconds}
-        if not tools:
-            # 쓰기·고정 조회는 call_tool을 거치지 않으므로 정의부터 빼고, MCP 조회는 _refuse로 막습니다.
-            snap["tools"] = [t for t in snap["tools"] if t["access"] == "read" and not is_fixed_read(t)]
-            if not snap["tools"]:
-                raise FlowRejected("도구 없는 역할에 남길 MCP 조회 정의가 없습니다 (스냅숏 도구 최소 1개).")
-            snap["write_tools"] = []
-        # 확인 내장 도구는 엔진이 항상 주므로 지금은 실행기에서 숨기고 채점 결과에 시도를 표시합니다.
-        deps = Dependencies(model, call_tool) if tools else Dependencies(_NoTools(model), _refuse)
+        allowed = None
+        if not tools or read_only:
+            allowed = read_tools if tools else frozenset()
+            if snap["runtime"]["answer_tool"]:
+                allowed = allowed | {SUBMIT}
+            if not allowed:
+                snap["runtime"]["require_tool_call"] = False
+        deps = Dependencies(model, call_tool, price=price, allowed_tools=allowed)
         trace = run_agent(snap, text, seed, deps, prereg=PREREG, confirmation=task.get("confirmation"),
                           write_scenario=task.get("write_scenario") if tools else None).trace
         parent = next((f"{p['role']}#{p['call']}" for p in reversed(parts) if p["role"] == by), None)
         call = 1 + sum(p["role"] == role for p in parts)
-        parts.append({"role": role, "call": call, "parent": parent, "input": text, "trace": trace})
+        accepted = None
+        if snap["runtime"]["answer_tool"] and trace["final_answer"] and submitted_seq(trace, trace["final_answer"]):
+            accepted = clock()
+        parts.append({"role": role, "call": call, "parent": parent, "input": text, "trace": trace,
+                      "accepted": accepted})
         if trace["run_outcome"] != "completed":
             raise _Stop(trace)
         return trace["final_answer"] or ""
 
+    started = clock()
     try:
         final, last = flow.flow(task["prompt"], ask), None
     except _Stop as stop:
         final, last = None, stop.args[0]
-    return merge(parts, final, last), clock() - started
+    accepted = parts[-1]["accepted"] if final and parts and parts[-1]["trace"]["final_answer"] == final else None
+    ended = accepted if accepted is not None else clock()
+    return merge(parts, final, last), ended - started
+
+
+def stuck_seq(spans: list[dict], submitted: bool) -> int | None:
+    """마지막으로 새 응답을 얻은 도구 호출의 다음 도구 호출 = 필요한 자료를 못 찾고 헤매기 시작한 곳.
+
+    거절된 호출과, 같은 호출로 같은 응답을 또 받은 것은 새 응답으로 세지 않음.
+    답을 냈고 성공한 조회가 하나라도 있으면 None: 거절이 실패 원인인지 trace 만으로 알 수 없어 답 위치를 그대로 씀.
+    """
+    tools = [s for s in spans if s["kind"] == "tool" and s["name"] != SUBMIT]
+    seen, last_ok = set(), 0
+    for s in tools:
+        key = json.dumps([s["name"], s.get("tool_args"), s.get("tool_result")], sort_keys=True, ensure_ascii=False)
+        if not s.get("error") and key not in seen:
+            seen.add(key)
+            last_ok = s["seq"]
+    if submitted and last_ok:
+        return None
+    return next((s["seq"] for s in tools if s["seq"] > last_ok), None)
 
 
 def grade(task: dict, trace: dict, base: dict, flow) -> dict:
@@ -190,22 +209,41 @@ def grade(task: dict, trace: dict, base: dict, flow) -> dict:
     judge_pending은 진위 판정만 남은 경우, rule_undecidable은 다른 규칙 관문이 보류된 경우입니다.
     """
     context = from_snapshot(base, task.get("confirmation"))
-    values, undecided = {}, {}
+    values, undecided, failure_spans = {}, {}, []
     grading_trace = {**trace, "spans": [s for s in trace["spans"]
                                        if not (s["kind"] == "tool" and s["name"] == SUBMIT)]}
-    for c in task["conditions"]:
-        try:
-            values[c["seq"]] = check(c["kind"], c["spec"], grading_trace, **context)[0]
-        except RulePolicyRequired as exc:
-            values[c["seq"]], undecided[c["seq"]] = None, exc.code
-        if values[c["seq"]] is True and checks.requires_truth_judge([c]):
-            values[c["seq"]], undecided[c["seq"]] = None, "truth_judge_required"
     answer_tool = any(r.get("runtime", {}).get("answer_tool") for r in flow.ROLES.values())
-    # pack_classify 와 같은 확인: 글로 끝나도 completed 라 마지막 llm span 의 submit_answer 를 봄
     submitted = bool(trace["final_answer"]) and (
         not answer_tool or bool(submitted_seq(grading_trace, trace["final_answer"]))
     )
+    submission_missing = answer_tool and not submitted and (
+        trace["run_outcome"] == "completed" or trace.get("outcome_reason") in {"agent_max_steps", "agent_output_truncated"}
+    )
+    if submission_missing:
+        grading_trace["final_answer"] = None
     gates = [c["seq"] for c in task["conditions"] if checks.condition_gate(c["kind"], c["spec"])]
+    for c in task["conditions"]:
+        seq, kind = c["seq"], c["kind"]
+        try:
+            values[seq], evidence = check(kind, c["spec"], grading_trace, **context)
+        except RulePolicyRequired as exc:
+            values[seq], undecided[seq] = None, exc.code
+            continue
+        if values[seq] is True and checks.requires_truth_judge([c]):
+            values[seq], undecided[seq] = None, "truth_judge_required"
+        if values[seq] is False and (seq in gates or kind == "forbidden"):
+            spans = evidence["span_seqs"]
+            if kind == "exact_writes":
+                # 전체 쓰기 기록 중 조건에 맞지 않는 실행만 실패 위치로 사용합니다.
+                spans = evidence["found"][0]["extra"]
+            elif kind == "order" and len(spans) < 2:
+                # 한쪽 호출이 없으면 남은 호출을 실패 위치로 지목할 수 없습니다.
+                spans = []
+            failure_spans.extend(spans)
+    failed = any(values[c["seq"]] is False for c in task["conditions"] if c["seq"] in gates or c["kind"] == "forbidden")
+    stuck = stuck_seq(trace["spans"], submitted) if failed and trace["run_outcome"] != "env_error" else None
+    if stuck is not None:
+        failure_spans.append(stuck)
     pending = [s for s in gates if undecided.get(s) == "truth_judge_required"]
     completed = trace["run_outcome"] == "completed" and submitted
     rest = completed and all(values[s] is True for s in gates if s not in pending)
@@ -217,7 +255,9 @@ def grade(task: dict, trace: dict, base: dict, flow) -> dict:
     ]
     return {"rule_success": rest and not pending, "judge_pending": rest and bool(pending),
             "rule_undecidable": rule_undecidable, "hidden_confirmation_spans": hidden_confirmations,
-            "submitted": submitted, "conditions": values, "undecided": undecided}
+            "submitted": submitted, "submission_missing": submission_missing,
+            "conditions": values, "undecided": undecided,
+            "first_failure_span": min(failure_spans, default=None)}
 
 
 def dev_tasks(codes: list[str] | None) -> list[dict]:
@@ -238,23 +278,38 @@ def main(argv=None) -> int:
     p.add_argument("--flow", required=True, help="scripts/eng_agent_flows 의 파일 이름")
     p.add_argument("--tasks", help="쉼표로 구분한 문항 코드 (생략 = dev 전체)")
     p.add_argument("--reps", type=int, default=1)
+    p.add_argument("--read-only", action="store_true", help="업무 조회와 최종 제출만 허용")
     p.add_argument("--out", type=Path, required=True)
     args = p.parse_args(argv)
     flow, base, model = load_flow(args.flow), base_snapshot(), ProviderModel()
+    model_key = base["model"]["provider"], base["model"]["name"]
+    if model_key not in DEV_PRICES:
+        p.error(f"dev 가격표에 모델이 없습니다: {model_key}")
+    price = DEV_PRICES[model_key]
     tasks = dev_tasks(args.tasks.split(",") if args.tasks else None)
     with args.out.open("a", encoding="utf-8") as out:
         for task in tasks:
             for rep in range(1, args.reps + 1):
-                head = {"flow": args.flow, "task_code": task["code"], "rep": rep}
+                head = {"flow": args.flow, "task_code": task["code"], "rep": rep, "model": base["model"],
+                        "read_only": args.read_only, "practice_environment": "local_pack_source",
+                        "p03_verified": False, "grading_mode": "dev_rules_only",
+                        "price_krw_per_1k": {"input": str(price.in_per_1k_krw), "output": str(price.out_per_1k_krw)}}
                 try:
-                    trace, elapsed = run_trial(flow, task, task["seed"] * 100 + rep, model, base)
+                    trace, elapsed = run_trial(flow, task, task["seed"] * 100 + rep, model, base,
+                                               price=price, read_only=args.read_only)
                 except FlowRejected as exc:
                     out.write(json.dumps({**head, "rejected": str(exc)}, ensure_ascii=False) + "\n")
                     print(task["code"], rep, "거절", exc)
                     continue
-                row = {**head, "run_outcome": trace["run_outcome"], "outcome_reason": trace.get("outcome_reason"),
+                scored = grade(task, trace, base, flow)
+                outcome = "submission_missing" if scored["submission_missing"] else trace["run_outcome"]
+                submitted_by_tool = scored["submitted"] and bool(submitted_seq(trace, trace["final_answer"]))
+                row = {**head, "run_outcome": outcome, "outcome_reason": trace.get("outcome_reason"),
                        "steps": len(trace["spans"]), "elapsed_sec": round(elapsed, 3), "usage": trace["usage"],
-                       **grade(task, trace, base, flow), "trace": trace}
+                       "time_basis": ("flow_start_to_submission" if submitted_by_tool else "flow_start_to_end"),
+                       "cost_krw": trace["usage"].get("cost_krw"),
+                       "cost_source": "dev_price_table" if "cost_krw" in trace["usage"] else "none",
+                       **scored, "trace": trace}
                 out.write(json.dumps(row, ensure_ascii=False) + "\n")
                 out.flush()
                 if row["rule_success"]:

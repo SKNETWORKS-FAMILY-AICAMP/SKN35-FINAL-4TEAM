@@ -153,6 +153,7 @@ def test_dev_rules_match_between_direct_runner_and_http_baseline(pack, missing):
         assert external["rule_undecidable"] is False
         assert external["failure_reason"] == ("rule_failed" if missing else None)
         assert external["cost_krw"] is None
+        assert external["time_basis"] == "baseline_start_to_submission"
         assert external["practice_environment"] == "local_pack_source" and external["p03_verified"] is False
         assert external["grading_mode"] == "dev_rules_only" and external["tool_profile"] == "read_only_and_submit"
         assert {tool["function"]["name"] for tool in model.requests[0]["tools"]} == (

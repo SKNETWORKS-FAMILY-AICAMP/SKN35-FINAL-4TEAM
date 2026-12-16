@@ -59,6 +59,8 @@ class Dependencies:
     before_model_call: Callable[[], None] = lambda: None
     # test_space·dry_run 쓰기를 보내는 연결 (러너·API, ④). 승인된 쓰기만 받음. 없으면 그런 도구가 있는 후보는 거절
     send_write: Callable[[str, dict, str, float], str] | None = None
+    # 역할별 제한이 있으면 모델 요청과 실제 호출 검사에 같은 목록을 사용합니다.
+    allowed_tools: frozenset[str] | None = None
 
 
 @dataclass(frozen=True)
@@ -117,6 +119,8 @@ def run_agent(
     if "reasoning_effort" in runtime:
         forced["reasoning_effort"] = runtime["reasoning_effort"]
     every = [*snap["tools"], *proxy.tools, *([SEARCH_TOOL] if search else []), *([SUBMIT_TOOL] if answer_tool else [])]
+    if deps.allowed_tools is not None:
+        every = [tool for tool in every if tool["name"] in deps.allowed_tools]
     final = None
     steps = 0
     failed: Counter[str] = Counter()  # tool_error 로 끝난 (도구, 인자)별 횟수 (12/08 파일럿 단계 초과 233건이 반복)

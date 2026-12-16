@@ -39,8 +39,9 @@ def _passed(verdict):
 
 def flow(prompt, ask):
     evidence = ask("investigator", prompt)
-    verdict = ask("verifier", f"질문:\n{prompt}\n\n조사관 증거:\n{evidence}")
+    verdict = ask("verifier", f"질문:\n{prompt}\n\n조사관 증거:\n{evidence}", by="investigator")
     if not _passed(verdict):
-        evidence = ask("investigator", f"{prompt}\n\n검증관 지적 (1회 재조회):\n{verdict}")
-        verdict = ask("verifier", f"질문:\n{prompt}\n\n조사관 증거:\n{evidence}")
-    return ask("orchestrator", f"질문:\n{prompt}\n\n조사관 증거:\n{evidence}\n\n검증관 판정:\n{verdict}")
+        evidence = ask("investigator", f"{prompt}\n\n검증관 지적 (1회 재조회):\n{verdict}", by="verifier")
+        verdict = ask("verifier", f"질문:\n{prompt}\n\n조사관 증거:\n{evidence}", by="investigator")
+    return ask("orchestrator", f"질문:\n{prompt}\n\n조사관 증거:\n{evidence}\n\n검증관 판정:\n{verdict}\n\n"
+               "최종 JSON 객체를 submit_answer의 answer 인자로 제출하세요.", by="verifier")

@@ -280,7 +280,10 @@ async def run_baseline(gateway: Gateway, key: TrialKey, snapshot: dict, seed: in
                         reason = exc.reason
                     finally:
                         trial.close()
-        return trial.result(termination_reason=reason)
+        result = trial.result(termination_reason=reason)
+        # 외부 CLI의 프로세스 기동 시간과 달리 기준형은 연결 준비 뒤 실행을 잽니다.
+        result["time_basis"] = "baseline_start_to_submission" if result["submitted"] else "baseline_start_to_end"
+        return result
 
 
 async def _main(args):

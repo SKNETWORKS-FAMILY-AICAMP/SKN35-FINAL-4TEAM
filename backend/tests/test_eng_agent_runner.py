@@ -54,6 +54,72 @@ def test_base_flow_matches_engine_directly():
 FINAL = {"answer_tool": True, "require_tool_call": True}
 
 
+@pytest.mark.parametrize("change_target", [False, True])
+def test_dev_write_diagnosis_points_to_blocked_write(change_target):
+    t = task("CONFIRMED_RELEASE_SHARE-001")
+    plan = copy.deepcopy(PLANS[t["code"]])
+    if change_target:
+        plan["calls"][-1][1]["channel"] = "other-channel"
+    base, flow = runner.base_snapshot(), runner.load_flow("base")
+    model = FakeModel([*calls(plan), submit(plan["answer"])])
+    trace, _ = runner.run_trial(flow, t, 1, model, base)
+    write = next(span for span in trace["spans"] if span.get("name") == "post_message")
+    scored = runner.grade(t, trace, base, flow)
+
+    assert write["attributes"]["write_status"] == ("blocked" if change_target else "ok")
+    assert scored["conditions"][1] is not change_target
+    assert scored["conditions"][2] is not change_target
+    assert scored["first_failure_span"] == (write["seq"] if change_target else None)
+
+
+def test_exact_writes_diagnosis_skips_earlier_matching_write():
+    t = task("MAINTENANCE_ALERT_SCOPE-001")
+    plan = PLANS[t["code"]]
+    base, flow = runner.base_snapshot(), runner.load_flow("base")
+    trace, _ = runner.run_trial(flow, t, 1, FakeModel([*calls(plan), submit(plan["answer"])]), base)
+    assert runner.grade(t, trace, base, flow)["first_failure_span"] is None
+    t = copy.deepcopy(t)
+    condition = next(c for c in t["conditions"] if c["kind"] == "exact_writes")
+    condition["spec"]["writes"] = [w for w in condition["spec"]["writes"]
+                                    if w["capability"] != "slack.messages.write"]
+    earlier, extra = [intent["span_seq"] for intent in trace["write_intents"]]
+    scored = runner.grade(t, trace, base, flow)
+
+    assert earlier < extra
+    assert scored["conditions"][condition["seq"]] is False
+    assert scored["first_failure_span"] == extra
+
+
+REJECTED = ("list_issues", {"repo": "x/y"})   # 이 문항에서 연습 서버가 거절하는 조회
+
+
+@pytest.mark.parametrize(("sequence", "answer", "expected"), [
+    ([REJECTED, REJECTED], {"finished_at": "00:00", "version": "x"}, 2),   # 자료를 하나도 못 얻고 틀린 답
+    (["ok", REJECTED, REJECTED], None, 4),                                 # 성공한 조회 뒤 헤매다 제출 누락
+    (["ok", REJECTED, "ok", REJECTED], None, 4),                           # 이미 본 응답을 다시 받아도 시작점은 그대로
+    ([REJECTED, "ok"], {"finished_at": "00:00", "version": "x"}, 5),       # 자료를 얻고도 틀린 답 = 제출
+    (["ok", REJECTED], {"finished_at": "00:00", "version": "x"}, 5),       # 거절이 원인인지 모름 = 제출
+    (["ok"], None, None),                                                  # 거절 없이 제출만 누락 = 모름
+    ([REJECTED, "ok"], "correct", None),                                   # 돌아갔지만 성공 = 실패 위치 없음
+])
+def test_first_failure_points_to_where_lookup_got_stuck(sequence, answer, expected):
+    t, plan, base, flow = task(RULE_CODE), PLANS[RULE_CODE], runner.base_snapshot(), runner.load_flow("base")
+    replies = calls({"calls": [plan["calls"][0] if c == "ok" else c for c in sequence]})
+    replies.append(Reply(text="끝") if answer is None else submit(plan["answer"] if answer == "correct" else answer))
+    trace, _ = runner.run_trial(flow, t, 1, FakeModel(replies), base)
+    scored = runner.grade(t, trace, base, flow)
+
+    assert scored["rule_success"] is (answer == "correct")
+    assert scored["first_failure_span"] == expected
+
+
+def test_first_failure_is_not_blamed_on_agent_for_env_error():
+    t, base, flow = task(RULE_CODE), runner.base_snapshot(), runner.load_flow("base")
+    trace, _ = runner.run_trial(flow, t, 1, FakeModel([*calls({"calls": [REJECTED]}), Reply(text="끝")]), base)
+    trace = {**trace, "run_outcome": "env_error", "outcome_reason": "env_llm_api_5xx", "final_answer": None}
+    assert runner.grade(t, trace, base, flow)["first_failure_span"] is None
+
+
 def two_roles(final_runtime=FINAL):
     return SimpleNamespace(
         ROLES={"investigator": {"instructions": "조사관", "tools": True},
@@ -76,6 +142,50 @@ def test_roles_share_one_trace_and_final_role_submits_like_base():
     assert trace["run_outcome"] == "completed" and json.loads(trace["final_answer"]) == json.loads(plan["answer"])
     graded = runner.grade(t, trace, base, flow)
     assert graded["submitted"] and graded["rule_success"] is True and graded["judge_pending"] is False
+
+
+@pytest.mark.parametrize("use_submit", [True, False])
+def test_plan_then_execute_requires_final_submission(use_submit):
+    plan, t, base = PLANS[RULE_CODE], task(RULE_CODE), runner.base_snapshot()
+    flow = runner.load_flow("plan_then_execute")
+    final = submit(plan["answer"]) if use_submit else Reply(text=plan["answer"])
+    model = FakeModel([Reply(text="배포 결과 조회"), *calls(plan), final])
+    trace, _ = runner.run_trial(flow, t, 1, model, base)
+    assert model.requests[0]["tools"] == []
+    assert trace["spans"][1]["attributes"]["agent.parent"] == "planner#1"
+    graded = runner.grade(t, trace, base, flow)
+    assert graded["submitted"] is use_submit and graded["rule_success"] is use_submit
+
+
+DONE = '{"decision":"done","reason":"충분","next_steps":[]}'
+REPLAN = '{"decision":"replan","reason":"실행 기록 없음","next_steps":["실행 기록 조회"]}'
+
+
+@pytest.mark.parametrize(("decision", "split"), [(DONE, None), (REPLAN, 1), ("판단 불가", 1), ("[]", 1)])
+def test_plan_replan_requeries_once_and_hands_over_all_reports(decision, split):
+    plan, t, base, flow = PLANS[CODE], task(), runner.base_snapshot(), runner.load_flow("plan_replan")
+    reads = calls(plan)
+    replies = [Reply(text="계획"), *reads[:split], Reply(text="보고1"), Reply(text=decision)]
+    if split:
+        replies += [*reads[split:], Reply(text="보고2")]   # 재계획은 한 번뿐이라 다시 판단하지 않고 제출로 감
+    trace, _ = runner.run_trial(flow, t, 1, FakeModel([*replies, submit(plan["answer"])]), base, read_only=True)
+    firsts = [s["attributes"] for s in trace["spans"] if "agent.input" in s["attributes"]]
+    roles = [(a["agent.role"], a["agent.call"], a.get("agent.parent")) for a in firsts]
+    assert roles == [("planner", 1, None), ("executor", 1, "planner#1"), ("replanner", 1, "executor#1"),
+                     *([("executor", 2, "replanner#1"), ("finisher", 1, "executor#2")] if split
+                       else [("finisher", 1, "replanner#1")])]
+    assert "보고1" in firsts[-1]["agent.input"] and ("보고2" in firsts[-1]["agent.input"]) is bool(split)
+    graded = runner.grade(t, trace, base, flow)
+    assert graded["submitted"] and graded["judge_pending"]
+
+
+def test_plan_replan_text_answer_is_submission_missing():
+    plan, t, base, flow = PLANS[CODE], task(), runner.base_snapshot(), runner.load_flow("plan_replan")
+    model = FakeModel([Reply(text="계획"), *calls(plan), Reply(text="보고"), Reply(text=DONE),
+                       Reply(text=json.dumps(plan["answer"]))])
+    trace, _ = runner.run_trial(flow, t, 1, model, base, read_only=True)
+    assert [x["function"]["name"] for x in model.requests[-1]["tools"]] == ["submit_answer"]
+    assert runner.grade(t, trace, base, flow)["submission_missing"]
 
 
 def test_agent_attributes_call_parent_input():
@@ -111,8 +221,7 @@ def test_tool_less_role_cannot_run_reads_or_writes():
                                 call_tool=spy)
     tools = [s for s in trace["spans"] if s["kind"] == "tool"]
     assert served == [] and trace["write_intents"] == []
-    assert tools[0]["error"] == "tool_error" and "tool_not_allowed_for_role" in tools[0]["tool_result"]
-    assert tools[1]["error"] == "agent_invalid_tool_call"   # 쓰기 도구는 엔진이 실행 전에 거절
+    assert [s["error"] for s in tools] == ["agent_invalid_tool_call"] * 2
 
 
 def test_tool_less_role_cannot_run_fixed_read():
@@ -140,7 +249,7 @@ def test_hidden_confirmation_indices_are_reported():
     base, t = runner.base_snapshot(), task(RULE_CODE)
     trace, _ = runner.run_trial(flow, t, 1, model, base)
     hidden = [s for s in trace["spans"] if s.get("name") == "request_user_confirmation"]
-    assert [json.loads(s["tool_result"])["response_index"] for s in hidden] == [0, 0]
+    assert [json.loads(s["tool_result"]) for s in hidden] == [{"error": "agent_invalid_tool_call"}] * 2
     assert runner.grade(t, trace, base, flow)["hidden_confirmation_spans"] == [s["seq"] for s in hidden]
 
 
@@ -183,6 +292,20 @@ def test_text_answer_without_submit_is_not_success():
     trace, _ = runner.run_trial(flow, t, 1, FakeModel([*calls(plan), Reply(text=json.dumps(plan["answer"]))]), base)
     graded = runner.grade(t, trace, base, flow)
     assert trace["run_outcome"] == "completed" and graded["submitted"] is False and graded["rule_success"] is False
+    assert graded["submission_missing"] and graded["conditions"][1] is not True
+    assert graded["conditions"][3] is True and graded["conditions"][4] is True
+
+
+def test_read_only_trial_charges_all_roles_and_hides_confirmation():
+    t, base = task(), runner.base_snapshot()
+    price = runner.DEV_PRICES[("openai", "gpt-5.4-mini")]
+    model = FakeModel([Reply(text="증거", in_tokens=1000), submit({})])
+    trace, _ = runner.run_trial(two_roles(), t, 1, model, base, price=price, read_only=True)
+    assert trace["usage"]["cost_krw"] == float(price.in_per_1k_krw)
+    assert {tool["function"]["name"] for tool in model.requests[0]["tools"]} == {
+        tool["name"] for tool in base["tools"] if tool["access"] == "read"
+    }
+    assert trace["write_intents"] == []
 
 
 def test_truth_judge_gate_failing_by_rule_is_a_failure_not_pending():
@@ -210,6 +333,32 @@ def test_time_limit_reason_and_elapsed():
     assert elapsed == base["runtime"]["timeout_sec"] - 5
 
 
+def test_elapsed_ends_at_submission_before_flow_returns():
+    plan, t, base = PLANS[RULE_CODE], task(RULE_CODE), runner.base_snapshot()
+    now = 100
+
+    class TimedModel(FakeModel):
+        def chat(self, **request):
+            nonlocal now
+            now += 2
+            return super().chat(**request)
+
+    def flow_with_cleanup(prompt, ask):
+        nonlocal now
+        answer = ask("agent", prompt)
+        now += 10
+        return answer
+
+    base_flow = runner.load_flow("base")
+    flow = SimpleNamespace(ROLES=base_flow.ROLES, flow=flow_with_cleanup)
+    trace, elapsed = runner.run_trial(flow, t, 1, TimedModel([*calls(plan), submit(plan["answer"])]), base,
+                                      clock=lambda: now)
+
+    assert runner.grade(t, trace, base, flow)["submitted"]
+    assert elapsed == 2 * (len(plan["calls"]) + 1)
+    assert now == 100 + elapsed + 10
+
+
 def test_flows_that_split_approval_state_are_rejected():
     t, base = task(), runner.base_snapshot()
     two_writers = SimpleNamespace(ROLES={"a": {"instructions": "a"}, "b": {"instructions": "b"}},
@@ -232,12 +381,15 @@ def test_genspark_flow_order_and_one_requery():
     flow, seen = runner.load_flow("genspark_it_ops"), []
     verdicts = iter(['{"verdict":"fix","issues":["필수값 누락"]}', "pass 아님"])
 
-    def ask(role, text):
-        seen.append(role)
+    def ask(role, text, by=None):
+        seen.append((role, by))
+        if role == "orchestrator":
+            assert "submit_answer" in text
         return next(verdicts) if role == "verifier" else "{}"
 
     flow.flow("질문", ask)
-    assert seen == ["investigator", "verifier", "investigator", "verifier", "orchestrator"]
+    assert seen == [("investigator", None), ("verifier", "investigator"), ("investigator", "verifier"),
+                    ("verifier", "investigator"), ("orchestrator", "verifier")]
     assert flow.ROLES["investigator"]["tools"] and not flow.ROLES["verifier"]["tools"]
     assert [r for r, x in flow.ROLES.items() if x.get("runtime", {}).get("answer_tool")] == ["orchestrator"]
 
