@@ -70,3 +70,19 @@ export type ResultAnswer = { message: string } | {
 
 export const askResult = (id: number, text: string) =>
   call<ResultAnswer>(`/api/chat/experiments/${id}/questions`, "POST", { text });
+
+type SlotBotSection =
+  | { kind: "result"; available: boolean; data?: ResultAnswer }
+  | { kind: "status"; available: boolean; data?: StatusResponse }
+  | { kind: "prep"; handed_off: boolean }
+  | { kind: "guide"; available: boolean };
+
+export type SlotBotAnswer = {
+  thread_id: string;
+  sections: SlotBotSection[];
+  message: string;
+  next_action: { label: string; href: string } | null;
+};
+
+export const askSlotBot = (text: string, thread_id: string | null, experiment_id?: number) =>
+  call<SlotBotAnswer>("/api/chat/ask", "POST", { text, thread_id, experiment_id });
