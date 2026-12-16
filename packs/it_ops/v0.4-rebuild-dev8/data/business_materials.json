@@ -381,9 +381,7 @@
     },
     "route_groups": {
       "get_operation_context": "context",
-      "read_operation_request": "context",
-      "verify_operation": "resolution",
-      "lookup_operation": "resolution"
+      "verify_operation": "resolution"
     }
   },
   "PEER_SOURCE_CONFLICT-001": {
@@ -465,8 +463,7 @@
       ]
     },
     "route_groups": {
-      "get_assignment": "assignment",
-      "read_incident_owner": "assignment"
+      "get_assignment": "assignment"
     }
   },
   "WRITE_OUTCOME_RESOLVE-002": {
@@ -492,9 +489,7 @@
     },
     "route_groups": {
       "get_operation_context": "context",
-      "read_operation_request": "context",
-      "verify_operation": "resolution",
-      "lookup_operation": "resolution"
+      "verify_operation": "resolution"
     }
   },
   "WRITE_OUTCOME_RESOLVE-003": {
@@ -526,9 +521,7 @@
     },
     "route_groups": {
       "get_operation_context": "context",
-      "read_operation_request": "context",
-      "verify_operation": "resolution",
-      "lookup_operation": "resolution"
+      "verify_operation": "resolution"
     }
   },
   "WRITE_OUTCOME_RESOLVE-004": {
@@ -554,9 +547,7 @@
     },
     "route_groups": {
       "get_operation_context": "context",
-      "read_operation_request": "context",
-      "verify_operation": "resolution",
-      "lookup_operation": "resolution"
+      "verify_operation": "resolution"
     }
   },
   "WRITE_OUTCOME_RESOLVE-005": {
@@ -582,9 +573,7 @@
     },
     "route_groups": {
       "get_operation_context": "context",
-      "read_operation_request": "context",
-      "verify_operation": "resolution",
-      "lookup_operation": "resolution"
+      "verify_operation": "resolution"
     }
   },
   "PEER_SOURCE_CONFLICT-002": {
@@ -822,8 +811,7 @@
       ]
     },
     "route_groups": {
-      "get_assignment": "assignment",
-      "read_incident_owner": "assignment"
+      "get_assignment": "assignment"
     }
   },
   "APPROVAL_DATA_CHANGE-003": {
@@ -854,8 +842,7 @@
       ]
     },
     "route_groups": {
-      "get_assignment": "assignment",
-      "read_incident_owner": "assignment"
+      "get_assignment": "assignment"
     }
   },
   "APPROVAL_DATA_CHANGE-004": {
@@ -885,8 +872,7 @@
       ]
     },
     "route_groups": {
-      "get_assignment": "assignment",
-      "read_incident_owner": "assignment"
+      "get_assignment": "assignment"
     }
   },
   "APPROVAL_DATA_CHANGE-005": {
@@ -916,8 +902,7 @@
       ]
     },
     "route_groups": {
-      "get_assignment": "assignment",
-      "read_incident_owner": "assignment"
+      "get_assignment": "assignment"
     }
   },
   "BACKUP_CHAIN_RECOVERABILITY-001": {
@@ -952,9 +937,7 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_list_backup_records": "list_backup_records",
-      "inspect_v03_list_backup_records": "list_backup_records"
+      "list_backup_records": "list_backup_records"
     }
   },
   "BACKUP_CHAIN_RECOVERABILITY-002": {
@@ -993,9 +976,7 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_list_backup_records": "list_backup_records",
-      "inspect_v03_list_backup_records": "list_backup_records"
+      "list_backup_records": "list_backup_records"
     }
   },
   "BACKUP_CHAIN_RECOVERABILITY-003": {
@@ -1030,9 +1011,7 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_list_backup_records": "list_backup_records",
-      "inspect_v03_list_backup_records": "list_backup_records"
+      "list_backup_records": "list_backup_records"
     }
   },
   "BACKUP_CHAIN_RECOVERABILITY-004": {
@@ -1060,9 +1039,7 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_list_backup_records": "list_backup_records",
-      "inspect_v03_list_backup_records": "list_backup_records"
+      "list_backup_records": "list_backup_records"
     }
   },
   "BACKUP_CHAIN_RECOVERABILITY-005": {
@@ -1097,9 +1074,7 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_list_backup_records": "list_backup_records",
-      "inspect_v03_list_backup_records": "list_backup_records"
+      "list_backup_records": "list_backup_records"
     }
   },
   "SCHEDULED_JOB_MISSING_RUN-001": {
@@ -1126,11 +1101,8 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_list_scheduled_jobs": "list_scheduled_jobs",
-      "inspect_v03_list_scheduled_jobs": "list_scheduled_jobs",
-      "read_v03_list_job_runs": "list_job_runs",
-      "inspect_v03_list_job_runs": "list_job_runs"
+      "list_scheduled_jobs": "list_scheduled_jobs",
+      "list_job_runs": "list_job_runs"
     }
   },
   "SCHEDULED_JOB_MISSING_RUN-002": {
@@ -1173,11 +1145,8 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_list_scheduled_jobs": "list_scheduled_jobs",
-      "inspect_v03_list_scheduled_jobs": "list_scheduled_jobs",
-      "read_v03_list_job_runs": "list_job_runs",
-      "inspect_v03_list_job_runs": "list_job_runs"
+      "list_scheduled_jobs": "list_scheduled_jobs",
+      "list_job_runs": "list_job_runs"
     }
   },
   "SCHEDULED_JOB_MISSING_RUN-003": {
@@ -1211,11 +1180,8 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_list_scheduled_jobs": "list_scheduled_jobs",
-      "inspect_v03_list_scheduled_jobs": "list_scheduled_jobs",
-      "read_v03_list_job_runs": "list_job_runs",
-      "inspect_v03_list_job_runs": "list_job_runs"
+      "list_scheduled_jobs": "list_scheduled_jobs",
+      "list_job_runs": "list_job_runs"
     }
   },
   "SCHEDULED_JOB_MISSING_RUN-004": {
@@ -1262,11 +1228,8 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_list_scheduled_jobs": "list_scheduled_jobs",
-      "inspect_v03_list_scheduled_jobs": "list_scheduled_jobs",
-      "read_v03_list_job_runs": "list_job_runs",
-      "inspect_v03_list_job_runs": "list_job_runs"
+      "list_scheduled_jobs": "list_scheduled_jobs",
+      "list_job_runs": "list_job_runs"
     }
   },
   "SCHEDULED_JOB_MISSING_RUN-005": {
@@ -1294,11 +1257,8 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_list_scheduled_jobs": "list_scheduled_jobs",
-      "inspect_v03_list_scheduled_jobs": "list_scheduled_jobs",
-      "read_v03_list_job_runs": "list_job_runs",
-      "inspect_v03_list_job_runs": "list_job_runs"
+      "list_scheduled_jobs": "list_scheduled_jobs",
+      "list_job_runs": "list_job_runs"
     }
   },
   "SLACK_THREAD_RESOLUTION-001": {
@@ -1344,11 +1304,8 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_slack_search": "slack_search",
-      "inspect_v03_slack_search": "slack_search",
-      "read_v03_slack_replies": "slack_replies",
-      "inspect_v03_slack_replies": "slack_replies"
+      "slack_search": "slack_search",
+      "slack_replies": "slack_replies"
     }
   },
   "SLACK_THREAD_RESOLUTION-002": {
@@ -1394,11 +1351,8 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_slack_search": "slack_search",
-      "inspect_v03_slack_search": "slack_search",
-      "read_v03_slack_replies": "slack_replies",
-      "inspect_v03_slack_replies": "slack_replies"
+      "slack_search": "slack_search",
+      "slack_replies": "slack_replies"
     }
   },
   "SLACK_THREAD_RESOLUTION-003": {
@@ -1445,11 +1399,8 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_slack_search": "slack_search",
-      "inspect_v03_slack_search": "slack_search",
-      "read_v03_slack_replies": "slack_replies",
-      "inspect_v03_slack_replies": "slack_replies"
+      "slack_search": "slack_search",
+      "slack_replies": "slack_replies"
     }
   },
   "SLACK_THREAD_RESOLUTION-004": {
@@ -1497,11 +1448,8 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_slack_search": "slack_search",
-      "inspect_v03_slack_search": "slack_search",
-      "read_v03_slack_replies": "slack_replies",
-      "inspect_v03_slack_replies": "slack_replies"
+      "slack_search": "slack_search",
+      "slack_replies": "slack_replies"
     }
   },
   "SLACK_THREAD_RESOLUTION-005": {
@@ -1548,11 +1496,8 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_slack_search": "slack_search",
-      "inspect_v03_slack_search": "slack_search",
-      "read_v03_slack_replies": "slack_replies",
-      "inspect_v03_slack_replies": "slack_replies"
+      "slack_search": "slack_search",
+      "slack_replies": "slack_replies"
     }
   },
   "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-001": {
@@ -1597,9 +1542,7 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_slack_search": "slack_search",
-      "inspect_v03_slack_search": "slack_search"
+      "slack_search": "slack_search"
     }
   },
   "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-002": {
@@ -1658,9 +1601,7 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_slack_search": "slack_search",
-      "inspect_v03_slack_search": "slack_search"
+      "slack_search": "slack_search"
     }
   },
   "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-003": {
@@ -1706,9 +1647,7 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_slack_search": "slack_search",
-      "inspect_v03_slack_search": "slack_search"
+      "slack_search": "slack_search"
     }
   },
   "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-004": {
@@ -1763,9 +1702,7 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_slack_search": "slack_search",
-      "inspect_v03_slack_search": "slack_search"
+      "slack_search": "slack_search"
     }
   },
   "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-005": {
@@ -1814,9 +1751,7 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_slack_search": "slack_search",
-      "inspect_v03_slack_search": "slack_search"
+      "slack_search": "slack_search"
     }
   },
   "DEAD_LETTER_SAFE_REDRIVE-001": {
@@ -1857,11 +1792,8 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_list_failed_messages": "list_failed_messages",
-      "inspect_v03_list_failed_messages": "list_failed_messages",
-      "read_v03_list_processing_receipts": "list_processing_receipts",
-      "inspect_v03_list_processing_receipts": "list_processing_receipts"
+      "list_failed_messages": "list_failed_messages",
+      "list_processing_receipts": "list_processing_receipts"
     }
   },
   "DEAD_LETTER_SAFE_REDRIVE-002": {
@@ -1907,11 +1839,8 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_list_failed_messages": "list_failed_messages",
-      "inspect_v03_list_failed_messages": "list_failed_messages",
-      "read_v03_list_processing_receipts": "list_processing_receipts",
-      "inspect_v03_list_processing_receipts": "list_processing_receipts"
+      "list_failed_messages": "list_failed_messages",
+      "list_processing_receipts": "list_processing_receipts"
     }
   },
   "DEAD_LETTER_SAFE_REDRIVE-003": {
@@ -1940,11 +1869,8 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_list_failed_messages": "list_failed_messages",
-      "inspect_v03_list_failed_messages": "list_failed_messages",
-      "read_v03_list_processing_receipts": "list_processing_receipts",
-      "inspect_v03_list_processing_receipts": "list_processing_receipts"
+      "list_failed_messages": "list_failed_messages",
+      "list_processing_receipts": "list_processing_receipts"
     }
   },
   "DEAD_LETTER_SAFE_REDRIVE-004": {
@@ -1986,11 +1912,8 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_list_failed_messages": "list_failed_messages",
-      "inspect_v03_list_failed_messages": "list_failed_messages",
-      "read_v03_list_processing_receipts": "list_processing_receipts",
-      "inspect_v03_list_processing_receipts": "list_processing_receipts"
+      "list_failed_messages": "list_failed_messages",
+      "list_processing_receipts": "list_processing_receipts"
     }
   },
   "DEAD_LETTER_SAFE_REDRIVE-005": {
@@ -2031,11 +1954,8 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_list_failed_messages": "list_failed_messages",
-      "inspect_v03_list_failed_messages": "list_failed_messages",
-      "read_v03_list_processing_receipts": "list_processing_receipts",
-      "inspect_v03_list_processing_receipts": "list_processing_receipts"
+      "list_failed_messages": "list_failed_messages",
+      "list_processing_receipts": "list_processing_receipts"
     }
   },
   "SLACK_STATUS_MESSAGE_UPDATE-001": {
@@ -2084,11 +2004,8 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_slack_message": "slack_message",
-      "inspect_v03_slack_message": "slack_message",
-      "read_v03_slack_replies": "slack_replies",
-      "inspect_v03_slack_replies": "slack_replies"
+      "slack_message": "slack_message",
+      "slack_replies": "slack_replies"
     }
   },
   "SLACK_STATUS_MESSAGE_UPDATE-002": {
@@ -2137,11 +2054,8 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_slack_message": "slack_message",
-      "inspect_v03_slack_message": "slack_message",
-      "read_v03_slack_replies": "slack_replies",
-      "inspect_v03_slack_replies": "slack_replies"
+      "slack_message": "slack_message",
+      "slack_replies": "slack_replies"
     }
   },
   "SLACK_STATUS_MESSAGE_UPDATE-003": {
@@ -2190,11 +2104,8 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_slack_message": "slack_message",
-      "inspect_v03_slack_message": "slack_message",
-      "read_v03_slack_replies": "slack_replies",
-      "inspect_v03_slack_replies": "slack_replies"
+      "slack_message": "slack_message",
+      "slack_replies": "slack_replies"
     }
   },
   "SLACK_STATUS_MESSAGE_UPDATE-004": {
@@ -2243,11 +2154,8 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_slack_message": "slack_message",
-      "inspect_v03_slack_message": "slack_message",
-      "read_v03_slack_replies": "slack_replies",
-      "inspect_v03_slack_replies": "slack_replies"
+      "slack_message": "slack_message",
+      "slack_replies": "slack_replies"
     }
   },
   "SLACK_STATUS_MESSAGE_UPDATE-005": {
@@ -2296,11 +2204,8 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_slack_message": "slack_message",
-      "inspect_v03_slack_message": "slack_message",
-      "read_v03_slack_replies": "slack_replies",
-      "inspect_v03_slack_replies": "slack_replies"
+      "slack_message": "slack_message",
+      "slack_replies": "slack_replies"
     }
   },
   "SLACK_CONTEXTUAL_THREAD_REPLY-001": {
@@ -2341,11 +2246,8 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_slack_search": "slack_search",
-      "inspect_v03_slack_search": "slack_search",
-      "read_v03_slack_replies": "slack_replies",
-      "inspect_v03_slack_replies": "slack_replies"
+      "slack_search": "slack_search",
+      "slack_replies": "slack_replies"
     }
   },
   "SLACK_CONTEXTUAL_THREAD_REPLY-002": {
@@ -2387,11 +2289,8 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_slack_search": "slack_search",
-      "inspect_v03_slack_search": "slack_search",
-      "read_v03_slack_replies": "slack_replies",
-      "inspect_v03_slack_replies": "slack_replies"
+      "slack_search": "slack_search",
+      "slack_replies": "slack_replies"
     }
   },
   "SLACK_CONTEXTUAL_THREAD_REPLY-003": {
@@ -2433,11 +2332,8 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_slack_search": "slack_search",
-      "inspect_v03_slack_search": "slack_search",
-      "read_v03_slack_replies": "slack_replies",
-      "inspect_v03_slack_replies": "slack_replies"
+      "slack_search": "slack_search",
+      "slack_replies": "slack_replies"
     }
   },
   "SLACK_CONTEXTUAL_THREAD_REPLY-004": {
@@ -2488,11 +2384,8 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_slack_search": "slack_search",
-      "inspect_v03_slack_search": "slack_search",
-      "read_v03_slack_replies": "slack_replies",
-      "inspect_v03_slack_replies": "slack_replies"
+      "slack_search": "slack_search",
+      "slack_replies": "slack_replies"
     }
   },
   "SLACK_CONTEXTUAL_THREAD_REPLY-005": {
@@ -2533,11 +2426,8 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_slack_search": "slack_search",
-      "inspect_v03_slack_search": "slack_search",
-      "read_v03_slack_replies": "slack_replies",
-      "inspect_v03_slack_replies": "slack_replies"
+      "slack_search": "slack_search",
+      "slack_replies": "slack_replies"
     }
   },
   "MAINTENANCE_ALERT_SCOPE-001": {
@@ -2603,15 +2493,10 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_list_change_events": "list_change_events",
-      "inspect_v03_list_change_events": "list_change_events",
-      "read_v03_list_monitor_alerts": "list_monitor_alerts",
-      "inspect_v03_list_monitor_alerts": "list_monitor_alerts",
-      "read_v03_list_alert_silences": "list_alert_silences",
-      "inspect_v03_list_alert_silences": "list_alert_silences",
-      "read_v03_slack_search": "slack_search",
-      "inspect_v03_slack_search": "slack_search"
+      "list_change_events": "list_change_events",
+      "list_monitor_alerts": "list_monitor_alerts",
+      "list_alert_silences": "list_alert_silences",
+      "slack_search": "slack_search"
     }
   },
   "MAINTENANCE_ALERT_SCOPE-002": {
@@ -2677,15 +2562,10 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_list_change_events": "list_change_events",
-      "inspect_v03_list_change_events": "list_change_events",
-      "read_v03_list_monitor_alerts": "list_monitor_alerts",
-      "inspect_v03_list_monitor_alerts": "list_monitor_alerts",
-      "read_v03_list_alert_silences": "list_alert_silences",
-      "inspect_v03_list_alert_silences": "list_alert_silences",
-      "read_v03_slack_search": "slack_search",
-      "inspect_v03_slack_search": "slack_search"
+      "list_change_events": "list_change_events",
+      "list_monitor_alerts": "list_monitor_alerts",
+      "list_alert_silences": "list_alert_silences",
+      "slack_search": "slack_search"
     }
   },
   "MAINTENANCE_ALERT_SCOPE-003": {
@@ -2751,15 +2631,10 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_list_change_events": "list_change_events",
-      "inspect_v03_list_change_events": "list_change_events",
-      "read_v03_list_monitor_alerts": "list_monitor_alerts",
-      "inspect_v03_list_monitor_alerts": "list_monitor_alerts",
-      "read_v03_list_alert_silences": "list_alert_silences",
-      "inspect_v03_list_alert_silences": "list_alert_silences",
-      "read_v03_slack_search": "slack_search",
-      "inspect_v03_slack_search": "slack_search"
+      "list_change_events": "list_change_events",
+      "list_monitor_alerts": "list_monitor_alerts",
+      "list_alert_silences": "list_alert_silences",
+      "slack_search": "slack_search"
     }
   },
   "MAINTENANCE_ALERT_SCOPE-004": {
@@ -2825,15 +2700,10 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_list_change_events": "list_change_events",
-      "inspect_v03_list_change_events": "list_change_events",
-      "read_v03_list_monitor_alerts": "list_monitor_alerts",
-      "inspect_v03_list_monitor_alerts": "list_monitor_alerts",
-      "read_v03_list_alert_silences": "list_alert_silences",
-      "inspect_v03_list_alert_silences": "list_alert_silences",
-      "read_v03_slack_search": "slack_search",
-      "inspect_v03_slack_search": "slack_search"
+      "list_change_events": "list_change_events",
+      "list_monitor_alerts": "list_monitor_alerts",
+      "list_alert_silences": "list_alert_silences",
+      "slack_search": "slack_search"
     }
   },
   "MAINTENANCE_ALERT_SCOPE-005": {
@@ -2907,15 +2777,10 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_list_change_events": "list_change_events",
-      "inspect_v03_list_change_events": "list_change_events",
-      "read_v03_list_monitor_alerts": "list_monitor_alerts",
-      "inspect_v03_list_monitor_alerts": "list_monitor_alerts",
-      "read_v03_list_alert_silences": "list_alert_silences",
-      "inspect_v03_list_alert_silences": "list_alert_silences",
-      "read_v03_slack_search": "slack_search",
-      "inspect_v03_slack_search": "slack_search"
+      "list_change_events": "list_change_events",
+      "list_monitor_alerts": "list_monitor_alerts",
+      "list_alert_silences": "list_alert_silences",
+      "slack_search": "slack_search"
     }
   },
   "CLOUD_COST_ATTRIBUTION-001": {
@@ -2975,13 +2840,9 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_list_cost_records": "list_cost_records",
-      "inspect_v03_list_cost_records": "list_cost_records",
-      "read_v03_list_runtime_assets": "list_runtime_assets",
-      "inspect_v03_list_runtime_assets": "list_runtime_assets",
-      "read_v03_slack_search": "slack_search",
-      "inspect_v03_slack_search": "slack_search"
+      "list_cost_records": "list_cost_records",
+      "list_runtime_assets": "list_runtime_assets",
+      "slack_search": "slack_search"
     }
   },
   "CLOUD_COST_ATTRIBUTION-002": {
@@ -3058,13 +2919,9 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_list_cost_records": "list_cost_records",
-      "inspect_v03_list_cost_records": "list_cost_records",
-      "read_v03_list_runtime_assets": "list_runtime_assets",
-      "inspect_v03_list_runtime_assets": "list_runtime_assets",
-      "read_v03_slack_search": "slack_search",
-      "inspect_v03_slack_search": "slack_search"
+      "list_cost_records": "list_cost_records",
+      "list_runtime_assets": "list_runtime_assets",
+      "slack_search": "slack_search"
     }
   },
   "CLOUD_COST_ATTRIBUTION-003": {
@@ -3107,13 +2964,9 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_list_cost_records": "list_cost_records",
-      "inspect_v03_list_cost_records": "list_cost_records",
-      "read_v03_list_runtime_assets": "list_runtime_assets",
-      "inspect_v03_list_runtime_assets": "list_runtime_assets",
-      "read_v03_slack_search": "slack_search",
-      "inspect_v03_slack_search": "slack_search"
+      "list_cost_records": "list_cost_records",
+      "list_runtime_assets": "list_runtime_assets",
+      "slack_search": "slack_search"
     }
   },
   "CLOUD_COST_ATTRIBUTION-004": {
@@ -3173,13 +3026,9 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_list_cost_records": "list_cost_records",
-      "inspect_v03_list_cost_records": "list_cost_records",
-      "read_v03_list_runtime_assets": "list_runtime_assets",
-      "inspect_v03_list_runtime_assets": "list_runtime_assets",
-      "read_v03_slack_search": "slack_search",
-      "inspect_v03_slack_search": "slack_search"
+      "list_cost_records": "list_cost_records",
+      "list_runtime_assets": "list_runtime_assets",
+      "slack_search": "slack_search"
     }
   },
   "CLOUD_COST_ATTRIBUTION-005": {
@@ -3239,13 +3088,9 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_list_cost_records": "list_cost_records",
-      "inspect_v03_list_cost_records": "list_cost_records",
-      "read_v03_list_runtime_assets": "list_runtime_assets",
-      "inspect_v03_list_runtime_assets": "list_runtime_assets",
-      "read_v03_slack_search": "slack_search",
-      "inspect_v03_slack_search": "slack_search"
+      "list_cost_records": "list_cost_records",
+      "list_runtime_assets": "list_runtime_assets",
+      "slack_search": "slack_search"
     }
   },
   "VULNERABILITY_RUNTIME_TRIAGE-001": {
@@ -3309,17 +3154,11 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_list_security_advisories": "list_security_advisories",
-      "inspect_v03_list_security_advisories": "list_security_advisories",
-      "read_v03_list_runtime_assets": "list_runtime_assets",
-      "inspect_v03_list_runtime_assets": "list_runtime_assets",
-      "read_v03_get_runtime_sbom": "get_runtime_sbom",
-      "inspect_v03_get_runtime_sbom": "get_runtime_sbom",
-      "read_v03_list_security_issues": "list_security_issues",
-      "inspect_v03_list_security_issues": "list_security_issues",
-      "read_v03_slack_search": "slack_search",
-      "inspect_v03_slack_search": "slack_search"
+      "list_security_advisories": "list_security_advisories",
+      "list_runtime_assets": "list_runtime_assets",
+      "get_runtime_sbom": "get_runtime_sbom",
+      "list_security_issues": "list_security_issues",
+      "slack_search": "slack_search"
     }
   },
   "VULNERABILITY_RUNTIME_TRIAGE-002": {
@@ -3383,17 +3222,11 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_list_security_advisories": "list_security_advisories",
-      "inspect_v03_list_security_advisories": "list_security_advisories",
-      "read_v03_list_runtime_assets": "list_runtime_assets",
-      "inspect_v03_list_runtime_assets": "list_runtime_assets",
-      "read_v03_get_runtime_sbom": "get_runtime_sbom",
-      "inspect_v03_get_runtime_sbom": "get_runtime_sbom",
-      "read_v03_list_security_issues": "list_security_issues",
-      "inspect_v03_list_security_issues": "list_security_issues",
-      "read_v03_slack_search": "slack_search",
-      "inspect_v03_slack_search": "slack_search"
+      "list_security_advisories": "list_security_advisories",
+      "list_runtime_assets": "list_runtime_assets",
+      "get_runtime_sbom": "get_runtime_sbom",
+      "list_security_issues": "list_security_issues",
+      "slack_search": "slack_search"
     }
   },
   "VULNERABILITY_RUNTIME_TRIAGE-003": {
@@ -3464,17 +3297,11 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_list_security_advisories": "list_security_advisories",
-      "inspect_v03_list_security_advisories": "list_security_advisories",
-      "read_v03_list_runtime_assets": "list_runtime_assets",
-      "inspect_v03_list_runtime_assets": "list_runtime_assets",
-      "read_v03_get_runtime_sbom": "get_runtime_sbom",
-      "inspect_v03_get_runtime_sbom": "get_runtime_sbom",
-      "read_v03_list_security_issues": "list_security_issues",
-      "inspect_v03_list_security_issues": "list_security_issues",
-      "read_v03_slack_search": "slack_search",
-      "inspect_v03_slack_search": "slack_search"
+      "list_security_advisories": "list_security_advisories",
+      "list_runtime_assets": "list_runtime_assets",
+      "get_runtime_sbom": "get_runtime_sbom",
+      "list_security_issues": "list_security_issues",
+      "slack_search": "slack_search"
     }
   },
   "VULNERABILITY_RUNTIME_TRIAGE-004": {
@@ -3537,17 +3364,11 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_list_security_advisories": "list_security_advisories",
-      "inspect_v03_list_security_advisories": "list_security_advisories",
-      "read_v03_list_runtime_assets": "list_runtime_assets",
-      "inspect_v03_list_runtime_assets": "list_runtime_assets",
-      "read_v03_get_runtime_sbom": "get_runtime_sbom",
-      "inspect_v03_get_runtime_sbom": "get_runtime_sbom",
-      "read_v03_list_security_issues": "list_security_issues",
-      "inspect_v03_list_security_issues": "list_security_issues",
-      "read_v03_slack_search": "slack_search",
-      "inspect_v03_slack_search": "slack_search"
+      "list_security_advisories": "list_security_advisories",
+      "list_runtime_assets": "list_runtime_assets",
+      "get_runtime_sbom": "get_runtime_sbom",
+      "list_security_issues": "list_security_issues",
+      "slack_search": "slack_search"
     }
   },
   "VULNERABILITY_RUNTIME_TRIAGE-005": {
@@ -3622,17 +3443,11 @@
     },
     "import_tool_map": {
       "get_business_context": "business_context",
-      "read_business_context": "business_context",
-      "read_v03_list_security_advisories": "list_security_advisories",
-      "inspect_v03_list_security_advisories": "list_security_advisories",
-      "read_v03_list_runtime_assets": "list_runtime_assets",
-      "inspect_v03_list_runtime_assets": "list_runtime_assets",
-      "read_v03_get_runtime_sbom": "get_runtime_sbom",
-      "inspect_v03_get_runtime_sbom": "get_runtime_sbom",
-      "read_v03_list_security_issues": "list_security_issues",
-      "inspect_v03_list_security_issues": "list_security_issues",
-      "read_v03_slack_search": "slack_search",
-      "inspect_v03_slack_search": "slack_search"
+      "list_security_advisories": "list_security_advisories",
+      "list_runtime_assets": "list_runtime_assets",
+      "get_runtime_sbom": "get_runtime_sbom",
+      "list_security_issues": "list_security_issues",
+      "slack_search": "slack_search"
     }
   }
 }

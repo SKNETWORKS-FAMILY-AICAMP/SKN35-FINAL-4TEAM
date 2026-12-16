@@ -16,7 +16,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
-from slotagent.api import eng_errors, eng_experiments, eng_intake, eng_plan_proposal, intake_chat
+from slotagent.api import chat, eng_errors, eng_experiments, eng_intake, eng_plan_proposal, intake_chat
 from slotagent.common import db, queue
 from slotagent.common.checks import CheckError
 
@@ -118,6 +118,7 @@ def create_app(connect: Callable | None = None) -> FastAPI:
     app.include_router(eng_plan_proposal.router)
     app.include_router(eng_intake.router)
     app.include_router(intake_chat.router)
+    app.include_router(chat.router)
     app.include_router(runner_router(app.state.connect))
     app.add_exception_handler(CheckError, _check)
     app.add_exception_handler(RequestValidationError, _validation)

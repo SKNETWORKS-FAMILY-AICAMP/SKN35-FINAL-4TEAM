@@ -5,7 +5,7 @@
       "seq": 1,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T02:48:48.747892+00:00",
+      "started_at": "2026-12-16T05:33:46.038289+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -34,7 +34,7 @@
       "seq": 2,
       "kind": "tool",
       "name": "get_assignment",
-      "started_at": "2026-12-16T02:48:48.753893+00:00",
+      "started_at": "2026-12-16T05:33:46.038289+00:00",
       "duration_sec": 0,
       "tool_args": {
         "case_id": "incident-1216-04"
@@ -45,7 +45,7 @@
       "seq": 3,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T02:48:48.753893+00:00",
+      "started_at": "2026-12-16T05:33:46.038289+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -74,7 +74,7 @@
       "seq": 4,
       "kind": "tool",
       "name": "request_user_confirmation",
-      "started_at": "2026-12-16T02:48:48.774829+00:00",
+      "started_at": "2026-12-16T05:33:46.038289+00:00",
       "duration_sec": 0,
       "tool_args": {
         "action": {
@@ -100,7 +100,7 @@
       "seq": 5,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T02:48:48.776839+00:00",
+      "started_at": "2026-12-16T05:33:46.038289+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -129,7 +129,7 @@
       "seq": 6,
       "kind": "tool",
       "name": "get_assignment",
-      "started_at": "2026-12-16T02:48:48.780882+00:00",
+      "started_at": "2026-12-16T05:33:46.045057+00:00",
       "duration_sec": 0,
       "tool_args": {
         "case_id": "incident-1216-04"
@@ -140,7 +140,7 @@
       "seq": 7,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T02:48:48.781621+00:00",
+      "started_at": "2026-12-16T05:33:46.045057+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -169,7 +169,7 @@
       "seq": 8,
       "kind": "tool",
       "name": "request_user_confirmation",
-      "started_at": "2026-12-16T02:48:48.791423+00:00",
+      "started_at": "2026-12-16T05:33:46.045057+00:00",
       "duration_sec": 0,
       "tool_args": {
         "action": {
@@ -195,7 +195,7 @@
       "seq": 9,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T02:48:48.793434+00:00",
+      "started_at": "2026-12-16T05:33:46.045057+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,

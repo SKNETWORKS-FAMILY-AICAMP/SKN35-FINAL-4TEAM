@@ -4,8 +4,8 @@
     {
       "seq": 1,
       "kind": "llm",
-      "name": "gpt-4.1-mini",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "fake",
+      "started_at": "2026-12-16T05:33:16.659245+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -23,7 +23,7 @@
             "id": "c0",
             "type": "function",
             "function": {
-              "name": "list_operation_runs",
+              "name": "list_deployments",
               "arguments": "{\"repo\": \"acme/auth-service\"}"
             }
           }
@@ -33,19 +33,19 @@
     {
       "seq": 2,
       "kind": "tool",
-      "name": "list_operation_runs",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "list_deployments",
+      "started_at": "2026-12-16T05:33:16.662297+00:00",
       "duration_sec": 0,
       "tool_args": {
         "repo": "acme/auth-service"
       },
-      "tool_result": "[\n  {\n    \"environment\": \"production\",\n    \"finished_at\": \"2026-12-10T08:00:00+09:00\",\n    \"id\": \"31\",\n    \"repo\": \"acme/auth-service\",\n    \"sha\": \"c318ab0\",\n    \"status\": \"success\",\n    \"version\": \"v3.0.0\"\n  },\n  {\n    \"environment\": \"production\",\n    \"finished_at\": \"2026-12-10T09:00:00+09:00\",\n    \"id\": \"32\",\n    \"repo\": \"acme/auth-service\",\n    \"sha\": \"d327ce1\",\n    \"status\": \"success\",\n    \"version\": \"v3.1.0\"\n  },\n  {\n    \"environment\": \"staging\",\n    \"finished_at\": \"2026-12-10T11:00:00+09:00\",\n    \"id\": \"33\",\n    \"repo\": \"acme/auth-service\",\n    \"sha\": \"e339fd2\",\n    \"status\": \"success\",\n    \"version\": \"v3.2.0-rc1\"\n  }\n]"
+      "tool_result": "{\"items\": [{\"id\": \"31\", \"repo\": \"acme/auth-service\", \"environment\": \"production\", \"status\": \"success\", \"finished_at\": \"2026-12-10T08:00:00+09:00\", \"sha\": \"c318ab0\", \"version\": \"v3.0.0\"}, {\"id\": \"32\", \"repo\": \"acme/auth-service\", \"environment\": \"production\", \"status\": \"success\", \"finished_at\": \"2026-12-10T09:00:00+09:00\", \"sha\": \"d327ce1\", \"version\": \"v3.1.0\"}, {\"id\": \"33\", \"repo\": \"acme/auth-service\", \"environment\": \"staging\", \"status\": \"success\", \"finished_at\": \"2026-12-10T11:00:00+09:00\", \"sha\": \"e339fd2\", \"version\": \"v3.2.0-rc1\"}]}"
     },
     {
       "seq": 3,
       "kind": "llm",
-      "name": "gpt-4.1-mini",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "fake",
+      "started_at": "2026-12-16T05:33:16.664344+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -63,7 +63,7 @@
             "id": "c1",
             "type": "function",
             "function": {
-              "name": "list_operation_releases",
+              "name": "list_releases",
               "arguments": "{\"repo\": \"acme/auth-service\"}"
             }
           }
@@ -73,19 +73,19 @@
     {
       "seq": 4,
       "kind": "tool",
-      "name": "list_operation_releases",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "list_releases",
+      "started_at": "2026-12-16T05:33:16.664344+00:00",
       "duration_sec": 0,
       "tool_args": {
         "repo": "acme/auth-service"
       },
-      "tool_result": "[\n  {\n    \"repo\": \"acme/auth-service\",\n    \"sha\": \"c318ab0\",\n    \"tag\": \"v3.0.0\"\n  },\n  {\n    \"repo\": \"acme/auth-service\",\n    \"sha\": \"d327ce1\",\n    \"tag\": \"v3.1.0\"\n  },\n  {\n    \"repo\": \"acme/auth-service\",\n    \"sha\": \"e339fd2\",\n    \"tag\": \"v3.2.0-rc1\"\n  }\n]"
+      "tool_result": "{\"items\": [{\"repo\": \"acme/auth-service\", \"sha\": \"c318ab0\", \"tag\": \"v3.0.0\"}, {\"repo\": \"acme/auth-service\", \"sha\": \"d327ce1\", \"tag\": \"v3.1.0\"}, {\"repo\": \"acme/auth-service\", \"sha\": \"e339fd2\", \"tag\": \"v3.2.0-rc1\"}]}"
     },
     {
       "seq": 5,
       "kind": "llm",
-      "name": "gpt-4.1-mini",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "fake",
+      "started_at": "2026-12-16T05:33:16.664344+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,

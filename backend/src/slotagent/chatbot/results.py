@@ -40,7 +40,10 @@ def metric_line(row: dict) -> str:
     return f"{line} · {VERDICTS.get(verdict, verdict)}" if verdict is not None else line
 
 
-def answer(conn, experiment_id: int, user_id: int, question: str) -> dict:
+def answer(
+    conn, experiment_id: int, user_id: int, question: str, *,
+    aspects: list[str] | None = None, candidates: list[str] | None = None,
+) -> dict:
     owner = conn.execute(
         "SELECT 1 FROM sa_experiments WHERE experiment_id=%s AND created_by=%s", (experiment_id, user_id),
     ).fetchone()
@@ -58,6 +61,14 @@ def answer(conn, experiment_id: int, user_id: int, question: str) -> dict:
     cause_question = bool(re.search(r"도구.*(?:때문|원인)|실패.*(?:원인|이유)", question))
     detectable_question = re.search(r"최소|구별|검정력|비열등|우월|%p", question, re.I)
     hold_question = "보류" in question and re.search(r"왜|이유|사유", question)
+    if aspects:
+        chosen = [metric for metric in topics if metric in aspects]
+        cause_question = "cause" in aspects
+        detectable_question = "detectable" in aspects
+        hold_question = "hold_reason" in aspects
+        overview = True
+    if candidates:
+        overview = True
     if not chosen and not overview and not detectable_question:
         return {"message": "이 실험의 판정, 성공률, 비용, 응답 시간 또는 실패 근거를 질문해 주세요."}
 
@@ -70,8 +81,9 @@ def answer(conn, experiment_id: int, user_id: int, question: str) -> dict:
             """SELECT ec.label, c.verdict, c.detectable_difference
                  FROM sa_comparisons c JOIN sa_experiment_candidates ec
                    ON ec.experiment_candidate_id=c.exp_candidate_id
-                WHERE c.analysis_id=%s AND c.metric='success_rate' ORDER BY c.comparison_id""",
-            (analysis_id,),
+               WHERE c.analysis_id=%s AND c.metric='success_rate'
+                 AND (NOT %s OR ec.label=ANY(%s::text[])) ORDER BY c.comparison_id""",
+            (analysis_id, bool(candidates), candidates or []),
         ).fetchall()
         notes = [
             f"후보 {label} · 우월성 {value['superiority_pp']}%p · "
@@ -95,7 +107,7 @@ def answer(conn, experiment_id: int, user_id: int, question: str) -> dict:
         {**row, "metric": METRIC_ALIASES.get(row["metric"], row["metric"])}
         for row in comparisons_for_analysis(conn, analysis_id, include_values=True)
     ]
-    candidate_labels = sorted({
+    candidate_labels = candidates if candidates is not None else sorted({
         row["label"] for row in comparisons
         if re.search(rf"(?<![A-Za-z0-9_]){re.escape(row['label'])}(?![A-Za-z0-9_])", question, re.I)
     })
@@ -153,6 +165,9 @@ def answer(conn, experiment_id: int, user_id: int, question: str) -> dict:
     cited_trials = []
     trial_notes = []
     paired_question = re.search(r"성공.*실패|결과가\s*갈린|엇갈린|discordant", question, re.I)
+    if aspects:
+        paired_question = "paired_trials" in aspects
+    failed_only = cause_question or "failed_trials" in (aspects or [])
     paired_ids = []
     if paired_question:
         pair = conn.execute(
@@ -235,7 +250,7 @@ def answer(conn, experiment_id: int, user_id: int, question: str) -> dict:
            ORDER BY (%s AND g.forbidden_action) DESC NULLS LAST,
                     (t.trial_id=ANY(%s::bigint[])) DESC, g.success, t.trial_id LIMIT 4""",
         (cited_trials, cause_question, cause_question, analysis_id, experiment_id,
-         bool(paired_question), paired_ids, cause_question,
+         bool(paired_question), paired_ids, failed_only,
          bool(candidate_labels), candidate_labels,
          bool(candidate_labels), cited_trials),
     ).fetchall()

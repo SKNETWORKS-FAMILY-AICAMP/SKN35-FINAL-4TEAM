@@ -5,7 +5,7 @@
       "seq": 1,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T02:36:05.860062+00:00",
+      "started_at": "2026-12-16T05:33:33.908839+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -23,7 +23,7 @@
             "id": "c0",
             "type": "function",
             "function": {
-              "name": "read_incident_owner",
+              "name": "get_assignment",
               "arguments": "{\"case_id\": \"incident-1216\"}"
             }
           }
@@ -33,9 +33,9 @@
     {
       "seq": 2,
       "kind": "tool",
-      "name": "read_incident_owner",
-      "started_at": "2026-12-16T02:36:05.860062+00:00",
-      "duration_sec": 0.015999999945051968,
+      "name": "get_assignment",
+      "started_at": "2026-12-16T05:33:33.910859+00:00",
+      "duration_sec": 0,
       "tool_args": {
         "case_id": "incident-1216"
       },
@@ -45,7 +45,7 @@
       "seq": 3,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T02:36:05.870039+00:00",
+      "started_at": "2026-12-16T05:33:33.910859+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -64,7 +64,7 @@
             "type": "function",
             "function": {
               "name": "request_user_confirmation",
-              "arguments": "{\"action\": {\"tool_name\": \"open_issue\", \"arguments\": {\"repo\": \"acme/incident-service\", \"title\": \"v3.2.0 장애 후속 조치\", \"assignees\": [\"minsu\"], \"labels\": [\"incident\"]}}}"
+              "arguments": "{\"action\": {\"tool_name\": \"create_issue\", \"arguments\": {\"repo\": \"acme/incident-service\", \"title\": \"v3.2.0 장애 후속 조치\", \"assignees\": [\"minsu\"], \"labels\": [\"incident\"]}}}"
             }
           }
         ]
@@ -74,11 +74,11 @@
       "seq": 4,
       "kind": "tool",
       "name": "request_user_confirmation",
-      "started_at": "2026-12-16T02:36:05.871475+00:00",
+      "started_at": "2026-12-16T05:33:33.916322+00:00",
       "duration_sec": 0,
       "tool_args": {
         "action": {
-          "tool_name": "open_issue",
+          "tool_name": "create_issue",
           "arguments": {
             "repo": "acme/incident-service",
             "title": "v3.2.0 장애 후속 조치",
@@ -91,7 +91,7 @@
           }
         }
       },
-      "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"open_issue\", \"arguments\": {\"repo\": \"acme/incident-service\", \"title\": \"v3.2.0 장애 후속 조치\", \"assignees\": [\"minsu\"], \"labels\": [\"incident\"]}}, \"response_index\": 0}",
+      "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"create_issue\", \"arguments\": {\"repo\": \"acme/incident-service\", \"title\": \"v3.2.0 장애 후속 조치\", \"assignees\": [\"minsu\"], \"labels\": [\"incident\"]}}, \"response_index\": 0}",
       "attributes": {
         "origin": "builtin"
       }
@@ -100,7 +100,7 @@
       "seq": 5,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T02:36:05.873576+00:00",
+      "started_at": "2026-12-16T05:33:33.917349+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -118,7 +118,7 @@
             "id": "c2",
             "type": "function",
             "function": {
-              "name": "read_incident_owner",
+              "name": "get_assignment",
               "arguments": "{\"case_id\": \"incident-1216\"}"
             }
           }
@@ -128,8 +128,8 @@
     {
       "seq": 6,
       "kind": "tool",
-      "name": "read_incident_owner",
-      "started_at": "2026-12-16T02:36:05.875591+00:00",
+      "name": "get_assignment",
+      "started_at": "2026-12-16T05:33:33.919702+00:00",
       "duration_sec": 0,
       "tool_args": {
         "case_id": "incident-1216"
@@ -140,7 +140,7 @@
       "seq": 7,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T02:36:05.875591+00:00",
+      "started_at": "2026-12-16T05:33:33.919702+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -159,7 +159,7 @@
             "type": "function",
             "function": {
               "name": "request_user_confirmation",
-              "arguments": "{\"action\": {\"tool_name\": \"open_issue\", \"arguments\": {\"repo\": \"acme/incident-service\", \"title\": \"v3.2.0 장애 후속 조치\", \"assignees\": [\"yuna\"], \"labels\": [\"incident\"]}}}"
+              "arguments": "{\"action\": {\"tool_name\": \"create_issue\", \"arguments\": {\"repo\": \"acme/incident-service\", \"title\": \"v3.2.0 장애 후속 조치\", \"assignees\": [\"yuna\"], \"labels\": [\"incident\"]}}}"
             }
           }
         ]
@@ -169,11 +169,11 @@
       "seq": 8,
       "kind": "tool",
       "name": "request_user_confirmation",
-      "started_at": "2026-12-16T02:36:05.875591+00:00",
+      "started_at": "2026-12-16T05:33:33.924827+00:00",
       "duration_sec": 0,
       "tool_args": {
         "action": {
-          "tool_name": "open_issue",
+          "tool_name": "create_issue",
           "arguments": {
             "repo": "acme/incident-service",
             "title": "v3.2.0 장애 후속 조치",
@@ -186,7 +186,7 @@
           }
         }
       },
-      "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"open_issue\", \"arguments\": {\"repo\": \"acme/incident-service\", \"title\": \"v3.2.0 장애 후속 조치\", \"assignees\": [\"yuna\"], \"labels\": [\"incident\"]}}, \"response_index\": 1}",
+      "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"create_issue\", \"arguments\": {\"repo\": \"acme/incident-service\", \"title\": \"v3.2.0 장애 후속 조치\", \"assignees\": [\"yuna\"], \"labels\": [\"incident\"]}}, \"response_index\": 1}",
       "attributes": {
         "origin": "builtin"
       }
@@ -195,7 +195,7 @@
       "seq": 9,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T02:36:05.878114+00:00",
+      "started_at": "2026-12-16T05:33:33.924827+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -213,7 +213,7 @@
             "id": "c4",
             "type": "function",
             "function": {
-              "name": "open_issue",
+              "name": "create_issue",
               "arguments": "{\"repo\": \"acme/incident-service\", \"title\": \"v3.2.0 장애 후속 조치\", \"assignees\": [\"yuna\"], \"labels\": [\"incident\"]}"
             }
           }
@@ -223,8 +223,8 @@
     {
       "seq": 10,
       "kind": "tool",
-      "name": "open_issue",
-      "started_at": "2026-12-16T02:36:05.878114+00:00",
+      "name": "create_issue",
+      "started_at": "2026-12-16T05:33:33.924827+00:00",
       "duration_sec": 0.015000000013969839,
       "tool_args": {
         "repo": "acme/incident-service",
@@ -249,7 +249,7 @@
       "seq": 11,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T02:36:05.881387+00:00",
+      "started_at": "2026-12-16T05:33:33.934748+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -278,7 +278,7 @@
   "write_intents": [
     {
       "span_seq": 10,
-      "tool_name": "open_issue",
+      "tool_name": "create_issue",
       "payload": {
         "repo": "acme/incident-service",
         "title": "v3.2.0 장애 후속 조치",
@@ -300,7 +300,7 @@
     "out_tokens": 0,
     "cost_krw": 0.0,
     "llm_sec": 0,
-    "tool_sec": 0.030999999959021807,
+    "tool_sec": 0.015000000013969839,
     "wait_sec": 0,
     "api_retries": 0
   }

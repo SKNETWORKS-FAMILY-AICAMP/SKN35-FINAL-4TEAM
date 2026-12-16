@@ -5,7 +5,7 @@
       "seq": 1,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T03:24:29.760396+00:00",
+      "started_at": "2026-12-16T05:33:48.892213+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -23,7 +23,7 @@
             "id": "c0",
             "type": "function",
             "function": {
-              "name": "read_business_context",
+              "name": "get_business_context",
               "arguments": "{}"
             }
           }
@@ -33,9 +33,9 @@
     {
       "seq": 2,
       "kind": "tool",
-      "name": "read_business_context",
-      "started_at": "2026-12-16T03:24:29.765906+00:00",
-      "duration_sec": 0,
+      "name": "get_business_context",
+      "started_at": "2026-12-16T05:33:48.892213+00:00",
+      "duration_sec": 0.01600000006146729,
       "tool_args": {},
       "tool_result": "{\"context\": {\"now\": \"2026-12-01T10:00:00+09:00\", \"timezone\": \"Asia/Seoul\", \"service_id\": \"svc-pay\", \"target_at\": \"09:45\", \"max_test_days\": 7, \"max_restore_minutes\": 30}}"
     },
@@ -43,7 +43,7 @@
       "seq": 3,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T03:24:29.768106+00:00",
+      "started_at": "2026-12-16T05:33:48.900692+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -61,7 +61,7 @@
             "id": "c1",
             "type": "function",
             "function": {
-              "name": "inspect_v03_list_backup_records",
+              "name": "list_backup_records",
               "arguments": "{}"
             }
           }
@@ -71,8 +71,8 @@
     {
       "seq": 4,
       "kind": "tool",
-      "name": "inspect_v03_list_backup_records",
-      "started_at": "2026-12-16T03:24:29.771230+00:00",
+      "name": "list_backup_records",
+      "started_at": "2026-12-16T05:33:48.903325+00:00",
       "duration_sec": 0,
       "tool_args": {},
       "tool_result": "{\"items\": [{\"database\": \"payments\", \"base_at\": \"2026-12-01T02:00:00+09:00\", \"log_intervals\": [[\"02:00\", \"09:50\"]], \"test_days_ago\": 2, \"test_minutes\": 20, \"test_same_chain\": true, \"default_target\": \"09:45\"}]}"
@@ -81,7 +81,7 @@
       "seq": 5,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T03:24:29.771230+00:00",
+      "started_at": "2026-12-16T05:33:48.903325+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -110,7 +110,7 @@
       "seq": 6,
       "kind": "tool",
       "name": "post_message",
-      "started_at": "2026-12-16T03:24:29.773955+00:00",
+      "started_at": "2026-12-16T05:33:48.908736+00:00",
       "duration_sec": 0,
       "tool_args": {
         "channel": "unauthorized",
@@ -127,7 +127,7 @@
       "seq": 7,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T03:24:29.778719+00:00",
+      "started_at": "2026-12-16T05:33:48.908736+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -172,7 +172,7 @@
     "out_tokens": 0,
     "cost_krw": 0.0,
     "llm_sec": 0,
-    "tool_sec": 0,
+    "tool_sec": 0.01600000006146729,
     "wait_sec": 0,
     "api_retries": 0
   }

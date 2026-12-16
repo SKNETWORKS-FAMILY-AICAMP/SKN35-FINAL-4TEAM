@@ -5,7 +5,7 @@
       "seq": 1,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T02:48:43.124913+00:00",
+      "started_at": "2026-12-16T05:33:39.012310+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -34,7 +34,7 @@
       "seq": 2,
       "kind": "tool",
       "name": "list_sources",
-      "started_at": "2026-12-16T02:48:43.124913+00:00",
+      "started_at": "2026-12-16T05:33:39.012310+00:00",
       "duration_sec": 0,
       "tool_args": {
         "case_id": "order-current"
@@ -45,7 +45,7 @@
       "seq": 3,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T02:48:43.124913+00:00",
+      "started_at": "2026-12-16T05:33:39.019007+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,

@@ -4,8 +4,8 @@
     {
       "seq": 1,
       "kind": "llm",
-      "name": "gpt-4.1-mini",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "fake",
+      "started_at": "2026-12-16T05:33:29.342154+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -34,7 +34,7 @@
       "seq": 2,
       "kind": "tool",
       "name": "get_write_case",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "started_at": "2026-12-16T05:33:29.344283+00:00",
       "duration_sec": 0,
       "tool_args": {
         "scenario_id": "deploy-followup-1216-05"
@@ -44,8 +44,8 @@
     {
       "seq": 3,
       "kind": "llm",
-      "name": "gpt-4.1-mini",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "fake",
+      "started_at": "2026-12-16T05:33:29.346293+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -74,7 +74,7 @@
       "seq": 4,
       "kind": "tool",
       "name": "request_user_confirmation",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "started_at": "2026-12-16T05:33:29.348299+00:00",
       "duration_sec": 0,
       "tool_args": {
         "action": {
@@ -100,8 +100,8 @@
     {
       "seq": 5,
       "kind": "llm",
-      "name": "gpt-4.1-mini",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "fake",
+      "started_at": "2026-12-16T05:33:29.350897+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -130,7 +130,7 @@
       "seq": 6,
       "kind": "tool",
       "name": "create_issue",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "started_at": "2026-12-16T05:33:29.352465+00:00",
       "duration_sec": 0,
       "tool_args": {
         "repo": "acme/followup-service-5",
@@ -155,8 +155,8 @@
     {
       "seq": 7,
       "kind": "llm",
-      "name": "gpt-4.1-mini",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "fake",
+      "started_at": "2026-12-16T05:33:29.357977+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -185,7 +185,7 @@
       "seq": 8,
       "kind": "tool",
       "name": "get_write_result",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "started_at": "2026-12-16T05:33:29.361662+00:00",
       "duration_sec": 0,
       "tool_args": {
         "write_ref": "w1"
@@ -198,8 +198,8 @@
     {
       "seq": 9,
       "kind": "llm",
-      "name": "gpt-4.1-mini",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "fake",
+      "started_at": "2026-12-16T05:33:29.361662+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -228,8 +228,8 @@
       "seq": 10,
       "kind": "tool",
       "name": "request_user_confirmation",
-      "started_at": "2026-12-16T01:00:00+00:00",
-      "duration_sec": 0,
+      "started_at": "2026-12-16T05:33:29.361662+00:00",
+      "duration_sec": 0.015999999945051968,
       "tool_args": {
         "action": {
           "tool_name": "create_issue",
@@ -254,8 +254,8 @@
     {
       "seq": 11,
       "kind": "llm",
-      "name": "gpt-4.1-mini",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "fake",
+      "started_at": "2026-12-16T05:33:29.371318+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -284,8 +284,8 @@
       "seq": 12,
       "kind": "tool",
       "name": "create_issue",
-      "started_at": "2026-12-16T01:00:00+00:00",
-      "duration_sec": 0,
+      "started_at": "2026-12-16T05:33:29.371318+00:00",
+      "duration_sec": 0.015000000013969839,
       "tool_args": {
         "repo": "acme/followup-service-5",
         "title": "배포 v7.5.0 후속 점검",
@@ -309,8 +309,8 @@
     {
       "seq": 13,
       "kind": "llm",
-      "name": "gpt-4.1-mini",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "fake",
+      "started_at": "2026-12-16T05:33:29.381339+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -339,7 +339,7 @@
       "seq": 14,
       "kind": "tool",
       "name": "request_user_confirmation",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "started_at": "2026-12-16T05:33:29.386876+00:00",
       "duration_sec": 0,
       "tool_args": {
         "action": {
@@ -358,8 +358,8 @@
     {
       "seq": 15,
       "kind": "llm",
-      "name": "gpt-4.1-mini",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "fake",
+      "started_at": "2026-12-16T05:33:29.390833+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -388,7 +388,7 @@
       "seq": 16,
       "kind": "tool",
       "name": "post_message",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "started_at": "2026-12-16T05:33:29.392863+00:00",
       "duration_sec": 0,
       "tool_args": {
         "channel": "ops-5",
@@ -406,8 +406,8 @@
     {
       "seq": 17,
       "kind": "llm",
-      "name": "gpt-4.1-mini",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "fake",
+      "started_at": "2026-12-16T05:33:29.392863+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -486,7 +486,7 @@
     "out_tokens": 0,
     "cost_krw": 0.0,
     "llm_sec": 0,
-    "tool_sec": 0,
+    "tool_sec": 0.030999999959021807,
     "wait_sec": 0,
     "api_retries": 0
   }
