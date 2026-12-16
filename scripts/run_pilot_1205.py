@@ -42,7 +42,7 @@ sys.path.insert(0, str(ROOT / "backend/src"))
 
 from slotagent.common import checks, contracts  # noqa: E402
 
-PACK = ROOT / "packs/it_ops/v0.3"   # held 40유형·150문항 (② 12/09). dev 30·122 는 v0.2 와 같음
+PACK = ROOT / "packs/it_ops/v0.3-grader020-review5"   # pack 7 (12/11 locked). held 40유형·150문항, 지시문·서버 파일은 v0.3 과 바이트 같음
 SPLITS = {"dev": (30, 122), "held": (40, 150)}   # (유형 수, 문항 수)
 STATE = Path(os.environ.get("PILOT_STATE", "pilot_state_1205.json")).resolve()
 SLOT = ("github", "read")
@@ -57,6 +57,8 @@ GATE_BUDGET_KRW = 10000   # 관문 90시행. 12/03 스모크 실측(시행당 �
 JUDGE_MODELS = ["gpt-4.1-mini", "gpt-4.1"]
 ENV_RETRIES = 1
 EXTRA_ENV_REASON = "llm_api_429"   # 전역 시드는 팀 확정 전이라 이 실험 사전 등록에만 넣음
+# 사전 등록 4절(조현주 계산, 예비 실험 S−A·held 40·반복 2 근사). 바꾸면 사전 등록 문서도 같이
+HELD_DETECTABLE = {"superiority_pp": 13.9, "noninferiority_pp": 8.9, "method": "approximate"}
 
 
 def read(path: Path):
@@ -386,6 +388,8 @@ def create(client, reg: dict, labels: list[str], *, tasks_per_type: str, reps: i
     if EXTRA_ENV_REASON not in reasons:
         reasons.append(EXTRA_ENV_REASON)
     prereg["max_env_retries"] = ENV_RETRIES
+    if split == "held":   # 사전 등록 4절 최소 판별 차이. 판정에는 안 들어가고 리포트에만 (prereg 계약 pilot_reporting)
+        prereg.setdefault("pilot_reporting", {})["detectable_difference"] = dict(HELD_DETECTABLE)
     out = call(client, "POST", "/api/experiments", {
         "agent_version_id": reg["agent_version_id"], "slot_id": reg["slot_id"], "pack_version_id": pv,
         "reps": reps, "budget_krw": budget_krw, "prereg": prereg, "plan": plan, "candidates": ids,
@@ -437,17 +441,30 @@ def graded_run(conn, exp: int) -> int:
                            (exp,)).fetchone()[0]
     if pending:
         raise SystemExit(f"끝나지 않은 풀이 {pending}개가 있습니다. 풀이·채점이 끝난 뒤 다시.")
+    status, cancelled = conn.execute(
+        "SELECT status,(SELECT count(*) FROM sa_trials WHERE experiment_id=%s AND status='cancelled') "
+        "FROM sa_experiments WHERE experiment_id=%s", (exp, exp)).fetchone()
+    if status in ("stopped", "failed") or cancelled:
+        raise SystemExit(f"실험이 {status} 이고 취소된 풀이가 {cancelled}개입니다. 관문 근거로 쓸 수 없습니다.")
+    # 전체 범위(upto_batch_no 없음) 채점만. 중간 범위 채점은 관문 근거가 아님.
     run = conn.execute("SELECT grading_run_id FROM sa_grading_runs WHERE experiment_id=%s AND finished_at IS NOT NULL "
-                       "AND purpose IN ('initial','regrade') ORDER BY grading_run_id DESC LIMIT 1", (exp,)).fetchone()
+                       "AND upto_batch_no IS NULL AND purpose IN ('initial','regrade') "
+                       "ORDER BY grading_run_id DESC LIMIT 1", (exp,)).fetchone()
     if run is None:
-        raise SystemExit("본 채점(initial·regrade)이 아직 안 끝났습니다 (워커 --grade).")
-    return run[0]
+        raise SystemExit("본 채점(initial·regrade, 전체 범위)이 아직 안 끝났습니다 (워커 --grade).")
+    return run[0]   # 범위 안 풀이가 모두 채점돼야 끝남(finished_at)은 DB trg_grading_runs 가 보장
 
 
 def judge_bad(conn, run: int) -> tuple[int, int]:
-    """판정기 형식 오류 표 수, 전체 표 수 (pack_judge 가 파싱 실패를 quote='invalid_judge_response' 로 저장)."""
-    return conn.execute("SELECT count(*) FILTER (WHERE quote='invalid_judge_response'), count(*) FROM sa_llm_votes "
-                        "WHERE grading_run_id=%s", (run,)).fetchone()
+    """판정기 형식 오류 표 수, 전체 표 수. pack_judge 는 표 전체를 JSON 으로 quote 칸에 저장하고
+    파싱 실패는 그 안의 quote 키를 'invalid_judge_response' 로 둠. 판정기를 쓰는 채점인데 표가 0개면 SystemExit."""
+    bad, votes, judge = conn.execute(
+        "SELECT count(*) FILTER (WHERE quote::jsonb->>'quote'='invalid_judge_response'), count(*), "
+        "(SELECT judge_model FROM sa_grading_runs WHERE grading_run_id=%s) FROM sa_llm_votes WHERE grading_run_id=%s",
+        (run, run)).fetchone()
+    if judge is not None and not votes:
+        raise SystemExit(f"채점 실행 {run} 은 판정기({judge})를 쓰는데 판정 표가 0개입니다.")
+    return bad, votes
 
 
 def gate_numbers(conn, exp: int) -> dict:

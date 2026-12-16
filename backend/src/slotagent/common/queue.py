@@ -4,6 +4,7 @@
 재시도 상한은 호출자가 정합니다(fail 의 retry, reclaim 의 max_attempts).
 """
 
+import time
 from contextlib import contextmanager
 from uuid import uuid4
 
@@ -17,6 +18,19 @@ SQL_LOCK_TIMEOUT_MS = 1000
 SQL_STATEMENT_TIMEOUT_MS = 5000
 # 서버가 롤백을 확정한 일시 오류. 커밋 여부를 모르는 연결 오류는 넣지 않습니다.
 TRANSIENT_ERRORS = (errors.LockNotAvailable, errors.QueryCanceled, errors.DeadlockDetected)
+TRANSIENT_DELAYS = (0.5, 1, 2, 4)
+
+
+def retry_transient(fn, delays=None, sleep=time.sleep):
+    """롤백이 확정된 일시 오류(잠금 경합 등)만 짧게 다시 시도합니다. fn 은 부를 때마다 새 트랜잭션을 열어야 합니다.
+    Neon 처럼 왕복이 느린 DB 에서 워커 여럿이 같은 실험 행을 잡으면 1초 잠금 상한을 자주 넘어 작업 시도 횟수를 헛되이 씀(12/11)."""
+    for delay in (*(TRANSIENT_DELAYS if delays is None else delays), None):
+        try:
+            return fn()
+        except TRANSIENT_ERRORS:
+            if delay is None:
+                raise
+        sleep(delay)
 
 
 @contextmanager

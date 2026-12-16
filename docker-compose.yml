@@ -36,6 +36,8 @@ services:
       context: .
       dockerfile: backend/Dockerfile
     image: slotagent-worker:local
+    # 일시 정지 = docker compose --profile worker stop worker → 하던 풀이를 끝내고 멈춤(기본 10초면 풀이 도중 강제 종료)
+    stop_grace_period: 5m
     env_file: .env  # DATABASE_URL 은 .env 값 그대로 (12/10 공용 DB = Neon)
     environment:
       PILOT_STATE: /work/pilot_state_1205.json

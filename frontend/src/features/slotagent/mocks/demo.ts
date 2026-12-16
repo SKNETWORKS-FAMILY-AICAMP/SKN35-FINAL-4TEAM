@@ -1,6 +1,6 @@
 // View-only fixtures. These are not API payloads or production measurements.
 export type ToolAccess = { name: string; access: "read" | "write" | "unknown" };
-export type DemoAgent = { id: string; name: string; job: string; model: string; method: "example" | "api" | "file" | "runner"; tools: string[]; discovery: "example" | "configured" | "pending"; prompt?: string; provider?: string; temperature?: number; toolAccess?: ToolAccess[]; writeMode?: "mock" | "exclude" | "runner"; connectionUrl?: string; dryRun?: boolean };
+export type DemoAgent = { id: string; name: string; job: string; model: string; method: "example" | "api" | "file" | "runner"; tools: string[]; discovery: "example" | "configured" | "pending"; prompt?: string; provider?: string; temperature?: number; toolAccess?: ToolAccess[]; writeMode?: "mock" | "exclude" | "runner"; connectionUrl?: string; dryRun?: boolean; serverVersionId?: number };
 export type TrialDesign = { tasks: number; repeats: number; budget: number };
 export const defaultDesign: TrialDesign = { tasks: 46, repeats: 2, budget: 1000 };
 export type CandidateId = "B" | "C" | "A";

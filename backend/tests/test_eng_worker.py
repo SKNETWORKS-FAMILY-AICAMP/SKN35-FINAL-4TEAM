@@ -208,6 +208,50 @@ def test_budget_exhaustion_does_not_call_model(experiment):
     ).fetchone() == (2,)
 
 
+def test_budget_checked_before_each_model_call(experiment):
+    """보고서 ⑨: 진행 중 풀이도 새 호출 직전에 장부 합을 확인. 받은 비용은 남고, 마지막 답을 받은 풀이는 저장됨."""
+    conn, ids = experiment
+    exp = ids["experiment"]
+    conn.execute("INSERT INTO sa_cost_ledger(source,experiment_id,model,in_tokens,out_tokens,cost_krw) "
+                 "VALUES ('trial',%s,'fake',0,0,99.85)", (exp,))   # 예산 100. 호출 1·2 비용 0.12·0.144
+
+    # 첫 풀이: 호출 1 뒤 99.97 < 100 → 호출 2 허용, 마지막 답으로 100.114 가 돼도 결과는 저장
+    first = dependencies()
+    assert run_trial(conn, ids["trials"][0], deps=first).outcome == "completed"
+    assert len(first.model.requests) == 2
+
+    # 둘째 풀이: 이미 넘었으므로 시작 전 검사에서 멈춤 (초과 폭 = 마지막 호출 1건 0.114원)
+    second = dependencies()
+    assert run_trial(conn, ids["trials"][1], deps=second) is None
+    assert not second.model.requests
+    assert conn.execute("SELECT status,stop_reason FROM sa_experiments WHERE experiment_id=%s", (exp,)).fetchone() \
+        == ("stopped", "budget")
+
+
+def test_budget_reached_mid_trial_blocks_next_call(experiment):
+    conn, ids = experiment
+    exp = ids["experiment"]
+    conn.execute("INSERT INTO sa_cost_ledger(source,experiment_id,model,in_tokens,out_tokens,cost_krw) "
+                 "VALUES ('trial',%s,'fake',0,0,99.85)", (exp,))
+
+    def tool(*args):   # 도구 실행 중 다른 워커가 1원을 씀 → 다음 호출 전 합 100.97
+        with psycopg.connect(conn.info.dsn, password=conn.info.password, autocommit=True) as other:
+            other.execute("INSERT INTO sa_cost_ledger(source,experiment_id,model,in_tokens,out_tokens,cost_krw) "
+                          "VALUES ('judge',%s,'fake',0,0,1)", (exp,))
+        return '[{"number":145}]'
+
+    deps = dependencies(tool)
+    with pytest.raises(RunCancelled, match="예산"):
+        run_trial(conn, ids["trials"][0], deps=deps)
+    assert len(deps.model.requests) == 1
+    assert conn.execute("SELECT status,stop_reason FROM sa_experiments WHERE experiment_id=%s", (exp,)).fetchone() \
+        == ("stopped", "budget")
+    assert conn.execute("SELECT status FROM sa_trials WHERE trial_id=%s", (ids["trials"][0],)).fetchone() \
+        == ("cancelled",)
+    assert conn.execute("SELECT count(*),sum(cost_krw) FROM sa_cost_ledger WHERE source='trial' AND ref_id=%s",
+                        (ids["trials"][0],)).fetchone() == (1, Decimal("0.12"))   # 받은 호출 비용은 보존
+
+
 def test_failed_handoff_rolls_back_results_and_keeps_received_costs(experiment, monkeypatch):
     conn, ids = experiment
 

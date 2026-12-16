@@ -226,7 +226,64 @@ def _provider_tools(tools, provider):
     definitions = [t["function"] if t.get("type") == "function" else t for t in tools]
     if provider == "anthropic":
         return anthropic_tools(definitions)
-    return openai_tools(definitions)
+    converted = openai_tools(definitions)
+    if provider == "google":
+        for t in converted:
+            _free_objects_as_text(t["function"]["parameters"])
+    return converted
+
+
+_FREE_OBJECT_TEXT = "JSON 객체를 문자열 하나로 넣습니다. 예: \"{\\\"key\\\": \\\"value\\\"}\""
+
+
+def _free_objects_as_text(schema, path=()):
+    """Gemini OpenAI 호환 경로는 속성 정의 없는 객체 인자를 늘 빈 객체로 만듭니다(12/11 재관문 70/70건).
+    Google 로 보낼 때만 그 자리를 JSON 문자열로 바꾸고, 바꾼 위치를 돌려줍니다. schema 를 그 자리에서 고칩니다."""
+    paths = []
+    for key, sub in (schema.get("properties") or {}).items():
+        if not isinstance(sub, dict):
+            continue
+        if sub.get("type") == "object" and not sub.get("properties"):
+            schema["properties"][key] = {"type": "string", "description": _FREE_OBJECT_TEXT}
+            paths.append((*path, key))
+        else:
+            # shortcut: properties 안쪽만 따라감(배열 items 안 자유 객체는 안 바꿈), 그런 도구가 생기면 확장.
+            paths += _free_objects_as_text(sub, (*path, key))
+    return paths
+
+
+def _google_free_paths(tools):
+    """도구 이름 → Google 에서 문자열로 바꿔 보낸 인자 위치."""
+    found = {}
+    for t in tools:
+        definition = t["function"] if t.get("type") == "function" else t
+        paths = _free_objects_as_text(copy.deepcopy(definition["parameters"]))
+        if paths:
+            found[definition["name"]] = paths
+    return found
+
+
+def _restore_free_objects(arguments, paths):
+    """문자열로 받은 자유 객체 인자를 객체로 되돌립니다. 못 풀면 그대로 두어 루프의 인자 검사가 모델에 돌려줍니다."""
+    try:
+        args = json.loads(arguments)
+    except (TypeError, ValueError):
+        return arguments
+    if not isinstance(args, dict):
+        return arguments
+    for path in paths:
+        parent = args
+        for key in path[:-1]:
+            parent = parent.get(key) if isinstance(parent, dict) else None
+        value = parent.get(path[-1]) if isinstance(parent, dict) else None
+        if isinstance(value, str):
+            try:
+                decoded = json.loads(value)
+            except ValueError:
+                continue
+            if isinstance(decoded, dict):
+                parent[path[-1]] = decoded
+    return json.dumps(args, ensure_ascii=False)
 
 
 def anthropic_tools(tools: list[dict]) -> list[dict]:
@@ -290,7 +347,7 @@ def anthropic_messages(messages: list[dict]) -> tuple[str, list[dict]]:
     return "\n\n".join(system), converted
 
 
-def _openai_reply(response, provider, price, messages):
+def _openai_reply(response, provider, price, messages, free_paths=None):
     try:
         choice, usage = response.choices[0], response.usage
         msg = choice.message
@@ -309,6 +366,8 @@ def _openai_reply(response, provider, price, messages):
                     call_id = "call_" + uuid4().hex
                 used.add(call_id)
             arguments = call.function.arguments
+            if free_paths and call.function.name in free_paths:
+                arguments = _restore_free_objects(arguments, free_paths[call.function.name])
             extra = getattr(call, "extra_content", None) if provider == "google" else None
             signature = ((extra or {}).get("google") or {}).get("thought_signature") or ""
             calls.append(ToolCall(call_id, call.function.name, arguments if arguments is not None else "", signature))
@@ -426,7 +485,8 @@ class ProviderModel:
                 if provider == "anthropic":
                     return _anthropic_reply(configured.messages.create(**copy.deepcopy(request)), price)
                 response = configured.chat.completions.create(**copy.deepcopy(request))
-                return _openai_reply(response, provider, price, messages)
+                free_paths = _google_free_paths(tools) if provider == "google" and tools else None
+                return _openai_reply(response, provider, price, messages, free_paths)
 
             return _with_retries(
                 send,
