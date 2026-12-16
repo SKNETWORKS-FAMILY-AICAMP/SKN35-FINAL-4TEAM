@@ -5,7 +5,7 @@
       "seq": 1,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:31.553302+00:00",
+      "started_at": "2026-12-16T08:06:11.752494+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -34,7 +34,7 @@
       "seq": 2,
       "kind": "tool",
       "name": "get_operation_context",
-      "started_at": "2026-12-16T05:33:31.556016+00:00",
+      "started_at": "2026-12-16T08:06:11.752494+00:00",
       "duration_sec": 0,
       "tool_args": {
         "case_id": "followup-1216"
@@ -45,7 +45,7 @@
       "seq": 3,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:31.558037+00:00",
+      "started_at": "2026-12-16T08:06:11.752494+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -74,7 +74,7 @@
       "seq": 4,
       "kind": "tool",
       "name": "verify_operation",
-      "started_at": "2026-12-16T05:33:31.558037+00:00",
+      "started_at": "2026-12-16T08:06:11.752494+00:00",
       "duration_sec": 0,
       "tool_args": {
         "case_id": "followup-1216"
@@ -85,7 +85,7 @@
       "seq": 5,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:31.564592+00:00",
+      "started_at": "2026-12-16T08:06:11.758232+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,

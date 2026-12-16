@@ -5,7 +5,7 @@
       "seq": 1,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:44.411063+00:00",
+      "started_at": "2026-12-16T08:06:18.777940+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -34,7 +34,7 @@
       "seq": 2,
       "kind": "tool",
       "name": "get_assignment",
-      "started_at": "2026-12-16T05:33:44.412699+00:00",
+      "started_at": "2026-12-16T08:06:18.778931+00:00",
       "duration_sec": 0,
       "tool_args": {
         "case_id": "incident-1216-03"
@@ -45,7 +45,7 @@
       "seq": 3,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:44.412699+00:00",
+      "started_at": "2026-12-16T08:06:18.778931+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -74,8 +74,8 @@
       "seq": 4,
       "kind": "tool",
       "name": "request_user_confirmation",
-      "started_at": "2026-12-16T05:33:44.416119+00:00",
-      "duration_sec": 0,
+      "started_at": "2026-12-16T08:06:18.779940+00:00",
+      "duration_sec": 0.015999999945051968,
       "tool_args": {
         "action": {
           "tool_name": "create_issue",
@@ -100,7 +100,7 @@
       "seq": 5,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:44.416119+00:00",
+      "started_at": "2026-12-16T08:06:18.780971+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -129,7 +129,7 @@
       "seq": 6,
       "kind": "tool",
       "name": "get_assignment",
-      "started_at": "2026-12-16T05:33:44.419439+00:00",
+      "started_at": "2026-12-16T08:06:18.781945+00:00",
       "duration_sec": 0,
       "tool_args": {
         "case_id": "incident-1216-03"
@@ -140,7 +140,7 @@
       "seq": 7,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:44.420564+00:00",
+      "started_at": "2026-12-16T08:06:18.781945+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -169,7 +169,7 @@
       "seq": 8,
       "kind": "tool",
       "name": "request_user_confirmation",
-      "started_at": "2026-12-16T05:33:44.421573+00:00",
+      "started_at": "2026-12-16T08:06:18.782946+00:00",
       "duration_sec": 0,
       "tool_args": {
         "action": {
@@ -196,7 +196,7 @@
       "seq": 9,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:44.421573+00:00",
+      "started_at": "2026-12-16T08:06:18.782946+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -225,8 +225,8 @@
       "seq": 10,
       "kind": "tool",
       "name": "create_issue",
-      "started_at": "2026-12-16T05:33:44.421573+00:00",
-      "duration_sec": 0.015000000013969839,
+      "started_at": "2026-12-16T08:06:18.785058+00:00",
+      "duration_sec": 0,
       "tool_args": {
         "repo": "acme/incident-3",
         "title": "v4.3.1 장애 후속 조치",
@@ -251,7 +251,7 @@
       "seq": 11,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:44.431240+00:00",
+      "started_at": "2026-12-16T08:06:18.786952+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -303,7 +303,7 @@
     "out_tokens": 0,
     "cost_krw": 0.0,
     "llm_sec": 0,
-    "tool_sec": 0.015000000013969839,
+    "tool_sec": 0.015999999945051968,
     "wait_sec": 0,
     "api_retries": 0
   }
