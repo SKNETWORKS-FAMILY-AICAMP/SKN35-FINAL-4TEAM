@@ -1,0 +1,432 @@
+"""SlotBot 통합 라우터 (P0).
+
+질문 하나를 의도(result·status·guide·prep·out_of_scope)와 결과 조회 항목(aspects)으로 나누고,
+대화 맥락에서 실험·후보를 복원한 뒤 의도별 조회를 차례로 실행해 한 답으로 합칩니다.
+
+- 규칙이 의도를 찾으면 LLM 을 부르지 않습니다. 규칙이 비었을 때만 classifier(LLM)를 호출하고,
+  그 출력도 여기서 허용된 의도·항목·후보만 남깁니다.
+- 숫자·판정은 readers 가 저장값에서 가져옵니다. 라우터는 문장을 새로 쓰지 않습니다.
+- 다음 화면 링크는 화이트리스트(/live, /?experiment=번호)만 통과시킵니다.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from typing import TypedDict
+
+from langgraph.graph import END, START, StateGraph
+
+from slotagent.common.llm import ChatModel, ModelError, Price
+from slotagent.grading.eng_rules import single_fence
+from slotagent.orchestrator import runtime
+
+INTENTS = ("result", "status", "guide", "prep", "out_of_scope")
+ASPECTS = (
+    "success_rate",
+    "cost_per_success",
+    "latency_p50",
+    "verdict",
+    "hold_reason",
+    "failed_trials",
+    "paired_trials",
+    "cause",
+    "detectable",
+    "overview",
+)
+MAX_INTENTS = 3
+LINKS = {"prep": "/live"}
+LINK_OK = re.compile(r"/live|/\?experiment=\d{1,18}")
+OUT_OF_SCOPE = (
+    "이 챗봇은 SlotAgent 의 실험 준비·결과·사용법만 안내해요. "
+    "실험 판정, 비용, 실패 근거, 진행 상태 중 하나로 물어봐 주세요."
+)
+LLM_FAILED = "질문을 이해하지 못했어요. 판정·비용·실험 진행·사용법처럼 다시 물어봐 주세요."
+
+_OUT_OF_SCOPE = re.compile(r"날씨|점심|메뉴|주식|번역|농담|일정|뉴스|대통령|맛집|게임|영화|로또")
+_DOMAIN = re.compile(r"실험|후보|도구|문항|판정|성공|비용|결과|리포트|SlotBot|슬롯", re.I)
+_STATUS = re.compile(r"어디까지|진행\s*(?:상황|중|됐|되었)|어떻게\s*됐|상태|끝났|완료\s*됐|중단|멈췄|멈춘|남았")
+_PREP = re.compile(r"하고\s*싶|준비해|준비하|계획\s*(?:을\s*)?(?:세|짜|만들)|설계\s*도와|골라|추천해\s*줘")
+_GUIDE = re.compile(r"뭐야|뭔가요|무슨\s*(?:뜻|의미)|뜻이|의미|가이드|사용법|어떻게|화면|버튼|용어")
+_RESULT = re.compile(
+    r"판정|채택|보류|기각|성공률|정확|비용|가격|속도|응답\s*시간|지연|실패|근거|문항|도구|시행|"
+    r"결과|리포트|차이|%p|구별|최소|검정력|비열등"
+)
+_ASPECT_NOUN = re.compile(
+    r"판정|채택|보류|기각|성공률|비용|속도|응답\s*시간|지연|실패|문항|시행|결과|리포트|"
+    r"차이|%p|구별|최소|검정력|비열등"
+)
+_VALUE = re.compile(r"얼마|차이|알려\s*줘|보여\s*줘|나와|얼마나|몇|줄었|늘었|싼|비싼")
+_SCOPED = re.compile(r"(?:이|해당|우리|방금|그)\s*(?:실험|후보|결과)|후보\s*[A-Z]")
+_COMPOUND = re.compile(r"그리고|또한|도\s*알려|랑\s*같이|이랑\s*같이")
+_POINTER = re.compile(r"그\s*(?:후보|실험|결과|때)|걔|아까|위\s*후보|방금\s*(?:그|본)")
+_MENTION = re.compile(r"(?:실험|experiment)\s*#(\d{1,18})|(?:실험|experiment)\s*(\d{1,18})\s*번", re.I)
+_ASPECTS = {
+    "success_rate": re.compile(r"성공률|정확도|정답률|accuracy", re.I),
+    "cost_per_success": re.compile(r"비용|가격|절약|싼|싸|저렴|줄었|절감|cost", re.I),
+    "latency_p50": re.compile(r"속도|응답\s*시간|지연|빨라|느려|latency", re.I),
+    "verdict": re.compile(r"판정|채택|기각|보류|결론"),
+    "hold_reason": re.compile(r"보류.*(?:왜|이유|사유)|왜.*보류"),
+    "failed_trials": re.compile(r"실패한\s*(?:문항|사례|과제)|어디서\s*실패|실패.*(?:보여|어느)"),
+    "paired_trials": re.compile(r"갈린|엇갈린|성공.*실패.*(?:같은|짝|과제)"),
+    "cause": re.compile(r"도구.*(?:때문|원인)|실패.*(?:원인|이유)"),
+    "detectable": re.compile(r"최소|구별|검정력|비열등|우월|%p"),
+    "overview": re.compile(r"요약|결과|리포트|근거"),
+}
+
+
+def _unique(values) -> list[str]:
+    return list(dict.fromkeys(values))
+
+
+def _found(intents, aspects, candidates, source: str) -> dict:
+    """의도·항목·후보를 허용 값만 남겨 정규화합니다 (LLM 출력도 이 관문을 지납니다)."""
+    return {
+        "intents": _unique(i for i in intents if i in INTENTS)[:MAX_INTENTS],
+        "aspects": _unique(a for a in aspects if a in ASPECTS),
+        "candidates": _unique(c for c in candidates if isinstance(c, str)),
+        "source": source,
+    }
+
+
+def _labels(text: str, labels) -> list[str]:
+    """문맥이 아는 후보 라벨만 찾습니다. 라벨이 없으면 '후보 X' 표기만 받습니다."""
+    found = [
+        label for label in labels
+        if isinstance(label, str)
+        and re.search(rf"(?<![A-Za-z0-9]){re.escape(label)}(?![A-Za-z0-9])", text)
+    ] if labels else []
+    if not found:
+        found = re.findall(r"후보\s*([A-Z])(?![A-Za-z0-9])", text)
+    return _unique(found)
+
+
+def classify_rules(text: str, labels=()) -> dict:
+    """규칙 분류. 의도가 비면 LLM 으로 넘길 신호로 빈 목록을 돌려줍니다."""
+    body = text.strip()
+    if _OUT_OF_SCOPE.search(body) and not _DOMAIN.search(body):
+        return _found(["out_of_scope"], [], [], "rules")
+    matched = set()
+    if _STATUS.search(body):
+        matched.add("status")
+    if _PREP.search(body):
+        matched.add("prep")
+    if _RESULT.search(body):
+        matched.add("result")
+    if _GUIDE.search(body):
+        matched.add("guide")
+    # 개념 질문(뭐야·뜻)과 결과 질문(값·차이)이 겹치면 값 요청·대상 지시가 있는 쪽을 고릅니다.
+    if "result" in matched and "guide" in matched and not _COMPOUND.search(body):
+        if _SCOPED.search(body) or (_ASPECT_NOUN.search(body) and _VALUE.search(body)):
+            matched.discard("guide")
+        else:
+            matched.discard("result")
+    if "status" in matched:
+        matched.discard("guide")
+    # 실험을 새로 만들려는 요청이 결과 질문보다 먼저입니다 ("비용 줄이는 실험 하고 싶어").
+    if "prep" in matched:
+        matched.discard("result")
+    order = [name for name in ("result", "status", "guide", "prep") if name in matched]
+    aspects = [name for name, pattern in _ASPECTS.items() if pattern.search(body)] if "result" in matched else []
+    return _found(order, aspects, _labels(body, labels), "rules")
+
+
+def _mentioned_experiment(text: str) -> int | None:
+    match = _MENTION.search(text)
+    return int(match[1] or match[2]) if match else None
+
+
+def _from_payload(raw) -> dict:
+    data = raw if isinstance(raw, dict) else {}
+    intents = data.get("intents") if isinstance(data.get("intents"), list) else []
+    aspects = data.get("aspects") if isinstance(data.get("aspects"), list) else []
+    return _found([i for i in intents if isinstance(i, str)], [a for a in aspects if isinstance(a, str)], [], "llm")
+
+
+@dataclass(frozen=True)
+class LLMRouter:
+    """규칙이 비었을 때만 부르는 의도 분류기. 모델 글은 JSON 하나로만 받습니다."""
+
+    model: ChatModel
+    provider: str
+    model_name: str
+    price: Price = field(default_factory=Price)
+
+    def classify(self, text: str) -> dict:
+        reply = self.model.chat(
+            provider=self.provider,
+            model=self.model_name,
+            messages=[
+                {"role": "system", "content": (
+                    "SlotAgent 챗봇 질문의 의도를 분류하세요. JSON 객체 하나만 답하세요. "
+                    '{"intents": ["result"|"status"|"guide"|"prep"|"out_of_scope", ...], '
+                    '"aspects": ["success_rate"|"cost_per_success"|"latency_p50"|"verdict"|"hold_reason"|'
+                    '"failed_trials"|"paired_trials"|"cause"|"detectable"|"overview", ...]}. '
+                    "result 는 완료된 실험의 판정·수치·근거를 묻는 질문, status 는 실행 진행, "
+                    "guide 는 사용법·용어 설명입니다. 범위 밖이면 out_of_scope 만 쓰세요."
+                )},
+                {"role": "user", "content": json.dumps({"text": text}, ensure_ascii=False)},
+            ],
+            tools=[],
+            temperature=0,
+            seed=0,
+            max_tokens=400,
+            max_api_retries=1,
+            timeout_sec=30,
+            price=self.price,
+        )
+        if reply.finish_reason in {"length", "refusal"} or not reply.text.strip():
+            return _found([], [], [], "llm")
+        count, inner = single_fence(reply.text)
+        if count and inner is None:
+            return _found([], [], [], "llm")
+        try:
+            data = json.loads(inner if inner is not None else reply.text)
+        except ValueError:
+            return _found([], [], [], "llm")
+        return _from_payload(data)
+
+
+@dataclass(frozen=True)
+class Readers:
+    """의도별 저장값 조회. query 는 {experiment_id, user_id, text, aspects, candidates}."""
+
+    result: Callable[[dict], dict] | None = None
+    status: Callable[[dict], dict] | None = None
+    guide: Callable[[dict], dict] | None = None
+
+
+class RouterState(TypedDict, total=False):
+    user_id: int
+    text: str
+    context: dict
+    intents: list[str]
+    aspects: list[str]
+    candidates: list[str]
+    source: str
+    route: str
+    scope: dict
+    pending: list[str]
+    current: str
+    sections: list[dict]
+    message: str
+    next_action: dict | None
+    reply: dict
+
+
+def _query(state: RouterState) -> dict:
+    scope = state["scope"]
+    return {
+        "experiment_id": scope["experiment_id"],
+        "user_id": state["user_id"],
+        "text": state["text"],
+        "aspects": state.get("aspects") or [],
+        "candidates": scope.get("candidates") or [],
+    }
+
+
+def _result_section(state: RouterState, readers: Readers) -> dict:
+    query = _query(state)
+    if readers.result is None:
+        return {"kind": "result", "available": False, "query": query}
+    data = readers.result(dict(query))
+    if not isinstance(data, dict):
+        return {"kind": "result", "available": False, "query": query}
+    # 라우터가 확인한 실험과 다른 결과가 오면 화면에 붙이지 않습니다.
+    if data.get("experiment_id") not in (None, query["experiment_id"]):
+        return {"kind": "result", "available": False, "query": query, "reason": "scope_mismatch"}
+    return {"kind": "result", "available": True, "query": query, "data": data}
+
+
+def _status_section(state: RouterState, readers: Readers) -> dict:
+    query = _query(state)
+    if readers.status is None:
+        return {"kind": "status", "available": False, "experiment_id": query["experiment_id"]}
+    data = readers.status(dict(query))
+    return {
+        "kind": "status",
+        "available": isinstance(data, dict),
+        "experiment_id": query["experiment_id"],
+        "data": data if isinstance(data, dict) else None,
+    }
+
+
+def _guide_section(state: RouterState, readers: Readers) -> dict:
+    if readers.guide is None:
+        return {"kind": "guide", "available": False}
+    data = readers.guide({"text": state["text"], "user_id": state["user_id"]})
+    return {"kind": "guide", "available": isinstance(data, dict), "data": data if isinstance(data, dict) else None}
+
+
+def _handoff() -> dict:
+    return {"kind": "prep", "handed_off": True}
+
+
+def _resolve(state: RouterState) -> dict:
+    text = state["text"]
+    context = state.get("context") or {}
+    labels = [label for label in context.get("labels") or [] if isinstance(label, str)]
+    intents = list(state.get("intents") or [])
+    aspects = list(state.get("aspects") or [])
+    candidates = list(state.get("candidates") or [])
+    source = state.get("source") or "rules"
+
+    previous = state.get("scope") or {}
+    experiment = context.get("experiment_id") if type(context.get("experiment_id")) is int else None
+    if experiment is None and type(previous.get("experiment_id")) is int:
+        experiment = previous["experiment_id"]
+    experiment = _mentioned_experiment(text) or experiment
+
+    pointer = bool(_POINTER.search(text))
+    if not candidates and pointer:
+        candidates = [c for c in context.get("candidates") or previous.get("candidates") or [] if isinstance(c, str)]
+    if not aspects and pointer:
+        aspects = [a for a in context.get("aspects") or previous.get("aspects") or [] if a in ASPECTS]
+
+    route = intents[0] if intents else "out_of_scope"
+    message = ""
+    if route in ("result", "status") and experiment is None:
+        message = "어느 실험인지 알려주세요. 화면에 열린 실험 번호와 함께 다시 물어봐 주세요."
+    if route == "result" and pointer and not candidates:
+        message = "어느 후보인지 알려주세요. 후보 A·B처럼 이름을 함께 말해 주세요."
+    if route == "out_of_scope":
+        message = LLM_FAILED if source.startswith("llm") else OUT_OF_SCOPE
+    elif message:
+        route = "clarify"
+
+    pending = [] if route in ("clarify", "out_of_scope") else list(intents)
+    return {
+        "route": route,
+        "scope": {"experiment_id": experiment, "labels": labels, "candidates": candidates, "aspects": aspects},
+        "aspects": aspects,
+        "candidates": candidates,
+        "pending": pending,
+        "message": message,
+    }
+
+
+def _branch(state: RouterState) -> str:
+    return "compose" if state.get("message") else "dispatch"
+
+
+def _dispatch(state: RouterState) -> dict:
+    pending = list(state.get("pending") or [])
+    if not pending:
+        return {"current": "compose"}
+    intent = pending.pop(0)
+    current = "handoff" if intent == "prep" else f"ask_{intent}"
+    return {"pending": pending, "current": current}
+
+
+def _current(state: RouterState) -> str:
+    return state.get("current") or "compose"
+
+
+def _compose(state: RouterState) -> dict:
+    sections = state.get("sections") or []
+    message = state.get("message") or ""
+    next_action = state.get("next_action")
+    if next_action is not None and not LINK_OK.fullmatch(str(next_action.get("href") or "")):
+        next_action = None
+    if not message:
+        missing = [section["kind"] for section in sections if section.get("available") is False]
+        if "result" in missing:
+            message = "이 질문에 해당하는 결과 수치를 조회하지 못했어요. 화면에 열린 실험을 확인해 주세요."
+        elif "status" in missing:
+            message = "실행 상태를 조회하지 못했어요. 실행 화면에서 상태를 확인해 주세요."
+    reply = {
+        "route": state.get("route") or "out_of_scope",
+        "intents": state.get("intents") or [],
+        "aspects": state.get("aspects") or [],
+        "candidates": state.get("candidates") or [],
+        "source": state.get("source") or "rules",
+        "sections": sections,
+        "message": message,
+        "next_action": next_action,
+    }
+    return {"reply": reply}
+
+
+def build(classifier: Callable[[str], dict] | None = None, readers: Readers | None = None) -> StateGraph:
+    """의도 분류 → 맥락 복원 → 의도별 조회 → 답 조합. classifier 는 LLM 보조용입니다."""
+    readers = readers or Readers()
+
+    def classify(state: RouterState) -> dict:
+        text = state["text"]
+        labels = [label for label in (state.get("context") or {}).get("labels") or [] if isinstance(label, str)]
+        found = classify_rules(text, labels)
+        if not found["intents"] and classifier is not None:
+            try:
+                raw = classifier.classify(text)
+            except ModelError:
+                found = _found(["out_of_scope"], [], [], "llm_failed")
+            else:
+                found = _from_payload(raw)
+                found["candidates"] = _labels(text, labels)
+        return {
+            "intents": found["intents"],
+            "aspects": found["aspects"],
+            "candidates": found["candidates"],
+            "source": found["source"],
+        }
+
+    def ask_result(state: RouterState) -> dict:
+        return {"sections": [*(state.get("sections") or []), _result_section(state, readers)]}
+
+    def ask_status(state: RouterState) -> dict:
+        section = _status_section(state, readers)
+        next_action = {"label": "실험 실행 화면", "href": f"/?experiment={section['experiment_id']}"}
+        return {"sections": [*(state.get("sections") or []), section], "next_action": next_action}
+
+    def ask_guide(state: RouterState) -> dict:
+        return {"sections": [*(state.get("sections") or []), _guide_section(state, readers)]}
+
+    def handoff(state: RouterState) -> dict:
+        return {
+            "sections": [*(state.get("sections") or []), _handoff()],
+            "next_action": {"label": "실험 준비 화면", "href": LINKS["prep"]},
+        }
+
+    graph = StateGraph(RouterState)
+    graph.add_node("classify", classify)
+    graph.add_node("resolve", _resolve)
+    graph.add_node("dispatch", _dispatch)
+    graph.add_node("ask_result", ask_result)
+    graph.add_node("ask_status", ask_status)
+    graph.add_node("ask_guide", ask_guide)
+    graph.add_node("handoff", handoff)
+    graph.add_node("compose", _compose)
+
+    graph.add_edge(START, "classify")
+    graph.add_edge("classify", "resolve")
+    graph.add_conditional_edges("resolve", _branch, {"dispatch": "dispatch", "compose": "compose"})
+    graph.add_conditional_edges("dispatch", _current, {
+        "ask_result": "ask_result",
+        "ask_status": "ask_status",
+        "ask_guide": "ask_guide",
+        "handoff": "handoff",
+        "compose": "compose",
+    })
+    for node in ("ask_result", "ask_status", "ask_guide", "handoff"):
+        graph.add_edge(node, "dispatch")
+    graph.add_edge("compose", END)
+    return graph
+
+
+def ask(graph, text: str, *, user_id: int, context: dict | None = None, thread_id: str | None = None) -> dict:
+    """질문 하나를 돌려 답을 받습니다. thread_id 를 주면 체크포인트에 맥락이 남습니다."""
+    state = {
+        "user_id": user_id,
+        "text": text,
+        "sections": [],
+        "message": "",
+        "next_action": None,
+        "pending": [],
+        "reply": {},
+    }
+    if context is not None:
+        state["context"] = dict(context)
+    out = runtime.step(graph, state, thread_id) if thread_id else graph.invoke(state)
+    return out["reply"]
