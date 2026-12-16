@@ -3,6 +3,8 @@
 범위: 체크리스트 W6~W8 "오케스트레이터 (후보 찾기 → 설계 → 승인 → 감시 → 추천)". GEPA 는 이 흐름이 끝난 뒤에 붙입니다 (9장, 12/02).
 원칙: 오케스트레이터는 실험 **절차만** 관리합니다. 표본 수·채점·통계 판정·실험 상태 변경은 기존 코드가 하고, 오케스트레이터는 API 로 요청만 합니다 (AGENTS 3 "고도화").
 
+> **현재 구현(2026-12-12):** 리포트는 `unified` **1종**입니다. 이 문서의 “리포트 2종” 표현은 11/27 설계 당시 것이고, 기존 `one_pager`·`detail` 2종은 **호환용**으로만 남아 있습니다.
+
 ## 0. 고정 시나리오
 
 > "이 GitHub 에이전트의 비용을 줄이고 싶어. 정확도가 얼마나 달라지는지 비교해줘."
@@ -14,7 +16,7 @@
 | 실험 설계 | `POST /api/experiments/plan-proposal` | 기존 계산 (`common.proposal.propose`) |
 | 승인 ×2 | ① 계획·저장 ② 실행 시작 (MCP 서버의 `create_experiment`·`start_run` 구분과 같음) | 실제 사용자 |
 | 실행·감시 | `POST /{id}/run`, `GET /{id}/status` | 기존 API·워커 |
-| 결과 설명 | 최종 분석 + 리포트 2종을 근거로 설명 | ③ 판정 + LLM 설명 |
+| 결과 설명 | 최종 분석 + 통합 리포트 1종을 근거로 설명 | ③ 판정 + LLM 설명 |
 
 - 판정 지표는 계약상 `prereg.primary_metric = success_rate` 고정입니다. "비용을 줄이고 싶다"는 목표는 **후보를 고르는 기준과 설명의 초점**에만 쓰고, 판정 방식은 바꾸지 않습니다. 기본 검정 `ni_then_sup`(비열등성 먼저)가 이 질문("정확도가 떨어지지 않는가")에 맞습니다.
 - 여기서 말하는 승인은 실제 사용자의 승인입니다. 문항 안의 가짜 사용자 확인(P-05)과는 다릅니다.
@@ -127,13 +129,13 @@ LLM 이 쓰는 곳은 `goal`·`candidates`(이유)·`explain` 셋뿐입니다. �
 - 승인 응답은 `Command(resume={"action":"approve"|"edit"|"reject", "by": user_id, ...})` 로만 받습니다. LLM 이 대신 승인하지 않습니다.
 
 **감시 → 설명 (H→I)**
-- `status == "done"` 일 때만 `explain` 으로 갑니다. `done` 은 종료 게이트(`engine/advance.completion_blockers`)가 미완료·취소 풀이 없음, 전체를 채점한 최종 분석, 그 분석의 `one_pager`·`detail` 리포트를 확인한 뒤에만 됩니다.
+- `status == "done"` 일 때만 `explain` 으로 갑니다. `done` 은 종료 게이트(`engine/advance.completion_blockers`)가 미완료·취소 풀이 없음, 전체를 채점한 최종 분석, 그 분석의 통합 리포트(`unified`, 기존 2종은 호환)를 확인한 뒤에만 됩니다.
 - 근거 분석은 status 의 `latest_analysis_id` 를 쓰지 않습니다. 이 값은 `max(analysis_id)` 라 중간 분석일 수 있습니다.
 - 근거 분석은 `final_analysis_id(conn, experiment_id)` 하나로 고릅니다 (① 엔진 파일, 계약 변경 없음. HTTP 로 읽을 길은 7절). 조건은 **둘 다**:
   1. 게이트의 전체 채점 조건 (중간 분석 아님, 채점 끝남, 마지막 묶음까지, 유효 풀이가 빠짐없이 채점됨)
-  2. 그 분석에 `one_pager`·`detail` 리포트가 모두 있음
+  2. 그 분석에 통합 리포트(`unified`)가 있음 (기존 `one_pager`·`detail` 2종은 호환)
   - 여러 개면 `analysis_id` 가 가장 큰 것. 없으면 `None`.
-  - `None` 하나로는 게이트의 `analysis_missing`(조건 1 을 채운 분석이 없음)과 `reports_missing`(있지만 리포트가 모자람)을 가를 수 없습니다. 그래서 조건 1 만 보는 보조 조회 `complete_analysis_ids(conn, experiment_id)` 를 두고, `final_analysis_id` 는 그 목록 중 리포트 2종이 있는 가장 큰 ID 를 고릅니다. 게이트는 목록이 비면 `analysis_missing`, 목록은 있는데 `final_analysis_id` 가 `None` 이면 `reports_missing` — 지금 오류 구분 그대로입니다.
+  - `None` 하나로는 게이트의 `analysis_missing`(조건 1 을 채운 분석이 없음)과 `reports_missing`(있지만 리포트가 모자람)을 가를 수 없습니다. 그래서 조건 1 만 보는 보조 조회 `complete_analysis_ids(conn, experiment_id)` 를 두고, `final_analysis_id` 는 그 목록 중 통합 리포트(또는 기존 2종)가 있는 가장 큰 ID 를 고릅니다. 게이트는 목록이 비면 `analysis_missing`, 목록은 있는데 `final_analysis_id` 가 `None` 이면 `reports_missing` — 지금 오류 구분 그대로입니다.
   - 분석 조회만 떼어 내면 안 됩니다. 지금 게이트는 조건에 맞는 분석 **중 하나**에 리포트가 있으면 통과하므로, 리포트가 있는 A 와 더 최신이지만 리포트가 없는 B 가 있을 때 B 를 고르면 같은 문제가 생깁니다.
   - 게이트(`completion_blockers`)도 이 함수를 써서 `analysis_missing`·`reports_missing` 을 정하게 바꿉니다. 그러면 "done 인데 설명할 분석이 없음" 이 생기지 않습니다. 기존 게이트 시험이 그대로 통과해야 합니다.
 - 풀이가 전부 끝났어도 `done` 이 아니면(분석·리포트 대기) `watch` 에 남습니다.
@@ -176,7 +178,7 @@ class Backend(Protocol):
     def create_experiment(self, req: dict, create_key: str) -> int: ...
     def run(self, experiment_id: int) -> dict: ...
     def status(self, experiment_id: int) -> dict: ...
-    def final_result(self, experiment_id: int) -> dict: ...           # 최종 분석 + 리포트 2종
+    def final_result(self, experiment_id: int) -> dict: ...           # 최종 분석 + 통합 리포트 1종
 ```
 
 | 연결부 | 지금 상태 | 1차 구현 |
@@ -214,7 +216,7 @@ class Backend(Protocol):
 2. 승인·수정·거절 처리, 계획 변경 시 재승인
 3. `PostgresSaver`(스키마 `orchestrator`)와 재시작 복구, `watch` 외부 구동기
 4. 실제 `run`·`status` 연결 (fixture 실험)
-5. `final_analysis_id`(전체 채점 + 리포트 2종) 분리, 게이트도 이 함수로 → `final_result` 실제 연결
+5. `final_analysis_id`(전체 채점 + 통합 리포트 1종, 기존 2종 호환) 분리, 게이트도 이 함수로 → `final_result` 실제 연결
 6. ③④ 기능이 들어오면 나머지 가짜를 실제로 교체
 
 **첫 완료 기준** (프로세스 종료 시험: DB 에 상태를 둔 가짜 Backend·가짜 모델, 체크포인트는 `pgserver`):

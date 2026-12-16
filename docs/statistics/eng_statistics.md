@@ -33,7 +33,7 @@
 
 ## 리포트 근거
 
-리포트는 `one_pager`와 `detail` 두 종류다. 숫자는 `comparisons`·`trials`에서 가져오고 `evidence`에 `comparison_id` 또는 `trial_id`를 남긴다. 측정 전제와 위험은 `caveats` 등 계약의 정해진 자리에 기록한다.
+현재 리포트는 `unified` 1종이다. 기존 `one_pager`·`detail` 2종은 호환용으로만 읽는다. 숫자는 `comparisons`·`trials`에서 가져오고 `evidence`에 `comparison_id` 또는 `trial_id`를 남긴다. 측정 전제와 위험은 `caveats` 등 계약의 정해진 자리에 기록한다.
 
 연습용 서버 기준임을 표시하고, 월 비용은 등록한 예상 월 호출 수가 있을 때만 환산한다. 정확한 출력 형태는 [리포트 스키마](../../contracts/schemas/report_content.schema.json)가 원본이다.
 
