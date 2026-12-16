@@ -49,7 +49,7 @@ def execute(work: dict, deps: Dependencies, *, stdio=None) -> dict:
     price = task["price"]
     price = Price(Decimal(str(price["in_per_1k_krw"])), Decimal(str(price["out_per_1k_krw"])))
     execution = {"trial_id": job["trial_id"], "attempt": trial["attempt"], "job_id": lease["job_id"],
-                 "lease_attempt": lease["lease_attempt"]}
+                 "lease_attempt": lease["lease_attempt"], "task_code": task.get("code")}
     if type(execution["lease_attempt"]) is not int or execution["lease_attempt"] < 1:
         raise ValueError("Invalid lease attempt")
     context = stdio.open(snap, execution=execution) if stdio is not None else nullcontext(deps.call_tool)

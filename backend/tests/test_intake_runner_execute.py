@@ -1,7 +1,9 @@
 import copy
 import json
+import sys
 from contextlib import nullcontext
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from threading import Thread
 
 import httpx
@@ -9,10 +11,12 @@ import pytest
 from conftest import load
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from eng_write_examples import snapshot
+from test_eng_worker import dependencies
 
 from slotagent.common.hashing import canonical_hash
 from slotagent.common.llm import FakeModel, Reply
 from slotagent.common.snapshot import HARNESS_VERSION, trial_seed
+from slotagent.engine.eng_stdio import TASK_CODE, LocalStdioConfig
 from slotagent.engine.loop import Dependencies
 from slotagent.runner_execute import execute, run_once
 from slotagent.runner_signing import RunnerVersionMismatch, verify_submission
@@ -25,7 +29,7 @@ def work_item():
         "lease": {"job_id": 401, "lease_id": "runner:101#example", "lease_attempt": 3},
         "trial": {"attempt": 1, "config_snapshot": snap, "config_hash": canonical_hash(snap)},
         "prereg": load("experiment.json")["prereg"],
-        "task": {"prompt": "연습 문항", "seed": 1, "rep": 0,
+        "task": {"code": "DEPLOY_LATEST_SUCCESS-001", "prompt": "연습 문항", "seed": 1, "rep": 0,
                  "price": {"in_per_1k_krw": 0, "out_per_1k_krw": 0}},
     }
 
@@ -37,6 +41,26 @@ def test_execute_rejects_changed_snapshot_before_model_call():
     with pytest.raises(ValueError, match="hash"):
         execute(work, Dependencies(model, lambda *args: ""))
     assert model.requests == []
+
+
+@pytest.mark.parametrize("code", ["DEPLOY_LATEST_SUCCESS-001", "DEPLOY_LATEST_SUCCESS-002"])
+def test_execute_binds_leased_task_code_in_stdio_argv(code):
+    work = work_item()
+    work["task"]["code"] = code
+    tools = [
+        {"name": tool["name"], "inputSchema": tool["parameters"]}
+        for tool in work["trial"]["config_snapshot"]["tools"]
+        if tool["access"] == "read" and tool["origin"] == "mcp:github"
+    ]
+    server = Path(__file__).with_name("eng_stdio_server.py")
+    stdio = LocalStdioConfig({"github": [
+        sys.executable, "-u", str(server), json.dumps({"tools": tools, "mode": "echo_argv"}),
+        "--task-code", TASK_CODE,
+    ]})
+    deps = dependencies()
+    trace = execute(work, deps, stdio=stdio)
+    assert trace["run_outcome"] == "completed"
+    assert json.loads(deps.model.requests[1]["messages"][-1]["content"]) == ["--task-code", code]
 
 
 def test_execute_sign_submit_and_resume_without_rerun(tmp_path, monkeypatch):
@@ -91,7 +115,10 @@ def test_execute_sign_submit_and_resume_without_rerun(tmp_path, monkeypatch):
 
         class Stdio:
             def open(self, snap, *, execution):
-                assert execution == {"trial_id": 1201, "attempt": 1, "job_id": 401, "lease_attempt": 3}
+                assert execution == {
+                    "trial_id": 1201, "attempt": 1, "job_id": 401, "lease_attempt": 3,
+                    "task_code": work["task"]["code"],
+                }
                 return nullcontext(lambda *args: "[]")
 
         trace = execute(work, Dependencies(model, lambda *args: ""), stdio=Stdio())
