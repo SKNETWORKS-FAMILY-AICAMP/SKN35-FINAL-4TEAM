@@ -6,6 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 from psycopg.pq import TransactionStatus
+
 from slotagent.grading.eng_pipeline import ConditionResult, GradeItem, Verdict
 from slotagent.grading.pack_classify import classify
 from slotagent.grading.pack_judge import parse

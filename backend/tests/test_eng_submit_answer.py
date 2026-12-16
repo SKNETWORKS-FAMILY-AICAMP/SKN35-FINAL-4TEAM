@@ -5,6 +5,7 @@ import json
 
 import pytest
 from conftest import load
+
 from slotagent.common import checks, contracts
 from slotagent.common.llm import FakeModel, Reply, ToolCall
 from slotagent.common.snapshot import merge_snapshot
@@ -220,6 +221,18 @@ def test_loop_passes_force_only_when_on():
     assert all(r.get("require_tool") is True for r in fake.requests)
     _, fake, _ = run(snap(), [Reply(tool_calls=(submit('{"answer":{"a":1}}'),))])
     assert "require_tool" not in fake.requests[0]  # 예전 요청 dict 그대로
+    assert "reasoning_effort" not in fake.requests[0]
+
+
+def test_loop_passes_reasoning_effort_only_when_set():
+    s = snap()
+    s["runtime"]["reasoning_effort"] = "low"
+    contracts.validate("config_snapshot", s)
+    _, fake, _ = run(s, [Reply(tool_calls=(submit('{"answer":{"a":1}}'),))])
+    assert fake.requests[0]["reasoning_effort"] == "low"
+    s["runtime"]["reasoning_effort"] = "max"
+    with pytest.raises(contracts.ContractError):
+        contracts.validate("config_snapshot", s)
 
 
 @pytest.mark.parametrize("runtime", [{"require_tool_call": True}, {"require_tool_call": True, "answer_tool": False}])

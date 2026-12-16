@@ -1,0 +1,67 @@
+{
+  "_note": "외부 API 기본 진단 협의용 예시. elapsed_ms는 예시 값입니다. agent_version은 호출 대상이 보고한 값입니다. 이 결과는 정답 채점이나 자리 교체 판정에 쓰지 않습니다.",
+  "cases": [
+    {
+      "scenario": "normal",
+      "input": {"trial_id": 27, "input": "배포 상태 확인"},
+      "external_response": {"trial_id": 27, "output": "배포 상태 확인", "agent_version": "local-test-v1"},
+      "output": {
+        "trial_id": 27,
+        "status": "ok",
+        "error_code": null,
+        "http_status": 200,
+        "response_format_valid": true,
+        "output": "배포 상태 확인",
+        "agent_version": "local-test-v1",
+        "elapsed_ms": 38.2,
+        "unavailable_metrics": ["token_cost", "tool_diagnostics"]
+      }
+    },
+    {
+      "scenario": "authentication_failed",
+      "input": {"trial_id": 28, "input": "배포 상태 확인"},
+      "output": {
+        "trial_id": 28,
+        "status": "failed",
+        "error_code": "authentication_failed",
+        "http_status": 401,
+        "response_format_valid": null,
+        "output": null,
+        "agent_version": null,
+        "elapsed_ms": 26.7,
+        "unavailable_metrics": ["token_cost", "tool_diagnostics"]
+      }
+    },
+    {
+      "scenario": "timeout",
+      "input": {"trial_id": 29, "input": "배포 상태 확인"},
+      "output": {
+        "trial_id": 29,
+        "status": "failed",
+        "error_code": "timeout",
+        "http_status": null,
+        "response_format_valid": null,
+        "output": null,
+        "agent_version": null,
+        "elapsed_ms": 102.3,
+        "unavailable_metrics": ["token_cost", "tool_diagnostics"]
+      }
+    },
+    {
+      "scenario": "invalid_response",
+      "input": {"trial_id": 30, "input": "배포 상태 확인"},
+      "external_response": {"trial_id": 30, "output": "배포 상태 확인"},
+      "output": {
+        "trial_id": 30,
+        "status": "failed",
+        "error_code": "invalid_response",
+        "http_status": 200,
+        "response_format_valid": false,
+        "output": null,
+        "agent_version": null,
+        "elapsed_ms": 29.4,
+        "unavailable_metrics": ["token_cost", "tool_diagnostics"]
+      }
+    }
+  ]
+}

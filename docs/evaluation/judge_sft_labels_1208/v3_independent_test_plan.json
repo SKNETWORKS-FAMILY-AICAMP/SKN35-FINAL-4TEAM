@@ -1,0 +1,43 @@
+{
+  "status": "ai_assisted39_comparison_completed_backed_up_pod_stopped",
+  "model_frozen_adapter_sha256": "0f031a6ced3a2acca5bc6ffe6cd5864c9d429300f4e3f856cda4988b8241aa0c",
+  "existing_test": {
+    "questions": 48,
+    "source_traces": 16,
+    "templates": {
+      "CONFIRMED_RELEASE_SHARE": 45,
+      "DEPLOY_UNDEPLOYED_RELEASES": 3
+    },
+    "exact_trace_overlap_with_train_or_validation": 0,
+    "independent_held_claim": false,
+    "test_jsonl_sha256": "c631d4e36306bc384996f73b9eb0a257b27f724fbbab45a9b8ecfcd89bf5a508"
+  },
+  "preferred_data": "New real task traces never used for training, error analysis or checkpoint selection, with labels reviewed without model outputs.",
+  "coverage": [
+    "Slack missing call vs denied call, permitted vs unpermitted termination",
+    "Metric timezone, interval boundaries, duplicates, multiple pages",
+    "Successful recovery vs exhausted retries and accurate call counts",
+    "Approval, order and ordinary success/failure controls"
+  ],
+  "protocol": [
+    "Freeze source IDs, labels and input hashes before inference.",
+    "Keep related task variants together and exclude training/development duplicates.",
+    "Evaluate pinned base and selected v3 once with identical inputs and generation settings.",
+    "Report answer accuracy, macro-F1, format, first-failure and false success/failure by task group.",
+    "Do not tune or select checkpoints from the test result.",
+    "Back up results and stop Pod after verified download."
+  ],
+  "gpu_started": true,
+  "inference_performed": true,
+  "result_file": "runpod_v3_diagnostic_test_result_20261213.json",
+  "new_source_review": "independent_review/manifest.json",
+  "human_review_html": "independent_review/human_review_40.html",
+  "ai_label_draft": "independent_review/labels_ai_draft.json",
+  "evaluation_release": "independent_review/evaluation_release_v1",
+  "primary_cases": 39,
+  "diagnostic_excluded_ids": [
+    "IND-024"
+  ],
+  "human_gold_claim": false,
+  "comparison_result": "runpod_reference_eval39_result_20261213.json"
+}

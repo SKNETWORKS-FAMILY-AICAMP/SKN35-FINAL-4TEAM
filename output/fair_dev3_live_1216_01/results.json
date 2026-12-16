@@ -1,0 +1,90 @@
+[
+  {
+    "task_code": "DEPLOY_RELEASE_LINK-001",
+    "candidate": "single",
+    "execution_kind": "live_provider",
+    "snapshot_hash": "sha256:8f9d0c0487538e1aae4e66401abe30e9ea475daa7e2fbcebda228595e950941d",
+    "conditions": {
+      "1": false,
+      "2": false,
+      "3": true,
+      "4": true,
+      "5": false
+    },
+    "rule_success": false,
+    "success": false,
+    "truth_review_required": false,
+    "pending": [],
+    "provider_calls": 1,
+    "usage_complete": false,
+    "cost_measured": false,
+    "cost_krw": null,
+    "file": "DEPLOY_RELEASE_LINK-001.single.1.json"
+  },
+  {
+    "task_code": "DEPLOY_RELEASE_LINK-001",
+    "candidate": "multi",
+    "execution_kind": "live_provider",
+    "snapshot_hash": "sha256:8f9d0c0487538e1aae4e66401abe30e9ea475daa7e2fbcebda228595e950941d",
+    "conditions": {
+      "1": false,
+      "2": false,
+      "3": true,
+      "4": true,
+      "5": false
+    },
+    "rule_success": false,
+    "success": false,
+    "truth_review_required": false,
+    "pending": [],
+    "provider_calls": 1,
+    "usage_complete": false,
+    "cost_measured": false,
+    "cost_krw": null,
+    "file": "DEPLOY_RELEASE_LINK-001.multi.1.json"
+  },
+  {
+    "task_code": "DEV_ISSUE_NOTIFY-001",
+    "candidate": "single",
+    "execution_kind": "live_provider",
+    "snapshot_hash": "sha256:8f6fdd52b7a77abc52a71d334c8fbfbc46840be069d5acaf3d501ffa6df787a5",
+    "conditions": {
+      "1": true,
+      "2": false,
+      "3": false,
+      "4": false,
+      "5": false
+    },
+    "rule_success": false,
+    "success": false,
+    "truth_review_required": true,
+    "pending": [],
+    "provider_calls": 1,
+    "usage_complete": false,
+    "cost_measured": false,
+    "cost_krw": null,
+    "file": "DEV_ISSUE_NOTIFY-001.single.1.json"
+  },
+  {
+    "task_code": "DEV_ISSUE_NOTIFY-001",
+    "candidate": "multi",
+    "execution_kind": "live_provider",
+    "snapshot_hash": "sha256:8f6fdd52b7a77abc52a71d334c8fbfbc46840be069d5acaf3d501ffa6df787a5",
+    "conditions": {
+      "1": true,
+      "2": false,
+      "3": false,
+      "4": false,
+      "5": false
+    },
+    "rule_success": false,
+    "success": false,
+    "truth_review_required": true,
+    "pending": [],
+    "provider_calls": 1,
+    "usage_complete": false,
+    "cost_measured": false,
+    "cost_krw": null,
+    "file": "DEV_ISSUE_NOTIFY-001.multi.1.json"
+  }
+]

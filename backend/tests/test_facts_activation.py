@@ -8,6 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 from psycopg.pq import TransactionStatus
+
 from slotagent.grading.eng_context import from_tools
 from slotagent.grading.eng_pipeline import GradeItem, check_conditions
 from slotagent.grading.eng_rules import check

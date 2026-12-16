@@ -1,0 +1,112 @@
+[
+  {
+    "task_code": "DEV_ISSUE_NOTIFY-005",
+    "candidate": "single",
+    "collaboration_diagnostics": {
+      "scored": false,
+      "affects_success": false,
+      "handoff_recorded": false,
+      "items": {
+        "handoff_omission": {
+          "status": "not_applicable",
+          "label": "해당 없음",
+          "reason": "단일 구성의 역할 간 협업 진단",
+          "evidence": []
+        },
+        "handoff_distortion": {
+          "status": "not_applicable",
+          "label": "해당 없음",
+          "reason": "단일 구성의 역할 간 협업 진단",
+          "evidence": []
+        },
+        "cross_verification": {
+          "status": "not_applicable",
+          "label": "해당 없음",
+          "reason": "단일 구성의 역할 간 협업 진단",
+          "evidence": []
+        }
+      }
+    },
+    "execution_kind": "live_provider",
+    "snapshot_hash": "sha256:fcfaddd4affac8800d46b84f7b0e14cf75becaadbf8cd207aaf485ccf2fe9dd9",
+    "conditions": {
+      "1": true,
+      "2": true,
+      "3": true,
+      "4": false,
+      "5": true,
+      "6": true,
+      "7": true,
+      "8": false
+    },
+    "rule_success": false,
+    "protocol_success": true,
+    "work_rule_status": "failed",
+    "success": false,
+    "truth_review_required": true,
+    "pending": [],
+    "provider_calls": 10,
+    "usage_complete": true,
+    "cost_measured": false,
+    "cost_krw": null,
+    "file": "DEV_ISSUE_NOTIFY-005.single.1.json"
+  },
+  {
+    "task_code": "DEV_ISSUE_NOTIFY-005",
+    "candidate": "multi",
+    "collaboration_diagnostics": {
+      "scored": false,
+      "affects_success": false,
+      "handoff_recorded": true,
+      "items": {
+        "handoff_omission": {
+          "status": "unobservable",
+          "label": "관측 불가",
+          "reason": "공개 전달 기록 확보, 의미 검수 대기",
+          "evidence": [
+            "handoffs/0"
+          ]
+        },
+        "handoff_distortion": {
+          "status": "unobservable",
+          "label": "관측 불가",
+          "reason": "공개 전달 기록 확보, 의미 검수 대기",
+          "evidence": [
+            "handoffs/0"
+          ]
+        },
+        "cross_verification": {
+          "status": "unobservable",
+          "label": "관측 불가",
+          "reason": "공개 전달 기록 확보, 의미 검수 대기",
+          "evidence": [
+            "handoffs/0"
+          ]
+        }
+      }
+    },
+    "execution_kind": "live_provider",
+    "snapshot_hash": "sha256:fcfaddd4affac8800d46b84f7b0e14cf75becaadbf8cd207aaf485ccf2fe9dd9",
+    "conditions": {
+      "1": true,
+      "2": true,
+      "3": true,
+      "4": true,
+      "5": true,
+      "6": true,
+      "7": true,
+      "8": false
+    },
+    "rule_success": false,
+    "protocol_success": true,
+    "work_rule_status": "failed",
+    "success": false,
+    "truth_review_required": true,
+    "pending": [],
+    "provider_calls": 10,
+    "usage_complete": true,
+    "cost_measured": false,
+    "cost_krw": null,
+    "file": "DEV_ISSUE_NOTIFY-005.multi.1.json"
+  }
+]

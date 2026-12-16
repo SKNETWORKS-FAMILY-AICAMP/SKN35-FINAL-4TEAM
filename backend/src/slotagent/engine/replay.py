@@ -17,6 +17,7 @@ from slotagent.common.llm import ModelError, Reply, ToolCall
 from slotagent.common.snapshot import trial_seed
 from slotagent.engine import fixed_tools
 from slotagent.engine.loop import Dependencies, ToolEnvironmentError, ToolExecutionError, run_agent
+from slotagent.engine.tracing import OUTPUT_TRUNCATION_ATTR
 from slotagent.engine.write_proxy import active_builtins
 from slotagent.grading.eng_context import from_snapshot
 from slotagent.grading.eng_pipeline import ConditionResult, check_conditions, load_trace
@@ -74,7 +75,8 @@ class _Script:
         return Reply(
             text=span.get("output") or "",
             tool_calls=tuple(ToolCall(c["id"], c["function"]["name"], c["function"]["arguments"],
-                                      c.get("extra_content", {}).get("google", {}).get("thought_signature", ""))
+                                      c.get("extra_content", {}).get("google", {}).get("thought_signature", ""),
+                                      c.get("extra_content", {}).get("openai", {}).get("reasoning", ""))
                              for c in attrs["tool_calls"]),
             in_tokens=span["in_tokens"],
             out_tokens=span["out_tokens"],
@@ -106,17 +108,23 @@ class _Script:
 
 
 def replay(snap: dict, task_prompt: str, seed: int, trace: dict, *, prereg: dict, confirmation=None,
-           write_scenario=None) -> tuple[dict | None, list[str]]:
+           write_scenario=None, stop_on_output_truncation: bool | None = None) -> tuple[dict | None, list[str]]:
     """(재생 trace, 어긋남 목록). 엔진이 기록에 없는 호출을 하려 하면 trace 는 None 입니다.
+
+    stop_on_output_truncation 을 안 주면(trace 만 받은 경우) 잘림 표시 속성으로 새 규칙 여부를 정합니다.
 
     shortcut: 시계는 멈춰 두므로 모델 호출 사이(도구 호출 밖)에서 난 시간 초과는 재현하지 못하고 어긋남으로 나옵니다.
     """
     script = _Script(trace, snap)
     deps = Dependencies(script, script.call_tool, clock=lambda: 0.0, now=script.now,
                         send_write=lambda name, args, _mode, seconds: script.call_tool(name, args, seconds))
+    # 옛 trace에도 모델의 length는 남아 있으므로, 이 엔진이 잘림을 처리한 기록에만 새 규칙을 적용합니다.
+    if stop_on_output_truncation is None:
+        stop_on_output_truncation = any(s.get("attributes", {}).get(OUTPUT_TRUNCATION_ATTR) is True
+                                        for s in script.model_spans)
     try:
         result = run_agent(snap, task_prompt, seed, deps, prereg=prereg, confirmation=confirmation,
-                           write_scenario=write_scenario)
+                           write_scenario=write_scenario, stop_on_output_truncation=stop_on_output_truncation)
     except ReplayDivergence as exc:
         return None, [str(exc)]
     replayed = result.trace
@@ -160,6 +168,14 @@ class ReplayReport:
         return not self.differences and self.original == self.replayed
 
 
+def _stops_on_truncation(harness_version: str | None) -> bool | None:
+    """DB 에 남은 엔진 버전으로 잘림 규칙을 정합니다. 0.3.1 부터 새 규칙. 버전을 못 읽으면 None(속성으로 판단)."""
+    try:
+        return tuple(int(x) for x in (harness_version or "").split(".")) >= (0, 3, 1)
+    except ValueError:
+        return None
+
+
 def replay_trial(conn, trial_id: int, *, grading_run_id: int | None = None, trace: dict | None = None) -> ReplayReport:
     """DB 의 풀이 하나를 키 없이 재생하고, 두 trace 로 규칙 채점을 다시 해 견줍니다. DB 에는 쓰지 않습니다.
 
@@ -184,7 +200,8 @@ def replay_trial(conn, trial_id: int, *, grading_run_id: int | None = None, trac
     stored = trace if trace is not None else load_trace(conn, row)
     replayed, differences = replay(snap, row["prompt"], trial_seed(row["seed"], row["rep"]), stored,
                                    prereg=row["prereg"], confirmation=row["confirmation"],
-                                   write_scenario=row["write_scenario"])
+                                   write_scenario=row["write_scenario"],
+                                   stop_on_output_truncation=_stops_on_truncation(row["harness_version"]))
     context = from_snapshot(snap, row["confirmation"])
     original = check_conditions(conditions, stored, context)
     again = None if replayed is None else check_conditions(conditions, replayed, context)

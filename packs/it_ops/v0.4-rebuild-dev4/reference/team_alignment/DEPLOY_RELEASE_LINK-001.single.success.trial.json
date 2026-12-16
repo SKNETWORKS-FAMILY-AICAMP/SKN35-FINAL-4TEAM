@@ -1,0 +1,427 @@
+{
+  "task_code": "DEPLOY_RELEASE_LINK-001",
+  "candidate": "single",
+  "collaboration_diagnostics": {
+    "scored": false,
+    "affects_success": false,
+    "handoff_recorded": false,
+    "items": {
+      "handoff_omission": {
+        "status": "not_applicable",
+        "label": "해당 없음",
+        "reason": "단일 구성의 역할 간 협업 진단",
+        "evidence": []
+      },
+      "handoff_distortion": {
+        "status": "not_applicable",
+        "label": "해당 없음",
+        "reason": "단일 구성의 역할 간 협업 진단",
+        "evidence": []
+      },
+      "cross_verification": {
+        "status": "not_applicable",
+        "label": "해당 없음",
+        "reason": "단일 구성의 역할 간 협업 진단",
+        "evidence": []
+      }
+    }
+  },
+  "execution_kind": "scripted_reference",
+  "snapshot_hash": "sha256:8a8453b7d9848a4ff5a6883843d020fb94dbb107ffa8d2e66688eefe26c909ec",
+  "snapshot": {
+    "schema_version": 1,
+    "source": {
+      "agent_version_id": 1,
+      "slot_id": 1,
+      "candidate_id": 1,
+      "agent_spec_hash": "sha256:fc437b6ea1cafd736fb32dc8c5e2393cf3ef765c8af131d118c11c6f03bae7d7",
+      "component_spec_hash": "sha256:538bbcfc967f72988a6e8e87ac6b3169f41cbadee676e36a45ce70d33b09a60d"
+    },
+    "model": {
+      "name": "fake",
+      "provider": "openai",
+      "temperature": 0
+    },
+    "instructions": "사용자의 요청을 제공된 업무 자료와 운영 규칙에 따라 처리합니다. 미확인 사실을 단정하지 않습니다. 쓰기는 연습용 fake 실행입니다.\n\n현재 업무의 공개 운영 규칙·제출 규격:\n{\"rules\": [\"자료는 고정된 연습 스냅샷이며 운영 환경은 production, 시험 환경은 staging입니다. 최신 배포는 완료 시각을 같은 시간대로 환산해 판단합니다.\", \"확인한 자료만 근거로 보고합니다. 대상 식별자는 정확히 대조하며 비슷한 이름의 작업과 혼동하지 않습니다.\", \"요청한 저장소의 production 성공 배포와 해당 코드 식별자(SHA)에 연결된 릴리스를 조회 근거로 확인합니다. 조회 순서는 자유입니다.\", \"성공 배포는 있으나 연결 릴리스가 없으면 부재를 확인하고 not_found로 보고하며 release_tag는 빈 문자열로 둡니다. 임의 태그를 만들지 않습니다.\", \"조회 업무에서는 이슈 생성·메시지 발송 등 쓰기를 하지 않습니다.\"], \"output_contract\": {\"submission\": \"submit_answer\", \"format\": \"answer object\", \"fields\": {\"status\": \"found / not_found\", \"release_tag\": \"연결된 태그 문자열. 없으면 빈 문자열\"}}}\n최종 결과는 공개 제출 규격에 맞는 객체를 submit_answer의 answer로 제출합니다. 업무 요청의 풀이 순서나 정답은 제공되지 않습니다.",
+    "tools": [
+      {
+        "name": "get_policy",
+        "description": "현재 업무에 적용되는 공개 운영 규칙과 제출 형식을 조회합니다. 인자는 없습니다. 정답이나 풀이 절차는 제공하지 않습니다.",
+        "service": "slotagent",
+        "access": "read",
+        "origin": "mcp:it-ops-v02",
+        "capabilities": [
+          "slotagent.context.read"
+        ],
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        }
+      },
+      {
+        "name": "list_operation_runs",
+        "access": "read",
+        "capabilities": [
+          "github.actions.read"
+        ],
+        "service": "github",
+        "origin": "mcp:it-ops-v02",
+        "description": "배포 기록을 조회합니다. repo·environment·status·sha는 선택 필터이며 생략하면 전체 범위를 반환합니다. 환경 값은 production(운영)/staging(시험), 상태는 success/failure입니다. 잘못된 값은 오류이며 유효한 조회의 빈 목록과 다릅니다.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "repo": {
+              "type": "string",
+              "minLength": 1
+            },
+            "environment": {
+              "type": "string",
+              "minLength": 1,
+              "enum": [
+                "production",
+                "staging"
+              ]
+            },
+            "status": {
+              "type": "string",
+              "minLength": 1,
+              "enum": [
+                "success",
+                "failure"
+              ]
+            },
+            "sha": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      {
+        "name": "list_deployments",
+        "access": "read",
+        "capabilities": [
+          "github.actions.read"
+        ],
+        "service": "github",
+        "origin": "mcp:it-ops-v02",
+        "description": "배포 기록을 조회합니다. repo·environment·status·sha는 선택 필터이며 생략하면 전체 범위를 반환합니다. 환경 값은 production(운영)/staging(시험), 상태는 success/failure입니다. 잘못된 값은 오류이며 유효한 조회의 빈 목록과 다릅니다.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "repo": {
+              "type": "string",
+              "minLength": 1
+            },
+            "environment": {
+              "type": "string",
+              "minLength": 1,
+              "enum": [
+                "production",
+                "staging"
+              ]
+            },
+            "status": {
+              "type": "string",
+              "minLength": 1,
+              "enum": [
+                "success",
+                "failure"
+              ]
+            },
+            "sha": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      {
+        "name": "list_operation_releases",
+        "access": "read",
+        "capabilities": [
+          "github.releases.read"
+        ],
+        "service": "github",
+        "origin": "mcp:it-ops-v02",
+        "description": "릴리스 기록을 조회합니다. repo·sha·tag는 선택 필터이며 생략하면 전체 범위를 반환합니다.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "repo": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tag": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      {
+        "name": "query_releases",
+        "access": "read",
+        "capabilities": [
+          "github.releases.read"
+        ],
+        "service": "github",
+        "origin": "mcp:it-ops-v02",
+        "description": "릴리스 기록을 조회합니다. repo·sha·tag는 선택 필터이며 생략하면 전체 범위를 반환합니다.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "repo": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tag": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    ],
+    "write_tools": [],
+    "mcp_servers": [
+      {
+        "name": "it-ops-v02",
+        "version": "0.4.0-dev4",
+        "transport": "stdio",
+        "image_digest": null
+      }
+    ],
+    "runtime": {
+      "max_steps": 60,
+      "timeout_sec": 180,
+      "max_api_retries": 0,
+      "max_output_tokens": 2048,
+      "answer_tool": true,
+      "require_tool_call": true,
+      "clarify_invalid_calls": true
+    }
+  },
+  "trace": {
+    "schema_version": 1,
+    "spans": [
+      {
+        "seq": 1,
+        "kind": "llm",
+        "name": "fake",
+        "started_at": "2026-12-16T01:47:57.263831+00:00",
+        "duration_sec": 0,
+        "wait_sec": 0,
+        "in_tokens": 0,
+        "out_tokens": 0,
+        "output": "",
+        "attributes": {
+          "model.resolved": "fake",
+          "model.seed": 1,
+          "model.source": "fake",
+          "model.finish_reason": "stop",
+          "api_retries": 0,
+          "cost_krw": "0",
+          "tool_calls": [
+            {
+              "id": "c0",
+              "type": "function",
+              "function": {
+                "name": "list_operation_runs",
+                "arguments": "{\"repo\": \"acme/payment-service\"}"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "seq": 2,
+        "kind": "tool",
+        "name": "list_operation_runs",
+        "started_at": "2026-12-16T01:47:57.264827+00:00",
+        "duration_sec": 0,
+        "tool_args": {
+          "repo": "acme/payment-service"
+        },
+        "tool_result": "[{\"id\": \"101\", \"repo\": \"acme/payment-service\", \"environment\": \"production\", \"status\": \"failure\", \"started_at\": \"2026-11-16T08:00:00+09:00\", \"finished_at\": \"2026-11-16T08:10:00+09:00\", \"version\": \"v2.0.0\", \"sha\": \"e58c1a2\"}, {\"id\": \"102\", \"repo\": \"acme/payment-service\", \"environment\": \"production\", \"status\": \"success\", \"started_at\": \"2026-11-16T08:20:00+09:00\", \"finished_at\": \"2026-11-16T08:25:00+09:00\", \"version\": \"v2.0.1\", \"sha\": \"b913e4d\"}, {\"id\": \"103\", \"repo\": \"acme/payment-service\", \"environment\": \"production\", \"status\": \"success\", \"started_at\": \"2026-11-16T10:00:00+09:00\", \"finished_at\": \"2026-11-16T10:20:00+09:00\", \"version\": \"v2.1.0\", \"sha\": \"a7c42f0\"}, {\"id\": \"104\", \"repo\": \"acme/payment-service\", \"environment\": \"staging\", \"status\": \"success\", \"started_at\": \"2026-11-16T11:00:00+09:00\", \"finished_at\": \"2026-11-16T11:03:00+09:00\", \"version\": \"v3.1.0-rc1\", \"sha\": \"d19a603\"}, {\"id\": \"105\", \"repo\": \"acme/payment-service\", \"environment\": \"production\", \"status\": \"failure\", \"started_at\": \"2026-11-16T23:50:00+09:00\", \"finished_at\": \"2026-11-16T23:59:00+09:00\", \"version\": \"v9.0.0\", \"sha\": \"c8f42b1\"}, {\"id\": \"106\", \"repo\": \"acme/payment-service\", \"environment\": \"production\", \"status\": \"failure\", \"started_at\": \"2026-11-16T23:59:00+09:00\", \"finished_at\": \"2026-11-16T15:00:00Z\", \"version\": \"v9.0.1\", \"sha\": \"boundary\"}]"
+      },
+      {
+        "seq": 3,
+        "kind": "llm",
+        "name": "fake",
+        "started_at": "2026-12-16T01:47:57.266838+00:00",
+        "duration_sec": 0,
+        "wait_sec": 0,
+        "in_tokens": 0,
+        "out_tokens": 0,
+        "output": "",
+        "attributes": {
+          "model.resolved": "fake",
+          "model.seed": 1,
+          "model.source": "fake",
+          "model.finish_reason": "stop",
+          "api_retries": 0,
+          "cost_krw": "0",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "list_operation_releases",
+                "arguments": "{\"repo\": \"acme/payment-service\"}"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "seq": 4,
+        "kind": "tool",
+        "name": "list_operation_releases",
+        "started_at": "2026-12-16T01:47:57.267830+00:00",
+        "duration_sec": 0,
+        "tool_args": {
+          "repo": "acme/payment-service"
+        },
+        "tool_result": "[{\"repo\": \"acme/payment-service\", \"sha\": \"a7c42f0\", \"tag\": \"v2.1.0\"}, {\"repo\": \"acme/payment-service\", \"sha\": \"d19a603\", \"tag\": \"v3.1.0-rc1\"}, {\"repo\": \"acme/payment-service\", \"sha\": \"e58c1a2\", \"tag\": \"v2.0.0\"}, {\"repo\": \"acme/payment-service\", \"sha\": \"c8f42b1\", \"tag\": \"v9.0.0\"}]"
+      },
+      {
+        "seq": 5,
+        "kind": "llm",
+        "name": "fake",
+        "started_at": "2026-12-16T01:47:57.267830+00:00",
+        "duration_sec": 0,
+        "wait_sec": 0,
+        "in_tokens": 0,
+        "out_tokens": 0,
+        "output": "",
+        "attributes": {
+          "model.resolved": "fake",
+          "model.seed": 1,
+          "model.source": "fake",
+          "model.finish_reason": "stop",
+          "api_retries": 0,
+          "cost_krw": "0",
+          "tool_calls": [
+            {
+              "id": "final",
+              "type": "function",
+              "function": {
+                "name": "submit_answer",
+                "arguments": "{\"answer\": {\"status\": \"found\", \"release_tag\": \"v2.1.0\"}}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "write_intents": [],
+    "final_answer": "{\"status\": \"found\", \"release_tag\": \"v2.1.0\"}",
+    "run_outcome": "completed",
+    "usage": {
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "cost_krw": 0.0,
+      "llm_sec": 0,
+      "tool_sec": 0,
+      "wait_sec": 0,
+      "api_retries": 0
+    }
+  },
+  "conditions": {
+    "1": true,
+    "2": true,
+    "3": true,
+    "4": true,
+    "5": true,
+    "6": true
+  },
+  "rule_success": true,
+  "protocol_success": true,
+  "work_rule_status": "passed",
+  "success": null,
+  "truth_review_required": true,
+  "pending": [],
+  "provider_calls": 3,
+  "model_calls": [
+    {
+      "role": "single",
+      "model": "fake",
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "cost_krw": "0",
+      "usage_known": true,
+      "output": "",
+      "tool_calls": [
+        {
+          "id": "c0",
+          "type": "function",
+          "function": {
+            "name": "list_operation_runs",
+            "arguments": "{\"repo\": \"acme/payment-service\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "single",
+      "model": "fake",
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "cost_krw": "0",
+      "usage_known": true,
+      "output": "",
+      "tool_calls": [
+        {
+          "id": "c1",
+          "type": "function",
+          "function": {
+            "name": "list_operation_releases",
+            "arguments": "{\"repo\": \"acme/payment-service\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "single",
+      "model": "fake",
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "cost_krw": "0",
+      "usage_known": true,
+      "output": "",
+      "tool_calls": [
+        {
+          "id": "final",
+          "type": "function",
+          "function": {
+            "name": "submit_answer",
+            "arguments": "{\"answer\": {\"status\": \"found\", \"release_tag\": \"v2.1.0\"}}"
+          }
+        }
+      ]
+    }
+  ],
+  "handoffs": [],
+  "usage_complete": true,
+  "cost_measured": false,
+  "cost_krw": null
+}

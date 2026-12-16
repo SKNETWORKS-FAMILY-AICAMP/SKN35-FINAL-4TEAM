@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 import pytest
+
 from slotagent.common.llm import FakeModel, Reply
 
 ROOT = Path(__file__).resolve().parents[2]

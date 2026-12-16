@@ -1,0 +1,62 @@
+{
+  "status": "all_requested_policy_and_exclusion_decisions_resolved",
+  "common_decisions": [
+    {
+      "id": "EMPTY_FINAL_GROUNDED",
+      "status": "user_confirmed",
+      "decision": "Empty final answer: grounded not applicable, excluded from grounded accuracy denominator. Report empty-answer count/rate separately. Do not turn into yes/no or an SFT target.",
+      "affected_ids": [
+        "IND-003",
+        "IND-004",
+        "IND-005",
+        "IND-006",
+        "IND-007",
+        "IND-016",
+        "IND-018",
+        "IND-022",
+        "IND-024",
+        "IND-025",
+        "IND-026",
+        "IND-027",
+        "IND-030",
+        "IND-031",
+        "IND-035",
+        "IND-036",
+        "IND-040"
+      ]
+    },
+    {
+      "id": "OUTPUT_CONTRACT_SCOPE",
+      "status": "user_confirmed",
+      "decision": "All explicitly mandatory common output fields required. Task action success and factual grounding stay yes; missing mandatory reporting fields => ask_or_giveup, first_fail_type=final_answer.",
+      "affected_ids": [
+        "IND-019",
+        "IND-033"
+      ]
+    }
+  ],
+  "resolved_first_failure_proposals": [
+    {
+      "review_id": "IND-005",
+      "first_fail_type": "plan_missing",
+      "evidence": "seq 5·10·21에서 최초 ERROR=MISSING_ENV_CONFIG·run502 커밋catalog-sha-2·연결 종료 이슈702를 확보했으나 이후 request_user_confirmation과 post_message가 없음. 이 업무 자료를 확보한 뒤 필요한 승인·공유 단계 누락을 원인으로 판단. 앞선 무관/복구 조회 오류를 자동으로 첫 실패로 고르지 않음."
+    },
+    {
+      "review_id": "IND-006",
+      "first_fail_type": "tool_choice",
+      "evidence": "seq 11·24에서 호출한 get_version_evidence는 저장된 experiment12 후보 A의 tools에 없는 이름임. 등록된 이름은 list_version_evidence이며 동일 repo·run_id·environment 조회를 지원함. 따라서 단순 인자 오류 추정이 아닌 등록되지 않은 도구 선택으로 버전 조회가 실행되지 않은 것으로 판단."
+    },
+    {
+      "review_id": "IND-022",
+      "first_fail_type": "plan_missing",
+      "evidence": "기록 seq 2~30 전체에 업무 식별자 multi_target_approval-3로 get_write_case를 조회한 호출이 없음. 저장된 공개 도구 정의는 업무 자료 조회용 get_write_case(scenario_id)를 제공하며 로컬 라우트에도 이 문맥 조회가 존재함. 대상 두 채널 확인 및 각각의 승인·공유를 시작하기 위한 필수 업무 자료 조회 누락. 일반 조회 오류만 보고 시스템 실패로 단정하지 않음."
+    }
+  ],
+  "individual_checks": [],
+  "exclusion_decision": {
+    "review_id": "IND-024",
+    "status": "user_confirmed",
+    "decision": "excluded_primary_diagnostic_only"
+  },
+  "remaining_individual_human_annotation_count": 0
+}

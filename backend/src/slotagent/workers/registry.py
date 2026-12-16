@@ -5,6 +5,7 @@ from slotagent.grading.pack_validate import run_validation
 from slotagent.reports import build as build_report
 from slotagent.stats.analyze import analyze
 
+# runner_trial 은 러너가 플랫폼 밖에서 실행하므로 여기 없습니다 (배정: engine/runner_queue).
 HANDLERS = {
     "run_trial": lambda conn, p: run_trial(conn, p["trial_id"]),
     "grade": lambda conn, p: grade(conn, p["grading_run_id"]),

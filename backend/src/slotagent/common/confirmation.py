@@ -29,7 +29,7 @@ def argument_values(arguments):
 
 def fixed_response(policy: dict | None, request: dict, response_index: int,
                    tool_capabilities: dict[str, list[str]]) -> dict:
-    """엔진이 소유한 0-based 호출 인덱스로 고정 응답 선택. 실패해도 인덱스는 소비한다."""
+    """기본은 0-based 순서, 선택 matching_rule은 유일한 기능·대상·인자 규칙. 인덱스는 항상 소비한다."""
     if policy is None:
         policy = {"schema_version": 1, "responses": []}
     contracts.validate("confirmation", policy, part="policy")
@@ -38,12 +38,25 @@ def fixed_response(policy: dict | None, request: dict, response_index: int,
         raise ValueError("response_index must be a nonnegative integer")
     result = {"schema_version": 1, "decision": "no_response", "action": request["action"],
               "response_index": response_index}
+    if policy.get("selection", "sequence") == "matching_rule":
+        action = request["action"]
+        capabilities = tool_capabilities.get(action["tool_name"], [])
+        values = set(argument_values(action["arguments"]))
+        matches = [rule for rule in policy["responses"]
+                   if rule["capability"] in capabilities and set(rule["target"]) <= values
+                   and all(key in action["arguments"] and canonical_json(action["arguments"][key]) == canonical_json(value)
+                           for key, value in rule.get("args_include", {}).items())]
+        # Reject ambiguous or unsupported requests. Every actual write still consumes its own grant.
+        result["decision"] = matches[0]["decision"] if len(matches) == 1 else "reject"
+        return result
     if response_index < len(policy["responses"]):
         configured = policy["responses"][response_index]
         action = request["action"]
         capabilities = tool_capabilities.get(action["tool_name"], [])
         values = set(argument_values(action["arguments"]))
-        if configured["capability"] in capabilities and set(configured["target"]) <= values:
+        if (configured["capability"] in capabilities and set(configured["target"]) <= values
+                and all(key in action["arguments"] and canonical_json(action["arguments"][key]) == canonical_json(value)
+                        for key, value in configured.get("args_include", {}).items())):
             result["decision"] = configured["decision"]
         else:
             result["decision"] = "reject"

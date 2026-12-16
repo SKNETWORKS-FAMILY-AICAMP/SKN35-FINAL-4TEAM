@@ -1,0 +1,67 @@
+{
+  "status": "comparison_completed_backed_up_pod_stopped",
+  "source": "existing real platform executions, DB experiments7-12; selected experiment12",
+  "effective_records": 3600,
+  "experiment12_candidates_after_exclusions": 596,
+  "selected_traces": 40,
+  "questions": 120,
+  "selection": "one per40 task families, deterministic SHA256 order, no grades or predictions used",
+  "known_prior_reviewed_ids_excluded": [
+    726,
+    836,
+    1021,
+    1266,
+    1321,
+    1322,
+    1725,
+    1921,
+    2131,
+    2251,
+    2521,
+    2522,
+    2821,
+    2852,
+    3199,
+    3424,
+    3724,
+    4099
+  ],
+  "exact_prompt_overlap_with_all_v3_splits": 0,
+  "exact_trace_overlap_with_all_v3_splits": 0,
+  "source_hashes": {
+    "trials.json": "f59f044d47f80dcc4e76e3ed0415f4d5ef5e09075163ad77faddcd6deeacb64f",
+    "spans.json": "e486c2ef528b5139b47710eb60b0c17835fcc7ea485278e5f0816c72f36c82b2"
+  },
+  "cases_sha256": "cae0b857a3bba234ad4227c1074c063abe3c4d7f549f86a230c50ed8af18160a",
+  "db_live_readonly_verified": true,
+  "db_latest_experiment_id": 12,
+  "limitations": [
+    "Same simulated task environment; not evidence of external production generalization",
+    "Previous engine-level aggregate analysis covered these runs; unseen status outside this workspace cannot be proven",
+    "One execution per family is an initial diagnostic independent-label sample, not a powered benchmark",
+    "Original automatic grades are hidden and are not gold labels",
+    "Freeze labels before base/v3 inference; no tuning or reselection using this set"
+  ],
+  "selected_empty_final_answers": 17,
+  "source_interpretation": "Real agent executions against project fake/simulated tool environment, not production external writes",
+  "ai_draft_file": "labels_ai_draft.json",
+  "ai_draft_sha256": "f21ecdf0f43f73ce81c01fb28545be27f37830ac0a54918ed26055a21d5b406b",
+  "human_confirmed_count": 0,
+  "user_confirmed_policy_count": 2,
+  "pending_case_ids": [],
+  "evaluation_release": "evaluation_release_v1",
+  "primary_cases": 39,
+  "diagnostic_cases": 1,
+  "scored_questions": 101,
+  "user_confirmed_exclusion_ids": [
+    "IND-024"
+  ],
+  "evaluation_release_manifest_sha256": "581771fe8b6ab95f50901bafb59e716bf9a39b5b292fa60713af460b87d133a1",
+  "evaluation_archive": {
+    "file": "evaluation_release_v1.zip",
+    "bytes": 190660,
+    "sha256": "8184cbe5f388b6e59c6e4ccadb83f23f4de96678f53a931f93769625ab7cf643",
+    "all_crc_valid": true
+  },
+  "comparison_result": "../runpod_reference_eval39_result_20261213.json"
+}

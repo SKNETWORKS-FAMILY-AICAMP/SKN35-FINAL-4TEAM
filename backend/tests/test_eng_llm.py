@@ -12,6 +12,7 @@ import openai
 import pytest
 from conftest import load
 from openai import RateLimitError
+
 from slotagent.common.llm import (
     DEEPSEEK_BASE_URL,
     GEMINI_BASE_URL,
@@ -483,6 +484,76 @@ def test_required_tool_choice_is_only_sent_when_requested(provider, required):
         assert client.requests[0]["tool_choice"] == ({"type": "any"} if provider == "anthropic" else "required")
     else:
         assert "tool_choice" not in client.requests[0]
+
+
+@pytest.mark.parametrize("provider", PROVIDERS)
+def test_reasoning_effort_is_openai_only_and_sent_only_when_set(provider):
+    model, client, _, args = setup_provider(provider, [provider_response(provider)] * 2)
+    model.chat(**args)
+    assert "reasoning_effort" not in client.requests[0]
+    if provider == "openai":   # none 은 예전처럼 Chat Completions
+        model.chat(**dict(args, reasoning_effort="none"))
+        assert client.requests[1]["reasoning_effort"] == "none" and "messages" in client.requests[1]
+    else:
+        with pytest.raises(NotImplementedError, match="OpenAI 만"):
+            model.chat(**dict(args, reasoning_effort="low"))
+        assert len(client.requests) == 1
+
+
+class ResponsesClient:
+    def __init__(self, replies, clock):
+        self.replies, self.clock, self.requests = iter(replies), clock, []
+        self.responses = SimpleNamespace(create=self.create)
+
+    def with_options(self, **_options):
+        return self
+
+    def create(self, **request):
+        self.requests.append(copy.deepcopy(request))
+        return next(self.replies)
+
+    def close(self):
+        pass
+
+
+class Item(SimpleNamespace):
+    def model_dump(self, exclude_none=False):
+        return dict(vars(self))
+
+
+def responses_reply(*, status="completed", calls=True):
+    output = [Item(type="reasoning", id="rs_1", encrypted_content="ENC", summary=[])]
+    if calls:
+        output.append(Item(type="function_call", call_id="call_1", name="list_issues", arguments='{"repo":"ops"}'))
+    else:
+        output.append(Item(type="message", content=[SimpleNamespace(type="output_text", text="중간")]))
+    return SimpleNamespace(output=output, usage=SimpleNamespace(input_tokens=100, output_tokens=40), model="resolved",
+                           status=status, incomplete_details=SimpleNamespace(reason="max_output_tokens")
+                           if status == "incomplete" else None)
+
+
+def test_openai_reasoning_uses_responses_and_returns_reasoning_items():
+    clock = Clock()
+    client = ResponsesClient([responses_reply(), responses_reply(status="incomplete", calls=False)], clock)
+    model = ProviderModel({"openai": client}, clock=clock, sleep=clock.sleep)
+    tool = {"type": "function", "function": {"name": "list_issues", "description": "조회", "parameters": {"type": "object"}}}
+    args = dict(request(), provider="openai", max_api_retries=0, tools=[tool], temperature=1,
+                require_tool=True, reasoning_effort="low")
+    reply = model.chat(**args)
+    sent = client.requests[0]
+    assert sent["reasoning"] == {"effort": "low"} and sent["store"] is False
+    assert sent["include"] == ["reasoning.encrypted_content"] and sent["tool_choice"] == "required"
+    assert sent["tools"] == [{"type": "function", "name": "list_issues", "description": "조회",
+                              "parameters": {"type": "object"}}]
+    assert "seed" not in sent and "messages" not in sent and sent["max_output_tokens"] == args["max_tokens"]
+    assert reply.finish_reason == "tool_calls" and reply.tool_calls[0].name == "list_issues"
+    assert json.loads(reply.tool_calls[0].reasoning)[0]["encrypted_content"] == "ENC"
+    history = [*args["messages"], {"role": "assistant", "content": "", "tool_calls": [reply.tool_calls[0].as_dict()]},
+               {"role": "tool", "tool_call_id": "call_1", "content": "[]"}]
+    second = model.chat(**dict(args, messages=history))
+    kinds = [i.get("type", i.get("role")) for i in client.requests[1]["input"]]
+    assert kinds[-3:] == ["reasoning", "function_call", "function_call_output"]
+    assert second.finish_reason == "length" and second.text == "중간"
 
 
 @pytest.mark.parametrize("provider", PROVIDERS)

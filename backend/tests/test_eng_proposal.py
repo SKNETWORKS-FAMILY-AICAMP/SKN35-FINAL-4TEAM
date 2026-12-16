@@ -7,13 +7,14 @@ import psycopg
 import pytest
 from fastapi.testclient import TestClient
 from psycopg.types.json import Jsonb
+from test_eng_worker import engine_db as engine_db
+from test_eng_worker import experiment as experiment
+
 from slotagent.api import eng_plan_proposal
 from slotagent.api.eng_app import create_app
 from slotagent.common import contracts, proposal
 from slotagent.common.checks import CheckError
 from slotagent.packs.select import select_tasks
-from test_eng_worker import engine_db as engine_db
-from test_eng_worker import experiment as experiment
 
 SEEDS = pathlib.Path(__file__).resolve().parents[1] / "db" / "seeds" / "0001_settings_defaults.sql"
 OLD = datetime(2000, 1, 1, tzinfo=UTC)

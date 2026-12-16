@@ -11,6 +11,7 @@ from types import SimpleNamespace
 
 import pytest
 from psycopg.pq import TransactionStatus
+
 from slotagent.common import contracts
 from slotagent.common.llm import Price, ProviderModel
 from slotagent.grading.eng_pipeline import ConditionResult, GradeItem

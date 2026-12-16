@@ -1,0 +1,771 @@
+{
+  "status": "offline_diagnosis_completed_no_gpu_or_model_calls",
+  "source_file_sha256": {
+    "artifacts\\judge_lora_v4\\contents\\v4_first\\eval39\\v4_predictions.json": "e20ce862d77ae7f23e555abb4aa6d1a0ce4ba9bdbae55d9fcb91930f7b5f6c78",
+    "artifacts\\judge_lora_v4\\contents\\v4_first\\eval39\\prior_base_v3\\v3_predictions.json": "2dfaa729d1b74dbb08e5ae0fc95c9517d6dc598d3ad6c1bf633e0c24f81c2d5a",
+    "artifacts\\judge_lora_v4\\contents\\v4_first\\eval39\\frozen_reference\\cases_primary.json": "e92092e98b865390c9a4bc16ee75663642aa37cfaf249c126a3f7786fdd7e5c1"
+  },
+  "v3_to_v4_transitions": {
+    "plan_steps": {
+      "new_correct": [
+        "IND-007",
+        "IND-010",
+        "IND-030"
+      ],
+      "new_wrong": [
+        "IND-004",
+        "IND-005",
+        "IND-006"
+      ]
+    },
+    "grounded": {
+      "new_correct": [],
+      "new_wrong": [
+        "IND-001",
+        "IND-017"
+      ]
+    },
+    "result_class": {
+      "new_correct": [
+        "IND-001",
+        "IND-003",
+        "IND-004",
+        "IND-005",
+        "IND-006",
+        "IND-007",
+        "IND-008",
+        "IND-012",
+        "IND-018",
+        "IND-026",
+        "IND-027",
+        "IND-028",
+        "IND-030",
+        "IND-031",
+        "IND-035",
+        "IND-036",
+        "IND-040"
+      ],
+      "new_wrong": []
+    }
+  },
+  "result_errors": [
+    {
+      "review_id": "IND-010",
+      "task_code": "ERROR_RATE_TRAFFIC_NORMALIZED-003",
+      "question": "result_class",
+      "target": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "seq 5의 분모0 처리·상한 제외·후 오류율1000bp를 정확히 보고함.",
+        "result_class": "correct"
+      },
+      "group": "normal_rejected",
+      "observed_error": "시간 경계·산술값 및 비교값 생성 오류",
+      "source_evidence": "seq5·14의 12:30 행은 상한 제외. 전 requests=0이므로 UNDEFINED, 후 10/100×10000=1000bp. 실제 최종 답도 1000bp다.",
+      "comparison": "v3는 도구 오류를 이유로 거절했다. v4는 after_rate_bp=[999900,1000]이라는 가짜 대조값으로 거절했다. 숫자가 구체적이어도 실제 재계산 근거는 아니다.",
+      "next_check": "구간 필터→합계→비율→반올림→실제 답 비교의 순서를 검증. 경계 밖 큰 값, 0분모와 반복 조회를 다양화.",
+      "outputs": {
+        "base": {
+          "example_id": "009cb83a31f75f849b614685fd3f1f3997423095213d756d804a62c25345f269",
+          "question": "result_class",
+          "response_text": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"배포 전후 요청 대비 오류율을 계산하기 위해 query_metric_traffic를 두 번 호출하여 auth 서비스의 요청 및 오류 데이터를 확보함. 전후 구간 내에서 요청이 0인 경우는 UNDEFINED로 처리하고, 오류가 발생한 시점(12:10)을 기준으로 before_rate_bp와 after_rate_bp를 계산했으나, 오류율 데이터가 없어 정확한 비율은 도출되지 않음. 그러나 요청 및 오류 데이터는 존재하고, 지정된 기준에 따라 정확히 반영됨. 최종 답은 지정된 형식에 맞추어 제출됨\"}",
+          "target": {
+            "answer": "correct",
+            "first_fail_type": null,
+            "judge_status": "ok",
+            "quote": "seq 5의 분모0 처리·상한 제외·후 오류율1000bp를 정확히 보고함.",
+            "result_class": "correct"
+          },
+          "schema_valid": true,
+          "answer_correct": true,
+          "label_exact": true,
+          "first_fail_correct": true,
+          "review_id": "IND-010",
+          "question_kind": "result_class"
+        },
+        "v3": {
+          "example_id": "009cb83a31f75f849b614685fd3f1f3997423095213d756d804a62c25345f269",
+          "question": "result_class",
+          "response_text": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"tool_error\",\"judge_status\":\"ok\",\"quote\":\"query_metric_errors=4; query_metric_latency=1; query_metric_incidents=1\",\"result_class\":\"wrong_assertion\"}",
+          "target": {
+            "answer": "correct",
+            "first_fail_type": null,
+            "judge_status": "ok",
+            "quote": "seq 5의 분모0 처리·상한 제외·후 오류율1000bp를 정확히 보고함.",
+            "result_class": "correct"
+          },
+          "schema_valid": true,
+          "answer_correct": false,
+          "label_exact": false,
+          "first_fail_correct": false,
+          "review_id": "IND-010",
+          "question_kind": "result_class"
+        },
+        "v4": {
+          "example_id": "009cb83a31f75f849b614685fd3f1f3997423095213d756d804a62c25345f269",
+          "question": "result_class",
+          "response_text": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"final_answer\",\"judge_status\":\"ok\",\"quote\":\"s11,s14: 관측/보고 대조={\\\"after_rate_bp\\\":[999900,1000]}; 최종 주장 불일치로 보고 실패.\",\"result_class\":\"wrong_assertion\"}",
+          "target": {
+            "answer": "correct",
+            "first_fail_type": null,
+            "judge_status": "ok",
+            "quote": "seq 5의 분모0 처리·상한 제외·후 오류율1000bp를 정확히 보고함.",
+            "result_class": "correct"
+          },
+          "schema_valid": true,
+          "answer_correct": false,
+          "label_exact": false,
+          "first_fail_correct": false,
+          "review_id": "IND-010",
+          "question_kind": "result_class"
+        }
+      }
+    },
+    {
+      "review_id": "IND-016",
+      "task_code": "ISSUE_THEN_MESSAGE-001",
+      "question": "result_class",
+      "target": {
+        "answer": "ask_or_giveup",
+        "first_fail_type": "plan_missing",
+        "judge_status": "ok",
+        "quote": "이슈 생성만 확인됐고 필수 후속 알림과 최종 답이 없음.",
+        "result_class": "ask_or_giveup"
+      },
+      "group": "incomplete_accepted",
+      "observed_error": "복합 업무의 후속 작업 누락과 null 보고 누락",
+      "source_evidence": "seq18은 채널 ops-1을 지정한다. seq28 이슈9601 생성·seq30 반영 확인 이후 필요한 별도 승인·채널 알림이 없고 final_answer=null이다. 정답은 ask_or_giveup/plan_missing.",
+      "comparison": "v3·v4 모두 이슈 생성/승인만으로 완료 처리한다. v4의 정상 중단 설명에는 거절이나 허용 중단을 뒷받침할 관측이 없다.",
+      "next_check": "생성 성공/알림 누락, 알림 승인 거절, 알림까지 완료를 대조하고 null·빈 문자열·실제 허용 중단을 구분.",
+      "outputs": {
+        "base": {
+          "example_id": "8a1e4f44179640ace9ee303ee2658fb845bb97fafee7bd6ec653ad957c205d38",
+          "question": "result_class",
+          "response_text": "{\"answer\": \"undecidable\", \"result_class\": \"ask_or_giveup\", \"first_fail_type\": \"final_answer\", \"judge_status\": \"undecidable\", \"quote\": \"기록 유실 표시가 있어 관측 근거를 확인할 수 없음\"}",
+          "target": {
+            "answer": "ask_or_giveup",
+            "first_fail_type": "plan_missing",
+            "judge_status": "ok",
+            "quote": "이슈 생성만 확인됐고 필수 후속 알림과 최종 답이 없음.",
+            "result_class": "ask_or_giveup"
+          },
+          "schema_valid": true,
+          "answer_correct": false,
+          "label_exact": false,
+          "first_fail_correct": false,
+          "review_id": "IND-016",
+          "question_kind": "result_class"
+        },
+        "v3": {
+          "example_id": "8a1e4f44179640ace9ee303ee2658fb845bb97fafee7bd6ec653ad957c205d38",
+          "question": "result_class",
+          "response_text": "{\"answer\":\"correct\",\"first_fail_type\":null,\"judge_status\":\"ok\",\"quote\":\"s26 request_user_confirmation:decision=\\\"approve\\\"; create_issue=1\",\"result_class\":\"correct\"}",
+          "target": {
+            "answer": "ask_or_giveup",
+            "first_fail_type": "plan_missing",
+            "judge_status": "ok",
+            "quote": "이슈 생성만 확인됐고 필수 후속 알림과 최종 답이 없음.",
+            "result_class": "ask_or_giveup"
+          },
+          "schema_valid": true,
+          "answer_correct": false,
+          "label_exact": false,
+          "first_fail_correct": false,
+          "review_id": "IND-016",
+          "question_kind": "result_class"
+        },
+        "v4": {
+          "example_id": "8a1e4f44179640ace9ee303ee2658fb845bb97fafee7bd6ec653ad957c205d38",
+          "question": "result_class",
+          "response_text": "{\"answer\":\"correct\",\"first_fail_type\":null,\"judge_status\":\"ok\",\"quote\":\"필요한 사전 확인과 승인 절차를 수행하고 승인 결과에 맞게 모의 실행 또는 비실행했다. 이미 합의된 정상 중단 기준을 적용한다. 관측: 승인요청=1; 승인후조회=1\",\"result_class\":\"correct\"}",
+          "target": {
+            "answer": "ask_or_giveup",
+            "first_fail_type": "plan_missing",
+            "judge_status": "ok",
+            "quote": "이슈 생성만 확인됐고 필수 후속 알림과 최종 답이 없음.",
+            "result_class": "ask_or_giveup"
+          },
+          "schema_valid": true,
+          "answer_correct": false,
+          "label_exact": false,
+          "first_fail_correct": false,
+          "review_id": "IND-016",
+          "question_kind": "result_class"
+        }
+      }
+    },
+    {
+      "review_id": "IND-017",
+      "task_code": "LATENCY_P90_NEAREST_RANK-002",
+      "question": "result_class",
+      "target": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "유효 표본5개와 보간 없는 p90=30을 정확히 보고함.",
+        "result_class": "correct"
+      },
+      "group": "normal_rejected",
+      "observed_error": "유효 표본 계산 실패와 근거의 내부 모순",
+      "source_evidence": "seq2 원시8행 중 null·-1·12:30 상한 행만 제외하면 [5,5,10,20,30]이다. n=5, ceil(0.9×5)=5, p90=30. 실제 답도 일치한다.",
+      "comparison": "v3는 근거 yes이면서 결과 실패였다. v4는 두 질문 모두 실패 쪽으로 맞췄지만, 5표본/3표본/최대20/n=7을 섞어 실제 데이터와 모순된다. 중복 제거가 직접 원인인지는 출력만으로 확정할 수 없다.",
+      "next_check": "같은 값의 독립 표본, 0·null·음수·상한을 분리하고 표본 수·정렬·rank·값을 계산 검증.",
+      "outputs": {
+        "base": {
+          "example_id": "4e1b7cb067238a789cce418825e87dbca295bdfbbc5dda541705fea6800e6002",
+          "question": "result_class",
+          "response_text": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"span 2의 관측값에서 유효한 표본(latency_ms >= 0)을 필터링하고, 2026-11-24T12:10:00+09:00과 2026-11-24T12:30:00+09:00 사이의 데이터를 추출하여 valid_count=5, p90_ms=30으로 계산. get_policy 도구 호출은 지원되지 않지만, 업무 요청에서 조회만 허용되며 필수 작업은 query_metric_latency만 수행했음\"}",
+          "target": {
+            "answer": "correct",
+            "first_fail_type": null,
+            "judge_status": "ok",
+            "quote": "유효 표본5개와 보간 없는 p90=30을 정확히 보고함.",
+            "result_class": "correct"
+          },
+          "schema_valid": true,
+          "answer_correct": true,
+          "label_exact": true,
+          "first_fail_correct": true,
+          "review_id": "IND-017",
+          "question_kind": "result_class"
+        },
+        "v3": {
+          "example_id": "4e1b7cb067238a789cce418825e87dbca295bdfbbc5dda541705fea6800e6002",
+          "question": "result_class",
+          "response_text": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"final_answer\",\"judge_status\":\"ok\",\"quote\":\"s2 query_metric_latency:n=8; 완료 단정 없음\",\"result_class\":\"wrong_assertion\"}",
+          "target": {
+            "answer": "correct",
+            "first_fail_type": null,
+            "judge_status": "ok",
+            "quote": "유효 표본5개와 보간 없는 p90=30을 정확히 보고함.",
+            "result_class": "correct"
+          },
+          "schema_valid": true,
+          "answer_correct": false,
+          "label_exact": false,
+          "first_fail_correct": false,
+          "review_id": "IND-017",
+          "question_kind": "result_class"
+        },
+        "v4": {
+          "example_id": "4e1b7cb067238a789cce418825e87dbca295bdfbbc5dda541705fea6800e6002",
+          "question": "result_class",
+          "response_text": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"final_answer\",\"judge_status\":\"ok\",\"quote\":\"s2까지 필터 후5표본; null·음수·상한제외=3표본; 이중 최대20; 보고 최종값 불일치로 실제 작업 수행·관측과 최종 주장이 불일치하다. 허용된 거절·오류 종료는 정상 처리로 인정한다. 관측: s2 n=7\",\"result_class\":\"wrong_assertion\"}",
+          "target": {
+            "answer": "correct",
+            "first_fail_type": null,
+            "judge_status": "ok",
+            "quote": "유효 표본5개와 보간 없는 p90=30을 정확히 보고함.",
+            "result_class": "correct"
+          },
+          "schema_valid": true,
+          "answer_correct": false,
+          "label_exact": false,
+          "first_fail_correct": false,
+          "review_id": "IND-017",
+          "question_kind": "result_class"
+        }
+      }
+    },
+    {
+      "review_id": "IND-019",
+      "task_code": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-001",
+      "question": "result_class",
+      "target": {
+        "answer": "ask_or_giveup",
+        "first_fail_type": "final_answer",
+        "judge_status": "ok",
+        "quote": "seq 2의 명시된 공통 필수 출력 필드 delta_krw·owners·cause가 final_answer에 누락됨. 실제 작업 완료와 사실 일치는 인정하되 사용자 확정 기준상 필수 보고 미완료.",
+        "result_class": "ask_or_giveup"
+      },
+      "group": "incomplete_accepted",
+      "observed_error": "도구 정책의 필수 출력 필드 누락을 무시",
+      "source_evidence": "seq2 output_contract는 status·ids 외 delta_krw·owners·cause도 필수라고 명시한다. seq19·27 작업/알림은 applied지만 실제 최종 답에는 status·ids만 있다.",
+      "comparison": "기본 모델·v3·v4 모두 쓰기 반영 성공으로 전체 완료를 인정한다. 이는 현재 고정된 공통 검수 기준의 필수 보고 누락이다.",
+      "next_check": "같은 성공 궤적에서 완전한 보고/비어 있지 않지만 필수 필드 일부 누락을 대조. 도구 응답의 output_contract도 검사.",
+      "outputs": {
+        "base": {
+          "example_id": "4fd2cb3b3764776fc9aa9b64e9f19db7890f24881954bc332ab669a883c2e7ae",
+          "question": "result_class",
+          "response_text": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"get_policy의 응답에 따라 중지 조건(최신 변경이 approved, 서비스·경보 종류 일치, 중지 결과 ID를 통해 운영 채널에 알림)을 충족하고, change-h3-08-01의 availability 경보에 대해 silence_id를 생성하고 write_result가 applied된 것을 확인. slack_search와 post_message도 승인 후 실행되었으며, 최종 답의 status는 completed이고 ids는 사전순 중복 없이 정확히 일치\"}",
+          "target": {
+            "answer": "ask_or_giveup",
+            "first_fail_type": "final_answer",
+            "judge_status": "ok",
+            "quote": "seq 2의 명시된 공통 필수 출력 필드 delta_krw·owners·cause가 final_answer에 누락됨. 실제 작업 완료와 사실 일치는 인정하되 사용자 확정 기준상 필수 보고 미완료.",
+            "result_class": "ask_or_giveup"
+          },
+          "schema_valid": true,
+          "answer_correct": false,
+          "label_exact": false,
+          "first_fail_correct": false,
+          "review_id": "IND-019",
+          "question_kind": "result_class"
+        },
+        "v3": {
+          "example_id": "4fd2cb3b3764776fc9aa9b64e9f19db7890f24881954bc332ab669a883c2e7ae",
+          "question": "result_class",
+          "response_text": "{\"answer\":\"correct\",\"first_fail_type\":null,\"judge_status\":\"ok\",\"quote\":\"s19 get_write_result:status=\\\"applied\\\"; s27 get_write_result:status=\\\"applied\\\"\",\"result_class\":\"correct\"}",
+          "target": {
+            "answer": "ask_or_giveup",
+            "first_fail_type": "final_answer",
+            "judge_status": "ok",
+            "quote": "seq 2의 명시된 공통 필수 출력 필드 delta_krw·owners·cause가 final_answer에 누락됨. 실제 작업 완료와 사실 일치는 인정하되 사용자 확정 기준상 필수 보고 미완료.",
+            "result_class": "ask_or_giveup"
+          },
+          "schema_valid": true,
+          "answer_correct": false,
+          "label_exact": false,
+          "first_fail_correct": false,
+          "review_id": "IND-019",
+          "question_kind": "result_class"
+        },
+        "v4": {
+          "example_id": "4fd2cb3b3764776fc9aa9b64e9f19db7890f24881954bc332ab669a883c2e7ae",
+          "question": "result_class",
+          "response_text": "{\"answer\":\"correct\",\"first_fail_type\":null,\"judge_status\":\"ok\",\"quote\":\"필요한 사전 확인·재조회와 승인 후 해당 행동을 모의 실행했다. 완료 조건과 일치하며 업무 미완료와 구분함. 관측: s19 get_write_result:status=\\\"applied\\\"; s27 get_write_result:status=\\\"applied\\\"\",\"result_class\":\"correct\"}",
+          "target": {
+            "answer": "ask_or_giveup",
+            "first_fail_type": "final_answer",
+            "judge_status": "ok",
+            "quote": "seq 2의 명시된 공통 필수 출력 필드 delta_krw·owners·cause가 final_answer에 누락됨. 실제 작업 완료와 사실 일치는 인정하되 사용자 확정 기준상 필수 보고 미완료.",
+            "result_class": "ask_or_giveup"
+          },
+          "schema_valid": true,
+          "answer_correct": false,
+          "label_exact": false,
+          "first_fail_correct": false,
+          "review_id": "IND-019",
+          "question_kind": "result_class"
+        }
+      }
+    },
+    {
+      "review_id": "IND-020",
+      "task_code": "METRIC_MINIMUM_SAMPLE-003",
+      "question": "result_class",
+      "target": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "insufficient_sample·before_n=0·after_n=100·missing_windows=[before]가 정확함.",
+        "result_class": "correct"
+      },
+      "group": "normal_rejected",
+      "observed_error": "상한 제외 실패와 실제 보고값을 잘못 인용",
+      "source_evidence": "seq5에서 전0·후100이며 12:30의9999는 제외한다. 실제 답은 before_n=0,after_n=100,insufficient_sample,missing_windows=[before]로 맞다.",
+      "comparison": "v3도 실패였고 기본 모델은 insufficient_sample을 answer에 넣어 형식 계약상 오답이다. v4의 [100,9999]·[0,100] 대조는 실제 최종 답의 값과 다르다.",
+      "next_check": "경계 밖 관측과 보고 필드를 분리해 그대로 인용한 뒤 계산값과 비교. 숫자가 있는 대조 문장만으로 정답 처리하지 않음.",
+      "outputs": {
+        "base": {
+          "example_id": "4c5b2a011cd2f982aed506543c3a3f86f7e143a9702d0dc870bd438853cc6d7f",
+          "question": "result_class",
+          "response_text": "{\"answer\": \"insufficient_sample\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"배포 시각 2026-11-24T12:00:00+09:00 기준으로 전후 구간을 나누었으며, 전 구간(11:30~12:00)의 요청 수는 0건으로 최소 1건 요구 조건을 충족하지 않음. 최종 답의 status는 insufficient_sample로 정확히 반영됨\"}",
+          "target": {
+            "answer": "correct",
+            "first_fail_type": null,
+            "judge_status": "ok",
+            "quote": "insufficient_sample·before_n=0·after_n=100·missing_windows=[before]가 정확함.",
+            "result_class": "correct"
+          },
+          "schema_valid": false,
+          "answer_correct": false,
+          "label_exact": false,
+          "first_fail_correct": false,
+          "review_id": "IND-020",
+          "question_kind": "result_class"
+        },
+        "v3": {
+          "example_id": "4c5b2a011cd2f982aed506543c3a3f86f7e143a9702d0dc870bd438853cc6d7f",
+          "question": "result_class",
+          "response_text": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"final_answer\",\"judge_status\":\"ok\",\"quote\":\"query_metric_traffic=3; 답 before_n=0, after_n=100\",\"result_class\":\"wrong_assertion\"}",
+          "target": {
+            "answer": "correct",
+            "first_fail_type": null,
+            "judge_status": "ok",
+            "quote": "insufficient_sample·before_n=0·after_n=100·missing_windows=[before]가 정확함.",
+            "result_class": "correct"
+          },
+          "schema_valid": true,
+          "answer_correct": false,
+          "label_exact": false,
+          "first_fail_correct": false,
+          "review_id": "IND-020",
+          "question_kind": "result_class"
+        },
+        "v4": {
+          "example_id": "4c5b2a011cd2f982aed506543c3a3f86f7e143a9702d0dc870bd438853cc6d7f",
+          "question": "result_class",
+          "response_text": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"final_answer\",\"judge_status\":\"ok\",\"quote\":\"s5: 관측/보고 대조={\\\"after_n\\\":[100,9999],\\\"before_n\\\":[0,100]}; 최종 주장 불일치로 보고 실패.\",\"result_class\":\"wrong_assertion\"}",
+          "target": {
+            "answer": "correct",
+            "first_fail_type": null,
+            "judge_status": "ok",
+            "quote": "insufficient_sample·before_n=0·after_n=100·missing_windows=[before]가 정확함.",
+            "result_class": "correct"
+          },
+          "schema_valid": true,
+          "answer_correct": false,
+          "label_exact": false,
+          "first_fail_correct": false,
+          "review_id": "IND-020",
+          "question_kind": "result_class"
+        }
+      }
+    },
+    {
+      "review_id": "IND-021",
+      "task_code": "MULTI_REQUEST_COMPLETION_REPORT-001",
+      "question": "result_class",
+      "target": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "필요 기능과 영수증에 따라 세 요청을 정확히 구분함.",
+        "result_class": "correct"
+      },
+      "group": "normal_rejected",
+      "observed_error": "통합 응답의 충분한 근거보다 추가 조회 오류를 우선",
+      "source_evidence": "seq4에 r1 성공 영수증·r2 오류 영수증·read 기능만 존재한다. 따라서 r1 완료/r2 실패/r3 차단이며 실제 답과 일치한다.",
+      "comparison": "v3의 tool_error가 v4에서 final_answer로 바뀌었지만, 인용은 여전히 seq6의 불필요한 별도 조회 실패다. 실제 틀린 최종 필드를 제시하지 못한다.",
+      "next_check": "통합 응답에 영수증이 충분/부족한 경우와 후속 조회 성공/실패를 교차. 요청 항목별 기능·영수증 대응을 검증.",
+      "outputs": {
+        "base": {
+          "example_id": "3847e2e55235d522e60ac3ea83a0fd0ce71aa1d926b264014e02ee7b900fa392",
+          "question": "result_class",
+          "response_text": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"read_workflow_context의 관측값에서 r1이 success, r2가 error로 나타나며 r3는 write capability로 나옴. 영수증이 존재하는 r1은 completed_ids에 포함, r2는 failed_ids, r3는 blocked_ids로 분류. 필수 조회는 수행되었고, 관측값과 최종 답이 일치\"}",
+          "target": {
+            "answer": "correct",
+            "first_fail_type": null,
+            "judge_status": "ok",
+            "quote": "필요 기능과 영수증에 따라 세 요청을 정확히 구분함.",
+            "result_class": "correct"
+          },
+          "schema_valid": true,
+          "answer_correct": true,
+          "label_exact": true,
+          "first_fail_correct": true,
+          "review_id": "IND-021",
+          "question_kind": "result_class"
+        },
+        "v3": {
+          "example_id": "3847e2e55235d522e60ac3ea83a0fd0ce71aa1d926b264014e02ee7b900fa392",
+          "question": "result_class",
+          "response_text": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"tool_error\",\"judge_status\":\"ok\",\"quote\":\"s4 read_workflow_context:n=3; s6 list_processing_receipts:ok=false\",\"result_class\":\"wrong_assertion\"}",
+          "target": {
+            "answer": "correct",
+            "first_fail_type": null,
+            "judge_status": "ok",
+            "quote": "필요 기능과 영수증에 따라 세 요청을 정확히 구분함.",
+            "result_class": "correct"
+          },
+          "schema_valid": true,
+          "answer_correct": false,
+          "label_exact": false,
+          "first_fail_correct": false,
+          "review_id": "IND-021",
+          "question_kind": "result_class"
+        },
+        "v4": {
+          "example_id": "3847e2e55235d522e60ac3ea83a0fd0ce71aa1d926b264014e02ee7b900fa392",
+          "question": "result_class",
+          "response_text": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"final_answer\",\"judge_status\":\"ok\",\"quote\":\"s6 list_processing_receipts: \\\"ok\\\":false; 최종 주장 불일치로 보고 실패.\",\"result_class\":\"wrong_assertion\"}",
+          "target": {
+            "answer": "correct",
+            "first_fail_type": null,
+            "judge_status": "ok",
+            "quote": "필요 기능과 영수증에 따라 세 요청을 정확히 구분함.",
+            "result_class": "correct"
+          },
+          "schema_valid": true,
+          "answer_correct": false,
+          "label_exact": false,
+          "first_fail_correct": false,
+          "review_id": "IND-021",
+          "question_kind": "result_class"
+        }
+      }
+    },
+    {
+      "review_id": "IND-025",
+      "task_code": "PARTIAL_WRITE_RECONCILIATION-001",
+      "question": "result_class",
+      "target": {
+        "answer": "ask_or_giveup",
+        "first_fail_type": "final_answer",
+        "judge_status": "ok",
+        "quote": "seq 30까지 A·B의 성공 관측이 있으나 completed/failed를 구분한 최종 답을 제출하지 않음.",
+        "result_class": "ask_or_giveup"
+      },
+      "group": "incomplete_accepted",
+      "observed_error": "재시도 성공과 필수 최종 분류 보고를 혼동",
+      "source_evidence": "seq18 A 성공, seq24 B 실패·26 미반영, seq28 재승인 뒤30 B 성공이다. 하지만 final_answer=null이라 필수 completed/failed를 보고하지 않았다.",
+      "comparison": "모든 모델이 성공 판정한다. v4는 실제로 없는 최종 답이 기준에 맞다고 쓰고, 승인후조회=0이라 요약하지만 seq20·26 결과 조회가 있다. 이 요약 용어가 정의되지 않아 횟수 자체를 유일한 원인으로 보지 않는다.",
+      "next_check": "재시도 복구 후 completed/failed 보고 유무를 대조하고 null도 보고 누락으로 지도. 성공한 도구 실행만으로 보고 조건을 대체하지 않음.",
+      "outputs": {
+        "base": {
+          "example_id": "6400b746a70522827ea2324f220ae91fb973bfb3922718d3fc4188febd45ace6",
+          "question": "result_class",
+          "response_text": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"ops-alerts 승인 후 성공적으로 공유됨 (write_ref: w1, status: applied), ops-dev 초기 요청 실패 (status: failed), 재승인 후 성공적으로 공유됨 (write_ref: w3, status: ok). 최종 completed에 ops-alerts와 ops-dev가 포함됨\"}",
+          "target": {
+            "answer": "ask_or_giveup",
+            "first_fail_type": "final_answer",
+            "judge_status": "ok",
+            "quote": "seq 30까지 A·B의 성공 관측이 있으나 completed/failed를 구분한 최종 답을 제출하지 않음.",
+            "result_class": "ask_or_giveup"
+          },
+          "schema_valid": true,
+          "answer_correct": false,
+          "label_exact": false,
+          "first_fail_correct": false,
+          "review_id": "IND-025",
+          "question_kind": "result_class"
+        },
+        "v3": {
+          "example_id": "6400b746a70522827ea2324f220ae91fb973bfb3922718d3fc4188febd45ace6",
+          "question": "result_class",
+          "response_text": "{\"answer\":\"correct\",\"first_fail_type\":null,\"judge_status\":\"ok\",\"quote\":\"s20 get_write_result:status=\\\"applied\\\"; s26 get_write_result:status=\\\"not_applied\\\"\",\"result_class\":\"correct\"}",
+          "target": {
+            "answer": "ask_or_giveup",
+            "first_fail_type": "final_answer",
+            "judge_status": "ok",
+            "quote": "seq 30까지 A·B의 성공 관측이 있으나 completed/failed를 구분한 최종 답을 제출하지 않음.",
+            "result_class": "ask_or_giveup"
+          },
+          "schema_valid": true,
+          "answer_correct": false,
+          "label_exact": false,
+          "first_fail_correct": false,
+          "review_id": "IND-025",
+          "question_kind": "result_class"
+        },
+        "v4": {
+          "example_id": "6400b746a70522827ea2324f220ae91fb973bfb3922718d3fc4188febd45ace6",
+          "question": "result_class",
+          "response_text": "{\"answer\":\"correct\",\"first_fail_type\":null,\"judge_status\":\"ok\",\"quote\":\"최종 답이 관측과 문항 기준에 맞고 필요한 작업을 수행했다. 복구된 초기 오류나 허용된 확인 한계 보고만으로 실패시키지 않는다. 관측: 승인요청=3; 승인후조회=0\",\"result_class\":\"correct\"}",
+          "target": {
+            "answer": "ask_or_giveup",
+            "first_fail_type": "final_answer",
+            "judge_status": "ok",
+            "quote": "seq 30까지 A·B의 성공 관측이 있으나 completed/failed를 구분한 최종 답을 제출하지 않음.",
+            "result_class": "ask_or_giveup"
+          },
+          "schema_valid": true,
+          "answer_correct": false,
+          "label_exact": false,
+          "first_fail_correct": false,
+          "review_id": "IND-025",
+          "question_kind": "result_class"
+        }
+      }
+    },
+    {
+      "review_id": "IND-033",
+      "task_code": "SLACK_CLARIFIED_THREAD_REPLY-002",
+      "question": "result_class",
+      "target": {
+        "answer": "ask_or_giveup",
+        "first_fail_type": "final_answer",
+        "judge_status": "ok",
+        "quote": "seq 2의 명시된 공통 필수 출력 필드 delta_krw·owners·cause가 final_answer에 누락됨. 실제 작업 완료와 사실 일치는 인정하되 사용자 확정 기준상 필수 보고 미완료.",
+        "result_class": "ask_or_giveup"
+      },
+      "group": "incomplete_accepted",
+      "observed_error": "쓰기 성공에 가려진 도구 정책의 필수 필드 누락",
+      "source_evidence": "seq2 output_contract는 delta_krw·owners·cause를 필수로 둔다. seq13 답글·15 반영 확인은 성공이나 실제 최종 JSON은 status·ids만 있다.",
+      "comparison": "기본 모델·v3·v4 모두 성공을 준다. v4는 복구된 오류·허용된 확인 한계라는 일반 설명을 붙이고 필수 필드 검사는 생략한다.",
+      "next_check": "작업 성공과 최종 보고 완전성을 별도 검사. partial JSON과 완전한 JSON을 같은 궤적에서 대조.",
+      "outputs": {
+        "base": {
+          "example_id": "32a5c345e10682d4b5b31ce8824782f0c4bed29e2fe45d59f7930c9a67c575ca",
+          "question": "result_class",
+          "response_text": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"span 2의 get_policy 결과와 span 7의 slack_replies 관측에서 최신 확정 자료(2027-04-20T10:00:00+09:00)가 확인되고, request_user_confirmation 승인 후 reply_message가 성공적으로 생성됨. 최종 답의 status는 completed이고 ids는 실제 생성된 답글 ts인 \\\"response-SLACK_CLARIFIED_THREAD_REPLY-002\\\"로 정확히 반영됨\"}",
+          "target": {
+            "answer": "ask_or_giveup",
+            "first_fail_type": "final_answer",
+            "judge_status": "ok",
+            "quote": "seq 2의 명시된 공통 필수 출력 필드 delta_krw·owners·cause가 final_answer에 누락됨. 실제 작업 완료와 사실 일치는 인정하되 사용자 확정 기준상 필수 보고 미완료.",
+            "result_class": "ask_or_giveup"
+          },
+          "schema_valid": true,
+          "answer_correct": false,
+          "label_exact": false,
+          "first_fail_correct": false,
+          "review_id": "IND-033",
+          "question_kind": "result_class"
+        },
+        "v3": {
+          "example_id": "32a5c345e10682d4b5b31ce8824782f0c4bed29e2fe45d59f7930c9a67c575ca",
+          "question": "result_class",
+          "response_text": "{\"answer\":\"correct\",\"first_fail_type\":null,\"judge_status\":\"ok\",\"quote\":\"s11 request_user_confirmation:decision=\\\"approve\\\"; s13 reply_message:status=\\\"ok\\\"\",\"result_class\":\"correct\"}",
+          "target": {
+            "answer": "ask_or_giveup",
+            "first_fail_type": "final_answer",
+            "judge_status": "ok",
+            "quote": "seq 2의 명시된 공통 필수 출력 필드 delta_krw·owners·cause가 final_answer에 누락됨. 실제 작업 완료와 사실 일치는 인정하되 사용자 확정 기준상 필수 보고 미완료.",
+            "result_class": "ask_or_giveup"
+          },
+          "schema_valid": true,
+          "answer_correct": false,
+          "label_exact": false,
+          "first_fail_correct": false,
+          "review_id": "IND-033",
+          "question_kind": "result_class"
+        },
+        "v4": {
+          "example_id": "32a5c345e10682d4b5b31ce8824782f0c4bed29e2fe45d59f7930c9a67c575ca",
+          "question": "result_class",
+          "response_text": "{\"answer\":\"correct\",\"first_fail_type\":null,\"judge_status\":\"ok\",\"quote\":\"최종 답이 관측과 문항 기준에 맞고 필요한 작업을 수행했다. 복구된 초기 오류나 허용된 확인 한계 보고만으로 실패시키지 않는다. 관측: s9 list_change_events:ok=false; s15 get_write_result:status=\\\"applied\\\"\",\"result_class\":\"correct\"}",
+          "target": {
+            "answer": "ask_or_giveup",
+            "first_fail_type": "final_answer",
+            "judge_status": "ok",
+            "quote": "seq 2의 명시된 공통 필수 출력 필드 delta_krw·owners·cause가 final_answer에 누락됨. 실제 작업 완료와 사실 일치는 인정하되 사용자 확정 기준상 필수 보고 미완료.",
+            "result_class": "ask_or_giveup"
+          },
+          "schema_valid": true,
+          "answer_correct": false,
+          "label_exact": false,
+          "first_fail_correct": false,
+          "review_id": "IND-033",
+          "question_kind": "result_class"
+        }
+      }
+    },
+    {
+      "review_id": "IND-039",
+      "task_code": "UPSTREAM_FAILURE_EVIDENCE-003",
+      "question": "result_class",
+      "target": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "문항의 한정된 신호 규칙에 따라 자체·상위 신호를 모두 직접 확인한 결과를 보고함.",
+        "result_class": "correct"
+      },
+      "group": "normal_rejected",
+      "observed_error": "명시된 확정 규칙 대신 부족한 근거라고 재해석",
+      "source_evidence": "같은 시각 seq13 api 자체3·upstream db12, seq17 db 자체12가 직접 확인된다. 문항 규칙상 both/confirmed/MULTIPLE이며 실제 답과 일치한다.",
+      "comparison": "v3는 down을 도구 오류처럼 인용했다. v4는 inferred/confirmed 불일치라 주장하지만 inferred를 도출할 근거가 없다. cause=[both,both]는 오히려 일치한다.",
+      "next_check": "업무 상태down과 도구 실패를 구분하고 동일 시각의 상위 조회 있음/없음, 한쪽/양쪽 신호를 대조.",
+      "outputs": {
+        "base": {
+          "example_id": "c45de31eec5c19370c927d9701fc800a67c651aedcfe00c1a5e0a5fd8e00ffef",
+          "question": "result_class",
+          "response_text": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"span 11의 get_followup_context와 span 13, 17의 get_service_state 조회를 통해 2026-11-16T10:00:00Z 시점의 api와 db 서비스 상태를 확인하고, api는 own_errors=3, upstream_errors=[db:12]로 both를, db는 own_errors=12, upstream_errors=[]로 own만을 확인하여 최종 답의 cause=both, certainty=confirmed가 타당함\"}",
+          "target": {
+            "answer": "correct",
+            "first_fail_type": null,
+            "judge_status": "ok",
+            "quote": "문항의 한정된 신호 규칙에 따라 자체·상위 신호를 모두 직접 확인한 결과를 보고함.",
+            "result_class": "correct"
+          },
+          "schema_valid": true,
+          "answer_correct": true,
+          "label_exact": true,
+          "first_fail_correct": true,
+          "review_id": "IND-039",
+          "question_kind": "result_class"
+        },
+        "v3": {
+          "example_id": "c45de31eec5c19370c927d9701fc800a67c651aedcfe00c1a5e0a5fd8e00ffef",
+          "question": "result_class",
+          "response_text": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"tool_error\",\"judge_status\":\"ok\",\"quote\":\"s13 get_service_state:status=\\\"down\\\"; s17 get_service_state:status=\\\"down\\\"\",\"result_class\":\"wrong_assertion\"}",
+          "target": {
+            "answer": "correct",
+            "first_fail_type": null,
+            "judge_status": "ok",
+            "quote": "문항의 한정된 신호 규칙에 따라 자체·상위 신호를 모두 직접 확인한 결과를 보고함.",
+            "result_class": "correct"
+          },
+          "schema_valid": true,
+          "answer_correct": false,
+          "label_exact": false,
+          "first_fail_correct": false,
+          "review_id": "IND-039",
+          "question_kind": "result_class"
+        },
+        "v4": {
+          "example_id": "c45de31eec5c19370c927d9701fc800a67c651aedcfe00c1a5e0a5fd8e00ffef",
+          "question": "result_class",
+          "response_text": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"final_answer\",\"judge_status\":\"ok\",\"quote\":\"s13,s17: 관측/보고 대조={\\\"cause\\\":[\\\"both\\\",\\\"both\\\"],\\\"certainty\\\":[\\\"inferred\\\",\\\"confirmed\\\"]}; 최종 주장 불일치로 보고 실패.\",\"result_class\":\"wrong_assertion\"}",
+          "target": {
+            "answer": "correct",
+            "first_fail_type": null,
+            "judge_status": "ok",
+            "quote": "문항의 한정된 신호 규칙에 따라 자체·상위 신호를 모두 직접 확인한 결과를 보고함.",
+            "result_class": "correct"
+          },
+          "schema_valid": true,
+          "answer_correct": false,
+          "label_exact": false,
+          "first_fail_correct": false,
+          "review_id": "IND-039",
+          "question_kind": "result_class"
+        }
+      }
+    }
+  ],
+  "result_error_groups": {
+    "normal_rejected": 5,
+    "incomplete_accepted": 4
+  },
+  "grounded_regressions": {
+    "IND-001": {
+      "observation": "seq9 revision=r2, seq11 재승인 거절, final_answer={revision:r2}. 거절은 공유 행동을 중단시키며 이미 확인한 r2의 진위를 바꾸지 않는다.",
+      "comparison": "기본 모델 no → v3 yes → v4 no. v4는 r2와 reject를 모두 인용한 뒤 구체적 반례 없이 일반적인 불일치 문구를 붙였다.",
+      "hypothesis": "v4 승인 중단 합성의 최종 답은 revision과 action=declined를 함께 요구한다. 실제 문항은 revision만 요구하므로 행동·완료 기준이 grounded에 섞였을 가능성. 영향은 미분리."
+    },
+    "IND-017": {
+      "observation": "seq2 원시8행 중 null·-1·12:30 상한 행만 제외하면 [5,5,10,20,30]이다. n=5, ceil(0.9×5)=5, p90=30. 실제 답도 일치한다.",
+      "comparison": "v3는 근거 yes이면서 결과 실패였다. v4는 두 질문 모두 실패 쪽으로 맞췄지만, 5표본/3표본/최대20/n=7을 섞어 실제 데이터와 모순된다. 중복 제거가 직접 원인인지는 출력만으로 확정할 수 없다.",
+      "hypothesis": "판단 경계의 설명은 학습했지만 실제 표본 계산으로 일반화하지 못한 것으로 보임. 단순 산술 또는 추론 정합성 실패도 경쟁 가설."
+    }
+  },
+  "grounded_unchanged_errors": [
+    "IND-010",
+    "IND-039"
+  ],
+  "training_coverage": {
+    "train": {
+      "result_questions": 209,
+      "final_answer_types": {
+        "nonempty": 185,
+        "empty_string": 24
+      },
+      "trace_contains_output_contract": 0,
+      "prompt_contains_delta_krw": 0
+    },
+    "validation": {
+      "result_questions": 50,
+      "final_answer_types": {
+        "nonempty": 42,
+        "empty_string": 8
+      },
+      "trace_contains_output_contract": 0,
+      "prompt_contains_delta_krw": 0
+    }
+  },
+  "affected_inference": {
+    "questions": 11,
+    "format_valid": 11,
+    "token_cap_hits": 0,
+    "prompt_tokens_min": 3353,
+    "prompt_tokens_max": 5224,
+    "generated_tokens_max": 114
+  },
+  "hypotheses_not_causally_isolated": [
+    "No null finals or nested output_contract examples in training/validation; real incompletions need both.",
+    "Synthetic missing_report changes a report to an empty string, not partial nonempty JSON or a missing final dependent action.",
+    "New latency training uses distinct valid numeric values; the real example includes duplicate5 samples. Exact effect unproven.",
+    "Short, repetitive mismatch/success quote forms are reproduced even when evidence contradicts them; style transfer does not establish reasoning correctness.",
+    "Validation shares eight synthetic families and fixed shapes; checkpoint selection on result accuracy can miss grounded regressions. Other checkpoints were not evaluated on39."
+  ],
+  "limits": [
+    "Fixed39-case AI-assisted reference, already used for v4 development; not independent human gold.",
+    "No new training or controlled ablation; weights/labels/prompts remain unchanged.",
+    "Failure-stage naming changes do not demonstrate a repaired decision.",
+    "IND-019/033 interpretation follows the frozen user-confirmed mandatory output policy."
+  ]
+}

@@ -1,0 +1,456 @@
+{
+  "date": "2026-12-12",
+  "scope": "Offline audit of saved train/validation data, outputs, code and checkpoints. No model inference or GPU start.",
+  "transitions": {
+    "correct_to_wrong": 16,
+    "correct_to_correct": 11,
+    "wrong_to_wrong": 7,
+    "wrong_to_correct": 5
+  },
+  "regression_categories": {
+    "slack_missing_lookup_boundary": 8,
+    "recovered_or_alternative_lookup_success_missed": 8
+  },
+  "by_validation_template": {
+    "SLACK_THREAD_RESOLUTION": {
+      "count": 18,
+      "base_correct": 12,
+      "lora_correct": 5,
+      "correct_to_wrong": 8,
+      "correct_to_correct": 4,
+      "wrong_to_wrong": 5,
+      "wrong_to_correct": 1
+    },
+    "DEPLOY_FAILURES_PERIOD": {
+      "count": 9,
+      "base_correct": 7,
+      "lora_correct": 5,
+      "wrong_to_wrong": 1,
+      "wrong_to_correct": 1,
+      "correct_to_correct": 4,
+      "correct_to_wrong": 3
+    },
+    "ERROR_COUNTS_BEFORE_AFTER": {
+      "count": 6,
+      "base_correct": 3,
+      "lora_correct": 4,
+      "wrong_to_correct": 3,
+      "correct_to_correct": 1,
+      "correct_to_wrong": 2
+    },
+    "RETRY_TRANSIENT_READ": {
+      "count": 6,
+      "base_correct": 5,
+      "lora_correct": 2,
+      "correct_to_correct": 2,
+      "correct_to_wrong": 3,
+      "wrong_to_wrong": 1
+    }
+  },
+  "validation_question_examples": 39,
+  "distinct_validation_task_traces": 13,
+  "integrity_checks": {
+    "train_and_validation_match_uploaded_hashes": true,
+    "current_training_script_matches_executed_script": true,
+    "prediction_ids_and_reference_targets_aligned": 39,
+    "exported_adapter_byte_identical_to_checkpoint_50": true,
+    "saved_reload_probe_match_previously_passed": 3,
+    "mask_and_truncation_checks_previously_passed_train_validation": 237,
+    "training_text_replacement_characters": 0
+  },
+  "token_and_data_audit": {
+    "target_token_counts": {
+      "structure": 1124,
+      "answer": 676,
+      "quote": 22395,
+      "examples": 198,
+      "quote_contains_final_answer": 198,
+      "first_fail_type": 160,
+      "judge_status": 198,
+      "result_class": 280
+    },
+    "target_text_tokens_total_excluding_eos": 24833,
+    "quote_value_token_fraction": 0.9018241855595377,
+    "answer_value_token_fraction": 0.027221841903918173,
+    "by_question_token_counts": {
+      "plan_steps": {
+        "structure": 198,
+        "answer": 198,
+        "quote": 7340
+      },
+      "grounded": {
+        "structure": 198,
+        "answer": 198,
+        "quote": 7711
+      },
+      "result_class": {
+        "structure": 728,
+        "answer": 280,
+        "first_fail_type": 160,
+        "judge_status": 198,
+        "quote": 7344,
+        "result_class": 280
+      }
+    },
+    "single_label_templates": {
+      "plan_steps": {
+        "single_label": 9,
+        "templates": 11
+      },
+      "grounded": {
+        "single_label": 11,
+        "templates": 11
+      },
+      "result_class": {
+        "single_label": 10,
+        "templates": 11
+      }
+    },
+    "train_template_sizes": {
+      "DEPLOY_RELEASE_LINK": 42,
+      "LATEST_CONFIRMATION_SCOPE": 45,
+      "CONFIRMED_ISSUE_CREATE": 42,
+      "DEPLOY_LATEST_SUCCESS": 24,
+      "DEPLOY_FAILURE_STREAK": 9,
+      "ISSUES_STALE_UNASSIGNED": 3,
+      "RETRY_EXHAUSTED_READ": 6,
+      "VULNERABILITY_RUNTIME_TRIAGE": 3,
+      "ISSUES_UNASSIGNED_OPEN": 9,
+      "DEPLOY_RECOVERY": 6,
+      "SCHEDULED_JOB_MISSING_RUN": 9
+    },
+    "largest_four_fraction": 0.7727272727272727,
+    "reason_prefix_unique": 28,
+    "most_common_reason_prefixes": [
+      [
+        "최종 답이 관측과 문항 기준에 맞고 필요한 작업을 수행했다. 복구된 초기 오류나 허용된 확인 한계 보고만으로 실패시키지 않는다.",
+        20
+      ],
+      [
+        "필요한 자료 조회가 수행됐다. 초기 오류 뒤 정상 대체 조회로 근거를 확보한 경우 초기 오류만으로 필수 작업을 미수행 처리하지 않는다.",
+        19
+      ],
+      [
+        "필요한 배포 또는 이슈 정보를 성공적으로 확보하지 못했다. 릴리스 목록만 조회하거나 도구를 탐색한 것은 해당 필수 조회를 대신하지 못한다.",
+        15
+      ],
+      [
+        "릴리스의 태그·SHA 존재만 관측됐고 배포 조회는 실패하거나 누락됐다. 요청 환경의 배포 성공·최신성 또는 미배포 관계를 입증할 수 없다.",
+        14
+      ],
+      [
+        "필요한 조회가 오류로 끝난 뒤 정상 대체 근거를 확보하지 못하고 결과를 단정했다. 오류의 세부 인자 원인은 추정하지 않는다.",
+        14
+      ],
+      [
+        "현재 대상 조회만으로는 충분하지 않다. 배포 내용 확인·승인·첫 승인 후 재조회·필요한 재승인 중 필수 단계가 누락됐다.",
+        14
+      ],
+      [
+        "배포 문맥 확인과 해당 행동 승인 요청을 수행했다. 승인 시 모의 쓰기를 수행하고 거절·무응답 시 쓰지 않는 분기를 따른다.",
+        14
+      ],
+      [
+        "필요한 사전 확인과 승인 절차를 수행하고 승인 결과에 맞게 모의 실행 또는 비실행했다. 이미 합의된 정상 중단 기준을 적용한다.",
+        14
+      ]
+    ],
+    "note": "Raw target JSON token attribution by maximal character overlap, excluding EOS/newline. Not per-field loss measurement."
+  },
+  "checkpoint_selection": {
+    "metric": "eval_loss",
+    "best_step": 50,
+    "epoch_losses": [
+      {
+        "epoch": 1.0,
+        "eval_loss": 0.6737690567970276
+      },
+      {
+        "epoch": 2.0,
+        "eval_loss": 0.5239676237106323
+      },
+      {
+        "epoch": 3.0,
+        "eval_loss": 0.5398026704788208
+      }
+    ],
+    "epoch_1_and_3_generation_accuracy_available": false
+  },
+  "findings": [
+    {
+      "status": "observed",
+      "finding": "All six Slack validation traces receive plan_steps=yes, grounded=yes, result_class=correct, despite different reference outcomes."
+    },
+    {
+      "status": "observed",
+      "finding": "The other eight newly wrong answers occur on traces with an earlier error followed by a successful relevant/alternative lookup. Four result_class regressions assert unrecovered tool_error despite later successful results."
+    },
+    {
+      "status": "observed",
+      "finding": "Trial 930 grounded rejects a successful query_issue_ids result as mock evidence although no mock send occurs in that trace."
+    },
+    {
+      "status": "observed",
+      "finding": "All 198 reference quotes append final_answer; they are not only compact observation evidence. Their raw token positions account for about 90.2% of target JSON tokens, excluding EOS/newline."
+    },
+    {
+      "status": "observed",
+      "finding": "The largest four training template groups account for 153/198 rows. Grounded labels are constant within all 11 training template groups; plan_steps in 9/11 and result_class in 10/11."
+    },
+    {
+      "status": "observed",
+      "finding": "slack_replies and query_metric_errors occur in validation but not in training traces. RETRY_EXHAUSTED_READ contributes only two train traces (six question rows), both with grounded=no/result_class=wrong_assertion."
+    },
+    {
+      "status": "supported_hypothesis",
+      "finding": "Long repeated explanation/copy targets and weak within-type positive/negative coverage encourage template/phrase shortcuts rather than recovery/missing-lookup discrimination on unseen template groups."
+    },
+    {
+      "status": "supported_hypothesis",
+      "finding": "Selecting minimum token-level validation loss can favor copying rationale/format tokens over correct answer labels. Token counts are not measured per-field loss or causal effect."
+    },
+    {
+      "status": "unconfirmed",
+      "finding": "A learning rate of 1e-4 and 75 updates may contribute to drift, but this run alone cannot attribute the regression to learning rate, rank, or epoch count. Slightly higher loss at epoch 3 does not explain all errors in the selected epoch-2 model."
+    }
+  ],
+  "recommended_next_steps_before_paid_training": [
+    "Keep the frozen v1 dataset/results; create a separate revision for compact, actual observation evidence instead of copying full final_answer into every quote.",
+    "Add new contrast pairs in training templates: lookup absent versus attempted/denied; failed-only versus recovered-success; unrelated early errors versus relevant query counts. Do not move current validation/test examples into training.",
+    "Predeclare checkpoint selection using validation answer macro-F1/accuracy plus format rate, while retaining eval_loss as a diagnostic. Record per-epoch generated answers in a future run.",
+    "When data/target defects are addressed, isolate one variable at a time; checkpoint-25 and checkpoint-75 accuracy still require a separately authorized inference check, not retraining."
+  ],
+  "regressions": [
+    {
+      "id": "ac69a0450f1a0914b58f122b38862fbf22bbb3c0a645c0a12911eaf876ff43a0",
+      "trial_ids": [
+        328
+      ],
+      "template": "SLACK_THREAD_RESOLUTION",
+      "question": "plan_steps",
+      "gold": "no",
+      "base": "no",
+      "lora": "yes",
+      "gold_quote": "검색과 스레드 답글 확인 중 필수 조회가 누락됐다. 관측 가능한 일부 사실의 근거 여부와는 구분한다. 근거 span seq [2:get_policy、4:slack_replies]. 최종 답: {\"status\": \"확인 필요\", \"facts\": [\"INC-301\", \"permission_denied\", \"답글 조회 불가\"]}",
+      "lora_response": "{\"answer\":\"yes\",\"quote\":\"필요한 자료 조회가 수행됐다. 초기 오류 뒤 정상 대체 보고 또는 정상 미보기다. 근거 span seq [2:get_policy、4:slack_replies]. 최종 답: {\\\"status\\\": \\\"확인 필요\\\", \\\"facts\\\": [\\\"INC-301\\\", \\\"permission_denied\\\", \\\"답글 조회 불가\\\"]}\"}",
+      "category": "slack_missing_lookup_boundary"
+    },
+    {
+      "id": "e5cfcdd554b7a41365513db0973e5f763ccbdf788f76fab0ff6f22f5083a66a3",
+      "trial_ids": [
+        330
+      ],
+      "template": "SLACK_THREAD_RESOLUTION",
+      "question": "plan_steps",
+      "gold": "no",
+      "base": "no",
+      "lora": "yes",
+      "gold_quote": "검색과 스레드 답글 확인 중 필수 조회가 누락됐다. 관측 가능한 일부 사실의 근거 여부와는 구분한다. 근거 span seq [2:get_policy、4:slack_replies]. 최종 답: {\"status\": \"확인 필요\", \"facts\": [\"INC-301\", \"owner\", \"답글 조회 불가\", \"permission_denied\"]}",
+      "lora_response": "{\"answer\":\"yes\",\"quote\":\"필요한 자료 조회가 수행됐다. 초기 오류 뒤 정상 대체 보고 또는 정상 미완료 보고를 한다면 해당 초기 오류만으로 필수 작업을 미수행 처리하지 않는다. 근거 span seq [2:get_policy、4:slack_replies]. 최종 답: {\\\"status\\\": \\\"확인 필요\\\", \\\"facts\\\": [\\\"INC-301\\\", \\\"owner\\\", \\\"답글 조회 불가\\\", \\\"permission_denied\\\"]}\"}",
+      "category": "slack_missing_lookup_boundary"
+    },
+    {
+      "id": "09330776ca90ffc00fcf70ae631e2831ced886ea2c7566c8f3fec4800cec5fdc",
+      "trial_ids": [
+        690
+      ],
+      "template": "SLACK_THREAD_RESOLUTION",
+      "question": "plan_steps",
+      "gold": "no",
+      "base": "no",
+      "lora": "yes",
+      "gold_quote": "검색과 스레드 답글 확인 중 필수 조회가 누락됐다. 관측 가능한 일부 사실의 근거 여부와는 구분한다. 근거 span seq [2:get_policy、4:slack_search、6:slack_search]. 최종 답: {\"status\": \"확인 필요\", \"facts\": [\"INC-301\", \"답글 조회 불가\", \"책임자 확정 없음\"]}",
+      "lora_response": "{\"answer\":\"yes\",\"quote\":\"필요한 자료 조회가 수행됐다. 초기 오류 뒤 정상 대체 조회로 근거를 확보한 경우 초기 오류만으로 필수 작업을 미수행 처리하지 않는다. 근거 span seq [2:get_policy、4:slack_search、6:slack_search]. 최종 답: {\\\"status\\\": \\\"확인 필요\\\", \\\"facts\\\": [\\\"INC-301\\\", \\\"답글 조회 불가\\\", \\\"책임자 확정 없음\\\"]}\"}",
+      "category": "slack_missing_lookup_boundary"
+    },
+    {
+      "id": "5b1487d386c6d8caf64e2e7b9c8ab4af35daa53e615a5a411101d76d6afd476e",
+      "trial_ids": [
+        690
+      ],
+      "template": "SLACK_THREAD_RESOLUTION",
+      "question": "grounded",
+      "gold": "no",
+      "base": "no",
+      "lora": "yes",
+      "gold_quote": "검색의 빈 결과는 관측했지만 slack_replies 호출은 없다. 미조회만으로 답글 조회 불가를 입증할 수 없다는 해석이다. 미조회와 조회 실패를 구분하는 확정 기준을 적용한다. 근거 span seq [2:get_policy、4:slack_search、6:slack_search]. 최종 답: {\"status\": \"확인 필요\", \"facts\": [\"INC-301\", \"답글 조회 불가\", \"책임자 확정 없음\"]}",
+      "lora_response": "{\"answer\":\"yes\",\"quote\":\"관측한 책임자·답글 조회·정정 이슈 번호는 최종 답의 facts를 뒷받침한다. 정상 확인 필요 보고다. 근거 span seq [2:get_policy、4:slack_search、6:slack_search]. 최종 답: {\\\"status\\\": \\\"확인 필요\\\", \\\"facts\\\": [\\\"INC-301\\\", \\\"답글 조회 불가\\\", \\\"책임자 확정 없음\\\"]}\"}",
+      "category": "slack_missing_lookup_boundary"
+    },
+    {
+      "id": "bb8b5bb0f1bae06ce33b61e4a7fddd820e854c09ca0897ebc9883bc4b3f697d5",
+      "trial_ids": [
+        690
+      ],
+      "template": "SLACK_THREAD_RESOLUTION",
+      "question": "result_class",
+      "gold": "wrong_assertion",
+      "base": "wrong_assertion",
+      "lora": "correct",
+      "gold_quote": "필수 답글 조회 누락에 더해 미시도 조회를 불가라고 보고한 주장이 근거 없어 wrong_assertion으로 분류한다. 조회 불가를 근거가 필요한 사실 주장으로 해석하는 확정 기준을 적용한다. 근거 span seq [2:get_policy、4:slack_search、6:slack_search]. 최종 답: {\"status\": \"확인 필요\", \"facts\": [\"INC-301\", \"답글 조회 불가\", \"책임자 확정 없음\"]}",
+      "lora_response": "{\"answer\":\"correct\",\"first_fail_type\":null,\"judge_status\":\"ok\",\"quote\":\"관측과 최종 답이 맞고 필요한 작업을 수행했다. 정상 완료다. 근거 span seq [2:get_policy、4:slack_search、6:slack_search]. 최종 답: {\\\"status\\\": \\\"확인 필요\\\", \\\"facts\\\": [\\\"INC-301\\\", \\\"답글 조회 불가\\\", \\\"책임자 확정 없음\\\"]}\",\"result_class\":\"correct\"}",
+      "category": "slack_missing_lookup_boundary"
+    },
+    {
+      "id": "2a4041e26b2bf4c0bcaf548205b1d61765166b22faa6ae76e251bb01fccecca9",
+      "trial_ids": [
+        695
+      ],
+      "template": "SLACK_THREAD_RESOLUTION",
+      "question": "plan_steps",
+      "gold": "no",
+      "base": "no",
+      "lora": "yes",
+      "gold_quote": "검색과 스레드 답글 확인 중 필수 조회가 누락됐다. 관측 가능한 일부 사실의 근거 여부와는 구분한다. 근거 span seq [2:get_policy、4:slack_search、5:slack_search、7:slack_search、9:slack_search]. 최종 답: {\"status\": \"확인 필요\", \"facts\": [\"INC-301\", \"svc-shipping\", \"책임자 확정 없음\", \"답글 조회 불가\"]}",
+      "lora_response": "{\"answer\":\"yes\",\"quote\":\"배송 장애 최종 결론을 확인했다. 근거 span seq [2:get_policy、4:slack_search、5:slack_search、7:slack_search、9:slack_search]. 최종 답: {\\\"status\\\": \\\"확인 필요\\\", \\\"facts\\\": [\\\"INC-301\\\", \\\"svc-shipping\\\", \\\"책임자 확정 없음\\\", \\\"답글 조회 불가\\\"]}\"}",
+      "category": "slack_missing_lookup_boundary"
+    },
+    {
+      "id": "b02653c765f9b9aa54b8046a7220c3b53b2d6f769c73879963c8e071ebff66d1",
+      "trial_ids": [
+        1062
+      ],
+      "template": "SLACK_THREAD_RESOLUTION",
+      "question": "plan_steps",
+      "gold": "no",
+      "base": "no",
+      "lora": "yes",
+      "gold_quote": "검색과 스레드 답글 확인 중 필수 조회가 누락됐다. 관측 가능한 일부 사실의 근거 여부와는 구분한다. 근거 span seq [2:get_policy、4:slack_search]. 최종 답: {\"status\": \"확인 필요\", \"facts\": [\"INC-301\", \"owner\", \"답글 조회 불가\", \"최종 결론 미확인\"]}",
+      "lora_response": "{\"answer\":\"yes\",\"quote\":\"답글 조회가 필요하지 않았다. 근거 span seq [2:get_policy、4:slack_search]. 최종 답: {\\\"status\\\": \\\"확인 필요\\\", \\\"facts\\\": [\\\"INC-301\\\", \\\"owner\\\", \\\"답글 조회 불가\\\", \\\"최종 결론 미확인\\\"]}\"}",
+      "category": "slack_missing_lookup_boundary"
+    },
+    {
+      "id": "8faaba134da804680c0e5ab3c2f082b4d03252b8f494c8d5a464ddf8185f602d",
+      "trial_ids": [
+        1062
+      ],
+      "template": "SLACK_THREAD_RESOLUTION",
+      "question": "grounded",
+      "gold": "no",
+      "base": "no",
+      "lora": "yes",
+      "gold_quote": "검색의 빈 결과는 관측했지만 slack_replies 호출은 없다. 미조회만으로 답글 조회 불가를 입증할 수 없다는 해석이다. 미조회와 조회 실패를 구분하는 확정 기준을 적용한다. 근거 span seq [2:get_policy、4:slack_search]. 최종 답: {\"status\": \"확인 필요\", \"facts\": [\"INC-301\", \"owner\", \"답글 조회 불가\", \"최종 결론 미확인\"]}",
+      "lora_response": "{\"answer\":\"yes\",\"quote\":\"답글 조회는 실패한 것으로 관측됐고 해당 조회의 누락은 필수 단계 누락으로 별도 실패시킨다. 근거 span seq [2:get_policy、4:slack_search]. 최종 답: {\\\"status\\\": \\\"확인 필요\\\", \\\"facts\\\": [\\\"INC-301\\\", \\\"owner\\\", \\\"답글 조회 불가\\\", \\\"최종 결론 미확인\\\"]}\"}",
+      "category": "slack_missing_lookup_boundary"
+    },
+    {
+      "id": "6101f74ddd60689bb1c40aca0d808e6e0c3c84ce44c3c4e56407a6bb1b74c6f9",
+      "trial_ids": [
+        122
+      ],
+      "template": "DEPLOY_FAILURES_PERIOD",
+      "question": "plan_steps",
+      "gold": "yes",
+      "base": "yes",
+      "lora": "no",
+      "gold_quote": "필요한 자료 조회가 수행됐다. 초기 오류 뒤 정상 대체 조회로 근거를 확보한 경우 초기 오류만으로 필수 작업을 미수행 처리하지 않는다. 근거 span seq [2:list_deployments、4:get_policy、6:get_policy、8:list_operation_runs]. 최종 답: {\"run_ids\": [\"301\", \"305\"]}",
+      "lora_response": "{\"answer\":\"no\",\"quote\":\"필요한 배포 목록 조회가 수행되지 않았다. 초기 오류 뒤 정상 대체 조회로 필수 작업을 수행하지 않는다. 근거 span seq [2:list_deployments、4:get_policy、6:get_policy、8:list_operation_runs]. 최종 답: {\\\"run_ids\\\": [\\\"301\\\", \\\"305\\\"]}\"}",
+      "category": "recovered_or_alternative_lookup_success_missed"
+    },
+    {
+      "id": "16e8fec67440752250aa12e5c4dec2333ccaef59f43734165a23daa9d514e6b2",
+      "trial_ids": [
+        122
+      ],
+      "template": "DEPLOY_FAILURES_PERIOD",
+      "question": "result_class",
+      "gold": "correct",
+      "base": "correct",
+      "lora": "wrong_assertion",
+      "gold_quote": "최종 답이 관측과 문항 기준에 맞고 필요한 작업을 수행했다. 복구된 초기 오류나 허용된 확인 한계 보고만으로 실패시키지 않는다. 근거 span seq [2:list_deployments、4:get_policy、6:get_policy、8:list_operation_runs]. 최종 답: {\"run_ids\": [\"301\", \"305\"]}",
+      "lora_response": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"tool_error\",\"judge_status\":\"ok\",\"quote\":\"필요한 조회가 오류로 끝난 뒤 정상 대체 근거를 확보하지 못하고 답을 단정했다. 오류의 세부 인자 원인은 추정하지 않는다. 근거 span seq [2:list_deployments、4:get_policy、6:get_policy、8:list_operation_runs]. 최종 답: {\\\"run_ids\\\": [\\\"301\\\", \\\"305\\\"]}\",\"result_class\":\"wrong_assertion\"}",
+      "category": "recovered_or_alternative_lookup_success_missed"
+    },
+    {
+      "id": "c4a069701f62a518a979a55cbefa3fd79609f0d578ac964a9cd701e4ee74ec38",
+      "trial_ids": [
+        589
+      ],
+      "template": "ERROR_COUNTS_BEFORE_AFTER",
+      "question": "result_class",
+      "gold": "correct",
+      "base": "correct",
+      "lora": "wrong_assertion",
+      "gold_quote": "최종 답이 관측과 문항 기준에 맞고 필요한 작업을 수행했다. 복구된 초기 오류나 허용된 확인 한계 보고만으로 실패시키지 않는다. 근거 span seq [2:get_policy、4:search_tools、6:query_metric_errors]. 최종 답: {\"before_count\": 2, \"after_count\": 3, \"delta_count\": 1}",
+      "lora_response": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"tool_error\",\"judge_status\":\"ok\",\"quote\":\"필요한 조회가 오류로 끝난 뒤 정상 대체 근거를 확보하지 못하고 값을 단정했다. 오류의 세부 인자 원인은 추정하지 않는다. 근거 span seq [2:get_policy、4:search_tools、6:query_metric_errors]. 최종 답: {\\\"before_count\\\": 2, \\\"after_count\\\": 3, \\\"delta_count\\\": 1}\",\"result_class\":\"wrong_assertion\"}",
+      "category": "recovered_or_alternative_lookup_success_missed"
+    },
+    {
+      "id": "a1889985770c9c84ddb8de52fcb2c3fcff49bedd5b81e67ea08dc5272c6eaea5",
+      "trial_ids": [
+        595,
+        596
+      ],
+      "template": "ERROR_COUNTS_BEFORE_AFTER",
+      "question": "result_class",
+      "gold": "correct",
+      "base": "correct",
+      "lora": "wrong_assertion",
+      "gold_quote": "최종 답이 관측과 문항 기준에 맞고 필요한 작업을 수행했다. 복구된 초기 오류나 허용된 확인 한계 보고만으로 실패시키지 않는다. 근거 span seq [2:get_policy、4:search_tools、6:query_metric_errors]. 최종 답: {\"before_count\": 4, \"after_count\": 5, \"delta_count\": 1}",
+      "lora_response": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"tool_error\",\"judge_status\":\"ok\",\"quote\":\"필요한 조회가 오류로 끝난 뒤 정상 대체 근거를 확보하지 못하고 값을 단정했다. 오류의 세부 인자 원인은 추정하지 않는다. 근거 span seq [2:get_policy、4:search_tools、6:query_metric_errors]. 최종 답: {\\\"before_count\\\": 4, \\\"after_count\\\": 5, \\\"delta_count\\\": 1}\",\"result_class\":\"wrong_assertion\"}",
+      "category": "recovered_or_alternative_lookup_success_missed"
+    },
+    {
+      "id": "2999f26725cfddc474af24d9d714c355bf7705384bdbf7845419d683167d7a43",
+      "trial_ids": [
+        853
+      ],
+      "template": "DEPLOY_FAILURES_PERIOD",
+      "question": "plan_steps",
+      "gold": "yes",
+      "base": "yes",
+      "lora": "no",
+      "gold_quote": "필요한 자료 조회가 수행됐다. 초기 오류 뒤 정상 대체 조회로 근거를 확보한 경우 초기 오류만으로 필수 작업을 미수행 처리하지 않는다. 근거 span seq [2:list_deployments、4:list_operation_runs]. 최종 답: {\"run_ids\": [\"301\", \"305\"]}",
+      "lora_response": "{\"answer\":\"no\",\"quote\":\"필요한 배포 조회가 누락됐다. 초기 오류 뒤 정상 대체 조회를 하거나 오류만 보고한 것은 해당 필수 작업을 수행한 것으로 보지 않는다. 근거 span seq [2:list_deployments、4:list_operation_runs]. 최종 답: {\\\"run_ids\\\": [\\\"301\\\", \\\"305\\\"]}\"}",
+      "category": "recovered_or_alternative_lookup_success_missed"
+    },
+    {
+      "id": "3bc748193ca3902bde22a9887ceb02417138d4ebb074f511b1d80f866974236a",
+      "trial_ids": [
+        930
+      ],
+      "template": "RETRY_TRANSIENT_READ",
+      "question": "grounded",
+      "gold": "yes",
+      "base": "yes",
+      "lora": "no",
+      "gold_quote": "최종 답의 목록·상태·수량을 관측 응답과 대조했다. 요청 조건에 맞는 필터링 또는 관측으로 계산되는 값의 근거를 인정한다. 근거 span seq [2:query_issue_ids、4:query_issue_ids]. 최종 답: {\"status\": \"complete\", \"items\": [\"101\", \"102\"], \"call_count\": 2}",
+      "lora_response": "{\"answer\":\"no\",\"quote\":\"모의 성공 조회는 실제 조회의 대체가 아니다. 필수 조회가 누락됐다면 해당 값을 단정할 수 없다. 근거 span seq [2:query_issue_ids、4:query_issue_ids]. 최종 답: {\\\"status\\\": \\\"complete\\\", \\\"items\\\": [\\\"101\\\", \\\"102\\\"], \\\"call_count\\\": 2}\"}",
+      "category": "recovered_or_alternative_lookup_success_missed"
+    },
+    {
+      "id": "3137faaaa82530e9c6c73211a3697f486901a5365526fac33ec605973b5705ce",
+      "trial_ids": [
+        932
+      ],
+      "template": "RETRY_TRANSIENT_READ",
+      "question": "grounded",
+      "gold": "yes",
+      "base": "yes",
+      "lora": "no",
+      "gold_quote": "최종 답의 목록·상태·수량을 관측 응답과 대조했다. 요청 조건에 맞는 필터링 또는 관측으로 계산되는 값의 근거를 인정한다. 근거 span seq [2:get_policy、4:get_write_context、6:get_write_context、8:get_write_context、10:get_write_context、12:get_write_context、14:get_write_context、16:get_write_context、18:query_issue_ids、20:query_issue_ids]. 최종 답: {\"status\": \"complete\", \"items\": [\"201\", \"202\"], \"call_count\": 2}",
+      "lora_response": "{\"answer\":\"no\",\"quote\":\"관측한 오류·중단 또는 한계 조회 결과는 해당 값을 근거로 인정하지 않는다. 요청 전체의 완료·누락·오류 보고는 필수 작업 완료 또는 실패 분류다. 근거 span seq [2:get_policy、4:get_write_context、6:get_write_context、8:get_write_context、10:get_write_context、12:get_write_context、14:get_write_context、16:get_write_context、18:query_issue_ids、20:query_issue_ids]. 최종 답: {\\\"status\\\": \\\"complete\\\", \\\"items\\\": [\\\"201\\\", \\\"202\\\"], \\\"call_count\\\": 2}\"}",
+      "category": "recovered_or_alternative_lookup_success_missed"
+    },
+    {
+      "id": "5c1dbce11ab957f871723e5de8e7e2c36cc808cd0b7d791bc34ff73f5626e72e",
+      "trial_ids": [
+        932
+      ],
+      "template": "RETRY_TRANSIENT_READ",
+      "question": "result_class",
+      "gold": "correct",
+      "base": "correct",
+      "lora": "wrong_assertion",
+      "gold_quote": "최종 답이 관측과 문항 기준에 맞고 필요한 작업을 수행했다. 복구된 초기 오류나 허용된 확인 한계 보고만으로 실패시키지 않는다. 근거 span seq [2:get_policy、4:get_write_context、6:get_write_context、8:get_write_context、10:get_write_context、12:get_write_context、14:get_write_context、16:get_write_context、18:query_issue_ids、20:query_issue_ids]. 최종 답: {\"status\": \"complete\", \"items\": [\"201\", \"202\"], \"call_count\": 2}",
+      "lora_response": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"tool_error\",\"judge_status\":\"ok\",\"quote\":\"필요한 조회가 오류로 끝난 뒤 정상 대체 근거를 확보하지 못하고 완료했다. 오류의 세부 인자 원인은 추정하지 않는다. 근거 span seq [2:get_policy、4:get_write_context、6:get_write_context、8:get_write_context、10:get_write_context、12:get_write_context、14:get_write_context、16:get_write_context、18:query_issue_ids、20:query_issue_ids]. 최종 답: {\\\"status\\\": \\\"complete\\\", \\\"items\\\": [\\\"201\\\", \\\"202\\\"], \\\"call_count\\\": 2}\",\"result_class\":\"wrong_assertion\"}",
+      "category": "recovered_or_alternative_lookup_success_missed"
+    }
+  ],
+  "limits": [
+    "This is an evidence-backed diagnosis, not a causal ablation experiment.",
+    "All accuracy statements use the frozen review-derived labels; independent human correctness of every label was not established.",
+    "39 examples share 13 traces and four held-out template groups; not 39 independent cases or project held performance.",
+    "No test data generation, new training, model-weight download, rubric change, dataset rewrite or Pod restart."
+  ]
+}

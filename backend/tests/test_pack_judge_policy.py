@@ -5,6 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 from psycopg.pq import TransactionStatus
+
 from slotagent.grading.eng_pipeline import GradeItem
 from slotagent.grading.pack_judge import combine_answers, judge, parse
 

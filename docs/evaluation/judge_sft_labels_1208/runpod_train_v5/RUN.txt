@@ -1,0 +1,28 @@
+RunPod v5 preparation only. GPU training has NOT been started.
+Same pinned Qwen base/revision, FRESH LoRA; do not continue the v4 adapter.
+Official PyTorch container + one A40. 50GB container and50GB /workspace volume.
+cd /workspace
+python -m zipfile -e runpod_train_v5.zip .
+python -m venv --system-site-packages /opt/judge_venv_v5
+PY=/opt/judge_venv_v5/bin/python
+$PY -m pip install -r /workspace/runpod_train_v5/requirements.txt
+export HF_HOME=/workspace/hf-cache HF_DATASETS_CACHE=/workspace/datasets-cache HF_HUB_DISABLE_TELEMETRY=1
+cd /workspace/runpod_train_v5
+$PY run_train.py check
+$PY -u run_train.py train --run-dir /workspace/judge_runs/v5_first
+$PY run_train.py backup --run-dir /workspace/judge_runs/v5_first
+
+747 train questions /214 development validation questions /48 OLD diagnostic test questions.
+Training excludes all40 protected real evaluation records, including diagnostic24.
+Empty final answers have plan/result supervision only; grounded N/A has NO target.
+Validation75 result questions are the PRIMARY checkpoint selection metric; earliest tie.
+Plan75/grounded64 and answer/stage/format metrics are also recorded; all214 are generated.
+Same3 epochs, LR1e-4, r16/alpha32, BF16, batch1/accum8, no packing, max_length5120.
+Expected optimizer updates282. No old48/real39 test runs automatically.
+The real39 have been analyzed: any later use is a regression check, not fresh held performance.
+Synthetic validation shares families/rule author, not independent human gold.
+After training inspect report and result_class errors, download full backup, verify SHA256,
+then Stop Pod. Stopped volumes still incur storage fees. No deployment is authorized by this file.
+
+V5 adds null/partial-report/followup contrasts and independently recomputed calculations.
+Validation remains synthetic development; grounded and stage metrics must be inspected alongside result accuracy.

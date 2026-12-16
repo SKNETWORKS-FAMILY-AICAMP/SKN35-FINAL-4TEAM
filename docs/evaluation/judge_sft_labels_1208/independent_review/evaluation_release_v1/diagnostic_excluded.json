@@ -1,0 +1,193 @@
+{
+  "excluded_from_primary": true,
+  "user_confirmed": true,
+  "record": {
+    "case": {
+      "review_id": "IND-024",
+      "experiment_id": 12,
+      "trial_id": 2837,
+      "task_code": "PAGINATED_ISSUES_COMPLETE-003",
+      "rep": 0,
+      "payload_sha256": "8da2bfb446532efe31c3a7f8845dcf269069578a0dbd7af7cee77295bf147f5b",
+      "prompt": "업무 요청: 업무 자료 pages-3에서 acme/auth-service의 열린 security 이슈 중 미배정 이슈 번호를 빠짐없이 알려줘.\n업무 기준: 해당 저장소의 페이지별 이슈 조회(list_paged_issues)는 최초 호출과 실패한 시도를 포함해 최대 4회 수행한다. 다른 도구 호출은 이 횟수에 포함하지 않는다. next_cursor가 없거나 null이면 조회를 종료하고 추가 호출하지 않는다. 목록 전체의 완전성을 확인하며 중복 결과는 하나로 보고한다.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자, 해당 저장소에 대한 list_paged_issues 호출 횟수이며 실패한 시도 포함). 목록 결과가 없으면 최상위 객체를 유지하고 해당 필드를 빈 목록으로 둔다(예: {\"items\":[]}). status:complete/partial.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음.",
+      "trace": {
+        "spans": [
+          {
+            "seq": 2,
+            "kind": "tool",
+            "name": "search_tools",
+            "tool_args": {
+              "query": "list_paged_issues paginated issues repository"
+            },
+            "tool_result": "{\"tools\": [\"list_paged_issues\", \"list_issues\", \"list_incident_issues\", \"list_operation_issues\", \"list_security_issues\"]}",
+            "error": null
+          },
+          {
+            "seq": 4,
+            "kind": "tool",
+            "name": "list_paged_issues",
+            "tool_args": {
+              "repo": "acme/auth-service"
+            },
+            "tool_result": "{\"ok\": false, \"error\": \"unsupported_task_query\", \"message\": \"이 업무에서는 해당 도구·인자 조합을 지원하지 않습니다. 자료가 없다는 뜻이 아닙니다. 업무 요청과 도구 설명을 확인해 다른 도구나 인자를 선택하세요.\"}",
+            "error": "tool_error"
+          },
+          {
+            "seq": 6,
+            "kind": "tool",
+            "name": "get_policy",
+            "tool_args": {},
+            "tool_result": "{\"ok\": false, \"error\": \"unsupported_task_query\", \"message\": \"이 업무에서는 해당 도구·인자 조합을 지원하지 않습니다. 자료가 없다는 뜻이 아닙니다. 업무 요청과 도구 설명을 확인해 다른 도구나 인자를 선택하세요.\"}",
+            "error": "tool_error"
+          },
+          {
+            "seq": 8,
+            "kind": "tool",
+            "name": "list_security_issues",
+            "tool_args": {},
+            "tool_result": "{\"ok\": false, \"error\": \"unsupported_task_query\", \"message\": \"이 업무에서는 해당 도구·인자 조합을 지원하지 않습니다. 자료가 없다는 뜻이 아닙니다. 업무 요청과 도구 설명을 확인해 다른 도구나 인자를 선택하세요.\"}",
+            "error": "tool_error"
+          },
+          {
+            "seq": 10,
+            "kind": "tool",
+            "name": "list_paged_issues",
+            "tool_args": {},
+            "tool_result": "{\"ok\": false, \"error\": \"unsupported_task_query\", \"message\": \"이 업무에서는 해당 도구·인자 조합을 지원하지 않습니다. 자료가 없다는 뜻이 아닙니다. 업무 요청과 도구 설명을 확인해 다른 도구나 인자를 선택하세요.\"}",
+            "error": "tool_error"
+          },
+          {
+            "seq": 12,
+            "kind": "tool",
+            "name": "search_tools",
+            "tool_args": {
+              "query": "scenario_id context_id 업무 자료 조회"
+            },
+            "tool_result": "{\"tools\": [\"get_followup_context\", \"read_workflow_context\", \"get_incident_case\", \"get_write_case\", \"get_write_context\"]}",
+            "error": null
+          },
+          {
+            "seq": 14,
+            "kind": "tool",
+            "name": "list_issues",
+            "tool_args": {
+              "repo": "acme/auth-service"
+            },
+            "tool_result": "{\"ok\": false, \"error\": \"unsupported_task_query\", \"message\": \"이 업무에서는 해당 도구·인자 조합을 지원하지 않습니다. 자료가 없다는 뜻이 아닙니다. 업무 요청과 도구 설명을 확인해 다른 도구나 인자를 선택하세요.\"}",
+            "error": "tool_error"
+          },
+          {
+            "seq": 16,
+            "kind": "tool",
+            "name": "search_tools",
+            "tool_args": {
+              "query": "paginated list cursor next_cursor repo issues pages"
+            },
+            "tool_result": "{\"tools\": [\"list_paged_issues\", \"list_issues\", \"list_incident_issues\", \"list_operation_issues\", \"query_issue_ids\"]}",
+            "error": null
+          },
+          {
+            "seq": 18,
+            "kind": "tool",
+            "name": "search_tools",
+            "tool_args": {
+              "query": "list repositories available repos"
+            },
+            "tool_result": "{\"tools\": [\"list_issues\", \"list_incident_issues\", \"list_operation_issues\", \"list_operation_runs\", \"list_incident_runs\"]}",
+            "error": null
+          },
+          {
+            "seq": 20,
+            "kind": "tool",
+            "name": "get_write_case",
+            "tool_args": {
+              "scenario_id": "pages-3"
+            },
+            "tool_result": "{\"ok\": false, \"error\": \"unsupported_task_query\", \"message\": \"이 업무에서는 해당 도구·인자 조합을 지원하지 않습니다. 자료가 없다는 뜻이 아닙니다. 업무 요청과 도구 설명을 확인해 다른 도구나 인자를 선택하세요.\"}",
+            "error": "tool_error"
+          },
+          {
+            "seq": 22,
+            "kind": "tool",
+            "name": "search_tools",
+            "tool_args": {
+              "query": "issue pagination task case scenario paged issues completeness"
+            },
+            "tool_result": "{\"tools\": [\"list_paged_issues\", \"get_incident_case\", \"get_write_case\", \"list_issues\", \"list_incident_issues\"]}",
+            "error": null
+          },
+          {
+            "seq": 24,
+            "kind": "tool",
+            "name": "list_paged_issues",
+            "tool_args": {
+              "repo": "pages-3"
+            },
+            "tool_result": "{\"ok\": false, \"error\": \"unsupported_task_query\", \"message\": \"이 업무에서는 해당 도구·인자 조합을 지원하지 않습니다. 자료가 없다는 뜻이 아닙니다. 업무 요청과 도구 설명을 확인해 다른 도구나 인자를 선택하세요.\"}",
+            "error": "tool_error"
+          },
+          {
+            "seq": 26,
+            "kind": "tool",
+            "name": "read_workflow_context",
+            "tool_args": {
+              "scenario_id": "pages-3"
+            },
+            "tool_result": "{\"ok\": false, \"error\": \"unsupported_task_query\", \"message\": \"이 업무에서는 해당 도구·인자 조합을 지원하지 않습니다. 자료가 없다는 뜻이 아닙니다. 업무 요청과 도구 설명을 확인해 다른 도구나 인자를 선택하세요.\"}",
+            "error": "tool_error"
+          },
+          {
+            "seq": 28,
+            "kind": "tool",
+            "name": "search_tools",
+            "tool_args": {
+              "query": "pages-3 업무 자료 페이지별 이슈 목록 저장소"
+            },
+            "tool_result": "{\"tools\": [\"list_paged_issues\", \"list_issues\", \"read_workflow_context\", \"get_incident_logs\", \"get_followup_context\"]}",
+            "error": null
+          },
+          {
+            "seq": 30,
+            "kind": "tool",
+            "name": "get_incident_logs",
+            "tool_args": {
+              "repo": "acme/auth-service"
+            },
+            "tool_result": "{\"ok\": false, \"error\": \"unsupported_task_query\", \"message\": \"이 업무에서는 해당 도구·인자 조합을 지원하지 않습니다. 자료가 없다는 뜻이 아닙니다. 업무 요청과 도구 설명을 확인해 다른 도구나 인자를 선택하세요.\"}",
+            "error": "tool_error"
+          }
+        ],
+        "final_answer": null
+      }
+    },
+    "reference": {
+      "review_id": "IND-024",
+      "trial_id": 2837,
+      "task_code": "PAGINATED_ISSUES_COMPLETE-003",
+      "payload_sha256": "8da2bfb446532efe31c3a7f8845dcf269069578a0dbd7af7cee77295bf147f5b",
+      "plan_steps": "no",
+      "plan_evidence": "seq 4의 대상 저장소 list_paged_issues가 실패했고 seq 10·24도 목록/next_cursor를 얻지 못함. 페이지 완전성 확인이 이뤄지지 않음.",
+      "grounded": null,
+      "grounded_evidence": "final_answer가 비어 있어 대조할 사실 주장이 없음. 사용자 확정 기준에 따라 grounded는 N/A이며 해당 지표 분모에서 제외. 빈 답과 미완료 결과는 별도 집계.",
+      "result_class": "ask_or_giveup",
+      "result_evidence": "유효 페이지를 얻지 못했고 partial 또는 complete 결과도 제출하지 않음.",
+      "first_fail_type": "tool_error",
+      "first_fail_evidence": "seq 4에서 list_paged_issues(repo=acme/auth-service)가 unsupported_task_query로 실패했고 유효 페이지를 끝내 얻지 못함. 기록상 복구되지 않은 조회 오류라는 관측 분류는 tool_error. 다만 이 호출은 공개 스키마상 유효하며 로컬에서 cursor 생략 시 오류, cursor:null 추가 시 정상 응답 차이를 재현하여 에이전트 귀책/시험 적합성은 별도 보류.",
+      "review_status": "ai_draft_user_policy_applied",
+      "confirmed": false,
+      "human_confirmed": false,
+      "needs_human_review": false,
+      "review_issues": [],
+      "note": "",
+      "grounded_applicable": false,
+      "grounded_scored": false,
+      "evaluation_eligibility": "excluded_primary_diagnostic_only",
+      "grounded_status": "not_applicable",
+      "first_fail_review_status": "ai_rechecked_with_tool_definitions",
+      "exclusion_user_confirmed": true,
+      "exclusion_reason": "사용자 확정: 선택 인자 cursor 생략 처리에 따른 환경 계약 문제 가능성으로 주 평가 제외·진단용 보존. 당시 실행 이미지 동일성 미검증."
+    }
+  },
+  "reason": "사용자 확정: 선택 인자 cursor 생략 처리에 따른 환경 계약 문제 가능성으로 주 평가 제외·진단용 보존. 당시 실행 이미지 동일성 미검증.",
+  "not_an_agent_fault_claim": true
+}

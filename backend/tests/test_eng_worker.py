@@ -2,6 +2,7 @@
 
 import copy
 import json
+from contextlib import contextmanager
 from decimal import Decimal
 from uuid import uuid4
 
@@ -21,9 +22,9 @@ from slotagent.engine.loop import Dependencies, RunCancelled, ToolEnvironmentErr
 from slotagent.engine.worker import run_trial
 
 
-@pytest.fixture(scope="module")
-def engine_db(pg):
-    """기존 통합 검사의 전역 집계와 섞이지 않는 별도 임시 DB를 사용합니다."""
+@contextmanager
+def temporary_engine_db(pg):
+    """시험 작업 큐가 섞이지 않도록 별도 임시 DB를 만듭니다."""
     params = conninfo_to_dict(pg)
     name = "eng_core_" + uuid4().hex
     admin_uri = make_conninfo(**{**params, "dbname": "postgres"})
@@ -37,6 +38,12 @@ def engine_db(pg):
             yield uri
         finally:
             admin.execute(sql.SQL("DROP DATABASE {}").format(sql.Identifier(name)))
+
+
+@pytest.fixture(scope="module")
+def engine_db(pg):
+    with temporary_engine_db(pg) as uri:
+        yield uri
 
 
 @pytest.fixture
@@ -188,6 +195,24 @@ def test_trial_read_and_atomic_storage_and_single_grading_handoff(experiment):
     fake = dependencies()
     assert run_trial(conn, ids["trials"][0], deps=fake) is None
     assert not fake.model.requests
+
+
+def test_trial_persists_output_truncation(experiment):
+    conn, ids = experiment
+    trial = ids["trials"][0]
+    model = FakeModel([Reply(text="", finish_reason="length", out_tokens=1000)])
+    result = run_trial(conn, trial, deps=Dependencies(model, lambda *args: ""))
+    assert result.outcome == "agent_error"
+    row = conn.execute(
+        "SELECT status,run_outcome,outcome_reason,final_answer,out_tokens FROM sa_trials WHERE trial_id=%s",
+        (trial,),
+    ).fetchone()
+    assert row == ("error", "agent_error", "agent_output_truncated", None, 1000)
+    row = conn.execute(
+        "SELECT attributes->>'engine.output_truncated' FROM sa_spans WHERE trial_id=%s",
+        (trial,),
+    ).fetchone()
+    assert row == ("true",)
 
 
 def test_budget_exhaustion_does_not_call_model(experiment):

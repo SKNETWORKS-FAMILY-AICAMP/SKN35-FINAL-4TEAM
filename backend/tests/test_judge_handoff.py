@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 import pytest
+
 from slotagent.grading.pack_judge import parse
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -45,6 +46,7 @@ def test_supplied_counts_and_actual_format_blockers():
 @pytest.mark.parametrize("grounded_regression", [False, True])
 def test_bounded_judge_smoke_with_fake_model(tmp_path, monkeypatch, grounded_regression):
     import run_role2_judge_smoke as smoke
+
     from slotagent.common.llm import FakeModel, Reply
 
     replies = []

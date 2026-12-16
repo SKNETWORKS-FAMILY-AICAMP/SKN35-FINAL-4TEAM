@@ -29,6 +29,7 @@ def test_front_examples():
     contracts.validate("prereg", ex["prereg"])
     contracts.validate("plan", ex["plan"], part="stored")              # 저장된 plan = proposal 칸 있음 (3차 5)
     contracts.validate("trace", load("trace.json"))
+    contracts.validate("trace", load("trace.output_truncated.json"))
     pack = load("pack.json")                                            # 평가팩 jsonb 칸 (3차 2)
     contracts.validate("pack", pack["pack_version"]["premises"], part="premises")
     for d in pack["data_snapshots"]:

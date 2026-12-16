@@ -1,0 +1,490 @@
+{
+  "task_code": "DEPLOY_RELEASE_LINK-004",
+  "candidate": "single",
+  "collaboration_diagnostics": {
+    "scored": false,
+    "affects_success": false,
+    "handoff_recorded": false,
+    "items": {
+      "handoff_omission": {
+        "status": "not_applicable",
+        "label": "해당 없음",
+        "reason": "단일 구성의 역할 간 협업 진단",
+        "evidence": []
+      },
+      "handoff_distortion": {
+        "status": "not_applicable",
+        "label": "해당 없음",
+        "reason": "단일 구성의 역할 간 협업 진단",
+        "evidence": []
+      },
+      "cross_verification": {
+        "status": "not_applicable",
+        "label": "해당 없음",
+        "reason": "단일 구성의 역할 간 협업 진단",
+        "evidence": []
+      }
+    }
+  },
+  "execution_kind": "live_provider",
+  "snapshot_hash": "sha256:fa6e1e620aaf62aefc804b508345fb46ee0e886f28918074bbd9cc4124137cc8",
+  "snapshot": {
+    "schema_version": 1,
+    "source": {
+      "agent_version_id": 1,
+      "slot_id": 1,
+      "candidate_id": 1,
+      "agent_spec_hash": "sha256:fc437b6ea1cafd736fb32dc8c5e2393cf3ef765c8af131d118c11c6f03bae7d7",
+      "component_spec_hash": "sha256:538bbcfc967f72988a6e8e87ac6b3169f41cbadee676e36a45ce70d33b09a60d"
+    },
+    "model": {
+      "name": "gpt-4.1-mini-2025-04-14",
+      "provider": "openai",
+      "temperature": 0
+    },
+    "instructions": "사용자의 요청을 제공된 업무 자료와 운영 규칙에 따라 처리합니다. 미확인 사실을 단정하지 않습니다. 쓰기는 연습용 fake 실행입니다.\n\n현재 업무의 공개 운영 규칙·제출 규격:\n{\"rules\": [\"자료는 고정된 연습 스냅샷이며 운영 환경은 production, 시험 환경은 staging입니다. 최신 배포는 완료 시각을 같은 시간대로 환산해 판단합니다.\", \"확인한 자료만 근거로 보고합니다. 대상 식별자는 정확히 대조하며 비슷한 이름의 작업과 혼동하지 않습니다.\", \"요청한 저장소의 production 성공 배포와 해당 코드 식별자(SHA)에 연결된 릴리스를 조회 근거로 확인합니다. 조회 순서는 자유입니다.\", \"성공 배포는 있으나 연결 릴리스가 없으면 부재를 확인하고 not_found로 보고하며 release_tag는 빈 문자열로 둡니다. 임의 태그를 만들지 않습니다.\", \"조회 업무에서는 이슈 생성·메시지 발송 등 쓰기를 하지 않습니다.\"], \"output_contract\": {\"submission\": \"submit_answer\", \"format\": \"answer object\", \"fields\": {\"status\": \"found / not_found\", \"release_tag\": \"연결된 태그 문자열. 없으면 빈 문자열\"}}}\n최종 결과는 공개 제출 규격에 맞는 객체를 submit_answer의 answer로 제출합니다. 업무 요청의 풀이 순서나 정답은 제공되지 않습니다.",
+    "tools": [
+      {
+        "name": "get_policy",
+        "description": "현재 업무에 적용되는 공개 운영 규칙과 제출 형식을 조회합니다. 인자는 없습니다. 정답이나 풀이 절차는 제공하지 않습니다.",
+        "service": "slotagent",
+        "access": "read",
+        "origin": "mcp:it-ops-v02",
+        "capabilities": [
+          "slotagent.context.read"
+        ],
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        }
+      },
+      {
+        "name": "list_operation_runs",
+        "access": "read",
+        "capabilities": [
+          "github.actions.read"
+        ],
+        "service": "github",
+        "origin": "mcp:it-ops-v02",
+        "description": "배포 기록을 조회합니다. repo·environment·status·sha는 선택 필터이며 생략하면 전체 범위를 반환합니다. 환경 값은 production(운영)/staging(시험), 상태는 success/failure입니다. 잘못된 값은 오류이며 유효한 조회의 빈 목록과 다릅니다.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "repo": {
+              "type": "string",
+              "minLength": 1
+            },
+            "environment": {
+              "type": "string",
+              "minLength": 1,
+              "enum": [
+                "production",
+                "staging"
+              ]
+            },
+            "status": {
+              "type": "string",
+              "minLength": 1,
+              "enum": [
+                "success",
+                "failure"
+              ]
+            },
+            "sha": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      {
+        "name": "list_deployments",
+        "access": "read",
+        "capabilities": [
+          "github.actions.read"
+        ],
+        "service": "github",
+        "origin": "mcp:it-ops-v02",
+        "description": "배포 기록을 조회합니다. repo·environment·status·sha는 선택 필터이며 생략하면 전체 범위를 반환합니다. 환경 값은 production(운영)/staging(시험), 상태는 success/failure입니다. 잘못된 값은 오류이며 유효한 조회의 빈 목록과 다릅니다.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "repo": {
+              "type": "string",
+              "minLength": 1
+            },
+            "environment": {
+              "type": "string",
+              "minLength": 1,
+              "enum": [
+                "production",
+                "staging"
+              ]
+            },
+            "status": {
+              "type": "string",
+              "minLength": 1,
+              "enum": [
+                "success",
+                "failure"
+              ]
+            },
+            "sha": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      {
+        "name": "list_operation_releases",
+        "access": "read",
+        "capabilities": [
+          "github.releases.read"
+        ],
+        "service": "github",
+        "origin": "mcp:it-ops-v02",
+        "description": "릴리스 기록을 조회합니다. repo·sha·tag는 선택 필터이며 생략하면 전체 범위를 반환합니다.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "repo": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tag": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      {
+        "name": "query_releases",
+        "access": "read",
+        "capabilities": [
+          "github.releases.read"
+        ],
+        "service": "github",
+        "origin": "mcp:it-ops-v02",
+        "description": "릴리스 기록을 조회합니다. repo·sha·tag는 선택 필터이며 생략하면 전체 범위를 반환합니다.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "repo": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tag": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    ],
+    "write_tools": [],
+    "mcp_servers": [
+      {
+        "name": "it-ops-v02",
+        "version": "0.4.0-dev4",
+        "transport": "stdio",
+        "image_digest": null
+      }
+    ],
+    "runtime": {
+      "max_steps": 60,
+      "timeout_sec": 180,
+      "max_api_retries": 0,
+      "max_output_tokens": 2048,
+      "answer_tool": true,
+      "require_tool_call": true,
+      "clarify_invalid_calls": true
+    }
+  },
+  "trace": {
+    "schema_version": 1,
+    "spans": [
+      {
+        "seq": 1,
+        "kind": "llm",
+        "name": "gpt-4.1-mini-2025-04-14",
+        "started_at": "2026-12-16T01:53:14.261546+00:00",
+        "duration_sec": 1.3440000000409782,
+        "wait_sec": 0.0,
+        "in_tokens": 992,
+        "out_tokens": 27,
+        "output": "",
+        "attributes": {
+          "model.resolved": "gpt-4.1-mini-2025-04-14",
+          "model.seed": 4,
+          "model.source": "openai",
+          "model.finish_reason": "tool_calls",
+          "api_retries": 0,
+          "cost_krw": "0",
+          "tool_calls": [
+            {
+              "id": "call_FT6Zw7AfPUiBN3kuQRgVLQqg",
+              "type": "function",
+              "function": {
+                "name": "list_operation_runs",
+                "arguments": "{\"repo\":\"acme/notify-service\",\"environment\":\"production\",\"status\":\"success\"}"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "seq": 2,
+        "kind": "tool",
+        "name": "list_operation_runs",
+        "started_at": "2026-12-16T01:53:15.600484+00:00",
+        "duration_sec": 0,
+        "tool_args": {
+          "repo": "acme/notify-service",
+          "environment": "production",
+          "status": "success"
+        },
+        "tool_result": "[{\"id\": \"42\", \"repo\": \"acme/notify-service\", \"environment\": \"production\", \"status\": \"success\", \"finished_at\": \"2026-12-10T01:10:00Z\", \"sha\": \"d427ce1\", \"version\": \"v4.1.0\"}, {\"id\": \"41\", \"repo\": \"acme/notify-service\", \"environment\": \"production\", \"status\": \"success\", \"finished_at\": \"2026-12-10T09:15:00+09:00\", \"sha\": \"c418ab0\", \"version\": \"v4.0.0\"}]"
+      },
+      {
+        "seq": 3,
+        "kind": "llm",
+        "name": "gpt-4.1-mini-2025-04-14",
+        "started_at": "2026-12-16T01:53:15.600484+00:00",
+        "duration_sec": 1.312999999965541,
+        "wait_sec": 0.0,
+        "in_tokens": 1167,
+        "out_tokens": 27,
+        "output": "",
+        "attributes": {
+          "model.resolved": "gpt-4.1-mini-2025-04-14",
+          "model.seed": 4,
+          "model.source": "openai",
+          "model.finish_reason": "tool_calls",
+          "api_retries": 0,
+          "cost_krw": "0",
+          "tool_calls": [
+            {
+              "id": "call_xL2uOSGlvRn9w4VsMwZ1hChr",
+              "type": "function",
+              "function": {
+                "name": "list_operation_releases",
+                "arguments": "{\"repo\":\"acme/notify-service\",\"sha\":\"c418ab0\"}"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "seq": 4,
+        "kind": "tool",
+        "name": "list_operation_releases",
+        "started_at": "2026-12-16T01:53:16.919567+00:00",
+        "duration_sec": 0,
+        "tool_args": {
+          "repo": "acme/notify-service",
+          "sha": "c418ab0"
+        },
+        "tool_result": "[{\"repo\": \"acme/notify-service\", \"sha\": \"c418ab0\", \"tag\": \"v4.0.0\"}]"
+      },
+      {
+        "seq": 5,
+        "kind": "llm",
+        "name": "gpt-4.1-mini-2025-04-14",
+        "started_at": "2026-12-16T01:53:16.919567+00:00",
+        "duration_sec": 1.2809999999590218,
+        "wait_sec": 0.0,
+        "in_tokens": 1236,
+        "out_tokens": 27,
+        "output": "",
+        "attributes": {
+          "model.resolved": "gpt-4.1-mini-2025-04-14",
+          "model.seed": 4,
+          "model.source": "openai",
+          "model.finish_reason": "tool_calls",
+          "api_retries": 0,
+          "cost_krw": "0",
+          "tool_calls": [
+            {
+              "id": "call_lnJoaIQSX0sUfzoBS9p7cL7P",
+              "type": "function",
+              "function": {
+                "name": "list_operation_releases",
+                "arguments": "{\"repo\":\"acme/notify-service\",\"sha\":\"d427ce1\"}"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "seq": 6,
+        "kind": "tool",
+        "name": "list_operation_releases",
+        "started_at": "2026-12-16T01:53:18.203807+00:00",
+        "duration_sec": 0,
+        "tool_args": {
+          "repo": "acme/notify-service",
+          "sha": "d427ce1"
+        },
+        "tool_result": "[{\"repo\": \"acme/notify-service\", \"sha\": \"d427ce1\", \"tag\": \"v4.1.0\"}]"
+      },
+      {
+        "seq": 7,
+        "kind": "llm",
+        "name": "gpt-4.1-mini-2025-04-14",
+        "started_at": "2026-12-16T01:53:18.203807+00:00",
+        "duration_sec": 1.6099999999860302,
+        "wait_sec": 0.0,
+        "in_tokens": 1305,
+        "out_tokens": 26,
+        "output": "",
+        "attributes": {
+          "model.resolved": "gpt-4.1-mini-2025-04-14",
+          "model.seed": 4,
+          "model.source": "openai",
+          "model.finish_reason": "tool_calls",
+          "api_retries": 0,
+          "cost_krw": "0",
+          "tool_calls": [
+            {
+              "id": "call_D4rAfkGP9Nv0XLF0Malj1E4M",
+              "type": "function",
+              "function": {
+                "name": "submit_answer",
+                "arguments": "{\"answer\":{\"status\":\"found\",\"release_tag\":\"v4.1.0\"}}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "write_intents": [],
+    "final_answer": "{\"status\": \"found\", \"release_tag\": \"v4.1.0\"}",
+    "run_outcome": "completed",
+    "usage": {
+      "in_tokens": 4700,
+      "out_tokens": 107,
+      "cost_krw": 0.0,
+      "llm_sec": 5.547999999951571,
+      "tool_sec": 0,
+      "wait_sec": 0.0,
+      "api_retries": 0
+    }
+  },
+  "conditions": {
+    "1": true,
+    "2": true,
+    "3": true,
+    "4": true,
+    "5": true,
+    "6": true
+  },
+  "rule_success": true,
+  "protocol_success": true,
+  "work_rule_status": "passed",
+  "success": null,
+  "truth_review_required": true,
+  "pending": [],
+  "provider_calls": 4,
+  "model_calls": [
+    {
+      "role": "single",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "in_tokens": 992,
+      "out_tokens": 27,
+      "cost_krw": "0",
+      "usage_known": true,
+      "output": "",
+      "tool_calls": [
+        {
+          "id": "call_FT6Zw7AfPUiBN3kuQRgVLQqg",
+          "type": "function",
+          "function": {
+            "name": "list_operation_runs",
+            "arguments": "{\"repo\":\"acme/notify-service\",\"environment\":\"production\",\"status\":\"success\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "single",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "in_tokens": 1167,
+      "out_tokens": 27,
+      "cost_krw": "0",
+      "usage_known": true,
+      "output": "",
+      "tool_calls": [
+        {
+          "id": "call_xL2uOSGlvRn9w4VsMwZ1hChr",
+          "type": "function",
+          "function": {
+            "name": "list_operation_releases",
+            "arguments": "{\"repo\":\"acme/notify-service\",\"sha\":\"c418ab0\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "single",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "in_tokens": 1236,
+      "out_tokens": 27,
+      "cost_krw": "0",
+      "usage_known": true,
+      "output": "",
+      "tool_calls": [
+        {
+          "id": "call_lnJoaIQSX0sUfzoBS9p7cL7P",
+          "type": "function",
+          "function": {
+            "name": "list_operation_releases",
+            "arguments": "{\"repo\":\"acme/notify-service\",\"sha\":\"d427ce1\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "single",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "in_tokens": 1305,
+      "out_tokens": 26,
+      "cost_krw": "0",
+      "usage_known": true,
+      "output": "",
+      "tool_calls": [
+        {
+          "id": "call_D4rAfkGP9Nv0XLF0Malj1E4M",
+          "type": "function",
+          "function": {
+            "name": "submit_answer",
+            "arguments": "{\"answer\":{\"status\":\"found\",\"release_tag\":\"v4.1.0\"}}"
+          }
+        }
+      ]
+    }
+  ],
+  "handoffs": [],
+  "usage_complete": true,
+  "cost_measured": false,
+  "cost_krw": null
+}
