@@ -1,5 +1,12 @@
 # 작업 인계 기록
 
+## 2026-12-16 · Claude · taemin (dev 병합·taemin push)
+- `origin/dev`(`2eba8c6`, ④ 명세 파일 업로드·러너 서명·외부 API 진단)를 `taemin` 에 합치고(`5c557a4`, 충돌 없음) `origin/taemin` 에 push 했다. `dev`·`main` 에는 올리지 않음.
+- 확인: 백엔드 3,306 통과·1 실패(Docker 시험 파일 2개와 `test_server_to_grading` 제외), Ruff 0건, 화면 타입 검사 통과, Playwright 14 통과·2 실패.
+- 실패는 이번 병합 전부터 있던 것이라 ④ 파일을 고치지 않았다. (1) `test_intake_file_integration.py::test_example_file_register_candidate_and_draft`: 공유 DB 에 `test_handoff_e2e.py` 가 남긴 작업을 집음. 단독 통과, `dev` 단독에서도 두 파일을 이어 돌리면 실패. (2) `live-result.spec.ts` desktop·mobile: 병합 전 `8494c0f` 에서도 실패.
+- ④ Draft PR #11 은 받지 않음. ④가 `taemin` 을 합쳐 `engine/runner_queue.py` 로 바꾼 뒤 검토.
+- 남은 일: push 직후 ②가 `dev` 에 2,023개 파일을 올림(`51d1d34`). `engine/loop.py`·`common/confirmation.py`·`common/checks.py`·`grading/eng_*`·계약 3개가 바뀌어 ① 검토 전에는 합치지 않음. `contracts/CHANGELOG.md` 충돌 있음.
+
 ## 2026-12-16 · Claude · taemin (최초 실패 위치 기준 새 문항 측정: 목표 미달)
 - 아래 기준(`stuck_seq`)을 고정하고, 기준을 만들 때 쓰지 않은 dev 12유형의 `-002` 로 쟀다. 문항·제외 조건·기대 위치·예산은 실행 전에 스크립트에 적었다. `gpt-5.4-mini` 기준형, 1회씩, 26시행 1,000.6원. `DEPLOY_RECOVERY-002` 결함 2시행은 예산 상한으로 안 돌림.
 - 정상 대조 통과 8/12. 결함 14시행 중 8건이 실패로 바뀜(도구 제거 7/7, 설명 흐리기 1/7). **위치 일치 2/8(25%, 95% 구간 3~65%)로 목표 80% 미달.** 옛 기준은 같은 8건에서 0/8.
