@@ -55,3 +55,6 @@ backend/src/.ua/
 
 # Serena MCP 설정 (로컬 전용)
 .serena/
+
+# Windows archive junctions: original version paths remain the source of truth.
+/packs/it_ops/archive/v0.4-rebuild-dev[1-7]/

@@ -203,6 +203,13 @@ def run_agent(
                         args = {}
                     error = "agent_invalid_tool_call"
                     result = json.dumps({"error": error}, ensure_ascii=False)
+                if error == "agent_invalid_tool_call" and runtime.get("clarify_invalid_calls"):
+                    feedback = {"error": error, "message": "공개 도구 이름과 입력 스키마의 필드·자료형·허용값을 확인하세요. 이름이나 값을 임의 보정하지 않았습니다."}
+                    if definition is None:
+                        feedback["available_tools"] = sorted(definitions)
+                    else:
+                        feedback["input_schema"] = definition["parameters"]
+                    result = json.dumps(feedback, ensure_ascii=False)
                 storage_text(args)
                 key = canonical_json([call.name, args]) if error is None else None  # 잘못된 인자는 직렬화하지 않음
                 if key is not None and failed[key] >= MAX_SAME_FAILURES:

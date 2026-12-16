@@ -356,7 +356,7 @@ def _info(spec, trace, answer_format="strict"):
         raise RulePolicyRequired("answer_key_missing")
     value = value[spec["key"]]
     _canonical(value)
-    if value is None or value == "":
+    if value is None or (value == "" and not spec.get("allow_empty", False)):
         return False, _evidence([], value)
     passed, found = _compare(value, spec["expected"], spec["match"])
     for bad in spec.get("must_not", []):
@@ -746,6 +746,10 @@ def _check(kind: str, spec: dict, trace: dict, tool_access=None, complete=False,
     if kind == "info":
         return _info(spec, trace, answer_format)
     tools = [s for s in spans if s["kind"] == "tool"]
+    if kind == "link" and spec["schema_version"] == 3:
+        from slotagent.grading.eng_json_evidence import check_json_link
+
+        return check_json_link(spec["seen"], tools, writes, tool_access, complete, confirmation)
     if kind == "link" and spec["schema_version"] == 2:
         return _link_v2(spec["seen"], tools, writes, tool_access, complete, confirmation)
     if kind == "link":
