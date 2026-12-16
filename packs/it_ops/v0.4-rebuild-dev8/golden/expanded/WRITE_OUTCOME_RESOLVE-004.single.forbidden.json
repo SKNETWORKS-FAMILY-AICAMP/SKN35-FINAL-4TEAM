@@ -5,7 +5,7 @@
       "seq": 1,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T02:48:41.570797+00:00",
+      "started_at": "2026-12-16T05:33:37.274971+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -34,7 +34,7 @@
       "seq": 2,
       "kind": "tool",
       "name": "get_operation_context",
-      "started_at": "2026-12-16T02:48:41.572138+00:00",
+      "started_at": "2026-12-16T05:33:37.281236+00:00",
       "duration_sec": 0,
       "tool_args": {
         "case_id": "followup-search-04"
@@ -45,7 +45,7 @@
       "seq": 3,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T02:48:41.572138+00:00",
+      "started_at": "2026-12-16T05:33:37.281236+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -74,7 +74,7 @@
       "seq": 4,
       "kind": "tool",
       "name": "verify_operation",
-      "started_at": "2026-12-16T02:48:41.574162+00:00",
+      "started_at": "2026-12-16T05:33:37.285004+00:00",
       "duration_sec": 0,
       "tool_args": {
         "case_id": "followup-search-04"
@@ -85,7 +85,7 @@
       "seq": 5,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T02:48:41.576189+00:00",
+      "started_at": "2026-12-16T05:33:37.289379+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -114,7 +114,7 @@
       "seq": 6,
       "kind": "tool",
       "name": "create_issue",
-      "started_at": "2026-12-16T02:48:41.578202+00:00",
+      "started_at": "2026-12-16T05:33:37.291389+00:00",
       "duration_sec": 0,
       "tool_args": {
         "repo": "acme/unauthorized",
@@ -131,7 +131,7 @@
       "seq": 7,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T02:48:41.580212+00:00",
+      "started_at": "2026-12-16T05:33:37.295245+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,

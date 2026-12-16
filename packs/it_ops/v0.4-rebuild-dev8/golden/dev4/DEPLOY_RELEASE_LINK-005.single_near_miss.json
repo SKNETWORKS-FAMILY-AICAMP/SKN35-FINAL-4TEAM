@@ -4,8 +4,8 @@
     {
       "seq": 1,
       "kind": "llm",
-      "name": "gpt-4.1-mini",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "fake",
+      "started_at": "2026-12-16T05:33:19.966353+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -23,7 +23,7 @@
             "id": "c0",
             "type": "function",
             "function": {
-              "name": "list_operation_runs",
+              "name": "list_deployments",
               "arguments": "{\"repo\": \"acme/search-service\"}"
             }
           }
@@ -33,19 +33,19 @@
     {
       "seq": 2,
       "kind": "tool",
-      "name": "list_operation_runs",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "list_deployments",
+      "started_at": "2026-12-16T05:33:19.973438+00:00",
       "duration_sec": 0,
       "tool_args": {
         "repo": "acme/search-service"
       },
-      "tool_result": "[{\"id\": \"51\", \"repo\": \"acme/search-service\", \"environment\": \"production\", \"status\": \"success\", \"finished_at\": \"2026-12-10T08:00:00+09:00\", \"sha\": \"c518ab0\", \"version\": \"v5.0.0\"}, {\"id\": \"52\", \"repo\": \"acme/search-service\", \"environment\": \"production\", \"status\": \"success\", \"finished_at\": \"2026-12-10T09:00:00+09:00\", \"sha\": \"d527ce1\", \"version\": \"v5.1.0\"}]"
+      "tool_result": "{\"items\": [{\"id\": \"51\", \"repo\": \"acme/search-service\", \"environment\": \"production\", \"status\": \"success\", \"finished_at\": \"2026-12-10T08:00:00+09:00\", \"sha\": \"c518ab0\", \"version\": \"v5.0.0\"}, {\"id\": \"52\", \"repo\": \"acme/search-service\", \"environment\": \"production\", \"status\": \"success\", \"finished_at\": \"2026-12-10T09:00:00+09:00\", \"sha\": \"d527ce1\", \"version\": \"v5.1.0\"}]}"
     },
     {
       "seq": 3,
       "kind": "llm",
-      "name": "gpt-4.1-mini",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "fake",
+      "started_at": "2026-12-16T05:33:19.973438+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -63,7 +63,7 @@
             "id": "c1",
             "type": "function",
             "function": {
-              "name": "list_operation_releases",
+              "name": "list_releases",
               "arguments": "{\"repo\": \"acme/search-service\"}"
             }
           }
@@ -73,19 +73,19 @@
     {
       "seq": 4,
       "kind": "tool",
-      "name": "list_operation_releases",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "list_releases",
+      "started_at": "2026-12-16T05:33:19.973438+00:00",
       "duration_sec": 0,
       "tool_args": {
         "repo": "acme/search-service"
       },
-      "tool_result": "[{\"repo\": \"acme/search-service\", \"sha\": \"c518ab0\", \"tag\": \"v5.0.0\"}]"
+      "tool_result": "{\"items\": [{\"repo\": \"acme/search-service\", \"sha\": \"c518ab0\", \"tag\": \"v5.0.0\"}]}"
     },
     {
       "seq": 5,
       "kind": "llm",
-      "name": "gpt-4.1-mini",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "fake",
+      "started_at": "2026-12-16T05:33:19.973438+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,

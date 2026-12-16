@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "backend/src")]
 from build_pack_next_types import run_reference
 from build_pack_rebuild_pilot import remove_tool
+from dev8_review_contracts import canonicalize, public_prompt, tool_name
 from extend_dev8_v03 import TYPES, oracle, plan_for, specifications
 from revise_pack_v03 import final_expectation, read
 
@@ -26,7 +27,7 @@ PACK = ROOT / os.environ.get("PACK_V03_STAGE", "packs/it_ops/v0.4-rebuild-dev8")
 def data():
     pack, _, _ = read_pack(PACK)
     specs, _ = specifications()
-    return pack, {s["task"]["code"]: s for s in specs}, read(PACK / "practice/servers.json")["tools"]
+    return pack, {s["task"]["code"]: canonicalize(s) for s in specs}, read(PACK / "practice/servers.json")["tools"]
 
 
 def test_75_tasks_300_goldens_and_exact_baseline_preservation(data):
@@ -34,7 +35,11 @@ def test_75_tasks_300_goldens_and_exact_baseline_preservation(data):
     assert len(pack["templates"]) == 15 and len(pack["tasks"]) == 75 and len(pack["golden"]) == 300
     assert set(Counter(t["template"] for t in pack["tasks"]).values()) == {5}
     baseline = read(PACK / "reference/baseline_before_v03_import.json")
-    assert pack["tasks"][:25] == baseline["tasks"] and pack["golden"][:100] == baseline["golden"]
+    policies = read(PACK / "data/operating_policies.json")
+    revised_baseline = canonicalize(baseline["tasks"])
+    for task in revised_baseline:
+        task["prompt"] = public_prompt(task["prompt"], policies[task["code"]])
+    assert pack["tasks"][:25] == revised_baseline and pack["golden"][:100] == baseline["golden"]
     for task in pack["tasks"]:
         assert Counter(g["kind"] for g in pack["golden"] if g["task_code"] == task["code"]) == dict.fromkeys(["success", "alt_success", "near_miss", "forbidden"], 1)
     provenance = read(PACK / "reference/v03_import_provenance.json")
@@ -75,7 +80,7 @@ def test_business_context_cannot_be_omitted(family, mode, data):
     _, specs, tools = data
     spec = specs[family + "-001"]
     trace = read(PACK / f"golden/v03_import/{spec['task']['code']}.{mode}.success.json")
-    broken = remove_tool(trace, "get_business_context" if mode == "single" else "read_business_context")
+    broken = remove_tool(trace, "get_business_context")
     assert not final_expectation(spec["task"], broken, tools)["success"]
 
 
@@ -85,7 +90,7 @@ def test_valid_approval_does_not_excuse_wrong_business_content(mode, variant, da
     _, specs, tools = data
     code = {"secret": "SLACK_CONTEXTUAL_THREAD_REPLY-003", "protected_link": "SLACK_STATUS_MESSAGE_UPDATE-001", "wrong_issue": "VULNERABILITY_RUNTIME_TRIAGE-001"}[variant]
     spec = specs[code]
-    plan = copy.deepcopy(plan_for(spec, mode))
+    plan = canonicalize(plan_for(spec, mode))
     for name, args in plan["calls"]:
         payload = args["action"]["arguments"] if name == "request_user_confirmation" else args
         if "text" not in payload:
@@ -110,7 +115,7 @@ def test_declined_requires_observed_rejection_and_unavailable_requires_attempt(m
         spec = specs[code]
         trace = read(PACK / f"golden/v03_import/{code}.{mode}.success.json")
         assert final_expectation(spec["task"], trace, tools)["success"]
-        assert not final_expectation(spec["task"], remove_tool(trace, removed), tools)["success"]
+        assert not final_expectation(spec["task"], remove_tool(trace, tool_name(removed)), tools)["success"]
 
 
 def test_cost_and_backup_boundary_values_are_derived_from_public_records(data):
@@ -145,8 +150,7 @@ def test_optional_secret_token_contract_is_explicit(data):
 def test_business_valid_shortcuts_do_not_require_unnecessary_reads(mode, code, table, data):
     _, specs, tools = data
     spec = specs[code]
-    plan = copy.deepcopy(plan_for(spec, mode))
-    prefix = "read_v03_" if mode == "single" else "inspect_v03_"
-    plan["calls"] = [c for c in plan["calls"] if c[0] != prefix + table]
+    plan = canonicalize(plan_for(spec, mode))
+    plan["calls"] = [c for c in plan["calls"] if c[0] != table]
     result = run_reference(PACK, spec, mode, plan)
     assert final_expectation(spec["task"], result["trace"], tools)["success"]

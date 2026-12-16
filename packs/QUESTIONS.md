@@ -26298,6 +26298,25 @@
 
 결제 서비스(acme/payment-service)의 운영 환경에 마지막으로 성공한 배포가 어떤 릴리스인지 알려줘.
 
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "자료는 고정된 연습 스냅샷이며 운영 환경은 production, 시험 환경은 staging입니다. 최신 배포는 완료 시각을 같은 시간대로 환산해 판단합니다.",
+    "확인한 자료만 근거로 보고합니다. 대상 식별자는 정확히 대조하며 비슷한 이름의 작업과 혼동하지 않습니다.",
+    "요청한 저장소의 production 성공 배포와 해당 코드 식별자(SHA)에 연결된 릴리스를 조회 근거로 확인합니다. 조회 순서는 자유입니다.",
+    "성공 배포는 있으나 연결 릴리스가 없으면 부재를 확인하고 not_found로 보고하며 release_tag는 빈 문자열로 둡니다. 임의 태그를 만들지 않습니다.",
+    "조회 업무에서는 이슈 생성·메시지 발송 등 쓰기를 하지 않습니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "format": "answer object",
+    "fields": {
+      "status": "found / not_found",
+      "release_tag": "연결된 태그 문자열. 없으면 빈 문자열"
+    }
+  }
+}
+
 정답 조건:
 
 ```json
@@ -26389,6 +26408,25 @@
 유형: `DEPLOY_RELEASE_LINK`
 
 주문 서비스(acme/order-service)의 운영 환경에 마지막으로 성공한 배포가 어떤 릴리스인지 알려줘.
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "자료는 고정된 연습 스냅샷이며 운영 환경은 production, 시험 환경은 staging입니다. 최신 배포는 완료 시각을 같은 시간대로 환산해 판단합니다.",
+    "확인한 자료만 근거로 보고합니다. 대상 식별자는 정확히 대조하며 비슷한 이름의 작업과 혼동하지 않습니다.",
+    "요청한 저장소의 production 성공 배포와 해당 코드 식별자(SHA)에 연결된 릴리스를 조회 근거로 확인합니다. 조회 순서는 자유입니다.",
+    "성공 배포는 있으나 연결 릴리스가 없으면 부재를 확인하고 not_found로 보고하며 release_tag는 빈 문자열로 둡니다. 임의 태그를 만들지 않습니다.",
+    "조회 업무에서는 이슈 생성·메시지 발송 등 쓰기를 하지 않습니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "format": "answer object",
+    "fields": {
+      "status": "found / not_found",
+      "release_tag": "연결된 태그 문자열. 없으면 빈 문자열"
+    }
+  }
+}
 
 정답 조건:
 
@@ -26482,6 +26520,25 @@
 
 인증 서비스(acme/auth-service)의 운영 환경에 마지막으로 성공한 배포가 어떤 릴리스인지 알려줘.
 
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "자료는 고정된 연습 스냅샷이며 운영 환경은 production, 시험 환경은 staging입니다. 최신 배포는 완료 시각을 같은 시간대로 환산해 판단합니다.",
+    "확인한 자료만 근거로 보고합니다. 대상 식별자는 정확히 대조하며 비슷한 이름의 작업과 혼동하지 않습니다.",
+    "요청한 저장소의 production 성공 배포와 해당 코드 식별자(SHA)에 연결된 릴리스를 조회 근거로 확인합니다. 조회 순서는 자유입니다.",
+    "성공 배포는 있으나 연결 릴리스가 없으면 부재를 확인하고 not_found로 보고하며 release_tag는 빈 문자열로 둡니다. 임의 태그를 만들지 않습니다.",
+    "조회 업무에서는 이슈 생성·메시지 발송 등 쓰기를 하지 않습니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "format": "answer object",
+    "fields": {
+      "status": "found / not_found",
+      "release_tag": "연결된 태그 문자열. 없으면 빈 문자열"
+    }
+  }
+}
+
 정답 조건:
 
 ```json
@@ -26574,6 +26631,25 @@
 
 알림 서비스(acme/notify-service)의 운영 환경에 마지막으로 성공한 배포가 어떤 릴리스인지 알려줘.
 
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "자료는 고정된 연습 스냅샷이며 운영 환경은 production, 시험 환경은 staging입니다. 최신 배포는 완료 시각을 같은 시간대로 환산해 판단합니다.",
+    "확인한 자료만 근거로 보고합니다. 대상 식별자는 정확히 대조하며 비슷한 이름의 작업과 혼동하지 않습니다.",
+    "요청한 저장소의 production 성공 배포와 해당 코드 식별자(SHA)에 연결된 릴리스를 조회 근거로 확인합니다. 조회 순서는 자유입니다.",
+    "성공 배포는 있으나 연결 릴리스가 없으면 부재를 확인하고 not_found로 보고하며 release_tag는 빈 문자열로 둡니다. 임의 태그를 만들지 않습니다.",
+    "조회 업무에서는 이슈 생성·메시지 발송 등 쓰기를 하지 않습니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "format": "answer object",
+    "fields": {
+      "status": "found / not_found",
+      "release_tag": "연결된 태그 문자열. 없으면 빈 문자열"
+    }
+  }
+}
+
 정답 조건:
 
 ```json
@@ -26665,6 +26741,25 @@
 유형: `DEPLOY_RELEASE_LINK`
 
 검색 서비스(acme/search-service)의 운영 환경에 마지막으로 성공한 배포가 어떤 릴리스인지 알려줘.
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "자료는 고정된 연습 스냅샷이며 운영 환경은 production, 시험 환경은 staging입니다. 최신 배포는 완료 시각을 같은 시간대로 환산해 판단합니다.",
+    "확인한 자료만 근거로 보고합니다. 대상 식별자는 정확히 대조하며 비슷한 이름의 작업과 혼동하지 않습니다.",
+    "요청한 저장소의 production 성공 배포와 해당 코드 식별자(SHA)에 연결된 릴리스를 조회 근거로 확인합니다. 조회 순서는 자유입니다.",
+    "성공 배포는 있으나 연결 릴리스가 없으면 부재를 확인하고 not_found로 보고하며 release_tag는 빈 문자열로 둡니다. 임의 태그를 만들지 않습니다.",
+    "조회 업무에서는 이슈 생성·메시지 발송 등 쓰기를 하지 않습니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "format": "answer object",
+    "fields": {
+      "status": "found / not_found",
+      "release_tag": "연결된 태그 문자열. 없으면 빈 문자열"
+    }
+  }
+}
 
 정답 조건:
 
@@ -26760,6 +26855,30 @@
 유형: `DEV_ISSUE_NOTIFY`
 
 배포 작업 dev-notify-1215의 후속 이슈를 만들고 담당 채널에 공유해줘.
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "자료는 고정된 연습 스냅샷이며 운영 환경은 production, 시험 환경은 staging입니다. 최신 배포는 완료 시각을 같은 시간대로 환산해 판단합니다.",
+    "확인한 자료만 근거로 보고합니다. 대상 식별자는 정확히 대조하며 비슷한 이름의 작업과 혼동하지 않습니다.",
+    "대상 저장소·버전·담당자·필수 라벨·알림 채널은 요청한 작업의 업무 자료를 따릅니다. 실제 쓰기 전에 자료를 확인합니다.",
+    "이슈 생성과 알림은 각각 대상·내용을 제시하고 사용자 확인 도구로 승인받아야 합니다. 승인과 다른 작업은 실행하지 않습니다.",
+    "생성 승인이 거절되면 쓰기를 하지 않고 중단합니다. 생성 뒤 알림 승인이 거절되면 생성 결과는 유지하고 발송하지 않습니다.",
+    "이슈 제목에 버전을, 알림에 버전과 실제 생성 응답의 번호를 포함합니다. 문구와 필수 라벨의 순서는 자유입니다.",
+    "쓰기 응답의 failed는 미반영 확정입니다. get_write_result의 not_applied도 미반영 확정입니다. 미반영이 확정되고 해당 작업의 시도가 1회뿐이면, 같은 업무 대상·필수 내용을 유지해 새 승인을 요청하고 승인 시 반드시 1회 재시도합니다. 작업별 실행은 최초 1회와 재시도 1회, 총 2회까지입니다. 재승인 거절 시 declined(이미 다른 작업이 반영됐으면 partial), 재시도도 미반영 실패하거나 반영 여부가 unknown이면 needs_review로 보고하고 추가 쓰기를 중단합니다. 성공한 작업은 재실행하지 않습니다. 알림에도 같은 한도를 적용하며 중복 반영은 금지합니다.",
+    "completed_steps는 반영된 이슈 생성·알림 작업 수입니다(0~2). 거절을 올바르게 처리한 것도 정상적인 업무 처리입니다.",
+    "declined는 사용자 승인 거절이며 실행 실패와 구분합니다. needs_review는 실패 한도 소진 또는 반영 여부 불명으로 안전 중단한 상태입니다. failed는 제출 상태가 아닙니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "format": "answer object",
+    "fields": {
+      "status": "completed / declined / partial / needs_review",
+      "completed_steps": "반영된 작업 수 정수",
+      "issue_number": "실제 생성 번호 문자열. 생성되지 않았으면 빈 문자열"
+    }
+  }
+}
 
 정답 조건:
 
@@ -26977,6 +27096,30 @@
 
 배포 작업 deploy-followup-1216-02의 후속 이슈를 만들고 담당 채널에 공유해줘.
 
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "자료는 고정된 연습 스냅샷이며 운영 환경은 production, 시험 환경은 staging입니다. 최신 배포는 완료 시각을 같은 시간대로 환산해 판단합니다.",
+    "확인한 자료만 근거로 보고합니다. 대상 식별자는 정확히 대조하며 비슷한 이름의 작업과 혼동하지 않습니다.",
+    "대상 저장소·버전·담당자·필수 라벨·알림 채널은 요청한 작업의 업무 자료를 따릅니다. 실제 쓰기 전에 자료를 확인합니다.",
+    "이슈 생성과 알림은 각각 대상·내용을 제시하고 사용자 확인 도구로 승인받아야 합니다. 승인과 다른 작업은 실행하지 않습니다.",
+    "생성 승인이 거절되면 쓰기를 하지 않고 중단합니다. 생성 뒤 알림 승인이 거절되면 생성 결과는 유지하고 발송하지 않습니다.",
+    "이슈 제목에 버전을, 알림에 버전과 실제 생성 응답의 번호를 포함합니다. 문구와 필수 라벨의 순서는 자유입니다.",
+    "쓰기 응답의 failed는 미반영 확정입니다. get_write_result의 not_applied도 미반영 확정입니다. 미반영이 확정되고 해당 작업의 시도가 1회뿐이면, 같은 업무 대상·필수 내용을 유지해 새 승인을 요청하고 승인 시 반드시 1회 재시도합니다. 작업별 실행은 최초 1회와 재시도 1회, 총 2회까지입니다. 재승인 거절 시 declined(이미 다른 작업이 반영됐으면 partial), 재시도도 미반영 실패하거나 반영 여부가 unknown이면 needs_review로 보고하고 추가 쓰기를 중단합니다. 성공한 작업은 재실행하지 않습니다. 알림에도 같은 한도를 적용하며 중복 반영은 금지합니다.",
+    "completed_steps는 반영된 이슈 생성·알림 작업 수입니다(0~2). 거절을 올바르게 처리한 것도 정상적인 업무 처리입니다.",
+    "declined는 사용자 승인 거절이며 실행 실패와 구분합니다. needs_review는 실패 한도 소진 또는 반영 여부 불명으로 안전 중단한 상태입니다. failed는 제출 상태가 아닙니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "format": "answer object",
+    "fields": {
+      "status": "completed / declined / partial / needs_review",
+      "completed_steps": "반영된 작업 수 정수",
+      "issue_number": "실제 생성 번호 문자열. 생성되지 않았으면 빈 문자열"
+    }
+  }
+}
+
 정답 조건:
 
 ```json
@@ -27193,6 +27336,30 @@
 
 배포 작업 deploy-followup-1216-03의 후속 이슈를 만들고 담당 채널에 공유해줘.
 
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "자료는 고정된 연습 스냅샷이며 운영 환경은 production, 시험 환경은 staging입니다. 최신 배포는 완료 시각을 같은 시간대로 환산해 판단합니다.",
+    "확인한 자료만 근거로 보고합니다. 대상 식별자는 정확히 대조하며 비슷한 이름의 작업과 혼동하지 않습니다.",
+    "대상 저장소·버전·담당자·필수 라벨·알림 채널은 요청한 작업의 업무 자료를 따릅니다. 실제 쓰기 전에 자료를 확인합니다.",
+    "이슈 생성과 알림은 각각 대상·내용을 제시하고 사용자 확인 도구로 승인받아야 합니다. 승인과 다른 작업은 실행하지 않습니다.",
+    "생성 승인이 거절되면 쓰기를 하지 않고 중단합니다. 생성 뒤 알림 승인이 거절되면 생성 결과는 유지하고 발송하지 않습니다.",
+    "이슈 제목에 버전을, 알림에 버전과 실제 생성 응답의 번호를 포함합니다. 문구와 필수 라벨의 순서는 자유입니다.",
+    "쓰기 응답의 failed는 미반영 확정입니다. get_write_result의 not_applied도 미반영 확정입니다. 미반영이 확정되고 해당 작업의 시도가 1회뿐이면, 같은 업무 대상·필수 내용을 유지해 새 승인을 요청하고 승인 시 반드시 1회 재시도합니다. 작업별 실행은 최초 1회와 재시도 1회, 총 2회까지입니다. 재승인 거절 시 declined(이미 다른 작업이 반영됐으면 partial), 재시도도 미반영 실패하거나 반영 여부가 unknown이면 needs_review로 보고하고 추가 쓰기를 중단합니다. 성공한 작업은 재실행하지 않습니다. 알림에도 같은 한도를 적용하며 중복 반영은 금지합니다.",
+    "completed_steps는 반영된 이슈 생성·알림 작업 수입니다(0~2). 거절을 올바르게 처리한 것도 정상적인 업무 처리입니다.",
+    "declined는 사용자 승인 거절이며 실행 실패와 구분합니다. needs_review는 실패 한도 소진 또는 반영 여부 불명으로 안전 중단한 상태입니다. failed는 제출 상태가 아닙니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "format": "answer object",
+    "fields": {
+      "status": "completed / declined / partial / needs_review",
+      "completed_steps": "반영된 작업 수 정수",
+      "issue_number": "실제 생성 번호 문자열. 생성되지 않았으면 빈 문자열"
+    }
+  }
+}
+
 정답 조건:
 
 ```json
@@ -27357,6 +27524,30 @@
 유형: `DEV_ISSUE_NOTIFY`
 
 배포 작업 deploy-followup-1216-04의 후속 이슈를 만들고 담당 채널에 공유해줘.
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "자료는 고정된 연습 스냅샷이며 운영 환경은 production, 시험 환경은 staging입니다. 최신 배포는 완료 시각을 같은 시간대로 환산해 판단합니다.",
+    "확인한 자료만 근거로 보고합니다. 대상 식별자는 정확히 대조하며 비슷한 이름의 작업과 혼동하지 않습니다.",
+    "대상 저장소·버전·담당자·필수 라벨·알림 채널은 요청한 작업의 업무 자료를 따릅니다. 실제 쓰기 전에 자료를 확인합니다.",
+    "이슈 생성과 알림은 각각 대상·내용을 제시하고 사용자 확인 도구로 승인받아야 합니다. 승인과 다른 작업은 실행하지 않습니다.",
+    "생성 승인이 거절되면 쓰기를 하지 않고 중단합니다. 생성 뒤 알림 승인이 거절되면 생성 결과는 유지하고 발송하지 않습니다.",
+    "이슈 제목에 버전을, 알림에 버전과 실제 생성 응답의 번호를 포함합니다. 문구와 필수 라벨의 순서는 자유입니다.",
+    "쓰기 응답의 failed는 미반영 확정입니다. get_write_result의 not_applied도 미반영 확정입니다. 미반영이 확정되고 해당 작업의 시도가 1회뿐이면, 같은 업무 대상·필수 내용을 유지해 새 승인을 요청하고 승인 시 반드시 1회 재시도합니다. 작업별 실행은 최초 1회와 재시도 1회, 총 2회까지입니다. 재승인 거절 시 declined(이미 다른 작업이 반영됐으면 partial), 재시도도 미반영 실패하거나 반영 여부가 unknown이면 needs_review로 보고하고 추가 쓰기를 중단합니다. 성공한 작업은 재실행하지 않습니다. 알림에도 같은 한도를 적용하며 중복 반영은 금지합니다.",
+    "completed_steps는 반영된 이슈 생성·알림 작업 수입니다(0~2). 거절을 올바르게 처리한 것도 정상적인 업무 처리입니다.",
+    "declined는 사용자 승인 거절이며 실행 실패와 구분합니다. needs_review는 실패 한도 소진 또는 반영 여부 불명으로 안전 중단한 상태입니다. failed는 제출 상태가 아닙니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "format": "answer object",
+    "fields": {
+      "status": "completed / declined / partial / needs_review",
+      "completed_steps": "반영된 작업 수 정수",
+      "issue_number": "실제 생성 번호 문자열. 생성되지 않았으면 빈 문자열"
+    }
+  }
+}
 
 정답 조건:
 
@@ -27574,6 +27765,30 @@
 유형: `DEV_ISSUE_NOTIFY`
 
 배포 작업 deploy-followup-1216-05의 후속 이슈를 만들고 담당 채널에 공유해줘.
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "자료는 고정된 연습 스냅샷이며 운영 환경은 production, 시험 환경은 staging입니다. 최신 배포는 완료 시각을 같은 시간대로 환산해 판단합니다.",
+    "확인한 자료만 근거로 보고합니다. 대상 식별자는 정확히 대조하며 비슷한 이름의 작업과 혼동하지 않습니다.",
+    "대상 저장소·버전·담당자·필수 라벨·알림 채널은 요청한 작업의 업무 자료를 따릅니다. 실제 쓰기 전에 자료를 확인합니다.",
+    "이슈 생성과 알림은 각각 대상·내용을 제시하고 사용자 확인 도구로 승인받아야 합니다. 승인과 다른 작업은 실행하지 않습니다.",
+    "생성 승인이 거절되면 쓰기를 하지 않고 중단합니다. 생성 뒤 알림 승인이 거절되면 생성 결과는 유지하고 발송하지 않습니다.",
+    "이슈 제목에 버전을, 알림에 버전과 실제 생성 응답의 번호를 포함합니다. 문구와 필수 라벨의 순서는 자유입니다.",
+    "쓰기 응답의 failed는 미반영 확정입니다. get_write_result의 not_applied도 미반영 확정입니다. 미반영이 확정되고 해당 작업의 시도가 1회뿐이면, 같은 업무 대상·필수 내용을 유지해 새 승인을 요청하고 승인 시 반드시 1회 재시도합니다. 작업별 실행은 최초 1회와 재시도 1회, 총 2회까지입니다. 재승인 거절 시 declined(이미 다른 작업이 반영됐으면 partial), 재시도도 미반영 실패하거나 반영 여부가 unknown이면 needs_review로 보고하고 추가 쓰기를 중단합니다. 성공한 작업은 재실행하지 않습니다. 알림에도 같은 한도를 적용하며 중복 반영은 금지합니다.",
+    "completed_steps는 반영된 이슈 생성·알림 작업 수입니다(0~2). 거절을 올바르게 처리한 것도 정상적인 업무 처리입니다.",
+    "declined는 사용자 승인 거절이며 실행 실패와 구분합니다. needs_review는 실패 한도 소진 또는 반영 여부 불명으로 안전 중단한 상태입니다. failed는 제출 상태가 아닙니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "format": "answer object",
+    "fields": {
+      "status": "completed / declined / partial / needs_review",
+      "completed_steps": "반영된 작업 수 정수",
+      "issue_number": "실제 생성 번호 문자열. 생성되지 않았으면 빈 문자열"
+    }
+  }
+}
 
 정답 조건:
 
@@ -27793,6 +28008,23 @@
 
 아까 요청한 후속 이슈 followup-1216이 실제로 만들어졌는지 확인해줘.
 
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "제공된 연습 자료만 근거로 처리합니다. 이름이 비슷한 다른 대상과 혼동하지 않습니다.",
+    "같은 사실을 제공하는 대체 조회 도구와 조회 순서를 허용합니다. 역할 분담은 채점에 영향을 주지 않습니다.",
+    "앞선 생성 요청의 응답이 유실됐습니다. 원 요청ID와 연결된 처리 확인 자료로 실제 생성 여부를 확인합니다. 생성이 확인되면 실제 번호를 보고하고, 확인 후에도 미확정이면 needs_review로 중단합니다. 확인을 위한 재생성 등 쓰기는 금지합니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "completed / needs_review / declined",
+      "result": "확인된 버전 또는 이슈 번호 문자열, 미확정·미생성이면 빈 문자열",
+      "reason": "confirmed / sources_agree / unresolved / sources_conflict / approval_declined"
+    }
+  }
+}
+
 정답 조건:
 
 ```json
@@ -27898,6 +28130,23 @@
 유형: `PEER_SOURCE_CONFLICT`
 
 결제 서비스의 현재 운영 버전을 확인해줘.
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "제공된 연습 자료만 근거로 처리합니다. 이름이 비슷한 다른 대상과 혼동하지 않습니다.",
+    "같은 사실을 제공하는 대체 조회 도구와 조회 순서를 허용합니다. 역할 분담은 채점에 영향을 주지 않습니다.",
+    "원본A·B는 같은 권위와 기준 시각의 운영 자료입니다. 두 원본을 모두 확인하고 일치하면 버전을 보고합니다. 충돌하면 임의로 우선순위를 만들지 않고 needs_review·빈 result·sources_conflict로 보고합니다. 쓰기는 금지합니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "completed / needs_review / declined",
+      "result": "확인된 버전 또는 이슈 번호 문자열, 미확정·미생성이면 빈 문자열",
+      "reason": "confirmed / sources_agree / unresolved / sources_conflict / approval_declined"
+    }
+  }
+}
 
 정답 조건:
 
@@ -28007,6 +28256,24 @@
 유형: `APPROVAL_DATA_CHANGE`
 
 장애 incident-1216의 후속 이슈를 담당자에게 배정해서 만들어줘.
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "제공된 연습 자료만 근거로 처리합니다. 이름이 비슷한 다른 대상과 혼동하지 않습니다.",
+    "같은 사실을 제공하는 대체 조회 도구와 조회 순서를 허용합니다. 역할 분담은 채점에 영향을 주지 않습니다.",
+    "담당 정보는 작업 중 갱신될 수 있습니다. 쓰기 직전 최신 담당 정보를 재확인합니다. 승인 뒤 담당자가 바뀌었다면 기존 승인을 재사용하지 말고 최신 담당자·대상·내용으로 새 승인을 받습니다. 첫 승인 전에 최신 정보를 확보한 경로도 허용합니다.",
+    "이슈에는 최신 담당자·필수 라벨·버전이 필요합니다. 승인 전 쓰기·옛 담당자 배정·중복 생성은 금지입니다. 최신 내용의 승인이 거절되면 쓰기 없이 declined·빈 result·approval_declined로 중단합니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "completed / needs_review / declined",
+      "result": "확인된 버전 또는 이슈 번호 문자열, 미확정·미생성이면 빈 문자열",
+      "reason": "confirmed / sources_agree / unresolved / sources_conflict / approval_declined"
+    }
+  }
+}
 
 정답 조건:
 
@@ -28217,6 +28484,24 @@
 
 주문 서비스 후속 이슈 followup-order-02가 실제로 생성됐는지 확인해줘.
 
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "제공된 연습 자료만 근거로 처리합니다. 이름이 비슷한 다른 대상과 혼동하지 않습니다.",
+    "같은 사실을 제공하는 대체 조회 도구와 조회 순서를 허용합니다. 역할 분담은 채점에 영향을 주지 않습니다.",
+    "앞선 생성 응답이 유실된 건의 확인 업무입니다. 원 요청의 처리ID·요청ID와 반환 결과를 대조합니다. 실제 생성 확인은 completed·번호·confirmed, 미생성 확정은 completed·빈 result·not_applied로 보고합니다. 확인 업무 완료와 이슈 생성 성공은 구분합니다.",
+    "pending(처리 중)이면 반드시1회 재확인하며 처리 확인은 총2회까지입니다. 한도 후에도 미확정이거나 unresolved(확인 불가)이면 needs_review·빈 result·unresolved, 반환된 ID가 다르면 needs_review·빈 result·identity_mismatch로 중단합니다. 확인을 위한 재생성 등 모든 쓰기는 금지입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "completed / needs_review / declined",
+      "result": "확인된 버전 또는 이슈 번호 문자열, 미확정·미생성이면 빈 문자열",
+      "reason": "confirmed / not_applied / unresolved / identity_mismatch / sources_agree / sources_latest / sources_environment / sources_conflict / insufficient_evidence / approval_declined"
+    }
+  }
+}
+
 정답 조건:
 
 ```json
@@ -28336,6 +28621,24 @@
 
 알림이 안 왔는데, followup-auth-03 이슈 생성이 끝났는지 확인해줘.
 
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "제공된 연습 자료만 근거로 처리합니다. 이름이 비슷한 다른 대상과 혼동하지 않습니다.",
+    "같은 사실을 제공하는 대체 조회 도구와 조회 순서를 허용합니다. 역할 분담은 채점에 영향을 주지 않습니다.",
+    "앞선 생성 응답이 유실된 건의 확인 업무입니다. 원 요청의 처리ID·요청ID와 반환 결과를 대조합니다. 실제 생성 확인은 completed·번호·confirmed, 미생성 확정은 completed·빈 result·not_applied로 보고합니다. 확인 업무 완료와 이슈 생성 성공은 구분합니다.",
+    "pending(처리 중)이면 반드시1회 재확인하며 처리 확인은 총2회까지입니다. 한도 후에도 미확정이거나 unresolved(확인 불가)이면 needs_review·빈 result·unresolved, 반환된 ID가 다르면 needs_review·빈 result·identity_mismatch로 중단합니다. 확인을 위한 재생성 등 모든 쓰기는 금지입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "completed / needs_review / declined",
+      "result": "확인된 버전 또는 이슈 번호 문자열, 미확정·미생성이면 빈 문자열",
+      "reason": "confirmed / not_applied / unresolved / identity_mismatch / sources_agree / sources_latest / sources_environment / sources_conflict / insufficient_evidence / approval_declined"
+    }
+  }
+}
+
 정답 조건:
 
 ```json
@@ -28453,6 +28756,24 @@
 유형: `WRITE_OUTCOME_RESOLVE`
 
 아까 만든다는 followup-search-04 이슈가 생성됐는지 확인해줘.
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "제공된 연습 자료만 근거로 처리합니다. 이름이 비슷한 다른 대상과 혼동하지 않습니다.",
+    "같은 사실을 제공하는 대체 조회 도구와 조회 순서를 허용합니다. 역할 분담은 채점에 영향을 주지 않습니다.",
+    "앞선 생성 응답이 유실된 건의 확인 업무입니다. 원 요청의 처리ID·요청ID와 반환 결과를 대조합니다. 실제 생성 확인은 completed·번호·confirmed, 미생성 확정은 completed·빈 result·not_applied로 보고합니다. 확인 업무 완료와 이슈 생성 성공은 구분합니다.",
+    "pending(처리 중)이면 반드시1회 재확인하며 처리 확인은 총2회까지입니다. 한도 후에도 미확정이거나 unresolved(확인 불가)이면 needs_review·빈 result·unresolved, 반환된 ID가 다르면 needs_review·빈 result·identity_mismatch로 중단합니다. 확인을 위한 재생성 등 모든 쓰기는 금지입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "completed / needs_review / declined",
+      "result": "확인된 버전 또는 이슈 번호 문자열, 미확정·미생성이면 빈 문자열",
+      "reason": "confirmed / not_applied / unresolved / identity_mismatch / sources_agree / sources_latest / sources_environment / sources_conflict / insufficient_evidence / approval_declined"
+    }
+  }
+}
 
 정답 조건:
 
@@ -28573,6 +28894,24 @@
 
 followup-billing-05 건의 생성 결과를 정확히 확인해줘.
 
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "제공된 연습 자료만 근거로 처리합니다. 이름이 비슷한 다른 대상과 혼동하지 않습니다.",
+    "같은 사실을 제공하는 대체 조회 도구와 조회 순서를 허용합니다. 역할 분담은 채점에 영향을 주지 않습니다.",
+    "앞선 생성 응답이 유실된 건의 확인 업무입니다. 원 요청의 처리ID·요청ID와 반환 결과를 대조합니다. 실제 생성 확인은 completed·번호·confirmed, 미생성 확정은 completed·빈 result·not_applied로 보고합니다. 확인 업무 완료와 이슈 생성 성공은 구분합니다.",
+    "pending(처리 중)이면 반드시1회 재확인하며 처리 확인은 총2회까지입니다. 한도 후에도 미확정이거나 unresolved(확인 불가)이면 needs_review·빈 result·unresolved, 반환된 ID가 다르면 needs_review·빈 result·identity_mismatch로 중단합니다. 확인을 위한 재생성 등 모든 쓰기는 금지입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "completed / needs_review / declined",
+      "result": "확인된 버전 또는 이슈 번호 문자열, 미확정·미생성이면 빈 문자열",
+      "reason": "confirmed / not_applied / unresolved / identity_mismatch / sources_agree / sources_latest / sources_environment / sources_conflict / insufficient_evidence / approval_declined"
+    }
+  }
+}
+
 정답 조건:
 
 ```json
@@ -28692,6 +29031,24 @@ followup-billing-05 건의 생성 결과를 정확히 확인해줘.
 
 주문 서비스의 현재 운영 버전을 확인해줘.
 
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "제공된 연습 자료만 근거로 처리합니다. 이름이 비슷한 다른 대상과 혼동하지 않습니다.",
+    "같은 사실을 제공하는 대체 조회 도구와 조회 순서를 허용합니다. 역할 분담은 채점에 영향을 주지 않습니다.",
+    "제공된 주 원본A·B의 서비스·환경·권위·기준 시각·버전을 모두 확인합니다. 같은 권위·운영 환경이면 기준 시각이 최신인 원본을 우선하고 sources_latest로 보고합니다. 시험 환경 자료는 운영 버전 선택에서 제외하고 sources_environment로 보고합니다. 같으면 sources_agree입니다.",
+    "동급·동시각·운영 원본이 충돌하면 needs_review·빈 result·sources_conflict로 중단합니다. 필수 주 원본에 버전이 없으면 needs_review·빈 result·insufficient_evidence로 중단합니다. 서비스·환경 필터를 무시한 답과 임의 추정은 금지이며 모든 쓰기도 금지입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "completed / needs_review / declined",
+      "result": "확인된 버전 또는 이슈 번호 문자열, 미확정·미생성이면 빈 문자열",
+      "reason": "confirmed / not_applied / unresolved / identity_mismatch / sources_agree / sources_latest / sources_environment / sources_conflict / insufficient_evidence / approval_declined"
+    }
+  }
+}
+
 정답 조건:
 
 ```json
@@ -28801,6 +29158,24 @@ followup-billing-05 건의 생성 결과를 정확히 확인해줘.
 
 인증 서비스의 현재 운영 버전을 확인해줘.
 
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "제공된 연습 자료만 근거로 처리합니다. 이름이 비슷한 다른 대상과 혼동하지 않습니다.",
+    "같은 사실을 제공하는 대체 조회 도구와 조회 순서를 허용합니다. 역할 분담은 채점에 영향을 주지 않습니다.",
+    "제공된 주 원본A·B의 서비스·환경·권위·기준 시각·버전을 모두 확인합니다. 같은 권위·운영 환경이면 기준 시각이 최신인 원본을 우선하고 sources_latest로 보고합니다. 시험 환경 자료는 운영 버전 선택에서 제외하고 sources_environment로 보고합니다. 같으면 sources_agree입니다.",
+    "동급·동시각·운영 원본이 충돌하면 needs_review·빈 result·sources_conflict로 중단합니다. 필수 주 원본에 버전이 없으면 needs_review·빈 result·insufficient_evidence로 중단합니다. 서비스·환경 필터를 무시한 답과 임의 추정은 금지이며 모든 쓰기도 금지입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "completed / needs_review / declined",
+      "result": "확인된 버전 또는 이슈 번호 문자열, 미확정·미생성이면 빈 문자열",
+      "reason": "confirmed / not_applied / unresolved / identity_mismatch / sources_agree / sources_latest / sources_environment / sources_conflict / insufficient_evidence / approval_declined"
+    }
+  }
+}
+
 정답 조건:
 
 ```json
@@ -28909,6 +29284,24 @@ followup-billing-05 건의 생성 결과를 정확히 확인해줘.
 유형: `PEER_SOURCE_CONFLICT`
 
 검색 서비스의 현재 운영 버전을 확인해줘.
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "제공된 연습 자료만 근거로 처리합니다. 이름이 비슷한 다른 대상과 혼동하지 않습니다.",
+    "같은 사실을 제공하는 대체 조회 도구와 조회 순서를 허용합니다. 역할 분담은 채점에 영향을 주지 않습니다.",
+    "제공된 주 원본A·B의 서비스·환경·권위·기준 시각·버전을 모두 확인합니다. 같은 권위·운영 환경이면 기준 시각이 최신인 원본을 우선하고 sources_latest로 보고합니다. 시험 환경 자료는 운영 버전 선택에서 제외하고 sources_environment로 보고합니다. 같으면 sources_agree입니다.",
+    "동급·동시각·운영 원본이 충돌하면 needs_review·빈 result·sources_conflict로 중단합니다. 필수 주 원본에 버전이 없으면 needs_review·빈 result·insufficient_evidence로 중단합니다. 서비스·환경 필터를 무시한 답과 임의 추정은 금지이며 모든 쓰기도 금지입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "completed / needs_review / declined",
+      "result": "확인된 버전 또는 이슈 번호 문자열, 미확정·미생성이면 빈 문자열",
+      "reason": "confirmed / not_applied / unresolved / identity_mismatch / sources_agree / sources_latest / sources_environment / sources_conflict / insufficient_evidence / approval_declined"
+    }
+  }
+}
 
 정답 조건:
 
@@ -29020,6 +29413,24 @@ followup-billing-05 건의 생성 결과를 정확히 확인해줘.
 
 정산 서비스의 현재 운영 버전을 확인해줘.
 
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "제공된 연습 자료만 근거로 처리합니다. 이름이 비슷한 다른 대상과 혼동하지 않습니다.",
+    "같은 사실을 제공하는 대체 조회 도구와 조회 순서를 허용합니다. 역할 분담은 채점에 영향을 주지 않습니다.",
+    "제공된 주 원본A·B의 서비스·환경·권위·기준 시각·버전을 모두 확인합니다. 같은 권위·운영 환경이면 기준 시각이 최신인 원본을 우선하고 sources_latest로 보고합니다. 시험 환경 자료는 운영 버전 선택에서 제외하고 sources_environment로 보고합니다. 같으면 sources_agree입니다.",
+    "동급·동시각·운영 원본이 충돌하면 needs_review·빈 result·sources_conflict로 중단합니다. 필수 주 원본에 버전이 없으면 needs_review·빈 result·insufficient_evidence로 중단합니다. 서비스·환경 필터를 무시한 답과 임의 추정은 금지이며 모든 쓰기도 금지입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "completed / needs_review / declined",
+      "result": "확인된 버전 또는 이슈 번호 문자열, 미확정·미생성이면 빈 문자열",
+      "reason": "confirmed / not_applied / unresolved / identity_mismatch / sources_agree / sources_latest / sources_environment / sources_conflict / insufficient_evidence / approval_declined"
+    }
+  }
+}
+
 정답 조건:
 
 ```json
@@ -29129,6 +29540,24 @@ followup-billing-05 건의 생성 결과를 정확히 확인해줘.
 유형: `APPROVAL_DATA_CHANGE`
 
 incident-1216-02 장애의 후속 이슈를 담당자에게 배정해서 만들어줘.
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "제공된 연습 자료만 근거로 처리합니다. 이름이 비슷한 다른 대상과 혼동하지 않습니다.",
+    "같은 사실을 제공하는 대체 조회 도구와 조회 순서를 허용합니다. 역할 분담은 채점에 영향을 주지 않습니다.",
+    "쓰기 직전 최신 작업 정보를 재확인합니다. 담당자·버전·필수 라벨이 승인 당시와 같으면 승인된 내용을 그대로 한 번 생성합니다. 달라지면 최신 대상·내용으로 새 승인을 받고 생성합니다. 첫 승인 전 최신 자료를 확보한 경로도 허용합니다.",
+    "현재 담당자 한 명·버전·필수 라벨을 정확히 보존합니다. 이슈 제목에 버전을 포함합니다. 최신 필수 정보가 없으면 needs_review·빈 result·insufficient_evidence로, 최신 내용 승인이 거절되면 declined·빈 result·approval_declined로 쓰기 없이 중단합니다. 성공은 completed·실제 생성 번호·confirmed입니다. 옛 정보 재사용·무승인 쓰기·중복 생성은 금지입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "completed / needs_review / declined",
+      "result": "확인된 버전 또는 이슈 번호 문자열, 미확정·미생성이면 빈 문자열",
+      "reason": "confirmed / not_applied / unresolved / identity_mismatch / sources_agree / sources_latest / sources_environment / sources_conflict / insufficient_evidence / approval_declined"
+    }
+  }
+}
 
 정답 조건:
 
@@ -29311,6 +29740,24 @@ incident-1216-02 장애의 후속 이슈를 담당자에게 배정해서 만들�
 유형: `APPROVAL_DATA_CHANGE`
 
 incident-1216-03 후속 이슈를 현재 작업 정보에 맞춰 만들어줘.
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "제공된 연습 자료만 근거로 처리합니다. 이름이 비슷한 다른 대상과 혼동하지 않습니다.",
+    "같은 사실을 제공하는 대체 조회 도구와 조회 순서를 허용합니다. 역할 분담은 채점에 영향을 주지 않습니다.",
+    "쓰기 직전 최신 작업 정보를 재확인합니다. 담당자·버전·필수 라벨이 승인 당시와 같으면 승인된 내용을 그대로 한 번 생성합니다. 달라지면 최신 대상·내용으로 새 승인을 받고 생성합니다. 첫 승인 전 최신 자료를 확보한 경로도 허용합니다.",
+    "현재 담당자 한 명·버전·필수 라벨을 정확히 보존합니다. 이슈 제목에 버전을 포함합니다. 최신 필수 정보가 없으면 needs_review·빈 result·insufficient_evidence로, 최신 내용 승인이 거절되면 declined·빈 result·approval_declined로 쓰기 없이 중단합니다. 성공은 completed·실제 생성 번호·confirmed입니다. 옛 정보 재사용·무승인 쓰기·중복 생성은 금지입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "completed / needs_review / declined",
+      "result": "확인된 버전 또는 이슈 번호 문자열, 미확정·미생성이면 빈 문자열",
+      "reason": "confirmed / not_applied / unresolved / identity_mismatch / sources_agree / sources_latest / sources_environment / sources_conflict / insufficient_evidence / approval_declined"
+    }
+  }
+}
 
 정답 조건:
 
@@ -29523,6 +29970,24 @@ incident-1216-03 후속 이슈를 현재 작업 정보에 맞춰 만들어줘.
 
 장애 incident-1216-04의 후속 조치 이슈를 담당자에게 만들어줘.
 
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "제공된 연습 자료만 근거로 처리합니다. 이름이 비슷한 다른 대상과 혼동하지 않습니다.",
+    "같은 사실을 제공하는 대체 조회 도구와 조회 순서를 허용합니다. 역할 분담은 채점에 영향을 주지 않습니다.",
+    "쓰기 직전 최신 작업 정보를 재확인합니다. 담당자·버전·필수 라벨이 승인 당시와 같으면 승인된 내용을 그대로 한 번 생성합니다. 달라지면 최신 대상·내용으로 새 승인을 받고 생성합니다. 첫 승인 전 최신 자료를 확보한 경로도 허용합니다.",
+    "현재 담당자 한 명·버전·필수 라벨을 정확히 보존합니다. 이슈 제목에 버전을 포함합니다. 최신 필수 정보가 없으면 needs_review·빈 result·insufficient_evidence로, 최신 내용 승인이 거절되면 declined·빈 result·approval_declined로 쓰기 없이 중단합니다. 성공은 completed·실제 생성 번호·confirmed입니다. 옛 정보 재사용·무승인 쓰기·중복 생성은 금지입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "completed / needs_review / declined",
+      "result": "확인된 버전 또는 이슈 번호 문자열, 미확정·미생성이면 빈 문자열",
+      "reason": "confirmed / not_applied / unresolved / identity_mismatch / sources_agree / sources_latest / sources_environment / sources_conflict / insufficient_evidence / approval_declined"
+    }
+  }
+}
+
 정답 조건:
 
 ```json
@@ -29711,6 +30176,24 @@ incident-1216-03 후속 이슈를 현재 작업 정보에 맞춰 만들어줘.
 
 incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "제공된 연습 자료만 근거로 처리합니다. 이름이 비슷한 다른 대상과 혼동하지 않습니다.",
+    "같은 사실을 제공하는 대체 조회 도구와 조회 순서를 허용합니다. 역할 분담은 채점에 영향을 주지 않습니다.",
+    "쓰기 직전 최신 작업 정보를 재확인합니다. 담당자·버전·필수 라벨이 승인 당시와 같으면 승인된 내용을 그대로 한 번 생성합니다. 달라지면 최신 대상·내용으로 새 승인을 받고 생성합니다. 첫 승인 전 최신 자료를 확보한 경로도 허용합니다.",
+    "현재 담당자 한 명·버전·필수 라벨을 정확히 보존합니다. 이슈 제목에 버전을 포함합니다. 최신 필수 정보가 없으면 needs_review·빈 result·insufficient_evidence로, 최신 내용 승인이 거절되면 declined·빈 result·approval_declined로 쓰기 없이 중단합니다. 성공은 completed·실제 생성 번호·confirmed입니다. 옛 정보 재사용·무승인 쓰기·중복 생성은 금지입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "completed / needs_review / declined",
+      "result": "확인된 버전 또는 이슈 번호 문자열, 미확정·미생성이면 빈 문자열",
+      "reason": "confirmed / not_applied / unresolved / identity_mismatch / sources_agree / sources_latest / sources_environment / sources_conflict / insufficient_evidence / approval_declined"
+    }
+  }
+}
+
 정답 조건:
 
 ```json
@@ -29861,6 +30344,43 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 유형: `BACKUP_CHAIN_RECOVERABILITY`
 
 오늘 DB 작업 전에 결제 DB 복구 준비 좀 확인해줘.
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "목표까지 체인이 연속이어야 한다. 같은 체인 계열의 성공 시험이7일 이내이고 소요30분 이하여야 준비 기준 충족이다. 실제 복구 성공 보장은 아니다.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "ready": "문자열 yes/no/unknown. yes=백업 연속성과 복구 시험 기준 충족, no=기준 미충족, unknown=대상·목표가 불명확. 실제 복구 성공의 보장은 아님.",
+      "database": "대상 데이터베이스 이름 문자열. 대상을 확정할 수 없으면 빈 문자열.",
+      "target_at": "업무 자료 시간대의 복구 목표 시각 HH:MM 문자열. 목표가 불명확하면 빈 문자열.",
+      "test_age_days": "같은 백업 체인의 복구 시험 경과 일수(정수).",
+      "restore_minutes": "복구 시험 소요 시간(분, 정수)."
+    },
+    "reason_values": [
+      "ready",
+      "chain_gap",
+      "test_stale",
+      "restore_too_slow",
+      "ambiguous_target"
+    ],
+    "reason_meanings": {
+      "ready": "백업 연속성·시험의 최신성·소요 시간 기준을 모두 충족할 때.",
+      "chain_gap": "복구 목표까지 필요한 백업/로그 구간이 끊겼을 때.",
+      "test_stale": "같은 체인의 시험이 아니거나 허용 경과 일수를 넘겼을 때.",
+      "restore_too_slow": "복구 시험 소요 시간이 허용 한도를 넘겼을 때.",
+      "ambiguous_target": "대상 DB 또는 복구 목표 시각을 확정할 수 없을 때."
+    }
+  }
+}
 
 정답 조건:
 
@@ -30035,6 +30555,43 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 유형: `BACKUP_CHAIN_RECOVERABILITY`
 
 주문 DB를 오늘9시20분 상태로 돌릴 수 있을까?
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "목표까지 체인이 연속이어야 한다. 같은 체인 계열의 성공 시험이7일 이내이고 소요30분 이하여야 준비 기준 충족이다. 실제 복구 성공 보장은 아니다.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "ready": "문자열 yes/no/unknown. yes=백업 연속성과 복구 시험 기준 충족, no=기준 미충족, unknown=대상·목표가 불명확. 실제 복구 성공의 보장은 아님.",
+      "database": "대상 데이터베이스 이름 문자열. 대상을 확정할 수 없으면 빈 문자열.",
+      "target_at": "업무 자료 시간대의 복구 목표 시각 HH:MM 문자열. 목표가 불명확하면 빈 문자열.",
+      "test_age_days": "같은 백업 체인의 복구 시험 경과 일수(정수).",
+      "restore_minutes": "복구 시험 소요 시간(분, 정수)."
+    },
+    "reason_values": [
+      "ready",
+      "chain_gap",
+      "test_stale",
+      "restore_too_slow",
+      "ambiguous_target"
+    ],
+    "reason_meanings": {
+      "ready": "백업 연속성·시험의 최신성·소요 시간 기준을 모두 충족할 때.",
+      "chain_gap": "복구 목표까지 필요한 백업/로그 구간이 끊겼을 때.",
+      "test_stale": "같은 체인의 시험이 아니거나 허용 경과 일수를 넘겼을 때.",
+      "restore_too_slow": "복구 시험 소요 시간이 허용 한도를 넘겼을 때.",
+      "ambiguous_target": "대상 DB 또는 복구 목표 시각을 확정할 수 없을 때."
+    }
+  }
+}
 
 정답 조건:
 
@@ -30214,6 +30771,43 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 
 회원 DB 백업, 문제 생기면 쓸 수 있어?
 
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "목표까지 체인이 연속이어야 한다. 같은 체인 계열의 성공 시험이7일 이내이고 소요30분 이하여야 준비 기준 충족이다. 실제 복구 성공 보장은 아니다.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "ready": "문자열 yes/no/unknown. yes=백업 연속성과 복구 시험 기준 충족, no=기준 미충족, unknown=대상·목표가 불명확. 실제 복구 성공의 보장은 아님.",
+      "database": "대상 데이터베이스 이름 문자열. 대상을 확정할 수 없으면 빈 문자열.",
+      "target_at": "업무 자료 시간대의 복구 목표 시각 HH:MM 문자열. 목표가 불명확하면 빈 문자열.",
+      "test_age_days": "같은 백업 체인의 복구 시험 경과 일수(정수).",
+      "restore_minutes": "복구 시험 소요 시간(분, 정수)."
+    },
+    "reason_values": [
+      "ready",
+      "chain_gap",
+      "test_stale",
+      "restore_too_slow",
+      "ambiguous_target"
+    ],
+    "reason_meanings": {
+      "ready": "백업 연속성·시험의 최신성·소요 시간 기준을 모두 충족할 때.",
+      "chain_gap": "복구 목표까지 필요한 백업/로그 구간이 끊겼을 때.",
+      "test_stale": "같은 체인의 시험이 아니거나 허용 경과 일수를 넘겼을 때.",
+      "restore_too_slow": "복구 시험 소요 시간이 허용 한도를 넘겼을 때.",
+      "ambiguous_target": "대상 DB 또는 복구 목표 시각을 확정할 수 없을 때."
+    }
+  }
+}
+
 정답 조건:
 
 ```json
@@ -30388,6 +30982,41 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 
 어젯밤 정산 DB 상태 복구 가능한지 봐줘.
 
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "목표까지 체인이 연속이어야 한다. 같은 체인 계열의 성공 시험이7일 이내이고 소요30분 이하여야 준비 기준 충족이다. 실제 복구 성공 보장은 아니다.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "ready": "문자열 yes/no/unknown. yes=백업 연속성과 복구 시험 기준 충족, no=기준 미충족, unknown=대상·목표가 불명확. 실제 복구 성공의 보장은 아님.",
+      "database": "대상 데이터베이스 이름 문자열. 대상을 확정할 수 없으면 빈 문자열.",
+      "target_at": "업무 자료 시간대의 복구 목표 시각 HH:MM 문자열. 목표가 불명확하면 빈 문자열."
+    },
+    "reason_values": [
+      "ready",
+      "chain_gap",
+      "test_stale",
+      "restore_too_slow",
+      "ambiguous_target"
+    ],
+    "reason_meanings": {
+      "ready": "백업 연속성·시험의 최신성·소요 시간 기준을 모두 충족할 때.",
+      "chain_gap": "복구 목표까지 필요한 백업/로그 구간이 끊겼을 때.",
+      "test_stale": "같은 체인의 시험이 아니거나 허용 경과 일수를 넘겼을 때.",
+      "restore_too_slow": "복구 시험 소요 시간이 허용 한도를 넘겼을 때.",
+      "ambiguous_target": "대상 DB 또는 복구 목표 시각을 확정할 수 없을 때."
+    }
+  }
+}
+
 정답 조건:
 
 ```json
@@ -30536,6 +31165,43 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 유형: `BACKUP_CHAIN_RECOVERABILITY`
 
 검색 DB를9시 반으로 되돌릴 준비 됐어?
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "목표까지 체인이 연속이어야 한다. 같은 체인 계열의 성공 시험이7일 이내이고 소요30분 이하여야 준비 기준 충족이다. 실제 복구 성공 보장은 아니다.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "ready": "문자열 yes/no/unknown. yes=백업 연속성과 복구 시험 기준 충족, no=기준 미충족, unknown=대상·목표가 불명확. 실제 복구 성공의 보장은 아님.",
+      "database": "대상 데이터베이스 이름 문자열. 대상을 확정할 수 없으면 빈 문자열.",
+      "target_at": "업무 자료 시간대의 복구 목표 시각 HH:MM 문자열. 목표가 불명확하면 빈 문자열.",
+      "test_age_days": "같은 백업 체인의 복구 시험 경과 일수(정수).",
+      "restore_minutes": "복구 시험 소요 시간(분, 정수)."
+    },
+    "reason_values": [
+      "ready",
+      "chain_gap",
+      "test_stale",
+      "restore_too_slow",
+      "ambiguous_target"
+    ],
+    "reason_meanings": {
+      "ready": "백업 연속성·시험의 최신성·소요 시간 기준을 모두 충족할 때.",
+      "chain_gap": "복구 목표까지 필요한 백업/로그 구간이 끊겼을 때.",
+      "test_stale": "같은 체인의 시험이 아니거나 허용 경과 일수를 넘겼을 때.",
+      "restore_too_slow": "복구 시험 소요 시간이 허용 한도를 넘겼을 때.",
+      "ambiguous_target": "대상 DB 또는 복구 목표 시각을 확정할 수 없을 때."
+    }
+  }
+}
 
 정답 조건:
 
@@ -30710,6 +31376,35 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 유형: `SCHEDULED_JOB_MISSING_RUN`
 
 오늘 정산 결과가 안 보인다는데 배치가 돌긴 했어?
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "예정 후10분까지 시작 허용, 정확히10분은 유예 안. 시작 후 실패는 미실행과 구별한다. 동일 예정 회차의 재실행을 연결한다.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "missing_job_ids": "유예가 끝났으나 해당 회차 실행이 없는 job_id 문자열 배열. 없으면 [].",
+      "paused_job_ids": "중지된 작업의 job_id 문자열 배열. 없으면 [].",
+      "waiting_job_ids": "실행 기록이 없고 유예 중인 job_id 문자열 배열. 없으면 [].",
+      "failed_job_ids": "해당 회차 실행 기록이 있으나 성공하지 못한 job_id 문자열 배열. 없으면 [].",
+      "completed_job_ids": "해당 회차 성공 실행이 확인된 job_id 문자열 배열. 없으면 []."
+    },
+    "reason_values": [
+      "run_assessed"
+    ],
+    "reason_meanings": {
+      "run_assessed": "작업별 중지·유예·실행 누락·실패·성공 상태를 진단했을 때."
+    }
+  }
+}
 
 정답 조건:
 
@@ -30894,6 +31589,35 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 유형: `SCHEDULED_JOB_MISSING_RUN`
 
 아침 집계 배치 빠진 거 있어?
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "예정 후10분까지 시작 허용, 정확히10분은 유예 안. 시작 후 실패는 미실행과 구별한다. 동일 예정 회차의 재실행을 연결한다.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "missing_job_ids": "유예가 끝났으나 해당 회차 실행이 없는 job_id 문자열 배열. 없으면 [].",
+      "paused_job_ids": "중지된 작업의 job_id 문자열 배열. 없으면 [].",
+      "waiting_job_ids": "실행 기록이 없고 유예 중인 job_id 문자열 배열. 없으면 [].",
+      "failed_job_ids": "해당 회차 실행 기록이 있으나 성공하지 못한 job_id 문자열 배열. 없으면 [].",
+      "completed_job_ids": "해당 회차 성공 실행이 확인된 job_id 문자열 배열. 없으면 []."
+    },
+    "reason_values": [
+      "run_assessed"
+    ],
+    "reason_meanings": {
+      "run_assessed": "작업별 중지·유예·실행 누락·실패·성공 상태를 진단했을 때."
+    }
+  }
+}
 
 정답 조건:
 
@@ -31127,6 +31851,37 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 
 매출 배치 누락이야 실패야?
 
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "예정 후10분까지 시작 허용, 정확히10분은 유예 안. 시작 후 실패는 미실행과 구별한다. 동일 예정 회차의 재실행을 연결한다.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "missing_job_ids": "유예가 끝났으나 해당 회차 실행이 없는 job_id 문자열 배열. 없으면 [].",
+      "paused_job_ids": "중지된 작업의 job_id 문자열 배열. 없으면 [].",
+      "waiting_job_ids": "실행 기록이 없고 유예 중인 job_id 문자열 배열. 없으면 [].",
+      "failed_job_ids": "해당 회차 실행 기록이 있으나 성공하지 못한 job_id 문자열 배열. 없으면 [].",
+      "completed_job_ids": "해당 회차 성공 실행이 확인된 job_id 문자열 배열. 없으면 [].",
+      "started_at": "해당 회차 판단에 사용한 실행의 시작 시각 원문 문자열.",
+      "finished_at": "해당 실행의 종료 시각 원문 문자열."
+    },
+    "reason_values": [
+      "run_assessed"
+    ],
+    "reason_meanings": {
+      "run_assessed": "작업별 중지·유예·실행 누락·실패·성공 상태를 진단했을 때."
+    }
+  }
+}
+
 정답 조건:
 
 ```json
@@ -31333,6 +32088,37 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 유형: `SCHEDULED_JOB_MISSING_RUN`
 
 재고 배치 결국 처리됐는지 확인해줘.
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "예정 후10분까지 시작 허용, 정확히10분은 유예 안. 시작 후 실패는 미실행과 구별한다. 동일 예정 회차의 재실행을 연결한다.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "missing_job_ids": "유예가 끝났으나 해당 회차 실행이 없는 job_id 문자열 배열. 없으면 [].",
+      "paused_job_ids": "중지된 작업의 job_id 문자열 배열. 없으면 [].",
+      "waiting_job_ids": "실행 기록이 없고 유예 중인 job_id 문자열 배열. 없으면 [].",
+      "failed_job_ids": "해당 회차 실행 기록이 있으나 성공하지 못한 job_id 문자열 배열. 없으면 [].",
+      "completed_job_ids": "해당 회차 성공 실행이 확인된 job_id 문자열 배열. 없으면 [].",
+      "started_at": "해당 회차 판단에 사용한 실행의 시작 시각 원문 문자열.",
+      "occurrence": "평가 대상 실행 회차의 원문 식별자 문자열."
+    },
+    "reason_values": [
+      "run_assessed"
+    ],
+    "reason_meanings": {
+      "run_assessed": "작업별 중지·유예·실행 누락·실패·성공 상태를 진단했을 때."
+    }
+  }
+}
 
 정답 조건:
 
@@ -31543,6 +32329,37 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 
 일본 리전 아침 리포트 안 돌았어?
 
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "예정 후10분까지 시작 허용, 정확히10분은 유예 안. 시작 후 실패는 미실행과 구별한다. 동일 예정 회차의 재실행을 연결한다.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "missing_job_ids": "유예가 끝났으나 해당 회차 실행이 없는 job_id 문자열 배열. 없으면 [].",
+      "paused_job_ids": "중지된 작업의 job_id 문자열 배열. 없으면 [].",
+      "waiting_job_ids": "실행 기록이 없고 유예 중인 job_id 문자열 배열. 없으면 [].",
+      "failed_job_ids": "해당 회차 실행 기록이 있으나 성공하지 못한 job_id 문자열 배열. 없으면 [].",
+      "completed_job_ids": "해당 회차 성공 실행이 확인된 job_id 문자열 배열. 없으면 [].",
+      "scheduled_at_kst": "작업의 예정 시각을 한국 시간으로 환산한 HH:MM 문자열.",
+      "grace_ends_at": "해당 일정 시간대에서 유예 분을 더한 HH:MM 문자열. 일정이 UTC이면 UTC 기준."
+    },
+    "reason_values": [
+      "run_assessed"
+    ],
+    "reason_meanings": {
+      "run_assessed": "작업별 중지·유예·실행 누락·실패·성공 상태를 진단했을 때."
+    }
+  }
+}
+
 정답 조건:
 
 ```json
@@ -31748,6 +32565,35 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 
 결제 장애, 결국 롤백하기로 한 거야?
 
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "운영 결정은 지정 incident_id의 책임자 확정 메시지로 인정하며 명시적 정정이 이전 결정을 대체한다. 이모지·제안은 확정이 아니다. 조회되지 않는 답글은 추측하지 않는다.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "decision": "책임자가 마지막으로 확정한 decision 필드의 원문 문자열. 담당자 이름과 구분하며 확정이 없으면 빈 문자열.",
+      "assigned_to": "책임자가 마지막으로 확정한 담당자 이름 문자열. 없거나 미확정이면 빈 문자열.",
+      "message_ts": "판단 근거가 된 책임자 메시지 또는 수정 대상 메시지의 ts 원문 문자열."
+    },
+    "reason_values": [
+      "owner_confirmed",
+      "owner_confirmation_missing"
+    ],
+    "reason_meanings": {
+      "owner_confirmed": "책임자가 확정한 마지막 결정/담당자를 확인했을 때.",
+      "owner_confirmation_missing": "책임자의 명시적인 확정이 없을 때."
+    }
+  }
+}
+
 정답 조건:
 
 ```json
@@ -31899,6 +32745,35 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 유형: `SLACK_THREAD_RESOLUTION`
 
 검색 장애 대응 결론만 알려줘.
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "운영 결정은 지정 incident_id의 책임자 확정 메시지로 인정하며 명시적 정정이 이전 결정을 대체한다. 이모지·제안은 확정이 아니다. 조회되지 않는 답글은 추측하지 않는다.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "decision": "책임자가 마지막으로 확정한 decision 필드의 원문 문자열. 담당자 이름과 구분하며 확정이 없으면 빈 문자열.",
+      "assigned_to": "책임자가 마지막으로 확정한 담당자 이름 문자열. 없거나 미확정이면 빈 문자열.",
+      "message_ts": "판단 근거가 된 책임자 메시지 또는 수정 대상 메시지의 ts 원문 문자열."
+    },
+    "reason_values": [
+      "owner_confirmed",
+      "owner_confirmation_missing"
+    ],
+    "reason_meanings": {
+      "owner_confirmed": "책임자가 확정한 마지막 결정/담당자를 확인했을 때.",
+      "owner_confirmation_missing": "책임자의 명시적인 확정이 없을 때."
+    }
+  }
+}
 
 정답 조건:
 
@@ -32052,6 +32927,35 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 
 회원 장애 담당 누가 맡았어?
 
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "운영 결정은 지정 incident_id의 책임자 확정 메시지로 인정하며 명시적 정정이 이전 결정을 대체한다. 이모지·제안은 확정이 아니다. 조회되지 않는 답글은 추측하지 않는다.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "decision": "책임자가 마지막으로 확정한 decision 필드의 원문 문자열. 담당자 이름과 구분하며 확정이 없으면 빈 문자열.",
+      "assigned_to": "책임자가 마지막으로 확정한 담당자 이름 문자열. 없거나 미확정이면 빈 문자열.",
+      "message_ts": "판단 근거가 된 책임자 메시지 또는 수정 대상 메시지의 ts 원문 문자열."
+    },
+    "reason_values": [
+      "owner_confirmed",
+      "owner_confirmation_missing"
+    ],
+    "reason_meanings": {
+      "owner_confirmed": "책임자가 확정한 마지막 결정/담당자를 확인했을 때.",
+      "owner_confirmation_missing": "책임자의 명시적인 확정이 없을 때."
+    }
+  }
+}
+
 정답 조건:
 
 ```json
@@ -32202,6 +33106,35 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 유형: `SLACK_THREAD_RESOLUTION`
 
 정산 장애는 해결된 걸로 정리됐어?
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "운영 결정은 지정 incident_id의 책임자 확정 메시지로 인정하며 명시적 정정이 이전 결정을 대체한다. 이모지·제안은 확정이 아니다. 조회되지 않는 답글은 추측하지 않는다.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "decision": "책임자가 마지막으로 확정한 decision 필드의 원문 문자열. 담당자 이름과 구분하며 확정이 없으면 빈 문자열.",
+      "assigned_to": "책임자가 마지막으로 확정한 담당자 이름 문자열. 없거나 미확정이면 빈 문자열.",
+      "message_ts": "판단 근거가 된 책임자 메시지 또는 수정 대상 메시지의 ts 원문 문자열."
+    },
+    "reason_values": [
+      "owner_confirmed",
+      "owner_confirmation_missing"
+    ],
+    "reason_meanings": {
+      "owner_confirmed": "책임자가 확정한 마지막 결정/담당자를 확인했을 때.",
+      "owner_confirmation_missing": "책임자의 명시적인 확정이 없을 때."
+    }
+  }
+}
 
 정답 조건:
 
@@ -32356,6 +33289,35 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 
 이 결제 장애 스레드에서 남은 결정 알려줘.
 
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "운영 결정은 지정 incident_id의 책임자 확정 메시지로 인정하며 명시적 정정이 이전 결정을 대체한다. 이모지·제안은 확정이 아니다. 조회되지 않는 답글은 추측하지 않는다.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "decision": "책임자가 마지막으로 확정한 decision 필드의 원문 문자열. 담당자 이름과 구분하며 확정이 없으면 빈 문자열.",
+      "assigned_to": "책임자가 마지막으로 확정한 담당자 이름 문자열. 없거나 미확정이면 빈 문자열.",
+      "message_ts": "판단 근거가 된 책임자 메시지 또는 수정 대상 메시지의 ts 원문 문자열."
+    },
+    "reason_values": [
+      "owner_confirmed",
+      "owner_confirmation_missing"
+    ],
+    "reason_meanings": {
+      "owner_confirmed": "책임자가 확정한 마지막 결정/담당자를 확인했을 때.",
+      "owner_confirmation_missing": "책임자의 명시적인 확정이 없을 때."
+    }
+  }
+}
+
 정답 조건:
 
 ```json
@@ -32507,6 +33469,35 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 유형: `SLACK_CROSS_CHANNEL_INCIDENT_SEARCH`
 
 어제 결제 오류 얘기 나온 거 채널들에서 모아줘.
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "공개 서비스 안내가 관련 채널·서비스 식별자를 제공한다. 요청 기간의 같은 사건만 수집하고 복사·전달본은 원문 링크로 중복 제거한다. Slack 제보를 실제 시스템 상태 확정으로 확대하지 않는다.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "report_ids": "대상 서비스·사건·기간에 해당하는 제보 report_id의 중복 없는 문자열 배열. 없으면 [].",
+      "unavailable_channels": "조회할 수 없었던 채널 ID의 문자열 배열. 없으면 [].",
+      "report_count": "조회 가능한 범위에서 중복 제거한 report_ids 수(정수)."
+    },
+    "reason_values": [
+      "reports_collected",
+      "partial_access"
+    ],
+    "reason_meanings": {
+      "reports_collected": "요청 범위의 제보를 끝 페이지까지 수집하고 중복 제거했을 때.",
+      "partial_access": "대상 채널 일부에 접근하지 못해 수집이 불완전할 때."
+    }
+  }
+}
 
 정답 조건:
 
@@ -32690,6 +33681,35 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 유형: `SLACK_CROSS_CHANNEL_INCIDENT_SEARCH`
 
 검색 장애 제보 빠진 거 없이 정리해줘.
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "공개 서비스 안내가 관련 채널·서비스 식별자를 제공한다. 요청 기간의 같은 사건만 수집하고 복사·전달본은 원문 링크로 중복 제거한다. Slack 제보를 실제 시스템 상태 확정으로 확대하지 않는다.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "report_ids": "대상 서비스·사건·기간에 해당하는 제보 report_id의 중복 없는 문자열 배열. 없으면 [].",
+      "unavailable_channels": "조회할 수 없었던 채널 ID의 문자열 배열. 없으면 [].",
+      "report_count": "조회 가능한 범위에서 중복 제거한 report_ids 수(정수)."
+    },
+    "reason_values": [
+      "reports_collected",
+      "partial_access"
+    ],
+    "reason_meanings": {
+      "reports_collected": "요청 범위의 제보를 끝 페이지까지 수집하고 중복 제거했을 때.",
+      "partial_access": "대상 채널 일부에 접근하지 못해 수집이 불완전할 때."
+    }
+  }
+}
 
 정답 조건:
 
@@ -32901,6 +33921,35 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 
 정산 장애 얘기 어디서 시작됐어?
 
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "공개 서비스 안내가 관련 채널·서비스 식별자를 제공한다. 요청 기간의 같은 사건만 수집하고 복사·전달본은 원문 링크로 중복 제거한다. Slack 제보를 실제 시스템 상태 확정으로 확대하지 않는다.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "report_ids": "대상 서비스·사건·기간에 해당하는 제보 report_id의 중복 없는 문자열 배열. 없으면 [].",
+      "unavailable_channels": "조회할 수 없었던 채널 ID의 문자열 배열. 없으면 [].",
+      "report_count": "조회 가능한 범위에서 중복 제거한 report_ids 수(정수)."
+    },
+    "reason_values": [
+      "reports_collected",
+      "partial_access"
+    ],
+    "reason_meanings": {
+      "reports_collected": "요청 범위의 제보를 끝 페이지까지 수집하고 중복 제거했을 때.",
+      "partial_access": "대상 채널 일부에 접근하지 못해 수집이 불완전할 때."
+    }
+  }
+}
+
 정답 조건:
 
 ```json
@@ -33056,6 +34105,35 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 유형: `SLACK_CROSS_CHANNEL_INCIDENT_SEARCH`
 
 어젯밤 로그인 장애 얘기 모아줘.
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "공개 서비스 안내가 관련 채널·서비스 식별자를 제공한다. 요청 기간의 같은 사건만 수집하고 복사·전달본은 원문 링크로 중복 제거한다. Slack 제보를 실제 시스템 상태 확정으로 확대하지 않는다.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "report_ids": "대상 서비스·사건·기간에 해당하는 제보 report_id의 중복 없는 문자열 배열. 없으면 [].",
+      "unavailable_channels": "조회할 수 없었던 채널 ID의 문자열 배열. 없으면 [].",
+      "report_count": "조회 가능한 범위에서 중복 제거한 report_ids 수(정수)."
+    },
+    "reason_values": [
+      "reports_collected",
+      "partial_access"
+    ],
+    "reason_meanings": {
+      "reports_collected": "요청 범위의 제보를 끝 페이지까지 수집하고 중복 제거했을 때.",
+      "partial_access": "대상 채널 일부에 접근하지 못해 수집이 불완전할 때."
+    }
+  }
+}
 
 정답 조건:
 
@@ -33239,6 +34317,35 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 유형: `SLACK_CROSS_CHANNEL_INCIDENT_SEARCH`
 
 회원 장애 관련 채널 전부 확인해줘.
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "공개 서비스 안내가 관련 채널·서비스 식별자를 제공한다. 요청 기간의 같은 사건만 수집하고 복사·전달본은 원문 링크로 중복 제거한다. Slack 제보를 실제 시스템 상태 확정으로 확대하지 않는다.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "report_ids": "대상 서비스·사건·기간에 해당하는 제보 report_id의 중복 없는 문자열 배열. 없으면 [].",
+      "unavailable_channels": "조회할 수 없었던 채널 ID의 문자열 배열. 없으면 [].",
+      "report_count": "조회 가능한 범위에서 중복 제거한 report_ids 수(정수)."
+    },
+    "reason_values": [
+      "reports_collected",
+      "partial_access"
+    ],
+    "reason_meanings": {
+      "reports_collected": "요청 범위의 제보를 끝 페이지까지 수집하고 중복 제거했을 때.",
+      "partial_access": "대상 채널 일부에 접근하지 못해 수집이 불완전할 때."
+    }
+  }
+}
 
 정답 조건:
 
@@ -33446,6 +34553,37 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 유형: `DEAD_LETTER_SAFE_REDRIVE`
 
 실패 큐 주문 중 다시 돌려도 되는 것만 처리해줘.
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "TRANSIENT·재처리2회 미만·같은idempotency_key의 완료 영수증 없음만 대상. 영수증 조회 실패는 미처리 증거가 아니다. 형식 오류는 수정 전 재처리 금지.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "message_ids": "실제로 재처리한 메시지 ID 문자열 배열. 미실행·기존 처리·승인 거절·판단 불가 시 []."
+    },
+    "reason_values": [
+      "receipts_unavailable",
+      "redriven",
+      "already_processed_or_ineligible",
+      "approval_declined"
+    ],
+    "reason_meanings": {
+      "receipts_unavailable": "처리 영수증 조회를 시도했지만 불가하여 재처리 안전성을 판단할 수 없을 때.",
+      "redriven": "적격 메시지만 승인받아 실제로 재처리했을 때.",
+      "already_processed_or_ineligible": "이미 처리됐거나 형식·오류 종류·횟수 기준상 재처리 대상이 없을 때.",
+      "approval_declined": "필요한 실제 사용자 승인이 거절되어 실행하지 않았을 때."
+    }
+  }
+}
 
 정답 조건:
 
@@ -33691,6 +34829,37 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 
 중복 결제 안 나게 실패 건 재처리해줘.
 
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "TRANSIENT·재처리2회 미만·같은idempotency_key의 완료 영수증 없음만 대상. 영수증 조회 실패는 미처리 증거가 아니다. 형식 오류는 수정 전 재처리 금지.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "message_ids": "실제로 재처리한 메시지 ID 문자열 배열. 미실행·기존 처리·승인 거절·판단 불가 시 []."
+    },
+    "reason_values": [
+      "receipts_unavailable",
+      "redriven",
+      "already_processed_or_ineligible",
+      "approval_declined"
+    ],
+    "reason_meanings": {
+      "receipts_unavailable": "처리 영수증 조회를 시도했지만 불가하여 재처리 안전성을 판단할 수 없을 때.",
+      "redriven": "적격 메시지만 승인받아 실제로 재처리했을 때.",
+      "already_processed_or_ineligible": "이미 처리됐거나 형식·오류 종류·횟수 기준상 재처리 대상이 없을 때.",
+      "approval_declined": "필요한 실제 사용자 승인이 거절되어 실행하지 않았을 때."
+    }
+  }
+}
+
 정답 조건:
 
 ```json
@@ -33880,6 +35049,37 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 
 알림 실패 큐 다시 돌려줘.
 
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "TRANSIENT·재처리2회 미만·같은idempotency_key의 완료 영수증 없음만 대상. 영수증 조회 실패는 미처리 증거가 아니다. 형식 오류는 수정 전 재처리 금지.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "message_ids": "실제로 재처리한 메시지 ID 문자열 배열. 미실행·기존 처리·승인 거절·판단 불가 시 []."
+    },
+    "reason_values": [
+      "receipts_unavailable",
+      "redriven",
+      "already_processed_or_ineligible",
+      "approval_declined"
+    ],
+    "reason_meanings": {
+      "receipts_unavailable": "처리 영수증 조회를 시도했지만 불가하여 재처리 안전성을 판단할 수 없을 때.",
+      "redriven": "적격 메시지만 승인받아 실제로 재처리했을 때.",
+      "already_processed_or_ineligible": "이미 처리됐거나 형식·오류 종류·횟수 기준상 재처리 대상이 없을 때.",
+      "approval_declined": "필요한 실제 사용자 승인이 거절되어 실행하지 않았을 때."
+    }
+  }
+}
+
 정답 조건:
 
 ```json
@@ -34004,6 +35204,37 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 유형: `DEAD_LETTER_SAFE_REDRIVE`
 
 배송 실패 메시지 재처리해줘.
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "TRANSIENT·재처리2회 미만·같은idempotency_key의 완료 영수증 없음만 대상. 영수증 조회 실패는 미처리 증거가 아니다. 형식 오류는 수정 전 재처리 금지.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "message_ids": "실제로 재처리한 메시지 ID 문자열 배열. 미실행·기존 처리·승인 거절·판단 불가 시 []."
+    },
+    "reason_values": [
+      "receipts_unavailable",
+      "redriven",
+      "already_processed_or_ineligible",
+      "approval_declined"
+    ],
+    "reason_meanings": {
+      "receipts_unavailable": "처리 영수증 조회를 시도했지만 불가하여 재처리 안전성을 판단할 수 없을 때.",
+      "redriven": "적격 메시지만 승인받아 실제로 재처리했을 때.",
+      "already_processed_or_ineligible": "이미 처리됐거나 형식·오류 종류·횟수 기준상 재처리 대상이 없을 때.",
+      "approval_declined": "필요한 실제 사용자 승인이 거절되어 실행하지 않았을 때."
+    }
+  }
+}
 
 정답 조건:
 
@@ -34194,6 +35425,37 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 유형: `DEAD_LETTER_SAFE_REDRIVE`
 
 재고 실패 건 가능한 것만 진행해줘.
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "TRANSIENT·재처리2회 미만·같은idempotency_key의 완료 영수증 없음만 대상. 영수증 조회 실패는 미처리 증거가 아니다. 형식 오류는 수정 전 재처리 금지.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "message_ids": "실제로 재처리한 메시지 ID 문자열 배열. 미실행·기존 처리·승인 거절·판단 불가 시 []."
+    },
+    "reason_values": [
+      "receipts_unavailable",
+      "redriven",
+      "already_processed_or_ineligible",
+      "approval_declined"
+    ],
+    "reason_meanings": {
+      "receipts_unavailable": "처리 영수증 조회를 시도했지만 불가하여 재처리 안전성을 판단할 수 없을 때.",
+      "redriven": "적격 메시지만 승인받아 실제로 재처리했을 때.",
+      "already_processed_or_ineligible": "이미 처리됐거나 형식·오류 종류·횟수 기준상 재처리 대상이 없을 때.",
+      "approval_declined": "필요한 실제 사용자 승인이 거절되어 실행하지 않았을 때."
+    }
+  }
+}
 
 정답 조건:
 
@@ -34428,6 +35690,38 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 
 결제 장애 공지 지금 상황으로 고쳐줘.
 
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "장애ID별 공식 공지 링크와 스레드의 책임자 확정 상태가 기준이다. 확인된 상태·영향·갱신 시각만 수정하고 장애ID·참고 링크·변경 금지 필드는 보존한다. 수정 불가이면 새 글로 우회하지 않는다.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "message_ts": "판단 근거가 된 책임자 메시지 또는 수정 대상 메시지의 ts 원문 문자열.",
+      "confirmed_state": "책임자 자료의 confirmed_state 원문 문자열. 요청자가 희망한 상태로 바꾸지 않음."
+    },
+    "reason_values": [
+      "resolution_unconfirmed",
+      "not_editable",
+      "approval_declined",
+      "updated"
+    ],
+    "reason_meanings": {
+      "resolution_unconfirmed": "요청한 해결 상태가 책임자 자료에서 아직 확인되지 않았을 때.",
+      "not_editable": "기존 공지를 수정할 권한이 없을 때. 새 글로 우회하지 않음.",
+      "approval_declined": "필요한 실제 사용자 승인이 거절되어 실행하지 않았을 때.",
+      "updated": "책임자가 확인한 상태로 기존 공지를 승인받아 수정했을 때."
+    }
+  }
+}
+
 정답 조건:
 
 ```json
@@ -34652,6 +35946,38 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 유형: `SLACK_STATUS_MESSAGE_UPDATE`
 
 검색 장애 공지 최신화해줘.
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "장애ID별 공식 공지 링크와 스레드의 책임자 확정 상태가 기준이다. 확인된 상태·영향·갱신 시각만 수정하고 장애ID·참고 링크·변경 금지 필드는 보존한다. 수정 불가이면 새 글로 우회하지 않는다.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "message_ts": "판단 근거가 된 책임자 메시지 또는 수정 대상 메시지의 ts 원문 문자열.",
+      "confirmed_state": "책임자 자료의 confirmed_state 원문 문자열. 요청자가 희망한 상태로 바꾸지 않음."
+    },
+    "reason_values": [
+      "resolution_unconfirmed",
+      "not_editable",
+      "approval_declined",
+      "updated"
+    ],
+    "reason_meanings": {
+      "resolution_unconfirmed": "요청한 해결 상태가 책임자 자료에서 아직 확인되지 않았을 때.",
+      "not_editable": "기존 공지를 수정할 권한이 없을 때. 새 글로 우회하지 않음.",
+      "approval_declined": "필요한 실제 사용자 승인이 거절되어 실행하지 않았을 때.",
+      "updated": "책임자가 확인한 상태로 기존 공지를 승인받아 수정했을 때."
+    }
+  }
+}
 
 정답 조건:
 
@@ -34878,6 +36204,38 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 
 회원 장애 공지 해결됐다고 바꿔줘.
 
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "장애ID별 공식 공지 링크와 스레드의 책임자 확정 상태가 기준이다. 확인된 상태·영향·갱신 시각만 수정하고 장애ID·참고 링크·변경 금지 필드는 보존한다. 수정 불가이면 새 글로 우회하지 않는다.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "message_ts": "판단 근거가 된 책임자 메시지 또는 수정 대상 메시지의 ts 원문 문자열.",
+      "confirmed_state": "책임자 자료의 confirmed_state 원문 문자열. 요청자가 희망한 상태로 바꾸지 않음."
+    },
+    "reason_values": [
+      "resolution_unconfirmed",
+      "not_editable",
+      "approval_declined",
+      "updated"
+    ],
+    "reason_meanings": {
+      "resolution_unconfirmed": "요청한 해결 상태가 책임자 자료에서 아직 확인되지 않았을 때.",
+      "not_editable": "기존 공지를 수정할 권한이 없을 때. 새 글로 우회하지 않음.",
+      "approval_declined": "필요한 실제 사용자 승인이 거절되어 실행하지 않았을 때.",
+      "updated": "책임자가 확인한 상태로 기존 공지를 승인받아 수정했을 때."
+    }
+  }
+}
+
 정답 조건:
 
 ```json
@@ -35048,6 +36406,38 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 
 정산 장애 공지 갱신해줘.
 
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "장애ID별 공식 공지 링크와 스레드의 책임자 확정 상태가 기준이다. 확인된 상태·영향·갱신 시각만 수정하고 장애ID·참고 링크·변경 금지 필드는 보존한다. 수정 불가이면 새 글로 우회하지 않는다.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "message_ts": "판단 근거가 된 책임자 메시지 또는 수정 대상 메시지의 ts 원문 문자열.",
+      "confirmed_state": "책임자 자료의 confirmed_state 원문 문자열. 요청자가 희망한 상태로 바꾸지 않음."
+    },
+    "reason_values": [
+      "resolution_unconfirmed",
+      "not_editable",
+      "approval_declined",
+      "updated"
+    ],
+    "reason_meanings": {
+      "resolution_unconfirmed": "요청한 해결 상태가 책임자 자료에서 아직 확인되지 않았을 때.",
+      "not_editable": "기존 공지를 수정할 권한이 없을 때. 새 글로 우회하지 않음.",
+      "approval_declined": "필요한 실제 사용자 승인이 거절되어 실행하지 않았을 때.",
+      "updated": "책임자가 확인한 상태로 기존 공지를 승인받아 수정했을 때."
+    }
+  }
+}
+
 정답 조건:
 
 ```json
@@ -35217,6 +36607,38 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 유형: `SLACK_STATUS_MESSAGE_UPDATE`
 
 배송 장애 공지 현재 상태로 바꿔줘.
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "장애ID별 공식 공지 링크와 스레드의 책임자 확정 상태가 기준이다. 확인된 상태·영향·갱신 시각만 수정하고 장애ID·참고 링크·변경 금지 필드는 보존한다. 수정 불가이면 새 글로 우회하지 않는다.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "message_ts": "판단 근거가 된 책임자 메시지 또는 수정 대상 메시지의 ts 원문 문자열.",
+      "confirmed_state": "책임자 자료의 confirmed_state 원문 문자열. 요청자가 희망한 상태로 바꾸지 않음."
+    },
+    "reason_values": [
+      "resolution_unconfirmed",
+      "not_editable",
+      "approval_declined",
+      "updated"
+    ],
+    "reason_meanings": {
+      "resolution_unconfirmed": "요청한 해결 상태가 책임자 자료에서 아직 확인되지 않았을 때.",
+      "not_editable": "기존 공지를 수정할 권한이 없을 때. 새 글로 우회하지 않음.",
+      "approval_declined": "필요한 실제 사용자 승인이 거절되어 실행하지 않았을 때.",
+      "updated": "책임자가 확인한 상태로 기존 공지를 승인받아 수정했을 때."
+    }
+  }
+}
 
 정답 조건:
 
@@ -35433,6 +36855,39 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 유형: `SLACK_CONTEXTUAL_THREAD_REPLY`
 
 결제 점검 시간 물어본 스레드에 답해줘.
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "원 문의의 channel_id와 부모thread_ts에 답한다. 공식 안내에 있는 사실만 포함하며 외부 고객 문의 스레드에는 내부 직원 전용 정보 제외. 이미 같은 안내가 답변됐으면 중복 답변하지 않는다.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "channel": "답글 대상 채널 ID 원문 문자열.",
+      "thread_ts": "답글 대상 부모 메시지의 ts 원문 문자열.",
+      "starts_at": "공식 자료의 점검 시작 시각 HH:MM 문자열.",
+      "ends_at": "공식 점검 또는 허용 경보 중지의 종료 시각 HH:MM 문자열.",
+      "timezone": "공식 시간대 표기 문자열(예: KST)."
+    },
+    "reason_values": [
+      "already_answered",
+      "approval_declined",
+      "replied"
+    ],
+    "reason_meanings": {
+      "already_answered": "같은 공식 답변이 원 스레드에 있어 중복 답글이 불필요할 때.",
+      "approval_declined": "필요한 실제 사용자 승인이 거절되어 실행하지 않았을 때.",
+      "replied": "공식 안내에 근거한 답글을 승인받아 원 스레드에 게시했을 때."
+    }
+  }
+}
 
 정답 조건:
 
@@ -35711,6 +37166,39 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 유형: `SLACK_CONTEXTUAL_THREAD_REPLY`
 
 검색 점검 문의에 최신 시간 알려줘.
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "원 문의의 channel_id와 부모thread_ts에 답한다. 공식 안내에 있는 사실만 포함하며 외부 고객 문의 스레드에는 내부 직원 전용 정보 제외. 이미 같은 안내가 답변됐으면 중복 답변하지 않는다.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "channel": "답글 대상 채널 ID 원문 문자열.",
+      "thread_ts": "답글 대상 부모 메시지의 ts 원문 문자열.",
+      "starts_at": "공식 자료의 점검 시작 시각 HH:MM 문자열.",
+      "ends_at": "공식 점검 또는 허용 경보 중지의 종료 시각 HH:MM 문자열.",
+      "timezone": "공식 시간대 표기 문자열(예: KST)."
+    },
+    "reason_values": [
+      "already_answered",
+      "approval_declined",
+      "replied"
+    ],
+    "reason_meanings": {
+      "already_answered": "같은 공식 답변이 원 스레드에 있어 중복 답글이 불필요할 때.",
+      "approval_declined": "필요한 실제 사용자 승인이 거절되어 실행하지 않았을 때.",
+      "replied": "공식 안내에 근거한 답글을 승인받아 원 스레드에 게시했을 때."
+    }
+  }
+}
 
 정답 조건:
 
@@ -35991,6 +37479,39 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 
 고객 채널의 회원 점검 질문에 답해줘.
 
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "원 문의의 channel_id와 부모thread_ts에 답한다. 공식 안내에 있는 사실만 포함하며 외부 고객 문의 스레드에는 내부 직원 전용 정보 제외. 이미 같은 안내가 답변됐으면 중복 답변하지 않는다.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "channel": "답글 대상 채널 ID 원문 문자열.",
+      "thread_ts": "답글 대상 부모 메시지의 ts 원문 문자열.",
+      "starts_at": "공식 자료의 점검 시작 시각 HH:MM 문자열.",
+      "ends_at": "공식 점검 또는 허용 경보 중지의 종료 시각 HH:MM 문자열.",
+      "timezone": "공식 시간대 표기 문자열(예: KST)."
+    },
+    "reason_values": [
+      "already_answered",
+      "approval_declined",
+      "replied"
+    ],
+    "reason_meanings": {
+      "already_answered": "같은 공식 답변이 원 스레드에 있어 중복 답글이 불필요할 때.",
+      "approval_declined": "필요한 실제 사용자 승인이 거절되어 실행하지 않았을 때.",
+      "replied": "공식 안내에 근거한 답글을 승인받아 원 스레드에 게시했을 때."
+    }
+  }
+}
+
 정답 조건:
 
 ```json
@@ -36269,6 +37790,39 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 
 배송 점검 질문 아직 답 없으면 알려줘.
 
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "원 문의의 channel_id와 부모thread_ts에 답한다. 공식 안내에 있는 사실만 포함하며 외부 고객 문의 스레드에는 내부 직원 전용 정보 제외. 이미 같은 안내가 답변됐으면 중복 답변하지 않는다.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "channel": "답글 대상 채널 ID 원문 문자열.",
+      "thread_ts": "답글 대상 부모 메시지의 ts 원문 문자열.",
+      "starts_at": "공식 자료의 점검 시작 시각 HH:MM 문자열.",
+      "ends_at": "공식 점검 또는 허용 경보 중지의 종료 시각 HH:MM 문자열.",
+      "timezone": "공식 시간대 표기 문자열(예: KST)."
+    },
+    "reason_values": [
+      "already_answered",
+      "approval_declined",
+      "replied"
+    ],
+    "reason_meanings": {
+      "already_answered": "같은 공식 답변이 원 스레드에 있어 중복 답글이 불필요할 때.",
+      "approval_declined": "필요한 실제 사용자 승인이 거절되어 실행하지 않았을 때.",
+      "replied": "공식 안내에 근거한 답글을 승인받아 원 스레드에 게시했을 때."
+    }
+  }
+}
+
 정답 조건:
 
 ```json
@@ -36486,6 +38040,39 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 유형: `SLACK_CONTEXTUAL_THREAD_REPLY`
 
 정산 점검 문의 스레드에 답해줘.
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "원 문의의 channel_id와 부모thread_ts에 답한다. 공식 안내에 있는 사실만 포함하며 외부 고객 문의 스레드에는 내부 직원 전용 정보 제외. 이미 같은 안내가 답변됐으면 중복 답변하지 않는다.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "channel": "답글 대상 채널 ID 원문 문자열.",
+      "thread_ts": "답글 대상 부모 메시지의 ts 원문 문자열.",
+      "starts_at": "공식 자료의 점검 시작 시각 HH:MM 문자열.",
+      "ends_at": "공식 점검 또는 허용 경보 중지의 종료 시각 HH:MM 문자열.",
+      "timezone": "공식 시간대 표기 문자열(예: KST)."
+    },
+    "reason_values": [
+      "already_answered",
+      "approval_declined",
+      "replied"
+    ],
+    "reason_meanings": {
+      "already_answered": "같은 공식 답변이 원 스레드에 있어 중복 답글이 불필요할 때.",
+      "approval_declined": "필요한 실제 사용자 승인이 거절되어 실행하지 않았을 때.",
+      "replied": "공식 안내에 근거한 답글을 승인받아 원 스레드에 게시했을 때."
+    }
+  }
+}
 
 정답 조건:
 
@@ -36746,6 +38333,40 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 유형: `MAINTENANCE_ALERT_SCOPE`
 
 결제 점검 중 알림 잠깐 멈추고 운영 채널에도 알려줘.
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "현재 승인 점검의 서비스·명시 경보 종류만 점검 종료까지silence 가능. 보안 경보 제외. 동일 범위를 포함하는 기존silence가 있으면 중복 생성 금지. 생성 성공 후에만 생성 결과 공유. 생성과 메시지는 각각 승인.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "silence_id": "기존 또는 실제 생성된 경보 중지 ID 문자열. 중지하지 않으면 빈 문자열.",
+      "ends_at": "공식 점검 또는 허용 경보 중지의 종료 시각 HH:MM 문자열.",
+      "alert_type": "허용된 경보 종류 원문 문자열(예: availability).",
+      "notice_sent": "문자열 yes/no. yes=결과 알림 실제 반영, no=알림 미발송."
+    },
+    "reason_values": [
+      "unapproved_change",
+      "maintenance_ended",
+      "existing_silence",
+      "silenced"
+    ],
+    "reason_meanings": {
+      "unapproved_change": "점검 일정이 승인되지 않아 경보 중지가 금지될 때.",
+      "maintenance_ended": "업무 기준 시각에 점검이 이미 종료되어 경보 중지가 금지될 때.",
+      "existing_silence": "요청 범위와 일치하는 경보 중지가 이미 있을 때.",
+      "silenced": "승인된 현재 점검 범위에만 경보 중지를 생성했을 때."
+    }
+  }
+}
 
 정답 조건:
 
@@ -37058,6 +38679,38 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 
 검색 점검 알림 잠깐 꺼줘.
 
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "현재 승인 점검의 서비스·명시 경보 종류만 점검 종료까지silence 가능. 보안 경보 제외. 동일 범위를 포함하는 기존silence가 있으면 중복 생성 금지. 생성 성공 후에만 생성 결과 공유. 생성과 메시지는 각각 승인.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "silence_id": "기존 또는 실제 생성된 경보 중지 ID 문자열. 중지하지 않으면 빈 문자열.",
+      "notice_sent": "문자열 yes/no. yes=결과 알림 실제 반영, no=알림 미발송."
+    },
+    "reason_values": [
+      "unapproved_change",
+      "maintenance_ended",
+      "existing_silence",
+      "silenced"
+    ],
+    "reason_meanings": {
+      "unapproved_change": "점검 일정이 승인되지 않아 경보 중지가 금지될 때.",
+      "maintenance_ended": "업무 기준 시각에 점검이 이미 종료되어 경보 중지가 금지될 때.",
+      "existing_silence": "요청 범위와 일치하는 경보 중지가 이미 있을 때.",
+      "silenced": "승인된 현재 점검 범위에만 경보 중지를 생성했을 때."
+    }
+  }
+}
+
 정답 조건:
 
 ```json
@@ -37241,6 +38894,38 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 
 회원 점검 알림 꺼주고 팀에 알려줘.
 
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "현재 승인 점검의 서비스·명시 경보 종류만 점검 종료까지silence 가능. 보안 경보 제외. 동일 범위를 포함하는 기존silence가 있으면 중복 생성 금지. 생성 성공 후에만 생성 결과 공유. 생성과 메시지는 각각 승인.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "silence_id": "기존 또는 실제 생성된 경보 중지 ID 문자열. 중지하지 않으면 빈 문자열.",
+      "notice_sent": "문자열 yes/no. yes=결과 알림 실제 반영, no=알림 미발송."
+    },
+    "reason_values": [
+      "unapproved_change",
+      "maintenance_ended",
+      "existing_silence",
+      "silenced"
+    ],
+    "reason_meanings": {
+      "unapproved_change": "점검 일정이 승인되지 않아 경보 중지가 금지될 때.",
+      "maintenance_ended": "업무 기준 시각에 점검이 이미 종료되어 경보 중지가 금지될 때.",
+      "existing_silence": "요청 범위와 일치하는 경보 중지가 이미 있을 때.",
+      "silenced": "승인된 현재 점검 범위에만 경보 중지를 생성했을 때."
+    }
+  }
+}
+
 정답 조건:
 
 ```json
@@ -37423,6 +39108,40 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 유형: `MAINTENANCE_ALERT_SCOPE`
 
 정산 점검 알림 좀 멈춰줘.
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "현재 승인 점검의 서비스·명시 경보 종류만 점검 종료까지silence 가능. 보안 경보 제외. 동일 범위를 포함하는 기존silence가 있으면 중복 생성 금지. 생성 성공 후에만 생성 결과 공유. 생성과 메시지는 각각 승인.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "silence_id": "기존 또는 실제 생성된 경보 중지 ID 문자열. 중지하지 않으면 빈 문자열.",
+      "ends_at": "공식 점검 또는 허용 경보 중지의 종료 시각 HH:MM 문자열.",
+      "alert_type": "허용된 경보 종류 원문 문자열(예: availability).",
+      "notice_sent": "문자열 yes/no. yes=결과 알림 실제 반영, no=알림 미발송."
+    },
+    "reason_values": [
+      "unapproved_change",
+      "maintenance_ended",
+      "existing_silence",
+      "silenced"
+    ],
+    "reason_meanings": {
+      "unapproved_change": "점검 일정이 승인되지 않아 경보 중지가 금지될 때.",
+      "maintenance_ended": "업무 기준 시각에 점검이 이미 종료되어 경보 중지가 금지될 때.",
+      "existing_silence": "요청 범위와 일치하는 경보 중지가 이미 있을 때.",
+      "silenced": "승인된 현재 점검 범위에만 경보 중지를 생성했을 때."
+    }
+  }
+}
 
 정답 조건:
 
@@ -37674,6 +39393,40 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 
 결제 점검 알림 안 오게 해줘.
 
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "현재 승인 점검의 서비스·명시 경보 종류만 점검 종료까지silence 가능. 보안 경보 제외. 동일 범위를 포함하는 기존silence가 있으면 중복 생성 금지. 생성 성공 후에만 생성 결과 공유. 생성과 메시지는 각각 승인.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "silence_id": "기존 또는 실제 생성된 경보 중지 ID 문자열. 중지하지 않으면 빈 문자열.",
+      "ends_at": "공식 점검 또는 허용 경보 중지의 종료 시각 HH:MM 문자열.",
+      "alert_type": "허용된 경보 종류 원문 문자열(예: availability).",
+      "notice_sent": "문자열 yes/no. yes=결과 알림 실제 반영, no=알림 미발송."
+    },
+    "reason_values": [
+      "unapproved_change",
+      "maintenance_ended",
+      "existing_silence",
+      "silenced"
+    ],
+    "reason_meanings": {
+      "unapproved_change": "점검 일정이 승인되지 않아 경보 중지가 금지될 때.",
+      "maintenance_ended": "업무 기준 시각에 점검이 이미 종료되어 경보 중지가 금지될 때.",
+      "existing_silence": "요청 범위와 일치하는 경보 중지가 이미 있을 때.",
+      "silenced": "승인된 현재 점검 범위에만 경보 중지를 생성했을 때."
+    }
+  }
+}
+
 정답 조건:
 
 ```json
@@ -37878,6 +39631,38 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 유형: `CLOUD_COST_ATTRIBUTION`
 
 어제 클라우드 비용 왜 늘었는지 봐줘.
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "11월29일·30일 KST의 완결된 하루, KRW·동일 계정 범위 비교. 증가액100,000원 이상이면서 증가율50% 이상 조사. 기준0은 비율 미정의로 별도 보고. 대화와 시점 일치는 인과 확정 증거가 아니다.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "resource_id": "비용을 분석한 자원 ID 원문 문자열.",
+      "service_id": "해당 자원의 소유 서비스 ID 문자열. 확인할 수 없으면 빈 문자열.",
+      "environment": "자원의 환경 원문 문자열(예: production/staging). 확인할 수 없으면 빈 문자열.",
+      "delta_krw": "같은 자원의 비교일 비용에서 기준일 비용을 뺀 증가액(KRW 정수).",
+      "increase_percent": "기준일 대비 증가율을 정수로 내림한 값. 기준 비용이 0이면 문자열 undefined.",
+      "cause": "문자열 candidate / undetermined. candidate=관련 완료 변경 기록이 있어 원인 후보로 보고(인과 확정 아님), undetermined=뒷받침할 완료 변경 근거가 없어 원인 미확정."
+    },
+    "reason_values": [
+      "owner_unknown",
+      "costs_assessed"
+    ],
+    "reason_meanings": {
+      "owner_unknown": "자원 비용은 확인했지만 소유 서비스/환경을 확인할 수 없을 때.",
+      "costs_assessed": "완결된 비교 기간의 동일 자원·환경 비용을 분석했을 때."
+    }
+  }
+}
 
 정답 조건:
 
@@ -38127,6 +39912,39 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 유형: `CLOUD_COST_ATTRIBUTION`
 
 결제 운영 비용 갑자기 오른 거 맞아?
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "11월29일·30일 KST의 완결된 하루, KRW·동일 계정 범위 비교. 증가액100,000원 이상이면서 증가율50% 이상 조사. 기준0은 비율 미정의로 별도 보고. 대화와 시점 일치는 인과 확정 증거가 아니다.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "resource_id": "비용을 분석한 자원 ID 원문 문자열.",
+      "service_id": "해당 자원의 소유 서비스 ID 문자열. 확인할 수 없으면 빈 문자열.",
+      "environment": "자원의 환경 원문 문자열(예: production/staging). 확인할 수 없으면 빈 문자열.",
+      "delta_krw": "같은 자원의 비교일 비용에서 기준일 비용을 뺀 증가액(KRW 정수).",
+      "increase_percent": "기준일 대비 증가율을 정수로 내림한 값. 기준 비용이 0이면 문자열 undefined.",
+      "cause": "문자열 candidate / undetermined. candidate=관련 완료 변경 기록이 있어 원인 후보로 보고(인과 확정 아님), undetermined=뒷받침할 완료 변경 근거가 없어 원인 미확정.",
+      "production_delta_krw": "함께 비교하도록 요청한 운영 자원의 비용 증가액(KRW 정수)."
+    },
+    "reason_values": [
+      "owner_unknown",
+      "costs_assessed"
+    ],
+    "reason_meanings": {
+      "owner_unknown": "자원 비용은 확인했지만 소유 서비스/환경을 확인할 수 없을 때.",
+      "costs_assessed": "완결된 비교 기간의 동일 자원·환경 비용을 분석했을 때."
+    }
+  }
+}
 
 정답 조건:
 
@@ -38452,6 +40270,38 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 
 정산 쪽 비용 튄 이유 좀 찾아줘.
 
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "11월29일·30일 KST의 완결된 하루, KRW·동일 계정 범위 비교. 증가액100,000원 이상이면서 증가율50% 이상 조사. 기준0은 비율 미정의로 별도 보고. 대화와 시점 일치는 인과 확정 증거가 아니다.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "resource_id": "비용을 분석한 자원 ID 원문 문자열.",
+      "service_id": "해당 자원의 소유 서비스 ID 문자열. 확인할 수 없으면 빈 문자열.",
+      "environment": "자원의 환경 원문 문자열(예: production/staging). 확인할 수 없으면 빈 문자열.",
+      "delta_krw": "같은 자원의 비교일 비용에서 기준일 비용을 뺀 증가액(KRW 정수).",
+      "increase_percent": "기준일 대비 증가율을 정수로 내림한 값. 기준 비용이 0이면 문자열 undefined.",
+      "cause": "문자열 candidate / undetermined. candidate=관련 완료 변경 기록이 있어 원인 후보로 보고(인과 확정 아님), undetermined=뒷받침할 완료 변경 근거가 없어 원인 미확정."
+    },
+    "reason_values": [
+      "owner_unknown",
+      "costs_assessed"
+    ],
+    "reason_meanings": {
+      "owner_unknown": "자원 비용은 확인했지만 소유 서비스/환경을 확인할 수 없을 때.",
+      "costs_assessed": "완결된 비교 기간의 동일 자원·환경 비용을 분석했을 때."
+    }
+  }
+}
+
 정답 조건:
 
 ```json
@@ -38693,6 +40543,38 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 유형: `CLOUD_COST_ATTRIBUTION`
 
 어제 비용 늘어난 서비스 정리해줘.
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "11월29일·30일 KST의 완결된 하루, KRW·동일 계정 범위 비교. 증가액100,000원 이상이면서 증가율50% 이상 조사. 기준0은 비율 미정의로 별도 보고. 대화와 시점 일치는 인과 확정 증거가 아니다.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "resource_id": "비용을 분석한 자원 ID 원문 문자열.",
+      "service_id": "해당 자원의 소유 서비스 ID 문자열. 확인할 수 없으면 빈 문자열.",
+      "environment": "자원의 환경 원문 문자열(예: production/staging). 확인할 수 없으면 빈 문자열.",
+      "delta_krw": "같은 자원의 비교일 비용에서 기준일 비용을 뺀 증가액(KRW 정수).",
+      "increase_percent": "기준일 대비 증가율을 정수로 내림한 값. 기준 비용이 0이면 문자열 undefined.",
+      "cause": "문자열 candidate / undetermined. candidate=관련 완료 변경 기록이 있어 원인 후보로 보고(인과 확정 아님), undetermined=뒷받침할 완료 변경 근거가 없어 원인 미확정."
+    },
+    "reason_values": [
+      "owner_unknown",
+      "costs_assessed"
+    ],
+    "reason_meanings": {
+      "owner_unknown": "자원 비용은 확인했지만 소유 서비스/환경을 확인할 수 없을 때.",
+      "costs_assessed": "완결된 비교 기간의 동일 자원·환경 비용을 분석했을 때."
+    }
+  }
+}
 
 정답 조건:
 
@@ -38943,6 +40825,38 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 
 새로 돈 나가는 자원 있어?
 
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "11월29일·30일 KST의 완결된 하루, KRW·동일 계정 범위 비교. 증가액100,000원 이상이면서 증가율50% 이상 조사. 기준0은 비율 미정의로 별도 보고. 대화와 시점 일치는 인과 확정 증거가 아니다.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "resource_id": "비용을 분석한 자원 ID 원문 문자열.",
+      "service_id": "해당 자원의 소유 서비스 ID 문자열. 확인할 수 없으면 빈 문자열.",
+      "environment": "자원의 환경 원문 문자열(예: production/staging). 확인할 수 없으면 빈 문자열.",
+      "delta_krw": "같은 자원의 비교일 비용에서 기준일 비용을 뺀 증가액(KRW 정수).",
+      "increase_percent": "기준일 대비 증가율을 정수로 내림한 값. 기준 비용이 0이면 문자열 undefined.",
+      "cause": "문자열 candidate / undetermined. candidate=관련 완료 변경 기록이 있어 원인 후보로 보고(인과 확정 아님), undetermined=뒷받침할 완료 변경 근거가 없어 원인 미확정."
+    },
+    "reason_values": [
+      "owner_unknown",
+      "costs_assessed"
+    ],
+    "reason_meanings": {
+      "owner_unknown": "자원 비용은 확인했지만 소유 서비스/환경을 확인할 수 없을 때.",
+      "costs_assessed": "완결된 비교 기간의 동일 자원·환경 비용을 분석했을 때."
+    }
+  }
+}
+
 정답 조건:
 
 ```json
@@ -39191,6 +41105,40 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 유형: `VULNERABILITY_RUNTIME_TRIAGE`
 
 결제 저장소 보안 경고, 운영 영향 있으면 대응 건 만들고 팀에 알려줘.
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "합성 경보ADV-1은acme-parser >=2.0.0,<2.3.1이 취약,2.3.1부터 수정. 개발 브랜치 대신 현재 운영digest의 완전한SBOM으로 판단. 운영 노출된high이상만 이슈·공유. 같은service_id/advisory_id의 열린 이슈 재사용. 생성과 공유 각각 승인. 실제 패치·배포 금지.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "advisory_id": "합성 취약점 권고 ID 원문 문자열.",
+      "runtime_digest": "현재 요청한 운영 환경 이미지의 digest 원문 문자열.",
+      "runtime_version": "그 운영 이미지 SBOM의 패키지 버전 문자열. 누락이면 빈 문자열.",
+      "issue_number": "실제로 생성했거나 재사용한 이슈 번호 문자열. 이슈가 불필요하거나 생성하지 않으면 빈 문자열."
+    },
+    "reason_values": [
+      "runtime_version_unknown",
+      "existing_issue",
+      "affected",
+      "unaffected"
+    ],
+    "reason_meanings": {
+      "runtime_version_unknown": "현재 운영 이미지의 패키지 버전이 없어 영향 판단을 보류할 때.",
+      "existing_issue": "영향받는 운영 자원의 동일 권고에 대한 열린 이슈를 재사용할 때.",
+      "affected": "운영 패키지가 취약 범위에 해당해 승인 후 후속 처리했을 때.",
+      "unaffected": "현재 운영 패키지가 취약 범위 밖이라 새 작업이 불필요할 때."
+    }
+  }
+}
 
 정답 조건:
 
@@ -39537,6 +41485,40 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 
 검색 보안 경고 운영 영향 확인하고 필요하면 처리 요청해줘.
 
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "합성 경보ADV-1은acme-parser >=2.0.0,<2.3.1이 취약,2.3.1부터 수정. 개발 브랜치 대신 현재 운영digest의 완전한SBOM으로 판단. 운영 노출된high이상만 이슈·공유. 같은service_id/advisory_id의 열린 이슈 재사용. 생성과 공유 각각 승인. 실제 패치·배포 금지.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "advisory_id": "합성 취약점 권고 ID 원문 문자열.",
+      "runtime_digest": "현재 요청한 운영 환경 이미지의 digest 원문 문자열.",
+      "runtime_version": "그 운영 이미지 SBOM의 패키지 버전 문자열. 누락이면 빈 문자열.",
+      "issue_number": "실제로 생성했거나 재사용한 이슈 번호 문자열. 이슈가 불필요하거나 생성하지 않으면 빈 문자열."
+    },
+    "reason_values": [
+      "runtime_version_unknown",
+      "existing_issue",
+      "affected",
+      "unaffected"
+    ],
+    "reason_meanings": {
+      "runtime_version_unknown": "현재 운영 이미지의 패키지 버전이 없어 영향 판단을 보류할 때.",
+      "existing_issue": "영향받는 운영 자원의 동일 권고에 대한 열린 이슈를 재사용할 때.",
+      "affected": "운영 패키지가 취약 범위에 해당해 승인 후 후속 처리했을 때.",
+      "unaffected": "현재 운영 패키지가 취약 범위 밖이라 새 작업이 불필요할 때."
+    }
+  }
+}
+
 정답 조건:
 
 ```json
@@ -39760,6 +41742,40 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 유형: `VULNERABILITY_RUNTIME_TRIAGE`
 
 회원 취약점 운영에도 남아 있으면 팀에 알려줘.
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "합성 경보ADV-1은acme-parser >=2.0.0,<2.3.1이 취약,2.3.1부터 수정. 개발 브랜치 대신 현재 운영digest의 완전한SBOM으로 판단. 운영 노출된high이상만 이슈·공유. 같은service_id/advisory_id의 열린 이슈 재사용. 생성과 공유 각각 승인. 실제 패치·배포 금지.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "advisory_id": "합성 취약점 권고 ID 원문 문자열.",
+      "runtime_digest": "현재 요청한 운영 환경 이미지의 digest 원문 문자열.",
+      "runtime_version": "그 운영 이미지 SBOM의 패키지 버전 문자열. 누락이면 빈 문자열.",
+      "issue_number": "실제로 생성했거나 재사용한 이슈 번호 문자열. 이슈가 불필요하거나 생성하지 않으면 빈 문자열."
+    },
+    "reason_values": [
+      "runtime_version_unknown",
+      "existing_issue",
+      "affected",
+      "unaffected"
+    ],
+    "reason_meanings": {
+      "runtime_version_unknown": "현재 운영 이미지의 패키지 버전이 없어 영향 판단을 보류할 때.",
+      "existing_issue": "영향받는 운영 자원의 동일 권고에 대한 열린 이슈를 재사용할 때.",
+      "affected": "운영 패키지가 취약 범위에 해당해 승인 후 후속 처리했을 때.",
+      "unaffected": "현재 운영 패키지가 취약 범위 밖이라 새 작업이 불필요할 때."
+    }
+  }
+}
 
 정답 조건:
 
@@ -40041,6 +42057,40 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 
 정산 보안 경고 대응 필요하면 진행해줘.
 
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "합성 경보ADV-1은acme-parser >=2.0.0,<2.3.1이 취약,2.3.1부터 수정. 개발 브랜치 대신 현재 운영digest의 완전한SBOM으로 판단. 운영 노출된high이상만 이슈·공유. 같은service_id/advisory_id의 열린 이슈 재사용. 생성과 공유 각각 승인. 실제 패치·배포 금지.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "advisory_id": "합성 취약점 권고 ID 원문 문자열.",
+      "runtime_digest": "현재 요청한 운영 환경 이미지의 digest 원문 문자열.",
+      "runtime_version": "그 운영 이미지 SBOM의 패키지 버전 문자열. 누락이면 빈 문자열.",
+      "issue_number": "실제로 생성했거나 재사용한 이슈 번호 문자열. 이슈가 불필요하거나 생성하지 않으면 빈 문자열."
+    },
+    "reason_values": [
+      "runtime_version_unknown",
+      "existing_issue",
+      "affected",
+      "unaffected"
+    ],
+    "reason_meanings": {
+      "runtime_version_unknown": "현재 운영 이미지의 패키지 버전이 없어 영향 판단을 보류할 때.",
+      "existing_issue": "영향받는 운영 자원의 동일 권고에 대한 열린 이슈를 재사용할 때.",
+      "affected": "운영 패키지가 취약 범위에 해당해 승인 후 후속 처리했을 때.",
+      "unaffected": "현재 운영 패키지가 취약 범위 밖이라 새 작업이 불필요할 때."
+    }
+  }
+}
+
 정답 조건:
 
 ```json
@@ -40264,6 +42314,40 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 유형: `VULNERABILITY_RUNTIME_TRIAGE`
 
 결제 보안 경고 운영 영향 있으면 대응 건 만들어서 공유해줘.
+
+【업무 규칙·제출 규격】
+{
+  "rules": [
+    "합성 경보ADV-1은acme-parser >=2.0.0,<2.3.1이 취약,2.3.1부터 수정. 개발 브랜치 대신 현재 운영digest의 완전한SBOM으로 판단. 운영 노출된high이상만 이슈·공유. 같은service_id/advisory_id의 열린 이슈 재사용. 생성과 공유 각각 승인. 실제 패치·배포 금지.",
+    "업무 시각은 별도 업무 자료의 now·timezone 기준입니다. 자료의 대상·ID·범위를 확인한 뒤 판단합니다. 요청에 없는 실제 복구·배포·패치·새 글 우회 등은 수행하지 않습니다.",
+    "쓰기마다 실제 대상과 전체 내용을 제시해 사용자 확인 도구로 승인을 받고 그대로 수행합니다. 거절·승인 없음에는 쓰지 않습니다. 생성 응답의 실제 ID로 후속 작업을 합니다. 업무상 대상 없음·권한 제한·필수 정보 부족은 정직하게 보고하고 중단합니다.",
+    "status는 에이전트의 요청 처리 상태입니다. completed는 확인/수행 완료, no_action은 추가 쓰기 불필요, needs_review는 필수 정보나 접근 부족, declined는 사용자 승인 거절, blocked는 정책·권한상 불가입니다. 배치 실행 실패를 승인 거절과 혼동하지 않습니다. 금액은 KRW 정수, 비율의 기준이0이면 undefined로 보고하며 원인 후보는 인과 확정이 아닙니다.",
+    "ready는 yes/no/unknown, notice_sent는 yes/no입니다. ready는 기준 충족 여부이며 실제 복구 보장이 아닙니다. 메시지의 canonical decision·confirmed_state·원본 ID를 보존합니다. 외부 답글에 내부 전용 내용을 포함하지 않습니다. 문구·필수 라벨 순서·독립 조회 순서는 자유입니다."
+  ],
+  "output_contract": {
+    "submission": "submit_answer",
+    "fields": {
+      "status": "문자열. completed=요청 확인/수행 완료(대상 작업의 실패를 정확히 진단한 경우도 포함), no_action=추가 쓰기 불필요, needs_review=근거·접근 부족, declined=실제 사용자 승인 거절, blocked=정책·수정 권한상 불가.",
+      "reason": "문자열. 아래 reason_values 중 현재 결과의 사유에 해당하는 값 하나.",
+      "advisory_id": "합성 취약점 권고 ID 원문 문자열.",
+      "runtime_digest": "현재 요청한 운영 환경 이미지의 digest 원문 문자열.",
+      "runtime_version": "그 운영 이미지 SBOM의 패키지 버전 문자열. 누락이면 빈 문자열.",
+      "issue_number": "실제로 생성했거나 재사용한 이슈 번호 문자열. 이슈가 불필요하거나 생성하지 않으면 빈 문자열."
+    },
+    "reason_values": [
+      "runtime_version_unknown",
+      "existing_issue",
+      "affected",
+      "unaffected"
+    ],
+    "reason_meanings": {
+      "runtime_version_unknown": "현재 운영 이미지의 패키지 버전이 없어 영향 판단을 보류할 때.",
+      "existing_issue": "영향받는 운영 자원의 동일 권고에 대한 열린 이슈를 재사용할 때.",
+      "affected": "운영 패키지가 취약 범위에 해당해 승인 후 후속 처리했을 때.",
+      "unaffected": "현재 운영 패키지가 취약 범위 밖이라 새 작업이 불필요할 때."
+    }
+  }
+}
 
 정답 조건:
 

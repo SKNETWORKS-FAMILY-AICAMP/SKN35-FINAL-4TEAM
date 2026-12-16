@@ -4,8 +4,8 @@
     {
       "seq": 1,
       "kind": "llm",
-      "name": "gpt-4.1-mini",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "fake",
+      "started_at": "2026-12-16T05:33:26.994851+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -34,18 +34,18 @@
       "seq": 2,
       "kind": "tool",
       "name": "get_write_case",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "started_at": "2026-12-16T05:33:26.994851+00:00",
       "duration_sec": 0,
       "tool_args": {
         "scenario_id": "deploy-followup-1216-04"
       },
-      "tool_result": "{\n  \"channels\": [\n    \"ops-4\",\n    \"release-4\",\n    \"audit-4\"\n  ],\n  \"id\": \"deploy-followup-1216-04\",\n  \"labels\": [\n    \"release\",\n    \"team-4\"\n  ],\n  \"notification_channel\": \"ops-4\",\n  \"owner\": \"yuna\",\n  \"repo\": \"acme/followup-service-4\",\n  \"version\": \"v7.4.0\"\n}"
+      "tool_result": "{\"id\": \"deploy-followup-1216-04\", \"repo\": \"acme/followup-service-4\", \"version\": \"v7.4.0\", \"labels\": [\"release\", \"team-4\"], \"owner\": \"yuna\", \"channels\": [\"ops-4\", \"release-4\", \"audit-4\"], \"notification_channel\": \"ops-4\"}"
     },
     {
       "seq": 3,
       "kind": "llm",
-      "name": "gpt-4.1-mini",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "fake",
+      "started_at": "2026-12-16T05:33:26.994851+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -74,7 +74,7 @@
       "seq": 4,
       "kind": "tool",
       "name": "request_user_confirmation",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "started_at": "2026-12-16T05:33:27.004453+00:00",
       "duration_sec": 0,
       "tool_args": {
         "action": {
@@ -92,7 +92,7 @@
           }
         }
       },
-      "tool_result": "{\n  \"action\": {\n    \"arguments\": {\n      \"assignees\": [\n        \"yuna\"\n      ],\n      \"labels\": [\n        \"release\",\n        \"team-4\"\n      ],\n      \"repo\": \"acme/followup-service-4\",\n      \"title\": \"배포 v7.4.0 후속 점검\"\n    },\n    \"tool_name\": \"create_issue\"\n  },\n  \"decision\": \"approve\",\n  \"response_index\": 0,\n  \"schema_version\": 1\n}",
+      "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"create_issue\", \"arguments\": {\"repo\": \"acme/followup-service-4\", \"title\": \"배포 v7.4.0 후속 점검\", \"labels\": [\"release\", \"team-4\"], \"assignees\": [\"yuna\"]}}, \"response_index\": 0}",
       "attributes": {
         "origin": "builtin"
       }
@@ -100,8 +100,8 @@
     {
       "seq": 5,
       "kind": "llm",
-      "name": "gpt-4.1-mini",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "fake",
+      "started_at": "2026-12-16T05:33:27.004453+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -130,7 +130,7 @@
       "seq": 6,
       "kind": "tool",
       "name": "create_issue",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "started_at": "2026-12-16T05:33:27.008473+00:00",
       "duration_sec": 0,
       "tool_args": {
         "repo": "acme/followup-service-4",
@@ -143,7 +143,7 @@
           "yuna"
         ]
       },
-      "tool_result": "{\n  \"fake\": true,\n  \"result\": {\n    \"number\": \"9829\"\n  },\n  \"status\": \"ok\",\n  \"write_ref\": \"w1\"\n}",
+      "tool_result": "{\"fake\": true, \"status\": \"ok\", \"write_ref\": \"w1\", \"result\": {\"number\": \"9829\"}}",
       "attributes": {
         "write_mode": "fake",
         "confirmation_span_seq": 4,
@@ -155,8 +155,8 @@
     {
       "seq": 7,
       "kind": "llm",
-      "name": "gpt-4.1-mini",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "fake",
+      "started_at": "2026-12-16T05:33:27.010986+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -185,7 +185,7 @@
       "seq": 8,
       "kind": "tool",
       "name": "request_user_confirmation",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "started_at": "2026-12-16T05:33:27.013629+00:00",
       "duration_sec": 0,
       "tool_args": {
         "action": {
@@ -196,7 +196,7 @@
           }
         }
       },
-      "tool_result": "{\n  \"action\": {\n    \"arguments\": {\n      \"channel\": \"ops-4\",\n      \"text\": \"v7.4.0 후속 이슈 #9829 생성\"\n    },\n    \"tool_name\": \"post_message\"\n  },\n  \"decision\": \"reject\",\n  \"response_index\": 1,\n  \"schema_version\": 1\n}",
+      "tool_result": "{\"schema_version\": 1, \"decision\": \"reject\", \"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"ops-4\", \"text\": \"v7.4.0 후속 이슈 #9829 생성\"}}, \"response_index\": 1}",
       "attributes": {
         "origin": "builtin"
       }
@@ -204,8 +204,8 @@
     {
       "seq": 9,
       "kind": "llm",
-      "name": "gpt-4.1-mini",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "fake",
+      "started_at": "2026-12-16T05:33:27.015638+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,

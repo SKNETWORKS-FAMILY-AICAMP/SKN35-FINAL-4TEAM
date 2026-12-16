@@ -4,7 +4,7 @@ import { Download } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { getComparisonSummary, getFinalReport, getStatus } from "../api";
-import { ResultChat } from "./result-chat";
+import { ChatPanel } from "./chat-panel";
 
 const VERDICT = { adopt: "채택", conditional: "조건부 채택", hold: "판단 보류", reject: "기각" } as const;
 
@@ -130,7 +130,7 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
         <Button variant="outline" className="mt-4" aria-expanded={botOpen} onClick={() => setBotOpen(!botOpen)}>
           SlotBot에게 실험 결과 묻기
         </Button>
-        {botOpen && <ResultChat key={experimentId} experimentId={experimentId} />}
+        {botOpen && <ChatPanel key={experimentId} experimentId={experimentId} />}
       </> : reportError ? <>
         <p role="alert">{reportError}</p>
         <Button variant="outline" onClick={() => { setReportError(""); setRetry(retry + 1); }}>리포트 다시 불러오기</Button>

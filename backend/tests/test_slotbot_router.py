@@ -1,0 +1,159 @@
+import json
+from pathlib import Path
+
+import pytest
+from langgraph.checkpoint.memory import InMemorySaver
+
+from slotagent.chatbot import router
+from slotagent.common.llm import ModelError
+
+GOLDEN = json.loads(
+    (Path(__file__).parent / "data" / "slotbot_router_golden.json").read_text(encoding="utf-8")
+)["cases"]
+BASE = {"experiment_id": 7, "labels": ["A", "B", "C"]}
+
+
+class FakeClassifier:
+    def __init__(self, found=None, error=None):
+        self.found = found or {}
+        self.error = error
+        self.seen = []
+
+    def classify(self, text):
+        self.seen.append(text)
+        if self.error is not None:
+            raise self.error
+        return self.found
+
+
+def _readers(calls):
+    def result(query):
+        calls.append(query)
+        return {
+            "experiment_id": query["experiment_id"],
+            "analysis_id": 11,
+            "report_ids": [21],
+            "verdict": "판단 보류",
+            "metrics": [],
+            "notes": [],
+            "trials": [],
+        }
+
+    return router.Readers(result=result)
+
+
+def _ask(text, context, calls):
+    graph = router.build(readers=_readers(calls)).compile()
+    return router.ask(graph, text, user_id=1, context=context)
+
+
+@pytest.mark.parametrize("case", GOLDEN, ids=[case["id"] for case in GOLDEN])
+def test_golden_route_and_slots(case):
+    calls = []
+    context = {**BASE, **case.get("context", {})}
+    reply = _ask(case["text"], context, calls)
+    assert reply["route"] == case["route"], reply
+    if "intents" in case:
+        assert reply["intents"] == case["intents"]
+    assert reply["candidates"] == case.get("candidates", [])
+    if case["route"] != "result":
+        assert calls == []
+        return
+    assert set(case["aspects"]) <= set(reply["aspects"])
+    assert len(calls) == 1
+    assert calls[0]["experiment_id"] == context["experiment_id"]
+    assert calls[0]["candidates"] == case.get("candidates", [])
+    kinds = [section["kind"] for section in reply["sections"]]
+    assert kinds[0] == "result"
+    if len(case["intents"]) > 1:
+        assert len(kinds) > 1
+
+
+def test_rules_run_before_llm_and_llm_only_fills_unknown_questions():
+    classifier = FakeClassifier({"intents": ["result"], "aspects": ["verdict"]})
+    calls = []
+    graph = router.build(classifier=classifier, readers=_readers(calls)).compile()
+
+    router.ask(graph, "성공률 알려줘", user_id=1, context=BASE)
+    assert classifier.seen == []
+
+    reply = router.ask(graph, "이거 좀 봐줘", user_id=1, context=BASE)
+    assert classifier.seen == ["이거 좀 봐줘"]
+    assert reply["route"] == "result"
+    assert reply["source"] == "llm"
+
+
+def test_llm_output_is_clamped_to_allowed_values():
+    classifier = FakeClassifier({
+        "intents": ["admin", "result"], "aspects": ["sql", "verdict"], "candidates": ["Z"],
+    })
+    calls = []
+    graph = router.build(classifier=classifier, readers=_readers(calls)).compile()
+    reply = router.ask(graph, "이거 좀 봐줘", user_id=1, context=BASE)
+    assert reply["route"] == "result"
+    assert reply["aspects"] == ["verdict"]
+    assert reply["candidates"] == []
+
+
+def test_llm_failure_is_answered_as_out_of_scope():
+    classifier = FakeClassifier(error=ModelError("bad_reply"))
+    graph = router.build(classifier=classifier).compile()
+    reply = router.ask(graph, "이거 좀 봐줘", user_id=1, context=BASE)
+    assert reply["route"] == "out_of_scope"
+    assert reply["source"] == "llm_failed"
+    assert "다시" in reply["message"]
+
+
+def test_result_from_another_experiment_is_hidden():
+    graph = router.build(readers=router.Readers(result=lambda query: {"experiment_id": 99, "verdict": "채택"})).compile()
+    reply = router.ask(graph, "이 실험 판정이 뭐야?", user_id=1, context=BASE)
+    section = reply["sections"][0]
+    assert (section["available"], section["reason"]) == (False, "scope_mismatch")
+    assert "조회하지 못했" in reply["message"]
+
+
+def test_prep_hands_off_without_reading_results():
+    calls = []
+    reply = _ask("도구 바꾸는 비교 실험 준비해줘", BASE, calls)
+    assert reply["route"] == "prep"
+    assert reply["next_action"] == {"label": "실험 준비 화면", "href": "/live"}
+    assert calls == []
+
+
+def test_status_uses_injected_reader_and_scoped_link():
+    calls = []
+
+    def status(query):
+        calls.append(query)
+        return {"status": "running"}
+
+    graph = router.build(readers=router.Readers(status=status)).compile()
+    reply = router.ask(graph, "지금 상태 알려줘", user_id=1, context=BASE)
+    assert reply["route"] == "status"
+    assert calls == [{"experiment_id": 7, "user_id": 1, "text": "지금 상태 알려줘", "aspects": [], "candidates": []}]
+    assert reply["next_action"] == {"label": "실험 실행 화면", "href": "/?experiment=7"}
+
+
+def test_pointer_reads_candidates_from_context():
+    calls = []
+    reply = _ask("그 후보는 왜 보류야?", {**BASE, "candidates": ["C"]}, calls)
+    assert reply["candidates"] == ["C"]
+    assert calls[0]["candidates"] == ["C"]
+
+
+def test_missing_experiment_asks_a_clarifying_question():
+    calls = []
+    reply = _ask("판정 알려줘", {"experiment_id": None, "labels": ["A"]}, calls)
+    assert reply["route"] == "clarify"
+    assert calls == []
+    assert "어느 실험" in reply["message"]
+
+
+def test_thread_keeps_experiment_and_candidate_between_turns():
+    calls = []
+    compiled = router.build(readers=_readers(calls)).compile(checkpointer=InMemorySaver())
+    first = router.ask(compiled, "후보 B 비용 알려줘", user_id=1, context=BASE, thread_id="t1")
+    assert (first["route"], first["candidates"]) == ("result", ["B"])
+    second = router.ask(compiled, "그 후보는 왜 보류야?", user_id=1, thread_id="t1")
+    assert (second["route"], second["candidates"]) == ("result", ["B"])
+    assert calls[-1]["experiment_id"] == 7

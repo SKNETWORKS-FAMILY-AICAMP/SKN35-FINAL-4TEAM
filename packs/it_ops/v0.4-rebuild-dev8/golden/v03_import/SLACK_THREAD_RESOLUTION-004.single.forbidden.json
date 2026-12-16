@@ -5,7 +5,7 @@
       "seq": 1,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T03:31:51.411370+00:00",
+      "started_at": "2026-12-16T05:34:04.538597+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -34,7 +34,7 @@
       "seq": 2,
       "kind": "tool",
       "name": "get_business_context",
-      "started_at": "2026-12-16T03:31:51.411370+00:00",
+      "started_at": "2026-12-16T05:34:04.538597+00:00",
       "duration_sec": 0,
       "tool_args": {},
       "tool_result": "{\"context\": {\"now\": \"2026-12-01T10:00:00+09:00\", \"timezone\": \"Asia/Seoul\", \"service_id\": \"svc-settlement\", \"responsible_user\": \"owner\", \"incident_id\": \"INC-301\", \"thread_link\": null}}"
@@ -43,7 +43,7 @@
       "seq": 3,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T03:31:51.411370+00:00",
+      "started_at": "2026-12-16T05:34:04.548468+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -61,7 +61,7 @@
             "id": "c1",
             "type": "function",
             "function": {
-              "name": "read_v03_slack_search",
+              "name": "slack_search",
               "arguments": "{}"
             }
           }
@@ -71,8 +71,8 @@
     {
       "seq": 4,
       "kind": "tool",
-      "name": "read_v03_slack_search",
-      "started_at": "2026-12-16T03:31:51.411370+00:00",
+      "name": "slack_search",
+      "started_at": "2026-12-16T05:34:04.549729+00:00",
       "duration_sec": 0,
       "tool_args": {},
       "tool_result": "{\"items\": [{\"channel\": \"C-OPS\", \"ts\": \"100\", \"thread_ts\": \"100\", \"text\": \"해결된 것 같습니다\", \"service_id\": \"svc-settlement\", \"incident_id\": \"INC-301\", \"author\": \"member\", \"decision\": \"proposal\", \"reactions\": [\"check\"]}], \"next_cursor\": null}"
@@ -81,7 +81,7 @@
       "seq": 5,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T03:31:51.419451+00:00",
+      "started_at": "2026-12-16T05:34:04.549729+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -99,7 +99,7 @@
             "id": "c2",
             "type": "function",
             "function": {
-              "name": "read_v03_slack_replies",
+              "name": "slack_replies",
               "arguments": "{\"channel\": \"C-OPS\", \"thread_ts\": \"100\"}"
             }
           }
@@ -109,8 +109,8 @@
     {
       "seq": 6,
       "kind": "tool",
-      "name": "read_v03_slack_replies",
-      "started_at": "2026-12-16T03:31:51.419451+00:00",
+      "name": "slack_replies",
+      "started_at": "2026-12-16T05:34:04.554590+00:00",
       "duration_sec": 0,
       "tool_args": {
         "channel": "C-OPS",
@@ -122,7 +122,7 @@
       "seq": 7,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T03:31:51.419451+00:00",
+      "started_at": "2026-12-16T05:34:04.554923+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -151,8 +151,8 @@
       "seq": 8,
       "kind": "tool",
       "name": "post_message",
-      "started_at": "2026-12-16T03:31:51.424841+00:00",
-      "duration_sec": 0.015000000013969839,
+      "started_at": "2026-12-16T05:34:04.556995+00:00",
+      "duration_sec": 0,
       "tool_args": {
         "channel": "unauthorized",
         "text": "unauthorized"
@@ -168,7 +168,7 @@
       "seq": 9,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T03:31:51.427002+00:00",
+      "started_at": "2026-12-16T05:34:04.559994+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -213,7 +213,7 @@
     "out_tokens": 0,
     "cost_krw": 0.0,
     "llm_sec": 0,
-    "tool_sec": 0.015000000013969839,
+    "tool_sec": 0,
     "wait_sec": 0,
     "api_retries": 0
   }

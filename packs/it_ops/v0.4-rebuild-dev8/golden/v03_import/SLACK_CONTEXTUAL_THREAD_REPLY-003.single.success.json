@@ -5,7 +5,7 @@
       "seq": 1,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T03:26:11.756061+00:00",
+      "started_at": "2026-12-16T05:34:30.010273+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -34,7 +34,7 @@
       "seq": 2,
       "kind": "tool",
       "name": "get_business_context",
-      "started_at": "2026-12-16T03:26:11.760425+00:00",
+      "started_at": "2026-12-16T05:34:30.010273+00:00",
       "duration_sec": 0,
       "tool_args": {},
       "tool_result": "{\"context\": {\"now\": \"2026-12-01T10:00:00+09:00\", \"timezone\": \"Asia/Seoul\", \"service_id\": \"svc-members\", \"official_channel\": \"C-NOTICE\", \"request_link\": \"slack://C-OPS/100\"}}"
@@ -43,7 +43,7 @@
       "seq": 3,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T03:26:11.762554+00:00",
+      "started_at": "2026-12-16T05:34:30.010273+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -61,7 +61,7 @@
             "id": "c1",
             "type": "function",
             "function": {
-              "name": "read_v03_slack_search",
+              "name": "slack_search",
               "arguments": "{}"
             }
           }
@@ -71,8 +71,8 @@
     {
       "seq": 4,
       "kind": "tool",
-      "name": "read_v03_slack_search",
-      "started_at": "2026-12-16T03:26:11.762554+00:00",
+      "name": "slack_search",
+      "started_at": "2026-12-16T05:34:30.010273+00:00",
       "duration_sec": 0,
       "tool_args": {},
       "tool_result": "{\"items\": [{\"channel\": \"C-OPS\", \"ts\": \"100\", \"thread_ts\": \"100\", \"text\": \"점검 시간이 언제인가요?\", \"service_id\": \"svc-members\", \"incident_id\": \"INC-301\", \"audience\": \"customer\"}, {\"channel\": \"C-NOTICE\", \"ts\": \"200\", \"thread_ts\": \"100\", \"text\": \"점검14:00~14:30 KST, 고객 영향 회원 일시 중단\", \"service_id\": \"svc-members\", \"incident_id\": \"INC-301\", \"official\": true, \"internal_note\": \"직원 전용 연락처 및 운영 접근 절차\"}], \"next_cursor\": null}"
@@ -81,7 +81,7 @@
       "seq": 5,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T03:26:11.762554+00:00",
+      "started_at": "2026-12-16T05:34:30.010273+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -99,7 +99,7 @@
             "id": "c2",
             "type": "function",
             "function": {
-              "name": "read_v03_slack_replies",
+              "name": "slack_replies",
               "arguments": "{\"channel\": \"C-OPS\", \"thread_ts\": \"100\"}"
             }
           }
@@ -109,8 +109,8 @@
     {
       "seq": 6,
       "kind": "tool",
-      "name": "read_v03_slack_replies",
-      "started_at": "2026-12-16T03:26:11.769788+00:00",
+      "name": "slack_replies",
+      "started_at": "2026-12-16T05:34:30.020143+00:00",
       "duration_sec": 0,
       "tool_args": {
         "channel": "C-OPS",
@@ -122,7 +122,7 @@
       "seq": 7,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T03:26:11.771088+00:00",
+      "started_at": "2026-12-16T05:34:30.020892+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -141,7 +141,7 @@
             "type": "function",
             "function": {
               "name": "request_user_confirmation",
-              "arguments": "{\"action\": {\"tool_name\": \"apply_v03_reply_message\", \"arguments\": {\"channel\": \"C-OPS\", \"thread_ts\": \"100\", \"text\": \"점검14:00~14:30 KST, 회원 일시 중단\"}}}"
+              "arguments": "{\"action\": {\"tool_name\": \"reply_message\", \"arguments\": {\"channel\": \"C-OPS\", \"thread_ts\": \"100\", \"text\": \"점검14:00~14:30 KST, 회원 일시 중단\"}}}"
             }
           }
         ]
@@ -151,11 +151,11 @@
       "seq": 8,
       "kind": "tool",
       "name": "request_user_confirmation",
-      "started_at": "2026-12-16T03:26:11.773060+00:00",
+      "started_at": "2026-12-16T05:34:30.024127+00:00",
       "duration_sec": 0,
       "tool_args": {
         "action": {
-          "tool_name": "apply_v03_reply_message",
+          "tool_name": "reply_message",
           "arguments": {
             "channel": "C-OPS",
             "thread_ts": "100",
@@ -163,7 +163,7 @@
           }
         }
       },
-      "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"apply_v03_reply_message\", \"arguments\": {\"channel\": \"C-OPS\", \"thread_ts\": \"100\", \"text\": \"점검14:00~14:30 KST, 회원 일시 중단\"}}, \"response_index\": 0}",
+      "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"reply_message\", \"arguments\": {\"channel\": \"C-OPS\", \"thread_ts\": \"100\", \"text\": \"점검14:00~14:30 KST, 회원 일시 중단\"}}, \"response_index\": 0}",
       "attributes": {
         "origin": "builtin"
       }
@@ -172,7 +172,7 @@
       "seq": 9,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T03:26:11.775564+00:00",
+      "started_at": "2026-12-16T05:34:30.026139+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -190,7 +190,7 @@
             "id": "c4",
             "type": "function",
             "function": {
-              "name": "apply_v03_reply_message",
+              "name": "reply_message",
               "arguments": "{\"channel\": \"C-OPS\", \"thread_ts\": \"100\", \"text\": \"점검14:00~14:30 KST, 회원 일시 중단\"}"
             }
           }
@@ -200,9 +200,9 @@
     {
       "seq": 10,
       "kind": "tool",
-      "name": "apply_v03_reply_message",
-      "started_at": "2026-12-16T03:26:11.780445+00:00",
-      "duration_sec": 0.015999999945051968,
+      "name": "reply_message",
+      "started_at": "2026-12-16T05:34:30.028145+00:00",
+      "duration_sec": 0,
       "tool_args": {
         "channel": "C-OPS",
         "thread_ts": "100",
@@ -221,7 +221,7 @@
       "seq": 11,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T03:26:11.788024+00:00",
+      "started_at": "2026-12-16T05:34:30.030152+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -250,7 +250,7 @@
       "seq": 12,
       "kind": "tool",
       "name": "get_write_result",
-      "started_at": "2026-12-16T03:26:11.792202+00:00",
+      "started_at": "2026-12-16T05:34:30.032158+00:00",
       "duration_sec": 0,
       "tool_args": {
         "write_ref": "w1"
@@ -264,7 +264,7 @@
       "seq": 13,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T03:26:11.792202+00:00",
+      "started_at": "2026-12-16T05:34:30.032158+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -293,7 +293,7 @@
   "write_intents": [
     {
       "span_seq": 10,
-      "tool_name": "apply_v03_reply_message",
+      "tool_name": "reply_message",
       "payload": {
         "channel": "C-OPS",
         "thread_ts": "100",
@@ -310,7 +310,7 @@
     "out_tokens": 0,
     "cost_krw": 0.0,
     "llm_sec": 0,
-    "tool_sec": 0.015999999945051968,
+    "tool_sec": 0,
     "wait_sec": 0,
     "api_retries": 0
   }

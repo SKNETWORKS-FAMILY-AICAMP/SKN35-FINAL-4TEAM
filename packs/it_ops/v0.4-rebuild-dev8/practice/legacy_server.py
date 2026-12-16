@@ -30,7 +30,8 @@ class PackData:
         self.manifest = json.loads((self.root / "practice/servers.json").read_text(encoding="utf-8"))
         if task_code not in self.manifest["task_tools"]:
             raise ValueError("Unknown task")
-        self.tools = {t["name"]: t for t in self.manifest["tools"] if t["name"] in self.manifest["task_tools"][task_code]}
+        # Candidate tool schemas are fixed for the whole pack, not selected per task.
+        self.tools = {t["name"]: t for t in self.manifest["tools"]}
         self.manifest = {**self.manifest, "tools": list(self.tools.values())}
         material = json.loads((self.root / "data/business_materials.json").read_text(encoding="utf-8"))
         policies = json.loads((self.root / "data/operating_policies.json").read_text(encoding="utf-8"))
@@ -47,7 +48,9 @@ class PackData:
             raise RequestError("writes_require_engine_proxy")
         if name == "get_policy":
             return copy.deepcopy(self.policy)
-        if name in {"get_write_case", "get_followup_context"}:
+        if name == "get_write_case":
+            if not self.material.get("work_cases") and not self.material.get("work_case"):
+                return {"ok": False, "error": "not_found"}
             cases = self.material.get("work_cases", [self.material.get("work_case")])
             if "scenario_id" not in arguments:
                 return {"items": copy.deepcopy(cases)}
@@ -55,11 +58,13 @@ class PackData:
             if work is None:
                 return {"ok": False, "error": "not_found"}
             return copy.deepcopy(work if name == "get_write_case" else {"work": work})
-        kind = "deployments" if name in {"list_operation_runs", "list_deployments"} else "releases"
+        kind = {"list_deployments": "deployments", "list_releases": "releases"}.get(name)
+        if kind is None or kind not in self.material:
+            return {"ok": False, "error": "not_found"}
         rows = [copy.deepcopy(row) for row in self.material[kind]
                 if all(row.get(key) == value for key, value in arguments.items())]
         # Different read tools can return the same facts in different envelopes.
-        return {"items": rows} if name in {"list_deployments", "query_releases"} else rows
+        return {"items": rows}
 
     def metadata(self):
         return {"version": self.manifest["version"], "fixture_hash": self.manifest["fixture_hash"],
