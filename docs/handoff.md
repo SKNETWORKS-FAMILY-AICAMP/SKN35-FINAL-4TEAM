@@ -1,5 +1,14 @@
 # 작업 인계 기록
 
+## 2026-12-16 · Claude · taemin (`link` v3 근거 판정 수정, 계약 변경 없음)
+- 사용자 결정으로 ②가 만든 `grading/eng_json_evidence.py` 를 ①이 고쳤다. 바꾼 동작은 셋이다.
+  - 부재 확인에서 검색어(`query`)가 찾는 값의 일부이면 근거로 인정한다(그 레코드가 있으면 반드시 걸리는 검색). 전에는 `CLOUD_COST_ATTRIBUTION-003` 에서 `query="r-search"` 로 찾으면 실패했다. 다른 좁힘 인자는 그대로 인정하지 않는다.
+  - `next_cursor` 가 남으면 한 쪽만으로는 부재로 보지 않는다. 같은 조회를 첫 쪽부터 끝까지 이어 읽으면 인정하고 근거에 본 쪽을 모두 적는다. 채널을 안 정한 조회에 `unavailable_channels` 가 있으면 인정하지 않는다.
+  - 업무 기록의 `status=failed·unknown·blocked` 는 정상 자료로 본다. 실패 응답은 `ok=false` 와 엔진 쓰기 응답(`fake`·`write_ref` 있음)만이다.
+- 확인: 새 시험 `tests/test_eng_json_evidence.py` 21건(옛 코드에서는 9건 실패). v0.4 팩 골든과 `output` 의 실제 실행 기록에서 v3 조건 3,636개를 옛 코드와 나란히 판정해 달라진 것 0. 전체 시험은 커밋할 때 도는 중이었다(관련 시험 127건과 Ruff 는 통과).
+- 알려진 한계: 쪽 이름은 `cursor`·`next_cursor`, 검색어 이름은 `query` 만 안다. 선택 인자 `case_id` 를 넣은 조회는 여전히 부재 근거로 인정하지 않는다(에이전트에게 값이 안 보이고 실제 실행에서 쓴 적 없음, ②가 공개 인자에서 빼는 편이 나음).
+- 남은 일: `GRADER_VERSION` 은 아직 `0.2.0`. 이번 수정까지 묶어 올릴지 정해야 한다.
+
 ## 2026-12-16 · Claude · taemin (② dev8 팩 검토, taemin 을 dev 에 합침)
 - 사용자 결정으로 `origin/dev`(`51d1d34`, ② 팩 `v0.4-rebuild-dev8`·판정기 학습 자료)를 `taemin` 에 합치고 `dev` 에도 올린다. 충돌은 `contracts/CHANGELOG.md` 하나(양쪽 줄 유지). 화면 타입 `contracts.ts` 를 다시 만들었다.
 - **합친 것은 코드 공유이지 dev8 승인이 아니다.** ②의 계약 변경(`link` v3, `exact_writes` 범위·`args_forbid_tokens`, `info.allow_empty`, 승인 `matching_rule`, `runtime.clarify_invalid_calls`)은 선택 칸이고 4명 확인 전이다.
