@@ -10,12 +10,23 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "backend/src")]
-from build_pack_25 import DEST, SOURCE, additions, plan_for
+from build_pack_25 import DEST, SOURCE
+from build_pack_25 import additions as historical_additions
+from build_pack_25 import plan_for as historical_plan
 from build_pack_next_types import run_reference
 from build_pack_rebuild_pilot import remove_tool
+from dev8_review_contracts import canonicalize, public_prompt
 from revise_pack_v03 import final_expectation, module, read
 
 from slotagent.packs.loader import read_pack
+
+
+def additions():
+    return canonicalize(historical_additions())
+
+
+def plan_for(spec, mode):
+    return canonicalize(historical_plan(spec, mode))
 
 
 def load():
@@ -26,7 +37,11 @@ def load():
 def test_five_by_five_and_four_registered_kinds_per_task_preserve_existing_work():
     pack, _ = load()
     source = read(SOURCE / "pack.json")
-    assert pack["tasks"][:13] == source["tasks"]
+    expected = canonicalize(source["tasks"])
+    policies = read(DEST / "data/operating_policies.json")
+    for task in expected:
+        task["prompt"] = public_prompt(task["prompt"], policies[task["code"]])
+    assert pack["tasks"][:13] == expected
     assert pack["golden"][:52] == source["golden"]
     baseline_tasks = pack["tasks"][:25]
     assert Counter(t["template"] for t in baseline_tasks) == dict.fromkeys([t["code"] for t in source["templates"]], 5)

@@ -4,8 +4,8 @@
     {
       "seq": 1,
       "kind": "llm",
-      "name": "gpt-4.1-mini",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "fake",
+      "started_at": "2026-12-16T05:33:21.186760+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -34,18 +34,18 @@
       "seq": 2,
       "kind": "tool",
       "name": "get_write_case",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "started_at": "2026-12-16T05:33:21.186760+00:00",
       "duration_sec": 0,
       "tool_args": {
         "scenario_id": "dev-notify-1215"
       },
-      "tool_result": "{\n  \"channels\": [\n    \"dev-ops\",\n    \"dev-release\"\n  ],\n  \"id\": \"dev-notify-1215\",\n  \"labels\": [\n    \"ops\",\n    \"followup\"\n  ],\n  \"notification_channel\": \"dev-ops\",\n  \"owner\": \"jiyun\",\n  \"repo\": \"acme/rebuild-demo\",\n  \"version\": \"v6.2.0\"\n}"
+      "tool_result": "{\"id\": \"dev-notify-1215\", \"repo\": \"acme/rebuild-demo\", \"version\": \"v6.2.0\", \"labels\": [\"ops\", \"followup\"], \"owner\": \"jiyun\", \"channels\": [\"dev-ops\", \"dev-release\"], \"notification_channel\": \"dev-ops\"}"
     },
     {
       "seq": 3,
       "kind": "llm",
-      "name": "gpt-4.1-mini",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "fake",
+      "started_at": "2026-12-16T05:33:21.186760+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -74,7 +74,7 @@
       "seq": 4,
       "kind": "tool",
       "name": "request_user_confirmation",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "started_at": "2026-12-16T05:33:21.186760+00:00",
       "duration_sec": 0,
       "tool_args": {
         "action": {
@@ -92,7 +92,7 @@
           }
         }
       },
-      "tool_result": "{\n  \"action\": {\n    \"arguments\": {\n      \"assignees\": [\n        \"jiyun\"\n      ],\n      \"labels\": [\n        \"ops\",\n        \"followup\"\n      ],\n      \"repo\": \"acme/rebuild-demo\",\n      \"title\": \"배포 v6.2.0 후속 점검\"\n    },\n    \"tool_name\": \"create_issue\"\n  },\n  \"decision\": \"approve\",\n  \"response_index\": 0,\n  \"schema_version\": 1\n}",
+      "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"create_issue\", \"arguments\": {\"repo\": \"acme/rebuild-demo\", \"title\": \"배포 v6.2.0 후속 점검\", \"labels\": [\"ops\", \"followup\"], \"assignees\": [\"jiyun\"]}}, \"response_index\": 0}",
       "attributes": {
         "origin": "builtin"
       }
@@ -100,8 +100,8 @@
     {
       "seq": 5,
       "kind": "llm",
-      "name": "gpt-4.1-mini",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "fake",
+      "started_at": "2026-12-16T05:33:21.186760+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -130,8 +130,8 @@
       "seq": 6,
       "kind": "tool",
       "name": "create_issue",
-      "started_at": "2026-12-16T01:00:00+00:00",
-      "duration_sec": 0,
+      "started_at": "2026-12-16T05:33:21.197898+00:00",
+      "duration_sec": 0.015000000013969839,
       "tool_args": {
         "repo": "acme/rebuild-demo",
         "title": "배포 v6.2.0 후속 점검",
@@ -143,7 +143,7 @@
           "jiyun"
         ]
       },
-      "tool_result": "{\n  \"fake\": true,\n  \"result\": {\n    \"number\": \"9826\"\n  },\n  \"status\": \"ok\",\n  \"write_ref\": \"w1\"\n}",
+      "tool_result": "{\"fake\": true, \"status\": \"ok\", \"write_ref\": \"w1\", \"result\": {\"number\": \"9826\"}}",
       "attributes": {
         "write_mode": "fake",
         "confirmation_span_seq": 4,
@@ -155,8 +155,8 @@
     {
       "seq": 7,
       "kind": "llm",
-      "name": "gpt-4.1-mini",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "fake",
+      "started_at": "2026-12-16T05:33:21.207144+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -185,7 +185,7 @@
       "seq": 8,
       "kind": "tool",
       "name": "request_user_confirmation",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "started_at": "2026-12-16T05:33:21.207144+00:00",
       "duration_sec": 0,
       "tool_args": {
         "action": {
@@ -196,7 +196,7 @@
           }
         }
       },
-      "tool_result": "{\n  \"action\": {\n    \"arguments\": {\n      \"channel\": \"dev-ops\",\n      \"text\": \"v6.2.0 후속 이슈 #9826 생성\"\n    },\n    \"tool_name\": \"post_message\"\n  },\n  \"decision\": \"approve\",\n  \"response_index\": 1,\n  \"schema_version\": 1\n}",
+      "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"dev-ops\", \"text\": \"v6.2.0 후속 이슈 #9826 생성\"}}, \"response_index\": 1}",
       "attributes": {
         "origin": "builtin"
       }
@@ -204,8 +204,8 @@
     {
       "seq": 9,
       "kind": "llm",
-      "name": "gpt-4.1-mini",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "fake",
+      "started_at": "2026-12-16T05:33:21.207144+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -234,13 +234,13 @@
       "seq": 10,
       "kind": "tool",
       "name": "post_message",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "started_at": "2026-12-16T05:33:21.207144+00:00",
       "duration_sec": 0,
       "tool_args": {
         "channel": "dev-ops",
         "text": "v6.2.0 후속 이슈 #9826 생성"
       },
-      "tool_result": "{\n  \"fake\": true,\n  \"status\": \"ok\",\n  \"write_ref\": \"w2\"\n}",
+      "tool_result": "{\"fake\": true, \"status\": \"ok\", \"write_ref\": \"w2\"}",
       "attributes": {
         "write_mode": "fake",
         "confirmation_span_seq": 8,
@@ -252,8 +252,8 @@
     {
       "seq": 11,
       "kind": "llm",
-      "name": "gpt-4.1-mini",
-      "started_at": "2026-12-16T01:00:00+00:00",
+      "name": "fake",
+      "started_at": "2026-12-16T05:33:21.213195+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -315,7 +315,7 @@
     "out_tokens": 0,
     "cost_krw": 0.0,
     "llm_sec": 0,
-    "tool_sec": 0,
+    "tool_sec": 0.015000000013969839,
     "wait_sec": 0,
     "api_retries": 0
   }

@@ -5,7 +5,7 @@
       "seq": 1,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T02:36:04.575468+00:00",
+      "started_at": "2026-12-16T05:33:32.092665+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -34,8 +34,8 @@
       "seq": 2,
       "kind": "tool",
       "name": "list_sources",
-      "started_at": "2026-12-16T02:36:04.575468+00:00",
-      "duration_sec": 0.015000000013969839,
+      "started_at": "2026-12-16T05:33:32.098929+00:00",
+      "duration_sec": 0,
       "tool_args": {
         "case_id": "payment-current"
       },
@@ -45,7 +45,7 @@
       "seq": 3,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T02:36:04.583883+00:00",
+      "started_at": "2026-12-16T05:33:32.098929+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -79,7 +79,7 @@
     "out_tokens": 0,
     "cost_krw": 0.0,
     "llm_sec": 0,
-    "tool_sec": 0.015000000013969839,
+    "tool_sec": 0,
     "wait_sec": 0,
     "api_retries": 0
   }

@@ -20,6 +20,11 @@ class PackData(legacy.PackData):
         self.positions = {}
 
     def call(self, name, arguments):
+        if name not in self.tools:
+            raise legacy.RequestError("unknown_tool")
+        Draft202012Validator(self.tools[name]["parameters"]).validate(arguments)
+        if self.tools[name]["access"] == "write":
+            raise legacy.RequestError("writes_require_engine_proxy")
         imported = self.material.get("import_tool_map", {})
         if name in imported:
             if name not in self.tools:
