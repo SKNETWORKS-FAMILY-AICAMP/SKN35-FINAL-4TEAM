@@ -1,0 +1,106 @@
+import copy
+import json
+from contextlib import nullcontext
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
+
+import httpx
+import pytest
+from conftest import load
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from eng_write_examples import snapshot
+
+from slotagent.common.hashing import canonical_hash
+from slotagent.common.llm import FakeModel, Reply
+from slotagent.common.snapshot import trial_seed
+from slotagent.engine.loop import Dependencies
+from slotagent.runner_execute import execute, run_once
+from slotagent.runner_signing import verify_submission
+
+
+def work_item():
+    snap = snapshot()
+    return {
+        "job": {"schema_version": 1, "kind": "runner_trial", "trial_id": 1201},
+        "lease": {"job_id": 401, "lease_id": "runner:101#example", "lease_attempt": 3},
+        "trial": {"attempt": 1, "config_snapshot": snap, "config_hash": canonical_hash(snap)},
+        "prereg": load("experiment.json")["prereg"],
+        "task": {"prompt": "연습 문항", "seed": 1, "rep": 0,
+                 "price": {"in_per_1k_krw": 0, "out_per_1k_krw": 0}},
+    }
+
+
+def test_execute_rejects_changed_snapshot_before_model_call():
+    work = copy.deepcopy(work_item())
+    work["trial"]["config_hash"] = "sha256:" + "0" * 64
+    model = FakeModel([Reply(text='{"answer":"ok"}')])
+    with pytest.raises(ValueError, match="hash"):
+        execute(work, Dependencies(model, lambda *args: ""))
+    assert model.requests == []
+
+
+def test_execute_sign_submit_and_resume_without_rerun(tmp_path, monkeypatch):
+    work, key = work_item(), Ed25519PrivateKey.generate()
+    received, leases, submissions, executions = [], [], [], []
+
+    class Gateway(BaseHTTPRequestHandler):
+        def do_POST(self):
+            if self.headers.get("Authorization") != "Bearer local-test-token":
+                self.send_error(401)
+                return
+            if self.path == "/runner/v1/lease":
+                leases.append(True)
+                body, status = work, 200
+            elif self.path == "/runner/v1/submit":
+                submission = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                verify_submission(submission, key.public_key())
+                submissions.append(submission)
+                if len(submissions) == 1:
+                    body, status = {}, 503
+                else:
+                    received.append(submission)
+                    body, status = {"receipt_id": 1, "trial_id": 1201}, 200
+            else:
+                self.send_error(404)
+                return
+            data = json.dumps(body).encode()
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def log_message(self, *args):
+            pass
+
+    monkeypatch.setenv("SLOTAGENT_RUNNER_TOKEN", "local-test-token")
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Gateway)
+    thread = Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    url = f"http://127.0.0.1:{server.server_port}"
+    outbox = tmp_path / "submission.json"
+
+    def run(work):
+        executions.append(True)
+        model = FakeModel([Reply(text='{"answer":"ok"}')] * 20)
+
+        class Stdio:
+            def open(self, snap, *, execution):
+                assert execution == {"trial_id": 1201, "attempt": 1, "job_id": 401, "lease_attempt": 3}
+                return nullcontext(lambda *args: "[]")
+
+        trace = execute(work, Dependencies(model, lambda *args: ""), stdio=Stdio())
+        assert model.requests[0]["seed"] == trial_seed(work["task"]["seed"], 0)
+        return trace
+
+    try:
+        with pytest.raises(httpx.HTTPStatusError):
+            run_once(url, outbox, key, run)
+        assert outbox.exists()
+        assert run_once(url, outbox, key, run) == {"receipt_id": 1, "trial_id": 1201}
+        assert len(leases) == len(executions) == len(received) == 1
+        assert submissions[0] == submissions[1]
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
