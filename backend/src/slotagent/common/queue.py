@@ -19,6 +19,8 @@ SQL_STATEMENT_TIMEOUT_MS = 5000
 # 서버가 롤백을 확정한 일시 오류. 커밋 여부를 모르는 연결 오류는 넣지 않습니다.
 TRANSIENT_ERRORS = (errors.LockNotAvailable, errors.QueryCanceled, errors.DeadlockDetected)
 TRANSIENT_DELAYS = (0.5, 1, 2, 4)
+# sa_trials.record_source → 풀이 작업 종류. 플랫폼 워커는 run_trial 만 빌립니다.
+TRIAL_KINDS = {"platform": "run_trial", "runner": "runner_trial"}
 
 
 def retry_transient(fn, delays=None, sleep=time.sleep):
@@ -75,6 +77,17 @@ def _duration(conn, seconds):
 def lease(conn, worker_id: str, *, kinds=("run_trial",), lease_sec=None) -> dict | None:
     """우선순위순으로 작업 하나를 빌립니다. 잠긴 행은 건너뜁니다."""
     _idle(conn)
+    with transaction(conn):
+        return take(conn, worker_id, kinds=kinds, lease_sec=lease_sec)
+
+
+def take(conn, worker_id: str, *, kinds, lease_sec=None, agent_id: int | None = None) -> dict | None:
+    """lease 의 본체. 빌리기와 다른 저장을 한 트랜잭션으로 묶을 때 호출자 트랜잭션에서 부릅니다.
+
+    agent_id 를 주면 그 에이전트 실험의 풀이 작업만 빌립니다 (러너가 남의 작업을 받지 않게).
+    """
+    if conn.info.transaction_status != TransactionStatus.INTRANS:
+        raise ValueError("작업 빌리기를 트랜잭션으로 감싸세요.")
     if not worker_id.strip() or not kinds:
         raise ValueError("워커 이름과 처리할 종류가 필요합니다.")
     # 수동 재개가 attempts를 0으로 되돌려도 같은 워커의 옛 임대가 되살아나지 않게 합니다.
@@ -85,11 +98,14 @@ def lease(conn, worker_id: str, *, kinds=("run_trial",), lease_sec=None) -> dict
             job = cur.execute(
                 """WITH ready AS (
                      SELECT job_id FROM sa_jobs WHERE status='queued' AND kind=ANY(%s)
+                       AND (%s::bigint IS NULL OR payload->>'trial_id' IN (
+                         SELECT t.trial_id::text FROM sa_trials t JOIN sa_experiments e USING (experiment_id)
+                         JOIN sa_agent_versions v USING (agent_version_id) WHERE v.agent_id=%s))
                      ORDER BY priority DESC, job_id FOR UPDATE SKIP LOCKED LIMIT 1
                    ) UPDATE sa_jobs j SET status='leased', attempts=attempts+1, leased_by=%s,
                      lease_until=clock_timestamp()+%s*interval '1 second', updated_at=clock_timestamp()
                    FROM ready WHERE j.job_id=ready.job_id RETURNING j.*""",
-                (list(kinds), owner, seconds),
+                (list(kinds), agent_id, agent_id, owner, seconds),
             ).fetchone()
         if job:
             contracts.validate("job_payload", job["payload"])
@@ -146,7 +162,7 @@ def _return_job(conn, job, status, error=None):
 
 
 def _recover_trial(conn, job):
-    if job["kind"] != "run_trial":
+    if job["kind"] not in TRIAL_KINDS.values():
         return "queued"
     trial_id = job["payload"]["trial_id"]
     exp = conn.execute("SELECT experiment_id FROM sa_trials WHERE trial_id=%s", (trial_id,)).fetchone()

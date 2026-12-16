@@ -5,6 +5,7 @@ from datetime import datetime
 from pathlib import Path
 
 import pytest
+
 from slotagent.grading.pack_judge import parse, system_prompt
 
 REPORT = Path(__file__).resolve().parents[2] / "docs/role2_smoke_handoff_1203.json"

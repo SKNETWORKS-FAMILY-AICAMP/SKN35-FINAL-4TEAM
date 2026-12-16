@@ -1,0 +1,308 @@
+{
+  "task_code": "DEV_ISSUE_NOTIFY-001",
+  "candidate": "single",
+  "execution_kind": "live_provider",
+  "snapshot_hash": "sha256:8f6fdd52b7a77abc52a71d334c8fbfbc46840be069d5acaf3d501ffa6df787a5",
+  "snapshot": {
+    "schema_version": 1,
+    "source": {
+      "agent_version_id": 1,
+      "slot_id": 1,
+      "candidate_id": 1,
+      "agent_spec_hash": "sha256:fc437b6ea1cafd736fb32dc8c5e2393cf3ef765c8af131d118c11c6f03bae7d7",
+      "component_spec_hash": "sha256:538bbcfc967f72988a6e8e87ac6b3169f41cbadee676e36a45ce70d33b09a60d"
+    },
+    "model": {
+      "name": "gpt-4.1-mini",
+      "provider": "openai",
+      "temperature": 0
+    },
+    "instructions": "사용자의 업무 요청을 수행하세요. 운영 규칙과 제출 형식은 get_policy에서 확인할 수 있습니다.\n업무 자료는 제공된 조회 도구에서 확인할 수 있습니다. 확인하지 못한 사실은 단정하지 않습니다.\n쓰기 도구는 연습 환경의 fake 실행이며 외부 시스템을 변경하지 않습니다.\n",
+    "tools": [
+      {
+        "name": "get_policy",
+        "description": "현재 업무에 적용되는 공개 운영 규칙과 제출 형식을 조회합니다. 인자는 없습니다. 정답이나 풀이 절차는 제공하지 않습니다.",
+        "service": "slotagent",
+        "access": "read",
+        "origin": "mcp:it-ops-v02",
+        "capabilities": [
+          "slotagent.context.read"
+        ],
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        }
+      },
+      {
+        "name": "get_write_case",
+        "access": "read",
+        "capabilities": [
+          "slotagent.context.read"
+        ],
+        "service": "github",
+        "origin": "mcp:it-ops-v02",
+        "description": "쓰기 작업의 업무 자료를 조회합니다. scenario_id는 문항의 업무 자료 식별자입니다. 일반 설정값 조회 도구가 아닙니다.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "scenario_id": {
+              "type": [
+                "string"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "get_followup_context",
+        "access": "read",
+        "capabilities": [
+          "slotagent.context.read"
+        ],
+        "service": "github",
+        "origin": "mcp:it-ops-v02",
+        "description": "후속 처리 업무 자료를 조회합니다. scenario_id는 문항의 업무 자료 식별자입니다.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "scenario_id": {
+              "type": [
+                "string"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "create_issue",
+        "description": "repo에 title·body 등의 내용으로 이슈를 생성하는 fake 쓰기입니다. 실행 전 도구와 전체 인자가 일치하는 승인이 필요합니다.",
+        "service": "github",
+        "access": "write",
+        "origin": "mcp:it-ops-v02",
+        "capabilities": [
+          "github.issues.write"
+        ],
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "repo": {
+              "type": "string",
+              "minLength": 1
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "body": {
+              "type": "string",
+              "minLength": 1
+            },
+            "labels": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "assignees": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "repo",
+            "title"
+          ]
+        },
+        "write_mode": "fake"
+      },
+      {
+        "name": "post_message",
+        "description": "승인받은 channel에 text를 게시하는 fake 쓰기입니다. 실행 전 도구와 전체 인자가 일치하는 승인이 필요합니다.",
+        "service": "slack",
+        "access": "write",
+        "origin": "mcp:it-ops-v02",
+        "capabilities": [
+          "slack.messages.write"
+        ],
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "channel": {
+              "type": "string",
+              "minLength": 1
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "channel",
+            "text"
+          ]
+        },
+        "write_mode": "fake"
+      },
+      {
+        "name": "open_issue",
+        "description": "repo에 title·body 등의 내용으로 이슈를 생성하는 fake 쓰기입니다. 실행 전 도구와 전체 인자가 일치하는 승인이 필요합니다.",
+        "service": "github",
+        "access": "write",
+        "origin": "mcp:it-ops-v02",
+        "capabilities": [
+          "github.issues.write"
+        ],
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "repo": {
+              "type": "string",
+              "minLength": 1
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "body": {
+              "type": "string",
+              "minLength": 1
+            },
+            "labels": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "assignees": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "repo",
+            "title"
+          ]
+        },
+        "write_mode": "fake"
+      },
+      {
+        "name": "send_channel_message",
+        "description": "승인받은 channel에 text를 게시하는 fake 쓰기입니다. 실행 전 도구와 전체 인자가 일치하는 승인이 필요합니다.",
+        "service": "slack",
+        "access": "write",
+        "origin": "mcp:it-ops-v02",
+        "capabilities": [
+          "slack.messages.write"
+        ],
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "channel": {
+              "type": "string",
+              "minLength": 1
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "channel",
+            "text"
+          ]
+        },
+        "write_mode": "fake"
+      }
+    ],
+    "write_tools": [
+      "create_issue",
+      "post_message",
+      "open_issue",
+      "send_channel_message"
+    ],
+    "mcp_servers": [
+      {
+        "name": "it-ops-v02",
+        "version": "0.4.0-dev3",
+        "transport": "stdio",
+        "image_digest": null
+      }
+    ],
+    "runtime": {
+      "max_steps": 60,
+      "timeout_sec": 180,
+      "max_api_retries": 0,
+      "max_output_tokens": 2048
+    }
+  },
+  "trace": {
+    "schema_version": 1,
+    "spans": [
+      {
+        "seq": 1,
+        "kind": "llm",
+        "name": "gpt-4.1-mini",
+        "started_at": "2026-12-15T21:48:00.389679+00:00",
+        "duration_sec": 0.01600000006146729,
+        "wait_sec": 0.0,
+        "error": "env_llm_api_5xx",
+        "attributes": {
+          "model.seed": 1,
+          "api_retries": 0
+        }
+      }
+    ],
+    "write_intents": [],
+    "final_answer": null,
+    "run_outcome": "env_error",
+    "usage": {
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "cost_krw": 0.0,
+      "llm_sec": 0.01600000006146729,
+      "tool_sec": 0,
+      "wait_sec": 0.0,
+      "api_retries": 0
+    },
+    "outcome_reason": "env_llm_api_5xx"
+  },
+  "conditions": {
+    "1": true,
+    "2": false,
+    "3": false,
+    "4": false,
+    "5": false
+  },
+  "rule_success": false,
+  "success": false,
+  "truth_review_required": true,
+  "pending": [],
+  "provider_calls": 1,
+  "model_calls": [
+    {
+      "role": "single",
+      "error": "env_llm_api_5xx",
+      "usage_known": false
+    }
+  ],
+  "handoffs": [],
+  "usage_complete": false,
+  "cost_measured": false,
+  "cost_krw": null
+}

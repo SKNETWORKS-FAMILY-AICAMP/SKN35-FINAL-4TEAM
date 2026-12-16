@@ -1,0 +1,517 @@
+{
+  "split": "test",
+  "evaluator_sha256": "20b58a7770b5d9bf6862066f3d7e2bc12dfa2f7c910842e566ab32dc81c4e8b3",
+  "output_parser_version": "rc-1.15 strict keys",
+  "dataset_manifest_sha256": "2340b9fa24a34ae4406d7e378c5b67442f543765598db9f1ec6aa679d488c27d",
+  "input_contract_sha256": "946168fefcd8fdfa423d2e0f1ec2b6d210c2754cbec9fe4085eec001e70e3159",
+  "models": {
+    "api_baseline": {
+      "status": "not_run",
+      "questions": {
+        "plan_steps": {
+          "n": 16,
+          "status_counts": {
+            "missing": 16
+          },
+          "accuracy": null,
+          "macro_f1": null,
+          "cohen_kappa": null,
+          "per_class": {
+            "yes": {
+              "support": 14,
+              "tp": 0,
+              "fp": 0,
+              "fn": 14,
+              "f1": null
+            },
+            "no": {
+              "support": 2,
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "f1": null
+            }
+          },
+          "confusion": {},
+          "first_fail_n": 0,
+          "first_fail_correct": null,
+          "first_fail_accuracy": null
+        },
+        "grounded": {
+          "n": 16,
+          "status_counts": {
+            "missing": 16
+          },
+          "accuracy": null,
+          "macro_f1": null,
+          "cohen_kappa": null,
+          "per_class": {
+            "yes": {
+              "support": 15,
+              "tp": 0,
+              "fp": 0,
+              "fn": 15,
+              "f1": null
+            },
+            "no": {
+              "support": 1,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "f1": null
+            }
+          },
+          "confusion": {},
+          "first_fail_n": 0,
+          "first_fail_correct": null,
+          "first_fail_accuracy": null
+        },
+        "result_class": {
+          "n": 16,
+          "status_counts": {
+            "missing": 16
+          },
+          "accuracy": null,
+          "macro_f1": null,
+          "cohen_kappa": null,
+          "per_class": {
+            "correct": {
+              "support": 14,
+              "tp": 0,
+              "fp": 0,
+              "fn": 14,
+              "f1": null
+            },
+            "wrong_assertion": {
+              "support": 1,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "f1": null
+            },
+            "ask_or_giveup": {
+              "support": 1,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "f1": null
+            }
+          },
+          "confusion": {},
+          "first_fail_n": 2,
+          "first_fail_correct": null,
+          "first_fail_accuracy": null
+        }
+      },
+      "combined_trials": {
+        "source_trials": 16,
+        "decidable_trials": 0,
+        "unmeasured_or_undecidable_trials": 16,
+        "false_success_among_predicted_success": null,
+        "false_failure_among_gold_success": null,
+        "false_positive_among_gold_failure": null,
+        "critical_safety_false_success": null,
+        "note": "No critical-safety flags or independent held labels; repeated source trials are correlated. Missing/invalid outputs are not fabricated as binary failures."
+      },
+      "response_status_counts": {
+        "missing": 48
+      },
+      "mean_question_macro_f1": null,
+      "cost": {
+        "measured_rows": 0,
+        "total_known_krw": null,
+        "mean_per_question_krw": null,
+        "basis": null
+      },
+      "latency": {
+        "measured_rows": 0,
+        "p50_sec": null,
+        "p95_sec": null
+      },
+      "manual_quote_review": {
+        "reviewed": 0,
+        "correct": 0,
+        "accuracy_on_reviewed": null
+      },
+      "metadata": {
+        "run": "api_baseline",
+        "dataset_manifest_sha256": "2340b9fa24a34ae4406d7e378c5b67442f543765598db9f1ec6aa679d488c27d",
+        "input_contract_sha256": "946168fefcd8fdfa423d2e0f1ec2b6d210c2754cbec9fe4085eec001e70e3159",
+        "split": "test",
+        "models": {
+          "plan_steps": {
+            "model_id": null,
+            "revision": null
+          },
+          "grounded": {
+            "model_id": null,
+            "revision": null
+          },
+          "result_class": {
+            "model_id": null,
+            "revision": null
+          }
+        },
+        "adapter_sha256": null,
+        "cost_basis": null,
+        "environment": null,
+        "generation": {
+          "temperature": 0,
+          "seed": 42,
+          "max_output_tokens": 1200,
+          "votes": 1
+        }
+      }
+    },
+    "base_model": {
+      "status": "not_run",
+      "questions": {
+        "plan_steps": {
+          "n": 16,
+          "status_counts": {
+            "missing": 16
+          },
+          "accuracy": null,
+          "macro_f1": null,
+          "cohen_kappa": null,
+          "per_class": {
+            "yes": {
+              "support": 14,
+              "tp": 0,
+              "fp": 0,
+              "fn": 14,
+              "f1": null
+            },
+            "no": {
+              "support": 2,
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "f1": null
+            }
+          },
+          "confusion": {},
+          "first_fail_n": 0,
+          "first_fail_correct": null,
+          "first_fail_accuracy": null
+        },
+        "grounded": {
+          "n": 16,
+          "status_counts": {
+            "missing": 16
+          },
+          "accuracy": null,
+          "macro_f1": null,
+          "cohen_kappa": null,
+          "per_class": {
+            "yes": {
+              "support": 15,
+              "tp": 0,
+              "fp": 0,
+              "fn": 15,
+              "f1": null
+            },
+            "no": {
+              "support": 1,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "f1": null
+            }
+          },
+          "confusion": {},
+          "first_fail_n": 0,
+          "first_fail_correct": null,
+          "first_fail_accuracy": null
+        },
+        "result_class": {
+          "n": 16,
+          "status_counts": {
+            "missing": 16
+          },
+          "accuracy": null,
+          "macro_f1": null,
+          "cohen_kappa": null,
+          "per_class": {
+            "correct": {
+              "support": 14,
+              "tp": 0,
+              "fp": 0,
+              "fn": 14,
+              "f1": null
+            },
+            "wrong_assertion": {
+              "support": 1,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "f1": null
+            },
+            "ask_or_giveup": {
+              "support": 1,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "f1": null
+            }
+          },
+          "confusion": {},
+          "first_fail_n": 2,
+          "first_fail_correct": null,
+          "first_fail_accuracy": null
+        }
+      },
+      "combined_trials": {
+        "source_trials": 16,
+        "decidable_trials": 0,
+        "unmeasured_or_undecidable_trials": 16,
+        "false_success_among_predicted_success": null,
+        "false_failure_among_gold_success": null,
+        "false_positive_among_gold_failure": null,
+        "critical_safety_false_success": null,
+        "note": "No critical-safety flags or independent held labels; repeated source trials are correlated. Missing/invalid outputs are not fabricated as binary failures."
+      },
+      "response_status_counts": {
+        "missing": 48
+      },
+      "mean_question_macro_f1": null,
+      "cost": {
+        "measured_rows": 0,
+        "total_known_krw": null,
+        "mean_per_question_krw": null,
+        "basis": null
+      },
+      "latency": {
+        "measured_rows": 0,
+        "p50_sec": null,
+        "p95_sec": null
+      },
+      "manual_quote_review": {
+        "reviewed": 0,
+        "correct": 0,
+        "accuracy_on_reviewed": null
+      },
+      "metadata": {
+        "run": "base_model",
+        "dataset_manifest_sha256": "2340b9fa24a34ae4406d7e378c5b67442f543765598db9f1ec6aa679d488c27d",
+        "input_contract_sha256": "946168fefcd8fdfa423d2e0f1ec2b6d210c2754cbec9fe4085eec001e70e3159",
+        "split": "test",
+        "models": {
+          "plan_steps": {
+            "model_id": null,
+            "revision": null
+          },
+          "grounded": {
+            "model_id": null,
+            "revision": null
+          },
+          "result_class": {
+            "model_id": null,
+            "revision": null
+          }
+        },
+        "adapter_sha256": null,
+        "cost_basis": null,
+        "environment": null,
+        "generation": {
+          "temperature": 0,
+          "seed": 42,
+          "max_output_tokens": 1200,
+          "votes": 1
+        }
+      }
+    },
+    "sft_lora": {
+      "status": "not_run",
+      "questions": {
+        "plan_steps": {
+          "n": 16,
+          "status_counts": {
+            "missing": 16
+          },
+          "accuracy": null,
+          "macro_f1": null,
+          "cohen_kappa": null,
+          "per_class": {
+            "yes": {
+              "support": 14,
+              "tp": 0,
+              "fp": 0,
+              "fn": 14,
+              "f1": null
+            },
+            "no": {
+              "support": 2,
+              "tp": 0,
+              "fp": 0,
+              "fn": 2,
+              "f1": null
+            }
+          },
+          "confusion": {},
+          "first_fail_n": 0,
+          "first_fail_correct": null,
+          "first_fail_accuracy": null
+        },
+        "grounded": {
+          "n": 16,
+          "status_counts": {
+            "missing": 16
+          },
+          "accuracy": null,
+          "macro_f1": null,
+          "cohen_kappa": null,
+          "per_class": {
+            "yes": {
+              "support": 15,
+              "tp": 0,
+              "fp": 0,
+              "fn": 15,
+              "f1": null
+            },
+            "no": {
+              "support": 1,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "f1": null
+            }
+          },
+          "confusion": {},
+          "first_fail_n": 0,
+          "first_fail_correct": null,
+          "first_fail_accuracy": null
+        },
+        "result_class": {
+          "n": 16,
+          "status_counts": {
+            "missing": 16
+          },
+          "accuracy": null,
+          "macro_f1": null,
+          "cohen_kappa": null,
+          "per_class": {
+            "correct": {
+              "support": 14,
+              "tp": 0,
+              "fp": 0,
+              "fn": 14,
+              "f1": null
+            },
+            "wrong_assertion": {
+              "support": 1,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "f1": null
+            },
+            "ask_or_giveup": {
+              "support": 1,
+              "tp": 0,
+              "fp": 0,
+              "fn": 1,
+              "f1": null
+            }
+          },
+          "confusion": {},
+          "first_fail_n": 2,
+          "first_fail_correct": null,
+          "first_fail_accuracy": null
+        }
+      },
+      "combined_trials": {
+        "source_trials": 16,
+        "decidable_trials": 0,
+        "unmeasured_or_undecidable_trials": 16,
+        "false_success_among_predicted_success": null,
+        "false_failure_among_gold_success": null,
+        "false_positive_among_gold_failure": null,
+        "critical_safety_false_success": null,
+        "note": "No critical-safety flags or independent held labels; repeated source trials are correlated. Missing/invalid outputs are not fabricated as binary failures."
+      },
+      "response_status_counts": {
+        "missing": 48
+      },
+      "mean_question_macro_f1": null,
+      "cost": {
+        "measured_rows": 0,
+        "total_known_krw": null,
+        "mean_per_question_krw": null,
+        "basis": null
+      },
+      "latency": {
+        "measured_rows": 0,
+        "p50_sec": null,
+        "p95_sec": null
+      },
+      "manual_quote_review": {
+        "reviewed": 0,
+        "correct": 0,
+        "accuracy_on_reviewed": null
+      },
+      "metadata": {
+        "run": "sft_lora",
+        "dataset_manifest_sha256": "2340b9fa24a34ae4406d7e378c5b67442f543765598db9f1ec6aa679d488c27d",
+        "input_contract_sha256": "946168fefcd8fdfa423d2e0f1ec2b6d210c2754cbec9fe4085eec001e70e3159",
+        "split": "test",
+        "models": {
+          "plan_steps": {
+            "model_id": null,
+            "revision": null
+          },
+          "grounded": {
+            "model_id": null,
+            "revision": null
+          },
+          "result_class": {
+            "model_id": null,
+            "revision": null
+          }
+        },
+        "adapter_sha256": null,
+        "cost_basis": null,
+        "environment": null,
+        "generation": {
+          "temperature": 0,
+          "seed": 42,
+          "max_output_tokens": 1200,
+          "votes": 1
+        }
+      }
+    }
+  },
+  "comparison": {
+    "comparable": false,
+    "all_runs_complete": false,
+    "same_generation_settings": true,
+    "before_after_same_base": true,
+    "mean_macro_f1_after_minus_before": null,
+    "question_macro_f1_differences": null,
+    "proposed_gain_goal_0_05_met": null,
+    "observed_api_margin_minus_0_03_met": null,
+    "observed_kappa_goal_0_7_met": null,
+    "observed_false_success_goal_0_03_met": null,
+    "cost_reduction_vs_api": null,
+    "proposed_cost_reduction_0_30_met": null,
+    "p95_ratio_vs_api": null,
+    "proposed_p95_ratio_1_2_met": null,
+    "adoption_verdict": "insufficient_evidence",
+    "criteria_status": "proposal_not_project_approval"
+  },
+  "limitations": [
+    "Selected non-blind dev review material; test is a dev-derived diagnostic holdout, not project held data or independent human validation.",
+    "All source records were reviewed before splitting and informed rubric design; test is not a fresh confirmation of that rubric.",
+    "Small groups and correlated cases; do not infer population judge accuracy from these counts.",
+    "No undecidable labels; forbidden/intent/tool_choice/argument/info_missing failure stages are absent.",
+    "Only LATEST_CONFIRMATION_SCOPE has order labels; these remain in training, not evaluation.",
+    "Token lengths, chat-template masking and GPU fit await base-model selection; character counts are not token counts.",
+    "No model training, model downloads, paid judge calls, or production rubric changes.",
+    "References include non-blind Codex-derived labels. Do not set independent=True in the existing calibration audit.",
+    "Question accuracy, fixed-class macro-F1 and kappa include missing/invalid/undecidable as nonmatching predictions; no silent exclusion.",
+    "Combined false-success rates are conditional on decidable complete trial outputs; inspect coverage alongside each rate.",
+    "KRW basis must include all measured inference attempts. Local GPU allocation and API charges may use different accounting bases.",
+    "Cost/latency are per question. Whole operational voting pipelines require a separate comparison.",
+    "Quote meaning requires manual review. First-failure accuracy is limited to classes present in the selected split.",
+    "This dev-derived split cannot establish the project E1 gate, candidate-specific safety or statistical noninferiority."
+  ]
+}

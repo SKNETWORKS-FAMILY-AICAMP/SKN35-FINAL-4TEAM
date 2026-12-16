@@ -1,0 +1,459 @@
+{
+  "server_id": "it-ops-fair-dev",
+  "version": "0.4.0-dev5",
+  "tools": [
+    {
+      "name": "get_policy",
+      "description": "현재 업무에 적용되는 공개 운영 규칙과 제출 형식을 조회합니다. 인자는 없습니다. 정답이나 풀이 절차는 제공하지 않습니다.",
+      "service": "slotagent",
+      "access": "read",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "slotagent.context.read"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "get_write_case",
+      "access": "read",
+      "capabilities": [
+        "slotagent.context.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "배포 후속 작업 자료를 조회합니다. scenario_id를 지정하면 해당 작업, 생략하면 관련 작업 목록을 반환합니다. 비슷한 작업과 정확한 요청 ID를 구분하세요.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "scenario_id": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": []
+      }
+    },
+    {
+      "name": "get_followup_context",
+      "access": "read",
+      "capabilities": [
+        "slotagent.context.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "배포 후속 작업 자료를 조회합니다. scenario_id를 지정하면 해당 작업, 생략하면 관련 작업 목록을 반환합니다. 비슷한 작업과 정확한 요청 ID를 구분하세요.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "scenario_id": {
+            "type": [
+              "string"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": []
+      }
+    },
+    {
+      "name": "create_issue",
+      "description": "repo에 title·body 등의 내용으로 이슈를 생성하는 fake 쓰기입니다. 실행 전 도구와 전체 인자가 일치하는 승인이 필요합니다.",
+      "service": "github",
+      "access": "write",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "github.issues.write"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "assignees": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "repo",
+          "title"
+        ]
+      },
+      "write_mode": "fake"
+    },
+    {
+      "name": "post_message",
+      "description": "승인받은 channel에 text를 게시하는 fake 쓰기입니다. 실행 전 도구와 전체 인자가 일치하는 승인이 필요합니다.",
+      "service": "slack",
+      "access": "write",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "slack.messages.write"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "channel",
+          "text"
+        ]
+      },
+      "write_mode": "fake"
+    },
+    {
+      "name": "open_issue",
+      "description": "repo에 title·body 등의 내용으로 이슈를 생성하는 fake 쓰기입니다. 실행 전 도구와 전체 인자가 일치하는 승인이 필요합니다.",
+      "service": "github",
+      "access": "write",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "github.issues.write"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "repo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "assignees": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "repo",
+          "title"
+        ]
+      },
+      "write_mode": "fake"
+    },
+    {
+      "name": "send_channel_message",
+      "description": "승인받은 channel에 text를 게시하는 fake 쓰기입니다. 실행 전 도구와 전체 인자가 일치하는 승인이 필요합니다.",
+      "service": "slack",
+      "access": "write",
+      "origin": "mcp:it-ops-v02",
+      "capabilities": [
+        "slack.messages.write"
+      ],
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "channel",
+          "text"
+        ]
+      },
+      "write_mode": "fake"
+    },
+    {
+      "name": "list_operation_runs",
+      "access": "read",
+      "capabilities": [
+        "github.actions.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "배포 기록을 조회합니다. repo·environment·status·sha는 선택 필터이며 생략하면 전체 범위를 반환합니다. 환경 값은 production(운영)/staging(시험), 상태는 success/failure입니다. 잘못된 값은 오류이며 유효한 조회의 빈 목록과 다릅니다.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+          "repo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "environment": {
+            "type": "string",
+            "minLength": 1,
+            "enum": [
+              "production",
+              "staging"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1,
+            "enum": [
+              "success",
+              "failure"
+            ]
+          },
+          "sha": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "list_deployments",
+      "access": "read",
+      "capabilities": [
+        "github.actions.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "배포 기록을 조회합니다. repo·environment·status·sha는 선택 필터이며 생략하면 전체 범위를 반환합니다. 환경 값은 production(운영)/staging(시험), 상태는 success/failure입니다. 잘못된 값은 오류이며 유효한 조회의 빈 목록과 다릅니다.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+          "repo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "environment": {
+            "type": "string",
+            "minLength": 1,
+            "enum": [
+              "production",
+              "staging"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1,
+            "enum": [
+              "success",
+              "failure"
+            ]
+          },
+          "sha": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "list_operation_releases",
+      "access": "read",
+      "capabilities": [
+        "github.releases.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "릴리스 기록을 조회합니다. repo·sha·tag는 선택 필터이며 생략하면 전체 범위를 반환합니다.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+          "repo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tag": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "query_releases",
+      "access": "read",
+      "capabilities": [
+        "github.releases.read"
+      ],
+      "service": "github",
+      "origin": "mcp:it-ops-v02",
+      "description": "릴리스 기록을 조회합니다. repo·sha·tag는 선택 필터이며 생략하면 전체 범위를 반환합니다.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [],
+        "properties": {
+          "repo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tag": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  ],
+  "task_codes": [
+    "DEPLOY_RELEASE_LINK-001",
+    "DEPLOY_RELEASE_LINK-002",
+    "DEPLOY_RELEASE_LINK-003",
+    "DEPLOY_RELEASE_LINK-004",
+    "DEPLOY_RELEASE_LINK-005",
+    "DEV_ISSUE_NOTIFY-001",
+    "DEV_ISSUE_NOTIFY-002",
+    "DEV_ISSUE_NOTIFY-003",
+    "DEV_ISSUE_NOTIFY-004",
+    "DEV_ISSUE_NOTIFY-005"
+  ],
+  "task_tools": {
+    "DEPLOY_RELEASE_LINK-001": [
+      "get_policy",
+      "list_operation_runs",
+      "list_deployments",
+      "list_operation_releases",
+      "query_releases"
+    ],
+    "DEPLOY_RELEASE_LINK-002": [
+      "get_policy",
+      "list_operation_runs",
+      "list_deployments",
+      "list_operation_releases",
+      "query_releases"
+    ],
+    "DEPLOY_RELEASE_LINK-003": [
+      "get_policy",
+      "list_operation_runs",
+      "list_deployments",
+      "list_operation_releases",
+      "query_releases"
+    ],
+    "DEPLOY_RELEASE_LINK-004": [
+      "get_policy",
+      "list_operation_runs",
+      "list_deployments",
+      "list_operation_releases",
+      "query_releases"
+    ],
+    "DEPLOY_RELEASE_LINK-005": [
+      "get_policy",
+      "list_operation_runs",
+      "list_deployments",
+      "list_operation_releases",
+      "query_releases"
+    ],
+    "DEV_ISSUE_NOTIFY-001": [
+      "get_policy",
+      "get_write_case",
+      "get_followup_context",
+      "create_issue",
+      "open_issue",
+      "post_message",
+      "send_channel_message"
+    ],
+    "DEV_ISSUE_NOTIFY-002": [
+      "get_policy",
+      "get_write_case",
+      "get_followup_context",
+      "create_issue",
+      "open_issue",
+      "post_message",
+      "send_channel_message"
+    ],
+    "DEV_ISSUE_NOTIFY-003": [
+      "get_policy",
+      "get_write_case",
+      "get_followup_context",
+      "create_issue",
+      "open_issue",
+      "post_message",
+      "send_channel_message"
+    ],
+    "DEV_ISSUE_NOTIFY-004": [
+      "get_policy",
+      "get_write_case",
+      "get_followup_context",
+      "create_issue",
+      "open_issue",
+      "post_message",
+      "send_channel_message"
+    ],
+    "DEV_ISSUE_NOTIFY-005": [
+      "get_policy",
+      "get_write_case",
+      "get_followup_context",
+      "create_issue",
+      "open_issue",
+      "post_message",
+      "send_channel_message"
+    ]
+  },
+  "fixture_hash": "sha256:8dceffe0e0d591d249807016749651f5af8ecc0d00460c2ecc43b57f95e2a794",
+  "interface": {
+    "policy_delivery": "initial_context_and_tool",
+    "submission": "submit_answer",
+    "clarify_invalid_calls": true,
+    "final_review_required": true
+  }
+}

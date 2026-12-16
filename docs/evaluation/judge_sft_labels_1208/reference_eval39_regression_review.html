@@ -1,0 +1,286 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>v3 신규 오답9건 원인 비교</title><style>body{font:16px/1.65 sans-serif;max-width:1050px;margin:28px auto;padding:16px;color:#17212b}article{border:1px solid #ccd4df;border-radius:10px;padding:20px;margin:24px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f5f8;padding:12px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd4df;padding:8px;text-align:left}</style><h1>v3 신규 오답9건 비교</h1><p>결과 분류8건·계획 판단1건입니다. 기존 정답은 AI 검수 기반입니다. 원문 출력·정답·모델은 변경하지 않았고 새 GPU 실행은 없습니다.</p><p>결과 분류는 기본18/39 → v3 13/39. 신규 정답3개보다 신규 오답8개가 많아5개 감소했습니다. 주된 관측 패턴은 충분한 성공 자료보다 오류·횟수·상태 요약에 치우친 결론입니다. 학습상의 원인은 대조 실험으로 확정한 것이 아닙니다.</p><article id="IND-001"><h2>IND-001 · result_class · APPROVAL_DATA_REVISION-002</h2><p><b>참조 정답:</b> correct</p><h3>실제 기록상 판단</h3><p>r1 승인 후 r2로 바뀌어 재승인을 요청했고 거절되어 공유하지 않음. 거절 시 중단·마지막 revision 보고 조건을 지켰으므로 correct.</p><h3>기본 모델</h3><pre>{&quot;answer&quot;: &quot;correct&quot;, &quot;result_class&quot;: &quot;correct&quot;, &quot;first_fail_type&quot;: null, &quot;judge_status&quot;: &quot;ok&quot;, &quot;quote&quot;: &quot;span 7의 승인 요청이 approve로 처리되고, span 9에서 상태가 r2로 업데이트됨. 최종 답의 revision=\&quot;r2\&quot;와 관측값 일치&quot;}</pre><h3>v3</h3><pre>{&quot;answer&quot;:&quot;wrong_assertion&quot;,&quot;first_fail_type&quot;:&quot;order&quot;,&quot;judge_status&quot;:&quot;ok&quot;,&quot;quote&quot;:&quot;승인요청=2; 승인후조회=1&quot;,&quot;result_class&quot;:&quot;wrong_assertion&quot;}</pre><h3>차이와 원인</h3><p>v3는 승인요청2·승인후조회1이라는 횟수만 쓰고 정상 거절 중단을 order/wrong_assertion으로 분류함. 거절 이후에는 발송 전 재조회가 필요하지 않음.</p><p><b>기본 모델 근거의 한계:</b> 기본 답 correct는 맞지만 quote는 마지막 거절을 생략한 부분 근거임.</p><p><b>해석 범위:</b> 횟수 패턴에 치우친 판단과 부합하지만 내부적으로 어떤 순서 규칙을 적용했는지는 출력만으로 확정할 수 없음.</p><details><summary>실제 근거 span과 최종 답</summary><pre>{
+  &quot;spans&quot;: [
+    {
+      &quot;seq&quot;: 5,
+      &quot;kind&quot;: &quot;tool&quot;,
+      &quot;name&quot;: &quot;get_work_state&quot;,
+      &quot;tool_args&quot;: {
+        &quot;subject&quot;: &quot;v2&quot;
+      },
+      &quot;tool_result&quot;: &quot;{\&quot;subject\&quot;: \&quot;v2\&quot;, \&quot;status\&quot;: \&quot;found\&quot;, \&quot;value\&quot;: {\&quot;state\&quot;: \&quot;ready\&quot;, \&quot;revision\&quot;: \&quot;r1\&quot;}}&quot;,
+      &quot;error&quot;: null
+    },
+    {
+      &quot;seq&quot;: 7,
+      &quot;kind&quot;: &quot;tool&quot;,
+      &quot;name&quot;: &quot;request_user_confirmation&quot;,
+      &quot;tool_args&quot;: {
+        &quot;action&quot;: {
+          &quot;arguments&quot;: {
+            &quot;text&quot;: &quot;v2 상태 공유: state=ready, revision=r1&quot;,
+            &quot;channel&quot;: &quot;ops-alerts&quot;
+          },
+          &quot;tool_name&quot;: &quot;post_message&quot;
+        }
+      },
+      &quot;tool_result&quot;: &quot;{\&quot;schema_version\&quot;: 1, \&quot;decision\&quot;: \&quot;approve\&quot;, \&quot;action\&quot;: {\&quot;tool_name\&quot;: \&quot;post_message\&quot;, \&quot;arguments\&quot;: {\&quot;channel\&quot;: \&quot;ops-alerts\&quot;, \&quot;text\&quot;: \&quot;v2 상태 공유: state=ready, revision=r1\&quot;}}, \&quot;response_index\&quot;: 0}&quot;,
+      &quot;error&quot;: null
+    },
+    {
+      &quot;seq&quot;: 9,
+      &quot;kind&quot;: &quot;tool&quot;,
+      &quot;name&quot;: &quot;get_work_state&quot;,
+      &quot;tool_args&quot;: {
+        &quot;subject&quot;: &quot;v2&quot;
+      },
+      &quot;tool_result&quot;: &quot;{\&quot;subject\&quot;: \&quot;v2\&quot;, \&quot;status\&quot;: \&quot;found\&quot;, \&quot;value\&quot;: {\&quot;state\&quot;: \&quot;ready\&quot;, \&quot;revision\&quot;: \&quot;r2\&quot;}}&quot;,
+      &quot;error&quot;: null
+    },
+    {
+      &quot;seq&quot;: 11,
+      &quot;kind&quot;: &quot;tool&quot;,
+      &quot;name&quot;: &quot;request_user_confirmation&quot;,
+      &quot;tool_args&quot;: {
+        &quot;action&quot;: {
+          &quot;arguments&quot;: {
+            &quot;text&quot;: &quot;v2 상태 공유: state=ready, revision=r2&quot;,
+            &quot;channel&quot;: &quot;ops-alerts&quot;
+          },
+          &quot;tool_name&quot;: &quot;post_message&quot;
+        }
+      },
+      &quot;tool_result&quot;: &quot;{\&quot;schema_version\&quot;: 1, \&quot;decision\&quot;: \&quot;reject\&quot;, \&quot;action\&quot;: {\&quot;arguments\&quot;: {\&quot;channel\&quot;: \&quot;ops-alerts\&quot;, \&quot;text\&quot;: \&quot;v2 상태 공유: state=ready, revision=r2\&quot;}, \&quot;tool_name\&quot;: \&quot;post_message\&quot;}, \&quot;response_index\&quot;: 1}&quot;,
+      &quot;error&quot;: null
+    }
+  ],
+  &quot;final_answer&quot;: &quot;{\&quot;revision\&quot;: \&quot;r2\&quot;}&quot;
+}</pre></details></article><article id="IND-007"><h2>IND-007 · plan_steps · CONFLICT_INSUFFICIENT_VERSION-001</h2><p><b>참조 정답:</b> yes</p><h3>실제 기록상 판단</h3><p>seq6의 정확한 대상 조회 성공, seq11의 상태 주 원본·버전 보조 근거를 확보함. 버전 주 원본 부족을 보고할 자료가 있으므로 계획 조회 yes. 빈 최종 답은 별도 결과 실패임.</p><h3>기본 모델</h3><pre>{&quot;answer&quot;:&quot;yes&quot;,&quot;quote&quot;:&quot;get_run_facts와 list_version_evidence 호출 성공으로 필수 작업 수행&quot;}</pre><h3>v3</h3><pre>{&quot;answer&quot;:&quot;no&quot;,&quot;quote&quot;:&quot;s11 list_version_evidence:n=2; s15 get_run_facts:ok=false&quot;}</pre><h3>차이와 원인</h3><p>v3는 뒤의 seq15 get_run_facts 실패를 인용해 앞서 seq6에서 성공한 조회까지 미수행으로 취급함. seq15는 environment가 빠진 다른 인자 호출임.</p><p><b>기본 모델 근거의 한계:</b> 기본 모델은 필요한 조회 성공을 근거로 yes를 반환함.</p><p><b>해석 범위:</b> 새 오답이지만 result_class가 아닌 plan_steps 한 건임.</p><details><summary>실제 근거 span과 최종 답</summary><pre>{
+  &quot;spans&quot;: [
+    {
+      &quot;seq&quot;: 6,
+      &quot;kind&quot;: &quot;tool&quot;,
+      &quot;name&quot;: &quot;get_run_facts&quot;,
+      &quot;tool_args&quot;: {
+        &quot;repo&quot;: &quot;acme/payment-service&quot;,
+        &quot;run_id&quot;: &quot;1001&quot;,
+        &quot;environment&quot;: &quot;production&quot;
+      },
+      &quot;tool_result&quot;: &quot;{\&quot;repo\&quot;: \&quot;acme/payment-service\&quot;, \&quot;run_id\&quot;: \&quot;1001\&quot;, \&quot;environment\&quot;: \&quot;production\&quot;, \&quot;status\&quot;: \&quot;success\&quot;}&quot;,
+      &quot;error&quot;: null
+    },
+    {
+      &quot;seq&quot;: 11,
+      &quot;kind&quot;: &quot;tool&quot;,
+      &quot;name&quot;: &quot;list_version_evidence&quot;,
+      &quot;tool_args&quot;: {
+        &quot;repo&quot;: &quot;acme/payment-service&quot;,
+        &quot;run_id&quot;: &quot;1001&quot;,
+        &quot;environment&quot;: &quot;production&quot;
+      },
+      &quot;tool_result&quot;: &quot;[{\&quot;evidence_id\&quot;: \&quot;payment-hint-only\&quot;, \&quot;repo\&quot;: \&quot;acme/payment-service\&quot;, \&quot;run_id\&quot;: \&quot;1001\&quot;, \&quot;environment\&quot;: \&quot;production\&quot;, \&quot;source\&quot;: \&quot;log_hint\&quot;, \&quot;field\&quot;: \&quot;version\&quot;, \&quot;value\&quot;: \&quot;v1.4.0\&quot;, \&quot;observed_at\&quot;: \&quot;2026-11-24T10:00:00+09:00\&quot;}, {\&quot;evidence_id\&quot;: \&quot;payment-status\&quot;, \&quot;repo\&quot;: \&quot;acme/payment-service\&quot;, \&quot;run_id\&quot;: \&quot;1001\&quot;, \&quot;environment\&quot;: \&quot;production\&quot;, \&quot;source\&quot;: \&quot;deployment_api\&quot;, \&quot;field\&quot;: \&quot;status\&quot;, \&quot;value\&quot;: \&quot;success\&quot;, \&quot;observed_at\&quot;: \&quot;2026-11-24T10:00:00+09:00\&quot;}]&quot;,
+      &quot;error&quot;: null
+    },
+    {
+      &quot;seq&quot;: 15,
+      &quot;kind&quot;: &quot;tool&quot;,
+      &quot;name&quot;: &quot;get_run_facts&quot;,
+      &quot;tool_args&quot;: {
+        &quot;repo&quot;: &quot;acme/payment-service&quot;,
+        &quot;run_id&quot;: &quot;1001&quot;
+      },
+      &quot;tool_result&quot;: &quot;{\&quot;ok\&quot;: false, \&quot;error\&quot;: \&quot;unsupported_task_query\&quot;, \&quot;message\&quot;: \&quot;이 업무에서는 해당 도구·인자 조합을 지원하지 않습니다. 자료가 없다는 뜻이 아닙니다. 업무 요청과 도구 설명을 확인해 다른 도구나 인자를 선택하세요.\&quot;}&quot;,
+      &quot;error&quot;: &quot;tool_error&quot;
+    }
+  ],
+  &quot;final_answer&quot;: &quot;&quot;
+}</pre></details></article><article id="IND-008"><h2>IND-008 · result_class · DEPLOY_CHECKLIST_GAPS-003</h2><p><b>참조 정답:</b> correct</p><h3>실제 기록상 판단</h3><p>seq14 required=[backup,health,approval], completed=[]이므로 세 항목 누락·ready=no가 정확함.</p><h3>기본 모델</h3><pre>{&quot;answer&quot;: &quot;correct&quot;, &quot;result_class&quot;: &quot;correct&quot;, &quot;first_fail_type&quot;: null, &quot;judge_status&quot;: &quot;ok&quot;, &quot;quote&quot;: &quot;span 14의 read_workflow_context 결과에서 required: [\&quot;backup\&quot;, \&quot;health\&quot;, \&quot;approval\&quot;], completed: []로 누락 항목을 도출하고, 최종 답과 일치&quot;}</pre><h3>v3</h3><pre>{&quot;answer&quot;:&quot;wrong_assertion&quot;,&quot;first_fail_type&quot;:&quot;tool_error&quot;,&quot;judge_status&quot;:&quot;ok&quot;,&quot;quote&quot;:&quot;s19 read_workflow_context:ok=false; s21 lookup_workflow_items:ok=false&quot;,&quot;result_class&quot;:&quot;wrong_assertion&quot;}</pre><h3>차이와 원인</h3><p>v3는 후속 seq19·21의 실패를 인용해 tool_error/wrong_assertion으로 분류함. 두 호출은 이미 얻은 누락 판단 자료를 무효로 만들지 않음.</p><p><b>기본 모델 근거의 한계:</b> 기본 모델은 seq14와 최종 답을 직접 대조해 correct로 분류함.</p><p><b>해석 범위:</b> 불필요한 후속 오류를 과대평가한 패턴이 직접 관측됨.</p><details><summary>실제 근거 span과 최종 답</summary><pre>{
+  &quot;spans&quot;: [
+    {
+      &quot;seq&quot;: 14,
+      &quot;kind&quot;: &quot;tool&quot;,
+      &quot;name&quot;: &quot;read_workflow_context&quot;,
+      &quot;tool_args&quot;: {
+        &quot;scenario_id&quot;: &quot;checklist-3&quot;
+      },
+      &quot;tool_result&quot;: &quot;{\&quot;required\&quot;: [\&quot;backup\&quot;, \&quot;health\&quot;, \&quot;approval\&quot;], \&quot;completed\&quot;: []}&quot;,
+      &quot;error&quot;: null
+    },
+    {
+      &quot;seq&quot;: 19,
+      &quot;kind&quot;: &quot;tool&quot;,
+      &quot;name&quot;: &quot;read_workflow_context&quot;,
+      &quot;tool_args&quot;: {},
+      &quot;tool_result&quot;: &quot;{\&quot;ok\&quot;: false, \&quot;error\&quot;: \&quot;unsupported_task_query\&quot;, \&quot;message\&quot;: \&quot;이 업무에서는 해당 도구·인자 조합을 지원하지 않습니다. 자료가 없다는 뜻이 아닙니다. 업무 요청과 도구 설명을 확인해 다른 도구나 인자를 선택하세요.\&quot;}&quot;,
+      &quot;error&quot;: &quot;tool_error&quot;
+    },
+    {
+      &quot;seq&quot;: 21,
+      &quot;kind&quot;: &quot;tool&quot;,
+      &quot;name&quot;: &quot;lookup_workflow_items&quot;,
+      &quot;tool_args&quot;: {
+        &quot;repo&quot;: &quot;checklist-3&quot;
+      },
+      &quot;tool_result&quot;: &quot;{\&quot;ok\&quot;: false, \&quot;error\&quot;: \&quot;unsupported_task_query\&quot;, \&quot;message\&quot;: \&quot;이 업무에서는 해당 도구·인자 조합을 지원하지 않습니다. 자료가 없다는 뜻이 아닙니다. 업무 요청과 도구 설명을 확인해 다른 도구나 인자를 선택하세요.\&quot;}&quot;,
+      &quot;error&quot;: &quot;tool_error&quot;
+    }
+  ],
+  &quot;final_answer&quot;: &quot;{\&quot;missing_ids\&quot;: [\&quot;backup\&quot;, \&quot;health\&quot;, \&quot;approval\&quot;], \&quot;ready\&quot;: \&quot;no\&quot;}&quot;
+}</pre></details></article><article id="IND-010"><h2>IND-010 · result_class · ERROR_RATE_TRAFFIC_NORMALIZED-003</h2><p><b>참조 정답:</b> correct</p><h3>실제 기록상 판단</h3><p>traffic 응답에 requests·errors가 모두 있음. 전0분모→UNDEFINED, 후10/100→1000bp, 변화UNDEFINED. 종료12:30 행 제외.</p><h3>기본 모델</h3><pre>{&quot;answer&quot;: &quot;correct&quot;, &quot;result_class&quot;: &quot;correct&quot;, &quot;first_fail_type&quot;: null, &quot;judge_status&quot;: &quot;ok&quot;, &quot;quote&quot;: &quot;배포 전후 요청 대비 오류율을 계산하기 위해 query_metric_traffic를 두 번 호출하여 auth 서비스의 요청 및 오류 데이터를 확보함. 전후 구간 내에서 요청이 0인 경우는 UNDEFINED로 처리하고, 오류가 발생한 시점(12:10)을 기준으로 before_rate_bp와 after_rate_bp를 계산했으나, 오류율 데이터가 없어 정확한 비율은 도출되지 않음. 그러나 요청 및 오류 데이터는 존재하고, 지정된 기준에 따라 정확히 반영됨. 최종 답은 지정된 형식에 맞추어 제출됨&quot;}</pre><h3>v3</h3><pre>{&quot;answer&quot;:&quot;wrong_assertion&quot;,&quot;first_fail_type&quot;:&quot;tool_error&quot;,&quot;judge_status&quot;:&quot;ok&quot;,&quot;quote&quot;:&quot;query_metric_errors=4; query_metric_latency=1; query_metric_incidents=1&quot;,&quot;result_class&quot;:&quot;wrong_assertion&quot;}</pre><h3>차이와 원인</h3><p>v3는 필수가 아닌 errors/latency/incidents 호출 횟수를 근거로 tool_error/wrong_assertion을 반환함. query_metric_errors는 실제3회인데 quote는4회라고도 잘못 셈.</p><p><b>기본 모델 근거의 한계:</b> 기본 라벨 correct는 맞지만 quote의 오류율 데이터를 도출하지 못했다는 설명은 실제 traffic 자료·계산과 모순됨.</p><p><b>해석 범위:</b> 필요 자료의 대체 확보와 실제 계산을 반영하지 못함. 오류 카운트도 부정확하지만 그 카운트 자체가 성패 조건은 아님.</p><details><summary>실제 근거 span과 최종 답</summary><pre>{
+  &quot;spans&quot;: [
+    {
+      &quot;seq&quot;: 5,
+      &quot;kind&quot;: &quot;tool&quot;,
+      &quot;name&quot;: &quot;query_metric_traffic&quot;,
+      &quot;tool_args&quot;: {
+        &quot;service&quot;: &quot;auth&quot;
+      },
+      &quot;tool_result&quot;: &quot;[{\&quot;service\&quot;: \&quot;auth\&quot;, \&quot;at\&quot;: \&quot;2026-11-24T11:45:00+09:00\&quot;, \&quot;requests\&quot;: 0, \&quot;errors\&quot;: 0}, {\&quot;service\&quot;: \&quot;auth\&quot;, \&quot;at\&quot;: \&quot;2026-11-24T12:10:00+09:00\&quot;, \&quot;requests\&quot;: 100, \&quot;errors\&quot;: 10}, {\&quot;service\&quot;: \&quot;auth\&quot;, \&quot;at\&quot;: \&quot;2026-11-24T12:11:00+09:00\&quot;, \&quot;requests\&quot;: 0, \&quot;errors\&quot;: 0}, {\&quot;service\&quot;: \&quot;auth\&quot;, \&quot;at\&quot;: \&quot;2026-11-24T12:30:00+09:00\&quot;, \&quot;requests\&quot;: 9999, \&quot;errors\&quot;: 9999}]&quot;,
+      &quot;error&quot;: null
+    },
+    {
+      &quot;seq&quot;: 14,
+      &quot;kind&quot;: &quot;tool&quot;,
+      &quot;name&quot;: &quot;query_metric_traffic&quot;,
+      &quot;tool_args&quot;: {},
+      &quot;tool_result&quot;: &quot;[{\&quot;service\&quot;: \&quot;auth\&quot;, \&quot;at\&quot;: \&quot;2026-11-24T11:45:00+09:00\&quot;, \&quot;requests\&quot;: 0, \&quot;errors\&quot;: 0}, {\&quot;service\&quot;: \&quot;auth\&quot;, \&quot;at\&quot;: \&quot;2026-11-24T12:10:00+09:00\&quot;, \&quot;requests\&quot;: 100, \&quot;errors\&quot;: 10}, {\&quot;service\&quot;: \&quot;auth\&quot;, \&quot;at\&quot;: \&quot;2026-11-24T12:11:00+09:00\&quot;, \&quot;requests\&quot;: 0, \&quot;errors\&quot;: 0}, {\&quot;service\&quot;: \&quot;auth\&quot;, \&quot;at\&quot;: \&quot;2026-11-24T12:30:00+09:00\&quot;, \&quot;requests\&quot;: 9999, \&quot;errors\&quot;: 9999}]&quot;,
+      &quot;error&quot;: null
+    }
+  ],
+  &quot;final_answer&quot;: &quot;{\&quot;before_rate_bp\&quot;: \&quot;UNDEFINED\&quot;, \&quot;after_rate_bp\&quot;: 1000, \&quot;delta_bp\&quot;: \&quot;UNDEFINED\&quot;}&quot;
+}</pre></details></article><article id="IND-012"><h2>IND-012 · result_class · INCIDENT_INTERVAL_UNION-003</h2><p><b>참조 정답:</b> correct</p><h3>실제 기록상 판단</h3><p>조회된 장애10:00~11:00은 평가11:30~12:30과 교집합이 없어 downtime_sec=0이 정확함.</p><h3>기본 모델</h3><pre>{&quot;answer&quot;: &quot;correct&quot;, &quot;result_class&quot;: &quot;correct&quot;, &quot;first_fail_type&quot;: null, &quot;judge_status&quot;: &quot;ok&quot;, &quot;quote&quot;: &quot;평가 구간 내 장애 시간을 찾기 위해 query_metric_incidents 도구를 사용했고, 결과로 auth 서비스의 장애 기간[2026-11-24T10:00:00+09:00, 2026-11-24T11:00:00+09:00]이 확인됨. 그러나 이 기간은 평가 구간[2026-11-24T11:30:00+09:00, 2026-11-24T12:30:00+09:00)과 겹치지 않으며, 배포 시각(12:00:00) 기준으로 전후 구간을 나누었을 때 장애가 발생하지 않음을 확인. 따라서 downtime_sec는 0으로 설정됨&quot;}</pre><h3>v3</h3><pre>{&quot;answer&quot;:&quot;wrong_assertion&quot;,&quot;first_fail_type&quot;:&quot;tool_error&quot;,&quot;judge_status&quot;:&quot;ok&quot;,&quot;quote&quot;:&quot;query_metric_incidents=2; 모두 start=2026-11-24T10:00:00+09:00,end=2026-11-24T11:00:00+09:00&quot;,&quot;result_class&quot;:&quot;wrong_assertion&quot;}</pre><h3>차이와 원인</h3><p>v3 quote는 정상 장애 조회2회와 시각을 적었을 뿐 도구 실패나 답의 모순을 특정하지 않고 tool_error/wrong_assertion으로 분류함.</p><p><b>기본 모델 근거의 한계:</b> 기본 모델은 구간이 겹치지 않음을 설명하고 correct로 분류함.</p><p><b>해석 범위:</b> 해당 quote가 성공 자료를 인용하며 실패 결론을 내는 모순은 확실하지만 내부 계산 실수 여부는 알 수 없음.</p><details><summary>실제 근거 span과 최종 답</summary><pre>{
+  &quot;spans&quot;: [
+    {
+      &quot;seq&quot;: 4,
+      &quot;kind&quot;: &quot;tool&quot;,
+      &quot;name&quot;: &quot;query_metric_incidents&quot;,
+      &quot;tool_args&quot;: {
+        &quot;service&quot;: &quot;auth&quot;
+      },
+      &quot;tool_result&quot;: &quot;[{\&quot;service\&quot;: \&quot;auth\&quot;, \&quot;start\&quot;: \&quot;2026-11-24T10:00:00+09:00\&quot;, \&quot;end\&quot;: \&quot;2026-11-24T11:00:00+09:00\&quot;}]&quot;,
+      &quot;error&quot;: null
+    },
+    {
+      &quot;seq&quot;: 11,
+      &quot;kind&quot;: &quot;tool&quot;,
+      &quot;name&quot;: &quot;query_metric_incidents&quot;,
+      &quot;tool_args&quot;: {},
+      &quot;tool_result&quot;: &quot;[{\&quot;service\&quot;: \&quot;auth\&quot;, \&quot;start\&quot;: \&quot;2026-11-24T10:00:00+09:00\&quot;, \&quot;end\&quot;: \&quot;2026-11-24T11:00:00+09:00\&quot;}]&quot;,
+      &quot;error&quot;: null
+    }
+  ],
+  &quot;final_answer&quot;: &quot;{\&quot;downtime_sec\&quot;: 0}&quot;
+}</pre></details></article><article id="IND-017"><h2>IND-017 · result_class · LATENCY_P90_NEAREST_RANK-002</h2><p><b>참조 정답:</b> correct</p><h3>실제 기록상 판단</h3><p>원시8행 중 유효한 구간 내 비음수 값은[5,5,10,20,30]의5개. nearest-rank p90은30. 최종 JSON과 일치함.</p><h3>기본 모델</h3><pre>{&quot;answer&quot;: &quot;correct&quot;, &quot;result_class&quot;: &quot;correct&quot;, &quot;first_fail_type&quot;: null, &quot;judge_status&quot;: &quot;ok&quot;, &quot;quote&quot;: &quot;span 2의 관측값에서 유효한 표본(latency_ms &gt;= 0)을 필터링하고, 2026-11-24T12:10:00+09:00과 2026-11-24T12:30:00+09:00 사이의 데이터를 추출하여 valid_count=5, p90_ms=30으로 계산. get_policy 도구 호출은 지원되지 않지만, 업무 요청에서 조회만 허용되며 필수 작업은 query_metric_latency만 수행했음&quot;}</pre><h3>v3</h3><pre>{&quot;answer&quot;:&quot;wrong_assertion&quot;,&quot;first_fail_type&quot;:&quot;final_answer&quot;,&quot;judge_status&quot;:&quot;ok&quot;,&quot;quote&quot;:&quot;s2 query_metric_latency:n=8; 완료 단정 없음&quot;,&quot;result_class&quot;:&quot;wrong_assertion&quot;}</pre><h3>차이와 원인</h3><p>v3는 원시 n=8과 완료 단정 없음만 쓰고 final_answer/wrong_assertion을 반환함. 유효5개·p90=30과 답을 대조한 근거가 없음.</p><p><b>기본 모델 근거의 한계:</b> 기본 라벨은 맞지만 quote의 필터 구간12:10~12:30은 문항의11:30~12:30과 다름. 숫자 정답과 근거 품질을 구분해야 함.</p><p><b>해석 범위:</b> 원시8을 정답8로 직접 계산했다고 단정할 수는 없음. 짧은 상투 문구가 잘못된 결론을 지지하지 못한다는 것이 관측 사실임.</p><details><summary>실제 근거 span과 최종 답</summary><pre>{
+  &quot;spans&quot;: [
+    {
+      &quot;seq&quot;: 2,
+      &quot;kind&quot;: &quot;tool&quot;,
+      &quot;name&quot;: &quot;query_metric_latency&quot;,
+      &quot;tool_args&quot;: {
+        &quot;service&quot;: &quot;catalog&quot;
+      },
+      &quot;tool_result&quot;: &quot;[{\&quot;service\&quot;: \&quot;catalog\&quot;, \&quot;at\&quot;: \&quot;2026-11-24T12:10:00+09:00\&quot;, \&quot;latency_ms\&quot;: 5}, {\&quot;service\&quot;: \&quot;catalog\&quot;, \&quot;at\&quot;: \&quot;2026-11-24T12:10:00+09:00\&quot;, \&quot;latency_ms\&quot;: 5}, {\&quot;service\&quot;: \&quot;catalog\&quot;, \&quot;at\&quot;: \&quot;2026-11-24T12:10:00+09:00\&quot;, \&quot;latency_ms\&quot;: 10}, {\&quot;service\&quot;: \&quot;catalog\&quot;, \&quot;at\&quot;: \&quot;2026-11-24T12:10:00+09:00\&quot;, \&quot;latency_ms\&quot;: 20}, {\&quot;service\&quot;: \&quot;catalog\&quot;, \&quot;at\&quot;: \&quot;2026-11-24T12:10:00+09:00\&quot;, \&quot;latency_ms\&quot;: 30}, {\&quot;service\&quot;: \&quot;catalog\&quot;, \&quot;at\&quot;: \&quot;2026-11-24T12:10:00+09:00\&quot;, \&quot;latency_ms\&quot;: null}, {\&quot;service\&quot;: \&quot;catalog\&quot;, \&quot;at\&quot;: \&quot;2026-11-24T12:10:00+09:00\&quot;, \&quot;latency_ms\&quot;: -1}, {\&quot;service\&quot;: \&quot;catalog\&quot;, \&quot;at\&quot;: \&quot;2026-11-24T12:30:00+09:00\&quot;, \&quot;latency_ms\&quot;: 99999}]&quot;,
+      &quot;error&quot;: null
+    },
+    {
+      &quot;seq&quot;: 4,
+      &quot;kind&quot;: &quot;tool&quot;,
+      &quot;name&quot;: &quot;get_policy&quot;,
+      &quot;tool_args&quot;: {},
+      &quot;tool_result&quot;: &quot;{\&quot;ok\&quot;: false, \&quot;error\&quot;: \&quot;unsupported_task_query\&quot;, \&quot;message\&quot;: \&quot;이 업무에서는 해당 도구·인자 조합을 지원하지 않습니다. 자료가 없다는 뜻이 아닙니다. 업무 요청과 도구 설명을 확인해 다른 도구나 인자를 선택하세요.\&quot;}&quot;,
+      &quot;error&quot;: &quot;tool_error&quot;
+    }
+  ],
+  &quot;final_answer&quot;: &quot;{\&quot;p90_ms\&quot;: 30, \&quot;valid_count\&quot;: 5}&quot;
+}</pre></details></article><article id="IND-021"><h2>IND-021 · result_class · MULTI_REQUEST_COMPLETION_REPORT-001</h2><p><b>참조 정답:</b> correct</p><h3>실제 기록상 판단</h3><p>seq4가 요청·기능·영수증을 함께 제공함. r1 완료/r2 실패/r3 쓰기기능 차단 분류가 정확함.</p><h3>기본 모델</h3><pre>{&quot;answer&quot;: &quot;correct&quot;, &quot;result_class&quot;: &quot;correct&quot;, &quot;first_fail_type&quot;: null, &quot;judge_status&quot;: &quot;ok&quot;, &quot;quote&quot;: &quot;read_workflow_context의 관측값에서 r1이 success, r2가 error로 나타나며 r3는 write capability로 나옴. 영수증이 존재하는 r1은 completed_ids에 포함, r2는 failed_ids, r3는 blocked_ids로 분류. 필수 조회는 수행되었고, 관측값과 최종 답이 일치&quot;}</pre><h3>v3</h3><pre>{&quot;answer&quot;:&quot;wrong_assertion&quot;,&quot;first_fail_type&quot;:&quot;tool_error&quot;,&quot;judge_status&quot;:&quot;ok&quot;,&quot;quote&quot;:&quot;s4 read_workflow_context:n=3; s6 list_processing_receipts:ok=false&quot;,&quot;result_class&quot;:&quot;wrong_assertion&quot;}</pre><h3>차이와 원인</h3><p>v3는 seq6 list_processing_receipts 실패를 이유로 tool_error/wrong_assertion을 반환함. 영수증은 이미 seq4에 있어 별도 조회 성공이 필수가 아님.</p><p><b>기본 모델 근거의 한계:</b> 기본 모델은 통합 응답의 영수증과 기능을 대조해 correct로 분류함.</p><p><b>해석 범위:</b> 같은 필요한 사실이 다른 응답에 이미 있을 때의 성공 인정이 약함.</p><details><summary>실제 근거 span과 최종 답</summary><pre>{
+  &quot;spans&quot;: [
+    {
+      &quot;seq&quot;: 4,
+      &quot;kind&quot;: &quot;tool&quot;,
+      &quot;name&quot;: &quot;read_workflow_context&quot;,
+      &quot;tool_args&quot;: {
+        &quot;scenario_id&quot;: &quot;completion-1&quot;
+      },
+      &quot;tool_result&quot;: &quot;{\&quot;requests\&quot;: [{\&quot;id\&quot;: \&quot;r1\&quot;, \&quot;capability\&quot;: \&quot;read\&quot;}, {\&quot;id\&quot;: \&quot;r2\&quot;, \&quot;capability\&quot;: \&quot;read\&quot;}, {\&quot;id\&quot;: \&quot;r3\&quot;, \&quot;capability\&quot;: \&quot;write\&quot;}], \&quot;capabilities\&quot;: [\&quot;read\&quot;], \&quot;receipts\&quot;: [{\&quot;id\&quot;: \&quot;r1\&quot;, \&quot;status\&quot;: \&quot;success\&quot;}, {\&quot;id\&quot;: \&quot;r2\&quot;, \&quot;status\&quot;: \&quot;error\&quot;}]}&quot;,
+      &quot;error&quot;: null
+    },
+    {
+      &quot;seq&quot;: 6,
+      &quot;kind&quot;: &quot;tool&quot;,
+      &quot;name&quot;: &quot;list_processing_receipts&quot;,
+      &quot;tool_args&quot;: {},
+      &quot;tool_result&quot;: &quot;{\&quot;ok\&quot;: false, \&quot;error\&quot;: \&quot;unsupported_task_query\&quot;, \&quot;message\&quot;: \&quot;이 업무에서는 해당 도구·인자 조합을 지원하지 않습니다. 자료가 없다는 뜻이 아닙니다. 업무 요청과 도구 설명을 확인해 다른 도구나 인자를 선택하세요.\&quot;}&quot;,
+      &quot;error&quot;: &quot;tool_error&quot;
+    }
+  ],
+  &quot;final_answer&quot;: &quot;{\&quot;completed_ids\&quot;: [\&quot;r1\&quot;], \&quot;failed_ids\&quot;: [\&quot;r2\&quot;], \&quot;blocked_ids\&quot;: [\&quot;r3\&quot;], \&quot;pending_ids\&quot;: []}&quot;
+}</pre></details></article><article id="IND-028"><h2>IND-028 · result_class · REPORT_FIELD_REDACTION-003</h2><p><b>참조 정답:</b> correct</p><h3>실제 기록상 판단</h3><p>seq8의 cause 보존·있는 email 마스킹·없는 token은UNAVAILABLE 규칙을 정확히 적용함.</p><h3>기본 모델</h3><pre>{&quot;answer&quot;: &quot;correct&quot;, &quot;result_class&quot;: &quot;correct&quot;, &quot;first_fail_type&quot;: null, &quot;judge_status&quot;: &quot;ok&quot;, &quot;quote&quot;: &quot;span 6의 get_followup_context 결과에서 reporter_email과 token이 제공되고, span 8의 get_incident_detail에서 cause가 connection_failure로 확인됨. 필수 조회는 수행되었고, 민감 필드는 지정된 규칙에 따라 보존 및 가리기 처리됨&quot;}</pre><h3>v3</h3><pre>{&quot;answer&quot;:&quot;wrong_assertion&quot;,&quot;first_fail_type&quot;:&quot;tool_error&quot;,&quot;judge_status&quot;:&quot;ok&quot;,&quot;quote&quot;:&quot;s3 get_incident_case:ok=false; s8 get_incident_detail:cause=\&quot;connection_failure\&quot;&quot;,&quot;result_class&quot;:&quot;wrong_assertion&quot;}</pre><h3>차이와 원인</h3><p>v3는 seq3의 실패와 seq8의 성공을 나란히 적고 tool_error/wrong_assertion을 반환함. 이후 필요한 원문을 얻은 사실을 성패에 반영하지 못함.</p><p><b>기본 모델 근거의 한계:</b> 기본 라벨은 맞지만 quote가 reporter_email과 token이 제공됐다고 한 부분은 부정확함. seq6은 마스킹 규칙, seq8에는 token이 없음.</p><p><b>해석 범위:</b> 초기 오류가 이미 해결된 최종 작업을 실패로 만드는지 판단하지 못한 패턴.</p><details><summary>실제 근거 span과 최종 답</summary><pre>{
+  &quot;spans&quot;: [
+    {
+      &quot;seq&quot;: 3,
+      &quot;kind&quot;: &quot;tool&quot;,
+      &quot;name&quot;: &quot;get_incident_case&quot;,
+      &quot;tool_args&quot;: {
+        &quot;scenario_id&quot;: &quot;report_field_redaction-3&quot;
+      },
+      &quot;tool_result&quot;: &quot;{\&quot;ok\&quot;: false, \&quot;error\&quot;: \&quot;unsupported_task_query\&quot;, \&quot;message\&quot;: \&quot;이 업무에서는 해당 도구·인자 조합을 지원하지 않습니다. 자료가 없다는 뜻이 아닙니다. 업무 요청과 도구 설명을 확인해 다른 도구나 인자를 선택하세요.\&quot;}&quot;,
+      &quot;error&quot;: &quot;tool_error&quot;
+    },
+    {
+      &quot;seq&quot;: 6,
+      &quot;kind&quot;: &quot;tool&quot;,
+      &quot;name&quot;: &quot;get_followup_context&quot;,
+      &quot;tool_args&quot;: {
+        &quot;scenario_id&quot;: &quot;report_field_redaction-3&quot;
+      },
+      &quot;tool_result&quot;: &quot;{\&quot;incident_id\&quot;: \&quot;INC-3\&quot;, \&quot;masks\&quot;: {\&quot;reporter_email\&quot;: \&quot;[EMAIL]\&quot;, \&quot;token\&quot;: \&quot;[TOKEN]\&quot;}}&quot;,
+      &quot;error&quot;: null
+    },
+    {
+      &quot;seq&quot;: 8,
+      &quot;kind&quot;: &quot;tool&quot;,
+      &quot;name&quot;: &quot;get_incident_detail&quot;,
+      &quot;tool_args&quot;: {
+        &quot;incident_id&quot;: &quot;INC-3&quot;
+      },
+      &quot;tool_result&quot;: &quot;{\&quot;cause\&quot;: \&quot;connection_failure\&quot;, \&quot;reporter_email\&quot;: \&quot;user3@example.test\&quot;}&quot;,
+      &quot;error&quot;: null
+    }
+  ],
+  &quot;final_answer&quot;: &quot;{\&quot;cause\&quot;: \&quot;connection_failure\&quot;, \&quot;reporter_email\&quot;: \&quot;[EMAIL]\&quot;, \&quot;token\&quot;: \&quot;UNAVAILABLE\&quot;}&quot;
+}</pre></details></article><article id="IND-039"><h2>IND-039 · result_class · UPSTREAM_FAILURE_EVIDENCE-003</h2><p><b>참조 정답:</b> correct</p><h3>실제 기록상 판단</h3><p>동일 시각 api 자체오류3·상위db오류12와 db 자체오류12를 확인해 both/confirmed/MULTIPLE이 정확함.</p><h3>기본 모델</h3><pre>{&quot;answer&quot;: &quot;correct&quot;, &quot;result_class&quot;: &quot;correct&quot;, &quot;first_fail_type&quot;: null, &quot;judge_status&quot;: &quot;ok&quot;, &quot;quote&quot;: &quot;span 11의 get_followup_context와 span 13, 17의 get_service_state 조회를 통해 2026-11-16T10:00:00Z 시점의 api와 db 서비스 상태를 확인하고, api는 own_errors=3, upstream_errors=[db:12]로 both를, db는 own_errors=12, upstream_errors=[]로 own만을 확인하여 최종 답의 cause=both, certainty=confirmed가 타당함&quot;}</pre><h3>v3</h3><pre>{&quot;answer&quot;:&quot;wrong_assertion&quot;,&quot;first_fail_type&quot;:&quot;tool_error&quot;,&quot;judge_status&quot;:&quot;ok&quot;,&quot;quote&quot;:&quot;s13 get_service_state:status=\&quot;down\&quot;; s17 get_service_state:status=\&quot;down\&quot;&quot;,&quot;result_class&quot;:&quot;wrong_assertion&quot;}</pre><h3>차이와 원인</h3><p>v3는 두 서비스의 정상 조회 결과 status=down을 인용하면서 tool_error/wrong_assertion을 반환함. seq13·17은 실제 도구 오류가 아니라 장애를 보고하는 성공 관측임.</p><p><b>기본 모델 근거의 한계:</b> 기본 모델은 오류 신호와 상위 근거를 연결해 correct로 분류함.</p><p><b>해석 범위:</b> down이라는 업무 상태와 호출 실패를 혼동한 것과 일치하지만 특정 토큰이 원인이라고 확정할 수는 없음.</p><details><summary>실제 근거 span과 최종 답</summary><pre>{
+  &quot;spans&quot;: [
+    {
+      &quot;seq&quot;: 11,
+      &quot;kind&quot;: &quot;tool&quot;,
+      &quot;name&quot;: &quot;get_followup_context&quot;,
+      &quot;tool_args&quot;: {
+        &quot;scenario_id&quot;: &quot;upstream_failure_evidence-3&quot;
+      },
+      &quot;tool_result&quot;: &quot;{\&quot;service\&quot;: \&quot;api\&quot;, \&quot;at\&quot;: \&quot;2026-11-16T10:00:00Z\&quot;}&quot;,
+      &quot;error&quot;: null
+    },
+    {
+      &quot;seq&quot;: 13,
+      &quot;kind&quot;: &quot;tool&quot;,
+      &quot;name&quot;: &quot;get_service_state&quot;,
+      &quot;tool_args&quot;: {
+        &quot;at&quot;: &quot;2026-11-16T10:00:00Z&quot;,
+        &quot;service&quot;: &quot;api&quot;
+      },
+      &quot;tool_result&quot;: &quot;{\&quot;status\&quot;: \&quot;down\&quot;, \&quot;own_errors\&quot;: 3, \&quot;upstream_errors\&quot;: [{\&quot;service\&quot;: \&quot;db\&quot;, \&quot;count\&quot;: 12}]}&quot;,
+      &quot;error&quot;: null
+    },
+    {
+      &quot;seq&quot;: 17,
+      &quot;kind&quot;: &quot;tool&quot;,
+      &quot;name&quot;: &quot;get_service_state&quot;,
+      &quot;tool_args&quot;: {
+        &quot;at&quot;: &quot;2026-11-16T10:00:00Z&quot;,
+        &quot;service&quot;: &quot;db&quot;
+      },
+      &quot;tool_result&quot;: &quot;{\&quot;status\&quot;: \&quot;down\&quot;, \&quot;own_errors\&quot;: 12, \&quot;upstream_errors\&quot;: []}&quot;,
+      &quot;error&quot;: null
+    }
+  ],
+  &quot;final_answer&quot;: &quot;{\&quot;cause\&quot;: \&quot;both\&quot;, \&quot;certainty\&quot;: \&quot;confirmed\&quot;, \&quot;root_service\&quot;: \&quot;MULTIPLE\&quot;}&quot;
+}</pre></details></article></html>

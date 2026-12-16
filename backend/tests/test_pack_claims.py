@@ -7,8 +7,9 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
-from slotagent.grading.pack_claims import Binding, extract_claims, ground_claims, pointer
 from test_pack_judge_adversarial import cases, tool
+
+from slotagent.grading.pack_claims import Binding, extract_claims, ground_claims, pointer
 
 ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("review_claims", ROOT / "scripts/review_pack_claims.py")

@@ -117,6 +117,18 @@ def load_trace(conn, trial: dict) -> dict:
     return contracts.validate("trace", trace)
 
 
+def without_reasoning(trace: dict) -> dict:
+    """채점용 trace 에서 OpenAI 암호화 reasoning 항목(재생·이어 풀기에만 필요)을 뺍니다. 판정기 입력이 5배로 커진 것(12/14 실험 15) 방지."""
+    for span in trace["spans"]:
+        for call in (span.get("attributes") or {}).get("tool_calls") or []:
+            extra = call.get("extra_content") or {}
+            if "openai" in extra:
+                extra.pop("openai")
+                if not extra:
+                    call.pop("extra_content")
+    return trace
+
+
 def _is_empty(result: str | None) -> bool:
     if result is None or not result.strip():
         return True
@@ -271,7 +283,7 @@ def _grade_rules(conn, run, trial_id, job) -> GradeItem | None:
         ).fetchone()[0]
         policy = (prereg or {}).get("process_policy")
         try:
-            trace = load_trace(conn, trial)
+            trace = without_reasoning(load_trace(conn, trial))
             unreadable = False
         except (ValueError, RecursionError):
             unreadable = True

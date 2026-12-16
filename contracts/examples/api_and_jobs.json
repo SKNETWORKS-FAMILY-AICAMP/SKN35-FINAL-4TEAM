@@ -300,6 +300,11 @@
     },
     {
       "schema_version": 1,
+      "kind": "runner_trial",
+      "trial_id": 2
+    },
+    {
+      "schema_version": 1,
       "kind": "grade",
       "grading_run_id": 1
     },

@@ -1,6 +1,6 @@
 """① 평가팩 it_ops v0.2 의 문항을 실제 엔진·DB·규칙 채점까지 연결합니다. 모델은 골든 궤적을 따라 하는 가짜입니다.
 
-- 서버 시험: ② 연습 MCP 서버 0.2.1 을 풀이마다 실제 프로세스(로컬·Docker)로 띄웁니다.
+- 서버 시험: ② 연습 MCP 서버를 풀이마다 실제 프로세스(로컬·Docker)로 띄웁니다.
 - 재생 시험: 골든에 적힌 조회 결과를 돌려줍니다. 쓰기·승인은 실제 write_proxy 가 처리합니다.
 등록(④)·판정(②)·분석(③)이 없는 부분은 DB에 직접 넣거나 가짜 판정을 주입합니다. 팩 잠금은 임시 DB에서만 합니다.
 모델이 골든 대본이라 held 문항을 실제 모델에 노출하지 않습니다. v0.1 은 기록 보존용으로 저장소에 남아 있습니다.
@@ -20,6 +20,7 @@ import pytest
 from conftest import ROOT, load
 from psycopg.types.json import Jsonb
 from test_eng_worker import engine_db as engine_db
+from test_eng_worker import temporary_engine_db
 
 from slotagent.common import checks, contracts
 from slotagent.common.hashing import agent_spec_hash, canonical_hash
@@ -36,7 +37,6 @@ from slotagent.packs.loader import load_pack
 from slotagent.workers.eng_main import grade_once, run_once
 
 PACK = ROOT / "packs/it_ops/v0.2"
-IMAGE = "slotagent-it-ops-v02:0.2.1"
 
 
 @lru_cache
@@ -48,6 +48,7 @@ TASKS = {t["code"]: t for t in read("pack.json")["tasks"]}
 GOLDEN = read("pack.json")["golden"]
 DEV = [t["code"] for t in read("pack.json")["templates"] if t["split"] == "dev"]
 SERVER = read("practice/servers.json")
+IMAGE = f"slotagent-it-ops-v02:{SERVER['version']}"
 
 
 def success(template):
@@ -90,7 +91,7 @@ class ByPrompt:
 
 
 def tool_definitions(names):
-    """② 서버 0.2.1 명세 그대로 (서버 tools/list 와 스키마가 같아야 시작됨)."""
+    """② 서버 명세 그대로 (서버 tools/list 와 스키마가 같아야 시작됨)."""
     rows = [t for t in SERVER["tools"] if t["name"] in names]
     assert {r["name"] for r in rows} == set(names)
     return rows
@@ -107,14 +108,18 @@ def agent_spec(names, tools=None):
     return contracts.validate("agent_spec", spec)
 
 
+def load_locked_pack(conn):
+    conn.execute("INSERT INTO sa_domains(domain_code,name,status) VALUES ('it_ops','IT 운영','active')")
+    pack = load_pack(conn, PACK)
+    # 제품 잠금(lock_pack)은 독립 검증 기록이 있어야 합니다. 임시 DB라 상태만 바꿉니다.
+    conn.execute("UPDATE sa_pack_versions SET status='locked',locked_at=now() WHERE pack_version_id=%s", (pack,))
+    return pack
+
+
 @pytest.fixture(scope="module")
 def pack_id(engine_db):
     with psycopg.connect(engine_db, autocommit=True) as conn:
-        conn.execute("INSERT INTO sa_domains(domain_code,name,status) VALUES ('it_ops','IT 운영','active')")
-        pack = load_pack(conn, PACK)
-        # 제품 잠금(lock_pack)은 독립 검증 기록이 있어야 합니다. 임시 DB라 상태만 바꿉니다.
-        conn.execute("UPDATE sa_pack_versions SET status='locked',locked_at=now() WHERE pack_version_id=%s", (pack,))
-        yield pack
+        yield load_locked_pack(conn)
 
 
 def create_experiment(conn, pack_id, goldens, names, tools=None):
@@ -331,7 +336,7 @@ def test_all_golden_replayed_by_engine():
 
 
 def server_config(kind):
-    """서버 0.2.1 하나로 큐 전체를 돌리고 문항 코드는 워커가 풀이마다 채웁니다.
+    """팩이 선언한 버전의 서버를 쓰고 문항 코드는 워커가 풀이마다 채웁니다.
     Docker 는 시작 전 매니페스트 해시를 맞춰 봅니다 (로컬 설정은 그 검사 칸이 없음)."""
     if kind == "local":
         command = [python_with_mcp(), "-X", "utf8", "-u", str(PACK / "practice/server.py"), "--task-code", TASK_CODE]
@@ -345,16 +350,17 @@ def server_config(kind):
 
 @pytest.mark.parametrize("server", ["local", "docker"])
 @pytest.mark.parametrize("kind", ["success", "alt_success"])
-def test_server_to_grading(engine_db, pack_id, server, kind):
-    """② v0.2 팩 60유형 → 서버 0.2.1 → 공용 워커 → DB → 규칙 채점 → 재채점. 조회 결과는 골든 기록과 예외 없이 같아야 함."""
+def test_server_to_grading(pg, server, kind):
+    """② v0.2 팩 60유형 → 서버 → 공용 워커 → DB → 규칙 채점 → 재채점. 조회 결과는 골든 기록과 예외 없이 같아야 함."""
     goldens = [g for g in GOLDEN if g["kind"] == kind]
     assert len(goldens) == 60
     goldens = [g for g in goldens if g["task_code"] not in ARG_MISMATCH]
     assert {g["task_code"] for g in goldens} <= set(SERVER["task_codes"])
     tools = SERVER["tools"]
     stdio = server_config(server)
-    with psycopg.connect(engine_db, autocommit=True) as conn:
-        exp = create_experiment(conn, pack_id, goldens, {t["name"] for t in tools}, tools)
-        run_id = run_experiment(engine_db, exp, goldens, stdio=stdio)
+    # 워커가 DB 전체의 작업을 가져오므로 매개변수 조합마다 별도 큐를 사용합니다.
+    with temporary_engine_db(pg) as uri, psycopg.connect(uri, autocommit=True) as conn:
+        exp = create_experiment(conn, load_locked_pack(conn), goldens, {t["name"] for t in tools}, tools)
+        run_id = run_experiment(uri, exp, goldens, stdio=stdio)
         check_results(conn, exp, run_id, goldens)
         check_reads(conn, exp, goldens)

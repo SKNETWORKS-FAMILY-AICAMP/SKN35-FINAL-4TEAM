@@ -1,0 +1,6 @@
+{
+  "profile": "normal",
+  "pack_content_hash": "sha256:488182596f6597751cfe30327b440c7f23dd31ad99736f9f67e5e764cba781b5",
+  "canonical_task_count": 13,
+  "instruction": "Use this profile's pack, tools, fixture and conditions together; do not grade stop traces against normal task conditions"
+}

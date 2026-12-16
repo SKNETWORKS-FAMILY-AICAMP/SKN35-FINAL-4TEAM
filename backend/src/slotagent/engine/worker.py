@@ -78,11 +78,12 @@ def run_trial(
         raise
 
 
-def _start_trial(conn, trial_id, deps, job):
-    """시작 검사와 running 표시를 한 트랜잭션으로. 실행하지 않을 풀이면 None (작업은 이미 끝냄)."""
+def _start_trial(conn, trial_id, deps, job, source="platform"):
+    """시작 검사와 running 표시를 한 트랜잭션으로. 실행하지 않을 풀이면 None (작업은 이미 끝냄).
+    source = 실행하는 쪽(sa_trials.record_source). 러너 배정은 deps 없이 부릅니다 (engine/runner_queue)."""
     with queue.transaction(conn):
         if job is not None:
-            if job["kind"] != "run_trial" or job["payload"]["trial_id"] != trial_id:
+            if job["kind"] != queue.TRIAL_KINDS[source] or job["payload"]["trial_id"] != trial_id:
                 raise ValueError("풀이와 작업이 일치하지 않습니다.")
             queue.guard(conn, job)
         conn.execute(
@@ -109,7 +110,7 @@ def _start_trial(conn, trial_id, deps, job):
         snap = contracts.validate("config_snapshot", row["config_snapshot"])
         if canonical_hash(snap) != row["config_hash"]:
             raise ValueError("실행 스냅샷의 해시가 일치하지 않습니다.")
-        if row["record_source"] != "platform":
+        if row["record_source"] != source:
             raise ValueError("러너·고객 기록은 전용 수신 경로를 사용하세요.")
         price_row = conn.execute(
             """SELECT setting_id, value FROM sa_settings WHERE scope='global' AND scope_ref='' AND key=%s
@@ -121,7 +122,7 @@ def _start_trial(conn, trial_id, deps, job):
             price_id, value = price_row
             contracts.validate("settings", value, part="price")
             price = Price(Decimal(str(value["in_per_1k_krw"])), Decimal(str(value["out_per_1k_krw"])))
-        elif not deps.model.is_fake:
+        elif deps is None or not deps.model.is_fake:
             raise ValueError("실제 모델 호출 전에 settings 가격표를 등록하세요.")
         if not advance.check_budget(conn, row["experiment_id"]):
             if job is not None:

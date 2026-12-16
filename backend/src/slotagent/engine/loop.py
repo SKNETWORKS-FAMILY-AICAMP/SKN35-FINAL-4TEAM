@@ -59,6 +59,8 @@ class Dependencies:
     before_model_call: Callable[[], None] = lambda: None
     # test_space·dry_run 쓰기를 보내는 연결 (러너·API, ④). 승인된 쓰기만 받음. 없으면 그런 도구가 있는 후보는 거절
     send_write: Callable[[str, dict, str, float], str] | None = None
+    # 역할별 제한이 있으면 모델 요청과 실제 호출 검사에 같은 목록을 사용합니다.
+    allowed_tools: frozenset[str] | None = None
 
 
 @dataclass(frozen=True)
@@ -96,10 +98,12 @@ def run_agent(
     prereg: dict,
     confirmation: dict | None = None,
     write_scenario: dict | None = None,
+    stop_on_output_truncation: bool = True,
 ) -> RunResult:
     """설정·정답 없는 문항만 받아 trace를 만듭니다. 입력 dict는 변경하지 않습니다.
 
     confirmation(P-05 고정 답)과 write_scenario는 엔진 전용이며 모델 메시지에 넣지 않습니다.
+    stop_on_output_truncation=False는 변경 전 trace를 재생할 때만 사용합니다.
     """
     snap = copy.deepcopy(contracts.validate("config_snapshot", snap))
     search = ToolSearch(snap) if snap.get("tool_search") else None
@@ -112,7 +116,11 @@ def run_agent(
     answer_tool = bool(runtime.get("answer_tool"))
     # 예전 요청 dict 를 그대로 두려고 켰을 때만 넘깁니다.
     forced = {"require_tool": True} if runtime.get("require_tool_call") else {}
+    if "reasoning_effort" in runtime:
+        forced["reasoning_effort"] = runtime["reasoning_effort"]
     every = [*snap["tools"], *proxy.tools, *([SEARCH_TOOL] if search else []), *([SUBMIT_TOOL] if answer_tool else [])]
+    if deps.allowed_tools is not None:
+        every = [tool for tool in every if tool["name"] in deps.allowed_tools]
     final = None
     steps = 0
     failed: Counter[str] = Counter()  # tool_error 로 끝난 (도구, 인자)별 횟수 (12/08 파일럿 단계 초과 233건이 반복)
@@ -156,11 +164,14 @@ def run_agent(
             except ModelError as exc:
                 record.model_error(snap["model"]["name"], at, exc)
                 return finish(exc.reason)
-            record.model(snap["model"]["name"], at, reply)
+            output_truncated = stop_on_output_truncation and reply.finish_reason == "length"
+            record.model(snap["model"]["name"], at, reply, output_truncated=output_truncated)
             # 소유권·취소 검사보다 먼저, 이미 받은 응답의 비용을 호출자에게 넘깁니다.
             deps.on_model_span(copy.deepcopy(record.spans[-1]))
             storage_text(reply.message())
             remaining()
+            if output_truncated:
+                return finish("agent_output_truncated")
             messages.append(reply.message())
             if reply.finish_reason == "refusal":
                 return finish("agent_llm_refused")
@@ -206,6 +217,13 @@ def run_agent(
                         args = {}
                     error = "agent_invalid_tool_call"
                     result = json.dumps({"error": error}, ensure_ascii=False)
+                if error == "agent_invalid_tool_call" and runtime.get("clarify_invalid_calls"):
+                    feedback = {"error": error, "message": "공개 도구 이름과 입력 스키마의 필드·자료형·허용값을 확인하세요. 이름이나 값을 임의 보정하지 않았습니다."}
+                    if definition is None:
+                        feedback["available_tools"] = sorted(definitions)
+                    else:
+                        feedback["input_schema"] = definition["parameters"]
+                    result = json.dumps(feedback, ensure_ascii=False)
                 storage_text(args)
                 key = canonical_json([call.name, args]) if error is None else None  # 잘못된 인자는 직렬화하지 않음
                 if key is not None and failed[key] >= MAX_SAME_FAILURES:

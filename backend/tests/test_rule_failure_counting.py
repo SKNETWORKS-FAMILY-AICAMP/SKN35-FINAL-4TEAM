@@ -3,11 +3,12 @@
 from dataclasses import replace
 
 import pytest
-from slotagent.grading.eng_pipeline import ConditionResult, GradeItem, Verdict, grade
-from slotagent.grading.pack_classify import classify
 from test_eng_pipeline import answer, prepare
 from test_eng_worker import engine_db as engine_db
 from test_eng_worker import experiment as experiment
+
+from slotagent.grading.eng_pipeline import ConditionResult, GradeItem, Verdict, grade
+from slotagent.grading.pack_classify import classify
 
 
 @pytest.mark.parametrize("judged", [None, Verdict("correct"),

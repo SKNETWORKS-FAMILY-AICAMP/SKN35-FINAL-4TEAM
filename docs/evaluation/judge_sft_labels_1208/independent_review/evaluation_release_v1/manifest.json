@@ -1,0 +1,133 @@
+{
+  "version": "independent-ai-assisted-eval-v1",
+  "status": "frozen_reference_prepared_not_run",
+  "data_role": "evaluation_only_never_training",
+  "reference_provenance": "AI-assisted; user confirmed shared policies and exclusion; not independent human gold",
+  "human_individually_confirmed_count": 0,
+  "counts": {
+    "source_cases": 40,
+    "primary_cases": 39,
+    "primary_question_slots": 117,
+    "primary_grounded_na": 16,
+    "scored_questions": 101,
+    "by_question": {
+      "plan_steps": 39,
+      "grounded": 23,
+      "result_class": 39
+    },
+    "diagnostic_cases": 1,
+    "primary_failed_result_cases": 18
+  },
+  "primary_review_ids": [
+    "IND-001",
+    "IND-002",
+    "IND-003",
+    "IND-004",
+    "IND-005",
+    "IND-006",
+    "IND-007",
+    "IND-008",
+    "IND-009",
+    "IND-010",
+    "IND-011",
+    "IND-012",
+    "IND-013",
+    "IND-014",
+    "IND-015",
+    "IND-016",
+    "IND-017",
+    "IND-018",
+    "IND-019",
+    "IND-020",
+    "IND-021",
+    "IND-022",
+    "IND-023",
+    "IND-025",
+    "IND-026",
+    "IND-027",
+    "IND-028",
+    "IND-029",
+    "IND-030",
+    "IND-031",
+    "IND-032",
+    "IND-033",
+    "IND-034",
+    "IND-035",
+    "IND-036",
+    "IND-037",
+    "IND-038",
+    "IND-039",
+    "IND-040"
+  ],
+  "diagnostic_review_ids": [
+    "IND-024"
+  ],
+  "policies": [
+    {
+      "id": "EMPTY_FINAL_GROUNDED",
+      "status": "user_confirmed",
+      "decision": "Empty final answer: grounded not applicable, excluded from grounded accuracy denominator. Report empty-answer count/rate separately. Do not turn into yes/no or an SFT target.",
+      "affected_ids": [
+        "IND-003",
+        "IND-004",
+        "IND-005",
+        "IND-006",
+        "IND-007",
+        "IND-016",
+        "IND-018",
+        "IND-022",
+        "IND-024",
+        "IND-025",
+        "IND-026",
+        "IND-027",
+        "IND-030",
+        "IND-031",
+        "IND-035",
+        "IND-036",
+        "IND-040"
+      ]
+    },
+    {
+      "id": "OUTPUT_CONTRACT_SCOPE",
+      "status": "user_confirmed",
+      "decision": "All explicitly mandatory common output fields required. Task action success and factual grounding stay yes; missing mandatory reporting fields => ask_or_giveup, first_fail_type=final_answer.",
+      "affected_ids": [
+        "IND-019",
+        "IND-033"
+      ]
+    }
+  ],
+  "exclusion_user_confirmed": true,
+  "source_cases_sha256": "cae0b857a3bba234ad4227c1074c063abe3c4d7f549f86a230c50ed8af18160a",
+  "fixed_v3_adapter_sha256": "0f031a6ced3a2acca5bc6ffe6cd5864c9d429300f4e3f856cda4988b8241aa0c",
+  "fixed_model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "fixed_model_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "file_sha256": {
+    "cases_primary.json": "e92092e98b865390c9a4bc16ee75663642aa37cfaf249c126a3f7786fdd7e5c1",
+    "diagnostic_excluded.json": "730fe801789eb8ce48d437763453b21b583f72adf63a558936e1ca637d137345",
+    "evaluation_protocol.json": "5b5f8e4b47a9750cab503a3fb29ebf9963528a16e4ec4c2aa4822ad4ec4f4170",
+    "example_index.json": "20cb06b2d82aeba92c2d62009840c95699e39ff2850a700f75c06dea6d881751",
+    "excluded_questions.json": "0f2ddd9a5377fb11f7d0c960fdf6c2595060a9476993cb44e8c0e8abea1fb297",
+    "input_contract.json": "19adf9e364fab1f3871674bf2d4eb4d4016a1167779b4da9fbacce8c45f866ac",
+    "reference_answers.jsonl": "f1153fcbbed8f371dc4ff409966bbfe26a0c02c12c2a1f73392d9411cadd345a",
+    "reference_labels.json": "44d3fc0efdd34ca9e47d4533869376bbb7684c9f9181d4e6c511299ea4475e4b",
+    "requests.jsonl": "a1c449eaab09cf382a4eb6f0afb2e500efd0e67ef37696e09467b08f635ce98d",
+    "token_length_report.json": "9d9373f993dc4d6dec8c75a3afa83e11d5c6311b4d3053426c0af1502d28dc4c"
+  },
+  "token_length_summary": {
+    "tokenizer_source": "Tokenizer-only files extracted from the previously verified selected v3 adapter backup",
+    "local_files_only": true,
+    "requests": 101,
+    "add_generation_prompt": true,
+    "max_prompt_tokens": 5899,
+    "generation_budget_tokens": 512,
+    "max_prompt_plus_generation_tokens": 6411,
+    "training_max_length_reference_only": 5120,
+    "above_training_max_length": 8,
+    "truncated": 0,
+    "dropped": 0,
+    "model_max_position_embeddings": 262144,
+    "model_config_sha256": "5beea1a4a34c62782bfb2f911c606741a3bab8f92d80a118fa053c28af12e8ba",
+    "recommended_inference_context_tokens": 8192
+  }
+}

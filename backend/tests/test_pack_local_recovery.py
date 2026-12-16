@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 from jsonschema import Draft202012Validator
+
 from slotagent.common import checks, contracts
 from slotagent.common.llm import FakeModel, Reply, ToolCall
 from slotagent.engine.loop import Dependencies, run_agent

@@ -1,0 +1,15 @@
+RunPod v3: fixed base model + fresh LoRA (not resumed from v2).
+cd /workspace
+python -m zipfile -e runpod_train_v3.zip .
+cd /workspace/runpod_train_v3
+python run_train.py check
+python -m pip install -r requirements.txt
+export HF_HOME=/workspace/hf-cache HF_DATASETS_CACHE=/workspace/datasets-cache HF_HUB_DISABLE_TELEMETRY=1
+python -u run_train.py train --run-dir /workspace/judge_runs/v3_first
+python run_train.py backup --run-dir /workspace/judge_runs/v3_first
+
+339 training / same54 development validation / test48 NOT run.
+Same v2 hyperparameters; three epochs, answer-accuracy selection, earliest tie.
+Scenario groups disjoint, task families shared; synthetic diagnostics, not held human gold.
+Compare saved v2 result35/54 base and36/54 adapter by exact validation input identities.
+Download full backup, verify SHA256, then Stop Pod; stopped storage still costs money.

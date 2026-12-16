@@ -1,0 +1,163 @@
+{
+  "date": "2026-12-12",
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "training_completed": true,
+  "optimizer_steps": 75,
+  "best_checkpoint": "trainer/checkpoint-50",
+  "selection_rule": "minimum validation eval_loss; test never used for selection",
+  "epoch_validation_loss": [
+    {
+      "epoch": 1.0,
+      "eval_loss": 0.6737690567970276
+    },
+    {
+      "epoch": 2.0,
+      "eval_loss": 0.5239676237106323
+    },
+    {
+      "epoch": 3.0,
+      "eval_loss": 0.5398026704788208
+    }
+  ],
+  "training_metrics": {
+    "train_runtime": 880.7591,
+    "train_samples_per_second": 0.674,
+    "train_steps_per_second": 0.085,
+    "total_flos": 3.92020079417856e+16,
+    "train_loss": 0.5483897209664186,
+    "epoch": 3.0
+  },
+  "peak_training_allocated_gib": 9.677868366241455,
+  "reload_outputs_identical": true,
+  "comparison": [
+    {
+      "question": "plan_steps",
+      "count": 13,
+      "base_correct": 8,
+      "lora_correct": 4,
+      "base_format_valid": 11,
+      "lora_format_valid": 13
+    },
+    {
+      "question": "grounded",
+      "count": 13,
+      "base_correct": 10,
+      "lora_correct": 8,
+      "base_format_valid": 12,
+      "lora_format_valid": 13
+    },
+    {
+      "question": "result_class",
+      "count": 13,
+      "base_correct": 9,
+      "lora_correct": 4,
+      "base_format_valid": 13,
+      "lora_format_valid": 13
+    }
+  ],
+  "total": {
+    "count": 39,
+    "base_correct": 27,
+    "lora_correct": 16,
+    "base_format_valid": 36,
+    "lora_format_valid": 39
+  },
+  "base_validation_metrics": {
+    "by_question": {
+      "plan_steps": {
+        "count": 13,
+        "format_valid_count": 11,
+        "answer_accuracy": 0.6153846153846154,
+        "macro_f1_fixed_classes": 0.6573426573426573,
+        "label_exact_accuracy_excluding_quote": 0.6153846153846154,
+        "first_fail_count": 0,
+        "first_fail_accuracy": null
+      },
+      "grounded": {
+        "count": 13,
+        "format_valid_count": 12,
+        "answer_accuracy": 0.7692307692307693,
+        "macro_f1_fixed_classes": 0.7543859649122806,
+        "label_exact_accuracy_excluding_quote": 0.7692307692307693,
+        "first_fail_count": 0,
+        "first_fail_accuracy": null
+      },
+      "result_class": {
+        "count": 13,
+        "format_valid_count": 13,
+        "answer_accuracy": 0.6923076923076923,
+        "macro_f1_fixed_classes": 0.43333333333333335,
+        "label_exact_accuracy_excluding_quote": 0.6153846153846154,
+        "first_fail_count": 5,
+        "first_fail_accuracy": 0.0
+      }
+    },
+    "quote_correctness_measured": false
+  },
+  "lora_validation_metrics": {
+    "by_question": {
+      "plan_steps": {
+        "count": 13,
+        "format_valid_count": 13,
+        "answer_accuracy": 0.3076923076923077,
+        "macro_f1_fixed_classes": 0.23529411764705882,
+        "label_exact_accuracy_excluding_quote": 0.3076923076923077,
+        "first_fail_count": 0,
+        "first_fail_accuracy": null
+      },
+      "grounded": {
+        "count": 13,
+        "format_valid_count": 13,
+        "answer_accuracy": 0.6153846153846154,
+        "macro_f1_fixed_classes": 0.38095238095238093,
+        "label_exact_accuracy_excluding_quote": 0.6153846153846154,
+        "first_fail_count": 0,
+        "first_fail_accuracy": null
+      },
+      "result_class": {
+        "count": 13,
+        "format_valid_count": 13,
+        "answer_accuracy": 0.3076923076923077,
+        "macro_f1_fixed_classes": 0.1568627450980392,
+        "label_exact_accuracy_excluding_quote": 0.3076923076923077,
+        "first_fail_count": 5,
+        "first_fail_accuracy": 0.0
+      }
+    },
+    "quote_correctness_measured": false
+  },
+  "backup": {
+    "workspace_path": "artifacts/judge_lora_20261212/first_backup.zip",
+    "bytes": 1226419393,
+    "sha256": "6b38ed8f4a2412c21acc1195e9fa9658ab6716f8cf3110aa9bd28563f26ae64a",
+    "source_and_local_sha256_match": true,
+    "all_zip_crc_passed": true,
+    "selected_adapter_hash_matches_report": true,
+    "epoch_checkpoints_included": [
+      25,
+      50,
+      75
+    ]
+  },
+  "runpod": {
+    "original_pod": "f4f51rmfpv62xs",
+    "training_pod": "tqt8yt9mt8vf6d",
+    "migration_reason": "Original host GPU unavailable",
+    "gpu": "A40 x1",
+    "original_pod_compute": "Not running",
+    "training_pod_compute": "Not running",
+    "retained_volume_disks": 2,
+    "total_stopped_storage_usd_per_hour": 0.028
+  },
+  "diagnostic_test_evaluated": false,
+  "independent_held_evaluated": false,
+  "production_judge_changed": false,
+  "deployment_recommendation": "Do not promote; validation answer accuracy regressed.",
+  "limits": [
+    "Validation consists of 39 dev-derived examples, 13 per question; not independent held accuracy.",
+    "Labels include Codex trace review and user policy notes; not all are independent human question labels.",
+    "Quote correctness was not semantically scored.",
+    "No hyperparameter retuning or additional paid training was performed."
+  ]
+}
