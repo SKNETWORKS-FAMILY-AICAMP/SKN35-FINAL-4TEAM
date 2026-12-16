@@ -25,7 +25,17 @@ export function LiveSetup() {
   const [busy, setBusy] = useState(false);
   const [candidateList, setCandidateList] = useState<ListCandidatesResponse | null>(null);
   const [candidateError, setCandidateError] = useState("");
+  const [registered, setRegistered] = useState<{ version: number; slot: number } | null>(null);
   const candidateCount = extra.length;
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const version = Number(params.get("version")), slot = Number(params.get("slot"));
+    if (Number.isSafeInteger(version) && version > 0 && Number.isSafeInteger(slot) && slot > 0) {
+      setRegistered({ version, slot });
+      setSlotId(slot);
+    }
+  }, []);
 
   useEffect(() => {
     if (slotId === null) return;
@@ -36,7 +46,11 @@ export function LiveSetup() {
     );
     return () => { current = false; };
   }, [slotId, candidateCount]);
-  const slot = agent?.slots.find((s) => s.slot_id === slotId);
+  const carriedBaseline = registered && candidateList?.slot_id === registered.slot
+    ? candidateList.candidates.find((candidate) => candidate.is_baseline) : undefined;
+  const slot = agent?.slots.find((s) => s.slot_id === slotId) ??
+    (registered && carriedBaseline ? { slot_id: registered.slot, baseline_candidate_id: carriedBaseline.candidate_id } : null);
+  const versionId = agent?.agent_version_id ?? registered?.version;
   const estimates = candidateList && candidateList.slot_id === slotId
     ? candidateList.candidates.filter((candidate) => candidate.is_baseline || extra.includes(candidate.candidate_id))
     : [];
@@ -50,6 +64,7 @@ export function LiveSetup() {
   }
   const register = () => act(async () => {
     const saved = await registerAgent(parse(agentJson) as never);
+    setRegistered(null);
     setAgent(saved); setSlotId(saved.slots.find((s) => s.comparable)?.slot_id ?? null);
     setExtra([]); setProposal(null); setExperimentId(null);
   });
@@ -59,10 +74,10 @@ export function LiveSetup() {
     setExtra((prev) => [...prev, candidate_id]); setCandidateJson(""); setProposal(null);
   });
   const propose = () => act(async () => {
-    if (!agent || !slot) throw new Error("에이전트와 자리를 먼저 정해 주세요.");
+    if (!versionId || !slot) throw new Error("에이전트와 자리를 먼저 정해 주세요.");
     const pack = Number(packId);
     if (!Number.isSafeInteger(pack) || pack < 1) throw new Error("평가팩 버전 번호를 입력해 주세요.");
-    const req = { agent_version_id: agent.agent_version_id, slot_id: slot.slot_id, pack_version_id: pack,
+    const req = { agent_version_id: versionId, slot_id: slot.slot_id, pack_version_id: pack,
       candidate_ids: [slot.baseline_candidate_id, ...extra] } as PlanProposalRequest;
     setProposal(await proposePlan(req)); setRequest(req); setExperimentId(null);
   });
@@ -79,14 +94,19 @@ export function LiveSetup() {
   return <>
     <div className="screen-title"><h1 tabIndex={-1}>실제 API 로 실험 만들기</h1><p className="muted">계약 모양 JSON 으로 등록부터 실험 초안까지 서버에 저장해요. 실행은 다음 화면에서 시작해요.</p></div>
     {error && <p role="alert" className="err">{error}</p>}
-    <section className="card">
+    {registered ? <section className="card">
+      <h2>1. 등록한 파일 명세</h2>
+      <p>에이전트 버전 #{registered.version} · 슬롯 #{registered.slot}</p>
+      {candidateError ? <p role="alert" className="err">{candidateError}</p>
+        : <p role="status">{carriedBaseline ? `기준 후보 #${carriedBaseline.candidate_id}` : "기준 후보를 불러오는 중이에요."}</p>}
+    </section> : <section className="card">
       <h2>1. 에이전트 등록</h2>
       <div className="field"><label htmlFor="agent-json">등록 요청 (register_agent_request)</label><textarea id="agent-json" rows={8} value={agentJson} onChange={(e) => setAgentJson(e.target.value)} placeholder='{"name": "...", "version": {...}}' /></div>
       <Button onClick={register} disabled={busy || !agentJson.trim()}>등록</Button>
       {agent && <div className="field mt-4"><label htmlFor="slot">비교할 자리</label><select id="slot" value={slotId ?? ""} onChange={(e) => { setSlotId(Number(e.target.value)); setExtra([]); setProposal(null); }}>
         {agent.slots.map((s) => <option key={s.slot_id} value={s.slot_id} disabled={!s.comparable}>{s.name} · {s.service}/{s.access}{s.comparable ? "" : ` (비교 불가: ${s.not_comparable_reason ?? ""})`}</option>)}
       </select><small>에이전트 #{agent.agent_id} · 버전 #{agent.agent_version_id} · 기준 후보 #{slot?.baseline_candidate_id ?? "-"}</small></div>}
-    </section>
+    </section>}
     {slot && <section className="card mt-4">
       <h2>2. 비교 후보 (기준 말고 최대 2개)</h2>
       <div className="field"><label htmlFor="candidate-json">후보 요청 (register_candidate_request)</label><textarea id="candidate-json" rows={6} value={candidateJson} onChange={(e) => setCandidateJson(e.target.value)} placeholder='{"label": "B", "name": "...", "component_spec": {...}}' /></div>
@@ -121,9 +141,9 @@ export function LiveSetup() {
       {proposal && <><dl className="friendly-facts mt-4"><dt>문항 유형</dt><dd>{proposal.n_templates}개</dd><dt>문항</dt><dd>{proposal.n_tasks}개</dd><dt>반복</dt><dd>{proposal.reps}번</dd><dt>전체 풀이</dt><dd>{proposal.trials}회</dd></dl>
         {proposal.warnings?.map((w) => <p key={w} className="banner">{w}</p>)}</>}
     </section>}
-    {agent && slot && extra.length > 0 && Number.isSafeInteger(Number(packId)) && Number(packId) > 0 &&
+    {versionId && slot && extra.length > 0 && Number.isSafeInteger(Number(packId)) && Number(packId) > 0 &&
       <PilotChat key={`${slot.slot_id}:${packId}`}
-        context={{ agent_version_id: agent.agent_version_id, slot_id: slot.slot_id, pack_version_id: Number(packId) }} />}
+        context={{ agent_version_id: versionId, slot_id: slot.slot_id, pack_version_id: Number(packId) }} />}
     {proposal && <div className="page-actions">
       {experimentId
         ? <Button onClick={() => { window.location.href = `/?experiment=${experimentId}`; }}>실험 #{experimentId} 실행 화면으로</Button>

@@ -117,6 +117,9 @@ export function Registration({ onSave, onCancel }: { onSave: (agent: DemoAgent) 
     <h1>서버에 구성 명세를 등록했어요</h1>
     <p role="status">{name.trim()} · 에이전트 #{receipt.agent_id} · 버전 #{receipt.agent_version_id}</p>
     <ul>{receipt.slots.map((slot) => <li key={slot.slot_id}>{slot.name} · 기준 후보 #{slot.baseline_candidate_id}{!slot.comparable && " · 비교 제한"}</li>)}</ul>
+    {receipt.slots.filter((slot) => slot.comparable).map((slot) => <Button key={slot.slot_id} asChild>
+      <Link href={`/live?version=${receipt.agent_version_id}&slot=${slot.slot_id}`}>{slot.name} 실험 만들기</Link>
+    </Button>)}
     <Button onClick={() => onSave({ id: String(receipt.agent_id), name: name.trim(), job: job.trim(),
       model: model.trim(), method: "file", tools, discovery, provider, temperature, toolAccess: access,
       writeMode, serverVersionId: receipt.agent_version_id })}>내 에이전트 보기</Button>
