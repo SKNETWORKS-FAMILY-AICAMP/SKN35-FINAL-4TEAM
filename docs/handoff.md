@@ -1,5 +1,11 @@
 # 작업 인계 기록
 
+## 2026-12-16 · Claude · taemin (채점기 버전 0.3.0)
+- `engine/advance.GRADER_VERSION` 을 `0.2.0` 에서 `0.3.0` 으로 올렸다. 묶은 변경: `link` v3(①의 근거 판정 수정 포함), `exact_writes` 범위·`args_forbid_tokens`, `info.allow_empty`, 승인 `matching_rule`. 이 칸들의 계약 4명 확인은 아직이다.
+- 이미 저장된 채점 실행의 버전은 바꾸지 않는다. 앞으로 만드는 최초 채점부터 `0.3.0` 으로 적힌다.
+- ②에게 알릴 것: `scripts/prepare_pack_v03_review.py:422`, `scripts/repair_pack_v03_round2.py:169` 가 `0.2.0` 을 고정으로 검사해 v0.3 팩으로 다시 돌리면 걸린다. ② 파일이라 고치지 않았다.
+- 확인: 채점·워커·② 팩 스크립트 관련 시험 파일 14개 243건 통과, Ruff 0건. 전체 시험은 안 돌림.
+
 ## 2026-12-16 · Claude · taemin (`link` v3 근거 판정 수정, 계약 변경 없음)
 - 사용자 결정으로 ②가 만든 `grading/eng_json_evidence.py` 를 ①이 고쳤다. 바꾼 동작은 셋이다.
   - 부재 확인에서 검색어(`query`)가 찾는 값의 일부이면 근거로 인정한다(그 레코드가 있으면 반드시 걸리는 검색). 전에는 `CLOUD_COST_ATTRIBUTION-003` 에서 `query="r-search"` 로 찾으면 실패했다. 다른 좁힘 인자는 그대로 인정하지 않는다.
@@ -8,7 +14,7 @@
 - 확인: 새 시험 `tests/test_eng_json_evidence.py` 21건(옛 코드에서는 9건 실패). v0.4 팩 골든과 `output` 의 실제 실행 기록에서 v3 조건 3,636개를 옛 코드와 나란히 판정해 달라진 것 0. 전체 시험 3,473 통과·5 실패(Docker 시험 파일 2개와 `test_server_to_grading` 제외), Ruff 0건. 실패 5건은 이 수정 전부터 있던 것: ② 판정기 자료의 줄바꿈 해시 4건(`test_judge_boundary_v3`·`v4`·`v5`, `test_judge_runpod_train`), ④ `test_intake_file_integration.py` 1건.
 - 재채점: ②의 채점 변경(`51d1d34`)을 합친 코드로 채점 실행 7~12 를 저장된 투표로 다시 계산해 3,600시행 모두 저장된 판정과 같았다(모델·판정기 호출 없음). 이번 `link` v3 수정 전 코드이지만, 옛 팩에는 v3 조건이 없다.
 - 알려진 한계: 쪽 이름은 `cursor`·`next_cursor`, 검색어 이름은 `query` 만 안다. 선택 인자 `case_id` 를 넣은 조회는 여전히 부재 근거로 인정하지 않는다(에이전트에게 값이 안 보이고 실제 실행에서 쓴 적 없음, ②가 공개 인자에서 빼는 편이 나음).
-- 남은 일: `GRADER_VERSION` 은 아직 `0.2.0`. 이번 수정까지 묶어 올릴지 정해야 한다.
+- 남은 일: 없음 (`GRADER_VERSION` 은 위 기록에서 `0.3.0` 으로 올림).
 
 ## 2026-12-16 · Claude · taemin (② dev8 팩 검토, taemin 을 dev 에 합침)
 - 사용자 결정으로 `origin/dev`(`51d1d34`, ② 팩 `v0.4-rebuild-dev8`·판정기 학습 자료)를 `taemin` 에 합치고 `dev` 에도 올린다. 충돌은 `contracts/CHANGELOG.md` 하나(양쪽 줄 유지). 화면 타입 `contracts.ts` 를 다시 만들었다.
