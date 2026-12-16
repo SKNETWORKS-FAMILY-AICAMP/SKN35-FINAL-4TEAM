@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://slotagent.local/schemas/job_payload.schema.json",
   "title": "작업 큐 내용 (jobs.payload)",
-  "description": "넣는 역할: ①(engine/advance.py)만. 처리: workers/registry.py 가 kind 로 고름. payload 에는 번호만 넣고, 내용은 처리하는 쪽이 DB에서 읽음. kind 는 jobs.kind 와 같아야 함 (DB CHECK, 0003)",
+  "description": "넣는 역할: ①(engine/advance.py)만. 처리: workers/registry.py 가 kind 로 고름(runner_trial 은 플랫폼 밖 러너가 실행해 처리 함수 없음). payload 에는 번호만 넣고, 내용은 처리하는 쪽이 DB에서 읽음. kind 는 jobs.kind 와 같아야 함 (DB CHECK, 0003)",
   "oneOf": [
     {
       "title": "풀이 하나 실행 (①)",
@@ -19,6 +19,27 @@
         },
         "kind": {
           "const": "run_trial"
+        },
+        "trial_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        }
+      }
+    },
+    {
+      "title": "러너가 실행할 풀이 하나 (④ 러너 API 가 배정, 플랫폼 워커는 안 가져감)",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "kind",
+        "trial_id"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "kind": {
+          "const": "runner_trial"
         },
         "trial_id": {
           "$ref": "common.schema.json#/$defs/id"

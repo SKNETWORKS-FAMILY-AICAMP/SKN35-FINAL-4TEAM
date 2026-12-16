@@ -38,8 +38,17 @@ def lock_and_enqueue(conn, experiment_id: int) -> dict:
                 "SELECT trial_id, task_id, rep, batch_no FROM sa_trials WHERE experiment_id=%s ORDER BY trial_id",
                 (experiment_id,),
             ).fetchall()
+            # 러너로 등록한 에이전트의 풀이는 플랫폼 워커가 아니라 러너가 가져갑니다.
+            connection = conn.execute(
+                """SELECT v.connection_type FROM sa_experiments e JOIN sa_agent_versions v USING (agent_version_id)
+                   WHERE e.experiment_id=%s""",
+                (experiment_id,),
+            ).fetchone()[0]
+            source = "runner" if connection == "runner" else "platform"
+            if source == "runner":
+                conn.execute("UPDATE sa_trials SET record_source='runner' WHERE experiment_id=%s", (experiment_id,))
             for trial_id in run_order(experiment_id, trials):
-                advance.enqueue(conn, {"schema_version": 1, "kind": "run_trial", "trial_id": trial_id})
+                advance.enqueue_trial(conn, trial_id, source)
             advance.mark_running(conn, experiment_id)
             status = "running"
         elif row[0] in {"locked", "running"}:

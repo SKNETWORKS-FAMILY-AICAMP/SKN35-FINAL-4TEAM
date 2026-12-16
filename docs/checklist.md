@@ -33,6 +33,7 @@
     - [x] 모의 응답까지: `ProviderModel` 4사 선택·공용 재시도, Anthropic 메시지 왕복·잘못된 인자 피드백, Gemini 빈 도구 호출 ID 보완 (실제 API 미호출)
 - [ ] 작업 큐 워커 (`sa_jobs` 임대·재시도·취소)
   - [x] DB 큐 임대·연장·만료 회수·토큰 검사, 풀이 복구와 큐 반환 원자화, 명시적 deps의 `workers/eng_main.run_once` (별도 연결의 20초 연장)
+  - [x] 러너 풀이 작업 `runner_trial`: 실험 시작 때 생성, 에이전트별 배정, 만료 회수(3회), 중단·수동 재개·환경 오류 재실행 (`engine/runner_queue.py`, 12/16, 계약 4명 확인 전) 🔗 → ④ 러너 API
   - [x] Docker 의존성 연결: `run_once(stdio=...)` 로 풀이별 컨테이너 생성·정리, 만료 임대 회수 때 남은 컨테이너 먼저 제거
   - [x] 배포용 반복 실행 진입점 `workers/eng_serve.py` (servers.json → local/Docker stdio, ProviderModel, 멈춤 신호, `--drain`) (11/27)
   - [x] 분석·리포트 워커 `stats_once` + `eng_serve --grade`(② `pack_classify`)·`--stats`(③ 함수) (12/01). ③ `analyze`·`build` 구현 뒤 `--stats` 로 켬

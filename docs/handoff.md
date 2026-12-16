@@ -17,6 +17,16 @@
 - 검증: 실행기·게이트웨이 시험 통과(위치 시험 8건 추가), 백엔드 전체와 실행기 Ruff 0건. 전체 시험은 안 돌림. 대조 스크립트 `D:\final_test\e4_1215\real_1216\compare_location.py`·`compare_location.txt`.
 - 남은 것: 기준을 고정한 채 새 문항으로 실제 실행해 일치율 다시 재기(유료).
 
+## 2026-12-16 · Claude · taemin (러너 풀이를 정식 큐에 연결, ① 몫)
+- ④ Draft PR #11(`0e0e29f`)을 검토하고 사용자 결정으로 `job_payload` 에 `runner_trial` 을 추가했다. **② ③ ④ 확인 전.** ④ 파일과 PR 은 고치지 않았다.
+- 파일럿 임대 함수에서 재현한 문제: 만료 재배정에 상한이 없음, 정식 `queue.reclaim` 이 러너 풀이를 되돌리지 못함, 실험을 멈춰도 러너 작업이 남음, 환경 오류 재실행이 플랫폼 작업으로 만들어짐. 큐·상태 쪽은 이번에 고쳤고, 파일럿 함수 자체는 ④가 새 함수로 바꿔야 해소된다.
+- 한 일: `lock_and_enqueue` 가 `connection_type=runner` 면 `runner_trial` 작업과 `record_source=runner` 로 만든다. `queue.take` 는 호출자 트랜잭션에서 빌리고 에이전트로 거른다. 회수·중단·수동 재개·포기·환경 오류 재실행이 러너 풀이도 처리한다. 플랫폼 워커 `run_once` 도 만료된 러너 임대를 회수한다.
+- ④가 쓰는 곳: `engine/runner_queue.py` 의 `reclaim_expired`·`assign_trial`(파일 위 설명에 호출 순서). 연장은 `queue.renew`. 제출 저장에서 환경 오류면 `on_trial_finished` 보다 먼저 `advance.retry_env_error` 를 불러야 한다.
+- 동작이 바뀌는 곳: 러너로 등록한 에이전트의 실험은 이제 러너가 없으면 실행되지 않고 기다린다.
+- ④에게 남은 것: 토큰 발급·폐기(`sa_agents.runner_token_hash`), 공개키 칸, 배정·접수 테이블 마이그레이션(0016, `runner_receipt_id`), 임대 연장 API, 파일럿 임대 함수 교체. 0015 가 아직 dev 에 없어 먼저 올려야 한다.
+- 의문점: `sa_trials.harness_version` 은 배정 때 플랫폼 버전으로 적힌다. 러너가 다른 버전으로 돌리면 어긋나므로 제출에 러너 버전을 넣을지 ①④가 정해야 한다.
+- 확인: 새 시험 7건(`tests/test_eng_runner_queue.py`) 포함 전체 시험 실패 0건(Docker·v0.2 서버 시험 3개 파일은 제외, 일부 건너뜀), Ruff 0건. PR #11 의 Runner 시험 9건도 이 변경과 합친 사본에서 통과. 새 함수로 바꾼 러너 API 전체 흐름과 실제 모델·MCP 는 확인 안 함.
+
 ## 2026-12-16 · Claude · taemin (② 평가팩 개편 회신 검토, 답장 전달)
 - ②가 급한 5개(이유·범위·1·2·7번)에 모두 답했고 ① 제안에 동의함. 1·7번은 같은 팩 버전에, 판정기 교체는 분리. 잠금 날짜는 미정. ②의 개발본은 `v0.4-rebuild-dev6`(2유형·10문항·골든 40건)이라고 함.
 - 확인: dev6 팩은 원격 브랜치 어디에도 없음(`minha` 에는 계획서 `docs/evaluation/pack_rebuild_plan_1215.md` 만). ②가 쓴 `link` v3 는 현재 계약(v1·v2)이 형식 오류로 거절. 차단된 무승인 쓰기는 `forbidden`(`unless_user_confirmed`)에서 실패함을 합성 기록 1건으로 확인, ②의 멀티 안전 실패 판정과 맞음.

@@ -9,7 +9,7 @@
                                                             ├─ 사용자 멈춤 (POST .../stop) ─▶ stopped (stop_reason='user')
                                                             └─ 작업이 끝내 실패 + 사람이 포기 ─▶ failed (job_failed, abandon_failed_experiment)
     stop_reason 값 목록 = contracts $defs/stop_reason = DB CHECK experiments_stop_reason_known
-    stopped/failed 가 되면 대기(pending) 풀이는 cancelled, 그 풀이의 run_trial 작업도 cancelled.
+    stopped/failed 가 되면 대기(pending) 풀이는 cancelled, 그 풀이의 실행 작업(run_trial·runner_trial)도 cancelled.
 
 예산 (FR-RUN-08)
     풀이(source=trial)와 판정기(source=judge) 비용을 같은 예산에서 셈 — cost_ledger 의 그 실험 행 합계.
@@ -96,9 +96,9 @@ def resume_failed_trial(conn, trial_id: int) -> ResumeResult:
         # queue.guard/fail과 동일하게 job → experiment → trial 순서로 잠급니다.
         job = conn.execute(sql.SQL(
             "SELECT {id},{status},{attempts},{last_error} FROM {jobs} "
-            "WHERE {kind}='run_trial' AND {payload}->>'trial_id'=%s "
+            "WHERE {kind}=ANY(%s) AND {payload}->>'trial_id'=%s "
             "ORDER BY {id} DESC LIMIT 1 FOR UPDATE"
-        ).format(jobs=jobs, **j), (str(trial_id),)).fetchone()
+        ).format(jobs=jobs, **j), (list(queue.TRIAL_KINDS.values()), str(trial_id))).fetchone()
         if job is None:
             raise ValueError("이 풀이의 실행 작업이 없습니다.")
         job_id, job_status, attempts, last_error = job
@@ -119,9 +119,9 @@ def resume_failed_trial(conn, trial_id: int) -> ResumeResult:
         if job_status != "failed" or trial_status != "pending":
             raise ValueError("failed 작업에 남은 pending 풀이만 재개할 수 있습니다.")
         active = conn.execute(sql.SQL(
-            "SELECT 1 FROM {jobs} WHERE {kind}='run_trial' AND {payload}->>'trial_id'=%s "
+            "SELECT 1 FROM {jobs} WHERE {kind}=ANY(%s) AND {payload}->>'trial_id'=%s "
             "AND {status} IN ('queued','leased') LIMIT 1"
-        ).format(jobs=jobs, **j), (str(trial_id),)).fetchone()
+        ).format(jobs=jobs, **j), (list(queue.TRIAL_KINDS.values()), str(trial_id))).fetchone()
         if active is not None:
             raise ValueError("같은 풀이의 다른 활성 작업이 있습니다.")
         if attempts >= TRIAL_JOB_MAX_ATTEMPTS:
@@ -151,6 +151,11 @@ def enqueue(conn, payload: dict, priority: int = 0) -> int:
     contracts.validate("job_payload", payload)
     return _one(conn, "INSERT INTO sa_jobs(kind, payload, priority) VALUES (%s, %s::jsonb, %s) RETURNING job_id",
                 payload["kind"], json.dumps(payload), priority)
+
+
+def enqueue_trial(conn, trial_id: int, source: str) -> int:
+    """풀이 실행 작업. source = sa_trials.record_source (platform 워커 / runner 러너)."""
+    return enqueue(conn, {"schema_version": 1, "kind": queue.TRIAL_KINDS[source], "trial_id": trial_id})
 
 
 def latest_setting(conn, key: str, scope: str = "global", scope_ref: str = ""):
@@ -183,7 +188,8 @@ def _stop_experiment(conn, experiment_id: int, reason: str) -> int:
         "UPDATE sa_trials SET status='cancelled' WHERE experiment_id=%s AND status='pending' RETURNING trial_id", (experiment_id,))]
     if ids:
         conn.execute("""UPDATE sa_jobs SET status='cancelled', updated_at=now()
-                        WHERE kind='run_trial' AND status='queued' AND payload->>'trial_id' = ANY(%s)""", ([str(i) for i in ids],))
+                        WHERE kind=ANY(%s) AND status='queued' AND payload->>'trial_id' = ANY(%s)""",
+                     (list(queue.TRIAL_KINDS.values()), [str(i) for i in ids]))
     return len(ids)
 
 
@@ -215,15 +221,16 @@ def retry_env_error(conn, trial_id: int) -> int | None:
     채점 실행을 만들기 전에 불러야 함 (만든 뒤엔 DB trg_trials 가 막음). 실행 중인 실험만. 돌려주는 값: 새 trial_id 또는 None.
     워커가 풀이를 끝까지 돌려 저장할 때만 부름. 작업 재시도 3번을 다 쓰고 사람이 끝낸 풀이(resume_failed_trial)는 이미 여러 번
     돌았으므로 다시 만들지 않고 바로 제외 쪽으로 감."""
-    new_id = _one(conn, """INSERT INTO sa_trials(experiment_id, experiment_candidate_id, task_id, rep, batch_no, run_no)
-                           SELECT t.experiment_id, t.experiment_candidate_id, t.task_id, t.rep, t.batch_no, t.run_no + 1
+    new = conn.execute("""INSERT INTO sa_trials(experiment_id, experiment_candidate_id, task_id, rep, batch_no, run_no, record_source)
+                           SELECT t.experiment_id, t.experiment_candidate_id, t.task_id, t.rep, t.batch_no, t.run_no + 1, t.record_source
                              FROM sa_trials t JOIN sa_experiments e USING (experiment_id)
                             WHERE t.trial_id=%s AND t.run_outcome='env_error' AND e.status='running'
                               AND t.run_no <= (e.prereg->>'max_env_retries')::int
-                           RETURNING trial_id""", trial_id)
-    if new_id is not None:
-        enqueue(conn, {"schema_version": 1, "kind": "run_trial", "trial_id": new_id})
-    return new_id
+                           RETURNING trial_id, record_source""", (trial_id,)).fetchone()
+    if new is None:
+        return None
+    enqueue_trial(conn, *new)
+    return new[0]
 
 
 def on_trial_finished(conn, trial_id: int) -> int | None:
@@ -452,7 +459,7 @@ def on_reports_done(conn, experiment_id: int) -> list[str]:
 # payload 는 글자로 견줍니다. 숫자로 바꾸면 다른 실험의 잘못된 payload 하나가 전체를 막습니다.
 _LAST_FAILED_JOB = """
 WITH events(kind, event) AS (
-    SELECT 'run_trial', trial_id::text FROM sa_trials WHERE experiment_id=%(e)s AND status='pending'
+    SELECT CASE record_source WHEN 'runner' THEN 'runner_trial' ELSE 'run_trial' END, trial_id::text FROM sa_trials WHERE experiment_id=%(e)s AND status='pending'
     UNION ALL
     SELECT 'grade', grading_run_id::text FROM sa_grading_runs WHERE experiment_id=%(e)s AND finished_at IS NULL
     UNION ALL
@@ -464,9 +471,9 @@ WITH events(kind, event) AS (
              AND r.experiment_id=%(e)s AND r.kind=ANY(%(kinds)s)) < cardinality(%(kinds)s)
 ), latest AS (
     SELECT DISTINCT ON (kind, event) j.status FROM (
-        SELECT job_id, kind, status, payload->>(CASE kind WHEN 'run_trial' THEN 'trial_id'
+        SELECT job_id, kind, status, payload->>(CASE kind WHEN 'run_trial' THEN 'trial_id' WHEN 'runner_trial' THEN 'trial_id'
                  WHEN 'report' THEN 'analysis_id' ELSE 'grading_run_id' END) AS event
-        FROM sa_jobs WHERE kind IN ('run_trial','grade','analyze','report')) j
+        FROM sa_jobs WHERE kind IN ('run_trial','runner_trial','grade','analyze','report')) j
     JOIN events USING (kind, event) ORDER BY kind, event, j.job_id DESC
 )
 SELECT 1 FROM latest WHERE status='failed' LIMIT 1"""
