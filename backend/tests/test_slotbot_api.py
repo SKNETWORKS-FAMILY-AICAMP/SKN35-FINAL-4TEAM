@@ -1,0 +1,135 @@
+from contextlib import nullcontext
+from urllib.parse import quote, urlencode
+
+import psycopg
+from fastapi.testclient import TestClient
+from langgraph.checkpoint.memory import InMemorySaver
+from psycopg.conninfo import conninfo_to_dict
+from test_eng_worker import engine_db as engine_db
+from test_eng_worker import experiment as experiment
+from test_stats_analyze import bigger as bigger
+
+from slotagent.api import chat, eng_app
+from slotagent.reports import build as build_report
+from slotagent.stats.analyze import analyze
+
+
+class ExperimentStore:
+    owner = 1
+
+    def transaction(self):
+        return nullcontext()
+
+    def execute(self, sql, params):
+        if "pg_advisory_xact_lock" in sql:
+            return None
+        if "SELECT 1" in sql:
+            return self
+        assert "sa_experiment_candidates" in sql
+        assert params == (7,)
+        return self
+
+    def fetchone(self):
+        return (1,) if self.owner == 1 else None
+
+    def fetchall(self):
+        return [("A",), ("B",), ("C",)]
+
+
+def test_slotbot_api_compound_follow_up_and_scope(monkeypatch):
+    store = ExperimentStore()
+    saver = InMemorySaver()
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "1")
+    monkeypatch.delenv("SLOTAGENT_CHAT_MODEL", raising=False)
+    monkeypatch.setattr(chat.db, "get_database_url", lambda: "unused")
+    monkeypatch.setattr(chat.runtime, "checkpointer", lambda _: nullcontext(saver))
+    calls = []
+
+    def read_result(conn, experiment_id, user_id, text, *, aspects, candidates):
+        assert (conn, experiment_id, user_id) == (store, 7, 1)
+        calls.append((aspects, candidates))
+        return {"experiment_id": 7, "analysis_id": 11, "report_ids": [21]}
+
+    monkeypatch.setattr(chat.results, "answer", read_result)
+    client = TestClient(eng_app.create_app(connect=lambda: nullcontext(store)))
+
+    reply = client.post("/api/chat/ask", json={
+        "text": "B가 C보다 싼데 왜 보류야? 실패한 문항도 보여줘", "experiment_id": 7,
+    })
+    assert reply.status_code == 200
+    body = reply.json()
+    assert set(calls[-1][0]) == {"cost_per_success", "verdict", "hold_reason", "failed_trials"}
+    assert calls[-1][1] == ["B", "C"]
+    assert body["sections"][0]["data"]["report_ids"] == [21]
+    assert "user_id" not in body["sections"][0]["query"]
+    thread = {"thread_id": body["thread_id"]}
+
+    assert client.post("/api/chat/ask", json={**thread, "text": "후보 B 비용 알려줘"}).status_code == 200
+    reply = client.post("/api/chat/ask", json={**thread, "text": "아까 그 후보는?"})
+    assert reply.status_code == 200
+    assert reply.json()["thread_id"] == thread["thread_id"]
+    assert calls[-1] == (["cost_per_success"], ["B"])
+    clarification = client.post("/api/chat/ask", json={"text": "아까 그 후보는?", "experiment_id": 7})
+    assert clarification.json()["route"] == "clarify"
+
+    store.owner = 2
+    for scope in (thread, {"experiment_id": 7}, {}):
+        text = "실험 #7 결과" if not scope else "그 후보는 왜 보류야?"
+        assert client.post("/api/chat/ask", json={**scope, "text": text}).status_code == 404
+    assert len(calls) == 3
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "2")
+    assert client.post("/api/chat/ask", json={**thread, "text": "실험 결과"}).status_code == 404
+
+
+def test_slotbot_api_answers_from_saved_report_and_recovers_candidate(bigger, engine_db, monkeypatch):
+    conn, build = bigger
+
+    def outcome(label, template, task, rep):
+        if label == "A":
+            return {"success": rep == 0, "cost": 10}
+        if label == "B":
+            return {"success": True, "cost": 4}
+        return {"success": False, "forbidden": (template, task, rep) == (5, 1, 1)}
+
+    analysis_id = analyze(conn, build(outcome))
+    experiment_id, owner = conn.execute(
+        """SELECT experiment_id, created_by FROM sa_analyses
+           JOIN sa_experiments USING (experiment_id) WHERE analysis_id=%s""", (analysis_id,),
+    ).fetchone()
+    build_report(conn, analysis_id, "unified")
+    report_id, = conn.execute(
+        "SELECT report_id FROM sa_reports WHERE analysis_id=%s AND kind='unified'", (analysis_id,),
+    ).fetchone()
+    hold_reason, = conn.execute(
+        """SELECT c.reason FROM sa_comparisons c JOIN sa_experiment_candidates e
+           ON e.experiment_candidate_id=c.exp_candidate_id
+           WHERE c.analysis_id=%s AND c.metric='success_rate' AND e.label='B' AND c.verdict='hold'""",
+        (analysis_id,),
+    ).fetchone()
+    assert hold_reason
+    monkeypatch.setenv("SLOTAGENT_USER_ID", str(owner))
+    options = conninfo_to_dict(engine_db)
+    database = quote(options.pop("dbname"), safe="")
+    monkeypatch.setenv("DATABASE_URL", f"postgresql:///{database}?{urlencode(options)}")
+    monkeypatch.delenv("SLOTAGENT_CHAT_MODEL", raising=False)
+    client = TestClient(eng_app.create_app(connect=lambda: psycopg.connect(engine_db, autocommit=True)))
+
+    def ask(text, **scope):
+        response = client.post("/api/chat/ask", json={"text": text, **scope})
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    compound = ask("B가 C보다 싼데 왜 보류야? 실패한 문항도 보여줘", experiment_id=experiment_id)
+    data = compound["sections"][0]["data"]
+    assert (data["analysis_id"], data["report_ids"]) == (analysis_id, [report_id])
+    assert any("후보 B 4.00원" in line for line in data["metrics"])
+    assert f"후보 B · {hold_reason}" in data["metrics"]
+    assert "후보 B 판단 보류" in data["verdict"]
+    assert data["trials"] and {trial["label"] for trial in data["trials"] if not trial["success"]} == {"C"}
+    assert all(not trial["success"] for trial in data["trials"])
+
+    first = ask("후보 B 비용", experiment_id=experiment_id)
+    second = ask("아까 그 후보는?", thread_id=first["thread_id"])
+    assert second["candidates"] == ["B"]
+    assert second["sections"][0]["data"] == first["sections"][0]["data"]
+    assert ask("아까 그 후보는?", experiment_id=experiment_id)["route"] == "clarify"

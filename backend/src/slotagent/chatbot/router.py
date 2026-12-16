@@ -113,7 +113,7 @@ def classify_rules(text: str, labels=()) -> dict:
         matched.add("status")
     if _PREP.search(body):
         matched.add("prep")
-    if _RESULT.search(body):
+    if _RESULT.search(body) or re.search(r"(?:그|아까)\s*(?:그\s*)?후보", body):
         matched.add("result")
     if _GUIDE.search(body):
         matched.add("guide")
@@ -133,7 +133,7 @@ def classify_rules(text: str, labels=()) -> dict:
     return _found(order, aspects, _labels(body, labels), "rules")
 
 
-def _mentioned_experiment(text: str) -> int | None:
+def mentioned_experiment(text: str) -> int | None:
     match = _MENTION.search(text)
     return int(match[1] or match[2]) if match else None
 
@@ -229,15 +229,16 @@ def _query(state: RouterState) -> dict:
 
 def _result_section(state: RouterState, readers: Readers) -> dict:
     query = _query(state)
+    public_query = {key: query[key] for key in ("experiment_id", "aspects", "candidates")}
     if readers.result is None:
-        return {"kind": "result", "available": False, "query": query}
+        return {"kind": "result", "available": False, "query": public_query}
     data = readers.result(dict(query))
     if not isinstance(data, dict):
-        return {"kind": "result", "available": False, "query": query}
+        return {"kind": "result", "available": False, "query": public_query}
     # 라우터가 확인한 실험과 다른 결과가 오면 화면에 붙이지 않습니다.
     if data.get("experiment_id") not in (None, query["experiment_id"]):
-        return {"kind": "result", "available": False, "query": query, "reason": "scope_mismatch"}
-    return {"kind": "result", "available": True, "query": query, "data": data}
+        return {"kind": "result", "available": False, "query": public_query, "reason": "scope_mismatch"}
+    return {"kind": "result", "available": True, "query": public_query, "data": data}
 
 
 def _status_section(state: RouterState, readers: Readers) -> dict:
@@ -277,11 +278,14 @@ def _resolve(state: RouterState) -> dict:
     experiment = context.get("experiment_id") if type(context.get("experiment_id")) is int else None
     if experiment is None and type(previous.get("experiment_id")) is int:
         experiment = previous["experiment_id"]
-    experiment = _mentioned_experiment(text) or experiment
+    experiment = mentioned_experiment(text) or experiment
+
+    if previous.get("experiment_id") != experiment:
+        previous = {}
 
     pointer = bool(_POINTER.search(text))
     if not candidates and pointer:
-        candidates = [c for c in context.get("candidates") or previous.get("candidates") or [] if isinstance(c, str)]
+        candidates = [c for c in context.get("candidates") or previous.get("candidates") or [] if c in labels]
     if not aspects and pointer:
         aspects = [a for a in context.get("aspects") or previous.get("aspects") or [] if a in ASPECTS]
 
