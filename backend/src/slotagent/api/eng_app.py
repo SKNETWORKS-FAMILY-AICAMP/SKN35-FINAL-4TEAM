@@ -110,12 +110,15 @@ class _SafeErrors:
 
 
 def create_app(connect: Callable | None = None) -> FastAPI:
+    from slotagent.api.intake_runner_app import runner_router
+
     app = FastAPI(title="SlotAgent")
     app.state.connect = connect or partial(db.connect, autocommit=True)
     app.include_router(eng_experiments.router)
     app.include_router(eng_plan_proposal.router)
     app.include_router(eng_intake.router)
     app.include_router(intake_chat.router)
+    app.include_router(runner_router(app.state.connect))
     app.add_exception_handler(CheckError, _check)
     app.add_exception_handler(RequestValidationError, _validation)
     app.add_exception_handler(HTTPException, _http)

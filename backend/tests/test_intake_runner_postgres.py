@@ -3,7 +3,6 @@ from datetime import UTC, datetime
 from threading import Barrier
 
 import psycopg
-from conftest import ROOT
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -22,7 +21,7 @@ from slotagent.runner_signing import sign_submission
 AUTH = {"Authorization": "Bearer runner-token"}
 
 
-def _assign(conn, ids, key):
+def _assign(conn, ids, key, agent_id):
     experiment_id = ids["experiment"]
     with queue.transaction(conn):
         advance.mark_running(conn, experiment_id)
@@ -47,9 +46,9 @@ def _assign(conn, ids, key):
             (trial_id,),
         )
         conn.execute(
-            """INSERT INTO sa_runner_assignments(trial_id, attempt, runner_id, job_id, lease_attempt,
-                   lease_id, price_setting_id) VALUES (%s,1,101,%s,%s,%s,%s)""",
-            (trial_id, job["job_id"], job["attempts"], job["leased_by"], setting_id),
+            """INSERT INTO sa_runner_assignments(trial_id, attempt, agent_id, job_id, lease_attempt,
+                   lease_id, price_setting_id) VALUES (%s,1,%s,%s,%s,%s,%s)""",
+            (trial_id, agent_id, job["job_id"], job["attempts"], job["leased_by"], setting_id),
         )
         work = {
             "job": {**job["payload"], "kind": "runner_trial"},
@@ -68,16 +67,19 @@ def _assign(conn, ids, key):
 
 def test_runner_commit_and_rollback_on_postgres(experiment, engine_db, monkeypatch):
     conn, ids = experiment
-    conn.execute((ROOT / "runner" / "submit_pilot.sql").read_text(encoding="utf-8"))
     key = Ed25519PrivateKey.generate()
-    first, last = _assign(conn, ids, key)
+    agent_id = conn.execute(
+        "SELECT v.agent_id FROM sa_experiments e JOIN sa_agent_versions v USING (agent_version_id) WHERE experiment_id=%s",
+        (ids["experiment"],),
+    ).fetchone()[0]
+    first, last = _assign(conn, ids, key, agent_id)
     last_trial = ids["trials"][-1]
 
     def connect():
         return psycopg.connect(engine_db, autocommit=True)
 
     app = FastAPI()
-    runners = {"runner-token": Runner(101, key.public_key())}
+    runners = {"runner-token": Runner(agent_id, key.public_key())}
     app.include_router(submit_router(runners.get, submission_transactions(connect)))
     client = TestClient(app, raise_server_exceptions=False)
 
@@ -86,6 +88,10 @@ def test_runner_commit_and_rollback_on_postgres(experiment, engine_db, monkeypat
 
     def count(query, *values):
         return conn.execute(query, values).fetchone()[0]
+
+    def receipt_count(trial_id):
+        return count("SELECT count(*) FROM sa_runner_receipts JOIN sa_runner_assignments USING (runner_assignment_id) "
+                     "WHERE trial_id=%s", trial_id)
 
     def grade_count():
         return count(
@@ -105,7 +111,7 @@ def test_runner_commit_and_rollback_on_postgres(experiment, engine_db, monkeypat
     with ThreadPoolExecutor(max_workers=2) as pool:
         left, right = [pool.submit(concurrent_submit) for _ in range(2)]
         assert left.result(timeout=10) == right.result(timeout=10)
-    assert count("SELECT count(*) FROM sa_runner_receipts WHERE trial_id=%s", ids["trials"][0]) == 1
+    assert receipt_count(ids["trials"][0]) == 1
     assert count("SELECT count(*) FROM sa_spans WHERE trial_id=%s", ids["trials"][0]) == 1
     assert grade_count() == 0
 
@@ -129,7 +135,7 @@ def test_runner_commit_and_rollback_on_postgres(experiment, engine_db, monkeypat
     assert count("SELECT status FROM sa_jobs WHERE job_id=%s", last_job) == "leased"
     assert count("SELECT count(*) FROM sa_spans WHERE trial_id=%s", last_trial) == 0
     assert count("SELECT count(*) FROM sa_cost_ledger WHERE source='trial' AND ref_id=%s", last_trial) == 0
-    assert count("SELECT count(*) FROM sa_runner_receipts WHERE trial_id=%s", last_trial) == 0
+    assert receipt_count(last_trial) == 0
     assert count("SELECT count(*) FROM sa_grading_runs WHERE experiment_id=%s", ids["experiment"]) == 0
     assert grade_count() == 0
 
@@ -141,7 +147,7 @@ def test_runner_commit_and_rollback_on_postgres(experiment, engine_db, monkeypat
         patch.setattr(queue, "finish", expire_during_finish)
         assert submit(last).status_code == 410
     assert grade_count() == 0
-    assert count("SELECT count(*) FROM sa_runner_receipts WHERE trial_id=%s", last_trial) == 0
+    assert receipt_count(last_trial) == 0
     assert count("SELECT status FROM sa_trials WHERE trial_id=%s", last_trial) == "running"
 
     conn.execute("UPDATE sa_jobs SET lease_until=now()-interval '1 second' WHERE job_id=%s", (last_job,))
@@ -154,7 +160,7 @@ def test_runner_commit_and_rollback_on_postgres(experiment, engine_db, monkeypat
     assert count("SELECT status FROM sa_jobs WHERE job_id=%s", last_job) == "done"
     assert count("SELECT count(*) FROM sa_spans WHERE trial_id=%s", last_trial) == 1
     assert count("SELECT cost_krw FROM sa_cost_ledger WHERE source='trial' AND ref_id=%s", last_trial) == 3
-    assert count("SELECT count(*) FROM sa_runner_receipts WHERE trial_id=%s", last_trial) == 1
+    assert receipt_count(last_trial) == 1
     assert grade_count() == 1
     assert submit(last).json() == response.json()
     assert grade_count() == 1

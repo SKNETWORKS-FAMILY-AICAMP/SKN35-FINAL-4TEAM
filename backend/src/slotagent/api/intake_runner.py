@@ -85,6 +85,11 @@ def _error(status: int, code: str) -> JSONResponse:
     return JSONResponse({"code": code}, status_code=status)
 
 
+def authenticated_runner(authenticate, authorization):
+    scheme, _, token = (authorization or "").partition(" ")
+    return authenticate(token) if scheme.lower() == "bearer" and token else None
+
+
 def submit_router(
     authenticate: Callable[[str], Runner | None],
     open_transaction: OpenTransaction,
@@ -98,8 +103,7 @@ def submit_router(
 
     @router.post("/submit", response_model=Receipt)
     def submit(submission: Submission, authorization: Annotated[str | None, Header()] = None):
-        scheme, _, token = (authorization or "").partition(" ")
-        runner = authenticate(token) if scheme.lower() == "bearer" and token else None
+        runner = authenticated_runner(authenticate, authorization)
         if runner is None:
             return _error(401, "runner_unauthorized")
 

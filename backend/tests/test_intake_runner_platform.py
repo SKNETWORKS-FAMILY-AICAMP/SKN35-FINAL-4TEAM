@@ -1,21 +1,17 @@
 from datetime import UTC, datetime
 
 import psycopg
-from conftest import ROOT
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from fastapi.testclient import TestClient
 from intake_demo_support import create_draft, demo_deps, drain_grading, post, prepare_database
 from intake_demo_support import demo_db as demo_db
+from test_eng_runner_queue import runner_experiment
 
 from slotagent.api.eng_app import create_app
-from slotagent.api.intake_runner import Runner
-from slotagent.api.intake_runner_app import create_runner_app
 from slotagent.common import queue
+from slotagent.intake.runner_credentials import issue, revoke, token_hash
 from slotagent.runner_execute import execute
 from slotagent.runner_signing import sign_submission
-
-AUTH = {"Authorization": "Bearer runner-pilot-test"}
-
 
 def test_runner_platform_lease_reassignment_submit_and_report(demo_db, monkeypatch):
     def connect():
@@ -23,41 +19,72 @@ def test_runner_platform_lease_reassignment_submit_and_report(demo_db, monkeypat
 
     with connect() as conn:
         pack_id = prepare_database(conn, monkeypatch)
-        conn.execute((ROOT / "runner/submit_pilot.sql").read_text(encoding="utf-8"))
-    experiment_id = create_draft(TestClient(create_app(connect)), pack_id)
+    client = TestClient(create_app(connect))
+    source = create_draft(client, pack_id)
     key = Ed25519PrivateKey.generate()
-    runners = {"runner-pilot-test": Runner(101, key.public_key())}
-    client = TestClient(create_runner_app(connect, runners.get, experiment_id))
+    with connect() as conn:
+        agent_id, experiment_id = runner_experiment(conn, source)
+        other_agent, _ = runner_experiment(conn, source)
+        token = issue(conn, agent_id, key.public_key().public_bytes_raw())
+        other_token = issue(conn, other_agent, key.public_key().public_bytes_raw())
+        assert conn.execute("SELECT runner_token_hash FROM sa_agents WHERE agent_id=%s",
+                            (agent_id,)).fetchone() == (token_hash(token),)
+    auth = {"Authorization": f"Bearer {token}"}
+    other_auth = {"Authorization": f"Bearer {other_token}"}
     assert client.post("/runner/v1/lease").status_code == 401
+    assert client.post("/runner/v1/lease", headers=auth).status_code == 204
+    post(client, f"/api/experiments/{experiment_id}/run", None)
+    assert client.post("/runner/v1/lease", headers=other_auth).status_code == 204
 
-    def document(work):
+    def document(work, *, fail_environment=False):
         start = datetime.now(UTC).isoformat()
         trace = execute(work, demo_deps())
+        if fail_environment:
+            trace.update(run_outcome="env_error", outcome_reason="env_mcp_server_down", final_answer=None)
         return sign_submission(work, trace, key, started_at=start, finished_at=datetime.now(UTC).isoformat())
 
-    work = post(client, "/runner/v1/lease", None, headers=AUTH)
+    work = post(client, "/runner/v1/lease", None, headers=auth)
     assert work["task"]["rep"] == 0
+    lease = {k: work["lease"][k] for k in ("job_id", "lease_id")}
+    assert client.post("/runner/v1/renew", json=lease, headers=other_auth).status_code == 404
+    assert client.post("/runner/v1/renew", json=lease, headers=auth).status_code == 204
     with connect() as conn:
         assert queue.lease(conn, "ordinary-worker") is None
         conn.execute("UPDATE sa_jobs SET lease_until=now()-interval '1 second' WHERE job_id=%s",
                      (work["lease"]["job_id"],))
     old = document(work)
-    assert client.post("/runner/v1/submit", json=old, headers=AUTH).status_code == 410
-    new = post(client, "/runner/v1/lease", None, headers=AUTH)
+    assert client.post("/runner/v1/renew", json=lease, headers=auth).status_code == 410
+    assert client.post("/runner/v1/submit", json=old, headers=auth).status_code == 410
+    new = post(client, "/runner/v1/lease", None, headers=auth)
     assert new["job"] == work["job"]
     assert new["trial"]["attempt"] == work["trial"]["attempt"] + 1
     assert new["lease"]["lease_attempt"] == work["lease"]["lease_attempt"] + 1
-    assert client.post("/runner/v1/submit", json=old, headers=AUTH).status_code == 410
+    assert client.post("/runner/v1/submit", json=old, headers=auth).status_code == 410
+    assert client.post("/runner/v1/submit", json=document(new), headers=other_auth).status_code == 404
 
     work = new
+    remaining = client.get(f"/api/experiments/{experiment_id}/status").json()["trials_total"]
     while work is not None:
-        submission = document(work)
-        receipt = post(client, "/runner/v1/submit", submission, headers=AUTH)
-        assert post(client, "/runner/v1/submit", submission, headers=AUTH) == receipt
-        response = client.post("/runner/v1/lease", headers=AUTH)
+        fail_environment = remaining == 1
+        submission = document(work, fail_environment=fail_environment)
+        receipt = post(client, "/runner/v1/submit", submission, headers=auth)
+        assert post(client, "/runner/v1/submit", submission, headers=auth) == receipt
+        remaining -= 1
+        if fail_environment:
+            with connect() as conn:
+                assert conn.execute(
+                    """SELECT run_no, record_source FROM sa_trials
+                       WHERE experiment_id=%s AND run_no=2""", (experiment_id,),
+                ).fetchall() == [(2, "runner")]
+                assert conn.execute("SELECT count(*) FROM sa_grading_runs WHERE experiment_id=%s",
+                                    (experiment_id,)).fetchone() == (0,)
+        response = client.post("/runner/v1/lease", headers=auth)
         assert response.status_code in {200, 204}, response.text
         work = response.json() if response.status_code == 200 else None
 
+    with connect() as conn:
+        assert conn.execute("SELECT count(*) FROM sa_grading_runs WHERE experiment_id=%s",
+                            (experiment_id,)).fetchone() == (1,)
     drain_grading(connect)
     status = client.get(f"/api/experiments/{experiment_id}/status").json()
     assert status["status"] == "done", status
@@ -67,3 +94,6 @@ def test_runner_platform_lease_reassignment_submit_and_report(demo_db, monkeypat
     report = client.get(f"/api/reports/{report_id}")
     assert report.status_code == 200, report.text
     assert report.json()["experiment_id"] == experiment_id
+    with connect() as conn:
+        assert revoke(conn, agent_id)
+    assert client.post("/runner/v1/lease", headers=auth).status_code == 401

@@ -2,11 +2,12 @@
 
 import argparse
 import json
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
 from dataclasses import replace
 from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
+from threading import Event, Thread
 
 import httpx
 from cryptography.exceptions import InvalidSignature
@@ -31,7 +32,7 @@ def execute(work: dict, deps: Dependencies, *, stdio=None) -> dict:
     job, trial, lease = work["job"], work["trial"], work["lease"]
     if job["kind"] != "runner_trial":
         raise ValueError("Invalid job kind")
-    contracts.validate("job_payload", {**job, "kind": "run_trial"})
+    contracts.validate("job_payload", job)
     snap = contracts.validate("config_snapshot", trial["config_snapshot"])
     if canonical_hash(snap) != trial["config_hash"]:
         raise ValueError("Configuration hash mismatch")
@@ -58,6 +59,31 @@ def execute(work: dict, deps: Dependencies, *, stdio=None) -> dict:
     return contracts.validate("trace", {**result.trace, "trial_id": job["trial_id"], "attempt": trial["attempt"]})
 
 
+@contextmanager
+def _renew_while_running(base_url, work):
+    lease = work["lease"]
+    body = {key: lease[key] for key in ("job_id", "lease_id")}
+    stopped = Event()
+
+    def renew():
+        while not stopped.wait(20):
+            try:
+                runner_signing.request_local(base_url, "/runner/v1/renew", body)
+            except httpx.HTTPStatusError as exc:
+                if exc.response.status_code in {401, 404, 410}:
+                    return
+            except httpx.RequestError:
+                continue
+
+    thread = Thread(target=renew)
+    thread.start()
+    try:
+        yield
+    finally:
+        stopped.set()
+        thread.join()
+
+
 def run_once(base_url: str, outbox: Path, key: Ed25519PrivateKey, execute_work) -> dict | None:
     """Resume a saved submission before leasing any new work. Never rerun on upload failure."""
     if outbox.exists():
@@ -68,7 +94,8 @@ def run_once(base_url: str, outbox: Path, key: Ed25519PrivateKey, execute_work) 
         if work is None:
             return None
         started = datetime.now(UTC).isoformat()
-        trace = execute_work(work)
+        with _renew_while_running(base_url, work):
+            trace = execute_work(work)
         finished = datetime.now(UTC).isoformat()
         submission = runner_signing.sign_submission(work, trace, key, started_at=started, finished_at=finished)
         runner_signing.write_json(outbox, submission)

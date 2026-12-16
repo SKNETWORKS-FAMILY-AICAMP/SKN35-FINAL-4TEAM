@@ -41,17 +41,17 @@ class PostgresSubmission:
         if self.assignment is None:
             return None
         row = self.conn.execute(
-            "SELECT receipt_id, trial_id, payload_hash FROM sa_runner_receipts WHERE trial_id=%s AND attempt=%s",
-            (self.assignment["trial_id"], self.assignment["attempt"]),
+            "SELECT runner_receipt_id, payload_hash FROM sa_runner_receipts WHERE runner_assignment_id=%s",
+            (self.assignment["runner_assignment_id"],),
         ).fetchone()
         if row is None:
             return None
-        return Accepted(self.assignment["runner_id"], row[2], {"receipt_id": row[0], "trial_id": row[1]})
+        return Accepted(self.assignment["agent_id"], row[1], {"receipt_id": row[0], "trial_id": self.assignment["trial_id"]})
 
     def check_lease(self, runner_id, payload):
         assignment = self.assignment
         if assignment is None or (runner_id, payload.lease.job_id, payload.lease.lease_id) != (
-            assignment["runner_id"], assignment["job_id"], assignment["lease_id"]
+            assignment["agent_id"], assignment["job_id"], assignment["lease_id"]
         ):
             return "invalid"
         job = {"job_id": assignment["job_id"], "attempts": assignment["lease_attempt"],
@@ -112,10 +112,12 @@ class PostgresSubmission:
              usage["llm_sec"], usage["tool_sec"], usage["wait_sec"], usage["api_retries"], trial_id, attempt),
         )
         receipt_id = self.conn.execute(
-            """INSERT INTO sa_runner_receipts(trial_id, attempt, payload_hash, submission)
-               VALUES (%s,%s,%s,%s) RETURNING receipt_id""",
-            (trial_id, attempt, payload_hash, Jsonb(submission.model_dump())),
+            """INSERT INTO sa_runner_receipts(runner_assignment_id, payload_hash, submission)
+               VALUES (%s,%s,%s) RETURNING runner_receipt_id""",
+            (self.assignment["runner_assignment_id"], payload_hash, Jsonb(submission.model_dump())),
         ).fetchone()[0]
+        if outcome == "env_error":
+            advance.retry_env_error(self.conn, trial_id)
         advance.on_trial_finished(self.conn, trial_id)
         queue.finish(self.conn, self.job)
         return {"receipt_id": receipt_id, "trial_id": trial_id}

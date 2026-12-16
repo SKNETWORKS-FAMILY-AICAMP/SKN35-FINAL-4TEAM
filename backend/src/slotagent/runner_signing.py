@@ -92,7 +92,7 @@ def read_json(path: Path) -> dict:
 
 def request_local(base_url: str, route: str, body: dict | None = None) -> dict | None:
     url = httpx.URL(base_url)
-    # shortcut: Use a fixed loopback origin until the platform runner endpoints are ready.
+    # The Runner CLI currently transports credentials over loopback HTTP.
     if url.scheme != "http" or url.host != "127.0.0.1" or url.path != "/" or url.userinfo or url.query or url.fragment:
         raise ValueError("Expected a local HTTP origin")
     token = os.environ.get("SLOTAGENT_RUNNER_TOKEN", "")
@@ -101,7 +101,7 @@ def request_local(base_url: str, route: str, body: dict | None = None) -> dict |
     with httpx.Client(timeout=5, trust_env=False, follow_redirects=False) as client:
         response = client.post(url.copy_with(path=route), headers={"Authorization": f"Bearer {token}"}, json=body)
     response.raise_for_status()
-    if route == "/runner/v1/lease" and response.status_code == 204:
+    if route in {"/runner/v1/lease", "/runner/v1/renew"} and response.status_code == 204:
         return None
     value = response.json()
     if not isinstance(value, dict):
