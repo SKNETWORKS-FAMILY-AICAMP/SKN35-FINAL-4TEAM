@@ -28,9 +28,20 @@ tests/test_intake_file_report.py . [100%]
 3 passed in 20.09s
 ```
 
+공유 DB 회귀 순서도 사용자가 같은 PowerShell에서 추가 실행했다:
+
+```text
+tests/test_handoff_e2e.py ......... [75%]
+tests/test_intake_file_integration.py .. [91%]
+tests/test_intake_file_report.py . [100%]
+12 passed in 13.46s
+```
+
+위 실행 순서에서 기존 공유 DB 간섭 실패가 재발하지 않았다.
+
 ## 남은 확인
 
-- `test_handoff_e2e.py`를 먼저 실행한 뒤 파일 명세 테스트를 연달아 실행하여 과거 공유 DB 간섭이 재발하지 않는지 확인한다.
+- 공유 DB 간섭 회귀: 완료(위의 12건).
 - 공개 dev 문항 하나, A/B 각 1회로 실제 LLM과 고정 연습용 MCP를 연결해 실행 기록, 채점, 통계, 리포트의 정합성을 확인한다. held 문항은 사용하지 않는다.
 - 실제 호출 비용과 모델/팩/서버 버전을 기록한다. 작은 표본에서 나온 통계 판정은 기능 검증용이며 성능 우월성의 근거로 해석하지 않는다.
 - 최신 통합 검증이 끝나기 전에는 임시 브랜치를 `galaxy`나 원격 `dev`로 병합하지 않는다.
