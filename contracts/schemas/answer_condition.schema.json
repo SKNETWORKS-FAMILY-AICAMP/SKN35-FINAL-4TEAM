@@ -5,7 +5,7 @@
   "description": "쓰는 역할 ② · 읽는 역할 ①(규칙 채점). answer_conditions.kind 칸에 따라 $defs 중 하나로 검사함 (validate('answer_condition', spec, part=kind)). 어떤 도구로 얻었는지는 따지지 않음. 성공 = gate 가 true 인 조건이 모두 통과. gate 를 비우면 kind 별 기본값: info·order·end_state·exact_writes·calls = true, link·uses = false (근거·진단용). forbidden 은 gate 칸이 없고 항상 true (관문). 기본값 풀이는 common.checks.condition_gate() 한 곳에서만",
   "$defs": {
     "match": {
-      "description": "값 비교 방법. 18시 20분 = 18:20 같은 표기 차이는 normalize 가 맞춤. set_contains = expected(배열)의 모든 원소가 최종 답 배열에 있음, 순서·중복·추가 값 무관, 원소는 정확히 비교(부분 문자열·동의어 추정 안 함). 추가 값이 맞는지는 판정기(grounded·result_class)가 따로 봄 — 판정기 없이는 성공으로 확정하지 않음(GradeItem.requires_truth_judge)",
+      "description": "값 비교 방법. 18시 20분 = 18:20 같은 표기 차이는 normalize 가 맞춤. set_contains = expected(배열)의 모든 원소가 최종 답 배열에 있음, 순서·중복·추가 값 무관, 원소는 정확히 비교(부분 문자열·동의어 추정 안 함). 추가 값이 맞는지는 판정기(grounded·result_class)가 따로 봄 — 판정기 없이는 성공으로 확정하지 않음(GradeItem.requires_truth_judge). date_flex = 연-월-일 순서의 뜻이 하나뿐인 날짜 표기(2027-03-31·2027/3/31·2027.03.31·2027. 3. 31.·2027년 3월 31일)를 같게 보고 없는 날짜는 실패, 두 자리 연도·일-월-년·시각·시간대가 붙으면 실패. datetime_flex = 시간대 없는 현지 시각(YYYY-MM-DD HH:mm[:ss]), 날짜와 시각 사이 T·t·공백, 한 자리 시(9:15 = 09:15), 초 생략(= :00)을 같게 봄, 초가 다르거나 Z·+09:00 같은 시간대가 붙으면 실패. 두 비교 모두 전각·호환 문자(NFKC)는 같게 보고, 공백은 앞뒤 공백, 점 뒤와 년·월·일 사이 공백, 날짜와 시각 사이 공백(줄바꿈 포함)만 무시함(2027 - 03 - 31, T 앞뒤 공백은 실패). expected 가 없는 날짜·시각이면 스키마는 통과하지만 채점기가 조건 오류(ValueError)로 거절함. 기준 시간대는 문항 또는 premises.timezone 에 적음. 둘 다 기존 date·normalized 와 따로 둔 새 비교(채점기 0.4.0)",
       "enum": [
         "exact",
         "normalized",
@@ -14,7 +14,9 @@
         "date",
         "set_equal",
         "contains",
-        "set_contains"
+        "set_contains",
+        "date_flex",
+        "datetime_flex"
       ]
     },
     "info": {
@@ -61,9 +63,31 @@
             ]
           }
         },
+        "unit": {
+          "type": "string",
+          "pattern": "^(?![eE][+-]?[0-9])[A-Za-z가-힣%°$€£¥₩][A-Za-z0-9가-힣%°$€£¥₩/^-]*$(?!\n)",
+          "description": "선택, match = number 일 때만. 답 끝에 이 단위가 붙어 있으면 떼고 비교함(예: 원 → \"12,450,000원\" 통과). 단위가 없는 숫자만의 답도 통과. 전각·호환 문자(㎏ = kg)와 숫자·단위 사이 공백은 같게 봄. 단위 환산·다른 단위(천원·만원)·앞에 붙은 말(약)은 실패. 숫자의 일부로 읽히는 글자(숫자·부호·소수점·쉼표로 시작, e2 같은 지수)는 단위로 못 씀. 등록할 때 쓸 수 있는 글자는 영문·한글·숫자·%°$€£¥₩/^- 뿐이고 공백·줄바꿈·㎡·㎏·ℓ·가운뎃점은 못 씀(㎡ 는 m2, ㎏ 은 kg 로 등록하면 답의 ㎡·㎏ 도 통과). 만·천 같은 배수 글자도 환산하지 않고 단위로 봄. unit 이 있으면 expected·must_not 은 단위 없는 JSON 숫자로만 적음. 없으면 기존 number 그대로 (채점기 0.4.0)"
+        },
         "allow_empty": {
           "type": "boolean",
           "description": "선택, 기본 false. expected가 빈 문자열인 명시적인 부재 결과를 정보 누락과 구분해 비교한다. null 허용은 아님."
+        }
+      },
+      "dependentSchemas": {
+        "unit": {
+          "properties": {
+            "match": {
+              "const": "number"
+            },
+            "expected": {
+              "type": "number"
+            },
+            "must_not": {
+              "items": {
+                "type": "number"
+              }
+            }
+          }
         }
       },
       "if": {

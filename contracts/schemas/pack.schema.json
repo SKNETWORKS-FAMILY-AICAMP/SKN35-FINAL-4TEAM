@@ -14,7 +14,7 @@
       ],
       "properties": {
         "timezone": {
-          "description": "시각·날짜 비교(match = time_hhmm, date)의 기준 시간대",
+          "description": "시각·날짜 비교(match = time_hhmm, date, date_flex, datetime_flex)의 기준 시간대",
           "type": "string",
           "examples": [
             "Asia/Seoul"

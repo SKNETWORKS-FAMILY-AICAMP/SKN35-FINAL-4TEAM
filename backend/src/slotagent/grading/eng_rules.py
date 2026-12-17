@@ -9,7 +9,7 @@ import re
 import unicodedata
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 
 from slotagent.common import contracts
@@ -163,6 +163,55 @@ def _date(value):
         return None
 
 
+_DATE_FLEX = (
+    re.compile(r"(?P<y>[0-9]{4})(?P<s>[-/])(?P<m>[0-9]{1,2})(?P=s)(?P<d>[0-9]{1,2})"),
+    re.compile(r"(?P<y>[0-9]{4})\.\s*(?P<m>[0-9]{1,2})\.\s*(?P<d>[0-9]{1,2})\.?"),
+    re.compile(r"(?P<y>[0-9]{4})\s*년\s*(?P<m>[0-9]{1,2})\s*월\s*(?P<d>[0-9]{1,2})\s*일"),
+)
+_DATETIME_FLEX = re.compile(
+    r"(?P<date>[0-9]{4}-[0-9]{2}-[0-9]{2})(?:[Tt]|\s+)(?P<h>[0-9]{1,2}):(?P<mi>[0-9]{2})(?::(?P<s>[0-9]{2}))?"
+)
+
+
+def _date_flex(value):
+    """연-월-일 순서이고 뜻이 하나뿐인 표기만. 두 자리 연도·일-월-년·시각·시간대가 붙으면 None."""
+    if not isinstance(value, str):
+        return None
+    text = unicodedata.normalize("NFKC", value).strip()
+    for pattern in _DATE_FLEX:
+        if match := pattern.fullmatch(text):
+            try:
+                return date(int(match["y"]), int(match["m"]), int(match["d"])).isoformat()
+            except ValueError:
+                return None
+    return None
+
+
+def _datetime_flex(value):
+    """시간대 없는 현지 시각. 날짜와 시각 사이 T·공백, 한 자리 시, 초 생략(= :00)을 같게 봄. 시간대가 붙으면 None."""
+    if not isinstance(value, str):
+        return None
+    match = _DATETIME_FLEX.fullmatch(unicodedata.normalize("NFKC", value).strip())
+    if not match:
+        return None
+    try:
+        day = date.fromisoformat(match["date"])
+        hour, minute, second = int(match["h"]), int(match["mi"]), int(match["s"] or 0)
+        return datetime(day.year, day.month, day.day, hour, minute, second).isoformat()
+    except ValueError:
+        return None
+
+
+def _strip_unit(value, unit):
+    """문항에 적은 단위만 뒤에서 뗌. 단위 환산은 안 함. 숫자의 일부로 읽히는 단위(2·e2·+)는 계약 pattern 이 막음."""
+    if not isinstance(value, str):
+        return value
+    text = unicodedata.normalize("NFKC", value).strip()
+    suffix = unicodedata.normalize("NFKC", unit)
+    return text.removesuffix(suffix).rstrip() if text.endswith(suffix) else value
+
+
+FLEX_MODES = {"date_flex": _date_flex, "datetime_flex": _datetime_flex}
 SET_MODES = {"set_equal", "set_contains"}
 
 
@@ -174,15 +223,19 @@ def _expected(spec):
     elif mode in SET_MODES:
         if not isinstance(value, list):
             raise ValueError(f"{mode} expected는 배열이어야 합니다.")
-    elif mode in {"normalized", "contains", "time_hhmm", "date"}:
+    elif mode in {"normalized", "contains", "time_hhmm", "date", *FLEX_MODES}:
         if not isinstance(value, str):
             raise ValueError("이 비교의 expected는 문자열이어야 합니다.")
+        if mode in FLEX_MODES and FLEX_MODES[mode](value) is None:
+            raise ValueError(f"{mode} expected는 시간대 없는 유효한 날짜·시각 표기여야 합니다.")
         if mode in {"time_hhmm", "date"} and _timezone_needed(value):
             raise RulePolicyRequired("timezone_context_missing")
         if mode == "time_hhmm" and _time(value) is None:
             raise ValueError("expected는 시:분 또는 시/분 표기여야 합니다. 24시는 변환하지 않습니다.")
         if mode == "date" and _date(value) is None:
             raise ValueError("expected는 유효한 ISO 날짜여야 합니다.")
+    if "unit" in spec and (mode != "number" or not isinstance(spec["unit"], str) or not spec["unit"].strip()):
+        raise ValueError("unit은 number 비교에만, 비어 있지 않은 문자열로 씁니다.")
     if mode not in SET_MODES:
         for bad in spec.get("must_not", []):
             _expected({**spec, "expected": str(bad) if mode in {"normalized", "contains"} else bad, "must_not": []})
@@ -218,6 +271,9 @@ def _compare(actual, expected, mode):
         except ValueError:
             return False, actual if isinstance(actual, (str, int, float)) else None
         return value == _number(expected), str(value)
+    if mode in FLEX_MODES:
+        value = FLEX_MODES[mode](actual)
+        return value is not None and value == FLEX_MODES[mode](expected), value if value is not None else actual
     if _timezone_needed(actual):
         # 이 API에는 팩의 기준 시간대가 없습니다. 호스트 시간대를 쓰지 않습니다.
         raise RulePolicyRequired("timezone_context_missing")
@@ -356,6 +412,8 @@ def _info(spec, trace, answer_format="strict"):
         raise RulePolicyRequired("answer_key_missing")
     value = value[spec["key"]]
     _canonical(value)
+    if "unit" in spec:
+        value = _strip_unit(value, spec["unit"])
     if value is None or (value == "" and not spec.get("allow_empty", False)):
         return False, _evidence([], value)
     passed, found = _compare(value, spec["expected"], spec["match"])
