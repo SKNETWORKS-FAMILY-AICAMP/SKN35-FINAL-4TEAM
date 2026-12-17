@@ -39,6 +39,17 @@ tests/test_intake_file_report.py . [100%]
 
 위 실행 순서에서 기존 공유 DB 간섭 실패가 재발하지 않았다.
 
+## 실제 모델 호출 전 등록·계획 사전 점검
+
+`30ed3e7`의 `SLOTAGENT_FILE_LIVE=preflight`를 사용자 PowerShell에서 실행:
+
+```text
+Preflight: pack=v0.3-grader020-review5; experiment=1; task=DEPLOY_LATEST_SUCCESS-001; trials=2; budget=1000 KRW
+1 passed in 26.78s
+```
+
+격리된 테스트 DB에서 공개 dev 문항 1개 × 후보 A·B × 1회만 계획 및 큐 등록됨을 확인했다. 모델·MCP 호출은 하지 않았으며, 실제 실행은 별도 `SLOTAGENT_FILE_LIVE=run`과 고정 이미지 ID가 필요하다.
+
 ## 남은 확인
 
 - 공유 DB 간섭 회귀: 완료(위의 12건).
