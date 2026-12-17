@@ -7,6 +7,8 @@ from typing import Annotated
 import httpx
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, StringConstraints, ValidationError
 
+from slotagent.api.external_https import HttpsDiagnosticError, post_https
+
 
 class TrialRequest(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid")
@@ -50,11 +52,15 @@ def diagnose_agent_v1(
     request: TrialRequest,
     *,
     timeout_sec: float = 5,
+    external_https: bool = False,
 ) -> dict[str, JsonValue]:
     """시험 호출 한 건을 기본 진단 JSON으로 변환한다. elapsed_ms는 클라이언트가 측정한 경과 시간이다."""
     started = perf_counter()
     try:
-        result, http_status = _request_trial(endpoint, api_key, request, timeout_sec)
+        if external_https:
+            result, http_status = _request_https_trial(endpoint, api_key, request, timeout_sec)
+        else:
+            result, http_status = _request_trial(endpoint, api_key, request, timeout_sec)
     except ProbeError as error:
         outcome = {
             "status": "failed",
@@ -117,3 +123,33 @@ def _request_trial(endpoint: str, api_key: str, request: TrialRequest, timeout_s
     if result.trial_id != request.trial_id:
         raise ProbeError("invalid_response", response.status_code)
     return result, response.status_code
+
+def _contains_key(value: JsonValue, key: str) -> bool:
+    if isinstance(value, str):
+        return key in value
+    if isinstance(value, list):
+        return any(_contains_key(item, key) for item in value)
+    if isinstance(value, dict):
+        return any(key in name or _contains_key(item, key) for name, item in value.items())
+    return False
+
+
+def _request_https_trial(endpoint: str, api_key: str, request: TrialRequest, timeout_sec: float):
+    if not 16 <= len(api_key) <= 2048 or not api_key.isascii() or not all(33 <= ord(c) <= 126 for c in api_key):
+        raise ProbeError("invalid_api_key")
+    if not math.isfinite(timeout_sec) or not 0 < timeout_sec <= 5:
+        raise ProbeError("invalid_timeout")
+    try:
+        status, raw = post_https(endpoint, api_key, request.model_dump_json().encode("utf-8"), timeout_sec)
+    except HttpsDiagnosticError as error:
+        raise ProbeError(error.code, error.status_code) from None
+    try:
+        result = TrialResponse.model_validate_json(raw)
+    except ValidationError:
+        raise ProbeError("invalid_response", status) from None
+    if result.trial_id != request.trial_id:
+        raise ProbeError("invalid_response", status)
+    # An upstream must not make the operator's credential visible to the browser.
+    if _contains_key(result.output, api_key) or api_key in result.agent_version:
+        raise ProbeError("invalid_response", status)
+    return result, status

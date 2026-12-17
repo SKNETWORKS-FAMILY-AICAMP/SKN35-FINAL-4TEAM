@@ -34,7 +34,7 @@ test("runs diagnosis from registration and downloads the actual report", async (
   await page.goto("/");
   await page.getByRole("button", { name: "첫 비교 시작하기" }).click();
   await page.getByRole("button", { name: "API로 연결" }).click();
-  await page.getByRole("link", { name: "기본 진단 실행 (로컬 테스트)" }).click();
+  await page.getByRole("link", { name: "기본 진단 실행 (서버 지정 대상)" }).click();
   await expect(page.getByRole("heading", { name: "외부 API 기본 진단 결과" })).toBeVisible();
   const run = page.getByRole("button", { name: "진단 실행" });
   await expect(run).toBeDisabled();
@@ -78,7 +78,8 @@ test("shows authentication stop and configuration errors without a stale report"
   let calls = 0;
   await page.route(route, async (request) => {
     if (++calls === 1) await request.fulfill({ json: auth });
-    else await request.fulfill({ status: 503, json: { code: "invalid_spec" } });
+    else if (calls === 2) await request.fulfill({ status: 503, json: { code: "invalid_spec" } });
+    else await request.fulfill({ status: 429, json: { code: "invalid_spec" } });
   });
   await page.goto("/api-diagnostics");
   await page.getByLabel("테스트 질문").fill("배포 상태\n장애 알림");
@@ -87,8 +88,10 @@ test("shows authentication stop and configuration errors without a stale report"
   await expect(page.getByRole("article", { name: "인증 실패" })).toBeVisible();
   await expect(page.getByText("HTTP 401", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "진단 실행" }).click();
-  await expect(page.getByRole("main").getByRole("alert")).toContainText("로컬 진단 대상이 설정되지 않았어요");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("진단 대상이 설정되지 않았거나 연결 설정이 올바르지 않아요");
   await expect(page.getByRole("region", { name: "기본 진단 리포트" })).toHaveCount(0);
+  await page.getByRole("button", { name: "진단 실행" }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("진단 호출 한도에 도달했어요");
 });
 
 test("limits questions and does not request data before submit", async ({ page }) => {

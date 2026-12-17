@@ -13,6 +13,7 @@ ROUTE = "/api/diagnostics/external/basic"
 
 @pytest.fixture
 def client(monkeypatch):
+    monkeypatch.delenv("SLOTAGENT_BASIC_DIAGNOSTIC_MODE", raising=False)
     monkeypatch.delenv("SLOTAGENT_BASIC_DIAGNOSTIC_ENDPOINT", raising=False)
     monkeypatch.delenv("SLOTAGENT_BASIC_DIAGNOSTIC_KEY", raising=False)
 

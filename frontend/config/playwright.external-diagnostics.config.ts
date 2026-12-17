@@ -42,6 +42,7 @@ export default defineConfig({
       port: 18012,
       env: {
         PYTHONPATH: path.join(backend, "src"),
+        SLOTAGENT_BASIC_DIAGNOSTIC_MODE: "local_demo",
         SLOTAGENT_BASIC_DIAGNOSTIC_ENDPOINT: `${fixtureBase}/v1/agent`,
         SLOTAGENT_BASIC_DIAGNOSTIC_KEY: "slotagent-local-test",
       },
