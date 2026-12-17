@@ -22,6 +22,8 @@ from slotagent.api import (
     eng_errors,
     eng_experiments,
     eng_intake,
+    eng_limits,
+    eng_payments,
     eng_plan_proposal,
     external_diagnostics,
     intake_chat,
@@ -97,6 +99,14 @@ def _require_login() -> None:
         session.user_id()
 
 
+def _check_retention(request: Request) -> None:
+    """④ 챗봇 라우트 중 실험 번호가 있는 것(결과 질문)에도 보관 기간을 적용."""
+    raw = request.path_params.get("experiment_id", "")
+    if session.public_url() and raw.isascii() and raw.isdigit() and int(raw) < 2**63:
+        with request.app.state.connect() as conn:
+            eng_limits.check_retention(conn, session.user_id(), int(raw))
+
+
 class _Session:
     """로그인 모드에서 요청의 세션 쿠키를 넘겨주고, 다른 사이트가 보낸 변경 요청(CSRF)을 막습니다."""
 
@@ -157,10 +167,11 @@ def create_app(connect: Callable | None = None) -> FastAPI:
     app = FastAPI(title="SlotAgent")
     app.state.connect = connect or partial(db.connect, autocommit=True)
     app.include_router(eng_auth.router)
+    app.include_router(eng_payments.router)
     app.include_router(eng_experiments.router)
     app.include_router(eng_plan_proposal.router)
     app.include_router(eng_intake.router)
-    app.include_router(intake_chat.router)
+    app.include_router(intake_chat.router, dependencies=[Depends(_check_retention)])
     app.include_router(external_diagnostics.router, dependencies=[Depends(_require_login)])
     app.include_router(chat.router)
     app.include_router(runner_router(app.state.connect))

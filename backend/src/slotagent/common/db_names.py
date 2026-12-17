@@ -21,6 +21,7 @@ PK: dict[str, str] = {
     "user_identities": "user_identity_id",
     "user_sessions": "user_session_id",
     "user_consents": "user_consent_id",
+    "payments": "payment_id",
     "domains": "domain_code",
     "settings": "setting_id",
     "agents": "agent_id",
@@ -501,6 +502,9 @@ COLUMNS["user_sessions"] = {
 }
 COLUMNS["user_consents"] = {
     key: key for key in ("user_consent_id", "user_id", "document_version", "agreed", "created_at")
+}
+COLUMNS["payments"] = {
+    key: key for key in ("payment_id", "user_id", "order_id", "amount_krw", "status", "payment_key", "created_at", "paid_at")
 }
 
 

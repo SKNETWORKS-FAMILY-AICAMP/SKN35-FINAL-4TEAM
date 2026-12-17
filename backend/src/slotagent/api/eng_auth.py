@@ -30,6 +30,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, RedirectResponse, Response
 from pydantic import BaseModel, ConfigDict, StringConstraints
 
+from slotagent.api import eng_limits, eng_payments
 from slotagent.common import session
 from slotagent.common.checks import CheckError
 
@@ -234,12 +235,14 @@ def callback_route(request: Request, provider: ProviderName, code: str = "", sta
 def me_route(request: Request):
     user = session.user_id()
     with request.app.state.connect() as conn:
-        name, email, plan, providers = conn.execute(
-            """SELECT name, email, CASE WHEN plan_expires_at > now() THEN plan ELSE 'free' END,
+        name, email, plan, expires, providers = conn.execute(
+            f"""SELECT name, email, {eng_limits.PLAN}, plan_expires_at,
                       ARRAY(SELECT provider FROM sa_user_identities i WHERE i.user_id=u.user_id ORDER BY provider)
                  FROM sa_users u WHERE user_id=%s""", (user,)).fetchone()
-    return JSONResponse({"user_id": user, "name": name, "email": email, "plan": plan, "providers": providers},
-                        headers=NO_STORE)
+        left = eng_limits.comparisons_left(conn, user) if plan == "free" else None   # None = 제한 없음
+    return JSONResponse({"user_id": user, "name": name, "email": email, "plan": plan, "providers": providers,
+                         "comparisons_left": left, "plan_expires_at": expires.isoformat() if plan == "subscription" else None,
+                         "subscription_krw": eng_payments.price()}, headers=NO_STORE)
 
 
 @router.post("/logout", status_code=204)

@@ -47,6 +47,19 @@ ERD·테이블 정의서를 고칠 때 이 표를 그대로 쓰면 됨. 이 파�
 | agreed | `agreed` |  |
 | created_at | `created_at` |  |
 
+## payments → `sa_payments` (0018, ERD v1.2 에 없음)
+
+| ERD v1.2 | 지금 DB | 종류 |
+|---|---|---|
+| id | `payment_id` | PK |
+| user_id | `user_id` | FK |
+| order_id | `order_id` | 주문번호(난수), sa_ 테이블의 FK 아님 |
+| amount_krw | `amount_krw` |  |
+| status | `status` |  |
+| payment_key | `payment_key` |  |
+| created_at | `created_at` |  |
+| paid_at | `paid_at` |  |
+
 ## domains → `sa_domains`
 
 | ERD v1.2 | 지금 DB | 종류 |

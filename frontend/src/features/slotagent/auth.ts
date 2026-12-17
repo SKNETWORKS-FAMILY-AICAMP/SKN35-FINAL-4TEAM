@@ -1,7 +1,12 @@
 // ① 소셜 로그인 API (backend api/eng_auth.py). 세션은 HttpOnly 쿠키라 화면 코드에서는 읽을 수 없습니다.
 export type Provider = "google" | "naver" | "github";
 export type AuthOptions = { providers: Provider[]; consent_version: string | null };
-export type Me = { user_id: number; name: string; email: string | null; plan: "free" | "subscription"; providers: Provider[] };
+export type Me = { user_id: number; name: string; email: string | null; plan: "free" | "subscription"; providers: Provider[];
+  /** 무료에서 남은 비교 횟수. 구독이면 null */
+  comparisons_left: number | null;
+  plan_expires_at: string | null;
+  /** 30일 구독 가격(원). 결제를 켜지 않은 서버면 null */
+  subscription_krw: number | null };
 
 async function send(path: string, init?: RequestInit) {
   const res = await fetch(`/api/auth/${path}`, init);

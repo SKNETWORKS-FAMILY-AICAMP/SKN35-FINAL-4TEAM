@@ -34,6 +34,10 @@ export async function getFinalReport(experimentId: number) {
 export const stopExperiment = (id: number) => call<StatusResponse>(`${base(id)}/stop`, "POST");
 
 export const registerAgent = (req: RegisterAgentRequest) => call<RegisterAgentResponse>("/api/agents", "POST", req);
+export type Agent = { agent_id: number; name: string; archived: boolean };
+export const listAgents = () => call<{ agents: Agent[] }>("/api/agents").then((data) => data.agents);
+export const setAgentArchived = (id: number, archived: boolean) =>
+  call<{ agent_id: number; archived: boolean }>(`/api/agents/${id}/${archived ? "archive" : "restore"}`, "POST");
 // 계약에 응답 모양이 없어 백엔드가 저장한 ID 만 돌려줍니다.
 export const registerCandidate = (slotId: number, req: RegisterCandidateRequest) =>
   call<{ candidate_id: number }>(`/api/slots/${slotId}/candidates`, "POST", req);

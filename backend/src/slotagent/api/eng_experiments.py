@@ -5,7 +5,7 @@ POST /api/experiments/{id}/stop   사용자 멈춤. 이미 멈춘 실험이면 �
 GET  /api/experiments/{id}/status
 GET  /api/experiments/{id}/results  가장 최근 분석, ?final=true 면 최종 분석(요약·상세 통합 리포트 있는 것, 오케스트레이터용)
 
-네 길 모두 실험을 만든 사람만. 남의 실험과 없는 실험은 같은 404 입니다.
+네 길 모두 실험을 만든 사람만. 남의 실험과 없는 실험은 같은 404 입니다. 요금제 제한은 eng_limits.
 """
 
 from __future__ import annotations
@@ -16,7 +16,8 @@ from typing import Annotated
 from fastapi import APIRouter, Path, Request
 from fastapi.concurrency import run_in_threadpool
 
-from slotagent.api.eng_intake import _user
+from slotagent.api import eng_limits
+from slotagent.api.eng_intake import ARCHIVED, _user
 from slotagent.common import contracts, queue
 from slotagent.common.checks import CheckError
 from slotagent.engine import advance
@@ -27,11 +28,14 @@ ExperimentId = Annotated[int, Path(ge=1, le=2**63 - 1)]
 STATES = ("pending", "running", "finished", "error", "cancelled")
 
 
-def _check_owner(conn, experiment_id: int) -> None:
+def _check_owner(conn, experiment_id: int) -> int:
+    user = _user()
     if conn.execute(
-        "SELECT 1 FROM sa_experiments WHERE experiment_id=%s AND created_by=%s", (experiment_id, _user())
+        "SELECT 1 FROM sa_experiments WHERE experiment_id=%s AND created_by=%s", (experiment_id, user)
     ).fetchone() is None:
         raise CheckError("not_found", ["실험이 없습니다."])
+    eng_limits.check_retention(conn, user, experiment_id)
+    return user
 
 
 def status(conn, experiment_id: int) -> dict:
@@ -144,8 +148,16 @@ def stop(conn, experiment_id: int) -> dict:
 @router.post("/{experiment_id}/run")
 def run_route(request: Request, experiment_id: ExperimentId):
     with request.app.state.connect() as conn:
-        _check_owner(conn, experiment_id)
-        return lock_and_enqueue(conn, experiment_id)
+        user = _check_owner(conn, experiment_id)
+        with queue.transaction(conn):
+            eng_limits.check_run(conn, user, experiment_id)
+            # FOR SHARE: 확인과 시작 사이에 보관되지 않게. 이미 시작한 실험은 그대로 둠
+            if conn.execute(
+                """SELECT a.archived_at IS NOT NULL AND e.status='draft' FROM sa_experiments e
+                    JOIN sa_agent_versions v USING (agent_version_id) JOIN sa_agents a USING (agent_id)
+                    WHERE e.experiment_id=%s FOR SHARE OF a""", (experiment_id,)).fetchone()[0]:
+                raise CheckError("invalid_spec", [ARCHIVED])
+            return lock_and_enqueue(conn, experiment_id)
 
 
 @router.post("/{experiment_id}/stop")

@@ -5,6 +5,8 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { type AuthOptions, type Me, type Provider, getAccount, logout, startLogin } from "../auth";
+import { AgentList } from "./agent-list";
+import { subscribe } from "../payment";
 
 // 아래 동의 문구의 버전. 문구를 바꾸면 이 값과 서버의 SLOTAGENT_CONSENT_VERSION 을 같이 올립니다.
 const CONSENT_VERSION = "draft-1";
@@ -17,8 +19,16 @@ const ERRORS: Record<string, string> = {
   login_required: "로그인이 끝나 있었어요. 다시 로그인한 뒤 연결해 주세요.",
 };
 
+const PAYMENTS: Record<string, string> = {
+  done: "구독이 시작됐어요. 테스트 결제라 실제 돈은 나가지 않았어요.",
+  cancelled: "결제를 취소했어요.",
+  unknown: "결제가 승인됐는지 확인하지 못했어요. 다시 결제하기 전에 관리자에게 알려 주세요.",
+};
+
 export function LoginPanel() {
-  const failure = useSearchParams().get("error");
+  const params = useSearchParams();
+  const failure = params.get("error");
+  const payment = params.get("payment");
   const [account, setAccount] = useState<{ options: AuthOptions; me: Me | null } | null>(null);
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -46,6 +56,7 @@ export function LoginPanel() {
     <>
       <header className="screen-title"><h1>{me ? "내 계정" : "로그인"}</h1></header>
       {error && <p role="alert" className="banner mb-4">{error}</p>}
+      {payment && <p role="status" className="banner mb-4">{PAYMENTS[payment] ?? "결제하지 못했어요. 다시 시도해 주세요."}</p>}
       {!account && !error && <p role="status" className="muted">확인하고 있어요.</p>}
       {account && !providers.length && <p className="card">이 서버는 로그인을 켜지 않았어요.</p>}
 
@@ -54,9 +65,20 @@ export function LoginPanel() {
           <dl className="friendly-facts">
             <dt>이름</dt><dd>{me.name}</dd>
             <dt>이메일</dt><dd>{me.email ?? "받지 않음"}</dd>
-            <dt>요금제</dt><dd>{me.plan === "subscription" ? "구독" : "무료"}</dd>
+            <dt>요금제</dt><dd>{me.plan === "subscription"
+              ? `구독${me.plan_expires_at ? ` (${new Date(me.plan_expires_at).toLocaleDateString("ko-KR")}까지)` : ""}` : "무료"}</dd>
+            <dt>남은 비교</dt><dd>{me.comparisons_left === null ? "제한 없음" : `${me.comparisons_left}회`}</dd>
           </dl>
+          {me.plan === "free" && me.subscription_krw !== null && (
+            <div className="mt-4">
+              <Button disabled={busy} onClick={() => run(async () => { await subscribe(); setBusy(false); })}>
+                {me.subscription_krw.toLocaleString("ko-KR")}원으로 30일 구독하기
+              </Button>
+              <p className="small muted mt-2">테스트 결제예요. 실제 돈은 나가지 않고, 30일 뒤 자동으로 다시 결제되지 않아요.</p>
+            </div>
+          )}
           <h2 className="mt-5">연결된 로그인</h2>
+          {me.plan === "free" && <p className="small muted">로그인을 하나 연결할 때마다 무료 비교가 1회 늘어나요.</p>}
           <ul>
             {[...new Set([...me.providers, ...providers])].map((name) => (
               <li key={name} className="row my-2">
@@ -72,6 +94,7 @@ export function LoginPanel() {
             onClick={() => run(async () => { await logout(); window.location.assign("/login"); })}>로그아웃</Button>
         </section>
       )}
+      {me && <AgentList />}
 
       {account && !me && providers.length > 0 && (
         <section className="card" aria-label="로그인 방법">
