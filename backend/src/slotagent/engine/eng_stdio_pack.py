@@ -24,7 +24,7 @@ from mcp import types
 
 from slotagent.common import checks, contracts
 from slotagent.common.llm import storage_text
-from slotagent.engine.eng_gateway import write_proxy
+from slotagent.engine.eng_gateway import _grade, write_proxy
 from slotagent.engine.eng_stdio import LocalStdioConfig
 from slotagent.engine.loop import ToolEnvironmentError
 from slotagent.engine.write_proxy import SUBMIT, ToolExecutionError
@@ -47,8 +47,13 @@ def _task(task, tools) -> dict:
     if needed - {name for tool in writes for name in tool.get("capabilities", [])} or (writing & set(task) and not writes):
         raise ValueError("쓰기 문항이 요구하는 기능 이름표를 가진 쓰기 도구가 없습니다.")
     write_proxy(tools, task)   # confirmation·write_scenario 모양과 내장 도구 이름 겹침을 검사
-    return {**task, "template": task["code"], "conditions": [
+    task = {**task, "template": task["code"], "conditions": [
         {"seq": seq, "kind": c["kind"], "spec": c["spec"]} for seq, c in enumerate(task["conditions"], 1)]}
+    # 하지 말아야 할 것만 적은 문항은 아무것도 안 한 에이전트도 통과시킵니다.
+    nothing = {"schema_version": 1, "spans": [], "write_intents": [], "final_answer": "{}", "run_outcome": "completed"}
+    if _grade(task, nothing, tools, True)["failure_reason"] in (None, "truth_judge_required"):
+        raise ValueError(f"{task['code']}: 도구를 하나도 안 부르고 빈 답만 내도 통과합니다. 꼭 해야 할 일을 조건에 적으세요.")
+    return task
 
 
 class StdioPack:
