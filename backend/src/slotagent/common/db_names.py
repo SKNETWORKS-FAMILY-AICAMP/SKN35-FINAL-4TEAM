@@ -18,6 +18,10 @@ from typing import Any
 
 PK: dict[str, str] = {
     "users": "user_id",
+    "user_identities": "user_identity_id",
+    "user_sessions": "user_session_id",
+    "user_consents": "user_consent_id",
+    "payments": "payment_id",
     "domains": "domain_code",
     "settings": "setting_id",
     "agents": "agent_id",
@@ -35,6 +39,8 @@ PK: dict[str, str] = {
     "experiments": "experiment_id",
     "experiment_candidates": "experiment_candidate_id",
     "jobs": "job_id",
+    "runner_assignments": "runner_assignment_id",
+    "runner_receipts": "runner_receipt_id",
     "trials": "trial_id",
     "spans": "span_id",
     "write_intents": "write_intent_id",
@@ -57,7 +63,16 @@ PK: dict[str, str] = {
 PK["effective_trials"] = PK["trials"]
 
 COLUMNS: dict[str, dict[str, str]] = {
-    "users": {"user_id": "user_id", "email": "email", "name": "name", "org_id": "org_id", "created_at": "created_at"},
+    "users": {
+        "user_id": "user_id",
+        "email": "email",
+        "name": "name",
+        "org_id": "org_id",
+        "created_at": "created_at",
+        "password_hash": "password_hash",
+        "plan": "plan",
+        "plan_expires_at": "plan_expires_at",
+    },
     "domains": {
         "code": "domain_code",
         "name": "name",
@@ -84,6 +99,8 @@ COLUMNS: dict[str, dict[str, str]] = {
         "domain_code": "domain_code",
         "runner_token_hash": "runner_token_hash",
         "runner_token_revoked_at": "runner_token_revoked_at",
+        "runner_public_key": "runner_public_key",
+        "archived_at": "archived_at",
     },
     "agent_versions": {
         "agent_version_id": "agent_version_id",
@@ -470,6 +487,25 @@ COLUMNS: dict[str, dict[str, str]] = {
     },
 }
 COLUMNS["effective_trials"] = COLUMNS["trials"]
+COLUMNS["runner_assignments"] = {
+    key: key for key in ("runner_assignment_id", "trial_id", "attempt", "agent_id", "job_id",
+                         "lease_attempt", "lease_id", "price_setting_id")
+}
+COLUMNS["runner_receipts"] = {
+    key: key for key in ("runner_receipt_id", "runner_assignment_id", "payload_hash", "submission")
+}
+COLUMNS["user_identities"] = {
+    key: key for key in ("user_identity_id", "user_id", "provider", "provider_subject", "created_at")
+}
+COLUMNS["user_sessions"] = {
+    key: key for key in ("user_session_id", "user_id", "token_hash", "expires_at", "created_at")
+}
+COLUMNS["user_consents"] = {
+    key: key for key in ("user_consent_id", "user_id", "document_version", "agreed", "created_at")
+}
+COLUMNS["payments"] = {
+    key: key for key in ("payment_id", "user_id", "order_id", "amount_krw", "status", "payment_key", "created_at", "paid_at")
+}
 
 
 def table(name: str) -> str:

@@ -1,6 +1,6 @@
 """① FastAPI 앱. 다른 역할의 라우터는 routers 에 더하기만 합니다. 오류는 모두 api.error 모양입니다.
 
-실행: uv run uvicorn --factory slotagent.api.eng_app:create_app   (로그인이 정해지기 전이라 127.0.0.1 에서만)
+실행: uv run uvicorn --factory slotagent.api.eng_app:create_app   (SLOTAGENT_PUBLIC_URL 이 없으면 로그인 없이 돌므로 127.0.0.1 에서만)
 """
 
 from __future__ import annotations
@@ -11,13 +11,25 @@ from collections.abc import Callable
 from functools import partial
 
 import psycopg
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
-from slotagent.api import chat, eng_errors, eng_experiments, eng_intake, eng_plan_proposal, intake_chat
-from slotagent.common import db, queue
+from slotagent.api import (
+    chat,
+    eng_auth,
+    eng_errors,
+    eng_experiments,
+    eng_intake,
+    eng_limits,
+    eng_payments,
+    eng_plan_proposal,
+    eng_trial_explain,
+    external_diagnostics,
+    intake_chat,
+)
+from slotagent.common import db, queue, session
 from slotagent.common.checks import CheckError
 
 log = logging.getLogger(__name__)
@@ -78,6 +90,46 @@ def _unready(_: Request, exc: Exception):
     return _error("internal", "아직 준비되지 않은 기능입니다.", 501)
 
 
+def _login_required(_: Request, exc: Exception):
+    return _error("invalid_spec", "로그인이 필요합니다.", 401)
+
+
+def _require_login() -> None:
+    """사용자 번호를 쓰지 않는 길도 로그인 모드에서는 로그인한 사람만."""
+    if session.public_url():
+        session.user_id()
+
+
+def _check_retention(request: Request) -> None:
+    """④ 챗봇 라우트 중 실험 번호가 있는 것(결과 질문)에도 보관 기간을 적용."""
+    raw = request.path_params.get("experiment_id", "")
+    if session.public_url() and raw.isascii() and raw.isdigit() and int(raw) < 2**63:
+        with request.app.state.connect() as conn:
+            eng_limits.check_retention(conn, session.user_id(), int(raw))
+
+
+class _Session:
+    """로그인 모드에서 요청의 세션 쿠키를 넘겨주고, 다른 사이트가 보낸 변경 요청(CSRF)을 막습니다."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        public = session.public_url() if scope["type"] == "http" else None
+        if public is None:
+            return await self.app(scope, receive, send)
+        request = Request(scope)
+        token, origin = request.cookies.get(session.cookie_name()), request.headers.get("origin")
+        # 러너처럼 쿠키도 Origin 도 없는 프로그램은 자기 토큰으로 확인받음
+        if request.method not in {"GET", "HEAD", "OPTIONS"} and (token or origin) and origin != public:
+            return await _error("invalid_spec", "다른 사이트에서 보낸 요청입니다.", 403)(scope, receive, send)
+        reset = session.current.set((scope["app"].state.connect, token))
+        try:
+            await self.app(scope, receive, send)
+        finally:
+            session.current.reset(reset)
+
+
 def _where(exc: BaseException) -> str:
     """오류 문구 없이 종류와 코드 위치만. 문구에는 접속 정보·입력값이 들어 있을 수 있습니다."""
     frames = traceback.extract_tb(exc.__traceback__)[-5:]
@@ -110,18 +162,28 @@ class _SafeErrors:
 
 
 def create_app(connect: Callable | None = None) -> FastAPI:
+    from slotagent.api.intake_runner_app import runner_router
+
+    session.public_url()  # 주소가 잘못되면 첫 요청이 아니라 시작할 때 멈춤
     app = FastAPI(title="SlotAgent")
     app.state.connect = connect or partial(db.connect, autocommit=True)
+    app.include_router(eng_auth.router)
+    app.include_router(eng_payments.router)
     app.include_router(eng_experiments.router)
+    app.include_router(eng_trial_explain.router)
     app.include_router(eng_plan_proposal.router)
     app.include_router(eng_intake.router)
-    app.include_router(intake_chat.router)
+    app.include_router(intake_chat.router, dependencies=[Depends(_check_retention)])
+    app.include_router(external_diagnostics.router, dependencies=[Depends(_require_login)])
     app.include_router(chat.router)
+    app.include_router(runner_router(app.state.connect))
     app.add_exception_handler(CheckError, _check)
     app.add_exception_handler(RequestValidationError, _validation)
     app.add_exception_handler(HTTPException, _http)
     app.add_exception_handler(psycopg.Error, _database)
     app.add_exception_handler(db.DatabaseConfigurationError, _unready)
     app.add_exception_handler(NotImplementedError, _unready)
+    app.add_exception_handler(session.LoginRequired, _login_required)
+    app.add_middleware(_Session)
     app.add_middleware(_SafeErrors)
     return app

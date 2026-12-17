@@ -10,6 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 from psycopg.types.json import Jsonb
 from test_eng_api import draft as draft
+from test_eng_api import owner as owner
 from test_eng_worker import dependencies
 from test_eng_worker import engine_db as engine_db
 from test_eng_worker import experiment as experiment
@@ -33,7 +34,7 @@ def cleanup_api_jobs(engine_db):
 
 
 @pytest.fixture
-def client(engine_db):
+def client(engine_db, owner):
     return TestClient(create_app(lambda: psycopg.connect(engine_db, autocommit=True)), raise_server_exceptions=False)
 
 
@@ -310,7 +311,7 @@ def test_stop_503_after_commit_retry_is_safe(client, experiment, monkeypatch):
     assert validate_response(client.post(url(exp, "stop")))["trials"]["cancelled"] == 2
 
 
-def test_run_503_after_commit_retry_is_safe(engine_db, draft):
+def test_run_503_after_commit_retry_is_safe(engine_db, draft, owner):
     conn, exp = draft
     failed = []
 
@@ -360,7 +361,7 @@ def test_cross_origin_simple_post_changes_state_observation(client, draft, actio
 
 
 @pytest.mark.parametrize("mutation", ["lock", "stop", "redact"])
-def test_existing_api_tests_detect_memory_mutations(experiment, draft, engine_db, monkeypatch, mutation):
+def test_existing_api_tests_detect_memory_mutations(experiment, draft, engine_db, owner, monkeypatch, mutation):
     import test_eng_api as existing
 
     original_lock, original_stop = eng_experiments.lock_and_enqueue, eng_experiments.advance.stop_experiment

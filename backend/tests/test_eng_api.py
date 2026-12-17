@@ -15,7 +15,17 @@ from slotagent.grading.eng_pipeline import grade
 
 
 @pytest.fixture
-def client(engine_db):
+def owner(experiment, monkeypatch):
+    """요청하는 사람을 픽스처 실험의 주인으로 정합니다."""
+    conn, data = experiment
+    user = conn.execute(
+        "SELECT created_by FROM sa_experiments WHERE experiment_id=%s", (data["experiment"],)).fetchone()[0]
+    monkeypatch.setenv("SLOTAGENT_USER_ID", str(user))
+    return user
+
+
+@pytest.fixture
+def client(engine_db, owner):
     app = create_app(lambda: psycopg.connect(engine_db, autocommit=True))
     return TestClient(app, raise_server_exceptions=False)
 
@@ -60,6 +70,30 @@ def run_jobs(conn, exp):
            WHERE j.kind='run_trial' AND t.experiment_id=%s""",
         (exp,),
     ).fetchone()[0]
+
+
+def test_stranger_gets_same_404_and_changes_nothing(client, draft, owner, monkeypatch):
+    conn, exp = draft
+    stranger = conn.execute(
+        "INSERT INTO sa_users(email,name) VALUES (gen_random_uuid()::text,'남') RETURNING user_id").fetchone()[0]
+    calls = [("POST", "run"), ("GET", "status"), ("GET", "results"), ("GET", "results?final=true"), ("POST", "stop")]
+
+    def blocked():
+        monkeypatch.setenv("SLOTAGENT_USER_ID", str(stranger))
+        for method, action in calls:
+            response = client.request(method, url(exp, action))
+            refused(response, 404, "not_found")
+            assert response.json() == client.request(method, url(2**62, action)).json()
+        monkeypatch.setenv("SLOTAGENT_USER_ID", str(owner))
+
+    blocked()
+    assert run_jobs(conn, exp) == 0 and ok(client.get(url(exp, "status")))["status"] == "draft"
+    ok(client.post(url(exp, "run")), "run_response")
+    blocked()
+    assert ok(client.get(url(exp, "status")))["status"] == "running"
+    monkeypatch.delenv("SLOTAGENT_USER_ID")
+    for method, action in calls:
+        refused(client.request(method, url(exp, action)), 501, "internal")
 
 
 def test_draft_run_stop(client, draft):

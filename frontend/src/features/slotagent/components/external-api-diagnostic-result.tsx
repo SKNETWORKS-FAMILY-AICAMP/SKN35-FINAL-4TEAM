@@ -1,21 +1,14 @@
-type JsonValue = null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue };
-
-type DiagnosticResult = {
-  trial_id: number;
-  status: string;
-  error_code: string | null;
-  http_status: number | null;
-  response_format_valid: boolean | null;
-  output: JsonValue;
-  agent_version: string | null;
-  elapsed_ms: number;
-  unavailable_metrics: string[];
-};
+import type { DiagnosticResult } from "@/features/slotagent/external-diagnostics";
 
 const failureLabels: Record<string, string> = {
   authentication_failed: "인증 실패",
   timeout: "시간 초과",
   invalid_response: "응답 형식 오류",
+  blocked_address: "허용되지 않는 네트워크 주소",
+  dns_failed: "DNS 연결 실패",
+  tls_failed: "TLS 인증 실패",
+  redirect_blocked: "리디렉션 차단",
+  response_too_large: "응답 크기 제한 초과",
 };
 
 export function ExternalApiDiagnosticResult({ result }: { result: DiagnosticResult }) {
@@ -33,6 +26,10 @@ export function ExternalApiDiagnosticResult({ result }: { result: DiagnosticResu
         <span className={ok ? "pill b ml-auto" : "pill ml-auto"}>
           {result.http_status === null ? "HTTP 응답 없음" : `HTTP ${result.http_status}`}
         </span>
+      </div>
+      <div className="mt-4">
+        <h3>질문</h3>
+        <p className="mt-1 whitespace-pre-wrap break-words">{result.input}</p>
       </div>
       {ok && (
         <div className="mt-4 rounded-lg border border-current/15 px-4 py-3">

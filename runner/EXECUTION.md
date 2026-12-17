@@ -1,0 +1,56 @@
+# Runner 실행 연결
+
+`slotagent.runner_execute`는 플랫폼의 정식 Runner 큐에서 작업을 받아 기존 실행 엔진을 호출하고 Ed25519 서명본을 제출합니다.
+
+## 시작과 인증
+
+로컬 PostgreSQL에 마이그레이션 0015와 0016을 적용합니다. 백엔드 폴더에서 `DATABASE_URL`, `PYTHONPATH=src`를 설정하고 기본 API를 실행합니다.
+
+```powershell
+uv run uvicorn --factory slotagent.api.eng_app:create_app --host 127.0.0.1 --port 8000
+```
+
+운영자는 Runner로 등록한 에이전트의 ID와 Ed25519 원시 공개키 32바이트를 Base64로 인코딩한 값을 사용해 토큰을 발급합니다. DB에는 토큰의 SHA-256 해시와 공개키를 저장합니다. 다시 발급하면 기존 토큰이 무효화됩니다. 출력된 토큰은 Runner 환경 변수로 전달합니다.
+
+```powershell
+uv run python -m slotagent.intake.runner_credentials issue <agent_id> <public_key_base64>
+uv run python -m slotagent.intake.runner_credentials revoke <agent_id>
+```
+
+플랫폼의 `POST /api/experiments/{id}/run`으로 실험을 시작하면 Runner 에이전트의 시행이 `runner_trial` 큐에 들어갑니다. 풀이를 처리하려면 해당 에이전트의 Runner가 필요하고, 채점·통계·리포트는 기존 워커가 처리합니다.
+
+## 임대와 제출
+
+Bearer 인증은 등록된 에이전트와 공개키를 확인합니다. `POST /runner/v1/lease`는 요청의 `harness_version`이 플랫폼 버전과 같을 때 작업을 배정합니다. 버전이 다르면 `409 runner_version_mismatch`를 반환하며 큐와 시도 횟수는 그대로 유지합니다. 배정할 작업이 없으면 204입니다. 통합 검증에서는 플랫폼과 Runner를 같은 커밋에서 실행합니다.
+
+| 필드 | 내용 |
+| --- | --- |
+| `task.prompt`, `task.seed`, `task.rep` | 문항, 원본 시드, 0부터 시작하는 반복 번호. Runner는 `trial_seed(seed, rep)`를 사용 |
+| `prereg` | 최상위 사전 등록 규칙 |
+| `task.price` | 배정 시 후보 모델의 가격표에 있는 `in_per_1k_krw`, `out_per_1k_krw`. 플랫폼은 해당 `setting_id`를 보관 |
+| `lease.lease_attempt` | 배정 직후 `sa_jobs.attempts` 값 |
+| `trial.attempt` | 시행 시도 번호. 제출 시 `trace.attempt`와 대조 |
+| `task.confirmation`, `task.write_scenario` | 로컬 실행기가 지원하는 선택 입력. 전달 여부와 범위는 서버 연동 시 확인 |
+
+`POST /runner/v1/renew`에 `job_id`와 `lease_id`를 보내면 해당 에이전트의 활성 임대를 연장합니다. 성공은 204, 다른 에이전트의 임대는 404, 만료는 410입니다.
+
+제출은 서명과 배정을 검증합니다. 같은 서명본을 다시 보내면 임대 만료 후에도 같은 `receipt_id`와 `trial_id`를 반환합니다. 같은 시행·시도의 다른 제출은 409, 만료된 임대의 최초 제출은 410입니다. 최초 접수 트랜잭션은 Trace와 비용, 시행 결과 및 접수 기록을 저장하고 환경 오류는 재실행을 예약한 뒤 채점 조건을 확인하고 큐 작업을 완료합니다.
+
+첫 제출의 서명된 `harness_version`은 배정 때 기록한 시행 버전과 일치해야 합니다. 버전이 다르면 `409 runner_version_mismatch`를 반환하고 결과 저장 없이 임대가 만료되기를 기다립니다. 실행 CLI는 이 응답을 받은 outbox를 `.version-mismatch`가 붙은 별도 파일로 옮겨 다음 실행에서 새 작업을 받을 수 있게 합니다.
+
+## 실행
+
+백엔드 환경에서 `PYTHONPATH=src`를 설정합니다. 서버와 합의한 토큰은 `SLOTAGENT_RUNNER_TOKEN` 환경 변수로 전달합니다. 실제 모델을 사용하므로 호출 비용이 발생할 수 있습니다.
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m slotagent.runner_execute --base-url http://127.0.0.1:8000 --private-key runner.pem --outbox submission-001.json --stdio servers.json
+```
+
+MCP 조회가 없으면 `--stdio`를 생략할 수 있습니다. 제출이 실패하면 같은 명령과 outbox 경로로 재시도합니다. 저장된 서명본을 다시 보내며 모델을 재호출하지 않습니다. 접수 후 다음 작업에는 새 outbox 경로를 사용합니다. 실행 중에는 CLI가 20초마다 임대를 연장합니다. 프로세스가 종료되면 서버가 만료된 임대를 회수합니다. 서명본에는 실행 데이터가 들어 있으므로 접근을 제한합니다.
+
+단, 제출 요청이 `410 Gone`으로 거절되면 만료된 서명본을 삭제하지 않고 `<이름>.<UUID>.expired.json`으로 옮긴 뒤 오류로 종료합니다. 같은 outbox 경로로 다시 실행하면 새 작업을 임대할 수 있습니다. 이미 접수된 서명본의 재전송은 기존 접수증을 반환하므로 만료 파일로 분리되지 않습니다. 일시적인 통신 오류나 5xx 응답은 기존 outbox를 그대로 보존합니다.
+
+## 검증
+
+`tests/test_intake_runner_execute.py`는 실제 로컬 HTTP 시험 서버와 가짜 모델로 실행·서명·제출 실패 후 재전송을 확인합니다. `tests/test_intake_file_integration.py`는 예시 파일 등록, 후보·실험 생성, 큐 처리와 실행 결과 저장을 임시 PostgreSQL에서 확인합니다.

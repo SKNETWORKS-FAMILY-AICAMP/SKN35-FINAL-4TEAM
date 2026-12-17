@@ -763,6 +763,686 @@
           "$ref": "report_content.schema.json"
         }
       }
+    },
+    "trial_explain_response": {
+      "description": "① GET /api/experiments/{experiment_id}/trials/{trial_id}/explain?analysis_id=<선택>. 시행 하나의 실패 근거. view 는 서버가 정하고 요청으로 고를 수 없음. full = 정답·원시 근거 포함, public = 정답이 들어갈 수 있는 칸을 뺀 요약",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/trial_explain_full"
+        },
+        {
+          "$ref": "#/$defs/trial_explain_public"
+        }
+      ]
+    },
+    "trial_explain_ending": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "run_outcome",
+        "outcome_reason",
+        "submitted",
+        "model_calls",
+        "tool_calls",
+        "tool_errors",
+        "in_tokens",
+        "out_tokens",
+        "cost_krw"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "pending",
+            "running",
+            "finished",
+            "error",
+            "cancelled"
+          ]
+        },
+        "run_outcome": {
+          "enum": [
+            "completed",
+            "agent_error",
+            "timeout",
+            "env_error",
+            null
+          ]
+        },
+        "outcome_reason": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/outcome_reason"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "submitted": {
+          "type": "boolean"
+        },
+        "model_calls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tool_calls": {
+          "description": "마지막 시도에 기록된 도구 호출 수. 실행 전에 거절한 호출도 셈",
+          "type": "integer",
+          "minimum": 0
+        },
+        "tool_errors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "in_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "out_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "cost_krw": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "trial_explain_grade": {
+      "description": "trial_grades 한 줄. 이름 규칙에 맞지 않는 옛 태그는 unrecognized_tag 로 바꿔 보냄",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grade_status",
+        "success",
+        "result_class",
+        "first_fail_type",
+        "fail_tags",
+        "out_of_scope",
+        "forbidden_action",
+        "judge_status",
+        "unmeasurable"
+      ],
+      "properties": {
+        "grade_status": {
+          "enum": [
+            "graded",
+            "grader_error"
+          ]
+        },
+        "success": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "result_class": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/result_class"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "first_fail_type": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/first_fail_type"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fail_tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          }
+        },
+        "out_of_scope": {
+          "type": "boolean"
+        },
+        "forbidden_action": {
+          "type": "boolean"
+        },
+        "judge_status": {
+          "enum": [
+            "ok",
+            "undecidable"
+          ]
+        },
+        "unmeasurable": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          }
+        }
+      }
+    },
+    "trial_explain_public": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "view",
+        "trial_id",
+        "template_code",
+        "grading_run_id",
+        "grader_version",
+        "ending",
+        "grade",
+        "conditions",
+        "policy",
+        "judge",
+        "recheck"
+      ],
+      "properties": {
+        "view": {
+          "const": "public"
+        },
+        "trial_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "template_code": {
+          "type": "string"
+        },
+        "grading_run_id": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "grader_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ending": {
+          "$ref": "#/$defs/trial_explain_ending"
+        },
+        "grade": {
+          "description": "null = 보여 줄 채점 결과가 없음 (채점 전, 끝난 채점 없음, 환경 오류라 채점하지 않음)",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/trial_explain_grade"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "conditions": {
+          "description": "조건을 종류·관문 여부별로 센 수. 몇 번째 조건인지는 주지 않음. null = held 문항이라 제공하지 않음(DB 의 다른 팩 버전에서 같은 유형 코드가 held 인 것 포함). [] = 조건이 없거나 보여 줄 채점 결과가 없음",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "gate",
+              "passed_count",
+              "failed_count",
+              "undecided_count"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "info",
+                  "link",
+                  "order",
+                  "forbidden",
+                  "uses",
+                  "end_state",
+                  "exact_writes",
+                  "calls"
+                ]
+              },
+              "gate": {
+                "type": "boolean"
+              },
+              "passed_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "failed_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "undecided_count": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "policy": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "rule",
+              "passed"
+            ],
+            "properties": {
+              "rule": {
+                "enum": [
+                  "approved_tools",
+                  "read_before_write"
+                ]
+              },
+              "passed": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "judge": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "question",
+              "state"
+            ],
+            "properties": {
+              "question": {
+                "$ref": "common.schema.json#/$defs/question_kind"
+              },
+              "state": {
+                "enum": [
+                  "agreed",
+                  "tiebreak",
+                  "split_no_tiebreak",
+                  "incomplete"
+                ]
+              }
+            }
+          }
+        },
+        "recheck": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "unreadable_stage",
+            "changed"
+          ],
+          "properties": {
+            "unreadable_stage": {
+              "enum": [
+                "input",
+                "trace",
+                "conditions",
+                "policy",
+                null
+              ]
+            },
+            "changed": {
+              "description": "지금 규칙의 결과가 저장값과 다름. null = 비교할 수 없음",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "trial_explain_full": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "view",
+        "trial_id",
+        "template_code",
+        "task_code",
+        "grading_run_id",
+        "grader_version",
+        "ending",
+        "final_answer",
+        "grade",
+        "conditions",
+        "policy",
+        "judge",
+        "tools",
+        "recheck"
+      ],
+      "properties": {
+        "view": {
+          "const": "full"
+        },
+        "trial_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "template_code": {
+          "type": "string"
+        },
+        "task_code": {
+          "type": "string"
+        },
+        "grading_run_id": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "grader_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ending": {
+          "$ref": "#/$defs/trial_explain_ending"
+        },
+        "final_answer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "grade": {
+          "description": "null = 보여 줄 채점 결과가 없음 (채점 전, 끝난 채점 없음, 환경 오류라 채점하지 않음)",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/trial_explain_grade"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "seq",
+              "kind",
+              "gate",
+              "passed",
+              "undecided",
+              "expected",
+              "found",
+              "span_seqs"
+            ],
+            "properties": {
+              "seq": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "kind": {
+                "enum": [
+                  "info",
+                  "link",
+                  "order",
+                  "forbidden",
+                  "uses",
+                  "end_state",
+                  "exact_writes",
+                  "calls"
+                ]
+              },
+              "gate": {
+                "type": "boolean"
+              },
+              "passed": {
+                "description": "null = 판정 보류",
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "undecided": {
+                "description": "보류 사유 코드. 저장하지 않아 지금 규칙으로 다시 구함. passed 가 null 이어도 null 일 수 있음(지금은 확정되거나 다시 못 읽음)",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "expected": {
+                "description": "answer_condition 의 spec 그대로",
+                "type": "object"
+              },
+              "found": {
+                "description": "grading.condition_evidence 의 found. 값·목록·객체 모두 가능"
+              },
+              "span_seqs": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "policy": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "rule",
+              "passed",
+              "undecided",
+              "evidence"
+            ],
+            "properties": {
+              "rule": {
+                "enum": [
+                  "approved_tools",
+                  "read_before_write"
+                ]
+              },
+              "passed": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "undecided": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "evidence": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "judge": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "question",
+              "state",
+              "answer",
+              "model",
+              "vote_no",
+              "quote"
+            ],
+            "properties": {
+              "question": {
+                "$ref": "common.schema.json#/$defs/question_kind"
+              },
+              "state": {
+                "enum": [
+                  "agreed",
+                  "tiebreak",
+                  "split_no_tiebreak",
+                  "incomplete"
+                ]
+              },
+              "answer": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "model": {
+                "description": "채택한 표가 없으면 null (vote_no·quote 도 같음)",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "vote_no": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 4
+              },
+              "quote": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "seq",
+              "name",
+              "builtin",
+              "args",
+              "result",
+              "result_chars",
+              "error"
+            ],
+            "properties": {
+              "seq": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "name": {
+                "type": "string"
+              },
+              "builtin": {
+                "type": "boolean"
+              },
+              "args": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "result": {
+                "description": "앞 4,000자까지",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 4000
+              },
+              "result_chars": {
+                "description": "원래 글자 수. result 보다 크면 잘린 것",
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "error": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "recheck": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "unreadable_stage",
+            "differs",
+            "policy_differs"
+          ],
+          "properties": {
+            "unreadable_stage": {
+              "enum": [
+                "input",
+                "trace",
+                "conditions",
+                "policy",
+                null
+              ]
+            },
+            "differs": {
+              "description": "지금 규칙의 결과가 저장값과 다른 조건 seq. null = 비교할 수 없음",
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "integer"
+              }
+            },
+            "policy_differs": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

@@ -543,7 +543,8 @@ def test_openai_reasoning_uses_responses_and_returns_reasoning_items():
     sent = client.requests[0]
     assert sent["reasoning"] == {"effort": "low"} and sent["store"] is False
     assert sent["include"] == ["reasoning.encrypted_content"] and sent["tool_choice"] == "required"
-    assert sent["tools"] == [{"type": "function", "name": "list_issues", "description": "조회",
+    # strict 를 빼면 Responses 가 엄격 모드로 바꾸려 해 모델이 선택 인자까지 채웁니다.
+    assert sent["tools"] == [{"type": "function", "strict": False, "name": "list_issues", "description": "조회",
                               "parameters": {"type": "object"}}]
     assert "seed" not in sent and "messages" not in sent and sent["max_output_tokens"] == args["max_tokens"]
     assert reply.finish_reason == "tool_calls" and reply.tool_calls[0].name == "list_issues"

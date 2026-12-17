@@ -1,4 +1,4 @@
-"""① 로컬 push 평가용 읽기 전용 MCP 게이트웨이. 시행과 MCP 세션의 수명을 분리합니다."""
+"""① 로컬 push 평가용 MCP 게이트웨이. 시행과 MCP 세션의 수명을 분리합니다. 쓰기는 write_proxy 가 가로채 보내지 않습니다."""
 
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
+from jsonschema import Draft202012Validator
 from mcp import types
 from mcp.server import Server
 from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
@@ -23,9 +24,10 @@ from starlette.requests import Request
 from starlette.responses import Response
 
 from slotagent.common import checks, contracts
-from slotagent.engine.loop import submitted_answer
+from slotagent.engine.eng_model_relay import MODEL_KEY_HEADERS, PREFIX, ModelRelay, outside_tools, requested_submission
+from slotagent.engine.loop import RunCancelled, ToolEnvironmentError, submitted_answer
 from slotagent.engine.tracing import Recorder, storable_args
-from slotagent.engine.write_proxy import SUBMIT, SUBMIT_TOOL
+from slotagent.engine.write_proxy import BUILTIN_NAMES, SUBMIT, SUBMIT_TOOL, WriteProxy
 from slotagent.grading.eng_context import from_tools
 from slotagent.grading.eng_rules import RulePolicyRequired, check
 
@@ -34,21 +36,29 @@ _DEV_INVENTORY_SHA = "beeceda5e9c0e7f0fd21ff7dc9fc8ba3224b646efd6d56c263a7f5a366
 
 
 class ReadOnlyPack:
-    def __init__(self, root: Path):
+    """우리 연습 자료. 고객 MCP 서버와 문항은 같은 모양의 eng_stdio_pack.StdioPack 이 냅니다."""
+
+    environment = "local_pack_source"
+
+    def __init__(self, root: Path, *, writes: bool = False):
+        """writes=True 면 쓰기 문항을 포함한 dev 전체를 엽니다."""
         self.root = root
-        pack = json.loads((root / "pack.json").read_text(encoding="utf-8"))
+        self.kind = "dev" if writes else "읽기 전용 dev"
+        raw = (root / "pack.json").read_bytes()
+        self.sha256 = hashlib.sha256(raw).hexdigest()
+        pack = json.loads(raw)
         if pack["pack_version"]["version"] != "v0.3-grader020-review5":
             raise ValueError("검증한 평가팩은 v0.3-grader020-review5입니다.")
         dev = {t["code"]: t for t in pack["templates"] if t["split"] == "dev"}
         self.tasks = {
             t["code"]: t for t in pack["tasks"]
-            if t["template"] in dev and t.get("confirmation") is None and t.get("write_scenario") is None
-            and all(c["kind"] != "exact_writes" for c in t["conditions"])
+            if t["template"] in dev and (writes or t.get("confirmation") is None and t.get("write_scenario") is None
+                                         and all(c["kind"] != "exact_writes" for c in t["conditions"]))
         }
-        if hashlib.sha256("\n".join(sorted(self.tasks)).encode()).hexdigest() != _DEV_INVENTORY_SHA:
+        if not writes and hashlib.sha256("\n".join(sorted(self.tasks)).encode()).hexdigest() != _DEV_INVENTORY_SHA:
             raise ValueError("읽기 전용 dev 문항 목록이 검증한 53개와 다릅니다.")
         manifest = json.loads((root / "practice/servers.json").read_text(encoding="utf-8"))
-        self.tools = [tool for tool in manifest["tools"] if tool["access"] == "read"]
+        self.tools = [tool for tool in manifest["tools"] if writes or tool["access"] == "read"]
         self.scopes = checks.template_scope(self.tools, dev.values())
         spec = importlib.util.spec_from_file_location("eng_gateway_practice", root / "practice/server.py")
         if spec is None or spec.loader is None:
@@ -59,8 +69,25 @@ class ReadOnlyPack:
     def task(self, code: str) -> dict:
         task = self.tasks.get(code)
         if task is None:
-            raise ValueError("검증된 읽기 전용 dev 문항만 실행할 수 있습니다.")
+            raise ValueError(f"검증된 {self.kind} 문항만 실행할 수 있습니다.")
         return task
+
+    def connect(self, code: str, cancelled):
+        data = self.server.PackData(code, self.root)
+        if any(data.tools.get(tool["name"]) != tool for tool in self.tools):
+            raise ValueError("게이트웨이 구성 이후 팩의 도구 정의가 바뀌었습니다.")
+        return data
+
+    def disconnect(self, data):
+        pass
+
+    async def call(self, data, name: str, args: dict, seconds: float) -> tuple[types.CallToolResult, str | None]:
+        # PackData의 동기 호출은 동결된 로컬 자료만 읽으므로 호출 도중 제어를 넘기지 않습니다.
+        result = self.server.call_result(data, name, args)
+        if not result.is_error:
+            return result, None
+        code = json.loads(result.content[0].text)["error"]
+        return result, "agent_invalid_tool_call" if code == "invalid_tool_arguments" else "tool_error"
 
 
 @dataclass(frozen=True)
@@ -93,11 +120,11 @@ class GatewayAttempt:
         self.trial_id = uuid4().hex
         self.key = key
         self.task = pack.task(key.task_code)
-        self.data = pack.server.PackData(key.task_code, pack.root)
-        self.call_result = pack.server.call_result
+        self.pack = pack
+        self.data = None   # Gateway.open 이 시행 시작 전에 연결합니다.
+        self.env_failure = None
         self.allowed = {tool["name"]: tool for tool in pack.tools}
-        if self.allowed != {name: tool for name, tool in self.data.tools.items() if tool["access"] == "read"}:
-            raise ValueError("게이트웨이 구성 이후 팩의 조회 도구 정의가 바뀌었습니다.")
+        self.proxy = write_proxy(pack.tools, self.task)
         self.scope = pack.scopes[self.task["template"]]
         self.credential = secrets.token_urlsafe(32)
         self.timeout_sec = timeout_sec
@@ -108,6 +135,10 @@ class GatewayAttempt:
         self.submission = None
         self.recorder = Recorder(seed=0)
         self.rejected_calls = []
+        self.submit_received = 0
+        self.late_answers = []
+        self.model_calls = []
+        self.model_rejections = []
         self.lock = asyncio.Lock()
 
     def start(self):
@@ -128,8 +159,8 @@ class GatewayAttempt:
         tools = [
             types.Tool(
                 name=tool["name"], description=tool["description"], inputSchema=tool["parameters"],
-                annotations=types.ToolAnnotations(readOnlyHint=True, openWorldHint=False),
-            ) for tool in self.allowed.values()
+                annotations=types.ToolAnnotations(readOnlyHint=tool["access"] == "read", openWorldHint=False),
+            ) for tool in [*self.allowed.values(), *(self.proxy.tools if self.proxy else [])]
         ]
         tools.append(types.Tool(
             name=SUBMIT, description=SUBMIT_TOOL["description"], inputSchema=SUBMIT_TOOL["parameters"]
@@ -140,11 +171,19 @@ class GatewayAttempt:
         name, args = params.name, params.arguments or {}
         # 읽기 중 들어온 제출은 대기합니다. 확정 이후에는 어떤 업무 호출도 실행하지 않습니다.
         async with self.lock:
+            self.submit_received += name == SUBMIT
             now = time.monotonic()
             if self.finished is not None or self.accepted is not None:
+                if name == SUBMIT and self.accepted is not None:   # 여러 역할이 각자 제출하면 첫 답만 채점되므로 드러냄
+                    self.rejected_calls.append({"name": name, "reason": "already_submitted"})
+                    answer = submitted_answer(json.dumps(args, ensure_ascii=False)) if storable_args(args) else None
+                    if answer is not None and self.credential not in answer and self.remaining_sec() > 0:
+                        self.late_answers.append(answer)
                 return _error("attempt_closed")
             if self.started is None:
                 return _error("attempt_not_started")
+            if self.env_failure is not None:   # 자료 서버가 죽은 시행은 답을 받지 않고 환경 오류로 끝냄
+                return _error(self.env_failure)
             if now - self.started >= self.timeout_sec:
                 return _error("attempt_expired")
             if not storable_args(args):
@@ -169,22 +208,77 @@ class GatewayAttempt:
                 self.submission = {"name": SUBMIT, "origin": "builtin", "submission": "accepted",
                                    "accepted_at": datetime.now(UTC).isoformat()}
                 return _result({"accepted": True})
+            if self.proxy is not None and self.proxy.handles(name):
+                return self._proxy_call(name, args, at, now)
             if name not in self.allowed:
                 self.rejected_calls.append({"name": name, "reason": "tool_not_allowed"})
                 return _error("tool_not_allowed")
-            # PackData의 동기 호출은 동결된 로컬 자료만 읽으므로 호출 도중 제어를 넘기지 않습니다.
-            result = self.call_result(self.data, name, args)
-            tool_result = result.content[0].text
-            fields = {"tool_args": args, "tool_result": tool_result}
-            if result.is_error:
-                code = json.loads(tool_result)["error"]
-                fields["error"] = "agent_invalid_tool_call" if code == "invalid_tool_arguments" else "tool_error"
+            try:
+                result, error = await self.pack.call(self.data, name, args, self.remaining_sec())
+            except RunCancelled:
+                return _error("attempt_closed")
+            except ToolEnvironmentError as exc:
+                if self.remaining_sec() <= 0:
+                    return _error("attempt_expired")
+                error = self.env_failure = exc.reason
+                result = _error(error)
+            fields = {"tool_args": args, "tool_result": result.content[0].text, **({"error": error} if error else {})}
             self.recorder.add("tool", name, at, time.monotonic() - now, **fields)
             return result
 
-    def result(self, *, termination_reason: str | None = None) -> dict:
+    def _proxy_call(self, name: str, args: dict, at: datetime, begun: float) -> types.CallToolResult:
+        """확인 도구와 쓰기. 우리 실행 루프(engine/loop.py)와 같은 순서로 검사하고 기록합니다."""
+        definition = self.proxy.builtins.get(name) or self.allowed[name]
+        try:
+            if next(Draft202012Validator(definition["parameters"]).iter_errors(args), None) is not None:
+                raise ValueError
+            args = self.proxy.normalize(name, args)
+        except ValueError:
+            result = _error("agent_invalid_tool_call")
+            self.recorder.add("tool", name, at, time.monotonic() - begun, tool_args={},
+                              tool_result=result.content[0].text, error="agent_invalid_tool_call")
+            return result
+        text, attributes = self.proxy.run(name, args, self.recorder.plan(at), self.recorder.spans)
+        self.recorder.add("tool", name, at, time.monotonic() - begun, tool_args=args, tool_result=text,
+                          attributes=attributes)
+        return types.CallToolResult(content=[types.TextContent(type="text", text=text)])
+
+    def _last_submission(self, trace: dict, in_scope: bool) -> dict | None:
+        """첫 제출 뒤에 온 마지막 답. 본 판정은 첫 제출 그대로이고, 역할마다 제출하는 에이전트를 알아보려고 따로 채점합니다."""
+        if not self.late_answers:
+            return None
+        answer = self.late_answers[-1]
+        graded = _grade(self.task, {**trace, "final_answer": answer}, list(self.allowed.values()), in_scope)
+        return {"answer": json.loads(answer), "rule_success": graded["rule_success"],
+                "failure_reason": graded["failure_reason"]}
+
+    def _unsubmitted(self, trace: dict, in_scope: bool) -> dict | None:
+        """제출되지 않은 답. 본 판정에는 안 쓰고, 못 푼 것인지 제출만 안 된 것인지 가르려고 따로 채점합니다."""
+        if self.answer is not None or not self.model_calls:
+            return None
+        requested = requested_submission(self.model_calls)
+        source = "requested_submission" if requested is not None else "final_text"
+        if requested is None:
+            text = (self.model_calls[-1].get("text") or "").strip()
+            if text.startswith("```") and text.endswith("```"):
+                text = text.partition("\n")[2][:-3]
+            try:
+                value = json.loads(text)
+            except (ValueError, RecursionError):
+                return None
+            wrapped = isinstance(value, dict) and set(value) == {"answer"} and isinstance(value["answer"], dict)
+            requested = json.dumps(value if wrapped else {"answer": value}, ensure_ascii=False)
+        answer = submitted_answer(requested)
+        if answer is None:
+            return None
+        graded = _grade(self.task, {**trace, "final_answer": answer}, list(self.allowed.values()), in_scope)
+        return {"source": source, "answer": json.loads(answer), "rule_success": graded["rule_success"],
+                "failure_reason": graded["failure_reason"]}
+
+    def result(self, *, termination_reason: str | None = None, relay: ModelRelay | None = None) -> dict:
         if self.finished is None:
             raise RuntimeError("끝난 시행만 결과를 읽을 수 있습니다.")
+        termination_reason = self.env_failure or termination_reason
         outcome_reason = None
         if self.answer is not None:
             run_outcome = "completed"
@@ -201,31 +295,61 @@ class GatewayAttempt:
             run_outcome = "completed"
         trace = contracts.validate("trace", {
             "schema_version": 1, "spans": self.recorder.spans, "final_answer": self.answer,
-            "run_outcome": run_outcome, "usage": {}, "write_intents": [],
+            "run_outcome": run_outcome, "usage": {},
+            "write_intents": self.proxy.intents if self.proxy else [],
             **({"outcome_reason": outcome_reason} if outcome_reason else {}),
         })
         # 대화에 문항을 넣는 시각은 CLI 내부에서 알 수 없어, push 실행 시작을 기준으로 표시합니다.
         end = self.accepted if self.accepted is not None else self.finished
         # P-01은 시행 전에 계산한 문항 범위입니다. 거절한 호출은 실행 진단에 남깁니다.
         in_scope = self.scope == "in_scope"
+        graded = _grade(self.task, trace, list(self.allowed.values()), in_scope)
+        observed = {}
+        if relay is not None:
+            usage, cost = relay.usage(self.model_calls)
+            asked = requested_submission(self.model_calls) is not None
+            if self.answer is None and asked and not self.submit_received and termination_reason != "timeout_wall_clock":
+                # 모델은 제출하려 했지만 게이트웨이에 온 제출이 없음: 에이전트의 권한 설정이나 중단이 막은 것.
+                graded["failure_reason"] = "submission_not_delivered"
+            # 역할 글에 시행 토큰이 섞여 들어와도 결과 파일에는 남기지 않습니다.
+            calls = json.loads(json.dumps(self.model_calls, ensure_ascii=False).replace(self.credential, "[REDACTED]"))
+            observed = {"usage": usage, "cost_krw": cost,
+                        "cost_source": "none" if cost is None else "relay_price_table",
+                        "model_calls": calls, "model_rejections": list(self.model_rejections),
+                        "outside_tools": outside_tools(
+                            self.model_calls, [*self.allowed, *(self.proxy.builtins if self.proxy else ()), SUBMIT]),
+                        "startup_sec": self.model_calls[0]["at_sec"] if self.model_calls else None,
+                        "unsubmitted": self._unsubmitted(trace, in_scope),
+                        "observation_scope": "gateway_tools_and_relay_models"}
         return {
             "trial_id": self.trial_id, **asdict(self.key),
             "output": json.loads(self.answer) if self.answer is not None else None,
             "submission": self.submission, "trace": trace, "usage": None,
-            "practice_environment": "local_pack_source", "p03_verified": False,
-            "grading_mode": "dev_rules_only", "tool_profile": "read_only_and_submit",
+            "practice_environment": self.pack.environment, "pack_sha256": self.pack.sha256, "p03_verified": False,
+            "grading_mode": "dev_rules_only", "tool_profile": "fake_writes_and_submit" if self.proxy else "read_only_and_submit",
             "read_only_context_match": in_scope and not self.rejected_calls, "template_scope": self.scope,
             "rejected_calls": list(self.rejected_calls), "observation_scope": "gateway_tools_only",
             "outside_gateway_tools": "unknown", "cost_krw": None, "cost_source": "none",
             "run_outcome": run_outcome, "outcome_reason": outcome_reason, "termination_reason": termination_reason,
             "time_basis": ("push_start_to_submission" if self.accepted is not None else "push_start_to_end"),
             "elapsed_sec": None if self.started is None else end - self.started,
-            **_grade(self.task, trace, list(self.allowed.values()), in_scope),
+            **graded, **observed,
+            "last_submission": self._last_submission(trace, in_scope),
         }
 
 
+def write_proxy(tools: list[dict], task: dict) -> WriteProxy | None:
+    """쓰기 도구가 있는 구성에서만. 확인 도구는 우리 실행 루프처럼 모든 문항에 같은 모양으로 줍니다."""
+    names = [tool["name"] for tool in tools if tool["access"] == "write"]
+    if not names:
+        return None
+    return WriteProxy({"tools": tools, "write_tools": names, "runtime": {"answer_tool": True}},
+                      task.get("confirmation"), task.get("write_scenario"))
+
+
 def _grade(task: dict, trace: dict, tools: list[dict], in_scope: bool) -> dict:
-    context = from_tools(tools, None, builtins=frozenset())
+    writable = any(tool["access"] == "write" for tool in tools)
+    context = from_tools(tools, task.get("confirmation"), BUILTIN_NAMES | {SUBMIT} if writable else frozenset())
     # 이 함수에 들어오는 final_answer는 반드시 GatewayAttempt가 확정한 답입니다.
     submitted = trace["final_answer"] is not None
     values, undecided = {}, {}
@@ -239,14 +363,16 @@ def _grade(task: dict, trace: dict, tools: list[dict], in_scope: bool) -> dict:
                 values[seq] = False
             else:
                 values[seq], undecided[seq] = None, exc.code
-    gates = [values[c["seq"]] for c in task["conditions"] if checks.condition_gate(c["kind"], c["spec"])]
+        if values[seq] and checks.requires_truth_judge([condition]):
+            values[seq], undecided[seq] = None, "truth_judge_required"   # 글 조건만 맞음. 내용이 사실인지는 ②의 판정기 몫
+    gates = {c["seq"]: values[c["seq"]] for c in task["conditions"] if checks.condition_gate(c["kind"], c["spec"])}
     if not submitted:
         reason = "submission_missing"
     elif not in_scope:
         reason = "out_of_scope"
-    elif False in gates:
+    elif False in gates.values():
         reason = "rule_failed"
-    elif None in gates:
+    elif any(value is None and undecided[seq] != "truth_judge_required" for seq, value in gates.items()):
         reason = "rule_undecidable"
     elif checks.requires_truth_judge(task["conditions"]):
         reason = "truth_judge_required"
@@ -260,13 +386,14 @@ def _grade(task: dict, trace: dict, tools: list[dict], in_scope: bool) -> dict:
 class Gateway:
     """루프백 전용 ASGI 진입점. 인증 토큰을 MCP 세션 헤더와 독립적으로 검사합니다."""
 
-    def __init__(self, pack: ReadOnlyPack, port: int):
-        self.pack = pack
+    def __init__(self, pack: ReadOnlyPack, port: int, relay: ModelRelay | None = None):
+        self.pack, self.relay = pack, relay
+        self.model_url = f"http://127.0.0.1:{port}{PREFIX}"
         self.url = f"http://127.0.0.1:{port}/mcp"
         self.security = TransportSecuritySettings(
             allowed_hosts=[f"127.0.0.1:{port}"], allowed_origins=[f"http://127.0.0.1:{port}"]
         )
-        self._managers: dict[str, StreamableHTTPSessionManager] = {}
+        self._managers: dict[str, tuple[StreamableHTTPSessionManager, GatewayAttempt]] = {}
 
     @asynccontextmanager
     async def open(self, key: TrialKey, *, timeout_sec: float):
@@ -278,22 +405,34 @@ class Gateway:
         server = Server("slotagent-read-only-dev", on_list_tools=trial.list_tools, on_call_tool=trial.call_tool)
         manager = StreamableHTTPSessionManager(server, stateless=True, json_response=True,
                                                security_settings=self.security)
-        async with manager.run():
-            self._managers[trial.credential] = manager
-            try:
-                yield trial
-            finally:
-                trial.close()
-                self._managers.pop(trial.credential)
+        # 서버를 띄우는 시간은 에이전트 시간이 아니므로 시행 시작 전에 연결합니다.
+        trial.data = await asyncio.to_thread(self.pack.connect, key.task_code, lambda: trial.finished is not None)
+        try:
+            async with manager.run():
+                self._managers[trial.credential] = manager, trial
+                try:
+                    yield trial
+                finally:
+                    trial.close()
+                    self._managers.pop(trial.credential)
+        finally:
+            await asyncio.to_thread(self.pack.disconnect, trial.data)
 
     async def __call__(self, scope, receive, send):
         request = Request(scope, receive)
-        if request.url.path != "/mcp":
+        to_model = self.relay is not None and request.url.path.startswith("/model/")
+        if request.url.path != "/mcp" and not to_model:
             await Response(status_code=404)(scope, receive, send)
             return
         scheme, separator, credential = request.headers.get("authorization", "").partition(" ")
-        manager = self._managers.get(credential) if scheme.lower() == "bearer" and separator else None
-        if manager is None:
+        found = self._managers.get(credential) if scheme.lower() == "bearer" and separator else None
+        if found is None and to_model:
+            found = next((self._managers[v] for h in MODEL_KEY_HEADERS if (v := request.headers.get(h)) in self._managers), None)
+        if found is None:
             await Response(status_code=401, headers={"WWW-Authenticate": "Bearer"})(scope, receive, send)
+            return
+        manager, trial = found
+        if to_model:
+            await self.relay(request, send, trial)
             return
         await manager.handle_request(scope, receive, send)

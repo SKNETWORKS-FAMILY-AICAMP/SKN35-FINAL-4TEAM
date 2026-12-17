@@ -5,6 +5,7 @@ import psycopg
 import pytest
 from conftest import ROOT, load
 from fastapi.testclient import TestClient
+from intake_demo_support import demo_db as demo_db
 from test_eng_api_intake import locked_pack
 
 from slotagent.api.eng_app import create_app
@@ -23,8 +24,8 @@ def test_example_yaml_matches_json_contract():
 
 
 @pytest.fixture
-def intake_db(pg):
-    with psycopg.connect(pg, autocommit=True) as conn:
+def intake_db(demo_db):
+    with psycopg.connect(demo_db, autocommit=True) as conn:
         user_id = conn.execute(
             "INSERT INTO sa_users(email, name) VALUES ('file-integration@example.test', 'File test') RETURNING user_id"
         ).fetchone()[0]
