@@ -314,6 +314,23 @@ class StdioTools:
                 raise
             exc.add_note(f"stdio 정리 실패: {type(cleanup_error).__name__}")
 
+    def _launch(self):
+        if os.name == "nt":
+            self._job = _WindowsJob()
+        self.process = subprocess.Popen(
+            self.command,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            env=self.environment,
+            shell=False,
+            creationflags=(getattr(subprocess, "CREATE_NO_WINDOW", 0) | 0x4) if os.name == "nt" else 0,
+            start_new_session=os.name != "nt",
+        )
+        if self._job is not None:
+            self._job.assign(self.process)
+            self._job.resume(self.process)
+
     def start(self):
         if not self._lock.acquire(blocking=False):
             raise ValueError("한 stdio 세션의 동시 요청은 지원하지 않습니다.")
@@ -331,21 +348,7 @@ class StdioTools:
                 if any(len(os.environ[key]) < MIN_SECRET for key in self.env_names):
                     raise ToolEnvironmentError(detail=f"서버에 넘길 환경 변수 값이 {MIN_SECRET}자보다 짧음")
                 self.environment.update({key: os.environ[key] for key in self.env_names})
-                if os.name == "nt":
-                    self._job = _WindowsJob()
-                self.process = subprocess.Popen(
-                    self.command,
-                    stdin=subprocess.PIPE,
-                    stdout=subprocess.PIPE,
-                    stderr=subprocess.DEVNULL,
-                    env=self.environment,
-                    shell=False,
-                    creationflags=(getattr(subprocess, "CREATE_NO_WINDOW", 0) | 0x4) if os.name == "nt" else 0,
-                    start_new_session=os.name != "nt",
-                )
-                if self._job is not None:
-                    self._job.assign(self.process)
-                    self._job.resume(self.process)
+                self._launch()
                 result = self._rpc(
                     "initialize",
                     {
@@ -706,10 +709,12 @@ def _check_spec(check):
 
 
 class LocalStdioConfig:
-    """운영자가 신뢰한 로컬 명령만 등록합니다. 후보/모델에서 명령을 추정하지 않습니다.
+    """운영자가 신뢰한 로컬 명령이나 서버 주소만 등록합니다. 후보/모델에서 추정하지 않습니다.
 
     워커는 풀이 시작 검사 뒤 open을 호출하며, 각 attempt에 새 세션을 만듭니다.
     서버 값은 argv 목록, 또는 {"command": argv, "expect_manifest": {...}, "env": [...], "check": {...}} 입니다(뒤 세 칸 중 하나 이상).
+    이미 떠 있는 서버는 {"url": "https://...", "headers": {"Authorization": "Bearer ${환경변수이름}"}} 로 적습니다(headers 와
+    expect_manifest·check 는 선택). 키는 파일에 적지 않습니다. 서버 상태는 풀이마다 새로 시작하지 않습니다(eng_http_mcp).
     expect_manifest 는 Docker 없이 여는 러너도 시작 전 검사(P-03)로 서버 버전·데이터 해시를 맞춰 보게 합니다.
     env 는 서버에 넘길 환경 변수의 이름입니다(API 키 등). 값은 이 PC 의 환경 변수에서 읽습니다.
     check 는 풀이마다 모델을 부르기 전에 한 번 하는 조회 호출입니다: {"tool", "arguments", "expect"}.
@@ -719,9 +724,19 @@ class LocalStdioConfig:
     def __init__(self, commands, *, timeout_sec=None, startup_timeout_sec=None):
         if not isinstance(commands, dict) or not commands:
             raise ValueError("서버 이름별 신뢰한 argv 설정이 필요합니다.")
-        self.commands, self.manifests, self.env, self.checks = {}, {}, {}, {}
+        self.commands, self.manifests, self.env, self.checks, self.headers = {}, {}, {}, {}, {}
         for name, command in commands.items():
             manifest, env, check = None, (), None
+            if isinstance(command, dict) and "url" in command:
+                from slotagent.engine.eng_http_mcp import check_spec  # 순환 import 방지
+
+                if not set(command) <= {"url", "headers", "expect_manifest", "check"}:
+                    raise ValueError("주소로 접속하는 서버에는 url·headers·expect_manifest·check 만 적습니다.")
+                headers = command.get("headers", {})
+                check_spec(command["url"], headers)
+                self.headers[name] = dict(headers)
+                command = {"command": [command["url"]], "env": (),
+                           **{key: command[key] for key in ("expect_manifest", "check") if key in command}}
             if isinstance(command, dict):
                 extra = set(command) - {"command"}
                 if "command" not in command or not extra or not extra <= {"expect_manifest", "env", "check"}:
@@ -760,26 +775,30 @@ class LocalStdioConfig:
             if not tool["origin"].startswith("mcp:"):
                 raise NotImplementedError("로컬 stdio 연결은 MCP·자체 조회 도구만 지원합니다.")
             name = tool["origin"][4:]
-            if name not in self.commands or name not in declared or declared[name].get("transport", "stdio") != "stdio":
-                raise ValueError("후보 MCP 서버에 맞는 신뢰한 stdio 명령이 없습니다.")
+            transport = "http" if name in self.headers else "stdio"
+            if name not in self.commands or name not in declared or declared[name].get("transport", "stdio") != transport:
+                raise ValueError("후보 MCP 서버에 맞는 신뢰한 stdio 명령이나 주소가 없습니다.")
             grouped.setdefault(name, []).append(tool)
         if not grouped and not any(fixed_tools.is_fixed_read(t) for t in snapshot["tools"]):
             raise ValueError("연결할 조회 도구가 없습니다.")
         with ExitStack() as stack:
             routes = {}
             for name, tools in grouped.items():
-                client = stack.enter_context(
-                    StdioTools(
-                        bind_task_code(self.commands[name], execution),
-                        tools,
-                        timeout_sec=self.timeout_sec,
-                        startup_timeout_sec=self.startup_timeout_sec,
-                        cancel_signals=cancel_signals,
-                        expect_manifest=self.manifests[name],
-                        env=self.env[name],
-                        check=self.checks[name],
-                    )
-                )
+                options = {
+                    "timeout_sec": self.timeout_sec,
+                    "startup_timeout_sec": self.startup_timeout_sec,
+                    "cancel_signals": cancel_signals,
+                    "expect_manifest": self.manifests[name],
+                    "check": self.checks[name],
+                }
+                if name in self.headers:
+                    from slotagent.engine.eng_http_mcp import HttpTools  # 순환 import 방지
+
+                    client = HttpTools(self.commands[name][0], self.headers[name], tools, **options)
+                else:
+                    argv = bind_task_code(self.commands[name], execution)
+                    client = StdioTools(argv, tools, env=self.env[name], **options)
+                client = stack.enter_context(client)
                 routes.update((tool["name"], client) for tool in tools)
 
             def call_tool(name, arguments, timeout_sec):

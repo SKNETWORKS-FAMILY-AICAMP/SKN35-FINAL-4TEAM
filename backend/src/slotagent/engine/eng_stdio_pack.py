@@ -1,7 +1,7 @@
 """① 고객 문항 파일 하나로 여는 평가팩. 자료는 고객이 지정한 MCP 서버가 내고, 게이트웨이가 조회를 중계합니다.
 
 파일(JSON) 모양
-  servers  서버 이름별 실행 명령. 러너의 servers.json 과 같습니다(LocalStdioConfig).
+  servers  서버 이름별 실행 명령이나 주소({"url": ...}). 러너의 servers.json 과 같습니다(LocalStdioConfig).
   tools    읽기·쓰기를 사람이 확인한 도구 정의(계약 common.tool_def). origin 은 mcp:<서버 이름>.
   tasks    [{code, prompt, conditions: [{kind, spec}]}]. 조건은 평가팩과 같은 계약입니다.
            쓰기 문항은 confirmation(가짜 사용자 답)·write_scenario(가짜 쓰기 결과)를 더 적을 수 있습니다.
@@ -57,8 +57,6 @@ def _task(task, tools) -> dict:
 
 
 class StdioPack:
-    environment = "customer_stdio"
-
     def __init__(self, path: Path, *, timeout_sec: float = 30.0, startup_timeout_sec: float = 60.0):
         raw = path.read_bytes()
         self.sha256 = hashlib.sha256(raw).hexdigest()
@@ -79,6 +77,8 @@ class StdioPack:
         # 고객 문항에는 필요한 기능 이름표가 없어 범위 밖 판정(P-01)을 하지 않습니다.
         self.scopes = dict.fromkeys(self.tasks, "in_scope")
         self._config = LocalStdioConfig(data["servers"], timeout_sec=timeout_sec, startup_timeout_sec=startup_timeout_sec)
+        # 주소로 접속한 서버는 풀이마다 새로 시작하지 않아 자료가 그대로라는 보장이 없습니다. 결과에 남깁니다.
+        self.environment = "customer_http" if self._config.headers else "customer_stdio"
         self._validators = {tool["name"]: Draft202012Validator(tool["parameters"]) for tool in self.tools}
 
     def task(self, code: str) -> dict:
@@ -87,10 +87,10 @@ class StdioPack:
         return self.tasks[code]
 
     def connect(self, code: str, cancelled):
-        """시행마다 서버를 새로 띄웁니다. 도구 이름·인자가 확인한 것과 다르면 시작하지 않습니다."""
+        """시행마다 서버를 새로 띄우거나 새로 접속합니다. 도구 이름·인자가 확인한 것과 다르면 시작하지 않습니다."""
         servers = {tool["origin"][4:] for tool in self.tools if tool["access"] == "read"}
-        session = self._config.open({"mcp_servers": [{"name": name} for name in servers], "tools": self.tools},
-                                    cancel_signals=(cancelled,))
+        declared = [{"name": name, "transport": "http" if name in self._config.headers else "stdio"} for name in servers]
+        session = self._config.open({"mcp_servers": declared, "tools": self.tools}, cancel_signals=(cancelled,))
         return session, session.__enter__()
 
     def disconnect(self, data):
