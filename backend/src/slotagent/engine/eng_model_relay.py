@@ -1,0 +1,241 @@
+"""① 외부 에이전트와 모델 사이의 로컬 중계. 에이전트를 고치지 않고 모델 호출·토큰·비용·역할 사이 입력을 기록합니다.
+
+에이전트는 모델 주소만 SLOTAGENT_MODEL_URL 로 바꾸고, 키 자리에는 시행 토큰을 씁니다. 실제 키는 이 중계만 압니다.
+요청·응답은 고치지 않고 그대로 전달합니다. OpenAI Chat Completions·Responses, Anthropic Messages, Gemini generateContent 모양을 받습니다.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+import re
+import time
+from datetime import UTC, datetime
+from decimal import Decimal
+
+import httpx2
+from starlette.responses import JSONResponse
+
+from slotagent.common.llm import Price
+from slotagent.engine.write_proxy import SUBMIT
+
+PREFIX = "/model/v1"
+_PATHS = {PREFIX + path: path for path in ("/chat/completions", "/responses", "/messages")}
+_GEMINI = re.compile(r"/model/v1beta(/models/([\w.\-]+):(?:streamGenerateContent|generateContent))")
+MODEL_KEY_HEADERS = ("x-api-key", "x-goog-api-key")   # Anthropic·Gemini 클라이언트가 키를 보내는 곳
+_TEXT_BYTES = 16 * 1024
+
+
+def _clip(value) -> dict:
+    text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
+    raw = text.encode("utf-8", "replace")
+    return {"text": raw[:_TEXT_BYTES].decode("utf-8", "ignore"), "sha256": hashlib.sha256(raw).hexdigest(),
+            "truncated": len(raw) > _TEXT_BYTES}
+
+
+def _request(body: dict) -> dict:
+    """역할을 가를 지시문과, 마지막 모델 출력 뒤에 새로 들어온 입력(도구 응답·다른 역할의 보고)."""
+    items = body.get("messages", body.get("input", body.get("contents")))
+    items = items if isinstance(items, list) else [{"role": "user", "content": items}]
+    system = [i for i in items if isinstance(i, dict) and i.get("role") in {"system", "developer"}]
+    rest = [i for i in items if i not in system]
+    last = max((n for n, i in enumerate(rest) if isinstance(i, dict)
+                and (i.get("role") in {"assistant", "model"} or i.get("type") in {"function_call", "reasoning"})), default=-1)
+    return {"instructions": _clip([body.get("instructions") or body.get("system") or body.get("systemInstruction"), *(i.get("content") for i in system)]),
+            "new_input": _clip(rest[last + 1:]), "offered_tools": _offered(body.get("tools"))}
+
+
+def _offered(tools) -> list[str]:
+    names = []
+    for tool in tools if isinstance(tools, list) else []:
+        for item in tool.get("functionDeclarations") or [tool.get("function") or tool]:
+            names.append(item.get("name") or item.get("type") or "?")   # 업체 내장 도구는 이름 없이 종류만 옴
+    return names
+
+
+def _payload(raw: bytes, streamed: bool) -> dict:
+    """응답 하나로 모은 객체. 스트림이면 조각을 합칩니다."""
+    if not streamed:
+        return json.loads(raw)
+    content, calls, merged, blocks, usage = "", {}, {}, {}, {}
+    for line in raw.decode("utf-8", "replace").splitlines():
+        if not line.startswith("data:") or line[5:].strip() == "[DONE]":
+            continue
+        event = json.loads(line[5:])
+        if isinstance(event.get("response"), dict):   # Responses: 마지막 사건이 응답 전체를 가짐
+            merged = event["response"]
+            continue
+        if event.get("type") == "message_start":   # Anthropic: 내용은 조각으로, 사용량은 처음과 끝에 나눠 옴
+            merged = event["message"]
+            usage.update(merged.get("usage") or {})
+        elif event.get("type") == "content_block_start":
+            blocks[event["index"]] = {**event["content_block"], "json": ""}
+        elif event.get("type") == "content_block_delta":
+            block, delta = blocks[event["index"]], event["delta"]
+            block["text"] = block.get("text", "") + delta.get("text", "")
+            block["json"] += delta.get("partial_json", "")
+        elif event.get("type") == "message_delta":
+            usage.update({k: v for k, v in (event.get("usage") or {}).items() if v is not None})
+        elif "candidates" in event or "usageMetadata" in event:   # Gemini: 조각마다 같은 모양
+            parts = [p for c in event.get("candidates") or [] for p in (c.get("content") or {}).get("parts") or []]
+            merged = {**merged, **event, "candidates": [{"content": {"parts": [
+                *(merged["candidates"][0]["content"]["parts"] if merged else []), *parts]}}]}
+        if "choices" not in event:
+            continue
+        merged["model"] = event.get("model") or merged.get("model")
+        merged["usage"] = event.get("usage") or merged.get("usage")
+        for choice in event["choices"]:
+            delta = choice.get("delta") or {}
+            content += delta.get("content") or ""
+            for part in delta.get("tool_calls") or []:
+                call = calls.setdefault(part.get("index", 0), {"name": "", "arguments": ""})
+                for key in call:
+                    call[key] += (part.get("function") or {}).get(key) or ""
+    if blocks:
+        return {**merged, "usage": usage, "content": [
+            {**b, "input": json.loads(b["json"] or "{}")} if b["type"] == "tool_use" else b for b in blocks.values()]}
+    if content or calls:
+        merged["choices"] = [{"message": {"content": content, "tool_calls": [{"function": c} for c in calls.values()]}}]
+    return merged
+
+
+def _response(data: dict) -> dict:
+    usage = data.get("usage") or {}
+    if "candidates" in data:
+        parts = [p for c in data["candidates"] for p in (c.get("content") or {}).get("parts") or []]
+        usage = data["usageMetadata"]
+        # 사고 토큰은 candidatesTokenCount 밖에 있어 합계에서 입력을 뺍니다.
+        return {"model": data.get("modelVersion"),
+                "text": "".join(p.get("text", "") for p in parts if not p.get("thought")),
+                "tool_calls": [{"name": p["functionCall"]["name"],
+                                "arguments": json.dumps(p["functionCall"].get("args") or {}, ensure_ascii=False)}
+                               for p in parts if "functionCall" in p],
+                "in_tokens": usage["promptTokenCount"],
+                "out_tokens": usage["totalTokenCount"] - usage["promptTokenCount"]}
+    if "choices" in data:
+        message = data["choices"][0]["message"] if data["choices"] else {}
+        text, calls = message.get("content") or "", [c["function"] for c in message.get("tool_calls") or []]
+    elif data.get("type") == "message":
+        text = "".join(b.get("text", "") for b in data["content"] if b["type"] == "text")
+        calls = [{"name": b["name"], "arguments": json.dumps(b["input"], ensure_ascii=False)}
+                 for b in data["content"] if b["type"] == "tool_use"]
+        # 캐시로 읽고 쓴 입력도 엔진(common/llm.py)과 같이 입력에 더합니다.
+        usage = {**usage, "input_tokens": usage["input_tokens"] + sum(
+            usage.get(k) or 0 for k in ("cache_creation_input_tokens", "cache_read_input_tokens"))}
+    else:
+        output = data.get("output") or []
+        text = "".join(p.get("text", "") for i in output if i.get("type") == "message" for p in i.get("content") or [])
+        calls = [i for i in output if i.get("type") == "function_call"]
+    out = usage.get("completion_tokens", usage.get("output_tokens"))
+    if type(usage.get("total_tokens")) is int and type(usage.get("prompt_tokens")) is int and type(out) is int:
+        out = max(out, usage["total_tokens"] - usage["prompt_tokens"])   # Gemini 는 사고 토큰을 합계에만 넣음
+    return {"model": data.get("model"), "text": text,
+            "tool_calls": [{"name": c["name"], "arguments": c["arguments"]} for c in calls],
+            "in_tokens": usage.get("prompt_tokens", usage.get("input_tokens")),
+            "out_tokens": out}
+
+
+class ModelRelay:
+    def __init__(self, base_url: str, api_key: str, model: str, *, price: Price | None = None,
+                 max_calls: int = 60, transport=None):
+        self.base_url, self._api_key, self.model = base_url.rstrip("/"), api_key, model
+        self.price, self.max_calls, self._transport = price, max_calls, transport
+
+    def _refusal(self, trial, body, model) -> str | None:
+        if trial.remaining_sec() <= 0:
+            return "attempt_closed"
+        if not isinstance(body, dict) or model != self.model:
+            return "model_not_allowed"
+        return "max_model_calls" if len(trial.model_calls) >= self.max_calls else None
+
+    def _headers(self, request) -> dict:
+        headers = {"Content-Type": "application/json", "Accept-Encoding": "identity"}
+        if _GEMINI.fullmatch(request.url.path):
+            return {**headers, "x-goog-api-key": self._api_key}
+        if not request.url.path.endswith("/messages"):
+            return {**headers, "Authorization": f"Bearer {self._api_key}"}
+        return {**headers, "x-api-key": self._api_key,
+                **{k: request.headers[k] for k in ("anthropic-version", "anthropic-beta") if k in request.headers}}
+
+    async def __call__(self, request, send, trial):
+        gemini = _GEMINI.fullmatch(request.url.path)
+        path = gemini[1] if gemini else _PATHS.get(request.url.path)
+        raw = await request.body()
+        try:
+            body = json.loads(raw)
+        except ValueError:
+            body = None
+        refusal = "path_not_supported" if path is None or request.method != "POST" else self._refusal(
+            trial, body, gemini[2] if gemini else body.get("model") if isinstance(body, dict) else None)
+        if refusal:
+            trial.model_rejections.append(refusal)
+            # 429·5xx 는 에이전트가 다시 시도하므로 403 으로 끊습니다.
+            await JSONResponse({"error": {"message": refusal, "type": "slotagent_relay"}}, 403)(
+                request.scope, request.receive, send)
+            return
+        record = {"call": len(trial.model_calls) + 1, "started_at": datetime.now(UTC).isoformat(),
+                  "at_sec": trial.timeout_sec - trial.remaining_sec(), "status": None,
+                  **_request(body)}
+        trial.model_calls.append(record)
+        begun, chunks, streamed, finished, sent = time.monotonic(), [], False, False, False
+        try:
+            async with asyncio.timeout(trial.remaining_sec()), httpx2.AsyncClient(
+                transport=self._transport, timeout=None
+            ) as http, http.stream("POST", self.base_url + path, params=request.url.query, content=raw,
+                                 headers=self._headers(request)) as reply:
+                record["status"] = reply.status_code
+                kind = reply.headers.get("content-type", "application/json")
+                streamed = kind.startswith("text/event-stream")
+                await send({"type": "http.response.start", "status": reply.status_code,
+                            "headers": [(b"content-type", kind.encode("latin-1"))]})
+                sent = True
+                async for chunk in reply.aiter_raw():
+                    chunks.append(chunk)
+                    await send({"type": "http.response.body", "body": chunk, "more_body": True})
+            finished = True
+            await send({"type": "http.response.body", "body": b""})
+        except (TimeoutError, httpx2.HTTPError) as exc:
+            record["error"] = type(exc).__name__
+            if sent:
+                raise   # 이미 보낸 응답을 정상으로 끝내지 않음
+            await JSONResponse({"error": {"message": "upstream_unavailable", "type": "slotagent_relay"}}, 502)(
+                request.scope, request.receive, send)
+        finally:
+            record["duration_sec"], record["complete"] = time.monotonic() - begun, finished
+            if (record["status"] or 0) >= 400:
+                record["error_body"] = _clip(b"".join(chunks).decode("utf-8", "replace").replace(self._api_key, "[REDACTED]"))
+            if record["status"] == 200:
+                try:
+                    record.update(_response(_payload(b"".join(chunks), streamed)))
+                except (ValueError, KeyError, TypeError, AttributeError):
+                    record["error"] = record.get("error", "unreadable_response")
+
+    def usage(self, calls: list[dict]) -> tuple[dict, float | None]:
+        """(합계, 비용). 사용량을 모르는 호출이 하나라도 있으면 합계를 추정하지 않고 비워 둡니다."""
+        # 업체가 오류로 답한 호출만 사용량 없이 0 으로 봄. 응답 전에 끊긴 호출은 과금됐을 수 있어 모름.
+        billed = [c for c in calls if c["status"] is None or c["status"] < 400]
+        known = all(type(c.get(k)) is int for c in billed for k in ("in_tokens", "out_tokens"))
+        total = {k: sum(c[k] for c in billed) if known else None for k in ("in_tokens", "out_tokens")}
+        cost = None
+        if known and self.price is not None:
+            cost = float(sum((self.price.calculate(c["in_tokens"], c["out_tokens"]) for c in billed), Decimal(0)))
+        return {"model_calls": len(calls), **total}, cost
+
+
+def requested_submission(calls: list[dict]) -> str | None:
+    """모델이 마지막으로 부르려던 제출 도구의 인자. 클라이언트가 붙이는 서버 이름 앞말은 허용합니다."""
+    return next((c["arguments"] for call in reversed(calls) for c in reversed(call.get("tool_calls", []))
+                 if _same_tool(c["name"], SUBMIT)), None)
+
+
+def _same_tool(seen: str, ours: str) -> bool:
+    return seen == ours or seen.endswith(("_" + ours, "." + ours))
+
+
+def outside_tools(calls: list[dict], ours) -> dict:
+    """게이트웨이를 거치지 않는 에이전트 자체 도구. 무엇을 했는지 모르므로 이름이라도 드러냅니다."""
+    def outside(names):
+        return sorted({name for name in names if not any(_same_tool(name, own) for own in ours)})
+    return {"offered": outside(n for c in calls for n in c["offered_tools"]),
+            "called": outside(t["name"] for c in calls for t in c.get("tool_calls", []))}
