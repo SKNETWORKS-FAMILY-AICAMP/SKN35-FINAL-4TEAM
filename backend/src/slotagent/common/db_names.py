@@ -35,6 +35,8 @@ PK: dict[str, str] = {
     "experiments": "experiment_id",
     "experiment_candidates": "experiment_candidate_id",
     "jobs": "job_id",
+    "runner_assignments": "runner_assignment_id",
+    "runner_receipts": "runner_receipt_id",
     "trials": "trial_id",
     "spans": "span_id",
     "write_intents": "write_intent_id",
@@ -84,6 +86,7 @@ COLUMNS: dict[str, dict[str, str]] = {
         "domain_code": "domain_code",
         "runner_token_hash": "runner_token_hash",
         "runner_token_revoked_at": "runner_token_revoked_at",
+        "runner_public_key": "runner_public_key",
     },
     "agent_versions": {
         "agent_version_id": "agent_version_id",
@@ -470,6 +473,13 @@ COLUMNS: dict[str, dict[str, str]] = {
     },
 }
 COLUMNS["effective_trials"] = COLUMNS["trials"]
+COLUMNS["runner_assignments"] = {
+    key: key for key in ("runner_assignment_id", "trial_id", "attempt", "agent_id", "job_id",
+                         "lease_attempt", "lease_id", "price_setting_id")
+}
+COLUMNS["runner_receipts"] = {
+    key: key for key in ("runner_receipt_id", "runner_assignment_id", "payload_hash", "submission")
+}
 
 
 def table(name: str) -> str:

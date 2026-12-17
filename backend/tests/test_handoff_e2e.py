@@ -55,7 +55,7 @@ def test_0_naming(conn):
                               WHERE tc.constraint_type = 'PRIMARY KEY' AND tc.table_schema = 'public'""").fetchall())
     wrong = {t: c for t, c in pks.items() if c != db_names.PK[t[3:]]}   # PK = <테이블 단수>_id (domains 는 domain_code)
     assert not wrong, wrong
-    assert len(pks) == sum(1 for _, kind in rels if kind == "BASE TABLE") == 36  # 0007 sa_create_keys, 0009 sa_candidate_create_keys
+    assert len(pks) == sum(1 for _, kind in rels if kind == "BASE TABLE") == 38  # 0016 Runner assignments and receipts
     # FK 칸: 가리키는 PK 이름 그대로, 아니면 역할 이름 (같은 테이블을 두 번·역할 이름) — 그 목록은 db/README.md
     fks = conn.execute("""SELECT kcu.table_name, kcu.column_name, ccu.table_name, ccu.column_name
                             FROM information_schema.table_constraints tc
@@ -64,7 +64,8 @@ def test_0_naming(conn):
                            WHERE tc.constraint_type = 'FOREIGN KEY' AND tc.table_schema = 'public'""").fetchall()
     role_fk = {("sa_agents", "owner_id"), ("sa_experiments", "derived_from"), ("sa_experiments", "created_by"),
                ("sa_labels", "labeler_id"), ("sa_comparisons", "exp_candidate_id"), ("sa_comparisons", "baseline_id"),
-               ("sa_cost_ledger", "price_setting_id"), ("sa_env_checks", "checked_by"), ("sa_task_exposures", "seen_by")}
+               ("sa_cost_ledger", "price_setting_id"), ("sa_runner_assignments", "price_setting_id"),
+               ("sa_env_checks", "checked_by"), ("sa_task_exposures", "seen_by")}
     bad_fk = [f for f in fks if f[1] != f[3] and (f[0], f[1]) not in role_fk]
     assert fks and not bad_fk, bad_fk
     # 나머지 칸: 접두사 없이 db_names 표에 있는 이름 그대로, PK·FK 아닌 칸이 다른 테이블 PK 이름을 쓰지 않음
