@@ -46,7 +46,7 @@ export default function ApiDiagnosticsPage() {
       </Button>
       <header className="screen-title">
         <h1>외부 API 기본 진단 결과</h1>
-        <p className="muted">서버에 설정된 로컬 테스트 에이전트에 질문을 보내고 실제 응답 상태와 시간을 확인해요.</p>
+        <p className="muted">운영자가 서버에 지정한 에이전트에 질문을 보내고 실제 응답 상태와 시간을 확인해요.</p>
       </header>
 
       <form className="card mb-5" onSubmit={diagnose} aria-busy={loading}>
@@ -76,6 +76,7 @@ export default function ApiDiagnosticsPage() {
             </div>
             <p className="muted">응답만 본 진단이라 정답 여부와 실패 원인은 판단하지 않아요.</p>
             <dl className="friendly-facts mt-4">
+              <dt>연결 환경</dt><dd>{report.scope === "external_https" ? "외부 HTTPS" : "로컬 테스트"}</dd>
               <dt>요청한 질문</dt><dd>{report.summary.requested}건</dd>
               <dt>실제 호출</dt><dd>{report.summary.attempted}건</dd>
               <dt>정상 응답</dt><dd>{report.summary.succeeded}건</dd>
@@ -88,6 +89,9 @@ export default function ApiDiagnosticsPage() {
               <dd>{report.summary.mean_success_elapsed_ms === null ? "측정 불가" : `${report.summary.mean_success_elapsed_ms.toLocaleString("ko-KR")} ms`}</dd>
               <dt>통제 수준 (서버 보고 기준)</dt><dd>{report.control_level}</dd>
             </dl>
+            {report.summary.stopped_reason && report.summary.stopped_reason !== "authentication_failed" && (
+              <p className="banner mt-4">연결 또는 보안 검사에 실패해 남은 질문의 호출을 중단했어요.</p>
+            )}
             {report.summary.stopped_reason === "authentication_failed" && (
               <p className="banner mt-4">인증 실패로 남은 호출을 중단했어요. 인증 실패는 진단 오류율에서 제외해요.</p>
             )}

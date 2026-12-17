@@ -17,7 +17,7 @@ export type DiagnosticReport = {
   schema_version: 1;
   kind: "external_api_basic_diagnostic";
   generated_at: string;
-  scope: "local_demo";
+  scope: "local_demo" | "external_https";
   control_level: "C0" | "C1";
   version_source: "agent_reported_unverified";
   version_consistency: "consistent" | "changed" | "insufficient";
@@ -47,8 +47,9 @@ export async function runBasicDiagnostic(questions: string[]): Promise<Diagnosti
   });
   const result = await response.json().catch(() => null);
   if (response.status === 503) {
-    throw new Error("로컬 진단 대상이 설정되지 않았어요. 서버 설정을 확인해 주세요.");
+    throw new Error("진단 대상이 설정되지 않았거나 연결 설정이 올바르지 않아요. 서버 설정을 확인해 주세요.");
   }
+  if (response.status === 429) throw new Error("진단 호출 한도에 도달했어요. 잠시 후 다시 시도해 주세요.");
   if (!response.ok) throw new Error(`진단 요청 실패 (HTTP ${response.status})`);
   if (result?.kind !== "external_api_basic_diagnostic" || !result.summary || !Array.isArray(result.results)) {
     throw new Error("진단 리포트 형식이 올바르지 않아요.");
