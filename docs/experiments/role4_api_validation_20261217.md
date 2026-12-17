@@ -6,3 +6,5 @@
 - Step 1: collected 42 tests including new C0/C1 registration HTTP checks plus existing external probe, registration and intake regression. User execution pending. No paid calls required.
 
 - User run: 40 passed, 2 failed in 15.20s. Both C0/C1 registration, baseline persistence, and candidate rejection assertions reached; only the expected HTTP code was wrong (test expected 422; platform maps wrong_slot to 409). Corrected test expectation, no production change. Rerun pending.
+
+- User rerun after expectation correction: 2 passed in 13.35s. Against the unchanged code, all 42 cases are now verified across the original run (40 passed) and targeted rerun (2 passed). Not a single 42-pass run yet; external execution/grade integration is still unverified and not implemented in this branch.
