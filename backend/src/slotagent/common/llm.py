@@ -534,7 +534,8 @@ class ProviderModel:
                        "reasoning": {"effort": reasoning_effort}, "store": False,
                        "include": ["reasoning.encrypted_content"],
                        **({"max_output_tokens": max_tokens} if max_tokens is not None else {}),
-                       **({"tools": [{"type": "function", **t["function"]} for t in request["tools"]]}
+                       # strict 를 빼면 Responses 는 엄격 모드로 바꾸려 해 모델이 선택 인자까지 ""·"dummy" 로 채웁니다(12/17 실측).
+                       **({"tools": [{"type": "function", "strict": False, **t["function"]} for t in request["tools"]]}
                           if "tools" in request else {})}
         if require_tool:
             # 풀이 호출에서만 켭니다(runtime.require_tool_call). 하나 이상 호출을 강제할 뿐 '정확히 하나'는 아님 — 섞이면 엔진 B안.

@@ -1,0 +1,7 @@
+*
+!frontend
+!contracts/examples
+**/.env*
+**/node_modules
+**/.next
+**/.ua
