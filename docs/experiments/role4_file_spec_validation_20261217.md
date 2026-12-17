@@ -56,3 +56,18 @@ Preflight: pack=v0.3-grader020-review5; experiment=1; task=DEPLOY_LATEST_SUCCESS
 - 공개 dev 문항 하나, A/B 각 1회로 실제 LLM과 고정 연습용 MCP를 연결해 실행 기록, 채점, 통계, 리포트의 정합성을 확인한다. held 문항은 사용하지 않는다.
 - 실제 호출 비용과 모델/팩/서버 버전을 기록한다. 작은 표본에서 나온 통계 판정은 기능 검증용이며 성능 우월성의 근거로 해석하지 않는다.
 - 최신 통합 검증이 끝나기 전에는 임시 브랜치를 `galaxy`나 원격 `dev`로 병합하지 않는다.
+
+## Live file-spec smoke (user PowerShell log, 2026-12-17)
+
+- Initial run failed before any model call: the archived image ID was not installed locally (`env_mcp_server_down` during `docker image inspect`).
+- Rebuilt from `packs/it_ops/v0.3-grader020-review5/practice/Dockerfile`, tag `slotagent-it-ops-v03:role4-live`, local image ID `sha256:7b9464c9e83bc63d9eeccf40218f3b14e5660315525850092bb6ec8a1c296fe3`.
+- Pack `v0.3-grader020-review5`, MCP manifest 0.3.3, task `DEPLOY_LATEST_SUCCESS-001` (public dev), experiment 1, A/B one trial each, configured budget 1000 KRW.
+
+```text
+Trial ID/status/outcome/cost/model spans/tool spans:
+[(1, 'finished', 'completed', Decimal('10.922883225'), 2, 1),
+ (2, 'finished', 'completed', Decimal('10.491491325'), 2, 1)]
+Final report=1; total trials=2
+```
+
+Both trials completed, with two LLM spans and one successful read-tool span each. Recorded total cost: 21.414374550 KRW. The final unified report assertion was reached. The user-provided excerpt ends at the final report print, before pytest's final summary; confirm the pytest exit/teardown before closing the branch. This is a one-task real-model integration smoke, not proof of scoring accuracy, statistical significance, or compatibility with arbitrary specifications. No held task was used.
