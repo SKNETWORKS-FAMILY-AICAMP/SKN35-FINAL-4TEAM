@@ -46,5 +46,34 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock  # 연습 서버 옆 컨테이너용. 호스트 Docker 전체 권한이라 공용 서버에서는 주의
       - ${SLOTAGENT_WORK_DIR:-../final_test/slotagent_work}:/work
+  # API·화면 (profile 이라 기본 up 에는 안 뜸): docker compose up -d --build web  (api 도 같이 뜨고 로컬 postgres·redis 는 안 뜸)
+  # 로그인이 없어 화면은 127.0.0.1 에만 엽니다. 서버에서는 SSH 터널로 접속하고, 로그인 전에는 0.0.0.0 으로 바꾸지 않음
+  api:
+    profiles: ["web"]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    image: slotagent-api:local
+    command: ["uvicorn", "--factory", "slotagent.api.eng_app:create_app", "--host", "0.0.0.0", "--port", "8000"]
+    env_file: .env  # worker 와 같음. DATABASE_URL 의 127.0.0.1 은 컨테이너 자신이라 공용 DB 주소여야 함
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/openapi.json')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+  web:
+    profiles: ["web"]
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    image: slotagent-web:local
+    ports:
+      - "127.0.0.1:3000:3000"
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
 volumes:
   postgres_data:

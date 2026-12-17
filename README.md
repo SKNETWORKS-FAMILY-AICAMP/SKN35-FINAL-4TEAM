@@ -211,6 +211,20 @@ uv run python -m slotagent.workers.eng_serve --stdio servers.json               
 
 웹 챗봇 파일럿은 API 프로세스에 `SLOTAGENT_USER_ID`, `SLOTAGENT_CHAT_MODEL`, 해당 모델 제공자의 API 키를 설정한 뒤 `/live`에서 에이전트·후보를 등록하고 평가팩 버전을 입력해 사용할 수 있습니다. `SLOTAGENT_CHAT_PROVIDER`의 기본값은 `openai`입니다. API 포트를 바꾸면 `SLOTAGENT_CHAT_API_URL`에도 해당 로컬 API 주소를 설정하세요. 챗봇에서 계획을 승인하면 초안을 저장하고, 실행 화면 링크를 열면 시험을 시작합니다.
 
+### Docker로 API · 화면 띄우기 (서버용)
+
+루트 `.env` 의 `DATABASE_URL` 을 컨테이너에서 닿는 공용 DB 주소로 두고 실행합니다 (`127.0.0.1` 은 컨테이너 자신이라 안 됨). 에이전트 등록과 챗봇에는 `SLOTAGENT_USER_ID` 도 필요합니다. 워커는 따로 띄웁니다.
+
+```bash
+docker compose up -d --build web     # api 도 같이 뜸. 멈추기: docker compose stop web api
+```
+
+로그인이 없어 화면은 그 서버의 `127.0.0.1:3000` 에만 열립니다. 다른 컴퓨터에서는 SSH 터널을 연 뒤 <http://127.0.0.1:3000> 으로 들어갑니다.
+
+```bash
+ssh -N -L 3000:127.0.0.1:3000 <사용자>@<서버 주소>
+```
+
 ### 로컬 개발 DB
 
 저장소 루트에서 실행합니다. 새 볼륨을 처음 만들 때 마이그레이션이 자동 적용됩니다.
