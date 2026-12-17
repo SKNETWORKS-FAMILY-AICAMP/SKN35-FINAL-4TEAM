@@ -62,6 +62,33 @@ def assert_closed(client):
     assert client._io is None or not client._io.is_alive()
 
 
+def test_failure_detail_is_logged(definitions, caplog):
+    """사유는 모두 env_mcp_server_down 이지만 로그로 원인을 구분하고, 서버가 낸 글은 남기지 않습니다."""
+    crash = "import sys; sys.stderr.write('eng-secret'); sys.exit(7)"
+    cases = [
+        (StdioTools(["eng-executable-does-not-exist"], definitions), "시작하지 못함"),
+        (StdioTools([sys.executable, "-c", crash], definitions, startup_timeout_sec=20), "종료 코드 7"),
+        (session(definitions, "init_timeout", timeout_sec=0.4), "제한 시간 안에 initialize"),
+        (session(definitions, inventory=[{"name": "x", "inputSchema": {}}], startup_timeout_sec=20), "서버에 없거나"),
+    ]
+    for client, expected in cases:
+        caplog.clear()
+        with pytest.raises(ToolEnvironmentError, match="^env_mcp_server_down$"):
+            client.start()
+        assert expected in caplog.text and "eng-secret" not in caplog.text
+        assert_closed(client)
+
+
+def test_local_startup_default():
+    def limits(**kwargs):
+        config = stdio.LocalStdioConfig({"github": ["server"]}, **kwargs)
+        return config.timeout_sec, config.startup_timeout_sec
+
+    assert limits() == (5, 60)
+    assert limits(timeout_sec=3) == (3, 3)
+    assert limits(timeout_sec=3, startup_timeout_sec=7) == (3, 7)
+
+
 def test_start_failure(definitions):
     client = StdioTools(["eng-executable-does-not-exist"], definitions)
     with pytest.raises(ToolEnvironmentError):
@@ -157,6 +184,7 @@ def test_text_content_and_stderr(definitions, monkeypatch):
     monkeypatch.setenv("OPENAI_API_KEY", "eng-test-sentinel")
     with session(definitions, "stderr") as client:
         assert "OPENAI_API_KEY" not in client.environment
+        assert client.environment["PATH"] == os.environ["PATH"]
         assert json.loads(client("list_issues", ARGS, 2)) == [{"number": 145}, {"number": 148}]
     assert_closed(client)
 
@@ -610,6 +638,34 @@ def test_manifest_null_expectation_needs_field(definitions):
 def test_manifest_expectation_checked(definitions, bad):
     with pytest.raises(ValueError):
         session(definitions, expect_manifest=bad)
+
+
+def open_local(definitions, server):
+    tools = [{"name": t["name"], "inputSchema": t["parameters"]} for t in definitions]
+    argv = [sys.executable, "-u", str(Path(__file__).with_name("eng_stdio_server.py")),
+            json.dumps({"tools": tools, "manifest": server})]
+    setting = stdio.LocalStdioConfig({"github": {"command": argv, "expect_manifest": MANIFEST}})
+    return setting.open({"mcp_servers": [{"name": "github"}], "tools": definitions})
+
+
+def test_local_config_checks_manifest(definitions):
+    # Docker 없이 여는 러너도 버전·데이터 해시가 다르면 시작하지 않습니다 (P-03).
+    with open_local(definitions, MANIFEST) as call:
+        assert callable(call)
+    with pytest.raises(ToolEnvironmentError), open_local(definitions, {**MANIFEST, "version": "0.1.0"}):
+        pass
+
+
+@pytest.mark.parametrize("server", [
+    {"command": ["s"]},
+    {"command": ["s"], "expect_manifest": {}},
+    {"command": ["s"], "expect_manifest": None},
+    {"command": [], "expect_manifest": MANIFEST},
+    {"command": ["s"], "expect_manifest": MANIFEST, "expect_manifests": {}},
+])
+def test_local_config_refuses_bad_server(server):
+    with pytest.raises(ValueError):
+        stdio.LocalStdioConfig({"github": server})
 
 
 def test_task_code_bound_from_db(experiment, engine_db, definitions):

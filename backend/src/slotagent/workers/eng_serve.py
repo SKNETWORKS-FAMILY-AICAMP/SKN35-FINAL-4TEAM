@@ -4,10 +4,13 @@
   $env:PYTHONPATH = "src"; uv run python -m slotagent.workers.eng_serve --stdio servers.json [--worker-id w1] [--drain]
 
 servers.json — 운영자가 신뢰한 MCP 서버 설정 (후보·모델에서 추정하지 않음):
-  {"kind": "local", "servers": {"github": ["python", "-u", "server.py"]}, "timeout_sec": 20}
+  {"kind": "local", "servers": {"github": ["python", "-u", "server.py"]}, "timeout_sec": 20, "startup_timeout_sec": 60}
+  {"kind": "local", "servers": {"github": {"command": ["python", "-u", "server.py"], "expect_manifest": {...}}}}
   {"kind": "docker", "scope": "demo", "servers": {"github": {"image": "...@sha256:...",
      "arguments": [], "mounts": [{"source": "D:/data", "target": "/data"}],
      "expect_manifest": {"version": "0.1.1", "data_version": "...", "snapshot_hashes": {...}}}}}
+  startup_timeout_sec(기동 제한)를 안 적으면 timeout_sec 와 같습니다. local 은 둘 다 안 적으면 60초입니다.
+  외부 MCP 는 기동이 20초를 넘기도 하니 timeout_sec 를 적을 때 같이 적으세요.
   expect_manifest(P-03 시작 전 검사)는 ② 연습 서버 매니페스트와 맞춰 보고, 안 맞으면 풀이를 시작하지 않습니다.
   서버 인자(local argv·docker arguments)의 "{task_code}" 는 풀이마다 DB 문항 코드(sa_tasks.code)로 바뀝니다.
   예: ② 파일럿 서버 "arguments": ["--task-code", "{task_code}"]. 모델·후보가 고르는 값이 아닙니다.

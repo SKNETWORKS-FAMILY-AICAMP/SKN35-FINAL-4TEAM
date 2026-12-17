@@ -41,9 +41,10 @@ class RunCancelled(RuntimeError):
 
 
 class ToolEnvironmentError(RuntimeError):
-    def __init__(self, reason: str = "env_mcp_server_down"):
+    def __init__(self, reason: str = "env_mcp_server_down", detail: str | None = None):
         super().__init__(reason)
         self.reason = reason
+        self.detail = detail  # 운영자 로그용 원인. 계약의 실패 사유·trace 에는 넣지 않습니다.
 
 
 @dataclass
