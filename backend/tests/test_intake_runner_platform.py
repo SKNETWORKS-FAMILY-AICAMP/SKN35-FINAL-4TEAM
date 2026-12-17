@@ -116,6 +116,15 @@ def test_runner_platform_lease_reassignment_submit_and_report(demo_db, monkeypat
     report = client.get(f"/api/reports/{report_id}")
     assert report.status_code == 200, report.text
     assert report.json()["experiment_id"] == experiment_id
+    content = report.json()["content"]
+    counts = {}
+    for row in content["detail"]["by_template"]:
+        counts[row["label"]] = counts.get(row["label"], 0) + row["n"]
+    assert counts
+    for label, count in counts.items():
+        assert f"실행 기록 출처 (채점 완료 시행): {label} · 러너 기록 {count}건" in content["premises"]
+    assert not any("플랫폼 기록" in note for note in content["premises"])
+    assert any("측정 정확성을 보증하지 않습니다" in note for note in content["premises"])
     with connect() as conn:
         assert revoke(conn, agent_id)
     assert client.post("/runner/v1/lease", headers=auth).status_code == 401

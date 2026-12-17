@@ -34,3 +34,15 @@ async def slow(request: TrialRequest):
 @app.post("/v1/agent/invalid-response")
 async def invalid_response(request: TrialRequest):
     return {"trial_id": request.trial_id, "output": request.input}
+
+
+@app.post("/v1/agent/echo-key/{location}")
+async def echo_key(request: TrialRequest, location: str):
+    output = {
+        "text": f"Bearer {TEST_KEY}",
+        "nested-value": {"items": [{"value": TEST_KEY}]},
+        "nested-key": {"items": [{TEST_KEY: "value"}]},
+        "version": "ordinary answer",
+    }[location]
+    version = f"version-{TEST_KEY}" if location == "version" else "local-test-v1"
+    return TrialResponse(trial_id=request.trial_id, output=output, agent_version=version)
