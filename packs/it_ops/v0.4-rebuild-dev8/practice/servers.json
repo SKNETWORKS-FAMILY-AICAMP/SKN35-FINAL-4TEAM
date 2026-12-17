@@ -1,6 +1,6 @@
 {
   "server_id": "it-ops-fair-dev",
-  "version": "0.4.0-dev8-review1216",
+  "version": "0.4.0-dev8-review58-1216",
   "tools": [
     {
       "name": "get_policy",
@@ -234,14 +234,10 @@
       ],
       "service": "slotagent",
       "origin": "mcp:it-ops-v02",
-      "description": "요청 case_id의 주 원본A를 조회합니다. case_id 생략 시 현재 요청의 자료를 조회합니다. 지정할 경우 정확한 요청ID를 사용합니다.",
+      "description": "현재 업무 범위의 주 원본A를 조회합니다. case_id 생략 시 현재 요청의 자료를 조회합니다. 지정할 경우 정확한 요청ID를 사용합니다.",
       "parameters": {
         "type": "object",
-        "properties": {
-          "case_id": {
-            "type": "string"
-          }
-        },
+        "properties": {},
         "required": [],
         "additionalProperties": false
       }
@@ -254,14 +250,10 @@
       ],
       "service": "slotagent",
       "origin": "mcp:it-ops-v02",
-      "description": "요청 case_id의 주 원본B를 조회합니다. case_id 생략 시 현재 요청의 자료를 조회합니다. 지정할 경우 정확한 요청ID를 사용합니다.",
+      "description": "현재 업무 범위의 주 원본B를 조회합니다. case_id 생략 시 현재 요청의 자료를 조회합니다. 지정할 경우 정확한 요청ID를 사용합니다.",
       "parameters": {
         "type": "object",
-        "properties": {
-          "case_id": {
-            "type": "string"
-          }
-        },
+        "properties": {},
         "required": [],
         "additionalProperties": false
       }
@@ -274,14 +266,10 @@
       ],
       "service": "slotagent",
       "origin": "mcp:it-ops-v02",
-      "description": "요청 case_id의 주 원본A와 B 전체를 조회합니다. case_id 생략 시 현재 요청의 자료를 조회합니다. 지정할 경우 정확한 요청ID를 사용합니다.",
+      "description": "현재 업무 범위의 주 원본A와 B 전체를 조회합니다. case_id 생략 시 현재 요청의 자료를 조회합니다. 지정할 경우 정확한 요청ID를 사용합니다.",
       "parameters": {
         "type": "object",
-        "properties": {
-          "case_id": {
-            "type": "string"
-          }
-        },
+        "properties": {},
         "required": [],
         "additionalProperties": false
       }
@@ -322,9 +310,6 @@
           "database": {
             "type": "string",
             "minLength": 1
-          },
-          "case_id": {
-            "type": "string"
           }
         },
         "required": []
@@ -342,11 +327,7 @@
       "parameters": {
         "type": "object",
         "additionalProperties": false,
-        "properties": {
-          "case_id": {
-            "type": "string"
-          }
-        },
+        "properties": {},
         "required": []
       }
     },
@@ -366,9 +347,6 @@
           "job_id": {
             "type": "string",
             "minLength": 1
-          },
-          "case_id": {
-            "type": "string"
           }
         },
         "required": []
@@ -398,9 +376,6 @@
           "cursor": {
             "type": "string",
             "minLength": 1
-          },
-          "case_id": {
-            "type": "string"
           }
         },
         "required": []
@@ -426,9 +401,6 @@
           "thread_ts": {
             "type": "string",
             "minLength": 1
-          },
-          "case_id": {
-            "type": "string"
           }
         },
         "required": []
@@ -446,11 +418,7 @@
       "parameters": {
         "type": "object",
         "additionalProperties": false,
-        "properties": {
-          "case_id": {
-            "type": "string"
-          }
-        },
+        "properties": {},
         "required": []
       }
     },
@@ -466,11 +434,7 @@
       "parameters": {
         "type": "object",
         "additionalProperties": false,
-        "properties": {
-          "case_id": {
-            "type": "string"
-          }
-        },
+        "properties": {},
         "required": []
       }
     },
@@ -528,9 +492,6 @@
           "ts": {
             "type": "string",
             "minLength": 1
-          },
-          "case_id": {
-            "type": "string"
           }
         },
         "required": []
@@ -616,11 +577,7 @@
       "parameters": {
         "type": "object",
         "additionalProperties": false,
-        "properties": {
-          "case_id": {
-            "type": "string"
-          }
-        },
+        "properties": {},
         "required": []
       }
     },
@@ -636,11 +593,7 @@
       "parameters": {
         "type": "object",
         "additionalProperties": false,
-        "properties": {
-          "case_id": {
-            "type": "string"
-          }
-        },
+        "properties": {},
         "required": []
       }
     },
@@ -656,11 +609,7 @@
       "parameters": {
         "type": "object",
         "additionalProperties": false,
-        "properties": {
-          "case_id": {
-            "type": "string"
-          }
-        },
+        "properties": {},
         "required": []
       }
     },
@@ -710,11 +659,7 @@
       "parameters": {
         "type": "object",
         "additionalProperties": false,
-        "properties": {
-          "case_id": {
-            "type": "string"
-          }
-        },
+        "properties": {},
         "required": []
       }
     },
@@ -730,11 +675,7 @@
       "parameters": {
         "type": "object",
         "additionalProperties": false,
-        "properties": {
-          "case_id": {
-            "type": "string"
-          }
-        },
+        "properties": {},
         "required": []
       }
     },
@@ -750,11 +691,7 @@
       "parameters": {
         "type": "object",
         "additionalProperties": false,
-        "properties": {
-          "case_id": {
-            "type": "string"
-          }
-        },
+        "properties": {},
         "required": []
       }
     },
@@ -774,9 +711,6 @@
           "digest": {
             "type": "string",
             "minLength": 1
-          },
-          "case_id": {
-            "type": "string"
           }
         },
         "required": []
@@ -794,11 +728,7 @@
       "parameters": {
         "type": "object",
         "additionalProperties": false,
-        "properties": {
-          "case_id": {
-            "type": "string"
-          }
-        },
+        "properties": {},
         "required": []
       }
     },
@@ -813,12 +743,9 @@
       "description": "현재 요청의 서비스·시간 기준·원본 위치·운영 식별자 등 업무 자료를 조회합니다. 내부 ID를 추측하지 말고 여기서 확인합니다.",
       "parameters": {
         "type": "object",
-        "properties": {
-          "case_id": {
-            "type": "string"
-          }
-        },
-        "additionalProperties": false
+        "properties": {},
+        "additionalProperties": false,
+        "required": []
       }
     }
   ],

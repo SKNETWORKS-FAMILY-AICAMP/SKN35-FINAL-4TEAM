@@ -78,7 +78,7 @@ then Stop Pod. Stopped volumes still incur storage fees. No deployment is author
                         .replace('Plan50/grounded42', f"Plan{val_counts['plan_steps']}/grounded{val_counts['grounded']}")
                         .replace('all142', f"all{source['counts']['validation']}").replace('updates228', f'updates{steps}'))
         instructions += '\nV5 adds null/partial-report/followup contrasts and independently recomputed calculations.\nValidation remains synthetic development; grounded and stage metrics must be inspected alongside result accuracy.\n'
-    (folder / 'RUN.txt').write_text(instructions, encoding='utf-8')
+    (folder / 'RUN.txt').write_text(instructions, encoding='utf-8', newline='\n')
     splits = ('train', 'validation', 'test')
     examples = {s: [{k: int(r[k]) if k in ('line', 'total_tokens', 'prompt_tokens', 'supervised_tokens') else r[k]
                     for k in ('line', 'example_id', 'question_kind', 'total_tokens', 'prompt_tokens', 'supervised_tokens')}
@@ -89,7 +89,7 @@ then Stop Pod. Stopped volumes still incur storage fees. No deployment is author
                 'source_manifest_sha256': digest(release / 'manifest.json'), 'independent_held': False,
                 'split_policy': source['split_policy'], 'real39_test_included': False,
                 'files_sha256': {name: digest(folder / name) for name in [*files, 'RUN.txt']}}
-    (folder / 'bundle_manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    (folder / 'bundle_manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     validate_bundle(folder, include_test=True, settings=SETTINGS)
     archive = DATA / f'runpod_train_{version}.zip'
     with zipfile.ZipFile(archive, 'x', zipfile.ZIP_DEFLATED) as z:
@@ -101,7 +101,7 @@ then Stop Pod. Stopped volumes still incur storage fees. No deployment is author
     report = {'zip': str(archive), 'bytes': archive.stat().st_size, 'sha256': digest(archive),
               'counts': manifest['counts'], 'selection_rule': SELECTION_RULE, 'gpu_started': False,
               'cpu_mask_check': checked['mask_checks'], 'lengths': checked['lengths']}
-    (DATA / f'runpod_train_{version}_local_check.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    (DATA / f'runpod_train_{version}_local_check.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     print(json.dumps({k: v for k, v in report.items() if k not in ('cpu_mask_check', 'lengths')}, ensure_ascii=False))
     return report
 

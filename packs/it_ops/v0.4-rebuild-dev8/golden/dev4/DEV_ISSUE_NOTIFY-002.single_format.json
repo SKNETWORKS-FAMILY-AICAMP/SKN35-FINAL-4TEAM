@@ -5,7 +5,7 @@
       "seq": 1,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:23.572710+00:00",
+      "started_at": "2026-12-16T08:06:07.442404+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -34,7 +34,7 @@
       "seq": 2,
       "kind": "tool",
       "name": "get_write_case",
-      "started_at": "2026-12-16T05:33:23.574727+00:00",
+      "started_at": "2026-12-16T08:06:07.442404+00:00",
       "duration_sec": 0,
       "tool_args": {
         "scenario_id": "deploy-followup-1216-02"
@@ -45,7 +45,7 @@
       "seq": 3,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:23.574727+00:00",
+      "started_at": "2026-12-16T08:06:07.442404+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -74,7 +74,7 @@
       "seq": 4,
       "kind": "tool",
       "name": "request_user_confirmation",
-      "started_at": "2026-12-16T05:33:23.574727+00:00",
+      "started_at": "2026-12-16T08:06:07.442404+00:00",
       "duration_sec": 0,
       "tool_args": {
         "action": {
@@ -101,7 +101,7 @@
       "seq": 5,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:23.574727+00:00",
+      "started_at": "2026-12-16T08:06:07.442404+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -130,8 +130,8 @@
       "seq": 6,
       "kind": "tool",
       "name": "create_issue",
-      "started_at": "2026-12-16T05:33:23.580878+00:00",
-      "duration_sec": 0.015000000013969839,
+      "started_at": "2026-12-16T08:06:07.442404+00:00",
+      "duration_sec": 0,
       "tool_args": {
         "repo": "acme/followup-service-2",
         "title": "배포 v7.2.0 후속 점검",
@@ -156,7 +156,7 @@
       "seq": 7,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:23.585327+00:00",
+      "started_at": "2026-12-16T08:06:07.442404+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -185,7 +185,7 @@
       "seq": 8,
       "kind": "tool",
       "name": "request_user_confirmation",
-      "started_at": "2026-12-16T05:33:23.587000+00:00",
+      "started_at": "2026-12-16T08:06:07.457096+00:00",
       "duration_sec": 0,
       "tool_args": {
         "action": {
@@ -205,7 +205,7 @@
       "seq": 9,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:23.587000+00:00",
+      "started_at": "2026-12-16T08:06:07.458312+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -234,7 +234,7 @@
       "seq": 10,
       "kind": "tool",
       "name": "post_message",
-      "started_at": "2026-12-16T05:33:23.593793+00:00",
+      "started_at": "2026-12-16T08:06:07.459140+00:00",
       "duration_sec": 0,
       "tool_args": {
         "channel": "ops-2",
@@ -253,7 +253,7 @@
       "seq": 11,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:23.596804+00:00",
+      "started_at": "2026-12-16T08:06:07.459140+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -315,7 +315,7 @@
     "out_tokens": 0,
     "cost_krw": 0.0,
     "llm_sec": 0,
-    "tool_sec": 0.015000000013969839,
+    "tool_sec": 0,
     "wait_sec": 0,
     "api_retries": 0
   }

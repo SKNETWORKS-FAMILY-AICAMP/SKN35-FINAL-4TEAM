@@ -31,8 +31,6 @@ class PackData(legacy.PackData):
                 raise legacy.RequestError("unknown_tool")
             Draft202012Validator(self.tools[name]["parameters"]).validate(arguments)
             args = copy.deepcopy(arguments)
-            if args.pop("case_id", self.material["case_id"]) != self.material["case_id"]:
-                raise legacy.RequestError("wrong_case_id")
             table_name = imported[name]
             if table_name == "business_context":
                 return {"context": copy.deepcopy(self.material["business_context"])}

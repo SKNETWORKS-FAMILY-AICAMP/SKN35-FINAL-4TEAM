@@ -1,0 +1,30 @@
+{
+  "checked_date": "2026-12-17",
+  "status": "blocked_deleted_pods_no_recovered_checkpoint",
+  "source_pod_id": "sqwfvf3n5uv728",
+  "training_pod_id": "eigo2vqlzhxuca",
+  "evidence": {
+    "source": "Authenticated RunPod console audit logs; timestamps as displayed",
+    "training_pod_stopped": "2026-12-14 11:04:22",
+    "training_pod_deleted": "2026-12-14 12:17:34",
+    "source_pod_deleted": "2026-12-14 12:17:39",
+    "pods_page": "Redirected to deployment page, including existing training Pod detail URL",
+    "network_storage_page": "Create-volume onboarding; no existing volumes listed",
+    "local_search": "No v5 result backup found in repository artifacts or top-level Downloads matching v5/backup/judge"
+  },
+  "last_recorded_progress": {
+    "source": "runpod_train_v5_attempt_20261214.json",
+    "status": "running_full_training_epoch2",
+    "smoke_steps_completed": 10,
+    "first_checkpoint": 94,
+    "first_validation_result_correct": 53,
+    "first_validation_result_count": 75,
+    "final_training_completion_verified": false
+  },
+  "comparison_verified": false,
+  "backup_verified": false,
+  "new_pod_deployed": false,
+  "stop_action_performed_this_check": false,
+  "stop_action_needed_for_known_pods": false,
+  "next_step": "Recover any separately saved v5 checkpoint/backup; if none exists, fresh training is required rather than checkpoint resume. Do not report final metrics from intermediate development validation."
+}

@@ -190,8 +190,8 @@ def run(dataset_dir, lock_path, output_dir, scratch_dir):
                    'Masks are verified for current non-packed single-assistant examples; recheck if packing/template/data changes.',
                    'The saved template preserves native rendering but supplies the assistant-mask markers the native template lacks.'],
     }
-    (output_dir / 'report.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    (output_dir / 'mask_samples.json').write_text(json.dumps(samples, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    (output_dir / 'report.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
+    (output_dir / 'mask_samples.json').write_text(json.dumps(samples, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     with (output_dir / 'token_lengths.csv').open('w', encoding='utf-8-sig', newline='') as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
         writer.writeheader()

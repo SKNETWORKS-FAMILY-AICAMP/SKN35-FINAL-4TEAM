@@ -26,7 +26,12 @@ def additions():
 
 
 def plan_for(spec, mode):
-    return canonicalize(historical_plan(spec, mode))
+    plan = canonicalize(historical_plan(spec, mode))
+    schemas = {t["name"]: t["parameters"] for t in read(DEST / "practice/servers.json")["tools"]}
+    for name, args in plan["calls"]:
+        if name in schemas and "case_id" not in schemas[name].get("properties", {}):
+            args.pop("case_id", None)
+    return plan
 
 
 def load():
@@ -42,7 +47,10 @@ def test_five_by_five_and_four_registered_kinds_per_task_preserve_existing_work(
     for task in expected:
         task["prompt"] = public_prompt(task["prompt"], policies[task["code"]])
     assert pack["tasks"][:13] == expected
-    assert pack["golden"][:52] == source["golden"]
+    for current, old in zip(pack["golden"][:52], source["golden"], strict=True):
+        assert {k: v for k, v in current.items() if k != "expected"} == {k: v for k, v in old.items() if k != "expected"}
+        if current["kind"] != "near_miss":
+            assert current["expected"] == old["expected"]
     baseline_tasks = pack["tasks"][:25]
     assert Counter(t["template"] for t in baseline_tasks) == dict.fromkeys([t["code"] for t in source["templates"]], 5)
     assert len(baseline_tasks) == 25 and len(pack["golden"][:100]) == 100

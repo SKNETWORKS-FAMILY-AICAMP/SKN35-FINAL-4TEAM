@@ -90,14 +90,14 @@ python run_train.py backup --run-dir /workspace/judge_runs/v2_first
 정지 후에도 볼륨 저장 비용은 남습니다. 기존 결과·백업 ZIP은 덮어쓰지 않습니다.
 판정 근거의 의미적 타당성이나 운영 적용 승인까지 자동으로 보장하지 않습니다.
 '''
-    (folder / 'RUN.txt').write_text(instructions, encoding='utf-8')
+    (folder / 'RUN.txt').write_text(instructions, encoding='utf-8', newline='\n')
     filenames = [*mappings.values(), 'RUN.txt']
     bundle = {**{k: original[k] for k in ('model_id', 'revision', 'lora', 'package_versions', 'tokenizer_files_sha256')},
               'version': 'sft-judge-v2', 'settings': SETTINGS, 'selection_rule': SELECTION_RULE,
               'counts': {s: source['splits'][s]['unique_examples'] for s in groups}, 'examples': examples,
               'source_manifest_sha256': digest(release / 'manifest.json'), 'independent_held': False,
               'files_sha256': {name: digest(folder / name) for name in filenames}}
-    (folder / 'bundle_manifest.json').write_text(json.dumps(bundle, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    (folder / 'bundle_manifest.json').write_text(json.dumps(bundle, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     validate_bundle(folder, include_test=True, settings=SETTINGS)
     archive = DATA / 'runpod_train_v2.zip'
     with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as stream:

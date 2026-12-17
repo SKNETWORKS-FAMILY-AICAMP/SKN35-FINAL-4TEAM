@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
+from jsonschema.exceptions import ValidationError
 from mcp import types
 from mcp.server import Server
 from mcp.server.stdio import stdio_server
@@ -74,7 +75,7 @@ class PackData:
 def call_result(data, name, arguments):
     try:
         value = data.call(name, arguments)
-    except ValueError as exc:
+    except (ValueError, ValidationError) as exc:
         value = {"ok": False, "error": str(exc) if isinstance(exc, RequestError) else "invalid_tool_arguments"}
         if data.manifest.get("interface", {}).get("clarify_invalid_calls"):
             value["message"] = "허용된 도구 이름과 인자 형식·허용값을 확인하세요. 잘못된 요청을 빈 업무 결과로 처리하지 않았습니다."

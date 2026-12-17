@@ -5,7 +5,7 @@
       "seq": 1,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:40.941874+00:00",
+      "started_at": "2026-12-16T08:06:16.925454+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -24,7 +24,7 @@
             "type": "function",
             "function": {
               "name": "list_sources",
-              "arguments": "{\"case_id\": \"search-current\"}"
+              "arguments": "{}"
             }
           }
         ]
@@ -34,18 +34,16 @@
       "seq": 2,
       "kind": "tool",
       "name": "list_sources",
-      "started_at": "2026-12-16T05:33:40.946328+00:00",
+      "started_at": "2026-12-16T08:06:16.925454+00:00",
       "duration_sec": 0,
-      "tool_args": {
-        "case_id": "search-current"
-      },
+      "tool_args": {},
       "tool_result": "{\"items\": [{\"source_id\": \"source-a\", \"service\": \"search\", \"environment\": \"production\", \"authority\": \"primary\", \"as_of\": \"2026-12-16T10:00:00+09:00\", \"version\": \"v8.4.0\"}, {\"source_id\": \"source-b\", \"service\": \"search\", \"environment\": \"production\", \"authority\": \"primary\", \"as_of\": \"2026-12-16T10:00:00+09:00\", \"version\": \"v8.4.1\"}]}"
     },
     {
       "seq": 3,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:40.946328+00:00",
+      "started_at": "2026-12-16T08:06:16.925454+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,

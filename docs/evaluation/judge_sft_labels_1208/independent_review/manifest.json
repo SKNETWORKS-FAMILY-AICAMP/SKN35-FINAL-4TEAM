@@ -32,7 +32,7 @@
     "trials.json": "f59f044d47f80dcc4e76e3ed0415f4d5ef5e09075163ad77faddcd6deeacb64f",
     "spans.json": "e486c2ef528b5139b47710eb60b0c17835fcc7ea485278e5f0816c72f36c82b2"
   },
-  "cases_sha256": "cae0b857a3bba234ad4227c1074c063abe3c4d7f549f86a230c50ed8af18160a",
+  "cases_sha256": "7e155f501775adfccbb0d1b7c579ce5e9d13783e4cfb402b151c9ef76c6e9bbd",
   "db_live_readonly_verified": true,
   "db_latest_experiment_id": 12,
   "limitations": [
@@ -45,7 +45,7 @@
   "selected_empty_final_answers": 17,
   "source_interpretation": "Real agent executions against project fake/simulated tool environment, not production external writes",
   "ai_draft_file": "labels_ai_draft.json",
-  "ai_draft_sha256": "f21ecdf0f43f73ce81c01fb28545be27f37830ac0a54918ed26055a21d5b406b",
+  "ai_draft_sha256": "c3e8744d8c0d67efa35e7e72acb47072dfc0236bd5af879792db2444b6eafdb4",
   "human_confirmed_count": 0,
   "user_confirmed_policy_count": 2,
   "pending_case_ids": [],
@@ -56,7 +56,7 @@
   "user_confirmed_exclusion_ids": [
     "IND-024"
   ],
-  "evaluation_release_manifest_sha256": "581771fe8b6ab95f50901bafb59e716bf9a39b5b292fa60713af460b87d133a1",
+  "evaluation_release_manifest_sha256": "b20f9e04b53b774381e510647850c5b6313e5de8fda27ac6bd98f3721268eebf",
   "evaluation_archive": {
     "file": "evaluation_release_v1.zip",
     "bytes": 190660,
