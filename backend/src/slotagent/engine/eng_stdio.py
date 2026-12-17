@@ -1,7 +1,7 @@
 """① 로컬 검증용 조회 전용 MCP stdio 연결. Docker·팩 환경 검증은 별도 단계입니다.
 
 명령은 신뢰한 호출자가 argv로 명시하며 스냅샷·모델 출력에서 명령을 만들지 않습니다.
-MCP 2025-11-25의 initialize/tools/list/tools/call과 TextContent만 지원합니다.
+MCP initialize/tools/list/tools/call 을 지원합니다. 모델에는 텍스트만 보여 주고 이미지 등은 빠졌다는 표시로 바꿉니다.
 시작 전 검사(P-03): expect_manifest 가 있으면 resources/read 로 연습 서버 매니페스트를 읽어 버전·데이터 해시를 맞춰 봅니다.
 stdio: https://modelcontextprotocol.io/specification/2025-11-25/basic/transports
 연결 자체의 재시도는 없고 실패한 세션은 다시 사용할 수 없습니다.
@@ -32,6 +32,10 @@ from slotagent.engine.loop import RunCancelled, ToolEnvironmentError, ToolExecut
 log = logging.getLogger(__name__)
 
 VERSION = "2025-11-25"
+# 서버가 옛 버전으로 답하면 그 버전을 씁니다. 우리가 쓰는 세 요청의 모양은 네 버전이 같습니다.
+VERSIONS = {VERSION, "2025-06-18", "2025-03-26", "2024-11-05"}
+MAX_TOOL_PAGES = 50
+MIN_SECRET = 8  # 이보다 짧은 값은 보통 글자와 겹쳐 가릴 수 없어 시작하지 않습니다.
 MAX_MESSAGE = 1024 * 1024
 MAX_MESSAGES = 128
 TREE_WAIT_SEC = 2.0
@@ -231,6 +235,7 @@ class StdioTools:
         cancelled: Callable[[], bool] = lambda: False,
         cancel_signals=(),
         expect_manifest=None,
+        env=(),
     ):
         if expect_manifest is not None and (not isinstance(expect_manifest, dict) or not expect_manifest):
             raise ValueError("expect_manifest 는 비지 않은 객체여야 합니다.")
@@ -268,6 +273,7 @@ class StdioTools:
             key: os.environ[key] for key in ("PATH", "SystemRoot", "WINDIR", "TEMP", "TMP") if key in os.environ
         }
         self.environment["PYTHONUTF8"] = "1"
+        self.env_names = _env_names(env)
         self.process = None
         self._job = None
         self._state = "new"
@@ -318,6 +324,12 @@ class StdioTools:
                 deadline = time.monotonic() + self.startup_timeout_sec
                 if self._cancelled():
                     raise RunCancelled("MCP 시작이 취소됐습니다.")
+                missing = [key for key in self.env_names if not os.environ.get(key)]
+                if missing:
+                    raise ToolEnvironmentError(detail=f"서버에 넘길 환경 변수가 없음: {', '.join(missing)}")
+                if any(len(os.environ[key]) < MIN_SECRET for key in self.env_names):
+                    raise ToolEnvironmentError(detail=f"서버에 넘길 환경 변수 값이 {MIN_SECRET}자보다 짧음")
+                self.environment.update({key: os.environ[key] for key in self.env_names})
                 if os.name == "nt":
                     self._job = _WindowsJob()
                 self.process = subprocess.Popen(
@@ -343,17 +355,29 @@ class StdioTools:
                     deadline,
                 )
                 if (
-                    result.get("protocolVersion") != VERSION
+                    not isinstance(result.get("protocolVersion"), str)
+                    or result["protocolVersion"] not in VERSIONS
                     or not isinstance(result.get("capabilities"), dict)
                     or not isinstance(result["capabilities"].get("tools"), dict)
                     or not isinstance(result.get("serverInfo"), dict)
                 ):
                     raise ToolEnvironmentError(detail="MCP 버전 또는 initialize 응답이 맞지 않음")
-                inventory = self._rpc("tools/list", {}, deadline, initialized=True)
-                listed = inventory.get("tools")
-                if not isinstance(listed, list) or not listed or inventory.get("nextCursor"):
-                    # 최소 연결 단계에서는 페이지를 무한히 읽지 않고 지원 범위를 명시합니다.
-                    raise ToolEnvironmentError(detail="도구 목록이 비었거나 여러 페이지임")
+                listed, cursor, seen = [], None, set()
+                for page in range(MAX_TOOL_PAGES):
+                    inventory = self._rpc("tools/list", {"cursor": cursor} if page else {}, deadline, initialized=not page)
+                    if not isinstance(inventory.get("tools"), list):
+                        raise ToolEnvironmentError(detail="도구 목록 형식이 맞지 않음")
+                    listed += inventory["tools"]
+                    cursor = inventory.get("nextCursor")
+                    if cursor is None:  # 칸이 없거나 null 이면 마지막 페이지
+                        break
+                    if not isinstance(cursor, str) or cursor in seen:
+                        raise ToolEnvironmentError(detail="도구 목록의 nextCursor 가 문자열이 아니거나 반복됨")
+                    seen.add(cursor)
+                else:
+                    raise ToolEnvironmentError(detail=f"도구 목록이 {MAX_TOOL_PAGES}페이지를 넘음")
+                if not listed:
+                    raise ToolEnvironmentError(detail="도구 목록이 비었음")
                 actual = {}
                 for entry in listed:
                     if (
@@ -419,15 +443,14 @@ class StdioTools:
                 is_error = result.get("isError", False)
                 if not isinstance(is_error, bool) or not isinstance(content, list) or not content:
                     raise ToolEnvironmentError(detail="도구 응답 형식이 맞지 않음")
-                if any(
-                    not isinstance(block, dict) or block.get("type") != "text" or not isinstance(block.get("text"), str)
-                    for block in content
-                ):
-                    raise ToolEnvironmentError(detail="텍스트가 아닌 도구 응답")
-                text = "\n".join(block["text"] for block in content)
+                parts = [_block_text(block) for block in content]
+                text = self._mask("\n".join(text for text, _ in parts))
                 if not text.strip():
                     raise ToolEnvironmentError(detail="빈 도구 응답")
                 if is_error:
+                    raise ToolExecutionError(text)
+                if not any(seen for _, seen in parts):
+                    # 모델이 볼 수 있는 내용이 없으면 정상 호출로 세지 않고 도구 오류로 남깁니다.
                     raise ToolExecutionError(text)
                 return text
             except ToolExecutionError:
@@ -438,6 +461,20 @@ class StdioTools:
                 raise
         finally:
             self._lock.release()
+
+    def _mask(self, text):
+        """서버가 키를 응답에 섞어도 모델·실행 기록에 남기지 않습니다.
+
+        shortcut: 원문과 JSON 이스케이프 형태만 가림. base64 등 바뀐 값은 못 가리므로 서버는 신뢰한 로컬 프로세스여야 함.
+        """
+        forms = {}
+        for key in self.env_names:
+            value = self.environment[key]
+            for form in (value, json.dumps(value)[1:-1], json.dumps(value, ensure_ascii=False)[1:-1]):
+                forms[form] = key
+        for form in sorted(forms, key=len, reverse=True):  # 긴 값부터: 한 값이 다른 값을 품어도 다 가림
+            text = text.replace(form, f"[{forms[form]} 가림]")
+        return text
 
     def _rpc(self, method, params, deadline, *, initialized=False):
         self._sequence += 1
@@ -467,12 +504,42 @@ class StdioTools:
                         raise ToolEnvironmentError()
                     if "id" not in message and isinstance(message.get("method"), str):
                         continue
-                    if (
-                        type(message.get("id")) is not int
-                        or message["id"] != request_id
-                        or "error" in message
-                        or not isinstance(message.get("result"), dict)
-                    ):
+                    if "method" in message:
+                        # 서버 → 클라이언트 요청: ping 만 받고, 밝히지 않은 기능(sampling 등)은 거절한 뒤 원래 응답을 기다립니다.
+                        if (
+                            not isinstance(message["method"], str)
+                            or type(message["id"]) not in (int, str)
+                            or "result" in message
+                            or "error" in message
+                        ):
+                            raise ToolEnvironmentError()
+                        reply = {"jsonrpc": "2.0", "id": message["id"]}
+                        if message["method"] == "ping":
+                            reply["result"] = {}
+                        else:
+                            reply["error"] = {"code": -32601, "message": "Method not found"}
+                        encoded = (json.dumps(reply) + "\n").encode("utf-8")
+                        if len(encoded) > MAX_MESSAGE:
+                            raise ToolEnvironmentError()
+                        self.process.stdin.write(encoded)
+                        self.process.stdin.flush()
+                        continue
+                    if type(message.get("id")) is not int or message["id"] != request_id:
+                        raise ToolEnvironmentError()
+                    if "error" in message:
+                        error = message["error"]
+                        if (
+                            "result" in message  # 규격: result 와 error 는 둘 중 하나만
+                            or not isinstance(error, dict)
+                            or type(error.get("code")) is not int
+                            or not isinstance(error.get("message"), str)
+                        ):
+                            raise ToolEnvironmentError()
+                        # 오류 코드로는 모델 탓인지 서버 탓인지 가릴 수 없어 예전처럼 환경 오류로 끝냅니다.
+                        # 서버 메시지는 경로·내부 주소를 담을 수 있어 남기지 않고, 메서드와 코드만 남깁니다.
+                        output.append(ToolEnvironmentError(detail=f"서버가 {method} 요청에 오류로 답함 (코드 {error['code']})"))
+                        return
+                    if not isinstance(message.get("result"), dict):
                         raise ToolEnvironmentError()
                     output.append(message["result"])
                     return
@@ -571,6 +638,36 @@ class StdioTools:
             raise failure from errors[0]
 
 
+def _env_names(names):
+    """서버에 넘길 환경 변수의 이름만 받습니다. 값은 설정 파일·명령에 적지 않습니다."""
+    if not isinstance(names, (list, tuple)) or any(
+        not isinstance(key, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key) for key in names
+    ):
+        raise ValueError("env 는 환경 변수 이름의 목록이어야 합니다.")
+    return tuple(names)
+
+
+def _block_text(block):
+    """(모델에 보여 줄 글, 모델이 본 내용인지). 못 보여 주는 내용은 빠졌다는 사실을 기록에 남깁니다.
+
+    MCP 규격의 다섯 종류만 받고, 모르는 종류나 필수 칸이 빠진 블록은 형식 오류로 닫습니다.
+    """
+    kind = block.get("type") if isinstance(block, dict) else None
+    resource = block.get("resource") if isinstance(block, dict) else None
+    if kind == "text" and isinstance(block.get("text"), str):
+        return block["text"], True
+    if kind == "resource" and isinstance(resource, dict) and isinstance(resource.get("uri"), str):
+        if isinstance(resource.get("text"), str):
+            return resource["text"], True
+        if isinstance(resource.get("blob"), str):
+            return "[텍스트가 아닌 응답(resource)은 모델에 전달되지 않았습니다]", False
+    if kind in ("image", "audio") and isinstance(block.get("data"), str) and isinstance(block.get("mimeType"), str):
+        return f"[텍스트가 아닌 응답({kind})은 모델에 전달되지 않았습니다]", False
+    if kind == "resource_link" and isinstance(block.get("uri"), str) and isinstance(block.get("name"), str):
+        return "[텍스트가 아닌 응답(resource_link)은 모델에 전달되지 않았습니다]", False
+    raise ToolEnvironmentError(detail="도구 응답 형식이 맞지 않음")
+
+
 def _log_failure(stage, exc):
     """계약의 실패 사유는 하나(env_mcp_server_down)라 원인은 로그로만 구분합니다. 서버가 낸 글은 남기지 않습니다."""
     if isinstance(exc, ToolEnvironmentError):
@@ -581,28 +678,34 @@ class LocalStdioConfig:
     """운영자가 신뢰한 로컬 명령만 등록합니다. 후보/모델에서 명령을 추정하지 않습니다.
 
     워커는 풀이 시작 검사 뒤 open을 호출하며, 각 attempt에 새 세션을 만듭니다.
-    서버 값은 argv 목록, 또는 {"command": argv, "expect_manifest": {...}} 입니다. 뒤의 것은 Docker 없이 여는
-    러너도 시작 전 검사(P-03)로 서버 버전·데이터 해시를 맞춰 보게 합니다.
+    서버 값은 argv 목록, 또는 {"command": argv, "expect_manifest": {...}, "env": [...]} 입니다(뒤 두 칸 중 하나 이상).
+    expect_manifest 는 Docker 없이 여는 러너도 시작 전 검사(P-03)로 서버 버전·데이터 해시를 맞춰 보게 합니다.
+    env 는 서버에 넘길 환경 변수의 이름입니다(API 키 등). 값은 이 PC 의 환경 변수에서 읽습니다.
     """
 
     def __init__(self, commands, *, timeout_sec=None, startup_timeout_sec=None):
         if not isinstance(commands, dict) or not commands:
             raise ValueError("서버 이름별 신뢰한 argv 설정이 필요합니다.")
-        self.commands, self.manifests = {}, {}
+        self.commands, self.manifests, self.env = {}, {}, {}
         for name, command in commands.items():
-            manifest = None
+            manifest, env = None, ()
             if isinstance(command, dict):
-                if set(command) != {"command", "expect_manifest"}:
-                    raise ValueError("서버 설정은 command 와 expect_manifest 칸이 필요합니다.")
-                command, manifest = command["command"], command["expect_manifest"]
-                if not isinstance(manifest, dict) or not manifest:
-                    raise ValueError("expect_manifest 는 비지 않은 객체여야 합니다.")
+                extra = set(command) - {"command"}
+                if "command" not in command or not extra or not extra <= {"expect_manifest", "env"}:
+                    raise ValueError("서버 설정은 command 와 expect_manifest·env 중 하나 이상이 필요합니다.")
+                env = _env_names(command.get("env", ()))
+                if "expect_manifest" in command:
+                    manifest = command["expect_manifest"]
+                    if not isinstance(manifest, dict) or not manifest:
+                        raise ValueError("expect_manifest 는 비지 않은 객체여야 합니다.")
+                command = command["command"]
             if not isinstance(name, str) or not name or not isinstance(command, (list, tuple)) or not command:
                 raise ValueError("서버 이름과 argv 목록이 필요합니다.")
             if any(not isinstance(arg, str) or not arg.strip() or "\0" in arg for arg in command):
                 raise ValueError("실행 파일과 인자는 비어 있지 않은 문자열이어야 합니다.")
             self.commands[name] = tuple(command)
             self.manifests[name] = copy.deepcopy(manifest)
+            self.env[name] = env
         # timeout_sec 만 적으면 기동 제한도 그 값을 따르고(기존 동작), 둘 다 안 적으면 기동만 넉넉히 둡니다.
         if startup_timeout_sec is None:
             startup_timeout_sec = LOCAL_STARTUP_SEC if timeout_sec is None else timeout_sec
@@ -635,6 +738,7 @@ class LocalStdioConfig:
                         startup_timeout_sec=self.startup_timeout_sec,
                         cancel_signals=cancel_signals,
                         expect_manifest=self.manifests[name],
+                        env=self.env[name],
                     )
                 )
                 routes.update((tool["name"], client) for tool in tools)

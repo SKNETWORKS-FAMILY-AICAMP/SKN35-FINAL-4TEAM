@@ -28,7 +28,7 @@ from slotagent.common.snapshot import merge_snapshot
 from slotagent.engine import advance
 from slotagent.engine import eng_stdio as stdio
 from slotagent.engine.eng_stdio import StdioTools
-from slotagent.engine.loop import RunCancelled, ToolEnvironmentError
+from slotagent.engine.loop import RunCancelled, ToolEnvironmentError, ToolExecutionError
 from slotagent.workers.eng_main import run_once
 
 
@@ -131,6 +131,134 @@ def test_bad_response_closes_session(definitions, mode):
         assert_closed(client)
         with pytest.raises(ValueError):
             client("list_issues", ARGS, 2)
+
+
+@pytest.mark.parametrize("version,ok", [("2025-06-18", True), ("2025-03-26", True), ("2024-11-05", True), ("2099-01-01", False), ([], False)])
+def test_older_protocol_versions(definitions, version, ok):
+    client = session(definitions, server_options={"protocol": version}, startup_timeout_sec=20)
+    if ok:
+        with client:
+            assert client("list_issues", ARGS, 5).startswith("[")
+    else:
+        with pytest.raises(ToolEnvironmentError):
+            client.start()
+    assert_closed(client)
+
+
+def test_paged_tool_list(definitions, monkeypatch):
+    extra = {"name": "unused", "inputSchema": {"type": "object"}}
+    tools = [extra] + [{"name": t["name"], "inputSchema": t["parameters"]} for t in definitions]
+    with session(definitions, inventory=tools, server_options={"paged": True}, startup_timeout_sec=20) as client:
+        assert client("list_issues", ARGS, 5).startswith("[")
+    monkeypatch.setattr(stdio, "MAX_TOOL_PAGES", 3)
+    for paged in ("endless", "int", "repeat"):
+        client = session(definitions, server_options={"paged": paged}, startup_timeout_sec=20)
+        with pytest.raises(ToolEnvironmentError):
+            client.start()
+        assert_closed(client)
+
+
+def test_non_text_content_is_marked(definitions):
+    """이미지 때문에 풀이를 버리지 않고, 모델이 못 본 내용이 있다는 것을 기록에 남깁니다."""
+    with session(definitions, "mixed") as client:
+        assert client("list_issues", ARGS, 5).split("\n") == [
+            "본문", "[텍스트가 아닌 응답(image)은 모델에 전달되지 않았습니다]", "첨부"]
+
+
+def test_image_only_is_tool_error(definitions):
+    """모델이 본 내용이 없는 응답은 정상 호출로 세지 않습니다. 세션은 이어 갑니다."""
+    with session(definitions, "image_only") as client:
+        with pytest.raises(ToolExecutionError, match="image"):
+            client("list_issues", ARGS, 5)
+        assert client.state == "ready"
+
+
+@pytest.mark.parametrize("mode", ["unknown_block", "resource_no_uri"])
+def test_malformed_block_closes_session(definitions, mode):
+    client = session(definitions, mode)
+    with client:
+        with pytest.raises(ToolEnvironmentError):
+            client("list_issues", ARGS, 5)
+    assert_closed(client)
+
+
+def test_server_ping_answered(definitions):
+    """서버가 보낸 ping 에 빈 결과로 답하고 원래 응답을 받습니다 (12/17 공개 서버 시험)."""
+    with session(definitions, "server_ping") as client:
+        assert json.loads(client("list_issues", ARGS, 5)) == {"id": "s-1", "jsonrpc": "2.0", "result": {}}
+        assert client.state == "ready"
+
+
+def test_server_request_refused_and_call_continues(definitions):
+    """sampling 을 밝히지 않았으니 -32601 로 거절하고, 원래 도구 응답은 그대로 받습니다."""
+    with session(definitions, "server_sampling") as client:
+        reply = json.loads(client("list_issues", ARGS, 5))
+        assert reply["error"]["code"] == -32601 and reply["id"] == "s-1"
+        assert client.state == "ready"
+
+
+def test_rpc_error_keeps_only_method_and_code(definitions, caplog):
+    """오류 코드로 책임을 가릴 수 없어 환경 오류. 서버 메시지(경로·줄바꿈)는 예외·로그에 남기지 않습니다."""
+    client = session(definitions, "rpc_error")
+    with client:
+        with pytest.raises(ToolEnvironmentError) as caught:
+            client("list_issues", ARGS, 5)
+    assert caught.value.detail == "서버가 tools/call 요청에 오류로 답함 (코드 -32603)"
+    assert_closed(client)
+    assert "internal" not in caplog.text and "Authentication" not in caplog.text
+
+
+@pytest.mark.parametrize("mode", ["bad_error", "error_and_result"])
+def test_malformed_error_closes_session(definitions, mode, caplog):
+    client = session(definitions, mode)
+    with client:
+        with pytest.raises(ToolEnvironmentError) as caught:
+            client("list_issues", ARGS, 5)
+    assert caught.value.detail == "서버 메시지가 MCP 형식과 맞지 않음"
+    assert_closed(client)
+    assert "internal" not in caplog.text
+
+
+def test_error_on_tools_list_fails_start(definitions):
+    client = session(definitions, "rpc_error_list", startup_timeout_sec=20)
+    with pytest.raises(ToolEnvironmentError) as caught:
+        client.start()
+    assert caught.value.detail == "서버가 tools/list 요청에 오류로 답함 (코드 -32601)"
+    assert_closed(client)
+
+
+def test_env_masking_forms(definitions, monkeypatch):
+    monkeypatch.setenv("ENG_TEST_KEY", 'sec"ret\nline')
+    with session(definitions, "echo_env_json", env=["ENG_TEST_KEY"]) as client:
+        assert client("list_issues", ARGS, 5) == '{"k": "[ENG_TEST_KEY 가림]"}'
+    monkeypatch.setenv("ENG_TEST_KEY", "short")
+    client = session(definitions, env=["ENG_TEST_KEY"])
+    with pytest.raises(ToolEnvironmentError):
+        client.start()
+    assert_closed(client)
+    # 한 값이 다른 값을 품어도 긴 값부터 가립니다.
+    client = session(definitions, env=["A_KEY", "B_KEY"])
+    client.environment.update(A_KEY="abcdefgh", B_KEY="abcdefgh-longer")
+    assert client._mask("x abcdefgh-longer y abcdefgh") == "x [B_KEY 가림] y [A_KEY 가림]"
+
+
+def test_named_env_is_passed_and_masked(definitions, monkeypatch, caplog):
+    monkeypatch.setenv("ENG_TEST_KEY", "eng-secret-value")
+    with session(definitions, "echo_env") as client:
+        assert client("list_issues", ARGS, 5) == "key="  # 이름을 적지 않으면 안 넘김
+    with session(definitions, "echo_env", env=["ENG_TEST_KEY"]) as client:
+        assert client("list_issues", ARGS, 5) == "key=[ENG_TEST_KEY 가림]"
+    monkeypatch.delenv("ENG_TEST_KEY")
+    client = session(definitions, env=["ENG_TEST_KEY"])
+    with pytest.raises(ToolEnvironmentError):
+        client.start()
+    assert "ENG_TEST_KEY" in caplog.text and "eng-secret-value" not in caplog.text
+    assert_closed(client)
+    config = stdio.LocalStdioConfig({"github": {"command": ["s"], "env": ["ENG_TEST_KEY"]}})
+    assert config.env == {"github": ("ENG_TEST_KEY",)}
+    for bad in ("ENG_TEST_KEY", ["A=b"], [1]):
+        with pytest.raises(ValueError):
+            stdio.LocalStdioConfig({"github": {"command": ["s"], "env": bad}})
 
 
 @pytest.mark.parametrize("command", [None, [], [""], "python"])
