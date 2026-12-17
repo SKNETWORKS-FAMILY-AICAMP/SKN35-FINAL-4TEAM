@@ -1,6 +1,7 @@
 """350-task authoring (review3 and review4 builds): 15-type sync, normal-only additions and public-data checks."""
 
 # ruff: noqa: E402
+import hashlib
 import json
 import sys
 from collections import Counter
@@ -20,6 +21,16 @@ from slotagent.common.hashing import canonical_hash
 from slotagent.packs.loader import pack_content_hash, read_pack
 
 
+def assert_preserved(folder, recorded):
+    """Files are unchanged; a git checkout may only have switched CRLF to LF (same text)."""
+    current = hashes(folder)
+    assert set(current) == set(recorded)
+    for name, digest in current.items():
+        if digest != recorded[name]:
+            data = (folder / name).read_bytes()
+            assert b"\r" not in data and hashlib.sha256(data.replace(b"\n", b"\r\n")).hexdigest() == recorded[name], name
+
+
 @pytest.fixture(scope="module", params=sorted(PROFILES))
 def state(request):
     config = PROFILES[request.param]
@@ -33,8 +44,8 @@ def state(request):
 
 def test_sources_unchanged_counts_and_new_success_only_registrations(state):
     pack, _, _, report, dest, review, profile = state
-    assert hashes(PROFILES[profile]["source"]) == report["source_files_sha256"]
-    assert hashes(review) == report["review3_files_sha256"]
+    assert_preserved(PROFILES[profile]["source"], report["source_files_sha256"])
+    assert_preserved(review, report["review3_files_sha256"])
     assert len(pack["templates"]) == 70 and len(pack["tasks"]) == 350 and len(pack["golden"]) == 740
     assert set(Counter(t["template"] for t in pack["tasks"]).values()) == {5}
     splits = {t["code"]: t["split"] for t in pack["templates"]}
@@ -173,8 +184,8 @@ def test_existing_reference_indexes_are_current_and_held_prompts_not_public(stat
 
 def test_review4_keeps_exposed_types_held_and_reuses_identical_additions(state):
     pack, _, _, report, dest, _, profile = state
-    if profile != "review4":
-        pytest.skip("review4 only")
+    if profile == "review3":
+        pytest.skip("review4 builds only")
     splits = {t["code"]: t["split"] for t in pack["templates"]}
     assert all(splits[code] == "held" for code in PREVIOUSLY_DEV_EXPOSED)
     exposed = report["previously_dev_exposed_held_types"]
@@ -186,7 +197,7 @@ def test_review4_keeps_exposed_types_held_and_reuses_identical_additions(state):
         old = {t["code"]: t for t in read(old_dest / "pack.json")["tasks"]}
         reviewed = {t["code"] for t in read(PROFILES["review4"]["review"] / "pack.json")["tasks"]}
         changed = {t["template"] for t in pack["tasks"] if t["code"] not in reviewed and t != old[t["code"]]}
-        assert changed <= {"ERROR_RATE_TRAFFIC_NORMALIZED", "CONDITIONAL_FOLLOWUP_ACTION"}
+        assert changed <= set(PROFILES[profile]["changed_from_review3"])
         policies = read(dest / "data/operating_policies.json")
         materials = read(dest / "data/business_materials.json")
         for task in pack["tasks"]:
@@ -202,8 +213,8 @@ def test_review4_keeps_exposed_types_held_and_reuses_identical_additions(state):
 
 def test_review4_slack_message_reopens_expanded_search_results(state):
     pack, _, _, report, dest, _, profile = state
-    if profile != "review4":
-        pytest.skip("review4 only")
+    if profile == "review3":
+        pytest.skip("review4 builds only")
     import importlib.util
 
     spec = importlib.util.spec_from_file_location("pack350_review4_server", dest / "practice/server.py")
@@ -224,3 +235,24 @@ def test_review4_slack_message_reopens_expanded_search_results(state):
             checked += 1
         assert data.call("slack_message", {"channel": "C-NONE", "ts": "0"}) == {"items": []}
     assert checked > 0
+
+
+def test_review4b_dev_responses_do_not_show_held_rows(state):
+    pack, _, _, report, dest, _, profile = state
+    if not PROFILES[profile].get("require_no_split_overlap"):
+        pytest.skip("overlap-free builds only")
+    from check_split_overlap import overlaps
+
+    assert overlaps(dest) == [] and report["split_overlap"]["shared_dev_held_pairs"] == []
+    materials = read(dest / "data/business_materials.json")
+    held = {t["code"]: t["template"] for t in pack["tasks"] if t["template"] in ("LOG_CODE_LOCATION", "CONFIRMED_INCIDENT_SHARE")}
+    dev_logs = json.dumps([materials[t["code"]]["expanded_tables"]["get_execution_logs"] for t in pack["tasks"]
+                           if t["template"] == "LOG_FIRST_ERROR"], ensure_ascii=False)
+    spec = {s["task_code"]: s for s in report["variant_specs"]}
+    locations = set()
+    for code, template in held.items():
+        if template == "LOG_CODE_LOCATION" and code in spec:
+            answer = spec[code]["expected_result"]
+            assert answer["path"] not in dev_logs and answer["function"] not in dev_logs
+            locations.add((answer["path"], answer["function"]))
+    assert len(locations) == 4  # the four added held tasks no longer share one code location

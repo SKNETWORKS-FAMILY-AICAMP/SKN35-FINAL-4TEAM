@@ -28,7 +28,32 @@ MCP 대조 결과: 로컬·Docker 모두 75문항·512회 호출을 P-03 활성 
 
 남은 일: ① 같은 15문항 재확인, 엔진에서 가짜 쓰기 응답에 실제 인자를 돌려줄지(①) 결정, 독립 의미 검수. 350문항 확장본은 이 버전으로 다시 만들었다(아래 `v0.5-350-review4`). 유료 모델·DB 등록은 하지 않았다.
 
+## 12/17 dev·held 도구 응답 겹침 제거 — v0.5-350-review4b
+
+**확장본은 이 버전을 쓴다.** `v0.5-350-review4`에서 dev `LOG_FIRST_ERROR`의 로그 응답이 held 두 유형의 로그 행과 같았다. 특히 `LOG_CODE_LOCATION`은 정답의 경로·함수 값이 dev 응답에 그대로 보였다. 고객에게 dev 실패 근거(도구 응답 포함)를 공개하면 held 정답이 새므로, 생성 코드를 고쳐 [v0.5-350-review4b](it_ops/v0.5-350-review4b/pack.json)를 새로 만들었다. review4와 이전 폴더는 수정하지 않았다.
+
+| 바뀐 것 | 내용 |
+|---|---|
+| 생성 코드 | `pack70_scenarios.py`: held `LOG_CODE_LOCATION`·`CONFIRMED_INCIDENT_SHARE`에 dev와 다른 로그 행 사용. `pack70_variants.py`: `LOG_CODE_LOCATION` 추가 문항마다 코드 위치(경로·함수)를 다르게 함 |
+| 바뀐 문항 | held 2유형 10문항의 업무 자료·조건·골든. dev 문항과 다른 held 문항은 review4와 같다 |
+| 70유형 원본 | 고친 코드로 다시 만든 [v0.5-70-draft-1217b](it_ops/v0.5-70-draft-1217b/pack.json) |
+| 겹침 검사 | [scripts/check_split_overlap.py](../scripts/check_split_overlap.py): 문항마다 연습 서버가 돌려줄 수 있는 응답 행을 모아 dev와 held가 같은 행(오류 응답 제외)을 공유하는지 본다. review4b 생성 때 겹침 0을 확인하고 기록한다(`reference/expansion350_checks.json`의 `split_overlap`) |
+
+과거 팩의 같은 검사 결과(수정하지 않음): v0.2·v0.3·v0.3-grader020-review5 모두 dev `ERROR_COUNTS_BEFORE_AFTER`·`LOG_FIRST_ERROR`·`CONFLICT_EQUAL_AUTHORITY`가 held 유형과 같은 응답 행을 쓴다. 고객 공개 시 이 3개 dev 유형은 요약만 보여 주도록 ①에 요청했다.
+
+팩 해시: `sha256:2ad47d1bb65259d12ac0716a2d2b5533aa5e4bd0d340aace76866e1a4cb2acef`.
+자료 해시: `sha256:075f617dc748be4ca2c7cdd70318c72a95653b7969deed68213f478ab3e1a77b`.
+서버 버전: `0.5.0-350-review4b-1217`, 채점기 `0.3.0`. 규모·split은 review4와 같다(dev 150 / held 200, 골든 740).
+
+검사: 골든 740건·참조 실행 1020건이 다시 판정해도 모두 맞았다. `backend/tests/test_pack350.py`는 review3·review4·review4b 세 확장본을 같은 검사로 확인하고, review4b에는 겹침 0과 dev 로그에 held 정답 경로·함수가 없는지, 추가 held 문항 코드 위치가 서로 다른지를 더 확인한다. 원본 보존 검사는 git 체크아웃으로 줄바꿈만 CRLF→LF로 바뀐 경우(내용 동일)를 허용한다.
+
+MCP 대조: 로컬 350문항 전체와 Docker 70유형 대표 문항 모두 P-03 활성 상태로 통과했다(`reference/recheck_stdio.json`, `reference/recheck_docker.json`, 이미지 `slotagent-itops-350-review4b:1217`, `sha256:8b067ea8…ceb801`). 실제 모델·DB·판정기 검증은 아니다.
+
+생성: `.venv/Scripts/python.exe scripts/build_pack70.py --destination packs/it_ops/v0.5-70-draft-1217b` 후 `.venv/Scripts/python.exe scripts/build_pack350.py --profile review4b` (기존 목적지 덮어쓰기 금지, 70유형 생성 뒤 README 70유형 초안 절은 원래대로 되돌림). 겹침 검사: `.venv/Scripts/python.exe scripts/check_split_overlap.py packs/it_ops/<버전>` (겹침이 있으면 종료 코드 1).
+
 ## 12/17 350문항 확장본 review4 기준 재생성 — v0.5-350-review4
+
+> dev·held 응답 겹침 때문에 위 `v0.5-350-review4b`로 대체했다. 이 폴더는 기록으로 보존한다.
 
 [v0.5-350-review4](it_ops/v0.5-350-review4/pack.json)는 350문항 확장본을 review4 15유형과 고친 생성 코드로 다시 만든 버전이다. 70유형·350문항·740골든, dev 30유형 150문항 / held 40유형 200문항은 그대로다. `v0.5-350-review3`, `v0.5-70-draft`, review4는 수정하지 않았다.
 

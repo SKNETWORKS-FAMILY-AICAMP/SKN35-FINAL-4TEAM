@@ -28,10 +28,13 @@ from slotagent.packs.loader import pack_content_hash, read_pack
 SOURCE = ROOT / "packs/it_ops/v0.5-70-draft"
 # 70-type draft regenerated after the 12/17 pack70_scenarios fix (ERROR_RATE / CONDITIONAL_FOLLOWUP rules).
 SOURCE_1217 = ROOT / "packs/it_ops/v0.5-70-draft-1217"
+# 70-type draft regenerated after separating held log rows from dev LOG_FIRST_ERROR (12/17 overlap fix).
+SOURCE_1217B = ROOT / "packs/it_ops/v0.5-70-draft-1217b"
 REVIEW3 = ROOT / "packs/it_ops/v0.4-rebuild-dev8-review3"
 REVIEW4 = ROOT / "packs/it_ops/v0.4-rebuild-dev8-review4"
 DEST = ROOT / "packs/it_ops/v0.5-350-review3"
 DEST4 = ROOT / "packs/it_ops/v0.5-350-review4"
+DEST4B = ROOT / "packs/it_ops/v0.5-350-review4b"
 COMMON_STATEMENTS = [
     "70유형×5문항=350문항. dev30유형150문항·held40유형200문항의 제작본. 독립 검수/최종 held 잠금 전.",
     "review3의 75문항·300골든을 반영하고 기존 추가55유형 대표55문항·220골든을 보존했다. 신규220문항은 정상골든 각1개만 등록해 총740골든.",
@@ -67,7 +70,21 @@ PROFILES = {
         ],
         "known_ambiguity": None,
         "slack_message_from_search": True,
+        "changed_from_review3": ["CONDITIONAL_FOLLOWUP_ACTION", "ERROR_RATE_TRAFFIC_NORMALIZED"],
+        "require_no_split_overlap": False,
     },
+}
+PROFILES["review4b"] = {
+    **PROFILES["review4"],
+    "source": SOURCE_1217B, "dest": DEST4B, "server_version": "0.5.0-350-review4b-1217",
+    "statements": [
+        *PROFILES["review4"]["statements"],
+        "review4b: dev LOG_FIRST_ERROR의 로그 응답에 held 유형의 로그 행·정답 값이 보이지 않도록 held 로그 자료를 분리했다. "
+        "dev와 held가 같은 도구 응답 행(오류 응답 제외)을 공유하지 않음을 생성 때 검사한다.",
+    ],
+    "changed_from_review3": ["CONDITIONAL_FOLLOWUP_ACTION", "CONFIRMED_INCIDENT_SHARE",
+                             "ERROR_RATE_TRAFFIC_NORMALIZED", "LOG_CODE_LOCATION"],
+    "require_no_split_overlap": True,
 }
 EXPANDED_ANCHOR = '        if table is None:\n            return {"ok": False, "error": "not_found"}\n'
 EXPANDED_PATCH = (
@@ -404,6 +421,12 @@ def build(destination=None, profile="review3"):
                                                if "slack_search" in materials[t["code"]].get("expanded_tables", {})
                                                and "slack_message" not in materials[t["code"]]["expanded_tables"]}),
         )
+    if config.get("require_no_split_overlap"):
+        from check_split_overlap import overlaps
+
+        shared = overlaps(destination)
+        assert not shared, shared
+        report["split_overlap"] = {"checked_by": "scripts/check_split_overlap.py", "shared_dev_held_pairs": shared}
     write(destination / "reference/expansion350_checks.json", report)
     print(
         json.dumps(

@@ -1,6 +1,7 @@
 """review4: hidden rules published, review3 preserved, verdicts and slack_message reopening."""
 
 # ruff: noqa: E402
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -24,7 +25,12 @@ def state():
 
 def test_review3_is_preserved_and_only_public_text_changed(state):
     pack, _, _, report = state
-    assert hashes(SOURCE) == report["source_files_sha256"]
+    current, recorded = hashes(SOURCE), report["source_files_sha256"]
+    assert set(current) == set(recorded)
+    for name, digest in current.items():  # a git checkout may only have switched CRLF to LF (same text)
+        if digest != recorded[name]:
+            data = (SOURCE / name).read_bytes()
+            assert b"\r" not in data and hashlib.sha256(data.replace(b"\n", b"\r\n")).hexdigest() == recorded[name], name
     source = read(SOURCE / "pack.json")
     assert pack_content_hash(source) == report["source_pack_hash"]
     assert read(SOURCE / "data/business_materials.json") == read(DEST / "data/business_materials.json")

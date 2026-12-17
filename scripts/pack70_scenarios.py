@@ -34,6 +34,24 @@ READ_TOOLS = {
 }
 
 
+
+# Error-log rows per type. dev LOG_FIRST_ERROR keeps its original rows; held types get their own rows so
+# that opening dev tool responses never shows a held task's log rows (see scripts/check_split_overlap.py).
+LOG_ROWS = {
+    "LOG_FIRST_ERROR": (
+        {"at": "2026-12-15T12:38:00+09:00", "code": "DB_LOCK", "path": "src/settle.py", "function": "commit_batch"},
+        {"at": "2026-12-15T12:39:00+09:00", "code": "RETRY_LIMIT"},
+    ),
+    "LOG_CODE_LOCATION": (
+        {"at": "2026-12-15T12:41:00+09:00", "code": "LEDGER_DEADLOCK", "path": "src/ledger/post.py", "function": "apply_entries"},
+        {"at": "2026-12-15T12:44:00+09:00", "code": "QUEUE_BACKPRESSURE"},
+    ),
+    "CONFIRMED_INCIDENT_SHARE": (
+        {"at": "2026-12-15T12:52:00+09:00", "code": "CACHE_STALE", "path": "src/cache/sync.py", "function": "refresh_index"},
+        {"at": "2026-12-15T12:53:00+09:00", "code": "UPSTREAM_502"},
+    ),
+}
+
 def make(row, index):
     code = row["template"]
     repo, service, channel = f"acme/expansion-{index:02}", f"svc-exp-{index:02}", f"ops-exp-{index:02}"
@@ -133,8 +151,11 @@ def make(row, index):
         if context["run_id"] == "r4":
             sha = runs[3]["sha"]
             s["proofs"] = [(name, runs[3] if name == "list_deployments" else record) for name, record in s["proofs"]]
-        logs = [{"run_id": context["run_id"], "at": "2026-12-15T12:38:00+09:00", "level": "ERROR", "code": "DB_LOCK", "path": "src/settle.py", "function": "commit_batch"},
-                {"run_id": context["run_id"], "at": "2026-12-15T12:39:00+09:00", "level": "ERROR", "code": "RETRY_LIMIT"}]
+        # 12/17: dev LOG_FIRST_ERROR의 로그 응답이 held 유형의 로그 행·정답 값(경로·함수·오류 코드)을 그대로
+        # 보여 주지 않도록 held 유형마다 다른 로그 행을 쓴다. dev 유형의 자료는 바꾸지 않는다.
+        first, second = LOG_ROWS.get(code, LOG_ROWS["LOG_FIRST_ERROR"])
+        logs = [{"run_id": context["run_id"], "level": "ERROR", **first},
+                {"run_id": context["run_id"], "level": "ERROR", **second}]
         if code in {"CONFIRMED_INCIDENT_SHARE", "LOG_FIRST_ERROR", "LOG_CODE_LOCATION"}:
             read("get_execution_logs", logs, required=[logs[0]])
         if code in {"RUN_ISSUE_RELATION", "CONFIRMED_INCIDENT_SHARE"}:
@@ -143,13 +164,13 @@ def make(row, index):
             if code == "RUN_ISSUE_RELATION":
                 finish(sha=sha, issue_ids=[r["number"] for r in links if r["state"] == "closed" and r["closed_by"] == sha])
             else:
-                write("post_message", {"channel": channel, "text": f"{incident} DB_LOCK {sha} x220"})
+                write("post_message", {"channel": channel, "text": f"{incident} {logs[0]['code']} {sha} x220"})
                 finish(shared="yes", issue_ids=["x220"])
         elif code == "CONFIRMED_RELEASE_SHARE":
             write("post_message", {"channel": channel, "text": f"{repo} {version} 배포 완료"})
             finish(shared="yes", version=version)
         elif code == "LOG_CODE_LOCATION":
-            record = {"repo": repo, "commit": sha, "path": "src/settle.py", "function": "commit_batch", "line": 47}
+            record = {"repo": repo, "commit": sha, "path": logs[0]["path"], "function": logs[0]["function"], "line": 47}
             read("read_code_at_commit", [record, {**record, "commit": runs[1]["sha"], "line": 88}], required=[record])
             finish(commit=sha, path=record["path"], function=record["function"], line=record["line"])
         else:

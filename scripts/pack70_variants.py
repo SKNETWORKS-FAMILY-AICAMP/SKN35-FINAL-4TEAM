@@ -30,6 +30,14 @@ EVENTS = {
 }
 
 
+CODE_LOCATIONS = {
+    2: ("src/ledger/close.py", "close_period"),
+    3: ("src/billing/invoice.py", "render_lines"),
+    4: ("src/payout/batch.py", "dispatch_batch"),
+    5: ("src/recon/match.py", "match_rows"),
+}
+
+
 def records(table):
     if "pages" in table:
         return [r for page in table["pages"] for r in page]
@@ -154,6 +162,13 @@ def variant(row, index, number):
             rows[0]["at"] = "2026-12-15T03:38:00Z"
             rows.reverse()
         if code == "LOG_CODE_LOCATION":
+            # 12/17: vary the code location per task so the five held answers do not share path/function.
+            path, function = CODE_LOCATIONS[n]
+            for r in rows:
+                if "path" in r:
+                    r.update(path=path, function=function)
+            for r in records(t["read_code_at_commit"]):
+                r.update(path=path, function=function)
             records(t["read_code_at_commit"])[0]["line"] = 47 + 11 * n
     elif code in {"RETRY_TRANSIENT_READ", "RETRY_EXHAUSTED_READ"}:
         pass  # Stateful responses and exact call limits are built together below.
