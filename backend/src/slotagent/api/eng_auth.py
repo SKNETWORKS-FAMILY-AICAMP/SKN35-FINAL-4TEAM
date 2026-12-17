@@ -1,0 +1,252 @@
+"""① 소셜 가입·로그인 (구글·네이버·깃허브). 가입과 로그인은 같은 흐름입니다.
+
+GET  /api/auth/options               켜진 제공자와 지금 동의 문서 버전
+POST /api/auth/{provider}/login      {consent_version?, link?} → {authorize_url}. 화면이 그 주소로 이동
+GET  /api/auth/{provider}/callback   제공자가 돌려보내는 곳. 끝나면 화면 / 로 (계정 연결은 /login), 실패하면 /login?error=<코드> 로
+GET  /api/auth/me                    로그인한 사용자
+POST /api/auth/logout
+
+처음 온 사람은 로그인 요청에 지금 동의 문서 버전이 있어야 가입됩니다. 없으면 아무것도 저장하지 않고 consent_required.
+같은 이메일이라고 계정을 합치지 않습니다. 다른 제공자를 붙이려면 로그인한 채로 link=true.
+제공자 토큰은 사용자 정보를 한 번 읽는 데만 쓰고 저장하지 않습니다.
+"""
+
+from __future__ import annotations
+
+import base64
+import hashlib
+import hmac
+import json
+import logging
+import os
+import secrets
+from dataclasses import dataclass
+from typing import Annotated, Literal
+from urllib.parse import urlencode
+
+import httpx
+import psycopg
+from fastapi import APIRouter, Request
+from fastapi.responses import JSONResponse, RedirectResponse, Response
+from pydantic import BaseModel, ConfigDict, StringConstraints
+
+from slotagent.common import session
+from slotagent.common.checks import CheckError
+
+log = logging.getLogger(__name__)
+router = APIRouter(prefix="/api/auth")
+SESSION_SECONDS = 7 * 24 * 3600
+LOGIN_SECONDS = 600
+NO_STORE = {"Cache-Control": "no-store"}
+ProviderName = Literal["google", "naver", "github"]
+
+
+@dataclass(frozen=True)
+class Provider:
+    authorize: str
+    token: str
+    profile: str
+    scope: str | None
+    pkce: bool
+
+
+PROVIDERS = {
+    "google": Provider("https://accounts.google.com/o/oauth2/v2/auth", "https://oauth2.googleapis.com/token",
+                       "https://openidconnect.googleapis.com/v1/userinfo", "openid email profile", True),
+    # 받을 항목은 네이버 앱 설정에서 정함. PKCE 지원은 확인하지 못해 state 와 client_secret 만 씀
+    "naver": Provider("https://nid.naver.com/oauth2.0/authorize", "https://nid.naver.com/oauth2.0/token",
+                      "https://openapi.naver.com/v1/nid/me", None, False),
+    # 공개 정보만 읽음 (권한 요청 없음). 이메일을 숨긴 사람은 이메일이 비어 있음
+    "github": Provider("https://github.com/login/oauth/authorize", "https://github.com/login/oauth/access_token",
+                       "https://api.github.com/user", None, True),
+}
+
+
+class LoginRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    consent_version: Annotated[str, StringConstraints(min_length=1, max_length=100)] | None = None
+    link: bool = False
+
+
+class Refused(Exception):
+    """화면에 코드만 돌려주는 로그인 실패."""
+
+
+def _credentials(provider: str) -> tuple[str, str] | None:
+    pair = tuple(os.environ.get(f"SLOTAGENT_{provider.upper()}_CLIENT_{part}", "").strip() for part in ("ID", "SECRET"))
+    return pair if all(pair) else None
+
+
+def _consent_version() -> str:
+    return os.environ.get("SLOTAGENT_CONSENT_VERSION", "").strip()
+
+
+def _ready(provider: str) -> tuple[str, tuple[str, str]]:
+    public, credentials = session.public_url(), _credentials(provider)
+    if not public or not credentials or not _consent_version():
+        raise NotImplementedError("로그인 설정이 없습니다.")
+    return public, credentials
+
+
+def _http() -> httpx.Client:
+    return httpx.Client(timeout=10)
+
+
+def _set_cookie(response: Response, kind: str, value: str, seconds: int) -> None:
+    name = session.cookie_name(kind)
+    response.set_cookie(name, value, max_age=seconds, path="/", httponly=True, samesite="lax",
+                        secure=name.startswith("__Host-"))
+
+
+def _clear_cookie(response: Response, kind: str) -> None:
+    name = session.cookie_name(kind)
+    response.delete_cookie(name, path="/", httponly=True, samesite="lax", secure=name.startswith("__Host-"))
+
+
+def _read_flow(request: Request) -> dict:
+    try:
+        flow = json.loads(base64.urlsafe_b64decode(request.cookies.get(session.cookie_name("login"), "")))
+    except ValueError:
+        return {}
+    return flow if isinstance(flow, dict) else {}
+
+
+def _profile(provider: str, code: str, state: str, verifier: str, redirect_uri: str) -> tuple[str, str | None, str]:
+    """(제공자 쪽 ID, 이메일, 이름). 응답 원문은 개인정보라 로그에 남기지 않음."""
+    spec, (client_id, secret) = PROVIDERS[provider], _credentials(provider)
+    form = {"grant_type": "authorization_code", "client_id": client_id, "client_secret": secret, "code": code,
+            "redirect_uri": redirect_uri}
+    form |= {"code_verifier": verifier} if spec.pkce else {"state": state}
+    try:
+        with _http() as http:
+            token = http.post(spec.token, data=form, headers={"Accept": "application/json"})
+            token.raise_for_status()
+            access = token.json()["access_token"]   # 200 으로 error 만 주는 제공자도 여기서 걸림
+            answer = http.get(spec.profile, headers={"Authorization": f"Bearer {access}", "Accept": "application/json"})
+            answer.raise_for_status()
+            data = answer.json()
+        if provider == "naver":
+            data = data["response"]
+        subject = data["sub" if provider == "google" else "id"]
+        if isinstance(subject, bool) or not isinstance(subject, (str, int)) or not str(subject).strip():
+            raise ValueError("id")
+        name = data.get("name") or data.get("nickname") or data.get("login") or "사용자"
+        return str(subject), data.get("email") or None, str(name)[:100]
+    except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        log.warning("소셜 로그인 실패: %s %s", provider, type(exc).__name__)
+        raise Refused("provider_failed") from None
+
+
+def _link(conn, provider: str, subject: str, user: int) -> None:
+    conn.execute("INSERT INTO sa_user_identities(user_id, provider, provider_subject) VALUES (%s,%s,%s)",
+                 (user, provider, subject))
+
+
+def _sign_in(conn, provider: str, profile: tuple[str, str | None, str], flow: dict) -> str | None:
+    """새 세션의 쿠키 값. 계정 연결이면 이미 로그인한 상태라 None."""
+    subject, email, name = profile
+    with conn.transaction():
+        # 같은 사람의 첫 로그인 두 개가 겹쳐 계정이 둘 생기는 것을 막음
+        conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (f"login:{provider}:{subject}",))
+        row = conn.execute("SELECT user_id FROM sa_user_identities WHERE provider=%s AND provider_subject=%s",
+                           (provider, subject)).fetchone()
+        if (link := flow.get("link")) is not None:
+            if row is None:
+                _link(conn, provider, subject, link)
+            elif row[0] != link:
+                raise Refused("already_linked")
+            return None
+        if row is not None:
+            user = row[0]
+        else:
+            if flow.get("consent") != _consent_version():
+                raise Refused("consent_required")
+            user = conn.execute("INSERT INTO sa_users(email, name) VALUES (%s,%s) RETURNING user_id",
+                                (email, name)).fetchone()[0]
+            _link(conn, provider, subject, user)
+            conn.execute("INSERT INTO sa_user_consents(user_id, document_version, agreed) VALUES (%s,%s,true)",
+                         (user, flow["consent"]))
+        token = secrets.token_urlsafe(32)
+        conn.execute("DELETE FROM sa_user_sessions WHERE user_id=%s AND expires_at <= now()", (user,))
+        conn.execute("""INSERT INTO sa_user_sessions(user_id, token_hash, expires_at)
+                        VALUES (%s, %s, now() + make_interval(secs => %s))""",
+                     (user, session.token_hash(token), SESSION_SECONDS))
+        return token
+
+
+@router.get("/options")
+def options_route():
+    ready = session.public_url() and _consent_version()
+    return {"providers": [name for name in PROVIDERS if ready and _credentials(name)],
+            "consent_version": _consent_version() or None}
+
+
+@router.post("/{provider}/login")
+def login_route(provider: ProviderName, body: LoginRequest):
+    public, (client_id, _) = _ready(provider)
+    if body.consent_version not in (None, _consent_version()):
+        raise CheckError("invalid_spec", ["동의 문서가 바뀌었습니다. 다시 읽고 동의해 주세요."])
+    spec, state, verifier = PROVIDERS[provider], secrets.token_urlsafe(32), secrets.token_urlsafe(48)
+    flow = {"provider": provider, "state": state, "verifier": verifier, "consent": body.consent_version,
+            "link": session.user_id() if body.link else None}
+    query = {"response_type": "code", "client_id": client_id, "state": state,
+             "redirect_uri": f"{public}/api/auth/{provider}/callback"}
+    if spec.scope:
+        query["scope"] = spec.scope
+    if spec.pkce:
+        digest = hashlib.sha256(verifier.encode()).digest()
+        query |= {"code_challenge": base64.urlsafe_b64encode(digest).rstrip(b"=").decode(), "code_challenge_method": "S256"}
+    response = JSONResponse({"authorize_url": f"{spec.authorize}?{urlencode(query)}"}, headers=NO_STORE)
+    _set_cookie(response, "login", base64.urlsafe_b64encode(json.dumps(flow).encode()).decode(), LOGIN_SECONDS)
+    return response
+
+
+@router.get("/{provider}/callback")
+def callback_route(request: Request, provider: ProviderName, code: str = "", state: str = "", error: str = ""):
+    public, _ = _ready(provider)
+    flow, token, failure = _read_flow(request), None, None
+    try:
+        if flow.get("provider") != provider or not hmac.compare_digest(str(flow.get("state", "")).encode(), state.encode()):
+            raise Refused("expired")
+        if error or not code:
+            raise Refused("cancelled")
+        if flow.get("link") is not None and session.user_id() != flow["link"]:
+            raise Refused("login_required")
+        profile = _profile(provider, code, state, str(flow.get("verifier", "")), f"{public}/api/auth/{provider}/callback")
+        with request.app.state.connect() as conn:
+            token = _sign_in(conn, provider, profile, flow)
+    except Refused as exc:
+        failure = str(exc)
+    except session.LoginRequired:
+        failure = "login_required"
+    except psycopg.errors.UniqueViolation:   # 이 사용자에게 같은 제공자의 다른 계정이 이미 붙어 있음
+        failure = "already_linked"
+    target = f"/login?error={failure}" if failure else "/" if token else "/login"
+    response = RedirectResponse(public + target, 303, headers=NO_STORE)
+    _clear_cookie(response, "login")
+    if token:
+        _set_cookie(response, "session", token, SESSION_SECONDS)
+    return response
+
+
+@router.get("/me")
+def me_route(request: Request):
+    user = session.user_id()
+    with request.app.state.connect() as conn:
+        name, email, plan, providers = conn.execute(
+            """SELECT name, email, CASE WHEN plan_expires_at > now() THEN plan ELSE 'free' END,
+                      ARRAY(SELECT provider FROM sa_user_identities i WHERE i.user_id=u.user_id ORDER BY provider)
+                 FROM sa_users u WHERE user_id=%s""", (user,)).fetchone()
+    return JSONResponse({"user_id": user, "name": name, "email": email, "plan": plan, "providers": providers},
+                        headers=NO_STORE)
+
+
+@router.post("/logout", status_code=204)
+def logout_route(request: Request):
+    if token := request.cookies.get(session.cookie_name()):
+        with request.app.state.connect() as conn:
+            conn.execute("DELETE FROM sa_user_sessions WHERE token_hash=%s", (session.token_hash(token),))
+    response = Response(status_code=204, headers=NO_STORE)
+    _clear_cookie(response, "session")
+    return response

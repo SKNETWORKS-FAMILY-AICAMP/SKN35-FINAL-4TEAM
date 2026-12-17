@@ -9,6 +9,7 @@ from collections.abc import Callable
 
 import httpx
 
+from slotagent.common import session
 from slotagent.common.hashing import canonical_hash
 from slotagent.orchestrator.graph import BackendError
 
@@ -16,13 +17,14 @@ from slotagent.orchestrator.graph import BackendError
 class HttpBackend:
     def __init__(self, client: httpx.Client, drafts: Callable[[int], list[dict]] | None = None):
         self.client = client  # base_url 이 정해진 클라이언트 (시험은 FastAPI TestClient)
+        self._headers = session.forwarded_headers()  # 챗봇 요청을 보낸 사용자로 API 를 부름
         # shortcut: 개선 초안 API 가 없어 같은 프로세스 함수(improve.drafts_for_experiment 를 감싼 것)를 받음.
         # 오케스트레이터를 API 서버와 떼어 놓을 때 초안 API 를 만듦
         self._drafts = drafts
 
     def _call(self, method: str, path: str, body: dict | None = None) -> dict:
         try:
-            r = self.client.request(method, path, json=body)
+            r = self.client.request(method, path, json=body, headers=self._headers)
         except httpx.HTTPError as e:  # 연결 끊김·시간 초과 → 그래프가 blocked 로 받도록
             raise BackendError("unavailable", type(e).__name__) from None
         try:

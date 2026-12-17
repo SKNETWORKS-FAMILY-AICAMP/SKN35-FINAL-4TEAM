@@ -5,7 +5,8 @@ POST /api/slots/{slot_id}/candidates  기준이 아닌 후보
 GET  /api/slots/{slot_id}/candidates  내 자리의 후보 목록 (오케스트레이터 후보 고르기)
 POST /api/experiments                 실험 초안 (plan-proposal 응답 값 + proposal 출처, idempotency_key 선택)
 
-로그인이 정해지기 전이라 만든 사람은 SLOTAGENT_USER_ID (MCP 서버와 같은 값). 없으면 501.
+후보와 실험은 내 에이전트의 자리에만 만들 수 있음. 남의 자리와 없는 자리는 같은 404.
+만든 사람은 로그인한 사용자. 로그인을 켜지 않은 서버(SLOTAGENT_PUBLIC_URL 없음)는 SLOTAGENT_USER_ID (MCP 서버와 같은 값), 없으면 501.
 """
 
 import os
@@ -13,7 +14,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Body, Path, Request, Response
 
-from slotagent.common import contracts
+from slotagent.common import contracts, session
 from slotagent.common.checks import CheckError
 from slotagent.common.hashing import canonical_hash
 from slotagent.engine.advance import comparison_kind, complete_analysis_ids, final_analysis_id
@@ -24,11 +25,21 @@ Id = Annotated[int, Path(ge=1, le=2**63 - 1)]
 
 
 def _user() -> int:
-    # shortcut: 환경 변수 하나로 사용자를 정함, 로그인이 정해지면 요청의 사용자로 바꿈
+    if session.public_url():
+        return session.user_id()
     user = os.environ.get("SLOTAGENT_USER_ID", "")
     if not user.isdigit():
         raise NotImplementedError("SLOTAGENT_USER_ID 가 없습니다.")
     return int(user)
+
+
+def check_slot_owner(conn, slot_id: int, user: int) -> None:
+    if conn.execute(
+        """SELECT 1 FROM sa_slots s JOIN sa_agent_versions v USING (agent_version_id)
+           JOIN sa_agents a USING (agent_id) WHERE s.slot_id = %s AND a.owner_id = %s""",
+        (slot_id, user),
+    ).fetchone() is None:
+        raise CheckError("not_found", ["슬롯이 없습니다."])
 
 
 def _checked(body, part: str) -> dict:
@@ -47,12 +58,13 @@ def register_agent_route(request: Request, body: Annotated[dict, Body()]):
 
 @router.post("/slots/{slot_id}/candidates")
 def register_candidate_route(request: Request, slot_id: Id, body: Annotated[dict, Body()]):
-    req = _checked(body, "register_candidate_request")
+    req, user = _checked(body, "register_candidate_request"), _user()
     key = req.get("idempotency_key")
     with request.app.state.connect() as conn:
+        check_slot_owner(conn, slot_id, user)
         candidate_id = (
             service.register_candidate(conn, slot_id, req)
-            if key is None else _register_candidate_once(conn, slot_id, req, key, _user())
+            if key is None else _register_candidate_once(conn, slot_id, req, key, user)
         )
     return {"candidate_id": candidate_id}
 
@@ -61,13 +73,6 @@ def _register_candidate_once(conn, slot_id: int, req: dict, key: str, user: int)
     payload = {name: value for name, value in req.items() if name != "idempotency_key"}
     request_hash = canonical_hash({"slot_id": slot_id, "request": payload})
     with conn.transaction():
-        owned = conn.execute(
-            """SELECT 1 FROM sa_slots s JOIN sa_agent_versions v USING (agent_version_id)
-               JOIN sa_agents a USING (agent_id) WHERE s.slot_id = %s AND a.owner_id = %s""",
-            (slot_id, user),
-        ).fetchone()
-        if owned is None:
-            raise CheckError("not_found", ["슬롯이 없습니다."])
         conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, %s))", ("candidate:" + key, user))
         row = conn.execute(
             """SELECT candidate_id, request_hash FROM sa_candidate_create_keys
@@ -100,6 +105,9 @@ def create_experiment_route(request: Request, body: Annotated[dict, Body()]):
     req, user = _checked(body, "create_experiment_request"), _user()
     key = req.get("idempotency_key")
     with request.app.state.connect() as conn:
+        # 제안 출처(proposal.request)의 자리도 그대로 저장되므로 같이 확인
+        for slot_id in {req["slot_id"], req["proposal"]["request"]["slot_id"]}:
+            check_slot_owner(conn, slot_id, user)
         if key is None:
             experiment_id, status = service.create_experiment_draft(conn, req, user), "draft"
         else:

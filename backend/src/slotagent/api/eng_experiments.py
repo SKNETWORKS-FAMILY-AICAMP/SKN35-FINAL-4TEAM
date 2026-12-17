@@ -4,6 +4,8 @@ POST /api/experiments/{id}/run    잠금 + 풀이 작업 넣기. 같은 요청�
 POST /api/experiments/{id}/stop   사용자 멈춤. 이미 멈춘 실험이면 지금 상태만 돌려줌
 GET  /api/experiments/{id}/status
 GET  /api/experiments/{id}/results  가장 최근 분석, ?final=true 면 최종 분석(요약·상세 통합 리포트 있는 것, 오케스트레이터용)
+
+네 길 모두 실험을 만든 사람만. 남의 실험과 없는 실험은 같은 404 입니다.
 """
 
 from __future__ import annotations
@@ -14,6 +16,7 @@ from typing import Annotated
 from fastapi import APIRouter, Path, Request
 from fastapi.concurrency import run_in_threadpool
 
+from slotagent.api.eng_intake import _user
 from slotagent.common import contracts, queue
 from slotagent.common.checks import CheckError
 from slotagent.engine import advance
@@ -22,6 +25,13 @@ from slotagent.engine.lock import lock_and_enqueue
 router = APIRouter(prefix="/api/experiments")
 ExperimentId = Annotated[int, Path(ge=1, le=2**63 - 1)]
 STATES = ("pending", "running", "finished", "error", "cancelled")
+
+
+def _check_owner(conn, experiment_id: int) -> None:
+    if conn.execute(
+        "SELECT 1 FROM sa_experiments WHERE experiment_id=%s AND created_by=%s", (experiment_id, _user())
+    ).fetchone() is None:
+        raise CheckError("not_found", ["실험이 없습니다."])
 
 
 def status(conn, experiment_id: int) -> dict:
@@ -134,6 +144,7 @@ def stop(conn, experiment_id: int) -> dict:
 @router.post("/{experiment_id}/run")
 def run_route(request: Request, experiment_id: ExperimentId):
     with request.app.state.connect() as conn:
+        _check_owner(conn, experiment_id)
         return lock_and_enqueue(conn, experiment_id)
 
 
@@ -150,6 +161,7 @@ async def stop_route(request: Request, experiment_id: ExperimentId):
 
     def work():
         with request.app.state.connect() as conn:
+            _check_owner(conn, experiment_id)
             return stop(conn, experiment_id)
 
     return await run_in_threadpool(work)
@@ -158,10 +170,12 @@ async def stop_route(request: Request, experiment_id: ExperimentId):
 @router.get("/{experiment_id}/status")
 def status_route(request: Request, experiment_id: ExperimentId):
     with request.app.state.connect() as conn:
+        _check_owner(conn, experiment_id)
         return status(conn, experiment_id)
 
 
 @router.get("/{experiment_id}/results")
 def results_route(request: Request, experiment_id: ExperimentId, final: bool = False):
     with request.app.state.connect() as conn:
+        _check_owner(conn, experiment_id)
         return results(conn, experiment_id, final)

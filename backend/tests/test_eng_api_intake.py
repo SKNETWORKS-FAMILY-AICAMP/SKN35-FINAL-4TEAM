@@ -101,6 +101,21 @@ def test_register_to_draft_over_http(agent_db_context, agent_request, monkeypatc
     assert "candidates" not in response.json()
     monkeypatch.setenv("SLOTAGENT_USER_ID", str(user_id))
 
+    # 남은 세 길도 같음. 내 자리로 만들면서 제안 출처에만 남의 자리를 넣는 것도 막음
+    monkeypatch.setenv("SLOTAGENT_USER_ID", str(stranger))
+    before = conn.execute("SELECT (SELECT count(*) FROM sa_candidates), (SELECT count(*) FROM sa_experiments)").fetchone()
+    slot_url = f"/api/slots/{slot['slot_id']}/candidates"
+    for path, body in ((slot_url, {**candidate, "label": "S"}), ("/api/experiments/plan-proposal", proposal_req),
+                       ("/api/experiments", create), ("/api/experiments", {**create, "idempotency_key": "s"})):
+        refused(client.post(path, json=body), 404, "not_found")
+    theirs = client.post("/api/agents", json=agent_request).json()
+    foreign = next(s["slot_id"] for s in theirs["slots"] if s["comparable"])
+    monkeypatch.setenv("SLOTAGENT_USER_ID", str(user_id))
+    source = {**create["proposal"], "request": {**proposal_req, "slot_id": foreign}}
+    refused(client.post("/api/experiments", json={**create, "proposal": source}), 404, "not_found")
+    after = conn.execute("SELECT (SELECT count(*) FROM sa_candidates), (SELECT count(*) FROM sa_experiments)").fetchone()
+    assert after == (before[0] + len(theirs["slots"]), before[1])   # 늘어난 후보는 남이 등록한 에이전트의 기준 후보뿐
+
     # 중복 방지 키: 같은 키·같은 요청 → 같은 실험, 같은 키·다른 요청 → 409, 다른 키 → 새 실험
     keyed = {**create, "idempotency_key": "thread-1:sha256:abc"}
     first = client.post("/api/experiments", json=keyed).json()
