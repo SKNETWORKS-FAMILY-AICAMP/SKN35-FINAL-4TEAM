@@ -1,16 +1,4 @@
-type JsonValue = null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue };
-
-type DiagnosticResult = {
-  trial_id: number;
-  status: string;
-  error_code: string | null;
-  http_status: number | null;
-  response_format_valid: boolean | null;
-  output: JsonValue;
-  agent_version: string | null;
-  elapsed_ms: number;
-  unavailable_metrics: string[];
-};
+import type { DiagnosticResult } from "@/features/slotagent/external-diagnostics";
 
 const failureLabels: Record<string, string> = {
   authentication_failed: "인증 실패",
@@ -33,6 +21,10 @@ export function ExternalApiDiagnosticResult({ result }: { result: DiagnosticResu
         <span className={ok ? "pill b ml-auto" : "pill ml-auto"}>
           {result.http_status === null ? "HTTP 응답 없음" : `HTTP ${result.http_status}`}
         </span>
+      </div>
+      <div className="mt-4">
+        <h3>질문</h3>
+        <p className="mt-1 whitespace-pre-wrap break-words">{result.input}</p>
       </div>
       {ok && (
         <div className="mt-4 rounded-lg border border-current/15 px-4 py-3">

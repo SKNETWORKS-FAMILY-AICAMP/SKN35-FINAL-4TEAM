@@ -1,39 +1,121 @@
 import { expect, test } from "@playwright/test";
+import type { DiagnosticReport } from "../src/features/slotagent/external-diagnostics";
 
-test("shows basic API diagnostic examples from API registration", async ({ page }) => {
+const route = "**/api/diagnostics/external/basic";
+const normal: DiagnosticReport = {
+  schema_version: 1,
+  kind: "external_api_basic_diagnostic",
+  generated_at: "2026-12-17T00:00:00Z",
+  scope: "local_demo",
+  control_level: "C1",
+  version_source: "agent_reported_unverified",
+  version_consistency: "consistent",
+  agent_versions: ["local-test-v1"],
+  unavailable_metrics: ["token_cost", "tool_diagnostics", "task_success_rate", "slot_replacement_verdict"],
+  notice: "Response-only diagnosis",
+  summary: {
+    requested: 2, attempted: 2, succeeded: 2, failed: 0, authentication_failed: 0,
+    skipped: 0, stopped_reason: null, diagnostic_error_rate: 0,
+    diagnostic_error_rate_denominator: 2, mean_success_elapsed_ms: 38.2,
+  },
+  results: ["배포 상태", "장애 알림"].map((input, index) => ({
+    trial_id: index + 1, input, status: "ok", error_code: null, http_status: 200,
+    response_format_valid: true, output: `응답: ${input}`, agent_version: "local-test-v1",
+    elapsed_ms: 38.2, unavailable_metrics: ["token_cost", "tool_diagnostics"],
+  })),
+};
+
+test("runs diagnosis from registration and downloads the actual report", async ({ page }) => {
+  await page.route(route, async (request) => {
+    expect(request.request().postDataJSON()).toEqual({ questions: ["배포 상태", "장애 알림"] });
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await request.fulfill({ json: normal });
+  });
   await page.goto("/");
   await page.getByRole("button", { name: "첫 비교 시작하기" }).click();
   await page.getByRole("button", { name: "API로 연결" }).click();
-  await page.getByRole("link", { name: "기본 진단 결과 예시 보기" }).click();
+  await page.getByRole("link", { name: "기본 진단 실행 (로컬 테스트)" }).click();
   await expect(page.getByRole("heading", { name: "외부 API 기본 진단 결과" })).toBeVisible();
-  const summary = page.getByRole("region", { name: "기본 진단 report 예시" });
-  for (const [label, count] of [
-    ["전체 호출", "4건"],
-    ["정상 응답", "1건"],
-    ["연결·인증 실패", "1건"],
-    ["시간 초과·응답 형식 오류", "2건"],
-  ]) {
-    await expect(summary.getByText(label, { exact: true }).locator("xpath=following-sibling::dd[1]")).toHaveText(count);
-  }
+  const run = page.getByRole("button", { name: "진단 실행" });
+  await expect(run).toBeDisabled();
+  await page.getByLabel("테스트 질문").fill("배포 상태\n장애 알림");
+  await run.click();
+  await expect(page.getByRole("status")).toContainText("응답을 기다리고");
+  await expect(page.getByRole("button", { name: "진단 중…" })).toBeDisabled();
 
-  for (const [title, http, format] of [
-    ["정상 응답", "HTTP 200", "정상"],
-    ["인증 실패", "HTTP 401", "확인하지 못함"],
-    ["시간 초과", "HTTP 응답 없음", "확인하지 못함"],
-    ["응답 형식 오류", "HTTP 200", "형식 오류"],
+  const summary = page.getByRole("region", { name: "기본 진단 리포트" });
+  await expect(summary).toBeVisible();
+  for (const [label, value] of [
+    ["실제 호출", "2건"], ["정상 응답", "2건"], ["인증 실패", "0건"],
+    ["기타 오류", "0건"], ["진단 오류율 (인증 실패 제외)", "0.0%"],
   ]) {
-    const card = page.getByRole("article", { name: title, exact: true });
-    await expect(card.getByText(http, { exact: true })).toBeVisible();
-    await expect(card.getByRole("definition").nth(1)).toHaveText(format);
-    for (const metric of ["비용", "도구별 진단"]) {
-      const value = card.getByText(metric, { exact: true }).locator("xpath=following-sibling::dd[1]");
-      await expect(value).toHaveText("측정 불가");
-    }
+    await expect(summary.getByText(label, { exact: true }).locator("xpath=following-sibling::dd[1]")).toHaveText(value);
   }
+  const cards = page.getByRole("article", { name: "정상 응답" });
+  await expect(cards).toHaveCount(2);
+  await expect(cards.first().getByText("응답: 배포 상태", { exact: true })).toBeVisible();
+  await expect(cards.first().getByText("HTTP 200", { exact: true })).toBeVisible();
+  await expect(cards.first().getByText("측정 불가", { exact: true })).toHaveCount(2);
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "JSON 다운로드" }).click();
+  expect((await download).suggestedFilename()).toBe("slotagent-api-diagnostic.json");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
 
-  const normal = page.getByRole("article", { name: "정상 응답" });
-  await expect(normal.getByText("배포 상태 확인", { exact: true })).toBeVisible();
-  await expect(normal.getByText("local-test-v1", { exact: true })).toBeVisible();
-  await expect(normal.getByText("38.2 ms", { exact: true })).toBeVisible();
+test("shows authentication stop and configuration errors without a stale report", async ({ page }) => {
+  const auth: DiagnosticReport = {
+    ...normal, control_level: "C0", version_consistency: "insufficient", agent_versions: [],
+    summary: {
+      ...normal.summary, requested: 2, attempted: 1, succeeded: 0, failed: 1,
+      authentication_failed: 1, skipped: 1, stopped_reason: "authentication_failed",
+      diagnostic_error_rate: null, diagnostic_error_rate_denominator: 0, mean_success_elapsed_ms: null,
+    },
+    results: [{
+      ...normal.results[0], status: "failed", error_code: "authentication_failed",
+      http_status: 401, output: null, agent_version: null, response_format_valid: null,
+    }],
+  };
+  let calls = 0;
+  await page.route(route, async (request) => {
+    if (++calls === 1) await request.fulfill({ json: auth });
+    else await request.fulfill({ status: 503, json: { code: "invalid_spec" } });
+  });
+  await page.goto("/api-diagnostics");
+  await page.getByLabel("테스트 질문").fill("배포 상태\n장애 알림");
+  await page.getByRole("button", { name: "진단 실행" }).click();
+  await expect(page.getByText("인증 실패로 남은 호출을 중단했어요.", { exact: false })).toBeVisible();
+  await expect(page.getByRole("article", { name: "인증 실패" })).toBeVisible();
+  await expect(page.getByText("HTTP 401", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "진단 실행" }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("로컬 진단 대상이 설정되지 않았어요");
+  await expect(page.getByRole("region", { name: "기본 진단 리포트" })).toHaveCount(0);
+});
+
+test("limits questions and does not request data before submit", async ({ page }) => {
+  let requested = false;
+  await page.route(route, (request) => {
+    requested = true;
+    return request.fulfill({ json: normal });
+  });
+  await page.goto("/api-diagnostics");
+  await page.getByLabel("테스트 질문").fill("1\n2\n3\n4\n5\n6");
+  await expect(page.getByRole("button", { name: "진단 실행" })).toBeDisabled();
+  expect(requested).toBe(false);
+});
+
+test("real local backend report (opt-in)", async ({ page }) => {
+  test.skip(process.env.SLOTAGENT_LIVE_DIAGNOSTIC_UI !== "1", "Start configured local fixture and API first");
+  await page.goto("/api-diagnostics");
+  const questions = ["실제 HTTP 테스트 1", "실제 HTTP 테스트 2"];
+  await page.getByLabel("테스트 질문").fill(questions.join("\n"));
+  const response = page.waitForResponse((res) => res.url().endsWith("/api/diagnostics/external/basic"));
+  await page.getByRole("button", { name: "진단 실행" }).click();
+  const actual = await response;
+  expect(actual.status()).toBe(200);
+  const report = await actual.json() as DiagnosticReport;
+  expect(report.summary.succeeded).toBe(2);
+  expect(report.results.map((row) => row.output)).toEqual(questions);
+  await expect(page.getByRole("region", { name: "기본 진단 리포트" })).toBeVisible();
+  await expect(page.getByRole("article", { name: "정상 응답" })).toHaveCount(2);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
