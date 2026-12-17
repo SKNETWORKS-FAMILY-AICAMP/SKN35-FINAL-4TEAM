@@ -2,6 +2,7 @@
 import type {
   ListCandidatesResponse, CreateExperimentRequest, CreateExperimentResponse, PlanProposalRequest, PlanProposalResponse,
   RegisterAgentRequest, RegisterAgentResponse, RegisterCandidateRequest, ReportResponse, ResultsResponse, RunResponse, StatusResponse,
+  TrialExplainResponse,
 } from "@/types/contracts";
 
 async function call<T>(path: string, method = "GET", body?: unknown): Promise<T> {
@@ -28,8 +29,11 @@ export async function getFinalReport(experimentId: number) {
   if (!entry) throw new Error("통합 리포트를 찾을 수 없습니다.");
   const report = await call<ReportResponse>(`/api/reports/${entry.report_id}`);
   if (report.experiment_id !== experimentId) throw new Error("실험과 리포트가 일치하지 않습니다.");
-  return { report, comparisons: results.comparisons };
+  return { report, comparisons: results.comparisons, analysisId: results.analysis_id };
 }
+
+export const explainTrial = (experimentId: number, trialId: number, analysisId?: number) =>
+  call<TrialExplainResponse>(`${base(experimentId)}/trials/${trialId}/explain${analysisId ? `?analysis_id=${analysisId}` : ""}`);
 
 export const stopExperiment = (id: number) => call<StatusResponse>(`${base(id)}/stop`, "POST");
 

@@ -1,5 +1,41 @@
 # 작업 인계 기록
 
+## 2026-12-17 · Claude 2번 · taemin (실패 근거 조회 API, 계약 추가, 4명 확인(사용자 전달), 0원, 커밋 안 함)
+- 계약: `api.schema.json` 에 `trial_explain_response`(+ 부분 모양 4개), 예시 `api_and_jobs.json`, CHANGELOG, TS 다시 생성. DB 변경 없음.
+- 새 파일 `api/eng_trial_explain.py`: `GET /api/experiments/{id}/trials/{trial_id}/explain?analysis_id=<선택>`. 본체는 `grading/eng_explain.py` 그대로(설명 한 줄만 고침). 주인 확인·보관 기간은 `eng_experiments._check_owner` 를 씀.
+- 1번 계정에게: 작업 중이던 `api/eng_app.py` 에 `eng_trial_explain` 가져오기와 `include_router` 두 줄만 더했음. 나눠 커밋할 때 이 두 줄은 이 작업 몫.
+- 확인: 새 시험 `test_eng_trial_explain.py` 10건(실험·분석 확인, held, 로그인, 주인 확인을 하나씩 빼면 시험이 실패하는 것도 확인), 관련 시험 파일 37개에서 실패는 `test_handoff_e2e` 테이블 개수 1건뿐이고 시험 중 다른 작업이 기대값을 바꾼 것이라 다시 돌려 통과. Ruff 0, 화면 타입 검사 통과. 점검 DB 사본의 실제 시행 30건도 네 상황 모두 맞음(`D:\final_test\trial_explain_1217\check_api.txt`). 보관 기간 8일째 404 는 임시 시험으로만 확인. 전체 시험은 안 돌림.
+- 한계: 실제 held 실행 기록으로는 미확인(사본에서 구분만 바꿈). 유형 코드가 다르지만 내용이 비슷한 dev·held 는 막지 않음(② 답 확인 필요). 이 API 를 쓰는 화면은 아직 없음.
+- 검증 요청: `D:\final_test\codex\trial_explain_api_1217\REQUEST.md`. 결과 `REPORT.md`, 판정 '고쳐서'.
+- 검증 반영: (1) held 확인을 응답 만들기 직전으로 옮겨 읽는 사이 held 가 된 유형도 막음. (2) 태그 이름 규칙을 채점 저장(`eng_pipeline.check_verdict`)에서도 검사, 맞지 않는 옛 태그는 `unrecognized_tag` 로 보냄(전에는 조회가 500). (3) 계약의 `grade` 를 객체와 null 로 나눠 TS 에 null 이 들어가게 함(받는 값은 같음). (4) 예시·설명을 실제 응답에 맞춤. (5) 정책·판정·재검사 칸이 비거나 고정되는 변경을 잡는 시험 추가.
+- 반영 뒤 확인: API·채점·계약 관련 시험 파일 54개 통과(Docker 제외), Ruff 0, 타입 검사 통과, 실제 시행 30건 네 상황 그대로 맞음. 전체 시험은 안 돌림.
+- 이어서 보완: (1) 시행 상태와 호출 기록을 한 시점으로 읽어 실행 중 조회 때 어긋나지 않음. (2) 결과 화면에 '통과하지 못한 시행 살펴보기'(`trial-evidence.tsx`) 추가. 리포트 근거에 이미 있던 시행 번호로 조회하고, 어디까지 보일지는 서버가 정함. 후보·실패 유형마다 첫 시행만 나옴. '먼저 볼 곳' 문구는 실패 유형별로 정해 둔 안내이고 원인 판정이 아님. (3) 처음부터 held 로 실행·채점한 시행의 시험(픽스처, 가짜 모델).
+- 화면 시험: 새 시험은 데스크톱·모바일 통과(서버 응답은 가짜). `live-result.spec.ts` 는 실패함. `/comparison-summary` 가짜 응답이 시험에 없어서이고 사본에 넣으면 통과. ④ 시험이라 안 고침.
+- 2차 검증 요청: `D:\final_test\codex\trial_explain_api_1217\REQUEST2.md`. 결과 `REPORT2.md`, 판정 '고쳐서'.
+- 2차 반영: 판정 보류·답 미제출을 오답처럼 말하지 않게, 취소·실행 중·시작 전을 나눠 표시, 분석이 바뀌면 근거를 다시 부름, 이모지가 든 응답의 잘림 표시, 실패 유형 문구를 덜 단정적으로, 옛 태그 배열의 null 원소도 500 대신 `unrecognized_tag`. `explain` 은 autocommit 연결에서만 부르도록 설명에 적음. 관련 시험·실제 시행 30건 다시 통과. 3차 검증 요청: 같은 폴더 `REQUEST3.md`. 결과 `REPORT3.md`, 판정 '그대로'. 남긴 문구 두 개(도구 호출 문제, 판정 설정)만 그 뒤에 고치고 화면 시험을 다시 돌림. 분석 전환 시험은 저장소에 없음(같은 화면에서 분석을 고르는 기능이 생기면 넣기).
+- 다음 (사용자 방향 확인, 4명 확인 전, 코드 변경 없음): 고객에게 dev 는 전부, held 는 단계별 도구 이름·순서·시간까지 보여 주는 4판 초안 `D:\final_test\trial_explain_1217\contract_draft_v4.md`. dev `ERROR_COUNTS_BEFORE_AFTER` 가 held 5개 유형·15문항과 같은 자료를 써서 겹치는 유형은 열면 안 됨. ②④에게 보낼 글은 `to_role2`·`to_role4` 의 `explain_customer_scope_1217.md`.
+- 안 고친 것: 성공 여부·실패 유형은 합의대로 held 에도 나가므로 같은 문항을 여러 번 돌리면 정답을 좁히는 단서가 됨(얼마나 되는지 안 재 봄).
+
+## 2026-12-17 · Claude 2번 · taemin (실패 근거 API 계약 3판 초안, 코드·계약 변경 없음, 0원, 4명 확인 전)
+- `D:\final_test\trial_explain_1217\contract_draft_v3.md`·`trial_explain_response.v3.draft.json`. ② 의견 반영: held 는 `conditions: null`, DB 의 어느 팩에서든 같은 유형 코드가 held 면 `public`, 개수 칸은 `_count`.
+- 확인: `check_contract_v3.py` 로 점검 DB 사본 30건을 다섯 상황(dev 로그인 끔·켬, 다른 팩에서 held, 실행 팩에서 held 로그인 끔·켬)에서 바꿔 문제 0건. held 는 사본에서 구분만 바꾼 것이라 실제 held 실행은 아님. 404·주인 확인·보관 기간은 API 가 없어 미확인.
+- 답 받음(사용자 전달): ②는 3개 유형을 확장본에서 dev 로 되돌림, ④는 4,000자 동의. 되돌리기 전 확장본을 DB 에 올리면 그 유형은 계속 `public` 이 됨.
+- 남은 일: ②의 답 1개(코드는 다르지만 비슷한 dev·held 유형. 응답 모양과는 무관) / 팀에 3판 보내기(미전달) → 4명 확인 → `api.schema.json`·API·시험.
+
+## 2026-12-17 · Claude · taemin (실패 근거 API 계약 2판에 ② 회신 받음, 답장 초안, 코드·계약 변경 없음, 0원)
+- ② 의견: `full` 은 ①추천대로 / held 는 `conditions: null`(조건 수 안 줌) / DB 의 어느 팩에서든 같은 유형 코드가 held 면 `public`. 모두 받기로 하고 답장에 적음(사용자 확인 전).
+- ①이 넓힌 것: 세 번째 규칙으로 held 가 된 유형도 `conditions: null`. `public` 의 조건 수 이름은 `passed_count`·`failed_count`·`undecided_count`.
+- 확인: v0.1 dev 30개가 v0.2·v0.3 에서 이미 held. v0.1·v0.3 공통 50개 유형은 질문 틀이 같음. ②가 말한 v0.5-350-review3 은 저장소에 없어 미확인.
+- 답장 `D:\final_test\to_role2\explain_contract_reply_1217.md`(미전달). 남은 일: ②의 답 2개, ④의 4,000자 답 → 3판 → 4명 확인 → `api.schema.json`·API·시험.
+
+## 2026-12-17 · Claude · taemin (시행 실패 근거 API 계약 초안 2판, 코드·계약 변경 없음, 0원, 4명 확인 전)
+- `D:\final_test\trial_explain_1217\contract_draft.md` 를 고치고 응답 모양 `trial_explain_response.draft.json` 을 새로 만듦. 응답을 `full`(정답 포함)·`public`(허용한 칸만) 둘로 나누고 서버가 고름. ①추천: `full` 은 로그인을 켜지 않은 서버의 dev 문항만.
+- 확인: 15문항 점검 DB 사본 30건(모두 dev)이 두 모양에 맞고, `public` 에 정답·답·인용의 글자 값이 그대로 나온 것 0건(`check_contract.txt`). held 와 `full`/`public` 고르는 규칙은 미확인(코드 없음).
+- API 를 붙일 때: `explain_trial()` 은 시행이 요청한 실험의 것인지 확인하지 않으므로 경로에서 먼저 확인할 것.
+- 남은 일: ②④ 답(초안 맨 위 표 4개) → `api.schema.json`·CHANGELOG → API·시험. ②④에게 전달함(12/17), 답 대기. ③ 확인은 아직.
+- 사용자 말로 ②④·팀에 보낼 글은 모두 전달됨(12/17). 아래 기록의 "미전달"은 끝난 것.
+- 요금제 제한(`eng_limits.py` 등 커밋 안 된 9개 파일)은 다른 세션 작업으로 보고 건드리지 않음.
+
 ## 2026-12-17 · Claude · taemin (구독 테스트 결제, 토스페이먼츠, 0원, 커밋 안 함)
 - 새 파일 `api/eng_payments.py`, DB `0018_payments.sql`(`sa_payments`), 화면 `features/slotagent/payment.ts` 와 내 계정의 구독 버튼. 한 번 결제에 30일, 남은 기간이 있으면 이어 붙임. 새 의존성·계약 변경 없음(응답 모양은 로그인 API 와 같이 4명 확인 때 추가).
 - 흐름: 주문 저장 → 토스 결제창(카드 정보는 거기서만) → `/api/payments/success` 에서 금액 비교 후 승인 → `/login?payment=<결과>`. 멱등 키 = 주문번호, 겹쳐 돌아와도 기간은 한 번만 늘어남.

@@ -25,6 +25,7 @@ from slotagent.api import (
     eng_limits,
     eng_payments,
     eng_plan_proposal,
+    eng_trial_explain,
     external_diagnostics,
     intake_chat,
 )
@@ -169,6 +170,7 @@ def create_app(connect: Callable | None = None) -> FastAPI:
     app.include_router(eng_auth.router)
     app.include_router(eng_payments.router)
     app.include_router(eng_experiments.router)
+    app.include_router(eng_trial_explain.router)
     app.include_router(eng_plan_proposal.router)
     app.include_router(eng_intake.router)
     app.include_router(intake_chat.router, dependencies=[Depends(_check_retention)])
