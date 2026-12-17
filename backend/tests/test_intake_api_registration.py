@@ -42,4 +42,4 @@ def test_api_registers_baselines_without_slot_comparison(agent_db_context, agent
     read = next(slot for slot in agent["slots"] if slot["access"] == "read")
     rejected = client.post(f"/api/slots/{read['slot_id']}/candidates",
                            json=load("api_and_jobs.json")["api.register_candidate_request"])
-    assert rejected.status_code == 422 and rejected.json()["code"] == "wrong_slot", rejected.text
+    assert rejected.status_code == 409 and rejected.json()["code"] == "wrong_slot", rejected.text
