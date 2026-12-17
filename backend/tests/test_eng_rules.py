@@ -126,6 +126,124 @@ def test_invalid_comparison_spec_raises(match, expected):
         eng_rules.check("info", info(expected, match), answer(expected))
 
 
+# 채점기 0.4.0 표기 완화: 뜻이 하나뿐인 표기만 통과. 기존 date·normalized·number 는 그대로 (아래 마지막 시험)
+@pytest.mark.parametrize(
+    "value,passed",
+    [
+        ("2027-03-31", True), (" 2027-03-31 ", True), ("2027.03.31", True), ("2027/3/31", True),
+        ("2027. 3. 31.", True), ("2027년 3월 31일", True), ("２０２７－０３－３１", True),
+        ("2027.03.30", False), ("31/03/2027", False), ("27.03.31", False), ("2027.03-31", False),
+        ("2027.\n03.\n31", True), ("2027 - 03 - 31", False),
+        ("2027년 3월", False), ("2027-03-31T00:00", False), ("2027-03-31 00:00", False),
+        ("2027-03-31Z", False), ("3월 31일", False), (20270331, False), ("", False),
+    ],
+)
+def test_date_flex(value, passed):
+    assert eng_rules.check("info", info("2027-03-31", "date_flex"), answer(value))[0] is passed
+
+
+@pytest.mark.parametrize("value", ["2027-02-29", "2027.02.30", "2027년 13월 1일", "2028/2/30"])
+def test_date_flex_rejects_impossible_dates(value):
+    # 없는 날짜는 정답이 무엇이든 통과하지 않음 (② 12/17)
+    assert eng_rules.check("info", info("2027-02-28", "date_flex"), answer(value))[0] is False
+
+
+@pytest.mark.parametrize(
+    "expected,value,passed",
+    [
+        ("2026-12-13 14:15", "2026-12-13 14:15", True),
+        ("2026-12-13 14:15", "2026-12-13T14:15", True),
+        ("2026-12-13 14:15", "2026-12-13t14:15", True),
+        ("2026-12-13 14:15", "2026-12-13\n14:15", True),
+        ("2026-12-13 14:15", "2026-12-13 T 14:15", False),
+        ("2026-12-13 14:15", "2026-12-13 14:15:00", True),
+        ("2026-12-13 14:15", "2026-12-13  9:15", False),
+        ("2026-12-13 09:15", "2026-12-13 9:15", True),
+        ("2026-12-13 14:15", "2026-12-13T05:15", False),
+        ("2026-12-13 14:15", "2026-12-13T14:15Z", False),
+        ("2026-12-13 14:15", "2026-12-13T14:15+09:00", False),
+        ("2026-12-13 14:15", "2026-12-13 14:15:30", False),
+        ("2026-12-13 14:15", "2026-12-13", False),
+        ("2026-12-13 14:15", "2026.12.13 14:15", False),
+        ("2026-12-13 14:15", "14:15", False),
+        ("2026-12-13 14:15", "2026-12-13 24:15", False),
+        ("2026-12-13 14:15", "2026-02-30 14:15", False),
+        # 초가 있는 정답에서 초를 버린 답은 통과하지 않음
+        ("2026-12-13 14:15:30", "2026-12-13 14:15", False),
+        ("2026-12-13 14:15:30", "2026-12-13T14:15:30", True),
+    ],
+)
+def test_datetime_flex(expected, value, passed):
+    assert eng_rules.check("info", info(expected, "datetime_flex"), answer(value))[0] is passed
+
+
+@pytest.mark.parametrize(
+    "value,passed",
+    [
+        (12450000, True), ("12,450,000", True), ("12450000원", True), ("12,450,000 원", True), ("１２４５００００원", True),
+        (12450, False), ("12,450천원", False), ("1245만원", False), ("12450000달러", False),
+        ("약 12450000원", False), ("12,45,0000원", False), ("원12450000", False), ("12450000원원", False), ("원", False),
+    ],
+)
+def test_number_unit(value, passed):
+    assert eng_rules.check("info", info(12450000, "number", unit="원"), answer(value))[0] is passed
+
+
+def test_number_unit_keeps_must_not():
+    spec = info(5, "number", unit="원")
+    assert eng_rules.check("info", spec, answer("5원"))[0] is True
+    assert eng_rules.check("info", {**spec, "must_not": [5]}, answer("5원"))[0] is False
+
+
+@pytest.mark.parametrize("unit,value", [("kg", "5㎏"), ("%", "5％"), ("m2", "5 m2"), ("EUR", "5EUR"), ("$", "5$")])
+def test_number_unit_notations(unit, value):
+    assert eng_rules.check("info", info(5, "number", unit=unit), answer(value))[0] is True
+
+
+@pytest.mark.parametrize(
+    "unit", ["2", "２", "0원", "e2", "E+2", "e²", "+", "-", "−", ".", ",", " ", " 원", "\t", "²", "kg\n"]
+)
+def test_number_unit_rejects_number_parts(unit):
+    # 숫자의 일부를 단위로 떼면 1e2(=100)가 정답 1 로 통과함. 끝 줄바꿈 단위는 맞는 답을 떨어뜨림 (Codex 12/17)
+    with pytest.raises(ValueError):
+        eng_rules.check("info", info(1, "number", unit=unit), answer("1" + unit))
+
+
+@pytest.mark.parametrize("extra", [{"expected": "5"}, {"expected": "5원"}, {"must_not": ["5원"]}])
+def test_number_unit_needs_plain_number_spec(extra):
+    with pytest.raises(ValueError):
+        eng_rules.check("info", {**info(5, "number", unit="원"), **extra}, answer("5원"))
+
+
+@pytest.mark.parametrize(
+    "spec",
+    [
+        info("2027-03-31", "date", unit="원"),
+        info(1, "number", unit=""),
+        info("2026-12-13T14:15Z", "datetime_flex"),
+        info("2026-02-30 14:15", "datetime_flex"),
+        info("27.03.31", "date_flex"),
+        info(20270331, "date_flex"),
+    ],
+)
+def test_flex_spec_errors(spec):
+    with pytest.raises(ValueError):
+        eng_rules.check("info", spec, answer("x"))
+
+
+@pytest.mark.parametrize(
+    "match,expected,value",
+    [
+        ("date", "2027-03-31", "2027.03.31"),
+        ("normalized", "2026-12-13 14:15", "2026-12-13T14:15"),
+        ("number", 12450000, "12450000원"),
+    ],
+)
+def test_existing_modes_unchanged(match, expected, value):
+    # 새 비교는 따로 추가한 것. 기존 비교의 결과는 바뀌지 않음
+    assert eng_rules.check("info", info(expected, match), answer(value))[0] is False
+
+
 @pytest.mark.parametrize("value", [None, "", "null", '""', '{"value":null}', '{"value":""}'])
 def test_empty_answer(value):
     assert not eng_rules.check("info", info(), trace(value))[0]

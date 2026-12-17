@@ -39,7 +39,8 @@ from slotagent.common.db_names import col, table
 
 # 0.2.0: 조건 calls·args_include_items (12/10)
 # 0.3.0: link v3, exact_writes 범위·args_forbid_tokens, info.allow_empty, 승인 matching_rule (12/16)
-GRADER_VERSION = "0.3.0"
+# 0.4.0: info match date_flex·datetime_flex, number 의 unit (표기 완화, 기존 비교는 그대로) (12/17)
+GRADER_VERSION = "0.4.0"
 TRIAL_JOB_MAX_ATTEMPTS = 3
 
 # 실행 중 실제 원인이 보존된 분류만 연결합니다. 일반 RuntimeError 등은 추측하지 않습니다.
