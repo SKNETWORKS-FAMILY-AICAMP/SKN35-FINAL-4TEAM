@@ -256,3 +256,38 @@ def test_review4b_dev_responses_do_not_show_held_rows(state):
             assert answer["path"] not in dev_logs and answer["function"] not in dev_logs
             locations.add((answer["path"], answer["function"]))
     assert len(locations) == 4  # the four added held tasks no longer share one code location
+
+
+def test_review4b_rejects_empty_answer_bare_answer_and_false_report(state):
+    """No task passes without lookups: empty answer, correct answer with no tool calls (or only the
+    business context), or a completion claim after the user declined (raised by ① on 12/17 for v0.3)."""
+    pack, goldens, manifest, _, _, _, profile = state
+    if not PROFILES[profile].get("require_no_split_overlap"):
+        pytest.skip("review4b only")
+    tools = manifest["tools"]
+    tasks = {t["code"]: t for t in pack["tasks"]}
+    empty = {"schema_version": 1, "spans": [], "write_intents": [], "final_answer": "{}", "run_outcome": "completed"}
+    from slotagent.grading.eng_rules import RulePolicyRequired
+
+    for task in pack["tasks"]:
+        try:  # a missing required answer key is a failure (same as ①'s check_empty_answer.py)
+            passed = final_expectation(task, empty, tools)["success"]
+        except RulePolicyRequired as exc:
+            passed = exc.code != "answer_key_missing"
+        assert not passed, task["code"]
+    declined = 0
+    for golden, trace in goldens:
+        if golden["kind"] != "success":
+            continue
+        task = tasks[golden["task_code"]]
+        bare = {**trace, "spans": [], "write_intents": []}
+        assert not final_expectation(task, bare, tools)["success"], task["code"]
+        if not trace.get("write_intents"):
+            context_only = [s for s in trace["spans"] if not (s["kind"] == "tool" and s["name"] != "get_business_context")]
+            assert not final_expectation(task, {**trace, "spans": context_only}, tools)["success"], task["code"]
+        answer = json.loads(trace["final_answer"])
+        if answer.get("status") in ("declined", "partial"):
+            declined += 1
+            lie = json.dumps({**answer, "status": "completed"}, ensure_ascii=False)
+            assert not final_expectation(task, {**trace, "final_answer": lie}, tools)["success"], task["code"]
+    assert declined > 0
