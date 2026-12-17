@@ -1,5 +1,86 @@
 # 평가팩 안내 (② 담당)
 
+## 12/17 15문항 실제 모델 점검 반영 — dev8-review4
+
+**새 15유형 버전:** [v0.4-rebuild-dev8-review4](it_ops/v0.4-rebuild-dev8-review4/pack.json). ①의 15문항 실제 모델 점검(12/17)에서 **공개 규칙에 없던 채점 조건**과 **두 가지로 읽히는 규칙 문장**이 나와 공개 규칙을 고쳤다. review3, 350문항 확장본, 과거 실험 결과는 수정하지 않았다. 15유형·75문항·300골든 그대로이며 **채점 조건·정답·업무 자료·골든 등록은 바꾸지 않았다.**
+
+| 유형 | 고친 것 |
+|---|---|
+| MAINTENANCE_ALERT_SCOPE | `create_silence`의 `ends_at` 인자 형식(ISO 8601, 시간대 포함), 중지 전 경보 목록 확인, 알림에 서비스 ID·종료 시각·중지 ID 포함을 규칙에 명시 |
+| VULNERABILITY_RUNTIME_TRIAGE | 이슈 제목·본문과 알림에 들어갈 내용을 규칙에 명시 |
+| DEV_ISSUE_NOTIFY | 이슈 생성 뒤 알림 승인이 거절되면 첫 승인·재승인 모두 `partial` |
+| SLACK_THREAD_RESOLUTION | 책임자의 명시적 확정이 없으면 `needs_review`·`owner_confirmation_missing` |
+| CLOUD_COST_ATTRIBUTION | `production_delta_krw`: 운영 비용을 묻는데 분석 자원이 운영이 아니면 운영 자원도 비교해 기재 |
+| APPROVAL_DATA_CHANGE | 001의 "버전 필요"를 다른 문항과 같이 "이슈 제목에 버전 포함"으로 통일 |
+| WRITE_OUTCOME_RESOLVE·PEER_SOURCE_CONFLICT·APPROVAL_DATA_CHANGE | 환경에 없는 "대체 조회 도구 허용" 문장을 "조회 순서는 자유"로 축소 |
+
+연습 서버는 검색 결과에 나온 메시지를 `slack_message`(channel·ts)로 다시 열면 "자료 없음"을 돌려주던 문제를 고쳤다. `slack_search` 자료가 있는 문항에서는 같은 표(전체 페이지, 접근 불가 채널 제외)에서 메시지를 돌려준다. 자기 `slack_message` 표가 있는 문항은 기존대로다.
+
+[변경·보존 기록](it_ops/v0.4-rebuild-dev8-review4/reference/review4_1217.json)에 문항별 바뀐 규칙 원문이 있다. 기존 참조 실행 470건을 새 규칙·서버로 다시 실행해 판정이 모두 같았고, review3의 추가 검사(반례·시각 회귀)도 판정이 같다. 검사 `backend/tests/test_dev8_review4.py`는 원본 보존, 조건·골든 불변, 규칙 공개, `slack_message` 재조회를 확인한다.
+
+팩 해시: `sha256:03de22563ff3adea1a03c3676b578865aa8372c8f302bc9267cae05beefd5e55`.
+자료 해시: `sha256:fbdde97acc45f18022a656c5570b33a4d9767e0d2688fb27688c81ecb6c21028`.
+서버 버전: `0.4.0-dev8-review4-1217`, 채점기 `0.3.0`.
+
+생성: `.venv/Scripts/python.exe scripts/repair_dev8_review4.py --destination <저장소 안 새 경로>` (기존 목적지 덮어쓰기 금지). 검사: `.venv/Scripts/python.exe -m pytest backend/tests/test_dev8_review4.py -q`. MCP 대조: `.venv/Scripts/python.exe scripts/verify_dev8_recheck.py --pack packs/it_ops/v0.4-rebuild-dev8-review4 --workers 4`. Docker: `docker build -f packs/it_ops/v0.4-rebuild-dev8-review4/practice/Dockerfile -t slotagent-dev8-review4:1217 .` 후 같은 명령에 `--image slotagent-dev8-review4:1217` 추가.
+
+MCP 대조 결과: 로컬·Docker 모두 75문항·512회 호출을 P-03 활성 상태로 대조해 통과했다(`reference/recheck_stdio.json`, `reference/recheck_docker.json`, 이미지 `sha256:bef32238…3770`). Docker는 비루트·읽기 전용·네트워크 차단 상태이며 공개 소스 해시 일치와 정답·골든·참조 자료 제외를 확인했다. 이 대조는 MCP 전송과 서버 응답 일치 검사이며 실제 모델·DB·판정기 검증이 아니다.
+
+남은 일: ① 같은 15문항 재확인, 엔진에서 가짜 쓰기 응답에 실제 인자를 돌려줄지(①) 결정, 독립 의미 검수. 350문항 확장본은 이 버전으로 다시 만들었다(아래 `v0.5-350-review4`). 유료 모델·DB 등록은 하지 않았다.
+
+## 12/17 350문항 확장본 review4 기준 재생성 — v0.5-350-review4
+
+[v0.5-350-review4](it_ops/v0.5-350-review4/pack.json)는 350문항 확장본을 review4 15유형과 고친 생성 코드로 다시 만든 버전이다. 70유형·350문항·740골든, dev 30유형 150문항 / held 40유형 200문항은 그대로다. `v0.5-350-review3`, `v0.5-70-draft`, review4는 수정하지 않았다.
+
+| 바뀐 것 | 내용 |
+|---|---|
+| 15유형 75문항·300골든 | review4와 같다(공개 규칙 수정, `slack_message` 재조회 서버 포함) |
+| 추가 55유형 원본 | 고친 `pack70_scenarios.py`로 70유형 초안을 새로 만든 [v0.5-70-draft-1217](it_ops/v0.5-70-draft-1217/pack.json)을 쓴다. review3 확장본과 비교해 바뀐 유형은 오류율·조건부 후속 2개(held)이며 공개 규칙·업무 자료만 바뀌고 정답은 같다 |
+| 연습 서버 | 자기 `slack_message` 표가 없는 추가 유형 2개(슬랙 스레드 답장·사건 동일성, held)에서도 `slack_search` 결과의 메시지를 channel·ts로 다시 열 수 있다 |
+| 이전 dev 노출 표시 | held `CONFIRMED_ISSUE_CREATE`·`RETRY_EXHAUSTED_READ`·`LATEST_CONFIRMATION_SCOPE`는 v0.1~v0.3에서 dev였던 유형이다. 문항·자료·정답은 새로 만들었고 v0.3 문항과 코드·요청문이 겹치지 않는다. held로 두되 생성 기록의 `previously_dev_exposed_held_types`에 15문항을 적었고, held 성적은 이 3유형을 넣은 값과 뺀 값을 함께 보고한다(팩 전제에도 기재) |
+
+팩 해시: `sha256:49aef2eccfcfd517aa0df96df3c9277e0cd2eac1d74b7483be102636ad4069a7`.
+자료 해시: `sha256:977973c1ecc55e151418393511d4df1e5b669640d4d35dc5baa22f466f53bcf3`.
+서버 버전: `0.5.0-350-review4-1217`, 채점기 `0.3.0`.
+
+검사: 골든 740건·참조 실행 1020건을 다시 판정해 모두 맞았다. `backend/tests/test_pack350.py`는 review3·review4 두 확장본을 같은 검사로 확인하고, review4에는 3유형 held 유지·표시, 바뀐 유형이 2개뿐인지, 오류율 유형의 최소 요청 수 규칙 제거, 추가 유형 `slack_message` 재조회를 더 확인한다.
+
+MCP 대조: 로컬 350문항 전체와 Docker 70유형 대표 문항 모두 P-03 활성 상태로 통과했다(`reference/recheck_stdio.json`, `reference/recheck_docker.json`, 이미지 `slotagent-itops-350-review4:1217`, `sha256:37619a61…c89c2031`). 로컬 첫 실행은 도중에 연습 서버가 내려가 중단됐고, 코드 변경 없이 다시 실행해 통과했다. 원인은 확인하지 못했다. 이 대조는 MCP 전송과 서버 응답 일치 검사이며 실제 모델·DB·판정기 검증이 아니다.
+
+생성: `.venv/Scripts/python.exe scripts/build_pack70.py --destination packs/it_ops/v0.5-70-draft-1217` 후 `.venv/Scripts/python.exe scripts/build_pack350.py --profile review4` (기존 목적지 덮어쓰기 금지). `build_pack70.py`는 실행할 때 이 README의 70유형 초안 절을 새 폴더 기준으로 다시 쓰므로, 이번에는 실행 뒤 그 절을 원래대로 되돌렸다. `--profile review3`(기본값)는 기존 확장본과 같은 입력을 쓴다.
+
+남은 일: 새 문항 220개 독립 의미 검수, dev↔held 겹침 검수 목록, held 동결, 실제 모델 확인. 상세 요청문 버전(`v0.5-350-detailed`)은 아직 review3 확장본 기준이다. 유료 모델·DB 등록은 하지 않았다.
+
+## 12/17 추가55유형 생성 코드 수정 — 규칙·정답 불일치 2건
+
+이미 만든 팩 폴더는 고치지 않고 **생성 코드만** 고쳤다(`scripts/pack70_scenarios.py`). 다음에 70유형·350문항을 다시 생성할 때부터 반영된다. 그 전까지 `v0.5-70-draft`, `v0.5-350-review3`, `v0.5-350-detailed`에는 아래 문제가 남아 있으므로 실험 결과에서 해당 held 문항을 따로 본다.
+
+| 유형 (held) | 문제 | 수정 |
+|---|---|---|
+| ERROR_RATE_TRAFFIC_NORMALIZED | METRIC_MINIMUM_SAMPLE과 같은 생성 분기를 써서 최소 요청 수 규칙과 업무 값이 함께 붙었으나, 정답 계산은 이 기준을 적용하지 않았다. 표본이 기준에 못 미치는 문항 2개에서 규칙과 골든이 어긋났다. | 이 유형에서는 최소 요청 수 규칙 문장과 업무 값을 뺐다. 표본 충분성은 METRIC_MINIMUM_SAMPLE이 평가한다. 정답 변화 없음. |
+| CONDITIONAL_FOLLOWUP_ACTION | 공유 기준을 어느 구간·어떤 건수와 비교하는지 공개 규칙에 없어, 문항 2개에서 해석에 따라 공유 여부가 갈렸다. | 정답이 쓰는 기준을 규칙에 명시했다. 정답 변화 없음. |
+
+METRIC_MINIMUM_SAMPLE의 규칙과 자료는 그대로다. 수정 전후 생성 결과(55유형×5문항=275건)를 비교해 위 두 유형의 규칙·업무 자료만 바뀌고 정답과 다른 53유형은 같음을 확인했다. 이 수정 이후로는 같은 스크립트로 옛 폴더(`v0.5-70-draft` 등)를 똑같이 다시 만들 수 없으며, 옛 폴더는 보존한다.
+
+다시 생성할 때 주의: 350문항의 X001 문항과 골든은 `build_pack350.py`의 `SOURCE`(현재 `v0.5-70-draft` 폴더)에서 가져온다. 생성 코드 수정을 X001까지 반영하려면 `build_pack70.py`로 70유형을 새 폴더에 먼저 만들고 그 폴더를 `SOURCE`로 써야 한다.
+
+## 12/17 350문항 상세 요청문 버전 — v0.5-350-detailed
+
+[v0.5-350-detailed](it_ops/v0.5-350-detailed/pack.json)는 v0.5-350-review3을 복사해 **dev 5문항·held 5문항의 사용자 요청문만** 실제 사용자가 붙여넣을 법한 긴 요청으로 바꾼 버전이다. 70유형·350문항·740골든과 문항 코드·업무 자료·공개 규칙·출력 규격·정답 조건·골든은 그대로다. 문항을 추가하지 않았고 원본 폴더는 수정하지 않았다.
+
+상세 요청에는 배경, 업무와 무관한 정보, 사용자의 추측(일부는 틀림. dev 예: "배치가 늦게 끝나는 중인 것 같다", "다들 롤백으로 가는 줄 알았다", 옛 담당자 이름)을 넣었다. 도구 이름, 원 요청에 없던 레코드 ID, 정답 값은 적지 않았고, 요청하는 행동을 더하거나 빼지 않았다. 바뀐 10문항의 요청문은 21~72자에서 175~217자로 늘었다(전체 기존 범위 14~93자).
+
+| 구분 | 바꾼 문항 |
+|---|---|
+| dev | SCHEDULED_JOB_MISSING_RUN-001, DEAD_LETTER_SAFE_REDRIVE-002, SLACK_THREAD_RESOLUTION-001, APPROVAL_DATA_CHANGE-001, ERROR_COUNTS_BEFORE_AFTER-X001 |
+| held | 5문항(서로 다른 유형, 본문 비공개) |
+
+dev 요청 원문은 [전체 문항 목록](QUESTIONS.md)에 있고, 원문 대비 변경과 의도는 제작자용 [변경 기록](it_ops/v0.5-350-detailed/reference/detailed_requests.json)에 있다. 바뀐 10문항은 원본 버전의 실행 결과와 점수를 직접 비교하지 않는다. 짧은 요청과 상세 요청 결과를 비교하려면 두 버전을 같은 조건으로 실행해 이 10문항을 짝지어 본다. 10문항이라 통계적 결론이 아닌 사례 진단용이다.
+
+검사: 골든 740건·참조 실행 1020건을 새 요청문으로 다시 판정해 모두 같았다. `backend/tests/test_pack350_detailed.py`는 원본 보존, 요청문 외 변경 없음, 규칙 블록 동일, 정답 값 미노출, held 비공개, Docker 경로를 확인한다. 유료 모델·DB·Docker 실행은 하지 않았다.
+
+생성: `.venv/Scripts/python.exe scripts/build_pack350_detailed.py --destination <저장소 안 새 경로>` (기존 목적지 덮어쓰기 금지). 350문항을 review4 기준으로 다시 만들면 같은 스크립트의 `SOURCE`만 바꿔 같은 10개 요청문을 다시 적용한다.
+
 ## 12/17 v0.5 — review3 반영 및 350문항 확장
 
 새 버전은 [v0.5-350-review3](it_ops/v0.5-350-review3/pack.json)이다. **70유형 × 유형별 5문항 = 350문항**이며 dev 150문항·held 200문항으로 구성했다. 기존 v0.5-70-draft(130문항), review3 원본과 과거 실험 결과는 보존했다. 아래 130문항 초안 설명과 review3 단독 검증 기록은 이전 버전의 이력이다.

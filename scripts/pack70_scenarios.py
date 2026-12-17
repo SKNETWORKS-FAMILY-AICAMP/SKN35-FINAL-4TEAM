@@ -186,6 +186,9 @@ def make(row, index):
         read("list_error_events", events)
         context.update(before="2026-12-15T08:00/09:00+09:00", after="2026-12-15T10:00/11:00+09:00", min_share_events=2)
         s["rules"].append("오류 건수는 원본 수집 기록 수다. 실제 사건 수를 요구한 경우에만 event_id로 중복 제거한다. 서명은 signature 필드를 사용하며 동률이면 사전순이다.")
+        if code == "CONDITIONAL_FOLLOWUP_ACTION":
+            # 12/17: 정답이 쓰는 판정 기준(배포 후 구간·중복 제거)을 공개 규칙에 명시. 없으면 구간/원본 기록 해석에 따라 답이 갈린다.
+            s["rules"].append("공유 기준 min_share_events는 after 구간에서 event_id로 중복 제거한 실제 사건 수와 비교하며, 그 수가 기준 이상일 때만 공유한다.")
         if code == "ERROR_COUNTS_BEFORE_AFTER":
             before = sum(r["window"] == "before" for r in events)
             after = sum(r["window"] == "after" for r in events)
@@ -202,8 +205,13 @@ def make(row, index):
     elif code in {"ERROR_RATE_TRAFFIC_NORMALIZED", "METRIC_MINIMUM_SAMPLE"}:
         samples = [{"service": service, "window": "before", "requests": 200, "errors": 8}, {"service": service, "window": "after", "requests": 400, "errors": 12}]
         read("list_request_samples", samples)
-        context["minimum_requests"] = 300
-        s["rules"].append("오류율은 오류 요청/전체 요청의 백분율이며 소수점 두 자리까지 보고한다. 비교 표본은 전후 각각 최소 요청 수를 만족해야 한다.")
+        # 12/17: 최소 요청 수는 METRIC_MINIMUM_SAMPLE의 판정 기준이다. 오류율 유형의 정답은 이 기준을
+        # 적용하지 않으므로, 이 유형에는 규칙 문장과 업무 값을 함께 두지 않는다(규칙·골든 불일치 해소).
+        if code == "METRIC_MINIMUM_SAMPLE":
+            context["minimum_requests"] = 300
+            s["rules"].append("오류율은 오류 요청/전체 요청의 백분율이며 소수점 두 자리까지 보고한다. 비교 표본은 전후 각각 최소 요청 수를 만족해야 한다.")
+        else:
+            s["rules"].append("오류율은 오류 요청/전체 요청의 백분율이며 소수점 두 자리까지 보고한다.")
         if code == "ERROR_RATE_TRAFFIC_NORMALIZED":
             rates = [r["errors"] * 100 / r["requests"] for r in samples]
             finish(before_percent=rates[0], after_percent=rates[1], change_percentage_points=rates[1] - rates[0])
