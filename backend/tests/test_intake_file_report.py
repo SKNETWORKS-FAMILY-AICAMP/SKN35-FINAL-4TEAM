@@ -29,6 +29,19 @@ def test_file_spec_to_final_report(demo_db, monkeypatch):
     assert response.status_code == 200, response.text
     reports = response.json()["reports"]
     assert len(reports) == 1 and reports[0]["kind"] == "unified"
+    report = client.get(f"/api/reports/{reports[0]['report_id']}")
+    assert report.status_code == 200, report.text
+    content = report.json()["content"]
+    counts = {}
+    for row in content["detail"]["by_template"]:
+        counts[row["label"]] = counts.get(row["label"], 0) + row["n"]
+    assert counts
+    for label, count in counts.items():
+        assert f"실행 기록 출처 (채점 완료 시행): {label} · 플랫폼 기록 {count}건" in content["premises"]
+    assert not any("러너 기록" in note for note in content["premises"])
+    groups = [group for comparison in content["detail"]["pilot_comparisons"] for group in comparison["groups"]]
+    assert any(group["dimension"] == "필수 조회 기능 수" for group in groups)
+    assert not any("GitHub" in group["dimension"] for group in groups)
     with connect() as conn:
         assert conn.execute(
             "SELECT experiment_id, kind FROM sa_reports WHERE report_id=%s",

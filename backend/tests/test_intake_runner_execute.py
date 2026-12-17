@@ -13,6 +13,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from eng_write_examples import snapshot
 from test_eng_worker import dependencies
 
+from slotagent import runner_signing
 from slotagent.common.hashing import canonical_hash
 from slotagent.common.llm import FakeModel, Reply
 from slotagent.common.snapshot import HARNESS_VERSION, trial_seed
@@ -144,3 +145,60 @@ def test_execute_sign_submit_and_resume_without_rerun(tmp_path, monkeypatch):
         server.shutdown()
         server.server_close()
         thread.join(timeout=5)
+
+
+@pytest.mark.parametrize("retry_before_expiry", [False, True])
+def test_expired_submission_is_preserved_and_next_run_leases_work(tmp_path, monkeypatch, retry_before_expiry):
+    key = Ed25519PrivateKey.generate()
+    first = work_item()
+    second = copy.deepcopy(first)
+    second["job"]["trial_id"] = 1202
+    second["lease"].update(job_id=402, lease_id="runner:101#next")
+    work = iter([first, second])
+    responses = iter(([503] if retry_before_expiry else []) + [410, 200])
+    leases, executions, submissions = [], [], []
+    outbox = tmp_path / "submission.json"
+    url = "http://127.0.0.1:8000"
+
+    def request(_base_url, route, body):
+        if route == "/runner/v1/lease":
+            item = next(work)
+            leases.append(item["job"]["trial_id"])
+            return item
+        assert route == "/runner/v1/submit"
+        verify_submission(body, key.public_key())
+        submissions.append(body)
+        status = next(responses)
+        response = httpx.Response(status, request=httpx.Request("POST", url + route),
+                                  json={"code": "lease_expired"} if status == 410 else {})
+        response.raise_for_status()
+        return {"receipt_id": 2, "trial_id": 1202}
+
+    def run(item):
+        trial_id = item["job"]["trial_id"]
+        executions.append(trial_id)
+        return {**load("trace.json"), "trial_id": trial_id, "attempt": item["trial"]["attempt"]}
+
+    monkeypatch.setattr(runner_signing, "request_local", request)
+    if retry_before_expiry:
+        with pytest.raises(httpx.HTTPStatusError) as error:
+            run_once(url, outbox, key, run)
+        assert error.value.response.status_code == 503
+        assert outbox.exists()
+        saved_bytes = outbox.read_bytes()
+
+    with pytest.raises(httpx.HTTPStatusError) as error:
+        run_once(url, outbox, key, run)
+    assert error.value.response.status_code == 410
+    assert not outbox.exists()
+    expired, = tmp_path.glob("submission.*.expired.json")
+    assert json.loads(expired.read_text(encoding="utf-8")) == submissions[0]
+    if retry_before_expiry:
+        assert expired.read_bytes() == saved_bytes
+        assert submissions[0] == submissions[1]
+    assert leases == executions == [1201]
+
+    assert run_once(url, outbox, key, run) == {"receipt_id": 2, "trial_id": 1202}
+    assert leases == executions == [1201, 1202]
+    assert expired.exists()
+    assert json.loads(outbox.read_text(encoding="utf-8")) == submissions[-1]

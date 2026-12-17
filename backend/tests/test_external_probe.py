@@ -62,6 +62,14 @@ def test_probe_rejects_non_loopback_url():
         probe_agent_v1("https://example.test/v1/agent", TEST_KEY, TrialRequest(trial_id=27, input="check"))
 
 
+@pytest.mark.parametrize("location", ["text", "nested-value", "nested-key", "version"])
+def test_local_probe_rejects_credential_echo(endpoint, location):
+    with pytest.raises(ProbeError) as error:
+        probe_agent_v1(endpoint + "/echo-key/" + location, TEST_KEY, TrialRequest(trial_id=27, input="check"))
+    assert (error.value.code, error.value.status_code) == ("invalid_response", 200)
+    assert TEST_KEY not in str(error.value)
+
+
 @pytest.mark.parametrize(
     "example",
     load("external_api_basic_diagnostic.json")["cases"],

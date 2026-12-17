@@ -49,6 +49,21 @@ def test_basic_report_actual_http(client, endpoint, monkeypatch):
     assert TEST_KEY not in response.text
 
 
+@pytest.mark.parametrize("location", ["text", "nested-value", "nested-key", "version"])
+def test_local_report_does_not_expose_echoed_credential(client, endpoint, monkeypatch, location):
+    configure(monkeypatch, endpoint + "/echo-key/" + location)
+    response = client.post(ROUTE, json={"questions": ["check"]})
+    assert response.status_code == 200
+    assert TEST_KEY not in response.text
+    report = response.json()
+    row = report["results"][0]
+    assert (row["status"], row["error_code"], row["http_status"]) == ("failed", "invalid_response", 200)
+    assert row["response_format_valid"] is False
+    assert row["output"] is None and row["agent_version"] is None
+    assert report["agent_versions"] == [] and report["control_level"] == "C0"
+    assert report["summary"]["failed"] == 1 and report["summary"]["succeeded"] == 0
+
+
 def test_auth_failure_stops_and_excludes_from_error_rate(client, endpoint, monkeypatch):
     configure(monkeypatch, endpoint, "wrong-key")
     response = client.post(ROUTE, json={"questions": ["one", "two", "three"]})

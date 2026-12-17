@@ -16,6 +16,27 @@ from slotagent.stats.exclusion_diagnostics import (
 )
 
 
+def _required_read_count(capabilities):
+    return sum(cap.endswith(".read") for cap in capabilities)
+
+
+def _record_source_premises(conn, grading_run_id):
+    rows = conn.execute(
+        """SELECT ec.label, t.record_source, count(*)
+             FROM sa_trial_grades g JOIN sa_trials t USING (trial_id)
+             JOIN sa_experiment_candidates ec USING (experiment_candidate_id)
+            WHERE g.grading_run_id = %s AND g.grade_status = 'graded'
+            GROUP BY ec.label, t.record_source ORDER BY ec.label, t.record_source""",
+        (grading_run_id,),
+    ).fetchall()
+    labels = {"platform": "플랫폼 기록", "runner": "러너 기록", "customer": "고객 기록"}
+    premises = [f"실행 기록 출처 (채점 완료 시행): {label} · {labels[source]} {count}건"
+                for label, source, count in rows]
+    if any(source == "runner" for _, source, _ in rows):
+        premises.append("러너 기록: 고객 실행기가 제출한 토큰 수·시간·도구 결과입니다. 서명 검증은 제출자와 무결성을 확인하며 측정 정확성을 보증하지 않습니다.")
+    return premises
+
+
 def _details(conn, grading_run_id, candidate_count, evidence):
     grades = conn.execute(
         """SELECT ec.label, template.code, g.trial_id, g.success, g.out_of_scope, g.first_fail_type,
@@ -132,7 +153,7 @@ def build(conn, analysis_id: int, kind: str) -> dict | None:
             absolute_values[base, candidate].append(f"성공 1건당 비용 기준 {value_a:.4f}원 · 후보 {value_b:.4f}원")
         else:
             absolute_values[base, candidate].append(f"풀이 시간 중앙값 기준 {value_a:.3f}초 · 후보 {value_b:.3f}초")
-    premises = []
+    premises = _record_source_premises(conn, grading_run_id)
     reporting = prereg.get("pilot_reporting", {})
     for model, reason in reporting.get("excluded_models", {}).items():
         premises.append(f"기술 관문 제외: {model} · {reason}")
@@ -155,7 +176,7 @@ def build(conn, analysis_id: int, kind: str) -> dict | None:
             premises.append(f"리포트 생성 시점 모델 간 판정 일치 (참고): {agreed}/{len(model_verdicts)} · "
                             + ", ".join(f"{model}: {verdict}" for model, verdict in model_verdicts))
     metadata = {
-        template_id: (code, sum(cap.startswith("github.") and cap.endswith(".read") for cap in caps))
+        template_id: (code, _required_read_count(caps))
         for template_id, code, caps in conn.execute(
             """SELECT DISTINCT k.template_id, template.code, template.required_capabilities
                  FROM sa_trials t JOIN sa_tasks k USING (task_id) JOIN sa_templates template USING (template_id)
@@ -241,7 +262,7 @@ def build(conn, analysis_id: int, kind: str) -> dict | None:
         groups = defaultdict(list)
         for i, template_id in enumerate(pair.template_ids):
             code, cap_count = metadata[template_id]
-            groups["필수 GitHub 조회 기능 수", str(cap_count)].append(i)
+            groups["필수 조회 기능 수", str(cap_count)].append(i)
             for dimension, field in (("서버 방식", "server_mode"), ("업무 묶음", "work_group")):
                 label = reporting.get("templates", {}).get(code, {}).get(field)
                 if label is not None:
