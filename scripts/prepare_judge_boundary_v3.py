@@ -228,10 +228,10 @@ def build(output=None):
     files = []
     for split, rows in buckets.items():
         name = split + '.jsonl'
-        (output / name).write_text(''.join(encoded(r) + '\n' for r in rows), encoding='utf-8')
+        (output / name).write_text(''.join(encoded(r) + '\n' for r in rows), encoding='utf-8', newline='\n')
         files.append(name)
     for name, value in values.items():
-        (output / name).write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        (output / name).write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
         files.append(name)
     summary = {'version': 'sft-v3-boundary-candidate', 'source_manifest_sha256': digest(source / 'manifest.json'),
                'counts': {s: len(rows) for s, rows in buckets.items()},
@@ -244,7 +244,7 @@ def build(output=None):
                                     for q in QUESTIONS} for s in buckets},
                'test_policy': 'Original48 labels/records preserved; no test inference. Original39 moved only by name to legacy_validation.',
                'independent_held': False, 'file_sha256': {n: digest(output / n) for n in files}}
-    (output / 'manifest.json').write_text(json.dumps(summary, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    (output / 'manifest.json').write_text(json.dumps(summary, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     print(encoded(summary['counts']))
     return summary
 

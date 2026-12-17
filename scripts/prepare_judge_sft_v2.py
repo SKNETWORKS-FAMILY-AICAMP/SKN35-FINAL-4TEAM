@@ -262,13 +262,13 @@ def build(output=None):
     files = []
     for split, rows in buckets.items():
         name = f'{split}.jsonl'
-        (output / name).write_text(''.join(encoded(r) + '\n' for r in rows), encoding='utf-8')
+        (output / name).write_text(''.join(encoded(r) + '\n' for r in rows), encoding='utf-8', newline='\n')
         files.append(name)
     contract = json.loads((source / 'input_contract.json').read_text(encoding='utf-8'))
     contract.update(version=VERSION, system_prompts=systems,
                     system_prompt_sha256={q: hashlib.sha256(s.encode()).hexdigest() for q, s in systems.items()})
     for name, value in [('example_index.json', index), ('input_contract.json', contract), ('contrast_pairs.json', pairs)]:
-        (output / name).write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        (output / name).write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
         files.append(name)
     result_manifest = {'version': VERSION, 'source_v1_manifest_sha256': digest(source / 'manifest.json'),
         'split_policy': 'Frozen v1 template groups; synthetic contrast pairs added to existing train groups only',
@@ -282,7 +282,7 @@ def build(output=None):
                    'Test labels/membership are preserved; only deterministic input/quote formatting is revised. No test inference.',
                    'No GPU run, model weights download, production rubric or DB change.'],
         'file_sha256': {name: digest(output / name) for name in files}}
-    (output / 'manifest.json').write_text(json.dumps(result_manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    (output / 'manifest.json').write_text(json.dumps(result_manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     print(encoded({'output': str(output), 'counts': {s: len(v) for s, v in buckets.items()},
                    'synthetic_pairs': len(pairs), 'max_quote_tokens': max(quote_sizes)}))
     return result_manifest

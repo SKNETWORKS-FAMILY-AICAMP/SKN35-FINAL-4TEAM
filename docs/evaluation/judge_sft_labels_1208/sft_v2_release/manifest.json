@@ -1,6 +1,6 @@
 {
   "version": "sft-judge-v2",
-  "source_v1_manifest_sha256": "2340b9fa24a34ae4406d7e378c5b67442f543765598db9f1ec6aa679d488c27d",
+  "source_v1_manifest_sha256": "9feb2205ecaa91f4f4a7aca5ee1bb35219108a42d7a64afb99647dbf9fdb5f06",
   "split_policy": "Frozen v1 template groups; synthetic contrast pairs added to existing train groups only",
   "splits": {
     "train": {
@@ -93,11 +93,11 @@
     "No GPU run, model weights download, production rubric or DB change."
   ],
   "file_sha256": {
-    "train.jsonl": "fa8924ddcbdeedf1a485fd8e074318ecb6da6a64be76a3bea101b6443b67bd48",
-    "validation.jsonl": "339ed68fb9cbd12883298c817d17a96d31013225d6b6bcf457c9c2df124a23c8",
-    "test.jsonl": "6062eb4537f4dcd7dcb9a9d39a0d0554cb6f0ce3a16e26ea4d6daa3eb96d1d0e",
-    "example_index.json": "451b0f011a0effe6de525c467af68444b645c2b67ccb31446d25b46c1d5f8a68",
-    "input_contract.json": "616ab7a6bf5aa3fa263130edf387f8fa45920ebe2f724f04e2d066c8c7a883b3",
-    "contrast_pairs.json": "cc08a8c0154cae39dc962a56ad4e96c81acf924690d5f30b0122f9ce47b360fa"
+    "train.jsonl": "f76ac72fe202d7502e5490242e6223cc4b1640da33b91fba048dd9427d475149",
+    "validation.jsonl": "fc2a50ecf138e6ec48566a2e55f3cea2bb4b3fc1ed5df4d8482fd5f3add85cac",
+    "test.jsonl": "4b255e3d47333ce23b1cd8144c7915291a5dc6a63a997fe4ca3b84d9a5e861ea",
+    "example_index.json": "9be4c8a3fbb97b7e6f5a3a7d711dd294ee61986ef1d9a370f289c294d5c1a037",
+    "input_contract.json": "616c730708b9472be9753b64b12c92744ba66070ec1b4db36103b383e46e5865",
+    "contrast_pairs.json": "61f1be572bbdc32f2cb4d8ea2684680cb9498f0fc90d004eaadfc15fb5c9aef3"
   }
 }

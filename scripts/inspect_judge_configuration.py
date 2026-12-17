@@ -69,5 +69,5 @@ if __name__ == "__main__":
         raise SystemExit("Choose a new output path; preserve previous evidence")
     value = inspect(args.database)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    args.output.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline='\n')
     print(json.dumps(value, ensure_ascii=False))

@@ -222,7 +222,7 @@ def build(output=None):
             if p['prompt'] in prompts or encoded(p['trace']) in traces:
                 raise ValueError('Protected evaluation copied')
     for split, rows in buckets.items():
-        (output / f'{split}.jsonl').write_text(''.join(encoded(r) + '\n' for r in rows), encoding='utf-8')
+        (output / f'{split}.jsonl').write_text(''.join(encoded(r) + '\n' for r in rows), encoding='utf-8', newline='\n')
         if split in ('test', 'legacy_validation'):
             assert (output / f'{split}.jsonl').read_bytes() == (source / f'{split}.jsonl').read_bytes()
     files = {'example_index.json': index, 'input_contract.json': {**contract, 'version': 'sft-v5-boundary-candidate'},
@@ -233,14 +233,14 @@ def build(output=None):
                                   'calculations': 'sidecar recomputation only; no extra inference messages',
                                   'new_missing_grounded_omissions': len(omissions)}}
     for name, value in files.items():
-        (output / name).write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        (output / name).write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     manifest = {'version': 'sft-v5-boundary-candidate', 'source_manifest_sha256': digest(source / 'manifest.json'),
                 'counts': {s: len(v) for s, v in buckets.items()}, 'new_synthetic_cases': {s: len(v) for s, v in added.items()},
                 'split_policy': 'Whole siblings grouped; validation changes values, IDs and trace order. Shared families; not independent held.',
                 'independent_held': False, 'selection_policy': old['selection_policy'],
                 'label_counts': {s: {q: dict(Counter(i['answer'] for i in index if i['split'] == s and i['question_kind'] == q)) for q in QUESTIONS} for s in buckets},
                 'file_sha256': {p.name: digest(p) for p in sorted(output.iterdir()) if p.is_file()}}
-    (output / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    (output / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     return manifest
 
 
