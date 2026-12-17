@@ -106,6 +106,13 @@ def run_once(base_url: str, outbox: Path, key: Ed25519PrivateKey, execute_work) 
         rejected = outbox.with_name(f"{outbox.stem}.{uuid4().hex}.version-mismatch{outbox.suffix}")
         outbox.rename(rejected)
         raise
+    except httpx.HTTPStatusError as exc:
+        if exc.response.status_code == 410:
+            # The platform rejected this expired submission. Preserve the signed
+            # evidence without blocking the next invocation from leasing work.
+            expired = outbox.with_name(f"{outbox.stem}.{uuid4().hex}.expired{outbox.suffix}")
+            outbox.rename(expired)
+        raise
     if not isinstance(receipt, dict) or receipt.get("trial_id") != submission["payload"]["trace"]["trial_id"]:
         raise ValueError("Invalid receipt; keep the outbox for reconciliation")
     return receipt

@@ -122,6 +122,7 @@ def _request_trial(endpoint: str, api_key: str, request: TrialRequest, timeout_s
         raise ProbeError("invalid_response", response.status_code) from None
     if result.trial_id != request.trial_id:
         raise ProbeError("invalid_response", response.status_code)
+    _reject_credential_echo(result, api_key, response.status_code)
     return result, response.status_code
 
 def _contains_key(value: JsonValue, key: str) -> bool:
@@ -132,6 +133,12 @@ def _contains_key(value: JsonValue, key: str) -> bool:
     if isinstance(value, dict):
         return any(key in name or _contains_key(item, key) for name, item in value.items())
     return False
+
+
+def _reject_credential_echo(result: TrialResponse, api_key: str, status: int) -> None:
+    # Neither local nor HTTPS diagnostics may expose the operator's credential in the report.
+    if _contains_key(result.output, api_key) or api_key in result.agent_version:
+        raise ProbeError("invalid_response", status)
 
 
 def _request_https_trial(endpoint: str, api_key: str, request: TrialRequest, timeout_sec: float):
@@ -149,7 +156,5 @@ def _request_https_trial(endpoint: str, api_key: str, request: TrialRequest, tim
         raise ProbeError("invalid_response", status) from None
     if result.trial_id != request.trial_id:
         raise ProbeError("invalid_response", status)
-    # An upstream must not make the operator's credential visible to the browser.
-    if _contains_key(result.output, api_key) or api_key in result.agent_version:
-        raise ProbeError("invalid_response", status)
+    _reject_credential_echo(result, api_key, status)
     return result, status
