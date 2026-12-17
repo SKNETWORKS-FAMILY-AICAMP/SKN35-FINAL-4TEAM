@@ -179,6 +179,24 @@ def test_plan_replan_requeries_once_and_hands_over_all_reports(decision, split):
     assert graded["submitted"] and graded["judge_pending"]
 
 
+@pytest.mark.parametrize("report", ["", "틀린 결론"])
+def test_plan_replan_hands_over_tool_results_even_if_report_lacks_evidence(report):
+    plan, t, base, flow = PLANS[RULE_CODE], task(RULE_CODE), runner.base_snapshot(), runner.load_flow("plan_replan")
+    reads = calls(plan)
+    replies = [Reply(text="계획"), *reads, reads[0], Reply(text=report), Reply(text=REPLAN), Reply(text=report),
+               submit(plan["answer"])]
+    trace, _ = runner.run_trial(flow, t, 1, FakeModel(replies), base, read_only=True)
+    tools = [s for s in trace["spans"] if s["kind"] == "tool" and s["name"] != "submit_answer"]
+    later = [s["attributes"]["agent.input"] for s in trace["spans"] if "agent.input" in s["attributes"]][2:]
+    assert tools and len(later) == 3   # 대조, 다시 조회, 제출
+    for text in later:
+        records = [json.loads(line) for line in text.splitlines() if line.startswith('{"args"')]
+        assert len(records) == len(reads)   # 같은 조회를 두 번 해도 한 번만
+        assert {(r["tool"], r["result"]) for r in records} == {(s["name"], s["tool_result"]) for s in tools}
+    assert "도구 기록 (실행기가 남긴 원문):\n없음" in later[-1]   # 두 번째 조회 역할은 아무것도 안 부름
+    assert runner.grade(t, trace, base, flow)["rule_success"] is True
+
+
 def test_plan_replan_text_answer_is_submission_missing():
     plan, t, base, flow = PLANS[CODE], task(), runner.base_snapshot(), runner.load_flow("plan_replan")
     model = FakeModel([Reply(text="계획"), *calls(plan), Reply(text="보고"), Reply(text=DONE),
