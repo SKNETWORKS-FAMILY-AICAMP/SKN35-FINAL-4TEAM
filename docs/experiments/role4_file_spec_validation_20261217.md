@@ -70,4 +70,4 @@ Trial ID/status/outcome/cost/model spans/tool spans:
 Final report=1; total trials=2
 ```
 
-Both trials completed, with two LLM spans and one successful read-tool span each. Recorded total cost: 21.414374550 KRW. The final unified report assertion was reached. The user-provided excerpt ends at the final report print, before pytest's final summary; confirm the pytest exit/teardown before closing the branch. This is a one-task real-model integration smoke, not proof of scoring accuracy, statistical significance, or compatibility with arbitrary specifications. No held task was used.
+Both trials completed, with two LLM spans and one successful read-tool span each. Recorded total cost: 21.414374550 KRW. The final unified report assertion was reached. The user confirmed pytest exit code 0 after the final report output; teardown/normal exit verified by user. The exact pytest timing was not supplied. This is a one-task real-model integration smoke, not proof of scoring accuracy, statistical significance, or compatibility with arbitrary specifications. No held task was used.
