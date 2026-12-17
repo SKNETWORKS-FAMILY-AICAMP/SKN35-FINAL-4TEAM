@@ -227,6 +227,64 @@ def test_error_on_tools_list_fails_start(definitions):
     assert_closed(client)
 
 
+def test_many_notifications_do_not_close_session(definitions):
+    """호출 중·쉬는 동안 쌓인 알림이 많아도 끊지 않습니다 (12/17 재현: 예전에는 128개에서 끊김)."""
+    with session(definitions, "noisy") as client:
+        for _ in range(3):
+            assert client("list_issues", ARGS, 10).startswith("[")
+
+
+def test_endless_notifications_stop_at_deadline(definitions):
+    client = session(definitions, "flood")
+    with client:
+        started = time.monotonic()
+        with pytest.raises(ToolEnvironmentError) as caught:
+            client("list_issues", ARGS, 1)
+        assert time.monotonic() - started < 5
+    assert "제한 시간" in caught.value.detail
+    assert_closed(client)
+
+
+CHECK = {"tool": "list_issues", "arguments": ARGS, "expect": '"number":145'}
+
+
+def test_start_check_passes(definitions):
+    with session(definitions, check=CHECK) as client:
+        assert client("list_issues", ARGS, 5).startswith("[")
+
+
+@pytest.mark.parametrize("mode,change,detail", [
+    ("ok", {"expect": "성공 글"}, "기대한 응답을 주지 않음"),  # 실패를 일반 글로 주는 서버
+    ("tool_error", {"expect": "failed"}, "기대한 응답을 주지 않음"),  # isError 는 글이 맞아도 실패
+    ("rpc_error", {}, "코드 -32603"),
+    ("ok", {"tool": "없는_도구"}, "서버에 없음"),
+])
+def test_start_check_fails_before_ready(definitions, caplog, mode, change, detail):
+    """키 오류를 모델 호출 전에 잡습니다. 서버가 낸 글은 로그에 남기지 않습니다."""
+    client = session(definitions, mode, check={**CHECK, **change})
+    with pytest.raises(ToolEnvironmentError) as caught:
+        client.start()
+    assert detail in caught.value.detail
+    assert_closed(client)
+    assert "Authentication" not in caplog.text and '"number"' not in caplog.text
+
+
+def test_start_check_refuses_declared_write_tool(definitions):
+    tools = [{"name": t["name"], "inputSchema": t["parameters"], "annotations": {"readOnlyHint": False}} for t in definitions]
+    client = session(definitions, inventory=tools, check=CHECK)
+    with pytest.raises(ToolEnvironmentError) as caught:
+        client.start()
+    assert "조회 전용이 아니라고" in caught.value.detail
+    assert_closed(client)
+
+
+@pytest.mark.parametrize("check", [None, {}, {"tool": "a", "arguments": {}}, {"tool": "a", "arguments": [], "expect": "x"},
+                                   {"tool": "a", "arguments": {}, "expect": " "}])
+def test_bad_check_setting_is_rejected(check):
+    with pytest.raises(ValueError, match="check"):
+        stdio.LocalStdioConfig({"github": {"command": ["server"], "check": check}})
+
+
 def test_env_masking_forms(definitions, monkeypatch):
     monkeypatch.setenv("ENG_TEST_KEY", 'sec"ret\nline')
     with session(definitions, "echo_env_json", env=["ENG_TEST_KEY"]) as client:

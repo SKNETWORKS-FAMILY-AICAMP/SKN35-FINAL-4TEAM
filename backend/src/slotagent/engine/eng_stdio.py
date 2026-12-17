@@ -37,7 +37,6 @@ VERSIONS = {VERSION, "2025-06-18", "2025-03-26", "2024-11-05"}
 MAX_TOOL_PAGES = 50
 MIN_SECRET = 8  # 이보다 짧은 값은 보통 글자와 겹쳐 가릴 수 없어 시작하지 않습니다.
 MAX_MESSAGE = 1024 * 1024
-MAX_MESSAGES = 128
 TREE_WAIT_SEC = 2.0
 LOCAL_STARTUP_SEC = 60.0  # 외부 MCP 는 첫 기동에 20초 넘게 걸리기도 함 (12/17 markitdown)
 MANIFEST_URI = "slotagent://practice/manifest"  # ② 연습 서버가 내는 매니페스트 자원
@@ -236,6 +235,7 @@ class StdioTools:
         cancel_signals=(),
         expect_manifest=None,
         env=(),
+        check=None,
     ):
         if expect_manifest is not None and (not isinstance(expect_manifest, dict) or not expect_manifest):
             raise ValueError("expect_manifest 는 비지 않은 객체여야 합니다.")
@@ -274,6 +274,7 @@ class StdioTools:
         }
         self.environment["PYTHONUTF8"] = "1"
         self.env_names = _env_names(env)
+        self.check = _check_spec(check)
         self.process = None
         self._job = None
         self._state = "new"
@@ -399,6 +400,8 @@ class StdioTools:
                     raise ToolEnvironmentError(detail="등록한 도구가 서버에 없거나 인자 스키마가 다름")
                 if self.expect_manifest is not None:
                     self._check_manifest(deadline)
+                if self.check is not None:
+                    self._check_call({entry["name"]: entry for entry in listed}, deadline)
                 self._transition("ready")
                 self.request_sent.clear()
             except OSError:
@@ -425,6 +428,22 @@ class StdioTools:
             raise ToolEnvironmentError(detail="매니페스트 형식이 맞지 않음") from None
         if not isinstance(actual, dict) or any(k not in actual or actual[k] != v for k, v in self.expect_manifest.items()):
             raise ToolEnvironmentError(detail="서버 버전 또는 데이터 해시가 기대값과 다름")
+
+    def _check_call(self, listed, deadline):
+        """모델을 부르기 전에 조회 도구를 한 번 불러 키·권한을 확인합니다. 서버가 낸 글은 남기지 않습니다."""
+        entry = listed.get(self.check["tool"])
+        if entry is None:
+            raise ToolEnvironmentError(detail="시작 확인에 쓸 도구가 서버에 없음")
+        if (entry.get("annotations") or {}).get("readOnlyHint") is False:
+            raise ToolEnvironmentError(detail="시작 확인에 쓸 도구를 서버가 조회 전용이 아니라고 밝힘")
+        result = self._rpc("tools/call", {"name": self.check["tool"], "arguments": self.check["arguments"]}, deadline)
+        content = result.get("content")
+        if not isinstance(content, list):
+            raise ToolEnvironmentError(detail="도구 응답 형식이 맞지 않음")
+        text = "\n".join(_block_text(block)[0] for block in content)
+        # 실패를 isError 없이 일반 글로 주는 서버도 있어 성공했을 때만 나오는 글을 찾습니다.
+        if result.get("isError", False) is not False or self.check["expect"] not in text:
+            raise ToolEnvironmentError(detail="시작 확인 호출이 기대한 응답을 주지 않음 (키·권한 확인 필요)")
 
     def __call__(self, name, arguments, timeout_sec):
         seconds = min(_duration(timeout_sec), self.timeout_sec)
@@ -493,7 +512,7 @@ class StdioTools:
                 self.process.stdin.write(payload)
                 self.process.stdin.flush()
                 self.request_sent.set()
-                for _ in range(MAX_MESSAGES):
+                while True:  # 알림이 많은 정상 서버도 있어 개수로 끊지 않습니다. 제한 시간이 지나면 프로세스를 끝냅니다.
                     line = self.process.stdout.readline(MAX_MESSAGE + 1)
                     if not line:
                         raise EOFError
@@ -543,7 +562,6 @@ class StdioTools:
                         raise ToolEnvironmentError()
                     output.append(message["result"])
                     return
-                raise ToolEnvironmentError()
             except (OSError, EOFError):
                 # 종료 코드는 정리 전에 읽어야 우리가 끝낸 것과 구분됩니다.
                 try:
@@ -674,30 +692,49 @@ def _log_failure(stage, exc):
         log.warning("MCP %s 실패: %s", stage, exc.detail or exc.reason)
 
 
+def _check_spec(check):
+    if check is None:
+        return None
+    if (
+        not isinstance(check, dict)
+        or set(check) != {"tool", "arguments", "expect"}
+        or not isinstance(check["arguments"], dict)
+        or any(not isinstance(check[key], str) or not check[key].strip() for key in ("tool", "expect"))
+    ):
+        raise ValueError("check 는 tool(이름)·arguments(객체)·expect(성공했을 때만 나오는 글)가 필요합니다.")
+    return copy.deepcopy(check)
+
+
 class LocalStdioConfig:
     """운영자가 신뢰한 로컬 명령만 등록합니다. 후보/모델에서 명령을 추정하지 않습니다.
 
     워커는 풀이 시작 검사 뒤 open을 호출하며, 각 attempt에 새 세션을 만듭니다.
-    서버 값은 argv 목록, 또는 {"command": argv, "expect_manifest": {...}, "env": [...]} 입니다(뒤 두 칸 중 하나 이상).
+    서버 값은 argv 목록, 또는 {"command": argv, "expect_manifest": {...}, "env": [...], "check": {...}} 입니다(뒤 세 칸 중 하나 이상).
     expect_manifest 는 Docker 없이 여는 러너도 시작 전 검사(P-03)로 서버 버전·데이터 해시를 맞춰 보게 합니다.
     env 는 서버에 넘길 환경 변수의 이름입니다(API 키 등). 값은 이 PC 의 환경 변수에서 읽습니다.
+    check 는 풀이마다 모델을 부르기 전에 한 번 하는 조회 호출입니다: {"tool", "arguments", "expect"}.
+    expect 는 성공했을 때만 나오는 글이어야 합니다. 운영자가 조회 도구인지 확인하고 적습니다.
     """
 
     def __init__(self, commands, *, timeout_sec=None, startup_timeout_sec=None):
         if not isinstance(commands, dict) or not commands:
             raise ValueError("서버 이름별 신뢰한 argv 설정이 필요합니다.")
-        self.commands, self.manifests, self.env = {}, {}, {}
+        self.commands, self.manifests, self.env, self.checks = {}, {}, {}, {}
         for name, command in commands.items():
-            manifest, env = None, ()
+            manifest, env, check = None, (), None
             if isinstance(command, dict):
                 extra = set(command) - {"command"}
-                if "command" not in command or not extra or not extra <= {"expect_manifest", "env"}:
-                    raise ValueError("서버 설정은 command 와 expect_manifest·env 중 하나 이상이 필요합니다.")
+                if "command" not in command or not extra or not extra <= {"expect_manifest", "env", "check"}:
+                    raise ValueError("서버 설정은 command 와 expect_manifest·env·check 중 하나 이상이 필요합니다.")
                 env = _env_names(command.get("env", ()))
                 if "expect_manifest" in command:
                     manifest = command["expect_manifest"]
                     if not isinstance(manifest, dict) or not manifest:
                         raise ValueError("expect_manifest 는 비지 않은 객체여야 합니다.")
+                if "check" in command:
+                    if command["check"] is None:
+                        raise ValueError("check 를 적었으면 비울 수 없습니다.")
+                    check = _check_spec(command["check"])
                 command = command["command"]
             if not isinstance(name, str) or not name or not isinstance(command, (list, tuple)) or not command:
                 raise ValueError("서버 이름과 argv 목록이 필요합니다.")
@@ -706,6 +743,7 @@ class LocalStdioConfig:
             self.commands[name] = tuple(command)
             self.manifests[name] = copy.deepcopy(manifest)
             self.env[name] = env
+            self.checks[name] = check
         # timeout_sec 만 적으면 기동 제한도 그 값을 따르고(기존 동작), 둘 다 안 적으면 기동만 넉넉히 둡니다.
         if startup_timeout_sec is None:
             startup_timeout_sec = LOCAL_STARTUP_SEC if timeout_sec is None else timeout_sec
@@ -739,6 +777,7 @@ class LocalStdioConfig:
                         cancel_signals=cancel_signals,
                         expect_manifest=self.manifests[name],
                         env=self.env[name],
+                        check=self.checks[name],
                     )
                 )
                 routes.update((tool["name"], client) for tool in tools)

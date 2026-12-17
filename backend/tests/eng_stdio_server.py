@@ -106,6 +106,15 @@ for _ in range(100):
             print(json.dumps({"jsonrpc": "2.0", "id": "s-1", "method": ask, "params": {}}), flush=True)
             reply = json.loads(sys.stdin.readline())
             result = {"content": [{"type": "text", "text": json.dumps(reply, sort_keys=True)}]}
+        if mode == "noisy":  # 규격 안: 응답 앞뒤로 알림이 많은 서버
+            note = json.dumps({"jsonrpc": "2.0", "method": "notifications/message", "params": {"level": "info", "data": "x"}})
+            print("\n".join([note] * 500), flush=True)
+            print(json.dumps({"jsonrpc": "2.0", "id": request["id"], "result": result}), flush=True)
+            print("\n".join([note] * 500), flush=True)
+            continue
+        if mode == "flood":  # 응답 없이 알림만 계속
+            while True:
+                print(json.dumps({"jsonrpc": "2.0", "method": "notifications/message", "params": {}}), flush=True)
         if mode in ("rpc_error", "bad_error", "error_and_result"):
             error = {"code": -32603, "message": "Authentication Failed: C:\\internal\\path\nline2"}
             reply = {"jsonrpc": "2.0", "id": request["id"], "error": error if mode != "bad_error" else "x"}
