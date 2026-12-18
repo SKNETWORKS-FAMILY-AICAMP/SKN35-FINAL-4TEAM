@@ -6,24 +6,19 @@ from threading import Barrier
 import psycopg
 import pytest
 from psycopg.types.json import Jsonb
-from test_eng_worker import dependencies, no_env_rerun
+from test_eng_worker import dependencies
 from test_eng_worker import engine_db as engine_db
 from test_eng_worker import experiment as experiment
 
 from slotagent.engine import advance
-from slotagent.engine.loop import ToolEnvironmentError
 from slotagent.engine.worker import run_trial
 
 
 def finished_grading(conn, ids, *, extra=False):
     if not extra:
-        no_env_rerun(conn, ids)
-
-        def fail(*args):
-            raise ToolEnvironmentError()
-
+        # 풀이를 정상으로 끝내 채점 실행을 만듦. 모두 환경 오류면 채점 없이 실험이 failed 로 끝남 (12/18)
         for trial in ids["trials"]:
-            run_trial(conn, trial, deps=dependencies(fail))
+            run_trial(conn, trial, deps=dependencies())
         gr = conn.execute(
             "SELECT grading_run_id FROM sa_grading_runs WHERE experiment_id=%s", (ids["experiment"],)
         ).fetchone()[0]
@@ -34,6 +29,11 @@ def finished_grading(conn, ids, *, extra=False):
                WHERE experiment_id=%s RETURNING grading_run_id""",
             (ids["experiment"],),
         ).fetchone()[0]
+    # 유효 풀이마다 채점 행이 있어야 채점을 끝낼 수 있음. 내용은 이 시험과 상관없어 판정기 오류 행으로 채움
+    for trial in ids["trials"]:
+        conn.execute(
+            "INSERT INTO sa_trial_grades(grading_run_id,trial_id,grade_status) VALUES (%s,%s,'grader_error')", (gr, trial)
+        )
     conn.execute("UPDATE sa_grading_runs SET finished_at=now() WHERE grading_run_id=%s", (gr,))
     return gr
 

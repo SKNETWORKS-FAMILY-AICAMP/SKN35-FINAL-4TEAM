@@ -75,6 +75,12 @@ def _give_back(conn, job, exc, label, max_attempts):
         pass
     except Exception as recovery_error:
         exc.add_note(f"작업 반환 실패({type(recovery_error).__name__}): 임대 만료 뒤 회수가 필요합니다.")
+        return
+    if not retry and job["kind"] == "run_trial":
+        try:
+            advance.close_exhausted(conn)  # 3번 다 쓴 풀이는 바로 닫음. 못 닫으면 다음 run_once 가 다시 봄
+        except Exception as close_error:
+            exc.add_note(f"소진 풀이 닫기 실패({type(close_error).__name__}): 다음 작업 전에 다시 봅니다.")
 
 
 def _check_limits(heartbeat_sec, max_attempts):
@@ -164,6 +170,7 @@ def run_once(connect, worker_id, *, deps, heartbeat_sec=20, max_attempts=MAX_ATT
         )
         # 러너가 꺼진 채 다시 묻지 않아도 만료된 풀이가 남지 않게 합니다. 컨테이너는 러너 쪽에 있어 정리하지 않습니다.
         queue.reclaim(conn, max_attempts=max_attempts, kinds=("runner_trial",))
+        advance.close_exhausted(conn)
         job = queue.lease(conn, worker_id)
         if job is None:
             return False
