@@ -24,7 +24,7 @@ TOOL = {"name": "list_issues", "description": "이슈 조회", "parameters": SCH
 
 
 @contextmanager
-def serve(*, mode="ok", key=None, json_response=False, read_only=None, schema=SCHEMA):
+def serve(*, mode="ok", key=None, json_response=False, read_only=None, schema=SCHEMA, name="list_issues"):
     """공식 서버로 띄운 시험 서버. seen 에 (방식, 세션 번호)를, calls 에 받은 인자를 남김."""
     seen, calls = [], []
 
@@ -32,7 +32,7 @@ def serve(*, mode="ok", key=None, json_response=False, read_only=None, schema=SC
         page = int(params.cursor or 0) if params else 0   # 두 페이지로 나눠 줌
         note = None if read_only is None else types.ToolAnnotations(readOnlyHint=read_only)
         tools = [types.Tool(name="other", inputSchema=SCHEMA),
-                 types.Tool(name="list_issues", inputSchema=schema, annotations=note)]
+                 types.Tool(name=name, inputSchema=schema, annotations=note)]
         return types.ListToolsResult(tools=[tools[page]], nextCursor=None if page else "1")
 
     async def call_tool(context, params):
