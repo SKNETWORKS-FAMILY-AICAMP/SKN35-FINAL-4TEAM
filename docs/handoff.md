@@ -1,5 +1,11 @@
 # 작업 인계 기록
 
+## 2026-12-18 · Claude(2번) · taemin (자동 종료 Codex 검증 반영, 0원, push 안 함)
+- 검증 `D:\final_test\codex\auto_close_1218\REPORT.md`(대상 `5485a94c`). P2 두 건 고침: (1) `run_once` 가 임대할 작업이 없어도 소진 풀이를 닫았으면 True 를 돌려 `--drain` 이 한도(100) 넘는 소진 풀이를 남기고 끝나지 않음. (2) `close_exhausted` 가 한 풀이의 DB 오류(잠금 대기 초과 등)는 경고만 남기고 다음 풀이로 넘어감, 연결이 끊긴 경우만 올림.
+- 시험 `test_eng_resume` 에 2건(한도 1로 drain, 잠긴 풀이 건너뜀). 고친 코드를 빼면 둘 다 실패하는 것 확인. 엔진 관련 11개 파일 329 통과.
+- Codex 의 동시 실행 시험 4건 시간 초과는 Codex 환경에서 연결 20개를 못 모은 것. 내 PC 에서는 통과(13건 23초).
+- Codex 확인 사실(정책은 그대로): 모두 환경 오류로 끝낸 것과 사람이 포기한 것이 둘 다 `failed / job_failed` 라 상태·통계에서 구분 안 됨. 순차 검정에서 앞 배치가 모두 환경 오류면 뒤 배치 대기 풀이도 취소됨. 경계 시험(유효 1개 + 나머지 env_error, 중간 배치)은 아직 없음.
+
 ## 2026-12-18 · Claude(2번) · taemin (전체 시험, 시험 2개를 바뀐 동작에 맞춤, 5개로 나눠 커밋, push 안 함)
 - 전체 시험(Docker 2개 파일·`test_server_to_grading` 제외): 4037 통과 · 17 실패. 14건이 아래 자동 종료 변경 때문: `test_eng_advance_idempotency` 13건은 준비 단계에서 풀이를 모두 환경 오류로 만들어 채점 실행이 안 생김, `test_eng_stdio::test_start_failure_retry_limit` 는 세 번째 실패 뒤 pending → error. 나머지 3건은 알던 ② 해시 시험. 로그 `D:\final_test\full_test_1218\pytest2.txt`.
 - 고침(확인 내용은 그대로): idempotency 준비 단계는 풀이를 정상으로 끝내고 채점 행을 `grader_error` 로 채움, stdio 시험은 `test_eng_worker_stdio` 와 같은 기대값. 엔진 관련 10개 파일 315 통과, Ruff 는 ② `test_pack350_detailed.py` 1건만.
