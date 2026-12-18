@@ -52,6 +52,7 @@ def _evaluation_environment_premises(conn, experiment_id):
         transports = {server.get("transport", "stdio") for server in snapshot.get("mcp_servers", [])}
         if "http" in transports:
             premises.append(f"{label} · HTTP MCP 포함: 고정 자료 아님 — 외부 서버 자료·상태가 시행 사이에 달라질 수 있습니다.")
+            premises.append(f"{label} · 표시된 판정은 현재 채점 규칙의 결과이며, 자료 동일성이 검증된 성능 비교를 의미하지 않습니다.")
         if "stdio" in transports:
             if sources == ["platform"]:
                 premises.append(f"{label} · stdio MCP: 연습용 서버 기준 (운영 환경 성능을 보증하지 않음).")

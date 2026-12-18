@@ -28,6 +28,12 @@ def build_customer_summary(rows):
         reason = row.get("failure_reason")
         if row["run_outcome"] == "env_error":
             counts["environment_error"] += 1
+        elif reason == "outside_tool_used":
+            # The gateway records this separately from incorrect answers.
+            counts["outside_tool_used"] += 1
+        elif reason == "data_not_frozen":
+            counts["unresolved"] += 1
+            counts["data_not_frozen"] += 1  # subset of unresolved, not another trial
         elif row["run_outcome"] != "completed" or reason in {"truth_judge_required", "rule_undecidable", "out_of_scope"}:
             counts["unresolved"] += 1
         elif row.get("rule_success") is True:
@@ -42,13 +48,14 @@ def build_customer_summary(rows):
         "kind": "local_customer_summary",
         "premises": [
             "로컬 규칙 채점 참고 결과입니다. 정식 통계 판정·채점기 검증·P-03 환경 검증을 대신하지 않습니다.",
-            "게이트웨이 밖의 도구 사용은 확인할 수 없고, 가상 쓰기는 실제 서비스 쓰기 결과가 아닙니다.",
+            "게이트웨이 밖 도구 사용은 전체 관찰을 보증하지 않습니다. 감지된 외부 도구 사용은 오답과 별도 집계하며, 가상 쓰기는 실제 서비스 쓰기 결과가 아닙니다.",
+            "자료 미고정(data_not_frozen)은 미판정에 포함하며 정답·오답으로 집계하지 않습니다.",
             "평가 한계(G0): 사용한 문항·도구·환경에 한정됩니다. 모델별 설정 적용 및 자료의 동일성을 보증하지 않습니다.",
         ],
         "groups": [
             {"pack_sha256": pack, "environment": environment, "environment_note": environments[environment],
              "candidate": candidate, **{key: counts[key] for key in
-              ("total", "passed", "failed", "environment_error", "unresolved")}}
+              ("total", "passed", "failed", "environment_error", "unresolved", "data_not_frozen", "outside_tool_used")}}
             for (pack, environment, candidate), counts in sorted(groups.items())
         ],
     }

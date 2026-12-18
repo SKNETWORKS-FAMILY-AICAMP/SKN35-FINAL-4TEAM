@@ -19,6 +19,7 @@ def test_transport_premises_distinguish_platform_http_and_customer_stdio(monkeyp
     premises = _evaluation_environment_premises(conn, 9)
     assert any("A · stdio MCP: 연습용 서버 기준" in line for line in premises)
     assert any("B · HTTP MCP 포함: 고정 자료 아님" in line for line in premises)
+    assert any("B · 표시된 판정은 현재 채점 규칙의 결과" in line for line in premises)
     assert any("B · 가상 쓰기" in line for line in premises)
     assert any("C · stdio MCP: 고객 실행 환경" in line for line in premises)
     assert any("D · MCP 평가 환경" in line for line in premises)
@@ -52,9 +53,11 @@ def test_customer_summary_preserves_uncertainty_and_does_not_publish_raw_data():
         row(3, run_outcome="env_error", rule_success=False),
         row(4, rule_success=False, failure_reason="truth_judge_required"),
         row(5, practice_environment="customer_stdio"),
+        row(6, rule_success=False, failure_reason="data_not_frozen"),
+        row(7, rule_success=False, failure_reason="outside_tool_used"),
     ])
     http, stdio = summary["groups"]
-    assert [http[k] for k in ("total", "passed", "failed", "environment_error", "unresolved")] == [4, 1, 1, 1, 1]
+    assert [http[k] for k in ("total", "passed", "failed", "environment_error", "unresolved", "data_not_frozen", "outside_tool_used")] == [6, 1, 1, 1, 2, 1, 1]
     assert "고정 자료 아님" in http["environment_note"]
     assert stdio["passed"] == 1 and "고객 stdio 서버 기준" in stdio["environment_note"]
     assert "PRIVATE" not in str(summary) and "conditions" not in str(summary) and "verdict" not in summary
@@ -77,3 +80,24 @@ def test_customer_gateway_result_is_consumed_directly(tmp_path):
     result = run(StdioPack(write(tmp_path)), solve)
     group, = build_customer_summary([result])["groups"]
     assert group["environment"] == "customer_stdio" and group["passed"] == 1
+
+
+def test_actual_customer_http_hold_is_not_reported_as_wrong_answer(tmp_path):
+    from test_eng_http_mcp import serve
+    from test_eng_stdio_pack import ANSWER, run, write
+    from slotagent.engine.eng_stdio_pack import StdioPack
+
+    async def solve(mcp):
+        await mcp.call_tool("list_issues", {"repo": "a"})
+        await mcp.call_tool("submit_answer", ANSWER)
+
+    with serve() as (url, _, calls):
+        pack = StdioPack(write(tmp_path, change=lambda data: data["servers"].update(customer={"url": url})))
+        result = run(pack, solve)
+        assert calls == [{"repo": "a"}]
+    assert result["failure_reason"] == "data_not_frozen" and result["rule_success"] is False
+    summary = build_customer_summary([result])
+    group, = summary["groups"]
+    assert group["unresolved"] == group["data_not_frozen"] == 1
+    assert group["passed"] == group["failed"] == group["outside_tool_used"] == 0
+    assert url not in str(summary) and "conditions" not in str(summary)
