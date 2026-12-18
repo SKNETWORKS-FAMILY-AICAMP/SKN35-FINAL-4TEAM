@@ -38,6 +38,8 @@ _READ_INVENTORY = {
     "v0.4-rebuild-dev8-review4": "45538f8e556d9c8694bad95759321cf85844613e4cccdd24f1d36b939d8dfdf7",
     # 12/18 확인(골든 150 재생 일치). 시험: test_eng_gateway_writes 의 골든 재생
     "v0.5-350-review4b": "45538f8e556d9c8694bad95759321cf85844613e4cccdd24f1d36b939d8dfdf7",
+    # 12/18 ② 본실험 팩. 골든 140 재생 일치, 조회 목록은 review4b 와 같음
+    "v0.5-350-1218": "45538f8e556d9c8694bad95759321cf85844613e4cccdd24f1d36b939d8dfdf7",
 }
 
 

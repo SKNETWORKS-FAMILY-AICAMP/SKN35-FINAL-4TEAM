@@ -94,7 +94,7 @@ def test_missing_pack_is_a_plain_error(tmp_path):
         ReadOnlyPack(tmp_path / "v0.5-350-review4b")
 
 
-@pytest.mark.parametrize("root", [connect.PACK, connect.PACK.parent / "v0.5-350-review4b"], ids=lambda p: p.name)
+@pytest.mark.parametrize("root", [connect.PACK, *(connect.PACK.parent / v for v in ("v0.5-350-review4b", "v0.5-350-1218"))], ids=lambda p: p.name)
 def test_default_pack_replays_reference_solutions_through_gateway(root):
     """②의 새 팩: 정상 골든의 호출을 그대로 보내면 골든 기대값과 같고, 빈 답은 모두 실패해야 함."""
     pack = ReadOnlyPack(root, writes=True)
