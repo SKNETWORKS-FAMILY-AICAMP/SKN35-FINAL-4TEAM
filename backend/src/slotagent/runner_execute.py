@@ -2,7 +2,8 @@
 
 import argparse
 import json
-from contextlib import contextmanager, nullcontext
+import sys
+from contextlib import ExitStack, contextmanager, nullcontext
 from dataclasses import replace
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -16,12 +17,13 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives.serialization import load_pem_private_key
 
 from slotagent import runner_signing
-from slotagent.common import contracts
+from slotagent.common import checks, contracts
 from slotagent.common.hashing import canonical_hash
 from slotagent.common.llm import Price, ProviderModel
 from slotagent.common.snapshot import HARNESS_VERSION, trial_seed
 from slotagent.engine import fixed_tools
-from slotagent.engine.loop import Dependencies, run_agent
+from slotagent.engine.loop import Dependencies, ToolEnvironmentError, run_agent
+from slotagent.engine.tracing import Recorder
 
 
 def _unconnected_tool(name, args, timeout_sec):
@@ -52,9 +54,20 @@ def execute(work: dict, deps: Dependencies, *, stdio=None) -> dict:
                  "lease_attempt": lease["lease_attempt"], "task_code": task.get("code")}
     if type(execution["lease_attempt"]) is not int or execution["lease_attempt"] < 1:
         raise ValueError("Invalid lease attempt")
-    context = stdio.open(snap, execution=execution) if stdio is not None else nullcontext(deps.call_tool)
-    with context as call_tool:
-        result = run_agent(snap, task["prompt"], trial_seed(task["seed"], task["rep"]),
+    seed = trial_seed(task["seed"], task["rep"])
+    with ExitStack() as stack:
+        try:
+            context = stdio.open(snap, execution=execution) if stdio is not None else nullcontext(deps.call_tool)
+            call_tool = stack.enter_context(context)
+        except ToolEnvironmentError as exc:
+            # No model call has happened. Submit a contract-valid trace so the
+            # platform can finish this lease and apply its existing retry policy.
+            # Do not expose startup details: they can contain customer credentials.
+            outcome = checks.run_outcome_for(exc.reason, work["prereg"])
+            trace = Recorder(seed).finish(outcome, exc.reason, None)
+            print("Runner MCP startup failed; submitting the trial outcome.", file=sys.stderr)
+            return contracts.validate("trace", {**trace, "trial_id": job["trial_id"], "attempt": trial["attempt"]})
+        result = run_agent(snap, task["prompt"], seed,
                            replace(deps, call_tool=call_tool, price=price), prereg=work["prereg"],
                            confirmation=task.get("confirmation"), write_scenario=task.get("write_scenario"))
     return contracts.validate("trace", {**result.trace, "trial_id": job["trial_id"], "attempt": trial["attempt"]})
