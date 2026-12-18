@@ -199,6 +199,34 @@ def test_all_environment_failures_fail_the_experiment(experiment):
     assert rows(conn, "grading_runs", ["id"], "experiment_id", ids["experiment"]) == []
 
 
+def test_drain_keeps_closing_past_the_batch_limit(experiment, engine_db, monkeypatch):
+    """한 번에 닫는 한도를 넘는 소진 풀이도 --drain 이 끝나기 전에 모두 닫힘 (Codex 12/18 P2, 한도 1로 재현)."""
+    from slotagent.workers.eng_serve import serve
+
+    conn, ids = experiment
+    for trial in ids["trials"]:
+        failed_job(conn, trial, attempts=3, error="env_mcp_server_down")
+    close = advance.close_exhausted
+    monkeypatch.setattr(advance, "close_exhausted", lambda db: close(db, limit=1))
+    serve(connect_to(engine_db), "drain", deps=None, stdio=None, drain=True)
+    assert [rows(conn, "trials", ["status"], "id", t) for t in ids["trials"]] == [[("error",)]] * 2
+
+
+def test_close_exhausted_skips_a_locked_trial(experiment, engine_db):
+    """한 풀이의 잠금 대기 초과가 나머지 풀이 닫기를 막지 않음. 막힌 풀이는 다음 회차에 닫힘 (Codex 12/18 P2)."""
+    conn, ids = experiment
+    locked, other = ids["trials"]
+    job = failed_job(conn, locked, attempts=3, error="env_mcp_server_down")
+    failed_job(conn, other, attempts=3, error="env_mcp_server_down")
+    with connect_to(engine_db)() as blocker, blocker.transaction():
+        blocker.execute("SELECT 1 FROM sa_jobs WHERE job_id=%s FOR UPDATE", (job,))
+        assert advance.close_exhausted(conn) >= 1
+        assert rows(conn, "trials", ["status"], "id", locked) == [("pending",)]
+        assert rows(conn, "trials", ["status"], "id", other) == [("error",)]
+    assert advance.close_exhausted(conn) >= 1
+    assert rows(conn, "trials", ["status"], "id", locked) == [("error",)]
+
+
 def test_worker_cannot_raise_global_attempt_limit(engine_db):
     with pytest.raises(ValueError):
         run_once(connect_to(engine_db), "retry", deps=dependencies(), max_attempts=4)

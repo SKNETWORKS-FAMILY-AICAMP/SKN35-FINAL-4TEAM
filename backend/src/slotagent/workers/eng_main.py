@@ -170,10 +170,10 @@ def run_once(connect, worker_id, *, deps, heartbeat_sec=20, max_attempts=MAX_ATT
         )
         # 러너가 꺼진 채 다시 묻지 않아도 만료된 풀이가 남지 않게 합니다. 컨테이너는 러너 쪽에 있어 정리하지 않습니다.
         queue.reclaim(conn, max_attempts=max_attempts, kinds=("runner_trial",))
-        advance.close_exhausted(conn)
+        closed = advance.close_exhausted(conn)
         job = queue.lease(conn, worker_id)
         if job is None:
-            return False
+            return closed > 0  # 닫은 풀이가 있으면 일한 것으로 봐서 --drain 이 남은 소진 풀이를 다시 봄
         with _heartbeat(connect, job, heartbeat_sec) as lost:
             active_deps = replace(deps, cancelled=lambda: lost.is_set() or deps.cancelled())
             try:

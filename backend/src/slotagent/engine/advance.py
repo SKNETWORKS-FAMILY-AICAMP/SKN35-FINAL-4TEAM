@@ -29,13 +29,17 @@
 from __future__ import annotations
 
 import json
+import logging
 from dataclasses import dataclass
 
+import psycopg
 from psycopg import sql
 from psycopg.pq import TransactionStatus
 
 from slotagent.common import checks, contracts, queue
 from slotagent.common.db_names import col, table
+
+log = logging.getLogger(__name__)
 
 # 0.2.0: 조건 calls·args_include_items (12/10)
 # 0.3.0: link v3, exact_writes 범위·args_forbid_tokens, info.allow_empty, 승인 matching_rule (12/16)
@@ -169,6 +173,11 @@ def close_exhausted(conn, *, limit: int = 100) -> int:
             closed += resume_failed_trial(conn, trial_id).exhausted
         except ValueError:
             pass  # 그사이 사람이 재개·중단했거나 다른 워커가 닫음
+        except psycopg.Error as exc:
+            # 한 풀이의 잠금 대기 초과 등으로 나머지 풀이 닫기와 새 작업 임대까지 막지 않음. 연결이 끊겼으면 그대로 올림
+            if conn.broken:
+                raise
+            log.warning("소진 풀이 %s 닫기를 다음 회차로 미룸 (%s)", trial_id, type(exc).__name__)
     return closed
 
 
