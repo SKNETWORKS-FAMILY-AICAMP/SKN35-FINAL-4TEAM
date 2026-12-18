@@ -102,7 +102,7 @@ def test_assignment_rolls_back_with_the_callers_transaction(runner):
         runner_queue.assign_trial(conn, agent, "pc")  # 트랜잭션 없이 부르면 거절
 
 
-def test_expired_lease_is_reassigned_up_to_the_limit_then_resumable(runner):
+def test_expired_lease_is_reassigned_up_to_the_limit_then_closed(runner):
     conn, agent, exp, _ = runner
     given = assign(conn, agent)
     trial, first = given.trial["trial_id"], given.job
@@ -113,11 +113,11 @@ def test_expired_lease_is_reassigned_up_to_the_limit_then_resumable(runner):
         if attempt < 3:
             given = assign(conn, agent)
             assert given.trial["trial_id"] == trial and given.trial["attempt"] == attempt + 1
-    assert state(conn, trial) == ("failed", 3, "pending", 4)
+    # 세 번째 회수에서 바로 error 로 닫음 (12/18). 예전에는 pending 으로 남아 사람이 resume_failed_trial 을 불러야 했음
+    assert state(conn, trial) == ("failed", 3, "error", 4)
     with conn.transaction(), pytest.raises(queue.LeaseLost):
         queue.guard(conn, first)
     assert assign(conn, agent).trial["trial_id"] != trial
-    assert advance.resume_failed_trial(conn, trial).exhausted
     assert conn.execute("SELECT status,outcome_reason FROM sa_trials WHERE trial_id=%s", (trial,)).fetchone() == (
         "error", "env_worker_lost")
 

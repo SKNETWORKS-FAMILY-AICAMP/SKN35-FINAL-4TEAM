@@ -25,6 +25,7 @@ import json
 from psycopg.rows import dict_row
 
 from slotagent.common.llm import ModelError, Price
+from slotagent.grading.eng_explain import PUBLIC_ONLY, TREAT_AS_HELD
 from slotagent.grading.eng_rules import single_fence
 from slotagent.orchestrator import diagnose
 
@@ -93,6 +94,11 @@ SYSTEM = (
 )
 
 
+def _shareable(trials: list[dict]) -> list[dict]:
+    """held 취급·요약만 보일 유형은 개선 입력(실패 근거·진단 집계)에 넣지 않습니다. 겹 배정은 거르기 전 dev 전체로."""
+    return [t for t in trials if t.get("template") not in TREAT_AS_HELD | PUBLIC_ONLY]
+
+
 def failure_digest(conn, grading_run_id: int, label: str, *, limit: int = 20, fold_: str | None = None,
                    holdout: int = 0) -> dict:
     """채점 실행 하나에서 후보(label)의 dev 실패 풀이를 모읍니다. 성공·held 풀이는 넣지 않습니다.
@@ -121,7 +127,7 @@ def failure_digest(conn, grading_run_id: int, label: str, *, limit: int = 20, fo
             """SELECT DISTINCT tp.code FROM sa_trial_grades g JOIN sa_trials t USING(trial_id)
                JOIN sa_tasks k ON k.task_id=t.task_id JOIN sa_templates tp ON tp.template_id=k.template_id
                WHERE g.grading_run_id=%s AND tp.split='dev'""", (grading_run_id,)).fetchall()]
-        trials = _in_fold(trials, fold_, holdout, dev)[:limit]
+        trials = _shareable(_in_fold(trials, fold_, holdout, dev))[:limit]
         failures = []
         for t in trials:
             spans = cur.execute(
@@ -213,7 +219,7 @@ def draft_from_run(conn, model, *, grading_run_id: int, label: str, baseline: st
     prompt_side 칸 = label 이 진 짝 중 uncovered 를 진 쪽 실패 유형별로 센 것 (draft 여도 같이 둠, 사람 확인용)."""
     component = _component(conn, grading_run_id, label)
     loaded = diagnose.load_trials(conn, grading_run_id, split="dev")
-    trials = _in_fold(loaded, fold_, holdout)
+    trials = _shareable(_in_fold(loaded, fold_, holdout))
     diag = diagnose.diagnose(trials, baseline=baseline, candidate=label)
     own = {t["name"] for t in component["tools"]}
     focus = {name: items for name, items in causes(diag, label).items() if name in own}
@@ -291,7 +297,7 @@ def promote_from_run(conn, *, grading_run_id: int, label: str, baseline: str, fo
     """채점 실행 하나(dev 만, fold_ 를 주면 그 쪽 유형만)에서 promote. 모델을 부르지 않고 저장·등록하지 않습니다."""
     component = _component(conn, grading_run_id, label)
     loaded = diagnose.load_trials(conn, grading_run_id, split="dev")
-    diag = diagnose.diagnose(_in_fold(loaded, fold_, holdout), baseline=baseline, candidate=label)
+    diag = diagnose.diagnose(_shareable(_in_fold(loaded, fold_, holdout)), baseline=baseline, candidate=label)
     return {**promote(component, diag, label), "diagnosis": diag,
             "fold": fold_meta((t.get("template") for t in loaded), fold_, holdout)}
 

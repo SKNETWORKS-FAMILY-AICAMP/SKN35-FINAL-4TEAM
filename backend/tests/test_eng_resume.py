@@ -171,6 +171,62 @@ def test_resume_invalid_state(experiment, state):
         advance.resume_failed_trial(conn, trial)
 
 
+def test_close_exhausted_only_closes_mapped_third_failures(experiment):
+    """3번 다 쓴 매핑 가능한 실패만 error 로 닫음. 매핑 못 하는 오류·3번 전 멈춘 작업은 사람이 보게 failed 로 남김."""
+    conn, ids = experiment
+    mapped, other = ids["trials"]
+    # 같은 DB 의 다른 시험이 남긴 작업도 닫힐 수 있어 개수 대신 이 풀이들의 상태를 봅니다.
+    failed_job(conn, other, attempts=1, error="env_mcp_server_down")  # 3번 전에 멈춤
+    advance.close_exhausted(conn)
+    assert rows(conn, "trials", ["status"], "id", other) == [("pending",)]
+    failed_job(conn, other, attempts=3, error="RuntimeError")  # 매핑 못 함
+    advance.close_exhausted(conn)
+    assert rows(conn, "trials", ["status"], "id", other) == [("pending",)]
+    failed_job(conn, mapped, attempts=3, error="lease_expired")
+    assert advance.close_exhausted(conn) >= 1
+    assert rows(conn, "trials", ["status", "outcome_reason"], "id", mapped) == [("error", "env_worker_lost")]
+    assert advance.close_exhausted(conn) == 0
+    assert rows(conn, "experiments", ["status"], "id", ids["experiment"]) == [("locked",)]  # 실험은 그대로 진행
+
+
+def test_all_environment_failures_fail_the_experiment(experiment):
+    """모든 풀이가 환경 오류로 닫히면 빈 리포트 대신 실험을 failed 로 끝냄 (12/18)."""
+    conn, ids = experiment
+    for trial in ids["trials"]:
+        failed_job(conn, trial, attempts=3, error="env_mcp_server_down")
+    advance.close_exhausted(conn)
+    assert rows(conn, "experiments", ["status", "stop_reason"], "id", ids["experiment"]) == [("failed", "job_failed")]
+    assert rows(conn, "grading_runs", ["id"], "experiment_id", ids["experiment"]) == []
+
+
+def test_drain_keeps_closing_past_the_batch_limit(experiment, engine_db, monkeypatch):
+    """한 번에 닫는 한도를 넘는 소진 풀이도 --drain 이 끝나기 전에 모두 닫힘 (Codex 12/18 P2, 한도 1로 재현)."""
+    from slotagent.workers.eng_serve import serve
+
+    conn, ids = experiment
+    for trial in ids["trials"]:
+        failed_job(conn, trial, attempts=3, error="env_mcp_server_down")
+    close = advance.close_exhausted
+    monkeypatch.setattr(advance, "close_exhausted", lambda db: close(db, limit=1))
+    serve(connect_to(engine_db), "drain", deps=None, stdio=None, drain=True)
+    assert [rows(conn, "trials", ["status"], "id", t) for t in ids["trials"]] == [[("error",)]] * 2
+
+
+def test_close_exhausted_skips_a_locked_trial(experiment, engine_db):
+    """한 풀이의 잠금 대기 초과가 나머지 풀이 닫기를 막지 않음. 막힌 풀이는 다음 회차에 닫힘 (Codex 12/18 P2)."""
+    conn, ids = experiment
+    locked, other = ids["trials"]
+    job = failed_job(conn, locked, attempts=3, error="env_mcp_server_down")
+    failed_job(conn, other, attempts=3, error="env_mcp_server_down")
+    with connect_to(engine_db)() as blocker, blocker.transaction():
+        blocker.execute("SELECT 1 FROM sa_jobs WHERE job_id=%s FOR UPDATE", (job,))
+        assert advance.close_exhausted(conn) >= 1
+        assert rows(conn, "trials", ["status"], "id", locked) == [("pending",)]
+        assert rows(conn, "trials", ["status"], "id", other) == [("error",)]
+    assert advance.close_exhausted(conn) >= 1
+    assert rows(conn, "trials", ["status"], "id", locked) == [("error",)]
+
+
 def test_worker_cannot_raise_global_attempt_limit(engine_db):
     with pytest.raises(ValueError):
         run_once(connect_to(engine_db), "retry", deps=dependencies(), max_attempts=4)
@@ -191,8 +247,9 @@ def test_mcp_initialize_timeout_exhaustion_is_environment_error(experiment, engi
         assert caught.value.reason == "env_mcp_server_down"
         assert not deps.model.requests
     assert rows(conn, "jobs", ["status", "attempts", "last_error"], "id", job) == [("failed", 3, "env_mcp_server_down")]
-    result = advance.resume_failed_trial(conn, trial)
-    assert not result.resumed and result.exhausted
+    # 세 번째 실패에서 워커가 바로 닫음 (12/18). 사람이 재개할 것이 남지 않음
+    with pytest.raises(ValueError):
+        advance.resume_failed_trial(conn, trial)
     assert rows(conn, "trials", ["status", "outcome_reason", "run_outcome"], "id", trial) == [
         ("error", "env_mcp_server_down", "env_error")
     ]

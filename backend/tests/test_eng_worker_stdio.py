@@ -90,7 +90,8 @@ def test_worker_setup_failure_is_recovered(experiment, engine_db):
         with pytest.raises(ToolEnvironmentError):
             run_once(connect_to(engine_db), "stdio", deps=deps, stdio=bad)
         assert not deps.model.requests
-        assert rows(conn, "trials", ["status", "attempt"], "id", trial) == [("pending", attempt + 1)]
+        # 세 번째 실패에서 환경 오류로 닫음 (12/18). 그 전에는 다시 돌도록 pending
+        assert rows(conn, "trials", ["status", "attempt"], "id", trial) == [("pending" if attempt < 3 else "error", attempt + 1)]
     assert rows(conn, "jobs", ["status", "attempts"], "id", job) == [("failed", 3)]
     assert rows(conn, "cost_ledger", ["id"], "ref_id", trial) == []
 

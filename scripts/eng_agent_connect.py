@@ -1,7 +1,7 @@
 """① 기존 에이전트에 로컬 평가 MCP를 붙여 읽기 전용 dev 문항을 push합니다.
 
 backend의 Python 환경으로 실행합니다.
-  python ../scripts/eng_agent_connect.py --local-dev --candidate local --task CONFIG_OVERRIDE_PRECEDENCE-001
+  python ../scripts/eng_agent_connect.py --local-dev --candidate local --task DEPLOY_RELEASE_LINK-001
       --out <결과.jsonl> -- <실행 파일> <고정 인자> {mcp_url} {prompt}
 
 로컬 팩 소스와 읽기 전용 dev 규칙 채점을 사용합니다. --pack <문항 파일.json>을 주면 고객이 지정한 MCP 서버와 문항을 씁니다
@@ -44,7 +44,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend/src"))
 
 from slotagent.common.llm import Price  # noqa: E402
-from slotagent.engine.eng_gateway import Gateway, ReadOnlyPack, TrialKey  # noqa: E402
+from slotagent.engine.eng_gateway import _READ_INVENTORY, Gateway, ReadOnlyPack, TrialKey  # noqa: E402
 from slotagent.engine.eng_model_relay import ModelRelay  # noqa: E402
 from slotagent.engine.eng_stdio import _WindowsJob  # noqa: E402
 from slotagent.engine.eng_stdio_pack import StdioPack  # noqa: E402
@@ -52,7 +52,7 @@ from slotagent.engine.loop import Dependencies, ToolEnvironmentError, run_agent 
 from slotagent.engine.write_proxy import SUBMIT, ToolExecutionError  # noqa: E402
 from slotagent.grading.eng_rules import submitted_seq  # noqa: E402
 
-PACK = ROOT / "packs/it_ops/v0.3-grader020-review5"
+PACK = ROOT / "packs/it_ops/v0.4-rebuild-dev8-review4"
 _SHELLS = {"cmd", "command", "powershell", "pwsh", "sh", "dash", "bash", "zsh", "fish", "wsl", "busybox"}
 _CLI_TAIL_BYTES = 4096
 _SECRET_ENV_NAME = re.compile(r"API_KEY|ACCESS_KEY|PRIVATE_KEY|TOKEN|PASSWORD|PASSWD|SECRET|AUTH|CREDENTIAL|COOKIE|DSN|DATABASE_URL")
@@ -316,7 +316,7 @@ async def run_baseline(gateway: Gateway, key: TrialKey, snapshot: dict, seed: in
 
 
 async def _main(args):
-    pack = StdioPack(args.pack) if args.pack else ReadOnlyPack(PACK, writes=args.writes)
+    pack = StdioPack(args.pack) if args.pack else ReadOnlyPack(PACK.with_name(args.pack_version), writes=args.writes)
     codes = list(dict.fromkeys(args.task))
     for code in codes:
         push_args(args.command, pack.task(code)["prompt"], "http://127.0.0.1/mcp")
@@ -341,7 +341,9 @@ def main(argv=None):
     parser.add_argument("--capture-cli-output", action="store_true", help="실패·미제출 시 stdout·stderr 끝부분을 JSONL에 기록")
     parser.add_argument("--candidate", required=True)
     parser.add_argument("--task", action="append", required=True, help="문항 code. 여러 번 지정 가능")
-    parser.add_argument("--pack", type=Path, help="고객 문항 파일. 없으면 우리 조회 문항 53개")
+    parser.add_argument("--pack", type=Path, help="고객 문항 파일. 없으면 우리 조회 문항")
+    parser.add_argument("--pack-version", choices=list(_READ_INVENTORY), default=PACK.name,
+                        help="우리 평가팩 버전. 기본 팩은 대부분 쓰기 문항이라 --writes 와 같이 씀. v0.3 은 held 와 자료가 겹쳐 내부 재확인용")
     parser.add_argument("--writes", action="store_true", help="우리 dev 쓰기 문항도 엶. 쓰기는 가로채고 보내지 않음")
     parser.add_argument("--reps", type=int, default=1)
     parser.add_argument("--timeout", type=float, default=300)
