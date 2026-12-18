@@ -1,5 +1,5 @@
 {
-  "dataset_manifest_sha256": "ea196046f0426f67dc3d64da4365e38f9e15bfecac8e46e608f55a0300195481",
+  "dataset_manifest_sha256": "a6b36d05608360cd05eb1432a159df045f4eaed97afae06d3350796a2caa55a4",
   "model_manifest": {
     "model_id": "Qwen/Qwen3-4B-Instruct-2507",
     "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
@@ -2836,14 +2836,14 @@
         }
       ]
     },
-    "source_manifest_sha256": "ab6b26efd2fba7b05a65f72bbbe408c5280597ae011e4846d3c04c39ec3899dd",
+    "source_manifest_sha256": "f9e561771c01a3037d8cd556584c0855d0410884aef535d98c4e1d484b2dbba3",
     "independent_held": false,
     "files_sha256": {
       "run_train.py": "0c9af5a7e957ddb2bafece90b2347488f865a057ecd51c84aff824174105dd98",
       "run_judge_lora_train.py": "b7c4b61894a18a6157b2659bf6e636b13e1af006b5b256593e1f1e5c388404e7",
       "run_judge_lora_smoke.py": "add6a5f7d92c2339a47d663a12fa18a4814a9a99b0b05bec5365bc0ab13cf7f4",
       "training_chat_template.jinja": "48e17aa3caf5bf20075b6e7366864ee943e00b6f0752aadfe8b670c2ab0291a5",
-      "requirements.txt": "1de2f6ed95ccb02be057e21e69b5ae0dfe799c7d8e134778d8992ce19f883550",
+      "requirements.txt": "f12e9f7c50f0560cf12fa8148d657de982f2a021b03af5d4f6731333fe7bd502",
       "train.jsonl": "fa8924ddcbdeedf1a485fd8e074318ecb6da6a64be76a3bea101b6443b67bd48",
       "validation.jsonl": "339ed68fb9cbd12883298c817d17a96d31013225d6b6bcf457c9c2df124a23c8",
       "test.jsonl": "6062eb4537f4dcd7dcb9a9d39a0d0554cb6f0ce3a16e26ea4d6daa3eb96d1d0e",
@@ -2854,10 +2854,10 @@
   },
   "adapter_sha256": "856f1f9b4e5d5581935c2bcbfb6bd1d541b6017e9d558b9942ea67eef12461e5",
   "files_sha256": {
-    "validation.jsonl": "2d42bfc1aab12e6641b33261dd2ae94c7569b6a3a40d60c3e775cc40525069c9",
+    "validation.jsonl": "46a75c9b16d86c0eb0cd283c555f3f87f294e535f84ffec3011d488d631f94f1",
     "run_compare.py": "55351b26167f093a548f5e13e90de5e466f929ee5b57698d100d9c5e990bcc30",
     "run_judge_lora_train.py": "b7c4b61894a18a6157b2659bf6e636b13e1af006b5b256593e1f1e5c388404e7",
     "run_judge_lora_smoke.py": "add6a5f7d92c2339a47d663a12fa18a4814a9a99b0b05bec5365bc0ab13cf7f4",
-    "requirements.txt": "1de2f6ed95ccb02be057e21e69b5ae0dfe799c7d8e134778d8992ce19f883550"
+    "requirements.txt": "f12e9f7c50f0560cf12fa8148d657de982f2a021b03af5d4f6731333fe7bd502"
   }
 }

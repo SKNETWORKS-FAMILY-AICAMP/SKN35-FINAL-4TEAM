@@ -6,6 +6,7 @@ from eng_orch_fakes import MemBackend
 from test_eng_advance_idempotency import analysis
 from test_eng_api import client as client
 from test_eng_api import draft as draft
+from test_eng_api import owner as owner
 from test_eng_completion import grading, report, run
 from test_eng_orchestrator import kinds, resume, to_plan
 from test_eng_orchestrator import saver as saver

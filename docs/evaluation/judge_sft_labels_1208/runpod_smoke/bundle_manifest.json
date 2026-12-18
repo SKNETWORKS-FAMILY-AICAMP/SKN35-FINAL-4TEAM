@@ -103,14 +103,14 @@
     }
   ],
   "source_train_sha256": "a399ade3c5f4198b1aaf05890a5c5b96f2f31178b4d5a9abc89d3918f20c495a",
-  "source_manifest_sha256": "2340b9fa24a34ae4406d7e378c5b67442f543765598db9f1ec6aa679d488c27d",
+  "source_manifest_sha256": "9feb2205ecaa91f4f4a7aca5ee1bb35219108a42d7a64afb99647dbf9fdb5f06",
   "longest_train_example_included": true,
   "files_sha256": {
     "run_smoke.py": "add6a5f7d92c2339a47d663a12fa18a4814a9a99b0b05bec5365bc0ab13cf7f4",
     "training_chat_template.jinja": "48e17aa3caf5bf20075b6e7366864ee943e00b6f0752aadfe8b670c2ab0291a5",
-    "smoke_train.jsonl": "eb2b0fde6013e5df49485acd1720f79556e61149a864f512c41a49262205be28",
-    "requirements.txt": "1de2f6ed95ccb02be057e21e69b5ae0dfe799c7d8e134778d8992ce19f883550",
-    "RUN.txt": "74b89a9f73912f45178f28f01d60e4b23e592c52a7b63e7374a54616c018cfda"
+    "smoke_train.jsonl": "44f1578e18723e0694c065876ca6b4cae55f7ec995f99662b7dad555f48df790",
+    "requirements.txt": "f12e9f7c50f0560cf12fa8148d657de982f2a021b03af5d4f6731333fe7bd502",
+    "RUN.txt": "71fe64b7b241ff4c4c6842745dc9fa68a705a897378a01a8c37e74825ccb0a90"
   },
   "gpu_test_executed": false
 }

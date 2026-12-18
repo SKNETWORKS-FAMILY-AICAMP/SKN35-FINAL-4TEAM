@@ -430,7 +430,7 @@ if __name__ == '__main__':
         result = apply_approved_decisions(result)
     args.output_dir.mkdir(parents=True, exist_ok=True)
     (args.output_dir / 'question_labels.json').write_text(
-        json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     with (args.output_dir / 'question_labels.csv').open('w', encoding='utf-8-sig', newline='') as stream:
         writer = csv.DictWriter(stream, fieldnames=list(result['records'][0]))
         writer.writeheader()
@@ -440,5 +440,5 @@ if __name__ == '__main__':
         decision_file = 'decisions_resolved.json' if args.apply_approved_decisions else 'decisions_needed.json'
         (args.output_dir / decision_file).write_text(
             json.dumps({'decisions': result['decisions'], 'evidence': result['decision_evidence']},
-                       ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+                       ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     print(json.dumps(result['summary'], ensure_ascii=False))

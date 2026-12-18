@@ -64,7 +64,7 @@ Scenario groups disjoint, task families shared; synthetic diagnostics, not held 
 Compare saved v2 result35/54 base and36/54 adapter by exact validation input identities.
 Download full backup, verify SHA256, then Stop Pod; stopped storage still costs money.
 '''
-    (folder / 'RUN.txt').write_text(instructions, encoding='utf-8')
+    (folder / 'RUN.txt').write_text(instructions, encoding='utf-8', newline='\n')
     names = [*files, 'RUN.txt']
     manifest = {**{k: original[k] for k in ('model_id', 'revision', 'lora', 'package_versions', 'tokenizer_files_sha256')},
                 'version': 'sft-v3-boundary-candidate', 'settings': SETTINGS, 'selection_rule': SELECTION_RULE,
@@ -72,7 +72,7 @@ Download full backup, verify SHA256, then Stop Pod; stopped storage still costs 
                 'source_manifest_sha256': digest(release / 'manifest.json'), 'independent_held': False,
                 'split_policy': source['split_policy'],
                 'files_sha256': {n: digest(folder / n) for n in names}}
-    (folder / 'bundle_manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    (folder / 'bundle_manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     validate_bundle(folder, include_test=True, settings=SETTINGS)
     archive = DATA / 'runpod_train_v3.zip'
     with zipfile.ZipFile(archive, 'x', zipfile.ZIP_DEFLATED) as z:

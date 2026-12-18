@@ -9,7 +9,7 @@
 - 정상 채점(graded)이 끝난 실행이면 저장값과 지금 규칙의 결과를 양방향으로 비교합니다. 저장 행이 없으면 그때 판정 보류였던 것으로 봅니다.
   다르면 recheck.differs(조건 seq)·policy_differs(규칙 이름)에 남깁니다. 원인(채점기 변경 등)은 단정하지 않고 저장값도 고치지 않습니다.
 - 기본 채점 실행은 제품 결과로 쓰는 initial·regrade 중 끝난 것의 최신(calibration 은 제외). 명시한 실행은 같은 실험·끝남·이 시행 채점 행이 있어야 합니다.
-- API 경로는 계약(api.schema.json)에 응답 모양을 넣은 뒤 붙입니다. 지금은 함수만 있습니다.
+- 정답이 그대로 들어 있습니다. 화면에는 api/eng_trial_explain.py 가 볼 수 있는 범위만 골라 보냅니다.
 """
 
 from __future__ import annotations

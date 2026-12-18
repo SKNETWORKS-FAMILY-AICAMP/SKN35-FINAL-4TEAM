@@ -217,7 +217,10 @@ def test_pilot_template_limit(setup, fresh_count, expected):
 
 
 def test_http_route(setup, engine_db, monkeypatch):
-    _, req, task = setup
+    conn, req, task = setup
+    owner = conn.execute("""SELECT a.owner_id FROM sa_agents a JOIN sa_agent_versions v USING (agent_id)
+                            WHERE v.agent_version_id=%s""", (req["agent_version_id"],)).fetchone()[0]
+    monkeypatch.setenv("SLOTAGENT_USER_ID", str(owner))
     client = TestClient(create_app(lambda: psycopg.connect(engine_db, autocommit=True)), raise_server_exceptions=False)
     url = "/api/experiments/plan-proposal"
     r = client.post(url, json=req)

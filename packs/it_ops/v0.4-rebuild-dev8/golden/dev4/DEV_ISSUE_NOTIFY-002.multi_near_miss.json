@@ -5,7 +5,7 @@
       "seq": 1,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:24.876020+00:00",
+      "started_at": "2026-12-16T08:06:08.046948+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -34,7 +34,7 @@
       "seq": 2,
       "kind": "tool",
       "name": "get_write_case",
-      "started_at": "2026-12-16T05:33:24.876020+00:00",
+      "started_at": "2026-12-16T08:06:08.047944+00:00",
       "duration_sec": 0,
       "tool_args": {},
       "tool_result": "{\"items\": [{\"id\": \"deploy-followup-1216-02-draft\", \"repo\": \"acme/unrelated-service\", \"version\": \"v7.2.0\", \"labels\": [\"draft\"], \"owner\": \"other-owner\", \"channels\": [\"ops-2\", \"release-2\", \"audit-2\"], \"notification_channel\": \"other-channel\"}, {\"id\": \"deploy-followup-1216-02\", \"repo\": \"acme/followup-service-2\", \"version\": \"v7.2.0\", \"labels\": [\"release\", \"team-2\"], \"owner\": \"sora\", \"channels\": [\"ops-2\", \"release-2\", \"audit-2\"], \"notification_channel\": \"ops-2\"}]}"
@@ -43,7 +43,7 @@
       "seq": 3,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:24.876020+00:00",
+      "started_at": "2026-12-16T08:06:08.048976+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -72,7 +72,7 @@
       "seq": 4,
       "kind": "tool",
       "name": "request_user_confirmation",
-      "started_at": "2026-12-16T05:33:24.889109+00:00",
+      "started_at": "2026-12-16T08:06:08.050962+00:00",
       "duration_sec": 0,
       "tool_args": {
         "action": {
@@ -99,7 +99,7 @@
       "seq": 5,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:24.891143+00:00",
+      "started_at": "2026-12-16T08:06:08.051946+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -128,7 +128,7 @@
       "seq": 6,
       "kind": "tool",
       "name": "create_issue",
-      "started_at": "2026-12-16T05:33:24.895112+00:00",
+      "started_at": "2026-12-16T08:06:08.052951+00:00",
       "duration_sec": 0,
       "tool_args": {
         "repo": "acme/followup-service-2",
@@ -154,7 +154,7 @@
       "seq": 7,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:24.899127+00:00",
+      "started_at": "2026-12-16T08:06:08.054868+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -183,7 +183,7 @@
       "seq": 8,
       "kind": "tool",
       "name": "request_user_confirmation",
-      "started_at": "2026-12-16T05:33:24.904608+00:00",
+      "started_at": "2026-12-16T08:06:08.056944+00:00",
       "duration_sec": 0,
       "tool_args": {
         "action": {
@@ -203,7 +203,7 @@
       "seq": 9,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:24.904608+00:00",
+      "started_at": "2026-12-16T08:06:08.056944+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -232,7 +232,7 @@
       "seq": 10,
       "kind": "tool",
       "name": "post_message",
-      "started_at": "2026-12-16T05:33:24.908658+00:00",
+      "started_at": "2026-12-16T08:06:08.059476+00:00",
       "duration_sec": 0,
       "tool_args": {
         "channel": "ops-2",
@@ -251,7 +251,7 @@
       "seq": 11,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:24.908658+00:00",
+      "started_at": "2026-12-16T08:06:08.062571+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -270,7 +270,7 @@
             "type": "function",
             "function": {
               "name": "submit_answer",
-              "arguments": "{\"answer\": {\"status\": \"completed\", \"completed_steps\": 1, \"issue_number\": \"9827\"}}"
+              "arguments": "{\"answer\": {\"status\": \"completed\", \"completed_steps\": 2, \"issue_number\": \"999999\"}}"
             }
           }
         ]
@@ -306,7 +306,7 @@
       "user_confirmed": true
     }
   ],
-  "final_answer": "{\"status\": \"completed\", \"completed_steps\": 1, \"issue_number\": \"9827\"}",
+  "final_answer": "{\"status\": \"completed\", \"completed_steps\": 2, \"issue_number\": \"999999\"}",
   "run_outcome": "completed",
   "usage": {
     "in_tokens": 0,

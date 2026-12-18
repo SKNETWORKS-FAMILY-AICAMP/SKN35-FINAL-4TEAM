@@ -39,7 +39,7 @@ def observed_clients(monkeypatch):
     return clients, ready
 
 
-def config(mode="ok", timeout_sec=5):
+def config(mode="ok", timeout_sec=5, check=None):
     from pathlib import Path
 
     data = load("slot_and_candidates.json")
@@ -51,7 +51,8 @@ def config(mode="ok", timeout_sec=5):
         str(Path(__file__).with_name("eng_stdio_server.py")),
         json.dumps({"tools": tools, "mode": mode}),
     ]
-    return eng_stdio.LocalStdioConfig({"github": argv}, timeout_sec=timeout_sec)
+    server = {"command": argv, "check": check} if check else argv
+    return eng_stdio.LocalStdioConfig({"github": server}, timeout_sec=timeout_sec)
 
 
 def test_worker_creates_and_closes_stdio_session(experiment, engine_db, observed_clients):
@@ -92,6 +93,23 @@ def test_worker_setup_failure_is_recovered(experiment, engine_db):
         assert rows(conn, "trials", ["status", "attempt"], "id", trial) == [("pending", attempt + 1)]
     assert rows(conn, "jobs", ["status", "attempts"], "id", job) == [("failed", 3)]
     assert rows(conn, "cost_ledger", ["id"], "ref_id", trial) == []
+
+
+def test_bad_key_is_caught_before_any_model_call(experiment, engine_db):
+    """시작 확인 호출이 실패하면 모델 호출도 비용 기록도 없습니다. 확인이 없으면 모델을 부른 뒤에야 끊깁니다."""
+    conn, ids = experiment
+    trial = ids["trials"][0]
+    enqueue(conn, trial)
+    deps = dependencies()
+    check = {"tool": "list_issues", "arguments": ARGS, "expect": '"number"'}
+    with pytest.raises(ToolEnvironmentError) as caught:
+        run_once(connect_to(engine_db), "stdio", deps=deps, stdio=config("rpc_error", check=check))
+    assert "코드 -32603" in caught.value.detail
+    assert not deps.model.requests
+    assert rows(conn, "cost_ledger", ["id"], "ref_id", trial) == []
+    unchecked = dependencies()
+    assert run_once(connect_to(engine_db), "stdio", deps=unchecked, stdio=config("rpc_error"))
+    assert len(unchecked.model.requests) == 1
 
 
 def test_worker_lost_interrupts_stdio_wait(experiment, engine_db, observed_clients, monkeypatch):

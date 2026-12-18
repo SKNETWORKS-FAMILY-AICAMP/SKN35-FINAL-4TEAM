@@ -212,8 +212,8 @@ if __name__ == '__main__':
         report = run(args.bundle_dir, output, args.steps)
     except Exception as exc:  # noqa: BLE001 -- persist the failure and exit nonzero; never retry training.
         (output / 'report.json').write_text(json.dumps({'pipeline_passed': False, 'error': type(exc).__name__,
-                                                       'message': str(exc)}, indent=2) + '\n', encoding='utf-8')
+                                                       'message': str(exc)}, indent=2) + '\n', encoding='utf-8', newline='\n')
         traceback.print_exc()
         sys.exit(1)
-    (output / 'report.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    (output / 'report.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     print(json.dumps(report, ensure_ascii=False, indent=2))

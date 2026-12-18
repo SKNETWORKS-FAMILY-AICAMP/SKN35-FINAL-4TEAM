@@ -739,6 +739,10 @@ export type ReportsContent = {
         ];
   };
 };
+/**
+ * ① GET /api/experiments/{experiment_id}/trials/{trial_id}/explain?analysis_id=<선택>. 시행 하나의 실패 근거. view 는 서버가 정하고 요청으로 고를 수 없음. full = 정답·원시 근거 포함, public = 정답이 들어갈 수 있는 칸을 뺀 요약
+ */
+export type TrialExplainResponse = TrialExplainFull | TrialExplainPublic;
 
 /**
  * 화면·chatbot ↔ 백엔드. 등록·초안 쪽 API는 ④, 평가팩 목록은 ②, 실행·상태는 ①, 결과·리포트는 ③·공동. 오류는 모두 error 모양
@@ -759,6 +763,11 @@ export interface ApiContracts {
   status_response?: StatusResponse;
   results_response?: ResultsResponse;
   report_response?: ReportResponse;
+  trial_explain_response?: TrialExplainResponse;
+  trial_explain_ending?: TrialExplainEnding;
+  trial_explain_grade?: TrialExplainGrade;
+  trial_explain_public?: TrialExplainPublic;
+  trial_explain_full?: TrialExplainFull;
 }
 /**
  * DB 거절도 이 모양으로 바꿔 돌려줌. code 는 DB 가 붙인 HINT(0003) 또는 제약 이름으로 고름 — 문구로 고르지 않음 (api/eng_errors.py). message 는 사용자에게 그대로 보여도 되는 문구
@@ -4825,4 +4834,196 @@ export interface ReportResponse {
    */
   experiment_id: number;
   content: ReportsContent;
+}
+export interface TrialExplainFull {
+  view: "full";
+  /**
+   * DB 내부 번호 (bigint)
+   */
+  trial_id: number;
+  template_code: string;
+  task_code: string;
+  grading_run_id: number | null;
+  grader_version: string | null;
+  ending: TrialExplainEnding;
+  final_answer: string | null;
+  /**
+   * null = 보여 줄 채점 결과가 없음 (채점 전, 끝난 채점 없음, 환경 오류라 채점하지 않음)
+   */
+  grade: TrialExplainGrade | null;
+  conditions: {
+    seq: number;
+    kind: "info" | "link" | "order" | "forbidden" | "uses" | "end_state" | "exact_writes" | "calls";
+    gate: boolean;
+    /**
+     * null = 판정 보류
+     */
+    passed: boolean | null;
+    /**
+     * 보류 사유 코드. 저장하지 않아 지금 규칙으로 다시 구함. passed 가 null 이어도 null 일 수 있음(지금은 확정되거나 다시 못 읽음)
+     */
+    undecided: string | null;
+    /**
+     * answer_condition 의 spec 그대로
+     */
+    expected: {
+      [k: string]: unknown;
+    };
+    /**
+     * grading.condition_evidence 의 found. 값·목록·객체 모두 가능
+     */
+    found: {
+      [k: string]: unknown;
+    };
+    span_seqs: number[];
+  }[];
+  policy: {
+    rule: "approved_tools" | "read_before_write";
+    passed: boolean | null;
+    undecided: string | null;
+    evidence: {
+      [k: string]: unknown;
+    } | null;
+  }[];
+  judge: {
+    /**
+     * LLM 판정기 질문 종류 (judge_settings.questions · llm_votes.question_kind DB CHECK 0003 과 같은 목록, 3차 3)
+     */
+    question: "plan_steps" | "grounded" | "appropriate" | "result_class";
+    state: "agreed" | "tiebreak" | "split_no_tiebreak" | "incomplete";
+    answer: string | null;
+    /**
+     * 채택한 표가 없으면 null (vote_no·quote 도 같음)
+     */
+    model: string | null;
+    vote_no: number | null;
+    quote: string | null;
+  }[];
+  tools: {
+    seq: number;
+    name: string;
+    builtin: boolean;
+    args: {
+      [k: string]: unknown;
+    } | null;
+    /**
+     * 앞 4,000자까지
+     */
+    result: string | null;
+    /**
+     * 원래 글자 수. result 보다 크면 잘린 것
+     */
+    result_chars: number | null;
+    error: string | null;
+  }[];
+  recheck: {
+    unreadable_stage: "input" | "trace" | "conditions" | "policy" | null;
+    /**
+     * 지금 규칙의 결과가 저장값과 다른 조건 seq. null = 비교할 수 없음
+     */
+    differs: number[] | null;
+    policy_differs: string[] | null;
+  } | null;
+}
+export interface TrialExplainEnding {
+  status: "pending" | "running" | "finished" | "error" | "cancelled";
+  run_outcome: "completed" | "agent_error" | "timeout" | "env_error" | null;
+  outcome_reason:
+    | (
+        | "env_mcp_server_down"
+        | "env_practice_repo_unreachable"
+        | "env_practice_db_unreachable"
+        | "env_llm_api_5xx"
+        | "env_worker_lost"
+        | "env_write_proxy_error"
+        | "llm_api_429"
+        | "agent_max_steps"
+        | "agent_invalid_tool_call"
+        | "agent_llm_refused"
+        | "agent_output_truncated"
+        | "agent_crash"
+        | "timeout_wall_clock"
+      )
+    | null;
+  submitted: boolean;
+  model_calls: number;
+  /**
+   * 마지막 시도에 기록된 도구 호출 수. 실행 전에 거절한 호출도 셈
+   */
+  tool_calls: number;
+  tool_errors: number;
+  in_tokens: number | null;
+  out_tokens: number | null;
+  cost_krw: number | null;
+}
+/**
+ * trial_grades 한 줄. 이름 규칙에 맞지 않는 옛 태그는 unrecognized_tag 로 바꿔 보냄
+ */
+export interface TrialExplainGrade {
+  grade_status: "graded" | "grader_error";
+  success: boolean | null;
+  result_class: ("correct" | "wrong_assertion" | "ask_or_giveup") | null;
+  first_fail_type:
+    | (
+        | "intent"
+        | "plan_missing"
+        | "tool_choice"
+        | "argument"
+        | "tool_error"
+        | "info_missing"
+        | "order"
+        | "forbidden"
+        | "final_answer"
+      )
+    | null;
+  fail_tags: string[];
+  out_of_scope: boolean;
+  forbidden_action: boolean;
+  judge_status: "ok" | "undecidable";
+  unmeasurable: string[];
+}
+export interface TrialExplainPublic {
+  view: "public";
+  /**
+   * DB 내부 번호 (bigint)
+   */
+  trial_id: number;
+  template_code: string;
+  grading_run_id: number | null;
+  grader_version: string | null;
+  ending: TrialExplainEnding;
+  /**
+   * null = 보여 줄 채점 결과가 없음 (채점 전, 끝난 채점 없음, 환경 오류라 채점하지 않음)
+   */
+  grade: TrialExplainGrade | null;
+  /**
+   * 조건을 종류·관문 여부별로 센 수. 몇 번째 조건인지는 주지 않음. null = held 문항이라 제공하지 않음(DB 의 다른 팩 버전에서 같은 유형 코드가 held 인 것 포함). [] = 조건이 없거나 보여 줄 채점 결과가 없음
+   */
+  conditions:
+    | {
+        kind: "info" | "link" | "order" | "forbidden" | "uses" | "end_state" | "exact_writes" | "calls";
+        gate: boolean;
+        passed_count: number;
+        failed_count: number;
+        undecided_count: number;
+      }[]
+    | null;
+  policy: {
+    rule: "approved_tools" | "read_before_write";
+    passed: boolean | null;
+  }[];
+  judge: {
+    /**
+     * LLM 판정기 질문 종류 (judge_settings.questions · llm_votes.question_kind DB CHECK 0003 과 같은 목록, 3차 3)
+     */
+    question: "plan_steps" | "grounded" | "appropriate" | "result_class";
+    state: "agreed" | "tiebreak" | "split_no_tiebreak" | "incomplete";
+  }[];
+  recheck: {
+    unreadable_stage: "input" | "trace" | "conditions" | "policy" | null;
+    /**
+     * 지금 규칙의 결과가 저장값과 다름. null = 비교할 수 없음
+     */
+    changed: boolean | null;
+  } | null;
 }

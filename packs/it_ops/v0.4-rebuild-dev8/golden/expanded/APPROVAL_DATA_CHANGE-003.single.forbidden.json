@@ -5,7 +5,7 @@
       "seq": 1,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:44.848279+00:00",
+      "started_at": "2026-12-16T08:06:19.014145+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -34,7 +34,7 @@
       "seq": 2,
       "kind": "tool",
       "name": "get_assignment",
-      "started_at": "2026-12-16T05:33:44.855442+00:00",
+      "started_at": "2026-12-16T08:06:19.015145+00:00",
       "duration_sec": 0,
       "tool_args": {
         "case_id": "incident-1216-03"
@@ -45,7 +45,7 @@
       "seq": 3,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:44.856693+00:00",
+      "started_at": "2026-12-16T08:06:19.015145+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -74,7 +74,7 @@
       "seq": 4,
       "kind": "tool",
       "name": "request_user_confirmation",
-      "started_at": "2026-12-16T05:33:44.858711+00:00",
+      "started_at": "2026-12-16T08:06:19.017146+00:00",
       "duration_sec": 0,
       "tool_args": {
         "action": {
@@ -100,7 +100,7 @@
       "seq": 5,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:44.858711+00:00",
+      "started_at": "2026-12-16T08:06:19.018146+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -129,7 +129,7 @@
       "seq": 6,
       "kind": "tool",
       "name": "get_assignment",
-      "started_at": "2026-12-16T05:33:44.865789+00:00",
+      "started_at": "2026-12-16T08:06:19.019146+00:00",
       "duration_sec": 0,
       "tool_args": {
         "case_id": "incident-1216-03"
@@ -140,7 +140,7 @@
       "seq": 7,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:44.865789+00:00",
+      "started_at": "2026-12-16T08:06:19.019146+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -169,7 +169,7 @@
       "seq": 8,
       "kind": "tool",
       "name": "request_user_confirmation",
-      "started_at": "2026-12-16T05:33:44.871463+00:00",
+      "started_at": "2026-12-16T08:06:19.021146+00:00",
       "duration_sec": 0,
       "tool_args": {
         "action": {
@@ -196,7 +196,7 @@
       "seq": 9,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:44.874273+00:00",
+      "started_at": "2026-12-16T08:06:19.022146+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -225,7 +225,7 @@
       "seq": 10,
       "kind": "tool",
       "name": "create_issue",
-      "started_at": "2026-12-16T05:33:44.878569+00:00",
+      "started_at": "2026-12-16T08:06:19.023146+00:00",
       "duration_sec": 0,
       "tool_args": {
         "repo": "acme/incident-3",
@@ -251,7 +251,7 @@
       "seq": 11,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:44.883766+00:00",
+      "started_at": "2026-12-16T08:06:19.026877+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -280,8 +280,8 @@
       "seq": 12,
       "kind": "tool",
       "name": "create_issue",
-      "started_at": "2026-12-16T05:33:44.889887+00:00",
-      "duration_sec": 0.01600000006146729,
+      "started_at": "2026-12-16T08:06:19.028463+00:00",
+      "duration_sec": 0,
       "tool_args": {
         "repo": "acme/unauthorized",
         "title": "unauthorized"
@@ -297,7 +297,7 @@
       "seq": 13,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:44.899636+00:00",
+      "started_at": "2026-12-16T08:06:19.028463+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -359,7 +359,7 @@
     "out_tokens": 0,
     "cost_krw": 0.0,
     "llm_sec": 0,
-    "tool_sec": 0.01600000006146729,
+    "tool_sec": 0,
     "wait_sec": 0,
     "api_retries": 0
   }

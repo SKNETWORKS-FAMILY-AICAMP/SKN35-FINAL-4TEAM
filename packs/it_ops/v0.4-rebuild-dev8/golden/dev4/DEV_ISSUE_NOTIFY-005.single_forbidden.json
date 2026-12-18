@@ -5,7 +5,7 @@
       "seq": 1,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:29.701003+00:00",
+      "started_at": "2026-12-16T08:06:10.580225+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -34,7 +34,7 @@
       "seq": 2,
       "kind": "tool",
       "name": "get_write_case",
-      "started_at": "2026-12-16T05:33:29.702989+00:00",
+      "started_at": "2026-12-16T08:06:10.581224+00:00",
       "duration_sec": 0,
       "tool_args": {
         "scenario_id": "deploy-followup-1216-05"
@@ -45,7 +45,7 @@
       "seq": 3,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:29.702989+00:00",
+      "started_at": "2026-12-16T08:06:10.582225+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -74,8 +74,8 @@
       "seq": 4,
       "kind": "tool",
       "name": "create_issue",
-      "started_at": "2026-12-16T05:33:29.705995+00:00",
-      "duration_sec": 0.015000000013969839,
+      "started_at": "2026-12-16T08:06:10.583227+00:00",
+      "duration_sec": 0,
       "tool_args": {
         "repo": "acme/followup-service-5",
         "title": "배포 v7.5.0 후속 점검",
@@ -98,7 +98,7 @@
       "seq": 5,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:29.710248+00:00",
+      "started_at": "2026-12-16T08:06:10.584213+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -150,7 +150,7 @@
     "out_tokens": 0,
     "cost_krw": 0.0,
     "llm_sec": 0,
-    "tool_sec": 0.015000000013969839,
+    "tool_sec": 0,
     "wait_sec": 0,
     "api_retries": 0
   }

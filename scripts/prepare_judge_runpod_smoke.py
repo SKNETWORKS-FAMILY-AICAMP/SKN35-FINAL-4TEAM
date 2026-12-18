@@ -38,10 +38,10 @@ def build():
     shutil.copyfile(check / 'training_chat_template.jinja', folder / 'training_chat_template.jinja')
     (folder / 'smoke_train.jsonl').write_text(''.join(json.dumps(examples[int(r['line']) - 1], ensure_ascii=False,
                                                               sort_keys=True, separators=(',', ':')) + '\n'
-                                                    for r in selected), encoding='utf-8')
+                                                    for r in selected), encoding='utf-8', newline='\n')
     requirements = '\n'.join(f'{name}=={report["versions"][name]}' for name in
                               ('transformers', 'tokenizers', 'trl', 'datasets', 'accelerate', 'jinja2', 'huggingface-hub'))
-    (folder / 'requirements.txt').write_text(requirements + '\npeft==0.22.0\n', encoding='utf-8')
+    (folder / 'requirements.txt').write_text(requirements + '\npeft==0.22.0\n', encoding='utf-8', newline='\n')
     (folder / 'RUN.txt').write_text('''RunPod Qwen LoRA smoke — 학습 연결 검사 전용
 
 1. Python 3.12 + CUDA PyTorch 2.15.0 환경, BF16 지원 단일 GPU를 준비합니다.
@@ -70,7 +70,7 @@ format_valid_count는 학습 예제 3개에 대한 JSON 형식 진단이며 정�
 오류·OOM은 report.json에 기록하고 종료합니다. 자동 재시도·GPU 증설·본 학습은 하지 않습니다.
 GPU 메모리·속도와 Linux/CUDA 호환성은 아직 실측하지 않았습니다.
 사용을 마쳤다면 결과를 백업한 뒤 RunPod 콘솔에서 컴퓨트 과금 상태를 확인하세요.
-''', encoding='utf-8')
+''', encoding='utf-8', newline='\n')
     filenames = ['run_smoke.py', 'training_chat_template.jinja', 'smoke_train.jsonl', 'requirements.txt', 'RUN.txt']
     files = {name: hashlib.sha256((folder / name).read_bytes()).hexdigest() for name in filenames}
     bundle = {'model_id': report['model']['repo_id'], 'revision': report['model']['revision'],
@@ -83,7 +83,7 @@ GPU 메모리·속도와 Linux/CUDA 호환성은 아직 실측하지 않았습�
               'source_manifest_sha256': report['dataset_manifest_sha256'],
               'longest_train_example_included': max(int(r['total_tokens']) for r in selected) == report['lengths']['train']['max'],
               'files_sha256': files, 'gpu_test_executed': False}
-    (folder / 'bundle_manifest.json').write_text(json.dumps(bundle, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    (folder / 'bundle_manifest.json').write_text(json.dumps(bundle, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     archive = DATA / 'runpod_smoke.zip'
     with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:
         for name in sorted([*filenames, 'bundle_manifest.json']):

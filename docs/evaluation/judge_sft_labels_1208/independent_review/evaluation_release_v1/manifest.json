@@ -98,21 +98,21 @@
     }
   ],
   "exclusion_user_confirmed": true,
-  "source_cases_sha256": "cae0b857a3bba234ad4227c1074c063abe3c4d7f549f86a230c50ed8af18160a",
+  "source_cases_sha256": "7e155f501775adfccbb0d1b7c579ce5e9d13783e4cfb402b151c9ef76c6e9bbd",
   "fixed_v3_adapter_sha256": "0f031a6ced3a2acca5bc6ffe6cd5864c9d429300f4e3f856cda4988b8241aa0c",
   "fixed_model_id": "Qwen/Qwen3-4B-Instruct-2507",
   "fixed_model_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
   "file_sha256": {
-    "cases_primary.json": "e92092e98b865390c9a4bc16ee75663642aa37cfaf249c126a3f7786fdd7e5c1",
-    "diagnostic_excluded.json": "730fe801789eb8ce48d437763453b21b583f72adf63a558936e1ca637d137345",
-    "evaluation_protocol.json": "5b5f8e4b47a9750cab503a3fb29ebf9963528a16e4ec4c2aa4822ad4ec4f4170",
-    "example_index.json": "20cb06b2d82aeba92c2d62009840c95699e39ff2850a700f75c06dea6d881751",
-    "excluded_questions.json": "0f2ddd9a5377fb11f7d0c960fdf6c2595060a9476993cb44e8c0e8abea1fb297",
-    "input_contract.json": "19adf9e364fab1f3871674bf2d4eb4d4016a1167779b4da9fbacce8c45f866ac",
-    "reference_answers.jsonl": "f1153fcbbed8f371dc4ff409966bbfe26a0c02c12c2a1f73392d9411cadd345a",
-    "reference_labels.json": "44d3fc0efdd34ca9e47d4533869376bbb7684c9f9181d4e6c511299ea4475e4b",
-    "requests.jsonl": "a1c449eaab09cf382a4eb6f0afb2e500efd0e67ef37696e09467b08f635ce98d",
-    "token_length_report.json": "9d9373f993dc4d6dec8c75a3afa83e11d5c6311b4d3053426c0af1502d28dc4c"
+    "cases_primary.json": "c47b87d7c370b2e937138996958fb541c09ecb930ae123896827df86362e1487",
+    "diagnostic_excluded.json": "c3f74caaabbd645f220885e71311586d3cc8d93a5b7b1f0b0cd59ec94120d760",
+    "evaluation_protocol.json": "21a047394ff98bd71d5a5e74e532b23b6242008c992585576ee9488e6a23afc8",
+    "example_index.json": "c6f6182b9bb07a558579ad1ed9e5345a303b95b546391cf426b3b9ba6dc7ce42",
+    "excluded_questions.json": "e73b070eff34421cd57fc42556031382088f8d88c94d1d08b9eb61a1f21d9deb",
+    "input_contract.json": "50df639033e841c81823e5db02c47d376f7ef26a3f136df9cac014efed78290b",
+    "reference_answers.jsonl": "342e34eb1f4c248112ba326138e309da688b8d28c89339680f28e5458bd12246",
+    "reference_labels.json": "7400a2cd60cc4155d78eae2565d235189ba6635e1e2d640923061671eb92fc9d",
+    "requests.jsonl": "b9cdd53c538f29395e204969e06f334bd41a38e3f025eaa317c232e916088206",
+    "token_length_report.json": "d848afd24c932ffaa250307da59665bbfbb4e3ac0e9e2b2243055a1f00c4220f"
   },
   "token_length_summary": {
     "tokenizer_source": "Tokenizer-only files extracted from the previously verified selected v3 adapter backup",

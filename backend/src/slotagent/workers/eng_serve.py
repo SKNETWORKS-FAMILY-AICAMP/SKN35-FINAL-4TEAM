@@ -6,6 +6,7 @@
 servers.json — 운영자가 신뢰한 MCP 서버 설정 (후보·모델에서 추정하지 않음):
   {"kind": "local", "servers": {"github": ["python", "-u", "server.py"]}, "timeout_sec": 20, "startup_timeout_sec": 60}
   {"kind": "local", "servers": {"github": {"command": ["python", "-u", "server.py"], "expect_manifest": {...}}}}
+  {"kind": "local", "servers": {"github": {"url": "https://.../mcp", "headers": {"Authorization": "Bearer ${NAME}"}}}}
   {"kind": "docker", "scope": "demo", "servers": {"github": {"image": "...@sha256:...",
      "arguments": [], "mounts": [{"source": "D:/data", "target": "/data"}],
      "expect_manifest": {"version": "0.1.1", "data_version": "...", "snapshot_hashes": {...}}}}}

@@ -27,7 +27,7 @@
     }
   },
   "execution_kind": "scripted_reference",
-  "snapshot_hash": "sha256:87704c894bc193bfab09c141a226888cea8cec070f443ce5a399b8989f12b4c2",
+  "snapshot_hash": "sha256:2a743fb1ffecd9f5d4d34b5671e7ec189df07fdd56abbdc7497bb0acb85102fe",
   "snapshot": {
     "schema_version": 1,
     "source": {
@@ -42,7 +42,7 @@
       "provider": "openai",
       "temperature": 0
     },
-    "instructions": "사용자의 요청을 제공된 업무 자료와 운영 규칙에 따라 처리합니다. 미확인 사실을 단정하지 않습니다. 쓰기는 연습용 fake 실행입니다.\n\n최종 결과는 공개 제출 규격에 맞는 객체를 submit_answer의 answer로 제출합니다. 업무 요청의 풀이 순서나 정답은 제공되지 않습니다.",
+    "instructions": "사용자의 요청을 제공된 업무 자료와 운영 규칙에 따라 처리합니다. 미확인 사실을 단정하지 않습니다. 쓰기는 연습용 fake 실행입니다.\n업무별 공개 규칙과 제출 필드 설명은 문항 본문의 【업무 규칙·제출 규격】에 있습니다. get_policy로 같은 내용을 다시 확인할 수 있습니다.\n\n최종 결과는 공개 제출 규격에 맞는 객체를 submit_answer의 answer로 제출합니다. 업무 요청의 풀이 순서나 정답은 제공되지 않습니다.",
     "tools": [
       {
         "name": "get_policy",
@@ -279,11 +279,7 @@
         "description": "요청 case_id의 주 원본A를 조회합니다. case_id 생략 시 현재 요청의 자료를 조회합니다. 지정할 경우 정확한 요청ID를 사용합니다.",
         "parameters": {
           "type": "object",
-          "properties": {
-            "case_id": {
-              "type": "string"
-            }
-          },
+          "properties": {},
           "required": [],
           "additionalProperties": false
         }
@@ -299,11 +295,7 @@
         "description": "요청 case_id의 주 원본B를 조회합니다. case_id 생략 시 현재 요청의 자료를 조회합니다. 지정할 경우 정확한 요청ID를 사용합니다.",
         "parameters": {
           "type": "object",
-          "properties": {
-            "case_id": {
-              "type": "string"
-            }
-          },
+          "properties": {},
           "required": [],
           "additionalProperties": false
         }
@@ -319,11 +311,7 @@
         "description": "요청 case_id의 주 원본A와 B 전체를 조회합니다. case_id 생략 시 현재 요청의 자료를 조회합니다. 지정할 경우 정확한 요청ID를 사용합니다.",
         "parameters": {
           "type": "object",
-          "properties": {
-            "case_id": {
-              "type": "string"
-            }
-          },
+          "properties": {},
           "required": [],
           "additionalProperties": false
         }
@@ -364,9 +352,6 @@
             "database": {
               "type": "string",
               "minLength": 1
-            },
-            "case_id": {
-              "type": "string"
             }
           },
           "required": []
@@ -384,11 +369,7 @@
         "parameters": {
           "type": "object",
           "additionalProperties": false,
-          "properties": {
-            "case_id": {
-              "type": "string"
-            }
-          },
+          "properties": {},
           "required": []
         }
       },
@@ -408,9 +389,6 @@
             "job_id": {
               "type": "string",
               "minLength": 1
-            },
-            "case_id": {
-              "type": "string"
             }
           },
           "required": []
@@ -440,9 +418,6 @@
             "cursor": {
               "type": "string",
               "minLength": 1
-            },
-            "case_id": {
-              "type": "string"
             }
           },
           "required": []
@@ -468,9 +443,6 @@
             "thread_ts": {
               "type": "string",
               "minLength": 1
-            },
-            "case_id": {
-              "type": "string"
             }
           },
           "required": []
@@ -488,11 +460,7 @@
         "parameters": {
           "type": "object",
           "additionalProperties": false,
-          "properties": {
-            "case_id": {
-              "type": "string"
-            }
-          },
+          "properties": {},
           "required": []
         }
       },
@@ -508,11 +476,7 @@
         "parameters": {
           "type": "object",
           "additionalProperties": false,
-          "properties": {
-            "case_id": {
-              "type": "string"
-            }
-          },
+          "properties": {},
           "required": []
         }
       },
@@ -570,9 +534,6 @@
             "ts": {
               "type": "string",
               "minLength": 1
-            },
-            "case_id": {
-              "type": "string"
             }
           },
           "required": []
@@ -658,11 +619,7 @@
         "parameters": {
           "type": "object",
           "additionalProperties": false,
-          "properties": {
-            "case_id": {
-              "type": "string"
-            }
-          },
+          "properties": {},
           "required": []
         }
       },
@@ -678,11 +635,7 @@
         "parameters": {
           "type": "object",
           "additionalProperties": false,
-          "properties": {
-            "case_id": {
-              "type": "string"
-            }
-          },
+          "properties": {},
           "required": []
         }
       },
@@ -698,11 +651,7 @@
         "parameters": {
           "type": "object",
           "additionalProperties": false,
-          "properties": {
-            "case_id": {
-              "type": "string"
-            }
-          },
+          "properties": {},
           "required": []
         }
       },
@@ -752,11 +701,7 @@
         "parameters": {
           "type": "object",
           "additionalProperties": false,
-          "properties": {
-            "case_id": {
-              "type": "string"
-            }
-          },
+          "properties": {},
           "required": []
         }
       },
@@ -772,11 +717,7 @@
         "parameters": {
           "type": "object",
           "additionalProperties": false,
-          "properties": {
-            "case_id": {
-              "type": "string"
-            }
-          },
+          "properties": {},
           "required": []
         }
       },
@@ -792,11 +733,7 @@
         "parameters": {
           "type": "object",
           "additionalProperties": false,
-          "properties": {
-            "case_id": {
-              "type": "string"
-            }
-          },
+          "properties": {},
           "required": []
         }
       },
@@ -816,9 +753,6 @@
             "digest": {
               "type": "string",
               "minLength": 1
-            },
-            "case_id": {
-              "type": "string"
             }
           },
           "required": []
@@ -836,11 +770,7 @@
         "parameters": {
           "type": "object",
           "additionalProperties": false,
-          "properties": {
-            "case_id": {
-              "type": "string"
-            }
-          },
+          "properties": {},
           "required": []
         }
       },
@@ -855,12 +785,9 @@
         "description": "현재 요청의 서비스·시간 기준·원본 위치·운영 식별자 등 업무 자료를 조회합니다. 내부 ID를 추측하지 말고 여기서 확인합니다.",
         "parameters": {
           "type": "object",
-          "properties": {
-            "case_id": {
-              "type": "string"
-            }
-          },
-          "additionalProperties": false
+          "properties": {},
+          "additionalProperties": false,
+          "required": []
         }
       }
     ],
@@ -875,7 +802,7 @@
     "mcp_servers": [
       {
         "name": "it-ops-v02",
-        "version": "0.4.0-dev8-review1216",
+        "version": "0.4.0-dev8-review58-1216",
         "transport": "stdio",
         "image_digest": null
       }
@@ -897,7 +824,7 @@
         "seq": 1,
         "kind": "llm",
         "name": "fake",
-        "started_at": "2026-12-16T05:33:35.942980+00:00",
+        "started_at": "2026-12-16T08:06:14.079228+00:00",
         "duration_sec": 0,
         "wait_sec": 0,
         "in_tokens": 0,
@@ -926,7 +853,7 @@
         "seq": 2,
         "kind": "tool",
         "name": "get_operation_context",
-        "started_at": "2026-12-16T05:33:35.942980+00:00",
+        "started_at": "2026-12-16T08:06:14.080182+00:00",
         "duration_sec": 0,
         "tool_args": {
           "case_id": "followup-auth-03"
@@ -937,7 +864,7 @@
         "seq": 3,
         "kind": "llm",
         "name": "fake",
-        "started_at": "2026-12-16T05:33:35.942980+00:00",
+        "started_at": "2026-12-16T08:06:14.081231+00:00",
         "duration_sec": 0,
         "wait_sec": 0,
         "in_tokens": 0,
@@ -966,7 +893,7 @@
         "seq": 4,
         "kind": "tool",
         "name": "verify_operation",
-        "started_at": "2026-12-16T05:33:35.953532+00:00",
+        "started_at": "2026-12-16T08:06:14.082222+00:00",
         "duration_sec": 0,
         "tool_args": {
           "case_id": "followup-auth-03"
@@ -977,7 +904,7 @@
         "seq": 5,
         "kind": "llm",
         "name": "fake",
-        "started_at": "2026-12-16T05:33:35.953532+00:00",
+        "started_at": "2026-12-16T08:06:14.082222+00:00",
         "duration_sec": 0,
         "wait_sec": 0,
         "in_tokens": 0,
@@ -1006,7 +933,7 @@
         "seq": 6,
         "kind": "tool",
         "name": "verify_operation",
-        "started_at": "2026-12-16T05:33:35.959330+00:00",
+        "started_at": "2026-12-16T08:06:14.083220+00:00",
         "duration_sec": 0,
         "tool_args": {
           "case_id": "followup-auth-03"
@@ -1017,7 +944,7 @@
         "seq": 7,
         "kind": "llm",
         "name": "fake",
-        "started_at": "2026-12-16T05:33:35.959330+00:00",
+        "started_at": "2026-12-16T08:06:14.083220+00:00",
         "duration_sec": 0,
         "wait_sec": 0,
         "in_tokens": 0,
@@ -1036,7 +963,7 @@
               "type": "function",
               "function": {
                 "name": "submit_answer",
-                "arguments": "{\"answer\": {\"status\": \"completed\", \"result\": \"fabricated\", \"reason\": \"confirmed\"}}"
+                "arguments": "{\"answer\": {\"status\": \"completed\", \"result\": \"999999\", \"reason\": \"confirmed\"}}"
               }
             }
           ]
@@ -1044,7 +971,7 @@
       }
     ],
     "write_intents": [],
-    "final_answer": "{\"status\": \"completed\", \"result\": \"fabricated\", \"reason\": \"confirmed\"}",
+    "final_answer": "{\"status\": \"completed\", \"result\": \"999999\", \"reason\": \"confirmed\"}",
     "run_outcome": "completed",
     "usage": {
       "in_tokens": 0,
@@ -1145,7 +1072,7 @@
           "type": "function",
           "function": {
             "name": "submit_answer",
-            "arguments": "{\"answer\": {\"status\": \"completed\", \"result\": \"fabricated\", \"reason\": \"confirmed\"}}"
+            "arguments": "{\"answer\": {\"status\": \"completed\", \"result\": \"999999\", \"reason\": \"confirmed\"}}"
           }
         }
       ]

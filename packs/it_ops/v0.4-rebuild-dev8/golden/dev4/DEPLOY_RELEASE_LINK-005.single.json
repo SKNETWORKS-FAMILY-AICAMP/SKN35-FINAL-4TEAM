@@ -5,7 +5,7 @@
       "seq": 1,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:19.598045+00:00",
+      "started_at": "2026-12-16T08:06:05.514731+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -34,7 +34,7 @@
       "seq": 2,
       "kind": "tool",
       "name": "list_deployments",
-      "started_at": "2026-12-16T05:33:19.598045+00:00",
+      "started_at": "2026-12-16T08:06:05.515807+00:00",
       "duration_sec": 0,
       "tool_args": {
         "repo": "acme/search-service"
@@ -45,7 +45,7 @@
       "seq": 3,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:19.598045+00:00",
+      "started_at": "2026-12-16T08:06:05.515807+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -74,7 +74,7 @@
       "seq": 4,
       "kind": "tool",
       "name": "list_releases",
-      "started_at": "2026-12-16T05:33:19.605314+00:00",
+      "started_at": "2026-12-16T08:06:05.518498+00:00",
       "duration_sec": 0,
       "tool_args": {
         "repo": "acme/search-service"
@@ -85,7 +85,7 @@
       "seq": 5,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:19.605314+00:00",
+      "started_at": "2026-12-16T08:06:05.518498+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,

@@ -199,7 +199,7 @@ uv run python -c "import tiktoken; tiktoken.encoding_for_model('gpt-5.4-mini'); 
 
 ### API · 워커 · 화면 연결
 
-`DATABASE_URL` 과 모델 API 키는 저장소 루트 `.env` 에 둡니다. 로그인이 아직 없어 127.0.0.1 에서만 띄웁니다.
+`DATABASE_URL` 과 모델 API 키는 저장소 루트 `.env` 에 둡니다. 로그인을 켜지 않으면(`SLOTAGENT_PUBLIC_URL` 없음) 누구나 같은 사용자로 쓰게 되므로 127.0.0.1 에서만 띄웁니다.
 
 ```powershell
 cd backend; $env:PYTHONPATH = "src"
@@ -213,13 +213,15 @@ uv run python -m slotagent.workers.eng_serve --stdio servers.json               
 
 ### Docker로 API · 화면 띄우기 (서버용)
 
-루트 `.env` 의 `DATABASE_URL` 을 컨테이너에서 닿는 공용 DB 주소로 두고 실행합니다 (`127.0.0.1` 은 컨테이너 자신이라 안 됨). 에이전트 등록과 챗봇에는 `SLOTAGENT_USER_ID` 도 필요합니다. 워커는 따로 띄웁니다.
+루트 `.env` 의 `DATABASE_URL` 을 컨테이너에서 닿는 공용 DB 주소로 두고 실행합니다 (`127.0.0.1` 은 컨테이너 자신이라 안 됨). 에이전트 등록, 실험 실행·중지·상태·결과, 챗봇에는 `SLOTAGENT_USER_ID` 도 필요합니다 (실험을 만든 사람의 번호가 아니면 404). 워커는 따로 띄웁니다.
 
 ```bash
 docker compose up -d --build web     # api 도 같이 뜸. 멈추기: docker compose stop web api
 ```
 
-로그인이 없어 화면은 그 서버의 `127.0.0.1:3000` 에만 열립니다. 다른 컴퓨터에서는 SSH 터널을 연 뒤 <http://127.0.0.1:3000> 으로 들어갑니다.
+소셜 로그인은 `.env` 에 `SLOTAGENT_PUBLIC_URL`, `SLOTAGENT_CONSENT_VERSION`, 제공자별 `SLOTAGENT_<GOOGLE|NAVER|GITHUB>_CLIENT_ID`·`_SECRET` 을 넣고 DB 에 `0017_accounts.sql` 을 적용하면 켜집니다. 로그인 모드에서는 `SLOTAGENT_USER_ID` 를 API 에서 쓰지 않으므로, 이 값으로 API 를 부르는 실행 스크립트는 `SLOTAGENT_PUBLIC_URL` 없이 돌립니다. 화면은 `/login` 이고, `SLOTAGENT_PUBLIC_URL` 에 적은 주소 그대로 열어야 합니다(`localhost` 와 `127.0.0.1` 은 다른 주소). 동의 문구는 초안입니다. 로그인 모드에서는 요금제 제한(`backend/src/slotagent/api/eng_limits.py`)도 걸립니다. 구독 테스트 결제는 `SLOTAGENT_TOSS_CLIENT_KEY`·`SLOTAGENT_TOSS_SECRET_KEY`(테스트 키만)·`SLOTAGENT_SUBSCRIPTION_KRW` 를 넣고 `0018_payments.sql` 을 적용하면 켜집니다.
+
+HTTPS 주소와 동의 문구가 정해지기 전이라 화면은 그 서버의 `127.0.0.1:3000` 에만 열립니다. 다른 컴퓨터에서는 SSH 터널을 연 뒤 <http://127.0.0.1:3000> 으로 들어갑니다.
 
 ```bash
 ssh -N -L 3000:127.0.0.1:3000 <사용자>@<서버 주소>

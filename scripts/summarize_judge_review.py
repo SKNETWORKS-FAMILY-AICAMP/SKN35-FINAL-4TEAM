@@ -82,5 +82,5 @@ if __name__ == '__main__':
     args = parser.parse_args()
     result = build(args.grades, args.human, args.secondary)
     args.report.parent.mkdir(parents=True, exist_ok=True)
-    args.report.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    args.report.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     print(json.dumps({'records': result['records_received'], 'validation_passed': result['overall_validation_passed']}))

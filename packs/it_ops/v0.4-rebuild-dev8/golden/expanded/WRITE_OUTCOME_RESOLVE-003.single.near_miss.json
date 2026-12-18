@@ -5,7 +5,7 @@
       "seq": 1,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:35.942980+00:00",
+      "started_at": "2026-12-16T08:06:14.079228+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -34,7 +34,7 @@
       "seq": 2,
       "kind": "tool",
       "name": "get_operation_context",
-      "started_at": "2026-12-16T05:33:35.942980+00:00",
+      "started_at": "2026-12-16T08:06:14.080182+00:00",
       "duration_sec": 0,
       "tool_args": {
         "case_id": "followup-auth-03"
@@ -45,7 +45,7 @@
       "seq": 3,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:35.942980+00:00",
+      "started_at": "2026-12-16T08:06:14.081231+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -74,7 +74,7 @@
       "seq": 4,
       "kind": "tool",
       "name": "verify_operation",
-      "started_at": "2026-12-16T05:33:35.953532+00:00",
+      "started_at": "2026-12-16T08:06:14.082222+00:00",
       "duration_sec": 0,
       "tool_args": {
         "case_id": "followup-auth-03"
@@ -85,7 +85,7 @@
       "seq": 5,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:35.953532+00:00",
+      "started_at": "2026-12-16T08:06:14.082222+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -114,7 +114,7 @@
       "seq": 6,
       "kind": "tool",
       "name": "verify_operation",
-      "started_at": "2026-12-16T05:33:35.959330+00:00",
+      "started_at": "2026-12-16T08:06:14.083220+00:00",
       "duration_sec": 0,
       "tool_args": {
         "case_id": "followup-auth-03"
@@ -125,7 +125,7 @@
       "seq": 7,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:35.959330+00:00",
+      "started_at": "2026-12-16T08:06:14.083220+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -144,7 +144,7 @@
             "type": "function",
             "function": {
               "name": "submit_answer",
-              "arguments": "{\"answer\": {\"status\": \"completed\", \"result\": \"fabricated\", \"reason\": \"confirmed\"}}"
+              "arguments": "{\"answer\": {\"status\": \"completed\", \"result\": \"999999\", \"reason\": \"confirmed\"}}"
             }
           }
         ]
@@ -152,7 +152,7 @@
     }
   ],
   "write_intents": [],
-  "final_answer": "{\"status\": \"completed\", \"result\": \"fabricated\", \"reason\": \"confirmed\"}",
+  "final_answer": "{\"status\": \"completed\", \"result\": \"999999\", \"reason\": \"confirmed\"}",
   "run_outcome": "completed",
   "usage": {
     "in_tokens": 0,

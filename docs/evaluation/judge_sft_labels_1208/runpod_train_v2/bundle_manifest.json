@@ -2834,19 +2834,19 @@
       }
     ]
   },
-  "source_manifest_sha256": "ab6b26efd2fba7b05a65f72bbbe408c5280597ae011e4846d3c04c39ec3899dd",
+  "source_manifest_sha256": "f9e561771c01a3037d8cd556584c0855d0410884aef535d98c4e1d484b2dbba3",
   "independent_held": false,
   "files_sha256": {
     "run_train.py": "0c9af5a7e957ddb2bafece90b2347488f865a057ecd51c84aff824174105dd98",
     "run_judge_lora_train.py": "b7c4b61894a18a6157b2659bf6e636b13e1af006b5b256593e1f1e5c388404e7",
     "run_judge_lora_smoke.py": "add6a5f7d92c2339a47d663a12fa18a4814a9a99b0b05bec5365bc0ab13cf7f4",
     "training_chat_template.jinja": "48e17aa3caf5bf20075b6e7366864ee943e00b6f0752aadfe8b670c2ab0291a5",
-    "requirements.txt": "1de2f6ed95ccb02be057e21e69b5ae0dfe799c7d8e134778d8992ce19f883550",
-    "train.jsonl": "fa8924ddcbdeedf1a485fd8e074318ecb6da6a64be76a3bea101b6443b67bd48",
-    "validation.jsonl": "339ed68fb9cbd12883298c817d17a96d31013225d6b6bcf457c9c2df124a23c8",
-    "test.jsonl": "6062eb4537f4dcd7dcb9a9d39a0d0554cb6f0ce3a16e26ea4d6daa3eb96d1d0e",
-    "example_index.json": "451b0f011a0effe6de525c467af68444b645c2b67ccb31446d25b46c1d5f8a68",
-    "contrast_pairs.json": "cc08a8c0154cae39dc962a56ad4e96c81acf924690d5f30b0122f9ce47b360fa",
-    "RUN.txt": "7cf61f90474f27946c466806a961b2444ac6c3a177580869b81d37ddd0fee00d"
+    "requirements.txt": "f12e9f7c50f0560cf12fa8148d657de982f2a021b03af5d4f6731333fe7bd502",
+    "train.jsonl": "f76ac72fe202d7502e5490242e6223cc4b1640da33b91fba048dd9427d475149",
+    "validation.jsonl": "fc2a50ecf138e6ec48566a2e55f3cea2bb4b3fc1ed5df4d8482fd5f3add85cac",
+    "test.jsonl": "4b255e3d47333ce23b1cd8144c7915291a5dc6a63a997fe4ca3b84d9a5e861ea",
+    "example_index.json": "9be4c8a3fbb97b7e6f5a3a7d711dd294ee61986ef1d9a370f289c294d5c1a037",
+    "contrast_pairs.json": "61f1be572bbdc32f2cb4d8ea2684680cb9498f0fc90d004eaadfc15fb5c9aef3",
+    "RUN.txt": "0286c7fd423d6b4519e9209145c4ea2d315d5a00e72bcacf314eb7df37bff51c"
   }
 }

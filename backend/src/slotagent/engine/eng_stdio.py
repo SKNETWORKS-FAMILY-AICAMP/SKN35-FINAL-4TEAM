@@ -37,7 +37,6 @@ VERSIONS = {VERSION, "2025-06-18", "2025-03-26", "2024-11-05"}
 MAX_TOOL_PAGES = 50
 MIN_SECRET = 8  # 이보다 짧은 값은 보통 글자와 겹쳐 가릴 수 없어 시작하지 않습니다.
 MAX_MESSAGE = 1024 * 1024
-MAX_MESSAGES = 128
 TREE_WAIT_SEC = 2.0
 LOCAL_STARTUP_SEC = 60.0  # 외부 MCP 는 첫 기동에 20초 넘게 걸리기도 함 (12/17 markitdown)
 MANIFEST_URI = "slotagent://practice/manifest"  # ② 연습 서버가 내는 매니페스트 자원
@@ -236,6 +235,7 @@ class StdioTools:
         cancel_signals=(),
         expect_manifest=None,
         env=(),
+        check=None,
     ):
         if expect_manifest is not None and (not isinstance(expect_manifest, dict) or not expect_manifest):
             raise ValueError("expect_manifest 는 비지 않은 객체여야 합니다.")
@@ -274,6 +274,7 @@ class StdioTools:
         }
         self.environment["PYTHONUTF8"] = "1"
         self.env_names = _env_names(env)
+        self.check = _check_spec(check)
         self.process = None
         self._job = None
         self._state = "new"
@@ -313,6 +314,23 @@ class StdioTools:
                 raise
             exc.add_note(f"stdio 정리 실패: {type(cleanup_error).__name__}")
 
+    def _launch(self):
+        if os.name == "nt":
+            self._job = _WindowsJob()
+        self.process = subprocess.Popen(
+            self.command,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            env=self.environment,
+            shell=False,
+            creationflags=(getattr(subprocess, "CREATE_NO_WINDOW", 0) | 0x4) if os.name == "nt" else 0,
+            start_new_session=os.name != "nt",
+        )
+        if self._job is not None:
+            self._job.assign(self.process)
+            self._job.resume(self.process)
+
     def start(self):
         if not self._lock.acquire(blocking=False):
             raise ValueError("한 stdio 세션의 동시 요청은 지원하지 않습니다.")
@@ -330,21 +348,7 @@ class StdioTools:
                 if any(len(os.environ[key]) < MIN_SECRET for key in self.env_names):
                     raise ToolEnvironmentError(detail=f"서버에 넘길 환경 변수 값이 {MIN_SECRET}자보다 짧음")
                 self.environment.update({key: os.environ[key] for key in self.env_names})
-                if os.name == "nt":
-                    self._job = _WindowsJob()
-                self.process = subprocess.Popen(
-                    self.command,
-                    stdin=subprocess.PIPE,
-                    stdout=subprocess.PIPE,
-                    stderr=subprocess.DEVNULL,
-                    env=self.environment,
-                    shell=False,
-                    creationflags=(getattr(subprocess, "CREATE_NO_WINDOW", 0) | 0x4) if os.name == "nt" else 0,
-                    start_new_session=os.name != "nt",
-                )
-                if self._job is not None:
-                    self._job.assign(self.process)
-                    self._job.resume(self.process)
+                self._launch()
                 result = self._rpc(
                     "initialize",
                     {
@@ -399,6 +403,8 @@ class StdioTools:
                     raise ToolEnvironmentError(detail="등록한 도구가 서버에 없거나 인자 스키마가 다름")
                 if self.expect_manifest is not None:
                     self._check_manifest(deadline)
+                if self.check is not None:
+                    self._check_call({entry["name"]: entry for entry in listed}, deadline)
                 self._transition("ready")
                 self.request_sent.clear()
             except OSError:
@@ -425,6 +431,22 @@ class StdioTools:
             raise ToolEnvironmentError(detail="매니페스트 형식이 맞지 않음") from None
         if not isinstance(actual, dict) or any(k not in actual or actual[k] != v for k, v in self.expect_manifest.items()):
             raise ToolEnvironmentError(detail="서버 버전 또는 데이터 해시가 기대값과 다름")
+
+    def _check_call(self, listed, deadline):
+        """모델을 부르기 전에 조회 도구를 한 번 불러 키·권한을 확인합니다. 서버가 낸 글은 남기지 않습니다."""
+        entry = listed.get(self.check["tool"])
+        if entry is None:
+            raise ToolEnvironmentError(detail="시작 확인에 쓸 도구가 서버에 없음")
+        if (entry.get("annotations") or {}).get("readOnlyHint") is False:
+            raise ToolEnvironmentError(detail="시작 확인에 쓸 도구를 서버가 조회 전용이 아니라고 밝힘")
+        result = self._rpc("tools/call", {"name": self.check["tool"], "arguments": self.check["arguments"]}, deadline)
+        content = result.get("content")
+        if not isinstance(content, list):
+            raise ToolEnvironmentError(detail="도구 응답 형식이 맞지 않음")
+        text = "\n".join(_block_text(block)[0] for block in content)
+        # 실패를 isError 없이 일반 글로 주는 서버도 있어 성공했을 때만 나오는 글을 찾습니다.
+        if result.get("isError", False) is not False or self.check["expect"] not in text:
+            raise ToolEnvironmentError(detail="시작 확인 호출이 기대한 응답을 주지 않음 (키·권한 확인 필요)")
 
     def __call__(self, name, arguments, timeout_sec):
         seconds = min(_duration(timeout_sec), self.timeout_sec)
@@ -493,7 +515,7 @@ class StdioTools:
                 self.process.stdin.write(payload)
                 self.process.stdin.flush()
                 self.request_sent.set()
-                for _ in range(MAX_MESSAGES):
+                while True:  # 알림이 많은 정상 서버도 있어 개수로 끊지 않습니다. 제한 시간이 지나면 프로세스를 끝냅니다.
                     line = self.process.stdout.readline(MAX_MESSAGE + 1)
                     if not line:
                         raise EOFError
@@ -543,7 +565,6 @@ class StdioTools:
                         raise ToolEnvironmentError()
                     output.append(message["result"])
                     return
-                raise ToolEnvironmentError()
             except (OSError, EOFError):
                 # 종료 코드는 정리 전에 읽어야 우리가 끝낸 것과 구분됩니다.
                 try:
@@ -674,30 +695,61 @@ def _log_failure(stage, exc):
         log.warning("MCP %s 실패: %s", stage, exc.detail or exc.reason)
 
 
+def _check_spec(check):
+    if check is None:
+        return None
+    if (
+        not isinstance(check, dict)
+        or set(check) != {"tool", "arguments", "expect"}
+        or not isinstance(check["arguments"], dict)
+        or any(not isinstance(check[key], str) or not check[key].strip() for key in ("tool", "expect"))
+    ):
+        raise ValueError("check 는 tool(이름)·arguments(객체)·expect(성공했을 때만 나오는 글)가 필요합니다.")
+    return copy.deepcopy(check)
+
+
 class LocalStdioConfig:
-    """운영자가 신뢰한 로컬 명령만 등록합니다. 후보/모델에서 명령을 추정하지 않습니다.
+    """운영자가 신뢰한 로컬 명령이나 서버 주소만 등록합니다. 후보/모델에서 추정하지 않습니다.
 
     워커는 풀이 시작 검사 뒤 open을 호출하며, 각 attempt에 새 세션을 만듭니다.
-    서버 값은 argv 목록, 또는 {"command": argv, "expect_manifest": {...}, "env": [...]} 입니다(뒤 두 칸 중 하나 이상).
+    서버 값은 argv 목록, 또는 {"command": argv, "expect_manifest": {...}, "env": [...], "check": {...}} 입니다(뒤 세 칸 중 하나 이상).
+    이미 떠 있는 서버는 {"url": "https://...", "headers": {"Authorization": "Bearer ${환경변수이름}"}} 로 적습니다(headers 와
+    expect_manifest·check 는 선택). 키는 파일에 적지 않습니다. 서버 상태는 풀이마다 새로 시작하지 않습니다(eng_http_mcp).
     expect_manifest 는 Docker 없이 여는 러너도 시작 전 검사(P-03)로 서버 버전·데이터 해시를 맞춰 보게 합니다.
     env 는 서버에 넘길 환경 변수의 이름입니다(API 키 등). 값은 이 PC 의 환경 변수에서 읽습니다.
+    check 는 풀이마다 모델을 부르기 전에 한 번 하는 조회 호출입니다: {"tool", "arguments", "expect"}.
+    expect 는 성공했을 때만 나오는 글이어야 합니다. 운영자가 조회 도구인지 확인하고 적습니다.
     """
 
     def __init__(self, commands, *, timeout_sec=None, startup_timeout_sec=None):
         if not isinstance(commands, dict) or not commands:
             raise ValueError("서버 이름별 신뢰한 argv 설정이 필요합니다.")
-        self.commands, self.manifests, self.env = {}, {}, {}
+        self.commands, self.manifests, self.env, self.checks, self.headers = {}, {}, {}, {}, {}
         for name, command in commands.items():
-            manifest, env = None, ()
+            manifest, env, check = None, (), None
+            if isinstance(command, dict) and "url" in command:
+                from slotagent.engine.eng_http_mcp import check_spec  # 순환 import 방지
+
+                if not set(command) <= {"url", "headers", "expect_manifest", "check"}:
+                    raise ValueError("주소로 접속하는 서버에는 url·headers·expect_manifest·check 만 적습니다.")
+                headers = command.get("headers", {})
+                check_spec(command["url"], headers)
+                self.headers[name] = dict(headers)
+                command = {"command": [command["url"]], "env": (),
+                           **{key: command[key] for key in ("expect_manifest", "check") if key in command}}
             if isinstance(command, dict):
                 extra = set(command) - {"command"}
-                if "command" not in command or not extra or not extra <= {"expect_manifest", "env"}:
-                    raise ValueError("서버 설정은 command 와 expect_manifest·env 중 하나 이상이 필요합니다.")
+                if "command" not in command or not extra or not extra <= {"expect_manifest", "env", "check"}:
+                    raise ValueError("서버 설정은 command 와 expect_manifest·env·check 중 하나 이상이 필요합니다.")
                 env = _env_names(command.get("env", ()))
                 if "expect_manifest" in command:
                     manifest = command["expect_manifest"]
                     if not isinstance(manifest, dict) or not manifest:
                         raise ValueError("expect_manifest 는 비지 않은 객체여야 합니다.")
+                if "check" in command:
+                    if command["check"] is None:
+                        raise ValueError("check 를 적었으면 비울 수 없습니다.")
+                    check = _check_spec(command["check"])
                 command = command["command"]
             if not isinstance(name, str) or not name or not isinstance(command, (list, tuple)) or not command:
                 raise ValueError("서버 이름과 argv 목록이 필요합니다.")
@@ -706,6 +758,7 @@ class LocalStdioConfig:
             self.commands[name] = tuple(command)
             self.manifests[name] = copy.deepcopy(manifest)
             self.env[name] = env
+            self.checks[name] = check
         # timeout_sec 만 적으면 기동 제한도 그 값을 따르고(기존 동작), 둘 다 안 적으면 기동만 넉넉히 둡니다.
         if startup_timeout_sec is None:
             startup_timeout_sec = LOCAL_STARTUP_SEC if timeout_sec is None else timeout_sec
@@ -722,25 +775,30 @@ class LocalStdioConfig:
             if not tool["origin"].startswith("mcp:"):
                 raise NotImplementedError("로컬 stdio 연결은 MCP·자체 조회 도구만 지원합니다.")
             name = tool["origin"][4:]
-            if name not in self.commands or name not in declared or declared[name].get("transport", "stdio") != "stdio":
-                raise ValueError("후보 MCP 서버에 맞는 신뢰한 stdio 명령이 없습니다.")
+            transport = "http" if name in self.headers else "stdio"
+            if name not in self.commands or name not in declared or declared[name].get("transport", "stdio") != transport:
+                raise ValueError("후보 MCP 서버에 맞는 신뢰한 stdio 명령이나 주소가 없습니다.")
             grouped.setdefault(name, []).append(tool)
         if not grouped and not any(fixed_tools.is_fixed_read(t) for t in snapshot["tools"]):
             raise ValueError("연결할 조회 도구가 없습니다.")
         with ExitStack() as stack:
             routes = {}
             for name, tools in grouped.items():
-                client = stack.enter_context(
-                    StdioTools(
-                        bind_task_code(self.commands[name], execution),
-                        tools,
-                        timeout_sec=self.timeout_sec,
-                        startup_timeout_sec=self.startup_timeout_sec,
-                        cancel_signals=cancel_signals,
-                        expect_manifest=self.manifests[name],
-                        env=self.env[name],
-                    )
-                )
+                options = {
+                    "timeout_sec": self.timeout_sec,
+                    "startup_timeout_sec": self.startup_timeout_sec,
+                    "cancel_signals": cancel_signals,
+                    "expect_manifest": self.manifests[name],
+                    "check": self.checks[name],
+                }
+                if name in self.headers:
+                    from slotagent.engine.eng_http_mcp import HttpTools  # 순환 import 방지
+
+                    client = HttpTools(self.commands[name][0], self.headers[name], tools, **options)
+                else:
+                    argv = bind_task_code(self.commands[name], execution)
+                    client = StdioTools(argv, tools, env=self.env[name], **options)
+                client = stack.enter_context(client)
                 routes.update((tool["name"], client) for tool in tools)
 
             def call_tool(name, arguments, timeout_sec):

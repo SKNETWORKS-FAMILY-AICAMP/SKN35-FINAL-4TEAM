@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-17",
+  "status": "handoff_requested_remote_job_running",
+  "pod_id": "lsiq4arca8s94k",
+  "pod_name": "slotagent-judge-v5-retrain-1217",
+  "ssh_host": "194.68.245.57",
+  "ssh_port": 22180,
+  "gateway": "lsiq4arca8s94k-64412520@ssh.runpod.io",
+  "host_fingerprint": "SHA256:k6cGwNSPaxLNJE1ewjypA5ePY8Z2S8PKUVD+0DMbjcU",
+  "gpu": "NVIDIA A40",
+  "running_usd_per_hour": 0.604,
+  "stopped_storage_usd_per_hour": 0.014,
+  "balance_before_usd": 13.29,
+  "remote_job_pid": 7335,
+  "remote_run_dir": "/workspace/judge_runs/v5_first",
+  "smoke_completed": true,
+  "smoke_optimizer_steps": 10,
+  "training_started_fresh": true,
+  "final_evaluation_verified": false,
+  "backup_verified": false,
+  "pod_stopped_verified": false,
+  "bundle_manifest_sha256": "d8515f4f7babb9e350254d16537fb8ecb0c1a235ca8cb6e444b0a4dd456688e0",
+  "archive_note": "ZIP timestamps differ; every frozen member restored to original SHA256 after Git checkout newline normalization.",
+  "uploads": {
+    "runpod_train_v5.zip": {
+      "bytes": 885667,
+      "sha256": "e06452d067cdf835ee8d2eb2edd69461630ebf55b7ed746fe7f1895492ba0eeb"
+    },
+    "evaluation_release_v1.zip": {
+      "bytes": 190660,
+      "sha256": "62ecb07990c4e06000be4b793d97fef94af1dd63ccbeca8d74cb67ae93065a9d"
+    },
+    "v5_eval_support.zip": {
+      "bytes": 97988,
+      "sha256": "98e87a85d8483187ceb1b39b8a76042a3ba34c7b4c418e2b08e44ab931ecd218"
+    },
+    "run_v5_job.sh": {
+      "bytes": 2227,
+      "sha256": "28fdeb2ff2f5befe83ccbd9f20e58c394ed9d9c78bf182993b2d638c3fe70f90"
+    }
+  },
+  "last_observed_optimizer_step": 282,
+  "last_observed_utc": "2026-12-17T03:03:53Z",
+  "epoch1_validation": {
+    "result_class_correct": 54,
+    "result_class_count": 75,
+    "plan_steps_correct": 71,
+    "plan_steps_count": 75,
+    "grounded_correct": 50,
+    "grounded_count": 64,
+    "format_valid": 214,
+    "question_count": 214
+  },
+  "intermediate_checkpoint94_backed_up": true,
+  "intermediate_critical_hashes_verified": true,
+  "epoch2_validation": {
+    "result_class_correct": 59,
+    "result_class_count": 75,
+    "plan_steps_correct": 71,
+    "plan_steps_count": 75,
+    "grounded_correct": 43,
+    "grounded_count": 64,
+    "format_valid": 210,
+    "question_count": 214
+  },
+  "final_training_report_verified": false,
+  "epoch3_validation_generated": 37,
+  "epoch3_validation_total": 214,
+  "remote_training_job_stopped": false
+}
