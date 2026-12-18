@@ -29,10 +29,16 @@ from slotagent.engine.loop import RunCancelled, ToolEnvironmentError, submitted_
 from slotagent.engine.tracing import Recorder, storable_args
 from slotagent.engine.write_proxy import BUILTIN_NAMES, SUBMIT, SUBMIT_TOOL, WriteProxy
 from slotagent.grading.eng_context import from_tools
+from slotagent.grading.eng_explain import PUBLIC_ONLY, TREAT_AS_HELD
 from slotagent.grading.eng_rules import RulePolicyRequired, check
 
-# agent_connect_1214/dev_inventory.json의 정렬한 53개 코드를 줄바꿈으로 이은 해시입니다.
-_DEV_INVENTORY_SHA = "beeceda5e9c0e7f0fd21ff7dc9fc8ba3224b646efd6d56c263a7f5a366c7887a"
+# 여는 법을 확인한 팩과, 조회 전용 dev 문항 코드를 정렬해 줄바꿈으로 이은 해시입니다.
+_READ_INVENTORY = {
+    "v0.3-grader020-review5": "beeceda5e9c0e7f0fd21ff7dc9fc8ba3224b646efd6d56c263a7f5a366c7887a",
+    "v0.4-rebuild-dev8-review4": "45538f8e556d9c8694bad95759321cf85844613e4cccdd24f1d36b939d8dfdf7",
+    # 12/18 확인(골든 150 재생 일치). 시험: test_eng_gateway_writes 의 골든 재생
+    "v0.5-350-review4b": "45538f8e556d9c8694bad95759321cf85844613e4cccdd24f1d36b939d8dfdf7",
+}
 
 
 class ReadOnlyPack:
@@ -44,19 +50,25 @@ class ReadOnlyPack:
         """writes=True 면 쓰기 문항을 포함한 dev 전체를 엽니다."""
         self.root = root
         self.kind = "dev" if writes else "읽기 전용 dev"
+        if not (root / "pack.json").is_file():
+            raise ValueError(f"{root.name} 평가팩이 이 저장소에 없습니다.")
         raw = (root / "pack.json").read_bytes()
         self.sha256 = hashlib.sha256(raw).hexdigest()
         pack = json.loads(raw)
-        if pack["pack_version"]["version"] != "v0.3-grader020-review5":
-            raise ValueError("검증한 평가팩은 v0.3-grader020-review5입니다.")
+        version = pack["pack_version"]["version"]
+        if version not in _READ_INVENTORY:
+            raise ValueError("검증한 평가팩은 " + ", ".join(_READ_INVENTORY) + " 입니다.")
         dev = {t["code"]: t for t in pack["templates"] if t["split"] == "dev"}
         self.tasks = {
             t["code"]: t for t in pack["tasks"]
             if t["template"] in dev and (writes or t.get("confirmation") is None and t.get("write_scenario") is None
                                          and all(c["kind"] != "exact_writes" for c in t["conditions"]))
         }
-        if not writes and hashlib.sha256("\n".join(sorted(self.tasks)).encode()).hexdigest() != _DEV_INVENTORY_SHA:
-            raise ValueError("읽기 전용 dev 문항 목록이 검증한 53개와 다릅니다.")
+        if not writes and hashlib.sha256("\n".join(sorted(self.tasks)).encode()).hexdigest() != _READ_INVENTORY[version]:
+            raise ValueError("읽기 전용 dev 문항 목록이 검증한 것과 다릅니다.")
+        # 해시는 팩 그대로의 목록으로 대조한 뒤, held 취급·요약만 보일 유형은 외부 에이전트에 주지 않습니다 (JSONL 에 원시 trace 가 남음).
+        dev = {code: t for code, t in dev.items() if code not in TREAT_AS_HELD | PUBLIC_ONLY}
+        self.tasks = {code: t for code, t in self.tasks.items() if t["template"] in dev}
         manifest = json.loads((root / "practice/servers.json").read_text(encoding="utf-8"))
         self.tools = [tool for tool in manifest["tools"] if writes or tool["access"] == "read"]
         self.scopes = checks.template_scope(self.tools, dev.values())

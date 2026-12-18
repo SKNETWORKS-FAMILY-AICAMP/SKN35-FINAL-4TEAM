@@ -10,7 +10,7 @@ import pytest
 from starlette.applications import Starlette
 from starlette.responses import JSONResponse, Response
 from starlette.routing import Route
-from test_eng_gateway import CODE, KEY, ReadOnlyPack, client, connect, plan
+from test_eng_gateway import CODE, KEY, OLD_PACK, ReadOnlyPack, client, connect, plan
 
 from slotagent.common.llm import Price
 from slotagent.engine.eng_gateway import Gateway
@@ -22,7 +22,7 @@ PRICE = Price(Decimal(1), Decimal(10))
 
 @pytest.fixture(scope="module")
 def pack():
-    return ReadOnlyPack(connect.PACK)
+    return ReadOnlyPack(OLD_PACK)
 
 
 def chat(content="", calls=(), usage=(100, 20)):

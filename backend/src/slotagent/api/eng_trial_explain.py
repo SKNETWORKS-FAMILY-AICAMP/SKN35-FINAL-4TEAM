@@ -2,7 +2,7 @@
 
 GET /api/experiments/{id}/trials/{trial_id}/explain?analysis_id=<선택>
 
-full(정답·원시 근거 포함)은 로그인을 켜지 않은 서버의 dev 문항만, 나머지는 public 입니다. 요청으로 고를 수 없습니다.
+full(정답·원시 근거 포함)은 로그인을 켜지 않은 서버의 dev 문항만(아래 두 목록 제외), 나머지는 public 입니다. 요청으로 고를 수 없습니다.
 public 은 full 에서 지우지 않고 허용한 칸만 새로 만듭니다. 찾은 값·도구 응답·최종 답·판정 인용에도 정답이 들어갈 수 있습니다.
 실험을 만든 사람만. 남의 실험과 없는 실험은 같은 404 입니다.
 """
@@ -17,7 +17,7 @@ from fastapi import APIRouter, Query, Request
 from slotagent.api.eng_experiments import ExperimentId, _check_owner
 from slotagent.common import contracts, session
 from slotagent.common.checks import CheckError
-from slotagent.grading.eng_explain import explain_trial
+from slotagent.grading.eng_explain import PUBLIC_ONLY, TREAT_AS_HELD, explain_trial
 from slotagent.grading.eng_pipeline import TAG
 
 log = logging.getLogger(__name__)
@@ -78,7 +78,8 @@ def explain(conn, experiment_id: int, trial_id: int, analysis_id: int | None = N
     # held 는 실행·채점한 팩만이 아니라 DB 의 어느 팩에서든. 같은 유형 코드는 같은 유형 (② 12/17 확인).
     # 근거를 읽는 사이 held 가 된 것도 막으려고 위 시점 밖에서, 응답을 만들기 직전에 봅니다.
     held = conn.execute("SELECT EXISTS (SELECT 1 FROM sa_templates WHERE code=%s AND split='held')", (code,)).fetchone()[0]
-    return contracts.validate("api", respond(x, code, held=held, full=not session.public_url()), part="trial_explain_response")
+    body = respond(x, code, held=held or code in TREAT_AS_HELD, full=not session.public_url() and code not in PUBLIC_ONLY)
+    return contracts.validate("api", body, part="trial_explain_response")
 
 
 def _read(conn, experiment_id: int, trial_id: int, analysis_id: int | None) -> tuple[str, dict]:

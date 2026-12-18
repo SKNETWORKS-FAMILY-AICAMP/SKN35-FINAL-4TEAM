@@ -112,6 +112,15 @@ def test_two_fences_with_different_languages_is_empty_proposal():
     assert improve.propose(model, provider="openai", model_name="m", digest={})["descriptions"] == {}
 
 
+def test_digest_skips_types_kept_from_customers(engine_db, failed_run, monkeypatch):
+    """held 취급·요약만 보일 유형의 실패 근거는 개선 모델에 안 넘깁니다 (Codex 12/18)."""
+    run_id, goldens = failed_run
+    monkeypatch.setattr(improve, "TREAT_AS_HELD", frozenset({goldens[0]["template"]}))
+    with psycopg.connect(engine_db, autocommit=True) as conn:
+        digest = improve.failure_digest(conn, run_id, "A")
+    assert len(digest["failures"]) == len(goldens) - 1
+
+
 def test_digest_reads_only_the_graded_attempt(engine_db, failed_run):
     # 이전 attempt 의 부분 기록이 실패 요약에 섞이면 안 됩니다 (Codex F1). 임시 DB 에서만 트리거를 끄고 넣습니다.
     run_id, _ = failed_run
@@ -187,6 +196,26 @@ def test_draft_fixes_only_cause_tools(engine_db, failed_run, monkeypatch):
     assert [t["description"] for t in out["draft"]["tools"] if t["name"] == tool] == ["이럴 때 부르세요."]
     sent = json.loads(model.requests[0]["messages"][1]["content"])
     assert sent["diagnosis"] == [{"tool": tool, "reasons": [{"code": "not_called", "count": 1}]}]
+
+
+def test_draft_skips_types_kept_from_customers(engine_db, failed_run, monkeypatch):
+    """제한 유형만 갈린 짝이면 진단 집계도 모델에 안 감 (Codex 12/18 재검증)."""
+    run_id, _ = failed_run
+    with psycopg.connect(engine_db, autocommit=True) as conn:
+        tool = component_of(conn, run_id)["tools"][0]["name"]
+        monkeypatch.setattr(improve.diagnose, "load_trials", lambda *_a, **_k: [
+            {"label": "A", "task": "T1", "template": "LOG_FIRST_ERROR", "rep": 0, "success": False, "deferred": [],
+             "calls": []},
+            {"label": "B", "task": "T1", "template": "LOG_FIRST_ERROR", "rep": 0, "success": True, "deferred": [],
+             "calls": [{"name": tool, "error": False, "found": None}]}])
+        model = FakeModel([])
+        out = improve.draft_from_run(conn, model, grading_run_id=run_id, label="A", baseline="B",
+                                     provider="openai", model_name="m")
+        promoted = improve.promote_from_run(conn, grading_run_id=run_id, label="A", baseline="B") \
+            if component_of(conn, run_id).get("kind") == "tool_search" else None
+    assert (out["status"], out["focus"], out["diagnosis"]["diverging"]) == ("no_cause", [], 0)
+    assert model.requests == []
+    assert promoted is None or promoted["diagnosis"]["diverging"] == 0
 
 
 def test_draft_warns_new_failed_condition_keys(engine_db, failed_run, monkeypatch):
@@ -358,7 +387,7 @@ def test_uncovered_losses_are_prompt_side_without_model(engine_db, failed_run, m
     with psycopg.connect(engine_db, autocommit=True) as conn:
         tool = component_of(conn, run_id)["tools"][0]["name"]
         monkeypatch.setattr(improve.diagnose, "load_trials",
-                            lambda *_a, **_k: lost_pair(tool, "LOG_FIRST_ERROR", same_tools=True))
+                            lambda *_a, **_k: lost_pair(tool, "RETRY_TRANSIENT_READ", same_tools=True))
         model = FakeModel([])
         out = improve.draft_from_run(conn, model, grading_run_id=run_id, label="A", baseline="B",
                                      provider="openai", model_name="m")

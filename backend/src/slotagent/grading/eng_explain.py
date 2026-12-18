@@ -25,6 +25,12 @@ from slotagent.grading.eng_policy import check_policy, policy_context
 from slotagent.grading.eng_rules import TraceError
 
 BUILTIN = frozenset({"request_user_confirmation", "get_write_result", "get_work_state", "submit_answer"})
+# 유형 코드로 막는 목록 (② 12/17 회신). ②가 겹침 검수에서 더 찾으면 여기에 더합니다.
+# 실패 근거 API(api/eng_trial_explain.py)는 범위를 줄여 보이고, 외부 평가·개선 입력에는 아예 넣지 않습니다.
+# 새 팩에서 held 로 쓸 유형. 그 팩이 DB 에 올라오기 전에도 held 로 봅니다.
+TREAT_AS_HELD = frozenset({"CONFIRMED_ISSUE_CREATE", "RETRY_EXHAUSTED_READ", "LATEST_CONFIRMATION_SCOPE"})
+# 과거 팩에서 held 유형과 도구 응답이 겹치는 dev 유형. 로그인을 끈 서버에서도 public 만 줍니다.
+PUBLIC_ONLY = frozenset({"ERROR_COUNTS_BEFORE_AFTER", "LOG_FIRST_ERROR", "CONFLICT_EQUAL_AUTHORITY"})
 
 
 def _quote(text):

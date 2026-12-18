@@ -20,6 +20,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 connect = importlib.import_module("eng_agent_connect")
 runner = importlib.import_module("eng_agent_runner")
 
+OLD_PACK = connect.PACK.with_name("v0.3-grader020-review5")   # 조회 문항이 많아 시험은 계속 이 팩으로
 CODE = "CONFIG_OVERRIDE_PRECEDENCE-001"
 OTHER = "CONFIG_OVERRIDE_PRECEDENCE-002"
 KEY = TrialKey("candidate", CODE, 1)
@@ -27,11 +28,11 @@ KEY = TrialKey("candidate", CODE, 1)
 
 @pytest.fixture(scope="module")
 def pack():
-    return ReadOnlyPack(connect.PACK)
+    return ReadOnlyPack(OLD_PACK)
 
 
 def plan(code):
-    plans = json.loads((connect.PACK / "reference/plans.json").read_text(encoding="utf-8"))
+    plans = json.loads((OLD_PACK / "reference/plans.json").read_text(encoding="utf-8"))
     return plans[code]
 
 
@@ -72,7 +73,7 @@ def test_attempts_bind_credentials_and_keep_task_data_and_counters_apart(pack):
                 assert sum(first.data.used.values()) == 2 and sum(second.data.used.values()) == 1
         async with httpx2.AsyncClient(transport=transport) as http:
             assert (await http.post(gateway.url, headers={"Authorization": f"Bearer {first.credential}"})).status_code == 401
-        assert len(pack.tasks) == 53
+        assert len(pack.tasks) == 41   # 53 에서 제한 4유형(12문항) 뺌
         with pytest.raises(ValueError, match="읽기 전용 dev"):
             async with gateway.open(TrialKey("candidate", "SCHEDULED_JOB_MISSING_RUN-001", 1), timeout_sec=20):
                 pytest.fail("쓰기 시나리오 문항이 열렸습니다")
