@@ -47,7 +47,7 @@ def build():
     versions = {**{k: report['versions'][k] for k in
                   ('transformers', 'tokenizers', 'trl', 'datasets', 'accelerate', 'jinja2', 'huggingface-hub')},
                 'torch': report['versions']['torch'].split('+')[0], 'peft': '0.22.0'}
-    (folder / 'requirements.txt').write_text(''.join(f'{k}=={v}\n' for k, v in versions.items() if k != 'torch'), encoding='utf-8')
+    (folder / 'requirements.txt').write_text(''.join(f'{k}=={v}\n' for k, v in versions.items() if k != 'torch'), encoding='utf-8', newline='\n')
     (folder / 'RUN.txt').write_text('''RunPod Qwen judge LoRA — 첫 본학습
 
 준비: A40 48GB 한 장. Python 3.12 + CUDA PyTorch 2.15.0 + BF16.
@@ -104,7 +104,7 @@ quote를 제외한 라벨 완전 일치율, 정답이 실패인 사례의 첫 �
 잘못된 JSON은 오답으로 집계합니다. quote 근거의 의미적 타당성은 자동 평가하지 않습니다.
 report.json의 training_completed=true는 학습 완료이지 성능 개선이나 운영 배포 승인이 아닙니다.
 학습률·데이터·정답은 이 실행 중 자동 변경하지 않으며 운영 판정기/DB도 수정하지 않습니다.
-''', encoding='utf-8')
+''', encoding='utf-8', newline='\n')
     filenames = ['run_train.py', 'run_judge_lora_smoke.py', 'training_chat_template.jinja',
                  'train.jsonl', 'validation.jsonl', 'test.jsonl', 'requirements.txt', 'RUN.txt']
     bundle = {'model_id': report['model']['repo_id'], 'revision': report['model']['revision'],
@@ -114,7 +114,7 @@ report.json의 training_completed=true는 학습 완료이지 성능 개선이�
               'tokenizer_files_sha256': report['tokenizer_files_sha256'],
               'selection_rule': 'minimum validation eval_loss', 'independent_held': False,
               'files_sha256': {name: digest(folder / name) for name in filenames}}
-    (folder / 'bundle_manifest.json').write_text(json.dumps(bundle, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    (folder / 'bundle_manifest.json').write_text(json.dumps(bundle, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     validate_bundle(folder, include_test=True)
     archive = DATA / 'runpod_train.zip'
     with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as stream:

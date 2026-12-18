@@ -13,6 +13,52 @@ ERD·테이블 정의서를 고칠 때 이 표를 그대로 쓰면 됨. 이 파�
 | name | `name` |  |
 | org_id | `org_id` |  |
 | created_at | `created_at` |  |
+| password_hash | `password_hash` | 0017 |
+| plan | `plan` | 0017 |
+| plan_expires_at | `plan_expires_at` | 0017 |
+
+## user_identities → `sa_user_identities` (0017, ERD v1.2 에 없음)
+
+| ERD v1.2 | 지금 DB | 종류 |
+|---|---|---|
+| id | `user_identity_id` | PK |
+| user_id | `user_id` | FK |
+| provider | `provider` |  |
+| provider_subject | `provider_subject` |  |
+| created_at | `created_at` |  |
+
+## user_sessions → `sa_user_sessions` (0017, ERD v1.2 에 없음)
+
+| ERD v1.2 | 지금 DB | 종류 |
+|---|---|---|
+| id | `user_session_id` | PK |
+| user_id | `user_id` | FK |
+| token_hash | `token_hash` |  |
+| expires_at | `expires_at` |  |
+| created_at | `created_at` |  |
+
+## user_consents → `sa_user_consents` (0017, ERD v1.2 에 없음)
+
+| ERD v1.2 | 지금 DB | 종류 |
+|---|---|---|
+| id | `user_consent_id` | PK |
+| user_id | `user_id` | FK |
+| document_version | `document_version` |  |
+| agreed | `agreed` |  |
+| created_at | `created_at` |  |
+
+## payments → `sa_payments` (0018, ERD v1.2 에 없음)
+
+| ERD v1.2 | 지금 DB | 종류 |
+|---|---|---|
+| id | `payment_id` | PK |
+| user_id | `user_id` | FK |
+| order_id | `order_id` | 주문번호(난수), sa_ 테이블의 FK 아님 |
+| amount_krw | `amount_krw` |  |
+| status | `status` |  |
+| payment_key | `payment_key` |  |
+| created_at | `created_at` |  |
+| paid_at | `paid_at` |  |
 
 ## domains → `sa_domains`
 
@@ -49,6 +95,7 @@ ERD·테이블 정의서를 고칠 때 이 표를 그대로 쓰면 됨. 이 파�
 | domain_code | `domain_code` | FK |
 | runner_token_hash | `runner_token_hash` |  |
 | runner_token_revoked_at | `runner_token_revoked_at` |  |
+| archived_at | `archived_at` | 0017 |
 
 ## agent_versions → `sa_agent_versions`
 

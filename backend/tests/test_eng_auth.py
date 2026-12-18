@@ -1,0 +1,216 @@
+"""① 소셜 가입·로그인·세션: 제공자는 MockTransport 가짜, DB 는 임시 실제 DB. 바깥으로 나가는 요청 없음."""
+
+import base64
+import hashlib
+from urllib.parse import parse_qs, urlsplit
+
+import httpx
+import psycopg
+import pytest
+from fastapi.testclient import TestClient
+from test_eng_api import draft as draft
+from test_eng_worker import engine_db as engine_db
+from test_eng_worker import experiment as experiment
+
+from slotagent.api import eng_auth
+from slotagent.api.eng_app import create_app
+from slotagent.common import session
+from slotagent.orchestrator.http import HttpBackend
+
+PUBLIC = "https://slot.example.test"
+PEOPLE = {   # 제공자 프로필 응답. code 로 사람을 고름
+    "google": lambda who: {"sub": f"g-{who}", "email": "same@example.test", "name": who},
+    "naver": lambda who: {"resultcode": "00", "response": {"id": f"n-{who}", "email": "same@example.test"}},
+    "github": lambda who: {"id": sum(map(ord, who)), "login": who, "name": None, "email": None},
+}
+
+
+@pytest.fixture
+def provider(monkeypatch):
+    """코드 교환에서 client_secret·redirect_uri·PKCE 를 실제로 검사하는 가짜 제공자."""
+    state = {"calls": 0, "challenge": None, "broken": None}
+
+    def answer(request):
+        state["calls"] += 1
+        name = next(n for n, p in eng_auth.PROVIDERS.items() if str(request.url) in (p.token, p.profile))
+        if request.method == "POST":
+            form = {k: v[0] for k, v in parse_qs(request.content.decode()).items()}
+            assert form["client_secret"] == f"{name}-secret" and form["grant_type"] == "authorization_code"
+            assert form["redirect_uri"] == f"{PUBLIC}/api/auth/{name}/callback"
+            if eng_auth.PROVIDERS[name].pkce:
+                digest = hashlib.sha256(form["code_verifier"].encode()).digest()
+                assert base64.urlsafe_b64encode(digest).rstrip(b"=").decode() == state["challenge"]
+            if state["broken"] == "token":
+                return httpx.Response(200, json={"error": "bad_code", "error_description": "SECRET_DETAIL"})
+            return httpx.Response(200, json={"access_token": form["code"]})
+        if state["broken"] == "profile":
+            return httpx.Response(200, json={"response": {}})
+        return httpx.Response(200, json=PEOPLE[name](request.headers["authorization"].removeprefix("Bearer ")))
+
+    for name in eng_auth.PROVIDERS:
+        monkeypatch.setenv(f"SLOTAGENT_{name.upper()}_CLIENT_ID", f"{name}-id")
+        monkeypatch.setenv(f"SLOTAGENT_{name.upper()}_CLIENT_SECRET", f"{name}-secret")
+    monkeypatch.setenv("SLOTAGENT_PUBLIC_URL", PUBLIC)
+    monkeypatch.setenv("SLOTAGENT_CONSENT_VERSION", "v1")
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "1")   # 로그인 모드에서는 이 값을 쓰면 안 됨
+    monkeypatch.setattr(eng_auth, "_http", lambda: httpx.Client(transport=httpx.MockTransport(answer)))
+    return state
+
+
+@pytest.fixture
+def browser(engine_db, provider):
+    app = create_app(lambda: psycopg.connect(engine_db, autocommit=True))
+    return lambda: TestClient(app, base_url=PUBLIC, headers={"Origin": PUBLIC}, follow_redirects=False,
+                              raise_server_exceptions=False)
+
+
+def begin(client, provider, name, **body):
+    response = client.post(f"/api/auth/{name}/login", json=body)
+    assert response.status_code == 200, response.text
+    query = {k: v[0] for k, v in parse_qs(urlsplit(response.json()["authorize_url"]).query).items()}
+    provider["challenge"] = query.get("code_challenge")
+    return query
+
+
+def finish(client, name, who, state):
+    response = client.get(f"/api/auth/{name}/callback", params={"code": who, "state": state})
+    assert response.status_code == 303 and response.headers["location"].startswith(PUBLIC + "/")
+    return parse_qs(urlsplit(response.headers["location"]).query).get("error", [None])[0]
+
+
+def login(client, provider, name, who, **body):
+    return finish(client, name, who, begin(client, provider, name, **body)["state"])
+
+
+def users(conn):
+    return conn.execute("SELECT count(*) FROM sa_users").fetchone()[0]
+
+
+@pytest.mark.parametrize("name", ["google", "naver", "github"])
+def test_first_login_needs_consent_then_finds_same_account(browser, provider, experiment, name):
+    conn, _ = experiment
+    who, before, client = f"first-{name}", users(conn), browser()
+    assert client.get("/api/auth/me").status_code == 401
+    assert login(client, provider, name, who) == "consent_required"
+    assert users(conn) == before and client.get("/api/auth/me").status_code == 401
+    assert login(client, provider, name, who, consent_version="v1") is None
+    me = client.get("/api/auth/me").json()
+    assert (me["plan"], me["providers"]) == ("free", [name]) and me["name"]
+    assert me["email"] == (None if name == "github" else "same@example.test")
+    assert conn.execute("SELECT document_version, agreed FROM sa_user_consents WHERE user_id=%s",
+                        (me["user_id"],)).fetchall() == [("v1", True)]
+    other = browser()
+    assert login(other, provider, name, who) is None   # 두 번째부터는 동의 없이 같은 계정
+    assert other.get("/api/auth/me").json()["user_id"] == me["user_id"] and users(conn) == before + 1
+
+
+def test_cookie_is_protected_and_only_hash_is_stored(browser, provider, experiment):
+    conn, _ = experiment
+    client = browser()
+    state = begin(client, provider, "google", consent_version="v1")["state"]
+    response = client.get("/api/auth/google/callback", params={"code": "cookie", "state": state})
+    cookie = next(c for c in response.headers.get_list("set-cookie") if c.startswith("__Host-slotagent_session="))
+    assert all(part in cookie for part in ("HttpOnly", "Secure", "SameSite=lax", "Path=/")) and "Domain" not in cookie
+    token = client.cookies["__Host-slotagent_session"]
+    stored = [h for (h,) in conn.execute("SELECT token_hash FROM sa_user_sessions")]
+    assert token not in stored and session.token_hash(token) in stored
+
+
+def test_wrong_state_or_provider_never_reaches_provider(browser, provider):
+    client = browser()
+    begin(client, provider, "google", consent_version="v1")
+    assert finish(client, "google", "x", "forged") == "expired"
+    state = begin(client, provider, "google", consent_version="v1")["state"]
+    assert finish(client, "naver", "x", state) == "expired"
+    state = begin(client, provider, "google", consent_version="v1")["state"]
+    assert finish(browser(), "google", "x", state) == "expired"   # 남이 시작한 로그인 주소를 받아 연 경우
+    assert provider["calls"] == 0
+
+
+@pytest.mark.parametrize("broken", ["token", "profile"])
+def test_provider_failure_creates_nothing_and_hides_detail(browser, provider, experiment, caplog, broken):
+    conn, _ = experiment
+    before, provider["broken"] = users(conn), broken
+    for name in eng_auth.PROVIDERS:
+        assert login(browser(), provider, name, "broken", consent_version="v1") == "provider_failed"
+    assert users(conn) == before and "SECRET_DETAIL" not in caplog.text
+
+
+def test_same_email_is_not_merged_but_link_joins(browser, provider, experiment):
+    conn, _ = experiment
+    first, second = browser(), browser()
+    login(first, provider, "google", "link-a", consent_version="v1")
+    login(second, provider, "naver", "link-b", consent_version="v1")
+    a, b = (c.get("/api/auth/me").json() for c in (first, second))
+    assert a["email"] == b["email"] and a["user_id"] != b["user_id"]
+    assert login(first, provider, "github", "link-a", link=True) is None
+    assert first.get("/api/auth/me").json()["providers"] == ["github", "google"]
+    assert login(first, provider, "naver", "link-b", link=True) == "already_linked"    # 남의 계정
+    assert login(first, provider, "github", "another", link=True) == "already_linked"  # 같은 제공자 두 번째
+    again = browser()
+    assert login(again, provider, "github", "link-a") is None
+    assert again.get("/api/auth/me").json()["user_id"] == a["user_id"]
+    assert browser().post("/api/auth/github/login", json={"link": True}).status_code == 401
+
+
+def test_logout_and_expiry_end_session(browser, provider, experiment):
+    conn, _ = experiment
+    client = browser()
+    login(client, provider, "google", "logout", consent_version="v1")
+    token = client.cookies["__Host-slotagent_session"]
+    stolen = {"Cookie": f"__Host-slotagent_session={token}"}
+    assert client.post("/api/auth/logout").status_code == 204
+    assert browser().get("/api/auth/me", headers=stolen).status_code == 401   # 쿠키만이 아니라 서버에서도 끝남
+    login(client, provider, "google", "logout")
+    conn.execute("UPDATE sa_user_sessions SET expires_at=now() WHERE token_hash=%s",
+                 (session.token_hash(client.cookies["__Host-slotagent_session"]),))
+    assert client.get("/api/auth/me").status_code == 401
+
+
+def test_two_people_cannot_touch_each_others_experiment(browser, provider, draft):
+    conn, exp = draft
+    owner, stranger = browser(), browser()
+    login(owner, provider, "google", "owner", consent_version="v1")
+    login(stranger, provider, "google", "stranger", consent_version="v1")
+    conn.execute("UPDATE sa_experiments SET created_by=%s WHERE experiment_id=%s",
+                 (owner.get("/api/auth/me").json()["user_id"], exp))
+    url = f"/api/experiments/{exp}"
+    for client, code in ((browser(), 401), (stranger, 404)):
+        assert [client.post(f"{url}/run").status_code, client.get(f"{url}/status").status_code,
+                client.get(f"{url}/results").status_code, client.post(f"{url}/stop").status_code] == [code] * 4
+    assert owner.get(f"{url}/status").json()["status"] == "draft"
+    for headers in ({"Origin": "https://evil.example"}, {"Origin": "null"}):
+        assert owner.post(f"{url}/run", headers=headers).status_code == 403
+    assert owner.post(f"{url}/run").status_code == 200
+    assert owner.post(f"{url}/stop").json()["status"] == "stopped"
+
+
+def test_chatbot_calls_api_as_the_same_user(browser, provider, draft, engine_db):
+    """챗봇은 API 서버 안에서 HTTP 로 자기 API 를 다시 부름: 쿠키를 넘겨야 같은 사용자로 확인됨."""
+    conn, exp = draft
+    client = browser()
+    login(client, provider, "google", "chat", consent_version="v1")
+    conn.execute("UPDATE sa_experiments SET created_by=%s WHERE experiment_id=%s",
+                 (client.get("/api/auth/me").json()["user_id"], exp))
+    inner = TestClient(client.app, base_url="http://127.0.0.1:8000")
+    reset = session.current.set((None, client.cookies["__Host-slotagent_session"]))
+    try:
+        backend = HttpBackend(inner)
+    finally:
+        session.current.reset(reset)
+    assert backend.status(exp)["status"] == "draft" and backend.run(exp)["status"] == "running"
+
+
+def test_not_configured_or_bad_public_url(browser, provider, monkeypatch):
+    client = browser()
+    assert client.get("/api/auth/options").json() == {"providers": ["google", "naver", "github"], "consent_version": "v1"}
+    assert client.post("/api/auth/google/login", json={"consent_version": "old"}).status_code == 422
+    assert client.post("/api/diagnostics/external/basic", json={"questions": ["x"]}).status_code == 401
+    monkeypatch.delenv("SLOTAGENT_NAVER_CLIENT_SECRET")
+    assert client.get("/api/auth/options").json()["providers"] == ["google", "github"]
+    assert client.post("/api/auth/naver/login", json={}).status_code == 501
+    assert client.post("/api/auth/kakao/login", json={}).status_code == 422
+    for bad in ("http://slot.example.test", "https://x.test/path", "https://u@x.test", "slot.example.test"):
+        monkeypatch.setenv("SLOTAGENT_PUBLIC_URL", bad)
+        with pytest.raises(ValueError):
+            create_app()

@@ -264,8 +264,9 @@ def test_registered_agent_can_create_experiment_draft(agent_db_context, agent_re
     ).fetchone()[0] == 2
 
 
-def test_plan_proposal_can_be_replayed_to_save_experiment(agent_db_context, agent_request):
+def test_plan_proposal_can_be_replayed_to_save_experiment(agent_db_context, agent_request, monkeypatch):
     conn, user_id = agent_db_context
+    monkeypatch.setenv("SLOTAGENT_USER_ID", str(user_id))
     seed_dir = ROOT / "backend/db/seeds"
     for seed in ("0001_settings_defaults.sql", "0003_settings_proposal.sql"):
         conn.execute((seed_dir / seed).read_text(encoding="utf-8"))

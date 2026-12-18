@@ -2,6 +2,7 @@
 import type {
   ListCandidatesResponse, CreateExperimentRequest, CreateExperimentResponse, PlanProposalRequest, PlanProposalResponse,
   RegisterAgentRequest, RegisterAgentResponse, RegisterCandidateRequest, ReportResponse, ResultsResponse, RunResponse, StatusResponse,
+  TrialExplainResponse,
 } from "@/types/contracts";
 
 async function call<T>(path: string, method = "GET", body?: unknown): Promise<T> {
@@ -28,12 +29,19 @@ export async function getFinalReport(experimentId: number) {
   if (!entry) throw new Error("통합 리포트를 찾을 수 없습니다.");
   const report = await call<ReportResponse>(`/api/reports/${entry.report_id}`);
   if (report.experiment_id !== experimentId) throw new Error("실험과 리포트가 일치하지 않습니다.");
-  return { report, comparisons: results.comparisons };
+  return { report, comparisons: results.comparisons, analysisId: results.analysis_id };
 }
+
+export const explainTrial = (experimentId: number, trialId: number, analysisId?: number) =>
+  call<TrialExplainResponse>(`${base(experimentId)}/trials/${trialId}/explain${analysisId ? `?analysis_id=${analysisId}` : ""}`);
 
 export const stopExperiment = (id: number) => call<StatusResponse>(`${base(id)}/stop`, "POST");
 
 export const registerAgent = (req: RegisterAgentRequest) => call<RegisterAgentResponse>("/api/agents", "POST", req);
+export type Agent = { agent_id: number; name: string; archived: boolean };
+export const listAgents = () => call<{ agents: Agent[] }>("/api/agents").then((data) => data.agents);
+export const setAgentArchived = (id: number, archived: boolean) =>
+  call<{ agent_id: number; archived: boolean }>(`/api/agents/${id}/${archived ? "archive" : "restore"}`, "POST");
 // 계약에 응답 모양이 없어 백엔드가 저장한 ID 만 돌려줍니다.
 export const registerCandidate = (slotId: number, req: RegisterCandidateRequest) =>
   call<{ candidate_id: number }>(`/api/slots/${slotId}/candidates`, "POST", req);

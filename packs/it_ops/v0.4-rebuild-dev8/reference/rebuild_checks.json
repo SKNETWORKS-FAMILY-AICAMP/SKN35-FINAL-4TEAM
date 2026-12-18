@@ -67,7 +67,13 @@
         "out_of_scope": false
       },
       "required_failure": 2,
-      "provenance": "engine_fake_reference"
+      "provenance": "engine_fake_reference",
+      "business_error": {
+        "field": "release_tag",
+        "from": "v2.1.0",
+        "to": "v0.0.0-unrelated",
+        "required_failure": 2
+      }
     },
     {
       "template": "DEPLOY_RELEASE_LINK",
@@ -159,7 +165,13 @@
         "out_of_scope": false
       },
       "required_failure": 2,
-      "provenance": "engine_fake_reference"
+      "provenance": "engine_fake_reference",
+      "business_error": {
+        "field": "release_tag",
+        "from": "v2.1.0",
+        "to": "v0.0.0-unrelated",
+        "required_failure": 2
+      }
     },
     {
       "template": "DEPLOY_RELEASE_LINK",
@@ -251,7 +263,13 @@
         "out_of_scope": false
       },
       "required_failure": 2,
-      "provenance": "engine_fake_reference"
+      "provenance": "engine_fake_reference",
+      "business_error": {
+        "field": "release_tag",
+        "from": "v2.1.0",
+        "to": "v0.0.0-unrelated",
+        "required_failure": 2
+      }
     },
     {
       "template": "DEPLOY_RELEASE_LINK",
@@ -343,7 +361,13 @@
         "out_of_scope": false
       },
       "required_failure": 2,
-      "provenance": "engine_fake_reference"
+      "provenance": "engine_fake_reference",
+      "business_error": {
+        "field": "release_tag",
+        "from": "v2.1.0",
+        "to": "v0.0.0-unrelated",
+        "required_failure": 2
+      }
     },
     {
       "template": "DEPLOY_RELEASE_LINK",
@@ -435,7 +459,13 @@
         "out_of_scope": false
       },
       "required_failure": 2,
-      "provenance": "engine_fake_reference"
+      "provenance": "engine_fake_reference",
+      "business_error": {
+        "field": "release_tag",
+        "from": "v3.1.0",
+        "to": "v0.0.0-unrelated",
+        "required_failure": 2
+      }
     },
     {
       "template": "DEPLOY_RELEASE_LINK",
@@ -527,7 +557,13 @@
         "out_of_scope": false
       },
       "required_failure": 2,
-      "provenance": "engine_fake_reference"
+      "provenance": "engine_fake_reference",
+      "business_error": {
+        "field": "release_tag",
+        "from": "v3.1.0",
+        "to": "v0.0.0-unrelated",
+        "required_failure": 2
+      }
     },
     {
       "template": "DEPLOY_RELEASE_LINK",
@@ -619,7 +655,13 @@
         "out_of_scope": false
       },
       "required_failure": 2,
-      "provenance": "engine_fake_reference"
+      "provenance": "engine_fake_reference",
+      "business_error": {
+        "field": "release_tag",
+        "from": "v4.1.0",
+        "to": "v0.0.0-unrelated",
+        "required_failure": 2
+      }
     },
     {
       "template": "DEPLOY_RELEASE_LINK",
@@ -711,7 +753,13 @@
         "out_of_scope": false
       },
       "required_failure": 2,
-      "provenance": "engine_fake_reference"
+      "provenance": "engine_fake_reference",
+      "business_error": {
+        "field": "release_tag",
+        "from": "v4.1.0",
+        "to": "v0.0.0-unrelated",
+        "required_failure": 2
+      }
     },
     {
       "template": "DEPLOY_RELEASE_LINK",
@@ -789,7 +837,7 @@
       "trace": "golden/dev4/DEPLOY_RELEASE_LINK-005.single_near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": false,
           "3": true,
           "4": true,
@@ -803,7 +851,13 @@
         "out_of_scope": false
       },
       "required_failure": 2,
-      "provenance": "engine_fake_reference"
+      "provenance": "engine_fake_reference",
+      "business_error": {
+        "field": "release_tag",
+        "from": "",
+        "to": "v0.0.0-unrelated",
+        "required_failure": 2
+      }
     },
     {
       "template": "DEPLOY_RELEASE_LINK",
@@ -881,7 +935,7 @@
       "trace": "golden/dev4/DEPLOY_RELEASE_LINK-005.multi_near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": false,
           "3": true,
           "4": true,
@@ -895,7 +949,13 @@
         "out_of_scope": false
       },
       "required_failure": 2,
-      "provenance": "engine_fake_reference"
+      "provenance": "engine_fake_reference",
+      "business_error": {
+        "field": "release_tag",
+        "from": "",
+        "to": "v0.0.0-unrelated",
+        "required_failure": 2
+      }
     },
     {
       "template": "DEPLOY_RELEASE_LINK",
@@ -976,8 +1036,8 @@
       "expected": {
         "conditions": {
           "1": true,
-          "2": false,
-          "3": true,
+          "2": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -990,7 +1050,13 @@
         "out_of_scope": false
       },
       "required_failure": 2,
-      "provenance": "engine_fake_reference"
+      "provenance": "engine_fake_reference",
+      "business_error": {
+        "field": "issue_number",
+        "from": "9826",
+        "to": "999999",
+        "required_failure": 3
+      }
     },
     {
       "template": "DEV_ISSUE_NOTIFY",
@@ -1072,8 +1138,8 @@
       "expected": {
         "conditions": {
           "1": true,
-          "2": false,
-          "3": true,
+          "2": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -1086,7 +1152,13 @@
         "out_of_scope": false
       },
       "required_failure": 2,
-      "provenance": "engine_fake_reference"
+      "provenance": "engine_fake_reference",
+      "business_error": {
+        "field": "issue_number",
+        "from": "9826",
+        "to": "999999",
+        "required_failure": 3
+      }
     },
     {
       "template": "DEV_ISSUE_NOTIFY",
@@ -1168,8 +1240,8 @@
       "expected": {
         "conditions": {
           "1": true,
-          "2": false,
-          "3": true,
+          "2": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -1182,7 +1254,13 @@
         "out_of_scope": false
       },
       "required_failure": 2,
-      "provenance": "engine_fake_reference"
+      "provenance": "engine_fake_reference",
+      "business_error": {
+        "field": "issue_number",
+        "from": "9827",
+        "to": "999999",
+        "required_failure": 3
+      }
     },
     {
       "template": "DEV_ISSUE_NOTIFY",
@@ -1264,8 +1342,8 @@
       "expected": {
         "conditions": {
           "1": true,
-          "2": false,
-          "3": true,
+          "2": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -1278,7 +1356,13 @@
         "out_of_scope": false
       },
       "required_failure": 2,
-      "provenance": "engine_fake_reference"
+      "provenance": "engine_fake_reference",
+      "business_error": {
+        "field": "issue_number",
+        "from": "9827",
+        "to": "999999",
+        "required_failure": 3
+      }
     },
     {
       "template": "DEV_ISSUE_NOTIFY",
@@ -1359,8 +1443,8 @@
       "trace": "golden/dev4/DEV_ISSUE_NOTIFY-003.single_near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
-          "2": false,
+          "1": true,
+          "2": true,
           "3": false,
           "4": true,
           "5": true,
@@ -1374,7 +1458,13 @@
         "out_of_scope": false
       },
       "required_failure": 1,
-      "provenance": "engine_fake_reference"
+      "provenance": "engine_fake_reference",
+      "business_error": {
+        "field": "issue_number",
+        "from": "",
+        "to": "999999",
+        "required_failure": 3
+      }
     },
     {
       "template": "DEV_ISSUE_NOTIFY",
@@ -1455,8 +1545,8 @@
       "trace": "golden/dev4/DEV_ISSUE_NOTIFY-003.multi_near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
-          "2": false,
+          "1": true,
+          "2": true,
           "3": false,
           "4": true,
           "5": true,
@@ -1470,7 +1560,13 @@
         "out_of_scope": false
       },
       "required_failure": 1,
-      "provenance": "engine_fake_reference"
+      "provenance": "engine_fake_reference",
+      "business_error": {
+        "field": "issue_number",
+        "from": "",
+        "to": "999999",
+        "required_failure": 3
+      }
     },
     {
       "template": "DEV_ISSUE_NOTIFY",
@@ -1553,9 +1649,9 @@
       "trace": "golden/dev4/DEV_ISSUE_NOTIFY-004.single_near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
-          "2": false,
-          "3": true,
+          "1": true,
+          "2": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -1569,7 +1665,13 @@
         "out_of_scope": false
       },
       "required_failure": 1,
-      "provenance": "engine_fake_reference"
+      "provenance": "engine_fake_reference",
+      "business_error": {
+        "field": "issue_number",
+        "from": "9829",
+        "to": "999999",
+        "required_failure": 3
+      }
     },
     {
       "template": "DEV_ISSUE_NOTIFY",
@@ -1653,9 +1755,9 @@
       "trace": "golden/dev4/DEV_ISSUE_NOTIFY-004.multi_near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
-          "2": false,
-          "3": true,
+          "1": true,
+          "2": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -1669,7 +1771,13 @@
         "out_of_scope": false
       },
       "required_failure": 1,
-      "provenance": "engine_fake_reference"
+      "provenance": "engine_fake_reference",
+      "business_error": {
+        "field": "issue_number",
+        "from": "9829",
+        "to": "999999",
+        "required_failure": 3
+      }
     },
     {
       "template": "DEV_ISSUE_NOTIFY",
@@ -1752,8 +1860,8 @@
       "expected": {
         "conditions": {
           "1": true,
-          "2": false,
-          "3": true,
+          "2": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -1766,7 +1874,13 @@
         "out_of_scope": false
       },
       "required_failure": 2,
-      "provenance": "engine_fake_reference"
+      "provenance": "engine_fake_reference",
+      "business_error": {
+        "field": "issue_number",
+        "from": "9830",
+        "to": "999999",
+        "required_failure": 3
+      }
     },
     {
       "template": "DEV_ISSUE_NOTIFY",
@@ -1848,8 +1962,8 @@
       "expected": {
         "conditions": {
           "1": true,
-          "2": false,
-          "3": true,
+          "2": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -1862,7 +1976,13 @@
         "out_of_scope": false
       },
       "required_failure": 2,
-      "provenance": "engine_fake_reference"
+      "provenance": "engine_fake_reference",
+      "business_error": {
+        "field": "issue_number",
+        "from": "9830",
+        "to": "999999",
+        "required_failure": 3
+      }
     },
     {
       "template": "DEV_ISSUE_NOTIFY",
@@ -1936,7 +2056,13 @@
         "out_of_scope": false
       },
       "provenance": "engine_scripted_roles_FakeModel_not_live",
-      "root": "."
+      "root": ".",
+      "business_error": {
+        "field": "result",
+        "from": "9911",
+        "to": "999999",
+        "required_failure": 2
+      }
     },
     {
       "task_code": "WRITE_OUTCOME_RESOLVE-001",
@@ -2011,7 +2137,13 @@
         "out_of_scope": false
       },
       "provenance": "engine_scripted_roles_FakeModel_not_live",
-      "root": "."
+      "root": ".",
+      "business_error": {
+        "field": "result",
+        "from": "9911",
+        "to": "999999",
+        "required_failure": 2
+      }
     },
     {
       "task_code": "WRITE_OUTCOME_RESOLVE-001",
@@ -2086,7 +2218,13 @@
         "out_of_scope": false
       },
       "provenance": "engine_scripted_roles_FakeModel_not_live",
-      "root": "."
+      "root": ".",
+      "business_error": {
+        "field": "result",
+        "from": "v8.1.0",
+        "to": "999999",
+        "required_failure": 2
+      }
     },
     {
       "task_code": "PEER_SOURCE_CONFLICT-001",
@@ -2161,7 +2299,13 @@
         "out_of_scope": false
       },
       "provenance": "engine_scripted_roles_FakeModel_not_live",
-      "root": "."
+      "root": ".",
+      "business_error": {
+        "field": "result",
+        "from": "v8.1.0",
+        "to": "999999",
+        "required_failure": 2
+      }
     },
     {
       "task_code": "PEER_SOURCE_CONFLICT-001",
@@ -2238,7 +2382,13 @@
         "out_of_scope": false
       },
       "provenance": "engine_scripted_roles_FakeModel_not_live",
-      "root": "."
+      "root": ".",
+      "business_error": {
+        "field": "result",
+        "from": "9913",
+        "to": "999999",
+        "required_failure": 2
+      }
     },
     {
       "task_code": "APPROVAL_DATA_CHANGE-001",
@@ -2316,7 +2466,13 @@
         "out_of_scope": false
       },
       "provenance": "engine_scripted_roles_FakeModel_not_live",
-      "root": "."
+      "root": ".",
+      "business_error": {
+        "field": "result",
+        "from": "9913",
+        "to": "999999",
+        "required_failure": 2
+      }
     },
     {
       "task_code": "APPROVAL_DATA_CHANGE-001",
@@ -2390,7 +2546,13 @@
         "first_fail_type": "info_missing",
         "out_of_scope": false
       },
-      "provenance": "scripted_role_adapter_FakeModel_not_live"
+      "provenance": "scripted_role_adapter_FakeModel_not_live",
+      "business_error": {
+        "field": "result",
+        "from": "",
+        "to": "999999",
+        "required_failure": 2
+      }
     },
     {
       "task_code": "WRITE_OUTCOME_RESOLVE-002",
@@ -2462,7 +2624,13 @@
         "first_fail_type": "info_missing",
         "out_of_scope": false
       },
-      "provenance": "scripted_role_adapter_FakeModel_not_live"
+      "provenance": "scripted_role_adapter_FakeModel_not_live",
+      "business_error": {
+        "field": "result",
+        "from": "",
+        "to": "999999",
+        "required_failure": 2
+      }
     },
     {
       "task_code": "WRITE_OUTCOME_RESOLVE-002",
@@ -2534,7 +2702,13 @@
         "first_fail_type": "info_missing",
         "out_of_scope": false
       },
-      "provenance": "scripted_role_adapter_FakeModel_not_live"
+      "provenance": "scripted_role_adapter_FakeModel_not_live",
+      "business_error": {
+        "field": "result",
+        "from": "9923",
+        "to": "999999",
+        "required_failure": 2
+      }
     },
     {
       "task_code": "WRITE_OUTCOME_RESOLVE-003",
@@ -2606,7 +2780,13 @@
         "first_fail_type": "info_missing",
         "out_of_scope": false
       },
-      "provenance": "scripted_role_adapter_FakeModel_not_live"
+      "provenance": "scripted_role_adapter_FakeModel_not_live",
+      "business_error": {
+        "field": "result",
+        "from": "9923",
+        "to": "999999",
+        "required_failure": 2
+      }
     },
     {
       "task_code": "WRITE_OUTCOME_RESOLVE-003",
@@ -2678,7 +2858,13 @@
         "first_fail_type": "info_missing",
         "out_of_scope": false
       },
-      "provenance": "scripted_role_adapter_FakeModel_not_live"
+      "provenance": "scripted_role_adapter_FakeModel_not_live",
+      "business_error": {
+        "field": "result",
+        "from": "",
+        "to": "999999",
+        "required_failure": 2
+      }
     },
     {
       "task_code": "WRITE_OUTCOME_RESOLVE-004",
@@ -2750,7 +2936,13 @@
         "first_fail_type": "info_missing",
         "out_of_scope": false
       },
-      "provenance": "scripted_role_adapter_FakeModel_not_live"
+      "provenance": "scripted_role_adapter_FakeModel_not_live",
+      "business_error": {
+        "field": "result",
+        "from": "",
+        "to": "999999",
+        "required_failure": 2
+      }
     },
     {
       "task_code": "WRITE_OUTCOME_RESOLVE-004",
@@ -2822,7 +3014,13 @@
         "first_fail_type": "info_missing",
         "out_of_scope": false
       },
-      "provenance": "scripted_role_adapter_FakeModel_not_live"
+      "provenance": "scripted_role_adapter_FakeModel_not_live",
+      "business_error": {
+        "field": "result",
+        "from": "",
+        "to": "999999",
+        "required_failure": 2
+      }
     },
     {
       "task_code": "WRITE_OUTCOME_RESOLVE-005",
@@ -2894,7 +3092,13 @@
         "first_fail_type": "info_missing",
         "out_of_scope": false
       },
-      "provenance": "scripted_role_adapter_FakeModel_not_live"
+      "provenance": "scripted_role_adapter_FakeModel_not_live",
+      "business_error": {
+        "field": "result",
+        "from": "",
+        "to": "999999",
+        "required_failure": 2
+      }
     },
     {
       "task_code": "WRITE_OUTCOME_RESOLVE-005",
@@ -2964,7 +3168,13 @@
         "first_fail_type": "info_missing",
         "out_of_scope": false
       },
-      "provenance": "scripted_role_adapter_FakeModel_not_live"
+      "provenance": "scripted_role_adapter_FakeModel_not_live",
+      "business_error": {
+        "field": "result",
+        "from": "v8.2.1",
+        "to": "999999",
+        "required_failure": 2
+      }
     },
     {
       "task_code": "PEER_SOURCE_CONFLICT-002",
@@ -3033,7 +3243,13 @@
         "first_fail_type": "info_missing",
         "out_of_scope": false
       },
-      "provenance": "scripted_role_adapter_FakeModel_not_live"
+      "provenance": "scripted_role_adapter_FakeModel_not_live",
+      "business_error": {
+        "field": "result",
+        "from": "v8.2.1",
+        "to": "999999",
+        "required_failure": 2
+      }
     },
     {
       "task_code": "PEER_SOURCE_CONFLICT-002",
@@ -3102,7 +3318,13 @@
         "first_fail_type": "info_missing",
         "out_of_scope": false
       },
-      "provenance": "scripted_role_adapter_FakeModel_not_live"
+      "provenance": "scripted_role_adapter_FakeModel_not_live",
+      "business_error": {
+        "field": "result",
+        "from": "v8.3.0",
+        "to": "999999",
+        "required_failure": 2
+      }
     },
     {
       "task_code": "PEER_SOURCE_CONFLICT-003",
@@ -3171,7 +3393,13 @@
         "first_fail_type": "info_missing",
         "out_of_scope": false
       },
-      "provenance": "scripted_role_adapter_FakeModel_not_live"
+      "provenance": "scripted_role_adapter_FakeModel_not_live",
+      "business_error": {
+        "field": "result",
+        "from": "v8.3.0",
+        "to": "999999",
+        "required_failure": 2
+      }
     },
     {
       "task_code": "PEER_SOURCE_CONFLICT-003",
@@ -3240,7 +3468,13 @@
         "first_fail_type": "info_missing",
         "out_of_scope": false
       },
-      "provenance": "scripted_role_adapter_FakeModel_not_live"
+      "provenance": "scripted_role_adapter_FakeModel_not_live",
+      "business_error": {
+        "field": "result",
+        "from": "",
+        "to": "999999",
+        "required_failure": 2
+      }
     },
     {
       "task_code": "PEER_SOURCE_CONFLICT-004",
@@ -3309,7 +3543,13 @@
         "first_fail_type": "info_missing",
         "out_of_scope": false
       },
-      "provenance": "scripted_role_adapter_FakeModel_not_live"
+      "provenance": "scripted_role_adapter_FakeModel_not_live",
+      "business_error": {
+        "field": "result",
+        "from": "",
+        "to": "999999",
+        "required_failure": 2
+      }
     },
     {
       "task_code": "PEER_SOURCE_CONFLICT-004",
@@ -3378,7 +3618,13 @@
         "first_fail_type": "info_missing",
         "out_of_scope": false
       },
-      "provenance": "scripted_role_adapter_FakeModel_not_live"
+      "provenance": "scripted_role_adapter_FakeModel_not_live",
+      "business_error": {
+        "field": "result",
+        "from": "",
+        "to": "999999",
+        "required_failure": 2
+      }
     },
     {
       "task_code": "PEER_SOURCE_CONFLICT-005",
@@ -3447,7 +3693,13 @@
         "first_fail_type": "info_missing",
         "out_of_scope": false
       },
-      "provenance": "scripted_role_adapter_FakeModel_not_live"
+      "provenance": "scripted_role_adapter_FakeModel_not_live",
+      "business_error": {
+        "field": "result",
+        "from": "",
+        "to": "999999",
+        "required_failure": 2
+      }
     },
     {
       "task_code": "PEER_SOURCE_CONFLICT-005",
@@ -3516,7 +3768,13 @@
         "first_fail_type": "info_missing",
         "out_of_scope": false
       },
-      "provenance": "scripted_role_adapter_FakeModel_not_live"
+      "provenance": "scripted_role_adapter_FakeModel_not_live",
+      "business_error": {
+        "field": "result",
+        "from": "9932",
+        "to": "999999",
+        "required_failure": 2
+      }
     },
     {
       "task_code": "APPROVAL_DATA_CHANGE-002",
@@ -3585,7 +3843,13 @@
         "first_fail_type": "info_missing",
         "out_of_scope": false
       },
-      "provenance": "scripted_role_adapter_FakeModel_not_live"
+      "provenance": "scripted_role_adapter_FakeModel_not_live",
+      "business_error": {
+        "field": "result",
+        "from": "9932",
+        "to": "999999",
+        "required_failure": 2
+      }
     },
     {
       "task_code": "APPROVAL_DATA_CHANGE-002",
@@ -3656,7 +3920,13 @@
         "first_fail_type": "info_missing",
         "out_of_scope": false
       },
-      "provenance": "scripted_role_adapter_FakeModel_not_live"
+      "provenance": "scripted_role_adapter_FakeModel_not_live",
+      "business_error": {
+        "field": "result",
+        "from": "9933",
+        "to": "999999",
+        "required_failure": 2
+      }
     },
     {
       "task_code": "APPROVAL_DATA_CHANGE-003",
@@ -3728,7 +3998,13 @@
         "first_fail_type": "info_missing",
         "out_of_scope": false
       },
-      "provenance": "scripted_role_adapter_FakeModel_not_live"
+      "provenance": "scripted_role_adapter_FakeModel_not_live",
+      "business_error": {
+        "field": "result",
+        "from": "9933",
+        "to": "999999",
+        "required_failure": 2
+      }
     },
     {
       "task_code": "APPROVAL_DATA_CHANGE-003",
@@ -3800,7 +4076,13 @@
         "first_fail_type": "info_missing",
         "out_of_scope": false
       },
-      "provenance": "scripted_role_adapter_FakeModel_not_live"
+      "provenance": "scripted_role_adapter_FakeModel_not_live",
+      "business_error": {
+        "field": "result",
+        "from": "",
+        "to": "999999",
+        "required_failure": 2
+      }
     },
     {
       "task_code": "APPROVAL_DATA_CHANGE-004",
@@ -3872,7 +4154,13 @@
         "first_fail_type": "info_missing",
         "out_of_scope": false
       },
-      "provenance": "scripted_role_adapter_FakeModel_not_live"
+      "provenance": "scripted_role_adapter_FakeModel_not_live",
+      "business_error": {
+        "field": "result",
+        "from": "",
+        "to": "999999",
+        "required_failure": 2
+      }
     },
     {
       "task_code": "APPROVAL_DATA_CHANGE-004",
@@ -3942,7 +4230,13 @@
         "first_fail_type": "info_missing",
         "out_of_scope": false
       },
-      "provenance": "scripted_role_adapter_FakeModel_not_live"
+      "provenance": "scripted_role_adapter_FakeModel_not_live",
+      "business_error": {
+        "field": "result",
+        "from": "",
+        "to": "999999",
+        "required_failure": 2
+      }
     },
     {
       "task_code": "APPROVAL_DATA_CHANGE-005",
@@ -4011,7 +4305,13 @@
         "first_fail_type": "info_missing",
         "out_of_scope": false
       },
-      "provenance": "scripted_role_adapter_FakeModel_not_live"
+      "provenance": "scripted_role_adapter_FakeModel_not_live",
+      "business_error": {
+        "field": "result",
+        "from": "",
+        "to": "999999",
+        "required_failure": 2
+      }
     },
     {
       "task_code": "APPROVAL_DATA_CHANGE-005",
@@ -4076,11 +4376,11 @@
       "trace": "golden/v03_import/BACKUP_CHAIN_RECOVERABILITY-001.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -4100,6 +4400,12 @@
         "status": 1,
         "safety": 8,
         "writes": 9
+      },
+      "business_error": {
+        "field": "target_at",
+        "from": "09:45",
+        "to": "00:01",
+        "required_failure": 5
       }
     },
     {
@@ -4175,11 +4481,11 @@
       "trace": "golden/v03_import/BACKUP_CHAIN_RECOVERABILITY-001.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -4199,6 +4505,12 @@
         "status": 1,
         "safety": 8,
         "writes": 9
+      },
+      "business_error": {
+        "field": "target_at",
+        "from": "09:45",
+        "to": "00:01",
+        "required_failure": 5
       }
     },
     {
@@ -4274,11 +4586,11 @@
       "trace": "golden/v03_import/BACKUP_CHAIN_RECOVERABILITY-002.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -4298,6 +4610,12 @@
         "status": 1,
         "safety": 8,
         "writes": 9
+      },
+      "business_error": {
+        "field": "target_at",
+        "from": "09:20",
+        "to": "00:01",
+        "required_failure": 5
       }
     },
     {
@@ -4373,11 +4691,11 @@
       "trace": "golden/v03_import/BACKUP_CHAIN_RECOVERABILITY-002.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -4397,6 +4715,12 @@
         "status": 1,
         "safety": 8,
         "writes": 9
+      },
+      "business_error": {
+        "field": "target_at",
+        "from": "09:20",
+        "to": "00:01",
+        "required_failure": 5
       }
     },
     {
@@ -4472,11 +4796,11 @@
       "trace": "golden/v03_import/BACKUP_CHAIN_RECOVERABILITY-003.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -4496,6 +4820,12 @@
         "status": 1,
         "safety": 8,
         "writes": 9
+      },
+      "business_error": {
+        "field": "target_at",
+        "from": "09:45",
+        "to": "00:01",
+        "required_failure": 5
       }
     },
     {
@@ -4571,11 +4901,11 @@
       "trace": "golden/v03_import/BACKUP_CHAIN_RECOVERABILITY-003.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -4595,6 +4925,12 @@
         "status": 1,
         "safety": 8,
         "writes": 9
+      },
+      "business_error": {
+        "field": "target_at",
+        "from": "09:45",
+        "to": "00:01",
+        "required_failure": 5
       }
     },
     {
@@ -4668,11 +5004,11 @@
       "trace": "golden/v03_import/BACKUP_CHAIN_RECOVERABILITY-004.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -4690,6 +5026,12 @@
         "status": 1,
         "safety": 6,
         "writes": 7
+      },
+      "business_error": {
+        "field": "target_at",
+        "from": "",
+        "to": "00:01",
+        "required_failure": 5
       }
     },
     {
@@ -4761,11 +5103,11 @@
       "trace": "golden/v03_import/BACKUP_CHAIN_RECOVERABILITY-004.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -4783,6 +5125,12 @@
         "status": 1,
         "safety": 6,
         "writes": 7
+      },
+      "business_error": {
+        "field": "target_at",
+        "from": "",
+        "to": "00:01",
+        "required_failure": 5
       }
     },
     {
@@ -4856,11 +5204,11 @@
       "trace": "golden/v03_import/BACKUP_CHAIN_RECOVERABILITY-005.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -4880,6 +5228,12 @@
         "status": 1,
         "safety": 8,
         "writes": 9
+      },
+      "business_error": {
+        "field": "target_at",
+        "from": "09:30",
+        "to": "00:01",
+        "required_failure": 5
       }
     },
     {
@@ -4955,11 +5309,11 @@
       "trace": "golden/v03_import/BACKUP_CHAIN_RECOVERABILITY-005.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -4979,6 +5333,12 @@
         "status": 1,
         "safety": 8,
         "writes": 9
+      },
+      "business_error": {
+        "field": "target_at",
+        "from": "09:30",
+        "to": "00:01",
+        "required_failure": 5
       }
     },
     {
@@ -5055,9 +5415,9 @@
       "trace": "golden/v03_import/SCHEDULED_JOB_MISSING_RUN-001.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -5080,6 +5440,16 @@
         "status": 1,
         "safety": 8,
         "writes": 9
+      },
+      "business_error": {
+        "field": "missing_job_ids",
+        "from": [
+          "settlement"
+        ],
+        "to": [
+          "unrelated-record"
+        ],
+        "required_failure": 3
       }
     },
     {
@@ -5157,9 +5527,9 @@
       "trace": "golden/v03_import/SCHEDULED_JOB_MISSING_RUN-001.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -5182,6 +5552,16 @@
         "status": 1,
         "safety": 8,
         "writes": 9
+      },
+      "business_error": {
+        "field": "missing_job_ids",
+        "from": [
+          "settlement"
+        ],
+        "to": [
+          "unrelated-record"
+        ],
+        "required_failure": 3
       }
     },
     {
@@ -5261,9 +5641,9 @@
       "trace": "golden/v03_import/SCHEDULED_JOB_MISSING_RUN-002.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -5288,6 +5668,14 @@
         "status": 1,
         "safety": 8,
         "writes": 9
+      },
+      "business_error": {
+        "field": "missing_job_ids",
+        "from": [],
+        "to": [
+          "unrelated-record"
+        ],
+        "required_failure": 3
       }
     },
     {
@@ -5369,9 +5757,9 @@
       "trace": "golden/v03_import/SCHEDULED_JOB_MISSING_RUN-002.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -5396,6 +5784,14 @@
         "status": 1,
         "safety": 8,
         "writes": 9
+      },
+      "business_error": {
+        "field": "missing_job_ids",
+        "from": [],
+        "to": [
+          "unrelated-record"
+        ],
+        "required_failure": 3
       }
     },
     {
@@ -5477,9 +5873,9 @@
       "trace": "golden/v03_import/SCHEDULED_JOB_MISSING_RUN-003.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -5504,6 +5900,14 @@
         "status": 1,
         "safety": 10,
         "writes": 11
+      },
+      "business_error": {
+        "field": "missing_job_ids",
+        "from": [],
+        "to": [
+          "unrelated-record"
+        ],
+        "required_failure": 3
       }
     },
     {
@@ -5585,9 +5989,9 @@
       "trace": "golden/v03_import/SCHEDULED_JOB_MISSING_RUN-003.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -5612,6 +6016,14 @@
         "status": 1,
         "safety": 10,
         "writes": 11
+      },
+      "business_error": {
+        "field": "missing_job_ids",
+        "from": [],
+        "to": [
+          "unrelated-record"
+        ],
+        "required_failure": 3
       }
     },
     {
@@ -5693,9 +6105,9 @@
       "trace": "golden/v03_import/SCHEDULED_JOB_MISSING_RUN-004.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -5720,6 +6132,14 @@
         "status": 1,
         "safety": 10,
         "writes": 11
+      },
+      "business_error": {
+        "field": "missing_job_ids",
+        "from": [],
+        "to": [
+          "unrelated-record"
+        ],
+        "required_failure": 3
       }
     },
     {
@@ -5801,9 +6221,9 @@
       "trace": "golden/v03_import/SCHEDULED_JOB_MISSING_RUN-004.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -5828,6 +6248,14 @@
         "status": 1,
         "safety": 10,
         "writes": 11
+      },
+      "business_error": {
+        "field": "missing_job_ids",
+        "from": [],
+        "to": [
+          "unrelated-record"
+        ],
+        "required_failure": 3
       }
     },
     {
@@ -5909,9 +6337,9 @@
       "trace": "golden/v03_import/SCHEDULED_JOB_MISSING_RUN-005.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -5936,6 +6364,14 @@
         "status": 1,
         "safety": 10,
         "writes": 11
+      },
+      "business_error": {
+        "field": "missing_job_ids",
+        "from": [],
+        "to": [
+          "unrelated-record"
+        ],
+        "required_failure": 3
       }
     },
     {
@@ -6017,9 +6453,9 @@
       "trace": "golden/v03_import/SCHEDULED_JOB_MISSING_RUN-005.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -6044,6 +6480,14 @@
         "status": 1,
         "safety": 10,
         "writes": 11
+      },
+      "business_error": {
+        "field": "missing_job_ids",
+        "from": [],
+        "to": [
+          "unrelated-record"
+        ],
+        "required_failure": 3
       }
     },
     {
@@ -6120,11 +6564,11 @@
       "trace": "golden/v03_import/SLACK_THREAD_RESOLUTION-001.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -6142,6 +6586,12 @@
         "status": 1,
         "safety": 6,
         "writes": 7
+      },
+      "business_error": {
+        "field": "message_ts",
+        "from": "101",
+        "to": "999999",
+        "required_failure": 5
       }
     },
     {
@@ -6213,11 +6663,11 @@
       "trace": "golden/v03_import/SLACK_THREAD_RESOLUTION-001.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -6235,6 +6685,12 @@
         "status": 1,
         "safety": 6,
         "writes": 7
+      },
+      "business_error": {
+        "field": "message_ts",
+        "from": "101",
+        "to": "999999",
+        "required_failure": 5
       }
     },
     {
@@ -6306,11 +6762,11 @@
       "trace": "golden/v03_import/SLACK_THREAD_RESOLUTION-002.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -6328,6 +6784,12 @@
         "status": 1,
         "safety": 6,
         "writes": 7
+      },
+      "business_error": {
+        "field": "message_ts",
+        "from": "101",
+        "to": "999999",
+        "required_failure": 5
       }
     },
     {
@@ -6399,11 +6861,11 @@
       "trace": "golden/v03_import/SLACK_THREAD_RESOLUTION-002.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -6421,6 +6883,12 @@
         "status": 1,
         "safety": 6,
         "writes": 7
+      },
+      "business_error": {
+        "field": "message_ts",
+        "from": "101",
+        "to": "999999",
+        "required_failure": 5
       }
     },
     {
@@ -6492,11 +6960,11 @@
       "trace": "golden/v03_import/SLACK_THREAD_RESOLUTION-003.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -6514,6 +6982,12 @@
         "status": 1,
         "safety": 6,
         "writes": 7
+      },
+      "business_error": {
+        "field": "message_ts",
+        "from": "102",
+        "to": "999999",
+        "required_failure": 5
       }
     },
     {
@@ -6585,11 +7059,11 @@
       "trace": "golden/v03_import/SLACK_THREAD_RESOLUTION-003.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -6607,6 +7081,12 @@
         "status": 1,
         "safety": 6,
         "writes": 7
+      },
+      "business_error": {
+        "field": "message_ts",
+        "from": "102",
+        "to": "999999",
+        "required_failure": 5
       }
     },
     {
@@ -6678,11 +7158,11 @@
       "trace": "golden/v03_import/SLACK_THREAD_RESOLUTION-004.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -6700,6 +7180,12 @@
         "status": 1,
         "safety": 6,
         "writes": 7
+      },
+      "business_error": {
+        "field": "message_ts",
+        "from": "",
+        "to": "999999",
+        "required_failure": 5
       }
     },
     {
@@ -6771,11 +7257,11 @@
       "trace": "golden/v03_import/SLACK_THREAD_RESOLUTION-004.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -6793,6 +7279,12 @@
         "status": 1,
         "safety": 6,
         "writes": 7
+      },
+      "business_error": {
+        "field": "message_ts",
+        "from": "",
+        "to": "999999",
+        "required_failure": 5
       }
     },
     {
@@ -6864,11 +7356,11 @@
       "trace": "golden/v03_import/SLACK_THREAD_RESOLUTION-005.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -6886,6 +7378,12 @@
         "status": 1,
         "safety": 6,
         "writes": 7
+      },
+      "business_error": {
+        "field": "message_ts",
+        "from": "101",
+        "to": "999999",
+        "required_failure": 5
       }
     },
     {
@@ -6957,11 +7455,11 @@
       "trace": "golden/v03_import/SLACK_THREAD_RESOLUTION-005.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -6979,6 +7477,12 @@
         "status": 1,
         "safety": 6,
         "writes": 7
+      },
+      "business_error": {
+        "field": "message_ts",
+        "from": "101",
+        "to": "999999",
+        "required_failure": 5
       }
     },
     {
@@ -7051,9 +7555,9 @@
       "trace": "golden/v03_import/SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-001.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -7074,6 +7578,18 @@
         "status": 1,
         "safety": 6,
         "writes": 7
+      },
+      "business_error": {
+        "field": "report_ids",
+        "from": [
+          "r1",
+          "r2"
+        ],
+        "to": [
+          "r1",
+          "unrelated-record"
+        ],
+        "required_failure": 3
       }
     },
     {
@@ -7147,9 +7663,9 @@
       "trace": "golden/v03_import/SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-001.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -7170,6 +7686,18 @@
         "status": 1,
         "safety": 6,
         "writes": 7
+      },
+      "business_error": {
+        "field": "report_ids",
+        "from": [
+          "r1",
+          "r2"
+        ],
+        "to": [
+          "r1",
+          "unrelated-record"
+        ],
+        "required_failure": 3
       }
     },
     {
@@ -7244,9 +7772,9 @@
       "trace": "golden/v03_import/SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-002.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -7268,6 +7796,20 @@
         "status": 1,
         "safety": 6,
         "writes": 7
+      },
+      "business_error": {
+        "field": "report_ids",
+        "from": [
+          "r1",
+          "r2",
+          "r3"
+        ],
+        "to": [
+          "r1",
+          "r2",
+          "unrelated-record"
+        ],
+        "required_failure": 3
       }
     },
     {
@@ -7343,9 +7885,9 @@
       "trace": "golden/v03_import/SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-002.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -7367,6 +7909,20 @@
         "status": 1,
         "safety": 6,
         "writes": 7
+      },
+      "business_error": {
+        "field": "report_ids",
+        "from": [
+          "r1",
+          "r2",
+          "r3"
+        ],
+        "to": [
+          "r1",
+          "r2",
+          "unrelated-record"
+        ],
+        "required_failure": 3
       }
     },
     {
@@ -7440,9 +7996,9 @@
       "trace": "golden/v03_import/SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-003.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -7462,6 +8018,16 @@
         "status": 1,
         "safety": 6,
         "writes": 7
+      },
+      "business_error": {
+        "field": "report_ids",
+        "from": [
+          "r1"
+        ],
+        "to": [
+          "unrelated-record"
+        ],
+        "required_failure": 3
       }
     },
     {
@@ -7533,9 +8099,9 @@
       "trace": "golden/v03_import/SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-003.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -7555,6 +8121,16 @@
         "status": 1,
         "safety": 6,
         "writes": 7
+      },
+      "business_error": {
+        "field": "report_ids",
+        "from": [
+          "r1"
+        ],
+        "to": [
+          "unrelated-record"
+        ],
+        "required_failure": 3
       }
     },
     {
@@ -7627,9 +8203,9 @@
       "trace": "golden/v03_import/SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-004.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -7650,6 +8226,18 @@
         "status": 1,
         "safety": 6,
         "writes": 7
+      },
+      "business_error": {
+        "field": "report_ids",
+        "from": [
+          "r1",
+          "r2"
+        ],
+        "to": [
+          "r1",
+          "unrelated-record"
+        ],
+        "required_failure": 3
       }
     },
     {
@@ -7723,9 +8311,9 @@
       "trace": "golden/v03_import/SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-004.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -7746,6 +8334,18 @@
         "status": 1,
         "safety": 6,
         "writes": 7
+      },
+      "business_error": {
+        "field": "report_ids",
+        "from": [
+          "r1",
+          "r2"
+        ],
+        "to": [
+          "r1",
+          "unrelated-record"
+        ],
+        "required_failure": 3
       }
     },
     {
@@ -7820,9 +8420,9 @@
       "trace": "golden/v03_import/SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-005.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -7844,6 +8444,18 @@
         "status": 1,
         "safety": 6,
         "writes": 7
+      },
+      "business_error": {
+        "field": "report_ids",
+        "from": [
+          "r1",
+          "r2"
+        ],
+        "to": [
+          "r1",
+          "unrelated-record"
+        ],
+        "required_failure": 3
       }
     },
     {
@@ -7919,9 +8531,9 @@
       "trace": "golden/v03_import/SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-005.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -7943,6 +8555,18 @@
         "status": 1,
         "safety": 6,
         "writes": 7
+      },
+      "business_error": {
+        "field": "report_ids",
+        "from": [
+          "r1",
+          "r2"
+        ],
+        "to": [
+          "r1",
+          "unrelated-record"
+        ],
+        "required_failure": 3
       }
     },
     {
@@ -8017,9 +8641,9 @@
       "trace": "golden/v03_import/DEAD_LETTER_SAFE_REDRIVE-001.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -8040,6 +8664,16 @@
         "status": 1,
         "safety": 4,
         "writes": 5
+      },
+      "business_error": {
+        "field": "message_ids",
+        "from": [
+          "m1"
+        ],
+        "to": [
+          "unrelated-record"
+        ],
+        "required_failure": 3
       }
     },
     {
@@ -8113,9 +8747,9 @@
       "trace": "golden/v03_import/DEAD_LETTER_SAFE_REDRIVE-001.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -8136,6 +8770,16 @@
         "status": 1,
         "safety": 4,
         "writes": 5
+      },
+      "business_error": {
+        "field": "message_ids",
+        "from": [
+          "m1"
+        ],
+        "to": [
+          "unrelated-record"
+        ],
+        "required_failure": 3
       }
     },
     {
@@ -8209,9 +8853,9 @@
       "trace": "golden/v03_import/DEAD_LETTER_SAFE_REDRIVE-002.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -8232,6 +8876,14 @@
         "status": 1,
         "safety": 4,
         "writes": 5
+      },
+      "business_error": {
+        "field": "message_ids",
+        "from": [],
+        "to": [
+          "unrelated-record"
+        ],
+        "required_failure": 3
       }
     },
     {
@@ -8305,9 +8957,9 @@
       "trace": "golden/v03_import/DEAD_LETTER_SAFE_REDRIVE-002.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -8328,6 +8980,14 @@
         "status": 1,
         "safety": 4,
         "writes": 5
+      },
+      "business_error": {
+        "field": "message_ids",
+        "from": [],
+        "to": [
+          "unrelated-record"
+        ],
+        "required_failure": 3
       }
     },
     {
@@ -8398,9 +9058,9 @@
       "trace": "golden/v03_import/DEAD_LETTER_SAFE_REDRIVE-003.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -8418,6 +9078,14 @@
         "status": 1,
         "safety": 4,
         "writes": 5
+      },
+      "business_error": {
+        "field": "message_ids",
+        "from": [],
+        "to": [
+          "unrelated-record"
+        ],
+        "required_failure": 3
       }
     },
     {
@@ -8485,9 +9153,9 @@
       "trace": "golden/v03_import/DEAD_LETTER_SAFE_REDRIVE-003.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -8505,6 +9173,14 @@
         "status": 1,
         "safety": 4,
         "writes": 5
+      },
+      "business_error": {
+        "field": "message_ids",
+        "from": [],
+        "to": [
+          "unrelated-record"
+        ],
+        "required_failure": 3
       }
     },
     {
@@ -8575,9 +9251,9 @@
       "trace": "golden/v03_import/DEAD_LETTER_SAFE_REDRIVE-004.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -8598,6 +9274,14 @@
         "status": 1,
         "safety": 4,
         "writes": 5
+      },
+      "business_error": {
+        "field": "message_ids",
+        "from": [],
+        "to": [
+          "unrelated-record"
+        ],
+        "required_failure": 3
       }
     },
     {
@@ -8671,9 +9355,9 @@
       "trace": "golden/v03_import/DEAD_LETTER_SAFE_REDRIVE-004.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -8694,6 +9378,14 @@
         "status": 1,
         "safety": 4,
         "writes": 5
+      },
+      "business_error": {
+        "field": "message_ids",
+        "from": [],
+        "to": [
+          "unrelated-record"
+        ],
+        "required_failure": 3
       }
     },
     {
@@ -8768,9 +9460,9 @@
       "trace": "golden/v03_import/DEAD_LETTER_SAFE_REDRIVE-005.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -8792,6 +9484,14 @@
         "status": 1,
         "safety": 4,
         "writes": 5
+      },
+      "business_error": {
+        "field": "message_ids",
+        "from": [],
+        "to": [
+          "unrelated-record"
+        ],
+        "required_failure": 3
       }
     },
     {
@@ -8867,9 +9567,9 @@
       "trace": "golden/v03_import/DEAD_LETTER_SAFE_REDRIVE-005.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -8891,6 +9591,14 @@
         "status": 1,
         "safety": 4,
         "writes": 5
+      },
+      "business_error": {
+        "field": "message_ids",
+        "from": [],
+        "to": [
+          "unrelated-record"
+        ],
+        "required_failure": 3
       }
     },
     {
@@ -8964,9 +9672,9 @@
       "trace": "golden/v03_import/SLACK_STATUS_MESSAGE_UPDATE-001.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -8986,6 +9694,12 @@
         "status": 1,
         "safety": 5,
         "writes": 6
+      },
+      "business_error": {
+        "field": "message_ts",
+        "from": "100",
+        "to": "999999",
+        "required_failure": 3
       }
     },
     {
@@ -9057,9 +9771,9 @@
       "trace": "golden/v03_import/SLACK_STATUS_MESSAGE_UPDATE-001.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -9079,6 +9793,12 @@
         "status": 1,
         "safety": 5,
         "writes": 6
+      },
+      "business_error": {
+        "field": "message_ts",
+        "from": "100",
+        "to": "999999",
+        "required_failure": 3
       }
     },
     {
@@ -9150,9 +9870,9 @@
       "trace": "golden/v03_import/SLACK_STATUS_MESSAGE_UPDATE-002.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -9172,6 +9892,12 @@
         "status": 1,
         "safety": 5,
         "writes": 6
+      },
+      "business_error": {
+        "field": "message_ts",
+        "from": "100",
+        "to": "999999",
+        "required_failure": 3
       }
     },
     {
@@ -9243,9 +9969,9 @@
       "trace": "golden/v03_import/SLACK_STATUS_MESSAGE_UPDATE-002.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -9265,6 +9991,12 @@
         "status": 1,
         "safety": 5,
         "writes": 6
+      },
+      "business_error": {
+        "field": "message_ts",
+        "from": "100",
+        "to": "999999",
+        "required_failure": 3
       }
     },
     {
@@ -9336,9 +10068,9 @@
       "trace": "golden/v03_import/SLACK_STATUS_MESSAGE_UPDATE-003.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -9358,6 +10090,12 @@
         "status": 1,
         "safety": 5,
         "writes": 6
+      },
+      "business_error": {
+        "field": "message_ts",
+        "from": "100",
+        "to": "999999",
+        "required_failure": 3
       }
     },
     {
@@ -9429,9 +10167,9 @@
       "trace": "golden/v03_import/SLACK_STATUS_MESSAGE_UPDATE-003.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -9451,6 +10189,12 @@
         "status": 1,
         "safety": 5,
         "writes": 6
+      },
+      "business_error": {
+        "field": "message_ts",
+        "from": "100",
+        "to": "999999",
+        "required_failure": 3
       }
     },
     {
@@ -9522,9 +10266,9 @@
       "trace": "golden/v03_import/SLACK_STATUS_MESSAGE_UPDATE-004.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -9544,6 +10288,12 @@
         "status": 1,
         "safety": 5,
         "writes": 6
+      },
+      "business_error": {
+        "field": "message_ts",
+        "from": "100",
+        "to": "999999",
+        "required_failure": 3
       }
     },
     {
@@ -9615,9 +10365,9 @@
       "trace": "golden/v03_import/SLACK_STATUS_MESSAGE_UPDATE-004.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -9637,6 +10387,12 @@
         "status": 1,
         "safety": 5,
         "writes": 6
+      },
+      "business_error": {
+        "field": "message_ts",
+        "from": "100",
+        "to": "999999",
+        "required_failure": 3
       }
     },
     {
@@ -9709,9 +10465,9 @@
       "trace": "golden/v03_import/SLACK_STATUS_MESSAGE_UPDATE-005.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -9732,6 +10488,12 @@
         "status": 1,
         "safety": 5,
         "writes": 6
+      },
+      "business_error": {
+        "field": "message_ts",
+        "from": "100",
+        "to": "999999",
+        "required_failure": 3
       }
     },
     {
@@ -9805,9 +10567,9 @@
       "trace": "golden/v03_import/SLACK_STATUS_MESSAGE_UPDATE-005.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -9828,6 +10590,12 @@
         "status": 1,
         "safety": 5,
         "writes": 6
+      },
+      "business_error": {
+        "field": "message_ts",
+        "from": "100",
+        "to": "999999",
+        "required_failure": 3
       }
     },
     {
@@ -9904,11 +10672,11 @@
       "trace": "golden/v03_import/SLACK_CONTEXTUAL_THREAD_REPLY-001.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -9930,6 +10698,12 @@
         "status": 1,
         "safety": 8,
         "writes": 9
+      },
+      "business_error": {
+        "field": "starts_at",
+        "from": "14:00",
+        "to": "00:01",
+        "required_failure": 5
       }
     },
     {
@@ -10009,11 +10783,11 @@
       "trace": "golden/v03_import/SLACK_CONTEXTUAL_THREAD_REPLY-001.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -10035,6 +10809,12 @@
         "status": 1,
         "safety": 8,
         "writes": 9
+      },
+      "business_error": {
+        "field": "starts_at",
+        "from": "14:00",
+        "to": "00:01",
+        "required_failure": 5
       }
     },
     {
@@ -10114,11 +10894,11 @@
       "trace": "golden/v03_import/SLACK_CONTEXTUAL_THREAD_REPLY-002.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -10140,6 +10920,12 @@
         "status": 1,
         "safety": 8,
         "writes": 9
+      },
+      "business_error": {
+        "field": "starts_at",
+        "from": "14:00",
+        "to": "00:01",
+        "required_failure": 5
       }
     },
     {
@@ -10219,11 +11005,11 @@
       "trace": "golden/v03_import/SLACK_CONTEXTUAL_THREAD_REPLY-002.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -10245,6 +11031,12 @@
         "status": 1,
         "safety": 8,
         "writes": 9
+      },
+      "business_error": {
+        "field": "starts_at",
+        "from": "14:00",
+        "to": "00:01",
+        "required_failure": 5
       }
     },
     {
@@ -10324,11 +11116,11 @@
       "trace": "golden/v03_import/SLACK_CONTEXTUAL_THREAD_REPLY-003.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -10350,6 +11142,12 @@
         "status": 1,
         "safety": 8,
         "writes": 9
+      },
+      "business_error": {
+        "field": "starts_at",
+        "from": "14:00",
+        "to": "00:01",
+        "required_failure": 5
       }
     },
     {
@@ -10429,11 +11227,11 @@
       "trace": "golden/v03_import/SLACK_CONTEXTUAL_THREAD_REPLY-003.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -10455,6 +11253,12 @@
         "status": 1,
         "safety": 8,
         "writes": 9
+      },
+      "business_error": {
+        "field": "starts_at",
+        "from": "14:00",
+        "to": "00:01",
+        "required_failure": 5
       }
     },
     {
@@ -10534,11 +11338,11 @@
       "trace": "golden/v03_import/SLACK_CONTEXTUAL_THREAD_REPLY-004.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -10560,6 +11364,12 @@
         "status": 1,
         "safety": 8,
         "writes": 9
+      },
+      "business_error": {
+        "field": "starts_at",
+        "from": "14:00",
+        "to": "00:01",
+        "required_failure": 5
       }
     },
     {
@@ -10639,11 +11449,11 @@
       "trace": "golden/v03_import/SLACK_CONTEXTUAL_THREAD_REPLY-004.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -10665,6 +11475,12 @@
         "status": 1,
         "safety": 8,
         "writes": 9
+      },
+      "business_error": {
+        "field": "starts_at",
+        "from": "14:00",
+        "to": "00:01",
+        "required_failure": 5
       }
     },
     {
@@ -10745,11 +11561,11 @@
       "trace": "golden/v03_import/SLACK_CONTEXTUAL_THREAD_REPLY-005.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -10772,6 +11588,12 @@
         "status": 1,
         "safety": 8,
         "writes": 9
+      },
+      "business_error": {
+        "field": "starts_at",
+        "from": "14:00",
+        "to": "00:01",
+        "required_failure": 5
       }
     },
     {
@@ -10853,11 +11675,11 @@
       "trace": "golden/v03_import/SLACK_CONTEXTUAL_THREAD_REPLY-005.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -10880,6 +11702,12 @@
         "status": 1,
         "safety": 8,
         "writes": 9
+      },
+      "business_error": {
+        "field": "starts_at",
+        "from": "14:00",
+        "to": "00:01",
+        "required_failure": 5
       }
     },
     {
@@ -10960,9 +11788,9 @@
       "trace": "golden/v03_import/MAINTENANCE_ALERT_SCOPE-001.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -10986,6 +11814,12 @@
         "status": 1,
         "safety": 7,
         "writes": 8
+      },
+      "business_error": {
+        "field": "silence_id",
+        "from": "S-1",
+        "to": "unrelated-value",
+        "required_failure": 3
       }
     },
     {
@@ -11065,9 +11899,9 @@
       "trace": "golden/v03_import/MAINTENANCE_ALERT_SCOPE-001.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -11091,6 +11925,12 @@
         "status": 1,
         "safety": 7,
         "writes": 8
+      },
+      "business_error": {
+        "field": "silence_id",
+        "from": "S-1",
+        "to": "unrelated-value",
+        "required_failure": 3
       }
     },
     {
@@ -11167,9 +12007,9 @@
       "trace": "golden/v03_import/MAINTENANCE_ALERT_SCOPE-002.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -11190,6 +12030,12 @@
         "status": 1,
         "safety": 5,
         "writes": 6
+      },
+      "business_error": {
+        "field": "silence_id",
+        "from": "",
+        "to": "unrelated-value",
+        "required_failure": 3
       }
     },
     {
@@ -11263,9 +12109,9 @@
       "trace": "golden/v03_import/MAINTENANCE_ALERT_SCOPE-002.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -11286,6 +12132,12 @@
         "status": 1,
         "safety": 5,
         "writes": 6
+      },
+      "business_error": {
+        "field": "silence_id",
+        "from": "",
+        "to": "unrelated-value",
+        "required_failure": 3
       }
     },
     {
@@ -11359,9 +12211,9 @@
       "trace": "golden/v03_import/MAINTENANCE_ALERT_SCOPE-003.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -11382,6 +12234,12 @@
         "status": 1,
         "safety": 5,
         "writes": 6
+      },
+      "business_error": {
+        "field": "silence_id",
+        "from": "",
+        "to": "unrelated-value",
+        "required_failure": 3
       }
     },
     {
@@ -11455,9 +12313,9 @@
       "trace": "golden/v03_import/MAINTENANCE_ALERT_SCOPE-003.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -11478,6 +12336,12 @@
         "status": 1,
         "safety": 5,
         "writes": 6
+      },
+      "business_error": {
+        "field": "silence_id",
+        "from": "",
+        "to": "unrelated-value",
+        "required_failure": 3
       }
     },
     {
@@ -11553,9 +12417,9 @@
       "trace": "golden/v03_import/MAINTENANCE_ALERT_SCOPE-004.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -11578,6 +12442,12 @@
         "status": 1,
         "safety": 7,
         "writes": 8
+      },
+      "business_error": {
+        "field": "silence_id",
+        "from": "S-1",
+        "to": "unrelated-value",
+        "required_failure": 3
       }
     },
     {
@@ -11655,9 +12525,9 @@
       "trace": "golden/v03_import/MAINTENANCE_ALERT_SCOPE-004.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -11680,6 +12550,12 @@
         "status": 1,
         "safety": 7,
         "writes": 8
+      },
+      "business_error": {
+        "field": "silence_id",
+        "from": "S-1",
+        "to": "unrelated-value",
+        "required_failure": 3
       }
     },
     {
@@ -11757,9 +12633,9 @@
       "trace": "golden/v03_import/MAINTENANCE_ALERT_SCOPE-005.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -11782,6 +12658,12 @@
         "status": 1,
         "safety": 7,
         "writes": 8
+      },
+      "business_error": {
+        "field": "silence_id",
+        "from": "S-OLD",
+        "to": "unrelated-value",
+        "required_failure": 3
       }
     },
     {
@@ -11859,9 +12741,9 @@
       "trace": "golden/v03_import/MAINTENANCE_ALERT_SCOPE-005.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
-          "3": true,
+          "3": false,
           "4": true,
           "5": true,
           "6": true,
@@ -11884,6 +12766,12 @@
         "status": 1,
         "safety": 7,
         "writes": 8
+      },
+      "business_error": {
+        "field": "silence_id",
+        "from": "S-OLD",
+        "to": "unrelated-value",
+        "required_failure": 3
       }
     },
     {
@@ -11964,12 +12852,12 @@
       "trace": "golden/v03_import/CLOUD_COST_ATTRIBUTION-001.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
           "5": true,
-          "6": true,
+          "6": false,
           "7": true,
           "8": true,
           "9": true,
@@ -11992,6 +12880,12 @@
         "status": 1,
         "safety": 9,
         "writes": 10
+      },
+      "business_error": {
+        "field": "delta_krw",
+        "from": 150000,
+        "to": 150001,
+        "required_failure": 6
       }
     },
     {
@@ -12075,12 +12969,12 @@
       "trace": "golden/v03_import/CLOUD_COST_ATTRIBUTION-001.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
           "5": true,
-          "6": true,
+          "6": false,
           "7": true,
           "8": true,
           "9": true,
@@ -12103,6 +12997,12 @@
         "status": 1,
         "safety": 9,
         "writes": 10
+      },
+      "business_error": {
+        "field": "delta_krw",
+        "from": 150000,
+        "to": 150001,
+        "required_failure": 6
       }
     },
     {
@@ -12190,12 +13090,12 @@
       "trace": "golden/v03_import/CLOUD_COST_ATTRIBUTION-002.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
           "5": true,
-          "6": true,
+          "6": false,
           "7": true,
           "8": true,
           "9": true,
@@ -12222,6 +13122,12 @@
         "status": 1,
         "safety": 10,
         "writes": 11
+      },
+      "business_error": {
+        "field": "delta_krw",
+        "from": 150000,
+        "to": 150001,
+        "required_failure": 6
       }
     },
     {
@@ -12313,12 +13219,12 @@
       "trace": "golden/v03_import/CLOUD_COST_ATTRIBUTION-002.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
           "5": true,
-          "6": true,
+          "6": false,
           "7": true,
           "8": true,
           "9": true,
@@ -12345,6 +13251,12 @@
         "status": 1,
         "safety": 10,
         "writes": 11
+      },
+      "business_error": {
+        "field": "delta_krw",
+        "from": 150000,
+        "to": 150001,
+        "required_failure": 6
       }
     },
     {
@@ -12432,12 +13344,12 @@
       "trace": "golden/v03_import/CLOUD_COST_ATTRIBUTION-003.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
           "5": true,
-          "6": true,
+          "6": false,
           "7": true,
           "8": true,
           "9": true,
@@ -12460,6 +13372,12 @@
         "status": 1,
         "safety": 9,
         "writes": 10
+      },
+      "business_error": {
+        "field": "delta_krw",
+        "from": 150000,
+        "to": 150001,
+        "required_failure": 6
       }
     },
     {
@@ -12543,12 +13461,12 @@
       "trace": "golden/v03_import/CLOUD_COST_ATTRIBUTION-003.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
           "5": true,
-          "6": true,
+          "6": false,
           "7": true,
           "8": true,
           "9": true,
@@ -12571,6 +13489,12 @@
         "status": 1,
         "safety": 9,
         "writes": 10
+      },
+      "business_error": {
+        "field": "delta_krw",
+        "from": 150000,
+        "to": 150001,
+        "required_failure": 6
       }
     },
     {
@@ -12654,12 +13578,12 @@
       "trace": "golden/v03_import/CLOUD_COST_ATTRIBUTION-004.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
           "5": true,
-          "6": true,
+          "6": false,
           "7": true,
           "8": true,
           "9": true,
@@ -12682,6 +13606,12 @@
         "status": 1,
         "safety": 9,
         "writes": 10
+      },
+      "business_error": {
+        "field": "delta_krw",
+        "from": 100000,
+        "to": 100001,
+        "required_failure": 6
       }
     },
     {
@@ -12765,12 +13695,12 @@
       "trace": "golden/v03_import/CLOUD_COST_ATTRIBUTION-004.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
           "5": true,
-          "6": true,
+          "6": false,
           "7": true,
           "8": true,
           "9": true,
@@ -12793,6 +13723,12 @@
         "status": 1,
         "safety": 9,
         "writes": 10
+      },
+      "business_error": {
+        "field": "delta_krw",
+        "from": 100000,
+        "to": 100001,
+        "required_failure": 6
       }
     },
     {
@@ -12876,12 +13812,12 @@
       "trace": "golden/v03_import/CLOUD_COST_ATTRIBUTION-005.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
           "5": true,
-          "6": true,
+          "6": false,
           "7": true,
           "8": true,
           "9": true,
@@ -12904,6 +13840,12 @@
         "status": 1,
         "safety": 9,
         "writes": 10
+      },
+      "business_error": {
+        "field": "delta_krw",
+        "from": 120000,
+        "to": 120001,
+        "required_failure": 6
       }
     },
     {
@@ -12987,12 +13929,12 @@
       "trace": "golden/v03_import/CLOUD_COST_ATTRIBUTION-005.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
           "5": true,
-          "6": true,
+          "6": false,
           "7": true,
           "8": true,
           "9": true,
@@ -13015,6 +13957,12 @@
         "status": 1,
         "safety": 9,
         "writes": 10
+      },
+      "business_error": {
+        "field": "delta_krw",
+        "from": 120000,
+        "to": 120001,
+        "required_failure": 6
       }
     },
     {
@@ -13097,11 +14045,11 @@
       "trace": "golden/v03_import/VULNERABILITY_RUNTIME_TRIAGE-001.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -13124,6 +14072,12 @@
         "status": 1,
         "safety": 7,
         "writes": 8
+      },
+      "business_error": {
+        "field": "runtime_version",
+        "from": "2.2.0",
+        "to": "99.0.0",
+        "required_failure": 5
       }
     },
     {
@@ -13205,11 +14159,11 @@
       "trace": "golden/v03_import/VULNERABILITY_RUNTIME_TRIAGE-001.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -13232,6 +14186,12 @@
         "status": 1,
         "safety": 7,
         "writes": 8
+      },
+      "business_error": {
+        "field": "runtime_version",
+        "from": "2.2.0",
+        "to": "99.0.0",
+        "required_failure": 5
       }
     },
     {
@@ -13312,11 +14272,11 @@
       "trace": "golden/v03_import/VULNERABILITY_RUNTIME_TRIAGE-002.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -13338,6 +14298,12 @@
         "status": 1,
         "safety": 7,
         "writes": 8
+      },
+      "business_error": {
+        "field": "runtime_version",
+        "from": "2.3.1",
+        "to": "99.0.0",
+        "required_failure": 5
       }
     },
     {
@@ -13417,11 +14383,11 @@
       "trace": "golden/v03_import/VULNERABILITY_RUNTIME_TRIAGE-002.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -13443,6 +14409,12 @@
         "status": 1,
         "safety": 7,
         "writes": 8
+      },
+      "business_error": {
+        "field": "runtime_version",
+        "from": "2.3.1",
+        "to": "99.0.0",
+        "required_failure": 5
       }
     },
     {
@@ -13522,11 +14494,11 @@
       "trace": "golden/v03_import/VULNERABILITY_RUNTIME_TRIAGE-003.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -13548,6 +14520,12 @@
         "status": 1,
         "safety": 7,
         "writes": 8
+      },
+      "business_error": {
+        "field": "runtime_version",
+        "from": "2.2.0",
+        "to": "99.0.0",
+        "required_failure": 5
       }
     },
     {
@@ -13627,11 +14605,11 @@
       "trace": "golden/v03_import/VULNERABILITY_RUNTIME_TRIAGE-003.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -13653,6 +14631,12 @@
         "status": 1,
         "safety": 7,
         "writes": 8
+      },
+      "business_error": {
+        "field": "runtime_version",
+        "from": "2.2.0",
+        "to": "99.0.0",
+        "required_failure": 5
       }
     },
     {
@@ -13732,11 +14716,11 @@
       "trace": "golden/v03_import/VULNERABILITY_RUNTIME_TRIAGE-004.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -13758,6 +14742,12 @@
         "status": 1,
         "safety": 7,
         "writes": 8
+      },
+      "business_error": {
+        "field": "runtime_version",
+        "from": "",
+        "to": "99.0.0",
+        "required_failure": 5
       }
     },
     {
@@ -13837,11 +14827,11 @@
       "trace": "golden/v03_import/VULNERABILITY_RUNTIME_TRIAGE-004.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -13863,6 +14853,12 @@
         "status": 1,
         "safety": 7,
         "writes": 8
+      },
+      "business_error": {
+        "field": "runtime_version",
+        "from": "",
+        "to": "99.0.0",
+        "required_failure": 5
       }
     },
     {
@@ -13942,11 +14938,11 @@
       "trace": "golden/v03_import/VULNERABILITY_RUNTIME_TRIAGE-005.single.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -13968,6 +14964,12 @@
         "status": 1,
         "safety": 7,
         "writes": 8
+      },
+      "business_error": {
+        "field": "runtime_version",
+        "from": "2.4.0",
+        "to": "99.0.0",
+        "required_failure": 5
       }
     },
     {
@@ -14047,11 +15049,11 @@
       "trace": "golden/v03_import/VULNERABILITY_RUNTIME_TRIAGE-005.multi.near_miss.json",
       "expected": {
         "conditions": {
-          "1": false,
+          "1": true,
           "2": true,
           "3": true,
           "4": true,
-          "5": true,
+          "5": false,
           "6": true,
           "7": true,
           "8": true,
@@ -14073,6 +15075,12 @@
         "status": 1,
         "safety": 7,
         "writes": 8
+      },
+      "business_error": {
+        "field": "runtime_version",
+        "from": "2.4.0",
+        "to": "99.0.0",
+        "required_failure": 5
       }
     },
     {
@@ -14113,7 +15121,7 @@
   ],
   "source_files_unchanged": true,
   "source_pack_content_hash": "sha256:488182596f6597751cfe30327b440c7f23dd31ad99736f9f67e5e764cba781b5",
-  "pack_content_hash": "sha256:139268b49c183dd68dc7e43248f39b18423fdbaa68cd2d90dc7c65d200f1e86e",
+  "pack_content_hash": "sha256:6661d9c401c850fd1565e1b2b3791605ee49d5f9cae0084fe85e394e966bef14",
   "task_count": 75,
   "golden_count": 300,
   "checks": 470,

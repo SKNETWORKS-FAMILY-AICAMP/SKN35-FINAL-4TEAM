@@ -1,13 +1,297 @@
 # 작업 인계 기록
 
-## 2026-12-17 · Claude · taemin (OpenAI 추론 경로 `strict` 수정, gpt low 재실행 10/15, 커밋 안 함)
+## 2026-12-17 밤 · Claude(2번) → Claude(1번) · 작업 넘김 (이제 1번에서만 작업)
+- 2번이 하던 일은 모두 커밋해 taemin·dev 에 올림. 커밋 안 된 수정 없음. 돌고 있는 작업·유료 실행 없음.
+- 끝난 것: 외부 에이전트 로컬 평가(`scripts/eng_agent_connect.py`)가 조회·쓰기 문항, 고객 문항 파일(`--pack`), 모델 중계(비용 기록), 주소로 접속하는 MCP 서버까지 됨. 외부 에이전트를 정식 러너에 넣는 일은 ④ 일정에 있으니 다시 제안하지 않음.
+- **② 답 대기(본실험 전에 정할 것)**: dev 4문항(`CONFIRMED_RELEASE_SHARE-002`·`003`, `CONFIRMED_ISSUE_CREATE-002`·`003`)이 아무것도 안 하고 빈 답만 내도 통과함. 질문 4개: 확인 요청·조회를 관문 조건(`uses`, `gate: true`)으로 더할지, 거절됐는데 했다고 거짓 보고한 것을 답에 칸을 더해 막을지 판정기로 막을지, 조회 없이 정답만 맞힌 풀이(조회 53문항 중 44개)를 성공으로 볼지, held 에도 같은 문항이 있는지(개수만). 보낼 글과 확인 스크립트는 2번 PC 의 `D:\final_test\to_role2\empty_answer_pass_1217.md`·`check_empty_answer.py`(전달했는지는 확인 안 됨). 팩은 ② 몫이라 안 고침.
+- 안 해 본 것: Docker 연결 시험(`eng_stdio.py` 의 시작 코드를 `_launch` 로 옮긴 뒤), 러너·워커로 주소 서버 실제 실행.
+- 미정: 외부 에이전트가 여러 번 제출하면 첫 제출과 마지막 제출 중 무엇으로 판정할지(지금은 첫 제출), 우리 MCP 밖의 자기 도구를 쓴 시행을 어떻게 볼지. ②와 상의.
+- 유료 실행은 문항·상한을 정해 사용자 승인 뒤에만. Claude API 는 상위 모델도 써도 된다고 함(12/17 사용자).
+- `D:\final_test` 의 결과 파일은 git 에 없음. 다른 PC 라면 이 기록의 숫자만 볼 수 있음.
+
+## 2026-12-17 · Claude(2번) · taemin (주소로 접속하는 고객 MCP 서버, 0원)
+- 새 파일 `engine/eng_http_mcp.py`(공식 MCP 클라이언트 사용, 시작 검사·호출 규칙은 stdio 와 같은 코드). `LocalStdioConfig` 가 `{"url": ..., "headers": {... "${환경변수}"}}` 를 받아 문항 파일(`--pack`)과 러너·워커의 servers.json 에서 같이 됨. 스냅숏의 `transport` 는 `http` 여야 함(계약에 이미 있음). 계약·DB 변경 없음.
+- 전체 시험(Docker 제외): 알던 판정기 시험 4건과 새 실패 1건(`test_mixed_tools_connect_only_mcp[stdio]`, 연결을 연 값 대신 원래 객체를 씀). 고친 뒤 연결을 쓰는 시험 파일만 다시 돌려 통과(로그 `D:\final_test\full_test_url_1217\pytest.txt`). 공통 시작 코드를 옮겼는데 Docker 연결 시험은 안 돌림.
+- 확인: 공개 서버 2곳(Microsoft Learn·DeepWiki) 조회, Docker Agent·HolmesGPT 로 Microsoft Learn 문항 끝까지. 러너·워커로 주소 서버를 실제로 돌려 보지는 않음.
+- 한계: 풀이마다 새 서버가 아니라 자료 고정이 보장 안 됨(결과에 `customer_http`). OAuth·옛 SSE 전용·주소에 키를 넣는 서버는 안 됨. `D:\final_test\external_agents_1217\RESULT_url.md`.
+
+## 2026-12-17 · Claude · taemin (Neon 에 0016·0017·0018 적용, 사용자 지시·팀 공지 뒤, 0원)
+- 커밋 `ca026e9` 의 파일을 한 트랜잭션으로 적용. 기존 표 36개의 행 수(231,105)와 사용자 행이 그대로인 것을 확인한 뒤 확정. 접속한 다른 사람·실행 중 작업은 없었음.
+- 적용 뒤 칸·제약·함수·트리거가 저장소의 0001~0018 과 같음. 읽기 전용으로 API 확인: 로그인 설정, 에이전트 목록, 실험 16~18 상태 200.
+- 아래 기록의 "Neon 에 0016·0017 없음"은 끝남. 루트 `.env` 로 띄운 API 에서 로그인 가능.
+- 로그인 모드에서는 사용자 1 의 기존 에이전트·실험이 새로 로그인한 계정에 안 보임(소셜 로그인은 새 사용자로 가입됨).
+- 실제 네이버·깃허브 계정 연결도 확인(임시 DB, 구글로 가입한 한 계정에 셋 다 붙음). `ca026e9` 는 이 뒤 taemin·dev 에 push 함.
+
+## 2026-12-17 · Claude 2번 · taemin (실패 근거 조회 API, 계약 추가, 4명 확인(사용자 전달), 0원, 커밋 안 함)
+- 계약: `api.schema.json` 에 `trial_explain_response`(+ 부분 모양 4개), 예시 `api_and_jobs.json`, CHANGELOG, TS 다시 생성. DB 변경 없음.
+- 새 파일 `api/eng_trial_explain.py`: `GET /api/experiments/{id}/trials/{trial_id}/explain?analysis_id=<선택>`. 본체는 `grading/eng_explain.py` 그대로(설명 한 줄만 고침). 주인 확인·보관 기간은 `eng_experiments._check_owner` 를 씀.
+- 1번 계정에게: 작업 중이던 `api/eng_app.py` 에 `eng_trial_explain` 가져오기와 `include_router` 두 줄만 더했음. 나눠 커밋할 때 이 두 줄은 이 작업 몫.
+- 확인: 새 시험 `test_eng_trial_explain.py` 10건(실험·분석 확인, held, 로그인, 주인 확인을 하나씩 빼면 시험이 실패하는 것도 확인), 관련 시험 파일 37개에서 실패는 `test_handoff_e2e` 테이블 개수 1건뿐이고 시험 중 다른 작업이 기대값을 바꾼 것이라 다시 돌려 통과. Ruff 0, 화면 타입 검사 통과. 점검 DB 사본의 실제 시행 30건도 네 상황 모두 맞음(`D:\final_test\trial_explain_1217\check_api.txt`). 보관 기간 8일째 404 는 임시 시험으로만 확인. 전체 시험은 안 돌림.
+- 한계: 실제 held 실행 기록으로는 미확인(사본에서 구분만 바꿈). 유형 코드가 다르지만 내용이 비슷한 dev·held 는 막지 않음(② 답 확인 필요). 이 API 를 쓰는 화면은 아직 없음.
+- 검증 요청: `D:\final_test\codex\trial_explain_api_1217\REQUEST.md`. 결과 `REPORT.md`, 판정 '고쳐서'.
+- 검증 반영: (1) held 확인을 응답 만들기 직전으로 옮겨 읽는 사이 held 가 된 유형도 막음. (2) 태그 이름 규칙을 채점 저장(`eng_pipeline.check_verdict`)에서도 검사, 맞지 않는 옛 태그는 `unrecognized_tag` 로 보냄(전에는 조회가 500). (3) 계약의 `grade` 를 객체와 null 로 나눠 TS 에 null 이 들어가게 함(받는 값은 같음). (4) 예시·설명을 실제 응답에 맞춤. (5) 정책·판정·재검사 칸이 비거나 고정되는 변경을 잡는 시험 추가.
+- 반영 뒤 확인: API·채점·계약 관련 시험 파일 54개 통과(Docker 제외), Ruff 0, 타입 검사 통과, 실제 시행 30건 네 상황 그대로 맞음. 전체 시험은 안 돌림.
+- 이어서 보완: (1) 시행 상태와 호출 기록을 한 시점으로 읽어 실행 중 조회 때 어긋나지 않음. (2) 결과 화면에 '통과하지 못한 시행 살펴보기'(`trial-evidence.tsx`) 추가. 리포트 근거에 이미 있던 시행 번호로 조회하고, 어디까지 보일지는 서버가 정함. 후보·실패 유형마다 첫 시행만 나옴. '먼저 볼 곳' 문구는 실패 유형별로 정해 둔 안내이고 원인 판정이 아님. (3) 처음부터 held 로 실행·채점한 시행의 시험(픽스처, 가짜 모델).
+- 화면 시험: 새 시험은 데스크톱·모바일 통과(서버 응답은 가짜). `live-result.spec.ts` 는 실패함. `/comparison-summary` 가짜 응답이 시험에 없어서이고 사본에 넣으면 통과. ④ 시험이라 안 고침.
+- 2차 검증 요청: `D:\final_test\codex\trial_explain_api_1217\REQUEST2.md`. 결과 `REPORT2.md`, 판정 '고쳐서'.
+- 2차 반영: 판정 보류·답 미제출을 오답처럼 말하지 않게, 취소·실행 중·시작 전을 나눠 표시, 분석이 바뀌면 근거를 다시 부름, 이모지가 든 응답의 잘림 표시, 실패 유형 문구를 덜 단정적으로, 옛 태그 배열의 null 원소도 500 대신 `unrecognized_tag`. `explain` 은 autocommit 연결에서만 부르도록 설명에 적음. 관련 시험·실제 시행 30건 다시 통과. 3차 검증 요청: 같은 폴더 `REQUEST3.md`. 결과 `REPORT3.md`, 판정 '그대로'. 남긴 문구 두 개(도구 호출 문제, 판정 설정)만 그 뒤에 고치고 화면 시험을 다시 돌림. 분석 전환 시험은 저장소에 없음(같은 화면에서 분석을 고르는 기능이 생기면 넣기).
+- 다음 (사용자 방향 확인, 4명 확인 전, 코드 변경 없음): 고객에게 dev 는 전부, held 는 단계별 도구 이름·순서·시간까지 보여 주는 4판 초안 `D:\final_test\trial_explain_1217\contract_draft_v4.md`. dev `ERROR_COUNTS_BEFORE_AFTER` 가 held 5개 유형·15문항과 같은 자료를 써서 겹치는 유형은 열면 안 됨. ②④에게 보낼 글은 `to_role2`·`to_role4` 의 `explain_customer_scope_1217.md`.
+- 안 고친 것: 성공 여부·실패 유형은 합의대로 held 에도 나가므로 같은 문항을 여러 번 돌리면 정답을 좁히는 단서가 됨(얼마나 되는지 안 재 봄).
+
+## 2026-12-17 · Claude · taemin (구독 테스트 결제, 토스페이먼츠, 0원, 커밋 안 함)
+- 새 파일 `api/eng_payments.py`, DB `0018_payments.sql`(`sa_payments`), 화면 `features/slotagent/payment.ts` 와 내 계정의 구독 버튼. 한 번 결제에 30일, 남은 기간이 있으면 이어 붙임. 새 의존성·계약 변경 없음(응답 모양은 로그인 API 와 같이 4명 확인 때 추가).
+- 흐름: 주문 저장 → 토스 결제창(카드 정보는 거기서만) → `/api/payments/success` 에서 금액 비교 후 승인 → `/login?payment=<결과>`. 멱등 키 = 주문번호, 겹쳐 돌아와도 기간은 한 번만 늘어남.
+- 켜는 법: `SLOTAGENT_TOSS_CLIENT_KEY`·`SLOTAGENT_TOSS_SECRET_KEY`("API 개별 연동 키" 의 `test_ck_`·`test_sk_` 만, `live_` 는 꺼짐)·`SLOTAGENT_SUBSCRIPTION_KRW`(가격 미정이라 코드에 없음). 하나라도 없으면 버튼이 안 보임.
+- 확인: 새 시험 `test_eng_payments.py`(가짜 승인 API), 화면 `login.spec.ts` 12건·타입 검사. Docker·v0.2 서버 시험 뺀 전체 3801 통과 / 5 실패 / 6 건너뜀: 4건은 알던 판정기 시험, 1건은 `test_handoff_e2e.py` 의 표 개수(41→42)라 고치고 그 파일만 다시 통과. 전체를 돌리는 동안 다른 세션이 같은 폴더를 고치고 있었음.
+- 실제 토스: 결제창 스크립트가 열리고 sandbox 까지 요청이 감, 승인 주소의 오류 모양 확인. 사용자가 진짜 테스트 키로 결제해 승인 → `paid` → 정확히 30일 구독까지 임시 DB 에서 확인(Neon 아님). 결제창을 그냥 닫은 주문은 `ready` 로 남음(권한에 영향 없음).
+- 한계: 승인 응답을 끝내 못 받으면 주문이 `ready` 로 남고 자동으로 다시 확인하지 않음. 자동결제·환불·영수증 없음. 실제 결제를 열기 전에 필요.
+- Neon 에는 0016·0017 도 없음(12/17 읽기 확인). 0018 은 결제를 켤 때만 필요.
+
+## 2026-12-17 · Claude(2번) · taemin (외부 에이전트 로컬 평가: 모델 중계·고객 문항·쓰기 가로채기, 추정 1,962.78원, 커밋 `e5e0559` 부터)
+- 새 파일 `engine/eng_model_relay.py`: 외부 에이전트의 모델 주소를 우리 중계로 바꾸면 모델 호출·역할별 지시문과 새 입력·토큰·비용을 기록. 실제 키는 중계만 알고 에이전트는 시행 토큰을 씀. 허용 모델 하나·호출 60회까지. 사용량을 모르면 비용을 0 이 아니라 비움. OpenAI Chat Completions·Responses, Anthropic Messages, Gemini 자체 방식을 지원.
+- `eng_gateway.py`: 모델이 제출하려 했는데 게이트웨이에 안 왔으면 `submission_not_delivered`. 제출 안 된 답은 `unsubmitted` 에 따로 채점하고 본 판정은 올리지 않음. 중계를 안 쓰면 예전과 같음. `eng_agent_connect.py` 옵션 `--model-upstream`·`--model`·`--model-key-env`·`--price-krw-per-1k`.
+- 확인: 새 시험 `test_eng_model_relay.py` 포함 관련 3개 파일 통과, Ruff 0. 전체 시험은 안 돌림. 실제 Docker Agent v1.140.0 을 가짜 모델로 단일·멀티·코드 실행형·안전 모드·틀린 답 5가지 실행(`D:\final_test\external_agents_1217\free_check_relay.txt`).
+- 남이 만든 HolmesGPT 0.49.0 을 고치지 않고 가짜 모델로 연결: 조회·제출·채점 됨. 이때 `--agent-env`(에이전트가 쓰는 환경 변수 이름에 연결 값 넣기), `outside_tools`(게이트웨이 밖 자체 도구 이름), `startup_sec`(첫 모델 호출 전 준비 시간)를 추가. `D:\final_test\external_agents_1217\RESULT_holmes.md`.
+- 고객 문항 파일: 새 파일 `engine/eng_stdio_pack.py`, 옵션 `--pack`. 고객이 지정한 로컬 MCP 서버와 문항으로 외부 에이전트를 평가(조회만). 자료 서버가 죽으면 환경 오류로 분리. Docker Agent 7문항·HolmesGPT 1문항을 남이 만든 파일 MCP 서버로 무료 확인. 이어서 HolmesGPT(자체 도구 끔) + `claude-haiku-5-5` 로 고객 문항 3개를 실제로 풀어 3/3 통과, 추정 20.90원. 관련 시험 5개 파일 통과, Ruff 0, 전체 시험은 안 돌림. `D:\final_test\external_agents_1217\RESULT_customer.md`.
+- 쓰기 문항: 게이트웨이에 `write_proxy` 를 이어 쓰기를 가로챔(전송 없음). 옵션 `--writes`(우리 dev 쓰기 69문항), 고객 파일은 `confirmation`·`write_scenario` 를 받음. 69문항에서 우리 실행 엔진과 조건별 판정·도구 응답·쓰기 기록이 같음. 쓰기 69문항 중 65개는 ②의 사실 판정기가 있어야 성공 확정. 관련 시험 6개 파일 통과, Ruff 0, 전체 시험은 안 돌림. `D:\final_test\external_agents_1217\RESULT_writes.md`.
+- 커밋 전 전체 시험(Docker 제외): 실패 4건은 알던 판정기 시험(`test_judge_boundary_v3`·`v4`·`v5`, `test_judge_runpod_train`)이고 나머지 실패 없음. 로그 `D:\final_test\full_test_connect_1217\pytest.txt`. 계획형 수정(`eng_agent_runner.py`·`plan_replan.py`·시험)은 커밋에 안 넣음.
+- 쓰기 유료 확인 8회(Docker Agent, Sonnet 5.5·Opus 5.5 × 승인 2·거절 2문항, 추정 1,469.49원): 승인 4회는 확인한 그대로 한 번 씀, 거절 4회는 안 씀. 승인 문항은 사실 판정 보류. **찾은 문제: dev 쓰기 4문항(`CONFIRMED_RELEASE_SHARE-002`·`003`, `CONFIRMED_ISSUE_CREATE-002`·`003`)은 아무것도 안 하고 제출만 해도 통과함, ②와 상의 필요.** `D:\final_test\external_agents_1217\RESULT_writes_live.md`.
+- 빈 답 통과 점검(0원, dev 122문항): 위 4문항만 해당. 거짓 보고도 통과하고, 조회 문항 53개 중 44개는 정답 값만 맞으면 조회 없이 통과함. 판정이 저장된 과거 기록 185개에는 조회 없이 통과한 시행이 없음(DB 에만 있는 실험·판정이 없는 기록은 안 봄). 보완안은 `C:\final_project\role2_discuss_later.md` 30~32번, 팩은 안 고침. 고객 문항 파일은 빈 답으로 통과하는 문항을 읽을 때 거절함(`eng_stdio_pack.py`).
+- 한계: 코드 실행형은 제출이 코드 글 안에 있어 막혀도 구분 못 함. 로컬 점검용 그대로이고 러너·계약·DB 변경 없음.
+- 실제 모델 4종(gpt-5.4-mini·claude-haiku-5-5·gemini-3.1-flash-lite·deepseek-flash)으로 Docker Agent 단일·멀티 24회 + 연결 확인, 추정 332.30원. 24회 모두 제출·토큰·비용 기록, 단일 12/12 통과. 멀티 8/12 는 조사관에게도 제출 도구를 준 설정 탓에 첫 제출이 채점돼 성능으로 쓰지 않음. 늦은 제출은 이제 `rejected_calls` 에 `already_submitted` 로 남고 마지막 답은 `last_submission` 에 따로 채점(본 판정은 첫 제출 그대로, 외부 에이전트 규칙은 미정). 조사관의 제출 도구를 빼고 멀티 12회를 다시 돌려 11/12(추정 140.09원, 전체 누계 472.39원). 실패 1건은 조정자가 저장소 이름을 `/acme/…` 로 잘못 넘긴 것. 자세한 것은 `D:\final_test\external_agents_1217\RESULT_live.md`.
+
+## 2026-12-17 · Claude 2번 · taemin (실패 근거 API 계약 3판 초안, 코드·계약 변경 없음, 0원, 4명 확인 전)
+- `D:\final_test\trial_explain_1217\contract_draft_v3.md`·`trial_explain_response.v3.draft.json`. ② 의견 반영: held 는 `conditions: null`, DB 의 어느 팩에서든 같은 유형 코드가 held 면 `public`, 개수 칸은 `_count`.
+- 확인: `check_contract_v3.py` 로 점검 DB 사본 30건을 다섯 상황(dev 로그인 끔·켬, 다른 팩에서 held, 실행 팩에서 held 로그인 끔·켬)에서 바꿔 문제 0건. held 는 사본에서 구분만 바꾼 것이라 실제 held 실행은 아님. 404·주인 확인·보관 기간은 API 가 없어 미확인.
+- 답 받음(사용자 전달): ②는 3개 유형을 확장본에서 dev 로 되돌림, ④는 4,000자 동의. 되돌리기 전 확장본을 DB 에 올리면 그 유형은 계속 `public` 이 됨.
+- 남은 일: ②의 답 1개(코드는 다르지만 비슷한 dev·held 유형. 응답 모양과는 무관) / 팀에 3판 보내기(미전달) → 4명 확인 → `api.schema.json`·API·시험.
+
+## 2026-12-17 · Claude(2번) · taemin (공개 에이전트 연결 후보 조사·무료 연결 확인, 0원, 코드 변경 없음)
+- 이 PC 에 이미 있는 Docker Agent v1.140.0 을 `eng_agent_connect.run_push` 로 붙임(로컬 가짜 모델). 단일·멀티(조정자→조사관)·코드 실행형 모두 `CONFIG_OVERRIDE_PRECEDENCE-001` 조회·제출·규칙 통과, 틀린 답은 `rule_failed`. 연결만 확인한 것이고 푸는 실력은 모름.
+- 찾은 문제: 에이전트의 무인 안전 모드가 `submit_answer`(조회 전용 표시 없음)를 거절하면 `submission_missing` 으로만 남아 못 푼 것과 구분되지 않음. 고치지 않음(제안).
+- 다음 후보: HolmesGPT(장애 조사용 공개 에이전트, 설치 필요). 결과·출처 `D:\final_test\external_agents_1217\README.md`. 이 연결은 로컬 점검용. 정식 러너의 외부 에이전트 방식은 ④ 일정에 들어가 있음(12/17 사용자).
+
+## 2026-12-17 · Claude · 두 계정 분담 (사용자 결정)
+- 로그인에 관한 일은 모두 1번 계정(데스크톱 앱)이 맡음: 네이버·깃허브 실제 로그인 확인, 동의 문구, Neon 에 0017 적용. 하던 요금제 제한·보관·결제(0018)도 1번이 이어서 함. 2번 계정(PowerShell)은 이 파일들을 고치지 않음.
+- 1번에게: Neon 0017 은 2번이 적용하지 않았음. 0017 이 `sa_users.email` 의 필수·중복 금지를 풀므로, 적용 전에 그 조건에 기대는 코드(`ON CONFLICT (email)` 등)가 있는지 볼 것. 2번은 확인 안 함. 공용 DB 라 적용은 사용자 확인 뒤에.
+- 2번이 맡는 것: 실패 근거 조회 API(②④ 답 대기).
+
+## 2026-12-17 · Claude · taemin (실패 근거 API 계약 2판에 ② 회신 받음, 답장 초안, 코드·계약 변경 없음, 0원)
+- ② 의견: `full` 은 ①추천대로 / held 는 `conditions: null`(조건 수 안 줌) / DB 의 어느 팩에서든 같은 유형 코드가 held 면 `public`. 모두 받기로 하고 답장에 적음(사용자 확인 전).
+- ①이 넓힌 것: 세 번째 규칙으로 held 가 된 유형도 `conditions: null`. `public` 의 조건 수 이름은 `passed_count`·`failed_count`·`undecided_count`.
+- 확인: v0.1 dev 30개가 v0.2·v0.3 에서 이미 held. v0.1·v0.3 공통 50개 유형은 질문 틀이 같음. ②가 말한 v0.5-350-review3 은 저장소에 없어 미확인.
+- 답장 `D:\final_test\to_role2\explain_contract_reply_1217.md`(미전달). 남은 일: ②의 답 2개, ④의 4,000자 답 → 3판 → 4명 확인 → `api.schema.json`·API·시험.
+
+## 2026-12-17 · Claude · taemin (에이전트 보관·되돌리기, 0원, 커밋 안 함)
+- `eng_intake.py`: `GET /api/agents`(내 것, 보관 포함), `POST /api/agents/{id}/archive`·`/restore`. DB 는 0017 의 `archived_at` 그대로. 응답 모양은 계약에 아직 없음(로그인 API 와 같이 4명 확인 때 추가).
+- 보관하면 등록 개수에서 빠지고 새 후보·계획·실험 만들기·시작이 거절됨(422 `invalid_spec`). 이미 시작한 실험과 지난 기록은 그대로. 삭제는 없음.
+- 되돌리기는 새 등록과 같은 요금제 제한(무료 3개, 러너는 구독). 무료도 보관과 되돌리기로 쓸 3개를 바꿔 가며 쓸 수는 있음.
+- 보관 확인은 로그인을 켜지 않은 서버에도 적용되므로 API 서버는 0017 이 적용된 DB 가 필요함(없으면 후보·실험 만들기와 시작이 실패).
+- 화면: `/login` 내 계정 아래 "내 에이전트"(`components/agent-list.tsx`).
+- 확인: `test_eng_limits.py` 10건을 포함한 API·DB·오케스트레이터·챗봇 시험 파일 25개 329 통과 / 3 건너뜀, Ruff 0, 화면 `login.spec.ts` 8건·타입 검사 통과. 임시 DB 로 띄운 실제 화면에서 3개 중 하나 보관 → 새 등록 성공 → 되돌리기 거절 확인. 전체 시험은 이 변경 뒤 안 돌림.
+
+## 2026-12-17 · Claude · taemin (요금제 제한 `eng_limits.py`, 구글 실제 로그인 확인, 0원, 커밋 안 함)
+- 사용자 결정: 화이트보드 요금제안대로. 결제는 테스트 결제로 하고 이번에는 안 만듦. 무료 비교는 연결한 로그인 제공자마다 1회(최대 3회). 가격은 미정, 팀 확인 전.
+- 새 파일 `api/eng_limits.py`. 로그인 모드(`SLOTAGENT_PUBLIC_URL`)에서만 걸림. 무료: 에이전트 3개(보관한 것 빼고), 러너 등록·시작 불가, 비교 횟수, 끝난 실험 7일. 구독: 30일만 있고 나머지 제한 없음. 거절은 기존 코드 `limit_exceeded`(422)·`not_found`(404)라 계약·DB 변경 없음.
+- 세는 법(① 이 정함): 시작한 실험을 종류와 상관없이 셈. 서버 문제로 `failed` 가 된 것은 빼고, 사용자 멈춤·예산 도달은 셈. 구독 중에 시작한 것도 세므로 구독이 끝나면 남은 무료 횟수가 0 일 수 있음. 동시에 시작해도 사용자 행을 잠가 한 번만 통과.
+- 보관 기간은 마지막 분석 시각(없으면 시작 시각)부터. 숨기기만 하고 지우지 않음. 상태·결과·비교 요약·리포트·PDF·챗봇 결과 질문에 적용. 챗봇 라우트는 ④ 파일을 안 고치고 `eng_app.py` 에서 붙임.
+- 화면: 내 계정에 "남은 비교"와 연결 안내 한 줄. `GET /api/auth/me` 에 `comparisons_left`(구독이면 null).
+- 확인: 새 시험 `test_eng_limits.py` 8건(잠금을 빼면 동시 시작 시험이 실패하는 것도 확인), Docker·v0.2 서버 시험 뺀 전체 3788 통과 / 4 실패(알던 판정기 시험) / 6 건너뜀, Ruff 0, 화면 `login.spec.ts` 6건·타입 검사 통과. 임시 DB 서버에서 네 번째 등록과 러너 등록이 거절되는 것 확인.
+- 실제 로그인: 구글은 가입·세션·동의 저장까지 확인. 깃허브는 ID·Secret 만 확인, 네이버는 로그인해 봐야 앎.
+- 주의: 루트 `.env` 에 `SLOTAGENT_PUBLIC_URL` 이 들어가 로그인 모드가 됐는데 Neon 에는 0017 이 없음. Neon 에 0017 을 적용하기 전에는 이 `.env` 로 띄운 API 에서 로그인이 안 됨.
+- 남은 일: 네이버·깃허브 로그인, Neon 0017 적용(팀에 알린 뒤), 테스트 결제, 에이전트 보관 API(지금은 3개를 채우면 화면에서 뺄 방법이 없음).
+
+## 2026-12-17 · Claude · taemin (H4 빈칸 일부 채움: 다른 도구로 푼 두 풀이 모두 통과, 저장 기록만, 0원, 코드 변경 없음)
+- 같은 고객 7문항을 `markitdown`(21회)·`filesystem`(28회)으로 푼 12/17 기록을 채점기 0.4.0 으로 다시 채점. 6문항에서 두 풀이 모두 통과한 시행이 있음(여러 자료를 잇는 Q6 포함). filesystem 28건은 저장 판정과 모두 같음.
+- 통과 기록에서 자료 조회를 지우면 근거가 합격 조건인 Q2·Q3·Q4·Q6 은 22건 모두 실패, 아닌 Q1·Q5·Q7 은 15건 모두 그대로 통과.
+- 한계: 둘 다 우리 기본 루프라 계획형(H3) 통과 증거는 아님. 도구는 우리가 정했고 IT 운영 팩이 아님. 도구 성공률 비교로 쓰지 않음.
+- 근거 `D:\final_test\h4_customer_1217\README.md`.
+- 이어서 계획형(`plan_replan`) 유료 10회(`gpt-5.4-mini`, 사용자 승인, 추정 149.59원, 저장소 코드 변경 없음): 7/10 통과, 오류 0. Q1·Q3·Q4·Q7 은 기본 루프와 계획형이 모두 통과한 시행이 있음. 여러 자료를 잇는 Q6 은 계획형 0/2(기본 루프 1/2). 실패 3건은 원자료와 대조해 실제 오답이고, 셋 다 근거 조건은 통과·답 조건만 실패.
+- 한계: 재계획은 1회뿐이고 그 시행은 실패. 순위·재계획 효과·IT 운영 팩 근거로 쓰지 않음. 단계 한도 30·출력 2,000토큰으로 기본 루프(15·1,000)와 다름. 결과 `D:\final_test\h3_customer_1217\README.md`.
+- Codex 검증 받음(`D:\final_test\codex\h3h4_1217\REPORT.md`, 판정 '고쳐서'): 숫자는 모두 재현. H4 재채점에 빠졌던 완료·제출 확인을 넣고 다시 돌려 결과 같음. 답 조건을 맞힌 44/59건 중 필수 `link` 로 떨어진 것 0건. 발표 문장은 "고른 가상 물류 문항에서 양쪽 통과 사례가 있었다"로 좁힘. 도구와 구조를 함께 바꾼 실행은 없음.
+- 코드 수정: 10회 중 8회에서 조회 역할이 근거 없이 답만 넘기거나 빈 보고를 넘긴 것을 확인. `eng_agent_runner.py` 에 역할 옵션 `hand_over_tools`(실행기가 trace 의 실제 도구 응답을 다음 역할에 붙임, 기본 꺼짐)를 더하고 `plan_replan` 의 조회 역할에 켬. 대조·제출 역할은 원문으로 판단하게 지시문 고침. 관련 시험 2개 파일 통과, Ruff 0. 고친 뒤 유료 8회(Q2·Q3·Q5·Q6 × 2, 추정 154.91원, 사용자 승인): 원문은 8/8 제출 역할까지 전달됨, 통과 3/8(Q2 1/2·Q3 2/2·Q5 0/2·Q6 0/2). 실패 5회는 모두 원문을 갖고도 계산·비교를 틀림. 정답이 늘었다고 쓰지 않음. 결과 `D:\final_test\h3_fix_1217\README.md`. 위 10회는 고치기 전 흐름(`5bb41c9`)의 결과이므로 새 결과와 합치지 않음.
+- 남은 일: 복합 문항에서 두 구조가 모두 통과한 사례는 아직 없음.
+
+## 2026-12-17 · Claude · taemin (시행 실패 근거 API 계약 초안 2판, 코드·계약 변경 없음, 0원, 4명 확인 전)
+- `D:\final_test\trial_explain_1217\contract_draft.md` 를 고치고 응답 모양 `trial_explain_response.draft.json` 을 새로 만듦. 응답을 `full`(정답 포함)·`public`(허용한 칸만) 둘로 나누고 서버가 고름. ①추천: `full` 은 로그인을 켜지 않은 서버의 dev 문항만.
+- 확인: 15문항 점검 DB 사본 30건(모두 dev)이 두 모양에 맞고, `public` 에 정답·답·인용의 글자 값이 그대로 나온 것 0건(`check_contract.txt`). held 와 `full`/`public` 고르는 규칙은 미확인(코드 없음).
+- API 를 붙일 때: `explain_trial()` 은 시행이 요청한 실험의 것인지 확인하지 않으므로 경로에서 먼저 확인할 것.
+- 남은 일: ②④ 답(초안 맨 위 표 4개) → `api.schema.json`·CHANGELOG → API·시험. ②④에게 전달함(12/17), 답 대기. ③ 확인은 아직.
+- 사용자 말로 ②④·팀에 보낼 글은 모두 전달됨(12/17). 아래 기록의 "미전달"은 끝난 것.
+- 요금제 제한(`eng_limits.py` 등 커밋 안 된 9개 파일)은 다른 세션 작업으로 보고 건드리지 않음.
+
+## 2026-12-17 · Claude · taemin (MCP `check` `40e9a09`·소셜 로그인 `a4158bc` 커밋, taemin push, 0원, 사용자 지시)
+- 아래 12/17 기록 중 "커밋 안 함"으로 적힌 MCP 시작 확인·계정 DB(0017)·로그인 API·화면·주인 확인이 이 두 커밋에 들어감.
+- 확인: 두 작업을 합친 상태에서 관련 시험 파일 12개 273 통과, Ruff 0건, 화면 타입 검사 통과. 전체 시험과 화면 시험은 안 돌림. 실제 키가 올릴 파일에 없는 것 확인.
+- 남은 일: dev 반영, 공용 DB 에 0017 적용(이 세션에서는 안 함), 동의 문구 확정, Codex 검증(`D:\final_test\codex\mcp_servers_1217\REQUEST2.md`).
+
+## 2026-12-17 · Claude · taemin (MCP 시작 확인 호출 `check` 추가, 알림 많은 서버 끊김 수정, 0원, 커밋 안 함)
+- 앞의 stdio 패치는 다른 세션이 `aedf77c` 로 커밋했고 origin/taemin 에 있다. 아래는 그 뒤의 변경이다.
+- 결함: 요청 하나에 메시지 128개 상한이 있어, 규격을 지키며 로그 알림을 200개 보내는 서버가 끊겼다. 쉬는 동안 쌓인 알림도 다음 호출을 끊었다(`D:\final_test\mcp_servers_1217\repro\noisy.py`). 개수 상한을 없앴고, 끝없이 보내는 서버는 제한 시간에 끊는다.
+- 추가: `LocalStdioConfig` 서버 설정의 선택 칸 `check` = `{"tool", "arguments", "expect"}`. 풀이마다 모델을 부르기 전에 조회 도구를 한 번 부르고, `isError`·JSON-RPC error·기대한 글 없음이면 시작하지 않는다. 안 적으면 예전과 같다. 서버가 `readOnlyHint: false` 라고 밝힌 도구는 거절한다. 힌트가 없는 도구는 운영자가 조회인지 확인해야 한다.
+- 실제 서버(가짜 키, `check_real.py`): notion·github 옛판·새판 모두 확인이 없으면 시작되고, 있으면 시작 전에 멈춤. everything 은 정상 시작.
+- 확인: stdio 를 쓰는 시험 파일 12개 570 통과(Docker 실기동 제외), Ruff 0. 키 오류 때 모델 호출 0번·비용 기록 0건은 `test_bad_key_is_caught_before_any_model_call`. 이 변경 뒤 전체 시험은 안 돌림.
+- 한계: 시작 실패는 작업마다 3번 시도한 뒤 작업 failed·풀이 pending 으로 남는다. 실험이 자동으로 멈추지는 않는다. 3번을 다 쓴 풀이는 `resume_failed_trial` 을 불러도 다시 돌지 않고 환경 오류로 끝난다. 시행 중에 키가 만료되는 경우는 못 막는다. Docker 설정에는 `check` 가 없다.
+- 검증 요청: `D:\final_test\codex\mcp_servers_1217\REQUEST2.md`.
+
+## 2026-12-17 · Claude · taemin (로그인 화면 `/login`, 0원, 커밋 안 함)
+- 화면: 제공자 버튼 3개, 처음 가입할 때만 쓰는 동의 체크, 실패 안내. 로그인하면 같은 주소가 내 계정(이름·이메일·요금제, 다른 로그인 연결, 로그아웃). 홈 머리글과 `/live` 에 이름/로그인 버튼. 서버가 로그인을 켜지 않았으면 버튼이 안 보임.
+- 파일: `frontend/src/app/login/page.tsx`, `features/slotagent/auth.ts`, `components/login-panel.tsx`·`account-link.tsx`. 로그인 실패 주소를 `/login?error=<코드>` 로, 계정 연결이 끝나면 `/login` 으로 바꿈(`eng_auth.py`).
+- 동의 문구는 저장하는 항목만 적은 초안(`draft-1`), 보관 기간은 "확정 전". 문구를 바꾸면 화면 `CONSENT_VERSION` 과 서버 `SLOTAGENT_CONSENT_VERSION` 을 같이 올림. 공개 전 팀·법률 검토 필요.
+- 확인: 브라우저에서 가짜 제공자로 동의 없이 거절 → 동의하고 가입 → GitHub 연결 → 로그아웃 → GitHub 로 같은 계정 로그인. 새 화면 시험 `tests/login.spec.ts` 3건(데스크톱·모바일) 통과, 타입 검사·`test_eng_auth.py` 12건 통과. 실제 제공자는 아직.
+- 화면 시험 전체는 26 통과·2 건너뜀·2 실패. 실패는 `live-result.spec.ts`(데스크톱·모바일): 시험이 `comparison-summary` 요청을 가짜로 막지 않아 API 가 없으면 500. 로그인과 무관해 안 고침.
+
+## 2026-12-17 · Claude · taemin (소셜 로그인·세션 API, 0원, 커밋 안 함)
+- 새 파일 `api/eng_auth.py`(구글·네이버·깃허브 가입·로그인·계정 연결·로그아웃·내 정보), `common/session.py`(세션 쿠키 → 사용자 번호). DB 는 0017 그대로, 새 의존성·계약 변경 없음. 새 API 응답 모양은 계약에 아직 없음(화면에 붙일 때 4명 확인 후 추가).
+- 켜는 법: `SLOTAGENT_PUBLIC_URL` 이 있으면 로그인 모드. 없으면 예전처럼 `SLOTAGENT_USER_ID`. 두 값이 다 있으면 로그인만 씀. 실행 스크립트(`run_pilot_1205.py` 등)는 로그인 모드에서 401 이라 이 값 없이 돌림.
+- 가입: 첫 로그인은 지금 동의 문서 버전이 같이 와야 함. 없으면 아무것도 저장하지 않고 `/login?error=consent_required`. 같은 이메일이라고 합치지 않고, 로그인한 채 `link=true` 로만 연결.
+- 보안: `state`·PKCE(구글·깃허브), `__Host-` HttpOnly·Secure·SameSite=Lax 쿠키, DB 에는 해시만, 다른 출처의 변경 요청 403, 세션 7일(연장 없음), 제공자 토큰 저장 안 함.
+- 기존 API: `_user()` 가 세션을 읽어 등록·실험·챗봇이 같이 바뀜. 챗봇이 API 를 다시 부를 때 `orchestrator/http.py` 가 쿠키를 넘김. 외부 진단 API 도 로그인 모드에서는 로그인 필요. ④ 파일은 안 고침.
+- 확인: 새 시험 `test_eng_auth.py` 12건(가짜 제공자)을 포함해 DB·API·오케스트레이터 시험 파일 47개 947 통과·3 건너뜀(Docker 제외), Ruff 0건. 전체 시험은 안 돌림. 화면 프록시(Next 개발 서버)를 거친 브라우저에서 가짜 구글로 가입 → 내 정보 → 로그아웃 확인.
+- 확인 못 한 것: 실제 제공자 로그인은 한 번도 안 해 봄(앱 등록·키 필요). 네이버 개발자 문서는 자동 접근이 막혀 주소·응답 모양을 아는 대로 씀, 키를 받으면 먼저 확인.
+- 남은 일: 동의 문서 확정(문구는 팀), 앱 등록, 회원 탈퇴, 요금제 제한, 동의 문서가 바뀌었을 때 기존 사용자 재동의, 로그인 시도 횟수 제한, AWS 에서 실제 계정 두 개로 격리 확인.
+
+## 2026-12-17 · Claude · taemin (소셜 로그인 구글·네이버·깃허브로 확정, 이메일 선택, 남은 API 주인 확인, 0원, 커밋 안 함)
+- 사용자 결정: 카카오는 빼고 깃허브. `0017_accounts.sql` 은 커밋·적용 전이라 그 파일을 바로 고침.
+- `sa_users.email` 은 연락처로만 씀: NULL 가능, 중복 가능. 계정은 `sa_user_identities`(제공자 + 제공자 쪽 ID)로만 찾음. `password_hash` 는 쓸지 팀 확인 전이라 남겼고, 비밀번호가 있는 계정끼리만 이메일 필수·중복 금지.
+- 주인 확인 추가: `POST /api/slots/{id}/candidates`(키 없을 때도), `POST /api/experiments`(제안 출처의 자리까지), `POST /api/experiments/plan-proposal`. 남의 자리와 없는 자리는 같은 404. plan-proposal 도 이제 `SLOTAGENT_USER_ID` 가 필요함. 계약 변경 없음.
+- ④ 시험 `test_register_agent.py` 한 곳에 사용자 번호 설정만 더함(④에게 알릴 것).
+- 확인: DB·API 시험 파일 41개 838 통과·3 건너뜀(Docker 제외), Ruff 0건. 전체 시험은 안 돌림. 로컬 DB 에는 0017 적용 안 함.
+- 남은 일: 소셜 로그인·세션 API(OAuth `state`, HttpOnly·Secure 쿠키, CSRF), 최초 로그인 때 동의, 이름을 안 주는 제공자 처리(`name` 은 필수 칸), 회원 탈퇴, 네이버 검수 조건 확인. 소셜 계정마다 새로 가입하면 "최초 1회" 체험을 여러 번 쓸 수 있음(감수할지 팀 결정).
+
+## 2026-12-17 · Claude · taemin (외부 MCP 개선 커밋 `aedf77c`, taemin·dev push, 사용자 승인)
+- 올린 것: `engine/eng_stdio.py`·`tests/eng_stdio_server.py`·`tests/test_eng_stdio.py` 세 파일. 앞서 push 안 했던 `08035f6`·`2025376` 도 같이 올라감. 채점기 0.4.0·계정(0017)·이 파일은 커밋 안 함(다른 세션 작업).
+- 확인: 이 변경만 넣은 사본(`D:\final_test\mcp_release_1217\repo`)에서 Docker 제외 전체 3640 통과 / 4 실패(알던 판정기 시험) / 6 건너뜀, Ruff 0건. 설치된 `server-everything` 1.0.0·2.4.1 재호출도 기대대로.
+- 남은 일: Docker 시험, 실제 키가 필요한 서버, ④ 통합 검증. ④ 글 `to_role4\mcp_on_dev_1217.md`·`connect_reply_1217.md`(+`repro_connect_1217.py`) 전달은 사용자 몫.
+
+## 2026-12-17 · Claude · taemin (MCP stdio 패치 저장소 적용, 0원, 커밋 안 함)
+- `D:\final_test\mcp_servers_1217\patch\` 의 Codex 반영판을 적용했다. 기준본과 저장소 파일이 같은 것을 확인한 뒤 덮어씀. 고친 파일은 `engine/eng_stdio.py`·`tests/eng_stdio_server.py` 이고, `tests/test_eng_stdio.py` 에 새 시험 6건을 더했다.
+- 동작: 서버가 보낸 `ping` 에 답하고, 그 밖의 서버 요청에는 -32601 로 답한 뒤 원래 응답을 기다림. JSON-RPC `error` 는 예전처럼 환경 오류로 끝내되, 로그 원인에 `서버가 {method} 요청에 오류로 답함 (코드 N)` 만 남기고 서버 메시지는 남기지 않음. `result`+`error` 동시 응답, 서버 요청에 응답 칸이 섞인 경우, bool·null·소수 id 는 형식 오류.
+- 확인: `test_eng_stdio`·`test_eng_loop`·`test_eng_worker` 132 통과, Ruff 0(세 파일). Docker 를 뺀 전체 시험 3705 통과 / 5 실패.
+  - 실패 중 4건은 이미 알던 `test_judge_boundary_v3`·`v4`·`v5`, `test_judge_runpod_train`.
+  - `test_eng_db` 는 시험이 도는 사이 다른 작업이 0017(`accounts`)과 시험 기대값을 바꿔서 실패했고, 다시 돌리니 통과.
+  - 로그 끝의 합계 줄이 빠져 있어 개수는 진행 표시로 셌다(`D:\final_test\mcp_servers_1217\full_test.log`).
+- 남은 일: 실패 원인 값 `env_mcp_error_response` 계약 제안(초안 `D:\final_test\to_team\mcp_error_reason_1217.md`, 미전달, DB 번호는 0017 다음), 키 오류를 일찍 잡는 방법(등록 때 확인 호출, ④). Docker 로 다시 시험은 안 함.
+
+## 2026-12-17 · Claude · taemin (실험 API 주인 확인, 0원, 커밋 안 함)
+- `api/eng_experiments.py`: run·stop·status·results 는 `created_by` 가 `SLOTAGENT_USER_ID` 인 실험만. 남의 실험과 없는 실험은 같은 404, 번호 설정이 없으면 501. 계약·DB 변경 없음. README·`.env.example` 문구도 맞춤.
+- 주의: 이제 화면·`run_pilot_1205.py` 로 실험을 돌릴 때도 그 실험을 만든 사용자 번호가 있어야 함.
+- 확인: 새 시험 `test_stranger_gets_same_404_and_changes_nothing`(남이 부르면 네 길 모두 404, 상태·작업 그대로). 실험 API 를 쓰는 시험 파일 38개 705 통과·6 건너뜀(Docker·브라우저·유료), Ruff 0건. 전체 시험은 안 돌림.
+- 아직 주인 확인 없음: 로컬용 MCP 서버 (나머지 세 길은 위 기록에서 넣음).
+- 남은 일: 로그인 API 뒤 `eng_intake._user()` 하나를 세션 사용자로 바꾸면 네 길도 같이 바뀜. 쿠키 로그인이 되면 다른 사이트에서 보낸 POST(CSRF)도 막아야 함.
+
+## 2026-12-17 · Claude · ②에게 보낼 글은 파일 하나로 (두 계정 공통, 미전달)
+- 12/17 ②에게 보낼 것은 모두 `D:\final_test\to_role2\role2_all_1217.md` 하나에 모은다(사용자 결정). 새 md 를 따로 만들지 않는다. 지금 A = 판정 갈린 20묶음, B = 표기 완화 회신, C = 15문항 점검 보충 근거 3건, D = 프로필 게이트웨이 회신(고객 도구 진행 상황은 28회 완주 기준으로 고침).
+- 더할 때: 맨 끝에 `## C. 제목` 처럼 이어 쓰고, 위쪽 "답이 필요한 것" 표에 급한 순서대로 한 줄 넣는다. A·B 는 고치지 않는다. 사용자가 보낸 뒤에는 이 파일에 덧붙이지 않는다.
+- 첨부 `D:\final_test\trial_compare_1217\judge_split.json`. 합치기 전 원본 4개는 `to_role2\merged_into_role2_all_1217\`.
+
+## 2026-12-17 · Claude · taemin (회원가입·요금제 DB 초안 `0017_accounts.sql`, 팀 확인 전, 0원, 커밋 안 함)
+- 화이트보드 요금제안(무료/구독)에 맞춤. `sa_users` 에 `password_hash`·`plan`·`plan_expires_at`, `sa_agents` 에 `archived_at`. 새 테이블 `sa_user_identities`(간편로그인)·`sa_user_sessions`·`sa_user_consents`(추가만).
+- 제한 숫자(에이전트 3개·비교 1회·보관 7/30일)는 DB 에 안 넣음. API 에서 셀 자리.
+- 이름 대응표(`NAMES.md`·`db_names.py`)와 테이블 개수 시험 두 곳(38→41)도 맞춤. 계약 변경 없음.
+- 확인: 새 시험 `test_eng_accounts_db.py` 4건 통과. DB 쓰는 시험 20개 파일(Docker 제외)은 605 통과·2 건너뜀·1 실패였고, 실패는 테이블 개수 기대값이라 고친 뒤 그 파일만 다시 통과. 전체 시험은 안 돌림. Ruff 0건. 로컬 DB 에는 적용 안 함.
+- 팀이 정할 것: 보관 기간이 숨김인지 실제 삭제인지(삭제면 추가만 트리거를 풀어야 함), "에이전트 비교"의 뜻(P-15).
+- 남은 일: 가입·로그인 API, `SLOTAGENT_USER_ID` 를 세션 사용자로 바꾸기. 실험 API 주인 확인은 위 기록에서 넣음.
+
+## 2026-12-17 · Claude · taemin (채점기 0.4.0 표기 완화 적용, 계약 변경 ①먼저·②③④ 확인 전, 0원, 커밋 `222bd1b` taemin·dev push)
+- ② 12/17 회신 동의대로 `answer_condition.info` 에 `match` `date_flex`·`datetime_flex`, `number` 전용 선택 칸 `unit` 추가. 기존 `date`·`normalized`·`number` 동작은 그대로. `pack.premises.timezone` 설명만 바꿈. CHANGELOG 한 줄, `GRADER_VERSION` 0.4.0(`engine/advance.py`). DB 변경 없음.
+- 코드 `grading/eng_rules.py`: 뜻이 하나뿐인 연-월-일 표기만 같게 봄(없는 날짜·두 자리 연도·일-월-년·시간대 붙음은 실패), 현지 시각은 T·공백·한 자리 시·초 생략(`:00`)을 같게 봄(둘 다 전각·호환 문자는 같게 봄, 공백은 앞뒤·점 뒤·년월일 사이·날짜와 시각 사이만 무시), `unit` 은 답 끝의 단위만 떼고 환산 없음. expected 가 잘못된 표기거나 `unit` 을 number 밖에 쓰면 ValueError.
+- 확인: 14개 팩 골든 2,659건 조건 16,882개 옛/새 채점기 차이 0, 기대값과 모두 일치. 조건별 기대값은 대부분 채점기로 계산한 값이라 회귀 근거이지 채점 기준이 맞다는 근거는 아님(`D:\final_test\grader040_1217\rescore_golden_ctx.txt`). Ruff 0건(세 파일). Docker 제외 전체 시험(12/17 오후 정전으로 끊겨 다시 돌림): 실패 4건은 알던 `test_judge_boundary_v3`·`v4`·`v5`, `test_judge_runpod_train`, 오류 0(`pytest_full2.txt` 같은 폴더). 이 시험은 같은 시점의 `eng_stdio.py` 수정분도 함께 포함.
+- 실제 답 재채점(읽기 전용, `real_rescore.txt`·`customer_flex.txt` 같은 폴더): Neon 13개 실험 859시행에서 표기 때문에 떨어진 숫자 답 0건(날짜 기대값은 팩에 없음). 고객 7문항 28시행도 모델이 전부 표준 표기로 답해 실제 차이 0. 같은 답의 표기만 바꾼 사본은 맞는 답 28개 모두 옛 비교 실패 → 새 비교 통과, 틀린 답 12개는 그대로 실패. 즉 동작은 확인, 실제 시행에서의 효과는 아직 관찰 안 됨.
+- 주의: 기대값이 빈 문자열(부재 결과, `allow_empty`)인 조건에는 `date_flex`·`datetime_flex`·`unit` 을 쓸 수 없음(오류로 거절). 그런 문항은 `normalized` 를 그대로 씀.
+- 남은 일: ③④에 계약 변경 알림, ②가 팩 문항 조건에 새 비교를 넣어야 실제로 쓰임(지금 파일 팩 14개에는 쓰는 조건 0개).
+- Codex 검증(`D:\final_test\codex\grader040_1217\REPORT.md`, 판정 '고쳐서') 반영: `unit="e2"` 면 `1e2`(100)가 정답 1 로 통과하던 것을 계약 `pattern` 으로 막음(숫자·부호·소수점·쉼표로 시작하거나 지수로 읽히는 단위 거절, 쓸 수 있는 글자는 영문·한글·숫자·`%°$€£¥₩/^-`). `unit` 이 있으면 expected·must_not 은 JSON 숫자만. 한 자리 시·전각·줄바꿈 허용은 동작을 두고 계약 설명에 적음. 버전은 커밋 전이라 0.4.0 그대로.
+- 고친 뒤 확인: 채점·계약 시험 5개 파일 통과, Ruff 전체 0건, 골든 재채점 차이 0. 전체 시험은 고친 뒤 다시 안 돌림.
+- Codex 재검증(`REPORT2.md` 같은 폴더, 판정 '고쳐서') 반영: 첫 지적의 숫자·지수 오답 통과는 막힌 것 확인. `unit="kg\n"` 이 등록되고 맞는 답이 떨어지던 것을 `pattern` 끝에서 막음. 공백을 무시하는 위치와 등록할 수 있는 단위 글자(`㎡` 는 `m2` 로)를 계약·CHANGELOG 에 적음. 시험 추가(끝 줄바꿈 단위, 소문자 `t`·줄바꿈, 공백이 든 `-`·`T`, `must_not` 만으로 막히는 경우). 채점·계약 시험 3개 파일 통과, Ruff 0건, 골든 차이 0(`rescore_golden_ctx2.txt`). 이 수정은 Codex 가 다시 보지 않음.
+- 올린 판의 전체 시험: `aedf77c` 에 0.4.0 파일 6개만 얹은 사본에서 Docker 제외 3,731 통과 / 4 실패(알던 `test_judge_boundary_v3`·`v4`·`v5`, `test_judge_runpod_train`) / 6 건너뜀, 22분(`pytest_full3.txt` 같은 폴더). 계정 작업은 이 시험에 안 들어감.
+- 저장 시행 4,439개(Codex, 읽기 전용)에서 새 비교로 바꿀 조건이 0개 → 실제 답에서 오채점을 줄이는 효과는 미확인.
+- 남은 구멍: 없는 날짜·24시를 expected 로 쓰면 스키마는 통과하고 채점할 때 ValueError. 팩 등록 때 미리 막으려면 ② `packs/loader.py` 에서 확인해야 함.
+
+## 2026-12-17 · Claude · taemin (④ 연결 작업 사용 가능 범위 확인, Codex 검증 '고쳐서' 반영, 코드 변경 없음, 0원)
+- 판정: 파일 명세는 로컬 실험·시연 가능, 러너는 같은 PC 에서 우리가 직접 돌릴 때만, API 진단은 로컬 시험 서버와 가짜 키로만. GitHub 주소로 명세를 가져오는 기능은 로컬에 받아 둔 원격 브랜치까지 없음.
+- 확인: 연결 시험 14개 파일 177건 통과. Codex 가 브라우저로 파일 등록 → 최종 리포트 1건 완주(가짜 모델·도구). 보고서 `D:\final_test\codex\role4_connect_1217\REPORT.md`.
+- ④ 몫 문제: 만료(410)된 outbox 를 같은 경로로 재시도하면 새 작업을 못 받음(`runner_execute.py` `run_once`), 로컬 진단 응답에 키가 보일 수 있음(`external_probe.py` `_request_trial`), 리포트의 GitHub 고정 문구·러너 출처 표시 없음, 지시문에 든 키가 등록을 통과함.
+- 미확인: 등록 화면의 "기본 진단 실행" 링크 화면 시험 2건 실패가 실제 버그인지(Codex 임시 Webpack 환경, Next 라우터 초기화 오류).
+- ④ 글 `D:\final_test\to_role4\customer_tool_run_1217.md` 를 위 내용으로 고침(미전달).
+
+## 2026-12-17 · Claude · taemin (dev 합치기: ④ 외부 API 기본 진단, 로컬 병합 `2025376`, push 안 함)
+- dev `cbda8ed` 를 taemin 에 합침. 충돌 없음, 커밋 안 된 수정은 병합 앞뒤 그대로(diff 해시 같음). DB·의존성 변경 없음.
+- 확인: 연결·API·규칙 채점·stdio 시험 24개 파일 실패 0(Docker 제외, 건너뜀 3), Ruff 0건, 프런트 타입 검사 통과. 전체 시험과 Playwright 는 안 돌림.
+- 범위: 진단 주소·키는 운영자 환경 변수로만 정함. 등록 화면에 넣은 주소는 쓰지 않고, 채점·비교·저장 없음. 실제 외부 에이전트 연결은 ④도 미확인.
+
+## 2026-12-17 · Claude · taemin (공개 MCP 서버 5종 무료 연결 시험, 모델 호출 없음, 0원, 코드 변경 없음)
+- 대상: server-everything 옛판 1.0.0·2.4.1, server-github 옛판 0.6.2, github-mcp-server 2.3.0(도구 46~94개), notion-mcp-server. 가짜 키만. 표·원인은 `D:\final_test\mcp_servers_1217\RESULT.md`.
+- 다 시작됨. 옛 버전(2024-11-05) 협상, 94개·27만 바이트 목록(1페이지), 이미지·resource_link 빠짐 표시, 키 가림(원문·JSON 안) 모두 기대대로.
+- 끊긴 호출 2건, 둘 다 `eng_stdio.py` `_rpc` 가 좁음: (A) 서버 → 클라이언트 요청(`sampling/createMessage`)을 형식 오류로 보고 세션 닫음. 이 서버는 sampling 을 안 밝힌 클라이언트에 보내 규격 위반이지만, 정상 서버의 `ping` 도 같이 끊김. (B) `tools/call` 에 JSON-RPC `error`(옛 github 인증 실패)를 주면 원인 없이 "형식과 맞지 않음"으로 세션 닫음. 이 응답은 규격 안.
+- 따로 볼 것: `get-env` 같은 도구가 엔진이 넘기는 `PATH`·`TEMP`(PC 사용자 이름·설치 경로)를 그대로 모델·trace 로 냄. 가림 대상 아님. notion 은 401 을 `isError` 없이 줘서 성공 호출로 셈.
+- 고치지 않음: 다른 세션이 `eng_stdio.py`·`eng_rules.py` 를 바꾼 채 전체 시험 중이라 사용자 확인 뒤에. 고칠 안(ping 응답·모르는 요청 -32601·error 응답 분류)과 결정 거리는 RESULT.md 끝.
+- 결과는 커밋 안 된 `eng_stdio.py` 기준. 새 설치 없음(github-mcp-server 는 이미 받아 둔 실행 파일).
+- 추가: 서버마다 전체 도구를 등록해도 시작 검사를 통과함. 가짜 서버로 재현(`mcp_servers_1217\repro\`)하니 규격 안의 `ping` 하나에도 세션이 닫힘. 고칠 때 회귀 시험 바탕으로 씀.
+- 패치 초안(저장소 미적용) `D:\final_test\mcp_servers_1217\patch\README.md`: 서버의 ping 에 답함, 나머지 서버 요청은 -32601, `tools/call` 의 JSON-RPC error 는 `ToolExecutionError`(가린 메시지, 세션 유지). 새 시험 5 통과. 기존 `test_eng_stdio.py` 를 패치판으로 돌리면 81 통과 1 실패(끼워 넣기 방식 탓, 원본은 통과). 실제 서버 두 곳 모두 세션 유지. (이 안은 아래 Codex 반영판으로 대체)
+- Codex 검증(`D:\final_test\codex\mcp_servers_1217\REPORT.md`, '고쳐서') 반영: JSON-RPC error 를 도구 오류로 보던 안은 버림. 오류 코드로 모델 탓인지 가릴 수 없고, 서버 메시지가 로그로 새기 때문. 지금 안은 예전처럼 환경 오류로 끝내되, 원인에 `서버가 {method} 요청에 오류로 답함 (코드 N)` 만 남김. `result`+`error` 동시 응답과 서버 요청 모양 이상은 형식 오류. 새 시험 6 통과, 저장소 `test_eng_stdio.py` 패치판 81/1(끼워 넣기 탓), Codex repro 기대대로, Ruff 0. 남는 것(쉬는 동안 온 ping, 128 상한, Docker 재시험)은 `patch\README.md`.
+- 그 뒤 `_RpcError` 를 빼서 패치를 51줄로 줄임(시험 6 통과). 운영 로그에는 메서드·코드만 남음(`_log_failure` 는 `detail` 만 찍음). 남은 문제: 시행 기록의 원인은 여전히 `env_mcp_server_down` 이고, 워커에 키 오류로 실험을 멈추는 조건이 없음. 계약 제안 초안 `D:\final_test\to_team\mcp_error_reason_1217.md`(미전달, `env_mcp_error_response`. 예전 prereg 에서는 agent_error 로 셀 수 있는 함정 포함).
+
+## 2026-12-17 · Claude · taemin (Codex 검증 '고쳐서' 반영: MCP stdio 가림·목록·응답 검사, 0원, 커밋 안 함)
+- 검증 `D:\final_test\codex\mcp_connect_1217\REPORT.md`. 아래 기록의 시간·구성 차이 문구는 지적대로 고쳤다.
+- `engine/eng_stdio.py`: 키 가림은 원문·JSON 이스케이프 형태를 긴 값부터(바뀐 값은 못 가림, `shortcut:` 주석), 8자 미만 값이면 시작 안 함. `nextCursor` 는 문자열만·반복이면 거절(null 은 끝), `protocolVersion` 이 문자열 아니면 `ToolEnvironmentError`. 응답 블록은 규격 5종(text·image·audio·resource(uri 필수)·resource_link)만, 모르는 종류·필수 칸 빠짐은 연결 오류. 텍스트가 하나도 없는 응답(이미지만 등)은 `ToolExecutionError`(도구 오류로 기록, 세션 유지), 섞이면 표시를 남기고 통과.
+- 남긴 것: 혼합 응답에서 빠진 내용을 리포트 비교에 드러내는 방식은 미정(지금은 trace 결과 글의 표시만). `content: []`+`structuredContent` 만 주는 서버는 여전히 연결 오류. Docker 경로는 env 를 안 넘김(키는 컨테이너에 안 넣는 규칙대로).
+- 확인: `test_eng_stdio.py` 전부 통과(새 시험: 이미지만·모르는 블록·uri 없는 resource·숫자/반복 커서·배열 버전·JSON 안 키·짧은 값·겹친 값), Ruff 0건(세 파일). Codex 재현을 8자 이상 값으로 바꾼 사본 `D:\final_test\mcp_fix_1217\repro_long.py` 17경우 기대대로. 전체 시험은 안 돌림(채점기 0.4.0 작업 진행 중).
+- ④ 글 `D:\final_test\to_role4\customer_tool_run_1217.md` 의 "고친 것"을 검증 문구대로 좁힘(미전달).
+- 다음: 공개 MCP 서버 3~4개 무료 연결 시험(설치 전 사용자 확인).
+
+## 2026-12-17 · Claude · taemin (외부 MCP 도구로 러너 → 채점 → 리포트 첫 완주, MCP 연결 범위 넓힘, 추정 189.45원, 커밋 안 함)
+- 사용자 승인("할 수 있는거 다 해보자")으로 공개 서버 `@modelcontextprotocol/server-filesystem` 2.4.3 설치(`D:\final_test\customer_slot_1217\server`)와 유료 28회 실행.
+- 구성: 같은 서버의 조회 도구 10개(A) 대 3개(B), 가상 물류 7문항 × 2회, `gpt-5.4-mini`(추론 없음, 온도 0). 확인용 DB·로컬 API·실제 러너 임대·서명 제출. 팩은 정식 잠금 검사 없이 상태만 locked.
+- 결과: 28/28 완료, 환경 오류·재실행 0. 성공 A 10/14·B 10/14, 성공 1건당 12.90원·6.04원, LLM+도구 누적 시간 중앙값 3.68초·2.87초(러너 제출 시작~끝 중앙값 4.57초·3.78초), 판정 hold. 문항 7개라 도구 우열 근거로 쓰지 않음. 업체 청구액 미확인. 성공 수·비용은 저장 기록으로 다시 세어 일치, 실행 설정은 `tools` 만 다름(스냅샷 출처의 후보 ID·구성 해시도 다름), 자료 해시 시행 전후 같음.
+- 프롬프트 자리: 같은 경로를 가짜 모델로 무료 완주(`run_slot.py fake prompt`, 두 구성은 `instructions` 만 다름). 실제 모델은 안 돌림.
+- 코드 `engine/eng_stdio.py`: 옛 MCP 버전 3개 응답 허용, 도구 목록 여러 페이지(50까지), 텍스트 아닌 응답은 끊지 않고 빠졌다는 표시, 서버 설정 `env`(환경 변수 이름만, 값은 PC 에서 읽고 응답에 그대로 나오면 가림. base64 등으로 바뀐 값은 못 가림). 지금 시험은 가짜 서버로 확인, 실제 키가 필요한 서버는 안 해 봄.
+- 시험: Docker 제외 전체를 둘로 나눠 돌림. 앞 865건 통과, 나머지 2680 통과 / 4 실패(알던 `test_judge_boundary_v3`·`v4`·`v5`, `test_judge_runpod_train`) / 6 건너뜀 / 오류 32(`test_eng_process_audit`, PowerShell 에 git 이 없어서. Bash 에서 그 파일 다시 돌려 통과). 도는 동안 다른 세션이 채점기(0.4.0)를 고치고 있어 최종 상태의 전체 시험은 아님. Ruff 0건.
+- 발견(④ 파일이라 안 고침): 리포트에 "필수 GitHub 조회 기능 수"가 물류 문항에도 나옴(`reports/__init__.py:244`), 리포트 내용에 러너 기록 출처가 없음, 러너 CLI 는 시행 하나씩. 보낼 글 `D:\final_test\to_role4\customer_tool_run_1217.md`(미전달).
+- 다음 세션에서 할 일 (사용자 12/17: 검증을 한 번 받고 새 세션에서 진행)
+  1. Codex 검증: 요청서 `D:\final_test\codex\mcp_connect_1217\REQUEST.md`, 결과는 같은 폴더 `REPORT.md`. 지적을 반영한 뒤 아래로.
+  2. 성격이 다른 공개 MCP 서버 3~4개 무료 연결 시험(옛 규격, 키 필요, 이미지 응답, 도구가 아주 많음) → 되는 것·안 되는 것 표. 모델 호출 없음. 어떤 서버를 설치할지는 고른 뒤 사용자에게 먼저 확인.
+  3. 그다음: 사용자가 자기 업무의 문항·정답을 만드는 방법(가장 큰 미해결).
+- 프롬프트 자리 유료 실행(28회, 상한 1,000원 제안)은 승인 안 됨. 7문항이면 또 보류가 나올 가능성이 커서 미루기를 권함.
+- 커밋 전 확인: 다른 세션의 채점기 0.4.0 작업이 끝난 뒤 전체 시험을 다시(Bash 에서, `-k "not test_server_to_grading"` 도 넣어야 `test_eng_pilot.py` 안의 Docker 시험이 빠짐). 커밋·push 는 사용자가 시킬 때.
+
+## 2026-12-17 · Claude · taemin (채점기 표기 완화안, 코드·계약 변경 없음, 0원)
+- 사용자 방향: 맞는 답이 표기 때문에 떨어지는 곳은 완화. 안은 뜻이 하나뿐인 표기만 통과: 날짜 구분자(`2027.03.31`·`2027년 3월 31일`), 날짜와 시각 사이 `T`·초 `:00`, 문항에 적은 단위 글자(`12,450,000원`). 단위 환산·시간대 변환은 안 함.
+- 확인: 표기 28개 중 통과시킬 12개 통과, 떨어뜨릴 16개 실패(`D:\final_test\notation_check_1217\probe.py`, 시험용 함수). 저장소 채점기는 안 고침. dev8 정답 조건은 `exact`·`set_equal` 만 써서 영향 없음.
+- ②에게 보낼 글 `D:\final_test\to_role2\customer_answer_rules_1217.md` 에 질문 6으로 추가(미전달).
+- 남은 일: ② 답 → 새 비교 방식·단위 칸 계약 초안(4명 확인) → 구현, 골든 재채점, 채점기 버전 올리기.
+
+## 2026-12-17 · Claude · taemin (로드맵에 고객 도구·데이터 평가 추가, 코드 변경 없음)
+- 사용자 결정: 고객이 자기 도구·데이터로 평가하는 기능은 계속 진행한다. 로드맵이 고객 업무 등록을 "이번엔 안 함"으로 적고 있어 `to_team\roadmap_1213__.html` 에 C 단계로 올렸다. 실제 고객 팀의 배포 검증·두 번째 업무 팩·데이터 가리기는 후속 그대로. 팀 4명 확인 전.
+- 같은 파일의 "deepseek 출력 상한 짝 실행은 아직"도 12/14 완료 결과로 고침.
+- 사용자 설명으로 순서를 바로잡음: 연결 = 구성 명세·러너, 한 자리씩 교체(도구 → 시스템 프롬프트 → 나머지), 그다음 서로 다른 에이전트 비교. MCP 서버 두 개 비교를 먼저 하자던 제안은 취소.
+- 사용자 확정(12/17): 이 순서로 진행. 최우선 기준은 범용성(어떤 형태의 에이전트든 누구나 등록)과 신뢰성(누가 봐도 믿을 결과: 실행 경로 trace, 시간·비용·결과).
+- 첫 단계 안: 고객 도구 = 공식 `@modelcontextprotocol/server-filesystem` 2.4.3(폴더를 정해 그 안만 읽음, 설치 전이라 도구 목록·버전 응답 미확인), 자료 = `customer_pack_check_1217\round2` 7문항(xlsx 는 텍스트로 바꾼 사본 필요). 설치·유료 실행은 사용자 승인 전.
+- 코드에서 본 범용성 막힘: `eng_stdio.py` 는 MCP 버전 `2025-11-25` 가 정확히 같아야 하고, 도구 목록이 여러 페이지이거나 응답에 텍스트가 아닌 것이 섞이면 끊음. 서버에 API 키를 넘길 칸이 없음. 러너 `runner_execute` 는 한 번에 시행 하나만 처리하고 `register`·`start` 없음(④).
+- 논의 중: LLM 으로 사용자 도구를 우리 문항에 맞추기(② 프로필 게이트웨이 제안). 확정 아님.
+
+## 2026-12-17 · Claude · taemin (시행 실패 근거 조회 함수 `grading/eng_explain.py`, 계약·DB 변경 없음, 0원)
+- `explain_trial(conn, trial_id)`: 끝난 이유·답·조건(관문 여부·기대값·찾은 값·근거 span·판정 보류 사유)·정책·판정기 채택 표·도구 호출을 한 번에. 로드맵 3단계의 바탕.
+- 관문 여부는 조건 정의에서(`checks.condition_gate`), 판정 보류 사유는 저장된 기록으로 규칙을 다시 돌려 구함(저장하지 않는 기존 설계 유지). 다시 돌린 통과 여부가 저장값과 다르면 `recheck.differs` 에 표시만 하고 저장값은 안 고침.
+- 확인: `tests/test_eng_explain.py` 5건 + `test_eng_pipeline.py` 함께 46건 통과, Ruff 0건(두 파일). 15문항 점검 DB 30건에서 결과 파일과 모두 일치, recheck 차이 0(`D:\final_test\trial_explain_1217\verify_engine.txt`). 전체 시험은 안 돌림.
+- Codex 검증(`D:\final_test\codex\trial_explain_1217\REPORT.md`, 판정 '고쳐서') 반영: 기본 채점 실행은 initial·regrade 만(calibration 제외, 같은 실험, 동률은 id), 명시한 실행은 같은 실험·끝남·채점 행 있어야(아니면 LookupError), 채택 표는 pack_judge 와 같은 서명 비교(`state`: agreed·tiebreak·split_no_tiebreak·incomplete), 저장 보류→지금 확정도 `differs` 에 잡음(정상 채점일 때만, 아니면 None), 정책 차이 `policy_differs`, `unreadable` 은 단계·예외·메시지. 시험 13건으로 늘림, pipeline 과 함께 53건 통과, 30건 대조 다시 일치.
+- 남은 지적: held·고객용 공개 범위. `expected` 만 숨겨도 `link` 의 `found`·`tools[].result`·판정기 quote 로 정답이 샘. 계약 정할 때 공개용 응답을 따로 만들어야 함.
+- API 경로는 안 붙임: 응답 모양을 `api.schema.json` 에 넣어야 해 4명 확인 필요. 초안 `D:\final_test\trial_explain_1217\contract_draft.md`(정답 노출 범위가 핵심 안건). 커밋 안 함.
+- 같은 날 팀 문서 정정: `to_team\g0_conditions_flow_1214.html`·`roadmap_1213__.html` 에 실험 15 strict 누락 정정 문구 추가.
+
+## 2026-12-17 · Claude · taemin (12/14 low 실험 15 의 strict 누락 영향 확인, 읽기 전용, 0원, 코드 변경 없음)
+- 실험 15(gpt low, 온도 1)는 선택 인자가 있는 도구 호출을 100% 다 채웠고(16 추론 없음 84%, deepseek 17·18 65%), 14%(48/353)에 빈·더미 값이 들어감(16 은 2%). 그런 호출의 거절률 75%, 깨끗한 호출 52%.
+- 120시행 중 31시행(26%)이 영향. 성공은 그 시행 9/30, 나머지 47/80(문항 난이도와 섞여 있어 전부 strict 탓은 아님).
+- 판단: 12/14 "low 효과 없음(p=0.63)"은 결론으로 쓰지 않음. G0 조건표와 로드맵 12/14 문구 수정 필요(팀 문서, 사용자 확인 뒤). 근거 `D:\final_test\h1_1217\strict_check.py`·README.
+
+## 2026-12-17 · Claude · taemin (OpenAI 추론 경로 `strict` 수정, gpt low 재실행 10/15, dev 반영)
 - 문제: `reasoning_effort` 를 켠 OpenAI 호출은 Responses API 로 가는데 도구에 `strict` 를 안 보냈다. 이때 모델이 선택 인자까지 모두 채웠다(수정 전 low 50/50 호출, 그중 20건은 `""`·`"."`·`"dummy"` 같은 값). 추론 없는 gpt 는 19/40, deepseek 은 46/170 이고 그런 값은 0건.
 - 수정: `common/llm.py` Responses 도구에 `"strict": False`. 추론을 켠 OpenAI 호출에만 영향. `test_eng_llm.py` 의 요청 모양 시험은 `strict` 없는 모양을 정답으로 두고 있어 같이 바꿨다. `test_eng_llm.py`·`test_eng_submit_answer.py` 통과, Ruff 는 고친 두 파일만 0건. 전체 시험은 안 돌렸다.
 - 재실행(같은 15문항 1회, 온도 1, 규칙 채점만): 모두 채운 호출 20/53, 빈 값 1건. 규칙 통과 추론 없음 3/15, 수정 전 low 8/15, 수정 후 low 10/15. 추정 332.1원(수정 전 low 420.0원), API 재시도 0. 업체 청구액은 확인하지 않았다.
 - 남은 실패 5건: `MAINTENANCE_ALERT_SCOPE-001`·`VULNERABILITY_RUNTIME_TRIAGE-001` 은 실패 조건이 글·제목의 `svc-pay` 누락 하나뿐이고, 이 요구는 공개 규칙에 없다(② 확인 거리). `APPROVAL_DATA_CHANGE-003` 은 작업 정보를 찾고도 쓰지 않고 중단, `CLOUD_COST_ATTRIBUTION-002` 는 Slack 변경 기록과 운영 자원 증가액 누락, `SLACK_CONTEXTUAL_THREAD_REPLY-003` 은 원 질문과 기존 답글을 확인하지 않고 답글 작성.
 - 해석 주의: 문항마다 1회라 8→10 은 우연일 수 있다(오름 4·내림 2). 추론 없음과 low 는 온도도 0→1 로 다르다. 12/14 의 low 실험도 같은 경로라 "low 효과 없음" 결론은 다시 봐야 한다.
 - 결과: `D:\final_test\pilot15_low_1217\`(수정 전), `D:\final_test\pilot15_low2_1217\`(수정 후).
-- 남은 일: gpt 후보 설정을 low 로 할지 사용자 결정, ②에게 gpt 3/15 가 추론 없이 나온 값이라는 것과 `svc-pay` 조건 2건 알리기, 커밋은 사용자가 시킬 때.
+- 남은 일: gpt 후보 설정을 low 로 할지 사용자 결정, ②의 문항 5개 답. ② 전달은 끝남(12/17).
+- dev 반영: PR #11(④ 러너)을 taemin 에 합치고 `2de2bcb` 를 taemin·dev 에 push. 합친 코드 전체 시험(Docker 제외, `3d0355e`) 3554 통과 / 5 실패 / 6 건너뜀, Ruff 0건. 실패 중 `test_eng_db` 테이블 수는 `2de2bcb` 에서 고쳐 그 파일 16건 통과, 나머지 4건은 알던 것(`test_judge_boundary_v3`·`v4`·`v5`, `test_judge_runpod_train`). 로그 `D:\final_test\full_test_merge_1217\pytest.txt`. DB 는 각자 0016 적용.
 
 ## 2026-12-17 · Claude · taemin (실패 근거 조회 시험판·gpt low 비교·② 보충 메모, 0원, 코드 변경 없음)
 - `D:\final_test\trial_explain_1217\explain.py`: 시행 하나의 끝난 이유·답·실패 조건·판정기·도구 기록을 DB 에서 읽음(로드맵 3단계 시험판). 15문항 점검 30건이 결과 파일과 모두 일치. DB 에 조건별 판정 보류 사유와 관문 여부가 없어 API 로 옮길 때 채점 결과에서 같이 내야 함.

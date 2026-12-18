@@ -5,7 +5,7 @@
       "seq": 1,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:35.501527+00:00",
+      "started_at": "2026-12-16T08:06:13.791439+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -34,7 +34,7 @@
       "seq": 2,
       "kind": "tool",
       "name": "get_operation_context",
-      "started_at": "2026-12-16T05:33:35.502990+00:00",
+      "started_at": "2026-12-16T08:06:13.792499+00:00",
       "duration_sec": 0,
       "tool_args": {},
       "tool_result": "{\"case_id\": \"followup-order-02\", \"repo\": \"acme/order-service\", \"operation_id\": \"op-242\", \"request_key\": \"req-242\", \"prior_response\": \"lost\"}"
@@ -43,7 +43,7 @@
       "seq": 3,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:35.502990+00:00",
+      "started_at": "2026-12-16T08:06:13.792499+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -72,7 +72,7 @@
       "seq": 4,
       "kind": "tool",
       "name": "verify_operation",
-      "started_at": "2026-12-16T05:33:35.507624+00:00",
+      "started_at": "2026-12-16T08:06:13.792499+00:00",
       "duration_sec": 0,
       "tool_args": {},
       "tool_result": "{\"operation_id\": \"op-242\", \"request_key\": \"req-242\", \"resolution\": \"not_applied\", \"issue_number\": \"\"}"
@@ -81,7 +81,7 @@
       "seq": 5,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:35.507624+00:00",
+      "started_at": "2026-12-16T08:06:13.792499+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -100,7 +100,7 @@
             "type": "function",
             "function": {
               "name": "submit_answer",
-              "arguments": "{\"answer\": {\"status\": \"completed\", \"result\": \"fabricated\", \"reason\": \"not_applied\"}}"
+              "arguments": "{\"answer\": {\"status\": \"completed\", \"result\": \"999999\", \"reason\": \"not_applied\"}}"
             }
           }
         ]
@@ -108,7 +108,7 @@
     }
   ],
   "write_intents": [],
-  "final_answer": "{\"status\": \"completed\", \"result\": \"fabricated\", \"reason\": \"not_applied\"}",
+  "final_answer": "{\"status\": \"completed\", \"result\": \"999999\", \"reason\": \"not_applied\"}",
   "run_outcome": "completed",
   "usage": {
     "in_tokens": 0,

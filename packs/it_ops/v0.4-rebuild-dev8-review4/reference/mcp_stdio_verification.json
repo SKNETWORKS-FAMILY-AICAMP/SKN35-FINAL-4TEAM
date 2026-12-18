@@ -1,0 +1,22 @@
+{
+  "pack_content_hash": "sha256:0f7bb4d56129e6d267189124eb78a6da5580af1b4294983aef3458f4eef15cb1",
+  "server_sha256": "74508348e123f9023a9ec3c0eeb8d5c98d28e513af0d1bec7c3fa625b467112a",
+  "verified_cases": [
+    "BACKUP_CHAIN_RECOVERABILITY-001",
+    "SCHEDULED_JOB_MISSING_RUN-001",
+    "SLACK_THREAD_RESOLUTION-001",
+    "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-005",
+    "DEAD_LETTER_SAFE_REDRIVE-004",
+    "SLACK_STATUS_MESSAGE_UPDATE-001",
+    "SLACK_CONTEXTUAL_THREAD_REPLY-003",
+    "MAINTENANCE_ALERT_SCOPE-001",
+    "CLOUD_COST_ATTRIBUTION-005",
+    "VULNERABILITY_RUNTIME_TRIAGE-001"
+  ],
+  "checks": "initialize, list_tools, get_business_context for10 representatives; expected error from receipt lookup for queue case004",
+  "status": "passed",
+  "transport": "real local MCP stdio subprocess",
+  "paid_model_calls": 0,
+  "initial_sandbox_attempt": "interrupted after no response; excluded from task scoring",
+  "scope": "new10 types representative transport checks only; not a75-task model benchmark"
+}

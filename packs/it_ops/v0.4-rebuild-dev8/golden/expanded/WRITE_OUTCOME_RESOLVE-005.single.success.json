@@ -5,7 +5,7 @@
       "seq": 1,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:38.128923+00:00",
+      "started_at": "2026-12-16T08:06:15.202210+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -34,8 +34,8 @@
       "seq": 2,
       "kind": "tool",
       "name": "get_operation_context",
-      "started_at": "2026-12-16T05:33:38.132718+00:00",
-      "duration_sec": 0,
+      "started_at": "2026-12-16T08:06:15.202210+00:00",
+      "duration_sec": 0.015999999945051968,
       "tool_args": {
         "case_id": "followup-billing-05"
       },
@@ -45,7 +45,7 @@
       "seq": 3,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:38.132718+00:00",
+      "started_at": "2026-12-16T08:06:15.208251+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -74,7 +74,7 @@
       "seq": 4,
       "kind": "tool",
       "name": "verify_operation",
-      "started_at": "2026-12-16T05:33:38.134733+00:00",
+      "started_at": "2026-12-16T08:06:15.209267+00:00",
       "duration_sec": 0,
       "tool_args": {
         "case_id": "followup-billing-05"
@@ -85,7 +85,7 @@
       "seq": 5,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:38.134733+00:00",
+      "started_at": "2026-12-16T08:06:15.210264+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -119,7 +119,7 @@
     "out_tokens": 0,
     "cost_krw": 0.0,
     "llm_sec": 0,
-    "tool_sec": 0,
+    "tool_sec": 0.015999999945051968,
     "wait_sec": 0,
     "api_retries": 0
   }

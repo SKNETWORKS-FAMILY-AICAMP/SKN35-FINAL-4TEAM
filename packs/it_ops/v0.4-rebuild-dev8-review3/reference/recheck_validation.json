@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-16",
+  "pack_content_hash": "sha256:b308711550c546cb0ecada9ec039baca6e3c1880adffb6511de18c31bd27a96d",
+  "source_files_unchanged": true,
+  "regression_tests": {
+    "passed": 16,
+    "files": [
+      "test_dev8_recheck.py",
+      "test_dev8_priority58.py",
+      "test_dev8_priority14.py"
+    ],
+    "execution": "normal permissions after sandbox MCP startup failures"
+  },
+  "catalog_privacy_tests": {
+    "passed": 5
+  },
+  "registered_goldens": 300,
+  "reference_replays": 470,
+  "additional_counterexamples": 58,
+  "stdio": {
+    "report": "reference/recheck_stdio.json",
+    "tasks": 75,
+    "tool_calls": 512,
+    "p03_enabled": true
+  },
+  "docker": {
+    "report": "reference/recheck_docker.json",
+    "tasks": 75,
+    "tool_calls": 512,
+    "p03_enabled": true
+  },
+  "ruff": "passed",
+  "catalog_freshness": "passed",
+  "paid_model_calls": 0,
+  "database_accessed": false,
+  "not_verified": [
+    "DB/queue end-to-end platform execution",
+    "live LLM truth grading",
+    "actual candidate model performance"
+  ]
+}

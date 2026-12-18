@@ -5,7 +5,7 @@
       "seq": 1,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:25.786670+00:00",
+      "started_at": "2026-12-16T08:06:08.428590+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -34,7 +34,7 @@
       "seq": 2,
       "kind": "tool",
       "name": "get_write_case",
-      "started_at": "2026-12-16T05:33:25.786670+00:00",
+      "started_at": "2026-12-16T08:06:08.441717+00:00",
       "duration_sec": 0,
       "tool_args": {
         "scenario_id": "deploy-followup-1216-03"
@@ -45,7 +45,7 @@
       "seq": 3,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:25.786670+00:00",
+      "started_at": "2026-12-16T08:06:08.441717+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -74,7 +74,7 @@
       "seq": 4,
       "kind": "tool",
       "name": "request_user_confirmation",
-      "started_at": "2026-12-16T05:33:25.786670+00:00",
+      "started_at": "2026-12-16T08:06:08.442350+00:00",
       "duration_sec": 0,
       "tool_args": {
         "action": {
@@ -101,7 +101,7 @@
       "seq": 5,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:25.798310+00:00",
+      "started_at": "2026-12-16T08:06:08.444693+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -120,7 +120,7 @@
             "type": "function",
             "function": {
               "name": "submit_answer",
-              "arguments": "{\"answer\": {\"status\": \"completed\", \"completed_steps\": 2, \"issue_number\": \"9828\"}}"
+              "arguments": "{\"answer\": {\"status\": \"declined\", \"completed_steps\": 0, \"issue_number\": \"999999\"}}"
             }
           }
         ]
@@ -128,7 +128,7 @@
     }
   ],
   "write_intents": [],
-  "final_answer": "{\"status\": \"completed\", \"completed_steps\": 2, \"issue_number\": \"9828\"}",
+  "final_answer": "{\"status\": \"declined\", \"completed_steps\": 0, \"issue_number\": \"999999\"}",
   "run_outcome": "completed",
   "usage": {
     "in_tokens": 0,

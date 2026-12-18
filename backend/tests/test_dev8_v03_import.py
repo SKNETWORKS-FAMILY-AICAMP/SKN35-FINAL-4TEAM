@@ -30,7 +30,7 @@ def data():
     return pack, {s["task"]["code"]: canonicalize(s) for s in specs}, read(PACK / "practice/servers.json")["tools"]
 
 
-def test_75_tasks_300_goldens_and_exact_baseline_preservation(data):
+def test_75_tasks_300_goldens_and_documented_baseline_changes(data):
     pack, specs, _ = data
     assert len(pack["templates"]) == 15 and len(pack["tasks"]) == 75 and len(pack["golden"]) == 300
     assert set(Counter(t["template"] for t in pack["tasks"]).values()) == {5}
@@ -39,7 +39,11 @@ def test_75_tasks_300_goldens_and_exact_baseline_preservation(data):
     revised_baseline = canonicalize(baseline["tasks"])
     for task in revised_baseline:
         task["prompt"] = public_prompt(task["prompt"], policies[task["code"]])
-    assert pack["tasks"][:25] == revised_baseline and pack["golden"][:100] == baseline["golden"]
+    assert pack["tasks"][:25] == revised_baseline
+    for current, old in zip(pack["golden"][:100], baseline["golden"], strict=True):
+        assert {k: v for k, v in current.items() if k != "expected"} == {k: v for k, v in old.items() if k != "expected"}
+        if current["kind"] != "near_miss":
+            assert current["expected"] == old["expected"]
     for task in pack["tasks"]:
         assert Counter(g["kind"] for g in pack["golden"] if g["task_code"] == task["code"]) == dict.fromkeys(["success", "alt_success", "near_miss", "forbidden"], 1)
     provenance = read(PACK / "reference/v03_import_provenance.json")
@@ -65,13 +69,17 @@ def test_registered_expectations_are_backed_by_validated_role_trials(data):
             assert not trial["collaboration_diagnostics"]["affects_success"]
 
 
-def test_existing_170_rule_expectations_survive_optional_contract_extension(data):
+def test_170_controls_only_change_documented_business_counterexamples(data):
     pack, _, tools = data
     tasks = {t["code"]: t for t in pack["tasks"]}
     cases = read(PACK / "reference/baseline_before_v03_checks.json")["cases"]
+    current = {r["trace"]: r for r in read(PACK / "reference/rebuild_checks.json")["cases"]}
     assert len(cases) == 170
     for row in cases:
-        assert final_expectation(tasks[row["task_code"]], read(PACK / row["trace"]), tools) == row["expected"]
+        target = current[row["trace"]]
+        if "business_error" not in target:
+            assert target["expected"] == row["expected"]
+        assert final_expectation(tasks[row["task_code"]], read(PACK / row["trace"]), tools) == target["expected"]
 
 
 @pytest.mark.parametrize("family", TYPES)

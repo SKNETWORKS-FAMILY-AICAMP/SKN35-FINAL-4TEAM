@@ -230,7 +230,7 @@ def build(output=None):
             if payload['prompt'] in blocked_prompts or encoded(payload['trace']) in blocked_traces:
                 raise ValueError('Protected evaluation record copied into development data')
     for split, rows in buckets.items():
-        (output / f'{split}.jsonl').write_text(''.join(encoded(r) + '\n' for r in rows), encoding='utf-8')
+        (output / f'{split}.jsonl').write_text(''.join(encoded(r) + '\n' for r in rows), encoding='utf-8', newline='\n')
     # Preserve old diagnostic membership and targets byte-for-byte.
     assert (output / 'test.jsonl').read_bytes() == (source / 'test.jsonl').read_bytes()
     values = {'example_index.json': index, 'input_contract.json': {**contract, 'version': 'sft-v4-boundary-candidate'},
@@ -241,7 +241,7 @@ def build(output=None):
                                   'protected_eval40_exact_prompt_or_trace_overlaps': 0,
                                   'limitations': 'Rule-author AI review only; families shared across development splits; not independent human gold.'}}
     for name, value in values.items():
-        (output / name).write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        (output / name).write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     manifest = {'version': 'sft-v4-boundary-candidate', 'source_manifest_sha256': digest(source / 'manifest.json'),
                 'counts': {s: len(rows) for s, rows in buckets.items()},
                 'split_policy': 'Whole synthetic sibling groups stay together; validation has different IDs and trace layout. Families shared, not family-held.',
@@ -250,7 +250,7 @@ def build(output=None):
                 'selection_policy': 'Generated validation result_class accuracy primary; earliest tie; no test or39-case reference selection.',
                 'independent_held': False, 'test_policy': 'Old48 kept only as historical diagnostic; analyzed39 excluded from train/selection, not fresh held.',
                 'file_sha256': {p.name: digest(p) for p in sorted(output.iterdir()) if p.is_file()}}
-    (output / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    (output / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     return manifest
 
 

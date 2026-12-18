@@ -4,12 +4,18 @@ backend의 Python 환경으로 실행합니다.
   python ../scripts/eng_agent_connect.py --local-dev --candidate local --task CONFIG_OVERRIDE_PRECEDENCE-001
       --out <결과.jsonl> -- <실행 파일> <고정 인자> {mcp_url} {prompt}
 
-로컬 팩 소스와 읽기 전용 dev 규칙 채점을 사용합니다. CLI가 실패하거나 제출 없이 끝났을 때
+로컬 팩 소스와 읽기 전용 dev 규칙 채점을 사용합니다. --pack <문항 파일.json>을 주면 고객이 지정한 MCP 서버와 문항을 씁니다
+(파일 모양은 engine/eng_stdio_pack.py). CLI가 실패하거나 제출 없이 끝났을 때
 출력 끝부분을 결과 파일에 기록하려면 --capture-cli-output을 추가합니다.
 
 {prompt}는 한 argv 항목 전체를 차지하거나 생략해 stdin으로 받습니다.
 어댑터는 SLOTAGENT_MCP_URL과 SLOTAGENT_MCP_TOKEN으로 서버 주소·Bearer 값을 받고
 매번 새 대화로 실행해야 합니다. 토큰은 명령 인자나 결과 파일로 전달하지 않습니다.
+
+모델 호출·비용까지 보려면 --model-upstream <업체 API 주소, 버전까지> --model <이름> --model-key-env <키 환경 변수 이름>을 더합니다.
+에이전트의 모델 주소를 SLOTAGENT_MODEL_URL(Anthropic·Gemini 자체 방식은 버전을 뺀 SLOTAGENT_MODEL_ROOT), 키를 SLOTAGENT_MODEL_KEY 로 두면 중계가 기록합니다. 실제 키는 에이전트에 주지 않습니다.
+에이전트가 정해 둔 환경 변수 이름이 따로 있으면 --agent-env OPENAI_API_BASE={model_url} 처럼 이름만 맞춥니다.
+쓸 수 있는 값: {mcp_url} {mcp_token} {model_url} {model_root} {model_key}
 """
 
 from __future__ import annotations
@@ -26,6 +32,7 @@ import socket
 import subprocess
 import sys
 from contextlib import asynccontextmanager, suppress
+from decimal import Decimal
 from pathlib import Path
 
 import httpx2
@@ -36,8 +43,11 @@ from mcp.client.streamable_http import streamable_http_client
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend/src"))
 
+from slotagent.common.llm import Price  # noqa: E402
 from slotagent.engine.eng_gateway import Gateway, ReadOnlyPack, TrialKey  # noqa: E402
+from slotagent.engine.eng_model_relay import ModelRelay  # noqa: E402
 from slotagent.engine.eng_stdio import _WindowsJob  # noqa: E402
+from slotagent.engine.eng_stdio_pack import StdioPack  # noqa: E402
 from slotagent.engine.loop import Dependencies, ToolEnvironmentError, run_agent  # noqa: E402
 from slotagent.engine.write_proxy import SUBMIT, ToolExecutionError  # noqa: E402
 from slotagent.grading.eng_rules import submitted_seq  # noqa: E402
@@ -64,13 +74,13 @@ def push_args(template: list[str], prompt: str, url: str) -> tuple[list[str], by
 
 
 @asynccontextmanager
-async def local_gateway(pack: ReadOnlyPack):
+async def local_gateway(pack: ReadOnlyPack, relay: ModelRelay | None = None):
     # 포트를 먼저 묶어 할당과 실제 실행 사이에 다른 프로세스가 가져가지 못하게 합니다.
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
         listener.listen()
         port = listener.getsockname()[1]
-        gateway = Gateway(pack, port)
+        gateway = Gateway(pack, port, relay)
         server = uvicorn.Server(uvicorn.Config(
             gateway, host="127.0.0.1", port=port, lifespan="off", access_log=False, log_level="error",
             timeout_graceful_shutdown=3, proxy_headers=False,
@@ -128,9 +138,21 @@ async def _wait_cli(process, stdin: bytes | None):
     await process.wait()
 
 
-async def _push(trial, command, stdin, url, *, capture_cli_output: bool) -> tuple[str | None, dict]:
+async def _push(trial, command, stdin, url, *, capture_cli_output: bool, model_url: str | None = None,
+                hide_env: str | None = None, agent_env: dict[str, str] | None = None) -> tuple[str | None, dict]:
     env = {**os.environ, "SLOTAGENT_MCP_URL": url, "SLOTAGENT_MCP_TOKEN": trial.credential}
-    secrets = {value.encode() for name, value in env.items()
+    # 윈도우는 환경 변수 이름의 대소문자를 가리지 않습니다.
+    hidden = {name: env.pop(name) for name in list(env) if hide_env and name.upper() == hide_env.upper()}
+    if model_url is not None:
+        env.update(SLOTAGENT_MODEL_URL=model_url, SLOTAGENT_MODEL_ROOT=model_url.removesuffix("/v1"),
+                   SLOTAGENT_MODEL_KEY=trial.credential)
+    values = {f"{{{name.removeprefix('SLOTAGENT_').lower()}}}": value for name, value in env.items()
+              if name.startswith(("SLOTAGENT_MCP_", "SLOTAGENT_MODEL_"))}
+    for name, value in (agent_env or {}).items():
+        for mark, actual in values.items():
+            value = value.replace(mark, actual)
+        env[name] = value
+    secrets = {value.encode() for name, value in {**env, **hidden}.items()
                if value and _SECRET_ENV_NAME.search(name.upper())} if capture_cli_output else set()
     tail_limit = _CLI_TAIL_BYTES + max(map(len, secrets), default=0)
     tails = {"stdout_tail": bytearray(), "stderr_tail": bytearray()}
@@ -198,12 +220,17 @@ async def _push(trial, command, stdin, url, *, capture_cli_output: bool) -> tupl
 
 
 async def run_push(gateway: Gateway, key: TrialKey, template: list[str], timeout_sec: float,
-                   *, capture_cli_output: bool = False) -> dict:
+                   *, capture_cli_output: bool = False, hide_env: str | None = None,
+                   agent_env: dict[str, str] | None = None) -> dict:
     task = gateway.pack.task(key.task_code)
     command, stdin = push_args(template, task["prompt"], gateway.url)
+    if gateway.relay is None and any("{model_" in value for value in (agent_env or {}).values()):
+        raise ValueError("{model_*} 값은 모델 중계를 켰을 때만 쓸 수 있습니다.")
     async with gateway.open(key, timeout_sec=timeout_sec) as trial:
-        reason, diagnostics = await _push(trial, command, stdin, gateway.url, capture_cli_output=capture_cli_output)
-        return {**trial.result(termination_reason=reason), "cli_diagnostics": diagnostics}
+        reason, diagnostics = await _push(trial, command, stdin, gateway.url, capture_cli_output=capture_cli_output,
+                                          model_url=gateway.model_url if gateway.relay else None, hide_env=hide_env,
+                                          agent_env=agent_env)
+        return {**trial.result(termination_reason=reason, relay=gateway.relay), "cli_diagnostics": diagnostics}
 
 
 class _GatewayModel:
@@ -217,6 +244,8 @@ class _GatewayModel:
 
 async def run_baseline(gateway: Gateway, key: TrialKey, snapshot: dict, seed: int, model, prereg: dict) -> dict:
     """기준형 A의 루프를 로컬 읽기·제출 도구 구성으로 실행합니다."""
+    if any(tool["access"] == "write" for tool in gateway.pack.tools):
+        raise ValueError("기준형 비교는 조회 구성만 지원합니다.")
     timeout = snapshot["runtime"]["timeout_sec"]
     async with gateway.open(key, timeout_sec=timeout) as trial:
         async with httpx2.AsyncClient(headers={"Authorization": f"Bearer {trial.credential}"},
@@ -287,16 +316,21 @@ async def run_baseline(gateway: Gateway, key: TrialKey, snapshot: dict, seed: in
 
 
 async def _main(args):
-    pack = ReadOnlyPack(PACK)
+    pack = StdioPack(args.pack) if args.pack else ReadOnlyPack(PACK, writes=args.writes)
     codes = list(dict.fromkeys(args.task))
     for code in codes:
         push_args(args.command, pack.task(code)["prompt"], "http://127.0.0.1/mcp")
-    async with local_gateway(pack) as gateway:
+    relay = None
+    if args.model_upstream:
+        price = Price(*args.price_krw_per_1k) if args.price_krw_per_1k else None
+        relay = ModelRelay(args.model_upstream, os.environ[args.model_key_env], args.model, price=price)
+    async with local_gateway(pack, relay) as gateway:
         with args.out.open("a", encoding="utf-8") as out:
             for code in codes:
                 for rep in range(1, args.reps + 1):
                     row = await run_push(gateway, TrialKey(args.candidate, code, rep), args.command, args.timeout,
-                                         capture_cli_output=args.capture_cli_output)
+                                         capture_cli_output=args.capture_cli_output, hide_env=args.model_key_env,
+                                         agent_env=dict(item.split("=", 1) for item in args.agent_env))
                     out.write(json.dumps(row, ensure_ascii=False, allow_nan=False) + "\n")
                     out.flush()
 
@@ -306,18 +340,31 @@ def main(argv=None):
     parser.add_argument("--local-dev", action="store_true", required=True, help="로컬 소스 기반 dev 점검을 실행")
     parser.add_argument("--capture-cli-output", action="store_true", help="실패·미제출 시 stdout·stderr 끝부분을 JSONL에 기록")
     parser.add_argument("--candidate", required=True)
-    parser.add_argument("--task", action="append", required=True, help="읽기 전용 dev 코드. 여러 번 지정 가능")
+    parser.add_argument("--task", action="append", required=True, help="문항 code. 여러 번 지정 가능")
+    parser.add_argument("--pack", type=Path, help="고객 문항 파일. 없으면 우리 조회 문항 53개")
+    parser.add_argument("--writes", action="store_true", help="우리 dev 쓰기 문항도 엶. 쓰기는 가로채고 보내지 않음")
     parser.add_argument("--reps", type=int, default=1)
     parser.add_argument("--timeout", type=float, default=300)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--model-upstream", help="모델 호출을 중계할 업체 주소 (예: https://api.openai.com/v1)")
+    parser.add_argument("--model", help="중계가 허용할 모델 이름")
+    parser.add_argument("--model-key-env", help="실제 모델 키가 든 환경 변수 이름. 에이전트에는 전달하지 않음")
+    parser.add_argument("--price-krw-per-1k", type=Decimal, nargs=2, metavar=("IN", "OUT"))
+    parser.add_argument("--agent-env", action="append", default=[], metavar="이름=값", help="에이전트가 쓰는 환경 변수 이름에 연결 값을 넣음")
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args(argv)
     if args.command[:1] == ["--"]:
         args.command.pop(0)
+    if args.model_upstream and (not args.model or not os.environ.get(args.model_key_env or "")):
+        parser.error("--model-upstream 에는 --model 과 값이 있는 --model-key-env 가 필요합니다.")
+    if any(not item.partition("=")[0] or "=" not in item for item in args.agent_env):
+        parser.error("--agent-env 는 이름=값 모양이어야 합니다.")
     if args.reps < 1:
         parser.error("--reps는 양수여야 합니다.")
     try:
         asyncio.run(_main(args))
+    except ToolEnvironmentError as exc:
+        parser.exit(1, f"자료 서버를 시작하지 못했습니다: {exc.detail or exc.reason}\n")
     except ValueError as exc:
         parser.error(str(exc))
 

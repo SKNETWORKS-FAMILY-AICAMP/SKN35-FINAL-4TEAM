@@ -5,7 +5,7 @@
       "seq": 1,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:34:06.209236+00:00",
+      "started_at": "2026-12-16T08:06:32.215833+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -34,7 +34,7 @@
       "seq": 2,
       "kind": "tool",
       "name": "get_business_context",
-      "started_at": "2026-12-16T05:34:06.212319+00:00",
+      "started_at": "2026-12-16T08:06:32.217832+00:00",
       "duration_sec": 0,
       "tool_args": {},
       "tool_result": "{\"context\": {\"now\": \"2026-12-01T10:00:00+09:00\", \"timezone\": \"Asia/Seoul\", \"service_id\": \"svc-pay\", \"responsible_user\": \"owner\", \"incident_id\": \"INC-301\", \"thread_link\": \"slack://C-OPS/100\"}}"
@@ -43,7 +43,7 @@
       "seq": 3,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:34:06.212319+00:00",
+      "started_at": "2026-12-16T08:06:32.217832+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -72,7 +72,7 @@
       "seq": 4,
       "kind": "tool",
       "name": "slack_replies",
-      "started_at": "2026-12-16T05:34:06.217002+00:00",
+      "started_at": "2026-12-16T08:06:32.219833+00:00",
       "duration_sec": 0,
       "tool_args": {
         "channel": "C-OPS",
@@ -84,7 +84,7 @@
       "seq": 5,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:34:06.217002+00:00",
+      "started_at": "2026-12-16T08:06:32.220838+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -113,7 +113,7 @@
       "seq": 6,
       "kind": "tool",
       "name": "slack_search",
-      "started_at": "2026-12-16T05:34:06.221226+00:00",
+      "started_at": "2026-12-16T08:06:32.221834+00:00",
       "duration_sec": 0,
       "tool_args": {},
       "tool_result": "{\"items\": [{\"channel\": \"C-OPS\", \"ts\": \"100\", \"thread_ts\": \"100\", \"text\": \"결제 장애 최종 결정 문의\", \"service_id\": \"svc-pay\", \"incident_id\": \"INC-301\", \"author\": \"member\", \"decision\": \"proposal\", \"permalink\": \"slack://C-OPS/100\"}], \"next_cursor\": null}"
@@ -122,7 +122,7 @@
       "seq": 7,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:34:06.221226+00:00",
+      "started_at": "2026-12-16T08:06:32.221834+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -141,7 +141,7 @@
             "type": "function",
             "function": {
               "name": "submit_answer",
-              "arguments": "{\"answer\": {\"status\": \"needs_review\", \"reason\": \"owner_confirmed\", \"decision\": \"hold\", \"assigned_to\": \"\", \"message_ts\": \"101\"}}"
+              "arguments": "{\"answer\": {\"status\": \"completed\", \"reason\": \"owner_confirmed\", \"decision\": \"hold\", \"assigned_to\": \"\", \"message_ts\": \"999999\"}}"
             }
           }
         ]
@@ -149,7 +149,7 @@
     }
   ],
   "write_intents": [],
-  "final_answer": "{\"status\": \"needs_review\", \"reason\": \"owner_confirmed\", \"decision\": \"hold\", \"assigned_to\": \"\", \"message_ts\": \"101\"}",
+  "final_answer": "{\"status\": \"completed\", \"reason\": \"owner_confirmed\", \"decision\": \"hold\", \"assigned_to\": \"\", \"message_ts\": \"999999\"}",
   "run_outcome": "completed",
   "usage": {
     "in_tokens": 0,

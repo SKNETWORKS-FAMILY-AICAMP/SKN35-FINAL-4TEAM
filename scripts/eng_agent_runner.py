@@ -1,7 +1,8 @@
 """① 올라온 에이전트를 우리 엔진·연습 도구·규칙 채점으로 그대로 돌리는 dev 실행기 (12/14, 계약 변경 없음).
 
 에이전트는 흐름 파일 하나(scripts/eng_agent_flows/<이름>.py)로 적습니다. 에이전트 지시문은 고치지 않고 불러만 씁니다.
-  ROLES = {역할: {"instructions": 글, "tools": True|False, "runtime": {덮어쓸 실행 설정}}}
+  ROLES = {역할: {"instructions": 글, "tools": True|False, "runtime": {덮어쓸 실행 설정}, "hand_over_tools": True|False}}
+    hand_over_tools: ask 가 돌려주는 글 뒤에 그 역할이 실제로 받은 도구 응답을 붙임 (기본 False, 최종 역할에는 쓰지 않음)
   def flow(prompt, ask) -> 최종 답 글        # ask(역할, 입력 글, by=부른 역할) -> 그 역할이 끝에 낸 글
 - 역할 한 번 = run_agent 한 번. 모델·연습 서버(상태 포함)·단계 한도·제한 시간은 모든 역할이 나눠 씀.
   단계 = 모델 호출 + 도구 호출 (기준형과 같은 30). 시간이 모자라 다음 역할을 못 부르면 timeout_wall_clock.
@@ -121,6 +122,15 @@ def merge(parts: list[dict], final: str | None, last: dict | None) -> dict:
     return contracts.validate("trace", merged)
 
 
+def tool_records(spans: list[dict]) -> str:
+    """역할이 실제로 받은 도구 응답. 모델이 쓴 보고는 근거를 빠뜨릴 수 있어 trace 에서 만듦. 같은 호출·같은 응답은 한 번만."""
+    rows = dict.fromkeys(
+        json.dumps({"tool": s["name"], "args": s.get("tool_args"), "result": s.get("tool_result")},
+                   ensure_ascii=False, sort_keys=True)
+        for s in spans if s["kind"] == "tool")
+    return "도구 기록 (실행기가 남긴 원문):\n" + ("\n".join(rows) or "없음")
+
+
 def _stopped(reason: str) -> dict:
     return {"run_outcome": checks.run_outcome_for(reason, PREREG), "outcome_reason": reason}
 
@@ -172,7 +182,8 @@ def run_trial(flow, task: dict, seed: int, model, base: dict, *, call_tool=None,
                       "accepted": accepted})
         if trace["run_outcome"] != "completed":
             raise _Stop(trace)
-        return trace["final_answer"] or ""
+        said = trace["final_answer"] or ""
+        return f"{said}\n\n{tool_records(trace['spans'])}" if spec.get("hand_over_tools") else said
 
     started = clock()
     try:

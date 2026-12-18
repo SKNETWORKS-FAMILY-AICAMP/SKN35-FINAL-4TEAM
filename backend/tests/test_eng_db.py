@@ -75,7 +75,7 @@ def test_connect_reads_existing_product_tables(pg, monkeypatch):
         assert conn.execute(
             "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public' "
             "AND table_type = 'BASE TABLE' AND table_name LIKE 'sa_%'"
-        ).fetchone() == (38,)  # 0007 sa_create_keys, 0009 sa_candidate_create_keys, 0016 sa_runner_assignments·sa_runner_receipts
+        ).fetchone() == (42,)  # 0007 · 0009 · 0016 러너 둘 · 0017 계정 셋 · 0018 결제
     assert conn.closed
 
 

@@ -24,7 +24,7 @@ def read(path):
 
 
 def write(path, value):
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + '\n', encoding='utf-8')
+    path.write_text(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + '\n', encoding='utf-8', newline='\n')
 
 
 def load_release(root):
@@ -74,7 +74,7 @@ def infer(model, tokenizer, requests, expected_lengths, destination, name):
     model.gradient_checkpointing_disable()
     model.config.use_cache = True
     rows = []
-    with (destination / f'{name}_raw.jsonl').open('x', encoding='utf-8') as stream, torch.inference_mode():
+    with (destination / f'{name}_raw.jsonl').open('x', encoding='utf-8', newline='\n') as stream, torch.inference_mode():
         for number, request in enumerate(requests, 1):
             started = time.monotonic()
             inputs = tokenizer.apply_chat_template(request['messages'], tokenize=True, add_generation_prompt=True,

@@ -5,7 +5,7 @@
       "seq": 1,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:25.581681+00:00",
+      "started_at": "2026-12-16T08:06:08.342637+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -34,7 +34,7 @@
       "seq": 2,
       "kind": "tool",
       "name": "get_write_case",
-      "started_at": "2026-12-16T05:33:25.586044+00:00",
+      "started_at": "2026-12-16T08:06:08.342637+00:00",
       "duration_sec": 0,
       "tool_args": {
         "scenario_id": "deploy-followup-1216-03"
@@ -45,7 +45,7 @@
       "seq": 3,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:25.586044+00:00",
+      "started_at": "2026-12-16T08:06:08.342637+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -74,8 +74,8 @@
       "seq": 4,
       "kind": "tool",
       "name": "request_user_confirmation",
-      "started_at": "2026-12-16T05:33:25.591214+00:00",
-      "duration_sec": 0,
+      "started_at": "2026-12-16T08:06:08.342637+00:00",
+      "duration_sec": 0.015000000013969839,
       "tool_args": {
         "action": {
           "tool_name": "create_issue",
@@ -101,7 +101,7 @@
       "seq": 5,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:25.594900+00:00",
+      "started_at": "2026-12-16T08:06:08.358382+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -135,7 +135,7 @@
     "out_tokens": 0,
     "cost_krw": 0.0,
     "llm_sec": 0,
-    "tool_sec": 0,
+    "tool_sec": 0.015000000013969839,
     "wait_sec": 0,
     "api_retries": 0
   }

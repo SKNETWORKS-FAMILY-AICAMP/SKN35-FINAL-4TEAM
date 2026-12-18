@@ -13,6 +13,7 @@ classify(conn, item) -> Verdict
 from __future__ import annotations
 
 import json
+import re
 from collections import Counter
 from collections.abc import Callable
 from contextlib import contextmanager
@@ -32,6 +33,9 @@ from slotagent.grading.eng_rules import RulePolicyRequired, TraceError, check
 
 class JudgeNotConnected(NotImplementedError):
     """② 판정 함수가 아직 없습니다. 규칙 결과까지만 저장했습니다."""
+
+
+TAG = re.compile(r"[a-z][a-z0-9_]*")   # 실패 태그·측정 불가 지표 이름. api.schema.json trial_explain_grade 와 같은 규칙
 
 
 @dataclass(frozen=True)
@@ -364,6 +368,8 @@ def check_verdict(item: GradeItem, verdict: Verdict) -> bool:
     for value in (verdict.fail_tags, verdict.unmeasurable):
         if not isinstance(value, (list, tuple)) or not all(isinstance(v, str) for v in value):
             raise TypeError("태그·측정 불가 지표는 문자열 목록이어야 합니다.")
+        if not all(TAG.fullmatch(v) for v in value):
+            raise ValueError("태그·측정 불가 지표는 영문 소문자로 시작하는 이름(소문자·숫자·_)이어야 합니다.")
     success = verdict.result_class == "correct"
     if success and item.run_outcome != "completed":
         raise ValueError("끝까지 실행하지 못한 풀이는 성공일 수 없습니다.")

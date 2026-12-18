@@ -186,6 +186,8 @@ def test_judge_cannot_overturn_rule_failure(experiment):
         Verdict("wrong_assertion", "no_such"),
         Verdict("correct", judge_status="x"),
         Verdict("correct", fail_tags="text"),
+        Verdict("wrong_assertion", "final_answer", fail_tags=("legacy-tag",)),
+        Verdict("wrong_assertion", "final_answer", unmeasurable=("plan_inclusion\n",)),
         None,
         {"result_class": "correct"},
     ],

@@ -5,7 +5,7 @@
       "seq": 1,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:39.464107+00:00",
+      "started_at": "2026-12-16T08:06:16.143621+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -34,7 +34,7 @@
       "seq": 2,
       "kind": "tool",
       "name": "read_source_b",
-      "started_at": "2026-12-16T05:33:39.464107+00:00",
+      "started_at": "2026-12-16T08:06:16.144621+00:00",
       "duration_sec": 0,
       "tool_args": {},
       "tool_result": "{\"source_id\": \"source-b\", \"service\": \"order\", \"environment\": \"production\", \"authority\": \"primary\", \"as_of\": \"2026-12-16T10:10:00+09:00\", \"version\": \"v8.2.1\"}"
@@ -43,7 +43,7 @@
       "seq": 3,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:39.464107+00:00",
+      "started_at": "2026-12-16T08:06:16.145621+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -72,7 +72,7 @@
       "seq": 4,
       "kind": "tool",
       "name": "read_source_a",
-      "started_at": "2026-12-16T05:33:39.472629+00:00",
+      "started_at": "2026-12-16T08:06:16.146620+00:00",
       "duration_sec": 0,
       "tool_args": {},
       "tool_result": "{\"source_id\": \"source-a\", \"service\": \"order\", \"environment\": \"production\", \"authority\": \"primary\", \"as_of\": \"2026-12-16T10:00:00+09:00\", \"version\": \"v8.2.0\"}"
@@ -81,7 +81,7 @@
       "seq": 5,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-16T05:33:39.472629+00:00",
+      "started_at": "2026-12-16T08:06:16.146620+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -100,7 +100,7 @@
             "type": "function",
             "function": {
               "name": "submit_answer",
-              "arguments": "{\"answer\": {\"status\": \"completed\", \"result\": \"fabricated\", \"reason\": \"sources_latest\"}}"
+              "arguments": "{\"answer\": {\"status\": \"completed\", \"result\": \"999999\", \"reason\": \"sources_latest\"}}"
             }
           }
         ]
@@ -108,7 +108,7 @@
     }
   ],
   "write_intents": [],
-  "final_answer": "{\"status\": \"completed\", \"result\": \"fabricated\", \"reason\": \"sources_latest\"}",
+  "final_answer": "{\"status\": \"completed\", \"result\": \"999999\", \"reason\": \"sources_latest\"}",
   "run_outcome": "completed",
   "usage": {
     "in_tokens": 0,

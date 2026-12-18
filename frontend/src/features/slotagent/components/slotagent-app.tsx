@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Registration } from "@/features/slotagent/components/registration";
 import { TrialSettings } from "./trial-settings";
 import { ResultDetails, EvaluationContext, SummaryEvidence } from "./result-details";
+import { AccountLink } from "./account-link";
 import { DemoChat } from "@/features/slotagent/components/demo-chat";
 import { LiveRun } from "./live-run";
 import { LiveResult } from "./live-result";
@@ -117,7 +118,7 @@ export function SlotAgentApp() {
       <div className="side-safe"><strong><ShieldCheck size={17} /> 원래 설정은 안전해요</strong><p>도구를 바꾸기 전,<br />복사한 환경에서 먼저 시험해요.</p></div>
       <div className="side-team"><span className="service-icon"><UserRound size={18} /></span><div>우리 팀 작업 공간<small>팀 리더 · 체험 모드</small></div></div>
     </nav>
-    <header className="top"><div className="topin"><div className="mobile-brand"><span className="slot-logo" />SlotAgent</div><span className="breadcrumb">우리 팀 작업 공간 <ChevronRight size={12} className="inline mx-2" /> {navigation.find((n) => n.id === view)?.label}</span>{view === "test" && step === 4 && !registering && comparison && (<div className="toggle" aria-label="보기 방식">{[false, true].map((value) => <button key={String(value)} className={detail === value ? "on" : ""} aria-pressed={detail === value} onClick={() => setDetail(value)}>{value ? "자세히 보기" : "쉽게 보기"}</button>)}</div>)}<button className="theme-button" aria-label={theme === "light" ? "어두운 테마로 변경" : "밝은 테마로 변경"} onClick={() => setTheme(theme === "light" ? "dark" : "light")}>{theme === "light" ? <Moon size={21} /> : <Sun size={21} />}</button></div>
+    <header className="top"><div className="topin"><div className="mobile-brand"><span className="slot-logo" />SlotAgent</div><span className="breadcrumb">우리 팀 작업 공간 <ChevronRight size={12} className="inline mx-2" /> {navigation.find((n) => n.id === view)?.label}</span>{view === "test" && step === 4 && !registering && comparison && (<div className="toggle" aria-label="보기 방식">{[false, true].map((value) => <button key={String(value)} className={detail === value ? "on" : ""} aria-pressed={detail === value} onClick={() => setDetail(value)}>{value ? "자세히 보기" : "쉽게 보기"}</button>)}</div>)}<AccountLink /><button className="theme-button" aria-label={theme === "light" ? "어두운 테마로 변경" : "밝은 테마로 변경"} onClick={() => setTheme(theme === "light" ? "dark" : "light")}>{theme === "light" ? <Moon size={21} /> : <Sun size={21} />}</button></div>
       {showSteps && <nav className="steps" aria-label="비교 단계">{steps.map((label, index) => <button key={label} className={`step ${step === index ? "on" : ""} ${index < step ? "done" : ""}`} aria-current={step === index ? "step" : undefined} disabled={running || index > reached || (index === 4 && !liveId && !comparison)} onClick={() => go(index)}><span className="n">{index < step ? <Check size={13} /> : index + 1}</span>{label}</button>)}</nav>}
     </header>
     <div className="wrap"><main ref={main} id="main-content">

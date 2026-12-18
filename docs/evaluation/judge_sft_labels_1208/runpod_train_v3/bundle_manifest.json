@@ -3602,7 +3602,7 @@
       }
     ]
   },
-  "source_manifest_sha256": "ea196046f0426f67dc3d64da4365e38f9e15bfecac8e46e608f55a0300195481",
+  "source_manifest_sha256": "a6b36d05608360cd05eb1432a159df045f4eaed97afae06d3350796a2caa55a4",
   "independent_held": false,
   "split_policy": "Whole scenario groups; all counterfactuals stay together. Task families shared: not template-held.",
   "files_sha256": {
@@ -3610,13 +3610,13 @@
     "run_judge_lora_train.py": "b7c4b61894a18a6157b2659bf6e636b13e1af006b5b256593e1f1e5c388404e7",
     "run_judge_lora_smoke.py": "add6a5f7d92c2339a47d663a12fa18a4814a9a99b0b05bec5365bc0ab13cf7f4",
     "training_chat_template.jinja": "48e17aa3caf5bf20075b6e7366864ee943e00b6f0752aadfe8b670c2ab0291a5",
-    "requirements.txt": "1de2f6ed95ccb02be057e21e69b5ae0dfe799c7d8e134778d8992ce19f883550",
-    "train.jsonl": "273eb9f2ad3d7c5484181f480fc9f359619cbec817f62f19ec586af2c3cfc9cc",
-    "validation.jsonl": "2d42bfc1aab12e6641b33261dd2ae94c7569b6a3a40d60c3e775cc40525069c9",
-    "test.jsonl": "c631d4e36306bc384996f73b9eb0a257b27f724fbbab45a9b8ecfcd89bf5a508",
-    "example_index.json": "2f244d359fb1f9e55d027f0a1c844e7cec5d6c4dadc42653b52923649b64f37e",
-    "label_audit.json": "169d74b0edaeeee5d9b3f89eb2654b1c777e3c8b516ac38711a37e9c9ae42eba",
-    "scenarios.json": "600526c3297d395d25856e8e714f7a3a29a25955cd81104b3961e350d5a8d019",
-    "RUN.txt": "db5d3a9ef356ca1a4cd0c679f1fc4e44664df60670ecfa728e2e43fa27a847a2"
+    "requirements.txt": "f12e9f7c50f0560cf12fa8148d657de982f2a021b03af5d4f6731333fe7bd502",
+    "train.jsonl": "98bf55a31154a7532eb3e12640620257ad01a37e29d65c0d3d06bb02688bf0e0",
+    "validation.jsonl": "46a75c9b16d86c0eb0cd283c555f3f87f294e535f84ffec3011d488d631f94f1",
+    "test.jsonl": "70f6ff77dfb04805f009c11e860abd385330e328827ac308a349ac352d5584da",
+    "example_index.json": "e78567a51b8efa62e292be5ea5f31e0dd2c37d0eb47a5615ad0cb240ab18f569",
+    "label_audit.json": "5a609cb12d5250ad04c191900863188759ab237e961cd94c135c49277324dab3",
+    "scenarios.json": "e9f1d7af6cb5270ee6a624296fdbe2a85da8d6fb59f4e171260121d89d3ba21e",
+    "RUN.txt": "efc08a05903fef107f0bb4080b9a552a97a7ac0a545973676eb6350ebf7dc968"
   }
 }

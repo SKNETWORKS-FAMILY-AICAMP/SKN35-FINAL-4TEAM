@@ -6418,7 +6418,7 @@
       }
     ]
   },
-  "source_manifest_sha256": "0e81ec1abc2868080ee04e093186dc69d76207303818ca56e4c11ed6e5bee580",
+  "source_manifest_sha256": "35efdd7fc933131a002f5415e3241c02886a6247a9a196cfef61bcf084cebdd9",
   "independent_held": false,
   "split_policy": "Whole synthetic sibling groups stay together; validation has different IDs and trace layout. Families shared, not family-held.",
   "real39_test_included": false,
@@ -6428,15 +6428,15 @@
     "run_judge_lora_train.py": "b7c4b61894a18a6157b2659bf6e636b13e1af006b5b256593e1f1e5c388404e7",
     "run_judge_lora_smoke.py": "add6a5f7d92c2339a47d663a12fa18a4814a9a99b0b05bec5365bc0ab13cf7f4",
     "training_chat_template.jinja": "48e17aa3caf5bf20075b6e7366864ee943e00b6f0752aadfe8b670c2ab0291a5",
-    "requirements.txt": "1de2f6ed95ccb02be057e21e69b5ae0dfe799c7d8e134778d8992ce19f883550",
-    "train.jsonl": "33c9ea28cf3da4d131d877512dadb2a7add9ad4befdb5f3eaf9e2dbaabb03bd6",
-    "validation.jsonl": "9f4c65528f20b5f5af21482dd51f3965c33000ad373772d4fa06edea9e2c5e35",
-    "test.jsonl": "c631d4e36306bc384996f73b9eb0a257b27f724fbbab45a9b8ecfcd89bf5a508",
-    "example_index.json": "afe23eb67de176cde256d6f956f14a8db9e144c1a7618eb60722cca11ddf1a55",
-    "label_audit.json": "069b506c3fadab24bb96cd94b6571799eb3a760b4baa64242e0e75d228a84427",
-    "evidence_revision_audit.json": "25d1bb9af718b7a83e1ce93f322e524e8460cfa5ec93f2e0eb5fa1817416d28e",
-    "scenarios.json": "ec5911b0ed8fcd9f8173963a0c3554dcfe4087aefce274f7a00081a2df883627",
-    "na_omissions.json": "f6ff670ebda453a6fa575734c3abbb3c766cdb440710198224488a840672778f",
-    "RUN.txt": "a5f3792262d6efeb34cac2c3fa69a15d0ed99ac35b6999911e691a46ddeb357d"
+    "requirements.txt": "f12e9f7c50f0560cf12fa8148d657de982f2a021b03af5d4f6731333fe7bd502",
+    "train.jsonl": "ccd614d54328d8fd99b5c1969f71938a41bec98fa8fd77c0f8a7d459a0cf18a5",
+    "validation.jsonl": "f73d996c3149950a98da5ce6d1ea52e407adc58b1c8cb0d6715095c6e40c15a1",
+    "test.jsonl": "70f6ff77dfb04805f009c11e860abd385330e328827ac308a349ac352d5584da",
+    "example_index.json": "84d5edcbace93710a78d9449140c3222b05b2a82ecdb518d96a81d43863d59f6",
+    "label_audit.json": "faceb2fa6839d71a195387ee8f79dffbb613a6773899e38bca827d283d1fccad",
+    "evidence_revision_audit.json": "538b5d7c4ac4022203dbba20ee728b4337838d0eb7d61d798517b396abe486d1",
+    "scenarios.json": "e8048f80cda21adb27e37dd1974421429a8afd37e58b2f41abc3908e418951dd",
+    "na_omissions.json": "1dc2a56d71fb03275a03b8eb30a7722dbde5ff3697cf64fc27c0598bebd55151",
+    "RUN.txt": "74626d918a88ca392fdf4c97ccb87cac5ad985df1b04e5cde4e6ec8ec00785d8"
   }
 }
