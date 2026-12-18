@@ -1,5 +1,14 @@
 # 작업 인계 기록
 
+## 2026-12-18 · Claude(2번) · taemin (② 주소 서버 판정 회신 반영, 0원, 커밋 안 함)
+- ② 회신(질문지 `D:\final_test\to_role2\http_mcp_grading_1218.md`)을 반영. 계약 변경 없음. ② 에게 알릴 글 `D:\final_test\to_role2\http_mcp_grading_applied_1218.md`(미전달).
+  - 게이트웨이 `engine/eng_gateway.py`, `customer_http`(고객 문항 파일 + 주소 서버): info·exact_writes 는 판정 안 함(`undecided`=`data_not_frozen`). 관문 중 보류가 있으면 `failure_reason="data_not_frozen"`(행동 조건이 떨어져도 보류, ② 글대로). link·행동 조건 값은 계산해 `conditions` 에 남김. customer_stdio 는 그대로.
+  - 결과에 `submission_count`. 본 판정은 첫 **유효** 제출 그대로(사용자 결정: 내부 루프 `loop.py` 204행도 틀린 제출에 다시 낼 기회를 주므로 맞춤, ②에게 알림).
+  - 중계로 본 시행에서 우리 밖 도구를 호출하면 `failure_reason="outside_tool_used"`(다른 실패 위에 덮음), `outside_gateway_tools` = called/offered/none(전에는 늘 unknown).
+  - 사용자 결정: 워커·러너 `eng_serve.load_stdio` 가 url 서버 설정을 거절(우리 팩이 고객 주소 서버로 가는 경로 막음). 12/17 `test_eng_http_mcp_run` 완주 시험 3건은 거절 시험 2건으로 바꿈. 주소 서버는 `--pack` 에서만.
+- 시험: 게이트웨이·serve·러너 관련 10개 파일 통과, Ruff 0. 전체 시험 안 돌림.
+- 남은 것: 관문이 모두 info·exact_writes 인 고객 문항은 주소 서버에서 늘 보류(불러올 때 경고 없음). 등록 API 는 여전히 `transport: http` 를 받음(실행 때 거절).
+
 ## 2026-12-18 · Claude(2번) · taemin (자동 종료 Codex 검증 반영, 0원, push 안 함)
 - 검증 `D:\final_test\codex\auto_close_1218\REPORT.md`(대상 `5485a94c`). P2 두 건 고침: (1) `run_once` 가 임대할 작업이 없어도 소진 풀이를 닫았으면 True 를 돌려 `--drain` 이 한도(100) 넘는 소진 풀이를 남기고 끝나지 않음. (2) `close_exhausted` 가 한 풀이의 DB 오류(잠금 대기 초과 등)는 경고만 남기고 다음 풀이로 넘어감, 연결이 끊긴 경우만 올림.
 - 시험 `test_eng_resume` 에 2건(한도 1로 drain, 잠긴 풀이 건너뜀). 고친 코드를 빼면 둘 다 실패하는 것 확인. 엔진 관련 11개 파일 329 통과.

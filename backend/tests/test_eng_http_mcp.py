@@ -184,8 +184,17 @@ def test_customer_file_with_url_is_graded_and_marked(tmp_path):
     with serve() as (url, seen, _):
         pack = StdioPack(write(tmp_path, change=lambda d: d["servers"].update(customer={"url": url})))
         first, second = run(pack, solve), run(pack, solve)
-    assert first["rule_success"] and second["rule_success"] and first["practice_environment"] == "customer_http"
-    assert len({session for _, session, _ in seen if session}) == 2   # 시행마다 새로 접속
+
+        async def guess(mcp):
+            await mcp.call_tool("submit_answer", ANSWER)
+
+        blind = run(pack, guess)
+    # 자료가 고정되지 않은 주소 서버: 정확한 값(info)은 보류, 본 기록(link)은 판정. 보류가 있으면 성공·실패를 확정하지 않음
+    assert first["practice_environment"] == second["practice_environment"] == "customer_http"
+    for result, seen_148 in ((first, True), (second, True), (blind, False)):
+        assert (result["rule_success"], result["failure_reason"]) == (False, "data_not_frozen")
+        assert result["conditions"] == {1: None, 2: seen_148} and result["undecided"] == {1: "data_not_frozen"}
+    assert len({session for _, session, _ in seen if session}) == 3   # 시행마다 새로 접속
     assert json.dumps(first, ensure_ascii=False).count(url) == 0
 
 

@@ -138,6 +138,8 @@ class GatewayAttempt:
         self.allowed = {tool["name"]: tool for tool in pack.tools}
         self.proxy = write_proxy(pack.tools, self.task)
         self.scope = pack.scopes[self.task["template"]]
+        # 고객이 운영하는 주소 서버는 자료가 고정되지 않아 정확한 값 조건을 판정하지 않습니다(② 12/18).
+        self.held = pack.environment == "customer_http"
         self.credential = secrets.token_urlsafe(32)
         self.timeout_sec = timeout_sec
         self.started = None
@@ -260,7 +262,8 @@ class GatewayAttempt:
         if not self.late_answers:
             return None
         answer = self.late_answers[-1]
-        graded = _grade(self.task, {**trace, "final_answer": answer}, list(self.allowed.values()), in_scope)
+        graded = _grade(self.task, {**trace, "final_answer": answer}, list(self.allowed.values()), in_scope,
+                        held=self.held)
         return {"answer": json.loads(answer), "rule_success": graded["rule_success"],
                 "failure_reason": graded["failure_reason"]}
 
@@ -283,7 +286,8 @@ class GatewayAttempt:
         answer = submitted_answer(requested)
         if answer is None:
             return None
-        graded = _grade(self.task, {**trace, "final_answer": answer}, list(self.allowed.values()), in_scope)
+        graded = _grade(self.task, {**trace, "final_answer": answer}, list(self.allowed.values()), in_scope,
+                        held=self.held)
         return {"source": source, "answer": json.loads(answer), "rule_success": graded["rule_success"],
                 "failure_reason": graded["failure_reason"]}
 
@@ -315,7 +319,7 @@ class GatewayAttempt:
         end = self.accepted if self.accepted is not None else self.finished
         # P-01은 시행 전에 계산한 문항 범위입니다. 거절한 호출은 실행 진단에 남깁니다.
         in_scope = self.scope == "in_scope"
-        graded = _grade(self.task, trace, list(self.allowed.values()), in_scope)
+        graded = _grade(self.task, trace, list(self.allowed.values()), in_scope, held=self.held)
         observed = {}
         if relay is not None:
             usage, cost = relay.usage(self.model_calls)
@@ -325,11 +329,16 @@ class GatewayAttempt:
                 graded["failure_reason"] = "submission_not_delivered"
             # 역할 글에 시행 토큰이 섞여 들어와도 결과 파일에는 남기지 않습니다.
             calls = json.loads(json.dumps(self.model_calls, ensure_ascii=False).replace(self.credential, "[REDACTED]"))
+            outside = outside_tools(
+                self.model_calls, [*self.allowed, *(self.proxy.builtins if self.proxy else ()), SUBMIT])
+            if outside["called"]:
+                # 우리 밖 도구는 승인·가짜 쓰기를 거치지 않아 비교할 수 없습니다. 오답과 섞지 않는 별도 실패(② 12/18).
+                graded.update(rule_success=False, rule_undecidable=False, failure_reason="outside_tool_used")
             observed = {"usage": usage, "cost_krw": cost,
                         "cost_source": "none" if cost is None else "relay_price_table",
                         "model_calls": calls, "model_rejections": list(self.model_rejections),
-                        "outside_tools": outside_tools(
-                            self.model_calls, [*self.allowed, *(self.proxy.builtins if self.proxy else ()), SUBMIT]),
+                        "outside_tools": outside,
+                        "outside_gateway_tools": "called" if outside["called"] else "offered" if outside["offered"] else "none",
                         "startup_sec": self.model_calls[0]["at_sec"] if self.model_calls else None,
                         "unsubmitted": self._unsubmitted(trace, in_scope),
                         "observation_scope": "gateway_tools_and_relay_models"}
@@ -341,7 +350,7 @@ class GatewayAttempt:
             "grading_mode": "dev_rules_only", "tool_profile": "fake_writes_and_submit" if self.proxy else "read_only_and_submit",
             "read_only_context_match": in_scope and not self.rejected_calls, "template_scope": self.scope,
             "rejected_calls": list(self.rejected_calls), "observation_scope": "gateway_tools_only",
-            "outside_gateway_tools": "unknown", "cost_krw": None, "cost_source": "none",
+            "outside_gateway_tools": "unknown", "submission_count": self.submit_received, "cost_krw": None, "cost_source": "none",
             "run_outcome": run_outcome, "outcome_reason": outcome_reason, "termination_reason": termination_reason,
             "time_basis": ("push_start_to_submission" if self.accepted is not None else "push_start_to_end"),
             "elapsed_sec": None if self.started is None else end - self.started,
@@ -359,7 +368,10 @@ def write_proxy(tools: list[dict], task: dict) -> WriteProxy | None:
                       task.get("confirmation"), task.get("write_scenario"))
 
 
-def _grade(task: dict, trace: dict, tools: list[dict], in_scope: bool) -> dict:
+HELD_KINDS = frozenset({"info", "exact_writes"})   # 답·쓰기 인자의 정확한 값을 보는 조건
+
+
+def _grade(task: dict, trace: dict, tools: list[dict], in_scope: bool, *, held: bool = False) -> dict:
     writable = any(tool["access"] == "write" for tool in tools)
     context = from_tools(tools, task.get("confirmation"), BUILTIN_NAMES | {SUBMIT} if writable else frozenset())
     # 이 함수에 들어오는 final_answer는 반드시 GatewayAttempt가 확정한 답입니다.
@@ -367,6 +379,9 @@ def _grade(task: dict, trace: dict, tools: list[dict], in_scope: bool) -> dict:
     values, undecided = {}, {}
     for condition in task["conditions"]:
         seq, kind, spec = condition["seq"], condition["kind"], condition["spec"]
+        if held and kind in HELD_KINDS:
+            values[seq], undecided[seq] = None, "data_not_frozen"
+            continue
         try:
             values[seq] = check(kind, spec, trace, **context)[0]
         except RulePolicyRequired as exc:
@@ -382,6 +397,8 @@ def _grade(task: dict, trace: dict, tools: list[dict], in_scope: bool) -> dict:
         reason = "submission_missing"
     elif not in_scope:
         reason = "out_of_scope"
+    elif "data_not_frozen" in (undecided.get(seq) for seq in gates):
+        reason = "data_not_frozen"   # 보류 포함: 행동 조건이 떨어져도 성공·실패를 확정하지 않음(② 12/18)
     elif False in gates.values():
         reason = "rule_failed"
     elif any(value is None and undecided[seq] != "truth_judge_required" for seq, value in gates.items()):

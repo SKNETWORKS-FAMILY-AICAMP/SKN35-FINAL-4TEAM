@@ -50,7 +50,12 @@ def load_stdio(path: str | Path):
         raise ValueError("servers 칸이 있는 JSON 객체가 필요합니다.")
     timeouts = {k: spec[k] for k in ("timeout_sec", "startup_timeout_sec") if k in spec}
     if spec.get("kind") == "local":
-        return LocalStdioConfig(spec["servers"], **timeouts)
+        config = LocalStdioConfig(spec["servers"], **timeouts)
+        if config.headers:
+            # 워커·러너는 우리 평가팩만 돌립니다. 정답이 연습 자료에 묶여 있어 고객 주소 서버로 보내지 않습니다(② 12/18).
+            # 주소 서버는 외부 평가의 고객 문항 파일(--pack)에서만 씁니다.
+            raise ValueError("워커·러너 설정에는 주소(url) 서버를 쓸 수 없습니다. 고객 문항 파일(--pack)로 평가하세요.")
+        return config
     if spec.get("kind") == "docker":
         servers = {
             name: DockerServer(**{**s, "mounts": tuple(ReadOnlyMount(**m) for m in s.get("mounts", ()))})
