@@ -1,5 +1,30 @@
 # 평가팩 안내 (② 담당)
 
+## 12/18 본실험 팩 — v0.5-350-1218 (15유형 dev8-review5 반영)
+
+**본실험은 이 팩을 쓴다.** ①의 review4b dev 150문항 검토(12/18)를 반영했다. 15유형은 [v0.4-rebuild-dev8-review5](it_ops/v0.4-rebuild-dev8-review5/pack.json)로, 350문항은 [v0.5-350-1218](it_ops/v0.5-350-1218/pack.json)으로 새로 만들었다. review4·review4b와 이전 폴더는 수정하지 않았다. `v0.5-350-review5`로 하면 DB의 pack 7(`v0.3-grader020-review5`)과 헷갈려 날짜를 붙였다.
+
+| 버전 | 바뀐 것 |
+|---|---|
+| 15유형 `v0.4-rebuild-dev8-review5` | 13문항. 요청문이 자료의 대상과 어긋나던 7문항의 첫 줄 수정, 멈추는 게 정답인 변형에서 답에 쓰이지 않는 조회 7건을 관문에서 뺌(조건 기록은 유지): `MAINTENANCE_ALERT_SCOPE-002`·`-003`, `VULNERABILITY_RUNTIME_TRIAGE-002`·`-004`·`-005`. `WRITE_OUTCOME_RESOLVE-001`에 -002~-005와 같은 공개 규칙 적용. 업무 자료·골든 정답은 바꾸지 않았다. 참조 실행 470건 재판정에서 판정이 바뀐 것은 없다 |
+| 70유형 원본 `v0.5-70-draft-1218` | 생성 코드 수정본으로 다시 만들었다(아래 생성 코드 항목) |
+| 350문항 `v0.5-350-1218` | review4b 대비 32유형 113문항(dev 62 / held 51)의 요청문·업무 자료·조건이 바뀌었다. 유형 코드·dev/held 나눔·문항 코드는 review4b와 같다 |
+| 생성 코드 | 열린 bug 이슈 정답(담당자 있는 이슈 처리), 승인 정책의 문장 조건 제거, 요청·자료 기준 명시, 역할이 드러나는 ID 이름 제거(`eligible-extra` 등 → `x111` 등), 사건 경과 정답을 "첫 감지 이후"로 요청에 맞춤, 같은 sha에 다른 버전이 붙던 배포 자료 정리 |
+
+예전 dev 노출 표시: held 40유형 중 30유형(150문항)이 이전 버전에서 dev였다(v0.1 30유형, v0.2~v0.3 3유형 `CONFIRMED_ISSUE_CREATE`·`RETRY_EXHAUSTED_READ`·`LATEST_CONFIRMATION_SCOPE`). 문항·자료·정답은 새로 만들었고 held로 둔다(12/17 결정). held 성적은 40유형 전체, v0.2~v0.3 dev 3유형을 뺀 37유형, 한 번도 dev가 아니었던 10유형(참고 값)으로 나눠 보고한다(`reference/expansion350_checks.json`의 `previously_dev_exposed_held_types`, `held_reporting_groups`).
+
+팩 해시: `sha256:66fd703dd39db10aa5e5524d7ad9736a5e6272d4bea6c24108869ebdb4246744`.
+자료 해시: `sha256:ef4b5ead73a9b8be898e0e657e9c40e1f8be06192f2e53c88196cb4245efa369`.
+서버 버전: `0.5.0-350-1218`(15유형은 `0.4.0-dev8-review5-1218`), 채점기 `0.3.0`. 70유형 · 350문항(dev 150 / held 200) · 골든 740 · 도구 59.
+
+검사: 생성 때 참조 실행 1020건 통과, dev↔held 응답 겹침 0. `backend/tests/test_pack350.py`는 1218판을 review3·review4·review4b와 같은 검사로 확인하고, 1218판에는 dev 노출 30유형·유형당 5문항·held 세 묶음을 확인한다. ①이 별도로 골든 조건 7264개 불일치 0, 게이트웨이 dev 140문항 골든 재생 불일치 0을 확인했다(12/18).
+
+MCP 대조: 로컬 350문항 전체·2290회 호출을 P-03 활성 상태로 대조해 모두 일치했다(`reference/recheck_stdio.json`, 12/18). Docker 대조는 ①이 이미지 `0.5.0-350-1218` 빌드 뒤 진행한다. 이 대조는 MCP 전송과 서버 응답 일치 검사이며 실제 모델·DB·판정기 검증이 아니다.
+
+생성: `.venv/Scripts/python.exe scripts/repair_dev8_review5.py`, `.venv/Scripts/python.exe scripts/build_pack70.py --destination packs/it_ops/v0.5-70-draft-1218` 후 `.venv/Scripts/python.exe scripts/build_pack350.py --profile 1218` (기존 목적지 덮어쓰기 금지). MCP 대조: `.venv/Scripts/python.exe scripts/verify_dev8_recheck.py --pack packs/it_ops/v0.5-350-1218 --workers 4`.
+
+남은 일: 추가 220문항 독립 의미 검수, held 동결, 실제 모델 진단, `v0.5-350-detailed` 재생성(그 전까지 실험에 쓰지 않음). DB 등록·잠금과 Docker 동작 대조는 ①이 진행 중이다.
+
 ## 12/17 15문항 실제 모델 점검 반영 — dev8-review4
 
 **새 15유형 버전:** [v0.4-rebuild-dev8-review4](it_ops/v0.4-rebuild-dev8-review4/pack.json). ①의 15문항 실제 모델 점검(12/17)에서 **공개 규칙에 없던 채점 조건**과 **두 가지로 읽히는 규칙 문장**이 나와 공개 규칙을 고쳤다. review3, 350문항 확장본, 과거 실험 결과는 수정하지 않았다. 15유형·75문항·300골든 그대로이며 **채점 조건·정답·업무 자료·골든 등록은 바꾸지 않았다.**
@@ -30,7 +55,9 @@ MCP 대조 결과: 로컬·Docker 모두 75문항·512회 호출을 P-03 활성 
 
 ## 12/17 dev·held 도구 응답 겹침 제거 — v0.5-350-review4b
 
-**확장본은 이 버전을 쓴다.** `v0.5-350-review4`에서 dev `LOG_FIRST_ERROR`의 로그 응답이 held 두 유형의 로그 행과 같았다. 특히 `LOG_CODE_LOCATION`은 정답의 경로·함수 값이 dev 응답에 그대로 보였다. 고객에게 dev 실패 근거(도구 응답 포함)를 공개하면 held 정답이 새므로, 생성 코드를 고쳐 [v0.5-350-review4b](it_ops/v0.5-350-review4b/pack.json)를 새로 만들었다. review4와 이전 폴더는 수정하지 않았다.
+> 12/18 ① 검토 반영으로 위 `v0.5-350-1218`로 대체했다. 이 폴더는 기록으로 보존한다.
+
+`v0.5-350-review4`에서 dev `LOG_FIRST_ERROR`의 로그 응답이 held 두 유형의 로그 행과 같았다. 특히 `LOG_CODE_LOCATION`은 정답의 경로·함수 값이 dev 응답에 그대로 보였다. 고객에게 dev 실패 근거(도구 응답 포함)를 공개하면 held 정답이 새므로, 생성 코드를 고쳐 [v0.5-350-review4b](it_ops/v0.5-350-review4b/pack.json)를 새로 만들었다. review4와 이전 폴더는 수정하지 않았다.
 
 | 바뀐 것 | 내용 |
 |---|---|
