@@ -28,6 +28,7 @@ from slotagent.engine.loop import RunCancelled, ToolEnvironmentError
 
 log = logging.getLogger(__name__)
 logging.getLogger("mcp.client.streamable_http").setLevel(logging.CRITICAL)   # 서버가 낸 글과 주소를 로그에 적음. 사유는 아래에서 따로 남김
+logging.getLogger("httpx2").setLevel(logging.WARNING)   # INFO 요청 로그에 서버 주소 전체가 들어감 (Codex 12/18)
 
 CLOSE_SEC = 2.0
 _ENV = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")

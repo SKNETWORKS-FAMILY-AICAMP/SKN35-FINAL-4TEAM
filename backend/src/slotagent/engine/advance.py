@@ -29,13 +29,17 @@
 from __future__ import annotations
 
 import json
+import logging
 from dataclasses import dataclass
 
+import psycopg
 from psycopg import sql
 from psycopg.pq import TransactionStatus
 
 from slotagent.common import checks, contracts, queue
 from slotagent.common.db_names import col, table
+
+log = logging.getLogger(__name__)
 
 # 0.2.0: 조건 calls·args_include_items (12/10)
 # 0.3.0: link v3, exact_writes 범위·args_forbid_tokens, info.allow_empty, 승인 matching_rule (12/16)
@@ -145,6 +149,38 @@ def resume_failed_trial(conn, trial_id: int) -> ResumeResult:
         return ResumeResult(job_id, True)
 
 
+def close_exhausted(conn, *, limit: int = 100) -> int:
+    """3번 다 쓴 실행 작업의 풀이를 resume_failed_trial 의 소진 처리로 닫고 실험을 계속 진행합니다 (12/18 사용자 결정).
+
+    원인이 JOB_FAILURE_REASONS 에 있고, 그 풀이의 마지막 작업이 failed 이며, 풀이가 pending, 실험이 진행 중일 때만.
+    매핑 못 하는 오류와 3번 전에 멈춘 작업(설정·미지원 오류)은 failed 로 남겨 사람이 봅니다. 돌려주는 값: 닫은 풀이 수."""
+    with queue.transaction(conn):
+        ids = [r[0] for r in conn.execute(
+            """SELECT j.trial_id FROM (
+                 SELECT DISTINCT ON (payload->>'trial_id') (payload->>'trial_id')::bigint AS trial_id, status, attempts, last_error
+                 FROM sa_jobs WHERE kind=ANY(%(kinds)s) AND payload->>'trial_id' IN (
+                   SELECT payload->>'trial_id' FROM sa_jobs WHERE kind=ANY(%(kinds)s) AND status='failed' AND attempts>=%(max)s)
+                 ORDER BY payload->>'trial_id', job_id DESC) j
+               JOIN sa_trials t USING (trial_id) JOIN sa_experiments e USING (experiment_id)
+               WHERE j.status='failed' AND j.attempts>=%(max)s AND j.last_error=ANY(%(mapped)s)
+                 AND t.status='pending' AND e.status IN ('locked','running')
+               ORDER BY j.trial_id LIMIT %(limit)s""",
+            {"kinds": list(queue.TRIAL_KINDS.values()), "max": TRIAL_JOB_MAX_ATTEMPTS,
+             "mapped": list(JOB_FAILURE_REASONS), "limit": limit})]
+    closed = 0
+    for trial_id in ids:
+        try:
+            closed += resume_failed_trial(conn, trial_id).exhausted
+        except ValueError:
+            pass  # 그사이 사람이 재개·중단했거나 다른 워커가 닫음
+        except psycopg.Error as exc:
+            # 한 풀이의 잠금 대기 초과 등으로 나머지 풀이 닫기와 새 작업 임대까지 막지 않음. 연결이 끊겼으면 그대로 올림
+            if conn.broken:
+                raise
+            log.warning("소진 풀이 %s 닫기를 다음 회차로 미룸 (%s)", trial_id, type(exc).__name__)
+    return closed
+
+
 def _one(conn, sql: str, *args):
     r = conn.execute(sql, args).fetchone()
     return None if r is None else r[0]
@@ -238,10 +274,17 @@ def retry_env_error(conn, trial_id: int) -> int | None:
 
 def on_trial_finished(conn, trial_id: int) -> int | None:
     """범위 안 풀이가 모두 끝났으면 initial 채점 실행 1개 + grade 작업. 이미 있으면 아무것도 안 함.
+    범위 안 풀이가 모두 환경 오류면 채점하지 않고 실험을 failed(job_failed)로 끝냄.
     워커 여러 개가 동시에 와도 grading_runs_one_initial(0003)이 하나만 남김. 돌려주는 값: 새 grading_run_id 또는 None."""
     exp_id, batch_no = conn.execute("SELECT experiment_id, batch_no FROM sa_trials WHERE trial_id=%s", (trial_id,)).fetchone()
     upto = _scope_for(conn, exp_id, batch_no)
     if upto is False:
+        return None
+    # 범위 안 풀이가 모두 환경 오류면 채점할 것이 없음 (키·주소가 틀린 경우 등). 빈 리포트 대신 실험을 실패로 끝냄 (12/18 사용자 결정).
+    # agent_error·timeout 은 후보의 실패라 유효한 결과로 셈.
+    if not _one(conn, """SELECT count(*) FROM sa_trials WHERE experiment_id=%s AND (%s::int IS NULL OR batch_no<=%s)
+                         AND status IN ('finished','error') AND run_outcome<>'env_error'""", exp_id, upto, upto):
+        _stop_experiment(conn, exp_id, "job_failed")
         return None
     domain, pack = conn.execute("""SELECT p.domain_code, e.pack_version_id FROM sa_experiments e
                                    JOIN sa_pack_versions p ON p.pack_version_id = e.pack_version_id WHERE e.experiment_id=%s""", (exp_id,)).fetchone()

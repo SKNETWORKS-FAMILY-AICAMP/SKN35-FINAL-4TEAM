@@ -13,6 +13,7 @@ from test_eng_worker import engine_db as engine_db
 from test_eng_worker import experiment as experiment
 
 from slotagent.api import eng_trial_explain
+from slotagent.api.eng_trial_explain import PUBLIC_ONLY, TREAT_AS_HELD
 from slotagent.common import session
 from slotagent.common.llm import ToolCall
 from slotagent.grading.eng_pipeline import Verdict, grade
@@ -104,6 +105,16 @@ def test_held_in_any_other_pack_counts_as_held(graded, client):
     r = get(client, exp, trial)
     hides_answer(r)
     assert r["conditions"] is None
+
+
+@pytest.mark.parametrize("code", sorted(TREAT_AS_HELD | PUBLIC_ONLY))
+def test_listed_types_never_show_full_evidence(graded, client, code):
+    conn, exp, trial, _ = graded
+    with unlocked(conn):
+        conn.execute("UPDATE sa_templates SET code=%s WHERE code=%s", (code, get(client, exp, trial)["template_code"]))
+    r = get(client, exp, trial)
+    hides_answer(r)
+    assert r["template_code"] == code and (r["conditions"] is None) == (code in TREAT_AS_HELD)
 
 
 def test_login_mode_gives_counts_for_dev_only(graded, client, owner, monkeypatch):

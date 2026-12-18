@@ -28,8 +28,10 @@ class Assignment(NamedTuple):
 
 
 def reclaim_expired(conn) -> int:
-    """만료된 러너 임대를 회수합니다. 플랫폼 풀이와 같이 3번 빌려 가면 failed 로 두고 사람이 재개하거나 포기합니다."""
-    return queue.reclaim(conn, kinds=(KIND,), max_attempts=advance.TRIAL_JOB_MAX_ATTEMPTS)
+    """만료된 러너 임대를 회수합니다. 3번 빌려 간 풀이는 플랫폼 풀이와 같이 advance.close_exhausted 가 error 로 닫습니다."""
+    reclaimed = queue.reclaim(conn, kinds=(KIND,), max_attempts=advance.TRIAL_JOB_MAX_ATTEMPTS)
+    advance.close_exhausted(conn)
+    return reclaimed
 
 
 def assign_trial(conn, agent_id: int, runner_name: str) -> Assignment | None:

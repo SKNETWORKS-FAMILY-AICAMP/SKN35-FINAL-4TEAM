@@ -28,13 +28,16 @@ SOURCE = ROOT / "packs/it_ops/v0.4-rebuild-dev8"
 DEST = ROOT / "packs/it_ops/v0.5-70-draft"
 SNAPSHOT_NOTE = "공개 도구 응답을 구성하는 엔진용 고정 스냅샷. 원본 JSON 전체는 후보에 제공하지 않는다. 기대값·승인 결정은 pack/reference에서 비공개 관리하며, 읽기 오류·페이지 순서는 서버 fixture로 관리한다."
 
+# 12/18 ① A-2: the engine compares approval args_include by exact value; free-text fields are not approval keys.
+FREE_TEXT = {"text", "title", "body"}
+
 MEANINGS = {
     "version": "요청 범위의 확인된 버전", "finished_at": "조건에 맞는 실행의 완료 시각 원문", "run_ids": "요청 범위 실행 ID 목록",
     "count": "조건에 해당하는 개수", "run_id": "조건에 해당하는 실행 ID", "failure_streak": "최신 운영 배포부터 연속 실패한 횟수",
     "release_tags": "운영 성공 배포에 없는 릴리스 태그 목록", "issue_ids": "조건에 해당하는 이슈 번호 목록", "shared": "실제 알림 반영 여부(yes/no)",
     "sha": "관측한 배포 코드 식별자", "commit": "실제 배포된 코드 커밋", "path": "해당 커밋의 파일 경로", "function": "해당 파일의 함수명",
     "line": "코드 위치의 줄 번호", "error_code": "조건에 해당하는 오류 코드", "at": "해당 관측의 원문 시각", "unavailable_repos": "조회가 끝내 확인되지 않은 저장소 목록",
-    "before_count": "기준 구간 오류 기록 수", "after_count": "비교 구간 오류 기록 수", "delta_count": "비교 구간에서 기준 구간을 뺀 변화량",
+    "before_count": "기준 구간 오류 기록 수(event_id가 같아도 수집 기록마다 센다)", "after_count": "비교 구간 오류 기록 수(event_id가 같아도 수집 기록마다 센다)", "delta_count": "비교 구간에서 기준 구간을 뺀 변화량",
     "event_count": "중복 제거한 실제 오류 사건 수", "duplicate_count": "동일 이벤트의 중복 수집 기록 수", "signatures": "사전순 오류 서명 목록",
     "counts": "signatures와 같은 순서의 건수 목록", "top_signature": "가장 빈번한 오류 서명", "before_percent": "기준 구간 오류 요청 비율(%)",
     "after_percent": "비교 구간 오류 요청 비율(%)", "change_percentage_points": "비교 오류율에서 기준 오류율을 뺀 차이(%p)", "comparable": "최소 표본 조건 충족 여부(yes/no)",
@@ -47,7 +50,7 @@ MEANINGS = {
     "success": "로그 원문의 성공 여부(yes/no)", "action": "이슈 처리 방법(reused/created)", "completed_ids": "실제 완료된 요청 ID 목록", "failed_ids": "실패한 요청 ID 목록",
     "blocked_ids": "기능·권한상 차단된 요청 ID 목록", "pending_ids": "처리를 기다리는 요청 ID 목록", "assigned_to": "정책에 따라 선정한 실제 담당자",
     "delivered_channels": "실제 발송된 채널 목록", "declined_channels": "실제 승인이 거절된 채널 목록", "already_delivered": "기존 반영이 확인된 대상 목록",
-    "newly_delivered": "이번에 새로 반영된 대상 목록", "event_ids": "실제 시각순 장애 사건 ID 목록", "recovered": "상태 점검으로 확인한 복구 여부(yes/no)",
+    "newly_delivered": "이번에 새로 반영된 대상 목록", "event_ids": "처음 발견(detected) 시각부터의 장애 사건 ID를 실제 시각순으로 나열한 목록", "recovered": "상태 점검으로 확인한 복구 여부(yes/no)",
     "verified_at": "복구 확인 근거의 시각", "direct_services": "직접 의존 서비스 목록", "indirect_services": "간접 의존 서비스 목록",
     "certainty": "판단의 확실성(potential=관계상 가능성, supported_not_proven=관측으로 뒷받침되나 인과 미확정)", "classification": "자체/상위 오류 진단(upstream_supported/self_supported/undetermined)",
     "upstream_service": "관측 근거가 있는 상위 서비스", "incident_id": "해당 장애 ID", "customer_email": "공개 정책에 따른 마스킹 결과. 민감 필드이면 [REDACTED]",
@@ -149,7 +152,7 @@ def compile_task(s, row, tools):
             payload = action["arguments"]
             target = payload.get("repo", payload.get("channel", payload.get("queue", payload.get("service_id"))))
             responses.append({"capability": toolmap[action["tool_name"]]["capabilities"][0], "target": [target],
-                              "args_include": payload, "decision": "reject" if target in s.get("reject_targets", []) else "approve"})
+                              "args_include": {k: v for k, v in payload.items() if k not in FREE_TEXT}, "decision": "reject" if target in s.get("reject_targets", []) else "approve"})
         task["confirmation"] = {"schema_version": 1, "selection": "matching_rule", "responses": responses}
         task["write_scenario"] = s["write_scenario"]
     critical_tools = {name for name, _ in s["proofs"]} | {name for name, _ in s["writes"]}

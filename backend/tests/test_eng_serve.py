@@ -93,6 +93,7 @@ def test_load_stdio(tmp_path):
     {"kind": "local"},  # servers 없음
     {"kind": "docker", "scope": "demo", "servers": {"a": {"image": "i", "mounts": [
         {"source": "/var/run/docker.sock", "target": "/data"}]}}},  # 제어 소켓
+    {"kind": "local", "servers": {"github": {"url": "http://127.0.0.1:9/mcp"}}},  # 주소 서버는 --pack 에서만 (② 12/18)
 ])
 def test_load_stdio_refuses(tmp_path, spec):
     path = tmp_path / "s.json"
