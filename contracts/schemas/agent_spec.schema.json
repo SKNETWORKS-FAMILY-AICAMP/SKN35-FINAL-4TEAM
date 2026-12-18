@@ -33,7 +33,29 @@
         "properties": { "name": { "type": "string" }, "content_hash": { "$ref": "common.schema.json#/$defs/hash" } }
       }
     },
-    "runtime": { "$ref": "common.schema.json#/$defs/runtime" }
+    "runtime": { "$ref": "common.schema.json#/$defs/runtime" },
+    "roles": {
+      "description": "① 12/18 P-18 (선택). 역할이 여러 개인 에이전트. 없으면 단일 에이전트(지금과 같음). routing 과 같이 적음. 역할 지시문은 여기 두어 spec_hash 에 들어감. 검사(checks.check_registration): 이름 중복 없음, entry 는 첫 역할·final 은 마지막 역할 하나씩(sequence), 역할 도구 ⊆ tools 이름, 모든 tools 가 어느 역할엔가 배정, model 은 지금 null 만(역할별 모델은 다음 단계)",
+      "type": "array", "minItems": 2, "maxItems": 5,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["name", "instructions", "model", "tools", "entry", "final"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$", "maxLength": 40 },
+          "instructions": { "type": "string", "maxLength": 20000 },
+          "model": { "description": "null = 에이전트 기본 모델", "type": ["string", "null"] },
+          "tools": { "type": "array", "uniqueItems": true, "items": { "$ref": "common.schema.json#/$defs/tool_name" } },
+          "entry": { "type": "boolean" },
+          "final": { "type": "boolean" }
+        }
+      }
+    },
+    "routing": {
+      "description": "① 12/18 P-18. 역할 연결. 지금은 sequence 만: 적힌 순서로 한 번씩, 다음 역할은 문항과 앞 역할의 최종 글을 받음. agent_tool·external 은 실제 후보가 필요할 때",
+      "type": "object", "additionalProperties": false, "required": ["kind"],
+      "properties": { "kind": { "enum": ["sequence"] } }
+    }
   },
+  "dependentRequired": { "roles": ["routing"], "routing": ["roles"] },
   "$comment": "어떻게 받았는지(파일·러너·API)는 agent_versions.connection_type 칸에만 둠. spec 에 넣으면 같은 구성이 받는 방법에 따라 spec_hash 가 달라짐 (11/22 검토 16)"
 }

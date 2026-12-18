@@ -180,7 +180,9 @@ def explain_trial(conn, trial_id: int, grading_run_id: int | None = None) -> dic
         "judge": {},
         "tools": [
             {"seq": s["seq"], "name": s["name"], "builtin": s["name"] in BUILTIN, "args": s["tool_args"],
-             "result": s["tool_result"], "error": s["error"]}
+             "result": s["tool_result"], "error": s["error"],
+             # P-18 역할 에이전트만 값이 있음. role_source=self_reported 는 외부 에이전트가 스스로 붙인 표시(관문 S1)
+             "role": (s["attributes"] or {}).get("agent.role"), "role_source": (s["attributes"] or {}).get("agent.role_source")}
             for s in tools
         ],
         "recheck": None,

@@ -318,6 +318,9 @@ async def run_baseline(gateway: Gateway, key: TrialKey, snapshot: dict, seed: in
 async def _main(args):
     pack = StdioPack(args.pack) if args.pack else ReadOnlyPack(PACK.with_name(args.pack_version), writes=args.writes)
     codes = list(dict.fromkeys(args.task))
+    if pending := [code for code in codes if code in getattr(pack, "always_pending", ())]:
+        print(f"경고: 주소 서버라 정확한 값 조건을 판정하지 않아 유효 제출의 결과가 늘 보류(data_not_frozen)되는 문항: {', '.join(pending)}",
+              file=sys.stderr)
     for code in codes:
         push_args(args.command, pack.task(code)["prompt"], "http://127.0.0.1/mcp")
     relay = None

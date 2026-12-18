@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from dataclasses import dataclass
 
 import psycopg
@@ -503,7 +504,7 @@ def on_reports_done(conn, experiment_id: int) -> list[str]:
 # 이 실험에서 아직 안 끝난 일(풀이·채점·분석·리포트)마다 가장 최근 작업만 봅니다. 앞 작업이 실패했어도
 # 뒤 작업이 이어받았거나 결과가 이미 있으면 회복한 것입니다. 같은 행을 다시 넣는 재개는 그 행의 상태가 바뀝니다.
 # payload 는 글자로 견줍니다. 숫자로 바꾸면 다른 실험의 잘못된 payload 하나가 전체를 막습니다.
-_LAST_FAILED_JOB = """
+_LATEST_JOBS = """
 WITH events(kind, event) AS (
     SELECT CASE record_source WHEN 'runner' THEN 'runner_trial' ELSE 'run_trial' END, trial_id::text FROM sa_trials WHERE experiment_id=%(e)s AND status='pending'
     UNION ALL
@@ -516,13 +517,66 @@ WITH events(kind, event) AS (
       AND (SELECT count(DISTINCT r.kind) FROM sa_reports r WHERE r.analysis_id=a.analysis_id
              AND r.experiment_id=%(e)s AND r.kind=ANY(%(kinds)s)) < cardinality(%(kinds)s)
 ), latest AS (
-    SELECT DISTINCT ON (kind, event) j.status FROM (
-        SELECT job_id, kind, status, payload->>(CASE kind WHEN 'run_trial' THEN 'trial_id' WHEN 'runner_trial' THEN 'trial_id'
+    SELECT DISTINCT ON (kind, event) j.job_id, j.kind, j.event, j.status, j.attempts, j.last_error FROM (
+        SELECT job_id, kind, status, attempts, last_error, payload->>(CASE kind WHEN 'run_trial' THEN 'trial_id' WHEN 'runner_trial' THEN 'trial_id'
                  WHEN 'report' THEN 'analysis_id' ELSE 'grading_run_id' END) AS event
         FROM sa_jobs WHERE kind IN ('run_trial','runner_trial','grade','analyze','report')) j
     JOIN events USING (kind, event) ORDER BY kind, event, j.job_id DESC
 )
-SELECT 1 FROM latest WHERE status='failed' LIMIT 1"""
+"""
+_LAST_FAILED_JOB = _LATEST_JOBS + "SELECT 1 FROM latest WHERE status='failed' LIMIT 1"
+_FAILED_JOBS = _LATEST_JOBS + "SELECT job_id, kind, event, attempts, last_error FROM latest WHERE status='failed' ORDER BY job_id"
+RESUMABLE_KINDS = ("run_trial", "runner_trial", "grade", "analyze")
+
+
+_ERROR_NAME = re.compile(r"[A-Za-z0-9_.:-]{1,80}")
+
+
+def failed_jobs(conn, experiment_id: int) -> list[dict]:
+    """사람이 재개·포기를 정해야 하는 작업(안 끝난 일마다 가장 최근 작업이 failed). 상태 API 와 resume_job 이 씁니다.
+
+    last_error 는 분류명 모양만 내보냅니다(DB 원문이 길거나 문장이면 "unclassified"). 시도를 다 쓴 풀이가
+    원인을 모르는 오류로 끝났으면 사람이 원인을 정해야 하므로 resumable=false.
+    """
+    rows = conn.execute(_FAILED_JOBS, {"e": experiment_id, "kinds": list(REPORT_KINDS)}).fetchall()
+    out = []
+    for job, kind, event, attempts, error in rows:
+        resumable = kind in RESUMABLE_KINDS and not (
+            kind in ("run_trial", "runner_trial") and attempts >= TRIAL_JOB_MAX_ATTEMPTS and error not in JOB_FAILURE_REASONS)
+        out.append({"job_id": job, "kind": kind, "ref_id": int(event), "attempts": attempts,
+                    "last_error": error if error is None or _ERROR_NAME.fullmatch(error) else "unclassified",
+                    "resumable": resumable})
+    return out
+
+
+def resume_job(conn, experiment_id: int, job_id: int) -> dict:
+    """failed_jobs 에 있는 작업만 다시 넣습니다. 없거나 다시 넣을 수 없으면 ValueError.
+
+    진행 중(locked·running) 실험만. 실험 행을 포기(abandon_failed_experiment)와 같은 잠금으로 잡은 뒤 목록을 다시 보고,
+    요청한 바로 그 작업 행만 바꿉니다. 풀이는 시도 수를 보존하고(resume_failed_trial), 채점·분석은 시도 수를 0으로.
+    외부 트랜잭션 없는 연결로 부릅니다(resume_failed_trial 규칙).
+    """
+    with queue.transaction(conn):
+        status = _one(conn, "SELECT status FROM sa_experiments WHERE experiment_id=%s FOR NO KEY UPDATE", experiment_id)
+        if status not in {"locked", "running"}:
+            raise ValueError("진행 중인 실험의 작업만 다시 넣을 수 있습니다.")
+        job = next((j for j in failed_jobs(conn, experiment_id) if j["job_id"] == job_id), None)
+        if job is None or not job["resumable"]:
+            raise ValueError("다시 넣을 수 있는 실패 작업이 아닙니다.")
+        if job["kind"] in ("grade", "analyze"):
+            if job["kind"] == "grade":
+                budget, spent = conn.execute(
+                    "SELECT budget_krw,(SELECT coalesce(sum(cost_krw),0) FROM sa_cost_ledger WHERE experiment_id=%s) "
+                    "FROM sa_experiments WHERE experiment_id=%s", (experiment_id, experiment_id)).fetchone()
+                if budget is not None and spent >= budget:
+                    raise BudgetExhausted(experiment_id)
+            resumed = _one(conn, "UPDATE sa_jobs SET status='queued', attempts=0, updated_at=now() "
+                                 "WHERE job_id=%s AND status='failed' RETURNING job_id", job_id) is not None
+            return {"job_id": job_id, "resumed": resumed, "closed": False}
+    # 풀이: resume_failed_trial 이 job → experiment → trial 순서로 다시 잠그고 실험 상태·최신 작업을 확인합니다.
+    # 그 사이 같은 풀이에 새 작업이 생겼으면 그 최신 작업을 다루므로 실제 작업 번호를 돌려줍니다.
+    result = resume_failed_trial(conn, job["ref_id"])
+    return {"job_id": result.job_id, "resumed": result.resumed, "closed": result.exhausted}
 
 
 def abandon_failed_experiment(conn, experiment_id: int) -> int:

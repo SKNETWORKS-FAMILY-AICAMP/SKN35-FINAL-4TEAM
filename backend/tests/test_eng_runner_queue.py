@@ -122,6 +122,25 @@ def test_expired_lease_is_reassigned_up_to_the_limit_then_closed(runner):
         "error", "env_worker_lost")
 
 
+def test_give_back_frees_the_trial_at_once_and_closes_on_the_third(runner):
+    """서버 연결 실패를 바로 돌려주면 600초를 기다리지 않고 다시 배정. 3번째 반납이면 error 로 닫음 (12/18)."""
+    conn, agent, _, _ = runner
+    given = assign(conn, agent)
+    trial = given.trial["trial_id"]
+    with pytest.raises(ValueError):
+        runner_queue.give_back(conn, given.job, "RuntimeError")   # 사람이 봐야 할 원인은 받지 않음
+    for attempt in (1, 2, 3):
+        assert given.trial["trial_id"] == trial
+        runner_queue.give_back(conn, given.job)
+        if attempt < 3:
+            assert state(conn, trial) == ("queued", attempt, "pending", attempt + 1)
+            given = assign(conn, agent)
+    assert conn.execute("SELECT status,outcome_reason FROM sa_trials WHERE trial_id=%s", (trial,)).fetchone() == (
+        "error", "env_mcp_server_down")
+    with pytest.raises(queue.LeaseLost):
+        runner_queue.give_back(conn, given.job)   # 이미 돌려준 임대
+
+
 def test_failed_runner_job_lets_a_person_abandon_the_experiment(runner):
     conn, agent, exp, _ = runner
     queue.fail(conn, assign(conn, agent).job, retry=False)

@@ -108,7 +108,31 @@ def check_registration(connection_type: str, agent_spec: Mapping[str, Any]) -> N
         if t["access"] == "write" and not t.get("capabilities"):
             errs.append(f"쓰기 도구 {t['name']} 에 이름표(capabilities)가 필요합니다")
         errs.extend(_call_capability_errors(t))
+    errs.extend(_role_errors(agent_spec))
     _raise("invalid_spec", errs)
+
+
+def _role_errors(agent_spec: Mapping[str, Any]) -> list[str]:
+    """P-18 (12/18): 역할이 여러 개인 에이전트. 지금은 sequence 만 — 첫 역할이 entry, 마지막 역할이 final."""
+    roles = agent_spec.get("roles")
+    if not roles:
+        return []
+    errs, names = [], [r["name"] for r in roles]
+    if len(set(names)) != len(names):
+        errs.append("역할 이름이 겹칩니다")
+    if [r["entry"] for r in roles] != [True] + [False] * (len(roles) - 1):
+        errs.append("sequence 에서는 첫 역할만 entry 입니다")
+    if [r["final"] for r in roles] != [False] * (len(roles) - 1) + [True]:
+        errs.append("sequence 에서는 마지막 역할만 final 입니다")
+    if any(r["model"] is not None for r in roles):
+        errs.append("역할별 모델은 다음 단계입니다. model 은 null 로 두세요")
+    tools = {t["name"] for t in agent_spec["tools"]}
+    assigned = {name for r in roles for name in r["tools"]}
+    if unknown := sorted(assigned - tools):
+        errs.append(f"역할 도구가 tools 에 없습니다: {', '.join(unknown)}")
+    if unused := sorted(tools - assigned):
+        errs.append(f"어느 역할에도 없는 도구가 있습니다. 쓰지 않는 도구는 빼 주세요: {', '.join(unused)}")
+    return errs
 
 
 MAX_PATTERN_REPEATS = 3  # 겹치는 반복 3개 × 값 128자(eng_rules.MAX_PATTERN_VALUE_CHARS)

@@ -7,6 +7,7 @@ import hashlib
 import importlib.util
 import json
 import math
+import re
 import secrets
 import time
 from contextlib import asynccontextmanager
@@ -224,8 +225,9 @@ class GatewayAttempt:
                 self.submission = {"name": SUBMIT, "origin": "builtin", "submission": "accepted",
                                    "accepted_at": datetime.now(UTC).isoformat()}
                 return _result({"accepted": True})
+            role = self._role(context)
             if self.proxy is not None and self.proxy.handles(name):
-                return self._proxy_call(name, args, at, now)
+                return self._proxy_call(name, args, at, now, role)
             if name not in self.allowed:
                 self.rejected_calls.append({"name": name, "reason": "tool_not_allowed"})
                 return _error("tool_not_allowed")
@@ -238,11 +240,21 @@ class GatewayAttempt:
                     return _error("attempt_expired")
                 error = self.env_failure = exc.reason
                 result = _error(error)
-            fields = {"tool_args": args, "tool_result": result.content[0].text, **({"error": error} if error else {})}
+            fields = {"tool_args": args, "tool_result": result.content[0].text, **({"error": error} if error else {}),
+                      **({"attributes": role} if role else {})}
             self.recorder.add("tool", name, at, time.monotonic() - now, **fields)
             return result
 
-    def _proxy_call(self, name: str, args: dict, at: datetime, begun: float) -> types.CallToolResult:
+    @staticmethod
+    def _role(context) -> dict:
+        """R5 S1: 외부 에이전트가 스스로 붙인 역할 표시(X-Agent-Role). 근거가 아니라 진단용이라 출처를 표시합니다.
+
+        모양이 역할 이름 규칙과 다르면 버립니다. 판정·관문 동작은 바꾸지 않습니다.
+        """
+        role = context.request.headers.get(ROLE_HEADER, "") if context.request is not None else ""
+        return {"agent.role": role, "agent.role_source": "self_reported"} if ROLE_NAME.fullmatch(role) else {}
+
+    def _proxy_call(self, name: str, args: dict, at: datetime, begun: float, role: dict) -> types.CallToolResult:
         """확인 도구와 쓰기. 우리 실행 루프(engine/loop.py)와 같은 순서로 검사하고 기록합니다."""
         definition = self.proxy.builtins.get(name) or self.allowed[name]
         try:
@@ -252,11 +264,12 @@ class GatewayAttempt:
         except ValueError:
             result = _error("agent_invalid_tool_call")
             self.recorder.add("tool", name, at, time.monotonic() - begun, tool_args={},
-                              tool_result=result.content[0].text, error="agent_invalid_tool_call")
+                              tool_result=result.content[0].text, error="agent_invalid_tool_call",
+                              **({"attributes": role} if role else {}))
             return result
         text, attributes = self.proxy.run(name, args, self.recorder.plan(at), self.recorder.spans)
         self.recorder.add("tool", name, at, time.monotonic() - begun, tool_args=args, tool_result=text,
-                          attributes=attributes)
+                          attributes={**attributes, **role})
         return types.CallToolResult(content=[types.TextContent(type="text", text=text)])
 
     def _last_submission(self, trace: dict, in_scope: bool) -> dict | None:
@@ -370,6 +383,8 @@ def write_proxy(tools: list[dict], task: dict) -> WriteProxy | None:
                       task.get("confirmation"), task.get("write_scenario"))
 
 
+ROLE_HEADER = "x-agent-role"   # R5 S1: 외부 에이전트가 스스로 붙이는 역할 표시 (P-18 역할 이름 규칙과 같음)
+ROLE_NAME = re.compile(r"[a-z][a-z0-9_]{0,39}")
 HELD_KINDS = frozenset({"info", "exact_writes"})   # 답·쓰기 인자의 정확한 값을 보는 조건
 
 

@@ -199,6 +199,36 @@ def test_all_environment_failures_fail_the_experiment(experiment):
     assert rows(conn, "grading_runs", ["id"], "experiment_id", ids["experiment"]) == []
 
 
+def test_one_valid_trial_keeps_the_experiment_graded(experiment):
+    """유효한 풀이가 하나라도 있으면 나머지가 모두 환경 오류여도 채점으로 감 (Codex 12/18 경계 시험)."""
+    conn, ids = experiment
+    valid, env = ids["trials"]
+    run_trial(conn, valid, deps=dependencies())
+    failed_job(conn, env, attempts=3, error="env_mcp_server_down")
+    advance.close_exhausted(conn)
+    assert rows(conn, "trials", ["status", "run_outcome"], "id", env) == [("error", "env_error")]
+    assert rows(conn, "experiments", ["status"], "id", ids["experiment"]) != [("failed",)]
+    assert len(rows(conn, "grading_runs", ["id"], "experiment_id", ids["experiment"])) == 1
+
+
+@pytest.mark.parametrize("experiment", ["sequential"], indirect=True)
+def test_middle_batch_of_environment_failures_counts_earlier_batches(experiment):
+    """순차 검정(looks 2): 묶음 1 이 유효하면 묶음 2 가 모두 환경 오류여도 실험을 실패로 끝내지 않고 묶음 2 까지 채점함.
+    잠그기 전에 계획을 만든 실험이라 정상 생성 경로와 같은 모양 (Codex 12/18)."""
+    conn, ids = experiment
+    batches = dict(conn.execute("SELECT trial_id, batch_no FROM sa_trials WHERE experiment_id=%s", (ids["experiment"],)).fetchall())
+    first = [t for t in ids["trials"] if batches[t] == 1]
+    second = [t for t in ids["trials"] if batches[t] == 2]
+    assert len(first) == len(second) == 2   # 후보 A·B 가 같은 묶음
+    for trial in first:
+        run_trial(conn, trial, deps=dependencies())
+    for trial in second:
+        failed_job(conn, trial, attempts=3, error="env_mcp_server_down")
+    advance.close_exhausted(conn)
+    assert rows(conn, "experiments", ["status"], "id", ids["experiment"]) != [("failed",)]
+    assert sorted(rows(conn, "grading_runs", ["upto_batch_no"], "experiment_id", ids["experiment"])) == [(1,), (2,)]
+
+
 def test_drain_keeps_closing_past_the_batch_limit(experiment, engine_db, monkeypatch):
     """한 번에 닫는 한도를 넘는 소진 풀이도 --drain 이 끝나기 전에 모두 닫힘 (Codex 12/18 P2, 한도 1로 재현)."""
     from slotagent.workers.eng_serve import serve

@@ -4,6 +4,7 @@ import subprocess
 import sys
 import types
 from pathlib import Path
+from types import SimpleNamespace
 from uuid import uuid4
 
 import psycopg
@@ -282,7 +283,7 @@ def test_15_upgrade_existing_database_and_old_metrics(pg):
                 old = trial_metrics(trace(span()))
                 old["schema_version"] = 1
                 old.pop("error_calls")
-                fixture = experiment.__wrapped__(make_conninfo(**{**params, "dbname": name}))
+                fixture = experiment.__wrapped__(make_conninfo(**{**params, "dbname": name}), SimpleNamespace())   # 기본 fixture (param 없음)
                 old_conn, data = next(fixture)
                 try:
                     for trial in data["trials"]:

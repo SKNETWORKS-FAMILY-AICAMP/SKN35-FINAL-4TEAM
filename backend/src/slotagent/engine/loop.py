@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import time
 from collections import Counter
@@ -113,7 +114,6 @@ def run_agent(
     started = deps.clock()
     deadline = started + runtime["timeout_sec"]
     record = Recorder(seed)
-    messages = [{"role": "system", "content": snap["instructions"]}, {"role": "user", "content": task_prompt}]
     answer_tool = bool(runtime.get("answer_tool"))
     # 예전 요청 dict 를 그대로 두려고 켰을 때만 넘깁니다.
     forced = {"require_tool": True} if runtime.get("require_tool_call") else {}
@@ -122,6 +122,7 @@ def run_agent(
     every = [*snap["tools"], *proxy.tools, *([SEARCH_TOOL] if search else []), *([SUBMIT_TOOL] if answer_tool else [])]
     if deps.allowed_tools is not None:
         every = [tool for tool in every if tool["name"] in deps.allowed_tools]
+    roles = snap.get("roles")
     final = None
     steps = 0
     failed: Counter[str] = Counter()  # tool_error 로 끝난 (도구, 인자)별 횟수 (12/08 파일럿 단계 초과 233건이 반복)
@@ -137,7 +138,9 @@ def run_agent(
     def finish(reason: str | None = None) -> RunResult:
         return RunResult(record.finish(checks.run_outcome_for(reason, prereg), reason, final, proxy.intents))
 
-    try:
+    def run_role(messages: list, every: list, last: bool) -> RunResult | str:
+        """역할 하나의 루프. 마지막 역할이면 RunResult, 앞 역할이면 다음 역할에 넘길 최종 글. 단계·시간·승인 상태는 시행 하나에 하나."""
+        nonlocal steps, final
         for _ in range(runtime["max_steps"]):
             if steps >= runtime["max_steps"]:
                 return finish("agent_max_steps")
@@ -177,14 +180,18 @@ def run_agent(
             if reply.finish_reason == "refusal":
                 return finish("agent_llm_refused")
             if not reply.tool_calls:
+                if not last:
+                    return reply.text or ""   # 앞 역할: 최종 글이 다음 역할의 입력
                 final = reply.text
                 return finish()
             if len({c.id for c in reply.tool_calls}) != len(reply.tool_calls):
                 return finish("agent_invalid_tool_call")
-            if answer_tool and any(c.name == SUBMIT for c in reply.tool_calls):
-                # 제출과 다른 호출이 섞이면 어느 것도 실행하지 않습니다 (호출 순서로 쓰기 여부가 갈리지 않게, Codex 12/02 B안).
-                if len(reply.tool_calls) != 1:
-                    return finish("agent_invalid_tool_call")
+            # 제출과 다른 호출이 섞이면 어느 것도 실행하지 않습니다 (호출 순서로 쓰기 여부가 갈리지 않게, Codex 12/02 B안).
+            # 이번 요청에 안 보인 제출이 섞여도 같음 (Codex 12/18: 남은 단계가 하나면 순서로 쓰기 여부가 갈림).
+            if answer_tool and len(reply.tool_calls) > 1 and any(c.name == SUBMIT for c in reply.tool_calls):
+                return finish("agent_invalid_tool_call")
+            # 이번 요청에 보인 제출 도구만 제출로 받습니다 (앞 역할·allowed_tools 로 숨긴 제출은 잘못된 호출, Codex 12/18).
+            if SUBMIT in definitions and any(c.name == SUBMIT for c in reply.tool_calls):
                 answer = submitted_answer(reply.tool_calls[0].arguments)
                 remaining()  # 읽는 동안 시간이 지났거나 취소됐으면 완료로 치지 않습니다 (Codex I4)
                 if answer is not None:
@@ -281,5 +288,29 @@ def run_agent(
                 remaining()
                 messages.append({"role": "tool", "tool_call_id": call.id, "content": result})
         return finish("agent_max_steps")
+
+    try:
+        if not roles:
+            return run_role([{"role": "system", "content": snap["instructions"]}, {"role": "user", "content": task_prompt}],
+                            every, True)
+        # 역할이 있으면 sequence: 적힌 순서로 한 번씩. 다음 역할은 문항과 앞 역할의 최종 글을 받습니다 (P-18, 12/18).
+        builtin = {tool["name"] for tool in proxy.tools}
+        previous, text = None, None
+        for index, role in enumerate(roles):
+            last = index == len(roles) - 1
+            names = set(role["tools"]) | (builtin if last or set(role["tools"]) & set(snap["write_tools"]) else set()) | ({SUBMIT} if last else set())
+            if search is not None:
+                names.add(SEARCH)
+            user = task_prompt if previous is None else f"{task_prompt}\n\n[{previous} 결과]\n{text}"
+            system = "\n\n".join(part for part in (snap["instructions"], role["instructions"]) if part)
+            record.tag({"agent.role": role["name"], "agent.call": 1},
+                       {**({"agent.parent": f"{previous}#1"} if previous else {}), "agent.input": user.encode()[:16384].decode(errors="ignore"),
+                        "agent.input_sha": hashlib.sha256(user.encode()).hexdigest()})
+            done = run_role([{"role": "system", "content": system}, {"role": "user", "content": user}],
+                            [tool for tool in every if tool["name"] in names], last)
+            if isinstance(done, RunResult):
+                return done
+            previous, text = role["name"], done
+        raise AssertionError("마지막 역할은 RunResult 를 돌려줍니다")
     except TimeoutError:
         return finish("timeout_wall_clock")

@@ -78,6 +78,9 @@ def test_dev_without_login_shows_full_evidence(graded, client):
     assert (c["passed"], c["expected"]["expected"], c["found"]) == (False, EXPECTED, WRONG)
     assert WRONG in r["final_answer"] and r["grade"]["success"] is False
     assert r["tools"][0]["result_chars"] == len(r["tools"][0]["result"]) > 0
+    # 항목별 점수(12/18): 답 조건 하나가 틀림, 다른 종류 조건은 없어 null
+    assert r["items"]["answer"] == {"passed": 0, "decided": 1, "undecided": 0, "rate": 0.0}
+    assert r["items"]["order"] is None and r["items"]["waste"]["tool_calls"] == 1
     # 모르는 요청 값으로 보기를 바꿀 수 없음
     set_split(graded[0], "held")
     assert get(client, exp, trial, "?view=full")["view"] == "public"
@@ -89,6 +92,7 @@ def test_held_gives_no_condition_summary(graded, client):
     r = get(client, exp, trial)
     hides_answer(r)
     assert r["conditions"] is None
+    assert "items" not in r   # held 는 항목 점수를 통째로 숨김 (헛걸음 같은 행동 신호도, 12/18 사용자 결정)
     assert r["grade"]["first_fail_type"] and r["ending"]["tool_calls"] == 1 and r["recheck"]["changed"] is False
 
 
@@ -115,6 +119,7 @@ def test_listed_types_never_show_full_evidence(graded, client, code):
     r = get(client, exp, trial)
     hides_answer(r)
     assert r["template_code"] == code and (r["conditions"] is None) == (code in TREAT_AS_HELD)
+    assert "items" not in r   # 공개 제한 유형도 항목 점수 숨김 (Codex 12/18)
 
 
 def test_login_mode_gives_counts_for_dev_only(graded, client, owner, monkeypatch):
@@ -163,6 +168,7 @@ def test_before_grading_held_is_null_and_dev_is_empty(experiment, client):
     set_split(conn, "dev")
     r = get(client, exp, trial)
     assert (r["view"], r["conditions"], r["grade"], r["recheck"]) == ("full", [], None, None)
+    assert "items" not in r   # 채점 전에는 항목 점수 없음
     set_split(conn, "held")
     assert get(client, exp, trial)["conditions"] is None
 

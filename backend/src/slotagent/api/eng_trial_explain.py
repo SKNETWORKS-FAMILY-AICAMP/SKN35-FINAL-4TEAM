@@ -18,6 +18,7 @@ from slotagent.api.eng_experiments import ExperimentId, _check_owner
 from slotagent.common import contracts, session
 from slotagent.common.checks import CheckError
 from slotagent.grading.eng_explain import PUBLIC_ONLY, TREAT_AS_HELD, explain_trial
+from slotagent.grading.eng_items import CONDITION_ITEMS, item_scores
 from slotagent.grading.eng_pipeline import TAG
 
 log = logging.getLogger(__name__)
@@ -32,12 +33,22 @@ def _grade(grade: dict | None) -> dict | None:
                                   for key in ("fail_tags", "unmeasurable")}}
 
 
-def respond(x: dict, template_code: str, *, held: bool, full: bool) -> dict:
+def _items(x: dict, hide: bool) -> dict | None:
+    """항목별 점수(12/18). 채점 전이거나 held·공개 제한 유형이면 없음 — 헛걸음 같은 행동 신호도 숨김(Codex 12/18 검토, 사용자 결정)."""
+    if x["grading_run_id"] is None or hide:
+        return None
+    scores = item_scores(x)
+    return {key: scores[key] for key in (*CONDITION_ITEMS, "waste")}
+
+
+def respond(x: dict, template_code: str, *, held: bool, full: bool, limited: bool = False) -> dict:
     """explain_trial 의 결과를 계약 모양으로 바꿉니다. held 는 full 일 수 없고 조건 개수도 주지 않습니다."""
     recheck = x["recheck"]
     stage = recheck and recheck["unreadable"] and recheck["unreadable"]["stage"]
     body = {"view": "public", "template_code": template_code, "grade": _grade(x["grade"]),
             **{key: x[key] for key in ("trial_id", "grading_run_id", "grader_version", "ending")}}
+    if (items := _items(x, held or limited)) is not None:
+        body["items"] = items
     if full and not held:
         return body | {
             "view": "full",
@@ -47,7 +58,8 @@ def respond(x: dict, template_code: str, *, held: bool, full: bool) -> dict:
             "policy": x["policy"],
             "judge": [{"question": question, **{key: vote.get(key) for key in ("state", "answer", "model", "vote_no", "quote")}}
                       for question, vote in x["judge"].items()],
-            "tools": [{**tool, "result": tool["result"] and tool["result"][:RESULT_LIMIT],
+            # role·role_source 는 계약에 아직 없는 칸이라 빼고 보냅니다 (P-18 역할별 보기는 내부 함수만).
+            "tools": [{**{k: v for k, v in tool.items() if k not in ("role", "role_source")}, "result": tool["result"] and tool["result"][:RESULT_LIMIT],
                        "result_chars": None if tool["result"] is None else len(tool["result"])} for tool in x["tools"]],
             "recheck": recheck and {"unreadable_stage": stage, "differs": recheck["differs"],
                                     "policy_differs": recheck["policy_differs"]},
@@ -78,7 +90,8 @@ def explain(conn, experiment_id: int, trial_id: int, analysis_id: int | None = N
     # held 는 실행·채점한 팩만이 아니라 DB 의 어느 팩에서든. 같은 유형 코드는 같은 유형 (② 12/17 확인).
     # 근거를 읽는 사이 held 가 된 것도 막으려고 위 시점 밖에서, 응답을 만들기 직전에 봅니다.
     held = conn.execute("SELECT EXISTS (SELECT 1 FROM sa_templates WHERE code=%s AND split='held')", (code,)).fetchone()[0]
-    body = respond(x, code, held=held or code in TREAT_AS_HELD, full=not session.public_url() and code not in PUBLIC_ONLY)
+    body = respond(x, code, held=held or code in TREAT_AS_HELD, full=not session.public_url() and code not in PUBLIC_ONLY,
+                   limited=code in PUBLIC_ONLY)
     return contracts.validate("api", body, part="trial_explain_response")
 
 
