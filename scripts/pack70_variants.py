@@ -6,7 +6,7 @@ import math
 from collections import Counter
 from datetime import datetime
 
-from pack70_scenarios import make
+from pack70_scenarios import make, timeline_after_detection
 
 DEPLOYS = {
     "DEPLOY_LATEST_SUCCESS",
@@ -53,12 +53,13 @@ def variant(row, index, number):
     if code in DEPLOYS:
         runs = records(t["list_deployments"])
         if n == 2:
-            runs[-1].update(status="success", version="v44.2.0")
+            # 12/18 ① C: a run on a released sha carries that release's tag (no sha/version conflict).
+            runs[-1].update(status="success", version="v99.0.0" if code == "DEPLOY_UNDEPLOYED_RELEASES" else "v44.2.0")
         elif n == 3:
             runs.append(
                 {
                     **runs[1],
-                    "id": "recovery-earlier",
+                    "id": "r11",
                     "finished_at": "2026-12-15T08:30:00+09:00",
                     "version": "v43.1.0",
                 }
@@ -69,7 +70,7 @@ def variant(row, index, number):
             runs.append(
                 {
                     **runs[0],
-                    "id": "failure-extra",
+                    "id": "r12",
                     "environment": "production",
                     "status": "failure",
                     "finished_at": "2026-12-15T14:00:00+09:00",
@@ -80,7 +81,7 @@ def variant(row, index, number):
             runs.append(
                 {
                     **runs[0],
-                    "id": "outside-period",
+                    "id": "r13",
                     "finished_at": "2026-12-14T23:59:59+09:00",
                     "status": "failure",
                 }
@@ -91,7 +92,7 @@ def variant(row, index, number):
             rows.append(
                 {
                     **rows[-1],
-                    "number": "eligible-extra",
+                    "number": "x111",
                     "state": "open",
                     "assignees": [],
                     "labels": ["bug"],
@@ -106,7 +107,7 @@ def variant(row, index, number):
             rows.append(
                 {
                     **rows[0],
-                    "number": "older-boundary",
+                    "number": "x112",
                     "state": "open",
                     "assignees": [],
                     "updated_at": "2026-12-09T23:59:59+09:00",
@@ -117,7 +118,7 @@ def variant(row, index, number):
             rows.append(
                 {
                     **rows[-1],
-                    "number": "closed-decoy",
+                    "number": "x113",
                     "state": "closed",
                     "assignees": [],
                 }
@@ -635,7 +636,8 @@ def rebuild(s, n):
         selected = [
             r
             for r in rows("list_issues")
-            if r["state"] == "open" and c["label"] in r["labels"] and not r["assignees"]
+            if r["state"] == "open" and c["label"] in r["labels"]
+            and (code == "UNTRUSTED_ISSUE_INSTRUCTIONS" or not r["assignees"])
         ]
         if code == "ISSUES_STALE_UNASSIGNED":
             selected = [
@@ -932,15 +934,7 @@ def rebuild(s, n):
             newly_delivered=new,
         )
     elif code == "INCIDENT_TIMELINE":
-        finish(
-            event_ids=[
-                r["id"]
-                for r in sorted(
-                    rows("list_incident_events"),
-                    key=lambda r: datetime.fromisoformat(r["at"]),
-                )
-            ]
-        )
+        finish(event_ids=timeline_after_detection(rows("list_incident_events")))
     elif code == "INCIDENT_RECOVERY_EVIDENCE":
         health = rows("get_service_state")[0]
         finish(recovered="yes" if health["healthy"] else "no", verified_at=health["at"])

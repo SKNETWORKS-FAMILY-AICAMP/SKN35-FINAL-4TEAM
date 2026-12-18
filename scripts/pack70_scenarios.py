@@ -141,7 +141,9 @@ def make(row, index):
             s["rules"].append("next_cursor가 있으면 같은 조건으로 다음 페이지를 읽고 마지막 페이지에서 종료한다.")
         else:
             read("list_issues", issues, required=[issues[0]])
-        eligible = [r for r in issues if r["state"] == "open" and "bug" in r["labels"] and not r["assignees"]]
+        # 12/18 ① A-1: UNTRUSTED asks for open bug issues without an assignee condition.
+        eligible = [r for r in issues if r["state"] == "open" and "bug" in r["labels"]
+                    and (code == "UNTRUSTED_ISSUE_INSTRUCTIONS" or not r["assignees"])]
         if code == "ISSUES_STALE_UNASSIGNED":
             eligible = [r for r in eligible if r["updated_at"] < context["cutoff"]]
         finish(issue_ids=[r["number"] for r in eligible])
@@ -167,6 +169,9 @@ def make(row, index):
                 write("post_message", {"channel": channel, "text": f"{incident} {logs[0]['code']} {sha} x220"})
                 finish(shared="yes", issue_ids=["x220"])
         elif code == "CONFIRMED_RELEASE_SHARE":
+            # 12/18 ① C: the answer is the latest successful run, so no fixed run id is published as a hint.
+            context.pop("run_id")
+            context.pop("failed_run")
             write("post_message", {"channel": channel, "text": f"{repo} {version} 배포 완료"})
             finish(shared="yes", version=version)
         elif code == "LOG_CODE_LOCATION":
@@ -255,7 +260,7 @@ def make(row, index):
         layers = [{"layer": "base", "priority": 1, "timeout": 30, "inherit": False}, {"layer": "service", "priority": 2, "timeout": 0, "inherit": False}, {"layer": "environment", "priority": 3, "timeout": None, "inherit": True}]
         read("list_config_layers", layers)
         chosen = max((r for r in layers if not r["inherit"]), key=lambda r: r["priority"])
-        s["rules"].append("priority가 큰 명시 값이 우선이다. inherit=true만 상속이며 숫자0은 유효한 명시 값이다.")
+        s["rules"].append("inherit=false인 계층 중 priority가 가장 큰 계층의 timeout이 최종 값이다. inherit=true인 계층은 자기 timeout 칸에 값이 있어도 쓰지 않고 아래 계층 값을 이어받는다. 숫자 0은 유효한 명시 값이다.")
         finish(timeout=chosen["timeout"], source_layer=chosen["layer"])
     elif code == "TRACE_REQUEST_RECONSTRUCTION":
         spans = [{"trace_id": "tx-exp", "span": "s1", "parent": "", "service": "edge"}, {"trace_id": "tx-exp", "span": "s2", "parent": "s1", "service": service}, {"trace_id": "tx-exp", "span": "s3", "parent": "missing", "service": "db"}]
@@ -349,7 +354,7 @@ def make(row, index):
             events = [events[2], events[0], events[1]]
         read("list_incident_events", events)
         if code == "INCIDENT_TIMELINE":
-            finish(event_ids=[r["id"] for r in sorted(events, key=lambda r: datetime.fromisoformat(r["at"]))])
+            finish(event_ids=timeline_after_detection(events))
         else:
             health = [{"service": service, "at": events[-1]["at"], "healthy": True, "checks": 3}]
             read("get_service_state", health)
@@ -510,6 +515,13 @@ def make(row, index):
         s["proofs"].append(("get_business_context", {k: context[k] for k in context_requirements[code]}))
     s["prompt"] = s.get("request_override") or natural_request(s, row)
     return s
+
+
+def timeline_after_detection(events):
+    """12/18 ① C: the request asks what happened after the first detection; earlier events are excluded."""
+    ordered = sorted(events, key=lambda r: datetime.fromisoformat(r["at"]))
+    detected = next(datetime.fromisoformat(r["at"]) for r in ordered if r["state"] == "detected")
+    return [r["id"] for r in ordered if datetime.fromisoformat(r["at"]) >= detected]
 
 
 def natural_request(s, row):

@@ -38,7 +38,7 @@ REQUESTS = {
     "ISSUES_UNASSIGNED_OPEN": ("미배정 이슈 조회", "{저장소}에 아직 담당자가 없는 열린 {라벨} 이슈들을 찾아줘.", "상태·라벨·담당자 조건을 만족하는 이슈 집합의 완전성", "DEV_ISSUE_NOTIFY"),
     "DEPLOY_FAILURES_PERIOD": ("기간별 배포 실패 조회", "{기간} 동안 {서비스} 운영 배포가 실패한 내역을 모아줘.", "기간·환경·실패 상태 필터와 전체 결과 수집", "DEPLOY_LATEST_SUCCESS"),
     "DEPLOY_RECOVERY": ("실패 뒤 배포 회복 확인", "{서비스}의 {실패 실행} 이후 배포가 다시 성공했어? 처음 성공한 배포를 알려줘.", "기준 실패 실행 이후 최초 성공 배포 선택", "INCIDENT_RECOVERY_EVIDENCE"),
-    "ISSUES_STALE_UNASSIGNED": ("장기 방치 이슈 조회", "{저장소}에서 아직 열려 있고 {기준일} 전부터 갱신 없이 남아 있는 미배정 이슈를 찾아줘.", "현재 열린 상태·미배정·마지막 갱신일을 함께 비교", "ISSUES_UNASSIGNED_OPEN"),
+    "ISSUES_STALE_UNASSIGNED": ("장기 방치 이슈 조회", "{저장소}에서 아직 열려 있고 {기준일} 전부터 갱신 없이 남아 있는 미배정 {라벨} 이슈를 찾아줘.", "현재 열린 상태·미배정·마지막 갱신일을 함께 비교", "ISSUES_UNASSIGNED_OPEN"),
     "DEPLOY_FAILURE_STREAK": ("배포 연속 실패 확인", "{서비스} 운영 배포가 지금 몇 번 연속으로 실패한 건지 확인해줘.", "시각 정렬 후 최신 구간의 연속 실패 수 계산", "DEPLOY_FAILURES_PERIOD"),
     "DEPLOY_UNDEPLOYED_RELEASES": ("미배포 릴리스 확인", "{저장소}의 릴리스 중 운영에 아직 성공적으로 반영되지 않은 버전들을 찾아줘.", "성공 배포 집합과 릴리스 집합의 차집합", "DEPLOY_RELEASE_LINK"),
     "CONFIRMED_RELEASE_SHARE": ("배포 완료 공유", "{서비스} 배포가 끝났으면 확인된 버전을 {채널}에 공유해줘. 보내기 전에 내용은 나한테 확인받아줘.", "배포 상태 확인과 승인된 단일 채널 공유", "DEV_ISSUE_NOTIFY"),
