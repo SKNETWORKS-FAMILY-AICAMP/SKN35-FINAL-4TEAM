@@ -2,13 +2,16 @@
 
 import argparse
 import json
+import re
 import sys
 from contextlib import ExitStack, contextmanager, nullcontext
 from dataclasses import replace
 from datetime import UTC, datetime
 from decimal import Decimal
+from ipaddress import ip_address
 from pathlib import Path
 from threading import Event, Thread
+from urllib.parse import urlsplit
 from uuid import uuid4
 
 import httpx
@@ -28,6 +31,70 @@ from slotagent.engine.tracing import Recorder
 
 def _unconnected_tool(name, args, timeout_sec):
     raise RuntimeError("Trusted tool transport is not configured")
+
+
+class RunnerMCPPolicyError(ValueError):
+    """A configuration rejection whose fixed message is safe to show to the user."""
+
+
+def load_runner_mcp_config(path: Path):
+    """One trusted local configuration for stdio and limited HTTP MCP."""
+    from slotagent.engine.eng_stdio import LocalStdioConfig
+    from slotagent.workers.eng_serve import load_stdio
+
+    spec = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(spec, dict) or not isinstance(spec.get("servers"), dict):
+        raise RunnerMCPPolicyError("Invalid MCP configuration")
+    if spec.get("kind") != "local":
+        return load_stdio(path)  # preserve the existing Docker configuration
+
+    for server in spec["servers"].values():
+        if not isinstance(server, dict) or "url" not in server:
+            continue
+        url = server["url"]
+        if not isinstance(url, str):
+            raise RunnerMCPPolicyError("Invalid HTTP MCP URL")
+        parts = urlsplit(url)
+        try:
+            local = ip_address(parts.hostname or "").is_loopback
+        except ValueError:
+            local = parts.hostname == "localhost"
+        if not local:
+            if parts.scheme != "https":
+                raise RunnerMCPPolicyError("Remote MCP requires HTTPS")
+            if parts.query:
+                raise RunnerMCPPolicyError("Remote MCP URL query parameters are not supported; use headers")
+            headers = server.get("headers", {})
+            if not isinstance(headers, dict):
+                raise RunnerMCPPolicyError("Invalid HTTP MCP headers")
+            header = {k.lower(): v for k, v in headers.items()}
+            ref = r"\$\{[A-Za-z_][A-Za-z0-9_]*\}"
+            bearer = header.get("authorization", "")
+            api_key = header.get("x-api-key", "")
+            if "authorization" in header and not (isinstance(bearer, str) and re.fullmatch(r"Bearer " + ref, bearer, re.I)):
+                raise RunnerMCPPolicyError("Remote MCP Authorization requires an environment-referenced Bearer token")
+            if "x-api-key" in header and not (isinstance(api_key, str) and re.fullmatch(ref, api_key)):
+                raise RunnerMCPPolicyError("Remote MCP X-API-Key requires an environment reference")
+            if "cookie" in header:
+                raise RunnerMCPPolicyError("Remote MCP cookie authentication is not supported")
+            if "authorization" not in header and "x-api-key" not in header:
+                raise RunnerMCPPolicyError("Remote MCP requires an environment-referenced Bearer token or X-API-Key")
+    timeouts = {k: spec[k] for k in ("timeout_sec", "startup_timeout_sec") if k in spec}
+    return LocalStdioConfig(spec["servers"], **timeouts)
+
+
+def _check_http_mcp_work(snapshot, transport):
+    """Use the registered read allowlist for HTTP preflight; never send real writes."""
+    servers = {s["name"] for s in snapshot["mcp_servers"] if s.get("transport") == "http"}
+    if not servers:
+        return
+    for server in servers:
+        tools = [t for t in snapshot["tools"] if t["origin"] == f"mcp:{server}"]
+        if any(t["access"] == "write" and t.get("write_mode", "fake") != "fake" for t in tools):
+            raise ToolEnvironmentError(detail="HTTP MCP supports fake writes only")
+        check = getattr(transport, "checks", {}).get(server)
+        if check is not None and not any(t["name"] == check["tool"] and t["access"] == "read" for t in tools):
+            raise ToolEnvironmentError(detail="HTTP MCP preflight requires a registered read tool")
 
 
 def execute(work: dict, deps: Dependencies, *, stdio=None) -> dict:
@@ -57,6 +124,7 @@ def execute(work: dict, deps: Dependencies, *, stdio=None) -> dict:
     seed = trial_seed(task["seed"], task["rep"])
     with ExitStack() as stack:
         try:
+            _check_http_mcp_work(snap, stdio)
             context = stdio.open(snap, execution=execution) if stdio is not None else nullcontext(deps.call_tool)
             call_tool = stack.enter_context(context)
         except ToolEnvironmentError as exc:
@@ -136,26 +204,27 @@ def main() -> int:
     parser.add_argument("--base-url", required=True)
     parser.add_argument("--outbox", type=Path, required=True, help="Unique file for this trial; retain until receipt is reconciled")
     parser.add_argument("--private-key", type=Path, required=True)
-    parser.add_argument("--stdio", type=Path, help="Trusted local or Docker MCP configuration")
+    parser.add_argument("--mcp-config", "--stdio", dest="mcp_config", type=Path,
+                        help="Trusted MCP configuration (stdio, Docker or limited HTTP); --stdio is the legacy alias")
     args = parser.parse_args()
     try:
         key = load_pem_private_key(args.private_key.read_bytes(), password=None)
         if not isinstance(key, Ed25519PrivateKey):
             raise ValueError("Expected Ed25519 key")
-        from slotagent.workers.eng_serve import load_stdio
-
-        stdio = load_stdio(args.stdio) if args.stdio else None
+        stdio = load_runner_mcp_config(args.mcp_config) if args.mcp_config else None
 
         def run(work):
             tools = work["trial"]["config_snapshot"]["tools"]
             if stdio is None and any(t["access"] == "read" and not fixed_tools.is_fixed_read(t) for t in tools):
-                raise ValueError("Trusted stdio configuration is required")
+                raise ValueError("Trusted MCP configuration is required")
             return execute(work, Dependencies(ProviderModel(), _unconnected_tool), stdio=stdio)
 
         receipt = run_once(args.base_url, args.outbox, key, run)
         print("No work available" if receipt is None else json.dumps(receipt, ensure_ascii=True))
     except runner_signing.RunnerVersionMismatch:
         parser.exit(1, "Runner version mismatch (HTTP 409). Match the platform and Runner versions.\n")
+    except RunnerMCPPolicyError as exc:
+        parser.exit(1, f"Runner MCP configuration rejected: {exc}. Retain any outbox file.\n")
     except (OSError, ValueError, TypeError, KeyError, InvalidSignature, httpx.HTTPError) as exc:
         parser.exit(1, f"Runner failed ({type(exc).__name__}); retain any outbox file.\n")
     return 0
