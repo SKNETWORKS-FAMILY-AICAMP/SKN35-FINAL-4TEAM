@@ -189,11 +189,18 @@ def test_review4_keeps_exposed_types_held_and_reuses_identical_additions(state):
     splits = {t["code"]: t["split"] for t in pack["templates"]}
     assert all(splits[code] == "held" for code in PREVIOUSLY_DEV_EXPOSED)
     exposed = report["previously_dev_exposed_held_types"]
-    assert set(exposed["types"]) == set(PREVIOUSLY_DEV_EXPOSED) and len(exposed["tasks"]) == 15
-    assert any("포함한 값과 뺀 값" in s for s in pack["pack_version"]["premises"]["statements"])
+    if PROFILES[profile].get("same_splits_as"):
+        # 1218: every held type that was dev in any earlier version (v0.1 included), 5 tasks each.
+        assert set(PREVIOUSLY_DEV_EXPOSED) <= set(exposed["types"])
+        assert len(exposed["tasks"]) == 5 * len(exposed["types"])
+        assert set(report["held_reporting_groups"]) == {"all_held", "without_v02_v03_dev", "never_dev"}
+    else:
+        assert set(exposed["types"]) == set(PREVIOUSLY_DEV_EXPOSED) and len(exposed["tasks"]) == 15
+        assert any("포함한 값과 뺀 값" in s for s in pack["pack_version"]["premises"]["statements"])
     # Outside the 15 reviewed types, only the two types fixed in pack70_scenarios (12/17) may differ from review3.
+    # Profiles with changed_from_review3=None are pinned to a reference split instead (same_splits_as).
     old_dest = PROFILES["review3"]["dest"]
-    if old_dest.exists():
+    if old_dest.exists() and PROFILES[profile]["changed_from_review3"] is not None:
         old = {t["code"]: t for t in read(old_dest / "pack.json")["tasks"]}
         reviewed = {t["code"] for t in read(PROFILES["review4"]["review"] / "pack.json")["tasks"]}
         changed = {t["template"] for t in pack["tasks"] if t["code"] not in reviewed and t != old[t["code"]]}

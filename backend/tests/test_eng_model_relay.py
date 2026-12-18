@@ -10,7 +10,7 @@ import pytest
 from starlette.applications import Starlette
 from starlette.responses import JSONResponse, Response
 from starlette.routing import Route
-from test_eng_gateway import CODE, KEY, ReadOnlyPack, client, connect, plan
+from test_eng_gateway import CODE, KEY, OLD_PACK, ReadOnlyPack, client, connect, plan
 
 from slotagent.common.llm import Price
 from slotagent.engine.eng_gateway import Gateway
@@ -22,7 +22,7 @@ PRICE = Price(Decimal(1), Decimal(10))
 
 @pytest.fixture(scope="module")
 def pack():
-    return ReadOnlyPack(connect.PACK)
+    return ReadOnlyPack(OLD_PACK)
 
 
 def chat(content="", calls=(), usage=(100, 20)):
@@ -257,6 +257,7 @@ def test_second_submission_is_listed_but_first_one_is_graded(pack):
     assert result["output"] == {"who": "조사관"} and not result["rule_success"]
     assert result["last_submission"]["rule_success"]
     assert result["rejected_calls"] == [{"name": "submit_answer", "reason": "already_submitted"}]
+    assert result["submission_count"] == 2   # 성공률에는 안 넣고 표시만(② 12/18)
 
 
 def test_rejected_submission_is_not_reported_as_undelivered(pack):
@@ -310,6 +311,9 @@ def test_agent_own_tools_outside_gateway_are_listed(pack, path, tools, reply):
     result, _ = run(pack, [reply], use)
     chatting = path == "/chat/completions"
     assert result["outside_tools"] == {"offered": ["bash"] if chatting else ["web_search"], "called": ["bash"] if chatting else []}
+    # 부른 것만 별도 실패, 목록에만 있으면 표시만(② 12/18)
+    assert result["outside_gateway_tools"] == ("called" if chatting else "offered")
+    assert (result["failure_reason"] == "outside_tool_used") is chatting and not result["rule_success"]
     assert 0.04 < result["startup_sec"] < 5
 
 

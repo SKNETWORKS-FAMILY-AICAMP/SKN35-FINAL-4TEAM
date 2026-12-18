@@ -99,3 +99,12 @@ def test_load_stdio_refuses(tmp_path, spec):
     path.write_text(json.dumps(spec))
     with pytest.raises(ValueError):
         eng_serve.load_stdio(path)
+
+
+def test_worker_refuses_url_server_runner_accepts(tmp_path):
+    """주소 서버: 워커(allow_url=False)는 거절, 러너(기본값)는 받음 (② 12/18, ④ B안)."""
+    path = tmp_path / "s.json"
+    path.write_text(json.dumps({"kind": "local", "servers": {"github": {"url": "http://127.0.0.1:9/mcp"}}}))
+    with pytest.raises(ValueError, match="워커"):
+        eng_serve.load_stdio(path, allow_url=False)
+    assert isinstance(eng_serve.load_stdio(path), LocalStdioConfig)

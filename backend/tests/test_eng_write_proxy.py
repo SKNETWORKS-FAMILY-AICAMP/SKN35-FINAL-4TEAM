@@ -155,6 +155,19 @@ def test_unknown_result_is_settled_only_by_lookup():
     assert json.loads(look["tool_result"]) == {"write_ref": "w1", "status": "applied", "result": {"number": 301}}
 
 
+def test_write_result_shows_what_was_sent_not_the_expected_text():
+    """모델이 다른 글을 보냈으면 응답과 결과 조회도 그 글을 보임. 인자에 없는 칸과 목록은 시나리오 값 그대로."""
+    fixed = {"title": "정답 제목", "number": 301, "labels": ["x"]}
+    for status in ({"status": "ok"}, {"status": "unknown", "applied": True}):
+        scenario = {"schema_version": 1, "writes": [
+            {"capability": CAP_ISSUE, "target": ["ops-service"], "outcomes": [{**status, "result": fixed}]}]}
+        trace, _ = run([ASK, WRITE, call("get_write_result", write_ref="w1")], "끝", confirmation=APPROVE, write_scenario=scenario)
+        _, write, look = (json.loads(s["tool_result"]) for s in tools(trace))
+        assert look["result"] == {**fixed, "title": ISSUE["title"]} and ISSUE["title"] != fixed["title"]
+        assert write.get("result") == (look["result"] if status["status"] == "ok" else None)
+    assert fixed["title"] == "정답 제목"
+
+
 def test_lookup_can_stay_unknown():
     scenario = {"schema_version": 1, "writes": [{"capability": CAP_ISSUE, "target": ["ops-service"], "outcomes": [
         {"status": "unknown", "applied": True, "lookup": "unknown", "result": {"number": 301}}]}]}

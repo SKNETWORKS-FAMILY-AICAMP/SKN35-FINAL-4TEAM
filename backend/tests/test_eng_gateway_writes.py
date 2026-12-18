@@ -5,15 +5,16 @@ import json
 
 import httpx2
 import pytest
-from test_eng_gateway import ReadOnlyPack, TrialKey, client, connect, runner
+from test_eng_gateway import OLD_PACK, ReadOnlyPack, TrialKey, client, connect, runner
 from test_eng_stdio_pack import write
 
 from slotagent.common.llm import FakeModel, Reply, ToolCall
 from slotagent.engine.eng_gateway import Gateway
 from slotagent.engine.eng_stdio_pack import StdioPack
+from slotagent.grading.eng_explain import PUBLIC_ONLY, TREAT_AS_HELD
 
-PACK = ReadOnlyPack(connect.PACK, writes=True)
-PLANS = json.loads((connect.PACK / "reference/plans.json").read_text(encoding="utf-8"))
+PACK = ReadOnlyPack(OLD_PACK, writes=True)
+PLANS = json.loads((OLD_PACK / "reference/plans.json").read_text(encoding="utf-8"))
 WRITES = sorted(code for code, t in PACK.tasks.items()
                 if t.get("confirmation") or t.get("write_scenario") or any(c["kind"] == "exact_writes" for c in t["conditions"]))
 CONFIRM = "request_user_confirmation"
@@ -51,7 +52,7 @@ PACK_ACCESS = {t["name"]: t["access"] for t in PACK.tools}
 
 
 def test_write_tasks_are_all_dev_and_have_write_tools():
-    assert len(WRITES) == 69 and len(PACK.tasks) == 122 and "write" in PACK_ACCESS.values()
+    assert len(WRITES) == 63 and len(PACK.tasks) == 104 and "write" in PACK_ACCESS.values()  # 제한 6유형(18문항) 뺌
 
 
 @pytest.mark.parametrize("code", WRITES)
@@ -73,6 +74,46 @@ def test_grading_matches_our_own_loop(code):
             assert [s.get(key) for s in outside["trace"]["spans"]] == [s.get(key) for s in spans], (label, key)
         assert [{**i, "span_seq": 0} for i in outside["trace"]["write_intents"]] == [
             {**i, "span_seq": 0} for i in ours["write_intents"]], label
+
+
+def test_default_pack_has_no_type_kept_from_customers():
+    codes = {t["template"] for t in ReadOnlyPack(connect.PACK, writes=True).tasks.values()}
+    assert len(codes) == 15 and not codes & (TREAT_AS_HELD | PUBLIC_ONLY)
+
+
+def test_old_pack_hides_types_kept_from_customers():
+    """v0.3 은 제한 6유형이 dev 로 남아 있지만 외부 평가에는 열지 않습니다 (Codex 12/18)."""
+    for writes in (False, True):
+        pack = ReadOnlyPack(OLD_PACK, writes=writes)
+        assert pack.tasks and not {t["template"] for t in pack.tasks.values()} & (TREAT_AS_HELD | PUBLIC_ONLY)
+        assert not set(pack.scopes) & (TREAT_AS_HELD | PUBLIC_ONLY)
+
+
+def test_missing_pack_is_a_plain_error(tmp_path):
+    with pytest.raises(ValueError, match="저장소에 없습니다"):
+        ReadOnlyPack(tmp_path / "v0.5-350-review4b")
+
+
+@pytest.mark.parametrize("root", [connect.PACK, *(connect.PACK.parent / v for v in ("v0.5-350-review4b", "v0.5-350-1218"))], ids=lambda p: p.name)
+def test_default_pack_replays_reference_solutions_through_gateway(root):
+    """②의 새 팩: 정상 골든의 호출을 그대로 보내면 골든 기대값과 같고, 빈 답은 모두 실패해야 함."""
+    pack = ReadOnlyPack(root, writes=True)
+    assert len(ReadOnlyPack(root).tasks) == 5
+    golden = {}
+    for entry in json.loads((root / "pack.json").read_text(encoding="utf-8"))["golden"]:
+        if entry["kind"] == "success" and entry["task_code"] in pack.tasks:
+            golden.setdefault(entry["task_code"], entry)
+    assert set(golden) == set(pack.tasks)
+    for code, entry in golden.items():
+        trace = json.loads((root / entry["trace"]).read_text(encoding="utf-8"))
+        calls = [(s["name"], s["tool_args"]) for s in trace["spans"] if s["kind"] == "tool" and s["name"] != "submit_answer"]
+        submit = ("submit_answer", {"answer": json.loads(trace["final_answer"])})
+        result, _ = through_gateway(pack, code, [*calls, submit])
+        assert result["submitted"] and not result["rejected_calls"], code
+        wrong = {s: v for s, v in result["conditions"].items() if v is not None and v != entry["expected"]["conditions"][str(s)]}
+        assert not wrong and result["failure_reason"] in (None, "truth_judge_required"), (code, wrong, result["failure_reason"])
+        empty, _ = through_gateway(pack, code, [("submit_answer", {"answer": {}})])
+        assert empty["failure_reason"] == "rule_failed", code
 
 
 def customer(tmp_path, change=None):

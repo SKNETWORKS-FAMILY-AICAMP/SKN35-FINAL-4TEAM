@@ -1,5 +1,82 @@
 # 작업 인계 기록
 
+## 2026-12-18 · Claude(2번) · taemin (② 주소 서버 판정 회신 반영, 0원, 커밋 안 함)
+- ② 회신(질문지 `D:\final_test\to_role2\http_mcp_grading_1218.md`)을 반영. 계약 변경 없음. ② 에게 알릴 글 `D:\final_test\to_role2\http_mcp_grading_applied_1218.md`(미전달).
+  - 게이트웨이 `engine/eng_gateway.py`, `customer_http`(고객 문항 파일 + 주소 서버): info·exact_writes 는 판정 안 함(`undecided`=`data_not_frozen`). 관문 중 보류가 있으면 `failure_reason="data_not_frozen"`(행동 조건이 떨어져도 보류, ② 글대로). link·행동 조건 값은 계산해 `conditions` 에 남김. customer_stdio 는 그대로.
+  - 결과에 `submission_count`. 본 판정은 첫 **유효** 제출 그대로(사용자 결정: 내부 루프 `loop.py` 204행도 틀린 제출에 다시 낼 기회를 주므로 맞춤, ②에게 알림).
+  - 중계로 본 시행에서 우리 밖 도구를 호출하면 `failure_reason="outside_tool_used"`(다른 실패 위에 덮음), `outside_gateway_tools` = called/offered/none(전에는 늘 unknown).
+  - 사용자 결정: 워커·러너 `eng_serve.load_stdio` 가 url 서버 설정을 거절(우리 팩이 고객 주소 서버로 가는 경로 막음). 12/17 `test_eng_http_mcp_run` 완주 시험 3건은 거절 시험 2건으로 바꿈. 주소 서버는 `--pack` 에서만.
+- 시험: 게이트웨이·serve·러너 관련 10개 파일 통과, Ruff 0. 전체 시험 안 돌림.
+- 남은 것: 관문이 모두 info·exact_writes 인 고객 문항은 주소 서버에서 늘 보류(불러올 때 경고 없음). 등록 API 는 여전히 `transport: http` 를 받음(실행 때 거절).
+
+## 2026-12-18 · Claude(2번) · taemin (자동 종료 Codex 검증 반영, 0원, push 안 함)
+- 검증 `D:\final_test\codex\auto_close_1218\REPORT.md`(대상 `5485a94c`). P2 두 건 고침: (1) `run_once` 가 임대할 작업이 없어도 소진 풀이를 닫았으면 True 를 돌려 `--drain` 이 한도(100) 넘는 소진 풀이를 남기고 끝나지 않음. (2) `close_exhausted` 가 한 풀이의 DB 오류(잠금 대기 초과 등)는 경고만 남기고 다음 풀이로 넘어감, 연결이 끊긴 경우만 올림.
+- 시험 `test_eng_resume` 에 2건(한도 1로 drain, 잠긴 풀이 건너뜀). 고친 코드를 빼면 둘 다 실패하는 것 확인. 엔진 관련 11개 파일 329 통과.
+- Codex 의 동시 실행 시험 4건 시간 초과는 Codex 환경에서 연결 20개를 못 모은 것. 내 PC 에서는 통과(13건 23초).
+- Codex 확인 사실(정책은 그대로): 모두 환경 오류로 끝낸 것과 사람이 포기한 것이 둘 다 `failed / job_failed` 라 상태·통계에서 구분 안 됨. 순차 검정에서 앞 배치가 모두 환경 오류면 뒤 배치 대기 풀이도 취소됨. 경계 시험(유효 1개 + 나머지 env_error, 중간 배치)은 아직 없음.
+
+## 2026-12-18 · Claude(2번) · taemin (전체 시험, 시험 2개를 바뀐 동작에 맞춤, 5개로 나눠 커밋, push 안 함)
+- 전체 시험(Docker 2개 파일·`test_server_to_grading` 제외): 4037 통과 · 17 실패. 14건이 아래 자동 종료 변경 때문: `test_eng_advance_idempotency` 13건은 준비 단계에서 풀이를 모두 환경 오류로 만들어 채점 실행이 안 생김, `test_eng_stdio::test_start_failure_retry_limit` 는 세 번째 실패 뒤 pending → error. 나머지 3건은 알던 ② 해시 시험. 로그 `D:\final_test\full_test_1218\pytest2.txt`.
+- 고침(확인 내용은 그대로): idempotency 준비 단계는 풀이를 정상으로 끝내고 채점 행을 `grader_error` 로 채움, stdio 시험은 `test_eng_worker_stdio` 와 같은 기대값. 엔진 관련 10개 파일 315 통과, Ruff 는 ② `test_pack350_detailed.py` 1건만.
+- 커밋 5개: `as_sent` / 주소 MCP(httpx2 명시 포함) / 외부 평가 팩·제한 6유형 / 3번 소진 자동 종료 / handoff. taemin push·dev 반영은 아직.
+
+## 2026-12-18 · Claude(2번) · taemin (3번 소진한 풀이 자동 종료, 0원, 계약 변경 없음, 커밋 안 함)
+- 사용자 결정: 같은 풀이의 실행 작업이 3번 실패하고 원인이 `JOB_FAILURE_REASONS` 에 있으면 `resume_failed_trial` 의 소진 처리로 풀이를 error 로 닫고 실험은 계속. 매핑 못 하는 오류와 3번 전에 멈춘 작업(설정·미지원 오류)은 지금처럼 failed 로 남김.
+- `engine/advance.py` `close_exhausted`: 위 조건의 풀이를 찾아 소진 처리. 부르는 곳: 워커가 작업을 돌려줄 때(`eng_main._give_back`), `run_once` 의 만료 회수 뒤, 러너 `runner_queue.reclaim_expired`.
+- 시험 기대값을 바뀐 동작에 맞춤(3번째 실패 뒤 pending → error): `test_eng_resume`·`test_eng_runner_queue`·`test_eng_worker_stdio`·`test_eng_http_mcp_run` 각 1건. 새 시험 `test_close_exhausted_only_closes_mapped_third_failures`.
+- 추가(사용자 결정): `on_trial_finished` 가 범위 안 풀이가 모두 env_error 면 채점하지 않고 실험을 failed(`job_failed`)로 끝냄. agent_error·timeout 은 후보의 실패라 유효한 결과로 셈. 그래서 주소 서버 키가 틀리면 전에는 running 으로 멈췄고, 이제 12풀이 env_error 로 닫힌 뒤 실험 failed(채점·리포트 없음, 비용 0). 새 시험 `test_all_environment_failures_fail_the_experiment`.
+- 확인: 위 4개 파일과 worker·queue·completion·lock_observation·pipeline·pipeline_audit·exclusion_diagnostics·intake_runner_platform·pilot_1205 시험 통과, Ruff 0. 엔진 시험 전체는 중간에 멈춤(사용자 요청). 옆 세션 전체 시험은 이 변경 전.
+- 남은 것: `failed_jobs` 표시와 재개·포기 API 는 계약 변경안을 팀과 합의한 뒤.
+
+## 2026-12-18 · Claude(2번) · taemin (S′ 가 쓴 dev 집계 확인, 0원, 저장소 코드 변경 없음)
+- Codex 재검증 2(`D:\final_test\codex\recheck2_1218\REPORT.md`): 개선 경로 필터는 통과. `scripts/make_s_prime_1209.py` 는 `diagnose` 를 직접 불러 필터 밖. **사용자 결정: S′ 스크립트·산출물·sha 는 고정 그대로**, 기록만 남김.
+- S′(`s_prime_1209.json`, sha `8c353106…`)는 실험 2 dev 내보내기(sha `11b7cac7…`, 122문항, A 대 S)의 진단으로 만들었고, 제한 6유형이 모두 dev 로 진단에 들어감.
+- 재계산(`D:\final_test\s_prime_recheck_1218\RESULT.md`): 제외 없이는 고정본과 똑같이 재현. held 취급 3유형을 빼면 always_loaded 추가가 3개 → `query_issue_ids` 1개. `get_write_case` 는 `LATEST_CONFIRMATION_SCOPE`, `get_write_context` 는 `CONFIRMED_ISSUE_CREATE` 에서만 나옴. `RETRY_EXHAUSTED_READ`·`PUBLIC_ONLY` 3유형은 선택에 영향 없음.
+- ② 에게 보낼 글 `D:\final_test\to_role2\s_prime_held_types_1218.md` 는 **보내지 않음**: 12/10 결정으로 S′(SP)는 이번 held 에서 빠져 해석할 S′ held 결과가 없고, review4b 연습 서버에는 `get_write_context` 가 없어 S′ 를 그대로 못 씀(`get_write_case`·`query_issue_ids` 는 있음). 다음 라운드에 S′ 를 쓰게 되면 그때 이 결과(두 유형 제외 시 도구 1개)를 근거로 다시 정할 것.
+
+## 2026-12-18 · Claude(2번) · taemin (Codex 커밋 전 검증 반영, 0원, 커밋 안 함)
+- 근거: `D:\final_test\codex\uncommitted_review_1218\REPORT.md`.
+- 주소 MCP: `eng_http_mcp.py` 가 `httpx2` 로거를 WARNING 으로 올림(INFO 요청 로그에 서버 주소 전체가 남던 것). `test_eng_http_mcp_run` 401 시험이 INFO 로그에 주소가 없는지도 봄.
+- 제한 6유형(`TREAT_AS_HELD`·`PUBLIC_ONLY`)을 `grading/eng_explain.py` 로 옮기고, 외부 평가(`ReadOnlyPack`, 해시 대조 뒤 제외)와 개선(`improve.failure_digest`)에서도 뺌. v0.3 외부 평가 문항: 조회 53→41, 전체 122→104. 개선의 겹 배정은 그대로.
+- 없는 팩을 고르면 `FileNotFoundError` 대신 "평가팩이 이 저장소에 없습니다". 이 작업 중 taemin HEAD 가 `deb0a82`(review4b 포함)로 바뀌어 있었음(내가 한 것 아님).
+- Codex 재검증(`D:\final_test\codex\recheck_1218\REPORT.md`): 위 셋 확인됨. 지적 하나 반영: `draft_from_run`·`promote_from_run` 의 진단 집계(도구별 이유·건수)에도 제한 유형이 들어가던 것을 `improve._shareable` 로 뺌(겹 배정은 그대로). `test_uncovered_losses_are_prompt_side_without_model` 의 가짜 자료 유형 이름을 제한 없는 것으로 바꿈.
+- 안 고친 것: `--writes` 는 조회 목록 해시 검사를 안 함(전체 파일 SHA-256 만 기록). 가짜 쓰기 응답 `as_sent` 가 link 조건 근거로 쓰일 수 있는 점은 ②와 상의할 것.
+- 시험: 관련 9개 파일 통과, Ruff 0(남은 1건은 ② `test_pack350_detailed.py`). 전체 시험 안 돌림.
+
+## 2026-12-18 · Claude(2번) · taemin (주소 MCP 서버 남은 위험 점검, 0원, 커밋 안 함)
+- Docker 연결 시험(`test_eng_docker`·`test_eng_practice_docker`) 57건 통과. `_launch` 로 시작 코드를 옮긴 뒤 처음 돌림. stdio·주소 서버 시험 5개 파일도 통과.
+- `pyproject.toml` 에 `httpx2>=2.16.0` 명시(`eng_http_mcp.py` 가 직접 가져옴, 전에는 mcp 가 딸려 오는 것에 기댐). `uv lock` 결과 lock 은 2줄만 바뀌고 다른 판 변화 없음.
+- ④에게 보낼 글 `D:\final_test\to_role4\http_mcp_runner_report_1218.md`(미전달): 러너 CLI 가 서버 연결 실패 때 시행을 600초 묶는 것(반납 요청 없음), 리포트·화면에 "연습용 서버 기준"/"고정 자료 아님" 표시가 아예 없는 것(근거는 스냅숏 `transport`, `report_content` 에 칸이 필요하면 계약 변경).
+- 안 고친 것(정책 결정 필요): 작업이 3번 실패해도 실험이 running 으로 남는 것은 설계(사람이 `resume_failed_trial`/`abandon_failed_experiment` 로 정함). 그런데 두 함수를 부르는 API·명령·화면이 없어 사용자는 실험이 멈춘 것을 알 수 없음. 상태 API 에 표시하려면 계약 변경.
+- 남은 것: 남이 운영하는 주소 서버 + 실제 모델로 워커·러너 실행, OAuth·옛 SSE 전용 서버(지원 안 함).
+
+## 2026-12-18 · Claude(1번) · taemin (② review4b 확인, 커밋 안 함)
+- ② 가 `origin/dev` 에 `v0.5-350-review4b`·`scripts/check_split_overlap.py` 올림(`a1687fb`, `deb0a82`). taemin 에는 아직 없음. `git archive` 로 `D:\final_test\review4b_1218\` 에 꺼내 확인.
+- 결과: 골든 조건 7264 기대값 불일치 0(채점기 0.4.0), 빈 답 통과 0, 도구 없이 정답만 통과 0, dev↔held 응답 겹침 0(내 검사·② 스크립트 둘 다, ② 스크립트는 review4 에서 실패로 잡음). 게이트웨이로 dev 150 골든 호출 재생 일치. 조회 dev 문항 목록 해시는 dev8-review4 와 같음.
+- `eng_gateway._READ_INVENTORY` 에 review4b 추가. 팩이 taemin 에 없어 시험은 dev 합친 뒤 `test_eng_gateway_writes` 에 넣을 것. 기본 팩은 dev8-review4 그대로.
+- ② 12/18 회신: 본실험 = review4b, review5 는 안 고침. held 보고는 40유형·37유형(10유형 안은 편지로 다시 물음).
+
+## 2026-12-17 밤 · Claude(1번) · taemin (② 실패 근거 회신 적용, 외부 평가 기본 팩 변경, 커밋 안 함)
+- ② 회신: 겹치는 dev 3유형은 요약만, 새 팩에서 held 로 갈 3유형은 지금부터 held 취급, 본실험은 `v0.5-350-review4b`. **review4b 와 `scripts/check_split_overlap.py` 는 아직 원격 어느 브랜치에도 없음.** 겹침 주장은 따로 만든 검사로 대조해 맞음(조회 자료만, `D:\final_test\role2_review4_1217\overlap.py`). `v0.5-350-detailed` 에도 같은 겹침이 있음.
+- `api/eng_trial_explain.py`: `TREAT_AS_HELD`·`PUBLIC_ONLY` 유형 코드 목록. ②가 13쌍 검수에서 더 찾으면 여기에 더함. DB·과거 팩의 split 은 안 바꿈.
+- 외부 에이전트 평가(`scripts/eng_agent_connect.py`): 기본 팩 review5 → `v0.4-rebuild-dev8-review4`(6유형 없음, 15유형). 조회 문항은 5개뿐이라 75문항을 다 쓰려면 `--writes`. review5 는 `--pack-version` 으로만. 허용 목록에서 `v0.5-350-review4` 뺌. review4b 가 오면 `_READ_INVENTORY` 에 넣고 다시 확인. 아래 기록의 "review4 팩을 받음" 중 350 은 이걸로 바뀜.
+- 전체 시험(Docker 3개 파일 제외): 4038 통과 · 7 실패 · 10 건너뜀. 실패 7건은 앞과 같은 것(② 원본 해시 6, taemin 에 없는 `runpod_train.zip` 1). 결과 `D:\final_test\full_test_scope_1217\pytest.txt`.
+- 남은 위험: 개선(`orchestrator/improve.py`)은 팩의 dev 표시만 보므로 과거 팩으로 개선을 돌리면 held 취급 3유형도 쓰임.
+
+## 2026-12-17 밤 · Claude(1번) · taemin (주소 MCP 서버를 워커·러너로 끝까지 확인, 0원, 커밋 안 함)
+- 새 시험 `tests/test_eng_http_mcp_run.py` 3건: 등록(`transport: http`) → 실행 → 채점 → 리포트를 워커와 러너 CLI 로 각각 완주. 로컬 HTTP 시험 서버, 임시 DB, 가짜 모델. 시행마다 새로 접속하고 키·주소는 시행 기록과 리포트에 안 남음. 제품 코드는 안 고침. 아래 기록의 "러너·워커로 실제 실행 안 함"은 끝남.
+- 키가 틀리면 워커는 모델을 부르기 전에 멈춤(비용 0). 시행마다 3번 실패한 뒤 작업 failed·풀이 pending 이고 실험은 running 으로 남음(stdio 와 같은 기존 한계).
+- ④ 몫(안 고침): 러너 CLI 는 서버 시작이 실패하면 원인 한 줄 뒤에 긴 오류 추적을 내고 끝남(`runner_execute.py` 의 except 에 `ToolEnvironmentError` 없음). 받은 시행을 돌려주지 않아 임대 600초 동안 묶이고, 다시 실행하면 다음 시행을 또 받아 같은 일이 반복됨. 실행 명령 방식 서버도 같은 코드.
+- 관련 시험 7개 파일 통과, Ruff 0(고친 파일). 전체 시험은 이 시험을 더하기 전에 돌림. 남이 운영하는 주소 서버·실제 모델로 워커·러너를 돌린 것은 아님.
+
+## 2026-12-17 밤 · Claude(1번) · taemin (② review4 팩 확인, 외부 평가가 새 팩을 받음, 가짜 쓰기 응답이 보낸 값을 보임, 0원, 커밋 안 함)
+- 쓰기 응답(`engine/write_proxy.py` `as_sent`): `write_scenario` 결과의 글 칸 이름이 쓰기 인자와 같으면 실제로 보낸 값을 돌려줌. 결과 조회도 같음. 인자에 없는 칸과 목록은 시나리오 값 그대로. 계약·팩·DB 변경 없음. 영향: 경보 중지 문항의 응답 `ends_at` 이 `10:30` 에서 ISO 전체 시각으로 바뀜(답 형식 HH:MM 은 새 팩 규칙에만 공개, v0.3 에는 없음). 이 변경 앞뒤의 쓰기 실험은 합치지 않음.
+- 외부 평가(`eng_gateway.py`, `scripts/eng_agent_connect.py --pack-version`): `v0.4-rebuild-dev8-review4`·`v0.5-350-review4` 의 dev 문항도 엶(기본은 v0.3 그대로). 새 팩은 조회 전용 문항이 5개뿐이라 `--writes` 와 같이 씀. 두 팩 dev 의 정상 골든을 게이트웨이로 다시 보내 기대값과 같고 빈 답은 모두 실패.
+- 새 팩 확인: 골든 기대값 불일치 0(채점기 0.4.0), 빈 답 통과 0, 도구 없이 정답만 내서 통과 0(`v0.3-grader020-review5` 는 빈 답 4문항). 아래 "② 답 대기" 중 빈 답·조회 없는 정답은 새 팩을 쓰면 해당 없음.
+- ② 몫으로 찾은 것: 예전에 dev 였던 held 유형이 3개가 아니라 30개(v0.1 이 전부 dev), CRLF 로 계산한 원본 해시 때문에 보존 시험 6건 실패. 보낼 글 `D:\final_test\to_role2\review4_check_1217.md`(미전달). 확인 스크립트 `D:\final_test\role2_review4_1217\`.
+- 시험: Docker·v0.2 서버 시험 뺀 전체 4,029 통과 / 7 실패 / 10 건너뜀. 실패는 위 보존 시험 6건과 zip 이 없는 `test_judge_runpod_train` 1건뿐(로그 `D:\final_test\full_test_review4_1217\pytest.txt`). Ruff 1건은 ② 파일(`test_pack350_detailed.py` 안 쓰는 import).
+- 안 한 것: Docker 시험, 실제 모델, dev 의 `38874c5`(`runpod_train.zip`) 합치기.
+
 ## 2026-12-17 밤 · Claude(2번) → Claude(1번) · 작업 넘김 (이제 1번에서만 작업)
 - 2번이 하던 일은 모두 커밋해 taemin·dev 에 올림. 커밋 안 된 수정 없음. 돌고 있는 작업·유료 실행 없음.
 - 끝난 것: 외부 에이전트 로컬 평가(`scripts/eng_agent_connect.py`)가 조회·쓰기 문항, 고객 문항 파일(`--pack`), 모델 중계(비용 기록), 주소로 접속하는 MCP 서버까지 됨. 외부 에이전트를 정식 러너에 넣는 일은 ④ 일정에 있으니 다시 제안하지 않음.

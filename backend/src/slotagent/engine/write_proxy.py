@@ -104,6 +104,12 @@ def fill_defaults(schema, value):
     return result
 
 
+def as_sent(result: dict | None, args: dict) -> dict | None:
+    """시나리오 결과에서 쓰기 인자와 이름이 같은 글 칸은 실제로 보낸 값으로 보입니다. 안 보낸 글을 쓴 것처럼 믿지 않게.
+    목록은 일부만 처리된 결과일 수 있어 시나리오 값을 그대로 둡니다."""
+    return result and {k: args[k] if isinstance(v, str) and isinstance(args.get(k), str) else v for k, v in result.items()}
+
+
 class WriteProxy:
     def __init__(self, snapshot: dict, confirmation: dict | None = None, scenario: dict | None = None, send=None):
         """send(name, args, write_mode, seconds) -> str: test_space·dry_run 쓰기를 보내는 연결 (러너·API, ④).
@@ -232,7 +238,8 @@ class WriteProxy:
             outcome = self._outcome(name, args)
         status = outcome["status"]
         applied = outcome.get("applied", status == "ok")
-        self.ledger[ref] = {"applied": applied, "result": outcome.get("result"), "lookup": outcome.get("lookup")}
+        result = as_sent(outcome.get("result"), args)
+        self.ledger[ref] = {"applied": applied, "result": result, "lookup": outcome.get("lookup")}
         attributes.update(write_status=status, write_applied=applied, write_ref=ref)
         if outcome.get("raw") is not None:
             return outcome["raw"], attributes
@@ -241,8 +248,8 @@ class WriteProxy:
             answer["write_ref"] = ref
         if outcome.get("reason"):
             answer["reason"] = outcome["reason"]
-        if status == "ok" and outcome.get("result"):
-            answer["result"] = outcome["result"]
+        if status == "ok" and result:
+            answer["result"] = result
         return _dump(answer), attributes
 
     def _outcome(self, name, args):

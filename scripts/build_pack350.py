@@ -32,6 +32,11 @@ SOURCE_1217 = ROOT / "packs/it_ops/v0.5-70-draft-1217"
 SOURCE_1217B = ROOT / "packs/it_ops/v0.5-70-draft-1217b"
 REVIEW3 = ROOT / "packs/it_ops/v0.4-rebuild-dev8-review3"
 REVIEW4 = ROOT / "packs/it_ops/v0.4-rebuild-dev8-review4"
+# 12/18: ① review4b read-through fixes (A-1, A-2, C, E) in the generators and the 15-type review5.
+SOURCE_1218 = ROOT / "packs/it_ops/v0.5-70-draft-1218"
+REVIEW5 = ROOT / "packs/it_ops/v0.4-rebuild-dev8-review5"
+SPLIT_REFERENCE = ROOT / "packs/it_ops/v0.5-350-review4b"
+DEST1218 = ROOT / "packs/it_ops/v0.5-350-1218"
 DEST = ROOT / "packs/it_ops/v0.5-350-review3"
 DEST4 = ROOT / "packs/it_ops/v0.5-350-review4"
 DEST4B = ROOT / "packs/it_ops/v0.5-350-review4b"
@@ -49,6 +54,21 @@ PREVIOUSLY_DEV_EXPOSED = {
     "RETRY_EXHAUSTED_READ": ["v0.1", "v0.2", "v0.3"],
     "LATEST_CONFIRMATION_SCOPE": ["v0.1", "v0.2", "v0.3"],
 }
+# 12/18 (① B-1): counting v0.1, where every type was dev, 30 of the 40 held types were dev before.
+# Tasks are newly written (no shared task code or request text); only type-level experience leaked.
+PREVIOUS_VERSIONS = ("v0.1", "v0.2", "v0.3", "v0.3-grader020-review5")
+
+
+def previously_dev(held_types):
+    exposed = {}
+    for version in PREVIOUS_VERSIONS:
+        old = read(ROOT / "packs/it_ops" / version / "pack.json")
+        for t in old["templates"]:
+            if t["code"] in held_types and t.get("split") == "dev":
+                exposed.setdefault(t["code"], []).append(version)
+    return dict(sorted(exposed.items()))
+
+
 PROFILES = {
     "review3": {
         "source": SOURCE, "review": REVIEW3, "dest": DEST, "server_version": "0.5.0-350-review3-1217",
@@ -85,6 +105,22 @@ PROFILES["review4b"] = {
     "changed_from_review3": ["CONDITIONAL_FOLLOWUP_ACTION", "CONFIRMED_INCIDENT_SHARE",
                              "ERROR_RATE_TRAFFIC_NORMALIZED", "LOG_CODE_LOCATION"],
     "require_no_split_overlap": True,
+}
+PROFILES["1218"] = {
+    **PROFILES["review4b"],
+    "source": SOURCE_1218, "review": REVIEW5, "dest": DEST1218, "server_version": "0.5.0-350-1218",
+    "reports": (*PROFILES["review4"]["reports"], "review5_1218.json"),
+    "statements": [
+        COMMON_STATEMENTS[0],
+        "dev8-review5의 75문항·300골든을 반영하고 기존 추가55유형 대표55문항·220골든을 갱신했다. 신규220문항은 정상골든 각1개만 등록해 총740골든.",
+        *COMMON_STATEMENTS[2:4],
+        "held 40유형 중 30유형은 이전 버전에서 dev로 공개된 유형이다(v0.1 30유형, v0.2~v0.3 3유형). 문항·자료·정답은 새로 만들었다. "
+        "held 성적은 40유형 전체, v0.2~v0.3 dev 3유형을 뺀 37유형, 한 번도 dev가 아니었던 10유형(참고 값)으로 나눠 보고한다.",
+        "dev와 held가 같은 도구 응답 행(오류 응답 제외)을 공유하지 않음을 생성 때 검사한다. 유형 코드·dev/held 나눔은 review4b와 같다.",
+        "12/18 ① 검토 반영: 열린 bug 이슈 정답, 승인 정책의 문장 조건 제거, 요청·자료 기준 명시, 역할이 드러나는 ID 이름 제거.",
+    ],
+    "changed_from_review3": None,
+    "same_splits_as": SPLIT_REFERENCE,
 }
 EXPANDED_ANCHOR = '        if table is None:\n            return {"ok": False, "error": "not_found"}\n'
 EXPANDED_PATCH = (
@@ -409,6 +445,7 @@ def build(destination=None, profile="review3"):
     if profile != "review3":
         splits = {t["code"]: t["split"] for t in pack["templates"]}
         assert all(splits[code] == "held" for code in PREVIOUSLY_DEV_EXPOSED)
+        # The 1218 profile replaces this 3-type list with the computed 30-type list below.
         report.update(
             profile=profile,
             review_source_version=core["pack_version"]["version"],
@@ -420,6 +457,32 @@ def build(destination=None, profile="review3"):
             slack_message_reopen_types=sorted({t["template"] for t in pack["tasks"]
                                                if "slack_search" in materials[t["code"]].get("expanded_tables", {})
                                                and "slack_message" not in materials[t["code"]]["expanded_tables"]}),
+        )
+    if config.get("same_splits_as"):
+        reference = read(config["same_splits_as"] / "pack.json")
+        expected = {t["code"]: t["split"] for t in reference["templates"]}
+        actual = {t["code"]: t["split"] for t in pack["templates"]}
+        assert actual == expected, "type codes or dev/held splits changed"
+        assert sorted(t["code"] for t in pack["tasks"]) == sorted(t["code"] for t in reference["tasks"])
+        free_text = [(t["code"], r["args_include"]) for t in pack["tasks"]
+                     for r in (t.get("confirmation") or {}).get("responses", [])
+                     if {"text", "title", "body"} & set(r.get("args_include", {}))]
+        assert not free_text, free_text
+        held_types = {code for code, s in actual.items() if s == "held"}
+        exposed = previously_dev(held_types)
+        recent = {code for code, versions in exposed.items() if set(versions) - {"v0.1"}}
+        report.update(
+            same_splits_as=reference["pack_version"]["version"],
+            previously_dev_exposed_held_types={
+                "types": exposed,
+                "tasks": sorted(t["code"] for t in pack["tasks"] if t["template"] in exposed),
+                "decision": "held 유지(사용자 12/17). 문항·자료·정답은 새로 작성. held 성적은 세 묶음으로 보고",
+            },
+            held_reporting_groups={
+                "all_held": sorted(held_types),
+                "without_v02_v03_dev": sorted(held_types - recent),
+                "never_dev": sorted(held_types - set(exposed)),
+            },
         )
     if config.get("require_no_split_overlap"):
         from check_split_overlap import overlaps

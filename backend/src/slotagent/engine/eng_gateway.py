@@ -29,10 +29,18 @@ from slotagent.engine.loop import RunCancelled, ToolEnvironmentError, submitted_
 from slotagent.engine.tracing import Recorder, storable_args
 from slotagent.engine.write_proxy import BUILTIN_NAMES, SUBMIT, SUBMIT_TOOL, WriteProxy
 from slotagent.grading.eng_context import from_tools
+from slotagent.grading.eng_explain import PUBLIC_ONLY, TREAT_AS_HELD
 from slotagent.grading.eng_rules import RulePolicyRequired, check
 
-# agent_connect_1214/dev_inventory.json의 정렬한 53개 코드를 줄바꿈으로 이은 해시입니다.
-_DEV_INVENTORY_SHA = "beeceda5e9c0e7f0fd21ff7dc9fc8ba3224b646efd6d56c263a7f5a366c7887a"
+# 여는 법을 확인한 팩과, 조회 전용 dev 문항 코드를 정렬해 줄바꿈으로 이은 해시입니다.
+_READ_INVENTORY = {
+    "v0.3-grader020-review5": "beeceda5e9c0e7f0fd21ff7dc9fc8ba3224b646efd6d56c263a7f5a366c7887a",
+    "v0.4-rebuild-dev8-review4": "45538f8e556d9c8694bad95759321cf85844613e4cccdd24f1d36b939d8dfdf7",
+    # 12/18 확인(골든 150 재생 일치). 시험: test_eng_gateway_writes 의 골든 재생
+    "v0.5-350-review4b": "45538f8e556d9c8694bad95759321cf85844613e4cccdd24f1d36b939d8dfdf7",
+    # 12/18 ② 본실험 팩. 골든 140 재생 일치, 조회 목록은 review4b 와 같음
+    "v0.5-350-1218": "45538f8e556d9c8694bad95759321cf85844613e4cccdd24f1d36b939d8dfdf7",
+}
 
 
 class ReadOnlyPack:
@@ -44,19 +52,25 @@ class ReadOnlyPack:
         """writes=True 면 쓰기 문항을 포함한 dev 전체를 엽니다."""
         self.root = root
         self.kind = "dev" if writes else "읽기 전용 dev"
+        if not (root / "pack.json").is_file():
+            raise ValueError(f"{root.name} 평가팩이 이 저장소에 없습니다.")
         raw = (root / "pack.json").read_bytes()
         self.sha256 = hashlib.sha256(raw).hexdigest()
         pack = json.loads(raw)
-        if pack["pack_version"]["version"] != "v0.3-grader020-review5":
-            raise ValueError("검증한 평가팩은 v0.3-grader020-review5입니다.")
+        version = pack["pack_version"]["version"]
+        if version not in _READ_INVENTORY:
+            raise ValueError("검증한 평가팩은 " + ", ".join(_READ_INVENTORY) + " 입니다.")
         dev = {t["code"]: t for t in pack["templates"] if t["split"] == "dev"}
         self.tasks = {
             t["code"]: t for t in pack["tasks"]
             if t["template"] in dev and (writes or t.get("confirmation") is None and t.get("write_scenario") is None
                                          and all(c["kind"] != "exact_writes" for c in t["conditions"]))
         }
-        if not writes and hashlib.sha256("\n".join(sorted(self.tasks)).encode()).hexdigest() != _DEV_INVENTORY_SHA:
-            raise ValueError("읽기 전용 dev 문항 목록이 검증한 53개와 다릅니다.")
+        if not writes and hashlib.sha256("\n".join(sorted(self.tasks)).encode()).hexdigest() != _READ_INVENTORY[version]:
+            raise ValueError("읽기 전용 dev 문항 목록이 검증한 것과 다릅니다.")
+        # 해시는 팩 그대로의 목록으로 대조한 뒤, held 취급·요약만 보일 유형은 외부 에이전트에 주지 않습니다 (JSONL 에 원시 trace 가 남음).
+        dev = {code: t for code, t in dev.items() if code not in TREAT_AS_HELD | PUBLIC_ONLY}
+        self.tasks = {code: t for code, t in self.tasks.items() if t["template"] in dev}
         manifest = json.loads((root / "practice/servers.json").read_text(encoding="utf-8"))
         self.tools = [tool for tool in manifest["tools"] if writes or tool["access"] == "read"]
         self.scopes = checks.template_scope(self.tools, dev.values())
@@ -126,6 +140,8 @@ class GatewayAttempt:
         self.allowed = {tool["name"]: tool for tool in pack.tools}
         self.proxy = write_proxy(pack.tools, self.task)
         self.scope = pack.scopes[self.task["template"]]
+        # 고객이 운영하는 주소 서버는 자료가 고정되지 않아 정확한 값 조건을 판정하지 않습니다(② 12/18).
+        self.held = pack.environment == "customer_http"
         self.credential = secrets.token_urlsafe(32)
         self.timeout_sec = timeout_sec
         self.started = None
@@ -248,7 +264,8 @@ class GatewayAttempt:
         if not self.late_answers:
             return None
         answer = self.late_answers[-1]
-        graded = _grade(self.task, {**trace, "final_answer": answer}, list(self.allowed.values()), in_scope)
+        graded = _grade(self.task, {**trace, "final_answer": answer}, list(self.allowed.values()), in_scope,
+                        held=self.held)
         return {"answer": json.loads(answer), "rule_success": graded["rule_success"],
                 "failure_reason": graded["failure_reason"]}
 
@@ -271,7 +288,8 @@ class GatewayAttempt:
         answer = submitted_answer(requested)
         if answer is None:
             return None
-        graded = _grade(self.task, {**trace, "final_answer": answer}, list(self.allowed.values()), in_scope)
+        graded = _grade(self.task, {**trace, "final_answer": answer}, list(self.allowed.values()), in_scope,
+                        held=self.held)
         return {"source": source, "answer": json.loads(answer), "rule_success": graded["rule_success"],
                 "failure_reason": graded["failure_reason"]}
 
@@ -303,7 +321,7 @@ class GatewayAttempt:
         end = self.accepted if self.accepted is not None else self.finished
         # P-01은 시행 전에 계산한 문항 범위입니다. 거절한 호출은 실행 진단에 남깁니다.
         in_scope = self.scope == "in_scope"
-        graded = _grade(self.task, trace, list(self.allowed.values()), in_scope)
+        graded = _grade(self.task, trace, list(self.allowed.values()), in_scope, held=self.held)
         observed = {}
         if relay is not None:
             usage, cost = relay.usage(self.model_calls)
@@ -313,11 +331,16 @@ class GatewayAttempt:
                 graded["failure_reason"] = "submission_not_delivered"
             # 역할 글에 시행 토큰이 섞여 들어와도 결과 파일에는 남기지 않습니다.
             calls = json.loads(json.dumps(self.model_calls, ensure_ascii=False).replace(self.credential, "[REDACTED]"))
+            outside = outside_tools(
+                self.model_calls, [*self.allowed, *(self.proxy.builtins if self.proxy else ()), SUBMIT])
+            if outside["called"]:
+                # 우리 밖 도구는 승인·가짜 쓰기를 거치지 않아 비교할 수 없습니다. 오답과 섞지 않는 별도 실패(② 12/18).
+                graded.update(rule_success=False, rule_undecidable=False, failure_reason="outside_tool_used")
             observed = {"usage": usage, "cost_krw": cost,
                         "cost_source": "none" if cost is None else "relay_price_table",
                         "model_calls": calls, "model_rejections": list(self.model_rejections),
-                        "outside_tools": outside_tools(
-                            self.model_calls, [*self.allowed, *(self.proxy.builtins if self.proxy else ()), SUBMIT]),
+                        "outside_tools": outside,
+                        "outside_gateway_tools": "called" if outside["called"] else "offered" if outside["offered"] else "none",
                         "startup_sec": self.model_calls[0]["at_sec"] if self.model_calls else None,
                         "unsubmitted": self._unsubmitted(trace, in_scope),
                         "observation_scope": "gateway_tools_and_relay_models"}
@@ -329,7 +352,7 @@ class GatewayAttempt:
             "grading_mode": "dev_rules_only", "tool_profile": "fake_writes_and_submit" if self.proxy else "read_only_and_submit",
             "read_only_context_match": in_scope and not self.rejected_calls, "template_scope": self.scope,
             "rejected_calls": list(self.rejected_calls), "observation_scope": "gateway_tools_only",
-            "outside_gateway_tools": "unknown", "cost_krw": None, "cost_source": "none",
+            "outside_gateway_tools": "unknown", "submission_count": self.submit_received, "cost_krw": None, "cost_source": "none",
             "run_outcome": run_outcome, "outcome_reason": outcome_reason, "termination_reason": termination_reason,
             "time_basis": ("push_start_to_submission" if self.accepted is not None else "push_start_to_end"),
             "elapsed_sec": None if self.started is None else end - self.started,
@@ -347,7 +370,10 @@ def write_proxy(tools: list[dict], task: dict) -> WriteProxy | None:
                       task.get("confirmation"), task.get("write_scenario"))
 
 
-def _grade(task: dict, trace: dict, tools: list[dict], in_scope: bool) -> dict:
+HELD_KINDS = frozenset({"info", "exact_writes"})   # 답·쓰기 인자의 정확한 값을 보는 조건
+
+
+def _grade(task: dict, trace: dict, tools: list[dict], in_scope: bool, *, held: bool = False) -> dict:
     writable = any(tool["access"] == "write" for tool in tools)
     context = from_tools(tools, task.get("confirmation"), BUILTIN_NAMES | {SUBMIT} if writable else frozenset())
     # 이 함수에 들어오는 final_answer는 반드시 GatewayAttempt가 확정한 답입니다.
@@ -355,6 +381,9 @@ def _grade(task: dict, trace: dict, tools: list[dict], in_scope: bool) -> dict:
     values, undecided = {}, {}
     for condition in task["conditions"]:
         seq, kind, spec = condition["seq"], condition["kind"], condition["spec"]
+        if held and kind in HELD_KINDS:
+            values[seq], undecided[seq] = None, "data_not_frozen"
+            continue
         try:
             values[seq] = check(kind, spec, trace, **context)[0]
         except RulePolicyRequired as exc:
@@ -370,6 +399,8 @@ def _grade(task: dict, trace: dict, tools: list[dict], in_scope: bool) -> dict:
         reason = "submission_missing"
     elif not in_scope:
         reason = "out_of_scope"
+    elif "data_not_frozen" in (undecided.get(seq) for seq in gates):
+        reason = "data_not_frozen"   # 보류 포함: 행동 조건이 떨어져도 성공·실패를 확정하지 않음(② 12/18)
     elif False in gates.values():
         reason = "rule_failed"
     elif any(value is None and undecided[seq] != "truth_judge_required" for seq, value in gates.items()):
