@@ -87,6 +87,9 @@ def test_lookup_after_a_malformed_write_still_counts(before, first, expected):
     assert eng_rules.check("link", spec, trace(spans=spans), **context)[0] is expected
     if first.get("error") == REJECTED:   # 거절된 쓰기만 있으면 쓰지 않은 것
         assert eng_rules.check("link", spec, trace(spans=spans[:2]), **context)[0] is False
+        # 도구 문맥이 불완전해도 거절된 모르는 이름 때문에 판정을 미루지 않음
+        unknown = [{**spans[0], "name": "no_such_tool", "attributes": {}}, *spans[1:]]
+        assert eng_rules.check("link", spec, trace(spans=unknown), **{**context, "tool_access_complete": False})[0] is True
 
 
 @pytest.mark.parametrize(("order", "expected"), [
