@@ -7,10 +7,14 @@ from test_eng_http_mcp_run import (
     AskThenAnswer,
     check_done,
     listening,
-    platform as platform,
-    runner as runner,
     servers_file,
     work,
+)
+from test_eng_http_mcp_run import (
+    platform as platform,
+)
+from test_eng_http_mcp_run import (
+    runner as runner,
 )
 
 from slotagent.common.contracts import validate

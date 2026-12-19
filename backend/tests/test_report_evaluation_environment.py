@@ -76,6 +76,7 @@ def test_customer_summary_rejects_empty_duplicate_or_wrong_environment(rows):
 
 def test_customer_gateway_result_is_consumed_directly(tmp_path):
     from test_eng_stdio_pack import ANSWER, run, write
+
     from slotagent.engine.eng_stdio_pack import StdioPack
 
     async def solve(mcp):
@@ -90,6 +91,7 @@ def test_customer_gateway_result_is_consumed_directly(tmp_path):
 def test_actual_customer_http_hold_is_not_reported_as_wrong_answer(tmp_path):
     from test_eng_http_mcp import serve
     from test_eng_stdio_pack import ANSWER, run, write
+
     from slotagent.engine.eng_stdio_pack import StdioPack
 
     async def solve(mcp):
