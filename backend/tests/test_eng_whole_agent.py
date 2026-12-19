@@ -1,0 +1,152 @@
+"""① 외부 에이전트 등록 계약(whole_agent): 스키마·등록 검사·DB 0020. 실행은 아직 없음 (12/19 통보, P-15 CLI 쪽)."""
+
+import copy
+
+import psycopg
+import pytest
+from conftest import load
+from psycopg.types.json import Jsonb
+
+from slotagent.common import checks, contracts
+from slotagent.common.snapshot import SnapshotError, merge_snapshot
+
+H = "sha256:" + "a" * 64
+ENGINE = {"schema_version": 1, "kind": "whole_agent", "run_by": "engine"}
+CLI = {"schema_version": 1, "kind": "whole_agent", "run_by": "cli", "agent": {"name": "codex-cli", "version": "1.2.3"},
+       "image_digest": H, "setup_hash": H, "network": "sealed", "model_access": "relay",
+       "models": [{"provider": "openai", "name": "gpt-6.2-sol"}]}
+SPEC = load("agent_version.json")["spec"]
+READ, WRITE = (next(t["name"] for t in SPEC["tools"] if t["access"] == a) for a in ("read", "write"))
+ROLES = [{"name": "finder", "tools": [READ], "final": False}, {"name": "closer", "tools": [WRITE], "final": True}]
+HANDOFF = [{"name": "transfer_task", "description": "다음 담당에게 넘김", "parameters": {"type": "object"}}]
+OLD = {k: v for k, v in load("config_snapshot.B.json").items() if not k.startswith(("$", "_"))}
+OLD = OLD.get("config_snapshot", OLD)
+
+
+def snap(agent, **change):
+    out = copy.deepcopy(OLD)
+    out["whole_agent"] = {k: v for k, v in agent.items() if k not in ("schema_version", "kind")}
+    out["runtime"]["answer_tool"] = True
+    if agent["run_by"] == "cli":
+        for key in ("model", "instructions", "tool_search"):
+            out.pop(key, None)
+    return {**out, **change}
+
+
+def without(value, key):
+    return {k: v for k, v in value.items() if k != key}
+
+
+@pytest.mark.parametrize("spec", [
+    ENGINE, CLI, {**CLI, "roles": ROLES, "handoff_tools": HANDOFF},
+    {**CLI, "image_digest": None, "network": "open", "model_access": "direct", "models": []},
+])
+def test_component_is_accepted(spec):
+    contracts.validate("component_spec", spec)
+    contracts.validate("config_snapshot", snap(spec))
+
+
+@pytest.mark.parametrize("spec", [
+    {**CLI, "agent": {"name": "codex-cli", "version": "latest"}}, {**CLI, "image_digest": None}, {**ENGINE, "network": "sealed"},
+    without(CLI, "setup_hash"), {**CLI, "token": "x"}, {**CLI, "roles": ROLES[:1]},
+    {**CLI, "handoff_tools": [{"name": "t", "parameters": {}}]},
+])
+def test_component_is_rejected(spec):
+    assert contracts.errors("component_spec", spec)
+    assert contracts.errors("config_snapshot", snap(spec))
+
+
+def test_snapshot_shape():
+    contracts.validate("config_snapshot", OLD)   # 지금까지의 스냅숏은 그대로
+    for bad in (without(OLD, "model"), without(OLD, "instructions"), without(snap(ENGINE), "model"),
+                snap(CLI, model=OLD["model"]), snap(CLI, instructions="x"),
+                snap(CLI, runtime={**OLD["runtime"], "answer_tool": False}), snap(CLI, runtime=without(snap(CLI)["runtime"], "answer_tool"))):
+        assert contracts.errors("config_snapshot", bad)
+
+
+def test_roles_and_handoff_tools_match_the_evaluation_tools():
+    checks.check_whole_agent(ENGINE, SPEC)
+    checks.check_whole_agent({**CLI, "roles": ROLES, "handoff_tools": HANDOFF}, SPEC)
+    finder, closer = ROLES
+
+    def handoff(*names):
+        return {"handoff_tools": [{**HANDOFF[0], "name": n} for n in names]}
+
+    for change, message in (
+        ({"roles": [finder, {**closer, "name": "finder"}]}, "역할 이름"), ({"roles": [finder, {**closer, "final": False}]}, "final"),
+        ({"roles": [{**finder, "final": True}, closer]}, "final"), ({"roles": [{**finder, "tools": ["no_such"]}, closer]}, "no_such"),
+        (handoff("a", "a"), "겹칩니다"), (handoff(READ), READ), (handoff("mcp__slotagent__" + WRITE), WRITE),
+        (handoff("submit_answer"), "submit_answer"), (handoff("request_user_confirmation"), "request_user_confirmation"),
+    ):
+        with pytest.raises(checks.CheckError, match=message):
+            checks.check_whole_agent({**CLI, **change}, SPEC)
+
+
+def test_whole_agent_goes_only_into_the_whole_agent_slot():
+    whole, github = {"service": None, "access": None}, {"service": "github", "access": "read"}
+    tool = load("slot_and_candidates.json")["candidates"][0]["component_spec"]
+    prompt = {"schema_version": 1, "kind": "prompt", "instructions": "x"}
+    checks.check_component(CLI, whole)
+    checks.check_component(tool, github)
+    checks.check_component(prompt, github)
+    for comp, slot in ((CLI, github), (tool, whole), (prompt, whole)):
+        with pytest.raises(checks.CheckError, match="에이전트 전체 자리"):
+            checks.check_component(comp, slot)
+
+
+def test_execution_stays_closed_until_the_worker_supports_it():
+    rows = load("slot_and_candidates.json")
+    candidate = {**rows["candidates"][1], "component_kind": "whole_agent", "component_spec": CLI}
+    with pytest.raises(SnapshotError, match="다음 단계"):
+        merge_snapshot(load("agent_version.json"), rows["slot"], candidate)
+
+
+@pytest.fixture
+def db(pg):
+    """(쓰기 함수, 거절 확인 함수, 에이전트 버전, 사용자). 끝나면 모두 되돌림."""
+    with psycopg.connect(pg) as conn:
+        def one(query, *values):
+            return conn.execute(query, values).fetchone()[0]
+
+        def refuse(error, query, *values):
+            with pytest.raises(error), conn.transaction():
+                conn.execute(query, values)
+
+        user = one("INSERT INTO sa_users(email,name) VALUES ('whole@example.test','확인') RETURNING user_id")
+        agent = one("INSERT INTO sa_agents(owner_id,name) VALUES (%s,'비교') RETURNING agent_id", user)
+        version = one("""INSERT INTO sa_agent_versions(agent_id,version_no,connection_type,control_level,model_provider,model,instructions,spec,spec_hash)
+                         VALUES (%s,1,'spec_upload','C2','openai','m','i',%s,'h') RETURNING agent_version_id""", agent, Jsonb(SPEC))
+        yield one, refuse, version, user
+        conn.rollback()
+
+
+SLOT = "INSERT INTO sa_slots(agent_version_id,name,service,access,comparable) VALUES (%s,%s,%s,%s,true) RETURNING slot_id"
+CANDIDATE = """INSERT INTO sa_candidates(slot_id,label,name,component_kind,component_spec,spec_hash,confirmed_by)
+               VALUES (%s,%s,%s,'whole_agent',%s,%s,%s) RETURNING candidate_id"""
+
+
+def test_slot_and_candidate_rows(db):
+    one, refuse, version, user = db
+    slot = one(SLOT, version, "에이전트 전체", None, None)
+    refuse(psycopg.errors.UniqueViolation, SLOT, version, "에이전트 전체 2", None, None)
+    refuse(psycopg.errors.CheckViolation, SLOT, version, "반쪽", "github", None)
+    one(SLOT, version, "GitHub 조회", "github", "read")
+    assert one(CANDIDATE, slot, "A", "우리", Jsonb(ENGINE), "a", None)
+    handoff = Jsonb({**CLI, "handoff_tools": HANDOFF})
+    refuse(psycopg.errors.CheckViolation, CANDIDATE, slot, "B", "codex", handoff, "b", None)   # 확인한 사람 없음
+    assert one(CANDIDATE, slot, "B", "codex", handoff, "b", user)
+
+
+LEDGER = """INSERT INTO sa_cost_ledger(source,ref_id,attempt,span_seq,model,in_tokens,out_tokens,cost_krw)
+            VALUES (%s,900001,%s,%s,%s,%s,%s,12) RETURNING cost_ledger_id"""
+
+
+def test_cost_ledger_total_row(db):
+    one, refuse, *_ = db
+    assert one(LEDGER, "trial", 1, 1, "m", 10, 5)                                                # 지금의 호출별 줄
+    assert one(LEDGER, "trial", 1, None, None, None, None)                                       # 금액만 아는 풀이 합계
+    refuse(psycopg.errors.UniqueViolation, LEDGER, "trial", 1, None, None, None, None)           # 같은 풀이·시도를 두 번
+    assert one(LEDGER, "trial", 2, None, "m", None, None)
+    refuse(psycopg.errors.CheckViolation, LEDGER, "trial", 3, 1, None, 1, 1)                     # 호출별 줄은 모델이 있어야 함
+    refuse(psycopg.errors.CheckViolation, LEDGER, "trial", None, None, None, None, None)         # 시도 번호 없이는 중복을 못 막음
+    refuse(psycopg.errors.CheckViolation, LEDGER, "judge", 1, None, None, 1, 1)

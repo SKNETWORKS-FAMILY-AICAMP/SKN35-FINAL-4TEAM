@@ -5,9 +5,9 @@
  */
 export type CandidatesComponentSpec = {
   schema_version: 1;
-  kind: "tool_bundle" | "custom_tool" | "tool_search" | "prompt" | "model" | "skill" | "workflow";
+  kind: "tool_bundle" | "custom_tool" | "tool_search" | "prompt" | "model" | "skill" | "workflow" | "whole_agent";
   [k: string]: unknown;
-} & (ToolBundle | CustomTool | ToolSearch | Prompt | Model);
+} & (ToolBundle | CustomTool | ToolSearch | Prompt | Model | WholeAgent);
 /**
  * 만드는 쪽 공동(reports/) · 읽는 쪽 화면·④ chatbot. 숫자는 모두 comparisons·trials 에서 옴 → evidence 에 근거 행 번호. chatbot 은 이 숫자만 말함 (FR-BOT-02)
  */
@@ -4473,6 +4473,949 @@ export interface Model {
   kind: "model";
   model: string;
   temperature?: number;
+}
+/**
+ * 에이전트 전체를 바꿈(CLI형, P-15). 도구·서버·실행 한도는 모든 후보가 agent_spec 것을 같이 씀. 그래서 여기에 평가 도구를 안 적음
+ */
+export interface WholeAgent {
+  schema_version: 1;
+  kind: "whole_agent";
+  /**
+   * engine = 이 agent_version 을 우리 엔진이 관문을 거쳐 실행. cli = 그쪽 루프가 실행
+   */
+  run_by: "engine" | "cli";
+  agent?: {
+    name: string;
+    /**
+     * 고정한 정확한 버전. latest 는 안 받음
+     */
+    version: string;
+  };
+  /**
+   * 에이전트 컨테이너 이미지. null = 컨테이너 없이 실행(network 는 open 만)
+   */
+  image_digest?: string | null;
+  /**
+   * common.hashing.canonical_hash() 결과
+   */
+  setup_hash?: string;
+  /**
+   * sealed = 관문과 모델 중계로만 나감. 실험에 정한 조건이고, 실제로 지켜졌는지는 시행마다 따로 기록
+   */
+  network?: "sealed" | "open";
+  /**
+   * relay = 모델 호출이 우리 중계를 지남. direct = 안 지나 모델·토큰·관문 밖 도구를 확인 못 함
+   */
+  model_access?: "relay" | "direct";
+  /**
+   * 등록 때 밝힌 모델. 실제로 쓴 모델은 중계가 시행마다 기록. 비움 = 모름
+   *
+   * @maxItems 10
+   */
+  models?:
+    | []
+    | [
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        }
+      ]
+    | [
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        }
+      ]
+    | [
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        }
+      ]
+    | [
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        }
+      ]
+    | [
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        }
+      ]
+    | [
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        }
+      ]
+    | [
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        }
+      ]
+    | [
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        }
+      ]
+    | [
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        }
+      ]
+    | [
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        },
+        {
+          /**
+           * 모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로
+           */
+          provider: "anthropic" | "openai" | "google" | "deepseek";
+          name: string;
+        }
+      ];
+  /**
+   * R5. 없으면 역할을 나누지 않음. 관문이 역할마다 토큰을 주고 도구를 제한. 순서는 관문이 모르므로 안 적음. 검사(checks): 이름 중복 없음, final 하나, 도구는 agent_spec.tools 안
+   *
+   * @minItems 2
+   * @maxItems 5
+   */
+  roles?:
+    | [
+        {
+          name: string;
+          tools: string[];
+          final: boolean;
+        },
+        {
+          name: string;
+          tools: string[];
+          final: boolean;
+        }
+      ]
+    | [
+        {
+          name: string;
+          tools: string[];
+          final: boolean;
+        },
+        {
+          name: string;
+          tools: string[];
+          final: boolean;
+        },
+        {
+          name: string;
+          tools: string[];
+          final: boolean;
+        }
+      ]
+    | [
+        {
+          name: string;
+          tools: string[];
+          final: boolean;
+        },
+        {
+          name: string;
+          tools: string[];
+          final: boolean;
+        },
+        {
+          name: string;
+          tools: string[];
+          final: boolean;
+        },
+        {
+          name: string;
+          tools: string[];
+          final: boolean;
+        }
+      ]
+    | [
+        {
+          name: string;
+          tools: string[];
+          final: boolean;
+        },
+        {
+          name: string;
+          tools: string[];
+          final: boolean;
+        },
+        {
+          name: string;
+          tools: string[];
+          final: boolean;
+        },
+        {
+          name: string;
+          tools: string[];
+          final: boolean;
+        },
+        {
+          name: string;
+          tools: string[];
+          final: boolean;
+        }
+      ];
+  /**
+   * R5. 역할끼리 일을 넘기는 에이전트 자기 도구. 사람이 확인한 정의 그대로. 확인한 사람은 해시에 안 들어가게 DB 에 둠. 검사(checks): 이름이 겹치거나 평가·내장 도구와 같으면 거절
+   *
+   * @minItems 1
+   * @maxItems 10
+   */
+  handoff_tools?:
+    | [
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        }
+      ]
+    | [
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        }
+      ]
+    | [
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        }
+      ]
+    | [
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        }
+      ]
+    | [
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        }
+      ]
+    | [
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        }
+      ]
+    | [
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        }
+      ]
+    | [
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        }
+      ]
+    | [
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        }
+      ]
+    | [
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+        }
+      ];
 }
 /**
  * ② GET /api/packs?domain=it_ops — 잠긴 평가팩 버전 목록 (실험에 쓸 수 있는 것만)

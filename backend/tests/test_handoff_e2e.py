@@ -65,7 +65,7 @@ def test_0_naming(conn):
     role_fk = {("sa_agents", "owner_id"), ("sa_experiments", "derived_from"), ("sa_experiments", "created_by"),
                ("sa_labels", "labeler_id"), ("sa_comparisons", "exp_candidate_id"), ("sa_comparisons", "baseline_id"),
                ("sa_cost_ledger", "price_setting_id"), ("sa_runner_assignments", "price_setting_id"),
-               ("sa_env_checks", "checked_by"), ("sa_task_exposures", "seen_by")}
+               ("sa_env_checks", "checked_by"), ("sa_candidates", "confirmed_by"), ("sa_task_exposures", "seen_by")}
     bad_fk = [f for f in fks if f[1] != f[3] and (f[0], f[1]) not in role_fk]
     assert fks and not bad_fk, bad_fk
     # 나머지 칸: 접두사 없이 db_names 표에 있는 이름 그대로, PK·FK 아닌 칸이 다른 테이블 PK 이름을 쓰지 않음

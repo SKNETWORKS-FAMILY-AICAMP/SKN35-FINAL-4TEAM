@@ -140,6 +140,7 @@ COLUMNS: dict[str, dict[str, str]] = {
         "spec_hash": "spec_hash",
         "is_baseline": "is_baseline",
         "created_at": "created_at",
+        "confirmed_by": "confirmed_by",
     },
     "pack_versions": {
         "pack_version_id": "pack_version_id",
@@ -281,6 +282,11 @@ COLUMNS: dict[str, dict[str, str]] = {
         "wait_sec": "wait_sec",
         "final_answer": "final_answer",
         "harness_version": "harness_version",
+        "wall_sec": "wall_sec",
+        "cost_source": "cost_source",
+        "container_used": "container_used",
+        "relay_used": "relay_used",
+        "leak_check_clean": "leak_check_clean",
     },
     "spans": {
         "span_id": "span_id",
