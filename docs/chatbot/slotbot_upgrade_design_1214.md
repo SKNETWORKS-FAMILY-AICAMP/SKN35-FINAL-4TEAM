@@ -350,6 +350,8 @@ P1에서 60문항으로 확장: 표현 바꾸기(패러프레이즈) 10, 복합 
 
 12/19 재검증: 임시 프론트엔드 빌드·설치 캐시 정리 후 PostgreSQL 16 임시 DB에 마이그레이션을 적용, 실제 저장 리포트와 `/api/chat/ask`를 대조했다. 기존 API 테스트 3건 통과. 추가로 동일한 체크포인트에서 복합 질의 → B 비용 → 대명사 후속 → LLM 분류 경로(모의 모델) → C 후보 변경을 검증했으며 전체 `59 passed, 1 skipped` 및 Ruff 통과. 실모델 테스트는 `SLOTAGENT_LIVE_CHAT_MODEL`을 명시한 경우에만 실행한다. 현재 실행 환경에서 `api.openai.com` DNS 조회 실패(11001)로 실호출은 미검증이다. 테스트는 합성 데이터를 쓰고 공용 DB에는 연결하지 않는다. 인터넷이 가능한 환경에서 API 키를 프로세스 환경변수로 설정한 뒤 `SLOTAGENT_LIVE_CHAT_MODEL`에 사용 가능한 모델명, `SLOTAGENT_CHAT_PROVIDER`에 공급자명을 지정하고 `python -m pytest tests/test_slotbot_api.py -k live-llm -q`를 실행한다. 실호출과 화면 검증 전까지 전체 완료로 간주하지 않는다.
 
+12/20 실모델 재검증: 사용자 로컬 PowerShell에서 `SLOTAGENT_LIVE_CHAT_MODEL=gpt-5.4-mini`, `SLOTAGENT_CHAT_PROVIDER=openai`로 `tests/test_slotbot_api.py -k live-llm -q` 실행, 제공된 콘솔 출력 `. [100%]`로 선택한 실모델 테스트 1건 통과 확인. 실제 PostgreSQL·실제 LLM API 통합 경로에서 후속 질문의 B 후보 복원, 저장 분석/리포트 출처 유지, C 후보 변경을 확인했다. 앞선 59건과 별도 실행한 1건이며, 단일 실행의 100%는 서비스 전체의 정확도나 화면 E2E 통과를 뜻하지 않는다. 자유 목표 요약, 실험 준비 인계, 가이드 RAG 및 화면 시연은 후속 범위다.
+
 라우팅이 맞았다는 것만으로는 완료가 아니다. **화면에 보이는 최종 답변 본문**에 요구된 내용이 모두 담기고, 수치·출처가 원본과 일치하며, 이전 턴의 내용이 섞이지 않아야 완료로 인정한다. 아래 네 시나리오를 기본 판정셋으로 고정한다.
 
 **A. 복합 — 결과 안 여러 항목 (실험 #7, 후보 A·B·C 존재)**
