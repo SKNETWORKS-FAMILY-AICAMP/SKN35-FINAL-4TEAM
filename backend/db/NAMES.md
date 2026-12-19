@@ -60,6 +60,19 @@ ERD·테이블 정의서를 고칠 때 이 표를 그대로 쓰면 됨. 이 파�
 | created_at | `created_at` |  |
 | paid_at | `paid_at` |  |
 
+## trial_suspects → `sa_trial_suspects` (0019, ERD v1.2 에 없음)
+
+| ERD v1.2 | 지금 DB | 종류 |
+|---|---|---|
+| id | `trial_suspect_id` | PK |
+| trial_grade_id | `trial_grade_id` | FK |
+| source | `source` |  |
+| model | `model` |  |
+| prompt_hash | `prompt_hash` |  |
+| items | `items` |  |
+| cost_krw | `cost_krw` |  |
+| created_at | `created_at` |  |
+
 ## domains → `sa_domains`
 
 | ERD v1.2 | 지금 DB | 종류 |

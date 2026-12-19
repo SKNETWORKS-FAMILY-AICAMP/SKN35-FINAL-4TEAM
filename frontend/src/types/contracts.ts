@@ -769,6 +769,7 @@ export interface ApiContracts {
   trial_explain_grade?: TrialExplainGrade;
   trial_explain_items?: TrialExplainItems;
   trial_explain_public?: TrialExplainPublic;
+  trial_explain_suspects?: TrialExplainSuspects;
   trial_explain_full?: TrialExplainFull;
 }
 /**
@@ -5049,6 +5050,7 @@ export interface ReportResponse {
 }
 export interface TrialExplainFull {
   items?: TrialExplainItems;
+  suspects?: TrialExplainSuspects;
   view: "full";
   /**
    * DB 내부 번호 (bigint)
@@ -5179,6 +5181,93 @@ export interface TrialExplainItems {
     repeated: number;
     model_calls: number;
   };
+}
+/**
+ * AI 가 고른 먼저 확인해 볼 곳(12/19). 원인 판정이 아니고 성공·실패·통계에 쓰지 않음. 칸 없음 = 아직 만들지 않음, items 가 빈 배열 = 짚을 곳을 찾지 못함. 순서는 확률이 아님
+ */
+export interface TrialExplainSuspects {
+  /**
+   * llm = 모델이 고름, rules = 모델 응답을 읽지 못해 규칙 결과를 씀
+   */
+  source: "llm" | "rules";
+  model: string;
+  /**
+   * @maxItems 3
+   */
+  items:
+    | []
+    | [
+        {
+          /**
+           * tools[].seq 와 같은 번호. tools 에 없으면 최종 답
+           */
+          span_seq: number;
+          reason: string;
+          /**
+           * true = 규칙을 어긴 것이 확인된 곳, false = 추정
+           */
+          certain: boolean;
+        }
+      ]
+    | [
+        {
+          /**
+           * tools[].seq 와 같은 번호. tools 에 없으면 최종 답
+           */
+          span_seq: number;
+          reason: string;
+          /**
+           * true = 규칙을 어긴 것이 확인된 곳, false = 추정
+           */
+          certain: boolean;
+        },
+        {
+          /**
+           * tools[].seq 와 같은 번호. tools 에 없으면 최종 답
+           */
+          span_seq: number;
+          reason: string;
+          /**
+           * true = 규칙을 어긴 것이 확인된 곳, false = 추정
+           */
+          certain: boolean;
+        }
+      ]
+    | [
+        {
+          /**
+           * tools[].seq 와 같은 번호. tools 에 없으면 최종 답
+           */
+          span_seq: number;
+          reason: string;
+          /**
+           * true = 규칙을 어긴 것이 확인된 곳, false = 추정
+           */
+          certain: boolean;
+        },
+        {
+          /**
+           * tools[].seq 와 같은 번호. tools 에 없으면 최종 답
+           */
+          span_seq: number;
+          reason: string;
+          /**
+           * true = 규칙을 어긴 것이 확인된 곳, false = 추정
+           */
+          certain: boolean;
+        },
+        {
+          /**
+           * tools[].seq 와 같은 번호. tools 에 없으면 최종 답
+           */
+          span_seq: number;
+          reason: string;
+          /**
+           * true = 규칙을 어긴 것이 확인된 곳, false = 추정
+           */
+          certain: boolean;
+        }
+      ];
 }
 export interface TrialExplainEnding {
   status: "pending" | "running" | "finished" | "error" | "cancelled";

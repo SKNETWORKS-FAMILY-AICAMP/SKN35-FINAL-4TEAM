@@ -50,6 +50,8 @@ def respond(x: dict, template_code: str, *, held: bool, full: bool, limited: boo
     if (items := _items(x, held or limited)) is not None:
         body["items"] = items
     if full and not held:
+        if x.get("suspects"):
+            body["suspects"] = x["suspects"]
         return body | {
             "view": "full",
             "task_code": x["task_code"],
@@ -114,7 +116,13 @@ def _read(conn, experiment_id: int, trial_id: int, analysis_id: int | None) -> t
         if run is None:
             raise CheckError("not_found", ["이 분석에 이 시행의 채점 결과가 없습니다."])
         grading_run_id = run[0]
-    return code, explain_trial(conn, trial_id, grading_run_id)
+    x = explain_trial(conn, trial_id, grading_run_id)
+    row = None
+    # 0019 를 아직 적용하지 않은 DB 에서도 나머지 근거는 보이게 함
+    if conn.execute("SELECT to_regclass('sa_trial_suspects')").fetchone()[0]:
+        row = conn.execute("""SELECT s.source, s.model, s.items FROM sa_trial_suspects s JOIN sa_trial_grades g USING (trial_grade_id)
+                               WHERE g.grading_run_id=%s AND g.trial_id=%s""", (x["grading_run_id"], trial_id)).fetchone()
+    return code, {**x, "suspects": row and dict(zip(("source", "model", "items"), row, strict=True))}
 
 
 @router.get("/{experiment_id}/trials/{trial_id}/explain")

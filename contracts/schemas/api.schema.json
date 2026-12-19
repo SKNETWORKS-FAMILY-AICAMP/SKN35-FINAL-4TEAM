@@ -1162,6 +1162,30 @@
         }
       }
     },
+    "trial_explain_suspects": {
+      "description": "AI 가 고른 먼저 확인해 볼 곳(12/19). 원인 판정이 아니고 성공·실패·통계에 쓰지 않음. 칸 없음 = 아직 만들지 않음, items 가 빈 배열 = 짚을 곳을 찾지 못함. 순서는 확률이 아님",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "model", "items"],
+      "properties": {
+        "source": {"description": "llm = 모델이 고름, rules = 모델 응답을 읽지 못해 규칙 결과를 씀", "enum": ["llm", "rules"]},
+        "model": {"type": "string"},
+        "items": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["span_seq", "reason", "certain"],
+            "properties": {
+              "span_seq": {"description": "tools[].seq 와 같은 번호. tools 에 없으면 최종 답", "type": "integer", "minimum": 0},
+              "reason": {"type": "string", "minLength": 1},
+              "certain": {"description": "true = 규칙을 어긴 것이 확인된 곳, false = 추정", "type": "boolean"}
+            }
+          }
+        }
+      }
+    },
     "trial_explain_full": {
       "type": "object",
       "additionalProperties": false,
@@ -1183,6 +1207,7 @@
       ],
       "properties": {
         "items": {"$ref": "#/$defs/trial_explain_items"},
+        "suspects": {"$ref": "#/$defs/trial_explain_suspects"},
         "view": {
           "const": "full"
         },

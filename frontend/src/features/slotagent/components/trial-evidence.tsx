@@ -61,6 +61,22 @@ function headline(grade: Grade): [string, string?] {
   return grade.first_fail_type ? FAILURE[grade.first_fail_type] : ["통과하지 못했어요"];
 }
 
+/** AI 가 고른 곳은 추정이라 규칙으로 확인된 위반과 나눠 보여 줍니다. 순위나 확률은 쓰지 않습니다. */
+function Suspects({ data }: { data: TrialExplainFull }) {
+  if (!data.suspects) return null;
+  const { items, source } = data.suspects;
+  const list = (certain: boolean) => <ul>{items.filter((s) => s.certain === certain).map((s) => <li key={s.span_seq} className="small">
+    <strong>{data.tools.find((t) => t.seq === s.span_seq)?.name ?? "최종 답"} (기록 {s.span_seq})</strong>: {s.reason}
+  </li>)}</ul>;
+  return <>
+    {items.some((s) => s.certain) && <><h4>규칙을 어긴 곳</h4>{list(true)}</>}
+    <h4>먼저 확인해 볼 곳</h4>
+    {items.some((s) => !s.certain)
+      ? <><p className="small muted">{source === "llm" ? "AI가" : "규칙으로"} 기록을 보고 고른 곳이에요. 실제 원인과 다를 수 있어요.</p>{list(false)}</>
+      : <p className="small">더 짚을 만한 곳을 찾지 못했어요.</p>}
+  </>;
+}
+
 function Evidence({ data }: { data: TrialExplainResponse }) {
   const { ending, grade, recheck } = data;
   const [title, look] = grade ? headline(grade) : ["보여 줄 채점 결과가 없어요"];
@@ -75,6 +91,7 @@ function Evidence({ data }: { data: TrialExplainResponse }) {
       {" · "}모델 {ending.model_calls}회 · 도구 {ending.tool_calls}회 · 도구 오류 {ending.tool_errors}회
       {ending.cost_krw !== null && ` · ${ending.cost_krw.toFixed(2)}원`}
     </p>
+    {data.view === "full" && <Suspects data={data} />}
     <Conditions data={data} />
     {data.policy.length > 0 && <ul>{data.policy.map((p) => <li key={p.rule}>{POLICY[p.rule]} · {passed(p.passed)}</li>)}</ul>}
     {changed && <p>현재 규칙의 결과가 저장 결과와 달라요.</p>}
@@ -83,7 +100,7 @@ function Evidence({ data }: { data: TrialExplainResponse }) {
       <summary>제출한 답과 도구 기록 보기</summary>
       <p className="small break-all">제출한 답: {data.final_answer ?? "없음"}</p>
       <ol>{data.tools.map((tool) => <li key={tool.seq} className="small break-all">
-        {tool.name} · 입력 {text(tool.args)}{tool.error && ` · 오류 ${tool.error}`}
+        기록 {tool.seq} · {tool.name} · 입력 {text(tool.args)}{tool.error && ` · 오류 ${tool.error}`}
         <br />응답 {tool.result ?? "없음"}
         {/* 서버처럼 글자 수로 셈. length 는 이모지를 둘로 셈 */}
         {tool.result !== null && (tool.result_chars ?? 0) > [...tool.result].length && ` … (전체 ${tool.result_chars}자 중 일부)`}

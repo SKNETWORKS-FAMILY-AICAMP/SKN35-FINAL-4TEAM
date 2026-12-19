@@ -1,8 +1,12 @@
 """① 실패 근거 API: 누구에게 무엇을 보여 주는지. 실제 임시 DB 에서 실행 → 규칙 채점 → HTTP 조회."""
 
+import importlib
+import json
+import sys
 from contextlib import contextmanager
 
 import pytest
+from conftest import ROOT
 from test_eng_api import client as client
 from test_eng_api import draft as draft
 from test_eng_api import ok, refused
@@ -15,8 +19,11 @@ from test_eng_worker import experiment as experiment
 from slotagent.api import eng_trial_explain
 from slotagent.api.eng_trial_explain import PUBLIC_ONLY, TREAT_AS_HELD
 from slotagent.common import session
-from slotagent.common.llm import ToolCall
+from slotagent.common.llm import FakeModel, Reply, ToolCall
 from slotagent.grading.eng_pipeline import Verdict, grade
+
+sys.path.insert(0, str(ROOT / "scripts"))
+maker = importlib.import_module("eng_make_suspects")
 
 PUBLIC = "http://localhost:3000"
 EXPECTED, WRONG = "SECRET-EXPECTED-71", "WRONG-ANSWER-42"
@@ -256,3 +263,44 @@ def test_state_and_calls_are_read_at_one_moment(graded, client, monkeypatch):
     assert get(client, exp, trial)["ending"]["tool_calls"] == 1
     monkeypatch.undo()
     assert conn.execute("SELECT count(*) FROM sa_spans WHERE trial_id=%s AND kind='tool'", (trial,)).fetchone()[0] == 0
+
+
+def make_suspects(conn, run_id, cap_krw=1000):
+    """(저장한 수, 부른 수). 최종 답 자리를 짚는 가짜 모델."""
+    last = conn.execute("SELECT max(seq) FROM sa_spans").fetchone()[0]
+    model = FakeModel([Reply(text=json.dumps({"suspects": [{"span": last, "reason": "REASON-5"}]}))] * 5)
+    saved, _ = maker.make(conn, run_id, model, cap_krw=cap_krw, price=maker.runner.DEV_PRICES[(maker.PROVIDER, maker.MODEL)])
+    return saved, len(model.requests)
+
+
+def test_suspects_are_made_once_and_only_shown_in_full_view(graded, client, monkeypatch):
+    conn, exp, trial, run_id = graded
+    assert "suspects" not in get(client, exp, trial)
+    assert make_suspects(conn, run_id, cap_krw=maker.MAX_CALL_KRW - 1) == (0, 0)   # 상한이 모자라면 부르지 않음
+    saved, called = make_suspects(conn, run_id)
+    assert saved == called >= 1
+    assert make_suspects(conn, run_id) == (0, 0)
+    got = get(client, exp, trial)["suspects"]
+    assert (got["source"], got["model"]) == ("llm", maker.MODEL)
+    assert [(s["reason"], s["certain"]) for s in got["items"]] == [("REASON-5", False)]
+    set_split(conn, "held")
+    r = get(client, exp, trial)
+    assert "suspects" not in r and "REASON-5" not in str(r)
+
+    set_split(conn, "dev")
+    conn.execute("ALTER TABLE sa_trial_suspects RENAME TO suspects_away")   # 0019 를 아직 적용하지 않은 DB
+    try:
+        assert "suspects" not in get(client, exp, trial)
+    finally:
+        conn.execute("ALTER TABLE suspects_away RENAME TO sa_trial_suspects")
+
+
+def test_suspects_are_never_made_for_held_or_listed_types(graded):
+    conn, _, trial, run_id = graded
+    set_split(conn, "held")
+    assert make_suspects(conn, run_id) == (0, 0)
+    set_split(conn, "dev")
+    with unlocked(conn):
+        conn.execute("""UPDATE sa_templates SET code=%s WHERE template_id IN (SELECT k.template_id FROM sa_tasks k
+                           JOIN sa_trials t USING (task_id) WHERE t.trial_id=%s)""", (sorted(PUBLIC_ONLY)[0], trial))
+    assert make_suspects(conn, run_id) == (0, 0)
