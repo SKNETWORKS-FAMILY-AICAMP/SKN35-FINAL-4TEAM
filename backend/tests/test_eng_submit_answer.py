@@ -221,6 +221,16 @@ def test_force_is_dropped_and_reported_for_models_that_reject_it(name, dropped):
     assert ("tool_choice" in client.requests[1]) is not dropped
 
 
+def test_deepseek_force_is_sent_but_reported_as_ignored():
+    from test_eng_llm import provider_response, setup_provider
+    for provider, ignored in (("deepseek", True), ("google", False), ("openai", False)):
+        model, client, _, args = setup_provider(provider, [provider_response(provider)] * 2)
+        args["tools"] = [{"name": "list_issues", "description": "이슈 목록", "parameters": {"type": "object"}}]
+        assert model.chat(**args).force_unsupported is False
+        assert model.chat(**args, require_tool=True).force_unsupported is ignored
+        assert client.requests[1]["tool_choice"] == "required"  # 요청은 전과 같음
+
+
 def test_dropped_force_is_kept_in_trace_and_replay():
     s = snap()
     s["runtime"]["require_tool_call"] = True

@@ -117,7 +117,7 @@ class Reply:
     api_429: int = 0  # 받은 429 응답 수 (api_retries 에 5xx 와 섞여 있어 따로 셈)
     cost_krw: Decimal = Decimal(0)
     source: str = "fake"
-    force_unsupported: bool = False  # 도구 호출 강제를 요청했지만 모델이 받지 않아 빼고 보냄
+    force_unsupported: bool = False  # 도구 호출 강제를 요청했지만 모델이 거절(빼고 보냄)하거나 무시함
 
     def message(self) -> dict:
         message: dict[str, Any] = {"role": "assistant", "content": self.text or None}
@@ -545,11 +545,12 @@ class ProviderModel:
         if require_tool:
             # 풀이 호출에서만 켭니다(runtime.require_tool_call). 하나 이상 호출을 강제할 뿐 '정확히 하나'는 아님 — 섞이면 엔진 B안.
             # Google 은 OpenAI 호환 API 라 같은 값. 강제를 안 받는 Claude 모델은 빼고 보내고 Reply 에 남김.
-            # shortcut: DeepSeek thinking 모드도 강제 호출을 거절함, 실측 전이라 그대로 모델 오류로 끝남.
+            # DeepSeek 는 기본인 thinking 모드에서 오류 없이 무시함(12/19 두 모델 8/8). 요청은 그대로 두고 Reply 에만 남김.
             if not tools:
                 raise ValueError("도구 없이 도구 호출을 강제할 수 없습니다.")
-            unforced = provider == "anthropic" and model.startswith(_NO_FORCED_TOOLS)
-            if not unforced:
+            rejected = provider == "anthropic" and model.startswith(_NO_FORCED_TOOLS)
+            unforced = rejected or provider == "deepseek"
+            if not rejected:
                 request["tool_choice"] = {"type": "any"} if provider == "anthropic" else "required"
         client = self.clients.get(provider)
         owned = client is None
@@ -563,15 +564,14 @@ class ProviderModel:
             def send(remaining):
                 configured = client.with_options(max_retries=0, timeout=remaining)
                 if provider == "anthropic":
-                    reply = _anthropic_reply(configured.messages.create(**copy.deepcopy(request)), price)
-                    return replace(reply, force_unsupported=unforced)
+                    return _anthropic_reply(configured.messages.create(**copy.deepcopy(request)), price)
                 if responses:
                     return _responses_reply(configured.responses.create(**copy.deepcopy(request)), price)
                 response = configured.chat.completions.create(**copy.deepcopy(request))
                 free_paths = _google_free_paths(tools) if provider == "google" and tools else None
                 return _openai_reply(response, provider, price, messages, free_paths)
 
-            return _with_retries(
+            reply = _with_retries(
                 send,
                 errors=errors,
                 timeouts=timeouts,
@@ -580,6 +580,7 @@ class ProviderModel:
                 clock=self.clock,
                 sleep=self.sleep,
             )
+            return replace(reply, force_unsupported=unforced)
         finally:
             if owned:
                 client.close()

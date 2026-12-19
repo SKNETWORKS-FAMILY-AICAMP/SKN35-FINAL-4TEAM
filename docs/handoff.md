@@ -1,5 +1,12 @@
 # 작업 인계 기록
 
+## 2026-12-19 밤 · Claude(2번) · taemin (도구 강제 실측: DeepSeek 무시 표시, 가끔 실패하던 재생 시험, ② 글 합침, 유료 소액)
+- **DeepSeek**: 도구 호출 강제를 오류 없이 무시함(`deepseek-flash`·`deepseek-v4-pro`, 우리 어댑터로 8/8 글로만 답함. thinking 을 끄면 지킴). 요청은 그대로 두고 llm span 에 `model.force_unsupported=true` 만 남김(`common/llm.py`, CHANGELOG 같은 줄). 지키는 것 확인: gemini-3.8-flash·3.6-flash·3.1-pro-preview·3.5-flash-lite, gpt-5.4-mini, gpt-6.2-sol(추론 low), claude-haiku-5-5 각 4/4. 확인 코드 `D:\final_test\live_1219\probe_force_*.py`.
+- DeepSeek 후보는 `submit_answer` 없이 글로 끝날 수 있음. thinking 을 끄고 강제할지는 안 정함(모델 성능이 달라지는 설정이라).
+- **`test_eng_roles.py::test_role_trace_replays_without_drift`**: 재생 결함 아님. 재생은 걸린 시간을 되살리지 않는데 시험이 span 을 시간까지 통째로 비교해, Windows 시계 눈금(15ms)이 넘어갈 때만 실패. 시험의 시계를 멈춤. 시간을 일부러 흘린 재현에서 재생 어긋남 0.
+- ② 에게 보낼 글은 `to_role2\pack1222_and_instruction_split_1219.md` 하나로 합침(1222 검수 질문 + 지시문 나누기 초안·비교 결과, 미전달). 아래 기록의 `g2_instruction_split_1219.md`·`g2_split_result_1219.md` 는 지움.
+- 아래 기록의 "`llm.py` 수정 커밋 안 함"은 그 뒤 `62cbc2a2` 로 커밋함.
+
 ## 2026-12-19 · Claude(2번) · taemin (② 새 팩 1222 확인만, 0원, 등록·이미지 안 함)
 - `origin/minha` `2157f3ec` 의 `v0.5-350-1222`(해시 `ec933171…9232`). 1221 에서 8문항만 바뀜(dev 2, held 6). 골든 6,900 조건 불일치 0, 빈 답·도구 없는 정답 통과 0, E4 309건·승인 없는 쓰기 112건·`before` 73문항 기대대로, ② 풀이 검사 598건과 팩 시험 통과(채점기 0.5.0). Sol dev 120 다시 채점 A 56·S 40(/60), 1221 과 같음. 결과 `D:\final_test\pack1222_1219`.
 - 남은 것: ② 검수 완료 확인(요청문이 바뀐 held 5문항 포함). 이미지·DB 등록·잠금·본실험은 **로드맵이 끝난 뒤**(사용자 결정).
