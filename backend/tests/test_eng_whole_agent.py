@@ -114,7 +114,7 @@ def test_execution_stays_closed_until_the_worker_supports_it():
 
 @pytest.fixture
 def db(pg):
-    """(쓰기 함수, 거절 확인 함수, 에이전트 버전, 사용자). 끝나면 모두 되돌림."""
+    """(쓰기 함수, 거절 확인 함수, 에이전트 버전, 사용자, 연결). 끝나면 모두 되돌림."""
     with psycopg.connect(pg) as conn:
         def one(query, *values):
             return conn.execute(query, values).fetchone()[0]
@@ -127,8 +127,41 @@ def db(pg):
         agent = one("INSERT INTO sa_agents(owner_id,name) VALUES (%s,'비교') RETURNING agent_id", user)
         version = one("""INSERT INTO sa_agent_versions(agent_id,version_no,connection_type,control_level,model_provider,model,instructions,spec,spec_hash)
                          VALUES (%s,1,'spec_upload','C2','openai','m','i',%s,'h') RETURNING agent_version_id""", agent, Jsonb(SPEC))
-        yield one, refuse, version, user
+        yield one, refuse, version, user, conn
         conn.rollback()
+
+
+SHARE = "INSERT INTO sa_agent_version_shares(agent_version_id,document_version) VALUES (%s,'v1') RETURNING agent_version_share_id"
+
+
+def test_only_own_or_consented_versions_can_be_compared(db):
+    one, refuse, version, owner, conn = db
+    other = one("INSERT INTO sa_users(email,name) VALUES ('other@example.test','남') RETURNING user_id")
+
+    def found(user):
+        return checks.comparable_version(conn, version, user)
+
+    assert found(owner) == {"id": version, "spec": SPEC, "own": True}
+    assert found(other) is None
+    share = one(SHARE, version)
+    assert found(other) == {"id": version, "spec": SPEC, "own": False}
+    checks.check_whole_agent({**ENGINE, "agent_version_id": version}, SPEC, found(other))
+    refuse(psycopg.errors.UniqueViolation, SHARE, version)
+    newer = one("""INSERT INTO sa_agent_versions(agent_id,version_no,connection_type,control_level,model_provider,model,instructions,spec,spec_hash)
+                   SELECT agent_id,2,connection_type,control_level,model_provider,model,'고친 지시문',spec,'h2' FROM sa_agent_versions
+                   WHERE agent_version_id=%s RETURNING agent_version_id""", version)
+    assert checks.comparable_version(conn, newer, other) is None            # 고친 버전은 저절로 공개되지 않음
+
+    refuse(psycopg.errors.RaiseException, "UPDATE sa_agent_version_shares SET document_version='v2' WHERE agent_version_share_id=%s", share)
+    refuse(psycopg.errors.RaiseException,
+           "UPDATE sa_agent_version_shares SET document_version='v2',revoked_at=now() WHERE agent_version_share_id=%s", share)
+    conn.execute("UPDATE sa_agent_version_shares SET revoked_at=now() WHERE agent_version_share_id=%s", (share,))
+    assert found(other) is None and found(owner)
+    refuse(psycopg.errors.RaiseException, "UPDATE sa_agent_version_shares SET revoked_at=NULL WHERE agent_version_share_id=%s", share)
+    refuse(psycopg.errors.RaiseException, "DELETE FROM sa_agent_version_shares WHERE agent_version_share_id=%s", share)
+    assert one(SHARE, version) and found(other)                             # 다시 공개는 새 행
+    conn.execute("UPDATE sa_agents SET archived_at=now()")
+    assert found(other) is None and found(owner) is None
 
 
 SLOT = "INSERT INTO sa_slots(agent_version_id,name,service,access,comparable) VALUES (%s,%s,%s,%s,true) RETURNING slot_id"
@@ -137,7 +170,7 @@ CANDIDATE = """INSERT INTO sa_candidates(slot_id,label,name,component_kind,compo
 
 
 def test_slot_and_candidate_rows(db):
-    one, refuse, version, user = db
+    one, refuse, version, user, _ = db
     slot = one(SLOT, version, "에이전트 전체", None, None)
     refuse(psycopg.errors.UniqueViolation, SLOT, version, "에이전트 전체 2", None, None)
     refuse(psycopg.errors.CheckViolation, SLOT, version, "반쪽", "github", None)

@@ -594,3 +594,13 @@ ERD·테이블 정의서를 고칠 때 이 표를 그대로 쓰면 됨. 이 파�
 | price_setting_id | `price_setting_id` | FK(역할) |
 | attempt | `attempt` | trial 호출 중복 키, nullable |
 | span_seq | `span_seq` | trial 호출 중복 키, nullable |
+
+## agent_version_shares → `sa_agent_version_shares` (0021, ERD v1.2 에 없음)
+
+| ERD v1.2 | 지금 DB | 종류 |
+|---|---|---|
+| id | `agent_version_share_id` | PK |
+| agent_version_id | `agent_version_id` | FK |
+| document_version | `document_version` |  |
+| created_at | `created_at` |  |
+| revoked_at | `revoked_at` |  |
