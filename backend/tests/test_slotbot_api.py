@@ -1,3 +1,4 @@
+import json
 from contextlib import nullcontext
 from urllib.parse import quote, urlencode
 
@@ -10,6 +11,7 @@ from test_eng_worker import experiment as experiment
 from test_stats_analyze import bigger as bigger
 
 from slotagent.api import chat, eng_app
+from slotagent.common.llm import FakeModel, Reply
 from slotagent.reports import build as build_report
 from slotagent.stats.analyze import analyze
 
@@ -34,6 +36,38 @@ class ExperimentStore:
 
     def fetchall(self):
         return [("A",), ("B",), ("C",)]
+
+
+def test_slotbot_api_llm_follow_up_payload_and_thread_isolation(monkeypatch):
+    store = ExperimentStore()
+    saver = InMemorySaver()
+    model = FakeModel([Reply(text='{"intents":["result"],"aspects":["verdict"]}')])
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "1")
+    monkeypatch.setenv("SLOTAGENT_CHAT_MODEL", "fake")
+    monkeypatch.setattr(chat, "ProviderModel", lambda: model)
+    monkeypatch.setattr(chat.db, "get_database_url", lambda: "unused")
+    monkeypatch.setattr(chat.runtime, "checkpointer", lambda _: nullcontext(saver))
+    calls = []
+
+    def result(conn, experiment_id, user_id, text, *, aspects, candidates):
+        calls.append((experiment_id, aspects, candidates))
+        return {"experiment_id": experiment_id, "metrics": ["private fact 12345"]}
+
+    monkeypatch.setattr(chat.results, "answer", result)
+    client = TestClient(eng_app.create_app(connect=lambda: nullcontext(store)))
+    first = client.post("/api/chat/ask", json={"text": "후보 B 비용 우선", "experiment_id": 7})
+    assert first.status_code == 200
+    assert not model.requests
+    thread_id = first.json()["thread_id"]
+    second = client.post("/api/chat/ask", json={"text": "그럼 어떨까?", "thread_id": thread_id})
+    assert second.status_code == 200
+    assert calls[-1] == (7, ["verdict"], ["B"])
+    payload = model.requests[0]["messages"][-1]["content"]
+    assert json.loads(payload)["conversation_context"]["priority"] == "cost_per_success"
+    assert "private fact" not in payload and "12345" not in payload
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "2")
+    assert client.post("/api/chat/ask", json={"text": "그럼 어떨까?", "thread_id": thread_id}).status_code == 404
+    assert len(model.requests) == 1
 
 
 def test_slotbot_api_compound_follow_up_and_scope(monkeypatch):

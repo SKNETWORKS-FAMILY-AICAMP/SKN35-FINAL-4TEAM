@@ -5,7 +5,7 @@ import pytest
 from langgraph.checkpoint.memory import InMemorySaver
 
 from slotagent.chatbot import router
-from slotagent.common.llm import ModelError
+from slotagent.common.llm import FakeModel, ModelError, Reply
 
 GOLDEN = json.loads(
     (Path(__file__).parent / "data" / "slotbot_router_golden.json").read_text(encoding="utf-8")
@@ -19,7 +19,7 @@ class FakeClassifier:
         self.error = error
         self.seen = []
 
-    def classify(self, text):
+    def classify(self, text, *, context=None):
         self.seen.append(text)
         if self.error is not None:
             raise self.error
@@ -157,3 +157,58 @@ def test_thread_keeps_experiment_and_candidate_between_turns():
     second = router.ask(compiled, "그 후보는 왜 보류야?", user_id=1, thread_id="t1")
     assert (second["route"], second["candidates"]) == ("result", ["B"])
     assert calls[-1]["experiment_id"] == 7
+
+
+def test_multiturn_llm_receives_structured_context_and_new_priority():
+    model = FakeModel([Reply(text='{"intents":["result"],"aspects":["verdict"]}')])
+    classifier = router.LLMRouter(model, "openai", "fake")
+    calls = []
+    graph = router.build(classifier=classifier, readers=_readers(calls)).compile(checkpointer=InMemorySaver())
+    def ask(text, thread="t1", context=BASE):
+        return router.ask(graph, text, user_id=1, context=context, thread_id=thread)
+
+    ask("후보 B 비용 우선")
+    ask("후보 B 성공률 우선")
+    assert not model.requests
+    answer = ask("그럼 어떨까?")
+    payload = json.loads(model.requests[0]["messages"][-1]["content"])
+    assert payload == {"text": "그럼 어떨까?", "conversation_context": {
+        "previous_intent": "result", "candidates": ["B"], "aspects": ["success_rate"],
+        "priority": "success_rate",
+    }}
+    assert answer["candidates"] == ["B"]
+    assert calls[-1]["aspects"] == ["verdict"]
+    assert model.requests[0]["tools"] == []
+
+
+def test_multiturn_ellipsis_candidate_change_and_experiment_reset():
+    calls = []
+    graph = router.build(readers=_readers(calls)).compile(checkpointer=InMemorySaver())
+    def ask(text, thread="t1", context=BASE):
+        return router.ask(graph, text, user_id=1, context=context, thread_id=thread)
+
+    ask("후보 B 비용 알려줘")
+    assert ask("응답 시간은?")["candidates"] == ["B"]
+    assert calls[-1]["aspects"] == ["latency_p50"]
+    assert ask("그럼 C 후보는?")["candidates"] == ["C"]
+    assert calls[-1]["aspects"] == ["latency_p50"]
+    assert ask("전체 후보 비용은?")["candidates"] == []
+    ask("후보 B 비용 알려줘")
+    assert ask("실험 #8 결과", context={**BASE, "experiment_id": 8})["candidates"] == []
+    assert calls[-1]["experiment_id"] == 8
+    assert ask("그 후보는?", thread="new")["route"] == "clarify"
+
+
+def test_multiturn_llm_cannot_receive_context_from_another_experiment_or_thread():
+    model = FakeModel([Reply(text='{"intents":["result"],"aspects":["verdict"]}'), ModelError("bad_reply")])
+    graph = router.build(classifier=router.LLMRouter(model, "openai", "fake"), readers=_readers([])).compile(
+        checkpointer=InMemorySaver(),
+    )
+    router.ask(graph, "후보 B 비용 우선", user_id=1, context=BASE, thread_id="old")
+    router.ask(graph, "이거 좀 봐줘", user_id=1, context={**BASE, "experiment_id": 8}, thread_id="old")
+    assert json.loads(model.requests[0]["messages"][-1]["content"])["conversation_context"] == {
+        "previous_intent": None, "candidates": [], "aspects": [], "priority": None,
+    }
+    reply = router.ask(graph, "이거 좀 봐줘", user_id=1, context=BASE, thread_id="new")
+    assert reply["source"] == "llm_failed" and reply["sections"] == []
+    assert json.loads(model.requests[1]["messages"][-1]["content"])["conversation_context"]["candidates"] == []
