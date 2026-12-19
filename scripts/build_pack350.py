@@ -23,6 +23,7 @@ from prepare_pack70_authoring import build as inventory
 from repair_dev8_recheck import docker_files
 from revise_pack_v03 import final_expectation, read, write
 from slotagent.common.hashing import canonical_hash
+from slotagent.engine.advance import GRADER_VERSION
 from slotagent.packs.loader import pack_content_hash, read_pack
 
 SOURCE = ROOT / "packs/it_ops/v0.5-70-draft"
@@ -363,7 +364,7 @@ def build(destination=None, profile="review3"):
             "task_count": 350,
             "golden_count": 740,
             "checks": 1020,
-            "product_grader_version": "0.3.0",
+            "product_grader_version": GRADER_VERSION,
             "paid_model_calls": 0,
         },
     )

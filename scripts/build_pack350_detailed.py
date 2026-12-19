@@ -1,4 +1,4 @@
-"""Copy v0.5-350-review3 and rewrite only 10 user requests (dev 5, held 5) as detailed requests.
+"""Copy the 350-task pack (v0.5-350-1218) and rewrite only 10 user requests (dev 5, held 5) as detailed requests.
 
 Task codes, business materials, public rules/output contracts, conditions and goldens stay unchanged.
 The source pack is never overwritten; the destination must be a fresh folder.
@@ -17,8 +17,13 @@ from build_pack_rebuild_pilot import hashes
 from revise_pack_v03 import final_expectation, read, write
 from slotagent.packs.loader import pack_content_hash, read_pack
 
-SOURCE = ROOT / "packs/it_ops/v0.5-350-review3"
-DEST = ROOT / "packs/it_ops/v0.5-350-detailed"
+SOURCE = ROOT / "packs/it_ops/v0.5-350-1218"
+DEST = ROOT / "packs/it_ops/v0.5-350-1218-detailed"
+# Earlier build, kept as history (made with --source packs/it_ops/v0.5-350-review3).
+OLD_SOURCE = ROOT / "packs/it_ops/v0.5-350-review3"
+OLD_DEST = ROOT / "packs/it_ops/v0.5-350-detailed"
+# MCP parity reports name one pack version, so they are neither copied nor part of the source record.
+PARITY_REPORTS = ("recheck_stdio.json", "recheck_docker.json")
 MARKER = "\n\n【업무 규칙·제출 규격】\n"
 
 # Detail = background, noise and a plausible user guess (some wrong). It never names tools,
@@ -85,13 +90,17 @@ def replace_request(prompt, request):
     return request + sep + tail
 
 
-def build(destination=DEST):
-    destination = Path(destination).resolve()
-    if destination.exists() or not destination.is_relative_to(ROOT) or destination.is_relative_to(SOURCE):
+def source_hashes(source):
+    return {name: digest for name, digest in hashes(source).items() if Path(name).name not in PARITY_REPORTS}
+
+
+def build(destination=DEST, source=SOURCE):
+    destination, source = Path(destination).resolve(), Path(source).resolve()
+    if destination.exists() or not destination.is_relative_to(ROOT) or destination.is_relative_to(source):
         raise ValueError("Choose a fresh separate destination; the source pack is preserved")
-    before = hashes(SOURCE)
-    source_pack = read(SOURCE / "pack.json")
-    shutil.copytree(SOURCE, destination, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    before = source_hashes(source)
+    source_pack = read(source / "pack.json")
+    shutil.copytree(source, destination, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", *PARITY_REPORTS))
 
     pack = copy.deepcopy(source_pack)
     split = {t["code"]: t["split"] for t in pack["templates"]}
@@ -120,7 +129,7 @@ def build(destination=DEST):
     assert Counter(c["split"] for c in changes) == {"dev": 5, "held": 5}
     assert len({t["template"] for t in (tasks[c["task_code"]] for c in changes)}) == 10
 
-    old_name, new_name = SOURCE.name, destination.name
+    old_name, new_name = source.name, destination.name
     pack["pack_version"]["version"] = new_name
     pack["pack_version"]["premises"]["statements"].append(
         f"{old_name}에서 dev5·held5 문항의 사용자 요청문만 배경·노이즈·사용자 추측을 포함한 상세 요청으로 바꿨다. "
@@ -154,7 +163,7 @@ def build(destination=DEST):
         spec["short_request"] = task_map[spec["task_code"]]["prompt"].splitlines()[0]
     write(destination / "reference/task_specifications.json", specs)
 
-    assert hashes(SOURCE) == before
+    assert source_hashes(source) == before
     report = {
         "status": "detailed_requests_applied_goldens_rechecked_independent_review_pending",
         "version": new_name,
@@ -180,4 +189,6 @@ def build(destination=DEST):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--destination", type=Path, default=DEST)
-    build(parser.parse_args().destination)
+    parser.add_argument("--source", type=Path, default=SOURCE)
+    args = parser.parse_args()
+    build(args.destination, args.source)

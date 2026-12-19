@@ -22,6 +22,7 @@ from prepare_pack70_authoring import build as inventory
 from revise_pack_v03 import final_expectation, read, write
 from slotagent.common import contracts
 from slotagent.common.hashing import canonical_hash
+from slotagent.engine.advance import GRADER_VERSION
 from slotagent.packs.loader import pack_content_hash, read_pack
 
 SOURCE = ROOT / "packs/it_ops/v0.4-rebuild-dev8"
@@ -186,7 +187,7 @@ def finalize_indexes(root, pack, report, private_specs):
         assert final_expectation(tasks[row["task_code"]], read(root / row["trace"]), tools) == row["expected"]
     write(root / "reference/rebuild_checks.json", {**previous, "cases": combined, "task_count": 130,
           "golden_count": 520, "checks": 800, "pack_content_hash": pack_content_hash(pack),
-          "product_grader_version": "0.3.0", "paid_model_calls": 0,
+          "product_grader_version": GRADER_VERSION, "paid_model_calls": 0,
           "pending": report["pending"], "extension_report": "expansion70_checks.json"})
     specs = read(root / "reference/task_specifications.json")
     added_ids = {s["task_code"] for s in private_specs}
@@ -300,7 +301,7 @@ def build(destination=DEST):
             continue
         trace = read(destination / entry["trace"])
         used[entry["template"]].update(s["name"] for s in trace["spans"] if s["kind"] == "tool")
-    report = {"status": "local_rules_passed_independent_review_pending", "product_grader_version": "0.3.0",
+    report = {"status": "local_rules_passed_independent_review_pending", "product_grader_version": GRADER_VERSION,
               "pack_content_hash": pack_content_hash(pack), "cases": checks, "omission_checks": omission_checks,
               "source_unchanged": hashes(SOURCE) == source_before, "source_content_hash": pack_content_hash(read(SOURCE / "pack.json")),
               "scope": {"types": 70, "dev_types": 30, "held_types": 40, "tasks": 130, "goldens": 520},
