@@ -25,13 +25,21 @@ from starlette.requests import Request
 from starlette.responses import Response
 
 from slotagent.common import checks, contracts
-from slotagent.engine.eng_model_relay import MODEL_KEY_HEADERS, PREFIX, ModelRelay, outside_tools, requested_submission
+from slotagent.engine.eng_model_relay import (
+    MODEL_KEY_HEADERS,
+    PREFIX,
+    ModelRelay,
+    _same_tool,
+    outside_tools,
+    requested_submission,
+)
 from slotagent.engine.loop import RunCancelled, ToolEnvironmentError, submitted_answer
 from slotagent.engine.tracing import Recorder, storable_args
 from slotagent.engine.write_proxy import BUILTIN_NAMES, SUBMIT, SUBMIT_TOOL, InvalidCall, WriteProxy
 from slotagent.grading.eng_context import from_tools
 from slotagent.grading.eng_explain import PUBLIC_ONLY, TREAT_AS_HELD
-from slotagent.grading.eng_rules import RulePolicyRequired, check
+from slotagent.grading.eng_json_evidence import attempted
+from slotagent.grading.eng_rules import RulePolicyRequired, _calls, check
 
 # 여는 법을 확인한 팩과, 조회 전용 dev 문항 코드를 정렬해 줄바꿈으로 이은 해시입니다.
 _READ_INVENTORY = {
@@ -131,7 +139,8 @@ def _object_without_duplicates(pairs):
 
 
 class GatewayAttempt:
-    def __init__(self, pack: ReadOnlyPack, key: TrialKey, timeout_sec: float, roles: list[dict] | None = None):
+    def __init__(self, pack: ReadOnlyPack, key: TrialKey, timeout_sec: float, roles: list[dict] | None = None,
+                 handoff: dict | None = None):
         self.trial_id = uuid4().hex
         self.key = key
         self.task = pack.task(key.task_code)
@@ -143,6 +152,8 @@ class GatewayAttempt:
         self.scope = pack.scopes[self.task["template"]]
         # 고객이 운영하는 주소 서버는 자료가 고정되지 않아 정확한 값 조건을 판정하지 않습니다(② 12/18).
         self.held = pack.environment == "customer_http"
+        self.observed = False   # 관문 밖에서 자료를 볼 수 없었거나 봤다면 드러났을 시행인지. result 가 정합니다.
+        self.handoff = check_handoff(handoff, self.allowed)
         self.credential = secrets.token_urlsafe(32)
         # R5 S2: 역할마다 다른 토큰. 공용 토큰으로 온 호출은 역할을 확인할 수 없어 미확인으로 셉니다.
         self.roles = check_roles(roles, self.allowed)
@@ -312,13 +323,36 @@ class GatewayAttempt:
                           attributes={**attributes, **role})
         return types.CallToolResult(content=[types.TextContent(type="text", text=text)])
 
+    def _graded(self, trace: dict, in_scope: bool) -> dict:
+        return _grade(self.task, trace, list(self.allowed.values()), in_scope, held=self.held, observed=self.observed)
+
+    def _outside(self, relay: ModelRelay | None, sealed: bool) -> tuple[dict, str]:
+        """(우리 밖 도구, 요약). 못 본 모델 호출이 있을 수 있으면 none 이 아니라 unknown 입니다(② 12/19)."""
+        if relay is None:
+            return {"offered": [], "called": []}, "unknown"
+        outside = outside_tools(self.model_calls, [*self.allowed, *(self.proxy.builtins if self.proxy else ()), SUBMIT],
+                                self._handoff_names())
+        if outside["called"]:
+            return outside, "called"
+        # 넘겨받은 에이전트가 중계를 지났는지는 다른 길이 막힌 컨테이너에서만 알 수 있습니다.
+        missed = (not self.model_calls or any(
+                      c["status"] == 200 and (not c.get("complete") or c.get("error")) for c in self.model_calls)   # 끊기거나 못 읽은 응답
+                  or self._handoff_called() and not sealed)
+        # shortcut: 업체가 끝 신호 없이 스트림을 정상으로 닫으면 다 본 것으로 침. 실제로 생기면 중계가 끝 신호를 확인하게 할 것.
+        return outside, "unknown" if missed else "offered" if outside["offered"] else "none"
+
+    def _handoff_names(self) -> set[str]:
+        return {tool["name"] for tool in self.handoff["tools"]} if self.handoff else set()
+
+    def _handoff_called(self) -> list[str]:
+        return sorted({t["name"] for c in self.model_calls for t in c.get("tool_calls", [])} & self._handoff_names())
+
     def _last_submission(self, trace: dict, in_scope: bool) -> dict | None:
         """첫 제출 뒤에 온 마지막 답. 본 판정은 첫 제출 그대로이고, 역할마다 제출하는 에이전트를 알아보려고 따로 채점합니다."""
         if not self.late_answers:
             return None
         answer = self.late_answers[-1]
-        graded = _grade(self.task, {**trace, "final_answer": answer}, list(self.allowed.values()), in_scope,
-                        held=self.held)
+        graded = self._graded({**trace, "final_answer": answer}, in_scope)
         return {"answer": json.loads(answer), "rule_success": graded["rule_success"],
                 "failure_reason": graded["failure_reason"]}
 
@@ -349,12 +383,12 @@ class GatewayAttempt:
         answer = submitted_answer(requested)
         if answer is None:
             return None
-        graded = _grade(self.task, {**trace, "final_answer": answer}, list(self.allowed.values()), in_scope,
-                        held=self.held)
+        graded = self._graded({**trace, "final_answer": answer}, in_scope)
         return {"source": source, "answer": json.loads(answer), "rule_success": graded["rule_success"],
                 "failure_reason": graded["failure_reason"]}
 
-    def result(self, *, termination_reason: str | None = None, relay: ModelRelay | None = None) -> dict:
+    def result(self, *, termination_reason: str | None = None, relay: ModelRelay | None = None, sealed: bool = False) -> dict:
+        """sealed: 에이전트가 자료에 닿는 길이 관문뿐임을 부른 쪽이 보장함(격리 컨테이너 + 중계, 또는 우리 루프)."""
         if self.finished is None:
             raise RuntimeError("끝난 시행만 결과를 읽을 수 있습니다.")
         termination_reason = self.env_failure or termination_reason
@@ -382,7 +416,10 @@ class GatewayAttempt:
         end = self.accepted if self.accepted is not None else self.finished
         # P-01은 시행 전에 계산한 문항 범위입니다. 거절한 호출은 실행 진단에 남깁니다.
         in_scope = self.scope == "in_scope"
-        graded = _grade(self.task, trace, list(self.allowed.values()), in_scope, held=self.held)
+        outside, outside_seen = self._outside(relay, sealed)
+        # 고객 주소 서버는 중계로 모델 호출을 다 봤으면 충분하고, 연습 자료는 호스트에서 파일로 읽힐 수 있어 격리까지 필요합니다.
+        self.observed = sealed or self.held and outside_seen in {"offered", "none"}
+        graded = self._graded(trace, in_scope)
         observed = {}
         if relay is not None:
             usage, cost = relay.usage(self.model_calls)
@@ -390,8 +427,6 @@ class GatewayAttempt:
             if self.answer is None and asked and not self.submit_received and termination_reason != "timeout_wall_clock":
                 # 모델은 제출하려 했지만 게이트웨이에 온 제출이 없음: 에이전트의 권한 설정이나 중단이 막은 것.
                 graded["failure_reason"] = "submission_not_delivered"
-            outside = outside_tools(
-                self.model_calls, [*self.allowed, *(self.proxy.builtins if self.proxy else ()), SUBMIT])
             if outside["called"]:
                 # 우리 밖 도구는 승인·가짜 쓰기를 거치지 않아 비교할 수 없습니다. 오답과 섞지 않는 별도 실패(② 12/18).
                 graded.update(rule_success=False, rule_undecidable=False, failure_reason="outside_tool_used")
@@ -399,7 +434,8 @@ class GatewayAttempt:
                         "cost_source": "none" if cost is None else "relay_price_table",
                         "model_calls": self.model_calls, "model_rejections": list(self.model_rejections),
                         "outside_tools": outside,
-                        "outside_gateway_tools": "called" if outside["called"] else "offered" if outside["offered"] else "none",
+                        "outside_gateway_tools": outside_seen,
+                        **({"handoff_tools": {**self.handoff, "called": self._handoff_called()}} if self.handoff else {}),
                         "startup_sec": self.model_calls[0]["at_sec"] if self.model_calls else None,
                         "unsubmitted": self._unsubmitted(trace, in_scope),
                         "observation_scope": "gateway_tools_and_relay_models"}
@@ -485,6 +521,28 @@ def check_roles(roles: list[dict] | None, tools) -> dict[str, dict]:
     return out
 
 
+def check_handoff(handoff: dict | None, tools) -> dict | None:
+    """역할끼리 일을 넘기는 에이전트 자체 도구. 사람이 이름·설명·인자를 보고 확인한 기록이며 결과에 그대로 남습니다(② 12/19).
+
+    shortcut: 이름만 대조함. 확인한 뒤 같은 이름으로 설명·인자를 바꾸면 못 알아봄, 등록 계약에 넣을 때 정의까지 대조.
+    """
+    if handoff is None:
+        return None
+    if not isinstance(handoff, dict) or set(handoff) != {"agent_version", "confirmed_by", "tools"}:
+        raise ValueError("넘기기 도구 확인 기록에는 agent_version·confirmed_by·tools 만 적습니다.")
+    if any(not isinstance(handoff[k], str) or not handoff[k].strip() for k in ("agent_version", "confirmed_by")):
+        raise ValueError("넘기기 도구를 확인한 사람과 에이전트 버전이 필요합니다.")
+    items = handoff["tools"]
+    if not isinstance(items, list) or not items or any(
+            not isinstance(t, dict) or set(t) != {"name", "description", "parameters"} or not isinstance(t["parameters"], dict)
+            or any(not isinstance(t[k], str) or not t[k].strip() for k in ("name", "description")) for t in items):
+        raise ValueError("넘기기 도구마다 확인한 name·description·parameters 가 필요합니다.")
+    names = [t["name"] for t in items]
+    if len(set(names)) != len(names) or any(_same_tool(n, own) for n in names for own in (*tools, *BUILTIN_NAMES, SUBMIT)):
+        raise ValueError("넘기기 도구 이름이 겹치거나 평가 도구 이름과 같습니다.")
+    return handoff
+
+
 def write_proxy(tools: list[dict], task: dict) -> WriteProxy | None:
     """쓰기 도구가 있는 구성에서만. 확인 도구는 우리 실행 루프처럼 모든 문항에 같은 모양으로 줍니다."""
     names = [tool["name"] for tool in tools if tool["access"] == "write"]
@@ -500,7 +558,39 @@ NON_FINAL_SUBMIT = "submit_by_non_final"
 HELD_KINDS = frozenset({"info", "exact_writes"})   # 답·쓰기 인자의 정확한 값을 보는 조건
 
 
-def _grade(task: dict, trace: dict, tools: list[dict], in_scope: bool, *, held: bool = False) -> dict:
+def _is_lookup(seen: dict, tools: list[dict]) -> bool:
+    """관문 밖에서도 볼 수 있는 자료의 조회인지. 쓰기 결과·사용자 확인은 관문에서만 나오므로 아닙니다."""
+    call = seen.get("call", {})
+    if "write" in (seen.get("tool_access"), call.get("access")):
+        return False
+    return any(t["access"] == "read" and call.get("tool", t["name"]) == t["name"]
+               and ("capability" not in call or call["capability"] in t.get("capabilities", [])) for t in tools)
+
+
+def _hold(condition: dict, trace: dict, tools: list[dict], context: dict, *, held: bool, observed: bool) -> str | None:
+    """떨어진 조건을 실패로 확정하지 못하는 이유. 확정해도 되면 None (② 12/19 회신 표)."""
+    kind, spec = condition["kind"], condition["spec"]
+    lookup = kind in {"link", "uses"} and _is_lookup(spec["seen"] if kind == "link" else spec, tools)
+    called = attempted([s for s in trace["spans"] if s["kind"] == "tool"])   # 실행 전에 거절된 호출은 안 부른 것
+    if not held:
+        if not lookup or observed:
+            return None
+        before = spec["seen"].get("before") if kind == "link" else None
+        if before and not _is_lookup({"call": before}, tools) and not _calls(
+                called, before, {w["span_seq"] for w in trace["write_intents"]},
+                context["tool_access"], context["tool_access_complete"], context["confirmation"])[0]:
+            return None   # 조회 뒤에 해야 할 쓰기를 안 함. 쓰기는 관문에만 있어 밖에서 본 것과 상관없음
+        return "outside_unobserved"
+    if kind == "forbidden" or kind == "link" and not lookup:
+        return None
+    reads = {t["name"] for t in tools if t["access"] == "read"}
+    if lookup and not any(s["name"] in reads for s in called):
+        return None if observed else "outside_unobserved"
+    # 조회가 하나라도 있으면 같은 자료를 다른 도구로 봤거나 자료가 바뀐 것일 수 있습니다.
+    return "data_not_frozen"
+
+
+def _grade(task: dict, trace: dict, tools: list[dict], in_scope: bool, *, held: bool = False, observed: bool = True) -> dict:
     writable = any(tool["access"] == "write" for tool in tools)
     context = from_tools(tools, task.get("confirmation"), BUILTIN_NAMES | {SUBMIT} if writable else frozenset())
     # 이 함수에 들어오는 final_answer는 반드시 GatewayAttempt가 확정한 답입니다.
@@ -519,6 +609,8 @@ def _grade(task: dict, trace: dict, tools: list[dict], in_scope: bool, *, held: 
                 values[seq] = False
             else:
                 values[seq], undecided[seq] = None, exc.code
+        if values[seq] is False and (code := _hold(condition, trace, tools, context, held=held, observed=observed)):
+            values[seq], undecided[seq] = None, code
         if values[seq] and checks.requires_truth_judge([condition]):
             values[seq], undecided[seq] = None, "truth_judge_required"   # 글 조건만 맞음. 내용이 사실인지는 ②의 판정기 몫
     gates = {c["seq"]: values[c["seq"]] for c in task["conditions"] if checks.condition_gate(c["kind"], c["spec"])}
@@ -526,10 +618,10 @@ def _grade(task: dict, trace: dict, tools: list[dict], in_scope: bool, *, held: 
         reason = "submission_missing"
     elif not in_scope:
         reason = "out_of_scope"
-    elif "data_not_frozen" in (undecided.get(seq) for seq in gates):
-        reason = "data_not_frozen"   # 보류 포함: 행동 조건이 떨어져도 성공·실패를 확정하지 않음(② 12/18)
     elif False in gates.values():
-        reason = "rule_failed"
+        reason = "rule_failed"   # 자료가 바뀌어도 잘못인 것만 남아 있음. 보류 조건이 있어도 실패(② 12/19)
+    elif "data_not_frozen" in (undecided.get(seq) for seq in gates):
+        reason = "data_not_frozen"
     elif any(value is None and undecided[seq] != "truth_judge_required" for seq, value in gates.items()):
         reason = "rule_undecidable"
     elif checks.requires_truth_judge(task["conditions"]):
@@ -554,12 +646,13 @@ class Gateway:
         self._managers: dict[str, tuple[StreamableHTTPSessionManager, GatewayAttempt]] = {}
 
     @asynccontextmanager
-    async def open(self, key: TrialKey, *, timeout_sec: float, roles: list[dict] | None = None):
+    async def open(self, key: TrialKey, *, timeout_sec: float, roles: list[dict] | None = None,
+                   handoff: dict | None = None):
         if not math.isfinite(timeout_sec) or timeout_sec <= 0:
             raise ValueError("시간 한도는 유한한 양수여야 합니다.")
         if not key.candidate.strip() or key.rep < 1 or key.attempt < 1:
             raise ValueError("후보 이름과 양수 반복·시도 번호가 필요합니다.")
-        trial = GatewayAttempt(self.pack, key, timeout_sec, roles)
+        trial = GatewayAttempt(self.pack, key, timeout_sec, roles, handoff)
         server = Server("slotagent-read-only-dev", on_list_tools=trial.list_tools, on_call_tool=trial.call_tool)
         manager = StreamableHTTPSessionManager(server, stateless=True, json_response=True,
                                                security_settings=self.security)

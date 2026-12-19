@@ -30,7 +30,7 @@ def through_gateway(pack, code, calls):
                 for name, args in calls:
                     await mcp.call_tool(name, args)
             trial.close()
-            return trial.result(), names
+            return trial.result(sealed=True), names   # 우리 루프처럼 관문 밖이 없는 시행
 
     return asyncio.run(case())
 

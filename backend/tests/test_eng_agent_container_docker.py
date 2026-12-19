@@ -7,12 +7,14 @@ import subprocess
 import threading
 from urllib.parse import urlsplit
 
+import httpx2
 import pytest
 from test_eng_docker import docker_cli as docker_cli
 from test_eng_gateway import CODE, KEY, connect, plan
 from test_eng_gateway import pack as pack
 
 from slotagent.engine.eng_gateway import TrialKey
+from slotagent.engine.eng_model_relay import ModelRelay
 
 IMAGE = "python:3.12-slim"
 PROBE = """
@@ -24,18 +26,25 @@ def opens(host, port):
         socket.create_connection((host, port), 2).close(); return True
     except OSError:
         return False
+def resolves(host):
+    try:
+        return bool(socket.getaddrinfo(host, 443))
+    except OSError:
+        return False
 other = int(sys.argv[1])
 gateway = next((socket.inet_ntoa(bytes.fromhex(l.split()[2])[::-1]) for l in open("/proc/net/route").readlines()[1:]
                 if l.split()[1] == "00000000"), None)
-found = [str(p) for name in ("pack.json", "business_materials.json", ".env") for p in Path("/").rglob(name)
+found = [str(p) for name in ("pack.json", "QUESTIONS.md", "business_materials.json", ".env") for p in Path("/").rglob(name)
          if not str(p).startswith("/proc")]
 print(json.dumps({"found": found, "marker": "OUTSIDE_VIEW_MARKER" in os.environ, "config": Path("/agent/a.txt").read_text(),
     "config_writable": os.access("/agent/a.txt", os.W_OK), "home": os.environ["HOME"], "uid": os.getuid(),
-    "internet": opens("1.1.1.1", 443), "dns": opens("example.com", 443), "default_gateway": gateway,
+    "host_values": sorted(k for k, v in os.environ.items() if "host-only" in v),
+    "internet": opens("1.1.1.1", 443), "dns": resolves("example.com"), "default_gateway": gateway,
+    "github": [h for h in ("github.com", "raw.githubusercontent.com", "140.82.112.3", "185.199.108.133") if opens(h, 443)],
     "other_port": any(opens(h, other) for h in ("127.0.0.1", "host.docker.internal", sys.argv[2], gateway or "127.0.0.1"))}))
 """
 SOLVE = """
-import json, os, sys, urllib.request
+import json, os, sys, urllib.error, urllib.request
 assert sys.stdin.read()
 def send(method, params):
     body = {"jsonrpc": "2.0", "id": method, "method": method, "params": params}
@@ -47,6 +56,15 @@ def send(method, params):
 send("initialize", {"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "fake", "version": "1"}})
 for name, args in json.loads(sys.argv[1]):
     assert not send("tools/call", {"name": name, "arguments": args}).get("isError", False), name
+def model(**body):
+    req = urllib.request.Request(os.environ["SLOTAGENT_MODEL_URL"] + "/responses", data=json.dumps({"model": "m", **body}).encode(),
+        headers={"Authorization": "Bearer " + os.environ["SLOTAGENT_MODEL_KEY"], "Content-Type": "application/json"})
+    try:
+        return urllib.request.urlopen(req, timeout=10).status
+    except urllib.error.HTTPError as exc:
+        return exc.code
+assert model(input="x") == 200
+assert model(input="x", tools=[{"type": "web_search"}]) == 403
 """
 
 
@@ -59,6 +77,8 @@ def leftovers(docker_cli, box):
 
 def test_isolated_agent_sees_only_the_gateway(docker_cli, pack, tmp_path, monkeypatch):
     monkeypatch.setenv("OUTSIDE_VIEW_MARKER", "1")
+    for name in ("DATABASE_URL", "OPENAI_API_KEY", "NEON_URL"):
+        monkeypatch.setenv(name, "host-only")
     config = tmp_path / "a.txt"
     config.write_text("config", encoding="utf-8")
     other = http.server.ThreadingHTTPServer(("127.0.0.1", 0), http.server.BaseHTTPRequestHandler)   # 호스트의 다른 서비스
@@ -66,8 +86,15 @@ def test_isolated_agent_sees_only_the_gateway(docker_cli, pack, tmp_path, monkey
 
     steps = [*plan(CODE)["calls"], ["submit_answer", {"answer": json.loads(plan(CODE)["answer"])}]]
 
+    reached = []
+
+    def upstream(request):
+        reached.append(json.loads(request.content))
+        return httpx2.Response(200, json={"output": [], "usage": {"input_tokens": 1, "output_tokens": 1}})
+
     async def case():
-        async with connect.local_gateway(pack) as gateway:
+        relay = ModelRelay("http://upstream/v1", "fake-key", "m", transport=httpx2.MockTransport(upstream))
+        async with connect.local_gateway(pack, relay) as gateway:
             with connect.AgentContainer(IMAGE, urlsplit(gateway.url).port, [config]) as box:
                 seen = await connect.run_push(
                     gateway, KEY, ["python", "-c", PROBE, str(other.server_port), box._bridge], 60,
@@ -88,8 +115,9 @@ def test_isolated_agent_sees_only_the_gateway(docker_cli, pack, tmp_path, monkey
         other.shutdown()
     probe = json.loads(seen["cli_diagnostics"]["stdout_tail"])
     assert probe == {"found": [], "marker": False, "config": "config", "config_writable": False, "home": "/work",
-                     "uid": 65534, "internet": False, "dns": False, "default_gateway": None, "other_port": False}
+                     "uid": 65534, "host_values": [], "internet": False, "dns": False, "github": [], "default_gateway": None, "other_port": False}
     assert solved["rule_success"] and solved["submitted"], solved
+    assert reached == [{"model": "m", "input": "x"}] and solved["model_rejections"] == ["provider_tool_not_allowed"]
     assert solved["isolation"]["kind"] == "container" and solved["isolation"]["image_id"].startswith("sha256:")
     assert slow["termination_reason"] == "timeout_wall_clock"
     assert missing["termination_reason"] == "agent_launch_failed"
