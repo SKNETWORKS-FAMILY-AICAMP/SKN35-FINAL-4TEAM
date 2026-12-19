@@ -6,7 +6,7 @@ from decimal import Decimal
 import pytest
 
 from slotagent.common.llm import FakeModel, Price, Reply
-from slotagent.orchestrator.suspects import find
+from slotagent.orchestrator.suspects import RESULT_CHARS, find, packet
 
 TASK = {"prompt": "배포 확인", "conditions": [{"seq": 1, "kind": "info", "spec": {"key": "v"}}]}
 TRACE = {"run_outcome": "completed", "final_answer": "{}", "spans": [
@@ -15,7 +15,7 @@ TRACE = {"run_outcome": "completed", "final_answer": "{}", "spans": [
     {"seq": 3, "kind": "llm", "name": "m"}, {"seq": 4, "kind": "tool", "name": "write", "tool_args": {}, "tool_result": "{}"},
     {"seq": 5, "kind": "llm", "name": "m"}]}
 RULE = {"span": 4, "reason": "승인받지 않았습니다.", "certain": True}
-GRADED = {"conditions": {1: False}, "suspects": [RULE]}
+GRADED = {"conditions": {1: False}, "suspects": [RULE], "submitted": True}
 
 
 def ask(text):
@@ -48,3 +48,11 @@ def test_held_is_never_sent():
     with pytest.raises(ValueError):
         find(model, TASK, TRACE, GRADED, split="held")
     assert model.requests == []
+
+
+@pytest.mark.parametrize(("submitted", "line"), [(True, "제출: 정해진 방식으로 제출됨"), (False, "제출: 제출되지 않음")])
+def test_packet_says_how_it_ended_and_where_it_was_cut(submitted, line):
+    spans = [{"seq": 1, "kind": "tool", "name": "lookup", "tool_args": {}, "tool_result": "가" * (RESULT_CHARS + 1)}]
+    text = packet(TASK, {**TRACE, "spans": spans}, {**GRADED, "submitted": submitted})
+    assert line in text
+    assert "가" * RESULT_CHARS + " (뒤 생략)" in text
