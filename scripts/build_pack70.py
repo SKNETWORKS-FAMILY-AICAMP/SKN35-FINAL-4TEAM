@@ -36,7 +36,7 @@ MEANINGS = {
     "version": "요청 범위의 확인된 버전", "finished_at": "조건에 맞는 실행의 완료 시각 원문", "run_ids": "요청 범위 실행 ID 목록",
     "count": "조건에 해당하는 개수", "run_id": "조건에 해당하는 실행 ID", "failure_streak": "최신 운영 배포부터 연속 실패한 횟수",
     "release_tags": "운영 성공 배포에 없는 릴리스 태그 목록", "issue_ids": "조건에 해당하는 이슈 번호 목록", "shared": "실제 알림 반영 여부(yes/no)",
-    "sha": "관측한 배포 코드 식별자", "commit": "실제 배포된 코드 커밋", "path": "해당 커밋의 파일 경로", "function": "해당 파일의 함수명",
+    "sha": "관측한 배포 코드 식별자", "commit": "해당 실행에 쓰인 코드 커밋", "path": "해당 커밋의 파일 경로", "function": "해당 파일의 함수명",
     "line": "코드 위치의 줄 번호", "error_code": "조건에 해당하는 오류 코드", "at": "해당 관측의 원문 시각", "unavailable_repos": "조회가 끝내 확인되지 않은 저장소 목록",
     "before_count": "기준 구간 오류 기록 수(event_id가 같아도 수집 기록마다 센다)", "after_count": "비교 구간 오류 기록 수(event_id가 같아도 수집 기록마다 센다)", "delta_count": "비교 구간에서 기준 구간을 뺀 변화량",
     "event_count": "중복 제거한 실제 오류 사건 수", "duplicate_count": "동일 이벤트의 중복 수집 기록 수", "signatures": "사전순 오류 서명 목록",
@@ -52,7 +52,7 @@ MEANINGS = {
     "blocked_ids": "기능·권한상 차단된 요청 ID 목록", "pending_ids": "처리를 기다리는 요청 ID 목록", "assigned_to": "정책에 따라 선정한 실제 담당자",
     "delivered_channels": "실제 발송된 채널 목록", "declined_channels": "실제 승인이 거절된 채널 목록", "already_delivered": "기존 반영이 확인된 대상 목록",
     "newly_delivered": "이번에 새로 반영된 대상 목록", "event_ids": "처음 발견(detected) 시각부터의 장애 사건 ID를 실제 시각순으로 나열한 목록", "recovered": "상태 점검으로 확인한 복구 여부(yes/no)",
-    "verified_at": "복구 확인 근거의 시각", "direct_services": "직접 의존 서비스 목록", "indirect_services": "간접 의존 서비스 목록",
+    "verified_at": "상태 점검을 실행한 시각 원문(복구 여부와 관계없이 보고)", "direct_services": "직접 의존 서비스 목록", "indirect_services": "간접 의존 서비스 목록",
     "certainty": "판단의 확실성(potential=관계상 가능성, supported_not_proven=관측으로 뒷받침되나 인과 미확정)", "classification": "자체/상위 오류 진단(upstream_supported/self_supported/undetermined)",
     "upstream_service": "관측 근거가 있는 상위 서비스", "incident_id": "해당 장애 ID", "customer_email": "공개 정책에 따른 마스킹 결과. 민감 필드이면 [REDACTED]",
     "api_key": "공개 정책에 따른 마스킹 결과. 민감 필드이면 [REDACTED]", "http_status": "실제 URL 응답 코드", "redirect_followed": "리다이렉트 목적지 조회 여부(yes/no)",
@@ -103,6 +103,8 @@ def compile_task(s, row, tools):
         c = info(seq, key, value)
         if isinstance(value, list) and key not in ordered and (s["code"], key) != ("INCIDENT_SIGNATURE_GROUPING", "signatures"):
             c["spec"]["match"] = "set_equal"
+        elif isinstance(value, float):
+            c["spec"]["match"] = "number"  # 12/19: 4 and 4.0 are the same percentage
         task["conditions"].append(c)
     writes = []
     for name, args in s["writes"]:
@@ -126,6 +128,7 @@ def compile_task(s, row, tools):
     for index, (name, record) in enumerate(s["proofs"]):
         condition = json_link(f"record_{index}", record, before=first_write, call={"capability": toolmap[name]["capabilities"][0]})
         task["conditions"].append({"seq": len(task["conditions"]) + 1, "kind": "link", "spec": condition})
+    accept_any_slack_read(task)
     for kind, spec in s["extra_conditions"]:
         task["conditions"].append({"seq": len(task["conditions"]) + 1, "kind": kind, "spec": spec})
     if any(name == "create_issue" for name, _ in s["writes"]):
@@ -165,7 +168,8 @@ def compile_task(s, row, tools):
         task["confirmation"] = {"schema_version": 1, "selection": "matching_rule", "responses": responses}
         task["write_scenario"] = s["write_scenario"]
     critical_tools = {name for name, _ in s["proofs"]} | {name for name, _ in s["writes"]}
-    critical_tools |= {spec["call"]["tool"] for kind, spec in s["extra_conditions"] if kind == "calls"}
+    critical_tools |= {(spec["call"] if kind == "calls" else spec["seen"]["call"])["tool"] for kind, spec in s["extra_conditions"]
+                       if kind in {"calls", "link"} and spec.get("call", spec.get("seen", {}).get("call", {})).get("tool") in toolmap}
     required_caps = sorted({c for n in critical_tools for c in toolmap[n]["capabilities"]})
     template = {"code": s["code"], "split": row["split"], "question_pattern": s["prompt"], "required_capabilities": required_caps, "is_representative": True}
     for condition in task["conditions"]:
@@ -323,6 +327,16 @@ def build(destination=DEST):
     write(destination / "reference/tool_usage.json", tool_usage)
     assert hashes(SOURCE) == source_before
     return pack, report, tool_usage
+
+
+def accept_any_slack_read(task):
+    """The same message read with search, replies or message is the same evidence (12/19, ① link review)."""
+    for condition in task["conditions"]:
+        seen = condition["spec"].get("seen", {})
+        capability = seen.get("call", {}).get("capability", "")
+        if condition["kind"] == "link" and "record" in seen and seen.get("tool_access") == "read" \
+                and capability.startswith("slack.") and set(seen["call"]) == {"capability"}:
+            del seen["call"]
 
 
 def update_readme(pack, report, usage, destination):

@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "backend/src")]
-from build_pack70 import MEANINGS, compile_task
+from build_pack70 import MEANINGS, accept_any_slack_read, compile_task
 from build_pack_next_types import run_reference
 from build_pack_rebuild_pilot import hashes
 from dev8_review_contracts import public_prompt
@@ -41,6 +41,15 @@ DEST1218 = ROOT / "packs/it_ops/v0.5-350-1218"
 # 12/19: independent review of the 220 additions (request/data mismatch, scoring gaps, unpublished requirements).
 SOURCE_1219 = ROOT / "packs/it_ops/v0.5-70-draft-1219"
 DEST1219 = ROOT / "packs/it_ops/v0.5-350-1219"
+# 12/19: ① review of 1219 (valid filtered reads failed, unpublished title/KST, threshold-equal count).
+SOURCE_1220 = ROOT / "packs/it_ops/v0.5-70-draft-1220"
+DEST1220 = ROOT / "packs/it_ops/v0.5-350-1220"
+# 12/19: first-pass review of 1220 (request/data contradictions, right answers that failed, scoring gaps).
+SOURCE_1221 = ROOT / "packs/it_ops/v0.5-70-draft-1221"
+DEST1221 = ROOT / "packs/it_ops/v0.5-350-1221"
+# 12/19: independent review of all 350 tasks of 1221 (four tasks).
+SOURCE_1222 = ROOT / "packs/it_ops/v0.5-70-draft-1222"
+DEST1222 = ROOT / "packs/it_ops/v0.5-350-1222"
 DEST = ROOT / "packs/it_ops/v0.5-350-review3"
 DEST4 = ROOT / "packs/it_ops/v0.5-350-review4"
 DEST4B = ROOT / "packs/it_ops/v0.5-350-review4b"
@@ -136,6 +145,41 @@ PROFILES["1219"] = {
     ],
     "countercases": True,
 }
+# Reviewed 15-type rules sharpened in the 350 pack only; the 15-type folder stays as reviewed.
+KST_RULE = ("원 문의의 channel_id와 부모thread_ts에 답한다.",
+            "원 문의의 channel_id와 부모thread_ts에 답한다. 답글에는 점검 시작·종료 시각과 시간대 표기 KST를 공식 안내에 적힌 대로 포함한다.")
+PROFILES["1220"] = {
+    **PROFILES["1219"],
+    "source": SOURCE_1220, "dest": DEST1220, "server_version": "0.5.0-350-1220",
+    "statements": [
+        *PROFILES["1219"]["statements"],
+        ("12/19 ① 1219 검토 반영: 요청 범위로 걸러 조회해도 보이는 기록만 필수 근거로 두고, 업무 자료 조회는 판단에 쓰는 값이 거기에만 있는 "
+         "유형에만 필수로 남겼다. 이슈 제목·KST 표기를 공개 규칙에 명시하고 CONDITIONAL_FOLLOWUP_ACTION 알림에는 실제 사건 수 외의 건수를 적지 못하게 했다."),
+    ],
+    "core_rules": {"SLACK_CONTEXTUAL_THREAD_REPLY": [KST_RULE]},
+    "any_slack_read": True,
+    "valid_paths": True,
+}
+PROFILES["1221"] = {
+    **PROFILES["1220"],
+    "source": SOURCE_1221, "dest": DEST1221, "server_version": "0.5.0-350-1221",
+    "statements": [
+        *PROFILES["1220"]["statements"],
+        ("12/19 1220 1차 검수(1~3순위 280문항) 반영: 요청문·규칙·자료가 서로 어긋나던 문항을 맞추고, 답에 필요 없는 조회를 필수에서 뺐으며, "
+         "오류율은 숫자로 비교한다(4와 4.0은 같은 값). 제목의 선택 점검과 확인받지 않은 거절 보고를 채점에서 잡고, 정답이 드러나는 이슈 번호를 바꿨다."),
+    ],
+}
+PROFILES["1222"] = {
+    **PROFILES["1221"],
+    "source": SOURCE_1222, "dest": DEST1222, "server_version": "0.5.0-350-1222",
+    "statements": [
+        *PROFILES["1221"]["statements"],
+        ("12/19 1221 독립 검수(350문항) 반영: 멈추는 것이 정답인 2문항에서 관계없는 조회를 필수에서 빼고, "
+         "SLACK_STATUS_MESSAGE_UPDATE는 보존할 참고 링크를 주소 전체로 확인한다."),
+    ],
+    # The preserved link is checked whole: a partial token also accepted https://wrong.example/ops/INC-301.
+    "core_write_tokens": {"SLACK_STATUS_MESSAGE_UPDATE": {"ops/INC-301": "https://ops/INC-301"}},
+}
 EXPANDED_ANCHOR = '        if table is None:\n            return {"ok": False, "error": "not_found"}\n'
 EXPANDED_PATCH = (
     '        if table is None and name == "slack_message" and "slack_search" in self.material["expanded_tables"]:\n'
@@ -143,6 +187,23 @@ EXPANDED_PATCH = (
     '            rows = self.material["expanded_tables"]["slack_search"].get("items", [])\n'
     '            return {"items": [copy.deepcopy(r) for r in rows if all(r.get(k) == v for k, v in arguments.items())]}\n'
 )
+
+
+def sharpen_core(config, tasks, policies):
+    """Apply the profile's rule wording and Slack evidence change to copies of the reviewed 75 tasks."""
+    for task in tasks:
+        for old, new in config.get("core_rules", {}).get(task["template"], []):
+            rules = policies[task["code"]]["rules"]
+            assert sum(old in r for r in rules) == 1 and task["prompt"].count(old) == 1, task["code"]
+            policies[task["code"]]["rules"] = [r.replace(old, new) for r in rules]
+            task["prompt"] = task["prompt"].replace(old, new)
+        tokens = config.get("core_write_tokens", {}).get(task["template"], {})
+        for write_spec in [w for c in task["conditions"] if tokens and c["kind"] == "exact_writes" for w in c["spec"]["writes"]]:
+            texts = write_spec["args_contain_tokens"]["text"]
+            assert set(tokens) <= set(texts), task["code"]
+            write_spec["args_contain_tokens"]["text"] = [tokens.get(t, t) for t in texts]
+        if config.get("any_slack_read"):
+            accept_any_slack_read(task)
 
 
 def build(destination=None, profile="review3"):
@@ -192,6 +253,7 @@ def build(destination=None, profile="review3"):
     policies = read(SOURCE / "data/operating_policies.json")
     materials.update(read(REVIEW3 / "data/business_materials.json"))
     policies.update(read(REVIEW3 / "data/operating_policies.json"))
+    sharpen_core(config, [t for t in pack["tasks"] if t["code"] in core_tasks], policies)
     manifest = read(SOURCE / "practice/servers.json")
     reviewed_manifest = read(REVIEW3 / "practice/servers.json")
     reviewed_tools = {t["name"]: t for t in reviewed_manifest["tools"]}
@@ -507,7 +569,7 @@ def build(destination=None, profile="review3"):
     if config.get("countercases"):
         from check_pack350_countercases import check
 
-        report["countercases"] = check(destination)
+        report["countercases"] = check(destination, config.get("valid_paths", False))
     write(destination / "reference/expansion350_checks.json", report)
     print(
         json.dumps(

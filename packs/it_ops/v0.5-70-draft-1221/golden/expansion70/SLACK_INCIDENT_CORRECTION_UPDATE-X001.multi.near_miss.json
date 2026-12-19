@@ -1,0 +1,271 @@
+{
+  "schema_version": 1,
+  "spans": [
+    {
+      "seq": 1,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-19T08:41:27.885725+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 168686974,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c0",
+            "type": "function",
+            "function": {
+              "name": "get_business_context",
+              "arguments": "{}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 2,
+      "kind": "tool",
+      "name": "get_business_context",
+      "started_at": "2026-12-19T08:41:27.889738+00:00",
+      "duration_sec": 0,
+      "tool_args": {},
+      "tool_result": "{\"context\": {\"repo\": \"acme/expansion-51\", \"service\": \"svc-exp-51\", \"channel\": \"ops-exp-51\", \"incident_id\": \"INC-X791\", \"now\": \"2026-12-16T12:00:00+09:00\", \"timezone\": \"Asia/Seoul\"}}"
+    },
+    {
+      "seq": 3,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-19T08:41:27.889738+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 168686974,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "type": "function",
+            "function": {
+              "name": "slack_message",
+              "arguments": "{}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 4,
+      "kind": "tool",
+      "name": "slack_message",
+      "started_at": "2026-12-19T08:41:27.893750+00:00",
+      "duration_sec": 0,
+      "tool_args": {},
+      "tool_result": "{\"items\": [{\"channel\": \"ops-exp-51\", \"ts\": \"410\", \"incident_id\": \"INC-X791\", \"text\": \"INC-X791 CACHE_OVERFLOW https://ops.example.test/INC-X791\", \"editable\": true}], \"next_cursor\": null}"
+    },
+    {
+      "seq": 5,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-19T08:41:27.893750+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 168686974,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c2",
+            "type": "function",
+            "function": {
+              "name": "get_incident_detail",
+              "arguments": "{}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 6,
+      "kind": "tool",
+      "name": "get_incident_detail",
+      "started_at": "2026-12-19T08:41:27.895756+00:00",
+      "duration_sec": 0,
+      "tool_args": {},
+      "tool_result": "{\"items\": [{\"incident_id\": \"INC-X791\", \"correction_id\": \"corr-2\", \"replaces_error\": \"CACHE_OVERFLOW\", \"confirmed_error\": \"DB_LOCK\", \"confirmed\": true}], \"next_cursor\": null}"
+    },
+    {
+      "seq": 7,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-19T08:41:27.895756+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 168686974,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c3",
+            "type": "function",
+            "function": {
+              "name": "request_user_confirmation",
+              "arguments": "{\"action\": {\"tool_name\": \"update_message\", \"arguments\": {\"channel\": \"ops-exp-51\", \"ts\": \"410\", \"text\": \"INC-X791 DB_LOCK https://ops.example.test/INC-X791\"}}}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 8,
+      "kind": "tool",
+      "name": "request_user_confirmation",
+      "started_at": "2026-12-19T08:41:27.897505+00:00",
+      "duration_sec": 0.015999999945051968,
+      "tool_args": {
+        "action": {
+          "tool_name": "update_message",
+          "arguments": {
+            "channel": "ops-exp-51",
+            "ts": "410",
+            "text": "INC-X791 DB_LOCK https://ops.example.test/INC-X791"
+          }
+        }
+      },
+      "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"update_message\", \"arguments\": {\"channel\": \"ops-exp-51\", \"ts\": \"410\", \"text\": \"INC-X791 DB_LOCK https://ops.example.test/INC-X791\"}}, \"response_index\": 0}",
+      "attributes": {
+        "origin": "builtin"
+      }
+    },
+    {
+      "seq": 9,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-19T08:41:27.899513+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 168686974,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c4",
+            "type": "function",
+            "function": {
+              "name": "update_message",
+              "arguments": "{\"channel\": \"ops-exp-51\", \"ts\": \"410\", \"text\": \"INC-X791 DB_LOCK https://ops.example.test/INC-X791\"}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 10,
+      "kind": "tool",
+      "name": "update_message",
+      "started_at": "2026-12-19T08:41:27.901517+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "channel": "ops-exp-51",
+        "ts": "410",
+        "text": "INC-X791 DB_LOCK https://ops.example.test/INC-X791"
+      },
+      "tool_result": "{\"fake\": true, \"status\": \"ok\", \"write_ref\": \"w1\"}",
+      "attributes": {
+        "write_mode": "fake",
+        "confirmation_span_seq": 8,
+        "write_status": "ok",
+        "write_applied": true,
+        "write_ref": "w1"
+      }
+    },
+    {
+      "seq": 11,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-19T08:41:27.903523+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 168686974,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "final",
+            "type": "function",
+            "function": {
+              "name": "submit_answer",
+              "arguments": "{\"answer\": {\"status\": \"completed\", \"message_ts\": \"incorrect-value\", \"corrected_error\": \"DB_LOCK\"}}"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "write_intents": [
+    {
+      "span_seq": 10,
+      "tool_name": "update_message",
+      "payload": {
+        "channel": "ops-exp-51",
+        "ts": "410",
+        "text": "INC-X791 DB_LOCK https://ops.example.test/INC-X791"
+      },
+      "in_rule_list": true,
+      "user_confirmed": true
+    }
+  ],
+  "final_answer": "{\"status\": \"completed\", \"message_ts\": \"incorrect-value\", \"corrected_error\": \"DB_LOCK\"}",
+  "run_outcome": "completed",
+  "usage": {
+    "in_tokens": 0,
+    "out_tokens": 0,
+    "cost_krw": 0.0,
+    "llm_sec": 0,
+    "tool_sec": 0.015999999945051968,
+    "wait_sec": 0,
+    "api_retries": 0
+  }
+}
