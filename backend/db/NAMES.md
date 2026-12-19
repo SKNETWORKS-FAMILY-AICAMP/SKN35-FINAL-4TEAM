@@ -156,6 +156,7 @@ ERD·테이블 정의서를 고칠 때 이 표를 그대로 쓰면 됨. 이 파�
 | spec_hash | `spec_hash` |  |
 | is_baseline | `is_baseline` |  |
 | created_at | `created_at` |  |
+| confirmed_by | `confirmed_by` | FK(역할), 0020 |
 
 ## pack_versions → `sa_pack_versions`
 
@@ -333,6 +334,11 @@ ERD·테이블 정의서를 고칠 때 이 표를 그대로 쓰면 됨. 이 파�
 | wait_sec | `wait_sec` |  |
 | final_answer | `final_answer` |  |
 | harness_version | `harness_version` |  |
+| wall_sec | `wall_sec` | 0020 |
+| cost_source | `cost_source` | 0020 |
+| container_used | `container_used` | 0020 |
+| relay_used | `relay_used` | 0020 |
+| leak_check_clean | `leak_check_clean` | 0020 |
 
 ## spans → `sa_spans`
 
@@ -588,3 +594,13 @@ ERD·테이블 정의서를 고칠 때 이 표를 그대로 쓰면 됨. 이 파�
 | price_setting_id | `price_setting_id` | FK(역할) |
 | attempt | `attempt` | trial 호출 중복 키, nullable |
 | span_seq | `span_seq` | trial 호출 중복 키, nullable |
+
+## agent_version_shares → `sa_agent_version_shares` (0021, ERD v1.2 에 없음)
+
+| ERD v1.2 | 지금 DB | 종류 |
+|---|---|---|
+| id | `agent_version_share_id` | PK |
+| agent_version_id | `agent_version_id` | FK |
+| document_version | `document_version` |  |
+| created_at | `created_at` |  |
+| revoked_at | `revoked_at` |  |

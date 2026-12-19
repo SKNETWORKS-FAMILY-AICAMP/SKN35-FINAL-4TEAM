@@ -760,6 +760,23 @@ def test_anthropic_mixed_invalid_and_valid_tools_keep_results_before_text():
     assert "agent_invalid_tool_call" in feedback[1]["text"]
 
 
+def test_deepseek_thinking_is_returned_to_deepseek_only():
+    """DeepSeek 는 도구를 쓰는 대화에서 이전 thinking 글을 돌려받아야 함 (공식 문서, 12/19)."""
+    raw = provider_response("deepseek")
+    raw.choices[0].message.reasoning_content = "먼저 이슈를 본다"
+    model, client, _, args = setup_provider("deepseek", [raw, provider_response("deepseek")])
+    reply = model.chat(**args)
+    turn = reply.message()
+    assert turn["tool_calls"][0]["extra_content"] == {"deepseek": {"reasoning_content": "먼저 이슈를 본다"}}
+    history = [*args["messages"], turn, {"role": "tool", "tool_call_id": turn["tool_calls"][0]["id"], "content": "[]"}]
+    assert "extra_content" not in model.chat(**dict(args, messages=history)).message()["tool_calls"][0]  # thinking 이 없으면 안 붙임
+    sent = client.requests[1]["messages"][-2]
+    assert sent["reasoning_content"] == "먼저 이슈를 본다" and "extra_content" not in sent["tool_calls"][0]
+    assert "extra_content" in turn["tool_calls"][0]  # 넘긴 대화는 그대로
+    other, _, _, args = setup_provider("openai", [raw])
+    assert "extra_content" not in other.chat(**args).message()["tool_calls"][0]
+
+
 def test_gemini_thought_signature_round_trips():
     """Gemini 3 는 도구 호출의 thought_signature 를 다음 요청에 돌려줘야 400 이 안 남 (12/08 실측)."""
     clock = Clock()

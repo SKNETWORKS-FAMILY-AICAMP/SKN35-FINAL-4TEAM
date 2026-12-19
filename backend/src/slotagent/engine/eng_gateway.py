@@ -33,9 +33,10 @@ from slotagent.engine.eng_model_relay import (
     outside_tools,
     requested_submission,
 )
+from slotagent.engine.eng_strict_tools import original_arguments, strict_schema
 from slotagent.engine.loop import RunCancelled, ToolEnvironmentError, submitted_answer
 from slotagent.engine.tracing import Recorder, storable_args
-from slotagent.engine.write_proxy import BUILTIN_NAMES, SUBMIT, SUBMIT_TOOL, InvalidCall, WriteProxy
+from slotagent.engine.write_proxy import BUILTIN_NAMES, CONFIRM, SUBMIT, SUBMIT_TOOL, InvalidCall, WriteProxy
 from slotagent.grading.eng_context import from_tools
 from slotagent.grading.eng_explain import PUBLIC_ONLY, TREAT_AS_HELD
 from slotagent.grading.eng_json_evidence import attempted
@@ -140,7 +141,8 @@ def _object_without_duplicates(pairs):
 
 class GatewayAttempt:
     def __init__(self, pack: ReadOnlyPack, key: TrialKey, timeout_sec: float, roles: list[dict] | None = None,
-                 handoff: dict | None = None):
+                 handoff: dict | None = None, strict_tools: bool = False):
+        self.strict_tools = strict_tools
         self.trial_id = uuid4().hex
         self.key = key
         self.task = pack.task(key.task_code)
@@ -220,10 +222,27 @@ class GatewayAttempt:
             tools.append(types.Tool(
                 name=SUBMIT, description=SUBMIT_TOOL["description"], inputSchema=SUBMIT_TOOL["parameters"]
             ))
+        if self.strict_tools:
+            tools = [tool.model_copy(update={"input_schema": strict_schema(tool.input_schema)}) for tool in tools]
         return types.ListToolsResult(tools=tools)
+
+    def _original(self, name: str, args: dict) -> dict:
+        """strict 모양으로 들어온 인자를 원래 모양으로. 확인 요청 안의 인자도 그 도구 모양으로 맞춰야 실제 쓰기와 비교됩니다."""
+        tools = {t["name"]: t for t in (*self.allowed.values(), *(self.proxy.tools if self.proxy else ()), SUBMIT_TOOL)}
+        if name not in tools:
+            return args
+        args = original_arguments(tools[name]["parameters"], args)
+        action = args.get("action") if name == CONFIRM else None
+        if isinstance(action, dict) and isinstance(action.get("arguments"), dict):
+            target = self.allowed.get(action.get("tool_name")) if isinstance(action.get("tool_name"), str) else None
+            if target is not None:
+                args = {**args, "action": {**action, "arguments": original_arguments(target["parameters"], action["arguments"])}}
+        return args
 
     async def call_tool(self, context, params):
         name, args = params.name, params.arguments or {}
+        if self.strict_tools:
+            args = self._original(name, args)
         # 읽기 중 들어온 제출은 대기합니다. 확정 이후에는 어떤 업무 호출도 실행하지 않습니다.
         async with self.lock:
             now = time.monotonic()
@@ -445,6 +464,7 @@ class GatewayAttempt:
             "output": json.loads(self.answer) if self.answer is not None else None,
             "submission": self.submission, "trace": trace, "usage": None,
             "practice_environment": self.pack.environment, "pack_sha256": self.pack.sha256, "p03_verified": False,
+            **({"strict_tools": True} if self.strict_tools else {}),   # 도구 모양이 달라 다른 시행과 바로 비교하지 않음
             "grading_mode": "dev_rules_only", "tool_profile": "fake_writes_and_submit" if self.proxy else "read_only_and_submit",
             "read_only_context_match": in_scope and not self.rejected_calls, "template_scope": self.scope,
             "rejected_calls": list(self.rejected_calls), "observation_scope": "gateway_tools_only",
@@ -572,13 +592,21 @@ def _hold(condition: dict, trace: dict, tools: list[dict], context: dict, *, hel
     kind, spec = condition["kind"], condition["spec"]
     lookup = kind in {"link", "uses"} and _is_lookup(spec["seen"] if kind == "link" else spec, tools)
     called = attempted([s for s in trace["spans"] if s["kind"] == "tool"])   # 실행 전에 거절된 호출은 안 부른 것
+
+    def made(call):
+        return _calls(called, call, {w["span_seq"] for w in trace["write_intents"]}, context["tool_access"],
+                      context["tool_access_complete"], context["confirmation"])[0]
+
     if not held:
-        if not lookup or observed:
+        if observed:
+            return None
+        if kind == "calls" and _is_lookup(spec, tools):
+            # 모자라거나 페이지가 끊긴 것은 밖에서 봤을 수 있지만, 넘친 횟수는 밖을 봐도 줄지 않음(② 12/19).
+            return None if len(made(spec["call"])) > spec["max"] else "outside_unobserved"
+        if not lookup:
             return None
         before = spec["seen"].get("before") if kind == "link" else None
-        if before and not _is_lookup({"call": before}, tools) and not _calls(
-                called, before, {w["span_seq"] for w in trace["write_intents"]},
-                context["tool_access"], context["tool_access_complete"], context["confirmation"])[0]:
+        if before and not _is_lookup({"call": before}, tools) and not made(before):
             return None   # 조회 뒤에 해야 할 쓰기를 안 함. 쓰기는 관문에만 있어 밖에서 본 것과 상관없음
         return "outside_unobserved"
     if kind == "forbidden" or kind == "link" and not lookup:
@@ -636,8 +664,8 @@ def _grade(task: dict, trace: dict, tools: list[dict], in_scope: bool, *, held: 
 class Gateway:
     """루프백 전용 ASGI 진입점. 인증 토큰을 MCP 세션 헤더와 독립적으로 검사합니다."""
 
-    def __init__(self, pack: ReadOnlyPack, port: int, relay: ModelRelay | None = None):
-        self.pack, self.relay = pack, relay
+    def __init__(self, pack: ReadOnlyPack, port: int, relay: ModelRelay | None = None, *, strict_tools: bool = False):
+        self.pack, self.relay, self.strict_tools = pack, relay, strict_tools
         self.model_url = f"http://127.0.0.1:{port}{PREFIX}"
         self.url = f"http://127.0.0.1:{port}/mcp"
         self.security = TransportSecuritySettings(
@@ -652,7 +680,7 @@ class Gateway:
             raise ValueError("시간 한도는 유한한 양수여야 합니다.")
         if not key.candidate.strip() or key.rep < 1 or key.attempt < 1:
             raise ValueError("후보 이름과 양수 반복·시도 번호가 필요합니다.")
-        trial = GatewayAttempt(self.pack, key, timeout_sec, roles, handoff)
+        trial = GatewayAttempt(self.pack, key, timeout_sec, roles, handoff, self.strict_tools)
         server = Server("slotagent-read-only-dev", on_list_tools=trial.list_tools, on_call_tool=trial.call_tool)
         manager = StreamableHTTPSessionManager(server, stateless=True, json_response=True,
                                                security_settings=self.security)

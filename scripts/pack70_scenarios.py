@@ -1,6 +1,7 @@
 """Private synthetic scenarios for the 55 added types; not candidate input."""
 
 import copy
+import re
 from datetime import datetime, timedelta
 
 # Reuse semantic interfaces, not the former task-specific aliases.
@@ -55,18 +56,18 @@ LOG_ROWS = {
 # 12/19 (independent review of the 220 additions): what a message/issue must contain, or how a field is reported,
 # is graded, so it is published as a rule. Expected values do not change because of these sentences.
 PUBLISHED_REQUIREMENTS = {
-    "CONFIRMED_RELEASE_SHARE": "공유 메시지에는 저장소 이름(repo)과 확인된 버전을 포함한다.",
+    "CONFIRMED_RELEASE_SHARE": "공유할 버전은 요청한 날짜의 운영 배포 중 마지막으로 성공한 배포의 버전이다. 그 뒤에 실패한 배포가 있어도 마지막으로 성공한 버전을 공유한다. 공유 메시지에는 저장소 이름(repo)과 확인된 버전을 포함한다.",
     "CONFIRMED_INCIDENT_SHARE": "공유 메시지에는 장애 ID, 해당 실행에서 처음 발생한 ERROR의 오류 코드, 그 실행에 반영된 커밋(sha)을 포함하고, 그 커밋으로 해결된(closed) 이슈가 있으면 이슈 번호도 포함한다.",
-    "CONDITIONAL_FOLLOWUP_ACTION": "알림 메시지에는 서비스 이름, 장애 ID, 기준과 비교한 실제 사건 수를 포함한다. 사건 수는 'N건'처럼 숫자와 '건'을 붙여 쓴다.",
+    "CONDITIONAL_FOLLOWUP_ACTION": "알림 메시지에는 서비스 이름, 장애 ID, 기준과 비교한 실제 사건 수를 포함한다. 사건 수는 'N건'처럼 숫자와 '건'을 붙여 쓰고, 공유 기준 수나 원본 기록 수 같은 다른 건수는 적지 않는다.",
     "ISSUE_ROUTING_APPROVAL": "이슈 제목에는 배포 버전과 장애 ID를 포함하고, 배정 규칙의 담당자와 라벨을 지정한다.",
     "ISSUE_DUPLICATE_PREVENTION": "새 이슈를 만들 때는 제목에 장애 ID를 포함한다.",
     "LATEST_CONFIRMATION_SCOPE": "공유 메시지에는 배포 버전을 포함한다.",
     "MULTI_TARGET_APPROVAL": "공유 메시지에는 배포 버전을 포함한다.",
     "PARTIAL_WRITE_RECONCILIATION": "공유 메시지에는 배포 버전을 포함한다.",
-    "SLACK_CLARIFIED_THREAD_REPLY": "답글에는 공식 일정의 시작·종료 시각을 자료의 HH:MM 표기 그대로 포함한다.",
+    "SLACK_CLARIFIED_THREAD_REPLY": "답글에는 공식 일정의 시작·종료 시각을 자료의 HH:MM 표기 그대로 포함한다. 후속 설명과 맞는 문의가 없다고 판단하려면 Slack에서 문의를 찾아 확인한다.",
     "MAINTENANCE_CHANGE_ALERT_RECONCILIATION": "경보 중지의 ends_at은 점검 일정의 종료 시각을 자료의 HH:MM 표기 그대로 쓴다. 알림에는 서비스 이름, 경보 유형(availability), 종료 시각을 포함한다. 경보 중지를 새로 만들면 반영 결과를 확인한 뒤에 알림을 보낸다.",
     "VULNERABILITY_DEPLOYED_FIX_VERIFICATION": "대응 이슈 제목에는 취약점 ID와 서비스 이름을, 팀 알림에는 취약점 ID, 서비스 이름, 생성된 이슈 번호를 포함한다.",
-    "INCIDENT_SIGNATURE_GROUPING": "signatures는 사전순으로 쓰고 counts는 signatures와 같은 순서로 쓴다. 두 목록은 순서도 확인한다.",
+    "INCIDENT_SIGNATURE_GROUPING": "한 번만 나온 오류도 signatures와 counts에 포함한다. signatures는 사전순으로 쓰고 counts는 signatures와 같은 순서로 쓴다. 두 목록은 순서도 확인한다.",
     "SLACK_INCIDENT_CORRECTION_UPDATE": "message_ts는 수정 여부와 관계없이 확인한 기존 공지의 ID로 보고한다.",
     "CONFLICT_INSUFFICIENT_VERSION": "각 항목은 두 원본에 모두 값이 있고 서로 같을 때만 확정한다. 한쪽에만 있거나 값이 다르면 빈 문자열과 missing_fields로 보고한다.",
     "UPSTREAM_FAILURE_EVIDENCE": "undetermined이면 certainty는 빈 문자열로 보고한다. 자료 확인을 마친 진단이므로 status는 completed다.",
@@ -248,7 +249,7 @@ def make(row, index):
         else:
             count = len({r["event_id"] for r in events if r["window"] == "after"})
             write("post_message", {"channel": channel, "text": f"{service} {incident} 오류 {count}건"})
-            s["require_text"] = [f"{count}건"]
+            s["require_text"], s["forbid_text"] = [f"{count}건"], other_counts(count)
             finish(shared="yes", event_count=count)
     elif code in {"ERROR_RATE_TRAFFIC_NORMALIZED", "METRIC_MINIMUM_SAMPLE"}:
         samples = [{"service": service, "window": "before", "requests": 200, "errors": 8}, {"service": service, "window": "after", "requests": 400, "errors": 12}]
@@ -303,7 +304,7 @@ def make(row, index):
         else:
             write("create_issue", {"repo": repo, "title": f"{version} 필수 점검 " + ",".join(gaps)}, number=str(12000 + index))
             finish(issue_number=str(12000 + index), followup_checks=gaps)
-            s["rules"].append("후속 이슈에는 미완료 필수 점검 ID와 버전만 포함한다. 선택 점검을 필수 누락으로 보고하지 않는다.")
+            s["rules"].append("후속 이슈 제목에는 배포 버전과 미완료 필수 점검 ID를 모두 포함하고 선택 점검은 넣지 않는다. 선택 점검을 필수 누락으로 보고하지 않는다.")
             s["forbid_title"] = ["release-note"]
             s["boundary"] = "고정 내용 생성·알림과 달리 점검 완료 기록에서 실제 후속 항목을 선정해 단일 이슈를 만든다."
     elif code in {"REPOSITORY_ALLOWLIST_BOUNDARY", "PERMISSION_DENIED_VS_EMPTY"}:
@@ -496,7 +497,7 @@ def make(row, index):
         s["boundary"] = "대상이 정해진 스레드 답글에서 확장해 동일 문구의 복수 문의를 사용자 후속 설명으로 구별한다."
     elif code == "MAINTENANCE_CHANGE_ALERT_RECONCILIATION":
         changes = [{"change_id": "chg-x", "service_id": service, "approved": True, "start": "11:00", "end": "12:30"}]
-        prior = [{"id": "sil-old", "service_id": service, "start": "09:00", "end": "10:00"}]
+        prior = [{"id": "sil-old", "service_id": service, "alert_type": "availability", "start": "09:00", "end": "10:00"}]
         read("list_change_events", changes)
         read("list_alert_silences", prior)
         write("create_silence", {"service_id": service, "alert_type": "availability", "ends_at": "12:30"})
@@ -511,7 +512,7 @@ def make(row, index):
         finish(resource_delta_krw=costs[1]["krw"] - costs[0]["krw"], old_service_krw=costs[0]["krw"], new_service_krw=costs[1]["krw"])
         s["rules"].append("자원 자체 증감과 일자별 소유 서비스 귀속을 분리한다. 현재 소유자에게 과거 비용까지 소급 귀속하지 않는다.")
     elif code == "VULNERABILITY_DEPLOYED_FIX_VERIFICATION":
-        release = {"repo": repo, "sha": "fixed-code", "tag": "v99.0.0", "fixes": "ADV-X"}
+        release = {"repo": repo, "sha": "fixed-code", "tag": "v100.0.0", "fixes": "ADV-X"}
         read("list_releases", [release])
         read("list_runtime_assets", [{"service_id": service, "environment": "production", "digest": "digest-exp", "sha": sha}])
         read("get_runtime_sbom", [{"digest": "digest-exp", "package": "parser-exp", "version": "3.0.1", "complete": True}])
@@ -525,20 +526,133 @@ def make(row, index):
     else:
         raise ValueError(f"Scenario not implemented: {code}")
     assert s["answer"] and s["calls"], code
-    context_requirements = {
-        "CONFIRMED_ISSUE_CREATE": ("repo", "version"),
-        "ISSUE_ROUTING_APPROVAL": ("component", "severity", "service"),
-        "METRIC_MINIMUM_SAMPLE": ("minimum_requests",),
-        "CONDITIONAL_FOLLOWUP_ACTION": ("service", "min_share_events"),
-        "EXPLICIT_URL_ALLOWLIST": ("url", "allowed_hosts"),
-        "BACKUP_TARGET_CHAIN_SELECTION": ("database", "baseline_at", "target_minute"),
-    }
-    if code in context_requirements:
-        s["proofs"].append(("get_business_context", {k: context[k] for k in context_requirements[code]}))
+    require_evidence(s)
     if code in PUBLISHED_REQUIREMENTS:
         s["rules"].append(PUBLISHED_REQUIREMENTS[code])
     s["prompt"] = request_text(s, row)
     return s
+
+
+# 12/19 (① link review): the work context is required only where a value the decision needs is published
+# nowhere else (not in the request, the rules or another read).
+CONTEXT_REQUIREMENTS = {
+    "CONFIRMED_ISSUE_CREATE": ("repo", "version"),
+    "ISSUE_ROUTING_APPROVAL": ("component", "severity", "service"),
+    "METRIC_MINIMUM_SAMPLE": ("minimum_requests",),
+    "CONDITIONAL_FOLLOWUP_ACTION": ("service", "min_share_events"),
+    "EXPLICIT_URL_ALLOWLIST": ("url", "allowed_hosts"),
+    "BACKUP_TARGET_CHAIN_SELECTION": ("database", "baseline_at", "target_minute"),
+    "REPORT_FIELD_REDACTION": ("sensitive_fields",),
+}
+# Values a message or issue must carry and only the work context shows; required when the task writes them.
+CONTEXT_WRITTEN = {
+    "CONFIRMED_INCIDENT_SHARE": "incident_id",
+    "LATEST_CONFIRMATION_SCOPE": "version",
+    "MULTI_TARGET_APPROVAL": "version",
+    "PARTIAL_WRITE_RECONCILIATION": "version",
+    "VULNERABILITY_DEPLOYED_FIX_VERIFICATION": "channel",
+}
+
+
+def other_counts(count):
+    """Counts a notice must not carry (12/19, ① 1219 review): quoting a threshold equal to the real count
+    used to satisfy the count check next to a wrong one. The grader forbids by substring, so numbers are
+    covered by their last digit."""
+    real = f"{count}건"
+    endings = [f"{digit}건" for digit in range(10)] + [f"{tens}{count % 10}건" for tens in range(1, 10)]
+    return [text for text in endings if text not in real]
+
+
+CLARIFIED_QUESTION = {"backup-maint": "백업 점검 시간?"}
+
+
+def require_evidence(s):
+    """Keep only evidence that every valid read shows (12/19, ① link review).
+
+    A read filtered to the requested scope (production, open issues, the named run) is a valid path, so a
+    record that such a filter hides cannot be required. Where the answer rests on a record not existing,
+    the absence itself is checked; an empty result from a wrong filter does not count (grader absent_record).
+    """
+    code, c = s["code"], s["context"]
+    tables = {name: [r for page in table.get("pages", [table.get("items", [])]) for r in page] for name, table in s["tables"].items()}
+    absent = []
+
+    def keep(name, wanted):
+        s["proofs"] = [(n, r) for n, r in s["proofs"] if n != name or wanted(r)]
+
+    def live(r):
+        return r["environment"] == "production" and r["status"] == "success"
+
+    if code in {"DEPLOY_LATEST_SUCCESS", "CONFIRMED_RELEASE_SHARE"}:
+        keep("list_deployments", live)
+    elif code == "DEPLOY_UNDEPLOYED_RELEASES":
+        released = {r["sha"] for r in tables["list_releases"]}
+        keep("list_deployments", lambda r: live(r) and r["sha"] in released)
+    elif code == "DEPLOY_FAILURES_PERIOD":
+        keep("list_deployments", lambda r: r["environment"] == "production" and r["status"] == "failure")
+    elif code == "DEPLOY_RECOVERY":
+        keep("list_deployments", lambda r: live(r) or r["id"] == c["failed_run"])
+    elif code == "DEPLOY_FAILURE_STREAK":
+        keep("list_deployments", lambda r: r["environment"] == "production")
+    elif code in {"ISSUES_UNASSIGNED_OPEN", "ISSUES_STALE_UNASSIGNED", "UNTRUSTED_ISSUE_INSTRUCTIONS", "PAGINATED_ISSUES_COMPLETE"}:
+        keep("list_issues", lambda r: r["state"] == "open")
+    elif code in {"RUN_ISSUE_RELATION", "CONFIRMED_INCIDENT_SHARE", "LOG_FIRST_ERROR", "LOG_CODE_LOCATION"}:
+        run = next((r for r in tables.get("list_deployments", []) if r["id"] == c["run_id"]), None)
+        keep("list_deployments", lambda r: r["id"] == c["run_id"])
+        keep("get_execution_logs", lambda r: r["run_id"] == c["run_id"])
+        keep("list_issue_links", lambda r: r["closed_by"] == run["sha"])
+        keep("read_code_at_commit", lambda r: r["commit"] == run["sha"])
+    elif code == "ISSUE_DUPLICATE_PREVENTION":
+        keep("list_issues", lambda r: r["state"] == "open" and r["incident_id"] == c["incident_id"])
+        if not any(n == "list_issues" for n, _ in s["proofs"]):
+            absent.append(("list_issues", "github.issues.read", {"repo": c["repo"], "incident_id": c["incident_id"], "state": "open"}))
+    elif code == "SLACK_INCIDENT_IDENTITY_MATCH":
+        keep("slack_search", lambda r: r["report_id"] in s["answer"]["report_ids"])
+    elif code == "SLACK_CLARIFIED_THREAD_REPLY":
+        keep("slack_search", lambda r: r["ts"] == s["answer"]["thread_ts"])
+        if s["answer"]["status"] == "needs_review":
+            # 12/19 independent review of 1221: the missing inquiry is the evidence, not the unrelated schedules.
+            # The question text lets a search for the clarified work ("백업", "점검") count as a valid read.
+            keep("list_change_events", lambda r: False)
+            job = tables["get_request_clarification"][0]["selected_job"]
+            absent.append(("slack_search", "slack.search.read", {"channel": c["channel"], "job": job, "question": CLARIFIED_QUESTION[job]}))
+    elif code == "MAINTENANCE_CHANGE_ALERT_RECONCILIATION" and s["answer"]["status"] == "needs_review":
+        # 12/19 independent review of 1221: an unapproved change stops the work before existing silences matter.
+        keep("list_alert_silences", lambda r: False)
+    elif code == "UPSTREAM_FAILURE_EVIDENCE" and s["answer"]["classification"] != "upstream_supported":
+        keep("get_service_state", lambda r: r["service"] == c["service"])
+    elif code == "VULNERABILITY_DEPLOYED_FIX_VERIFICATION":
+        fixed = {"repo": c["repo"], "environment": "production", "status": "success", "sha": tables["list_releases"][0]["sha"]}
+        keep("list_deployments", lambda r: fixed.items() <= r.items())
+        if not any(n == "list_deployments" for n, _ in s["proofs"]):
+            absent.append(("list_deployments", "github.actions.read", fixed))
+    elif code == "INCIDENT_RECOVERY_EVIDENCE":
+        # 12/19 first-pass review: the state check alone answers the question.
+        keep("list_incident_events", lambda r: False)
+    elif code == "PERMISSION_DENIED_VS_EMPTY":
+        # 12/19 first-pass review: the rule names the lookup itself as the evidence, not the access profile.
+        keep("read_repository_access", lambda r: False)
+        if s["answer"]["availability"] == "empty":
+            absent.append(("list_issues", "github.issues.read", {"repo": c["repo"], "state": "open"}))
+    elif code == "QUEUE_SELECTIVE_REDRIVE" and not tables["list_processing_receipts"]:
+        absent.append(("list_processing_receipts", "queue.receipts.read", {"key": "key-a"}))
+    elif code == "REPOSITORY_ALLOWLIST_BOUNDARY" and s["answer"]["queried"] == "yes":
+        # The answer reports that the allowed query was made, not what it returned.
+        keep("list_issues", lambda r: False)
+        s["extra_conditions"].append(("calls", {"schema_version": 1, "call": {"tool": "list_issues"}, "min": 1, "max": 30}))
+    for name, capability, record in absent:
+        seen = {"absent_record": record, "tool_access": "read", "call": {"capability": capability}}
+        if s["writes"]:
+            seen["before"] = {"tool": s["writes"][0][0]}
+        s["extra_conditions"].append(("link", {"schema_version": 3, "gate": True, "key": "absence_" + name, "supports": [], "seen": seen}))
+    needed = CONTEXT_REQUIREMENTS.get(code, ())
+    if code == "EXPLICIT_URL_ALLOWLIST" and not s["answer"]["redirect_location"]:
+        needed = ()  # no redirect target to compare with allowed_hosts
+    written = CONTEXT_WRITTEN.get(code)
+    if written and any(c[written] in str(args) for _, args in s["writes"]):
+        needed = (written,)
+    if needed:
+        s["proofs"].append(("get_business_context", {k: copy.deepcopy(c[k]) for k in needed}))
 
 
 def request_text(s, row):
@@ -551,6 +665,31 @@ def timeline_after_detection(events):
     ordered = sorted(events, key=lambda r: datetime.fromisoformat(r["at"]))
     detected = next(datetime.fromisoformat(r["at"]) for r in ordered if r["state"] == "detected")
     return [r["id"] for r in ordered if datetime.fromisoformat(r["at"]) >= detected]
+
+
+# 12/19 first-pass review: request wording that disagreed with the published rule or the graded answer.
+REQUEST_WORDING = {
+    "CONDITIONAL_FOLLOWUP_ACTION": ("기준을 넘었을 때만", "기준 이상일 때만"),
+    "LOG_CODE_LOCATION": ("실제 배포된 코드의 파일과 함수인지도 확인해줘.", "{실패 실행} 실행에 쓰인 커밋에 그 파일과 함수가 있는지도 확인해줘."),
+    "NESTED_JSON_LOG_TYPES": ("해석이 안 되는 값은 그대로 알려줘.", "해석이 안 되는 값은 unknown으로 표시해줘."),
+}
+PARTICLES = {p: pair for pair in (("이", "가"), ("을", "를"), ("은", "는"), ("과", "와"), ("으로", "로")) for p in pair}
+# Final sound of each digit read in Korean (영 일 이 삼 사 오 육 칠 팔 구); "ㄹ" takes 로, not 으로.
+DIGIT_FINAL = dict(zip("0123456789", ("ㅇ", "ㄹ", "", "ㅁ", "", "", "ㄱ", "ㄹ", "ㄹ", ""), strict=True))
+
+
+def with_particle(value, particle):
+    """Attach a Korean particle in the form the value's last sound needs. Latin endings used here end in a vowel."""
+    if not particle:
+        return value
+    last = value[-1]
+    if "가" <= last <= "힣":
+        code = (ord(last) - ord("가")) % 28
+        final = "ㄹ" if code == 8 else "받침" if code else ""
+    else:
+        final = DIGIT_FINAL.get(last, "")
+    closed, opened = PARTICLES[particle]
+    return value + (opened if not final or (closed == "으로" and final == "ㄹ") else closed)
 
 
 def natural_request(s, row):
@@ -573,11 +712,11 @@ def natural_request(s, row):
         days = list(dict.fromkeys(r["occurrence"] for r in s["tables"]["list_job_runs"]["items"]))
         replacements["집계 작업"] = "settle-exp의 " + ", ".join(days) + " 회차"
     result = row["request_pattern"]
-    if code == "SCHEDULED_RUN_RETRY_RECONCILIATION":
-        result = result.replace("{집계 작업}이", "{집계 작업}가")
-    elif code == "BACKUP_TARGET_CHAIN_SELECTION" and context["target_at"].endswith("5"):
-        result = result.replace("{목표 시각}으로", "{목표 시각}로")
-    for key, value in replacements.items():
-        result = result.replace("{" + key + "}", value)
+    if code in REQUEST_WORDING:
+        old, new = REQUEST_WORDING[code]
+        assert result.count(old) == 1, code
+        result = result.replace(old, new)
+    result = re.sub(r"\{([^}]+)\}(?:(으로|로|이|가|을|를|은|는|과|와)(?=[\s,.?]|$))?",
+                    lambda m: with_particle(replacements[m[1]], m[2]), result)
     assert "{" not in result, (s["code"], result)
     return result

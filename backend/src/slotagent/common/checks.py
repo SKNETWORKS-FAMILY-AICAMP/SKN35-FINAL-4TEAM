@@ -4,6 +4,8 @@
 
     check_component(comp, slot)                 # 30-a 도구의 service·access 가 자리와 같은지
     baseline_component(agent_spec, slot)        # 30-e 기준 후보 A 는 agent_spec 에서 자동으로 만듦
+    comparable_version(conn, version_id, user)  # 12/19  비교 후보로 쓸 수 있는 다른 에이전트 버전 (본인 것이거나 공개 동의한 것)
+    check_whole_agent(comp, agent_spec, other)  # 12/19  외부 에이전트의 역할·넘기기 도구가 평가 도구와 맞는지 (등록 때 check_component 다음)
     check_baseline(comp, agent_spec, slot)      #      손으로 만든 기준이 실제 구성과 같은지
     check_task_conditions(conditions)           # 30-d link.supports 가 같은 문항의 info key 인지
     condition_gate(kind, spec)                  # 23  성공 판정에 쓰는 조건인지 (기본값 한 곳). forbidden 은 항상 true (3차 1)
@@ -264,6 +266,8 @@ def template_scope(tools: Iterable[Mapping[str, Any]], templates: Iterable[Mappi
 def check_component(comp: Mapping[str, Any], slot: Mapping[str, Any]) -> None:
     """tool_bundle / custom_tool / tool_search: 묶음과 그 안의 도구가 모두 자리 (service, access) 와 같아야 함.
     tool_search 는 always_loaded 이름이 tools 안에 있어야 하고, 검색할 도구가 하나는 남아야 함."""
+    if (comp["kind"] == "whole_agent") != (slot["service"] is None):
+        raise CheckError("invalid_spec", ["에이전트 전체 자리에는 whole_agent 후보만, 다른 자리에는 그 밖의 후보만 넣을 수 있습니다"])
     if comp["kind"] not in ("tool_bundle", "custom_tool", "tool_search"):
         return
     want = (slot["service"], slot["access"])
@@ -280,6 +284,49 @@ def check_component(comp: Mapping[str, Any], slot: Mapping[str, Any]) -> None:
             errs.append(f"처음부터 보여 줄 도구 {n} 이(가) tools 에 없습니다")
         if not names - always:
             errs.append("검색할 도구가 없습니다 (tools 가 모두 always_loaded)")
+    _raise("invalid_spec", errs)
+
+
+def comparable_version(conn, agent_version_id: int, user_id: int) -> dict[str, Any] | None:
+    """비교 후보로 쓸 수 있는 에이전트 버전 {id, spec, own}. 본인 것이거나 주인이 공개에 동의한 것만, 보관한 에이전트는 빼고.
+
+    공개는 취소될 수 있으므로 후보 등록 때와 실험을 만들 때 모두 부름.
+    own 이 False 면 spec(역할 지시문 포함)과 지시문을 화면·리포트·API 응답에 내보내지 않음 — 실행만 허용한 것.
+    """
+    row = conn.execute(
+        """SELECT v.agent_version_id, v.spec, a.owner_id = %(user)s
+             FROM sa_agent_versions v JOIN sa_agents a USING (agent_id)
+            WHERE v.agent_version_id = %(version)s AND a.archived_at IS NULL
+              AND (a.owner_id = %(user)s OR EXISTS (
+                   SELECT 1 FROM sa_agent_version_shares s WHERE s.agent_version_id = v.agent_version_id AND s.revoked_at IS NULL))""",
+        {"version": agent_version_id, "user": user_id}).fetchone()
+    return row and {"id": row[0], "spec": row[1], "own": row[2]}
+
+
+def check_whole_agent(comp: Mapping[str, Any], agent_spec: Mapping[str, Any], other: Mapping[str, Any] | None = None) -> None:
+    """whole_agent 후보의 역할과 넘기기 도구를 평가 도구(agent_spec.tools)와 대조. 실행 때 관문도 같은 규칙으로 다시 봅니다.
+
+    other: comp.agent_version_id 가 있으면 comparable_version() 결과를 그대로 넘김. None 이면 거절.
+    """
+    tools, errs = {t["name"] for t in agent_spec["tools"]}, []
+    roles = comp.get("roles", [])
+    if (wanted := comp.get("agent_version_id")) is not None:
+        if other is None or other["id"] != wanted:
+            raise CheckError("not_found", ["비교할 에이전트 버전을 찾을 수 없습니다"])
+        roles = other["spec"].get("roles", [])
+    if len({r["name"] for r in roles}) != len(roles):
+        errs.append("역할 이름이 겹칩니다")
+    if roles and sum(r["final"] for r in roles) != 1:
+        errs.append("제출하는 final 역할은 하나여야 합니다")
+    if unknown := sorted({name for r in roles for name in r["tools"]} - tools):
+        errs.append(f"역할 도구가 평가 도구에 없습니다: {', '.join(unknown)}")
+    handoff = [t["name"] for t in comp.get("handoff_tools", [])]
+    if len(set(handoff)) != len(handoff):
+        errs.append("넘기기 도구 이름이 겹칩니다")
+    # 에이전트가 MCP 도구 앞에 서버 이름을 붙이므로 끝이 같은 이름도 같은 도구로 봄 (관문과 같은 규칙)
+    ours = tools | RESERVED_TOOL_NAMES
+    if same := sorted({n for n in handoff if any(n == o or n.endswith(("_" + o, "." + o)) for o in ours)}):
+        errs.append(f"넘기기 도구 이름이 평가 도구나 엔진 도구와 같습니다: {', '.join(same)}")
     _raise("invalid_spec", errs)
 
 

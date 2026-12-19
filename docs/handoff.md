@@ -1,5 +1,59 @@
 # 작업 인계 기록
 
+## 2026-12-19 밤 · Claude(2번) · taemin (다른 에이전트 버전을 비교 후보로, 공개 동의 DB `0021`, 0원)
+- `whole_agent.agent_version_id`: 모델·지시문·역할만 그 버전 것, 도구·서버·한도는 자리 것. 본인 것이거나 주인이 공개에 동의한 버전만(사용자 결정).
+- `0021` `sa_agent_version_shares`: 버전마다 동의, 취소는 시각만 적음, 다시 공개하면 새 행. 조회는 `checks.comparable_version`. 공용 DB 미적용.
+- 남은 것(④): 공개 켜고 끄기(주인만)·동의 안내문, 후보 등록 때와 실험 만들 때 `comparable_version` 호출, 남의 에이전트(`own=false`) 지시문을 화면·리포트·API 에서 가리기. ① 워커 연결 때 풀이 기록에 지시문이 드러나는지도 확인.
+- 관련 시험·ruff 통과, 전체 시험은 다시 돌리지 않음.
+
+## 2026-12-19 밤 · Claude(2번) · taemin (② 회신 반영: calls 보류 기준, 이미지 정답 검색, 0원, 커밋·push 함)
+- ② 12/19 회신: `uses` 보류 동의, 주소 서버 `calls`·`order`·`end_state` 보류 동의, 넘기기 도구 방식 동의, 순위는 컨테이너+중계 시행만.
+- **`calls`**(`eng_gateway._hold`, 비격리·미관측 시행만): 최대 초과 = 실패, 최소 미달·페이지 끊김 = 보류. 쓰기·확인을 세는 `calls` 는 관문에만 있으니 모자라도 실패(① 이 더함, ② 에게 알림). 1222 에서 21문항(dev 9·held 12).
+- **이미지 정답 검색** `scripts/eng_image_check.py`(새 파일): 저장소 이름·`pack.json`·`QUESTIONS.md`·문항 코드·팩 해시를 이미지 파일·이미지 설정·넣는 설정 파일에서 찾음, 압축은 세 겹까지. `eng_agent_connect.py --container-image` 가 실행할 때마다 돌려 `isolation.leak_check` 에 남기고(약 30초), 검사한 이미지와 다르면 멈춤. `clean=false` 는 경고만 하고 실행은 함(순위에서 빼는 것은 집계 쪽). Docker Agent 이미지 깨끗함, 문항 코드를 넣은 이미지는 찾음. 한계: 암호화·바꿔 적은 자료.
+- 시험: 전체 4,661 통과·2 실패(전부터 있던 `test_dev8_review3`·`test_dev8_recheck` 해시, Docker 시험 제외, `5fda1347` 기준, Codex 반영 전 코드). Codex 반영 뒤 관련 시험 277개 통과.
+- **Codex 보고 반영**(`D:\final_test\codex\strict_calls_image_1219\REPORT.md`, 고쳐서): 이미지 검사 = zip 맨 위 파일 이름·링크 이름·소문자·UTF-16 도 찾음, 전체 시간(10분)·크기(32GB)·파일 수 상한과 zip 목록 상한(넘으면 clean 아님), 결과 경로에 든 문항 코드는 가림. strict = `additionalProperties` 를 명시로 연 도구는 `extra_arguments` 칸으로 다른 이름의 인자를 받음(정한 칸은 못 덮음).
+- 안 고침: 주소 서버에서 `calls` 가 **맞은** 경우는 그대로 통과(② 와 정한 보류는 떨어진 조건에만, `link` 도 같음. 검증 요청서 문구가 부정확했음). `additionalProperties` 를 안 적은 객체는 닫힌 것으로 보여 줌(대부분의 MCP 서버가 안 적음). `$ref` 옆에 다른 조건을 같이 적은 도구는 표시가 원본과 다를 수 있으나 검사는 원래 스키마로 함.
+- 보낼 글 `D:\final_test\to_role2\calls_image_check_reply_1219.md`(미전달). 남은 답: 1222 전환과 AI 검수만으로 잠그기(`회신_채점기050_재검사_1222전환_1219.md`, 이 PC 에서 못 찾음). 사용자 결정 몫.
+
+## 2026-12-19 밤 · Claude(2번) · taemin (외부 에이전트 등록 계약 `whole_agent`, 0원)
+- 팀 글(12/19 통보)대로 계약 2개·화면 타입·DB `0020`·`checks.check_whole_agent`·자리 검사(`check_component`) 반영. 새 시험 `test_eng_whole_agent.py`. 공용 DB 미적용.
+- 실행은 안 열림: `snapshot.RUNNABLE_KINDS` 에 안 넣어 `merge_snapshot` 이 거절함.
+- 남은 것: 워커 연결(①), 등록 화면·저장과 `check_whole_agent` 호출·모델 없는 후보의 비용 예상(④), `wall_sec` 비교 규칙(③), `first_fail_type` 새 값(②). 순위 대상은 `container_used`·`relay_used`·`leak_check_clean` 이 모두 true 인 풀이. `strict_tools` 는 실험 하나에 값 하나로 두자는 제안만 있고 미정.
+- 시험: 전체(Docker 제외)에서 실패 7건. `ToolCall` 5건은 다른 세션이 `llm.py` 를 고치던 중 생긴 것으로 보이며, `3526fdd5` 위에서는 통과(전체를 다시 돌리지는 않음). 나머지 2건(`test_dev8_review3`·`test_dev8_recheck` 파일 해시)은 전부터 있던 것.
+
+## 2026-12-19 밤 · Claude(2번) · taemin (DeepSeek thinking 글 돌려보내기, 유료 약 2,010원)
+- 사용자 결정: DeepSeek 는 thinking 을 켠 채로 두고, 이전 thinking 글(`reasoning_content`)을 다음 요청에 돌려보냄(공식 문서 요구, 전에는 버림). `common/llm.py` `_deepseek_messages`·`ToolCall.reasoning_content`, `replay.py`, 채점 trace 에서는 뺌(`eng_pipeline.without_reasoning`), CHANGELOG.
+- 근거 `D:\final_test\deepseek_1219\README.md`: deepseek-flash, 1218 dev 15문항 x 2회. 안 떨어진 풀이 그대로 17·thinking 끔 11·돌려보냄 19(/30). 17 대 19 는 좋아졌다는 근거가 안 됨. 글로만 끝난 풀이 0, 실패 대부분은 30단계 초과라 후보 성능으로 봄(단계를 따로 늘리지 않음).
+- **이 변경 전 DeepSeek 결과와 바로 비교하면 안 됨.** 다른 회사 요청은 그대로.
+- 확인: 관련 시험 1,994 통과·4 건너뜀·실패 0(Docker 시험, `test_eng_pilot.py`, 다른 세션이 쓰는 strict·whole_agent 시험은 뺌). 실제 1문항 완료, 두 번째 요청부터 thinking 글이 모두 실림, 재생 어긋남 0. deepseek-v4-pro 로는 안 돌림.
+
+## 2026-12-19 밤 · Claude(2번) · taemin (도구 강제 실측: DeepSeek 무시 표시, 가끔 실패하던 재생 시험, ② 글 합침, 유료 소액)
+- **DeepSeek**: 도구 호출 강제를 오류 없이 무시함(`deepseek-flash`·`deepseek-v4-pro`, 우리 어댑터로 8/8 글로만 답함. thinking 을 끄면 지킴). 요청은 그대로 두고 llm span 에 `model.force_unsupported=true` 만 남김(`common/llm.py`, CHANGELOG 같은 줄). 지키는 것 확인: gemini-3.8-flash·3.6-flash·3.1-pro-preview·3.5-flash-lite, gpt-5.4-mini, gpt-6.2-sol(추론 low), claude-haiku-5-5 각 4/4. 확인 코드 `D:\final_test\live_1219\probe_force_*.py`.
+- DeepSeek 후보는 `submit_answer` 없이 글로 끝날 수 있음. thinking 을 끄고 강제할지는 안 정함(모델 성능이 달라지는 설정이라).
+- **`test_eng_roles.py::test_role_trace_replays_without_drift`**: 재생 결함 아님. 재생은 걸린 시간을 되살리지 않는데 시험이 span 을 시간까지 통째로 비교해, Windows 시계 눈금(15ms)이 넘어갈 때만 실패. 시험의 시계를 멈춤. 시간을 일부러 흘린 재현에서 재생 어긋남 0.
+- ② 에게 보낼 글은 `to_role2\pack1222_and_instruction_split_1219.md` 하나로 합침(1222 검수 질문 + 지시문 나누기 초안·비교 결과, 미전달). 아래 기록의 `g2_instruction_split_1219.md`·`g2_split_result_1219.md` 는 지움.
+- 아래 기록의 "`llm.py` 수정 커밋 안 함"은 그 뒤 `62cbc2a2` 로 커밋함.
+
+## 2026-12-19 밤 · Claude(2번) · taemin (strict 형식 에이전트용 도구 모양, 약 820원, 커밋·push 함)
+- 문제: 도구를 OpenAI strict 로 보내는 에이전트(Docker Agent + gpt-6.2-sol)는 `redrive_messages` 의 `uniqueItems`, `request_user_confirmation.arguments` 자유 객체에서 400.
+- 고침: `eng_agent_connect.py --strict-tools`(`Gateway(strict_tools=)`), 새 파일 `engine/eng_strict_tools.py`. **모든 도구**의 보여 주는 모양을 strict 로 바꿈: 모양 없는 객체·배열, `oneOf`·`allOf` 등은 JSON 글로, `$ref` 는 펼치고, `uniqueItems`·`default` 등은 뺌(기본값은 설명에). 들어온 인자는 원래 스키마 모양으로 되돌린 뒤(글은 중복 키·NaN 거절, 안 쓰는 선택 인자의 null 은 뺌, 확인 요청 안의 인자도 그 도구 모양으로) 기존 검사·승인 비교·기록을 그대로 거침. 원래 도구 정의·우리 루프·옵션을 안 켠 시행은 그대로.
+- 비교: 켠 시행은 결과에 `strict_tools: true`. 값이 다른 시행은 한 결과 파일(`--out`)에 못 섞고, 기준형(`run_baseline`)은 켠 관문에서 거절. 등록 계약(`whole_agent`, 다른 세션이 작업 중)에 실험 하나당 값 하나로 넣자고 제안함, 아직 안 들어감.
+- 되돌린 것: 선택 인자를 우리가 "필수 + null 가능"으로 보여 주면 Docker Agent 가 null 을 지워 모델이 `sha` 에 "omit"·"latest" 를 채움(실측). 선택인 채로 보여 줌.
+- 실제 실행(`D:\final_test\strict_tools_1219`, 격리+중계, gpt-6.2-sol): 마지막 코드로 3건. 가짜 고객 도구(자유 객체·`$ref`·`oneOf`) 통과, `DEAD_LETTER_SAFE_REDRIVE-001` 통과(확인 뒤 쓰기), `CONFIRMED_RELEASE_SHARE-X001` 실패(1218 팩 안내 누락, Sonnet 도 같은 문항 실패). 앞 판으로 6건.
+- 시험 `test_eng_strict_tools.py`. 전체 시험·Codex 검증은 위 기록과 같이 함.
+
+## 2026-12-19 · Claude(2번) · taemin (② 새 팩 1222 확인만, 0원, 등록·이미지 안 함)
+- `origin/minha` `2157f3ec` 의 `v0.5-350-1222`(해시 `ec933171…9232`). 1221 에서 8문항만 바뀜(dev 2, held 6). 골든 6,900 조건 불일치 0, 빈 답·도구 없는 정답 통과 0, E4 309건·승인 없는 쓰기 112건·`before` 73문항 기대대로, ② 풀이 검사 598건과 팩 시험 통과(채점기 0.5.0). Sol dev 120 다시 채점 A 56·S 40(/60), 1221 과 같음. 결과 `D:\final_test\pack1222_1219`.
+- 남은 것: ② 검수 완료 확인(요청문이 바뀐 held 5문항 포함). 이미지·DB 등록·잠금·본실험은 **로드맵이 끝난 뒤**(사용자 결정).
+
+## 2026-12-19 밤 · Claude(2번) · taemin (유료 dev 실행: 외부 에이전트 시범·지시문 나누기 효과, 정가 약 10,390원, 저장소 코드 안 바꿈)
+- 모두 `D:\final_test\live_1219\README.md`. 팩 1218 dev, 코드 `5e11fd68` 을 따로 꺼내 실행. 규칙 채점만(판정기·DB 없음).
+- **외부 에이전트 시범(X3)**: Docker Agent 를 격리 컨테이너 + 중계로, claude-sonnet-5-5, 15유형 x 1회. 제출 15/15, 통과 11·판정기 몫 3·실패 1(1218 문항 안내 누락, 1221 에서 고쳐짐), `outside_gateway_tools=none` 15/15, 끊긴 응답 0. 우리 에이전트(같은 모델·문항)는 통과 10·판정기 3·실패 2. 갈린 문항 1개라 순위 근거 아님.
+- **지시문 나누기(G2)**: gpt-6.2-sol, dev 60문항. 규칙에 안 떨어진 것 원래 41·나눈 본문 42(낮의 같은 본문 43). 나빠지는 신호 없음, 차이 없음의 증명은 아님. ② 에게 보낼 글 `to_role2\g2_split_result_1219.md`(미전달).
+- **찾은 문제((1) 고침, (2) 안 고침)**: (1) `runtime.require_tool_call=true` 면 claude-sonnet-5-5·claude-opus-5-5 가 첫 호출에서 400(`tool_choice: any` 미지원, haiku 는 됨). **고침(사용자 결정, 커밋 안 함)**: 그 모델들과 fable-5-1·5-2 에는 강제를 빼고 보내고 llm span 에 `model.force_unsupported=true`(`common/llm.py` `_NO_FORCED_TOOLS`, `tracing.py`, `replay.py`, CHANGELOG). 실제 Sonnet 5.5 1문항 통과·재생 어긋남 0(58원), 관련 시험 460개 중 459 통과. 남은 1개 `test_eng_roles.py::test_role_trace_replays_without_drift` 는 혼자 세 번 다시 돌려 모두 통과, 도구 span 이 어긋난 것이라 이번 수정과 무관해 보임(가끔 실패, 원인 확정 안 함). (2) 도구 정의를 strict 로 보내는 에이전트(Docker Agent + OpenAI Responses)는 우리 `request_user_confirmation` 의 자유 객체와 팩 `redrive_messages` 의 `uniqueItems` 때문에 시작 못 함. Docker Agent 로 gpt-6.2-sol 을 못 쓰는 이유.
+- **전체 시험**(`5e11fd68`, dev 병합 포함, Docker 시험·`test_server_to_grading` 뺌): 통과 4,582·실패 2(`test_dev8_review3`·`test_dev8_recheck` 파일 해시, 전부터 있던 것). 꺼낸 폴더에 git 기록이 없어 난 오류 32건(`test_eng_process_audit.py`)은 저장소에서 그 파일 67개 모두 통과로 확인.
+- 로드맵 `to_team\roadmap_1213__.html` 에 12/19 진행을 넣음.
+
 ## 2026-12-19 · Claude(2번) · taemin (X0·R5 외부 에이전트 등록 계약 초안, 글·스키마 사본만, 0원, 저장소 계약·코드 안 바꿈)
 - 보낼 글 `D:\final_test\to_team\external_agent_contract_1219.md`(미전달, 4명 확인 필요) + 같은 이름 폴더의 `schemas.diff`·`examples.json`. 만든 것과 검사 `D:\final_test\x0_r5_contract_1219\build.py`.
 - 제안: `component_spec.kind=whole_agent`(`run_by` engine·cli, 버전·이미지·`setup_hash`·`network`·`model_access`·`models`, 선택 `roles`·`handoff_tools`), `config_snapshot.whole_agent`(선택, cli 면 `model`·`instructions` 없음). 평가 도구는 `agent_spec` 하나를 모든 후보가 같이 씀. `routing.kind=external` 은 안 만듦.

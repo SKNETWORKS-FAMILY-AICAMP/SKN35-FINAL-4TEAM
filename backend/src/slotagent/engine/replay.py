@@ -76,7 +76,8 @@ class _Script:
             text=span.get("output") or "",
             tool_calls=tuple(ToolCall(c["id"], c["function"]["name"], c["function"]["arguments"],
                                       c.get("extra_content", {}).get("google", {}).get("thought_signature", ""),
-                                      c.get("extra_content", {}).get("openai", {}).get("reasoning", ""))
+                                      c.get("extra_content", {}).get("openai", {}).get("reasoning", ""),
+                                      c.get("extra_content", {}).get("deepseek", {}).get("reasoning_content", ""))
                              for c in attrs["tool_calls"]),
             in_tokens=span["in_tokens"],
             out_tokens=span["out_tokens"],
@@ -88,6 +89,7 @@ class _Script:
             api_429=attrs.get("api_429", 0),  # 12/03 전 기록에는 없음
             cost_krw=Decimal(attrs["cost_krw"]),
             source=attrs["model.source"],
+            force_unsupported=attrs.get("model.force_unsupported", False),
         )
 
     def call_tool(self, name: str, args: dict, _timeout: float) -> str:

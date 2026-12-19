@@ -111,7 +111,8 @@ def test_role_trace_replays_without_drift():
         Reply(text="145 입니다."),
     ])
     prereg = load("experiment.json")["prereg"]
-    trace = run_agent(snap, "질문", 3, Dependencies(fake, lambda *a: '[{"number":145}]'), prereg=prereg).trace
+    # 시계를 멈춤: 재생은 걸린 시간을 되살리지 않는데, 아래는 span 을 시간까지 통째로 비교함 (Windows 시계 눈금 15ms 에 가끔 실패).
+    trace = run_agent(snap, "질문", 3, Dependencies(fake, lambda *a: '[{"number":145}]', clock=lambda: 0.0), prereg=prereg).trace
     again, drift = replay(snap, "질문", 3, trace, prereg=prereg)
     assert drift == [] and again["spans"] == trace["spans"]
 

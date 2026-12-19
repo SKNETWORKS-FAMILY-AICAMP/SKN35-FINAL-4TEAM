@@ -122,12 +122,13 @@ def load_trace(conn, trial: dict) -> dict:
 
 
 def without_reasoning(trace: dict) -> dict:
-    """채점용 trace 에서 OpenAI 암호화 reasoning 항목(재생·이어 풀기에만 필요)을 뺍니다. 판정기 입력이 5배로 커진 것(12/14 실험 15) 방지."""
+    """채점용 trace 에서 OpenAI 암호화 reasoning 항목과 DeepSeek thinking 글(재생·이어 풀기에만 필요)을 뺍니다. 판정기 입력이 5배로 커진 것(12/14 실험 15) 방지."""
     for span in trace["spans"]:
         for call in (span.get("attributes") or {}).get("tool_calls") or []:
             extra = call.get("extra_content") or {}
-            if "openai" in extra:
-                extra.pop("openai")
+            if extra.keys() & {"openai", "deepseek"}:
+                extra.pop("openai", None)
+                extra.pop("deepseek", None)
                 if not extra:
                     call.pop("extra_content")
     return trace

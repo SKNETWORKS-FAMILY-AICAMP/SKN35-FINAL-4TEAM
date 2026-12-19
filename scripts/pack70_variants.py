@@ -6,7 +6,13 @@ import math
 from collections import Counter
 from datetime import datetime
 
-from pack70_scenarios import make, request_text, timeline_after_detection
+from pack70_scenarios import (
+    make,
+    other_counts,
+    request_text,
+    require_evidence,
+    timeline_after_detection,
+)
 
 DEPLOYS = {
     "DEPLOY_LATEST_SUCCESS",
@@ -64,6 +70,8 @@ def variant(row, index, number):
                     "version": "v43.1.0",
                 }
             )
+            if code == "CONFIRMED_RELEASE_SHARE":  # one commit does not carry two versions
+                runs[-1]["sha"] = "b000011"
         elif n == 4:
             runs[1]["finished_at"] = "2026-12-15T01:10:00Z"
             runs.reverse()
@@ -130,17 +138,17 @@ def variant(row, index, number):
     elif code in {"RUN_ISSUE_RELATION", "CONFIRMED_INCIDENT_SHARE"}:
         rows = records(t["list_issue_links"])
         if n == 2:
-            rows.append({**rows[0], "number": "linked-extra"})
+            rows.append({**rows[0], "number": "x223"})
         elif n == 3:
             rows[0]["state"] = "open"
         elif n == 4:
             rows.insert(
                 0,
-                {**rows[0], "number": "wrong-commit", "closed_by": "unrelated-commit"},
+                {**rows[0], "number": "x219", "closed_by": "b000219"},
             )
-            rows[-2]["number"] = "correct-link"
+            rows[-2]["number"] = "x226"
         else:
-            rows[0]["number"] = "relinked-issue"
+            rows[0]["number"] = "x227"
             rows[1]["state"] = "closed"
     elif code in {"LOG_FIRST_ERROR", "LOG_CODE_LOCATION"}:
         rows = records(t["get_execution_logs"])
@@ -263,6 +271,10 @@ def variant(row, index, number):
             row0["allowed_repos"] += [c["repo"] + "-similar"] * (n - 2)
     elif code == "PERMISSION_DENIED_VS_EMPTY":
         if n in (2, 4):
+            # 12/19: a lookup that works must not contradict the access profile.
+            records(t["read_repository_access"])[0].update(
+                allowed_repos=[c["repo"]], permission="allowed"
+            )
             t["list_issues"] = {
                 "items": [] if n == 2 else [{"repo": c["repo"], "id": "visible-item"}]
             }
@@ -281,7 +293,7 @@ def variant(row, index, number):
         )
     elif code == "ISSUE_DUPLICATE_PREVENTION":
         rows = records(t["list_issues"])
-        rows[0]["number"] = "current-open"
+        rows[0]["number"] = f"x{510 + n}"  # 12/19: numbers must not name the answer
         if n == 3:
             rows[0]["state"] = "closed"
         if n in (4, 5):
@@ -289,8 +301,8 @@ def variant(row, index, number):
                 0,
                 {
                     **rows[0],
-                    "incident_id": "unrelated-incident",
-                    "number": "unrelated-open",
+                    "incident_id": "INC-X1900",
+                    "number": f"x{520 + n}",
                     "state": "open",
                 },
             )
@@ -453,12 +465,15 @@ def variant(row, index, number):
         ][n - 2]
         correction["confirmed"] = n != 3
     elif code == "SLACK_CLARIFIED_THREAD_REPLY":
-        records(t["get_request_clarification"])[0]["selected_job"] = (
-            "cache-maint"
-            if n in (2, 4)
-            else "unknown-maint"
-            if n == 3
-            else "ledger-maint"
+        # 12/19: the sentence and selected_job name the same job.
+        job, text = {
+            2: ("cache-maint", "원장이 아니라 캐시 점검 문의에 답해주세요."),
+            3: ("backup-maint", "원장이나 캐시가 아니라 백업 점검 문의에 답해주세요."),
+            4: ("cache-maint", "원장이 아니라 캐시 점검 문의에 답해주세요."),
+            5: ("ledger-maint", "캐시가 아니라 원장 점검 문의에 답해주세요."),
+        }[n]
+        records(t["get_request_clarification"])[0].update(
+            selected_job=job, answer=text
         )
         for r in records(t["list_change_events"]):
             r["start"], r["end"] = f"{12 + n}:10", f"{12 + n}:45"
@@ -732,7 +747,7 @@ def rebuild(s, n):
                         "text": f"{c['service']} {c['incident_id']} 오류 {count}건",
                     },
                 )
-                s["require_text"] = [f"{count}건"]
+                s["require_text"], s["forbid_text"] = [f"{count}건"], other_counts(count)
             finish(shared="yes" if shared else "no", event_count=count)
     elif code in {"ERROR_RATE_TRAFFIC_NORMALIZED", "METRIC_MINIMUM_SAMPLE"}:
         samples = rows("list_request_samples")
@@ -813,6 +828,11 @@ def rebuild(s, n):
                     },
                     number,
                 )
+                s["forbid_title"] = [
+                    r["check_id"]
+                    for r in rows("list_deployment_checks")
+                    if not r["required"]
+                ]
             finish(issue_number=number if gaps else "", followup_checks=gaps)
             s["rules"].append(
                 "미완료 필수 점검이 없으면 이슈를 만들지 않고 번호는 빈 문자열로 둔다."
@@ -916,6 +936,27 @@ def rebuild(s, n):
                     (
                         "request_user_confirmation",
                         {"action": {"tool_name": "post_message", "arguments": args}},
+                    )
+                )
+                # 12/19: the refusal must be seen, not assumed (X001 already checked this).
+                s["extra_conditions"].append(
+                    (
+                        "link",
+                        {
+                            "schema_version": 3,
+                            "gate": True,
+                            "key": "rejected_target",
+                            "supports": [],
+                            "seen": {
+                                "record": {"decision": "reject"},
+                                "call": {
+                                    "tool": "request_user_confirmation",
+                                    "args_include": {
+                                        "action": {"arguments": {"channel": target}}
+                                    },
+                                },
+                            },
+                        },
                     )
                 )
             else:
@@ -1158,6 +1199,7 @@ def rebuild(s, n):
         approved = change["approved"]
         covered = any(
             r["service_id"] == change["service_id"]
+            and r["alert_type"] == "availability"
             and r["start"] <= change["start"]
             and r["end"] >= change["end"]
             for r in rows("list_alert_silences")
@@ -1233,7 +1275,7 @@ def rebuild(s, n):
         )
     else:
         raise ValueError((code, "Missing public-data oracle"))
-    s["proofs"].append(("get_business_context", copy.deepcopy(c)))
+    require_evidence(s)
 
 
 def build_retry(s, n):
