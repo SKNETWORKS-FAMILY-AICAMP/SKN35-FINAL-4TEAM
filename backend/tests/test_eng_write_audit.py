@@ -518,11 +518,11 @@ def test_audit_rollback_during_second_intent(experiment, monkeypatch):
     setup_task(conn, trial)
     original, seen = worker._save_result, []
 
-    def bad_second_intent(connection, row, trace, outcome, price_id, job):
+    def bad_second_intent(connection, row, trace, outcome, price_id, job, extra=None):
         broken = copy.deepcopy(trace)
         broken["write_intents"].append({**broken["write_intents"][0], "span_seq": 999})
         seen.append(len(broken["write_intents"]))
-        return original(connection, row, broken, outcome, price_id, job)
+        return original(connection, row, broken, outcome, price_id, job, extra)
 
     monkeypatch.setattr(worker, "_save_result", bad_second_intent)
     with pytest.raises(KeyError, match="999"):

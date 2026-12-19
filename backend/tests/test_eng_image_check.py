@@ -7,9 +7,8 @@ import tarfile
 import zipfile
 
 import pytest
-from test_eng_gateway import connect  # noqa: F401  (scripts 경로를 넣음)
 
-import eng_image_check as check  # isort: skip
+from slotagent.engine import eng_image_check as check
 
 CODE, HASH = "SAMPLE_SECRET_TASK-X001", "ab" * 32
 WORDS = {CODE.lower(): "task_code", HASH: "pack_hash"}

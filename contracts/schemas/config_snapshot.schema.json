@@ -87,8 +87,10 @@
         "model_access": { "$ref": "component_spec.schema.json#/$defs/whole_agent/properties/model_access" },
         "models": { "$ref": "component_spec.schema.json#/$defs/whole_agent/properties/models" },
         "roles": { "$ref": "component_spec.schema.json#/$defs/whole_agent/properties/roles" },
-        "handoff_tools": { "$ref": "component_spec.schema.json#/$defs/whole_agent/properties/handoff_tools" }
+        "handoff_tools": { "$ref": "component_spec.schema.json#/$defs/whole_agent/properties/handoff_tools" },
+        "memo_tools": { "$ref": "component_spec.schema.json#/$defs/whole_agent/properties/memo_tools" }
       },
+      "dependentSchemas": { "memo_tools": {"properties": {"network": {"const": "sealed"}, "model_access": {"const": "relay"}}} },
       "if": { "properties": {"run_by": {"const": "cli"}}, "required": ["run_by"] },
       "then": {
         "required": ["agent", "image_digest", "setup_hash", "network", "model_access", "models"],
@@ -106,7 +108,8 @@
             { "required": ["model_access"] },
             { "required": ["models"] },
             { "required": ["roles"] },
-            { "required": ["handoff_tools"] }
+            { "required": ["handoff_tools"] },
+            { "required": ["memo_tools"] }
           ]
         }
       }

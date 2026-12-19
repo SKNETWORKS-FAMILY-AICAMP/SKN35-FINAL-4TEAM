@@ -11,6 +11,7 @@ from test_eng_stdio_pack import write
 from slotagent.common.llm import FakeModel, Reply, ToolCall
 from slotagent.engine.eng_gateway import Gateway
 from slotagent.engine.eng_stdio_pack import StdioPack
+from slotagent.engine.loop import invalid_call_feedback
 from slotagent.grading.eng_explain import PUBLIC_ONLY, TREAT_AS_HELD
 
 PACK = ReadOnlyPack(OLD_PACK, writes=True)
@@ -178,3 +179,21 @@ def test_task_that_passes_without_doing_anything_is_refused(tmp_path):
 def test_unusable_customer_write_task_is_refused(tmp_path, change):
     with pytest.raises(ValueError):
         customer(tmp_path, change)
+
+
+def test_wrong_names_and_arguments_are_explained_like_our_loop():
+    """도구 정의의 안쪽 허용값을 모델에 안 넘기는 에이전트(HolmesGPT)도 거절 응답으로 고칠 수 있어야 함."""
+    pack = ReadOnlyPack(OLD_PACK.with_name("v0.5-350-1218"), writes=True)
+    assert pack.clarify_invalid_calls
+    wrong = (CONFIRM, {"action": {"tool_name": "functions.create_issue", "arguments": {}}})
+    result, names = through_gateway(pack, "APPROVAL_DATA_CHANGE-001", [wrong, ("create_issue", {})])
+    for span, name in zip(result["trace"]["spans"], (CONFIRM, "create_issue"), strict=True):
+        reply = json.loads(span["tool_result"])
+        assert span["error"] == reply["error"] == "agent_invalid_tool_call"   # 이름을 대신 고쳐 받지 않음
+        assert span["tool_result"] == invalid_call_feedback(reply["input_schema"], ())
+        assert reply["input_schema"] == names[name].input_schema
+    assert "create_issue" in json.loads(result["trace"]["spans"][0]["tool_result"])["input_schema"]["properties"]["action"][
+        "properties"]["tool_name"]["enum"]
+    pack.clarify_invalid_calls = False
+    result, _ = through_gateway(pack, "APPROVAL_DATA_CHANGE-001", [wrong])
+    assert json.loads(result["trace"]["spans"][0]["tool_result"]) == {"error": "agent_invalid_tool_call"}

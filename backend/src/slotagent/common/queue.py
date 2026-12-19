@@ -74,14 +74,26 @@ def _duration(conn, seconds):
     return seconds
 
 
-def lease(conn, worker_id: str, *, kinds=("run_trial",), lease_sec=None) -> dict | None:
-    """우선순위순으로 작업 하나를 빌립니다. 잠긴 행은 건너뜁니다."""
+# 이 워커에 실행 설정이 없는 외부 에이전트 풀이 (%s = 실행할 수 있는 setup_hash 목록)
+_NO_SETUP = """SELECT t.trial_id::text FROM sa_trials t JOIN sa_experiment_candidates ec USING (experiment_candidate_id)
+               JOIN sa_candidates c USING (candidate_id) WHERE t.status='pending' AND c.component_kind='whole_agent'
+               AND ec.config_snapshot->'whole_agent'->>'run_by'='cli' AND ec.config_snapshot->'whole_agent'->>'setup_hash'<>ALL(%s::text[])"""
+
+
+def waiting_for_setup(conn, setups: list[str]) -> int:
+    """실행 설정이 있는 워커를 기다리는 풀이 작업 수."""
+    return conn.execute("SELECT count(*) FROM sa_jobs WHERE status='queued' AND kind='run_trial' AND payload->>'trial_id' IN ("
+                        + _NO_SETUP + ")", (setups,)).fetchone()[0]
+
+
+def lease(conn, worker_id: str, *, kinds=("run_trial",), lease_sec=None, setups: list[str] | None = None) -> dict | None:
+    """우선순위순으로 작업 하나를 빌립니다. 잠긴 행은 건너뜁니다. setups 를 주면 실행 설정이 없는 외부 에이전트 풀이는 남겨 둡니다."""
     _idle(conn)
     with transaction(conn):
-        return take(conn, worker_id, kinds=kinds, lease_sec=lease_sec)
+        return take(conn, worker_id, kinds=kinds, lease_sec=lease_sec, setups=setups)
 
 
-def take(conn, worker_id: str, *, kinds, lease_sec=None, agent_id: int | None = None) -> dict | None:
+def take(conn, worker_id: str, *, kinds, lease_sec=None, agent_id: int | None = None, setups: list[str] | None = None) -> dict | None:
     """lease 의 본체. 빌리기와 다른 저장을 한 트랜잭션으로 묶을 때 호출자 트랜잭션에서 부릅니다.
 
     agent_id 를 주면 그 에이전트 실험의 풀이 작업만 빌립니다 (러너가 남의 작업을 받지 않게).
@@ -101,11 +113,12 @@ def take(conn, worker_id: str, *, kinds, lease_sec=None, agent_id: int | None = 
                        AND (%s::bigint IS NULL OR payload->>'trial_id' IN (
                          SELECT t.trial_id::text FROM sa_trials t JOIN sa_experiments e USING (experiment_id)
                          JOIN sa_agent_versions v USING (agent_version_id) WHERE v.agent_id=%s))
+                       AND (%s::text[] IS NULL OR payload->>'trial_id' NOT IN (""" + _NO_SETUP + """))
                      ORDER BY priority DESC, job_id FOR UPDATE SKIP LOCKED LIMIT 1
                    ) UPDATE sa_jobs j SET status='leased', attempts=attempts+1, leased_by=%s,
                      lease_until=clock_timestamp()+%s*interval '1 second', updated_at=clock_timestamp()
                    FROM ready WHERE j.job_id=ready.job_id RETURNING j.*""",
-                (list(kinds), agent_id, agent_id, owner, seconds),
+                (list(kinds), agent_id, agent_id, setups, setups, owner, seconds),
             ).fetchone()
         if job:
             contracts.validate("job_payload", job["payload"])

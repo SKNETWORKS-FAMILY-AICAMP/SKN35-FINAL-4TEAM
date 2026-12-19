@@ -48,15 +48,30 @@ def _request(body: dict) -> dict:
     last = max((n for n, i in enumerate(rest) if isinstance(i, dict)
                 and (i.get("role") in {"assistant", "model"} or i.get("type") in {"function_call", "reasoning"})), default=-1)
     return {"instructions": _clip([body.get("instructions") or body.get("system") or body.get("systemInstruction"), *(i.get("content") for i in system)]),
-            "new_input": _clip(rest[last + 1:]), "offered_tools": _offered(body.get("tools"))}
+            "new_input": _clip(rest[last + 1:]), "offered_tools": [d["name"] for d in _definitions(body.get("tools"))],
+            "offered_hashes": [definition_hash(d) for d in _definitions(body.get("tools"))]}
 
 
-def _offered(tools) -> list[str]:
-    names = []
-    for tool in tools if isinstance(tools, list) else []:
-        for item in tool.get("functionDeclarations") or [tool.get("function") or tool]:
-            names.append(item.get("name") or item.get("type") or "?")   # 업체 내장 도구는 이름 없이 종류만 옴
-    return names
+def _max_output(body: dict) -> int | None:
+    config = body.get("generationConfig")
+    found = [v for v in (*(body.get(k) for k in ("max_tokens", "max_completion_tokens", "max_output_tokens")),
+                         config.get("maxOutputTokens") if isinstance(config, dict) else None) if type(v) is int and v > 0]
+    return max(found, default=None)
+
+
+def _definitions(tools) -> list[dict]:
+    """모델에 보인 도구의 이름·설명·인자. 업체마다 다른 칸 이름만 맞추고 내용은 그대로 둡니다."""
+    return [{"name": item.get("name") or item.get("type") or "?",   # 업체 내장 도구는 이름 없이 종류만 옴
+             "description": item.get("description") or "",
+             "parameters": next((item[k] for k in ("parameters", "input_schema", "parametersJsonSchema", "format") if item.get(k)), {})}
+            for tool in (tools if isinstance(tools, list) else [])
+            for item in tool.get("functionDeclarations") or [tool.get("function") or tool]]
+
+
+def definition_hash(tool: dict) -> str:
+    """사람이 확인한 도구와 실행 때 모델에 보인 도구가 같은지 대조하는 값(② 12/20)."""
+    text = json.dumps([tool["name"], tool["description"], tool["parameters"]], ensure_ascii=False, sort_keys=True)
+    return "sha256:" + hashlib.sha256(text.encode("utf-8", "replace")).hexdigest()
 
 
 def _provider_tool(body: dict) -> bool:
@@ -198,7 +213,10 @@ class ModelRelay:
         if any(_remote_content(body.get(key)) for key in (
                 "messages", "input", "contents", "system", "systemInstruction", "system_instruction")):
             return "remote_content_not_allowed"
-        return "max_model_calls" if len(trial.model_calls) >= self.max_calls else None
+        if len(trial.model_calls) >= self.max_calls:
+            return "max_model_calls"
+        before = getattr(trial, "before_model", None)
+        return before() if before is not None else None
 
     def _headers(self, request) -> dict:
         headers = {"Content-Type": "application/json", "Accept-Encoding": "identity"}
@@ -227,8 +245,10 @@ class ModelRelay:
             return
         record = {"call": len(trial.model_calls) + 1, "started_at": datetime.now(UTC).isoformat(),
                   "at_sec": trial.timeout_sec - trial.remaining_sec(), "status": None,
-                  **({"role": role} if role else {}), **_request(body)}
+                  **({"role": role} if role else {}), **_request(body),
+                  "request_bytes": len(raw), "max_output": _max_output(body)}
         trial.model_calls.append(record)
+        trial.definitions |= {definition_hash(d): d for d in _definitions(body.get("tools"))}
         begun, chunks, streamed, finished, sent = time.monotonic(), [], False, False, False
         try:
             async with asyncio.timeout(trial.remaining_sec()), httpx2.AsyncClient(
@@ -261,6 +281,8 @@ class ModelRelay:
                     record.update(_response(_payload(b"".join(chunks), streamed)))
                 except (ValueError, KeyError, TypeError, AttributeError):
                     record["error"] = record.get("error", "unreadable_response")
+            if getattr(trial, "on_model", None) is not None:
+                trial.on_model(record)
 
     def usage(self, calls: list[dict]) -> tuple[dict, float | None]:
         """(합계, 비용). 사용량을 모르는 호출이 하나라도 있으면 합계를 추정하지 않고 비워 둡니다."""
@@ -284,11 +306,11 @@ def _same_tool(seen: str, ours: str) -> bool:
     return seen == ours or seen.endswith(("_" + ours, "." + ours))
 
 
-def outside_tools(calls: list[dict], ours, handoff=()) -> dict:
+def outside_tools(calls: list[dict], ours, confirmed=()) -> dict:
     """게이트웨이를 거치지 않는 에이전트 자체 도구. 무엇을 했는지 모르므로 이름이라도 드러냅니다.
 
-    handoff: 사람이 확인한 넘기기 도구. 이름이 정확히 같을 때만 뺍니다(② 12/19)."""
+    confirmed: 사람이 확인한 넘기기·메모 도구. 이름이 정확히 같을 때만 뺍니다(② 12/19)."""
     def outside(names):
-        return sorted({name for name in names if name not in handoff and not any(_same_tool(name, own) for own in ours)})
+        return sorted({name for name in names if name not in confirmed and not any(_same_tool(name, own) for own in ours)})
     return {"offered": outside(n for c in calls for n in c["offered_tools"]),
             "called": outside(t["name"] for c in calls for t in c.get("tool_calls", []))}

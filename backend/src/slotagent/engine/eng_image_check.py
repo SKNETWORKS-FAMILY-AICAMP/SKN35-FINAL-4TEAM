@@ -1,6 +1,6 @@
 """① 에이전트 이미지와 넣을 설정 파일에 평가팩·정답이 들어 있는지 검색합니다(② 12/19 합의).
 
-  python scripts/eng_image_check.py <이미지> [설정 파일 ...]
+  python -m slotagent.engine.eng_image_check <이미지> [설정 파일 ...]   (backend 에서, PYTHONPATH=src)
 
 eng_agent_connect.py --container-image 는 실행할 때마다 이 검사를 하고 결과의 isolation.leak_check 에 남깁니다.
 찾는 것: 저장소 이름, pack.json·QUESTIONS.md 파일, 우리 문항 코드, 팩 해시(파일 이름과 내용, UTF-16 포함).
@@ -27,16 +27,15 @@ import zipfile
 from functools import cache
 from pathlib import Path, PurePosixPath
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from eng_agent_container import ROOT, _docker  # noqa: E402
-
-from slotagent.packs.loader import pack_content_hash  # noqa: E402
+from slotagent.engine.eng_agent_container import ROOT, _docker
+from slotagent.packs.loader import pack_content_hash
 
 REPO = "skn35-final-4team"
 NAMES = {"pack.json", "questions.md"}
 _WORDS = re.compile(rb"(?i)" + REPO.encode() + rb"|(?<![a-z0-9_])[a-z][a-z0-9_]{4,80}-x?[0-9]{3}(?![0-9])"
                     rb"|(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])")
-_WIDE = re.compile(rb"(?:[A-Za-z0-9_-]\0){6}")   # UTF-16 글
+# 큰 이미지도 몇 분 안에 보도록 문항 코드는 드문 끝부분(-001)을 먼저 찾고 앞을 봅니다. 앞에서부터 맞추면 1MB 에 0.15초가 넘습니다.
+_TAIL, _HEAD = re.compile(rb"-x?[0-9]{3}(?![0-9])"), re.compile(rb"(?<![a-z0-9_])[a-z][a-z0-9_]{4,80}\Z")
 _CHUNK, _OVERLAP, _DEPTH, _MAX = 1 << 22, 512, 3, 1 << 31
 _TOTAL, _FILES, _SECONDS, _ZIP_LIST = 1 << 35, 2_000_000, 600, 1 << 28   # 검사 전체의 상한. 넘으면 clean 이 아님
 _PACKED = {b"PK\x03\x04": "zip", b"\x1f\x8b": "gz", b"\xfd7zXZ\x00": "xz", b"BZh": "bz2"}
@@ -74,16 +73,21 @@ def _zip_list_size(copy) -> int:
 class _Scan:
     def __init__(self, words: dict[str, str]):
         self.words, self.found, self.files, self.unread = words, {}, 0, []
+        self.plain = [(REPO.encode(), "repository"), *((w.encode(), kind) for w, kind in words.items() if kind != "task_code")]
         self.bytes, self.deadline = 0, time.monotonic() + _SECONDS
 
     def hit(self, path: str, kind: str):
         self.found.setdefault(path, set()).add(kind)
 
     def look(self, path: str, data: bytes):
-        for word in _WORDS.findall(data):
-            word = word.decode("ascii").lower()
-            if word == REPO or word in self.words:
-                self.hit(path, self.words.get(word, "repository"))
+        low = data.lower()
+        for word, kind in self.plain:
+            if word in low:
+                self.hit(path, kind)
+        for tail in _TAIL.finditer(low):
+            head = _HEAD.search(low[max(0, tail.start() - 82):tail.start()])
+            if head and (kind := self.words.get((head[0] + tail[0]).decode("ascii"))):
+                self.hit(path, kind)
 
     def name(self, path: str):
         """이름만으로 아는 것. 링크도 봅니다."""
@@ -107,8 +111,8 @@ class _Scan:
                     self.unread.append(path)
                     return
                 self.look(path, tail + chunk)
-                if _WIDE.search(tail + chunk):
-                    self.look(path, (tail + chunk).replace(b"\0", b""))
+                if b"\0" in chunk:   # UTF-16 글
+                    self.look(path, (tail + chunk).translate(None, b"\0"))
                 tail = (tail + chunk)[-_OVERLAP:]
                 copy.write(chunk)
             copy.seek(0)
@@ -191,7 +195,7 @@ def check_image(image: str, files: list[Path] = ()) -> dict:
     for path in files:
         with Path(path).open("rb") as stream:
             scan.file(f"/agent/{Path(path).name}", stream)
-    return {"image_id": image_id, **scan.result()}
+    return {"image_id": image_id, "agent_files": sorted(Path(p).name for p in files), **scan.result()}
 
 
 if __name__ == "__main__":

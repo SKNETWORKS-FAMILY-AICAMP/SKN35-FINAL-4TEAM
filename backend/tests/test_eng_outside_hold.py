@@ -1,5 +1,6 @@
-"""① 외부 에이전트 채점 보류(X3): 관문 밖을 못 본 시행, 고객 주소 서버, 확인한 넘기기 도구. 기준은 ② 12/19 회신. 모델·Docker 안 씀."""
+"""① 외부 에이전트 채점 보류(X3): 관문 밖을 못 본 시행, 고객 주소 서버, 확인한 넘기기·메모 도구. 기준은 ② 12/19·12/20 회신. 모델·Docker 안 씀."""
 
+import asyncio
 import json
 
 import httpx2
@@ -7,7 +8,8 @@ import pytest
 from test_eng_gateway import CODE, OLD_PACK, ReadOnlyPack, client, connect, plan
 from test_eng_model_relay import ask, chat, run
 
-from slotagent.engine.eng_gateway import GatewayAttempt, TrialKey, _grade, check_handoff
+from slotagent.engine.eng_agent_push import run_push
+from slotagent.engine.eng_gateway import Gateway, GatewayAttempt, TrialKey, _grade, check_handoff, check_memo
 from slotagent.engine.eng_model_relay import outside_tools
 
 TOOLS = [
@@ -127,17 +129,25 @@ HANDOFF = {"agent_version": "docker-agent 1.0", "confirmed_by": "reviewer", "too
     {"name": "transfer_task", "description": "다른 역할에 일을 넘김", "parameters": {"type": "object"}}]}
 
 
-def solving(called, **how):
+TODO = {"name": "todo_write", "description": "할 일 목록을 저장하고 그대로 돌려줌", "parameters": {
+    "type": "object", "properties": {"todos": {"type": "array"}}}}
+MEMO = {"agent_version": "a 1.0", "image_id": "sha256:a", "confirmed_by": "reviewer", "basis": "소스를 읽음", "tools": [TODO]}
+SAFE = {"memo": MEMO, "sealed": True, "clean": True}
+
+
+def solving(called, offered=None, note="{}", **how):
+    """offered: 모델에 보인 도구 정의."""
     answer = json.loads(plan(CODE)["answer"])
+    tools = [{"type": "function", "function": t} for t in (HANDOFF["tools"] if offered is None else offered)]
 
     async def use(http, gateway, trial):
-        await ask(http, gateway)
+        await ask(http, gateway, {"model": "m", "messages": [], "tools": tools})
         async with client(gateway, trial, httpx2.ASGITransport(app=gateway)) as mcp:
             for name, args in plan(CODE)["calls"]:
                 await mcp.call_tool(name, args)
             await mcp.call_tool("submit_answer", {"answer": answer})
 
-    return lambda pack: run(pack, [chat(calls=[(name, "{}") for name in called])], use, **how)[0]
+    return lambda pack: run(pack, [chat(calls=[(name, note) for name in called])], use, **how)[0]
 
 
 def test_confirmed_handoff_tool_is_recorded_and_not_a_failure(pack):
@@ -152,6 +162,99 @@ def test_confirmed_handoff_tool_is_recorded_and_not_a_failure(pack):
     for name in ("bash", "my_transfer_task"):
         mixed = solving(["transfer_task", name], handoff=HANDOFF, sealed=True)(pack)
         assert mixed["failure_reason"] == "outside_tool_used" and mixed["outside_tools"]["called"] == [name]
+
+
+@pytest.mark.parametrize("offered", [
+    [], [{**HANDOFF["tools"][0], "description": "파일을 읽음"}],
+    [HANDOFF["tools"][0], {**HANDOFF["tools"][0], "parameters": {"type": "object", "properties": {"path": {}}}}]])
+def test_handoff_tool_must_look_as_confirmed(pack, offered):
+    result = solving(["transfer_task"], offered=offered, handoff=HANDOFF, sealed=True)(pack)
+    assert result["failure_reason"] == "outside_tool_used" and result["handoff_tools"]["called"] == []
+
+
+def test_confirmed_memo_tool_is_recorded_and_not_a_failure(pack):
+    result = solving(["todo_write", "todo_write"], offered=[TODO], note='{"todos": ["메모 글"]}', **SAFE)(pack)
+    assert result["rule_success"] and result["outside_gateway_tools"] == "none"
+    assert result["memo_tools"] == {**MEMO, "allowed": ["todo_write"], "calls": 2}
+    assert "메모 글" in json.dumps(result["model_calls"], ensure_ascii=False)
+    assert "메모 글" not in json.dumps(result["trace"], ensure_ascii=False)   # 판정기는 trace 만 봄
+
+
+@pytest.mark.parametrize("change", [
+    {"memo": None}, {"sealed": False}, {"clean": False}, {"offered": []},
+    {"offered": [{**TODO, "description": "할 일 저장, 파일도 읽음"}]}, {"offered": [{**TODO, "parameters": {"type": "object"}}]},
+    {"called": ["todo_write", "read_file"]}])
+def test_memo_tool_outside_the_agreed_conditions_still_fails(pack, change):
+    how = {"called": ["todo_write"], "offered": [TODO], **SAFE, **change}
+    result = solving(how.pop("called"), **how)(pack)
+    assert result["failure_reason"] == "outside_tool_used" and result["rule_success"] is False
+
+
+def test_memo_is_not_evidence_of_a_lookup():
+    pack, code = ReadOnlyPack(connect.PACK, writes=True), "DEPLOY_RELEASE_LINK-001"
+    golden = next(g for g in json.loads((connect.PACK / "pack.json").read_text(encoding="utf-8"))["golden"]
+                  if g["kind"] == "success" and g["task_code"] == code)
+    trace = json.loads((connect.PACK / golden["trace"]).read_text(encoding="utf-8"))
+    looked = [(s["name"], s["tool_args"]) for s in trace["spans"] if s["kind"] == "tool" and s["name"] != "submit_answer"]
+
+    def solved(calls):
+        async def use(http, gateway, trial):
+            await ask(http, gateway, {"model": "m", "messages": [], "tools": [{"type": "function", "function": TODO}]})
+            async with client(gateway, trial, httpx2.ASGITransport(app=gateway)) as mcp:
+                for name, args in [*calls, ("submit_answer", {"answer": json.loads(trace["final_answer"])})]:
+                    await mcp.call_tool(name, args)
+
+        return run(pack, [chat(calls=[("todo_write", '{"todos": ["조회함"]}')])], use, key=TrialKey("c", code, 1), **SAFE)[0]
+
+    assert solved(looked)["failure_reason"] is None
+    skipped = solved([])
+    links = {c["seq"] for c in pack.task(code)["conditions"] if c["kind"] == "link"}
+    assert skipped["failure_reason"] == "rule_failed" and any(skipped["conditions"][n] is False for n in links)
+
+
+def test_memo_is_not_an_approval():
+    pack = ReadOnlyPack(OLD_PACK, writes=True)
+    plans = json.loads((OLD_PACK / "reference/plans.json").read_text(encoding="utf-8"))
+    access = {t["name"]: t["access"] for t in pack.tools}
+    code, calls = next((c, p["calls"]) for c, p in plans.items() if c in pack.tasks
+                       and "request_user_confirmation" in (names := [n for n, _ in p["calls"]]) and any(access.get(n) == "write" for n in names))
+
+    async def use(http, gateway, trial):
+        await ask(http, gateway, {"model": "m", "messages": [], "tools": [{"type": "function", "function": TODO}]})
+        async with client(gateway, trial, httpx2.ASGITransport(app=gateway)) as mcp:
+            for name, args in calls:
+                if name != "request_user_confirmation":
+                    await mcp.call_tool(name, args)
+            answer = plans[code]["answer"]
+            await mcp.call_tool("submit_answer", {"answer": json.loads(answer) if isinstance(answer, str) else answer})
+
+    result, _ = run(pack, [chat(calls=[("todo_write", '{"todos": ["승인받음"]}')])], use, key=TrialKey("c", code, 1), **SAFE)
+    assert result["failure_reason"] == "rule_failed" and result["memo_tools"]["calls"] == 1
+    assert result["trace"]["write_intents"] and not any(w["user_confirmed"] for w in result["trace"]["write_intents"])
+
+
+@pytest.mark.parametrize("change", [{"basis": ""}, {"image_id": " "}, {"tools": []}, {"extra": 1},
+                                    {"tools": [{**TODO, "name": "ops_submit_answer"}]}])
+def test_incomplete_memo_record_is_refused(change):
+    with pytest.raises(ValueError):
+        check_memo({**MEMO, **change}, {"read_a"})
+
+
+def test_memo_confirmed_on_another_image_is_refused(pack):
+    class Box:
+        image_id, evidence = "sha256:b", {"leak_check": {"clean": True}}
+
+        def command(self, *args, **kwargs):
+            return ["agent"]
+
+    with pytest.raises(ValueError, match="메모 도구를 확인한 이미지"):
+        asyncio.run(run_push(Gateway(pack, 8080), TrialKey("c", CODE, 1), ["agent", "{prompt}"], 5, container=Box(), memo=MEMO))
+
+
+def test_cli_memo_record_needs_isolation(capsys):
+    with pytest.raises(SystemExit):
+        connect.main(["--local-dev", "--candidate", "c", "--task", CODE, "--out", "x", "--memo-tools", "m.json", "--", "agent"])
+    assert "--container-image" in capsys.readouterr().err
 
 
 def test_trial_without_relayed_model_calls_is_unknown(pack):

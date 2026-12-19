@@ -36,7 +36,7 @@ def submit_call(name="submit_answer"):
     return name, json.dumps({"answer": json.loads(answer) if isinstance(answer, str) else answer})
 
 
-def run(pack, replies, use, *, reason=None, handoff=None, sealed=False, **options):
+def run(pack, replies, use, *, reason=None, handoff=None, memo=None, sealed=False, clean=False, key=KEY, **options):
     """use(http, gateway, trial) 로 에이전트 노릇을 하고 (시행 결과, 업체가 받은 요청)을 돌려줌."""
     seen, queue = [], list(replies)
 
@@ -50,13 +50,13 @@ def run(pack, replies, use, *, reason=None, handoff=None, sealed=False, **option
         relay = ModelRelay("http://upstream/v1", REAL_KEY, "m", transport=httpx2.ASGITransport(app=app),
                            **{"price": PRICE, **options})
         gateway = Gateway(pack, 8080, relay)
-        async with gateway.open(KEY, timeout_sec=20, handoff=handoff) as trial:
+        async with gateway.open(key, timeout_sec=20, handoff=handoff, memo=memo) as trial:
             trial.start()
             async with httpx2.AsyncClient(transport=httpx2.ASGITransport(app=gateway),
                                           headers={"Authorization": f"Bearer {trial.credential}"}) as http:
                 await use(http, gateway, trial)
             trial.close()
-            return trial.result(termination_reason=reason, relay=relay, sealed=sealed), trial.credential
+            return trial.result(termination_reason=reason, relay=relay, sealed=sealed, clean=clean), trial.credential
 
     result, credential = asyncio.run(case())
     assert REAL_KEY not in json.dumps(result) and credential not in json.dumps(result)

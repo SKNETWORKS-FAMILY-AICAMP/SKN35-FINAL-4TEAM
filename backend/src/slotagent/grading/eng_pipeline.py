@@ -122,8 +122,13 @@ def load_trace(conn, trial: dict) -> dict:
 
 
 def without_reasoning(trace: dict) -> dict:
-    """채점용 trace 에서 OpenAI 암호화 reasoning 항목과 DeepSeek thinking 글(재생·이어 풀기에만 필요)을 뺍니다. 판정기 입력이 5배로 커진 것(12/14 실험 15) 방지."""
+    """채점용 trace 에서 OpenAI 암호화 reasoning 항목과 DeepSeek thinking 글(재생·이어 풀기에만 필요)을 뺍니다. 판정기 입력이 5배로 커진 것(12/14 실험 15) 방지.
+    확인한 메모 도구의 내용도 뺍니다. 에이전트가 스스로 쓴 글을 판정기가 근거로 보지 않게(② 12/20). 원본은 DB 에 그대로 있습니다."""
+    memos = {name for span in trace["spans"] if span["kind"] == "plan" and span.get("name") == "gateway"
+             for name in (span.get("attributes") or {}).pop("gateway.memo_calls", {})}
     for span in trace["spans"]:
+        if memos and span["kind"] == "llm" and (calls := (span.get("attributes") or {}).get("tool_calls")):
+            span["attributes"]["tool_calls"] = [c for c in calls if c["function"]["name"] not in memos]
         for call in (span.get("attributes") or {}).get("tool_calls") or []:
             extra = call.get("extra_content") or {}
             if extra.keys() & {"openai", "deepseek"}:
