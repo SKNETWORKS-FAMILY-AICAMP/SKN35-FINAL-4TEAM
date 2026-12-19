@@ -4070,10 +4070,13 @@ export interface RegisterAgentResponse {
     slot_id: number;
     name: string;
     /**
-     * github, slack, postgres ...
+     * null = 에이전트 전체 자리
      */
-    service: string;
-    access: "read" | "write";
+    service: string | null;
+    /**
+     * null = 에이전트 전체 자리
+     */
+    access: ("read" | "write") | null;
     comparable: boolean;
     not_comparable_reason?: string | null;
     /**

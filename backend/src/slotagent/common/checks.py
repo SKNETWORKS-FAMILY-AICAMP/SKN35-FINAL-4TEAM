@@ -217,7 +217,8 @@ def _call_capability_errors(tool: Mapping[str, Any]) -> list[str]:
 
 def build_slots(connection_type: str, control_level: str, agent_spec: Mapping[str, Any]) -> list[dict]:
     """도구가 있는 (service, access) 마다 자리 하나. check_registration 을 통과한 spec 만 넣음.
-    기준 후보 A 는 비교할 수 없는 자리에도 만든다 (baseline_component). name 은 화면용이라 로직에서 쓰지 않음."""
+    기준 후보 A 는 비교할 수 없는 자리에도 만든다 (baseline_component). name 은 화면용이라 로직에서 쓰지 않음.
+    마지막에 "에이전트 전체" 자리(service·access 없음): 우리 서버가 실행하고 최종 답 제출 도구를 켠 에이전트에만 (merge_snapshot 과 같은 조건)."""
     names = {s["code"]: s["name"] for s in agent_spec["services"]}
     slots = []
     for service, access in sorted({(t["service"], t["access"]) for t in agent_spec["tools"]}):
@@ -231,6 +232,8 @@ def build_slots(connection_type: str, control_level: str, agent_spec: Mapping[st
             reason = NOT_COMPARABLE_CUSTOM
         slots.append({"name": f"{names[service]} {'조회' if access == 'read' else '쓰기'}", "service": service,
                       "access": access, "comparable": reason is None, "not_comparable_reason": reason})
+    if connection_type == "spec_upload" and control_level == "C2" and agent_spec.get("runtime", {}).get("answer_tool"):
+        slots.append({"name": "에이전트 전체", "service": None, "access": None, "comparable": True, "not_comparable_reason": None})
     return slots
 
 
@@ -332,6 +335,8 @@ def check_whole_agent(comp: Mapping[str, Any], agent_spec: Mapping[str, Any], ot
 
 def baseline_component(agent_spec: Mapping[str, Any], slot: Mapping[str, Any]) -> dict:
     """기준 후보 A 의 component_spec 을 agent_spec 에서 만든다 (등록 때 자리마다 자동으로)."""
+    if slot["service"] is None:   # 에이전트 전체 자리: 기준 = 지금 등록한 에이전트 그대로
+        return {"schema_version": 1, "kind": "whole_agent", "run_by": "engine"}
     tools = sorted((t for t in agent_spec["tools"] if (t["service"], t["access"]) == (slot["service"], slot["access"])),
                    key=lambda t: t["name"])
     if not tools:
@@ -350,6 +355,10 @@ def baseline_component(agent_spec: Mapping[str, Any], slot: Mapping[str, Any]) -
 def check_baseline(comp: Mapping[str, Any], agent_spec: Mapping[str, Any], slot: Mapping[str, Any]) -> None:
     """기준 후보의 도구가 agent_spec 의 그 자리 도구와 같은지 (순서는 안 봄)."""
     want = baseline_component(agent_spec, slot)
+    if want["kind"] == "whole_agent":
+        if comp != want:
+            raise CheckError("invalid_spec", ["에이전트 전체 자리의 기준 후보는 지금 등록한 에이전트여야 합니다"])
+        return
     key = lambda ts: sorted(canonical_hash(t) for t in ts)  # noqa: E731
     if comp.get("kind") != "tool_bundle" or key(comp["tools"]) != key(want["tools"]):
         raise CheckError("invalid_spec", ["기준 후보가 지금 구성(agent_spec)의 이 자리 도구와 다릅니다. 기준은 자동으로 만든 것을 쓰세요"])

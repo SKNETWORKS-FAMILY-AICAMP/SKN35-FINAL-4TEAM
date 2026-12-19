@@ -155,10 +155,12 @@
                 "type": "string"
               },
               "service": {
-                "$ref": "common.schema.json#/$defs/service_code"
+                "description": "null = 에이전트 전체 자리",
+                "anyOf": [{ "$ref": "common.schema.json#/$defs/service_code" }, { "type": "null" }]
               },
               "access": {
-                "$ref": "common.schema.json#/$defs/access"
+                "description": "null = 에이전트 전체 자리",
+                "anyOf": [{ "$ref": "common.schema.json#/$defs/access" }, { "type": "null" }]
               },
               "comparable": {
                 "type": "boolean"
