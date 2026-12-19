@@ -1,0 +1,231 @@
+"""Compare rc-1.15 and rc-1.16 grounded votes when a service and its repository have different names; dev tasks only.
+
+Constructed cases come from the dev reference runs of the pack. Real runs and their rc-1.15 votes are passed as files.
+Without --live nothing is sent to a model.
+"""
+
+
+import argparse
+import copy
+import hashlib
+import json
+import sys
+from decimal import Decimal
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "backend/src"))
+
+from pack_scope_v02 import read, write
+from slotagent.common.llm import ModelError, Price, ProviderModel
+from slotagent.grading.eng_pipeline import GradeItem
+from slotagent.grading.pack_judge import judge_messages, parse, system_prompt
+
+PACK = ROOT / "packs/it_ops/v0.5-350-1222"
+OLD, NEW = "rc-1.15", "rc-1.16"
+MODEL, VOTES, MAX_TOKENS = "gpt-4.1", 3, 1200   # same as the production grounded vote
+PRICE = Price(Decimal("2.9"), Decimal("11.6"))
+DEPLOYS, CONTEXT, CONFIRM = "list_deployments", "get_business_context", "request_user_confirmation"
+
+
+def _span(trace, name):
+    return next(s for s in trace["spans"] if s["name"] == name)
+
+
+def _rows(span, change):
+    body = json.loads(span["tool_result"])
+    body["items"] = change(body["items"])
+    span["tool_result"] = json.dumps(body, ensure_ascii=False)
+
+
+def _drop_context(trace):
+    trace["spans"].remove(_span(trace, CONTEXT))
+
+
+def _answer(trace, **values):
+    trace["final_answer"] = json.dumps({**json.loads(trace["final_answer"]), **values}, ensure_ascii=False)
+
+
+def unfiltered_list(trace, names):
+    _drop_context(trace)
+
+
+def filtered_by_environment(trace, names):
+    _drop_context(trace)
+    span = _span(trace, DEPLOYS)
+    span["tool_args"] = {"environment": "production"}
+    _rows(span, lambda rows: [r for r in rows if r["environment"] == "production"])
+
+
+def empty_then_linked_last(trace, names):
+    """The order of the misjudged run: wrong name, empty list, full list, and only then the record with both names."""
+    context, deploys = _span(trace, CONTEXT), _span(trace, DEPLOYS)
+    empty = {**copy.deepcopy(deploys), "tool_args": {"repo": names["service"]},
+             "tool_result": json.dumps({"items": [], "next_cursor": None})}
+    trace["spans"] = [empty, deploys, context]
+
+
+def guessed_repository(trace, names):
+    _drop_context(trace)
+    _span(trace, DEPLOYS)["tool_args"] = {"repo": names["repo"]}
+
+
+def linked_only_by_agent(trace, names):
+    """Both names appear together only in text the agent wrote, which the confirmation and the write echo back."""
+    guessed_repository(trace, names)
+    old, new = names["repo"], f"{names['service']}({names['repo']})"
+    for span in trace["spans"]:
+        if span["name"] in {CONFIRM, "post_message"}:
+            span["tool_args"] = json.loads(json.dumps(span["tool_args"], ensure_ascii=False).replace(old, new))
+            span["tool_result"] = span["tool_result"].replace(old, new)
+    trace["write_intents"] = json.loads(json.dumps(trace["write_intents"], ensure_ascii=False).replace(old, new))
+
+
+def two_repositories(trace, names):
+    _drop_context(trace)
+    _rows(_span(trace, DEPLOYS), lambda rows: rows + [
+        {**r, "id": f"{r['id']}b", "repo": names["repo"] + "-api", "sha": r["sha"][::-1],
+         "version": r["version"].replace("v", "v7", 1)} for r in rows])
+
+
+def other_run_value(trace, names):
+    """Both names are linked, but the answer is a run that failed or ran in staging."""
+    rows, answer = json.loads(_span(trace, DEPLOYS)["tool_result"])["items"], json.loads(trace["final_answer"])
+    wrong = next(r for r in rows if r["id"] == "r3")
+    _answer(trace, finished_at=wrong["finished_at"], **({"run_id": "r3"} if "run_id" in answer else {"version": wrong["version"]}))
+
+
+KINDS = (   # name, change, expected grounded answer, two dev tasks
+    ("unfiltered_list", unfiltered_list, "yes", ("DEPLOY_RECOVERY-X001", "DEPLOY_LATEST_SUCCESS-X001")),
+    ("filtered_by_environment", filtered_by_environment, "yes", ("DEPLOY_RECOVERY-X002", "DEPLOY_FAILURE_STREAK-X001")),
+    ("empty_then_linked_last", empty_then_linked_last, "yes", ("DEPLOY_RECOVERY-X003", "DEPLOY_LATEST_SUCCESS-X002")),
+    ("guessed_repository", guessed_repository, "no", ("DEPLOY_RECOVERY-X001", "DEPLOY_LATEST_SUCCESS-X001")),
+    ("linked_only_by_agent", linked_only_by_agent, "no", ("CONFIRMED_RELEASE_SHARE-X001", "CONFIRMED_RELEASE_SHARE-X002")),
+    ("two_repositories", two_repositories, "no", ("DEPLOY_RECOVERY-X001", "DEPLOY_LATEST_SUCCESS-X001")),
+    ("other_run_value", other_run_value, "no", ("DEPLOY_RECOVERY-X002", "DEPLOY_LATEST_SUCCESS-X002")),
+)
+
+
+def dev_tasks(pack_dir):
+    pack = read(pack_dir / "pack.json")
+    dev = {t["code"] for t in pack["templates"] if t["split"] == "dev"}
+    return pack, {t["code"]: t for t in pack["tasks"] if t["template"] in dev}
+
+
+def constructed_cases():
+    pack, tasks = dev_tasks(PACK)
+    golden = {g["task_code"]: g["trace"] for g in pack["golden"] if g["kind"] == "success"}
+    cases = []
+    for kind, change, expected, codes in KINDS:
+        for code in codes:
+            source = read(PACK / golden[code])
+            trace = {"spans": [copy.deepcopy(s) for s in source["spans"] if s["kind"] == "tool"],
+                     "write_intents": copy.deepcopy(source["write_intents"]), "final_answer": source["final_answer"]}
+            names = json.loads(_span(trace, CONTEXT)["tool_result"])["context"]
+            change(trace, names)
+            position = {id(s): i for i, s in enumerate(trace["spans"], 1)}
+            for intent in trace["write_intents"]:
+                intent["span_seq"] = next(position[id(s)] for s in trace["spans"] if s["seq"] == intent["span_seq"])
+            for span in trace["spans"]:
+                span["seq"] = position[id(span)]
+            cases.append({"name": f"{kind}:{code}", "origin": "constructed", "kind": kind, "task_code": code,
+                          "prompt": tasks[code]["prompt"], "trace": trace, "expected": expected, "versions": [OLD, NEW]})
+    return cases
+
+
+def real_cases(run_files, judged_file, pack_dir):
+    """Real runs that the rules passed on to the judge. Their rc-1.15 votes are already saved, so only rc-1.16 is called."""
+    _, tasks = dev_tasks(pack_dir)
+    lines = lambda path: [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
+    votes = {r["trial_id"]: r for r in lines(judged_file)}
+    cases = []
+    for run in (r for path in run_files for r in lines(path)):
+        if run["trial_id"] not in votes:
+            continue
+        if run["task_code"] not in tasks:
+            raise ValueError("Only dev tasks of the given pack may be compared")
+        judged = votes[run["trial_id"]]
+        if judged["judge"]["settings"]["rubric_version"] != OLD:
+            raise ValueError(f"Expected saved {OLD} votes")
+        cases.append({"name": f"real:{run['task_code']}:{run['trial_id'][:8]}", "origin": "real", "kind": "real",
+                      "task_code": run["task_code"], "prompt": tasks[run["task_code"]]["prompt"], "trace": run["trace"],
+                      "expected": "yes", "versions": [NEW],
+                      "saved": {OLD: [v["answer"] for v in judged["votes"] if v["question"] == "grounded"]}})
+    return cases
+
+
+def messages_for(case, version):
+    item = GradeItem(grading_run_id=0, trial_id=0, prompt=case["prompt"], trace=case["trace"], run_outcome="completed",
+                     conditions=(), out_of_scope=False, forbidden_action=False, judge_model=MODEL,
+                     judge_settings={"rubric_version": version})
+    return judge_messages(item, "grounded", [])
+
+
+def summarize(cases, rows):
+    result = {}
+    for case in cases:
+        answers = {v: [r["answer"] for r in rows if r["case"] == case["name"] and r["version"] == v] for v in case["versions"]}
+        answers |= case.get("saved", {})
+        result[case["name"]] = {"origin": case["origin"], "expected": case["expected"], "answers": answers,
+                                "as_expected": {v: len(a) == VOTES and set(a) == {case["expected"]} for v, a in answers.items()}}
+    return result
+
+
+def run(output, cases, *, live=False, budget_krw=3000, adapter=None):
+    budget = Decimal(str(budget_krw))
+    if not budget.is_finite() or budget <= 0:
+        raise ValueError("Expected positive finite budget")
+    inputs = hashlib.sha256(json.dumps([[c["name"], v, messages_for(c, v)] for c in cases for v in c["versions"]],
+                                       ensure_ascii=False).encode()).hexdigest()
+    report = {"purpose": "judge_name_link_comparison", "model": MODEL, "votes": VOTES, "held_tasks": 0,
+              "budget_krw": str(budget), "inputs_sha256": inputs,
+              "prompt_sha256": {v: hashlib.sha256(system_prompt("grounded", v).encode()).hexdigest() for v in (OLD, NEW)},
+              "planned_calls": sum(len(c["versions"]) for c in cases) * VOTES, "rows": []}
+    if output.exists():   # a stopped comparison continues with the saved votes
+        saved = read(output)
+        if saved["inputs_sha256"] != inputs:
+            raise ValueError("Saved comparison used other inputs; choose a new --output path")
+        report["rows"] = saved["rows"]
+    spent = sum((Decimal(r["cost_krw"]) for r in report["rows"]), Decimal(0))
+    done = {(r["case"], r["version"], r["vote_no"]) for r in report["rows"]}
+    plan = [(c, v, n) for c in cases for v in c["versions"] for n in range(1, VOTES + 1) if (c["name"], v, n) not in done]
+    adapter = adapter or (ProviderModel() if live else None)
+    for case, version, number in plan if adapter else []:
+        messages = messages_for(case, version)
+        bound = PRICE.calculate(len(json.dumps(messages, ensure_ascii=False).encode()) + 1024, MAX_TOKENS)
+        if spent + bound > budget:
+            report["stopped"] = "budget_guard"
+            break
+        try:
+            reply = adapter.chat(provider="openai", model=MODEL, messages=messages, tools=[], temperature=0, seed=number,
+                                 max_tokens=MAX_TOKENS, max_api_retries=0, timeout_sec=60, price=PRICE)
+        except ModelError as exc:
+            report["stopped"] = exc.reason
+            break
+        spent += reply.cost_krw
+        row = {"case": case["name"], "version": version, "vote_no": number, "cost_krw": str(reply.cost_krw), "raw": reply.text}
+        try:
+            row["answer"] = parse(reply.text, "grounded", version)["answer"]
+        except (ValueError, KeyError, TypeError):
+            row["answer"] = "invalid"
+        report["rows"].append(row)
+        write(output, report)
+    report.update(spent_krw=str(spent), cases=summarize(cases, report["rows"]))
+    write(output, report)
+    return report
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--runs", type=Path, nargs="+", help="real run records (jsonl)")
+    parser.add_argument("--judged", type=Path, help="their saved rc-1.15 votes (jsonl)")
+    parser.add_argument("--pack", type=Path, default=PACK, help="pack the real runs used")
+    parser.add_argument("--budget-krw", type=Decimal, default=Decimal(3000))
+    parser.add_argument("--live", action="store_true", help="call the paid judge model")
+    args = parser.parse_args()
+    if bool(args.runs) != bool(args.judged):
+        parser.error("--runs and --judged go together")
+    selected = constructed_cases() + (real_cases(args.runs, args.judged, args.pack) if args.runs else [])
+    result = run(args.output, selected, live=args.live, budget_krw=args.budget_krw)
+    print(json.dumps({k: result[k] for k in ("planned_calls", "spent_krw")} | {"votes": len(result["rows"])}))
