@@ -44,13 +44,40 @@ Bearer 인증은 등록된 에이전트와 공개키를 확인합니다. `POST /
 
 ```powershell
 $env:PYTHONPATH = "src"
-python -m slotagent.runner_execute --base-url http://127.0.0.1:8000 --private-key runner.pem --outbox submission-001.json --stdio servers.json
+python -m slotagent.runner_execute --base-url http://127.0.0.1:8000 --private-key runner.pem --outbox submission-001.json --mcp-config servers.json
 ```
 
-MCP 조회가 없으면 `--stdio`를 생략할 수 있습니다. 제출이 실패하면 같은 명령과 outbox 경로로 재시도합니다. 저장된 서명본을 다시 보내며 모델을 재호출하지 않습니다. 접수 후 다음 작업에는 새 outbox 경로를 사용합니다. 실행 중에는 CLI가 20초마다 임대를 연장합니다. 프로세스가 종료되면 서버가 만료된 임대를 회수합니다. 서명본에는 실행 데이터가 들어 있으므로 접근을 제한합니다.
+MCP 조회가 없으면 `--mcp-config`를 생략할 수 있습니다. 기존 `--stdio` 명령도 호환됩니다. 제출이 실패하면 같은 명령과 outbox 경로로 재시도합니다. 저장된 서명본을 다시 보내며 모델을 재호출하지 않습니다. 접수 후 다음 작업에는 새 outbox 경로를 사용합니다. 실행 중에는 CLI가 20초마다 임대를 연장합니다. 프로세스가 종료되면 서버가 만료된 임대를 회수합니다. 서명본에는 실행 데이터가 들어 있으므로 접근을 제한합니다.
+
+### 원격 HTTP MCP (제한 지원)
+
+Runner는 하나이며, 기존 `kind: local` 설정에서 프로그램 실행 명령(stdio)과 Streamable HTTP 서버 주소를 함께 사용할 수 있습니다. 등록 명세의 MCP 서버 이름과 `transport`는 설정과 일치해야 합니다. 예시:
+
+```json
+{
+  "kind": "local",
+  "servers": {
+    "github": {
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": {
+        "Authorization": "Bearer ${GITHUB_TOKEN}",
+        "X-MCP-Readonly": "true"
+      }
+    }
+  }
+}
+```
+
+- 외부 서버는 HTTPS와 환경 변수 참조 방식의 Bearer 토큰 또는 `X-API-Key`를 사용합니다. 평문 키, URL 쿼리 인증, 쿠키 인증, OAuth 로그인 및 구형 SSE 전용 서버는 지원 범위에서 제외합니다. 로컬 루프백 HTTP는 테스트용으로 허용합니다.
+- 읽기 전용 최소 권한 키를 고객 환경에서 준비하고, 평가에 사용할 읽기 도구만 등록하세요. 서버가 읽기 전용이 아니라고 표시한 도구는 연결되지 않습니다. 서버의 선언만으로 실제 권한을 보장하지는 않습니다.
+- 선택적 시작 검사(`check`)도 등록된 읽기 도구로 제한됩니다. 쓰기는 가짜 실행만 허용하며 운영 환경에 실제로 전송하지 않습니다.
+- 같은 서버를 매 시행마다 초기화하거나 데이터를 고정하지 않으므로, 외부 자료 변화가 평가 결과에 영향을 줄 수 있습니다. 동결된 평가팩과 같은 데이터 조건인지는 별도로 확인해야 합니다.
+- 위 GitHub 주소는 연결 설정 예시입니다. 실제 서비스의 인증·권한 및 평가 데이터 호환성은 별도 검증해야 합니다.
 
 단, 제출 요청이 `410 Gone`으로 거절되면 만료된 서명본을 삭제하지 않고 `<이름>.<UUID>.expired.json`으로 옮긴 뒤 오류로 종료합니다. 같은 outbox 경로로 다시 실행하면 새 작업을 임대할 수 있습니다. 이미 접수된 서명본의 재전송은 기존 접수증을 반환하므로 만료 파일로 분리되지 않습니다. 일시적인 통신 오류나 5xx 응답은 기존 outbox를 그대로 보존합니다.
 
 ## 검증
 
 `tests/test_intake_runner_execute.py`는 실제 로컬 HTTP 시험 서버와 가짜 모델로 실행·서명·제출 실패 후 재전송을 확인합니다. `tests/test_intake_file_integration.py`는 예시 파일 등록, 후보·실험 생성, 큐 처리와 실행 결과 저장을 임시 PostgreSQL에서 확인합니다.
+
+`tests/test_intake_runner_http_mcp.py`는 통합 설정, 외부 HTTPS·인증 제한, 등록된 읽기 도구의 시작 검사 제한, 실제 쓰기 차단 및 HTTP MCP 정상/오류의 서명 제출을 확인합니다. 12/18 검증 브랜치에서 이 파일과 `test_eng_http_mcp.py`, `test_intake_runner_execute.py`, `test_intake_runner_submit.py`, `test_runner_signing.py`를 함께 실행해 57건 통과했습니다(로컬 시험 서버·가짜 모델·모의 제출; 실제 GitHub 서비스 검증은 별도).

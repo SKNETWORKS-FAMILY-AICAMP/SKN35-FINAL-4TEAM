@@ -11,6 +11,7 @@ from slotagent import runner_signing
 from slotagent.api.eng_app import create_app
 from slotagent.common import queue
 from slotagent.common.snapshot import HARNESS_VERSION
+from slotagent.engine.loop import ToolEnvironmentError
 from slotagent.intake.runner_credentials import issue, revoke, token_hash
 from slotagent.runner_execute import execute
 from slotagent.runner_signing import sign_submission
@@ -48,9 +49,15 @@ def test_runner_platform_lease_reassignment_submit_and_report(demo_db, monkeypat
 
     def document(work, *, fail_environment=False):
         start = datetime.now(UTC).isoformat()
-        trace = execute(work, demo_deps())
         if fail_environment:
-            trace.update(run_outcome="env_error", outcome_reason="env_mcp_server_down", final_answer=None)
+            class BrokenMcp:
+                def open(self, snap, *, execution):
+                    raise ToolEnvironmentError()
+
+            trace = execute(work, demo_deps(), stdio=BrokenMcp())
+            assert trace["run_outcome"] == "env_error" and not trace["spans"]
+        else:
+            trace = execute(work, demo_deps())
         return sign_submission(work, trace, key, started_at=start, finished_at=datetime.now(UTC).isoformat())
 
     work = post(client, "/runner/v1/lease", current, headers=auth)
@@ -94,6 +101,13 @@ def test_runner_platform_lease_reassignment_submit_and_report(demo_db, monkeypat
         remaining -= 1
         if fail_environment:
             with connect() as conn:
+                failed_trial = work["job"]["trial_id"]
+                assert conn.execute("SELECT status,run_outcome,outcome_reason FROM sa_trials WHERE trial_id=%s",
+                                    (failed_trial,)).fetchone() == ("error", "env_error", "env_mcp_server_down")
+                assert conn.execute("SELECT status FROM sa_jobs WHERE job_id=%s",
+                                    (work["lease"]["job_id"],)).fetchone() == ("done",)
+                assert conn.execute("SELECT count(*) FROM sa_cost_ledger WHERE source='trial' AND ref_id=%s",
+                                    (failed_trial,)).fetchone() == (0,)
                 assert conn.execute(
                     """SELECT run_no, record_source FROM sa_trials
                        WHERE experiment_id=%s AND run_no=2""", (experiment_id,),
