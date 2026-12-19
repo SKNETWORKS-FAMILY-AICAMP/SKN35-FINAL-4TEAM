@@ -20,6 +20,10 @@ backend의 Python 환경으로 실행합니다.
 역할이 여러 개인 에이전트는 --roles <역할.json> 을 더하면 역할마다 토큰을 하나씩 더 줍니다: SLOTAGENT_MCP_TOKEN_<역할>,
 SLOTAGENT_MODEL_KEY_<역할> (이름은 대문자, 자리 표시는 {mcp_token_<역할>} {model_key_<역할>}). 역할별 MCP 연결에 그 토큰을 쓰면
 관문이 그 역할 도구만 보여 주고 누가 불렀는지 기록합니다. 공용 토큰으로 온 호출은 "미확인"입니다.
+
+--container-image <이미지> 를 주면 CLI 를 저장소·평가팩이 안 보이는 컨테이너에서 실행합니다(eng_agent_container.py).
+설정 파일은 --container-file 로 넣고 명령에서는 /agent/<파일 이름> 으로 적습니다. 인터넷이 막히므로 모델 중계가 필요합니다.
+안 주면 호스트에서 바로 실행해 CLI 가 팩의 정답을 읽을 수 있습니다. 결과의 isolation 이 none 이고 비교·순위에 쓰지 않습니다.
 """
 
 from __future__ import annotations
@@ -35,9 +39,10 @@ import signal
 import socket
 import subprocess
 import sys
-from contextlib import asynccontextmanager, suppress
+from contextlib import asynccontextmanager, nullcontext, suppress
 from decimal import Decimal
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+from urllib.parse import urlsplit
 
 import httpx2
 import uvicorn
@@ -45,7 +50,9 @@ from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "backend/src"))
+sys.path[:0] = [str(ROOT / "backend/src"), str(ROOT / "scripts")]
+
+from eng_agent_container import AgentContainer, ContainerError, reserved_env  # noqa: E402
 
 from slotagent.common.llm import Price  # noqa: E402
 from slotagent.engine.eng_gateway import _READ_INVENTORY, Gateway, ReadOnlyPack, TrialKey, check_roles  # noqa: E402
@@ -62,14 +69,15 @@ _CLI_TAIL_BYTES = 4096
 _SECRET_ENV_NAME = re.compile(r"API_KEY|ACCESS_KEY|PRIVATE_KEY|TOKEN|PASSWORD|PASSWD|SECRET|AUTH|CREDENTIAL|COOKIE|DSN|DATABASE_URL")
 
 
-def push_args(template: list[str], prompt: str, url: str) -> tuple[list[str], bytes | None]:
+def push_args(template: list[str], prompt: str, url: str, *, container: bool = False) -> tuple[list[str], bytes | None]:
     if not template or "{" in template[0] or "}" in template[0]:
         raise ValueError("고정된 실행 파일을 지정해야 합니다.")
-    exe = shutil.which(template[0])
+    # 컨테이너 안의 실행 파일은 여기서 찾을 수 없어 이름만 봅니다.
+    exe = template[0] if container else shutil.which(template[0])
     if exe is None:
         raise ValueError("실행 파일을 찾을 수 없습니다.")
-    path = Path(exe).resolve()
-    if path.stem.lower() in _SHELLS or (os.name == "nt" and path.suffix.lower() != ".exe"):
+    path = PurePosixPath(exe) if container else Path(exe).resolve()
+    if path.stem.lower() in _SHELLS or (not container and os.name == "nt" and path.suffix.lower() != ".exe"):
         raise ValueError("셸이나 배치 파일 대신 실행 파일을 직접 지정해야 합니다.")
     if template.count("{prompt}") > 1 or any("{prompt}" in arg and arg != "{prompt}" for arg in template):
         raise ValueError("{prompt}는 한 argv 항목 전체로 한 번만 사용할 수 있습니다.")
@@ -143,7 +151,8 @@ async def _wait_cli(process, stdin: bytes | None):
 
 
 async def _push(trial, command, stdin, url, *, capture_cli_output: bool, model_url: str | None = None,
-                hide_env: str | None = None, agent_env: dict[str, str] | None = None) -> tuple[str | None, dict]:
+                hide_env: str | None = None, agent_env: dict[str, str] | None = None,
+                container: AgentContainer | None = None) -> tuple[str | None, dict]:
     env = {**os.environ, "SLOTAGENT_MCP_URL": url, "SLOTAGENT_MCP_TOKEN": trial.credential,
            **{f"SLOTAGENT_MCP_TOKEN_{role.upper()}": token for role, token in trial.role_credentials.items()}}
     # 윈도우는 환경 변수 이름의 대소문자를 가리지 않습니다.
@@ -158,6 +167,11 @@ async def _push(trial, command, stdin, url, *, capture_cli_output: bool, model_u
         for mark, actual in values.items():
             value = value.replace(mark, actual)
         env[name] = value
+    container_name = None
+    if container is not None:
+        given = {name.upper() for name in (agent_env or {})}
+        names = [name for name in env if name.startswith(("SLOTAGENT_MCP_", "SLOTAGENT_MODEL_")) or name.upper() in given]
+        command, container_name = container.wrap(command, names, stdin=stdin is not None)
     secrets = {value.encode() for name, value in {**env, **hidden}.items()
                if value and _SECRET_ENV_NAME.search(name.upper())} if capture_cli_output else set()
     tail_limit = _CLI_TAIL_BYTES + max(map(len, secrets), default=0)
@@ -188,6 +202,8 @@ async def _push(trial, command, stdin, url, *, capture_cli_output: bool, model_u
                        for stream, tail in zip((process.stdout, process.stderr), tails.values(), strict=True)]
         await asyncio.wait_for(_wait_cli(process, stdin), timeout=trial.remaining_sec())
         reason = None if process.returncode == 0 else "agent_nonzero_exit"
+        if container is not None and process.returncode in (125, 126, 127):   # docker 가 실행 파일을 못 띄움
+            reason = "agent_launch_failed"
     except TimeoutError:
         reason = "timeout_wall_clock"
     except OSError as exc:
@@ -215,6 +231,8 @@ async def _push(trial, command, stdin, url, *, capture_cli_output: bool, model_u
                         if pipe is not None:
                             pipe.close()
             await process.wait()
+        if container_name is not None:
+            await asyncio.to_thread(container.remove, container_name)
 
     diagnostics = {"exit_code": process.returncode if process is not None else None}
     if launch_error is not None:
@@ -227,16 +245,20 @@ async def _push(trial, command, stdin, url, *, capture_cli_output: bool, model_u
 
 async def run_push(gateway: Gateway, key: TrialKey, template: list[str], timeout_sec: float,
                    *, capture_cli_output: bool = False, hide_env: str | None = None,
-                   agent_env: dict[str, str] | None = None, roles: list[dict] | None = None) -> dict:
+                   agent_env: dict[str, str] | None = None, roles: list[dict] | None = None,
+                   container: AgentContainer | None = None) -> dict:
     task = gateway.pack.task(key.task_code)
-    command, stdin = push_args(template, task["prompt"], gateway.url)
+    command, stdin = push_args(template, task["prompt"], gateway.url, container=container is not None)
+    if container is not None and (bad := [name for name in (agent_env or {}) if reserved_env(name)]):
+        raise ValueError(f"컨테이너 실행에서 쓸 수 없는 환경 변수 이름입니다: {', '.join(bad)}")
     if gateway.relay is None and any("{model_" in value for value in (agent_env or {}).values()):
         raise ValueError("{model_*} 값은 모델 중계를 켰을 때만 쓸 수 있습니다.")
     async with gateway.open(key, timeout_sec=timeout_sec, roles=roles) as trial:
         reason, diagnostics = await _push(trial, command, stdin, gateway.url, capture_cli_output=capture_cli_output,
                                           model_url=gateway.model_url if gateway.relay else None, hide_env=hide_env,
-                                          agent_env=agent_env)
-        return {**trial.result(termination_reason=reason, relay=gateway.relay), "cli_diagnostics": diagnostics}
+                                          agent_env=agent_env, container=container)
+        return {**trial.result(termination_reason=reason, relay=gateway.relay), "cli_diagnostics": diagnostics,
+                "isolation": container.evidence if container is not None else {"kind": "none"}}
 
 
 class _GatewayModel:
@@ -328,20 +350,26 @@ async def _main(args):
         print(f"경고: 주소 서버라 정확한 값 조건을 판정하지 않아 유효 제출의 결과가 늘 보류(data_not_frozen)되는 문항: {', '.join(pending)}",
               file=sys.stderr)
     for code in codes:
-        push_args(args.command, pack.task(code)["prompt"], "http://127.0.0.1/mcp")
+        push_args(args.command, pack.task(code)["prompt"], "http://127.0.0.1/mcp",
+                  container=args.container_image is not None)
     roles = json.loads(args.roles.read_text(encoding="utf-8")) if args.roles else None
     check_roles(roles, {tool["name"] for tool in pack.tools})   # 시행을 시작하기 전에 거절
     relay = None
     if args.model_upstream:
         price = Price(*args.price_krw_per_1k) if args.price_krw_per_1k else None
         relay = ModelRelay(args.model_upstream, os.environ[args.model_key_env], args.model, price=price)
+    if args.container_image is None:
+        print("경고: 격리 없이 실행합니다. CLI 가 평가팩의 정답을 읽을 수 있어 연결 확인용으로만 쓰세요(--container-image).",
+              file=sys.stderr)
     async with local_gateway(pack, relay) as gateway:
-        with args.out.open("a", encoding="utf-8") as out:
+        with (AgentContainer(args.container_image, urlsplit(gateway.url).port, args.container_file) if args.container_image
+              else nullcontext()) as container, args.out.open("a", encoding="utf-8") as out:
             for code in codes:
                 for rep in range(1, args.reps + 1):
                     row = await run_push(gateway, TrialKey(args.candidate, code, rep), args.command, args.timeout,
                                          capture_cli_output=args.capture_cli_output, hide_env=args.model_key_env,
-                                         agent_env=dict(item.split("=", 1) for item in args.agent_env), roles=roles)
+                                         agent_env=dict(item.split("=", 1) for item in args.agent_env), roles=roles,
+                                         container=container)
                     out.write(json.dumps(row, ensure_ascii=False, allow_nan=False) + "\n")
                     out.flush()
 
@@ -365,6 +393,9 @@ def main(argv=None):
     parser.add_argument("--price-krw-per-1k", type=Decimal, nargs=2, metavar=("IN", "OUT"))
     parser.add_argument("--agent-env", action="append", default=[], metavar="이름=값", help="에이전트가 쓰는 환경 변수 이름에 연결 값을 넣음")
     parser.add_argument("--roles", type=Path, help="역할 목록 JSON(agent_spec.roles 와 같은 칸, name·tools·final 만 봄). 역할마다 다른 토큰을 줌")
+    parser.add_argument("--container-image", help="CLI 를 이 이미지의 격리 컨테이너에서 실행 (미리 받아 둔 이미지)")
+    parser.add_argument("--container-file", type=Path, action="append", default=[], metavar="파일",
+                        help="컨테이너의 /agent/<파일 이름> 에 읽기 전용으로 넣을 설정 파일. 저장소 안의 파일은 거절")
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args(argv)
     if args.command[:1] == ["--"]:
@@ -373,12 +404,18 @@ def main(argv=None):
         parser.error("--model-upstream 에는 --model 과 값이 있는 --model-key-env 가 필요합니다.")
     if any(not item.partition("=")[0] or "=" not in item for item in args.agent_env):
         parser.error("--agent-env 는 이름=값 모양이어야 합니다.")
+    if args.container_file and not args.container_image:
+        parser.error("--container-file 은 --container-image 와 같이 씁니다.")
+    if args.container_image and not args.model_upstream:
+        parser.error("--container-image 는 인터넷을 막으므로 --model-upstream(모델 중계)이 필요합니다.")
     if args.reps < 1:
         parser.error("--reps는 양수여야 합니다.")
     try:
         asyncio.run(_main(args))
     except ToolEnvironmentError as exc:
         parser.exit(1, f"자료 서버를 시작하지 못했습니다: {exc.detail or exc.reason}\n")
+    except ContainerError as exc:
+        parser.exit(1, f"격리 컨테이너를 준비하지 못했습니다: {exc}\n")
     except ValueError as exc:
         parser.error(str(exc))
 
