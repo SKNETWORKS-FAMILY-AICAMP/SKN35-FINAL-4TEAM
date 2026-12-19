@@ -38,6 +38,9 @@ SOURCE_1218 = ROOT / "packs/it_ops/v0.5-70-draft-1218"
 REVIEW5 = ROOT / "packs/it_ops/v0.4-rebuild-dev8-review5"
 SPLIT_REFERENCE = ROOT / "packs/it_ops/v0.5-350-review4b"
 DEST1218 = ROOT / "packs/it_ops/v0.5-350-1218"
+# 12/19: independent review of the 220 additions (request/data mismatch, scoring gaps, unpublished requirements).
+SOURCE_1219 = ROOT / "packs/it_ops/v0.5-70-draft-1219"
+DEST1219 = ROOT / "packs/it_ops/v0.5-350-1219"
 DEST = ROOT / "packs/it_ops/v0.5-350-review3"
 DEST4 = ROOT / "packs/it_ops/v0.5-350-review4"
 DEST4B = ROOT / "packs/it_ops/v0.5-350-review4b"
@@ -122,6 +125,16 @@ PROFILES["1218"] = {
     ],
     "changed_from_review3": None,
     "same_splits_as": SPLIT_REFERENCE,
+}
+PROFILES["1219"] = {
+    **PROFILES["1218"],
+    "source": SOURCE_1219, "dest": DEST1219, "server_version": "0.5.0-350-1219",
+    "statements": [
+        *PROFILES["1218"]["statements"],
+        ("12/19 추가 220문항 정적 검수 반영: 요청문의 시각·구간·회차를 업무 자료와 맞추고, 틀린 풀이가 통과하던 채점 조건을 보완했으며, "
+         "채점하는 메시지·제목 내용을 공개 규칙에 명시했다. 유형 코드·dev/held 나눔·문항 코드는 1218과 같다."),
+    ],
+    "countercases": True,
 }
 EXPANDED_ANCHOR = '        if table is None:\n            return {"ok": False, "error": "not_found"}\n'
 EXPANDED_PATCH = (
@@ -491,6 +504,10 @@ def build(destination=None, profile="review3"):
         shared = overlaps(destination)
         assert not shared, shared
         report["split_overlap"] = {"checked_by": "scripts/check_split_overlap.py", "shared_dev_held_pairs": shared}
+    if config.get("countercases"):
+        from check_pack350_countercases import check
+
+        report["countercases"] = check(destination)
     write(destination / "reference/expansion350_checks.json", report)
     print(
         json.dumps(
