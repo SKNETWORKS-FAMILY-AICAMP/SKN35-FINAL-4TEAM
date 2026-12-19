@@ -15,7 +15,7 @@
 - **워커·계약**(사용자 지시): `whole_agent.memo_tools` {name, description, parameters, basis}, DB `0022`(확인한 사람 필수). cli·sealed·relay 에서만. 횟수는 관문 span `gateway.memo_calls`.
 - 워커 기록의 llm span 에는 메모 내용이 있고 판정기 `plan_steps`·`result_class` 는 기록 전체를 받음 → `eng_pipeline.without_reasoning` 이 채점용 기록에서 메모 호출을 뺌(원본은 DB 에 그대로).
 - 시험: 전체(Docker 제외)에서 전부터 있던 실패 2건(`test_dev8_review3`·`test_dev8_recheck`)만 남음. ruff 0건, 화면 타입 검사 통과.
-- **남은 것**: 계약 변경 ③④ 확인. 공용 DB 에 `0022` 적용(안 함). ④: 후보 등록이 `confirmed_by` 를 저장하지 않아 메모·넘기기 도구가 있는 후보는 등록이 거절됨, 글 `D:\final_test\to_role4\confirmed_by_request_1220.md`(12/20 전달함, 답 기다림. 글에 기한은 없음: 본실험 전에 끝나야 HolmesGPT 등록 가능).
+- **남은 것**: 계약 변경 ③④ 확인. 공용 DB 에 `0022` 적용함(12/20, 사용자 승인, 행 수 그대로). ④: 후보 등록이 `confirmed_by` 를 저장하지 않아 메모·넘기기 도구가 있는 후보는 등록이 거절됨, 글 `D:\final_test\to_role4\confirmed_by_request_1220.md`(12/20 전달함, 답 기다림. 글에 기한은 없음: 본실험 전에 끝나야 HolmesGPT 등록 가능).
 - 보낼 글 `D:\final_test\to_role2\memo_tool_applied_1220.md`(전달함, 12/20 ② 확인: 더 고칠 것 없음, push 하면 코드도 볼 예정).
 
 ## 2026-12-20 · Claude(2번) · taemin (판정기 오류 사례 ② 회신, rc-1.16 예정, 0원, 코드 변경 없음)
