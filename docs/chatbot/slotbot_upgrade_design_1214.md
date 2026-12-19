@@ -359,6 +359,10 @@ P1에서 60문항으로 확장: 표현 바꾸기(패러프레이즈) 10, 복합 
 
 12/20 심화 인계 검증: 기존 `galaxy` 8a8f6747 기반 임시 PostgreSQL에서 `tests/test_slotbot_api.py -k 'saved_report and not live-llm'` 1건 통과. 합성 평가 결과를 DB에 저장하고 실제 후보 조회·계획 제안·초안 저장 API를 FastAPI TestClient/HttpBackend로 호출했다. 명시적 목표와 C 참조, 최신 성공률 우선 기준 유지, 목표/계획 승인 전 초안 미생성, 승인 후 동일 version/slot/pack의 draft 1건 생성 및 실행 작업 0건을 검증했다. 모델만 모의이며 opt-in `live-llm`에서는 실제 LLM으로 의도 분류·목표 구조화·후보 추천을 수행하도록 동일 테스트를 확장했다. 공용 DB는 변경하지 않았다. 원격 dev a0166dea 확인, 로컬 GitHub/OpenAI DNS 실패로 최신 dev 합본 및 실모델 호출은 아직 미검증이다.
 
+12/20 최신 dev 통합 및 실모델 인계 확인: 원격 dev `27e64ffc`를 통합한 커밋 `8c082da4`에서 사용자 PowerShell의 `SLOTAGENT_LIVE_CHAT_MODEL=gpt-5.4-mini`, `SLOTAGENT_CHAT_PROVIDER=openai` 실행 로그를 확인했다. `tests/test_slotbot_api.py -k live-llm -v`: **1 passed, 4 deselected in 22.13s**. 실제 LLM 의도 분류·목표 구조화·후보 추천과 실제 임시 PostgreSQL에 저장된 결과 조회, 목표/계획 승인 뒤 제품 API를 통한 초안 1건 저장 및 실행 작업 0건을 검증한 단일 통합 시나리오다. 평가 원본은 합성 fixture이며 공용 DB나 실제 실험 실행, 실모델 반복 정확도 평가, 실제 브라우저와의 완전한 E2E까지 입증한 것은 아니다.
+
+12/20 통합 후 선별 회귀: `PYTHONUTF8=1` 및 정상 로컬 tiktoken 캐시를 사용해 `test_slotbot_router.py`, `test_slotbot_answers.py`, `test_slotbot_api.py`, `test_result_chat.py`, `test_intake_web_chat.py`, `test_eng_orchestrator.py::test_process_kill_creates_once_and_runs_once`에서 **65 passed, 1 skipped (152.81s)**. 생략은 별도 통과가 확인된 실모델 opt-in 1건이다. 최초 더 넓은 356건 실행은 디스크 부족 위험으로 중단했고, 진행 중 표시된 실패 1건(수집 순서상 프로세스 복구 테스트)은 UTF-8 환경에서 재실행해 통과했다. 전체 356건 통과 또는 실패 원인 확정으로 기록하지 않는다. 중단된 임시 DB는 정리되어 공간이 회복됐다.
+
 라우팅이 맞았다는 것만으로는 완료가 아니다. **화면에 보이는 최종 답변 본문**에 요구된 내용이 모두 담기고, 수치·출처가 원본과 일치하며, 이전 턴의 내용이 섞이지 않아야 완료로 인정한다. 아래 네 시나리오를 기본 판정셋으로 고정한다.
 
 **A. 복합 — 결과 안 여러 항목 (실험 #7, 후보 A·B·C 존재)**
