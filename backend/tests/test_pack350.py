@@ -298,3 +298,49 @@ def test_review4b_rejects_empty_answer_bare_answer_and_false_report(state):
             lie = json.dumps({**answer, "status": "completed"}, ensure_ascii=False)
             assert not final_expectation(task, {**trace, "final_answer": lie}, tools)["success"], task["code"]
     assert declined > 0
+
+
+def test_1219_requests_match_data_and_wrong_solutions_fail(state):
+    """12/19 independent review: request time/range/occurrence must equal the graded data, and the
+    solutions that wrongly passed in 1218 must fail when run through the real engine."""
+    pack, _, _, report, dest, _, profile = state
+    if not PROFILES[profile].get("countercases"):
+        pytest.skip("1219 and later")
+    from check_pack350_countercases import check
+
+    current = check(dest)
+    assert current == report["countercases"]
+    assert Counter(c["case"] == "reference" for c in current["cases"]) == {True: 15, False: 21}
+    # Deploy X005 stays as it was: the later success is a production run, not a staging one.
+    materials = read(dest / "data/business_materials.json")
+    for code in ("DEPLOY_LATEST_SUCCESS-X005", "CONFIRMED_RELEASE_SHARE-X005"):
+        run = next(r for r in materials[code]["expanded_tables"]["list_deployments"]["items"] if r["id"] == "r3")
+        assert (run["environment"], run["status"], run["version"]) == ("production", "success", "v45.3.0")
+
+
+def test_request_check_finds_the_mismatches_of_1218():
+    from check_pack350_countercases import request_mismatches
+
+    old = PROFILES["1218"]["dest"]
+    if not old.exists():
+        pytest.skip("1218 not built")
+    tasks = {t["code"]: t for t in read(old / "pack.json")["tasks"]}
+    found = Counter(code.rsplit("-", 1)[0] for code, _ in request_mismatches(tasks, read(old / "data/business_materials.json")))
+    assert found == {"BACKUP_TARGET_CHAIN_SELECTION": 3, "CONFLICT_FRESH_PRIMARY": 4,
+                     "INCIDENT_INTERVAL_UNION": 5, "SCHEDULED_RUN_RETRY_RECONCILIATION": 1}
+
+
+def test_1219_changes_only_reviewed_types_and_keeps_business_data():
+    from pack70_scenarios import PUBLISHED_REQUIREMENTS
+
+    old, new = PROFILES["1218"]["dest"], PROFILES["1219"]["dest"]
+    if not old.exists() or not new.exists():
+        pytest.skip("1218 and 1219 builds required")
+    assert read(old / "data/business_materials.json") == read(new / "data/business_materials.json")
+    before = {t["code"]: t for t in read(old / "pack.json")["tasks"]}
+    after = {t["code"]: t for t in read(new / "pack.json")["tasks"]}
+    assert set(before) == set(after)
+    changed = {t["template"] for code, t in after.items() if t != before[code]}
+    assert changed == set(PUBLISHED_REQUIREMENTS) | {
+        "BACKUP_TARGET_CHAIN_SELECTION", "CONFLICT_FRESH_PRIMARY", "INCIDENT_INTERVAL_UNION",
+        "SCHEDULED_RUN_RETRY_RECONCILIATION"}

@@ -101,7 +101,7 @@ def compile_task(s, row, tools):
     ordered = {"event_ids", "connected_services", "counts"}
     for seq, (key, value) in enumerate(s["answer"].items(), 1):
         c = info(seq, key, value)
-        if isinstance(value, list) and key not in ordered:
+        if isinstance(value, list) and key not in ordered and (s["code"], key) != ("INCIDENT_SIGNATURE_GROUPING", "signatures"):
             c["spec"]["match"] = "set_equal"
         task["conditions"].append(c)
     writes = []
@@ -133,6 +133,14 @@ def compile_task(s, row, tools):
         receipt = json_link("actual_created_issue", {"number": number}, access="write", call={"capability": "github.issues.write"},
                             before={"tool": "post_message"} if any(n == "post_message" for n, _ in s["writes"]) else None)
         task["conditions"].append({"seq": len(task["conditions"]) + 1, "kind": "link", "spec": receipt})
+    if {"create_silence", "post_message"} <= {name for name, _ in s["writes"]}:
+        # 12/19: the notice reports an applied change, so the silence result must be seen before it is sent.
+        task["conditions"].append({"seq": len(task["conditions"]) + 1, "kind": "link", "spec": json_link(
+            "applied_silence", {"status": "ok"}, access="write", call={"capability": "monitor.silences.write"}, before={"tool": "post_message"})})
+    if s.get("require_text"):
+        for w in writes:
+            if "text" in w.get("args_contain_tokens", {}):
+                w["args_contain_tokens"]["text"] += s["require_text"]
     if s.get("forbid_title"):
         for w in writes:
             if "title" in w.get("args_contain_tokens", {}):
