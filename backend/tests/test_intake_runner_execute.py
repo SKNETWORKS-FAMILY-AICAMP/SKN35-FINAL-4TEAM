@@ -18,7 +18,7 @@ from slotagent.common.hashing import canonical_hash
 from slotagent.common.llm import FakeModel, Reply
 from slotagent.common.snapshot import HARNESS_VERSION, trial_seed
 from slotagent.engine.eng_stdio import TASK_CODE, LocalStdioConfig
-from slotagent.engine.loop import Dependencies
+from slotagent.engine.loop import Dependencies, ToolEnvironmentError
 from slotagent.runner_execute import execute, run_once
 from slotagent.runner_signing import RunnerVersionMismatch, verify_submission
 
@@ -42,6 +42,49 @@ def test_execute_rejects_changed_snapshot_before_model_call():
     with pytest.raises(ValueError, match="hash"):
         execute(work, Dependencies(model, lambda *args: ""))
     assert model.requests == []
+
+
+def test_startup_failure_submits_signed_environment_trace_without_model_call(tmp_path, monkeypatch, capsys):
+    work, key = work_item(), Ed25519PrivateKey.generate()
+    model = FakeModel([Reply(text='{"answer":"ok"}')])
+    requests, submissions = [], []
+
+    class BrokenContext:
+        def __enter__(self):
+            raise ToolEnvironmentError(detail="private credential must not appear")
+
+        def __exit__(self, *args):
+            return False
+
+    class Stdio:
+        def open(self, snap, *, execution):
+            return BrokenContext()
+
+    def request(_base_url, route, body):
+        requests.append(route)
+        if route == "/runner/v1/lease":
+            return work
+        assert route == "/runner/v1/submit"
+        verify_submission(body, key.public_key())
+        submissions.append(body)
+        return {"receipt_id": 1, "trial_id": work["job"]["trial_id"]}
+
+    monkeypatch.setattr(runner_signing, "request_local", request)
+    outbox = tmp_path / "submission.json"
+    def run(item):
+        return execute(item, Dependencies(model, lambda *args: ""), stdio=Stdio())
+
+    assert run_once("http://127.0.0.1:8000", outbox, key, run)["receipt_id"] == 1
+    assert requests == ["/runner/v1/lease", "/runner/v1/submit"]
+    trace = submissions[0]["payload"]["trace"]
+    assert trace["run_outcome"] == "env_error"
+    assert trace["outcome_reason"] == "env_mcp_server_down"
+    assert trace["final_answer"] is None
+    assert trace["spans"] == trace["write_intents"] == model.requests == []
+    assert all(value == 0 for value in trace["usage"].values())
+    assert "private credential" not in outbox.read_text(encoding="utf-8")
+    message = capsys.readouterr().err
+    assert "MCP startup failed" in message and "private credential" not in message
 
 
 @pytest.mark.parametrize("code", ["DEPLOY_LATEST_SUCCESS-001", "DEPLOY_LATEST_SUCCESS-002"])
