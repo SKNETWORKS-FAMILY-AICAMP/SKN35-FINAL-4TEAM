@@ -55,6 +55,7 @@ MIN_ROLE_SECONDS = 10   # 이보다 적게 남으면 다음 역할을 부르지 
 DEV_PRICES = {
     # backend/db/seeds/0005_openai_price_gpt54mini.sql, 표준 단가(캐시 할인 미반영).
     ("openai", "gpt-5.4-mini"): Price(Decimal("1.007925"), Decimal("6.04755")),
+    ("openai", "gpt-6.2-sol"): Price(Decimal("2.6878"), Decimal("13.439")),   # 0012_openai_price_gpt62sol.sql
 }
 
 

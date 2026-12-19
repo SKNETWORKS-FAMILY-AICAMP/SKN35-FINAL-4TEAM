@@ -47,9 +47,11 @@ STATE = Path(os.environ.get("PILOT_STATE", "pilot_state_1205.json")).resolve()
 SLOT = ("github", "read")
 TAG = "pilot1205"
 
-MODEL = {"model_provider": "openai", "model": "gpt-5.4-mini", "temperature": 0}
+MODEL = {"model_provider": "openai", "model": "gpt-6.2-sol", "temperature": 1}   # 12/19 결정. gpt-5.4-mini 는 간단한 확인용
 RUNTIME = {"max_steps": 30, "timeout_sec": 300, "max_api_retries": 3, "max_output_tokens": 1000,
            "answer_tool": True, "require_tool_call": True}   # 실험 탭 3.4
+# 추론을 끌 수 없고 temperature 는 1 만 받는 모델. 추론 토큰이 출력 상한에 들어가 상한을 올림 (12/19 실측)
+MODEL_RUNTIME = {"gpt-6.2-sol": {"reasoning_effort": "medium", "max_output_tokens": 8000}}
 SEARCH = {"method": "bm25", "top_k": 5}
 GATE_BUDGET_KRW = 10000   # 관문 90시행. 12/03 스모크 실측(시행당 수십 원)보다 넉넉히
 JUDGE_MODELS = ["gpt-4.1-mini", "gpt-4.1"]
@@ -108,7 +110,7 @@ def agent_spec(model: dict = MODEL) -> dict:
             "services": [{"code": c, "name": c} for c in sorted({t["service"] for t in tools})],
             "mcp_servers": [{"name": server_name(srv), "package": srv["server_id"], "version": srv["version"],
                              "transport": "stdio", "image_digest": None}],
-            "tools": tools, "runtime": RUNTIME}
+            "tools": tools, "runtime": {**RUNTIME, **MODEL_RUNTIME.get(model["model"], {})}}
     checks.check_registration("spec_upload", spec)
     return contracts.validate("agent_spec", spec)
 
