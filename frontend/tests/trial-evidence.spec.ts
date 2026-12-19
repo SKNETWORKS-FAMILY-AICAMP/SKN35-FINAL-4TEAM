@@ -7,7 +7,9 @@ const [full, counts, held] = api["api.trial_explain_response"];
 const undecided = { ...held, grade: { ...held.grade, result_class: "ask_or_giveup", judge_status: "undecidable" } };
 const notSubmitted = { ...held, grade: { ...held.grade, result_class: "ask_or_giveup", fail_tags: ["submission_missing"] } };
 const cancelled = { ...held, grade: null, ending: { ...held.ending, status: "cancelled", run_outcome: null } };
-const cut = { ...full, tools: full.tools!.map((tool) => ({ ...tool, result: "😀가", result_chars: 3 })) };
+const cut = { ...full, tools: full.tools!.map((tool) => ({ ...tool, result: "😀가", result_chars: 3 })),
+  suspects: { source: "llm", model: "gpt-6.2-sol", items: [{ span_seq: 2, reason: "조회 결과가 비어 있어요.", certain: false },
+    { span_seq: 3, reason: "정한 횟수를 넘겼어요.", certain: true }] } };
 
 test("shows only what the server allows for each failed trial", async ({ page }) => {
   const [report] = reports.report_content;
@@ -41,6 +43,7 @@ test("shows only what the server allows for each failed trial", async ({ page })
   const first = await open(1);
   await expect(first).toContainText("마지막 답이 기준을 통과하지 못했어요");
   await expect(first).toContainText("찾은 값 2");
+  await expect(first).not.toContainText("먼저 확인해 볼 곳");   // 아직 만들지 않은 풀이
   await first.getByText("제출한 답과 도구 기록 보기").click();
   await expect(first).toContainText("list_issues");
 
@@ -71,5 +74,9 @@ test("shows only what the server allows for each failed trial", async ({ page })
   const eighth = await open(8);
   await eighth.getByText("제출한 답과 도구 기록 보기").click();
   await expect(eighth).toContainText("전체 3자 중 일부");
+  // 확인된 위반과 AI 가 고른 추정을 나눠 보여 줌
+  await expect(eighth.locator("h4", { hasText: "규칙을 어긴 곳" }).locator("+ ul")).toHaveText("최종 답 (기록 3): 정한 횟수를 넘겼어요.");
+  await expect(eighth).toContainText("AI가 기록을 보고 고른 곳이에요. 실제 원인과 다를 수 있어요.");
+  await expect(eighth).toContainText("list_issues (기록 2): 조회 결과가 비어 있어요.");
   expect(asked).toHaveLength(8);
 });

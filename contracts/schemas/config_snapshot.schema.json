@@ -5,7 +5,7 @@
   "description": "만드는 함수 ① build_config_snapshot(agent_version, slot, candidate) · 저장하는 역할 ④ · 읽는 역할 ① 워커. 후보 구성은 이것만 봄 (agent_versions·candidates 를 다시 읽지 않음 → 재현성 NFR-REP-01). 문항(tasks.prompt·seed)과 연습 환경(data_snapshots)은 평가팩에서 읽음. 실행 때 정해지는 값(엔진 버전·풀이별 seed·모델 고정 버전)은 여기 없고 trials·spans 에 기록. config_hash = canonical_hash(config_snapshot)",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "source", "model", "instructions", "tools", "write_tools", "mcp_servers", "runtime"],
+  "required": ["schema_version", "source", "tools", "write_tools", "mcp_servers", "runtime"],
   "properties": {
     "schema_version": { "const": 1 },
     "source": {
@@ -41,6 +41,22 @@
       "type": "array", "items": { "$ref": "common.schema.json#/$defs/tool_name" }, "uniqueItems": true
     },
     "mcp_servers": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/mcp_server" } },
+    "roles": {
+      "description": "① 12/18 P-18. agent_spec.roles 를 후보 반영 뒤로 푼 것(있을 때만). 모델에 주는 지시문 = instructions + 역할 지시문. 역할 도구는 tools 이름. 내장 도구(확인·쓰기 결과·제출)는 엔진이 붙임: 마지막 역할과 쓰기 도구가 있는 역할에 확인 도구, 마지막 역할에만 submit_answer(앞 역할이 부르면 잘못된 호출). 자리 교체 뒤 남은 도구는 원래 역할에, 새 도구는 자리 도구를 갖던 역할에. 단계·시간·승인 상태는 시행 하나에 하나. 역할 span 에는 attributes agent.role·agent.call·agent.parent·agent.input·agent.input_sha",
+      "type": "array", "minItems": 2, "maxItems": 5,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["name", "instructions", "tools"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$", "maxLength": 40 },
+          "instructions": { "type": "string" },
+          "tools": { "type": "array", "uniqueItems": true, "items": { "$ref": "common.schema.json#/$defs/tool_name" } }
+        }
+      }
+    },
+    "routing": {
+      "type": "object", "additionalProperties": false, "required": ["kind"],
+      "properties": { "kind": { "enum": ["sequence"] } }
+    },
     "tool_search": {
       "description": "tool_search 후보일 때만 있음 (11/23). 이 칸이 있으면 deferred 도구는 처음에 모델에게 보이지 않고, 워커(engine/tool_search.py)가 검색 도구를 하나 더 열어 찾을 때만 설명을 넣음. 없으면 tools 전부가 처음부터 보임",
       "type": "object", "additionalProperties": false,
@@ -55,6 +71,49 @@
         }
       }
     },
-    "runtime": { "$ref": "common.schema.json#/$defs/runtime" }
-  }
+    "runtime": { "$ref": "common.schema.json#/$defs/runtime" },
+    "whole_agent": {
+      "description": "whole_agent 후보일 때만. 이 칸이 있으면 관문을 거쳐 실행하고, 없으면 지금처럼 엔진이 바로 실행. run_by=cli 면 model·instructions·roles·routing·tool_search 가 없음. 칸 뜻은 component_spec 의 whole_agent 와 같음",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["run_by"],
+      "properties": {
+        "run_by": { "$ref": "component_spec.schema.json#/$defs/whole_agent/properties/run_by" },
+        "agent_version_id": { "$ref": "component_spec.schema.json#/$defs/whole_agent/properties/agent_version_id" },
+        "agent": { "$ref": "component_spec.schema.json#/$defs/whole_agent/properties/agent" },
+        "image_digest": { "$ref": "component_spec.schema.json#/$defs/whole_agent/properties/image_digest" },
+        "setup_hash": { "$ref": "component_spec.schema.json#/$defs/whole_agent/properties/setup_hash" },
+        "network": { "$ref": "component_spec.schema.json#/$defs/whole_agent/properties/network" },
+        "model_access": { "$ref": "component_spec.schema.json#/$defs/whole_agent/properties/model_access" },
+        "models": { "$ref": "component_spec.schema.json#/$defs/whole_agent/properties/models" },
+        "roles": { "$ref": "component_spec.schema.json#/$defs/whole_agent/properties/roles" },
+        "handoff_tools": { "$ref": "component_spec.schema.json#/$defs/whole_agent/properties/handoff_tools" }
+      },
+      "if": { "properties": {"run_by": {"const": "cli"}}, "required": ["run_by"] },
+      "then": {
+        "required": ["agent", "image_digest", "setup_hash", "network", "model_access", "models"],
+        "not": { "required": ["agent_version_id"] },
+        "if": { "properties": {"image_digest": {"type": "null"}}, "required": ["image_digest"] },
+        "then": { "properties": {"network": {"const": "open"}} }
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            { "required": ["agent"] },
+            { "required": ["image_digest"] },
+            { "required": ["setup_hash"] },
+            { "required": ["network"] },
+            { "required": ["model_access"] },
+            { "required": ["models"] },
+            { "required": ["roles"] },
+            { "required": ["handoff_tools"] }
+          ]
+        }
+      }
+    }
+  },
+  "if": { "required": ["whole_agent"], "properties": {"whole_agent": {"required": ["run_by"], "properties": {"run_by": {"const": "cli"}}}} },
+  "then": { "not": {"anyOf": [{"required": ["model"]}, {"required": ["instructions"]}, {"required": ["roles"]}, {"required": ["routing"]}, {"required": ["tool_search"]}]} },
+  "else": { "required": ["model", "instructions"] },
+  "dependentSchemas": { "whole_agent": {"properties": {"runtime": {"required": ["answer_tool"], "properties": {"answer_tool": {"const": true}}}}} }
 }

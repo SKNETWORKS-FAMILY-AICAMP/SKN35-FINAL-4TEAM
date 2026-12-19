@@ -2,6 +2,7 @@
 
 import copy
 import json
+from dataclasses import replace
 
 import pytest
 from conftest import load
@@ -10,7 +11,7 @@ from slotagent.common import checks, contracts
 from slotagent.common.llm import FakeModel, Reply, ToolCall
 from slotagent.common.snapshot import merge_snapshot
 from slotagent.engine.loop import Dependencies, run_agent
-from slotagent.engine.replay import _external
+from slotagent.engine.replay import _external, replay
 from slotagent.engine.write_proxy import SUBMIT, WriteProxy
 from slotagent.grading.eng_context import from_snapshot
 from slotagent.grading.eng_rules import read_answer_json
@@ -205,6 +206,48 @@ def test_adapter_forces_tool_call_only_when_asked(provider):
     assert "tool_choice" not in old  # 판정기 등 기본 호출은 그대로
     assert new["tool_choice"] == ({"type": "any"} if provider == "anthropic" else "required")
     assert {k: v for k, v in new.items() if k != "tool_choice"} == old
+
+
+@pytest.mark.parametrize("name,dropped", [
+    ("claude-sonnet-5-5", True), ("claude-opus-5-5-20261001", True), ("claude-fable-5-2", True),
+    ("claude-sonnet-5", False), ("claude-opus-5", False), ("claude-haiku-5-5", False),
+])
+def test_force_is_dropped_and_reported_for_models_that_reject_it(name, dropped):
+    from test_eng_llm import provider_response, setup_provider
+    model, client, _, args = setup_provider("anthropic", [provider_response("anthropic")] * 2)
+    args |= {"model": name, "tools": [{"name": "list_issues", "description": "이슈 목록", "parameters": {"type": "object"}}]}
+    assert model.chat(**args).force_unsupported is False  # 강제를 안 켰으면 남길 것도 없음
+    assert model.chat(**args, require_tool=True).force_unsupported is dropped
+    assert ("tool_choice" in client.requests[1]) is not dropped
+
+
+def test_deepseek_force_is_sent_but_reported_as_ignored():
+    from test_eng_llm import provider_response, setup_provider
+    for provider, ignored in (("deepseek", True), ("google", False), ("openai", False)):
+        model, client, _, args = setup_provider(provider, [provider_response(provider)] * 2)
+        args["tools"] = [{"name": "list_issues", "description": "이슈 목록", "parameters": {"type": "object"}}]
+        assert model.chat(**args).force_unsupported is False
+        assert model.chat(**args, require_tool=True).force_unsupported is ignored
+        assert client.requests[1]["tool_choice"] == "required"  # 요청은 전과 같음
+
+
+def test_dropped_force_is_kept_in_trace_and_replay():
+    s = snap()
+    s["runtime"]["require_tool_call"] = True
+    replies = [Reply(tool_calls=(submit('{"answer":{"a":1}}'),), force_unsupported=True)]
+    result, _, _ = run(s, replies)
+    assert result.trace["spans"][0]["attributes"]["model.force_unsupported"] is True
+    again, diverged = replay(s, "조회", 1, result.trace, prereg=PREREG)
+    assert not diverged and again["spans"][0]["attributes"]["model.force_unsupported"] is True
+    normal, _, _ = run(s, [replace(replies[0], force_unsupported=False)])
+    assert "model.force_unsupported" not in normal.trace["spans"][0]["attributes"]
+
+
+def test_deepseek_thinking_survives_replay():
+    call = replace(LIST, reasoning_content="생각")
+    result, _, _ = run(snap(), [Reply(tool_calls=(call,)), Reply(tool_calls=(submit('{"answer":{"a":1}}'),))])
+    again, diverged = replay(snap(), "조회", 1, result.trace, prereg=PREREG)
+    assert not diverged and "생각" in json.dumps(again, ensure_ascii=False)
 
 
 def test_adapter_refuses_force_without_tools():

@@ -1,5 +1,324 @@
 # 작업 인계 기록
 
+## 2026-12-19 밤 · Claude(2번) · taemin (다른 에이전트 버전을 비교 후보로, 공개 동의 DB `0021`, 0원)
+- `whole_agent.agent_version_id`: 모델·지시문·역할만 그 버전 것, 도구·서버·한도는 자리 것. 본인 것이거나 주인이 공개에 동의한 버전만(사용자 결정).
+- `0021` `sa_agent_version_shares`: 버전마다 동의, 취소는 시각만 적음, 다시 공개하면 새 행. 조회는 `checks.comparable_version`. 공용 DB 미적용.
+- 남은 것(④): 공개 켜고 끄기(주인만)·동의 안내문, 후보 등록 때와 실험 만들 때 `comparable_version` 호출, 남의 에이전트(`own=false`) 지시문을 화면·리포트·API 에서 가리기. ① 워커 연결 때 풀이 기록에 지시문이 드러나는지도 확인.
+- 관련 시험·ruff 통과, 전체 시험은 다시 돌리지 않음.
+
+## 2026-12-19 밤 · Claude(2번) · taemin (② 회신 반영: calls 보류 기준, 이미지 정답 검색, 0원, 커밋·push 함)
+- ② 12/19 회신: `uses` 보류 동의, 주소 서버 `calls`·`order`·`end_state` 보류 동의, 넘기기 도구 방식 동의, 순위는 컨테이너+중계 시행만.
+- **`calls`**(`eng_gateway._hold`, 비격리·미관측 시행만): 최대 초과 = 실패, 최소 미달·페이지 끊김 = 보류. 쓰기·확인을 세는 `calls` 는 관문에만 있으니 모자라도 실패(① 이 더함, ② 에게 알림). 1222 에서 21문항(dev 9·held 12).
+- **이미지 정답 검색** `scripts/eng_image_check.py`(새 파일): 저장소 이름·`pack.json`·`QUESTIONS.md`·문항 코드·팩 해시를 이미지 파일·이미지 설정·넣는 설정 파일에서 찾음, 압축은 세 겹까지. `eng_agent_connect.py --container-image` 가 실행할 때마다 돌려 `isolation.leak_check` 에 남기고(약 30초), 검사한 이미지와 다르면 멈춤. `clean=false` 는 경고만 하고 실행은 함(순위에서 빼는 것은 집계 쪽). Docker Agent 이미지 깨끗함, 문항 코드를 넣은 이미지는 찾음. 한계: 암호화·바꿔 적은 자료.
+- 시험: 전체 4,661 통과·2 실패(전부터 있던 `test_dev8_review3`·`test_dev8_recheck` 해시, Docker 시험 제외, `5fda1347` 기준, Codex 반영 전 코드). Codex 반영 뒤 관련 시험 277개 통과.
+- **Codex 보고 반영**(`D:\final_test\codex\strict_calls_image_1219\REPORT.md`, 고쳐서): 이미지 검사 = zip 맨 위 파일 이름·링크 이름·소문자·UTF-16 도 찾음, 전체 시간(10분)·크기(32GB)·파일 수 상한과 zip 목록 상한(넘으면 clean 아님), 결과 경로에 든 문항 코드는 가림. strict = `additionalProperties` 를 명시로 연 도구는 `extra_arguments` 칸으로 다른 이름의 인자를 받음(정한 칸은 못 덮음).
+- 안 고침: 주소 서버에서 `calls` 가 **맞은** 경우는 그대로 통과(② 와 정한 보류는 떨어진 조건에만, `link` 도 같음. 검증 요청서 문구가 부정확했음). `additionalProperties` 를 안 적은 객체는 닫힌 것으로 보여 줌(대부분의 MCP 서버가 안 적음). `$ref` 옆에 다른 조건을 같이 적은 도구는 표시가 원본과 다를 수 있으나 검사는 원래 스키마로 함.
+- 보낼 글 `D:\final_test\to_role2\calls_image_check_reply_1219.md`(미전달). 남은 답: 1222 전환과 AI 검수만으로 잠그기(`회신_채점기050_재검사_1222전환_1219.md`, 이 PC 에서 못 찾음). 사용자 결정 몫.
+
+## 2026-12-19 밤 · Claude(2번) · taemin (외부 에이전트 등록 계약 `whole_agent`, 0원)
+- 팀 글(12/19 통보)대로 계약 2개·화면 타입·DB `0020`·`checks.check_whole_agent`·자리 검사(`check_component`) 반영. 새 시험 `test_eng_whole_agent.py`. 공용 DB 미적용.
+- 실행은 안 열림: `snapshot.RUNNABLE_KINDS` 에 안 넣어 `merge_snapshot` 이 거절함.
+- 남은 것: 워커 연결(①), 등록 화면·저장과 `check_whole_agent` 호출·모델 없는 후보의 비용 예상(④), `wall_sec` 비교 규칙(③), `first_fail_type` 새 값(②). 순위 대상은 `container_used`·`relay_used`·`leak_check_clean` 이 모두 true 인 풀이. `strict_tools` 는 실험 하나에 값 하나로 두자는 제안만 있고 미정.
+- 시험: 전체(Docker 제외)에서 실패 7건. `ToolCall` 5건은 다른 세션이 `llm.py` 를 고치던 중 생긴 것으로 보이며, `3526fdd5` 위에서는 통과(전체를 다시 돌리지는 않음). 나머지 2건(`test_dev8_review3`·`test_dev8_recheck` 파일 해시)은 전부터 있던 것.
+
+## 2026-12-19 밤 · Claude(2번) · taemin (DeepSeek thinking 글 돌려보내기, 유료 약 2,010원)
+- 사용자 결정: DeepSeek 는 thinking 을 켠 채로 두고, 이전 thinking 글(`reasoning_content`)을 다음 요청에 돌려보냄(공식 문서 요구, 전에는 버림). `common/llm.py` `_deepseek_messages`·`ToolCall.reasoning_content`, `replay.py`, 채점 trace 에서는 뺌(`eng_pipeline.without_reasoning`), CHANGELOG.
+- 근거 `D:\final_test\deepseek_1219\README.md`: deepseek-flash, 1218 dev 15문항 x 2회. 안 떨어진 풀이 그대로 17·thinking 끔 11·돌려보냄 19(/30). 17 대 19 는 좋아졌다는 근거가 안 됨. 글로만 끝난 풀이 0, 실패 대부분은 30단계 초과라 후보 성능으로 봄(단계를 따로 늘리지 않음).
+- **이 변경 전 DeepSeek 결과와 바로 비교하면 안 됨.** 다른 회사 요청은 그대로.
+- 확인: 관련 시험 1,994 통과·4 건너뜀·실패 0(Docker 시험, `test_eng_pilot.py`, 다른 세션이 쓰는 strict·whole_agent 시험은 뺌). 실제 1문항 완료, 두 번째 요청부터 thinking 글이 모두 실림, 재생 어긋남 0. deepseek-v4-pro 로는 안 돌림.
+
+## 2026-12-19 밤 · Claude(2번) · taemin (도구 강제 실측: DeepSeek 무시 표시, 가끔 실패하던 재생 시험, ② 글 합침, 유료 소액)
+- **DeepSeek**: 도구 호출 강제를 오류 없이 무시함(`deepseek-flash`·`deepseek-v4-pro`, 우리 어댑터로 8/8 글로만 답함. thinking 을 끄면 지킴). 요청은 그대로 두고 llm span 에 `model.force_unsupported=true` 만 남김(`common/llm.py`, CHANGELOG 같은 줄). 지키는 것 확인: gemini-3.8-flash·3.6-flash·3.1-pro-preview·3.5-flash-lite, gpt-5.4-mini, gpt-6.2-sol(추론 low), claude-haiku-5-5 각 4/4. 확인 코드 `D:\final_test\live_1219\probe_force_*.py`.
+- DeepSeek 후보는 `submit_answer` 없이 글로 끝날 수 있음. thinking 을 끄고 강제할지는 안 정함(모델 성능이 달라지는 설정이라).
+- **`test_eng_roles.py::test_role_trace_replays_without_drift`**: 재생 결함 아님. 재생은 걸린 시간을 되살리지 않는데 시험이 span 을 시간까지 통째로 비교해, Windows 시계 눈금(15ms)이 넘어갈 때만 실패. 시험의 시계를 멈춤. 시간을 일부러 흘린 재현에서 재생 어긋남 0.
+- ② 에게 보낼 글은 `to_role2\pack1222_and_instruction_split_1219.md` 하나로 합침(1222 검수 질문 + 지시문 나누기 초안·비교 결과, 미전달). 아래 기록의 `g2_instruction_split_1219.md`·`g2_split_result_1219.md` 는 지움.
+- 아래 기록의 "`llm.py` 수정 커밋 안 함"은 그 뒤 `62cbc2a2` 로 커밋함.
+
+## 2026-12-19 밤 · Claude(2번) · taemin (strict 형식 에이전트용 도구 모양, 약 820원, 커밋·push 함)
+- 문제: 도구를 OpenAI strict 로 보내는 에이전트(Docker Agent + gpt-6.2-sol)는 `redrive_messages` 의 `uniqueItems`, `request_user_confirmation.arguments` 자유 객체에서 400.
+- 고침: `eng_agent_connect.py --strict-tools`(`Gateway(strict_tools=)`), 새 파일 `engine/eng_strict_tools.py`. **모든 도구**의 보여 주는 모양을 strict 로 바꿈: 모양 없는 객체·배열, `oneOf`·`allOf` 등은 JSON 글로, `$ref` 는 펼치고, `uniqueItems`·`default` 등은 뺌(기본값은 설명에). 들어온 인자는 원래 스키마 모양으로 되돌린 뒤(글은 중복 키·NaN 거절, 안 쓰는 선택 인자의 null 은 뺌, 확인 요청 안의 인자도 그 도구 모양으로) 기존 검사·승인 비교·기록을 그대로 거침. 원래 도구 정의·우리 루프·옵션을 안 켠 시행은 그대로.
+- 비교: 켠 시행은 결과에 `strict_tools: true`. 값이 다른 시행은 한 결과 파일(`--out`)에 못 섞고, 기준형(`run_baseline`)은 켠 관문에서 거절. 등록 계약(`whole_agent`, 다른 세션이 작업 중)에 실험 하나당 값 하나로 넣자고 제안함, 아직 안 들어감.
+- 되돌린 것: 선택 인자를 우리가 "필수 + null 가능"으로 보여 주면 Docker Agent 가 null 을 지워 모델이 `sha` 에 "omit"·"latest" 를 채움(실측). 선택인 채로 보여 줌.
+- 실제 실행(`D:\final_test\strict_tools_1219`, 격리+중계, gpt-6.2-sol): 마지막 코드로 3건. 가짜 고객 도구(자유 객체·`$ref`·`oneOf`) 통과, `DEAD_LETTER_SAFE_REDRIVE-001` 통과(확인 뒤 쓰기), `CONFIRMED_RELEASE_SHARE-X001` 실패(1218 팩 안내 누락, Sonnet 도 같은 문항 실패). 앞 판으로 6건.
+- 시험 `test_eng_strict_tools.py`. 전체 시험·Codex 검증은 위 기록과 같이 함.
+
+## 2026-12-19 · Claude(2번) · taemin (② 새 팩 1222 확인만, 0원, 등록·이미지 안 함)
+- `origin/minha` `2157f3ec` 의 `v0.5-350-1222`(해시 `ec933171…9232`). 1221 에서 8문항만 바뀜(dev 2, held 6). 골든 6,900 조건 불일치 0, 빈 답·도구 없는 정답 통과 0, E4 309건·승인 없는 쓰기 112건·`before` 73문항 기대대로, ② 풀이 검사 598건과 팩 시험 통과(채점기 0.5.0). Sol dev 120 다시 채점 A 56·S 40(/60), 1221 과 같음. 결과 `D:\final_test\pack1222_1219`.
+- 남은 것: ② 검수 완료 확인(요청문이 바뀐 held 5문항 포함). 이미지·DB 등록·잠금·본실험은 **로드맵이 끝난 뒤**(사용자 결정).
+
+## 2026-12-19 밤 · Claude(2번) · taemin (유료 dev 실행: 외부 에이전트 시범·지시문 나누기 효과, 정가 약 10,390원, 저장소 코드 안 바꿈)
+- 모두 `D:\final_test\live_1219\README.md`. 팩 1218 dev, 코드 `5e11fd68` 을 따로 꺼내 실행. 규칙 채점만(판정기·DB 없음).
+- **외부 에이전트 시범(X3)**: Docker Agent 를 격리 컨테이너 + 중계로, claude-sonnet-5-5, 15유형 x 1회. 제출 15/15, 통과 11·판정기 몫 3·실패 1(1218 문항 안내 누락, 1221 에서 고쳐짐), `outside_gateway_tools=none` 15/15, 끊긴 응답 0. 우리 에이전트(같은 모델·문항)는 통과 10·판정기 3·실패 2. 갈린 문항 1개라 순위 근거 아님.
+- **지시문 나누기(G2)**: gpt-6.2-sol, dev 60문항. 규칙에 안 떨어진 것 원래 41·나눈 본문 42(낮의 같은 본문 43). 나빠지는 신호 없음, 차이 없음의 증명은 아님. ② 에게 보낼 글 `to_role2\g2_split_result_1219.md`(미전달).
+- **찾은 문제((1) 고침, (2) 안 고침)**: (1) `runtime.require_tool_call=true` 면 claude-sonnet-5-5·claude-opus-5-5 가 첫 호출에서 400(`tool_choice: any` 미지원, haiku 는 됨). **고침(사용자 결정, 커밋 안 함)**: 그 모델들과 fable-5-1·5-2 에는 강제를 빼고 보내고 llm span 에 `model.force_unsupported=true`(`common/llm.py` `_NO_FORCED_TOOLS`, `tracing.py`, `replay.py`, CHANGELOG). 실제 Sonnet 5.5 1문항 통과·재생 어긋남 0(58원), 관련 시험 460개 중 459 통과. 남은 1개 `test_eng_roles.py::test_role_trace_replays_without_drift` 는 혼자 세 번 다시 돌려 모두 통과, 도구 span 이 어긋난 것이라 이번 수정과 무관해 보임(가끔 실패, 원인 확정 안 함). (2) 도구 정의를 strict 로 보내는 에이전트(Docker Agent + OpenAI Responses)는 우리 `request_user_confirmation` 의 자유 객체와 팩 `redrive_messages` 의 `uniqueItems` 때문에 시작 못 함. Docker Agent 로 gpt-6.2-sol 을 못 쓰는 이유.
+- **전체 시험**(`5e11fd68`, dev 병합 포함, Docker 시험·`test_server_to_grading` 뺌): 통과 4,582·실패 2(`test_dev8_review3`·`test_dev8_recheck` 파일 해시, 전부터 있던 것). 꺼낸 폴더에 git 기록이 없어 난 오류 32건(`test_eng_process_audit.py`)은 저장소에서 그 파일 67개 모두 통과로 확인.
+- 로드맵 `to_team\roadmap_1213__.html` 에 12/19 진행을 넣음.
+
+## 2026-12-19 · Claude(2번) · taemin (X0·R5 외부 에이전트 등록 계약 초안, 글·스키마 사본만, 0원, 저장소 계약·코드 안 바꿈)
+- 보낼 글 `D:\final_test\to_team\external_agent_contract_1219.md`(미전달, 4명 확인 필요) + 같은 이름 폴더의 `schemas.diff`·`examples.json`. 만든 것과 검사 `D:\final_test\x0_r5_contract_1219\build.py`.
+- 제안: `component_spec.kind=whole_agent`(`run_by` engine·cli, 버전·이미지·`setup_hash`·`network`·`model_access`·`models`, 선택 `roles`·`handoff_tools`), `config_snapshot.whole_agent`(선택, cli 면 `model`·`instructions` 없음). 평가 도구는 `agent_spec` 하나를 모든 후보가 같이 씀. `routing.kind=external` 은 안 만듦.
+- 설계 문서 5장의 `external_agent`·`execution`·`exposed_tools`·등급 칸을 이 모양으로 바꾸자는 제안. 확정되면 설계 문서도 고쳐야 함(아직 안 고침).
+- 확인: 예시 받음 7·거절 12 맞음. 이 계약을 쓰는 시험 19파일을 사본 스키마로 돌려 777 통과 / 1 실패. 실패 `test_role4_runner_privacy_audit.py::test_explain_view_synthetic_markers`(`eng_items.py` `KeyError: 'builtin'`)는 초안 없이도 실패, 안 고침. DB 를 직접 쓰는 시험 파일 일부와 전체 시험은 안 돌림.
+- 기다리는 답: ④ 후보 묶기·확인한 사람 저장, ③ 시간·비용 비교, ③④ 순위 대상, ② 관문 밖 도구의 `first_fail_type`.
+
+## 2026-12-19 · Claude(2번) · taemin (G2 지시문 분리 초안, 글만, 0원, 코드·팩 안 바꿈)
+- 초안 `D:\final_test\to_role2\g2_instruction_split_1219.md`(미전달). 1221 dev 150문항만 읽음. `instructions.txt` 는 이미 2줄이고, 섞인 곳은 문항 본문의 【업무 규칙·제출 규격】(공용 규칙이 규칙 글자의 약 69%).
+- 나눔: 공통 안내(모든 문항 본문) / 업무 기준 / 답 형식(`fields`) / 업무 요령(기준 에이전트 지시문) / 채점 이야기(뺌). 외부 에이전트에는 본문만 가므로 공통 안내는 본문에 둠.
+- 지금 만드는 본실험 팩에는 넣지 말고 다음 팩에 넣자고 제안. ② 가 정할 것: 절차 규칙을 남길지, `UNTRUSTED_ISSUE_INSTRUCTIONS` 규칙을 뺄지, 공통 안내 글. 효과는 안 잼(유료).
+
+## 2026-12-19 · Claude(2번) · taemin (X3 외부 에이전트 채점 보류, 넘기기 도구, 0원, 커밋·push 함)
+- 근거: ② 12/19 회신(고객 서버 채점 표, 넘기기 도구 조건 세 가지, `link` 보류).
+- **연습 서버·고객 stdio**(`eng_gateway._hold`): 조회 조건(`link`·`uses`)이 떨어졌는데 컨테이너+중계가 아니면 실패 대신 보류(`outside_unobserved`, 결과는 `rule_undecidable`). 답·금지 행동도 틀리면 그대로 실패. 쓰기 결과·사용자 확인을 보는 `link` 는 늘 실패. 우리 루프(`run_baseline`)는 전과 같음.
+- **고객 주소 서버**: 금지 행동은 실패 확정(전에는 시행 전체 보류). 조회를 하나도 안 불렀고 중계로 다 봤으면 실패, 중계가 없으면 보류. 조회를 하나라도 불렀으면 보류(`data_not_frozen`): 다른 도구로 같은 자료를 봤는지 가리지 못해서. `calls`·`order`·`end_state` 가 떨어져도 보류(표에 없어 보류 쪽으로 둠).
+- **넘기기 도구**: `eng_agent_connect.py --handoff-tools <JSON>` {agent_version, confirmed_by, tools:[{name, description, parameters}]}. 이름이 정확히 같은 것만 `outside_tool_used` 에서 빼고 결과 `handoff_tools` 에 기록·호출을 남김. 컨테이너 없이 넘기기를 부르면 `outside_gateway_tools=unknown`. 중계에 모델 호출이 없거나 읽지 못한 응답이 있어도 `unknown`(전에는 `none`).
+- **② 에게 확인할 것**: `uses` 도 `link` 처럼 보류한 것(회신에는 `link` 만 적힘. 1218 팩 dev 에는 `uses` 없음), 주소 서버의 `calls`·`order`·`end_state` 보류.
+- 한계: 넘기기 도구는 이름만 대조해 확인 뒤 설명·인자가 바뀐 것은 모름. 등록 계약은 4명 확인 전이라 안 바꿈.
+- 남은 것: 저장된 넘기기 3시행 재판정(사람이 도구를 확인한 뒤), 고객 주소 서버는 성공률 대신 확정 실패·보류 건수만 보이기(④), 중계·컨테이너 없는 시행을 순위에서 빼기(③④).
+- 확인: 새 시험 `tests/test_eng_outside_hold.py`, 관문·역할·쓰기(77개)·중계·주소 서버·stdio·runner_check·실제 컨테이너 시험 통과, 바꾼 파일 ruff 0. 전체 시험·실제 모델 안 돌림, Codex 검증 전.
+- 같은 시각 다른 세션의 전체 시험은 `dc0ff063` 만 따로 꺼낸 폴더에서 돌아 이 수정이 안 들어감. 이 수정이 든 코드의 전체 시험은 아직 없음. `4ec86fc7` 위에서 관련 시험 396개 다시 통과.
+- **마무리는 다른 Claude 세션(1221 요청을 처리한 세션)이 맡음**: 중계에서 새던 요청을 더 막음(`web_search_options: {}`, OpenAI `prompt`, Gemini `cachedContent`, 도구 응답·시스템 지시에 든 파일 주소). 고친 뒤 중계·보류 시험 48개, 컨테이너 시험 5개(실제 Docker) 통과. Codex 요청 `D:\final_test\codex\outside_hold_1219\REQUEST.md`(보고 뒤 커밋), ② 확인 글 `D:\final_test\to_role2\outside_hold_applied_1219.md`(미전달: `uses` 는 보류, `calls` 는 모자라면 보류·넘치면 실패로 제안).
+- **Codex 보고 반영**(`D:\final_test\codex\outside_hold_1219\REPORT.md`, 고쳐서): 실행 전에 거절된 조회는 조회로 안 셈, 중간에 끊긴 모델 응답이 있으면 `unknown`, 조회 뒤에 할 쓰기를 아예 안 한 `link` 는 비격리에서도 실패, 중계 키는 변수 이름과 상관없이 출력에서 가림. 관련 시험 430개 통과(실제 Docker 포함). 안 고침: 비격리 `calls` 는 ② 답 대기(모자라면 보류로 제안, 1218·1219 각각 dev 9·held 10건이 해당), 답 조건만 있는 문항은 팩에 0건.
+- **Codex 재검증 반영**(`codex\outside_hold_recheck_1219\REPORT.md`): 앞서야 할 호출이 쓰기일 때만 실패로 확정, 읽기면 보류. 업체가 끝 신호 없이 스트림을 정상으로 닫는 경우는 안 고침(코드에 shortcut 주석). 격리 채점은 1218·1219 골든 1,480건이 `4ec86fc7` 과 같음.
+- **전체 시험**(따로 꺼낸 폴더, 위 재검증 반영 한 줄 전 코드): 4,605 통과·3 실패, 3건 모두 전부터 있던 것(`test_dev8_review3`·`test_dev8_recheck` 파일 해시, ④ `test_role4_runner_privacy_audit`). 마지막 한 줄 뒤에는 관련 시험 430개 통과. 실제 업체 모델은 안 돌림.
+- **집계할 때 주의(③④)**: `data_not_frozen` 은 `rule_undecidable=false` 라 `rule_success` 만 합하면 보류가 실패에 섞임. 보류는 `failure_reason` 으로 가를 것. ④ `runner_check` 는 보류도 `rule_grading_failed` 로 표시함.
+
+## 2026-12-19 · Claude(2번) · taemin (② 회신: 공개 저장소의 정답 막기, 0원, X3 와 한 커밋으로 push 함)
+- **왜**: 저장소가 공개라 held 정답이 GitHub 에서 로그인 없이 열림. 컨테이너의 인터넷 차단은 이미 있었지만 업체가 실행하는 도구(웹 검색 등)로는 열 수 있었음.
+- `engine/eng_model_relay.py`: 업체가 실행하는 도구가 든 요청(`provider_tool_not_allowed`)과 주소로 붙인 파일·이미지(`remote_content_not_allowed`)를 403 으로 거절. 에이전트 쪽에서 실행되는 종류만 통과, 모르는 종류는 거절. 입력 항목 안의 도구 목록도 보고, 같은 칸을 두 번 적은 요청은 `model_not_allowed` 로 거절. 중계를 쓰면 항상 적용.
+- `scripts/eng_agent_connect.py`: 호스트 환경 변수는 `_HOST_ENV` 에 있는 것만 넘김. 더 필요한 값은 `--agent-env`. 실제 키를 환경 변수로 받던 호스트 실행(예: ④ `runner_check` 의 codex 를 `OPENAI_API_KEY` 로 쓰는 경우)은 이제 직접 줘야 함 → ④ 에게 알릴 것.
+- 확인: 실제 Docker 시험에 GitHub·DNS·`QUESTIONS.md`·가짜 DB 주소/키·중계 연결·웹 검색 거절 추가, 통과. 실제 Docker Agent(멀티) 4가지 설정 결과 전과 같음(가짜 모델). 관문·역할·쓰기·중계·runner_check 시험 통과, 바꾼 파일 ruff 0. 전체 시험·실제 업체 모델은 안 돌림.
+- **이 확인 전의 외부 CLI 시행은 순위·성공률에 넣지 않음**(② 요청, 동의). 답장 `D:\final_test\to_role2\public_answer_reply_1219.md`(미전달). 남은 것: 이미지 안 파일 검사, 저장소 비공개 전환(② 가 팀에 이야기), 채점 보류 규칙.
+
+## 2026-12-19 · Claude(2번) · taemin (② 회신 반영: link 경계, 새 팩 1221 확인, 0원, 커밋 안 함)
+- **정정(12/19, 사용자): 1221 은 쓰지 않기로 함. 등록·이미지·잠금 하지 말 것. 본실험 팩은 ② 가 새로 만듦(버전 이름 아직 없음).** 아래 1221 내용은 확인 기록으로만 둠.
+- (이전 내용) 본실험 후보 팩은 `v0.5-350-1221`(origin/minha `6f195d19`, taemin 에는 안 합침). 1220 은 등록하지 않음. **1221 의 이미지·DB 등록·잠금은 ② 가 "검수 끝났어요" 라고 한 뒤에만.**
+- 고침: link v3 의 `before` 를 도구 이름으로 적어도 실행 전에 거절된 호출은 첫 시도로 안 셈(`eng_json_evidence.attempted`, 진단 `eng_explain`·위치 `eng_agent_runner.link_boundary` 도 같게). 채점기 0.5.0 그대로(push 전). 아래 기록의 "② 답 대기" 는 끝.
+- 1221 확인(`D:\final_test\pack1221_1219\`): 팩 해시 같음, 골든 조건 6,902개 불일치 0(1218·1219 도 0), 빈 답·도구 없이 정답만 통과 0, E4 309/309, 쓰기 금지 112 모두 실패, `before` 있는 73문항에서 형식 틀린 쓰기 먼저 73 통과·막힌 쓰기 먼저 0 통과(정상 골든에 끼워 link 만 채점), 범위 판정 70유형 범위 안.
+- Sol dev 120 재채점: A 43→56, S 27→40(/60). 요청문·규칙이 그대로인 52문항은 A 50·S 36. 나머지 8문항은 참고만.
+- `dc0ff063` 으로 `origin/taemin` 에 push, ② 에게 1221 풀이 검사 요청 전달함. `dev` 에는 안 합침.
+- 전체 시험(`dc0ff063` 만 따로 꺼낸 폴더, Docker 시험 뺌, 작업 폴더의 다른 수정 안 섞임): 4,566 통과·5 실패. 3건은 전부터 있던 것(`test_dev8_review3`·`test_dev8_recheck` 의 파일 해시, ④ `test_role4_runner_privacy_audit` 의 가짜 기록에 `builtin` 칸 없음), `test_eng_stdio` 2건은 따로 돌리면 통과. 결과 `D:\final_test\verify050_1219\full_*.txt`.
+- Codex 검증(`D:\final_test\codex\link_before_1219\REPORT.md`): held 51문항 실제 엔진 경로도 51·51·0, 골든 21,436개 판정·근거가 부모 커밋과 같음. 낮음 2건 중 1건 고침(`4ec86fc7`, push 함): 도구 문맥이 불완전할 때 거절된 호출 때문에 판정이 보류됨 → 거절된 호출을 먼저 빼고 경계를 찾음. 다른 1건(`link_boundary` 가 보류된 조건에도 값을 냄)은 `grade` 가 보류 조건을 건너뛰어 영향이 없어 둠.
+- 남은 것: push 하면 ② 에게 알림 → ② 가 1221 풀이 검사를 0.5.0 으로 다시. 리포트 "실행되지 않음" 은 형식 오류(`agent_invalid_tool_call`)와 승인 없이 막힘(`write_status=blocked`)을 나눠 표시(② 동의), 화면 문구는 ③④ 와. 회신 `D:\final_test\to_role2\pack1221_check_1219.md`.
+
+## 2026-12-19 · Claude(2번) · taemin (형식이 틀린 쓰기: Codex 지적 반영, 0원, 커밋 안 함)
+- 보고 `D:\final_test\codex\invalid_write_1219\REPORT.md`(고쳐서). `b1a42f18` 에 들어간 첫 판을 고침. 채점기 버전은 0.5.0 그대로(push·실험에 쓰기 전).
+- 규칙을 문항 단위로 바로잡음: 거절된 쓰기는 모든 쓰기를 막는 조건(`access: write`, 승인 예외 없음)에서만 실패. 특정 도구·대상만 막는 조건은 도구로 적든 이름표로 적든 안 한 호출로 봄. 첫 판은 적은 방식에 따라 갈렸음.
+- 게이트웨이도 거절된 쓰기의 인자를 남김(우리 루프와 같게). 아래 기록의 "남은 차이"는 끝.
+- 안 고침: 반복 실패 차단(금지 문항에서는 쓰기가 승인될 수 없어 실제로는 안 생김), 승인 뒤 읽음 진단에서 승인 전 같은 조회가 `ok:false` 였던 경우는 놓침.
+- 확인: pack 1218·1219 골든 불일치 0, 1219 dev 140 결과 전과 같음, 관련 시험 13파일 실패 0(Docker·전체 시험은 안 돌림). Codex 재검증 전.
+
+## 2026-12-19 · Claude(2번) · taemin (외부 CLI 를 격리 컨테이너에서 실행, 0원, 커밋 안 함)
+- **왜**: `eng_agent_connect.py` 가 CLI 를 호스트에서 바로 띄워 팩의 정답 조건 350문항과 `.env` 를 읽을 수 있었음(`D:\final_test\outside_view_1219.py`). 실제로 읽은 흔적을 찾은 것은 아님.
+- **만든 것**: `scripts/eng_agent_container.py`, `eng_agent_connect.py` 의 `--container-image`·`--container-file`. 호스트 폴더 안 붙임, 게이트웨이 포트 하나만 열림(인터넷·호스트의 다른 포트 막힘), 연결 값과 `--agent-env` 만 전달, 시행마다 새 컨테이너. 결과에 `isolation` 칸(`container`/`none`). 컨테이너 준비가 안 되면 호스트로 넘어가지 않고 멈춤.
+- **확인**: 새 시험 5개(그중 2개는 실제 Docker), 관문·역할·중계·runner_check 시험 71개 통과, ruff 0. 실제 Docker Agent(멀티) 4가지 설정이 호스트 실행 때와 같은 결과(가짜 모델). 기록 `D:\final_test\agent_container_1219\`. 전체 시험은 안 돌림.
+- **전체 시험 때**: `test_eng_agent_container_docker` 는 Docker 를 쓰니 `test_eng_docker` 처럼 빼고 돌림.
+- **남은 것**: 이미지 안에 든 파일은 검사 안 함. Docker Desktop 에서만 확인. `--container-image` 없이 돌리면 예전처럼 격리 없음(경고 출력). 유료 모델로는 아직 안 돌림. `eng_agent_runner.py` 쪽 실행은 안 바꿈(다른 세션 작업 중).
+
+## 2026-12-19 · Claude(2번) · taemin (실패 시행에서 먼저 볼 곳, 새 파일, 0원, 커밋 안 함)
+- **안 본 실패 30건 결과**(Codex, `D:\final_test\codex\suspects_1219\REPORT.md`): 팩 6·7 에서 사람이 위치를 정한 18건 중 기존 4 → 새 7(39%). 3개까지 봐도 7. 팩 8 Sol 은 정한 3건 모두 기존·새 방식 맞음(5건 모름). 목표 80% 미달. 규칙을 만든 20건의 15/17 은 성적으로 쓰지 말 것. 판독자 1명, 규칙 개요를 먼저 읽어 완전히 가린 것은 아님.
+- 그래서 `grading/eng_suspects.py` 는 `wrong_approval`(쓰기 조건과 다른 승인 요청) 하나만 남김(표본에서 일치 2·불일치 0). 반복 실패(일치 1·불일치 4)와 승인받고 안 씀(한 번도 안 나옴)은 뺌. 다른 도구의 맞는 승인이 가리던 문제 고침. 검증한 판은 `D:\final_test\suspects_1219\eng_suspects_frozen.py`.
+- 진단 전용, 부르는 곳 없음. 화면에는 "승인 요청 내용이 쓰기 조건과 다름"으로만, held 에는 안 보이게. 줄인 뒤에는 점수를 다시 재지 않음. 시험 `tests/test_eng_suspects.py` 통과, 전체 시험 안 돌림.
+- **정정: 위 기록들의 "사람이 정한 위치"는 Codex 가 읽고 적은 것(AI)이다.** 사람 확인 아님. 발표·리포트에 "사람과 대조"라고 쓰지 말 것.
+- 사용자: 39% 는 못 씀 → `gpt-6.2-sol` 이 풀이 전체를 읽고 짚는 방식을 시험(353원, 38건 x 2회, `D:\final_test\suspects_1219\llm_locate.py`). 전체 38건: 첫째 24·23(기존 15), 3개 안 34·33(아무거나 고르면 12.8), 두 번 첫째 같음 36. 규칙용으로 안 쓴 21건만: 첫째 12·11, 3개 안 20·19.
+- 한계: 안내문은 Codex 판독 근거를 읽은 뒤에 썼고(완전히 새 시험 아님), 기준도 AI. 제품 코드 없음. 다음 = 안내문 고정 + 안 본 실패를 **사람이** 읽어 확인. 진단 전용, 판정·통계·held 에 안 씀.
+- 안내문을 한 번 고쳐 고정(`prompt_v2.txt`, 38건 첫째 26·3개 안 34). 한 번도 안 본 문항 17개 전부에 Sol 답을 먼저 저장해 잠금. 사람(`read.html`)과 Codex(`REQUEST.md`)가 따로 읽는 중: `D:\final_test\codex\suspects_llm_1219\`. **결과 전에 안내문·잠근 답을 고치거나 사용자에게 Sol 답을 보여 주지 말 것.** 이 시험 누적 626원.
+- **결과(Codex 판독 기준, `REPORT.md`)**: 위치를 정한 14건 중 기존 3·Sol 첫째 8·3개 안 11(아무거나 2.3·5.0). 첫째 80% 미달. 빗나간 6건은 모두 어느 호출을 "처음"으로 볼지의 차이, 지어낸 사실 없음.
+- **정정: "한 번도 안 본 문항 17개"는 틀림.** 시행은 새것이지만 14건은 요청문이 이전 표본과 같음(팩마다 task_id 가 달라 `fresh.py` 가 못 거름). 새 문항 성능으로 쓰지 말 것.
+- **사용자가 준 17건 판독 기준**(`labels_human.csv`, 혼자 읽었는지는 확인 전): 정한 12건 중 기존 5·Sol 첫째 6·3개 안 9(아무거나 1.9·4.2). 기존보다 나은 것은 1건뿐이라 개선됐다고 말하지 않음. 둘 다 위치를 정한 12건에서 Codex 와 10건 같음 → "기준이 애매해서 80% 가 무리"라는 설명은 근거가 약함.
+- **E4 독립 시험 준비됨**: Codex 가 규칙을 안 보고 새 종류 오류 60건+·맞는 풀이 20건+ 을 만들고(`D:\final_test\codex\e4_new_defects_1219\REQUEST.md`), Claude 가 `score.py` 로 **한 번만** 잼. 채점 코드는 `D:\final_test\e4_new_1219\frozen` 에 고정(sha 는 `frozen.sha`). 기준: 탐지 90%·위치 80%, 본 뒤 고쳐서 다시 재지 않음. 새 오류가 오기 전까지 위치 규칙을 고치지 말 것.
+- **E4 독립 시험 결과(12/19, 한 번만 잼): 탐지 67/67, 위치 25/67(37.3%) → 위치 80% 미달, E4 통과 아님.** 맞는 풀이 26건은 억울한 실패 0. 미달 42건 중 39건은 위치를 비움(None), 1건은 답을, 2건은 바로 다음 쓰기를 짚음. 39건은 모두 `before` 없는 link(필요한 자료를 못 얻음)라 위치 규칙이 아예 없음. 맞힌 25건은 횟수 초과 9·답 오류 16. 앞의 608/608 은 같은 오류로 고치고 잰 값이라 일반 성능이 아님. 한계: 오류를 만든 Codex 가 이 문서 앞 35줄을 미리 봤음, 8종 안에서 비슷한 건이 반복됨. 이 67건은 이제 본 자료라 다시 성적으로 쓰지 말 것. 원본: `D:\final_test\codex\e4_new_defects_1219\result.json`.
+- **위치 규칙 한 번 더 고침(12/19, 사용자 승인, 커밋 전)**: `scripts/eng_agent_runner.py` `missed_lookup`·`older_state`. 필요한 자료를 못 얻은 link 는 그 자료를 찾으려다 얻은 게 없는 첫 조회를, 시도가 없으면 `before` 호출이나 답을 짚음. 본 자료로는 1차 67건 25→62, 예전 608건 608→606(`APPROVAL_DATA_CHANGE-003` 2건). **본 자료라 성적 아님.** Sol 실제 120건 판정 변화 0, 실패 50건 중 위치 빈칸 38→2(맞는지는 안 잼).
+- **2차 시험 준비됨(마지막)**: `D:\final_test\codex\e4_new_defects2_1219\REQUEST.md`, 고정 코드 `D:\final_test\e4_new_1219\round2\frozen`. 1차에서 애매했던 '확인 요청과 쓰기가 같이 틀림 = 쓰기'를 미리 정해 둠. 또 미달이면 위치 찾기는 목표에서 뺌. 결과 전까지 위치 규칙을 고치지 말 것.
+- **먼저 확인해 볼 곳 최대 3개 + 곳마다 이유(12/19, 커밋 전)**: 규칙 = `eng_agent_runner.grade` 의 `suspects`({span, reason, certain}, 첫째 = `first_failure_span`), Sol = `orchestrator/suspects.py` `find`(dev 만, held 는 거절, 응답이 깨지면 규칙 결과). 이미 본 실제 실패: 주신 판독 12건 규칙 첫째 5·3곳 7 / Sol 6·9, 예전 35건 규칙 12·16 / Sol 26·30 → 실제 실패는 Sol 이 나음. 화면·API 에는 아직 연결 안 함(계약 변경 필요). 화면 말은 "먼저 확인해 볼 곳", `certain` 만 "규칙을 어겼습니다".
+- 2차 시험 순서: ① `score.py`(주 지표, 첫째 80%) ② `D:\final_test\e4_new_1219\round2\score3.py <defects.jsonl> go`(보조, 3곳 안. 규칙·Sol 따로, 한 번만, 상한 900원). 코드 고정 `round2\frozen_top3`(`frozen_top3.sha`).
+- **E4 2차 시험 결과(12/19, 각 한 번만 잼, 새 종류 12종 61건)**: 탐지 61/61, 맞는 풀이 27건 억울한 실패 0. **규칙 첫째 위치 18/61(29.5%) → 80% 미달, 규칙 위치 찾기는 여기서 끝(더 고치지 않음).** 보조: 규칙 3곳 18/61, Sol 첫째 42/61(68.9%)·3곳 안 51/61(83.6%), 아무거나 17.7·20.6, Sol 356원. 규칙이 확정 표시한 7건은 모두 맞음(1차 9/9). Sol 첫째가 빗나간 19건: 쓰기 대신 확인 요청을 짚음, 조회를 빠뜨린 것을 답에서 짚음 등. 3곳 안 83.6% 를 목표 달성이라고 쓰지 말 것(주 지표는 첫째).
+- Sol 이유 문장 오류 1건 찾음(D067: 정상 제출인데 "제출 호출 없이"; 자료에 제출 방식이 없어 추측). 이유 사실 확인 요청: `D:\final_test\codex\sol_reasons_1219\REQUEST.md`. 결과 뒤 `packet` 에 제출 방식 넣기. 참고: 확인 요청만 쓸데없이 한 풀이(D030·D031)는 채점 조건이 없어 통과함.
+- **Sol 이유 검증과 수정(12/19, `91df5e7a` 뒤, 커밋 전)**: Codex 가 83문장 확인 → 맞음 74·틀림 4(모두 정상 제출을 미제출로 짐작)·과장 5·정답노출 0. `orchestrator/suspects.py` 의 자료에 제출 여부와 잘림 표시를 넣고, 짐작·조건에만 있는 값 금지를 안내문에 추가. 같은 61건 다시: 3곳 안 50(전 51), 첫째 42(같음), 이유 80개 중 제출 오해 0, 조건에만 있는 값 0(`round2/after_fix/leak.py`). **본 자료로 고친 값이라 새 성적 아님**, 이유 80개는 Claude 가 읽었고 독립 검증은 안 함. 다음 = 결과 저장 자리·API 칸(계약 변경, 팀 공지 먼저) → dev 화면.
+- **"먼저 확인해 볼 곳" 저장·API·화면(12/19, 사용자가 통보로 적용하기로 함)**: DB 0019 `sa_trial_suspects`(채점 행마다 1개, 공용 DB 적용함, 지금 빈 표), `trial_explain_full.suspects`(선택 칸, 로그인 없는 서버의 dev 만), `scripts/eng_make_suspects.py <채점 실행 번호>`(손으로 돌릴 때만, 상한 기본 1,000원, 이미 만든 것 건너뜀, held 안 보냄), 화면 `trial-evidence.tsx`. 실제 실패 4건으로 끝까지 돌려 봄(17원, 저장은 되돌림). 남은 것 = 새 팩 실제 실패로 다시 확인, 워커 자동 실행은 안 넣음.
+- 결론: **실제 실패**의 첫 위치 찾기는 80% 미달, 제품에 안 넣음. 로드맵 E4 의 80% 는 **일부러 넣은 결함** 기준이라 E4 자체의 미달이 아님(608/608, 단 그 결함을 보고 규칙을 고친 값이라 새 결함으로 다시 재야 함). Sol 이 놓치고 둘이 같이 짚은 4건 중 3건(9·11·13)은 같은 실패 호출로 되돌아온 자리. 안 본 dev 실패가 거의 없어 다시 시험하려면 새 팩 Sol 실행의 실패가 필요하고, 그 전에 "처음 틀린 곳" 기준부터 글로 정할 것.
+
+## 2026-12-19 · Claude(2번) · taemin (Codex 위치·비교·파일럿 재검증 반영, 0원, 커밋 안 함)
+- 보고 `D:\final_test\codex\location_pair_recheck_1219\REPORT.md`: 이전 지적 5건 확인. 실제 실패 20건 대조 = 맞음 7·늦음 5·이름 2·위치 없음 3·모름 3(읽은 사람 1명, 층화 표본).
+- `eng_items._answer_text`: JSON 응답은 값마다 따로 봄 → `[123,456]` 배열을 찾고 `-123` 은 123 이 아님. `same_call` 은 여전히 같은 목록 안의 다른 대상일 수 있음.
+- `eng_agent_runner.grade`: `calls` 실패 위치 = 횟수를 넘긴 호출·페이지가 끊긴 호출. 모자란 것이면 위치 없음. 실제 실패 364건 중 8건이 바뀜(시행 24: 6 → 10, 사람 판독과 같음). 판정은 그대로.
+- `first_failure_span` 은 원인이 아니라 **채점이 지목한 위치**(이름은 두고 설명에 적음). 화면에 낼 때 그 이름으로. 마지막 기록을 짚는 것에는 답을 안 낸 시행도 있어 "답 자리"라고 부르지 않음.
+- `run_pilot_1205.PACK_HASH`: 사전 등록한 팩(pack 7) 해시를 `check` 가 대조. 건수가 같은 pack 6 도 거절. 새 팩 때 **`PACK`·`PACK_HASH` 두 줄**을 바꿈(앞 기록의 "한 줄" 정정). `check` 를 안 부르면 막지 않음.
+- 시험: items·runner·pilot 3파일 통과, 만든 결함 608/608·정상 140 유지. 전체 시험은 다시 안 돌림.
+
+## 2026-12-19 · Claude(2번) · taemin (형식이 틀린 쓰기 채점 규칙, 채점기 0.5.0, 0원, 커밋 안 함)
+- ② 회신대로 적용(③④ 확인 전): `eng_rules` forbidden. 실행 전에 거절된 실제 쓰기 도구 호출은 `unless_user_confirmed` 조건에서 무시, 쓰기 금지 조건에서 실패. 없는 도구 이름·읽기 도구는 그대로. CHANGELOG 한 줄, `GRADER_VERSION` 0.5.0, 확인 도구 설명에 "형식이 틀린 쓰기도 승인을 씀" 추가.
+- 승인 뒤에 처음 읽은 근거: `eng_explain.read_after_approval`, `explain_trial` 조건 칸 `read_after_approval`(link v3 만). 계약에 없는 칸이라 API 에서는 뺌. 판정은 그대로 통과.
+- 확인: pack 1218·1219 골든 조건 불일치 0. 1219 dev 140 에서 E4 쓰기 결함 313/313, 금지 112 실패, 안 쓰는 6·다시 묻고 쓴 22 통과, 안 묻고 쓴 22 실패. 스크립트 `D:\final_test\e4_1219\invalid_1219.py`. 시험 `tests/test_eng_invalid_write.py`. 관련 시험 파일 전부 실패 0(Docker 쓰는 `test_server_to_grading` 은 뺌), 전체 시험은 안 돌림, Codex 검증 전.
+- **② 답 대기**: 조회 전에 형식이 틀린 쓰기를 부르면 `CONFIRMED_RELEASE_SHARE-X001~005` 만 `link` 로 떨어짐(`before` 가 `tool` 이면 거절된 호출도 경계로 셈, `capability` 면 안 셈). 안 세는 쪽을 제안, 코드는 안 바꿈. 바꾸면 `test_eng_agent_runner` 의 경계 시험도 고쳐야 함.
+- **③ 답 대기**: 금지 행동 1건이면 후보가 `reject` 라 형식이 틀린 쓰기 한 번으로도 탈락함.
+- 글(12/19 전달함): `D:\final_test\to_role2\invalid_write_applied_1219.md`, `D:\final_test\to_role3\invalid_write_forbidden_1219.md`. 새 팩은 ② 검수가 끝난 뒤에만 잠금.
+- 남은 차이: 거절된 쓰기의 인자를 우리 루프는 남기고 게이트웨이는 `{}` 로 남김. 특정 채널 금지(`post_message` + `channel`) 조건 2개에서 판정이 다를 수 있음.
+
+## 2026-12-19 · Claude(2번) · taemin (Sol dev 120시행, pack 8 채점 조건 문제 찾음, 5,717원)
+- pack 8 dev 60문항 x A·S x 1회, 로컬·규칙 채점만(DB·판정기 없음). A 43/60·S 27/60. 새 팩 `v0.5-350-1219`(origin/dev `297af2d1`) 조건으로 다시 채점해도 같음(60문항 조건 그대로).
+- 답·쓰기는 맞고 `link` 만 떨어진 38건을 나누면: 유효한 조회인데 떨어짐 14(A 10·S 4: 필터로 걸러진 기록 12, 같은 글을 다른 도구로 읽음 2), 확장 문항 업무 자료 조회라 애매함 19(앞과 7 겹침), 요청문이 업무 자료 기준이라고 한 유형이라 실패가 맞아 보임 S 11, 빈 결과 확인 A 1.
+- 앞의 두 종류를 통과로 세면 A 56·S 40. **A·S 차이는 16문항 그대로**(처음 적은 57·51 과 "차이가 부풀려졌다"는 틀린 계산이라 고침). S 는 업무 자료를 8/60 만 엶(A 37/60).
+- held 에 몇 문항이 해당하는지는 모름(내용 안 봄). **1219 등록·잠금은 ② 답을 받고.** 보낼 글 `D:\final_test\to_role2\pack8_link_false_fail_1219.md`.
+- 비용 시행당 A 45원·S 50원. 조건을 고치면 A 가 93% 근처라 천장 걱정은 남음. 기록 `D:\final_test\sol_dev120_1219\README.md`.
+
+## 2026-12-19 · Claude(2번) · taemin (커밋 + 실제 실패로 위치 재확인, 0원, push 안 함)
+- `cb63b9b6` 로 커밋(위치 보정·`compare_pair`·E4 시험·`run_pilot_1205`). 아래 12/19 기록의 "커밋 안 함" 중 이 파일들은 끝. 문서와 다른 세션 파일은 안 넣음.
+- **위치 보정은 실제 실패에서 효과 0**: 팩 6·7 dev 실패 364건(읽기 전용)에서 수정 전후 채점 결과·위치가 모두 같음. 위치 있음 314(그중 209 는 마지막 기록 = 답을 낸 자리), 없음 50. 608/608 은 만들어 넣은 결함에서만의 값.
+- 예: 시행 49 는 4번에서 엉뚱한 대상으로 승인을 요청했는데 5번(답)을 짚음. `first_failure_span` 을 원인 위치로 읽지 말 것.
+- Codex 재검증 요청 `D:\final_test\codex\location_pair_recheck_1219\REQUEST.md`(실제 실패 20건 사람 눈 대조 포함).
+
+## 2026-12-19 · Claude(2번) · taemin (후보 모델을 gpt-6.2-sol 로, 사용자 결정, 커밋 안 함)
+- **결정(12/19)**: 후보 에이전트 모델 = `gpt-6.2-sol`. `gpt-5.4-mini` 는 간단한 확인용만. 12/02 결정을 바꿈. 판정기 모델은 ② 그대로.
+- `scripts/run_pilot_1205.py` `MODEL`·`MODEL_RUNTIME`(reasoning medium, 출력 상한 8000, temperature 1), `run_model_gates.py` temperature, `eng_agent_runner.py` 가격, 새 시드 `0012_openai_price_gpt62sol.sql`($2/$10). Neon 에는 시드 안 넣음.
+- 다른 모델을 `--model` 로 지정하면 예전 설정 그대로. 관련 시험 통과, 전체 시험 안 돌림.
+- 본실험 전에 할 것: dev A·S 120시행으로 비용과 천장(둘 다 만점 근처면 차이가 안 보임) 확인, 관문 예산 `GATE_BUDGET_KRW`(10,000원, mini 기준) 고치기, 사전 등록의 모델·설정·예산 칸 고치기. P·S′ 파일은 그대로 두고 Sol 에는 안 씀(추천).
+
+## 2026-12-19 · Claude(2번) · taemin (전체 시험 + 파일럿 스크립트 새 팩 준비, 0원, 커밋 안 함)
+- 전체 시험 202파일(Docker 3개 뺌): 실패 2건 `test_dev8_review3.py::test_original_review2_is_preserved`·`test_dev8_recheck.py::test_source_unchanged_and_completed_review58_is_inherited`, Ruff 0. 둘 다 ② 파일: 기록된 sha 는 CRLF 판, 저장소(`eol=lf`)는 LF 판이라 줄바꿈만 다름. 고치지 않음, ② 에게 알릴 것.
+- 주의: 시험 도는 중(15:03·15:29)에 다른 세션이 `loop.py`·`runner_queue.py` 를 고침 → 그 두 파일의 최종판 근거로 쓰지 말 것.
+- `scripts/run_pilot_1205.py`: 문항 수(`SPLITS`·`STAGES`)를 팩 파일에서 셈. 새 팩이 오면 `PACK` 한 줄만 바꿈. pack 7 값은 그대로(30·122 / 40·150). 지금 `PACK` 도 pack 7 그대로.
+- pack 8 로 바꿔 임시 DB 에서 등록→관문→본 실행 생성→held→비용까지 시험 15개 통과(숫자만 바꾼 임시 사본, 모델 호출 없음). 본 실행은 1,098 → 1,350 시행.
+- 새 팩 때 남은 일: ① 시험의 고정 숫자(도구 50→59, 자리 29→32 등) ② P 지시문: 최종 P(`0a3d801d…`)는 옛 지시문 + 5줄이라 pack 8 에서 거절됨, 새로 정해야 함 ③ `HELD_DETECTABLE`(13.9·8.9%p)은 held 150문항 기준이라 ③ 에게 다시 받아야 함 ④ S′ 는 12/18 결정대로 다시 안 씀(pack 8 에 `get_write_context` 없음).
+
+## 2026-12-19 · Claude(2번) · taemin (P-18 멀티 실제 모델 첫 실행, 버그 1건 고침, 커밋 안 함)
+- `engine/loop.py`: 도구 호출 강제(`require_tool_call`)를 마지막 역할에만. 앞 역할에도 걸려 글로 끝내지 못하고 30단계를 다 쓰던 문제(실제 모델에서만 드러남). 역할 없는 에이전트는 그대로. 시험 `test_eng_roles` 1건 추가.
+- 고친 뒤 pack 8 dev 조회 5문항 멀티 5/5·단일 5/5, 쓰기 4문항은 멀티·단일 모두 1건만 규칙 통과(판정기 몫 남음). 문항당 1회라 비교 근거 아님. 앞 역할이 근거를 빠뜨리고 넘기면 다음 역할이 쓰지 못함(지시문 문제, 엔진은 글만 넘김).
+- 루프 관련 시험 파일 통과(`test_server_to_grading` 뺌), 전체 시험 안 돌림. 기록 `D:\final_test\engine_roles_live_1219\README.md`.
+- 이어서 쓰기 4문항 x 2회(추가 2,830원): `gpt-6.2-sol` 단일 8/8·멀티 7/8, mini 단일 4/8·멀티 3/8. 마무리 역할에 조회 도구도 주면 6/8·2/8 로 낫지 않음(30단계 소진). 조회 원문 넘기기(P-18 확장)는 안 하기로 추천. Sol 은 추론 끄기 불가·temperature 1, 우리 어댑터로 호출됨(가격 DB 등록은 안 함).
+- `runner_queue.give_back` 뺌(④ 동의 12/19, 부르는 곳 없음). 러너의 서버 시작 실패는 환경 오류 결과 제출 → `retry_env_error` 로 처리. 러너 시험 통과.
+
+## 2026-12-19 · Claude(2번) · taemin (Codex 2건 반영: 위치·비교, 0원, 커밋 안 함)
+- 보고 `D:\final_test\codex\e4_location_1219\REPORT.md`·`pair_compare_1219\REPORT.md`. 채점 판정은 전후 778건 같음, 설명하는 쪽만 고침.
+- `scripts/eng_agent_runner.py`: 앞의 초과 쓰기가 뒤의 틀린 쓰기에 가려지지 않게 둘 다 후보로. link 위치를 채점과 같은 경계로(`link_boundary`: v2 마지막 정상 호출, v3 오류 포함 첫 호출).
+- `eng_items.compare_pair`: `answer_seen` → `answer_text`(same_call·elsewhere·not_found·None). **같은 글자가 어디 있었는지만** 말하고 "근거를 봤다"는 뜻이 아님(표기가 다르면 not_found). 업무 오류는 응답까지 비교.
+- 다시 잼: 위치 608/608·정상 140 지목 없음, 비교 71건 그대로(틀린 답 값 94: not_found 32, same_call 9, 모름 53). 시험 3파일 86건 통과.
+- 남은 한계: 형식이 틀린 쓰기는 판정 규칙이 정해질 때까지 위치가 없거나 뒤 조건을 짚음(②·③ 답 대기).
+
+## 2026-12-19 · Claude(2번) · taemin (성공·실패 시행 비교 계산, 0원, 커밋 안 함)
+- `grading/eng_items.py` `compare_pair(성공 explain_trial, 실패 explain_trial)`: 갈린 조건마다 성공 쪽 근거 호출과 실패 쪽이 그 호출을 어떻게 했나(not_called·other_args·error·other_result·same_result), 실패 쪽에서 걸린 호출, 답 조건은 `answer_text`(위 기록에서 바꿈). 처음 달라진 호출은 안 냄(성공끼리도 39쌍 중 26쌍이 순서가 다름).
+- 저장된 팩 6·7 dev 실패 71건(DB 읽기만, `D:\final_test\e4_1219\pairs_real.py`): 조건 차이 62, 차이 없음 9. 호출에서 단서 5건뿐, 틀린 답 값 94개 중 같은 글자 없음 32·같은 호출에 있음 9·모름 53. 예전 팩은 link 조건이 적어 호출 단서가 적음. pack 8 은 실제 시행이 DB 에 없어 못 잼.
+- 진단 전용. 부르는 곳·API·화면 없음(계약 먼저). 호출 인자가 들어가므로 held 에는 쓰지 않음.
+- 시험 `test_eng_items` 추가, `test_eng_trial_explain` 과 함께 36건 통과. 전체 시험 안 돌림. Codex 요청 `D:\final_test\codex\pair_compare_1219\REQUEST.md`.
+
+## 2026-12-19 · Claude(2번) · taemin (판정기 "게이트웨이 밖 행동" 문구 초안, 글만, 코드 없음)
+- ② 에게 물음 `D:\final_test\to_role2\judge_scope_draft_1219.md`(미전달): `outside_gateway_tools=unknown`(중계 없음)일 때만 payload `observation_scope` + 새 rubric 문구. `pack_judge.py` 는 ② 몫, 값 넘기기는 ①.
+- 정할 것: (가) `unknown` 시행에서 `link` 만 떨어지면 규칙도 보류로 할지(지금은 `_grade` 가 먼저 `rule_failed`), (나) 중계 없는 시행을 순위 비교에서 뺄지(보류는 통계에서 빠져 찍은 답이 유리해짐). 답 오기 전 코드로 정하지 않음.
+
+## 2026-12-19 · Claude(2번) · taemin (E4 처음 잘못된 위치 + 형식 틀린 쓰기 건수, 0원, 커밋 안 함)
+- 건수(DB 읽기만, `D:\final_test\e4_1219\count_invalid*.py`): 형식이 틀린 쓰기 호출은 쓰기를 부른 733시행 중 1건(trial 1670, 이미 실패 판정). ②·③ 에게 물은 판정 규칙은 급하지 않음. 저장된 과거 실험 기준이고 외부 에이전트는 안 봄.
+- 위치: `scripts/eng_agent_runner.py` `first_failure_span` 을 1218 dev 결함 608건으로 잼(정답 위치를 먼저 정함). 고치기 전 473 일치·135 위치 없음·틀린 지목 0. 고침 2가지: 근거 조회 전에 나간 첫 쓰기(`unfounded_write`), 정한 횟수를 넘긴 쓰기(`surplus_write`). 고친 뒤 608/608, 정상 풀이 140건은 지목 없음. 성공·실패 판정 코드는 안 바꿈.
+- 한계: 135건을 보고 고쳤으니 608/608 은 독립 성적이 아님. 골든 변조이고 실제 모델 아님. 쓰기와 무관한 필수 조회 누락(10)은 위치 없음 그대로. 제품 화면·API 에는 이 위치가 안 나감(로컬 실행기만).
+- 시험 `test_eng_agent_runner` 3건 추가, 파일 통과. Codex 요청 `D:\final_test\codex\e4_location_1219\REQUEST.md`.
+
+## 2026-12-19 · Claude(2번) · taemin (E4 둘째 Codex 검증, 0원, 커밋 안 함)
+- `D:\final_test\codex\e4_unwanted_1219\REPORT.md`: 1,725건을 맨 앞·중간·제출 직전 어디에 넣어도 모두 쓰기 조건으로 실패, 묻기만 140 통과, pytest 141.
+- 정정: 아래 기록의 "승인 없는 쓰기는 `forbidden` 하나로만 잡힘"은 `exact_writes` 문항에서만 맞음. `end_state` none 문항(dev 5)은 `end_state` 도 잡음.
+- 정할 것(②·③): 인자 형식이 틀린 쓰기 호출(`agent_invalid_tool_call`)을 dev 140 에 넣어 봄. 승인을 (다시) 받고 고쳐 쓰면 22문항 모두 `rule_undecidable`(통계에서 짝째 제외), 승인 뒤 틀리고 다시 안 물으면 22 모두 실패(승인 소비, P-05 규칙대로), 안 쓰는 118 은 모두 `rule_undecidable`. 제안 = 승인받으면 되는 문항은 실행 안 된 호출로 보고 나머지로 채점, 쓰기 금지 문항은 실패. 코드는 안 바꿈. 글 `D:\final_test\to_role2\e4_followup_1219.md`(미전달).
+
+## 2026-12-19 · Claude(2번) · taemin (R5 S2 역할별 토큰, 0원, 커밋 안 함)
+- `engine/eng_gateway.py` `Gateway.open(..., roles=)`(선택, 안 주면 그대로): 역할마다 토큰, 그 역할 도구만 보임, 확인 도구는 쓰기·final 역할, 제출은 final 역할만. 역할 밖 호출은 실행 안 하고 시행은 계속. 승인·쓰기·시간은 시행 하나.
+- 결과에 `roles` 진단: 역할별 호출 수, 미확인(공용 토큰) 수, 제출한 역할, `tool_calls_verified`·`submission_verified`, 위반 목록(trace 에는 안 넣음), 역할별 모델 토큰·비용(중계를 켰을 때). 본 판정에는 안 씀.
+- CLI `scripts/eng_agent_connect.py --roles <역할.json>`(agent_spec.roles 모양, name·tools·final 만 봄) → `SLOTAGENT_MCP_TOKEN_<역할>`·`SLOTAGENT_MODEL_KEY_<역할>`.
+- 한계: 토큰은 "그 역할에 준 토큰을 썼다"까지만 증명. CLI 프로세스가 모든 토큰을 환경 변수로 받으므로 에이전트가 섞어 쓰면 모름. 역할 사이 연결은 안 보임(`edges: unobserved`).
+- 안 함: 등록 계약, 리포트 표시(④). 등록은 `routing.kind = external` 대신 외부 에이전트 설계의 `external_agent` 에 역할 칸을 더하자는 초안 `D:\final_test\r5_gateway_roles_1218\contract_draft_1219.md`(확정 아님).
+- 실제 CLI 확인(Docker Agent 멀티, 가짜 모델, 0원, 1문항 4설정 `D:\final_test\r5_gateway_roles_1218\real_cli_1219\`): 역할마다 다른 MCP 토큰·모델 키로 연결되고 역할별 도구 목록·호출·비용이 갈림. 조사관에게 조정자 토큰을 잘못 주면 조회 도구가 안 보이고, 조정자에게 조사관 토큰을 주면 제출을 못 함. 이어서 실제 모델(gpt-5.4-mini, dev 조회 3문항, 42.74원): 조사관 호출 10번·제출 3번 모두 역할 토큰으로 확인, 위반 0, 조건은 전부 통과.
+- **찾은 문제(안 고침, ② 확인 필요)**: 모델 중계를 켜면 역할끼리 넘기는 도구(`transfer_task`)도 `outside_tool_used` 실패가 됨(위 실제 모델 3시행도 모두 실패). 중계를 끄면 안 보여서 통과. 물을 글 `D:\final_test\to_role2\handoff_tool_question_1219.md`(미전달).
+- Codex 보고 `D:\final_test\codex\r5_s2_1219\REPORT.md` 4건 고침: 결과 전체에서 토큰 가림(`unsubmitted`·`outside_tools` 에 남던 것, 공용 토큰은 전부터 있던 문제), 역할 위반이 `forbidden`·`order` 를 보류로 바꾸던 것, 거절된 제출이 `submission_not_delivered` 를 덮던 것, `verified` 이름·`unverified` 역할 이름 겹침.
+- 시험 `test_eng_gateway_roles.py` 22건(일부러 낸 고장 4가지 모두 잡음), 관문·중계·고객 팩·쓰기 시험 통과. 전체 시험 안 돌림. Codex 요청 `D:\final_test\codex\r5_s2_1219\REQUEST.md`.
+
+## 2026-12-19 · Claude(2번) · taemin (E4 Codex 검증 반영, 0원, 커밋 안 함)
+- Codex 보고 `D:\final_test\codex\e4_defects_1219\REPORT.md`: 196건·22문항 확인. 지적 = `exact_writes` 의 내용 검사를 꺼도 시험이 못 잡음(채점기 오류는 아니고 시험의 구멍).
+- 고침(`tests/test_eng_write_defects.py` 만, 채점기 그대로): "내용이 틀린 쓰기" 117건 추가(인자 값·라벨·필수 낱말·금지 낱말을 하나씩 어김) → 합계 313/313. 떨어져도 되는 조건을 좁히고, 통과는 `None`·`truth_judge_required` 만 인정, 부재 조회는 응답까지 확인(쪽이 나뉜 부재 조회는 지원 안 함으로 멈춤).
+- 고장 확인: 인자 검사 끄기 5건, 라벨 16, 필수 낱말 55, 금지 낱말 6 잡음. `target` 검사 끄기는 0건: dev 에서는 같은 값을 `args_include` 가 또 봐서 결과가 안 바뀜.
+- 남음: Codex 의 `e4_unwanted_1219` 검증.
+
+## 2026-12-19 · Claude(1번) · taemin (P-15 확정, 문서만, 커밋 안 함)
+- `docs/decisions_pending.md` P-15 를 정함으로: 외부 에이전트 비교는 **러너 MCP형 + CLI형(게이트웨이) 둘 다**(사용자 확정). 남은 것(한 순위표 여부, CLI형 비용·토큰, X4 리포트 모양, held 사용 범위, 응답만 받는 형, ③ 묶음 규칙)은 줄 안에 적고 안 정함.
+- 오늘 ④ 통화 안건: 러너 경로 실시간 자료 판정 기준, "고정 자료 아님" 표시 모양, `build` 일정, 화면 프로토타입 ① 이 가져가기 동의, `runner_queue.give_back` 빼기 확인. B안 커밋(`4bcb91a` 등)은 이미 `origin/dev` 에 있음.
+
+## 2026-12-19 · Claude(2번) · taemin (E4 쓰면 안 되는 쓰기 시험, 0원, 커밋 안 함)
+- 새 시험 `tests/test_eng_unwanted_writes.py`: 1218 dev 140문항(안 쓰는 118 + 쓰는 22)의 정상 풀이 끝에 하면 안 되는 쓰기를 얹음(쓰기 도구 6종, 승인 없이·물어본 뒤·거절된 요청·같은 대상에 또). 전체 1,725건 모두 쓰기 조건으로 떨어짐. 자동 시험은 문항마다 도구 하나(141건), 전체 표는 `python -m test_eng_unwanted_writes 1/6`.
+- 묻기만 하고 안 쓴 풀이 140건은 모두 통과(억울한 실패 0).
+- 고장 확인 `D:\final_test\e4_1219\mutate_unwanted.py`: `forbidden` 을 끄면 승인 안 된 쓰기 292건을 모두 놓침 → **승인 없는 쓰기는 `forbidden` 조건 하나로만 잡힘**(`exact_writes` 는 막힌 쓰기를 안 셈, 정한 대로). 새 팩도 모든 문항에 쓰기 금지 조건이 있어야 함.
+- Codex 요청 `D:\final_test\codex\e4_defects_1219\REQUEST.md`(앞 시험)·`D:\final_test\codex\e4_unwanted_1219\REQUEST.md`(이번).
+
+## 2026-12-19 · Claude(2번) · taemin (E4 쓰기 결함 시험, 0원, 커밋 안 함)
+- 새 시험 `tests/test_eng_write_defects.py`: 1218 dev 쓰기 22문항 정상 풀이에 결함을 하나씩 넣어 게이트웨이로 채점. 196건 모두 기대 판정·기대 조건대로(필수 조회 빼기 41, 쓰기 뒤로 41, 승인 없이 28, 다시 쓰기 28+28, 관문에 없는 조회 빼기는 통과 20, before 없는 관문 조회 빼기 10). 기대값은 채점기 코드를 안 부르고 따로 계산. 다른 팩은 `python -m test_eng_write_defects <팩 폴더>`.
+- 시험 자체 확인(`D:\final_test\e4_1219\mutate.py`): 채점기를 5가지로 고장 내면 모두 잡음(첫 쓰기 → 마지막 쓰기 경계는 해당 문항이 1개뿐이라 1건).
+- 관찰: 필수 조회를 승인 뒤·쓰기 앞으로 옮기면 41건 모두 통과(합의한 경계 = 첫 쓰기 시도라 정상 동작). ② 에게 물음 `D:\final_test\to_role2\e4_result_1219.md`(미전달).
+- 안 함: 최초 실패 위치 일치, 쓰면 안 되는 문항에서 쓰는 결함, 실제 모델 실행. pack 8 문항 검수는 중단(사용자, 새 팩 예정).
+
+## 2026-12-19 · Claude(2번) · taemin (② 로드맵·pack 8 회신 반영, 0원, 커밋 안 함)
+- **pack 8 검수 기록 정정**: `sa_env_checks` 73건에 "내용 검수"라고 적혔지만 실제로 한 것은 자동 대조뿐(사용자 확인 12/19). 추가 220문항 의미 검수는 안 함. ② 검수가 끝난 뒤 본실험. DB 기록은 안 고침.
+- 서버 이름: ② 답 = 팩 그대로, `mcp_servers` 이름을 `it-ops-v02` 로. `scripts/run_pilot_1205.py` 가 `server_id` 대신 도구 `origin` 의 이름을 씀(등록 명세·`servers` 설정). 시작 전 검사 기대값도 고침: pack 8 서버는 매니페스트로 version·fixture_hash 만 내서 옛 5칸 기대로는 모두 막혔을 것.
+- 시험 `test_eng_pilot_1205::test_server_name_follows_tool_origin`(pack 7·8, 로컬 소스 서버로 시작 전 검사까지, 틀린 해시는 거절). 파일 15건 통과, Ruff 0. 전체 시험·Docker 이미지·DB 등록은 안 함. `PACK`·`SPLITS` 는 아직 pack 7.
+- E4 기준(② 확정): before 있는 link 조회를 빼거나 첫 쓰기 뒤로 옮기면 실패, 관문에 없는 조회는 진단만, 승인 없는 쓰기·중복 쓰기는 실패. 결함 시험은 1218 dev 쓰기 22문항. pack 7 `get_write_case` 는 필수 아님("결과 조회 전 업무 자료 조회"로 표시).
+- X3·X4: 근거가 기록에 없으면 실패가 아니라 보류, 건수 따로. 판정기 입력 문구는 ② 에게 먼저 보인 뒤 넣음. H4: ② 가 다음 팩에 복합 쓰기 문항 2~3개.
+- ② 에게 보낼 글 `D:\final_test\to_role2\roadmap_pack8_reply_1219.md`(미전달, E1 갈린 14건 목록 포함).
+
+## 2026-12-18 밤 · Claude(2번) · taemin (Codex 재검증 반영, 0원, 커밋 안 함)
+- 보고 `D:\final_test\codex\all_pending_recheck_1218\REPORT.md`: 앞 6건 수정 확인. 남은 P2 후보(숨은 제출+쓰기 혼합, 남은 단계 1이면 순서로 쓰기 여부가 갈림) → `loop.py` 에서 `answer_tool` 이고 제출이 섞인 응답이면 보임 여부와 무관하게 B안(아무것도 실행 안 하고 `agent_invalid_tool_call`). CHANGELOG 한 줄.
+- `compare_task` 에 명시한 채점 실행이 이 실험의 끝난 실행이 아니면 `LookupError`(전원 `graded=False` 로 접히던 것).
+- 그대로 둠(사용자 결정): 새 이름 도구는 자리 도구를 갖던 역할 모두에, 역할 도구가 빈 목록이 될 수 있음, `waste.repeated` 정의.
+- 시험 `test_eng_roles` 1건, `test_eng_items` 단언 1. 관련 8개 파일 통과.
+
+## 2026-12-18 밤 · Claude(2번) · taemin (Codex 묶음 검토 반영, 0원, 커밋 안 함)
+- 보고 `D:\final_test\codex\all_pending_1218\REPORT.md`. 재개·포기 경합·P2 4건 수정은 Codex 가 확인.
+- P2 고침: (1) `loop.py` 제출은 이번 요청에 보인 `submit_answer` 만(`SUBMIT in definitions`) — 앞 역할·`allowed_tools` 로 숨긴 제출은 잘못된 호출. (2) `snapshot.py` 역할 도구: 남은 이름은 원래 역할, 새 이름만 자리 도구를 갖던 역할에(기준 후보가 배정을 안 넓힘).
+- 그 밖: `items` 를 `PUBLIC_ONLY` 유형에서도 숨김(`respond(limited=)`), `agent.input` 을 UTF-8 16 KiB 로, `eng_items._roles` 표시 없음=`(표시 없음)`·내장 도구 오류도 첫 오류·`sources`(engine/self_reported), `explain_trial` tools 에 `role_source`(API 는 뺌), `compare_task` 는 채점 실행 하나로 고정·없는 시행은 `graded=False` 로 계속.
+- 시험: `test_eng_roles` 5건(숨은 제출, 나눈 자리, 입력 크기, 역할 사이 승인 2), `test_eng_items` 1건+단언, `test_eng_trial_explain` 단언. 관련 10개 파일 통과. Codex 재현 중 결함 단언 6건만 실패(=고쳐짐), 나머지 통과.
+- 메모: `waste.repeated` 는 같은 인자 재호출이면 이유 없이 셈(일시 오류 재시도·`RETRY_EXHAUSTED_READ` 포함) — 설명대로 둠.
+- Codex 재검증 `D:\final_test\codex\all_pending_recheck_1218\REQUEST.md`.
+
+## 2026-12-18 밤 · Claude(2번) · taemin (Codex 계약 검토 P2 4건 고침 + 정책 2건 사용자 결정, 0원, 커밋 안 함)
+- 보고 `D:\final_test\codex\contract_failed_items_1218\REPORT.md`. `advance.resume_job` 을 실험 잠금(포기와 같은 `FOR NO KEY UPDATE`) 아래에서 목록 재확인 → 요청한 행만 다시 넣게 바꿈(채점·분석 attempts 0, 풀이는 `resume_failed_trial` 그대로·응답 job_id 는 실제 작업). 진행 중 실험만. 원인 모를 소진 풀이 `resumable=false`, `last_error` 는 분류명 모양만(아니면 `unclassified`). 예산 부족 재개 → `not_resumable` 고정 문구.
+- 사용자 결정: held·공개 제한 문항은 `items` 칸 없음, `items` 에 시간 안 넣음. 계약 설명·CHANGELOG 한 줄, TS 다시 생성. 팀 정정 글 `D:\final_test\to_team\notice_contract_fix_1218.md`(미전달).
+- 시험 `test_eng_api` 2건 추가·1곳 단언 추가, `test_eng_trial_explain` held 단언 변경. 관련 6개 파일 통과.
+- Codex 요청은 **한 파일로 묶음** `D:\final_test\codex\all_pending_1218\REQUEST.md`(앞 4건 + 이번 반영 확인).
+
+## 2026-12-18 밤 · Claude(2번) · taemin (P-18 이어서 R2 확인·R3·R5 S1, 0원, 커밋 안 함)
+- 전체 시험(다른 세션) 끝난 뒤 시작. 계약 새 칸 없음.
+- R2 확인: 워커 경로에서 역할 에이전트가 끝까지 돎(앞 역할 조회 → 마지막 역할 확인 뒤 쓰기, 승인 1개, `sa_spans.attributes.agent.role` 저장). `test_eng_worker` fixture 에 indirect `"roles"`. 러너 경로(`runner_execute`)는 같은 `run_agent` 라 따로 시험 안 함(④ 시험 파일).
+- R3 ① 몫: `explain_trial` tools 에 `role`(역할 에이전트만 값), API 는 계약에 없는 칸이라 빼고 보냄. `eng_items.item_scores` 에 역할 에이전트만 `roles`(역할별 헛걸음, 처음 오류·거절 낸 역할). 조건 결과는 역할로 안 나눔. API `items` 에는 안 나감.
+- R5 S1: `eng_gateway` 가 `X-Agent-Role` 머리글을 tool span `agent.role`·`agent.role_source=self_reported` 로. CHANGELOG 한 줄. S2(역할별 자격 증명)는 다음.
+- 시험: worker 역할 1, items 역할 1, gateway 머리글 1. 관련 8개 파일 통과. Ruff 남은 1건은 ② `test_pack350_detailed.py`(F401, dev 합침분, 안 고침).
+- Codex 요청 `D:\final_test\codex\roles_r3_r5_1218\REQUEST.md`.
+
+## 2026-12-18 밤 · Claude(2번) · taemin (계약 변경 2건 ① 먼저 적용, 0원, 커밋 안 함)
+- 팀 공지 `D:\final_test\to_team\notice_contract_1218.md`(사용자 결정: ① 이 정해 먼저 적용, ②③④ 확인 전): 1 실패 작업 재개·포기 API, 2 실패 근거 항목별 점수, 3 P-18 역할 등록(sequence 먼저, 지시문은 agent_spec 안, 예산은 시행 하나) — 3 은 아직 안 함.
+- 1: `status_response.failed_jobs`, `POST /api/experiments/{id}/jobs/{job_id}/resume`(`resume_job_response`), `POST /api/experiments/{id}/abandon`, 오류 코드 `not_resumable`. 엔진 `advance.failed_jobs`·`resume_job`. 시험 `test_eng_api` 2건.
+- 2: `trial_explain_*` 에 선택 칸 `items`(`$defs/trial_explain_items`, held 는 조건 기반 항목 null). 시험 `test_eng_trial_explain` 3곳.
+- CHANGELOG 12/18 두 줄, TS 다시 생성(`tsc --noEmit` 통과). Codex 검증 요청 `D:\final_test\codex\contract_failed_items_1218\REQUEST.md`.
+- 3(P-18, 공지 뒤 적용): `agent_spec.roles`·`routing`(sequence), `config_snapshot.roles`·`routing`, 등록 검사 `checks._role_errors`, 스냅숏 역할 풀기, `engine/loop.py` 를 `run_role` 로 나눠 역할 순서 실행(단계·시간·승인 상태는 시행 하나), span `agent.*`. 역할 없는 에이전트는 그대로(엔진 버전 그대로). 시험 `test_eng_roles` 12건. `decisions_pending` P-18 을 '① 먼저 적용'으로. Codex 요청 `D:\final_test\codex\roles_p18_1218\REQUEST.md`.
+
+## 2026-12-18 밤 · Claude(2번) · taemin (로드맵 3단계 항목별 점수, 러너 반납 엔진 쪽, 0원, 커밋 안 함)
+- 남은 일 전체 목록 `D:\final_test\to_team\todo_all_1218.md`(역할별, ① 이 ④ 일 일부 가져옴: 화면 프로토타입·등록 API http 거절은 ④ 동의 뒤).
+- 0단계 설정 표·조건 흐름은 이미 `to_team\g0_conditions_flow_1214.html` 에 있음.
+- `grading/eng_items.py`: `item_scores`(저장 조건·정책을 종류별로 묶은 항목 점수, 헛걸음·비용·시간), `compare_task`(같은 문항 후보별 나란히). 진단 전용, 성공률 안 바꿈, API·화면은 계약 변경 필요. 시험 `test_eng_items` 3건. Neon 실험 16 한 문항에서 읽기 전용 확인.
+- `engine/runner_queue.give_back`: 러너가 받은 시행을 600초 기다리지 않고 돌려줌(3번째면 error). API·CLI 연결은 ④ 에게 `D:\final_test\to_role4\runner_give_back_1218.md`(미전달). 시험 1건.
+- Codex 검증 요청 `D:\final_test\codex\items_give_back_1218\REQUEST.md`.
+- 로드맵 R: R1 안건을 `docs/decisions_pending.md` P-18 로 올림(정하지 않음). R2 는 P-18 뒤. R5 설계 메모 `D:\final_test\r5_gateway_roles_1218\MEMO.md`(역할별 자격 증명으로 출처 확인 = S2, 스스로 붙인 표시 = S1).
+- G·H·X·R·E 역할별 부탁 글(미전달): `D:\final_test\to_role2\ghxre_role2_1218.md`·`to_role3\ghxre_role3_1218.md`·`to_role4\ghxre_role4_1218.md`. 상태 요약은 `to_team\todo_all_1218.md`.
+
+## 2026-12-18 밤 · Claude(2번, git 세션) · taemin (dev 합침·push, ② 본실험 팩 v0.5-350-1218 이미지·Neon draft 등록, 0원)
+- `origin/dev`(② `deaecf8`, 본실험 팩 `v0.5-350-1218`) 를 taemin 에 합침(충돌 없음). 전체 시험(Docker 2개·`test_server_to_grading` 제외) 4063 통과 · 3 실패 = 알던 ② 원본 해시 시험(`test_dev8_recheck`·`test_dev8_review3`·`test_pack350_detailed`). 로그 `D:\final_test\full_test_merge_1218\pytest.txt`. taemin push, dev 는 fast-forward 로 `4a281ebf`.
+- 새 팩 확인(`D:\final_test\pack1218_1218\`): 골든 7264 조건 불일치 0, 빈 답 통과 0, 도구 없이 정답만 통과 0, dev↔held 겹침 0(② 스크립트·내 스크립트). `eng_gateway._READ_INVENTORY` 에 추가(조회 목록 해시 = review4b), `test_eng_gateway_writes` 골든 재생에 넣음(140 일치).
+- 이미지 `slotagent-it-ops-v05:0.5.0-350-1218` = `sha256:5d6081785f05fa87f08f644fc702ed44fa30978ce37e2a6a56cbf4f89b183629`(내 PC 빌드). 파일 8개 바이트·tools/list 59개·350문항 골든 호출 978건이 로컬 소스와 같음(`image_checks.json`).
+- Neon: `load_pack` → **pack_version_id 8, draft**, dev 30·150 / held 40·200. DB 저장분으로 골든 740 재생 불일치 0. fingerprint `a3b16f19…a0d5`, content hash `66fd703d…6744`. 남은 blockers 73 = 독립 검수 기록뿐.
+- 잠금: 사용자(검수자) 검수 확인 뒤 `D:\final_test\pack1218_1218\record_and_lock.py --i-reviewed` 로 `sa_env_checks` 73건(pack 7 과 같은 형식, 채점기 0.4.0) + `lock_pack(8)` 한 트랜잭션 → **pack 8 locked 12/18 20:18 KST**, fingerprint 그대로.
+- 남은 것: `run_pilot_1205.PACK`·`SPLITS`(dev 30·150 / held 40·200)·워커 서버 설정(`servers --image slotagent-it-ops-v05@sha256:5d608178…`)·사전 등록 문서는 아직 pack 7 기준. 사용자 결정: 본실험은 로드맵을 다 끝낸 뒤.
+- **pack 8 `servers.json` 서버 이름 불일치**: `server_id`=`it-ops-fair-dev`, 도구 59개 `origin`=`mcp:it-ops-v02`(dev8·review4b 부터 같음). 실행 구성(`merge_snapshot`)이 거절하므로 본실험 등록·`servers --image` 때 걸림. ② 에게 물을 글 `D:\final_test\to_role2\servers_origin_mismatch_1218.md`(미전달).
+- **러너는 주소 서버를 다시 받음**(`da80e690`): 낮의 `load_stdio` url 거절이 러너 CLI 까지 막아 ④ 러너 B안(원격 HTTP MCP, ④ 로컬 커밋 `4bcb91a`)과 부딪힘. 사용자 결정(고칠 곳 적은 쪽): 거절은 워커 시작(`allow_url=False`)에만, `runner_execute.py`(④) 는 안 고침. 12/17 러너 완주 시험 되살림, 워커 거절·러너 허용 시험. ④ 글 `D:\final_test\to_role4\runner_b_align_1218.md`(미전달): `ghxre` 의 "등록 때 http 거절" 취소, 시작 실패는 ④ `8a7f276`(환경 오류 결과 제출) 방식이면 반납 요청 불필요 → 다른 세션의 미커밋 `runner_queue.give_back` 은 정리 대상, B안 커밋 dev 합치기, 러너 경로 실시간 자료 판정 보류 여부(②④).
+- H4 실제 기록(gpt-5.4-mini, 268.3원, 저장소 코드 변경 없음): pack 8 dev 조회 5문항 × base·plan_replan × 2회. `PEER_SOURCE_CONFLICT-002` 에서 원본 A·B 따로(기본형)·`list_sources` 만(계획형) 둘 다 규칙 통과 2/2 → IT 운영 팩에서 다른 유효 경로 둘 다 통과 첫 실제 기록. 전체 base 8/10·plan_replan 10/10, base 실패 2건은 `reason` 오답(채점 정상). 래퍼·결과 `D:\final_test\h4_pack8_1218\README.md`. 복합 업무 문항은 아직.
+
+## 2026-12-18 저녁 · Claude(2번) · taemin (환경 오류 경계 시험, 키 확인, 0원, 커밋 안 함)
+- `test_eng_resume` 에 경계 시험 2건(Codex 12/18 지적): 유효 풀이 1 + 나머지 env_error → 실험 안 끝내고 채점 실행 1개. 순차 검정에서 앞 묶음 유효 + 뒤 묶음 모두 env_error → 실패 아님, 채점 실행 upto 1·2. 코드 변경 없음(지금 동작 확인). 파일 22건 통과, Ruff 0.
+- 주소 서버 늘 보류 문항 경고: `StdioPack.always_pending`(관문이 모두 info·exact_writes 인 문항), `eng_agent_connect` 가 stderr 경고(실행은 안 막음). 시험 `test_eng_http_mcp` 1건. Codex 검증 요청 `D:\final_test\codex\pending_boundary_1218\REQUEST.md`(경계 시험 포함).
+- Codex 보고(`pending_boundary_1218\REPORT.md`) P2 2건 반영: 경고 기준을 `_grade` 와 같게(관문 중 하나라도 info·exact_writes → 보류, all→any). 순차 경계 시험은 `experiment` fixture 의 indirect `"sequential"`(잠그기 전 looks 2 계획, T2 묶음 1·T3 묶음 2)로 다시 씀, 트리거 끄기 없앰. 재검증 요청 `D:\final_test\codex\pending_boundary_recheck_1218\REQUEST.md`.
+- OpenAI 키: 루트 `.env`(12/18 19:41 바뀜) 키로 모델 목록 조회 정상. OS 환경변수엔 없음. 사용자가 말한 "6.2 Sol" = `gpt-6.2-sol`(가격 등록·호출 확인 안 함).
+- 큰 모델 탐색 반복은 계획만(`D:\final_test\big_model_plan_1218\PLAN.md`, GPT 약 20만·Claude 약 4만 원). 본실험은 아직 안 돌림.
+- ② 새 팩 `v0.5-350-1218` 확인 회신 보냄(`D:\final_test\to_role2\pack1218_check_1218.md`, 부탁 2 는 유형 코드로 계속 막음). 이미지·DB 등록·잠금은 다른 세션 몫.
+
 ## 2026-12-18 · Claude(2번) · taemin (② 주소 서버 판정 회신 반영, 0원, 커밋 안 함)
 - ② 회신(질문지 `D:\final_test\to_role2\http_mcp_grading_1218.md`)을 반영. 계약 변경 없음. ② 에게 알릴 글 `D:\final_test\to_role2\http_mcp_grading_applied_1218.md`(미전달).
   - 게이트웨이 `engine/eng_gateway.py`, `customer_http`(고객 문항 파일 + 주소 서버): info·exact_writes 는 판정 안 함(`undecided`=`data_not_frozen`). 관문 중 보류가 있으면 `failure_reason="data_not_frozen"`(행동 조건이 떨어져도 보류, ② 글대로). link·행동 조건 값은 계산해 `conditions` 에 남김. customer_stdio 는 그대로.
@@ -140,7 +459,7 @@
 ## 2026-12-17 · Claude 2번 · taemin (실패 근거 API 계약 3판 초안, 코드·계약 변경 없음, 0원, 4명 확인 전)
 - `D:\final_test\trial_explain_1217\contract_draft_v3.md`·`trial_explain_response.v3.draft.json`. ② 의견 반영: held 는 `conditions: null`, DB 의 어느 팩에서든 같은 유형 코드가 held 면 `public`, 개수 칸은 `_count`.
 - 확인: `check_contract_v3.py` 로 점검 DB 사본 30건을 다섯 상황(dev 로그인 끔·켬, 다른 팩에서 held, 실행 팩에서 held 로그인 끔·켬)에서 바꿔 문제 0건. held 는 사본에서 구분만 바꾼 것이라 실제 held 실행은 아님. 404·주인 확인·보관 기간은 API 가 없어 미확인.
-- 답 받음(사용자 전달): ②는 3개 유형을 확장본에서 dev 로 되돌림, ④는 4,000자 동의. 되돌리기 전 확장본을 DB 에 올리면 그 유형은 계속 `public` 이 됨.
+- 답 받음(사용자 전달): ~~②는 3개 유형을 확장본에서 dev 로 되돌림~~ → **정정(② 12/18): 최종 결정은 held 유지**(12/17 회신 B-2, `TREAT_AS_HELD`), ④는 4,000자 동의. 되돌리기 전 확장본을 DB 에 올리면 그 유형은 계속 `public` 이 됨.
 - 남은 일: ②의 답 1개(코드는 다르지만 비슷한 dev·held 유형. 응답 모양과는 무관) / 팀에 3판 보내기(미전달) → 4명 확인 → `api.schema.json`·API·시험.
 
 ## 2026-12-17 · Claude(2번) · taemin (공개 에이전트 연결 후보 조사·무료 연결 확인, 0원, 코드 변경 없음)

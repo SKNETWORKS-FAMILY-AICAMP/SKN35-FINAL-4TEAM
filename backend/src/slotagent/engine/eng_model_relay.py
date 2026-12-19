@@ -1,7 +1,8 @@
 """① 외부 에이전트와 모델 사이의 로컬 중계. 에이전트를 고치지 않고 모델 호출·토큰·비용·역할 사이 입력을 기록합니다.
 
 에이전트는 모델 주소만 SLOTAGENT_MODEL_URL 로 바꾸고, 키 자리에는 시행 토큰을 씁니다. 실제 키는 이 중계만 압니다.
-요청·응답은 고치지 않고 그대로 전달합니다. OpenAI Chat Completions·Responses, Anthropic Messages, Gemini generateContent 모양을 받습니다.
+요청·응답은 고치지 않고 그대로 전달합니다. 업체 쪽에서 실행되는 도구(웹 검색 등)와 주소로 붙인 자료는 컨테이너의 인터넷 차단을
+지나쳐 공개된 정답에 닿을 수 있어 거절합니다. OpenAI Chat Completions·Responses, Anthropic Messages, Gemini generateContent 모양을 받습니다.
 """
 
 from __future__ import annotations
@@ -25,6 +26,10 @@ _PATHS = {PREFIX + path: path for path in ("/chat/completions", "/responses", "/
 _GEMINI = re.compile(r"/model/v1beta(/models/([\w.\-]+):(?:streamGenerateContent|generateContent))")
 MODEL_KEY_HEADERS = ("x-api-key", "x-goog-api-key")   # Anthropic·Gemini 클라이언트가 키를 보내는 곳
 _TEXT_BYTES = 16 * 1024
+# 에이전트 쪽에서 실행되는 도구 종류만 통과. 모르는 종류는 업체가 실행하는 것으로 보고 거절합니다.
+_LOCAL_TOOL = re.compile(r"function|custom|local_shell|apply_patch|(bash|text_editor|memory|computer)_\d+")
+_PROVIDER_FIELDS = ("mcp_servers", "plugins")   # tools 밖에서 업체 검색·MCP 를 켜는 칸
+_STORED_FIELDS = ("prompt", "cachedContent", "cached_content")   # 업체에 저장해 둔 요청. 안에 든 도구·자료를 볼 수 없음
 
 
 def _clip(value) -> dict:
@@ -52,6 +57,47 @@ def _offered(tools) -> list[str]:
         for item in tool.get("functionDeclarations") or [tool.get("function") or tool]:
             names.append(item.get("name") or item.get("type") or "?")   # 업체 내장 도구는 이름 없이 종류만 옴
     return names
+
+
+def _provider_tool(body: dict) -> bool:
+    if body.get("web_search_options") is not None or any(body.get(field) for field in _PROVIDER_FIELDS):   # 검색은 {} 로도 켜짐
+        return True
+    tools = body.get("tools") or []
+    if not isinstance(tools, list):
+        return True
+    for tool in tools:
+        if not isinstance(tool, dict):
+            return True
+        if "functionDeclarations" in tool or "function_declarations" in tool:   # Gemini: 한 항목에 검색이 같이 올 수 있음
+            if len(tool) > 1:
+                return True
+        elif not _LOCAL_TOOL.fullmatch(str(tool.get("type") or ("function" if "name" in tool or "function" in tool else ""))):
+            return True
+    # Responses 는 입력 항목 안에도 도구 목록을 담을 수 있음
+    return any(isinstance(item, dict) and _provider_tool(item)
+               for key in ("messages", "input", "contents") if isinstance(body.get(key), list) for item in body[key])
+
+
+def _unique_keys(pairs: list) -> dict:
+    """원문을 그대로 보내므로, 업체가 우리와 다른 값을 읽을 수 있는 겹친 칸은 거절합니다."""
+    if len(dict(pairs)) != len(pairs):
+        raise ValueError("duplicate_key")
+    return dict(pairs)
+
+
+def _remote_content(value) -> bool:
+    """업체가 대신 내려받는 주소 첨부. 도구 인자는 보지 않고 내용 블록만 따라갑니다."""
+    if isinstance(value, list):
+        return any(_remote_content(item) for item in value)
+    if not isinstance(value, dict):
+        return False
+    image = value.get("image_url")
+    image = image.get("url") if isinstance(image, dict) else image
+    source = value.get("source")
+    return bool(value.get("file_url") or value.get("fileData") or value.get("file_data") and "type" not in value
+                or isinstance(image, str) and not image.lower().startswith("data:")
+                or isinstance(source, dict) and source.get("type") == "url"
+                or any(_remote_content(value.get(key)) for key in ("content", "parts", "output", "source", "functionResponse", "function_response")))
 
 
 def _payload(raw: bytes, streamed: bool) -> dict:
@@ -147,6 +193,11 @@ class ModelRelay:
             return "attempt_closed"
         if not isinstance(body, dict) or model != self.model:
             return "model_not_allowed"
+        if _provider_tool(body) or any(body.get(field) for field in _STORED_FIELDS):
+            return "provider_tool_not_allowed"
+        if any(_remote_content(body.get(key)) for key in (
+                "messages", "input", "contents", "system", "systemInstruction", "system_instruction")):
+            return "remote_content_not_allowed"
         return "max_model_calls" if len(trial.model_calls) >= self.max_calls else None
 
     def _headers(self, request) -> dict:
@@ -158,12 +209,12 @@ class ModelRelay:
         return {**headers, "x-api-key": self._api_key,
                 **{k: request.headers[k] for k in ("anthropic-version", "anthropic-beta") if k in request.headers}}
 
-    async def __call__(self, request, send, trial):
+    async def __call__(self, request, send, trial, role: str | None = None):
         gemini = _GEMINI.fullmatch(request.url.path)
         path = gemini[1] if gemini else _PATHS.get(request.url.path)
         raw = await request.body()
         try:
-            body = json.loads(raw)
+            body = json.loads(raw, object_pairs_hook=_unique_keys)
         except ValueError:
             body = None
         refusal = "path_not_supported" if path is None or request.method != "POST" else self._refusal(
@@ -176,7 +227,7 @@ class ModelRelay:
             return
         record = {"call": len(trial.model_calls) + 1, "started_at": datetime.now(UTC).isoformat(),
                   "at_sec": trial.timeout_sec - trial.remaining_sec(), "status": None,
-                  **_request(body)}
+                  **({"role": role} if role else {}), **_request(body)}
         trial.model_calls.append(record)
         begun, chunks, streamed, finished, sent = time.monotonic(), [], False, False, False
         try:
@@ -233,9 +284,11 @@ def _same_tool(seen: str, ours: str) -> bool:
     return seen == ours or seen.endswith(("_" + ours, "." + ours))
 
 
-def outside_tools(calls: list[dict], ours) -> dict:
-    """게이트웨이를 거치지 않는 에이전트 자체 도구. 무엇을 했는지 모르므로 이름이라도 드러냅니다."""
+def outside_tools(calls: list[dict], ours, handoff=()) -> dict:
+    """게이트웨이를 거치지 않는 에이전트 자체 도구. 무엇을 했는지 모르므로 이름이라도 드러냅니다.
+
+    handoff: 사람이 확인한 넘기기 도구. 이름이 정확히 같을 때만 뺍니다(② 12/19)."""
     def outside(names):
-        return sorted({name for name in names if not any(_same_tool(name, own) for own in ours)})
+        return sorted({name for name in names if name not in handoff and not any(_same_tool(name, own) for own in ours)})
     return {"offered": outside(n for c in calls for n in c["offered_tools"]),
             "called": outside(t["name"] for c in calls for t in c.get("tool_calls", []))}

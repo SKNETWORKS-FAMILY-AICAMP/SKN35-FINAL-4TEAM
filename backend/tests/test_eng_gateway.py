@@ -37,9 +37,9 @@ def plan(code):
 
 
 @asynccontextmanager
-async def client(gateway, trial, transport=None):
+async def client(gateway, trial, transport=None, extra=None):
     async with httpx2.AsyncClient(transport=transport, trust_env=False,
-                                  headers={"Authorization": f"Bearer {trial.credential}"}) as http:
+                                  headers={"Authorization": f"Bearer {trial.credential}", **(extra or {})}) as http:
         async with streamable_http_client(gateway.url, http_client=http, terminate_on_close=False) as streams:
             async with ClientSession(*streams, read_timeout_seconds=5) as session:
                 await session.initialize()
@@ -270,7 +270,30 @@ assert not send("tools/call", {"name":"submit_answer","arguments":{"answer":{}}}
     asyncio.run(case())
 
 
-def test_push_captures_bounded_failure_output_and_redacts_credentials(pack, monkeypatch):
+def test_push_passes_only_needed_host_environment(pack, monkeypatch):
+    for name in ("DATABASE_URL", "OPENAI_API_KEY", "UNKNOWN_HOST_VALUE", "DOCKER_HOST"):
+        monkeypatch.setenv(name, "host-only")
+    code = "import os,sys; sys.exit(3 if 'host-only' in os.environ.values() else 0 if os.environ['GIVEN']=='x' else 4)"
+
+    async def case():
+        async with connect.local_gateway(pack) as gateway:
+            return await connect.run_push(gateway, KEY, [sys.executable, "-c", code], 20, agent_env={"GIVEN": "x"})
+
+    assert asyncio.run(case())["cli_diagnostics"]["exit_code"] == 0
+
+
+def test_relay_key_is_redacted_whatever_its_variable_is_called(pack, monkeypatch):
+    monkeypatch.setenv("MY_UPSTREAM", "relay-key-value-123")
+
+    async def case():
+        async with connect.local_gateway(pack) as gateway:
+            return await connect.run_push(gateway, KEY, [sys.executable, "-c", "print('relay-key-value-123 end')"], 20,
+                                          capture_cli_output=True, hide_env="MY_UPSTREAM")
+
+    assert asyncio.run(case())["cli_diagnostics"]["stdout_tail"].rstrip() == "[REDACTED] end"
+
+
+def test_push_captures_bounded_failure_output_and_redacts_credentials(pack):
     async def case():
         failing_cli = """
 import os, sys
@@ -280,8 +303,8 @@ sys.exit(42)
 """
         async with connect.local_gateway(pack) as gateway:
             command = [sys.executable, "-c", failing_cli]
-            row = await connect.run_push(gateway, KEY, command, 20, capture_cli_output=True)
-            quiet_row = await connect.run_push(gateway, KEY, command, 20)
+            row = await connect.run_push(gateway, KEY, command, 20, capture_cli_output=True, agent_env=given)
+            quiet_row = await connect.run_push(gateway, KEY, command, 20, agent_env=given)
         assert row["termination_reason"] == "agent_nonzero_exit"
         diagnostics = row["cli_diagnostics"]
         assert diagnostics["exit_code"] == 42
@@ -291,7 +314,7 @@ sys.exit(42)
         assert diagnostics["stderr_tail"].rstrip() == "[REDACTED] [REDACTED] stderr-end"
         assert quiet_row["cli_diagnostics"] == {"exit_code": 42}
 
-    monkeypatch.setenv("SLOTAGENT_TEST_API_KEY", "test-private-key-do-not-record")
+    given = {"SLOTAGENT_TEST_API_KEY": "test-private-key-do-not-record"}
     asyncio.run(case())
 
 
@@ -306,7 +329,8 @@ sys.exit(42)
 """
         async with connect.local_gateway(pack) as gateway:
             command = [sys.executable, "-c", failing_cli]
-            row = await connect.run_push(gateway, KEY, command, 20, capture_cli_output=True)
+            row = await connect.run_push(gateway, KEY, command, 20, capture_cli_output=True,
+                                         agent_env={"SLOTAGENT_TEST_API_KEY": "S" * 64})
         assert row["termination_reason"] == "agent_nonzero_exit"
         tail = row["cli_diagnostics"]["stdout_tail"]
         assert "SSSS" not in tail
@@ -317,7 +341,6 @@ sys.exit(42)
     for name in tuple(os.environ):
         if connect._SECRET_ENV_NAME.search(name.upper()):
             monkeypatch.delenv(name)
-    monkeypatch.setenv("SLOTAGENT_TEST_API_KEY", "S" * 64)
     asyncio.run(case())
 
 
@@ -344,3 +367,19 @@ def test_cli_requires_explicit_local_dev_mode(capsys):
     with pytest.raises(SystemExit) as exc:
         connect.main(["--candidate", "local", "--task", CODE, "--out", "unused.jsonl", "--", sys.executable])
     assert exc.value.code == 2 and "--local-dev" in capsys.readouterr().err
+
+
+def test_self_reported_role_header_is_recorded_as_such(pack):
+    """R5 S1: X-Agent-Role 은 근거가 아니라 진단용. 모양이 틀리면 버리고, 없으면 attributes 를 안 붙임."""
+    async def case():
+        gateway = Gateway(pack, 8080)
+        async with gateway.open(KEY, timeout_sec=20) as trial:
+            trial.start()
+            name, args = plan(CODE)["calls"][0]
+            for role in ("investigator", "Bad Role!", None):
+                extra = {"X-Agent-Role": role} if role else {}
+                async with client(gateway, trial, httpx2.ASGITransport(app=gateway), extra) as session:
+                    assert not (await session.call_tool(name, args)).is_error
+        return [s.get("attributes") for s in trial.recorder.spans]
+
+    assert asyncio.run(case()) == [{"agent.role": "investigator", "agent.role_source": "self_reported"}, None, None]

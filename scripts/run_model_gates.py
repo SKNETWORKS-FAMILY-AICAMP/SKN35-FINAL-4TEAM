@@ -63,7 +63,7 @@ def parse_model(text: str) -> dict:
     provider, _, name = text.partition(":")
     if provider not in PROVIDERS or not name:
         raise SystemExit(f"--model 은 provider:모델이름 (provider = {', '.join(PROVIDERS)}): {text}")
-    return {"model_provider": provider, "model": name, "temperature": 0}
+    return {"model_provider": provider, "model": name, "temperature": 1 if name in pilot.MODEL_RUNTIME else 0}
 
 
 SP = "SP"   # S′ 라벨 (계약 라벨 규칙에 ′ 가 없음)

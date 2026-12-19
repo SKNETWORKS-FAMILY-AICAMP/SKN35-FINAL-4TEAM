@@ -24,7 +24,7 @@ from mcp import types
 
 from slotagent.common import checks, contracts
 from slotagent.common.llm import storage_text
-from slotagent.engine.eng_gateway import _grade, write_proxy
+from slotagent.engine.eng_gateway import HELD_KINDS, _grade, write_proxy
 from slotagent.engine.eng_stdio import LocalStdioConfig
 from slotagent.engine.loop import ToolEnvironmentError
 from slotagent.engine.write_proxy import SUBMIT, ToolExecutionError
@@ -79,6 +79,10 @@ class StdioPack:
         self._config = LocalStdioConfig(data["servers"], timeout_sec=timeout_sec, startup_timeout_sec=startup_timeout_sec)
         # 주소로 접속한 서버는 풀이마다 새로 시작하지 않아 자료가 그대로라는 보장이 없습니다. 결과에 남깁니다.
         self.environment = "customer_http" if self._config.headers else "customer_stdio"
+        # 주소 서버에서는 info·exact_writes 를 판정 보류해서, 이 관문이 있으면 맞게 풀어도 성공이 안 나옵니다(_grade).
+        self.always_pending = sorted(
+            code for code, task in self.tasks.items() if self.environment == "customer_http"
+            and any(c["kind"] in HELD_KINDS for c in task["conditions"] if checks.condition_gate(c["kind"], c["spec"])))
         self._validators = {tool["name"]: Draft202012Validator(tool["parameters"]) for tool in self.tools}
 
     def task(self, code: str) -> dict:

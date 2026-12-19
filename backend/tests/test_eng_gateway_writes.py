@@ -30,7 +30,7 @@ def through_gateway(pack, code, calls):
                 for name, args in calls:
                     await mcp.call_tool(name, args)
             trial.close()
-            return trial.result(), names
+            return trial.result(sealed=True), names   # 우리 루프처럼 관문 밖이 없는 시행
 
     return asyncio.run(case())
 
@@ -46,6 +46,7 @@ def variants(code):
     if written:
         yield "두 번", [*calls, written[-1]], answer
         yield "빈 인자", [*calls, (written[-1][0], {})], answer
+        yield "인자 하나 빠짐", [*calls, (written[-1][0], dict(list(written[-1][1].items())[1:]))], answer
 
 
 PACK_ACCESS = {t["name"]: t["access"] for t in PACK.tools}

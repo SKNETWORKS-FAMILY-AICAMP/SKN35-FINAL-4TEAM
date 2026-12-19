@@ -45,7 +45,9 @@ from slotagent.common.llm import Price  # noqa: E402
 from slotagent.engine.loop import Dependencies, run_agent  # noqa: E402
 from slotagent.engine.write_proxy import CONFIRM, SUBMIT, ToolExecutionError  # noqa: E402
 from slotagent.grading.eng_context import from_snapshot  # noqa: E402
-from slotagent.grading.eng_rules import RulePolicyRequired, check, submitted_seq  # noqa: E402
+from slotagent.grading.eng_json_evidence import attempted  # noqa: E402
+from slotagent.grading.eng_rules import RulePolicyRequired, _calls, check, submitted_seq  # noqa: E402
+from slotagent.grading.eng_suspects import wrong_approval  # noqa: E402
 
 PACK = pilot.PACK
 FLOWS = ROOT / "scripts/eng_agent_flows"
@@ -55,6 +57,7 @@ MIN_ROLE_SECONDS = 10   # 이보다 적게 남으면 다음 역할을 부르지 
 DEV_PRICES = {
     # backend/db/seeds/0005_openai_price_gpt54mini.sql, 표준 단가(캐시 할인 미반영).
     ("openai", "gpt-5.4-mini"): Price(Decimal("1.007925"), Decimal("6.04755")),
+    ("openai", "gpt-6.2-sol"): Price(Decimal("2.6878"), Decimal("13.439")),   # 0012_openai_price_gpt62sol.sql
 }
 
 
@@ -213,14 +216,94 @@ def stuck_seq(spans: list[dict], submitted: bool) -> int | None:
     return next((s["seq"] for s in tools if s["seq"] > last_ok), None)
 
 
+def surplus_write(spec: dict, trace: dict, context: dict) -> list[int]:
+    """정한 횟수를 처음 넘긴 쓰기. 쓰기를 앞에서부터 하나씩 늘려 가며 봅니다."""
+    intents = sorted(trace["write_intents"], key=lambda w: w["span_seq"])
+    for n, intent in enumerate(intents, 1):
+        _, evidence = check("exact_writes", spec, {**trace, "write_intents": intents[:n]}, **context)
+        for (tried, applied), want in zip(evidence["found"][0]["counts"], spec["writes"], strict=True):
+            most = want["attempts"].get("max") if isinstance(want["attempts"], dict) else want["attempts"]
+            if applied > want["applied"] or (most is not None and tried > most):
+                return [intent["span_seq"]]
+    return []
+
+
+def link_boundary(spec: dict, trace: dict, context: dict) -> list[int]:
+    """근거 조회가 먼저여야 하는 호출(대개 쓰기). 채점과 같은 경계: v2 는 마지막 정상 호출, v3 는 오류도 센 첫 호출(실행 전 거절은 뺌)."""
+    tools = attempted([s for s in trace["spans"] if s["kind"] == "tool"])   # v2 는 어차피 오류 호출을 뺌
+    marks, _ = _calls(tools, spec["seen"]["before"], {w["span_seq"] for w in trace["write_intents"]},
+                      context["tool_access"], context["tool_access_complete"], context["confirmation"])
+    if spec["schema_version"] == 2:
+        return [max(s["seq"] for s in normal)] if (normal := [s for s in marks if "error" not in s]) else []
+    return [min(s["seq"] for s in marks)] if marks else []
+
+
+WITHOUT_BEFORE = "필요한 자료를 확인하기 전에 실행했습니다."
+WITHOUT_ANSWER = "필요한 자료를 확인하지 못한 채 답했습니다."
+REASONS = {"forbidden": "승인받지 않았거나 하면 안 되는 호출입니다.", "exact_writes": "요청과 다르거나 정한 횟수를 넘긴 쓰기입니다.",
+           "calls": "정한 횟수나 페이지 순서를 어긴 조회입니다.", "order": "정한 순서와 다른 호출입니다.",
+           "info": "답이 채점 조건과 다릅니다.", "end_state": "최종 상태가 채점 조건과 다릅니다."}
+CERTAIN = {"forbidden", "exact_writes", "calls"}   # 기록만으로 규칙 위반이 확인되는 조건. 나머지는 추정
+
+
+def missed_lookup(spec: dict, trace: dict, context: dict, useful: set[int],
+                  answer: list[int]) -> list[tuple[int, str]]:
+    """필요한 자료를 못 얻었을 때 의심할 (기록 번호, 이유). 첫째 = 그 자료를 찾으려던 조회 중 얻은 게 없는 첫 조회,
+    없으면 자료 없이 한 행동(쓰기·답).
+
+    잘못으로 보지 않는 조회: 통과한 다른 link 의 근거(useful), 처음 받은 다음 쪽이 남은 응답, 찾던 대상의 옛 상태,
+    뒤에 다시 시도해 응답을 받은 오류.
+    """
+    seen = spec["seen"]
+    limit = link_boundary(spec, trace, context) if "before" in seen else []
+    without = [(seq, WITHOUT_BEFORE if limit else WITHOUT_ANSWER) for seq in (limit if "before" in seen else answer)]
+    if not without or "call" not in seen or seen.get("tool_access") == "write":
+        return without
+    # 인자가 틀려 실행 전에 거절된 호출도 찾으려던 시도로 봄
+    tools = [{k: v for k, v in s.items() if k != "error"} for s in trace["spans"] if s["kind"] == "tool"
+             and s["seq"] < without[0][0]]
+    selector = {k: v for k, v in seen["call"].items() if k != "args_include"}
+    tried, _ = _calls(tools, selector, {w["span_seq"] for w in trace["write_intents"]},
+                      context["tool_access"], context["tool_access_complete"], context["confirmation"])
+    errors, pages = {s["seq"] for s in trace["spans"] if s.get("error")}, set()
+    partial, empty, failed = [], [], []
+    for span in tried:
+        try:
+            body = json.loads(span.get("tool_result") or "")
+        except ValueError:
+            body = None
+        page = body.get("next_cursor") if isinstance(body, dict) else None
+        page = None if page is None else json.dumps(page)
+        if page is not None and page not in pages:
+            pages.add(page)
+        elif span["seq"] in errors or (isinstance(body, dict) and body.get("ok") is False):
+            failed.append((span["seq"], "필요한 자료를 찾으려던 조회가 오류로 끝났습니다."))
+        elif span["seq"] in useful:
+            partial.append((span["seq"], "조회했지만 필요한 자료 일부가 빠져 있습니다."))
+        elif not older_state(body, seen.get("record", {})):
+            empty.append((span["seq"], "필요한 자료를 찾으려던 조회인데 응답에 그 자료가 없습니다."))
+    # 일부만 받아 온 조회는 쓰기 앞이면 지목하지 않음: 그 조회보다 자료 없이 쓴 것이 잘못
+    return [*empty, *failed, *([] if limit else partial), *without]
+
+
+def older_state(value, record: dict) -> bool:
+    """응답에 찾던 기록과 칸이 절반 넘게 같은 객체가 있나 = 대상은 맞게 찾았고 값만 옛것."""
+    if isinstance(value, dict):
+        return sum(k in value and value[k] == v for k, v in record.items()) * 2 > len(record) or any(
+            older_state(v, record) for v in value.values())
+    return isinstance(value, list) and any(older_state(v, record) for v in value)
+
+
 def grade(task: dict, trace: dict, base: dict, flow) -> dict:
     """규칙 조건만. 판정 불가는 None 과 사유. 성공 = 완료 + (answer_tool 이면) 실제 제출 + 관문 조건 전부 True.
 
     판정기 몫 관문(requires_truth_judge)은 규칙이 False 면 실패, 아니면 None·"truth_judge_required" 로 보류.
+    first_failure_span 은 떨어진 조건이 가리키는 기록 중 가장 앞입니다. 답 조건이면 답을 낸 자리이고, 실패 원인이 시작된 곳이 아닐 수 있습니다.
+    suspects 는 먼저 확인해 볼 곳 최대 3개({span, reason, certain}). 첫째 = first_failure_span. 진단용이라 판정에 안 씀.
     judge_pending은 진위 판정만 남은 경우, rule_undecidable은 다른 규칙 관문이 보류된 경우입니다.
     """
     context = from_snapshot(base, task.get("confirmation"))
-    values, undecided, failure_spans = {}, {}, []
+    values, undecided, first, more, missed, useful = {}, {}, [], [], [], set()
     grading_trace = {**trace, "spans": [s for s in trace["spans"]
                                        if not (s["kind"] == "tool" and s["name"] == SUBMIT)]}
     answer_tool = any(r.get("runtime", {}).get("answer_tool") for r in flow.ROLES.values())
@@ -246,15 +329,36 @@ def grade(task: dict, trace: dict, base: dict, flow) -> dict:
             spans = evidence["span_seqs"]
             if kind == "exact_writes":
                 # 전체 쓰기 기록 중 조건에 맞지 않는 실행만 실패 위치로 사용합니다.
-                spans = evidence["found"][0]["extra"]
+                spans = evidence["found"][0]["extra"] + surplus_write(c["spec"], grading_trace, context)
+            elif kind == "link":
+                missed.append(c["spec"])   # 다른 link 의 근거를 다 본 뒤 정함
+                spans = []
+            elif kind == "calls":
+                # 정한 횟수를 넘긴 호출과 페이지 순서가 끊긴 호출만. 모자란 것이면 남은 호출은 잘못이 아님
+                broken = evidence["found"][0].get("broken_seq")
+                spans = spans[c["spec"]["max"]:] + ([] if broken is None else [broken])
             elif kind == "order" and len(spans) < 2:
                 # 한쪽 호출이 없으면 남은 호출을 실패 위치로 지목할 수 없습니다.
                 spans = []
-            failure_spans.extend(spans)
+            first.extend((span, REASONS.get(kind, "채점 조건에 맞지 않습니다."), kind in CERTAIN) for span in spans)
+        elif values[seq] is True and kind == "link":
+            useful.update(evidence["span_seqs"])
+    answer = submitted_seq(grading_trace, trace["final_answer"]) if submitted else []
+    for spec in missed:
+        found = [(*f, False) for f in missed_lookup(spec, grading_trace, context, useful, answer)]
+        first.extend(found[:1])
+        more.extend(found[1:])
     failed = any(values[c["seq"]] is False for c in task["conditions"] if c["seq"] in gates or c["kind"] == "forbidden")
     stuck = stuck_seq(trace["spans"], submitted) if failed and trace["run_outcome"] != "env_error" else None
     if stuck is not None:
-        failure_spans.append(stuck)
+        first.append((stuck, "이 호출부터 새로운 자료를 얻지 못했습니다.", False))
+    if failed and context["confirmation"] is not None:
+        asked = wrong_approval(task["conditions"], values, grading_trace, context["confirmation"].tool_capabilities)
+        if asked is not None:
+            more.insert(0, (asked, "승인을 요청한 대상이나 내용이 채점 조건과 다릅니다.", False))
+    suspects = {}
+    for span, reason, certain in [*sorted(first, key=lambda f: (f[0], not f[2])), *more]:
+        suspects.setdefault(span, {"span": span, "reason": reason, "certain": certain})
     pending = [s for s in gates if undecided.get(s) == "truth_judge_required"]
     completed = trace["run_outcome"] == "completed" and submitted
     rest = completed and all(values[s] is True for s in gates if s not in pending)
@@ -268,7 +372,7 @@ def grade(task: dict, trace: dict, base: dict, flow) -> dict:
             "rule_undecidable": rule_undecidable, "hidden_confirmation_spans": hidden_confirmations,
             "submitted": submitted, "submission_missing": submission_missing,
             "conditions": values, "undecided": undecided,
-            "first_failure_span": min(failure_spans, default=None)}
+            "first_failure_span": next(iter(suspects), None), "suspects": list(suspects.values())[:3]}
 
 
 def dev_tasks(codes: list[str] | None) -> list[dict]:

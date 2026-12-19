@@ -7,14 +7,15 @@
   "required": ["schema_version", "kind"],
   "properties": {
     "schema_version": { "const": 1 },
-    "kind": { "enum": ["tool_bundle", "custom_tool", "tool_search", "prompt", "model", "skill", "workflow"] }
+    "kind": { "enum": ["tool_bundle", "custom_tool", "tool_search", "prompt", "model", "skill", "workflow", "whole_agent"] }
   },
   "oneOf": [
     { "$ref": "#/$defs/tool_bundle" },
     { "$ref": "#/$defs/custom_tool" },
     { "$ref": "#/$defs/tool_search" },
     { "$ref": "#/$defs/prompt" },
-    { "$ref": "#/$defs/model" }
+    { "$ref": "#/$defs/model" },
+    { "$ref": "#/$defs/whole_agent" }
   ],
   "$defs": {
     "tool_bundle": {
@@ -103,6 +104,92 @@
         "kind": { "const": "model" },
         "model": { "type": "string" },
         "temperature": { "type": "number", "minimum": 0, "maximum": 2 }
+      }
+    },
+    "whole_agent": {
+      "description": "에이전트 전체를 바꿈(CLI형, P-15). 도구·서버·실행 한도는 모든 후보가 agent_spec 것을 같이 씀. 그래서 여기에 평가 도구를 안 적음",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "kind", "run_by"],
+      "properties": {
+        "schema_version": { "const": 1 },
+        "kind": { "const": "whole_agent" },
+        "run_by": { "description": "engine = agent_version(기본은 이 자리의 것)을 우리 엔진이 관문을 거쳐 실행. cli = 그쪽 루프가 실행", "enum": ["engine", "cli"] },
+        "agent_version_id": { "description": "run_by=engine 에서만. 다른 에이전트 버전. 본인 것이거나 주인이 공개에 동의한 것만. 모델·지시문·역할만 그 버전 것을 쓰고, 도구·서버·실행 한도는 이 자리의 agent_spec 것을 씀. 없으면 이 자리의 에이전트. 권한은 부르는 쪽이 확인하고 검사(checks)가 없으면 거절", "$ref": "common.schema.json#/$defs/id" },
+        "agent": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "version"],
+          "properties": {
+            "name": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{0,39}$" },
+            "version": { "description": "고정한 정확한 버전. latest 는 안 받음", "type": "string", "minLength": 1, "maxLength": 80, "not": {"const": "latest"} }
+          }
+        },
+        "image_digest": { "description": "에이전트 컨테이너 이미지. null = 컨테이너 없이 실행(network 는 open 만)", "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$" },
+        "setup_hash": { "description": "canonical_hash({명령 틀, 환경 변수 이름, 설정·지시문 파일 해시}). 토큰·키 값과 요청마다 바뀌는 주소는 넣지 않음", "$ref": "common.schema.json#/$defs/hash" },
+        "network": { "description": "sealed = 관문과 모델 중계로만 나감. 실험에 정한 조건이고, 실제로 지켜졌는지는 시행마다 따로 기록", "enum": ["sealed", "open"] },
+        "model_access": { "description": "relay = 모델 호출이 우리 중계를 지남. direct = 안 지나 모델·토큰·관문 밖 도구를 확인 못 함", "enum": ["relay", "direct"] },
+        "models": {
+          "description": "등록 때 밝힌 모델. 실제로 쓴 모델은 중계가 시행마다 기록. 비움 = 모름",
+          "type": "array",
+          "maxItems": 10,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["provider", "name"],
+            "properties": { "provider": {"$ref": "common.schema.json#/$defs/model_provider"}, "name": {"type": "string", "minLength": 1} }
+          }
+        },
+        "roles": {
+          "description": "R5. 없으면 역할을 나누지 않음. 관문이 역할마다 토큰을 주고 도구를 제한. 순서는 관문이 모르므로 안 적음. 검사(checks): 이름 중복 없음, final 하나, 도구는 agent_spec.tools 안",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "tools", "final"],
+            "properties": {
+              "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$", "maxLength": 40 },
+              "tools": { "type": "array", "uniqueItems": true, "items": {"$ref": "common.schema.json#/$defs/tool_name"} },
+              "final": { "type": "boolean" }
+            }
+          }
+        },
+        "handoff_tools": {
+          "description": "R5. 역할끼리 일을 넘기는 에이전트 자기 도구. 사람이 확인한 정의 그대로. 확인한 사람은 해시에 안 들어가게 DB 에 둠. 검사(checks): 이름이 겹치거나 평가·내장 도구와 같으면 거절",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "description", "parameters"],
+            "properties": { "name": {"$ref": "common.schema.json#/$defs/tool_name"}, "description": {"type": "string", "minLength": 1}, "parameters": {"type": "object"} }
+          }
+        }
+      },
+      "if": { "properties": {"run_by": {"const": "cli"}}, "required": ["run_by"] },
+      "then": {
+        "required": ["agent", "image_digest", "setup_hash", "network", "model_access", "models"],
+        "not": { "required": ["agent_version_id"] },
+        "if": { "properties": {"image_digest": {"type": "null"}}, "required": ["image_digest"] },
+        "then": { "properties": {"network": {"const": "open"}} }
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            { "required": ["agent"] },
+            { "required": ["image_digest"] },
+            { "required": ["setup_hash"] },
+            { "required": ["network"] },
+            { "required": ["model_access"] },
+            { "required": ["models"] },
+            { "required": ["roles"] },
+            { "required": ["handoff_tools"] }
+          ]
+        }
       }
     }
   }

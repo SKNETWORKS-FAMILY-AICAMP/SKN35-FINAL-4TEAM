@@ -125,11 +125,17 @@ def check_gateway_result(row: dict) -> str | None:
     if not submitted:
         reason = row["termination_reason"]
         if reason is not None:
-            return {
+            diagnostic = {
                 "agent_launch_failed": "agent_start_failed",
                 "timeout_wall_clock": "agent_timeout",
                 "agent_nonzero_exit": "agent_exit_failed",
-            }.get(reason, "gateway_result_invalid")
+            }.get(reason)
+            if diagnostic is not None:
+                return diagnostic
+    if trace.get("run_outcome") == "env_error":
+        return "gateway_environment_error"
+    if not submitted and row["termination_reason"] is not None:
+        return "gateway_result_invalid"
     print("에이전트 실행 완료")
     saw_lookup = any(
         span.get("kind") == "tool" and span.get("name") == "read_workflow_context" for span in trace["spans"]
@@ -148,6 +154,14 @@ def check_gateway_result(row: dict) -> str | None:
     print("같은 시행의 최종 답 제출 확인")
     if not saw_lookup:
         return "mcp_lookup_missing"
+    # These are gateway diagnostic states, not new grading/statistics rules.
+    reason = row.get("failure_reason")
+    if reason in {"rule_undecidable", "data_not_frozen", "truth_judge_required"}:
+        return reason
+    # Older gateway records may only carry the flag. An explicit failure reason
+    # takes precedence over it.
+    if reason is None and row.get("rule_undecidable") is True:
+        return "rule_undecidable"
     if row["rule_success"] is not True:
         return "rule_grading_failed"
     print("기존 규칙 채점 통과")
@@ -251,10 +265,20 @@ def main() -> int:
             print("같은 시행의 최종 답 제출 확인")
         print("check 통과")
         return 0
+    pending_messages = {
+        "rule_undecidable": "최종 답은 접수됐지만 조건을 확정할 수 없어 판정을 보류했습니다.",
+        "data_not_frozen": "최종 답은 접수됐지만 자료가 고정되지 않아 판정을 보류했습니다.",
+        "truth_judge_required": "규칙 채점 후 판정기 평가가 남아 있습니다.",
+    }
+    if failure in pending_messages:
+        status = "판정 대기" if failure == "truth_judge_required" else "보류"
+        print(f"check {status} [{failure}] {pending_messages[failure]}")
+        return 2
     messages = {
+        "gateway_environment_error": "평가 환경 오류: 에이전트 실행 기록을 확인해 주세요.",
         "agent_start_failed": "에이전트 실행 실패: Codex CLI 경로를 확인해 주세요.",
         "agent_timeout": "에이전트 실행 시간 초과",
-        "agent_exit_failed": "에이전트 실행 오류: Codex CLI 로그인과 실행 설정을 확인해 주세요.",
+        "agent_exit_failed": "에이전트 실행 오류: codex login으로 로그인한 뒤 실행 설정을 확인해 주세요.",
         "mcp_lookup_missing": "평가 MCP 조회 미확인: MCP 연결과 도구 호출 승인을 확인해 주세요.",
         "answer_missing": "최종 답 제출 미확인: 같은 시행에서 조회한 뒤 답을 제출해야 합니다.",
         "mcp_log_invalid": "평가 MCP 기록을 읽지 못했습니다.",

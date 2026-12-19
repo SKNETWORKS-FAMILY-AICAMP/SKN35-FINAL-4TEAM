@@ -70,6 +70,7 @@ class ToolCall:
     arguments: str
     signature: str = ""  # Gemini 3 thought_signature. 다음 요청에 그대로 돌려주지 않으면 400 (12/08 실측)
     reasoning: str = ""  # OpenAI Responses 의 암호화된 reasoning 항목(JSON 목록). 응답의 첫 호출에만 붙이고 다음 요청에 돌려줌
+    reasoning_content: str = ""  # DeepSeek thinking 글. 도구를 쓰는 대화에서는 돌려보내라고 공식 문서가 요구함. 첫 호출에만 붙임
 
     def as_dict(self) -> dict:
         data = {"id": self.id, "type": "function", "function": {"name": self.name, "arguments": self.arguments}}
@@ -77,6 +78,8 @@ class ToolCall:
             data["extra_content"] = {"google": {"thought_signature": self.signature}}
         if self.reasoning:
             data["extra_content"] = {**data.get("extra_content", {}), "openai": {"reasoning": self.reasoning}}
+        if self.reasoning_content:
+            data["extra_content"] = {**data.get("extra_content", {}), "deepseek": {"reasoning_content": self.reasoning_content}}
         return data
 
 
@@ -117,6 +120,7 @@ class Reply:
     api_429: int = 0  # 받은 429 응답 수 (api_retries 에 5xx 와 섞여 있어 따로 셈)
     cost_krw: Decimal = Decimal(0)
     source: str = "fake"
+    force_unsupported: bool = False  # 도구 호출 강제를 요청했지만 모델이 거절(빼고 보냄)하거나 무시함
 
     def message(self) -> dict:
         message: dict[str, Any] = {"role": "assistant", "content": self.text or None}
@@ -168,6 +172,9 @@ _KEY_NAMES = {
     "google": "GEMINI_API_KEY",
     "deepseek": "DEEPSEEK_API_KEY",
 }
+
+# tool_choice any·tool 을 400 으로 거절하는 모델 (12/19 실측, 뒤에 날짜가 붙은 이름도 포함). 목록에 없는 새 모델이 거절하면 설정 오류로 끝남.
+_NO_FORCED_TOOLS = ("claude-sonnet-5-5", "claude-opus-5-5", "claude-fable-5-1", "claude-fable-5-2")
 
 
 def _with_retries(send, *, errors, timeouts, max_api_retries, timeout_sec, clock, sleep):
@@ -375,6 +382,8 @@ def _openai_reply(response, provider, price, messages, free_paths=None):
             extra = getattr(call, "extra_content", None) if provider == "google" else None
             signature = ((extra or {}).get("google") or {}).get("thought_signature") or ""
             calls.append(ToolCall(call_id, call.function.name, arguments if arguments is not None else "", signature))
+        if provider == "deepseek" and calls:
+            calls[0] = replace(calls[0], reasoning_content=getattr(msg, "reasoning_content", None) or "")
         return Reply(
             text=msg.content or "",
             tool_calls=tuple(calls),
@@ -387,6 +396,17 @@ def _openai_reply(response, provider, price, messages, free_paths=None):
         )
     except (AttributeError, IndexError, TypeError):
         raise ValueError("모델 API 응답 또는 사용량이 올바르지 않습니다.") from None
+
+
+def _deepseek_messages(messages):
+    """첫 호출에 붙여 둔 thinking 글을 DeepSeek 요청 모양(assistant 의 reasoning_content)으로 돌려 놓습니다."""
+    messages = copy.deepcopy(messages)
+    for m in messages:
+        for c in m.get("tool_calls") or []:
+            saved = (c.pop("extra_content", None) or {}).get("deepseek", {}).get("reasoning_content")
+            if saved:
+                m["reasoning_content"] = saved
+    return messages
 
 
 def _responses_input(messages):
@@ -515,7 +535,7 @@ class ProviderModel:
             errors = (openai.APIStatusError, openai.APIConnectionError)
             timeouts = (openai.APITimeoutError,)
             factory = openai.OpenAI
-            request["messages"] = copy.deepcopy(messages)
+            request["messages"] = _deepseek_messages(messages) if provider == "deepseek" else copy.deepcopy(messages)
             # 호환 API의 공식 인자 목록에 seed가 없으므로 OpenAI에만 전달합니다.
             if provider == "openai":
                 request["seed"] = seed
@@ -537,13 +557,17 @@ class ProviderModel:
                        # strict 를 빼면 Responses 는 엄격 모드로 바꾸려 해 모델이 선택 인자까지 ""·"dummy" 로 채웁니다(12/17 실측).
                        **({"tools": [{"type": "function", "strict": False, **t["function"]} for t in request["tools"]]}
                           if "tools" in request else {})}
+        unforced = False
         if require_tool:
             # 풀이 호출에서만 켭니다(runtime.require_tool_call). 하나 이상 호출을 강제할 뿐 '정확히 하나'는 아님 — 섞이면 엔진 B안.
-            # Google 은 OpenAI 호환 API 라 같은 값. shortcut: DeepSeek thinking 모드·일부 Anthropic 설정은 강제 호출을 거절함,
-            # 회사가 거절하면 그대로 모델 오류로 끝남 — 지원 표를 실측한 뒤 등록 때 막음.
+            # Google 은 OpenAI 호환 API 라 같은 값. 강제를 안 받는 Claude 모델은 빼고 보내고 Reply 에 남김.
+            # DeepSeek 는 기본인 thinking 모드에서 오류 없이 무시함(12/19 두 모델 8/8). 요청은 그대로 두고 Reply 에만 남김.
             if not tools:
                 raise ValueError("도구 없이 도구 호출을 강제할 수 없습니다.")
-            request["tool_choice"] = {"type": "any"} if provider == "anthropic" else "required"
+            rejected = provider == "anthropic" and model.startswith(_NO_FORCED_TOOLS)
+            unforced = rejected or provider == "deepseek"
+            if not rejected:
+                request["tool_choice"] = {"type": "any"} if provider == "anthropic" else "required"
         client = self.clients.get(provider)
         owned = client is None
         if owned:
@@ -563,7 +587,7 @@ class ProviderModel:
                 free_paths = _google_free_paths(tools) if provider == "google" and tools else None
                 return _openai_reply(response, provider, price, messages, free_paths)
 
-            return _with_retries(
+            reply = _with_retries(
                 send,
                 errors=errors,
                 timeouts=timeouts,
@@ -572,6 +596,7 @@ class ProviderModel:
                 clock=self.clock,
                 sleep=self.sleep,
             )
+            return replace(reply, force_unsupported=unforced)
         finally:
             if owned:
                 client.close()

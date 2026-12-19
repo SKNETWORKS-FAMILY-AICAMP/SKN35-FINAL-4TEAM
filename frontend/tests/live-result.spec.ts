@@ -6,6 +6,9 @@ test("labels report evidence and grouped success rates with the matching candida
   const group = {
     dimension: "서버 방식", label: "고정 호출", tasks: 10, baseline_rate: 0.8,
   };
+  await page.route("**/api/auth/options", (route) => route.fulfill({ json: { providers: [], consent_version: "draft-1" } }));
+  await page.route("**/api/experiments/91/comparison-summary", (route) =>
+    route.fulfill({ json: { kind: "standard", summary: null } }));
   await page.route("**/api/experiments/91/status", (route) => route.fulfill({ json: {
     status: "done", trials: { pending: 0, running: 0, finished: 3, error: 0, cancelled: 0 },
     trials_total: 3, cost_krw: 0,
@@ -21,6 +24,7 @@ test("labels report evidence and grouped success rates with the matching candida
     experiment_id: 91, report_id: 81,
     content: {
       ...legacyReport,
+      premises: ["B · HTTP MCP 포함: 고정 자료 아님 — 외부 서버 자료가 시행 사이에 달라질 수 있습니다.", "평가 한계(G0): 사용한 문항·도구·환경에 한정합니다."],
       evidence: [
         { comparison_id: 41, text: "성공 1건당 비용 기준 2원 · 후보 1원" },
         { comparison_id: 42, text: "최소 차이 (실측) · 우월성 12%p" },
@@ -35,6 +39,9 @@ test("labels report evidence and grouped success rates with the matching candida
 
   await page.goto("/?experiment=91");
   const report = page.getByRole("region", { name: "실험 결과" });
+  const premises = report.getByRole("region", { name: "평가 전제 및 해석 한계" });
+  await expect(premises.getByText("B · HTTP MCP 포함: 고정 자료 아님", { exact: false })).toBeVisible();
+  await expect(premises.getByText("평가 한계(G0)", { exact: false })).toBeVisible();
   await expect(report.getByText("S − A · 성공 1건당 비용 기준 2원 · 후보 1원")).toBeVisible();
   await expect(report.getByText("B − A · 최소 차이 (실측) · 우월성 12%p")).toBeVisible();
   await expect(report.getByText("이전 보고서 근거", { exact: true })).toBeVisible();
