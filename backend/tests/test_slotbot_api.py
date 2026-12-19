@@ -5,6 +5,7 @@ from urllib.parse import quote, urlencode
 
 import psycopg
 import pytest
+from conftest import ROOT
 from eng_orch_fakes import FakeBrain, MemBackend
 from fastapi.testclient import TestClient
 from langgraph.checkpoint.memory import InMemorySaver
@@ -16,6 +17,7 @@ from test_stats_analyze import bigger as bigger
 from slotagent.api import chat, eng_app, intake_chat
 from slotagent.common.llm import FakeModel, Reply
 from slotagent.orchestrator import graph
+from slotagent.orchestrator.http import HttpBackend
 from slotagent.reports import build as build_report
 from slotagent.stats.analyze import analyze
 
@@ -263,7 +265,17 @@ def test_slotbot_api_answers_from_saved_report_and_recovers_candidate(bigger, en
     fourth = ask("그럼 C 후보는?", thread_id=first["thread_id"])
     assert fourth["candidates"] == ["C"]
     assert fourth["sections"][0]["data"]["analysis_id"] == analysis_id
-    backend = MemBackend()
+    # The result fixture contains synthetic observed outcomes, but plan proposal,
+    # candidate selection and draft persistence must use the actual product APIs.
+    if not conn.execute("SELECT 1 FROM sa_settings WHERE key='power'").fetchone():
+        for seed in ("0001_settings_defaults.sql", "0003_settings_proposal.sql"):
+            conn.execute((ROOT / "backend/db/seeds" / seed).read_text(encoding="utf-8"))
+    backend = HttpBackend(client)
+
+    def count_experiments():
+        return conn.execute("SELECT count(*) FROM sa_experiments WHERE created_by=%s", (owner,)).fetchone()[0]
+
+    before = count_experiments()
 
     @contextmanager
     def session(_):
@@ -274,6 +286,7 @@ def test_slotbot_api_answers_from_saved_report_and_recovers_candidate(bigger, en
             yield connection, graph.build(backend, brain).compile(checkpointer=saver)
 
     monkeypatch.setattr(intake_chat, "_session", session)
+    ask("후보 C 비용 우선, 목표는 비용 절감과 성공률 유지", thread_id=first["thread_id"])
     ask("성공률 우선", thread_id=first["thread_id"])
     prep = ask("그 기준으로 다음 실험을 설계해 줘", thread_id=first["thread_id"])
     handoff = prep["sections"][0]["handoff"]
@@ -285,4 +298,27 @@ def test_slotbot_api_answers_from_saved_report_and_recovers_candidate(bigger, en
     assert started["pending"]["kind"] == "goal"
     goal = started["pending"]["goal"]
     assert goal["priority"] == "accuracy" and goal["reference_candidates"] == ["C"]
-    assert goal["source_experiment_id"] == experiment_id and not backend.exps
+    assert goal["source_experiment_id"] == experiment_id and count_experiments() == before
+    assert goal["focus"][0] == "accuracy"
+    assert "목표는 비용 절감과 성공률 유지" in goal["text"]
+    approval = f"/api/chat/threads/{started['thread_id']}/answers"
+    response = client.post(approval, json={"kind": "goal", "action": "approve"})
+    assert response.status_code == 200, response.text
+    plan = response.json()["pending"]
+    assert plan["kind"] == "plan", plan
+    assert count_experiments() == before
+    response = client.post(approval, json={"kind": "plan", "action": "approve", "approval_hash": plan["hash"]})
+    assert response.status_code == 200, response.text
+    draft = response.json()["pending"]
+    assert draft["kind"] == "draft", draft
+    assert count_experiments() == before + 1
+    row = conn.execute("""SELECT status, created_by, agent_version_id, slot_id, pack_version_id
+                          FROM sa_experiments WHERE experiment_id=%s""", (draft["experiment_id"],)).fetchone()
+    target = conn.execute("""SELECT agent_version_id, slot_id, pack_version_id FROM sa_experiments
+                             WHERE experiment_id=%s""", (experiment_id,)).fetchone()
+    assert row == ("draft", owner, *target)
+    assert conn.execute("SELECT count(*) FROM sa_trials WHERE experiment_id=%s AND status <> 'pending'",
+                        (draft["experiment_id"],)).fetchone()[0] == 0
+    assert conn.execute("SELECT count(*) FROM sa_jobs WHERE kind='run_trial' AND (payload->>'trial_id')::bigint IN "
+                        "(SELECT trial_id FROM sa_trials WHERE experiment_id=%s)",
+                        (draft["experiment_id"],)).fetchone()[0] == 0
