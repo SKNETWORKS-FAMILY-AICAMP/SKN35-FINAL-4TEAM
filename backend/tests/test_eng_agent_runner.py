@@ -161,6 +161,19 @@ def test_location_uses_the_same_boundary_as_grading(version, first_error, expect
     assert (scored["conditions"][1], scored["first_failure_span"]) == (False, expected)
 
 
+@pytest.mark.parametrize(("least", "most", "expected"), [(1, 2, 3), (4, 5, None), (1, 3, 2)])
+def test_location_of_calls_is_the_first_call_over_the_limit(least, most, expected):
+    spans = [{"seq": i, "kind": "tool", "name": "lookup", "tool_args": {}, "tool_result": f'{{"n": {i}}}',
+              "started_at": "2026-12-19T00:00:00Z", "duration_sec": 0} for i in (1, 2, 3)]
+    trace = {"schema_version": 1, "spans": spans, "final_answer": "{}", "run_outcome": "completed", "usage": {}, "write_intents": []}
+    spec = {"schema_version": 1, "gate": True, "call": {"tool": "lookup"}, "min": least, "max": most}
+    if most == 3:   # 횟수는 맞고 2번 호출이 다음 페이지 값을 안 씀
+        spec["cursor"] = {"arg": "cursor", "next": "n"}
+    scored = runner.grade({"conditions": [{"seq": 1, "kind": "calls", "spec": spec}]}, trace,
+                          {"tools": [], "runtime": {}}, SimpleNamespace(ROLES={}))
+    assert (scored["conditions"][1], scored["first_failure_span"]) == (False, expected)
+
+
 def test_first_failure_is_not_blamed_on_agent_for_env_error():
     t, base, flow = task(RULE_CODE), runner.base_snapshot(), runner.load_flow("base")
     trace, _ = runner.run_trial(flow, t, 1, FakeModel([*calls({"calls": [REJECTED]}), Reply(text="끝")]), base)

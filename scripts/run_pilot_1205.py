@@ -43,6 +43,7 @@ sys.path.insert(0, str(ROOT / "backend/src"))
 from slotagent.common import checks, contracts  # noqa: E402
 
 PACK = ROOT / "packs/it_ops/v0.3-grader020-review5"   # pack 7 (12/11 locked). held 40유형·150문항, 지시문·서버 파일은 v0.3 과 바이트 같음
+PACK_HASH = "sha256:a7635501c"   # 사전 등록한 팩의 pack_content_hash 앞부분. PACK 과 같이 바꿈 (check 가 대조)
 STATE = Path(os.environ.get("PILOT_STATE", "pilot_state_1205.json")).resolve()
 SLOT = ("github", "read")
 TAG = "pilot1205"
@@ -218,10 +219,18 @@ def cmd_plan(_args) -> int:
     return 1 if any(problems.values()) else 0
 
 
+def unregistered_pack() -> list[str]:
+    from slotagent.packs.loader import pack_content_hash
+
+    found = pack_content_hash(read(PACK / "pack.json"))
+    return [] if found.startswith(PACK_HASH) else [f"{PACK.name} 은 사전 등록한 팩이 아님 (해시 {found[:16]}, 등록 {PACK_HASH})"]
+
+
 def cmd_check(_args) -> int:
     from slotagent.packs.loader import pack_readiness
 
     problems = [f"후보 {label} 범위: {p}" for label, p in scope_problems(agent_spec()).items() if p]
+    problems += unregistered_pack()
     with connect() as conn:
         judge = conn.execute("SELECT value FROM sa_settings WHERE scope='domain' AND scope_ref='it_ops' "
                              "AND key='judge.settings' ORDER BY valid_from DESC LIMIT 1").fetchone()

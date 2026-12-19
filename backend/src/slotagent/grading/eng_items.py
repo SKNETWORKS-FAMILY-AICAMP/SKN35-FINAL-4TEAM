@@ -108,10 +108,25 @@ def _what_happened(call: dict, tools: list) -> str:
     return "error" if all(t["error"] for t in same) else "other_result"
 
 
+def _texts(result) -> list[str]:
+    """도구 응답의 글자 조각. JSON 이면 값·키마다 따로라 배열의 쉼표와 천 단위 쉼표가 섞이지 않습니다."""
+    try:
+        todo, out = [json.loads(result or "")], []
+    except ValueError:
+        return [result or ""]
+    while todo:
+        x = todo.pop()
+        if isinstance(x, (dict, list)):
+            todo += [*x, *x.values()] if isinstance(x, dict) else x
+        else:
+            out.append(x if isinstance(x, str) else json.dumps(x))
+    return out
+
+
 def _answer_text(value, passed: list, failed: list) -> str | None:
     """성공 쪽 답의 값(목록이면 전부)이 실패 쪽 도구 응답에 같은 글자로 있었나.
 
-    same_call = 성공 쪽에서 그 값이 나온 호출과 같은 호출의 응답에, elsewhere = 다른 호출에만(다른 대상의 값일 수 있음),
+    same_call = 성공 쪽에서 그 값이 나온 호출과 같은 호출의 응답에(목록이면 그 안의 다른 대상일 수 있음), elsewhere = 다른 호출에만(다른 대상의 값일 수 있음),
     not_found = 같은 글자로는 없음(표기가 다른 같은 값일 수 있음: 1,234·시간대), None = 모름(성공 쪽 응답에도 그대로는 없거나 너무 짧음).
     """
     values = value if isinstance(value, list) else [value]
@@ -119,8 +134,9 @@ def _answer_text(value, passed: list, failed: list) -> str | None:
         return None
 
     def shows(v, t):
-        return not t["builtin"] and not t["error"] and re.search(
-            rf"(?<![\w])(?<!\d[.,]){re.escape(str(v))}(?!\w|[.,]\d)", t["result"] or "")
+        sign = r"(?<!^-)(?<!\W-)" if str(v)[0].isdigit() else ""   # -123 은 123 이 아님. PR-123 은 같은 글자로 봄
+        pattern = rf"(?<!\w)(?<!\d[.,]){sign}{re.escape(str(v))}(?!\w|[.,]\d)"
+        return not t["builtin"] and not t["error"] and any(re.search(pattern, x) for x in _texts(t["result"]))
 
     sources = {v: {_key(t) for t in passed if shows(v, t)} for v in values}
     if not all(sources.values()):

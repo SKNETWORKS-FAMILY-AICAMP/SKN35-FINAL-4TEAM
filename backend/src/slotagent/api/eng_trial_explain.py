@@ -54,7 +54,8 @@ def respond(x: dict, template_code: str, *, held: bool, full: bool, limited: boo
             "view": "full",
             "task_code": x["task_code"],
             "final_answer": x["final_answer"],
-            "conditions": x["conditions"],
+            # read_after_approval 은 계약에 아직 없는 칸이라 빼고 보냅니다 (내부 진단만).
+            "conditions": [{k: v for k, v in c.items() if k != "read_after_approval"} for c in x["conditions"]],
             "policy": x["policy"],
             "judge": [{"question": question, **{key: vote.get(key) for key in ("state", "answer", "model", "vote_no", "quote")}}
                       for question, vote in x["judge"].items()],

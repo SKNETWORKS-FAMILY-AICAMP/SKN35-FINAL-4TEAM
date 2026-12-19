@@ -240,6 +240,7 @@ def grade(task: dict, trace: dict, base: dict, flow) -> dict:
     """규칙 조건만. 판정 불가는 None 과 사유. 성공 = 완료 + (answer_tool 이면) 실제 제출 + 관문 조건 전부 True.
 
     판정기 몫 관문(requires_truth_judge)은 규칙이 False 면 실패, 아니면 None·"truth_judge_required" 로 보류.
+    first_failure_span 은 떨어진 조건이 가리키는 기록 중 가장 앞입니다. 답 조건이면 답을 낸 자리이고, 실패 원인이 시작된 곳이 아닐 수 있습니다.
     judge_pending은 진위 판정만 남은 경우, rule_undecidable은 다른 규칙 관문이 보류된 경우입니다.
     """
     context = from_snapshot(base, task.get("confirmation"))
@@ -272,6 +273,10 @@ def grade(task: dict, trace: dict, base: dict, flow) -> dict:
                 spans = evidence["found"][0]["extra"] + surplus_write(c["spec"], grading_trace, context)
             elif kind == "link" and "before" in c["spec"]["seen"]:
                 spans = link_boundary(c["spec"], grading_trace, context)
+            elif kind == "calls":
+                # 정한 횟수를 넘긴 호출과 페이지 순서가 끊긴 호출만. 모자란 것이면 남은 호출은 잘못이 아님
+                broken = evidence["found"][0].get("broken_seq")
+                spans = spans[c["spec"]["max"]:] + ([] if broken is None else [broken])
             elif kind == "order" and len(spans) < 2:
                 # 한쪽 호출이 없으면 남은 호출을 실패 위치로 지목할 수 없습니다.
                 spans = []

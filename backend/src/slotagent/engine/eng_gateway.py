@@ -240,7 +240,7 @@ class GatewayAttempt:
             at = datetime.now(UTC)
             tags = {"agent.role": role, "agent.role_source": "credential"} if role else self._role(context)
             if hidden:
-                # 역할 밖 호출은 실행하지 않고 시행을 이어 갑니다. trace 에 넣으면 forbidden·order 가 판정 보류로 바뀌므로
+                # 역할 밖 호출은 실행하지 않고 시행을 이어 갑니다. trace 에 넣으면 forbidden(실패)·order(판정 보류) 결과가 바뀌므로
                 # 구조 진단에만 남깁니다(Codex 12/19).
                 self.role_violations.append({
                     "role": role, "name": name, "kind": NON_FINAL_SUBMIT if name == SUBMIT else "tool_outside_role",

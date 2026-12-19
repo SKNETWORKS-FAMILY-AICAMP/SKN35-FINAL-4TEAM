@@ -96,6 +96,13 @@ def test_plan_scope_has_no_gaps(tmp_path, monkeypatch):
     assert {t["name"] for t in comps["B"]["tools"]} < {t["name"] for t in comps["A"]["tools"]}
 
 
+@pytest.mark.parametrize(("pack", "refused"), [("v0.3-grader020-review5", False), ("v0.3", True), ("v0.5-350-1218", True)])
+def test_only_the_registered_pack_is_accepted(monkeypatch, pack, refused):
+    """문항 수가 같은 팩(v0.3)도 거절. 문항 수는 고른 팩에서 세므로 그것만으로는 못 잡음."""
+    monkeypatch.setattr(pilot, "PACK", ROOT / "packs/it_ops" / pack)
+    assert bool(pilot.unregistered_pack()) == refused
+
+
 def test_servers_needs_pinned_digest(tmp_path, monkeypatch):
     monkeypatch.setattr(pilot, "STATE", tmp_path / "s.json")
     with pytest.raises(SystemExit, match="sha256"):
