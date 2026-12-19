@@ -174,6 +174,28 @@ def test_location_of_calls_is_the_first_call_over_the_limit(least, most, expecte
     assert (scored["conditions"][1], scored["first_failure_span"]) == (False, expected)
 
 
+ITEM = {"id": "a", "owner": "kim", "state": "new"}
+
+
+@pytest.mark.parametrize(("bodies", "expected"), [
+    ([{"items": []}, {"items": []}], 1),                                              # 빈 조회가 둘이면 첫째
+    ([None, {"items": []}], 2),                                                       # 오류 뒤 다시 불러 받은 응답이 빔
+    ([None, None], 1),                                                                # 오류뿐이면 첫 오류
+    ([{"items": [], "next_cursor": "1"}, {"items": [], "next_cursor": "1"}], 2),      # 같은 쪽을 또 받음
+    ([{"items": [], "next_cursor": ["1"]}], "answer"),                                # 다음 쪽을 안 보고 답함
+    ([{"items": [{**ITEM, "state": "old"}]}], "answer"),                              # 대상은 맞고 옛 상태
+    ([], "answer"),                                                                   # 찾아보지 않고 답함
+])
+def test_missed_lookup_points_to_the_first_lookup_that_got_nothing(bodies, expected):
+    spans = [{"seq": i, "kind": "tool", "name": "lookup", "tool_args": {},
+              "tool_result": json.dumps({"error": "x"} if body is None else body),
+              **({"error": "agent_invalid_tool_call"} if body is None else {})} for i, body in enumerate(bodies, 1)]
+    context = {"tool_access": {"lookup": "read"}, "tool_access_complete": True, "confirmation": None}
+    spec = {"schema_version": 3, "seen": {"record": ITEM, "call": {"tool": "lookup", "args_include": {"id": "a"}}}}
+    found = runner.missed_lookup(spec, {"spans": spans, "write_intents": []}, context, set(), [99])
+    assert found[0][0] == (99 if expected == "answer" else expected)
+
+
 def test_first_failure_is_not_blamed_on_agent_for_env_error():
     t, base, flow = task(RULE_CODE), runner.base_snapshot(), runner.load_flow("base")
     trace, _ = runner.run_trial(flow, t, 1, FakeModel([*calls({"calls": [REJECTED]}), Reply(text="끝")]), base)
