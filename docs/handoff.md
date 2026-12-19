@@ -1,5 +1,22 @@
 # 작업 인계 기록
 
+## 2026-12-19 밤 · Claude(2번) · taemin (② 회신 반영: calls 보류 기준, 이미지 정답 검색, 0원, 커밋·push 함)
+- ② 12/19 회신: `uses` 보류 동의, 주소 서버 `calls`·`order`·`end_state` 보류 동의, 넘기기 도구 방식 동의, 순위는 컨테이너+중계 시행만.
+- **`calls`**(`eng_gateway._hold`, 비격리·미관측 시행만): 최대 초과 = 실패, 최소 미달·페이지 끊김 = 보류. 쓰기·확인을 세는 `calls` 는 관문에만 있으니 모자라도 실패(① 이 더함, ② 에게 알림). 1222 에서 21문항(dev 9·held 12).
+- **이미지 정답 검색** `scripts/eng_image_check.py`(새 파일): 저장소 이름·`pack.json`·`QUESTIONS.md`·문항 코드·팩 해시를 이미지 파일·이미지 설정·넣는 설정 파일에서 찾음, 압축은 세 겹까지. `eng_agent_connect.py --container-image` 가 실행할 때마다 돌려 `isolation.leak_check` 에 남기고(약 30초), 검사한 이미지와 다르면 멈춤. `clean=false` 는 경고만 하고 실행은 함(순위에서 빼는 것은 집계 쪽). Docker Agent 이미지 깨끗함, 문항 코드를 넣은 이미지는 찾음. 한계: 암호화·바꿔 적은 자료.
+- 시험: 전체 4,661 통과·2 실패(전부터 있던 `test_dev8_review3`·`test_dev8_recheck` 해시, Docker 시험 제외, `5fda1347` 기준, Codex 반영 전 코드). Codex 반영 뒤 관련 시험 277개 통과.
+- **Codex 보고 반영**(`D:\final_test\codex\strict_calls_image_1219\REPORT.md`, 고쳐서): 이미지 검사 = zip 맨 위 파일 이름·링크 이름·소문자·UTF-16 도 찾음, 전체 시간(10분)·크기(32GB)·파일 수 상한과 zip 목록 상한(넘으면 clean 아님), 결과 경로에 든 문항 코드는 가림. strict = `additionalProperties` 를 명시로 연 도구는 `extra_arguments` 칸으로 다른 이름의 인자를 받음(정한 칸은 못 덮음).
+- 안 고침: 주소 서버에서 `calls` 가 **맞은** 경우는 그대로 통과(② 와 정한 보류는 떨어진 조건에만, `link` 도 같음. 검증 요청서 문구가 부정확했음). `additionalProperties` 를 안 적은 객체는 닫힌 것으로 보여 줌(대부분의 MCP 서버가 안 적음). `$ref` 옆에 다른 조건을 같이 적은 도구는 표시가 원본과 다를 수 있으나 검사는 원래 스키마로 함.
+- 보낼 글 `D:\final_test\to_role2\calls_image_check_reply_1219.md`(미전달). 남은 답: 1222 전환과 AI 검수만으로 잠그기(`회신_채점기050_재검사_1222전환_1219.md`, 이 PC 에서 못 찾음). 사용자 결정 몫.
+
+## 2026-12-19 밤 · Claude(2번) · taemin (strict 형식 에이전트용 도구 모양, 약 820원, 커밋·push 함)
+- 문제: 도구를 OpenAI strict 로 보내는 에이전트(Docker Agent + gpt-6.2-sol)는 `redrive_messages` 의 `uniqueItems`, `request_user_confirmation.arguments` 자유 객체에서 400.
+- 고침: `eng_agent_connect.py --strict-tools`(`Gateway(strict_tools=)`), 새 파일 `engine/eng_strict_tools.py`. **모든 도구**의 보여 주는 모양을 strict 로 바꿈: 모양 없는 객체·배열, `oneOf`·`allOf` 등은 JSON 글로, `$ref` 는 펼치고, `uniqueItems`·`default` 등은 뺌(기본값은 설명에). 들어온 인자는 원래 스키마 모양으로 되돌린 뒤(글은 중복 키·NaN 거절, 안 쓰는 선택 인자의 null 은 뺌, 확인 요청 안의 인자도 그 도구 모양으로) 기존 검사·승인 비교·기록을 그대로 거침. 원래 도구 정의·우리 루프·옵션을 안 켠 시행은 그대로.
+- 비교: 켠 시행은 결과에 `strict_tools: true`. 값이 다른 시행은 한 결과 파일(`--out`)에 못 섞고, 기준형(`run_baseline`)은 켠 관문에서 거절. 등록 계약(`whole_agent`, 다른 세션이 작업 중)에 실험 하나당 값 하나로 넣자고 제안함, 아직 안 들어감.
+- 되돌린 것: 선택 인자를 우리가 "필수 + null 가능"으로 보여 주면 Docker Agent 가 null 을 지워 모델이 `sha` 에 "omit"·"latest" 를 채움(실측). 선택인 채로 보여 줌.
+- 실제 실행(`D:\final_test\strict_tools_1219`, 격리+중계, gpt-6.2-sol): 마지막 코드로 3건. 가짜 고객 도구(자유 객체·`$ref`·`oneOf`) 통과, `DEAD_LETTER_SAFE_REDRIVE-001` 통과(확인 뒤 쓰기), `CONFIRMED_RELEASE_SHARE-X001` 실패(1218 팩 안내 누락, Sonnet 도 같은 문항 실패). 앞 판으로 6건.
+- 시험 `test_eng_strict_tools.py`. 전체 시험·Codex 검증은 위 기록과 같이 함.
+
 ## 2026-12-19 밤 · Claude(2번) · taemin (DeepSeek thinking 글 돌려보내기, 유료 약 2,010원)
 - 사용자 결정: DeepSeek 는 thinking 을 켠 채로 두고, 이전 thinking 글(`reasoning_content`)을 다음 요청에 돌려보냄(공식 문서 요구, 전에는 버림). `common/llm.py` `_deepseek_messages`·`ToolCall.reasoning_content`, `replay.py`, 채점 trace 에서는 뺌(`eng_pipeline.without_reasoning`), CHANGELOG.
 - 근거 `D:\final_test\deepseek_1219\README.md`: deepseek-flash, 1218 dev 15문항 x 2회. 안 떨어진 풀이 그대로 17·thinking 끔 11·돌려보냄 19(/30). 17 대 19 는 좋아졌다는 근거가 안 됨. 글로만 끝난 풀이 0, 실패 대부분은 30단계 초과라 후보 성능으로 봄(단계를 따로 늘리지 않음).

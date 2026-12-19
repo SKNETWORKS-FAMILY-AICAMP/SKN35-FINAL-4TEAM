@@ -49,6 +49,25 @@ def test_missing_lookup_is_held_only_when_outside_is_unseen(conditions, calls, a
     assert reason(conditions, calls, answer, observed=False)[0] == loose
 
 
+def page(cursor):
+    return "read_a", json.dumps({"next": cursor})
+
+
+@pytest.mark.parametrize(("call", "cursor", "calls", "loose"), [
+    ("read_a", False, [SEEN], "rule_undecidable"),                             # 최소 2회에 모자람
+    ("read_a", False, [SEEN] * 4, "rule_failed"),                              # 최대 3회를 넘음
+    ("read_a", True, [page("p2"), page("p3")], "rule_undecidable"),            # 횟수는 맞고 페이지가 끊김
+    ("read_a", True, [page("p2")] * 4, "rule_failed"),                         # 끊겼어도 횟수가 넘치면 실패
+    ("write_a", False, [("write_a", "{}")], "rule_failed"),                    # 쓰기는 관문에만 있음
+])
+def test_call_count_is_held_only_when_outside_calls_could_explain_it(call, cursor, calls, loose):
+    spec = {"schema_version": 1, "gate": True, "call": {"tool": call}, "min": 2, "max": 3,
+            **({"cursor": {"arg": "cursor", "next": "next"}} if cursor else {})}
+    assert reason([{"kind": "calls", "spec": spec}], calls)[0] == "rule_failed"
+    assert reason([{"kind": "calls", "spec": spec}], calls, observed=False)[0] == loose
+    assert reason([{"kind": "calls", "spec": spec}], calls, held=True, observed=False)[0] == "data_not_frozen"
+
+
 @pytest.mark.parametrize(("conditions", "calls", "seen_all", "unseen"), [
     ([INFO, LOOKUP], [SEEN], "data_not_frozen", "data_not_frozen"),
     ([INFO, LOOKUP], [], "rule_failed", "data_not_frozen"),          # 조회를 아예 안 부름

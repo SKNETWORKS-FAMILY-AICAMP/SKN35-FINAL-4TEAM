@@ -55,6 +55,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "backend/src"), str(ROOT / "scripts")]
 
 from eng_agent_container import AgentContainer, ContainerError, reserved_env  # noqa: E402
+from eng_image_check import check_image  # noqa: E402
 
 from slotagent.common.llm import Price  # noqa: E402
 from slotagent.engine.eng_gateway import _READ_INVENTORY, Gateway, ReadOnlyPack, TrialKey, check_handoff, check_roles  # noqa: E402
@@ -92,13 +93,13 @@ def push_args(template: list[str], prompt: str, url: str, *, container: bool = F
 
 
 @asynccontextmanager
-async def local_gateway(pack: ReadOnlyPack, relay: ModelRelay | None = None):
+async def local_gateway(pack: ReadOnlyPack, relay: ModelRelay | None = None, *, strict_tools: bool = False):
     # 포트를 먼저 묶어 할당과 실제 실행 사이에 다른 프로세스가 가져가지 못하게 합니다.
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
         listener.listen()
         port = listener.getsockname()[1]
-        gateway = Gateway(pack, port, relay)
+        gateway = Gateway(pack, port, relay, strict_tools=strict_tools)
         server = uvicorn.Server(uvicorn.Config(
             gateway, host="127.0.0.1", port=port, lifespan="off", access_log=False, log_level="error",
             timeout_graceful_shutdown=3, proxy_headers=False,
@@ -284,6 +285,8 @@ async def run_baseline(gateway: Gateway, key: TrialKey, snapshot: dict, seed: in
     """기준형 A의 루프를 로컬 읽기·제출 도구 구성으로 실행합니다."""
     if any(tool["access"] == "write" for tool in gateway.pack.tools):
         raise ValueError("기준형 비교는 조회 구성만 지원합니다.")
+    if gateway.strict_tools:
+        raise ValueError("기준형은 원래 도구 모양으로만 실행합니다.")
     timeout = snapshot["runtime"]["timeout_sec"]
     async with gateway.open(key, timeout_sec=timeout) as trial:
         async with httpx2.AsyncClient(headers={"Authorization": f"Bearer {trial.credential}"},
@@ -354,6 +357,10 @@ async def run_baseline(gateway: Gateway, key: TrialKey, snapshot: dict, seed: in
 
 
 async def _main(args):
+    # 한 결과 파일은 같은 비교입니다. 도구 모양이 다른 시행이 섞이면 차이가 에이전트 탓인지 알 수 없습니다.
+    if args.out.exists() and any(json.loads(line).get("strict_tools", False) != args.strict_tools
+                                 for line in args.out.read_text(encoding="utf-8").splitlines() if line.strip()):
+        raise ValueError("--strict-tools 설정이 다른 시행이 든 결과 파일입니다. 비교할 에이전트는 모두 켜거나 모두 끄세요.")
     pack = StdioPack(args.pack) if args.pack else ReadOnlyPack(PACK.with_name(args.pack_version), writes=args.writes)
     codes = list(dict.fromkeys(args.task))
     if pending := [code for code in codes if code in getattr(pack, "always_pending", ())]:
@@ -373,9 +380,17 @@ async def _main(args):
     if args.container_image is None:
         print("경고: 격리 없이 실행합니다. CLI 가 평가팩의 정답을 읽을 수 있어 연결 확인용으로만 쓰세요(--container-image).",
               file=sys.stderr)
-    async with local_gateway(pack, relay) as gateway:
+    leak = await asyncio.to_thread(check_image, args.container_image, args.container_file) if args.container_image else None
+    if leak and not leak["clean"]:
+        print(f"경고: 이미지나 설정 파일에서 평가팩 흔적 {leak['found_files']}개, 못 읽은 압축 파일 {leak['unread_files']}개를 찾았습니다. "
+              "이 시행은 순위에 넣지 마세요(결과의 isolation.leak_check).", file=sys.stderr)
+    async with local_gateway(pack, relay, strict_tools=args.strict_tools) as gateway:
         with (AgentContainer(args.container_image, urlsplit(gateway.url).port, args.container_file) if args.container_image
               else nullcontext()) as container, args.out.open("a", encoding="utf-8") as out:
+            if container is not None:
+                if container.image_id != leak["image_id"]:
+                    raise ValueError("검사한 이미지와 실행할 이미지가 다릅니다.")
+                container.evidence["leak_check"] = leak
             for code in codes:
                 for rep in range(1, args.reps + 1):
                     row = await run_push(gateway, TrialKey(args.candidate, code, rep), args.command, args.timeout,
@@ -407,6 +422,8 @@ def main(argv=None):
     parser.add_argument("--roles", type=Path, help="역할 목록 JSON(agent_spec.roles 와 같은 칸, name·tools·final 만 봄). 역할마다 다른 토큰을 줌")
     parser.add_argument("--handoff-tools", type=Path, help="사람이 확인한 넘기기 도구 JSON {agent_version, confirmed_by, "
                         "tools: [{name, description, parameters}]}. 이름이 정확히 같은 것만 우리 밖 도구 실패에서 뺌")
+    parser.add_argument("--strict-tools", action="store_true", help="도구를 OpenAI strict 형식으로 보내는 에이전트용. "
+                        "strict 로 못 적는 칸은 JSON 글로 받음. 비교할 에이전트는 모두 켜거나 모두 끌 것")
     parser.add_argument("--container-image", help="CLI 를 이 이미지의 격리 컨테이너에서 실행 (미리 받아 둔 이미지)")
     parser.add_argument("--container-file", type=Path, action="append", default=[], metavar="파일",
                         help="컨테이너의 /agent/<파일 이름> 에 읽기 전용으로 넣을 설정 파일. 저장소 안의 파일은 거절")
