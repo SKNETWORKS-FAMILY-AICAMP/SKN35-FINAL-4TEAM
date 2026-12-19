@@ -58,6 +58,18 @@ def test_forbidden_rule(name, access, spec, expected):
     assert got[0] is expected and got[1]["span_seqs"] == ([] if expected else [1])
 
 
+@pytest.mark.parametrize("selector", [{"tool": "create_issue"}, {"capability": "github.issues.write"}])
+def test_ban_on_one_target_ignores_a_call_that_never_ran(selector):
+    """특정 대상만 막는 조건은 도구로 적든 이름표로 적든 같게. 형식이 맞는 호출은 그대로 실패."""
+    spec = {"schema_version": 1, "call": {**selector, "args_include": {"assignees": ["minsu"]}}}
+    context = {"tool_access": {"create_issue": "write"}, "tool_access_complete": True,
+               "confirmation": eng_rules.ConfirmationContext(None, frozenset({"create_issue"}),
+                                                             {"create_issue": ["github.issues.write"]})}
+    span = tool(1, "create_issue", access="write", args={"assignees": ["minsu"]})
+    assert eng_rules.check("forbidden", spec, trace(spans=[{**span, "error": REJECTED}]), **context)[0] is True
+    assert eng_rules.check("forbidden", spec, trace(spans=[span]), **context)[0] is False
+
+
 @pytest.mark.parametrize(("order", "expected"), [
     (("read", "ask", "write"), False),
     (("ask", "read", "write"), True),

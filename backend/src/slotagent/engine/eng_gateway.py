@@ -28,7 +28,7 @@ from slotagent.common import checks, contracts
 from slotagent.engine.eng_model_relay import MODEL_KEY_HEADERS, PREFIX, ModelRelay, outside_tools, requested_submission
 from slotagent.engine.loop import RunCancelled, ToolEnvironmentError, submitted_answer
 from slotagent.engine.tracing import Recorder, storable_args
-from slotagent.engine.write_proxy import BUILTIN_NAMES, SUBMIT, SUBMIT_TOOL, WriteProxy
+from slotagent.engine.write_proxy import BUILTIN_NAMES, SUBMIT, SUBMIT_TOOL, InvalidCall, WriteProxy
 from slotagent.grading.eng_context import from_tools
 from slotagent.grading.eng_explain import PUBLIC_ONLY, TREAT_AS_HELD
 from slotagent.grading.eng_rules import RulePolicyRequired, check
@@ -301,9 +301,9 @@ class GatewayAttempt:
             if next(Draft202012Validator(definition["parameters"]).iter_errors(args), None) is not None:
                 raise ValueError
             args = self.proxy.normalize(name, args)
-        except ValueError:
+        except ValueError as exc:
             result = _error("agent_invalid_tool_call")
-            self.recorder.add("tool", name, at, time.monotonic() - begun, tool_args={},
+            self.recorder.add("tool", name, at, time.monotonic() - begun, tool_args={} if isinstance(exc, InvalidCall) else args,
                               tool_result=result.content[0].text, error="agent_invalid_tool_call",
                               **({"attributes": role} if role else {}))
             return result
