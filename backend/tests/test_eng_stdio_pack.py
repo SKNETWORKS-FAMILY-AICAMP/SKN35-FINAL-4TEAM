@@ -37,7 +37,7 @@ def write(tmp_path, *, listed=SCHEMA, change=None, **mode):
     return path
 
 
-def run(pack, use, *, timeout_sec=20):
+def run(pack, use, *, timeout_sec=20, sealed=False):
     async def case():
         gateway = Gateway(pack, 8080)
         async with gateway.open(KEY, timeout_sec=timeout_sec) as trial:
@@ -45,7 +45,7 @@ def run(pack, use, *, timeout_sec=20):
             async with client(gateway, trial, httpx2.ASGITransport(app=gateway)) as mcp:
                 await use(mcp)
             trial.close()
-            return trial.result()
+            return trial.result(sealed=sealed)
 
     return asyncio.run(case())
 
@@ -65,8 +65,10 @@ def test_customer_server_and_answer_are_graded_with_trace(tmp_path):
     result = run(pack, solve)
     assert result["rule_success"] and result["practice_environment"] == "customer_stdio"
     assert [s["name"] for s in result["trace"]["spans"]] == ["list_issues"] and result["pack_sha256"] == pack.sha256
-    result = run(pack, guess)   # 자료를 안 보고 맞힌 답은 떨어짐
-    assert not result["rule_success"] and result["conditions"] == {1: True, 2: False}
+    result = run(pack, guess, sealed=True)   # 자료를 안 보고 맞힌 답은 떨어짐
+    assert result["failure_reason"] == "rule_failed" and result["conditions"] == {1: True, 2: False}
+    loose = run(pack, guess)   # 관문 밖에서 봤을 수 있으면 실패 대신 보류(② 12/19)
+    assert not loose["rule_success"] and loose["rule_undecidable"] and loose["undecided"] == {2: "outside_unobserved"}
     assert result["trace"]["spans"][0]["error"] == "agent_invalid_tool_call"
 
 

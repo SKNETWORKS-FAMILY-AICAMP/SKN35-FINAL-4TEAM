@@ -200,11 +200,12 @@ def test_customer_file_with_url_is_graded_and_marked(tmp_path):
             await mcp.call_tool("submit_answer", ANSWER)
 
         blind = run(pack, guess)
-    # 자료가 고정되지 않은 주소 서버: 정확한 값(info)은 보류, 본 기록(link)은 판정. 보류가 있으면 성공·실패를 확정하지 않음
+    # 자료가 고정되지 않은 주소 서버: 정확한 값(info)은 보류, 본 기록(link)은 판정. 중계가 없으면 안 본 것도 실패로 확정 못 함(② 12/19)
     assert first["practice_environment"] == second["practice_environment"] == "customer_http"
     for result, seen_148 in ((first, True), (second, True), (blind, False)):
         assert (result["rule_success"], result["failure_reason"]) == (False, "data_not_frozen")
-        assert result["conditions"] == {1: None, 2: seen_148} and result["undecided"] == {1: "data_not_frozen"}
+        assert result["conditions"] == {1: None, 2: seen_148 or None}
+        assert result["undecided"] == {1: "data_not_frozen", **({} if seen_148 else {2: "outside_unobserved"})}
     assert len({session for _, session, _ in seen if session}) == 3   # 시행마다 새로 접속
     assert json.dumps(first, ensure_ascii=False).count(url) == 0
 

@@ -36,7 +36,7 @@ def submit_call(name="submit_answer"):
     return name, json.dumps({"answer": json.loads(answer) if isinstance(answer, str) else answer})
 
 
-def run(pack, replies, use, *, reason=None, **options):
+def run(pack, replies, use, *, reason=None, handoff=None, sealed=False, **options):
     """use(http, gateway, trial) 로 에이전트 노릇을 하고 (시행 결과, 업체가 받은 요청)을 돌려줌."""
     seen, queue = [], list(replies)
 
@@ -50,13 +50,13 @@ def run(pack, replies, use, *, reason=None, **options):
         relay = ModelRelay("http://upstream/v1", REAL_KEY, "m", transport=httpx2.ASGITransport(app=app),
                            **{"price": PRICE, **options})
         gateway = Gateway(pack, 8080, relay)
-        async with gateway.open(KEY, timeout_sec=20) as trial:
+        async with gateway.open(KEY, timeout_sec=20, handoff=handoff) as trial:
             trial.start()
             async with httpx2.AsyncClient(transport=httpx2.ASGITransport(app=gateway),
                                           headers={"Authorization": f"Bearer {trial.credential}"}) as http:
                 await use(http, gateway, trial)
             trial.close()
-            return trial.result(termination_reason=reason, relay=relay), trial.credential
+            return trial.result(termination_reason=reason, relay=relay, sealed=sealed), trial.credential
 
     result, credential = asyncio.run(case())
     assert REAL_KEY not in json.dumps(result) and credential not in json.dumps(result)
@@ -201,6 +201,8 @@ def test_relay_refuses_without_reaching_upstream(pack):
     async def use(http, gateway, trial):
         assert (await ask(http, gateway, {"model": "other", "messages": []})).status_code == 403
         assert (await ask(http, gateway, path="/files")).status_code == 403
+        twice = '{"model": "m", "tools": [{"type": "web_search"}], "tools": []}'   # 업체가 앞의 것을 읽을 수 있음
+        assert (await http.post(gateway.model_url + "/responses", content=twice)).status_code == 403
         assert (await ask(http, gateway)).status_code == 200
         assert (await ask(http, gateway)).status_code == 403   # max_calls=1
         assert (await http.post(gateway.model_url + "/responses", headers={"Authorization": "Bearer x"})).status_code == 401
@@ -209,7 +211,53 @@ def test_relay_refuses_without_reaching_upstream(pack):
 
     result, seen = run(pack, [chat("끝")], use, max_calls=1)
     assert len(seen) == 1
-    assert result["model_rejections"] == ["model_not_allowed", "path_not_supported", "max_model_calls", "attempt_closed"]
+    assert result["model_rejections"] == ["model_not_allowed", "path_not_supported", "model_not_allowed",
+                                         "max_model_calls", "attempt_closed"]
+
+
+def test_provider_side_tools_and_remote_files_never_reach_upstream():
+    """컨테이너의 인터넷을 막아도 업체가 대신 공개 저장소를 열 수 있는 길."""
+    class Trial:
+        model_calls = ()
+        remaining_sec = staticmethod(lambda: 1)
+
+    def refusal(**body):
+        return ModelRelay("http://upstream/v1", REAL_KEY, "m")._refusal(Trial, {"model": "m", **body}, "m")
+
+    url = "https://raw.githubusercontent.com/o/r/main/pack.json"
+    declared = {"functionDeclarations": [{"name": "read"}]}
+    for tools in ([{"type": "web_search"}], [{"type": "web_search_preview"}], [{"type": "mcp", "server_url": url}],
+                  [{"type": "code_interpreter"}], [{"type": "shell"}], [{"type": "web_search_20250305", "name": "web_search"}],
+                  [{"type": "web_fetch_20250910", "name": "web_fetch"}], [{"googleSearch": {}}], [{"url_context": {}}],
+                  [declared, {"codeExecution": {}}], [{**declared, "googleSearch": {}}], {"googleSearch": {}}, ["x"],
+                  [{"type": "function", "name": "read"}, {"type": "unknown_new_tool"}]):
+        assert refusal(tools=tools) == "provider_tool_not_allowed", tools
+    hidden = {"type": "additional_tools", "role": "developer", "tools": [{"type": "web_search"}]}
+    assert refusal(input=["x", hidden]) == "provider_tool_not_allowed"
+    assert refusal(input=[{**hidden, "tools": [{"type": "function", "name": "read"}]}]) is None
+    for field in ("web_search_options", "mcp_servers", "plugins"):
+        assert refusal(**{field: [{"url": url}]}) == "provider_tool_not_allowed"
+    for body in ({"web_search_options": {}}, {"prompt": {"id": "pmpt_1"}}, {"cachedContent": "cachedContents/1"}):
+        assert refusal(**body) == "provider_tool_not_allowed", body
+    for body in ({"input": [{"role": "user", "content": [{"type": "input_file", "file_url": url}]}]},
+                 {"contents": [{"parts": [{"functionResponse": {"parts": [{"fileData": {"fileUri": url}}]}}]}]},
+                 {"systemInstruction": {"parts": [{"fileData": {"fileUri": url}}]}},
+                 {"input": [{"type": "function_call_output", "output": [{"type": "input_image", "image_url": url}]}]},
+                 {"messages": [{"role": "user", "content": [{"type": "image_url", "image_url": {"url": url}}]}]},
+                 {"messages": [{"role": "user", "content": [{"type": "tool_result", "content": [
+                     {"type": "document", "source": {"type": "url", "url": url}}]}]}]},
+                 {"contents": [{"role": "user", "parts": [{"fileData": {"fileUri": url}}]}]},
+                 {"contents": [{"role": "user", "parts": [{"file_data": {"file_uri": url}}]}]}):
+        assert refusal(**body) == "remote_content_not_allowed", body
+    for body in ({"tools": [{"type": "function", "function": {"name": "web_search"}}]},   # 에이전트 쪽 함수는 이름과 무관
+                 {"tools": [{"name": "read", "input_schema": {}}, {"type": "bash_20250124", "name": "bash"}]},
+                 {"tools": [{"type": "custom", "name": "p"}, {"type": "local_shell"}]}, {"tools": [declared]}, {"tools": None},
+                 {"messages": [{"role": "user", "content": f"주소 {url}"}]}, {"mcp_servers": [], "previous_response_id": "resp_1"},
+                 {"contents": [{"parts": [{"functionResponse": {"response": {"fileData": {"fileUri": url}}}}]}]},   # 도구 결과 값
+                 {"messages": [{"role": "user", "content": [{"type": "image_url", "image_url": {"url": "data:image/png;base64,A"}},
+                                                            {"type": "file", "file": {"file_data": "data:x"}}]}]},
+                 {"messages": [{"role": "assistant", "content": [{"type": "tool_use", "name": "t", "input": {"file_url": url}}]}]}):
+        assert refusal(**body) is None, body
 
 
 @pytest.mark.parametrize("bad", [chat("끝", usage=None), Response("깨진 글", media_type="application/json")])
@@ -302,7 +350,7 @@ def test_push_gives_agent_relay_address_but_not_the_real_key(pack, monkeypatch):
 @pytest.mark.parametrize(("path", "tools", "reply"), [
     ("/chat/completions", [{"type": "function", "function": {"name": n}} for n in ("bash", "ops_submit_answer")],
      chat(calls=[("bash", "{}"), submit_call()])),
-    ("/responses", [{"type": "web_search"}, {"type": "function", "name": "read_workflow_context"}], {"output": []})])
+    ("/responses", [{"type": "local_shell"}, {"type": "function", "name": "read_workflow_context"}], {"output": []})])
 def test_agent_own_tools_outside_gateway_are_listed(pack, path, tools, reply):
     async def use(http, gateway, trial):
         await asyncio.sleep(0.05)
@@ -310,7 +358,7 @@ def test_agent_own_tools_outside_gateway_are_listed(pack, path, tools, reply):
 
     result, _ = run(pack, [reply], use)
     chatting = path == "/chat/completions"
-    assert result["outside_tools"] == {"offered": ["bash"] if chatting else ["web_search"], "called": ["bash"] if chatting else []}
+    assert result["outside_tools"] == {"offered": ["bash"] if chatting else ["local_shell"], "called": ["bash"] if chatting else []}
     # 부른 것만 별도 실패, 목록에만 있으면 표시만(② 12/18)
     assert result["outside_gateway_tools"] == ("called" if chatting else "offered")
     assert (result["failure_reason"] == "outside_tool_used") is chatting and not result["rule_success"]

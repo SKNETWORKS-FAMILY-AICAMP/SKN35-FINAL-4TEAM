@@ -45,6 +45,7 @@ from slotagent.common.llm import Price  # noqa: E402
 from slotagent.engine.loop import Dependencies, run_agent  # noqa: E402
 from slotagent.engine.write_proxy import CONFIRM, SUBMIT, ToolExecutionError  # noqa: E402
 from slotagent.grading.eng_context import from_snapshot  # noqa: E402
+from slotagent.grading.eng_json_evidence import attempted  # noqa: E402
 from slotagent.grading.eng_rules import RulePolicyRequired, _calls, check, submitted_seq  # noqa: E402
 from slotagent.grading.eng_suspects import wrong_approval  # noqa: E402
 
@@ -228,8 +229,8 @@ def surplus_write(spec: dict, trace: dict, context: dict) -> list[int]:
 
 
 def link_boundary(spec: dict, trace: dict, context: dict) -> list[int]:
-    """근거 조회가 먼저여야 하는 호출(대개 쓰기). 채점과 같은 경계: v2 는 마지막 정상 호출, v3 는 오류도 센 첫 호출."""
-    tools = [s for s in trace["spans"] if s["kind"] == "tool"]
+    """근거 조회가 먼저여야 하는 호출(대개 쓰기). 채점과 같은 경계: v2 는 마지막 정상 호출, v3 는 오류도 센 첫 호출(실행 전 거절은 뺌)."""
+    tools = attempted([s for s in trace["spans"] if s["kind"] == "tool"])   # v2 는 어차피 오류 호출을 뺌
     marks, _ = _calls(tools, spec["seen"]["before"], {w["span_seq"] for w in trace["write_intents"]},
                       context["tool_access"], context["tool_access_complete"], context["confirmation"])
     if spec["schema_version"] == 2:

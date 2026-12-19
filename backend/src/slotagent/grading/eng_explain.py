@@ -20,6 +20,7 @@ from psycopg.rows import dict_row
 
 from slotagent.common import checks
 from slotagent.grading.eng_context import from_snapshot
+from slotagent.grading.eng_json_evidence import attempted
 from slotagent.grading.eng_pipeline import _load, check_conditions, load_trace, without_reasoning
 from slotagent.grading.eng_policy import check_policy, policy_context
 from slotagent.grading.eng_rules import TraceError, _calls
@@ -48,7 +49,7 @@ def read_after_approval(spec: dict, span_seqs: list, trace: dict, context: dict)
     if spec.get("schema_version") != 3 or "before" not in spec.get("seen", {}):
         return False
     tools = sorted((s for s in trace["spans"] if s["kind"] == "tool"), key=lambda s: s["seq"])
-    marks, _ = _calls(tools, spec["seen"]["before"], {w["span_seq"] for w in trace["write_intents"]},
+    marks, _ = _calls(attempted(tools), spec["seen"]["before"], {w["span_seq"] for w in trace["write_intents"]},
                       context["tool_access"], context["tool_access_complete"], context["confirmation"])
     asked = marks and marks[0].get("attributes", {}).get("confirmation_span_seq")   # 승인된 쓰기에만 있음
     if not asked:

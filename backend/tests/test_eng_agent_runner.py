@@ -146,7 +146,8 @@ def test_earlier_surplus_write_is_not_hidden_by_a_later_wrong_write():
     assert seqs.index(spot) == len(plan) + 1
 
 
-@pytest.mark.parametrize(("version", "first_error", "expected"), [(2, None, 2), (3, None, 1), (3, "agent_invalid_tool_call", 1)])
+@pytest.mark.parametrize(("version", "first_error", "expected"), [(2, None, 2), (3, None, 1), (3, "tool_error", 1),
+                                                                 (3, "agent_invalid_tool_call", 2)])
 def test_location_uses_the_same_boundary_as_grading(version, first_error, expected):
     proof = {"result_contains": ["needle"]} if version == 2 else {"record": {"state": "needle"}}
     link = {"schema_version": version, "key": "proof", "gate": True, "supports": [],
