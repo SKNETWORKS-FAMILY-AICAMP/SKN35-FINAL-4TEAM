@@ -16,6 +16,9 @@ servers.json — 운영자가 신뢰한 MCP 서버 설정 (후보·모델에서 
   서버 인자(local argv·docker arguments)의 "{task_code}" 는 풀이마다 DB 문항 코드(sa_tasks.code)로 바뀝니다.
   예: ② 파일럿 서버 "arguments": ["--task-code", "{task_code}"]. 모델·후보가 고르는 값이 아닙니다.
 
+--agents agents.json 을 주면 외부 에이전트 후보(whole_agent, cli)도 이 PC 의 Docker 로 실행합니다(모양은 engine/eng_external.py).
+맞는 설정이 없는 워커는 그 풀이를 잡지 않고 남겨 둡니다(할 일이 없을 때 한 번 알림).
+
 기본은 풀이만 돌립니다. 다음 단계는 옵션으로 켭니다 (미구현·유료 처리를 기본값으로 돌리지 않음):
   --grade  ② 분류 함수(pack_classify.classify)로 채점. judge.settings 가 등록된 도메인이면 판정 모델을 부릅니다.
   --stats  ③ 분석·리포트(registry.HANDLERS). ③ 함수가 미구현이면 그 작업이 바로 failed 가 되니 구현 뒤에 켜세요.
@@ -33,7 +36,7 @@ from functools import partial
 from pathlib import Path
 from threading import Event
 
-from slotagent.common import db
+from slotagent.common import db, queue
 from slotagent.common.llm import ProviderModel
 from slotagent.engine.eng_docker import DockerServer, DockerStdioConfig, ReadOnlyMount
 from slotagent.engine.eng_stdio import LocalStdioConfig
@@ -83,16 +86,16 @@ def _step(label, fn) -> bool | None:
 
 
 def serve(
-    connect, worker_id, *, deps, stdio, classify=None, stats=None, idle_sec=2.0, stop: Event | None = None, drain=False
+    connect, worker_id, *, deps, stdio, classify=None, stats=None, idle_sec=2.0, stop: Event | None = None, drain=False, agents=None
 ):
     """stop 이 켜질 때까지 반복합니다. drain 이면 할 일이 없어지는 순간 끝냅니다. 처리한 작업 수를 돌려줍니다.
 
     classify 를 주면 채점, stats({"analyze": fn, "report": fn})를 주면 분석·리포트 작업도 같이 처리합니다.
     """
     stop = stop or Event()
-    done = 0
+    done, warned = 0, False
     while not stop.is_set():
-        steps = [_step("풀이", lambda: run_once(connect, worker_id, deps=deps, stdio=stdio))]
+        steps = [_step("풀이", lambda: run_once(connect, worker_id, deps=deps, stdio=stdio, agents=agents))]
         if classify is not None and not stop.is_set():
             steps.append(_step("채점", lambda: grade_once(connect, f"{worker_id}-grade", classify=classify)))
         if stats is not None and not stop.is_set():
@@ -100,10 +103,19 @@ def serve(
         done += steps.count(True)
         if True in steps:
             continue
+        if not warned and None not in steps:
+            waiting = _step("확인", lambda: _waiting(connect, agents))
+            if warned := bool(waiting):
+                log.warning("실행 설정(--agents)이 맞는 워커를 기다리는 외부 에이전트 풀이 %d개", waiting)
         if drain and None not in steps:
             break
         stop.wait(idle_sec)  # 할 일이 없거나 실패(DB 끊김 등)면 쉬었다가 다시 봅니다.
     return done
+
+
+def _waiting(connect, agents) -> int:
+    with connect() as conn:
+        return queue.waiting_for_setup(conn, agents.hashes() if agents is not None else [])
 
 
 def _classify():
@@ -118,9 +130,16 @@ def _stats():
     return {k: HANDLERS[k] for k in STATS_KINDS}
 
 
+def _agents(path):
+    from slotagent.engine.eng_external import AgentSetups
+
+    return AgentSetups.load(path)
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="slotagent.workers.eng_serve")
     parser.add_argument("--stdio", required=True, help="MCP 서버 설정 JSON 경로")
+    parser.add_argument("--agents", help="외부 에이전트 실행 설정 JSON 경로")
     parser.add_argument("--worker-id", default=socket.gethostname())
     parser.add_argument("--idle-sec", type=float, default=2.0)
     parser.add_argument("--drain", action="store_true", help="할 일이 없으면 끝냄")
@@ -142,6 +161,7 @@ def main(argv=None) -> int:
         idle_sec=args.idle_sec,
         stop=stop,
         drain=args.drain,
+        agents=_agents(args.agents) if args.agents else None,
     )
     log.info("워커 종료: 작업 %d건", done)
     return 0

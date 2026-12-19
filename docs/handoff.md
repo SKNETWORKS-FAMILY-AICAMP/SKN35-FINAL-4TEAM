@@ -1,5 +1,85 @@
 # 작업 인계 기록
 
+## 2026-12-20 · Claude(2번) · taemin (판정기 오류 사례 ② 회신, rc-1.16 예정, 0원, 코드 변경 없음)
+
+- `DEPLOY_RECOVERY-X001`(Docker Agent 15건 중 1건, trial `95240d01ef404e4cbf6d56400bee57dc`): **판정기 오류로 확인(②), rc-1.16 비교 대상.** 저장된 판정은 안 고치고 실패로 둠(13/15 그대로).
+- ② 가 `pack_judge.py` 에 rc-1.16 을 만듦(rc-1.15 는 그대로). **본실험은 rc-1.16 비교가 끝나고 판정기 버전을 정한 뒤에 시작.** 정해지면 `judge.settings` 새 시드와 `scripts/eng_agent_judge.py` 44행의 버전도 맞출 것. 유료 비교는 건수·예상 비용을 먼저 정함.
+- ② 문구의 빈틈 두 가지를 찾아 고친 문구를 제안: (1) 짐작한 이름으로 좁혀 조회해 대상이 하나만 나온 경우, (2) 확인 도구 응답이 되돌려 준 에이전트 글을 잇는 기록으로 보는 경우.
+- 같은 구조 dev 유형의 rc-1.15 판정 18건 중 grounded 실패는 이 1건. 모두 업무 정보를 조회한 풀이라 조회 안 한 풀이의 실패율은 모름.
+- 보낸 것(12/20 전달함, 답 기다림): `D:\final_test\to_role2\judge_rc116_reply_1220.md`, `judge_rc115_docker_agent15_1220.zip`(실행 15건·판정 14건, 키 검색 0건).
+
+## 2026-12-20 · Claude(2번) · taemin ("에이전트 전체" 자리를 등록 때 만듦, 0원, 커밋 안 함)
+- `checks.build_slots`·`baseline_component`·`check_baseline`: `spec_upload`·C2·`runtime.answer_tool=true` 인 에이전트에만 마지막 자리로 생김(service·access null, 기준 = `whole_agent` `run_by=engine`). 이미 등록된 에이전트에는 안 만듦.
+- 계약: `register_agent_response` 의 slots service·access 에 null 허용, 화면 타입 재생성, `live-setup.tsx` 자리 이름 표시. DB 변경 없음.
+- 고친 파일: `common/checks.py`, `contracts/schemas/api.schema.json`, `contracts/CHANGELOG.md`, `frontend/src/types/contracts.ts`, `live-setup.tsx`, `tests/test_eng_registration.py`. 관련 시험·ruff·tsc 통과, 전체 시험과 브라우저 확인은 안 함.
+- 남은 것(④): 후보 등록에서 `check_whole_agent` 호출과 `confirmed_by` 저장. 지금은 역할·넘기기 도구가 틀린 후보도 등록은 되고, 실험을 만들 때 거절됨.
+
+## 2026-12-20 · Claude(2번) · taemin (외부 에이전트 거절 이유 알려 주기, 두 에이전트 같은 조건 비교, 약 2,910원, 커밋 안 함)
+
+- **거절 이유**: 우리 루프는 `runtime.clarify_invalid_calls` 로 틀린 호출에 허용값을 알려 주는데 외부 에이전트 관문에는 없었음. 관문도 팩 선언(`interface.clarify_invalid_calls`)을 따라 같은 글을 돌려줌(`loop.invalid_call_feedback` 공용, 고객 문항 파일은 늘 켬). 틀린 이름을 대신 고쳐 받지는 않음. 엔진 동작은 그대로.
+- 원인: HolmesGPT 는 도구 정의의 안쪽 enum(쓸 수 있는 도구 이름)을 모델에 안 넘김. 11/29 에 `functions.` 접두사를 막으려고 넣은 enum 이 빠져 실수가 되살아남.
+- **같은 조건 비교**(gpt-6.2-sol, 1222 dev 같은 10문항 x 1회, strict 켬, 격리+중계, 이미지 깨끗): 규칙 채점 Docker Agent 9/10, HolmesGPT 9/10, 떨어진 문항도 같음(`CLOUD_COST_ATTRIBUTION-001`). 판정기는 18건 중 17건까지, 모두 통과(비용 상한 3,000원 때문에 HolmesGPT `DEAD_LETTER_SAFE_REDRIVE-001` 하나 남음).
+- 비용 758원 / 1,452원(HolmesGPT 가 입력 토큰을 약 2배 씀), 준비 시간 뺀 풀이 합 83초 / 100초. 10문항 1회라 순위 근거 아님.
+- 이 10문항에서는 거절이 0건이라 **고친 응답이 실제로 도움이 되는지는 아직 못 봄**(gpt-5.4-mini 로 실패했던 4문항 재실행 필요).
+- 워커 실행(`eng_external._TrialPack`)도 스냅숏 runtime 의 `clarify_invalid_calls` 를 따름(X3 세션이 넣음).
+- **약한 모델 비교**(gpt-5.4-mini, 같은 조건, 같은 12문항 x 1회, 규칙 채점만, 848원): Docker Agent 통과 5·판정 대기 2·실패 5, HolmesGPT 통과 7·대기 2·실패 3. 갈린 문항은 2개로 모두 HolmesGPT 만 통과(우연일 수 있음, 순위 근거 아님). 비용 297 / 552원. 상한 때문에 15문항 중 12문항.
+- HolmesGPT 실패 3 중 1건은 조건 10개를 다 맞히고 자기 할 일 목록(`TodoWrite`)을 써서 `outside_tool_used`. 안 고침, ② 에게 물을 글 `D:\final_test\to_role2\internal_memo_tool_question_1220.md`(12/20 전달함, 답 기다림).
+- 이번 설정(strict·Responses)에서는 mini 도 `functions.` 실수가 없어 거절 이유의 효과는 여전히 못 봄.
+- 시험: 관련 시험 통과. `test_eng_external.py::test_engine_trial_uses_our_loop_and_records_time[whole_agent]` 은 돌릴 때마다 통과·실패가 갈림(X3 세션 시험, 이 변경과 무관). 전체 시험 안 함. 기록 `D:\final_test\holmes_container_1219\sol`.
+
+## 2026-12-19 밤 · Claude(2번) · taemin (에이전트 전체 비교를 워커가 실행, 약 53원, 커밋 안 함)
+
+- `whole_agent` 후보가 워커에서 실행·저장됨. `run_by=engine` = 우리 루프(다른 버전의 모델·지시문·역할), `run_by=cli` = 격리 컨테이너 + 모델 중계 + 관문(`engine/eng_external.py`). 워커 옵션 `--agents agents.json`.
+- 옮김: `scripts/eng_agent_container.py`·`eng_image_check.py` → `backend/src/slotagent/engine/`, 실행 함수는 `engine/eng_agent_push.py`. `scripts/eng_agent_connect.py` 사용법은 그대로.
+- 실제 확인: Docker Agent + Sonnet 5.5, 임시 DB, 가짜 조회 결과로 4번 실행. 마지막 실행에서 조회 → 제출 → 저장까지 됨. 
+- 1222(잠그기 전) dev 5문항 × 우리 엔진(gpt-6.2-sol)·Docker Agent(Sonnet 5.5) × 1회를 임시 DB 에서 채점까지(12/20, 약 1,002원, `D:\final_test\whole_agent_run_1219\grade_1222.py`): 10/10 통과, 승인받은 쓰기 1문항 포함. 1회씩이고 모델·지시문이 달라 순위 근거 아님. 공용 DB 로는 안 돌림.
+- **확인받을 것** (①이 먼저 정해 적용)
+  1. DB 에는 `setup_hash` 만 있어 실행 명령·설정 파일은 워커 PC 의 파일로 받고 해시를 대조. 다르면 실행 안 함.
+  2. 계약 설명은 engine 도 "관문을 거쳐" 실행이라고 적혀 있는데, 코드는 기존 루프로 바로 실행. 계약은 안 고침.
+  3. 관문 밖 도구를 부른 풀이는 답이 맞아도 `agent_error / agent_invalid_tool_call` 로 저장. 첫 실패 종류의 새 값은 ② 대기.
+  4. 제출 기록은 마지막 span(`plan`, `gateway`)에 남기고 `submitted_seq` 가 이것을 먼저 봄.
+- 지금 거절하는 것: sealed·relay 가 아닌 후보(DB 채점에 미관측 보류가 없음), 모델이 둘 이상, 러너 연결 에이전트, `answer_tool` 을 안 켠 에이전트. strict_tools 는 꺼짐.
+- 외부 풀이는 재생 불가(재채점만). 모델 호출 상한은 우리 엔진과 같은 `runtime.max_steps`, 넘으면 `agent_max_steps`.
+- 사용량을 모르는 호출이 있으면 `cost_source=none`, 비용 칸은 비움. 이때 예산 확인에는 넉넉한 어림값을 더함(입력 2바이트 = 1토큰, 출력은 요청 상한 또는 8,000토큰). 어림값은 gateway span 의 `gateway.unmeasured_krw` 에만 남김.
+- 공용 DB 에 0020·0021 적용함(12/20, 사용자 승인). 행 수 그대로, 칸·제약·색인·트리거가 저장소 0001~0021 과 같음.
+- 맞는 실행 설정이 없는 워커는 외부 풀이를 잡지 않고 남겨 두고 한 번 알림(`queue.lease(setups=)`).
+- 강제로 꺼진 실행이 남긴 컨테이너·망은 다음 실행이 지움. 관문 포트가 닫힌 것만 지우므로 돌고 있는 다른 실행은 안 건드림(실제 Docker 확인).
+- 남이 공개한 두 역할 에이전트로 1222 dev 1문항 실제 실행·채점 통과(83원). 그 지시문은 span 에 안 남음(`config_snapshot` 에는 있음).
+- **통계는 아직 `container_used`·`relay_used`·`leak_check_clean`·`wall_sec` 를 안 봄(③).** 고치기 전에는 이 후보로 순위·판정을 내지 않음. 글: `D:\final_test\to_role3\whole_agent_stats_1220.md`(아직 안 보냄).
+- 남은 일: 등록 화면·저장(④), 시간 비교 기준(③).
+
+## 2026-12-19 밤 · Claude(2번) · taemin (② 1222 사람 확인 20문항 회신 받음, 잠금 문구 확정, 0원, 등록·잠금 안 함)
+
+- ② 회신: 20문항(1222 에서 바뀐 8 + held 무작위 12) 모두 정답과 같음, 공개 규칙에 없는 채점 없음, 고칠 문항 없음. **1222 를 그대로 잠그기로 ①② 합의.** 새 버전 없음.
+- 해시는 `origin/minha` 의 값과 같음: 팩 `sha256:ec93317111f3885f75f37d5cc4c9bc55f33790c442bf41004086de27f9159232`, 자료 `sha256:07b91a8ce5e031532edc59afacfb2f87393d8d48581a81f578616f1684103ace`.
+- **잠금 기록에 그대로 넣을 문구**: "1221의 350문항과 1222에서 바뀐 8문항을 AI(ChatGPT, 모델 이름 확인 안 됨)가 정적 검수, 2026-12-19. 나머지 342문항은 1221과 같음. 사람은 20문항을 확인(② 박민하, 2026-12-19, 문항 제작 참여자). 전체 사람 검수와 독립적인 사람 검수는 하지 않음."
+- 같이 적을 것: (1) `checked_by` 는 검사 결과를 확인한 사람이고 문항을 검수한 사람이 아님. (2) `pack.json` 의 "1221 독립 검수(350문항) 반영"은 AI 검수를 뜻함. (3) 20문항 확인으로 나머지 문항이 모두 맞다고 말할 수 없음.
+- 주의: pack 8 때 쓴 `D:\final_test\pack1218_1218\record_and_lock.py` 는 검수자를 "고태민(팩 작성자 아님)"으로 적음. 1222 에는 이 검수 문구를 쓰지 말 것.
+- 순서(로드맵이 끝난 뒤): 채점기 최종 버전 확정해 ② 에게 알림(0.5.0 에서 바뀌면 ①② 모두 검사 다시) → 1222 이미지 대조 → DB 등록·잠금 → ② 에게 DB 팩 번호·해시 알림.
+- 기다리는 것: ChatGPT 모델 이름(② 첨부 파일에 채운 문구가 있다고 함, 아직 못 봄. 확인되면 문구에 넣음).
+- **12/20 추가**: ② 가 1222 를 dev 에 올림(`27e64ffc`, `3526fdd5` 포함). 1222 폴더는 앞서 검사한 `2157f3ec` 와 같고 `packs/README.md` 에 20문항 확인이 들어감. `calls` 기준(쓰기·확인은 모자라도 실패) 동의.
+- **본실험·순위용 외부 에이전트 실행 전에 dev 를 taemin 에 받을 것.** 이미지 검사(`eng_image_check.known`)가 로컬 `packs/` 의 팩 해시를 찾는데 taemin 에는 1222 폴더가 없음. 12/20 확인 때는 빨리 감기로 받을 수 있고 커밋 안 된 파일과 겹치지 않았음.
+- 순위는 `leak_check.clean` 이 true 인 시행만(② 요청): `scripts/eng_agent_summary.py` 는 이미 그렇게 함(기록 없음도 뺌). ③ 에게는 `D:\final_test\to_role3\ranking_condition_1219.md` 에 같은 기준이 있음.
+
+## 2026-12-19 밤 · Claude(2번) · taemin (외부 에이전트 결과 요약·판정기 붙이기, 약 1,720원, 커밋 안 함)
+
+- 새 명령 `scripts/eng_agent_summary.py 결과.jsonl ... [--leak-check 검사.json] [--json]`. 모델 호출·DB 없음, 순위·통계 판정 없음(③ 몫).
+- 성공률에는 격리 컨테이너 + 모델 중계 + `leak_check.clean=true` 시행만 넣음. 나머지는 이유별 건수. 보류·판정기 대기가 있으면 범위(모두 실패 ~ 모두 통과)로 적고, 환경 오류는 성공률에서 빼고 건수만 적음. 고객 주소 서버는 성공률 없이 건수만.
+- 팩·자료 서버·strict 설정이 다르거나 같은 후보·문항·반복이 겹치면 거절. 푼 문항이 다른 후보끼리는 경고.
+- `eng_image_check.py` 결과에 같이 검사한 설정 파일 이름(`agent_files`) 추가.
+- 시범 15건(Docker Agent, Sonnet 5.5, dev, 1218 팩): 통과 11, 실패 1, 판정기 대기 3 = 73%~93%. 이미지 검사는 같은 이미지 id 로 나중에 한 것을 붙임.
+- **판정기 붙이기** `scripts/eng_agent_judge.py 결과.jsonl --pack-version ... --out 판정.jsonl`: ② 판정기(rc-1.15, 시드 0002·0011 과 같은 설정)를 저장된 기록에 돌림. DB·에이전트 재실행 없음, 비용 상한, 이어 하기. 규칙을 통과한 시행도 넣음(공식 채점과 같음). 요약에는 `--judged` 로 붙임. 일부만 판정했거나 기록이 다르면 거절.
+- 위 15건 판정(652원): 대기 3건 모두 통과, 규칙 통과 1건(`DEPLOY_RECOVERY-X001`)이 떨어져 **13/15 = 87%**. 그 1건은 기록을 보면 답이 맞고 판정기가 서비스·저장소를 잇는 조회(span 6)를 놓침. 고치지 않고 실패로 둠, 요약이 뒤집힌 시행을 따로 보임. ② 에게 보낼 글 `D:\final_test\to_role2\judge_grounded_miss_1219.md`(전달함, 12/20 회신 받음).
+- **이미지 검사 속도**: HolmesGPT 이미지(1.26GB) 324초 → 1분 남짓. 전 방식은 2.5GB 쯤부터 10분 상한에 걸려 깨끗해도 성공률에서 빠졌음. 무작위 3,000건에서 전 방식이 찾은 것을 놓친 것 0.
+- **두 번째 에이전트**: HolmesGPT 0.49.0(`holmesgpt-local:0.49.0`, 내 PC 빌드)이 격리 컨테이너+중계에서 조회·채점까지 됨(1문항, gpt-5.4-mini, 47원). 제출 안내가 없어 글로만 답함 → 안내 문장을 넣음. 1222 dev 15문항 x 1회(652원) + 판정 8건(294원) = **8/15 = 53%**(규칙 실패 4, 미제출 3), 밖의 도구 호출 0, 환경 오류 0. 모델이 달라 Docker Agent(Sonnet, 1218)와 비교하지 말 것. 기록 `D:\final_test\holmes_container_1219`.
+- 찾은 것: HolmesGPT 는 확인 요청의 `tool_name` 을 `functions.create_issue` 처럼 적어 6번 중 5번 거절됨(쓰기 5문항 중 4문항 실패). 같은 모델이 우리 루프에서는 20번 중 0번, Docker Agent 도 0번. 거절 응답이 `agent_invalid_tool_call` 뿐이라 무엇이 틀렸는지 안 알려 줌. 고침(아래 12/20 기록).
+- 실수: 시험의 가짜 모델이 판정기까지 안 넘어가 실제 OpenAI 를 두 번 부름(약 76원). 고침.
+- 남은 일: 두 에이전트를 같은 모델·같은 팩으로 비교, 워커로 돌린 DB 결과를 요약이 읽는 것.
+
+## 2026-12-19 밤 · Claude(2번) · taemin (H4 복합 문항 실제 기록, 약 512원, 코드 변경 없음)
+- `D:\final_test\h4_complex_1219\README.md`. gpt-6.2-sol, 1222(잠그기 전) dev 복합 조회 6문항 × base·plan_replan × 1회, 조회 전용, 규칙 채점만: 둘 다 6/6 통과. 3문항은 두 구조의 조회 순서가 달랐음. 필요한 자료를 안 본 저장 기록은 그 `link` 조건에서 실패.
+- 한계: 1회씩이라 순위 근거 아님. 쓰는 복합 문항은 안 돌림. 계획을 고친 사례 0/6 이라 H3 의 재계획은 아직 못 봄.
+
 ## 2026-12-19 밤 · Claude(2번) · taemin (다른 에이전트 버전을 비교 후보로, 공개 동의 DB `0021`, 0원)
 - `whole_agent.agent_version_id`: 모델·지시문·역할만 그 버전 것, 도구·서버·한도는 자리 것. 본인 것이거나 주인이 공개에 동의한 버전만(사용자 결정).
 - `0021` `sa_agent_version_shares`: 버전마다 동의, 취소는 시각만 적음, 다시 공개하면 새 행. 조회는 `checks.comparable_version`. 공용 DB 미적용.

@@ -233,13 +233,13 @@ def _stop_experiment(conn, experiment_id: int, reason: str) -> int:
     return len(ids)
 
 
-def check_budget(conn, experiment_id: int) -> bool:
-    """FR-RUN-08. 비용 장부(cost_ledger) 합이 예산 이상이면 멈추고 False."""
+def check_budget(conn, experiment_id: int, reserved=0) -> bool:
+    """FR-RUN-08. 비용 장부(cost_ledger) 합이 예산 이상이면 멈추고 False. reserved = 장부에 없지만 썼을 수 있는 금액(외부 에이전트)."""
     budget = _one(conn, "SELECT budget_krw FROM sa_experiments WHERE experiment_id=%s", experiment_id)
     if budget is None:
         return True
     spent = _one(conn, "SELECT coalesce(sum(cost_krw), 0) FROM sa_cost_ledger WHERE experiment_id=%s", experiment_id)
-    if spent >= budget:
+    if spent + reserved >= budget:
         stop_experiment(conn, experiment_id, "budget")
         return False
     return True

@@ -34,7 +34,7 @@ from slotagent.engine.eng_model_relay import (
     requested_submission,
 )
 from slotagent.engine.eng_strict_tools import original_arguments, strict_schema
-from slotagent.engine.loop import RunCancelled, ToolEnvironmentError, submitted_answer
+from slotagent.engine.loop import RunCancelled, ToolEnvironmentError, invalid_call_feedback, submitted_answer
 from slotagent.engine.tracing import Recorder, storable_args
 from slotagent.engine.write_proxy import BUILTIN_NAMES, CONFIRM, SUBMIT, SUBMIT_TOOL, InvalidCall, WriteProxy
 from slotagent.grading.eng_context import from_tools
@@ -83,6 +83,7 @@ class ReadOnlyPack:
         self.tasks = {code: t for code, t in self.tasks.items() if t["template"] in dev}
         manifest = json.loads((root / "practice/servers.json").read_text(encoding="utf-8"))
         self.tools = [tool for tool in manifest["tools"] if writes or tool["access"] == "read"]
+        self.clarify_invalid_calls = bool(manifest.get("interface", {}).get("clarify_invalid_calls"))
         self.scopes = checks.template_scope(self.tools, dev.values())
         spec = importlib.util.spec_from_file_location("eng_gateway_practice", root / "practice/server.py")
         if spec is None or spec.loader is None:
@@ -150,7 +151,7 @@ class GatewayAttempt:
         self.data = None   # Gateway.open 이 시행 시작 전에 연결합니다.
         self.env_failure = None
         self.allowed = {tool["name"]: tool for tool in pack.tools}
-        self.proxy = write_proxy(pack.tools, self.task)
+        self.proxy = write_proxy(pack.tools, self.task, always=getattr(pack, "same_builtins", False))
         self.scope = pack.scopes[self.task["template"]]
         # 고객이 운영하는 주소 서버는 자료가 고정되지 않아 정확한 값 조건을 판정하지 않습니다(② 12/18).
         self.held = pack.environment == "customer_http"
@@ -174,6 +175,7 @@ class GatewayAttempt:
         self.late_answers = []
         self.model_calls = []
         self.model_rejections = []
+        self.before_model = self.on_model = None   # 워커(eng_external)가 예산 확인과 호출별 기록에 씀
         self.lock = asyncio.Lock()
 
     def start(self):
@@ -307,10 +309,19 @@ class GatewayAttempt:
                     return _error("attempt_expired")
                 error = self.env_failure = exc.reason
                 result = _error(error)
+            if error == "agent_invalid_tool_call":
+                result = self._invalid(self.allowed[name], result)
             fields = {"tool_args": args, "tool_result": result.content[0].text, **({"error": error} if error else {}),
                       **({"attributes": tags} if tags else {})}
             self.recorder.add("tool", name, at, time.monotonic() - now, **fields)
             return result
+
+    def _invalid(self, definition: dict, plain: types.CallToolResult | None = None) -> types.CallToolResult:
+        """틀린 호출의 응답. 도구 정의의 안쪽 허용값을 모델에 안 넘기는 에이전트가 있어(HolmesGPT), 팩이 정한 대로 이유를 알려 줍니다."""
+        if not getattr(self.pack, "clarify_invalid_calls", False):
+            return plain or _error("agent_invalid_tool_call")
+        shown = strict_schema(definition["parameters"]) if self.strict_tools else definition["parameters"]
+        return types.CallToolResult(content=[types.TextContent(type="text", text=invalid_call_feedback(shown, ()))], isError=True)
 
     def _leaks(self, text: str) -> bool:
         return any(token in text for token in self.credentials)
@@ -332,7 +343,7 @@ class GatewayAttempt:
                 raise ValueError
             args = self.proxy.normalize(name, args)
         except ValueError as exc:
-            result = _error("agent_invalid_tool_call")
+            result = self._invalid(definition)
             self.recorder.add("tool", name, at, time.monotonic() - begun, tool_args={} if isinstance(exc, InvalidCall) else args,
                               tool_result=result.content[0].text, error="agent_invalid_tool_call",
                               **({"attributes": role} if role else {}))
@@ -563,10 +574,10 @@ def check_handoff(handoff: dict | None, tools) -> dict | None:
     return handoff
 
 
-def write_proxy(tools: list[dict], task: dict) -> WriteProxy | None:
-    """쓰기 도구가 있는 구성에서만. 확인 도구는 우리 실행 루프처럼 모든 문항에 같은 모양으로 줍니다."""
+def write_proxy(tools: list[dict], task: dict, *, always: bool = False) -> WriteProxy | None:
+    """쓰기 도구가 있는 구성에서만(always 면 늘). 확인 도구는 우리 실행 루프처럼 모든 문항에 같은 모양으로 줍니다."""
     names = [tool["name"] for tool in tools if tool["access"] == "write"]
-    if not names:
+    if not names and not always:
         return None
     return WriteProxy({"tools": tools, "write_tools": names, "runtime": {"answer_tool": True}},
                       task.get("confirmation"), task.get("write_scenario"))

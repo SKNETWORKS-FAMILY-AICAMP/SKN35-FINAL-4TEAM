@@ -51,6 +51,13 @@ def _request(body: dict) -> dict:
             "new_input": _clip(rest[last + 1:]), "offered_tools": _offered(body.get("tools"))}
 
 
+def _max_output(body: dict) -> int | None:
+    config = body.get("generationConfig")
+    found = [v for v in (*(body.get(k) for k in ("max_tokens", "max_completion_tokens", "max_output_tokens")),
+                         config.get("maxOutputTokens") if isinstance(config, dict) else None) if type(v) is int and v > 0]
+    return max(found, default=None)
+
+
 def _offered(tools) -> list[str]:
     names = []
     for tool in tools if isinstance(tools, list) else []:
@@ -198,7 +205,10 @@ class ModelRelay:
         if any(_remote_content(body.get(key)) for key in (
                 "messages", "input", "contents", "system", "systemInstruction", "system_instruction")):
             return "remote_content_not_allowed"
-        return "max_model_calls" if len(trial.model_calls) >= self.max_calls else None
+        if len(trial.model_calls) >= self.max_calls:
+            return "max_model_calls"
+        before = getattr(trial, "before_model", None)
+        return before() if before is not None else None
 
     def _headers(self, request) -> dict:
         headers = {"Content-Type": "application/json", "Accept-Encoding": "identity"}
@@ -227,7 +237,8 @@ class ModelRelay:
             return
         record = {"call": len(trial.model_calls) + 1, "started_at": datetime.now(UTC).isoformat(),
                   "at_sec": trial.timeout_sec - trial.remaining_sec(), "status": None,
-                  **({"role": role} if role else {}), **_request(body)}
+                  **({"role": role} if role else {}), **_request(body),
+                  "request_bytes": len(raw), "max_output": _max_output(body)}
         trial.model_calls.append(record)
         begun, chunks, streamed, finished, sent = time.monotonic(), [], False, False, False
         try:
@@ -261,6 +272,8 @@ class ModelRelay:
                     record.update(_response(_payload(b"".join(chunks), streamed)))
                 except (ValueError, KeyError, TypeError, AttributeError):
                     record["error"] = record.get("error", "unreadable_response")
+            if getattr(trial, "on_model", None) is not None:
+                trial.on_model(record)
 
     def usage(self, calls: list[dict]) -> tuple[dict, float | None]:
         """(합계, 비용). 사용량을 모르는 호출이 하나라도 있으면 합계를 추정하지 않고 비워 둡니다."""

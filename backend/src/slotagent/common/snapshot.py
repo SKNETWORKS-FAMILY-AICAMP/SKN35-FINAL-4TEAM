@@ -13,6 +13,8 @@
    단, 자리 밖 도구도 그 서버를 쓰는데 내용(버전 등)이 다르면 거절 — 다른 자리까지 바뀌어 "한 자리만 바꿈"이 깨짐
 6. tool_search 는 1~5 를 똑같이 하고, tool_search 칸에 검색 설정과 deferred(검색해야 보이는 도구 이름)를 붙인다
 prompt / model 후보는 도구는 그대로 두고 지시문·모델만 바꾼다.
+whole_agent 후보는 도구·서버·실행 한도를 그대로 두고 에이전트를 통째로 바꾼다 (12/19).
+   engine = 다른 에이전트 버전(없으면 이 자리의 에이전트)의 모델·지시문·역할. cli = 외부 에이전트라 모델·지시문·역할 칸이 없음
 
 실행 때 정해지는 값은 스냅숏에 넣지 않는다 (11/22 검토 36)
 - 엔진 버전: 워커가 trials.harness_version 에 기록 (0003)
@@ -31,7 +33,7 @@ from .hashing import agent_spec_hash, canonical_hash
 PHASE1_KINDS = ("tool_bundle", "custom_tool", "tool_search")   # 기획서 1.3: Tool 자리 먼저. Skill·MCP 서버 교체·프롬프트는 그다음
 # 실행할 수 있는 후보 종류. 프롬프트는 기획서 1.3 5주차(12/09 사용자 결정)부터: 도구는 그대로, 지시문만 바꿈.
 # 오케스트레이터 후보 고르기는 Tool 자리(PHASE1_KINDS)만 그대로 봄.
-RUNNABLE_KINDS = (*PHASE1_KINDS, "prompt")
+RUNNABLE_KINDS = (*PHASE1_KINDS, "prompt", "whole_agent")
 HARNESS_VERSION = "0.3.1"   # 0.3.1: 모델 출력 잘림을 별도 종료 사유로 저장 (12/13)
 DEFAULT_RUNTIME = {"max_steps": 30, "timeout_sec": 300, "max_api_retries": 3}
 
@@ -45,8 +47,11 @@ class SnapshotError(ValueError):
     pass
 
 
-def merge_snapshot(agent_version: Mapping[str, Any], slot: Mapping[str, Any], candidate: Mapping[str, Any]) -> dict:
-    """DB 행(dict) 3개로 config_snapshot 을 만든다. 순수 함수 (DB 안 씀)."""
+def merge_snapshot(agent_version: Mapping[str, Any], slot: Mapping[str, Any], candidate: Mapping[str, Any],
+                   other: Mapping[str, Any] | None = None) -> dict:
+    """DB 행(dict) 3개로 config_snapshot 을 만든다. 순수 함수 (DB 안 씀).
+
+    other: whole_agent 후보가 가리킨 에이전트 버전의 행. 써도 되는 버전인지(checks.comparable_version)는 부르는 쪽이 확인한다."""
     spec = contracts.validate("agent_spec", agent_version["spec"])
     comp = contracts.validate("component_spec", candidate["component_spec"])
     if comp["kind"] != candidate.get("component_kind", "tool_bundle"):
@@ -57,11 +62,13 @@ def merge_snapshot(agent_version: Mapping[str, Any], slot: Mapping[str, Any], ca
         raise SnapshotError("후보·자리·에이전트 버전이 서로 이어지지 않습니다")
 
     model, temperature, instructions = agent_version["model"], agent_version["temperature"], agent_version["instructions"]
+    provider = agent_version["model_provider"]
     tools = list(spec["tools"])
     servers = {s["name"]: s for s in spec.get("mcp_servers", [])}
 
     search = None
-    roles = spec.get("roles")
+    roles, routing = spec.get("roles"), spec.get("routing")
+    whole = None
     replaced: set[str] = set()
     if roles and comp["kind"] == "tool_search":
         raise SnapshotError("역할이 여러 개인 에이전트의 도구 검색 후보는 다음 단계입니다 (P-18)")
@@ -93,6 +100,24 @@ def merge_snapshot(agent_version: Mapping[str, Any], slot: Mapping[str, Any], ca
             always = set(comp["search"].get("always_loaded", []))
             search = {"method": comp["search"]["method"], "top_k": comp["search"]["top_k"],
                       "deferred": sorted(t["name"] for t in comp["tools"] if t["name"] not in always)}
+    elif comp["kind"] == "whole_agent":
+        if agent_version.get("connection_type") == "runner":
+            # 러너에 보내면 남의 에이전트 지시문이 그 PC 로 나가고, 외부 에이전트를 격리해 실행할 방법도 없음
+            raise SnapshotError("러너로 연결한 에이전트에서는 에이전트 전체 비교를 할 수 없습니다")
+        if not spec.get("runtime", {}).get("answer_tool"):
+            raise SnapshotError("에이전트 전체 비교는 최종 답 제출 도구(runtime.answer_tool)를 켠 에이전트에서만 할 수 있습니다")
+        try:
+            checks.check_component(comp, slot)
+            checks.check_whole_agent(comp, spec, other)
+        except checks.CheckError as e:
+            raise SnapshotError(str(e)) from e
+        whole = {k: v for k, v in comp.items() if k not in ("schema_version", "kind")}
+        if comp["run_by"] == "cli":
+            roles = None
+        elif other is not None:
+            provider, model = other["model_provider"], other["model"]
+            temperature, instructions = other["temperature"], other["instructions"]
+            roles, routing = other["spec"].get("roles"), other["spec"].get("routing")
     elif comp["kind"] == "prompt":
         instructions = comp["instructions"]
     elif comp["kind"] == "model":
@@ -121,7 +146,7 @@ def merge_snapshot(agent_version: Mapping[str, Any], slot: Mapping[str, Any], ca
                                                agent_version["instructions"], spec),
             "component_spec_hash": canonical_hash(comp),
         },
-        "model": {"name": model, "provider": agent_version["model_provider"], "temperature": float(temperature)},
+        "model": {"name": model, "provider": provider, "temperature": float(temperature)},
         "instructions": instructions,
         "tools": tools,
         "write_tools": sorted(t["name"] for t in tools if t["access"] == "write"),
@@ -130,6 +155,10 @@ def merge_snapshot(agent_version: Mapping[str, Any], slot: Mapping[str, Any], ca
     }
     if search:
         snap["tool_search"] = search
+    if whole:
+        snap["whole_agent"] = whole
+        if whole["run_by"] == "cli":
+            del snap["model"], snap["instructions"]
     if roles:
         # 자리 교체 뒤에도 남은 이름은 원래 역할에 그대로, 사라진 이름은 빠짐. 새 이름만 자리 도구를 갖던 역할에 줍니다
         # (P-18 12/18 공지; 자리 도구를 여러 역할에 나눠 뒀으면 그 역할들 모두에. Codex 12/18: 기준 후보가 배정을 넓히지 않게).
@@ -138,7 +167,7 @@ def merge_snapshot(agent_version: Mapping[str, Any], slot: Mapping[str, Any], ca
         snap["roles"] = [{"name": r["name"], "instructions": r["instructions"],
                           "tools": sorted((set(r["tools"]) & names) | (new if set(r["tools"]) & replaced else set()))}
                          for r in roles]
-        snap["routing"] = dict(spec["routing"])
+        snap["routing"] = dict(routing)
     return contracts.validate("config_snapshot", snap)
 
 
@@ -158,5 +187,11 @@ def build_config_snapshot(conn, candidate_id: int) -> tuple[dict, str]:
         raise SnapshotError(f"후보 {candidate_id} 가 없습니다")
     slot = row("slots", cand["slot_id"])
     av = row("agent_versions", slot["agent_version_id"])
-    snap = merge_snapshot(av, slot, cand)
+    other = None
+    if cand["component_kind"] == "whole_agent" and (wanted := cand["component_spec"].get("agent_version_id")) is not None:
+        owner = row("agents", av["agent_id"])["owner_id"]
+        if checks.comparable_version(conn, wanted, owner) is None:   # 공개는 취소될 수 있어 실험을 만들 때마다 확인
+            raise SnapshotError("비교할 에이전트 버전을 찾을 수 없습니다")
+        other = row("agent_versions", wanted)
+    snap = merge_snapshot(av, slot, cand, other)
     return snap, canonical_hash(snap)

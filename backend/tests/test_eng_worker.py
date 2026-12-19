@@ -66,6 +66,9 @@ def experiment(engine_db, request):
         if getattr(request, "param", None) == "roles":
             from test_eng_roles import with_roles
             av = with_roles(av)
+        whole = getattr(request, "param", None) == "whole_agent"   # A = 우리 엔진, B = 외부 CLI
+        if whole:
+            av["spec"]["runtime"]["answer_tool"] = True
         agent = one("INSERT INTO sa_agents(owner_id,name) VALUES (%s,'엔진 검사') RETURNING agent_id", user)
         av_id = one(
             """INSERT INTO sa_agent_versions(agent_id,version_no,connection_type,model_provider,control_level,
@@ -81,19 +84,24 @@ def experiment(engine_db, request):
         )
         slot = one(
             """INSERT INTO sa_slots(agent_version_id,name,service,access,comparable)
-                      VALUES (%s,'GitHub 조회','github','read',true) RETURNING slot_id""",
+                      VALUES (%s,'GitHub 조회',%s,%s,true) RETURNING slot_id""",
             av_id,
+            *((None, None) if whole else ("github", "read")),
         )
         base = load("slot_and_candidates.json")["candidates"][0]["component_spec"]
         candidates = []
         for label in ["A", "B"]:
+            if whole:
+                from test_eng_external import CLI, ENGINE
+                base = ENGINE if label == "A" else CLI
             candidates.append(
                 one(
                     """INSERT INTO sa_candidates(slot_id,label,name,component_kind,component_spec,spec_hash,is_baseline)
-                                    VALUES (%s,%s,%s,'tool_bundle',%s,%s,%s) RETURNING candidate_id""",
+                                    VALUES (%s,%s,%s,%s,%s,%s,%s) RETURNING candidate_id""",
                     slot,
                     label,
                     label,
+                    base["kind"],
                     Jsonb(base),
                     canonical_hash(base),
                     label == "A",
@@ -163,6 +171,9 @@ def experiment(engine_db, request):
             """INSERT INTO sa_settings(scope,scope_ref,key,value) VALUES ('global','',%s,%s)""",
             ("price." + av["model"], Jsonb({"in_per_1k_krw": 1, "out_per_1k_krw": 2})),
         )
+        if whole:
+            conn.execute("INSERT INTO sa_settings(scope,scope_ref,key,value) VALUES ('global','','price.gpt-6.2-sol',%s)",
+                         (Jsonb({"in_per_1k_krw": 1, "out_per_1k_krw": 2}),))
         assert one("SELECT lock_experiment(%s)", exp) == 2 * len(plan_tasks)
         trials = [
             r[0]

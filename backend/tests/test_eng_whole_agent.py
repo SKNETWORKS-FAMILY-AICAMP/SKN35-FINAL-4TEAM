@@ -1,4 +1,4 @@
-"""① 외부 에이전트 등록 계약(whole_agent): 스키마·등록 검사·DB 0020. 실행은 아직 없음 (12/19 통보, P-15 CLI 쪽)."""
+"""① 외부 에이전트 등록 계약(whole_agent): 스키마·등록 검사·DB 0020. 실행은 test_eng_external.py (12/19 통보, P-15 CLI 쪽)."""
 
 import copy
 
@@ -105,10 +105,10 @@ def test_whole_agent_goes_only_into_the_whole_agent_slot():
             checks.check_component(comp, slot)
 
 
-def test_execution_stays_closed_until_the_worker_supports_it():
+def test_snapshot_refuses_a_tool_slot():
     rows = load("slot_and_candidates.json")
     candidate = {**rows["candidates"][1], "component_kind": "whole_agent", "component_spec": CLI}
-    with pytest.raises(SnapshotError, match="다음 단계"):
+    with pytest.raises(SnapshotError, match="answer_tool|에이전트 전체 자리"):
         merge_snapshot(load("agent_version.json"), rows["slot"], candidate)
 
 

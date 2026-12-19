@@ -3,6 +3,7 @@
 import asyncio
 import http.server
 import json
+import socket
 import subprocess
 import threading
 from urllib.parse import urlsplit
@@ -73,6 +74,24 @@ def leftovers(docker_cli, box):
         return subprocess.run([docker_cli, *args, "-q", "--filter", f"name={box.name}"], capture_output=True,
                               text=True, check=True).stdout.split()
     return len(names("ps", "-a")), len(names("network", "ls"))
+
+
+def test_leftovers_of_a_killed_run_are_removed(docker_cli):
+    """관문이 닫힌 것만 지우고, 켜져 있는 다른 실행의 것은 두는지."""
+    with socket.socket() as alive, socket.socket() as dead:
+        for sock in (alive, dead):
+            sock.bind(("127.0.0.1", 0))
+            sock.listen()
+        running = connect.AgentContainer(IMAGE, alive.getsockname()[1]).__enter__()
+        killed = connect.AgentContainer(IMAGE, dead.getsockname()[1]).__enter__()
+        try:
+            dead.close()
+            with connect.AgentContainer(IMAGE, alive.getsockname()[1]):
+                assert leftovers(docker_cli, killed) == (0, 0)
+                assert leftovers(docker_cli, running) == (2, 1)
+        finally:
+            running.__exit__()
+            killed.__exit__()
 
 
 def test_isolated_agent_sees_only_the_gateway(docker_cli, pack, tmp_path, monkeypatch):

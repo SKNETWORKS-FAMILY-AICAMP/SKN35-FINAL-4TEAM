@@ -14,6 +14,7 @@ from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
 from slotagent.common.llm import FakeModel, Reply, ToolCall
+from slotagent.engine import eng_agent_push as push
 from slotagent.engine.eng_gateway import Gateway, GatewayAttempt, ReadOnlyPack, TrialKey
 
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -308,7 +309,7 @@ sys.exit(42)
         assert row["termination_reason"] == "agent_nonzero_exit"
         diagnostics = row["cli_diagnostics"]
         assert diagnostics["exit_code"] == 42
-        assert len(diagnostics["stdout_tail"]) == connect._CLI_TAIL_BYTES
+        assert len(diagnostics["stdout_tail"]) == push._CLI_TAIL_BYTES
         assert diagnostics["stdout_tail"].rstrip().endswith(":stdout-end")
         assert "discarded-prefix" not in diagnostics["stdout_tail"]
         assert diagnostics["stderr_tail"].rstrip() == "[REDACTED] [REDACTED] stderr-end"
@@ -339,7 +340,7 @@ sys.exit(42)
 
     # 실행 환경의 다른 인증값 길이가 재현 버퍼의 경계를 바꾸지 않게 합니다.
     for name in tuple(os.environ):
-        if connect._SECRET_ENV_NAME.search(name.upper()):
+        if push._SECRET_ENV_NAME.search(name.upper()):
             monkeypatch.delenv(name)
     asyncio.run(case())
 

@@ -1,0 +1,287 @@
+"""① 외부 에이전트 후보(config_snapshot.whole_agent, run_by=cli) 풀이 하나를 워커에서 실행합니다.
+
+격리 컨테이너 + 모델 중계 + 관문을 모두 쓰는 후보만 받습니다. 그래야 관문 밖에서 자료를 보지 못해 보통 풀이와 같은 채점을 쓸 수 있습니다.
+(관문 밖을 못 본 시행의 보류 규칙은 로컬 실행(eng_agent_connect.py)에만 있고 DB 채점에는 없음)
+
+실행 명령과 설정 파일은 DB 에 없고 해시(setup_hash)만 있습니다. 워커 PC 의 파일(--agents agents.json)에서 같은 해시를 찾아 실행하고,
+없거나 내용이 바뀌었으면 실행하지 않습니다.
+
+  {"agents": [{"command": ["/docker-agent", "run", "/agent/single.yaml", "{prompt}"],
+               "env": {"OPENAI_API_BASE": "{model_url}"}, "files": ["D:/agents/single.yaml"], "upstream": "https://..."}]}
+
+  env       에이전트가 쓰는 이름에 연결 값({mcp_url} {mcp_token} {model_url} {model_root} {model_key})을 넣음. 고정 값은 해시에 안 들어가
+            적을 수 없음(명령이나 설정 파일에 적을 것)
+  upstream  모델 업체 주소. 없으면 업체마다 정한 주소. 해시에는 안 들어감
+  등록할 setup_hash 보기: python -m slotagent.engine.eng_external agents.json
+
+shortcut: 한 시행에 모델 하나만(중계가 하나만 받음), strict_tools 는 꺼짐(실험마다 값 하나로 둘 자리가 계약에 없음). 자리가 정해지면 받음.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+import os
+import re
+import sys
+from contextlib import suppress
+from datetime import datetime
+from decimal import Decimal
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from jsonschema import Draft202012Validator
+
+from slotagent.common import checks
+from slotagent.common.hashing import canonical_hash
+from slotagent.common.llm import DEEPSEEK_BASE_URL, GEMINI_BASE_URL, KEY_NAMES, Price
+from slotagent.engine import fixed_tools
+from slotagent.engine.eng_agent_container import AgentContainer, check_files, reserved_env
+from slotagent.engine.eng_agent_push import launch, local_gateway, push_args
+from slotagent.engine.eng_gateway import TrialKey
+from slotagent.engine.eng_image_check import check_image
+from slotagent.engine.eng_model_relay import ModelRelay, outside_tools
+from slotagent.engine.eng_stdio_pack import StdioPack
+from slotagent.engine.write_proxy import SUBMIT
+
+_UPSTREAM = {"openai": "https://api.openai.com/v1", "anthropic": "https://api.anthropic.com/v1",
+             "deepseek": DEEPSEEK_BASE_URL, "google": GEMINI_BASE_URL.rstrip("/")}
+_MARKS = re.compile(r"(?:\{(?:mcp|model)_[a-z0-9_]+\})+")
+
+
+class AgentSetups:
+    """워커 PC 에 있는 실행 방법. 이미지 검사 결과는 (이미지, 설정)이 같으면 다시 쓰고, 컨테이너 망은 풀이마다 새로 만듭니다."""
+
+    def __init__(self, agents: list[dict]):
+        if not isinstance(agents, list) or not agents:
+            raise ValueError("agents 목록이 필요합니다.")
+        for item in agents:
+            if not isinstance(item, dict) or not {"command"} <= set(item) <= {"command", "env", "files", "upstream"}:
+                raise ValueError("에이전트마다 command 와 선택 칸 env·files·upstream 만 적습니다.")
+            push_args(item["command"], "질문", "http://127.0.0.1/mcp", container=True)
+            for name, value in item.get("env", {}).items():
+                if reserved_env(name) or not _MARKS.fullmatch(value):
+                    raise ValueError(f"환경 변수 {name}: 연결 값 자리 표시만 넣을 수 있습니다. 고정 값은 명령이나 설정 파일에 적으세요.")
+            if not item.get("upstream", "https://").startswith("https://"):
+                raise ValueError("모델 업체 주소는 https 여야 합니다.")
+            check_files([Path(p) for p in item.get("files", [])])
+        self.agents, self._leaks = agents, {}
+
+    @classmethod
+    def load(cls, path: str | Path) -> AgentSetups:
+        return cls(json.loads(Path(path).read_text(encoding="utf-8"))["agents"])
+
+    @staticmethod
+    def hash_of(item: dict) -> str:
+        """component_spec.whole_agent.setup_hash. 파일은 지금 내용으로 계산합니다."""
+        files = check_files([Path(p) for p in item.get("files", [])])
+        return canonical_hash({"command": item["command"], "env": sorted(item.get("env", {})),
+                               "files": {name: "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
+                                         for name, path in files.items()}})
+
+    def find(self, setup_hash: str) -> dict:
+        found = next((a for a in self.agents if self.hash_of(a) == setup_hash), None)
+        if found is None:
+            raise ValueError("등록한 setup_hash 와 같은 실행 설정이 이 워커에 없습니다. 명령이나 설정 파일이 바뀌었는지 확인하세요.")
+        return found
+
+    def hashes(self) -> list[str]:
+        """지금 실행할 수 있는 setup_hash. 파일이 없어진 설정은 뺍니다."""
+        found = []
+        for item in self.agents:
+            with suppress(ValueError, OSError):
+                found.append(self.hash_of(item))
+        return found
+
+    def leak_check(self, image: str, setup_hash: str, files: list[Path]) -> dict:
+        key = image, setup_hash
+        if key not in self._leaks:
+            self._leaks[key] = check_image(image, files)
+        return self._leaks[key]
+
+
+def check_runnable(agent: dict) -> dict:
+    """whole_agent(cli) 에서 실행에 쓸 모델 {provider, name}. 지금 실행할 수 없는 조건이면 거절합니다."""
+    if agent["image_digest"] is None or agent["network"] != "sealed" or agent["model_access"] != "relay":
+        raise ValueError("외부 에이전트는 격리 컨테이너(sealed)와 모델 중계(relay)를 쓰는 후보만 실행합니다.")
+    if len(agent["models"]) != 1:
+        raise ValueError("외부 에이전트 후보에는 모델이 정확히 하나 있어야 합니다.")
+    return agent["models"][0]
+
+
+class _TrialPack:
+    """관문이 읽는 평가팩 모양. 문항은 DB 행, 자료는 워커가 연 연습 서버입니다."""
+
+    environment, sha256 = "worker", ""
+    same_builtins = True   # 쓰기 도구가 없어도 우리 실행 루프처럼 사용자 확인 도구를 보여 줌
+    _reply = staticmethod(StdioPack._reply)
+
+    def __init__(self, snap: dict, row: dict, call_tool):
+        self.tools, self._call_tool = snap["tools"], call_tool
+        self.clarify_invalid_calls = bool(snap["runtime"].get("clarify_invalid_calls"))   # 틀린 호출에 주는 글을 우리 루프와 같게
+        self._fixed = {t["name"]: t for t in self.tools if fixed_tools.is_fixed_read(t)}
+        self._validators = {t["name"]: Draft202012Validator(t["parameters"]) for t in self.tools}
+        self._task = {"code": row["task_code"], "template": "", "prompt": row["prompt"],
+                      "confirmation": row["confirmation"], "write_scenario": row["write_scenario"]}
+        self.scopes = {"": "in_scope"}   # 범위는 실행 전에 정해 DB 에 있음(P-01)
+
+    def task(self, code: str) -> dict:
+        return self._task
+
+    def connect(self, code: str, cancelled):
+        return None, self._call_tool
+
+    def disconnect(self, data):
+        pass
+
+    async def call(self, data, name: str, args: dict, seconds: float):
+        if name in self._fixed and next(self._validators[name].iter_errors(args), None) is None:
+            text = fixed_tools.match(self._fixed[name], args)
+            return self._reply(text, None) if text is not None else self._reply(fixed_tools.no_match(), "tool_error")
+        return await StdioPack.call(self, data, name, args, seconds)
+
+
+def _storable(value):
+    """모델이 낸 글을 DB(text·jsonb)에 넣을 수 있게. NUL 과 짝 없는 대리 문자만 바꿉니다."""
+    return value.replace("\0", "\ufffd").encode("utf-8", "replace").decode("utf-8") if isinstance(value, str) else value
+
+
+def _known(call: dict) -> bool:
+    return type(call.get("in_tokens")) is int and type(call.get("out_tokens")) is int
+
+
+def _billed_unknown(call: dict) -> bool:
+    """과금됐을 수 있는데 사용량을 모르는 호출. 업체가 오류로 답한 호출은 과금되지 않음."""
+    return not _known(call) and (call["status"] or 0) < 400
+
+
+def _reserve(calls: list[dict], price: Price) -> Decimal:
+    """사용량을 모르는 호출을 넉넉하게 잡은 금액. 예산 확인에만 쓰고 비용으로 저장하지 않습니다.
+    입력은 2바이트를 1토큰으로, 출력은 요청한 상한(없으면 8,000토큰)을 다 쓴 것으로 봅니다."""
+    return sum((price.calculate(c["request_bytes"] // 2, c["max_output"] or 8000) for c in calls if _billed_unknown(c)), Decimal(0))
+
+
+def _llm_span(trial, model: str, call: dict, price: Price) -> dict:
+    fields = {"output": _storable(call.get("text") or "")}
+    attributes = {"model.source": "relay", "relay.status": call["status"], "relay.complete": bool(call.get("complete")),
+                  **({"model.resolved": _storable(call["model"])} if call.get("model") else {}),
+                  **({"agent.role": call["role"], "agent.role_source": "credential"} if call.get("role") else {}),
+                  "tool_calls": [{"id": f"{call['call']}-{n}", "type": "function",
+                                  "function": {"name": _storable(c["name"]), "arguments": _storable(c["arguments"])}}
+                                 for n, c in enumerate(call.get("tool_calls", []))]}
+    if _known(call):
+        cost = price.calculate(call["in_tokens"], call["out_tokens"])
+        trial.recorder.cost += cost
+        fields |= {"in_tokens": call["in_tokens"], "out_tokens": call["out_tokens"]}
+        attributes["cost_krw"] = str(cost)
+    if call.get("error") or (call["status"] or 0) >= 400:
+        fields["error"] = "model_call_failed"
+    return trial.recorder.add("llm", model, datetime.fromisoformat(call["started_at"]), call["duration_sec"],
+                              **fields, attributes=attributes)
+
+
+def _reason(trial, launched: str | None) -> str | None:
+    """outcome_reason. 낸 답이 있으면 끝까지 푼 것입니다."""
+    if trial.answer is not None:
+        return None
+    if trial.env_failure or launched == "timeout_wall_clock":
+        return trial.env_failure or launched
+    if "max_model_calls" in trial.model_rejections:
+        return "agent_max_steps"
+    last = trial.model_calls[-1]["status"] if trial.model_calls else 200
+    if last == 429:
+        return "llm_api_429"
+    if last is None or last >= 500:
+        return "env_llm_api_5xx"
+    return "agent_crash" if launched else None
+
+
+def run_external(snap: dict, row: dict, call_tool, setups: AgentSetups, price: Price, *,
+                 cancelled, before_model_call, on_model_span, earlier: Decimal = Decimal(0)) -> tuple[dict, dict]:
+    """(trace, sa_trials 에 더 적을 값). 콜백은 모두 이 스레드에서 부르므로 워커의 DB 연결을 그대로 써도 됩니다."""
+    agent = snap["whole_agent"]
+    model = check_runnable(agent)
+    setup = setups.find(agent["setup_hash"])
+    files = [Path(p) for p in setup.get("files", [])]
+    key = os.environ.get(KEY_NAMES[model["provider"]])
+    if not key:
+        raise ValueError(f"{KEY_NAMES[model['provider']]} 가 없습니다.")
+    leak = setups.leak_check(agent["image_digest"], agent["setup_hash"], files)
+    handoff = agent.get("handoff_tools")
+    failure: list[BaseException] = []
+
+    def stopped_by(work) -> bool:
+        """서버 안에서 난 오류(예산 도달·비용 저장 실패)를 잡아 두었다가 풀이를 멈추고 다시 올립니다."""
+        try:
+            work()
+        except BaseException as exc:
+            failure.append(exc)
+        return bool(failure)
+
+    async def solve():
+        relay = ModelRelay(setup.get("upstream") or _UPSTREAM[model["provider"]], key, model["name"], price=price,
+                           max_calls=snap["runtime"]["max_steps"])   # 우리 엔진의 단계 한도와 같게
+        async with local_gateway(_TrialPack(snap, row, call_tool), relay) as gateway:
+            with AgentContainer(agent["image_digest"], urlsplit(gateway.url).port, files) as box:
+                if box.image_id != leak["image_id"]:
+                    raise ValueError("검사한 이미지와 실행할 이미지가 다릅니다.")
+                async with gateway.open(
+                    TrialKey(agent["agent"]["name"], row["task_code"], 1), timeout_sec=snap["runtime"]["timeout_sec"],
+                    roles=agent.get("roles"),
+                    handoff={"agent_version": agent["agent"]["version"], "confirmed_by": "sa_candidates.confirmed_by",
+                             "tools": handoff} if handoff else None,
+                ) as trial:
+                    def received(call):
+                        span = _llm_span(trial, model["name"], call, price)
+                        if "in_tokens" in span:
+                            stopped_by(lambda: on_model_span(span))
+
+                    trial.before_model = lambda: "trial_stopped" if failure or stopped_by(
+                        lambda: before_model_call(earlier + _reserve(trial.model_calls, price))) else None
+                    trial.on_model = received
+                    launched, diagnostics = await launch(
+                        gateway, trial, setup["command"], agent_env=setup.get("env"), container=box,
+                        cancelled=lambda: bool(failure) or cancelled())
+        # 관문을 닫은 뒤라 늦게 끝난 모델 호출까지 모두 기록돼 있습니다.
+        return trial, launched, diagnostics, box.evidence
+
+    try:
+        trial, launched, diagnostics, evidence = asyncio.run(solve())
+    except BaseException as exc:
+        if failure:
+            raise failure[0] from exc
+        while isinstance(exc, BaseExceptionGroup) and len(exc.exceptions) == 1:   # 관문의 작업 묶음이 감싼 취소를 그대로 돌려줌
+            exc = exc.exceptions[0]
+        raise exc
+    if failure:
+        raise failure[0]
+
+    names = [*trial.allowed, *trial.proxy.builtins, SUBMIT]
+    outside = outside_tools(trial.model_calls, names, trial._handoff_names())["called"]
+    # 우리 밖 도구를 쓴 풀이는 답이 맞아도 실패(② 12/18). first_fail_type 의 새 값은 ② 가 정하기 전이라 있는 종료 사유를 씀.
+    reason = "agent_invalid_tool_call" if outside else _reason(trial, launched)
+    at = datetime.fromisoformat(trial.submission["accepted_at"]) if trial.submission else datetime.now().astimezone()
+    trial.recorder.add("plan", "gateway", at, 0, attributes={
+        **({"gateway.submission": "accepted"} if trial.answer is not None else {}),
+        "gateway.outside_tools": outside, "gateway.rejected_calls": list(trial.rejected_calls),
+        "gateway.role_violations": list(trial.role_violations), "gateway.model_rejections": list(trial.model_rejections),
+        **({"gateway.unmeasured_krw": str(reserve)} if (reserve := _reserve(trial.model_calls, price)) else {}),
+        "gateway.launch": {"reason": launched, "exit_code": diagnostics.get("exit_code")},
+        "gateway.isolation": {**evidence, "leak_check": leak}})
+    trace = trial.recorder.finish(checks.run_outcome_for(reason, row["prereg"]), reason, trial.answer, trial.proxy.intents)
+    trace = trial._redact(trace)
+    # 사용량을 모르는 호출이 있으면 합계를 지어내지 않고 비움.
+    measured = not any(map(_billed_unknown, trial.model_calls))
+    if not measured:
+        for name in ("in_tokens", "out_tokens", "cost_krw"):
+            del trace["usage"][name]
+    del trace["usage"]["api_retries"]   # 에이전트 안의 재시도는 안 보임
+    end = trial.accepted if trial.accepted is not None else trial.finished
+    return trace, {"wall_sec": Decimal(str(round(end - trial.started, 3))), "cost_source": "measured" if measured else "none",
+                   "container_used": True, "relay_used": bool(trial.model_calls), "leak_check_clean": leak["clean"]}
+
+
+if __name__ == "__main__":
+    for entry in AgentSetups.load(sys.argv[1]).agents:
+        print(AgentSetups.hash_of(entry), entry["command"][0])

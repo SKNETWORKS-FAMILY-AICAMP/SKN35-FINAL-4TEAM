@@ -157,7 +157,7 @@ def stats_once(connect, worker_id, *, handlers, heartbeat_sec=20, max_attempts=M
         return True
 
 
-def run_once(connect, worker_id, *, deps, heartbeat_sec=20, max_attempts=MAX_ATTEMPTS, stdio=None) -> bool:
+def run_once(connect, worker_id, *, deps, heartbeat_sec=20, max_attempts=MAX_ATTEMPTS, stdio=None, agents=None) -> bool:
     """만료 회수 후 풀이 하나를 처리합니다. 작업이 없으면 False, 오류는 원래대로 올립니다."""
     _check_limits(heartbeat_sec, max_attempts)
     with connect() as conn:
@@ -171,7 +171,7 @@ def run_once(connect, worker_id, *, deps, heartbeat_sec=20, max_attempts=MAX_ATT
         # 러너가 꺼진 채 다시 묻지 않아도 만료된 풀이가 남지 않게 합니다. 컨테이너는 러너 쪽에 있어 정리하지 않습니다.
         queue.reclaim(conn, max_attempts=max_attempts, kinds=("runner_trial",))
         closed = advance.close_exhausted(conn)
-        job = queue.lease(conn, worker_id)
+        job = queue.lease(conn, worker_id, setups=agents.hashes() if agents is not None else [])
         if job is None:
             return closed > 0  # 닫은 풀이가 있으면 일한 것으로 봐서 --drain 이 남은 소진 풀이를 다시 봄
         with _heartbeat(connect, job, heartbeat_sec) as lost:
@@ -184,6 +184,7 @@ def run_once(connect, worker_id, *, deps, heartbeat_sec=20, max_attempts=MAX_ATT
                     job=job,
                     stdio=stdio,
                     cancel_signals=(lost.is_set,),
+                    agents=agents,
                 )
             except BaseException as exc:
                 label = type(exc).__name__
