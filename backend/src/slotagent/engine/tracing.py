@@ -38,6 +38,13 @@ class Recorder:
     seed: int
     spans: list[dict] = field(default_factory=list)
     cost: Decimal = Decimal(0)
+    # 역할이 있는 실행만 span attributes 에 agent.* 를 붙입니다 (P-18). 없으면 trace 가 예전과 같음.
+    tags: dict = field(default_factory=dict)
+    first_tags: dict = field(default_factory=dict)
+
+    def tag(self, tags: dict, first: dict) -> None:
+        """다음 span 부터 tags 를, 바로 다음 span 하나에만 first 를 더 붙입니다."""
+        self.tags, self.first_tags = dict(tags), dict(first)
 
     def plan(self, started_at: datetime) -> dict:
         """다음에 넣을 span의 번호와 시각. 쓰기 승인 검사에 예정 span으로 씁니다."""
@@ -55,6 +62,9 @@ class Recorder:
             "duration_sec": max(0, duration_sec),
             **fields,
         }
+        if self.tags:
+            span["attributes"] = {**self.tags, **self.first_tags, **span.get("attributes", {})}
+            self.first_tags = {}
         self.spans.append(span)
         return span
 

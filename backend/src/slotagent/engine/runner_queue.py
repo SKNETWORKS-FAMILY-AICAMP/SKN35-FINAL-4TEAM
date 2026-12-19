@@ -7,6 +7,7 @@
         ... 같은 트랜잭션에서 배정 기록 저장 ...
 임대 연장은 queue.renew, 제출 저장은 queue.guard → advance.retry_env_error(환경 오류일 때) →
 advance.on_trial_finished → queue.finish 를 한 트랜잭션에서 부릅니다.
+풀기 전 환경 오류(MCP 서버 시작·접속 실패)도 환경 오류 결과로 제출받아 같은 길로 처리합니다.
 """
 
 from typing import NamedTuple

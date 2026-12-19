@@ -43,16 +43,17 @@ sys.path.insert(0, str(ROOT / "backend/src"))
 from slotagent.common import checks, contracts  # noqa: E402
 
 PACK = ROOT / "packs/it_ops/v0.3-grader020-review5"   # pack 7 (12/11 locked). held 40유형·150문항, 지시문·서버 파일은 v0.3 과 바이트 같음
-SPLITS = {"dev": (30, 122), "held": (40, 150)}   # (유형 수, 문항 수)
+PACK_HASH = "sha256:a7635501c"   # 사전 등록한 팩의 pack_content_hash 앞부분. PACK 과 같이 바꿈 (check 가 대조)
 STATE = Path(os.environ.get("PILOT_STATE", "pilot_state_1205.json")).resolve()
 SLOT = ("github", "read")
 TAG = "pilot1205"
 
-MODEL = {"model_provider": "openai", "model": "gpt-5.4-mini", "temperature": 0}
+MODEL = {"model_provider": "openai", "model": "gpt-6.2-sol", "temperature": 1}   # 12/19 결정. gpt-5.4-mini 는 간단한 확인용
 RUNTIME = {"max_steps": 30, "timeout_sec": 300, "max_api_retries": 3, "max_output_tokens": 1000,
            "answer_tool": True, "require_tool_call": True}   # 실험 탭 3.4
+# 추론을 끌 수 없고 temperature 는 1 만 받는 모델. 추론 토큰이 출력 상한에 들어가 상한을 올림 (12/19 실측)
+MODEL_RUNTIME = {"gpt-6.2-sol": {"reasoning_effort": "medium", "max_output_tokens": 8000}}
 SEARCH = {"method": "bm25", "top_k": 5}
-STAGES = {"gate": {"reps": 1, "tasks": 30}, "main": {"reps": 3, "tasks": 122}}
 GATE_BUDGET_KRW = 10000   # 관문 90시행. 12/03 스모크 실측(시행당 수십 원)보다 넉넉히
 JUDGE_MODELS = ["gpt-4.1-mini", "gpt-4.1"]
 ENV_RETRIES = 1
@@ -63,6 +64,18 @@ HELD_DETECTABLE = {"superiority_pp": 13.9, "noninferiority_pp": 8.9, "method": "
 
 def read(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def pack_splits(path: Path) -> dict[str, tuple[int, int]]:
+    """팩 파일의 {split: (유형 수, 문항 수)}. check 가 DB 와 대조하는 기대값."""
+    pack = read(path / "pack.json")
+    split = {t["code"]: t["split"] for t in pack["templates"]}
+    return {s: (sum(v == s for v in split.values()), sum(split[t["template"]] == s for t in pack["tasks"]))
+            for s in ("dev", "held")}
+
+
+SPLITS = pack_splits(PACK)
+STAGES = {"gate": {"reps": 1, "tasks": SPLITS["dev"][0]}, "main": {"reps": 3, "tasks": SPLITS["dev"][1]}}
 
 
 def state() -> dict:
@@ -81,6 +94,12 @@ def server() -> dict:
     return read(PACK / "practice/servers.json")
 
 
+def server_name(srv: dict) -> str:
+    # 스냅숏·워커는 도구 origin 으로 서버를 찾음. pack 8 은 server_id(it-ops-fair-dev)가 origin(it-ops-v02)과 다름 (② 12/19: 팩은 그대로)
+    (name,) = {t["origin"].removeprefix("mcp:") for t in srv["tools"] if t["origin"].startswith("mcp:")}
+    return name
+
+
 def dev_templates() -> list[dict]:
     return [t for t in read(PACK / "pack.json")["templates"] if t["split"] == "dev"]
 
@@ -90,9 +109,9 @@ def agent_spec(model: dict = MODEL) -> dict:
     srv, tools = server(), server()["tools"]
     spec = {"schema_version": 1,
             "services": [{"code": c, "name": c} for c in sorted({t["service"] for t in tools})],
-            "mcp_servers": [{"name": srv["server_id"], "package": srv["server_id"], "version": srv["version"],
+            "mcp_servers": [{"name": server_name(srv), "package": srv["server_id"], "version": srv["version"],
                              "transport": "stdio", "image_digest": None}],
-            "tools": tools, "runtime": RUNTIME}
+            "tools": tools, "runtime": {**RUNTIME, **MODEL_RUNTIME.get(model["model"], {})}}
     checks.check_registration("spec_upload", spec)
     return contracts.validate("agent_spec", spec)
 
@@ -200,10 +219,18 @@ def cmd_plan(_args) -> int:
     return 1 if any(problems.values()) else 0
 
 
+def unregistered_pack() -> list[str]:
+    from slotagent.packs.loader import pack_content_hash
+
+    found = pack_content_hash(read(PACK / "pack.json"))
+    return [] if found.startswith(PACK_HASH) else [f"{PACK.name} 은 사전 등록한 팩이 아님 (해시 {found[:16]}, 등록 {PACK_HASH})"]
+
+
 def cmd_check(_args) -> int:
     from slotagent.packs.loader import pack_readiness
 
     problems = [f"후보 {label} 범위: {p}" for label, p in scope_problems(agent_spec()).items() if p]
+    problems += unregistered_pack()
     with connect() as conn:
         judge = conn.execute("SELECT value FROM sa_settings WHERE scope='domain' AND scope_ref='it_ops' "
                              "AND key='judge.settings' ORDER BY valid_from DESC LIMIT 1").fetchone()
@@ -584,9 +611,12 @@ def cmd_servers(args) -> int:
     if "@sha256:" not in args.image:
         raise SystemExit(f"--image 는 이름@sha256:<digest> 로 고정합니다: {args.image}")
     srv = server()
-    expect = {k: srv[k] for k in ("server_id", "version", "fixture_hash", "legacy_fixture_hash", "exercise_fixture_hash")}
+    # dev8 부터의 연습 서버(pack 8)는 매니페스트 자원으로 version·fixture_hash 만 냄. 없는 칸을 기대하면 시작 전 검사(P-03)에서 모두 막힘
+    keys = (("server_id", "version", "fixture_hash", "legacy_fixture_hash", "exercise_fixture_hash")
+            if "legacy_fixture_hash" in srv else ("version", "fixture_hash"))
+    expect = {k: srv[k] for k in keys}
     config = {"kind": "docker", "scope": TAG, "timeout_sec": 30, "startup_timeout_sec": 60,
-              "servers": {srv["server_id"]: {"image": args.image, "arguments": ["--task-code", "{task_code}"],
+              "servers": {server_name(srv): {"image": args.image, "arguments": ["--task-code", "{task_code}"],
                                              "expect_manifest": expect}}}
     out = STATE.with_name("pilot_servers_1205.json")
     out.write_text(json.dumps(config, ensure_ascii=False, indent=2), encoding="utf-8")

@@ -61,6 +61,10 @@ def merge_snapshot(agent_version: Mapping[str, Any], slot: Mapping[str, Any], ca
     servers = {s["name"]: s for s in spec.get("mcp_servers", [])}
 
     search = None
+    roles = spec.get("roles")
+    replaced: set[str] = set()
+    if roles and comp["kind"] == "tool_search":
+        raise SnapshotError("역할이 여러 개인 에이전트의 도구 검색 후보는 다음 단계입니다 (P-18)")
     if comp["kind"] in ("tool_bundle", "custom_tool", "tool_search"):
         try:
             checks.check_component(comp, slot)
@@ -72,6 +76,7 @@ def merge_snapshot(agent_version: Mapping[str, Any], slot: Mapping[str, Any], ca
             except checks.CheckError as e:
                 raise SnapshotError(str(e)) from e
         kept = [t for t in tools if (t["service"], t["access"]) != (slot["service"], slot["access"])]
+        replaced = {t["name"] for t in tools} - {t["name"] for t in kept}
         new_server = comp.get("mcp_server")
         if new_server and new_server["name"] in servers and canonical_hash(servers[new_server["name"]]) != canonical_hash(new_server):
             shared = sorted(t["name"] for t in kept if t["origin"] == f"mcp:{new_server['name']}")
@@ -125,6 +130,15 @@ def merge_snapshot(agent_version: Mapping[str, Any], slot: Mapping[str, Any], ca
     }
     if search:
         snap["tool_search"] = search
+    if roles:
+        # 자리 교체 뒤에도 남은 이름은 원래 역할에 그대로, 사라진 이름은 빠짐. 새 이름만 자리 도구를 갖던 역할에 줍니다
+        # (P-18 12/18 공지; 자리 도구를 여러 역할에 나눠 뒀으면 그 역할들 모두에. Codex 12/18: 기준 후보가 배정을 넓히지 않게).
+        names = {t["name"] for t in tools}
+        new = names - {t["name"] for t in spec["tools"]}
+        snap["roles"] = [{"name": r["name"], "instructions": r["instructions"],
+                          "tools": sorted((set(r["tools"]) & names) | (new if set(r["tools"]) & replaced else set()))}
+                         for r in roles]
+        snap["routing"] = dict(spec["routing"])
     return contracts.validate("config_snapshot", snap)
 
 

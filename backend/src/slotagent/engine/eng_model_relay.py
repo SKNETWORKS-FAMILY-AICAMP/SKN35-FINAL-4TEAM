@@ -158,7 +158,7 @@ class ModelRelay:
         return {**headers, "x-api-key": self._api_key,
                 **{k: request.headers[k] for k in ("anthropic-version", "anthropic-beta") if k in request.headers}}
 
-    async def __call__(self, request, send, trial):
+    async def __call__(self, request, send, trial, role: str | None = None):
         gemini = _GEMINI.fullmatch(request.url.path)
         path = gemini[1] if gemini else _PATHS.get(request.url.path)
         raw = await request.body()
@@ -176,7 +176,7 @@ class ModelRelay:
             return
         record = {"call": len(trial.model_calls) + 1, "started_at": datetime.now(UTC).isoformat(),
                   "at_sec": trial.timeout_sec - trial.remaining_sec(), "status": None,
-                  **_request(body)}
+                  **({"role": role} if role else {}), **_request(body)}
         trial.model_calls.append(record)
         begun, chunks, streamed, finished, sent = time.monotonic(), [], False, False, False
         try:

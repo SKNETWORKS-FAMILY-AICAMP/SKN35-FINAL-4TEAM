@@ -1,8 +1,33 @@
 # 평가팩 안내 (② 담당)
 
-## 12/18 본실험 팩 — v0.5-350-1218 (15유형 dev8-review5 반영)
+## 12/19 본실험 후보 팩 — v0.5-350-1219 (220문항 검수 반영)
 
-**본실험은 이 팩을 쓴다.** ①의 review4b dev 150문항 검토(12/18)를 반영했다. 15유형은 [v0.4-rebuild-dev8-review5](it_ops/v0.4-rebuild-dev8-review5/pack.json)로, 350문항은 [v0.5-350-1218](it_ops/v0.5-350-1218/pack.json)으로 새로 만들었다. review4·review4b와 이전 폴더는 수정하지 않았다. `v0.5-350-review5`로 하면 DB의 pack 7(`v0.3-grader020-review5`)과 헷갈려 날짜를 붙였다.
+**본실험은 이 팩을 검수·등록·잠금한 뒤에 쓴다.** 추가 220문항 정적 검수(12/19) 지적을 [v0.5-350-1218](it_ops/v0.5-350-1218/pack.json)과 대조하고, 생성 코드를 고쳐 [v0.5-350-1219](it_ops/v0.5-350-1219/pack.json)로 새로 만들었다. 잠긴 1218(pack 8)과 이전 폴더는 수정하지 않았다.
+
+| 고친 것 | 유형 |
+|---|---|
+| 요청문의 시각·구간·회차를 업무 자료에 맞춤 (정답·자료는 그대로) | BACKUP_TARGET_CHAIN_SELECTION, CONFLICT_FRESH_PRIMARY, INCIDENT_INTERVAL_UNION, SCHEDULED_RUN_RETRY_RECONCILIATION |
+| 틀린 풀이가 통과하던 채점 조건 보완 | INCIDENT_SIGNATURE_GROUPING(목록 순서), SLACK_INCIDENT_CORRECTION_UPDATE(철회된 오류 금지), CONDITIONAL_FOLLOWUP_ACTION(알림의 사건 수), MAINTENANCE_CHANGE_ALERT_RECONCILIATION(경보 중지 결과 확인 뒤 알림) |
+| 채점하지만 알려 주지 않던 메시지·제목 내용을 공개 규칙에 명시 | CONFIRMED_RELEASE_SHARE(dev), CONFIRMED_INCIDENT_SHARE, ISSUE_ROUTING_APPROVAL, ISSUE_DUPLICATE_PREVENTION, LATEST_CONFIRMATION_SCOPE, MULTI_TARGET_APPROVAL, PARTIAL_WRITE_RECONCILIATION, SLACK_CLARIFIED_THREAD_REPLY, VULNERABILITY_DEPLOYED_FIX_VERIFICATION, 위의 알림 2유형 |
+| 답 칸을 적는 기준을 공개 규칙에 명시 | SLACK_INCIDENT_CORRECTION_UPDATE, CONFLICT_INSUFFICIENT_VERSION, UPSTREAM_FAILURE_EVIDENCE(판단 불가일 때 certainty 기대값도 빈 문자열로 고침) |
+
+1218 대비 19유형 92문항(dev 5 / held 87)이 바뀌었다. 같은 유형은 공개 규칙을 공유하므로 문제가 없던 문항의 규칙 문장도 함께 바뀐 수다. 업무 자료·도구·유형 코드·dev/held 나눔·문항 코드는 1218과 같다. held 성적을 나눠 보고하는 세 묶음도 같다.
+
+고치지 않은 지적: DEPLOY_LATEST_SUCCESS-X005와 CONFIRMED_RELEASE_SHARE-X005는 마지막 성공 배포가 staging이라는 지적이었으나 실제 자료는 production이라 정답이 맞다.
+
+팩 해시: `sha256:7f51145a6a2d1e4a750736713eb8a63b232b7e200c31ed981272524a84cae28f`.
+자료 해시: `sha256:20ac6745da0a29e5fb9b68d544e59705df67aac272b1507db0f31153d97d3316`.
+서버 버전: `0.5.0-350-1219`, 채점기 `0.4.0`. 70유형 · 350문항(dev 150 / held 200) · 골든 740 · 도구 59.
+
+검사: 생성 때 참조 실행 1020건 통과, dev↔held 응답 겹침 0. `scripts/check_pack350_countercases.py`가 요청문과 자료의 시각·구간·회차를 대조하고, 1218에서 통과하던 틀린 풀이와 그 변형 21건이 실제 엔진에서 모두 실패하는지 확인한다(결과는 `reference/expansion350_checks.json`의 `countercases`). `test_pack350.py`·`test_pack70.py` 통과. MCP 대조: 로컬 350문항 전체·2290회 호출이 P-03 활성 상태로 모두 일치했다(`reference/recheck_stdio.json`). 실제 모델·DB·Docker 실행은 하지 않았다.
+
+생성: `.venv/Scripts/python.exe scripts/build_pack70.py --destination packs/it_ops/v0.5-70-draft-1219` 후 `.venv/Scripts/python.exe scripts/build_pack350.py --profile 1219` (기존 목적지 덮어쓰기 금지).
+
+남은 일: 바뀐 문항 재검수, 이번 검수에 없던 130문항(dev 75, 추가 유형 X001 55) 사람 검수, ①의 골든 재생·Docker 대조·DB 등록·잠금, 실제 모델 진단. `v0.5-350-1218-detailed`는 1218 기준이며 1219용은 아직 만들지 않았다.
+
+## 12/18 이전 팩 — v0.5-350-1218 (15유형 dev8-review5 반영)
+
+**본실험에는 쓰지 않는다.** 위의 v0.5-350-1219로 대체했다(12/19). ①의 review4b dev 150문항 검토(12/18)를 반영했다. 15유형은 [v0.4-rebuild-dev8-review5](it_ops/v0.4-rebuild-dev8-review5/pack.json)로, 350문항은 [v0.5-350-1218](it_ops/v0.5-350-1218/pack.json)으로 새로 만들었다. review4·review4b와 이전 폴더는 수정하지 않았다. `v0.5-350-review5`로 하면 DB의 pack 7(`v0.3-grader020-review5`)과 헷갈려 날짜를 붙였다.
 
 | 버전 | 바뀐 것 |
 |---|---|

@@ -56,6 +56,7 @@ MESSAGES = {
     "budget_exceeded": "예산을 넘었습니다.",
     "proposal_stale": "제안이 바뀌었습니다. 다시 불러와 주세요.",
     "idempotency_conflict": "같은 저장 요청 키로 다른 내용을 보냈습니다.",
+    "not_resumable": "다시 넣거나 포기할 수 있는 실패 작업이 없습니다.",
 }
 
 

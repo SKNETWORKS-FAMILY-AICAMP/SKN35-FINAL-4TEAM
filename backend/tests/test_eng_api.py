@@ -4,6 +4,8 @@ import psycopg
 import pytest
 from fastapi.testclient import TestClient
 from test_eng_pipeline import by_rules, prepare
+from test_eng_queue import clean_queue as clean_queue
+from test_eng_resume import failed_job
 from test_eng_worker import dependencies
 from test_eng_worker import engine_db as engine_db
 from test_eng_worker import experiment as experiment
@@ -76,7 +78,8 @@ def test_stranger_gets_same_404_and_changes_nothing(client, draft, owner, monkey
     conn, exp = draft
     stranger = conn.execute(
         "INSERT INTO sa_users(email,name) VALUES (gen_random_uuid()::text,'남') RETURNING user_id").fetchone()[0]
-    calls = [("POST", "run"), ("GET", "status"), ("GET", "results"), ("GET", "results?final=true"), ("POST", "stop")]
+    calls = [("POST", "run"), ("GET", "status"), ("GET", "results"), ("GET", "results?final=true"), ("POST", "stop"),
+             ("POST", "abandon"), ("POST", "jobs/1/resume")]
 
     def blocked():
         monkeypatch.setenv("SLOTAGENT_USER_ID", str(stranger))
@@ -220,3 +223,53 @@ def test_internal_errors_hide_details(error, status):
 def test_missing_database_setting(monkeypatch):
     monkeypatch.setenv("DATABASE_URL", "")
     refused(TestClient(create_app(), raise_server_exceptions=False).get(url(1, "status")), 503, "internal")
+
+
+def test_failed_job_is_listed_resumed_or_abandoned(client, experiment):
+    """끝내 실패한 작업이 상태에 보이고, 사람이 다시 넣거나 실험을 포기할 수 있음 (12/18)."""
+    conn, data = experiment
+    exp, (first, second) = data["experiment"], data["trials"]
+    assert ok(client.get(url(exp, "status")))["failed_jobs"] == []
+    refused(client.post(url(exp, "abandon")), 409, "not_resumable")   # 실패한 작업이 없으면 포기 못 함
+    job = failed_job(conn, first, attempts=1, error="TypeError")
+    exhausted = failed_job(conn, second, attempts=3, error="env_mcp_server_down")
+    listed = ok(client.get(url(exp, "status")))["failed_jobs"]
+    assert listed[0] == {"job_id": job, "kind": "run_trial", "ref_id": first, "attempts": 1, "last_error": "TypeError",
+                         "resumable": True}
+    assert [j["job_id"] for j in listed] == [job, exhausted]
+    refused(client.post(url(exp, "jobs/999999999/resume")), 409, "not_resumable")
+    assert ok(client.post(url(exp, f"jobs/{job}/resume")), "resume_job_response") == {
+        "job_id": job, "resumed": True, "closed": False}
+    refused(client.post(url(exp, f"jobs/{job}/resume")), 409, "not_resumable")   # 이미 다시 넣은 작업
+    # 3번 다 쓴 풀이는 다시 넣지 않고 error 로 닫음
+    assert ok(client.post(url(exp, f"jobs/{exhausted}/resume")), "resume_job_response")["closed"] is True
+    assert conn.execute("SELECT status FROM sa_trials WHERE trial_id=%s", (second,)).fetchone() == ("error",)
+    assert ok(client.get(url(exp, "status")))["failed_jobs"] == []
+
+
+def test_unknown_failure_needs_a_person_then_abandon(client, experiment):
+    conn, data = experiment
+    exp = data["experiment"]
+    job = failed_job(conn, data["trials"][0], attempts=3, error="RuntimeError")
+    assert ok(client.get(url(exp, "status")))["failed_jobs"][0]["resumable"] is False   # 원인 모름은 사람이 먼저
+    refused(client.post(url(exp, f"jobs/{job}/resume")), 409, "not_resumable")   # 원인 모름: 상태 안 바꿈
+    after = ok(client.post(url(exp, "abandon")))
+    assert (after["status"], after["stop_reason"], after["failed_jobs"]) == ("failed", "job_failed", [])
+
+
+def test_failed_job_error_text_is_not_echoed(client, experiment):
+    """DB 의 오류 원문이 문장이거나 길면 분류명 대신 unclassified (Codex 12/18: 201자면 상태 API 500)."""
+    conn, data = experiment
+    exp = data["experiment"]
+    failed_job(conn, data["trials"][0], error="x" * 201)
+    failed_job(conn, data["trials"][1], error="token=abc secret")
+    assert [j["last_error"] for j in ok(client.get(url(exp, "status")))["failed_jobs"]] == ["unclassified"] * 2
+
+
+def test_resume_is_refused_once_the_experiment_is_closed(client, experiment):
+    conn, data = experiment
+    exp = data["experiment"]
+    job = failed_job(conn, data["trials"][0])
+    assert ok(client.post(url(exp, "abandon")))["status"] == "failed"
+    refused(client.post(url(exp, f"jobs/{job}/resume")), 409, "not_resumable")
+    assert conn.execute("SELECT status FROM sa_jobs WHERE job_id=%s", (job,)).fetchone() == ("failed",)

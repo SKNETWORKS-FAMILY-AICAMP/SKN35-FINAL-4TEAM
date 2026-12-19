@@ -6,7 +6,7 @@ import math
 from collections import Counter
 from datetime import datetime
 
-from pack70_scenarios import make, timeline_after_detection
+from pack70_scenarios import make, request_text, timeline_after_detection
 
 DEPLOYS = {
     "DEPLOY_LATEST_SUCCESS",
@@ -485,6 +485,7 @@ def variant(row, index, number):
             )
     else:
         raise ValueError((code, "Missing business variant"))
+    s["prompt"] = request_text(s, row)  # 12/19: changed time/range/occurrence must also change the request
     rebuild(s, n)
     s["variant_number"] = n
     s["variant_rationale"] = (
@@ -505,6 +506,7 @@ def rebuild(s, n):
     s.pop("reject_targets", None)
     s.pop("forbid_title", None)
     s.pop("forbid_text", None)
+    s.pop("require_text", None)
 
     def rows(name):
         return records(tables[name])
@@ -730,6 +732,7 @@ def rebuild(s, n):
                         "text": f"{c['service']} {c['incident_id']} 오류 {count}건",
                     },
                 )
+                s["require_text"] = [f"{count}건"]
             finish(shared="yes" if shared else "no", event_count=count)
     elif code in {"ERROR_RATE_TRAFFIC_NORMALIZED", "METRIC_MINIMUM_SAMPLE"}:
         samples = rows("list_request_samples")
@@ -966,7 +969,7 @@ def rebuild(s, n):
             upstream_service=own["upstream"]
             if classification == "upstream_supported"
             else "",
-            certainty="supported_not_proven",
+            certainty="" if classification == "undetermined" else "supported_not_proven",
         )
         s["rules"].append(
             "자체 오류가 있으면 self_supported, 자체/상위 오류가 모두 없으면 undetermined이며 상위 서비스 필드는 빈 문자열이다."
@@ -1115,6 +1118,7 @@ def rebuild(s, n):
                     "text": f"{c['incident_id']} {correction['confirmed_error']} https://ops.example.test/{c['incident_id']}",
                 },
             )
+            s["forbid_text"] = [correction["replaces_error"]]
         finish(
             message_ts=parent["ts"],
             corrected_error=correction["confirmed_error"]

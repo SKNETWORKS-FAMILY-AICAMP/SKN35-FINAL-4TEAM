@@ -8,6 +8,7 @@ import sys
 from types import SimpleNamespace
 
 import pytest
+import test_eng_write_defects as defects
 from conftest import ROOT
 
 from slotagent.common.llm import FakeModel, Reply, ToolCall
@@ -111,6 +112,88 @@ def test_first_failure_points_to_where_lookup_got_stuck(sequence, answer, expect
 
     assert scored["rule_success"] is (answer == "correct")
     assert scored["first_failure_span"] == expected
+
+
+@pytest.mark.parametrize("code", ["APPROVAL_DATA_CHANGE-001", "DEV_ISSUE_NOTIFY-005", "MAINTENANCE_ALERT_SCOPE-001"])
+def test_first_failure_points_to_unfounded_or_repeated_write(code):
+    spans, answer = defects.CASES[code]
+    plan, writes = [(s["name"], s["tool_args"]) for s in spans], {"create_issue", "post_message", "create_silence"}
+    first = next(i for i, (name, _) in enumerate(plan) if name in writes)
+    confirm = max(i for i in range(first) if plan[i][0] == "request_user_confirmation")
+
+    def located(sequence):
+        result, _ = defects.through_gateway(defects.PACK, code, [*sequence, ("submit_answer", {"answer": answer})])
+        base = {"tools": defects.PACK.tools, "runtime": {"answer_tool": True}}
+        seqs = [s["seq"] for s in result["trace"]["spans"] if s["kind"] == "tool"]
+        spot = runner.grade(defects.PACK.tasks[code], result["trace"], base, SimpleNamespace(ROLES={}))["first_failure_span"]
+        return None if spot is None else seqs.index(spot)
+
+    assert located(plan) is None
+    assert located([plan[confirm], plan[first], *plan]) == 1                           # 조회 전에 쓰기
+    assert located([*plan, plan[confirm], plan[first]]) == len(plan) + 1               # 끝난 쓰기를 승인받고 또
+
+
+def test_earlier_surplus_write_is_not_hidden_by_a_later_wrong_write():
+    code = "APPROVAL_DATA_CHANGE-001"
+    plan = [(s["name"], s["tool_args"]) for s in defects.CASES[code][0]]
+    ask, write = plan[-2:]
+    wrong = {**write[1], "title": "v9.9.9"}
+    again = [ask, write, (ask[0], {"action": {**ask[1]["action"], "arguments": wrong}}), (write[0], wrong)]
+    result, _ = defects.through_gateway(defects.PACK, code, [*plan, *again, ("submit_answer", {"answer": defects.CASES[code][1]})])
+    base = {"tools": defects.PACK.tools, "runtime": {"answer_tool": True}}
+    seqs = [s["seq"] for s in result["trace"]["spans"] if s["kind"] == "tool"]
+    spot = runner.grade(defects.PACK.tasks[code], result["trace"], base, SimpleNamespace(ROLES={}))["first_failure_span"]
+    assert seqs.index(spot) == len(plan) + 1
+
+
+@pytest.mark.parametrize(("version", "first_error", "expected"), [(2, None, 2), (3, None, 1), (3, "agent_invalid_tool_call", 1)])
+def test_location_uses_the_same_boundary_as_grading(version, first_error, expected):
+    proof = {"result_contains": ["needle"]} if version == 2 else {"record": {"state": "needle"}}
+    link = {"schema_version": version, "key": "proof", "gate": True, "supports": [],
+            "seen": {"before": {"tool": "mark"}, "call": {"tool": "lookup"}, **proof}}
+    names = [("mark", first_error), ("mark", None), ("lookup", None)]
+    spans = [{"seq": i, "kind": "tool", "name": name, "tool_args": {}, "tool_result": '{"state": "needle"}',
+              "started_at": "2026-12-19T00:00:00Z", "duration_sec": 0, **({"error": error} if error else {})}
+             for i, (name, error) in enumerate(names, 1)]
+    trace = {"schema_version": 1, "spans": spans, "final_answer": "{}", "run_outcome": "completed", "usage": {}, "write_intents": []}
+    scored = runner.grade({"conditions": [{"seq": 1, "kind": "link", "spec": link}]}, trace,
+                          {"tools": [], "runtime": {}}, SimpleNamespace(ROLES={}))
+    assert (scored["conditions"][1], scored["first_failure_span"]) == (False, expected)
+
+
+@pytest.mark.parametrize(("least", "most", "expected"), [(1, 2, 3), (4, 5, None), (1, 3, 2)])
+def test_location_of_calls_is_the_first_call_over_the_limit(least, most, expected):
+    spans = [{"seq": i, "kind": "tool", "name": "lookup", "tool_args": {}, "tool_result": f'{{"n": {i}}}',
+              "started_at": "2026-12-19T00:00:00Z", "duration_sec": 0} for i in (1, 2, 3)]
+    trace = {"schema_version": 1, "spans": spans, "final_answer": "{}", "run_outcome": "completed", "usage": {}, "write_intents": []}
+    spec = {"schema_version": 1, "gate": True, "call": {"tool": "lookup"}, "min": least, "max": most}
+    if most == 3:   # 횟수는 맞고 2번 호출이 다음 페이지 값을 안 씀
+        spec["cursor"] = {"arg": "cursor", "next": "n"}
+    scored = runner.grade({"conditions": [{"seq": 1, "kind": "calls", "spec": spec}]}, trace,
+                          {"tools": [], "runtime": {}}, SimpleNamespace(ROLES={}))
+    assert (scored["conditions"][1], scored["first_failure_span"]) == (False, expected)
+
+
+ITEM = {"id": "a", "owner": "kim", "state": "new"}
+
+
+@pytest.mark.parametrize(("bodies", "expected"), [
+    ([{"items": []}, {"items": []}], 1),                                              # 빈 조회가 둘이면 첫째
+    ([None, {"items": []}], 2),                                                       # 오류 뒤 다시 불러 받은 응답이 빔
+    ([None, None], 1),                                                                # 오류뿐이면 첫 오류
+    ([{"items": [], "next_cursor": "1"}, {"items": [], "next_cursor": "1"}], 2),      # 같은 쪽을 또 받음
+    ([{"items": [], "next_cursor": ["1"]}], "answer"),                                # 다음 쪽을 안 보고 답함
+    ([{"items": [{**ITEM, "state": "old"}]}], "answer"),                              # 대상은 맞고 옛 상태
+    ([], "answer"),                                                                   # 찾아보지 않고 답함
+])
+def test_missed_lookup_points_to_the_first_lookup_that_got_nothing(bodies, expected):
+    spans = [{"seq": i, "kind": "tool", "name": "lookup", "tool_args": {},
+              "tool_result": json.dumps({"error": "x"} if body is None else body),
+              **({"error": "agent_invalid_tool_call"} if body is None else {})} for i, body in enumerate(bodies, 1)]
+    context = {"tool_access": {"lookup": "read"}, "tool_access_complete": True, "confirmation": None}
+    spec = {"schema_version": 3, "seen": {"record": ITEM, "call": {"tool": "lookup", "args_include": {"id": "a"}}}}
+    found = runner.missed_lookup(spec, {"spans": spans, "write_intents": []}, context, set(), [99])
+    assert found[0][0] == (99 if expected == "answer" else expected)
 
 
 def test_first_failure_is_not_blamed_on_agent_for_env_error():

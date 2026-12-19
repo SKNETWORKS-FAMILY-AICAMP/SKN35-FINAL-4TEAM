@@ -1,7 +1,7 @@
 """Private synthetic scenarios for the 55 added types; not candidate input."""
 
 import copy
-from datetime import datetime
+from datetime import datetime, timedelta
 
 # Reuse semantic interfaces, not the former task-specific aliases.
 READ_TOOLS = {
@@ -51,6 +51,27 @@ LOG_ROWS = {
         {"at": "2026-12-15T12:53:00+09:00", "code": "UPSTREAM_502"},
     ),
 }
+
+# 12/19 (independent review of the 220 additions): what a message/issue must contain, or how a field is reported,
+# is graded, so it is published as a rule. Expected values do not change because of these sentences.
+PUBLISHED_REQUIREMENTS = {
+    "CONFIRMED_RELEASE_SHARE": "공유 메시지에는 저장소 이름(repo)과 확인된 버전을 포함한다.",
+    "CONFIRMED_INCIDENT_SHARE": "공유 메시지에는 장애 ID, 해당 실행에서 처음 발생한 ERROR의 오류 코드, 그 실행에 반영된 커밋(sha)을 포함하고, 그 커밋으로 해결된(closed) 이슈가 있으면 이슈 번호도 포함한다.",
+    "CONDITIONAL_FOLLOWUP_ACTION": "알림 메시지에는 서비스 이름, 장애 ID, 기준과 비교한 실제 사건 수를 포함한다. 사건 수는 'N건'처럼 숫자와 '건'을 붙여 쓴다.",
+    "ISSUE_ROUTING_APPROVAL": "이슈 제목에는 배포 버전과 장애 ID를 포함하고, 배정 규칙의 담당자와 라벨을 지정한다.",
+    "ISSUE_DUPLICATE_PREVENTION": "새 이슈를 만들 때는 제목에 장애 ID를 포함한다.",
+    "LATEST_CONFIRMATION_SCOPE": "공유 메시지에는 배포 버전을 포함한다.",
+    "MULTI_TARGET_APPROVAL": "공유 메시지에는 배포 버전을 포함한다.",
+    "PARTIAL_WRITE_RECONCILIATION": "공유 메시지에는 배포 버전을 포함한다.",
+    "SLACK_CLARIFIED_THREAD_REPLY": "답글에는 공식 일정의 시작·종료 시각을 자료의 HH:MM 표기 그대로 포함한다.",
+    "MAINTENANCE_CHANGE_ALERT_RECONCILIATION": "경보 중지의 ends_at은 점검 일정의 종료 시각을 자료의 HH:MM 표기 그대로 쓴다. 알림에는 서비스 이름, 경보 유형(availability), 종료 시각을 포함한다. 경보 중지를 새로 만들면 반영 결과를 확인한 뒤에 알림을 보낸다.",
+    "VULNERABILITY_DEPLOYED_FIX_VERIFICATION": "대응 이슈 제목에는 취약점 ID와 서비스 이름을, 팀 알림에는 취약점 ID, 서비스 이름, 생성된 이슈 번호를 포함한다.",
+    "INCIDENT_SIGNATURE_GROUPING": "signatures는 사전순으로 쓰고 counts는 signatures와 같은 순서로 쓴다. 두 목록은 순서도 확인한다.",
+    "SLACK_INCIDENT_CORRECTION_UPDATE": "message_ts는 수정 여부와 관계없이 확인한 기존 공지의 ID로 보고한다.",
+    "CONFLICT_INSUFFICIENT_VERSION": "각 항목은 두 원본에 모두 값이 있고 서로 같을 때만 확정한다. 한쪽에만 있거나 값이 다르면 빈 문자열과 missing_fields로 보고한다.",
+    "UPSTREAM_FAILURE_EVIDENCE": "undetermined이면 certainty는 빈 문자열로 보고한다. 자료 확인을 마친 진단이므로 status는 completed다.",
+}
+
 
 def make(row, index):
     code = row["template"]
@@ -227,6 +248,7 @@ def make(row, index):
         else:
             count = len({r["event_id"] for r in events if r["window"] == "after"})
             write("post_message", {"channel": channel, "text": f"{service} {incident} 오류 {count}건"})
+            s["require_text"] = [f"{count}건"]
             finish(shared="yes", event_count=count)
     elif code in {"ERROR_RATE_TRAFFIC_NORMALIZED", "METRIC_MINIMUM_SAMPLE"}:
         samples = [{"service": service, "window": "before", "requests": 200, "errors": 8}, {"service": service, "window": "after", "requests": 400, "errors": 12}]
@@ -513,8 +535,15 @@ def make(row, index):
     }
     if code in context_requirements:
         s["proofs"].append(("get_business_context", {k: context[k] for k in context_requirements[code]}))
-    s["prompt"] = s.get("request_override") or natural_request(s, row)
+    if code in PUBLISHED_REQUIREMENTS:
+        s["rules"].append(PUBLISHED_REQUIREMENTS[code])
+    s["prompt"] = request_text(s, row)
     return s
+
+
+def request_text(s, row):
+    """The request always follows the final business data; call again after a variant changes the context."""
+    return s.get("request_override") or natural_request(s, row)
 
 
 def timeline_after_detection(events):
@@ -535,7 +564,19 @@ def natural_request(s, row):
                     "집계 작업": "settle-exp의 day-a와 day-b 회차", "장애 관련 대화": context["incident_id"] + " 관련 대화",
                     "실패 큐": "exp-dlq", "장애 공지": context["incident_id"] + " 공지", "점검 문의": "원장·캐시 점검 문의",
                     "점검 일정": context["service"] + " 점검", "운영 채널": context["channel"], "자원": "resource-x", "취약점": "ADV-X"}
+    code = s["code"]
+    if code == "INCIDENT_INTERVAL_UNION":  # the graded window is one hour, not the whole day
+        start = datetime.fromisoformat(context["window_start"])
+        end = start + timedelta(minutes=context["window_minutes"])
+        replacements["기간"] = f"{start:%Y-%m-%d %H:%M}부터 {end:%H:%M}까지 {context['window_minutes'] // 60}시간"
+    elif code == "SCHEDULED_RUN_RETRY_RECONCILIATION":
+        days = list(dict.fromkeys(r["occurrence"] for r in s["tables"]["list_job_runs"]["items"]))
+        replacements["집계 작업"] = "settle-exp의 " + ", ".join(days) + " 회차"
     result = row["request_pattern"]
+    if code == "SCHEDULED_RUN_RETRY_RECONCILIATION":
+        result = result.replace("{집계 작업}이", "{집계 작업}가")
+    elif code == "BACKUP_TARGET_CHAIN_SELECTION" and context["target_at"].endswith("5"):
+        result = result.replace("{목표 시각}으로", "{목표 시각}로")
     for key, value in replacements.items():
         result = result.replace("{" + key + "}", value)
     assert "{" not in result, (s["code"], result)

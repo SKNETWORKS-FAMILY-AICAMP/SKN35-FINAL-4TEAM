@@ -22,7 +22,7 @@ from slotagent.common import checks
 from slotagent.grading.eng_context import from_snapshot
 from slotagent.grading.eng_pipeline import _load, check_conditions, load_trace, without_reasoning
 from slotagent.grading.eng_policy import check_policy, policy_context
-from slotagent.grading.eng_rules import TraceError
+from slotagent.grading.eng_rules import TraceError, _calls
 
 BUILTIN = frozenset({"request_user_confirmation", "get_write_result", "get_work_state", "submit_answer"})
 # 유형 코드로 막는 목록 (② 12/17 회신). ②가 겹침 검수에서 더 찾으면 여기에 더합니다.
@@ -42,8 +42,23 @@ def _quote(text):
     return parsed.get("quote", text) if isinstance(parsed, dict) else text
 
 
+def read_after_approval(spec: dict, span_seqs: list, trace: dict, context: dict) -> bool:
+    """첫 쓰기의 승인을 받은 뒤에야 처음 읽은 근거인가 (link v3 의 before, ② 12/19). 통과로 두고 진단에만 표시합니다.
+    승인 전에 같은 조회를 했으면 최신 자료를 다시 확인한 것이라 아닙니다."""
+    if spec.get("schema_version") != 3 or "before" not in spec.get("seen", {}):
+        return False
+    tools = sorted((s for s in trace["spans"] if s["kind"] == "tool"), key=lambda s: s["seq"])
+    marks, _ = _calls(tools, spec["seen"]["before"], {w["span_seq"] for w in trace["write_intents"]},
+                      context["tool_access"], context["tool_access_complete"], context["confirmation"])
+    asked = marks and marks[0].get("attributes", {}).get("confirmation_span_seq")   # 승인된 쓰기에만 있음
+    if not asked:
+        return False
+    before = [(s["name"], s.get("tool_args")) for s in tools if s["seq"] < asked and "error" not in s]
+    return any(s["seq"] in span_seqs and s["seq"] > asked and (s["name"], s.get("tool_args")) not in before for s in tools)
+
+
 def _recheck(conn, run, trial_id):
-    """저장된 기록으로 규칙·정책을 다시 봅니다. (조건 목록, 조건 결과, 정책 결과, 실패 사유).
+    """저장된 기록으로 규칙·정책을 다시 봅니다. (조건 목록, 조건 결과, 정책 결과, 승인 뒤에 읽은 조건 id, 실패 사유).
     실패하면 어느 단계(input·trace·conditions·policy)에서 무슨 예외였는지 남깁니다. 조건 목록은 _load 와 같은 것을 씁니다."""
     stage, conditions = "input", None
     try:
@@ -59,8 +74,11 @@ def _recheck(conn, run, trial_id):
             (prereg or {}).get("process_policy"), trace, policy_ctx=policy_context(trial["config_snapshot"]), **context
         )
     except (ValueError, RecursionError, TraceError) as exc:
-        return conditions, None, None, {"stage": stage, "error": type(exc).__name__, "message": str(exc)[:200]}
-    return conditions, {r.answer_condition_id: r for r in results}, {p.rule: p for p in policy}, None
+        return conditions, None, None, set(), {"stage": stage, "error": type(exc).__name__, "message": str(exc)[:200]}
+    specs = {c["answer_condition_id"]: c["spec"] for c in conditions}
+    late = {r.answer_condition_id for r in results if r.kind == "link" and r.passed
+            and read_after_approval(specs[r.answer_condition_id], r.evidence["span_seqs"], trace, context)}
+    return conditions, {r.answer_condition_id: r for r in results}, {p.rule: p for p in policy}, late, None
 
 
 def _signature(v):
@@ -180,7 +198,9 @@ def explain_trial(conn, trial_id: int, grading_run_id: int | None = None) -> dic
         "judge": {},
         "tools": [
             {"seq": s["seq"], "name": s["name"], "builtin": s["name"] in BUILTIN, "args": s["tool_args"],
-             "result": s["tool_result"], "error": s["error"]}
+             "result": s["tool_result"], "error": s["error"],
+             # P-18 역할 에이전트만 값이 있음. role_source=self_reported 는 외부 에이전트가 스스로 붙인 표시(관문 S1)
+             "role": (s["attributes"] or {}).get("agent.role"), "role_source": (s["attributes"] or {}).get("agent.role_source")}
             for s in tools
         ],
         "recheck": None,
@@ -188,7 +208,7 @@ def explain_trial(conn, trial_id: int, grading_run_id: int | None = None) -> dic
     if not run:
         return out
 
-    conditions, again, again_policy, unreadable = _recheck(conn, run, trial_id)
+    conditions, again, again_policy, late, unreadable = _recheck(conn, run, trial_id)
     if conditions is None:  # 입력 단계에서 실패해도 저장된 결과는 보여 줍니다
         with conn.cursor(row_factory=dict_row) as cur:
             conditions = cur.execute(
@@ -216,6 +236,7 @@ def explain_trial(conn, trial_id: int, grading_run_id: int | None = None) -> dic
             "expected": c["spec"],
             "found": evidence.get("found"),
             "span_seqs": evidence.get("span_seqs", []),
+            **({"read_after_approval": True} if c["answer_condition_id"] in late else {}),
         })
     for rule in sorted(set(saved_policy) | set(again_policy or {})):
         s, r = saved_policy.get(rule), (again_policy or {}).get(rule)

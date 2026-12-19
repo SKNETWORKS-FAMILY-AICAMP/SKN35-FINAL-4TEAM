@@ -176,6 +176,17 @@ def test_transport_must_match_the_registered_one():
     LocalStdioConfig({"customer": {"url": "http://intranet.example/mcp"}})   # 키가 없으면 사내 http 도 됨
 
 
+def test_tasks_that_url_servers_can_never_decide_are_listed(tmp_path):
+    """관문에 정확한 값 조건이 하나라도 있으면 주소 서버에서 유효 제출의 결과가 늘 보류됨. 불러올 때 목록으로 알림.
+    기준은 _grade 와 같음: 보류 관문이 하나라도 있으면 보류 (Codex 12/18)."""
+    url = lambda d: d["servers"].update(customer={"url": "http://intranet.example/mcp"})   # noqa: E731
+    only_uses = lambda d: d["tasks"][0].update(conditions=[   # noqa: E731
+        {"kind": "uses", "spec": {"schema_version": 1, "gate": True, "call": {"tool": "list_issues"}}}])
+    assert StdioPack(write(tmp_path, change=url)).always_pending == ["Q1"]   # info + link: 실제 판정도 보류(아래 시험)
+    assert StdioPack(write(tmp_path, change=lambda d: (url(d), only_uses(d)))).always_pending == []
+    assert StdioPack(write(tmp_path)).always_pending == []   # stdio 는 보류 안 함
+
+
 def test_customer_file_with_url_is_graded_and_marked(tmp_path):
     async def solve(mcp):
         assert "148" in (await mcp.call_tool("list_issues", {"repo": "a"})).content[0].text

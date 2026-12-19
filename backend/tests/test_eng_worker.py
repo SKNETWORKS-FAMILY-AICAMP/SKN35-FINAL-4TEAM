@@ -47,8 +47,10 @@ def engine_db(pg):
 
 
 @pytest.fixture
-def experiment(engine_db):
-    """① 전용 작은 실험을 만들어 다른 역할의 테스트 데이터와 분리합니다."""
+def experiment(engine_db, request):
+    """① 전용 작은 실험을 만들어 다른 역할의 테스트 데이터와 분리합니다.
+    indirect 로 "sequential" 을 주면 순차 검정(looks 2) 실험: 묶음 1 = T2-0, 묶음 2 = T3-0."""
+    sequential = getattr(request, "param", None) == "sequential"
     with psycopg.connect(engine_db, autocommit=True) as conn:
         suffix = uuid4().hex[:12]
 
@@ -61,6 +63,9 @@ def experiment(engine_db):
         domain = "eng_" + suffix
         conn.execute("INSERT INTO sa_domains(domain_code,name,status) VALUES (%s,'엔진 검사','active')", (domain,))
         av = load("agent_version.json")
+        if getattr(request, "param", None) == "roles":
+            from test_eng_roles import with_roles
+            av = with_roles(av)
         agent = one("INSERT INTO sa_agents(owner_id,name) VALUES (%s,'엔진 검사') RETURNING agent_id", user)
         av_id = one(
             """INSERT INTO sa_agent_versions(agent_id,version_no,connection_type,model_provider,control_level,
@@ -120,10 +125,23 @@ def experiment(engine_db):
             Jsonb(task_data["slot_values"]),
             task_data["seed"],
         )
+        plan_tasks, scope = [{"task_id": task, "batch_no": 1}], {"T2": "in_scope"}
+        if sequential:
+            second = one(
+                """INSERT INTO sa_templates(pack_version_id,code,question_pattern,is_representative,split,required_capabilities)
+                             VALUES (%s,'T3','열린 이슈 조회 2',false,'held','["github.issues.read"]') RETURNING template_id""",
+                pack,
+            )
+            plan_tasks.append({"task_id": one(
+                "INSERT INTO sa_tasks(template_id,code,prompt,slot_values,seed) VALUES (%s,'T3-0',%s,%s,%s) RETURNING task_id",
+                second, task_data["prompt"], Jsonb(task_data["slot_values"]), task_data["seed"]), "batch_no": 2})
+            scope["T3"] = "in_scope"
         conn.execute("UPDATE sa_pack_versions SET status='locked',locked_at=now() WHERE pack_version_id=%s", (pack,))
         source = load("experiment.json")
+        if sequential:
+            source["prereg"]["sequential"] = {"method": "group_sequential", "looks": 2}
         plan = copy.deepcopy(source["plan"])
-        plan["tasks"] = [{"task_id": task, "batch_no": 1}]
+        plan["tasks"] = plan_tasks
         exp = one(
             """INSERT INTO sa_experiments(kind,agent_version_id,slot_id,pack_version_id,reps,prereg,plan,budget_krw,created_by)
                     VALUES ('compare',%s,%s,%s,1,%s,%s,100,%s) RETURNING experiment_id""",
@@ -138,14 +156,14 @@ def experiment(engine_db):
             snap, digest = build_config_snapshot(conn, candidate)
             conn.execute(
                 """INSERT INTO sa_experiment_candidates(experiment_id,candidate_id,label,role,config_snapshot,config_hash,template_scope)
-                            VALUES (%s,%s,%s,%s,%s,%s,'{"T2":"in_scope"}')""",
-                (exp, candidate, label, "baseline" if label == "A" else "candidate", Jsonb(snap), digest),
+                            VALUES (%s,%s,%s,%s,%s,%s,%s)""",
+                (exp, candidate, label, "baseline" if label == "A" else "candidate", Jsonb(snap), digest, Jsonb(scope)),
             )
         conn.execute(
             """INSERT INTO sa_settings(scope,scope_ref,key,value) VALUES ('global','',%s,%s)""",
             ("price." + av["model"], Jsonb({"in_per_1k_krw": 1, "out_per_1k_krw": 2})),
         )
-        assert one("SELECT lock_experiment(%s)", exp) == 2
+        assert one("SELECT lock_experiment(%s)", exp) == 2 * len(plan_tasks)
         trials = [
             r[0]
             for r in conn.execute("SELECT trial_id FROM sa_trials WHERE experiment_id=%s ORDER BY trial_id", (exp,))
@@ -558,3 +576,36 @@ def no_env_rerun(conn, ids):
         (ids["experiment"],),
     )
     conn.execute("SET session_replication_role = DEFAULT")
+
+
+@pytest.mark.parametrize("experiment", ["roles"], indirect=True)
+def test_role_agent_runs_through_the_worker_with_one_approval_state(experiment):
+    """P-18: 앞 역할은 조회, 마지막 역할이 확인 뒤 쓰기. 역할 표시는 sa_spans.attributes 에 저장."""
+    conn, ids = experiment
+    trial = ids["trials"][0]
+    args = {"owner": "acme", "repo": "ops-service", "title": "x"}
+    policy = {"schema_version": 1,
+              "responses": [{"capability": "github.issues.write", "target": ["ops-service"], "decision": "approve"}]}
+    conn.execute("SET session_replication_role = replica")  # 잠긴 팩의 시험용 정책만 직접 넣음
+    conn.execute("UPDATE sa_tasks SET confirmation=%s WHERE task_id=(SELECT task_id FROM sa_trials WHERE trial_id=%s)",
+                 (Jsonb(policy), trial))
+    conn.execute("SET session_replication_role = DEFAULT")
+    ask = json.dumps({"action": {"tool_name": "create_issue", "arguments": args}})
+    deps = Dependencies(FakeModel([
+        Reply(tool_calls=(ToolCall("r", "list_issues", '{"owner":"acme","repo":"ops-service"}'),)),
+        Reply(text="이슈 145"),
+        Reply(tool_calls=(ToolCall("c", "request_user_confirmation", ask),)),
+        Reply(tool_calls=(ToolCall("w", "create_issue", json.dumps(args)),)),
+        Reply(text="끝"),
+    ]), lambda *a: '[{"number":145}]')
+    assert run_trial(conn, trial, deps=deps).outcome == "completed"
+    rows = conn.execute("SELECT kind,name,attributes->>'agent.role' FROM sa_spans WHERE trial_id=%s ORDER BY seq",
+                        (trial,)).fetchall()
+    assert [r[2] for r in rows] == ["investigator"] * 3 + ["reporter"] * 5
+    assert conn.execute("SELECT tool_name,user_confirmed FROM sa_write_intents WHERE trial_id=%s",
+                        (trial,)).fetchall() == [("create_issue", True)]
+    from slotagent.api.eng_trial_explain import respond
+    from slotagent.grading.eng_explain import explain_trial
+    explained = explain_trial(conn, trial)
+    assert [t["role"] for t in explained["tools"]] == ["investigator", "reporter", "reporter"]
+    assert "role" not in respond(explained, "T2", held=False, full=True)["tools"][0]   # 계약 밖 칸은 안 보냄

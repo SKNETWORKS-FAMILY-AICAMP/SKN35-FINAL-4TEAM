@@ -4,8 +4,10 @@ POST /api/experiments/{id}/run    잠금 + 풀이 작업 넣기. 같은 요청�
 POST /api/experiments/{id}/stop   사용자 멈춤. 이미 멈춘 실험이면 지금 상태만 돌려줌
 GET  /api/experiments/{id}/status
 GET  /api/experiments/{id}/results  가장 최근 분석, ?final=true 면 최종 분석(요약·상세 통합 리포트 있는 것, 오케스트레이터용)
+POST /api/experiments/{id}/jobs/{job_id}/resume  끝내 실패한 작업 다시 넣기 (12/18)
+POST /api/experiments/{id}/abandon  실패한 작업이 있는 실험을 failed 로 끝내기 (12/18)
 
-네 길 모두 실험을 만든 사람만. 남의 실험과 없는 실험은 같은 404 입니다. 요금제 제한은 eng_limits.
+모든 길이 실험을 만든 사람만. 남의 실험과 없는 실험은 같은 404 입니다. 요금제 제한은 eng_limits.
 """
 
 from __future__ import annotations
@@ -25,6 +27,7 @@ from slotagent.engine.lock import lock_and_enqueue
 
 router = APIRouter(prefix="/api/experiments")
 ExperimentId = Annotated[int, Path(ge=1, le=2**63 - 1)]
+JobId = Annotated[int, Path(ge=1, le=2**63 - 1)]
 STATES = ("pending", "running", "finished", "error", "cancelled")
 
 
@@ -61,6 +64,7 @@ def status(conn, experiment_id: int) -> dict:
     if row is None:
         raise CheckError("not_found", ["실험이 없습니다."])
     state, stop_reason, budget, planned, counts, reruns, cost, grading, analysis = row
+    failed = advance.failed_jobs(conn, experiment_id) if state in {"locked", "running"} else []
     trials = {name: counts.get(name, 0) for name in STATES}
     if state == "draft":
         trials["pending"] = planned
@@ -79,6 +83,7 @@ def status(conn, experiment_id: int) -> dict:
             "budget_krw": None if budget is None else float(budget),
             "latest_grading_run_id": grading,
             "latest_analysis_id": analysis,
+            "failed_jobs": failed,
         },
         part="status_response",
     )
@@ -177,6 +182,40 @@ async def stop_route(request: Request, experiment_id: ExperimentId):
             return stop(conn, experiment_id)
 
     return await run_in_threadpool(work)
+
+
+def resume(conn, experiment_id: int, job_id: int) -> dict:
+    try:
+        out = advance.resume_job(conn, experiment_id, job_id)
+    except advance.UnmappedFailureError:
+        raise CheckError("not_resumable", ["원인을 알 수 없는 실패라 사람이 먼저 확인해야 합니다."]) from None
+    except advance.BudgetExhausted:
+        raise CheckError("not_resumable", ["예산을 다 써서 다시 넣을 수 없습니다. 예산을 늘린 뒤 다시 하세요."]) from None
+    except ValueError as exc:
+        raise CheckError("not_resumable", [str(exc)]) from None
+    return contracts.validate("api", out, part="resume_job_response")
+
+
+def abandon(conn, experiment_id: int) -> dict:
+    try:
+        advance.abandon_failed_experiment(conn, experiment_id)
+    except ValueError as exc:
+        raise CheckError("not_resumable", [str(exc)]) from None
+    return status(conn, experiment_id)
+
+
+@router.post("/{experiment_id}/jobs/{job_id}/resume")
+def resume_route(request: Request, experiment_id: ExperimentId, job_id: JobId):
+    with request.app.state.connect() as conn:
+        _check_owner(conn, experiment_id)
+        return resume(conn, experiment_id, job_id)
+
+
+@router.post("/{experiment_id}/abandon")
+def abandon_route(request: Request, experiment_id: ExperimentId):
+    with request.app.state.connect() as conn:
+        _check_owner(conn, experiment_id)
+        return abandon(conn, experiment_id)
 
 
 @router.get("/{experiment_id}/status")
