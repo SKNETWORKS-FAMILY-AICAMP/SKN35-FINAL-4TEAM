@@ -88,6 +88,7 @@ class _Script:
             api_429=attrs.get("api_429", 0),  # 12/03 전 기록에는 없음
             cost_krw=Decimal(attrs["cost_krw"]),
             source=attrs["model.source"],
+            force_unsupported=attrs.get("model.force_unsupported", False),
         )
 
     def call_tool(self, name: str, args: dict, _timeout: float) -> str:

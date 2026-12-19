@@ -1,5 +1,17 @@
 # 작업 인계 기록
 
+## 2026-12-19 · Claude(2번) · taemin (② 새 팩 1222 확인만, 0원, 등록·이미지 안 함)
+- `origin/minha` `2157f3ec` 의 `v0.5-350-1222`(해시 `ec933171…9232`). 1221 에서 8문항만 바뀜(dev 2, held 6). 골든 6,900 조건 불일치 0, 빈 답·도구 없는 정답 통과 0, E4 309건·승인 없는 쓰기 112건·`before` 73문항 기대대로, ② 풀이 검사 598건과 팩 시험 통과(채점기 0.5.0). Sol dev 120 다시 채점 A 56·S 40(/60), 1221 과 같음. 결과 `D:\final_test\pack1222_1219`.
+- 남은 것: ② 검수 완료 확인(요청문이 바뀐 held 5문항 포함). 이미지·DB 등록·잠금·본실험은 **로드맵이 끝난 뒤**(사용자 결정).
+
+## 2026-12-19 밤 · Claude(2번) · taemin (유료 dev 실행: 외부 에이전트 시범·지시문 나누기 효과, 정가 약 10,390원, 저장소 코드 안 바꿈)
+- 모두 `D:\final_test\live_1219\README.md`. 팩 1218 dev, 코드 `5e11fd68` 을 따로 꺼내 실행. 규칙 채점만(판정기·DB 없음).
+- **외부 에이전트 시범(X3)**: Docker Agent 를 격리 컨테이너 + 중계로, claude-sonnet-5-5, 15유형 x 1회. 제출 15/15, 통과 11·판정기 몫 3·실패 1(1218 문항 안내 누락, 1221 에서 고쳐짐), `outside_gateway_tools=none` 15/15, 끊긴 응답 0. 우리 에이전트(같은 모델·문항)는 통과 10·판정기 3·실패 2. 갈린 문항 1개라 순위 근거 아님.
+- **지시문 나누기(G2)**: gpt-6.2-sol, dev 60문항. 규칙에 안 떨어진 것 원래 41·나눈 본문 42(낮의 같은 본문 43). 나빠지는 신호 없음, 차이 없음의 증명은 아님. ② 에게 보낼 글 `to_role2\g2_split_result_1219.md`(미전달).
+- **찾은 문제((1) 고침, (2) 안 고침)**: (1) `runtime.require_tool_call=true` 면 claude-sonnet-5-5·claude-opus-5-5 가 첫 호출에서 400(`tool_choice: any` 미지원, haiku 는 됨). **고침(사용자 결정, 커밋 안 함)**: 그 모델들과 fable-5-1·5-2 에는 강제를 빼고 보내고 llm span 에 `model.force_unsupported=true`(`common/llm.py` `_NO_FORCED_TOOLS`, `tracing.py`, `replay.py`, CHANGELOG). 실제 Sonnet 5.5 1문항 통과·재생 어긋남 0(58원), 관련 시험 460개 중 459 통과. 남은 1개 `test_eng_roles.py::test_role_trace_replays_without_drift` 는 혼자 세 번 다시 돌려 모두 통과, 도구 span 이 어긋난 것이라 이번 수정과 무관해 보임(가끔 실패, 원인 확정 안 함). (2) 도구 정의를 strict 로 보내는 에이전트(Docker Agent + OpenAI Responses)는 우리 `request_user_confirmation` 의 자유 객체와 팩 `redrive_messages` 의 `uniqueItems` 때문에 시작 못 함. Docker Agent 로 gpt-6.2-sol 을 못 쓰는 이유.
+- **전체 시험**(`5e11fd68`, dev 병합 포함, Docker 시험·`test_server_to_grading` 뺌): 통과 4,582·실패 2(`test_dev8_review3`·`test_dev8_recheck` 파일 해시, 전부터 있던 것). 꺼낸 폴더에 git 기록이 없어 난 오류 32건(`test_eng_process_audit.py`)은 저장소에서 그 파일 67개 모두 통과로 확인.
+- 로드맵 `to_team\roadmap_1213__.html` 에 12/19 진행을 넣음.
+
 ## 2026-12-19 · Claude(2번) · taemin (X0·R5 외부 에이전트 등록 계약 초안, 글·스키마 사본만, 0원, 저장소 계약·코드 안 바꿈)
 - 보낼 글 `D:\final_test\to_team\external_agent_contract_1219.md`(미전달, 4명 확인 필요) + 같은 이름 폴더의 `schemas.diff`·`examples.json`. 만든 것과 검사 `D:\final_test\x0_r5_contract_1219\build.py`.
 - 제안: `component_spec.kind=whole_agent`(`run_by` engine·cli, 버전·이미지·`setup_hash`·`network`·`model_access`·`models`, 선택 `roles`·`handoff_tools`), `config_snapshot.whole_agent`(선택, cli 면 `model`·`instructions` 없음). 평가 도구는 `agent_spec` 하나를 모든 후보가 같이 씀. `routing.kind=external` 은 안 만듦.

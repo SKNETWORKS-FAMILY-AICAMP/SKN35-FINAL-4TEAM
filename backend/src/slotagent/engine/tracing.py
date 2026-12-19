@@ -88,6 +88,7 @@ class Recorder:
                 "model.source": reply.source,
                 "model.finish_reason": reply.finish_reason,
                 **({OUTPUT_TRUNCATION_ATTR: True} if output_truncated else {}),
+                **({"model.force_unsupported": True} if reply.force_unsupported else {}),
                 "api_retries": reply.api_retries,
                 **_rate_limited(reply.api_429),
                 "cost_krw": str(reply.cost_krw),

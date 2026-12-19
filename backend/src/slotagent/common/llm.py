@@ -117,6 +117,7 @@ class Reply:
     api_429: int = 0  # 받은 429 응답 수 (api_retries 에 5xx 와 섞여 있어 따로 셈)
     cost_krw: Decimal = Decimal(0)
     source: str = "fake"
+    force_unsupported: bool = False  # 도구 호출 강제를 요청했지만 모델이 받지 않아 빼고 보냄
 
     def message(self) -> dict:
         message: dict[str, Any] = {"role": "assistant", "content": self.text or None}
@@ -168,6 +169,9 @@ _KEY_NAMES = {
     "google": "GEMINI_API_KEY",
     "deepseek": "DEEPSEEK_API_KEY",
 }
+
+# tool_choice any·tool 을 400 으로 거절하는 모델 (12/19 실측, 뒤에 날짜가 붙은 이름도 포함). 목록에 없는 새 모델이 거절하면 설정 오류로 끝남.
+_NO_FORCED_TOOLS = ("claude-sonnet-5-5", "claude-opus-5-5", "claude-fable-5-1", "claude-fable-5-2")
 
 
 def _with_retries(send, *, errors, timeouts, max_api_retries, timeout_sec, clock, sleep):
@@ -537,13 +541,16 @@ class ProviderModel:
                        # strict 를 빼면 Responses 는 엄격 모드로 바꾸려 해 모델이 선택 인자까지 ""·"dummy" 로 채웁니다(12/17 실측).
                        **({"tools": [{"type": "function", "strict": False, **t["function"]} for t in request["tools"]]}
                           if "tools" in request else {})}
+        unforced = False
         if require_tool:
             # 풀이 호출에서만 켭니다(runtime.require_tool_call). 하나 이상 호출을 강제할 뿐 '정확히 하나'는 아님 — 섞이면 엔진 B안.
-            # Google 은 OpenAI 호환 API 라 같은 값. shortcut: DeepSeek thinking 모드·일부 Anthropic 설정은 강제 호출을 거절함,
-            # 회사가 거절하면 그대로 모델 오류로 끝남 — 지원 표를 실측한 뒤 등록 때 막음.
+            # Google 은 OpenAI 호환 API 라 같은 값. 강제를 안 받는 Claude 모델은 빼고 보내고 Reply 에 남김.
+            # shortcut: DeepSeek thinking 모드도 강제 호출을 거절함, 실측 전이라 그대로 모델 오류로 끝남.
             if not tools:
                 raise ValueError("도구 없이 도구 호출을 강제할 수 없습니다.")
-            request["tool_choice"] = {"type": "any"} if provider == "anthropic" else "required"
+            unforced = provider == "anthropic" and model.startswith(_NO_FORCED_TOOLS)
+            if not unforced:
+                request["tool_choice"] = {"type": "any"} if provider == "anthropic" else "required"
         client = self.clients.get(provider)
         owned = client is None
         if owned:
@@ -556,7 +563,8 @@ class ProviderModel:
             def send(remaining):
                 configured = client.with_options(max_retries=0, timeout=remaining)
                 if provider == "anthropic":
-                    return _anthropic_reply(configured.messages.create(**copy.deepcopy(request)), price)
+                    reply = _anthropic_reply(configured.messages.create(**copy.deepcopy(request)), price)
+                    return replace(reply, force_unsupported=unforced)
                 if responses:
                     return _responses_reply(configured.responses.create(**copy.deepcopy(request)), price)
                 response = configured.chat.completions.create(**copy.deepcopy(request))
