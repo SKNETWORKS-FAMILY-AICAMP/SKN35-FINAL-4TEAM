@@ -1,5 +1,23 @@
 # 작업 인계 기록
 
+## 2026-12-20 · Claude(2번) · taemin (rc-1.16 비교 결과 확인, 쓰지 않기로 제안, 0원, 코드 변경 없음)
+
+- ② 비교(168표, 1,677원, 결과 파일 다시 세어 같음): 만든 풀이 14건 중 rc-1.16 7건·rc-1.15 8건만 기대대로. 떨어져야 하는 이름 연결 6건은 두 버전 모두 전부 yes. 실제 28건은 rc-1.16 모두 yes, 잘못 떨어졌던 `95240d01` 도 yes(단 rc-1.15 는 저장된 표와 비교한 것, 다시 안 돌림). **기준 미통과.**
+- 회신(12/20 전달함, 답 기다림) `D:\final_test\to_role2\judge_rc117_reply_1220.md`: rc-1.16 안 씀 동의, 이름 확인을 코드 표로 주는 rc-1.17 을 **한 번만** 더, 같은 기준, 3,000원 안. 따로 비교할 B안(`grounded` 만 상위 모델, rc-1.16 지침 그대로, 후보 모델 `gpt-6.2-sol` 은 제외)도 제안, 할지와 모델은 ② 가 정함. A(rc-1.17) 통과면 A, B 만 통과면 B, 둘 다 못 넘으면 rc-1.15 + 한계 기록으로 확정.
+- 지금 운영 판정기는 그대로 rc-1.15. `judge.settings`·`eng_agent_judge.py` 바꾸지 말 것. 본실험은 이 결정 뒤.
+
+## 2026-12-20 · Claude(2번) · taemin (확인한 메모 도구는 실패에서 뺌, 넘기기 도구도 정의까지 대조, 0원)
+
+- ② 12/20 회신 기준. `eng_agent_connect.py --memo-tools <JSON>` {agent_version, image_id, confirmed_by, basis, tools}. 격리 + 중계 + `leak_check.clean` 일 때만 `outside_tool_used` 에서 빼고 결과 `memo_tools` 에 횟수를 남김. 내용은 `model_calls` 에만 있고 trace·판정기에는 안 감.
+- 중계 기록에 `offered_hashes`(이름·설명·인자 해시)를 더함. **넘기기 도구도 이제 정의가 다르면 실패**(워커 포함). 등록하는 설명·인자는 모델에 실제로 보인 것이어야 하고, 결과의 `outside_definitions` 에서 볼 수 있음.
+- HolmesGPT `TodoWrite` 는 코드를 읽어 조건에 맞음을 확인. 확인 기록 `D:\final_test\holmes_container_1219\mini\memo_record_holmes.json`(확인한 사람 칸은 사용자, 실제로 읽은 것은 AI. ② 요청: 등록 전에 사람이 코드를 직접 볼 것).
+- `DEAD_LETTER_SAFE_REDRIVE-001`: 저장된 실패는 그대로, 다시 채점한 통과는 `mini\regraded_memo_1220.json` 에 따로(참고용).
+- **워커·계약**(사용자 지시): `whole_agent.memo_tools` {name, description, parameters, basis}, DB `0022`(확인한 사람 필수). cli·sealed·relay 에서만. 횟수는 관문 span `gateway.memo_calls`.
+- 워커 기록의 llm span 에는 메모 내용이 있고 판정기 `plan_steps`·`result_class` 는 기록 전체를 받음 → `eng_pipeline.without_reasoning` 이 채점용 기록에서 메모 호출을 뺌(원본은 DB 에 그대로).
+- 시험: 전체(Docker 제외)에서 전부터 있던 실패 2건(`test_dev8_review3`·`test_dev8_recheck`)만 남음. ruff 0건, 화면 타입 검사 통과.
+- **남은 것**: 계약 변경 ③④ 확인. 공용 DB 에 `0022` 적용(안 함). ④: 후보 등록이 `confirmed_by` 를 저장하지 않아 메모·넘기기 도구가 있는 후보는 등록이 거절됨, 글 `D:\final_test\to_role4\confirmed_by_request_1220.md`(12/20 전달함, 답 기다림. 글에 기한은 없음: 본실험 전에 끝나야 HolmesGPT 등록 가능).
+- 보낼 글 `D:\final_test\to_role2\memo_tool_applied_1220.md`(전달함, 12/20 ② 확인: 더 고칠 것 없음, push 하면 코드도 볼 예정).
+
 ## 2026-12-20 · Claude(2번) · taemin (판정기 오류 사례 ② 회신, rc-1.16 예정, 0원, 코드 변경 없음)
 
 - `DEPLOY_RECOVERY-X001`(Docker Agent 15건 중 1건, trial `95240d01ef404e4cbf6d56400bee57dc`): **판정기 오류로 확인(②), rc-1.16 비교 대상.** 저장된 판정은 안 고치고 실패로 둠(13/15 그대로).

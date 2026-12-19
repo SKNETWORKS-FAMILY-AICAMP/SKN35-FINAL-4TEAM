@@ -100,3 +100,8 @@ def test_partial_stale_or_mixed_verdicts_are_refused():
                            ([verdict(rows[0]), verdict(rows[1], judge="k")], "설정이 다른")):
         with pytest.raises(ValueError, match=message):
             summary.summarize(rows, (), lines)
+
+
+def test_confirmed_memo_calls_are_shown():
+    text = summary.render(summary.summarize([row("1", memo_tools={"calls": 2}), row("2")]))
+    assert "메모 도구 사용 2회" in text and "메모 도구" not in summary.render(summary.summarize([row("1")]))

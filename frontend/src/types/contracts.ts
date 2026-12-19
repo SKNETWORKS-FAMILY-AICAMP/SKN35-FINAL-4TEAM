@@ -5423,6 +5423,473 @@ export interface WholeAgent {
           };
         }
       ];
+  /**
+   * 에이전트가 적은 글을 저장하거나 그대로 돌려주기만 하는 자기 메모 도구(할 일 목록 등). 시행마다 빈 채로 시작해야 함. 장기 기억·문서 검색·다른 일을 같이 하는 도구는 안 됨. name·description·parameters 는 실행 때 모델에 보이는 것과 같아야 하고, basis = 무엇을 보고 확인했는지. 확인한 사람은 DB 에 둠. sealed + relay 에서만, 시행의 이미지 검사도 깨끗해야 인정
+   *
+   * @minItems 1
+   * @maxItems 10
+   */
+  memo_tools?:
+    | [
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        }
+      ]
+    | [
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        }
+      ]
+    | [
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        }
+      ]
+    | [
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        }
+      ]
+    | [
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        }
+      ]
+    | [
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        }
+      ]
+    | [
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        }
+      ]
+    | [
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        }
+      ]
+    | [
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        }
+      ]
+    | [
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        },
+        {
+          name: string;
+          description: string;
+          parameters: {
+            [k: string]: unknown;
+          };
+          basis: string;
+        }
+      ];
 }
 /**
  * ② GET /api/packs?domain=it_ops — 잠긴 평가팩 버전 목록 (실험에 쓸 수 있는 것만)

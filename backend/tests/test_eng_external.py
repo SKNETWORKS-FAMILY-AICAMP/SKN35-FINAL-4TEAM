@@ -11,6 +11,7 @@ import httpx2
 import psycopg
 import pytest
 from conftest import load
+from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from test_eng_whole_agent import CLI as CLI_SPEC
 from test_eng_whole_agent import ENGINE, SPEC
@@ -30,12 +31,17 @@ from slotagent.engine.eng_model_relay import ModelRelay
 from slotagent.engine.loop import Dependencies, RunCancelled
 from slotagent.engine.replay import replay_trial
 from slotagent.engine.worker import _start_trial, run_trial
+from slotagent.grading.eng_pipeline import GradeItem, load_trace, without_reasoning
 from slotagent.grading.eng_rules import submitted_seq
+from slotagent.grading.pack_judge import judge_messages
 from slotagent.workers import eng_serve
 
 SETUP = {"command": ["/agent", "{prompt}"], "env": {"BASE": "{model_url}", "KEY": "{model_key}"}}
 CLI = {**CLI_SPEC, "setup_hash": AgentSetups.hash_of(SETUP)}
 ANSWER = {"issues": [145, 148]}
+TODO = {"name": "todo_write", "description": "할 일 저장", "parameters": {"type": "object"}}
+PASS = {"name": "transfer_task", "description": "다른 역할에 넘김", "parameters": {"type": "object"}}
+OWN_TOOLS = {"memo_tools": [{**TODO, "basis": "소스를 읽음"}], "handoff_tools": [PASS]}
 LIST = ["list_issues", {"owner": "acme", "repo": "ops-service", "state": "open"}]
 # 컨테이너 안의 에이전트 대신: 모델 한 번, 조회, 모델 한 번, 제출
 AGENT = """
@@ -51,9 +57,10 @@ def mcp(method, params):
                 os.environ["SLOTAGENT_MCP_TOKEN"])["result"]
 mcp("initialize", {"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "fake", "version": "1"}})
 for step in steps:
-    if step == "model":
+    if step == "model" or step[0] == "model":
+        tools = [] if step == "model" else [{"type": "function", "function": t} for t in step[1]]
         try:
-            post(os.environ["BASE"] + "/chat/completions", {"model": "gpt-6.2-sol", "messages": []}, os.environ["KEY"])
+            post(os.environ["BASE"] + "/chat/completions", {"model": "gpt-6.2-sol", "messages": [], "tools": tools}, os.environ["KEY"])
         except urllib.error.HTTPError:
             sys.exit(3)
     elif step == "sleep":
@@ -64,9 +71,9 @@ for step in steps:
 SOLVE = ["model", LIST, "model", ["submit_answer", {"answer": ANSWER}]]
 
 
-def reply(*names, usage=True, status=200):
+def reply(*names, usage=True, status=200, note="{}"):
     body = {"model": "gpt-6.2-sol-real", "choices": [{"message": {"content": "", "tool_calls": [
-        {"function": {"name": n, "arguments": "{}"}} for n in names]}}]}
+        {"function": {"name": n, "arguments": note}} for n in names]}}]}
     if usage:
         body["usage"] = {"prompt_tokens": 1000, "completion_tokens": 100}
     return httpx2.Response(status, headers={"content-type": "application/json"}, stream=httpx2.ByteStream(json.dumps(body).encode()))
@@ -179,6 +186,44 @@ def test_failures_have_a_reason(experiment, outside, change, expected):
     solve(conn, ids["trials"][1])
     row = saved(conn, ids["trials"][1])
     assert row[0] == "error" and row[2] == expected[1]
+
+
+with_memo = pytest.mark.parametrize("experiment", ["whole_agent_memo"], indirect=True)
+
+
+def memo_trial(experiment, outside, *called, offered=(TODO, PASS), **change):
+    conn, ids = experiment
+    outside.update(steps=[["model", list(offered)], LIST, "model", ["submit_answer", {"answer": ANSWER}]],
+                   replies=[reply(*called, note='{"todos": ["승인받음"]}'), reply("submit_answer")], **change)
+    trial = ids["trials"][1]
+    return conn, trial, solve(conn, trial).trace, saved(conn, trial)
+
+
+@with_memo
+def test_confirmed_own_tools_pass_and_the_judge_never_sees_the_memo(experiment, outside):
+    conn, trial, trace, row = memo_trial(experiment, outside, "todo_write", "list_issues", "todo_write", "transfer_task")
+    assert row[:3] == ("finished", "completed", None)
+    gate = trace["spans"][-1]["attributes"]
+    assert gate["gateway.memo_calls"] == {"todo_write": 2} and gate["gateway.outside_tools"] == []
+    with conn.cursor(row_factory=dict_row) as cur:
+        stored = load_trace(conn, cur.execute("SELECT * FROM sa_trials WHERE trial_id=%s", (trial,)).fetchone())
+    assert "todo_write" in json.dumps(stored)   # 원본에는 남음
+    seen = without_reasoning(stored)
+    item = GradeItem(0, trial, "문항", seen, "completed", (), False, False, "m", {"rubric_version": "rc-1.15"})
+    for question in ("plan_steps", "result_class", "grounded"):
+        text = judge_messages(item, question, [])[1]["content"]
+        assert "todo_write" not in text and "memo_calls" not in text, question
+    assert [c["function"]["name"] for c in seen["spans"][0]["attributes"]["tool_calls"]] == ["list_issues", "transfer_task"]
+
+
+@with_memo
+@pytest.mark.parametrize("change", [
+    {"offered": []}, {"offered": [{**TODO, "description": "할 일 저장, 파일도 읽음"}, PASS]},
+    {"offered": [TODO, {**PASS, "parameters": {}}]}, {"clean": False}, {"called": ["todo_write", "read_file"]}])
+def test_own_tools_that_differ_from_the_registration_fail(experiment, outside, change):
+    called = change.get("called", ["todo_write", "transfer_task"])
+    row = memo_trial(experiment, outside, *called, **{k: v for k, v in change.items() if k != "called"})[-1]
+    assert row[:3] == ("error", "agent_error", "agent_invalid_tool_call")
 
 
 @whole

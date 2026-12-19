@@ -208,7 +208,8 @@ def run_external(snap: dict, row: dict, call_tool, setups: AgentSetups, price: P
     if not key:
         raise ValueError(f"{KEY_NAMES[model['provider']]} 가 없습니다.")
     leak = setups.leak_check(agent["image_digest"], agent["setup_hash"], files)
-    handoff = agent.get("handoff_tools")
+    record = {"agent_version": agent["agent"]["version"], "confirmed_by": "sa_candidates.confirmed_by"}
+    handoff, memo = agent.get("handoff_tools"), agent.get("memo_tools")
     failure: list[BaseException] = []
 
     def stopped_by(work) -> bool:
@@ -229,8 +230,9 @@ def run_external(snap: dict, row: dict, call_tool, setups: AgentSetups, price: P
                 async with gateway.open(
                     TrialKey(agent["agent"]["name"], row["task_code"], 1), timeout_sec=snap["runtime"]["timeout_sec"],
                     roles=agent.get("roles"),
-                    handoff={"agent_version": agent["agent"]["version"], "confirmed_by": "sa_candidates.confirmed_by",
-                             "tools": handoff} if handoff else None,
+                    handoff={**record, "tools": handoff} if handoff else None,
+                    memo={**record, "image_id": leak["image_id"], "basis": "\n".join(t["basis"] for t in memo),
+                          "tools": [{k: v for k, v in t.items() if k != "basis"} for t in memo]} if memo else None,
                 ) as trial:
                     def received(call):
                         span = _llm_span(trial, model["name"], call, price)
@@ -258,12 +260,14 @@ def run_external(snap: dict, row: dict, call_tool, setups: AgentSetups, price: P
         raise failure[0]
 
     names = [*trial.allowed, *trial.proxy.builtins, SUBMIT]
-    outside = outside_tools(trial.model_calls, names, trial._handoff_names())["called"]
+    memos = trial.memo_names(sealed=True, clean=leak["clean"])   # 격리와 중계는 check_runnable 이 이미 요구함
+    outside = outside_tools(trial.model_calls, names, trial._handoff_names() | memos)["called"]
     # 우리 밖 도구를 쓴 풀이는 답이 맞아도 실패(② 12/18). first_fail_type 의 새 값은 ② 가 정하기 전이라 있는 종료 사유를 씀.
     reason = "agent_invalid_tool_call" if outside else _reason(trial, launched)
     at = datetime.fromisoformat(trial.submission["accepted_at"]) if trial.submission else datetime.now().astimezone()
     trial.recorder.add("plan", "gateway", at, 0, attributes={
         **({"gateway.submission": "accepted"} if trial.answer is not None else {}),
+        **({"gateway.memo_calls": trial.memo_calls(memos)} if memo else {}),
         "gateway.outside_tools": outside, "gateway.rejected_calls": list(trial.rejected_calls),
         "gateway.role_violations": list(trial.role_violations), "gateway.model_rejections": list(trial.model_rejections),
         **({"gateway.unmeasured_krw": str(reserve)} if (reserve := _reserve(trial.model_calls, price)) else {}),

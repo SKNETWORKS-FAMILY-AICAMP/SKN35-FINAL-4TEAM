@@ -123,6 +123,7 @@ def summarize(rows: list[dict], checks: list[dict] = (), judged: list[dict] | No
                                  if outcome(r) == PASS and scored[name][r["task_code"], r["rep"]] == FAIL),
             "excluded": dict(Counter(why[id(r)] for r in out)), "excluded_counts": dict(Counter(map(outcome, out))),
             "models": sorted({c["model"] for r in mine for c in r.get("model_calls", []) if c.get("model")}),
+            "memo_calls": sum(r.get("memo_tools", {}).get("calls", 0) for r in used),
             "refused_model_calls": sum(len(r.get("model_rejections", [])) for r in used),
             # 하나라도 모르면 평균을 내지 않음(모르는 비용을 0 으로 보이지 않게)
             "cost_krw_mean": sum(costs) / len(costs) if costs and None not in costs else None,
@@ -173,6 +174,8 @@ def render(result: dict) -> str:
         if g["excluded"]:
             lines.append(f"- {name} 성공률에서 뺀 시행 {g['trials'] - g['scored']}건: {counted(g['excluded'])} "
                          f"(결과: {counted(g['excluded_counts'])})")
+        if g["memo_calls"]:
+            lines.append(f"- {name} 메모 도구 사용 {g['memo_calls']}회(확인한 도구라 실패로 세지 않음)")
         if g["refused_model_calls"]:
             lines.append(f"- {name} 중계가 거절한 모델 호출 {g['refused_model_calls']}건. 실패가 우리 제한 때문인지 기록을 확인하세요.")
     for p in result["pairs"]:

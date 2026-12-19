@@ -243,11 +243,14 @@ async def launch(gateway: Gateway, trial, template: list[str], *, container: Age
 async def run_push(gateway: Gateway, key: TrialKey, template: list[str], timeout_sec: float,
                    *, capture_cli_output: bool = False, hide_env: str | None = None,
                    agent_env: dict[str, str] | None = None, roles: list[dict] | None = None,
-                   container: AgentContainer | None = None, handoff: dict | None = None) -> dict:
+                   container: AgentContainer | None = None, handoff: dict | None = None, memo: dict | None = None) -> dict:
+    if memo is not None and container is not None and memo["image_id"] != container.image_id:
+        raise ValueError("메모 도구를 확인한 이미지와 실행할 이미지가 다릅니다.")
+    clean = container is not None and container.evidence.get("leak_check", {}).get("clean") is True
     _command(gateway, template, gateway.pack.task(key.task_code)["prompt"], agent_env, container)   # 잘못된 설정은 시행을 열기 전에 거절
-    async with gateway.open(key, timeout_sec=timeout_sec, roles=roles, handoff=handoff) as trial:
+    async with gateway.open(key, timeout_sec=timeout_sec, roles=roles, handoff=handoff, memo=memo) as trial:
         reason, diagnostics = await launch(gateway, trial, template, container=container, agent_env=agent_env,
                                            hide_env=hide_env, capture_cli_output=capture_cli_output)
         return {**trial.result(termination_reason=reason, relay=gateway.relay,
-                               sealed=container is not None and gateway.relay is not None), "cli_diagnostics": diagnostics,
+                               sealed=container is not None and gateway.relay is not None, clean=clean), "cli_diagnostics": diagnostics,
                 "isolation": container.evidence if container is not None else {"kind": "none"}}

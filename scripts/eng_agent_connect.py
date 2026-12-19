@@ -51,7 +51,15 @@ sys.path[:0] = [str(ROOT / "backend/src"), str(ROOT / "scripts")]
 from slotagent.common.llm import Price  # noqa: E402
 from slotagent.engine.eng_agent_container import AgentContainer, ContainerError  # noqa: E402
 from slotagent.engine.eng_agent_push import local_gateway, push_args, run_push  # noqa: E402
-from slotagent.engine.eng_gateway import _READ_INVENTORY, Gateway, ReadOnlyPack, TrialKey, check_handoff, check_roles  # noqa: E402
+from slotagent.engine.eng_gateway import (  # noqa: E402
+    _READ_INVENTORY,
+    Gateway,
+    ReadOnlyPack,
+    TrialKey,
+    check_handoff,
+    check_memo,
+    check_roles,
+)
 from slotagent.engine.eng_image_check import check_image  # noqa: E402
 from slotagent.engine.eng_model_relay import ModelRelay  # noqa: E402
 from slotagent.engine.eng_stdio_pack import StdioPack  # noqa: E402
@@ -161,6 +169,8 @@ async def _main(args):
     check_roles(roles, {tool["name"] for tool in pack.tools})   # 시행을 시작하기 전에 거절
     handoff = json.loads(args.handoff_tools.read_text(encoding="utf-8")) if args.handoff_tools else None
     check_handoff(handoff, {tool["name"] for tool in pack.tools})
+    memo = json.loads(args.memo_tools.read_text(encoding="utf-8")) if args.memo_tools else None
+    check_memo(memo, {tool["name"] for tool in pack.tools})
     relay = None
     if args.model_upstream:
         price = Price(*args.price_krw_per_1k) if args.price_krw_per_1k else None
@@ -184,7 +194,7 @@ async def _main(args):
                     row = await run_push(gateway, TrialKey(args.candidate, code, rep), args.command, args.timeout,
                                          capture_cli_output=args.capture_cli_output, hide_env=args.model_key_env,
                                          agent_env=dict(item.split("=", 1) for item in args.agent_env), roles=roles,
-                                         container=container, handoff=handoff)
+                                         container=container, handoff=handoff, memo=memo)
                     out.write(json.dumps(row, ensure_ascii=False, allow_nan=False) + "\n")
                     out.flush()
 
@@ -209,7 +219,9 @@ def main(argv=None):
     parser.add_argument("--agent-env", action="append", default=[], metavar="이름=값", help="에이전트가 쓰는 환경 변수 이름에 연결 값을 넣음")
     parser.add_argument("--roles", type=Path, help="역할 목록 JSON(agent_spec.roles 와 같은 칸, name·tools·final 만 봄). 역할마다 다른 토큰을 줌")
     parser.add_argument("--handoff-tools", type=Path, help="사람이 확인한 넘기기 도구 JSON {agent_version, confirmed_by, "
-                        "tools: [{name, description, parameters}]}. 이름이 정확히 같은 것만 우리 밖 도구 실패에서 뺌")
+                        "tools: [{name, description, parameters}]}. 실행 때 이름·설명·인자가 모두 같은 것만 우리 밖 도구 실패에서 뺌")
+    parser.add_argument("--memo-tools", type=Path, help="사람이 확인한 메모 도구 JSON {agent_version, image_id, confirmed_by, basis, "
+                        "tools:[{name, description, parameters}]}. 격리 + 중계 + 깨끗한 이미지에서만 실패에서 뺌. 정의는 결과의 outside_definitions 에서 봄")
     parser.add_argument("--strict-tools", action="store_true", help="도구를 OpenAI strict 형식으로 보내는 에이전트용. "
                         "strict 로 못 적는 칸은 JSON 글로 받음. 비교할 에이전트는 모두 켜거나 모두 끌 것")
     parser.add_argument("--container-image", help="CLI 를 이 이미지의 격리 컨테이너에서 실행 (미리 받아 둔 이미지)")
@@ -223,6 +235,8 @@ def main(argv=None):
         parser.error("--model-upstream 에는 --model 과 값이 있는 --model-key-env 가 필요합니다.")
     if any(not item.partition("=")[0] or "=" not in item for item in args.agent_env):
         parser.error("--agent-env 는 이름=값 모양이어야 합니다.")
+    if args.memo_tools and not (args.model_upstream and args.container_image):
+        parser.error("--memo-tools 는 --container-image, --model-upstream 과 같이 씁니다.")
     if args.handoff_tools and not args.model_upstream:
         parser.error("--handoff-tools 는 --model-upstream(모델 중계)과 같이 씁니다.")
     if args.container_file and not args.container_image:

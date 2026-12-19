@@ -19,6 +19,7 @@ SPEC = load("agent_version.json")["spec"]
 READ, WRITE = (next(t["name"] for t in SPEC["tools"] if t["access"] == a) for a in ("read", "write"))
 ROLES = [{"name": "finder", "tools": [READ], "final": False}, {"name": "closer", "tools": [WRITE], "final": True}]
 HANDOFF = [{"name": "transfer_task", "description": "다음 담당에게 넘김", "parameters": {"type": "object"}}]
+MEMO = [{"name": "todo_write", "description": "할 일 저장", "parameters": {"type": "object"}, "basis": "소스를 읽음"}]
 OLD = {k: v for k, v in load("config_snapshot.B.json").items() if not k.startswith(("$", "_"))}
 OLD = OLD.get("config_snapshot", OLD)
 
@@ -38,7 +39,7 @@ def without(value, key):
 
 
 @pytest.mark.parametrize("spec", [
-    ENGINE, {**ENGINE, "agent_version_id": 7}, CLI, {**CLI, "roles": ROLES, "handoff_tools": HANDOFF},
+    ENGINE, {**ENGINE, "agent_version_id": 7}, CLI, {**CLI, "roles": ROLES, "handoff_tools": HANDOFF, "memo_tools": MEMO},
     {**CLI, "image_digest": None, "network": "open", "model_access": "direct", "models": []},
 ])
 def test_component_is_accepted(spec):
@@ -49,7 +50,8 @@ def test_component_is_accepted(spec):
 @pytest.mark.parametrize("spec", [
     {**CLI, "agent": {"name": "codex-cli", "version": "latest"}}, {**CLI, "image_digest": None}, {**ENGINE, "network": "sealed"},
     {**CLI, "agent_version_id": 7}, {**ENGINE, "agent_version_id": 0}, without(CLI, "setup_hash"), {**CLI, "token": "x"}, {**CLI, "roles": ROLES[:1]},
-    {**CLI, "handoff_tools": [{"name": "t", "parameters": {}}]},
+    {**CLI, "handoff_tools": [{"name": "t", "parameters": {}}]}, {**CLI, "memo_tools": HANDOFF}, {**ENGINE, "memo_tools": MEMO},
+    {**CLI, "memo_tools": MEMO, "network": "open"}, {**CLI, "memo_tools": MEMO, "model_access": "direct"},
 ])
 def test_component_is_rejected(spec):
     assert contracts.errors("component_spec", spec)
@@ -76,6 +78,7 @@ def test_roles_and_handoff_tools_match_the_evaluation_tools():
         ({"roles": [finder, {**closer, "name": "finder"}]}, "역할 이름"), ({"roles": [finder, {**closer, "final": False}]}, "final"),
         ({"roles": [{**finder, "final": True}, closer]}, "final"), ({"roles": [{**finder, "tools": ["no_such"]}, closer]}, "no_such"),
         (handoff("a", "a"), "겹칩니다"), (handoff(READ), READ), (handoff("mcp__slotagent__" + WRITE), WRITE),
+        ({**handoff("todo_write"), "memo_tools": MEMO}, "겹칩니다"), ({"memo_tools": [{**MEMO[0], "name": READ}]}, READ),
         (handoff("submit_answer"), "submit_answer"), (handoff("request_user_confirmation"), "request_user_confirmation"),
     ):
         with pytest.raises(checks.CheckError, match=message):
@@ -179,6 +182,9 @@ def test_slot_and_candidate_rows(db):
     handoff = Jsonb({**CLI, "handoff_tools": HANDOFF})
     refuse(psycopg.errors.CheckViolation, CANDIDATE, slot, "B", "codex", handoff, "b", None)   # 확인한 사람 없음
     assert one(CANDIDATE, slot, "B", "codex", handoff, "b", user)
+    memo = Jsonb({**CLI, "memo_tools": MEMO})
+    refuse(psycopg.errors.CheckViolation, CANDIDATE, slot, "C", "codex", memo, "c", None)
+    assert one(CANDIDATE, slot, "C", "codex", memo, "c", user)
 
 
 LEDGER = """INSERT INTO sa_cost_ledger(source,ref_id,attempt,span_seq,model,in_tokens,out_tokens,cost_krw)

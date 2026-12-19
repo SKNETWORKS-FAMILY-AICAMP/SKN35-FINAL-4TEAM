@@ -10,6 +10,7 @@ import math
 import re
 import secrets
 import time
+from collections import Counter
 from contextlib import asynccontextmanager
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
@@ -30,6 +31,7 @@ from slotagent.engine.eng_model_relay import (
     PREFIX,
     ModelRelay,
     _same_tool,
+    definition_hash,
     outside_tools,
     requested_submission,
 )
@@ -142,7 +144,7 @@ def _object_without_duplicates(pairs):
 
 class GatewayAttempt:
     def __init__(self, pack: ReadOnlyPack, key: TrialKey, timeout_sec: float, roles: list[dict] | None = None,
-                 handoff: dict | None = None, strict_tools: bool = False):
+                 handoff: dict | None = None, strict_tools: bool = False, memo: dict | None = None):
         self.strict_tools = strict_tools
         self.trial_id = uuid4().hex
         self.key = key
@@ -157,6 +159,8 @@ class GatewayAttempt:
         self.held = pack.environment == "customer_http"
         self.observed = False   # 관문 밖에서 자료를 볼 수 없었거나 봤다면 드러났을 시행인지. result 가 정합니다.
         self.handoff = check_handoff(handoff, self.allowed)
+        self.memo = check_memo(memo, [*self.allowed, *(t["name"] for t in self.handoff["tools"])] if self.handoff else self.allowed)
+        self.definitions = {}   # 모델에 보인 도구 정의(해시 -> 이름·설명·인자). 중계가 채움
         self.credential = secrets.token_urlsafe(32)
         # R5 S2: 역할마다 다른 토큰. 공용 토큰으로 온 호출은 역할을 확인할 수 없어 미확인으로 셉니다.
         self.roles = check_roles(roles, self.allowed)
@@ -356,12 +360,12 @@ class GatewayAttempt:
     def _graded(self, trace: dict, in_scope: bool) -> dict:
         return _grade(self.task, trace, list(self.allowed.values()), in_scope, held=self.held, observed=self.observed)
 
-    def _outside(self, relay: ModelRelay | None, sealed: bool) -> tuple[dict, str]:
+    def _outside(self, relay: ModelRelay | None, sealed: bool, memo: set[str] = frozenset()) -> tuple[dict, str]:
         """(우리 밖 도구, 요약). 못 본 모델 호출이 있을 수 있으면 none 이 아니라 unknown 입니다(② 12/19)."""
         if relay is None:
             return {"offered": [], "called": []}, "unknown"
         outside = outside_tools(self.model_calls, [*self.allowed, *(self.proxy.builtins if self.proxy else ()), SUBMIT],
-                                self._handoff_names())
+                                self._handoff_names() | memo)
         if outside["called"]:
             return outside, "called"
         # 넘겨받은 에이전트가 중계를 지났는지는 다른 길이 막힌 컨테이너에서만 알 수 있습니다.
@@ -371,8 +375,22 @@ class GatewayAttempt:
         # shortcut: 업체가 끝 신호 없이 스트림을 정상으로 닫으면 다 본 것으로 침. 실제로 생기면 중계가 끝 신호를 확인하게 할 것.
         return outside, "unknown" if missed else "offered" if outside["offered"] else "none"
 
+    def _confirmed_names(self, record: dict | None) -> set[str]:
+        """확인한 도구 중 실행 내내 같은 설명·인자로 모델에 보인 것. 한 번이라도 다르면 인정하지 않습니다(② 12/20)."""
+        seen = {}
+        for call in self.model_calls if record else ():
+            for name, digest in zip(call["offered_tools"], call.get("offered_hashes", ()), strict=False):
+                seen.setdefault(name, set()).add(digest)
+        return {tool["name"] for tool in record["tools"] if seen.get(tool["name"]) == {definition_hash(tool)}} if record else set()
+
+    def memo_names(self, *, sealed: bool, clean: bool) -> set[str]:
+        return self._confirmed_names(self.memo) if sealed and clean is True else set()
+
+    def memo_calls(self, names: set[str]) -> dict[str, int]:
+        return dict(Counter(t["name"] for c in self.model_calls for t in c.get("tool_calls", []) if t["name"] in names))
+
     def _handoff_names(self) -> set[str]:
-        return {tool["name"] for tool in self.handoff["tools"]} if self.handoff else set()
+        return self._confirmed_names(self.handoff)
 
     def _handoff_called(self) -> list[str]:
         return sorted({t["name"] for c in self.model_calls for t in c.get("tool_calls", [])} & self._handoff_names())
@@ -417,8 +435,10 @@ class GatewayAttempt:
         return {"source": source, "answer": json.loads(answer), "rule_success": graded["rule_success"],
                 "failure_reason": graded["failure_reason"]}
 
-    def result(self, *, termination_reason: str | None = None, relay: ModelRelay | None = None, sealed: bool = False) -> dict:
-        """sealed: 에이전트가 자료에 닿는 길이 관문뿐임을 부른 쪽이 보장함(격리 컨테이너 + 중계, 또는 우리 루프)."""
+    def result(self, *, termination_reason: str | None = None, relay: ModelRelay | None = None, sealed: bool = False,
+               clean: bool = False) -> dict:
+        """sealed: 에이전트가 자료에 닿는 길이 관문뿐임을 부른 쪽이 보장함(격리 컨테이너 + 중계, 또는 우리 루프).
+        clean: 실행한 이미지에 팩 흔적이 없음(leak_check). 메모 도구는 둘 다일 때만 인정합니다(② 12/20)."""
         if self.finished is None:
             raise RuntimeError("끝난 시행만 결과를 읽을 수 있습니다.")
         termination_reason = self.env_failure or termination_reason
@@ -446,7 +466,8 @@ class GatewayAttempt:
         end = self.accepted if self.accepted is not None else self.finished
         # P-01은 시행 전에 계산한 문항 범위입니다. 거절한 호출은 실행 진단에 남깁니다.
         in_scope = self.scope == "in_scope"
-        outside, outside_seen = self._outside(relay, sealed)
+        memo = self.memo_names(sealed=sealed, clean=clean)
+        outside, outside_seen = self._outside(relay, sealed, memo)
         # 고객 주소 서버는 중계로 모델 호출을 다 봤으면 충분하고, 연습 자료는 호스트에서 파일로 읽힐 수 있어 격리까지 필요합니다.
         self.observed = sealed or self.held and outside_seen in {"offered", "none"}
         graded = self._graded(trace, in_scope)
@@ -466,6 +487,10 @@ class GatewayAttempt:
                         "outside_tools": outside,
                         "outside_gateway_tools": outside_seen,
                         **({"handoff_tools": {**self.handoff, "called": self._handoff_called()}} if self.handoff else {}),
+                        # 메모 내용은 model_calls 의 tool_calls 에 있음. 조회·승인의 근거가 아니라 trace 와 판정기에는 안 넣음
+                        **({"memo_tools": {**self.memo, "allowed": sorted(memo),
+                                             "calls": sum(self.memo_calls(memo).values())}} if self.memo else {}),
+                        "outside_definitions": [d for d in self.definitions.values() if d["name"] in outside["offered"]],
                         "startup_sec": self.model_calls[0]["at_sec"] if self.model_calls else None,
                         "unsubmitted": self._unsubmitted(trace, in_scope),
                         "observation_scope": "gateway_tools_and_relay_models"}
@@ -553,25 +578,32 @@ def check_roles(roles: list[dict] | None, tools) -> dict[str, dict]:
 
 
 def check_handoff(handoff: dict | None, tools) -> dict | None:
-    """역할끼리 일을 넘기는 에이전트 자체 도구. 사람이 이름·설명·인자를 보고 확인한 기록이며 결과에 그대로 남습니다(② 12/19).
+    """역할끼리 일을 넘기는 에이전트 자체 도구. 사람이 이름·설명·인자를 보고 확인한 기록이며 결과에 그대로 남습니다(② 12/19)."""
+    return _check_record(handoff, tools, "넘기기", ("agent_version", "confirmed_by"))
 
-    shortcut: 이름만 대조함. 확인한 뒤 같은 이름으로 설명·인자를 바꾸면 못 알아봄, 등록 계약에 넣을 때 정의까지 대조.
-    """
-    if handoff is None:
+
+def check_memo(memo: dict | None, tools) -> dict | None:
+    """에이전트가 적은 글을 저장하거나 그대로 돌려주기만 하고 빈 채로 시작하는 메모 도구(② 12/20).
+    장기 기억·문서 검색·다른 일을 같이 하는 도구는 확인하면 안 됩니다. basis 에 무엇을 보고 확인했는지 적습니다."""
+    return _check_record(memo, tools, "메모", ("agent_version", "image_id", "confirmed_by", "basis"))
+
+
+def _check_record(record: dict | None, tools, label: str, texts: tuple[str, ...]) -> dict | None:
+    if record is None:
         return None
-    if not isinstance(handoff, dict) or set(handoff) != {"agent_version", "confirmed_by", "tools"}:
-        raise ValueError("넘기기 도구 확인 기록에는 agent_version·confirmed_by·tools 만 적습니다.")
-    if any(not isinstance(handoff[k], str) or not handoff[k].strip() for k in ("agent_version", "confirmed_by")):
-        raise ValueError("넘기기 도구를 확인한 사람과 에이전트 버전이 필요합니다.")
-    items = handoff["tools"]
+    if not isinstance(record, dict) or set(record) != {*texts, "tools"}:
+        raise ValueError(f"{label} 도구 확인 기록에는 {'·'.join(texts)}·tools 만 적습니다.")
+    if any(not isinstance(record[k], str) or not record[k].strip() for k in texts):
+        raise ValueError(f"{label} 도구 확인 기록의 {'·'.join(texts)} 를 채워야 합니다.")
+    items = record["tools"]
     if not isinstance(items, list) or not items or any(
             not isinstance(t, dict) or set(t) != {"name", "description", "parameters"} or not isinstance(t["parameters"], dict)
             or any(not isinstance(t[k], str) or not t[k].strip() for k in ("name", "description")) for t in items):
-        raise ValueError("넘기기 도구마다 확인한 name·description·parameters 가 필요합니다.")
+        raise ValueError(f"{label} 도구마다 확인한 name·description·parameters 가 필요합니다.")
     names = [t["name"] for t in items]
     if len(set(names)) != len(names) or any(_same_tool(n, own) for n in names for own in (*tools, *BUILTIN_NAMES, SUBMIT)):
-        raise ValueError("넘기기 도구 이름이 겹치거나 평가 도구 이름과 같습니다.")
-    return handoff
+        raise ValueError(f"{label} 도구 이름이 겹치거나 평가 도구 이름과 같습니다.")
+    return record
 
 
 def write_proxy(tools: list[dict], task: dict, *, always: bool = False) -> WriteProxy | None:
@@ -686,12 +718,12 @@ class Gateway:
 
     @asynccontextmanager
     async def open(self, key: TrialKey, *, timeout_sec: float, roles: list[dict] | None = None,
-                   handoff: dict | None = None):
+                   handoff: dict | None = None, memo: dict | None = None):
         if not math.isfinite(timeout_sec) or timeout_sec <= 0:
             raise ValueError("시간 한도는 유한한 양수여야 합니다.")
         if not key.candidate.strip() or key.rep < 1 or key.attempt < 1:
             raise ValueError("후보 이름과 양수 반복·시도 번호가 필요합니다.")
-        trial = GatewayAttempt(self.pack, key, timeout_sec, roles, handoff, self.strict_tools)
+        trial = GatewayAttempt(self.pack, key, timeout_sec, roles, handoff, self.strict_tools, memo)
         server = Server("slotagent-read-only-dev", on_list_tools=trial.list_tools, on_call_tool=trial.call_tool)
         manager = StreamableHTTPSessionManager(server, stateless=True, json_response=True,
                                                security_settings=self.security)

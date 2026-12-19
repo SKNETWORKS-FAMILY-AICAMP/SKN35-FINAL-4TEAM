@@ -307,7 +307,7 @@ def comparable_version(conn, agent_version_id: int, user_id: int) -> dict[str, A
 
 
 def check_whole_agent(comp: Mapping[str, Any], agent_spec: Mapping[str, Any], other: Mapping[str, Any] | None = None) -> None:
-    """whole_agent 후보의 역할과 넘기기 도구를 평가 도구(agent_spec.tools)와 대조. 실행 때 관문도 같은 규칙으로 다시 봅니다.
+    """whole_agent 후보의 역할과 넘기기·메모 도구를 평가 도구(agent_spec.tools)와 대조. 실행 때 관문도 같은 규칙으로 다시 봅니다.
 
     other: comp.agent_version_id 가 있으면 comparable_version() 결과를 그대로 넘김. None 이면 거절.
     """
@@ -323,13 +323,13 @@ def check_whole_agent(comp: Mapping[str, Any], agent_spec: Mapping[str, Any], ot
         errs.append("제출하는 final 역할은 하나여야 합니다")
     if unknown := sorted({name for r in roles for name in r["tools"]} - tools):
         errs.append(f"역할 도구가 평가 도구에 없습니다: {', '.join(unknown)}")
-    handoff = [t["name"] for t in comp.get("handoff_tools", [])]
-    if len(set(handoff)) != len(handoff):
-        errs.append("넘기기 도구 이름이 겹칩니다")
+    own = [t["name"] for t in (*comp.get("handoff_tools", []), *comp.get("memo_tools", []))]
+    if len(set(own)) != len(own):
+        errs.append("넘기기·메모 도구 이름이 겹칩니다")
     # 에이전트가 MCP 도구 앞에 서버 이름을 붙이므로 끝이 같은 이름도 같은 도구로 봄 (관문과 같은 규칙)
     ours = tools | RESERVED_TOOL_NAMES
-    if same := sorted({n for n in handoff if any(n == o or n.endswith(("_" + o, "." + o)) for o in ours)}):
-        errs.append(f"넘기기 도구 이름이 평가 도구나 엔진 도구와 같습니다: {', '.join(same)}")
+    if same := sorted({n for n in own if any(n == o or n.endswith(("_" + o, "." + o)) for o in ours)}):
+        errs.append(f"넘기기·메모 도구 이름이 평가 도구나 엔진 도구와 같습니다: {', '.join(same)}")
     _raise("invalid_spec", errs)
 
 
