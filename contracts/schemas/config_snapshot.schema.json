@@ -79,6 +79,7 @@
       "required": ["run_by"],
       "properties": {
         "run_by": { "$ref": "component_spec.schema.json#/$defs/whole_agent/properties/run_by" },
+        "agent_version_id": { "$ref": "component_spec.schema.json#/$defs/whole_agent/properties/agent_version_id" },
         "agent": { "$ref": "component_spec.schema.json#/$defs/whole_agent/properties/agent" },
         "image_digest": { "$ref": "component_spec.schema.json#/$defs/whole_agent/properties/image_digest" },
         "setup_hash": { "$ref": "component_spec.schema.json#/$defs/whole_agent/properties/setup_hash" },
@@ -91,6 +92,7 @@
       "if": { "properties": {"run_by": {"const": "cli"}}, "required": ["run_by"] },
       "then": {
         "required": ["agent", "image_digest", "setup_hash", "network", "model_access", "models"],
+        "not": { "required": ["agent_version_id"] },
         "if": { "properties": {"image_digest": {"type": "null"}}, "required": ["image_digest"] },
         "then": { "properties": {"network": {"const": "open"}} }
       },

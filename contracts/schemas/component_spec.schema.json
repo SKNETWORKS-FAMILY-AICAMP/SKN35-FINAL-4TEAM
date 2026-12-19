@@ -114,7 +114,8 @@
       "properties": {
         "schema_version": { "const": 1 },
         "kind": { "const": "whole_agent" },
-        "run_by": { "description": "engine = 이 agent_version 을 우리 엔진이 관문을 거쳐 실행. cli = 그쪽 루프가 실행", "enum": ["engine", "cli"] },
+        "run_by": { "description": "engine = agent_version(기본은 이 자리의 것)을 우리 엔진이 관문을 거쳐 실행. cli = 그쪽 루프가 실행", "enum": ["engine", "cli"] },
+        "agent_version_id": { "description": "run_by=engine 에서만. 다른 에이전트 버전. 본인 것이거나 주인이 공개에 동의한 것만. 모델·지시문·역할만 그 버전 것을 쓰고, 도구·서버·실행 한도는 이 자리의 agent_spec 것을 씀. 없으면 이 자리의 에이전트. 권한은 부르는 쪽이 확인하고 검사(checks)가 없으면 거절", "$ref": "common.schema.json#/$defs/id" },
         "agent": {
           "type": "object",
           "additionalProperties": false,
@@ -172,6 +173,7 @@
       "if": { "properties": {"run_by": {"const": "cli"}}, "required": ["run_by"] },
       "then": {
         "required": ["agent", "image_digest", "setup_hash", "network", "model_access", "models"],
+        "not": { "required": ["agent_version_id"] },
         "if": { "properties": {"image_digest": {"type": "null"}}, "required": ["image_digest"] },
         "then": { "properties": {"network": {"const": "open"}} }
       },

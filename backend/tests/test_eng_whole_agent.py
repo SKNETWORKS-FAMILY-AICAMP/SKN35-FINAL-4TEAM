@@ -38,7 +38,7 @@ def without(value, key):
 
 
 @pytest.mark.parametrize("spec", [
-    ENGINE, CLI, {**CLI, "roles": ROLES, "handoff_tools": HANDOFF},
+    ENGINE, {**ENGINE, "agent_version_id": 7}, CLI, {**CLI, "roles": ROLES, "handoff_tools": HANDOFF},
     {**CLI, "image_digest": None, "network": "open", "model_access": "direct", "models": []},
 ])
 def test_component_is_accepted(spec):
@@ -48,7 +48,7 @@ def test_component_is_accepted(spec):
 
 @pytest.mark.parametrize("spec", [
     {**CLI, "agent": {"name": "codex-cli", "version": "latest"}}, {**CLI, "image_digest": None}, {**ENGINE, "network": "sealed"},
-    without(CLI, "setup_hash"), {**CLI, "token": "x"}, {**CLI, "roles": ROLES[:1]},
+    {**CLI, "agent_version_id": 7}, {**ENGINE, "agent_version_id": 0}, without(CLI, "setup_hash"), {**CLI, "token": "x"}, {**CLI, "roles": ROLES[:1]},
     {**CLI, "handoff_tools": [{"name": "t", "parameters": {}}]},
 ])
 def test_component_is_rejected(spec):
@@ -80,6 +80,17 @@ def test_roles_and_handoff_tools_match_the_evaluation_tools():
     ):
         with pytest.raises(checks.CheckError, match=message):
             checks.check_whole_agent({**CLI, **change}, SPEC)
+
+
+def test_another_agent_version_must_be_found_and_fit_the_evaluation_tools():
+    comp = {**ENGINE, "agent_version_id": 7}
+    checks.check_whole_agent(comp, SPEC, {"id": 7, "spec": SPEC})
+    checks.check_whole_agent(comp, SPEC, {"id": 7, "spec": {**SPEC, "roles": ROLES}})
+    for other in (None, {"id": 8, "spec": SPEC}):   # 남의 것이거나 없음, 다른 버전을 잘못 읽음
+        with pytest.raises(checks.CheckError, match="찾을 수 없습니다"):
+            checks.check_whole_agent(comp, SPEC, other)
+    with pytest.raises(checks.CheckError, match="no_such"):
+        checks.check_whole_agent(comp, SPEC, {"id": 7, "spec": {**SPEC, "roles": [{**ROLES[0], "tools": ["no_such"]}, ROLES[1]]}})
 
 
 def test_whole_agent_goes_only_into_the_whole_agent_slot():

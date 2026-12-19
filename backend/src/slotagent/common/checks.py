@@ -4,7 +4,7 @@
 
     check_component(comp, slot)                 # 30-a 도구의 service·access 가 자리와 같은지
     baseline_component(agent_spec, slot)        # 30-e 기준 후보 A 는 agent_spec 에서 자동으로 만듦
-    check_whole_agent(comp, agent_spec)         # 12/19  외부 에이전트의 역할·넘기기 도구가 평가 도구와 맞는지 (등록 때 check_component 다음)
+    check_whole_agent(comp, agent_spec, other)         # 12/19  외부 에이전트의 역할·넘기기 도구가 평가 도구와 맞는지 (등록 때 check_component 다음)
     check_baseline(comp, agent_spec, slot)      #      손으로 만든 기준이 실제 구성과 같은지
     check_task_conditions(conditions)           # 30-d link.supports 가 같은 문항의 info key 인지
     condition_gate(kind, spec)                  # 23  성공 판정에 쓰는 조건인지 (기본값 한 곳). forbidden 은 항상 true (3차 1)
@@ -286,10 +286,18 @@ def check_component(comp: Mapping[str, Any], slot: Mapping[str, Any]) -> None:
     _raise("invalid_spec", errs)
 
 
-def check_whole_agent(comp: Mapping[str, Any], agent_spec: Mapping[str, Any]) -> None:
-    """whole_agent 후보의 역할과 넘기기 도구를 평가 도구(agent_spec.tools)와 대조. 실행 때 관문도 같은 규칙으로 다시 봅니다."""
+def check_whole_agent(comp: Mapping[str, Any], agent_spec: Mapping[str, Any], other: Mapping[str, Any] | None = None) -> None:
+    """whole_agent 후보의 역할과 넘기기 도구를 평가 도구(agent_spec.tools)와 대조. 실행 때 관문도 같은 규칙으로 다시 봅니다.
+
+    other: comp.agent_version_id 가 가리키는 버전 {id, spec}. 부르는 쪽이 **sa_agents.owner_id = 로그인한 사용자** 조건으로 읽고,
+    없으면 None 을 줌 → 거절. 주인이 동의하지 않은 에이전트로 실행하는 것을 막음. 공개 동의를 저장할 자리가 생기면 조건에 더함.
+    """
     tools, errs = {t["name"] for t in agent_spec["tools"]}, []
     roles = comp.get("roles", [])
+    if (wanted := comp.get("agent_version_id")) is not None:
+        if other is None or other["id"] != wanted:
+            raise CheckError("not_found", ["비교할 에이전트 버전을 찾을 수 없습니다"])
+        roles = other["spec"].get("roles", [])
     if len({r["name"] for r in roles}) != len(roles):
         errs.append("역할 이름이 겹칩니다")
     if roles and sum(r["final"] for r in roles) != 1:

@@ -4481,9 +4481,13 @@ export interface WholeAgent {
   schema_version: 1;
   kind: "whole_agent";
   /**
-   * engine = 이 agent_version 을 우리 엔진이 관문을 거쳐 실행. cli = 그쪽 루프가 실행
+   * engine = agent_version(기본은 이 자리의 것)을 우리 엔진이 관문을 거쳐 실행. cli = 그쪽 루프가 실행
    */
   run_by: "engine" | "cli";
+  /**
+   * DB 내부 번호 (bigint)
+   */
+  agent_version_id?: number;
   agent?: {
     name: string;
     /**
