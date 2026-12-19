@@ -1,5 +1,11 @@
 # 작업 인계 기록
 
+## 2026-12-19 밤 · Claude(2번) · taemin (DeepSeek thinking 글 돌려보내기, 유료 약 2,010원)
+- 사용자 결정: DeepSeek 는 thinking 을 켠 채로 두고, 이전 thinking 글(`reasoning_content`)을 다음 요청에 돌려보냄(공식 문서 요구, 전에는 버림). `common/llm.py` `_deepseek_messages`·`ToolCall.reasoning_content`, `replay.py`, 채점 trace 에서는 뺌(`eng_pipeline.without_reasoning`), CHANGELOG.
+- 근거 `D:\final_test\deepseek_1219\README.md`: deepseek-flash, 1218 dev 15문항 x 2회. 안 떨어진 풀이 그대로 17·thinking 끔 11·돌려보냄 19(/30). 17 대 19 는 좋아졌다는 근거가 안 됨. 글로만 끝난 풀이 0, 실패 대부분은 30단계 초과라 후보 성능으로 봄(단계를 따로 늘리지 않음).
+- **이 변경 전 DeepSeek 결과와 바로 비교하면 안 됨.** 다른 회사 요청은 그대로.
+- 확인: 관련 시험 1,994 통과·4 건너뜀·실패 0(Docker 시험, `test_eng_pilot.py`, 다른 세션이 쓰는 strict·whole_agent 시험은 뺌). 실제 1문항 완료, 두 번째 요청부터 thinking 글이 모두 실림, 재생 어긋남 0. deepseek-v4-pro 로는 안 돌림.
+
 ## 2026-12-19 밤 · Claude(2번) · taemin (도구 강제 실측: DeepSeek 무시 표시, 가끔 실패하던 재생 시험, ② 글 합침, 유료 소액)
 - **DeepSeek**: 도구 호출 강제를 오류 없이 무시함(`deepseek-flash`·`deepseek-v4-pro`, 우리 어댑터로 8/8 글로만 답함. thinking 을 끄면 지킴). 요청은 그대로 두고 llm span 에 `model.force_unsupported=true` 만 남김(`common/llm.py`, CHANGELOG 같은 줄). 지키는 것 확인: gemini-3.8-flash·3.6-flash·3.1-pro-preview·3.5-flash-lite, gpt-5.4-mini, gpt-6.2-sol(추론 low), claude-haiku-5-5 각 4/4. 확인 코드 `D:\final_test\live_1219\probe_force_*.py`.
 - DeepSeek 후보는 `submit_answer` 없이 글로 끝날 수 있음. thinking 을 끄고 강제할지는 안 정함(모델 성능이 달라지는 설정이라).

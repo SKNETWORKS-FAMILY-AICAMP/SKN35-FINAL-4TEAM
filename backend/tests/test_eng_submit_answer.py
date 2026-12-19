@@ -243,6 +243,13 @@ def test_dropped_force_is_kept_in_trace_and_replay():
     assert "model.force_unsupported" not in normal.trace["spans"][0]["attributes"]
 
 
+def test_deepseek_thinking_survives_replay():
+    call = replace(LIST, reasoning_content="생각")
+    result, _, _ = run(snap(), [Reply(tool_calls=(call,)), Reply(tool_calls=(submit('{"answer":{"a":1}}'),))])
+    again, diverged = replay(snap(), "조회", 1, result.trace, prereg=PREREG)
+    assert not diverged and "생각" in json.dumps(again, ensure_ascii=False)
+
+
 def test_adapter_refuses_force_without_tools():
     from test_eng_llm import provider_response, setup_provider
     model, _, _, args = setup_provider("openai", [provider_response("openai")])

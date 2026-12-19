@@ -508,13 +508,16 @@ def test_requires_truth_judge_marks_gated_set_contains(experiment, match, expect
     assert seen and set(seen) == {flag}
 
 
-def test_grading_trace_drops_openai_reasoning_only():
+def test_grading_trace_drops_model_reasoning_only():
     from slotagent.grading.eng_pipeline import without_reasoning
 
     calls = [{"id": "c1", "function": {"name": "f", "arguments": "{}"},
               "extra_content": {"openai": {"reasoning": "[...]"}}},
              {"id": "c2", "function": {"name": "f", "arguments": "{}"},
-              "extra_content": {"google": {"thought_signature": "sig"}, "openai": {"reasoning": "[...]"}}}]
+              "extra_content": {"google": {"thought_signature": "sig"}, "openai": {"reasoning": "[...]"}}},
+             {"id": "c3", "function": {"name": "f", "arguments": "{}"},
+              "extra_content": {"deepseek": {"reasoning_content": "생각"}}}]
     trace = without_reasoning({"spans": [{"kind": "llm", "attributes": {"tool_calls": calls}}, {"kind": "tool"}]})
     kept = trace["spans"][0]["attributes"]["tool_calls"]
-    assert "extra_content" not in kept[0] and kept[1]["extra_content"] == {"google": {"thought_signature": "sig"}}
+    assert "extra_content" not in kept[0] and "extra_content" not in kept[2]
+    assert kept[1]["extra_content"] == {"google": {"thought_signature": "sig"}}

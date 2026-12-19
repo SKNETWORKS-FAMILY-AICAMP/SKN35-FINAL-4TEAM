@@ -70,6 +70,7 @@ class ToolCall:
     arguments: str
     signature: str = ""  # Gemini 3 thought_signature. 다음 요청에 그대로 돌려주지 않으면 400 (12/08 실측)
     reasoning: str = ""  # OpenAI Responses 의 암호화된 reasoning 항목(JSON 목록). 응답의 첫 호출에만 붙이고 다음 요청에 돌려줌
+    reasoning_content: str = ""  # DeepSeek thinking 글. 도구를 쓰는 대화에서는 돌려보내라고 공식 문서가 요구함. 첫 호출에만 붙임
 
     def as_dict(self) -> dict:
         data = {"id": self.id, "type": "function", "function": {"name": self.name, "arguments": self.arguments}}
@@ -77,6 +78,8 @@ class ToolCall:
             data["extra_content"] = {"google": {"thought_signature": self.signature}}
         if self.reasoning:
             data["extra_content"] = {**data.get("extra_content", {}), "openai": {"reasoning": self.reasoning}}
+        if self.reasoning_content:
+            data["extra_content"] = {**data.get("extra_content", {}), "deepseek": {"reasoning_content": self.reasoning_content}}
         return data
 
 
@@ -379,6 +382,8 @@ def _openai_reply(response, provider, price, messages, free_paths=None):
             extra = getattr(call, "extra_content", None) if provider == "google" else None
             signature = ((extra or {}).get("google") or {}).get("thought_signature") or ""
             calls.append(ToolCall(call_id, call.function.name, arguments if arguments is not None else "", signature))
+        if provider == "deepseek" and calls:
+            calls[0] = replace(calls[0], reasoning_content=getattr(msg, "reasoning_content", None) or "")
         return Reply(
             text=msg.content or "",
             tool_calls=tuple(calls),
@@ -391,6 +396,17 @@ def _openai_reply(response, provider, price, messages, free_paths=None):
         )
     except (AttributeError, IndexError, TypeError):
         raise ValueError("모델 API 응답 또는 사용량이 올바르지 않습니다.") from None
+
+
+def _deepseek_messages(messages):
+    """첫 호출에 붙여 둔 thinking 글을 DeepSeek 요청 모양(assistant 의 reasoning_content)으로 돌려 놓습니다."""
+    messages = copy.deepcopy(messages)
+    for m in messages:
+        for c in m.get("tool_calls") or []:
+            saved = (c.pop("extra_content", None) or {}).get("deepseek", {}).get("reasoning_content")
+            if saved:
+                m["reasoning_content"] = saved
+    return messages
 
 
 def _responses_input(messages):
@@ -519,7 +535,7 @@ class ProviderModel:
             errors = (openai.APIStatusError, openai.APIConnectionError)
             timeouts = (openai.APITimeoutError,)
             factory = openai.OpenAI
-            request["messages"] = copy.deepcopy(messages)
+            request["messages"] = _deepseek_messages(messages) if provider == "deepseek" else copy.deepcopy(messages)
             # 호환 API의 공식 인자 목록에 seed가 없으므로 OpenAI에만 전달합니다.
             if provider == "openai":
                 request["seed"] = seed

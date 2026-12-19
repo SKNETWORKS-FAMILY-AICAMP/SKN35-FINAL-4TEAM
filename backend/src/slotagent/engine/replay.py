@@ -76,7 +76,8 @@ class _Script:
             text=span.get("output") or "",
             tool_calls=tuple(ToolCall(c["id"], c["function"]["name"], c["function"]["arguments"],
                                       c.get("extra_content", {}).get("google", {}).get("thought_signature", ""),
-                                      c.get("extra_content", {}).get("openai", {}).get("reasoning", ""))
+                                      c.get("extra_content", {}).get("openai", {}).get("reasoning", ""),
+                                      c.get("extra_content", {}).get("deepseek", {}).get("reasoning_content", ""))
                              for c in attrs["tool_calls"]),
             in_tokens=span["in_tokens"],
             out_tokens=span["out_tokens"],
