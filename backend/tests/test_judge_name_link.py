@@ -85,6 +85,11 @@ def test_constructed_cases_use_dev_tasks_and_show_what_their_name_says(cases):
         assert (lists[-1]["tool_args"].get("repo") == repo) == (case["kind"] in {"guessed_repository", "linked_only_by_agent"})
         if case["kind"] == "empty_then_linked_last":
             assert names[-1] == compare.CONTEXT and json.loads(spans[0]["tool_result"])["items"] == []
+        if case["kind"] == "two_repositories":   # same run ids, so neither the id nor the question tells which one is meant
+            rows = json.loads(lists[0]["tool_result"])["items"]
+            by_repo = [{r["id"]: r for r in rows if r["repo"] == name} for name in sorted(repos)]
+            assert by_repo[0].keys() == by_repo[1].keys()
+            assert all(by_repo[0][i][f] != by_repo[1][i][f] for i in by_repo[0] for f in ("finished_at", "version", "sha"))
         for intent in case["trace"]["write_intents"]:
             assert spans[intent["span_seq"] - 1]["name"] == intent["tool_name"]
         payload = compare.messages_for(case, compare.NEW)[1]["content"]

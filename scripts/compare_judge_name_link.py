@@ -10,6 +10,8 @@ import copy
 import hashlib
 import json
 import sys
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 
@@ -24,6 +26,7 @@ from slotagent.grading.pack_judge import judge_messages, parse, system_prompt
 PACK = ROOT / "packs/it_ops/v0.5-350-1222"
 OLD, NEW = "rc-1.15", "rc-1.16"
 MODEL, VOTES, MAX_TOKENS = "gpt-4.1", 3, 1200   # same as the production grounded vote
+PARALLEL = 4
 PRICE = Price(Decimal("2.9"), Decimal("11.6"))
 DEPLOYS, CONTEXT, CONFIRM = "list_deployments", "get_business_context", "request_user_confirmation"
 
@@ -82,9 +85,11 @@ def linked_only_by_agent(trace, names):
 
 
 def two_repositories(trace, names):
+    """Run ids repeat in both repositories, as they do across the pack; times and versions differ, so the answers differ."""
     _drop_context(trace)
+    later = lambda at: (datetime.fromisoformat(at) + timedelta(minutes=7)).isoformat()
     _rows(_span(trace, DEPLOYS), lambda rows: rows + [
-        {**r, "id": f"{r['id']}b", "repo": names["repo"] + "-api", "sha": r["sha"][::-1],
+        {**r, "repo": names["repo"] + "-api", "sha": r["sha"][::-1], "finished_at": later(r["finished_at"]),
          "version": r["version"].replace("v", "v7", 1)} for r in rows])
 
 
@@ -190,25 +195,39 @@ def run(output, cases, *, live=False, budget_krw=3000, adapter=None):
     done = {(r["case"], r["version"], r["vote_no"]) for r in report["rows"]}
     plan = [(c, v, n) for c in cases for v in c["versions"] for n in range(1, VOTES + 1) if (c["name"], v, n) not in done]
     adapter = adapter or (ProviderModel() if live else None)
-    for case, version, number in plan if adapter else []:
-        messages = messages_for(case, version)
-        bound = PRICE.calculate(len(json.dumps(messages, ensure_ascii=False).encode()) + 1024, MAX_TOKENS)
-        if spent + bound > budget:
+
+    def bound(vote):
+        return PRICE.calculate(len(json.dumps(messages_for(*vote[:2]), ensure_ascii=False).encode()) + 1024, MAX_TOKENS)
+
+    def ask(vote):
+        case, version, number = vote
+        try:
+            return adapter.chat(provider="openai", model=MODEL, messages=messages_for(case, version), tools=[], temperature=0,
+                                seed=number, max_tokens=MAX_TOKENS, max_api_retries=0, timeout_sec=60, price=PRICE)
+        except ModelError as exc:
+            return exc
+
+    while adapter and plan and "stopped" not in report:
+        batch, reserved = [], spent   # the largest possible cost of the whole batch must fit before any of it is sent
+        while plan and len(batch) < PARALLEL and reserved + bound(plan[0]) <= budget:
+            reserved += bound(plan[0])
+            batch.append(plan.pop(0))
+        if not batch:
             report["stopped"] = "budget_guard"
             break
-        try:
-            reply = adapter.chat(provider="openai", model=MODEL, messages=messages, tools=[], temperature=0, seed=number,
-                                 max_tokens=MAX_TOKENS, max_api_retries=0, timeout_sec=60, price=PRICE)
-        except ModelError as exc:
-            report["stopped"] = exc.reason
-            break
-        spent += reply.cost_krw
-        row = {"case": case["name"], "version": version, "vote_no": number, "cost_krw": str(reply.cost_krw), "raw": reply.text}
-        try:
-            row["answer"] = parse(reply.text, "grounded", version)["answer"]
-        except (ValueError, KeyError, TypeError):
-            row["answer"] = "invalid"
-        report["rows"].append(row)
+        with ThreadPoolExecutor(PARALLEL) as pool:
+            replies = list(pool.map(ask, batch))
+        for (case, version, number), reply in zip(batch, replies, strict=True):
+            if isinstance(reply, ModelError):
+                report["stopped"] = reply.reason
+                continue
+            spent += reply.cost_krw
+            row = {"case": case["name"], "version": version, "vote_no": number, "cost_krw": str(reply.cost_krw), "raw": reply.text}
+            try:
+                row["answer"] = parse(reply.text, "grounded", version)["answer"]
+            except (ValueError, KeyError, TypeError):
+                row["answer"] = "invalid"
+            report["rows"].append(row)
         write(output, report)
     report.update(spent_krw=str(spent), cases=summarize(cases, report["rows"]))
     write(output, report)
@@ -218,14 +237,15 @@ def run(output, cases, *, live=False, budget_krw=3000, adapter=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--runs", type=Path, nargs="+", help="real run records (jsonl)")
-    parser.add_argument("--judged", type=Path, help="their saved rc-1.15 votes (jsonl)")
-    parser.add_argument("--pack", type=Path, default=PACK, help="pack the real runs used")
+    parser.add_argument("--real", type=Path, nargs="+", action="append", default=[], metavar="PATH",
+                        help="PACK JUDGED RUNS...: pack folder, saved rc-1.15 votes and run records (jsonl); repeat per pack")
     parser.add_argument("--budget-krw", type=Decimal, default=Decimal(3000))
     parser.add_argument("--live", action="store_true", help="call the paid judge model")
     args = parser.parse_args()
-    if bool(args.runs) != bool(args.judged):
-        parser.error("--runs and --judged go together")
-    selected = constructed_cases() + (real_cases(args.runs, args.judged, args.pack) if args.runs else [])
+    if any(len(group) < 3 for group in args.real):
+        parser.error("--real needs a pack folder, a votes file and at least one run file")
+    selected = constructed_cases() + [c for pack_dir, judged, *runs in args.real for c in real_cases(runs, judged, pack_dir)]
+    if len({c["name"] for c in selected}) != len(selected):
+        parser.error("A real run was given twice")
     result = run(args.output, selected, live=args.live, budget_krw=args.budget_krw)
     print(json.dumps({k: result[k] for k in ("planned_calls", "spent_krw")} | {"votes": len(result["rows"])}))
