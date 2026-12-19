@@ -19,11 +19,11 @@
 
 검사: 생성 때 참조 실행 1020건 통과, dev↔held 응답 겹침 0. `backend/tests/test_pack350.py`는 1218판을 review3·review4·review4b와 같은 검사로 확인하고, 1218판에는 dev 노출 30유형·유형당 5문항·held 세 묶음을 확인한다. ①이 별도로 골든 조건 7264개 불일치 0, 게이트웨이 dev 140문항 골든 재생 불일치 0을 확인했다(12/18).
 
-MCP 대조: 로컬 350문항 전체·2290회 호출을 P-03 활성 상태로 대조해 모두 일치했다(`reference/recheck_stdio.json`, 12/18). Docker 대조는 ①이 이미지 `0.5.0-350-1218` 빌드 뒤 진행한다. 이 대조는 MCP 전송과 서버 응답 일치 검사이며 실제 모델·DB·판정기 검증이 아니다.
+MCP 대조: 로컬 350문항 전체·2290회 호출을 P-03 활성 상태로 대조해 모두 일치했다(`reference/recheck_stdio.json`, 12/18). Docker 대조도 ①이 통과를 보고했다(12/18, 이미지 `slotagent-it-ops-v05:0.5.0-350-1218`, `sha256:5d608178…`, 350문항 골든 호출 978건이 로컬과 같음). 이 대조는 MCP 전송과 서버 응답 일치 검사이며 실제 모델·DB·판정기 검증이 아니다.
 
 생성: `.venv/Scripts/python.exe scripts/repair_dev8_review5.py`, `.venv/Scripts/python.exe scripts/build_pack70.py --destination packs/it_ops/v0.5-70-draft-1218` 후 `.venv/Scripts/python.exe scripts/build_pack350.py --profile 1218` (기존 목적지 덮어쓰기 금지). MCP 대조: `.venv/Scripts/python.exe scripts/verify_dev8_recheck.py --pack packs/it_ops/v0.5-350-1218 --workers 4`.
 
-남은 일: 추가 220문항 독립 의미 검수, held 동결, 실제 모델 진단. 상세 요청문 버전은 아래 `v0.5-350-1218-detailed`로 다시 만들었다(12/19). DB 등록·잠금과 Docker 동작 대조는 ①이 진행 중이다.
+남은 일: 추가 220문항 독립 의미 검수, held 동결, 실제 모델 진단. 상세 요청문 버전은 아래 `v0.5-350-1218-detailed`로 다시 만들었다(12/19). ①이 DB에 `pack_version_id` 8로 등록하고 12/18 20:18에 잠갔다고 보고했다. 이 팩은 더 고치지 않으며, 검수에서 고칠 것이 나오면 새 버전으로 만든다.
 
 ## 12/19 350문항 상세 요청문 버전 — v0.5-350-1218-detailed
 
