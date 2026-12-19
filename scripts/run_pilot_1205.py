@@ -43,7 +43,6 @@ sys.path.insert(0, str(ROOT / "backend/src"))
 from slotagent.common import checks, contracts  # noqa: E402
 
 PACK = ROOT / "packs/it_ops/v0.3-grader020-review5"   # pack 7 (12/11 locked). held 40유형·150문항, 지시문·서버 파일은 v0.3 과 바이트 같음
-SPLITS = {"dev": (30, 122), "held": (40, 150)}   # (유형 수, 문항 수)
 STATE = Path(os.environ.get("PILOT_STATE", "pilot_state_1205.json")).resolve()
 SLOT = ("github", "read")
 TAG = "pilot1205"
@@ -52,7 +51,6 @@ MODEL = {"model_provider": "openai", "model": "gpt-5.4-mini", "temperature": 0}
 RUNTIME = {"max_steps": 30, "timeout_sec": 300, "max_api_retries": 3, "max_output_tokens": 1000,
            "answer_tool": True, "require_tool_call": True}   # 실험 탭 3.4
 SEARCH = {"method": "bm25", "top_k": 5}
-STAGES = {"gate": {"reps": 1, "tasks": 30}, "main": {"reps": 3, "tasks": 122}}
 GATE_BUDGET_KRW = 10000   # 관문 90시행. 12/03 스모크 실측(시행당 수십 원)보다 넉넉히
 JUDGE_MODELS = ["gpt-4.1-mini", "gpt-4.1"]
 ENV_RETRIES = 1
@@ -63,6 +61,18 @@ HELD_DETECTABLE = {"superiority_pp": 13.9, "noninferiority_pp": 8.9, "method": "
 
 def read(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def pack_splits(path: Path) -> dict[str, tuple[int, int]]:
+    """팩 파일의 {split: (유형 수, 문항 수)}. check 가 DB 와 대조하는 기대값."""
+    pack = read(path / "pack.json")
+    split = {t["code"]: t["split"] for t in pack["templates"]}
+    return {s: (sum(v == s for v in split.values()), sum(split[t["template"]] == s for t in pack["tasks"]))
+            for s in ("dev", "held")}
+
+
+SPLITS = pack_splits(PACK)
+STAGES = {"gate": {"reps": 1, "tasks": SPLITS["dev"][0]}, "main": {"reps": 3, "tasks": SPLITS["dev"][1]}}
 
 
 def state() -> dict:

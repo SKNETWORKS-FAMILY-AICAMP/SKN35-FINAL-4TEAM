@@ -6,7 +6,8 @@ from test_eng_worker import engine_db as engine_db
 from test_eng_worker import experiment as experiment
 
 from slotagent.common.llm import ToolCall
-from slotagent.grading.eng_items import compare_task, item_scores
+from slotagent.grading.eng_explain import explain_trial
+from slotagent.grading.eng_items import compare_pair, compare_task, item_scores
 from slotagent.grading.eng_pipeline import grade
 
 LIST = ToolCall("c1", "list_issues", '{"owner":"acme","repo":"ops-service","state":"open"}')
@@ -95,3 +96,81 @@ def test_compare_uses_one_run_and_keeps_going_when_a_trial_is_missing(experiment
     assert missing["success"] is None and missing["answer"] is None
     with pytest.raises(LookupError, match="끝난 채점 실행이 아닙니다"):
         compare_task(conn, data["experiment"], "T2-0", 999999999)
+
+
+def trial(success, tools, **conditions):
+    """conditions: 이름=(종류, 통과, 근거 호출 번호). 관문 조건만."""
+    return {
+        "trial_id": int(success), "task_code": "X", "grade": {"success": success},
+        "tools": [{"seq": i, "name": n, "args": a, "result": r, "error": e, "builtin": False}
+                  for i, (n, a, r, e) in enumerate(tools)],
+        "conditions": [{"seq": i, "kind": kind, "gate": kind != "forbidden", "passed": ok, "expected": name, "span_seqs": seqs, "found": None}
+                       for i, (name, (kind, ok, seqs)) in enumerate(conditions.items(), 1)],
+    }
+
+
+@pytest.mark.parametrize(("other", "expected"), [
+    ([], "not_called"),
+    ([("read", {"id": 2}, "b", None)], "other_args"),
+    ([("read", {"id": 1}, "x", "tool_error")], "error"),
+    ([("read", {"id": 1}, "old", None)], "other_result"),
+    ([("read", {"id": 1}, "x", "tool_error"), ("read", {"id": 1}, "a", None)], "same_result"),
+])
+def test_pair_shows_what_the_failed_trial_did_with_the_needed_call(other, expected):
+    good = trial(True, [("list", {}, "l", None), ("read", {"id": 1}, "a", None)], need=("link", True, [1]))
+    bad = trial(False, [("list", {}, "l", None), *other], need=("link", False, []))
+    (split,) = compare_pair(good, bad)["splits"]
+    assert [(c["name"], c["in_failed"]) for c in split["passed_calls"]] == [("read", expected)]
+    assert split["failed_calls"] == []
+
+
+def test_pair_points_to_the_wrong_write_and_keeps_quiet_without_a_rule_split():
+    good = trial(True, [], ban=("forbidden", True, []), ok=("link", True, []))
+    bad = trial(False, [("post", {"to": "x"}, "", None)], ban=("forbidden", False, [0]), ok=("link", True, []))
+    (split,) = compare_pair(good, bad)["splits"]
+    assert (split["kind"], [c["name"] for c in split["failed_calls"]]) == ("forbidden", ["post"])
+    held_back = trial(False, [], ban=("forbidden", True, []), ok=("link", None, []))   # 보류는 갈린 것으로 안 봄
+    assert compare_pair(good, held_back)["splits"] == []
+
+
+@pytest.mark.parametrize(("value", "good_result", "target", "bad_result", "expected"), [
+    ("v6.2.0", "tag v6.2.0", 1, "v6.2.0 뒤에 v6.3.0", "same_call"),
+    ("v6.2.0", "tag v6.2.0", 2, "tag v6.2.0", "elsewhere"),      # 다른 대상의 같은 값
+    ("v6.2.0", "tag v6.2.0", 1, "v6.2.01", "not_found"),
+    (123, '{"n": 123}', 1, '{"n": 123.45}', "not_found"),        # 소수점 앞만 겹침
+    (1234, '{"n": 1234}', 1, "1,234", "not_found"),              # 표기가 다르면 못 찾음 (뜻은 같을 수 있음)
+    ("v6.2.0", "summary", 1, "v6.2.0", None),                    # 성공 쪽 응답에도 없으면 모름
+    ("ab", "ab", 1, "ab", None),
+])
+def test_pair_says_only_where_the_same_text_appeared(value, good_result, target, bad_result, expected):
+    good = trial(True, [("read", {"id": 1}, good_result, None)], version=("info", True, []))
+    good["conditions"][0]["found"] = value
+    bad = trial(False, [("read", {"id": target}, bad_result, None)], version=("info", False, []))
+    (split,) = compare_pair(good, bad)["splits"]
+    assert split["answer_text"] == expected
+
+
+@pytest.mark.parametrize(("reply", "expected"), [("not_found", "same_result"), ("forbidden", "error")])
+def test_pair_compares_expected_business_errors(reply, expected):
+    good = trial(True, [("read", {}, "not_found", "tool_error")], need=("link", True, [0]))
+    bad = trial(False, [("read", {}, reply, "tool_error")], need=("link", False, []))
+    (split,) = compare_pair(good, bad)["splits"]
+    assert split["passed_calls"][0]["in_failed"] == expected
+
+
+def test_pair_refuses_wrong_order_and_other_tasks():
+    good, bad = (trial(ok, [], need=("link", ok, [])) for ok in (True, False))
+    for pair in [(bad, good), (good, good), (good, {**bad, "task_code": "Y"}), (good, trial(False, [], other=("link", False, [])))]:
+        with pytest.raises(ValueError):
+            compare_pair(*pair)
+
+
+def test_pair_from_stored_grades(experiment):
+    conn, data, run_id = prepare(experiment, info("ok"), USES, deps=[answer('{"answer":"no"}'), answer('{"answer":"ok"}', LIST)])
+    grade(conn, run_id, classify=by_rules)
+    out = compare_task(conn, data["experiment"], "T2-0")["candidates"]
+    good, bad = (explain_trial(conn, out[label][0]["trial_id"], run_id) for label in ("B", "A"))
+    reply, split = compare_pair(good, bad)["splits"]
+    assert (reply["kind"], reply["gate"], reply["passed_calls"], reply["failed_calls"]) == ("info", True, [], [])
+    assert (split["kind"], split["gate"]) == ("uses", False)   # 진단 조건은 참고로 표시
+    assert [(c["name"], c["in_failed"]) for c in split["passed_calls"]] == [("list_issues", "not_called")]

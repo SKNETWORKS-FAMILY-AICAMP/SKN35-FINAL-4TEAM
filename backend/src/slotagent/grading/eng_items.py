@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import json
+import re
 from collections import Counter, defaultdict
 
 from psycopg.rows import dict_row
@@ -89,6 +90,79 @@ def item_scores(explained: dict, timing: dict | None = None) -> dict:
         "cost": {"in_tokens": ending["in_tokens"], "out_tokens": ending["out_tokens"], "cost_krw": ending["cost_krw"],
                  **(timing or {})},
         **({"roles": roles} if roles else {}),
+    }
+
+
+def _key(call: dict) -> tuple:
+    return call["name"], json.dumps(call["args"], sort_keys=True, ensure_ascii=False)
+
+
+def _what_happened(call: dict, tools: list) -> str:
+    """성공 쪽 호출 하나를 실패 쪽은 어떻게 했나."""
+    same = [t for t in tools if _key(t) == _key(call)]
+    if not same:
+        return "other_args" if any(t["name"] == call["name"] for t in tools) else "not_called"
+    # 같은 호출·같은 응답인데 조건이 갈렸으면 호출이 아니라 순서·시점·횟수·답이 다른 것. 업무 오류가 근거인 조건도 있어 오류까지 비교
+    if any((t["result"], t["error"]) == (call["result"], call["error"]) for t in same):
+        return "same_result"
+    return "error" if all(t["error"] for t in same) else "other_result"
+
+
+def _answer_text(value, passed: list, failed: list) -> str | None:
+    """성공 쪽 답의 값(목록이면 전부)이 실패 쪽 도구 응답에 같은 글자로 있었나.
+
+    same_call = 성공 쪽에서 그 값이 나온 호출과 같은 호출의 응답에, elsewhere = 다른 호출에만(다른 대상의 값일 수 있음),
+    not_found = 같은 글자로는 없음(표기가 다른 같은 값일 수 있음: 1,234·시간대), None = 모름(성공 쪽 응답에도 그대로는 없거나 너무 짧음).
+    """
+    values = value if isinstance(value, list) else [value]
+    if not values or any(isinstance(v, bool) or not isinstance(v, (str, int, float)) or len(str(v)) < 3 for v in values):
+        return None
+
+    def shows(v, t):
+        return not t["builtin"] and not t["error"] and re.search(
+            rf"(?<![\w])(?<!\d[.,]){re.escape(str(v))}(?!\w|[.,]\d)", t["result"] or "")
+
+    sources = {v: {_key(t) for t in passed if shows(v, t)} for v in values}
+    if not all(sources.values()):
+        return None
+    if all(any(_key(t) in sources[v] and shows(v, t) for t in failed) for v in values):
+        return "same_call"
+    return "elsewhere" if all(any(shows(v, t) for t in failed) for v in values) else "not_found"
+
+
+def compare_pair(passed: dict, failed: dict) -> dict:
+    """같은 문항의 성공 시행과 실패 시행(explain_trial 결과)이 어느 조건에서 갈렸나. 진단용이고 원인 확정이 아닙니다.
+
+    splits: 성공은 통과·실패는 떨어진 조건마다. gate=False 는 실패 이유가 아니라 참고(성공한 시행도 어길 수 있음)
+      passed_calls = 성공 쪽이 그 조건을 채운 근거 호출과, 실패 쪽이 같은 호출을 어떻게 했나(_what_happened)
+      failed_calls = 실패 쪽에서 조건에 걸린 호출(금지 행동·틀린 쓰기). 안 한 것이 문제면 비어 있음
+      둘 다 비면 도구 호출이 아니라 답에서 갈린 것
+      answer_text = 답 조건만: 성공 쪽 답과 같은 글자가 실패 쪽 응답에 있었나(_answer_text). 근거를 봤다·못 봤다는 판정이 아님
+    splits 가 비면 규칙 조건으로는 차이를 못 찾은 것(판정기·정책·보류). 짐작해서 채우지 않습니다.
+    호출 순서가 처음 달라진 곳은 내지 않습니다. 성공끼리도 순서가 달라 원인처럼 보이기 쉽습니다.
+    호출 인자가 그대로 들어가므로 held·공개 제한(PUBLIC_ONLY) 문항에는 화면·개선 입력으로 쓰지 않습니다.
+    """
+    if (passed["grade"] or {}).get("success") is not True or (failed["grade"] or {}).get("success") is not False:
+        raise ValueError("채점된 성공 시행과 실패 시행을 순서대로 주세요.")
+    ours, theirs = ({c["seq"]: c for c in x["conditions"]} for x in (passed, failed))
+    if passed["task_code"] != failed["task_code"] or {k: c["expected"] for k, c in ours.items()} != {
+            k: c["expected"] for k, c in theirs.items()}:
+        raise ValueError("문항이나 채점 조건이 다른 시행은 비교할 수 없습니다.")
+
+    def evidence(explained, condition):
+        return [t for t in explained["tools"] if t["seq"] in condition["span_seqs"]]
+
+    return {
+        "task_code": passed["task_code"], "passed_trial": passed["trial_id"], "failed_trial": failed["trial_id"],
+        "splits": [{
+            "condition": seq, "kind": c["kind"], "gate": c["gate"] or c["kind"] == "forbidden",
+            "passed_calls": [{"seq": t["seq"], "name": t["name"], "args": t["args"],
+                              "in_failed": _what_happened(t, failed["tools"])} for t in evidence(passed, ours[seq])],
+            "failed_calls": [{"seq": t["seq"], "name": t["name"], "args": t["args"], "error": t["error"]}
+                             for t in evidence(failed, c)],
+            **({"answer_text": _answer_text(ours[seq]["found"], passed["tools"], failed["tools"])} if c["kind"] == "info" else {}),
+        } for seq, c in theirs.items()
+            if c["passed"] is False and ours[seq]["passed"] is True],
     }
 
 

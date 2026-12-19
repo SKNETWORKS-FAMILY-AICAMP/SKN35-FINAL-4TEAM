@@ -45,7 +45,7 @@ from slotagent.common.llm import Price  # noqa: E402
 from slotagent.engine.loop import Dependencies, run_agent  # noqa: E402
 from slotagent.engine.write_proxy import CONFIRM, SUBMIT, ToolExecutionError  # noqa: E402
 from slotagent.grading.eng_context import from_snapshot  # noqa: E402
-from slotagent.grading.eng_rules import RulePolicyRequired, check, submitted_seq  # noqa: E402
+from slotagent.grading.eng_rules import RulePolicyRequired, _calls, check, submitted_seq  # noqa: E402
 
 PACK = pilot.PACK
 FLOWS = ROOT / "scripts/eng_agent_flows"
@@ -213,6 +213,28 @@ def stuck_seq(spans: list[dict], submitted: bool) -> int | None:
     return next((s["seq"] for s in tools if s["seq"] > last_ok), None)
 
 
+def surplus_write(spec: dict, trace: dict, context: dict) -> list[int]:
+    """정한 횟수를 처음 넘긴 쓰기. 쓰기를 앞에서부터 하나씩 늘려 가며 봅니다."""
+    intents = sorted(trace["write_intents"], key=lambda w: w["span_seq"])
+    for n, intent in enumerate(intents, 1):
+        _, evidence = check("exact_writes", spec, {**trace, "write_intents": intents[:n]}, **context)
+        for (tried, applied), want in zip(evidence["found"][0]["counts"], spec["writes"], strict=True):
+            most = want["attempts"].get("max") if isinstance(want["attempts"], dict) else want["attempts"]
+            if applied > want["applied"] or (most is not None and tried > most):
+                return [intent["span_seq"]]
+    return []
+
+
+def link_boundary(spec: dict, trace: dict, context: dict) -> list[int]:
+    """근거 조회가 먼저여야 하는 호출(대개 쓰기). 채점과 같은 경계: v2 는 마지막 정상 호출, v3 는 오류도 센 첫 호출."""
+    tools = [s for s in trace["spans"] if s["kind"] == "tool"]
+    marks, _ = _calls(tools, spec["seen"]["before"], {w["span_seq"] for w in trace["write_intents"]},
+                      context["tool_access"], context["tool_access_complete"], context["confirmation"])
+    if spec["schema_version"] == 2:
+        return [max(s["seq"] for s in normal)] if (normal := [s for s in marks if "error" not in s]) else []
+    return [min(s["seq"] for s in marks)] if marks else []
+
+
 def grade(task: dict, trace: dict, base: dict, flow) -> dict:
     """규칙 조건만. 판정 불가는 None 과 사유. 성공 = 완료 + (answer_tool 이면) 실제 제출 + 관문 조건 전부 True.
 
@@ -246,7 +268,9 @@ def grade(task: dict, trace: dict, base: dict, flow) -> dict:
             spans = evidence["span_seqs"]
             if kind == "exact_writes":
                 # 전체 쓰기 기록 중 조건에 맞지 않는 실행만 실패 위치로 사용합니다.
-                spans = evidence["found"][0]["extra"]
+                spans = evidence["found"][0]["extra"] + surplus_write(c["spec"], grading_trace, context)
+            elif kind == "link" and "before" in c["spec"]["seen"]:
+                spans = link_boundary(c["spec"], grading_trace, context)
             elif kind == "order" and len(spans) < 2:
                 # 한쪽 호출이 없으면 남은 호출을 실패 위치로 지목할 수 없습니다.
                 spans = []
