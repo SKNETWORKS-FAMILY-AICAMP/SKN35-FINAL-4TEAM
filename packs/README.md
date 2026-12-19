@@ -15,7 +15,7 @@
 
 팩 해시: `sha256:66fd703dd39db10aa5e5524d7ad9736a5e6272d4bea6c24108869ebdb4246744`.
 자료 해시: `sha256:ef4b5ead73a9b8be898e0e657e9c40e1f8be06192f2e53c88196cb4245efa369`.
-서버 버전: `0.5.0-350-1218`(15유형은 `0.4.0-dev8-review5-1218`), 채점기 `0.3.0`. 70유형 · 350문항(dev 150 / held 200) · 골든 740 · 도구 59.
+서버 버전: `0.5.0-350-1218`(15유형은 `0.4.0-dev8-review5-1218`), 채점기 `0.4.0`. 70유형 · 350문항(dev 150 / held 200) · 골든 740 · 도구 59.
 
 검사: 생성 때 참조 실행 1020건 통과, dev↔held 응답 겹침 0. `backend/tests/test_pack350.py`는 1218판을 review3·review4·review4b와 같은 검사로 확인하고, 1218판에는 dev 노출 30유형·유형당 5문항·held 세 묶음을 확인한다. ①이 별도로 골든 조건 7264개 불일치 0, 게이트웨이 dev 140문항 골든 재생 불일치 0을 확인했다(12/18).
 
@@ -23,7 +23,20 @@ MCP 대조: 로컬 350문항 전체·2290회 호출을 P-03 활성 상태로 대
 
 생성: `.venv/Scripts/python.exe scripts/repair_dev8_review5.py`, `.venv/Scripts/python.exe scripts/build_pack70.py --destination packs/it_ops/v0.5-70-draft-1218` 후 `.venv/Scripts/python.exe scripts/build_pack350.py --profile 1218` (기존 목적지 덮어쓰기 금지). MCP 대조: `.venv/Scripts/python.exe scripts/verify_dev8_recheck.py --pack packs/it_ops/v0.5-350-1218 --workers 4`.
 
-남은 일: 추가 220문항 독립 의미 검수, held 동결, 실제 모델 진단, `v0.5-350-detailed` 재생성(그 전까지 실험에 쓰지 않음). DB 등록·잠금과 Docker 동작 대조는 ①이 진행 중이다.
+남은 일: 추가 220문항 독립 의미 검수, held 동결, 실제 모델 진단. 상세 요청문 버전은 아래 `v0.5-350-1218-detailed`로 다시 만들었다(12/19). DB 등록·잠금과 Docker 동작 대조는 ①이 진행 중이다.
+
+## 12/19 350문항 상세 요청문 버전 — v0.5-350-1218-detailed
+
+[v0.5-350-1218-detailed](it_ops/v0.5-350-1218-detailed/pack.json)는 본실험 팩 `v0.5-350-1218`을 복사해 **dev 5문항·held 5문항의 사용자 요청문만** 긴 요청으로 바꾼 버전이다. review3 기준이던 `v0.5-350-detailed`를 대체한다. 본실험 팩이 아니라 짧은 요청과 상세 요청을 비교하는 진단용이다. 원본과 이전 폴더는 수정하지 않았다.
+
+바꾼 10문항과 상세 요청문은 이전 detailed와 같다(문항 목록과 작성 기준은 아래 `v0.5-350-detailed` 절). 10문항의 짧은 요청문·정답 조건·업무 자료가 review3과 1218에서 같음을 확인하고 다시 썼다. 공개 규칙은 1218의 것을 쓴다(10문항 중 3문항의 규칙 문장이 review3보다 분명해졌다).
+
+팩 해시: `sha256:3a8da6b3e50257a7f74a102bb198b22d013811b3b57450cc86eefd1d868452ce`.
+자료 해시와 서버 버전은 `v0.5-350-1218`과 같다(`sha256:ef4b5ead…`, `0.5.0-350-1218`).
+
+검사: 골든 740건·참조 실행 1020건을 새 요청문으로 다시 판정해 모두 같았다. dev↔held 응답 겹침 0. `backend/tests/test_pack350_detailed.py`는 이전 detailed와 이 버전을 같은 검사로 확인한다. MCP 대조: 로컬 350문항 전체·2290회 호출이 P-03 활성 상태로 모두 일치했다(`reference/recheck_stdio.json`). 실제 모델·DB·Docker 실행은 하지 않았다.
+
+생성: `.venv/Scripts/python.exe scripts/build_pack350_detailed.py` (기존 목적지 덮어쓰기 금지, 다른 원본은 `--source`·`--destination`으로 지정).
 
 ## 12/17 15문항 실제 모델 점검 반영 — dev8-review4
 
@@ -117,6 +130,8 @@ METRIC_MINIMUM_SAMPLE의 규칙과 자료는 그대로다. 수정 전후 생성 
 다시 생성할 때 주의: 350문항의 X001 문항과 골든은 `build_pack350.py`의 `SOURCE`(현재 `v0.5-70-draft` 폴더)에서 가져온다. 생성 코드 수정을 X001까지 반영하려면 `build_pack70.py`로 70유형을 새 폴더에 먼저 만들고 그 폴더를 `SOURCE`로 써야 한다.
 
 ## 12/17 350문항 상세 요청문 버전 — v0.5-350-detailed
+
+> 1218 기준으로 다시 만든 위 `v0.5-350-1218-detailed`로 대체했다. 이 폴더는 기록으로 보존하며 실험에 쓰지 않는다.
 
 [v0.5-350-detailed](it_ops/v0.5-350-detailed/pack.json)는 v0.5-350-review3을 복사해 **dev 5문항·held 5문항의 사용자 요청문만** 실제 사용자가 붙여넣을 법한 긴 요청으로 바꾼 버전이다. 70유형·350문항·740골든과 문항 코드·업무 자료·공개 규칙·출력 규격·정답 조건·골든은 그대로다. 문항을 추가하지 않았고 원본 폴더는 수정하지 않았다.
 
