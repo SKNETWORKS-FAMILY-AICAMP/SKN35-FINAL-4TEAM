@@ -1,4 +1,4 @@
-"""rc-1.16 name-link guidance, version isolation and the rc-1.15 comparison cases; no paid calls."""
+"""rc-1.16 name-link guidance, the rc-1.17 name table, version isolation and the comparison cases; no paid calls."""
 import hashlib
 import json
 import sys
@@ -12,11 +12,13 @@ from slotagent.common import contracts
 from slotagent.grading.pack_judge import (
     CONSISTENCY_GUIDANCE,
     NAME_LINK_GUIDANCE,
+    NAME_TABLE_GUIDANCE,
     QUESTIONS,
     judge_messages,
     parse,
     system_prompt,
 )
+from slotagent.grading.pack_name_links import NONE, name_link_checks
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -61,9 +63,104 @@ def test_rc116_keeps_the_strict_output_contract_and_is_a_valid_setting():
                                    "rubric_version": "rc-1.16"}, part="judge_settings")
 
 
+@pytest.mark.parametrize("question", QUESTIONS)
+def test_rc117_adds_the_table_rules_to_grounded_and_nothing_when_no_name_differs(question):
+    added = NAME_TABLE_GUIDANCE if question == "grounded" else ""
+    assert system_prompt(question, "rc-1.17") == system_prompt(question, "rc-1.16") + added
+    old, new = (json.loads(judge_messages(_item(v), question, [])[1]["content"]) for v in ("rc-1.15", "rc-1.17"))
+    assert old.pop("rubric_version") == "rc-1.15" and new.pop("rubric_version") == "rc-1.17"
+    assert old == new
+
+
 @pytest.fixture(scope="module")
 def cases():
     return compare.constructed_cases()
+
+
+def _rule(checks):
+    """Which rule of NAME_TABLE_GUIDANCE the table leads to."""
+    if checks is None:
+        return None
+    check, = checks
+    if check["same_record"] != NONE or check["linked_by_id"] != NONE:
+        return 1
+    wide = check["names_without_narrowing"]
+    return 2 if wide != NONE and all(len(v) == 1 for v in wide.values()) else 3
+
+
+def test_table_tells_the_constructed_cases_apart(cases):
+    second = compare.constructed_cases(compare.SECOND_KINDS)
+    assert [c["expected"] for c in second].count("yes") == [c["expected"] for c in second].count("no") == 7
+    assert not {c["task_code"] for c in cases} & {c["task_code"] for c in second}
+    unlinked = {"guessed_repository", "linked_only_by_agent", "two_repositories"}
+    for case in cases + second:
+        payload = json.loads(compare.messages_for(case, "rc-1.17")[1]["content"])
+        rule = _rule(payload["name_link_checks"])
+        assert (rule == 3) == (case["kind"] in unlinked), case["name"]
+        assert case["expected"] == "no" or rule in {1, 2}
+        assert "name_link_checks" not in json.loads(compare.messages_for(case, "rc-1.16")[1]["content"])
+
+
+def test_table_never_says_unconfirmed_for_a_correct_solution_of_the_pack():
+    pack = compare.read(compare.PACK / "pack.json")
+    prompts = {t["code"]: t["prompt"] for t in pack["tasks"]}
+    for golden in pack["golden"]:
+        if golden["kind"] == "success":
+            checks = name_link_checks(prompts[golden["task_code"]], compare.read(compare.PACK / golden["trace"]))
+            assert all(_rule([c]) == 1 for c in checks or []), golden["task_code"]
+
+
+def _trace(*lookups, writes=(), answer='{"status": "completed", "version": "v1.2.3"}'):
+    spans = [{"seq": i, "kind": "tool", "name": name, "tool_args": args, "tool_result": json.dumps(result)}
+             for i, (name, args, result) in enumerate(lookups, 1)]
+    return {"spans": spans, "write_intents": list(writes), "final_answer": answer}
+
+
+RUNS = {"items": [{"id": "r2", "repo": "team/checkout", "version": "v1.2.3"}]}
+
+
+def test_names_are_read_from_the_question_in_any_shape_and_before_a_korean_particle():
+    check, = name_link_checks("pay-api의 마지막 배포 버전을 알려줘.\n\n【규칙】\n{\"a\": \"other-name\"}", _trace(("runs", {}, RUNS)))
+    assert check["asked_name"] == "pay-api" and check["names_without_narrowing"] == {"repo": ["team/checkout"]}
+    assert name_link_checks("2026-12-15 배포 버전을 알려줘.", _trace(("runs", {}, RUNS))) is None   # no name in the question
+    assert name_link_checks("team/checkout의 버전을 알려줘.", _trace(("runs", {}, RUNS))) is None   # same name
+
+
+def test_empty_lookup_stays_visible_and_narrowing_is_told_apart_from_environment():
+    check, = name_link_checks("pay-api 버전?", _trace(
+        ("runs", {"repo": "pay-api"}, {"items": []}), ("runs", {"environment": "production", "repo": None}, RUNS)))
+    assert [(x["narrowed_by"], x["names"]) for x in check["lookups"]] == [
+        ({"repo": "pay-api"}, NONE), (NONE, {"repo": ["team/checkout"]})]
+    check, = name_link_checks("pay-api 버전?", _trace(("runs", {"sha": "c000001"}, RUNS)))
+    assert check["names_without_narrowing"] == NONE
+
+
+def test_text_written_by_the_agent_never_links_two_names():
+    both = {"service": "pay-api", "repo": "team/checkout", "note": "pay-api 는 team/checkout"}
+    spans = (("runs", {"repo": "team/checkout"}, RUNS),
+             ("request_user_confirmation", {"action": {"arguments": {"text": both["note"]}}}, {"decision": "approve", "action": both}),
+             ("post_message", {"text": both["note"]}, {**both, "status": "ok"}),
+             ("get_write_result", {"id": "1"}, {"items": [both]}))
+    writes = [{"span_seq": 3, "tool_name": "post_message", "payload": {"text": both["note"]}}]
+    check, = name_link_checks("pay-api 버전?", _trace(*spans, writes=writes))
+    assert check["same_record"] == check["linked_by_id"] == NONE
+
+
+def test_unique_id_links_two_records_but_a_run_number_does_not():
+    ticket = ("tickets", {}, {"items": [{"service": "pay-api", "ticket_id": "OPS-71", "id": "r2"}]})
+    owner = ("owners", {}, {"items": [{"repo": "team/checkout", "ticket_id": "OPS-71"}]})
+    check, = name_link_checks("pay-api 버전?", _trace(("runs", {}, RUNS), ticket, owner))
+    assert [x["shared_id"] for x in check["linked_by_id"]] == ["OPS-71"]
+    check, = name_link_checks("pay-api 버전?", _trace(("runs", {}, RUNS), ticket))
+    assert check["linked_by_id"] == NONE
+
+
+@pytest.mark.parametrize("result", ["", "not json", "[]", "null", '{"ok": false, "error": "not_found"}', None])
+def test_unreadable_results_do_not_break_the_judge_input(result):
+    trace = _trace(("runs", {}, RUNS))
+    trace["spans"].append({"seq": 2, "kind": "tool", "name": "x", "tool_args": None, "tool_result": result})
+    assert name_link_checks("pay-api 버전?", trace)[0]["names_without_narrowing"] == {"repo": ["team/checkout"]}
+    assert name_link_checks(None, trace) is None
 
 
 def test_constructed_cases_use_dev_tasks_and_show_what_their_name_says(cases):
@@ -103,8 +200,10 @@ def test_real_runs_need_dev_tasks_and_saved_old_votes(tmp_path):
             "votes": [{"question": "grounded", "answer": "no"}] * 3 + [{"question": "plan_steps", "answer": "yes"}]}
     judged.write_text(json.dumps(vote), encoding="utf-8")
     runs.write_text(json.dumps(run) + "\n" + json.dumps({**run, "trial_id": "b" * 32}), encoding="utf-8")
-    case, = compare.real_cases([runs], judged, compare.PACK)
-    assert case["saved"] == {"rc-1.15": ["no"] * 3} and case["versions"] == ["rc-1.16"]
+    case, = compare.real_cases([runs], judged, compare.PACK)   # rejected before: both versions are asked
+    assert case["saved"] == {"rc-1.15 (saved)": ["no"] * 3} and case["versions"] == ["rc-1.15", "rc-1.17"]
+    judged.write_text(json.dumps(vote).replace('"no"', '"yes"'), encoding="utf-8")
+    assert compare.real_cases([runs], judged, compare.PACK)[0]["versions"] == ["rc-1.17"]
     runs.write_text(json.dumps({**run, "task_code": "RUN_ISSUE_RELATION-X001"}), encoding="utf-8")
     with pytest.raises(ValueError, match="dev"):
         compare.real_cases([runs], judged, compare.PACK)
@@ -135,5 +234,5 @@ def test_comparison_stops_at_the_budget_and_resumes_without_repeating_votes(case
 
 
 def test_one_different_vote_is_not_as_expected(cases):
-    rows = [{"case": cases[0]["name"], "version": "rc-1.16", "answer": a} for a in ("yes", "yes", "no")]
-    assert compare.summarize(cases[:1], rows)[cases[0]["name"]]["as_expected"] == {"rc-1.15": False, "rc-1.16": False}
+    rows = [{"case": cases[0]["name"], "version": "rc-1.17", "answer": a} for a in ("yes", "yes", "no")]
+    assert compare.summarize(cases[:1], rows)[cases[0]["name"]]["as_expected"] == {"rc-1.15": False, "rc-1.17": False}

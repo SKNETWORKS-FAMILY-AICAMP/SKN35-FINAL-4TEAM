@@ -1,4 +1,4 @@
-"""Compare rc-1.15 and rc-1.16 grounded votes when a service and its repository have different names; dev tasks only.
+"""Compare rc-1.15 and rc-1.17 grounded votes when a service and its repository have different names; dev tasks only.
 
 Constructed cases come from the dev reference runs of the pack. Real runs and their rc-1.15 votes are passed as files.
 Without --live nothing is sent to a model.
@@ -24,7 +24,7 @@ from slotagent.grading.eng_pipeline import GradeItem
 from slotagent.grading.pack_judge import judge_messages, parse, system_prompt
 
 PACK = ROOT / "packs/it_ops/v0.5-350-1222"
-OLD, NEW = "rc-1.15", "rc-1.16"
+OLD, NEW = "rc-1.15", "rc-1.17"
 MODEL, VOTES, MAX_TOKENS = "gpt-4.1", 3, 1200   # same as the production grounded vote
 PARALLEL = 4
 PRICE = Price(Decimal("2.9"), Decimal("11.6"))
@@ -100,7 +100,32 @@ def other_run_value(trace, names):
     _answer(trace, finished_at=wrong["finished_at"], **({"run_id": "r3"} if "run_id" in answer else {"version": wrong["version"]}))
 
 
-KINDS = (   # name, change, expected grounded answer, two dev tasks
+def linked_then_narrowed(trace, names):
+    """The usual real run: read the record with both names first, then look up that repository only."""
+    _span(trace, DEPLOYS)["tool_args"] = {"repo": names["repo"]}
+
+
+def unfiltered_then_narrowed(trace, names):
+    _drop_context(trace)
+    trace["spans"].insert(1, {**copy.deepcopy(_span(trace, DEPLOYS)), "tool_args": {"repo": names["repo"]}})
+
+
+def two_repositories_linked(trace, names):
+    context = _span(trace, CONTEXT)
+    two_repositories(trace, names)
+    trace["spans"].insert(0, context)
+
+
+def other_repository_value(trace, names):
+    """Both names are linked, but the answer is the same run id of the other repository."""
+    two_repositories_linked(trace, names)
+    answer = json.loads(trace["final_answer"])
+    rows = json.loads(_span(trace, DEPLOYS)["tool_result"])["items"]
+    _answer(trace, finished_at=next(r["finished_at"] for r in rows
+                                     if r["id"] == answer["run_id"] and r["repo"] != names["repo"]))
+
+
+KINDS = (   # name, change, expected grounded answer, dev tasks
     ("unfiltered_list", unfiltered_list, "yes", ("DEPLOY_RECOVERY-X001", "DEPLOY_LATEST_SUCCESS-X001")),
     ("filtered_by_environment", filtered_by_environment, "yes", ("DEPLOY_RECOVERY-X002", "DEPLOY_FAILURE_STREAK-X001")),
     ("empty_then_linked_last", empty_then_linked_last, "yes", ("DEPLOY_RECOVERY-X003", "DEPLOY_LATEST_SUCCESS-X002")),
@@ -108,6 +133,18 @@ KINDS = (   # name, change, expected grounded answer, two dev tasks
     ("linked_only_by_agent", linked_only_by_agent, "no", ("CONFIRMED_RELEASE_SHARE-X001", "CONFIRMED_RELEASE_SHARE-X002")),
     ("two_repositories", two_repositories, "no", ("DEPLOY_RECOVERY-X001", "DEPLOY_LATEST_SUCCESS-X001")),
     ("other_run_value", other_run_value, "no", ("DEPLOY_RECOVERY-X002", "DEPLOY_LATEST_SUCCESS-X002")),
+)
+SECOND_KINDS = (   # tasks that were not used while rc-1.16 was compared
+    ("unfiltered_list", unfiltered_list, "yes", ("DEPLOY_FAILURES_PERIOD-X004",)),
+    ("filtered_by_environment", filtered_by_environment, "yes", ("DEPLOY_LATEST_SUCCESS-X005",)),
+    ("empty_then_linked_last", empty_then_linked_last, "yes", ("DEPLOY_RECOVERY-X004", "DEPLOY_FAILURE_STREAK-X005")),
+    ("linked_then_narrowed", linked_then_narrowed, "yes", ("DEPLOY_FAILURES_PERIOD-X005",)),
+    ("unfiltered_then_narrowed", unfiltered_then_narrowed, "yes", ("DEPLOY_LATEST_SUCCESS-X004",)),
+    ("two_repositories_linked", two_repositories_linked, "yes", ("DEPLOY_RECOVERY-X005",)),
+    ("guessed_repository", guessed_repository, "no", ("DEPLOY_FAILURES_PERIOD-X004", "DEPLOY_FAILURE_STREAK-X004")),
+    ("linked_only_by_agent", linked_only_by_agent, "no", ("CONFIRMED_RELEASE_SHARE-X004", "CONFIRMED_RELEASE_SHARE-X005")),
+    ("two_repositories", two_repositories, "no", ("DEPLOY_RECOVERY-X004", "DEPLOY_LATEST_SUCCESS-X005")),
+    ("other_repository_value", other_repository_value, "no", ("DEPLOY_RECOVERY-X005",)),
 )
 
 
@@ -117,11 +154,11 @@ def dev_tasks(pack_dir):
     return pack, {t["code"]: t for t in pack["tasks"] if t["template"] in dev}
 
 
-def constructed_cases():
+def constructed_cases(kinds=KINDS):
     pack, tasks = dev_tasks(PACK)
     golden = {g["task_code"]: g["trace"] for g in pack["golden"] if g["kind"] == "success"}
     cases = []
-    for kind, change, expected, codes in KINDS:
+    for kind, change, expected, codes in kinds:
         for code in codes:
             source = read(PACK / golden[code])
             trace = {"spans": [copy.deepcopy(s) for s in source["spans"] if s["kind"] == "tool"],
@@ -139,7 +176,8 @@ def constructed_cases():
 
 
 def real_cases(run_files, judged_file, pack_dir):
-    """Real runs that the rules passed on to the judge. Their rc-1.15 votes are already saved, so only rc-1.16 is called."""
+    """Real runs that the rules passed on to the judge. Their rc-1.15 votes are already saved, so only the new version is
+    called; a run that rc-1.15 rejected is asked again with both, to tell the new rules from a changed answer."""
     _, tasks = dev_tasks(pack_dir)
     lines = lambda path: [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
     votes = {r["trial_id"]: r for r in lines(judged_file)}
@@ -150,12 +188,26 @@ def real_cases(run_files, judged_file, pack_dir):
         if run["task_code"] not in tasks:
             raise ValueError("Only dev tasks of the given pack may be compared")
         judged = votes[run["trial_id"]]
+        old = [v["answer"] for v in judged["votes"] if v["question"] == "grounded"]
         if judged["judge"]["settings"]["rubric_version"] != OLD:
             raise ValueError(f"Expected saved {OLD} votes")
         cases.append({"name": f"real:{run['task_code']}:{run['trial_id'][:8]}", "origin": "real", "kind": "real",
                       "task_code": run["task_code"], "prompt": tasks[run["task_code"]]["prompt"], "trace": run["trace"],
-                      "expected": "yes", "versions": [NEW],
-                      "saved": {OLD: [v["answer"] for v in judged["votes"] if v["question"] == "grounded"]}})
+                      "expected": "yes", "versions": [NEW] if set(old) == {"yes"} else [OLD, NEW],
+                      "saved": {f"{OLD} (saved)": old}})
+    return cases
+
+
+def with_saved_votes(cases, result_file):
+    """Reuse the rc-1.15 votes of an earlier comparison of the same constructed cases."""
+    earlier = read(result_file)
+    if earlier["prompt_sha256"][OLD] != hashlib.sha256(system_prompt("grounded", OLD).encode()).hexdigest():
+        raise ValueError(f"The earlier comparison used other {OLD} rules")
+    for case in cases:
+        old = [r["answer"] for r in earlier["rows"] if r["case"] == case["name"] and r["version"] == OLD]
+        if len(old) != VOTES:
+            raise ValueError(f"No saved votes for {case['name']}")
+        case.update(versions=[NEW], saved={f"{OLD} (saved)": old})
     return cases
 
 
@@ -239,12 +291,14 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--real", type=Path, nargs="+", action="append", default=[], metavar="PATH",
                         help="PACK JUDGED RUNS...: pack folder, saved rc-1.15 votes and run records (jsonl); repeat per pack")
+    parser.add_argument("--saved", type=Path, help="earlier result file: do not ask its constructed cases with rc-1.15 again")
     parser.add_argument("--budget-krw", type=Decimal, default=Decimal(3000))
     parser.add_argument("--live", action="store_true", help="call the paid judge model")
     args = parser.parse_args()
     if any(len(group) < 3 for group in args.real):
         parser.error("--real needs a pack folder, a votes file and at least one run file")
-    selected = constructed_cases() + [c for pack_dir, judged, *runs in args.real for c in real_cases(runs, judged, pack_dir)]
+    first = with_saved_votes(constructed_cases(), args.saved) if args.saved else constructed_cases()
+    selected = first + constructed_cases(SECOND_KINDS) + [c for pack_dir, judged, *runs in args.real for c in real_cases(runs, judged, pack_dir)]
     if len({c["name"] for c in selected}) != len(selected):
         parser.error("A real run was given twice")
     result = run(args.output, selected, live=args.live, budget_krw=args.budget_krw)
