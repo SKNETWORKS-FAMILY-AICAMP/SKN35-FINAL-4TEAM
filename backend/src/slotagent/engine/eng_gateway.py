@@ -131,7 +131,7 @@ def _object_without_duplicates(pairs):
 
 
 class GatewayAttempt:
-    def __init__(self, pack: ReadOnlyPack, key: TrialKey, timeout_sec: float):
+    def __init__(self, pack: ReadOnlyPack, key: TrialKey, timeout_sec: float, roles: list[dict] | None = None):
         self.trial_id = uuid4().hex
         self.key = key
         self.task = pack.task(key.task_code)
@@ -144,6 +144,11 @@ class GatewayAttempt:
         # 고객이 운영하는 주소 서버는 자료가 고정되지 않아 정확한 값 조건을 판정하지 않습니다(② 12/18).
         self.held = pack.environment == "customer_http"
         self.credential = secrets.token_urlsafe(32)
+        # R5 S2: 역할마다 다른 토큰. 공용 토큰으로 온 호출은 역할을 확인할 수 없어 미확인으로 셉니다.
+        self.roles = check_roles(roles, self.allowed)
+        self.role_credentials = {name: secrets.token_urlsafe(32) for name in self.roles}
+        self._role_of = {token: name for name, token in self.role_credentials.items()}
+        self.role_violations = []
         self.timeout_sec = timeout_sec
         self.started = None
         self.accepted = None
@@ -172,29 +177,54 @@ class GatewayAttempt:
             return 0.0
         return max(0.0, self.timeout_sec - (time.monotonic() - self.started))
 
-    async def list_tools(self, _context, _params):
+    @property
+    def credentials(self) -> tuple[str, ...]:
+        return self.credential, *self.role_credentials.values()
+
+    def role_of(self, request) -> str | None:
+        """요청에 쓴 토큰의 역할. 공용 토큰이면 None."""
+        return self._role_of.get(request_token(request)) if request is not None else None
+
+    def _visible(self, name: str, role: str | None) -> bool:
+        """역할 토큰에는 그 역할 도구만. 확인·제출 도구를 붙이는 규칙은 엔진 역할 실행(engine/loop.py)과 같습니다."""
+        if role is None:
+            return True
+        spec = self.roles[role]
+        if name == SUBMIT:
+            return spec["final"]
+        if self.proxy is not None and name in self.proxy.builtins:
+            return spec["final"] or any(self.allowed[tool]["access"] == "write" for tool in spec["tools"])
+        return name in spec["tools"]
+
+    async def list_tools(self, context, _params):
+        role = self.role_of(context.request)
         tools = [
             types.Tool(
                 name=tool["name"], description=tool["description"], inputSchema=tool["parameters"],
                 annotations=types.ToolAnnotations(readOnlyHint=tool["access"] == "read", openWorldHint=False),
             ) for tool in [*self.allowed.values(), *(self.proxy.tools if self.proxy else [])]
+            if self._visible(tool["name"], role)
         ]
-        tools.append(types.Tool(
-            name=SUBMIT, description=SUBMIT_TOOL["description"], inputSchema=SUBMIT_TOOL["parameters"]
-        ))
+        if self._visible(SUBMIT, role):
+            tools.append(types.Tool(
+                name=SUBMIT, description=SUBMIT_TOOL["description"], inputSchema=SUBMIT_TOOL["parameters"]
+            ))
         return types.ListToolsResult(tools=tools)
 
     async def call_tool(self, context, params):
         name, args = params.name, params.arguments or {}
         # 읽기 중 들어온 제출은 대기합니다. 확정 이후에는 어떤 업무 호출도 실행하지 않습니다.
         async with self.lock:
-            self.submit_received += name == SUBMIT
             now = time.monotonic()
+            role = self.role_of(context.request)
+            hidden = not self._visible(name, role) and (name == SUBMIT or name in self.allowed or (
+                self.proxy is not None and name in self.proxy.builtins))   # 모르는 이름은 아래 tool_not_allowed 로
+            self.submit_received += name == SUBMIT and not hidden   # 제출할 수 없는 역할의 시도는 구조 진단에만
             if self.finished is not None or self.accepted is not None:
-                if name == SUBMIT and self.accepted is not None:   # 여러 역할이 각자 제출하면 첫 답만 채점되므로 드러냄
+                if name == SUBMIT and self.accepted is not None and not hidden:   # 여러 역할이 각자 제출하면 첫 답만 채점되므로 드러냄
                     self.rejected_calls.append({"name": name, "reason": "already_submitted"})
                     answer = submitted_answer(json.dumps(args, ensure_ascii=False)) if storable_args(args) else None
-                    if answer is not None and self.credential not in answer and self.remaining_sec() > 0:
+                    if answer is not None and not self._leaks(answer) and self.remaining_sec() > 0:
                         self.late_answers.append(answer)
                 return _error("attempt_closed")
             if self.started is None:
@@ -205,9 +235,17 @@ class GatewayAttempt:
                 return _error("attempt_expired")
             if not storable_args(args):
                 return _error("invalid_tool_arguments")
-            if self.credential in (name + json.dumps(args, ensure_ascii=False)):
+            if self._leaks(name + json.dumps(args, ensure_ascii=False)):
                 return _error("credential_in_tool_call")
             at = datetime.now(UTC)
+            tags = {"agent.role": role, "agent.role_source": "credential"} if role else self._role(context)
+            if hidden:
+                # 역할 밖 호출은 실행하지 않고 시행을 이어 갑니다. trace 에 넣으면 forbidden·order 가 판정 보류로 바뀌므로
+                # 구조 진단에만 남깁니다(Codex 12/19).
+                self.role_violations.append({
+                    "role": role, "name": name, "kind": NON_FINAL_SUBMIT if name == SUBMIT else "tool_outside_role",
+                    "at": at.isoformat(), "tool_args": args})
+                return _error("agent_invalid_tool_call")
             if name == SUBMIT:
                 # SDK 파싱에서 사라질 수 있는 중복 JSON 키는 원문에서 거절합니다.
                 try:
@@ -223,11 +261,10 @@ class GatewayAttempt:
                 self.answer = answer
                 self.accepted = accepted
                 self.submission = {"name": SUBMIT, "origin": "builtin", "submission": "accepted",
-                                   "accepted_at": datetime.now(UTC).isoformat()}
+                                   "accepted_at": datetime.now(UTC).isoformat(), **({"role": role} if role else {})}
                 return _result({"accepted": True})
-            role = self._role(context)
             if self.proxy is not None and self.proxy.handles(name):
-                return self._proxy_call(name, args, at, now, role)
+                return self._proxy_call(name, args, at, now, tags)
             if name not in self.allowed:
                 self.rejected_calls.append({"name": name, "reason": "tool_not_allowed"})
                 return _error("tool_not_allowed")
@@ -241,9 +278,12 @@ class GatewayAttempt:
                 error = self.env_failure = exc.reason
                 result = _error(error)
             fields = {"tool_args": args, "tool_result": result.content[0].text, **({"error": error} if error else {}),
-                      **({"attributes": role} if role else {})}
+                      **({"attributes": tags} if tags else {})}
             self.recorder.add("tool", name, at, time.monotonic() - now, **fields)
             return result
+
+    def _leaks(self, text: str) -> bool:
+        return any(token in text for token in self.credentials)
 
     @staticmethod
     def _role(context) -> dict:
@@ -282,14 +322,22 @@ class GatewayAttempt:
         return {"answer": json.loads(answer), "rule_success": graded["rule_success"],
                 "failure_reason": graded["failure_reason"]}
 
+    def _may_submit(self) -> list[dict]:
+        """제출하려 했는지 볼 모델 호출. 제출할 수 없는 역할의 호출은 뺍니다.
+        공용 토큰 호출은 누구 것인지 몰라, 제출할 수 없는 역할의 제출이 실제로 왔으면 같이 뺍니다."""
+        blocked = any(v["kind"] == NON_FINAL_SUBMIT for v in self.role_violations)
+        return [c for c in self.model_calls
+                if (self.roles[c["role"]]["final"] if c.get("role") else not blocked)]
+
     def _unsubmitted(self, trace: dict, in_scope: bool) -> dict | None:
         """제출되지 않은 답. 본 판정에는 안 쓰고, 못 푼 것인지 제출만 안 된 것인지 가르려고 따로 채점합니다."""
-        if self.answer is not None or not self.model_calls:
+        calls = self._may_submit()
+        if self.answer is not None or not calls:
             return None
-        requested = requested_submission(self.model_calls)
+        requested = requested_submission(calls)
         source = "requested_submission" if requested is not None else "final_text"
         if requested is None:
-            text = (self.model_calls[-1].get("text") or "").strip()
+            text = (calls[-1].get("text") or "").strip()
             if text.startswith("```") and text.endswith("```"):
                 text = text.partition("\n")[2][:-3]
             try:
@@ -338,12 +386,10 @@ class GatewayAttempt:
         observed = {}
         if relay is not None:
             usage, cost = relay.usage(self.model_calls)
-            asked = requested_submission(self.model_calls) is not None
+            asked = requested_submission(self._may_submit()) is not None
             if self.answer is None and asked and not self.submit_received and termination_reason != "timeout_wall_clock":
                 # 모델은 제출하려 했지만 게이트웨이에 온 제출이 없음: 에이전트의 권한 설정이나 중단이 막은 것.
                 graded["failure_reason"] = "submission_not_delivered"
-            # 역할 글에 시행 토큰이 섞여 들어와도 결과 파일에는 남기지 않습니다.
-            calls = json.loads(json.dumps(self.model_calls, ensure_ascii=False).replace(self.credential, "[REDACTED]"))
             outside = outside_tools(
                 self.model_calls, [*self.allowed, *(self.proxy.builtins if self.proxy else ()), SUBMIT])
             if outside["called"]:
@@ -351,13 +397,14 @@ class GatewayAttempt:
                 graded.update(rule_success=False, rule_undecidable=False, failure_reason="outside_tool_used")
             observed = {"usage": usage, "cost_krw": cost,
                         "cost_source": "none" if cost is None else "relay_price_table",
-                        "model_calls": calls, "model_rejections": list(self.model_rejections),
+                        "model_calls": self.model_calls, "model_rejections": list(self.model_rejections),
                         "outside_tools": outside,
                         "outside_gateway_tools": "called" if outside["called"] else "offered" if outside["offered"] else "none",
                         "startup_sec": self.model_calls[0]["at_sec"] if self.model_calls else None,
                         "unsubmitted": self._unsubmitted(trace, in_scope),
                         "observation_scope": "gateway_tools_and_relay_models"}
-        return {
+        # 역할 글·도구 이름·답에 시행 토큰이 섞여 들어와도 결과 파일에는 남기지 않습니다. 파생 칸까지 마지막에 한 번에 가립니다.
+        return self._redact({
             "trial_id": self.trial_id, **asdict(self.key),
             "output": json.loads(self.answer) if self.answer is not None else None,
             "submission": self.submission, "trace": trace, "usage": None,
@@ -371,7 +418,71 @@ class GatewayAttempt:
             "elapsed_sec": None if self.started is None else end - self.started,
             **graded, **observed,
             "last_submission": self._last_submission(trace, in_scope),
-        }
+            **({"roles": self._structure(relay)} if self.roles else {}),
+        })
+
+    def _redact(self, value):
+        if isinstance(value, str):
+            for token in self.credentials:
+                value = value.replace(token, "[REDACTED]")
+            return value
+        if isinstance(value, dict):
+            return {self._redact(k): self._redact(v) for k, v in value.items()}
+        return [self._redact(v) for v in value] if isinstance(value, (list, tuple)) else value
+
+    def _structure(self, relay: ModelRelay | None) -> dict:
+        """역할 구조 진단(R5 S2). 본 판정·성공률에 쓰지 않습니다.
+
+        *_verified: 실행한 도구 호출 전부·제출이 역할 토큰으로 왔는지. 해당하는 것이 없으면 None. 위반이 없다는 뜻도,
+        모델 호출까지 확인했다는 뜻도 아닙니다(위반은 violations, 모델은 model_usage 의 _unverified). 토큰은 "그 역할에 준 토큰을 썼다"까지만 보여 줍니다.
+        에이전트가 한 역할의 토큰을 다른 역할에도 쓰면 알 수 없습니다. 역할끼리 부른 연결(edges)은 관문에서 안 보입니다.
+        """
+        roles = [(s.get("attributes") or {}) for s in self.recorder.spans if s["kind"] == "tool"]
+        names = [a["agent.role"] if a.get("agent.role_source") == "credential" else None for a in roles]
+        submitted_by = self.submission and self.submission.get("role")
+        out = {"declared": list(self.roles), "tool_calls": {name: names.count(name) for name in self.roles},
+               "unverified_tool_calls": names.count(None), "submitted_by": submitted_by,
+               "tool_calls_verified": None not in names if names else None,
+               "submission_verified": submitted_by is not None if self.submission else None,
+               "violations": list(self.role_violations), "edges": "unobserved"}
+        if relay is not None:
+            usage = {}
+            for name in (*self.roles, None):
+                calls = [c for c in self.model_calls if c.get("role") == name]
+                total, cost = relay.usage(calls)
+                usage[name or "_unverified"] = {**total, "cost_krw": cost}
+            out["model_usage"] = usage
+        return out
+
+
+def request_token(request) -> str | None:
+    """요청의 시행 토큰. MCP 는 Bearer, 모델 중계는 Bearer 나 업체별 키 머리글."""
+    scheme, separator, token = request.headers.get("authorization", "").partition(" ")
+    return token if scheme.lower() == "bearer" and separator else None
+
+
+def check_roles(roles: list[dict] | None, tools) -> dict[str, dict]:
+    """외부 에이전트의 역할 선언. agent_spec.roles 와 같은 칸에서 name·tools·final 만 봅니다(나머지는 무시).
+
+    순서·연결은 관문에서 보이지 않아 검사하지 않습니다. 어느 역할에도 없는 도구는 공용 토큰으로만 부를 수 있습니다.
+    """
+    if roles is None:
+        return {}
+    if not isinstance(roles, list) or not 2 <= len(roles) <= 5 or not all(isinstance(r, dict) for r in roles):
+        raise ValueError("역할은 2~5개의 목록이어야 합니다.")
+    out = {}
+    for role in roles:
+        name, names, final = role.get("name"), role.get("tools"), role.get("final")
+        if not isinstance(name, str) or not ROLE_NAME.fullmatch(name) or name in out:
+            raise ValueError(f"역할 이름이 겹치거나 모양이 틀립니다: {name!r}")
+        if not isinstance(names, list) or not all(isinstance(t, str) for t in names) or not isinstance(final, bool):
+            raise ValueError(f"역할 {name} 에 tools 목록과 final(true/false)이 필요합니다.")
+        if unknown := sorted(set(names) - set(tools)):
+            raise ValueError(f"역할 {name} 의 도구가 평가 도구에 없습니다: {', '.join(unknown)}")
+        out[name] = {"tools": frozenset(names), "final": final}
+    if sum(r["final"] for r in out.values()) != 1:
+        raise ValueError("제출하는 final 역할은 하나여야 합니다.")
+    return out
 
 
 def write_proxy(tools: list[dict], task: dict) -> WriteProxy | None:
@@ -385,6 +496,7 @@ def write_proxy(tools: list[dict], task: dict) -> WriteProxy | None:
 
 ROLE_HEADER = "x-agent-role"   # R5 S1: 외부 에이전트가 스스로 붙이는 역할 표시 (P-18 역할 이름 규칙과 같음)
 ROLE_NAME = re.compile(r"[a-z][a-z0-9_]{0,39}")
+NON_FINAL_SUBMIT = "submit_by_non_final"
 HELD_KINDS = frozenset({"info", "exact_writes"})   # 답·쓰기 인자의 정확한 값을 보는 조건
 
 
@@ -442,12 +554,12 @@ class Gateway:
         self._managers: dict[str, tuple[StreamableHTTPSessionManager, GatewayAttempt]] = {}
 
     @asynccontextmanager
-    async def open(self, key: TrialKey, *, timeout_sec: float):
+    async def open(self, key: TrialKey, *, timeout_sec: float, roles: list[dict] | None = None):
         if not math.isfinite(timeout_sec) or timeout_sec <= 0:
             raise ValueError("시간 한도는 유한한 양수여야 합니다.")
         if not key.candidate.strip() or key.rep < 1 or key.attempt < 1:
             raise ValueError("후보 이름과 양수 반복·시도 번호가 필요합니다.")
-        trial = GatewayAttempt(self.pack, key, timeout_sec)
+        trial = GatewayAttempt(self.pack, key, timeout_sec, roles)
         server = Server("slotagent-read-only-dev", on_list_tools=trial.list_tools, on_call_tool=trial.call_tool)
         manager = StreamableHTTPSessionManager(server, stateless=True, json_response=True,
                                                security_settings=self.security)
@@ -455,12 +567,13 @@ class Gateway:
         trial.data = await asyncio.to_thread(self.pack.connect, key.task_code, lambda: trial.finished is not None)
         try:
             async with manager.run():
-                self._managers[trial.credential] = manager, trial
+                self._managers.update(dict.fromkeys(trial.credentials, (manager, trial)))
                 try:
                     yield trial
                 finally:
                     trial.close()
-                    self._managers.pop(trial.credential)
+                    for token in trial.credentials:
+                        self._managers.pop(token)
         finally:
             await asyncio.to_thread(self.pack.disconnect, trial.data)
 
@@ -470,15 +583,15 @@ class Gateway:
         if request.url.path != "/mcp" and not to_model:
             await Response(status_code=404)(scope, receive, send)
             return
-        scheme, separator, credential = request.headers.get("authorization", "").partition(" ")
-        found = self._managers.get(credential) if scheme.lower() == "bearer" and separator else None
-        if found is None and to_model:
-            found = next((self._managers[v] for h in MODEL_KEY_HEADERS if (v := request.headers.get(h)) in self._managers), None)
+        token = request_token(request)
+        if token not in self._managers and to_model:
+            token = next((v for h in MODEL_KEY_HEADERS if (v := request.headers.get(h)) in self._managers), None)
+        found = self._managers.get(token)
         if found is None:
             await Response(status_code=401, headers={"WWW-Authenticate": "Bearer"})(scope, receive, send)
             return
         manager, trial = found
         if to_model:
-            await self.relay(request, send, trial)
+            await self.relay(request, send, trial, trial._role_of.get(token))
             return
         await manager.handle_request(scope, receive, send)

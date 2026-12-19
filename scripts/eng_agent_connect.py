@@ -16,6 +16,10 @@ backend의 Python 환경으로 실행합니다.
 에이전트의 모델 주소를 SLOTAGENT_MODEL_URL(Anthropic·Gemini 자체 방식은 버전을 뺀 SLOTAGENT_MODEL_ROOT), 키를 SLOTAGENT_MODEL_KEY 로 두면 중계가 기록합니다. 실제 키는 에이전트에 주지 않습니다.
 에이전트가 정해 둔 환경 변수 이름이 따로 있으면 --agent-env OPENAI_API_BASE={model_url} 처럼 이름만 맞춥니다.
 쓸 수 있는 값: {mcp_url} {mcp_token} {model_url} {model_root} {model_key}
+
+역할이 여러 개인 에이전트는 --roles <역할.json> 을 더하면 역할마다 토큰을 하나씩 더 줍니다: SLOTAGENT_MCP_TOKEN_<역할>,
+SLOTAGENT_MODEL_KEY_<역할> (이름은 대문자, 자리 표시는 {mcp_token_<역할>} {model_key_<역할>}). 역할별 MCP 연결에 그 토큰을 쓰면
+관문이 그 역할 도구만 보여 주고 누가 불렀는지 기록합니다. 공용 토큰으로 온 호출은 "미확인"입니다.
 """
 
 from __future__ import annotations
@@ -44,7 +48,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend/src"))
 
 from slotagent.common.llm import Price  # noqa: E402
-from slotagent.engine.eng_gateway import _READ_INVENTORY, Gateway, ReadOnlyPack, TrialKey  # noqa: E402
+from slotagent.engine.eng_gateway import _READ_INVENTORY, Gateway, ReadOnlyPack, TrialKey, check_roles  # noqa: E402
 from slotagent.engine.eng_model_relay import ModelRelay  # noqa: E402
 from slotagent.engine.eng_stdio import _WindowsJob  # noqa: E402
 from slotagent.engine.eng_stdio_pack import StdioPack  # noqa: E402
@@ -140,12 +144,14 @@ async def _wait_cli(process, stdin: bytes | None):
 
 async def _push(trial, command, stdin, url, *, capture_cli_output: bool, model_url: str | None = None,
                 hide_env: str | None = None, agent_env: dict[str, str] | None = None) -> tuple[str | None, dict]:
-    env = {**os.environ, "SLOTAGENT_MCP_URL": url, "SLOTAGENT_MCP_TOKEN": trial.credential}
+    env = {**os.environ, "SLOTAGENT_MCP_URL": url, "SLOTAGENT_MCP_TOKEN": trial.credential,
+           **{f"SLOTAGENT_MCP_TOKEN_{role.upper()}": token for role, token in trial.role_credentials.items()}}
     # 윈도우는 환경 변수 이름의 대소문자를 가리지 않습니다.
     hidden = {name: env.pop(name) for name in list(env) if hide_env and name.upper() == hide_env.upper()}
     if model_url is not None:
         env.update(SLOTAGENT_MODEL_URL=model_url, SLOTAGENT_MODEL_ROOT=model_url.removesuffix("/v1"),
-                   SLOTAGENT_MODEL_KEY=trial.credential)
+                   SLOTAGENT_MODEL_KEY=trial.credential,
+                   **{f"SLOTAGENT_MODEL_KEY_{role.upper()}": token for role, token in trial.role_credentials.items()})
     values = {f"{{{name.removeprefix('SLOTAGENT_').lower()}}}": value for name, value in env.items()
               if name.startswith(("SLOTAGENT_MCP_", "SLOTAGENT_MODEL_"))}
     for name, value in (agent_env or {}).items():
@@ -221,12 +227,12 @@ async def _push(trial, command, stdin, url, *, capture_cli_output: bool, model_u
 
 async def run_push(gateway: Gateway, key: TrialKey, template: list[str], timeout_sec: float,
                    *, capture_cli_output: bool = False, hide_env: str | None = None,
-                   agent_env: dict[str, str] | None = None) -> dict:
+                   agent_env: dict[str, str] | None = None, roles: list[dict] | None = None) -> dict:
     task = gateway.pack.task(key.task_code)
     command, stdin = push_args(template, task["prompt"], gateway.url)
     if gateway.relay is None and any("{model_" in value for value in (agent_env or {}).values()):
         raise ValueError("{model_*} 값은 모델 중계를 켰을 때만 쓸 수 있습니다.")
-    async with gateway.open(key, timeout_sec=timeout_sec) as trial:
+    async with gateway.open(key, timeout_sec=timeout_sec, roles=roles) as trial:
         reason, diagnostics = await _push(trial, command, stdin, gateway.url, capture_cli_output=capture_cli_output,
                                           model_url=gateway.model_url if gateway.relay else None, hide_env=hide_env,
                                           agent_env=agent_env)
@@ -323,6 +329,8 @@ async def _main(args):
               file=sys.stderr)
     for code in codes:
         push_args(args.command, pack.task(code)["prompt"], "http://127.0.0.1/mcp")
+    roles = json.loads(args.roles.read_text(encoding="utf-8")) if args.roles else None
+    check_roles(roles, {tool["name"] for tool in pack.tools})   # 시행을 시작하기 전에 거절
     relay = None
     if args.model_upstream:
         price = Price(*args.price_krw_per_1k) if args.price_krw_per_1k else None
@@ -333,7 +341,7 @@ async def _main(args):
                 for rep in range(1, args.reps + 1):
                     row = await run_push(gateway, TrialKey(args.candidate, code, rep), args.command, args.timeout,
                                          capture_cli_output=args.capture_cli_output, hide_env=args.model_key_env,
-                                         agent_env=dict(item.split("=", 1) for item in args.agent_env))
+                                         agent_env=dict(item.split("=", 1) for item in args.agent_env), roles=roles)
                     out.write(json.dumps(row, ensure_ascii=False, allow_nan=False) + "\n")
                     out.flush()
 
@@ -356,6 +364,7 @@ def main(argv=None):
     parser.add_argument("--model-key-env", help="실제 모델 키가 든 환경 변수 이름. 에이전트에는 전달하지 않음")
     parser.add_argument("--price-krw-per-1k", type=Decimal, nargs=2, metavar=("IN", "OUT"))
     parser.add_argument("--agent-env", action="append", default=[], metavar="이름=값", help="에이전트가 쓰는 환경 변수 이름에 연결 값을 넣음")
+    parser.add_argument("--roles", type=Path, help="역할 목록 JSON(agent_spec.roles 와 같은 칸, name·tools·final 만 봄). 역할마다 다른 토큰을 줌")
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args(argv)
     if args.command[:1] == ["--"]:

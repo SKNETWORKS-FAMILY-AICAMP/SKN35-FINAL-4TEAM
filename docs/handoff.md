@@ -1,5 +1,14 @@
 # 작업 인계 기록
 
+## 2026-12-19 · Claude(2번) · taemin (R5 S2 역할별 토큰, 0원, 커밋 안 함)
+- `engine/eng_gateway.py` `Gateway.open(..., roles=)`(선택, 안 주면 그대로): 역할마다 토큰, 그 역할 도구만 보임, 확인 도구는 쓰기·final 역할, 제출은 final 역할만. 역할 밖 호출은 실행 안 하고 시행은 계속. 승인·쓰기·시간은 시행 하나.
+- 결과에 `roles` 진단: 역할별 호출 수, 미확인(공용 토큰) 수, 제출한 역할, `tool_calls_verified`·`submission_verified`, 위반 목록(trace 에는 안 넣음), 역할별 모델 토큰·비용(중계를 켰을 때). 본 판정에는 안 씀.
+- CLI `scripts/eng_agent_connect.py --roles <역할.json>`(agent_spec.roles 모양, name·tools·final 만 봄) → `SLOTAGENT_MCP_TOKEN_<역할>`·`SLOTAGENT_MODEL_KEY_<역할>`.
+- 한계: 토큰은 "그 역할에 준 토큰을 썼다"까지만 증명. CLI 프로세스가 모든 토큰을 환경 변수로 받으므로 에이전트가 섞어 쓰면 모름. 역할 사이 연결은 안 보임(`edges: unobserved`).
+- 안 함: `routing.kind = external` 등록 계약, 리포트 표시(④), 실제 외부 CLI 로 확인(모델 비용).
+- Codex 보고 `D:\final_test\codex\r5_s2_1219\REPORT.md` 4건 고침: 결과 전체에서 토큰 가림(`unsubmitted`·`outside_tools` 에 남던 것, 공용 토큰은 전부터 있던 문제), 역할 위반이 `forbidden`·`order` 를 보류로 바꾸던 것, 거절된 제출이 `submission_not_delivered` 를 덮던 것, `verified` 이름·`unverified` 역할 이름 겹침.
+- 시험 `test_eng_gateway_roles.py` 22건(일부러 낸 고장 4가지 모두 잡음), 관문·중계·고객 팩·쓰기 시험 통과. 전체 시험 안 돌림. Codex 요청 `D:\final_test\codex\r5_s2_1219\REQUEST.md`.
+
 ## 2026-12-19 · Claude(2번) · taemin (② 로드맵·pack 8 회신 반영, 0원, 커밋 안 함)
 - **pack 8 검수 기록 정정**: `sa_env_checks` 73건에 "내용 검수"라고 적혔지만 실제로 한 것은 자동 대조뿐(사용자 확인 12/19). 추가 220문항 의미 검수는 안 함. ② 검수가 끝난 뒤 본실험. DB 기록은 안 고침.
 - 서버 이름: ② 답 = 팩 그대로, `mcp_servers` 이름을 `it-ops-v02` 로. `scripts/run_pilot_1205.py` 가 `server_id` 대신 도구 `origin` 의 이름을 씀(등록 명세·`servers` 설정). 시작 전 검사 기대값도 고침: pack 8 서버는 매니페스트로 version·fixture_hash 만 내서 옛 5칸 기대로는 모두 막혔을 것.
