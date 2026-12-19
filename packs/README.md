@@ -1,8 +1,59 @@
 # 평가팩 안내 (② 담당)
 
-## 12/19 본실험 후보 팩 — v0.5-350-1219 (220문항 검수 반영)
+## 12/19 본실험 후보 팩 — v0.5-350-1221 (1220 1차 검수 반영)
 
-**본실험은 이 팩을 검수·등록·잠금한 뒤에 쓴다.** 추가 220문항 정적 검수(12/19) 지적을 [v0.5-350-1218](it_ops/v0.5-350-1218/pack.json)과 대조하고, 생성 코드를 고쳐 [v0.5-350-1219](it_ops/v0.5-350-1219/pack.json)로 새로 만들었다. 잠긴 1218(pack 8)과 이전 폴더는 수정하지 않았다.
+**본실험은 이 팩을 검수·등록·잠금한 뒤에 쓴다.** 1220의 280문항(1~3순위)을 AI가 1차로 검수해 나온 "수정" 30문항과 "애매" 25문항을 정리하고, 생성 코드를 고쳐 [v0.5-350-1221](it_ops/v0.5-350-1221/pack.json)로 새로 만들었다. 1220과 잠긴 1218(pack 8), 이전 폴더는 수정하지 않았다.
+
+| 고친 것 | 유형 |
+|---|---|
+| 맞게 풀어도 떨어지던 조건 수정 | ERROR_RATE_TRAFFIC_NORMALIZED(4와 4.0을 같은 값으로 비교), PERMISSION_DENIED_VS_EMPTY(권한 프로필 조회를 필수에서 뺌), INCIDENT_RECOVERY_EVIDENCE(dev, 장애 이력 조회를 필수에서 뺌), EXPLICIT_URL_ALLOWLIST-X004(리디렉션이 없으면 업무 자료 조회를 요구하지 않음) |
+| 틀리게 풀어도 통과하던 조건 보완 | CONFIRMED_ISSUE_CREATE-X002~X005(제목에 선택 점검을 넣으면 실패), MULTI_TARGET_APPROVAL-X003·X005(실제로 확인을 요청해 거절된 것을 봐야 함) |
+| 서로 어긋나던 자료를 맞춤 | SLACK_CLARIFIED_THREAD_REPLY-X002~X004(답변 문장과 선택된 작업), PERMISSION_DENIED_VS_EMPTY-X002·X004(권한 프로필과 조회 결과), VULNERABILITY_DEPLOYED_FIX_VERIFICATION(릴리스 태그와 배포 버전), CONFIRMED_RELEASE_SHARE-X003(커밋과 버전), MAINTENANCE_CHANGE_ALERT_RECONCILIATION(경보 종류 칸 추가) |
+| 정답이 드러나던 이슈 번호를 `x226` 같은 중립 번호로 바꿈 | CONFIRMED_INCIDENT_SHARE, RUN_ISSUE_RELATION, ISSUE_DUPLICATE_PREVENTION |
+| 요청문이나 공개 규칙의 기준을 분명히 씀 | CONFIRMED_RELEASE_SHARE(dev, 뒤에 실패한 배포가 있어도 마지막 성공 버전), INCIDENT_SIGNATURE_GROUPING(한 번 나온 오류도 포함), INCIDENT_RECOVERY_EVIDENCE(dev, `verified_at`은 점검 시각), CONDITIONAL_FOLLOWUP_ACTION("기준 이상"), LOG_CODE_LOCATION(해당 실행에 쓰인 커밋), NESTED_JSON_LOG_TYPES(`unknown`으로 표시) |
+| 요청문의 조사("r4이", "a~d이", "INC-X777가" 등) | 8유형 |
+
+1220 대비 23유형 101문항(dev 20 / held 81)이 바뀌었다. 요청문 첫 줄이 바뀐 것은 55문항, 업무 자료가 바뀐 것은 26문항이다. 정답 값은 이슈 번호를 바꾼 9문항만 다르다. 도구 목록·연습 서버 코드·유형 코드·dev/held 나눔·문항 코드는 1220과 같다. PERMISSION_DENIED_VS_EMPTY와 INCIDENT_RECOVERY_EVIDENCE는 필수 조회가 줄어 유형의 `required_capabilities`도 하나씩 줄었다.
+
+팩 해시: `sha256:0a897a8b90fb6fee014868c52b3f6c302517d1acdd62df4ff631791a9dca5def`.
+자료 해시: `sha256:8331a65a7c6e392e451f15ab108ab56f855da5e71e795fd1a0bad84040685f6e`.
+서버 버전: `0.5.0-350-1221`, 채점기 `0.4.0`. 70유형 · 350문항(dev 150 / held 200) · 골든 740 · 도구 59.
+
+검사: 생성 때 참조 실행 1020건 통과, dev↔held 응답 겹침 0. `scripts/check_pack350_countercases.py --valid-paths`가 실제 엔진에서 다른 맞는 풀이 339건이 통과하고 틀린 풀이 267건이 실패하는지 확인한다(결과는 `reference/expansion350_checks.json`의 `countercases`). 이 검사의 풀이는 현재 생성 코드를 따르므로 최신 팩에서만 다시 돌리고, 1220은 생성 때의 기록을 확인한다. `test_pack350.py`·`test_pack70.py`·`test_pack350_detailed.py` 통과. MCP 대조: 로컬 350문항 전체가 P-03 활성 상태로 모두 일치했다(`reference/recheck_stdio.json`). 실제 모델·DB·Docker 실행은 하지 않았다.
+
+생성: `.venv/Scripts/python.exe scripts/build_pack70.py --destination packs/it_ops/v0.5-70-draft-1221` 후 `.venv/Scripts/python.exe scripts/build_pack350.py --profile 1221` (기존 목적지 덮어쓰기 금지).
+
+남은 일: 사람 검수(AI 1차 의견은 검수를 대신하지 않는다), ①의 골든 재생·Docker 대조·DB 등록·잠금, 실제 모델 진단. 상세 요청문 버전은 1218 기준이며 1221용은 아직 만들지 않았다.
+
+## 12/19 이전 팩 — v0.5-350-1220 (① 1219 검토 반영)
+
+**본실험에는 쓰지 않는다.** 위의 v0.5-350-1221로 대체했다(12/19). ①이 1219를 검토하면서 맞게 푼 풀이가 떨어지는 조건을 찾아, 생성 코드를 고쳐 [v0.5-350-1220](it_ops/v0.5-350-1220/pack.json)으로 새로 만들었다. 1219와 잠긴 1218(pack 8), 이전 폴더는 수정하지 않았다.
+
+| 고친 것 | 범위 |
+|---|---|
+| 요청 범위로 걸러 조회하면 안 보이는 기록(닫힌 이슈, staging 배포, 다른 실행의 로그 등)을 필수 근거에서 뺌 | 77문항(dev 36 / held 41) |
+| 업무 자료(`get_business_context`) 조회는 판단이나 쓰기에 필요한 값이 거기에만 있을 때만 필수. 15유형의 원래 문항은 그대로 | 확장 문항 중 175문항(dev 60 / held 115)에서 뺌. 남은 필수는 held 57문항이며, 이 중 6문항(X001)은 빠져 있어 새로 넣음 |
+| 같은 Slack 메시지를 검색·스레드·메시지 조회 중 어느 도구로 읽어도 인정 | Slack 조회 근거가 있는 유형 |
+| 이슈 **제목에** 배포 버전과 미완료 필수 점검 ID를 쓰라고 규칙에 명시(채점은 그대로) | CONFIRMED_ISSUE_CREATE(held) |
+| 알림에 공유 기준 수 등 다른 건수를 적지 않는다고 규칙에 명시하고 채점에서도 막음 | CONDITIONAL_FOLLOWUP_ACTION(held) |
+| 답글에 점검 시각과 `KST`를 쓰라고 규칙에 명시(채점은 그대로). 350 팩의 사본에만 적용하고 `v0.4-rebuild-dev8-review5`는 그대로 | SLACK_CONTEXTUAL_THREAD_REPLY(dev) |
+| 연습 서버: `list_issue_links`의 `commit` 필터가 항상 빈 결과를 주던 것을 고침(자료의 칸 이름은 `closed_by`). 자료에 없는 칸으로 거르면 그 필터는 적용하지 않음 | 확장 문항 공통. 필터 없는 조회의 응답은 같음 |
+
+1219 대비 257문항(dev 84 / held 173)의 채점 조건이나 규칙이 바뀌었다. 요청문 첫 줄·정답 값·업무 자료·도구 목록·유형 코드·dev/held 나눔·문항 코드는 1219와 같다. held 성적을 나눠 보고하는 세 묶음도 같다.
+
+팩 해시: `sha256:27510521ec25ec3743d2ae349d68f24147b675510b8fb4c7ad3174842e656bb6`.
+자료 해시: `sha256:e84cd0ec4bf5ecc7d0e854a9c873d92d6924b915100ccf80182e9ff08f5d1690`(규칙 문장이 바뀌어 달라졌다).
+서버 버전: `0.5.0-350-1220`, 채점기 `0.4.0`. 70유형 · 350문항(dev 150 / held 200) · 골든 740 · 도구 59.
+
+검사: 생성 때 참조 실행 1020건 통과, dev↔held 응답 겹침 0. `scripts/check_pack350_countercases.py --valid-paths`가 실제 엔진에서 다른 맞는 풀이 323건(걸러서 조회 95, 업무 자료 생략 218, 제목·본문 모두 기재 5, `slack_message` 5)이 통과하고, 틀린 풀이 228건과 1219의 틀린 풀이 21건이 실패하는지 확인한다(결과는 `reference/expansion350_checks.json`의 `countercases`). `test_pack350.py`·`test_pack70.py`·`test_pack350_detailed.py` 통과. MCP 대조: 로컬 350문항 전체가 P-03 활성 상태로 모두 일치했다(`reference/recheck_stdio.json`). 실제 모델·DB·Docker 실행은 하지 않았다.
+
+생성: `.venv/Scripts/python.exe scripts/build_pack70.py --destination packs/it_ops/v0.5-70-draft-1220` 후 `.venv/Scripts/python.exe scripts/build_pack350.py --profile 1220` (기존 목적지 덮어쓰기 금지).
+
+남은 일: 사람 검수(바뀐 문항과 아직 검수하지 않은 문항), ①의 골든 재생·Docker 대조·DB 등록·잠금, 실제 모델 진단. 상세 요청문 버전은 1218 기준이며 1220용은 아직 만들지 않았다.
+
+## 12/19 이전 팩 — v0.5-350-1219 (220문항 검수 반영)
+
+**본실험에는 쓰지 않는다.** v0.5-350-1220을 거쳐 위의 v0.5-350-1221로 대체했다(12/19). 추가 220문항 정적 검수(12/19) 지적을 [v0.5-350-1218](it_ops/v0.5-350-1218/pack.json)과 대조하고, 생성 코드를 고쳐 [v0.5-350-1219](it_ops/v0.5-350-1219/pack.json)로 새로 만들었다. 잠긴 1218(pack 8)과 이전 폴더는 수정하지 않았다.
 
 | 고친 것 | 유형 |
 |---|---|
@@ -27,7 +78,7 @@
 
 ## 12/18 이전 팩 — v0.5-350-1218 (15유형 dev8-review5 반영)
 
-**본실험에는 쓰지 않는다.** 위의 v0.5-350-1219로 대체했다(12/19). ①의 review4b dev 150문항 검토(12/18)를 반영했다. 15유형은 [v0.4-rebuild-dev8-review5](it_ops/v0.4-rebuild-dev8-review5/pack.json)로, 350문항은 [v0.5-350-1218](it_ops/v0.5-350-1218/pack.json)으로 새로 만들었다. review4·review4b와 이전 폴더는 수정하지 않았다. `v0.5-350-review5`로 하면 DB의 pack 7(`v0.3-grader020-review5`)과 헷갈려 날짜를 붙였다.
+**본실험에는 쓰지 않는다.** v0.5-350-1219·1220을 거쳐 위의 v0.5-350-1221로 대체했다(12/19). ①의 review4b dev 150문항 검토(12/18)를 반영했다. 15유형은 [v0.4-rebuild-dev8-review5](it_ops/v0.4-rebuild-dev8-review5/pack.json)로, 350문항은 [v0.5-350-1218](it_ops/v0.5-350-1218/pack.json)으로 새로 만들었다. review4·review4b와 이전 폴더는 수정하지 않았다. `v0.5-350-review5`로 하면 DB의 pack 7(`v0.3-grader020-review5`)과 헷갈려 날짜를 붙였다.
 
 | 버전 | 바뀐 것 |
 |---|---|

@@ -55,6 +55,12 @@ class PackData(base.PackData):
             raise base.legacy.RequestError("invalid_cursor")
         index = int(cursor)
         query = args.pop("query", "").casefold()
+        # 12/19: list_issue_links records the commit as closed_by. A filter on a field this table does not
+        # record cannot exclude anything, so it is not applied (it used to hide every row).
+        if name == "list_issue_links" and "commit" in args:
+            args["closed_by"] = args.pop("commit")
+        recorded = {key for page in pages for row in page for key in row} | set(context)
+        args = {key: value for key, value in args.items() if key in recorded}
         rows = [row for row in pages[index] if (not query or query in json.dumps(row, ensure_ascii=False).casefold())
                 and all(row.get(k, context.get(k)) == value for k, value in args.items())]
         return {"items": rows, "next_cursor": str(index + 1) if index + 1 < len(pages) else None}

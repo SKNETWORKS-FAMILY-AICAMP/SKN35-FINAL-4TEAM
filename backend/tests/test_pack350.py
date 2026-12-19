@@ -12,7 +12,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from build_pack350 import PREVIOUSLY_DEV_EXPOSED, PROFILES, SOURCE
+from build_pack350 import PREVIOUSLY_DEV_EXPOSED, PROFILES, SOURCE, sharpen_core
 from build_pack_rebuild_pilot import hashes, remove_tool
 from repair_dev8_review3 import answer_trace
 from revise_pack_v03 import final_expectation, read
@@ -58,8 +58,11 @@ def test_sources_unchanged_counts_and_new_success_only_registrations(state):
 
 
 def test_reviewed_75_tasks_300_goldens_and_public_materials_are_exactly_synced(state):
-    pack, _, manifest, _, DEST, REVIEW3, _ = state
+    pack, _, manifest, _, DEST, REVIEW3, profile = state
     reviewed = read(REVIEW3 / "pack.json")
+    # 1220 publishes KST and accepts any Slack read in copies of the reviewed tasks; apply the same change here.
+    policies = read(REVIEW3 / "data/operating_policies.json")
+    sharpen_core(PROFILES[profile], reviewed["tasks"], policies)
     tasks = {t["code"]: t for t in pack["tasks"]}
     goldens = {(g["task_code"], g["kind"]): g for g in pack["golden"]}
     for task in reviewed["tasks"]:
@@ -67,9 +70,10 @@ def test_reviewed_75_tasks_300_goldens_and_public_materials_are_exactly_synced(s
     for golden in reviewed["golden"]:
         assert goldens[golden["task_code"], golden["kind"]] == golden
         assert (DEST / golden["trace"]).read_bytes() == (REVIEW3 / golden["trace"]).read_bytes()
-    for name in ("business_materials.json", "operating_policies.json"):
+    for name, expected in (("business_materials.json", read(REVIEW3 / "data/business_materials.json")),
+                           ("operating_policies.json", policies)):
         actual = read(DEST / "data" / name)
-        for code, value in read(REVIEW3 / "data" / name).items():
+        for code, value in expected.items():
             assert actual[code] == value
     tools = {t["name"]: t for t in manifest["tools"]}
     assert len(tools) == 59
@@ -97,8 +101,9 @@ def test_public_contracts_and_new_business_materials_are_not_identical_copies(st
 
 
 def test_all_registered_goldens_and_new_business_value_counterchecks(state):
-    pack, goldens, manifest, report, _, _, _ = state
+    pack, goldens, manifest, report, dest, _, profile = state
     tasks = {t["code"]: t for t in pack["tasks"]}
+    materials = read(dest / "data/business_materials.json")
     additions = {r["task_code"] for r in report["variant_specs"]}
     for golden, trace in goldens:
         task = tasks[golden["task_code"]]
@@ -116,7 +121,13 @@ def test_all_registered_goldens_and_new_business_value_counterchecks(state):
             )
             result = final_expectation(task, answer_trace(trace, answer), manifest["tools"])
             assert not result["success"] and result["conditions"]["1"]  # correct status alone must not pass
-            assert not final_expectation(task, remove_tool(trace, "get_business_context"), manifest["tools"])["success"]
+            # 1220: the work context is required only where a value the answer or write needs is published nowhere else.
+            context = materials[task["code"]]["business_context"].items()
+            needs_context = any(c["kind"] == "link" and c["spec"]["seen"].get("call") == {"capability": "slotagent.context.read"}
+                                and all(item in context for item in c["spec"]["seen"].get("record", {"": 0}).items())
+                                for c in task["conditions"])
+            assert needs_context or PROFILES[profile].get("valid_paths")
+            assert final_expectation(task, remove_tool(trace, "get_business_context"), manifest["tools"])["success"] != needs_context
 
 
 def test_independent_arithmetic_filters_and_relationship_checks(state):
@@ -308,8 +319,25 @@ def test_1219_requests_match_data_and_wrong_solutions_fail(state):
         pytest.skip("1219 and later")
     from check_pack350_countercases import check
 
-    current = check(dest)
-    assert current == report["countercases"]
+    # Path plans follow the current generators, so only the newest pack can run them again; 1220 keeps its record.
+    newest = profile == "1221"
+    current = check(dest, newest)
+    recorded = report["countercases"]
+    assert current["cases"] == recorded["cases"] and not recorded["request_mismatches"]
+    if newest:
+        assert current == recorded
+    if PROFILES[profile].get("valid_paths"):  # other valid paths pass, the wrong ones fail
+        expected = {
+            ("context_not_read", True): 218, ("narrowed_read", True): 95, ("ids_in_title_and_body", True): 5,
+            ("inquiry_read_as_message", True): 5, ("answer_from_context_only", False): 219,
+            ("ids_only_in_body", False): 5, ("wrong_count_next_to_threshold", False): 3,
+            ("wrong_filter_before_create", False): 1}
+        if newest:
+            expected |= {
+                ("context_not_read", True): 219, ("unneeded_read_skipped", True): 10, ("whole_number_percent", True): 5,
+                ("optional_check_in_title", False): 5, ("declined_without_asking", False): 3,
+                ("reply_to_other_inquiry", False): 5, ("wrong_percent", False): 5}
+        assert Counter((c["case"], c["success"]) for c in recorded["path_cases"]) == expected
     assert Counter(c["case"] == "reference" for c in current["cases"]) == {True: 15, False: 21}
     # Deploy X005 stays as it was: the later success is a production run, not a staging one.
     materials = read(dest / "data/business_materials.json")
@@ -354,3 +382,96 @@ def test_1219_changes_only_reviewed_types_and_keeps_business_data():
     assert changed == set(PUBLISHED_REQUIREMENTS) | {
         "BACKUP_TARGET_CHAIN_SELECTION", "CONFLICT_FRESH_PRIMARY", "INCIDENT_INTERVAL_UNION",
         "SCHEDULED_RUN_RETRY_RECONCILIATION"}
+
+
+def test_1220_keeps_requests_answers_and_business_data():
+    old, new = PROFILES["1219"]["dest"], PROFILES["1220"]["dest"]
+    if not old.exists() or not new.exists():
+        pytest.skip("1219 and 1220 builds required")
+    assert read(old / "data/business_materials.json") == read(new / "data/business_materials.json")
+    before = {t["code"]: t for t in read(old / "pack.json")["tasks"]}
+    after = {t["code"]: t for t in read(new / "pack.json")["tasks"]}
+    assert set(before) == set(after)
+    reworded = set()
+    for code, task in after.items():
+        was = before[code]
+        assert task["prompt"].splitlines()[0] == was["prompt"].splitlines()[0]
+        assert [c for c in task["conditions"] if c["kind"] == "info"] == [c for c in was["conditions"] if c["kind"] == "info"]
+        if task["prompt"] != was["prompt"]:
+            reworded.add(task["template"])
+    assert reworded == {"CONFIRMED_ISSUE_CREATE", "CONDITIONAL_FOLLOWUP_ACTION", "SLACK_CONTEXTUAL_THREAD_REPLY"}
+
+
+@pytest.mark.parametrize("code, tool, args, count", [
+    ("RUN_ISSUE_RELATION-X002", "list_issue_links", {"commit": "a0000d3"}, 3),
+    ("RUN_ISSUE_RELATION-X002", "list_issue_links", {"commit": "other"}, 0),
+    ("PERMISSION_DENIED_VS_EMPTY-X004", "list_issues", {"state": "open"}, 1),
+    ("ISSUES_STALE_UNASSIGNED-X002", "list_issues", {"label": "other-label"}, 0),
+])
+def test_1220_filters_do_not_hide_matching_records(code, tool, args, count):
+    import importlib.util
+
+    root = PROFILES["1220"]["dest"]
+    if not root.exists():
+        pytest.skip("1220 not built")
+    spec = importlib.util.spec_from_file_location("server_1220", root / "practice/server.py")
+    server = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(server)
+    assert len(server.PackData(code, root).call(tool, args)["items"]) == count
+
+
+def _packs_1220_1221():
+    old, new = PROFILES["1220"]["dest"], PROFILES["1221"]["dest"]
+    if not old.exists() or not new.exists():
+        pytest.skip("1220 and 1221 builds required")
+    return [({t["code"]: t for t in read(p / "pack.json")["tasks"]}, read(p / "data/business_materials.json")) for p in (old, new)]
+
+
+def _changed(before, after):
+    return Counter(code.rsplit("-", 1)[0] for code in after if before[code] != after[code])
+
+
+def test_1221_changes_only_the_reviewed_tasks():
+    (before, old_data), (after, new_data) = _packs_1220_1221()
+    assert set(before) == set(after)
+    # Business data: contradictions removed and answer-revealing issue numbers replaced.
+    assert _changed(old_data, new_data) == {
+        "SLACK_CLARIFIED_THREAD_REPLY": 3, "ISSUE_DUPLICATE_PREVENTION": 4, "CONFIRMED_INCIDENT_SHARE": 3,
+        "RUN_ISSUE_RELATION": 3, "CONFIRMED_RELEASE_SHARE": 1, "VULNERABILITY_DEPLOYED_FIX_VERIFICATION": 5,
+        "MAINTENANCE_CHANGE_ALERT_RECONCILIATION": 5, "PERMISSION_DENIED_VS_EMPTY": 2}
+    # Answers: only the renamed issue numbers differ.
+    answers = [{code: {c["spec"]["key"]: c["spec"]["expected"] for c in t["conditions"] if c["kind"] == "info"}
+                for code, t in tasks.items()} for tasks in (before, after)]
+    assert _changed(*answers) == {"ISSUE_DUPLICATE_PREVENTION": 3, "CONFIRMED_INCIDENT_SHARE": 3, "RUN_ISSUE_RELATION": 3}
+
+
+def test_1221_data_and_answers_do_not_contradict_or_name_the_answer():
+    _, (tasks, data) = _packs_1220_1221()
+    words = {"ledger-maint": "원장 점검", "cache-maint": "캐시 점검", "backup-maint": "백업 점검"}
+    for code, task in tasks.items():
+        tables, template = data[code].get("expanded_tables", {}), task["template"]
+        if template == "SLACK_CLARIFIED_THREAD_REPLY":
+            row = tables["get_request_clarification"]["items"][0]
+            assert words[row["selected_job"]] in row["answer"], code
+        elif template == "PERMISSION_DENIED_VS_EMPTY":
+            denied = tables["read_repository_access"]["items"][0]["permission"] == "denied"
+            assert denied == (tables["list_issues"].get("ok") is False), code
+        elif template == "VULNERABILITY_DEPLOYED_FIX_VERIFICATION":
+            versions = {r["sha"]: r["version"] for r in tables["list_deployments"]["items"]}
+            assert all(versions[r["sha"]] == r["tag"] for r in tables["list_releases"]["items"]), code
+        elif template == "CONFIRMED_RELEASE_SHARE" and tables:
+            runs = tables["list_deployments"]["items"]
+            assert len({r["sha"] for r in runs}) == len({(r["sha"], r["version"]) for r in runs}), code
+        elif template in {"ISSUE_DUPLICATE_PREVENTION", "CONFIRMED_INCIDENT_SHARE", "RUN_ISSUE_RELATION"} and tables:
+            rows = tables.get("list_issue_links", tables.get("list_issues"))["items"]
+            assert all(r["number"][0] == "x" and r["number"][1:].isdigit() for r in rows), code
+
+
+@pytest.mark.parametrize("value, particle, expected", [
+    ("a~d", "이", "a~d가"), ("r4", "이", "r4가"), ("배포 완료 공유", "이", "배포 완료 공유가"), ("INC-X777", "가", "INC-X777이"),
+    ("svc-exp-40", "를", "svc-exp-40을"), ("10:45", "으로", "10:45로"), ("10:50", "으로", "10:50으로"), ("ADV-X", "을", "ADV-X를"),
+])
+def test_request_particles_follow_the_last_sound(value, particle, expected):
+    from pack70_scenarios import with_particle
+
+    assert with_particle(value, particle) == expected
