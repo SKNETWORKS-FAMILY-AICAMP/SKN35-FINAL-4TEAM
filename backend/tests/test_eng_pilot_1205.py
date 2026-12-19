@@ -14,7 +14,9 @@ from psycopg.types.json import Jsonb
 from test_eng_worker import engine_db as engine_db
 
 from slotagent.engine import advance
+from slotagent.engine.eng_stdio import LocalStdioConfig
 from slotagent.engine.lock import lock_and_enqueue
+from slotagent.engine.loop import ToolEnvironmentError
 from slotagent.packs.loader import load_pack
 
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -101,6 +103,30 @@ def test_servers_needs_pinned_digest(tmp_path, monkeypatch):
     assert pilot.main(["servers", "--image", "slotagent-it-ops-v02@sha256:" + "d" * 64]) == 0
     config = json.loads((tmp_path / "pilot_servers_1205.json").read_text(encoding="utf-8"))
     assert [s["image"] for s in config["servers"].values()] == ["slotagent-it-ops-v02@sha256:" + "d" * 64]
+
+
+@pytest.mark.parametrize("pack", ["v0.3-grader020-review5", "v0.5-350-1218"])
+def test_server_name_follows_tool_origin(tmp_path, monkeypatch, pack):
+    """pack 8 은 server_id 와 도구 origin 의 서버 이름이 다름. 등록 명세·스냅숏·워커 설정이 같은 이름이어야 실행됨."""
+    monkeypatch.setattr(pilot, "STATE", tmp_path / "s.json")
+    monkeypatch.setattr(pilot, "PACK", ROOT / "packs/it_ops" / pack)
+    spec = pilot.agent_spec()
+    snap = pilot.snapshot(spec, pilot.components(spec)["A"])
+    assert pilot.main(["servers", "--image", "x@sha256:" + "d" * 64]) == 0
+    config = json.loads((tmp_path / "pilot_servers_1205.json").read_text(encoding="utf-8"))
+    assert [s["name"] for s in snap["mcp_servers"]] == list(config["servers"]) == ["it-ops-v02"]
+    # 이미지 대신 같은 소스로 서버를 띄워, 워커 설정의 기대값이 시작 전 검사(P-03)를 통과하는지까지 봄
+    expect = config["servers"]["it-ops-v02"]["expect_manifest"]
+    code = pilot.server()["task_codes"][0]
+    argv = [sys.executable, "-u", str(pilot.PACK / "practice/server.py"), "--task-code", code]
+    for value, ok in ((expect, True), ({**expect, "fixture_hash": "sha256:" + "0" * 64}, False)):
+        local = LocalStdioConfig({"it-ops-v02": {"command": argv, "expect_manifest": value}}, timeout_sec=30)
+        if ok:
+            with local.open(snap):
+                pass
+        else:
+            with pytest.raises(ToolEnvironmentError), local.open(snap):
+                pass
 
 
 def test_pilot_end_to_end_on_temp_db(pilot_db):

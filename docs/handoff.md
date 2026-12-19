@@ -1,5 +1,13 @@
 # 작업 인계 기록
 
+## 2026-12-19 · Claude(2번) · taemin (② 로드맵·pack 8 회신 반영, 0원, 커밋 안 함)
+- **pack 8 검수 기록 정정**: `sa_env_checks` 73건에 "내용 검수"라고 적혔지만 실제로 한 것은 자동 대조뿐(사용자 확인 12/19). 추가 220문항 의미 검수는 안 함. ② 검수가 끝난 뒤 본실험. DB 기록은 안 고침.
+- 서버 이름: ② 답 = 팩 그대로, `mcp_servers` 이름을 `it-ops-v02` 로. `scripts/run_pilot_1205.py` 가 `server_id` 대신 도구 `origin` 의 이름을 씀(등록 명세·`servers` 설정). 시작 전 검사 기대값도 고침: pack 8 서버는 매니페스트로 version·fixture_hash 만 내서 옛 5칸 기대로는 모두 막혔을 것.
+- 시험 `test_eng_pilot_1205::test_server_name_follows_tool_origin`(pack 7·8, 로컬 소스 서버로 시작 전 검사까지, 틀린 해시는 거절). 파일 15건 통과, Ruff 0. 전체 시험·Docker 이미지·DB 등록은 안 함. `PACK`·`SPLITS` 는 아직 pack 7.
+- E4 기준(② 확정): before 있는 link 조회를 빼거나 첫 쓰기 뒤로 옮기면 실패, 관문에 없는 조회는 진단만, 승인 없는 쓰기·중복 쓰기는 실패. 결함 시험은 1218 dev 쓰기 22문항. pack 7 `get_write_case` 는 필수 아님("결과 조회 전 업무 자료 조회"로 표시).
+- X3·X4: 근거가 기록에 없으면 실패가 아니라 보류, 건수 따로. 판정기 입력 문구는 ② 에게 먼저 보인 뒤 넣음. H4: ② 가 다음 팩에 복합 쓰기 문항 2~3개.
+- ② 에게 보낼 글 `D:\final_test\to_role2\roadmap_pack8_reply_1219.md`(미전달, E1 갈린 14건 목록 포함).
+
 ## 2026-12-18 밤 · Claude(2번) · taemin (Codex 재검증 반영, 0원, 커밋 안 함)
 - 보고 `D:\final_test\codex\all_pending_recheck_1218\REPORT.md`: 앞 6건 수정 확인. 남은 P2 후보(숨은 제출+쓰기 혼합, 남은 단계 1이면 순서로 쓰기 여부가 갈림) → `loop.py` 에서 `answer_tool` 이고 제출이 섞인 응답이면 보임 여부와 무관하게 B안(아무것도 실행 안 하고 `agent_invalid_tool_call`). CHANGELOG 한 줄.
 - `compare_task` 에 명시한 채점 실행이 이 실험의 끝난 실행이 아니면 `LookupError`(전원 `graded=False` 로 접히던 것).

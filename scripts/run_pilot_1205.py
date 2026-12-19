@@ -81,6 +81,12 @@ def server() -> dict:
     return read(PACK / "practice/servers.json")
 
 
+def server_name(srv: dict) -> str:
+    # 스냅숏·워커는 도구 origin 으로 서버를 찾음. pack 8 은 server_id(it-ops-fair-dev)가 origin(it-ops-v02)과 다름 (② 12/19: 팩은 그대로)
+    (name,) = {t["origin"].removeprefix("mcp:") for t in srv["tools"] if t["origin"].startswith("mcp:")}
+    return name
+
+
 def dev_templates() -> list[dict]:
     return [t for t in read(PACK / "pack.json")["templates"] if t["split"] == "dev"]
 
@@ -90,7 +96,7 @@ def agent_spec(model: dict = MODEL) -> dict:
     srv, tools = server(), server()["tools"]
     spec = {"schema_version": 1,
             "services": [{"code": c, "name": c} for c in sorted({t["service"] for t in tools})],
-            "mcp_servers": [{"name": srv["server_id"], "package": srv["server_id"], "version": srv["version"],
+            "mcp_servers": [{"name": server_name(srv), "package": srv["server_id"], "version": srv["version"],
                              "transport": "stdio", "image_digest": None}],
             "tools": tools, "runtime": RUNTIME}
     checks.check_registration("spec_upload", spec)
@@ -584,9 +590,12 @@ def cmd_servers(args) -> int:
     if "@sha256:" not in args.image:
         raise SystemExit(f"--image 는 이름@sha256:<digest> 로 고정합니다: {args.image}")
     srv = server()
-    expect = {k: srv[k] for k in ("server_id", "version", "fixture_hash", "legacy_fixture_hash", "exercise_fixture_hash")}
+    # dev8 부터의 연습 서버(pack 8)는 매니페스트 자원으로 version·fixture_hash 만 냄. 없는 칸을 기대하면 시작 전 검사(P-03)에서 모두 막힘
+    keys = (("server_id", "version", "fixture_hash", "legacy_fixture_hash", "exercise_fixture_hash")
+            if "legacy_fixture_hash" in srv else ("version", "fixture_hash"))
+    expect = {k: srv[k] for k in keys}
     config = {"kind": "docker", "scope": TAG, "timeout_sec": 30, "startup_timeout_sec": 60,
-              "servers": {srv["server_id"]: {"image": args.image, "arguments": ["--task-code", "{task_code}"],
+              "servers": {server_name(srv): {"image": args.image, "arguments": ["--task-code", "{task_code}"],
                                              "expect_manifest": expect}}}
     out = STATE.with_name("pilot_servers_1205.json")
     out.write_text(json.dumps(config, ensure_ascii=False, indent=2), encoding="utf-8")
