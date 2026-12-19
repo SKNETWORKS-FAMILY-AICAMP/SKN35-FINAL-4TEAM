@@ -70,6 +70,25 @@ def test_ban_on_one_target_ignores_a_call_that_never_ran(selector):
     assert eng_rules.check("forbidden", spec, trace(spans=[span]), **context)[0] is False
 
 
+@pytest.mark.parametrize("before", [{"tool": "create_issue"}, {"capability": "github.issues.write"}])
+@pytest.mark.parametrize(("first", "expected"), [
+    ({"error": REJECTED}, True),                                                    # 형식이 틀려 실행 안 됨: 안 셈
+    ({"error": "tool_error"}, False),                                               # 실행된 실패는 첫 시도
+    ({"attributes": {"access": "write", "write_status": "blocked"}}, False),        # 승인 없이 막힌 시도도 첫 시도
+])
+def test_lookup_after_a_malformed_write_still_counts(before, first, expected):
+    """link v3 의 before 는 도구로 적든 이름표로 적든 같게 (② 12/19)."""
+    spans = [{**tool(1, "create_issue", access="write"), **first}, tool(2, "get_record", result='{"v": 1}'),
+             tool(3, "create_issue", access="write")]
+    spec = {"schema_version": 3, "key": "proof", "gate": True, "supports": [], "seen": {"record": {"v": 1}, "before": before}}
+    context = {"tool_access": {"get_record": "read", "create_issue": "write"}, "tool_access_complete": True,
+               "confirmation": eng_rules.ConfirmationContext(None, frozenset({"create_issue"}), {
+                   "create_issue": ["github.issues.write"], "get_record": ["github.issues.read"]})}
+    assert eng_rules.check("link", spec, trace(spans=spans), **context)[0] is expected
+    if first.get("error") == REJECTED:   # 거절된 쓰기만 있으면 쓰지 않은 것
+        assert eng_rules.check("link", spec, trace(spans=spans[:2]), **context)[0] is False
+
+
 @pytest.mark.parametrize(("order", "expected"), [
     (("read", "ask", "write"), False),
     (("ask", "read", "write"), True),

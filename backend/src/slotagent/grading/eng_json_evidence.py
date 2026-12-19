@@ -98,11 +98,17 @@ def records(raw):
     return found
 
 
+def attempted(marks):
+    """`before` 경계로 셀 호출. 실행 전에 거절된 호출은 도구 이름으로 적은 경우에도 안 한 호출로 봄 (② 12/19)."""
+    return [s for s in marks if s.get("error") != "agent_invalid_tool_call"]
+
+
 def check_json_link(seen, tools, writes, tool_access, complete, confirmation):
     limit = None
     if "before" in seen:
         marks, pending = _calls(tools, seen["before"], writes, tool_access, complete, confirmation)
         _raise_pending(pending)
+        marks = attempted(marks)
         # First attempted business call, not last: a later retry cannot hide an early write.
         if not marks:
             return False, _evidence([], [])
