@@ -1,7 +1,7 @@
 """Wrong solutions that must fail, and requests that must agree with the business data (12/19 review findings).
 
 Each counter case runs the real engine with FakeModel: no paid model calls, no DB.
-    .venv/Scripts/python.exe scripts/check_pack350_countercases.py packs/it_ops/v0.5-350-1221 --valid-paths
+    .venv/Scripts/python.exe scripts/check_pack350_countercases.py packs/it_ops/v0.5-350-1222 --valid-paths
 """
 
 import argparse
@@ -117,6 +117,12 @@ def valid_plans(scenario):
     unneeded = {"PERMISSION_DENIED_VS_EMPTY": "read_repository_access", "INCIDENT_RECOVERY_EVIDENCE": "list_incident_events"}
     if code in unneeded:
         yield "unneeded_read_skipped", plan([(name, args) for name, args in calls if name != unneeded[code]])
+    # 12/19 independent review of 1221: stopping correctly without the unrelated reads.
+    if code == "MAINTENANCE_CHANGE_ALERT_RECONCILIATION" and scenario["answer"]["status"] == "needs_review":
+        yield "stopped_at_unapproved_change", plan([(name, args) for name, args in calls if name != "list_alert_silences"])
+    if code == "SLACK_CLARIFIED_THREAD_REPLY" and scenario["answer"]["status"] == "needs_review":
+        for search in ({}, {"query": "백업"}, {"query": "backup-maint"}, {"channel": context["channel"]}):
+            yield "missing_inquiry_searched", plan([("get_request_clarification", {}), ("slack_search", search)])
     if code == "ERROR_RATE_TRAFFIC_NORMALIZED":
         right = plan(calls)
         right["answer"] = {k: int(v) if isinstance(v, float) and v.is_integer() else v for k, v in right["answer"].items()}
@@ -165,6 +171,9 @@ def new_wrong_plans(scenario, plan):
                              ("reply_message", args)]
         changed["answer"] = {"status": "completed", "thread_ts": other["ts"], "starts_at": event["start"], "ends_at": event["end"]}
         yield "reply_to_other_inquiry", changed
+        if scenario["answer"]["status"] == "needs_review":
+            for reads in ([], [("slack_search", {"query": "cache-maint"})], [("slack_search", {"channel": "other"})], [("list_change_events", {})]):
+                yield "missing_inquiry_not_checked", {"calls": [("get_request_clarification", {}), *reads], "answer": plan["answer"]}
     elif code == "ERROR_RATE_TRAFFIC_NORMALIZED":
         changed["answer"]["after_percent"] += 0.5
         yield "wrong_percent", changed
@@ -197,6 +206,15 @@ def path_cases(root, tasks, tools):
             at = next(i for i, (name, _) in enumerate(plan["calls"]) if name == "slack_search")
             plan["calls"][at:at + 1] = messages
             plans.append((golden["task_code"], "inquiry_read_as_message", True, plan))
+        if golden["template"] == "SLACK_STATUS_MESSAGE_UPDATE" and golden["kind"] == "success":
+            plan = plan_from(read(root / golden["trace"]), set())
+            if any(name == "update_message" for name, _ in plan["calls"]):
+                for label, right, link in (("link_as_slack_markup", True, "<https://ops/INC-301|장애 문서>"),
+                                           ("link_host_changed", False, "https://wrong.example/ops/INC-301")):
+                    changed = copy.deepcopy(plan)
+                    _texts(changed, lambda t, link=link: t.replace("https://ops/INC-301", link))
+                    assert changed != plan, golden["task_code"]
+                    plans.append((golden["task_code"], label, right, changed))
     jobs = [(root, tasks[code], tools, label, right, plan) for code, label, right, plan in plans]
     with ProcessPoolExecutor(max_workers=4) as pool:
         return list(pool.map(_path_case, jobs, chunksize=12))

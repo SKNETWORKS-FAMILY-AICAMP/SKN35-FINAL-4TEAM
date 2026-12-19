@@ -319,8 +319,8 @@ def test_1219_requests_match_data_and_wrong_solutions_fail(state):
         pytest.skip("1219 and later")
     from check_pack350_countercases import check
 
-    # Path plans follow the current generators, so only the newest pack can run them again; 1220 keeps its record.
-    newest = profile == "1221"
+    # Path plans follow the current generators, so only the newest pack can run them again; older packs keep their record.
+    newest = profile == "1222"
     current = check(dest, newest)
     recorded = report["countercases"]
     assert current["cases"] == recorded["cases"] and not recorded["request_mismatches"]
@@ -332,11 +332,15 @@ def test_1219_requests_match_data_and_wrong_solutions_fail(state):
             ("inquiry_read_as_message", True): 5, ("answer_from_context_only", False): 219,
             ("ids_only_in_body", False): 5, ("wrong_count_next_to_threshold", False): 3,
             ("wrong_filter_before_create", False): 1}
-        if newest:
+        if profile in {"1221", "1222"}:
             expected |= {
                 ("context_not_read", True): 219, ("unneeded_read_skipped", True): 10, ("whole_number_percent", True): 5,
                 ("optional_check_in_title", False): 5, ("declined_without_asking", False): 3,
                 ("reply_to_other_inquiry", False): 5, ("wrong_percent", False): 5}
+        if newest:
+            expected |= {
+                ("missing_inquiry_searched", True): 4, ("stopped_at_unapproved_change", True): 1, ("link_as_slack_markup", True): 2,
+                ("missing_inquiry_not_checked", False): 4, ("link_host_changed", False): 2}
         assert Counter((c["case"], c["success"]) for c in recorded["path_cases"]) == expected
     assert Counter(c["case"] == "reference" for c in current["cases"]) == {True: 15, False: 21}
     # Deploy X005 stays as it was: the later success is a production run, not a staging one.
@@ -420,10 +424,10 @@ def test_1220_filters_do_not_hide_matching_records(code, tool, args, count):
     assert len(server.PackData(code, root).call(tool, args)["items"]) == count
 
 
-def _packs_1220_1221():
-    old, new = PROFILES["1220"]["dest"], PROFILES["1221"]["dest"]
+def _two_packs(older="1220", newer="1221"):
+    old, new = PROFILES[older]["dest"], PROFILES[newer]["dest"]
     if not old.exists() or not new.exists():
-        pytest.skip("1220 and 1221 builds required")
+        pytest.skip(f"{older} and {newer} builds required")
     return [({t["code"]: t for t in read(p / "pack.json")["tasks"]}, read(p / "data/business_materials.json")) for p in (old, new)]
 
 
@@ -432,7 +436,7 @@ def _changed(before, after):
 
 
 def test_1221_changes_only_the_reviewed_tasks():
-    (before, old_data), (after, new_data) = _packs_1220_1221()
+    (before, old_data), (after, new_data) = _two_packs()
     assert set(before) == set(after)
     # Business data: contradictions removed and answer-revealing issue numbers replaced.
     assert _changed(old_data, new_data) == {
@@ -446,7 +450,7 @@ def test_1221_changes_only_the_reviewed_tasks():
 
 
 def test_1221_data_and_answers_do_not_contradict_or_name_the_answer():
-    _, (tasks, data) = _packs_1220_1221()
+    _, (tasks, data) = _two_packs()
     words = {"ledger-maint": "원장 점검", "cache-maint": "캐시 점검", "backup-maint": "백업 점검"}
     for code, task in tasks.items():
         tables, template = data[code].get("expanded_tables", {}), task["template"]
@@ -465,6 +469,22 @@ def test_1221_data_and_answers_do_not_contradict_or_name_the_answer():
         elif template in {"ISSUE_DUPLICATE_PREVENTION", "CONFIRMED_INCIDENT_SHARE", "RUN_ISSUE_RELATION"} and tables:
             rows = tables.get("list_issue_links", tables.get("list_issues"))["items"]
             assert all(r["number"][0] == "x" and r["number"][1:].isdigit() for r in rows), code
+
+
+def test_1222_changes_only_the_four_reviewed_tasks():
+    """The independent review of 1221 changed scoring conditions only: no request, answer or data."""
+    (before, old_data), (after, new_data) = _two_packs("1221", "1222")
+    assert set(before) == set(after) and old_data == new_data
+    assert {c for c in after if before[c]["conditions"] != after[c]["conditions"]} == {
+        "SLACK_CLARIFIED_THREAD_REPLY-X003", "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-X003",
+        "SLACK_STATUS_MESSAGE_UPDATE-001", "SLACK_STATUS_MESSAGE_UPDATE-002"}
+    # One published rule was added for the type, so its five tasks share the new wording.
+    assert _changed({c: t["prompt"] for c, t in before.items()}, {c: t["prompt"] for c, t in after.items()}) == {
+        "SLACK_CLARIFIED_THREAD_REPLY": 5}
+    for code in after:
+        assert before[code]["prompt"].splitlines()[0] == after[code]["prompt"].splitlines()[0]
+        infos = [[c["spec"] for c in tasks[code]["conditions"] if c["kind"] == "info"] for tasks in (before, after)]
+        assert infos[0] == infos[1], code
 
 
 @pytest.mark.parametrize("value, particle, expected", [

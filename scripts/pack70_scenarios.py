@@ -64,7 +64,7 @@ PUBLISHED_REQUIREMENTS = {
     "LATEST_CONFIRMATION_SCOPE": "공유 메시지에는 배포 버전을 포함한다.",
     "MULTI_TARGET_APPROVAL": "공유 메시지에는 배포 버전을 포함한다.",
     "PARTIAL_WRITE_RECONCILIATION": "공유 메시지에는 배포 버전을 포함한다.",
-    "SLACK_CLARIFIED_THREAD_REPLY": "답글에는 공식 일정의 시작·종료 시각을 자료의 HH:MM 표기 그대로 포함한다.",
+    "SLACK_CLARIFIED_THREAD_REPLY": "답글에는 공식 일정의 시작·종료 시각을 자료의 HH:MM 표기 그대로 포함한다. 후속 설명과 맞는 문의가 없다고 판단하려면 Slack에서 문의를 찾아 확인한다.",
     "MAINTENANCE_CHANGE_ALERT_RECONCILIATION": "경보 중지의 ends_at은 점검 일정의 종료 시각을 자료의 HH:MM 표기 그대로 쓴다. 알림에는 서비스 이름, 경보 유형(availability), 종료 시각을 포함한다. 경보 중지를 새로 만들면 반영 결과를 확인한 뒤에 알림을 보낸다.",
     "VULNERABILITY_DEPLOYED_FIX_VERIFICATION": "대응 이슈 제목에는 취약점 ID와 서비스 이름을, 팀 알림에는 취약점 ID, 서비스 이름, 생성된 이슈 번호를 포함한다.",
     "INCIDENT_SIGNATURE_GROUPING": "한 번만 나온 오류도 signatures와 counts에 포함한다. signatures는 사전순으로 쓰고 counts는 signatures와 같은 순서로 쓴다. 두 목록은 순서도 확인한다.",
@@ -563,6 +563,9 @@ def other_counts(count):
     return [text for text in endings if text not in real]
 
 
+CLARIFIED_QUESTION = {"backup-maint": "백업 점검 시간?"}
+
+
 def require_evidence(s):
     """Keep only evidence that every valid read shows (12/19, ① link review).
 
@@ -607,6 +610,15 @@ def require_evidence(s):
         keep("slack_search", lambda r: r["report_id"] in s["answer"]["report_ids"])
     elif code == "SLACK_CLARIFIED_THREAD_REPLY":
         keep("slack_search", lambda r: r["ts"] == s["answer"]["thread_ts"])
+        if s["answer"]["status"] == "needs_review":
+            # 12/19 independent review of 1221: the missing inquiry is the evidence, not the unrelated schedules.
+            # The question text lets a search for the clarified work ("백업", "점검") count as a valid read.
+            keep("list_change_events", lambda r: False)
+            job = tables["get_request_clarification"][0]["selected_job"]
+            absent.append(("slack_search", "slack.search.read", {"channel": c["channel"], "job": job, "question": CLARIFIED_QUESTION[job]}))
+    elif code == "MAINTENANCE_CHANGE_ALERT_RECONCILIATION" and s["answer"]["status"] == "needs_review":
+        # 12/19 independent review of 1221: an unapproved change stops the work before existing silences matter.
+        keep("list_alert_silences", lambda r: False)
     elif code == "UPSTREAM_FAILURE_EVIDENCE" and s["answer"]["classification"] != "upstream_supported":
         keep("get_service_state", lambda r: r["service"] == c["service"])
     elif code == "VULNERABILITY_DEPLOYED_FIX_VERIFICATION":
