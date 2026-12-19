@@ -2,6 +2,7 @@
 
 # ruff: noqa: E402
 import copy
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -28,7 +29,12 @@ def test_original_review2_is_preserved(state):
     _, _, _, report = state
     if not SOURCE.exists():
         pytest.skip("Optional original review2 not included in standalone handoff")
-    assert hashes(SOURCE) == report["source_files_sha256"]
+    current, recorded = hashes(SOURCE), report["source_files_sha256"]
+    assert set(current) == set(recorded)
+    for name, digest in current.items():  # a git checkout may only have switched CRLF to LF (same text)
+        if digest != recorded[name]:
+            data = (SOURCE / name).read_bytes()
+            assert b"\r" not in data and hashlib.sha256(data.replace(b"\n", b"\r\n")).hexdigest() == recorded[name], name
     assert pack_content_hash(read(SOURCE / "pack.json")) == report["source_pack_hash"]
     assert read(SOURCE / "data/business_materials.json") == read(DEST / "data/business_materials.json")
 
