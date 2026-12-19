@@ -2,9 +2,16 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { answerChat, startChat, type ChatContext, type ChatTurn } from "../api";
+import { answerChat, startChat, startChatFromResult, type ChatContext, type ChatTurn, type ResultPrepHandoff } from "../api";
 
-export function PilotChat({ context }: { context: ChatContext }) {
+type PilotChatProps = { context: ChatContext; handoff?: never; sourceThreadId?: never } |
+  { context?: never; handoff: ResultPrepHandoff; sourceThreadId: string };
+const priorityLabel: Record<string, string> = {
+  cost_per_success: "비용", success_rate: "성공률", latency_p50: "응답 시간",
+  cost: "비용", accuracy: "성공률", latency: "응답 시간",
+};
+
+export function PilotChat({ context, handoff, sourceThreadId }: PilotChatProps) {
   const [text, setText] = useState("");
   const [turn, setTurn] = useState<ChatTurn | null>(null);
   const [busy, setBusy] = useState(false);
@@ -27,13 +34,27 @@ export function PilotChat({ context }: { context: ChatContext }) {
   return <section className="card mt-4">
     <h2>SlotBot으로 실험 준비</h2>
     {error && <p role="alert" className="err">{error}</p>}
-    {!pending && <form onSubmit={(event) => { event.preventDefault(); void act(() => startChat(context, text.trim())); }}>
+    {!pending && handoff && <div>
+      <p>실험 #{handoff.experiment_id}의 비교 맥락을 이어받아요.</p>
+      {handoff.goal && <p>이전 목표: {handoff.goal}</p>}
+      <p>현재 요청: {handoff.request}</p>
+      {handoff.priority && <p>우선 기준: {priorityLabel[handoff.priority] ?? handoff.priority}</p>}
+      {handoff.candidates.length > 0 && <p>참고 후보: {handoff.candidates.join(", ")}</p>}
+      <Button type="button" disabled={busy} onClick={() => void act(() => startChatFromResult(sourceThreadId, handoff.id))}>
+        이 기준으로 목표 확인
+      </Button>
+    </div>}
+    {!pending && context && <form onSubmit={(event) => { event.preventDefault(); void act(() => startChat(context, text.trim())); }}>
       <div className="field"><label htmlFor="pilot-chat-goal">무엇을 비교하고 싶나요?</label>
         <input id="pilot-chat-goal" value={text} maxLength={500} onChange={(event) => setText(event.target.value)} /></div>
       <Button type="submit" disabled={busy || !text.trim()}>목표 보내기</Button>
     </form>}
     <div aria-live="polite">
-      {pending?.kind === "goal" && <p>비교 목표 {pending.goal.text || text}</p>}
+      {pending?.kind === "goal" && <>
+        <p>비교 목표 {pending.goal.text || text}</p>
+        {pending.goal.priority && <p>우선 기준: {priorityLabel[pending.goal.priority] ?? pending.goal.priority}</p>}
+        {!!pending.goal.focus?.length && <p>비교 기준: {pending.goal.focus.map((axis) => priorityLabel[axis] ?? axis).join(", ")}</p>}
+      </>}
       {pending?.kind === "plan" && <>
         <p>후보 {pending.summary.candidates.map((id) => `#${id}`).join(", ")} · 문항 {pending.summary.n_tasks}개 · 반복 {pending.summary.reps}회 · 총 {pending.summary.trials}회</p>
         {pending.summary.reason && <p>{pending.summary.reason}</p>}

@@ -1,10 +1,11 @@
 import json
 import os
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
 from urllib.parse import quote, urlencode
 
 import psycopg
 import pytest
+from eng_orch_fakes import FakeBrain, MemBackend
 from fastapi.testclient import TestClient
 from langgraph.checkpoint.memory import InMemorySaver
 from psycopg.conninfo import conninfo_to_dict
@@ -12,8 +13,9 @@ from test_eng_worker import engine_db as engine_db
 from test_eng_worker import experiment as experiment
 from test_stats_analyze import bigger as bigger
 
-from slotagent.api import chat, eng_app
+from slotagent.api import chat, eng_app, intake_chat
 from slotagent.common.llm import FakeModel, Reply
+from slotagent.orchestrator import graph
 from slotagent.reports import build as build_report
 from slotagent.stats.analyze import analyze
 
@@ -38,6 +40,71 @@ class ExperimentStore:
 
     def fetchall(self):
         return [("A",), ("B",), ("C",)]
+
+
+def test_result_to_prep_preserves_context_and_reapproval(monkeypatch):
+    class Store(ExperimentStore):
+        def execute(self, sql, params):
+            if "SELECT e.agent_version_id" in sql:
+                assert params == (7, 1, 1)
+                return type("Row", (), {"fetchone": lambda _: (11, 12, 13) if self.owner == 1 else None})()
+            return super().execute(sql, params)
+
+    class Brain(FakeBrain):
+        def pick(self, goal, candidates):
+            assert goal["priority"] == "accuracy"
+            assert goal["reference_candidates"] == ["B"]
+            return super().pick(goal, candidates)
+
+    store, saver, backend = Store(), InMemorySaver(), MemBackend()
+    compiled = graph.build(backend, Brain()).compile(checkpointer=saver)
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "1")
+    monkeypatch.delenv("SLOTAGENT_CHAT_MODEL", raising=False)
+    monkeypatch.setattr(chat.db, "get_database_url", lambda: "unused")
+    monkeypatch.setattr(chat.runtime, "checkpointer", lambda _: nullcontext(saver))
+    monkeypatch.setattr(intake_chat, "_session", lambda _: nullcontext((store, compiled)))
+    monkeypatch.setattr(chat.results, "answer", lambda *a, **kw: {"experiment_id": 7})
+    client = TestClient(eng_app.create_app(connect=lambda: nullcontext(store)))
+
+    def ask(text, **scope):
+        response = client.post("/api/chat/ask", json={"text": text, **scope})
+        assert response.status_code == 200
+        return response.json()
+
+    first = ask("후보 B 비용 우선, 비용을 줄이고 싶고 성공률 유지", experiment_id=7)
+    thread = {"thread_id": first["thread_id"]}
+    ask("성공률 우선", **thread)
+    handoff = ask("그 기준으로 다음 실험을 설계해 줘", **thread)["sections"][0]["handoff"]
+    assert handoff["priority"] == "success_rate" and handoff["candidates"] == ["B"]
+    body = {**thread, "handoff_id": handoff["id"]}
+    assert not backend.exps and not backend.proposal_reqs
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "2")
+    assert client.post("/api/chat/threads/from-result", json=body).status_code == 404
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "1")
+    store.owner = 2
+    assert client.post("/api/chat/threads/from-result", json=body).status_code == 404
+    store.owner = 1
+    start = client.post("/api/chat/threads/from-result", json=body)
+    assert start.status_code == 200, start.text
+    started = start.json()
+    assert started["thread_id"] != thread["thread_id"]
+    assert client.post("/api/chat/ask", json={"text": "비용 알려줘", "thread_id": started["thread_id"]}).status_code == 404
+    assert started["pending"]["kind"] == "goal"
+    goal = started["pending"]["goal"]
+    assert goal["priority"] == "accuracy" and goal["focus"][0] == "accuracy"
+    assert goal["source_experiment_id"] == 7 and "비용을 줄이고 싶고 성공률 유지" in goal["text"]
+    assert "최신 우선 기준: 성공률" in goal["text"]
+    assert not backend.exps and not backend.proposal_reqs
+    assert client.post("/api/chat/threads/from-result", json=body).json() == started
+    approval = f"/api/chat/threads/{started['thread_id']}/answers"
+    plan = client.post(approval, json={"kind": "goal", "action": "approve"}).json()["pending"]
+    assert plan["kind"] == "plan" and not backend.exps
+    assert backend.proposal_reqs[0]["agent_version_id"] == 11
+    assert backend.proposal_reqs[0]["slot_id"] == 12 and backend.proposal_reqs[0]["pack_version_id"] == 13
+    draft = client.post(approval, json={"kind": "plan", "action": "approve", "approval_hash": plan["hash"]}).json()["pending"]
+    assert draft["kind"] == "draft" and backend.exps[draft["experiment_id"]]["starts"] == 0
+    ask("후보 C 비용 알려줘", **thread)
+    assert client.post("/api/chat/threads/from-result", json=body).status_code >= 400
 
 
 def test_slotbot_api_llm_follow_up_payload_and_thread_isolation(monkeypatch):
@@ -196,3 +263,26 @@ def test_slotbot_api_answers_from_saved_report_and_recovers_candidate(bigger, en
     fourth = ask("그럼 C 후보는?", thread_id=first["thread_id"])
     assert fourth["candidates"] == ["C"]
     assert fourth["sections"][0]["data"]["analysis_id"] == analysis_id
+    backend = MemBackend()
+
+    @contextmanager
+    def session(_):
+        with psycopg.connect(engine_db, autocommit=True) as connection, chat.runtime.checkpointer(
+            os.environ["DATABASE_URL"],
+        ) as saver:
+            brain = intake_chat._brain() if live_llm else FakeBrain()
+            yield connection, graph.build(backend, brain).compile(checkpointer=saver)
+
+    monkeypatch.setattr(intake_chat, "_session", session)
+    ask("성공률 우선", thread_id=first["thread_id"])
+    prep = ask("그 기준으로 다음 실험을 설계해 줘", thread_id=first["thread_id"])
+    handoff = prep["sections"][0]["handoff"]
+    response = client.post("/api/chat/threads/from-result", json={
+        "thread_id": first["thread_id"], "handoff_id": handoff["id"],
+    })
+    assert response.status_code == 200, response.text
+    started = response.json()
+    assert started["pending"]["kind"] == "goal"
+    goal = started["pending"]["goal"]
+    assert goal["priority"] == "accuracy" and goal["reference_candidates"] == ["C"]
+    assert goal["source_experiment_id"] == experiment_id and not backend.exps

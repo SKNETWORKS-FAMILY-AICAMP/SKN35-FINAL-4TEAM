@@ -66,7 +66,7 @@ def ask(request: Request, body: Question):
             lock_key = UUID(hex=thread_id).int >> 65
             conn.execute("SELECT pg_advisory_xact_lock(%s)", (lock_key,))
             stored = graph.get_state(runtime.config(thread_id)).values if body.thread_id else {}
-            if body.thread_id and stored.get("user_id") != user_id:
+            if body.thread_id and (stored.get("user_id") != user_id or "scope" not in stored):
                 raise CheckError("not_found", ["대화를 찾을 수 없습니다."])
 
             previous_id = (stored.get("scope") or {}).get("experiment_id")

@@ -212,3 +212,15 @@ def test_multiturn_llm_cannot_receive_context_from_another_experiment_or_thread(
     reply = router.ask(graph, "이거 좀 봐줘", user_id=1, context=BASE, thread_id="new")
     assert reply["source"] == "llm_failed" and reply["sections"] == []
     assert json.loads(model.requests[1]["messages"][-1]["content"])["conversation_context"]["candidates"] == []
+
+
+def test_prep_goal_is_not_copied_to_another_experiment_or_thread():
+    graph = router.build(readers=_readers([])).compile(checkpointer=InMemorySaver())
+    router.ask(graph, "후보 B 비용 우선, 성공률 유지", user_id=1, context=BASE, thread_id="old")
+    same = router.ask(graph, "그 기준으로 다음 실험을 설계해 줘", user_id=1, context=BASE, thread_id="old")
+    assert same["sections"][0]["handoff"]["goal"] == "후보 B 비용 우선, 성공률 유지"
+    for thread, context in (("old", {**BASE, "experiment_id": 8}), ("new", BASE)):
+        answer = router.ask(graph, "다음 실험 준비해줘", user_id=1, context=context, thread_id=thread)
+        handoff = answer["sections"][0]["handoff"]
+        assert handoff["goal"] is None and handoff["priority"] is None
+        assert handoff["candidates"] == [] and handoff["aspects"] == []

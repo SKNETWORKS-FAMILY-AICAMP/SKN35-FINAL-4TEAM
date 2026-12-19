@@ -3,6 +3,7 @@
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { askSlotBot, type SlotBotAnswer } from "../api";
+import { PilotChat } from "./pilot-chat";
 
 export function ChatPanel({ experimentId, children }: { experimentId?: number; children?: ReactNode }) {
   const id = useId();
@@ -49,20 +50,22 @@ export function ChatPanel({ experimentId, children }: { experimentId?: number; c
             return <p key="status">실험 상태 {status.status} · 처리 {processed} / {status.trials_total}회
               {status.stop_reason && ` · 중단 사유 ${status.stop_reason}`}</p>;
           }
-          if (section.kind === "prep") return <p key="prep">실험 준비에서 비교 목표와 계획을 정할 수 있어요.</p>;
+          if (section.kind === "prep") return section.handoff
+            ? <PilotChat key={section.handoff.id} handoff={section.handoff} sourceThreadId={answer.thread_id} />
+            : <p key="prep">실험 준비에서 비교 목표와 계획을 정할 수 있어요.</p>;
           if (section.kind === "guide") return <p key="guide">현재 사용법에 인용할 문서를 찾을 수 없어요.</p>;
           if (section.kind !== "result" || !section.data) return null;
-          const answer = section.data;
-          if ("message" in answer) return <p key="result">{answer.message}</p>;
+          const result = section.data;
+          if ("message" in result) return <p key="result">{result.message}</p>;
           return <div key="result">
-            <p><strong>판정</strong> {answer.verdict ?? "리포트에 종합 판정이 없어요."}</p>
+            <p><strong>판정</strong> {result.verdict ?? "리포트에 종합 판정이 없어요."}</p>
             <h3>근거 수치</h3>
-            {answer.metrics.length ? <ul>{answer.metrics.map((line, i) => <li key={i}>{line}</li>)}</ul>
+            {result.metrics.length ? <ul>{result.metrics.map((line, i) => <li key={i}>{line}</li>)}</ul>
               : <p>해당 질문의 비교 수치가 저장되어 있지 않아요.</p>}
-            {answer.notes.map((note) => <p key={note}>{note}</p>)}
+            {result.notes.map((note) => <p key={note}>{note}</p>)}
             <h3>실행 기록</h3>
-            {answer.trials.length === 0 && <p>확인할 수 있는 채점 기록이 없어요.</p>}
-            {answer.trials.map((trial) => <details key={trial.trial_id}>
+            {result.trials.length === 0 && <p>확인할 수 있는 채점 기록이 없어요.</p>}
+            {result.trials.map((trial) => <details key={trial.trial_id}>
               <summary>{trial.cited ? "리포트 근거" : "실행 사례"} · 과제 #{trial.task_id} · 시행 #{trial.trial_id} · 후보 {trial.label} · {trial.success ? "성공" : "실패"}</summary>
               {trial.first_fail_type && <p>첫 실패 유형 {trial.first_fail_type}</p>}
               {trial.cost_krw != null && <p>기록된 시행 비용 {trial.cost_krw}원</p>}
@@ -71,7 +74,7 @@ export function ChatPanel({ experimentId, children }: { experimentId?: number; c
                 단계 {step.seq} · {step.kind} · {step.name ?? "이름 없음"} · {step.seconds}초{step.failed && <> · 오류 {step.error_code ?? "기록 있음"}</>}
               </li>)}</ol> : <p>저장된 실행 단계가 없어요.</p>}
             </details>)}
-            <p className="muted">출처 · 실험 #{answer.experiment_id} · 분석 #{answer.analysis_id} · 리포트 {answer.report_ids.map((id) => `#${id}`).join(", ")}</p>
+            <p className="muted">출처 · 실험 #{result.experiment_id} · 분석 #{result.analysis_id} · 리포트 {result.report_ids.map((id) => `#${id}`).join(", ")}</p>
           </div>;
         })}
         {answer.next_action && <Button variant="outline" asChild><a href={answer.next_action.href}>{answer.next_action.label}</a></Button>}
