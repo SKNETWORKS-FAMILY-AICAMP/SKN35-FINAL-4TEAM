@@ -1,11 +1,26 @@
 # 작업 인계 기록
 
+## 2026-12-19 · Claude(2번) · taemin (후보 모델을 gpt-6.2-sol 로, 사용자 결정, 커밋 안 함)
+- **결정(12/19)**: 후보 에이전트 모델 = `gpt-6.2-sol`. `gpt-5.4-mini` 는 간단한 확인용만. 12/02 결정을 바꿈. 판정기 모델은 ② 그대로.
+- `scripts/run_pilot_1205.py` `MODEL`·`MODEL_RUNTIME`(reasoning medium, 출력 상한 8000, temperature 1), `run_model_gates.py` temperature, `eng_agent_runner.py` 가격, 새 시드 `0012_openai_price_gpt62sol.sql`($2/$10). Neon 에는 시드 안 넣음.
+- 다른 모델을 `--model` 로 지정하면 예전 설정 그대로. 관련 시험 통과, 전체 시험 안 돌림.
+- 본실험 전에 할 것: dev A·S 120시행으로 비용과 천장(둘 다 만점 근처면 차이가 안 보임) 확인, 관문 예산 `GATE_BUDGET_KRW`(10,000원, mini 기준) 고치기, 사전 등록의 모델·설정·예산 칸 고치기. P·S′ 파일은 그대로 두고 Sol 에는 안 씀(추천).
+
+## 2026-12-19 · Claude(2번) · taemin (P-18 멀티 실제 모델 첫 실행, 버그 1건 고침, 커밋 안 함)
+- `engine/loop.py`: 도구 호출 강제(`require_tool_call`)를 마지막 역할에만. 앞 역할에도 걸려 글로 끝내지 못하고 30단계를 다 쓰던 문제(실제 모델에서만 드러남). 역할 없는 에이전트는 그대로. 시험 `test_eng_roles` 1건 추가.
+- 고친 뒤 pack 8 dev 조회 5문항 멀티 5/5·단일 5/5, 쓰기 4문항은 멀티·단일 모두 1건만 규칙 통과(판정기 몫 남음). 문항당 1회라 비교 근거 아님. 앞 역할이 근거를 빠뜨리고 넘기면 다음 역할이 쓰지 못함(지시문 문제, 엔진은 글만 넘김).
+- 루프 관련 시험 파일 통과(`test_server_to_grading` 뺌), 전체 시험 안 돌림. 기록 `D:\final_test\engine_roles_live_1219\README.md`.
+- 이어서 쓰기 4문항 x 2회(추가 2,830원): `gpt-6.2-sol` 단일 8/8·멀티 7/8, mini 단일 4/8·멀티 3/8. 마무리 역할에 조회 도구도 주면 6/8·2/8 로 낫지 않음(30단계 소진). 조회 원문 넘기기(P-18 확장)는 안 하기로 추천. Sol 은 추론 끄기 불가·temperature 1, 우리 어댑터로 호출됨(가격 DB 등록은 안 함).
+- `runner_queue.give_back` 뺌(④ 동의 12/19, 부르는 곳 없음). 러너의 서버 시작 실패는 환경 오류 결과 제출 → `retry_env_error` 로 처리. 러너 시험 통과.
+
 ## 2026-12-19 · Claude(2번) · taemin (R5 S2 역할별 토큰, 0원, 커밋 안 함)
 - `engine/eng_gateway.py` `Gateway.open(..., roles=)`(선택, 안 주면 그대로): 역할마다 토큰, 그 역할 도구만 보임, 확인 도구는 쓰기·final 역할, 제출은 final 역할만. 역할 밖 호출은 실행 안 하고 시행은 계속. 승인·쓰기·시간은 시행 하나.
 - 결과에 `roles` 진단: 역할별 호출 수, 미확인(공용 토큰) 수, 제출한 역할, `tool_calls_verified`·`submission_verified`, 위반 목록(trace 에는 안 넣음), 역할별 모델 토큰·비용(중계를 켰을 때). 본 판정에는 안 씀.
 - CLI `scripts/eng_agent_connect.py --roles <역할.json>`(agent_spec.roles 모양, name·tools·final 만 봄) → `SLOTAGENT_MCP_TOKEN_<역할>`·`SLOTAGENT_MODEL_KEY_<역할>`.
 - 한계: 토큰은 "그 역할에 준 토큰을 썼다"까지만 증명. CLI 프로세스가 모든 토큰을 환경 변수로 받으므로 에이전트가 섞어 쓰면 모름. 역할 사이 연결은 안 보임(`edges: unobserved`).
-- 안 함: `routing.kind = external` 등록 계약, 리포트 표시(④), 실제 외부 CLI 로 확인(모델 비용).
+- 안 함: 등록 계약, 리포트 표시(④). 등록은 `routing.kind = external` 대신 외부 에이전트 설계의 `external_agent` 에 역할 칸을 더하자는 초안 `D:\final_test\r5_gateway_roles_1218\contract_draft_1219.md`(확정 아님).
+- 실제 CLI 확인(Docker Agent 멀티, 가짜 모델, 0원, 1문항 4설정 `D:\final_test\r5_gateway_roles_1218\real_cli_1219\`): 역할마다 다른 MCP 토큰·모델 키로 연결되고 역할별 도구 목록·호출·비용이 갈림. 조사관에게 조정자 토큰을 잘못 주면 조회 도구가 안 보이고, 조정자에게 조사관 토큰을 주면 제출을 못 함. 이어서 실제 모델(gpt-5.4-mini, dev 조회 3문항, 42.74원): 조사관 호출 10번·제출 3번 모두 역할 토큰으로 확인, 위반 0, 조건은 전부 통과.
+- **찾은 문제(안 고침, ② 확인 필요)**: 모델 중계를 켜면 역할끼리 넘기는 도구(`transfer_task`)도 `outside_tool_used` 실패가 됨(위 실제 모델 3시행도 모두 실패). 중계를 끄면 안 보여서 통과. 물을 글 `D:\final_test\to_role2\handoff_tool_question_1219.md`(미전달).
 - Codex 보고 `D:\final_test\codex\r5_s2_1219\REPORT.md` 4건 고침: 결과 전체에서 토큰 가림(`unsubmitted`·`outside_tools` 에 남던 것, 공용 토큰은 전부터 있던 문제), 역할 위반이 `forbidden`·`order` 를 보류로 바꾸던 것, 거절된 제출이 `submission_not_delivered` 를 덮던 것, `verified` 이름·`unverified` 역할 이름 겹침.
 - 시험 `test_eng_gateway_roles.py` 22건(일부러 낸 고장 4가지 모두 잡음), 관문·중계·고객 팩·쓰기 시험 통과. 전체 시험 안 돌림. Codex 요청 `D:\final_test\codex\r5_s2_1219\REQUEST.md`.
 

@@ -180,3 +180,16 @@ def test_hidden_submit_mixed_with_other_calls_runs_nothing():
                           prereg=load("experiment.json")["prereg"]).trace
         assert trace["outcome_reason"] == "agent_invalid_tool_call" and trace["write_intents"] == []
         assert [s["kind"] for s in trace["spans"]] == ["llm"]
+
+
+def test_forced_tool_calls_apply_only_to_the_last_role():
+    """12/19 실제 모델: 앞 역할에도 호출을 강제하면 글로 끝내지 못해 단계를 다 씀."""
+    snap = snapshot(with_roles())
+    snap["runtime"] |= {"answer_tool": True, "require_tool_call": True}
+    fake = FakeModel([Reply(tool_calls=(ToolCall("c1", "list_issues", '{"owner":"acme","repo":"ops-service"}'),)),
+                      Reply(text="열린 이슈 145"),
+                      Reply(tool_calls=(ToolCall("t", "submit_answer", '{"answer":{"ids":[145]}}'),))])
+    trace = run_agent(snap, "질문", 1, Dependencies(fake, lambda *a: '[{"number":145}]'),
+                      prereg=load("experiment.json")["prereg"]).trace
+    assert trace["run_outcome"] == "completed"
+    assert [r.get("require_tool", False) for r in fake.requests] == [False, False, True]

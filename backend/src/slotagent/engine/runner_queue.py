@@ -7,7 +7,7 @@
         ... 같은 트랜잭션에서 배정 기록 저장 ...
 임대 연장은 queue.renew, 제출 저장은 queue.guard → advance.retry_env_error(환경 오류일 때) →
 advance.on_trial_finished → queue.finish 를 한 트랜잭션에서 부릅니다.
-풀기 전에 환경 오류(MCP 서버 시작·접속 실패)로 못 풀면 give_back 으로 바로 돌려줍니다(외부 트랜잭션 없이).
+풀기 전 환경 오류(MCP 서버 시작·접속 실패)도 환경 오류 결과로 제출받아 같은 길로 처리합니다.
 """
 
 from typing import NamedTuple
@@ -33,22 +33,6 @@ def reclaim_expired(conn) -> int:
     reclaimed = queue.reclaim(conn, kinds=(KIND,), max_attempts=advance.TRIAL_JOB_MAX_ATTEMPTS)
     advance.close_exhausted(conn)
     return reclaimed
-
-
-# 러너가 돌려줄 때 적을 수 있는 원인. 사람 검토 없이 닫을 수 있게 advance.JOB_FAILURE_REASONS 에 있는 것만 받습니다.
-GIVE_BACK_REASONS = frozenset({"env_mcp_server_down"})
-
-
-def give_back(conn, job: dict, reason: str = "env_mcp_server_down") -> None:
-    """받은 풀이를 임대 만료(600초)를 기다리지 않고 돌려줍니다. 시도는 하나 쓴 것으로 셉니다.
-    아직 3번이 안 됐으면 다시 줄 수 있게 두고, 3번째면 close_exhausted 가 error 로 닫습니다(만료 회수와 같은 규칙).
-    임대를 잃었으면 queue.LeaseLost 를 올립니다(④ API 는 이미 회수된 것으로 응답)."""
-    if reason not in GIVE_BACK_REASONS:
-        raise ValueError(f"돌려줄 수 있는 원인이 아닙니다: {reason}")
-    retry = job["attempts"] < advance.TRIAL_JOB_MAX_ATTEMPTS
-    queue.fail(conn, job, retry=retry, error=reason)
-    if not retry:
-        advance.close_exhausted(conn)
 
 
 def assign_trial(conn, agent_id: int, runner_name: str) -> Assignment | None:

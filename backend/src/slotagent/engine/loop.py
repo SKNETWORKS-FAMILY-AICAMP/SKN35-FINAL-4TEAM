@@ -163,7 +163,8 @@ def run_agent(
                     max_api_retries=runtime.get("max_api_retries", 0),
                     timeout_sec=seconds,
                     price=deps.price,
-                    **forced,
+                    # 앞 역할은 글로 끝내야 다음 역할로 넘어가므로 호출을 강제하지 않습니다 (12/19 실제 모델이 단계를 다 씀).
+                    **{k: v for k, v in forced.items() if last or k != "require_tool"},
                 )
             except ModelError as exc:
                 record.model_error(snap["model"]["name"], at, exc)
