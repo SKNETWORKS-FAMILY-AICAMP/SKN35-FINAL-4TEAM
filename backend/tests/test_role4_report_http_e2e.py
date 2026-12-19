@@ -32,5 +32,13 @@ def test_runner_http_report_shows_not_frozen_and_g0(runner, monkeypatch, tmp_pat
     assert any("자료 동일성이 검증된 성능 비교를 의미하지 않습니다" in line for line in content["premises"])
     assert any("평가 한계(G0)" in line for line in content["premises"])
     assert any("러너 기록" in line for line in content["premises"])
+    # Metric-specific result chat must cite the same saved report and retain the interpretation limits.
+    for question in ("실험 결과 요약", "성공률 차이와 신뢰구간은?", "시간 차이는?"):
+        response = client.post(f"/api/chat/experiments/{experiment}/questions", json={"text": question})
+        assert response.status_code == 200
+        answer = response.json()
+        assert answer["report_ids"] == [report["report_id"]]
+        assert all(note in answer["notes"] for note in content["premises"])
+        assert KEY not in response.text and url not in response.text
     result = client.get(f"/api/reports/{report['report_id']}/pdf")
     assert result.status_code == 200 and result.content.startswith(b"%PDF-")
