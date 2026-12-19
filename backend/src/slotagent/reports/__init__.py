@@ -37,6 +37,36 @@ def _record_source_premises(conn, grading_run_id):
     return premises
 
 
+def _evaluation_environment_premises(conn, experiment_id):
+    """Describe the locked configuration, not the mutable agent registration."""
+    rows = conn.execute(
+        """SELECT label, config_snapshot, ARRAY(
+                   SELECT DISTINCT t.record_source FROM sa_trials t
+                    WHERE t.experiment_candidate_id = ec.experiment_candidate_id
+                    ORDER BY t.record_source)
+             FROM sa_experiment_candidates ec WHERE experiment_id = %s ORDER BY label""",
+        (experiment_id,),
+    ).fetchall()
+    premises = []
+    for label, snapshot, sources in rows:
+        transports = {server.get("transport", "stdio") for server in snapshot.get("mcp_servers", [])}
+        if "http" in transports:
+            premises.append(f"{label} · HTTP MCP 포함: 고정 자료 아님 — 외부 서버 자료·상태가 시행 사이에 달라질 수 있습니다.")
+            premises.append(f"{label} · 표시된 판정은 현재 채점 규칙의 결과이며, 자료 동일성이 검증된 성능 비교를 의미하지 않습니다.")
+        if "stdio" in transports:
+            if sources == ["platform"]:
+                premises.append(f"{label} · stdio MCP: 연습용 서버 기준 (운영 환경 성능을 보증하지 않음).")
+            else:
+                premises.append(f"{label} · stdio MCP: 고객 실행 환경의 자료 고정 여부는 별도 확인이 필요합니다.")
+        if not transports or transports - {"stdio", "http"}:
+            premises.append(f"{label} · MCP 평가 환경을 구성 정보만으로 확인할 수 없습니다.")
+        if any(tool.get("access") == "write" and tool.get("write_mode", "fake") == "fake"
+               for tool in snapshot.get("tools", [])):
+            premises.append(f"{label} · 가상 쓰기 도구 포함: 실제 서비스에 쓰기를 수행한 결과는 아닙니다.")
+    premises.append("평가 한계(G0): 사용한 문항·도구·실행 환경의 결과로 한정합니다. 모델별 temperature·seed·reasoning 지원 및 적용 여부가 달라 완전히 동일한 실행 조건을 보증하지 않습니다.")
+    return premises
+
+
 def _details(conn, grading_run_id, candidate_count, evidence):
     grades = conn.execute(
         """SELECT ec.label, template.code, g.trial_id, g.success, g.out_of_scope, g.first_fail_type,
@@ -154,6 +184,7 @@ def build(conn, analysis_id: int, kind: str) -> dict | None:
         else:
             absolute_values[base, candidate].append(f"풀이 시간 중앙값 기준 {value_a:.3f}초 · 후보 {value_b:.3f}초")
     premises = _record_source_premises(conn, grading_run_id)
+    premises.extend(_evaluation_environment_premises(conn, experiment_id))
     reporting = prereg.get("pilot_reporting", {})
     for model, reason in reporting.get("excluded_models", {}).items():
         premises.append(f"기술 관문 제외: {model} · {reason}")

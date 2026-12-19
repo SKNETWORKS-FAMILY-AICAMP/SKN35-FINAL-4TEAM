@@ -213,8 +213,9 @@ def answer(
                 lines.append(f"후보 {label} · 월 예상 비용 {cost}원")
             if (not chosen or "latency_p50" in chosen) and (latency := candidate.get("latency_p50_sec")) is not None:
                 lines.append(f"후보 {label} · 응답 시간 중앙값 {latency}초")
-        if not chosen or "cost_per_success" in chosen:
-            report_notes.extend(content.get("premises", []))
+        # Evaluation premises constrain every metric, not only cost. In particular,
+        # live HTTP data may change between trials even when a user asks about success.
+        report_notes.extend(content.get("premises", []))
         if content.get("caveats", {}).get("cause_identifiable") is False:
             report_notes.append("실행 기록에서 관측된 차이입니다. 저장된 근거로는 원인을 특정할 수 없어요.")
         for entry in content.get("evidence", []):

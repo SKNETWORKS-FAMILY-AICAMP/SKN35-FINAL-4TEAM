@@ -5,13 +5,14 @@ from datetime import UTC, datetime
 import psycopg
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from fastapi.testclient import TestClient
-from intake_demo_support import create_draft, demo_db as demo_db, prepare_database, post, drain_grading
+from intake_demo_support import create_draft, drain_grading, post, prepare_database
+from intake_demo_support import demo_db as demo_db
 from test_eng_runner_queue import runner_experiment
 from test_eng_trial_explain import set_split
 
 from slotagent.api.eng_app import create_app
 from slotagent.common import session
-from slotagent.common.llm import FakeModel, Reply, ToolCall, ProviderModel
+from slotagent.common.llm import FakeModel, ProviderModel, Reply, ToolCall
 from slotagent.common.snapshot import HARNESS_VERSION
 from slotagent.engine.loop import Dependencies
 from slotagent.intake.runner_credentials import issue, token_hash
@@ -20,7 +21,7 @@ from slotagent.runner_signing import sign_submission
 
 # Clearly synthetic, not live credentials or personal information.
 MARKERS = ("AUDIT_FAKE_PERSON_74", "AUDIT_FAKE_MESSAGE_74", "AUDIT_FAKE_BEARER_74")
-BODY = json.dumps(dict(zip(("displayName", "message", "echoed_token"), MARKERS)))
+BODY = json.dumps(dict(zip(("displayName", "message", "echoed_token"), MARKERS, strict=True)))
 
 
 def checked_surface(label, value, expected):
@@ -142,9 +143,12 @@ def test_explain_view_synthetic_markers():
     """Unit check independent of PostgreSQL and external systems."""
     from slotagent.api.eng_trial_explain import respond
     raw = {"trial_id": 1, "grading_run_id": 1, "grader_version": "audit",
-           "grade": None, "recheck": None, "ending": {}, "task_code": "AUDIT",
+           "grade": None, "recheck": None, "task_code": "AUDIT",
+           "ending": {"run_outcome": "completed", "model_calls": 1, "in_tokens": 0,
+                      "out_tokens": 0, "cost_krw": 0},
            "final_answer": BODY, "conditions": [], "policy": [], "judge": {},
-           "tools": [{"name": "synthetic_read", "args": {}, "result": BODY}]}
+           "tools": [{"seq": 1, "name": "synthetic_read", "builtin": False, "error": None,
+                       "args": {}, "result": BODY}]}
     checked_surface("unit_internal_dev_explain", respond(raw, "AUDIT", held=False, full=True), 3)
     checked_surface("unit_logged_in_dev_explain", respond(raw, "AUDIT", held=False, full=False), 0)
     checked_surface("unit_held_explain", respond(raw, "AUDIT", held=True, full=True), 0)

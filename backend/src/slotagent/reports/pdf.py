@@ -42,6 +42,12 @@ def render_report_pdf(report: dict) -> bytes:
         notes.append("원인 특정 불가")
     add(" · ".join(notes))
 
+    # Keep the interpretation limits together with the summary, before comparative evidence.
+    if content.get("premises"):
+        add("평가 전제 및 해석 한계", heading)
+        for note in content["premises"]:
+            add(note)
+
     comparisons = [entry for entry in content["evidence"] if "comparison_id" in entry]
     if comparisons:
         add("핵심 비교", heading)
@@ -72,11 +78,10 @@ def render_report_pdf(report: dict) -> bytes:
             for row in detail["tool_time_top"]:
                 add(f"{row['tool']} · 후보 {row['label']} · {row['calls']}회 · 중앙값 {row['median_sec']:.3f}초")
 
-    for key, label in (("premises", "비교 전제"), ("risks", "위험 요인")):
-        if content.get(key):
-            add(label, heading)
-            for note in content[key]:
-                add(note)
+    if content.get("risks"):
+        add("위험 요인", heading)
+        for note in content["risks"]:
+            add(note)
 
     def footer(canvas, _):
         canvas.setFont(_FONT, 9)

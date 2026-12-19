@@ -87,7 +87,10 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
         <h2>상단 요약</h2>
         <p>{VERDICT[content.verdict]} · {content.caveats.grader_validated ? "채점 검증 완료" : "채점 검증 전"}</p>
         <p>{content.headline}</p>
-        {content.premises?.map((premise) => <p key={premise}>{premise}</p>)}
+        {content.premises?.length ? <section className="mt-4" aria-labelledby="report-premises-title">
+          <h2 id="report-premises-title">평가 전제 및 해석 한계</h2>
+          <ul>{content.premises.map((premise) => <li key={premise}>{premise}</li>)}</ul>
+        </section> : null}
         <ul>{content.evidence.filter((entry) => typeof entry.trial_id !== "number")
           .map((entry, index) => {
             const label = typeof entry.comparison_id === "number" ? comparisonLabels.get(entry.comparison_id) : undefined;
