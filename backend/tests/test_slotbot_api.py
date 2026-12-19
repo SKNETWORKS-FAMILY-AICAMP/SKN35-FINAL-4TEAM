@@ -1,8 +1,10 @@
 import json
+import os
 from contextlib import nullcontext
 from urllib.parse import quote, urlencode
 
 import psycopg
+import pytest
 from fastapi.testclient import TestClient
 from langgraph.checkpoint.memory import InMemorySaver
 from psycopg.conninfo import conninfo_to_dict
@@ -115,7 +117,13 @@ def test_slotbot_api_compound_follow_up_and_scope(monkeypatch):
     assert client.post("/api/chat/ask", json={**thread, "text": "실험 결과"}).status_code == 404
 
 
-def test_slotbot_api_answers_from_saved_report_and_recovers_candidate(bigger, engine_db, monkeypatch):
+@pytest.mark.parametrize("live_llm", [
+    False,
+    pytest.param(True, marks=pytest.mark.skipif(
+        not os.environ.get("SLOTAGENT_LIVE_CHAT_MODEL"), reason="explicit live LLM model required",
+    ), id="live-llm"),
+])
+def test_slotbot_api_answers_from_saved_report_and_recovers_candidate(bigger, engine_db, monkeypatch, live_llm):
     conn, build = bigger
 
     def outcome(label, template, task, rep):
@@ -167,3 +175,24 @@ def test_slotbot_api_answers_from_saved_report_and_recovers_candidate(bigger, en
     assert second["candidates"] == ["B"]
     assert second["sections"][0]["data"] == first["sections"][0]["data"]
     assert ask("아까 그 후보는?", experiment_id=experiment_id)["route"] == "clarify"
+
+    # Reuse the persisted thread and real report, then exercise the LLM-only branch.
+    # Live mode is opt-in; the default uses a fake model but still reads real PostgreSQL facts.
+    if live_llm:
+        monkeypatch.setenv("SLOTAGENT_CHAT_MODEL", os.environ["SLOTAGENT_LIVE_CHAT_MODEL"])
+    else:
+        model = FakeModel([Reply(text='{"intents":["result"],"aspects":["verdict"]}')])
+        monkeypatch.setenv("SLOTAGENT_CHAT_MODEL", "fake")
+        monkeypatch.setattr(chat, "ProviderModel", lambda: model)
+    third = ask("그럼 합격한 거야?", thread_id=first["thread_id"])
+    assert third["source"] == "llm", third["source"]
+    assert third["route"] == "result" and third["candidates"] == ["B"]
+    assert third["sections"][0]["data"]["analysis_id"] == analysis_id
+    assert report_id in third["sections"][0]["data"]["report_ids"]
+    if not live_llm:
+        request = json.loads(model.requests[0]["messages"][-1]["content"])
+        assert request["conversation_context"]["candidates"] == ["B"]
+        assert request["conversation_context"]["aspects"] == ["cost_per_success"]
+    fourth = ask("그럼 C 후보는?", thread_id=first["thread_id"])
+    assert fourth["candidates"] == ["C"]
+    assert fourth["sections"][0]["data"]["analysis_id"] == analysis_id
