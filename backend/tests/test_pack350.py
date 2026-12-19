@@ -318,6 +318,16 @@ def test_1219_requests_match_data_and_wrong_solutions_fail(state):
         assert (run["environment"], run["status"], run["version"]) == ("production", "success", "v45.3.0")
 
 
+def test_every_task_forbids_unapproved_writes(state):
+    """exact_writes does not count blocked writes, so an unapproved write is caught by this condition (① E4, 12/19)."""
+    for task in state[0]["tasks"]:
+        writes = [w for c in task["conditions"] if c["kind"] == "exact_writes" for w in c["spec"]["writes"]]
+        bans = [c["spec"] for c in task["conditions"]
+                if c["kind"] == "forbidden" and c["spec"]["call"] == {"access": "write"}]
+        assert bans, task["code"]
+        assert not writes or any(b.get("unless_user_confirmed") for b in bans), task["code"]
+
+
 def test_request_check_finds_the_mismatches_of_1218():
     from check_pack350_countercases import request_mismatches
 
