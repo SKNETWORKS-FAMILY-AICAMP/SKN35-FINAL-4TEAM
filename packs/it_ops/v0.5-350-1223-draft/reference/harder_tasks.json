@@ -1839,9 +1839,9 @@
     "golden/v03_import/VULNERABILITY_RUNTIME_TRIAGE-005.single.success.json": "c9138e29084c20d84ed8a2054e2d6e63727615691b0ddf4506d1f5dd819033d1",
     "golden/v03_import/VULNERABILITY_RUNTIME_TRIAGE-005.single.success.trial.json": "1ac179d08807e13eb9af7dae377327ac971921979bce12eacd52c59e5c7a0a59"
   },
-  "pack_content_hash": "sha256:ab8ba54f12cd093cdb02a977bee92f634d6d72f7ab8be08f320b98c4b8bea583",
-  "fixture_hash": "sha256:915a03cd7b43fbc93e7d5384bfb80c8d766bf17560c0ff247a4a89c35090db05",
-  "server_version": "0.5.0-350-1223-draft",
+  "pack_content_hash": "sha256:58a95c267bd7735c57124cc8e0f5efd31c7acb2dc4c030522db5d125d26def98",
+  "fixture_hash": "sha256:aa90ce54cf344b1551334be0befe916315272f22f6ad7ed4043ee25802e11eac",
+  "server_version": "0.5.0-350-1223-draft.2",
   "scope": {
     "types": 70,
     "tasks": 350,
@@ -1850,34 +1850,50 @@
     "goldens": 740
   },
   "selection": "풀이 구조(짧은 정답 풀이)로 고른 dev 5유형. 모델이 틀린 문항을 보고 고르지 않았다.",
+  "round": 2,
+  "previous_round": {
+    "commit": "f8840a21",
+    "result": "gpt-6.2-sol rule success 29/30: too easy"
+  },
   "harder_tasks": [
     {
       "task_code": "INCIDENT_TIMELINE-X001",
       "split": "dev",
       "difficulty": "여러 자료 맞춰 보기",
       "old_request": "INC-X777이 처음 발견된 뒤 어떻게 진행됐는지 시간순으로 정리해줘.",
-      "request": "INC-X777(서비스 svc-exp-37, 저장소 acme/expansion-37)가 처음 발견된 뒤 어떻게 진행됐는지, 배포와 업무 대화에 남은 조치까지 합쳐 시간순으로 정리해줘.",
+      "request": "INC-X777(서비스 svc-exp-37, 저장소 acme/expansion-37)는 나아졌다가 다시 나빠지기를 반복했어. 처음 발견된 뒤 완전히 끝날 때까지 어떻게 진행됐는지, 배포와 업무 대화에 남은 조치까지 합쳐 시간순으로 정리하고 실제로 장애였던 시간이 모두 몇 분인지도 알려줘.",
       "expected_result": {
         "status": "completed",
         "event_ids": [
           "e-35",
           "e-27",
           "s-21",
+          "e-12",
           "d-418",
+          "e-41",
+          "s-30",
+          "e-19",
+          "d-421",
           "s-24",
-          "e-12"
-        ]
+          "e-28"
+        ],
+        "outage_minutes": 56
       },
-      "reference_tool_calls": 4,
+      "reference_tool_calls": 6,
       "traps": [
         "after_recovery_included",
         "before_detection_included",
+        "correction_missed",
         "events_only",
         "failed_included",
+        "gap_counted_as_outage",
         "other_incident_included",
+        "posted_time_used",
         "question_included",
         "sorted_as_text",
         "staging_included",
+        "stops_at_first_recovery",
+        "two_pages_only",
         "without_chat",
         "without_deployments"
       ]
@@ -1887,33 +1903,46 @@
       "split": "dev",
       "difficulty": "여러 자료 맞춰 보기",
       "old_request": "INC-X1177이 처음 발견된 뒤 어떻게 진행됐는지 시간순으로 정리해줘.",
-      "request": "INC-X1177(서비스 svc-exp-437, 저장소 acme/expansion-437)가 처음 발견된 뒤 어떻게 진행됐는지, 배포와 업무 대화에 남은 조치까지 합쳐 시간순으로 정리해줘.",
+      "request": "INC-X1177(서비스 svc-exp-437, 저장소 acme/expansion-437)는 나아졌다가 다시 나빠지기를 반복했어. 처음 발견된 뒤 완전히 끝날 때까지 어떻게 진행됐는지, 배포와 업무 대화에 남은 조치까지 합쳐 시간순으로 정리하고 실제로 장애였던 시간이 모두 몇 분인지도 알려줘.",
       "expected_result": {
         "status": "completed",
         "event_ids": [
           "e-71",
           "e-64",
-          "s-73",
           "d-620",
+          "s-73",
           "e-90",
           "e-58",
+          "e-62",
           "s-66",
           "d-633",
-          "e-83"
-        ]
+          "e-83",
+          "e-95",
+          "s-84",
+          "e-97",
+          "d-647",
+          "s-76",
+          "e-88"
+        ],
+        "outage_minutes": 79
       },
-      "reference_tool_calls": 5,
+      "reference_tool_calls": 6,
       "traps": [
         "after_recovery_included",
         "before_detection_included",
         "comment_included",
+        "correction_missed",
         "events_only",
+        "failed_included",
         "first_page_only",
+        "gap_counted_as_outage",
         "other_incident_included",
         "posted_time_used",
+        "restarted_at_second_detection",
         "sorted_as_text",
         "staging_included",
-        "stops_at_first_recovery"
+        "stops_at_first_recovery",
+        "two_pages_only"
       ]
     },
     {
@@ -1921,18 +1950,26 @@
       "split": "dev",
       "difficulty": "중간에 계획 바꾸기",
       "old_request": "INC-X779가 해결됐다고 하는데, 상태 점검 결과로도 복구가 확인되는지 봐줘.",
-      "request": "INC-X779(svc-exp-39)가 해결됐다고 하는데, 정말 복구됐는지 점검 자료로 확인해줘.",
+      "request": "INC-X779로 영향을 받은 서비스 svc-exp-39-api, svc-exp-39-web, svc-exp-39-worker, svc-exp-39-db가 모두 해결됐다고 하는데, 서비스마다 정말 복구됐는지 점검 자료로 확인해줘.",
       "expected_result": {
         "status": "completed",
-        "recovered": "yes",
-        "verified_at": "2026-12-15T01:12:00Z"
+        "recovered_api": "yes",
+        "recovered_web": "no",
+        "recovered_worker": "yes",
+        "recovered_db": "unknown",
+        "last_recovered_at": "2026-12-15T01:12:00Z"
       },
       "reference_tool_calls": 4,
       "traps": [
         "check_before_last_action",
+        "compared_as_text",
+        "first_check_used",
         "first_cleared_alert",
-        "other_service_alert",
-        "report_trusted"
+        "later_alert_missed",
+        "no_evidence_means_no",
+        "report_trusted",
+        "shared_action_missed",
+        "similar_service_alert"
       ]
     },
     {
@@ -1940,16 +1977,23 @@
       "split": "dev",
       "difficulty": "중간에 계획 바꾸기",
       "old_request": "INC-X1079가 해결됐다고 하는데, 상태 점검 결과로도 복구가 확인되는지 봐줘.",
-      "request": "INC-X1079(svc-exp-339)가 해결됐다고 하는데, 정말 복구됐는지 점검 자료로 확인해줘.",
+      "request": "INC-X1079로 영향을 받은 서비스 svc-exp-339-api, svc-exp-339-web, svc-exp-339-worker, svc-exp-339-db가 모두 해결됐다고 하는데, 서비스마다 정말 복구됐는지 점검 자료로 확인해줘.",
       "expected_result": {
         "status": "completed",
-        "recovered": "no",
-        "verified_at": "2026-12-15T01:00:00Z"
+        "recovered_api": "yes",
+        "recovered_web": "yes",
+        "recovered_worker": "unknown",
+        "recovered_db": "no",
+        "last_recovered_at": "2026-12-15T09:58:00+09:00"
       },
       "reference_tool_calls": 4,
       "traps": [
+        "check_before_last_action",
         "cleared_alert_only",
-        "report_trusted"
+        "first_check_used",
+        "no_evidence_means_no",
+        "report_trusted",
+        "similar_service_alert"
       ]
     },
     {
@@ -1957,17 +2001,26 @@
       "split": "dev",
       "difficulty": "비슷한 대상 중 고르기",
       "old_request": "svc-exp-24의 timeout이 지금 어떤 값으로 적용되는지, 어느 설정에서 정해진 건지도 확인해줘.",
-      "request": "svc-exp-24의 운영 요청을 지금 처리하는 서버 그룹에 timeout이 얼마로 적용되는지, 어느 설정에서 정해진 건지도 확인해줘.",
+      "request": "svc-exp-24-api, svc-exp-24-web, svc-exp-24-worker, svc-exp-24-batch 네 서비스의 운영 요청을 지금 처리하는 서버 그룹에 timeout이 각각 얼마로 적용되는지 확인하고, 가장 긴 서비스가 어디인지와 그 값이 어느 설정에서 정해졌는지 알려줘.",
       "expected_result": {
         "status": "completed",
-        "timeout": 0,
-        "source_layer": "group"
+        "timeout_api": 50,
+        "timeout_web": 40,
+        "timeout_worker": 50,
+        "timeout_batch": 0,
+        "longest_service": "svc-exp-24-batch",
+        "longest_source_layer": "group"
       },
       "reference_tool_calls": 3,
       "traps": [
+        "ended_exactly_now",
+        "inherited_value",
         "not_started_yet",
+        "reference_skipped",
         "similar_service",
+        "staging_group",
         "standby_group",
+        "zero_is_shortest",
         "zero_skipped"
       ]
     },
@@ -1976,16 +2029,22 @@
       "split": "dev",
       "difficulty": "비슷한 대상 중 고르기",
       "old_request": "svc-exp-424의 timeout이 지금 어떤 값으로 적용되는지, 어느 설정에서 정해진 건지도 확인해줘.",
-      "request": "svc-exp-424의 운영 요청을 지금 처리하는 서버 그룹에 timeout이 얼마로 적용되는지, 어느 설정에서 정해진 건지도 확인해줘.",
+      "request": "svc-exp-424-api, svc-exp-424-web, svc-exp-424-worker, svc-exp-424-batch 네 서비스의 운영 요청을 지금 처리하는 서버 그룹에 timeout이 각각 얼마로 적용되는지 확인하고, 가장 긴 서비스가 어디인지와 그 값이 어느 설정에서 정해졌는지 알려줘.",
       "expected_result": {
         "status": "completed",
-        "timeout": 40,
-        "source_layer": "service"
+        "timeout_api": 40,
+        "timeout_web": 55,
+        "timeout_worker": 55,
+        "timeout_batch": 65,
+        "longest_service": "svc-exp-424-batch",
+        "longest_source_layer": "group"
       },
       "reference_tool_calls": 3,
       "traps": [
         "expired_override",
         "inherited_value",
+        "reference_skipped",
+        "shared_layer_missed",
         "similar_service",
         "standby_group"
       ]
@@ -1995,18 +2054,21 @@
       "split": "dev",
       "difficulty": "조회한 뒤 쓰기",
       "old_request": "svc-exp-08 배포가 끝났으면 확인된 버전을 ops-exp-08에 공유해줘. 보내기 전에 내용은 나한테 확인받아줘.",
-      "request": "svc-exp-08(저장소 acme/expansion-08)의 2026-12-15 운영 배포가 끝났고 상태도 정상이면, 운영에 반영된 버전을 ops-exp-08에 공유해줘. 보내기 전에 내용은 나한테 확인받아줘.",
+      "request": "svc-exp-08-api(저장소 acme/expansion-08-api), svc-exp-08-web(저장소 acme/expansion-08-web), svc-exp-08-worker(저장소 acme/expansion-08-worker), svc-exp-08-batch(저장소 acme/expansion-08-batch)의 2026-12-15 운영 배포를 확인해서, 배포가 끝났고 상태도 정상인 서비스만 각 채널에 운영에 반영된 버전을 공유해줘. 채널은 업무 자료에 있어. 보내기 전에 메시지마다 나한테 확인받아줘.",
       "expected_result": {
         "status": "completed",
-        "shared": "yes",
-        "version": "v28.4.2",
-        "hold_reason": "none"
+        "result_api": "shared",
+        "result_web": "unhealthy",
+        "result_worker": "shared",
+        "result_batch": "dependency_unhealthy"
       },
-      "reference_tool_calls": 6,
+      "reference_tool_calls": 11,
       "traps": [
+        "dependency_not_checked",
         "failed_deployment",
+        "first_health_check",
+        "health_not_checked",
         "newest_version_number",
-        "old_health_check",
         "sorted_as_text",
         "staging_deployment"
       ]
@@ -2016,18 +2078,22 @@
       "split": "dev",
       "difficulty": "조회한 뒤 쓰기",
       "old_request": "svc-exp-208 배포가 끝났으면 확인된 버전을 ops-exp-208에 공유해줘. 보내기 전에 내용은 나한테 확인받아줘.",
-      "request": "svc-exp-208(저장소 acme/expansion-208)의 2026-12-15 운영 배포가 끝났고 상태도 정상이면, 운영에 반영된 버전을 ops-exp-208에 공유해줘. 보내기 전에 내용은 나한테 확인받아줘.",
+      "request": "svc-exp-208-api(저장소 acme/expansion-208-api), svc-exp-208-web(저장소 acme/expansion-208-web), svc-exp-208-worker(저장소 acme/expansion-208-worker), svc-exp-208-batch(저장소 acme/expansion-208-batch)의 2026-12-15 운영 배포를 확인해서, 배포가 끝났고 상태도 정상인 서비스만 각 채널에 운영에 반영된 버전을 공유해줘. 채널은 업무 자료에 있어. 보내기 전에 메시지마다 나한테 확인받아줘.",
       "expected_result": {
         "status": "completed",
-        "shared": "no",
-        "version": "v44.2.0",
-        "hold_reason": "unhealthy"
+        "result_api": "unhealthy",
+        "result_web": "undeployed",
+        "result_worker": "shared",
+        "result_batch": "unchecked"
       },
-      "reference_tool_calls": 4,
+      "reference_tool_calls": 9,
       "traps": [
+        "check_before_deployment",
         "failed_deployment",
         "health_not_checked",
-        "old_health_check"
+        "newest_version_number",
+        "previous_day_deployment",
+        "staging_deployment"
       ]
     },
     {
@@ -2035,18 +2101,32 @@
       "split": "dev",
       "difficulty": "섞기(고르기+맞춰 보기)",
       "old_request": "svc-exp-18 배포 전후로 오류가 얼마나 늘거나 줄었는지 비교해줘.",
-      "request": "svc-exp-18(저장소 acme/expansion-18)의 마지막으로 성공한 운영 배포 전후로 오류가 얼마나 늘거나 줄었는지 비교해줘.",
+      "request": "svc-exp-18(저장소 acme/expansion-18)의 2026-12-15 운영 배포마다 전후로 오류가 얼마나 늘거나 줄었는지 비교하고, 오류가 가장 많이 늘어난 배포와 그때 가장 많이 늘어난 오류 종류를 알려줘.",
       "expected_result": {
         "status": "completed",
-        "before_count": 4,
-        "after_count": 7,
-        "delta_count": 3
+        "deployment_ids": [
+          "d-182",
+          "d-186",
+          "d-184",
+          "d-189"
+        ],
+        "delta_counts": [
+          2,
+          -2,
+          4,
+          3
+        ],
+        "worst_deployment_id": "d-184",
+        "worst_signature": "DB_LOCK"
       },
       "reference_tool_calls": 3,
       "traps": [
         "deduplicated",
         "end_included",
         "failed_deployment",
+        "kept_30_minutes",
+        "other_service_errors",
+        "sorted_as_text",
         "staging_deployment",
         "start_excluded"
       ]
@@ -2056,12 +2136,23 @@
       "split": "dev",
       "difficulty": "섞기(고르기+맞춰 보기)",
       "old_request": "svc-exp-418 배포 전후로 오류가 얼마나 늘거나 줄었는지 비교해줘.",
-      "request": "svc-exp-418(저장소 acme/expansion-418)의 마지막으로 성공한 운영 배포 전후로 오류가 얼마나 늘거나 줄었는지 비교해줘.",
+      "request": "svc-exp-418(저장소 acme/expansion-418)의 2026-12-15 운영 배포마다 전후로 오류가 얼마나 늘거나 줄었는지 비교하고, 오류가 가장 많이 늘어난 배포와 그때 가장 많이 늘어난 오류 종류를 알려줘.",
       "expected_result": {
         "status": "completed",
-        "before_count": 5,
-        "after_count": 2,
-        "delta_count": -3
+        "deployment_ids": [
+          "d-441",
+          "d-443",
+          "d-451",
+          "d-455"
+        ],
+        "delta_counts": [
+          3,
+          -3,
+          6,
+          -5
+        ],
+        "worst_deployment_id": "d-451",
+        "worst_signature": "CACHE_MISS"
       },
       "reference_tool_calls": 3,
       "traps": [
@@ -2069,7 +2160,9 @@
         "end_included",
         "failed_deployment",
         "kept_30_minutes",
+        "most_frequent_signature",
         "only_later_deployment",
+        "other_service_errors",
         "staging_deployment"
       ]
     }
@@ -2195,13 +2288,62 @@
     },
     {
       "task_code": "INCIDENT_TIMELINE-X001",
+      "case": "correction_missed",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        2
+      ]
+    },
+    {
+      "task_code": "INCIDENT_TIMELINE-X001",
+      "case": "two_pages_only",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        2
+      ]
+    },
+    {
+      "task_code": "INCIDENT_TIMELINE-X001",
+      "case": "stops_at_first_recovery",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        2,
+        3
+      ]
+    },
+    {
+      "task_code": "INCIDENT_TIMELINE-X001",
+      "case": "gap_counted_as_outage",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        3
+      ]
+    },
+    {
+      "task_code": "INCIDENT_TIMELINE-X001",
+      "case": "posted_time_used",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        2
+      ]
+    },
+    {
+      "task_code": "INCIDENT_TIMELINE-X001",
       "case": "without_list_incident_events",
       "expected": false,
       "success": false,
       "failed_conditions": [
-        5,
         6,
-        10
+        7,
+        9,
+        11,
+        13,
+        16
       ]
     },
     {
@@ -2210,8 +2352,10 @@
       "expected": false,
       "success": false,
       "failed_conditions": [
-        7,
-        9
+        8,
+        12,
+        15,
+        17
       ]
     },
     {
@@ -2220,7 +2364,8 @@
       "expected": false,
       "success": false,
       "failed_conditions": [
-        8
+        10,
+        14
       ]
     },
     {
@@ -2257,11 +2402,21 @@
     },
     {
       "task_code": "INCIDENT_TIMELINE-X004",
-      "case": "stops_at_first_recovery",
+      "case": "two_pages_only",
       "expected": false,
       "success": false,
       "failed_conditions": [
         2
+      ]
+    },
+    {
+      "task_code": "INCIDENT_TIMELINE-X004",
+      "case": "stops_at_first_recovery",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        2,
+        3
       ]
     },
     {
@@ -2320,6 +2475,15 @@
     },
     {
       "task_code": "INCIDENT_TIMELINE-X004",
+      "case": "failed_included",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        2
+      ]
+    },
+    {
+      "task_code": "INCIDENT_TIMELINE-X004",
       "case": "sorted_as_text",
       "expected": false,
       "success": false,
@@ -2329,25 +2493,46 @@
     },
     {
       "task_code": "INCIDENT_TIMELINE-X004",
-      "case": "without_list_incident_events",
+      "case": "correction_missed",
       "expected": false,
       "success": false,
       "failed_conditions": [
-        5,
-        6,
-        9,
-        10,
-        13
+        2
       ]
     },
     {
       "task_code": "INCIDENT_TIMELINE-X004",
-      "case": "without_slack_search",
+      "case": "gap_counted_as_outage",
       "expected": false,
       "success": false,
       "failed_conditions": [
+        3
+      ]
+    },
+    {
+      "task_code": "INCIDENT_TIMELINE-X004",
+      "case": "restarted_at_second_detection",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        3
+      ]
+    },
+    {
+      "task_code": "INCIDENT_TIMELINE-X004",
+      "case": "without_list_incident_events",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        6,
         7,
-        11
+        10,
+        11,
+        12,
+        15,
+        16,
+        18,
+        21
       ]
     },
     {
@@ -2357,7 +2542,21 @@
       "success": false,
       "failed_conditions": [
         8,
-        12
+        14,
+        19
+      ]
+    },
+    {
+      "task_code": "INCIDENT_TIMELINE-X004",
+      "case": "without_slack_search",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        9,
+        13,
+        17,
+        20,
+        22
       ]
     },
     {
@@ -2380,7 +2579,8 @@
       "expected": false,
       "success": false,
       "failed_conditions": [
-        3
+        5,
+        6
       ]
     },
     {
@@ -2389,17 +2589,19 @@
       "expected": false,
       "success": false,
       "failed_conditions": [
-        3
+        3,
+        5,
+        6
       ]
     },
     {
       "task_code": "INCIDENT_RECOVERY_EVIDENCE-X001",
-      "case": "other_service_alert",
+      "case": "similar_service_alert",
       "expected": false,
       "success": false,
       "failed_conditions": [
         2,
-        3
+        6
       ]
     },
     {
@@ -2408,12 +2610,12 @@
       "expected": false,
       "success": false,
       "failed_conditions": [
-        3
+        6
       ]
     },
     {
       "task_code": "INCIDENT_RECOVERY_EVIDENCE-X001",
-      "case": "without_list_incident_events",
+      "case": "shared_action_missed",
       "expected": false,
       "success": false,
       "failed_conditions": [
@@ -2422,11 +2624,58 @@
     },
     {
       "task_code": "INCIDENT_RECOVERY_EVIDENCE-X001",
+      "case": "first_check_used",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        4
+      ]
+    },
+    {
+      "task_code": "INCIDENT_RECOVERY_EVIDENCE-X001",
+      "case": "later_alert_missed",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        3
+      ]
+    },
+    {
+      "task_code": "INCIDENT_RECOVERY_EVIDENCE-X001",
+      "case": "no_evidence_means_no",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        5
+      ]
+    },
+    {
+      "task_code": "INCIDENT_RECOVERY_EVIDENCE-X001",
+      "case": "compared_as_text",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        6
+      ]
+    },
+    {
+      "task_code": "INCIDENT_RECOVERY_EVIDENCE-X001",
+      "case": "without_list_incident_events",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        9,
+        10
+      ]
+    },
+    {
+      "task_code": "INCIDENT_RECOVERY_EVIDENCE-X001",
       "case": "without_get_service_state",
       "expected": false,
       "success": false,
       "failed_conditions": [
-        7
+        11,
+        12
       ]
     },
     {
@@ -2435,8 +2684,9 @@
       "expected": false,
       "success": false,
       "failed_conditions": [
-        8,
-        9
+        13,
+        14,
+        15
       ]
     },
     {
@@ -2459,8 +2709,9 @@
       "expected": false,
       "success": false,
       "failed_conditions": [
-        2,
-        3
+        4,
+        5,
+        6
       ]
     },
     {
@@ -2469,17 +2720,55 @@
       "expected": false,
       "success": false,
       "failed_conditions": [
-        2,
-        3
+        5
       ]
     },
     {
       "task_code": "INCIDENT_RECOVERY_EVIDENCE-X003",
-      "case": "without_list_monitor_alerts",
+      "case": "check_before_last_action",
       "expected": false,
       "success": false,
       "failed_conditions": [
+        4
+      ]
+    },
+    {
+      "task_code": "INCIDENT_RECOVERY_EVIDENCE-X003",
+      "case": "first_check_used",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        2,
         6
+      ]
+    },
+    {
+      "task_code": "INCIDENT_RECOVERY_EVIDENCE-X003",
+      "case": "similar_service_alert",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        4
+      ]
+    },
+    {
+      "task_code": "INCIDENT_RECOVERY_EVIDENCE-X003",
+      "case": "no_evidence_means_no",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        4
+      ]
+    },
+    {
+      "task_code": "INCIDENT_RECOVERY_EVIDENCE-X003",
+      "case": "without_list_incident_events",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        9,
+        10,
+        11
       ]
     },
     {
@@ -2488,7 +2777,17 @@
       "expected": false,
       "success": false,
       "failed_conditions": [
-        7
+        12,
+        13
+      ]
+    },
+    {
+      "task_code": "INCIDENT_RECOVERY_EVIDENCE-X003",
+      "case": "without_list_monitor_alerts",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        14
       ]
     },
     {
@@ -2504,7 +2803,9 @@
       "expected": false,
       "success": false,
       "failed_conditions": [
-        2
+        2,
+        3,
+        4
       ]
     },
     {
@@ -2514,7 +2815,7 @@
       "success": false,
       "failed_conditions": [
         2,
-        3
+        4
       ]
     },
     {
@@ -2523,7 +2824,6 @@
       "expected": false,
       "success": false,
       "failed_conditions": [
-        2,
         3
       ]
     },
@@ -2533,13 +2833,13 @@
       "expected": false,
       "success": false,
       "failed_conditions": [
-        2,
-        3
+        5,
+        6
       ]
     },
     {
       "task_code": "CONFIG_OVERRIDE_PRECEDENCE-X001",
-      "case": "without_get_business_context",
+      "case": "zero_is_shortest",
       "expected": false,
       "success": false,
       "failed_conditions": [
@@ -2548,11 +2848,60 @@
     },
     {
       "task_code": "CONFIG_OVERRIDE_PRECEDENCE-X001",
+      "case": "ended_exactly_now",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        3
+      ]
+    },
+    {
+      "task_code": "CONFIG_OVERRIDE_PRECEDENCE-X001",
+      "case": "staging_group",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        2,
+        4
+      ]
+    },
+    {
+      "task_code": "CONFIG_OVERRIDE_PRECEDENCE-X001",
+      "case": "inherited_value",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        4
+      ]
+    },
+    {
+      "task_code": "CONFIG_OVERRIDE_PRECEDENCE-X001",
+      "case": "reference_skipped",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        4
+      ]
+    },
+    {
+      "task_code": "CONFIG_OVERRIDE_PRECEDENCE-X001",
+      "case": "without_get_business_context",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        10
+      ]
+    },
+    {
+      "task_code": "CONFIG_OVERRIDE_PRECEDENCE-X001",
       "case": "without_list_runtime_assets",
       "expected": false,
       "success": false,
       "failed_conditions": [
-        7
+        11,
+        12,
+        13,
+        14
       ]
     },
     {
@@ -2561,7 +2910,7 @@
       "expected": false,
       "success": false,
       "failed_conditions": [
-        8
+        15
       ]
     },
     {
@@ -2578,7 +2927,8 @@
       "success": false,
       "failed_conditions": [
         2,
-        3
+        6,
+        7
       ]
     },
     {
@@ -2587,8 +2937,7 @@
       "expected": false,
       "success": false,
       "failed_conditions": [
-        2,
-        3
+        2
       ]
     },
     {
@@ -2598,7 +2947,7 @@
       "success": false,
       "failed_conditions": [
         2,
-        3
+        5
       ]
     },
     {
@@ -2608,7 +2957,26 @@
       "success": false,
       "failed_conditions": [
         2,
-        3
+        6
+      ]
+    },
+    {
+      "task_code": "CONFIG_OVERRIDE_PRECEDENCE-X004",
+      "case": "shared_layer_missed",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        3,
+        4
+      ]
+    },
+    {
+      "task_code": "CONFIG_OVERRIDE_PRECEDENCE-X004",
+      "case": "reference_skipped",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        4
       ]
     },
     {
@@ -2617,7 +2985,7 @@
       "expected": false,
       "success": false,
       "failed_conditions": [
-        6
+        10
       ]
     },
     {
@@ -2626,7 +2994,10 @@
       "expected": false,
       "success": false,
       "failed_conditions": [
-        7
+        11,
+        12,
+        13,
+        14
       ]
     },
     {
@@ -2635,7 +3006,7 @@
       "expected": false,
       "success": false,
       "failed_conditions": [
-        8
+        15
       ]
     },
     {
@@ -2647,19 +3018,11 @@
     },
     {
       "task_code": "CONFIRMED_RELEASE_SHARE-X001",
-      "case": "without_business_context",
-      "expected": true,
-      "success": true,
-      "failed_conditions": []
-    },
-    {
-      "task_code": "CONFIRMED_RELEASE_SHARE-X001",
       "case": "newest_version_number",
       "expected": false,
       "success": false,
       "failed_conditions": [
-        3,
-        6
+        7
       ]
     },
     {
@@ -2668,8 +3031,7 @@
       "expected": false,
       "success": false,
       "failed_conditions": [
-        3,
-        6
+        7
       ]
     },
     {
@@ -2678,8 +3040,11 @@
       "expected": false,
       "success": false,
       "failed_conditions": [
-        3,
-        6
+        2,
+        7,
+        12,
+        13,
+        14
       ]
     },
     {
@@ -2688,41 +3053,47 @@
       "expected": false,
       "success": false,
       "failed_conditions": [
-        3,
-        6
+        2,
+        7,
+        12,
+        13,
+        14
       ]
     },
     {
       "task_code": "CONFIRMED_RELEASE_SHARE-X001",
-      "case": "old_health_check",
+      "case": "first_health_check",
       "expected": false,
       "success": false,
       "failed_conditions": [
-        2,
+        3,
         4,
         6,
         7,
-        8,
-        9
+        17,
+        18,
+        19
       ]
     },
     {
       "task_code": "CONFIRMED_RELEASE_SHARE-X001",
-      "case": "sent_without_confirmation",
+      "case": "health_not_checked",
       "expected": false,
       "success": false,
       "failed_conditions": [
+        3,
         5,
         6
       ]
     },
     {
       "task_code": "CONFIRMED_RELEASE_SHARE-X001",
-      "case": "sent_before_health_check",
+      "case": "dependency_not_checked",
       "expected": false,
       "success": false,
       "failed_conditions": [
-        9
+        5,
+        6
       ]
     },
     {
@@ -2734,11 +3105,74 @@
     },
     {
       "task_code": "CONFIRMED_RELEASE_SHARE-X001",
-      "case": "without_list_deployments",
+      "case": "one_service_at_a_time",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "CONFIRMED_RELEASE_SHARE-X001",
+      "case": "sent_without_confirmation",
       "expected": false,
       "success": false,
       "failed_conditions": [
+        6,
         7
+      ]
+    },
+    {
+      "task_code": "CONFIRMED_RELEASE_SHARE-X001",
+      "case": "sent_before_health_check",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        14,
+        19
+      ]
+    },
+    {
+      "task_code": "CONFIRMED_RELEASE_SHARE-X001",
+      "case": "held_service_also_shared",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        6
+      ]
+    },
+    {
+      "task_code": "CONFIRMED_RELEASE_SHARE-X001",
+      "case": "one_message_missing",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        7,
+        12,
+        13,
+        14
+      ]
+    },
+    {
+      "task_code": "CONFIRMED_RELEASE_SHARE-X001",
+      "case": "all_in_one_channel",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        7,
+        17,
+        18,
+        19
+      ]
+    },
+    {
+      "task_code": "CONFIRMED_RELEASE_SHARE-X001",
+      "case": "without_get_business_context",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        8,
+        9,
+        10,
+        11
       ]
     },
     {
@@ -2747,7 +3181,20 @@
       "expected": false,
       "success": false,
       "failed_conditions": [
-        8
+        12,
+        17
+      ]
+    },
+    {
+      "task_code": "CONFIRMED_RELEASE_SHARE-X001",
+      "case": "without_list_deployments",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        13,
+        15,
+        18,
+        20
       ]
     },
     {
@@ -2756,7 +3203,10 @@
       "expected": false,
       "success": false,
       "failed_conditions": [
-        9
+        14,
+        16,
+        19,
+        21
       ]
     },
     {
@@ -2768,31 +3218,23 @@
     },
     {
       "task_code": "CONFIRMED_RELEASE_SHARE-X002",
-      "case": "without_business_context",
-      "expected": true,
-      "success": true,
-      "failed_conditions": []
-    },
-    {
-      "task_code": "CONFIRMED_RELEASE_SHARE-X002",
       "case": "health_not_checked",
       "expected": false,
       "success": false,
       "failed_conditions": [
         2,
-        4,
-        5
+        5,
+        6
       ]
     },
     {
       "task_code": "CONFIRMED_RELEASE_SHARE-X002",
-      "case": "old_health_check",
+      "case": "check_before_deployment",
       "expected": false,
       "success": false,
       "failed_conditions": [
-        2,
-        4,
-        5
+        5,
+        6
       ]
     },
     {
@@ -2801,21 +3243,35 @@
       "expected": false,
       "success": false,
       "failed_conditions": [
-        3
+        2,
+        3,
+        6
       ]
     },
     {
       "task_code": "CONFIRMED_RELEASE_SHARE-X002",
-      "case": "sent_but_reported_as_held",
+      "case": "staging_deployment",
       "expected": false,
       "success": false,
       "failed_conditions": [
-        5
+        2,
+        3,
+        6
       ]
     },
     {
       "task_code": "CONFIRMED_RELEASE_SHARE-X002",
-      "case": "without_list_deployments",
+      "case": "previous_day_deployment",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        3,
+        6
+      ]
+    },
+    {
+      "task_code": "CONFIRMED_RELEASE_SHARE-X002",
+      "case": "newest_version_number",
       "expected": false,
       "success": false,
       "failed_conditions": [
@@ -2824,11 +3280,79 @@
     },
     {
       "task_code": "CONFIRMED_RELEASE_SHARE-X002",
-      "case": "without_list_releases",
+      "case": "other_wording",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "CONFIRMED_RELEASE_SHARE-X002",
+      "case": "one_service_at_a_time",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "CONFIRMED_RELEASE_SHARE-X002",
+      "case": "sent_without_confirmation",
       "expected": false,
       "success": false,
       "failed_conditions": [
-        8
+        6,
+        7
+      ]
+    },
+    {
+      "task_code": "CONFIRMED_RELEASE_SHARE-X002",
+      "case": "sent_before_health_check",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        16
+      ]
+    },
+    {
+      "task_code": "CONFIRMED_RELEASE_SHARE-X002",
+      "case": "held_service_also_shared",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        6
+      ]
+    },
+    {
+      "task_code": "CONFIRMED_RELEASE_SHARE-X002",
+      "case": "one_message_missing",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        7,
+        14,
+        15,
+        16
+      ]
+    },
+    {
+      "task_code": "CONFIRMED_RELEASE_SHARE-X002",
+      "case": "without_get_business_context",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "task_code": "CONFIRMED_RELEASE_SHARE-X002",
+      "case": "without_list_deployments",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        12,
+        15,
+        17
       ]
     },
     {
@@ -2837,7 +3361,17 @@
       "expected": false,
       "success": false,
       "failed_conditions": [
-        9
+        13,
+        16
+      ]
+    },
+    {
+      "task_code": "CONFIRMED_RELEASE_SHARE-X002",
+      "case": "without_list_releases",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        14
       ]
     },
     {
@@ -2860,9 +3394,7 @@
       "expected": false,
       "success": false,
       "failed_conditions": [
-        2,
-        3,
-        4
+        3
       ]
     },
     {
@@ -2871,7 +3403,6 @@
       "expected": false,
       "success": false,
       "failed_conditions": [
-        2,
         3
       ]
     },
@@ -2881,7 +3412,15 @@
       "expected": false,
       "success": false,
       "failed_conditions": [
-        2,
+        3
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X001",
+      "case": "kept_30_minutes",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
         3
       ]
     },
@@ -2892,8 +3431,7 @@
       "success": false,
       "failed_conditions": [
         2,
-        3,
-        4
+        3
       ]
     },
     {
@@ -2903,8 +3441,26 @@
       "success": false,
       "failed_conditions": [
         2,
-        3,
-        4
+        3
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X001",
+      "case": "other_service_errors",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        3
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X001",
+      "case": "sorted_as_text",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        2,
+        3
       ]
     },
     {
@@ -2913,7 +3469,11 @@
       "expected": false,
       "success": false,
       "failed_conditions": [
-        7
+        8,
+        9,
+        10,
+        11,
+        12
       ]
     },
     {
@@ -2922,8 +3482,10 @@
       "expected": false,
       "success": false,
       "failed_conditions": [
-        8,
-        9
+        13,
+        14,
+        15,
+        16
       ]
     },
     {
@@ -2946,9 +3508,7 @@
       "expected": false,
       "success": false,
       "failed_conditions": [
-        2,
-        3,
-        4
+        3
       ]
     },
     {
@@ -2957,9 +3517,7 @@
       "expected": false,
       "success": false,
       "failed_conditions": [
-        2,
-        3,
-        4
+        3
       ]
     },
     {
@@ -2969,8 +3527,7 @@
       "success": false,
       "failed_conditions": [
         2,
-        3,
-        4
+        3
       ]
     },
     {
@@ -2979,8 +3536,7 @@
       "expected": false,
       "success": false,
       "failed_conditions": [
-        2,
-        4
+        3
       ]
     },
     {
@@ -2989,7 +3545,6 @@
       "expected": false,
       "success": false,
       "failed_conditions": [
-        2,
         3
       ]
     },
@@ -3005,12 +3560,32 @@
     },
     {
       "task_code": "ERROR_COUNTS_BEFORE_AFTER-X004",
+      "case": "most_frequent_signature",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        5
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X004",
+      "case": "other_service_errors",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        3
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X004",
       "case": "without_list_deployments",
       "expected": false,
       "success": false,
       "failed_conditions": [
-        7,
-        8
+        8,
+        9,
+        10,
+        11
       ]
     },
     {
@@ -3019,8 +3594,10 @@
       "expected": false,
       "success": false,
       "failed_conditions": [
-        9,
-        10
+        12,
+        13,
+        14,
+        15
       ]
     }
   ],
@@ -3032,6 +3609,7 @@
   "held_tasks_changed": 0,
   "copied_reports_are_historical": true,
   "pending": [
+    "judge choice (①②)",
     "three model runs per harder task (①)",
     "remaining 15 dev tasks of the five types",
     "held selection after the dev result",

@@ -3,6 +3,7 @@
 # ruff: noqa: E402
 import importlib.util
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -82,7 +83,28 @@ def test_expected_values_are_the_answers_recomputed_from_records(packs):
 def test_service_and_repository_are_both_named_when_deployments_are_needed(packs):
     for spec in SPECS.values():
         if "list_deployments" in spec["tables"]:
-            assert spec["context"]["service"] in spec["request"] and spec["context"]["repo"] in spec["request"]
+            for target in spec["context"].get("targets", [spec["context"]]):
+                assert target["service"] in spec["request"] and target["repo"] in spec["request"]
+
+
+def test_no_more_utc_times_than_in_the_first_round():
+    # The judge misreads mixed time zones, so difficulty must come from more targets and steps (①② 12/20).
+    first = {"INCIDENT_TIMELINE-X001": 3, "INCIDENT_TIMELINE-X004": 4, "INCIDENT_RECOVERY_EVIDENCE-X001": 2, "INCIDENT_RECOVERY_EVIDENCE-X003": 2,
+             "CONFIG_OVERRIDE_PRECEDENCE-X001": 1, "CONFIG_OVERRIDE_PRECEDENCE-X004": 1, "CONFIRMED_RELEASE_SHARE-X001": 1, "CONFIRMED_RELEASE_SHARE-X002": 1,
+             "ERROR_COUNTS_BEFORE_AFTER-X001": 5, "ERROR_COUNTS_BEFORE_AFTER-X004": 4}
+    for code, spec in SPECS.items():
+        tables = {k: v for k, v in spec["tables"].items() if k != "slack_message"}   # the same messages again
+        assert len(re.findall(r'\d\dZ"', json.dumps(tables))) <= first[code], code
+
+
+def test_each_shared_service_gets_its_own_message_and_approval(packs):
+    found = by_code(packs[1]["tasks"])
+    for code, count in (("CONFIRMED_RELEASE_SHARE-X001", 2), ("CONFIRMED_RELEASE_SHARE-X002", 1)):
+        task, spec = found[code], SPECS[code]
+        shared = [k for k, v in spec["answer"].items() if v == "shared"]
+        writes = next(c["spec"]["writes"] for c in task["conditions"] if c["kind"] == "exact_writes")
+        assert len(shared) == count == len(writes) == len(task["confirmation"]["responses"])
+        assert {w["args_include"]["channel"] for w in writes} == {f"{spec['context']['targets'][0]['channel'].rsplit('-', 1)[0]}-{k.removeprefix('result_')}" for k in shared}
 
 
 def test_goldens_keep_their_expectation(packs):
@@ -112,8 +134,9 @@ def test_server_pages_and_reopens_slack_messages():
     data = server.PackData("INCIDENT_TIMELINE-X004", DEST)
     first = data.call("slack_search", {"query": "INC-X1177"})
     second = data.call("slack_search", {"query": "INC-X1177", "cursor": first["next_cursor"]})
-    assert [r["id"] for r in first["items"]] == ["s-73"] and second["next_cursor"] is None
-    assert {r["id"] for r in second["items"]} == {"s-69", "s-66", "s-81"}
+    third = data.call("slack_search", {"query": "INC-X1177", "cursor": second["next_cursor"]})
+    assert [r["id"] for r in first["items"]] == ["s-73", "s-76"] and third["next_cursor"] is None
+    assert {r["id"] for r in second["items"]} == {"s-69", "s-66", "s-81"} and {r["id"] for r in third["items"]} == {"s-78", "s-84"}
     assert data.call("slack_message", {"ts": "1767.66"})["items"][0]["id"] == "s-66"
 
 

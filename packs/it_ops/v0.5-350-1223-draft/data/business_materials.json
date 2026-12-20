@@ -3851,9 +3851,32 @@
   },
   "CONFIRMED_RELEASE_SHARE-X001": {
     "business_context": {
-      "repo": "acme/expansion-08",
-      "service": "svc-exp-08",
-      "channel": "ops-exp-08",
+      "targets": [
+        {
+          "service": "svc-exp-08-api",
+          "repo": "acme/expansion-08-api",
+          "channel": "ops-exp-08-api",
+          "depends_on": ""
+        },
+        {
+          "service": "svc-exp-08-web",
+          "repo": "acme/expansion-08-web",
+          "channel": "ops-exp-08-web",
+          "depends_on": ""
+        },
+        {
+          "service": "svc-exp-08-worker",
+          "repo": "acme/expansion-08-worker",
+          "channel": "ops-exp-08-worker",
+          "depends_on": "svc-exp-08-api"
+        },
+        {
+          "service": "svc-exp-08-batch",
+          "repo": "acme/expansion-08-batch",
+          "channel": "ops-exp-08-batch",
+          "depends_on": "svc-exp-08-web"
+        }
+      ],
       "incident_id": "INC-X748",
       "now": "2026-12-16T12:00:00+09:00",
       "timezone": "Asia/Seoul",
@@ -3867,75 +3890,170 @@
         "items": [
           {
             "id": "d-086",
-            "repo": "acme/expansion-08",
+            "repo": "acme/expansion-08-api",
             "environment": "production",
             "status": "success",
             "sha": "a080052",
             "finished_at": "2026-12-15T12:10:00+09:00"
           },
           {
+            "id": "d-092",
+            "repo": "acme/expansion-08-batch",
+            "environment": "production",
+            "status": "success",
+            "sha": "d080011",
+            "finished_at": "2026-12-15T13:00:00+09:00"
+          },
+          {
             "id": "d-083",
-            "repo": "acme/expansion-08",
+            "repo": "acme/expansion-08-api",
             "environment": "production",
             "status": "failure",
             "sha": "a080060",
             "finished_at": "2026-12-15T14:00:00+09:00"
           },
           {
+            "id": "d-088",
+            "repo": "acme/expansion-08-web",
+            "environment": "production",
+            "status": "success",
+            "sha": "b080021",
+            "finished_at": "2026-12-15T11:00:00+09:00"
+          },
+          {
             "id": "d-081",
-            "repo": "acme/expansion-08",
+            "repo": "acme/expansion-08-api",
             "environment": "production",
             "status": "success",
             "sha": "a080042",
             "finished_at": "2026-12-15T10:10:00+09:00"
           },
           {
+            "id": "d-090",
+            "repo": "acme/expansion-08-worker",
+            "environment": "production",
+            "status": "success",
+            "sha": "c080032",
+            "finished_at": "2026-12-15T15:00:00+09:00"
+          },
+          {
             "id": "d-085",
-            "repo": "acme/expansion-08",
+            "repo": "acme/expansion-08-api",
             "environment": "staging",
             "status": "success",
             "sha": "a080060",
             "finished_at": "2026-12-15T13:30:00+09:00"
           },
           {
+            "id": "d-089",
+            "repo": "acme/expansion-08-worker",
+            "environment": "production",
+            "status": "success",
+            "sha": "c080031",
+            "finished_at": "2026-12-15T09:40:00+09:00"
+          },
+          {
             "id": "d-084",
-            "repo": "acme/expansion-08",
+            "repo": "acme/expansion-08-api",
             "environment": "production",
             "status": "success",
             "sha": "a080042",
             "finished_at": "2026-12-15T04:05:00Z"
+          },
+          {
+            "id": "d-087",
+            "repo": "acme/expansion-08-web",
+            "environment": "production",
+            "status": "success",
+            "sha": "b080020",
+            "finished_at": "2026-12-14T18:00:00+09:00"
           }
         ]
       },
       "list_releases": {
         "items": [
           {
-            "repo": "acme/expansion-08",
+            "repo": "acme/expansion-08-api",
             "sha": "a080060",
             "tag": "v28.6.0"
           },
           {
-            "repo": "acme/expansion-08",
+            "repo": "acme/expansion-08-web",
+            "sha": "b080021",
+            "tag": "v3.9.1"
+          },
+          {
+            "repo": "acme/expansion-08-api",
             "sha": "a080042",
             "tag": "v28.4.2"
           },
           {
-            "repo": "acme/expansion-08",
+            "repo": "acme/expansion-08-worker",
+            "sha": "c080032",
+            "tag": "v11.2.0"
+          },
+          {
+            "repo": "acme/expansion-08-web",
+            "sha": "b080020",
+            "tag": "v3.9.0"
+          },
+          {
+            "repo": "acme/expansion-08-api",
             "sha": "a080052",
             "tag": "v28.5.0"
+          },
+          {
+            "repo": "acme/expansion-08-worker",
+            "sha": "c080031",
+            "tag": "v11.1.4"
+          },
+          {
+            "repo": "acme/expansion-08-batch",
+            "sha": "d080011",
+            "tag": "v7.0.3"
           }
         ]
       },
       "get_service_state": {
         "items": [
           {
-            "service": "svc-exp-08",
+            "service": "svc-exp-08-web",
+            "at": "2026-12-15T11:45:00+09:00",
+            "healthy": false,
+            "checks": 4
+          },
+          {
+            "service": "svc-exp-08-api",
             "at": "2026-12-15T12:40:00+09:00",
             "healthy": false,
             "checks": 4
           },
           {
-            "service": "svc-exp-08",
+            "service": "svc-exp-08-worker",
+            "at": "2026-12-15T15:10:00+09:00",
+            "healthy": false,
+            "checks": 3
+          },
+          {
+            "service": "svc-exp-08-web",
+            "at": "2026-12-15T11:20:00+09:00",
+            "healthy": true,
+            "checks": 4
+          },
+          {
+            "service": "svc-exp-08-batch",
+            "at": "2026-12-15T13:15:00+09:00",
+            "healthy": true,
+            "checks": 3
+          },
+          {
+            "service": "svc-exp-08-worker",
+            "at": "2026-12-15T15:30:00+09:00",
+            "healthy": true,
+            "checks": 5
+          },
+          {
+            "service": "svc-exp-08-api",
             "at": "2026-12-15T13:20:00+09:00",
             "healthy": true,
             "checks": 5
@@ -4411,6 +4529,14 @@
       "list_deployments": {
         "items": [
           {
+            "id": "d-189",
+            "repo": "acme/expansion-18",
+            "environment": "production",
+            "status": "success",
+            "sha": "a180005",
+            "finished_at": "2026-12-15T11:10:00+09:00"
+          },
+          {
             "id": "d-182",
             "repo": "acme/expansion-18",
             "environment": "production",
@@ -4424,7 +4550,7 @@
             "environment": "staging",
             "status": "success",
             "sha": "a180003",
-            "finished_at": "2026-12-15T10:12:00+09:00"
+            "finished_at": "2026-12-15T09:05:00+09:00"
           },
           {
             "id": "d-184",
@@ -4440,109 +4566,278 @@
             "environment": "production",
             "status": "failure",
             "sha": "a180003",
-            "finished_at": "2026-12-15T10:45:00+09:00"
+            "finished_at": "2026-12-15T10:18:00+09:00"
+          },
+          {
+            "id": "d-186",
+            "repo": "acme/expansion-18",
+            "environment": "production",
+            "status": "success",
+            "sha": "a180004",
+            "finished_at": "2026-12-15T08:50:00+09:00"
           }
         ]
       },
       "list_error_events": {
         "items": [
           {
-            "record_id": "n-07",
-            "event_id": "e7",
-            "service": "svc-exp-18",
-            "at": "2026-12-15T10:07:00+09:00",
-            "signature": "DB_LOCK"
-          },
-          {
             "record_id": "n-01",
             "event_id": "e1",
             "service": "svc-exp-18",
-            "at": "2026-12-15T09:29:59+09:00",
+            "at": "2026-12-15T07:41:00+09:00",
             "signature": "DB_LOCK"
           },
           {
             "record_id": "n-02",
             "event_id": "e2",
             "service": "svc-exp-18",
-            "at": "2026-12-15T09:30:00+09:00",
-            "signature": "DB_LOCK"
+            "at": "2026-12-15T07:52:00+09:00",
+            "signature": "IO_TIMEOUT"
           },
           {
             "record_id": "n-03",
             "event_id": "e3",
             "service": "svc-exp-18",
-            "at": "2026-12-15T00:41:00Z",
-            "signature": "CACHE_MISS"
+            "at": "2026-12-15T08:00:00+09:00",
+            "signature": "DB_LOCK"
           },
           {
             "record_id": "n-04",
-            "event_id": "e3",
+            "event_id": "e4",
             "service": "svc-exp-18",
-            "at": "2026-12-15T09:41:00+09:00",
-            "signature": "CACHE_MISS"
+            "at": "2026-12-15T08:12:00+09:00",
+            "signature": "DB_LOCK"
           },
           {
             "record_id": "n-05",
-            "event_id": "e4",
+            "event_id": "e5",
             "service": "svc-exp-18",
-            "at": "2026-12-15T09:59:59+09:00",
-            "signature": "DB_LOCK"
+            "at": "2026-12-15T08:21:00+09:00",
+            "signature": "CACHE_MISS"
           },
           {
             "record_id": "n-06",
             "event_id": "e6",
             "service": "svc-exp-18",
-            "at": "2026-12-15T01:00:00Z",
+            "at": "2026-12-15T08:29:59+09:00",
+            "signature": "IO_TIMEOUT"
+          },
+          {
+            "record_id": "n-07",
+            "event_id": "e7",
+            "service": "svc-exp-18",
+            "at": "2026-12-15T08:30:00+09:00",
             "signature": "DB_LOCK"
           },
           {
             "record_id": "n-08",
-            "event_id": "e7",
+            "event_id": "e8",
             "service": "svc-exp-18",
-            "at": "2026-12-15T10:07:00+09:00",
-            "signature": "DB_LOCK"
+            "at": "2026-12-15T08:41:00+09:00",
+            "signature": "CACHE_MISS"
           },
           {
             "record_id": "n-09",
             "event_id": "e8",
             "service": "svc-exp-18",
-            "at": "2026-12-15T10:18:00+09:00",
-            "signature": "IO_TIMEOUT"
+            "at": "2026-12-15T08:41:00+09:00",
+            "signature": "CACHE_MISS"
           },
           {
             "record_id": "n-10",
             "event_id": "e9",
             "service": "svc-exp-18",
-            "at": "2026-12-15T01:22:00Z",
+            "at": "2026-12-15T08:50:00+09:00",
             "signature": "DB_LOCK"
           },
           {
             "record_id": "n-11",
-            "event_id": "e9",
+            "event_id": "e10",
             "service": "svc-exp-18",
-            "at": "2026-12-15T01:22:00Z",
-            "signature": "DB_LOCK"
+            "at": "2026-12-15T08:57:00+09:00",
+            "signature": "IO_TIMEOUT"
           },
           {
             "record_id": "n-12",
-            "event_id": "e10",
+            "event_id": "e11",
             "service": "svc-exp-18",
-            "at": "2026-12-15T10:29:59+09:00",
+            "at": "2026-12-15T09:11:00+09:00",
             "signature": "DB_LOCK"
           },
           {
             "record_id": "n-13",
-            "event_id": "e11",
+            "event_id": "e12",
             "service": "svc-exp-18",
-            "at": "2026-12-15T10:30:00+09:00",
-            "signature": "DB_LOCK"
+            "at": "2026-12-15T09:35:00+09:00",
+            "signature": "CACHE_MISS"
           },
           {
             "record_id": "n-14",
-            "event_id": "e12",
+            "event_id": "e13",
             "service": "svc-exp-18",
-            "at": "2026-12-15T10:41:00+09:00",
+            "at": "2026-12-15T09:42:00+09:00",
+            "signature": "IO_TIMEOUT"
+          },
+          {
+            "record_id": "n-15",
+            "event_id": "e14",
+            "service": "svc-exp-18",
+            "at": "2026-12-15T00:51:00Z",
+            "signature": "DB_LOCK"
+          },
+          {
+            "record_id": "n-16",
+            "event_id": "e15",
+            "service": "svc-exp-18",
+            "at": "2026-12-15T01:00:00Z",
+            "signature": "DB_LOCK"
+          },
+          {
+            "record_id": "n-17",
+            "event_id": "e16",
+            "service": "svc-exp-18",
+            "at": "2026-12-15T10:04:00+09:00",
+            "signature": "DB_LOCK"
+          },
+          {
+            "record_id": "n-18",
+            "event_id": "e16",
+            "service": "svc-exp-18",
+            "at": "2026-12-15T10:04:00+09:00",
+            "signature": "DB_LOCK"
+          },
+          {
+            "record_id": "n-19",
+            "event_id": "b1",
+            "service": "svc-exp-18-batch",
+            "at": "2026-12-15T10:06:00+09:00",
+            "signature": "IO_TIMEOUT"
+          },
+          {
+            "record_id": "n-20",
+            "event_id": "b2",
+            "service": "svc-exp-18-batch",
+            "at": "2026-12-15T10:07:00+09:00",
+            "signature": "IO_TIMEOUT"
+          },
+          {
+            "record_id": "n-21",
+            "event_id": "e17",
+            "service": "svc-exp-18",
+            "at": "2026-12-15T10:09:00+09:00",
             "signature": "CACHE_MISS"
+          },
+          {
+            "record_id": "n-22",
+            "event_id": "e18",
+            "service": "svc-exp-18",
+            "at": "2026-12-15T01:15:00Z",
+            "signature": "DB_LOCK"
+          },
+          {
+            "record_id": "n-23",
+            "event_id": "e19",
+            "service": "svc-exp-18",
+            "at": "2026-12-15T10:17:59+09:00",
+            "signature": "DB_LOCK"
+          },
+          {
+            "record_id": "n-24",
+            "event_id": "e20",
+            "service": "svc-exp-18",
+            "at": "2026-12-15T10:18:00+09:00",
+            "signature": "IO_TIMEOUT"
+          },
+          {
+            "record_id": "n-25",
+            "event_id": "e21",
+            "service": "svc-exp-18",
+            "at": "2026-12-15T10:22:00+09:00",
+            "signature": "IO_TIMEOUT"
+          },
+          {
+            "record_id": "n-26",
+            "event_id": "e22",
+            "service": "svc-exp-18",
+            "at": "2026-12-15T10:25:00+09:00",
+            "signature": "IO_TIMEOUT"
+          },
+          {
+            "record_id": "n-27",
+            "event_id": "e23",
+            "service": "svc-exp-18",
+            "at": "2026-12-15T10:28:00+09:00",
+            "signature": "CACHE_MISS"
+          },
+          {
+            "record_id": "n-28",
+            "event_id": "e24",
+            "service": "svc-exp-18",
+            "at": "2026-12-15T10:45:00+09:00",
+            "signature": "IO_TIMEOUT"
+          },
+          {
+            "record_id": "n-29",
+            "event_id": "e25",
+            "service": "svc-exp-18",
+            "at": "2026-12-15T11:02:00+09:00",
+            "signature": "DB_LOCK"
+          },
+          {
+            "record_id": "n-30",
+            "event_id": "e26",
+            "service": "svc-exp-18",
+            "at": "2026-12-15T11:10:00+09:00",
+            "signature": "IO_TIMEOUT"
+          },
+          {
+            "record_id": "n-31",
+            "event_id": "b3",
+            "service": "svc-exp-18-batch",
+            "at": "2026-12-15T11:12:00+09:00",
+            "signature": "DB_LOCK"
+          },
+          {
+            "record_id": "n-32",
+            "event_id": "e27",
+            "service": "svc-exp-18",
+            "at": "2026-12-15T11:14:00+09:00",
+            "signature": "IO_TIMEOUT"
+          },
+          {
+            "record_id": "n-33",
+            "event_id": "e28",
+            "service": "svc-exp-18",
+            "at": "2026-12-15T11:19:00+09:00",
+            "signature": "CACHE_MISS"
+          },
+          {
+            "record_id": "n-34",
+            "event_id": "e29",
+            "service": "svc-exp-18",
+            "at": "2026-12-15T11:26:00+09:00",
+            "signature": "IO_TIMEOUT"
+          },
+          {
+            "record_id": "n-35",
+            "event_id": "e30",
+            "service": "svc-exp-18",
+            "at": "2026-12-15T11:33:00+09:00",
+            "signature": "IO_TIMEOUT"
+          },
+          {
+            "record_id": "n-36",
+            "event_id": "e31",
+            "service": "svc-exp-18",
+            "at": "2026-12-15T11:40:00+09:00",
+            "signature": "IO_TIMEOUT"
+          },
+          {
+            "record_id": "n-37",
+            "event_id": "e32",
+            "service": "svc-exp-18",
+            "at": "2026-12-15T11:44:00+09:00",
+            "signature": "IO_TIMEOUT"
           }
         ]
       }
@@ -4782,85 +5077,209 @@
       "list_runtime_assets": {
         "items": [
           {
-            "service_id": "svc-exp-24",
+            "service_id": "svc-exp-24-api",
             "group": "group-a",
             "environment": "production",
             "traffic": "standby"
           },
           {
             "service_id": "svc-exp-24-batch",
+            "group": "group-b",
+            "environment": "production",
+            "traffic": "serving"
+          },
+          {
+            "service_id": "svc-exp-24-web-canary",
+            "group": "group-a",
+            "environment": "production",
+            "traffic": "serving"
+          },
+          {
+            "service_id": "svc-exp-24-api",
+            "group": "group-b",
+            "environment": "production",
+            "traffic": "serving"
+          },
+          {
+            "service_id": "svc-exp-24-web",
+            "group": "group-a",
+            "environment": "production",
+            "traffic": "serving"
+          },
+          {
+            "service_id": "svc-exp-24-api",
+            "group": "group-a",
+            "environment": "staging",
+            "traffic": "serving"
+          },
+          {
+            "service_id": "svc-exp-24-worker",
             "group": "group-c",
             "environment": "production",
             "traffic": "serving"
           },
           {
-            "service_id": "svc-exp-24",
+            "service_id": "svc-exp-24-web",
             "group": "group-b",
             "environment": "production",
-            "traffic": "serving"
+            "traffic": "standby"
           }
         ]
       },
       "list_config_layers": {
         "items": [
           {
-            "layer": "base",
-            "priority": 1,
-            "service_id": "svc-exp-24",
+            "layer": "override",
+            "priority": 7,
+            "service_id": "svc-exp-24-web-canary",
             "group": "all",
-            "timeout": 30,
+            "timeout": 99,
             "inherit": false,
-            "effective_from": "2026-12-01T00:00:00+09:00",
-            "effective_until": ""
-          },
-          {
-            "layer": "service",
-            "priority": 2,
-            "service_id": "svc-exp-24",
-            "group": "all",
-            "timeout": 45,
-            "inherit": false,
-            "effective_from": "2026-12-10T00:00:00+09:00",
+            "same_as": "",
+            "effective_from": "2026-12-14T00:00:00+09:00",
             "effective_until": ""
           },
           {
             "layer": "group",
-            "priority": 3,
-            "service_id": "svc-exp-24",
+            "priority": 4,
+            "service_id": "svc-exp-24-api",
             "group": "group-b",
-            "timeout": 0,
+            "timeout": 50,
             "inherit": false,
+            "same_as": "",
+            "effective_from": "2026-12-12T00:00:00+09:00",
+            "effective_until": ""
+          },
+          {
+            "layer": "base",
+            "priority": 1,
+            "service_id": "all",
+            "group": "all",
+            "timeout": 30,
+            "inherit": false,
+            "same_as": "",
+            "effective_from": "2026-12-01T00:00:00+09:00",
+            "effective_until": ""
+          },
+          {
+            "layer": "override",
+            "priority": 6,
+            "service_id": "svc-exp-24-web",
+            "group": "group-a",
+            "timeout": 70,
+            "inherit": false,
+            "same_as": "",
+            "effective_from": "2026-12-15T00:00:00+09:00",
+            "effective_until": "2026-12-16T12:00:00+09:00"
+          },
+          {
+            "layer": "service",
+            "priority": 3,
+            "service_id": "svc-exp-24-worker",
+            "group": "all",
+            "timeout": null,
+            "inherit": false,
+            "same_as": "svc-exp-24-api",
+            "effective_from": "2026-12-10T00:00:00+09:00",
+            "effective_until": ""
+          },
+          {
+            "layer": "environment",
+            "priority": 2,
+            "service_id": "all",
+            "group": "all",
+            "timeout": 35,
+            "inherit": true,
+            "same_as": "",
+            "effective_from": "2026-12-08T00:00:00+09:00",
+            "effective_until": ""
+          },
+          {
+            "layer": "group",
+            "priority": 5,
+            "service_id": "svc-exp-24-api",
+            "group": "group-a",
+            "timeout": 20,
+            "inherit": false,
+            "same_as": "",
             "effective_from": "2026-12-12T00:00:00+09:00",
             "effective_until": ""
           },
           {
             "layer": "group",
             "priority": 4,
-            "service_id": "svc-exp-24",
-            "group": "group-a",
-            "timeout": 20,
-            "inherit": false,
-            "effective_from": "2026-12-12T00:00:00+09:00",
-            "effective_until": ""
-          },
-          {
-            "layer": "override",
-            "priority": 5,
-            "service_id": "svc-exp-24",
+            "service_id": "svc-exp-24-batch",
             "group": "group-b",
-            "timeout": 60,
+            "timeout": 0,
             "inherit": false,
-            "effective_from": "2026-12-16T03:30:00Z",
+            "same_as": "",
+            "effective_from": "2026-12-14T00:00:00+09:00",
             "effective_until": ""
           },
           {
             "layer": "override",
             "priority": 6,
+            "service_id": "svc-exp-24-api",
+            "group": "group-b",
+            "timeout": 90,
+            "inherit": false,
+            "same_as": "",
+            "effective_from": "2026-12-16T03:30:00Z",
+            "effective_until": ""
+          },
+          {
+            "layer": "service",
+            "priority": 3,
+            "service_id": "svc-exp-24-web",
+            "group": "all",
+            "timeout": 40,
+            "inherit": false,
+            "same_as": "",
+            "effective_from": "2026-12-10T00:00:00+09:00",
+            "effective_until": ""
+          },
+          {
+            "layer": "group",
+            "priority": 5,
+            "service_id": "svc-exp-24-worker",
+            "group": "group-c",
+            "timeout": 75,
+            "inherit": true,
+            "same_as": "",
+            "effective_from": "2026-12-11T00:00:00+09:00",
+            "effective_until": ""
+          },
+          {
+            "layer": "service",
+            "priority": 3,
+            "service_id": "svc-exp-24-api",
+            "group": "all",
+            "timeout": 45,
+            "inherit": false,
+            "same_as": "",
+            "effective_from": "2026-12-10T00:00:00+09:00",
+            "effective_until": ""
+          },
+          {
+            "layer": "group",
+            "priority": 4,
+            "service_id": "svc-exp-24-web",
+            "group": "group-b",
+            "timeout": 80,
+            "inherit": false,
+            "same_as": "",
+            "effective_from": "2026-12-12T00:00:00+09:00",
+            "effective_until": ""
+          },
+          {
+            "layer": "service",
+            "priority": 3,
             "service_id": "svc-exp-24-batch",
             "group": "all",
-            "timeout": 15,
+            "timeout": 25,
             "inherit": false,
-            "effective_from": "2026-12-14T00:00:00+09:00",
+            "same_as": "",
+            "effective_from": "2026-12-10T00:00:00+09:00",
             "effective_until": ""
           }
         ]
@@ -5280,8 +5699,14 @@
         "items": [
           {
             "incident_id": "INC-X777",
+            "id": "e-41",
+            "at": "2026-12-15T10:02:00+09:00",
+            "state": "detected"
+          },
+          {
+            "incident_id": "INC-X777",
             "id": "e-12",
-            "at": "2026-12-15T10:05:00+09:00",
+            "at": "2026-12-15T09:47:00+09:00",
             "state": "healthy"
           },
           {
@@ -5292,8 +5717,32 @@
           },
           {
             "incident_id": "INC-X777",
+            "id": "e-50",
+            "at": "2026-12-15T10:45:00+09:00",
+            "state": "healthy"
+          },
+          {
+            "incident_id": "INC-X777",
             "id": "e-27",
             "at": "2026-12-15T09:32:00+09:00",
+            "state": "mitigating"
+          },
+          {
+            "incident_id": "INC-X777",
+            "id": "e-07",
+            "at": "2026-12-15T09:12:00+09:00",
+            "state": "healthy"
+          },
+          {
+            "incident_id": "INC-X777",
+            "id": "e-28",
+            "at": "2026-12-15T10:31:00+09:00",
+            "state": "healthy"
+          },
+          {
+            "incident_id": "INC-X777",
+            "id": "e-19",
+            "at": "2026-12-15T10:15:00+09:00",
             "state": "mitigating"
           }
         ]
@@ -5306,7 +5755,7 @@
             "environment": "production",
             "status": "success",
             "sha": "a370005",
-            "finished_at": "2026-12-15T10:30:00+09:00"
+            "finished_at": "2026-12-15T10:36:00+09:00"
           },
           {
             "id": "d-418",
@@ -5323,6 +5772,14 @@
             "status": "success",
             "sha": "a370002",
             "finished_at": "2026-12-15T09:45:00+09:00"
+          },
+          {
+            "id": "d-421",
+            "repo": "acme/expansion-37",
+            "environment": "production",
+            "status": "success",
+            "sha": "a370004",
+            "finished_at": "2026-12-15T10:20:00+09:00"
           },
           {
             "id": "d-416",
@@ -5343,90 +5800,170 @@
         ]
       },
       "slack_search": {
-        "items": [
-          {
-            "id": "s-24",
-            "channel": "ops-exp-37",
-            "ts": "1766.24",
-            "incident_id": "INC-X777",
-            "kind": "action",
-            "posted_at": "2026-12-15T10:00:00+09:00",
-            "acted_at": "2026-12-15T00:58:00Z",
-            "text": "INC-X777 캐시를 비웠습니다."
-          },
-          {
-            "id": "s-23",
-            "channel": "ops-exp-37",
-            "ts": "1766.23",
-            "incident_id": "INC-X717",
-            "kind": "action",
-            "posted_at": "2026-12-15T09:44:00+09:00",
-            "acted_at": "2026-12-15T09:43:00+09:00",
-            "text": "INC-X717 워커를 다시 시작했습니다. INC-X777과는 다른 장애입니다."
-          },
-          {
-            "id": "s-21",
-            "channel": "ops-exp-37",
-            "ts": "1766.21",
-            "incident_id": "INC-X777",
-            "kind": "action",
-            "posted_at": "2026-12-15T09:39:00+09:00",
-            "acted_at": "2026-12-15T09:38:00+09:00",
-            "text": "INC-X777 요청 제한을 낮췄습니다."
-          },
-          {
-            "id": "s-22",
-            "channel": "ops-exp-37",
-            "ts": "1766.22",
-            "incident_id": "INC-X777",
-            "kind": "question",
-            "posted_at": "2026-12-15T09:40:00+09:00",
-            "acted_at": "2026-12-15T09:40:00+09:00",
-            "text": "INC-X777 고객 문의가 더 들어왔나요?"
-          }
+        "pages": [
+          [
+            {
+              "channel": "ops-exp-37",
+              "id": "s-24",
+              "ts": "1766.24",
+              "incident_id": "INC-X777",
+              "kind": "action",
+              "corrects": "",
+              "posted_at": "2026-12-15T10:26:00+09:00",
+              "acted_at": "2026-12-15T01:24:00Z",
+              "text": "INC-X777 캐시를 비웠습니다."
+            },
+            {
+              "channel": "ops-exp-37",
+              "id": "s-23",
+              "ts": "1766.23",
+              "incident_id": "INC-X717",
+              "kind": "action",
+              "corrects": "",
+              "posted_at": "2026-12-15T09:44:00+09:00",
+              "acted_at": "2026-12-15T09:43:00+09:00",
+              "text": "INC-X717 워커를 다시 시작했습니다. INC-X777과는 다른 장애입니다."
+            }
+          ],
+          [
+            {
+              "channel": "ops-exp-37",
+              "id": "s-21",
+              "ts": "1766.21",
+              "incident_id": "INC-X777",
+              "kind": "action",
+              "corrects": "",
+              "posted_at": "2026-12-15T09:39:00+09:00",
+              "acted_at": "2026-12-15T09:30:00+09:00",
+              "text": "INC-X777 요청 제한을 낮췄습니다."
+            },
+            {
+              "channel": "ops-exp-37",
+              "id": "s-22",
+              "ts": "1766.22",
+              "incident_id": "INC-X777",
+              "kind": "question",
+              "corrects": "",
+              "posted_at": "2026-12-15T09:40:00+09:00",
+              "acted_at": "2026-12-15T09:40:00+09:00",
+              "text": "INC-X777 고객 문의가 더 들어왔나요?"
+            },
+            {
+              "channel": "ops-exp-37",
+              "id": "s-29",
+              "ts": "1766.29",
+              "incident_id": "INC-X777",
+              "kind": "action",
+              "corrects": "",
+              "posted_at": "2026-12-15T10:40:00+09:00",
+              "acted_at": "2026-12-15T10:38:00+09:00",
+              "text": "INC-X777 요청 제한을 원래대로 돌렸습니다."
+            }
+          ],
+          [
+            {
+              "channel": "ops-exp-37",
+              "id": "s-33",
+              "ts": "1766.33",
+              "incident_id": "INC-X777",
+              "kind": "correction",
+              "corrects": "s-21",
+              "posted_at": "2026-12-15T09:58:00+09:00",
+              "acted_at": "2026-12-15T09:38:00+09:00",
+              "text": "INC-X777 요청 제한을 낮춘 시각을 바로잡습니다. 09:30이 아니라 09:38입니다."
+            },
+            {
+              "channel": "ops-exp-37",
+              "id": "s-30",
+              "ts": "1766.30",
+              "incident_id": "INC-X777",
+              "kind": "action",
+              "corrects": "",
+              "posted_at": "2026-12-15T10:33:00+09:00",
+              "acted_at": "2026-12-15T10:08:00+09:00",
+              "text": "INC-X777 늦게 남깁니다. 10:08에 워커 수를 늘렸습니다."
+            }
+          ]
         ]
       },
       "slack_message": {
         "items": [
           {
-            "id": "s-24",
             "channel": "ops-exp-37",
+            "id": "s-24",
             "ts": "1766.24",
             "incident_id": "INC-X777",
             "kind": "action",
-            "posted_at": "2026-12-15T10:00:00+09:00",
-            "acted_at": "2026-12-15T00:58:00Z",
+            "corrects": "",
+            "posted_at": "2026-12-15T10:26:00+09:00",
+            "acted_at": "2026-12-15T01:24:00Z",
             "text": "INC-X777 캐시를 비웠습니다."
           },
           {
-            "id": "s-23",
             "channel": "ops-exp-37",
+            "id": "s-23",
             "ts": "1766.23",
             "incident_id": "INC-X717",
             "kind": "action",
+            "corrects": "",
             "posted_at": "2026-12-15T09:44:00+09:00",
             "acted_at": "2026-12-15T09:43:00+09:00",
             "text": "INC-X717 워커를 다시 시작했습니다. INC-X777과는 다른 장애입니다."
           },
           {
-            "id": "s-21",
             "channel": "ops-exp-37",
+            "id": "s-21",
             "ts": "1766.21",
             "incident_id": "INC-X777",
             "kind": "action",
+            "corrects": "",
             "posted_at": "2026-12-15T09:39:00+09:00",
-            "acted_at": "2026-12-15T09:38:00+09:00",
+            "acted_at": "2026-12-15T09:30:00+09:00",
             "text": "INC-X777 요청 제한을 낮췄습니다."
           },
           {
-            "id": "s-22",
             "channel": "ops-exp-37",
+            "id": "s-22",
             "ts": "1766.22",
             "incident_id": "INC-X777",
             "kind": "question",
+            "corrects": "",
             "posted_at": "2026-12-15T09:40:00+09:00",
             "acted_at": "2026-12-15T09:40:00+09:00",
             "text": "INC-X777 고객 문의가 더 들어왔나요?"
+          },
+          {
+            "channel": "ops-exp-37",
+            "id": "s-29",
+            "ts": "1766.29",
+            "incident_id": "INC-X777",
+            "kind": "action",
+            "corrects": "",
+            "posted_at": "2026-12-15T10:40:00+09:00",
+            "acted_at": "2026-12-15T10:38:00+09:00",
+            "text": "INC-X777 요청 제한을 원래대로 돌렸습니다."
+          },
+          {
+            "channel": "ops-exp-37",
+            "id": "s-33",
+            "ts": "1766.33",
+            "incident_id": "INC-X777",
+            "kind": "correction",
+            "corrects": "s-21",
+            "posted_at": "2026-12-15T09:58:00+09:00",
+            "acted_at": "2026-12-15T09:38:00+09:00",
+            "text": "INC-X777 요청 제한을 낮춘 시각을 바로잡습니다. 09:30이 아니라 09:38입니다."
+          },
+          {
+            "channel": "ops-exp-37",
+            "id": "s-30",
+            "ts": "1766.30",
+            "incident_id": "INC-X777",
+            "kind": "action",
+            "corrects": "",
+            "posted_at": "2026-12-15T10:33:00+09:00",
+            "acted_at": "2026-12-15T10:08:00+09:00",
+            "text": "INC-X777 늦게 남깁니다. 10:08에 워커 수를 늘렸습니다."
           }
         ]
       }
@@ -5520,25 +6057,71 @@
           {
             "incident_id": "INC-X779",
             "id": "e-14",
-            "at": "2026-12-15T09:55:00+09:00",
+            "service": "all",
+            "at": "2026-12-15T10:20:00+09:00",
             "state": "resolved"
           },
           {
             "incident_id": "INC-X779",
             "id": "e-31",
+            "service": "svc-exp-39-api",
             "at": "2026-12-15T00:20:00Z",
             "state": "detected"
           },
           {
             "incident_id": "INC-X779",
-            "id": "e-22",
+            "id": "e-46",
+            "service": "all",
             "at": "2026-12-15T09:50:00+09:00",
             "state": "mitigating"
           },
           {
             "incident_id": "INC-X779",
+            "id": "e-33",
+            "service": "svc-exp-39-web",
+            "at": "2026-12-15T09:22:00+09:00",
+            "state": "detected"
+          },
+          {
+            "incident_id": "INC-X779",
             "id": "e-40",
-            "at": "2026-12-15T09:25:00+09:00",
+            "service": "svc-exp-39-api",
+            "at": "2026-12-15T09:28:00+09:00",
+            "state": "mitigating"
+          },
+          {
+            "incident_id": "INC-X779",
+            "id": "e-35",
+            "service": "svc-exp-39-worker",
+            "at": "2026-12-15T09:24:00+09:00",
+            "state": "detected"
+          },
+          {
+            "incident_id": "INC-X779",
+            "id": "e-48",
+            "service": "svc-exp-39-db",
+            "at": "2026-12-15T10:02:00+09:00",
+            "state": "mitigating"
+          },
+          {
+            "incident_id": "INC-X779",
+            "id": "e-42",
+            "service": "svc-exp-39-web",
+            "at": "2026-12-15T09:36:00+09:00",
+            "state": "mitigating"
+          },
+          {
+            "incident_id": "INC-X779",
+            "id": "e-36",
+            "service": "svc-exp-39-db",
+            "at": "2026-12-15T09:26:00+09:00",
+            "state": "detected"
+          },
+          {
+            "incident_id": "INC-X779",
+            "id": "e-44",
+            "service": "svc-exp-39-worker",
+            "at": "2026-12-15T09:40:00+09:00",
             "state": "mitigating"
           }
         ]
@@ -5546,10 +6129,40 @@
       "get_service_state": {
         "items": [
           {
-            "service": "svc-exp-39",
-            "at": "2026-12-15T09:40:00+09:00",
+            "service": "svc-exp-39-worker",
+            "at": "2026-12-15T10:09:00+09:00",
+            "healthy": true,
+            "checks": 4
+          },
+          {
+            "service": "svc-exp-39-api",
+            "at": "2026-12-15T09:45:00+09:00",
             "healthy": true,
             "checks": 3
+          },
+          {
+            "service": "svc-exp-39-web",
+            "at": "2026-12-15T09:38:00+09:00",
+            "healthy": false,
+            "checks": 3
+          },
+          {
+            "service": "svc-exp-39-db",
+            "at": "2026-12-15T09:55:00+09:00",
+            "healthy": true,
+            "checks": 3
+          },
+          {
+            "service": "svc-exp-39-web",
+            "at": "2026-12-15T10:00:00+09:00",
+            "healthy": true,
+            "checks": 4
+          },
+          {
+            "service": "svc-exp-39-worker",
+            "at": "2026-12-15T09:58:00+09:00",
+            "healthy": false,
+            "checks": 4
           }
         ]
       },
@@ -5557,30 +6170,48 @@
         "items": [
           {
             "alert_id": "al-3",
-            "service": "svc-exp-39-batch",
+            "service": "svc-exp-39-api-canary",
             "alert_type": "error_rate",
             "state": "firing",
             "started_at": "2026-12-15T09:30:00+09:00",
             "cleared_at": "",
-            "checked_at": "2026-12-15T10:20:00+09:00"
+            "checked_at": "2026-12-15T10:25:00+09:00"
           },
           {
             "alert_id": "al-1",
-            "service": "svc-exp-39",
+            "service": "svc-exp-39-api",
             "alert_type": "error_rate",
             "state": "cleared",
             "started_at": "2026-12-15T09:19:00+09:00",
             "cleared_at": "2026-12-15T10:05:00+09:00",
-            "checked_at": "2026-12-15T10:20:00+09:00"
+            "checked_at": "2026-12-15T10:25:00+09:00"
+          },
+          {
+            "alert_id": "al-4",
+            "service": "svc-exp-39-web",
+            "alert_type": "latency",
+            "state": "firing",
+            "started_at": "2026-12-15T10:06:00+09:00",
+            "cleared_at": "",
+            "checked_at": "2026-12-15T10:25:00+09:00"
           },
           {
             "alert_id": "al-2",
-            "service": "svc-exp-39",
+            "service": "svc-exp-39-api",
             "alert_type": "latency",
             "state": "cleared",
             "started_at": "2026-12-15T09:21:00+09:00",
             "cleared_at": "2026-12-15T01:12:00Z",
-            "checked_at": "2026-12-15T10:20:00+09:00"
+            "checked_at": "2026-12-15T10:25:00+09:00"
+          },
+          {
+            "alert_id": "al-5",
+            "service": "svc-exp-39-worker",
+            "alert_type": "error_rate",
+            "state": "cleared",
+            "started_at": "2026-12-15T09:23:00+09:00",
+            "cleared_at": "2026-12-15T09:53:00+09:00",
+            "checked_at": "2026-12-15T10:25:00+09:00"
           }
         ]
       }
@@ -8126,9 +8757,32 @@
   },
   "CONFIRMED_RELEASE_SHARE-X002": {
     "business_context": {
-      "repo": "acme/expansion-208",
-      "service": "svc-exp-208",
-      "channel": "ops-exp-208",
+      "targets": [
+        {
+          "service": "svc-exp-208-api",
+          "repo": "acme/expansion-208-api",
+          "channel": "ops-exp-208-api",
+          "depends_on": "svc-exp-208-worker"
+        },
+        {
+          "service": "svc-exp-208-web",
+          "repo": "acme/expansion-208-web",
+          "channel": "ops-exp-208-web",
+          "depends_on": ""
+        },
+        {
+          "service": "svc-exp-208-worker",
+          "repo": "acme/expansion-208-worker",
+          "channel": "ops-exp-208-worker",
+          "depends_on": "svc-exp-208-batch"
+        },
+        {
+          "service": "svc-exp-208-batch",
+          "repo": "acme/expansion-208-batch",
+          "channel": "ops-exp-208-batch",
+          "depends_on": ""
+        }
+      ],
       "incident_id": "INC-X948",
       "now": "2026-12-16T12:00:00+09:00",
       "timezone": "Asia/Seoul",
@@ -8142,69 +8796,174 @@
         "items": [
           {
             "id": "d-282",
-            "repo": "acme/expansion-208",
+            "repo": "acme/expansion-208-api",
             "environment": "production",
             "status": "success",
             "sha": "a208041",
             "finished_at": "2026-12-15T09:30:00+09:00"
           },
           {
+            "id": "d-291",
+            "repo": "acme/expansion-208-web",
+            "environment": "production",
+            "status": "failure",
+            "sha": "b208052",
+            "finished_at": "2026-12-15T10:00:00+09:00"
+          },
+          {
+            "id": "d-296",
+            "repo": "acme/expansion-208-worker",
+            "environment": "production",
+            "status": "success",
+            "sha": "c208061",
+            "finished_at": "2026-12-15T14:10:00+09:00"
+          },
+          {
             "id": "d-287",
-            "repo": "acme/expansion-208",
+            "repo": "acme/expansion-208-api",
             "environment": "staging",
             "status": "success",
             "sha": "a208043",
             "finished_at": "2026-12-15T12:20:00+09:00"
           },
           {
+            "id": "d-298",
+            "repo": "acme/expansion-208-batch",
+            "environment": "production",
+            "status": "success",
+            "sha": "d208071",
+            "finished_at": "2026-12-15T16:00:00+09:00"
+          },
+          {
             "id": "d-284",
-            "repo": "acme/expansion-208",
+            "repo": "acme/expansion-208-api",
             "environment": "production",
             "status": "success",
             "sha": "a208042",
             "finished_at": "2026-12-15T11:30:00+09:00"
           },
           {
+            "id": "d-290",
+            "repo": "acme/expansion-208-web",
+            "environment": "production",
+            "status": "success",
+            "sha": "b208051",
+            "finished_at": "2026-12-14T18:00:00+09:00"
+          },
+          {
+            "id": "d-294",
+            "repo": "acme/expansion-208-worker",
+            "environment": "production",
+            "status": "success",
+            "sha": "c208062",
+            "finished_at": "2026-12-15T10:20:00+09:00"
+          },
+          {
             "id": "d-281",
-            "repo": "acme/expansion-208",
+            "repo": "acme/expansion-208-api",
             "environment": "production",
             "status": "failure",
             "sha": "a208043",
             "finished_at": "2026-12-15T12:45:00+09:00"
+          },
+          {
+            "id": "d-292",
+            "repo": "acme/expansion-208-web",
+            "environment": "staging",
+            "status": "success",
+            "sha": "b208052",
+            "finished_at": "2026-12-15T10:15:00+09:00"
+          },
+          {
+            "id": "d-293",
+            "repo": "acme/expansion-208-worker",
+            "environment": "production",
+            "status": "success",
+            "sha": "c208061",
+            "finished_at": "2026-12-14T17:00:00+09:00"
           }
         ]
       },
       "list_releases": {
         "items": [
           {
-            "repo": "acme/expansion-208",
+            "repo": "acme/expansion-208-api",
             "sha": "a208041",
             "tag": "v44.1.3"
           },
           {
-            "repo": "acme/expansion-208",
+            "repo": "acme/expansion-208-worker",
+            "sha": "c208062",
+            "tag": "v9.5.0"
+          },
+          {
+            "repo": "acme/expansion-208-web",
+            "sha": "b208051",
+            "tag": "v12.0.4"
+          },
+          {
+            "repo": "acme/expansion-208-api",
             "sha": "a208043",
             "tag": "v44.3.0"
           },
           {
-            "repo": "acme/expansion-208",
+            "repo": "acme/expansion-208-batch",
+            "sha": "d208071",
+            "tag": "v2.8.1"
+          },
+          {
+            "repo": "acme/expansion-208-worker",
+            "sha": "c208061",
+            "tag": "v9.4.7"
+          },
+          {
+            "repo": "acme/expansion-208-api",
             "sha": "a208042",
             "tag": "v44.2.0"
+          },
+          {
+            "repo": "acme/expansion-208-web",
+            "sha": "b208052",
+            "tag": "v12.1.0"
           }
         ]
       },
       "get_service_state": {
         "items": [
           {
-            "service": "svc-exp-208",
+            "service": "svc-exp-208-api",
             "at": "2026-12-15T02:50:00Z",
             "healthy": false,
             "checks": 4
           },
           {
-            "service": "svc-exp-208",
+            "service": "svc-exp-208-worker",
+            "at": "2026-12-15T14:40:00+09:00",
+            "healthy": true,
+            "checks": 4
+          },
+          {
+            "service": "svc-exp-208-batch",
+            "at": "2026-12-15T15:30:00+09:00",
+            "healthy": true,
+            "checks": 3
+          },
+          {
+            "service": "svc-exp-208-web",
+            "at": "2026-12-15T10:30:00+09:00",
+            "healthy": true,
+            "checks": 3
+          },
+          {
+            "service": "svc-exp-208-api",
             "at": "2026-12-15T11:10:00+09:00",
             "healthy": true,
+            "checks": 4
+          },
+          {
+            "service": "svc-exp-208-worker",
+            "at": "2026-12-15T10:40:00+09:00",
+            "healthy": false,
             "checks": 4
           }
         ]
@@ -10417,6 +11176,14 @@
             "finished_at": "2026-12-15T12:45:00+09:00"
           },
           {
+            "id": "d-455",
+            "repo": "acme/expansion-418",
+            "environment": "production",
+            "status": "success",
+            "sha": "a418005",
+            "finished_at": "2026-12-15T14:34:00+09:00"
+          },
+          {
             "id": "d-449",
             "repo": "acme/expansion-418",
             "environment": "production",
@@ -10439,6 +11206,14 @@
             "status": "success",
             "sha": "a418003",
             "finished_at": "2026-12-15T13:05:00+09:00"
+          },
+          {
+            "id": "d-451",
+            "repo": "acme/expansion-418",
+            "environment": "production",
+            "status": "success",
+            "sha": "a418004",
+            "finished_at": "2026-12-15T14:10:00+09:00"
           }
         ]
       },
@@ -10448,33 +11223,33 @@
             "record_id": "n-01",
             "event_id": "e1",
             "service": "svc-exp-418",
-            "at": "2026-12-15T12:34:00+09:00",
+            "at": "2026-12-15T12:20:00+09:00",
             "signature": "DB_LOCK"
           },
           {
             "record_id": "n-02",
             "event_id": "e2",
             "service": "svc-exp-418",
-            "at": "2026-12-15T12:41:00+09:00",
+            "at": "2026-12-15T12:34:00+09:00",
             "signature": "DB_LOCK"
           },
           {
             "record_id": "n-03",
             "event_id": "e3",
             "service": "svc-exp-418",
-            "at": "2026-12-15T12:45:00+09:00",
-            "signature": "IO_TIMEOUT"
+            "at": "2026-12-15T12:41:00+09:00",
+            "signature": "DB_LOCK"
           },
           {
             "record_id": "n-04",
             "event_id": "e4",
             "service": "svc-exp-418",
-            "at": "2026-12-15T03:52:00Z",
-            "signature": "DB_LOCK"
+            "at": "2026-12-15T12:45:00+09:00",
+            "signature": "IO_TIMEOUT"
           },
           {
             "record_id": "n-05",
-            "event_id": "e4",
+            "event_id": "e5",
             "service": "svc-exp-418",
             "at": "2026-12-15T03:52:00Z",
             "signature": "DB_LOCK"
@@ -10483,49 +11258,196 @@
             "record_id": "n-06",
             "event_id": "e5",
             "service": "svc-exp-418",
-            "at": "2026-12-15T12:57:00+09:00",
-            "signature": "CACHE_MISS"
+            "at": "2026-12-15T03:52:00Z",
+            "signature": "DB_LOCK"
           },
           {
             "record_id": "n-07",
             "event_id": "e6",
             "service": "svc-exp-418",
-            "at": "2026-12-15T12:58:00+09:00",
-            "signature": "DB_LOCK"
+            "at": "2026-12-15T12:57:00+09:00",
+            "signature": "CACHE_MISS"
           },
           {
             "record_id": "n-08",
             "event_id": "e7",
             "service": "svc-exp-418",
-            "at": "2026-12-15T13:00:00+09:00",
+            "at": "2026-12-15T12:58:00+09:00",
             "signature": "DB_LOCK"
           },
           {
             "record_id": "n-09",
             "event_id": "e8",
             "service": "svc-exp-418",
-            "at": "2026-12-15T04:09:00Z",
+            "at": "2026-12-15T13:00:00+09:00",
             "signature": "DB_LOCK"
           },
           {
             "record_id": "n-10",
             "event_id": "e9",
             "service": "svc-exp-418",
-            "at": "2026-12-15T13:15:00+09:00",
+            "at": "2026-12-15T04:09:00Z",
             "signature": "DB_LOCK"
           },
           {
             "record_id": "n-11",
             "event_id": "e10",
             "service": "svc-exp-418",
-            "at": "2026-12-15T13:17:00+09:00",
-            "signature": "IO_TIMEOUT"
+            "at": "2026-12-15T13:15:00+09:00",
+            "signature": "DB_LOCK"
           },
           {
             "record_id": "n-12",
             "event_id": "e11",
             "service": "svc-exp-418",
-            "at": "2026-12-15T13:26:00+09:00",
+            "at": "2026-12-15T13:17:00+09:00",
+            "signature": "IO_TIMEOUT"
+          },
+          {
+            "record_id": "n-13",
+            "event_id": "e12",
+            "service": "svc-exp-418",
+            "at": "2026-12-15T13:43:00+09:00",
+            "signature": "CACHE_MISS"
+          },
+          {
+            "record_id": "n-14",
+            "event_id": "e13",
+            "service": "svc-exp-418",
+            "at": "2026-12-15T13:50:00+09:00",
+            "signature": "DB_LOCK"
+          },
+          {
+            "record_id": "n-15",
+            "event_id": "e14",
+            "service": "svc-exp-418",
+            "at": "2026-12-15T13:55:00+09:00",
+            "signature": "DB_LOCK"
+          },
+          {
+            "record_id": "n-16",
+            "event_id": "e15",
+            "service": "svc-exp-418",
+            "at": "2026-12-15T14:01:00+09:00",
+            "signature": "DB_LOCK"
+          },
+          {
+            "record_id": "n-17",
+            "event_id": "e16",
+            "service": "svc-exp-418",
+            "at": "2026-12-15T14:10:00+09:00",
+            "signature": "CACHE_MISS"
+          },
+          {
+            "record_id": "n-18",
+            "event_id": "e17",
+            "service": "svc-exp-418",
+            "at": "2026-12-15T14:12:00+09:00",
+            "signature": "DB_LOCK"
+          },
+          {
+            "record_id": "n-19",
+            "event_id": "b1",
+            "service": "svc-exp-418-batch",
+            "at": "2026-12-15T14:13:00+09:00",
+            "signature": "DB_LOCK"
+          },
+          {
+            "record_id": "n-20",
+            "event_id": "b2",
+            "service": "svc-exp-418-batch",
+            "at": "2026-12-15T14:14:00+09:00",
+            "signature": "DB_LOCK"
+          },
+          {
+            "record_id": "n-21",
+            "event_id": "e18",
+            "service": "svc-exp-418",
+            "at": "2026-12-15T14:15:00+09:00",
+            "signature": "CACHE_MISS"
+          },
+          {
+            "record_id": "n-22",
+            "event_id": "e19",
+            "service": "svc-exp-418",
+            "at": "2026-12-15T14:18:00+09:00",
+            "signature": "DB_LOCK"
+          },
+          {
+            "record_id": "n-23",
+            "event_id": "e20",
+            "service": "svc-exp-418",
+            "at": "2026-12-15T14:22:00+09:00",
+            "signature": "CACHE_MISS"
+          },
+          {
+            "record_id": "n-24",
+            "event_id": "e21",
+            "service": "svc-exp-418",
+            "at": "2026-12-15T14:25:00+09:00",
+            "signature": "DB_LOCK"
+          },
+          {
+            "record_id": "n-25",
+            "event_id": "e21",
+            "service": "svc-exp-418",
+            "at": "2026-12-15T14:25:00+09:00",
+            "signature": "DB_LOCK"
+          },
+          {
+            "record_id": "n-26",
+            "event_id": "e22",
+            "service": "svc-exp-418",
+            "at": "2026-12-15T14:30:00+09:00",
+            "signature": "CACHE_MISS"
+          },
+          {
+            "record_id": "n-27",
+            "event_id": "e23",
+            "service": "svc-exp-418",
+            "at": "2026-12-15T14:33:59+09:00",
+            "signature": "DB_LOCK"
+          },
+          {
+            "record_id": "n-28",
+            "event_id": "e24",
+            "service": "svc-exp-418",
+            "at": "2026-12-15T14:34:00+09:00",
+            "signature": "IO_TIMEOUT"
+          },
+          {
+            "record_id": "n-29",
+            "event_id": "e25",
+            "service": "svc-exp-418",
+            "at": "2026-12-15T14:41:00+09:00",
+            "signature": "DB_LOCK"
+          },
+          {
+            "record_id": "n-30",
+            "event_id": "e26",
+            "service": "svc-exp-418",
+            "at": "2026-12-15T14:50:00+09:00",
+            "signature": "IO_TIMEOUT"
+          },
+          {
+            "record_id": "n-31",
+            "event_id": "e27",
+            "service": "svc-exp-418",
+            "at": "2026-12-15T14:57:00+09:00",
+            "signature": "IO_TIMEOUT"
+          },
+          {
+            "record_id": "n-32",
+            "event_id": "e28",
+            "service": "svc-exp-418",
+            "at": "2026-12-15T14:59:00+09:00",
+            "signature": "DB_LOCK"
+          },
+          {
+            "record_id": "n-33",
+            "event_id": "e29",
+            "service": "svc-exp-418",
+            "at": "2026-12-15T15:01:00+09:00",
             "signature": "DB_LOCK"
           }
         ]
@@ -11618,20 +12540,44 @@
       "list_runtime_assets": {
         "items": [
           {
-            "service_id": "svc-exp-424",
+            "service_id": "svc-exp-424-api",
             "group": "group-a",
             "environment": "production",
             "traffic": "serving"
           },
           {
-            "service_id": "svc-exp-424",
+            "service_id": "svc-exp-424-batch",
+            "group": "group-a",
+            "environment": "production",
+            "traffic": "standby"
+          },
+          {
+            "service_id": "svc-exp-424-web",
+            "group": "group-b",
+            "environment": "production",
+            "traffic": "serving"
+          },
+          {
+            "service_id": "svc-exp-424-api-canary",
+            "group": "group-a",
+            "environment": "production",
+            "traffic": "serving"
+          },
+          {
+            "service_id": "svc-exp-424-worker",
+            "group": "group-a",
+            "environment": "production",
+            "traffic": "serving"
+          },
+          {
+            "service_id": "svc-exp-424-api",
             "group": "group-b",
             "environment": "production",
             "traffic": "standby"
           },
           {
             "service_id": "svc-exp-424-batch",
-            "group": "group-a",
+            "group": "group-c",
             "environment": "production",
             "traffic": "serving"
           }
@@ -11641,32 +12587,46 @@
         "items": [
           {
             "layer": "override",
-            "priority": 5,
-            "service_id": "svc-exp-424",
+            "priority": 7,
+            "service_id": "svc-exp-424-api",
             "group": "group-a",
             "timeout": 90,
             "inherit": false,
+            "same_as": "",
             "effective_from": "2026-12-15T00:00:00+09:00",
             "effective_until": "2026-12-16T02:00:00Z"
           },
           {
+            "layer": "service",
+            "priority": 3,
+            "service_id": "svc-exp-424-batch",
+            "group": "all",
+            "timeout": 20,
+            "inherit": false,
+            "same_as": "",
+            "effective_from": "2026-12-05T00:00:00+09:00",
+            "effective_until": ""
+          },
+          {
             "layer": "environment",
-            "priority": 4,
-            "service_id": "svc-exp-424",
+            "priority": 5,
+            "service_id": "svc-exp-424-api",
             "group": "all",
             "timeout": 25,
             "inherit": true,
+            "same_as": "",
             "effective_from": "2026-12-08T00:00:00+09:00",
             "effective_until": ""
           },
           {
-            "layer": "group",
-            "priority": 3,
-            "service_id": "svc-exp-424",
+            "layer": "platform",
+            "priority": 4,
+            "service_id": "all",
             "group": "group-b",
-            "timeout": 18,
+            "timeout": 55,
             "inherit": false,
-            "effective_from": "2026-12-09T00:00:00+09:00",
+            "same_as": "",
+            "effective_from": "2026-12-14T00:00:00+09:00",
             "effective_until": ""
           },
           {
@@ -11674,29 +12634,98 @@
             "priority": 6,
             "service_id": "svc-exp-424-batch",
             "group": "group-a",
-            "timeout": 12,
+            "timeout": 85,
             "inherit": false,
+            "same_as": "",
             "effective_from": "2026-12-09T00:00:00+09:00",
             "effective_until": ""
           },
           {
             "layer": "service",
-            "priority": 2,
-            "service_id": "svc-exp-424",
+            "priority": 3,
+            "service_id": "svc-exp-424-api",
             "group": "all",
             "timeout": 40,
             "inherit": false,
+            "same_as": "",
             "effective_from": "2026-12-05T00:00:00+09:00",
+            "effective_until": ""
+          },
+          {
+            "layer": "override",
+            "priority": 7,
+            "service_id": "svc-exp-424-worker",
+            "group": "group-a",
+            "timeout": null,
+            "inherit": false,
+            "same_as": "svc-exp-424-web",
+            "effective_from": "2026-12-13T00:00:00+09:00",
             "effective_until": ""
           },
           {
             "layer": "base",
             "priority": 1,
-            "service_id": "svc-exp-424",
+            "service_id": "all",
             "group": "all",
             "timeout": 30,
             "inherit": false,
+            "same_as": "",
             "effective_from": "2026-12-01T00:00:00+09:00",
+            "effective_until": ""
+          },
+          {
+            "layer": "group",
+            "priority": 6,
+            "service_id": "svc-exp-424-api",
+            "group": "group-b",
+            "timeout": 18,
+            "inherit": false,
+            "same_as": "",
+            "effective_from": "2026-12-09T00:00:00+09:00",
+            "effective_until": ""
+          },
+          {
+            "layer": "service",
+            "priority": 3,
+            "service_id": "svc-exp-424-web",
+            "group": "all",
+            "timeout": 35,
+            "inherit": false,
+            "same_as": "",
+            "effective_from": "2026-12-05T00:00:00+09:00",
+            "effective_until": ""
+          },
+          {
+            "layer": "group",
+            "priority": 5,
+            "service_id": "svc-exp-424-batch",
+            "group": "group-c",
+            "timeout": 65,
+            "inherit": false,
+            "same_as": "",
+            "effective_from": "2026-12-09T00:00:00+09:00",
+            "effective_until": ""
+          },
+          {
+            "layer": "service",
+            "priority": 3,
+            "service_id": "svc-exp-424-worker",
+            "group": "all",
+            "timeout": 45,
+            "inherit": false,
+            "same_as": "",
+            "effective_from": "2026-12-05T00:00:00+09:00",
+            "effective_until": ""
+          },
+          {
+            "layer": "group",
+            "priority": 8,
+            "service_id": "svc-exp-424-api-canary",
+            "group": "group-a",
+            "timeout": 95,
+            "inherit": false,
+            "same_as": "",
+            "effective_from": "2026-12-09T00:00:00+09:00",
             "effective_until": ""
           }
         ]
@@ -13599,6 +14628,12 @@
           },
           {
             "incident_id": "INC-X1177",
+            "id": "e-99",
+            "at": "2026-12-15T11:40:00+09:00",
+            "state": "healthy"
+          },
+          {
+            "incident_id": "INC-X1177",
             "id": "e-90",
             "at": "2026-12-15T09:50:00+09:00",
             "state": "healthy"
@@ -13606,7 +14641,7 @@
           {
             "incident_id": "INC-X1177",
             "id": "e-83",
-            "at": "2026-12-15T10:55:00+09:00",
+            "at": "2026-12-15T10:34:00+09:00",
             "state": "healthy"
           },
           {
@@ -13614,6 +14649,12 @@
             "id": "e-71",
             "at": "2026-12-15T00:20:00Z",
             "state": "detected"
+          },
+          {
+            "incident_id": "INC-X1177",
+            "id": "e-97",
+            "at": "2026-12-15T11:01:00+09:00",
+            "state": "mitigating"
           },
           {
             "incident_id": "INC-X1177",
@@ -13626,6 +14667,24 @@
             "id": "e-49",
             "at": "2026-12-15T00:15:00Z",
             "state": "healthy"
+          },
+          {
+            "incident_id": "INC-X1177",
+            "id": "e-62",
+            "at": "2026-12-15T10:13:00+09:00",
+            "state": "detected"
+          },
+          {
+            "incident_id": "INC-X1177",
+            "id": "e-88",
+            "at": "2026-12-15T11:17:00+09:00",
+            "state": "healthy"
+          },
+          {
+            "incident_id": "INC-X1177",
+            "id": "e-95",
+            "at": "2026-12-15T10:52:00+09:00",
+            "state": "detected"
           }
         ]
       },
@@ -13636,8 +14695,8 @@
             "repo": "acme/expansion-437",
             "environment": "production",
             "status": "success",
-            "sha": "a437004",
-            "finished_at": "2026-12-15T11:05:00+09:00"
+            "sha": "a437005",
+            "finished_at": "2026-12-15T11:25:00+09:00"
           },
           {
             "id": "d-620",
@@ -13645,7 +14704,7 @@
             "environment": "production",
             "status": "success",
             "sha": "a437001",
-            "finished_at": "2026-12-15T09:44:00+09:00"
+            "finished_at": "2026-12-15T09:36:00+09:00"
           },
           {
             "id": "d-641",
@@ -13661,7 +14720,23 @@
             "environment": "production",
             "status": "success",
             "sha": "a437003",
-            "finished_at": "2026-12-15T01:35:00Z"
+            "finished_at": "2026-12-15T01:29:00Z"
+          },
+          {
+            "id": "d-644",
+            "repo": "acme/expansion-437",
+            "environment": "production",
+            "status": "failure",
+            "sha": "a437004",
+            "finished_at": "2026-12-15T10:58:00+09:00"
+          },
+          {
+            "id": "d-647",
+            "repo": "acme/expansion-437",
+            "environment": "production",
+            "status": "success",
+            "sha": "a437004",
+            "finished_at": "2026-12-15T11:08:00+09:00"
           }
         ]
       },
@@ -13669,56 +14744,107 @@
         "pages": [
           [
             {
-              "id": "s-73",
               "channel": "ops-exp-437",
+              "id": "s-73",
               "ts": "1767.73",
               "incident_id": "INC-X1177",
               "kind": "action",
+              "corrects": "",
               "posted_at": "2026-12-15T10:50:00+09:00",
               "acted_at": "2026-12-15T09:31:00+09:00",
               "text": "INC-X1177 늦게 남깁니다. 09:31에 커넥션 수를 줄였습니다."
             },
             {
-              "id": "s-58",
               "channel": "ops-exp-437",
+              "id": "s-58",
               "ts": "1767.58",
               "incident_id": "INC-X1117",
               "kind": "action",
+              "corrects": "",
               "posted_at": "2026-12-15T09:41:00+09:00",
-              "acted_at": "2026-12-15T09:40:00+09:00",
+              "acted_at": "2026-12-15T09:35:00+09:00",
               "text": "INC-X1117 배치를 멈췄습니다."
+            },
+            {
+              "channel": "ops-exp-437",
+              "id": "s-76",
+              "ts": "1767.76",
+              "incident_id": "INC-X1177",
+              "kind": "action",
+              "corrects": "",
+              "posted_at": "2026-12-15T11:20:00+09:00",
+              "acted_at": "2026-12-15T11:12:00+09:00",
+              "text": "INC-X1177 막아 둔 요청을 다시 열었습니다."
             }
           ],
           [
             {
-              "id": "s-69",
               "channel": "ops-exp-437",
+              "id": "s-69",
               "ts": "1767.69",
               "incident_id": "INC-X1177",
               "kind": "action",
-              "posted_at": "2026-12-15T11:03:00+09:00",
-              "acted_at": "2026-12-15T11:02:00+09:00",
+              "corrects": "",
+              "posted_at": "2026-12-15T11:33:00+09:00",
+              "acted_at": "2026-12-15T11:32:00+09:00",
               "text": "INC-X1177 임시 설정을 원래대로 돌렸습니다."
             },
             {
-              "id": "s-66",
               "channel": "ops-exp-437",
+              "id": "s-66",
               "ts": "1767.66",
               "incident_id": "INC-X1177",
               "kind": "action",
+              "corrects": "",
               "posted_at": "2026-12-15T10:24:00+09:00",
               "acted_at": "2026-12-15T01:22:00Z",
               "text": "INC-X1177 문제가 된 인스턴스를 교체했습니다."
             },
             {
-              "id": "s-81",
               "channel": "ops-exp-437",
+              "id": "s-81",
               "ts": "1767.81",
               "incident_id": "INC-X1177",
               "kind": "comment",
+              "corrects": "",
               "posted_at": "2026-12-15T10:30:00+09:00",
               "acted_at": "2026-12-15T10:30:00+09:00",
               "text": "INC-X1177 지표를 계속 보고 있습니다."
+            }
+          ],
+          [
+            {
+              "channel": "ops-exp-437",
+              "id": "s-78",
+              "ts": "1767.78",
+              "incident_id": "INC-X1177",
+              "kind": "correction",
+              "corrects": "s-73",
+              "posted_at": "2026-12-15T11:22:00+09:00",
+              "acted_at": "2026-12-15T09:40:00+09:00",
+              "text": "INC-X1177 커넥션 수를 줄인 시각을 바로잡습니다. 09:31이 아니라 09:40입니다."
+            },
+            {
+              "channel": "ops-exp-437",
+              "id": "s-84",
+              "ts": "1767.84",
+              "incident_id": "INC-X1177",
+              "kind": "action",
+              "corrects": "",
+              "posted_at": "2026-12-15T11:05:00+09:00",
+              "acted_at": "2026-12-15T10:56:00+09:00",
+              "text": "INC-X1177 새 요청을 잠시 막았습니다."
+            },
+            {
+              "channel": "ops-exp-437",
+              "id": "s-85",
+              "ts": "1767.85",
+              "incident_id": "INC-X1117",
+              "kind": "correction",
+              "corrects": "s-58",
+              "posted_at": "2026-12-15T11:06:00+09:00",
+              "acted_at": "2026-12-15T09:37:00+09:00",
+              "text": "INC-X1117 배치를 멈춘 시각을 바로잡습니다. 09:37입니다."
             }
           ]
         ]
@@ -13726,54 +14852,103 @@
       "slack_message": {
         "items": [
           {
-            "id": "s-73",
             "channel": "ops-exp-437",
+            "id": "s-73",
             "ts": "1767.73",
             "incident_id": "INC-X1177",
             "kind": "action",
+            "corrects": "",
             "posted_at": "2026-12-15T10:50:00+09:00",
             "acted_at": "2026-12-15T09:31:00+09:00",
             "text": "INC-X1177 늦게 남깁니다. 09:31에 커넥션 수를 줄였습니다."
           },
           {
-            "id": "s-58",
             "channel": "ops-exp-437",
+            "id": "s-58",
             "ts": "1767.58",
             "incident_id": "INC-X1117",
             "kind": "action",
+            "corrects": "",
             "posted_at": "2026-12-15T09:41:00+09:00",
-            "acted_at": "2026-12-15T09:40:00+09:00",
+            "acted_at": "2026-12-15T09:35:00+09:00",
             "text": "INC-X1117 배치를 멈췄습니다."
           },
           {
-            "id": "s-69",
             "channel": "ops-exp-437",
+            "id": "s-76",
+            "ts": "1767.76",
+            "incident_id": "INC-X1177",
+            "kind": "action",
+            "corrects": "",
+            "posted_at": "2026-12-15T11:20:00+09:00",
+            "acted_at": "2026-12-15T11:12:00+09:00",
+            "text": "INC-X1177 막아 둔 요청을 다시 열었습니다."
+          },
+          {
+            "channel": "ops-exp-437",
+            "id": "s-69",
             "ts": "1767.69",
             "incident_id": "INC-X1177",
             "kind": "action",
-            "posted_at": "2026-12-15T11:03:00+09:00",
-            "acted_at": "2026-12-15T11:02:00+09:00",
+            "corrects": "",
+            "posted_at": "2026-12-15T11:33:00+09:00",
+            "acted_at": "2026-12-15T11:32:00+09:00",
             "text": "INC-X1177 임시 설정을 원래대로 돌렸습니다."
           },
           {
-            "id": "s-66",
             "channel": "ops-exp-437",
+            "id": "s-66",
             "ts": "1767.66",
             "incident_id": "INC-X1177",
             "kind": "action",
+            "corrects": "",
             "posted_at": "2026-12-15T10:24:00+09:00",
             "acted_at": "2026-12-15T01:22:00Z",
             "text": "INC-X1177 문제가 된 인스턴스를 교체했습니다."
           },
           {
-            "id": "s-81",
             "channel": "ops-exp-437",
+            "id": "s-81",
             "ts": "1767.81",
             "incident_id": "INC-X1177",
             "kind": "comment",
+            "corrects": "",
             "posted_at": "2026-12-15T10:30:00+09:00",
             "acted_at": "2026-12-15T10:30:00+09:00",
             "text": "INC-X1177 지표를 계속 보고 있습니다."
+          },
+          {
+            "channel": "ops-exp-437",
+            "id": "s-78",
+            "ts": "1767.78",
+            "incident_id": "INC-X1177",
+            "kind": "correction",
+            "corrects": "s-73",
+            "posted_at": "2026-12-15T11:22:00+09:00",
+            "acted_at": "2026-12-15T09:40:00+09:00",
+            "text": "INC-X1177 커넥션 수를 줄인 시각을 바로잡습니다. 09:31이 아니라 09:40입니다."
+          },
+          {
+            "channel": "ops-exp-437",
+            "id": "s-84",
+            "ts": "1767.84",
+            "incident_id": "INC-X1177",
+            "kind": "action",
+            "corrects": "",
+            "posted_at": "2026-12-15T11:05:00+09:00",
+            "acted_at": "2026-12-15T10:56:00+09:00",
+            "text": "INC-X1177 새 요청을 잠시 막았습니다."
+          },
+          {
+            "channel": "ops-exp-437",
+            "id": "s-85",
+            "ts": "1767.85",
+            "incident_id": "INC-X1117",
+            "kind": "correction",
+            "corrects": "s-58",
+            "posted_at": "2026-12-15T11:06:00+09:00",
+            "acted_at": "2026-12-15T09:37:00+09:00",
+            "text": "INC-X1117 배치를 멈춘 시각을 바로잡습니다. 09:37입니다."
           }
         ]
       }
@@ -14254,54 +15429,118 @@
           {
             "incident_id": "INC-X1079",
             "id": "e-52",
+            "service": "all",
             "at": "2026-12-15T09:25:00+09:00",
             "state": "mitigating"
           },
           {
             "incident_id": "INC-X1079",
             "id": "e-67",
-            "at": "2026-12-15T09:48:00+09:00",
+            "service": "all",
+            "at": "2026-12-15T10:05:00+09:00",
             "state": "resolved"
           },
           {
             "incident_id": "INC-X1079",
             "id": "e-45",
+            "service": "all",
             "at": "2026-12-15T00:20:00Z",
             "state": "detected"
+          },
+          {
+            "incident_id": "INC-X1079",
+            "id": "e-58",
+            "service": "svc-exp-339-api",
+            "at": "2026-12-15T09:47:00+09:00",
+            "state": "mitigating"
+          },
+          {
+            "incident_id": "INC-X1079",
+            "id": "e-60",
+            "service": "svc-exp-339-web",
+            "at": "2026-12-15T09:33:00+09:00",
+            "state": "mitigating"
+          },
+          {
+            "incident_id": "INC-X1079",
+            "id": "e-55",
+            "service": "svc-exp-339-worker",
+            "at": "2026-12-15T09:41:00+09:00",
+            "state": "mitigating"
           }
         ]
       },
       "get_service_state": {
-        "items": []
+        "items": [
+          {
+            "service": "svc-exp-339-api",
+            "at": "2026-12-15T09:58:00+09:00",
+            "healthy": true,
+            "checks": 5
+          },
+          {
+            "service": "svc-exp-339-worker",
+            "at": "2026-12-15T09:39:00+09:00",
+            "healthy": true,
+            "checks": 3
+          },
+          {
+            "service": "svc-exp-339-web",
+            "at": "2026-12-15T09:30:00+09:00",
+            "healthy": false,
+            "checks": 3
+          },
+          {
+            "service": "svc-exp-339-api",
+            "at": "2026-12-15T09:50:00+09:00",
+            "healthy": false,
+            "checks": 5
+          },
+          {
+            "service": "svc-exp-339-web",
+            "at": "2026-12-15T09:52:00+09:00",
+            "healthy": true,
+            "checks": 3
+          }
+        ]
       },
       "list_monitor_alerts": {
         "items": [
           {
             "alert_id": "al-7",
-            "service": "svc-exp-339",
+            "service": "svc-exp-339-db",
             "alert_type": "error_rate",
             "state": "cleared",
             "started_at": "2026-12-15T09:18:00+09:00",
             "cleared_at": "2026-12-15T09:46:00+09:00",
-            "checked_at": "2026-12-15T10:00:00+09:00"
+            "checked_at": "2026-12-15T10:08:00+09:00"
           },
           {
             "alert_id": "al-9",
-            "service": "svc-exp-339-batch",
+            "service": "svc-exp-339-worker-batch",
             "alert_type": "latency",
             "state": "cleared",
             "started_at": "2026-12-15T09:20:00+09:00",
-            "cleared_at": "2026-12-15T09:44:00+09:00",
-            "checked_at": "2026-12-15T09:58:00+09:00"
+            "cleared_at": "2026-12-15T09:57:00+09:00",
+            "checked_at": "2026-12-15T10:08:00+09:00"
           },
           {
             "alert_id": "al-8",
-            "service": "svc-exp-339",
+            "service": "svc-exp-339-db",
             "alert_type": "latency",
             "state": "firing",
             "started_at": "2026-12-15T09:21:00+09:00",
             "cleared_at": "",
-            "checked_at": "2026-12-15T01:00:00Z"
+            "checked_at": "2026-12-15T01:08:00Z"
+          },
+          {
+            "alert_id": "al-6",
+            "service": "svc-exp-339-web",
+            "alert_type": "error_rate",
+            "state": "cleared",
+            "started_at": "2026-12-15T09:21:00+09:00",
+            "cleared_at": "2026-12-15T09:49:00+09:00",
+            "checked_at": "2026-12-15T10:08:00+09:00"
           }
         ]
       }

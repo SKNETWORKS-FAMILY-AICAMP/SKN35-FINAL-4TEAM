@@ -5,7 +5,7 @@
       "seq": 1,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-20T03:58:29.141374+00:00",
+      "started_at": "2026-12-20T05:24:48.488570+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -34,7 +34,7 @@
       "seq": 2,
       "kind": "tool",
       "name": "get_business_context",
-      "started_at": "2026-12-20T03:58:29.154864+00:00",
+      "started_at": "2026-12-20T05:24:48.489284+00:00",
       "duration_sec": 0,
       "tool_args": {},
       "tool_result": "{\"context\": {\"repo\": \"acme/expansion-437\", \"service\": \"svc-exp-437\", \"channel\": \"ops-exp-437\", \"incident_id\": \"INC-X1177\", \"now\": \"2026-12-16T12:00:00+09:00\", \"timezone\": \"Asia/Seoul\"}}"
@@ -43,7 +43,7 @@
       "seq": 3,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-20T03:58:29.154864+00:00",
+      "started_at": "2026-12-20T05:24:48.489284+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -72,18 +72,18 @@
       "seq": 4,
       "kind": "tool",
       "name": "list_incident_events",
-      "started_at": "2026-12-20T03:58:29.157875+00:00",
+      "started_at": "2026-12-20T05:24:48.489284+00:00",
       "duration_sec": 0,
       "tool_args": {
         "incident_id": "INC-X1177"
       },
-      "tool_result": "{\"items\": [{\"incident_id\": \"INC-X1177\", \"id\": \"e-58\", \"at\": \"2026-12-15T10:10:00+09:00\", \"state\": \"detected\"}, {\"incident_id\": \"INC-X1177\", \"id\": \"e-90\", \"at\": \"2026-12-15T09:50:00+09:00\", \"state\": \"healthy\"}, {\"incident_id\": \"INC-X1177\", \"id\": \"e-83\", \"at\": \"2026-12-15T10:55:00+09:00\", \"state\": \"healthy\"}, {\"incident_id\": \"INC-X1177\", \"id\": \"e-71\", \"at\": \"2026-12-15T00:20:00Z\", \"state\": \"detected\"}, {\"incident_id\": \"INC-X1177\", \"id\": \"e-64\", \"at\": \"2026-12-15T09:25:00+09:00\", \"state\": \"mitigating\"}, {\"incident_id\": \"INC-X1177\", \"id\": \"e-49\", \"at\": \"2026-12-15T00:15:00Z\", \"state\": \"healthy\"}], \"next_cursor\": null}"
+      "tool_result": "{\"items\": [{\"incident_id\": \"INC-X1177\", \"id\": \"e-58\", \"at\": \"2026-12-15T10:10:00+09:00\", \"state\": \"detected\"}, {\"incident_id\": \"INC-X1177\", \"id\": \"e-99\", \"at\": \"2026-12-15T11:40:00+09:00\", \"state\": \"healthy\"}, {\"incident_id\": \"INC-X1177\", \"id\": \"e-90\", \"at\": \"2026-12-15T09:50:00+09:00\", \"state\": \"healthy\"}, {\"incident_id\": \"INC-X1177\", \"id\": \"e-83\", \"at\": \"2026-12-15T10:34:00+09:00\", \"state\": \"healthy\"}, {\"incident_id\": \"INC-X1177\", \"id\": \"e-71\", \"at\": \"2026-12-15T00:20:00Z\", \"state\": \"detected\"}, {\"incident_id\": \"INC-X1177\", \"id\": \"e-97\", \"at\": \"2026-12-15T11:01:00+09:00\", \"state\": \"mitigating\"}, {\"incident_id\": \"INC-X1177\", \"id\": \"e-64\", \"at\": \"2026-12-15T09:25:00+09:00\", \"state\": \"mitigating\"}, {\"incident_id\": \"INC-X1177\", \"id\": \"e-49\", \"at\": \"2026-12-15T00:15:00Z\", \"state\": \"healthy\"}, {\"incident_id\": \"INC-X1177\", \"id\": \"e-62\", \"at\": \"2026-12-15T10:13:00+09:00\", \"state\": \"detected\"}, {\"incident_id\": \"INC-X1177\", \"id\": \"e-88\", \"at\": \"2026-12-15T11:17:00+09:00\", \"state\": \"healthy\"}, {\"incident_id\": \"INC-X1177\", \"id\": \"e-95\", \"at\": \"2026-12-15T10:52:00+09:00\", \"state\": \"detected\"}], \"next_cursor\": null}"
     },
     {
       "seq": 5,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-20T03:58:29.157875+00:00",
+      "started_at": "2026-12-20T05:24:48.489284+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -112,18 +112,18 @@
       "seq": 6,
       "kind": "tool",
       "name": "list_deployments",
-      "started_at": "2026-12-20T03:58:29.168564+00:00",
+      "started_at": "2026-12-20T05:24:48.497139+00:00",
       "duration_sec": 0,
       "tool_args": {
         "repo": "acme/expansion-437"
       },
-      "tool_result": "{\"items\": [{\"id\": \"d-618\", \"repo\": \"acme/expansion-437\", \"environment\": \"production\", \"status\": \"success\", \"sha\": \"a437004\", \"finished_at\": \"2026-12-15T11:05:00+09:00\"}, {\"id\": \"d-620\", \"repo\": \"acme/expansion-437\", \"environment\": \"production\", \"status\": \"success\", \"sha\": \"a437001\", \"finished_at\": \"2026-12-15T09:44:00+09:00\"}, {\"id\": \"d-641\", \"repo\": \"acme/expansion-437\", \"environment\": \"staging\", \"status\": \"success\", \"sha\": \"a437003\", \"finished_at\": \"2026-12-15T10:20:00+09:00\"}, {\"id\": \"d-633\", \"repo\": \"acme/expansion-437\", \"environment\": \"production\", \"status\": \"success\", \"sha\": \"a437003\", \"finished_at\": \"2026-12-15T01:35:00Z\"}], \"next_cursor\": null}"
+      "tool_result": "{\"items\": [{\"id\": \"d-618\", \"repo\": \"acme/expansion-437\", \"environment\": \"production\", \"status\": \"success\", \"sha\": \"a437005\", \"finished_at\": \"2026-12-15T11:25:00+09:00\"}, {\"id\": \"d-620\", \"repo\": \"acme/expansion-437\", \"environment\": \"production\", \"status\": \"success\", \"sha\": \"a437001\", \"finished_at\": \"2026-12-15T09:36:00+09:00\"}, {\"id\": \"d-641\", \"repo\": \"acme/expansion-437\", \"environment\": \"staging\", \"status\": \"success\", \"sha\": \"a437003\", \"finished_at\": \"2026-12-15T10:20:00+09:00\"}, {\"id\": \"d-633\", \"repo\": \"acme/expansion-437\", \"environment\": \"production\", \"status\": \"success\", \"sha\": \"a437003\", \"finished_at\": \"2026-12-15T01:29:00Z\"}, {\"id\": \"d-644\", \"repo\": \"acme/expansion-437\", \"environment\": \"production\", \"status\": \"failure\", \"sha\": \"a437004\", \"finished_at\": \"2026-12-15T10:58:00+09:00\"}, {\"id\": \"d-647\", \"repo\": \"acme/expansion-437\", \"environment\": \"production\", \"status\": \"success\", \"sha\": \"a437004\", \"finished_at\": \"2026-12-15T11:08:00+09:00\"}], \"next_cursor\": null}"
     },
     {
       "seq": 7,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-20T03:58:29.168564+00:00",
+      "started_at": "2026-12-20T05:24:48.497139+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -152,18 +152,18 @@
       "seq": 8,
       "kind": "tool",
       "name": "slack_search",
-      "started_at": "2026-12-20T03:58:29.174177+00:00",
+      "started_at": "2026-12-20T05:24:48.499149+00:00",
       "duration_sec": 0,
       "tool_args": {
         "query": "INC-X1177"
       },
-      "tool_result": "{\"items\": [{\"id\": \"s-73\", \"channel\": \"ops-exp-437\", \"ts\": \"1767.73\", \"incident_id\": \"INC-X1177\", \"kind\": \"action\", \"posted_at\": \"2026-12-15T10:50:00+09:00\", \"acted_at\": \"2026-12-15T09:31:00+09:00\", \"text\": \"INC-X1177 늦게 남깁니다. 09:31에 커넥션 수를 줄였습니다.\"}], \"next_cursor\": \"1\"}"
+      "tool_result": "{\"items\": [{\"channel\": \"ops-exp-437\", \"id\": \"s-73\", \"ts\": \"1767.73\", \"incident_id\": \"INC-X1177\", \"kind\": \"action\", \"corrects\": \"\", \"posted_at\": \"2026-12-15T10:50:00+09:00\", \"acted_at\": \"2026-12-15T09:31:00+09:00\", \"text\": \"INC-X1177 늦게 남깁니다. 09:31에 커넥션 수를 줄였습니다.\"}, {\"channel\": \"ops-exp-437\", \"id\": \"s-76\", \"ts\": \"1767.76\", \"incident_id\": \"INC-X1177\", \"kind\": \"action\", \"corrects\": \"\", \"posted_at\": \"2026-12-15T11:20:00+09:00\", \"acted_at\": \"2026-12-15T11:12:00+09:00\", \"text\": \"INC-X1177 막아 둔 요청을 다시 열었습니다.\"}], \"next_cursor\": \"1\"}"
     },
     {
       "seq": 9,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-20T03:58:29.174177+00:00",
+      "started_at": "2026-12-20T05:24:48.499149+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -192,19 +192,60 @@
       "seq": 10,
       "kind": "tool",
       "name": "slack_search",
-      "started_at": "2026-12-20T03:58:29.180094+00:00",
-      "duration_sec": 0.015999999945051968,
+      "started_at": "2026-12-20T05:24:48.501156+00:00",
+      "duration_sec": 0,
       "tool_args": {
         "query": "INC-X1177",
         "cursor": "1"
       },
-      "tool_result": "{\"items\": [{\"id\": \"s-69\", \"channel\": \"ops-exp-437\", \"ts\": \"1767.69\", \"incident_id\": \"INC-X1177\", \"kind\": \"action\", \"posted_at\": \"2026-12-15T11:03:00+09:00\", \"acted_at\": \"2026-12-15T11:02:00+09:00\", \"text\": \"INC-X1177 임시 설정을 원래대로 돌렸습니다.\"}, {\"id\": \"s-66\", \"channel\": \"ops-exp-437\", \"ts\": \"1767.66\", \"incident_id\": \"INC-X1177\", \"kind\": \"action\", \"posted_at\": \"2026-12-15T10:24:00+09:00\", \"acted_at\": \"2026-12-15T01:22:00Z\", \"text\": \"INC-X1177 문제가 된 인스턴스를 교체했습니다.\"}, {\"id\": \"s-81\", \"channel\": \"ops-exp-437\", \"ts\": \"1767.81\", \"incident_id\": \"INC-X1177\", \"kind\": \"comment\", \"posted_at\": \"2026-12-15T10:30:00+09:00\", \"acted_at\": \"2026-12-15T10:30:00+09:00\", \"text\": \"INC-X1177 지표를 계속 보고 있습니다.\"}], \"next_cursor\": null}"
+      "tool_result": "{\"items\": [{\"channel\": \"ops-exp-437\", \"id\": \"s-69\", \"ts\": \"1767.69\", \"incident_id\": \"INC-X1177\", \"kind\": \"action\", \"corrects\": \"\", \"posted_at\": \"2026-12-15T11:33:00+09:00\", \"acted_at\": \"2026-12-15T11:32:00+09:00\", \"text\": \"INC-X1177 임시 설정을 원래대로 돌렸습니다.\"}, {\"channel\": \"ops-exp-437\", \"id\": \"s-66\", \"ts\": \"1767.66\", \"incident_id\": \"INC-X1177\", \"kind\": \"action\", \"corrects\": \"\", \"posted_at\": \"2026-12-15T10:24:00+09:00\", \"acted_at\": \"2026-12-15T01:22:00Z\", \"text\": \"INC-X1177 문제가 된 인스턴스를 교체했습니다.\"}, {\"channel\": \"ops-exp-437\", \"id\": \"s-81\", \"ts\": \"1767.81\", \"incident_id\": \"INC-X1177\", \"kind\": \"comment\", \"corrects\": \"\", \"posted_at\": \"2026-12-15T10:30:00+09:00\", \"acted_at\": \"2026-12-15T10:30:00+09:00\", \"text\": \"INC-X1177 지표를 계속 보고 있습니다.\"}], \"next_cursor\": \"2\"}"
     },
     {
       "seq": 11,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-20T03:58:29.181609+00:00",
+      "started_at": "2026-12-20T05:24:48.501156+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 10673742,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c5",
+            "type": "function",
+            "function": {
+              "name": "slack_search",
+              "arguments": "{\"query\": \"INC-X1177\", \"cursor\": \"2\"}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 12,
+      "kind": "tool",
+      "name": "slack_search",
+      "started_at": "2026-12-20T05:24:48.505942+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "query": "INC-X1177",
+        "cursor": "2"
+      },
+      "tool_result": "{\"items\": [{\"channel\": \"ops-exp-437\", \"id\": \"s-78\", \"ts\": \"1767.78\", \"incident_id\": \"INC-X1177\", \"kind\": \"correction\", \"corrects\": \"s-73\", \"posted_at\": \"2026-12-15T11:22:00+09:00\", \"acted_at\": \"2026-12-15T09:40:00+09:00\", \"text\": \"INC-X1177 커넥션 수를 줄인 시각을 바로잡습니다. 09:31이 아니라 09:40입니다.\"}, {\"channel\": \"ops-exp-437\", \"id\": \"s-84\", \"ts\": \"1767.84\", \"incident_id\": \"INC-X1177\", \"kind\": \"action\", \"corrects\": \"\", \"posted_at\": \"2026-12-15T11:05:00+09:00\", \"acted_at\": \"2026-12-15T10:56:00+09:00\", \"text\": \"INC-X1177 새 요청을 잠시 막았습니다.\"}], \"next_cursor\": null}"
+    },
+    {
+      "seq": 13,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-20T05:24:48.506942+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -223,7 +264,7 @@
             "type": "function",
             "function": {
               "name": "submit_answer",
-              "arguments": "{\"answer\": {\"status\": \"completed\", \"event_ids\": [\"e-71\", \"e-64\", \"s-73\", \"d-620\", \"e-90\", \"e-58\", \"s-66\", \"d-633\", \"e-83\"]}}"
+              "arguments": "{\"answer\": {\"status\": \"completed\", \"event_ids\": [\"e-71\", \"e-64\", \"d-620\", \"s-73\", \"e-90\", \"e-58\", \"e-62\", \"s-66\", \"d-633\", \"e-83\", \"e-95\", \"s-84\", \"e-97\", \"d-647\", \"s-76\", \"e-88\"], \"outage_minutes\": 79}}"
             }
           }
         ]
@@ -231,14 +272,14 @@
     }
   ],
   "write_intents": [],
-  "final_answer": "{\"status\": \"completed\", \"event_ids\": [\"e-71\", \"e-64\", \"s-73\", \"d-620\", \"e-90\", \"e-58\", \"s-66\", \"d-633\", \"e-83\"]}",
+  "final_answer": "{\"status\": \"completed\", \"event_ids\": [\"e-71\", \"e-64\", \"d-620\", \"s-73\", \"e-90\", \"e-58\", \"e-62\", \"s-66\", \"d-633\", \"e-83\", \"e-95\", \"s-84\", \"e-97\", \"d-647\", \"s-76\", \"e-88\"], \"outage_minutes\": 79}",
   "run_outcome": "completed",
   "usage": {
     "in_tokens": 0,
     "out_tokens": 0,
     "cost_krw": 0.0,
     "llm_sec": 0,
-    "tool_sec": 0.015999999945051968,
+    "tool_sec": 0,
     "wait_sec": 0,
     "api_retries": 0
   }

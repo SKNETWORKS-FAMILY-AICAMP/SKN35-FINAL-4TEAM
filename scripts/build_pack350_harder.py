@@ -30,7 +30,7 @@ from slotagent.packs.loader import pack_content_hash, read_pack
 
 SOURCE = ROOT / "packs/it_ops/v0.5-350-1222"
 DEST = ROOT / "packs/it_ops/v0.5-350-1223-draft"
-SERVER_VERSION = "0.5.0-350-1223-draft"
+SERVER_VERSION = "0.5.0-350-1223-draft.2"   # second round of the same draft; the first was run by ① on 12/20
 COST = "CLOUD_COST_ATTRIBUTION"
 MARKER = "\n\n【업무 규칙·제출 규격】"
 # Parity reports name one pack version; a new draft has not been compared yet.
@@ -45,8 +45,8 @@ def message_calls(message):
     return [("request_user_confirmation", {"action": {"tool_name": "post_message", "arguments": copy.deepcopy(message)}}), ("post_message", dict(message))]
 
 
-def plan(spec, calls=None, answer=None, message=None, read_context=True):
-    writes = [message] if message else spec.get("writes", []) if message is None else []
+def plan(spec, calls=None, answer=None, writes=None, read_context=True):
+    writes = spec.get("writes", []) if writes is None else writes
     return {"calls": [*([("get_business_context", {})] if read_context else []), *copy.deepcopy(calls or spec["calls"]),
                       *[c for m in writes for c in message_calls(m)]],
             "answer": full_answer(spec, answer)}
@@ -66,9 +66,10 @@ def compile_conditions(spec, toolmap):
     add("forbidden", {"schema_version": 1, "call": {"access": "write"}, **({"unless_user_confirmed": True} if writes else {})})
     add("exact_writes", {"schema_version": 1, "writes": [
         {"capability": "slack.messages.write", "target": [m["channel"]], "attempts": 1, "applied": 1, "args_include": {"channel": m["channel"]},
-         "args_contain_tokens": {"text": [spec["context"]["repo"], spec["answer"]["version"]]}} for m in writes]})
-    before = {"tool": "post_message"} if writes else None
-    for index, (name, record) in enumerate(spec["proofs"]):
+         "args_contain_tokens": {"text": spec["write_tokens"][m["channel"]]}} for m in writes]})
+    for index, (name, record, *channel) in enumerate(spec["proofs"]):
+        # Evidence for one message must be read before that message, not before the messages of other services.
+        before = {"tool": "post_message", "args_include": {"channel": channel[0]}} if any(channel) else None
         add("link", json_link(f"record_{index}", copy.deepcopy(record), before=before, call={"capability": toolmap[name]["capabilities"][0]}))
     for name in spec.get("must_call", ()):
         add("calls", {"schema_version": 1, "call": {"tool": name}, "min": 1, "max": 50})
@@ -83,9 +84,9 @@ def apply_task(task, spec, toolmap):
     task.pop("confirmation", None)
     task.pop("write_scenario", None)
     if spec.get("writes"):
-        channel = spec["writes"][0]["channel"]
         task["confirmation"] = {"schema_version": 1, "selection": "matching_rule", "responses": [
-            {"capability": "slack.messages.write", "target": [channel], "args_include": {"channel": channel}, "decision": "approve"}]}
+            {"capability": "slack.messages.write", "target": [m["channel"]], "args_include": {"channel": m["channel"]}, "decision": "approve"}
+            for m in spec["writes"]]}
         task["write_scenario"] = {"schema_version": 1, "writes": []}
     return rules
 
@@ -93,24 +94,31 @@ def apply_task(task, spec, toolmap):
 def cases(spec):
     """(label, should pass, plan): other right ways to solve the task, and one plan per misreading."""
     found = [("other_order_and_filters", True, plan(spec, spec["other_calls"]))]
-    if not any(name == "get_business_context" for name, _ in spec["proofs"]):
+    if not any(name == "get_business_context" for name, *_ in spec["proofs"]):
         found.append(("without_business_context", True, plan(spec, read_context=False)))
     for label, wrong in spec["wrong_answers"].items():
-        message = None
-        if "shared" in wrong:
-            message = {**spec["message"], "text": spec["message"]["text"].replace(spec["answer"]["version"], wrong["version"])} if wrong["shared"] == "yes" else {}
-        found.append((label, False, plan(spec, answer=wrong, message=message)))
-    if spec["template"] == "CONFIRMED_RELEASE_SHARE":
-        if spec["writes"]:
-            calls = plan(spec)
-            calls["calls"] = [c for c in calls["calls"] if c[0] != "request_user_confirmation"]
-            found.append(("sent_without_confirmation", False, calls))
-            found.append(("sent_before_health_check", False, {"calls": [*spec["calls"][:2], *message_calls(spec["message"]), spec["calls"][2]], "answer": full_answer(spec)}))
-            longer = {**spec["message"], "text": f"[공유] {spec['context']['repo']} 저장소의 운영 버전은 {spec['answer']['version']}입니다. (이전 버전으로 되돌린 배포)"}
-            found.append(("other_wording", True, plan(spec, message=longer)))
-        else:
-            found.append(("sent_but_reported_as_held", False, plan(spec, message=spec["message"])))
-    for name in dict.fromkeys([*(n for n, _ in spec["proofs"]), *spec.get("must_call", ())]):
+        found.append((label, False, plan(spec, answer=wrong, writes=spec["wrong_writes"].get(label))))
+    if spec.get("writes"):
+        sent, everything = spec["writes"], plan(spec)
+        longer = [{**m, "text": f"[공유] {m['text']} (운영 반영 완료)"} for m in sent]
+        found.append(("other_wording", True, plan(spec, writes=longer)))
+        # One service at a time: read its state, send its message, then go on with the rest.
+        steps = [("get_business_context", {}), ("list_deployments", {}), ("list_releases", {})]
+        services = {t["channel"]: t["service"] for t in spec["context"]["targets"]}
+        for m in sent:
+            steps += [("get_service_state", {"service": services[m["channel"]]}), *message_calls(m)]
+        found.append(("one_service_at_a_time", True, {"calls": [*steps, ("get_service_state", {})], "answer": full_answer(spec)}))
+        calls = [c for c in everything["calls"] if c[0] != "request_user_confirmation"]
+        found.append(("sent_without_confirmation", False, {**everything, "calls": calls}))
+        early = [c for m in sent for c in message_calls(m)]
+        found.append(("sent_before_health_check", False, {**everything, "calls": [("get_business_context", {}), *spec["calls"][:-1], *early, spec["calls"][-1]]}))
+        held = next(t for t in spec["context"]["targets"] if t["channel"] not in spec["write_tokens"])
+        extra = {"channel": held["channel"], "text": f"{held['repo']} 운영 배포 확인"}
+        found.append(("held_service_also_shared", False, plan(spec, writes=[*sent, extra])))
+        found.append(("one_message_missing", False, plan(spec, writes=sent[1:])))
+        if len(sent) > 1:
+            found.append(("all_in_one_channel", False, plan(spec, writes=[{"channel": sent[0]["channel"], "text": "\n".join(m["text"] for m in [*sent, extra])}])))
+    for name in dict.fromkeys([*(n for n, *_ in spec["proofs"]), *spec.get("must_call", ())]):
         everything = plan(spec)
         kept = [c for c in everything["calls"] if c[0] != name]
         assert len(kept) < len(everything["calls"]), name
@@ -158,7 +166,7 @@ def build(destination=DEST, source=SOURCE):
         old_request = task["prompt"].partition(MARKER)[0]
         policies[code] = apply_task(task, spec, toolmap)
         materials[code] = {"business_context": spec["context"], "expanded_tables": spec["tables"]}
-        used = {n for n, _ in spec["proofs"]} | set(spec.get("must_call", ())) | ({"post_message"} if spec.get("writes") else set())
+        used = {n for n, *_ in spec["proofs"]} | set(spec.get("must_call", ())) | ({"post_message"} if spec.get("writes") else set())
         template["required_capabilities"] = sorted(set(template["required_capabilities"]) | {toolmap[n]["capabilities"][0] for n in used})
         if code.endswith("-X001"):
             template["question_pattern"] = spec["request"]
@@ -176,7 +184,7 @@ def build(destination=DEST, source=SOURCE):
     old_name, new_name = source.name, destination.name
     pack["pack_version"]["version"] = new_name
     pack["pack_version"]["premises"]["statements"].append(
-        f"{old_name}에서 dev 5유형 10문항의 요청·업무 자료·정답·채점 조건을 어려운 내용으로 바꾸고 {COST} 5문항에 안내 두 줄을 더한 시험용 초안이다. "
+        f"{old_name}에서 dev 5유형 10문항의 요청·업무 자료·정답·채점 조건을 어려운 내용으로 바꾸고(12/20 두 번째 수정: 확인할 대상과 단계를 늘림) {COST} 5문항에 안내 두 줄을 더한 시험용 초안이다. "
         "유형·문항 수와 코드, dev/held 나눔은 같다. 바뀐 문항은 이전 실행 결과와 점수를 직접 비교하지 않으며 본실험에 쓰지 않는다.")
     manifest.update(version=SERVER_VERSION, fixture_hash=canonical_hash({"materials": materials, "policies": policies}))
     for path, value in (("pack.json", pack), ("data/business_materials.json", materials), ("data/operating_policies.json", policies), ("practice/servers.json", manifest)):
@@ -210,7 +218,7 @@ def build(destination=DEST, source=SOURCE):
         if (code, entry["trace"]) in goldens:
             goldens[code, entry["trace"]]["expected"] = actual
         if entry["case"] == "single_success":
-            for name in {n for n, _ in specs[code]["proofs"]}:
+            for name in {n for n, *_ in specs[code]["proofs"]}:
                 assert not final_expectation(task_map[code], remove_tool(trial["trace"], name), tools)["success"], (code, name)
     rerun = len(entries)
     assert rerun == 5 * 6 + 5, rerun
@@ -258,11 +266,12 @@ def build(destination=DEST, source=SOURCE):
         "fixture_hash": manifest["fixture_hash"], "server_version": SERVER_VERSION,
         "scope": {"types": 70, "tasks": 350, "dev_tasks": 150, "held_tasks": 200, "goldens": 740},
         "selection": "풀이 구조(짧은 정답 풀이)로 고른 dev 5유형. 모델이 틀린 문항을 보고 고르지 않았다.",
+        "round": 2, "previous_round": {"commit": "f8840a21", "result": "gpt-6.2-sol rule success 29/30: too easy"},
         "harder_tasks": changes, "guidance_added": {"tasks": cost_codes, "rules": COST_RULES, "answers_and_conditions_changed": False},
         "cases": results, "split_overlap": shared, "reference_checks": len(checks["cases"]), "rebuilt_reference_runs": rerun,
         "paid_model_calls": 0, "db_accessed": False, "held_tasks_changed": 0,
         "copied_reports_are_historical": True,
-        "pending": ["three model runs per harder task (①)", "remaining 15 dev tasks of the five types", "held selection after the dev result", "review, parity and lock"],
+        "pending": ["judge choice (①②)", "three model runs per harder task (①)", "remaining 15 dev tasks of the five types", "held selection after the dev result", "review, parity and lock"],
     }
     write(destination / "reference/harder_tasks.json", report)
     print(json.dumps({"tasks": 350, "goldens": 740, "cases": len(results), "pack_content_hash": new_hash, "fixture_hash": manifest["fixture_hash"]}, ensure_ascii=False))

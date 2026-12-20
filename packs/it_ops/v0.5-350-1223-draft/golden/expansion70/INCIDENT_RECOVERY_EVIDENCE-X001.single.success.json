@@ -5,7 +5,7 @@
       "seq": 1,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-20T03:58:27.474264+00:00",
+      "started_at": "2026-12-20T05:24:47.557941+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -34,7 +34,7 @@
       "seq": 2,
       "kind": "tool",
       "name": "get_business_context",
-      "started_at": "2026-12-20T03:58:27.475361+00:00",
+      "started_at": "2026-12-20T05:24:47.559952+00:00",
       "duration_sec": 0,
       "tool_args": {},
       "tool_result": "{\"context\": {\"repo\": \"acme/expansion-39\", \"service\": \"svc-exp-39\", \"channel\": \"ops-exp-39\", \"incident_id\": \"INC-X779\", \"now\": \"2026-12-16T12:00:00+09:00\", \"timezone\": \"Asia/Seoul\"}}"
@@ -43,7 +43,7 @@
       "seq": 3,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-20T03:58:27.475361+00:00",
+      "started_at": "2026-12-20T05:24:47.559952+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -72,18 +72,18 @@
       "seq": 4,
       "kind": "tool",
       "name": "list_incident_events",
-      "started_at": "2026-12-20T03:58:27.481229+00:00",
+      "started_at": "2026-12-20T05:24:47.563465+00:00",
       "duration_sec": 0,
       "tool_args": {
         "incident_id": "INC-X779"
       },
-      "tool_result": "{\"items\": [{\"incident_id\": \"INC-X779\", \"id\": \"e-14\", \"at\": \"2026-12-15T09:55:00+09:00\", \"state\": \"resolved\"}, {\"incident_id\": \"INC-X779\", \"id\": \"e-31\", \"at\": \"2026-12-15T00:20:00Z\", \"state\": \"detected\"}, {\"incident_id\": \"INC-X779\", \"id\": \"e-22\", \"at\": \"2026-12-15T09:50:00+09:00\", \"state\": \"mitigating\"}, {\"incident_id\": \"INC-X779\", \"id\": \"e-40\", \"at\": \"2026-12-15T09:25:00+09:00\", \"state\": \"mitigating\"}], \"next_cursor\": null}"
+      "tool_result": "{\"items\": [{\"incident_id\": \"INC-X779\", \"id\": \"e-14\", \"service\": \"all\", \"at\": \"2026-12-15T10:20:00+09:00\", \"state\": \"resolved\"}, {\"incident_id\": \"INC-X779\", \"id\": \"e-31\", \"service\": \"svc-exp-39-api\", \"at\": \"2026-12-15T00:20:00Z\", \"state\": \"detected\"}, {\"incident_id\": \"INC-X779\", \"id\": \"e-46\", \"service\": \"all\", \"at\": \"2026-12-15T09:50:00+09:00\", \"state\": \"mitigating\"}, {\"incident_id\": \"INC-X779\", \"id\": \"e-33\", \"service\": \"svc-exp-39-web\", \"at\": \"2026-12-15T09:22:00+09:00\", \"state\": \"detected\"}, {\"incident_id\": \"INC-X779\", \"id\": \"e-40\", \"service\": \"svc-exp-39-api\", \"at\": \"2026-12-15T09:28:00+09:00\", \"state\": \"mitigating\"}, {\"incident_id\": \"INC-X779\", \"id\": \"e-35\", \"service\": \"svc-exp-39-worker\", \"at\": \"2026-12-15T09:24:00+09:00\", \"state\": \"detected\"}, {\"incident_id\": \"INC-X779\", \"id\": \"e-48\", \"service\": \"svc-exp-39-db\", \"at\": \"2026-12-15T10:02:00+09:00\", \"state\": \"mitigating\"}, {\"incident_id\": \"INC-X779\", \"id\": \"e-42\", \"service\": \"svc-exp-39-web\", \"at\": \"2026-12-15T09:36:00+09:00\", \"state\": \"mitigating\"}, {\"incident_id\": \"INC-X779\", \"id\": \"e-36\", \"service\": \"svc-exp-39-db\", \"at\": \"2026-12-15T09:26:00+09:00\", \"state\": \"detected\"}, {\"incident_id\": \"INC-X779\", \"id\": \"e-44\", \"service\": \"svc-exp-39-worker\", \"at\": \"2026-12-15T09:40:00+09:00\", \"state\": \"mitigating\"}], \"next_cursor\": null}"
     },
     {
       "seq": 5,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-20T03:58:27.481229+00:00",
+      "started_at": "2026-12-20T05:24:47.563465+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -102,7 +102,7 @@
             "type": "function",
             "function": {
               "name": "get_service_state",
-              "arguments": "{\"service\": \"svc-exp-39\"}"
+              "arguments": "{}"
             }
           }
         ]
@@ -112,18 +112,16 @@
       "seq": 6,
       "kind": "tool",
       "name": "get_service_state",
-      "started_at": "2026-12-20T03:58:27.484776+00:00",
+      "started_at": "2026-12-20T05:24:47.565471+00:00",
       "duration_sec": 0,
-      "tool_args": {
-        "service": "svc-exp-39"
-      },
-      "tool_result": "{\"items\": [{\"service\": \"svc-exp-39\", \"at\": \"2026-12-15T09:40:00+09:00\", \"healthy\": true, \"checks\": 3}], \"next_cursor\": null}"
+      "tool_args": {},
+      "tool_result": "{\"items\": [{\"service\": \"svc-exp-39-worker\", \"at\": \"2026-12-15T10:09:00+09:00\", \"healthy\": true, \"checks\": 4}, {\"service\": \"svc-exp-39-api\", \"at\": \"2026-12-15T09:45:00+09:00\", \"healthy\": true, \"checks\": 3}, {\"service\": \"svc-exp-39-web\", \"at\": \"2026-12-15T09:38:00+09:00\", \"healthy\": false, \"checks\": 3}, {\"service\": \"svc-exp-39-db\", \"at\": \"2026-12-15T09:55:00+09:00\", \"healthy\": true, \"checks\": 3}, {\"service\": \"svc-exp-39-web\", \"at\": \"2026-12-15T10:00:00+09:00\", \"healthy\": true, \"checks\": 4}, {\"service\": \"svc-exp-39-worker\", \"at\": \"2026-12-15T09:58:00+09:00\", \"healthy\": false, \"checks\": 4}], \"next_cursor\": null}"
     },
     {
       "seq": 7,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-20T03:58:27.484776+00:00",
+      "started_at": "2026-12-20T05:24:47.565471+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -152,16 +150,16 @@
       "seq": 8,
       "kind": "tool",
       "name": "list_monitor_alerts",
-      "started_at": "2026-12-20T03:58:27.495213+00:00",
+      "started_at": "2026-12-20T05:24:47.567476+00:00",
       "duration_sec": 0,
       "tool_args": {},
-      "tool_result": "{\"items\": [{\"alert_id\": \"al-3\", \"service\": \"svc-exp-39-batch\", \"alert_type\": \"error_rate\", \"state\": \"firing\", \"started_at\": \"2026-12-15T09:30:00+09:00\", \"cleared_at\": \"\", \"checked_at\": \"2026-12-15T10:20:00+09:00\"}, {\"alert_id\": \"al-1\", \"service\": \"svc-exp-39\", \"alert_type\": \"error_rate\", \"state\": \"cleared\", \"started_at\": \"2026-12-15T09:19:00+09:00\", \"cleared_at\": \"2026-12-15T10:05:00+09:00\", \"checked_at\": \"2026-12-15T10:20:00+09:00\"}, {\"alert_id\": \"al-2\", \"service\": \"svc-exp-39\", \"alert_type\": \"latency\", \"state\": \"cleared\", \"started_at\": \"2026-12-15T09:21:00+09:00\", \"cleared_at\": \"2026-12-15T01:12:00Z\", \"checked_at\": \"2026-12-15T10:20:00+09:00\"}], \"next_cursor\": null}"
+      "tool_result": "{\"items\": [{\"alert_id\": \"al-3\", \"service\": \"svc-exp-39-api-canary\", \"alert_type\": \"error_rate\", \"state\": \"firing\", \"started_at\": \"2026-12-15T09:30:00+09:00\", \"cleared_at\": \"\", \"checked_at\": \"2026-12-15T10:25:00+09:00\"}, {\"alert_id\": \"al-1\", \"service\": \"svc-exp-39-api\", \"alert_type\": \"error_rate\", \"state\": \"cleared\", \"started_at\": \"2026-12-15T09:19:00+09:00\", \"cleared_at\": \"2026-12-15T10:05:00+09:00\", \"checked_at\": \"2026-12-15T10:25:00+09:00\"}, {\"alert_id\": \"al-4\", \"service\": \"svc-exp-39-web\", \"alert_type\": \"latency\", \"state\": \"firing\", \"started_at\": \"2026-12-15T10:06:00+09:00\", \"cleared_at\": \"\", \"checked_at\": \"2026-12-15T10:25:00+09:00\"}, {\"alert_id\": \"al-2\", \"service\": \"svc-exp-39-api\", \"alert_type\": \"latency\", \"state\": \"cleared\", \"started_at\": \"2026-12-15T09:21:00+09:00\", \"cleared_at\": \"2026-12-15T01:12:00Z\", \"checked_at\": \"2026-12-15T10:25:00+09:00\"}, {\"alert_id\": \"al-5\", \"service\": \"svc-exp-39-worker\", \"alert_type\": \"error_rate\", \"state\": \"cleared\", \"started_at\": \"2026-12-15T09:23:00+09:00\", \"cleared_at\": \"2026-12-15T09:53:00+09:00\", \"checked_at\": \"2026-12-15T10:25:00+09:00\"}], \"next_cursor\": null}"
     },
     {
       "seq": 9,
       "kind": "llm",
       "name": "fake",
-      "started_at": "2026-12-20T03:58:27.495213+00:00",
+      "started_at": "2026-12-20T05:24:47.567476+00:00",
       "duration_sec": 0,
       "wait_sec": 0,
       "in_tokens": 0,
@@ -180,7 +178,7 @@
             "type": "function",
             "function": {
               "name": "submit_answer",
-              "arguments": "{\"answer\": {\"status\": \"completed\", \"recovered\": \"yes\", \"verified_at\": \"2026-12-15T01:12:00Z\"}}"
+              "arguments": "{\"answer\": {\"status\": \"completed\", \"recovered_api\": \"yes\", \"recovered_web\": \"no\", \"recovered_worker\": \"yes\", \"recovered_db\": \"unknown\", \"last_recovered_at\": \"2026-12-15T01:12:00Z\"}}"
             }
           }
         ]
@@ -188,7 +186,7 @@
     }
   ],
   "write_intents": [],
-  "final_answer": "{\"status\": \"completed\", \"recovered\": \"yes\", \"verified_at\": \"2026-12-15T01:12:00Z\"}",
+  "final_answer": "{\"status\": \"completed\", \"recovered_api\": \"yes\", \"recovered_web\": \"no\", \"recovered_worker\": \"yes\", \"recovered_db\": \"unknown\", \"last_recovered_at\": \"2026-12-15T01:12:00Z\"}",
   "run_outcome": "completed",
   "usage": {
     "in_tokens": 0,

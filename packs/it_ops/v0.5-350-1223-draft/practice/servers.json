@@ -1,6 +1,6 @@
 {
   "server_id": "it-ops-fair-dev",
-  "version": "0.5.0-350-1223-draft",
+  "version": "0.5.0-350-1223-draft.2",
   "tools": [
     {
       "name": "get_policy",
@@ -22977,7 +22977,7 @@
       "list_request_outcomes"
     ]
   },
-  "fixture_hash": "sha256:915a03cd7b43fbc93e7d5384bfb80c8d766bf17560c0ff247a4a89c35090db05",
+  "fixture_hash": "sha256:aa90ce54cf344b1551334be0befe916315272f22f6ad7ed4043ee25802e11eac",
   "interface": {
     "policy_delivery": "task_prompt_and_tool",
     "submission": "submit_answer",

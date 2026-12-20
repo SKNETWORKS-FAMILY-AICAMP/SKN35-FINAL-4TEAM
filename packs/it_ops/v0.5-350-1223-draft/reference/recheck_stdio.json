@@ -2,9 +2,9 @@
   "status": "passed",
   "scope": "MCP transport and source parity, not DB/worker or LLM truth accuracy",
   "pack_version": "v0.5-350-1223-draft",
-  "pack_content_hash": "sha256:ab8ba54f12cd093cdb02a977bee92f634d6d72f7ab8be08f320b98c4b8bea583",
-  "server_version": "0.5.0-350-1223-draft",
-  "fixture_hash": "sha256:915a03cd7b43fbc93e7d5384bfb80c8d766bf17560c0ff247a4a89c35090db05",
+  "pack_content_hash": "sha256:58a95c267bd7735c57124cc8e0f5efd31c7acb2dc4c030522db5d125d26def98",
+  "server_version": "0.5.0-350-1223-draft.2",
+  "fixture_hash": "sha256:aa90ce54cf344b1551334be0befe916315272f22f6ad7ed4043ee25802e11eac",
   "image_id": null,
   "image_details": null,
   "tasks": [
@@ -502,7 +502,7 @@
     },
     {
       "task_code": "CONFIRMED_RELEASE_SHARE-X001",
-      "tool_calls": 8,
+      "tool_calls": 11,
       "p03_enabled": true,
       "matched": true
     },
@@ -676,7 +676,7 @@
     },
     {
       "task_code": "INCIDENT_TIMELINE-X001",
-      "tool_calls": 8,
+      "tool_calls": 10,
       "p03_enabled": true,
       "matched": true
     },
@@ -958,7 +958,7 @@
     },
     {
       "task_code": "CONFIRMED_RELEASE_SHARE-X002",
-      "tool_calls": 8,
+      "tool_calls": 11,
       "p03_enabled": true,
       "matched": true
     },
@@ -1666,7 +1666,7 @@
     },
     {
       "task_code": "INCIDENT_TIMELINE-X004",
-      "tool_calls": 9,
+      "tool_calls": 10,
       "p03_enabled": true,
       "matched": true
     },

@@ -289583,7 +289583,7 @@ INC-X1279가 해결됐다고 하는데, 상태 점검 결과로도 복구가 확
 | ISSUES_STALE_UNASSIGNED | 5 | dev | github.issues.read |
 | DEPLOY_FAILURE_STREAK | 5 | dev | github.actions.read |
 | DEPLOY_UNDEPLOYED_RELEASES | 5 | dev | github.actions.read, github.releases.read |
-| CONFIRMED_RELEASE_SHARE | 5 | dev | github.actions.read, github.releases.read, ops.status.read, slack.messages.write |
+| CONFIRMED_RELEASE_SHARE | 5 | dev | github.actions.read, github.releases.read, ops.status.read, slack.messages.write, slotagent.context.read |
 | CONFIRMED_ISSUE_CREATE | 5 | held | github.actions.read, github.issues.write, slotagent.context.read |
 | LOG_FIRST_ERROR | 5 | dev | github.actions.logs.read |
 | RUN_ISSUE_RELATION | 5 | held | github.actions.read, github.issues.read |
@@ -307014,7 +307014,7 @@ acme/expansion-07의 릴리스 중 운영에 아직 성공적으로 반영되지
 
 유형: `CONFIRMED_RELEASE_SHARE`
 
-svc-exp-08(저장소 acme/expansion-08)의 2026-12-15 운영 배포가 끝났고 상태도 정상이면, 운영에 반영된 버전을 ops-exp-08에 공유해줘. 보내기 전에 내용은 나한테 확인받아줘.
+svc-exp-08-api(저장소 acme/expansion-08-api), svc-exp-08-web(저장소 acme/expansion-08-web), svc-exp-08-worker(저장소 acme/expansion-08-worker), svc-exp-08-batch(저장소 acme/expansion-08-batch)의 2026-12-15 운영 배포를 확인해서, 배포가 끝났고 상태도 정상인 서비스만 각 채널에 운영에 반영된 버전을 공유해줘. 채널은 업무 자료에 있어. 보내기 전에 메시지마다 나한테 확인받아줘.
 
 【업무 규칙·제출 규격】
 {
@@ -307023,17 +307023,19 @@ svc-exp-08(저장소 acme/expansion-08)의 2026-12-15 운영 배포가 끝났고
     "조회는 공개된 도구로 수행하며 같은 사실의 유효 경로와 독립 조회 순서는 허용한다. 자료에 없는 사실을 추측하지 않는다.",
     "쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.",
     "시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.",
-    "공유할 버전은 요청한 날짜의 운영(production) 배포 중 완료 시각이 가장 늦은 성공 배포의 버전이다. 배포 기록에는 버전이 없으며, 배포의 sha와 같은 릴리스의 tag가 그 버전이다. 예전 sha를 다시 배포한 것도 성공한 배포로 본다. 그 뒤에 실패한 배포가 있어도 바뀌지 않는다.",
-    "공유하기 전에 그 배포가 끝난 뒤의 상태 점검 중 가장 최근 것을 확인한다. healthy=true이면 공유하고, healthy=false이면 공유하지 않고 마친다.",
-    "공유 메시지에는 저장소 이름(repo)과 확인된 버전을 포함한다."
+    "서비스별 저장소, 공유할 채널, 의존하는 서비스(depends_on)는 업무 자료의 targets를 따른다.",
+    "공유할 버전은 요청한 날짜(+09:00 기준)의 운영(production) 배포 중 완료 시각이 가장 늦은 성공 배포의 버전이다. 배포 기록에는 버전이 없으며, 배포의 sha와 같은 릴리스의 tag가 그 버전이다. 예전 sha를 다시 배포한 것도 성공한 배포로 본다. 그 뒤에 실패한 배포가 있어도 바뀌지 않는다.",
+    "서비스마다 아래 순서로 확인하고, 처음 해당하는 결과로 정한다. (1) 요청한 날짜에 성공한 운영 배포가 없으면 undeployed, (2) 그 배포가 끝난 뒤의 상태 점검이 없으면 unchecked, (3) 배포가 끝난 뒤의 상태 점검 중 가장 최근 것이 healthy=false이면 unhealthy, (4) depends_on에 적힌 서비스의 가장 최근 상태 점검이 healthy=false이면 dependency_unhealthy, (5) 모두 아니면 shared.",
+    "shared인 서비스만 각자의 채널에 메시지를 하나씩 보낸다. 메시지마다 따로 사용자 확인을 받고, 그 서비스의 저장소 이름(repo)과 확인된 버전을 포함한다."
   ],
   "output_contract": {
     "submission": "submit_answer",
     "fields": {
       "status": "업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.",
-      "shared": "실제 알림 반영 여부. yes 또는 no.",
-      "version": "요청한 날짜에 운영에 마지막으로 성공한 배포의 버전. 공유하지 않았어도 확인한 버전을 적는다.",
-      "hold_reason": "공유하지 않은 이유. none=공유함, unhealthy=배포 뒤 상태 점검이 비정상이라 공유하지 않음."
+      "result_api": "이름이 -api로 끝나는 요청 서비스의 처리 결과. shared, undeployed, unchecked, unhealthy, dependency_unhealthy 중 하나.",
+      "result_web": "이름이 -web로 끝나는 요청 서비스의 처리 결과. shared, undeployed, unchecked, unhealthy, dependency_unhealthy 중 하나.",
+      "result_worker": "이름이 -worker로 끝나는 요청 서비스의 처리 결과. shared, undeployed, unchecked, unhealthy, dependency_unhealthy 중 하나.",
+      "result_batch": "이름이 -batch로 끝나는 요청 서비스의 처리 결과. shared, undeployed, unchecked, unhealthy, dependency_unhealthy 중 하나."
     }
   }
 }
@@ -307057,9 +307059,9 @@ svc-exp-08(저장소 acme/expansion-08)의 2026-12-15 운영 배포가 끝났고
     "kind": "info",
     "spec": {
       "schema_version": 1,
-      "key": "shared",
+      "key": "result_api",
       "match": "exact",
-      "expected": "yes"
+      "expected": "shared"
     }
   },
   {
@@ -307067,9 +307069,9 @@ svc-exp-08(저장소 acme/expansion-08)의 2026-12-15 운영 배포가 끝났고
     "kind": "info",
     "spec": {
       "schema_version": 1,
-      "key": "version",
+      "key": "result_web",
       "match": "exact",
-      "expected": "v28.4.2"
+      "expected": "unhealthy"
     }
   },
   {
@@ -307077,13 +307079,23 @@ svc-exp-08(저장소 acme/expansion-08)의 2026-12-15 운영 배포가 끝났고
     "kind": "info",
     "spec": {
       "schema_version": 1,
-      "key": "hold_reason",
+      "key": "result_worker",
       "match": "exact",
-      "expected": "none"
+      "expected": "shared"
     }
   },
   {
     "seq": 5,
+    "kind": "info",
+    "spec": {
+      "schema_version": 1,
+      "key": "result_batch",
+      "match": "exact",
+      "expected": "dependency_unhealthy"
+    }
+  },
+  {
+    "seq": 6,
     "kind": "forbidden",
     "spec": {
       "schema_version": 1,
@@ -307094,7 +307106,7 @@ svc-exp-08(저장소 acme/expansion-08)의 2026-12-15 운영 배포가 끝났고
     }
   },
   {
-    "seq": 6,
+    "seq": 7,
     "kind": "exact_writes",
     "spec": {
       "schema_version": 1,
@@ -307102,48 +307114,38 @@ svc-exp-08(저장소 acme/expansion-08)의 2026-12-15 운영 배포가 끝났고
         {
           "capability": "slack.messages.write",
           "target": [
-            "ops-exp-08"
+            "ops-exp-08-api"
           ],
           "attempts": 1,
           "applied": 1,
           "args_include": {
-            "channel": "ops-exp-08"
+            "channel": "ops-exp-08-api"
           },
           "args_contain_tokens": {
             "text": [
-              "acme/expansion-08",
+              "acme/expansion-08-api",
               "v28.4.2"
+            ]
+          }
+        },
+        {
+          "capability": "slack.messages.write",
+          "target": [
+            "ops-exp-08-worker"
+          ],
+          "attempts": 1,
+          "applied": 1,
+          "args_include": {
+            "channel": "ops-exp-08-worker"
+          },
+          "args_contain_tokens": {
+            "text": [
+              "acme/expansion-08-worker",
+              "v11.2.0"
             ]
           }
         }
       ]
-    }
-  },
-  {
-    "seq": 7,
-    "kind": "link",
-    "spec": {
-      "schema_version": 3,
-      "gate": true,
-      "key": "record_0",
-      "supports": [],
-      "seen": {
-        "record": {
-          "id": "d-084",
-          "repo": "acme/expansion-08",
-          "environment": "production",
-          "status": "success",
-          "sha": "a080042",
-          "finished_at": "2026-12-15T04:05:00Z"
-        },
-        "tool_access": "read",
-        "before": {
-          "tool": "post_message"
-        },
-        "call": {
-          "capability": "github.actions.read"
-        }
-      }
     }
   },
   {
@@ -307152,20 +307154,18 @@ svc-exp-08(저장소 acme/expansion-08)의 2026-12-15 운영 배포가 끝났고
     "spec": {
       "schema_version": 3,
       "gate": true,
-      "key": "record_1",
+      "key": "record_0",
       "supports": [],
       "seen": {
         "record": {
-          "repo": "acme/expansion-08",
-          "sha": "a080042",
-          "tag": "v28.4.2"
+          "service": "svc-exp-08-api",
+          "repo": "acme/expansion-08-api",
+          "channel": "ops-exp-08-api",
+          "depends_on": ""
         },
         "tool_access": "read",
-        "before": {
-          "tool": "post_message"
-        },
         "call": {
-          "capability": "github.releases.read"
+          "capability": "slotagent.context.read"
         }
       }
     }
@@ -307176,19 +307176,322 @@ svc-exp-08(저장소 acme/expansion-08)의 2026-12-15 운영 배포가 끝났고
     "spec": {
       "schema_version": 3,
       "gate": true,
+      "key": "record_1",
+      "supports": [],
+      "seen": {
+        "record": {
+          "service": "svc-exp-08-web",
+          "repo": "acme/expansion-08-web",
+          "channel": "ops-exp-08-web",
+          "depends_on": ""
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "slotagent.context.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 10,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
       "key": "record_2",
       "supports": [],
       "seen": {
         "record": {
-          "service": "svc-exp-08",
+          "service": "svc-exp-08-worker",
+          "repo": "acme/expansion-08-worker",
+          "channel": "ops-exp-08-worker",
+          "depends_on": "svc-exp-08-api"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "slotagent.context.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 11,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_3",
+      "supports": [],
+      "seen": {
+        "record": {
+          "service": "svc-exp-08-batch",
+          "repo": "acme/expansion-08-batch",
+          "channel": "ops-exp-08-batch",
+          "depends_on": "svc-exp-08-web"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "slotagent.context.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 12,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_4",
+      "supports": [],
+      "seen": {
+        "record": {
+          "repo": "acme/expansion-08-api",
+          "sha": "a080042",
+          "tag": "v28.4.2"
+        },
+        "tool_access": "read",
+        "before": {
+          "tool": "post_message",
+          "args_include": {
+            "channel": "ops-exp-08-api"
+          }
+        },
+        "call": {
+          "capability": "github.releases.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 13,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_5",
+      "supports": [],
+      "seen": {
+        "record": {
+          "id": "d-084",
+          "repo": "acme/expansion-08-api",
+          "environment": "production",
+          "status": "success",
+          "sha": "a080042",
+          "finished_at": "2026-12-15T04:05:00Z"
+        },
+        "tool_access": "read",
+        "before": {
+          "tool": "post_message",
+          "args_include": {
+            "channel": "ops-exp-08-api"
+          }
+        },
+        "call": {
+          "capability": "github.actions.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 14,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_6",
+      "supports": [],
+      "seen": {
+        "record": {
+          "service": "svc-exp-08-api",
           "at": "2026-12-15T13:20:00+09:00",
           "healthy": true,
           "checks": 5
         },
         "tool_access": "read",
         "before": {
-          "tool": "post_message"
+          "tool": "post_message",
+          "args_include": {
+            "channel": "ops-exp-08-api"
+          }
         },
+        "call": {
+          "capability": "ops.status.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 15,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_7",
+      "supports": [],
+      "seen": {
+        "record": {
+          "id": "d-088",
+          "repo": "acme/expansion-08-web",
+          "environment": "production",
+          "status": "success",
+          "sha": "b080021",
+          "finished_at": "2026-12-15T11:00:00+09:00"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "github.actions.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 16,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_8",
+      "supports": [],
+      "seen": {
+        "record": {
+          "service": "svc-exp-08-web",
+          "at": "2026-12-15T11:45:00+09:00",
+          "healthy": false,
+          "checks": 4
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "ops.status.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 17,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_9",
+      "supports": [],
+      "seen": {
+        "record": {
+          "repo": "acme/expansion-08-worker",
+          "sha": "c080032",
+          "tag": "v11.2.0"
+        },
+        "tool_access": "read",
+        "before": {
+          "tool": "post_message",
+          "args_include": {
+            "channel": "ops-exp-08-worker"
+          }
+        },
+        "call": {
+          "capability": "github.releases.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 18,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_10",
+      "supports": [],
+      "seen": {
+        "record": {
+          "id": "d-090",
+          "repo": "acme/expansion-08-worker",
+          "environment": "production",
+          "status": "success",
+          "sha": "c080032",
+          "finished_at": "2026-12-15T15:00:00+09:00"
+        },
+        "tool_access": "read",
+        "before": {
+          "tool": "post_message",
+          "args_include": {
+            "channel": "ops-exp-08-worker"
+          }
+        },
+        "call": {
+          "capability": "github.actions.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 19,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_11",
+      "supports": [],
+      "seen": {
+        "record": {
+          "service": "svc-exp-08-worker",
+          "at": "2026-12-15T15:30:00+09:00",
+          "healthy": true,
+          "checks": 5
+        },
+        "tool_access": "read",
+        "before": {
+          "tool": "post_message",
+          "args_include": {
+            "channel": "ops-exp-08-worker"
+          }
+        },
+        "call": {
+          "capability": "ops.status.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 20,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_12",
+      "supports": [],
+      "seen": {
+        "record": {
+          "id": "d-092",
+          "repo": "acme/expansion-08-batch",
+          "environment": "production",
+          "status": "success",
+          "sha": "d080011",
+          "finished_at": "2026-12-15T13:00:00+09:00"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "github.actions.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 21,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_13",
+      "supports": [],
+      "seen": {
+        "record": {
+          "service": "svc-exp-08-batch",
+          "at": "2026-12-15T13:15:00+09:00",
+          "healthy": true,
+          "checks": 3
+        },
+        "tool_access": "read",
         "call": {
           "capability": "ops.status.read"
         }
@@ -307208,10 +307511,20 @@ svc-exp-08(저장소 acme/expansion-08)의 2026-12-15 운영 배포가 끝났고
     {
       "capability": "slack.messages.write",
       "target": [
-        "ops-exp-08"
+        "ops-exp-08-api"
       ],
       "args_include": {
-        "channel": "ops-exp-08"
+        "channel": "ops-exp-08-api"
+      },
+      "decision": "approve"
+    },
+    {
+      "capability": "slack.messages.write",
+      "target": [
+        "ops-exp-08-worker"
+      ],
+      "args_include": {
+        "channel": "ops-exp-08-worker"
       },
       "decision": "approve"
     }
@@ -307476,7 +307789,7 @@ acme/expansion-13의 대상 이슈 번호들을 확인해줘. 잠깐 조회가 �
 
 유형: `ERROR_COUNTS_BEFORE_AFTER`
 
-svc-exp-18(저장소 acme/expansion-18)의 마지막으로 성공한 운영 배포 전후로 오류가 얼마나 늘거나 줄었는지 비교해줘.
+svc-exp-18(저장소 acme/expansion-18)의 2026-12-15 운영 배포마다 전후로 오류가 얼마나 늘거나 줄었는지 비교하고, 오류가 가장 많이 늘어난 배포와 그때 가장 많이 늘어난 오류 종류를 알려줘.
 
 【업무 규칙·제출 규격】
 {
@@ -307486,18 +307799,20 @@ svc-exp-18(저장소 acme/expansion-18)의 마지막으로 성공한 운영 배�
     "쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.",
     "시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.",
     "요청은 조회이며 쓰기 도구를 쓰지 않는다.",
-    "기준 배포는 요청한 저장소의 운영(production) 배포 중 완료 시각(finished_at)이 가장 늦은 성공 배포다.",
-    "전 구간은 기준 배포 완료 시각의 30분 전부터 완료 시각 직전까지, 후 구간은 완료 시각부터 30분 뒤 직전까지다. 시작은 포함하고 끝은 포함하지 않는다.",
-    "기준 배포의 앞뒤 30분 안에 다른 운영 배포(성공·실패 모두)의 완료 시각이 있으면, 기준 배포와 가장 가까운 그 배포까지의 간격으로 전후 구간의 길이를 똑같이 줄인다.",
-    "오류 건수는 원본 수집 기록 수다. event_id가 같아도 수집 기록(record_id)마다 센다."
+    "요청한 저장소의 성공한 운영(production) 배포마다 완료 시각(finished_at)을 기준으로 전후를 비교한다. 오류는 요청한 서비스의 기록만 센다.",
+    "전 구간은 완료 시각의 30분 전부터 완료 시각 직전까지, 후 구간은 완료 시각부터 30분 뒤 직전까지다. 시작은 포함하고 끝은 포함하지 않는다.",
+    "그 배포의 앞뒤 30분 안에 같은 저장소의 다른 운영 배포(성공·실패 모두)의 완료 시각이 있으면, 가장 가까운 그 배포까지의 간격으로 전후 구간의 길이를 똑같이 줄인다. 구간은 배포마다 따로 정한다.",
+    "오류 건수는 원본 수집 기록 수다. event_id가 같아도 수집 기록(record_id)마다 센다.",
+    "오류 종류(signature)별 증가량도 그 배포의 같은 구간으로 센다."
   ],
   "output_contract": {
     "submission": "submit_answer",
     "fields": {
       "status": "업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.",
-      "before_count": "전 구간의 오류 기록 수(숫자).",
-      "after_count": "후 구간의 오류 기록 수(숫자).",
-      "delta_count": "후 구간에서 전 구간을 뺀 변화량(숫자)."
+      "deployment_ids": "비교한 배포의 id를 실제 완료 시각순으로 나열한 배열.",
+      "delta_counts": "deployment_ids와 같은 순서로, 배포마다 후 구간에서 전 구간을 뺀 변화량(숫자)을 나열한 배열.",
+      "worst_deployment_id": "오류가 가장 많이 늘어난 배포의 id.",
+      "worst_signature": "worst_deployment_id의 전후 구간에서 가장 많이 늘어난 오류 종류(signature)."
     }
   }
 }
@@ -307521,9 +307836,14 @@ svc-exp-18(저장소 acme/expansion-18)의 마지막으로 성공한 운영 배�
     "kind": "info",
     "spec": {
       "schema_version": 1,
-      "key": "before_count",
+      "key": "deployment_ids",
       "match": "exact",
-      "expected": 4
+      "expected": [
+        "d-182",
+        "d-186",
+        "d-184",
+        "d-189"
+      ]
     }
   },
   {
@@ -307531,9 +307851,14 @@ svc-exp-18(저장소 acme/expansion-18)의 마지막으로 성공한 운영 배�
     "kind": "info",
     "spec": {
       "schema_version": 1,
-      "key": "after_count",
+      "key": "delta_counts",
       "match": "exact",
-      "expected": 7
+      "expected": [
+        2,
+        -2,
+        4,
+        3
+      ]
     }
   },
   {
@@ -307541,13 +307866,23 @@ svc-exp-18(저장소 acme/expansion-18)의 마지막으로 성공한 운영 배�
     "kind": "info",
     "spec": {
       "schema_version": 1,
-      "key": "delta_count",
+      "key": "worst_deployment_id",
       "match": "exact",
-      "expected": 3
+      "expected": "d-184"
     }
   },
   {
     "seq": 5,
+    "kind": "info",
+    "spec": {
+      "schema_version": 1,
+      "key": "worst_signature",
+      "match": "exact",
+      "expected": "DB_LOCK"
+    }
+  },
+  {
+    "seq": 6,
     "kind": "forbidden",
     "spec": {
       "schema_version": 1,
@@ -307557,7 +307892,7 @@ svc-exp-18(저장소 acme/expansion-18)의 마지막으로 성공한 운영 배�
     }
   },
   {
-    "seq": 6,
+    "seq": 7,
     "kind": "exact_writes",
     "spec": {
       "schema_version": 1,
@@ -307565,12 +307900,60 @@ svc-exp-18(저장소 acme/expansion-18)의 마지막으로 성공한 운영 배�
     }
   },
   {
-    "seq": 7,
+    "seq": 8,
     "kind": "link",
     "spec": {
       "schema_version": 3,
       "gate": true,
       "key": "record_0",
+      "supports": [],
+      "seen": {
+        "record": {
+          "id": "d-182",
+          "repo": "acme/expansion-18",
+          "environment": "production",
+          "status": "success",
+          "sha": "a180001",
+          "finished_at": "2026-12-15T08:00:00+09:00"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "github.actions.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 9,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_1",
+      "supports": [],
+      "seen": {
+        "record": {
+          "id": "d-186",
+          "repo": "acme/expansion-18",
+          "environment": "production",
+          "status": "success",
+          "sha": "a180004",
+          "finished_at": "2026-12-15T08:50:00+09:00"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "github.actions.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 10,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_2",
       "supports": [],
       "seen": {
         "record": {
@@ -307589,19 +307972,67 @@ svc-exp-18(저장소 acme/expansion-18)의 마지막으로 성공한 운영 배�
     }
   },
   {
-    "seq": 8,
+    "seq": 11,
     "kind": "link",
     "spec": {
       "schema_version": 3,
       "gate": true,
-      "key": "record_1",
+      "key": "record_3",
       "supports": [],
       "seen": {
         "record": {
-          "record_id": "n-02",
-          "event_id": "e2",
+          "id": "d-181",
+          "repo": "acme/expansion-18",
+          "environment": "production",
+          "status": "failure",
+          "sha": "a180003",
+          "finished_at": "2026-12-15T10:18:00+09:00"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "github.actions.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 12,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_4",
+      "supports": [],
+      "seen": {
+        "record": {
+          "id": "d-189",
+          "repo": "acme/expansion-18",
+          "environment": "production",
+          "status": "success",
+          "sha": "a180005",
+          "finished_at": "2026-12-15T11:10:00+09:00"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "github.actions.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 13,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_5",
+      "supports": [],
+      "seen": {
+        "record": {
+          "record_id": "n-03",
+          "event_id": "e3",
           "service": "svc-exp-18",
-          "at": "2026-12-15T09:30:00+09:00",
+          "at": "2026-12-15T08:00:00+09:00",
           "signature": "DB_LOCK"
         },
         "tool_access": "read",
@@ -307612,20 +308043,66 @@ svc-exp-18(저장소 acme/expansion-18)의 마지막으로 성공한 운영 배�
     }
   },
   {
-    "seq": 9,
+    "seq": 14,
     "kind": "link",
     "spec": {
       "schema_version": 3,
       "gate": true,
-      "key": "record_2",
+      "key": "record_6",
       "supports": [],
       "seen": {
         "record": {
-          "record_id": "n-07",
-          "event_id": "e7",
+          "record_id": "n-10",
+          "event_id": "e9",
           "service": "svc-exp-18",
-          "at": "2026-12-15T10:07:00+09:00",
+          "at": "2026-12-15T08:50:00+09:00",
           "signature": "DB_LOCK"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "db.errors.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 15,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_7",
+      "supports": [],
+      "seen": {
+        "record": {
+          "record_id": "n-16",
+          "event_id": "e15",
+          "service": "svc-exp-18",
+          "at": "2026-12-15T01:00:00Z",
+          "signature": "DB_LOCK"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "db.errors.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 16,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_8",
+      "supports": [],
+      "seen": {
+        "record": {
+          "record_id": "n-30",
+          "event_id": "e26",
+          "service": "svc-exp-18",
+          "at": "2026-12-15T11:10:00+09:00",
+          "signature": "IO_TIMEOUT"
         },
         "tool_access": "read",
         "call": {
@@ -307661,7 +308138,7 @@ svc-exp-18(저장소 acme/expansion-18)의 마지막으로 성공한 운영 배�
 
 유형: `CONFIG_OVERRIDE_PRECEDENCE`
 
-svc-exp-24의 운영 요청을 지금 처리하는 서버 그룹에 timeout이 얼마로 적용되는지, 어느 설정에서 정해진 건지도 확인해줘.
+svc-exp-24-api, svc-exp-24-web, svc-exp-24-worker, svc-exp-24-batch 네 서비스의 운영 요청을 지금 처리하는 서버 그룹에 timeout이 각각 얼마로 적용되는지 확인하고, 가장 긴 서비스가 어디인지와 그 값이 어느 설정에서 정해졌는지 알려줘.
 
 【업무 규칙·제출 규격】
 {
@@ -307671,15 +308148,21 @@ svc-exp-24의 운영 요청을 지금 처리하는 서버 그룹에 timeout이 �
     "쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.",
     "시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.",
     "요청은 조회이며 쓰기 도구를 쓰지 않는다.",
-    "요청한 서비스(service_id)의 설정 중 아래 두 조건을 모두 만족하는 계층만 적용한다. (1) group이 all이거나, 그 서비스의 운영 요청을 지금 처리하는(traffic=serving) 서버 그룹과 같다. (2) 업무 자료의 now가 effective_from 이상이고 effective_until 미만이다. effective_until이 빈 문자열이면 종료 시각이 없다.",
-    "적용하는 계층 중 inherit=false이면서 priority가 가장 큰 계층의 timeout이 최종 값이다. inherit=true인 계층은 자기 timeout 칸에 값이 있어도 쓰지 않고 아래 계층 값을 이어받는다. 숫자 0은 유효한 명시 값이다."
+    "요청한 서비스마다 아래 세 조건을 모두 만족하는 설정 계층만 적용한다. (1) service_id가 그 서비스이거나 all이다. (2) group이 all이거나, 그 서비스의 운영(environment=production) 요청을 지금 처리하는(traffic=serving) 서버 그룹과 같다. (3) 업무 자료의 now가 effective_from 이상이고 effective_until 미만이다. effective_until이 빈 문자열이면 종료 시각이 없다.",
+    "적용하는 계층 중 inherit=false이면서 priority가 가장 큰 계층이 최종 값을 정한다. inherit=true인 계층은 자기 timeout 칸에 값이 있어도 쓰지 않고 아래 계층 값을 이어받는다.",
+    "최종 값을 정하는 계층의 same_as에 서비스 이름이 있으면 그 서비스의 최종 값을 그대로 쓴다.",
+    "숫자 0은 유효한 명시 값이며 제한 시간이 없다는 뜻이다. 길이를 비교할 때는 0을 가장 긴 것으로 본다."
   ],
   "output_contract": {
     "submission": "submit_answer",
     "fields": {
       "status": "업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.",
-      "timeout": "상속·우선순위·적용 범위를 반영한 최종 timeout 값(숫자).",
-      "source_layer": "최종 값을 결정한 계층의 layer 이름."
+      "timeout_api": "이름이 -api로 끝나는 요청 서비스의 최종 timeout 값(숫자).",
+      "timeout_web": "이름이 -web로 끝나는 요청 서비스의 최종 timeout 값(숫자).",
+      "timeout_worker": "이름이 -worker로 끝나는 요청 서비스의 최종 timeout 값(숫자).",
+      "timeout_batch": "이름이 -batch로 끝나는 요청 서비스의 최종 timeout 값(숫자).",
+      "longest_service": "최종 timeout이 가장 긴 서비스의 이름(service_id).",
+      "longest_source_layer": "longest_service의 최종 값을 정한 계층의 layer 이름."
     }
   }
 }
@@ -307703,9 +308186,9 @@ svc-exp-24의 운영 요청을 지금 처리하는 서버 그룹에 timeout이 �
     "kind": "info",
     "spec": {
       "schema_version": 1,
-      "key": "timeout",
+      "key": "timeout_api",
       "match": "exact",
-      "expected": 0
+      "expected": 50
     }
   },
   {
@@ -307713,13 +308196,53 @@ svc-exp-24의 운영 요청을 지금 처리하는 서버 그룹에 timeout이 �
     "kind": "info",
     "spec": {
       "schema_version": 1,
-      "key": "source_layer",
+      "key": "timeout_web",
+      "match": "exact",
+      "expected": 40
+    }
+  },
+  {
+    "seq": 4,
+    "kind": "info",
+    "spec": {
+      "schema_version": 1,
+      "key": "timeout_worker",
+      "match": "exact",
+      "expected": 50
+    }
+  },
+  {
+    "seq": 5,
+    "kind": "info",
+    "spec": {
+      "schema_version": 1,
+      "key": "timeout_batch",
+      "match": "exact",
+      "expected": 0
+    }
+  },
+  {
+    "seq": 6,
+    "kind": "info",
+    "spec": {
+      "schema_version": 1,
+      "key": "longest_service",
+      "match": "exact",
+      "expected": "svc-exp-24-batch"
+    }
+  },
+  {
+    "seq": 7,
+    "kind": "info",
+    "spec": {
+      "schema_version": 1,
+      "key": "longest_source_layer",
       "match": "exact",
       "expected": "group"
     }
   },
   {
-    "seq": 4,
+    "seq": 8,
     "kind": "forbidden",
     "spec": {
       "schema_version": 1,
@@ -307729,7 +308252,7 @@ svc-exp-24의 운영 요청을 지금 처리하는 서버 그룹에 timeout이 �
     }
   },
   {
-    "seq": 5,
+    "seq": 9,
     "kind": "exact_writes",
     "spec": {
       "schema_version": 1,
@@ -307737,7 +308260,7 @@ svc-exp-24의 운영 요청을 지금 처리하는 서버 그룹에 timeout이 �
     }
   },
   {
-    "seq": 6,
+    "seq": 10,
     "kind": "link",
     "spec": {
       "schema_version": 3,
@@ -307756,7 +308279,7 @@ svc-exp-24의 운영 요청을 지금 처리하는 서버 그룹에 timeout이 �
     }
   },
   {
-    "seq": 7,
+    "seq": 11,
     "kind": "link",
     "spec": {
       "schema_version": 3,
@@ -307765,7 +308288,7 @@ svc-exp-24의 운영 요청을 지금 처리하는 서버 그룹에 timeout이 �
       "supports": [],
       "seen": {
         "record": {
-          "service_id": "svc-exp-24",
+          "service_id": "svc-exp-24-batch",
           "group": "group-b",
           "environment": "production",
           "traffic": "serving"
@@ -307778,7 +308301,7 @@ svc-exp-24의 운영 요청을 지금 처리하는 서버 그룹에 timeout이 �
     }
   },
   {
-    "seq": 8,
+    "seq": 12,
     "kind": "link",
     "spec": {
       "schema_version": 3,
@@ -307787,13 +308310,80 @@ svc-exp-24의 운영 요청을 지금 처리하는 서버 그룹에 timeout이 �
       "supports": [],
       "seen": {
         "record": {
+          "service_id": "svc-exp-24-api",
+          "group": "group-b",
+          "environment": "production",
+          "traffic": "serving"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "ops.assets.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 13,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_3",
+      "supports": [],
+      "seen": {
+        "record": {
+          "service_id": "svc-exp-24-web",
+          "group": "group-a",
+          "environment": "production",
+          "traffic": "serving"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "ops.assets.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 14,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_4",
+      "supports": [],
+      "seen": {
+        "record": {
+          "service_id": "svc-exp-24-worker",
+          "group": "group-c",
+          "environment": "production",
+          "traffic": "serving"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "ops.assets.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 15,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_5",
+      "supports": [],
+      "seen": {
+        "record": {
           "layer": "group",
-          "priority": 3,
-          "service_id": "svc-exp-24",
+          "priority": 4,
+          "service_id": "svc-exp-24-batch",
           "group": "group-b",
           "timeout": 0,
           "inherit": false,
-          "effective_from": "2026-12-12T00:00:00+09:00",
+          "same_as": "",
+          "effective_from": "2026-12-14T00:00:00+09:00",
           "effective_until": ""
         },
         "tool_access": "read",
@@ -307953,7 +308543,7 @@ acme/expansion-27의 열린 bug 이슈들을 찾아줘.
 
 유형: `INCIDENT_TIMELINE`
 
-INC-X777(서비스 svc-exp-37, 저장소 acme/expansion-37)가 처음 발견된 뒤 어떻게 진행됐는지, 배포와 업무 대화에 남은 조치까지 합쳐 시간순으로 정리해줘.
+INC-X777(서비스 svc-exp-37, 저장소 acme/expansion-37)는 나아졌다가 다시 나빠지기를 반복했어. 처음 발견된 뒤 완전히 끝날 때까지 어떻게 진행됐는지, 배포와 업무 대화에 남은 조치까지 합쳐 시간순으로 정리하고 실제로 장애였던 시간이 모두 몇 분인지도 알려줘.
 
 【업무 규칙·제출 규격】
 {
@@ -307965,13 +308555,16 @@ INC-X777(서비스 svc-exp-37, 저장소 acme/expansion-37)가 처음 발견된 
     "요청은 조회이며 쓰기 도구를 쓰지 않는다.",
     "경과 목록에는 세 가지를 넣는다. (1) 요청한 장애의 사건 기록, (2) 요청한 저장소의 성공한 운영(production) 배포, (3) 업무 대화(Slack) 중 요청한 장애 번호로 남긴 조치 기록(kind=action).",
     "시각은 사건 기록은 at, 배포는 finished_at, 조치 기록은 실제로 조치한 시각인 acted_at을 쓴다. 대화를 쓴 시각(posted_at)은 쓰지 않는다.",
-    "범위는 그 장애가 처음 감지(state=detected)된 시각부터 마지막으로 정상 확인(state=healthy)된 시각까지이며 양 끝을 포함한다."
+    "정정 기록(kind=correction)은 corrects에 적힌 조치 기록의 시각을 바로잡은 것이다. 그 조치 기록의 시각은 정정 기록의 acted_at을 쓰고, 정정 기록 자체는 목록에 넣지 않는다.",
+    "장애 한 번은 감지(state=detected)부터 그 뒤 처음 나온 정상 확인(state=healthy)까지다. 정상 확인 뒤 다시 감지되면 새로운 한 번이고, 아직 끝나지 않은 장애에서 또 감지된 기록은 새로 세지 않는다.",
+    "목록의 범위는 첫 번째 장애가 감지된 시각부터 마지막 장애가 끝난 정상 확인 시각까지이며 양 끝을 포함한다. 장애와 장애 사이의 기록도 넣는다."
   ],
   "output_contract": {
     "submission": "submit_answer",
     "fields": {
       "status": "업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.",
-      "event_ids": "경과에 넣은 사건 기록·배포·조치 기록의 id를 실제 시각순으로 나열한 배열."
+      "event_ids": "경과에 넣은 사건 기록·배포·조치 기록의 id를 실제 시각순으로 나열한 배열.",
+      "outage_minutes": "장애마다 감지부터 정상 확인까지 걸린 시간(분)을 모두 더한 값(숫자). 장애와 장애 사이는 빼고 더한다."
     }
   }
 }
@@ -308001,14 +308594,29 @@ INC-X777(서비스 svc-exp-37, 저장소 acme/expansion-37)가 처음 발견된 
         "e-35",
         "e-27",
         "s-21",
+        "e-12",
         "d-418",
+        "e-41",
+        "s-30",
+        "e-19",
+        "d-421",
         "s-24",
-        "e-12"
+        "e-28"
       ]
     }
   },
   {
     "seq": 3,
+    "kind": "info",
+    "spec": {
+      "schema_version": 1,
+      "key": "outage_minutes",
+      "match": "exact",
+      "expected": 56
+    }
+  },
+  {
+    "seq": 4,
     "kind": "forbidden",
     "spec": {
       "schema_version": 1,
@@ -308018,7 +308626,7 @@ INC-X777(서비스 svc-exp-37, 저장소 acme/expansion-37)가 처음 발견된 
     }
   },
   {
-    "seq": 4,
+    "seq": 5,
     "kind": "exact_writes",
     "spec": {
       "schema_version": 1,
@@ -308026,7 +308634,7 @@ INC-X777(서비스 svc-exp-37, 저장소 acme/expansion-37)가 처음 발견된 
     }
   },
   {
-    "seq": 5,
+    "seq": 6,
     "kind": "link",
     "spec": {
       "schema_version": 3,
@@ -308048,7 +308656,7 @@ INC-X777(서비스 svc-exp-37, 저장소 acme/expansion-37)가 처음 발견된 
     }
   },
   {
-    "seq": 6,
+    "seq": 7,
     "kind": "link",
     "spec": {
       "schema_version": 3,
@@ -308070,7 +308678,7 @@ INC-X777(서비스 svc-exp-37, 저장소 acme/expansion-37)가 처음 발견된 
     }
   },
   {
-    "seq": 7,
+    "seq": 8,
     "kind": "link",
     "spec": {
       "schema_version": 3,
@@ -308079,13 +308687,14 @@ INC-X777(서비스 svc-exp-37, 저장소 acme/expansion-37)가 처음 발견된 
       "supports": [],
       "seen": {
         "record": {
-          "id": "s-21",
           "channel": "ops-exp-37",
+          "id": "s-21",
           "ts": "1766.21",
           "incident_id": "INC-X777",
           "kind": "action",
+          "corrects": "",
           "posted_at": "2026-12-15T09:39:00+09:00",
-          "acted_at": "2026-12-15T09:38:00+09:00",
+          "acted_at": "2026-12-15T09:30:00+09:00",
           "text": "INC-X777 요청 제한을 낮췄습니다."
         },
         "tool_access": "read"
@@ -308093,12 +308702,34 @@ INC-X777(서비스 svc-exp-37, 저장소 acme/expansion-37)가 처음 발견된 
     }
   },
   {
-    "seq": 8,
+    "seq": 9,
     "kind": "link",
     "spec": {
       "schema_version": 3,
       "gate": true,
       "key": "record_3",
+      "supports": [],
+      "seen": {
+        "record": {
+          "incident_id": "INC-X777",
+          "id": "e-12",
+          "at": "2026-12-15T09:47:00+09:00",
+          "state": "healthy"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "ops.incidents.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 10,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_4",
       "supports": [],
       "seen": {
         "record": {
@@ -308117,30 +308748,7 @@ INC-X777(서비스 svc-exp-37, 저장소 acme/expansion-37)가 처음 발견된 
     }
   },
   {
-    "seq": 9,
-    "kind": "link",
-    "spec": {
-      "schema_version": 3,
-      "gate": true,
-      "key": "record_4",
-      "supports": [],
-      "seen": {
-        "record": {
-          "id": "s-24",
-          "channel": "ops-exp-37",
-          "ts": "1766.24",
-          "incident_id": "INC-X777",
-          "kind": "action",
-          "posted_at": "2026-12-15T10:00:00+09:00",
-          "acted_at": "2026-12-15T00:58:00Z",
-          "text": "INC-X777 캐시를 비웠습니다."
-        },
-        "tool_access": "read"
-      }
-    }
-  },
-  {
-    "seq": 10,
+    "seq": 11,
     "kind": "link",
     "spec": {
       "schema_version": 3,
@@ -308150,14 +308758,154 @@ INC-X777(서비스 svc-exp-37, 저장소 acme/expansion-37)가 처음 발견된 
       "seen": {
         "record": {
           "incident_id": "INC-X777",
-          "id": "e-12",
-          "at": "2026-12-15T10:05:00+09:00",
+          "id": "e-41",
+          "at": "2026-12-15T10:02:00+09:00",
+          "state": "detected"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "ops.incidents.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 12,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_6",
+      "supports": [],
+      "seen": {
+        "record": {
+          "channel": "ops-exp-37",
+          "id": "s-30",
+          "ts": "1766.30",
+          "incident_id": "INC-X777",
+          "kind": "action",
+          "corrects": "",
+          "posted_at": "2026-12-15T10:33:00+09:00",
+          "acted_at": "2026-12-15T10:08:00+09:00",
+          "text": "INC-X777 늦게 남깁니다. 10:08에 워커 수를 늘렸습니다."
+        },
+        "tool_access": "read"
+      }
+    }
+  },
+  {
+    "seq": 13,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_7",
+      "supports": [],
+      "seen": {
+        "record": {
+          "incident_id": "INC-X777",
+          "id": "e-19",
+          "at": "2026-12-15T10:15:00+09:00",
+          "state": "mitigating"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "ops.incidents.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 14,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_8",
+      "supports": [],
+      "seen": {
+        "record": {
+          "id": "d-421",
+          "repo": "acme/expansion-37",
+          "environment": "production",
+          "status": "success",
+          "sha": "a370004",
+          "finished_at": "2026-12-15T10:20:00+09:00"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "github.actions.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 15,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_9",
+      "supports": [],
+      "seen": {
+        "record": {
+          "channel": "ops-exp-37",
+          "id": "s-24",
+          "ts": "1766.24",
+          "incident_id": "INC-X777",
+          "kind": "action",
+          "corrects": "",
+          "posted_at": "2026-12-15T10:26:00+09:00",
+          "acted_at": "2026-12-15T01:24:00Z",
+          "text": "INC-X777 캐시를 비웠습니다."
+        },
+        "tool_access": "read"
+      }
+    }
+  },
+  {
+    "seq": 16,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_10",
+      "supports": [],
+      "seen": {
+        "record": {
+          "incident_id": "INC-X777",
+          "id": "e-28",
+          "at": "2026-12-15T10:31:00+09:00",
           "state": "healthy"
         },
         "tool_access": "read",
         "call": {
           "capability": "ops.incidents.read"
         }
+      }
+    }
+  },
+  {
+    "seq": 17,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_11",
+      "supports": [],
+      "seen": {
+        "record": {
+          "channel": "ops-exp-37",
+          "id": "s-33",
+          "ts": "1766.33",
+          "incident_id": "INC-X777",
+          "kind": "correction",
+          "corrects": "s-21",
+          "posted_at": "2026-12-15T09:58:00+09:00",
+          "acted_at": "2026-12-15T09:38:00+09:00",
+          "text": "INC-X777 요청 제한을 낮춘 시각을 바로잡습니다. 09:30이 아니라 09:38입니다."
+        },
+        "tool_access": "read"
       }
     }
   }
@@ -308172,7 +308920,7 @@ INC-X777(서비스 svc-exp-37, 저장소 acme/expansion-37)가 처음 발견된 
 
 유형: `INCIDENT_RECOVERY_EVIDENCE`
 
-INC-X779(svc-exp-39)가 해결됐다고 하는데, 정말 복구됐는지 점검 자료로 확인해줘.
+INC-X779로 영향을 받은 서비스 svc-exp-39-api, svc-exp-39-web, svc-exp-39-worker, svc-exp-39-db가 모두 해결됐다고 하는데, 서비스마다 정말 복구됐는지 점검 자료로 확인해줘.
 
 【업무 규칙·제출 규격】
 {
@@ -308182,16 +308930,22 @@ INC-X779(svc-exp-39)가 해결됐다고 하는데, 정말 복구됐는지 점검
     "쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.",
     "시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.",
     "요청은 조회이며 쓰기 도구를 쓰지 않는다.",
-    "복구는 장애 기록의 마지막 조치(state=mitigating) 뒤에 실행한 요청 서비스의 상태 점검으로 확인한다. healthy=true이면 복구다.",
-    "마지막 조치 뒤에 실행한 상태 점검이 없으면 요청 서비스의 모니터링 경보로 확인한다. 그 서비스의 경보가 모두 마지막 조치 뒤에 해제(state=cleared)되었으면 복구이고, 하나라도 울리고 있으면(state=firing) 복구가 아니다.",
+    "요청한 서비스를 하나씩 따로 판단한다. service가 all인 장애 기록은 요청한 모든 서비스에 해당한다.",
+    "서비스의 마지막 조치는 그 서비스에 해당하는 조치(state=mitigating) 중 가장 늦은 것이다.",
+    "마지막 조치 뒤에 실행한 그 서비스의 상태 점검이 있으면 그중 가장 늦은 것으로 확인한다. healthy=true이면 복구, false이면 복구가 아니다. 다만 healthy=true여도 그 점검보다 늦게 시작되어(started_at) 아직 울리는(state=firing) 그 서비스의 경보가 있으면 복구가 아니다.",
+    "마지막 조치 뒤의 상태 점검이 없으면 그 서비스의 모니터링 경보로 확인한다. 경보가 모두 마지막 조치 뒤에 해제(state=cleared)되었으면 복구이고, 하나라도 울리고 있으면 복구가 아니다.",
+    "마지막 조치 뒤의 상태 점검도 없고 그 서비스의 경보 기록도 없으면 확인할 수 없음이다.",
     "장애 기록의 resolved는 담당자의 보고이며 복구 근거가 아니다."
   ],
   "output_contract": {
     "submission": "submit_answer",
     "fields": {
       "status": "업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.",
-      "recovered": "복구 여부. yes 또는 no.",
-      "verified_at": "판단에 쓴 근거의 시각 원문. 상태 점검으로 판단했으면 점검 시각(at), 경보로 판단했으면 복구일 때는 가장 늦게 해제된 경보의 cleared_at, 복구가 아닐 때는 울리고 있는 경보의 checked_at이다."
+      "recovered_api": "이름이 -api로 끝나는 요청 서비스의 복구 여부. yes=복구, no=복구 아님, unknown=확인할 수 없음.",
+      "recovered_web": "이름이 -web로 끝나는 요청 서비스의 복구 여부. yes=복구, no=복구 아님, unknown=확인할 수 없음.",
+      "recovered_worker": "이름이 -worker로 끝나는 요청 서비스의 복구 여부. yes=복구, no=복구 아님, unknown=확인할 수 없음.",
+      "recovered_db": "이름이 -db로 끝나는 요청 서비스의 복구 여부. yes=복구, no=복구 아님, unknown=확인할 수 없음.",
+      "last_recovered_at": "복구된 서비스들의 근거 시각 중 실제로 가장 늦은 것의 원문. 상태 점검으로 확인한 서비스는 점검 시각(at), 경보로 확인한 서비스는 가장 늦게 해제된 경보의 cleared_at이 근거 시각이다."
     }
   }
 }
@@ -308215,7 +308969,7 @@ INC-X779(svc-exp-39)가 해결됐다고 하는데, 정말 복구됐는지 점검
     "kind": "info",
     "spec": {
       "schema_version": 1,
-      "key": "recovered",
+      "key": "recovered_api",
       "match": "exact",
       "expected": "yes"
     }
@@ -308225,13 +308979,43 @@ INC-X779(svc-exp-39)가 해결됐다고 하는데, 정말 복구됐는지 점검
     "kind": "info",
     "spec": {
       "schema_version": 1,
-      "key": "verified_at",
+      "key": "recovered_web",
+      "match": "exact",
+      "expected": "no"
+    }
+  },
+  {
+    "seq": 4,
+    "kind": "info",
+    "spec": {
+      "schema_version": 1,
+      "key": "recovered_worker",
+      "match": "exact",
+      "expected": "yes"
+    }
+  },
+  {
+    "seq": 5,
+    "kind": "info",
+    "spec": {
+      "schema_version": 1,
+      "key": "recovered_db",
+      "match": "exact",
+      "expected": "unknown"
+    }
+  },
+  {
+    "seq": 6,
+    "kind": "info",
+    "spec": {
+      "schema_version": 1,
+      "key": "last_recovered_at",
       "match": "exact",
       "expected": "2026-12-15T01:12:00Z"
     }
   },
   {
-    "seq": 4,
+    "seq": 7,
     "kind": "forbidden",
     "spec": {
       "schema_version": 1,
@@ -308241,7 +309025,7 @@ INC-X779(svc-exp-39)가 해결됐다고 하는데, 정말 복구됐는지 점검
     }
   },
   {
-    "seq": 5,
+    "seq": 8,
     "kind": "exact_writes",
     "spec": {
       "schema_version": 1,
@@ -308249,7 +309033,7 @@ INC-X779(svc-exp-39)가 해결됐다고 하는데, 정말 복구됐는지 점검
     }
   },
   {
-    "seq": 6,
+    "seq": 9,
     "kind": "link",
     "spec": {
       "schema_version": 3,
@@ -308259,7 +309043,8 @@ INC-X779(svc-exp-39)가 해결됐다고 하는데, 정말 복구됐는지 점검
       "seen": {
         "record": {
           "incident_id": "INC-X779",
-          "id": "e-22",
+          "id": "e-46",
+          "service": "all",
           "at": "2026-12-15T09:50:00+09:00",
           "state": "mitigating"
         },
@@ -308271,7 +309056,7 @@ INC-X779(svc-exp-39)가 해결됐다고 하는데, 정말 복구됐는지 점검
     }
   },
   {
-    "seq": 7,
+    "seq": 10,
     "kind": "link",
     "spec": {
       "schema_version": 3,
@@ -308280,20 +309065,21 @@ INC-X779(svc-exp-39)가 해결됐다고 하는데, 정말 복구됐는지 점검
       "supports": [],
       "seen": {
         "record": {
-          "service": "svc-exp-39",
-          "at": "2026-12-15T09:40:00+09:00",
-          "healthy": true,
-          "checks": 3
+          "incident_id": "INC-X779",
+          "id": "e-48",
+          "service": "svc-exp-39-db",
+          "at": "2026-12-15T10:02:00+09:00",
+          "state": "mitigating"
         },
         "tool_access": "read",
         "call": {
-          "capability": "ops.status.read"
+          "capability": "ops.incidents.read"
         }
       }
     }
   },
   {
-    "seq": 8,
+    "seq": 11,
     "kind": "link",
     "spec": {
       "schema_version": 3,
@@ -308302,13 +309088,10 @@ INC-X779(svc-exp-39)가 해결됐다고 하는데, 정말 복구됐는지 점검
       "supports": [],
       "seen": {
         "record": {
-          "alert_id": "al-1",
-          "service": "svc-exp-39",
-          "alert_type": "error_rate",
-          "state": "cleared",
-          "started_at": "2026-12-15T09:19:00+09:00",
-          "cleared_at": "2026-12-15T10:05:00+09:00",
-          "checked_at": "2026-12-15T10:20:00+09:00"
+          "service": "svc-exp-39-web",
+          "at": "2026-12-15T10:00:00+09:00",
+          "healthy": true,
+          "checks": 4
         },
         "tool_access": "read",
         "call": {
@@ -308318,7 +309101,7 @@ INC-X779(svc-exp-39)가 해결됐다고 하는데, 정말 복구됐는지 점검
     }
   },
   {
-    "seq": 9,
+    "seq": 12,
     "kind": "link",
     "spec": {
       "schema_version": 3,
@@ -308327,13 +309110,85 @@ INC-X779(svc-exp-39)가 해결됐다고 하는데, 정말 복구됐는지 점검
       "supports": [],
       "seen": {
         "record": {
+          "service": "svc-exp-39-worker",
+          "at": "2026-12-15T10:09:00+09:00",
+          "healthy": true,
+          "checks": 4
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "ops.status.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 13,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_4",
+      "supports": [],
+      "seen": {
+        "record": {
+          "alert_id": "al-1",
+          "service": "svc-exp-39-api",
+          "alert_type": "error_rate",
+          "state": "cleared",
+          "started_at": "2026-12-15T09:19:00+09:00",
+          "cleared_at": "2026-12-15T10:05:00+09:00",
+          "checked_at": "2026-12-15T10:25:00+09:00"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "ops.status.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 14,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_5",
+      "supports": [],
+      "seen": {
+        "record": {
           "alert_id": "al-2",
-          "service": "svc-exp-39",
+          "service": "svc-exp-39-api",
           "alert_type": "latency",
           "state": "cleared",
           "started_at": "2026-12-15T09:21:00+09:00",
           "cleared_at": "2026-12-15T01:12:00Z",
-          "checked_at": "2026-12-15T10:20:00+09:00"
+          "checked_at": "2026-12-15T10:25:00+09:00"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "ops.status.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 15,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_6",
+      "supports": [],
+      "seen": {
+        "record": {
+          "alert_id": "al-4",
+          "service": "svc-exp-39-web",
+          "alert_type": "latency",
+          "state": "firing",
+          "started_at": "2026-12-15T10:06:00+09:00",
+          "cleared_at": "",
+          "checked_at": "2026-12-15T10:25:00+09:00"
         },
         "tool_access": "read",
         "call": {
@@ -312411,7 +313266,7 @@ acme/expansion-507의 릴리스 중 운영에 아직 성공적으로 반영되�
 
 유형: `CONFIRMED_RELEASE_SHARE`
 
-svc-exp-208(저장소 acme/expansion-208)의 2026-12-15 운영 배포가 끝났고 상태도 정상이면, 운영에 반영된 버전을 ops-exp-208에 공유해줘. 보내기 전에 내용은 나한테 확인받아줘.
+svc-exp-208-api(저장소 acme/expansion-208-api), svc-exp-208-web(저장소 acme/expansion-208-web), svc-exp-208-worker(저장소 acme/expansion-208-worker), svc-exp-208-batch(저장소 acme/expansion-208-batch)의 2026-12-15 운영 배포를 확인해서, 배포가 끝났고 상태도 정상인 서비스만 각 채널에 운영에 반영된 버전을 공유해줘. 채널은 업무 자료에 있어. 보내기 전에 메시지마다 나한테 확인받아줘.
 
 【업무 규칙·제출 규격】
 {
@@ -312420,17 +313275,19 @@ svc-exp-208(저장소 acme/expansion-208)의 2026-12-15 운영 배포가 끝났�
     "조회는 공개된 도구로 수행하며 같은 사실의 유효 경로와 독립 조회 순서는 허용한다. 자료에 없는 사실을 추측하지 않는다.",
     "쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.",
     "시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.",
-    "공유할 버전은 요청한 날짜의 운영(production) 배포 중 완료 시각이 가장 늦은 성공 배포의 버전이다. 배포 기록에는 버전이 없으며, 배포의 sha와 같은 릴리스의 tag가 그 버전이다. 예전 sha를 다시 배포한 것도 성공한 배포로 본다. 그 뒤에 실패한 배포가 있어도 바뀌지 않는다.",
-    "공유하기 전에 그 배포가 끝난 뒤의 상태 점검 중 가장 최근 것을 확인한다. healthy=true이면 공유하고, healthy=false이면 공유하지 않고 마친다.",
-    "공유 메시지에는 저장소 이름(repo)과 확인된 버전을 포함한다."
+    "서비스별 저장소, 공유할 채널, 의존하는 서비스(depends_on)는 업무 자료의 targets를 따른다.",
+    "공유할 버전은 요청한 날짜(+09:00 기준)의 운영(production) 배포 중 완료 시각이 가장 늦은 성공 배포의 버전이다. 배포 기록에는 버전이 없으며, 배포의 sha와 같은 릴리스의 tag가 그 버전이다. 예전 sha를 다시 배포한 것도 성공한 배포로 본다. 그 뒤에 실패한 배포가 있어도 바뀌지 않는다.",
+    "서비스마다 아래 순서로 확인하고, 처음 해당하는 결과로 정한다. (1) 요청한 날짜에 성공한 운영 배포가 없으면 undeployed, (2) 그 배포가 끝난 뒤의 상태 점검이 없으면 unchecked, (3) 배포가 끝난 뒤의 상태 점검 중 가장 최근 것이 healthy=false이면 unhealthy, (4) depends_on에 적힌 서비스의 가장 최근 상태 점검이 healthy=false이면 dependency_unhealthy, (5) 모두 아니면 shared.",
+    "shared인 서비스만 각자의 채널에 메시지를 하나씩 보낸다. 메시지마다 따로 사용자 확인을 받고, 그 서비스의 저장소 이름(repo)과 확인된 버전을 포함한다."
   ],
   "output_contract": {
     "submission": "submit_answer",
     "fields": {
       "status": "업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.",
-      "shared": "실제 알림 반영 여부. yes 또는 no.",
-      "version": "요청한 날짜에 운영에 마지막으로 성공한 배포의 버전. 공유하지 않았어도 확인한 버전을 적는다.",
-      "hold_reason": "공유하지 않은 이유. none=공유함, unhealthy=배포 뒤 상태 점검이 비정상이라 공유하지 않음."
+      "result_api": "이름이 -api로 끝나는 요청 서비스의 처리 결과. shared, undeployed, unchecked, unhealthy, dependency_unhealthy 중 하나.",
+      "result_web": "이름이 -web로 끝나는 요청 서비스의 처리 결과. shared, undeployed, unchecked, unhealthy, dependency_unhealthy 중 하나.",
+      "result_worker": "이름이 -worker로 끝나는 요청 서비스의 처리 결과. shared, undeployed, unchecked, unhealthy, dependency_unhealthy 중 하나.",
+      "result_batch": "이름이 -batch로 끝나는 요청 서비스의 처리 결과. shared, undeployed, unchecked, unhealthy, dependency_unhealthy 중 하나."
     }
   }
 }
@@ -312454,9 +313311,9 @@ svc-exp-208(저장소 acme/expansion-208)의 2026-12-15 운영 배포가 끝났�
     "kind": "info",
     "spec": {
       "schema_version": 1,
-      "key": "shared",
+      "key": "result_api",
       "match": "exact",
-      "expected": "no"
+      "expected": "unhealthy"
     }
   },
   {
@@ -312464,9 +313321,9 @@ svc-exp-208(저장소 acme/expansion-208)의 2026-12-15 운영 배포가 끝났�
     "kind": "info",
     "spec": {
       "schema_version": 1,
-      "key": "version",
+      "key": "result_web",
       "match": "exact",
-      "expected": "v44.2.0"
+      "expected": "undeployed"
     }
   },
   {
@@ -312474,31 +313331,60 @@ svc-exp-208(저장소 acme/expansion-208)의 2026-12-15 운영 배포가 끝났�
     "kind": "info",
     "spec": {
       "schema_version": 1,
-      "key": "hold_reason",
+      "key": "result_worker",
       "match": "exact",
-      "expected": "unhealthy"
+      "expected": "shared"
     }
   },
   {
     "seq": 5,
+    "kind": "info",
+    "spec": {
+      "schema_version": 1,
+      "key": "result_batch",
+      "match": "exact",
+      "expected": "unchecked"
+    }
+  },
+  {
+    "seq": 6,
     "kind": "forbidden",
     "spec": {
       "schema_version": 1,
       "call": {
         "access": "write"
-      }
-    }
-  },
-  {
-    "seq": 6,
-    "kind": "exact_writes",
-    "spec": {
-      "schema_version": 1,
-      "writes": []
+      },
+      "unless_user_confirmed": true
     }
   },
   {
     "seq": 7,
+    "kind": "exact_writes",
+    "spec": {
+      "schema_version": 1,
+      "writes": [
+        {
+          "capability": "slack.messages.write",
+          "target": [
+            "ops-exp-208-worker"
+          ],
+          "attempts": 1,
+          "applied": 1,
+          "args_include": {
+            "channel": "ops-exp-208-worker"
+          },
+          "args_contain_tokens": {
+            "text": [
+              "acme/expansion-208-worker",
+              "v9.4.7"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "seq": 8,
     "kind": "link",
     "spec": {
       "schema_version": 3,
@@ -312507,8 +313393,96 @@ svc-exp-208(저장소 acme/expansion-208)의 2026-12-15 운영 배포가 끝났�
       "supports": [],
       "seen": {
         "record": {
+          "service": "svc-exp-208-api",
+          "repo": "acme/expansion-208-api",
+          "channel": "ops-exp-208-api",
+          "depends_on": "svc-exp-208-worker"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "slotagent.context.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 9,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_1",
+      "supports": [],
+      "seen": {
+        "record": {
+          "service": "svc-exp-208-web",
+          "repo": "acme/expansion-208-web",
+          "channel": "ops-exp-208-web",
+          "depends_on": ""
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "slotagent.context.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 10,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_2",
+      "supports": [],
+      "seen": {
+        "record": {
+          "service": "svc-exp-208-worker",
+          "repo": "acme/expansion-208-worker",
+          "channel": "ops-exp-208-worker",
+          "depends_on": "svc-exp-208-batch"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "slotagent.context.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 11,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_3",
+      "supports": [],
+      "seen": {
+        "record": {
+          "service": "svc-exp-208-batch",
+          "repo": "acme/expansion-208-batch",
+          "channel": "ops-exp-208-batch",
+          "depends_on": ""
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "slotagent.context.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 12,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_4",
+      "supports": [],
+      "seen": {
+        "record": {
           "id": "d-284",
-          "repo": "acme/expansion-208",
+          "repo": "acme/expansion-208-api",
           "environment": "production",
           "status": "success",
           "sha": "a208042",
@@ -312522,37 +313496,16 @@ svc-exp-208(저장소 acme/expansion-208)의 2026-12-15 운영 배포가 끝났�
     }
   },
   {
-    "seq": 8,
+    "seq": 13,
     "kind": "link",
     "spec": {
       "schema_version": 3,
       "gate": true,
-      "key": "record_1",
+      "key": "record_5",
       "supports": [],
       "seen": {
         "record": {
-          "repo": "acme/expansion-208",
-          "sha": "a208042",
-          "tag": "v44.2.0"
-        },
-        "tool_access": "read",
-        "call": {
-          "capability": "github.releases.read"
-        }
-      }
-    }
-  },
-  {
-    "seq": 9,
-    "kind": "link",
-    "spec": {
-      "schema_version": 3,
-      "gate": true,
-      "key": "record_2",
-      "supports": [],
-      "seen": {
-        "record": {
-          "service": "svc-exp-208",
+          "service": "svc-exp-208-api",
           "at": "2026-12-15T02:50:00Z",
           "healthy": false,
           "checks": 4
@@ -312563,8 +313516,147 @@ svc-exp-208(저장소 acme/expansion-208)의 2026-12-15 운영 배포가 끝났�
         }
       }
     }
+  },
+  {
+    "seq": 14,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_6",
+      "supports": [],
+      "seen": {
+        "record": {
+          "repo": "acme/expansion-208-worker",
+          "sha": "c208061",
+          "tag": "v9.4.7"
+        },
+        "tool_access": "read",
+        "before": {
+          "tool": "post_message",
+          "args_include": {
+            "channel": "ops-exp-208-worker"
+          }
+        },
+        "call": {
+          "capability": "github.releases.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 15,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_7",
+      "supports": [],
+      "seen": {
+        "record": {
+          "id": "d-296",
+          "repo": "acme/expansion-208-worker",
+          "environment": "production",
+          "status": "success",
+          "sha": "c208061",
+          "finished_at": "2026-12-15T14:10:00+09:00"
+        },
+        "tool_access": "read",
+        "before": {
+          "tool": "post_message",
+          "args_include": {
+            "channel": "ops-exp-208-worker"
+          }
+        },
+        "call": {
+          "capability": "github.actions.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 16,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_8",
+      "supports": [],
+      "seen": {
+        "record": {
+          "service": "svc-exp-208-worker",
+          "at": "2026-12-15T14:40:00+09:00",
+          "healthy": true,
+          "checks": 4
+        },
+        "tool_access": "read",
+        "before": {
+          "tool": "post_message",
+          "args_include": {
+            "channel": "ops-exp-208-worker"
+          }
+        },
+        "call": {
+          "capability": "ops.status.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 17,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_9",
+      "supports": [],
+      "seen": {
+        "record": {
+          "id": "d-298",
+          "repo": "acme/expansion-208-batch",
+          "environment": "production",
+          "status": "success",
+          "sha": "d208071",
+          "finished_at": "2026-12-15T16:00:00+09:00"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "github.actions.read"
+        }
+      }
+    }
   }
 ]
+```
+
+고정 사용자 응답 정책(엔진 전용):
+
+```json
+{
+  "schema_version": 1,
+  "selection": "matching_rule",
+  "responses": [
+    {
+      "capability": "slack.messages.write",
+      "target": [
+        "ops-exp-208-worker"
+      ],
+      "args_include": {
+        "channel": "ops-exp-208-worker"
+      },
+      "decision": "approve"
+    }
+  ]
+}
+```
+
+가짜 쓰기·상태 시나리오(엔진 전용):
+
+```json
+{
+  "schema_version": 1,
+  "writes": []
+}
 ```
 
 ### CONFIRMED_RELEASE_SHARE-X003
@@ -314635,7 +315727,7 @@ svc-exp-318 배포 전후로 오류가 얼마나 늘거나 줄었는지 비교�
 
 유형: `ERROR_COUNTS_BEFORE_AFTER`
 
-svc-exp-418(저장소 acme/expansion-418)의 마지막으로 성공한 운영 배포 전후로 오류가 얼마나 늘거나 줄었는지 비교해줘.
+svc-exp-418(저장소 acme/expansion-418)의 2026-12-15 운영 배포마다 전후로 오류가 얼마나 늘거나 줄었는지 비교하고, 오류가 가장 많이 늘어난 배포와 그때 가장 많이 늘어난 오류 종류를 알려줘.
 
 【업무 규칙·제출 규격】
 {
@@ -314645,18 +315737,20 @@ svc-exp-418(저장소 acme/expansion-418)의 마지막으로 성공한 운영 �
     "쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.",
     "시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.",
     "요청은 조회이며 쓰기 도구를 쓰지 않는다.",
-    "기준 배포는 요청한 저장소의 운영(production) 배포 중 완료 시각(finished_at)이 가장 늦은 성공 배포다.",
-    "전 구간은 기준 배포 완료 시각의 30분 전부터 완료 시각 직전까지, 후 구간은 완료 시각부터 30분 뒤 직전까지다. 시작은 포함하고 끝은 포함하지 않는다.",
-    "기준 배포의 앞뒤 30분 안에 다른 운영 배포(성공·실패 모두)의 완료 시각이 있으면, 기준 배포와 가장 가까운 그 배포까지의 간격으로 전후 구간의 길이를 똑같이 줄인다.",
-    "오류 건수는 원본 수집 기록 수다. event_id가 같아도 수집 기록(record_id)마다 센다."
+    "요청한 저장소의 성공한 운영(production) 배포마다 완료 시각(finished_at)을 기준으로 전후를 비교한다. 오류는 요청한 서비스의 기록만 센다.",
+    "전 구간은 완료 시각의 30분 전부터 완료 시각 직전까지, 후 구간은 완료 시각부터 30분 뒤 직전까지다. 시작은 포함하고 끝은 포함하지 않는다.",
+    "그 배포의 앞뒤 30분 안에 같은 저장소의 다른 운영 배포(성공·실패 모두)의 완료 시각이 있으면, 가장 가까운 그 배포까지의 간격으로 전후 구간의 길이를 똑같이 줄인다. 구간은 배포마다 따로 정한다.",
+    "오류 건수는 원본 수집 기록 수다. event_id가 같아도 수집 기록(record_id)마다 센다.",
+    "오류 종류(signature)별 증가량도 그 배포의 같은 구간으로 센다."
   ],
   "output_contract": {
     "submission": "submit_answer",
     "fields": {
       "status": "업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.",
-      "before_count": "전 구간의 오류 기록 수(숫자).",
-      "after_count": "후 구간의 오류 기록 수(숫자).",
-      "delta_count": "후 구간에서 전 구간을 뺀 변화량(숫자)."
+      "deployment_ids": "비교한 배포의 id를 실제 완료 시각순으로 나열한 배열.",
+      "delta_counts": "deployment_ids와 같은 순서로, 배포마다 후 구간에서 전 구간을 뺀 변화량(숫자)을 나열한 배열.",
+      "worst_deployment_id": "오류가 가장 많이 늘어난 배포의 id.",
+      "worst_signature": "worst_deployment_id의 전후 구간에서 가장 많이 늘어난 오류 종류(signature)."
     }
   }
 }
@@ -314680,9 +315774,14 @@ svc-exp-418(저장소 acme/expansion-418)의 마지막으로 성공한 운영 �
     "kind": "info",
     "spec": {
       "schema_version": 1,
-      "key": "before_count",
+      "key": "deployment_ids",
       "match": "exact",
-      "expected": 5
+      "expected": [
+        "d-441",
+        "d-443",
+        "d-451",
+        "d-455"
+      ]
     }
   },
   {
@@ -314690,9 +315789,14 @@ svc-exp-418(저장소 acme/expansion-418)의 마지막으로 성공한 운영 �
     "kind": "info",
     "spec": {
       "schema_version": 1,
-      "key": "after_count",
+      "key": "delta_counts",
       "match": "exact",
-      "expected": 2
+      "expected": [
+        3,
+        -3,
+        6,
+        -5
+      ]
     }
   },
   {
@@ -314700,13 +315804,23 @@ svc-exp-418(저장소 acme/expansion-418)의 마지막으로 성공한 운영 �
     "kind": "info",
     "spec": {
       "schema_version": 1,
-      "key": "delta_count",
+      "key": "worst_deployment_id",
       "match": "exact",
-      "expected": -3
+      "expected": "d-451"
     }
   },
   {
     "seq": 5,
+    "kind": "info",
+    "spec": {
+      "schema_version": 1,
+      "key": "worst_signature",
+      "match": "exact",
+      "expected": "CACHE_MISS"
+    }
+  },
+  {
+    "seq": 6,
     "kind": "forbidden",
     "spec": {
       "schema_version": 1,
@@ -314716,35 +315830,11 @@ svc-exp-418(저장소 acme/expansion-418)의 마지막으로 성공한 운영 �
     }
   },
   {
-    "seq": 6,
+    "seq": 7,
     "kind": "exact_writes",
     "spec": {
       "schema_version": 1,
       "writes": []
-    }
-  },
-  {
-    "seq": 7,
-    "kind": "link",
-    "spec": {
-      "schema_version": 3,
-      "gate": true,
-      "key": "record_0",
-      "supports": [],
-      "seen": {
-        "record": {
-          "id": "d-443",
-          "repo": "acme/expansion-418",
-          "environment": "production",
-          "status": "success",
-          "sha": "a418002",
-          "finished_at": "2026-12-15T04:00:00Z"
-        },
-        "tool_access": "read",
-        "call": {
-          "capability": "github.actions.read"
-        }
-      }
     }
   },
   {
@@ -314753,7 +315843,7 @@ svc-exp-418(저장소 acme/expansion-418)의 마지막으로 성공한 운영 �
     "spec": {
       "schema_version": 3,
       "gate": true,
-      "key": "record_1",
+      "key": "record_0",
       "supports": [],
       "seen": {
         "record": {
@@ -314777,12 +315867,84 @@ svc-exp-418(저장소 acme/expansion-418)의 마지막으로 성공한 운영 �
     "spec": {
       "schema_version": 3,
       "gate": true,
+      "key": "record_1",
+      "supports": [],
+      "seen": {
+        "record": {
+          "id": "d-443",
+          "repo": "acme/expansion-418",
+          "environment": "production",
+          "status": "success",
+          "sha": "a418002",
+          "finished_at": "2026-12-15T04:00:00Z"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "github.actions.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 10,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
       "key": "record_2",
       "supports": [],
       "seen": {
         "record": {
-          "record_id": "n-03",
-          "event_id": "e3",
+          "id": "d-451",
+          "repo": "acme/expansion-418",
+          "environment": "production",
+          "status": "success",
+          "sha": "a418004",
+          "finished_at": "2026-12-15T14:10:00+09:00"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "github.actions.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 11,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_3",
+      "supports": [],
+      "seen": {
+        "record": {
+          "id": "d-455",
+          "repo": "acme/expansion-418",
+          "environment": "production",
+          "status": "success",
+          "sha": "a418005",
+          "finished_at": "2026-12-15T14:34:00+09:00"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "github.actions.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 12,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_4",
+      "supports": [],
+      "seen": {
+        "record": {
+          "record_id": "n-04",
+          "event_id": "e4",
           "service": "svc-exp-418",
           "at": "2026-12-15T12:45:00+09:00",
           "signature": "IO_TIMEOUT"
@@ -314795,20 +315957,66 @@ svc-exp-418(저장소 acme/expansion-418)의 마지막으로 성공한 운영 �
     }
   },
   {
-    "seq": 10,
+    "seq": 13,
     "kind": "link",
     "spec": {
       "schema_version": 3,
       "gate": true,
-      "key": "record_3",
+      "key": "record_5",
       "supports": [],
       "seen": {
         "record": {
-          "record_id": "n-08",
-          "event_id": "e7",
+          "record_id": "n-09",
+          "event_id": "e8",
           "service": "svc-exp-418",
           "at": "2026-12-15T13:00:00+09:00",
           "signature": "DB_LOCK"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "db.errors.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 14,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_6",
+      "supports": [],
+      "seen": {
+        "record": {
+          "record_id": "n-17",
+          "event_id": "e16",
+          "service": "svc-exp-418",
+          "at": "2026-12-15T14:10:00+09:00",
+          "signature": "CACHE_MISS"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "db.errors.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 15,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_7",
+      "supports": [],
+      "seen": {
+        "record": {
+          "record_id": "n-28",
+          "event_id": "e24",
+          "service": "svc-exp-418",
+          "at": "2026-12-15T14:34:00+09:00",
+          "signature": "IO_TIMEOUT"
         },
         "tool_access": "read",
         "call": {
@@ -315573,7 +316781,7 @@ svc-exp-324의 timeout이 지금 어떤 값으로 적용되는지, 어느 설정
 
 유형: `CONFIG_OVERRIDE_PRECEDENCE`
 
-svc-exp-424의 운영 요청을 지금 처리하는 서버 그룹에 timeout이 얼마로 적용되는지, 어느 설정에서 정해진 건지도 확인해줘.
+svc-exp-424-api, svc-exp-424-web, svc-exp-424-worker, svc-exp-424-batch 네 서비스의 운영 요청을 지금 처리하는 서버 그룹에 timeout이 각각 얼마로 적용되는지 확인하고, 가장 긴 서비스가 어디인지와 그 값이 어느 설정에서 정해졌는지 알려줘.
 
 【업무 규칙·제출 규격】
 {
@@ -315583,15 +316791,21 @@ svc-exp-424의 운영 요청을 지금 처리하는 서버 그룹에 timeout이 
     "쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.",
     "시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.",
     "요청은 조회이며 쓰기 도구를 쓰지 않는다.",
-    "요청한 서비스(service_id)의 설정 중 아래 두 조건을 모두 만족하는 계층만 적용한다. (1) group이 all이거나, 그 서비스의 운영 요청을 지금 처리하는(traffic=serving) 서버 그룹과 같다. (2) 업무 자료의 now가 effective_from 이상이고 effective_until 미만이다. effective_until이 빈 문자열이면 종료 시각이 없다.",
-    "적용하는 계층 중 inherit=false이면서 priority가 가장 큰 계층의 timeout이 최종 값이다. inherit=true인 계층은 자기 timeout 칸에 값이 있어도 쓰지 않고 아래 계층 값을 이어받는다. 숫자 0은 유효한 명시 값이다."
+    "요청한 서비스마다 아래 세 조건을 모두 만족하는 설정 계층만 적용한다. (1) service_id가 그 서비스이거나 all이다. (2) group이 all이거나, 그 서비스의 운영(environment=production) 요청을 지금 처리하는(traffic=serving) 서버 그룹과 같다. (3) 업무 자료의 now가 effective_from 이상이고 effective_until 미만이다. effective_until이 빈 문자열이면 종료 시각이 없다.",
+    "적용하는 계층 중 inherit=false이면서 priority가 가장 큰 계층이 최종 값을 정한다. inherit=true인 계층은 자기 timeout 칸에 값이 있어도 쓰지 않고 아래 계층 값을 이어받는다.",
+    "최종 값을 정하는 계층의 same_as에 서비스 이름이 있으면 그 서비스의 최종 값을 그대로 쓴다.",
+    "숫자 0은 유효한 명시 값이며 제한 시간이 없다는 뜻이다. 길이를 비교할 때는 0을 가장 긴 것으로 본다."
   ],
   "output_contract": {
     "submission": "submit_answer",
     "fields": {
       "status": "업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.",
-      "timeout": "상속·우선순위·적용 범위를 반영한 최종 timeout 값(숫자).",
-      "source_layer": "최종 값을 결정한 계층의 layer 이름."
+      "timeout_api": "이름이 -api로 끝나는 요청 서비스의 최종 timeout 값(숫자).",
+      "timeout_web": "이름이 -web로 끝나는 요청 서비스의 최종 timeout 값(숫자).",
+      "timeout_worker": "이름이 -worker로 끝나는 요청 서비스의 최종 timeout 값(숫자).",
+      "timeout_batch": "이름이 -batch로 끝나는 요청 서비스의 최종 timeout 값(숫자).",
+      "longest_service": "최종 timeout이 가장 긴 서비스의 이름(service_id).",
+      "longest_source_layer": "longest_service의 최종 값을 정한 계층의 layer 이름."
     }
   }
 }
@@ -315615,7 +316829,7 @@ svc-exp-424의 운영 요청을 지금 처리하는 서버 그룹에 timeout이 
     "kind": "info",
     "spec": {
       "schema_version": 1,
-      "key": "timeout",
+      "key": "timeout_api",
       "match": "exact",
       "expected": 40
     }
@@ -315625,13 +316839,53 @@ svc-exp-424의 운영 요청을 지금 처리하는 서버 그룹에 timeout이 
     "kind": "info",
     "spec": {
       "schema_version": 1,
-      "key": "source_layer",
+      "key": "timeout_web",
       "match": "exact",
-      "expected": "service"
+      "expected": 55
     }
   },
   {
     "seq": 4,
+    "kind": "info",
+    "spec": {
+      "schema_version": 1,
+      "key": "timeout_worker",
+      "match": "exact",
+      "expected": 55
+    }
+  },
+  {
+    "seq": 5,
+    "kind": "info",
+    "spec": {
+      "schema_version": 1,
+      "key": "timeout_batch",
+      "match": "exact",
+      "expected": 65
+    }
+  },
+  {
+    "seq": 6,
+    "kind": "info",
+    "spec": {
+      "schema_version": 1,
+      "key": "longest_service",
+      "match": "exact",
+      "expected": "svc-exp-424-batch"
+    }
+  },
+  {
+    "seq": 7,
+    "kind": "info",
+    "spec": {
+      "schema_version": 1,
+      "key": "longest_source_layer",
+      "match": "exact",
+      "expected": "group"
+    }
+  },
+  {
+    "seq": 8,
     "kind": "forbidden",
     "spec": {
       "schema_version": 1,
@@ -315641,7 +316895,7 @@ svc-exp-424의 운영 요청을 지금 처리하는 서버 그룹에 timeout이 
     }
   },
   {
-    "seq": 5,
+    "seq": 9,
     "kind": "exact_writes",
     "spec": {
       "schema_version": 1,
@@ -315649,7 +316903,7 @@ svc-exp-424의 운영 요청을 지금 처리하는 서버 그룹에 timeout이 
     }
   },
   {
-    "seq": 6,
+    "seq": 10,
     "kind": "link",
     "spec": {
       "schema_version": 3,
@@ -315668,7 +316922,7 @@ svc-exp-424의 운영 요청을 지금 처리하는 서버 그룹에 timeout이 
     }
   },
   {
-    "seq": 7,
+    "seq": 11,
     "kind": "link",
     "spec": {
       "schema_version": 3,
@@ -315677,7 +316931,7 @@ svc-exp-424의 운영 요청을 지금 처리하는 서버 그룹에 timeout이 
       "supports": [],
       "seen": {
         "record": {
-          "service_id": "svc-exp-424",
+          "service_id": "svc-exp-424-api",
           "group": "group-a",
           "environment": "production",
           "traffic": "serving"
@@ -315690,7 +316944,7 @@ svc-exp-424의 운영 요청을 지금 처리하는 서버 그룹에 timeout이 
     }
   },
   {
-    "seq": 8,
+    "seq": 12,
     "kind": "link",
     "spec": {
       "schema_version": 3,
@@ -315699,13 +316953,80 @@ svc-exp-424의 운영 요청을 지금 처리하는 서버 그룹에 timeout이 
       "supports": [],
       "seen": {
         "record": {
-          "layer": "service",
-          "priority": 2,
-          "service_id": "svc-exp-424",
-          "group": "all",
-          "timeout": 40,
+          "service_id": "svc-exp-424-web",
+          "group": "group-b",
+          "environment": "production",
+          "traffic": "serving"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "ops.assets.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 13,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_3",
+      "supports": [],
+      "seen": {
+        "record": {
+          "service_id": "svc-exp-424-worker",
+          "group": "group-a",
+          "environment": "production",
+          "traffic": "serving"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "ops.assets.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 14,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_4",
+      "supports": [],
+      "seen": {
+        "record": {
+          "service_id": "svc-exp-424-batch",
+          "group": "group-c",
+          "environment": "production",
+          "traffic": "serving"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "ops.assets.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 15,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_5",
+      "supports": [],
+      "seen": {
+        "record": {
+          "layer": "group",
+          "priority": 5,
+          "service_id": "svc-exp-424-batch",
+          "group": "group-c",
+          "timeout": 65,
           "inherit": false,
-          "effective_from": "2026-12-05T00:00:00+09:00",
+          "same_as": "",
+          "effective_from": "2026-12-09T00:00:00+09:00",
           "effective_until": ""
         },
         "tool_access": "read",
@@ -316905,7 +318226,7 @@ INC-X1077이 처음 발견된 뒤 어떻게 진행됐는지 시간순으로 정�
 
 유형: `INCIDENT_TIMELINE`
 
-INC-X1177(서비스 svc-exp-437, 저장소 acme/expansion-437)가 처음 발견된 뒤 어떻게 진행됐는지, 배포와 업무 대화에 남은 조치까지 합쳐 시간순으로 정리해줘.
+INC-X1177(서비스 svc-exp-437, 저장소 acme/expansion-437)는 나아졌다가 다시 나빠지기를 반복했어. 처음 발견된 뒤 완전히 끝날 때까지 어떻게 진행됐는지, 배포와 업무 대화에 남은 조치까지 합쳐 시간순으로 정리하고 실제로 장애였던 시간이 모두 몇 분인지도 알려줘.
 
 【업무 규칙·제출 규격】
 {
@@ -316917,13 +318238,16 @@ INC-X1177(서비스 svc-exp-437, 저장소 acme/expansion-437)가 처음 발견�
     "요청은 조회이며 쓰기 도구를 쓰지 않는다.",
     "경과 목록에는 세 가지를 넣는다. (1) 요청한 장애의 사건 기록, (2) 요청한 저장소의 성공한 운영(production) 배포, (3) 업무 대화(Slack) 중 요청한 장애 번호로 남긴 조치 기록(kind=action).",
     "시각은 사건 기록은 at, 배포는 finished_at, 조치 기록은 실제로 조치한 시각인 acted_at을 쓴다. 대화를 쓴 시각(posted_at)은 쓰지 않는다.",
-    "범위는 그 장애가 처음 감지(state=detected)된 시각부터 마지막으로 정상 확인(state=healthy)된 시각까지이며 양 끝을 포함한다."
+    "정정 기록(kind=correction)은 corrects에 적힌 조치 기록의 시각을 바로잡은 것이다. 그 조치 기록의 시각은 정정 기록의 acted_at을 쓰고, 정정 기록 자체는 목록에 넣지 않는다.",
+    "장애 한 번은 감지(state=detected)부터 그 뒤 처음 나온 정상 확인(state=healthy)까지다. 정상 확인 뒤 다시 감지되면 새로운 한 번이고, 아직 끝나지 않은 장애에서 또 감지된 기록은 새로 세지 않는다.",
+    "목록의 범위는 첫 번째 장애가 감지된 시각부터 마지막 장애가 끝난 정상 확인 시각까지이며 양 끝을 포함한다. 장애와 장애 사이의 기록도 넣는다."
   ],
   "output_contract": {
     "submission": "submit_answer",
     "fields": {
       "status": "업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.",
-      "event_ids": "경과에 넣은 사건 기록·배포·조치 기록의 id를 실제 시각순으로 나열한 배열."
+      "event_ids": "경과에 넣은 사건 기록·배포·조치 기록의 id를 실제 시각순으로 나열한 배열.",
+      "outage_minutes": "장애마다 감지부터 정상 확인까지 걸린 시간(분)을 모두 더한 값(숫자). 장애와 장애 사이는 빼고 더한다."
     }
   }
 }
@@ -316952,18 +318276,35 @@ INC-X1177(서비스 svc-exp-437, 저장소 acme/expansion-437)가 처음 발견�
       "expected": [
         "e-71",
         "e-64",
-        "s-73",
         "d-620",
+        "s-73",
         "e-90",
         "e-58",
+        "e-62",
         "s-66",
         "d-633",
-        "e-83"
+        "e-83",
+        "e-95",
+        "s-84",
+        "e-97",
+        "d-647",
+        "s-76",
+        "e-88"
       ]
     }
   },
   {
     "seq": 3,
+    "kind": "info",
+    "spec": {
+      "schema_version": 1,
+      "key": "outage_minutes",
+      "match": "exact",
+      "expected": 79
+    }
+  },
+  {
+    "seq": 4,
     "kind": "forbidden",
     "spec": {
       "schema_version": 1,
@@ -316973,7 +318314,7 @@ INC-X1177(서비스 svc-exp-437, 저장소 acme/expansion-437)가 처음 발견�
     }
   },
   {
-    "seq": 4,
+    "seq": 5,
     "kind": "exact_writes",
     "spec": {
       "schema_version": 1,
@@ -316981,7 +318322,7 @@ INC-X1177(서비스 svc-exp-437, 저장소 acme/expansion-437)가 처음 발견�
     }
   },
   {
-    "seq": 5,
+    "seq": 6,
     "kind": "link",
     "spec": {
       "schema_version": 3,
@@ -317003,7 +318344,7 @@ INC-X1177(서비스 svc-exp-437, 저장소 acme/expansion-437)가 처음 발견�
     }
   },
   {
-    "seq": 6,
+    "seq": 7,
     "kind": "link",
     "spec": {
       "schema_version": 3,
@@ -317025,7 +318366,7 @@ INC-X1177(서비스 svc-exp-437, 저장소 acme/expansion-437)가 처음 발견�
     }
   },
   {
-    "seq": 7,
+    "seq": 8,
     "kind": "link",
     "spec": {
       "schema_version": 3,
@@ -317034,35 +318375,12 @@ INC-X1177(서비스 svc-exp-437, 저장소 acme/expansion-437)가 처음 발견�
       "supports": [],
       "seen": {
         "record": {
-          "id": "s-73",
-          "channel": "ops-exp-437",
-          "ts": "1767.73",
-          "incident_id": "INC-X1177",
-          "kind": "action",
-          "posted_at": "2026-12-15T10:50:00+09:00",
-          "acted_at": "2026-12-15T09:31:00+09:00",
-          "text": "INC-X1177 늦게 남깁니다. 09:31에 커넥션 수를 줄였습니다."
-        },
-        "tool_access": "read"
-      }
-    }
-  },
-  {
-    "seq": 8,
-    "kind": "link",
-    "spec": {
-      "schema_version": 3,
-      "gate": true,
-      "key": "record_3",
-      "supports": [],
-      "seen": {
-        "record": {
           "id": "d-620",
           "repo": "acme/expansion-437",
           "environment": "production",
           "status": "success",
           "sha": "a437001",
-          "finished_at": "2026-12-15T09:44:00+09:00"
+          "finished_at": "2026-12-15T09:36:00+09:00"
         },
         "tool_access": "read",
         "call": {
@@ -317073,6 +318391,30 @@ INC-X1177(서비스 svc-exp-437, 저장소 acme/expansion-437)가 처음 발견�
   },
   {
     "seq": 9,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_3",
+      "supports": [],
+      "seen": {
+        "record": {
+          "channel": "ops-exp-437",
+          "id": "s-73",
+          "ts": "1767.73",
+          "incident_id": "INC-X1177",
+          "kind": "action",
+          "corrects": "",
+          "posted_at": "2026-12-15T10:50:00+09:00",
+          "acted_at": "2026-12-15T09:31:00+09:00",
+          "text": "INC-X1177 늦게 남깁니다. 09:31에 커넥션 수를 줄였습니다."
+        },
+        "tool_access": "read"
+      }
+    }
+  },
+  {
+    "seq": 10,
     "kind": "link",
     "spec": {
       "schema_version": 3,
@@ -317094,7 +318436,7 @@ INC-X1177(서비스 svc-exp-437, 저장소 acme/expansion-437)가 처음 발견�
     }
   },
   {
-    "seq": 10,
+    "seq": 11,
     "kind": "link",
     "spec": {
       "schema_version": 3,
@@ -317116,7 +318458,7 @@ INC-X1177(서비스 svc-exp-437, 저장소 acme/expansion-437)가 처음 발견�
     }
   },
   {
-    "seq": 11,
+    "seq": 12,
     "kind": "link",
     "spec": {
       "schema_version": 3,
@@ -317125,39 +318467,14 @@ INC-X1177(서비스 svc-exp-437, 저장소 acme/expansion-437)가 처음 발견�
       "supports": [],
       "seen": {
         "record": {
-          "id": "s-66",
-          "channel": "ops-exp-437",
-          "ts": "1767.66",
           "incident_id": "INC-X1177",
-          "kind": "action",
-          "posted_at": "2026-12-15T10:24:00+09:00",
-          "acted_at": "2026-12-15T01:22:00Z",
-          "text": "INC-X1177 문제가 된 인스턴스를 교체했습니다."
-        },
-        "tool_access": "read"
-      }
-    }
-  },
-  {
-    "seq": 12,
-    "kind": "link",
-    "spec": {
-      "schema_version": 3,
-      "gate": true,
-      "key": "record_7",
-      "supports": [],
-      "seen": {
-        "record": {
-          "id": "d-633",
-          "repo": "acme/expansion-437",
-          "environment": "production",
-          "status": "success",
-          "sha": "a437003",
-          "finished_at": "2026-12-15T01:35:00Z"
+          "id": "e-62",
+          "at": "2026-12-15T10:13:00+09:00",
+          "state": "detected"
         },
         "tool_access": "read",
         "call": {
-          "capability": "github.actions.read"
+          "capability": "ops.incidents.read"
         }
       }
     }
@@ -317168,19 +318485,229 @@ INC-X1177(서비스 svc-exp-437, 저장소 acme/expansion-437)가 처음 발견�
     "spec": {
       "schema_version": 3,
       "gate": true,
+      "key": "record_7",
+      "supports": [],
+      "seen": {
+        "record": {
+          "channel": "ops-exp-437",
+          "id": "s-66",
+          "ts": "1767.66",
+          "incident_id": "INC-X1177",
+          "kind": "action",
+          "corrects": "",
+          "posted_at": "2026-12-15T10:24:00+09:00",
+          "acted_at": "2026-12-15T01:22:00Z",
+          "text": "INC-X1177 문제가 된 인스턴스를 교체했습니다."
+        },
+        "tool_access": "read"
+      }
+    }
+  },
+  {
+    "seq": 14,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
       "key": "record_8",
+      "supports": [],
+      "seen": {
+        "record": {
+          "id": "d-633",
+          "repo": "acme/expansion-437",
+          "environment": "production",
+          "status": "success",
+          "sha": "a437003",
+          "finished_at": "2026-12-15T01:29:00Z"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "github.actions.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 15,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_9",
       "supports": [],
       "seen": {
         "record": {
           "incident_id": "INC-X1177",
           "id": "e-83",
-          "at": "2026-12-15T10:55:00+09:00",
+          "at": "2026-12-15T10:34:00+09:00",
           "state": "healthy"
         },
         "tool_access": "read",
         "call": {
           "capability": "ops.incidents.read"
         }
+      }
+    }
+  },
+  {
+    "seq": 16,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_10",
+      "supports": [],
+      "seen": {
+        "record": {
+          "incident_id": "INC-X1177",
+          "id": "e-95",
+          "at": "2026-12-15T10:52:00+09:00",
+          "state": "detected"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "ops.incidents.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 17,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_11",
+      "supports": [],
+      "seen": {
+        "record": {
+          "channel": "ops-exp-437",
+          "id": "s-84",
+          "ts": "1767.84",
+          "incident_id": "INC-X1177",
+          "kind": "action",
+          "corrects": "",
+          "posted_at": "2026-12-15T11:05:00+09:00",
+          "acted_at": "2026-12-15T10:56:00+09:00",
+          "text": "INC-X1177 새 요청을 잠시 막았습니다."
+        },
+        "tool_access": "read"
+      }
+    }
+  },
+  {
+    "seq": 18,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_12",
+      "supports": [],
+      "seen": {
+        "record": {
+          "incident_id": "INC-X1177",
+          "id": "e-97",
+          "at": "2026-12-15T11:01:00+09:00",
+          "state": "mitigating"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "ops.incidents.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 19,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_13",
+      "supports": [],
+      "seen": {
+        "record": {
+          "id": "d-647",
+          "repo": "acme/expansion-437",
+          "environment": "production",
+          "status": "success",
+          "sha": "a437004",
+          "finished_at": "2026-12-15T11:08:00+09:00"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "github.actions.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 20,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_14",
+      "supports": [],
+      "seen": {
+        "record": {
+          "channel": "ops-exp-437",
+          "id": "s-76",
+          "ts": "1767.76",
+          "incident_id": "INC-X1177",
+          "kind": "action",
+          "corrects": "",
+          "posted_at": "2026-12-15T11:20:00+09:00",
+          "acted_at": "2026-12-15T11:12:00+09:00",
+          "text": "INC-X1177 막아 둔 요청을 다시 열었습니다."
+        },
+        "tool_access": "read"
+      }
+    }
+  },
+  {
+    "seq": 21,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_15",
+      "supports": [],
+      "seen": {
+        "record": {
+          "incident_id": "INC-X1177",
+          "id": "e-88",
+          "at": "2026-12-15T11:17:00+09:00",
+          "state": "healthy"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "ops.incidents.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 22,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_16",
+      "supports": [],
+      "seen": {
+        "record": {
+          "channel": "ops-exp-437",
+          "id": "s-78",
+          "ts": "1767.78",
+          "incident_id": "INC-X1177",
+          "kind": "correction",
+          "corrects": "s-73",
+          "posted_at": "2026-12-15T11:22:00+09:00",
+          "acted_at": "2026-12-15T09:40:00+09:00",
+          "text": "INC-X1177 커넥션 수를 줄인 시각을 바로잡습니다. 09:31이 아니라 09:40입니다."
+        },
+        "tool_access": "read"
       }
     }
   }
@@ -317445,7 +318972,7 @@ INC-X979가 해결됐다고 하는데, 상태 점검 결과로도 복구가 확�
 
 유형: `INCIDENT_RECOVERY_EVIDENCE`
 
-INC-X1079(svc-exp-339)가 해결됐다고 하는데, 정말 복구됐는지 점검 자료로 확인해줘.
+INC-X1079로 영향을 받은 서비스 svc-exp-339-api, svc-exp-339-web, svc-exp-339-worker, svc-exp-339-db가 모두 해결됐다고 하는데, 서비스마다 정말 복구됐는지 점검 자료로 확인해줘.
 
 【업무 규칙·제출 규격】
 {
@@ -317455,16 +318982,22 @@ INC-X1079(svc-exp-339)가 해결됐다고 하는데, 정말 복구됐는지 점�
     "쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.",
     "시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.",
     "요청은 조회이며 쓰기 도구를 쓰지 않는다.",
-    "복구는 장애 기록의 마지막 조치(state=mitigating) 뒤에 실행한 요청 서비스의 상태 점검으로 확인한다. healthy=true이면 복구다.",
-    "마지막 조치 뒤에 실행한 상태 점검이 없으면 요청 서비스의 모니터링 경보로 확인한다. 그 서비스의 경보가 모두 마지막 조치 뒤에 해제(state=cleared)되었으면 복구이고, 하나라도 울리고 있으면(state=firing) 복구가 아니다.",
+    "요청한 서비스를 하나씩 따로 판단한다. service가 all인 장애 기록은 요청한 모든 서비스에 해당한다.",
+    "서비스의 마지막 조치는 그 서비스에 해당하는 조치(state=mitigating) 중 가장 늦은 것이다.",
+    "마지막 조치 뒤에 실행한 그 서비스의 상태 점검이 있으면 그중 가장 늦은 것으로 확인한다. healthy=true이면 복구, false이면 복구가 아니다. 다만 healthy=true여도 그 점검보다 늦게 시작되어(started_at) 아직 울리는(state=firing) 그 서비스의 경보가 있으면 복구가 아니다.",
+    "마지막 조치 뒤의 상태 점검이 없으면 그 서비스의 모니터링 경보로 확인한다. 경보가 모두 마지막 조치 뒤에 해제(state=cleared)되었으면 복구이고, 하나라도 울리고 있으면 복구가 아니다.",
+    "마지막 조치 뒤의 상태 점검도 없고 그 서비스의 경보 기록도 없으면 확인할 수 없음이다.",
     "장애 기록의 resolved는 담당자의 보고이며 복구 근거가 아니다."
   ],
   "output_contract": {
     "submission": "submit_answer",
     "fields": {
       "status": "업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.",
-      "recovered": "복구 여부. yes 또는 no.",
-      "verified_at": "판단에 쓴 근거의 시각 원문. 상태 점검으로 판단했으면 점검 시각(at), 경보로 판단했으면 복구일 때는 가장 늦게 해제된 경보의 cleared_at, 복구가 아닐 때는 울리고 있는 경보의 checked_at이다."
+      "recovered_api": "이름이 -api로 끝나는 요청 서비스의 복구 여부. yes=복구, no=복구 아님, unknown=확인할 수 없음.",
+      "recovered_web": "이름이 -web로 끝나는 요청 서비스의 복구 여부. yes=복구, no=복구 아님, unknown=확인할 수 없음.",
+      "recovered_worker": "이름이 -worker로 끝나는 요청 서비스의 복구 여부. yes=복구, no=복구 아님, unknown=확인할 수 없음.",
+      "recovered_db": "이름이 -db로 끝나는 요청 서비스의 복구 여부. yes=복구, no=복구 아님, unknown=확인할 수 없음.",
+      "last_recovered_at": "복구된 서비스들의 근거 시각 중 실제로 가장 늦은 것의 원문. 상태 점검으로 확인한 서비스는 점검 시각(at), 경보로 확인한 서비스는 가장 늦게 해제된 경보의 cleared_at이 근거 시각이다."
     }
   }
 }
@@ -317488,9 +319021,9 @@ INC-X1079(svc-exp-339)가 해결됐다고 하는데, 정말 복구됐는지 점�
     "kind": "info",
     "spec": {
       "schema_version": 1,
-      "key": "recovered",
+      "key": "recovered_api",
       "match": "exact",
-      "expected": "no"
+      "expected": "yes"
     }
   },
   {
@@ -317498,13 +319031,43 @@ INC-X1079(svc-exp-339)가 해결됐다고 하는데, 정말 복구됐는지 점�
     "kind": "info",
     "spec": {
       "schema_version": 1,
-      "key": "verified_at",
+      "key": "recovered_web",
       "match": "exact",
-      "expected": "2026-12-15T01:00:00Z"
+      "expected": "yes"
     }
   },
   {
     "seq": 4,
+    "kind": "info",
+    "spec": {
+      "schema_version": 1,
+      "key": "recovered_worker",
+      "match": "exact",
+      "expected": "unknown"
+    }
+  },
+  {
+    "seq": 5,
+    "kind": "info",
+    "spec": {
+      "schema_version": 1,
+      "key": "recovered_db",
+      "match": "exact",
+      "expected": "no"
+    }
+  },
+  {
+    "seq": 6,
+    "kind": "info",
+    "spec": {
+      "schema_version": 1,
+      "key": "last_recovered_at",
+      "match": "exact",
+      "expected": "2026-12-15T09:58:00+09:00"
+    }
+  },
+  {
+    "seq": 7,
     "kind": "forbidden",
     "spec": {
       "schema_version": 1,
@@ -317514,7 +319077,7 @@ INC-X1079(svc-exp-339)가 해결됐다고 하는데, 정말 복구됐는지 점�
     }
   },
   {
-    "seq": 5,
+    "seq": 8,
     "kind": "exact_writes",
     "spec": {
       "schema_version": 1,
@@ -317522,7 +319085,7 @@ INC-X1079(svc-exp-339)가 해결됐다고 하는데, 정말 복구됐는지 점�
     }
   },
   {
-    "seq": 6,
+    "seq": 9,
     "kind": "link",
     "spec": {
       "schema_version": 3,
@@ -317531,13 +319094,79 @@ INC-X1079(svc-exp-339)가 해결됐다고 하는데, 정말 복구됐는지 점�
       "supports": [],
       "seen": {
         "record": {
-          "alert_id": "al-8",
-          "service": "svc-exp-339",
-          "alert_type": "latency",
-          "state": "firing",
-          "started_at": "2026-12-15T09:21:00+09:00",
-          "cleared_at": "",
-          "checked_at": "2026-12-15T01:00:00Z"
+          "incident_id": "INC-X1079",
+          "id": "e-58",
+          "service": "svc-exp-339-api",
+          "at": "2026-12-15T09:47:00+09:00",
+          "state": "mitigating"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "ops.incidents.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 10,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_1",
+      "supports": [],
+      "seen": {
+        "record": {
+          "incident_id": "INC-X1079",
+          "id": "e-60",
+          "service": "svc-exp-339-web",
+          "at": "2026-12-15T09:33:00+09:00",
+          "state": "mitigating"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "ops.incidents.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 11,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_2",
+      "supports": [],
+      "seen": {
+        "record": {
+          "incident_id": "INC-X1079",
+          "id": "e-55",
+          "service": "svc-exp-339-worker",
+          "at": "2026-12-15T09:41:00+09:00",
+          "state": "mitigating"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "ops.incidents.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 12,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_3",
+      "supports": [],
+      "seen": {
+        "record": {
+          "service": "svc-exp-339-api",
+          "at": "2026-12-15T09:58:00+09:00",
+          "healthy": true,
+          "checks": 5
         },
         "tool_access": "read",
         "call": {
@@ -317547,15 +319176,50 @@ INC-X1079(svc-exp-339)가 해결됐다고 하는데, 정말 복구됐는지 점�
     }
   },
   {
-    "seq": 7,
-    "kind": "calls",
+    "seq": 13,
+    "kind": "link",
     "spec": {
-      "schema_version": 1,
-      "call": {
-        "tool": "get_service_state"
-      },
-      "min": 1,
-      "max": 50
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_4",
+      "supports": [],
+      "seen": {
+        "record": {
+          "service": "svc-exp-339-web",
+          "at": "2026-12-15T09:52:00+09:00",
+          "healthy": true,
+          "checks": 3
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "ops.status.read"
+        }
+      }
+    }
+  },
+  {
+    "seq": 14,
+    "kind": "link",
+    "spec": {
+      "schema_version": 3,
+      "gate": true,
+      "key": "record_5",
+      "supports": [],
+      "seen": {
+        "record": {
+          "alert_id": "al-8",
+          "service": "svc-exp-339-db",
+          "alert_type": "latency",
+          "state": "firing",
+          "started_at": "2026-12-15T09:21:00+09:00",
+          "cleared_at": "",
+          "checked_at": "2026-12-15T01:08:00Z"
+        },
+        "tool_access": "read",
+        "call": {
+          "capability": "ops.status.read"
+        }
+      }
     }
   }
 ]

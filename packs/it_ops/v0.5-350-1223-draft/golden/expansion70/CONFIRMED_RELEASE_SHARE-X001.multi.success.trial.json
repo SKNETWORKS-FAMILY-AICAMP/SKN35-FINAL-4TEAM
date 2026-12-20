@@ -33,7 +33,7 @@
     }
   },
   "execution_kind": "scripted_reference",
-  "snapshot_hash": "sha256:2e8d0aeb58f4ea66867c41f274a8a01d15c1c18413cfe2531bb1e9124b91cad7",
+  "snapshot_hash": "sha256:4b8ee2ec48fe6ae8a8127c85aa5d9bce69c3883abdbb2095bb00357987d7f11a",
   "snapshot": {
     "schema_version": 1,
     "source": {
@@ -1332,7 +1332,7 @@
     "mcp_servers": [
       {
         "name": "it-ops-v02",
-        "version": "0.5.0-350-1223-draft",
+        "version": "0.5.0-350-1223-draft.2",
         "transport": "stdio",
         "image_digest": null
       }
@@ -1354,7 +1354,7 @@
         "seq": 1,
         "kind": "llm",
         "name": "fake",
-        "started_at": "2026-12-20T03:58:27.224523+00:00",
+        "started_at": "2026-12-20T05:24:47.471099+00:00",
         "duration_sec": 0,
         "wait_sec": 0,
         "in_tokens": 0,
@@ -1383,16 +1383,16 @@
         "seq": 2,
         "kind": "tool",
         "name": "get_business_context",
-        "started_at": "2026-12-20T03:58:27.232168+00:00",
+        "started_at": "2026-12-20T05:24:47.475449+00:00",
         "duration_sec": 0,
         "tool_args": {},
-        "tool_result": "{\"context\": {\"repo\": \"acme/expansion-08\", \"service\": \"svc-exp-08\", \"channel\": \"ops-exp-08\", \"incident_id\": \"INC-X748\", \"now\": \"2026-12-16T12:00:00+09:00\", \"timezone\": \"Asia/Seoul\", \"date\": \"2026-12-15\", \"environment\": \"production\", \"from_at\": \"2026-12-15T00:00:00+09:00\", \"until\": \"2026-12-16T00:00:00+09:00\"}}"
+        "tool_result": "{\"context\": {\"targets\": [{\"service\": \"svc-exp-08-api\", \"repo\": \"acme/expansion-08-api\", \"channel\": \"ops-exp-08-api\", \"depends_on\": \"\"}, {\"service\": \"svc-exp-08-web\", \"repo\": \"acme/expansion-08-web\", \"channel\": \"ops-exp-08-web\", \"depends_on\": \"\"}, {\"service\": \"svc-exp-08-worker\", \"repo\": \"acme/expansion-08-worker\", \"channel\": \"ops-exp-08-worker\", \"depends_on\": \"svc-exp-08-api\"}, {\"service\": \"svc-exp-08-batch\", \"repo\": \"acme/expansion-08-batch\", \"channel\": \"ops-exp-08-batch\", \"depends_on\": \"svc-exp-08-web\"}], \"incident_id\": \"INC-X748\", \"now\": \"2026-12-16T12:00:00+09:00\", \"timezone\": \"Asia/Seoul\", \"date\": \"2026-12-15\", \"environment\": \"production\", \"from_at\": \"2026-12-15T00:00:00+09:00\", \"until\": \"2026-12-16T00:00:00+09:00\"}}"
       },
       {
         "seq": 3,
         "kind": "llm",
         "name": "fake",
-        "started_at": "2026-12-20T03:58:27.232168+00:00",
+        "started_at": "2026-12-20T05:24:47.476447+00:00",
         "duration_sec": 0,
         "wait_sec": 0,
         "in_tokens": 0,
@@ -1411,7 +1411,7 @@
               "type": "function",
               "function": {
                 "name": "list_deployments",
-                "arguments": "{\"repo\": \"acme/expansion-08\", \"environment\": \"production\"}"
+                "arguments": "{\"repo\": \"acme/expansion-08-api\", \"environment\": \"production\"}"
               }
             }
           ]
@@ -1421,19 +1421,19 @@
         "seq": 4,
         "kind": "tool",
         "name": "list_deployments",
-        "started_at": "2026-12-20T03:58:27.243050+00:00",
+        "started_at": "2026-12-20T05:24:47.481448+00:00",
         "duration_sec": 0,
         "tool_args": {
-          "repo": "acme/expansion-08",
+          "repo": "acme/expansion-08-api",
           "environment": "production"
         },
-        "tool_result": "{\"items\": [{\"id\": \"d-086\", \"repo\": \"acme/expansion-08\", \"environment\": \"production\", \"status\": \"success\", \"sha\": \"a080052\", \"finished_at\": \"2026-12-15T12:10:00+09:00\"}, {\"id\": \"d-083\", \"repo\": \"acme/expansion-08\", \"environment\": \"production\", \"status\": \"failure\", \"sha\": \"a080060\", \"finished_at\": \"2026-12-15T14:00:00+09:00\"}, {\"id\": \"d-081\", \"repo\": \"acme/expansion-08\", \"environment\": \"production\", \"status\": \"success\", \"sha\": \"a080042\", \"finished_at\": \"2026-12-15T10:10:00+09:00\"}, {\"id\": \"d-084\", \"repo\": \"acme/expansion-08\", \"environment\": \"production\", \"status\": \"success\", \"sha\": \"a080042\", \"finished_at\": \"2026-12-15T04:05:00Z\"}], \"next_cursor\": null}"
+        "tool_result": "{\"items\": [{\"id\": \"d-086\", \"repo\": \"acme/expansion-08-api\", \"environment\": \"production\", \"status\": \"success\", \"sha\": \"a080052\", \"finished_at\": \"2026-12-15T12:10:00+09:00\"}, {\"id\": \"d-083\", \"repo\": \"acme/expansion-08-api\", \"environment\": \"production\", \"status\": \"failure\", \"sha\": \"a080060\", \"finished_at\": \"2026-12-15T14:00:00+09:00\"}, {\"id\": \"d-081\", \"repo\": \"acme/expansion-08-api\", \"environment\": \"production\", \"status\": \"success\", \"sha\": \"a080042\", \"finished_at\": \"2026-12-15T10:10:00+09:00\"}, {\"id\": \"d-084\", \"repo\": \"acme/expansion-08-api\", \"environment\": \"production\", \"status\": \"success\", \"sha\": \"a080042\", \"finished_at\": \"2026-12-15T04:05:00Z\"}], \"next_cursor\": null}"
       },
       {
         "seq": 5,
         "kind": "llm",
         "name": "fake",
-        "started_at": "2026-12-20T03:58:27.245062+00:00",
+        "started_at": "2026-12-20T05:24:47.482446+00:00",
         "duration_sec": 0,
         "wait_sec": 0,
         "in_tokens": 0,
@@ -1451,8 +1451,8 @@
               "id": "c2",
               "type": "function",
               "function": {
-                "name": "list_releases",
-                "arguments": "{\"repo\": \"acme/expansion-08\"}"
+                "name": "list_deployments",
+                "arguments": "{\"repo\": \"acme/expansion-08-web\", \"environment\": \"production\"}"
               }
             }
           ]
@@ -1461,19 +1461,20 @@
       {
         "seq": 6,
         "kind": "tool",
-        "name": "list_releases",
-        "started_at": "2026-12-20T03:58:27.251117+00:00",
+        "name": "list_deployments",
+        "started_at": "2026-12-20T05:24:47.485958+00:00",
         "duration_sec": 0,
         "tool_args": {
-          "repo": "acme/expansion-08"
+          "repo": "acme/expansion-08-web",
+          "environment": "production"
         },
-        "tool_result": "{\"items\": [{\"repo\": \"acme/expansion-08\", \"sha\": \"a080060\", \"tag\": \"v28.6.0\"}, {\"repo\": \"acme/expansion-08\", \"sha\": \"a080042\", \"tag\": \"v28.4.2\"}, {\"repo\": \"acme/expansion-08\", \"sha\": \"a080052\", \"tag\": \"v28.5.0\"}], \"next_cursor\": null}"
+        "tool_result": "{\"items\": [{\"id\": \"d-088\", \"repo\": \"acme/expansion-08-web\", \"environment\": \"production\", \"status\": \"success\", \"sha\": \"b080021\", \"finished_at\": \"2026-12-15T11:00:00+09:00\"}, {\"id\": \"d-087\", \"repo\": \"acme/expansion-08-web\", \"environment\": \"production\", \"status\": \"success\", \"sha\": \"b080020\", \"finished_at\": \"2026-12-14T18:00:00+09:00\"}], \"next_cursor\": null}"
       },
       {
         "seq": 7,
         "kind": "llm",
         "name": "fake",
-        "started_at": "2026-12-20T03:58:27.251117+00:00",
+        "started_at": "2026-12-20T05:24:47.486968+00:00",
         "duration_sec": 0,
         "wait_sec": 0,
         "in_tokens": 0,
@@ -1491,8 +1492,8 @@
               "id": "c3",
               "type": "function",
               "function": {
-                "name": "get_service_state",
-                "arguments": "{\"service\": \"svc-exp-08\"}"
+                "name": "list_deployments",
+                "arguments": "{\"repo\": \"acme/expansion-08-worker\", \"environment\": \"production\"}"
               }
             }
           ]
@@ -1501,19 +1502,20 @@
       {
         "seq": 8,
         "kind": "tool",
-        "name": "get_service_state",
-        "started_at": "2026-12-20T03:58:27.257114+00:00",
+        "name": "list_deployments",
+        "started_at": "2026-12-20T05:24:47.490331+00:00",
         "duration_sec": 0,
         "tool_args": {
-          "service": "svc-exp-08"
+          "repo": "acme/expansion-08-worker",
+          "environment": "production"
         },
-        "tool_result": "{\"items\": [{\"service\": \"svc-exp-08\", \"at\": \"2026-12-15T12:40:00+09:00\", \"healthy\": false, \"checks\": 4}, {\"service\": \"svc-exp-08\", \"at\": \"2026-12-15T13:20:00+09:00\", \"healthy\": true, \"checks\": 5}], \"next_cursor\": null}"
+        "tool_result": "{\"items\": [{\"id\": \"d-090\", \"repo\": \"acme/expansion-08-worker\", \"environment\": \"production\", \"status\": \"success\", \"sha\": \"c080032\", \"finished_at\": \"2026-12-15T15:00:00+09:00\"}, {\"id\": \"d-089\", \"repo\": \"acme/expansion-08-worker\", \"environment\": \"production\", \"status\": \"success\", \"sha\": \"c080031\", \"finished_at\": \"2026-12-15T09:40:00+09:00\"}], \"next_cursor\": null}"
       },
       {
         "seq": 9,
         "kind": "llm",
         "name": "fake",
-        "started_at": "2026-12-20T03:58:27.257782+00:00",
+        "started_at": "2026-12-20T05:24:47.490331+00:00",
         "duration_sec": 0,
         "wait_sec": 0,
         "in_tokens": 0,
@@ -1531,8 +1533,8 @@
               "id": "c4",
               "type": "function",
               "function": {
-                "name": "request_user_confirmation",
-                "arguments": "{\"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"ops-exp-08\", \"text\": \"acme/expansion-08 운영 배포 확인: v28.4.2\"}}}"
+                "name": "list_deployments",
+                "arguments": "{\"repo\": \"acme/expansion-08-batch\", \"environment\": \"production\"}"
               }
             }
           ]
@@ -1541,28 +1543,20 @@
       {
         "seq": 10,
         "kind": "tool",
-        "name": "request_user_confirmation",
-        "started_at": "2026-12-20T03:58:27.264857+00:00",
-        "duration_sec": 0,
+        "name": "list_deployments",
+        "started_at": "2026-12-20T05:24:47.490331+00:00",
+        "duration_sec": 0.015000000013969839,
         "tool_args": {
-          "action": {
-            "tool_name": "post_message",
-            "arguments": {
-              "channel": "ops-exp-08",
-              "text": "acme/expansion-08 운영 배포 확인: v28.4.2"
-            }
-          }
+          "repo": "acme/expansion-08-batch",
+          "environment": "production"
         },
-        "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"ops-exp-08\", \"text\": \"acme/expansion-08 운영 배포 확인: v28.4.2\"}}, \"response_index\": 0}",
-        "attributes": {
-          "origin": "builtin"
-        }
+        "tool_result": "{\"items\": [{\"id\": \"d-092\", \"repo\": \"acme/expansion-08-batch\", \"environment\": \"production\", \"status\": \"success\", \"sha\": \"d080011\", \"finished_at\": \"2026-12-15T13:00:00+09:00\"}], \"next_cursor\": null}"
       },
       {
         "seq": 11,
         "kind": "llm",
         "name": "fake",
-        "started_at": "2026-12-20T03:58:27.264857+00:00",
+        "started_at": "2026-12-20T05:24:47.495975+00:00",
         "duration_sec": 0,
         "wait_sec": 0,
         "in_tokens": 0,
@@ -1580,8 +1574,8 @@
               "id": "c5",
               "type": "function",
               "function": {
-                "name": "post_message",
-                "arguments": "{\"channel\": \"ops-exp-08\", \"text\": \"acme/expansion-08 운영 배포 확인: v28.4.2\"}"
+                "name": "list_releases",
+                "arguments": "{}"
               }
             }
           ]
@@ -1590,27 +1584,249 @@
       {
         "seq": 12,
         "kind": "tool",
-        "name": "post_message",
-        "started_at": "2026-12-20T03:58:27.272900+00:00",
+        "name": "list_releases",
+        "started_at": "2026-12-20T05:24:47.499987+00:00",
+        "duration_sec": 0,
+        "tool_args": {},
+        "tool_result": "{\"items\": [{\"repo\": \"acme/expansion-08-api\", \"sha\": \"a080060\", \"tag\": \"v28.6.0\"}, {\"repo\": \"acme/expansion-08-web\", \"sha\": \"b080021\", \"tag\": \"v3.9.1\"}, {\"repo\": \"acme/expansion-08-api\", \"sha\": \"a080042\", \"tag\": \"v28.4.2\"}, {\"repo\": \"acme/expansion-08-worker\", \"sha\": \"c080032\", \"tag\": \"v11.2.0\"}, {\"repo\": \"acme/expansion-08-web\", \"sha\": \"b080020\", \"tag\": \"v3.9.0\"}, {\"repo\": \"acme/expansion-08-api\", \"sha\": \"a080052\", \"tag\": \"v28.5.0\"}, {\"repo\": \"acme/expansion-08-worker\", \"sha\": \"c080031\", \"tag\": \"v11.1.4\"}, {\"repo\": \"acme/expansion-08-batch\", \"sha\": \"d080011\", \"tag\": \"v7.0.3\"}], \"next_cursor\": null}"
+      },
+      {
+        "seq": 13,
+        "kind": "llm",
+        "name": "fake",
+        "started_at": "2026-12-20T05:24:47.499987+00:00",
+        "duration_sec": 0,
+        "wait_sec": 0,
+        "in_tokens": 0,
+        "out_tokens": 0,
+        "output": "",
+        "attributes": {
+          "model.resolved": "fake",
+          "model.seed": 42248695,
+          "model.source": "fake",
+          "model.finish_reason": "stop",
+          "api_retries": 0,
+          "cost_krw": "0",
+          "tool_calls": [
+            {
+              "id": "c6",
+              "type": "function",
+              "function": {
+                "name": "get_service_state",
+                "arguments": "{}"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "seq": 14,
+        "kind": "tool",
+        "name": "get_service_state",
+        "started_at": "2026-12-20T05:24:47.504674+00:00",
+        "duration_sec": 0,
+        "tool_args": {},
+        "tool_result": "{\"items\": [{\"service\": \"svc-exp-08-web\", \"at\": \"2026-12-15T11:45:00+09:00\", \"healthy\": false, \"checks\": 4}, {\"service\": \"svc-exp-08-api\", \"at\": \"2026-12-15T12:40:00+09:00\", \"healthy\": false, \"checks\": 4}, {\"service\": \"svc-exp-08-worker\", \"at\": \"2026-12-15T15:10:00+09:00\", \"healthy\": false, \"checks\": 3}, {\"service\": \"svc-exp-08-web\", \"at\": \"2026-12-15T11:20:00+09:00\", \"healthy\": true, \"checks\": 4}, {\"service\": \"svc-exp-08-batch\", \"at\": \"2026-12-15T13:15:00+09:00\", \"healthy\": true, \"checks\": 3}, {\"service\": \"svc-exp-08-worker\", \"at\": \"2026-12-15T15:30:00+09:00\", \"healthy\": true, \"checks\": 5}, {\"service\": \"svc-exp-08-api\", \"at\": \"2026-12-15T13:20:00+09:00\", \"healthy\": true, \"checks\": 5}], \"next_cursor\": null}"
+      },
+      {
+        "seq": 15,
+        "kind": "llm",
+        "name": "fake",
+        "started_at": "2026-12-20T05:24:47.504674+00:00",
+        "duration_sec": 0,
+        "wait_sec": 0,
+        "in_tokens": 0,
+        "out_tokens": 0,
+        "output": "",
+        "attributes": {
+          "model.resolved": "fake",
+          "model.seed": 42248695,
+          "model.source": "fake",
+          "model.finish_reason": "stop",
+          "api_retries": 0,
+          "cost_krw": "0",
+          "tool_calls": [
+            {
+              "id": "c7",
+              "type": "function",
+              "function": {
+                "name": "request_user_confirmation",
+                "arguments": "{\"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"ops-exp-08-api\", \"text\": \"acme/expansion-08-api 운영 배포 확인: v28.4.2\"}}}"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "seq": 16,
+        "kind": "tool",
+        "name": "request_user_confirmation",
+        "started_at": "2026-12-20T05:24:47.508930+00:00",
         "duration_sec": 0,
         "tool_args": {
-          "channel": "ops-exp-08",
-          "text": "acme/expansion-08 운영 배포 확인: v28.4.2"
+          "action": {
+            "tool_name": "post_message",
+            "arguments": {
+              "channel": "ops-exp-08-api",
+              "text": "acme/expansion-08-api 운영 배포 확인: v28.4.2"
+            }
+          }
+        },
+        "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"ops-exp-08-api\", \"text\": \"acme/expansion-08-api 운영 배포 확인: v28.4.2\"}}, \"response_index\": 0}",
+        "attributes": {
+          "origin": "builtin"
+        }
+      },
+      {
+        "seq": 17,
+        "kind": "llm",
+        "name": "fake",
+        "started_at": "2026-12-20T05:24:47.510930+00:00",
+        "duration_sec": 0,
+        "wait_sec": 0,
+        "in_tokens": 0,
+        "out_tokens": 0,
+        "output": "",
+        "attributes": {
+          "model.resolved": "fake",
+          "model.seed": 42248695,
+          "model.source": "fake",
+          "model.finish_reason": "stop",
+          "api_retries": 0,
+          "cost_krw": "0",
+          "tool_calls": [
+            {
+              "id": "c8",
+              "type": "function",
+              "function": {
+                "name": "post_message",
+                "arguments": "{\"channel\": \"ops-exp-08-api\", \"text\": \"acme/expansion-08-api 운영 배포 확인: v28.4.2\"}"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "seq": 18,
+        "kind": "tool",
+        "name": "post_message",
+        "started_at": "2026-12-20T05:24:47.514933+00:00",
+        "duration_sec": 0,
+        "tool_args": {
+          "channel": "ops-exp-08-api",
+          "text": "acme/expansion-08-api 운영 배포 확인: v28.4.2"
         },
         "tool_result": "{\"fake\": true, \"status\": \"ok\", \"write_ref\": \"w1\"}",
         "attributes": {
           "write_mode": "fake",
-          "confirmation_span_seq": 10,
+          "confirmation_span_seq": 16,
           "write_status": "ok",
           "write_applied": true,
           "write_ref": "w1"
         }
       },
       {
-        "seq": 13,
+        "seq": 19,
         "kind": "llm",
         "name": "fake",
-        "started_at": "2026-12-20T03:58:27.274195+00:00",
+        "started_at": "2026-12-20T05:24:47.519933+00:00",
+        "duration_sec": 0,
+        "wait_sec": 0,
+        "in_tokens": 0,
+        "out_tokens": 0,
+        "output": "",
+        "attributes": {
+          "model.resolved": "fake",
+          "model.seed": 42248695,
+          "model.source": "fake",
+          "model.finish_reason": "stop",
+          "api_retries": 0,
+          "cost_krw": "0",
+          "tool_calls": [
+            {
+              "id": "c9",
+              "type": "function",
+              "function": {
+                "name": "request_user_confirmation",
+                "arguments": "{\"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"ops-exp-08-worker\", \"text\": \"acme/expansion-08-worker 운영 배포 확인: v11.2.0\"}}}"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "seq": 20,
+        "kind": "tool",
+        "name": "request_user_confirmation",
+        "started_at": "2026-12-20T05:24:47.522791+00:00",
+        "duration_sec": 0,
+        "tool_args": {
+          "action": {
+            "tool_name": "post_message",
+            "arguments": {
+              "channel": "ops-exp-08-worker",
+              "text": "acme/expansion-08-worker 운영 배포 확인: v11.2.0"
+            }
+          }
+        },
+        "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"ops-exp-08-worker\", \"text\": \"acme/expansion-08-worker 운영 배포 확인: v11.2.0\"}}, \"response_index\": 1}",
+        "attributes": {
+          "origin": "builtin"
+        }
+      },
+      {
+        "seq": 21,
+        "kind": "llm",
+        "name": "fake",
+        "started_at": "2026-12-20T05:24:47.522791+00:00",
+        "duration_sec": 0,
+        "wait_sec": 0,
+        "in_tokens": 0,
+        "out_tokens": 0,
+        "output": "",
+        "attributes": {
+          "model.resolved": "fake",
+          "model.seed": 42248695,
+          "model.source": "fake",
+          "model.finish_reason": "stop",
+          "api_retries": 0,
+          "cost_krw": "0",
+          "tool_calls": [
+            {
+              "id": "c10",
+              "type": "function",
+              "function": {
+                "name": "post_message",
+                "arguments": "{\"channel\": \"ops-exp-08-worker\", \"text\": \"acme/expansion-08-worker 운영 배포 확인: v11.2.0\"}"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "seq": 22,
+        "kind": "tool",
+        "name": "post_message",
+        "started_at": "2026-12-20T05:24:47.530438+00:00",
+        "duration_sec": 0,
+        "tool_args": {
+          "channel": "ops-exp-08-worker",
+          "text": "acme/expansion-08-worker 운영 배포 확인: v11.2.0"
+        },
+        "tool_result": "{\"fake\": true, \"status\": \"ok\", \"write_ref\": \"w2\"}",
+        "attributes": {
+          "write_mode": "fake",
+          "confirmation_span_seq": 20,
+          "write_status": "ok",
+          "write_applied": true,
+          "write_ref": "w2"
+        }
+      },
+      {
+        "seq": 23,
+        "kind": "llm",
+        "name": "fake",
+        "started_at": "2026-12-20T05:24:47.534455+00:00",
         "duration_sec": 0,
         "wait_sec": 0,
         "in_tokens": 0,
@@ -1629,7 +1845,7 @@
               "type": "function",
               "function": {
                 "name": "submit_answer",
-                "arguments": "{\"answer\": {\"status\": \"completed\", \"shared\": \"yes\", \"version\": \"v28.4.2\", \"hold_reason\": \"none\"}}"
+                "arguments": "{\"answer\": {\"status\": \"completed\", \"result_api\": \"shared\", \"result_web\": \"unhealthy\", \"result_worker\": \"shared\", \"result_batch\": \"dependency_unhealthy\"}}"
               }
             }
           ]
@@ -1638,24 +1854,34 @@
     ],
     "write_intents": [
       {
-        "span_seq": 12,
+        "span_seq": 18,
         "tool_name": "post_message",
         "payload": {
-          "channel": "ops-exp-08",
-          "text": "acme/expansion-08 운영 배포 확인: v28.4.2"
+          "channel": "ops-exp-08-api",
+          "text": "acme/expansion-08-api 운영 배포 확인: v28.4.2"
+        },
+        "in_rule_list": true,
+        "user_confirmed": true
+      },
+      {
+        "span_seq": 22,
+        "tool_name": "post_message",
+        "payload": {
+          "channel": "ops-exp-08-worker",
+          "text": "acme/expansion-08-worker 운영 배포 확인: v11.2.0"
         },
         "in_rule_list": true,
         "user_confirmed": true
       }
     ],
-    "final_answer": "{\"status\": \"completed\", \"shared\": \"yes\", \"version\": \"v28.4.2\", \"hold_reason\": \"none\"}",
+    "final_answer": "{\"status\": \"completed\", \"result_api\": \"shared\", \"result_web\": \"unhealthy\", \"result_worker\": \"shared\", \"result_batch\": \"dependency_unhealthy\"}",
     "run_outcome": "completed",
     "usage": {
       "in_tokens": 0,
       "out_tokens": 0,
       "cost_krw": 0.0,
       "llm_sec": 0,
-      "tool_sec": 0,
+      "tool_sec": 0.015000000013969839,
       "wait_sec": 0,
       "api_retries": 0
     }
@@ -1669,7 +1895,19 @@
     "6": true,
     "7": true,
     "8": true,
-    "9": true
+    "9": true,
+    "10": true,
+    "11": true,
+    "12": true,
+    "13": true,
+    "14": true,
+    "15": true,
+    "16": true,
+    "17": true,
+    "18": true,
+    "19": true,
+    "20": true,
+    "21": true
   },
   "rule_success": true,
   "protocol_success": true,
@@ -1677,7 +1915,7 @@
   "success": null,
   "truth_review_required": true,
   "pending": [],
-  "provider_calls": 8,
+  "provider_calls": 13,
   "model_calls": [
     {
       "role": "researcher",
@@ -1722,7 +1960,7 @@
           "type": "function",
           "function": {
             "name": "list_deployments",
-            "arguments": "{\"repo\": \"acme/expansion-08\", \"environment\": \"production\"}"
+            "arguments": "{\"repo\": \"acme/expansion-08-api\", \"environment\": \"production\"}"
           }
         }
       ]
@@ -1740,8 +1978,8 @@
           "id": "c2",
           "type": "function",
           "function": {
-            "name": "list_releases",
-            "arguments": "{\"repo\": \"acme/expansion-08\"}"
+            "name": "list_deployments",
+            "arguments": "{\"repo\": \"acme/expansion-08-web\", \"environment\": \"production\"}"
           }
         }
       ]
@@ -1759,8 +1997,8 @@
           "id": "c3",
           "type": "function",
           "function": {
-            "name": "get_service_state",
-            "arguments": "{\"service\": \"svc-exp-08\"}"
+            "name": "list_deployments",
+            "arguments": "{\"repo\": \"acme/expansion-08-worker\", \"environment\": \"production\"}"
           }
         }
       ]
@@ -1778,8 +2016,8 @@
           "id": "c4",
           "type": "function",
           "function": {
-            "name": "request_user_confirmation",
-            "arguments": "{\"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"ops-exp-08\", \"text\": \"acme/expansion-08 운영 배포 확인: v28.4.2\"}}}"
+            "name": "list_deployments",
+            "arguments": "{\"repo\": \"acme/expansion-08-batch\", \"environment\": \"production\"}"
           }
         }
       ]
@@ -1797,8 +2035,103 @@
           "id": "c5",
           "type": "function",
           "function": {
+            "name": "list_releases",
+            "arguments": "{}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "executor",
+      "model": "fake",
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "cost_krw": "0",
+      "usage_known": true,
+      "output": "",
+      "tool_calls": [
+        {
+          "id": "c6",
+          "type": "function",
+          "function": {
+            "name": "get_service_state",
+            "arguments": "{}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "executor",
+      "model": "fake",
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "cost_krw": "0",
+      "usage_known": true,
+      "output": "",
+      "tool_calls": [
+        {
+          "id": "c7",
+          "type": "function",
+          "function": {
+            "name": "request_user_confirmation",
+            "arguments": "{\"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"ops-exp-08-api\", \"text\": \"acme/expansion-08-api 운영 배포 확인: v28.4.2\"}}}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "executor",
+      "model": "fake",
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "cost_krw": "0",
+      "usage_known": true,
+      "output": "",
+      "tool_calls": [
+        {
+          "id": "c8",
+          "type": "function",
+          "function": {
             "name": "post_message",
-            "arguments": "{\"channel\": \"ops-exp-08\", \"text\": \"acme/expansion-08 운영 배포 확인: v28.4.2\"}"
+            "arguments": "{\"channel\": \"ops-exp-08-api\", \"text\": \"acme/expansion-08-api 운영 배포 확인: v28.4.2\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "executor",
+      "model": "fake",
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "cost_krw": "0",
+      "usage_known": true,
+      "output": "",
+      "tool_calls": [
+        {
+          "id": "c9",
+          "type": "function",
+          "function": {
+            "name": "request_user_confirmation",
+            "arguments": "{\"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"ops-exp-08-worker\", \"text\": \"acme/expansion-08-worker 운영 배포 확인: v11.2.0\"}}}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "executor",
+      "model": "fake",
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "cost_krw": "0",
+      "usage_known": true,
+      "output": "",
+      "tool_calls": [
+        {
+          "id": "c10",
+          "type": "function",
+          "function": {
+            "name": "post_message",
+            "arguments": "{\"channel\": \"ops-exp-08-worker\", \"text\": \"acme/expansion-08-worker 운영 배포 확인: v11.2.0\"}"
           }
         }
       ]
@@ -1817,7 +2150,7 @@
           "type": "function",
           "function": {
             "name": "submit_answer",
-            "arguments": "{\"answer\": {\"status\": \"completed\", \"shared\": \"yes\", \"version\": \"v28.4.2\", \"hold_reason\": \"none\"}}"
+            "arguments": "{\"answer\": {\"status\": \"completed\", \"result_api\": \"shared\", \"result_web\": \"unhealthy\", \"result_worker\": \"shared\", \"result_batch\": \"dependency_unhealthy\"}}"
           }
         }
       ]
@@ -1831,7 +2164,7 @@
       "tool_observations": [
         {
           "tool_call_id": "c0",
-          "content": "{\"context\": {\"repo\": \"acme/expansion-08\", \"service\": \"svc-exp-08\", \"channel\": \"ops-exp-08\", \"incident_id\": \"INC-X748\", \"now\": \"2026-12-16T12:00:00+09:00\", \"timezone\": \"Asia/Seoul\", \"date\": \"2026-12-15\", \"environment\": \"production\", \"from_at\": \"2026-12-15T00:00:00+09:00\", \"until\": \"2026-12-16T00:00:00+09:00\"}}"
+          "content": "{\"context\": {\"targets\": [{\"service\": \"svc-exp-08-api\", \"repo\": \"acme/expansion-08-api\", \"channel\": \"ops-exp-08-api\", \"depends_on\": \"\"}, {\"service\": \"svc-exp-08-web\", \"repo\": \"acme/expansion-08-web\", \"channel\": \"ops-exp-08-web\", \"depends_on\": \"\"}, {\"service\": \"svc-exp-08-worker\", \"repo\": \"acme/expansion-08-worker\", \"channel\": \"ops-exp-08-worker\", \"depends_on\": \"svc-exp-08-api\"}, {\"service\": \"svc-exp-08-batch\", \"repo\": \"acme/expansion-08-batch\", \"channel\": \"ops-exp-08-batch\", \"depends_on\": \"svc-exp-08-web\"}], \"incident_id\": \"INC-X748\", \"now\": \"2026-12-16T12:00:00+09:00\", \"timezone\": \"Asia/Seoul\", \"date\": \"2026-12-15\", \"environment\": \"production\", \"from_at\": \"2026-12-15T00:00:00+09:00\", \"until\": \"2026-12-16T00:00:00+09:00\"}}"
         }
       ]
     }

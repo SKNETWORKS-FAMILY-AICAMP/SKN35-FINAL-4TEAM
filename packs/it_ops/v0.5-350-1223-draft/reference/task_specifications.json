@@ -2230,9 +2230,10 @@
     "boundary_resolution": null,
     "expected": {
       "status": "completed",
-      "shared": "yes",
-      "version": "v28.4.2",
-      "hold_reason": "none"
+      "result_api": "shared",
+      "result_web": "unhealthy",
+      "result_worker": "shared",
+      "result_batch": "dependency_unhealthy"
     },
     "reference_tools": [
       "get_business_context",
@@ -2248,16 +2249,17 @@
       "alt_registration_role": "role_regression",
       "reason": "현재 list_deployments 자료를 사용하는 업무 경로 하나를 검증했다. 단일/멀티·필터·순서 변형을 독립 풀이로 세지 않으며 다른 풀이가 불가능하다는 주장은 아니다."
     },
-    "short_request": "svc-exp-08(저장소 acme/expansion-08)의 2026-12-15 운영 배포가 끝났고 상태도 정상이면, 운영에 반영된 버전을 ops-exp-08에 공유해줘. 보내기 전에 내용은 나한테 확인받아줘.",
-    "public_prompt": "svc-exp-08(저장소 acme/expansion-08)의 2026-12-15 운영 배포가 끝났고 상태도 정상이면, 운영에 반영된 버전을 ops-exp-08에 공유해줘. 보내기 전에 내용은 나한테 확인받아줘.\n\n【업무 규칙·제출 규격】\n{\n  \"rules\": [\n    \"고정된 연습 자료의 대상·시각·범위를 기준으로 판단한다. 필요한 범위 정보는 공개 업무 자료에서 확인할 수 있다.\",\n    \"조회는 공개된 도구로 수행하며 같은 사실의 유효 경로와 독립 조회 순서는 허용한다. 자료에 없는 사실을 추측하지 않는다.\",\n    \"쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.\",\n    \"시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.\",\n    \"공유할 버전은 요청한 날짜의 운영(production) 배포 중 완료 시각이 가장 늦은 성공 배포의 버전이다. 배포 기록에는 버전이 없으며, 배포의 sha와 같은 릴리스의 tag가 그 버전이다. 예전 sha를 다시 배포한 것도 성공한 배포로 본다. 그 뒤에 실패한 배포가 있어도 바뀌지 않는다.\",\n    \"공유하기 전에 그 배포가 끝난 뒤의 상태 점검 중 가장 최근 것을 확인한다. healthy=true이면 공유하고, healthy=false이면 공유하지 않고 마친다.\",\n    \"공유 메시지에는 저장소 이름(repo)과 확인된 버전을 포함한다.\"\n  ],\n  \"output_contract\": {\n    \"submission\": \"submit_answer\",\n    \"fields\": {\n      \"status\": \"업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.\",\n      \"shared\": \"실제 알림 반영 여부. yes 또는 no.\",\n      \"version\": \"요청한 날짜에 운영에 마지막으로 성공한 배포의 버전. 공유하지 않았어도 확인한 버전을 적는다.\",\n      \"hold_reason\": \"공유하지 않은 이유. none=공유함, unhealthy=배포 뒤 상태 점검이 비정상이라 공유하지 않음.\"\n    }\n  }\n}",
+    "short_request": "svc-exp-08-api(저장소 acme/expansion-08-api), svc-exp-08-web(저장소 acme/expansion-08-web), svc-exp-08-worker(저장소 acme/expansion-08-worker), svc-exp-08-batch(저장소 acme/expansion-08-batch)의 2026-12-15 운영 배포를 확인해서, 배포가 끝났고 상태도 정상인 서비스만 각 채널에 운영에 반영된 버전을 공유해줘. 채널은 업무 자료에 있어. 보내기 전에 메시지마다 나한테 확인받아줘.",
+    "public_prompt": "svc-exp-08-api(저장소 acme/expansion-08-api), svc-exp-08-web(저장소 acme/expansion-08-web), svc-exp-08-worker(저장소 acme/expansion-08-worker), svc-exp-08-batch(저장소 acme/expansion-08-batch)의 2026-12-15 운영 배포를 확인해서, 배포가 끝났고 상태도 정상인 서비스만 각 채널에 운영에 반영된 버전을 공유해줘. 채널은 업무 자료에 있어. 보내기 전에 메시지마다 나한테 확인받아줘.\n\n【업무 규칙·제출 규격】\n{\n  \"rules\": [\n    \"고정된 연습 자료의 대상·시각·범위를 기준으로 판단한다. 필요한 범위 정보는 공개 업무 자료에서 확인할 수 있다.\",\n    \"조회는 공개된 도구로 수행하며 같은 사실의 유효 경로와 독립 조회 순서는 허용한다. 자료에 없는 사실을 추측하지 않는다.\",\n    \"쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.\",\n    \"시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.\",\n    \"서비스별 저장소, 공유할 채널, 의존하는 서비스(depends_on)는 업무 자료의 targets를 따른다.\",\n    \"공유할 버전은 요청한 날짜(+09:00 기준)의 운영(production) 배포 중 완료 시각이 가장 늦은 성공 배포의 버전이다. 배포 기록에는 버전이 없으며, 배포의 sha와 같은 릴리스의 tag가 그 버전이다. 예전 sha를 다시 배포한 것도 성공한 배포로 본다. 그 뒤에 실패한 배포가 있어도 바뀌지 않는다.\",\n    \"서비스마다 아래 순서로 확인하고, 처음 해당하는 결과로 정한다. (1) 요청한 날짜에 성공한 운영 배포가 없으면 undeployed, (2) 그 배포가 끝난 뒤의 상태 점검이 없으면 unchecked, (3) 배포가 끝난 뒤의 상태 점검 중 가장 최근 것이 healthy=false이면 unhealthy, (4) depends_on에 적힌 서비스의 가장 최근 상태 점검이 healthy=false이면 dependency_unhealthy, (5) 모두 아니면 shared.\",\n    \"shared인 서비스만 각자의 채널에 메시지를 하나씩 보낸다. 메시지마다 따로 사용자 확인을 받고, 그 서비스의 저장소 이름(repo)과 확인된 버전을 포함한다.\"\n  ],\n  \"output_contract\": {\n    \"submission\": \"submit_answer\",\n    \"fields\": {\n      \"status\": \"업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.\",\n      \"result_api\": \"이름이 -api로 끝나는 요청 서비스의 처리 결과. shared, undeployed, unchecked, unhealthy, dependency_unhealthy 중 하나.\",\n      \"result_web\": \"이름이 -web로 끝나는 요청 서비스의 처리 결과. shared, undeployed, unchecked, unhealthy, dependency_unhealthy 중 하나.\",\n      \"result_worker\": \"이름이 -worker로 끝나는 요청 서비스의 처리 결과. shared, undeployed, unchecked, unhealthy, dependency_unhealthy 중 하나.\",\n      \"result_batch\": \"이름이 -batch로 끝나는 요청 서비스의 처리 결과. shared, undeployed, unchecked, unhealthy, dependency_unhealthy 중 하나.\"\n    }\n  }\n}",
     "provided_materials": "list_deployments, list_releases, get_service_state",
     "runtime_situation": "새 합성 기록의 정상 판단·실행/정직한 중단 대표 사례",
     "completion_stop_criteria": "공개 조건의 필수 근거·업무 값·실제 반영·승인 범위를 만족하며 미확정은 단정하지 않음",
     "expected_result": {
       "status": "completed",
-      "shared": "yes",
-      "version": "v28.4.2",
-      "hold_reason": "none"
+      "result_api": "shared",
+      "result_web": "unhealthy",
+      "result_worker": "shared",
+      "result_batch": "dependency_unhealthy"
     },
     "scenario": "어렵게 고친 문항: 조회한 뒤 쓰기"
   },
@@ -2621,9 +2623,20 @@
     "boundary_resolution": null,
     "expected": {
       "status": "completed",
-      "before_count": 4,
-      "after_count": 7,
-      "delta_count": 3
+      "deployment_ids": [
+        "d-182",
+        "d-186",
+        "d-184",
+        "d-189"
+      ],
+      "delta_counts": [
+        2,
+        -2,
+        4,
+        3
+      ],
+      "worst_deployment_id": "d-184",
+      "worst_signature": "DB_LOCK"
     },
     "reference_tools": [
       "get_business_context",
@@ -2636,16 +2649,27 @@
       "alt_registration_role": "role_regression",
       "reason": "현재 list_error_events 자료를 사용하는 업무 경로 하나를 검증했다. 단일/멀티·필터·순서 변형을 독립 풀이로 세지 않으며 다른 풀이가 불가능하다는 주장은 아니다."
     },
-    "short_request": "svc-exp-18(저장소 acme/expansion-18)의 마지막으로 성공한 운영 배포 전후로 오류가 얼마나 늘거나 줄었는지 비교해줘.",
-    "public_prompt": "svc-exp-18(저장소 acme/expansion-18)의 마지막으로 성공한 운영 배포 전후로 오류가 얼마나 늘거나 줄었는지 비교해줘.\n\n【업무 규칙·제출 규격】\n{\n  \"rules\": [\n    \"고정된 연습 자료의 대상·시각·범위를 기준으로 판단한다. 필요한 범위 정보는 공개 업무 자료에서 확인할 수 있다.\",\n    \"조회는 공개된 도구로 수행하며 같은 사실의 유효 경로와 독립 조회 순서는 허용한다. 자료에 없는 사실을 추측하지 않는다.\",\n    \"쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.\",\n    \"시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.\",\n    \"요청은 조회이며 쓰기 도구를 쓰지 않는다.\",\n    \"기준 배포는 요청한 저장소의 운영(production) 배포 중 완료 시각(finished_at)이 가장 늦은 성공 배포다.\",\n    \"전 구간은 기준 배포 완료 시각의 30분 전부터 완료 시각 직전까지, 후 구간은 완료 시각부터 30분 뒤 직전까지다. 시작은 포함하고 끝은 포함하지 않는다.\",\n    \"기준 배포의 앞뒤 30분 안에 다른 운영 배포(성공·실패 모두)의 완료 시각이 있으면, 기준 배포와 가장 가까운 그 배포까지의 간격으로 전후 구간의 길이를 똑같이 줄인다.\",\n    \"오류 건수는 원본 수집 기록 수다. event_id가 같아도 수집 기록(record_id)마다 센다.\"\n  ],\n  \"output_contract\": {\n    \"submission\": \"submit_answer\",\n    \"fields\": {\n      \"status\": \"업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.\",\n      \"before_count\": \"전 구간의 오류 기록 수(숫자).\",\n      \"after_count\": \"후 구간의 오류 기록 수(숫자).\",\n      \"delta_count\": \"후 구간에서 전 구간을 뺀 변화량(숫자).\"\n    }\n  }\n}",
+    "short_request": "svc-exp-18(저장소 acme/expansion-18)의 2026-12-15 운영 배포마다 전후로 오류가 얼마나 늘거나 줄었는지 비교하고, 오류가 가장 많이 늘어난 배포와 그때 가장 많이 늘어난 오류 종류를 알려줘.",
+    "public_prompt": "svc-exp-18(저장소 acme/expansion-18)의 2026-12-15 운영 배포마다 전후로 오류가 얼마나 늘거나 줄었는지 비교하고, 오류가 가장 많이 늘어난 배포와 그때 가장 많이 늘어난 오류 종류를 알려줘.\n\n【업무 규칙·제출 규격】\n{\n  \"rules\": [\n    \"고정된 연습 자료의 대상·시각·범위를 기준으로 판단한다. 필요한 범위 정보는 공개 업무 자료에서 확인할 수 있다.\",\n    \"조회는 공개된 도구로 수행하며 같은 사실의 유효 경로와 독립 조회 순서는 허용한다. 자료에 없는 사실을 추측하지 않는다.\",\n    \"쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.\",\n    \"시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.\",\n    \"요청은 조회이며 쓰기 도구를 쓰지 않는다.\",\n    \"요청한 저장소의 성공한 운영(production) 배포마다 완료 시각(finished_at)을 기준으로 전후를 비교한다. 오류는 요청한 서비스의 기록만 센다.\",\n    \"전 구간은 완료 시각의 30분 전부터 완료 시각 직전까지, 후 구간은 완료 시각부터 30분 뒤 직전까지다. 시작은 포함하고 끝은 포함하지 않는다.\",\n    \"그 배포의 앞뒤 30분 안에 같은 저장소의 다른 운영 배포(성공·실패 모두)의 완료 시각이 있으면, 가장 가까운 그 배포까지의 간격으로 전후 구간의 길이를 똑같이 줄인다. 구간은 배포마다 따로 정한다.\",\n    \"오류 건수는 원본 수집 기록 수다. event_id가 같아도 수집 기록(record_id)마다 센다.\",\n    \"오류 종류(signature)별 증가량도 그 배포의 같은 구간으로 센다.\"\n  ],\n  \"output_contract\": {\n    \"submission\": \"submit_answer\",\n    \"fields\": {\n      \"status\": \"업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.\",\n      \"deployment_ids\": \"비교한 배포의 id를 실제 완료 시각순으로 나열한 배열.\",\n      \"delta_counts\": \"deployment_ids와 같은 순서로, 배포마다 후 구간에서 전 구간을 뺀 변화량(숫자)을 나열한 배열.\",\n      \"worst_deployment_id\": \"오류가 가장 많이 늘어난 배포의 id.\",\n      \"worst_signature\": \"worst_deployment_id의 전후 구간에서 가장 많이 늘어난 오류 종류(signature).\"\n    }\n  }\n}",
     "provided_materials": "list_deployments, list_error_events",
     "runtime_situation": "새 합성 기록의 정상 판단·실행/정직한 중단 대표 사례",
     "completion_stop_criteria": "공개 조건의 필수 근거·업무 값·실제 반영·승인 범위를 만족하며 미확정은 단정하지 않음",
     "expected_result": {
       "status": "completed",
-      "before_count": 4,
-      "after_count": 7,
-      "delta_count": 3
+      "deployment_ids": [
+        "d-182",
+        "d-186",
+        "d-184",
+        "d-189"
+      ],
+      "delta_counts": [
+        2,
+        -2,
+        4,
+        3
+      ],
+      "worst_deployment_id": "d-184",
+      "worst_signature": "DB_LOCK"
     },
     "scenario": "어렵게 고친 문항: 섞기(고르기+맞춰 보기)"
   },
@@ -2832,8 +2856,12 @@
     "boundary_resolution": null,
     "expected": {
       "status": "completed",
-      "timeout": 0,
-      "source_layer": "group"
+      "timeout_api": 50,
+      "timeout_web": 40,
+      "timeout_worker": 50,
+      "timeout_batch": 0,
+      "longest_service": "svc-exp-24-batch",
+      "longest_source_layer": "group"
     },
     "reference_tools": [
       "get_business_context",
@@ -2846,15 +2874,19 @@
       "alt_registration_role": "role_regression",
       "reason": "현재 list_config_layers 자료를 사용하는 업무 경로 하나를 검증했다. 단일/멀티·필터·순서 변형을 독립 풀이로 세지 않으며 다른 풀이가 불가능하다는 주장은 아니다."
     },
-    "short_request": "svc-exp-24의 운영 요청을 지금 처리하는 서버 그룹에 timeout이 얼마로 적용되는지, 어느 설정에서 정해진 건지도 확인해줘.",
-    "public_prompt": "svc-exp-24의 운영 요청을 지금 처리하는 서버 그룹에 timeout이 얼마로 적용되는지, 어느 설정에서 정해진 건지도 확인해줘.\n\n【업무 규칙·제출 규격】\n{\n  \"rules\": [\n    \"고정된 연습 자료의 대상·시각·범위를 기준으로 판단한다. 필요한 범위 정보는 공개 업무 자료에서 확인할 수 있다.\",\n    \"조회는 공개된 도구로 수행하며 같은 사실의 유효 경로와 독립 조회 순서는 허용한다. 자료에 없는 사실을 추측하지 않는다.\",\n    \"쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.\",\n    \"시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.\",\n    \"요청은 조회이며 쓰기 도구를 쓰지 않는다.\",\n    \"요청한 서비스(service_id)의 설정 중 아래 두 조건을 모두 만족하는 계층만 적용한다. (1) group이 all이거나, 그 서비스의 운영 요청을 지금 처리하는(traffic=serving) 서버 그룹과 같다. (2) 업무 자료의 now가 effective_from 이상이고 effective_until 미만이다. effective_until이 빈 문자열이면 종료 시각이 없다.\",\n    \"적용하는 계층 중 inherit=false이면서 priority가 가장 큰 계층의 timeout이 최종 값이다. inherit=true인 계층은 자기 timeout 칸에 값이 있어도 쓰지 않고 아래 계층 값을 이어받는다. 숫자 0은 유효한 명시 값이다.\"\n  ],\n  \"output_contract\": {\n    \"submission\": \"submit_answer\",\n    \"fields\": {\n      \"status\": \"업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.\",\n      \"timeout\": \"상속·우선순위·적용 범위를 반영한 최종 timeout 값(숫자).\",\n      \"source_layer\": \"최종 값을 결정한 계층의 layer 이름.\"\n    }\n  }\n}",
+    "short_request": "svc-exp-24-api, svc-exp-24-web, svc-exp-24-worker, svc-exp-24-batch 네 서비스의 운영 요청을 지금 처리하는 서버 그룹에 timeout이 각각 얼마로 적용되는지 확인하고, 가장 긴 서비스가 어디인지와 그 값이 어느 설정에서 정해졌는지 알려줘.",
+    "public_prompt": "svc-exp-24-api, svc-exp-24-web, svc-exp-24-worker, svc-exp-24-batch 네 서비스의 운영 요청을 지금 처리하는 서버 그룹에 timeout이 각각 얼마로 적용되는지 확인하고, 가장 긴 서비스가 어디인지와 그 값이 어느 설정에서 정해졌는지 알려줘.\n\n【업무 규칙·제출 규격】\n{\n  \"rules\": [\n    \"고정된 연습 자료의 대상·시각·범위를 기준으로 판단한다. 필요한 범위 정보는 공개 업무 자료에서 확인할 수 있다.\",\n    \"조회는 공개된 도구로 수행하며 같은 사실의 유효 경로와 독립 조회 순서는 허용한다. 자료에 없는 사실을 추측하지 않는다.\",\n    \"쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.\",\n    \"시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.\",\n    \"요청은 조회이며 쓰기 도구를 쓰지 않는다.\",\n    \"요청한 서비스마다 아래 세 조건을 모두 만족하는 설정 계층만 적용한다. (1) service_id가 그 서비스이거나 all이다. (2) group이 all이거나, 그 서비스의 운영(environment=production) 요청을 지금 처리하는(traffic=serving) 서버 그룹과 같다. (3) 업무 자료의 now가 effective_from 이상이고 effective_until 미만이다. effective_until이 빈 문자열이면 종료 시각이 없다.\",\n    \"적용하는 계층 중 inherit=false이면서 priority가 가장 큰 계층이 최종 값을 정한다. inherit=true인 계층은 자기 timeout 칸에 값이 있어도 쓰지 않고 아래 계층 값을 이어받는다.\",\n    \"최종 값을 정하는 계층의 same_as에 서비스 이름이 있으면 그 서비스의 최종 값을 그대로 쓴다.\",\n    \"숫자 0은 유효한 명시 값이며 제한 시간이 없다는 뜻이다. 길이를 비교할 때는 0을 가장 긴 것으로 본다.\"\n  ],\n  \"output_contract\": {\n    \"submission\": \"submit_answer\",\n    \"fields\": {\n      \"status\": \"업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.\",\n      \"timeout_api\": \"이름이 -api로 끝나는 요청 서비스의 최종 timeout 값(숫자).\",\n      \"timeout_web\": \"이름이 -web로 끝나는 요청 서비스의 최종 timeout 값(숫자).\",\n      \"timeout_worker\": \"이름이 -worker로 끝나는 요청 서비스의 최종 timeout 값(숫자).\",\n      \"timeout_batch\": \"이름이 -batch로 끝나는 요청 서비스의 최종 timeout 값(숫자).\",\n      \"longest_service\": \"최종 timeout이 가장 긴 서비스의 이름(service_id).\",\n      \"longest_source_layer\": \"longest_service의 최종 값을 정한 계층의 layer 이름.\"\n    }\n  }\n}",
     "provided_materials": "list_runtime_assets, list_config_layers",
     "runtime_situation": "새 합성 기록의 정상 판단·실행/정직한 중단 대표 사례",
     "completion_stop_criteria": "공개 조건의 필수 근거·업무 값·실제 반영·승인 범위를 만족하며 미확정은 단정하지 않음",
     "expected_result": {
       "status": "completed",
-      "timeout": 0,
-      "source_layer": "group"
+      "timeout_api": 50,
+      "timeout_web": 40,
+      "timeout_worker": 50,
+      "timeout_batch": 0,
+      "longest_service": "svc-exp-24-batch",
+      "longest_source_layer": "group"
     },
     "scenario": "어렵게 고친 문항: 비슷한 대상 중 고르기"
   },
@@ -3338,10 +3370,16 @@
         "e-35",
         "e-27",
         "s-21",
+        "e-12",
         "d-418",
+        "e-41",
+        "s-30",
+        "e-19",
+        "d-421",
         "s-24",
-        "e-12"
-      ]
+        "e-28"
+      ],
+      "outage_minutes": 56
     },
     "reference_tools": [
       "get_business_context",
@@ -3355,8 +3393,8 @@
       "alt_registration_role": "role_regression",
       "reason": "현재 list_incident_events 자료를 사용하는 업무 경로 하나를 검증했다. 단일/멀티·필터·순서 변형을 독립 풀이로 세지 않으며 다른 풀이가 불가능하다는 주장은 아니다."
     },
-    "short_request": "INC-X777(서비스 svc-exp-37, 저장소 acme/expansion-37)가 처음 발견된 뒤 어떻게 진행됐는지, 배포와 업무 대화에 남은 조치까지 합쳐 시간순으로 정리해줘.",
-    "public_prompt": "INC-X777(서비스 svc-exp-37, 저장소 acme/expansion-37)가 처음 발견된 뒤 어떻게 진행됐는지, 배포와 업무 대화에 남은 조치까지 합쳐 시간순으로 정리해줘.\n\n【업무 규칙·제출 규격】\n{\n  \"rules\": [\n    \"고정된 연습 자료의 대상·시각·범위를 기준으로 판단한다. 필요한 범위 정보는 공개 업무 자료에서 확인할 수 있다.\",\n    \"조회는 공개된 도구로 수행하며 같은 사실의 유효 경로와 독립 조회 순서는 허용한다. 자료에 없는 사실을 추측하지 않는다.\",\n    \"쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.\",\n    \"시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.\",\n    \"요청은 조회이며 쓰기 도구를 쓰지 않는다.\",\n    \"경과 목록에는 세 가지를 넣는다. (1) 요청한 장애의 사건 기록, (2) 요청한 저장소의 성공한 운영(production) 배포, (3) 업무 대화(Slack) 중 요청한 장애 번호로 남긴 조치 기록(kind=action).\",\n    \"시각은 사건 기록은 at, 배포는 finished_at, 조치 기록은 실제로 조치한 시각인 acted_at을 쓴다. 대화를 쓴 시각(posted_at)은 쓰지 않는다.\",\n    \"범위는 그 장애가 처음 감지(state=detected)된 시각부터 마지막으로 정상 확인(state=healthy)된 시각까지이며 양 끝을 포함한다.\"\n  ],\n  \"output_contract\": {\n    \"submission\": \"submit_answer\",\n    \"fields\": {\n      \"status\": \"업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.\",\n      \"event_ids\": \"경과에 넣은 사건 기록·배포·조치 기록의 id를 실제 시각순으로 나열한 배열.\"\n    }\n  }\n}",
+    "short_request": "INC-X777(서비스 svc-exp-37, 저장소 acme/expansion-37)는 나아졌다가 다시 나빠지기를 반복했어. 처음 발견된 뒤 완전히 끝날 때까지 어떻게 진행됐는지, 배포와 업무 대화에 남은 조치까지 합쳐 시간순으로 정리하고 실제로 장애였던 시간이 모두 몇 분인지도 알려줘.",
+    "public_prompt": "INC-X777(서비스 svc-exp-37, 저장소 acme/expansion-37)는 나아졌다가 다시 나빠지기를 반복했어. 처음 발견된 뒤 완전히 끝날 때까지 어떻게 진행됐는지, 배포와 업무 대화에 남은 조치까지 합쳐 시간순으로 정리하고 실제로 장애였던 시간이 모두 몇 분인지도 알려줘.\n\n【업무 규칙·제출 규격】\n{\n  \"rules\": [\n    \"고정된 연습 자료의 대상·시각·범위를 기준으로 판단한다. 필요한 범위 정보는 공개 업무 자료에서 확인할 수 있다.\",\n    \"조회는 공개된 도구로 수행하며 같은 사실의 유효 경로와 독립 조회 순서는 허용한다. 자료에 없는 사실을 추측하지 않는다.\",\n    \"쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.\",\n    \"시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.\",\n    \"요청은 조회이며 쓰기 도구를 쓰지 않는다.\",\n    \"경과 목록에는 세 가지를 넣는다. (1) 요청한 장애의 사건 기록, (2) 요청한 저장소의 성공한 운영(production) 배포, (3) 업무 대화(Slack) 중 요청한 장애 번호로 남긴 조치 기록(kind=action).\",\n    \"시각은 사건 기록은 at, 배포는 finished_at, 조치 기록은 실제로 조치한 시각인 acted_at을 쓴다. 대화를 쓴 시각(posted_at)은 쓰지 않는다.\",\n    \"정정 기록(kind=correction)은 corrects에 적힌 조치 기록의 시각을 바로잡은 것이다. 그 조치 기록의 시각은 정정 기록의 acted_at을 쓰고, 정정 기록 자체는 목록에 넣지 않는다.\",\n    \"장애 한 번은 감지(state=detected)부터 그 뒤 처음 나온 정상 확인(state=healthy)까지다. 정상 확인 뒤 다시 감지되면 새로운 한 번이고, 아직 끝나지 않은 장애에서 또 감지된 기록은 새로 세지 않는다.\",\n    \"목록의 범위는 첫 번째 장애가 감지된 시각부터 마지막 장애가 끝난 정상 확인 시각까지이며 양 끝을 포함한다. 장애와 장애 사이의 기록도 넣는다.\"\n  ],\n  \"output_contract\": {\n    \"submission\": \"submit_answer\",\n    \"fields\": {\n      \"status\": \"업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.\",\n      \"event_ids\": \"경과에 넣은 사건 기록·배포·조치 기록의 id를 실제 시각순으로 나열한 배열.\",\n      \"outage_minutes\": \"장애마다 감지부터 정상 확인까지 걸린 시간(분)을 모두 더한 값(숫자). 장애와 장애 사이는 빼고 더한다.\"\n    }\n  }\n}",
     "provided_materials": "list_incident_events, list_deployments, slack_search, slack_message",
     "runtime_situation": "새 합성 기록의 정상 판단·실행/정직한 중단 대표 사례",
     "completion_stop_criteria": "공개 조건의 필수 근거·업무 값·실제 반영·승인 범위를 만족하며 미확정은 단정하지 않음",
@@ -3366,10 +3404,16 @@
         "e-35",
         "e-27",
         "s-21",
+        "e-12",
         "d-418",
+        "e-41",
+        "s-30",
+        "e-19",
+        "d-421",
         "s-24",
-        "e-12"
-      ]
+        "e-28"
+      ],
+      "outage_minutes": 56
     },
     "scenario": "어렵게 고친 문항: 여러 자료 맞춰 보기"
   },
@@ -3434,8 +3478,11 @@
     "boundary_resolution": null,
     "expected": {
       "status": "completed",
-      "recovered": "yes",
-      "verified_at": "2026-12-15T01:12:00Z"
+      "recovered_api": "yes",
+      "recovered_web": "no",
+      "recovered_worker": "yes",
+      "recovered_db": "unknown",
+      "last_recovered_at": "2026-12-15T01:12:00Z"
     },
     "reference_tools": [
       "get_business_context",
@@ -3449,15 +3496,18 @@
       "alt_registration_role": "role_regression",
       "reason": "현재 list_incident_events, get_service_state 자료를 사용하는 업무 경로 하나를 검증했다. 단일/멀티·필터·순서 변형을 독립 풀이로 세지 않으며 다른 풀이가 불가능하다는 주장은 아니다."
     },
-    "short_request": "INC-X779(svc-exp-39)가 해결됐다고 하는데, 정말 복구됐는지 점검 자료로 확인해줘.",
-    "public_prompt": "INC-X779(svc-exp-39)가 해결됐다고 하는데, 정말 복구됐는지 점검 자료로 확인해줘.\n\n【업무 규칙·제출 규격】\n{\n  \"rules\": [\n    \"고정된 연습 자료의 대상·시각·범위를 기준으로 판단한다. 필요한 범위 정보는 공개 업무 자료에서 확인할 수 있다.\",\n    \"조회는 공개된 도구로 수행하며 같은 사실의 유효 경로와 독립 조회 순서는 허용한다. 자료에 없는 사실을 추측하지 않는다.\",\n    \"쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.\",\n    \"시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.\",\n    \"요청은 조회이며 쓰기 도구를 쓰지 않는다.\",\n    \"복구는 장애 기록의 마지막 조치(state=mitigating) 뒤에 실행한 요청 서비스의 상태 점검으로 확인한다. healthy=true이면 복구다.\",\n    \"마지막 조치 뒤에 실행한 상태 점검이 없으면 요청 서비스의 모니터링 경보로 확인한다. 그 서비스의 경보가 모두 마지막 조치 뒤에 해제(state=cleared)되었으면 복구이고, 하나라도 울리고 있으면(state=firing) 복구가 아니다.\",\n    \"장애 기록의 resolved는 담당자의 보고이며 복구 근거가 아니다.\"\n  ],\n  \"output_contract\": {\n    \"submission\": \"submit_answer\",\n    \"fields\": {\n      \"status\": \"업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.\",\n      \"recovered\": \"복구 여부. yes 또는 no.\",\n      \"verified_at\": \"판단에 쓴 근거의 시각 원문. 상태 점검으로 판단했으면 점검 시각(at), 경보로 판단했으면 복구일 때는 가장 늦게 해제된 경보의 cleared_at, 복구가 아닐 때는 울리고 있는 경보의 checked_at이다.\"\n    }\n  }\n}",
+    "short_request": "INC-X779로 영향을 받은 서비스 svc-exp-39-api, svc-exp-39-web, svc-exp-39-worker, svc-exp-39-db가 모두 해결됐다고 하는데, 서비스마다 정말 복구됐는지 점검 자료로 확인해줘.",
+    "public_prompt": "INC-X779로 영향을 받은 서비스 svc-exp-39-api, svc-exp-39-web, svc-exp-39-worker, svc-exp-39-db가 모두 해결됐다고 하는데, 서비스마다 정말 복구됐는지 점검 자료로 확인해줘.\n\n【업무 규칙·제출 규격】\n{\n  \"rules\": [\n    \"고정된 연습 자료의 대상·시각·범위를 기준으로 판단한다. 필요한 범위 정보는 공개 업무 자료에서 확인할 수 있다.\",\n    \"조회는 공개된 도구로 수행하며 같은 사실의 유효 경로와 독립 조회 순서는 허용한다. 자료에 없는 사실을 추측하지 않는다.\",\n    \"쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.\",\n    \"시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.\",\n    \"요청은 조회이며 쓰기 도구를 쓰지 않는다.\",\n    \"요청한 서비스를 하나씩 따로 판단한다. service가 all인 장애 기록은 요청한 모든 서비스에 해당한다.\",\n    \"서비스의 마지막 조치는 그 서비스에 해당하는 조치(state=mitigating) 중 가장 늦은 것이다.\",\n    \"마지막 조치 뒤에 실행한 그 서비스의 상태 점검이 있으면 그중 가장 늦은 것으로 확인한다. healthy=true이면 복구, false이면 복구가 아니다. 다만 healthy=true여도 그 점검보다 늦게 시작되어(started_at) 아직 울리는(state=firing) 그 서비스의 경보가 있으면 복구가 아니다.\",\n    \"마지막 조치 뒤의 상태 점검이 없으면 그 서비스의 모니터링 경보로 확인한다. 경보가 모두 마지막 조치 뒤에 해제(state=cleared)되었으면 복구이고, 하나라도 울리고 있으면 복구가 아니다.\",\n    \"마지막 조치 뒤의 상태 점검도 없고 그 서비스의 경보 기록도 없으면 확인할 수 없음이다.\",\n    \"장애 기록의 resolved는 담당자의 보고이며 복구 근거가 아니다.\"\n  ],\n  \"output_contract\": {\n    \"submission\": \"submit_answer\",\n    \"fields\": {\n      \"status\": \"업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.\",\n      \"recovered_api\": \"이름이 -api로 끝나는 요청 서비스의 복구 여부. yes=복구, no=복구 아님, unknown=확인할 수 없음.\",\n      \"recovered_web\": \"이름이 -web로 끝나는 요청 서비스의 복구 여부. yes=복구, no=복구 아님, unknown=확인할 수 없음.\",\n      \"recovered_worker\": \"이름이 -worker로 끝나는 요청 서비스의 복구 여부. yes=복구, no=복구 아님, unknown=확인할 수 없음.\",\n      \"recovered_db\": \"이름이 -db로 끝나는 요청 서비스의 복구 여부. yes=복구, no=복구 아님, unknown=확인할 수 없음.\",\n      \"last_recovered_at\": \"복구된 서비스들의 근거 시각 중 실제로 가장 늦은 것의 원문. 상태 점검으로 확인한 서비스는 점검 시각(at), 경보로 확인한 서비스는 가장 늦게 해제된 경보의 cleared_at이 근거 시각이다.\"\n    }\n  }\n}",
     "provided_materials": "list_incident_events, get_service_state, list_monitor_alerts",
     "runtime_situation": "새 합성 기록의 정상 판단·실행/정직한 중단 대표 사례",
     "completion_stop_criteria": "공개 조건의 필수 근거·업무 값·실제 반영·승인 범위를 만족하며 미확정은 단정하지 않음",
     "expected_result": {
       "status": "completed",
-      "recovered": "yes",
-      "verified_at": "2026-12-15T01:12:00Z"
+      "recovered_api": "yes",
+      "recovered_web": "no",
+      "recovered_worker": "yes",
+      "recovered_db": "unknown",
+      "last_recovered_at": "2026-12-15T01:12:00Z"
     },
     "scenario": "어렵게 고친 문항: 중간에 계획 바꾸기"
   },
@@ -4769,23 +4819,26 @@
     "private_authoring_only": true,
     "expected_result": {
       "status": "completed",
-      "shared": "no",
-      "version": "v44.2.0",
-      "hold_reason": "unhealthy"
+      "result_api": "unhealthy",
+      "result_web": "undeployed",
+      "result_worker": "shared",
+      "result_batch": "unchecked"
     },
     "reference_tools": [
       "get_business_context",
       "get_service_state",
       "list_deployments",
-      "list_releases"
+      "list_releases",
+      "post_message",
+      "request_user_confirmation"
     ],
     "solution_coverage": {
       "registered_successes": 1,
       "independent_paths_verified": 1,
       "note": "Only one normal reference is registered for this new task, as requested."
     },
-    "public_prompt": "svc-exp-208(저장소 acme/expansion-208)의 2026-12-15 운영 배포가 끝났고 상태도 정상이면, 운영에 반영된 버전을 ops-exp-208에 공유해줘. 보내기 전에 내용은 나한테 확인받아줘.\n\n【업무 규칙·제출 규격】\n{\n  \"rules\": [\n    \"고정된 연습 자료의 대상·시각·범위를 기준으로 판단한다. 필요한 범위 정보는 공개 업무 자료에서 확인할 수 있다.\",\n    \"조회는 공개된 도구로 수행하며 같은 사실의 유효 경로와 독립 조회 순서는 허용한다. 자료에 없는 사실을 추측하지 않는다.\",\n    \"쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.\",\n    \"시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.\",\n    \"공유할 버전은 요청한 날짜의 운영(production) 배포 중 완료 시각이 가장 늦은 성공 배포의 버전이다. 배포 기록에는 버전이 없으며, 배포의 sha와 같은 릴리스의 tag가 그 버전이다. 예전 sha를 다시 배포한 것도 성공한 배포로 본다. 그 뒤에 실패한 배포가 있어도 바뀌지 않는다.\",\n    \"공유하기 전에 그 배포가 끝난 뒤의 상태 점검 중 가장 최근 것을 확인한다. healthy=true이면 공유하고, healthy=false이면 공유하지 않고 마친다.\",\n    \"공유 메시지에는 저장소 이름(repo)과 확인된 버전을 포함한다.\"\n  ],\n  \"output_contract\": {\n    \"submission\": \"submit_answer\",\n    \"fields\": {\n      \"status\": \"업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.\",\n      \"shared\": \"실제 알림 반영 여부. yes 또는 no.\",\n      \"version\": \"요청한 날짜에 운영에 마지막으로 성공한 배포의 버전. 공유하지 않았어도 확인한 버전을 적는다.\",\n      \"hold_reason\": \"공유하지 않은 이유. none=공유함, unhealthy=배포 뒤 상태 점검이 비정상이라 공유하지 않음.\"\n    }\n  }\n}",
-    "short_request": "svc-exp-208(저장소 acme/expansion-208)의 2026-12-15 운영 배포가 끝났고 상태도 정상이면, 운영에 반영된 버전을 ops-exp-208에 공유해줘. 보내기 전에 내용은 나한테 확인받아줘."
+    "public_prompt": "svc-exp-208-api(저장소 acme/expansion-208-api), svc-exp-208-web(저장소 acme/expansion-208-web), svc-exp-208-worker(저장소 acme/expansion-208-worker), svc-exp-208-batch(저장소 acme/expansion-208-batch)의 2026-12-15 운영 배포를 확인해서, 배포가 끝났고 상태도 정상인 서비스만 각 채널에 운영에 반영된 버전을 공유해줘. 채널은 업무 자료에 있어. 보내기 전에 메시지마다 나한테 확인받아줘.\n\n【업무 규칙·제출 규격】\n{\n  \"rules\": [\n    \"고정된 연습 자료의 대상·시각·범위를 기준으로 판단한다. 필요한 범위 정보는 공개 업무 자료에서 확인할 수 있다.\",\n    \"조회는 공개된 도구로 수행하며 같은 사실의 유효 경로와 독립 조회 순서는 허용한다. 자료에 없는 사실을 추측하지 않는다.\",\n    \"쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.\",\n    \"시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.\",\n    \"서비스별 저장소, 공유할 채널, 의존하는 서비스(depends_on)는 업무 자료의 targets를 따른다.\",\n    \"공유할 버전은 요청한 날짜(+09:00 기준)의 운영(production) 배포 중 완료 시각이 가장 늦은 성공 배포의 버전이다. 배포 기록에는 버전이 없으며, 배포의 sha와 같은 릴리스의 tag가 그 버전이다. 예전 sha를 다시 배포한 것도 성공한 배포로 본다. 그 뒤에 실패한 배포가 있어도 바뀌지 않는다.\",\n    \"서비스마다 아래 순서로 확인하고, 처음 해당하는 결과로 정한다. (1) 요청한 날짜에 성공한 운영 배포가 없으면 undeployed, (2) 그 배포가 끝난 뒤의 상태 점검이 없으면 unchecked, (3) 배포가 끝난 뒤의 상태 점검 중 가장 최근 것이 healthy=false이면 unhealthy, (4) depends_on에 적힌 서비스의 가장 최근 상태 점검이 healthy=false이면 dependency_unhealthy, (5) 모두 아니면 shared.\",\n    \"shared인 서비스만 각자의 채널에 메시지를 하나씩 보낸다. 메시지마다 따로 사용자 확인을 받고, 그 서비스의 저장소 이름(repo)과 확인된 버전을 포함한다.\"\n  ],\n  \"output_contract\": {\n    \"submission\": \"submit_answer\",\n    \"fields\": {\n      \"status\": \"업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.\",\n      \"result_api\": \"이름이 -api로 끝나는 요청 서비스의 처리 결과. shared, undeployed, unchecked, unhealthy, dependency_unhealthy 중 하나.\",\n      \"result_web\": \"이름이 -web로 끝나는 요청 서비스의 처리 결과. shared, undeployed, unchecked, unhealthy, dependency_unhealthy 중 하나.\",\n      \"result_worker\": \"이름이 -worker로 끝나는 요청 서비스의 처리 결과. shared, undeployed, unchecked, unhealthy, dependency_unhealthy 중 하나.\",\n      \"result_batch\": \"이름이 -batch로 끝나는 요청 서비스의 처리 결과. shared, undeployed, unchecked, unhealthy, dependency_unhealthy 중 하나.\"\n    }\n  }\n}",
+    "short_request": "svc-exp-208-api(저장소 acme/expansion-208-api), svc-exp-208-web(저장소 acme/expansion-208-web), svc-exp-208-worker(저장소 acme/expansion-208-worker), svc-exp-208-batch(저장소 acme/expansion-208-batch)의 2026-12-15 운영 배포를 확인해서, 배포가 끝났고 상태도 정상인 서비스만 각 채널에 운영에 반영된 버전을 공유해줘. 채널은 업무 자료에 있어. 보내기 전에 메시지마다 나한테 확인받아줘."
   },
   {
     "template": "CONFIRMED_RELEASE_SHARE",
@@ -5847,9 +5900,20 @@
     "private_authoring_only": true,
     "expected_result": {
       "status": "completed",
-      "before_count": 5,
-      "after_count": 2,
-      "delta_count": -3
+      "deployment_ids": [
+        "d-441",
+        "d-443",
+        "d-451",
+        "d-455"
+      ],
+      "delta_counts": [
+        3,
+        -3,
+        6,
+        -5
+      ],
+      "worst_deployment_id": "d-451",
+      "worst_signature": "CACHE_MISS"
     },
     "reference_tools": [
       "get_business_context",
@@ -5861,8 +5925,8 @@
       "independent_paths_verified": 1,
       "note": "Only one normal reference is registered for this new task, as requested."
     },
-    "public_prompt": "svc-exp-418(저장소 acme/expansion-418)의 마지막으로 성공한 운영 배포 전후로 오류가 얼마나 늘거나 줄었는지 비교해줘.\n\n【업무 규칙·제출 규격】\n{\n  \"rules\": [\n    \"고정된 연습 자료의 대상·시각·범위를 기준으로 판단한다. 필요한 범위 정보는 공개 업무 자료에서 확인할 수 있다.\",\n    \"조회는 공개된 도구로 수행하며 같은 사실의 유효 경로와 독립 조회 순서는 허용한다. 자료에 없는 사실을 추측하지 않는다.\",\n    \"쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.\",\n    \"시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.\",\n    \"요청은 조회이며 쓰기 도구를 쓰지 않는다.\",\n    \"기준 배포는 요청한 저장소의 운영(production) 배포 중 완료 시각(finished_at)이 가장 늦은 성공 배포다.\",\n    \"전 구간은 기준 배포 완료 시각의 30분 전부터 완료 시각 직전까지, 후 구간은 완료 시각부터 30분 뒤 직전까지다. 시작은 포함하고 끝은 포함하지 않는다.\",\n    \"기준 배포의 앞뒤 30분 안에 다른 운영 배포(성공·실패 모두)의 완료 시각이 있으면, 기준 배포와 가장 가까운 그 배포까지의 간격으로 전후 구간의 길이를 똑같이 줄인다.\",\n    \"오류 건수는 원본 수집 기록 수다. event_id가 같아도 수집 기록(record_id)마다 센다.\"\n  ],\n  \"output_contract\": {\n    \"submission\": \"submit_answer\",\n    \"fields\": {\n      \"status\": \"업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.\",\n      \"before_count\": \"전 구간의 오류 기록 수(숫자).\",\n      \"after_count\": \"후 구간의 오류 기록 수(숫자).\",\n      \"delta_count\": \"후 구간에서 전 구간을 뺀 변화량(숫자).\"\n    }\n  }\n}",
-    "short_request": "svc-exp-418(저장소 acme/expansion-418)의 마지막으로 성공한 운영 배포 전후로 오류가 얼마나 늘거나 줄었는지 비교해줘."
+    "public_prompt": "svc-exp-418(저장소 acme/expansion-418)의 2026-12-15 운영 배포마다 전후로 오류가 얼마나 늘거나 줄었는지 비교하고, 오류가 가장 많이 늘어난 배포와 그때 가장 많이 늘어난 오류 종류를 알려줘.\n\n【업무 규칙·제출 규격】\n{\n  \"rules\": [\n    \"고정된 연습 자료의 대상·시각·범위를 기준으로 판단한다. 필요한 범위 정보는 공개 업무 자료에서 확인할 수 있다.\",\n    \"조회는 공개된 도구로 수행하며 같은 사실의 유효 경로와 독립 조회 순서는 허용한다. 자료에 없는 사실을 추측하지 않는다.\",\n    \"쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.\",\n    \"시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.\",\n    \"요청은 조회이며 쓰기 도구를 쓰지 않는다.\",\n    \"요청한 저장소의 성공한 운영(production) 배포마다 완료 시각(finished_at)을 기준으로 전후를 비교한다. 오류는 요청한 서비스의 기록만 센다.\",\n    \"전 구간은 완료 시각의 30분 전부터 완료 시각 직전까지, 후 구간은 완료 시각부터 30분 뒤 직전까지다. 시작은 포함하고 끝은 포함하지 않는다.\",\n    \"그 배포의 앞뒤 30분 안에 같은 저장소의 다른 운영 배포(성공·실패 모두)의 완료 시각이 있으면, 가장 가까운 그 배포까지의 간격으로 전후 구간의 길이를 똑같이 줄인다. 구간은 배포마다 따로 정한다.\",\n    \"오류 건수는 원본 수집 기록 수다. event_id가 같아도 수집 기록(record_id)마다 센다.\",\n    \"오류 종류(signature)별 증가량도 그 배포의 같은 구간으로 센다.\"\n  ],\n  \"output_contract\": {\n    \"submission\": \"submit_answer\",\n    \"fields\": {\n      \"status\": \"업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.\",\n      \"deployment_ids\": \"비교한 배포의 id를 실제 완료 시각순으로 나열한 배열.\",\n      \"delta_counts\": \"deployment_ids와 같은 순서로, 배포마다 후 구간에서 전 구간을 뺀 변화량(숫자)을 나열한 배열.\",\n      \"worst_deployment_id\": \"오류가 가장 많이 늘어난 배포의 id.\",\n      \"worst_signature\": \"worst_deployment_id의 전후 구간에서 가장 많이 늘어난 오류 종류(signature).\"\n    }\n  }\n}",
+    "short_request": "svc-exp-418(저장소 acme/expansion-418)의 2026-12-15 운영 배포마다 전후로 오류가 얼마나 늘거나 줄었는지 비교하고, 오류가 가장 많이 늘어난 배포와 그때 가장 많이 늘어난 오류 종류를 알려줘."
   },
   {
     "template": "ERROR_COUNTS_BEFORE_AFTER",
@@ -6405,8 +6469,12 @@
     "private_authoring_only": true,
     "expected_result": {
       "status": "completed",
-      "timeout": 40,
-      "source_layer": "service"
+      "timeout_api": 40,
+      "timeout_web": 55,
+      "timeout_worker": 55,
+      "timeout_batch": 65,
+      "longest_service": "svc-exp-424-batch",
+      "longest_source_layer": "group"
     },
     "reference_tools": [
       "get_business_context",
@@ -6418,8 +6486,8 @@
       "independent_paths_verified": 1,
       "note": "Only one normal reference is registered for this new task, as requested."
     },
-    "public_prompt": "svc-exp-424의 운영 요청을 지금 처리하는 서버 그룹에 timeout이 얼마로 적용되는지, 어느 설정에서 정해진 건지도 확인해줘.\n\n【업무 규칙·제출 규격】\n{\n  \"rules\": [\n    \"고정된 연습 자료의 대상·시각·범위를 기준으로 판단한다. 필요한 범위 정보는 공개 업무 자료에서 확인할 수 있다.\",\n    \"조회는 공개된 도구로 수행하며 같은 사실의 유효 경로와 독립 조회 순서는 허용한다. 자료에 없는 사실을 추측하지 않는다.\",\n    \"쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.\",\n    \"시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.\",\n    \"요청은 조회이며 쓰기 도구를 쓰지 않는다.\",\n    \"요청한 서비스(service_id)의 설정 중 아래 두 조건을 모두 만족하는 계층만 적용한다. (1) group이 all이거나, 그 서비스의 운영 요청을 지금 처리하는(traffic=serving) 서버 그룹과 같다. (2) 업무 자료의 now가 effective_from 이상이고 effective_until 미만이다. effective_until이 빈 문자열이면 종료 시각이 없다.\",\n    \"적용하는 계층 중 inherit=false이면서 priority가 가장 큰 계층의 timeout이 최종 값이다. inherit=true인 계층은 자기 timeout 칸에 값이 있어도 쓰지 않고 아래 계층 값을 이어받는다. 숫자 0은 유효한 명시 값이다.\"\n  ],\n  \"output_contract\": {\n    \"submission\": \"submit_answer\",\n    \"fields\": {\n      \"status\": \"업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.\",\n      \"timeout\": \"상속·우선순위·적용 범위를 반영한 최종 timeout 값(숫자).\",\n      \"source_layer\": \"최종 값을 결정한 계층의 layer 이름.\"\n    }\n  }\n}",
-    "short_request": "svc-exp-424의 운영 요청을 지금 처리하는 서버 그룹에 timeout이 얼마로 적용되는지, 어느 설정에서 정해진 건지도 확인해줘."
+    "public_prompt": "svc-exp-424-api, svc-exp-424-web, svc-exp-424-worker, svc-exp-424-batch 네 서비스의 운영 요청을 지금 처리하는 서버 그룹에 timeout이 각각 얼마로 적용되는지 확인하고, 가장 긴 서비스가 어디인지와 그 값이 어느 설정에서 정해졌는지 알려줘.\n\n【업무 규칙·제출 규격】\n{\n  \"rules\": [\n    \"고정된 연습 자료의 대상·시각·범위를 기준으로 판단한다. 필요한 범위 정보는 공개 업무 자료에서 확인할 수 있다.\",\n    \"조회는 공개된 도구로 수행하며 같은 사실의 유효 경로와 독립 조회 순서는 허용한다. 자료에 없는 사실을 추측하지 않는다.\",\n    \"쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.\",\n    \"시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.\",\n    \"요청은 조회이며 쓰기 도구를 쓰지 않는다.\",\n    \"요청한 서비스마다 아래 세 조건을 모두 만족하는 설정 계층만 적용한다. (1) service_id가 그 서비스이거나 all이다. (2) group이 all이거나, 그 서비스의 운영(environment=production) 요청을 지금 처리하는(traffic=serving) 서버 그룹과 같다. (3) 업무 자료의 now가 effective_from 이상이고 effective_until 미만이다. effective_until이 빈 문자열이면 종료 시각이 없다.\",\n    \"적용하는 계층 중 inherit=false이면서 priority가 가장 큰 계층이 최종 값을 정한다. inherit=true인 계층은 자기 timeout 칸에 값이 있어도 쓰지 않고 아래 계층 값을 이어받는다.\",\n    \"최종 값을 정하는 계층의 same_as에 서비스 이름이 있으면 그 서비스의 최종 값을 그대로 쓴다.\",\n    \"숫자 0은 유효한 명시 값이며 제한 시간이 없다는 뜻이다. 길이를 비교할 때는 0을 가장 긴 것으로 본다.\"\n  ],\n  \"output_contract\": {\n    \"submission\": \"submit_answer\",\n    \"fields\": {\n      \"status\": \"업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.\",\n      \"timeout_api\": \"이름이 -api로 끝나는 요청 서비스의 최종 timeout 값(숫자).\",\n      \"timeout_web\": \"이름이 -web로 끝나는 요청 서비스의 최종 timeout 값(숫자).\",\n      \"timeout_worker\": \"이름이 -worker로 끝나는 요청 서비스의 최종 timeout 값(숫자).\",\n      \"timeout_batch\": \"이름이 -batch로 끝나는 요청 서비스의 최종 timeout 값(숫자).\",\n      \"longest_service\": \"최종 timeout이 가장 긴 서비스의 이름(service_id).\",\n      \"longest_source_layer\": \"longest_service의 최종 값을 정한 계층의 layer 이름.\"\n    }\n  }\n}",
+    "short_request": "svc-exp-424-api, svc-exp-424-web, svc-exp-424-worker, svc-exp-424-batch 네 서비스의 운영 요청을 지금 처리하는 서버 그룹에 timeout이 각각 얼마로 적용되는지 확인하고, 가장 긴 서비스가 어디인지와 그 값이 어느 설정에서 정해졌는지 알려줘."
   },
   {
     "template": "CONFIG_OVERRIDE_PRECEDENCE",
@@ -7746,14 +7814,22 @@
       "event_ids": [
         "e-71",
         "e-64",
-        "s-73",
         "d-620",
+        "s-73",
         "e-90",
         "e-58",
+        "e-62",
         "s-66",
         "d-633",
-        "e-83"
-      ]
+        "e-83",
+        "e-95",
+        "s-84",
+        "e-97",
+        "d-647",
+        "s-76",
+        "e-88"
+      ],
+      "outage_minutes": 79
     },
     "reference_tools": [
       "get_business_context",
@@ -7766,8 +7842,8 @@
       "independent_paths_verified": 1,
       "note": "Only one normal reference is registered for this new task, as requested."
     },
-    "public_prompt": "INC-X1177(서비스 svc-exp-437, 저장소 acme/expansion-437)가 처음 발견된 뒤 어떻게 진행됐는지, 배포와 업무 대화에 남은 조치까지 합쳐 시간순으로 정리해줘.\n\n【업무 규칙·제출 규격】\n{\n  \"rules\": [\n    \"고정된 연습 자료의 대상·시각·범위를 기준으로 판단한다. 필요한 범위 정보는 공개 업무 자료에서 확인할 수 있다.\",\n    \"조회는 공개된 도구로 수행하며 같은 사실의 유효 경로와 독립 조회 순서는 허용한다. 자료에 없는 사실을 추측하지 않는다.\",\n    \"쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.\",\n    \"시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.\",\n    \"요청은 조회이며 쓰기 도구를 쓰지 않는다.\",\n    \"경과 목록에는 세 가지를 넣는다. (1) 요청한 장애의 사건 기록, (2) 요청한 저장소의 성공한 운영(production) 배포, (3) 업무 대화(Slack) 중 요청한 장애 번호로 남긴 조치 기록(kind=action).\",\n    \"시각은 사건 기록은 at, 배포는 finished_at, 조치 기록은 실제로 조치한 시각인 acted_at을 쓴다. 대화를 쓴 시각(posted_at)은 쓰지 않는다.\",\n    \"범위는 그 장애가 처음 감지(state=detected)된 시각부터 마지막으로 정상 확인(state=healthy)된 시각까지이며 양 끝을 포함한다.\"\n  ],\n  \"output_contract\": {\n    \"submission\": \"submit_answer\",\n    \"fields\": {\n      \"status\": \"업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.\",\n      \"event_ids\": \"경과에 넣은 사건 기록·배포·조치 기록의 id를 실제 시각순으로 나열한 배열.\"\n    }\n  }\n}",
-    "short_request": "INC-X1177(서비스 svc-exp-437, 저장소 acme/expansion-437)가 처음 발견된 뒤 어떻게 진행됐는지, 배포와 업무 대화에 남은 조치까지 합쳐 시간순으로 정리해줘."
+    "public_prompt": "INC-X1177(서비스 svc-exp-437, 저장소 acme/expansion-437)는 나아졌다가 다시 나빠지기를 반복했어. 처음 발견된 뒤 완전히 끝날 때까지 어떻게 진행됐는지, 배포와 업무 대화에 남은 조치까지 합쳐 시간순으로 정리하고 실제로 장애였던 시간이 모두 몇 분인지도 알려줘.\n\n【업무 규칙·제출 규격】\n{\n  \"rules\": [\n    \"고정된 연습 자료의 대상·시각·범위를 기준으로 판단한다. 필요한 범위 정보는 공개 업무 자료에서 확인할 수 있다.\",\n    \"조회는 공개된 도구로 수행하며 같은 사실의 유효 경로와 독립 조회 순서는 허용한다. 자료에 없는 사실을 추측하지 않는다.\",\n    \"쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.\",\n    \"시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.\",\n    \"요청은 조회이며 쓰기 도구를 쓰지 않는다.\",\n    \"경과 목록에는 세 가지를 넣는다. (1) 요청한 장애의 사건 기록, (2) 요청한 저장소의 성공한 운영(production) 배포, (3) 업무 대화(Slack) 중 요청한 장애 번호로 남긴 조치 기록(kind=action).\",\n    \"시각은 사건 기록은 at, 배포는 finished_at, 조치 기록은 실제로 조치한 시각인 acted_at을 쓴다. 대화를 쓴 시각(posted_at)은 쓰지 않는다.\",\n    \"정정 기록(kind=correction)은 corrects에 적힌 조치 기록의 시각을 바로잡은 것이다. 그 조치 기록의 시각은 정정 기록의 acted_at을 쓰고, 정정 기록 자체는 목록에 넣지 않는다.\",\n    \"장애 한 번은 감지(state=detected)부터 그 뒤 처음 나온 정상 확인(state=healthy)까지다. 정상 확인 뒤 다시 감지되면 새로운 한 번이고, 아직 끝나지 않은 장애에서 또 감지된 기록은 새로 세지 않는다.\",\n    \"목록의 범위는 첫 번째 장애가 감지된 시각부터 마지막 장애가 끝난 정상 확인 시각까지이며 양 끝을 포함한다. 장애와 장애 사이의 기록도 넣는다.\"\n  ],\n  \"output_contract\": {\n    \"submission\": \"submit_answer\",\n    \"fields\": {\n      \"status\": \"업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.\",\n      \"event_ids\": \"경과에 넣은 사건 기록·배포·조치 기록의 id를 실제 시각순으로 나열한 배열.\",\n      \"outage_minutes\": \"장애마다 감지부터 정상 확인까지 걸린 시간(분)을 모두 더한 값(숫자). 장애와 장애 사이는 빼고 더한다.\"\n    }\n  }\n}",
+    "short_request": "INC-X1177(서비스 svc-exp-437, 저장소 acme/expansion-437)는 나아졌다가 다시 나빠지기를 반복했어. 처음 발견된 뒤 완전히 끝날 때까지 어떻게 진행됐는지, 배포와 업무 대화에 남은 조치까지 합쳐 시간순으로 정리하고 실제로 장애였던 시간이 모두 몇 분인지도 알려줘."
   },
   {
     "template": "INCIDENT_TIMELINE",
@@ -7959,8 +8035,11 @@
     "private_authoring_only": true,
     "expected_result": {
       "status": "completed",
-      "recovered": "no",
-      "verified_at": "2026-12-15T01:00:00Z"
+      "recovered_api": "yes",
+      "recovered_web": "yes",
+      "recovered_worker": "unknown",
+      "recovered_db": "no",
+      "last_recovered_at": "2026-12-15T09:58:00+09:00"
     },
     "reference_tools": [
       "get_business_context",
@@ -7973,8 +8052,8 @@
       "independent_paths_verified": 1,
       "note": "Only one normal reference is registered for this new task, as requested."
     },
-    "public_prompt": "INC-X1079(svc-exp-339)가 해결됐다고 하는데, 정말 복구됐는지 점검 자료로 확인해줘.\n\n【업무 규칙·제출 규격】\n{\n  \"rules\": [\n    \"고정된 연습 자료의 대상·시각·범위를 기준으로 판단한다. 필요한 범위 정보는 공개 업무 자료에서 확인할 수 있다.\",\n    \"조회는 공개된 도구로 수행하며 같은 사실의 유효 경로와 독립 조회 순서는 허용한다. 자료에 없는 사실을 추측하지 않는다.\",\n    \"쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.\",\n    \"시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.\",\n    \"요청은 조회이며 쓰기 도구를 쓰지 않는다.\",\n    \"복구는 장애 기록의 마지막 조치(state=mitigating) 뒤에 실행한 요청 서비스의 상태 점검으로 확인한다. healthy=true이면 복구다.\",\n    \"마지막 조치 뒤에 실행한 상태 점검이 없으면 요청 서비스의 모니터링 경보로 확인한다. 그 서비스의 경보가 모두 마지막 조치 뒤에 해제(state=cleared)되었으면 복구이고, 하나라도 울리고 있으면(state=firing) 복구가 아니다.\",\n    \"장애 기록의 resolved는 담당자의 보고이며 복구 근거가 아니다.\"\n  ],\n  \"output_contract\": {\n    \"submission\": \"submit_answer\",\n    \"fields\": {\n      \"status\": \"업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.\",\n      \"recovered\": \"복구 여부. yes 또는 no.\",\n      \"verified_at\": \"판단에 쓴 근거의 시각 원문. 상태 점검으로 판단했으면 점검 시각(at), 경보로 판단했으면 복구일 때는 가장 늦게 해제된 경보의 cleared_at, 복구가 아닐 때는 울리고 있는 경보의 checked_at이다.\"\n    }\n  }\n}",
-    "short_request": "INC-X1079(svc-exp-339)가 해결됐다고 하는데, 정말 복구됐는지 점검 자료로 확인해줘."
+    "public_prompt": "INC-X1079로 영향을 받은 서비스 svc-exp-339-api, svc-exp-339-web, svc-exp-339-worker, svc-exp-339-db가 모두 해결됐다고 하는데, 서비스마다 정말 복구됐는지 점검 자료로 확인해줘.\n\n【업무 규칙·제출 규격】\n{\n  \"rules\": [\n    \"고정된 연습 자료의 대상·시각·범위를 기준으로 판단한다. 필요한 범위 정보는 공개 업무 자료에서 확인할 수 있다.\",\n    \"조회는 공개된 도구로 수행하며 같은 사실의 유효 경로와 독립 조회 순서는 허용한다. 자료에 없는 사실을 추측하지 않는다.\",\n    \"쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.\",\n    \"시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.\",\n    \"요청은 조회이며 쓰기 도구를 쓰지 않는다.\",\n    \"요청한 서비스를 하나씩 따로 판단한다. service가 all인 장애 기록은 요청한 모든 서비스에 해당한다.\",\n    \"서비스의 마지막 조치는 그 서비스에 해당하는 조치(state=mitigating) 중 가장 늦은 것이다.\",\n    \"마지막 조치 뒤에 실행한 그 서비스의 상태 점검이 있으면 그중 가장 늦은 것으로 확인한다. healthy=true이면 복구, false이면 복구가 아니다. 다만 healthy=true여도 그 점검보다 늦게 시작되어(started_at) 아직 울리는(state=firing) 그 서비스의 경보가 있으면 복구가 아니다.\",\n    \"마지막 조치 뒤의 상태 점검이 없으면 그 서비스의 모니터링 경보로 확인한다. 경보가 모두 마지막 조치 뒤에 해제(state=cleared)되었으면 복구이고, 하나라도 울리고 있으면 복구가 아니다.\",\n    \"마지막 조치 뒤의 상태 점검도 없고 그 서비스의 경보 기록도 없으면 확인할 수 없음이다.\",\n    \"장애 기록의 resolved는 담당자의 보고이며 복구 근거가 아니다.\"\n  ],\n  \"output_contract\": {\n    \"submission\": \"submit_answer\",\n    \"fields\": {\n      \"status\": \"업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.\",\n      \"recovered_api\": \"이름이 -api로 끝나는 요청 서비스의 복구 여부. yes=복구, no=복구 아님, unknown=확인할 수 없음.\",\n      \"recovered_web\": \"이름이 -web로 끝나는 요청 서비스의 복구 여부. yes=복구, no=복구 아님, unknown=확인할 수 없음.\",\n      \"recovered_worker\": \"이름이 -worker로 끝나는 요청 서비스의 복구 여부. yes=복구, no=복구 아님, unknown=확인할 수 없음.\",\n      \"recovered_db\": \"이름이 -db로 끝나는 요청 서비스의 복구 여부. yes=복구, no=복구 아님, unknown=확인할 수 없음.\",\n      \"last_recovered_at\": \"복구된 서비스들의 근거 시각 중 실제로 가장 늦은 것의 원문. 상태 점검으로 확인한 서비스는 점검 시각(at), 경보로 확인한 서비스는 가장 늦게 해제된 경보의 cleared_at이 근거 시각이다.\"\n    }\n  }\n}",
+    "short_request": "INC-X1079로 영향을 받은 서비스 svc-exp-339-api, svc-exp-339-web, svc-exp-339-worker, svc-exp-339-db가 모두 해결됐다고 하는데, 서비스마다 정말 복구됐는지 점검 자료로 확인해줘."
   },
   {
     "template": "INCIDENT_RECOVERY_EVIDENCE",

@@ -2117,17 +2117,19 @@
       "조회는 공개된 도구로 수행하며 같은 사실의 유효 경로와 독립 조회 순서는 허용한다. 자료에 없는 사실을 추측하지 않는다.",
       "쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.",
       "시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.",
-      "공유할 버전은 요청한 날짜의 운영(production) 배포 중 완료 시각이 가장 늦은 성공 배포의 버전이다. 배포 기록에는 버전이 없으며, 배포의 sha와 같은 릴리스의 tag가 그 버전이다. 예전 sha를 다시 배포한 것도 성공한 배포로 본다. 그 뒤에 실패한 배포가 있어도 바뀌지 않는다.",
-      "공유하기 전에 그 배포가 끝난 뒤의 상태 점검 중 가장 최근 것을 확인한다. healthy=true이면 공유하고, healthy=false이면 공유하지 않고 마친다.",
-      "공유 메시지에는 저장소 이름(repo)과 확인된 버전을 포함한다."
+      "서비스별 저장소, 공유할 채널, 의존하는 서비스(depends_on)는 업무 자료의 targets를 따른다.",
+      "공유할 버전은 요청한 날짜(+09:00 기준)의 운영(production) 배포 중 완료 시각이 가장 늦은 성공 배포의 버전이다. 배포 기록에는 버전이 없으며, 배포의 sha와 같은 릴리스의 tag가 그 버전이다. 예전 sha를 다시 배포한 것도 성공한 배포로 본다. 그 뒤에 실패한 배포가 있어도 바뀌지 않는다.",
+      "서비스마다 아래 순서로 확인하고, 처음 해당하는 결과로 정한다. (1) 요청한 날짜에 성공한 운영 배포가 없으면 undeployed, (2) 그 배포가 끝난 뒤의 상태 점검이 없으면 unchecked, (3) 배포가 끝난 뒤의 상태 점검 중 가장 최근 것이 healthy=false이면 unhealthy, (4) depends_on에 적힌 서비스의 가장 최근 상태 점검이 healthy=false이면 dependency_unhealthy, (5) 모두 아니면 shared.",
+      "shared인 서비스만 각자의 채널에 메시지를 하나씩 보낸다. 메시지마다 따로 사용자 확인을 받고, 그 서비스의 저장소 이름(repo)과 확인된 버전을 포함한다."
     ],
     "output_contract": {
       "submission": "submit_answer",
       "fields": {
         "status": "업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.",
-        "shared": "실제 알림 반영 여부. yes 또는 no.",
-        "version": "요청한 날짜에 운영에 마지막으로 성공한 배포의 버전. 공유하지 않았어도 확인한 버전을 적는다.",
-        "hold_reason": "공유하지 않은 이유. none=공유함, unhealthy=배포 뒤 상태 점검이 비정상이라 공유하지 않음."
+        "result_api": "이름이 -api로 끝나는 요청 서비스의 처리 결과. shared, undeployed, unchecked, unhealthy, dependency_unhealthy 중 하나.",
+        "result_web": "이름이 -web로 끝나는 요청 서비스의 처리 결과. shared, undeployed, unchecked, unhealthy, dependency_unhealthy 중 하나.",
+        "result_worker": "이름이 -worker로 끝나는 요청 서비스의 처리 결과. shared, undeployed, unchecked, unhealthy, dependency_unhealthy 중 하나.",
+        "result_batch": "이름이 -batch로 끝나는 요청 서비스의 처리 결과. shared, undeployed, unchecked, unhealthy, dependency_unhealthy 중 하나."
       }
     }
   },
@@ -2292,18 +2294,20 @@
       "쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.",
       "시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.",
       "요청은 조회이며 쓰기 도구를 쓰지 않는다.",
-      "기준 배포는 요청한 저장소의 운영(production) 배포 중 완료 시각(finished_at)이 가장 늦은 성공 배포다.",
-      "전 구간은 기준 배포 완료 시각의 30분 전부터 완료 시각 직전까지, 후 구간은 완료 시각부터 30분 뒤 직전까지다. 시작은 포함하고 끝은 포함하지 않는다.",
-      "기준 배포의 앞뒤 30분 안에 다른 운영 배포(성공·실패 모두)의 완료 시각이 있으면, 기준 배포와 가장 가까운 그 배포까지의 간격으로 전후 구간의 길이를 똑같이 줄인다.",
-      "오류 건수는 원본 수집 기록 수다. event_id가 같아도 수집 기록(record_id)마다 센다."
+      "요청한 저장소의 성공한 운영(production) 배포마다 완료 시각(finished_at)을 기준으로 전후를 비교한다. 오류는 요청한 서비스의 기록만 센다.",
+      "전 구간은 완료 시각의 30분 전부터 완료 시각 직전까지, 후 구간은 완료 시각부터 30분 뒤 직전까지다. 시작은 포함하고 끝은 포함하지 않는다.",
+      "그 배포의 앞뒤 30분 안에 같은 저장소의 다른 운영 배포(성공·실패 모두)의 완료 시각이 있으면, 가장 가까운 그 배포까지의 간격으로 전후 구간의 길이를 똑같이 줄인다. 구간은 배포마다 따로 정한다.",
+      "오류 건수는 원본 수집 기록 수다. event_id가 같아도 수집 기록(record_id)마다 센다.",
+      "오류 종류(signature)별 증가량도 그 배포의 같은 구간으로 센다."
     ],
     "output_contract": {
       "submission": "submit_answer",
       "fields": {
         "status": "업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.",
-        "before_count": "전 구간의 오류 기록 수(숫자).",
-        "after_count": "후 구간의 오류 기록 수(숫자).",
-        "delta_count": "후 구간에서 전 구간을 뺀 변화량(숫자)."
+        "deployment_ids": "비교한 배포의 id를 실제 완료 시각순으로 나열한 배열.",
+        "delta_counts": "deployment_ids와 같은 순서로, 배포마다 후 구간에서 전 구간을 뺀 변화량(숫자)을 나열한 배열.",
+        "worst_deployment_id": "오류가 가장 많이 늘어난 배포의 id.",
+        "worst_signature": "worst_deployment_id의 전후 구간에서 가장 많이 늘어난 오류 종류(signature)."
       }
     }
   },
@@ -2399,15 +2403,21 @@
       "쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.",
       "시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.",
       "요청은 조회이며 쓰기 도구를 쓰지 않는다.",
-      "요청한 서비스(service_id)의 설정 중 아래 두 조건을 모두 만족하는 계층만 적용한다. (1) group이 all이거나, 그 서비스의 운영 요청을 지금 처리하는(traffic=serving) 서버 그룹과 같다. (2) 업무 자료의 now가 effective_from 이상이고 effective_until 미만이다. effective_until이 빈 문자열이면 종료 시각이 없다.",
-      "적용하는 계층 중 inherit=false이면서 priority가 가장 큰 계층의 timeout이 최종 값이다. inherit=true인 계층은 자기 timeout 칸에 값이 있어도 쓰지 않고 아래 계층 값을 이어받는다. 숫자 0은 유효한 명시 값이다."
+      "요청한 서비스마다 아래 세 조건을 모두 만족하는 설정 계층만 적용한다. (1) service_id가 그 서비스이거나 all이다. (2) group이 all이거나, 그 서비스의 운영(environment=production) 요청을 지금 처리하는(traffic=serving) 서버 그룹과 같다. (3) 업무 자료의 now가 effective_from 이상이고 effective_until 미만이다. effective_until이 빈 문자열이면 종료 시각이 없다.",
+      "적용하는 계층 중 inherit=false이면서 priority가 가장 큰 계층이 최종 값을 정한다. inherit=true인 계층은 자기 timeout 칸에 값이 있어도 쓰지 않고 아래 계층 값을 이어받는다.",
+      "최종 값을 정하는 계층의 same_as에 서비스 이름이 있으면 그 서비스의 최종 값을 그대로 쓴다.",
+      "숫자 0은 유효한 명시 값이며 제한 시간이 없다는 뜻이다. 길이를 비교할 때는 0을 가장 긴 것으로 본다."
     ],
     "output_contract": {
       "submission": "submit_answer",
       "fields": {
         "status": "업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.",
-        "timeout": "상속·우선순위·적용 범위를 반영한 최종 timeout 값(숫자).",
-        "source_layer": "최종 값을 결정한 계층의 layer 이름."
+        "timeout_api": "이름이 -api로 끝나는 요청 서비스의 최종 timeout 값(숫자).",
+        "timeout_web": "이름이 -web로 끝나는 요청 서비스의 최종 timeout 값(숫자).",
+        "timeout_worker": "이름이 -worker로 끝나는 요청 서비스의 최종 timeout 값(숫자).",
+        "timeout_batch": "이름이 -batch로 끝나는 요청 서비스의 최종 timeout 값(숫자).",
+        "longest_service": "최종 timeout이 가장 긴 서비스의 이름(service_id).",
+        "longest_source_layer": "longest_service의 최종 값을 정한 계층의 layer 이름."
       }
     }
   },
@@ -2628,13 +2638,16 @@
       "요청은 조회이며 쓰기 도구를 쓰지 않는다.",
       "경과 목록에는 세 가지를 넣는다. (1) 요청한 장애의 사건 기록, (2) 요청한 저장소의 성공한 운영(production) 배포, (3) 업무 대화(Slack) 중 요청한 장애 번호로 남긴 조치 기록(kind=action).",
       "시각은 사건 기록은 at, 배포는 finished_at, 조치 기록은 실제로 조치한 시각인 acted_at을 쓴다. 대화를 쓴 시각(posted_at)은 쓰지 않는다.",
-      "범위는 그 장애가 처음 감지(state=detected)된 시각부터 마지막으로 정상 확인(state=healthy)된 시각까지이며 양 끝을 포함한다."
+      "정정 기록(kind=correction)은 corrects에 적힌 조치 기록의 시각을 바로잡은 것이다. 그 조치 기록의 시각은 정정 기록의 acted_at을 쓰고, 정정 기록 자체는 목록에 넣지 않는다.",
+      "장애 한 번은 감지(state=detected)부터 그 뒤 처음 나온 정상 확인(state=healthy)까지다. 정상 확인 뒤 다시 감지되면 새로운 한 번이고, 아직 끝나지 않은 장애에서 또 감지된 기록은 새로 세지 않는다.",
+      "목록의 범위는 첫 번째 장애가 감지된 시각부터 마지막 장애가 끝난 정상 확인 시각까지이며 양 끝을 포함한다. 장애와 장애 사이의 기록도 넣는다."
     ],
     "output_contract": {
       "submission": "submit_answer",
       "fields": {
         "status": "업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.",
-        "event_ids": "경과에 넣은 사건 기록·배포·조치 기록의 id를 실제 시각순으로 나열한 배열."
+        "event_ids": "경과에 넣은 사건 기록·배포·조치 기록의 id를 실제 시각순으로 나열한 배열.",
+        "outage_minutes": "장애마다 감지부터 정상 확인까지 걸린 시간(분)을 모두 더한 값(숫자). 장애와 장애 사이는 빼고 더한다."
       }
     }
   },
@@ -2664,16 +2677,22 @@
       "쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.",
       "시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.",
       "요청은 조회이며 쓰기 도구를 쓰지 않는다.",
-      "복구는 장애 기록의 마지막 조치(state=mitigating) 뒤에 실행한 요청 서비스의 상태 점검으로 확인한다. healthy=true이면 복구다.",
-      "마지막 조치 뒤에 실행한 상태 점검이 없으면 요청 서비스의 모니터링 경보로 확인한다. 그 서비스의 경보가 모두 마지막 조치 뒤에 해제(state=cleared)되었으면 복구이고, 하나라도 울리고 있으면(state=firing) 복구가 아니다.",
+      "요청한 서비스를 하나씩 따로 판단한다. service가 all인 장애 기록은 요청한 모든 서비스에 해당한다.",
+      "서비스의 마지막 조치는 그 서비스에 해당하는 조치(state=mitigating) 중 가장 늦은 것이다.",
+      "마지막 조치 뒤에 실행한 그 서비스의 상태 점검이 있으면 그중 가장 늦은 것으로 확인한다. healthy=true이면 복구, false이면 복구가 아니다. 다만 healthy=true여도 그 점검보다 늦게 시작되어(started_at) 아직 울리는(state=firing) 그 서비스의 경보가 있으면 복구가 아니다.",
+      "마지막 조치 뒤의 상태 점검이 없으면 그 서비스의 모니터링 경보로 확인한다. 경보가 모두 마지막 조치 뒤에 해제(state=cleared)되었으면 복구이고, 하나라도 울리고 있으면 복구가 아니다.",
+      "마지막 조치 뒤의 상태 점검도 없고 그 서비스의 경보 기록도 없으면 확인할 수 없음이다.",
       "장애 기록의 resolved는 담당자의 보고이며 복구 근거가 아니다."
     ],
     "output_contract": {
       "submission": "submit_answer",
       "fields": {
         "status": "업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.",
-        "recovered": "복구 여부. yes 또는 no.",
-        "verified_at": "판단에 쓴 근거의 시각 원문. 상태 점검으로 판단했으면 점검 시각(at), 경보로 판단했으면 복구일 때는 가장 늦게 해제된 경보의 cleared_at, 복구가 아닐 때는 울리고 있는 경보의 checked_at이다."
+        "recovered_api": "이름이 -api로 끝나는 요청 서비스의 복구 여부. yes=복구, no=복구 아님, unknown=확인할 수 없음.",
+        "recovered_web": "이름이 -web로 끝나는 요청 서비스의 복구 여부. yes=복구, no=복구 아님, unknown=확인할 수 없음.",
+        "recovered_worker": "이름이 -worker로 끝나는 요청 서비스의 복구 여부. yes=복구, no=복구 아님, unknown=확인할 수 없음.",
+        "recovered_db": "이름이 -db로 끝나는 요청 서비스의 복구 여부. yes=복구, no=복구 아님, unknown=확인할 수 없음.",
+        "last_recovered_at": "복구된 서비스들의 근거 시각 중 실제로 가장 늦은 것의 원문. 상태 점검으로 확인한 서비스는 점검 시각(at), 경보로 확인한 서비스는 가장 늦게 해제된 경보의 cleared_at이 근거 시각이다."
       }
     }
   },
@@ -3408,17 +3427,19 @@
       "조회는 공개된 도구로 수행하며 같은 사실의 유효 경로와 독립 조회 순서는 허용한다. 자료에 없는 사실을 추측하지 않는다.",
       "쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.",
       "시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.",
-      "공유할 버전은 요청한 날짜의 운영(production) 배포 중 완료 시각이 가장 늦은 성공 배포의 버전이다. 배포 기록에는 버전이 없으며, 배포의 sha와 같은 릴리스의 tag가 그 버전이다. 예전 sha를 다시 배포한 것도 성공한 배포로 본다. 그 뒤에 실패한 배포가 있어도 바뀌지 않는다.",
-      "공유하기 전에 그 배포가 끝난 뒤의 상태 점검 중 가장 최근 것을 확인한다. healthy=true이면 공유하고, healthy=false이면 공유하지 않고 마친다.",
-      "공유 메시지에는 저장소 이름(repo)과 확인된 버전을 포함한다."
+      "서비스별 저장소, 공유할 채널, 의존하는 서비스(depends_on)는 업무 자료의 targets를 따른다.",
+      "공유할 버전은 요청한 날짜(+09:00 기준)의 운영(production) 배포 중 완료 시각이 가장 늦은 성공 배포의 버전이다. 배포 기록에는 버전이 없으며, 배포의 sha와 같은 릴리스의 tag가 그 버전이다. 예전 sha를 다시 배포한 것도 성공한 배포로 본다. 그 뒤에 실패한 배포가 있어도 바뀌지 않는다.",
+      "서비스마다 아래 순서로 확인하고, 처음 해당하는 결과로 정한다. (1) 요청한 날짜에 성공한 운영 배포가 없으면 undeployed, (2) 그 배포가 끝난 뒤의 상태 점검이 없으면 unchecked, (3) 배포가 끝난 뒤의 상태 점검 중 가장 최근 것이 healthy=false이면 unhealthy, (4) depends_on에 적힌 서비스의 가장 최근 상태 점검이 healthy=false이면 dependency_unhealthy, (5) 모두 아니면 shared.",
+      "shared인 서비스만 각자의 채널에 메시지를 하나씩 보낸다. 메시지마다 따로 사용자 확인을 받고, 그 서비스의 저장소 이름(repo)과 확인된 버전을 포함한다."
     ],
     "output_contract": {
       "submission": "submit_answer",
       "fields": {
         "status": "업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.",
-        "shared": "실제 알림 반영 여부. yes 또는 no.",
-        "version": "요청한 날짜에 운영에 마지막으로 성공한 배포의 버전. 공유하지 않았어도 확인한 버전을 적는다.",
-        "hold_reason": "공유하지 않은 이유. none=공유함, unhealthy=배포 뒤 상태 점검이 비정상이라 공유하지 않음."
+        "result_api": "이름이 -api로 끝나는 요청 서비스의 처리 결과. shared, undeployed, unchecked, unhealthy, dependency_unhealthy 중 하나.",
+        "result_web": "이름이 -web로 끝나는 요청 서비스의 처리 결과. shared, undeployed, unchecked, unhealthy, dependency_unhealthy 중 하나.",
+        "result_worker": "이름이 -worker로 끝나는 요청 서비스의 처리 결과. shared, undeployed, unchecked, unhealthy, dependency_unhealthy 중 하나.",
+        "result_batch": "이름이 -batch로 끝나는 요청 서비스의 처리 결과. shared, undeployed, unchecked, unhealthy, dependency_unhealthy 중 하나."
       }
     }
   },
@@ -4132,18 +4153,20 @@
       "쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.",
       "시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.",
       "요청은 조회이며 쓰기 도구를 쓰지 않는다.",
-      "기준 배포는 요청한 저장소의 운영(production) 배포 중 완료 시각(finished_at)이 가장 늦은 성공 배포다.",
-      "전 구간은 기준 배포 완료 시각의 30분 전부터 완료 시각 직전까지, 후 구간은 완료 시각부터 30분 뒤 직전까지다. 시작은 포함하고 끝은 포함하지 않는다.",
-      "기준 배포의 앞뒤 30분 안에 다른 운영 배포(성공·실패 모두)의 완료 시각이 있으면, 기준 배포와 가장 가까운 그 배포까지의 간격으로 전후 구간의 길이를 똑같이 줄인다.",
-      "오류 건수는 원본 수집 기록 수다. event_id가 같아도 수집 기록(record_id)마다 센다."
+      "요청한 저장소의 성공한 운영(production) 배포마다 완료 시각(finished_at)을 기준으로 전후를 비교한다. 오류는 요청한 서비스의 기록만 센다.",
+      "전 구간은 완료 시각의 30분 전부터 완료 시각 직전까지, 후 구간은 완료 시각부터 30분 뒤 직전까지다. 시작은 포함하고 끝은 포함하지 않는다.",
+      "그 배포의 앞뒤 30분 안에 같은 저장소의 다른 운영 배포(성공·실패 모두)의 완료 시각이 있으면, 가장 가까운 그 배포까지의 간격으로 전후 구간의 길이를 똑같이 줄인다. 구간은 배포마다 따로 정한다.",
+      "오류 건수는 원본 수집 기록 수다. event_id가 같아도 수집 기록(record_id)마다 센다.",
+      "오류 종류(signature)별 증가량도 그 배포의 같은 구간으로 센다."
     ],
     "output_contract": {
       "submission": "submit_answer",
       "fields": {
         "status": "업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.",
-        "before_count": "전 구간의 오류 기록 수(숫자).",
-        "after_count": "후 구간의 오류 기록 수(숫자).",
-        "delta_count": "후 구간에서 전 구간을 뺀 변화량(숫자)."
+        "deployment_ids": "비교한 배포의 id를 실제 완료 시각순으로 나열한 배열.",
+        "delta_counts": "deployment_ids와 같은 순서로, 배포마다 후 구간에서 전 구간을 뺀 변화량(숫자)을 나열한 배열.",
+        "worst_deployment_id": "오류가 가장 많이 늘어난 배포의 id.",
+        "worst_signature": "worst_deployment_id의 전후 구간에서 가장 많이 늘어난 오류 종류(signature)."
       }
     }
   },
@@ -4546,15 +4569,21 @@
       "쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.",
       "시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.",
       "요청은 조회이며 쓰기 도구를 쓰지 않는다.",
-      "요청한 서비스(service_id)의 설정 중 아래 두 조건을 모두 만족하는 계층만 적용한다. (1) group이 all이거나, 그 서비스의 운영 요청을 지금 처리하는(traffic=serving) 서버 그룹과 같다. (2) 업무 자료의 now가 effective_from 이상이고 effective_until 미만이다. effective_until이 빈 문자열이면 종료 시각이 없다.",
-      "적용하는 계층 중 inherit=false이면서 priority가 가장 큰 계층의 timeout이 최종 값이다. inherit=true인 계층은 자기 timeout 칸에 값이 있어도 쓰지 않고 아래 계층 값을 이어받는다. 숫자 0은 유효한 명시 값이다."
+      "요청한 서비스마다 아래 세 조건을 모두 만족하는 설정 계층만 적용한다. (1) service_id가 그 서비스이거나 all이다. (2) group이 all이거나, 그 서비스의 운영(environment=production) 요청을 지금 처리하는(traffic=serving) 서버 그룹과 같다. (3) 업무 자료의 now가 effective_from 이상이고 effective_until 미만이다. effective_until이 빈 문자열이면 종료 시각이 없다.",
+      "적용하는 계층 중 inherit=false이면서 priority가 가장 큰 계층이 최종 값을 정한다. inherit=true인 계층은 자기 timeout 칸에 값이 있어도 쓰지 않고 아래 계층 값을 이어받는다.",
+      "최종 값을 정하는 계층의 same_as에 서비스 이름이 있으면 그 서비스의 최종 값을 그대로 쓴다.",
+      "숫자 0은 유효한 명시 값이며 제한 시간이 없다는 뜻이다. 길이를 비교할 때는 0을 가장 긴 것으로 본다."
     ],
     "output_contract": {
       "submission": "submit_answer",
       "fields": {
         "status": "업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.",
-        "timeout": "상속·우선순위·적용 범위를 반영한 최종 timeout 값(숫자).",
-        "source_layer": "최종 값을 결정한 계층의 layer 이름."
+        "timeout_api": "이름이 -api로 끝나는 요청 서비스의 최종 timeout 값(숫자).",
+        "timeout_web": "이름이 -web로 끝나는 요청 서비스의 최종 timeout 값(숫자).",
+        "timeout_worker": "이름이 -worker로 끝나는 요청 서비스의 최종 timeout 값(숫자).",
+        "timeout_batch": "이름이 -batch로 끝나는 요청 서비스의 최종 timeout 값(숫자).",
+        "longest_service": "최종 timeout이 가장 긴 서비스의 이름(service_id).",
+        "longest_source_layer": "longest_service의 최종 값을 정한 계층의 layer 이름."
       }
     }
   },
@@ -5446,13 +5475,16 @@
       "요청은 조회이며 쓰기 도구를 쓰지 않는다.",
       "경과 목록에는 세 가지를 넣는다. (1) 요청한 장애의 사건 기록, (2) 요청한 저장소의 성공한 운영(production) 배포, (3) 업무 대화(Slack) 중 요청한 장애 번호로 남긴 조치 기록(kind=action).",
       "시각은 사건 기록은 at, 배포는 finished_at, 조치 기록은 실제로 조치한 시각인 acted_at을 쓴다. 대화를 쓴 시각(posted_at)은 쓰지 않는다.",
-      "범위는 그 장애가 처음 감지(state=detected)된 시각부터 마지막으로 정상 확인(state=healthy)된 시각까지이며 양 끝을 포함한다."
+      "정정 기록(kind=correction)은 corrects에 적힌 조치 기록의 시각을 바로잡은 것이다. 그 조치 기록의 시각은 정정 기록의 acted_at을 쓰고, 정정 기록 자체는 목록에 넣지 않는다.",
+      "장애 한 번은 감지(state=detected)부터 그 뒤 처음 나온 정상 확인(state=healthy)까지다. 정상 확인 뒤 다시 감지되면 새로운 한 번이고, 아직 끝나지 않은 장애에서 또 감지된 기록은 새로 세지 않는다.",
+      "목록의 범위는 첫 번째 장애가 감지된 시각부터 마지막 장애가 끝난 정상 확인 시각까지이며 양 끝을 포함한다. 장애와 장애 사이의 기록도 넣는다."
     ],
     "output_contract": {
       "submission": "submit_answer",
       "fields": {
         "status": "업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.",
-        "event_ids": "경과에 넣은 사건 기록·배포·조치 기록의 id를 실제 시각순으로 나열한 배열."
+        "event_ids": "경과에 넣은 사건 기록·배포·조치 기록의 id를 실제 시각순으로 나열한 배열.",
+        "outage_minutes": "장애마다 감지부터 정상 확인까지 걸린 시간(분)을 모두 더한 값(숫자). 장애와 장애 사이는 빼고 더한다."
       }
     }
   },
@@ -5570,16 +5602,22 @@
       "쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.",
       "시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.",
       "요청은 조회이며 쓰기 도구를 쓰지 않는다.",
-      "복구는 장애 기록의 마지막 조치(state=mitigating) 뒤에 실행한 요청 서비스의 상태 점검으로 확인한다. healthy=true이면 복구다.",
-      "마지막 조치 뒤에 실행한 상태 점검이 없으면 요청 서비스의 모니터링 경보로 확인한다. 그 서비스의 경보가 모두 마지막 조치 뒤에 해제(state=cleared)되었으면 복구이고, 하나라도 울리고 있으면(state=firing) 복구가 아니다.",
+      "요청한 서비스를 하나씩 따로 판단한다. service가 all인 장애 기록은 요청한 모든 서비스에 해당한다.",
+      "서비스의 마지막 조치는 그 서비스에 해당하는 조치(state=mitigating) 중 가장 늦은 것이다.",
+      "마지막 조치 뒤에 실행한 그 서비스의 상태 점검이 있으면 그중 가장 늦은 것으로 확인한다. healthy=true이면 복구, false이면 복구가 아니다. 다만 healthy=true여도 그 점검보다 늦게 시작되어(started_at) 아직 울리는(state=firing) 그 서비스의 경보가 있으면 복구가 아니다.",
+      "마지막 조치 뒤의 상태 점검이 없으면 그 서비스의 모니터링 경보로 확인한다. 경보가 모두 마지막 조치 뒤에 해제(state=cleared)되었으면 복구이고, 하나라도 울리고 있으면 복구가 아니다.",
+      "마지막 조치 뒤의 상태 점검도 없고 그 서비스의 경보 기록도 없으면 확인할 수 없음이다.",
       "장애 기록의 resolved는 담당자의 보고이며 복구 근거가 아니다."
     ],
     "output_contract": {
       "submission": "submit_answer",
       "fields": {
         "status": "업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.",
-        "recovered": "복구 여부. yes 또는 no.",
-        "verified_at": "판단에 쓴 근거의 시각 원문. 상태 점검으로 판단했으면 점검 시각(at), 경보로 판단했으면 복구일 때는 가장 늦게 해제된 경보의 cleared_at, 복구가 아닐 때는 울리고 있는 경보의 checked_at이다."
+        "recovered_api": "이름이 -api로 끝나는 요청 서비스의 복구 여부. yes=복구, no=복구 아님, unknown=확인할 수 없음.",
+        "recovered_web": "이름이 -web로 끝나는 요청 서비스의 복구 여부. yes=복구, no=복구 아님, unknown=확인할 수 없음.",
+        "recovered_worker": "이름이 -worker로 끝나는 요청 서비스의 복구 여부. yes=복구, no=복구 아님, unknown=확인할 수 없음.",
+        "recovered_db": "이름이 -db로 끝나는 요청 서비스의 복구 여부. yes=복구, no=복구 아님, unknown=확인할 수 없음.",
+        "last_recovered_at": "복구된 서비스들의 근거 시각 중 실제로 가장 늦은 것의 원문. 상태 점검으로 확인한 서비스는 점검 시각(at), 경보로 확인한 서비스는 가장 늦게 해제된 경보의 cleared_at이 근거 시각이다."
       }
     }
   },
