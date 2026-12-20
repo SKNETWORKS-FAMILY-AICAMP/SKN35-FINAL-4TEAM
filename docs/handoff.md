@@ -1,5 +1,83 @@
 # 작업 인계 기록
 
+## 2026-12-20 · Claude(2번) · taemin (구조가 다른 멀티 에이전트도 같은 방식으로 평가, 0원)
+
+- **사용자 지시**: 안쪽 구조와 상관없이 평가되게. 우리 엔진에 구조를 더하지 않고 외부 에이전트(`whole_agent` `run_by=cli`) 쪽을 넓힘. 계약·DB 변경 없음(계약은 이미 모델 10개까지 받음).
+- **모델 여러 개**: 중계(`eng_model_relay.py` `Route`)가 요청의 모델 이름으로 업체 주소·키·가격을 고름. 워커는 모델마다 가격표를 찾고(하나라도 없으면 실행 안 함) 비용 장부에 그 모델의 가격표 번호를 남김. 같은 이름의 모델 둘은 거절. `agents.json` 의 `upstream` 은 업체마다 적을 수 있음.
+- **동시 실행**: 시작할 때 아직 안 끝난 호출 번호를 `relay.overlaps` 로 남김. 종료 사유도 마지막 호출과 겹친 호출까지 봄(전에는 한쪽 업체가 503 이어도 다른 쪽이 성공하면 에이전트 잘못으로 저장될 수 있었음).
+- 확인: 새 시험 `test_eng_multi_structures.py`(순차·분배·동시·토론·서로 넘기기를 워커·임시 DB 로). 실제 Docker Agent 를 격리 컨테이너에서 모델 3개로 분배·`handoff`·`background_agents` 실행, 모두 채점됨. **가짜 모델이라 연결 확인이지 성적이 아님.** 바꾼 코드를 쓰는 시험 파일 79개 통과(`test_server_to_grading` 은 뺌), 실제 컨테이너 시험 통과, ruff 0. 전체 시험은 안 돌림. 기록 `D:\final_test\multi_structures_1220\README.md`.
+- **한계**: 호출 한도(`max_steps`)는 모든 역할이 같이 써서 역할이 많으면 먼저 걸림. 외부 에이전트는 모델 호출만 세고 우리 엔진은 도구 호출까지 세어 **같은 숫자라도 기준이 다름**(비교 전에 정할 것). 제출할 때 아직 돌던 호출이 있으면 비용이 빈칸이 됨. 로컬 명령 `eng_agent_connect.py` 는 아직 모델 하나만.
+- **성공·실패는 전과 같이 시행 하나로 정하고 역할별 가중치는 안 넣음**(추천, 사용자에게 설명함).
+- ② 에게 물을 것: `background_agents` 의 보기·기다리기·멈추기 도구(`view_`·`wait_`·`list_`·`stop_`)도 넘기기 도구로 인정할지. 컨테이너에 못 넣는 외부 서비스형은 팀 결정 전이라 안 만듦.
+
+## 2026-12-20 · Claude(2번) · taemin (② 채점 변경 `08fc6057` 확인, 0원, 저장소에는 아직 안 합침)
+
+- `origin/minha` 의 `08fc6057`(`pack_classify.py`)은 ①② 합의대로임. 충돌 없이 합쳐짐(사본 `D:\final_test\minha_grading_1220\repo`). 1222·1223-draft 모두 dev 130/20, held 152/48, 관문 없는 문항 0.
+- 저장된 판정에 새 방법을 적용: 1222 dev 12건 12→12, 어려운 문항 1차 sol 29건 20→29, gemini 25건 20→25. **예전 결과와 섞지 말 것.**
+- 합친 사본에서 예전 방법을 기대하는 시험 9개 실패(지금 taemin 은 통과): ② `test_pack_classify` 2·`test_rescore_role2_trace` 2·`test_rule_failure_counting` 1·`test_pack_claims` 1, ① `test_eng_agent_judge` 3. `test_server_to_grading` 은 안 돌림.
+- **① 할 일**: `advance.GRADER_VERSION`(0.5.0) 올리기(안 올리면 DB 에서 예전·새 결과를 구분 못 함), `eng_agent_judge.identity()` 에 채점 방법 표시, `eng_agent_summary` 에 규칙·판정 문항 성공률 나란히, 시험 3개. → **아래 항목의 `my_changes.patch` 에 이미 만들어져 있음.** 새로 만들지 말고 ② 를 합친 뒤 적용할 것. ② 가 고칠 시험은 아래의 3건이 아니라 위의 6건.
+
+## 2026-12-20 · Claude(2번) · taemin (새 채점 방법을 판정·요약 스크립트에 반영, 0원, 아직 합치지 않음)
+
+- ② `551f53a`(origin/minha)의 `pack_classify.py` 에 맞춤. 작업은 복제본 `D:\final_test\rules_first_1220\repo`, 넣을 것은 `my_changes.patch`(파일 6개: `eng_agent_judge.py`·`eng_agent_summary.py`·`engine/advance.py`·시험 3개). **origin/minha 를 합친 뒤에만 적용할 것**(채점기 버전이 먼저 오르면 예전 방법이 새 방법으로 표시됨).
+- 판정은 규칙을 통과한 `requires_truth_judge` 풀이만. 요약은 전체·규칙 묶음·판정 묶음을 나란히, 예전 판정 파일은 표시하고 섞으면 거절. DB 는 `GRADER_VERSION` 0.6.0 으로 구분. 0.5.0 으로 만들어져 아직 안 끝난 채점이 있으면 예전 방법으로 표시되니 합치기 전에 끝낼 것.
+- 관련 시험: ② 의 옛 기대값 3건 실패(② 변경만으로도 실패, 답장에 적음), Docker 1건은 연습 서버가 안 떠서 실패(다시 안 돌림). 전체 시험은 합친 뒤.
+- 답장 초안(아직 안 보냄): `D:\final_test\to_role2\rules_first_done_1220.md`. 순서: ② 시험 수정 → 합치기 → 패치 적용 → 전체 시험.
+
+## 2026-12-20 · Claude(2번) · taemin (예전 기록으로 도구 구성 차이 모음, 0원, 코드 변경 없음)
+
+- 공용 DB 읽기 전용, held 150문항 x 2회: 똑같은 구성끼리 +0.3%p, 도구 검색 S-A 는 gpt-5.4-mini -15.3%p·haiku -12.3%p(구간이 0 을 안 넘음), gemini·deepseek 는 구별 안 됨. 예전 팩·채점이라 성공률 자체는 쓰지 말 것. `D:\final_test\tool_diff_1220\README.md`.
+- **사용자 결정(12/20): 본실험 후보 = 도구 전부 A · 검색 S · 고친 검색 F**(`always_loaded` = `get_business_context` 하나). 새 사전 등록 초안 `docs/experiments/prereg_main_draft_1220.md`(초안. 커밋됐어도 사전 등록은 아님). 빈칸: 팩, 채점기 버전, `max_steps`, 반복 수, 예산, 난이도. 12/11 등록 문서는 안 고침.
+- **단계 수**(`D:\final_test\tool_diff_1220\steps.py`, 저장 기록, 0원): sol dev 에서 한도 30 에 걸린 풀이 A 0/140·S 7/80·F 0/40, 최대 A 21·F 28. 어려운 문항 2차 sol A 는 최대 23, gemini 3/30 걸림. **사용자 결정(12/20): 세 후보 모두 60.** 코드는 아직 30 이고(`scripts/run_pilot_1205.py` `RUNTIME`), 본실험 팩이 오면 `PACK`·`PACK_HASH` 와 함께 바꿀 것. 새 팩 dev 확인도 60 으로 돌릴 것.
+- ③ 에게 반복 수·최소 판별 차이 계산 부탁(아직 안 보냄): `D:\final_test\to_role3\main_sample_size_1220.md`. `sample_size` 로 넣어 본 값: 엇갈림 10%면 3회여도 비열등 최소 간격 5.5%p 라 F-A 는 보류가 나올 수 있음.
+
+## 2026-12-20 · Claude(2번) · taemin (엔진 마무리: 전체 시험 통과, H 쓰기 문항 2개 403원, 저장소 코드 변경 없음)
+
+- **전체 시험**: 커밋 `c663cb46` 사본에서 3조각(23~41분 걸림, 동시 실행). 4,915 통과, 실패 0, 오류 32. 오류는 모두 `test_eng_process_audit` 가 `git show` 를 부르는데 사본이 git 저장소가 아니어서였고, 저장소에서 다시 돌려 67/67 통과. 도중에 Docker 연결이 안 돼 건너뛴 컨테이너 시험 3개도 다시 돌려 통과. ruff 0. `test_server_to_grading`·`test_eng_docker`·`test_eng_practice_docker`·화면 시험은 안 돌림.
+- 다른 창의 커밋 안 된 수정(나란히 보기 API, 오케스트레이터 `select_plan`·`choose`)은 시험 중에도 바뀌어 **이 시험에 안 들어감**. 끝나면 그 파일들의 관련 시험을 돌린 뒤 커밋할 것.
+- **H 쓰기 복합 문항**(`D:\final_test\h_write2_1220\`, 1222 dev, `gpt-6.2-sol`, 계획형 1번씩, 판정기 전): `MAINTENANCE_ALERT_SCOPE-001` 규칙 통과 164원(기본형 114원). `VULNERABILITY_RUNTIME_TRIAGE-001` 은 두 쓰기를 마친 뒤 답을 내기 전에 `agent_max_steps`(30단계를 역할들이 같이 씀, 재계획 뒤 조회로 소진), 239원(기본형 규칙 통과 136원). 1번씩이라 우열 근거 아님.
+
+## 2026-12-20 · Claude(2번) · taemin (더 어렵게 고친 dev 10문항 실행, 5,250원, 저장소 코드 변경 없음)
+
+- 규칙 채점만: sol 21/30, gemini 26/30. sol 실패 9건 중 6건은 `INCIDENT_RECOVERY_EVIDENCE` 의 `status` 설명이 모호해서(`needs_review`/`completed`), 실제 실수는 `ERROR_COUNTS_BEFORE_AFTER` 3건. **21 로 "진행"을 정하지 말 것**, `status` 6건이 모두 바뀌면 규칙 기준 27 이지만 그중 6건은 `CONFIRMED_RELEASE_SHARE` 글 판정 전이라 확정은 21. "쉬움"은 가능성이 높을 뿐 미확정. 모호하다는 것도 ① 의 해석(Gemini 는 6번 중 5번 `completed`).
+- **미정(사용자)**: `max_steps` 30 은 모델 호출과 도구 호출을 합쳐 셈. gemini `CONFIRMED_RELEASE_SHARE-X001` 3건이 첫 채널에만 보내고 걸림(한도가 더 컸으면 성공했을지는 모름), sol 도 23까지 씀. 대상이 여럿인 문항이나 도구를 더 부르는 후보(도구 검색 등)가 본실험에서 손해를 볼 수 있음. 늘릴지 정할 것.
+- 보낼 글(아직 안 보냄): `D:\final_test\to_role2\hard10_round2_result_1220.md` + `hard10_round2_records_1220.zip`. 실행 폴더 `D:\final_test\hard10_1223_r2`.
+
+## 2026-12-20 · Claude(2번) · taemin (본실험 채점 방법 ①② 합의, 코드 변경 전, 0원)
+
+- **합의(②, 12/20)**: 규칙으로 다 확인되는 문항은 규칙만으로 정하고, `requires_truth_judge` 인 문항만 rc-1.15 가 판정. `v0.5-350-1223-draft` 2차 팩에서 held 152 / 48, dev 130 / 20(직접 세어 같음, 팩 확정 때 다시 셈). 문항은 코드로만 나누고 결과를 본 뒤 옮기지 않음. 152·48 성공률을 나란히 적고, 판정기만 떨어뜨린 풀이는 사람이 확인하되 점수는 안 고침. 이름 연결 조건은 안 넣음(한계로 적음). 예전 방법의 결과와 섞지 않음.
+- ② 에게 더 부탁할 것(답장 초안): 관문 조건이 하나도 없으면 성공 처리 금지(고객 문항 대비), 규칙에서 떨어진 풀이는 `first_fail_type` 때문에 계속 판정.
+- **할 일**: ② 가 `pack_classify.py` 를 고쳐 올리면 ① 은 `eng_agent_judge.py`·`eng_agent_summary.py`(다른 창의 커밋 전 수정이 있음)를 맞춤. `docs/decisions_pending.md` 기록과 ③④ 공지, 사전 등록 초안 수정도 남음.
+- 답장 초안(아직 안 보냄): `D:\final_test\to_role2\grading_rule_agree_1220.md`.
+
+## 2026-12-20 · Claude(2번) · taemin (더 어렵게 고친 dev 10문항 받음·대조, 0원, 저장소 코드 변경 없음)
+
+- ② `aafbf513`(origin/minha): 같은 폴더 이름 `v0.5-350-1223-draft` 에 내용만 2차로 바뀜(팩 해시 `58a95c26…`). 대조 모두 맞음. 실행 폴더 `D:\final_test\hard10_1223_r2`(README), 1차 결과와 섞지 말 것.
+- 2차는 규칙 채점만 하기로(② 제안, 판정 비용 0). **남은 것: 비용 승인 뒤 두 모델 30번씩.** `status` 기대값이 모호한 문항 3개는 status 만 틀린 풀이를 따로 셈.
+
+## 2026-12-20 · Claude(2번) · taemin (도구 검색이 진 원인과 고친 구성 확인, 약 3,340원, 저장소 코드 변경 없음)
+
+- 12/19 60문항 기록(1218 dev, `gpt-6.2-sol`)을 1222 채점 조건으로 다시 채점하면 A 56·S 40(1218 조건은 43·27), A 만 통과 16·S 만 0. 16문항 중 15문항에서 S 가 숨겨진 `get_business_context` 를 안 부름.
+- 이 도구 하나만 `always_loaded` 로 올린 F 를 앞 60문항에 없던 dev 20문항에서 1회씩: 1222 조건 A 18·S 13·**F 18**(1218 조건 8·4·10). 비용 753·1,007·768원. F 가 A 보다 나은 점은 안 보임.
+- 한계: 문항당 1회, 규칙 채점만, 유형은 60문항과 겹침, held 아님, 풀이는 1218 요청문. 진 16문항만 다시 푼 F 14/16 은 성적으로 쓰지 말 것.
+- **한 번 더(약 2,580원)**: 앞 80문항에서 많이 쓰인 숨은 도구 3개도 올린 G 를 1222 dev 다음 20문항에서 비교. 통과 A 18·F 19·G 18, 비용 818·853·792원, 검색 16→6번. 비용 차이는 우연일 수 있음(A 대비 -3%, 범위 -18~+12%). 여기서 멈추기를 제안.
+- 파일 `D:\final_test\search_fix_1220\`(README). 최종발표 후보 정리 `D:\final_test\final_talk_1220\최종발표에 담을 것.html`. P·S′ 파일과 sha 는 안 건드림.
+
+## 2026-12-20 · Claude(2번) · taemin (외부 에이전트 1문항 연결 시험 통과, 661원, 저장소 코드 변경 없음)
+
+- 커밋 `c663cb46` 사본 + 임시 DB(공용 DB 안 씀). 등록 API → 실험 API → 시작 → 실제 워커 명령(`eng_serve --agents --grade --stats --drain`) → 리포트 API·PDF 까지 한 번에 됨. 작업 5건 모두 첫 시도에 끝남.
+- 1222 dev `DEV_ISSUE_NOTIFY-001`, `gpt-6.2-sol`, 우리 엔진(106원)과 HolmesGPT(441원) 1회씩, 둘 다 통과(판정기 114원). `confirmed_by` 저장, 메모 4회가 리포트에 나옴.
+- **성적으로 쓰지 말 것**: 1문항 1회이고, 메모 횟수를 보려고 HolmesGPT 설정에 "먼저 TodoWrite 로 할 일을 적은 뒤"라는 문장을 넣음.
+- 안 본 것: 로그인 모드, 공개한 남의 에이전트, 화면, 여러 워커, 공용 DB. 팩 잠금은 임시 DB 에서 직접 상태를 바꿈.
+- 파일: `D:\final_test\connect_e2e_1220\`(`run.py` 무료, `run.py --paid` 유료).
+
+## 2026-12-20 · Claude(2번) · taemin (② Sonnet 비교 결과 받음, 채점 방법 제안 초안, 0원, 코드 변경 없음)
+
+- ② 비교(168표, 앞 10건까지 3,944원): `grounded` 만 Sonnet 5.5 + rc-1.16 지침은 만든 풀이 27/28 로 **기준 미통과(1건 차이)**, 나머지 두 기준은 통과. 정한 대로 안 씀, 판정기는 rc-1.15. 잘림·형식 오류 0. 결과 파일 `sonnet55__1220.json`(Downloads)을 다시 세어 ② 글과 모두 같음.
+- ② 글은 dev 10문항 결과를 보기 전 것. 저장된 rc-1.15 판정 106건 중 떨어뜨린 15건이 모두 맞는 답(어려운 10문항 14/54, 그 전 1/52).
+- **제안(합의 전, 코드에 넣지 말 것)**: 조건이 모두 규칙으로 통과한 풀이는 성공, 규칙으로 못 보는 조건이 남은 풀이만 rc-1.15 가 판정. 정해지면 채점 코드·`decisions_pending.md`·③④ 공지 필요, 본실험 전에 고정.
+- 답장 초안(아직 안 보냄): `D:\final_test\to_role2\judge_final_reply_1220.md`.
+
 ## 2026-12-20 · Claude(2번) · taemin (어려운 dev 10문항 실행, 6,398원, 저장소 코드 변경 없음)
 
 - ② `f8840a21`(origin/minha, 아직 taemin 에 안 합침): `v0.5-350-1223-draft`. **시험용 초안, 본실험용으로 잠그지 말 것.** 문항 코드 10개는 `D:\final_test\hard10_1223\codes.json`.
