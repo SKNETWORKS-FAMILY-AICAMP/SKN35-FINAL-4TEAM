@@ -127,14 +127,15 @@ def merge(parts: list[dict], final: str | None, last: dict | None) -> dict:
 
 
 def tool_records(spans: list[dict]) -> str:
-    """역할이 실제로 받은 도구 응답. 모델이 쓴 보고는 근거를 빠뜨릴 수 있어 trace 에서 만듦. 같은 호출·같은 응답은 한 줄로 묶고
-    몇 번 했는지(times) 적음. 횟수가 없으면 다음 역할이 재시도가 남았다고 잘못 셉니다(12/20 실제 실행)."""
-    rows = Counter(
-        json.dumps([s["name"], s.get("tool_args"), s.get("tool_result")], ensure_ascii=False, sort_keys=True)
-        for s in spans if s["kind"] == "tool")
-    lines = [json.dumps(dict(zip(("tool", "args", "result"), json.loads(row), strict=True), times=n), ensure_ascii=False, sort_keys=True)
-             for row, n in rows.items()]
-    return "도구 기록 (실행기가 남긴 원문, times = 같은 응답을 받은 횟수):\n" + ("\n".join(lines) or "없음")
+    """역할이 실제로 받은 도구 응답. 모델이 쓴 보고는 근거를 빠뜨릴 수 있어 trace 에서 만듦. 부른 순서대로 호출마다 한 줄이고,
+    attempt 는 같은 도구·인자로 몇 번째인지. 묶어서 적으면 횟수나 순서를 잃어 다음 역할이 재시도를 더 시킵니다(12/20 실제 실행)."""
+    seen, lines = Counter(), []
+    for s in (s for s in spans if s["kind"] == "tool"):
+        call = json.dumps([s["name"], s.get("tool_args")], ensure_ascii=False, sort_keys=True)
+        seen[call] += 1
+        lines.append(json.dumps({"tool": s["name"], "args": s.get("tool_args"), "attempt": seen[call],
+                                 "result": s.get("tool_result")}, ensure_ascii=False))
+    return "도구 기록 (실행기가 남긴 원문, 부른 순서, attempt = 같은 도구·인자로 몇 번째 호출인지):\n" + ("\n".join(lines) or "없음")
 
 
 def tool_menu(tools: list[dict], names: frozenset[str]) -> str:

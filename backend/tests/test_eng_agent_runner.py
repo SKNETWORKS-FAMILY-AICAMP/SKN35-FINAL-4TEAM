@@ -294,12 +294,19 @@ def test_plan_replan_hands_over_tool_results_even_if_report_lacks_evidence(repor
     later = [s["attributes"]["agent.input"] for s in trace["spans"] if "agent.input" in s["attributes"]][2:]
     assert tools and len(later) == 3   # 대조, 다시 조회, 제출
     for text in later:
-        records = [json.loads(line) for line in text.splitlines() if line.startswith('{"args"')]
-        assert len(records) == len(reads)   # 같은 조회를 두 번 해도 한 줄
-        assert [r["times"] for r in records] == [2, *[1] * (len(reads) - 1)]   # 몇 번 했는지는 남음
-        assert {(r["tool"], r["result"]) for r in records} == {(s["name"], s["tool_result"]) for s in tools}
-    assert "같은 응답을 받은 횟수):\n없음" in later[-1]   # 두 번째 조회 역할은 아무것도 안 부름
+        records = [json.loads(line) for line in text.splitlines() if line.startswith('{"tool"')]
+        assert [(r["tool"], r["args"], r["result"]) for r in records] == [
+            (s["name"], s["tool_args"], s["tool_result"]) for s in tools]   # 부른 순서 그대로, 호출마다 한 줄
+    assert "몇 번째 호출인지):\n없음" in later[-1]   # 두 번째 조회 역할은 아무것도 안 부름
     assert runner.grade(t, trace, base, flow)["rule_success"] is True
+
+
+def test_tool_records_keep_order_and_attempts():
+    calls_ = [(1, "실패"), (1, "실패"), (2, "성공"), (1, "실패"), (1, "성공")]
+    spans = [{"kind": "tool", "name": "read_a", "tool_args": {"id": a}, "tool_result": r} for a, r in calls_]
+    records = [json.loads(line) for line in runner.tool_records(spans).splitlines()[1:]]
+    assert [(r["args"]["id"], r["result"]) for r in records] == calls_
+    assert [r["attempt"] for r in records] == [1, 2, 1, 3, 4]   # 다른 조회가 끼어도 이어서 셈
 
 
 def test_plan_replan_text_answer_is_submission_missing():
