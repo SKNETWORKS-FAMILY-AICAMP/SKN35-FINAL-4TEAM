@@ -363,6 +363,8 @@ P1에서 60문항으로 확장: 표현 바꾸기(패러프레이즈) 10, 복합 
 
 12/20 통합 후 선별 회귀: `PYTHONUTF8=1` 및 정상 로컬 tiktoken 캐시를 사용해 `test_slotbot_router.py`, `test_slotbot_answers.py`, `test_slotbot_api.py`, `test_result_chat.py`, `test_intake_web_chat.py`, `test_eng_orchestrator.py::test_process_kill_creates_once_and_runs_once`에서 **65 passed, 1 skipped (152.81s)**. 생략은 별도 통과가 확인된 실모델 opt-in 1건이다. 최초 더 넓은 356건 실행은 디스크 부족 위험으로 중단했고, 진행 중 표시된 실패 1건(수집 순서상 프로세스 복구 테스트)은 UTF-8 환경에서 재실행해 통과했다. 전체 356건 통과 또는 실패 원인 확정으로 기록하지 않는다. 중단된 임시 DB는 정리되어 공간이 회복됐다.
 
+12/20 최신 dev `34625bd2` 통합(`693d1ba4`): `PYTHONUTF8=1`, 로컬 tiktoken 캐시로 위 챗봇 5개 테스트 모듈 및 `test_eng_orchestrator.py`, `test_eng_orch_http.py`, `test_eng_llm.py`, `test_eng_proposal.py` 실행 결과 **355 passed, 1 skipped in 374.66s**. 임시 PostgreSQL에 0022까지 적용해 검증했으며 공용 DB에는 변경 없음. 통합 프론트 `tsc --noEmit --incremental false` 통과. 생략 1건은 실모델 opt-in으로, 8c082da4의 실모델 통과는 확인됐으나 최신 통합 기준 실모델 재실행은 대기 중이다. 전체 저장소 테스트·실제 브라우저 E2E를 통과했다는 뜻은 아니다.
+
 라우팅이 맞았다는 것만으로는 완료가 아니다. **화면에 보이는 최종 답변 본문**에 요구된 내용이 모두 담기고, 수치·출처가 원본과 일치하며, 이전 턴의 내용이 섞이지 않아야 완료로 인정한다. 아래 네 시나리오를 기본 판정셋으로 고정한다.
 
 **A. 복합 — 결과 안 여러 항목 (실험 #7, 후보 A·B·C 존재)**
