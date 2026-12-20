@@ -434,8 +434,13 @@ def _info(spec, trace, answer_format="strict"):
 def submitted_seq(trace, raw):
     """답이 submit_answer 로 왔으면 그 호출이 든 마지막 llm span. 단독 호출이고 인자의 answer 가 답과 같을 때만.
 
+    외부 에이전트 풀이는 관문이 확정한 제출 기록(plan span, 워커만 씀)을 봅니다. 도구 이름 앞말이나 제출 뒤의 모델 호출이 에이전트마다 달라서입니다.
     기록이 이상하면 연결만 건너뜁니다. true 와 1 이 같게 보이지 않도록 JSON 글로 비교합니다 (Codex 12/02 재검증).
     """
+    gateway = [s["seq"] for s in trace["spans"] if s["kind"] == "plan" and s.get("name") == "gateway"
+               and (s.get("attributes") or {}).get("gateway.submission") == "accepted"]
+    if gateway:
+        return gateway[-1:]
     llm = [s for s in trace["spans"] if s["kind"] == "llm"]
     attrs = llm[-1].get("attributes") if llm else None
     calls = attrs.get("tool_calls") if isinstance(attrs, dict) else None

@@ -39,11 +39,13 @@ def run_trial(
     job: dict | None = None,
     stdio=None,
     cancel_signals=(),
+    agents=None,
 ) -> RunResult | None:
     """풀이 하나를 시작하고 결과와 다음 단계 요청을 저장합니다.
 
     외부 트랜잭션이 없는 연결을 넘겨야 합니다. 완료된 풀이·예산 중단은 아무것도 실행하지 않습니다.
     큐 실행은 job을 넘겨 임대·시도 토큰을 함께 검사합니다. job 생략은 독립 실행·검증용입니다.
+    agents(eng_external.AgentSetups)는 외부 에이전트 후보(whole_agent, cli)를 실행할 워커만 넘깁니다.
     """
     if deps is None:
         raise NotImplementedError("모델과 읽기 도구 어댑터를 deps로 명시하세요. Docker 연결은 다음 단계입니다.")
@@ -56,7 +58,7 @@ def run_trial(
     row, snap, price_id, price = started
 
     try:
-        return _execute_trial(conn, row, snap, price_id, price, deps, job, stdio, cancel_signals)
+        return _execute_trial(conn, row, snap, price_id, price, deps, job, stdio, cancel_signals, agents)
     except BaseException as exc:
         # 모델·도구·최종 저장 어디서 실패해도 현재 시도만 반환합니다.
         # 자동 재호출은 하지 않습니다. 호출자가 원인을 고친 뒤 다시 실행합니다.
@@ -112,17 +114,26 @@ def _start_trial(conn, trial_id, deps, job, source="platform"):
             raise ValueError("실행 스냅샷의 해시가 일치하지 않습니다.")
         if row["record_source"] != source:
             raise ValueError("러너·고객 기록은 전용 수신 경로를 사용하세요.")
+        external = _is_external(snap)
+        if source != "platform" and "whole_agent" in snap:
+            raise ValueError("에이전트 전체 비교는 러너로 실행하지 않습니다.")
+        if external:
+            from slotagent.engine.eng_external import check_runnable
+
+            model_name = check_runnable(snap["whole_agent"])["name"]
+        else:
+            model_name = snap["model"]["name"]
         price_row = conn.execute(
             """SELECT setting_id, value FROM sa_settings WHERE scope='global' AND scope_ref='' AND key=%s
                AND valid_from<=now() ORDER BY valid_from DESC, setting_id DESC LIMIT 1""",
-            ("price." + snap["model"]["name"],),
+            ("price." + model_name,),
         ).fetchone()
         price_id, price = None, Price()
         if price_row:
             price_id, value = price_row
             contracts.validate("settings", value, part="price")
             price = Price(Decimal(str(value["in_per_1k_krw"])), Decimal(str(value["out_per_1k_krw"])))
-        elif deps is None or not deps.model.is_fake:
+        elif external or deps is None or not deps.model.is_fake:
             raise ValueError("실제 모델 호출 전에 settings 가격표를 등록하세요.")
         if not advance.check_budget(conn, row["experiment_id"]):
             if job is not None:
@@ -134,6 +145,10 @@ def _start_trial(conn, trial_id, deps, job, source="platform"):
             (HARNESS_VERSION, trial_id),
         )
     return row, snap, price_id, price
+
+
+def _is_external(snap) -> bool:
+    return snap.get("whole_agent", {}).get("run_by") == "cli"
 
 
 def _release_attempt(conn, trial_id, attempt, experiment_id):
@@ -150,7 +165,7 @@ def _release_attempt(conn, trial_id, attempt, experiment_id):
             conn.execute("UPDATE sa_trials SET status='cancelled' WHERE trial_id=%s", (trial_id,))
 
 
-def _execute_trial(conn, row, snap, price_id, price, deps, job, stdio=None, cancel_signals=()):
+def _execute_trial(conn, row, snap, price_id, price, deps, job, stdio=None, cancel_signals=(), agents=None):
     trial_id = row["trial_id"]
 
     def owner_lost() -> bool:
@@ -182,17 +197,20 @@ def _execute_trial(conn, row, snap, price_id, price, deps, job, stdio=None, canc
         )
         deps.on_model_span(span)
 
-    def before_model_call():
+    def before_model_call(reserved=0):
         # 보고서 ⑨: 시작 전 한 번만 보면 진행 중 풀이가 예산을 계속 넘김. 새 호출마다 커밋된 장부 합으로 확인.
         # shortcut: 예약 장부 없음 → 확인을 통과한 동시 호출(풀이·판정)의 비용만큼은 넘을 수 있음. 상한 보장이 필요하면 예약 칸 추가
         def budget_ok():
             with queue.transaction(conn):
-                return advance.check_budget(conn, row["experiment_id"])   # 넘었으면 실험 stopped(budget)까지 커밋
+                return advance.check_budget(conn, row["experiment_id"], reserved)   # 넘었으면 실험 stopped(budget)까지 커밋
 
         ok = queue.retry_transient(budget_ok)
         if not ok:
             raise RunCancelled("예산에 도달해 새 모델 호출을 보내지 않습니다.")
 
+    external, extra = _is_external(snap), None
+    if external and (agents is None or stdio is None):
+        raise ValueError("외부 에이전트를 실행할 설정이 없는 워커입니다(--agents).")
     with ExitStack() as stack:
         active = replace(deps, price=price, cancelled=cancelled, on_model_span=model_received,
                          before_model_call=before_model_call)
@@ -208,23 +226,36 @@ def _execute_trial(conn, row, snap, price_id, price, deps, job, stdio=None, canc
                 stdio.open(snap, cancel_signals=(deps.cancelled, *cancel_signals), execution=execution)
             )
             active = replace(active, call_tool=call_tool)
-        result = run_agent(
-            snap,
-            row["prompt"],
-            trial_seed(row["seed"], row["rep"]),
-            active,
-            prereg=row["prereg"],
-            confirmation=row["confirmation"],
-            write_scenario=row["write_scenario"],
-        )
-    trace = copy.deepcopy(result.trace)
+        if external:
+            from slotagent.engine.eng_external import run_external  # 관문·서버 모듈은 쓸 때만
+
+            # 앞선 풀이에서 사용량을 못 받은 호출의 어림값. 실패해 저장되지 않은 시도의 것은 빠짐.
+            earlier = conn.execute(
+                """SELECT coalesce(sum((s.attributes->>'gateway.unmeasured_krw')::numeric),0) FROM sa_spans s JOIN sa_trials t USING (trial_id)
+                   WHERE t.experiment_id=%s AND s.kind='plan' AND s.name='gateway'""", (row["experiment_id"],)).fetchone()[0]
+            trace, extra = run_external(snap, row, active.call_tool, agents, price, cancelled=cancelled, earlier=earlier,
+                                        before_model_call=before_model_call, on_model_span=model_received)
+        else:
+            begun = time.monotonic()
+            trace = run_agent(
+                snap,
+                row["prompt"],
+                trial_seed(row["seed"], row["rep"]),
+                active,
+                prereg=row["prereg"],
+                confirmation=row["confirmation"],
+                write_scenario=row["write_scenario"],
+            ).trace
+            if "whole_agent" in snap:
+                extra = {"wall_sec": Decimal(str(round(time.monotonic() - begun, 3))), "cost_source": "measured"}
+    trace = copy.deepcopy(trace)
     trace.update(trial_id=trial_id, attempt=row["attempt"])
     contracts.validate("trace", trace)
-    _save_with_retry(conn, row, trace, result.outcome, price_id, job)
+    _save_with_retry(conn, row, trace, trace["run_outcome"], price_id, job, extra)
     return RunResult(trace)
 
 
-def _save_with_retry(conn, row, trace, outcome, price_id, job):
+def _save_with_retry(conn, row, trace, outcome, price_id, job, extra=None):
     """일시 잠금이면 저장 트랜잭션만 다시 시도합니다. 모델·도구는 다시 부르지 않습니다.
 
     실패한 시도는 모두 롤백되고, 시도마다 임대·실험 상태·attempt를 다시 검사합니다.
@@ -232,15 +263,18 @@ def _save_with_retry(conn, row, trace, outcome, price_id, job):
     """
     for delay in (*FINAL_SAVE_DELAYS, None):
         try:
-            return _save_result(conn, row, trace, outcome, price_id, job)
+            return _save_result(conn, row, trace, outcome, price_id, job, extra)
         except queue.TRANSIENT_ERRORS:
             if delay is None:
                 raise
         time.sleep(delay)
 
 
-def _save_result(conn, row, trace, outcome, price_id, job):
-    """결과·trace·비용 확인·다음 단계·작업 완료를 한 트랜잭션으로 저장합니다."""
+def _save_result(conn, row, trace, outcome, price_id, job, extra=None):
+    """결과·trace·비용 확인·다음 단계·작업 완료를 한 트랜잭션으로 저장합니다.
+
+    extra: 에이전트 전체 비교 풀이에만 있는 sa_trials 칸(DB 0020). 없으면 그 칸을 건드리지 않습니다."""
+    extra = extra or {}
     trial_id = row["trial_id"]
     with queue.transaction(conn):
         if job is not None:
@@ -305,23 +339,25 @@ def _save_result(conn, row, trace, outcome, price_id, job):
                 ),
             )
         usage = trace["usage"]
+        more = "".join(f",{name}=%s" for name in extra)   # 이름은 워커 코드가 정한 것뿐
         conn.execute(
-            """UPDATE sa_trials SET status=%s,run_outcome=%s,outcome_reason=%s,finished_at=now(),final_answer=%s,
-               in_tokens=%s,out_tokens=%s,tool_desc_tokens=%s,cost_krw=%s,llm_sec=%s,tool_sec=%s,wait_sec=%s,api_retries=%s
+            f"""UPDATE sa_trials SET status=%s,run_outcome=%s,outcome_reason=%s,finished_at=now(),final_answer=%s,
+               in_tokens=%s,out_tokens=%s,tool_desc_tokens=%s,cost_krw=%s,llm_sec=%s,tool_sec=%s,wait_sec=%s,api_retries=%s{more}
                WHERE trial_id=%s AND attempt=%s""",
             (
                 "finished" if outcome == "completed" else "error",
                 outcome,
                 trace.get("outcome_reason"),
                 trace["final_answer"],
-                usage["in_tokens"],
-                usage["out_tokens"],
+                usage.get("in_tokens"),
+                usage.get("out_tokens"),
                 usage.get("tool_desc_tokens"),
-                total_cost,
+                None if extra.get("cost_source") == "none" else total_cost,
                 usage["llm_sec"],
                 usage["tool_sec"],
                 usage["wait_sec"],
-                usage["api_retries"],
+                usage.get("api_retries"),
+                *extra.values(),
                 trial_id,
                 row["attempt"],
             ),

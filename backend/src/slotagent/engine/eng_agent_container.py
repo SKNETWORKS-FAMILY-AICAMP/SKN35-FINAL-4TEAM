@@ -16,12 +16,14 @@ Docker Desktop 기준입니다(host.docker.internal 이 호스트의 127.0.0.1 �
 from __future__ import annotations
 
 import shutil
+import socket
 import subprocess
 import time
+from contextlib import suppress
 from pathlib import Path
 from uuid import uuid4
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[4]
 FORWARDER_IMAGE = "python@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b"
 # 받은 연결을 정해 둔 주소 하나로만 넘깁니다. 목적지는 시작할 때 고정이라 에이전트가 바꿀 수 없습니다.
 _FORWARD = """
@@ -47,6 +49,7 @@ async def main():
     await server.serve_forever()
 asyncio.run(main())
 """
+_LABEL = "slotagent.agent-port"   # 값 = 이 망이 붙은 관문의 포트
 _HARDEN = ("--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--pull", "never",
            "--user", "65534:65534")
 
@@ -67,6 +70,28 @@ def _docker(*args: str, timeout: float = 60) -> str:
     if done.returncode != 0:
         raise ContainerError(f"docker {args[0]} 실패: {done.stderr.strip()[-400:]}")
     return done.stdout.strip()
+
+
+def _listening(port: int) -> bool:
+    """접속해 보는 대신 자리를 잡아 봄. Windows 는 닫힌 포트의 거절이 2초쯤 늦게 옴."""
+    with socket.socket() as probe:
+        try:
+            probe.bind(("127.0.0.1", port))
+        except OSError:
+            return True
+    return False
+
+
+def _reclaim_orphans():
+    """강제로 꺼진 실행이 남긴 컨테이너와 망을 지웁니다. 컨테이너가 있는 동안 관문은 늘 켜져 있으므로, 관문 포트가 닫힌 것만 남은 것입니다.
+    shortcut: 그 포트를 다른 프로그램이 쓰고 있으면 다음번까지 남음. Docker 를 다른 PC 와 같이 쓰면 안 됨."""
+    for listing, remove in ((("ps", "-a"), ("rm", "-f")), (("network", "ls"), ("network", "rm"))):
+        names = "{{.Names}}" if listing[0] == "ps" else "{{.Name}}"
+        for line in _docker(*listing, "--filter", f"label={_LABEL}", "--format", names + '\t{{.Label "' + _LABEL + '"}}').splitlines():
+            name, _, port = line.partition("\t")
+            if port.isdigit() and not _listening(int(port)):
+                with suppress(ContainerError):   # 다른 실행이 먼저 지웠을 수 있음
+                    _docker(*remove, name)
 
 
 def check_files(files: list[Path]) -> dict[str, Path]:
@@ -98,9 +123,10 @@ class AgentContainer:
                          "files": sorted(self.mounts)}
 
     def __enter__(self):
+        _reclaim_orphans()
         try:
             # isolated: 내부 망에서 Docker 호스트 주소로 나가는 길도 없앱니다.
-            _docker("network", "create", "--internal", "--opt", "com.docker.network.bridge.gateway_mode_ipv4=isolated",
+            _docker("network", "create", "--internal", "--label", f"{_LABEL}={self.port}", "--opt", "com.docker.network.bridge.gateway_mode_ipv4=isolated",
                     self._net)
             self._forwarder(self._bridge, "bridge", "0.0.0.0", "host.docker.internal")
             _docker("network", "connect", self._net, self._bridge)
@@ -118,7 +144,7 @@ class AgentContainer:
                 pass   # 시작하다 실패한 경우 일부만 있을 수 있음
 
     def _forwarder(self, name: str, network: str, host: str, target: str):
-        _docker("run", "-d", "--name", name, "--network", network, *_HARDEN, "--memory", "128m", "--pids-limit", "64",
+        _docker("run", "-d", "--name", name, "--label", f"{_LABEL}={self.port}", "--network", network, *_HARDEN, "--memory", "128m", "--pids-limit", "64",
                 FORWARDER_IMAGE, "python", "-c", _FORWARD, host, str(self.port), target, str(self.port))
         deadline = time.monotonic() + 15
         while "ready" not in _docker("logs", name):
@@ -129,7 +155,7 @@ class AgentContainer:
     def wrap(self, command: list[str], env_names: list[str], *, stdin: bool) -> tuple[list[str], str]:
         """docker run 명령과 컨테이너 이름. 값은 명령 인자에 안 쓰고 이름만 넘깁니다(토큰이 목록에 안 보이게)."""
         name = f"{self.name}-{uuid4().hex[:8]}"
-        args = ["docker", "run", "--rm", "--name", name, "--network", f"container:{self._entry}", *_HARDEN,
+        args = ["docker", "run", "--rm", "--name", name, "--label", f"{_LABEL}={self.port}", "--network", f"container:{self._entry}", *_HARDEN,
                 "--memory", "4g", "--pids-limit", "512", "--workdir", "/work",
                 "--tmpfs", "/work:rw,exec,nosuid,nodev,size=512m,mode=1777", "--tmpfs", "/tmp:rw,nosuid,nodev,size=512m",
                 "--env", "HOME=/work"]

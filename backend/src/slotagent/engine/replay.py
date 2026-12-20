@@ -199,6 +199,8 @@ def replay_trial(conn, trial_id: int, *, grading_run_id: int | None = None, trac
             (row["task_id"],),
         ).fetchall()
     snap = row["config_snapshot"]
+    if "model" not in snap:
+        raise ValueError("외부 에이전트 풀이는 그쪽 루프가 실행해 재생할 수 없습니다. 저장된 기록의 재채점만 됩니다.")
     stored = trace if trace is not None else load_trace(conn, row)
     replayed, differences = replay(snap, row["prompt"], trial_seed(row["seed"], row["rep"]), stored,
                                    prereg=row["prereg"], confirmation=row["confirmation"],

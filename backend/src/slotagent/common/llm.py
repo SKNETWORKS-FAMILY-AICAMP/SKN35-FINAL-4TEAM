@@ -166,7 +166,7 @@ class ChatModel(Protocol):
 # 공식 연결 주소: https://aistudio.google.com/docs/openai?hl=ko · https://api-docs.deepseek.com/
 GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
 DEEPSEEK_BASE_URL = "https://api.deepseek.com"
-_KEY_NAMES = {
+KEY_NAMES = {
     "openai": "OPENAI_API_KEY",
     "anthropic": "ANTHROPIC_API_KEY",
     "google": "GEMINI_API_KEY",
@@ -217,7 +217,7 @@ def _with_retries(send, *, errors, timeouts, max_api_retries, timeout_sec, clock
 
 
 def _api_key(provider):
-    name = _KEY_NAMES[provider]
+    name = KEY_NAMES[provider]
     key = os.environ.get(name)
     if key is None:
         key = dotenv_values(Path(__file__).resolve().parents[4] / ".env").get(name)
@@ -506,7 +506,7 @@ class ProviderModel:
         self, *, provider, model, messages, tools, temperature, seed, max_tokens, max_api_retries, timeout_sec, price,
         require_tool=False, reasoning_effort=None,
     ):
-        if provider not in _KEY_NAMES:
+        if provider not in KEY_NAMES:
             raise NotImplementedError("지원하지 않는 모델 공급자입니다.")
         if timeout_sec <= 0:
             raise ModelError("timeout_wall_clock")

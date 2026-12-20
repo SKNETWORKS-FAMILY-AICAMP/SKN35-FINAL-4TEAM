@@ -7,7 +7,7 @@ import pytest
 from conftest import ROOT
 
 sys.path.insert(0, str(ROOT / "scripts"))
-container = importlib.import_module("eng_agent_container")
+container = importlib.import_module("slotagent.engine.eng_agent_container")
 connect = importlib.import_module("eng_agent_connect")
 
 

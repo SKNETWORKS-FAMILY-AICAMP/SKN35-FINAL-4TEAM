@@ -23,7 +23,7 @@ PC의 환경 변수는 실행에 필요한 것(_HOST_ENV)만 넘깁니다. 에�
 SLOTAGENT_MODEL_KEY_<역할> (이름은 대문자, 자리 표시는 {mcp_token_<역할>} {model_key_<역할>}). 역할별 MCP 연결에 그 토큰을 쓰면
 관문이 그 역할 도구만 보여 주고 누가 불렀는지 기록합니다. 공용 토큰으로 온 호출은 "미확인"입니다.
 
---container-image <이미지> 를 주면 CLI 를 저장소·평가팩이 안 보이는 컨테이너에서 실행합니다(eng_agent_container.py).
+--container-image <이미지> 를 주면 CLI 를 저장소·평가팩이 안 보이는 컨테이너에서 실행합니다(engine/eng_agent_container.py).
 설정 파일은 --container-file 로 넣고 명령에서는 /agent/<파일 이름> 으로 적습니다. 인터넷이 막히므로 모델 중계가 필요합니다.
 안 주면 호스트에서 바로 실행해 CLI 가 팩의 정답을 읽을 수 있습니다. 결과의 isolation 이 none 이고 비교·순위에 쓰지 않습니다.
 """
@@ -35,243 +35,39 @@ import asyncio
 import copy
 import json
 import os
-import re
-import shutil
-import signal
-import socket
-import subprocess
 import sys
-from contextlib import asynccontextmanager, nullcontext, suppress
+from contextlib import nullcontext
 from decimal import Decimal
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 from urllib.parse import urlsplit
 
 import httpx2
-import uvicorn
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "backend/src"), str(ROOT / "scripts")]
 
-from eng_agent_container import AgentContainer, ContainerError, reserved_env  # noqa: E402
-from eng_image_check import check_image  # noqa: E402
-
 from slotagent.common.llm import Price  # noqa: E402
-from slotagent.engine.eng_gateway import _READ_INVENTORY, Gateway, ReadOnlyPack, TrialKey, check_handoff, check_roles  # noqa: E402
+from slotagent.engine.eng_agent_container import AgentContainer, ContainerError  # noqa: E402
+from slotagent.engine.eng_agent_push import local_gateway, push_args, run_push  # noqa: E402
+from slotagent.engine.eng_gateway import (  # noqa: E402
+    _READ_INVENTORY,
+    Gateway,
+    ReadOnlyPack,
+    TrialKey,
+    check_handoff,
+    check_memo,
+    check_roles,
+)
+from slotagent.engine.eng_image_check import check_image  # noqa: E402
 from slotagent.engine.eng_model_relay import ModelRelay  # noqa: E402
-from slotagent.engine.eng_stdio import _WindowsJob  # noqa: E402
 from slotagent.engine.eng_stdio_pack import StdioPack  # noqa: E402
 from slotagent.engine.loop import Dependencies, ToolEnvironmentError, run_agent  # noqa: E402
 from slotagent.engine.write_proxy import SUBMIT, ToolExecutionError  # noqa: E402
 from slotagent.grading.eng_rules import submitted_seq  # noqa: E402
 
 PACK = ROOT / "packs/it_ops/v0.4-rebuild-dev8-review4"
-_SHELLS = {"cmd", "command", "powershell", "pwsh", "sh", "dash", "bash", "zsh", "fish", "wsl", "busybox"}
-_CLI_TAIL_BYTES = 4096
-_SECRET_ENV_NAME = re.compile(r"API_KEY|ACCESS_KEY|PRIVATE_KEY|TOKEN|PASSWORD|PASSWD|SECRET|AUTH|CREDENTIAL|COOKIE|DSN|DATABASE_URL")
-# 프로그램을 띄우는 데 필요한 것만. 나머지(DB 주소·API 키 등)는 이름을 몰라도 넘어가지 않습니다.
-_HOST_ENV = {"PATH", "PATHEXT", "SYSTEMROOT", "SYSTEMDRIVE", "WINDIR", "COMSPEC", "TEMP", "TMP", "TMPDIR", "HOME", "HOMEDRIVE",
-             "HOMEPATH", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "PROGRAMDATA", "PROGRAMFILES", "LANG", "LC_ALL",
-             "CODEX_HOME", "CLAUDE_CONFIG_DIR"}   # 뒤 둘은 CLI 설정 폴더 위치
-
-
-def push_args(template: list[str], prompt: str, url: str, *, container: bool = False) -> tuple[list[str], bytes | None]:
-    if not template or "{" in template[0] or "}" in template[0]:
-        raise ValueError("고정된 실행 파일을 지정해야 합니다.")
-    # 컨테이너 안의 실행 파일은 여기서 찾을 수 없어 이름만 봅니다.
-    exe = template[0] if container else shutil.which(template[0])
-    if exe is None:
-        raise ValueError("실행 파일을 찾을 수 없습니다.")
-    path = PurePosixPath(exe) if container else Path(exe).resolve()
-    if path.stem.lower() in _SHELLS or (not container and os.name == "nt" and path.suffix.lower() != ".exe"):
-        raise ValueError("셸이나 배치 파일 대신 실행 파일을 직접 지정해야 합니다.")
-    if template.count("{prompt}") > 1 or any("{prompt}" in arg and arg != "{prompt}" for arg in template):
-        raise ValueError("{prompt}는 한 argv 항목 전체로 한 번만 사용할 수 있습니다.")
-    stdin = None if "{prompt}" in template else (prompt + "\n").encode("utf-8")
-    return [str(path), *(prompt if arg == "{prompt}" else arg.replace("{mcp_url}", url) for arg in template[1:])], stdin
-
-
-@asynccontextmanager
-async def local_gateway(pack: ReadOnlyPack, relay: ModelRelay | None = None, *, strict_tools: bool = False):
-    # 포트를 먼저 묶어 할당과 실제 실행 사이에 다른 프로세스가 가져가지 못하게 합니다.
-    with socket.socket() as listener:
-        listener.bind(("127.0.0.1", 0))
-        listener.listen()
-        port = listener.getsockname()[1]
-        gateway = Gateway(pack, port, relay, strict_tools=strict_tools)
-        server = uvicorn.Server(uvicorn.Config(
-            gateway, host="127.0.0.1", port=port, lifespan="off", access_log=False, log_level="error",
-            timeout_graceful_shutdown=3, proxy_headers=False,
-        ))
-        task = asyncio.create_task(server.serve(sockets=[listener]))
-        try:
-            async with asyncio.timeout(5):
-                while not server.started and not task.done():
-                    await asyncio.sleep(0.01)
-            if not server.started:
-                await task
-                raise RuntimeError("로컬 MCP 게이트웨이를 시작하지 못했습니다.")
-            yield gateway
-        finally:
-            server.should_exit = True
-            await task
-
-
-async def _read_tail(stream, tail: bytearray, limit: int):
-    while chunk := await stream.read(_CLI_TAIL_BYTES):
-        tail.extend(chunk)
-        del tail[:-limit]
-
-
-def _redact_tail(data: bytes, secrets: set[bytes]) -> str:
-    # 출력 경계는 원본 바이트 위치로 고정합니다. 앞쪽 여유분은 경계를 걸친 인증값을 찾는 데만 씁니다.
-    start = max(0, len(data) - _CLI_TAIL_BYTES)
-    matches = []
-    for secret in secrets:
-        offset = max(0, start - len(secret) + 1)
-        while (found := data.find(secret, offset)) != -1:
-            matches.append((max(start, found), found + len(secret)))
-            offset = found + 1
-
-    tail = bytearray()
-    cursor = start
-    for left, right in sorted(matches):
-        if left >= cursor:
-            tail.extend(data[cursor:left])
-            tail.extend(b"[REDACTED]")
-        cursor = max(cursor, right)
-    tail.extend(data[cursor:])
-    return tail[-_CLI_TAIL_BYTES:].decode("utf-8", errors="replace")
-
-
-async def _wait_cli(process, stdin: bytes | None):
-    if process.stdin is not None:
-        try:
-            process.stdin.write(stdin)
-            await process.stdin.drain()
-        except (BrokenPipeError, ConnectionResetError):
-            pass
-        finally:
-            process.stdin.close()
-    await process.wait()
-
-
-async def _push(trial, command, stdin, url, *, capture_cli_output: bool, model_url: str | None = None,
-                hide_env: str | None = None, agent_env: dict[str, str] | None = None,
-                container: AgentContainer | None = None) -> tuple[str | None, dict]:
-    # DOCKER_* 는 docker CLI 자신이 씁니다. 컨테이너 안으로는 아래 names 만 들어갑니다.
-    env = {**{name: value for name, value in os.environ.items()
-              if name.upper() in _HOST_ENV or container is not None and name.upper().startswith("DOCKER_")},
-           "SLOTAGENT_MCP_URL": url, "SLOTAGENT_MCP_TOKEN": trial.credential,
-           **{f"SLOTAGENT_MCP_TOKEN_{role.upper()}": token for role, token in trial.role_credentials.items()}}
-    for name in [n for n in env if hide_env and n.upper() == hide_env.upper()]:   # 윈도우는 이름의 대소문자를 안 가림
-        del env[name]
-    if model_url is not None:
-        env.update(SLOTAGENT_MODEL_URL=model_url, SLOTAGENT_MODEL_ROOT=model_url.removesuffix("/v1"),
-                   SLOTAGENT_MODEL_KEY=trial.credential,
-                   **{f"SLOTAGENT_MODEL_KEY_{role.upper()}": token for role, token in trial.role_credentials.items()})
-    values = {f"{{{name.removeprefix('SLOTAGENT_').lower()}}}": value for name, value in env.items()
-              if name.startswith(("SLOTAGENT_MCP_", "SLOTAGENT_MODEL_"))}
-    for name, value in (agent_env or {}).items():
-        for mark, actual in values.items():
-            value = value.replace(mark, actual)
-        env[name] = value
-    container_name = None
-    if container is not None:
-        given = {name.upper() for name in (agent_env or {})}
-        names = [name for name in env if name.startswith(("SLOTAGENT_MCP_", "SLOTAGENT_MODEL_")) or name.upper() in given]
-        command, container_name = container.wrap(command, names, stdin=stdin is not None)
-    secrets = {value.encode() for name, value in (*os.environ.items(), *env.items())
-               if value and (_SECRET_ENV_NAME.search(name.upper()) or hide_env and name.upper() == hide_env.upper())} if capture_cli_output else set()
-    tail_limit = _CLI_TAIL_BYTES + max(map(len, secrets), default=0)
-    tails = {"stdout_tail": bytearray(), "stderr_tail": bytearray()}
-    readers = []
-    redirect = subprocess.PIPE if capture_cli_output else subprocess.DEVNULL
-    windows = os.name == "nt"
-    job = None
-    process = None
-    launch_error = None
-    trial.start()
-    try:
-        if windows:
-            job = _WindowsJob()
-        process = await asyncio.create_subprocess_exec(
-            *command, stdin=subprocess.PIPE if stdin is not None else subprocess.DEVNULL,
-            stdout=redirect, stderr=redirect, env=env,
-            creationflags=(subprocess.CREATE_NO_WINDOW | 0x4) if windows else 0,
-            start_new_session=not windows,
-        )
-        if job is not None:
-            # stdio 실행과 같은 Job에, 새 프로세스가 자식을 만들기 전에 등록합니다.
-            native = process._transport.get_extra_info("subprocess")
-            job.assign(native)
-            job.resume(native)
-        if capture_cli_output:
-            readers = [asyncio.create_task(_read_tail(stream, tail, tail_limit))
-                       for stream, tail in zip((process.stdout, process.stderr), tails.values(), strict=True)]
-        await asyncio.wait_for(_wait_cli(process, stdin), timeout=trial.remaining_sec())
-        reason = None if process.returncode == 0 else "agent_nonzero_exit"
-        if container is not None and process.returncode in (125, 126, 127):   # docker 가 실행 파일을 못 띄움
-            reason = "agent_launch_failed"
-    except TimeoutError:
-        reason = "timeout_wall_clock"
-    except OSError as exc:
-        reason = "agent_launch_failed"
-        launch_error = {"errno": exc.errno, "winerror": getattr(exc, "winerror", None)}
-    finally:
-        trial.close()
-        if job is not None:
-            job.close()
-        if process is not None:
-            if windows and process.returncode is None:
-                with suppress(ProcessLookupError):
-                    process.kill()
-            if not windows:
-                with suppress(ProcessLookupError):
-                    os.killpg(process.pid, signal.SIGKILL)
-            if readers:
-                try:
-                    async with asyncio.timeout(1):
-                        await asyncio.gather(*readers)
-                except TimeoutError:
-                    # 분리된 자식이 출력 파이프를 계속 열고 있어도 시행을 끝냅니다.
-                    for fd in (1, 2):
-                        pipe = process._transport.get_pipe_transport(fd)
-                        if pipe is not None:
-                            pipe.close()
-            await process.wait()
-        if container_name is not None:
-            await asyncio.to_thread(container.remove, container_name)
-
-    diagnostics = {"exit_code": process.returncode if process is not None else None}
-    if launch_error is not None:
-        diagnostics["launch_error"] = launch_error
-    if capture_cli_output and (reason is not None or trial.answer is None):
-        for name, tail in tails.items():
-            diagnostics[name] = _redact_tail(bytes(tail), secrets)
-    return reason, diagnostics
-
-
-async def run_push(gateway: Gateway, key: TrialKey, template: list[str], timeout_sec: float,
-                   *, capture_cli_output: bool = False, hide_env: str | None = None,
-                   agent_env: dict[str, str] | None = None, roles: list[dict] | None = None,
-                   container: AgentContainer | None = None, handoff: dict | None = None) -> dict:
-    task = gateway.pack.task(key.task_code)
-    command, stdin = push_args(template, task["prompt"], gateway.url, container=container is not None)
-    if container is not None and (bad := [name for name in (agent_env or {}) if reserved_env(name)]):
-        raise ValueError(f"컨테이너 실행에서 쓸 수 없는 환경 변수 이름입니다: {', '.join(bad)}")
-    if gateway.relay is None and any("{model_" in value for value in (agent_env or {}).values()):
-        raise ValueError("{model_*} 값은 모델 중계를 켰을 때만 쓸 수 있습니다.")
-    async with gateway.open(key, timeout_sec=timeout_sec, roles=roles, handoff=handoff) as trial:
-        reason, diagnostics = await _push(trial, command, stdin, gateway.url, capture_cli_output=capture_cli_output,
-                                          model_url=gateway.model_url if gateway.relay else None, hide_env=hide_env,
-                                          agent_env=agent_env, container=container)
-        return {**trial.result(termination_reason=reason, relay=gateway.relay,
-                               sealed=container is not None and gateway.relay is not None), "cli_diagnostics": diagnostics,
-                "isolation": container.evidence if container is not None else {"kind": "none"}}
-
-
 class _GatewayModel:
     def __init__(self, model, names):
         self.model, self.names, self.is_fake = model, names, model.is_fake
@@ -373,6 +169,8 @@ async def _main(args):
     check_roles(roles, {tool["name"] for tool in pack.tools})   # 시행을 시작하기 전에 거절
     handoff = json.loads(args.handoff_tools.read_text(encoding="utf-8")) if args.handoff_tools else None
     check_handoff(handoff, {tool["name"] for tool in pack.tools})
+    memo = json.loads(args.memo_tools.read_text(encoding="utf-8")) if args.memo_tools else None
+    check_memo(memo, {tool["name"] for tool in pack.tools})
     relay = None
     if args.model_upstream:
         price = Price(*args.price_krw_per_1k) if args.price_krw_per_1k else None
@@ -396,7 +194,7 @@ async def _main(args):
                     row = await run_push(gateway, TrialKey(args.candidate, code, rep), args.command, args.timeout,
                                          capture_cli_output=args.capture_cli_output, hide_env=args.model_key_env,
                                          agent_env=dict(item.split("=", 1) for item in args.agent_env), roles=roles,
-                                         container=container, handoff=handoff)
+                                         container=container, handoff=handoff, memo=memo)
                     out.write(json.dumps(row, ensure_ascii=False, allow_nan=False) + "\n")
                     out.flush()
 
@@ -421,7 +219,9 @@ def main(argv=None):
     parser.add_argument("--agent-env", action="append", default=[], metavar="이름=값", help="에이전트가 쓰는 환경 변수 이름에 연결 값을 넣음")
     parser.add_argument("--roles", type=Path, help="역할 목록 JSON(agent_spec.roles 와 같은 칸, name·tools·final 만 봄). 역할마다 다른 토큰을 줌")
     parser.add_argument("--handoff-tools", type=Path, help="사람이 확인한 넘기기 도구 JSON {agent_version, confirmed_by, "
-                        "tools: [{name, description, parameters}]}. 이름이 정확히 같은 것만 우리 밖 도구 실패에서 뺌")
+                        "tools: [{name, description, parameters}]}. 실행 때 이름·설명·인자가 모두 같은 것만 우리 밖 도구 실패에서 뺌")
+    parser.add_argument("--memo-tools", type=Path, help="사람이 확인한 메모 도구 JSON {agent_version, image_id, confirmed_by, basis, "
+                        "tools:[{name, description, parameters}]}. 격리 + 중계 + 깨끗한 이미지에서만 실패에서 뺌. 정의는 결과의 outside_definitions 에서 봄")
     parser.add_argument("--strict-tools", action="store_true", help="도구를 OpenAI strict 형식으로 보내는 에이전트용. "
                         "strict 로 못 적는 칸은 JSON 글로 받음. 비교할 에이전트는 모두 켜거나 모두 끌 것")
     parser.add_argument("--container-image", help="CLI 를 이 이미지의 격리 컨테이너에서 실행 (미리 받아 둔 이미지)")
@@ -435,6 +235,8 @@ def main(argv=None):
         parser.error("--model-upstream 에는 --model 과 값이 있는 --model-key-env 가 필요합니다.")
     if any(not item.partition("=")[0] or "=" not in item for item in args.agent_env):
         parser.error("--agent-env 는 이름=값 모양이어야 합니다.")
+    if args.memo_tools and not (args.model_upstream and args.container_image):
+        parser.error("--memo-tools 는 --container-image, --model-upstream 과 같이 씁니다.")
     if args.handoff_tools and not args.model_upstream:
         parser.error("--handoff-tools 는 --model-upstream(모델 중계)과 같이 씁니다.")
     if args.container_file and not args.container_image:

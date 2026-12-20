@@ -57,6 +57,8 @@ def _task(task, tools) -> dict:
 
 
 class StdioPack:
+    clarify_invalid_calls = True   # 틀린 호출의 이유를 알려 줌. 우리 팩은 선언(interface)을 따름
+
     def __init__(self, path: Path, *, timeout_sec: float = 30.0, startup_timeout_sec: float = 60.0):
         raw = path.read_bytes()
         self.sha256 = hashlib.sha256(raw).hexdigest()

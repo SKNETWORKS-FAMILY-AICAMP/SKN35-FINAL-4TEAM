@@ -3,6 +3,7 @@
 import copy
 import json
 
+import psycopg
 import pytest
 from conftest import load
 from eng_write_examples import call, run, snapshot
@@ -12,6 +13,7 @@ from slotagent.engine import eng_docker
 from slotagent.engine.eng_stdio import LocalStdioConfig
 from slotagent.engine.tool_search import SEARCH
 from slotagent.engine.write_proxy import BUILTIN_NAMES, SUBMIT
+from slotagent.intake import service
 
 CUSTOM = {
     "name": "get_owner", "description": "담당자 조회", "service": "github", "access": "read", "origin": "custom",
@@ -132,6 +134,47 @@ def test_slots_from_example():
     assert slots["Slack 쓰기"]["not_comparable_reason"] == checks.NOT_COMPARABLE_WRITE
     for slot in slots.values():  # 비교할 수 없는 자리도 기준 A 를 만들 수 있음
         contracts.validate("component_spec", checks.baseline_component(spec(), slot))
+
+
+def test_whole_agent_slot_only_where_it_can_run():
+    value = spec()
+    assert all(s["service"] for s in checks.build_slots("spec_upload", "C2", value))   # 제출 도구를 안 켠 에이전트는 지금 그대로
+    before = checks.build_slots("spec_upload", "C2", value)
+    value["runtime"] = {**value.get("runtime", {}), "answer_tool": True}
+    contracts.validate("agent_spec", value)
+    *rest, whole = checks.build_slots("spec_upload", "C2", value)
+    assert rest == before and (whole["service"], whole["access"], whole["comparable"]) == (None, None, True)
+    for connection, level in (("runner", "C2"), ("api", "C1"), ("spec_upload", "C1")):
+        assert all(s["service"] for s in checks.build_slots(connection, level, value))
+    base = contracts.validate("component_spec", checks.baseline_component(value, whole))
+    checks.check_component(base, whole)
+    checks.check_baseline(base, value, whole)
+    for other in ({**base, "agent_version_id": 7}, checks.baseline_component(value, rest[0])):
+        with pytest.raises(checks.CheckError, match="지금 등록한 에이전트"):
+            checks.check_baseline(other, value, whole)
+
+
+def test_registered_agent_takes_a_whole_agent_candidate(pg):
+    req = copy.deepcopy(load("api_and_jobs.json")["api.register_agent_request"])
+    av = load("agent_version.json")
+    req["version"].update(spec=spec(), connection_type=av["connection_type"], control_level=av["control_level"])
+    req["version"]["spec"]["runtime"] = {**req["version"]["spec"].get("runtime", {}), "answer_tool": True}
+    cli = {"schema_version": 1, "kind": "whole_agent", "run_by": "cli", "agent": {"name": "codex-cli", "version": "1.2.3"},
+           "image_digest": "sha256:" + "a" * 64, "setup_hash": "sha256:" + "a" * 64, "network": "sealed", "model_access": "relay",
+           "models": [{"provider": "openai", "name": "gpt-6.2-sol"}]}
+    with psycopg.connect(pg) as conn:
+        conn.execute("INSERT INTO sa_domains(domain_code,name,status) VALUES (%s,'검사','active') ON CONFLICT DO NOTHING", (req.get("domain_code"),))
+        user = conn.execute("INSERT INTO sa_users(email,name) VALUES ('whole-slot@example.test','등록') RETURNING user_id").fetchone()[0]
+        out = contracts.validate("api", service.register_agent(conn, req, user), part="register_agent_response")
+        whole = out["slots"][-1]
+        assert whole["service"] is None and sum(s["service"] is None for s in out["slots"]) == 1
+        assert conn.execute("SELECT component_kind,is_baseline FROM sa_candidates WHERE candidate_id=%s",
+                            (whole["baseline_candidate_id"],)).fetchone() == ("whole_agent", True)
+        body = {"label": "B", "name": "Codex", "component_spec": cli}
+        assert service.register_candidate(conn, whole["slot_id"], body)
+        with pytest.raises(checks.CheckError, match="에이전트 전체 자리"):
+            service.register_candidate(conn, out["slots"][0]["slot_id"], body)
+        conn.rollback()
 
 
 @pytest.mark.parametrize("connection,level,reason", [

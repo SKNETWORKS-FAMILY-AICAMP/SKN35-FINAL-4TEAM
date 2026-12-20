@@ -2,6 +2,7 @@
 
 # ruff: noqa: E402
 import copy
+import hashlib
 import json
 import sys
 from collections import defaultdict
@@ -30,7 +31,12 @@ def state():
 
 def test_source_unchanged_and_completed_review58_is_inherited(state):
     pack, _, _, report = state
-    assert report["source_files_sha256"] == hashes(SOURCE)
+    current, recorded = hashes(SOURCE), report["source_files_sha256"]
+    assert set(current) == set(recorded)
+    for name, digest in current.items():  # a git checkout may only have switched CRLF to LF (same text)
+        if digest != recorded[name]:
+            data = (SOURCE / name).read_bytes()
+            assert b"\r" not in data and hashlib.sha256(data.replace(b"\n", b"\r\n")).hexdigest() == recorded[name], name
     source = read(SOURCE / "pack.json")
     assert pack_content_hash(source) == report["source_pack_hash"]
     assert pack_content_hash(pack) == report["pack_content_hash"]
