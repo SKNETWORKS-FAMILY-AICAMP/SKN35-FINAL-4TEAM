@@ -67,6 +67,25 @@ def _evaluation_environment_premises(conn, experiment_id):
     return premises
 
 
+def _memo_usage_premises(conn, grading_run_id):
+    """Count observed memo calls in the raw gateway spans for graded trials."""
+    rows = conn.execute(
+        """SELECT ec.label, s.attributes->'gateway.memo_calls'
+             FROM sa_trial_grades g JOIN sa_trials t USING (trial_id)
+             JOIN sa_experiment_candidates ec USING (experiment_candidate_id)
+             JOIN sa_spans s ON s.trial_id=t.trial_id AND s.attempt=t.attempt
+            WHERE g.grading_run_id=%s AND g.grade_status='graded'
+              AND s.kind='plan' AND s.name='gateway' AND s.attributes ? 'gateway.memo_calls'
+            ORDER BY ec.label""", (grading_run_id,),
+    ).fetchall()
+    counts = Counter()
+    for label, calls in rows:
+        if isinstance(calls, dict) and all(type(n) is int and n >= 0 for n in calls.values()):
+            counts[label] += sum(calls.values())
+    return [f"{label} · 메모 도구 사용 {count}회 (채점 완료 시행 기록 기준)"
+            for label, count in sorted(counts.items())]
+
+
 def _details(conn, grading_run_id, candidate_count, evidence):
     grades = conn.execute(
         """SELECT ec.label, template.code, g.trial_id, g.success, g.out_of_scope, g.first_fail_type,
@@ -185,6 +204,7 @@ def build(conn, analysis_id: int, kind: str) -> dict | None:
             absolute_values[base, candidate].append(f"풀이 시간 중앙값 기준 {value_a:.3f}초 · 후보 {value_b:.3f}초")
     premises = _record_source_premises(conn, grading_run_id)
     premises.extend(_evaluation_environment_premises(conn, experiment_id))
+    premises.extend(_memo_usage_premises(conn, grading_run_id))
     reporting = prereg.get("pilot_reporting", {})
     for model, reason in reporting.get("excluded_models", {}).items():
         premises.append(f"기술 관문 제외: {model} · {reason}")

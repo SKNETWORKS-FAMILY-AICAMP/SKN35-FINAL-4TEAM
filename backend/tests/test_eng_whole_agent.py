@@ -1,6 +1,7 @@
 """① 외부 에이전트 등록 계약(whole_agent): 스키마·등록 검사·DB 0020. 실행은 test_eng_external.py (12/19 통보, P-15 CLI 쪽)."""
 
 import copy
+from unittest.mock import MagicMock, Mock
 
 import psycopg
 import pytest
@@ -9,6 +10,7 @@ from psycopg.types.json import Jsonb
 
 from slotagent.common import checks, contracts
 from slotagent.common.snapshot import SnapshotError, merge_snapshot
+from slotagent.intake.service import register_candidate
 
 H = "sha256:" + "a" * 64
 ENGINE = {"schema_version": 1, "kind": "whole_agent", "run_by": "engine"}
@@ -185,6 +187,75 @@ def test_slot_and_candidate_rows(db):
     memo = Jsonb({**CLI, "memo_tools": MEMO})
     refuse(psycopg.errors.CheckViolation, CANDIDATE, slot, "C", "codex", memo, "c", None)
     assert one(CANDIDATE, slot, "C", "codex", memo, "c", user)
+
+
+@pytest.mark.parametrize("component, confirmed", [
+    (ENGINE, None),
+    ({**CLI, "handoff_tools": HANDOFF}, 42),
+    ({**CLI, "memo_tools": MEMO}, 42),
+    ({**CLI, "handoff_tools": HANDOFF, "memo_tools": MEMO}, 42),
+])
+def test_candidate_registration_saves_confirmed_user(component, confirmed):
+    conn = Mock()
+    conn.execute.return_value.fetchone.side_effect = [(None, None, True, SPEC), (8,)]
+    assert register_candidate(conn, 7, {"label": "B", "name": "test", "component_spec": component}, user_id=42) == 8
+    sql, params = conn.execute.call_args.args
+    assert "confirmed_by" in sql and params[-1] == confirmed
+
+
+@pytest.mark.parametrize("component, user, code", [
+    ({**CLI, "memo_tools": MEMO}, None, "invalid_spec"),
+    ({**CLI, "handoff_tools": [{**HANDOFF[0], "name": "todo_write"}], "memo_tools": MEMO}, 42, "invalid_spec"),
+    ({**CLI, "memo_tools": [{**MEMO[0], "name": READ}]}, 42, "invalid_spec"),
+    ({**ENGINE, "agent_version_id": 99}, 42, "not_found"),
+])
+def test_candidate_registration_rejects_before_insert(component, user, code):
+    conn = Mock()
+    conn.execute.return_value.fetchone.side_effect = [(None, None, True, SPEC), None]
+    with pytest.raises(checks.CheckError) as exc:
+        register_candidate(conn, 7, {"label": "B", "name": "test", "component_spec": component}, user_id=user)
+    assert exc.value.code == code
+    assert not any("INSERT INTO sa_candidates" in call.args[0] for call in conn.execute.call_args_list)
+
+
+def test_candidate_registration_checks_comparable_version():
+    conn = Mock()
+    conn.execute.return_value.fetchone.side_effect = [(None, None, True, SPEC), (99, SPEC, False), (8,)]
+    component = {**ENGINE, "agent_version_id": 99}
+    assert register_candidate(conn, 7, {"label": "B", "name": "test", "component_spec": component}, user_id=42) == 8
+    assert conn.execute.call_args_list[1].args[1] == {"version": 99, "user": 42}
+    assert conn.execute.call_args.args[1][-1] is None
+
+
+@pytest.mark.parametrize("idempotency_key", [None, "memo-candidate"])
+def test_candidate_api_passes_authenticated_user(monkeypatch, idempotency_key):
+    from slotagent.api import eng_intake
+
+    conn = MagicMock()
+    conn.execute.return_value.fetchone.return_value = None
+    request = Mock()
+    request.app.state.connect.return_value.__enter__ = Mock(return_value=conn)
+    request.app.state.connect.return_value.__exit__ = Mock(return_value=False)
+    monkeypatch.setattr(eng_intake, "_user", lambda: 42)
+    monkeypatch.setattr(eng_intake, "check_slot_owner", Mock())
+    save = Mock(return_value=8)
+    monkeypatch.setattr(eng_intake.service, "register_candidate", save)
+    body = {"label": "B", "name": "test", "component_spec": {**CLI, "memo_tools": MEMO}}
+    if idempotency_key:
+        body["idempotency_key"] = idempotency_key
+    assert eng_intake.register_candidate_route(request, 7, body) == {"candidate_id": 8}
+    assert save.call_args.kwargs == {"user_id": 42}
+    eng_intake.check_slot_owner.assert_called_once_with(conn, 7, 42)
+
+
+def test_candidate_registration_persists_confirmation_in_db(db):
+    one, _, version, user, conn = db
+    slot = one(SLOT, version, "whole registration", None, None)
+    for label, comp in [("B", {**CLI, "handoff_tools": HANDOFF}), ("C", {**CLI, "memo_tools": MEMO}), ("D", ENGINE)]:
+        candidate = register_candidate(conn, slot, {"label": label, "name": label, "component_spec": comp}, user_id=user)
+        assert conn.execute("SELECT confirmed_by FROM sa_candidates WHERE candidate_id=%s", (candidate,)).fetchone() == (
+            user if label != "D" else None,
+        )
 
 
 LEDGER = """INSERT INTO sa_cost_ledger(source,ref_id,attempt,span_seq,model,in_tokens,out_tokens,cost_krw)
