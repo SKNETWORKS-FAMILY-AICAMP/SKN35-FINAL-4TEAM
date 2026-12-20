@@ -19,5 +19,7 @@ COPY packs /app/packs
 COPY scripts /app/scripts
 COPY backend/db /app/backend/db
 COPY backend/src /app/backend/src
+# Only the user-facing guide is added as a retrieval source.
+COPY docs/chatbot/user-guide/slotagent_user_manual.md /app/docs/chatbot/user-guide/slotagent_user_manual.md
 
 CMD ["python", "-m", "slotagent.workers.eng_serve", "--stdio", "/work/pilot_servers_1205.json", "--grade", "--stats"]

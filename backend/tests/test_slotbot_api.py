@@ -322,3 +322,56 @@ def test_slotbot_api_answers_from_saved_report_and_recovers_candidate(bigger, en
     assert conn.execute("SELECT count(*) FROM sa_jobs WHERE kind='run_trial' AND (payload->>'trial_id')::bigint IN "
                         "(SELECT trial_id FROM sa_trials WHERE experiment_id=%s)",
                         (draft["experiment_id"],)).fetchone()[0] == 0
+
+
+@pytest.mark.parametrize(("question", "heading"), [
+    ("Runner란?", "Runner란 무엇인가요?"),
+    ("소스코드 전체도 올려야 해?", "파일 명세"),
+    ("외부 API 두 개를 어떻게 연결해서 비교해?", "API 연결: 외부 에이전트 두 개를 어떻게 비교하나요?"),
+    ("API A/B 비교 결과로 응답시간과 오류를 볼 수 있나?", "API A/B 비교에서 어떤 결과를 볼 수 있나요?"),
+    ("신뢰 구간이 뭐야?", "신뢰구간"),
+    ("실험 문항 수랑 반복 횟수의 차이", "반복"),
+    ("PDF 보고서 다운로드 하고 싶어", "정식 리포트에서 무엇을 확인할 수 있나요?"),
+    ("양자컴퓨터 가이드 사용법", None),
+])
+def test_slotbot_api_guide_retrieval(monkeypatch, question, heading):
+    store, saver = ExperimentStore(), InMemorySaver()
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "1")
+    monkeypatch.delenv("SLOTAGENT_CHAT_MODEL", raising=False)
+    monkeypatch.setattr(chat.db, "get_database_url", lambda: "unused")
+    monkeypatch.setattr(chat.runtime, "checkpointer", lambda _: nullcontext(saver))
+
+    def forbid_result(*args, **kwargs):
+        pytest.fail("Guide query must not read private experiment results")
+
+    monkeypatch.setattr(chat.results, "answer", forbid_result)
+    client = TestClient(eng_app.create_app(connect=lambda: nullcontext(store)))
+    response = client.post("/api/chat/ask", json={"text": question})
+    assert response.status_code == 200, response.text
+    answer = response.json()
+    assert answer["route"] == "guide"
+    data = answer["sections"][0]["data"]
+    assert data["found"] is (heading is not None)
+    if heading is None:
+        assert data["citations"] == [] and "찾지 못" in data["lines"][0]
+    else:
+        assert any(heading in citation["heading"] for citation in data["citations"])
+        assert all(citation["path"] == chat.guide.PUBLIC_MANUAL for citation in data["citations"])
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "2")
+    assert client.post("/api/chat/ask", json={"text": question, "thread_id": answer["thread_id"]}).status_code == 404
+
+
+def test_slotbot_guide_keeps_selected_experiment_status(monkeypatch):
+    store, saver = ExperimentStore(), InMemorySaver()
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "1")
+    monkeypatch.delenv("SLOTAGENT_CHAT_MODEL", raising=False)
+    monkeypatch.setattr(chat.db, "get_database_url", lambda: "unused")
+    monkeypatch.setattr(chat.runtime, "checkpointer", lambda _: nullcontext(saver))
+    monkeypatch.setattr(chat.eng_experiments, "status", lambda conn, experiment_id: {"status": "running"})
+    client = TestClient(eng_app.create_app(connect=lambda: nullcontext(store)))
+    first = client.post("/api/chat/ask", json={"text": "Runner란?", "experiment_id": 7}).json()
+    assert first["route"] == "guide"
+    second = client.post("/api/chat/ask", json={"text": "Runner 실행 상태 알려줘", "thread_id": first["thread_id"]})
+    assert second.status_code == 200
+    assert second.json()["route"] == "status"
+    assert second.json()["sections"][0]["data"]["status"] == "running"

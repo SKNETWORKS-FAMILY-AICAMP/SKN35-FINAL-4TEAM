@@ -90,7 +90,7 @@ type SlotBotSection =
   | { kind: "result"; available: boolean; data?: ResultAnswer }
   | { kind: "status"; available: boolean; data?: StatusResponse }
   | { kind: "prep"; handed_off: boolean; handoff?: ResultPrepHandoff }
-  | { kind: "guide"; available: boolean };
+  | { kind: "guide"; available: boolean; data?: { found: boolean; lines: string[]; citations: { heading: string; path: string; document_version: string; content_sha256: string }[] } };
 
 export type SlotBotAnswer = {
   thread_id: string;

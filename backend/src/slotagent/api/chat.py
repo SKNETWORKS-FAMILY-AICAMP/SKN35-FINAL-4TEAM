@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, StringConstraints
 from slotagent.api import eng_experiments
 from slotagent.api.eng_intake import _user
 from slotagent.api.intake_chat import ChatText, Id
-from slotagent.chatbot import results
+from slotagent.chatbot import guide, results
 from slotagent.chatbot import router as slotbot
 from slotagent.common import db
 from slotagent.common.checks import CheckError
@@ -57,6 +57,7 @@ def ask(request: Request, body: Question):
 
         readers = slotbot.Readers(
             result=read_result,
+            guide=guide.retrieve,
             status=lambda query: eng_experiments.status(conn, query["experiment_id"]),
         )
         graph = slotbot.build(classifier=classifier, readers=readers).compile(checkpointer=saver)
