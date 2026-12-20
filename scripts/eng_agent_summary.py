@@ -8,7 +8,7 @@
 고객 주소 서버는 자료가 고정되지 않아 성공률 없이 확정 실패와 보류 건수만 냅니다.
 --judged 는 eng_agent_judge.py 결과입니다. 없으면 규칙 채점만이라 통과한 시행도 판정기가 떨어뜨릴 수 있습니다.
 --leak-check 는 이미지 검사를 넣기 전(12/19)에 돌린 시행용입니다. slotagent.engine.eng_image_check 결과의 이미지와 설정 파일 이름이 같을 때만 씁니다.
---experiment 는 풀이가 다 끝난 실험만 봅니다(중간 성적을 미리 보지 않게). held 문항이 섞일 수 있어 문항 코드는 내지 않습니다.
+--experiment 는 풀이가 다 끝난 실험만 봅니다(중간 성적을 미리 보지 않게). held 문항이 섞일 수 있어 문항 코드 대신 풀이 번호만 냅니다.
 """
 
 from __future__ import annotations
@@ -25,6 +25,7 @@ sys.path.insert(0, str(ROOT / "backend/src"))
 
 from psycopg.rows import dict_row  # noqa: E402
 
+from slotagent.common.checks import condition_gate  # noqa: E402
 from slotagent.common.db import connect  # noqa: E402
 from slotagent.common.hashing import canonical_hash  # noqa: E402
 
@@ -121,7 +122,7 @@ def summarize(rows: list[dict], checks: list[dict] = (), judged: list[dict] | No
             "candidate": r["candidate"], "task_code": r["task_code"], "rep": r["rep"], "excluded": why, "outcome": final,
             "fail_reason": r["failure_reason"] if first == FAIL else "judge_failed",
             # 판정기도 틀립니다(12/19 DEPLOY_RECOVERY-X001). 규칙과 갈린 시행은 사람이 기록을 봐야 합니다.
-            "overturned": first == PASS and final == FAIL,
+            "overturned": f"{r['task_code']}#{r['rep']}" if first == PASS and final == FAIL else None,
             "models": [c["model"] for c in r.get("model_calls", []) if c.get("model")],
             "memo_calls": r.get("memo_tools", {}).get("calls", 0), "refused_model_calls": len(r.get("model_rejections", [])),
             "cost_krw": r["cost_krw"], "seconds": r["elapsed_sec"]})
@@ -140,7 +141,7 @@ def _compare(premise: dict, trials: list[dict]) -> dict:
         groups[name] = {
             "trials": len(mine), "scored": len(used), "counts": dict(counts), "rate": _rate(counts),
             "fail_reasons": dict(Counter(t["fail_reason"] for t in used if t["outcome"] == FAIL)),
-            "overturned": sorted(f"{t['task_code']}#{t['rep']}" for t in used if t["overturned"]),
+            "overturned": sorted(t["overturned"] for t in used if t["overturned"]),
             "excluded": dict(Counter(t["excluded"] for t in out)), "excluded_counts": dict(Counter(t["outcome"] for t in out)),
             "models": sorted({m for t in mine for m in t["models"]}),
             "memo_calls": sum(t["memo_calls"] for t in used),
@@ -168,6 +169,17 @@ def _db_outcome(row: dict) -> str:
     if row["grade_status"] != "graded":
         return UNGRADED
     return UNDECIDED if row["judge_status"] != "ok" else PASS if row["success"] else FAIL
+
+
+def _db_overturned(row: dict) -> str | None:
+    """규칙은 다 통과했는데 판정기 표로 떨어진 풀이. 판정기는 규칙에서 떨어진 풀이에도 표를 내므로 관문 조건·정책을 먼저 봅니다.
+    판정 불가는 결과 줄이 없으므로(eng_pipeline) 통과한 줄이 없는 관문 조건은 통과로 세지 않습니다.
+    끝까지 실행한 범위 안 풀이만, 관문 조건이 하나라도 있을 때만 셉니다(채점 팩에서 문항을 못 찾은 경우를 통과로 세지 않게, Codex 12/20).
+    shortcut: 관문인 과정 정책의 판정 불가는 저장되지 않아 구분 못 함, 정책을 관문으로 쓰는 실험을 할 때 저장하도록 고칠 것."""
+    gates = [c["passed"] for c in row["conditions"] or [] if condition_gate(c["kind"], c["spec"])]
+    rules_passed = bool(gates) and all(gates) and not row["policy_failed"]
+    by_judge = _db_outcome(row) == FAIL and row["run_outcome"] == "completed" and not row["out_of_scope"] and row["judge_voted"]
+    return f"풀이 {row['trial_id']}" if by_judge and rules_passed else None
 
 
 def _db_excluded(row: dict) -> str | None:
@@ -204,12 +216,24 @@ def summarize_experiment(conn, experiment_id: int, grading_run_id: int | None = 
             """SELECT ec.label || ' ' || c.name AS candidate, ec.config_snapshot->'whole_agent'->>'run_by' AS run_by,
                       k.code AS task_code, p.rep, t.run_outcome, t.outcome_reason, t.cost_krw::float, t.wall_sec::float,
                       t.container_used, t.relay_used, t.leak_check_clean,
+                      t.trial_id,
+                      (SELECT jsonb_agg(jsonb_build_object('kind', a.kind, 'spec', a.spec, 'passed', EXISTS (
+                           SELECT 1 FROM sa_condition_results r WHERE r.grading_run_id=g.grading_run_id
+                            AND r.trial_id=t.trial_id AND r.answer_condition_id=a.answer_condition_id AND r.passed)))
+                         FROM sa_answer_conditions a JOIN sa_tasks gk USING (task_id) JOIN sa_templates gt USING (template_id)
+                        WHERE gt.pack_version_id=gr.pack_version_id AND gt.code=tp.code AND gk.code=k.code) AS conditions,
+                      coalesce((e.prereg->'process_policy'->>'gate')::boolean, false) AND EXISTS (SELECT 1 FROM sa_policy_results r
+                        WHERE r.grading_run_id=g.grading_run_id AND r.trial_id=t.trial_id AND NOT r.passed) AS policy_failed,
+                      EXISTS (SELECT 1 FROM sa_llm_votes v
+                        WHERE v.grading_run_id=g.grading_run_id AND v.trial_id=t.trial_id) AS judge_voted,
                       g.grade_status, g.success, g.judge_status, g.first_fail_type, g.out_of_scope, s.models, s.gateway
-                 FROM sa_trials p JOIN sa_tasks k USING (task_id)
+                 FROM sa_trials p JOIN sa_tasks k USING (task_id) JOIN sa_templates tp USING (template_id)
+                 JOIN sa_experiments e ON e.experiment_id=p.experiment_id
                  JOIN sa_experiment_candidates ec USING (experiment_candidate_id) JOIN sa_candidates c USING (candidate_id)
                  LEFT JOIN sa_effective_trials t
                    ON t.experiment_candidate_id=p.experiment_candidate_id AND t.task_id=p.task_id AND t.rep=p.rep
-                 LEFT JOIN sa_trial_grades g ON g.trial_id=t.trial_id AND g.grading_run_id=%s
+                 JOIN sa_grading_runs gr ON gr.grading_run_id=%s
+                 LEFT JOIN sa_trial_grades g ON g.trial_id=t.trial_id AND g.grading_run_id=gr.grading_run_id
                  LEFT JOIN LATERAL (
                    SELECT array_agg(DISTINCT coalesce(attributes->>'model.resolved', name)) FILTER (WHERE kind='llm') AS models,
                           (array_agg(attributes ORDER BY seq DESC) FILTER (WHERE kind='plan' AND name='gateway'))[1] AS gateway
@@ -220,7 +244,7 @@ def summarize_experiment(conn, experiment_id: int, grading_run_id: int | None = 
         raise ValueError("에이전트 전체를 비교한 실험이 아닙니다.")
     trials = [{
         "candidate": r["candidate"], "task_code": r["task_code"], "rep": r["rep"], "excluded": _db_excluded(r),
-        "outcome": _db_outcome(r), "overturned": False,
+        "outcome": _db_outcome(r), "overturned": _db_overturned(r),
         "fail_reason": "out_of_scope" if r["out_of_scope"] else r["outcome_reason"] or r["first_fail_type"] or r["run_outcome"],
         "models": r["models"] or [], "memo_calls": sum(((r["gateway"] or {}).get("gateway.memo_calls") or {}).values()),
         "refused_model_calls": len((r["gateway"] or {}).get("gateway.model_rejections") or []),

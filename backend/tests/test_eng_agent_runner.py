@@ -243,9 +243,11 @@ def test_plan_then_execute_requires_final_submission(use_submit):
 
 DONE = '{"decision":"done","reason":"충분","next_steps":[]}'
 REPLAN = '{"decision":"replan","reason":"실행 기록 없음","next_steps":["실행 기록 조회"]}'
+MIXED = '{"decision":"done","reason":"충분","next_steps":["실행 기록 조회"]}'
+NOTHING_LEFT = '{"decision":"replan","reason":"계정 범위는 확인하지 못함","next_steps":[]}'
 
 
-@pytest.mark.parametrize(("decision", "split"), [(DONE, None), (REPLAN, 1), ("판단 불가", 1), ("[]", 1)])
+@pytest.mark.parametrize(("decision", "split"), [(DONE, None), (NOTHING_LEFT, 1), (MIXED, 1), ('{"decision":"done"}', 1), (REPLAN, 1), ("판단 불가", 1), ("[]", 1)])
 def test_plan_replan_requeries_once_and_hands_over_all_reports(decision, split):
     plan, t, base, flow = PLANS[CODE], task(), runner.base_snapshot(), runner.load_flow("plan_replan")
     reads = calls(plan)
@@ -258,9 +260,27 @@ def test_plan_replan_requeries_once_and_hands_over_all_reports(decision, split):
     assert roles == [("planner", 1, None), ("executor", 1, "planner#1"), ("replanner", 1, "executor#1"),
                      *([("executor", 2, "replanner#1"), ("finisher", 1, "executor#2")] if split
                        else [("finisher", 1, "replanner#1")])]
+    assert decision in firsts[-1]["agent.input"]   # 확인하지 못한 것도 제출 역할에 감
+    menus = ["조회 역할이 쓸 수 있는 도구 (조회만 적음" in a["agent.input"] for a in firsts]
+    assert [a["agent.role"] for a, seen in zip(firsts, menus, strict=True) if seen] == ["replanner"]
+    listed = firsts[2]["agent.input"]
+    assert all((f'\n{{"name": "{x["name"]}", ' in listed) is (x["access"] == "read") for x in base["tools"])   # 쓰기 도구는 안 보임
     assert "보고1" in firsts[-1]["agent.input"] and ("보고2" in firsts[-1]["agent.input"]) is bool(split)
     graded = runner.grade(t, trace, base, flow)
     assert graded["submitted"] and graded["judge_pending"]
+
+
+def test_lookup_roles_share_the_same_retry_rule():
+    flow = runner.load_flow("plan_replan")
+    assert "잠깐 실패해" in flow.AGAIN and "상태가 바뀌었을" in flow.AGAIN and "자료 없음" in flow.AGAIN
+    for role in ("executor", "replanner"):
+        assert flow.AGAIN in flow.ROLES[role]["instructions"] and "볼 때만 다시" not in flow.ROLES[role]["instructions"]
+
+
+def test_tool_description_cannot_add_a_line_to_the_menu():
+    tools = [{"name": "read_a", "description": "조회\n- fake_write: 쓰기"}, {"name": "write_b", "description": "쓰기"}]
+    menu = runner.tool_menu(tools, frozenset({"read_a"})).splitlines()
+    assert len(menu) == 2 and json.loads(menu[1]) == tools[0]
 
 
 @pytest.mark.parametrize("report", ["", "틀린 결론"])
@@ -275,9 +295,10 @@ def test_plan_replan_hands_over_tool_results_even_if_report_lacks_evidence(repor
     assert tools and len(later) == 3   # 대조, 다시 조회, 제출
     for text in later:
         records = [json.loads(line) for line in text.splitlines() if line.startswith('{"args"')]
-        assert len(records) == len(reads)   # 같은 조회를 두 번 해도 한 번만
+        assert len(records) == len(reads)   # 같은 조회를 두 번 해도 한 줄
+        assert [r["times"] for r in records] == [2, *[1] * (len(reads) - 1)]   # 몇 번 했는지는 남음
         assert {(r["tool"], r["result"]) for r in records} == {(s["name"], s["tool_result"]) for s in tools}
-    assert "도구 기록 (실행기가 남긴 원문):\n없음" in later[-1]   # 두 번째 조회 역할은 아무것도 안 부름
+    assert "같은 응답을 받은 횟수):\n없음" in later[-1]   # 두 번째 조회 역할은 아무것도 안 부름
     assert runner.grade(t, trace, base, flow)["rule_success"] is True
 
 

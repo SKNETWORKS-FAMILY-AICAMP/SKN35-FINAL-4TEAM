@@ -4,7 +4,7 @@ import pytest
 from test_eng_external import memo_trial, solve
 from test_eng_external import outside as outside
 from test_eng_gateway import connect  # noqa: F401  (scripts 경로를 넣음)
-from test_eng_pipeline import NO_WRITE, set_conditions
+from test_eng_pipeline import NO_WRITE, info, set_conditions
 from test_eng_worker import dependencies
 from test_eng_worker import engine_db as engine_db
 from test_eng_worker import experiment as experiment
@@ -22,10 +22,10 @@ def correct(conn, item):
     return Verdict("correct")
 
 
-def run_and_grade(experiment, verdict=correct, cli=solve):
+def run_and_grade(experiment, verdict=correct, cli=solve, conditions=(NO_WRITE,)):
     """우리 엔진(A)과 외부 CLI(B)를 한 번씩 돌리고 채점까지."""
     conn, ids = experiment
-    set_conditions(conn, ids["trials"][0], NO_WRITE)
+    set_conditions(conn, ids["trials"][0], *conditions)
     run_trial(conn, ids["trials"][0], deps=dependencies())
     cli(conn, ids["trials"][1])
     run_id = conn.execute("SELECT grading_run_id FROM sa_grading_runs WHERE experiment_id=%s", (ids["experiment"],)).fetchone()[0]
@@ -54,6 +54,43 @@ def test_failed_undecidable_and_unclean_trials_are_told_apart(experiment, outsid
     result = summary.summarize_experiment(conn, exp)["candidates"]
     assert result[CLI]["rate"] is None and result[CLI]["excluded"] == {"이미지에 팩 흔적이 있거나 다 못 봄": 1}
     assert result[CLI]["excluded_counts"] == {"통과": 1}
+
+
+def judged_wrong(conn, item):
+    """② 판정기처럼 표를 남기고 떨어뜨림."""
+    conn.execute("INSERT INTO sa_llm_votes(grading_run_id,trial_id,question_kind,vote_no,model,answer,quote) "
+                 "VALUES (%s,%s,'grounded',1,'m','no','q')", (item.grading_run_id, item.trial_id))
+    return Verdict("wrong_assertion", "final_answer")
+
+
+@whole
+@pytest.mark.parametrize(("condition", "found"), [
+    (NO_WRITE, True), (info("답에 없는 값"), False),   # 우리 엔진의 답은 문장이라 같은 조건이 판정 불가
+])
+def test_only_failures_decided_by_the_judge_are_listed(experiment, outside, condition, found):
+    conn, ids = experiment
+    set_conditions(conn, ids["trials"][0], condition)
+    conn, exp, _ = run_and_grade(experiment, judged_wrong, conditions=())
+    result = summary.summarize_experiment(conn, exp)
+    expected = [f"풀이 {ids['trials'][1]}"] if found else []
+    assert result["candidates"][CLI]["counts"] == {"실패": 1} and result["candidates"][CLI]["overturned"] == expected
+    assert result["candidates"][ENGINE]["overturned"] == ([f"풀이 {ids['trials'][0]}"] if found else [])
+    text = summary.render(result)
+    assert ("사람이 확인할 것" in text) == found and "T2-0" not in text
+
+
+GATE, NOTE = {"kind": "info", "spec": {}, "passed": True}, {"kind": "info", "spec": {"gate": False}, "passed": False}
+
+
+@pytest.mark.parametrize(("change", "found"), [
+    ({}, True), ({"conditions": [GATE, NOTE]}, True), ({"run_outcome": "agent_error"}, False), ({"out_of_scope": True}, False),
+    ({"conditions": None}, False), ({"conditions": [NOTE]}, False), ({"conditions": [GATE, {**GATE, "passed": False}]}, False),
+    ({"policy_failed": True}, False), ({"judge_voted": False}, False), ({"success": True}, False), ({"judge_status": "undecidable"}, False),
+])
+def test_overturned_needs_a_finished_trial_that_passed_every_gate(change, found):
+    row = {"trial_id": 7, "run_outcome": "completed", "grade_status": "graded", "judge_status": "ok", "success": False,
+           "out_of_scope": False, "judge_voted": True, "policy_failed": False, "conditions": [GATE], **change}
+    assert summary._db_overturned(row) == ("풀이 7" if found else None)
 
 
 @pytest.mark.parametrize(("row", "expected"), [

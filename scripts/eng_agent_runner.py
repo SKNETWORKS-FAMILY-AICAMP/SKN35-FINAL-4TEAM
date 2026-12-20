@@ -31,6 +31,7 @@ import importlib.util
 import json
 import sys
 import time
+from collections import Counter
 from decimal import Decimal
 from pathlib import Path
 
@@ -126,12 +127,21 @@ def merge(parts: list[dict], final: str | None, last: dict | None) -> dict:
 
 
 def tool_records(spans: list[dict]) -> str:
-    """역할이 실제로 받은 도구 응답. 모델이 쓴 보고는 근거를 빠뜨릴 수 있어 trace 에서 만듦. 같은 호출·같은 응답은 한 번만."""
-    rows = dict.fromkeys(
-        json.dumps({"tool": s["name"], "args": s.get("tool_args"), "result": s.get("tool_result")},
-                   ensure_ascii=False, sort_keys=True)
+    """역할이 실제로 받은 도구 응답. 모델이 쓴 보고는 근거를 빠뜨릴 수 있어 trace 에서 만듦. 같은 호출·같은 응답은 한 줄로 묶고
+    몇 번 했는지(times) 적음. 횟수가 없으면 다음 역할이 재시도가 남았다고 잘못 셉니다(12/20 실제 실행)."""
+    rows = Counter(
+        json.dumps([s["name"], s.get("tool_args"), s.get("tool_result")], ensure_ascii=False, sort_keys=True)
         for s in spans if s["kind"] == "tool")
-    return "도구 기록 (실행기가 남긴 원문):\n" + ("\n".join(rows) or "없음")
+    lines = [json.dumps(dict(zip(("tool", "args", "result"), json.loads(row), strict=True), times=n), ensure_ascii=False, sort_keys=True)
+             for row, n in rows.items()]
+    return "도구 기록 (실행기가 남긴 원문, times = 같은 응답을 받은 횟수):\n" + ("\n".join(lines) or "없음")
+
+
+def tool_menu(tools: list[dict], names: frozenset[str]) -> str:
+    """도구를 직접 안 쓰는 역할에 주는 조회 도구 목록. 없으면 있지도 않은 자료를 찾으라고 합니다(12/20)."""
+    return "조회 역할이 쓸 수 있는 도구 (조회만 적음, 확인·쓰기 도구는 뺀 목록):\n" + "\n".join(
+        json.dumps({"name": t["name"], "description": t["description"]}, ensure_ascii=False)   # 설명의 줄바꿈이 새 항목·지시처럼 보이지 않게
+        for t in tools if t["name"] in names)
 
 
 def _stopped(reason: str) -> dict:
@@ -162,6 +172,8 @@ def run_trial(flow, task: dict, seed: int, model, base: dict, *, call_tool=None,
             raise _Stop(_stopped("timeout_wall_clock"))
         if left < 1:
             raise _Stop(_stopped("agent_max_steps"))
+        if spec.get("see_tools"):
+            text = f"{text}\n\n{tool_menu(base['tools'], read_tools)}"
         snap = copy.deepcopy(base)
         snap["instructions"] = spec["instructions"]
         snap["runtime"] = {**snap["runtime"], "answer_tool": False, "require_tool_call": False,
