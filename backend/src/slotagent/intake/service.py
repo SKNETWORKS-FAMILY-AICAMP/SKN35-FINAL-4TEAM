@@ -216,7 +216,7 @@ def list_candidates(conn, slot_id: int, user_id: int) -> dict:
     return {"slot_id": slot_id, "candidates": candidates}
 
 
-def register_candidate(conn, slot_id: int, req: dict) -> int:
+def register_candidate(conn, slot_id: int, req: dict, *, user_id: int | None = None) -> int:
     """후보 등록 요청과 Slot 적합성을 검사하고 저장된 후보 ID를 반환한다."""
     # ① 요청 JSON 검증
     contracts.validate("api", req, part="register_candidate_request")
@@ -225,9 +225,9 @@ def register_candidate(conn, slot_id: int, req: dict) -> int:
     # ② Slot 조회 (comparable 포함)
     row = conn.execute(
         """
-        SELECT service, access, comparable
-        FROM sa_slots
-        WHERE slot_id = %s
+        SELECT s.service, s.access, s.comparable, v.spec
+        FROM sa_slots s JOIN sa_agent_versions v USING (agent_version_id)
+        WHERE s.slot_id = %s
         """,
         (slot_id,),
     ).fetchone()
@@ -248,6 +248,19 @@ def register_candidate(conn, slot_id: int, req: dict) -> int:
     # ⑤ 후보가 Slot에 적합한지 확인
     checks.check_component(comp, slot)
 
+    confirmed_by = None
+    if comp["kind"] == "whole_agent":
+        other = None
+        needs_confirmation = "handoff_tools" in comp or "memo_tools" in comp
+        version_id = comp.get("agent_version_id")
+        if (needs_confirmation or version_id is not None) and user_id is None:
+            raise checks.CheckError("invalid_spec", ["후보 구성을 확인한 사용자가 필요합니다."])
+        if version_id is not None:
+            other = checks.comparable_version(conn, version_id, user_id)
+        checks.check_whole_agent(comp, row[3], other)
+        if needs_confirmation:
+            confirmed_by = user_id
+
     # ⑤-1 도구 등록 제약 검사
     _check_registration_tools(
         comp.get("tools", []),
@@ -260,9 +273,9 @@ def register_candidate(conn, slot_id: int, req: dict) -> int:
         INSERT INTO sa_candidates (
             slot_id, label, name, component_kind,
             component_spec, spec_schema_version,
-            spec_hash, is_baseline
+            spec_hash, is_baseline, confirmed_by
         )
-        VALUES (%s, %s, %s, %s, %s, %s, %s, FALSE)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, FALSE, %s)
         RETURNING candidate_id
         """,
         (
@@ -273,6 +286,7 @@ def register_candidate(conn, slot_id: int, req: dict) -> int:
             Jsonb(comp),
             comp["schema_version"],
             canonical_hash(comp),
+            confirmed_by,
         ),
     ).fetchone()
 

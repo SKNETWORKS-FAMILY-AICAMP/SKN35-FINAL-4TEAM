@@ -1,9 +1,13 @@
 import { expect, test } from "@playwright/test";
 import example from "../../contracts/examples/grading_analysis_report.json";
 
-test("SlotBot keeps the same thread for a compound question and its follow-up", async ({ page }) => {
+test("SlotBot keeps the same thread for follow-ups and hands off to approved preparation", async ({ page }) => {
   const thread = "0123456789abcdef0123456789abcdef";
   const questions: { text: string; thread_id: string | null; experiment_id: number }[] = [];
+  const prepThread = "fedcba9876543210fedcba9876543210";
+  const handoffId = "11111111111111111111111111111111";
+  const approvals: string[] = [];
+  await page.route("**/api/auth/options", (route) => route.fulfill({ json: { providers: [], consent_version: null } }));
   await page.route("**/api/experiments/7/status", (route) => route.fulfill({ json: {
     status: "done", trials: { pending: 0, running: 0, finished: 3, error: 0, cancelled: 0 },
     trials_total: 3, cost_krw: 0,
@@ -18,6 +22,12 @@ test("SlotBot keeps the same thread for a compound question and its follow-up", 
   await page.route("**/api/chat/ask", async (route) => {
     const question = route.request().postDataJSON();
     questions.push(question);
+    if (question.text.includes("다음 실험")) {
+      return route.fulfill({ json: { thread_id: thread, message: "", next_action: null, sections: [{
+        kind: "prep", handed_off: true, handoff: { id: handoffId, experiment_id: 7,
+          request: question.text, goal: "비용을 줄이고 성공률 유지", priority: "success_rate", candidates: ["B"], aspects: ["success_rate"] },
+      }] } });
+    }
     const metrics = question.thread_id ? ["후보 B · 판단 보류"] :
       ["후보 B · 성공 1건당 풀이 비용 4원", "후보 B · 신뢰구간에 0 포함", "실패 시행 #44"];
     await route.fulfill({ json: {
@@ -29,6 +39,20 @@ test("SlotBot keeps the same thread for a compound question and its follow-up", 
         },
       }],
     } });
+  });
+  await page.route("**/api/chat/threads/from-result", (route) => {
+    expect(route.request().postDataJSON()).toEqual({ thread_id: thread, handoff_id: handoffId });
+    return route.fulfill({ json: { thread_id: prepThread, pending: { kind: "goal", goal: {
+      text: "비용을 줄이고 성공률 유지", focus: ["accuracy", "cost"], priority: "accuracy",
+    } } } });
+  });
+  await page.route(`**/api/chat/threads/${prepThread}/answers`, (route) => {
+    const body = route.request().postDataJSON();
+    approvals.push(body.kind);
+    if (body.kind === "goal") return route.fulfill({ json: { thread_id: prepThread, pending: { kind: "plan", hash: "plan-hash",
+      summary: { candidates: [1, 2], n_tasks: 4, reps: 3, trials: 24, reason: "성공률 우선" } } } });
+    expect(body.approval_hash).toBe("plan-hash");
+    return route.fulfill({ json: { thread_id: prepThread, pending: { kind: "draft", experiment_id: 99 } } });
   });
   await page.goto("/?experiment=7");
   const openChat = page.getByRole("button", { name: "SlotBot에게 실험 결과 묻기" });
@@ -53,4 +77,18 @@ test("SlotBot keeps the same thread for a compound question and its follow-up", 
     { text: first, thread_id: null, experiment_id: 7 },
     { text: followUp, thread_id: thread, experiment_id: 7 },
   ]);
+  await input.fill("그 기준으로 다음 실험을 설계해 줘");
+  await send.click();
+  await expect(chat.getByText("우선 기준: 성공률")).toBeVisible();
+  await expect(chat.getByText("참고 후보: B")).toBeVisible();
+  await chat.getByRole("button", { name: "이 기준으로 목표 확인" }).click();
+  await expect(chat.getByRole("button", { name: "목표 확인", exact: true })).toBeVisible();
+  expect(approvals).toEqual([]);
+  await chat.getByRole("button", { name: "목표 확인", exact: true }).click();
+  await expect(chat.getByRole("button", { name: "계획 승인 및 초안 저장" })).toBeVisible();
+  expect(approvals).toEqual(["goal"]);
+  await chat.getByRole("button", { name: "계획 승인 및 초안 저장" }).click();
+  await expect(chat.getByText("실험 #99 초안을 저장했어요.")).toBeVisible();
+  await expect(chat.getByRole("link", { name: "실험 실행 화면 열기" })).toHaveAttribute("href", "/?experiment=99");
+  expect(approvals).toEqual(["goal", "plan"]);
 });

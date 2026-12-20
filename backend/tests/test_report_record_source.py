@@ -4,7 +4,7 @@ import pytest
 from conftest import load
 
 from slotagent.common.contracts import validate
-from slotagent.reports import _record_source_premises, _required_read_count, pdf
+from slotagent.reports import _memo_usage_premises, _record_source_premises, _required_read_count, pdf
 
 
 @pytest.mark.parametrize(("caps", "count"), [
@@ -58,3 +58,35 @@ def test_record_source_premises_stay_schema_valid_and_are_printed_in_pdf(monkeyp
     result = pdf.render_report_pdf({"report_id": 1, "experiment_id": 1, "content": content})
     assert result.startswith(b"%PDF-")
     assert all(premise in texts for premise in content["premises"])
+
+
+def test_memo_usage_is_aggregated_per_candidate_and_printed_in_pdf(monkeypatch):
+    conn = Mock()
+    conn.execute.return_value.fetchall.return_value = [
+        ("B", {"TodoWrite": 2, "ReadMemo": 1}), ("B", {"TodoWrite": 2}),
+        ("A", {}), ("C", None), ("D", {"bad": -1}), ("E", {"bad": True}),
+    ]
+    premises = _memo_usage_premises(conn, 42)
+    assert premises == [
+        "A · 메모 도구 사용 0회 (채점 완료 시행 기록 기준)",
+        "B · 메모 도구 사용 5회 (채점 완료 시행 기록 기준)",
+    ]
+    sql, params = conn.execute.call_args.args
+    assert params == (42,)
+    assert "s.attempt=t.attempt" in sql and "s.kind='plan'" in sql and "s.name='gateway'" in sql
+    assert "g.grade_status='graded'" in sql and "gateway.memo_calls" in sql
+    content = load("grading_analysis_report.json")["report_content"][0]
+    content["premises"] = premises
+    validate("report_content", content)
+    original = pdf.Paragraph
+    texts = []
+
+    def capture(text, *args, **kwargs):
+        texts.append(text)
+        return original(text, *args, **kwargs)
+
+    monkeypatch.setattr(pdf, "Paragraph", capture)
+    assert pdf.render_report_pdf({"report_id": 1, "experiment_id": 1, "content": content}).startswith(b"%PDF-")
+    assert all(premise in texts for premise in premises)
+    conn.execute.return_value.fetchall.return_value = []
+    assert _memo_usage_premises(conn, 42) == []

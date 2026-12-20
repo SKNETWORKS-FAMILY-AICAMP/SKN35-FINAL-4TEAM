@@ -51,7 +51,7 @@ export const createExperiment = (req: CreateExperimentRequest) => call<CreateExp
 
 export type ChatContext = { agent_version_id: number; slot_id: number; pack_version_id: number };
 type ChatPending =
-  | { kind: "goal"; goal: { focus?: string[]; text?: string } }
+  | { kind: "goal"; goal: { focus?: string[]; text?: string; priority?: string | null; reference_candidates?: string[] } }
   | { kind: "plan"; hash: string; summary: { candidates: number[]; n_tasks: number; reps: number; trials: number; reason: string } }
   | { kind: "draft"; experiment_id: number }
   | { kind: "blocked"; error: { code: string } };
@@ -59,6 +59,8 @@ export type ChatTurn = { thread_id: string; pending: ChatPending | null };
 
 export const startChat = (context: ChatContext, text: string) =>
   call<ChatTurn>("/api/chat/threads", "POST", { ...context, text });
+export const startChatFromResult = (threadId: string, handoffId: string) =>
+  call<ChatTurn>("/api/chat/threads/from-result", "POST", { thread_id: threadId, handoff_id: handoffId });
 export const answerChat = (threadId: string, kind: "goal" | "plan", action: "approve" | "reject", approvalHash?: string) =>
   call<ChatTurn>(`/api/chat/threads/${threadId}/answers`, "POST", { kind, action, approval_hash: approvalHash });
 
@@ -79,10 +81,15 @@ export type ResultAnswer = { message: string } | {
 export const askResult = (id: number, text: string) =>
   call<ResultAnswer>(`/api/chat/experiments/${id}/questions`, "POST", { text });
 
+export type ResultPrepHandoff = {
+  id: string; experiment_id: number; request: string; goal: string | null;
+  priority: string | null; candidates: string[]; aspects: string[];
+};
+
 type SlotBotSection =
   | { kind: "result"; available: boolean; data?: ResultAnswer }
   | { kind: "status"; available: boolean; data?: StatusResponse }
-  | { kind: "prep"; handed_off: boolean }
+  | { kind: "prep"; handed_off: boolean; handoff?: ResultPrepHandoff }
   | { kind: "guide"; available: boolean };
 
 export type SlotBotAnswer = {

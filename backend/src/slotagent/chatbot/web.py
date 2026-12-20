@@ -14,11 +14,19 @@ def _view(graph, thread_id: str) -> dict:
     return {"thread_id": thread_id, "pending": pending}
 
 
-def start(graph, *, user_id: int, text: str, agent_version_id: int, slot_id: int, pack_version_id: int) -> dict:
-    thread_id = uuid4().hex
+def start(graph, *, user_id: int, text: str, agent_version_id: int, slot_id: int, pack_version_id: int,
+          comparison_context: dict | None = None, thread_id: str | None = None) -> dict:
+    if thread_id is not None:
+        existing = graph.get_state(runtime.config(thread_id)).values
+        if existing:
+            if existing.get("user_id") != user_id:
+                raise CheckError("not_found", ["대화를 찾을 수 없습니다."])
+            return _view(graph, thread_id)
+    thread_id = thread_id or uuid4().hex
     runtime.step(graph, {
         "user_id": user_id, "text": text, "agent_version_id": agent_version_id,
         "slot_id": slot_id, "pack_version_id": pack_version_id,
+        **({"comparison_context": comparison_context} if comparison_context else {}),
     }, thread_id)
     return _view(graph, thread_id)
 

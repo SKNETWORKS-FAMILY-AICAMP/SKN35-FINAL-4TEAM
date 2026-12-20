@@ -57,6 +57,7 @@ class OrchState(TypedDict, total=False):
     # 대상 (호출자가 정해 넘김. LLM 은 목표만 구조화)
     user_id: int
     text: str
+    comparison_context: dict         # server-verified result handoff; not a run approval
     agent_version_id: int
     slot_id: int
     pack_version_id: int
@@ -139,7 +140,16 @@ def run_hash(state: OrchState) -> str:
 def build(backend: Backend, brain: Brain) -> StateGraph:
     def goal(state: OrchState):
         try:
-            return Command(goto="goal_ok", update={"goal": brain.goal(state["text"])})
+            goal = brain.goal(state["text"])
+            context = state.get("comparison_context")
+            if context:
+                axes = {"cost_per_success": "cost", "success_rate": "accuracy", "latency_p50": "latency"}
+                priority = axes.get(context.get("priority"))
+                focus = [priority, *(axes.get(a) for a in context.get("aspects", [])), *goal.get("focus", [])]
+                goal = {**goal, "focus": list(dict.fromkeys(f for f in focus if f in axes.values())),
+                        "priority": priority, "reference_candidates": context.get("reference_candidates", []),
+                        "source_experiment_id": context["source_experiment_id"]}
+            return Command(goto="goal_ok", update={"goal": goal})
         except ModelError as e:
             return _blocked("goal", "model_error", str(e))
 
