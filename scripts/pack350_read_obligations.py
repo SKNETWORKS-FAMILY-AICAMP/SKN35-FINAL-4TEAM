@@ -77,6 +77,22 @@ def requirements(task):
     code, template = task["code"], task["template"]
     required = set(SOURCES[template].split())
     optional = {}
+    # Selected revised requests explicitly require a business-key join; older packs
+    # and the other variants retain their original source inventory.
+    if "필요한 원본을 전체 조회한 뒤 키로 결합" in task["prompt"]:
+        extra = {
+            "CONFIRMED_ISSUE_CREATE": "list_deployments",
+            "ISSUE_ROUTING_APPROVAL": "get_incident_detail",
+            "ISSUE_DUPLICATE_PREVENTION": "read_incident_aliases",
+            "UPSTREAM_FAILURE_EVIDENCE": "list_service_dependencies",
+            "TRACE_REQUEST_RECONSTRUCTION": "get_execution_logs",
+            "NESTED_JSON_LOG_TYPES": "list_deployments",
+            "ERROR_RATE_TRAFFIC_NORMALIZED": "list_deployments",
+            "REPORT_FIELD_REDACTION": "get_execution_logs",
+            "SLACK_INCIDENT_CORRECTION_UPDATE": "read_incident_aliases",
+            "PARTIAL_WRITE_RECONCILIATION": "list_request_outcomes",
+        }
+        required.add(extra[template])
     if template == "ERROR_COUNTS_BEFORE_AFTER" and "validation_traffic" in task["prompt"]:
         required.add("list_change_events")
     # The untouched variants have simpler public requests than the two harder dev variants.

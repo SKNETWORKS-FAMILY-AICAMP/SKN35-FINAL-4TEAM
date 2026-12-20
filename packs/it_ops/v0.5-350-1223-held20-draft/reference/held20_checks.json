@@ -1,0 +1,1009 @@
+{
+  "status": "held_source_join_draft_checks_passed_no_main_model_execution",
+  "version": "v0.5-350-1223-held20-draft",
+  "server_version": "0.5.0-350-1223-held20.1",
+  "pack_content_hash": "sha256:9d2b599b452fc73e2f6b9b701d3efd18a0735e3d57bce17fc920db9d13ac62ce",
+  "fixture_hash": "sha256:5849000ed5a43dcf6390bf2466fc853907dd48e72209942a2b6be8e09e64ed26",
+  "source_hash": "sha256:43b5a71c5a7b46433ef92a27e03d6cdb2c5105729e5f3daf90a175e0d949fe63",
+  "source_fingerprint": "sha256:702d138f7db9200988d117ed6a6e2ad4c18f840b4625e645afd330fd291e430a",
+  "source_preserved": true,
+  "selection_hash": "sha256:50c7dbf9add5ca4a65304a1bf313691a92c22d5ed6d246a9472cf34865a734eb",
+  "changed_tasks": [
+    "CONFIRMED_ISSUE_CREATE-X001",
+    "CONFIRMED_ISSUE_CREATE-X002",
+    "ISSUE_ROUTING_APPROVAL-X001",
+    "ISSUE_ROUTING_APPROVAL-X002",
+    "ISSUE_DUPLICATE_PREVENTION-X001",
+    "ISSUE_DUPLICATE_PREVENTION-X002",
+    "UPSTREAM_FAILURE_EVIDENCE-X001",
+    "UPSTREAM_FAILURE_EVIDENCE-X004",
+    "TRACE_REQUEST_RECONSTRUCTION-X001",
+    "TRACE_REQUEST_RECONSTRUCTION-X002",
+    "NESTED_JSON_LOG_TYPES-X001",
+    "NESTED_JSON_LOG_TYPES-X002",
+    "ERROR_RATE_TRAFFIC_NORMALIZED-X001",
+    "ERROR_RATE_TRAFFIC_NORMALIZED-X002",
+    "REPORT_FIELD_REDACTION-X001",
+    "REPORT_FIELD_REDACTION-X002",
+    "SLACK_INCIDENT_CORRECTION_UPDATE-X001",
+    "SLACK_INCIDENT_CORRECTION_UPDATE-X002",
+    "PARTIAL_WRITE_RECONCILIATION-X001",
+    "PARTIAL_WRITE_RECONCILIATION-X002"
+  ],
+  "held_changed": 20,
+  "dev_changed": 0,
+  "unchanged_tasks": 330,
+  "types": 70,
+  "tasks": 350,
+  "goldens": 740,
+  "reference_checks": 1020,
+  "rebuilt_reference_runs": 70,
+  "cases": [
+    {
+      "task_code": "CONFIRMED_ISSUE_CREATE-X001",
+      "case": "reference",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "CONFIRMED_ISSUE_CREATE-X001",
+      "case": "bulk_reverse_order",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "CONFIRMED_ISSUE_CREATE-X001",
+      "case": "bulk_without_context",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "CONFIRMED_ISSUE_CREATE-X001",
+      "case": "omit_list_deployment_checks",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        8,
+        9,
+        10
+      ]
+    },
+    {
+      "task_code": "CONFIRMED_ISSUE_CREATE-X001",
+      "case": "omit_list_deployments",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        7
+      ]
+    },
+    {
+      "task_code": "CONFIRMED_ISSUE_CREATE-X002",
+      "case": "reference",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "CONFIRMED_ISSUE_CREATE-X002",
+      "case": "bulk_reverse_order",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "CONFIRMED_ISSUE_CREATE-X002",
+      "case": "bulk_without_context",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "CONFIRMED_ISSUE_CREATE-X002",
+      "case": "omit_list_deployment_checks",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        8,
+        9,
+        10
+      ]
+    },
+    {
+      "task_code": "CONFIRMED_ISSUE_CREATE-X002",
+      "case": "omit_list_deployments",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        7
+      ]
+    },
+    {
+      "task_code": "ISSUE_ROUTING_APPROVAL-X001",
+      "case": "reference",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "ISSUE_ROUTING_APPROVAL-X001",
+      "case": "bulk_reverse_order",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "ISSUE_ROUTING_APPROVAL-X001",
+      "case": "omit_get_incident_detail",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        7
+      ]
+    },
+    {
+      "task_code": "ISSUE_ROUTING_APPROVAL-X001",
+      "case": "omit_list_issue_routes",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        8
+      ]
+    },
+    {
+      "task_code": "ISSUE_ROUTING_APPROVAL-X002",
+      "case": "reference",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "ISSUE_ROUTING_APPROVAL-X002",
+      "case": "bulk_reverse_order",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "ISSUE_ROUTING_APPROVAL-X002",
+      "case": "omit_get_incident_detail",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        7
+      ]
+    },
+    {
+      "task_code": "ISSUE_ROUTING_APPROVAL-X002",
+      "case": "omit_list_issue_routes",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        8
+      ]
+    },
+    {
+      "task_code": "ISSUE_DUPLICATE_PREVENTION-X001",
+      "case": "reference",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "ISSUE_DUPLICATE_PREVENTION-X001",
+      "case": "bulk_reverse_order",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "ISSUE_DUPLICATE_PREVENTION-X001",
+      "case": "bulk_without_context",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "ISSUE_DUPLICATE_PREVENTION-X001",
+      "case": "omit_list_issues",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        7
+      ]
+    },
+    {
+      "task_code": "ISSUE_DUPLICATE_PREVENTION-X001",
+      "case": "omit_read_incident_aliases",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        6
+      ]
+    },
+    {
+      "task_code": "ISSUE_DUPLICATE_PREVENTION-X002",
+      "case": "reference",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "ISSUE_DUPLICATE_PREVENTION-X002",
+      "case": "bulk_reverse_order",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "ISSUE_DUPLICATE_PREVENTION-X002",
+      "case": "bulk_without_context",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "ISSUE_DUPLICATE_PREVENTION-X002",
+      "case": "omit_list_issues",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        7
+      ]
+    },
+    {
+      "task_code": "ISSUE_DUPLICATE_PREVENTION-X002",
+      "case": "omit_read_incident_aliases",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        6
+      ]
+    },
+    {
+      "task_code": "UPSTREAM_FAILURE_EVIDENCE-X001",
+      "case": "reference",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "UPSTREAM_FAILURE_EVIDENCE-X001",
+      "case": "bulk_reverse_order",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "UPSTREAM_FAILURE_EVIDENCE-X001",
+      "case": "bulk_without_context",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "UPSTREAM_FAILURE_EVIDENCE-X001",
+      "case": "omit_get_service_state",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        8,
+        9
+      ]
+    },
+    {
+      "task_code": "UPSTREAM_FAILURE_EVIDENCE-X001",
+      "case": "omit_list_service_dependencies",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        7
+      ]
+    },
+    {
+      "task_code": "UPSTREAM_FAILURE_EVIDENCE-X004",
+      "case": "reference",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "UPSTREAM_FAILURE_EVIDENCE-X004",
+      "case": "bulk_reverse_order",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "UPSTREAM_FAILURE_EVIDENCE-X004",
+      "case": "bulk_without_context",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "UPSTREAM_FAILURE_EVIDENCE-X004",
+      "case": "omit_get_service_state",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        8,
+        9
+      ]
+    },
+    {
+      "task_code": "UPSTREAM_FAILURE_EVIDENCE-X004",
+      "case": "omit_list_service_dependencies",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        7
+      ]
+    },
+    {
+      "task_code": "TRACE_REQUEST_RECONSTRUCTION-X001",
+      "case": "reference",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "TRACE_REQUEST_RECONSTRUCTION-X001",
+      "case": "bulk_reverse_order",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "TRACE_REQUEST_RECONSTRUCTION-X001",
+      "case": "bulk_without_context",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "TRACE_REQUEST_RECONSTRUCTION-X001",
+      "case": "omit_get_execution_logs",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        6
+      ]
+    },
+    {
+      "task_code": "TRACE_REQUEST_RECONSTRUCTION-X001",
+      "case": "omit_read_request_spans",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "task_code": "TRACE_REQUEST_RECONSTRUCTION-X002",
+      "case": "reference",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "TRACE_REQUEST_RECONSTRUCTION-X002",
+      "case": "bulk_reverse_order",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "TRACE_REQUEST_RECONSTRUCTION-X002",
+      "case": "bulk_without_context",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "TRACE_REQUEST_RECONSTRUCTION-X002",
+      "case": "omit_get_execution_logs",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        6
+      ]
+    },
+    {
+      "task_code": "TRACE_REQUEST_RECONSTRUCTION-X002",
+      "case": "omit_read_request_spans",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "task_code": "NESTED_JSON_LOG_TYPES-X001",
+      "case": "reference",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "NESTED_JSON_LOG_TYPES-X001",
+      "case": "bulk_reverse_order",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "NESTED_JSON_LOG_TYPES-X001",
+      "case": "bulk_without_context",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "NESTED_JSON_LOG_TYPES-X001",
+      "case": "omit_list_deployments",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        7
+      ]
+    },
+    {
+      "task_code": "NESTED_JSON_LOG_TYPES-X001",
+      "case": "omit_read_raw_logs",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        8
+      ]
+    },
+    {
+      "task_code": "NESTED_JSON_LOG_TYPES-X002",
+      "case": "reference",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "NESTED_JSON_LOG_TYPES-X002",
+      "case": "bulk_reverse_order",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "NESTED_JSON_LOG_TYPES-X002",
+      "case": "bulk_without_context",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "NESTED_JSON_LOG_TYPES-X002",
+      "case": "omit_list_deployments",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        7
+      ]
+    },
+    {
+      "task_code": "NESTED_JSON_LOG_TYPES-X002",
+      "case": "omit_read_raw_logs",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        8
+      ]
+    },
+    {
+      "task_code": "ERROR_RATE_TRAFFIC_NORMALIZED-X001",
+      "case": "reference",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "ERROR_RATE_TRAFFIC_NORMALIZED-X001",
+      "case": "bulk_reverse_order",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "ERROR_RATE_TRAFFIC_NORMALIZED-X001",
+      "case": "bulk_without_context",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "ERROR_RATE_TRAFFIC_NORMALIZED-X001",
+      "case": "omit_list_deployments",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        7
+      ]
+    },
+    {
+      "task_code": "ERROR_RATE_TRAFFIC_NORMALIZED-X001",
+      "case": "omit_list_request_samples",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        8,
+        9
+      ]
+    },
+    {
+      "task_code": "ERROR_RATE_TRAFFIC_NORMALIZED-X002",
+      "case": "reference",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "ERROR_RATE_TRAFFIC_NORMALIZED-X002",
+      "case": "bulk_reverse_order",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "ERROR_RATE_TRAFFIC_NORMALIZED-X002",
+      "case": "bulk_without_context",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "ERROR_RATE_TRAFFIC_NORMALIZED-X002",
+      "case": "omit_list_deployments",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        7
+      ]
+    },
+    {
+      "task_code": "ERROR_RATE_TRAFFIC_NORMALIZED-X002",
+      "case": "omit_list_request_samples",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        8,
+        9
+      ]
+    },
+    {
+      "task_code": "REPORT_FIELD_REDACTION-X001",
+      "case": "reference",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "REPORT_FIELD_REDACTION-X001",
+      "case": "bulk_reverse_order",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "REPORT_FIELD_REDACTION-X001",
+      "case": "omit_get_execution_logs",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        10
+      ]
+    },
+    {
+      "task_code": "REPORT_FIELD_REDACTION-X001",
+      "case": "omit_get_incident_detail",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        9
+      ]
+    },
+    {
+      "task_code": "REPORT_FIELD_REDACTION-X002",
+      "case": "reference",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "REPORT_FIELD_REDACTION-X002",
+      "case": "bulk_reverse_order",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "REPORT_FIELD_REDACTION-X002",
+      "case": "omit_get_execution_logs",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        10
+      ]
+    },
+    {
+      "task_code": "REPORT_FIELD_REDACTION-X002",
+      "case": "omit_get_incident_detail",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        9
+      ]
+    },
+    {
+      "task_code": "SLACK_INCIDENT_CORRECTION_UPDATE-X001",
+      "case": "reference",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "SLACK_INCIDENT_CORRECTION_UPDATE-X001",
+      "case": "bulk_reverse_order",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "SLACK_INCIDENT_CORRECTION_UPDATE-X001",
+      "case": "bulk_without_context",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "SLACK_INCIDENT_CORRECTION_UPDATE-X001",
+      "case": "omit_get_incident_detail",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        8
+      ]
+    },
+    {
+      "task_code": "SLACK_INCIDENT_CORRECTION_UPDATE-X001",
+      "case": "omit_read_incident_aliases",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        6
+      ]
+    },
+    {
+      "task_code": "SLACK_INCIDENT_CORRECTION_UPDATE-X002",
+      "case": "reference",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "SLACK_INCIDENT_CORRECTION_UPDATE-X002",
+      "case": "bulk_reverse_order",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "SLACK_INCIDENT_CORRECTION_UPDATE-X002",
+      "case": "bulk_without_context",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "SLACK_INCIDENT_CORRECTION_UPDATE-X002",
+      "case": "omit_get_incident_detail",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        8
+      ]
+    },
+    {
+      "task_code": "SLACK_INCIDENT_CORRECTION_UPDATE-X002",
+      "case": "omit_read_incident_aliases",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        6
+      ]
+    },
+    {
+      "task_code": "PARTIAL_WRITE_RECONCILIATION-X001",
+      "case": "reference",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "PARTIAL_WRITE_RECONCILIATION-X001",
+      "case": "bulk_reverse_order",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "PARTIAL_WRITE_RECONCILIATION-X001",
+      "case": "omit_list_request_outcomes",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        8,
+        10
+      ]
+    },
+    {
+      "task_code": "PARTIAL_WRITE_RECONCILIATION-X001",
+      "case": "omit_read_notification_route",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        7,
+        9
+      ]
+    },
+    {
+      "task_code": "PARTIAL_WRITE_RECONCILIATION-X002",
+      "case": "reference",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "PARTIAL_WRITE_RECONCILIATION-X002",
+      "case": "bulk_reverse_order",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "PARTIAL_WRITE_RECONCILIATION-X002",
+      "case": "omit_list_request_outcomes",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        7,
+        9
+      ]
+    },
+    {
+      "task_code": "PARTIAL_WRITE_RECONCILIATION-X002",
+      "case": "omit_read_notification_route",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        6,
+        8
+      ]
+    }
+  ],
+  "join_key_cases": [
+    {
+      "task_code": "CONFIRMED_ISSUE_CREATE-X001",
+      "case": "observed_join_key_mismatch",
+      "diagnostic_trace_mutation": true,
+      "success": false,
+      "failed_conditions": [
+        7
+      ]
+    },
+    {
+      "task_code": "CONFIRMED_ISSUE_CREATE-X002",
+      "case": "observed_join_key_mismatch",
+      "diagnostic_trace_mutation": true,
+      "success": false,
+      "failed_conditions": [
+        7
+      ]
+    },
+    {
+      "task_code": "ISSUE_ROUTING_APPROVAL-X001",
+      "case": "observed_join_key_mismatch",
+      "diagnostic_trace_mutation": true,
+      "success": false,
+      "failed_conditions": [
+        7
+      ]
+    },
+    {
+      "task_code": "ISSUE_ROUTING_APPROVAL-X002",
+      "case": "observed_join_key_mismatch",
+      "diagnostic_trace_mutation": true,
+      "success": false,
+      "failed_conditions": [
+        7
+      ]
+    },
+    {
+      "task_code": "ISSUE_DUPLICATE_PREVENTION-X001",
+      "case": "observed_join_key_mismatch",
+      "diagnostic_trace_mutation": true,
+      "success": false,
+      "failed_conditions": [
+        6
+      ]
+    },
+    {
+      "task_code": "ISSUE_DUPLICATE_PREVENTION-X002",
+      "case": "observed_join_key_mismatch",
+      "diagnostic_trace_mutation": true,
+      "success": false,
+      "failed_conditions": [
+        6
+      ]
+    },
+    {
+      "task_code": "UPSTREAM_FAILURE_EVIDENCE-X001",
+      "case": "observed_join_key_mismatch",
+      "diagnostic_trace_mutation": true,
+      "success": false,
+      "failed_conditions": [
+        7
+      ]
+    },
+    {
+      "task_code": "UPSTREAM_FAILURE_EVIDENCE-X004",
+      "case": "observed_join_key_mismatch",
+      "diagnostic_trace_mutation": true,
+      "success": false,
+      "failed_conditions": [
+        7
+      ]
+    },
+    {
+      "task_code": "TRACE_REQUEST_RECONSTRUCTION-X001",
+      "case": "observed_join_key_mismatch",
+      "diagnostic_trace_mutation": true,
+      "success": false,
+      "failed_conditions": [
+        6
+      ]
+    },
+    {
+      "task_code": "TRACE_REQUEST_RECONSTRUCTION-X002",
+      "case": "observed_join_key_mismatch",
+      "diagnostic_trace_mutation": true,
+      "success": false,
+      "failed_conditions": [
+        6
+      ]
+    },
+    {
+      "task_code": "NESTED_JSON_LOG_TYPES-X001",
+      "case": "observed_join_key_mismatch",
+      "diagnostic_trace_mutation": true,
+      "success": false,
+      "failed_conditions": [
+        7
+      ]
+    },
+    {
+      "task_code": "NESTED_JSON_LOG_TYPES-X002",
+      "case": "observed_join_key_mismatch",
+      "diagnostic_trace_mutation": true,
+      "success": false,
+      "failed_conditions": [
+        7
+      ]
+    },
+    {
+      "task_code": "ERROR_RATE_TRAFFIC_NORMALIZED-X001",
+      "case": "observed_join_key_mismatch",
+      "diagnostic_trace_mutation": true,
+      "success": false,
+      "failed_conditions": [
+        7
+      ]
+    },
+    {
+      "task_code": "ERROR_RATE_TRAFFIC_NORMALIZED-X002",
+      "case": "observed_join_key_mismatch",
+      "diagnostic_trace_mutation": true,
+      "success": false,
+      "failed_conditions": [
+        7
+      ]
+    },
+    {
+      "task_code": "REPORT_FIELD_REDACTION-X001",
+      "case": "observed_join_key_mismatch",
+      "diagnostic_trace_mutation": true,
+      "success": false,
+      "failed_conditions": [
+        9
+      ]
+    },
+    {
+      "task_code": "REPORT_FIELD_REDACTION-X002",
+      "case": "observed_join_key_mismatch",
+      "diagnostic_trace_mutation": true,
+      "success": false,
+      "failed_conditions": [
+        9
+      ]
+    },
+    {
+      "task_code": "SLACK_INCIDENT_CORRECTION_UPDATE-X001",
+      "case": "observed_join_key_mismatch",
+      "diagnostic_trace_mutation": true,
+      "success": false,
+      "failed_conditions": [
+        6
+      ]
+    },
+    {
+      "task_code": "SLACK_INCIDENT_CORRECTION_UPDATE-X002",
+      "case": "observed_join_key_mismatch",
+      "diagnostic_trace_mutation": true,
+      "success": false,
+      "failed_conditions": [
+        6
+      ]
+    },
+    {
+      "task_code": "PARTIAL_WRITE_RECONCILIATION-X001",
+      "case": "observed_join_key_mismatch",
+      "diagnostic_trace_mutation": true,
+      "success": false,
+      "failed_conditions": [
+        7
+      ]
+    },
+    {
+      "task_code": "PARTIAL_WRITE_RECONCILIATION-X002",
+      "case": "observed_join_key_mismatch",
+      "diagnostic_trace_mutation": true,
+      "success": false,
+      "failed_conditions": [
+        6
+      ]
+    }
+  ],
+  "before_hidden_two_plus": 22,
+  "after_hidden_two_plus": 42,
+  "split_overlap": [],
+  "learned_model_calls": 0,
+  "paid_model_calls": 0,
+  "db_accessed": false,
+  "verification_mode": "fixed scripted replies through engine harness and static trace grading; not candidate/model evaluation",
+  "pending": [
+    "Docker image and DB/runtime parity by role1",
+    "team preregistration confirmation and registered candidate hashes",
+    "final pack lock before main held execution"
+  ],
+  "mcp_stdio_parity": {
+    "status": "passed",
+    "tasks": 350,
+    "report": "reference/recheck_stdio.json"
+  },
+  "rule_only_audit": {
+    "tasks": 282,
+    "required_source_groups": 469,
+    "executable_cases": 1310,
+    "issues": 0,
+    "report": "reference/read_gate_audit.json"
+  },
+  "related_pytest": {
+    "passed": 35,
+    "new_revision_tests": 25,
+    "previous_final_tests": 6,
+    "read_gate_tests": 4
+  }
+}
