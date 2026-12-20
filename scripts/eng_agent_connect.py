@@ -14,6 +14,8 @@ backend의 Python 환경으로 실행합니다.
 
 모델 호출·비용까지 보려면 --model-upstream <업체 API 주소, 버전까지> --model <이름> --model-key-env <키 환경 변수 이름>을 더합니다.
 에이전트의 모델 주소를 SLOTAGENT_MODEL_URL(Anthropic·Gemini 자체 방식은 버전을 뺀 SLOTAGENT_MODEL_ROOT), 키를 SLOTAGENT_MODEL_KEY 로 두면 중계가 기록합니다. 실제 키는 에이전트에 주지 않습니다.
+역할마다 모델이 다르면 나머지 모델을 --more-models <모델.json> 으로 더합니다: [{"name", "upstream", "key_env", "price_krw_per_1k": [입력, 출력]}]
+(가격은 생략 가능). 중계가 요청의 모델 이름으로 업체를 고릅니다. 우리 엔진과 같은 단계 한도(모델 호출 + 도구 호출)를 걸려면 --max-steps 를 줍니다.
 에이전트가 정해 둔 환경 변수 이름이 따로 있으면 --agent-env OPENAI_API_BASE={model_url} 처럼 이름만 맞춥니다.
 PC의 환경 변수는 실행에 필요한 것(_HOST_ENV)만 넘깁니다. 에이전트에 더 필요한 값은 --agent-env 로 직접 줍니다.
 중계는 업체가 실행하는 도구(웹 검색 등)가 든 요청을 거절하므로 에이전트 설정에서 꺼야 합니다.
@@ -37,7 +39,7 @@ import json
 import os
 import sys
 from contextlib import nullcontext
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -61,7 +63,7 @@ from slotagent.engine.eng_gateway import (  # noqa: E402
     check_roles,
 )
 from slotagent.engine.eng_image_check import check_image  # noqa: E402
-from slotagent.engine.eng_model_relay import ModelRelay  # noqa: E402
+from slotagent.engine.eng_model_relay import ModelRelay, Route  # noqa: E402
 from slotagent.engine.eng_stdio_pack import StdioPack  # noqa: E402
 from slotagent.engine.loop import Dependencies, ToolEnvironmentError, run_agent  # noqa: E402
 from slotagent.engine.write_proxy import SUBMIT, ToolExecutionError  # noqa: E402
@@ -152,11 +154,53 @@ async def run_baseline(gateway: Gateway, key: TrialKey, snapshot: dict, seed: in
         return result
 
 
+def _check_url(url: str, name: str) -> None:
+    parts = urlsplit(url)
+    if parts.scheme not in {"http", "https"} or not parts.hostname:
+        raise ValueError(f"{name} 의 업체 주소는 http(s)://호스트 모양이어야 합니다.")
+
+
+def read_models(path: Path | None, first: str | None) -> dict[str, dict]:
+    """--more-models 파일 → {이름: 설정}. 실제 키는 환경 변수 이름으로만 적습니다."""
+    models = json.loads(path.read_text(encoding="utf-8")) if path else []
+    if not isinstance(models, list) or not all(isinstance(m, dict) and {"name", "upstream", "key_env"} <= set(m)
+                                               <= {"name", "upstream", "key_env", "price_krw_per_1k"} for m in models):
+        raise ValueError("모델마다 name·upstream·key_env 와 선택 칸 price_krw_per_1k 만 적습니다.")
+    if not all(isinstance(m[k], str) and m[k].strip() for m in models for k in ("name", "upstream", "key_env")):
+        raise ValueError("name·upstream·key_env 는 빈칸이 아닌 글자여야 합니다.")
+    for m in models:
+        _check_url(m["upstream"], m["name"])
+    names = [first, *(m["name"] for m in models)]
+    if len(set(names)) != len(names):
+        raise ValueError("모델 이름이 겹칩니다. 중계가 이름으로 업체를 고르므로 서로 달라야 합니다.")
+    if missing := [m["key_env"] for m in models if not os.environ.get(m["key_env"])]:
+        raise ValueError(f"값이 없는 환경 변수입니다: {', '.join(missing)}")
+    return {m["name"]: m for m in models}
+
+
+def _price(values, name: str) -> Price | None:
+    """[입력, 출력] 1천 토큰당 원. 잘못 적은 가격이 0원으로 계산되지 않게 모양을 먼저 봅니다."""
+    if values is None:
+        return None
+    try:
+        found = [Decimal(str(v)) for v in values] if isinstance(values, list) else []
+    except InvalidOperation:
+        found = []
+    if len(found) != 2 or not all(v.is_finite() and v >= 0 for v in found):
+        raise ValueError(f"{name} 의 가격은 0 이상의 숫자 두 개 [입력, 출력] 여야 합니다.")
+    return Price(*found)
+
+
 async def _main(args):
-    # 한 결과 파일은 같은 비교입니다. 도구 모양이 다른 시행이 섞이면 차이가 에이전트 탓인지 알 수 없습니다.
-    if args.out.exists() and any(json.loads(line).get("strict_tools", False) != args.strict_tools
-                                 for line in args.out.read_text(encoding="utf-8").splitlines() if line.strip()):
+    # 한 결과 파일은 같은 비교입니다. 도구 모양이나 단계 한도가 다른 시행이 섞이면 차이가 에이전트 탓인지 알 수 없습니다.
+    old = [json.loads(line) for line in args.out.read_text(encoding="utf-8").splitlines() if line.strip()] if args.out.exists() else []
+    if any(row.get("strict_tools", False) != args.strict_tools for row in old):
         raise ValueError("--strict-tools 설정이 다른 시행이 든 결과 파일입니다. 비교할 에이전트는 모두 켜거나 모두 끄세요.")
+    if any(row.get("max_steps") != args.max_steps for row in old):
+        raise ValueError("--max-steps 설정이 다른 시행이 든 결과 파일입니다. 비교할 에이전트는 같은 한도로 돌리세요.")
+    if args.model_upstream:
+        _check_url(args.model_upstream, args.model)
+    more = read_models(args.more_models, args.model)
     pack = StdioPack(args.pack) if args.pack else ReadOnlyPack(PACK.with_name(args.pack_version), writes=args.writes)
     codes = list(dict.fromkeys(args.task))
     if pending := [code for code in codes if code in getattr(pack, "always_pending", ())]:
@@ -173,8 +217,10 @@ async def _main(args):
     check_memo(memo, {tool["name"] for tool in pack.tools})
     relay = None
     if args.model_upstream:
-        price = Price(*args.price_krw_per_1k) if args.price_krw_per_1k else None
-        relay = ModelRelay(args.model_upstream, os.environ[args.model_key_env], args.model, price=price)
+        relay = ModelRelay(args.model_upstream, os.environ[args.model_key_env], args.model, price=_price(args.price_krw_per_1k, args.model),
+                           max_calls=args.max_steps or 60,
+                           more={name: Route(m["upstream"], os.environ[m["key_env"]], _price(m.get("price_krw_per_1k"), name))
+                                 for name, m in more.items()})
     if args.container_image is None:
         print("경고: 격리 없이 실행합니다. CLI 가 평가팩의 정답을 읽을 수 있어 연결 확인용으로만 쓰세요(--container-image).",
               file=sys.stderr)
@@ -192,7 +238,8 @@ async def _main(args):
             for code in codes:
                 for rep in range(1, args.reps + 1):
                     row = await run_push(gateway, TrialKey(args.candidate, code, rep), args.command, args.timeout,
-                                         capture_cli_output=args.capture_cli_output, hide_env=args.model_key_env,
+                                         capture_cli_output=args.capture_cli_output, max_steps=args.max_steps,
+                                         hide_env=[n for n in (args.model_key_env, *(m["key_env"] for m in more.values())) if n],
                                          agent_env=dict(item.split("=", 1) for item in args.agent_env), roles=roles,
                                          container=container, handoff=handoff, memo=memo)
                     out.write(json.dumps(row, ensure_ascii=False, allow_nan=False) + "\n")
@@ -215,7 +262,9 @@ def main(argv=None):
     parser.add_argument("--model-upstream", help="모델 호출을 중계할 업체 주소 (예: https://api.openai.com/v1)")
     parser.add_argument("--model", help="중계가 허용할 모델 이름")
     parser.add_argument("--model-key-env", help="실제 모델 키가 든 환경 변수 이름. 에이전트에는 전달하지 않음")
-    parser.add_argument("--price-krw-per-1k", type=Decimal, nargs=2, metavar=("IN", "OUT"))
+    parser.add_argument("--more-models", type=Path, help="역할마다 다른 모델 JSON [{name, upstream, key_env, price_krw_per_1k}]")
+    parser.add_argument("--max-steps", type=int, help="모델 호출 + 도구 호출 상한(우리 엔진의 max_steps 와 같음). 없으면 모델 호출 60번까지")
+    parser.add_argument("--price-krw-per-1k", nargs=2, metavar=("IN", "OUT"))
     parser.add_argument("--agent-env", action="append", default=[], metavar="이름=값", help="에이전트가 쓰는 환경 변수 이름에 연결 값을 넣음")
     parser.add_argument("--roles", type=Path, help="역할 목록 JSON(agent_spec.roles 와 같은 칸, name·tools·final 만 봄). 역할마다 다른 토큰을 줌")
     parser.add_argument("--handoff-tools", type=Path, help="사람이 확인한 넘기기 도구 JSON {agent_version, confirmed_by, "
@@ -243,6 +292,10 @@ def main(argv=None):
         parser.error("--container-file 은 --container-image 와 같이 씁니다.")
     if args.container_image and not args.model_upstream:
         parser.error("--container-image 는 인터넷을 막으므로 --model-upstream(모델 중계)이 필요합니다.")
+    if (args.more_models or args.max_steps is not None) and not args.model_upstream:
+        parser.error("--more-models 와 --max-steps 는 --model-upstream(모델 중계)과 같이 씁니다.")
+    if args.max_steps is not None and args.max_steps < 1:
+        parser.error("--max-steps 는 양수여야 합니다.")
     if args.reps < 1:
         parser.error("--reps는 양수여야 합니다.")
     try:

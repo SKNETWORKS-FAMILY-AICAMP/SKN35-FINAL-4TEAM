@@ -83,7 +83,7 @@ def verdict(row, result="correct", status="ok", judge="j"):
             "verdict": {"result_class": result, "judge_status": status}}
 
 
-def test_judge_can_overturn_rule_passes_and_settles_pending_ones():
+def test_old_method_lets_the_judge_overturn_rule_passes_and_is_marked():
     rows = [row("1"), row("2"), row("3", "truth_judge_required"), row("4", "truth_judge_required"), row("5", "rule_failed")]
     lines = [verdict(rows[0]), verdict(rows[1], "wrong_assertion"), verdict(rows[2]), verdict(rows[3], "ask_or_giveup", "undecidable")]
     result = summary.summarize(rows, (), lines)
@@ -91,7 +91,46 @@ def test_judge_can_overturn_rule_passes_and_settles_pending_ones():
     assert group["counts"] == {"통과": 2, "실패": 2, "판정 불가": 1} and group["fail_reasons"] == {"judge_failed": 1, "rule_failed": 1}
     assert group["overturned"] == ["2#1"]
     assert (group["rate"]["low"], group["rate"]["high"]) == (2 / 5, 3 / 5)
-    assert "규칙 채점만" not in summary.render(result) and "규칙 채점만" in summary.render(summary.summarize(rows))
+    assert "예전 채점 방법" in summary.render(result) and "규칙 채점만" in summary.render(summary.summarize(rows))
+
+
+def by_rules_first(row, *args):
+    return {**verdict(row, *args), "judge": {"model": "j", "method": summary.METHOD}}
+
+
+def test_rule_passes_are_final_and_only_the_rest_needs_the_judge():
+    rows = [row("1"), row("2", "truth_judge_required"), row("3", "truth_judge_required"), row("4", "rule_failed")]
+    result = summary.summarize(rows, (), [by_rules_first(rows[1]), by_rules_first(rows[2], "wrong_assertion")])
+    group, text = result["candidates"]["a"], summary.render(result)
+    assert group["counts"] == {"통과": 2, "실패": 2} and group["overturned"] == ["3#1"]   # 판정기만 떨어뜨린 것은 사람이 봄
+    assert "예전 채점 방법" not in text and "규칙 채점만" not in text
+    with pytest.raises(ValueError, match="판정이 없거나"):
+        summary.summarize(rows, (), [by_rules_first(rows[1])])
+    with pytest.raises(ValueError, match="채점 방법이나"):
+        summary.summarize(rows, (), [by_rules_first(rows[1]), verdict(rows[2])])
+
+
+def test_both_groups_are_shown_next_to_the_whole_rate(monkeypatch):
+    monkeypatch.setattr(summary, "pack_groups", lambda sha: {"1": "규칙", "2": "규칙", "3": "판정기", "4": "판정기"})
+    rows = [row("1"), row("2", "rule_failed"), row("3", "truth_judge_required"), row("4", "rule_failed")]
+    result = summary.summarize(rows, (), [by_rules_first(rows[2])])
+    group = result["candidates"]["a"]
+    assert {k: v["rate"] for k, v in group["by_group"].items()} == {
+        "규칙": {"trials": 2, "low": 0.5, "high": 0.5}, "판정기": {"trials": 2, "low": 0.5, "high": 0.5}}
+    assert "| 50% | 50% (2건) | 50% (2건) |" in summary.render(result)
+    monkeypatch.setattr(summary, "pack_groups", lambda sha: {})
+    unknown = summary.render(summary.summarize(rows))
+    assert "| 모름 | 모름 |" in unknown and "어느 묶음인지 모르는 시행 4건" in unknown
+
+
+def test_groups_come_from_the_task_conditions_of_the_same_pack():
+    path = summary.ROOT / "packs/it_ops/v0.5-350-1223-draft/pack.json"
+    pack = summary.json.loads(path.read_text(encoding="utf-8"))
+    groups = summary.pack_groups(summary.hashlib.sha256(path.read_bytes()).hexdigest())
+    split = {t["code"]: t["split"] for t in pack["templates"]}
+    counts = summary.Counter((split[t["template"]], groups[t["code"]]) for t in pack["tasks"])
+    assert counts == {("dev", "규칙"): 130, ("dev", "판정기"): 20, ("held", "규칙"): 152, ("held", "판정기"): 48}
+    assert summary.pack_groups("0" * 64) == {}
 
 
 def test_partial_stale_or_mixed_verdicts_are_refused():

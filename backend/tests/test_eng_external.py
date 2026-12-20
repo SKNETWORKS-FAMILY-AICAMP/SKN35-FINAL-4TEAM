@@ -297,6 +297,26 @@ def test_model_calls_share_the_engine_step_limit(experiment, outside):
 
 
 @whole
+@pytest.mark.parametrize("over, reason", [(0, None), (1, "agent_max_steps"), (2, "agent_max_steps")])
+def test_tool_calls_count_as_steps_like_our_engine(experiment, outside, over, reason):
+    """모델 1 + 조회 n + 모델 1. 같은 순서를 두 실행 방식으로 돌려 멈추는 곳이 같은지 봅니다. 제출은 단계를 안 씁니다."""
+    conn, ids = experiment
+    limit = conn.execute("SELECT (config_snapshot->'runtime'->>'max_steps')::int FROM sa_experiment_candidates WHERE experiment_id=%s LIMIT 1",
+                         (ids["experiment"],)).fetchone()[0]
+    reads = limit - 2 + over
+    outside.update(steps=["model", *[LIST] * reads, "model", SOLVE[-1]],
+                   replies=[reply(*["list_issues"] * reads), reply("submit_answer")])
+    model = FakeModel([Reply(tool_calls=tuple(ToolCall(str(n), LIST[0], json.dumps(LIST[1])) for n in range(reads))),
+                       Reply(tool_calls=(ToolCall("s", "submit_answer", json.dumps({"answer": ANSWER})),))])
+    ours = run_trial(conn, ids["trials"][0], deps=Dependencies(model, lambda *a: "[]"), stdio=Stdio()).trace
+    theirs = solve(conn, ids["trials"][1]).trace
+    for trial, trace in zip(ids["trials"], (ours, theirs), strict=True):
+        assert saved(conn, trial)[2] == reason
+        assert sum(s["kind"] == "tool" for s in trace["spans"]) == min(reads, limit - 1)   # 한도를 넘긴 조회는 실행하지 않음
+        assert sum(s["kind"] == "llm" for s in trace["spans"]) == (1 if reason else 2)
+
+
+@whole
 def test_time_limit_ends_the_cli(experiment, outside, monkeypatch):
     conn, ids = experiment
     start = GatewayAttempt.start
@@ -413,14 +433,15 @@ def test_setup_hash_follows_command_names_and_file_contents(tmp_path):
     with pytest.raises(ValueError, match="setup_hash"):
         setups.find(before)
     for bad in ({**SETUP, "env": {"MODE": "fast"}}, {**SETUP, "env": {"PATH": "{mcp_url}"}}, {**SETUP, "token": "x"},
-                {**SETUP, "upstream": "http://plain.example"}, {**SETUP, "command": ["sh", "-c", "x"]}, {"env": {}}):
+                {**SETUP, "upstream": "http://plain.example"}, {**SETUP, "upstream": {"openai": "http://plain.example"}},
+                {**SETUP, "upstream": {"unknown": "https://x.example"}}, {**SETUP, "command": ["sh", "-c", "x"]}, {"env": {}}):
         with pytest.raises(ValueError):
             AgentSetups([bad])
 
 
 @pytest.mark.parametrize("change", [{"model_access": "direct"}, {"image_digest": None, "network": "open"}, {"network": "open"},
-                                    {"models": []}, {"models": [*CLI["models"], {"provider": "openai", "name": "m2"}]}])
-def test_only_isolated_single_model_agents_run(change):
+                                    {"models": []}, {"models": [*CLI["models"], {**CLI["models"][0], "provider": "deepseek"}]}])
+def test_only_isolated_agents_with_distinct_models_run(change):
     with pytest.raises(ValueError):
         external.check_runnable({**CLI, **change})
 

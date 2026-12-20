@@ -373,6 +373,79 @@ def test_select_score_counts_only_select_templates():
             improve.select_score(trials, ["A"], bad)
 
 
+def test_select_plan_and_result_use_only_select_tasks(engine_db, failed_run, monkeypatch):
+    """세 유형 중 select 한 유형만 다시 돌리고, 두 실험에서 모두 채점된 같은 문항·반복만 견줍니다."""
+    run_id, goldens = failed_run
+    real = improve.diagnose.load_trials
+    with psycopg.connect(engine_db, autocommit=True) as conn:
+        eid = conn.execute("SELECT experiment_id FROM sa_grading_runs WHERE grading_run_id=%s", (run_id,)).fetchone()[0]
+        cids = dict(conn.execute("SELECT label, candidate_id FROM sa_experiment_candidates WHERE experiment_id=%s", (eid,)).fetchall())
+        before = real(conn, run_id, split="dev")
+        codes = {t["template"] for t in before}
+        (chosen,) = [c for c, i in improve.folds(codes).items() if i == 0]
+        sha = improve.fold_meta(codes, "fit", 0)["templates_sha"]
+        basis = {"grading_run_id": run_id, "templates_sha": sha}
+        tasks = improve.select_plan(conn, experiment_id=eid, basis=basis)
+        got = {r[0] for r in conn.execute("""SELECT DISTINCT tp.code FROM sa_tasks k JOIN sa_templates tp USING (template_id)
+                                              WHERE k.task_id=ANY(%s)""", ([t["task_id"] for t in tasks],))}
+        assert got == {chosen} and {t["batch_no"] for t in tasks} == {1}
+
+        def result(change):
+            """실험은 같은 것을 쓰고 두 번째로 읽은 풀이만 바꿈. select 아닌 유형은 늘 성공으로 바꿔 안 세는지 봄."""
+            after = [{**t, "success": True} if t["template"] != chosen else {**t, **change(t)} for t in before]
+            reads = iter([before, after])
+            monkeypatch.setattr(improve.diagnose, "load_trials", lambda *_a, **_k: next(reads))
+            return improve.select_result(conn, dev_experiment_id=eid, experiment_id=eid, sources={cids["B"]: cids["B"]},
+                                         basis=basis)
+
+        n = sum(t["template"] == chosen and t["label"] == "B" for t in before)
+        same = result(lambda t: {})
+        (d,) = same["drafts"]
+        assert (d["pairs"], d["before"], d["after"], d["passed"]) == (n, 0, 0, False) and n > 0
+        better = result(lambda t: {"success": t["label"] == "B"})
+        (d,) = better["drafts"]
+        assert (d["after"], d["passed"], d["by_template"]) == (n, True, {chosen: [0, n]}) and better["baseline"]["after"] == 0
+        (d,) = result(lambda t: {"success": None})["drafts"]   # 채점 안 된 쪽은 짝에서 빠짐
+        assert (d["pairs"], d["unpaired"], d["passed"]) == (0, n, False)
+
+        twice = [*before, next(t for t in before if t["template"] == chosen and t["label"] == "B")]
+        monkeypatch.setattr(improve.diagnose, "load_trials", lambda *_a, **_k: twice)   # 순서에 따라 결과가 바뀌지 않게 거절
+        with pytest.raises(ValueError, match="둘 이상"):
+            improve.select_result(conn, dev_experiment_id=eid, experiment_id=eid, sources={cids["B"]: cids["B"]}, basis=basis)
+
+        # 뒤에 기준이 다른 재채점이 끝나도 초안 때의 채점으로 견줌 (Codex 12/20)
+        read = []
+        monkeypatch.setattr(improve.diagnose, "load_trials", lambda c, run, **k: read.append(run) or real(c, run, **k))
+        conn.execute("SET session_replication_role = replica")
+        newer = conn.execute("""INSERT INTO sa_grading_runs(experiment_id,pack_version_id,grader_version,purpose,finished_at)
+                                SELECT experiment_id,pack_version_id,'다른-기준','regrade',now()+interval '1 day' FROM sa_grading_runs
+                                WHERE grading_run_id=%s RETURNING grading_run_id""", (run_id,)).fetchone()[0]
+        try:
+            out = improve.select_result(conn, dev_experiment_id=eid, experiment_id=eid, sources={cids["B"]: cids["B"]}, basis=basis)
+            assert out["grading_runs"] == {"before": run_id, "after": run_id} and read == [run_id, run_id]
+            with pytest.raises(ValueError, match="같은 기준"):   # 같은 기준으로 채점한 실행이 없으면 견주지 않음
+                improve._same_criteria_run(conn, 2**62, run_id)
+            # 기준은 같아도 앞 묶음까지만 채점한 실행은 안 씀
+            conn.execute("""UPDATE sa_grading_runs n SET grader_version=o.grader_version, upto_batch_no=1 FROM sa_grading_runs o
+                             WHERE n.grading_run_id=%s AND o.grading_run_id=%s""", (newer, run_id))
+            assert improve._same_criteria_run(conn, eid, run_id) == newer
+            conn.execute("UPDATE sa_trials SET batch_no=batch_no+1 WHERE experiment_id=%s", (eid,))
+            assert improve._same_criteria_run(conn, eid, run_id) == run_id
+            conn.execute("UPDATE sa_trials SET batch_no=batch_no-1 WHERE experiment_id=%s", (eid,))
+            with pytest.raises(ValueError, match="이 실험 것이 아닙니다"):
+                improve.select_plan(conn, experiment_id=2**62, basis=basis)
+        finally:
+            conn.execute("DELETE FROM sa_grading_runs WHERE grading_run_id=%s", (newer,))
+            conn.execute("SET session_replication_role = DEFAULT")
+
+        monkeypatch.setattr(improve.diagnose, "load_trials", real)
+        with pytest.raises(ValueError, match="유형 목록이 다릅니다"):   # 배정이 달라지면 fit 이 섞임
+            improve.select_plan(conn, experiment_id=eid, basis={**basis, "templates_sha": "sha256:x"})
+        monkeypatch.setattr(improve, "TREAT_AS_HELD", {chosen})
+        with pytest.raises(ValueError, match="select 문항이 없습니다"):
+            improve.select_plan(conn, experiment_id=eid, basis=basis)
+
+
 def lost_pair(tool, template, *, fail_type="final_answer", same_tools=False):
     """A 가 진 짝 하나. same_tools 면 도구 사용이 같아 원인 도구가 안 잡힘(uncovered)."""
     return [{"label": "A", "task": f"{template}-1", "template": template, "rep": 0, "success": False,

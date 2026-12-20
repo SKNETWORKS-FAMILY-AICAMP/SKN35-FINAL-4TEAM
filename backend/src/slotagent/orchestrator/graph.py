@@ -5,14 +5,17 @@ interrupt() 로 멈춘 노드는 재개 때 처음부터 다시 실행되므로,
 에는 부수 효과를 두지 않고 쓰기(save_draft·start_run)는 따로 둡니다.
 
 split="dev" 로 시작한 실험은 끝난 뒤 개선(9장)으로 이어집니다: improve(초안 받기) → draft_ok(승인) → register(④ 등록)
-→ propose(같은 기준 + 고친 후보, split="held"). 초안은 Backend 가 만들고(진단·LLM), 그래프는 승인·등록 순서만 관리합니다.
+→ select_plan → propose(dev 의 select 문항만) → … → choose(고치기 전보다 나은 것만) → propose(split="held"). 초안은 Backend 가 만들고(진단·LLM), 그래프는 승인·등록 순서만 관리합니다.
 """
 
 from __future__ import annotations
 
+import logging
 from datetime import UTC, datetime
+from functools import wraps
 from typing import Any, Protocol, TypedDict
 
+from langgraph.errors import GraphBubbleUp
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
 
@@ -21,6 +24,9 @@ from slotagent.common.hashing import canonical_hash
 from slotagent.common.llm import ModelError
 from slotagent.common.snapshot import PHASE1_KINDS
 from slotagent.orchestrator.brain import facts_problems, fill_placeholders
+from slotagent.orchestrator.runtime import safe_error
+
+log = logging.getLogger(__name__)
 
 EDITABLE = ("reps", "budget_krw", "candidate_ids")
 MAX_PICK = 2  # plan-proposal 후보 3개까지 = 기준 1 + 비교 2
@@ -45,6 +51,10 @@ class Backend(Protocol):
     # dev 실험의 개선 초안 [{source_id, label, method, status, component_spec, focus, reason}] (improve.py, 저장 안 함)
     def drafts(self, experiment_id: int) -> list[dict]: ...
     def register_candidate(self, slot_id: int, req: dict) -> int: ...  # ④ 등록 API (register_candidate_request)
+    # basis = 초안을 만든 {grading_run_id, templates_sha}. 뒤에 재채점해도 같은 채점으로 견줌
+    def select_plan(self, experiment_id: int, basis: dict) -> list[dict]: ...  # 초안을 고를 plan.tasks (improve.py)
+    def select_result(self, dev_experiment_id: int, experiment_id: int, sources: dict[int, int],
+                      basis: dict) -> dict: ...  # {baseline, drafts: [{candidate_id, before, after, passed, ...}]}
 
 
 class Brain(Protocol):
@@ -91,6 +101,8 @@ class OrchState(TypedDict, total=False):
     drafts_hash: str
     draft_pick: list[int]          # drafts 의 번호
     registered: dict               # 고친 후보 label → 등록된 candidate_id
+    select: dict | None            # 초안 고르기 중에만 {"tasks": plan.tasks, "edits"·"pool": held 계획 때 되돌릴 값}
+    selection: dict                # 고르기 결과 (select_result + text). 판정이 아님
 
 
 NEXT_STEP = {"stopped": "멈춘 이유를 확인한 뒤 필요하면 새 실험을 만드세요.",
@@ -103,6 +115,21 @@ def _now() -> str:
 
 def _blocked(node: str, code: str, detail: Any = None) -> Command:
     return Command(goto="blocked", update={"last_error": {"node": node, "code": code, "detail": detail}})
+
+
+def _guarded(node):
+    """tick 이 이어 돌리는 읽기 노드(runtime.RESUMABLE). 예상 못 한 오류를 그대로 두면 tick 이 끝없이 되풀이하므로
+    사용자에게 보이고 멈춤. 문구에는 값이 섞일 수 있어 종류만."""
+    @wraps(node)
+    def run(state: OrchState):
+        try:
+            return node(state)
+        except GraphBubbleUp:   # interrupt 등 그래프 제어 신호
+            raise
+        except Exception as e:
+            log.error("%s 실패: %s", node.__name__, safe_error(e))
+            return _blocked(node.__name__, "internal_error", type(e).__name__)
+    return run
 
 
 def _answer(value) -> dict:
@@ -203,6 +230,10 @@ def build(backend: Backend, brain: Brain) -> StateGraph:
             out = backend.plan_proposal(req)
         except BackendError as e:
             return _blocked("propose", e.code, e.detail)
+        if select := state.get("select"):  # plan-proposal 은 유형을 못 거르므로 문항만 바꿈 (plan.proposal.edited 에 남음)
+            tasks = select["tasks"]
+            out = {**{k: v for k, v in out.items() if k != "n_templates"}, "plan": {**out["plan"], "tasks": tasks},
+                   "n_tasks": len(tasks), "trials": len(req["candidate_ids"]) * len(tasks) * out["reps"]}
         create = {
             "agent_version_id": req["agent_version_id"],
             "slot_id": req["slot_id"],
@@ -241,6 +272,8 @@ def build(backend: Backend, brain: Brain) -> StateGraph:
             new = {k: v for k, v in raw.items() if k in EDITABLE} if isinstance(raw, dict) else {}
             if not new:
                 return Command(goto="plan_ok", update={"edit_error": f"고칠 수 있는 값: {', '.join(EDITABLE)}"})
+            if state.get("select") and "reps" in new:
+                return Command(goto="plan_ok", update={"edit_error": "초안을 고르는 실험은 dev 실험과 반복 수가 같아야 합니다."})
             if "candidate_ids" in new and not _valid_pick(state["pool"], new["candidate_ids"]):
                 # 서버는 자리만 확인하므로 기준 포함·1단계 종류는 여기서 막음
                 return Command(goto="plan_ok", update={"edit_error": "기준 후보가 맨 앞에 있고, 거른 후보 안에서 1~2개여야 합니다."})
@@ -296,7 +329,7 @@ def build(backend: Backend, brain: Brain) -> StateGraph:
             st = backend.status(state["experiment_id"])["status"]
         except BackendError as e:
             return _blocked("watch", e.code, e.detail)
-        goto = {"done": "explain", "stopped": "explain_partial", "failed": "explain_partial"}.get(st, "wait")
+        goto = {"done": "choose" if state.get("select") else "explain", "stopped": "explain_partial", "failed": "explain_partial"}.get(st, "wait")
         return Command(goto=goto, update={"last_status": st})
 
     def wait(state: OrchState):
@@ -366,6 +399,10 @@ def build(backend: Backend, brain: Brain) -> StateGraph:
         pick = state.get("draft_pick", [])
         if not _approved(state, "register", canonical_hash({"hash": state["drafts_hash"], "pick": pick})):
             return Command(goto="draft_ok")
+        try:
+            basis(state)   # 등록하고 나서 멈추지 않게 먼저 확인
+        except BackendError as e:
+            return _blocked("register", e.code, e.detail)
         done = state.get("registered", {})
         todo = [state["drafts"][i] for i in pick if _new_label(state["drafts"][i]) not in done]
         if todo:  # 한 번에 하나씩 등록하고 체크포인트 → 실패·재시도에서 이미 등록한 것은 다시 안 보냄
@@ -380,14 +417,61 @@ def build(backend: Backend, brain: Brain) -> StateGraph:
             except BackendError as e:
                 return _blocked("register", e.code, e.detail)
             return Command(goto="register", update={"registered": {**done, label: cid}})
-        ids = [done[_new_label(state["drafts"][i])] for i in pick]
-        base = state["candidate_ids"][0]
+        return Command(goto="select_plan")
+
+    def sources(state: OrchState) -> dict[int, int]:
+        """{고친 후보: 고치기 전 후보}. 사람이 고른 초안만."""
+        picked = [state["drafts"][i] for i in state["draft_pick"]]
+        return {state["registered"][_new_label(d)]: d["source_id"] for d in picked}
+
+    def basis(state: OrchState) -> dict:
+        picked = [state["drafts"][i] for i in state["draft_pick"]]
+        found = {(d.get("grading_run_id"), (d.get("fold") or {}).get("templates_sha")) for d in picked}
+        run_id, sha = next(iter(found))
+        if len(found) != 1 or run_id is None or sha is None:
+            raise BackendError("draft_basis", "초안을 만든 채점 실행이 없거나 서로 다릅니다. 초안을 다시 만들어 주세요.")
+        return {"grading_run_id": run_id, "templates_sha": sha}
+
+    def select_plan(state: OrchState):
+        """초안이 보지 않은 dev 유형(select)만 같은 반복 수로 돌리는 계획. held 를 쓰기 전에 나쁜 초안을 거릅니다."""
+        try:
+            tasks = backend.select_plan(state["experiment_id"], basis(state))
+        except BackendError as e:
+            return _blocked("select_plan", e.code, e.detail)
+        if type(tasks) is not list or not tasks or any(type(t["task_id"]) is not int or type(t["batch_no"]) is not int for t in tasks):
+            raise TypeError("select_plan 응답 모양")   # 여기서 멈춰야 다시 시도가 백엔드를 다시 읽음
+        base, ids = state["candidate_ids"][0], list(sources(state))
         edits = {k: v for k, v in state.get("edits", {}).items() if k != "candidate_ids"}
-        # 같은 기준 + 고친 후보로 held 계획. 저장·실행 승인은 처음부터 다시 받음 (계획 hash 가 달라 옛 승인은 안 맞음)
+        # 저장·실행 승인은 처음부터 다시 받음 (계획 hash 가 달라 옛 승인은 안 맞음)
         return Command(goto="propose", update={
-            "candidate_ids": [base, *ids], "split": "held", "edits": edits, "edit_error": None,
+            "candidate_ids": [base, *ids], "split": "dev", "edit_error": None,
+            "edits": {**edits, "reps": state["create_request"]["reps"]}, "select": {"tasks": tasks, "edits": edits, "pool": state["pool"]},
             "dev_experiment_id": state["experiment_id"], "experiment_id": None,
-            "pool": {"baseline": base, "allowed": sorted({*state["pool"]["allowed"], *ids})},
+            "pool": {"baseline": base, "allowed": sorted(ids)},
+            "pick_reason": "초안이 보지 않은 dev 문항으로 고치기 전보다 나은지 확인",
+        })
+
+    def choose(state: OrchState):
+        ran = {new: old for new, old in sources(state).items() if new in state["candidate_ids"]}
+        try:
+            res = backend.select_result(state["dev_experiment_id"], state["experiment_id"], ran, basis(state))
+        except BackendError as e:
+            return _blocked("choose", e.code, e.detail)
+        # held 로 가는 관문이라 참으로 읽히는 값을 믿지 않고 성적으로 다시 확인 (Codex 12/20)
+        if sorted(d["candidate_id"] for d in res["drafts"]) != sorted(ran) or any(
+                type(d["before"]) is not int or type(d["after"]) is not int or d["passed"] is not (d["after"] > d["before"])
+                for d in res["drafts"]):
+            raise TypeError("select_result 응답 모양")
+        ids = [d["candidate_id"] for d in res["drafts"] if d["passed"] and d["candidate_id"] in ran]
+        text = ("고치기 전보다 성공이 많은 초안만 held 로 확인합니다." if ids
+                else "고치기 전보다 성공이 많은 초안이 없어 held 실험을 하지 않습니다.")
+        done = {"selection": {**res, "experiment_id": state["experiment_id"], "text": text}, "select": None}
+        if not ids:
+            return Command(goto=END, update=done)
+        base, pool = state["candidate_ids"][0], state["select"]["pool"]
+        return Command(goto="propose", update={
+            **done, "candidate_ids": [base, *ids], "split": "held", "edits": state["select"]["edits"], "edit_error": None,
+            "experiment_id": None, "pool": {**pool, "allowed": sorted({*pool["allowed"], *ids})},  # 떨어진 초안은 못 넣음
             "pick_reason": "dev 개선 초안을 held 문항으로 확인",
         })
 
@@ -405,7 +489,7 @@ def build(backend: Backend, brain: Brain) -> StateGraph:
 
     g = StateGraph(OrchState)
     for fn in (goal, goal_ok, candidates, propose, plan_ok, save_draft, run_ok, start_run, watch, wait,
-               explain, explain_partial, improve, draft_ok, register, blocked):
-        g.add_node(fn.__name__, fn)
+               explain, explain_partial, improve, draft_ok, register, select_plan, choose, blocked):
+        g.add_node(fn.__name__, _guarded(fn) if fn in (propose, select_plan, choose) else fn)
     g.add_edge(START, "goal")
     return g

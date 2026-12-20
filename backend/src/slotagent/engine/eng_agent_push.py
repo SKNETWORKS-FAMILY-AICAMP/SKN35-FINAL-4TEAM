@@ -9,6 +9,7 @@ import shutil
 import signal
 import socket
 import subprocess
+from collections.abc import Collection
 from contextlib import asynccontextmanager, suppress
 from pathlib import Path, PurePosixPath
 
@@ -126,14 +127,16 @@ async def _until_done(work, cancelled):
 
 
 async def _push(trial, command, stdin, url, *, capture_cli_output: bool, model_url: str | None = None,
-                hide_env: str | None = None, agent_env: dict[str, str] | None = None,
+                hide_env: Collection[str] = (), agent_env: dict[str, str] | None = None,
                 container: AgentContainer | None = None, cancelled=None) -> tuple[str | None, dict]:
+    # 이름 하나(글자열)나 None 도 받음. 윈도우는 이름의 대소문자를 안 가림
+    hidden = {name.upper() for name in ([hide_env] if isinstance(hide_env, str) else hide_env or ())}
     # DOCKER_* 는 docker CLI 자신이 씁니다. 컨테이너 안으로는 아래 names 만 들어갑니다.
     env = {**{name: value for name, value in os.environ.items()
               if name.upper() in _HOST_ENV or container is not None and name.upper().startswith("DOCKER_")},
            "SLOTAGENT_MCP_URL": url, "SLOTAGENT_MCP_TOKEN": trial.credential,
            **{f"SLOTAGENT_MCP_TOKEN_{role.upper()}": token for role, token in trial.role_credentials.items()}}
-    for name in [n for n in env if hide_env and n.upper() == hide_env.upper()]:   # 윈도우는 이름의 대소문자를 안 가림
+    for name in [n for n in env if n.upper() in hidden]:
         del env[name]
     if model_url is not None:
         env.update(SLOTAGENT_MODEL_URL=model_url, SLOTAGENT_MODEL_ROOT=model_url.removesuffix("/v1"),
@@ -151,7 +154,7 @@ async def _push(trial, command, stdin, url, *, capture_cli_output: bool, model_u
         names = [name for name in env if name.startswith(("SLOTAGENT_MCP_", "SLOTAGENT_MODEL_")) or name.upper() in given]
         command, container_name = container.wrap(command, names, stdin=stdin is not None)
     secrets = {value.encode() for name, value in (*os.environ.items(), *env.items())
-               if value and (_SECRET_ENV_NAME.search(name.upper()) or hide_env and name.upper() == hide_env.upper())} if capture_cli_output else set()
+               if value and (_SECRET_ENV_NAME.search(name.upper()) or name.upper() in hidden)} if capture_cli_output else set()
     tail_limit = _CLI_TAIL_BYTES + max(map(len, secrets), default=0)
     tails = {"stdout_tail": bytearray(), "stderr_tail": bytearray()}
     readers = []
@@ -231,7 +234,7 @@ def _command(gateway, template, prompt, agent_env, container) -> tuple[list[str]
 
 
 async def launch(gateway: Gateway, trial, template: list[str], *, container: AgentContainer | None = None,
-                 agent_env: dict[str, str] | None = None, hide_env: str | None = None,
+                 agent_env: dict[str, str] | None = None, hide_env: Collection[str] = (),
                  capture_cli_output: bool = False, cancelled=None) -> tuple[str | None, dict]:
     """열어 둔 시행에 CLI 를 붙여 끝까지 돌립니다. (끝난 사유, 진단)."""
     command, stdin = _command(gateway, template, trial.task["prompt"], agent_env, container)
@@ -240,17 +243,47 @@ async def launch(gateway: Gateway, trial, template: list[str], *, container: Age
                        agent_env=agent_env, container=container, cancelled=cancelled)
 
 
+def end_reason(trial, launched: str | None) -> str | None:
+    """outcome_reason. 낸 답이 있으면 끝까지 푼 것입니다. 워커와 로컬 명령이 같이 씁니다."""
+    if trial.answer is not None:
+        return None
+    if trial.env_failure or launched == "timeout_wall_clock":
+        return trial.env_failure or launched
+    # 여러 역할이 동시에 부르면 마지막에 시작한 호출만 봐서는 업체 오류를 놓치므로, 그 호출과 겹친 호출까지 봅니다.
+    last = trial.model_calls[-1] if trial.model_calls else {}
+    ends = {c["status"] for c in trial.model_calls if c is last or c["call"] in last.get("overlaps", ())}
+    # 단계 한도에 걸렸으면, 마지막 호출과 겹친 호출이 모두 업체 오류일 때만 장애 탓입니다(다시 시도하다 단계를 다 쓴 것).
+    # 하나라도 성공했으면 다른 역할의 장애였을 수 있어 에이전트의 단계 한도로 봅니다.
+    out = {"max_model_calls", "agent_max_steps"} & {*trial.model_rejections, *(c["reason"] for c in trial.rejected_calls)}
+    if out and not (ends and all(status is None or status == 429 or status >= 500 for status in ends)):
+        return "agent_max_steps"
+    if 429 in ends:
+        return "llm_api_429"
+    if any(status is None or status >= 500 for status in ends):
+        return "env_llm_api_5xx"
+    return "agent_crash" if launched else None
+
+
 async def run_push(gateway: Gateway, key: TrialKey, template: list[str], timeout_sec: float,
-                   *, capture_cli_output: bool = False, hide_env: str | None = None,
+                   *, capture_cli_output: bool = False, hide_env: Collection[str] = (),
                    agent_env: dict[str, str] | None = None, roles: list[dict] | None = None,
-                   container: AgentContainer | None = None, handoff: dict | None = None, memo: dict | None = None) -> dict:
+                   container: AgentContainer | None = None, handoff: dict | None = None, memo: dict | None = None,
+                   max_steps: int | None = None) -> dict:
+    """max_steps: 모델 호출 + 도구 호출 상한(우리 엔진과 같음). 모델 호출을 세야 해서 중계가 있을 때만 씁니다."""
+    if max_steps is not None and gateway.relay is None:
+        raise ValueError("단계 한도는 모델 중계를 켰을 때만 쓸 수 있습니다.")
     if memo is not None and container is not None and memo["image_id"] != container.image_id:
         raise ValueError("메모 도구를 확인한 이미지와 실행할 이미지가 다릅니다.")
     clean = container is not None and container.evidence.get("leak_check", {}).get("clean") is True
     _command(gateway, template, gateway.pack.task(key.task_code)["prompt"], agent_env, container)   # 잘못된 설정은 시행을 열기 전에 거절
     async with gateway.open(key, timeout_sec=timeout_sec, roles=roles, handoff=handoff, memo=memo) as trial:
+        trial.max_steps = max_steps
+        trial.before_model = lambda: "agent_max_steps" if trial.out_of_steps() else None
         reason, diagnostics = await launch(gateway, trial, template, container=container, agent_env=agent_env,
                                            hide_env=hide_env, capture_cli_output=capture_cli_output)
+        ended = end_reason(trial, reason)
+        if ended not in (None, "agent_crash"):   # 그 밖에는 더 자세한 실행 사유(agent_launch_failed 등)를 그대로 둠
+            reason = ended
         return {**trial.result(termination_reason=reason, relay=gateway.relay,
                                sealed=container is not None and gateway.relay is not None, clean=clean), "cli_diagnostics": diagnostics,
-                "isolation": container.evidence if container is not None else {"kind": "none"}}
+                "max_steps": max_steps, "isolation": container.evidence if container is not None else {"kind": "none"}}

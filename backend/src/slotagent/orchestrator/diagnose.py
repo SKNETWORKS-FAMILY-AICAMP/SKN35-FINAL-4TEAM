@@ -259,7 +259,7 @@ def load_trials(conn, grading_run_id: int, *, split: str | None = None) -> list[
             ).fetchall()
             out.append({
                 "trial_id": r["trial_id"], "attempt": r["attempt"],
-                "label": r["label"], "task": r["task"], "template": r["template"], "rep": r["rep"], "success": r["success"],
+                "label": r["label"], "task": r["task"], "task_id": r["task_id"], "template": r["template"], "rep": r["rep"], "success": r["success"],
                 "fail_type": r["first_fail_type"],
                 "deferred": (r["config_snapshot"].get("tool_search") or {}).get("deferred", []),
                 "snapshot": r["config_snapshot"],

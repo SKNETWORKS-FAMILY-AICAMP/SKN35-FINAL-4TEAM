@@ -66,7 +66,7 @@ def experiment(engine_db, request):
         if getattr(request, "param", None) == "roles":
             from test_eng_roles import with_roles
             av = with_roles(av)
-        whole = getattr(request, "param", None) in ("whole_agent", "whole_agent_memo")   # A = 우리 엔진, B = 외부 CLI
+        whole = getattr(request, "param", None) in ("whole_agent", "whole_agent_memo", "whole_agent_multi")   # A = 우리 엔진, B = 외부 CLI
         if whole:
             av["spec"]["runtime"]["answer_tool"] = True
         agent = one("INSERT INTO sa_agents(owner_id,name) VALUES (%s,'엔진 검사') RETURNING agent_id", user)
@@ -93,8 +93,9 @@ def experiment(engine_db, request):
         for label in ["A", "B"]:
             if whole:
                 from test_eng_external import CLI, ENGINE, OWN_TOOLS
-                base = ENGINE if label == "A" else {**CLI, **(OWN_TOOLS if request.param == "whole_agent_memo" else {})}
-            own = "memo_tools" in base   # 확인한 사람이 필수. 0020 전 DB 에도 쓰는 fixture 라 있을 때만 적음
+                from test_eng_multi_structures import MULTI
+                base = ENGINE if label == "A" else {**CLI, **{"whole_agent_memo": OWN_TOOLS, "whole_agent_multi": MULTI}.get(request.param, {})}
+            own = bool({"memo_tools", "handoff_tools"} & set(base))   # 확인한 사람이 필수. 0020 전 DB 에도 쓰는 fixture 라 있을 때만 적음
             candidates.append(
                 one(
                     """INSERT INTO sa_candidates(slot_id,label,name,component_kind,component_spec,spec_hash,is_baseline""" + (",confirmed_by)" if own else ")") + """

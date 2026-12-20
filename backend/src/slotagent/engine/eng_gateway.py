@@ -30,10 +30,10 @@ from slotagent.engine.eng_model_relay import (
     MODEL_KEY_HEADERS,
     PREFIX,
     ModelRelay,
-    _same_tool,
     definition_hash,
     outside_tools,
     requested_submission,
+    same_tool,
 )
 from slotagent.engine.eng_strict_tools import original_arguments, strict_schema
 from slotagent.engine.loop import RunCancelled, ToolEnvironmentError, invalid_call_feedback, submitted_answer
@@ -180,6 +180,9 @@ class GatewayAttempt:
         self.model_calls = []
         self.model_rejections = []
         self.before_model = self.on_model = None   # 워커(eng_external)가 예산 확인과 호출별 기록에 씀
+        self.max_steps = None   # 모델 호출 + 도구 호출 상한. 중계가 있는 워커 실행만 정함
+        self.tool_calls = Counter()   # 관문에 도착한 도구 호출 {이름: 수}(단계 한도 말고 다른 이유로 거절한 것 포함)
+        self.model_keys = ()   # 중계가 쓰는 실제 키. 업체 글에 섞여 와도 기록에서 가림
         self.lock = asyncio.Lock()
 
     def start(self):
@@ -195,6 +198,24 @@ class GatewayAttempt:
         if self.started is None or self.finished is not None:
             return 0.0
         return max(0.0, self.timeout_sec - (time.monotonic() - self.started))
+
+    def out_of_steps(self, arriving: str | None = None) -> bool:
+        """단계(모델 호출 + 도구 호출)를 다 썼는지. 모델이 요청한 호출과 관문에 온 호출은 같은 호출이라 이름마다 큰 쪽만 셉니다.
+        호출 번호가 관문까지 안 와서 하나씩 맞출 수는 없지만, 관문에서 실행한 호출은 빠짐없이 셉니다.
+        넘기기·메모처럼 관문을 안 거치는 도구는 요청한 수로 셉니다.
+
+        arriving: 관문에 막 온 호출의 이름. 엔진처럼 응답에 적힌 순서대로 단계를 주려고, 그 호출보다 뒤에 적힌 요청은 빼고 봅니다."""
+        if self.max_steps is None:
+            return False
+        ours = sorted([*self.allowed, *(self.proxy.builtins if self.proxy else ()), SUBMIT], key=len, reverse=True)
+        asked = [next((own for own in ours if same_tool(t["name"], own)), t["name"])
+                 for c in self.model_calls for t in c.get("tool_calls", ())]
+        if arriving is not None:
+            places = [n for n, name in enumerate(asked) if name == arriving][self.tool_calls[arriving]:]
+            # 먼저 적힌 우리 도구는 아직 안 왔을 수 있어(동시에 부름) 온 것만 세고, 밖의 도구만 요청한 수로 셉니다.
+            asked = [name for name in asked[:places[0] if places else None] if name not in ours]
+        tools = Counter(asked) | self.tool_calls   # 이름마다 큰 쪽
+        return len(self.model_calls) + tools.total() >= self.max_steps
 
     @property
     def credentials(self) -> tuple[str, ...]:
@@ -269,6 +290,11 @@ class GatewayAttempt:
                 return _error(self.env_failure)
             if now - self.started >= self.timeout_sec:
                 return _error("attempt_expired")
+            # 한 응답에서 여러 도구를 부르면 엔진처럼 남은 단계만큼만 실행합니다. 제출은 엔진처럼 막지 않습니다.
+            if name != SUBMIT and self.out_of_steps(name):
+                self.rejected_calls.append({"name": name, "reason": "agent_max_steps"})
+                return _error("agent_max_steps")
+            self.tool_calls[name] += 1
             if not storable_args(args):
                 return _error("invalid_tool_arguments")
             if self._leaks(name + json.dumps(args, ensure_ascii=False)):
@@ -515,7 +541,7 @@ class GatewayAttempt:
 
     def _redact(self, value):
         if isinstance(value, str):
-            for token in self.credentials:
+            for token in sorted((*self.credentials, *self.model_keys), key=len, reverse=True):   # 겹치는 값은 긴 것부터
                 value = value.replace(token, "[REDACTED]")
             return value
         if isinstance(value, dict):
@@ -601,7 +627,7 @@ def _check_record(record: dict | None, tools, label: str, texts: tuple[str, ...]
             or any(not isinstance(t[k], str) or not t[k].strip() for k in ("name", "description")) for t in items):
         raise ValueError(f"{label} 도구마다 확인한 name·description·parameters 가 필요합니다.")
     names = [t["name"] for t in items]
-    if len(set(names)) != len(names) or any(_same_tool(n, own) for n in names for own in (*tools, *BUILTIN_NAMES, SUBMIT)):
+    if len(set(names)) != len(names) or any(same_tool(n, own) for n in names for own in (*tools, *BUILTIN_NAMES, SUBMIT)):
         raise ValueError(f"{label} 도구 이름이 겹치거나 평가 도구 이름과 같습니다.")
     return record
 
@@ -724,6 +750,8 @@ class Gateway:
         if not key.candidate.strip() or key.rep < 1 or key.attempt < 1:
             raise ValueError("후보 이름과 양수 반복·시도 번호가 필요합니다.")
         trial = GatewayAttempt(self.pack, key, timeout_sec, roles, handoff, self.strict_tools, memo)
+        # 짧은 값(로컬 서버의 "EMPTY" 등)은 비밀이 아니고, 가리면 칸 이름이나 답이 바뀝니다. 실제 업체 키는 훨씬 깁니다.
+        trial.model_keys = tuple({r.api_key for r in self.relay.routes.values() if len(r.api_key) >= 16}) if self.relay else ()
         server = Server("slotagent-read-only-dev", on_list_tools=trial.list_tools, on_call_tool=trial.call_tool)
         manager = StreamableHTTPSessionManager(server, stateless=True, json_response=True,
                                                security_settings=self.security)

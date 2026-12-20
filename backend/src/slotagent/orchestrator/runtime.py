@@ -7,8 +7,9 @@ from __future__ import annotations
 
 import logging
 import math
+import traceback
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 
 import psycopg
 from langgraph.checkpoint.postgres import PostgresSaver
@@ -25,19 +26,48 @@ def checkpointer(database_url: str) -> Iterator[PostgresSaver]:
     with psycopg.connect(database_url, autocommit=True) as c:
         c.execute(f"CREATE SCHEMA IF NOT EXISTS {SCHEMA}")
     with psycopg.connect(database_url, autocommit=True, prepare_threshold=0, row_factory=dict_row,
-                         options=f"-c search_path={SCHEMA}") as conn:
+                         options=f"-c search_path={SCHEMA} -c lock_timeout=60s") as conn:
         saver = PostgresSaver(conn)
         saver.setup()
         yield saver
+
+
+def safe_error(e: BaseException) -> str:
+    """로그용: 예외 종류와 난 곳만. 문구에는 문항·정답 값이 섞일 수 있음."""
+    frames = traceback.extract_tb(e.__traceback__)
+    return type(e).__name__ + (f" ({frames[-1].filename}:{frames[-1].lineno})" if frames else "")
 
 
 def config(thread_id: str) -> dict:
     return {"configurable": {"thread_id": thread_id}}
 
 
+@contextmanager
+def _claim(graph, thread_id: str, *, wait: bool) -> Iterator[bool]:
+    """스레드 하나는 한 번에 한 곳에서만 진행. 잠금은 체크포인트 연결에 걸려 프로세스가 죽으면 저절로 풀립니다.
+    wait=False 면 남이 쓰는 중일 때 False."""
+    # shortcut: 같은 DB 연결을 나눠 쓰는 스레드끼리는 못 막음, 연결을 공유하게 되면 프로세스 안 잠금을 더함
+    saver = getattr(graph, "checkpointer", None)
+    if not isinstance(saver, PostgresSaver):
+        yield True
+        return
+    key = f"{SCHEMA}:{thread_id}"
+    with saver._cursor() as cur:
+        cur.execute(f"SELECT {'pg_advisory_lock' if wait else 'pg_try_advisory_lock'}(hashtextextended(%s, 0)) AS got", (key,))
+        got = cur.fetchone()["got"] is not False
+    try:
+        yield got
+    finally:
+        if got:
+            with suppress(psycopg.Error), saver._cursor() as cur:   # 연결이 끊겼으면 잠금도 이미 풀림
+                cur.execute("SELECT pg_advisory_unlock(hashtextextended(%s, 0))", (key,))
+
+
 def step(graph, value, thread_id: str):
-    """한 번 진행. durability=sync: 노드가 끝날 때마다 체크포인트를 쓴 뒤 다음으로 (중간에 죽어도 그 노드부터)."""
-    return graph.invoke(value, config(thread_id), durability="sync")
+    """한 번 진행. durability=sync: 노드가 끝날 때마다 체크포인트를 쓴 뒤 다음으로 (중간에 죽어도 그 노드부터).
+    같은 스레드를 다른 곳이 진행 중이면 끝날 때까지 기다림 (60초 넘으면 LockNotAvailable)."""
+    with _claim(graph, thread_id, wait=True):
+        return graph.invoke(value, config(thread_id), durability="sync")
 
 
 BIGINT = 2**63 - 1
@@ -78,18 +108,25 @@ def thread_ids(saver: PostgresSaver) -> list[str]:
         return [r["thread_id"] for r in cur.fetchall()]
 
 
+# 읽기·계획만 하는 노드 (승인 대기·등록·저장·실행 요청·모델 호출은 없음)
+RESUMABLE = {("watch",), ("select_plan",), ("choose",), ("propose",)}
+
+
 def tick(graph, saver: PostgresSaver) -> list[str]:
     """kind="wait" 로 대기 중인 스레드만 한 번씩 재개. 돌려주는 값: 깨운 thread_id."""
     woke = []
     for tid in thread_ids(saver):
         try:
-            state = graph.get_state(config(tid))
-            if any(i.value.get("kind") == "wait" for i in state.interrupts):
-                step(graph, Command(resume={"action": "tick"}), tid)
-                woke.append(tid)
-            elif not state.interrupts and state.next == ("watch",):
-                step(graph, None, tid)  # 지난 tick 의 watch 가 예외로 멈춤 → 이어서 (승인 대기·쓰기 노드는 안 건드림)
-                woke.append(tid)
-        except Exception:  # 한 스레드가 깨져도 나머지는 깨움. 깨진 스레드는 체크포인트에 남아 다음 tick 에 다시
-            log.exception("tick 실패: %s", tid)
+            with _claim(graph, tid, wait=False) as mine:
+                if not mine:
+                    continue   # 사용자 요청이나 다른 tick 이 진행 중
+                state = graph.get_state(config(tid))
+                if any(i.value.get("kind") == "wait" for i in state.interrupts):
+                    step(graph, Command(resume={"action": "tick"}), tid)
+                    woke.append(tid)
+                elif not state.interrupts and state.next in RESUMABLE:
+                    step(graph, None, tid)  # 지난번에 예외·종료로 멈춤 → 그 노드부터 이어서
+                    woke.append(tid)
+        except Exception as e:  # 한 스레드가 깨져도 나머지는 깨움. 깨진 스레드는 체크포인트에 남아 다음 tick 에 다시
+            log.error("tick 실패: %s %s", tid, safe_error(e))
     return woke

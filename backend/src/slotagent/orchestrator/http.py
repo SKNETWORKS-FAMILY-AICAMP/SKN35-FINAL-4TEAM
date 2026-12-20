@@ -9,18 +9,19 @@ from collections.abc import Callable
 
 import httpx
 
-from slotagent.common import session
+from slotagent.common import contracts, session
 from slotagent.common.hashing import canonical_hash
 from slotagent.orchestrator.graph import BackendError
 
 
 class HttpBackend:
-    def __init__(self, client: httpx.Client, drafts: Callable[[int], list[dict]] | None = None):
+    def __init__(self, client: httpx.Client, drafts: Callable[[int], list[dict]] | None = None,
+                 select_plan: Callable[..., list[dict]] | None = None, select_result: Callable[..., dict] | None = None):
         self.client = client  # base_url 이 정해진 클라이언트 (시험은 FastAPI TestClient)
         self._headers = session.forwarded_headers()  # 챗봇 요청을 보낸 사용자로 API 를 부름
-        # shortcut: 개선 초안 API 가 없어 같은 프로세스 함수(improve.drafts_for_experiment 를 감싼 것)를 받음.
+        # shortcut: 개선 초안 API 가 없어 같은 프로세스 함수(improve.drafts_for_experiment·select_plan·select_result 를 감싼 것)를 받음.
         # 오케스트레이터를 API 서버와 떼어 놓을 때 초안 API 를 만듦
-        self._drafts = drafts
+        self._drafts, self._select_plan, self._select_result = drafts, select_plan, select_result
 
     def _call(self, method: str, path: str, body: dict | None = None) -> dict:
         try:
@@ -39,7 +40,10 @@ class HttpBackend:
         return data
 
     def plan_proposal(self, req: dict) -> dict:
-        return self._call("POST", "/api/experiments/plan-proposal", req)
+        out = self._call("POST", "/api/experiments/plan-proposal", req)
+        if contracts.errors("api", out, "plan_proposal_response"):   # 틀린 계획이 승인 화면까지 가지 않게
+            raise BackendError("bad_response", "plan_proposal_response")
+        return out
 
     def run(self, experiment_id: int) -> dict:
         return self._call("POST", f"/api/experiments/{experiment_id}/run")
@@ -66,9 +70,20 @@ class HttpBackend:
         return self._call("POST", f"/api/slots/{slot_id}/candidates", req)["candidate_id"]
 
     def drafts(self, experiment_id: int) -> list[dict]:
-        if self._drafts is None:
+        return self._local(self._drafts, experiment_id)
+
+    def select_plan(self, experiment_id: int, basis: dict) -> list[dict]:
+        return self._local(self._select_plan, experiment_id=experiment_id, basis=basis)
+
+    def select_result(self, dev_experiment_id: int, experiment_id: int, sources: dict[int, int], basis: dict) -> dict:
+        return self._local(self._select_result, dev_experiment_id=dev_experiment_id, experiment_id=experiment_id,
+                           sources=sources, basis=basis)
+
+    @staticmethod
+    def _local(fn, *args, **kwargs):
+        if fn is None:
             raise BackendError("not_supported", "개선 초안 함수가 연결되지 않았습니다")
         try:
-            return self._drafts(experiment_id)
+            return fn(*args, **kwargs)
         except ValueError as e:  # 채점 실행 없음 등 → blocked 로 보여 줌
             raise BackendError("not_ready", str(e)) from None

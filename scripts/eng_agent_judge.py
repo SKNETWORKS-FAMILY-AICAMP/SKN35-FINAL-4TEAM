@@ -2,7 +2,8 @@
 
   python scripts/eng_agent_judge.py 결과.jsonl [...] --pack-version v0.5-350-1218 --out 판정.jsonl [--leak-check 검사.json] [--cap-krw 1000]
 
-DB 채점과 같은 설정·표결(seeds 0002·0011)입니다. 규칙을 통과한 시행도 판정기가 떨어뜨릴 수 있어 같이 넣습니다.
+DB 채점과 같은 설정·표결(seeds 0002·0011)입니다. 규칙으로 다 확인되는 문항은 규칙만으로 정하므로(12/20 ①② 합의)
+규칙을 통과했고 글 내용까지 봐야 하는 시행만 판정합니다. 예전 방법으로 낸 판정 파일에는 이어 쓰지 못합니다.
 성공률에 넣을 수 있는 시행(eng_agent_summary.excluded)만 판정합니다. 규칙으로 이미 떨어진 것, 보류, 환경 오류는 부르지 않습니다.
 결과는 eng_agent_summary.py --judged 로 붙입니다. 이미 판정한 시행은 건너뛰므로 멈춘 뒤 같은 명령으로 이어집니다.
 """
@@ -25,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKS = ROOT / "packs/it_ops"
 sys.path[:0] = [str(ROOT / "backend/src"), str(ROOT / "scripts")]
 
-from eng_agent_summary import JUDGE, PASS, excluded, outcome, read_rows  # noqa: E402
+from eng_agent_summary import JUDGE, METHOD, excluded, outcome, read_rows  # noqa: E402
 from psycopg.pq import TransactionStatus  # noqa: E402
 
 from slotagent.common import checks  # noqa: E402
@@ -49,7 +50,8 @@ PRICES = {"gpt-4.1-mini": Price(Decimal("0.53756"), Decimal("2.15024")),   # see
 def identity() -> dict:
     """같은 판정기로 낸 판정인지 가르는 값."""
     prompts = "".join(system_prompt(q, SETTINGS["rubric_version"]) for q in SETTINGS["questions"])
-    return {"model": MODEL, "settings": SETTINGS, "prompt_sha256": hashlib.sha256(prompts.encode()).hexdigest()}
+    return {"model": MODEL, "settings": SETTINGS, "method": METHOD,
+            "prompt_sha256": hashlib.sha256(prompts.encode()).hexdigest()}
 
 
 def grade_item(number: int, row: dict, pack) -> GradeItem:
@@ -133,9 +135,9 @@ def main(argv=None):
         parser.error("시행에 쓴 평가팩이 --pack-version 과 다릅니다.")
     done = read_rows([args.out]) if args.out.exists() else []
     if any(d["judge"] != identity() for d in done):
-        parser.error("판정기 설정이 다른 판정이 든 파일입니다. 새 파일에 쓰세요.")
+        parser.error("채점 방법이나 판정기 설정이 다른 판정이 든 파일입니다. 새 파일에 쓰세요.")
     seen = {d["trial_id"] for d in done}
-    todo = [r for r in rows if excluded(r, checked) is None and outcome(r) in (PASS, JUDGE) and r["trial_id"] not in seen]
+    todo = [r for r in rows if excluded(r, checked) is None and outcome(r) == JUDGE and r["trial_id"] not in seen]
     print(f"판정할 시행 {len(todo)}건, 이미 판정 {len(seen)}건")
     load_dotenv(ROOT / ".env")
     with args.out.open("a", encoding="utf-8") as out:

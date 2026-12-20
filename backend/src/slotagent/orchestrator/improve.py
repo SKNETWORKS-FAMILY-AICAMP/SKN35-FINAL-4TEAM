@@ -6,11 +6,11 @@
 - 바꾸는 것은 도구 description 뿐입니다. 이름·인자 스키마·권한·이름표는 그대로라 같은 MCP 서버에서 그대로 돕니다.
 - draft_from_run: dev 갈림 진단(diagnose) → 진 후보의 원인 도구만 → 설명 제안 → 초안. 저장·등록은 하지 않습니다.
 - dev 안에서도 유형을 고치는 쪽(fit)·고르는 쪽(select)으로 나눕니다(fold). 같은 문항으로 고치고 재면 표본 안 효과라
-  (12/03 B″), 초안은 fit 만 보고 만듭니다. select 성적(select_score)으로 고르는 단계는 아직 오케스트레이터에 연결되지
-  않았습니다(지금은 초안 → held 계획으로 바로 감). held 는 여전히 마지막 판정만.
+  (12/03 B″), 초안은 fit 만 보고 만듭니다. 등록한 초안은 select 문항만 다시 돌려(select_plan) 고치기 전 후보보다 성공이
+  많을 때만(select_result) held 계획으로 갑니다. 거르기일 뿐 판정이 아니고, held 는 여전히 마지막 판정만.
   유형을 코드 해시 순으로 줄 세워 FOLD_K 겹에 돌아가며 배정하고(겹 크기가 같음), holdout 번째 겹이 select 입니다. holdout 을 0·1·2 로 돌리면 초안 셋이 각자 자기
   겹에서 평가돼 dev 전부가 표본 밖 평가에 쓰입니다. 셋을 합친 성적은 절차의 평가이지 최종 후보 하나의 성적이 아닙니다.
-  유형 제한 실행 계획은 아직 없습니다. 기본 holdout=0. 결과의 fold 칸(holdout·유형 목록 sha)으로 어떤 배정인지 남깁니다.
+  기본 holdout=0. 결과의 fold 칸(holdout·유형 목록 sha)으로 어떤 배정인지 남깁니다.
 - 진 짝 중 도구 이름 차이로 설명 못 한 짝(uncovered)은 prompt_side 로 따로 셉니다 (12/10 실측: 대부분 final_answer).
   원인 도구가 없고 그런 짝만 있으면 모델을 부르지 않고 status=prompt_side. 관찰 분류일 뿐 "지시문이 원인"·"도구
   설명으로 못 고침"의 판정이 아닙니다 (Codex 12/10).
@@ -302,6 +302,92 @@ def promote_from_run(conn, *, grading_run_id: int, label: str, baseline: str, fo
             "fold": fold_meta((t.get("template") for t in loaded), fold_, holdout)}
 
 
+def _last_run(conn, experiment_id: int) -> int:
+    """끝난 채점 실행 중 최신. 채점 도중인 실행을 쓰면 일부 풀이로만 고르게 됩니다."""
+    # shortcut: 실험의 마지막 채점 실행을 씀. 다시 채점한 실행을 골라야 하면 최종 분석의 grading_run_id 로 바꿈
+    row = conn.execute(
+        """SELECT grading_run_id FROM sa_grading_runs WHERE experiment_id=%s AND finished_at IS NOT NULL
+              AND purpose IN ('initial','regrade') ORDER BY finished_at DESC, grading_run_id DESC LIMIT 1""",
+        (experiment_id,)).fetchone()
+    if row is None:
+        raise ValueError("끝난 채점 실행이 없습니다.")
+    return row[0]
+
+
+def _same_criteria_run(conn, experiment_id: int, like: int) -> int:
+    """실험 전체를 채점한 끝난 실행 중 like 와 채점 기준(팩·채점기·판정기)이 같은 최신. 기준이 다르면 성공 수를 견줄 수 없습니다."""
+    row = conn.execute(
+        """SELECT r.grading_run_id FROM sa_grading_runs r JOIN sa_grading_runs b ON b.grading_run_id=%s
+            WHERE r.experiment_id=%s AND r.finished_at IS NOT NULL AND r.purpose IN ('initial','regrade')
+              AND (r.pack_version_id, r.grader_version, r.judge_settings) = (b.pack_version_id, b.grader_version, b.judge_settings)
+              AND r.judge_model IS NOT DISTINCT FROM b.judge_model
+              AND (r.upto_batch_no IS NULL
+                   OR r.upto_batch_no >= (SELECT max(batch_no) FROM sa_trials WHERE experiment_id=r.experiment_id))
+            ORDER BY r.finished_at DESC, r.grading_run_id DESC LIMIT 1""", (like, experiment_id)).fetchone()
+    if row is None:
+        raise ValueError("고치기 전과 같은 기준(팩·채점기·판정기 설정)으로 실험 전체를 채점한 실행이 없습니다.")
+    return row[0]
+
+
+def _select_trials(conn, experiment_id: int, basis: dict) -> tuple[list[dict], list[str]]:
+    """(dev 실험의 select 유형 풀이, dev 유형 전체). basis = 초안을 만든 {grading_run_id, templates_sha}.
+    그 뒤 재채점해도 초안이 본 채점을 그대로 쓰고, 유형 목록이 다르면 배정도 달라져 fit 이 섞이므로 거절."""
+    run_id = basis["grading_run_id"]
+    if conn.execute("SELECT 1 FROM sa_grading_runs WHERE grading_run_id=%s AND experiment_id=%s", (run_id, experiment_id)).fetchone() is None:
+        raise ValueError("초안을 만든 채점 실행이 이 실험 것이 아닙니다.")
+    loaded = diagnose.load_trials(conn, run_id, split="dev")
+    codes = sorted({t["template"] for t in loaded if t.get("template")})
+    if fold_meta(codes, None, 0)["templates_sha"] != basis["templates_sha"]:
+        raise ValueError("초안을 만들 때와 dev 유형 목록이 다릅니다.")
+    return _shareable(_in_fold(loaded, "select", 0, codes)), codes
+
+
+def select_plan(conn, *, experiment_id: int, basis: dict) -> list[dict]:
+    """초안을 고를 실험의 plan.tasks: dev 실험에서 돌린 문항 중 select 유형만 (같은 문항이라야 고치기 전과 비교됨)."""
+    trials, _ = _select_trials(conn, experiment_id, basis)
+    rows = conn.execute(
+        """SELECT DISTINCT t.task_id FROM sa_trials t JOIN sa_tasks k USING (task_id) JOIN sa_templates tp USING (template_id)
+            WHERE t.experiment_id=%s AND tp.split='dev' AND tp.code=ANY(%s) ORDER BY t.task_id""",
+        (experiment_id, sorted({t["template"] for t in trials}))).fetchall()
+    if not rows:
+        raise ValueError("초안을 고를 select 문항이 없습니다.")
+    return [{"task_id": task_id, "batch_no": 1} for (task_id,) in rows]
+
+
+def select_result(conn, *, dev_experiment_id: int, experiment_id: int, sources: dict[int, int], basis: dict) -> dict:
+    """고친 후보가 select 문항에서 고치기 전보다 나은지. sources = {고친 후보: 고치기 전 후보}. 모델 안 부름.
+
+    고치기 전 성적은 dev 실험 것을 그대로 써 다시 돌리지 않습니다. 두 실험에서 모두 채점된 같은 문항·반복만 셉니다.
+    실행한 때가 달라 생긴 흔들림은 두 실험에 다 있는 기준 후보의 성적(baseline)으로 사람이 봅니다."""
+    before, codes = _select_trials(conn, dev_experiment_id, basis)
+    run_id = _same_criteria_run(conn, experiment_id, basis["grading_run_id"])
+    after = _in_fold(diagnose.load_trials(conn, run_id, split="dev"), "select", 0, codes)
+    ids = {}
+    for eid in (dev_experiment_id, experiment_id):
+        ids[eid] = conn.execute("SELECT candidate_id, label, role FROM sa_experiment_candidates WHERE experiment_id=%s",
+                                (eid,)).fetchall()
+    label = {eid: {cid: name for cid, name, _ in rows} for eid, rows in ids.items()}
+    base = next(cid for cid, _, role in ids[experiment_id] if role == "baseline")
+
+    def row(new: int, old: int) -> dict:
+        def graded(trials, eid, cid):
+            mine = [t for t in trials if t["label"] == label[eid][cid] and t["success"] is not None]
+            out = {(t["task_id"], t["rep"]): t for t in mine}
+            if len(out) != len(mine):   # 어느 것을 셀지 순서에 맡기지 않음
+                raise ValueError("같은 문항·반복의 채점 결과가 둘 이상입니다.")
+            return out
+        a, b = graded(before, dev_experiment_id, old), graded(after, experiment_id, new)
+        both = a.keys() & b.keys()
+        was, now = (next(iter(select_score([side[k] for k in both], [name], codes).values()))
+                    for side, name in ((a, label[dev_experiment_id][old]), (b, label[experiment_id][new])))
+        return {"candidate_id": new, "source_id": old, "pairs": len(both), "unpaired": len(a.keys() ^ b.keys()),
+                "before": was["success"], "after": now["success"],
+                "by_template": {t: [n, now["by_template"][t]] for t, n in was["by_template"].items()}}
+
+    rows = [row(new, old) for new, old in sources.items()]
+    return {"grading_runs": {"before": basis["grading_run_id"], "after": run_id}, "baseline": row(base, base), "drafts": [{**r, "passed": r["after"] > r["before"]} for r in rows]}
+
+
 def drafts_for_experiment(conn, model, *, experiment_id: int, provider: str, model_name: str,
                           price: Price | None = None) -> list[dict]:
     """오케스트레이터 Backend.drafts 본체. 비교 후보마다 기준선(promote, tool_search 만)·설명 초안(describe).
@@ -309,19 +395,15 @@ def drafts_for_experiment(conn, model, *, experiment_id: int, provider: str, mod
 
     status 가 draft 가 아닌 것도 그대로 돌려줌(사람이 왜 없는지 보게). 저장·등록하지 않습니다."""
     with conn.cursor() as cur:
-        # shortcut: 실험의 마지막 채점 실행을 씀. 다시 채점한 실행을 골라야 하면 최종 분석의 grading_run_id 로 바꿈
-        run = cur.execute("SELECT max(grading_run_id) FROM sa_grading_runs WHERE experiment_id=%s",
-                          (experiment_id,)).fetchone()[0]
         rows = cur.execute("SELECT label, candidate_id, role FROM sa_experiment_candidates WHERE experiment_id=%s "
                            "ORDER BY label", (experiment_id,)).fetchall()
-    if run is None:
-        raise ValueError("채점 실행이 없습니다.")
+    run = _last_run(conn, experiment_id)
     base = next(label for label, _, role in rows if role == "baseline")
     out = []
     for label, cid, role in rows:
         if role != "candidate" or _component(conn, run, label).get("kind") not in EDITABLE_KINDS:
             continue
-        head = {"source_id": cid, "label": label}
+        head = {"source_id": cid, "label": label, "grading_run_id": run}
         if _component(conn, run, label)["kind"] == "tool_search":
             r = promote_from_run(conn, grading_run_id=run, label=label, baseline=base, fold_="fit")
             out.append({**head, "method": "promote", "status": r["status"], "focus": r["focus"], "fold": r["fold"],

@@ -820,3 +820,14 @@ def test_gemini_restore_keeps_unparsable_text():
     assert _restore_free_objects("broken", [("answer",)]) == "broken"
     nested = _restore_free_objects('{"action": {"tool_name": "x", "arguments": "{\\"a\\": 1}"}}', [("action", "arguments")])
     assert json.loads(nested) == {"action": {"tool_name": "x", "arguments": {"a": 1}}}
+
+
+@pytest.mark.parametrize("provider, out", [("google", 354), ("openai", 3), ("deepseek", 3)])
+def test_gemini_thinking_tokens_count_as_output(provider, out):
+    """Gemini 는 생각 토큰을 total_tokens 에만 넣음(12/20 실측: 입력 17, 출력 3, 합계 371)."""
+    raw = provider_response(provider, reason="stop")
+    raw.usage.prompt_tokens, raw.usage.completion_tokens, raw.usage.total_tokens = 17, 3, 371
+    model, _, _, args = setup_provider(provider, [raw])
+    reply = model.chat(**args)
+    assert (reply.in_tokens, reply.out_tokens) == (17, out)
+    assert reply.cost_krw == args["price"].calculate(17, out)

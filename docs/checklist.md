@@ -84,7 +84,8 @@
   - [ ] 서로 다른 유효 경로가 모두 통과하는 실제 실행 기록 확보 (IT 운영 팩·복합 문항)
     - [x] IT 운영 팩 조회 문항: pack 8 `PEER_SOURCE_CONFLICT-002` 에서 원본 A·B 따로(기본형)·통합 조회만(계획형) 모두 규칙 통과 2/2 (12/18, gpt-5.4-mini 20시행 268원, `D:\final_test\h4_pack8_1218\README.md`). 복합 업무 문항은 아직
     - [x] 1222 dev 복합 조회 6문항: 기본형·계획형 모두 통과, 3문항은 조회 순서가 다름 (12/19, gpt-6.2-sol 12시행 512원, `D:\final_test\h4_complex_1219\README.md`)
-    - [ ] 계획을 실제로 고친 기록, 쓰는 복합 문항
+    - [x] 계획을 실제로 고친 기록 4건, 그중 1건은 두 번째 조회에서 빠진 확인이 채워져 통과 (12/20, gpt-6.2-sol 912원, `D:\final_test\h3_replan_1220\README.md`. 1회씩이라 우열 근거 아님)
+    - [x] 쓰는 복합 문항: `DEV_ISSUE_NOTIFY-001` 은 두 구조 모두 규칙 통과(판정기 전), `MAINTENANCE_ALERT_SCOPE-001` 도 둘 다 규칙 통과, `VULNERABILITY_RUNTIME_TRIAGE-001` 은 계획형이 단계 한도에 걸려 실패 (12/20, `D:\final_test\h_write2_1220`), 한도 60 으로 다시 1번은 규칙 통과(29단계라 한도 효과 아님, `D:\final_test\h_vuln60_1220`)
 - [x] R0 Genspark·base 읽기 전용 dev 재실행에서 최종 제출, 제출 누락 진단, 비용 집계, 재조회 trace 확인 (12/15)
 - [x] E4 골든 기록 결함 주입으로 탐지율·최초 실패 위치 일치율 집계 (12/15)
 - [x] E4 쓰기 결함(조회 누락·순서·승인·중복·틀린 내용) 새 팩 1218 dev 22문항 골든 주입 313/313 (12/19, `test_eng_write_defects`)

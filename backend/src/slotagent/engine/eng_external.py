@@ -11,10 +11,13 @@
 
   env       에이전트가 쓰는 이름에 연결 값({mcp_url} {mcp_token} {model_url} {model_root} {model_key})을 넣음. 고정 값은 해시에 안 들어가
             적을 수 없음(명령이나 설정 파일에 적을 것)
-  upstream  모델 업체 주소. 없으면 업체마다 정한 주소. 해시에는 안 들어감
+  upstream  모델 업체 주소. 없으면 업체마다 정한 주소. 해시에는 안 들어감. 업체가 여럿이면 {"openai": "https://...", ...}
   등록할 setup_hash 보기: python -m slotagent.engine.eng_external agents.json
 
-shortcut: 한 시행에 모델 하나만(중계가 하나만 받음), strict_tools 는 꺼짐(실험마다 값 하나로 둘 자리가 계약에 없음). 자리가 정해지면 받음.
+모델은 여러 개여도 됩니다. 역할 구조(순차·분배·동시 실행·토론)는 묻지 않고, 단계 한도(max_steps = 모델 호출 + 도구 호출, 우리 엔진과
+같음)는 모든 역할이 같이 씁니다.
+
+shortcut: strict_tools 는 꺼짐(실험마다 값 하나로 둘 자리가 계약에 없음). 자리가 정해지면 받음.
 """
 
 from __future__ import annotations
@@ -38,10 +41,10 @@ from slotagent.common.hashing import canonical_hash
 from slotagent.common.llm import DEEPSEEK_BASE_URL, GEMINI_BASE_URL, KEY_NAMES, Price
 from slotagent.engine import fixed_tools
 from slotagent.engine.eng_agent_container import AgentContainer, check_files, reserved_env
-from slotagent.engine.eng_agent_push import launch, local_gateway, push_args
+from slotagent.engine.eng_agent_push import end_reason, launch, local_gateway, push_args
 from slotagent.engine.eng_gateway import TrialKey
 from slotagent.engine.eng_image_check import check_image
-from slotagent.engine.eng_model_relay import ModelRelay, outside_tools
+from slotagent.engine.eng_model_relay import ModelRelay, Route, outside_tools
 from slotagent.engine.eng_stdio_pack import StdioPack
 from slotagent.engine.write_proxy import SUBMIT
 
@@ -63,7 +66,11 @@ class AgentSetups:
             for name, value in item.get("env", {}).items():
                 if reserved_env(name) or not _MARKS.fullmatch(value):
                     raise ValueError(f"환경 변수 {name}: 연결 값 자리 표시만 넣을 수 있습니다. 고정 값은 명령이나 설정 파일에 적으세요.")
-            if not item.get("upstream", "https://").startswith("https://"):
+            upstream = item.get("upstream", {})
+            if isinstance(upstream, dict) and not set(upstream) <= set(_UPSTREAM):
+                raise ValueError(f"upstream 의 업체 이름은 {', '.join(_UPSTREAM)} 중에서 적습니다.")
+            if not all(isinstance(url, str) and url.startswith("https://")
+                       for url in (upstream.values() if isinstance(upstream, dict) else [upstream])):
                 raise ValueError("모델 업체 주소는 https 여야 합니다.")
             check_files([Path(p) for p in item.get("files", [])])
         self.agents, self._leaks = agents, {}
@@ -101,13 +108,28 @@ class AgentSetups:
         return self._leaks[key]
 
 
-def check_runnable(agent: dict) -> dict:
-    """whole_agent(cli) 에서 실행에 쓸 모델 {provider, name}. 지금 실행할 수 없는 조건이면 거절합니다."""
+def check_runnable(agent: dict) -> list[dict]:
+    """whole_agent(cli) 에서 실행에 쓸 모델들 [{provider, name}]. 지금 실행할 수 없는 조건이면 거절합니다."""
     if agent["image_digest"] is None or agent["network"] != "sealed" or agent["model_access"] != "relay":
         raise ValueError("외부 에이전트는 격리 컨테이너(sealed)와 모델 중계(relay)를 쓰는 후보만 실행합니다.")
-    if len(agent["models"]) != 1:
-        raise ValueError("외부 에이전트 후보에는 모델이 정확히 하나 있어야 합니다.")
-    return agent["models"][0]
+    names = [m["name"] for m in agent["models"]]
+    if not names or len(set(names)) != len(names):   # 중계와 가격표가 모델 이름으로 찾음
+        raise ValueError("외부 에이전트 후보에는 이름이 서로 다른 모델이 하나 이상 있어야 합니다.")
+    return agent["models"]
+
+
+def _routes(models: list[dict], upstream: str | dict | None, prices: dict[str, Price]) -> dict[str, Route]:
+    if isinstance(upstream, str):
+        if len({m["provider"] for m in models}) > 1:
+            raise ValueError("모델 업체가 여럿이면 upstream 을 업체마다 적어야 합니다.")
+        upstream = {models[0]["provider"]: upstream}
+    routes = {}
+    for model in models:
+        key = os.environ.get(KEY_NAMES[model["provider"]])
+        if not key:
+            raise ValueError(f"{KEY_NAMES[model['provider']]} 가 없습니다.")
+        routes[model["name"]] = Route((upstream or {}).get(model["provider"]) or _UPSTREAM[model["provider"]], key, prices[model["name"]])
+    return routes
 
 
 class _TrialPack:
@@ -156,15 +178,17 @@ def _billed_unknown(call: dict) -> bool:
     return not _known(call) and (call["status"] or 0) < 400
 
 
-def _reserve(calls: list[dict], price: Price) -> Decimal:
+def _reserve(calls: list[dict], prices: dict[str, Price]) -> Decimal:
     """사용량을 모르는 호출을 넉넉하게 잡은 금액. 예산 확인에만 쓰고 비용으로 저장하지 않습니다.
     입력은 2바이트를 1토큰으로, 출력은 요청한 상한(없으면 8,000토큰)을 다 쓴 것으로 봅니다."""
-    return sum((price.calculate(c["request_bytes"] // 2, c["max_output"] or 8000) for c in calls if _billed_unknown(c)), Decimal(0))
+    return sum((prices[c["requested_model"]].calculate(c["request_bytes"] // 2, c["max_output"] or 8000)
+                for c in calls if _billed_unknown(c)), Decimal(0))
 
 
-def _llm_span(trial, model: str, call: dict, price: Price) -> dict:
+def _llm_span(trial, call: dict, price: Price) -> dict:
     fields = {"output": _storable(call.get("text") or "")}
     attributes = {"model.source": "relay", "relay.status": call["status"], "relay.complete": bool(call.get("complete")),
+                  **({"relay.overlaps": call["overlaps"]} if call.get("overlaps") else {}),   # 동시에 실행된 다른 호출
                   **({"model.resolved": _storable(call["model"])} if call.get("model") else {}),
                   **({"agent.role": call["role"], "agent.role_source": "credential"} if call.get("role") else {}),
                   "tool_calls": [{"id": f"{call['call']}-{n}", "type": "function",
@@ -177,36 +201,18 @@ def _llm_span(trial, model: str, call: dict, price: Price) -> dict:
         attributes["cost_krw"] = str(cost)
     if call.get("error") or (call["status"] or 0) >= 400:
         fields["error"] = "model_call_failed"
-    return trial.recorder.add("llm", model, datetime.fromisoformat(call["started_at"]), call["duration_sec"],
+    return trial.recorder.add("llm", call["requested_model"], datetime.fromisoformat(call["started_at"]), call["duration_sec"],
                               **fields, attributes=attributes)
 
 
-def _reason(trial, launched: str | None) -> str | None:
-    """outcome_reason. 낸 답이 있으면 끝까지 푼 것입니다."""
-    if trial.answer is not None:
-        return None
-    if trial.env_failure or launched == "timeout_wall_clock":
-        return trial.env_failure or launched
-    if "max_model_calls" in trial.model_rejections:
-        return "agent_max_steps"
-    last = trial.model_calls[-1]["status"] if trial.model_calls else 200
-    if last == 429:
-        return "llm_api_429"
-    if last is None or last >= 500:
-        return "env_llm_api_5xx"
-    return "agent_crash" if launched else None
-
-
-def run_external(snap: dict, row: dict, call_tool, setups: AgentSetups, price: Price, *,
+def run_external(snap: dict, row: dict, call_tool, setups: AgentSetups, prices: dict[str, Price], *,
                  cancelled, before_model_call, on_model_span, earlier: Decimal = Decimal(0)) -> tuple[dict, dict]:
-    """(trace, sa_trials 에 더 적을 값). 콜백은 모두 이 스레드에서 부르므로 워커의 DB 연결을 그대로 써도 됩니다."""
+    """(trace, sa_trials 에 더 적을 값). prices 는 {모델 이름: 가격}. 콜백은 모두 이 스레드에서 부르므로 워커의 DB 연결을 그대로 써도 됩니다."""
     agent = snap["whole_agent"]
-    model = check_runnable(agent)
+    models = check_runnable(agent)
     setup = setups.find(agent["setup_hash"])
     files = [Path(p) for p in setup.get("files", [])]
-    key = os.environ.get(KEY_NAMES[model["provider"]])
-    if not key:
-        raise ValueError(f"{KEY_NAMES[model['provider']]} 가 없습니다.")
+    routes = _routes(models, setup.get("upstream"), prices)
     leak = setups.leak_check(agent["image_digest"], agent["setup_hash"], files)
     record = {"agent_version": agent["agent"]["version"], "confirmed_by": "sa_candidates.confirmed_by"}
     handoff, memo = agent.get("handoff_tools"), agent.get("memo_tools")
@@ -221,8 +227,9 @@ def run_external(snap: dict, row: dict, call_tool, setups: AgentSetups, price: P
         return bool(failure)
 
     async def solve():
-        relay = ModelRelay(setup.get("upstream") or _UPSTREAM[model["provider"]], key, model["name"], price=price,
-                           max_calls=snap["runtime"]["max_steps"])   # 우리 엔진의 단계 한도와 같게
+        first = routes[models[0]["name"]]
+        relay = ModelRelay(first.base_url, first.api_key, models[0]["name"], price=first.price, more=routes,
+                           max_calls=snap["runtime"]["max_steps"])
         async with local_gateway(_TrialPack(snap, row, call_tool), relay) as gateway:
             with AgentContainer(agent["image_digest"], urlsplit(gateway.url).port, files) as box:
                 if box.image_id != leak["image_id"]:
@@ -235,12 +242,13 @@ def run_external(snap: dict, row: dict, call_tool, setups: AgentSetups, price: P
                           "tools": [{k: v for k, v in t.items() if k != "basis"} for t in memo]} if memo else None,
                 ) as trial:
                     def received(call):
-                        span = _llm_span(trial, model["name"], call, price)
+                        span = _llm_span(trial, call, prices[call["requested_model"]])
                         if "in_tokens" in span:
                             stopped_by(lambda: on_model_span(span))
 
-                    trial.before_model = lambda: "trial_stopped" if failure or stopped_by(
-                        lambda: before_model_call(earlier + _reserve(trial.model_calls, price))) else None
+                    trial.max_steps = snap["runtime"]["max_steps"]
+                    trial.before_model = lambda: "agent_max_steps" if trial.out_of_steps() else "trial_stopped" if failure or stopped_by(
+                        lambda: before_model_call(earlier + _reserve(trial.model_calls, prices))) else None
                     trial.on_model = received
                     launched, diagnostics = await launch(
                         gateway, trial, setup["command"], agent_env=setup.get("env"), container=box,
@@ -263,14 +271,14 @@ def run_external(snap: dict, row: dict, call_tool, setups: AgentSetups, price: P
     memos = trial.memo_names(sealed=True, clean=leak["clean"])   # 격리와 중계는 check_runnable 이 이미 요구함
     outside = outside_tools(trial.model_calls, names, trial._handoff_names() | memos)["called"]
     # 우리 밖 도구를 쓴 풀이는 답이 맞아도 실패(② 12/18). first_fail_type 의 새 값은 ② 가 정하기 전이라 있는 종료 사유를 씀.
-    reason = "agent_invalid_tool_call" if outside else _reason(trial, launched)
+    reason = "agent_invalid_tool_call" if outside else end_reason(trial, launched)
     at = datetime.fromisoformat(trial.submission["accepted_at"]) if trial.submission else datetime.now().astimezone()
     trial.recorder.add("plan", "gateway", at, 0, attributes={
         **({"gateway.submission": "accepted"} if trial.answer is not None else {}),
         **({"gateway.memo_calls": trial.memo_calls(memos)} if memo else {}),
         "gateway.outside_tools": outside, "gateway.rejected_calls": list(trial.rejected_calls),
         "gateway.role_violations": list(trial.role_violations), "gateway.model_rejections": list(trial.model_rejections),
-        **({"gateway.unmeasured_krw": str(reserve)} if (reserve := _reserve(trial.model_calls, price)) else {}),
+        **({"gateway.unmeasured_krw": str(reserve)} if (reserve := _reserve(trial.model_calls, prices)) else {}),
         "gateway.launch": {"reason": launched, "exit_code": diagnostics.get("exit_code")},
         "gateway.isolation": {**evidence, "leak_check": leak}})
     trace = trial.recorder.finish(checks.run_outcome_for(reason, row["prereg"]), reason, trial.answer, trial.proxy.intents)
