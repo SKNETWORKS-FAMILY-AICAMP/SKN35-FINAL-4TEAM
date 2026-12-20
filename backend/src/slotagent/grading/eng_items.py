@@ -146,6 +146,10 @@ def _answer_text(value, passed: list, failed: list) -> str | None:
     return "elsewhere" if all(any(shows(v, t) for t in failed) for v in values) else "not_found"
 
 
+class PairMismatch(ValueError):
+    """문항이나 채점 조건이 달라 나란히 볼 수 없는 짝."""
+
+
 def compare_pair(passed: dict, failed: dict) -> dict:
     """같은 문항의 성공 시행과 실패 시행(explain_trial 결과)이 어느 조건에서 갈렸나. 진단용이고 원인 확정이 아닙니다.
 
@@ -163,7 +167,7 @@ def compare_pair(passed: dict, failed: dict) -> dict:
     ours, theirs = ({c["seq"]: c for c in x["conditions"]} for x in (passed, failed))
     if passed["task_code"] != failed["task_code"] or {k: c["expected"] for k, c in ours.items()} != {
             k: c["expected"] for k, c in theirs.items()}:
-        raise ValueError("문항이나 채점 조건이 다른 시행은 비교할 수 없습니다.")
+        raise PairMismatch("문항이나 채점 조건이 다른 시행은 비교할 수 없습니다.")
 
     def evidence(explained, condition):
         return [t for t in explained["tools"] if t["seq"] in condition["span_seqs"]]

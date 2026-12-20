@@ -743,6 +743,10 @@ export type ReportsContent = {
  * ① GET /api/experiments/{experiment_id}/trials/{trial_id}/explain?analysis_id=<선택>. 시행 하나의 실패 근거. view 는 서버가 정하고 요청으로 고를 수 없음. full = 정답·원시 근거 포함, public = 정답이 들어갈 수 있는 칸을 뺀 요약
  */
 export type TrialExplainResponse = TrialExplainFull | TrialExplainPublic;
+/**
+ * ① GET /api/experiments/{experiment_id}/trials/compare?passed_trial_id=&failed_trial_id=&analysis_id=<선택>. 같은 실험·같은 문항의 성공 풀이와 실패 풀이가 갈린 조건과 항목별 점수. 진단용이고 원인 확정이 아님. ③ 통계·추천에 쓰지 않음. 두 풀이를 모두 채점한 실행 하나(grading_run_id)만 씀. view 는 서버가 정함: full = 로그인 없는 서버(호출 인자 포함), public = 로그인 서버(조건 종류별 개수만). held·공개 제한 문항, 문항이 다른 풀이, 함께 채점되지 않은 풀이, 성공·실패가 아닌 짝은 invalid_spec(422), 이 실험에 없는 풀이는 not_found(404)
+ */
+export type TrialCompareResponse = TrialCompareFull | TrialComparePublic;
 
 /**
  * 화면·chatbot ↔ 백엔드. 등록·초안 쪽 API는 ④, 평가팩 목록은 ②, 실행·상태는 ①, 결과·리포트는 ③·공동. 오류는 모두 error 모양
@@ -765,6 +769,9 @@ export interface ApiContracts {
   results_response?: ResultsResponse;
   report_response?: ReportResponse;
   trial_explain_response?: TrialExplainResponse;
+  trial_compare_response?: TrialCompareResponse;
+  trial_compare_public?: TrialComparePublic;
+  trial_compare_full?: TrialCompareFull;
   trial_explain_ending?: TrialExplainEnding;
   trial_explain_grade?: TrialExplainGrade;
   trial_explain_items?: TrialExplainItems;
@@ -6788,4 +6795,191 @@ export interface TrialExplainPublic {
      */
     changed: boolean | null;
   } | null;
+}
+export interface TrialCompareFull {
+  view: "full";
+  /**
+   * 화면에 그대로 보일 문구
+   */
+  notice: "진단용입니다. 두 풀이가 갈린 조건을 보여 줄 뿐, 실패 원인을 확정하지 않습니다.";
+  template_code: string;
+  task_code: string;
+  /**
+   * DB 내부 번호 (bigint)
+   */
+  passed_trial_id: number;
+  /**
+   * DB 내부 번호 (bigint)
+   */
+  failed_trial_id: number;
+  /**
+   * DB 내부 번호 (bigint)
+   */
+  grading_run_id: number;
+  passed_items: TrialExplainItems;
+  failed_items: TrialExplainItems;
+  /**
+   * 성공한 풀이는 통과하고 실패한 풀이는 떨어진 조건. 빈 배열 = 규칙 조건으로는 차이를 못 찾음(failed_reason 을 같이 보일 것)
+   */
+  splits: {
+    /**
+     * 조건 번호. trial_explain_full 의 conditions[].seq 와 같음
+     */
+    condition: number;
+    kind: "info" | "link" | "order" | "forbidden" | "uses" | "end_state" | "exact_writes" | "calls";
+    /**
+     * false = 성공 판정에 쓰지 않는 참고 조건
+     */
+    gate: boolean;
+    /**
+     * 성공한 풀이가 이 조건을 채운 근거 호출
+     */
+    passed_calls: {
+      seq: number;
+      name: string;
+      args: {
+        [k: string]: unknown;
+      } | null;
+      /**
+       * 실패한 풀이는 같은 호출을 어떻게 했나: 안 부름 / 같은 도구를 다른 인자로 / 오류 / 응답이 다름 / 같은 응답
+       */
+      in_failed: "not_called" | "other_args" | "error" | "other_result" | "same_result";
+    }[];
+    /**
+     * 실패한 풀이에서 이 조건에 걸린 호출(금지 행동·틀린 쓰기 등). 안 한 것이 문제면 빈 배열
+     */
+    failed_calls: {
+      seq: number;
+      name: string;
+      args: {
+        [k: string]: unknown;
+      } | null;
+      error: string | null;
+    }[];
+    /**
+     * kind=info 에만. 성공한 풀이의 답과 같은 글자가 실패한 풀이의 도구 응답에 있었나. 근거를 봤다는 판정이 아님. null = 모름(횟수·상태처럼 계산하거나 고른 답은 대부분 null) → 화면에 보이지 않음
+     */
+    answer_text?: "same_call" | "elsewhere" | "not_found" | null;
+    /**
+     * kind=info 에만. 최종 답의 항목 이름
+     */
+    key?: string | null;
+    /**
+     * kind=info 에만. 성공한 풀이가 낸 값. 사실상 정답이라 public 에는 없음
+     */
+    passed_value?: {
+      [k: string]: unknown;
+    };
+    /**
+     * kind=info 에만. 실패한 풀이가 낸 값. null = 최종 답이나 그 항목이 없음, 또는 null 로 답함. 빈 배열·빈 글은 실제로 그렇게 답한 것
+     */
+    failed_value?: {
+      [k: string]: unknown;
+    };
+  }[];
+  /**
+   * 실패한 풀이가 어디서 떨어졌나(채점 결과 그대로, 원인 확정 아님). splits 가 빈 이유를 알리는 데 씀
+   */
+  failed_reason: {
+    first_fail_type:
+      | (
+          | "intent"
+          | "plan_missing"
+          | "tool_choice"
+          | "argument"
+          | "tool_error"
+          | "info_missing"
+          | "order"
+          | "forbidden"
+          | "final_answer"
+        )
+      | null;
+    result_class: ("correct" | "wrong_assertion" | "ask_or_giveup") | null;
+    /**
+     * true = 성공 판정에 쓰는 규칙 조건은 모두 통과했고 그 밖의 판정(판정기 등)에서 떨어짐. false = 떨어졌거나 판정을 보류한 규칙 조건이 있음(최종 답이 JSON 이 아닌 경우 등). 그런 규칙 조건이 하나도 없는 문항도 true 라 채점이 됐다는 신호로 쓰지 말 것
+     */
+    rules_passed: boolean;
+  };
+  /**
+   * 판정기(LLM)가 두 풀이에 다르게 답한 질문과 판정기가 적은 이유. 이유는 판정기의 말이고 틀릴 수 있음. 채택한 답이 양쪽에 다 있는 질문만
+   */
+  judge_splits: {
+    /**
+     * LLM 판정기 질문 종류 (judge_settings.questions · llm_votes.question_kind DB CHECK 0003 과 같은 목록, 3차 3)
+     */
+    question: "plan_steps" | "grounded" | "appropriate" | "result_class";
+    passed_answer: string;
+    failed_answer: string;
+    passed_quote: string | null;
+    failed_quote: string | null;
+  }[];
+  /**
+   * 성공한 풀이는 통과했고 실패한 풀이는 규칙이 판정을 보류한 조건. 떨어진 것이 아니라 splits 에 넣지 않음. key = 최종 답의 항목 이름(없으면 null), reason = 보류 사유 코드(예: answer_not_json_object)
+   */
+  undecided: {
+    condition: number;
+    kind: "info" | "link" | "order" | "forbidden" | "uses" | "end_state" | "exact_writes" | "calls";
+    key: string | null;
+    reason: string | null;
+  }[];
+  /**
+   * 두 풀이의 최종 답이 같음. true 인데 결과가 갈렸으면 답이 아닌 것(조회 과정, 판정기, 정책, 실행 종료 상태 등)에서 갈린 것이라 채점을 확인할 것
+   */
+  same_answer: boolean;
+}
+export interface TrialComparePublic {
+  view: "public";
+  /**
+   * 화면에 그대로 보일 문구
+   */
+  notice: "진단용입니다. 두 풀이가 갈린 조건을 보여 줄 뿐, 실패 원인을 확정하지 않습니다.";
+  template_code: string;
+  /**
+   * DB 내부 번호 (bigint)
+   */
+  passed_trial_id: number;
+  /**
+   * DB 내부 번호 (bigint)
+   */
+  failed_trial_id: number;
+  /**
+   * DB 내부 번호 (bigint)
+   */
+  grading_run_id: number;
+  passed_items: TrialExplainItems;
+  failed_items: TrialExplainItems;
+  /**
+   * 성공한 풀이는 통과하고 실패한 풀이는 떨어진 조건. 빈 배열 = 규칙 조건으로는 차이를 못 찾음(failed_reason 을 같이 보일 것)
+   */
+  splits: {
+    kind: "info" | "link" | "order" | "forbidden" | "uses" | "end_state" | "exact_writes" | "calls";
+    /**
+     * false = 성공 판정에 쓰지 않는 참고 조건
+     */
+    gate: boolean;
+    count: number;
+  }[];
+  /**
+   * 실패한 풀이가 어디서 떨어졌나(채점 결과 그대로, 원인 확정 아님). splits 가 빈 이유를 알리는 데 씀
+   */
+  failed_reason: {
+    first_fail_type:
+      | (
+          | "intent"
+          | "plan_missing"
+          | "tool_choice"
+          | "argument"
+          | "tool_error"
+          | "info_missing"
+          | "order"
+          | "forbidden"
+          | "final_answer"
+        )
+      | null;
+    result_class: ("correct" | "wrong_assertion" | "ask_or_giveup") | null;
+    /**
+     * true = 성공 판정에 쓰는 규칙 조건은 모두 통과했고 그 밖의 판정(판정기 등)에서 떨어짐. false = 떨어졌거나 판정을 보류한 규칙 조건이 있음(최종 답이 JSON 이 아닌 경우 등). 그런 규칙 조건이 하나도 없는 문항도 true 라 채점이 됐다는 신호로 쓰지 말 것
+     */
+    rules_passed: boolean;
+  };
 }
