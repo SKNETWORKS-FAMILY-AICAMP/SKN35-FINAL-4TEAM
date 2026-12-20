@@ -30,7 +30,7 @@ class Model:
 
 @pytest.fixture(scope="module")
 def case():
-    """규칙을 통과하는 골든 하나로 만든 시행."""
+    """규칙을 통과했고 판정기가 정하는 골든 하나로 만든 시행."""
     root = judge.PACKS / "v0.5-350-1218"
     pack = ReadOnlyPack(root, writes=True)
     for golden in json.loads((root / "pack.json").read_text(encoding="utf-8"))["golden"]:
@@ -38,11 +38,11 @@ def case():
             continue
         trace = json.loads((root / golden["trace"]).read_text(encoding="utf-8"))
         graded = _grade(pack.task(golden["task_code"]), trace, pack.tools, True)
-        if graded["failure_reason"] in (None, "truth_judge_required"):
+        if graded["failure_reason"] == "truth_judge_required":
             return pack, {"trial_id": "t", "task_code": golden["task_code"], "trace": trace, "run_outcome": "completed",
                           "conditions": {str(k): v for k, v in graded["conditions"].items()},
                           "undecided": {str(k): v for k, v in graded["undecided"].items()}}
-    raise AssertionError("규칙을 통과하는 골든이 없습니다.")
+    raise AssertionError("판정기가 정하는 골든이 없습니다.")
 
 
 def run(case, model, cap=1000):
@@ -81,3 +81,20 @@ def test_settings_match_the_database_seeds():
     text = (SEEDS / "0011_judge_rc115.sql").read_text(encoding="utf-8")
     assert json.loads(re.search(r"'(\{\"schema_version\".*\})'", text)[1]) == judge.SETTINGS
     assert f'\'"{judge.MODEL}"\'' in (SEEDS / "0002_pack_it_ops_judge.sql").read_text(encoding="utf-8")
+
+
+def test_only_trials_the_judge_decides_are_sent_and_old_files_are_refused(tmp_path, monkeypatch):
+    pack = ReadOnlyPack(judge.PACKS / "v0.5-350-1218", writes=True)
+    rows = [{"trial_id": str(n), "failure_reason": reason, "rule_success": reason is None, "run_outcome": "completed",
+             "pack_sha256": pack.sha256} for n, reason in enumerate((None, "truth_judge_required", "rule_failed"))]
+    results, out, sent = tmp_path / "r.jsonl", tmp_path / "o.jsonl", []
+    results.write_text("\n".join(json.dumps(r) for r in rows), encoding="utf-8")
+    monkeypatch.setattr(judge, "excluded", lambda row, checked: None)
+    monkeypatch.setattr(judge, "judge_rows", lambda todo, *a, **k: sent.extend(r["trial_id"] for r in todo))
+    args = [str(results), "--pack-version", "v0.5-350-1218", "--out", str(out)]
+    judge.main(args)
+    assert sent == ["1"]   # 규칙으로 정한 성공과 실패는 부르지 않음
+    old = {k: v for k, v in judge.identity().items() if k != "method"}
+    out.write_text(json.dumps({"trial_id": "1", "judge": old, "cost_krw": 0}), encoding="utf-8")
+    with pytest.raises(SystemExit):
+        judge.main(args)

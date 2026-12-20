@@ -6,7 +6,9 @@
 성공률에 넣는 시행(② 12/19 합의): 격리 컨테이너 + 모델 중계 + 이미지에 팩 흔적 없음. 나머지는 이유와 함께 건수만 보여 줍니다.
 보류와 판정기 대기는 실패가 아니므로 성공률을 범위(모두 실패일 때 ~ 모두 통과일 때)로 적습니다.
 고객 주소 서버는 자료가 고정되지 않아 성공률 없이 확정 실패와 보류 건수만 냅니다.
---judged 는 eng_agent_judge.py 결과입니다. 없으면 규칙 채점만이라 통과한 시행도 판정기가 떨어뜨릴 수 있습니다.
+채점 방법(12/20 ①② 합의): 규칙으로 다 확인되는 문항은 규칙만으로, 글 내용까지 봐야 하는 문항은 판정기가 정합니다.
+전체 성공률 옆에 두 묶음의 성공률을 같이 적습니다. 예전 방법(통과한 시행을 모두 판정기가 봄)의 결과는 따로 표시합니다.
+--judged 는 eng_agent_judge.py 결과입니다. 없으면 판정기가 정하는 문항은 대기로 남습니다.
 --leak-check 는 이미지 검사를 넣기 전(12/19)에 돌린 시행용입니다. slotagent.engine.eng_image_check 결과의 이미지와 설정 파일 이름이 같을 때만 씁니다.
 --experiment 는 풀이가 다 끝난 실험만 봅니다(중간 성적을 미리 보지 않게). held 문항이 섞일 수 있어 문항 코드 대신 풀이 번호만 냅니다.
 """
@@ -14,6 +16,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from collections import Counter, defaultdict
@@ -25,7 +28,7 @@ sys.path.insert(0, str(ROOT / "backend/src"))
 
 from psycopg.rows import dict_row  # noqa: E402
 
-from slotagent.common.checks import condition_gate  # noqa: E402
+from slotagent.common.checks import condition_gate, requires_truth_judge  # noqa: E402
 from slotagent.common.db import connect  # noqa: E402
 from slotagent.common.hashing import canonical_hash  # noqa: E402
 
@@ -34,6 +37,22 @@ UNDECIDED = "판정 불가"   # 판정기가 근거가 모자란다고 답함
 UNGRADED = "채점 안 됨"   # DB 결과만: 채점기 오류이거나 이 채점에 없는 풀이
 NOT_RUN = "끝까지 실행 안 됨"   # DB 결과만: 멈춘 실험에서 취소된 풀이
 HELD_REASONS = {"rule_undecidable", "data_not_frozen"}
+METHOD = "rules_first_1220"   # 판정 파일에 남는 채점 방법. 없으면 예전 방법
+RULES_FIRST_GRADER = (0, 6, 0)   # DB 채점은 채점기 버전으로 가름 (engine/advance.py)
+BY_RULES, BY_JUDGE = "규칙", "판정기"
+
+
+def decided_by(conditions: list[dict] | None) -> str | None:
+    """문항의 성공을 무엇이 정하나. 문항 조건으로만 나누고 풀이 결과는 안 봅니다."""
+    return None if not conditions else BY_JUDGE if requires_truth_judge(conditions) else BY_RULES
+
+
+def pack_groups(pack_sha256: str) -> dict[str, str | None]:
+    """시행에 쓴 평가팩의 문항별 묶음. 저장소에 없는 팩이면 비어 있습니다."""
+    for path in (ROOT / "packs/it_ops").glob("*/pack.json"):
+        if hashlib.sha256(raw := path.read_bytes()).hexdigest() == pack_sha256:
+            return {t["code"]: decided_by(t["conditions"]) for t in json.loads(raw)["tasks"]}
+    return {}
 
 
 def outcome(row: dict) -> str:
@@ -53,10 +72,10 @@ def read_rows(paths: list[Path], *, whole: bool = False) -> list[dict]:
     return [json.loads(t) for t in texts] if whole else [json.loads(x) for t in texts for x in t.splitlines() if x.strip()]
 
 
-def judged_outcome(row: dict, judged: dict[str, dict] | None) -> str:
-    """판정까지 붙인 결과. 판정을 주었으면 판정할 시행이 모두 있어야 합니다(일부만 판정한 성공률을 막음)."""
+def judged_outcome(row: dict, judged: dict[str, dict] | None, rules_first: bool = True) -> str:
+    """판정까지 붙인 결과. 규칙만으로 통과한 시행은 예전 방법일 때만 판정을 봅니다. 판정을 주었으면 판정할 시행이 모두 있어야 합니다(일부만 판정한 성공률을 막음)."""
     found = outcome(row)
-    if judged is None or found not in (PASS, JUDGE):
+    if judged is None or found not in ((JUDGE,) if rules_first else (PASS, JUDGE)):
         return found
     line = judged.get(row["trial_id"])
     if line is None or line["trace_hash"] != canonical_hash(row["trace"]):
@@ -108,21 +127,24 @@ def summarize(rows: list[dict], checks: list[dict] = (), judged: list[dict] | No
     premise = {"pack_sha256": _one(rows, "평가팩", lambda r: r["pack_sha256"]),
                "practice_environment": _one(rows, "자료 서버", lambda r: r["practice_environment"]),
                "strict_tools": _one(rows, "--strict-tools 설정", lambda r: r.get("strict_tools", False))}
+    rules_first = not judged or judged[0]["judge"].get("method") == METHOD
     if judged is not None:
         if len({json.dumps(line["judge"], sort_keys=True) for line in judged}) > 1:
-            raise ValueError("판정기 설정이 다른 판정이 섞여 있습니다.")
+            raise ValueError("채점 방법이나 판정기 설정이 다른 판정이 섞여 있습니다.")
         judged = {line["trial_id"]: line for line in judged}
-    premise["judged"] = judged is not None
+    premise |= {"judged": judged is not None, "rules_first": rules_first}
+    groups = pack_groups(premise["pack_sha256"])
     trials = []
     for r in rows:
         why = excluded(r, checks)
         first = outcome(r)
-        final = first if why else judged_outcome(r, judged)
+        final = first if why else judged_outcome(r, judged, rules_first)
         trials.append({
             "candidate": r["candidate"], "task_code": r["task_code"], "rep": r["rep"], "excluded": why, "outcome": final,
+            "decided_by": groups.get(r["task_code"]),
             "fail_reason": r["failure_reason"] if first == FAIL else "judge_failed",
-            # 판정기도 틀립니다(12/19 DEPLOY_RECOVERY-X001). 규칙과 갈린 시행은 사람이 기록을 봐야 합니다.
-            "overturned": f"{r['task_code']}#{r['rep']}" if first == PASS and final == FAIL else None,
+            # 판정기도 틀립니다(12/19 DEPLOY_RECOVERY-X001). 규칙은 다 맞았는데 떨어진 시행은 사람이 기록을 봐야 합니다.
+            "overturned": f"{r['task_code']}#{r['rep']}" if first in (PASS, JUDGE) and final == FAIL else None,
             "models": [c["model"] for c in r.get("model_calls", []) if c.get("model")],
             "memo_calls": r.get("memo_tools", {}).get("calls", 0), "refused_model_calls": len(r.get("model_rejections", [])),
             "cost_krw": r["cost_krw"], "seconds": r["elapsed_sec"]})
@@ -140,6 +162,9 @@ def _compare(premise: dict, trials: list[dict]) -> dict:
         counts, costs = Counter(t["outcome"] for t in used), [t["cost_krw"] for t in used]
         groups[name] = {
             "trials": len(mine), "scored": len(used), "counts": dict(counts), "rate": _rate(counts),
+            "by_group": {g: {"counts": dict(c), "rate": _rate(c)} for g in (BY_RULES, BY_JUDGE)
+                         if (c := Counter(t["outcome"] for t in used if t["decided_by"] == g))},
+            "group_unknown": sum(t["decided_by"] is None for t in used),
             "fail_reasons": dict(Counter(t["fail_reason"] for t in used if t["outcome"] == FAIL)),
             "overturned": sorted(t["overturned"] for t in used if t["overturned"]),
             "excluded": dict(Counter(t["excluded"] for t in out)), "excluded_counts": dict(Counter(t["outcome"] for t in out)),
@@ -244,23 +269,29 @@ def summarize_experiment(conn, experiment_id: int, grading_run_id: int | None = 
         raise ValueError("에이전트 전체를 비교한 실험이 아닙니다.")
     trials = [{
         "candidate": r["candidate"], "task_code": r["task_code"], "rep": r["rep"], "excluded": _db_excluded(r),
-        "outcome": _db_outcome(r), "overturned": _db_overturned(r),
+        "outcome": _db_outcome(r), "decided_by": decided_by(r["conditions"]), "overturned": _db_overturned(r),
         "fail_reason": "out_of_scope" if r["out_of_scope"] else r["outcome_reason"] or r["first_fail_type"] or r["run_outcome"],
         "models": r["models"] or [], "memo_calls": sum(((r["gateway"] or {}).get("gateway.memo_calls") or {}).values()),
         "refused_model_calls": len((r["gateway"] or {}).get("gateway.model_rejections") or []),
         "cost_krw": r["cost_krw"], "seconds": r["wall_sec"]} for r in rows]
-    return _compare({"experiment_id": experiment_id, **runs, "judged": True}, trials)
+    rules_first = tuple(map(int, runs["grader_version"].split("."))) >= RULES_FIRST_GRADER
+    return _compare({"experiment_id": experiment_id, **runs, "judged": True, "rules_first": rules_first}, trials)
 
 
 def render(result: dict) -> str:
     def counted(values):
         return ", ".join(f"{k} {v}" for k, v in sorted(values.items())) or "없음"
 
-    def rate(group):
-        if (r := group["rate"]) is None:
+    def rate(r):
+        if r is None:
             return "내지 않음"
         low, high = (f"{v:.0%}" for v in (r["low"], r["high"]))
         return low if r["low"] == r["high"] else f"{low} ~ {high}"
+
+    def part(group, name):
+        if (found := group["by_group"].get(name)) and found["rate"]:
+            return f"{rate(found['rate'])} ({found['rate']['trials']}건)"
+        return "모름" if group["group_unknown"] else "-"
 
     premise = result["premise"]
     if "experiment_id" in premise:
@@ -270,19 +301,24 @@ def render(result: dict) -> str:
         source = (f"- 평가팩 `{premise['pack_sha256'][:12]}`, 자료 서버 `{premise['practice_environment']}`, "
                   f"strict 도구 모양 {'켬' if premise['strict_tools'] else '끔'}")
     lines = ["# 외부 에이전트 결과 요약", "", source,
-             "- 규칙 채점과 판정기(②)까지 한 결과입니다. 순위와 통계 판정이 아닙니다." if premise["judged"] else
-             "- **규칙 채점만 했습니다. 통과한 시행도 판정기에서 떨어질 수 있어 성공률은 확정이 아닙니다.** 순위와 통계 판정도 아닙니다.",
+             "- **예전 채점 방법의 결과입니다(규칙을 통과한 시행도 모두 판정기가 봄). 새 방법의 성공률과 비교하거나 섞지 마세요.**"
+             if not premise["rules_first"] else
+             "- 규칙으로 다 확인되는 문항은 규칙만으로, 글 내용까지 봐야 하는 문항은 판정기(②)가 정했습니다." if premise["judged"] else
+             "- **규칙 채점만 했습니다. 판정기가 정하는 문항은 아직 확정이 아닙니다.**",
+             "- 순위와 통계 판정이 아닙니다. 규칙 묶음과 판정 묶음은 문항 조건으로만 나눴습니다.",
              "- 외부 에이전트는 격리 컨테이너, 모델 중계, 깨끗한 이미지를 모두 갖춘 시행만 성공률에 넣었습니다. "
              "범위는 보류·판정기 대기·판정 불가·채점 안 됨이 모두 실패일 때와 모두 통과일 때입니다.", "",
-             "| 에이전트 | 모델 | 성공률 | 통과 | 실패 | 판정기 대기 | 판정 불가 | 보류 | 채점 안 됨 | 환경 오류 | 평균 비용(원) | 시간 중앙값(초) |",
-             "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+             "| 에이전트 | 모델 | 전체 성공률 | 규칙 묶음 | 판정 묶음 | 통과 | 실패 | 판정기 대기 | 판정 불가 | 보류 | 채점 안 됨 | 환경 오류 | 평균 비용(원) | 시간 중앙값(초) |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for name, g in result["candidates"].items():
         cost = "모름" if g["cost_krw_mean"] is None else f"{g['cost_krw_mean']:,.0f}"
         seconds = "-" if g["seconds_median"] is None else f"{g['seconds_median']:.0f}"
-        lines.append(f"| {name} | {', '.join(g['models']) or '모름'} | {rate(g)} | "
+        lines.append(f"| {name} | {', '.join(g['models']) or '모름'} | {rate(g['rate'])} | {part(g, BY_RULES)} | {part(g, BY_JUDGE)} | "
                      + " | ".join(str(g["counts"].get(k, 0)) for k in (PASS, FAIL, JUDGE, UNDECIDED, HELD, UNGRADED, ENV)) + f" | {cost} | {seconds} |")
     lines.append("")
     for name, g in result["candidates"].items():
+        if g["group_unknown"]:
+            lines.append(f"- {name} 어느 묶음인지 모르는 시행 {g['group_unknown']}건: 저장소에서 이 평가팩의 문항 조건을 못 찾음")
         if g["fail_reasons"]:
             lines.append(f"- {name} 실패 이유: {counted(g['fail_reasons'])}")
         if g["overturned"]:

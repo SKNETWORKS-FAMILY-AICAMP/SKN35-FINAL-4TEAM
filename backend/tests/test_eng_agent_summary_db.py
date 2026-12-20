@@ -44,6 +44,15 @@ def test_both_agents_are_read_from_the_database(experiment, outside):
     assert engine["scored"] == 1 and engine["excluded"] == {}   # 우리 엔진은 격리·중계 칸이 비어 있어도 넣음
     text = summary.render(result)
     assert f"실험 {exp}" in text and "T2-0" not in text   # held 문항 코드를 내지 않음
+    assert cli["by_group"] == {"규칙": {"counts": {"통과": 1}, "rate": cli["rate"]}} and "| 100% | 100% (1건) | - |" in text
+    assert result["premise"]["rules_first"] is True and "예전 채점 방법" not in text
+
+
+@whole
+def test_older_grader_runs_are_marked(experiment, outside, monkeypatch):
+    monkeypatch.setattr("slotagent.engine.advance.GRADER_VERSION", "0.5.0")
+    conn, exp, _ = run_and_grade(experiment)
+    assert "예전 채점 방법" in summary.render(summary.summarize_experiment(conn, exp))
 
 
 @whole
