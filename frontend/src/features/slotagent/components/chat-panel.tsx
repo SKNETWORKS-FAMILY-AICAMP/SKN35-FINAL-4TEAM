@@ -58,7 +58,15 @@ export function ChatPanel({ experimentId, children }: { experimentId?: number; c
             if (!guide?.found) return <p key="guide">{guide?.lines?.[0] ?? "현재 사용법에 인용할 문서를 찾을 수 없어요."}</p>;
             return <div key="guide">
               <p className="muted">SlotAgent 사용자 매뉴얼 참고 답변 (검토용)</p>
-              {guide.lines.map((line, i) => <div key={i} className="mt-2">
+              {guide.answer && <p style={{ whiteSpace: "pre-wrap" }}>{guide.answer}</p>}
+              {guide.generation_status === "generated" && guide.answer_citations?.map((source, i) =>
+                <details key={i} className="mt-2">
+                  <summary>출처 · {source.heading} · 매뉴얼 v{source.document_version}</summary>
+                  <p style={{ whiteSpace: "pre-wrap" }}>{source.quote}</p>
+                </details>
+              )}
+              {guide.generation_status === "extractive" && <p className="muted">자연어 답변을 생성하지 못해 매뉴얼 원문을 보여 드려요.</p>}
+              {!guide.answer && guide.lines.map((line, i) => <div key={i} className="mt-2">
                 <p style={{ whiteSpace: "pre-wrap" }}>{line}</p>
                 {guide.citations[i] && <p className="muted">출처 · {guide.citations[i].heading} · 매뉴얼 v{guide.citations[i].document_version}</p>}
               </div>)}

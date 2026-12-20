@@ -375,3 +375,31 @@ def test_slotbot_guide_keeps_selected_experiment_status(monkeypatch):
     assert second.status_code == 200
     assert second.json()["route"] == "status"
     assert second.json()["sections"][0]["data"]["status"] == "running"
+
+
+def test_slotbot_api_guide_generates_only_after_retrieval(monkeypatch):
+    store, saver = ExperimentStore(), InMemorySaver()
+    question = "Runner란?"
+    retrieved = chat.guide.retrieve({"text": question})
+    quote = retrieved["lines"][0].split("\n", 1)[1].split("다.", 1)[0] + "다."
+    answer = "Runner는 사용자 쪽 실행 환경에서 에이전트를 실행하는 방식이에요."
+    model = FakeModel([Reply(text=json.dumps({
+        "answer": answer, "sources": [{"id": 1, "quote": quote}],
+    }, ensure_ascii=False))])
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "1")
+    monkeypatch.setenv("SLOTAGENT_CHAT_MODEL", "fake")
+    monkeypatch.setattr(chat, "ProviderModel", lambda: model)
+    monkeypatch.setattr(chat.db, "get_database_url", lambda: "unused")
+    monkeypatch.setattr(chat.runtime, "checkpointer", lambda _: nullcontext(saver))
+    client = TestClient(eng_app.create_app(connect=lambda: nullcontext(store)))
+    reply = client.post("/api/chat/ask", json={"text": question, "experiment_id": 7})
+    assert reply.status_code == 200
+    result = reply.json()
+    assert result["route"] == "guide"
+    data = result["sections"][0]["data"]
+    assert data["answer"] == answer and data["generation_status"] == "generated"
+    assert len(model.requests) == 1
+    assert set(json.loads(model.requests[0]["messages"][1]["content"])) == {"question", "documents"}
+    absent = client.post("/api/chat/ask", json={"text": "양자컴퓨터 가이드 사용법"})
+    assert absent.status_code == 200 and absent.json()["sections"][0]["data"]["found"] is False
+    assert len(model.requests) == 1
