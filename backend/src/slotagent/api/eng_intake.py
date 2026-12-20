@@ -100,7 +100,7 @@ def register_candidate_route(request: Request, slot_id: Id, body: Annotated[dict
     with request.app.state.connect() as conn:
         check_slot_owner(conn, slot_id, user)
         candidate_id = (
-            service.register_candidate(conn, slot_id, req)
+            service.register_candidate(conn, slot_id, req, user_id=user)
             if key is None else _register_candidate_once(conn, slot_id, req, key, user)
         )
     return {"candidate_id": candidate_id}
@@ -120,7 +120,7 @@ def _register_candidate_once(conn, slot_id: int, req: dict, key: str, user: int)
             if row[1] != request_hash:
                 raise CheckError("idempotency_conflict", ["같은 키로 다른 요청을 보냈습니다."])
             return row[0]
-        candidate_id = service.register_candidate(conn, slot_id, payload)
+        candidate_id = service.register_candidate(conn, slot_id, payload, user_id=user)
         conn.execute(
             """INSERT INTO sa_candidate_create_keys (user_id, create_key, candidate_id, request_hash)
                VALUES (%s, %s, %s, %s)""",
