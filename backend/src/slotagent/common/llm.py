@@ -363,6 +363,9 @@ def _openai_reply(response, provider, price, messages, free_paths=None):
         choice, usage = response.choices[0], response.usage
         msg = choice.message
         in_tokens, out_tokens = _tokens(usage.prompt_tokens), _tokens(usage.completion_tokens)
+        total = getattr(usage, "total_tokens", None)
+        if provider == "google" and type(total) is int:  # Gemini 는 생각 토큰을 합계에만 넣음(출력 요금으로 청구됨)
+            out_tokens = max(out_tokens, total - in_tokens)
         raw_calls = msg.tool_calls or []
         # Gemini의 빈 ID만 보완합니다. 받은 중복 ID는 루프의 기존 검사에 맡깁니다.
         used = {getattr(c, "id", None) for c in raw_calls if getattr(c, "id", None)}
