@@ -1,7 +1,6 @@
 """Replay the internal claim draft with saved actual work judgments; no API or DB writes."""
 
 # 직접 실행 시 프로젝트 소스 경로를 먼저 등록한다.
-# ruff: noqa: E402
 
 import hashlib
 import json
@@ -15,7 +14,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend/src"))
 
 from psycopg.pq import TransactionStatus
-
 from slotagent.grading.eng_pipeline import ConditionResult, GradeItem
 from slotagent.grading.pack_claims import Binding, ground_claims
 from slotagent.grading.pack_classify import classify
@@ -40,7 +38,8 @@ def replay(item, draft, work_votes):
     """기존 judge/classify를 사용하되 검토에서만 단일 저장 표와 코드 근거 판정을 주입한다."""
     questions = ["plan_steps", "grounded", "result_class"]
     settings = {**item.judge_settings, "votes": 1, "questions": questions}
-    item = replace(item, judge_settings=settings)
+    # This review replays saved work judgments even for otherwise rule-only tasks.
+    item = replace(item, judge_settings=settings, requires_truth_judge=True)
 
     def saved_vote(conn, current, question, number, model, adapter):
         if question == "grounded":
