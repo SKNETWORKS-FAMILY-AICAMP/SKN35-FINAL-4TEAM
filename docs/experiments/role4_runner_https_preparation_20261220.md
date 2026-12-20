@@ -26,3 +26,11 @@
 5. 실패 시 outbox를 보존하고 원인을 기록한다. 제출 receipt와 trial id 일치, 중복 실행 없음, 보고서 보류/실패 표시 정책을 확인한다. 실제 TLS 및 두 PC 통신, 큰 Trace timeout은 별도 검증 항목이다.
 
 `test_space` 및 실제 쓰기 동작 검증은 공동 합의 전 범위에 넣지 않는다.
+
+## 후속 회귀 재검증 (2026-12-20 KST)
+
+- GitHub 커넥터에서 원격 dev `ce0b424f267644d434381c5749242dcf2750b962` 확인. 기준 `5058a54c`의 후손이며 변경 파일은 평가팩·관련 테스트·문서·스크립트로 Runner 제품 코드/회귀 파일 변경과 겹치지 않는다. 로컬 fetch는 여전히 DNS 실패했다.
+- 누락된 `scripts/eng_agent_connect.py`, `eng_agent_runner.py`, `eng_make_suspects.py`, `run_pilot_1205.py`는 GitHub로부터 원본 blob을 복원하고 SHA를 대조했다. 기존 체크아웃에서 동일 해시인 평가팩 `pack.json` 및 `frontend/public/examples/agent-spec.json`도 복원했다. 복원 파일은 변경 커밋에 포함하지 않는다.
+- `pytest -o addopts='' -q tests/test_runner_signing.py tests/test_intake_runner_execute.py tests/test_intake_runner_submit.py tests/test_intake_runner_http_mcp.py tests/test_eng_http_mcp.py tests/test_role4_runner_worker_http_policy.py tests/test_report_record_source.py tests/test_report_evaluation_environment.py -p no:cacheprovider`: **106 passed in 35.71s**. 이전 누락 파일 오류는 이 범위에서 해소됨.
+- `tests/test_intake_runner_postgres.py`, `test_intake_runner_platform.py`, `test_role4_runner_privacy_audit.py`, `test_role4_report_http_e2e.py`: 5개 수집 완료, 임시 PostgreSQL 첫 시험에서 장시간 대기하여 중단. Docker API 접근 권한도 없어 대체 임시 DB를 시작하지 못했다. 공용 DB는 사용하지 않았다. 해당 5개는 미검증이며 내일 임시 DB에서 재실행한다.
+- 원격 반영은 최신 dev의 tree를 부모로 사용하여 검증된 Runner 변경 파일만 반영하는 방식으로 진행한다. 커넥터를 통한 원격 반영 이후에도 로컬의 직접 fetch 및 통합 검증은 별도로 필요하다.
