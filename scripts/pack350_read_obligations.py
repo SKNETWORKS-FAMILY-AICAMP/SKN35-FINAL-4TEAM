@@ -77,6 +77,8 @@ def requirements(task):
     code, template = task["code"], task["template"]
     required = set(SOURCES[template].split())
     optional = {}
+    if template == "ERROR_COUNTS_BEFORE_AFTER" and "validation_traffic" in task["prompt"]:
+        required.add("list_change_events")
     # The untouched variants have simpler public requests than the two harder dev variants.
     if not code.endswith(("-X001", "-X004")):
         if template == "ERROR_COUNTS_BEFORE_AFTER":

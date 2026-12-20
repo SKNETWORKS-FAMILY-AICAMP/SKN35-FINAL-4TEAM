@@ -1,0 +1,19 @@
+# Only public server inputs; exclude pack answers, goldens, credentials and git.
+**
+!backend/
+!backend/src/
+!backend/src/slotagent/
+!backend/src/slotagent/common/
+!backend/src/slotagent/common/hashing.py
+!packs/
+!packs/it_ops/
+!packs/it_ops/v0.5-350-1223-draft-final/
+!packs/it_ops/v0.5-350-1223-draft-final/data/
+!packs/it_ops/v0.5-350-1223-draft-final/data/business_materials.json
+!packs/it_ops/v0.5-350-1223-draft-final/data/operating_policies.json
+!packs/it_ops/v0.5-350-1223-draft-final/practice/
+!packs/it_ops/v0.5-350-1223-draft-final/practice/legacy_server.py
+!packs/it_ops/v0.5-350-1223-draft-final/practice/requirements.txt
+!packs/it_ops/v0.5-350-1223-draft-final/practice/server.py
+!packs/it_ops/v0.5-350-1223-draft-final/practice/servers.json
+!packs/it_ops/v0.5-350-1223-draft-final/practice/base_server.py
