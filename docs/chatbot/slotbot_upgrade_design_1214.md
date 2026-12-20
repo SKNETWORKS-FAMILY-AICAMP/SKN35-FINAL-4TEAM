@@ -365,6 +365,8 @@ P1에서 60문항으로 확장: 표현 바꾸기(패러프레이즈) 10, 복합 
 
 12/20 최신 dev `34625bd2` 통합(`693d1ba4`): `PYTHONUTF8=1`, 로컬 tiktoken 캐시로 위 챗봇 5개 테스트 모듈 및 `test_eng_orchestrator.py`, `test_eng_orch_http.py`, `test_eng_llm.py`, `test_eng_proposal.py` 실행 결과 **355 passed, 1 skipped in 374.66s**. 임시 PostgreSQL에 0022까지 적용해 검증했으며 공용 DB에는 변경 없음. 통합 프론트 `tsc --noEmit --incremental false` 통과. 생략 1건은 실모델 opt-in으로, 8c082da4의 실모델 통과는 확인됐으나 최신 통합 기준 실모델 재실행은 대기 중이다. 전체 저장소 테스트·실제 브라우저 E2E를 통과했다는 뜻은 아니다.
 
+12/20 최신 dev 통합 기준 실모델 재검증: 사용자 PowerShell에서 `tests/test_slotbot_api.py -k live-llm -v`, OpenAI `gpt-5.4-mini` 실행 결과 **1 passed, 4 deselected in 21.89s** 확인. 최신 통합 코드에서 실제 임시 PostgreSQL 결과 조회→맥락/목표/우선순위 유지→실모델 목표 구조화·후보 추천→목표·계획 승인→실험 초안 저장, 실행 작업 0건을 재검증했다. 위 회귀의 skip 1건을 별도로 실행한 결과이며 합성 평가 데이터 기반 단일 시나리오다.
+
 라우팅이 맞았다는 것만으로는 완료가 아니다. **화면에 보이는 최종 답변 본문**에 요구된 내용이 모두 담기고, 수치·출처가 원본과 일치하며, 이전 턴의 내용이 섞이지 않아야 완료로 인정한다. 아래 네 시나리오를 기본 판정셋으로 고정한다.
 
 **A. 복합 — 결과 안 여러 항목 (실험 #7, 후보 A·B·C 존재)**
