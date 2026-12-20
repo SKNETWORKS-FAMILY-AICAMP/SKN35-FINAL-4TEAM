@@ -50,7 +50,13 @@ _OUT_OF_SCOPE = re.compile(r"날씨|점심|메뉴|주식|번역|농담|일정|�
 _DOMAIN = re.compile(r"실험|후보|도구|문항|판정|성공|비용|결과|리포트|SlotBot|슬롯", re.I)
 _STATUS = re.compile(r"어디까지|진행\s*(?:상황|중|됐|되었)|어떻게\s*됐|상태|끝났|완료\s*됐|중단|멈췄|멈춘|남았")
 _PREP = re.compile(r"하고\s*싶|준비\s*(?:해|하)|계획\s*(?:을\s*)?(?:세|짜|만들)|설계\s*(?:도와|해)|골라|추천해\s*줘")
-_GUIDE = re.compile(r"뭐야|뭔가요|무슨\s*(?:뜻|의미)|뜻이|의미|가이드|사용법|어떻게|화면|버튼|용어")
+_GUIDE = re.compile(r"뭐야|뭔가요|무엇인가요|뭐지|무슨\s*(?:뜻|의미)|뜻이|의미|가이드|사용법|어떻게|화면|버튼|용어|(?:이란|란)\s*\?")
+_CONNECTION_GUIDE = re.compile(r"파일\s*명세|구성\s*명세|소스\s*코드|runner|러너|외부\s*(?:agent|에이전트|api)|api\s*a\s*/\s*b|api\s*연결", re.I)
+_MANUAL_TOPIC = re.compile(
+    r"문항\s*수|반복\s*횟수|예상\s*비용|성공\s*1\s*건당\s*비용|풀이\s*시간\s*중앙값|"
+    r"조건부\s*채택|환경\s*오류|확정\s*실패|먼저\s*확인해\s*볼\s*곳|정식\s*리포트|참고용\s*리포트|"
+    r"pdf|다운로드|실험\s*도중\s*중지", re.I,
+)
 _RESULT = re.compile(
     r"판정|채택|보류|기각|성공률|정확|비용|가격|속도|응답\s*시간|지연|실패|근거|문항|도구|시행|"
     r"결과|리포트|차이|%p|구별|최소|검정력|비열등"
@@ -417,6 +423,21 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
         text = state["text"]
         labels = [label for label in (state.get("context") or {}).get("labels") or [] if isinstance(label, str)]
         found = classify_rules(text, labels)
+        # Explicit connection/manual topics are not stored experiment results.
+        if (readers.guide is not None and _CONNECTION_GUIDE.search(text)
+                and not _SCOPED.search(text) and mentioned_experiment(text) is None
+                and "out_of_scope" not in found["intents"] and not _COMPOUND.search(text)
+                and not ("prep" in found["intents"] and "실험" in text)
+                and not ("status" in found["intents"] and (state.get("context") or {}).get("experiment_id"))):
+            found = _found(["guide"], [], [], "rules")
+        # Without an experiment, explicit terminology or operational FAQ topics
+        # can be answered by the guide instead of asking for an experiment ID.
+        if (readers.guide is not None and _MANUAL_TOPIC.search(text)
+                and not (state.get("context") or {}).get("experiment_id")
+                and mentioned_experiment(text) is None and not _SCOPED.search(text)
+                and "out_of_scope" not in found["intents"]
+                and readers.guide({"text": text, "user_id": state["user_id"]}).get("found")):
+            found = _found(["guide"], [], [], "rules")
         if not found["intents"] and found["candidates"] and _FOLLOW_UP.search(text.strip()):
             if (state.get("conversation_context") or {}).get("previous_intent") == "result":
                 found = _found(["result"], [], found["candidates"], "rules")
@@ -428,6 +449,10 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
             else:
                 found = _from_payload(raw)
                 found["candidates"] = _labels(text, labels)
+        if not found["intents"] and readers.guide is not None:
+            manual = readers.guide({"text": text, "user_id": state["user_id"]})
+            if manual.get("found"):
+                found = _found(["guide"], [], [], "rules")
         return {
             "intents": found["intents"],
             "aspects": found["aspects"],
