@@ -1,4 +1,7 @@
-"""Compare rc-1.15 and rc-1.17 grounded votes when a service and its repository have different names; dev tasks only.
+"""Compare grounded votes when a service and its repository have different names; dev tasks only.
+
+By default rc-1.15 and rc-1.17 are compared with gpt-4.1. With --judge-model claude-sonnet-5-5 the same cases are asked
+with the unchanged rc-1.16 rules (the last comparison agreed with ① on 12/20); --pilot first asks ten of them once.
 
 Constructed cases come from the dev reference runs of the pack. Real runs and their rc-1.15 votes are passed as files.
 Without --live nothing is sent to a model.
@@ -11,6 +14,7 @@ import hashlib
 import json
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -25,9 +29,30 @@ from slotagent.grading.pack_judge import judge_messages, parse, system_prompt
 
 PACK = ROOT / "packs/it_ops/v0.5-350-1222"
 OLD, NEW = "rc-1.15", "rc-1.17"
-MODEL, VOTES, MAX_TOKENS = "gpt-4.1", 3, 1200   # same as the production grounded vote
-PARALLEL = 4
-PRICE = Price(Decimal("2.9"), Decimal("11.6"))
+VOTES, PARALLEL, PILOT_CASES = 3, 4, 10
+
+
+@dataclass(frozen=True)
+class Judge:
+    provider: str
+    model: str
+    price: Price   # KRW per 1,000 tokens
+    max_tokens: int
+    timeout_sec: int
+    budget_krw: int
+    effort: str = ""
+    last_json: bool = False   # read the last JSON object of the text instead of the whole text
+
+
+JUDGES = {
+    # Same settings as the production grounded vote.
+    "gpt-4.1": Judge("openai", "gpt-4.1", Price(Decimal("2.9"), Decimal("11.6")), 1200, 60, 3000),
+    # 2 and 10 USD per million tokens. Thinking counts toward max_tokens. The API takes no temperature or seed.
+    "claude-sonnet-5-5": Judge("anthropic", "claude-sonnet-5-5", Price(Decimal("2.9"), Decimal("14.5")), 8000, 300, 5000,
+                               effort="high (API default, not sent)", last_json=True),
+}
+GPT = JUDGES["gpt-4.1"]
+SONNET_VERSION = "rc-1.16"
 DEPLOYS, CONTEXT, CONFIRM = "list_deployments", "get_business_context", "request_user_confirmation"
 
 
@@ -211,9 +236,53 @@ def with_saved_votes(cases, result_file):
     return cases
 
 
+def for_sonnet(cases):
+    """Ask every case again with rc-1.16 only; votes already saved from gpt-4.1 stay for reference."""
+    return [{**case, "versions": [SONNET_VERSION]} for case in cases]
+
+
+def pilot_cases(cases):
+    """Ten cases spread evenly from the shortest to the longest input, fixed before any answer is seen."""
+    size = lambda case: (len(json.dumps(messages_for(case, case["versions"][0]), ensure_ascii=False)), case["name"])
+    ordered = sorted(cases, key=size)
+    if len(ordered) < PILOT_CASES:
+        raise ValueError(f"The pilot needs at least {PILOT_CASES} cases")
+    return [ordered[round(i * (len(ordered) - 1) / (PILOT_CASES - 1))] for i in range(PILOT_CASES)]
+
+
+def last_json_object(text):
+    """The last complete top-level JSON object; values nested inside another one are not counted on their own."""
+    decoder, found, position = json.JSONDecoder(), None, 0
+    while position < len(text):
+        if text[position] in "{[":
+            try:
+                value, position = decoder.raw_decode(text, position)
+            except ValueError:
+                position += 1
+                continue
+            found = value if isinstance(value, dict) else found
+        else:
+            position += 1
+    if found is None:
+        raise ValueError("No complete JSON object")
+    return found
+
+
+def read_answer(reply, judge, version):
+    """One vote's answer. An unreadable or cut-off vote is never asked again: it counts as not as expected."""
+    try:
+        if not judge.last_json:
+            return parse(reply.text, "grounded", version)["answer"]
+        if reply.finish_reason != "stop":   # cut off or declined, even when the text holds valid JSON
+            return "invalid"
+        return parse(json.dumps(last_json_object(reply.text), ensure_ascii=False), "grounded", version)["answer"]
+    except (ValueError, KeyError, TypeError):
+        return "invalid"
+
+
 def messages_for(case, version):
     item = GradeItem(grading_run_id=0, trial_id=0, prompt=case["prompt"], trace=case["trace"], run_outcome="completed",
-                     conditions=(), out_of_scope=False, forbidden_action=False, judge_model=MODEL,
+                     conditions=(), out_of_scope=False, forbidden_action=False, judge_model=GPT.model,
                      judge_settings={"rubric_version": version})
     return judge_messages(item, "grounded", [])
 
@@ -228,39 +297,45 @@ def summarize(cases, rows):
     return result
 
 
-def run(output, cases, *, live=False, budget_krw=3000, adapter=None):
-    budget = Decimal(str(budget_krw))
+def run(output, cases, *, live=False, budget_krw=None, adapter=None, judge=GPT, votes=VOTES, pilot=False):
+    budget = Decimal(str(judge.budget_krw if budget_krw is None else budget_krw))
     if not budget.is_finite() or budget <= 0:
         raise ValueError("Expected positive finite budget")
     inputs = hashlib.sha256(json.dumps([[c["name"], v, messages_for(c, v)] for c in cases for v in c["versions"]],
                                        ensure_ascii=False).encode()).hexdigest()
-    report = {"purpose": "judge_name_link_comparison", "model": MODEL, "votes": VOTES, "held_tasks": 0,
-              "budget_krw": str(budget), "inputs_sha256": inputs,
-              "prompt_sha256": {v: hashlib.sha256(system_prompt("grounded", v).encode()).hexdigest() for v in (OLD, NEW)},
-              "planned_calls": sum(len(c["versions"]) for c in cases) * VOTES, "rows": []}
+    versions = sorted({OLD, NEW, *(v for c in cases for v in c["versions"])})
+    report = {"purpose": "judge_name_link_pilot" if pilot else "judge_name_link_comparison", "model": judge.model, "votes": votes,
+              "max_tokens": judge.max_tokens, "held_tasks": 0, "budget_krw": str(budget), "inputs_sha256": inputs,
+              "prompt_sha256": {v: hashlib.sha256(system_prompt("grounded", v).encode()).hexdigest() for v in versions},
+              "planned_calls": sum(len(c["versions"]) for c in cases) * votes, "rows": [], "failed_calls": []}
+    if judge.effort:
+        report["effort"] = judge.effort
     if output.exists():   # a stopped comparison continues with the saved votes
         saved = read(output)
-        if saved["inputs_sha256"] != inputs:
+        same = ("purpose", "model", "votes", "inputs_sha256")
+        if any(saved[k] != report[k] for k in same) or saved.get("max_tokens", judge.max_tokens) != judge.max_tokens:
             raise ValueError("Saved comparison used other inputs; choose a new --output path")
-        report["rows"] = saved["rows"]
+        report.update(rows=saved["rows"], failed_calls=saved.get("failed_calls", []))
     spent = sum((Decimal(r["cost_krw"]) for r in report["rows"]), Decimal(0))
+    # A failed call may still have been billed, so its largest possible cost stays reserved.
+    at_risk = sum((Decimal(r["possible_cost_krw"]) for r in report["failed_calls"]), Decimal(0))
     done = {(r["case"], r["version"], r["vote_no"]) for r in report["rows"]}
-    plan = [(c, v, n) for c in cases for v in c["versions"] for n in range(1, VOTES + 1) if (c["name"], v, n) not in done]
+    plan = [(c, v, n) for c in cases for v in c["versions"] for n in range(1, votes + 1) if (c["name"], v, n) not in done]
     adapter = adapter or (ProviderModel() if live else None)
 
     def bound(vote):
-        return PRICE.calculate(len(json.dumps(messages_for(*vote[:2]), ensure_ascii=False).encode()) + 1024, MAX_TOKENS)
+        return judge.price.calculate(len(json.dumps(messages_for(*vote[:2]), ensure_ascii=False).encode()) + 1024, judge.max_tokens)
 
     def ask(vote):
         case, version, number = vote
         try:
-            return adapter.chat(provider="openai", model=MODEL, messages=messages_for(case, version), tools=[], temperature=0,
-                                seed=number, max_tokens=MAX_TOKENS, max_api_retries=0, timeout_sec=60, price=PRICE)
-        except ModelError as exc:
+            return adapter.chat(provider=judge.provider, model=judge.model, messages=messages_for(case, version), tools=[], temperature=0,
+                                seed=number, max_tokens=judge.max_tokens, max_api_retries=0, timeout_sec=judge.timeout_sec, price=judge.price)
+        except (ModelError, ValueError) as exc:   # returned, so the paid replies of the same batch are still saved
             return exc
 
     while adapter and plan and "stopped" not in report:
-        batch, reserved = [], spent   # the largest possible cost of the whole batch must fit before any of it is sent
+        batch, reserved = [], spent + at_risk   # the largest possible cost of the whole batch must fit before any of it is sent
         while plan and len(batch) < PARALLEL and reserved + bound(plan[0]) <= budget:
             reserved += bound(plan[0])
             batch.append(plan.pop(0))
@@ -269,21 +344,43 @@ def run(output, cases, *, live=False, budget_krw=3000, adapter=None):
             break
         with ThreadPoolExecutor(PARALLEL) as pool:
             replies = list(pool.map(ask, batch))
-        for (case, version, number), reply in zip(batch, replies, strict=True):
-            if isinstance(reply, ModelError):
-                report["stopped"] = reply.reason
+        for vote, reply in zip(batch, replies, strict=True):
+            case, version, number = vote
+            if isinstance(reply, (ModelError, ValueError)):
+                report["stopped"] = reply.reason if isinstance(reply, ModelError) else str(reply)
+                report["failed_calls"].append({"case": case["name"], "version": version, "vote_no": number,
+                                               "reason": report["stopped"], "possible_cost_krw": str(bound(vote))})
+                at_risk += bound(vote)
                 continue
             spent += reply.cost_krw
-            row = {"case": case["name"], "version": version, "vote_no": number, "cost_krw": str(reply.cost_krw), "raw": reply.text}
-            try:
-                row["answer"] = parse(reply.text, "grounded", version)["answer"]
-            except (ValueError, KeyError, TypeError):
-                row["answer"] = "invalid"
+            row = {"case": case["name"], "version": version, "vote_no": number, "cost_krw": str(reply.cost_krw)}
+            answer = read_answer(reply, judge, version)
+            if judge.last_json:
+                row.update(in_tokens=reply.in_tokens, out_tokens=reply.out_tokens, finish_reason=reply.finish_reason,
+                           json_only=reply.text.strip()[:1] == "{", resolved_model=reply.model)
+            if pilot:   # only cost and format are checked; the verdict is not kept
+                row["readable"] = answer != "invalid"
+            else:
+                row.update(raw=reply.text, answer=answer)
             report["rows"].append(row)
         write(output, report)
-    report.update(spent_krw=str(spent), cases=summarize(cases, report["rows"]))
+    report["spent_krw"] = str(spent)
+    if pilot:
+        report["estimate"] = estimate(report["rows"])
+    else:
+        report["cases"] = summarize(cases, report["rows"])
     write(output, report)
     return report
+
+
+def estimate(rows, calls=56 * VOTES):
+    """What the pilot says about the full comparison: cost, longest output and unreadable votes."""
+    if not rows:
+        return None
+    costs = [Decimal(r["cost_krw"]) for r in rows]
+    return {"full_calls": calls, "expected_krw": str(round(sum(costs) / len(costs) * calls)), "highest_krw": str(round(max(costs) * calls)),
+            "longest_output_tokens": max(r["out_tokens"] for r in rows), "cut_off": sum(r["finish_reason"] == "length" for r in rows),
+            "unreadable": sum(not r["readable"] for r in rows), "with_text_before_json": sum(not r["json_only"] for r in rows)}
 
 
 if __name__ == "__main__":
@@ -292,14 +389,33 @@ if __name__ == "__main__":
     parser.add_argument("--real", type=Path, nargs="+", action="append", default=[], metavar="PATH",
                         help="PACK JUDGED RUNS...: pack folder, saved rc-1.15 votes and run records (jsonl); repeat per pack")
     parser.add_argument("--saved", type=Path, help="earlier result file: do not ask its constructed cases with rc-1.15 again")
-    parser.add_argument("--budget-krw", type=Decimal, default=Decimal(3000))
+    parser.add_argument("--judge-model", choices=sorted(JUDGES), default=GPT.model)
+    parser.add_argument("--pilot", action="store_true", help="claude-sonnet-5-5 only: ten fixed cases, one vote each, cost and format only")
+    parser.add_argument("--max-tokens", type=int, help="claude-sonnet-5-5 only: output limit decided from the pilot")
+    parser.add_argument("--budget-krw", type=Decimal, help="default: 3000 for gpt-4.1, 5000 for claude-sonnet-5-5")
     parser.add_argument("--live", action="store_true", help="call the paid judge model")
     args = parser.parse_args()
+    judge = JUDGES[args.judge_model]
+    if judge is GPT and (args.pilot or args.max_tokens):
+        parser.error("--pilot and --max-tokens are for claude-sonnet-5-5")
+    if judge is not GPT and args.saved:
+        parser.error("--saved holds gpt-4.1 votes")
+    if args.max_tokens is not None:
+        if args.max_tokens < 1200:
+            parser.error("--max-tokens must leave room for thinking (1200 or more)")
+        judge = replace(judge, max_tokens=args.max_tokens)
     if any(len(group) < 3 for group in args.real):
         parser.error("--real needs a pack folder, a votes file and at least one run file")
     first = with_saved_votes(constructed_cases(), args.saved) if args.saved else constructed_cases()
     selected = first + constructed_cases(SECOND_KINDS) + [c for pack_dir, judged, *runs in args.real for c in real_cases(runs, judged, pack_dir)]
     if len({c["name"] for c in selected}) != len(selected):
         parser.error("A real run was given twice")
-    result = run(args.output, selected, live=args.live, budget_krw=args.budget_krw)
-    print(json.dumps({k: result[k] for k in ("planned_calls", "spent_krw")} | {"votes": len(result["rows"])}))
+    if judge.last_json:
+        if len(selected) != 56:
+            parser.error("The agreed comparison has 28 constructed cases and 28 real runs")
+        selected = for_sonnet(selected)
+    if args.pilot:
+        selected = pilot_cases(selected)
+    result = run(args.output, selected, live=args.live, budget_krw=args.budget_krw, judge=judge, votes=1 if args.pilot else VOTES, pilot=args.pilot)
+    shown = {k: result[k] for k in ("planned_calls", "spent_krw", "stopped", "estimate") if k in result}
+    print(json.dumps(shown | {"votes": len(result["rows"])}, ensure_ascii=False))

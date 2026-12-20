@@ -236,3 +236,99 @@ def test_comparison_stops_at_the_budget_and_resumes_without_repeating_votes(case
 def test_one_different_vote_is_not_as_expected(cases):
     rows = [{"case": cases[0]["name"], "version": "rc-1.17", "answer": a} for a in ("yes", "yes", "no")]
     assert compare.summarize(cases[:1], rows)[cases[0]["name"]]["as_expected"] == {"rc-1.15": False, "rc-1.17": False}
+
+
+VOTE = '{"answer":"yes","quote":"span 1 {run_id: r2}"}'
+
+
+@pytest.mark.parametrize(("text", "answer"), [
+    (VOTE, "yes"),
+    ("표를 먼저 봅니다. [시작, 끝) 범위이고 {r2}입니다.\n" + VOTE, "yes"),
+    ('초안: {"answer":"no","quote":"초안"}\n다시 보니 다릅니다.\n```json\n' + VOTE + "\n```", "yes"),
+    (VOTE + " 근거는 span [5]입니다.", "yes"),
+    ('{"answer":"no","quote":"끝","more":' + VOTE + "}", "no"),          # a nested object is not an answer of its own
+    (VOTE + '\n{"note":"끝"}', "invalid"),                                 # the last object lacks the fields
+    ("[" + VOTE + "]", "invalid"), ('{"answer":"yes","quote":"잘', "invalid"), ("yes", "invalid"), ("", "invalid"),
+    ('{"answer":"maybe","quote":"x"}', "invalid"),
+])
+def test_sonnet_votes_are_read_from_the_last_complete_json(text, answer):
+    sonnet = compare.JUDGES["claude-sonnet-5-5"]
+    assert compare.read_answer(SimpleNamespace(text=text, finish_reason="stop"), sonnet, "rc-1.16") == answer
+    for cut in ("length", "refusal"):   # cut off or declined: not used even when the JSON is complete
+        assert compare.read_answer(SimpleNamespace(text=text, finish_reason=cut), sonnet, "rc-1.16") == "invalid"
+
+
+def test_gpt_votes_are_still_read_as_the_whole_text():
+    assert compare.read_answer(SimpleNamespace(text=VOTE), compare.GPT, "rc-1.15") == "yes"
+    assert compare.read_answer(SimpleNamespace(text="설명 " + VOTE), compare.GPT, "rc-1.15") == "invalid"
+
+
+class FakeClaude:
+    """The real adapter with a stand-in SDK client, so the request and the reply handling are the real ones."""
+
+    def __init__(self, text=VOTE, stop="end_turn", fail_at=None):
+        self.text, self.stop, self.fail_at, self.requests = text, stop, fail_at, []
+        self.messages = self
+
+    def with_options(self, **options):
+        assert options["max_retries"] == 0
+        return self
+
+    def create(self, **request):
+        self.requests.append(request)
+        if len(self.requests) == self.fail_at:
+            raise ValueError("설정 오류")
+        block = [SimpleNamespace(type="thinking", thinking="", signature="x"), SimpleNamespace(type="text", text=self.text)]
+        return SimpleNamespace(content=block, stop_reason=self.stop, model="claude-sonnet-5-5",
+                               usage=SimpleNamespace(input_tokens=3000, output_tokens=400))
+
+
+def claude(client):
+    from slotagent.common.llm import ProviderModel
+    return ProviderModel({"anthropic": client})
+
+
+@pytest.fixture
+def many(cases):
+    return compare.for_sonnet(cases)
+
+
+def test_sonnet_request_keeps_rc116_rules_and_sends_no_effort_or_sampling(many, tmp_path):
+    client, judge = FakeClaude(), compare.JUDGES["claude-sonnet-5-5"]
+    done = compare.run(tmp_path / "out.json", many[:2], adapter=claude(client), judge=judge)
+    assert done["planned_calls"] == 6 == len(client.requests) and done["model"] == "claude-sonnet-5-5"
+    assert done["effort"].startswith("high") and done["max_tokens"] == 8000
+    for request in client.requests:
+        assert request["model"] == "claude-sonnet-5-5" and request["max_tokens"] == 8000
+        assert not {"temperature", "seed", "thinking", "output_config", "tools", "tool_choice"} & set(request)
+        assert request["system"] == compare.system_prompt("grounded", "rc-1.16")
+        assert "name_link_checks" not in str(request["messages"])
+    assert Decimal(done["spent_krw"]) == 6 * (3 * Decimal("2.9") + Decimal("0.4") * Decimal("14.5"))
+    assert {r["version"] for r in done["rows"]} == {"rc-1.16"}
+
+
+def test_pilot_is_ten_fixed_cases_once_and_keeps_no_verdict(many, tmp_path):
+    chosen = compare.pilot_cases(many)
+    assert len({c["name"] for c in chosen}) == 10 and chosen == compare.pilot_cases(many[::-1])
+    sonnet = compare.JUDGES["claude-sonnet-5-5"]
+    done = compare.run(tmp_path / "p.json", chosen, adapter=claude(FakeClaude("먼저 확인합니다.\n" + VOTE)), judge=sonnet, votes=1, pilot=True)
+    assert len(done["rows"]) == 10 and "cases" not in done
+    assert not any({"answer", "raw"} & set(r) for r in done["rows"])
+    assert done["estimate"] | {"expected_krw": 0, "highest_krw": 0} == {
+        "full_calls": 168, "expected_krw": 0, "highest_krw": 0, "longest_output_tokens": 400, "cut_off": 0, "unreadable": 0, "with_text_before_json": 10}
+    cut = compare.run(tmp_path / "c.json", chosen, adapter=claude(FakeClaude(stop="max_tokens")), judge=sonnet, votes=1, pilot=True)
+    assert cut["estimate"]["cut_off"] == cut["estimate"]["unreadable"] == 10
+    with pytest.raises(ValueError, match="other inputs"):   # pilot votes never join the full comparison
+        compare.run(tmp_path / "p.json", chosen, judge=sonnet)
+
+
+def test_unreadable_vote_is_not_asked_again_and_a_failed_call_keeps_the_others(many, tmp_path):
+    sonnet, output = compare.JUDGES["claude-sonnet-5-5"], tmp_path / "out.json"
+    bad = compare.run(tmp_path / "bad.json", many[:1], adapter=claude(FakeClaude("답은 yes입니다.")), judge=sonnet)
+    assert [r["answer"] for r in bad["rows"]] == ["invalid"] * 3 and not any(bad["cases"][many[0]["name"]]["as_expected"].values())
+    stopped = compare.run(output, many[:2], adapter=claude(FakeClaude(fail_at=2)), judge=sonnet)
+    assert stopped["stopped"] == "설정 오류" and len(stopped["rows"]) == 3 and len(stopped["failed_calls"]) == 1
+    assert Decimal(stopped["failed_calls"][0]["possible_cost_krw"]) > 0
+    again = FakeClaude()
+    done = compare.run(output, many[:2], adapter=claude(again), judge=sonnet)
+    assert len(done["rows"]) == 6 and len(again.requests) == 3 and len(done["failed_calls"]) == 1
