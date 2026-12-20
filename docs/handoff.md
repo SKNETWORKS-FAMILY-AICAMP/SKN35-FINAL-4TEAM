@@ -1,5 +1,37 @@
 # 작업 인계 기록
 
+## 2026-12-20 · Claude(2번) · taemin (어려운 dev 10문항 실행 준비, 0원, 저장소 코드 변경 없음)
+
+- `D:\final_test\hard10_1223\`(README 에 순서): 실행(`run.py`)·판정(`judge.py`)·기준 적용(`report.py`). 코드와 팩은 `repo/` 사본만 써서 작업 폴더의 시험과 겹치지 않음. 1222 팩과 가짜 모델로 상한·이어 돌기·held 거절·판정·기준 경계 확인(`selftest.py`).
+- 기다리는 것: ② 의 새 팩 `v0.5-350-1223` 과 문항 코드 10개. 유료 실행은 그때 비용 승인 뒤.
+- **사용자 결정(12/20)**: `gpt-6.2-sol` 과 Sonnet 5.5 모두 문항마다 3회, 30번씩(합계 많아야 약 15,700원, ② 에게 보낸 글과 같음). 본실험 에이전트 모델은 외부 에이전트까지 `gpt-6.2-sol` 로 통일. 큰 모델 탐색은 본실험 뒤 남은 돈으로. 판정기 비교 뒤 본실험 판정 비용을 다시 계산해 **60달러를 넘으면 Sonnet 판정기는 안 씀**(풀이 800건 가정이면 21~54달러).
+
+## 2026-12-20 · Claude(2번) · taemin (외부 에이전트 요약이 DB 실험도 읽음, 0원, 커밋 안 함)
+
+- `scripts/eng_agent_summary.py --experiment 번호 [--grading-run 번호] [--json]`: 워커로 돌린 `whole_agent` 실험을 읽기 전용으로 요약. 파일 입력 사용법과 계산은 그대로(공통 계산 `_compare`).
+- 거절: 전체를 다 채점한 실행(initial·regrade)이 없음, 안 끝난 풀이가 있음, `whole_agent` 실험이 아님. held 문항 코드는 내지 않음.
+- 외부(`run_by=cli`) 풀이는 `container_used`·`relay_used`·`leak_check_clean` 이 모두 true 인 것만 성공률에 넣고, 우리 엔진은 세 칸이 비어 있어도 넣음. 시간은 `wall_sec`.
+- 시험 `tests/test_eng_agent_summary_db.py` 22건, 기존 요약·판정기 시험 23건, ruff 통과. 전체 시험은 안 함(제품 코드 안 바뀜). 공용 DB 에는 `whole_agent` 실험이 아직 없어 실제 결과로는 못 봄(도구 실험 16 은 거절되는 것 확인).
+- 안 한 것: DB 요약에서 "규칙은 통과했는데 판정기가 떨어뜨린 풀이" 건수는 안 냄(파일 요약에만 있음).
+- ③ 에게 보낼 글(아직 안 보냄): `D:\final_test\to_role3\hard_tasks_report_1220.md`(채택은 held 전체로, 어려운 문항은 참고로만).
+
+## 2026-12-20 · Claude(2번) · taemin (rc-1.17 비교 결과 확인, 쓰지 않음, 다음은 B, 0원, 코드 변경 없음)
+
+- ② 글에는 유료 비교 전이라고 되어 있으나 받은 `rc117__1220.json` 에 213표(2,360원)가 있음. 다시 세어 파일 집계와 같음. **기준 미통과**: 만든 풀이 28건 중 20건만 기대대로(rc-1.15 는 17건). 실제 28건은 모두 yes, `95240d01` 은 rc-1.15 로 다시 물어도 no·no·no, rc-1.17 은 yes.
+- 원인: ② 코드(origin/minha `fceff8db`)로 표를 다시 만들면 28건 모두 맞음. `gpt-4.1` 이 2번(좁히지 않은 조회에 이름 하나) 7건을 전부 3번으로 읽음. 나머지 1건은 이름 확인을 건너뛰고 yes.
+- rc-1.15 한계: 이름을 확인할 수 없어 떨어져야 할 12건 중 11건을 통과시킴. 나머지 1건은 `status=completed` 근거가 없다는 다른 이유로 no(맞는 답에도 나올 수 있어 ② 에게 건수 확인 요청).
+- **다음**: 파인튜닝 모델 전 **마지막 비교**로 B(사용자 12/20): `grounded` 만 `claude-sonnet-5-5`, rc-1.16 지침, 같은 56건 168표, 예상 2,000~5,000원(한도 5,000원 제안). 10건 1표씩으로 비용·잘림만 먼저 봄. ② 동의 전. B 도 안 되면 rc-1.15 + 한계 기록, 이후 개선은 파인튜닝 모델에서. 운영 판정기는 그대로 rc-1.15, 본실험은 이 결정 뒤.
+- 답장(12/20 전달함, 답 기다림): `D:\final_test\to_role2\judge_and_harder_tasks_reply_1220.md`. 아래 어려운 문항 답 초안(`harder_tasks_reply_1220.md`)까지 합친 것이라 **이 파일 하나만 보냄**. 고칠 것이 있으면 이 파일을 고침.
+
+## 2026-12-20 · Claude(2번) · taemin (어려운 문항 ② 회신에 대한 답 초안, 0원, 코드 변경 없음)
+
+- ② 회신: 문항을 더하지 않고 350문항 안에서 고침, 새 버전 `v0.5-350-1223`. **1222 는 본실험 팩으로 잠그지 말 것**(1222 폴더는 그대로 남김). 먼저 dev 5유형 x 2문항, 그다음 dev 15문항과 held 10유형 50문항쯤.
+- 답(12/20 위 합친 파일로 전달함) `D:\final_test\to_role2\harder_tasks_reply_1220.md`: 어려운 문항 목표를 60~80% 대신 40~60% 로 제안(70% 면 held 전체가 87% 라 거의 안 내려감), dev 10문항 x 3회 진행 기준, held 내용은 ① 에게 안 보임, 채택 판정은 held 전체로.
+- `CLOUD_COST_ATTRIBUTION` 5문항에 안내 두 줄이 들어감. 정답과 부딪히지 않음(004 는 "증설 취소"). 새 버전에서 5문항 모두 다시 돌릴 것. 저장된 실패 3건은 고치지 않음.
+- 남은 것: 본실험 날짜(사용자), 두 번째 모델과 비용 승인, 어려운 문항을 참고로만 보이는 것을 ③ 에게 확인.
+- HolmesGPT 공부 문서 `D:\final_test\explain_1220\HolmesGPT 구조 공부.html`. 만들다 찾은 것: HolmesGPT 는 같은 도구·같은 인자의 두 번째 호출을 스스로 거절함(`holmes/core/safeguards.py`, 앞 호출이 실패여도 같음. 실제 기록에도 있음: gpt-5.4-mini `CLOUD_COST_ATTRIBUTION-001` 3번, gpt-6.2-sol `APPROVAL_DATA_CHANGE-001` 1번. 아래 재시도 문항으로는 안 돌림). 실패한 쓰기를 다시 해야 하는 `DEV_ISSUE_NOTIFY-005` 와 같은 조회를 두 번 해야 하는 `RETRY_TRANSIENT_READ-X001·X004·X005`(held 의 `RETRY_EXHAUSTED_READ` 유형도 해당할 수 있음)는 모델이 맞게 해도 떨어질 수 있음. 끄는 값은 `TOOL_CALL_SAFEGUARDS_ENABLED=false`, 끌지는 미정.
+- Docker Agent 공부 문서 `D:\final_test\explain_1220\Docker Agent 구조 공부.html`. Docker Agent 는 같은 호출을 다시 실행하고, 똑같은 요청이 연속 5번이면 종료함(기본값). **비교에 쓴 이미지 `docker/docker-agent:latest` 는 개발판 `main`(커밋 d346ea17)이라 본실험 전에 이미지 번호(`sha256:0d975c96…`)로 고정하거나 정식 버전으로 바꿀 것.**
+
 ## 2026-12-20 · Claude(2번) · taemin (rc-1.16 비교 결과 확인, 쓰지 않기로 제안, 0원, 코드 변경 없음)
 
 - ② 비교(168표, 1,677원, 결과 파일 다시 세어 같음): 만든 풀이 14건 중 rc-1.16 7건·rc-1.15 8건만 기대대로. 떨어져야 하는 이름 연결 6건은 두 버전 모두 전부 yes. 실제 28건은 rc-1.16 모두 yes, 잘못 떨어졌던 `95240d01` 도 yes(단 rc-1.15 는 저장된 표와 비교한 것, 다시 안 돌림). **기준 미통과.**
@@ -10,7 +42,7 @@
 
 - ② 12/20 회신 기준. `eng_agent_connect.py --memo-tools <JSON>` {agent_version, image_id, confirmed_by, basis, tools}. 격리 + 중계 + `leak_check.clean` 일 때만 `outside_tool_used` 에서 빼고 결과 `memo_tools` 에 횟수를 남김. 내용은 `model_calls` 에만 있고 trace·판정기에는 안 감.
 - 중계 기록에 `offered_hashes`(이름·설명·인자 해시)를 더함. **넘기기 도구도 이제 정의가 다르면 실패**(워커 포함). 등록하는 설명·인자는 모델에 실제로 보인 것이어야 하고, 결과의 `outside_definitions` 에서 볼 수 있음.
-- HolmesGPT `TodoWrite` 는 코드를 읽어 조건에 맞음을 확인. 확인 기록 `D:\final_test\holmes_container_1219\mini\memo_record_holmes.json`(확인한 사람 칸은 사용자, 실제로 읽은 것은 AI. ② 요청: 등록 전에 사람이 코드를 직접 볼 것).
+- HolmesGPT `TodoWrite` 는 코드를 읽어 조건에 맞음을 확인. 확인 기록 `D:\final_test\holmes_container_1219\mini\memo_record_holmes.json`(**12/20 사용자가 `_invoke` 를 직접 봄**, ② 요청 끝. 부모 클래스와 상위 호출 코드는 AI 가 읽음. 이 이미지와 `bash`·결과 변환을 끈 설정에서만 유효, 바꾸면 다시 확인).
 - `DEAD_LETTER_SAFE_REDRIVE-001`: 저장된 실패는 그대로, 다시 채점한 통과는 `mini\regraded_memo_1220.json` 에 따로(참고용).
 - **워커·계약**(사용자 지시): `whole_agent.memo_tools` {name, description, parameters, basis}, DB `0022`(확인한 사람 필수). cli·sealed·relay 에서만. 횟수는 관문 span `gateway.memo_calls`.
 - 워커 기록의 llm span 에는 메모 내용이 있고 판정기 `plan_steps`·`result_class` 는 기록 전체를 받음 → `eng_pipeline.without_reasoning` 이 채점용 기록에서 메모 호출을 뺌(원본은 DB 에 그대로).
@@ -43,7 +75,7 @@
 - **약한 모델 비교**(gpt-5.4-mini, 같은 조건, 같은 12문항 x 1회, 규칙 채점만, 848원): Docker Agent 통과 5·판정 대기 2·실패 5, HolmesGPT 통과 7·대기 2·실패 3. 갈린 문항은 2개로 모두 HolmesGPT 만 통과(우연일 수 있음, 순위 근거 아님). 비용 297 / 552원. 상한 때문에 15문항 중 12문항.
 - HolmesGPT 실패 3 중 1건은 조건 10개를 다 맞히고 자기 할 일 목록(`TodoWrite`)을 써서 `outside_tool_used`. 안 고침, ② 에게 물을 글 `D:\final_test\to_role2\internal_memo_tool_question_1220.md`(12/20 전달함, 답 기다림).
 - 이번 설정(strict·Responses)에서는 mini 도 `functions.` 실수가 없어 거절 이유의 효과는 여전히 못 봄.
-- 시험: 관련 시험 통과. `test_eng_external.py::test_engine_trial_uses_our_loop_and_records_time[whole_agent]` 은 돌릴 때마다 통과·실패가 갈림(X3 세션 시험, 이 변경과 무관). 전체 시험 안 함. 기록 `D:\final_test\holmes_container_1219\sol`.
+- 시험: 관련 시험 통과. `test_eng_external.py::test_engine_trial_uses_our_loop_and_records_time[whole_agent]` 은 돌릴 때마다 통과·실패가 갈림(X3 세션 시험, 이 변경과 무관). **→ 12/20 원인 확인, 이미 고쳐져 있음**: Windows 의 `time.monotonic()` 이 약 16ms 단위라 10~20ms 짜리 가짜 풀이의 `wall_sec` 가 가끔 0.0(25번 중 3번). 예전 시험은 0 을 실패로 봤고 커밋된 시험(`a532af81`)은 `wall_sec>=0` 이라 통과. 제품 코드 문제 아님, 실제 풀이(수 초)에는 영향이 거의 없음. 전체 시험 안 함. 기록 `D:\final_test\holmes_container_1219\sol`.
 
 ## 2026-12-19 밤 · Claude(2번) · taemin (에이전트 전체 비교를 워커가 실행, 약 53원, 커밋 안 함)
 
