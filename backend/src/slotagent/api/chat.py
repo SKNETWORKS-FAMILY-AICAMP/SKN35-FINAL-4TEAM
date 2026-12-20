@@ -10,8 +10,9 @@ from pydantic import BaseModel, ConfigDict, StringConstraints
 from slotagent.api import eng_experiments
 from slotagent.api.eng_intake import _user
 from slotagent.api.intake_chat import ChatText, Id
-from slotagent.chatbot import results
+from slotagent.chatbot import guide, results
 from slotagent.chatbot import router as slotbot
+from slotagent.chatbot.guide_answer import GuideAnswerer
 from slotagent.common import db
 from slotagent.common.checks import CheckError
 from slotagent.common.llm import ProviderModel
@@ -44,9 +45,9 @@ def ask(request: Request, body: Question):
     user_id = _user()
     thread_id = body.thread_id or uuid4().hex
     model = os.environ.get("SLOTAGENT_CHAT_MODEL", "").strip()
-    classifier = slotbot.LLMRouter(
-        ProviderModel(), os.environ.get("SLOTAGENT_CHAT_PROVIDER", "openai"), model,
-    ) if model else None
+    provider = os.environ.get("SLOTAGENT_CHAT_PROVIDER", "openai")
+    client = ProviderModel() if model else None
+    classifier = slotbot.LLMRouter(client, provider, model) if client is not None else None
 
     with request.app.state.connect() as conn, runtime.checkpointer(db.get_database_url()) as saver:
         def read_result(query):
@@ -57,6 +58,7 @@ def ask(request: Request, body: Question):
 
         readers = slotbot.Readers(
             result=read_result,
+            guide=guide.retrieve,
             status=lambda query: eng_experiments.status(conn, query["experiment_id"]),
         )
         graph = slotbot.build(classifier=classifier, readers=readers).compile(checkpointer=saver)
@@ -76,4 +78,14 @@ def ask(request: Request, body: Question):
                 graph, body.text, user_id=user_id, thread_id=thread_id,
                 context={"experiment_id": experiment_id, "labels": labels},
             )
+    # Generate only after the checkpoint and DB transaction have closed.
+    # Never feed experimental data, user IDs or saved chat state to the answer model.
+    if client is not None:
+        generator = GuideAnswerer(client, provider, model)
+        answer = {**answer, "sections": [
+            {**section, "data": generator.generate(body.text, section["data"])}
+            if section.get("kind") == "guide" and isinstance(section.get("data"), dict)
+            else section
+            for section in answer["sections"]
+        ]}
     return {"thread_id": thread_id, **answer}
