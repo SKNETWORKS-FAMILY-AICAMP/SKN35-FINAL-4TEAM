@@ -226,7 +226,9 @@ class LLMBrain:
         return {"focus": [f for f in FOCUS if f in focus], "text": text}
 
     def pick(self, goal: dict, candidates: list[dict]) -> dict:
-        out = self._json('목표에 맞는 후보를 최대 2개 고르고 이유를 쓰세요. {"candidate_ids": [...], "reason": "..."}',
+        out = self._json('목표에 맞는 후보를 최대 2개 고르고 이유를 쓰세요. '
+                           'priority가 있으면 그 비교 기준을 우선하고 reference_candidates는 참고만 하세요. '
+                           '반드시 현재 후보 목록 안에서 선택하세요. {"candidate_ids": [...], "reason": "..."}',
                          {"goal": goal, "candidates": candidates})
         ids = out.get("candidate_ids")
         return {"candidate_ids": [i for i in ids if type(i) is int] if isinstance(ids, list) else [],

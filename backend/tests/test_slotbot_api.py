@@ -1,7 +1,12 @@
-from contextlib import nullcontext
+import json
+import os
+from contextlib import contextmanager, nullcontext
 from urllib.parse import quote, urlencode
 
 import psycopg
+import pytest
+from conftest import ROOT
+from eng_orch_fakes import FakeBrain, MemBackend
 from fastapi.testclient import TestClient
 from langgraph.checkpoint.memory import InMemorySaver
 from psycopg.conninfo import conninfo_to_dict
@@ -9,7 +14,10 @@ from test_eng_worker import engine_db as engine_db
 from test_eng_worker import experiment as experiment
 from test_stats_analyze import bigger as bigger
 
-from slotagent.api import chat, eng_app
+from slotagent.api import chat, eng_app, intake_chat
+from slotagent.common.llm import FakeModel, Reply
+from slotagent.orchestrator import graph
+from slotagent.orchestrator.http import HttpBackend
 from slotagent.reports import build as build_report
 from slotagent.stats.analyze import analyze
 
@@ -34,6 +42,103 @@ class ExperimentStore:
 
     def fetchall(self):
         return [("A",), ("B",), ("C",)]
+
+
+def test_result_to_prep_preserves_context_and_reapproval(monkeypatch):
+    class Store(ExperimentStore):
+        def execute(self, sql, params):
+            if "SELECT e.agent_version_id" in sql:
+                assert params == (7, 1, 1)
+                return type("Row", (), {"fetchone": lambda _: (11, 12, 13) if self.owner == 1 else None})()
+            return super().execute(sql, params)
+
+    class Brain(FakeBrain):
+        def pick(self, goal, candidates):
+            assert goal["priority"] == "accuracy"
+            assert goal["reference_candidates"] == ["B"]
+            return super().pick(goal, candidates)
+
+    store, saver, backend = Store(), InMemorySaver(), MemBackend()
+    compiled = graph.build(backend, Brain()).compile(checkpointer=saver)
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "1")
+    monkeypatch.delenv("SLOTAGENT_CHAT_MODEL", raising=False)
+    monkeypatch.setattr(chat.db, "get_database_url", lambda: "unused")
+    monkeypatch.setattr(chat.runtime, "checkpointer", lambda _: nullcontext(saver))
+    monkeypatch.setattr(intake_chat, "_session", lambda _: nullcontext((store, compiled)))
+    monkeypatch.setattr(chat.results, "answer", lambda *a, **kw: {"experiment_id": 7})
+    client = TestClient(eng_app.create_app(connect=lambda: nullcontext(store)))
+
+    def ask(text, **scope):
+        response = client.post("/api/chat/ask", json={"text": text, **scope})
+        assert response.status_code == 200
+        return response.json()
+
+    first = ask("후보 B 비용 우선, 비용을 줄이고 싶고 성공률 유지", experiment_id=7)
+    thread = {"thread_id": first["thread_id"]}
+    ask("성공률 우선", **thread)
+    handoff = ask("그 기준으로 다음 실험을 설계해 줘", **thread)["sections"][0]["handoff"]
+    assert handoff["priority"] == "success_rate" and handoff["candidates"] == ["B"]
+    body = {**thread, "handoff_id": handoff["id"]}
+    assert not backend.exps and not backend.proposal_reqs
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "2")
+    assert client.post("/api/chat/threads/from-result", json=body).status_code == 404
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "1")
+    store.owner = 2
+    assert client.post("/api/chat/threads/from-result", json=body).status_code == 404
+    store.owner = 1
+    start = client.post("/api/chat/threads/from-result", json=body)
+    assert start.status_code == 200, start.text
+    started = start.json()
+    assert started["thread_id"] != thread["thread_id"]
+    assert client.post("/api/chat/ask", json={"text": "비용 알려줘", "thread_id": started["thread_id"]}).status_code == 404
+    assert started["pending"]["kind"] == "goal"
+    goal = started["pending"]["goal"]
+    assert goal["priority"] == "accuracy" and goal["focus"][0] == "accuracy"
+    assert goal["source_experiment_id"] == 7 and "비용을 줄이고 싶고 성공률 유지" in goal["text"]
+    assert "최신 우선 기준: 성공률" in goal["text"]
+    assert not backend.exps and not backend.proposal_reqs
+    assert client.post("/api/chat/threads/from-result", json=body).json() == started
+    approval = f"/api/chat/threads/{started['thread_id']}/answers"
+    plan = client.post(approval, json={"kind": "goal", "action": "approve"}).json()["pending"]
+    assert plan["kind"] == "plan" and not backend.exps
+    assert backend.proposal_reqs[0]["agent_version_id"] == 11
+    assert backend.proposal_reqs[0]["slot_id"] == 12 and backend.proposal_reqs[0]["pack_version_id"] == 13
+    draft = client.post(approval, json={"kind": "plan", "action": "approve", "approval_hash": plan["hash"]}).json()["pending"]
+    assert draft["kind"] == "draft" and backend.exps[draft["experiment_id"]]["starts"] == 0
+    ask("후보 C 비용 알려줘", **thread)
+    assert client.post("/api/chat/threads/from-result", json=body).status_code >= 400
+
+
+def test_slotbot_api_llm_follow_up_payload_and_thread_isolation(monkeypatch):
+    store = ExperimentStore()
+    saver = InMemorySaver()
+    model = FakeModel([Reply(text='{"intents":["result"],"aspects":["verdict"]}')])
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "1")
+    monkeypatch.setenv("SLOTAGENT_CHAT_MODEL", "fake")
+    monkeypatch.setattr(chat, "ProviderModel", lambda: model)
+    monkeypatch.setattr(chat.db, "get_database_url", lambda: "unused")
+    monkeypatch.setattr(chat.runtime, "checkpointer", lambda _: nullcontext(saver))
+    calls = []
+
+    def result(conn, experiment_id, user_id, text, *, aspects, candidates):
+        calls.append((experiment_id, aspects, candidates))
+        return {"experiment_id": experiment_id, "metrics": ["private fact 12345"]}
+
+    monkeypatch.setattr(chat.results, "answer", result)
+    client = TestClient(eng_app.create_app(connect=lambda: nullcontext(store)))
+    first = client.post("/api/chat/ask", json={"text": "후보 B 비용 우선", "experiment_id": 7})
+    assert first.status_code == 200
+    assert not model.requests
+    thread_id = first.json()["thread_id"]
+    second = client.post("/api/chat/ask", json={"text": "그럼 어떨까?", "thread_id": thread_id})
+    assert second.status_code == 200
+    assert calls[-1] == (7, ["verdict"], ["B"])
+    payload = model.requests[0]["messages"][-1]["content"]
+    assert json.loads(payload)["conversation_context"]["priority"] == "cost_per_success"
+    assert "private fact" not in payload and "12345" not in payload
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "2")
+    assert client.post("/api/chat/ask", json={"text": "그럼 어떨까?", "thread_id": thread_id}).status_code == 404
+    assert len(model.requests) == 1
 
 
 def test_slotbot_api_compound_follow_up_and_scope(monkeypatch):
@@ -81,7 +186,13 @@ def test_slotbot_api_compound_follow_up_and_scope(monkeypatch):
     assert client.post("/api/chat/ask", json={**thread, "text": "실험 결과"}).status_code == 404
 
 
-def test_slotbot_api_answers_from_saved_report_and_recovers_candidate(bigger, engine_db, monkeypatch):
+@pytest.mark.parametrize("live_llm", [
+    False,
+    pytest.param(True, marks=pytest.mark.skipif(
+        not os.environ.get("SLOTAGENT_LIVE_CHAT_MODEL"), reason="explicit live LLM model required",
+    ), id="live-llm"),
+])
+def test_slotbot_api_answers_from_saved_report_and_recovers_candidate(bigger, engine_db, monkeypatch, live_llm):
     conn, build = bigger
 
     def outcome(label, template, task, rep):
@@ -133,3 +244,81 @@ def test_slotbot_api_answers_from_saved_report_and_recovers_candidate(bigger, en
     assert second["candidates"] == ["B"]
     assert second["sections"][0]["data"] == first["sections"][0]["data"]
     assert ask("아까 그 후보는?", experiment_id=experiment_id)["route"] == "clarify"
+
+    # Reuse the persisted thread and real report, then exercise the LLM-only branch.
+    # Live mode is opt-in; the default uses a fake model but still reads real PostgreSQL facts.
+    if live_llm:
+        monkeypatch.setenv("SLOTAGENT_CHAT_MODEL", os.environ["SLOTAGENT_LIVE_CHAT_MODEL"])
+    else:
+        model = FakeModel([Reply(text='{"intents":["result"],"aspects":["verdict"]}')])
+        monkeypatch.setenv("SLOTAGENT_CHAT_MODEL", "fake")
+        monkeypatch.setattr(chat, "ProviderModel", lambda: model)
+    third = ask("그럼 합격한 거야?", thread_id=first["thread_id"])
+    assert third["source"] == "llm", third["source"]
+    assert third["route"] == "result" and third["candidates"] == ["B"]
+    assert third["sections"][0]["data"]["analysis_id"] == analysis_id
+    assert report_id in third["sections"][0]["data"]["report_ids"]
+    if not live_llm:
+        request = json.loads(model.requests[0]["messages"][-1]["content"])
+        assert request["conversation_context"]["candidates"] == ["B"]
+        assert request["conversation_context"]["aspects"] == ["cost_per_success"]
+    fourth = ask("그럼 C 후보는?", thread_id=first["thread_id"])
+    assert fourth["candidates"] == ["C"]
+    assert fourth["sections"][0]["data"]["analysis_id"] == analysis_id
+    # The result fixture contains synthetic observed outcomes, but plan proposal,
+    # candidate selection and draft persistence must use the actual product APIs.
+    if not conn.execute("SELECT 1 FROM sa_settings WHERE key='power'").fetchone():
+        for seed in ("0001_settings_defaults.sql", "0003_settings_proposal.sql"):
+            conn.execute((ROOT / "backend/db/seeds" / seed).read_text(encoding="utf-8"))
+    backend = HttpBackend(client)
+
+    def count_experiments():
+        return conn.execute("SELECT count(*) FROM sa_experiments WHERE created_by=%s", (owner,)).fetchone()[0]
+
+    before = count_experiments()
+
+    @contextmanager
+    def session(_):
+        with psycopg.connect(engine_db, autocommit=True) as connection, chat.runtime.checkpointer(
+            os.environ["DATABASE_URL"],
+        ) as saver:
+            brain = intake_chat._brain() if live_llm else FakeBrain()
+            yield connection, graph.build(backend, brain).compile(checkpointer=saver)
+
+    monkeypatch.setattr(intake_chat, "_session", session)
+    ask("후보 C 비용 우선, 목표는 비용 절감과 성공률 유지", thread_id=first["thread_id"])
+    ask("성공률 우선", thread_id=first["thread_id"])
+    prep = ask("그 기준으로 다음 실험을 설계해 줘", thread_id=first["thread_id"])
+    handoff = prep["sections"][0]["handoff"]
+    response = client.post("/api/chat/threads/from-result", json={
+        "thread_id": first["thread_id"], "handoff_id": handoff["id"],
+    })
+    assert response.status_code == 200, response.text
+    started = response.json()
+    assert started["pending"]["kind"] == "goal"
+    goal = started["pending"]["goal"]
+    assert goal["priority"] == "accuracy" and goal["reference_candidates"] == ["C"]
+    assert goal["source_experiment_id"] == experiment_id and count_experiments() == before
+    assert goal["focus"][0] == "accuracy"
+    assert "목표는 비용 절감과 성공률 유지" in goal["text"]
+    approval = f"/api/chat/threads/{started['thread_id']}/answers"
+    response = client.post(approval, json={"kind": "goal", "action": "approve"})
+    assert response.status_code == 200, response.text
+    plan = response.json()["pending"]
+    assert plan["kind"] == "plan", plan
+    assert count_experiments() == before
+    response = client.post(approval, json={"kind": "plan", "action": "approve", "approval_hash": plan["hash"]})
+    assert response.status_code == 200, response.text
+    draft = response.json()["pending"]
+    assert draft["kind"] == "draft", draft
+    assert count_experiments() == before + 1
+    row = conn.execute("""SELECT status, created_by, agent_version_id, slot_id, pack_version_id
+                          FROM sa_experiments WHERE experiment_id=%s""", (draft["experiment_id"],)).fetchone()
+    target = conn.execute("""SELECT agent_version_id, slot_id, pack_version_id FROM sa_experiments
+                             WHERE experiment_id=%s""", (experiment_id,)).fetchone()
+    assert row == ("draft", owner, *target)
+    assert conn.execute("SELECT count(*) FROM sa_trials WHERE experiment_id=%s AND status <> 'pending'",
+                        (draft["experiment_id"],)).fetchone()[0] == 0
+    assert conn.execute("SELECT count(*) FROM sa_jobs WHERE kind='run_trial' AND (payload->>'trial_id')::bigint IN "
+                        "(SELECT trial_id FROM sa_trials WHERE experiment_id=%s)",
+                        (draft["experiment_id"],)).fetchone()[0] == 0
