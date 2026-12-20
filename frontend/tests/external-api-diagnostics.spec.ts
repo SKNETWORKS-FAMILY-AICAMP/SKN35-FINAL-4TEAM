@@ -32,8 +32,16 @@ test("runs diagnosis from registration and downloads the actual report", async (
     await request.fulfill({ json: normal });
   });
   await page.goto("/");
-  await page.getByRole("button", { name: "첫 비교 시작하기" }).click();
-  await page.getByRole("button", { name: "API로 연결" }).click();
+  const apiMethod = page.getByRole("button", { name: "API로 연결" });
+  // A cold Next.js dev server can show prerendered buttons before hydration.
+  // Retry the home action until registration actually opens.
+  await expect(async () => {
+    if (!await apiMethod.isVisible()) {
+      await page.getByRole("button", { name: "첫 비교 시작하기" }).click({ timeout: 3000 });
+    }
+    await expect(apiMethod).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 20000 });
+  await apiMethod.click();
   await page.getByRole("link", { name: "기본 진단 실행 (서버 지정 대상)" }).click();
   await expect(page.getByRole("heading", { name: "외부 API 기본 진단 결과" })).toBeVisible();
   const run = page.getByRole("button", { name: "진단 실행" });
@@ -120,5 +128,30 @@ test("real local backend report (opt-in)", async ({ page }) => {
   expect(report.results.map((row) => row.output)).toEqual(questions);
   await expect(page.getByRole("region", { name: "기본 진단 리포트" })).toBeVisible();
   await expect(page.getByRole("article", { name: "정상 응답" })).toHaveCount(2);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test("reference A/B comparison uses two real fixture APIs and safety consent", async ({ page }) => {
+  test.skip(process.env.SLOTAGENT_LIVE_DIAGNOSTIC_UI !== "1", "Start configured local fixture and API first");
+  await page.goto("/api-diagnostics");
+  await page.getByRole("link", { name: "API A/B 비교" }).click();
+  await page.waitForURL("**/api-diagnostics/compare");
+  await expect(page.getByRole("heading", { name: "외부 API A/B 비교" })).toBeVisible();
+  await page.getByLabel("테스트 질문").fill("배포 상태\n이슈 조회");
+  await expect(page.getByText("(2/5)", { exact: false })).toBeVisible();
+  const run = page.getByRole("button", { name: "A/B 비교 실행" });
+  await expect(run).toBeDisabled();
+  await page.getByRole("checkbox").check();
+  await expect(run).toBeEnabled();
+  const response = page.waitForResponse(res => res.url().endsWith("/api/diagnostics/external/compare"));
+  await run.click();
+  expect((await response).status()).toBe(200);
+  await expect(page.getByRole("heading", { name: "참고용 비교 리포트" })).toBeVisible();
+  await expect(page.getByText("B: 배포 상태", { exact: true })).toBeVisible();
+  await expect(page.getByText("B: 이슈 조회", { exact: true })).toBeVisible();
+  await expect(page.getByText("정상 응답", { exact: true })).toHaveCount(4);
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "JSON 다운로드" }).click();
+  expect((await download).suggestedFilename()).toBe("slotagent-api-reference-comparison.json");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });

@@ -48,6 +48,7 @@ export default function ApiDiagnosticsPage() {
         <h1>외부 API 기본 진단 결과</h1>
         <p className="muted">운영자가 서버에 지정한 에이전트에 질문을 보내고 실제 응답 상태와 시간을 확인해요.</p>
       </header>
+      <Button asChild variant="outline" className="mb-5"><Link href="/api-diagnostics/compare">API A/B 비교</Link></Button>
 
       <form className="card mb-5" onSubmit={diagnose} aria-busy={loading}>
         <div className="field">
