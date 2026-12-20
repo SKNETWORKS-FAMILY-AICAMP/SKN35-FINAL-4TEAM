@@ -3,6 +3,7 @@
 import httpx
 import pytest
 from eng_orch_fakes import MemBackend
+from test_contracts import load
 from test_eng_advance_idempotency import analysis
 from test_eng_api import client as client
 from test_eng_api import draft as draft
@@ -120,3 +121,11 @@ def test_graph_on_real_run_status(client, draft, saver):
     runtime.tick(g, saver)
     exp_out = g.get_state(runtime.config(tid)).values["explanation"]
     assert kinds(g, tid) == [] and exp_out["facts"]["status"] == "stopped" and exp_out["facts"]["experiment_id"] == exp
+
+
+@pytest.mark.parametrize("change", [{"reps": "3"}, {"plan": {}}, {"trials": None}])
+def test_plan_proposal_of_wrong_shape_is_refused(change):
+    good = load("api_and_jobs.json")["api.plan_proposal_response"]
+    reply = lambda body: HttpBackend(httpx.Client(base_url="http://x", transport=httpx.MockTransport(lambda _r: httpx.Response(200, json=body))))  # noqa: E731
+    assert reply(good).plan_proposal({}) == good
+    assert code_of(reply({**good, **change}).plan_proposal, {}) == "bad_response"

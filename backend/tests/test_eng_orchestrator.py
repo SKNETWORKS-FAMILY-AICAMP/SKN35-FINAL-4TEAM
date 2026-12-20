@@ -311,14 +311,14 @@ def test_model_error_blocks_then_retries(saver):
     assert kinds(g, tid) == ["goal"]
 
 
-def test_tick_survives_broken_thread_and_resumes_it(saver):
+def test_tick_survives_broken_thread_and_resumes_it(saver, caplog):
     b = MemBackend()
     to_running(b, saver, "t-x")
     to_running(b, saver, "t-y")
     real = b.status
     b.status = lambda eid: (_ for _ in ()).throw(RuntimeError("연결 끊김")) if eid == 1 else real(eid)
     g = compiled(b, saver)
-    assert runtime.tick(g, saver) == ["t-y"]  # t-x 는 watch 에서 예외, t-y 는 계속
+    assert runtime.tick(g, saver) == ["t-y"] and "연결 끊김" not in caplog.text  # t-x 는 watch 에서 예외, t-y 는 계속
     assert kinds(g, "t-x") == [] and g.get_state(runtime.config("t-x")).next == ("watch",)
     b.status = real
     assert runtime.tick(g, saver) == ["t-x", "t-y"]
@@ -696,6 +696,9 @@ DRAFTS = [
     {"source_id": 9, "label": "Z", "method": "describe", "status": "draft", "focus": [], "component_spec": SPEC,
      "reason": "실험 밖 후보"},
 ]
+DRAFTS = [{**d, "fold": {"which": "fit", "holdout": 0, "templates": 3, "templates_sha": "sha256:t"},
+           "grading_run_id": 55} for d in DRAFTS]
+BASIS = {"grading_run_id": 55, "templates_sha": "sha256:t"}
 
 
 def dev_done(b, saver, tid):
@@ -731,7 +734,165 @@ def test_dev_experiment_with_no_drafts_ends(saver):
     assert kinds(g, tid) == [] and b.proposal_reqs[0]["split"] == "dev" and b.registered == []
 
 
-def test_dev_draft_approved_registers_and_proposes_held(saver):
+def to_select_plan(b, saver, tid, pick):
+    """초안을 승인해 등록하고 select 계획 승인 대기까지."""
+    b.draft_list = DRAFTS
+    g = dev_done(b, saver, tid)
+    (d,) = runtime.waiting(g, tid)
+    g = resume(b, saver, tid, {"action": "approve", "by": 1, "hash": d["hash"], "pick": pick})
+    (plan,) = runtime.waiting(g, tid)
+    return plan
+
+
+def select_done(b, saver, tid, plan):
+    g = approve_plan(b, saver, tid, plan)
+    (run,) = runtime.waiting(g, tid)
+    resume(b, saver, tid, {"action": "approve", "by": 1, "hash": run["hash"]})
+    b.exps[2]["status"] = "done"
+    g = compiled(b, saver)
+    runtime.tick(g, saver)
+    return g, g.get_state(runtime.config(tid)).values
+
+
+def test_only_drafts_better_on_select_go_to_held(saver):
+    b, tid = MemBackend(), "t-select"
+    b.select_scores = {101: (1, 1), 102: (1, 2)}   # 같은 성적은 나아진 것이 아님
+    plan = to_select_plan(b, saver, tid, [0, 1])
+    # 고르는 실험: dev, 기준 + 고친 후보, select 문항만, dev 실험과 같은 반복 수
+    assert (plan["kind"], plan["summary"]["candidates"], plan["summary"]["n_tasks"], plan["summary"]["trials"]) == (
+        "plan", [1, 101, 102], 1, 9)
+    assert b.proposal_reqs[-1]["split"] == "dev" and b.proposal_reqs[-1]["reps"] == 3
+    g, values = select_done(b, saver, tid, plan)
+    assert b.exps[2]["req"]["plan"]["tasks"] == [{"task_id": 2, "batch_no": 1}]
+    assert b.select_calls == [("plan", 1, BASIS), ("result", 1, 2, {101: 2, 102: 3}, BASIS)]
+    (held,) = runtime.waiting(g, tid)
+    assert held["summary"]["candidates"] == [1, 102] and b.proposal_reqs[-1]["split"] == "held"
+    assert "reps" not in b.proposal_reqs[-1]   # 고르기용 반복 수가 held 계획에 남지 않음
+    assert b.exps[1]["req"]["plan"]["tasks"] == [1, 2] and values["selection"]["experiment_id"] == 2
+    g = resume(b, saver, tid, {"action": "edit", "edits": {"candidate_ids": [1, 101]}})   # 떨어진 초안은 다시 못 넣음
+    (again,) = runtime.waiting(g, tid)
+    assert again["summary"]["edit_error"] and again["summary"]["candidates"] == [1, 102]
+    g = approve_plan(b, saver, tid, again)   # held 계획 승인 → 또 새 실험
+    assert kinds(g, tid) == ["run"] and len(b.exps) == 3 and b.exps[3]["req"]["candidates"] == [1, 102]
+
+
+def test_no_better_draft_ends_without_held(saver):
+    b, tid = MemBackend(), "t-noselect"
+    b.select_scores = {101: (2, 1)}
+    g, values = select_done(b, saver, tid, to_select_plan(b, saver, tid, [0]))
+    assert kinds(g, tid) == [] and len(b.exps) == 2
+    assert all(r.get("split") == "dev" for r in b.proposal_reqs) and "held 실험을 하지 않습니다" in values["selection"]["text"]
+
+
+def test_select_plan_keeps_reps_and_stopped_select_never_reaches_held(saver):
+    b, tid = MemBackend(), "t-selreps"
+    plan = to_select_plan(b, saver, tid, [0])
+    for edits in ({"reps": 1}, {"candidate_ids": [1, 2]}):   # 고치기 전 후보는 다시 안 돌림
+        g = resume(b, saver, tid, {"action": "edit", "edits": edits})
+        (plan,) = runtime.waiting(g, tid)
+        assert plan["summary"]["edit_error"] and plan["summary"]["candidates"] == [1, 101]
+    g = approve_plan(b, saver, tid, plan)
+    (run,) = runtime.waiting(g, tid)
+    resume(b, saver, tid, {"action": "approve", "by": 1, "hash": run["hash"]})
+    b.exps[2]["status"] = "stopped"
+    g = compiled(b, saver)
+    runtime.tick(g, saver)
+    assert kinds(g, tid) == [] and all(r.get("split") == "dev" for r in b.proposal_reqs)
+    assert [c[0] for c in b.select_calls] == ["plan"]
+
+
+def test_select_failures_block_and_retry_same_node(saver):
+    b, tid = MemBackend(), "t-selfail"
+    b.select_fail = True
+    blk = to_select_plan(b, saver, tid, [0])
+    assert (blk["kind"], blk["error"]["node"]) == ("blocked", "select_plan") and len(b.exps) == 1
+    b.select_fail = False
+    g = resume(b, saver, tid, {"action": "retry"})
+    (plan,) = runtime.waiting(g, tid)
+    b.select_result, real = (lambda *a: (_ for _ in ()).throw(graph.BackendError("not_ready"))), b.select_result
+    g, _ = select_done(b, saver, tid, plan)
+    (blk,) = runtime.waiting(g, tid)
+    assert blk["error"]["node"] == "choose"
+    b.select_result = real
+    g = resume(b, saver, tid, {"action": "retry"})
+    assert kinds(g, tid) == ["plan"] and b.proposal_reqs[-1]["split"] == "held" and len(b.registered) == 1
+
+
+@pytest.mark.parametrize("node", ["select_plan", "choose", "propose"])
+def test_tick_resumes_select_nodes_left_by_a_crash(saver, url, monkeypatch, node):
+    """노드 도중 죽으면 interrupt 가 없음. tick 이 이어 돌리되 승인·등록·실험은 되풀이하지 않고,
+    다른 연결이 그 스레드를 진행 중이면 건너뜀 (Codex 12/20)."""
+    b, tid = MemBackend(), f"t-crash-{node}"
+    method = {"select_plan": "select_plan", "choose": "select_result", "propose": "plan_proposal"}[node]
+
+    class Killed(BaseException):
+        pass
+
+    def boom(*_):
+        raise Killed
+
+    if node == "select_plan":
+        monkeypatch.setattr(b, method, boom)
+        with pytest.raises(Killed):
+            to_select_plan(b, saver, tid, [0])
+    else:
+        plan = to_select_plan(b, saver, tid, [0])
+        monkeypatch.setattr(b, method, boom)
+        with pytest.raises(Killed):
+            select_done(b, saver, tid, plan)
+    g = compiled(b, saver)
+    assert g.get_state(runtime.config(tid)).next == (node,) and kinds(g, tid) == []
+    monkeypatch.undo()
+    before = (len(b.exps), len(b.registered))
+    with runtime.checkpointer(url) as other, runtime._claim(compiled(b, other), tid, wait=False) as mine:
+        assert mine and tid not in runtime.tick(g, saver)
+        saver.conn.execute("SET lock_timeout='200ms'")
+        with pytest.raises(psycopg.errors.LockNotAvailable):   # 사용자 요청은 기다렸다가 실패
+            runtime.step(g, None, tid)
+        saver.conn.execute("RESET lock_timeout")
+    assert tid in runtime.tick(g, saver)
+    assert kinds(g, tid) == ["plan"] and (len(b.exps), len(b.registered)) == before
+    assert tid not in runtime.tick(g, saver)   # 승인 대기는 안 건드림
+
+
+@pytest.mark.parametrize("node", ["select_plan", "choose", "propose"])
+@pytest.mark.parametrize("bad_reply", [False, True])
+def test_unexpected_error_is_shown_once_not_retried_forever(saver, monkeypatch, caplog, node, bad_reply):
+    """백엔드가 예외를 던지거나 모양이 틀린 값을 돌려줘도 한 번만 멈춤. 예외 문구는 화면·로그에 안 남음 (Codex 12/20)."""
+    b, tid = MemBackend(), f"t-bug-{node}-{bad_reply}"
+    method, calls = {"select_plan": "select_plan", "choose": "select_result", "propose": "plan_proposal"}[node], []
+
+    def bug(*_):
+        calls.append(1)
+        if bad_reply:
+            return None
+        raise RuntimeError("SECRET")
+
+    if node == "select_plan":
+        monkeypatch.setattr(b, method, bug)
+        to_select_plan(b, saver, tid, [0])
+    else:
+        plan = to_select_plan(b, saver, tid, [0])
+        monkeypatch.setattr(b, method, bug)
+        select_done(b, saver, tid, plan)
+    g = compiled(b, saver)
+    runtime.tick(g, saver)
+    assert len(calls) == 1 and "SECRET" not in caplog.text
+    (shown,) = runtime.waiting(g, tid)
+    assert shown["kind"] == "blocked" and shown["error"] == {
+        "node": node, "code": "internal_error", "detail": "TypeError" if bad_reply else "RuntimeError"}
+
+
+@pytest.mark.parametrize("broken", [{"grading_run_id": None}, {"grading_run_id": 56}])
+def test_drafts_without_one_shared_grading_run_stop_before_register(saver, monkeypatch, broken):
+    b, tid = MemBackend(), f"t-basis-{broken['grading_run_id']}"
+    monkeypatch.setitem(globals(), "DRAFTS", [{**DRAFTS[0], **broken}, *DRAFTS[1:]])
+    to_select_plan(b, saver, tid, [0, 1])
+    (shown,) = runtime.waiting(compiled(b, saver), tid)
+    assert shown["kind"] == "blocked" and shown["error"]["code"] == "draft_basis" and not b.registered
+
+
+def test_dev_draft_approved_registers_and_proposes_select(saver):
     b, tid = MemBackend(), "t-imp"
     b.draft_list = DRAFTS
     g = dev_done(b, saver, tid)
@@ -749,10 +910,10 @@ def test_dev_draft_approved_registers_and_proposes_held(saver):
     assert b.registered[0][1]["component_spec"] == SPEC
     (plan,) = runtime.waiting(g, tid)
     assert plan["kind"] == "plan" and plan["summary"]["candidates"] == [1, 101, 102]
-    assert b.proposal_reqs[-1]["split"] == "held"
+    assert b.proposal_reqs[-1]["split"] == "dev"
     values = g.get_state(runtime.config(tid)).values
     assert (values["dev_experiment_id"], values.get("experiment_id")) == (1, None)
-    # held 계획 승인 → 새 실험 (dev 실험 재사용 안 함)
+    # 고르기 계획 승인 → 새 실험 (dev 실험 재사용 안 함)
     g = approve_plan(b, saver, tid, plan)
     assert kinds(g, tid) == ["run"] and len(b.exps) == 2 and b.exps[2]["req"]["candidates"] == [1, 101, 102]
 
@@ -777,3 +938,37 @@ def test_draft_reject_ends(saver):
     dev_done(b, saver, tid)
     g = resume(b, saver, tid, {"action": "reject"})
     assert kinds(g, tid) == [] and b.registered == []
+
+
+@pytest.mark.parametrize("tasks", [{}, [], "문항", {"x": 1}, [{"task_id": "2", "batch_no": 1}]])
+def test_bad_select_tasks_stop_before_plan_approval_and_retry_reads_again(saver, monkeypatch, tasks):
+    b, tid = MemBackend(), "t-bad-tasks"
+    monkeypatch.setattr(b, "select_plan", lambda *_: tasks)
+    shown = to_select_plan(b, saver, tid, [0])
+    assert shown["kind"] == "blocked" and shown["error"]["node"] == "select_plan"
+    monkeypatch.undo()
+    resume(b, saver, tid, {"action": "retry"})
+    assert kinds(compiled(b, saver), tid) == ["plan"]
+
+
+@pytest.mark.parametrize("wrong", [{"passed": "false"}, {"passed": True}, {"passed": 1}, {"passed": None}, {"after": "0"}, {"candidate_id": 999}])
+def test_held_gate_does_not_trust_a_wrong_passed_flag(saver, monkeypatch, wrong):
+    """성공이 줄어든 초안은 passed 가 어떻게 와도 held 계획에 못 들어감 (Codex 12/20)."""
+    b, tid = MemBackend(), "t-bad-flag"
+    plan = to_select_plan(b, saver, tid, [0])
+    monkeypatch.setattr(b, "select_result", lambda _d, _e, src, _b: {"baseline": {}, "drafts": [
+        {"candidate_id": next(iter(src)), "before": 1, "after": 0, "passed": False, **wrong}]})
+    g, _ = select_done(b, saver, tid, plan)
+    (shown,) = runtime.waiting(g, tid)
+    assert shown["kind"] == "blocked" and shown["error"]["node"] == "choose" and len(b.exps) == 2
+
+
+def test_guarded_node_lets_graph_signals_through():
+    """예상 못 한 오류만 blocked 로 바꾸고 interrupt 같은 제어 신호는 그대로 지나감 (Codex 12/20)."""
+    from langgraph.errors import GraphInterrupt
+
+    def propose(_state):
+        raise GraphInterrupt(())
+
+    with pytest.raises(GraphInterrupt):
+        graph._guarded(propose)({})

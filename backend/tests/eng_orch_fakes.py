@@ -39,6 +39,9 @@ class MemBackend:
         self.registered: list[tuple[int, dict]] = []
         self.register_fail = False
         self.proposal_reqs: list[dict] = []
+        self.select_scores: dict[int, tuple[int, int]] = {}  # 고친 후보 → (고치기 전, 후) 성공 수. 없으면 (1, 2)
+        self.select_calls: list[tuple] = []
+        self.select_fail = False
 
     def list_candidates(self, slot_id):
         return self.candidates
@@ -84,6 +87,20 @@ class MemBackend:
 
     def drafts(self, eid):
         return self.draft_list
+
+    def select_plan(self, eid, basis):
+        if self.select_fail:
+            raise BackendError("not_ready", "select 문항 없음")
+        self.select_calls.append(("plan", eid, basis))
+        return [{"task_id": 2, "batch_no": 1}]
+
+    def select_result(self, dev_eid, eid, sources, basis):
+        if self.select_fail:
+            raise BackendError("not_ready", "끝난 채점 실행 없음")
+        self.select_calls.append(("result", dev_eid, eid, dict(sources), basis))
+        scores = [(new, *self.select_scores.get(new, (1, 2))) for new in sources]
+        return {"baseline": {"before": 2, "after": 2},
+                "drafts": [{"candidate_id": n, "before": b, "after": a, "passed": a > b} for n, b, a in scores]}
 
     def register_candidate(self, slot_id, req):
         if self.register_fail:
