@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 from psycopg.pq import TransactionStatus
 from psycopg.types.json import Jsonb
-from test_eng_pipeline import analyze_jobs, finished, prepare
+from test_eng_pipeline import analyze_jobs, answer, finished, prepare
 from test_eng_worker import engine_db as engine_db
 from test_eng_worker import experiment as experiment
 
@@ -26,7 +26,9 @@ def response(result="correct", fail=None):
 
 def test_rules_and_unknown():
     item = GradeItem(1, 1, "test", {"spans": []}, "completed", (), False, False, None, {})
-    assert classify(None, item).result_class == "correct"
+    verdict = classify(None, item)
+    assert (verdict.result_class, verdict.judge_status) == ("ask_or_giveup", "undecidable")
+    assert "rule_gates_missing" in verdict.fail_tags
     item = replace(item, conditions=(ConditionResult(1, 1, "info", None),))
     assert classify(None, item).judge_status == "undecidable"
     assert classify(None, replace(item, out_of_scope=True)).result_class == "ask_or_giveup"
@@ -167,7 +169,10 @@ def test_definite_rule_failure_still_wins_over_unknown(monkeypatch):
 
 
 def test_real_classifier_pipeline_and_resume(experiment, monkeypatch):
-    conn, data, run_id = prepare(experiment)
+    # set_contains checks required values but needs the judge to assess extra claims.
+    spec = {"schema_version": 1, "key": "answer", "expected": ["145"], "match": "set_contains"}
+    conn, data, run_id = prepare(experiment, ("info", spec),
+                                deps=[answer('{"answer":["145"]}'), answer('{"answer":["145"]}')])
     settings = {
         "schema_version": 1,
         "temperature": 0,
@@ -203,6 +208,8 @@ def test_real_classifier_pipeline_and_resume(experiment, monkeypatch):
         return classify(c, item)
 
     grade(conn, run_id, classify=capture)
+    assert len(seen) == 2 and all(item.requires_truth_judge for item in seen)
+    assert all(c.passed is True for item in seen for c in item.conditions if c.gate)
     assert finished(conn, run_id)
     assert analyze_jobs(conn, run_id) == 1
     assert len(fake.requests) == 18

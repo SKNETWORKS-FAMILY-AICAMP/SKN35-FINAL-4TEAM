@@ -1839,9 +1839,9 @@
     "golden/v03_import/VULNERABILITY_RUNTIME_TRIAGE-005.single.success.json": "c9138e29084c20d84ed8a2054e2d6e63727615691b0ddf4506d1f5dd819033d1",
     "golden/v03_import/VULNERABILITY_RUNTIME_TRIAGE-005.single.success.trial.json": "1ac179d08807e13eb9af7dae377327ac971921979bce12eacd52c59e5c7a0a59"
   },
-  "pack_content_hash": "sha256:58a95c267bd7735c57124cc8e0f5efd31c7acb2dc4c030522db5d125d26def98",
-  "fixture_hash": "sha256:aa90ce54cf344b1551334be0befe916315272f22f6ad7ed4043ee25802e11eac",
-  "server_version": "0.5.0-350-1223-draft.2",
+  "pack_content_hash": "sha256:1072d574eff6c60dc79f31aae6c8b75b0aa210100ae75ad6c6197180c9414138",
+  "fixture_hash": "sha256:e0ff741983bf1b6b9ab9659c51ffe7bec46200c52c2d6c82ab619cf9f483124b",
+  "server_version": "0.5.0-350-1223-draft.2-status1",
   "scope": {
     "types": 70,
     "tasks": 350,
@@ -3614,5 +3614,19 @@
     "remaining 15 dev tasks of the five types",
     "held selection after the dev result",
     "review, parity and lock"
-  ]
+  ],
+  "status_clarification": {
+    "date": "2026-12-20",
+    "tasks": [
+      "CONFIRMED_RELEASE_SHARE-X001",
+      "INCIDENT_RECOVERY_EVIDENCE-X001",
+      "CONFIRMED_RELEASE_SHARE-X002",
+      "INCIDENT_RECOVERY_EVIDENCE-X003"
+    ],
+    "answers_conditions_records_changed": false,
+    "held_changed": 0,
+    "model_rerun_pending": true,
+    "previous_pack_content_hash": "sha256:58a95c267bd7735c57124cc8e0f5efd31c7acb2dc4c030522db5d125d26def98",
+    "parity_pending": true
+  }
 }

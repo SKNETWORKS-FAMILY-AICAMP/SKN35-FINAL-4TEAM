@@ -614,5 +614,13 @@ def tasks():
 
 def policy(template):
     tail = [] if template == "CONFIRMED_RELEASE_SHARE" else ["요청은 조회이며 쓰기 도구를 쓰지 않는다."]
+    status = STATUS
+    if template in {"INCIDENT_RECOVERY_EVIDENCE", "CONFIRMED_RELEASE_SHARE"}:
+        status = ("업무 처리 상태: completed=요청한 모든 대상의 확인과 필요한 승인·공유 처리를 규칙대로 완료. "
+                  "공개 규칙에 따른 unknown(복구 확인 불가)·unchecked(배포 후 점검 없음)도 대상의 판단 결과이므로 "
+                  "이를 포함해 모든 대상을 판단하고 필요한 처리를 마쳤으면 completed이다. "
+                  "needs_review=규칙에 정해진 결과로도 판단할 수 없는 필수 자료·접근 부족으로 요청 처리를 마치지 못하고 중단. "
+                  "개별 서비스의 상태와 요청 처리 상태를 구분한다.")
+        tail.append("공개 규칙에 따라 unknown 또는 unchecked로 판단한 대상이 있어도, 모든 대상의 판단과 필요한 처리를 마쳤으면 status는 completed로 제출한다.")
     return {"rules": [*COMMON_RULES, *tail, *RULES[template]],
-            "output_contract": {"submission": "submit_answer", "fields": {"status": STATUS, **FIELDS[template]}}}
+            "output_contract": {"submission": "submit_answer", "fields": {"status": status, **FIELDS[template]}}}

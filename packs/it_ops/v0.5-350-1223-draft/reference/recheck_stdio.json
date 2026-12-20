@@ -2111,5 +2111,8 @@
   ],
   "selection": "all_tasks",
   "paid_model_calls": 0,
-  "db_accessed": false
+  "db_accessed": false,
+  "historical_only": true,
+  "superseded_by_server_version": "0.5.0-350-1223-draft.2-status1",
+  "current_revision_parity_pending": true
 }

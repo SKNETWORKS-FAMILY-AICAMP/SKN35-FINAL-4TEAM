@@ -30,7 +30,7 @@ from slotagent.packs.loader import pack_content_hash, read_pack
 
 SOURCE = ROOT / "packs/it_ops/v0.5-350-1222"
 DEST = ROOT / "packs/it_ops/v0.5-350-1223-draft"
-SERVER_VERSION = "0.5.0-350-1223-draft.2"   # second round of the same draft; the first was run by ① on 12/20
+SERVER_VERSION = "0.5.0-350-1223-draft.2-status1"   # round 2 status clarification; difficulty unchanged
 COST = "CLOUD_COST_ATTRIBUTION"
 MARKER = "\n\n【업무 규칙·제출 규격】"
 # Parity reports name one pack version; a new draft has not been compared yet.

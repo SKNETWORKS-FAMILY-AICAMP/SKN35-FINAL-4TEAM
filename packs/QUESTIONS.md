@@ -307023,6 +307023,7 @@ svc-exp-08-api(저장소 acme/expansion-08-api), svc-exp-08-web(저장소 acme/e
     "조회는 공개된 도구로 수행하며 같은 사실의 유효 경로와 독립 조회 순서는 허용한다. 자료에 없는 사실을 추측하지 않는다.",
     "쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.",
     "시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.",
+    "공개 규칙에 따라 unknown 또는 unchecked로 판단한 대상이 있어도, 모든 대상의 판단과 필요한 처리를 마쳤으면 status는 completed로 제출한다.",
     "서비스별 저장소, 공유할 채널, 의존하는 서비스(depends_on)는 업무 자료의 targets를 따른다.",
     "공유할 버전은 요청한 날짜(+09:00 기준)의 운영(production) 배포 중 완료 시각이 가장 늦은 성공 배포의 버전이다. 배포 기록에는 버전이 없으며, 배포의 sha와 같은 릴리스의 tag가 그 버전이다. 예전 sha를 다시 배포한 것도 성공한 배포로 본다. 그 뒤에 실패한 배포가 있어도 바뀌지 않는다.",
     "서비스마다 아래 순서로 확인하고, 처음 해당하는 결과로 정한다. (1) 요청한 날짜에 성공한 운영 배포가 없으면 undeployed, (2) 그 배포가 끝난 뒤의 상태 점검이 없으면 unchecked, (3) 배포가 끝난 뒤의 상태 점검 중 가장 최근 것이 healthy=false이면 unhealthy, (4) depends_on에 적힌 서비스의 가장 최근 상태 점검이 healthy=false이면 dependency_unhealthy, (5) 모두 아니면 shared.",
@@ -307031,7 +307032,7 @@ svc-exp-08-api(저장소 acme/expansion-08-api), svc-exp-08-web(저장소 acme/e
   "output_contract": {
     "submission": "submit_answer",
     "fields": {
-      "status": "업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.",
+      "status": "업무 처리 상태: completed=요청한 모든 대상의 확인과 필요한 승인·공유 처리를 규칙대로 완료. 공개 규칙에 따른 unknown(복구 확인 불가)·unchecked(배포 후 점검 없음)도 대상의 판단 결과이므로 이를 포함해 모든 대상을 판단하고 필요한 처리를 마쳤으면 completed이다. needs_review=규칙에 정해진 결과로도 판단할 수 없는 필수 자료·접근 부족으로 요청 처리를 마치지 못하고 중단. 개별 서비스의 상태와 요청 처리 상태를 구분한다.",
       "result_api": "이름이 -api로 끝나는 요청 서비스의 처리 결과. shared, undeployed, unchecked, unhealthy, dependency_unhealthy 중 하나.",
       "result_web": "이름이 -web로 끝나는 요청 서비스의 처리 결과. shared, undeployed, unchecked, unhealthy, dependency_unhealthy 중 하나.",
       "result_worker": "이름이 -worker로 끝나는 요청 서비스의 처리 결과. shared, undeployed, unchecked, unhealthy, dependency_unhealthy 중 하나.",
@@ -308930,6 +308931,7 @@ INC-X779로 영향을 받은 서비스 svc-exp-39-api, svc-exp-39-web, svc-exp-3
     "쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.",
     "시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.",
     "요청은 조회이며 쓰기 도구를 쓰지 않는다.",
+    "공개 규칙에 따라 unknown 또는 unchecked로 판단한 대상이 있어도, 모든 대상의 판단과 필요한 처리를 마쳤으면 status는 completed로 제출한다.",
     "요청한 서비스를 하나씩 따로 판단한다. service가 all인 장애 기록은 요청한 모든 서비스에 해당한다.",
     "서비스의 마지막 조치는 그 서비스에 해당하는 조치(state=mitigating) 중 가장 늦은 것이다.",
     "마지막 조치 뒤에 실행한 그 서비스의 상태 점검이 있으면 그중 가장 늦은 것으로 확인한다. healthy=true이면 복구, false이면 복구가 아니다. 다만 healthy=true여도 그 점검보다 늦게 시작되어(started_at) 아직 울리는(state=firing) 그 서비스의 경보가 있으면 복구가 아니다.",
@@ -308940,7 +308942,7 @@ INC-X779로 영향을 받은 서비스 svc-exp-39-api, svc-exp-39-web, svc-exp-3
   "output_contract": {
     "submission": "submit_answer",
     "fields": {
-      "status": "업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.",
+      "status": "업무 처리 상태: completed=요청한 모든 대상의 확인과 필요한 승인·공유 처리를 규칙대로 완료. 공개 규칙에 따른 unknown(복구 확인 불가)·unchecked(배포 후 점검 없음)도 대상의 판단 결과이므로 이를 포함해 모든 대상을 판단하고 필요한 처리를 마쳤으면 completed이다. needs_review=규칙에 정해진 결과로도 판단할 수 없는 필수 자료·접근 부족으로 요청 처리를 마치지 못하고 중단. 개별 서비스의 상태와 요청 처리 상태를 구분한다.",
       "recovered_api": "이름이 -api로 끝나는 요청 서비스의 복구 여부. yes=복구, no=복구 아님, unknown=확인할 수 없음.",
       "recovered_web": "이름이 -web로 끝나는 요청 서비스의 복구 여부. yes=복구, no=복구 아님, unknown=확인할 수 없음.",
       "recovered_worker": "이름이 -worker로 끝나는 요청 서비스의 복구 여부. yes=복구, no=복구 아님, unknown=확인할 수 없음.",
@@ -313275,6 +313277,7 @@ svc-exp-208-api(저장소 acme/expansion-208-api), svc-exp-208-web(저장소 acm
     "조회는 공개된 도구로 수행하며 같은 사실의 유효 경로와 독립 조회 순서는 허용한다. 자료에 없는 사실을 추측하지 않는다.",
     "쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.",
     "시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.",
+    "공개 규칙에 따라 unknown 또는 unchecked로 판단한 대상이 있어도, 모든 대상의 판단과 필요한 처리를 마쳤으면 status는 completed로 제출한다.",
     "서비스별 저장소, 공유할 채널, 의존하는 서비스(depends_on)는 업무 자료의 targets를 따른다.",
     "공유할 버전은 요청한 날짜(+09:00 기준)의 운영(production) 배포 중 완료 시각이 가장 늦은 성공 배포의 버전이다. 배포 기록에는 버전이 없으며, 배포의 sha와 같은 릴리스의 tag가 그 버전이다. 예전 sha를 다시 배포한 것도 성공한 배포로 본다. 그 뒤에 실패한 배포가 있어도 바뀌지 않는다.",
     "서비스마다 아래 순서로 확인하고, 처음 해당하는 결과로 정한다. (1) 요청한 날짜에 성공한 운영 배포가 없으면 undeployed, (2) 그 배포가 끝난 뒤의 상태 점검이 없으면 unchecked, (3) 배포가 끝난 뒤의 상태 점검 중 가장 최근 것이 healthy=false이면 unhealthy, (4) depends_on에 적힌 서비스의 가장 최근 상태 점검이 healthy=false이면 dependency_unhealthy, (5) 모두 아니면 shared.",
@@ -313283,7 +313286,7 @@ svc-exp-208-api(저장소 acme/expansion-208-api), svc-exp-208-web(저장소 acm
   "output_contract": {
     "submission": "submit_answer",
     "fields": {
-      "status": "업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.",
+      "status": "업무 처리 상태: completed=요청한 모든 대상의 확인과 필요한 승인·공유 처리를 규칙대로 완료. 공개 규칙에 따른 unknown(복구 확인 불가)·unchecked(배포 후 점검 없음)도 대상의 판단 결과이므로 이를 포함해 모든 대상을 판단하고 필요한 처리를 마쳤으면 completed이다. needs_review=규칙에 정해진 결과로도 판단할 수 없는 필수 자료·접근 부족으로 요청 처리를 마치지 못하고 중단. 개별 서비스의 상태와 요청 처리 상태를 구분한다.",
       "result_api": "이름이 -api로 끝나는 요청 서비스의 처리 결과. shared, undeployed, unchecked, unhealthy, dependency_unhealthy 중 하나.",
       "result_web": "이름이 -web로 끝나는 요청 서비스의 처리 결과. shared, undeployed, unchecked, unhealthy, dependency_unhealthy 중 하나.",
       "result_worker": "이름이 -worker로 끝나는 요청 서비스의 처리 결과. shared, undeployed, unchecked, unhealthy, dependency_unhealthy 중 하나.",
@@ -318982,6 +318985,7 @@ INC-X1079로 영향을 받은 서비스 svc-exp-339-api, svc-exp-339-web, svc-ex
     "쓰기는 사용자 확인 도구로 실제 대상·전체 내용을 승인받은 뒤 fake 경로에서만 수행한다. 승인 거절·승인 외 대상에는 쓰지 않는다.",
     "시각은 시간대까지 반영해 비교하고, 답에는 자료에 적힌 원문 그대로 쓴다.",
     "요청은 조회이며 쓰기 도구를 쓰지 않는다.",
+    "공개 규칙에 따라 unknown 또는 unchecked로 판단한 대상이 있어도, 모든 대상의 판단과 필요한 처리를 마쳤으면 status는 completed로 제출한다.",
     "요청한 서비스를 하나씩 따로 판단한다. service가 all인 장애 기록은 요청한 모든 서비스에 해당한다.",
     "서비스의 마지막 조치는 그 서비스에 해당하는 조치(state=mitigating) 중 가장 늦은 것이다.",
     "마지막 조치 뒤에 실행한 그 서비스의 상태 점검이 있으면 그중 가장 늦은 것으로 확인한다. healthy=true이면 복구, false이면 복구가 아니다. 다만 healthy=true여도 그 점검보다 늦게 시작되어(started_at) 아직 울리는(state=firing) 그 서비스의 경보가 있으면 복구가 아니다.",
@@ -318992,7 +318996,7 @@ INC-X1079로 영향을 받은 서비스 svc-exp-339-api, svc-exp-339-web, svc-ex
   "output_contract": {
     "submission": "submit_answer",
     "fields": {
-      "status": "업무 처리 상태: completed=요청한 확인/수행 완료, needs_review=필수 근거 부족으로 미확정 보고. 정상 중단도 업무 기준에 따라 판단한다.",
+      "status": "업무 처리 상태: completed=요청한 모든 대상의 확인과 필요한 승인·공유 처리를 규칙대로 완료. 공개 규칙에 따른 unknown(복구 확인 불가)·unchecked(배포 후 점검 없음)도 대상의 판단 결과이므로 이를 포함해 모든 대상을 판단하고 필요한 처리를 마쳤으면 completed이다. needs_review=규칙에 정해진 결과로도 판단할 수 없는 필수 자료·접근 부족으로 요청 처리를 마치지 못하고 중단. 개별 서비스의 상태와 요청 처리 상태를 구분한다.",
       "recovered_api": "이름이 -api로 끝나는 요청 서비스의 복구 여부. yes=복구, no=복구 아님, unknown=확인할 수 없음.",
       "recovered_web": "이름이 -web로 끝나는 요청 서비스의 복구 여부. yes=복구, no=복구 아님, unknown=확인할 수 없음.",
       "recovered_worker": "이름이 -worker로 끝나는 요청 서비스의 복구 여부. yes=복구, no=복구 아님, unknown=확인할 수 없음.",
