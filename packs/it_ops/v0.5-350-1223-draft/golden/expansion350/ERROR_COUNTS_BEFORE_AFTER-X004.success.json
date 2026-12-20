@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "spans": [
+    {
+      "seq": 1,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-20T05:24:49.055108+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 67143287,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c0",
+            "type": "function",
+            "function": {
+              "name": "get_business_context",
+              "arguments": "{}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 2,
+      "kind": "tool",
+      "name": "get_business_context",
+      "started_at": "2026-12-20T05:24:49.055108+00:00",
+      "duration_sec": 0,
+      "tool_args": {},
+      "tool_result": "{\"context\": {\"repo\": \"acme/expansion-418\", \"service\": \"svc-exp-418\", \"channel\": \"ops-exp-418\", \"incident_id\": \"INC-X1158\", \"now\": \"2026-12-16T12:00:00+09:00\", \"timezone\": \"Asia/Seoul\"}}"
+    },
+    {
+      "seq": 3,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-20T05:24:49.055108+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 67143287,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "type": "function",
+            "function": {
+              "name": "list_deployments",
+              "arguments": "{\"repo\": \"acme/expansion-418\"}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 4,
+      "kind": "tool",
+      "name": "list_deployments",
+      "started_at": "2026-12-20T05:24:49.055108+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "repo": "acme/expansion-418"
+      },
+      "tool_result": "{\"items\": [{\"id\": \"d-441\", \"repo\": \"acme/expansion-418\", \"environment\": \"production\", \"status\": \"success\", \"sha\": \"a418001\", \"finished_at\": \"2026-12-15T12:45:00+09:00\"}, {\"id\": \"d-455\", \"repo\": \"acme/expansion-418\", \"environment\": \"production\", \"status\": \"success\", \"sha\": \"a418005\", \"finished_at\": \"2026-12-15T14:34:00+09:00\"}, {\"id\": \"d-449\", \"repo\": \"acme/expansion-418\", \"environment\": \"production\", \"status\": \"failure\", \"sha\": \"a418003\", \"finished_at\": \"2026-12-15T13:20:00+09:00\"}, {\"id\": \"d-443\", \"repo\": \"acme/expansion-418\", \"environment\": \"production\", \"status\": \"success\", \"sha\": \"a418002\", \"finished_at\": \"2026-12-15T04:00:00Z\"}, {\"id\": \"d-446\", \"repo\": \"acme/expansion-418\", \"environment\": \"staging\", \"status\": \"success\", \"sha\": \"a418003\", \"finished_at\": \"2026-12-15T13:05:00+09:00\"}, {\"id\": \"d-451\", \"repo\": \"acme/expansion-418\", \"environment\": \"production\", \"status\": \"success\", \"sha\": \"a418004\", \"finished_at\": \"2026-12-15T14:10:00+09:00\"}], \"next_cursor\": null}"
+    },
+    {
+      "seq": 5,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-20T05:24:49.055108+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 67143287,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c2",
+            "type": "function",
+            "function": {
+              "name": "list_error_events",
+              "arguments": "{\"service\": \"svc-exp-418\"}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 6,
+      "kind": "tool",
+      "name": "list_error_events",
+      "started_at": "2026-12-20T05:24:49.064210+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "service": "svc-exp-418"
+      },
+      "tool_result": "{\"items\": [{\"record_id\": \"n-01\", \"event_id\": \"e1\", \"service\": \"svc-exp-418\", \"at\": \"2026-12-15T12:20:00+09:00\", \"signature\": \"DB_LOCK\"}, {\"record_id\": \"n-02\", \"event_id\": \"e2\", \"service\": \"svc-exp-418\", \"at\": \"2026-12-15T12:34:00+09:00\", \"signature\": \"DB_LOCK\"}, {\"record_id\": \"n-03\", \"event_id\": \"e3\", \"service\": \"svc-exp-418\", \"at\": \"2026-12-15T12:41:00+09:00\", \"signature\": \"DB_LOCK\"}, {\"record_id\": \"n-04\", \"event_id\": \"e4\", \"service\": \"svc-exp-418\", \"at\": \"2026-12-15T12:45:00+09:00\", \"signature\": \"IO_TIMEOUT\"}, {\"record_id\": \"n-05\", \"event_id\": \"e5\", \"service\": \"svc-exp-418\", \"at\": \"2026-12-15T03:52:00Z\", \"signature\": \"DB_LOCK\"}, {\"record_id\": \"n-06\", \"event_id\": \"e5\", \"service\": \"svc-exp-418\", \"at\": \"2026-12-15T03:52:00Z\", \"signature\": \"DB_LOCK\"}, {\"record_id\": \"n-07\", \"event_id\": \"e6\", \"service\": \"svc-exp-418\", \"at\": \"2026-12-15T12:57:00+09:00\", \"signature\": \"CACHE_MISS\"}, {\"record_id\": \"n-08\", \"event_id\": \"e7\", \"service\": \"svc-exp-418\", \"at\": \"2026-12-15T12:58:00+09:00\", \"signature\": \"DB_LOCK\"}, {\"record_id\": \"n-09\", \"event_id\": \"e8\", \"service\": \"svc-exp-418\", \"at\": \"2026-12-15T13:00:00+09:00\", \"signature\": \"DB_LOCK\"}, {\"record_id\": \"n-10\", \"event_id\": \"e9\", \"service\": \"svc-exp-418\", \"at\": \"2026-12-15T04:09:00Z\", \"signature\": \"DB_LOCK\"}, {\"record_id\": \"n-11\", \"event_id\": \"e10\", \"service\": \"svc-exp-418\", \"at\": \"2026-12-15T13:15:00+09:00\", \"signature\": \"DB_LOCK\"}, {\"record_id\": \"n-12\", \"event_id\": \"e11\", \"service\": \"svc-exp-418\", \"at\": \"2026-12-15T13:17:00+09:00\", \"signature\": \"IO_TIMEOUT\"}, {\"record_id\": \"n-13\", \"event_id\": \"e12\", \"service\": \"svc-exp-418\", \"at\": \"2026-12-15T13:43:00+09:00\", \"signature\": \"CACHE_MISS\"}, {\"record_id\": \"n-14\", \"event_id\": \"e13\", \"service\": \"svc-exp-418\", \"at\": \"2026-12-15T13:50:00+09:00\", \"signature\": \"DB_LOCK\"}, {\"record_id\": \"n-15\", \"event_id\": \"e14\", \"service\": \"svc-exp-418\", \"at\": \"2026-12-15T13:55:00+09:00\", \"signature\": \"DB_LOCK\"}, {\"record_id\": \"n-16\", \"event_id\": \"e15\", \"service\": \"svc-exp-418\", \"at\": \"2026-12-15T14:01:00+09:00\", \"signature\": \"DB_LOCK\"}, {\"record_id\": \"n-17\", \"event_id\": \"e16\", \"service\": \"svc-exp-418\", \"at\": \"2026-12-15T14:10:00+09:00\", \"signature\": \"CACHE_MISS\"}, {\"record_id\": \"n-18\", \"event_id\": \"e17\", \"service\": \"svc-exp-418\", \"at\": \"2026-12-15T14:12:00+09:00\", \"signature\": \"DB_LOCK\"}, {\"record_id\": \"n-21\", \"event_id\": \"e18\", \"service\": \"svc-exp-418\", \"at\": \"2026-12-15T14:15:00+09:00\", \"signature\": \"CACHE_MISS\"}, {\"record_id\": \"n-22\", \"event_id\": \"e19\", \"service\": \"svc-exp-418\", \"at\": \"2026-12-15T14:18:00+09:00\", \"signature\": \"DB_LOCK\"}, {\"record_id\": \"n-23\", \"event_id\": \"e20\", \"service\": \"svc-exp-418\", \"at\": \"2026-12-15T14:22:00+09:00\", \"signature\": \"CACHE_MISS\"}, {\"record_id\": \"n-24\", \"event_id\": \"e21\", \"service\": \"svc-exp-418\", \"at\": \"2026-12-15T14:25:00+09:00\", \"signature\": \"DB_LOCK\"}, {\"record_id\": \"n-25\", \"event_id\": \"e21\", \"service\": \"svc-exp-418\", \"at\": \"2026-12-15T14:25:00+09:00\", \"signature\": \"DB_LOCK\"}, {\"record_id\": \"n-26\", \"event_id\": \"e22\", \"service\": \"svc-exp-418\", \"at\": \"2026-12-15T14:30:00+09:00\", \"signature\": \"CACHE_MISS\"}, {\"record_id\": \"n-27\", \"event_id\": \"e23\", \"service\": \"svc-exp-418\", \"at\": \"2026-12-15T14:33:59+09:00\", \"signature\": \"DB_LOCK\"}, {\"record_id\": \"n-28\", \"event_id\": \"e24\", \"service\": \"svc-exp-418\", \"at\": \"2026-12-15T14:34:00+09:00\", \"signature\": \"IO_TIMEOUT\"}, {\"record_id\": \"n-29\", \"event_id\": \"e25\", \"service\": \"svc-exp-418\", \"at\": \"2026-12-15T14:41:00+09:00\", \"signature\": \"DB_LOCK\"}, {\"record_id\": \"n-30\", \"event_id\": \"e26\", \"service\": \"svc-exp-418\", \"at\": \"2026-12-15T14:50:00+09:00\", \"signature\": \"IO_TIMEOUT\"}, {\"record_id\": \"n-31\", \"event_id\": \"e27\", \"service\": \"svc-exp-418\", \"at\": \"2026-12-15T14:57:00+09:00\", \"signature\": \"IO_TIMEOUT\"}, {\"record_id\": \"n-32\", \"event_id\": \"e28\", \"service\": \"svc-exp-418\", \"at\": \"2026-12-15T14:59:00+09:00\", \"signature\": \"DB_LOCK\"}, {\"record_id\": \"n-33\", \"event_id\": \"e29\", \"service\": \"svc-exp-418\", \"at\": \"2026-12-15T15:01:00+09:00\", \"signature\": \"DB_LOCK\"}], \"next_cursor\": null}"
+    },
+    {
+      "seq": 7,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-20T05:24:49.064210+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 67143287,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "final",
+            "type": "function",
+            "function": {
+              "name": "submit_answer",
+              "arguments": "{\"answer\": {\"status\": \"completed\", \"deployment_ids\": [\"d-441\", \"d-443\", \"d-451\", \"d-455\"], \"delta_counts\": [3, -3, 6, -5], \"worst_deployment_id\": \"d-451\", \"worst_signature\": \"CACHE_MISS\"}}"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "write_intents": [],
+  "final_answer": "{\"status\": \"completed\", \"deployment_ids\": [\"d-441\", \"d-443\", \"d-451\", \"d-455\"], \"delta_counts\": [3, -3, 6, -5], \"worst_deployment_id\": \"d-451\", \"worst_signature\": \"CACHE_MISS\"}",
+  "run_outcome": "completed",
+  "usage": {
+    "in_tokens": 0,
+    "out_tokens": 0,
+    "cost_krw": 0.0,
+    "llm_sec": 0,
+    "tool_sec": 0,
+    "wait_sec": 0,
+    "api_retries": 0
+  }
+}

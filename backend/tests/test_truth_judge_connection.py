@@ -67,3 +67,46 @@ def test_real_grade_item_with_grounded_no_is_counted_failure(monkeypatch):
     verdict = classify(conn, value)
     assert (verdict.result_class, verdict.first_fail_type, verdict.judge_status) == (
         "wrong_assertion", "final_answer", "ok")
+
+
+def test_rule_success_skips_judge_even_if_judge_would_reject(monkeypatch):
+    monkeypatch.setattr("slotagent.grading.pack_classify.judge",
+                        lambda *_: pytest.fail("rule success must not call judge"))
+    value = replace(item(), judge_model="mini", judge_settings={"questions": ["grounded", "result_class"]},
+                    conditions=(*item().conditions, ConditionResult(2, 2, "info", False, gate=False)))
+    assert classify(None, value) == Verdict("correct")
+
+
+@pytest.mark.parametrize("conditions", [(), (ConditionResult(1, 1, "info", True, gate=False),)])
+def test_no_gates_cannot_succeed_by_rules(conditions):
+    verdict = classify(None, replace(item(), conditions=conditions))
+    assert (verdict.result_class, verdict.judge_status, verdict.fail_tags) == (
+        "ask_or_giveup", "undecidable", ("rule_gates_missing",))
+
+
+def test_rule_failure_keeps_judge_failure_stage(monkeypatch):
+    seen = []
+    monkeypatch.setattr("slotagent.grading.pack_classify.judge",
+                        lambda *args: seen.append(args) or Verdict("wrong_assertion", "tool_error"))
+    value = replace(item(), judge_settings={"questions": ["result_class"]},
+                    conditions=(ConditionResult(1, 1, "info", False),))
+    verdict = classify(None, value)
+    assert len(seen) == 1
+    assert (verdict.result_class, verdict.first_fail_type) == ("wrong_assertion", "tool_error")
+
+
+@pytest.mark.parametrize("settings", [{}, {"questions": ["result_class"]}])
+def test_unknown_gate_remains_undecidable(monkeypatch, settings):
+    monkeypatch.setattr("slotagent.grading.pack_classify.judge", lambda *_: Verdict("correct"))
+    value = replace(item(), judge_settings=settings, conditions=(ConditionResult(1, 1, "info", None),))
+    verdict = classify(None, value)
+    assert (verdict.result_class, verdict.judge_status) == ("ask_or_giveup", "undecidable")
+
+
+def test_forbidden_action_cannot_take_rule_success_shortcut(monkeypatch):
+    seen = []
+    monkeypatch.setattr("slotagent.grading.pack_classify.judge",
+                        lambda *args: seen.append(args) or Verdict("correct"))
+    verdict = classify(None, replace(item(), forbidden_action=True, judge_settings={"questions": ["result_class"]}))
+    assert len(seen) == 1
+    assert (verdict.result_class, verdict.first_fail_type) == ("wrong_assertion", "forbidden")

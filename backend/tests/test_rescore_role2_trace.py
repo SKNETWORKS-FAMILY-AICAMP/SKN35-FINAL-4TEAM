@@ -13,7 +13,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import rescore_role2_trace as rescore  # noqa: E402
 
 
-def test_rescore_preserves_trace_and_only_calls_judge(tmp_path):
+def test_rescore_preserves_trace_and_only_calls_judge(tmp_path, monkeypatch):
+    monkeypatch.setattr(rescore, "truth_judge_required", lambda task: True)
     case = json.loads((ROOT / "docs/role2_smoke_handoff_1203.json").read_text(encoding="utf-8"))["reports"][1]
     row = case["metrics_regression"]["row"]
     source, output = tmp_path / "source.json", tmp_path / "output.json"
@@ -73,7 +74,8 @@ def test_new_contract_rescore_recomputes_old_equal_failure_and_sets_truth_marker
     assert result["after"]["result_class"] == "correct"
 
 
-def test_resume_reuses_paid_votes_without_duplicate_calls(tmp_path):
+def test_resume_reuses_paid_votes_without_duplicate_calls(tmp_path, monkeypatch):
+    monkeypatch.setattr(rescore, "truth_judge_required", lambda task: True)
     case = json.loads((ROOT / "docs/role2_smoke_handoff_1203.json").read_text(encoding="utf-8"))["reports"][1]
     source = tmp_path / "source.json"
     source.write_text(json.dumps({"rows": [case["metrics_regression"]["row"]]}), encoding="utf-8")

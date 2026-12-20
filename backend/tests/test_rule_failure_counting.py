@@ -31,7 +31,9 @@ def test_unknown_only_and_diagnostic_failures_are_not_definite_gate_failures():
     unknown = replace(item, conditions=(ConditionResult(1, 1, "info", None),))
     assert classify(None, unknown).judge_status == "undecidable"
     diagnostic = replace(item, conditions=(ConditionResult(1, 1, "uses", False, gate=False),))
-    assert classify(None, diagnostic).result_class == "correct"
+    verdict = classify(None, diagnostic)
+    assert (verdict.result_class, verdict.judge_status) == ("ask_or_giveup", "undecidable")
+    assert "rule_gates_missing" in verdict.fail_tags
     forbidden = replace(unknown, forbidden_action=True)
     verdict = classify(None, forbidden)
     assert (verdict.result_class, verdict.first_fail_type, verdict.judge_status) == ("wrong_assertion", "forbidden", "ok")

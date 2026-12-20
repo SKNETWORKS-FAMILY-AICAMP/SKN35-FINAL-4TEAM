@@ -25,6 +25,11 @@ async def answer(request: TrialRequest):
     return TrialResponse(trial_id=request.trial_id, output=request.input, agent_version="local-test-v1")
 
 
+@app.post("/v1/agent/variant", response_model=TrialResponse, response_model_exclude_none=True)
+async def variant(request: TrialRequest):
+    return TrialResponse(trial_id=request.trial_id, output=f"B: {request.input}", agent_version="local-test-v2")
+
+
 @app.post("/v1/agent/slow")
 async def slow(request: TrialRequest):
     await asyncio.sleep(1)
