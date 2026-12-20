@@ -172,6 +172,26 @@ def test_handoff_tool_must_look_as_confirmed(pack, offered):
     assert result["failure_reason"] == "outside_tool_used" and result["handoff_tools"]["called"] == []
 
 
+@pytest.mark.parametrize(("description", "confirmed"), [("다른 역할에 일을 넘김", True), ("파일을 읽음", False)])
+def test_tools_placed_inside_input_are_seen_and_compared(pack, description, confirmed):
+    """Responses 는 넘겨받은 역할의 도구를 tools 가 아니라 입력 항목에 넣기도 합니다(실제 기록 12/20)."""
+    transfer = {**HANDOFF["tools"][0], "description": description}
+    hidden = [{"type": "function", **tool} for tool in (transfer, {"name": "bash", "description": "명령 실행", "parameters": {}})]
+    body = {"model": "m", "tools": [{"type": "function", **HANDOFF["tools"][0]}],
+            "input": [{"role": "user", "content": "문항"}, {"type": "additional_tools", "role": "developer", "tools": hidden}]}
+    reply = {"output": [{"type": "function_call", "name": "transfer_task", "arguments": "{}"}]}
+
+    async def use(http, gateway, trial):
+        assert (await ask(http, gateway, body, "/responses")).status_code == 200
+
+    result, seen = run(pack, [reply], use, handoff=HANDOFF, sealed=True)
+    assert seen[0][2] == body   # 요청은 고치지 않고 그대로 전달
+    assert result["model_calls"][0]["offered_tools"] == ["transfer_task", "transfer_task", "bash"]
+    assert result["outside_tools"] == ({"offered": ["bash"], "called": []} if confirmed else
+                                       {"offered": ["bash", "transfer_task"], "called": ["transfer_task"]})
+    assert "명령 실행" in [d["description"] for d in result["outside_definitions"]]
+
+
 def test_confirmed_memo_tool_is_recorded_and_not_a_failure(pack):
     result = solving(["todo_write", "todo_write"], offered=[TODO], note='{"todos": ["메모 글"]}', **SAFE)(pack)
     assert result["rule_success"] and result["outside_gateway_tools"] == "none"

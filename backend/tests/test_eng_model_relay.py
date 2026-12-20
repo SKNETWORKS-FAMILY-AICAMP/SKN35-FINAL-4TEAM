@@ -4,6 +4,8 @@ import asyncio
 import json
 import sys
 from decimal import Decimal
+from functools import partial
+from types import SimpleNamespace
 
 import httpx2
 import pytest
@@ -13,8 +15,10 @@ from starlette.routing import Route
 from test_eng_gateway import CODE, KEY, OLD_PACK, ReadOnlyPack, client, connect, plan
 
 from slotagent.common.llm import Price
-from slotagent.engine.eng_gateway import Gateway
-from slotagent.engine.eng_model_relay import ModelRelay
+from slotagent.engine import eng_agent_push as connect_push
+from slotagent.engine import eng_model_relay as relay_module
+from slotagent.engine.eng_gateway import Gateway, GatewayAttempt
+from slotagent.engine.eng_model_relay import ModelRelay, _definitions
 
 REAL_KEY = "real-upstream-key-123456"
 PRICE = Price(Decimal(1), Decimal(10))
@@ -379,3 +383,145 @@ def test_agent_env_maps_connection_values_to_the_names_an_agent_expects(pack):
     assert asyncio.run(case(ModelRelay("http://upstream/v1", REAL_KEY, "m")))["cli_diagnostics"]["exit_code"] == 0
     with pytest.raises(ValueError, match="중계"):
         asyncio.run(case(None))
+
+
+CALLER = """
+import json, os, sys, urllib.error, urllib.request
+assert not {"KEY_ONE", "KEY_TWO"} & set(os.environ)
+for model in sys.argv[1:]:
+    req = urllib.request.Request(os.environ["SLOTAGENT_MODEL_URL"] + "/chat/completions", data=json.dumps(
+        {"model": model, "messages": []}).encode(), headers={"Authorization": "Bearer " + os.environ["SLOTAGENT_MODEL_KEY"]})
+    try:
+        urllib.request.urlopen(req, timeout=5).read()
+    except urllib.error.HTTPError:
+        sys.exit(4)
+"""
+
+
+@pytest.fixture
+def cli(monkeypatch, tmp_path):
+    """로컬 명령을 실제 자식 프로세스로 돌림. 업체만 가짜."""
+    seen, out = [], tmp_path / "out.jsonl"
+
+    async def upstream(request):
+        seen.append((request.url.hostname, request.headers["authorization"], (await request.json())["model"]))
+        return JSONResponse(chat("답", usage=(1000, 1000)))
+
+    app = Starlette(routes=[Route("/v1/{path:path}", upstream, methods=["POST"])])
+    monkeypatch.setattr(connect, "ModelRelay", partial(ModelRelay, transport=httpx2.ASGITransport(app=app)))
+    monkeypatch.setenv("KEY_ONE", "first-key")
+    monkeypatch.setenv("KEY_TWO", "second-key")
+
+    def go(*extra, models=("m",), more=({"name": "n", "upstream": "http://two/v1", "key_env": "KEY_TWO", "price_krw_per_1k": [2, 20]},)):
+        (tmp_path / "more.json").write_text(json.dumps(more), encoding="utf-8")
+        connect.main(["--local-dev", "--candidate", "c", "--task", CODE, "--pack-version", OLD_PACK.name, "--out", str(out),
+                      "--model-upstream", "http://one/v1", "--model", "m", "--model-key-env", "KEY_ONE", "--price-krw-per-1k", "1", "10",
+                      "--more-models", str(tmp_path / "more.json"), *extra, "--", sys.executable, "-c", CALLER, *models])
+        return json.loads(out.read_text(encoding="utf-8").splitlines()[-1]), seen
+
+    return go
+
+
+def test_local_command_relays_several_models(cli):
+    row, seen = cli(models=("m", "n"))
+    assert seen == [("one", "Bearer first-key", "m"), ("two", "Bearer second-key", "n")]
+    assert (row["usage"]["model_calls"], row["cost_krw"], row["max_steps"]) == (2, 33.0, None)
+    assert "first-key" not in json.dumps(row) and "second-key" not in json.dumps(row)
+    row, seen = cli(models=("m", "other"))   # 적지 않은 모델은 업체에 안 감
+    assert len(seen) == 3 and row["model_rejections"] == ["model_not_allowed"]
+
+
+def test_local_command_step_limit(cli, capsys):
+    row, seen = cli("--max-steps", "3", models=("m", "n", "m", "n"))
+    assert len(seen) == 3 and row["termination_reason"] == "agent_max_steps" and row["max_steps"] == 3
+    with pytest.raises(SystemExit):   # 한도가 다른 시행을 한 파일에 섞지 않음
+        cli()
+    assert "--max-steps" in capsys.readouterr().err and len(seen) == 3
+
+
+@pytest.mark.parametrize(("more", "message"), [
+    ([{"name": "m", "upstream": "http://two/v1", "key_env": "KEY_TWO"}], "겹칩니다"),
+    ([{"name": "n", "upstream": "http://two/v1", "key_env": "NO_SUCH_KEY"}], "NO_SUCH_KEY"),
+    ([{"name": "n", "upstream": "http://two/v1", "api_key": "x"}], "key_env"),
+    ({"name": "n"}, "key_env"),
+    ([{"name": ["n"], "upstream": "http://two/v1", "key_env": "KEY_TWO"}], "글자여야"),
+    ([{"name": "n", "upstream": "two/v1", "key_env": "KEY_TWO"}], "n 의 업체 주소"),
+    ([{"name": "n", "upstream": "https://", "key_env": "KEY_TWO"}], "n 의 업체 주소"),
+    *(([{"name": "n", "upstream": "http://two/v1", "key_env": "KEY_TWO", "price_krw_per_1k": bad}], "n 의 가격")
+      for bad in ([1], [1, 2, 3], [], "12", {"1": 0, "2": 0}, [1, -1], [1, "NaN"], ["가", 1], [1, True], 0))])
+def test_local_command_refuses_bad_model_lists(cli, capsys, more, message):
+    with pytest.raises(SystemExit):
+        cli(more=more)
+    assert message in capsys.readouterr().err
+
+
+def test_gemini_snake_case_tools_are_recorded():
+    tools = [{"function_declarations": [{"name": "read", "description": "조회", "parameters_json_schema": {"type": "object"}}]}]
+    assert _definitions(tools) == [{"name": "read", "description": "조회", "parameters": {"type": "object"}}]
+
+
+def test_provider_echo_of_any_real_key_is_not_stored(pack):
+    """업체 글에 실제 키가 섞여 와도, 다른 모델의 키여도 기록에 안 남음."""
+    async def use(http, gateway, trial):
+        await ask(http, gateway)
+        await ask(http, gateway)
+
+    other = "second-upstream-key"
+    result, _ = run(pack, [chat(f"{REAL_KEY} {other}"), JSONResponse({"error": other}, 400)], use,
+                    more={"n": relay_module.Route("http://two/v1", other)})
+    assert other not in json.dumps(result) and result["model_calls"][0]["text"] == "[REDACTED] [REDACTED]"
+
+
+READ, WRITE = "list_issues", "submit_answer"
+
+
+@pytest.mark.parametrize(("asked", "arrived", "before_model", "before_tool"), [
+    ([["transfer_task", READ]], [], 3, 2),                 # 먼저 적힌 밖 도구가 한 단계를 씀
+    ([[READ, "transfer_task"]], [], 3, 1),                 # 먼저 적힌 조회가 엔진처럼 남은 단계를 받음
+    ([["transfer_task"], [READ, "transfer_task"]], [], 5, 3),
+    ([["get_issue", READ]], [], 3, 1),                     # 동시에 부른 우리 도구는 온 것만 셈
+    ([["transfer_task"]], [READ, READ], 4, 4),             # 밖 도구 1 + 모델이 안 부른 조회 2 (Codex 12/20)
+    ([["transfer_task", "todo_write"]], [], 3, 3),         # 관문에 온 조회도 밖 도구가 쓴 단계를 봄
+    ([[f"ops_{READ}"]], [READ], 2, 2),                     # 같은 호출은 한 번만 (앞말이 붙어도)
+    ([[READ, READ]], [READ], 3, 2),                        # 하나는 아직 오는 중
+    ([["no_such"]], ["no_such"], 2, 2),                    # 없는 이름도 관문에 왔으면 한 번만
+    ([[READ], [WRITE]], [READ, WRITE], 4, 4),              # 잘못 낸 제출은 엔진처럼 한 단계
+])
+def test_steps_are_counted_once_per_call(pack, asked, arrived, before_model, before_tool):
+    trial = GatewayAttempt(pack, KEY, 10)
+    trial.allowed = {name: {"access": "read"} for name in (READ, "get_issue")}
+    trial.model_calls = [{"tool_calls": [{"name": n} for n in names]} for names in asked]
+    trial.tool_calls.update(arrived)
+
+    def steps(**how):
+        counts = range(1, 10)
+        return next(n - 1 for n in counts if not setattr(trial, "max_steps", n) and not trial.out_of_steps(**how))
+
+    assert (steps(), steps(arriving=READ)) == (before_model, before_tool)
+
+
+def test_short_or_nested_keys_do_not_damage_the_record(pack):
+    async def use(http, gateway, trial):
+        await ask(http, gateway)
+
+    result, _ = run(pack, [chat(f"trace {REAL_KEY}-longer")], use, more={
+        "n": relay_module.Route("http://two/v1", "a"), "o": relay_module.Route("http://two/v1", REAL_KEY + "-longer")})
+    assert result["trace"]["schema_version"] == 1 and result["model_calls"][0]["text"] == "trace [REDACTED]"
+
+
+def test_provider_outage_is_not_blamed_on_the_step_limit():
+    call = {"call": 1, "status": 200}
+    trial = SimpleNamespace(answer=None, env_failure=None, rejected_calls=[], model_rejections=["agent_max_steps"], model_calls=[call])
+    assert connect_push.end_reason(trial, "agent_nonzero_exit") == "agent_max_steps"
+    for status, reason in ((500, "env_llm_api_5xx"), (429, "llm_api_429")):
+        trial.model_calls = [call, {"call": 2, "status": status}]
+        assert connect_push.end_reason(trial, "agent_nonzero_exit") == reason
+        # 다른 역할의 장애와 겹쳤지만 성공한 호출이 있으면 단계 한도 (Codex 12/20)
+        trial.model_calls = [{"call": 1, "status": status}, {"call": 2, "status": 200, "overlaps": [1]}]
+        assert connect_push.end_reason(trial, "agent_nonzero_exit") == "agent_max_steps"
+        trial.model_rejections = []   # 한도에 안 걸렸으면 전과 같음
+        assert connect_push.end_reason(trial, "agent_nonzero_exit") == reason
+        trial.model_rejections = ["agent_max_steps"]
+    assert connect_push.end_reason(trial, "timeout_wall_clock") == "timeout_wall_clock"
+    trial.answer = "{}"
+    assert connect_push.end_reason(trial, "agent_nonzero_exit") is None

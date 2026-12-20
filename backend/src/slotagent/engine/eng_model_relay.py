@@ -49,9 +49,10 @@ def _request(body: dict) -> dict:
     rest = [i for i in items if i not in system]
     last = max((n for n, i in enumerate(rest) if isinstance(i, dict)
                 and (i.get("role") in {"assistant", "model"} or i.get("type") in {"function_call", "reasoning"})), default=-1)
+    shown = _shown(body)
     return {"instructions": _clip([body.get("instructions") or body.get("system") or body.get("systemInstruction"), *(i.get("content") for i in system)]),
-            "new_input": _clip(rest[last + 1:]), "offered_tools": [d["name"] for d in _definitions(body.get("tools"))],
-            "offered_hashes": [definition_hash(d) for d in _definitions(body.get("tools"))]}
+            "new_input": _clip(rest[last + 1:]), "offered_tools": [d["name"] for d in shown],
+            "offered_hashes": [definition_hash(d) for d in shown]}
 
 
 def _max_output(body: dict) -> int | None:
@@ -65,9 +66,20 @@ def _definitions(tools) -> list[dict]:
     """모델에 보인 도구의 이름·설명·인자. 업체마다 다른 칸 이름만 맞추고 내용은 그대로 둡니다."""
     return [{"name": item.get("name") or item.get("type") or "?",   # 업체 내장 도구는 이름 없이 종류만 옴
              "description": item.get("description") or "",
-             "parameters": next((item[k] for k in ("parameters", "input_schema", "parametersJsonSchema", "format") if item.get(k)), {})}
+             "parameters": next((item[k] for k in ("parameters", "input_schema", "parametersJsonSchema", "parameters_json_schema", "format") if item.get(k)), {})}
             for tool in (tools if isinstance(tools, list) else [])
-            for item in tool.get("functionDeclarations") or [tool.get("function") or tool]]
+            for item in tool.get("functionDeclarations") or tool.get("function_declarations") or [tool.get("function") or tool]]
+
+
+def _tool_items(body: dict) -> list[dict]:
+    """도구 목록을 담을 수 있는 입력 항목. Responses 는 넘겨받은 역할의 도구를 tools 대신 여기에 넣기도 합니다."""
+    return [item for key in ("messages", "input", "contents") if isinstance(body.get(key), list)
+            for item in body[key] if isinstance(item, dict)]
+
+
+def _shown(body: dict) -> list[dict]:
+    """이 요청에서 모델에 보인 도구 전부. 거절 검사(_provider_tool)와 같은 자리를 봅니다."""
+    return [*_definitions(body.get("tools")), *(d for item in _tool_items(body) for d in _shown(item))]
 
 
 def definition_hash(tool: dict) -> str:
@@ -90,9 +102,7 @@ def _provider_tool(body: dict) -> bool:
                 return True
         elif not _LOCAL_TOOL.fullmatch(str(tool.get("type") or ("function" if "name" in tool or "function" in tool else ""))):
             return True
-    # Responses 는 입력 항목 안에도 도구 목록을 담을 수 있음
-    return any(isinstance(item, dict) and _provider_tool(item)
-               for key in ("messages", "input", "contents") if isinstance(body.get(key), list) for item in body[key])
+    return any(_provider_tool(item) for item in _tool_items(body))
 
 
 def _unique_keys(pairs: list) -> dict:
@@ -266,7 +276,7 @@ class ModelRelay:
                   **({"role": role} if role else {}), **_request(body),
                   "request_bytes": len(raw), "max_output": _max_output(body)}
         trial.model_calls.append(record)
-        trial.definitions |= {definition_hash(d): d for d in _definitions(body.get("tools"))}
+        trial.definitions |= {definition_hash(d): d for d in _shown(body)}
         begun, chunks, streamed, finished, sent = time.monotonic(), [], False, False, False
         try:
             async with asyncio.timeout(trial.remaining_sec()), httpx2.AsyncClient(
@@ -318,10 +328,10 @@ class ModelRelay:
 def requested_submission(calls: list[dict]) -> str | None:
     """모델이 마지막으로 부르려던 제출 도구의 인자. 클라이언트가 붙이는 서버 이름 앞말은 허용합니다."""
     return next((c["arguments"] for call in reversed(calls) for c in reversed(call.get("tool_calls", []))
-                 if _same_tool(c["name"], SUBMIT)), None)
+                 if same_tool(c["name"], SUBMIT)), None)
 
 
-def _same_tool(seen: str, ours: str) -> bool:
+def same_tool(seen: str, ours: str) -> bool:
     return seen == ours or seen.endswith(("_" + ours, "." + ours))
 
 
@@ -330,6 +340,6 @@ def outside_tools(calls: list[dict], ours, confirmed=()) -> dict:
 
     confirmed: 사람이 확인한 넘기기·메모 도구. 이름이 정확히 같을 때만 뺍니다(② 12/19)."""
     def outside(names):
-        return sorted({name for name in names if name not in confirmed and not any(_same_tool(name, own) for own in ours)})
+        return sorted({name for name in names if name not in confirmed and not any(same_tool(name, own) for own in ours)})
     return {"offered": outside(n for c in calls for n in c["offered_tools"]),
             "called": outside(t["name"] for c in calls for t in c.get("tool_calls", []))}

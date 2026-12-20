@@ -14,7 +14,8 @@
   upstream  모델 업체 주소. 없으면 업체마다 정한 주소. 해시에는 안 들어감. 업체가 여럿이면 {"openai": "https://...", ...}
   등록할 setup_hash 보기: python -m slotagent.engine.eng_external agents.json
 
-모델은 여러 개여도 됩니다. 역할 구조(순차·분배·동시 실행·토론)는 묻지 않고, 호출 한도는 모든 역할이 같이 씁니다.
+모델은 여러 개여도 됩니다. 역할 구조(순차·분배·동시 실행·토론)는 묻지 않고, 단계 한도(max_steps = 모델 호출 + 도구 호출, 우리 엔진과
+같음)는 모든 역할이 같이 씁니다.
 
 shortcut: strict_tools 는 꺼짐(실험마다 값 하나로 둘 자리가 계약에 없음). 자리가 정해지면 받음.
 """
@@ -40,7 +41,7 @@ from slotagent.common.hashing import canonical_hash
 from slotagent.common.llm import DEEPSEEK_BASE_URL, GEMINI_BASE_URL, KEY_NAMES, Price
 from slotagent.engine import fixed_tools
 from slotagent.engine.eng_agent_container import AgentContainer, check_files, reserved_env
-from slotagent.engine.eng_agent_push import launch, local_gateway, push_args
+from slotagent.engine.eng_agent_push import end_reason, launch, local_gateway, push_args
 from slotagent.engine.eng_gateway import TrialKey
 from slotagent.engine.eng_image_check import check_image
 from slotagent.engine.eng_model_relay import ModelRelay, Route, outside_tools
@@ -204,24 +205,6 @@ def _llm_span(trial, call: dict, price: Price) -> dict:
                               **fields, attributes=attributes)
 
 
-def _reason(trial, launched: str | None) -> str | None:
-    """outcome_reason. 낸 답이 있으면 끝까지 푼 것입니다."""
-    if trial.answer is not None:
-        return None
-    if trial.env_failure or launched == "timeout_wall_clock":
-        return trial.env_failure or launched
-    if "max_model_calls" in trial.model_rejections:
-        return "agent_max_steps"
-    # 여러 역할이 동시에 부르면 마지막에 시작한 호출만 봐서는 업체 오류를 놓치므로, 그 호출과 겹친 호출까지 봅니다.
-    last = trial.model_calls[-1] if trial.model_calls else {}
-    ends = {c["status"] for c in trial.model_calls if c is last or c["call"] in last.get("overlaps", ())}
-    if 429 in ends:
-        return "llm_api_429"
-    if any(status is None or status >= 500 for status in ends):
-        return "env_llm_api_5xx"
-    return "agent_crash" if launched else None
-
-
 def run_external(snap: dict, row: dict, call_tool, setups: AgentSetups, prices: dict[str, Price], *,
                  cancelled, before_model_call, on_model_span, earlier: Decimal = Decimal(0)) -> tuple[dict, dict]:
     """(trace, sa_trials 에 더 적을 값). prices 는 {모델 이름: 가격}. 콜백은 모두 이 스레드에서 부르므로 워커의 DB 연결을 그대로 써도 됩니다."""
@@ -246,7 +229,7 @@ def run_external(snap: dict, row: dict, call_tool, setups: AgentSetups, prices: 
     async def solve():
         first = routes[models[0]["name"]]
         relay = ModelRelay(first.base_url, first.api_key, models[0]["name"], price=first.price, more=routes,
-                           max_calls=snap["runtime"]["max_steps"])   # 우리 엔진의 단계 한도와 같게
+                           max_calls=snap["runtime"]["max_steps"])
         async with local_gateway(_TrialPack(snap, row, call_tool), relay) as gateway:
             with AgentContainer(agent["image_digest"], urlsplit(gateway.url).port, files) as box:
                 if box.image_id != leak["image_id"]:
@@ -263,7 +246,8 @@ def run_external(snap: dict, row: dict, call_tool, setups: AgentSetups, prices: 
                         if "in_tokens" in span:
                             stopped_by(lambda: on_model_span(span))
 
-                    trial.before_model = lambda: "trial_stopped" if failure or stopped_by(
+                    trial.max_steps = snap["runtime"]["max_steps"]
+                    trial.before_model = lambda: "agent_max_steps" if trial.out_of_steps() else "trial_stopped" if failure or stopped_by(
                         lambda: before_model_call(earlier + _reserve(trial.model_calls, prices))) else None
                     trial.on_model = received
                     launched, diagnostics = await launch(
@@ -287,7 +271,7 @@ def run_external(snap: dict, row: dict, call_tool, setups: AgentSetups, prices: 
     memos = trial.memo_names(sealed=True, clean=leak["clean"])   # 격리와 중계는 check_runnable 이 이미 요구함
     outside = outside_tools(trial.model_calls, names, trial._handoff_names() | memos)["called"]
     # 우리 밖 도구를 쓴 풀이는 답이 맞아도 실패(② 12/18). first_fail_type 의 새 값은 ② 가 정하기 전이라 있는 종료 사유를 씀.
-    reason = "agent_invalid_tool_call" if outside else _reason(trial, launched)
+    reason = "agent_invalid_tool_call" if outside else end_reason(trial, launched)
     at = datetime.fromisoformat(trial.submission["accepted_at"]) if trial.submission else datetime.now().astimezone()
     trial.recorder.add("plan", "gateway", at, 0, attributes={
         **({"gateway.submission": "accepted"} if trial.answer is not None else {}),

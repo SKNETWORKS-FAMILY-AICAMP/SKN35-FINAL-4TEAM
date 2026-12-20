@@ -157,7 +157,8 @@ def test_parallel_roles_cannot_pass_the_shared_call_limit(multi):
     conn, state, play = multi
     limit = conn.execute("SELECT (config_snapshot->'runtime'->>'max_steps')::int FROM sa_experiment_candidates LIMIT 1").fetchone()[0]
     _, row, _ = play([["both", *[[["model", r, SOL]] for r in ("alpha", "beta") * limit]]])
-    assert len(state["seen"]) == limit and row[2] == "agent_max_steps"
+    # 모델 호출마다 넘기기 도구를 하나씩 부르므로 두 단계. 동시에 나간 호출 하나는 답이 오기 전이라 도구를 아직 못 셈
+    assert limit / 2 <= len(state["seen"]) <= limit / 2 + 1 and row[2] == "agent_max_steps"
 
 
 @structure
