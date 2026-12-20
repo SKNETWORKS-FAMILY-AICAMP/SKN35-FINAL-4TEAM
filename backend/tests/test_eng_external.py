@@ -21,7 +21,7 @@ from test_eng_worker import experiment as experiment
 
 from slotagent.common import contracts
 from slotagent.common.hashing import canonical_hash
-from slotagent.common.llm import FakeModel, Reply
+from slotagent.common.llm import FakeModel, Reply, ToolCall
 from slotagent.common.snapshot import SnapshotError, build_config_snapshot, merge_snapshot
 from slotagent.engine import eng_agent_push as push
 from slotagent.engine import eng_external as external
@@ -214,6 +214,37 @@ def test_confirmed_own_tools_pass_and_the_judge_never_sees_the_memo(experiment, 
         text = judge_messages(item, question, [])[1]["content"]
         assert "todo_write" not in text and "memo_calls" not in text, question
     assert [c["function"]["name"] for c in seen["spans"][0]["attributes"]["tool_calls"]] == ["list_issues", "transfer_task"]
+
+
+@with_memo
+def test_memo_usage_reaches_persisted_unified_report(experiment, outside):
+    from test_eng_completion import grading
+
+    from slotagent.reports import build, pdf
+    from slotagent.stats.analyze import analyze
+
+    conn, ids = experiment
+    model = FakeModel([
+        Reply(tool_calls=(ToolCall("read", LIST[0], json.dumps(LIST[1])),), in_tokens=100, out_tokens=10),
+        Reply(tool_calls=(ToolCall("submit", "submit_answer", json.dumps({"answer": ANSWER})),),
+              in_tokens=100, out_tokens=10),
+    ])
+    baseline = run_trial(conn, ids["trials"][0], deps=Dependencies(model, lambda *a: "[]"), stdio=Stdio())
+    assert baseline.outcome == "completed"
+    _, trial, trace, row = memo_trial(experiment, outside, "todo_write", "list_issues", "todo_write", "transfer_task")
+    assert row[:3] == ("finished", "completed", None)
+    assert trace["spans"][-1]["attributes"]["gateway.memo_calls"] == {"todo_write": 2}
+    gr = grading(conn, ids)
+    assert conn.execute("SELECT grade_status FROM sa_trial_grades WHERE grading_run_id=%s AND trial_id=%s",
+                        (gr, trial)).fetchone() == ("graded",)
+    analysis_id = analyze(conn, gr)
+    content = build(conn, analysis_id, "unified")
+    assert "B · 메모 도구 사용 2회 (채점 완료 시행 기록 기준)" in content["premises"]
+    assert not any(line.startswith("A · 메모 도구 사용") for line in content["premises"])
+    report_id, saved_content = conn.execute("SELECT report_id, content FROM sa_reports WHERE analysis_id=%s AND kind='unified'",
+                                            (analysis_id,)).fetchone()
+    assert saved_content == content
+    assert pdf.render_report_pdf({"report_id": report_id, "experiment_id": ids["experiment"], "content": content}).startswith(b"%PDF-")
 
 
 @with_memo

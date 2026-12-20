@@ -257,6 +257,17 @@ def test_candidate_registration_persists_confirmation_in_db(db):
             user if label != "D" else None,
         )
 
+    # Invalid configurations must not reach INSERT or abort the database transaction.
+    for component, caller, code in [
+        ({**CLI, "memo_tools": MEMO}, None, "invalid_spec"),
+        ({**CLI, "handoff_tools": [{**HANDOFF[0], "name": "todo_write"}], "memo_tools": MEMO}, user, "invalid_spec"),
+        ({**ENGINE, "agent_version_id": 2**63 - 1}, user, "not_found"),
+    ]:
+        with pytest.raises(checks.CheckError) as exc:
+            register_candidate(conn, slot, {"label": "E", "name": "invalid", "component_spec": component}, user_id=caller)
+        assert exc.value.code == code
+    assert conn.execute("SELECT count(*) FROM sa_candidates WHERE slot_id=%s", (slot,)).fetchone() == (3,)
+
 
 LEDGER = """INSERT INTO sa_cost_ledger(source,ref_id,attempt,span_seq,model,in_tokens,out_tokens,cost_krw)
             VALUES (%s,900001,%s,%s,%s,%s,%s,12) RETURNING cost_ledger_id"""
