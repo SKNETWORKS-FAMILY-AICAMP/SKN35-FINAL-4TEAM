@@ -1,10 +1,12 @@
 """① 외부 평가 push와 공통 채점 투영. 가짜 모델·로컬 HTTP·동결 dev 자료만 사용."""
 
 import asyncio
+import gc
 import importlib
 import json
 import os
 import sys
+import warnings
 from contextlib import asynccontextmanager
 
 import httpx2
@@ -269,6 +271,19 @@ assert not send("tools/call", {"name":"submit_answer","arguments":{"answer":{}}}
         assert argv[1] == prompt and stdin is None
 
     asyncio.run(case())
+
+
+@pytest.mark.parametrize("cancelled", [None, lambda: False])
+def test_no_time_left_before_waiting_leaves_no_unused_coroutine(cancelled):
+    async def case():
+        with pytest.raises(TimeoutError):
+            await asyncio.wait_for(push._until_done(None, None, cancelled), timeout=0)
+
+    with warnings.catch_warnings(record=True) as seen:
+        warnings.simplefilter("always")
+        asyncio.run(case())
+        gc.collect()
+    assert not [w for w in seen if "never awaited" in str(w.message)]
 
 
 def test_push_passes_only_needed_host_environment(pack, monkeypatch):

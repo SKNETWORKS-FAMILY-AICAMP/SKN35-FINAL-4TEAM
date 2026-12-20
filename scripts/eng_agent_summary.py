@@ -103,6 +103,11 @@ def excluded(row: dict, checks: list[dict]) -> str | None:
     return None if leak["clean"] is True else "이미지에 팩 흔적이 있거나 다 못 봄"
 
 
+def _cut_short(row: dict, rejected: list[dict]) -> bool:
+    """단계 한도로 도구 호출이 거절된 뒤에도 답을 낸 시행. 우리 엔진이라면 그 호출을 실행했을 수 있습니다(설계 문서 12/20 제한)."""
+    return row["run_outcome"] == "completed" and any(c["reason"] == "agent_max_steps" for c in rejected)
+
+
 def _one(rows: list[dict], name: str, value) -> object:
     found = {value(row) for row in rows}
     if len(found) != 1:
@@ -147,6 +152,7 @@ def summarize(rows: list[dict], checks: list[dict] = (), judged: list[dict] | No
             "overturned": f"{r['task_code']}#{r['rep']}" if first in (PASS, JUDGE) and final == FAIL else None,
             "models": [c["model"] for c in r.get("model_calls", []) if c.get("model")],
             "memo_calls": r.get("memo_tools", {}).get("calls", 0), "refused_model_calls": len(r.get("model_rejections", [])),
+            "cut_short": _cut_short(r, r.get("rejected_calls", [])),
             "cost_krw": r["cost_krw"], "seconds": r["elapsed_sec"]})
     return _compare(premise, trials)
 
@@ -171,6 +177,7 @@ def _compare(premise: dict, trials: list[dict]) -> dict:
             "models": sorted({m for t in mine for m in t["models"]}),
             "memo_calls": sum(t["memo_calls"] for t in used),
             "refused_model_calls": sum(t["refused_model_calls"] for t in used),
+            "cut_short": dict(Counter(t["outcome"] for t in used if t["cut_short"])),
             # 하나라도 모르면 평균을 내지 않음(모르는 비용을 0 으로 보이지 않게)
             "cost_krw_mean": sum(costs) / len(costs) if costs and None not in costs else None,
             "seconds_median": median(s) if (s := [t["seconds"] for t in used if t["seconds"] is not None]) else None}
@@ -273,6 +280,7 @@ def summarize_experiment(conn, experiment_id: int, grading_run_id: int | None = 
         "fail_reason": "out_of_scope" if r["out_of_scope"] else r["outcome_reason"] or r["first_fail_type"] or r["run_outcome"],
         "models": r["models"] or [], "memo_calls": sum(((r["gateway"] or {}).get("gateway.memo_calls") or {}).values()),
         "refused_model_calls": len((r["gateway"] or {}).get("gateway.model_rejections") or []),
+        "cut_short": _cut_short(r, (r["gateway"] or {}).get("gateway.rejected_calls") or []),
         "cost_krw": r["cost_krw"], "seconds": r["wall_sec"]} for r in rows]
     rules_first = tuple(map(int, runs["grader_version"].split("."))) >= RULES_FIRST_GRADER
     return _compare({"experiment_id": experiment_id, **runs, "judged": True, "rules_first": rules_first}, trials)
@@ -330,6 +338,9 @@ def render(result: dict) -> str:
             lines.append(f"- {name} 메모 도구 사용 {g['memo_calls']}회(확인한 도구라 실패로 세지 않음)")
         if g["refused_model_calls"]:
             lines.append(f"- {name} 중계가 거절한 모델 호출 {g['refused_model_calls']}건. 실패가 우리 제한 때문인지 기록을 확인하세요.")
+        if g["cut_short"]:
+            lines.append(f"- {name} 단계 한도로 도구 호출이 거절된 뒤 답을 낸 시행 {sum(g['cut_short'].values())}건"
+                         f"(결과: {counted(g['cut_short'])}). 거절된 호출이 채점을 바꿨을 수 있으니 기록을 확인하세요.")
     for p in result["pairs"]:
         lines.append(f"- {p['a']} 와 {p['b']}, 같은 문항·반복 {p['common']}건: 둘 다 통과 {p['both_pass']}, {p['a']} 만 {p['only_a']}, "
                      f"{p['b']} 만 {p['only_b']}, 둘 다 실패 {p['both_fail']}, 미정 {p['undecided']}"

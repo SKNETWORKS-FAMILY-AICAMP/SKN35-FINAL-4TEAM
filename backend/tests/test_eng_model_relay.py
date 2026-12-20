@@ -446,7 +446,7 @@ def test_local_command_step_limit(cli, capsys):
     ({"name": "n"}, "key_env"),
     ([{"name": ["n"], "upstream": "http://two/v1", "key_env": "KEY_TWO"}], "글자여야"),
     ([{"name": "n", "upstream": "two/v1", "key_env": "KEY_TWO"}], "n 의 업체 주소"),
-    ([{"name": "n", "upstream": "https://", "key_env": "KEY_TWO"}], "n 의 업체 주소"),
+    *(([{"name": "n", "upstream": bad, "key_env": "KEY_TWO"}], "n 의 업체 주소") for bad in ("https://", "http://two:x/v1", "http://two:99999/v1")),
     *(([{"name": "n", "upstream": "http://two/v1", "key_env": "KEY_TWO", "price_krw_per_1k": bad}], "n 의 가격")
       for bad in ([1], [1, 2, 3], [], "12", {"1": 0, "2": 0}, [1, -1], [1, "NaN"], ["가", 1], [1, True], 0))])
 def test_local_command_refuses_bad_model_lists(cli, capsys, more, message):
@@ -458,6 +458,25 @@ def test_local_command_refuses_bad_model_lists(cli, capsys, more, message):
 def test_gemini_snake_case_tools_are_recorded():
     tools = [{"function_declarations": [{"name": "read", "description": "조회", "parameters_json_schema": {"type": "object"}}]}]
     assert _definitions(tools) == [{"name": "read", "description": "조회", "parameters": {"type": "object"}}]
+
+
+def test_full_budget_stops_the_gateway_call_before_it_runs(pack):
+    """모델 2 + 밖 도구 2 로 한도 4 를 채운 뒤 온 조회는 실행하지 않음. 첫 응답의 같은 이름 조회는 보내지 않은 상태 (Codex 3차)."""
+    name, args = plan(CODE)["calls"][0]
+    replies = [chat(calls=[(name, "{}"), ("transfer_task", "{}")]), chat(calls=[("todo_write", "{}"), (name, "{}")])]
+
+    def case(limit):
+        async def use(http, gateway, trial):
+            trial.max_steps = limit
+            for _ in replies:
+                assert (await ask(http, gateway)).status_code == 200
+            async with client(gateway, trial, httpx2.ASGITransport(app=gateway)) as mcp:
+                await mcp.call_tool(name, args)
+        result, _ = run(pack, replies, use)
+        return len([s for s in result["trace"]["spans"] if s["kind"] == "tool"]), result["rejected_calls"]
+
+    assert case(4) == (0, [{"name": name, "reason": "agent_max_steps"}])
+    assert case(5) == (1, [])
 
 
 def test_provider_echo_of_any_real_key_is_not_stored(pack):
@@ -477,8 +496,8 @@ READ, WRITE = "list_issues", "submit_answer"
 
 @pytest.mark.parametrize(("asked", "arrived", "before_model", "before_tool"), [
     ([["transfer_task", READ]], [], 3, 2),                 # 먼저 적힌 밖 도구가 한 단계를 씀
-    ([[READ, "transfer_task"]], [], 3, 1),                 # 먼저 적힌 조회가 엔진처럼 남은 단계를 받음
-    ([["transfer_task"], [READ, "transfer_task"]], [], 5, 3),
+    ([[READ, "transfer_task"]], [], 3, 2),                 # 순서와 상관없이 밖 도구는 쓴 것으로 봄
+    ([[READ, "transfer_task"], ["todo_write", READ]], [], 6, 4),   # 안 보낸 옛 조회가 있어도 밖 도구 둘을 셈 (Codex 3차)
     ([["get_issue", READ]], [], 3, 1),                     # 동시에 부른 우리 도구는 온 것만 셈
     ([["transfer_task"]], [READ, READ], 4, 4),             # 밖 도구 1 + 모델이 안 부른 조회 2 (Codex 12/20)
     ([["transfer_task", "todo_write"]], [], 3, 3),         # 관문에 온 조회도 밖 도구가 쓴 단계를 봄
@@ -497,7 +516,7 @@ def test_steps_are_counted_once_per_call(pack, asked, arrived, before_model, bef
         counts = range(1, 10)
         return next(n - 1 for n in counts if not setattr(trial, "max_steps", n) and not trial.out_of_steps(**how))
 
-    assert (steps(), steps(arriving=READ)) == (before_model, before_tool)
+    assert (steps(), steps(pending=False)) == (before_model, before_tool)
 
 
 def test_short_or_nested_keys_do_not_damage_the_record(pack):

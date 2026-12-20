@@ -144,3 +144,13 @@ def test_partial_stale_or_mixed_verdicts_are_refused():
 def test_confirmed_memo_calls_are_shown():
     text = summary.render(summary.summarize([row("1", memo_tools={"calls": 2}), row("2")]))
     assert "메모 도구 사용 2회" in text and "메모 도구" not in summary.render(summary.summarize([row("1")]))
+
+
+def test_trials_that_answered_after_a_step_limit_refusal_are_shown():
+    cut = {"rejected_calls": [{"name": "t", "reason": "agent_max_steps"}]}
+    rows = [row("1", "rule_failed", **cut), row("2", **cut), row("3", "submission_missing", run_outcome="agent_error", **cut),
+            row("4", rejected_calls=[{"name": "t", "reason": "tool_not_allowed"}])]
+    result = summary.summarize(rows)
+    assert result["candidates"]["a"]["cut_short"] == {"실패": 1, "통과": 1}   # 답을 못 낸 시행은 이미 한도 실패로 보임
+    assert "거절된 뒤 답을 낸 시행 2건" in summary.render(result)
+    assert "거절된 뒤" not in summary.render(summary.summarize([rows[3]]))

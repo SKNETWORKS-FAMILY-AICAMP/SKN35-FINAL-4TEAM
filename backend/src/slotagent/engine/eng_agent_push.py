@@ -112,8 +112,9 @@ async def _wait_cli(process, stdin: bytes | None):
     await process.wait()
 
 
-async def _until_done(work, cancelled):
-    """work 가 끝날 때까지 기다리며 취소를 봅니다."""
+async def _until_done(process, stdin, cancelled):
+    """CLI 가 끝날 때까지 기다리며 취소를 봅니다."""
+    work = _wait_cli(process, stdin)   # 여기서 만들어야 시작 전에 시간이 다 돼도 안 쓴 코루틴이 안 남음
     if cancelled is None:
         return await work
     task = asyncio.ensure_future(work)
@@ -181,7 +182,7 @@ async def _push(trial, command, stdin, url, *, capture_cli_output: bool, model_u
         if capture_cli_output:
             readers = [asyncio.create_task(_read_tail(stream, tail, tail_limit))
                        for stream, tail in zip((process.stdout, process.stderr), tails.values(), strict=True)]
-        await asyncio.wait_for(_until_done(_wait_cli(process, stdin), cancelled), timeout=trial.remaining_sec())
+        await asyncio.wait_for(_until_done(process, stdin, cancelled), timeout=trial.remaining_sec())
         reason = None if process.returncode == 0 else "agent_nonzero_exit"
         if container is not None and process.returncode in (125, 126, 127):   # docker 가 실행 파일을 못 띄움
             reason = "agent_launch_failed"
