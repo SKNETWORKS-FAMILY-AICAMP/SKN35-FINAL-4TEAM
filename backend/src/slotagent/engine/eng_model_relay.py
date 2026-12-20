@@ -1,6 +1,7 @@
 """① 외부 에이전트와 모델 사이의 로컬 중계. 에이전트를 고치지 않고 모델 호출·토큰·비용·역할 사이 입력을 기록합니다.
 
 에이전트는 모델 주소만 SLOTAGENT_MODEL_URL 로 바꾸고, 키 자리에는 시행 토큰을 씁니다. 실제 키는 이 중계만 압니다.
+한 시행에 모델이 여럿이면 요청에 적힌 모델 이름으로 업체 주소·키·가격을 고릅니다.
 요청·응답은 고치지 않고 그대로 전달합니다. 업체 쪽에서 실행되는 도구(웹 검색 등)와 주소로 붙인 자료는 컨테이너의 인터넷 차단을
 지나쳐 공개된 정답에 닿을 수 있어 거절합니다. OpenAI Chat Completions·Responses, Anthropic Messages, Gemini generateContent 모양을 받습니다.
 """
@@ -12,6 +13,7 @@ import hashlib
 import json
 import re
 import time
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from decimal import Decimal
 
@@ -197,16 +199,27 @@ def _response(data: dict) -> dict:
             "out_tokens": out}
 
 
+@dataclass(frozen=True)
+class Route:
+    """모델 하나의 업체 주소·실제 키·가격."""
+
+    base_url: str
+    api_key: str = field(repr=False)
+    price: Price | None = None
+
+
 class ModelRelay:
+    """more: 역할마다 모델이 다른 에이전트의 나머지 모델 {이름: Route}. 호출 한도는 모든 모델·역할이 같이 씁니다."""
+
     def __init__(self, base_url: str, api_key: str, model: str, *, price: Price | None = None,
-                 max_calls: int = 60, transport=None):
-        self.base_url, self._api_key, self.model = base_url.rstrip("/"), api_key, model
-        self.price, self.max_calls, self._transport = price, max_calls, transport
+                 max_calls: int = 60, transport=None, more: dict[str, Route] | None = None):
+        self.routes = {**(more or {}), model: Route(base_url, api_key, price)}
+        self.max_calls, self._transport = max_calls, transport
 
     def _refusal(self, trial, body, model) -> str | None:
         if trial.remaining_sec() <= 0:
             return "attempt_closed"
-        if not isinstance(body, dict) or model != self.model:
+        if not isinstance(body, dict) or not isinstance(model, str) or model not in self.routes:
             return "model_not_allowed"
         if _provider_tool(body) or any(body.get(field) for field in _STORED_FIELDS):
             return "provider_tool_not_allowed"
@@ -218,13 +231,14 @@ class ModelRelay:
         before = getattr(trial, "before_model", None)
         return before() if before is not None else None
 
-    def _headers(self, request) -> dict:
+    @staticmethod
+    def _headers(request, api_key: str) -> dict:
         headers = {"Content-Type": "application/json", "Accept-Encoding": "identity"}
         if _GEMINI.fullmatch(request.url.path):
-            return {**headers, "x-goog-api-key": self._api_key}
+            return {**headers, "x-goog-api-key": api_key}
         if not request.url.path.endswith("/messages"):
-            return {**headers, "Authorization": f"Bearer {self._api_key}"}
-        return {**headers, "x-api-key": self._api_key,
+            return {**headers, "Authorization": f"Bearer {api_key}"}
+        return {**headers, "x-api-key": api_key,
                 **{k: request.headers[k] for k in ("anthropic-version", "anthropic-beta") if k in request.headers}}
 
     async def __call__(self, request, send, trial, role: str | None = None):
@@ -235,15 +249,19 @@ class ModelRelay:
             body = json.loads(raw, object_pairs_hook=_unique_keys)
         except ValueError:
             body = None
-        refusal = "path_not_supported" if path is None or request.method != "POST" else self._refusal(
-            trial, body, gemini[2] if gemini else body.get("model") if isinstance(body, dict) else None)
+        model = gemini[2] if gemini else body.get("model") if isinstance(body, dict) else None
+        refusal = "path_not_supported" if path is None or request.method != "POST" else self._refusal(trial, body, model)
         if refusal:
             trial.model_rejections.append(refusal)
             # 429·5xx 는 에이전트가 다시 시도하므로 403 으로 끊습니다.
             await JSONResponse({"error": {"message": refusal, "type": "slotagent_relay"}}, 403)(
                 request.scope, request.receive, send)
             return
-        record = {"call": len(trial.model_calls) + 1, "started_at": datetime.now(UTC).isoformat(),
+        route = self.routes[model]
+        # 시작할 때 아직 안 끝난 호출. 시계 눈금(윈도우 약 16ms)보다 짧게 겹친 것도 알 수 있게 번호로 남깁니다.
+        overlaps = [c["call"] for c in trial.model_calls if "duration_sec" not in c]
+        record = {"call": len(trial.model_calls) + 1, "requested_model": model,
+                  **({"overlaps": overlaps} if overlaps else {}), "started_at": datetime.now(UTC).isoformat(),
                   "at_sec": trial.timeout_sec - trial.remaining_sec(), "status": None,
                   **({"role": role} if role else {}), **_request(body),
                   "request_bytes": len(raw), "max_output": _max_output(body)}
@@ -253,8 +271,8 @@ class ModelRelay:
         try:
             async with asyncio.timeout(trial.remaining_sec()), httpx2.AsyncClient(
                 transport=self._transport, timeout=None
-            ) as http, http.stream("POST", self.base_url + path, params=request.url.query, content=raw,
-                                 headers=self._headers(request)) as reply:
+            ) as http, http.stream("POST", route.base_url.rstrip("/") + path, params=request.url.query, content=raw,
+                                 headers=self._headers(request, route.api_key)) as reply:
                 record["status"] = reply.status_code
                 kind = reply.headers.get("content-type", "application/json")
                 streamed = kind.startswith("text/event-stream")
@@ -275,7 +293,7 @@ class ModelRelay:
         finally:
             record["duration_sec"], record["complete"] = time.monotonic() - begun, finished
             if (record["status"] or 0) >= 400:
-                record["error_body"] = _clip(b"".join(chunks).decode("utf-8", "replace").replace(self._api_key, "[REDACTED]"))
+                record["error_body"] = _clip(b"".join(chunks).decode("utf-8", "replace").replace(route.api_key, "[REDACTED]"))
             if record["status"] == 200:
                 try:
                     record.update(_response(_payload(b"".join(chunks), streamed)))
@@ -291,8 +309,9 @@ class ModelRelay:
         known = all(type(c.get(k)) is int for c in billed for k in ("in_tokens", "out_tokens"))
         total = {k: sum(c[k] for c in billed) if known else None for k in ("in_tokens", "out_tokens")}
         cost = None
-        if known and self.price is not None:
-            cost = float(sum((self.price.calculate(c["in_tokens"], c["out_tokens"]) for c in billed), Decimal(0)))
+        prices = [self.routes[c["requested_model"]].price for c in billed]
+        if known and None not in (prices or [r.price for r in self.routes.values()]):
+            cost = float(sum((p.calculate(c["in_tokens"], c["out_tokens"]) for p, c in zip(prices, billed, strict=True)), Decimal(0)))
         return {"model_calls": len(calls), **total}, cost
 
 

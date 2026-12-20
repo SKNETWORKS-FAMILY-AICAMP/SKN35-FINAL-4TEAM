@@ -120,20 +120,13 @@ def _start_trial(conn, trial_id, deps, job, source="platform"):
         if external:
             from slotagent.engine.eng_external import check_runnable
 
-            model_name = check_runnable(snap["whole_agent"])["name"]
+            found = {m["name"]: _price(conn, m["name"]) for m in check_runnable(snap["whole_agent"])}
+            price_id, price = ({name: pair[n] for name, pair in found.items()} for n in (0, 1))   # 모델마다 하나씩
+            missing = None in price_id.values()
         else:
-            model_name = snap["model"]["name"]
-        price_row = conn.execute(
-            """SELECT setting_id, value FROM sa_settings WHERE scope='global' AND scope_ref='' AND key=%s
-               AND valid_from<=now() ORDER BY valid_from DESC, setting_id DESC LIMIT 1""",
-            ("price." + model_name,),
-        ).fetchone()
-        price_id, price = None, Price()
-        if price_row:
-            price_id, value = price_row
-            contracts.validate("settings", value, part="price")
-            price = Price(Decimal(str(value["in_per_1k_krw"])), Decimal(str(value["out_per_1k_krw"])))
-        elif external or deps is None or not deps.model.is_fake:
+            price_id, price = _price(conn, snap["model"]["name"])
+            missing = price_id is None and (deps is None or not deps.model.is_fake)
+        if missing:
             raise ValueError("실제 모델 호출 전에 settings 가격표를 등록하세요.")
         if not advance.check_budget(conn, row["experiment_id"]):
             if job is not None:
@@ -145,6 +138,23 @@ def _start_trial(conn, trial_id, deps, job, source="platform"):
             (HARNESS_VERSION, trial_id),
         )
     return row, snap, price_id, price
+
+
+def _price(conn, model_name: str) -> tuple[int | None, Price]:
+    row = conn.execute(
+        """SELECT setting_id, value FROM sa_settings WHERE scope='global' AND scope_ref='' AND key=%s
+           AND valid_from<=now() ORDER BY valid_from DESC, setting_id DESC LIMIT 1""",
+        ("price." + model_name,),
+    ).fetchone()
+    if row is None:
+        return None, Price()
+    contracts.validate("settings", row[1], part="price")
+    return row[0], Price(Decimal(str(row[1]["in_per_1k_krw"])), Decimal(str(row[1]["out_per_1k_krw"])))
+
+
+def _price_id(price_id, span):
+    """span 을 만든 모델의 가격표 번호. 외부 에이전트는 모델이 여럿일 수 있어 {모델 이름: 번호} 입니다."""
+    return price_id[span["name"]] if isinstance(price_id, dict) else price_id
 
 
 def _is_external(snap) -> bool:
@@ -193,7 +203,7 @@ def _execute_trial(conn, row, snap, price_id, price, deps, job, stdio=None, canc
             attempt=row["attempt"],
             span=span,
             experiment_id=row["experiment_id"],
-            price_setting_id=price_id,
+            price_setting_id=_price_id(price_id, span),
         )
         deps.on_model_span(span)
 
@@ -322,7 +332,7 @@ def _save_result(conn, row, trace, outcome, price_id, job, extra=None):
                     attempt=row["attempt"],
                     span=span,
                     experiment_id=row["experiment_id"],
-                    price_setting_id=price_id,
+                    price_setting_id=_price_id(price_id, span),
                 )
         # DB 트리거가 running 상태와 현재 시도의 span인지 확인하므로 풀이 상태를 바꾸기 전에 넣습니다.
         for intent in trace["write_intents"]:

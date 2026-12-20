@@ -413,14 +413,15 @@ def test_setup_hash_follows_command_names_and_file_contents(tmp_path):
     with pytest.raises(ValueError, match="setup_hash"):
         setups.find(before)
     for bad in ({**SETUP, "env": {"MODE": "fast"}}, {**SETUP, "env": {"PATH": "{mcp_url}"}}, {**SETUP, "token": "x"},
-                {**SETUP, "upstream": "http://plain.example"}, {**SETUP, "command": ["sh", "-c", "x"]}, {"env": {}}):
+                {**SETUP, "upstream": "http://plain.example"}, {**SETUP, "upstream": {"openai": "http://plain.example"}},
+                {**SETUP, "upstream": {"unknown": "https://x.example"}}, {**SETUP, "command": ["sh", "-c", "x"]}, {"env": {}}):
         with pytest.raises(ValueError):
             AgentSetups([bad])
 
 
 @pytest.mark.parametrize("change", [{"model_access": "direct"}, {"image_digest": None, "network": "open"}, {"network": "open"},
-                                    {"models": []}, {"models": [*CLI["models"], {"provider": "openai", "name": "m2"}]}])
-def test_only_isolated_single_model_agents_run(change):
+                                    {"models": []}, {"models": [*CLI["models"], {**CLI["models"][0], "provider": "deepseek"}]}])
+def test_only_isolated_agents_with_distinct_models_run(change):
     with pytest.raises(ValueError):
         external.check_runnable({**CLI, **change})
 
