@@ -7,6 +7,7 @@ import json
 import os
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import httpx
 from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm
@@ -20,6 +21,30 @@ from slotagent.common.snapshot import HARNESS_VERSION
 
 class RunnerVersionMismatch(httpx.HTTPStatusError):
     """The platform rejected the Runner's harness version."""
+
+
+class RunnerServerURLPolicyError(ValueError):
+    """A fixed, safe-to-display server address validation error."""
+
+
+def validate_server_origin(base_url: str) -> httpx.URL:
+    message = "Runner server URL must be an HTTPS origin or http://127.0.0.1 (optional port; no path, credentials, query or fragment)"
+    try:
+        # Check the original spelling before HTTPX normalizes paths or escapes.
+        if any(char.isspace() or ord(char) < 32 or ord(char) == 127 for char in base_url):
+            raise RunnerServerURLPolicyError(message)
+        parts = urlsplit(base_url)
+        if (not parts.hostname or parts.path not in ("", "/") or "@" in parts.netloc
+                or parts.netloc.endswith(":") or parts.port == 0
+                or any(char in base_url for char in ("?", "#", "\\"))):
+            raise RunnerServerURLPolicyError(message)
+        url = httpx.URL(base_url)
+        if (not url.host or url.path != "/" or url.userinfo or url.query or url.fragment
+                or not (url.scheme == "https" or (url.scheme == "http" and url.host == "127.0.0.1"))):
+            raise RunnerServerURLPolicyError(message)
+    except (ValueError, httpx.InvalidURL):
+        raise RunnerServerURLPolicyError(message) from None
+    return url
 
 
 def key_id(public_key: Ed25519PublicKey) -> str:
@@ -97,14 +122,14 @@ def read_json(path: Path) -> dict:
 
 
 def request_local(base_url: str, route: str, body: dict | None = None) -> dict | None:
-    url = httpx.URL(base_url)
-    # The Runner CLI currently transports credentials over loopback HTTP.
-    if url.scheme != "http" or url.host != "127.0.0.1" or url.path != "/" or url.userinfo or url.query or url.fragment:
-        raise ValueError("Expected a local HTTP origin")
+    url = validate_server_origin(base_url)
     token = os.environ.get("SLOTAGENT_RUNNER_TOKEN", "")
     if not token or not token.isascii() or not all(33 <= ord(char) <= 126 for char in token):
         raise ValueError("Set SLOTAGENT_RUNNER_TOKEN to a valid bearer token")
-    with httpx.Client(timeout=5, trust_env=False, follow_redirects=False) as client:
+    # Preserve short lease/renew deadlines. Larger signed traces may need more
+    # time for upload and acknowledgement; still bound the connection timeout.
+    timeout = httpx.Timeout(30, connect=5, pool=5) if route == "/runner/v1/submit" else httpx.Timeout(5)
+    with httpx.Client(timeout=timeout, verify=True, trust_env=False, follow_redirects=False) as client:
         response = client.post(url.copy_with(path=route), headers={"Authorization": f"Bearer {token}"}, json=body)
     if response.status_code == 409:
         try:
@@ -149,6 +174,8 @@ def main() -> int:
     submit.add_argument("--submission", type=Path, required=True)
     args = parser.parse_args()
     try:
+        if args.command in {"lease", "submit"}:
+            validate_server_origin(args.base_url)
         if args.command == "verify":
             document = read_json(args.submission)
             public = Ed25519PublicKey.from_public_bytes(base64.b64decode(args.public_key_base64, validate=True))
@@ -181,6 +208,8 @@ def main() -> int:
             print(json.dumps(receipt, ensure_ascii=True))
     except RunnerVersionMismatch:
         parser.exit(1, "Runner request failed (HTTP 409): runner_version_mismatch\n")
+    except RunnerServerURLPolicyError as error:
+        parser.exit(1, f"{error}\n")
     except httpx.HTTPStatusError as error:
         status = error.response.status_code
         if status == 403:
@@ -194,7 +223,7 @@ def main() -> int:
     except httpx.TimeoutException:
         parser.exit(1, "Runner request timed out\n")
     except httpx.RequestError:
-        parser.exit(1, "Could not connect to the local runner server\n")
+        parser.exit(1, "Could not connect to the runner server\n")
     except InvalidSignature:
         parser.exit(1, "Signature verification failed\n")
     except (OSError, ValueError, KeyError, TypeError, OverflowError, UnsupportedAlgorithm, httpx.InvalidURL):
