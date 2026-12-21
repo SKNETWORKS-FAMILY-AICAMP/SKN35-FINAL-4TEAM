@@ -1,9 +1,9 @@
-"""[통계] 분석과 판정 (고정 표본, 최종 분석만. 순차 검정은 8주 범위 밖 — 기획서 5.6).
+"""anlayze이다 우리 플랫폼에서 가장 핵심 파일이지 
 
 build_pair_data → bootstrap_pair → decide → extra_needed 는 DB 를 모르는 계산 함수이고,
 analyze() 만 DB 를 읽고 씁니다. 예비 실험 집계(pilot_summary)도 같은 계산 함수를 씁니다.
 단위: 성공률 차이는 비율(0.077 = 7.7%p), 비용은 원, 시간은 초. 차이는 모두 후보 − 기준.
-numpy 는 함수 안에서 import 합니다 (workers.registry 가 이 모듈을 읽으므로 numpy 없는 곳도 깨지지 않게).
+numpy 는 함수 안에서 import 합니다 (workers.registry 가 이 모듈을 읽으므로 numpy 없는 곳도 깨지지 않게)
 """
 from __future__ import annotations
 

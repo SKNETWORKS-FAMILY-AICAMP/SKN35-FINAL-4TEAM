@@ -36,7 +36,7 @@
   - [x] 러너 풀이 작업 `runner_trial`: 실험 시작 때 생성, 에이전트별 배정, 만료 회수(3회), 중단·수동 재개·환경 오류 재실행 (`engine/runner_queue.py`, 12/16, 계약 4명 확인 전) 🔗 → ④ 러너 API
   - [x] Docker 의존성 연결: `run_once(stdio=...)` 로 풀이별 컨테이너 생성·정리, 만료 임대 회수 때 남은 컨테이너 먼저 제거
   - [x] 배포용 반복 실행 진입점 `workers/eng_serve.py` (servers.json → local/Docker stdio, ProviderModel, 멈춤 신호, `--drain`) (11/27)
-  - [x] 분석·리포트 워커 `stats_once` + `eng_serve --grade`(② `pack_classify`)·`--stats`(③ 함수) (12/01). ③ `analyze`·`build` 구현 뒤 `--stats` 로 켬
+  - [x] 분석·리포트 워커 `stats_once` + `eng_serve --grade`(② `pack_classify`)·`--stats`(조현주 함수) (12/01). 조현주 `analyze`·`build` 구현 뒤 `--stats` 로 켬
   - [x] `run_trial` 읽기 경로: 시작 전 예산·스냅샷 검사, attempt 확인, 결과 원자적 저장, `advance` 채점 작업 생성 (임시 DB)
   - [x] 잡을 수 있는 예외 후 현재 attempt만 pending 반환·번호 증가·재실행 확인, 중단된 실험 취소, `sa_spans.error` 저장
   - [x] 중간 비용 보존: 응답별 커밋, 임대 상실 뒤 비용 기록, (trial·attempt·span seq) 중복/값 충돌 검사, 최종 저장 중복 방지·기존 작업 재시도 상한 연결 (임시 DB·가짜 모델)
@@ -102,9 +102,9 @@
   - [x] 실제 Claude Code로 읽기 전용 dev 1문항의 조회·답 제출을 같은 시행에서 확인 (12/15)
 - [x] 최종 답 제출 도구 `runtime.answer_tool` → `submit_answer` (12/02 ① 먼저 적용, 4명 확인 전). 실제 모델로는 아직 안 돌림, 제출 누락 분류는 P-17 대기
 - [ ] SlotAgent MCP 서버 (조회 함수부터) 🔗 ← ④ chatbot 함수 5개 모양
-  - [x] stdio 서버·도구 5개, `get_results`·`write_report` 저장값 조회, `start_run` 확인 뒤 실행 (`docs/architecture/eng_mcp_server.md`). `calc_sample_size`·`create_experiment` 는 ③④ 뒤쪽 구현 대기, Claude Desktop 실제 연결 확인 전
+  - [x] stdio 서버·도구 5개, `get_results`·`write_report` 저장값 조회, `start_run` 확인 뒤 실행 (`docs/architecture/eng_mcp_server.md`). `calc_sample_size`·`create_experiment` 는 조현주·④ 뒤쪽 구현 대기, Claude Desktop 실제 연결 확인 전
 - [x] API (FastAPI) + plan-proposal 🔗 → ④ 등록·실험 저장 함수가 여기 붙음
-  - [x] plan-proposal 본체 `common/proposal.propose` (settings + ② 문항 고르기, as_of 재현). ③ `sample_size` 대기 (11/27)
+  - [x] plan-proposal 본체 `common/proposal.propose` (settings + ② 문항 고르기, as_of 재현). 조현주 `sample_size` 대기 (11/27)
   - [x] HTTP `POST /api/experiments/plan-proposal` 등록 (계약 밖 요청 422, `sample_size` 없으면 501) (11/27)
   - [x] HTTP `POST /api/agents`·`/api/slots/{id}/candidates`·`/api/experiments` 에 ④ 저장 함수 연결 (`api/eng_intake.py`, 만든 사람 = `SLOTAGENT_USER_ID`, 없으면 501) (11/27)
 - [ ] 화면 1차 (Next.js) — 등록 질문 4개, 실험 설계, 진행 상태, 결과 🔗 ← ④ 등록 API
@@ -143,9 +143,9 @@
 - [ ] LLM 판정기 (규칙으로 못 보는 것만, 3번 판정) 🔗 ← ① `llm.py`
   - 구현은 존재하며 임시DB 연결·3회 투표/불일치4차 처리·비용 기록·저장 투표 재사용을 로컬 검증했다. 실제 모델의 판정 품질·12풀이 형식 정책은 미확정이므로 전체 완료는 아님.
 - [ ] 판정기 사전 확인: 질문 유형마다 사람 라벨 100건, 일치도 κ 0.7 이상
-  - [x] 오프라인 집계 준비: 질문별κ·라벨러간κ, 후보별 거짓 성공/실패율·분모·단측95% 정확 이항 상한, 중복·팩 불일치·미결 라벨 검사. 입력 양식과 실행 명령 준비. 실제 라벨·판정기 응답0건, 통과 여부 null. 통계 방법·표집·후보 간 차이 기준은③ 검토 필요.
+  - [x] 오프라인 집계 준비: 질문별κ·라벨러간κ, 후보별 거짓 성공/실패율·분모·단측95% 정확 이항 상한, 중복·팩 불일치·미결 라벨 검사. 입력 양식과 실행 명령 준비. 실제 라벨·판정기 응답0건, 통과 여부 null. 통계 방법·표집·후보 간 차이 기준은 조현주 검토 필요.
 - [ ] 판정기 경량 모델 (LoRA) 학습·채택 여부 결정
-- [ ] 채점 오류 확인 (후보별 거짓 성공 3% 이하) — E1 🔗 → ③ 통계
+- [ ] 채점 오류 확인 (후보별 거짓 성공 3% 이하) — E1 🔗 → 조현주 통계
 
 **별도 사전 실험: 오답 위험 예측 (11/25)**
 - [x] preprocess.py·train/final CSV·전처리 테스트 및 결과서 초안
@@ -181,4 +181,4 @@
 | ① → ④ | API·plan-proposal (④ 저장 함수가 붙는 곳) | W5 |
 | ④ → ① | chatbot 함수 5개 (MCP 서버가 감쌈) | W5 |
 | ② → ① | dev/held 나누기 (GEPA) | W6 전 |
-| ② → ③ | 채점 결과·오류율 | W5~ |
+| ② → 조현주 | 채점 결과·오류율 | W5~ |
