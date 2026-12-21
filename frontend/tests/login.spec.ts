@@ -189,6 +189,20 @@ test("archives an agent and explains why it cannot be restored", async ({ page }
   await expect(page.getByRole("button", { name: "운영 도우미 #7 되돌리기" })).toBeEnabled();
 });
 
+test("shows a one-time runner link code only for runner agents", async ({ page }) => {
+  await api(page, me);
+  await page.route("**/api/agents", (route) => route.fulfill({ json: { agents: [
+    { agent_id: 8, name: "러너 도우미", archived: false, runner: true },
+    { agent_id: 7, name: "운영 도우미", archived: false, runner: false },
+  ] } }));
+  await page.route("**/api/agents/8/runner/link-code", (route) =>
+    route.fulfill({ json: { connection_code: "code-abc", expires_at: "2026-12-21T06:10:00+00:00" } }));
+  await page.goto("/login");
+  await expect(page.getByRole("button", { name: "운영 도우미 #7 러너 연결 코드 받기" })).toHaveCount(0);
+  await page.getByRole("button", { name: "러너 도우미 #8 러너 연결 코드 받기" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "한 번만" })).toContainText("code-abc");
+});
+
 test("opens the test payment window with the server's order", async ({ page }) => {
   await api(page, { ...me, subscription_krw: 9900 });
   const order = { client_key: "test_ck_x", order_id: "order-123456", order_name: "SlotAgent 구독 30일", amount_krw: 9900,
