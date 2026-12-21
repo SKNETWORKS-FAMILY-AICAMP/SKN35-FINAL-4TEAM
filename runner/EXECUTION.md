@@ -111,4 +111,30 @@ Runner는 하나이며, 기존 `kind: local` 설정에서 프로그램 실행 �
 - 토큰 형식/인증 실패, 개인키 파일과 형식, MCP 설정 파일과 문법/정책, 서버 접속·시간 제한·TLS, 제출 충돌·임대 만료·버전 불일치를 구분합니다.
 - 토큰, 요청 헤더, 서버 오류 본문, 원본 예외 문자열은 표시하지 않습니다. 서버 주소/MCP 정책 오류는 기존의 고정 메시지만 표시합니다.
 - 기존 outbox 검증/재전송·만료/버전 불일치 격리 정책은 유지합니다. outbox 오류 시 덮어쓰거나 삭제하지 말고 접수 상태를 확인하세요.
-- `doctor` 사전 점검 및 `login` 자동 인증은 후속 기능입니다. 현재 메시지는 실제 Runner 실행 시에만 제공됩니다.
+- `doctor`는 아래 별도 명령으로 사전 점검할 수 있습니다. `login` 자동 인증은 후속 기능입니다.
+
+## Doctor: 실행 전 사전 점검
+
+Runner 실행에 필요한 로컬 설정을 점검합니다. 백엔드 폴더에서 기존과 같이 PYTHONPATH=src를 설정한 뒤 실행하세요.
+
+```powershell
+$env:PYTHONPATH = "src"
+uv run python -m slotagent.runner_doctor --base-url http://127.0.0.1:8000 --private-key runner.pem --mcp-config servers.json --provider openai
+```
+
+- `--provider`를 지정하면 해당 모델 제공자의 API 키 환경변수 존재 여부를 검사합니다 (openai, anthropic, google, deepseek). 생략하면 SKIP입니다.
+- `--mcp-config` 또는 기존 별칭 `--stdio`로 신뢰하는 구성 파일을 검사합니다. 생략하면 SKIP입니다. 명시된 MCP 환경변수 이름과 길이, 로컬 실행 파일/PATH만 확인하며 실행 인자나 상대 경로의 실제 대상, 외부 MCP 인증/도구, Docker 데몬/이미지/마운트는 확인하지 않습니다.
+- `--offline`을 추가하면 서버 도달성 검사도 생략합니다. 기본 네트워크 검사는 입력된 HTTPS origin 또는 허용된 로컬 origin에 인증 헤더 없는 GET 한 번만 보내고 응답 상태만 확인합니다. TLS 검증 유지, 리다이렉트 미추적, 응답 본문 미읽기. HTTP 404/401도 서버 도달을 뜻할 뿐이며 3xx/5xx는 WARN으로 표시합니다.
+- 개인키/토큰의 실제 서버 인증 및 버전 일치는 아직 상태 API가 없어 SKIP입니다. PASS는 로컬 준비 또는 도달성 확인일 뿐 실제 평가 성공을 뜻하지 않습니다.
+- 평가 작업 수신·임대 갱신·제출·모델/MCP 실행·DB 변경은 하지 않습니다. 토큰/키 값, 원본 오류 및 응답 본문은 출력하지 않습니다.
+- 결과: PASS/FAIL/WARN/SKIP 및 개수. 종료 코드 0은 FAIL 없음(미검증 항목이 있을 수 있음), 1은 하나 이상의 FAIL, 2는 CLI 인자 오류입니다.
+
+예시 (토큰을 정리한 후 오프라인으로 실행):
+
+```text
+[FAIL] RUNNER_TOKEN: [RUNNER_TOKEN_MISSING] Set SLOTAGENT_RUNNER_TOKEN before running the Runner.
+[SKIP] SERVER_REACH: Offline mode; no network request made.
+[SKIP] RUNNER_AUTH: Server authentication, registered key and version require a status API; not checked.
+```
+
+`login`과 읽기 전용 인증 상태 API는 별도 협의 후 구현합니다.
