@@ -236,6 +236,7 @@ class StdioTools:
         expect_manifest=None,
         env=(),
         check=None,
+        cwd=None,
     ):
         if expect_manifest is not None and (not isinstance(expect_manifest, dict) or not expect_manifest):
             raise ValueError("expect_manifest 는 비지 않은 객체여야 합니다.")
@@ -262,6 +263,7 @@ class StdioTools:
         if len(origins) != 1:
             raise ValueError("한 세션에는 같은 MCP 서버의 도구만 지정하세요.")
         self.command = list(command)
+        self.cwd = cwd
         self.timeout_sec = _duration(timeout_sec)
         self.startup_timeout_sec = _duration(timeout_sec if startup_timeout_sec is None else startup_timeout_sec)
         self.cancelled = cancelled
@@ -323,6 +325,7 @@ class StdioTools:
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
             env=self.environment,
+            cwd=self.cwd,
             shell=False,
             creationflags=(getattr(subprocess, "CREATE_NO_WINDOW", 0) | 0x4) if os.name == "nt" else 0,
             start_new_session=os.name != "nt",
@@ -721,10 +724,11 @@ class LocalStdioConfig:
     expect 는 성공했을 때만 나오는 글이어야 합니다. 운영자가 조회 도구인지 확인하고 적습니다.
     """
 
-    def __init__(self, commands, *, timeout_sec=None, startup_timeout_sec=None):
+    def __init__(self, commands, *, timeout_sec=None, startup_timeout_sec=None, working_dirs=None):
         if not isinstance(commands, dict) or not commands:
             raise ValueError("서버 이름별 신뢰한 argv 설정이 필요합니다.")
         self.commands, self.manifests, self.env, self.checks, self.headers = {}, {}, {}, {}, {}
+        self.working_dirs = dict(working_dirs or {})
         for name, command in commands.items():
             manifest, env, check = None, (), None
             if isinstance(command, dict) and "url" in command:
@@ -797,6 +801,8 @@ class LocalStdioConfig:
                     client = HttpTools(self.commands[name][0], self.headers[name], tools, **options)
                 else:
                     argv = bind_task_code(self.commands[name], execution)
+                    if name in self.working_dirs:
+                        options["cwd"] = self.working_dirs[name]
                     client = StdioTools(argv, tools, env=self.env[name], **options)
                 client = stack.enter_context(client)
                 routes.update((tool["name"], client) for tool in tools)

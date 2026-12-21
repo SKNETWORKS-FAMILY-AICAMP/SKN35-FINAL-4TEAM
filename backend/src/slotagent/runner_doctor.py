@@ -117,6 +117,8 @@ def _check_mcp(path: Path | None) -> list[Check]:
             result = _failed("MCP_CONFIG", "LOCAL_FILE_ACCESS_DENIED")
         except RunnerMCPPolicyError:
             result = Check("FAIL", "MCP_CONFIG", "[MCP_POLICY_REJECTED] Check the existing Runner HTTPS and authentication policy.")
+        except RunnerDiagnosticError as exc:
+            result = _failed("MCP_CONFIG", exc.code)
         except (ValueError, TypeError, KeyError, OverflowError, RecursionError, AttributeError):
             result = _failed("MCP_CONFIG", "MCP_CONFIG_INVALID")
         else:
@@ -195,7 +197,8 @@ def main(argv=None) -> int:
     credentials = parser.add_mutually_exclusive_group(required=True)
     credentials.add_argument("--private-key", type=Path)
     credentials.add_argument("--profile")
-    parser.add_argument("--mcp-config", "--stdio", dest="mcp_config", type=Path)
+    parser.add_argument("--mcp-config", "--stdio", dest="mcp_config", type=Path,
+                        help="Trusted SlotAgent, Claude Desktop or Cursor MCP JSON")
     parser.add_argument("--provider", choices=sorted(KEY_NAMES))
     parser.add_argument("--offline", action="store_true", help="Keep all network checks disabled")
     args = parser.parse_args(argv)

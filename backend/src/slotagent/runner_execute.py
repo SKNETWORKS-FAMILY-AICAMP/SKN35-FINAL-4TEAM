@@ -43,15 +43,17 @@ class RunnerMCPPolicyError(ValueError):
 def load_runner_mcp_config(path: Path):
     """One trusted local configuration for stdio and limited HTTP MCP."""
     from slotagent.engine.eng_stdio import LocalStdioConfig
+    from slotagent.runner_mcp_config import normalize_local_config
     from slotagent.workers.eng_serve import load_stdio
 
-    spec = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(spec, dict) or not isinstance(spec.get("servers"), dict):
+    spec = json.loads(path.read_text(encoding="utf-8-sig"))
+    if not isinstance(spec, dict):
         raise RunnerDiagnosticError("MCP_CONFIG_INVALID")
-    if spec.get("kind") != "local":
+    if "mcpServers" not in spec and spec.get("kind") != "local":
         return load_stdio(path)  # preserve the existing Docker configuration
 
-    for server in spec["servers"].values():
+    servers, working_dirs = normalize_local_config(spec, path)
+    for server in servers.values():
         if not isinstance(server, dict) or "url" not in server:
             continue
         url = server["url"]
@@ -83,7 +85,7 @@ def load_runner_mcp_config(path: Path):
             if "authorization" not in header and "x-api-key" not in header:
                 raise RunnerMCPPolicyError("Remote MCP requires an environment-referenced Bearer token or X-API-Key")
     timeouts = {k: spec[k] for k in ("timeout_sec", "startup_timeout_sec") if k in spec}
-    return LocalStdioConfig(spec["servers"], **timeouts)
+    return LocalStdioConfig(servers, working_dirs=working_dirs, **timeouts)
 
 
 def _check_http_mcp_work(snapshot, transport):
@@ -223,7 +225,7 @@ def main(argv=None, *, batch=False) -> int:
     credentials.add_argument("--private-key", type=Path)
     credentials.add_argument("--profile")
     parser.add_argument("--mcp-config", "--stdio", dest="mcp_config", type=Path,
-                        help="Trusted MCP configuration (stdio, Docker or limited HTTP); --stdio is the legacy alias")
+                        help="Trusted SlotAgent, Claude Desktop or Cursor MCP JSON; --stdio is the legacy alias")
     args = parser.parse_args(argv)
     if batch:
         if args.profile is None and args.private_key is None:
@@ -252,7 +254,7 @@ def main(argv=None, *, batch=False) -> int:
                 stdio = load_runner_mcp_config(args.mcp_config)
             except FileNotFoundError as exc:
                 raise RunnerDiagnosticError("MCP_CONFIG_NOT_FOUND") from exc
-            except RunnerMCPPolicyError:
+            except (RunnerMCPPolicyError, RunnerDiagnosticError):
                 raise
             except (ValueError, TypeError, KeyError, OverflowError, RecursionError) as exc:
                 raise RunnerDiagnosticError("MCP_CONFIG_INVALID") from exc

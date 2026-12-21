@@ -177,3 +177,38 @@ uv run python -m slotagent.runner run --base-url https://slotagent.example --mcp
 - 접수 응답 누락/네트워크 오류/충돌/잘못된 접수증이면 정지하고 pending 파일을 보존합니다. 재실행 시 동일 서명 제출로 복구하며 모델을 다시 호출하지 않습니다. 410/버전 불일치는 각각 expired/version-mismatch 파일로 보존하고 실패 종료합니다. 운영자가 원인을 확인한 다음 재실행하세요.
 - 같은 outbox 범위의 동시 run은 OS 잠금으로 차단됩니다. 단건 실행 또는 다른 outbox 루트와 동시에 수행하지 마세요. 서명 결과를 임시 파일에 완전히 기록/flush한 뒤 기존 파일을 덮어쓰지 않는 방식으로 게시합니다. 결과 저장 전 강제 종료/디스크 오류 시 임대 작업은 서버 만료 정책으로 복구되며 모델 작업이 다시 수행될 수 있습니다.
 - outbox에는 실제 자료/추적 정보가 포함될 수 있습니다. 로그인 프로필 암호화와 달리 outbox JSON은 암호화되지 않습니다. 사용자 전용 폴더에 보관하고 공유/Git 커밋 금지. 자동 삭제하지 않으므로 접수 내역 확인 후 사용자 보존 정책에 따라 직접 정리하세요. 예전 수동 outbox는 자동 검색하지 않습니다.
+
+## Claude Desktop / Cursor MCP 설정 직접 사용 (12/21)
+
+사용자가 신뢰하는 JSON 파일을 명시해서 불러옵니다. 자동 검색, 원본 수정, 서버 추가·실행(Doctor), 설치, 설정 파일 전송은 하지 않습니다. SlotAgent의 기존 local 및 docker 형식도 유지합니다.
+
+```powershell
+# backend에서 실행. 주소는 예시, 프로필/모델 키는 미리 준비합니다.
+$env:PYTHONPATH = "src"
+uv run python -m slotagent.runner doctor --base-url https://slotagent.example --profile default --provider openai --mcp-config "$env:APPDATA\Claude\claude_desktop_config.json" --offline
+uv run python -m slotagent.runner run --base-url https://slotagent.example --mcp-config "$env:USERPROFILE\.cursor\mcp.json" --max-jobs 1
+# Cursor 프로젝트별 .cursor/mcp.json 파일도 명시 가능
+```
+
+예시: 기존 앱이 실제 키 값을 env에 기록한 경우 원본을 바꾸지 말고 별도 Runner용 설정 사본에서 같은 이름의 환경변수 참조로 바꾸세요. 실제 키를 채팅/명령줄/Git에 붙여넣지 마세요.
+
+```json
+{
+  "mcpServers": {
+    "local-mcp": {
+      "command": "python",
+      "args": ["server.py", "--data-dir", "./data"],
+      "cwd": "./mcp",
+      "env": {"MCP_API_KEY": "${env:MCP_API_KEY}"}
+    },
+    "remote-mcp": {
+      "url": "https://example.invalid/mcp",
+      "headers": {"Authorization": "Bearer ${env:MCP_HTTP_KEY}"}
+    }
+  }
+}
+```
+
+- local stdio: 별도 cwd가 없으면 설정 파일의 폴더를 자식 프로세스 작업 폴더로 사용합니다. cwd 상대경로도 설정 폴더 기준입니다. 명시적 상대 실행 파일 경로(./bin/server 등)는 해당 작업 폴더 기준 절대경로로 바꿉니다. bare command(python, npx)는 기존 실행 파일 검색 규칙을 따릅니다. argv는 순서/문자열 그대로 전달하므로 상대 스크립트/자료 경로는 자식의 cwd 기준으로 해석되고 일반 패키지명/옵션은 손대지 않습니다. 전역 cwd를 변경하지 않습니다. 기존 local servers.json에도 이 규칙을 적용합니다. Docker/워커의 기존 경로 정책은 유지합니다.
+- env: 기존 명시적 환경변수 전달 및 비밀값 마스킹 정책 때문에 같은 이름의 ${NAME} 또는 ${env:NAME}만 수용합니다. 값 직접 입력, 다른 이름 참조, 앱 전용 치환식/비활성화 설정, OAuth/구식 SSE는 명확한 오류로 중단합니다. HTTP는 기존 제한된 Streamable HTTP 정책(외부 HTTPS, env 참조 Bearer/X-API-Key, 실제 쓰기 금지)을 유지합니다.
+- Doctor는 파일 형식/명시적 환경변수/실행 파일 존재 여부를 점검하지만 스크립트 인자나 자료 접근, MCP 시작 또는 OAuth를 확인하지 않습니다. 파일에 들어 있는 command/args는 고객이 신뢰하는 것만 사용하며 비밀값을 args에 넣지 않습니다. MCP 이름은 등록한 에이전트 명세와 일치해야 합니다.

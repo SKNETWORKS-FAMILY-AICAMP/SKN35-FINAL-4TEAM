@@ -131,7 +131,7 @@ def test_missing_or_short_mcp_env(local_setup, monkeypatch):
     assert "abc" not in message and SECRET not in message
 
 
-@pytest.mark.parametrize("command, status", [("nonexistent-executable-slotagent-doctor", "FAIL"), ("./relative", "WARN")])
+@pytest.mark.parametrize("command, status", [("nonexistent-executable-slotagent-doctor", "FAIL"), ("./relative", "FAIL")])
 def test_executable_checks(local_setup, command, status):
     _, config = local_setup
     config.write_text(json.dumps({"kind": "local", "servers": {"stdio": [command, SECRET]}}), encoding="utf-8")
