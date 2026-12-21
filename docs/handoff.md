@@ -1,11 +1,31 @@
 # 작업 인계 기록
 
+## 2026-12-21 · Claude(2번) · taemin (본실험 실행 스크립트 `run_main_1223.py`, 0원, 커밋 안 함)
+
+- 새 파일 `scripts/run_main_1223.py`: `run_pilot_1205`·`run_model_gates` 함수를 그대로 쓰고 본실험 값만 `configure()` 로 넣음(팩 held20, 해시, A·S·F, `max_steps` 60, 상태 파일 `main_state_1223.json`). import 만으로는 안 바꿔서 12/11 스크립트·시험은 그대로. 명령: plan·check·servers·register·create-gate(90)·run·status·gate-check·cost --reps·create-held(--reps --budget --detectable ③값 --i-registered)·report. **잠금 명령은 일부러 없음**(sa_env_checks 와 한 트랜잭션으로 따로).
+- 시험 `backend/tests/test_eng_main_1223.py` 3건: 임시 DB 에서 등록→관문→held 생성, DB 후보 해시 = ② `candidate_scope.json`, 스냅숏 runtime(60·medium·8000)·숨김 32/31, held 200문항·반복 2·최소 판별 차이 기록. 사본(`held20_lock_1221\repo`)에서 `test_eng_pilot_1205` 와 순서 바꿔 같이 돌려 21 통과. ruff 0.
+- **12/21 사용자 승인으로 `origin/dev`(`c11a58d6`, ② 팩 + 1차 화면)를 taemin 에 빨리 감기로 합침**(커밋 안 된 파일과 안 겹침, push 안 함). 팩 폴더는 대조한 사본과 같음. taemin 에서 `test_eng_main_1223`·`test_eng_pilot_1205`·`test_pack350_held20` 46 통과. 전체 시험은 안 돌림.
+- ② 가 "판정 설정을 6.2 로 바꿨다"고 했다는데 dev 커밋·Neon `judge.settings`(rc-1.15, gpt-4.1) 어디에도 없음. 바꾸면 12/20 합의·사전 등록·`JUDGE_MODELS`·판정 비용을 같이 고쳐야 함. ② 에게 확인 중.
+- Neon `check`(읽기 전용): 빠짐 74 = `price.gpt-6.2-sol`(시드 `0012` 미적용) + 시작 전 검사 73. 판정 설정 rc-1.15(gpt-4.1) 그대로 맞음.
+
+## 2026-12-21 · Claude(2번) · taemin (러너 두 PC 실제 검증 통과, 저장소 코드 변경 없음)
+
+- 구성: 서버 = 사용자 PC(`D:\final_test\runner_rehearsal_1221\server_up.py`, 코드 `90511037`, pgserver 임시 DB, 워커 `--grade --stats`, 판정기 키 포함). 러너 = ④ PC, SSH 터널(`ssh -N -L 8010:127.0.0.1:8000 runner@<서버 PC>`)로 `http://127.0.0.1:8010` 에 연결. 실제 모델(gpt) 사용.
+- **1차 연습 서버**(`v0.5-350-1223-draft-final`, `ERROR_COUNTS_BEFORE_AFTER-X001`, 임시 DB 에만 잠금): 처음 2회는 ④ PC 의 `servers.json` 상대 경로 때문에 MCP 시작 실패 → 환경 오류로 기록·재실행 예약 → 전체 경로로 고친 뒤 재실행 2회 제출. 채점·분석·통합 리포트 PDF 까지 끝(A 성공, B 최종 답 실패). 리포트에 "환경 오류 뒤 재실행으로 복구 A 1건·B 1건", "러너 기록" 출처 표시.
+- **2차 실제 GitHub MCP**(`api.githubcopilot.com/mcp/`, 읽기 전용, `github_spec.py` 의 1문항 팩 `github_live_check`, 정답 = `octocat/Hello-World` 브랜치·최근 커밋·커밋 수): A·B 둘 다 규칙 채점 성공, 리포트까지 끝. 후보마다 "HTTP MCP 포함: 고정 자료 아님" 표시 확인.
+- 정리: 서버·임시 DB 종료, 방화벽 규칙 `runner-ssh-temp`·계정 `runner` 삭제 확인. **sshd 는 아직 실행 중(시작 유형 Manual)** — `Stop-Service sshd; Set-Service sshd -StartupType Disabled` 필요. ④ 쪽 토큰 파일·GitHub 토큰 삭제는 ④가 함(사용자 전달).
+- **러너 안내문에 넣을 것(④)**: ① 명령을 메신저로 옮기면 `{`→`%7B`, `\` 삭제 등으로 깨짐 — 파일로 주거나 기호 없는 명령으로. ② Windows 에서 로컬 8000 포트가 막힌 경우가 있음(`bind ... Permission denied`) → 다른 포트로 터널. ③ 새 창이면 환경 변수(토큰·키)가 사라짐, 토큰은 파일에서 읽게(`Get-Content token.txt -Raw`). ④ `servers.json` 의 팩 경로는 전체 경로로. ⑤ 같은 outbox 이름이면 새 작업 대신 저장된 제출을 재전송함. ⑥ 실패 메시지 `Runner failed (X)` 만으로는 원인이 안 보임 — 진단 출력 개선 여지.
+- 남은 것: AWS(공용 DB)에서는 draft 팩을 잠그지 말 것(되돌릴 수 없음), 하려면 `github_live_check` 팩만. `/runner/v1` 넘김은 `389a53d1` 로 반영됨.
+
 ## 2026-12-21 · Claude(2번) · taemin (② held 보완판 `v0.5-350-1223-held20-draft` 로컬 대조, 0원, 저장소 코드 변경 없음)
 
 - ② `origin/minha` `1cffb9e9` 를 taemin `48dd2aed` 에 합친 사본(`D:\final_test\held20_lock_1221\repo`, detached worktree, 충돌 없음)에서 확인. taemin 에는 아직 안 합침.
 - 팩 해시 `9d2b599b…62ce`·자료(fixture) 해시 `5849000e…ed26` 다시 계산해 ② 값과 같음. draft-final 대비 바뀐 문항 20(모두 held)·유형 10(모두 held)·dev 0. A/S/F 오프라인 명세 해시 재생성 일치, 70유형 in_scope. 관련 시험 129 통과, ruff 0.
 - 이미지 `slotagent-it-ops-v05:0.5.0-350-1223-held20.1` = `sha256:9a94911e9dfb18631c918fc6351e96bb760ffcdd5cab568a553ad0744deebe20`(내 PC 빌드). 파일 8개·tools/list 59개·350문항 골든 호출 1,025건이 로컬 소스와 같음(`image_checks.json`).
-- **남은 것**: Neon draft 등록 + DB 저장분 골든 재생(사용자 승인 대기), 실제 후보 등록 해시·실행 스냅숏 대조(본실험 등록 스크립트는 아직 pack 7 기준 `run_pilot_1205.py` 뿐), 4인 사전 등록 확정 뒤 잠금. `eng_gateway._READ_INVENTORY` 에 이 팩 없음(외부 에이전트 로컬 관문용, 필요하면 추가).
+- **Neon draft 등록(사용자 승인, 잠금 안 함)**: **pack_version_id 9**, draft, dev 30·150 / held 40·200. fingerprint `f2a2fa8a…8e6c`. DB 저장분 골든 740 재생 불일치 0, `database_evidence` matched. blockers 73 = `sa_env_checks` 뿐. 등록은 사본에서 `D:\final_test\held20_lock_1221\register.py`(1218 때 것, ROOT 만 바꿈).
+- **후보 해시·스냅숏(DB 없이)**: `D:\final_test\held20_lock_1221\snapshot_check.py` 가 `run_pilot_1205` 함수(`PACK` 을 이 팩으로, `max_steps` 60)로 `merge_snapshot` 실행. A/S/F 명세 해시가 ② `candidate_scope.json` 과 같음. 이미지 digest 는 후보 명세가 아니라 워커 서버 설정에 들어가 등록 해시도 같을 것. 스냅숏은 `source.component_spec_hash`·`tool_search` 만 다름(S 숨김 32, F 31). 70유형 in_scope. 이미지 매니페스트 `version`·`fixture_hash` 가 워커 기대값과 같음.
+- **본실험 등록 전에 고칠 것(`run_pilot_1205.py`)**: `PACK` 이 pack 7, `RUNTIME.max_steps` 30(사전 등록 60), `JUDGE_MODELS` 가 gpt-4.1 계열(사전 등록은 rc-1.15), 후보가 A/S/B(본실험 A/S/F).
+- **남은 것**: 실제 DB 실험 등록 뒤 저장된 후보 해시 재대조, 4인 사전 등록 확정 뒤 잠금. `eng_gateway._READ_INVENTORY` 에 이 팩 없음(외부 에이전트 로컬 관문용, 필요하면 추가).
 - ② 에게 보낼 글(아직 안 보냄): `D:\final_test\to_role2\held20_lock_check_1221.md`.
 
 ## 2026-12-20 · Claude(2번) · taemin (러너 검증 예행연습, 어려운 문항 마지막 재실행 214원, 저장소 코드 변경 없음)
