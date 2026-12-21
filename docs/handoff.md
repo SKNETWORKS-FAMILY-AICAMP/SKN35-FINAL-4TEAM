@@ -1,5 +1,49 @@
 # 작업 인계 기록
 
+## 2026-12-21 · Claude(2번) · taemin (본실험 준비 확인·잠금 스크립트 예행연습, 0원, 저장소 코드 변경 없음)
+
+- Neon `run_main_1223.py check`(읽기): 판정 rc-1.15·sol, `price.gpt-6.2-sol` 있음, 빠짐 73건 = 시작 전 검사 기록뿐. pack 9 지문 `f2a2fa8a…8e6c`, `sa_env_checks` 0건.
+- AWS(읽기): 워커가 held20 이미지 `9a94911e`·매니페스트·`--grade --stats` 로 실행 중, 코드 `5b9b9a81` → 계획서 8절 4·5번 "됨"으로 고침.
+- 잠금 스크립트 `D:\final_test\lock_pack9_1221\record_and_lock.py`(12/18 형식, 채점기 0.6.0, 검수 범위 "독립 검수 아님" 문구) 새 임시 DB 예행연습 통과(`rehearse.py`). Neon 에는 안 씀.
+- 당일 명령 순서·2부 AWS 빈 곳: `D:\final_test\main_run_plan_1221\runbook_and_part2_gap.md`. **2부는 AWS 에서 아직 못 돌림**: `strict_tools` 미배포, 외부 에이전트 이미지·`--agents` 설정 없음, `eng_agent_container.py` 가 Docker Desktop 기준(`host.docker.internal`, 워커가 컨테이너 안이라 안 닿을 것으로 추측), Neon 용 2부 held 스크립트 없음.
+- 시험 순서 문제: `test_eng_agent_judge` 가 `eng_agent_judge.main()` 의 `load_dotenv` 로 `.env` 의 `SLOTAGENT_PUBLIC_URL` 을 남겨 뒤 `test_eng_api` 낯선 사용자 시험이 401 로 실패(단독 통과, ② 파일이라 안 고침). ② 초안 `D:\final_test\to_role2\held20_lock_check_1221.md` 에 추가(grading 계약 3칸 CHANGELOG 없음도). 관련 8파일 `SLOTAGENT_PUBLIC_URL=` 로 통과, ruff 0, tsc 통과. 전체 시험은 1시간 넘어 중단.
+- sshd 중지는 관리자 권한 없어 실패 → 사용자가 관리자 PowerShell 에서 `Stop-Service sshd; Set-Service sshd -StartupType Disabled`.
+
+## 2026-12-21 · Claude(2번) · taemin (dev 437349b7 받음 + 러너 test_space 실험 시작 거절, 0원, 커밋 안 함)
+
+- taemin 을 dev `437349b7`(④ 웹 Runner 등록)로 fast-forward. 커밋 안 한 수정과 겹치는 파일 없음.
+- 문제: 웹 러너 등록에서 쓰기 도구를 "내 테스트 공간에서 실행하기"로 고르면 `write_mode: test_space` 로 등록되는데, 러너 실행은 아직 test_space 를 못 보내 모든 풀이가 모델 호출 전 `env_error`.
+- `engine/lock.py`: 러너 실험 시작 때 후보 `config_snapshot.tools` 에 test_space 가 있으면 `not_lockable`(후보:도구 이름 표시)로 거절, draft 유지·시행 안 만듦. 등록 허용 값(`checks.WRITE_MODES`)은 1.3 대로 그대로. 시험 `test_eng_runner_queue.py` 1건 추가(8 통과), ruff 0.
+- 화면 막기는 ④ 파일이라 문의 글 `D:\final_test\to_role4\runner_test_space_ui_1221.md` (아직 안 보냄).
+- Neon 읽기 조회: 러너 버전 3개 모두 쓰기 도구 없음 → 이미 시작된 test_space 실험 없음. 화면 `tsc` 통과, `demo`+`login` spec 59/60(실패 1개 `login.spec.ts:236` desktop 은 단독 재실행 통과). 1번용 정리 `D:\final_test\to_claude1\runner_web_register_after_dev_1221.md`.
+
+## 2026-12-21 · Claude(1번) · taemin (AWS 러너 검증 준비, 0원, 저장소 코드 변경 없음)
+
+- AWS 는 `5b9b9a81` 로 자동 배포됨(07:50), `/runner/v1/status` 401·`/runner/v1/login` 잘못된 키 422 확인. 0023 은 Neon 에 이미 있음.
+- **공용 Neon(사용자 승인)**: `github_live_check` pack 10 은 16:49 에 이미 잠겨 있었음. user 6(고태민) 소유로 러너 에이전트 9("GitHub 러너 연결 확인", sol)·후보 B 134·실험 19(A·B × 1, 예산 1,000원) 만들고 시작 → runner_trial 작업 2개 대기. 스크립트 `D:\final_test\runner_aws_1221\setup.py`, 결과 `created.json`.
+- **결과(18:30~)**: 사용자가 웹에서 연결 코드 발급 → ④ PC 에서 `runner login`(토큰 생성·코드 소비 확인) → `runner run`(한 번에 대기 작업 모두 처리, `--outbox` 없음). A·B 모두 러너 기록·규칙 채점 성공(채점기 0.6.0), 시행 13·16초, 8.5·7.5원. 실험 done, 통합 리포트 13 에 "러너 기록"·"HTTP MCP 포함: 고정 자료 아님" 표시. AWS 실제 경로로 login → run → 제출 → 채점 → 리포트 끝.
+- 같은 방식으로 user 4(Eunha Ko) 소유 에이전트 10·실험 20 도 만듦(`setup.py 4`, ④ 가 자기 계정으로 코드 발급부터 해 보는 용도). galaxy 계정 웹 코드 발급 → ④ PC `login --profile galaxy` → run → A·B 규칙 성공, 실험 done, 리포트 1개. 웹 "Runner로 연결"은 아직 서버 등록을 안 함 → 2번 Claude 에게 확인·설계만 맡김(`D:\final_test\runner_web_register_1221\prompt_for_claude2.md`).
+- 웹 연결 코드 칸에 PowerShell 명령(키 → login → doctor → run, 주소는 `window.location.origin`)과 업체 4종 키 이름·"비용은 그 키의 계정" 안내를 넣음(`agent-list.tsx`, 시험 `login.spec.ts` 28 통과, tsc 통과). 커밋 안 함 → AWS 화면엔 아직 없음.
+- 남은 것: 결과를 ④ 에게 알림, 연결 코드 길이 제한·보관된 에이전트 기존 토큰 처리(④가 후속으로 관리하기로 함).
+
+## 2026-12-21 · Claude(2번) · taemin (② 요청 가입 대기 서명 쿠키, 0원, 커밋 안 함)
+
+- ② 요청(새 사용자가 소셜 로그인을 두 번 다녀오는 문제) B안 = 서명 쿠키로 구현. `api/eng_auth.py` 만, DB 변경 없음.
+  - 콜백에서 계정 없음 + 동의 버전 없음 + `SLOTAGENT_AUTH_SECRET`(32자 이상) 있음 → DB 에 아무것도 안 쓰고 `{provider, subject, email, name, exp}` 를 HMAC-SHA256 서명 쿠키 `slotagent_signup`(httponly, 10분)에 담아 `/login?signup=1`. 비밀값이 없거나 짧으면 지금처럼 `consent_required`.
+  - `GET /api/auth/signup` → `{provider, name, email}`, 없음·만료·위조 404(`not_found`). `POST /api/auth/signup {consent_version}` → 버전 다름 422(`invalid_spec`), 아니면 `_sign_in`(같은 advisory lock)으로 사용자·연결·동의·세션 만들고 쿠키 지움, `{signed_up: true}`. 이미 그 계정이 있으면(가입 대기 재사용) 404. `DELETE /api/auth/signup` → 쿠키 지움 204.
+  - 오류 코드는 계약에 있는 것만 씀(② 제안의 `signup_expired` 대신 `not_found`). 새 코드를 쓰려면 계약 변경이라.
+- 시험 `test_eng_auth.py` 2건 추가(② 의 6항목: 아무것도 안 남김·가입·위조/변조/만료·재사용·취소 뒤 실패·버전 다름·기존 사용자·비밀값 없을 때 예전 방식). 인증·요금제·결제·러너 연결 38 통과, ruff 0.
+- 남은 것: AWS 환경에 `SLOTAGENT_AUTH_SECRET` 추가(없으면 예전 방식으로 동작), ② 화면 연결(`?signup=1` → GET/POST/DELETE).
+
+## 2026-12-21 · Claude(2번) · taemin (본실험 2부 외부 에이전트 준비 확인, 약 250원, 저장소 코드 변경 없음)
+
+- 12/19~20 결정대로 본실험은 1부(A·S·F) + 2부(외부 에이전트, 같은 held, sol). 2부 확인 스크립트·결과 `D:\final_test\ext_gate_1221\README.md`(로컬 임시 DB, pack 9 은 그 안에서만 잠금).
+- 등록 API·후보(우리 엔진 기준 · HolmesGPT · Docker Agent, 모두 sol)·30유형 범위 통과. dev 1문항: 우리 엔진·HolmesGPT 통과(격리·중계·이미지 검사 true).
+- **Docker Agent + OpenAI 는 워커로 못 돌림**: OpenAI 400 `Invalid schema for function 'submit_answer'`(strict 도구 모양). 워커 경로는 `strict_tools` 가 꺼져 있고 둘 자리가 계약에 없음(`eng_external.py` shortcut). 넣으려면 계약 변경 + 4명 확인. 12/19 Docker Agent 13/15 는 Sonnet 기록이라 안 드러났음.
+- **(같은 날 해결)** sol 은 chat completions 로 도구+추론을 못 써서 Responses(strict)만 됨. `engine/eng_external.py` 에 실행 설정 칸 `strict_tools`(true 일 때만 `setup_hash` 에 들어감, 기존 해시 그대로, plan span 에 `gateway.strict_tools`). 계약·DB 변경 없음, 커밋 안 함. 시험 2건, 관련 142 통과, ruff 0. 다시 1문항: 우리 엔진·HolmesGPT·Docker Agent 모두 통과(188원).
+- 팀에 알릴 것: 12/19 "strict 는 실험마다 값 하나" 제안과 달리 에이전트 설정마다 둠(우리 엔진은 strict 아님). ③ 순위 전제에 적을지 정해야 함.
+- **2부 dev 관문(사용자 승인, 13,576원)**: 90시행, 멈춤 기준 통과(환경 오류 0, 판정 형식 오류 0/219). 성공 우리 엔진 29/30, Docker Agent 29/30, HolmesGPT 28/30(금지 행동 1: 승인과 다른 인자로 쓰기). 시행당 풀이+판정 54·87·158원 → held 200×2회 어림 15.6만 원. 기록 `D:\final_test\ext_gate_1221\README.md`. ③ 격리 기록 3칸 반영은 ③.
+
 ## 2026-12-21 · Claude(2번) · taemin (러너 연결 코드 서버 API 3개 + 웹 버튼, 0원, 커밋 안 함)
 
 - ④ 의 login CLI 와 합의한 안(`D:\final_test\to_role4\runner_login_api_reply_1221.md`)대로 구현. 새 파일 `api/eng_runner_link.py`(① 파일, ④ 의 `intake_runner*.py` 는 안 고침), `eng_app` 에 붙임.
@@ -18,6 +62,8 @@
 - 멈춤 기준 통과(제외율 0%, 판정 형식 오류 0/228). 성공 A 29/30, F 29/30, S 23/30(S 실패 7개 모두 tool_error). ③ 분석이 후보 3개·97.5% 구간(Holm 2건)으로 끝까지 돎.
 - `cost --reps 2` 제안 held 상한 **170,800원**(시행당 A 101.6·F 93.5·S 133.3원). 계획서 7절에 넣음. held 1,200시행은 워커 4개로 약 3.5시간.
 - `scripts/run_main_1223.py` 의 `GATE_BUDGET_KRW` 10000 → 20000(계획서의 관문 상한), 커밋 안 함.
+- **12/21 결정: held 반복 2회**(1,200시행, 상한 제안 17.1만 원). 남은 값은 ③ 의 최소 판별 차이(`create-held --detectable`). 관문에서 A·F 가 29/30 이라 F−A 비열등(마진 5%p)은 보류로 끝날 수 있음을 알고 정함.
+- 관문 실패 기록: S 7개 중 6개는 검색을 한 번도 안 부르고 `not_found` 반복(12/20 원인과 같음). `DEV_ISSUE_NOTIFY-001` 은 S·F 모두 `not_found` 20번 넘게 내고 실패, A 는 통과 → ② 에게 보여 줄 만함(dev).
 
 ## 2026-12-21 · Claude(2번) · taemin (sol 판정기 실측 3,440원, 저장소 코드 변경 없음)
 
