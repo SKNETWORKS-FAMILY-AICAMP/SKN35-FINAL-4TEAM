@@ -102,10 +102,31 @@ def test_terminal_rejection_preserves_and_stops(gateway, tmp_path, status, code,
     gateway.error = error_type(code, request=req, response=resp)
     with pytest.raises(error_type):
         drain(gateway, tmp_path)
-    assert len(list(scope(gateway, tmp_path).glob(f"*.{suffix}.json"))) == 1
+    archived, = scope(gateway, tmp_path).glob(f"*.{suffix}.json")
+    assert len(archived.name.removesuffix(f".{suffix}.json")) == 32
+    assert runner_signing.read_json(archived) == gateway.submissions[0]
     assert not list(scope(gateway, tmp_path).glob("*.pending.json"))
     gateway.error = None
     assert drain(gateway, tmp_path)["submitted"] == 1
+
+
+def test_terminal_archive_collision_preserves_both(gateway, tmp_path):
+    gateway.error = httpx.ReadTimeout("lost acknowledgement")
+    with pytest.raises(httpx.ReadTimeout):
+        drain(gateway, tmp_path)
+    pending, = scope(gateway, tmp_path).glob("*.pending.json")
+    original = pending.read_bytes()
+    archive = pending.with_name(pending.name.removesuffix(".pending.json") + ".version-mismatch.json")
+    archive.write_bytes(b"existing evidence")
+    req = httpx.Request("POST", ORIGIN)
+    response = httpx.Response(409, request=req, json={"code": "runner_version_mismatch"})
+    gateway.error = runner_signing.RunnerVersionMismatch("runner_version_mismatch", request=req, response=response)
+    with pytest.raises(RunnerDiagnosticError) as err:
+        drain(gateway, tmp_path)
+    assert err.value.code == "OUTBOX_UNSAFE"
+    assert pending.read_bytes() == original
+    assert archive.read_bytes() == b"existing evidence"
+    assert gateway.executions == [1201]
 
 
 def test_corrupt_pending_blocks_new_work(gateway, tmp_path):

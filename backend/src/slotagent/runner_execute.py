@@ -171,6 +171,19 @@ def _renew_while_running(base_url, work, request):
         thread.join()
 
 
+def _archive_terminal_submission(outbox: Path, reason: str) -> None:
+    # Batch files already have unique IDs: replace the pending suffix rather
+    # than appending a second UUID (which can exceed Windows MAX_PATH).
+    if re.fullmatch(r"[0-9a-f]{32}\.pending\.json", outbox.name):
+        archive = outbox.with_name(outbox.name.removesuffix(".pending.json") + f".{reason}.json")
+    else:
+        # Preserve the legacy single-trial outbox naming contract.
+        archive = outbox.with_name(f"{outbox.stem}.{uuid4().hex}.{reason}{outbox.suffix}")
+    if archive.exists() or archive.is_symlink():
+        raise RunnerDiagnosticError("OUTBOX_UNSAFE")
+    outbox.rename(archive)
+
+
 def run_once(base_url: str, outbox: Path, key: Ed25519PrivateKey, execute_work, *, request=None) -> dict | None:
     """Resume a saved submission before leasing any new work. Never rerun on upload failure."""
     request = request if request is not None else runner_signing.request_local
@@ -196,15 +209,13 @@ def run_once(base_url: str, outbox: Path, key: Ed25519PrivateKey, execute_work, 
     try:
         receipt = request(base_url, "/runner/v1/submit", submission)
     except runner_signing.RunnerVersionMismatch:
-        rejected = outbox.with_name(f"{outbox.stem}.{uuid4().hex}.version-mismatch{outbox.suffix}")
-        outbox.rename(rejected)
+        _archive_terminal_submission(outbox, "version-mismatch")
         raise
     except httpx.HTTPStatusError as exc:
         if exc.response.status_code == 410:
             # The platform rejected this expired submission. Preserve the signed
             # evidence without blocking the next invocation from leasing work.
-            expired = outbox.with_name(f"{outbox.stem}.{uuid4().hex}.expired{outbox.suffix}")
-            outbox.rename(expired)
+            _archive_terminal_submission(outbox, "expired")
         raise
     if (not isinstance(receipt, dict) or type(receipt.get("receipt_id")) is not int
             or receipt["receipt_id"] < 1 or type(receipt.get("trial_id")) is not int
