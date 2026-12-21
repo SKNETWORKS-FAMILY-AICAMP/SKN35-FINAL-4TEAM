@@ -38,10 +38,13 @@ export const explainTrial = (experimentId: number, trialId: number, analysisId?:
 export const stopExperiment = (id: number) => call<StatusResponse>(`${base(id)}/stop`, "POST");
 
 export const registerAgent = (req: RegisterAgentRequest) => call<RegisterAgentResponse>("/api/agents", "POST", req);
-export type Agent = { agent_id: number; name: string; archived: boolean };
+export type Agent = { agent_id: number; name: string; archived: boolean; runner: boolean };
 export const listAgents = () => call<{ agents: Agent[] }>("/api/agents").then((data) => data.agents);
 export const setAgentArchived = (id: number, archived: boolean) =>
   call<{ agent_id: number; archived: boolean }>(`/api/agents/${id}/${archived ? "archive" : "restore"}`, "POST");
+// 러너 login 에 붙여넣는 1회용 연결 코드(10분). 새로 받으면 옛 코드는 무효
+export const getRunnerLinkCode = (id: number) =>
+  call<{ connection_code: string; expires_at: string }>(`/api/agents/${id}/runner/link-code`, "POST");
 // 계약에 응답 모양이 없어 백엔드가 저장한 ID 만 돌려줍니다.
 export const registerCandidate = (slotId: number, req: RegisterCandidateRequest) =>
   call<{ candidate_id: number }>(`/api/slots/${slotId}/candidates`, "POST", req);

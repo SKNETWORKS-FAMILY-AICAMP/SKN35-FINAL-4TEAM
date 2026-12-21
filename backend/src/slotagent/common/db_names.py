@@ -103,6 +103,8 @@ COLUMNS: dict[str, dict[str, str]] = {
         "runner_token_revoked_at": "runner_token_revoked_at",
         "runner_public_key": "runner_public_key",
         "archived_at": "archived_at",
+        "runner_link_code_hash": "runner_link_code_hash",
+        "runner_link_expires_at": "runner_link_expires_at",
     },
     "agent_versions": {
         "agent_version_id": "agent_version_id",

@@ -1,7 +1,7 @@
 """① 등록·실험 초안 HTTP. 저장은 ④ intake.service 함수가 하고 여기서는 계약 검사·사용자·응답 모양만.
 
 POST /api/agents                      에이전트 + 첫 버전 + 자리별 기준 후보 A
-GET  /api/agents                      내 에이전트 목록 (보관한 것 포함)
+GET  /api/agents                      내 에이전트 목록 (보관한 것 포함, runner = 러너 연결)
 POST /api/agents/{agent_id}/archive   보관. 새 후보·실험·시작에 못 쓰고 등록 개수에서 빠짐. 돌던 실험과 기록은 그대로
 POST /api/agents/{agent_id}/restore   보관 풀기. 새로 등록할 때와 같은 요금제 제한
 POST /api/slots/{slot_id}/candidates  기준이 아닌 후보
@@ -72,9 +72,12 @@ def list_agents_route(request: Request):
     user = _user()
     with request.app.state.connect() as conn:
         rows = conn.execute(
-            "SELECT agent_id, name, archived_at IS NOT NULL FROM sa_agents WHERE owner_id=%s ORDER BY agent_id DESC", (user,)
+            """SELECT agent_id, name, archived_at IS NOT NULL, EXISTS (SELECT 1 FROM sa_agent_versions v
+                 WHERE v.agent_id=a.agent_id AND v.connection_type='runner')
+               FROM sa_agents a WHERE owner_id=%s ORDER BY agent_id DESC""", (user,)
         ).fetchall()
-    return {"agents": [{"agent_id": i, "name": name, "archived": archived} for i, name, archived in rows]}
+    return {"agents": [{"agent_id": i, "name": name, "archived": archived, "runner": runner}
+                       for i, name, archived, runner in rows]}
 
 
 @router.post("/agents/{agent_id}/{action}")

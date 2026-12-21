@@ -1,11 +1,36 @@
 # 작업 인계 기록
 
+## 2026-12-21 · Claude(2번) · taemin (러너 연결 코드 서버 API 3개 + 웹 버튼, 0원, 커밋 안 함)
+
+- ④ 의 login CLI 와 합의한 안(`D:\final_test\to_role4\runner_login_api_reply_1221.md`)대로 구현. 새 파일 `api/eng_runner_link.py`(① 파일, ④ 의 `intake_runner*.py` 는 안 고침), `eng_app` 에 붙임.
+  - `POST /api/agents/{id}/runner/link-code` → `connection_code`(128비트), `expires_at`(10분). 내 러너 에이전트만(남의 것·없는 것·러너 아님 = 같은 404), 보관 = 422. 새로 받으면 옛 코드 무효.
+  - `POST /runner/v1/login` `{connection_code, public_key_base64}` → `agent_id`, `runner_token`, `key_id`(`runner_signing.key_id`). 키 검사를 먼저 해 잘못된 키로 코드를 날리지 않음(422 `invalid_public_key`). 코드 소비(`UPDATE … RETURNING`)와 기존 `issue()` 가 한 트랜잭션. 없음·만료·사용됨·보관은 모두 401 `link_code_invalid`. 재연결하면 옛 토큰 401.
+  - `GET /runner/v1/status` (Bearer) → `agent_id`, `key_id`, `harness_version`. 인증 조건은 lease 와 같음, DB 안 바꿈.
+- DB `0023_runner_link_code.sql`: `sa_agents.runner_link_code_hash`(UNIQUE)·`runner_link_expires_at` + 둘이 같이 있거나 같이 없는 CHECK. NAMES.md·db_names 반영.
+- `GET /api/agents` 에 `runner`(러너 연결 여부) 칸 추가. 화면 `agent-list.tsx` 에 러너 에이전트만 "연결 코드 받기" 버튼, 코드·만료 시각·재연결 안내 표시.
+- **계약**: 회신에서는 웹 발급 API 응답을 `contracts/` 에 넣겠다고 했지만, 기존 `GET /api/agents`·보관 API 처럼 계약 밖에 둠(계약 변경 = 4명 확인이라). 넣을지는 팀이 정할 일.
+- 시험: 새 `tests/test_eng_runner_link.py` 2건(발급·교환·1회용·만료·보관·잘못된 키·재연결·동시 교환 4개 중 1개만 성공·lease 와 같은 토큰). `test_eng_limits`·`test_eng_db` 포함 28 통과, 러너·API 관련 묶음 통과, ruff 0. 화면 `login.spec.ts` 28 통과(새 1건), `tsc` 통과. 전체 시험은 안 돌림.
+- 남은 것: 커밋·dev 반영(사용자 결정), ④ 에게 알림, 임시 DB 로 ④ login CLI 연동 시험, AWS DB 에 0023 적용. 시도 제한(429)은 합의대로 뺌.
+
+## 2026-12-21 · Claude(2번) · taemin (본실험 dev 관문 로컬 실행 9,854원, `GATE_BUDGET_KRW` 20000)
+
+- 로컬 pgserver 임시 DB(`D:\final_test\gate_local_1221\pg`)에 pack 9 를 넣고 그 안에서만 잠가 `run_main_1223.py` 로 관문 90시행(A·S·F, sol 풀이·sol 판정, 워커 4개, 16분). 공용 DB·held 안 씀. 결과 `D:\final_test\gate_local_1221\README.md`.
+- 멈춤 기준 통과(제외율 0%, 판정 형식 오류 0/228). 성공 A 29/30, F 29/30, S 23/30(S 실패 7개 모두 tool_error). ③ 분석이 후보 3개·97.5% 구간(Holm 2건)으로 끝까지 돎.
+- `cost --reps 2` 제안 held 상한 **170,800원**(시행당 A 101.6·F 93.5·S 133.3원). 계획서 7절에 넣음. held 1,200시행은 워커 4개로 약 3.5시간.
+- `scripts/run_main_1223.py` 의 `GATE_BUDGET_KRW` 10000 → 20000(계획서의 관문 상한), 커밋 안 함.
+
+## 2026-12-21 · Claude(2번) · taemin (sol 판정기 실측 3,440원, 저장소 코드 변경 없음)
+
+- 저장된 sol dev 풀이 19개(dev60 13 + hard10 3차 6)를 새 sol 판정기로 다시 판정(`D:\final_test\judge_sol_1221\README.md`). 호출 171건, 입력 중앙 6,004·출력 중앙 162(최대 437, 상한 8,000 닿음 0), 형식 오류 0, 시행당 중앙 153원. 19개 모두 correct, 예전 gpt-4.1 판정과 비교 가능한 18개 모두 같음.
+- held 판정 약 5~10만 원, 전체 약 12~21만 원으로 계획서 7절을 고침. 실패·갈리는 판정은 못 봤으니 상한은 여전히 dev 관문 실측 뒤.
+- **dev 관문은 Neon 에서 잠금 전에 못 돌림**(`proposal._check_request` 가 잠긴 팩만 받음). 로컬 임시 DB 에 pack 9 를 넣어 그 안에서만 잠그고 돌리는 안을 사용자에게 제안함.
+
 ## 2026-12-21 · Claude(2번) · taemin (본실험 실행 스크립트 `run_main_1223.py`, 0원, 커밋 안 함)
 
 - 새 파일 `scripts/run_main_1223.py`: `run_pilot_1205`·`run_model_gates` 함수를 그대로 쓰고 본실험 값만 `configure()` 로 넣음(팩 held20, 해시, A·S·F, `max_steps` 60, 상태 파일 `main_state_1223.json`). import 만으로는 안 바꿔서 12/11 스크립트·시험은 그대로. 명령: plan·check·servers·register·create-gate(90)·run·status·gate-check·cost --reps·create-held(--reps --budget --detectable ③값 --i-registered)·report. **잠금 명령은 일부러 없음**(sa_env_checks 와 한 트랜잭션으로 따로).
 - 시험 `backend/tests/test_eng_main_1223.py` 3건: 임시 DB 에서 등록→관문→held 생성, DB 후보 해시 = ② `candidate_scope.json`, 스냅숏 runtime(60·medium·8000)·숨김 32/31, held 200문항·반복 2·최소 판별 차이 기록. 사본(`held20_lock_1221\repo`)에서 `test_eng_pilot_1205` 와 순서 바꿔 같이 돌려 21 통과. ruff 0.
 - **12/21 사용자 승인으로 `origin/dev`(`c11a58d6`, ② 팩 + 1차 화면)를 taemin 에 빨리 감기로 합침**(커밋 안 된 파일과 안 겹침, push 안 함). 팩 폴더는 대조한 사본과 같음. taemin 에서 `test_eng_main_1223`·`test_eng_pilot_1205`·`test_pack350_held20` 46 통과. 전체 시험은 안 돌림.
-- ② 가 "판정 설정을 6.2 로 바꿨다"고 했다는데 dev 커밋·Neon `judge.settings`(rc-1.15, gpt-4.1) 어디에도 없음. 바꾸면 12/20 합의·사전 등록·`JUDGE_MODELS`·판정 비용을 같이 고쳐야 함. ② 에게 확인 중.
+- **판정 모델 sol 전환(② `e2760638`)을 taemin 에 합침(`917ed63a`, push 안 함)**: rc-1.15 그대로, 판정 모델 `gpt-6.2-sol`(t=1, medium, 8,000, 300초), 시드 0012·0013 을 ② 가 Neon 에 적용(12/21 13:33, 실행 중 실험 0). 합친 뒤 `test_eng_main_1223`·`test_eng_pilot_1205`·`test_judge_sol_config`·`test_eng_agent_judge` 30 통과. **남은 문제**: `grading.schema.json` 칸 3개 추가에 CHANGELOG·4인 확인 없음, 풀이·판정 같은 모델, `run_pilot_1205.py` 의 `noqa: E402` 가 지워짐(백엔드 ruff 범위 밖). 판정 비용이 커져 계획서 예산을 약 17~35만 원(출력 1,000~3,000토큰 가정)으로 고치고 상한은 dev 관문 실측 뒤 정하기로 함(`D:\final_test\main_run_plan_1221\본실험 계획서.html` 7절).
 - Neon `check`(읽기 전용): 빠짐 74 = `price.gpt-6.2-sol`(시드 `0012` 미적용) + 시작 전 검사 73. 판정 설정 rc-1.15(gpt-4.1) 그대로 맞음.
 
 ## 2026-12-21 · Claude(2번) · taemin (러너 두 PC 실제 검증 통과, 저장소 코드 변경 없음)
