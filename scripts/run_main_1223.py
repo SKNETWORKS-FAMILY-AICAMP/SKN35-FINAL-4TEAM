@@ -49,7 +49,7 @@ from slotagent.common import checks  # noqa: E402
 from slotagent.common.hashing import canonical_hash  # noqa: E402
 
 PACK = pilot.ROOT / "packs/it_ops/v0.5-350-1223-held20-draft"
-GATE_BUDGET_KRW = 10000
+GATE_BUDGET_KRW = 20000   # 계획서 7절: 관문 상한 2만 원(풀이 + sol 판정)
 ALWAYS = ["get_business_context"]
 LABELS = ["A", "S", "F"]
 STAGE_KEYS = {"gate": "gate_experiment_id", "held": "held_experiment_id"}
