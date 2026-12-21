@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SlotAgent 히어로 시안 · 도구 끼우기 영역</title>
+<style>
+  :root { --text: #071a38; --soft: #43526b; --blue: #315fdf; --teal: #1fcfc5; --sky: #8ad2f5; --lilac: #d5dbff; --night: #0b1834; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Noto Sans KR", "Pretendard", "Malgun Gothic", system-ui, sans-serif; color: var(--text); background: #eef1f8; }
+  button { font: inherit; color: inherit; }
+  .lab-bar { position: sticky; top: 0; z-index: 10; display: flex; gap: 8px; align-items: center; padding: 12px 24px; background: rgb(255 255 255 / 80%); backdrop-filter: blur(12px); border-bottom: 1px solid #dfe5f2; }
+  .lab-bar p { margin: 0 12px 0 0; font-size: 14px; color: var(--soft); }
+  .lab-bar button { height: 40px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; cursor: pointer; font-size: 15px; }
+  .lab-bar button[aria-selected="true"] { background: var(--text); color: #fff; }
+  .variant { display: none; }
+  .variant.on { display: block; }
+  .fit { position: relative; max-width: 1200px; margin: 0 auto; overflow: hidden; }
+  .stage { position: absolute; left: 0; top: 0; width: 1100px; height: 600px; transform-origin: 0 0; }
+  .note { max-width: 1100px; margin: 0 auto; padding: 8px 24px 40px; color: var(--soft); font-size: 14px; line-height: 1.7; }
+  .note b { color: var(--text); }
+
+  /* 공통: 글자 */
+  h1 { margin: 0; font-size: 52px; line-height: 1.15; letter-spacing: -.035em; font-weight: 800; }
+  .lead { margin: 14px 0 0; font-size: 17px; line-height: 1.7; color: var(--soft); }
+  .acts { display: flex; gap: 10px; margin-top: 22px; }
+  .btn { height: 50px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--text); color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; }
+  .btn.quiet { background: rgb(255 255 255 / 70%); color: var(--text); box-shadow: inset 0 0 0 1.5px var(--text); }
+  .src { position: absolute; font-size: 12px; color: var(--soft); }
+  .hint { position: absolute; margin: 0; font-size: 14px; font-weight: 600; color: var(--soft); }
+
+  /* 공통: 유리 동전 */
+  .coin { position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; cursor: pointer; --d: 124px; }
+  .disc { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; width: var(--d); height: var(--d); border-radius: 50%; color: #fff;
+    background:
+      radial-gradient(circle at 32% 24%, rgb(255 255 255 / 95%) 0 7%, rgb(255 255 255 / 38%) 20%, transparent 44%),
+      radial-gradient(circle at 72% 82%, hsl(calc(var(--h) + 40) 95% 78% / 90%), transparent 55%),
+      conic-gradient(from 210deg, hsl(var(--h) 85% 76%), hsl(calc(var(--h) + 60) 85% 80%), hsl(calc(var(--h) + 140) 80% 82%), hsl(calc(var(--h) - 40) 85% 80%), hsl(var(--h) 85% 76%));
+    box-shadow:
+      inset 0 0 0 7px rgb(255 255 255 / 48%), inset 0 0 0 9px hsl(var(--h) 70% 72% / 60%),
+      inset 0 -16px 26px hsl(var(--h) 60% 42% / 38%),
+      7px 5px 0 -1px hsl(var(--h) 45% 68%), 10px 8px 0 -1px hsl(var(--h) 40% 58% / 85%),
+      0 36px 40px -22px rgb(40 50 120 / 55%); }
+  .disc b { font-size: calc(var(--d) * .32); line-height: 1; font-weight: 800; text-shadow: 0 2px 8px hsl(var(--h) 60% 30% / 55%); }
+  .disc small { margin-top: 4px; font-size: 12px; font-weight: 700; letter-spacing: .02em; text-shadow: 0 1px 4px hsl(var(--h) 60% 30% / 60%); }
+  .cap { position: absolute; left: 50%; top: calc(100% + 14px); transform: translateX(-50%); white-space: nowrap; padding: 6px 12px; border-radius: 999px; background: rgb(255 255 255 / 78%); font-size: 13px; font-weight: 700; box-shadow: 0 6px 16px -8px rgb(30 40 90 / 40%); transition: opacity .3s; }
+  .coin:focus-visible { outline: none; }
+  .coin:focus-visible .disc { outline: 3px solid var(--blue); outline-offset: 6px; }
+  .coin[aria-pressed="true"] .cap { opacity: 0; }
+
+  /* 공통: 판정 표시 */
+  .read .k { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .04em; opacity: .7; }
+  .read .v { margin: 2px 0 0; font-size: 28px; font-weight: 800; letter-spacing: -.03em; }
+  .read .why { margin: 4px 0 0; font-size: 13px; line-height: 1.5; opacity: .85; }
+  .read dl { margin: 14px 0 0; display: grid; gap: 8px; }
+  .read dl div { display: flex; align-items: baseline; gap: 6px; }
+  .read dt { width: 62px; font-size: 13px; opacity: .75; }
+  .read dd { margin: 0; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .read dd span { font-size: 12px; font-weight: 600; opacity: .7; margin-left: 2px; }
+  .read dd em { margin-left: auto; font-style: normal; font-size: 13px; font-weight: 700; color: var(--teal); }
+  .read dd + dd { margin-left: auto; }
+  .read .flash { animation: flash .6s ease; }
+  @keyframes flash { from { opacity: 0; transform: translateY(6px); } }
+
+  /* ───── A. 레일과 기계 ───── */
+  #va .stage { background: radial-gradient(ellipse 70% 80% at 85% 20%, #d9e2ff 0, transparent 60%), radial-gradient(ellipse 60% 70% at 10% 0, #cfeefd 0, transparent 65%), linear-gradient(180deg, #f6f7fb, #e9ecf5); }
+  #va .copy { position: absolute; left: 48px; top: 44px; width: 470px; }
+  #va .rail { position: absolute; inset: 0; pointer-events: none; }
+  #va .coin { offset-path: path("M 30 545 C 180 548, 250 470, 400 482 S 610 525, 776 418"); offset-anchor: 50% 92%; offset-rotate: 0deg; transition: offset-distance .9s cubic-bezier(.45, .05, .3, 1), opacity .3s .7s, scale .3s .65s; }
+  #va .coin .disc { transform: perspective(500px) rotateY(-24deg); }
+  #va .coin[aria-pressed="true"] { opacity: 0; scale: .55; pointer-events: none; }
+  #va .mach { position: absolute; left: 770px; top: 150px; width: 290px; height: 410px; border-radius: 48px; background: linear-gradient(160deg, #fff 0%, #f2f4fa 55%, #dde2f0 100%); box-shadow: inset -10px -16px 30px rgb(120 130 170 / 25%), inset 8px 8px 20px #fff, 0 50px 60px -30px rgb(30 40 90 / 45%); }
+  #va .dome { position: absolute; left: 78px; top: -118px; width: 134px; height: 140px; border-radius: 67px 67px 18px 18px; background: linear-gradient(180deg, rgb(255 255 255 / 75%), rgb(214 222 255 / 35%)); box-shadow: inset 0 0 0 2px rgb(255 255 255 / 85%), inset 0 -46px 50px rgb(80 100 255 / 45%), 0 10px 30px -10px rgb(80 100 255 / 40%); transition: box-shadow .4s; }
+  #va .mach.pulse .dome { box-shadow: inset 0 0 0 2px #fff, inset 0 -90px 60px rgb(80 110 255 / 75%), 0 10px 50px 0 rgb(80 110 255 / 55%); }
+  #va .slot { position: absolute; left: -7px; top: 232px; width: 18px; height: 86px; border-radius: 9px; background: var(--night); box-shadow: 0 0 24px 4px rgb(80 120 255 / 55%); }
+  #va .screen { position: absolute; left: 26px; right: 26px; top: 34px; height: 300px; padding: 22px 22px 0; border-radius: 26px; background: linear-gradient(180deg, #0f2147, var(--night)); color: #eaf2ff; box-shadow: inset 0 -30px 40px -20px rgb(80 120 255 / 55%), inset 0 0 0 1px rgb(255 255 255 / 10%); }
+  #va .knobs { position: absolute; left: 0; right: 0; bottom: 28px; display: flex; justify-content: center; gap: 12px; }
+  #va .knobs i { width: 34px; height: 12px; border-radius: 6px; background: #e4e8f3; box-shadow: inset 0 1px 2px rgb(0 0 0 / 12%); }
+  #va .knobs i:first-child { background: var(--teal); }
+  #va .hint { left: 48px; top: 330px; }
+  #va .src { right: 40px; bottom: 14px; }
+
+  /* ───── B. 떠 있는 동전 ───── */
+  #vb .stage { background: radial-gradient(ellipse 60% 55% at 50% 0, #cfeefd 0, transparent 70%), radial-gradient(ellipse 55% 60% at 50% 100%, #dfe3ff 0, transparent 70%), #f3f4f8; }
+  #vb .copy { position: absolute; left: 200px; right: 200px; top: 40px; text-align: center; }
+  #vb .copy .acts { justify-content: center; }
+  #vb .coin { --d: 140px; transition: left .8s cubic-bezier(.5, 0, .25, 1), top .8s cubic-bezier(.5, 0, .25, 1); }
+  #vb .coin .float { display: block; animation: bob 4.5s ease-in-out infinite; animation-delay: var(--delay); }
+  #vb .coin .disc { transition: transform .8s; }
+  #vb .coin.side-l .disc { transform: perspective(500px) rotateY(28deg) rotateZ(-8deg); }
+  #vb .coin.side-r .disc { transform: perspective(500px) rotateY(-28deg) rotateZ(8deg); }
+  #vb .coin[aria-pressed="true"] .float { animation: none; }
+  #vb .coin[aria-pressed="true"] .disc { transform: none; }
+  @keyframes bob { 50% { transform: translateY(-12px); } }
+  #vb .reader { position: absolute; left: 280px; top: 430px; width: 540px; height: 150px; z-index: 2; border-radius: 28px 28px 40px 40px; background: linear-gradient(180deg, #fff, #eef1f9); box-shadow: inset 0 -12px 24px rgb(120 130 170 / 22%), 0 40px 50px -28px rgb(30 40 90 / 45%); padding: 22px 34px; }
+  #vb .reader .flash { display: grid; grid-template-columns: 1fr 1fr; column-gap: 34px; align-items: center; }
+  #vb .reader .flash > p { grid-column: 1; }
+  #vb .reader .flash dl { grid-column: 2; grid-row: 1 / 4; }
+  #vb .reader::before { content: ""; position: absolute; left: 50%; top: -6px; width: 190px; height: 14px; margin-left: -95px; border-radius: 7px; background: var(--night); box-shadow: 0 0 22px 4px rgb(80 120 255 / 55%); }
+  #vb .read .v { font-size: 26px; }
+  #vb .read dl { margin: 0; gap: 4px; }
+  #vb .read dd { font-size: 17px; }
+  #vb .read dd em { color: #0b8a84; }
+  #vb .hint { left: 0; right: 0; top: 590px; text-align: center; display: none; }
+  #vb .src { left: 0; right: 0; bottom: 0; text-align: center; }
+  #vb .stage { height: 620px; }
+
+  /* ───── C. 유리 카트리지 ───── */
+  #vc .stage { background: radial-gradient(ellipse 82% 88% at 50% 0, var(--sky) 0 40%, var(--lilac) 72%, #f4f6fb 100%); }
+  #vc .shelf { position: absolute; left: 24px; top: 312px; width: 560px; height: 26px; border-radius: 13px; background: linear-gradient(180deg, rgb(255 255 255 / 85%), rgb(255 255 255 / 30%)); box-shadow: 0 18px 30px -16px rgb(30 40 90 / 40%), inset 0 1px 0 #fff; }
+  #vc .ghost { position: absolute; width: 150px; height: 196px; border-radius: 22px; border: 2px dashed rgb(7 26 56 / 22%); }
+  #vc .cart { position: absolute; left: 0; top: 0; width: 150px; height: 196px; padding: 18px 16px; border: 0; border-radius: 22px; text-align: left; cursor: pointer; display: flex; flex-direction: column; color: var(--text);
+    background: linear-gradient(150deg, rgb(255 255 255 / 75%), hsl(var(--h) 80% 86% / 45%) 60%, hsl(calc(var(--h) + 60) 80% 84% / 55%));
+    backdrop-filter: blur(14px);
+    box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 85%), inset 0 -30px 40px -20px hsl(var(--h) 70% 60% / 45%), 0 30px 36px -22px rgb(30 40 90 / 55%);
+    transition: left .7s cubic-bezier(.45, .05, .3, 1), top .7s cubic-bezier(.45, .05, .3, 1), transform .3s; }
+  #vc .cart::after { content: ""; position: absolute; left: 16px; right: 16px; bottom: 12px; height: 8px; border-radius: 4px; background: conic-gradient(from 90deg, hsl(var(--h) 85% 70%), hsl(calc(var(--h) + 120) 85% 72%), hsl(calc(var(--h) + 240) 85% 72%), hsl(var(--h) 85% 70%)); }
+  #vc .cart strong { font-size: 17px; line-height: 1.3; }
+  #vc .cart small { font-size: 13px; color: var(--soft); margin-top: 2px; }
+  #vc .cart .dots { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; margin-bottom: 18px; max-width: 106px; }
+  #vc .cart .dots i { width: 9px; height: 9px; border-radius: 3px; background: hsl(var(--h) 60% 45% / 75%); }
+  #vc .cart:not([aria-pressed="true"]):hover { transform: translateY(-10px); }
+  #vc .cart:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+  #vc .console { position: absolute; left: 610px; top: 30px; width: 460px; height: 362px; z-index: 2; border-radius: 34px; background: linear-gradient(160deg, rgb(255 255 255 / 62%), rgb(255 255 255 / 30%)); backdrop-filter: blur(22px); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 85%), 0 40px 60px -34px rgb(30 40 90 / 55%); }
+  #vc .bay { position: absolute; left: 24px; top: 24px; width: 166px; height: 212px; border-radius: 26px; background: rgb(7 26 56 / 8%); box-shadow: inset 0 6px 14px rgb(7 26 56 / 18%); }
+  #vc .cart[aria-pressed="true"] { z-index: 3; box-shadow: inset 0 0 0 1.5px #fff, inset 0 -30px 40px -20px hsl(var(--h) 70% 60% / 45%), 0 0 0 4px rgb(49 95 223 / 25%), 0 10px 20px -10px rgb(30 40 90 / 45%); }
+  #vc .read { position: absolute; left: 214px; top: 28px; right: 26px; }
+  #vc .read dd em { color: #0b6a86; }
+  #vc .glow { position: absolute; left: 24px; right: 24px; bottom: 20px; height: 46px; border-radius: 16px; background: rgb(255 255 255 / 55%); display: flex; align-items: center; padding: 0 18px; gap: 10px; font-size: 13px; font-weight: 600; color: var(--soft); }
+  #vc .glow i { width: 10px; height: 10px; border-radius: 50%; background: var(--teal); }
+  #vc .copy { position: absolute; left: 40px; right: 40px; top: 428px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px; align-items: end; }
+  #vc h1 { font-size: 64px; }
+  #vc .copy .lead { margin: 0; }
+  #vc .hint { left: 30px; top: 20px; }
+  #vc .src { right: 40px; top: 404px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="lab-bar" role="tablist" aria-label="시안">
+    <p>히어로 시안 · 도구를 눌러 보세요</p>
+    <button role="tab" aria-selected="true" data-v="va">A 레일과 기계</button>
+    <button role="tab" aria-selected="false" data-v="vb">B 떠 있는 동전</button>
+    <button role="tab" aria-selected="false" data-v="vc">C 유리 카트리지</button>
+  </div>
+
+  <!-- A -->
+  <section class="variant on" id="va" aria-label="A 레일과 기계">
+    <div class="fit"><div class="stage">
+      <div class="copy">
+        <h1>끼워 보고<br>결정하세요</h1>
+        <p class="lead">LLM 에이전트의 한 자리만 바꾸고 같은 문제로 시험해요. 바꿔도 될지 알려드려요.</p>
+        <div class="acts"><button class="btn">첫 비교 시작하기</button><button class="btn quiet">결과 예시 먼저 보기</button></div>
+      </div>
+      <svg class="rail" viewBox="0 0 1100 600" aria-hidden="true">
+        <defs>
+          <linearGradient id="railg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#c9d2ec" stop-opacity=".9"/></linearGradient>
+        </defs>
+        <path d="M 30 545 C 180 548, 250 470, 400 482 S 610 525, 776 418" fill="none" stroke="rgb(30 40 90 / 18%)" stroke-width="44" stroke-linecap="round" transform="translate(0 14)"/>
+        <path d="M 30 545 C 180 548, 250 470, 400 482 S 610 525, 776 418" fill="none" stroke="url(#railg)" stroke-width="40" stroke-linecap="round"/>
+        <path d="M 30 545 C 180 548, 250 470, 400 482 S 610 525, 776 418" fill="none" stroke="#b9c4ff" stroke-width="6" stroke-linecap="round" opacity=".9"/>
+        <path d="M 30 545 C 180 548, 250 470, 400 482 S 610 525, 776 418" fill="none" stroke="#fff" stroke-width="2" transform="translate(0 -17)" opacity=".9"/>
+      </svg>
+      <p class="hint" id="va-hint">동전을 눌러 기계에 넣어 보세요</p>
+      <div class="mach" aria-hidden="false">
+        <span class="dome" aria-hidden="true"></span>
+        <span class="slot" aria-hidden="true"></span>
+        <div class="screen"><div class="read" aria-live="polite"></div></div>
+        <div class="knobs" aria-hidden="true"><i></i><i></i><i></i></div>
+      </div>
+      <div class="coins" role="group" aria-labelledby="va-hint"></div>
+      <p class="src">채점 검증 전 예시 · 연습용 GitHub 데이터 · 46문제를 2번씩</p>
+    </div></div>
+    <p class="note"><b>A.</b> 첫 번째 레퍼런스처럼 투명한 레일 끝에 하얀 기계가 있어요. 동전을 누르면 레일을 타고 굴러가 기계 옆 슬롯으로 들어가고, 위쪽 유리 돔이 빛난 뒤 화면의 판정이 바뀌어요. 글은 왼쪽 위, 장치는 오른쪽이에요.</p>
+  </section>
+
+  <!-- B -->
+  <section class="variant" id="vb" aria-label="B 떠 있는 동전">
+    <div class="fit"><div class="stage">
+      <div class="copy">
+        <h1>끼워 보고 결정하세요</h1>
+        <p class="lead">LLM 에이전트의 한 자리만 바꾸고 같은 문제로 시험해요. 바꿔도 될지 알려드려요.</p>
+        <div class="acts"><button class="btn">첫 비교 시작하기</button><button class="btn quiet">결과 예시 먼저 보기</button></div>
+      </div>
+      <p class="hint" id="vb-hint">양옆 동전을 눌러 가운데에 끼워 보세요</p>
+      <div class="coins" role="group" aria-labelledby="vb-hint"></div>
+      <div class="reader"><div class="read" aria-live="polite"></div></div>
+      <p class="src">채점 검증 전 예시 · 연습용 GitHub 데이터 · 46문제를 2번씩</p>
+    </div></div>
+    <p class="note"><b>B.</b> 두 번째 레퍼런스처럼 가운데 정렬 제목 아래에 유리 동전이 떠 있어요. 끼운 동전은 가운데 판독기 슬롯에 반쯤 들어가 있고, 양옆 동전을 누르면 서로 자리를 바꿔요. 판정은 판독기 앞면에 보여요.</p>
+  </section>
+
+  <!-- C -->
+  <section class="variant" id="vc" aria-label="C 유리 카트리지">
+    <div class="fit"><div class="stage">
+      <p class="hint" id="vc-hint">도구를 눌러서 끼워 보세요</p>
+      <div class="shelf" aria-hidden="true"></div>
+      <div class="ghosts" aria-hidden="true"></div>
+      <div class="console">
+        <span class="bay" aria-hidden="true"></span>
+        <div class="read" aria-live="polite"></div>
+        <p class="glow" aria-hidden="true"><i></i>같은 문제 92번으로 시험했어요</p>
+      </div>
+      <div class="carts" role="group" aria-labelledby="vc-hint"></div>
+      <p class="src">채점 검증 전 예시 · 연습용 GitHub 데이터 · 46문제를 2번씩</p>
+      <div class="copy">
+        <h1>끼워 보고<br>결정하세요</h1>
+        <div>
+          <p class="lead">LLM 에이전트의 한 자리만 바꾸고 같은 문제로 시험해요. 바꿔도 될지 알려드려요.</p>
+          <div class="acts"><button class="btn">첫 비교 시작하기</button><button class="btn quiet">결과 예시 먼저 보기</button></div>
+        </div>
+      </div>
+    </div></div>
+    <p class="note"><b>C.</b> 지금 구성(카트리지를 기계에 끼우기)을 그대로 두고 재질만 바꿨어요. 남색 카드 대신 서리 낀 유리 카트리지, 남색 기계 대신 반투명 유리 콘솔이에요. 가장 적게 바뀌는 안이에요.</p>
+  </section>
+
+<script>
+  // 메인 페이지와 같은 예시 값(채점 검증 전). B = 지금 쓰는 도구(기준).
+  const tools = {
+    B: { name: "지금 쓰는 도구", size: 26, correct: 76, total: 92, perRun: 2.15, seconds: 1.9, label: "비교 기준", why: "다른 도구를 이 값과 비교해요.", h: 250 },
+    C: { name: "필요한 것만", size: 8, correct: 91, total: 92, perRun: 1.46, seconds: 1.8, label: "조건부 채택", why: "확신하긴 이르지만, 비용이 줄었어요.", h: 185 },
+    A: { name: "직접 만든 도구", size: 1, correct: 72, total: 92, perRun: 0.69, seconds: 1.7, label: "판단 보류", why: "비용은 줄었지만, 더 많이 틀릴 수 있어요.", h: 315 },
+  };
+  const order = ["B", "C", "A"];
+  let picked = "C";
+  const signed = (n, d = 0) => (n > 0 ? "+" : n < 0 ? "−" : "±") + Math.abs(n).toFixed(d);
+
+  function readout(id) {
+    const t = tools[id], b = tools.B, cmp = id !== "B";
+    const row = (k, v, u, c) => `<div><dt>${k}</dt><dd>${v}<span>${u}</span></dd>${cmp ? `<dd><em>${c}</em></dd>` : ""}</div>`;
+    return `<div class="flash"><p class="k">판정 · ${t.name}</p><p class="v">${t.label}</p><p class="why">${t.why}</p><dl>
+      ${row("정답", t.correct, "/" + t.total, signed(t.correct - b.correct) + "번")}
+      ${row("1회 비용", t.perRun.toFixed(2), "원", signed(t.perRun - b.perRun, 2) + "원")}
+      ${row("답변 시간", t.seconds.toFixed(1), "초", signed(t.seconds - b.seconds, 1) + "초")}</dl></div>`;
+  }
+  const disc = (id) => `<span class="disc"><b>${tools[id].size}</b><small>도구</small></span>`;
+
+  // A, B: 동전 만들기
+  for (const v of ["va", "vb"]) {
+    const box = document.querySelector(`#${v} .coins`);
+    order.forEach((id, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "coin"; b.dataset.id = id;
+      b.style.setProperty("--h", tools[id].h); b.style.setProperty("--delay", `${-i * 1.3}s`);
+      b.setAttribute("aria-label", `${tools[id].name} 끼우기, 도구 ${tools[id].size}개`);
+      b.innerHTML = (v === "vb" ? `<span class="float">${disc(id)}</span>` : disc(id)) + `<span class="cap">${tools[id].name}</span>`;
+      b.onclick = () => pick(id);
+      box.append(b);
+    });
+  }
+  // C: 카트리지 만들기
+  const home = (i) => ({ left: 40 + i * 180, top: 118 });
+  order.forEach((id, i) => {
+    const g = document.createElement("span"); g.className = "ghost"; Object.assign(g.style, { left: home(i).left + "px", top: home(i).top + "px" });
+    document.querySelector("#vc .ghosts").append(g);
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "cart"; b.dataset.id = id; b.style.setProperty("--h", tools[id].h);
+    b.innerHTML = `<strong>${tools[id].name}</strong><small>도구 ${tools[id].size}개</small><span class="dots" aria-hidden="true">${"<i></i>".repeat(tools[id].size)}</span>`;
+    b.onclick = () => pick(id);
+    document.querySelector("#vc .carts").append(b);
+  });
+
+  function place() {
+    // A: 레일 위 자리. 끼운 동전은 레일 끝(100%)까지 굴러가 슬롯으로 들어감
+    const railHome = { B: "10%", C: "33%", A: "56%" };
+    document.querySelectorAll("#va .coin").forEach((c) => {
+      const on = c.dataset.id === picked;
+      c.setAttribute("aria-pressed", on); c.style.offsetDistance = on ? "100%" : railHome[c.dataset.id];
+    });
+    // B: 끼운 동전은 가운데, 나머지는 순서대로 왼쪽·오른쪽
+    const rest = order.filter((id) => id !== picked);
+    document.querySelectorAll("#vb .coin").forEach((c) => {
+      const id = c.dataset.id, on = id === picked, side = rest.indexOf(id);
+      c.setAttribute("aria-pressed", on);
+      c.classList.toggle("side-l", side === 0); c.classList.toggle("side-r", side === 1);
+      const pos = on ? { left: 480, top: 330 } : side === 0 ? { left: 150, top: 290 } : { left: 810, top: 290 };
+      c.style.left = pos.left + "px"; c.style.top = pos.top + "px";
+    });
+    // C: 끼운 카트리지는 콘솔의 자리로
+    document.querySelectorAll("#vc .cart").forEach((c) => {
+      const on = c.dataset.id === picked, p = on ? { left: 618, top: 52 } : home(order.indexOf(c.dataset.id));
+      c.setAttribute("aria-pressed", on); c.style.left = p.left + "px"; c.style.top = p.top + "px";
+    });
+  }
+  function pick(id, now) {
+    if (id === picked && !now) return;
+    picked = id; place();
+    const mach = document.querySelector("#va .mach");
+    const show = () => document.querySelectorAll(".read").forEach((r) => (r.innerHTML = readout(id)));
+    if (now) return show();
+    mach.classList.remove("pulse");
+    setTimeout(() => { mach.classList.add("pulse"); show(); setTimeout(() => mach.classList.remove("pulse"), 700); }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 750);
+  }
+
+  // 화면 폭에 맞춰 무대를 줄임 (시안용)
+  function fit() {
+    document.querySelectorAll(".fit").forEach((f) => {
+      const s = f.querySelector(".stage"), k = Math.min(1, f.clientWidth / 1100);
+      s.style.transform = `scale(${k})`; f.style.height = s.offsetHeight * k + "px";
+      s.style.left = Math.max(0, (f.clientWidth - 1100) / 2) + "px";
+    });
+  }
+  addEventListener("resize", fit);
+  document.querySelectorAll("[role=tab]").forEach((t) => t.onclick = () => {
+    document.querySelectorAll("[role=tab]").forEach((x) => x.setAttribute("aria-selected", x === t));
+    document.querySelectorAll(".variant").forEach((v) => v.classList.toggle("on", v.id === t.dataset.v));
+    fit();
+  });
+  pick(picked, true); fit();
+</script>
+</body>
+</html>

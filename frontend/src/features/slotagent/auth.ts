@@ -27,7 +27,7 @@ export async function startLogin(provider: Provider, body: { consent_version?: s
   const { ok, data } = await send(`${provider}/login`, {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
   });
-  if (!ok) throw new Error(data?.message ?? "로그인이 필요합니다.");
+  if (!ok) throw new Error(data?.message ?? "로그인하지 못했어요. 잠시 뒤 다시 시도해 주세요.");
   window.location.assign(data.authorize_url);
 }
 

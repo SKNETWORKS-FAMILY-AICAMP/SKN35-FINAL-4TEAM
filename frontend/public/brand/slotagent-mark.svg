@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SlotAgent">
+  <!-- 맞물린 S: 고정된 부분은 남색, 바꿔 보는 한 자리(가운데 막대)는 서비스 파란색 -->
+  <g transform="translate(6.8 0) skewX(-12)">
+    <path fill="#071a38" d="M14 4h34v12H20v6H8V10a6 6 0 0 1 6-6z"/>
+    <rect fill="#315fdf" x="16" y="26" width="44" height="12" rx="3"/>
+    <path fill="#071a38" d="M8 48h40v6a6 6 0 0 1-6 6H8zM36 42h12v6H36z"/>
+  </g>
+</svg>

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SlotAgent 히어로 시안 2 · 실제 도구 로고</title>
+<style>
+  :root { --text: #071a38; --soft: #43526b; --blue: #315fdf; --teal: #1fcfc5; --sky: #8ad2f5; --lilac: #d5dbff; --night: #0b1834; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Noto Sans KR", "Pretendard", "Malgun Gothic", system-ui, sans-serif; color: var(--text); background: #eef1f8; }
+  button { font: inherit; color: inherit; }
+  .lab-bar { position: sticky; top: 0; z-index: 10; display: flex; gap: 8px; align-items: center; padding: 12px 24px; background: rgb(255 255 255 / 80%); backdrop-filter: blur(12px); border-bottom: 1px solid #dfe5f2; }
+  .lab-bar p { margin: 0 12px 0 0; font-size: 14px; color: var(--soft); }
+  .lab-bar button { height: 40px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; cursor: pointer; font-size: 15px; }
+  .lab-bar button[aria-selected="true"] { background: var(--text); color: #fff; }
+  .variant { display: none; }
+  .variant.on { display: block; }
+  .fit { position: relative; max-width: 1200px; margin: 0 auto; overflow: hidden; }
+  .stage { position: absolute; left: 0; top: 0; width: 1100px; height: 620px; transform-origin: 0 0; }
+  .note { max-width: 1100px; margin: 0 auto; padding: 8px 24px 40px; color: var(--soft); font-size: 14px; line-height: 1.7; }
+  .note b { color: var(--text); }
+  svg.logo { display: block; width: 100%; height: 100%; }
+
+  h1 { margin: 0; font-size: 52px; line-height: 1.15; letter-spacing: -.035em; font-weight: 800; }
+  .lead { margin: 14px 0 0; font-size: 17px; line-height: 1.7; color: var(--soft); }
+  .acts { display: flex; gap: 10px; margin-top: 22px; }
+  .btn { height: 50px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--text); color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; }
+  .btn.quiet { background: rgb(255 255 255 / 70%); color: var(--text); box-shadow: inset 0 0 0 1.5px var(--text); }
+  .src { position: absolute; margin: 0; font-size: 12px; color: var(--soft); }
+  .hint { position: absolute; margin: 0; font-size: 14px; font-weight: 600; color: var(--soft); }
+
+  /* 로고 한 개를 담는 유리 토큰 */
+  .tok { position: absolute; display: grid; place-items: center; width: var(--s); height: var(--s); border-radius: 50%; padding: calc(var(--s) * .2);
+    background: radial-gradient(circle at 32% 24%, #fff 0 10%, rgb(255 255 255 / 70%) 30%, rgb(236 240 255 / 75%) 70%), conic-gradient(from 200deg, #c9bdff, #a8e4fb, #b6f4ea, #f6c9f2, #c9bdff);
+    box-shadow: inset 0 0 0 2px rgb(255 255 255 / 85%), inset 0 -6px 10px rgb(90 100 200 / 22%), 3px 3px 0 -1px #c7cdf0, 0 10px 14px -8px rgb(30 40 90 / 45%); }
+  .tok.custom { background: radial-gradient(circle at 32% 24%, #fff 0 8%, rgb(255 255 255 / 40%) 26%, transparent 50%), conic-gradient(from 210deg, #8f7bff, #6fd0f6, #69ead8, #f09ae6, #8f7bff); }
+
+  /* 로고 묶음 (겹친 작은 원) */
+  .stack { display: flex; }
+  .stack i { display: grid; place-items: center; width: 34px; height: 34px; padding: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgb(255 255 255 / 90%), 0 4px 10px -4px rgb(30 40 90 / 40%); }
+  .stack i + i { margin-left: -8px; }
+
+  /* 판정 */
+  .read .k { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .04em; opacity: .7; }
+  .read .v { margin: 2px 0 0; font-size: 28px; font-weight: 800; letter-spacing: -.03em; }
+  .read .why { margin: 4px 0 0; font-size: 13px; line-height: 1.5; opacity: .85; }
+  .read dl { margin: 14px 0 0; display: grid; gap: 8px; }
+  .read dl div { display: flex; align-items: baseline; gap: 6px; }
+  .read dt { width: 62px; font-size: 13px; opacity: .75; }
+  .read dd { margin: 0; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .read dd span { font-size: 12px; font-weight: 600; opacity: .7; margin-left: 2px; }
+  .read dd em { font-style: normal; font-size: 13px; font-weight: 700; color: var(--teal); }
+  .read dd + dd { margin-left: auto; }
+  .flash { animation: flash .6s ease; }
+  @keyframes flash { from { opacity: 0; transform: translateY(6px); } }
+
+  /* ───── D. 유리 통에 쏟아지는 도구 ───── */
+  #vd .stage { background: radial-gradient(ellipse 60% 80% at 85% 10%, #d9e2ff 0, transparent 60%), radial-gradient(ellipse 60% 70% at 5% 0, #cfeefd 0, transparent 65%), linear-gradient(180deg, #f6f7fb, #e9ecf5); }
+  #vd .copy { position: absolute; left: 48px; top: 40px; width: 480px; }
+  #vd .hint { left: 48px; top: 330px; }
+  #vd .picks { position: absolute; left: 48px; top: 362px; display: grid; gap: 12px; width: 470px; }
+  #vd .pick { display: flex; align-items: center; gap: 14px; height: 66px; padding: 0 18px; border: 0; border-radius: 20px; cursor: pointer; text-align: left; background: rgb(255 255 255 / 62%); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 90%), 0 12px 24px -18px rgb(30 40 90 / 50%); transition: box-shadow .25s, transform .25s; }
+  #vd .pick:hover { transform: translateX(4px); }
+  #vd .pick[aria-pressed="true"] { background: #fff; box-shadow: inset 0 0 0 2px var(--blue), 0 16px 30px -18px rgb(49 95 223 / 60%); }
+  #vd .pick strong { font-size: 16px; }
+  #vd .pick small { margin-left: auto; font-size: 14px; color: var(--soft); font-weight: 600; }
+  #vd .pick:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  #vd .jar { position: absolute; left: 726px; top: 24px; width: 290px; height: 300px; border-radius: 120px 120px 26px 26px; overflow: hidden;
+    background: linear-gradient(90deg, rgb(255 255 255 / 55%), rgb(255 255 255 / 15%) 30%, rgb(255 255 255 / 10%) 70%, rgb(255 255 255 / 45%)), linear-gradient(180deg, rgb(222 230 255 / 40%), rgb(200 212 255 / 55%));
+    box-shadow: inset 0 0 0 2px rgb(255 255 255 / 90%), inset 0 -60px 60px -20px rgb(90 110 255 / 35%); }
+  #vd .jar::after { content: ""; position: absolute; left: 30px; top: 34px; width: 16px; height: 200px; border-radius: 8px; background: linear-gradient(180deg, rgb(255 255 255 / 85%), rgb(255 255 255 / 0)); }
+  #vd .jar .tok { transition: top .7s cubic-bezier(.5, 0, .4, 1.25), opacity .35s; }
+  #vd .jar .tok.out { opacity: 0; }
+  #vd .neck { position: absolute; left: 716px; top: 314px; width: 310px; height: 22px; border-radius: 10px; background: linear-gradient(180deg, #fff, #dfe4f1); box-shadow: 0 4px 10px -4px rgb(30 40 90 / 35%); }
+  #vd .mach { position: absolute; left: 680px; top: 332px; width: 382px; height: 262px; border-radius: 40px; background: linear-gradient(160deg, #fff 0%, #f2f4fa 55%, #dde2f0 100%); box-shadow: inset -10px -16px 30px rgb(120 130 170 / 25%), inset 8px 8px 20px #fff, 0 50px 60px -30px rgb(30 40 90 / 45%); }
+  #vd .screen { position: absolute; left: 22px; right: 22px; top: 20px; bottom: 22px; padding: 18px 22px; border-radius: 24px; background: linear-gradient(180deg, #0f2147, var(--night)); color: #eaf2ff; }
+  #vd .screen .read .v { font-size: 24px; }
+  #vd .screen .read dl { margin-top: 10px; gap: 4px; }
+  #vd .screen .read dd { font-size: 18px; }
+  #vd .src { right: 38px; bottom: 6px; }
+
+  /* ───── E. 에이전트의 도구 자리 ───── */
+  #ve .stage { background: radial-gradient(ellipse 82% 70% at 50% 0, var(--sky) 0 30%, var(--lilac) 65%, #f4f6fb 100%); }
+  #ve .copy { position: absolute; left: 40px; right: 40px; top: 34px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: end; }
+  #ve .copy .lead { margin: 0; }
+  #ve .copy .acts { margin-top: 16px; }
+  #ve .hint { left: 40px; top: 190px; }
+  #ve .ghost { position: absolute; width: 380px; height: 118px; border-radius: 22px; border: 2px dashed rgb(7 26 56 / 20%); }
+  #ve .tray { position: absolute; left: 0; top: 0; width: 380px; height: 118px; padding: 12px 16px; border: 0; border-radius: 22px; cursor: pointer; text-align: left; display: grid; grid-template-rows: auto 1fr; gap: 8px;
+    background: linear-gradient(150deg, rgb(255 255 255 / 80%), rgb(255 255 255 / 45%)); backdrop-filter: blur(14px);
+    box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 90%), 0 22px 30px -22px rgb(30 40 90 / 55%);
+    transition: left .7s cubic-bezier(.45, .05, .3, 1), top .7s cubic-bezier(.45, .05, .3, 1), transform .25s, box-shadow .3s; }
+  #ve .tray:not([aria-pressed="true"]):hover { transform: translateX(6px); }
+  #ve .tray[aria-pressed="true"] { z-index: 3; background: #fff; box-shadow: inset 0 0 0 2px var(--blue), 0 10px 20px -12px rgb(30 40 90 / 45%); }
+  #ve .tray:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  #ve .tray .top { display: flex; align-items: center; gap: 12px; }
+  #ve .tray strong { font-size: 16px; }
+  #ve .tray .top small { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--soft); }
+  #ve .chips { display: flex; flex-wrap: wrap; gap: 5px; align-content: start; }
+  #ve .chips code { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 8px; border-radius: 7px; background: rgb(7 26 56 / 6%); font: 600 12px/1 ui-monospace, "Cascadia Mono", Consolas, monospace; color: var(--text); }
+  #ve .chips code svg { width: 13px; height: 13px; }
+  #ve .chips .more { background: none; color: var(--soft); }
+  #ve .chips p { margin: 0; font-size: 13px; color: var(--soft); line-height: 1.5; }
+  #ve .agent { position: absolute; left: 456px; top: 186px; width: 604px; height: 410px; padding: 24px; border-radius: 30px; background: rgb(255 255 255 / 55%); backdrop-filter: blur(20px); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 90%), 0 40px 60px -34px rgb(30 40 90 / 55%); }
+  #ve .agent header { display: flex; align-items: center; gap: 12px; }
+  #ve .agent header .face { width: 44px; height: 44px; border-radius: 14px; background: var(--text); display: grid; place-items: center; }
+  #ve .agent header .face::before { content: ""; width: 18px; height: 14px; border-radius: 4px; background: #fff; box-shadow: 0 -8px 0 -5px #fff; }
+  #ve .agent header b { display: block; font-size: 17px; }
+  #ve .agent header span { font-size: 13px; color: var(--soft); }
+  #ve .fixed { position: absolute; left: 24px; top: 114px; width: 168px; display: grid; gap: 10px; }
+  #ve .fixed div { height: 54px; padding: 8px 14px; border-radius: 16px; background: rgb(7 26 56 / 5%); }
+  #ve .fixed small { display: block; font-size: 11px; font-weight: 700; color: var(--soft); }
+  #ve .fixed b { font-size: 14px; }
+  #ve .socket { position: absolute; left: 204px; top: 110px; width: 384px; height: 122px; border-radius: 24px; background: rgb(49 95 223 / 8%); box-shadow: inset 0 4px 12px rgb(7 26 56 / 14%); }
+  #ve .socket::before { content: "바꾸는 자리 · 도구"; position: absolute; left: 14px; top: -22px; font-size: 12px; font-weight: 700; color: var(--blue); }
+  #ve .agent .read { position: absolute; left: 24px; right: 24px; bottom: 22px; display: grid; grid-template-columns: 1fr 1.15fr; gap: 28px; align-items: end; }
+  #ve .agent .read .flash { display: contents; }
+  #ve .agent .read dl { margin: 0; }
+  #ve .agent .read dd em { color: #0b6a86; }
+  #ve .src { right: 40px; bottom: 6px; }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+  <!-- 로고: GitHub mark, Slack 공식 4색 로고. 지표 조회 도구는 서비스가 정해지지 않아 막대 아이콘으로 둠 -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="gh" viewBox="0 0 24 24"><path fill="#181717" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
+    <symbol id="sl" viewBox="0 0 122.8 122.8"><path fill="#e01e5a" d="M25.8 77.6c0 7.1-5.8 12.9-12.9 12.9S0 84.7 0 77.6s5.8-12.9 12.9-12.9h12.9v12.9zm6.5 0c0-7.1 5.8-12.9 12.9-12.9s12.9 5.8 12.9 12.9v32.3c0 7.1-5.8 12.9-12.9 12.9s-12.9-5.8-12.9-12.9V77.6z"/><path fill="#36c5f0" d="M45.2 25.8c-7.1 0-12.9-5.8-12.9-12.9S38.1 0 45.2 0s12.9 5.8 12.9 12.9v12.9H45.2zm0 6.5c7.1 0 12.9 5.8 12.9 12.9s-5.8 12.9-12.9 12.9H12.9C5.8 58.1 0 52.3 0 45.2s5.8-12.9 12.9-12.9h32.3z"/><path fill="#2eb67d" d="M97 45.2c0-7.1 5.8-12.9 12.9-12.9s12.9 5.8 12.9 12.9-5.8 12.9-12.9 12.9H97V45.2zm-6.5 0c0 7.1-5.8 12.9-12.9 12.9s-12.9-5.8-12.9-12.9V12.9C64.7 5.8 70.5 0 77.6 0s12.9 5.8 12.9 12.9v32.3z"/><path fill="#ecb22e" d="M77.6 97c7.1 0 12.9 5.8 12.9 12.9s-5.8 12.9-12.9 12.9-12.9-5.8-12.9-12.9V97h12.9zm0-6.5c-7.1 0-12.9-5.8-12.9-12.9s5.8-12.9 12.9-12.9h32.3c7.1 0 12.9 5.8 12.9 12.9s-5.8 12.9-12.9 12.9H77.6z"/></symbol>
+    <symbol id="mt" viewBox="0 0 24 24"><rect x="3" y="12" width="4" height="9" rx="1.5" fill="#315fdf"/><rect x="10" y="7" width="4" height="14" rx="1.5" fill="#1fcfc5"/><rect x="17" y="3" width="4" height="18" rx="1.5" fill="#7a6bff"/></symbol>
+    <symbol id="cu" viewBox="0 0 24 24"><path fill="#fff" d="M5 4h6v6H5zM13 4h6v6h-6zM5 12h6v6H5z" opacity=".95"/><path fill="#fff" d="M13 12h6v6h-6z" opacity=".55"/></symbol>
+  </svg>
+
+  <div class="lab-bar" role="tablist" aria-label="시안">
+    <p>도구 로고 시안 · 도구 묶음을 눌러 보세요</p>
+    <button role="tab" aria-selected="true" data-v="vd">D 유리 통에 담긴 도구</button>
+    <button role="tab" aria-selected="false" data-v="ve">E 에이전트의 도구 자리</button>
+  </div>
+
+  <!-- D -->
+  <section class="variant on" id="vd" aria-label="D 유리 통에 담긴 도구">
+    <div class="fit"><div class="stage">
+      <div class="copy">
+        <h1>끼워 보고<br>결정하세요</h1>
+        <p class="lead">LLM 에이전트의 한 자리만 바꾸고 같은 문제로 시험해요. 바꿔도 될지 알려드려요.</p>
+        <div class="acts"><button class="btn">첫 비교 시작하기</button><button class="btn quiet">결과 예시 먼저 보기</button></div>
+      </div>
+      <p class="hint" id="vd-hint">도구 묶음을 골라 통에 담아 보세요</p>
+      <div class="picks" role="group" aria-labelledby="vd-hint"></div>
+      <div class="jar" aria-hidden="true"></div>
+      <span class="neck" aria-hidden="true"></span>
+      <div class="mach"><div class="screen"><div class="read" aria-live="polite"></div></div></div>
+      <p class="src">채점 검증 전 예시 · 연습용 GitHub 데이터 · 46문제를 2번씩</p>
+    </div></div>
+    <p class="note"><b>D.</b> 기계 위 유리 통 안에 고른 묶음의 도구가 하나씩 떨어져 쌓여요. 토큰 하나가 도구 하나예요. 26개는 작은 토큰이 가득 차고, 8개는 조금, 직접 만든 도구는 큰 토큰 하나만 들어가서 개수 차이가 한눈에 보여요.</p>
+  </section>
+
+  <!-- E -->
+  <section class="variant" id="ve" aria-label="E 에이전트의 도구 자리">
+    <div class="fit"><div class="stage">
+      <div class="copy">
+        <h1>끼워 보고 결정하세요</h1>
+        <div>
+          <p class="lead">LLM 에이전트의 한 자리만 바꾸고 같은 문제로 시험해요. 바꿔도 될지 알려드려요.</p>
+          <div class="acts"><button class="btn">첫 비교 시작하기</button><button class="btn quiet">결과 예시 먼저 보기</button></div>
+        </div>
+      </div>
+      <p class="hint" id="ve-hint">도구 묶음을 눌러 에이전트에 끼워 보세요</p>
+      <div class="ghosts" aria-hidden="true"></div>
+      <div class="agent">
+        <header><span class="face" aria-hidden="true"></span><div><b>우리 팀 GitHub 도우미</b><span>배포 상태와 이슈, PR을 찾아 팀에 알려줘요</span></div></header>
+        <div class="fixed"><div><small>모델 · 그대로</small><b>GPT-4.1 mini</b></div><div><small>지시문 · 그대로</small><b>지금 쓰는 것</b></div></div>
+        <span class="socket" aria-hidden="true"></span>
+        <div class="read" aria-live="polite"></div>
+      </div>
+      <div class="trays" role="group" aria-labelledby="ve-hint"></div>
+      <p class="src">채점 검증 전 예시 · 연습용 GitHub 데이터 · 46문제를 2번씩</p>
+    </div></div>
+    <p class="note"><b>E.</b> 예시 에이전트 카드를 크게 보여 주고, 모델과 지시문은 그대로 둔 채 도구 자리만 비워 뒀어요. 왼쪽 도구 묶음에는 서비스 로고와 실제 도구 이름이 보이고, 누르면 그 자리에 끼워져요. "한 자리만 바꾼다"는 설명이 그림으로 바로 보이는 안이에요.</p>
+  </section>
+
+<script>
+  // 메인 페이지와 같은 예시 값(채점 검증 전). 도구 구성(mix)은 평가팩 연습 도구 이름을 빌려 만든 예시예요.
+  const tools = {
+    B: { name: "지금 쓰는 도구", size: 26, correct: 76, total: 92, perRun: 2.15, seconds: 1.9, label: "비교 기준", why: "다른 도구를 이 값과 비교해요.",
+         mix: { gh: 17, sl: 3, mt: 6 }, chips: [["gh", "list_issues"], ["gh", "list_deployments"], ["mt", "query_metric_errors"]] },
+    C: { name: "필요한 것만", size: 8, correct: 91, total: 92, perRun: 1.46, seconds: 1.8, label: "조건부 채택", why: "확신하긴 이르지만, 비용이 줄었어요.",
+         mix: { gh: 6, sl: 1, mt: 1 }, chips: [["gh", "list_issues"], ["gh", "create_issue"], ["sl", "post_message"]] },
+    A: { name: "직접 만든 도구", size: 1, correct: 72, total: 92, perRun: 0.69, seconds: 1.7, label: "판단 보류", why: "비용은 줄었지만, 더 많이 틀릴 수 있어요.",
+         mix: { cu: 1 }, about: "GitHub 조회와 Slack 알림을 팀 업무에 맞게 하나로 묶었어요." },
+  };
+  const order = ["B", "C", "A"];
+  let picked = "C";
+  const use = (id) => `<svg class="logo" aria-hidden="true"><use href="#${id}"/></svg>`;
+  const signed = (n, d = 0) => (n > 0 ? "+" : n < 0 ? "−" : "±") + Math.abs(n).toFixed(d);
+  const kinds = (id) => Object.keys(tools[id].mix);
+  const stack = (id) => `<span class="stack" aria-hidden="true">${(id === "A" ? ["gh", "sl"] : kinds(id)).map((k) => `<i>${use(k)}</i>`).join("")}</span>`;
+
+  function readout(id) {
+    const t = tools[id], b = tools.B, cmp = id !== "B";
+    const row = (k, v, u, c) => `<div><dt>${k}</dt><dd>${v}<span>${u}</span></dd>${cmp ? `<dd><em>${c}</em></dd>` : ""}</div>`;
+    return `<div class="flash"><div><p class="k">판정 · ${t.name}</p><p class="v">${t.label}</p><p class="why">${t.why}</p></div><dl>
+      ${row("정답", t.correct, "/" + t.total, signed(t.correct - b.correct) + "번")}
+      ${row("1회 비용", t.perRun.toFixed(2), "원", signed(t.perRun - b.perRun, 2) + "원")}
+      ${row("답변 시간", t.seconds.toFixed(1), "초", signed(t.seconds - b.seconds, 1) + "초")}</dl></div>`;
+  }
+
+  /* D: 고르기 버튼 */
+  order.forEach((id) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "pick"; b.dataset.id = id;
+    b.innerHTML = `${stack(id)}<strong>${tools[id].name}</strong><small>도구 ${tools[id].size}개</small>`;
+    b.onclick = () => pick(id);
+    document.querySelector("#vd .picks").append(b);
+  });
+
+  // D: 통 안에 토큰을 바닥부터 쌓는 자리. 같은 결과가 나오도록 고정된 흔들림을 씀
+  const jitter = (i) => ((i * 37) % 11) - 5;
+  function pile(id) {
+    const t = tools[id], list = Object.entries(t.mix).flatMap(([k, n]) => Array(n).fill(k));
+    // 섞어서 로고가 골고루 보이게
+    list.sort((a, b) => 0).forEach((_, i, arr) => { const j = (i * 7) % arr.length; [arr[i], arr[j]] = [arr[j], arr[i]]; });
+    const W = 290, H = 300, s = t.size > 10 ? 44 : t.size > 1 ? 62 : 128, per = Math.floor((W - 30) / (s - 4));
+    return list.map((k, i) => {
+      if (t.size === 1) return { k, s, x: (W - s) / 2, y: H - s - 26 };
+      const row = Math.floor(i / per), col = i % per, off = row % 2 ? (s - 4) / 2 : 0;
+      return { k, s, x: 15 + off + col * (s - 4) + jitter(i), y: H - 18 - s - row * (s - 10) + Math.abs(jitter(i + 3)) };
+    });
+  }
+  let drop = 0;
+  function fill(id, now) {
+    const jar = document.querySelector("#vd .jar"), run = ++drop;
+    const old = [...jar.children];
+    old.forEach((t) => { t.classList.add("out"); t.style.top = 340 + "px"; });
+    setTimeout(() => old.forEach((t) => t.remove()), now ? 0 : 400);
+    pile(id).forEach((p, i) => {
+      const el = document.createElement("span");
+      el.className = "tok" + (p.k === "cu" ? " custom" : "");
+      el.style.cssText = `--s:${p.s}px; left:${p.x}px; top:${now ? p.y : -p.s - 20}px;`;
+      el.innerHTML = use(p.k);
+      jar.append(el);
+      if (!now) setTimeout(() => { if (run === drop) el.style.top = p.y + "px"; }, 380 + i * 45);
+    });
+  }
+
+  /* E: 도구 묶음 */
+  const home = (i) => ({ left: 40, top: 220 + i * 132 });
+  const socket = { left: 456 + 204 - 2, top: 186 + 110 + 2 };
+  order.forEach((id, i) => {
+    const t = tools[id];
+    const g = document.createElement("span"); g.className = "ghost"; g.style.left = home(i).left + "px"; g.style.top = home(i).top + "px";
+    document.querySelector("#ve .ghosts").append(g);
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "tray"; b.dataset.id = id;
+    const chips = t.chips ? t.chips.map(([k, n]) => `<code>${use(k)}${n}</code>`).join("") + `<code class="more">외 ${t.size - t.chips.length}개</code>` : `<p>${t.about}</p>`;
+    b.innerHTML = `<span class="top">${stack(id)}<strong>${t.name}</strong><small>도구 ${t.size}개</small></span><span class="chips">${chips}</span>`;
+    b.onclick = () => pick(id);
+    document.querySelector("#ve .trays").append(b);
+  });
+
+  function place() {
+    document.querySelectorAll("#vd .pick").forEach((b) => b.setAttribute("aria-pressed", b.dataset.id === picked));
+    document.querySelectorAll("#ve .tray").forEach((b) => {
+      const on = b.dataset.id === picked, p = on ? socket : home(order.indexOf(b.dataset.id));
+      b.setAttribute("aria-pressed", on); b.style.left = p.left + "px"; b.style.top = p.top + "px";
+    });
+  }
+  function pick(id, now) {
+    if (id === picked && !now) return;
+    picked = id; place(); fill(id, now);
+    const show = () => document.querySelectorAll(".read").forEach((r) => (r.innerHTML = readout(id)));
+    now ? show() : setTimeout(show, 600);
+  }
+
+  function fit() {
+    document.querySelectorAll(".fit").forEach((f) => {
+      const s = f.querySelector(".stage"), k = Math.min(1, f.clientWidth / 1100);
+      s.style.transform = `scale(${k})`; f.style.height = s.offsetHeight * k + "px";
+      s.style.left = Math.max(0, (f.clientWidth - 1100) / 2) + "px";
+    });
+  }
+  addEventListener("resize", fit);
+  document.querySelectorAll("[role=tab]").forEach((t) => t.onclick = () => {
+    document.querySelectorAll("[role=tab]").forEach((x) => x.setAttribute("aria-selected", x === t));
+    document.querySelectorAll(".variant").forEach((v) => v.classList.toggle("on", v.id === t.dataset.v));
+    fit();
+  });
+  pick(picked, true); fit();
+</script>
+</body>
+</html>

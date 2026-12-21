@@ -19,7 +19,7 @@ async function main() {
     browser = await chromium.launch({ executablePath: process.env.SLOTAGENT_BROWSER });
     page = await browser.newPage({ baseURL: `http://${hostname}:${port}` });
     await page.goto("/");
-    await page.getByRole("button", { name: "첫 비교 시작하기" }).click();
+    await page.getByRole("button", { name: "내 에이전트 등록하기" }).click();
     await page.getByRole("button", { name: "파일 업로드로 연결" }).click();
     await page.locator("#config-file").setInputFiles(path.resolve("public/examples/agent-spec.yaml"));
     await page.getByRole("button", { name: "다음", exact: true }).click();

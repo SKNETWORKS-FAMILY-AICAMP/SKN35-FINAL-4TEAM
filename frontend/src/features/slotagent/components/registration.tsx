@@ -12,7 +12,7 @@ import { modelProviders, readAgentSpec } from "../spec-upload";
 import { AgentSettings, ToolSafety } from "./agent-settings";
 
 type Method = "api" | "file" | "runner";
-const methods = { api: { title: "API로 연결", description: "API 주소로 에이전트 정보를 등록해요.", icon: Cable }, file: { title: "파일 업로드로 연결", description: "JSON·YAML 구성 명세를 서버에 등록해요.", icon: FileJson }, runner: { title: "Runner로 연결", description: "내 PC·CI에서 실행할 정보를 등록해요.", icon: Laptop } };
+const methods = { file: { title: "파일 업로드로 연결", description: "JSON·YAML 구성 명세를 서버에 등록해요.", icon: FileJson }, runner: { title: "Runner로 연결", description: "내 PC·CI에서 실행할 정보를 등록해요.", icon: Laptop }, api: { title: "API로 연결", description: "API 주소로 지금 상태를 진단해요. 교체 비교는 할 수 없어요.", icon: Cable } };
 
 export function Registration({ onSave, onCancel }: { onSave: (agent: DemoAgent) => void; onCancel: () => void }) {
   const [method, setMethod] = useState<Method | null>(null);

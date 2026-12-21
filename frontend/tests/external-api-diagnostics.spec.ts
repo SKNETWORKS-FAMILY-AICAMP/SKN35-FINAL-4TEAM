@@ -37,7 +37,7 @@ test("runs diagnosis from registration and downloads the actual report", async (
   // Retry the home action until registration actually opens.
   await expect(async () => {
     if (!await apiMethod.isVisible()) {
-      await page.getByRole("button", { name: "첫 비교 시작하기" }).click({ timeout: 3000 });
+      await page.getByRole("button", { name: "내 에이전트 등록하기" }).click({ timeout: 3000 });
     }
     await expect(apiMethod).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: 20000 });

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { candidates, percent, type CandidateId, type DemoComparison } from "../mocks/demo";
 import { detailMetrics, taskTypes } from "../mocks/result-detail";
+import { explainVerdict, rangeText, signed } from "../mocks/example-verdict";
 
 export function EvaluationContext({ comparison }: { comparison: DemoComparison }) {
   const changed = comparison.design && (comparison.design.tasks !== 46 || comparison.design.repeats !== 2);
@@ -35,6 +36,6 @@ export function ResultDetails({ comparison }: { comparison: DemoComparison }) {
 }
 
 export function SummaryEvidence({ comparison }: { comparison: DemoComparison }) {
-  const includesC = comparison.candidates.includes("C");
-  return <><h3>판정의 근거와 평가 조건</h3><dl className="friendly-facts"><dt>예시 성공률 차이</dt><dd>{includesC ? "+16.3%p" : "−4.3%p"}</dd><dt>차이가 흔들리는 범위</dt><dd>{includesC ? comparison.candidates.length > 1 ? "−1.2 ~ +40.2%p" : "0.0 ~ +37.0%p" : "−23.3 ~ +12.5%p"}</dd><dt>평가 데이터</dt><dd>IT 운영 기존 예시 · 11개 유형, 46문항, 2회 반복</dd><dt>사용한 구성</dt><dd>원본 데모의 GPT 계열 모델·GitHub 후보. 정확한 모델·데이터 버전은 연결 전</dd></dl><p className="note">표시된 에이전트를 새로 측정한 결과가 아니에요. 범위는 공유 데모에 있는 값이며, 이번에 다시 계산한 신뢰구간은 아니에요.</p>{comparison.design && <p className="note">저장한 계획: {comparison.design.tasks}문제 × {comparison.design.repeats}번 · 최대 {comparison.design.budget.toLocaleString("ko-KR")}원</p>}</>;
+  const { gap, range, checks } = explainVerdict(comparison);
+  return <><h3>판정의 근거와 평가 조건</h3><dl className="friendly-facts"><dt>예시 정답률 차이</dt><dd>{signed(gap / 92 * 100, 1)}%p</dd><dt>차이가 흔들리는 범위</dt><dd>{rangeText(range)}</dd>{checks.map((check) => <div className="contents" key={check.question}><dt>{check.question}</dt><dd>{check.pass ? "네" : "아니요"} · {check.value}</dd></div>)}<dt>평가 데이터</dt><dd>IT 운영 기존 예시 · 11개 유형, 46문항, 2회 반복</dd><dt>사용한 구성</dt><dd>GPT-4.1 mini · GitHub 도구 후보. 데이터 버전은 기록에 없어요</dd></dl><p className="note">표시된 에이전트를 새로 측정한 결과가 아니에요. 범위는 공유 데모에 있는 값이며, 이번에 다시 계산한 신뢰구간은 아니에요.</p>{comparison.design && <p className="note">저장한 계획: {comparison.design.tasks}문제 × {comparison.design.repeats}번 · 최대 {comparison.design.budget.toLocaleString("ko-KR")}원</p>}</>;
 }
