@@ -291,3 +291,36 @@ for (const c of [
     await expect(page.locator(".skip-link")).toBeHidden();
   });
 }
+
+for (const format of ["json", "yaml"]) {
+  test(`runner registration submits its reviewed ${format} manifest instead of a browser-only record`, async ({ page }) => {
+    const submissions: unknown[] = [];
+    await page.route("**/api/agents", async (route) => {
+      submissions.push(route.request().postDataJSON());
+      await route.fulfill({ json: { agent_id: 72, agent_version_id: 81,
+        slots: [{ slot_id: 9, name: "GitHub", comparable: true, baseline_candidate_id: 11 }] } });
+    });
+    await page.goto("/");
+    await openRegistration(page);
+    await page.getByRole("button", { name: "Runner로 연결" }).click();
+    const input = page.getByLabel("설정 파일 (JSON·YAML)");
+    await input.setInputFiles({name: "wrong.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(spec))});
+    await expect(page.getByRole("main").getByRole("alert")).toContainText("구성 명세 형식");
+    const pending = page.waitForEvent("download");
+    await page.getByRole("link", { name: format.toUpperCase() + " 예시 다운로드" }).click();
+    const download = await pending;
+    const filename = "runner-spec." + format;
+    expect(download.suggestedFilename()).toBe(filename);
+    const path = test.info().outputPath(filename);
+    await download.saveAs(path);
+    await input.setInputFiles(path);
+    await expect(page.getByLabel("에이전트 이름")).toHaveValue(spec.name);
+    await page.getByRole("button", { name: "다음", exact: true }).click();
+    await page.getByRole("checkbox", { name: "도구의 읽기·쓰기 구분과 시험 방식을 확인했어요." }).check();
+    await page.getByRole("button", { name: "다음", exact: true }).click();
+    await page.getByRole("button", { name: "서버에 등록", exact: true }).click();
+    await expect(page.getByText(/에이전트 #72 · 버전 #81/)).toBeVisible();
+    expect(submissions).toEqual([{...spec, version: {...spec.version, connection_type: "runner"}}]);
+    await expect(page.getByRole("link", {name: "연결 코드 받기 (내 에이전트)"})).toHaveAttribute("href", "/login");
+  });
+}

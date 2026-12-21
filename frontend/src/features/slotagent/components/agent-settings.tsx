@@ -21,7 +21,7 @@ export function ToolSafety({ tools, writeMode, method, confirmed, onTools, onMod
     {tools.map((tool, index) => <div className="tool-safety-row" key={`${tool.name}-${index}`}><b>{tool.name}</b><label className="sr-only" htmlFor={`access-${index}`}>{tool.name} 사용 권한</label><select id={`access-${index}`} value={tool.access} onChange={(e) => { onTools(tools.map((t, i) => i === index ? { ...t, access: e.target.value as ToolAccess["access"] } : t)); onConfirm(false); }}><option value="unknown">확인해 주세요</option><option value="read">읽기 · 정보 조회</option><option value="write">쓰기 · 발송·저장·수정</option></select></div>)}
     {writes && <fieldset className="write-policy"><legend>쓰기 동작은 어떻게 시험할까요?</legend><p className="small muted">실제 회사 데이터에 영향을 주지 않는 방식을 골라 주세요.</p>{[
       ["mock", "보내지 않고 기록만 남기기", "가짜 도구로 바꿔 무엇을 보내려 했는지만 확인해요. 권장 방식이에요."],
-      ["exclude", "쓰기 동작이 필요한 문제 빼기", "문제 구성이 달라져 다른 결과와 직접 비교하기 어려울 수 있어요."],
+      ...(method !== "runner" ? [["exclude", "쓰기 동작이 필요한 문제 빼기", "문제 구성이 달라져 다른 결과와 직접 비교하기 어려울 수 있어요."]] : []),
       ...(method === "runner" ? [["runner", "내 테스트 공간에서 실행하기", "사용자가 준비한 테스트 공간에서만 실행하도록 설정하는 방식이에요."]] : []),
     ].map(([id, title, copy]) => <label className="opt" key={id}><input type="radio" name="write-mode" checked={writeMode === id} onChange={() => { onMode(id as NonNullable<DemoAgent["writeMode"]>); onConfirm(false); }} /><span><b>{title}</b><small className="block muted">{copy}</small></span></label>)}</fieldset>}
     {!!tools.length && <label className="confirmation-check"><input type="checkbox" checked={confirmed} onChange={(e) => onConfirm(e.target.checked)} /><span>도구의 읽기·쓰기 구분과 시험 방식을 확인했어요.</span></label>}

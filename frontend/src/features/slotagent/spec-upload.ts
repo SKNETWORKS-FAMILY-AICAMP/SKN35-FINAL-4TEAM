@@ -12,7 +12,7 @@ const maxBytes = 1024 * 1024;
 const object = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === "object" && !Array.isArray(value);
 
-export async function readAgentSpec(file: File): Promise<RegisterAgentRequest> {
+export async function readAgentSpec(file: File, connectionType: "spec_upload" | "runner" = "spec_upload"): Promise<RegisterAgentRequest> {
   if (file.size > maxBytes) throw new Error("1MB 이하의 설정 파일을 선택해 주세요.");
   if (!/\.(json|ya?ml)$/i.test(file.name)) throw new Error("JSON 또는 YAML 설정 파일을 선택해 주세요.");
 
@@ -42,7 +42,7 @@ export async function readAgentSpec(file: File): Promise<RegisterAgentRequest> {
   // Check fields consumed by the form. FastAPI validates the full contract before writing.
   if (!object(value) || typeof value.name !== "string" ||
       (value.purpose !== undefined && typeof value.purpose !== "string") ||
-      !object(version) || version.connection_type !== "spec_upload" || version.control_level !== "C2" ||
+      !object(version) || version.connection_type !== connectionType || version.control_level !== "C2" ||
       !Object.values(modelProviders).some((provider) => provider === version.model_provider) ||
       typeof version.model !== "string" || typeof version.instructions !== "string" ||
       typeof version.temperature !== "number" || version.temperature < 0 || version.temperature > 2 ||

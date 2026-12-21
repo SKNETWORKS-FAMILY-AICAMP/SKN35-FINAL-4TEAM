@@ -161,7 +161,7 @@ export function HomePage({ account, theme, dailyCalls, onTheme, onNavigate, onSt
       <h2 id="hm-connect">에이전트는 세 가지 방법으로 연결해요</h2>
       <dl>
         <div><dt>설정 파일</dt><dd>모델, 지시문, 도구 목록을 JSON이나 YAML로 올려요. <a href="/examples/agent-spec.json" download>JSON 예시 받기</a> <a href="/examples/agent-spec.yaml" download>YAML 예시 받기</a></dd></div>
-        <div><dt>Runner</dt><dd>우리 팀 환경에서 직접 실행하는 방식이에요. 연결은 준비 중이고, 지금은 정보만 등록할 수 있어요.</dd></div>
+        <div><dt>Runner</dt><dd>우리 팀 환경에서 직접 실행하는 방식이에요. 구성 명세를 등록하고 연결 코드를 받아 Runner를 연결해요.</dd></div>
         <div><dt>API 주소</dt><dd>지금 상태를 진단하는 방식이에요. 안쪽 도구를 바꿀 수 없어서 교체 비교는 할 수 없어요.</dd></div>
       </dl>
     </section>
