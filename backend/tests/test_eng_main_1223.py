@@ -94,6 +94,7 @@ def test_register_gate_and_held_on_temp_db(main_db):
             assert "tool_search" not in snaps["A"]
         held_prereg = row[2]
         assert held_prereg["pilot_reporting"]["detectable_difference"]["superiority_pp"] == 12.0
+        assert "regression_limit" not in held_prereg   # 본실험 판정에 회귀율을 안 씀
         splits = dict(conn.execute("SELECT t.split, count(*) FROM sa_tasks k JOIN sa_templates t USING (template_id) "
                                    "WHERE k.task_id IN (SELECT (x->>'task_id')::bigint FROM sa_experiments e, "
                                    "jsonb_array_elements(e.plan->'tasks') x WHERE e.experiment_id=%s) GROUP BY 1",

@@ -74,6 +74,7 @@ def configure(set_=setattr) -> None:
         "RUNTIME": {**pilot.RUNTIME, "max_steps": 60},   # 사전 등록 1절. 30 으로 돌린 기록과 합치지 않음
         "SPLITS": pilot.pack_splits(PACK),
         "HELD_DETECTABLE": None,   # ③ 값을 create-held --detectable 로만 받음 (12/11 값은 후보 2개 기준)
+        "DROP_REGRESSION_LIMIT": True,   # 본실험 판정에 회귀율 한도를 쓰지 않음 (사전 등록 3절)
         "STAGES": {},   # 12/11 의 gate·main 단계는 안 씀 (cost 가 held 로 채움)
         "components": components,   # register·check 의 범위 계산이 A·S·F 를 씀
     }

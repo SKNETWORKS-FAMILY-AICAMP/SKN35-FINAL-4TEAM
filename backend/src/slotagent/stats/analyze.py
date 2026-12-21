@@ -1,6 +1,6 @@
-"""[통계] 분석과 판정 1차판 (고정 표본, 최종 분석만).
+"""[통계] 분석과 판정 (고정 표본, 최종 분석만. 순차 검정은 8주 범위 밖 — 기획서 5.6).
 
-build_pair_data → bootstrap_pair → holm_levels → decide → extra_needed 는 DB 를 모르는 계산 함수이고,
+build_pair_data → bootstrap_pair → decide → extra_needed 는 DB 를 모르는 계산 함수이고,
 analyze() 만 DB 를 읽고 씁니다. 예비 실험 집계(pilot_summary)도 같은 계산 함수를 씁니다.
 단위: 성공률 차이는 비율(0.077 = 7.7%p), 비용은 원, 시간은 초. 차이는 모두 후보 − 기준.
 numpy 는 함수 안에서 import 합니다 (workers.registry 가 이 모듈을 읽으므로 numpy 없는 곳도 깨지지 않게).
@@ -14,13 +14,15 @@ from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from math import ceil, isfinite, nan
+from math import ceil, isfinite, log, nan
 from typing import TYPE_CHECKING, Any
 
 from psycopg.types.json import Jsonb
 
 from slotagent.common import checks, contracts, proposal
 from slotagent.common.hashing import canonical_hash
+
+from .sample_size import MIN_COMPUTABLE_TEMPLATES, MIN_CONFIRMATORY_TEMPLATES
 
 if TYPE_CHECKING:
     import numpy as np
@@ -31,14 +33,19 @@ EPS = 1e-9           # 비율 비교의 부동소수 오차 허용. 늘 판정�
 SECONDARY_SUPPORTED = ("cost_per_success_krw", "latency_p50_sec")   # 둘 다 낮을수록 좋음
 METRIC_NAMES = {"cost_per_success_krw": "성공 1건당 비용", "latency_p50_sec": "풀이 시간 중앙값",
                 "tool_calls_mean": "평균 도구 호출 수", "completion_rate": "완료율"}
-EXCLUDE_REASONS = ("missing_candidate", "not_finished", "env_error", "ungraded", "grader_error", "undecidable")
+EXCLUDE_REASONS = ("missing_candidate", "not_finished", "env_error", "ungraded", "grader_error", "undecidable",
+                   "isolation_unverified")   # 마지막은 외부 에이전트 비교에서만 (_isolation_unverified)
 # 판정 원인 코드 decide() 가 확인하는 순서대로 쌓이고, 첫 번째가 대표 사유.
 # 판정 결과는 바꾸지 않고 사유 문장(reason)을 코드로도 같이 내보내는 것만 함
+# 문항 유형을 늘리면 풀릴 수 있는 보류 사유. 나머지(비용 미개선, 사전 등록 누락, 불완전 실험 등)는 문항 추가로 안 풀림
+SAMPLE_REASONS = frozenset({"too_few_templates", "degenerate_ci", "few_templates", "superiority_not_shown",
+                            "noninferiority_not_shown"})
 REASON_CODES = {
     # 판단 보류 (위에서부터 계산 불가 → 불완전 실험 → 성공률 → 2차 지표 → 회귀율)
     "no_data": "포함된 비교 데이터 없음",
     "too_few_templates": "문항 유형 2개 미만이라 신뢰구간 계산 불가",
     "degenerate_ci": "부트스트랩 분산 0이라 신뢰구간 퇴화",
+    "few_templates": "문항 유형이 플랫폼 기준보다 적어 확증 결론을 내지 않음",
     "incomplete_experiment": "불완전 실험",
     "superiority_not_shown": "우월성만 등록했는데 우월 미입증",
     "noninferiority_not_shown": "비열등 미입증",
@@ -83,6 +90,7 @@ class SecondaryResult:
     n_c: int
     n_valid: int                     # 계산된 부트스트랩 표본 수
     unmeasurable: str | None = None  # 측정 불가 사유. None 이면 측정됨
+    boot_ratio: np.ndarray | None = None   # (n_boot,) 후보 ÷ 기준. "비용 ○배" 표시용, 판정에 안 씀
 
 
 @dataclass(frozen=True, eq=False)
@@ -100,6 +108,12 @@ class BootResult:
     mean_cost_krw: float | None      # 비용이 기록된 포함 풀이의 평균. 하나도 없으면 None
     # 진단값(판정에 안 씀): 기준끼리 다른 반복을 짝지었을 때의 회귀율(자연 회귀율). 반복 1회거나 기준 성공이 없으면 None
     self_regression: float | None = None
+    # 진단값(판정에 안 씀): 결과가 엇갈린 (문항, 반복) 수
+    only_baseline_success: int = 0
+    only_candidate_success: int = 0
+    # 다음 실험 설계에 넘길 실측 상관 (sample_size 의 template_corr·rep_corr). 잴 수 없으면 None
+    template_corr: float | None = None
+    rep_corr: float | None = None
 
 
 @dataclass(frozen=True)
@@ -207,13 +221,16 @@ def bootstrap_pair(pair: PairData, *, seed: int | Sequence[int], n_boot: int = N
     base_ok = int((pair.succ_b == 1).sum())
     regression = float(((pair.succ_b == 1) & (pair.succ_c == 0)).sum() / base_ok) if base_ok else None
     self_regression = _self_regression(pair.succ_b)
-    costs =np.concatenate([pair.cost_b.ravel(), pair.cost_c.ravel()])
+    only_b = int(((pair.succ_b == 1) & (pair.succ_c == 0)).sum())
+    only_c = int(((pair.succ_b == 0) & (pair.succ_c == 1)).sum())
+    costs = np.concatenate([pair.cost_b.ravel(), pair.cost_c.ravel()])
     costs = costs[~np.isnan(costs)]
 
     boot_diff = np.full(n_boot, np.nan)
     boots = {metric: np.full(n_boot, np.nan) for metric in SECONDARY_SUPPORTED}
+    ratios = {metric: np.full(n_boot, np.nan) for metric in SECONDARY_SUPPORTED}
     se = nan
-    if n_templates >= 2:
+    if n_templates >= MIN_COMPUTABLE_TEMPLATES:
         rows = [[i for i, t in enumerate(pair.template_ids) if t == template] for template in templates]
         sizes = np.array([len(r) for r in rows])
         width = int(sizes.max())
@@ -232,15 +249,50 @@ def bootstrap_pair(pair: PairData, *, seed: int | Sequence[int], n_boot: int = N
                 [np.where(used[..., None], a[picked], np.nan) for a in side]
                 for side in ((pair.succ_b, pair.cost_b, pair.sec_b), (pair.succ_c, pair.cost_c, pair.sec_c)))
             for metric in SECONDARY_SUPPORTED:
-                boots[metric][part] = _metric_value(metric, *cand) - _metric_value(metric, *base)
+                value_c, value_b = _metric_value(metric, *cand), _metric_value(metric, *base)
+                boots[metric][part] = value_c - value_b
+                ratios[metric][part] = value_c / np.where(value_b > 0, value_b, np.nan)
         # 모든 표본이 같은 값이면 합하는 순서에 따른 부동소수 오차(1e-17)를 분산으로 보지 않음
         se = 0.0 if np.ptp(boot_diff) < EPS else float(np.std(boot_diff, ddof=1))
 
     return BootResult(
         diff=diff, rate_b=rate_b, rate_c=rate_c, boot_diff=boot_diff, se=se, n_tasks=n_tasks, n_templates=n_templates,
         discordance=discordance, regression=regression,
-        secondary={metric: _secondary(metric, pair, boots[metric], n_templates) for metric in SECONDARY_SUPPORTED},
-        mean_cost_krw=float(costs.mean()) if costs.size else None, self_regression=self_regression)
+        secondary={metric: _secondary(metric, pair, boots[metric], n_templates, ratios[metric])
+                   for metric in SECONDARY_SUPPORTED},
+        mean_cost_krw=float(costs.mean()) if costs.size else None, self_regression=self_regression,
+        only_baseline_success=only_b, only_candidate_success=only_c, **_pair_correlation(pair))
+
+
+def _pair_correlation(pair: PairData) -> dict[str, float | None]:
+    """후보 − 기준 차이가 흔들리는 크기를 유형·문항·반복 세 층으로 나눈 몫 (분산 분석). 판정에 안 씀.
+    잴 수 없는 층은 None: 반복이 1회뿐이면 rep_corr, 유형마다 문항이 1개뿐이면 template_corr, 유형 2개 미만이면 둘 다."""
+    import numpy as np
+
+    unknown = {"template_corr": None, "rep_corr": None}
+    delta = pair.succ_c - pair.succ_b
+    groups: dict[int, list[int]] = {}
+    for row, template in enumerate(pair.template_ids):
+        groups.setdefault(template, []).append(row)
+    if len(groups) < MIN_COMPUTABLE_TEMPLATES:
+        return unknown
+    n_reps = (~np.isnan(delta)).sum(axis=1)
+    task_mean = np.nanmean(delta, axis=1)
+    rep_df = int((n_reps - 1).sum())
+    rep_var = float(np.nansum((delta - task_mean[:, None]) ** 2) / rep_df) if rep_df else 0.0
+    sizes = np.array([len(rows) for rows in groups.values()])
+    template_mean = np.array([task_mean[rows].mean() for rows in groups.values()])
+    task_df = int((sizes - 1).sum())
+    within = sum(float(((task_mean[rows] - task_mean[rows].mean()) ** 2).sum()) for rows in groups.values())
+    task_mean_var = within / task_df if task_df else 0.0          # 문항 분산 + 반복 분산 / 반복 수
+    between = float(template_mean.var(ddof=1))                     # 유형 분산 + 위 값 / 유형당 문항 수
+    template_var = max(0.0, between - task_mean_var * float((1 / sizes).mean()))
+    task_var = max(0.0, task_mean_var - rep_var * float((1 / n_reps).mean()))
+    total = template_var + task_var + rep_var
+    if total <= EPS:
+        return unknown
+    return {"template_corr": round(template_var / total, 4) if task_df else None,
+            "rep_corr": round((template_var + task_var) / total, 4) if rep_df else None}
 
 
 def _self_regression(succ_b) -> float | None:
@@ -262,7 +314,7 @@ def _self_regression(succ_b) -> float | None:
     return lost / ok if ok else None
 
 
-def _secondary(metric: str, pair: PairData, boot, n_templates: int) -> SecondaryResult:
+def _secondary(metric: str, pair: PairData, boot, n_templates: int, boot_ratio=None) -> SecondaryResult:
     import numpy as np
 
     recorded = (pair.cost_b, pair.cost_c) if metric == "cost_per_success_krw" else (pair.sec_b, pair.sec_c)
@@ -280,13 +332,13 @@ def _secondary(metric: str, pair: PairData, boot, n_templates: int) -> Secondary
         why = "기록된 값 없음"
     elif not isfinite(diff):
         why = "성공 0건"
-    elif n_templates < 2:
+    elif n_templates < MIN_COMPUTABLE_TEMPLATES:
         why = "템플릿 1개라 신뢰구간을 낼 수 없음"   # 1차판 보수적 처리
     elif n_valid < len(boot):
         # 계산된 표본만 골라 구간을 내면 나쁜 표본이 빠져 좋은 쪽으로 치우침
         why = f"부트스트랩 표본 {len(boot) - n_valid}건에서 계산 불가"
     return SecondaryResult(value_b=value_b, value_c=value_c, diff=diff, boot=boot, n_b=n_b, n_c=n_c,
-                           n_valid=n_valid, unmeasurable=why)
+                           n_valid=n_valid, unmeasurable=why, boot_ratio=boot_ratio)
 
 
 def percentile_ci(values, level: float) -> tuple[float, float]:
@@ -309,7 +361,21 @@ def interval(diff: float, values, level: float, *, scale: float = 1, unit: str =
     return Interval(min(low, diff), max(high, diff), note)
 
 
+def _all_same(boot: BootResult) -> bool:
+    """포함한 풀이에서 기준과 후보의 결과가 한 번도 엇갈리지 않았는지 (유형 1개로는 구간을 못 내므로 제외)."""
+    return boot.n_templates >= MIN_COMPUTABLE_TEMPLATES and boot.discordance == 0
+
+
+def _no_difference_bound(level: float, n_templates: int) -> float:
+    """엇갈린 유형이 하나도 없을 때 실제로 엇갈리는 유형 비율의 상한 = 1 − ((1 − level) / 2)^(1 / 유형 수).
+    성공률 차이의 크기는 엇갈리는 유형 비율을 넘을 수 없어 차이의 구간으로 써도 됨 (이항분포, 0건)."""
+    return 1 - ((1 - level) / 2) ** (1 / n_templates)
+
+
 def _success_interval(boot: BootResult, level: float) -> Interval:
+    if _all_same(boot):   # 다시 뽑아도 늘 0 이라 부트스트랩으로는 폭을 못 잼
+        bound = _no_difference_bound(level, boot.n_templates)
+        return Interval(-bound, bound, "두 후보의 결과가 모두 같아 유형 수로 구간을 계산")
     return interval(boot.diff, boot.boot_diff, level, scale=100, unit="%p")
 
 
@@ -319,12 +385,12 @@ def _secondary_interval(metric: str, result: SecondaryResult, level: float) -> I
 
 def not_computable(boot: BootResult) -> str | None:
     """성공률 신뢰구간을 낼 수 없는 이유. 낼 수 있으면 None."""
-    # 1차판 보수적 처리: 템플릿 수 하한(10개·20개)은 두지 않고 계산이 안 되는 경우만 막음
+    # 구간은 낼 수 있지만 유형이 MIN_CONFIRMATORY_TEMPLATES 보다 적은 경우는 decide 에서 결론만 막음
     if boot.n_tasks == 0:
         return "포함 데이터 없음 — 차이 0은 측정값 아님"
-    if boot.n_templates < 2:
+    if boot.n_templates < MIN_COMPUTABLE_TEMPLATES:
         return f"템플릿 {boot.n_templates}개라 신뢰구간을 낼 수 없음(구간 −100~+100%p는 측정값 아님)"
-    if boot.se == 0:
+    if boot.se == 0 and not _all_same(boot):
         return "부트스트랩 분산 0 — 신뢰구간 퇴화"
     return None
 
@@ -333,42 +399,17 @@ def _not_computable_code(boot: BootResult) -> str | None:
     """not_computable() 과 같은 조건·순서의 원인 코드."""
     if boot.n_tasks == 0:
         return "no_data"
-    if boot.n_templates < 2:
+    if boot.n_templates < MIN_COMPUTABLE_TEMPLATES:
         return "too_few_templates"
-    if boot.se == 0:
+    if boot.se == 0 and not _all_same(boot):
         return "degenerate_ci"
     return None
 
 
-def _null_value(delta: float, test: str) -> float:
-    return 0.0 if test == "superiority" else -delta
-
-
-def tail_share(boot: BootResult, *, delta: float, test: str) -> float | None:
-    """Holm 순서 기준이자 comparisons.p_value. 작을수록 먼저. 계산할 수 없으면 None."""
-    # 1차판: 부트스트랩 꼬리 비율 — 정식 검정 p값으로 검증된 값 아님(보조 정보)
-    if not_computable(boot):
-        return None
-    return float((boot.boot_diff <= _null_value(delta, test) + EPS).mean())
-
-
-def holm_levels(stats: Mapping[str, BootResult], *, alpha: float, delta: float, test: str) -> dict[str, float]:
-    """후보 label → 성공률 신뢰구간 수준. 순서와 통과 기준은 사전 등록한 test 에 맞춤.
-    계산할 수 없는 비교는 맨 뒤로 보내고 통과로 보지 않음 (비교 수 m 에서는 빼지 않음)."""
-    # 1차판: ni_then_sup 에서 비열등 기준으로 정한 Holm 수준을 우월 판정에도 씀 — E2·E3 오류율 검증 전
-    def order(label):
-        share = tail_share(stats[label], delta=delta, test=test)
-        return (share is None, share or 0.0, label)
-
-    levels, n_left, passing = {}, len(stats), True
-    for label in sorted(stats, key=order):
-        level = levels[label] = 1 - alpha / n_left
-        boot = stats[label]
-        passing = passing and not not_computable(boot) \
-            and _success_interval(boot, level).low > _null_value(delta, test) + EPS
-        if passing:
-            n_left -= 1   # 한 번 막히면 남은 비교는 모두 지금 수준 그대로
-    return levels
+def comparison_level(alpha: float, n_comparisons: int) -> float:
+    """비교마다 쓰는 신뢰구간 수준 = 1 − α / 비교 수 (Bonferroni). 모든 후보가 같은 수준이라 결과를 보고 순서를 정할
+    필요가 없고, 우월·비열등·마진보다 나쁨을 한 구간으로 같이 읽을 수 있음. sample_size 의 계산과도 같은 기준."""
+    return 1 - alpha / n_comparisons
 
 
 def _signed(value: float) -> str:
@@ -396,7 +437,7 @@ def _conditional_blockers(boot: BootResult, prereg: Mapping[str, Any]) -> list[t
         if result is None:
             out.append(("secondary_unmeasurable", f"{'주 ' if i == 0 else ''}2차 지표 측정 불가({name}: {why})"))
             continue
-        ci = _secondary_interval(metric, result, 1 - prereg["alpha"])   # 2차 지표는 Holm 에 넣지 않음
+        ci = _secondary_interval(metric, result, 1 - prereg["alpha"])   # 2차 지표는 비교 수 보정에 넣지 않음
         if i == 0 and not ci.high < 0:
             out.append(("secondary_not_improved", f"{name} 개선 미확인"))
         elif i > 0 and ci.low > 0:
@@ -451,7 +492,12 @@ def decide_with_codes(boot: BootResult, *, prereg: Mapping[str, Any], ci_level: 
     if ci.note:
         facts.append(ci.note)
     if forbidden:
-        return done("reject", [f"금지 행동 {forbidden}건", *facts, *partial], ["forbidden_action", *partial_code])
+        # 금지 행동으로 기각돼도 성공률 결론은 문장에 남김 (판정·코드는 그대로)
+        outcome = success_conclusion(boot, prereg=prereg, ci_level=ci_level, incomplete=incomplete)["text"]
+        return done("reject", [f"금지 행동 {forbidden}건", *facts, f"성공률 결론: {outcome}", *partial],
+                    ["forbidden_action", *partial_code])
+    if boot.n_templates < MIN_CONFIRMATORY_TEMPLATES:   # 유형이 적으면 구간이 실제보다 좁아 틀린 결론이 늘어남
+        return done("hold", [*facts, _few_templates(boot), *partial], ["few_templates", *partial_code])
     if ci.high < -delta - EPS:
         return done("reject", [*facts, f"마진 {prereg['margin_pp']:g}%p보다 나쁨", *partial],
                     ["worse_than_margin", *partial_code])
@@ -460,7 +506,7 @@ def decide_with_codes(boot: BootResult, *, prereg: Mapping[str, Any], ci_level: 
     if superior and test != "noninferiority" and not incomplete:
         return done("adopt", [*facts, "우월 입증"], ["superiority_shown"])
     if ci.high < -EPS:
-        facts.insert(0, "기준보다 낮음 관측(마진 이내)")
+        facts.insert(0, "기준보다 낮음 관측(마진 이내)" if noninferior else "기준보다 낮음 관측(마진 이내인지는 미확인)")
     if test == "superiority":
         return done("hold", [*facts, "우월 입증" if superior else "우월 미입증", *partial],
                     [*partial_code, *([] if superior else ["superiority_not_shown"])])
@@ -476,21 +522,90 @@ def decide_with_codes(boot: BootResult, *, prereg: Mapping[str, Any], ci_level: 
                 codes)
 
 
+def _few_templates(boot: BootResult) -> str:
+    return f"문항 유형 {boot.n_templates}개라 확증 결론을 내지 않음(플랫폼 기준 {MIN_CONFIRMATORY_TEMPLATES}개)"
+
+
+def success_conclusion(boot: BootResult, *, prereg: Mapping[str, Any], ci_level: float,
+                       incomplete: str | None = None) -> dict:
+    """성공률만 본 결론. 금지 행동·비용·시간·회귀율은 보지 않음(그건 decide 의 채택 판정).
+    비열등이 입증돼도 비용이 안 줄거나 금지 행동이 있으면 판정은 hold·reject 라서 따로 남김.
+    문장은 결과를 보기 전에 정해 둔 것 (사전 등록 문서와 같게 유지)."""
+    margin, test = prereg["margin_pp"], prereg["test"]
+    delta = margin / 100
+
+    def out(code: str, text: str) -> dict:
+        return {"code": code, "text": text, "ci_level": ci_level, "margin_pp": margin}
+
+    if why := not_computable(boot):
+        return out("not_computable", f"계산 불가: {why}")
+    if incomplete:
+        return out("incomplete", f"판단 보류: 불완전 실험({incomplete})")
+    if boot.n_templates < MIN_CONFIRMATORY_TEMPLATES:
+        return out("few_templates", f"판단 보류: {_few_templates(boot)}")
+    ci = _success_interval(boot, ci_level)
+    if ci.high < -delta - EPS:
+        return out("worse_than_margin", f"성공률이 기준보다 {margin:g}%p 넘게 떨어졌다")
+    if ci.low > EPS and test != "noninferiority":
+        return out("superior", "성공률이 기준보다 높다")
+    if ci.low > -delta + EPS and test != "superiority":
+        if ci.high < -EPS:
+            return out("noninferior_but_lower", f"성공률이 기준보다 낮지만 {margin:g}%p 넘게 떨어지지는 않는다")
+        return out("noninferior", f"성공률이 기준보다 {margin:g}%p 넘게 떨어지지 않는다")
+    if ci.high < -EPS:
+        return out("lower_margin_unclear", f"성공률이 기준보다 낮다. {margin:g}%p 넘게 떨어지는지는 판단 보류")
+    return out("inconclusive", "판단 보류: 차이가 없다는 뜻이 아님")
+
+
+def secondary_ratio(result: SecondaryResult, level: float) -> dict | None:
+    """후보 ÷ 기준과 구간 ("비용 ○배"). 판정에 안 씀. 기준값이 0 이거나 계산 안 된 표본이 있으면 None."""
+    import numpy as np
+
+    if result.unmeasurable or result.boot_ratio is None or not result.value_b > 0 or np.isnan(result.boot_ratio).any():
+        return None
+    ratio = result.value_c / result.value_b
+    ci = interval(ratio, result.boot_ratio, level, unit="배")
+    return {"ratio": ratio, "ratio_ci_low": ci.low, "ratio_ci_high": ci.high, "ratio_ci_level": level}
+
+
 def diagnostics(boot: BootResult, prereg: Mapping[str, Any]) -> dict:
-    """판정에 안 쓰는 진단값 comparisons.diagnostics 에 success_rate 행만 저장.
-    비율(0~1). 측정할 수 없으면 None. 초과 회귀율은 신뢰구간 없는 관측값."""
+    """판정에 안 쓰는 진단값. comparisons.diagnostics 의 success_rate 행에 저장.
+    비율(0~1). 측정할 수 없으면 None. 초과 회귀율은 신뢰구간 없는 관측값.
+    regression_limit 이 None 이면 회귀율을 판정에 쓰지 않은 실험."""
     limit = prereg.get("regression_limit")
     excess = (boot.regression - boot.self_regression
               if boot.regression is not None and boot.self_regression is not None else None)
-    return {"regression_limit": limit, "baseline_self_regression": boot.self_regression, "excess_regression": excess}
+    return {"regression_limit": limit, "baseline_self_regression": boot.self_regression, "excess_regression": excess,
+            "only_baseline_success": boot.only_baseline_success, "only_candidate_success": boot.only_candidate_success}
 
 
-def extra_needed(boot: BootResult, *, margin_pp: float, alpha: float, power: float | None, p_base: float | None,
-                 reps: int, n_comparisons: int, planned_tasks_per_template: float | None = None) -> tuple[dict, list[str]]:
-    """판단 보류일 때 더 필요한 것 (계약 analysis.extra_needed 모양)과 reason 끝에 붙일 메모.
-    관측한 성공률 차이는 기대 차이로 넘기지 않음. template_sd_pp 실측은 나중에 이 함수에 연결."""
-    # 1차판: sample_size 가 반복을 독립 표본으로 세는 문제 때문에 reps=1. 비용에는 실제 반복 수
-    notes = ["추가 필요 계산은 반복을 1회로 셈(임시)"]
+def design_inputs(boot: BootResult) -> dict[str, float]:
+    """이 비교에서 잰 값 중 sample_size 에 넘길 것. 못 잰 값은 넣지 않아 sample_size 의 보수적 기본값을 씀."""
+    found = {"discordance": boot.discordance if boot.discordance > 0 else None,   # nan > 0 은 False
+             "template_corr": boot.template_corr, "rep_corr": boot.rep_corr}
+    return {key: value for key, value in found.items() if value is not None}
+
+
+def extra_needed(boot: BootResult, *, codes: Sequence[str], margin_pp: float, alpha: float, power: float | None,
+                 p_base: float | None, reps: int, n_comparisons: int, test: str = "ni_then_sup",
+                 planned_tasks_per_template: float | None = None) -> tuple[dict, list[str], dict]:
+    """판단 보류일 때 (계약 analysis.extra_needed 모양, reason 끝에 붙일 메모, diagnostics.next_experiment).
+    끝난 실험에 문항을 이어 붙여 다시 판정하면 오판율이 커지므로 다음 실험을 새로 설계할 때 쓰는 참고값.
+    계약의 숫자는 '필요한 전체 − 지금 유형'이고 0 은 여러 뜻일 수 있어 next_experiment.status 로 가름:
+        finish_first    실험이 덜 끝남. 남은 풀이가 먼저
+        not_applicable  문항을 늘려서 풀리는 사유가 아님 (비용 미개선, 등록 누락 등)
+        size_enough     계산상 지금 유형 수로 충분했음. 문항 추가보다 실패 원인 확인이 먼저
+        more_templates  total_templates 개 유형으로 새 실험을 하면 성공률 결론을 낼 가능성이 있음
+    다른 보류 사유가 섞여 있으면 문항을 늘려도 그 사유는 남는다고 메모함. 관측한 성공률 차이는 기대 차이로 넘기지 않음."""
+    def none(status: str, note: str) -> tuple[dict, list[str], dict]:
+        nothing = contracts.validate("analysis", {"templates": 0, "tasks": 0, "cost_krw": 0.0}, part="extra_needed")
+        return nothing, [note], {"status": status, "total_templates": None}
+
+    if "incomplete_experiment" in codes:
+        return none("finish_first", "남은 풀이를 먼저 끝내야 함")
+    if not SAMPLE_REASONS.intersection(codes):
+        return none("not_applicable", "문항을 늘려서 풀리는 사유가 아님")
+    notes = []
     if boot.n_tasks:
         per_template = boot.n_tasks / boot.n_templates
     elif planned_tasks_per_template:
@@ -499,9 +614,18 @@ def extra_needed(boot: BootResult, *, margin_pp: float, alpha: float, power: flo
         per_template = 3.0
         notes.append("유형당 문항 3개로 가정")
     need = sample_size(margin_pp, alpha, 0.8 if power is None else power, 0.5 if p_base is None else p_base,
-                       discordance=boot.discordance if boot.discordance > 0 else None,   # nan > 0 은 False
-                       tasks_per_template=per_template, reps=1, n_comparisons=n_comparisons)["n_templates"]
-    templates = max(0, need - boot.n_templates)
+                       tasks_per_template=per_template, reps=reps, n_comparisons=n_comparisons, test=test,
+                       **design_inputs(boot))["n_templates"]
+    if _all_same(boot):   # 엇갈림이 0 이라 위 식을 못 씀. 계속 같다면 구간이 마진 안에 들어오는 유형 수
+        need = max(MIN_CONFIRMATORY_TEMPLATES,
+                   ceil(log(alpha / n_comparisons / 2) / log(1 - margin_pp / 100)))
+        notes = [note for note in notes if not note.startswith("유형당")]
+    if need <= boot.n_templates:
+        return none("size_enough", "계산상 지금 유형 수로 충분해 문항 추가보다 실패 원인 확인이 먼저")
+    notes.append(f"다음 실험을 새로 설계하면 문항 유형 {need}개 필요(지금 {boot.n_templates}개, 성공률 결론 기준)")
+    if set(codes) - SAMPLE_REASONS:
+        notes.append("나머지 보류 사유는 문항을 늘려도 남음")
+    templates = need - boot.n_templates
     tasks = ceil(round(templates * per_template, 9))
     if boot.mean_cost_krw is None:
         cost = 0.0   # 계약이 숫자를 요구해서 넣는 0. 측정값이 아님을 메모로 남김
@@ -509,7 +633,22 @@ def extra_needed(boot: BootResult, *, margin_pp: float, alpha: float, power: flo
     else:
         cost = boot.mean_cost_krw * tasks * reps * (n_comparisons + 1)
     out = {"templates": templates, "tasks": tasks, "cost_krw": cost}
-    return contracts.validate("analysis", out, part="extra_needed"), notes
+    return (contracts.validate("analysis", out, part="extra_needed"), notes,
+            {"status": "more_templates", "total_templates": need})
+
+
+def diff_if_excluded_failed(units: Sequence[tuple], pair: PairData) -> float | None:
+    """빠진 짝을 모두 '기준 성공·후보 실패'로 셌을 때의 성공률 차이 (진단값, 판정에 안 씀). 빠진 짝이 없으면 None.
+    제외율에 한도를 정하는 대신, 제외가 후보에 유리하게 작용했을 최대 크기를 보여 줌."""
+    import numpy as np
+
+    planned = Counter(task for task, *_ in units)
+    if all(ok for _, _, ok, _, _ in units):
+        return None
+    delta = np.nansum(pair.succ_c - pair.succ_b, axis=1)
+    kept = Counter(task for task, _, ok, _, _ in units if ok)
+    total = dict(zip(pair.task_ids, delta.tolist(), strict=True))
+    return float(np.mean([(total.get(task, 0.0) - (n - kept[task])) / n for task, n in planned.items()]))
 
 
 # ---------------------------------------------------------------------
@@ -539,14 +678,45 @@ def _incomplete_reason(conn, experiment_id: int, status: str, stop_reason: str |
     return None
 
 
+def _isolation_unverified(conn, experiment_id: int, baseline_id: int, candidate_id: int) -> set[tuple[int, int]]:
+    """외부 에이전트(run_by=cli) 풀이 중 격리가 확인되지 않은 (문항, 반복). 도구 자리 비교면 빈 집합.
+    격리 컨테이너·모델 중계·이미지 검사가 모두 true 인 것만 셈. 우리 엔진 풀이는 세 칸이 비어 있는 것이 정상.
+    relay_used=false 는 중계가 받은 모델 호출이 0건이라는 뜻(eng_external.run_external). 컨테이너는 관문으로만 나갈 수
+    있어(eng_agent_container, --internal) 격리가 확인됐으면 "모델을 한 번도 안 부름"과 같음. 그 상태의 후보 오류·시간
+    초과는 후보의 실패라 빼지 않음 — 빼면 실패가 분모에서 사라져 유리해짐. NULL(기록 없음)은 뺌."""
+    return set(conn.execute(
+        """SELECT e.task_id, e.rep
+             FROM sa_effective_trials e JOIN sa_experiment_candidates ec USING (experiment_candidate_id)
+            WHERE e.experiment_id = %s AND e.experiment_candidate_id IN (%s, %s)
+              AND ec.config_snapshot->'whole_agent'->>'run_by' = 'cli' AND e.run_outcome <> 'env_error'
+              AND NOT (e.container_used IS TRUE AND e.leak_check_clean IS TRUE
+                       AND (e.relay_used IS TRUE
+                            OR (e.relay_used IS FALSE AND e.run_outcome IN ('agent_error', 'timeout'))))""",
+        (experiment_id, baseline_id, candidate_id)).fetchall())
+
+
+def _uses_wall_time(conn, baseline_id: int, candidate_id: int) -> bool:
+    """에이전트 전체 비교인지. 맞으면 두 후보 모두 시작부터 끝까지 걸린 시간(wall_sec)으로 비교.
+    한쪽만 기록이 있으면 다른 기준과 섞지 않고 그 지표를 측정 불가로 둠."""
+    return conn.execute("""SELECT bool_or(config_snapshot ? 'whole_agent') FROM sa_experiment_candidates
+                            WHERE experiment_candidate_id IN (%s, %s)""", (baseline_id, candidate_id)).fetchone()[0]
+
+
 def _read_pair(conn, grading_run_id: int, experiment_id: int, baseline_id: int, candidate_id: int, reps: int):
     """(units, PairData, 금지 행동 수)."""
     units = conn.execute(
         """SELECT u.task_id, u.rep, u.included, u.exclude_reason, k.template_id
              FROM analysis_units(%s, %s) u JOIN sa_tasks k ON k.task_id = u.task_id
             ORDER BY u.task_id, u.rep""", (grading_run_id, candidate_id)).fetchall()
+    unverified = _isolation_unverified(conn, experiment_id, baseline_id, candidate_id)
+    if unverified:   # 이미 다른 사유로 빠진 짝은 그 사유를 그대로 둠
+        units = [(task, rep, False, "isolation_unverified", template) if ok and (task, rep) in unverified
+                 else (task, rep, ok, reason, template) for task, rep, ok, reason, template in units]
+    # 시간: 에이전트 전체 비교는 wall_sec, 자리 비교는 모델 + 도구 처리 시간. 한 비교 안에서는 두 후보가 같은 기준
+    wall = _uses_wall_time(conn, baseline_id, candidate_id)
     trials = conn.execute(
-        """SELECT e.experiment_candidate_id, e.task_id, e.rep, e.trial_id, g.success, e.cost_krw, e.llm_sec, e.tool_sec
+        f"""SELECT e.experiment_candidate_id, e.task_id, e.rep, e.trial_id, g.success, e.cost_krw,
+                  {"e.wall_sec, 0" if wall else "e.llm_sec, e.tool_sec"}
              FROM sa_effective_trials e
              JOIN sa_trial_grades g ON g.trial_id = e.trial_id AND g.grading_run_id = %s
             WHERE e.experiment_id = %s AND e.experiment_candidate_id IN (%s, %s)
@@ -626,17 +796,18 @@ def analyze(conn, grading_run_id: int, *, is_interim: bool = False, batch_no: in
     margin_pp = prereg.get("margin_pp")
     if margin_pp is None:
         raise ValueError("분석하려면 사전 등록에 비열등성 마진(margin_pp)이 있어야 합니다.")
-    alpha, delta, test = prereg["alpha"], margin_pp / 100, prereg["test"]
+    alpha, test = prereg["alpha"], prereg["test"]
     seed = make_seed(experiment_id, grading_run_id)
     incomplete = _incomplete_reason(conn, experiment_id, status, stop_reason, upto)
     read = {label: _read_pair(conn, grading_run_id, experiment_id, base_id, ec, reps) for ec, label in candidates}
     boots = {label: bootstrap_pair(read[label][1], seed=[seed, ec]) for ec, label in candidates}
-    levels = holm_levels(boots, alpha=alpha, delta=delta, test=test)
+    level = comparison_level(alpha, len(candidates))
 
     method = {
         "schema_version": 1,
         "ci": {"kind": "paired_bootstrap", "unit": "template", "level": 1 - alpha, "n_boot": N_BOOT},
-        "correction": {"method": "holm", "family": "success_rate_vs_baseline", "alpha": alpha},
+        "correction": {"method": "bonferroni" if len(candidates) > 1 else "none",
+                       "family": "success_rate_vs_baseline", "alpha": alpha},
         "sequential": dict(sequential),
         "seed": seed,
     }
@@ -658,7 +829,7 @@ def analyze(conn, grading_run_id: int, *, is_interim: bool = False, batch_no: in
         ).fetchone()[0]
         locked_detectable = prereg.get("pilot_reporting", {}).get("detectable_difference")
         for ec, label in candidates:
-            (units, _, forbidden), boot = read[label], boots[label]
+            (units, pair, forbidden), boot = read[label], boots[label]
             measured, unmeasurable = {}, []
             for metric in prereg.get("secondary_metrics") or []:
                 result, _ = _secondary_of(boot, metric)
@@ -672,42 +843,50 @@ def analyze(conn, grading_run_id: int, *, is_interim: bool = False, batch_no: in
                       "n_tasks": boot.n_tasks, "n_templates": boot.n_templates,
                       "exclusions": Jsonb(_exclusions(units, (base_label, label), unmeasurable))}
 
-            verdict, reason, codes = decide_with_codes(boot, prereg=prereg, ci_level=levels[label], forbidden=forbidden,
+            verdict, reason, codes = decide_with_codes(boot, prereg=prereg, ci_level=level, forbidden=forbidden,
                                                        incomplete=incomplete)
-            extra = None
+            extra = next_experiment = None
             if verdict == "hold":
-                need, notes = extra_needed(
-                    boot, margin_pp=margin_pp, alpha=alpha, power=power, p_base=p_base, reps=reps,
-                    n_comparisons=len(candidates),
+                need, notes, next_experiment = extra_needed(
+                    boot, codes=codes, margin_pp=margin_pp, alpha=alpha, power=power, p_base=p_base, reps=reps,
+                    n_comparisons=len(candidates), test=test,
                     planned_tasks_per_template=n_planned / n_planned_templates if n_planned_templates else None)
                 extra, reason = Jsonb(need), ", ".join([reason, *notes])
             # 구간을 낼 수 없으면 DB 가 숫자를 요구해 [−1, 1] (측정값이 아니라는 말은 reason 에)
-            ci = _success_interval(boot, levels[label]) if boot.n_templates >= 2 else Interval(-1.0, 1.0)
+            ci = _success_interval(boot, level) if boot.n_templates >= MIN_COMPUTABLE_TEMPLATES else Interval(-1.0, 1.0)
             detectable = Jsonb(locked_detectable) if locked_detectable is not None else None
-            if detectable is None and n_planned_templates:
+            if detectable is None and n_planned_templates and not _all_same(boot):   # 엇갈림 0 이면 이 식으로 못 구함
+                inputs = design_inputs(boot)
                 size = sample_size(
                     margin_pp, alpha, 0.8 if power is None else power, 0.5 if p_base is None else p_base,
-                    discordance=boot.discordance if boot.discordance > 0 else None,
-                    tasks_per_template=n_planned / n_planned_templates, reps=1,
-                    n_comparisons=len(candidates), available_templates=n_planned_templates,
+                    tasks_per_template=n_planned / n_planned_templates, reps=reps,
+                    n_comparisons=len(candidates), available_templates=n_planned_templates, **inputs,
                 )
                 detectable = Jsonb({
                     "superiority_pp": size["mde_pp"],
                     "noninferiority_pp": round(size["mde_pp"] - margin_pp, 1),
-                    "method": "approximate",
+                    "method": "measured" if len(inputs) == 3 else "approximate",
                 })
+            diag = {**diagnostics(boot, prereg),
+                    "success_conclusion": success_conclusion(boot, prereg=prereg, ci_level=level, incomplete=incomplete),
+                    "design_inputs": design_inputs(boot),   # 같은 자리·후보·평가팩의 다음 설계에만 쓸 실측값
+                    "next_experiment": next_experiment, "diff_if_excluded_failed": diff_if_excluded_failed(units, pair)}
             _insert_comparison(
                 conn, **common, baseline_value=boot.rate_b if boot.n_tasks else None,
                 candidate_value=boot.rate_c if boot.n_tasks else None, detectable_difference=detectable,
                 metric="success_rate", diff=boot.diff if boot.n_tasks else 0.0, ci_low=ci.low,
-                ci_high=ci.high, ci_level=levels[label], p_value=tail_share(boot, delta=delta, test=test),
+                ci_high=ci.high, ci_level=level,
                 regression_rate=boot.regression, verdict=verdict, reason=reason, extra_needed=extra,
-                reason_codes=codes, diagnostics=Jsonb(diagnostics(boot, prereg)))
+                reason_codes=codes, diagnostics=Jsonb(diag))
             for metric, result in measured.items():
                 ci = _secondary_interval(metric, result, 1 - alpha)
+                extra_info = secondary_ratio(result, 1 - alpha) or {}
+                if metric == "latency_p50_sec":
+                    extra_info["time_basis"] = "wall_sec" if _uses_wall_time(conn, base_id, ec) else "llm_sec+tool_sec"
                 _insert_comparison(conn, **common, baseline_value=result.value_b, candidate_value=result.value_c,
                                    metric=metric, diff=result.diff, ci_low=ci.low, ci_high=ci.high,
-                                   ci_level=1 - alpha, reason=ci.note)
+                                   ci_level=1 - alpha, reason=ci.note,
+                                   diagnostics=Jsonb(extra_info) if extra_info else None)
     return analysis_id
 
 

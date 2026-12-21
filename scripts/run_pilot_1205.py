@@ -61,6 +61,7 @@ JUDGE_MODELS = [JUDGE_MODEL]
 ENV_RETRIES = 1
 EXTRA_ENV_REASON = "llm_api_429"   # 전역 시드는 팀 확정 전이라 이 실험 사전 등록에만 넣음
 # 사전 등록 4절(조현주 계산, 예비 실험 S−A·held 40·반복 2 근사). 바꾸면 사전 등록 문서도 같이
+DROP_REGRESSION_LIMIT = False   # True 면 held 사전 등록에서 회귀율 한도를 뺌 (본실험 1223). 회귀율 값은 계속 기록됨
 HELD_DETECTABLE = {"superiority_pp": 13.9, "noninferiority_pp": 8.9, "method": "approximate"}
 
 
@@ -425,6 +426,8 @@ def create(client, reg: dict, labels: list[str], *, tasks_per_type: str, reps: i
     if EXTRA_ENV_REASON not in reasons:
         reasons.append(EXTRA_ENV_REASON)
     prereg["max_env_retries"] = ENV_RETRIES
+    if split == "held" and DROP_REGRESSION_LIMIT:
+        prereg.pop("regression_limit", None)
     if split == "held":   # 사전 등록 4절 최소 판별 차이. 판정에는 안 들어가고 리포트에만 (prereg 계약 pilot_reporting)
         prereg.setdefault("pilot_reporting", {})["detectable_difference"] = dict(HELD_DETECTABLE)
     out = call(client, "POST", "/api/experiments", {

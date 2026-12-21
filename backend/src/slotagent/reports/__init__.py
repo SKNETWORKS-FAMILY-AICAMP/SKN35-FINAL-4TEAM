@@ -261,6 +261,7 @@ def build(conn, analysis_id: int, kind: str) -> dict | None:
     exclusion_labels = {
         "not_finished": "미완료", "env_error": "환경 오류", "ungraded": "미채점",
         "grader_error": "채점 오류", "undecidable": "판정 불가", "missing_candidate": "후보 풀이 누락",
+        "isolation_unverified": "격리 기록 미확인",
     }
     # 여러 후보가 있으면 각 비교의 판정은 근거에 남기고 대표 판정은 가장 보수적인 값으로 표시한다.
     priority = ("adopt", "conditional", "hold", "reject")

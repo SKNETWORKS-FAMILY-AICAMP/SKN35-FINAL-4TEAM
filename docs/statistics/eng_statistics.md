@@ -39,6 +39,15 @@
 
 ## 현재 구현 상태
 
-2026-12-01 작업 폴더 기준 [analyze·sample_size](../../backend/src/slotagent/stats/analyze.py)와 [리포트 build](../../backend/src/slotagent/reports/__init__.py)는 `NotImplementedError` 상태다. 분석·리포트 작업을 호출하는 워커는 연결됐지만 실제 통계 결과 생성은 미완료다.
+[analyze](../../backend/src/slotagent/stats/analyze.py)·[sample_size](../../backend/src/slotagent/stats/sample_size.py)·[리포트 build](../../backend/src/slotagent/reports/__init__.py)는 구현됐다. 고정 표본 최종 분석만 하며 순차 검정은 구현하지 않았다.
 
-다음 작업은 ③ 함수 구현과 실제 데이터로 분석·리포트·종료 게이트를 잇는 검증이다. ② 판정기 오류율·표집·일치도 검증의 통계 기준도 ③ 검토 대상으로 [체크리스트](../checklist.md)에 남아 있다.
+- 구간: 유형 → 문항 2단계 군집 부트스트랩. 비교마다 1 − α / 비교 수 수준(Bonferroni)이라 모든 후보가 같은 수준을 쓴다.
+- 구간은 문항 유형 2개부터 계산하고, 확증 결론은 10개부터 낸다. 10개는 플랫폼의 잠정 운영 기준이며 통계적 충분성을 보장하지 않는다. 10개 이상이어도 근거가 모자라면 판단 보류다.
+- 성공률 결론(`diagnostics.success_conclusion`)과 채택 판정(`verdict`)은 따로 저장한다.
+- 표본 설계는 엇갈림 비율과 두 상관(유형, 반복)으로 계산한다. 계획용 근사이며, 상관을 모르면 한 숫자 대신 가정별 범위(신뢰구간 아님)를 낸다.
+- 끝난 실험에서 잰 엇갈림 비율과 상관은 `diagnostics.design_inputs` 에 남는다. 같은 자리·후보·평가팩의 다음 설계에만 쓸 수 있고, 자동 연결은 아직 없다.
+- `extra_needed` 의 0 은 뜻이 여러 가지라 `diagnostics.next_experiment.status` 로 구분한다.
+
+근거는 [모의실험 코드](../../scripts/stats_calibration.py)와 결과([비교 1건](calibration_1222.json), [후보 2개를 함께 볼 때](calibration_family_1222.json))에 있다(합성 데이터, 조건마다 1,000번). 정한 조건에서만 확인한 값이라 모든 실험에 일반화하지 않는다. 유형당 문항이 1개뿐이면 유형이 10개 이상이어도 잘못된 비열등이 목표 2.5%보다 많을 수 있다(최대 11%).
+
+② 판정기 오류율·표집·일치도 검증의 통계 기준도 ③ 검토 대상으로 [체크리스트](../checklist.md)에 남아 있다.

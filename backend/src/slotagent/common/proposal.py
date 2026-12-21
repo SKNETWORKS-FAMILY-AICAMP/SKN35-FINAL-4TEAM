@@ -11,7 +11,8 @@
 
   sample_size 연결
 - 순서 인자 4개(margin, alpha, power, p_base)는 그대로. 키워드 인자로 쓸 수 있는 유형 수·유형당 문항 수·반복 수·
-  비교 수와, settings 에 있으면 예비 실험 실측값(sample_size.discordance / .design_effect / .expected_diff_pp)을 넘김
+  비교 수·검정 종류를 넘김. 예비 실험 실측값(엇갈림 비율·상관)은 전역 settings 에서 읽지 않음 — 한 실험에서 잰 값이
+  다른 사용자·자리·후보의 설계에 쓰이게 됨. 같은 자리·후보·평가팩의 diagnostics.design_inputs 를 이어 주는 일은 아직 없음
 - 필요한 유형 수가 쓸 수 있는 유형 수보다 많으면 거절(invalid_plan)하지 않고 있는 만큼 쓰고 warnings 에 이유·최소 차이를 적음
 - 쓸 수 있는 유형이 0개면 이전처럼 invalid_plan
 """
@@ -87,13 +88,10 @@ def propose(conn, req: Mapping[str, Any], *, as_of: datetime | None = None, samp
         pool = []   # 0개면 아래 선택 단계에서 invalid_plan
     available = _count_templates(conn, pool) if pool else 0
     options = {
-        # 예비 실험 실측값. settings 에 없으면 넘기지 않음 → sample_size 의 보수적 기본값
-        "discordance": setting_at(conn, "sample_size.discordance", as_of),
-        "design_effect": setting_at(conn, "sample_size.design_effect", as_of),
-        "expected_diff_pp": setting_at(conn, "sample_size.expected_diff_pp", as_of),
+        "test": prereg["test"],
         "tasks_per_template": len(pool) / available if available else None,
         "reps": reps,
-        "n_comparisons": max(1, len(req["candidate_ids"]) - 1),   # 기준 대비 비교 수 (Holm)
+        "n_comparisons": max(1, len(req["candidate_ids"]) - 1),   # 기준 대비 비교 수 (비교마다 α / 비교 수)
         "available_templates": available or None,
     }
     try:
@@ -117,11 +115,15 @@ def propose(conn, req: Mapping[str, Any], *, as_of: datetime | None = None, samp
         n_templates = min(need, available)
         tasks = pool if n_templates == available else pick(n_templates, split=split)
         if need > available:
-            mde = size.get("mde_pp")
+            low, high = size.get("mde_range_pp") or [size.get("mde_pp")] * 2
+            chance = size.get("power_if_equal")
             warnings.append(
                 f"필요한 문항 유형은 {need}개지만 쓸 수 있는 유형이 {available}개라 {available}개만 사용합니다. "
-                + (f"이 설계로 구별할 수 있는 최소 차이는 약 {mde}%p 입니다. " if mde is not None else "")
-                + f"마진 {margin}%p 비열등성은 입증하지 못하고 판단 보류가 될 수 있습니다."
+                + (f"이 설계로 구별할 수 있는 최소 차이는 약 {_span(low, high)}%p 입니다. " if high is not None else "")
+                + (f"두 후보의 실제 성공률이 같을 때 마진 {margin}%p 비열등성을 입증할 확률은 약 "
+                   f"{_span(*(round(p * 100) for p in chance))}% 입니다. " if chance else "")
+                + ("실측한 상관이 없어 가정에 따른 범위로 보여 줍니다(신뢰구간 아님). " if low != high else "")
+                + "근거가 부족하면 판단 보류가 됩니다."
             )
 
     response = {"prereg": prereg, "plan": {"schema_version": 1, "tasks": tasks}, "reps": reps,
@@ -148,6 +150,10 @@ def tasks_for_templates(conn, pack_version_id: int, codes: list[str], split: str
         raise CheckError("invalid_plan", [f"{split} 에 없는 문항 유형: {', '.join(missing)}"])
     order = {code: i for i, code in enumerate(codes)}
     return [{"task_id": task_id, "batch_no": 1} for code, task_id in sorted(rows, key=lambda r: (order[r[0]], r[1]))]
+
+
+def _span(low, high) -> str:
+    return f"{high}" if low == high else f"{low}~{high}"
 
 
 def _count_templates(conn, tasks: list[dict]) -> int:
