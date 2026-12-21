@@ -41,6 +41,18 @@
               "minimum": 0,
               "maximum": 1
             },
+            "reasoning_effort": {
+              "type": "string",
+              "enum": ["none", "minimal", "low", "medium", "high", "xhigh"]
+            },
+            "max_output_tokens": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "timeout_sec": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
             "votes": {
               "description": "같은 질문 몇 번 (엇갈리면 상위 모델 1번 더 = vote_no 4)",
               "type": "integer",

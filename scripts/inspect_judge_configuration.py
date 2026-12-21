@@ -23,11 +23,18 @@ def inspect(database=False):
     call = next(n for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
                 and n.func.attr == "chat" and any(k.arg == "max_tokens" for k in n.keywords))
     constants = {k.arg: k.value.value for k in call.keywords if isinstance(k.value, ast.Constant)}
+    for kw in call.keywords:
+        if (isinstance(kw.value, ast.Call) and isinstance(kw.value.func, ast.Attribute) and kw.value.func.attr == "get"
+                and len(kw.value.args) == 2 and isinstance(kw.value.args[1], ast.Constant)):
+            constants[kw.arg] = kw.value.args[1].value
+    from slotagent.grading.judge_config import MODEL, SETTINGS
     files = ["backend/db/seeds/0002_pack_it_ops_judge.sql", "backend/db/seeds/0011_judge_rc115.sql",
              "backend/src/slotagent/grading/pack_judge.py", "backend/src/slotagent/grading/pack_classify.py",
-             "contracts/schemas/grading.schema.json", "docs/experiments/prereg_held_draft_1209.md"]
+             "contracts/schemas/grading.schema.json", "docs/experiments/prereg_held_draft_1209.md",
+             "backend/db/seeds/0013_judge_gpt62sol.sql", "backend/src/slotagent/grading/judge_config.py"]
     result = {"source_evidence": {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in files},
               "documented_baseline": {"judge_model": "gpt-4.1-mini", "judge_settings": settings},
+              "agreed_current": {"judge_model": MODEL, "judge_settings": SETTINGS},
               "runtime_call_constants": {k: constants[k] for k in ("max_tokens", "max_api_retries", "timeout_sec")},
               "vote_policy": "3 votes per question; any differing signatures trigger a fourth tiebreak vote (not just a count tie)",
               "vote_seeds": [1, 2, 3], "tiebreak_seed": 4,
@@ -37,7 +44,7 @@ def inspect(database=False):
         import psycopg
         from slotagent.common.db import DatabaseConfigurationError, get_database_url
 
-        allowed = set(settings) | {"tiebreak_provider"}
+        allowed = set(settings) | set(SETTINGS) | {"tiebreak_provider"}
         try:
             with psycopg.connect(get_database_url(), connect_timeout=8, autocommit=True,
                                  options="-c default_transaction_read_only=on -c statement_timeout=8000") as conn, conn.transaction():

@@ -317,9 +317,11 @@ def vote(conn, item, question, number, model, adapter):
         tools=[],
         temperature=item.judge_settings["temperature"],
         seed=number,
-        max_tokens=1200,
+        max_tokens=item.judge_settings.get("max_output_tokens", 1200),
         max_api_retries=0,
-        timeout_sec=60,
+        timeout_sec=item.judge_settings.get("timeout_sec", 60),
+        **({"reasoning_effort": item.judge_settings["reasoning_effort"]}
+           if "reasoning_effort" in item.judge_settings else {}),
         price=Price(Decimal(str(value["in_per_1k_krw"])), Decimal(str(value["out_per_1k_krw"]))),
     )
     try:

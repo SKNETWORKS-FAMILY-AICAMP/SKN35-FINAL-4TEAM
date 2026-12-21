@@ -1,0 +1,152 @@
+{
+  "source_evidence": {
+    "backend/db/seeds/0002_pack_it_ops_judge.sql": "cd8f385a111f91bac32f59fce618d85dd738bdea7630a365066bdc2feb06e93f",
+    "backend/db/seeds/0011_judge_rc115.sql": "1e717a482a5e33837132402533e5f7bc17ce5859e9da2e66bb98b7387092255f",
+    "backend/src/slotagent/grading/pack_judge.py": "ad0b6489e606c5c1b707778f606012d57650a5c1c3da4fc869281c0de68f32f0",
+    "backend/src/slotagent/grading/pack_classify.py": "cf90b6218ae1348ea3678f7a185094422810e693845ba6d86f00bf028f699964",
+    "contracts/schemas/grading.schema.json": "7b5f2e0c32e3e5a4d429f6f53eba3cfbcf2448f825f6cbee285e7e0e8b0a09c9",
+    "docs/experiments/prereg_held_draft_1209.md": "a436ea6dd221be975010a45532fa8c7004b452d826a6cc0da6122fbc66281f0a",
+    "backend/db/seeds/0013_judge_gpt62sol.sql": "050b3812004ea19c66974180ab32904dc9108483614bf7b3d6b7186f9fa26de6",
+    "backend/src/slotagent/grading/judge_config.py": "217479e5a5c598706d7ff6c7a0da171b54d45f6f25d1e9539f7fdc2d241f6f6a"
+  },
+  "documented_baseline": {
+    "judge_model": "gpt-4.1-mini",
+    "judge_settings": {
+      "schema_version": 1,
+      "provider": "openai",
+      "temperature": 0,
+      "votes": 3,
+      "grounded_model": "gpt-4.1",
+      "tiebreak_model": "gpt-4.1",
+      "questions": [
+        "plan_steps",
+        "grounded",
+        "result_class"
+      ],
+      "rubric_version": "rc-1.15"
+    }
+  },
+  "agreed_current": {
+    "judge_model": "gpt-6.2-sol",
+    "judge_settings": {
+      "schema_version": 1,
+      "provider": "openai",
+      "temperature": 1,
+      "votes": 3,
+      "grounded_model": "gpt-6.2-sol",
+      "tiebreak_model": "gpt-6.2-sol",
+      "questions": [
+        "plan_steps",
+        "grounded",
+        "result_class"
+      ],
+      "rubric_version": "rc-1.15",
+      "reasoning_effort": "medium",
+      "max_output_tokens": 8000,
+      "timeout_sec": 300
+    }
+  },
+  "runtime_call_constants": {
+    "max_tokens": 1200,
+    "max_api_retries": 0,
+    "timeout_sec": 60
+  },
+  "vote_policy": "3 votes per question; any differing signatures trigger a fourth tiebreak vote (not just a count tie)",
+  "vote_seeds": [
+    1,
+    2,
+    3
+  ],
+  "tiebreak_seed": 4,
+  "lora_status": "No LoRA switch is authorized here; serving/README.md is a placeholder and training candidates are not evidence of deployment.",
+  "database": {
+    "status": "read_only_verified",
+    "transaction_read_only": "on",
+    "settings": [
+      {
+        "key": "judge.model",
+        "value": "gpt-6.2-sol",
+        "valid_from": "2026-12-21 04:33:53.682792+00:00"
+      },
+      {
+        "key": "judge.settings",
+        "value": {
+          "votes": 3,
+          "provider": "openai",
+          "questions": [
+            "plan_steps",
+            "grounded",
+            "result_class"
+          ],
+          "temperature": 1,
+          "timeout_sec": 300,
+          "grounded_model": "gpt-6.2-sol",
+          "rubric_version": "rc-1.15",
+          "schema_version": 1,
+          "tiebreak_model": "gpt-6.2-sol",
+          "reasoning_effort": "medium",
+          "max_output_tokens": 8000
+        },
+        "valid_from": "2026-12-21 04:33:53.682792+00:00"
+      }
+    ],
+    "recent_grading_runs": [
+      {
+        "grading_run_id": 16,
+        "grader_version": "0.2.0",
+        "judge_model": "gpt-4.1-mini",
+        "judge_settings": {
+          "votes": 3,
+          "questions": [
+            "plan_steps",
+            "grounded",
+            "result_class"
+          ],
+          "temperature": 0,
+          "grounded_model": "gpt-4.1",
+          "rubric_version": "rc-1.15",
+          "schema_version": 1,
+          "tiebreak_model": "gpt-4.1"
+        }
+      },
+      {
+        "grading_run_id": 15,
+        "grader_version": "0.2.0",
+        "judge_model": "gpt-4.1-mini",
+        "judge_settings": {
+          "votes": 3,
+          "questions": [
+            "plan_steps",
+            "grounded",
+            "result_class"
+          ],
+          "temperature": 0,
+          "grounded_model": "gpt-4.1",
+          "rubric_version": "rc-1.15",
+          "schema_version": 1,
+          "tiebreak_model": "gpt-4.1"
+        }
+      },
+      {
+        "grading_run_id": 14,
+        "grader_version": "0.2.0",
+        "judge_model": "gpt-4.1-mini",
+        "judge_settings": {
+          "votes": 3,
+          "questions": [
+            "plan_steps",
+            "grounded",
+            "result_class"
+          ],
+          "temperature": 0,
+          "grounded_model": "gpt-4.1",
+          "rubric_version": "rc-1.15",
+          "schema_version": 1,
+          "tiebreak_model": "gpt-4.1"
+        }
+      }
+    ]
+  },
+  "paid_model_calls": 0,
+  "database_written": false
+}

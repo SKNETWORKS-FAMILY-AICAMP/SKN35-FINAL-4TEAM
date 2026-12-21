@@ -40,7 +40,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend/src"))
 
-from slotagent.common import checks, contracts  # noqa: E402
+from slotagent.common import checks, contracts
+from slotagent.grading.judge_config import MODEL as JUDGE_MODEL
+from slotagent.grading.judge_config import SETTINGS as JUDGE_SETTINGS
 
 PACK = ROOT / "packs/it_ops/v0.3-grader020-review5"   # pack 7 (12/11 locked). held 40유형·150문항, 지시문·서버 파일은 v0.3 과 바이트 같음
 PACK_HASH = "sha256:a7635501c"   # 사전 등록한 팩의 pack_content_hash 앞부분. PACK 과 같이 바꿈 (check 가 대조)
@@ -55,7 +57,7 @@ RUNTIME = {"max_steps": 30, "timeout_sec": 300, "max_api_retries": 3, "max_outpu
 MODEL_RUNTIME = {"gpt-6.2-sol": {"reasoning_effort": "medium", "max_output_tokens": 8000}}
 SEARCH = {"method": "bm25", "top_k": 5}
 GATE_BUDGET_KRW = 10000   # 관문 90시행. 12/03 스모크 실측(시행당 수십 원)보다 넉넉히
-JUDGE_MODELS = ["gpt-4.1-mini", "gpt-4.1"]
+JUDGE_MODELS = [JUDGE_MODEL]
 ENV_RETRIES = 1
 EXTRA_ENV_REASON = "llm_api_429"   # 전역 시드는 팀 확정 전이라 이 실험 사전 등록에만 넣음
 # 사전 등록 4절(조현주 계산, 예비 실험 S−A·held 40·반복 2 근사). 바꾸면 사전 등록 문서도 같이
@@ -161,7 +163,6 @@ def scope_problems(spec: dict) -> dict[str, list[str]]:
 
 def api():
     from fastapi.testclient import TestClient
-
     from slotagent.api.eng_app import create_app
 
     if not os.environ.get("SLOTAGENT_USER_ID", "").isdigit():
@@ -233,14 +234,23 @@ def cmd_check(_args) -> int:
     problems += unregistered_pack()
     with connect() as conn:
         judge = conn.execute("SELECT value FROM sa_settings WHERE scope='domain' AND scope_ref='it_ops' "
-                             "AND key='judge.settings' ORDER BY valid_from DESC LIMIT 1").fetchone()
+                             "AND key='judge.settings' AND valid_from<=now() "
+                             "ORDER BY valid_from DESC,setting_id DESC LIMIT 1").fetchone()
         if judge is None:
             problems.append("judge.settings 없음 (시드 0002)")
         else:
             print(f"판정 설정: rubric {judge[0].get('rubric_version')}, grounded_model {judge[0].get('grounded_model')}")
-        for model in [MODEL["model"], *JUDGE_MODELS]:
-            if conn.execute("SELECT 1 FROM sa_settings WHERE key=%s", (f"price.{model}",)).fetchone() is None:
-                problems.append(f"price.{model} 없음 (시드 0004~0006)")
+            if judge[0] != JUDGE_SETTINGS:
+                problems.append("judge.settings가 12/21 Sol 합의 설정과 다름 (시드 0013 필요)")
+        actual_model = conn.execute("SELECT value FROM sa_settings WHERE scope='domain' AND scope_ref='it_ops' "
+                                    "AND key='judge.model' AND valid_from<=now() "
+                                    "ORDER BY valid_from DESC,setting_id DESC LIMIT 1").fetchone()
+        if actual_model is None or actual_model[0] != JUDGE_MODEL:
+            problems.append("judge.model이 gpt-6.2-sol이 아님 (시드 0013 필요)")
+        for model in sorted({MODEL["model"], *JUDGE_MODELS}):
+            if conn.execute("SELECT 1 FROM sa_settings WHERE scope='global' AND scope_ref='' "
+                            "AND valid_from<=now() AND key=%s", (f"price.{model}",)).fetchone() is None:
+                problems.append(f"price.{model} 없음 (Sol 가격 시드 0012 필요)")
         if conn.execute("SELECT 1 FROM pg_constraint WHERE conname='sa_candidate_create_keys_per_user'").fetchone() is None:
             problems.append("마이그레이션 0010 미적용 (sa_candidate_create_keys_per_user 없음)")
         pv = pack_version_id(conn)
