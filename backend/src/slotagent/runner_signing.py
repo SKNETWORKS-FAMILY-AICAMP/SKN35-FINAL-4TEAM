@@ -132,9 +132,9 @@ def validate_runner_token(token: str) -> str:
     return token
 
 
-def request_local(base_url: str, route: str, body: dict | None = None) -> dict | None:
+def request_local(base_url: str, route: str, body: dict | None = None, *, token: str | None = None) -> dict | None:
     url = validate_server_origin(base_url)
-    token = validate_runner_token(os.environ.get("SLOTAGENT_RUNNER_TOKEN", ""))
+    token = validate_runner_token(os.environ.get("SLOTAGENT_RUNNER_TOKEN", "") if token is None else token)
     # Preserve short lease/renew deadlines. Larger signed traces may need more
     # time for upload and acknowledgement; still bound the connection timeout.
     timeout = httpx.Timeout(30, connect=5, pool=5) if route == "/runner/v1/submit" else httpx.Timeout(5)

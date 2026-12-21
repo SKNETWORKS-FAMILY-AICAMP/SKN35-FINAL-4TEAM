@@ -6,7 +6,6 @@ import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
-import httpx
 from cryptography.exceptions import UnsupportedAlgorithm
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives.serialization import load_pem_private_key
@@ -15,8 +14,9 @@ from slotagent import runner_signing
 from slotagent.common.llm import KEY_NAMES
 from slotagent.engine.eng_docker import DockerStdioConfig
 from slotagent.engine.eng_stdio import MIN_SECRET, LocalStdioConfig
-from slotagent.runner_diagnostics import RunnerDiagnosticError, diagnostic_message, request_error_code
+from slotagent.runner_diagnostics import RunnerDiagnosticError, diagnostic_message
 from slotagent.runner_execute import RunnerMCPPolicyError, load_runner_mcp_config
+from slotagent.runner_profiles import load_profile
 
 
 @dataclass(frozen=True)
@@ -139,40 +139,46 @@ def _check_mcp(path: Path | None) -> list[Check]:
     ]
 
 
-def _check_reach(url: httpx.URL | None, offline: bool) -> Check:
-    if offline:
-        return Check("SKIP", "SERVER_REACH", "Offline mode; no network request made.")
-    if url is None:
-        return Check("SKIP", "SERVER_REACH", "Valid server origin required.")
-    try:
-        # An unauthenticated GET to the origin, no redirects and no body read.
-        # Do not use request_local: it POSTs authenticated Runner operations.
-        with httpx.Client(timeout=5, verify=True, trust_env=False, follow_redirects=False) as client:
-            with client.stream("GET", url) as response:
-                status = response.status_code
-    except httpx.HTTPError as exc:
-        return _failed("SERVER_REACH", request_error_code(exc))
-    if status >= 500 or 300 <= status < 400:
-        return Check("WARN", "SERVER_REACH", f"HTTP {status} received; server reached, service health not verified; no redirect followed.")
-    return Check("PASS", "SERVER_REACH", f"HTTP {status} received; reachability only, not service health or authentication.")
+def _check_profile(name: str, base_url: str, valid_origin: bool) -> list[Check]:
+    if not valid_origin:
+        result = Check("SKIP", "RUNNER_PROFILE", "Valid server origin required.")
+    else:
+        try:
+            load_profile(name, base_url)
+        except RunnerDiagnosticError as exc:
+            result = _failed("RUNNER_PROFILE", exc.code)
+        else:
+            return [
+                Check("PASS", "RUNNER_PROFILE", "Stored profile opened and matched to this server origin."),
+                Check("PASS", "RUNNER_TOKEN", "Stored token format checked locally; authentication not checked."),
+                Check("PASS", "PRIVATE_KEY", "Stored Ed25519 key and local key ID matched; registered key not checked."),
+            ]
+    return [
+        result,
+        Check("SKIP", "RUNNER_TOKEN", "Valid stored profile required."),
+        Check("SKIP", "PRIVATE_KEY", "Valid stored profile required."),
+    ]
 
 
 def diagnose(
-    base_url: str, private_key: Path, mcp_config: Path | None, provider: str | None, *, offline: bool = False
+    base_url: str, private_key: Path | None, mcp_config: Path | None, provider: str | None, *,
+    offline: bool = False, profile: str | None = None,
 ) -> list[Check]:
     try:
-        url = runner_signing.validate_server_origin(base_url)
+        runner_signing.validate_server_origin(base_url)
         origin = Check("PASS", "SERVER_URL", "Allowed server origin format.")
     except runner_signing.RunnerServerURLPolicyError:
-        url = None
         origin = Check("FAIL", "SERVER_URL", "[SERVER_URL_INVALID] Use an HTTPS origin or permitted http://127.0.0.1.")
+    credentials = _check_profile(profile, base_url, origin.status == "PASS") if profile is not None else [
+        _check_token(), _check_key(private_key) if private_key is not None else _failed("PRIVATE_KEY", "PRIVATE_KEY_NOT_FOUND"),
+    ]
     return [
         origin,
-        _check_token(),
-        _check_key(private_key),
+        *credentials,
         _check_model(provider),
         *_check_mcp(mcp_config),
-        _check_reach(url, offline),
+        Check("SKIP", "SERVER_REACH", "Offline mode; no network request made." if offline else
+              "No approved status endpoint yet; no network request made."),
         Check("SKIP", "RUNNER_AUTH", "Server authentication, registered key and version require a status API; not checked."),
     ]
 
@@ -186,12 +192,14 @@ class _SafeParser(argparse.ArgumentParser):
 def main() -> int:
     parser = _SafeParser(description=__doc__)
     parser.add_argument("--base-url", required=True)
-    parser.add_argument("--private-key", type=Path, required=True)
+    credentials = parser.add_mutually_exclusive_group(required=True)
+    credentials.add_argument("--private-key", type=Path)
+    credentials.add_argument("--profile")
     parser.add_argument("--mcp-config", "--stdio", dest="mcp_config", type=Path)
     parser.add_argument("--provider", choices=sorted(KEY_NAMES))
-    parser.add_argument("--offline", action="store_true", help="Skip the unauthenticated server reachability request")
+    parser.add_argument("--offline", action="store_true", help="Keep all network checks disabled")
     args = parser.parse_args()
-    results = diagnose(args.base_url, args.private_key, args.mcp_config, args.provider, offline=args.offline)
+    results = diagnose(args.base_url, args.private_key, args.mcp_config, args.provider, offline=args.offline, profile=args.profile)
     for check in results:
         print(f"[{check.status}] {check.name}: {check.message}")
     counts = {status: sum(c.status == status for c in results) for status in ("PASS", "FAIL", "WARN", "SKIP")}

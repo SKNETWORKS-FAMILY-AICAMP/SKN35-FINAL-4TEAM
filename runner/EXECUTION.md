@@ -111,7 +111,7 @@ Runner는 하나이며, 기존 `kind: local` 설정에서 프로그램 실행 �
 - 토큰 형식/인증 실패, 개인키 파일과 형식, MCP 설정 파일과 문법/정책, 서버 접속·시간 제한·TLS, 제출 충돌·임대 만료·버전 불일치를 구분합니다.
 - 토큰, 요청 헤더, 서버 오류 본문, 원본 예외 문자열은 표시하지 않습니다. 서버 주소/MCP 정책 오류는 기존의 고정 메시지만 표시합니다.
 - 기존 outbox 검증/재전송·만료/버전 불일치 격리 정책은 유지합니다. outbox 오류 시 덮어쓰거나 삭제하지 말고 접수 상태를 확인하세요.
-- `doctor`는 아래 별도 명령으로 사전 점검할 수 있습니다. `login` 자동 인증은 후속 기능입니다.
+- `doctor`는 아래 별도 명령으로 사전 점검할 수 있습니다. `login` CLI는 아래와 같이 준비되었으며 서버 API 연동은 대기 중입니다.
 
 ## Doctor: 실행 전 사전 점검
 
@@ -124,7 +124,7 @@ uv run python -m slotagent.runner_doctor --base-url http://127.0.0.1:8000 --priv
 
 - `--provider`를 지정하면 해당 모델 제공자의 API 키 환경변수 존재 여부를 검사합니다 (openai, anthropic, google, deepseek). 생략하면 SKIP입니다.
 - `--mcp-config` 또는 기존 별칭 `--stdio`로 신뢰하는 구성 파일을 검사합니다. 생략하면 SKIP입니다. 명시된 MCP 환경변수 이름과 길이, 로컬 실행 파일/PATH만 확인하며 실행 인자나 상대 경로의 실제 대상, 외부 MCP 인증/도구, Docker 데몬/이미지/마운트는 확인하지 않습니다.
-- `--offline`을 추가하면 서버 도달성 검사도 생략합니다. 기본 네트워크 검사는 입력된 HTTPS origin 또는 허용된 로컬 origin에 인증 헤더 없는 GET 한 번만 보내고 응답 상태만 확인합니다. TLS 검증 유지, 리다이렉트 미추적, 응답 본문 미읽기. HTTP 404/401도 서버 도달을 뜻할 뿐이며 3xx/5xx는 WARN으로 표시합니다.
+- 공식 Status API가 구현되기 전까지 서버 도달성과 인증 확인은 SKIP입니다. Doctor는 서버의 임의 경로에 GET 요청을 하지 않습니다. `--offline` 옵션도 호환 유지합니다.
 - 개인키/토큰의 실제 서버 인증 및 버전 일치는 아직 상태 API가 없어 SKIP입니다. PASS는 로컬 준비 또는 도달성 확인일 뿐 실제 평가 성공을 뜻하지 않습니다.
 - 평가 작업 수신·임대 갱신·제출·모델/MCP 실행·DB 변경은 하지 않습니다. 토큰/키 값, 원본 오류 및 응답 본문은 출력하지 않습니다.
 - 결과: PASS/FAIL/WARN/SKIP 및 개수. 종료 코드 0은 FAIL 없음(미검증 항목이 있을 수 있음), 1은 하나 이상의 FAIL, 2는 CLI 인자 오류입니다.
@@ -137,4 +137,22 @@ uv run python -m slotagent.runner_doctor --base-url http://127.0.0.1:8000 --priv
 [SKIP] RUNNER_AUTH: Server authentication, registered key and version require a status API; not checked.
 ```
 
-`login`과 읽기 전용 인증 상태 API는 별도 협의 후 구현합니다.
+Login CLI는 아래와 같이 준비했으며 서버 API는 태민이 구현 후 실제 연결 검증합니다.
+
+## Login CLI 및 저장된 Runner 프로필 (서버 API 연결 대기)
+
+로그인한 사용자가 웹에서 연결 코드를 발급받은 뒤 고객 PC에서 실행하는 명령입니다. `POST /runner/v1/login`에 연결 코드와 Base64 Ed25519 공개키만 보냅니다. 서버는 agent_id, runner_token, key_id를 응답해야 합니다. 키 ID 검증 후 로컬에 보관합니다. 서버 기능 구현 전에는 모의 API 검증만 완료한 상태입니다.
+
+```powershell
+$env:PYTHONPATH = "src"
+uv run python -m slotagent.runner_login --base-url https://slotagent.example --profile my-agent
+uv run python -m slotagent.runner_doctor --base-url https://slotagent.example --profile my-agent --mcp-config servers.json --provider openai
+uv run python -m slotagent.runner_execute --base-url https://slotagent.example --profile my-agent --outbox submission-001.json --mcp-config servers.json
+```
+
+- 연결 코드는 대화형 터미널에서 숨김 입력합니다. 코드/토큰/개인키를 인자나 stdout에 쓰지 않습니다. HTTPS 또는 허용된 로컬 루프백만 사용하며 TLS 검증, 리다이렉트 미추적, 프록시 환경변수 미사용 정책을 유지합니다. 개인키/모델·MCP 키는 서버로 보내지 않습니다.
+- Windows 프로필 위치는 사용자 LocalAppData의 SlotAgent/runner입니다. Windows 현재 사용자 DPAPI 암호화를 적용하고 실패하면 평문 저장하지 않습니다. POSIX는 사용자 소유 0700 디렉터리·0600 파일로 제한하며 OS 암호화 저장소는 아직 지원하지 않습니다. 프로필 파일에는 토큰과 키가 포함되므로 공유하지 않습니다. 이름은 서버와 에이전트를 구분해 정하세요.
+- 기존 프로필을 교체할 때만 `--replace`를 붙입니다. 이전 보호된 프로필 파일은 .previous.profile로 보관되고, 기존 outbox 서명은 새 키로 검증되지 않아 제출이 차단됩니다. 이전 파일을 덮어쓰거나 삭제하지 말고 접수 이력을 확인하세요. 서버 재연결 시 기존 토큰이 폐기되고 이전 임대가 만료 후 재배정될 수 있습니다. 응답 유실/저장 실패 시 새 연결 코드를 받아 복구해야 합니다.
+- 프로필의 서버 origin이 실행 주소와 다르면 사용을 거부합니다. `--profile` 사용 시 저장된 토큰으로 API를 호출하며 토큰을 환경변수로 설정하지 않습니다. 기존 `--private-key`와 SLOTAGENT_RUNNER_TOKEN 환경변수 방식은 호환 유지합니다.
+- Doctor는 프로필의 로컬 토큰/개인키/키 ID를 검사하지만 서버 인증과 등록 키, Harness 버전은 실제 Status API가 구현되기 전까지 SKIP입니다. 서버 기본 경로로 임의 GET 요청도 하지 않습니다.
+- 로그인 중 강제 종료가 발생해 .lock이 남으면 다른 로그인 프로세스가 없음을 확인하고 해당 프로필의 .lock만 제거한 후 다시 시도하세요. 자동 프로필 폐기·다중 OS 암호화 저장소·run 반복 실행은 후속입니다.

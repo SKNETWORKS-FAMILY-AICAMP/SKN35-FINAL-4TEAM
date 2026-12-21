@@ -1,7 +1,6 @@
 """Doctor is static preflight; it must not lease, execute or disclose credentials."""
 
 import json
-import ssl
 import subprocess
 import sys
 from pathlib import Path
@@ -53,59 +52,12 @@ def test_valid_config_offline(local_setup, monkeypatch):
     assert SECRET not in str(result)
 
 
-class UnreadableBody(httpx.SyncByteStream):
-    def __iter__(self):
-        pytest.fail("No response body reads")
-        yield b""
-
-
-@pytest.mark.parametrize("status, outcome", [(200, "PASS"), (401, "PASS"), (404, "PASS"), (302, "WARN"), (503, "WARN")])
-def test_reachability_get_only_no_auth_or_redirect(local_setup, monkeypatch, status, outcome):
-    calls = []
-
-    def handle(request):
-        calls.append(request)
-        assert request.method == "GET"
-        assert (request.url.scheme, request.url.host, request.url.port, request.url.path) == ("http", "127.0.0.1", 8000, "/")
-        assert "Authorization" not in request.headers
-        return httpx.Response(status, headers={"Location": "https://example.test"}, stream=UnreadableBody())
-
-    original = httpx.Client
-
-    def client(**kwargs):
-        assert kwargs == {"timeout": 5, "verify": True, "trust_env": False, "follow_redirects": False}
-        return original(transport=httpx.MockTransport(handle), **kwargs)
-
-    monkeypatch.setattr(httpx, "Client", client)
-    result = checks(local_setup, offline=False)
-    assert result["SERVER_REACH"].status == outcome
-    assert result["RUNNER_AUTH"].status == "SKIP"
-    assert len(calls) == 1
-    assert SECRET not in str(result)
-
-
-@pytest.mark.parametrize("error, code", [
-    (httpx.ConnectError(SECRET), "SERVER_UNREACHABLE"),
-    (httpx.ReadTimeout(SECRET), "SERVER_TIMEOUT"),
-])
-def test_network_failure(local_setup, monkeypatch, error, code):
-    def client(**kwargs):
-        raise error
-
-    monkeypatch.setattr(httpx, "Client", client)
-    result = checks(local_setup, offline=False)
-    assert result["SERVER_REACH"].status == "FAIL"
-    assert code in result["SERVER_REACH"].message
-    assert SECRET not in str(result)
-
-
-def test_tls_error(local_setup, monkeypatch):
-    def client(**kwargs):
-        raise httpx.ConnectError(SECRET) from ssl.SSLCertVerificationError(SECRET)
-
-    monkeypatch.setattr(httpx, "Client", client)
-    result = checks(local_setup, offline=False)
-    assert "SERVER_TLS_ERROR" in result["SERVER_REACH"].message
+@pytest.mark.parametrize("offline", [True, False])
+def test_no_network_until_status_api(local_setup, monkeypatch, offline):
+    monkeypatch.setattr(httpx, "Client", lambda *a, **kw: pytest.fail("No network before status API"))
+    result = checks(local_setup, offline=offline)
+    assert result["SERVER_REACH"].status == result["RUNNER_AUTH"].status == "SKIP"
+    assert "no network request" in result["SERVER_REACH"].message
     assert SECRET not in str(result)
 
 
@@ -235,31 +187,3 @@ def test_cli_summary_exit_codes_and_alias(local_setup, monkeypatch, capsys):
     assert exc.value.code == 2
     captured = capsys.readouterr()
     assert SECRET not in captured.out + captured.err
-
-
-def test_real_loopback_get_only(local_setup):
-    from http.server import BaseHTTPRequestHandler, HTTPServer
-    from threading import Thread
-
-    seen = []
-
-    class Handler(BaseHTTPRequestHandler):
-        def do_GET(self):
-            seen.append((self.command, self.path, self.headers.get("Authorization")))
-            self.send_response(404)
-            self.end_headers()
-
-        def log_message(self, *args):
-            pass
-
-    with HTTPServer(("127.0.0.1", 0), Handler) as server:
-        thread = Thread(target=server.serve_forever, daemon=True)
-        thread.start()
-        try:
-            result = checks(local_setup, url=f"http://127.0.0.1:{server.server_port}", offline=False)
-        finally:
-            server.shutdown()
-            thread.join()
-    assert result["SERVER_REACH"].status == "PASS"
-    assert result["RUNNER_AUTH"].status == "SKIP"
-    assert seen == [("GET", "/", None)]

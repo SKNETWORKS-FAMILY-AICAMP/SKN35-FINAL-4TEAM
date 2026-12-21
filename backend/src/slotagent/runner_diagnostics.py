@@ -5,6 +5,19 @@ import ssl
 import httpx
 
 _MESSAGES = {
+    "PROFILE_NAME_INVALID": "Use a profile name containing letters, numbers, hyphens or underscores.",
+    "PROFILE_NOT_FOUND": "Login with this profile before running the Runner.",
+    "PROFILE_EXISTS": "This profile already exists. Use --replace only if you intend to reconnect.",
+    "PROFILE_BUSY": "Another login is using this profile. Finish it before retrying.",
+    "PROFILE_INVALID": "Stored credentials are invalid. Reconnect after preserving previous outbox files.",
+    "PROFILE_ORIGIN_MISMATCH": "The profile belongs to a different server origin. Use the matching address or another profile.",
+    "PROFILE_STORAGE_FAILED": "Secure local profile storage is unavailable. No plaintext fallback is used on Windows.",
+    "LINK_CODE_INVALID": "The connection code is invalid, expired or already used. Request a new code.",
+    "LOGIN_PUBLIC_KEY_REJECTED": "The server rejected the generated public key. Check Runner/server versions.",
+    "LOGIN_API_UNAVAILABLE": "The login API is not available on this server yet.",
+    "LOGIN_RESPONSE_INVALID": "The server returned invalid login credentials. Request a new connection code.",
+    "LOGIN_INPUT_UNAVAILABLE": "Hidden input is unavailable. Run login in an interactive terminal.",
+    "LOGIN_SAVE_FAILED": "Server login may have completed, but local save failed. Preserve old outbox files and request a new code.",
     "RUNNER_TOKEN_MISSING": "Set SLOTAGENT_RUNNER_TOKEN before running the Runner.",
     "RUNNER_TOKEN_INVALID_FORMAT": "Check SLOTAGENT_RUNNER_TOKEN format; use the issued token without spaces or placeholders.",
     "PRIVATE_KEY_NOT_FOUND": "Private key file not found. Check --private-key.",
