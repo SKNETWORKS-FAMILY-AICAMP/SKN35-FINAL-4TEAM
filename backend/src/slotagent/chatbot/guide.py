@@ -1,0 +1,193 @@
+"""Read-only BM25 retrieval for the explicitly allowlisted SlotAgent user guide.
+
+Search returns verbatim sections and citations, not generated answers. No DB,
+network, model or user-supplied file paths are involved.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import re
+import unicodedata
+from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
+
+from rank_bm25 import BM25Okapi
+
+PUBLIC_MANUAL = "docs/chatbot/user-guide/slotagent_user_manual.md"
+TOP_K = 3
+MAX_SECTION_CHARS = 800
+MAX_QUERY_CHARS = 500
+MIN_SCORE = 2.5
+MIN_COVERAGE = 0.30
+
+# Spelling/loanword variants, not an answer lookup table.
+_ALIASES = (
+    (r"(?<=[a-z0-9])(?:이란|란)(?![가-힣])|(?<=[가-힣])이란(?![가-힣])", " 정의 "),
+    (r"파일\s*명세|명세\s*파일|구성\s*명세", "파일 명세"),
+    (r"레포트|보고서", "리포트"),
+    (r"인증\\s*키|api\\s*key", "api 키"),
+    (r"러너", "runner"),
+    (r"트레이스", "trace"),
+    (r"멀티\s*턴|multi[ -]?turn", "멀티턴"),
+    (r"챗\s*봇", "챗봇"),
+    (r"슬롯\s*봇", "slotbot"),
+    (r"슬롯\s*에이전트", "slotagent"),
+    (r"성공율", "성공률"),
+    (r"신뢰\s*구간", "신뢰구간"),
+    (r"비\s*열등", "비열등"),
+    (r"응답\s*(?:속도|시간)|호출\s*경과\s*시간|소요\s*시간", "응답 시간"),
+    (r"다운\s*로드", "다운로드"),
+    (r"평가\s*팩", "평가팩"),
+    (r"깃허브", "github"),
+    (r"소스\s*코드", "소스 코드"),
+    (r"올려(?:야|도|서)?|올리(?:면|는|기)?", "업로드"),
+    (r"(?:돌아가|작동하)(?:고|지|는|면)?", "실행"),
+    (r"연결하면", "연결"),
+    (r"적은데|저렴한|저렴하면|저렴한데|싸지만|싸면|싸는데", "낮은"),
+    (r"멈추(?:려면|기|는|고)?|중지|정지|중단", "멈추기"),
+    (r"못\s*보는|볼\s*수\s*없는", "확인 불가"),
+    (r"선택(?:할까|해야|하는|하면|해요)?", "선택"),
+    (r"연결(?:해서|해요|하나요|하면)", "연결"),
+    (r"비교(?:해요|해|하나요|한다는|해야|하는)", "비교"),
+    (r"같은\s*조건|동일한\s*조건", "동일 조건"),
+    (r"\ba\s*/\s*b\b", "ab"),
+)
+_STOP_WORDS = frozenset({
+    "어떻게", "어떤", "무엇", "무슨", "왜", "뭐", "어디", "언제", "얼마나", "나요", "인가요", "할까요",
+    "알려줘", "알려주세요", "알려", "설명해", "설명해주세요", "해주세요", "해줘", "주세요", "보여줘", "보여주세요",
+    "궁금해", "궁금합니다", "말해줘", "좀", "제발", "이게", "그게", "그런데", "그럼", "또", "있나요", "되나요",
+    "됩니다", "있어요", "없어요", "하나요", "인가", "이란", "란", "하는", "하고", "대한", "대해", "사용자",
+    "차이는", "차이가", "가요", "있는", "해요", "싶어요", "싶어", "가능한가요", "가능해", "가능한지", "하나",
+    "하는지", "없어", "없나요", "이유", "도중", "만들지", "뭐야", "뜻", "이런", "그런", "뭐를", "개를", "있나", "해야",
+    "가이드", "사용법", "괜찮나요", "괜찮아요", "괜찮아",
+    "the", "a", "an", "is", "what", "how", "why", "please", "can", "i", "to", "do", "does", "me", "about",
+})
+_SUFFIXES = re.compile(
+    r"(에서는|으로는|에게는|으로도|에서|에게|으로|까지|부터|처럼|라는|이라면|이라도|이란|이랑|랑|는|은|이|가|을|를|의|와|과|도|에|로|만)$"
+)
+
+
+def _token_groups(text: str) -> list[list[str]]:
+    text = unicodedata.normalize("NFKC", text).casefold()
+    for pattern, replacement in _ALIASES:
+        text = re.sub(pattern, replacement, text)
+    groups = []
+    for word in re.findall(r"[a-z0-9]+|[가-힣]+", text):
+        if word in _STOP_WORDS or len(word) == 1:
+            continue
+        if word[0] >= "가":
+            stem = _SUFFIXES.sub("", word)
+            if len(stem) >= 2:
+                word = stem
+            if word in _STOP_WORDS:
+                continue
+            # Whole words plus overlapping Korean bigrams preserve compounds and particles.
+            tokens = [word]
+            if len(word) > 2:
+                tokens.extend(word[i:i + 2] for i in range(len(word) - 1))
+            groups.append(tokens)
+        else:
+            groups.append([word])
+    return groups
+
+
+def _tokens(text: str) -> list[str]:
+    return [token for group in _token_groups(text) for token in group]
+
+
+@dataclass(frozen=True)
+class GuideSection:
+    heading: str
+    text: str
+    path: str
+    document_version: str
+    content_sha256: str
+
+
+@dataclass(frozen=True)
+class GuideHit:
+    section: GuideSection
+    score: float
+
+
+def _read_sections() -> tuple[GuideSection, ...]:
+    # Only this checked-in, user-facing document is searchable. No glob or arbitrary path.
+    root = Path(__file__).resolve().parents[4]
+    path = root / PUBLIC_MANUAL
+    if path.resolve() != path or not path.is_file():
+        raise FileNotFoundError("Public SlotAgent guide is unavailable")
+    raw = path.read_bytes()
+    text = raw.decode("utf-8-sig")
+    match = re.search(r"문서 버전:\s*([\d.]+)", text)
+    if not match:
+        raise ValueError("Public guide must declare its version")
+    digest = hashlib.sha256(raw).hexdigest()
+    sections = []
+    seen = set()
+    # Stop at any following H1/H2/H3 heading rather than attaching a different topic.
+    for match_section in re.finditer(r"(?ms)^### ([^\n]+)\n(.*?)(?=^#{1,3} |\Z)", text):
+        heading, body = (part.strip() for part in match_section.groups())
+        if not heading or not body or heading in seen or len(heading) + len(body) + 1 > MAX_SECTION_CHARS:
+            raise ValueError("Public guide has an empty, duplicated or oversized section")
+        seen.add(heading)
+        sections.append(GuideSection(heading, body, PUBLIC_MANUAL, match[1], digest))
+    if not sections:
+        raise ValueError("Public guide contains no searchable sections")
+    return tuple(sections)
+
+
+class GuideIndex:
+    """Deterministic lexical search with a conservative no-match gate."""
+
+    def __init__(self) -> None:
+        self.sections = _read_sections()
+        documents = [_tokens((section.heading + " ") * 3 + section.text) for section in self.sections]
+        self._words = tuple(set(document) for document in documents)
+        self._index = BM25Okapi(documents)
+        self._unknown_weight = max(1.0, self._index.average_idf)
+
+    def search(self, question: str) -> tuple[GuideHit, ...]:
+        if not isinstance(question, str) or not question.strip() or len(question) > MAX_QUERY_CHARS:
+            return ()
+        groups = _token_groups(question)
+        words = list(dict.fromkeys(token for group in groups for token in group))
+        if not words:
+            return ()
+        weights = {word: max(0.1, self._index.idf.get(word, self._unknown_weight)) for word in words}
+        total_weight = sum(weights.values())
+        scores = self._index.get_scores(words)
+        ranked = []
+        for section, own, score in zip(self.sections, self._words, scores, strict=True):
+            shared = own.intersection(words)
+            coverage = sum(weights[word] for word in shared) / total_weight
+            # Several bigrams from a single word are not independent evidence.
+            matched_groups = sum(bool(own.intersection(group)) for group in groups)
+            if (len(shared) >= min(2, len(words)) and score >= MIN_SCORE and coverage >= MIN_COVERAGE
+                    and (len(groups) < 3 or matched_groups >= 2)):
+                ranked.append(GuideHit(section, float(score)))
+        return tuple(sorted(ranked, key=lambda hit: (-hit.score, hit.section.heading))[:TOP_K])
+
+
+@lru_cache(maxsize=1)
+def get_guide_index() -> GuideIndex:
+    return GuideIndex()
+
+
+def retrieve(query: dict) -> dict:
+    """Reader-compatible payload for later router integration; no user IDs or paths used."""
+    try:
+        hits = get_guide_index().search(query.get("text", ""))
+    except (OSError, UnicodeError, ValueError):
+        return {"lines": ["현재 사용법 문서를 확인할 수 없어요."], "citations": [], "found": False}
+    if not hits:
+        return {"lines": ["문서에서 관련 사용법을 찾지 못했어요. 질문을 더 구체적으로 알려 주세요."],
+                "citations": [], "found": False}
+    return {
+        "lines": [f"{hit.section.heading}\n{hit.section.text}" for hit in hits],
+        "citations": [{"path": hit.section.path, "heading": hit.section.heading,
+                       "document_version": hit.section.document_version, "content_sha256": hit.section.content_sha256}
+                      for hit in hits],
+        "found": True,
+    }

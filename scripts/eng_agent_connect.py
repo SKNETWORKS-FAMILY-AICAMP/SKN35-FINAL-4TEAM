@@ -155,8 +155,12 @@ async def run_baseline(gateway: Gateway, key: TrialKey, snapshot: dict, seed: in
 
 
 def _check_url(url: str, name: str) -> None:
-    parts = urlsplit(url)
-    if parts.scheme not in {"http", "https"} or not parts.hostname:
+    try:
+        parts = urlsplit(url)
+        ok = parts.scheme in {"http", "https"} and parts.hostname and parts.port != 0   # 포트는 읽을 때 검사됨
+    except ValueError:
+        ok = False
+    if not ok:
         raise ValueError(f"{name} 의 업체 주소는 http(s)://호스트 모양이어야 합니다.")
 
 

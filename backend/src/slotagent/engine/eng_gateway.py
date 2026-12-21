@@ -199,23 +199,21 @@ class GatewayAttempt:
             return 0.0
         return max(0.0, self.timeout_sec - (time.monotonic() - self.started))
 
-    def out_of_steps(self, arriving: str | None = None) -> bool:
+    def out_of_steps(self, *, pending: bool = True) -> bool:
         """단계(모델 호출 + 도구 호출)를 다 썼는지. 모델이 요청한 호출과 관문에 온 호출은 같은 호출이라 이름마다 큰 쪽만 셉니다.
-        호출 번호가 관문까지 안 와서 하나씩 맞출 수는 없지만, 관문에서 실행한 호출은 빠짐없이 셉니다.
         넘기기·메모처럼 관문을 안 거치는 도구는 요청한 수로 셉니다.
 
-        arriving: 관문에 막 온 호출의 이름. 엔진처럼 응답에 적힌 순서대로 단계를 주려고, 그 호출보다 뒤에 적힌 요청은 빼고 봅니다."""
+        pending: 요청했지만 아직 관문에 안 온 우리 도구도 셈. 관문에 막 온 호출은 자기가 그중 하나일 수 있어 False.
+        관문 밖 요청은 응답에 적힌 순서와 상관없이 모두 쓴 것으로 봅니다. 호출 번호가 관문까지 안 와서 순서를 추정하면
+        이미 쓴 단계를 빠뜨려 한도를 넘길 수 있습니다(Codex 12/20)."""
         if self.max_steps is None:
             return False
         ours = sorted([*self.allowed, *(self.proxy.builtins if self.proxy else ()), SUBMIT], key=len, reverse=True)
-        asked = [next((own for own in ours if same_tool(t["name"], own)), t["name"])
-                 for c in self.model_calls for t in c.get("tool_calls", ())]
-        if arriving is not None:
-            places = [n for n, name in enumerate(asked) if name == arriving][self.tool_calls[arriving]:]
-            # 먼저 적힌 우리 도구는 아직 안 왔을 수 있어(동시에 부름) 온 것만 세고, 밖의 도구만 요청한 수로 셉니다.
-            asked = [name for name in asked[:places[0] if places else None] if name not in ours]
-        tools = Counter(asked) | self.tool_calls   # 이름마다 큰 쪽
-        return len(self.model_calls) + tools.total() >= self.max_steps
+        asked = Counter(next((own for own in ours if same_tool(t["name"], own)), t["name"])
+                        for c in self.model_calls for t in c.get("tool_calls", ()))
+        if not pending:
+            asked = Counter({name: n for name, n in asked.items() if name not in ours})
+        return len(self.model_calls) + (asked | self.tool_calls).total() >= self.max_steps   # | 는 이름마다 큰 쪽
 
     @property
     def credentials(self) -> tuple[str, ...]:
@@ -291,7 +289,7 @@ class GatewayAttempt:
             if now - self.started >= self.timeout_sec:
                 return _error("attempt_expired")
             # 한 응답에서 여러 도구를 부르면 엔진처럼 남은 단계만큼만 실행합니다. 제출은 엔진처럼 막지 않습니다.
-            if name != SUBMIT and self.out_of_steps(name):
+            if name != SUBMIT and self.out_of_steps(pending=False):
                 self.rejected_calls.append({"name": name, "reason": "agent_max_steps"})
                 return _error("agent_max_steps")
             self.tool_calls[name] += 1

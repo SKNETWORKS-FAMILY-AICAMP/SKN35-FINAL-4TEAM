@@ -208,6 +208,7 @@ def main() -> int:
                         help="Trusted MCP configuration (stdio, Docker or limited HTTP); --stdio is the legacy alias")
     args = parser.parse_args()
     try:
+        runner_signing.validate_server_origin(args.base_url)
         key = load_pem_private_key(args.private_key.read_bytes(), password=None)
         if not isinstance(key, Ed25519PrivateKey):
             raise ValueError("Expected Ed25519 key")
@@ -223,6 +224,8 @@ def main() -> int:
         print("No work available" if receipt is None else json.dumps(receipt, ensure_ascii=True))
     except runner_signing.RunnerVersionMismatch:
         parser.exit(1, "Runner version mismatch (HTTP 409). Match the platform and Runner versions.\n")
+    except runner_signing.RunnerServerURLPolicyError as exc:
+        parser.exit(1, f"{exc}. Retain any outbox file.\n")
     except RunnerMCPPolicyError as exc:
         parser.exit(1, f"Runner MCP configuration rejected: {exc}. Retain any outbox file.\n")
     except (OSError, ValueError, TypeError, KeyError, InvalidSignature, httpx.HTTPError) as exc:

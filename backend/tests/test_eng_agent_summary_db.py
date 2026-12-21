@@ -129,6 +129,19 @@ def test_memo_calls_are_counted_from_the_gateway_record(experiment, outside):
 
 
 @whole
+def test_step_limit_refusals_are_read_from_the_gateway_record(experiment, outside):
+    conn, exp, _ = run_and_grade(experiment)
+    assert summary.summarize_experiment(conn, exp)["candidates"][CLI]["cut_short"] == {}
+    conn.execute("SET session_replication_role = replica")   # 기록은 못 고치게 막혀 있어 시험에서만 풂
+    changed = conn.execute("""UPDATE sa_spans SET attributes = jsonb_set(attributes, '{gateway.rejected_calls}',
+                              '[{"name":"t","reason":"agent_max_steps"}]') WHERE kind='plan' AND name='gateway'
+                              AND trial_id IN (SELECT trial_id FROM sa_trials WHERE experiment_id=%s)""", (exp,)).rowcount
+    conn.execute("SET session_replication_role = DEFAULT")
+    result = summary.summarize_experiment(conn, exp)["candidates"]
+    assert changed == 1 and sum(result[CLI]["cut_short"].values()) == 1 and result[ENGINE]["cut_short"] == {}
+
+
+@whole
 def test_unfinished_or_ungraded_experiments_are_refused(experiment, outside):
     conn, ids = experiment
     with pytest.raises(ValueError, match="다 채점한 실행"):

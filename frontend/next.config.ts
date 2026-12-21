@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-// /api 요청은 FastAPI 로 넘깁니다 (같은 출처라 CORS 설정이 필요 없음).
+// /api 요청과 러너(/runner/v1) 요청은 FastAPI 로 넘깁니다 (같은 출처라 CORS 설정이 필요 없음).
 const api = process.env.SLOTAGENT_API ?? "http://127.0.0.1:8000";
 
 // 로그인은 SLOTAGENT_PUBLIC_URL(화면 주소)에서 온 요청만 받습니다. 내 PC 에서 그 주소가 localhost 면
@@ -20,6 +20,9 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   turbopack: { root: path.resolve(__dirname, "..") }, // Diagnostic examples live in the shared contracts directory.
   redirects: async () => loginSite ? [{ source: "/:path*", has: [{ type: "host", value: "127.0.0.1" }], destination: `${loginSite}/:path*`, permanent: false }] : [],
-  rewrites: async () => [{ source: "/api/:path*", destination: `${api}/api/:path*` }],
+  rewrites: async () => [
+    { source: "/api/:path*", destination: `${api}/api/:path*` },
+    { source: "/runner/v1/:path*", destination: `${api}/runner/v1/:path*` },
+  ],
 };
 export default nextConfig;

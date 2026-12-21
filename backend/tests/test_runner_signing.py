@@ -17,10 +17,94 @@ from fastapi import FastAPI, Header, HTTPException, Response
 from fastapi.responses import JSONResponse
 
 from slotagent.common.hashing import canonical_hash
-from slotagent.runner_signing import main, sign_submission, verify_submission
+from slotagent.runner_signing import (
+    RunnerServerURLPolicyError,
+    main,
+    request_local,
+    sign_submission,
+    verify_submission,
+)
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "contracts/examples"
 TIMES = {"started_at": "2026-11-22T10:00:00Z", "finished_at": "2026-11-22T10:00:04Z"}
+
+
+@pytest.mark.parametrize("origin", [
+    "http://192.168.0.10:8000", "http://localhost:8000", "http://example.com",
+    "http://127.0.0.2", "http://[::1]", "ftp://example.com", "https://",
+    "https://user:secret@example.com", "https://example.com/path", "https://example.com/a/..",
+    "https://example.com?secret=value", "https://example.com?", "https://example.com#",
+    "https://example.com\\other", "https://example.com\n", "https://example.com:bad",
+    "https://example.com:99999", "https://example.com:0", "https://example.com:",
+])
+def test_runner_rejects_unsafe_origin_before_network(origin, monkeypatch):
+    def unexpected_client(**kwargs):
+        pytest.fail("Rejected address must not open an HTTP client")
+
+    monkeypatch.setattr(httpx, "Client", unexpected_client)
+    monkeypatch.setenv("SLOTAGENT_RUNNER_TOKEN", "fake-token")
+    with pytest.raises(RunnerServerURLPolicyError, match="HTTPS origin") as error:
+        request_local(origin, "/runner/v1/lease")
+    assert origin not in str(error.value)
+
+
+@pytest.mark.parametrize("origin", ["https://example.com", "https://example.com:8443/", "http://127.0.0.1:8000"])
+@pytest.mark.parametrize("route", ["lease", "renew", "submit"])
+def test_runner_origin_transports_and_timeouts(origin, route, monkeypatch):
+    original_client = httpx.Client
+    expected_timeout = 30 if route == "submit" else 5
+
+    def handler(request):
+        assert request.url == httpx.URL(origin).copy_with(path=f"/runner/v1/{route}")
+        assert request.headers["authorization"] == "Bearer fake-token"
+        assert request.extensions["timeout"] == {
+            "connect": 5, "pool": 5, "read": expected_timeout, "write": expected_timeout,
+        }
+        return httpx.Response(200, json={"ok": True})
+
+    def client_factory(**kwargs):
+        assert kwargs["verify"] is True
+        assert kwargs["trust_env"] is False
+        assert kwargs["follow_redirects"] is False
+        return original_client(transport=httpx.MockTransport(handler), **kwargs)
+
+    monkeypatch.setattr(httpx, "Client", client_factory)
+    monkeypatch.setenv("SLOTAGENT_RUNNER_TOKEN", "fake-token")
+    assert request_local(origin, f"/runner/v1/{route}", {}) == {"ok": True}
+
+
+def test_runner_never_follows_redirect(monkeypatch):
+    original_client = httpx.Client
+    calls = []
+
+    def handler(request):
+        calls.append(str(request.url))
+        return httpx.Response(307, headers={"Location": "https://other.example/collect"})
+
+    monkeypatch.setattr(httpx, "Client", lambda **kw: original_client(transport=httpx.MockTransport(handler), **kw))
+    monkeypatch.setenv("SLOTAGENT_RUNNER_TOKEN", "fake-token")
+    with pytest.raises(httpx.HTTPStatusError):
+        request_local("https://example.com", "/runner/v1/submit", {})
+    assert calls == ["https://example.com/runner/v1/submit"]
+
+
+@pytest.mark.parametrize("cli", ["signing", "execute"])
+def test_cli_reports_safe_server_address_error(cli, tmp_path, monkeypatch, capsys):
+    from slotagent.runner_execute import main as execute_main
+
+    origin = "https://user:private-password@example.com"
+    args = ["runner", "--base-url", origin]
+    if cli == "signing":
+        args[1:1] = ["lease"]
+        args += ["--output", str(tmp_path / "output.json")]
+    else:
+        args += ["--private-key", str(tmp_path / "missing.pem"), "--outbox", str(tmp_path / "outbox.json")]
+    monkeypatch.setattr("sys.argv", args)
+    with pytest.raises(SystemExit) as error:
+        (main if cli == "signing" else execute_main)()
+    assert error.value.code == 1
+    message = capsys.readouterr().err
+    assert "HTTPS origin" in message and "private-password" not in message
 
 
 @pytest.fixture
