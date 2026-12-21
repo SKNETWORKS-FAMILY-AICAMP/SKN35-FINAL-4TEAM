@@ -49,7 +49,7 @@ def prepare(destination, judge_inspection):
     inspected = read(Path(judge_inspection))
     database = inspected["database"]
     actual = {row["key"]: row["value"] for row in database.get("settings", [])}
-    baseline = inspected["documented_baseline"]
+    baseline = inspected.get("agreed_current", inspected["documented_baseline"])
     verified = database["status"] == "read_only_verified" and {"judge.model", "judge.settings"} <= actual.keys()
     judge = {"judge_model": actual["judge.model"] if verified else baseline["judge_model"],
              "judge_settings": actual["judge.settings"] if verified else baseline["judge_settings"]}

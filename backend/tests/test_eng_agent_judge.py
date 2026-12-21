@@ -55,7 +55,7 @@ def test_votes_follow_the_official_settings(case):
     model = Model()
     line = run(case, model)
     assert line["verdict"]["result_class"] == "correct" and line["cost_krw"] == 9
-    assert model.calls == [(q, "gpt-4.1" if q == "grounded" else "gpt-4.1-mini", n)
+    assert model.calls == [(q, "gpt-6.2-sol", n)
                            for q in ("plan_steps", "grounded", "result_class") for n in (1, 2, 3)]
 
 
@@ -78,9 +78,9 @@ def test_changed_grading_is_refused(case):
 
 
 def test_settings_match_the_database_seeds():
-    text = (SEEDS / "0011_judge_rc115.sql").read_text(encoding="utf-8")
+    text = (SEEDS / "0013_judge_gpt62sol.sql").read_text(encoding="utf-8")
     assert json.loads(re.search(r"'(\{\"schema_version\".*\})'", text)[1]) == judge.SETTINGS
-    assert f'\'"{judge.MODEL}"\'' in (SEEDS / "0002_pack_it_ops_judge.sql").read_text(encoding="utf-8")
+    assert f'\'"{judge.MODEL}"\'' in text
 
 
 def test_only_trials_the_judge_decides_are_sent_and_old_files_are_refused(tmp_path, monkeypatch):

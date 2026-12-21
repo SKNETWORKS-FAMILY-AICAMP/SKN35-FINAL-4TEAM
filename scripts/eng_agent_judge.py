@@ -26,25 +26,21 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKS = ROOT / "packs/it_ops"
 sys.path[:0] = [str(ROOT / "backend/src"), str(ROOT / "scripts")]
 
-from eng_agent_summary import JUDGE, METHOD, excluded, outcome, read_rows  # noqa: E402
-from psycopg.pq import TransactionStatus  # noqa: E402
+from eng_agent_summary import JUDGE, METHOD, excluded, outcome, read_rows
+from psycopg.pq import TransactionStatus
+from slotagent.common import checks
+from slotagent.common.hashing import canonical_hash
+from slotagent.common.llm import Price, ProviderModel
+from slotagent.engine.eng_gateway import ReadOnlyPack
+from slotagent.engine.write_proxy import BUILTIN_NAMES, SUBMIT
+from slotagent.grading.eng_context import from_tools
+from slotagent.grading.eng_pipeline import ConditionResult, GradeItem
+from slotagent.grading.eng_rules import check
+from slotagent.grading.judge_config import MODEL, SETTINGS
+from slotagent.grading.pack_classify import classify
+from slotagent.grading.pack_judge import judge_messages, parse, system_prompt
 
-from slotagent.common import checks  # noqa: E402
-from slotagent.common.hashing import canonical_hash  # noqa: E402
-from slotagent.common.llm import Price, ProviderModel  # noqa: E402
-from slotagent.engine.eng_gateway import ReadOnlyPack  # noqa: E402
-from slotagent.engine.write_proxy import BUILTIN_NAMES, SUBMIT  # noqa: E402
-from slotagent.grading.eng_context import from_tools  # noqa: E402
-from slotagent.grading.eng_pipeline import ConditionResult, GradeItem  # noqa: E402
-from slotagent.grading.eng_rules import check  # noqa: E402
-from slotagent.grading.pack_classify import classify  # noqa: E402
-from slotagent.grading.pack_judge import judge_messages, parse, system_prompt  # noqa: E402
-
-MODEL = "gpt-4.1-mini"
-SETTINGS = {"schema_version": 1, "temperature": 0, "votes": 3, "grounded_model": "gpt-4.1", "tiebreak_model": "gpt-4.1",
-            "questions": ["plan_steps", "grounded", "result_class"], "rubric_version": "rc-1.15"}
-PRICES = {"gpt-4.1-mini": Price(Decimal("0.53756"), Decimal("2.15024")),   # seeds 0004·0006 (원/1k)
-          "gpt-4.1": Price(Decimal("2.6878"), Decimal("10.7512"))}
+PRICES = {MODEL: Price(Decimal("2.6878"), Decimal("13.439"))}  # existing seed 0012; no new rate assumption
 
 
 def identity() -> dict:
@@ -79,14 +75,15 @@ def judge_rows(rows: list[dict], pack, save, *, adapter, cap_krw: Decimal, spent
         nonlocal spent
         specs = [(c["seq"], c["spec"]) for c in pack.task(rows[item.trial_id]["task_code"])["conditions"]]
         messages, price = judge_messages(item, question, specs), PRICES[model]
-        bound = price.calculate(len(json.dumps(messages, ensure_ascii=False).encode()) + 1024, 1200)
+        bound = price.calculate(len(json.dumps(messages, ensure_ascii=False).encode()) + 1024, SETTINGS["max_output_tokens"])
         with lock:
             if spent + sum(held.values(), Decimal(0)) + bound > cap_krw:
                 raise RuntimeError("비용 상한에 닿아 멈춥니다. --cap-krw 를 올리고 같은 명령을 다시 실행하면 이어집니다.")
             held[key := object()] = bound
         try:
             reply = adapter.chat(provider="openai", model=model, messages=messages, tools=[], temperature=SETTINGS["temperature"],
-                                 seed=number, max_tokens=1200, max_api_retries=0, timeout_sec=60, price=price)
+                                 seed=number, max_tokens=SETTINGS["max_output_tokens"], max_api_retries=0,
+                                 timeout_sec=SETTINGS["timeout_sec"], reasoning_effort=SETTINGS["reasoning_effort"], price=price)
         except BaseException:
             with lock:   # 청구됐는지 모르므로 잡아 둔 값을 쓴 것으로 봄
                 spent += held.pop(key)
