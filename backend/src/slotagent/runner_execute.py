@@ -204,21 +204,32 @@ def run_once(base_url: str, outbox: Path, key: Ed25519PrivateKey, execute_work, 
             expired = outbox.with_name(f"{outbox.stem}.{uuid4().hex}.expired{outbox.suffix}")
             outbox.rename(expired)
         raise
-    if not isinstance(receipt, dict) or receipt.get("trial_id") != submission["payload"]["trace"]["trial_id"]:
+    if (not isinstance(receipt, dict) or type(receipt.get("receipt_id")) is not int
+            or receipt["receipt_id"] < 1 or type(receipt.get("trial_id")) is not int
+            or receipt["trial_id"] != submission["payload"]["trace"]["trial_id"]):
         raise RunnerDiagnosticError("OUTBOX_INVALID")
     return receipt
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(argv=None, *, batch=False) -> int:
+    parser = argparse.ArgumentParser(description="Drain available Runner work." if batch else __doc__)
     parser.add_argument("--base-url", required=True)
-    parser.add_argument("--outbox", type=Path, required=True, help="Unique file for this trial; retain until receipt is reconciled")
-    credentials = parser.add_mutually_exclusive_group(required=True)
+    if batch:
+        parser.add_argument("--outbox-dir", type=Path, help="Private outbox root (default: user Runner data directory)")
+        parser.add_argument("--max-jobs", type=int, help="Maximum new jobs; pending submissions are recovered first")
+    else:
+        parser.add_argument("--outbox", type=Path, required=True, help="Unique file for this trial; retain until receipt is reconciled")
+    credentials = parser.add_mutually_exclusive_group(required=not batch)
     credentials.add_argument("--private-key", type=Path)
     credentials.add_argument("--profile")
     parser.add_argument("--mcp-config", "--stdio", dest="mcp_config", type=Path,
                         help="Trusted MCP configuration (stdio, Docker or limited HTTP); --stdio is the legacy alias")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+    if batch:
+        if args.profile is None and args.private_key is None:
+            args.profile = "default"
+        if args.max_jobs is not None and args.max_jobs < 1:
+            parser.error("--max-jobs must be positive")
     try:
         runner_signing.validate_server_origin(args.base_url)
         request = None
@@ -252,8 +263,15 @@ def main() -> int:
                 raise RunnerDiagnosticError("MCP_CONFIG_REQUIRED")
             return execute(work, Dependencies(ProviderModel(), _unconnected_tool), stdio=stdio)
 
-        receipt = run_once(args.base_url, args.outbox, key, run, request=request)
-        print("No work available" if receipt is None else json.dumps(receipt, ensure_ascii=True))
+        if batch:
+            from slotagent.runner_run import run_all
+
+            run_all(args.base_url, key, run, request=request, root=args.outbox_dir, max_jobs=args.max_jobs)
+        else:
+            receipt = run_once(args.base_url, args.outbox, key, run, request=request)
+            print("No work available" if receipt is None else json.dumps(receipt, ensure_ascii=True))
+    except KeyboardInterrupt:
+        parser.exit(130, "Runner interrupted. Retain any outbox file.\n")
     except runner_signing.RunnerVersionMismatch:
         parser.exit(1, diagnostic_message("RUNNER_VERSION_MISMATCH") + " Retain any outbox file.\n")
     except runner_signing.RunnerServerURLPolicyError as exc:

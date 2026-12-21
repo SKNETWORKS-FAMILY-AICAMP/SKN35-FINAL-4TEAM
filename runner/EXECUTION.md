@@ -156,3 +156,24 @@ uv run python -m slotagent.runner_execute --base-url https://slotagent.example -
 - 프로필의 서버 origin이 실행 주소와 다르면 사용을 거부합니다. `--profile` 사용 시 저장된 토큰으로 API를 호출하며 토큰을 환경변수로 설정하지 않습니다. 기존 `--private-key`와 SLOTAGENT_RUNNER_TOKEN 환경변수 방식은 호환 유지합니다.
 - Doctor는 프로필의 로컬 토큰/개인키/키 ID를 검사하지만 서버 인증과 등록 키, Harness 버전은 실제 Status API가 구현되기 전까지 SKIP입니다. 서버 기본 경로로 임의 GET 요청도 하지 않습니다.
 - 로그인 중 강제 종료가 발생해 .lock이 남으면 다른 로그인 프로세스가 없음을 확인하고 해당 프로필의 .lock만 제거한 후 다시 시도하세요. 자동 프로필 폐기·다중 OS 암호화 저장소·run 반복 실행은 후속입니다.
+
+## 자동 Run CLI (12/21)
+
+기존 단건 실행은 유지됩니다. 통합 CLI는 `login`, `doctor`, `run`을 제공합니다. 패키지 설치 간소화는 별도 작업입니다. 아래 주소는 예시이며 실제 서버 주소로 바꾸세요.
+
+```powershell
+# backend에서 실행
+$env:PYTHONPATH = "src"
+uv run python -m slotagent.runner login --base-url https://slotagent.example
+uv run python -m slotagent.runner doctor --base-url https://slotagent.example --profile default --mcp-config servers.json --provider openai
+uv run python -m slotagent.runner run --base-url https://slotagent.example --mcp-config servers.json
+# 새 작업 2개까지만 실행 (기존 미제출분은 먼저 모두 복구)
+uv run python -m slotagent.runner run --base-url https://slotagent.example --mcp-config servers.json --max-jobs 2
+```
+
+- run은 기본 default 프로필을 사용합니다. --profile NAME 또는 기존 --private-key와 SLOTAGENT_RUNNER_TOKEN도 지원합니다. 모델 및 MCP 인증 정보는 별도 준비가 필요합니다.
+- 같은 서버 origin 및 키 ID별 기본 outbox 위치: Windows %LOCALAPPDATA%/SlotAgent/runner/outbox, POSIX ~/.local/share/slotagent/runner/outbox 아래 해시 디렉터리입니다. --outbox-dir은 사용자 개인 로컬 폴더로만 지정하세요. 재실행은 동일한 위치/키/서버를 사용합니다. 다른 키 또는 다른 폴더의 자료는 자동 이동하거나 재전송하지 않습니다.
+- 미제출 *.pending.json의 서명을 확인하여 먼저 제출합니다. 성공한 접수증을 확인하면 *.submitted.json으로 이름을 바꿔 보관합니다. 새 작업은 고유 UUID 파일명으로 순차 실행합니다. 서버 204(작업 없음) 또는 --max-jobs 한도에서 완료하며, 작업이 나중에 생성될 때까지 대기하지 않습니다.
+- 접수 응답 누락/네트워크 오류/충돌/잘못된 접수증이면 정지하고 pending 파일을 보존합니다. 재실행 시 동일 서명 제출로 복구하며 모델을 다시 호출하지 않습니다. 410/버전 불일치는 각각 expired/version-mismatch 파일로 보존하고 실패 종료합니다. 운영자가 원인을 확인한 다음 재실행하세요.
+- 같은 outbox 범위의 동시 run은 OS 잠금으로 차단됩니다. 단건 실행 또는 다른 outbox 루트와 동시에 수행하지 마세요. 서명 결과를 임시 파일에 완전히 기록/flush한 뒤 기존 파일을 덮어쓰지 않는 방식으로 게시합니다. 결과 저장 전 강제 종료/디스크 오류 시 임대 작업은 서버 만료 정책으로 복구되며 모델 작업이 다시 수행될 수 있습니다.
+- outbox에는 실제 자료/추적 정보가 포함될 수 있습니다. 로그인 프로필 암호화와 달리 outbox JSON은 암호화되지 않습니다. 사용자 전용 폴더에 보관하고 공유/Git 커밋 금지. 자동 삭제하지 않으므로 접수 내역 확인 후 사용자 보존 정책에 따라 직접 정리하세요. 예전 수동 outbox는 자동 검색하지 않습니다.

@@ -75,12 +75,12 @@ class _SafeParser(argparse.ArgumentParser):
         self.exit(2, "Runner login: invalid arguments. See --help.\n")
 
 
-def main() -> int:
+def main(argv=None) -> int:
     parser = _SafeParser(description=__doc__)
     parser.add_argument("--base-url", required=True)
     parser.add_argument("--profile", default="default")
     parser.add_argument("--replace", action="store_true", help="Explicitly replace the previous login for this profile")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     try:
         login(args.base_url, args.profile, replace=args.replace)
     except runner_signing.RunnerServerURLPolicyError:

@@ -5,6 +5,7 @@ import base64
 import hashlib
 import json
 import os
+import tempfile
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -160,8 +161,21 @@ def request_local(base_url: str, route: str, body: dict | None = None, *, token:
 
 def write_json(path: Path, value: dict) -> None:
     encoded = json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False)
-    with path.open("x", encoding="utf-8") as output:
-        output.write(encoded + "\n")
+    # Publish only a complete, flushed file; never replace an existing outbox.
+    fd, name = tempfile.mkstemp(prefix=".runner-write-", dir=path.parent)
+    temp = Path(name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as output:
+            output.write(encoded + "\n")
+            output.flush()
+            os.fsync(output.fileno())
+        if os.name == "nt":
+            # Windows rename fails if the destination exists.
+            os.rename(temp, path)
+        else:
+            os.link(temp, path)
+    finally:
+        temp.unlink(missing_ok=True)
 
 
 def main() -> int:

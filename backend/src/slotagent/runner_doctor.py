@@ -189,7 +189,7 @@ class _SafeParser(argparse.ArgumentParser):
         self.exit(2, "Runner doctor: invalid arguments. See --help.\n")
 
 
-def main() -> int:
+def main(argv=None) -> int:
     parser = _SafeParser(description=__doc__)
     parser.add_argument("--base-url", required=True)
     credentials = parser.add_mutually_exclusive_group(required=True)
@@ -198,7 +198,7 @@ def main() -> int:
     parser.add_argument("--mcp-config", "--stdio", dest="mcp_config", type=Path)
     parser.add_argument("--provider", choices=sorted(KEY_NAMES))
     parser.add_argument("--offline", action="store_true", help="Keep all network checks disabled")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     results = diagnose(args.base_url, args.private_key, args.mcp_config, args.provider, offline=args.offline, profile=args.profile)
     for check in results:
         print(f"[{check.status}] {check.name}: {check.message}")

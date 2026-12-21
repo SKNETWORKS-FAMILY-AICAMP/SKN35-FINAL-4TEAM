@@ -27,6 +27,8 @@ _MESSAGES = {
     "MCP_CONFIG_INVALID": "Invalid MCP configuration. Check JSON syntax and the servers configuration.",
     "MCP_CONFIG_REQUIRED": "This work requires a trusted MCP configuration. Set --mcp-config.",
     "OUTBOX_INVALID": "Saved submission or receipt is invalid. Preserve the outbox and reconcile with the platform.",
+    "OUTBOX_BUSY": "Another run is using this outbox. Wait for it to finish.",
+    "OUTBOX_UNSAFE": "Use a private local outbox directory with regular files; preserve existing submissions.",
     "OUTBOX_WRITE_FAILED": "Cannot save the signed submission. Check --outbox and its parent directory.",
     "SERVER_UNREACHABLE": "Cannot connect to the Runner server. Check the server address, network and server process.",
     "SERVER_TIMEOUT": "Runner server request timed out. Check connectivity and retry.",
