@@ -163,8 +163,8 @@ def test_doctor_and_execute_use_profile_without_environment_token(root, monkeypa
     mock_login(monkeypatch)
     runner_login.login(ORIGIN, "default")
     monkeypatch.delenv("SLOTAGENT_RUNNER_TOKEN", raising=False)
-    monkeypatch.setattr(httpx, "Client", lambda *a, **kw: pytest.fail("Doctor must not contact server"))
-    result = {c.name: c for c in runner_doctor.diagnose(ORIGIN, None, None, None, profile="default")}
+    monkeypatch.setattr(httpx, "Client", lambda *a, **kw: pytest.fail("Offline Doctor must not contact server"))
+    result = {c.name: c for c in runner_doctor.diagnose(ORIGIN, None, None, None, profile="default", offline=True)}
     assert result["RUNNER_PROFILE"].status == result["RUNNER_TOKEN"].status == result["PRIVATE_KEY"].status == "PASS"
     assert result["SERVER_REACH"].status == result["RUNNER_AUTH"].status == "SKIP"
     assert TOKEN not in str(result)

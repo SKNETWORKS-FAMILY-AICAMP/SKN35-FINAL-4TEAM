@@ -1,16 +1,24 @@
 """Doctor is static preflight; it must not lease, execute or disclose credentials."""
 
 import json
+import ssl
 import subprocess
 import sys
+from contextlib import contextmanager
 from pathlib import Path
 
 import httpx
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-from cryptography.hazmat.primitives.serialization import Encoding, NoEncryption, PrivateFormat
+from cryptography.hazmat.primitives.serialization import Encoding, NoEncryption, PrivateFormat, load_pem_private_key
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
 
 from slotagent import runner_doctor, runner_signing
+from slotagent.api.eng_runner_link import router
+from slotagent.common.snapshot import HARNESS_VERSION
+from slotagent.intake.runner_credentials import token_hash
+from slotagent.runner_profiles import Profile
 
 SECRET = "private-secret-do-not-print"
 
@@ -52,11 +60,10 @@ def test_valid_config_offline(local_setup, monkeypatch):
     assert SECRET not in str(result)
 
 
-@pytest.mark.parametrize("offline", [True, False])
-def test_no_network_until_status_api(local_setup, monkeypatch, offline):
-    monkeypatch.setattr(httpx, "Client", lambda *a, **kw: pytest.fail("No network before status API"))
-    result = checks(local_setup, offline=offline)
-    assert result["SERVER_REACH"].status == result["RUNNER_AUTH"].status == "SKIP"
+def test_no_network_in_offline_mode(local_setup, monkeypatch):
+    monkeypatch.setattr(httpx, "Client", lambda *a, **kw: pytest.fail("No network in offline mode"))
+    result = checks(local_setup)
+    assert all(result[name].status == "SKIP" for name in runner_doctor._STATUS_CHECKS)
     assert "no network request" in result["SERVER_REACH"].message
     assert SECRET not in str(result)
 
@@ -67,6 +74,178 @@ def test_invalid_origin_prevents_network(local_setup, monkeypatch):
     assert result["SERVER_URL"].status == "FAIL"
     assert result["SERVER_REACH"].status == "SKIP"
     assert SECRET not in str(result)
+
+
+def _status_payload(local_setup):
+    key = load_pem_private_key(local_setup[0].read_bytes(), password=None)
+    return {"agent_id": 12, "key_id": runner_signing.key_id(key.public_key()), "harness_version": HARNESS_VERSION}
+
+
+def _mock_status(monkeypatch, response, *, token=SECRET, url="https://example.test"):
+    real_client = httpx.Client
+    calls = []
+
+    def handler(request):
+        calls.append(request)
+        assert request.method == "GET"
+        assert str(request.url) == url + "/runner/v1/status"
+        assert request.headers["Authorization"] == f"Bearer {token}"
+        assert request.content == b""
+        if isinstance(response, Exception):
+            raise response
+        return response
+
+    def client(**kwargs):
+        assert kwargs == {"timeout": 5, "verify": True, "trust_env": False, "follow_redirects": False}
+        return real_client(transport=httpx.MockTransport(handler), **kwargs)
+
+    monkeypatch.setattr(httpx, "Client", client)
+    return calls
+
+
+def test_status_pass_legacy(local_setup, monkeypatch):
+    calls = _mock_status(monkeypatch, httpx.Response(200, json=_status_payload(local_setup)))
+    result = checks(local_setup, url="https://example.test", offline=False)
+    assert len(calls) == 1
+    assert all(result[name].status == "PASS" for name in ("SERVER_REACH", "RUNNER_AUTH", "RUNNER_KEY", "HARNESS_VERSION"))
+    assert result["RUNNER_AGENT"].status == "SKIP"
+    assert SECRET not in str(result)
+
+
+@pytest.mark.parametrize("field,value,name,code", [
+    ("key_id", "sha256:" + "0" * 64, "RUNNER_KEY", "RUNNER_KEY_MISMATCH"),
+    ("harness_version", "different-ver", "HARNESS_VERSION", "STATUS_HARNESS_MISMATCH"),
+])
+def test_status_mismatch(local_setup, monkeypatch, field, value, name, code):
+    payload = _status_payload(local_setup)
+    payload[field] = value
+    _mock_status(monkeypatch, httpx.Response(200, json=payload))
+    result = checks(local_setup, url="https://example.test", offline=False)
+    assert result["RUNNER_AUTH"].status == "PASS"
+    assert result[name].status == "FAIL" and code in result[name].message
+    other = "HARNESS_VERSION" if name == "RUNNER_KEY" else "RUNNER_KEY"
+    assert result[other].status == "PASS"
+    assert value not in str(result)
+
+
+@pytest.mark.parametrize("status,code", [
+    (401, "RUNNER_UNAUTHORIZED"), (404, "STATUS_API_UNAVAILABLE"),
+    (500, "SERVER_UNAVAILABLE"), (403, "SERVER_REQUEST_REJECTED"),
+    (302, "SERVER_REQUEST_REJECTED"), (204, "SERVER_REQUEST_REJECTED"),
+])
+def test_status_http_failure_no_redirect(local_setup, monkeypatch, status, code):
+    calls = _mock_status(monkeypatch, httpx.Response(status, headers={"Location": "https://other.test"}, text=SECRET))
+    result = checks(local_setup, url="https://example.test", offline=False)
+    assert len(calls) == 1 and result["SERVER_REACH"].status == "PASS"
+    assert result["RUNNER_AUTH"].status == "FAIL" and code in result["RUNNER_AUTH"].message
+    assert all(result[name].status == "SKIP" for name in runner_doctor._STATUS_CHECKS[2:])
+    assert SECRET not in str(result)
+
+
+@pytest.mark.parametrize("payload", [
+    None, [], {"agent_id": True, "key_id": "sha256:" + "a" * 64, "harness_version": HARNESS_VERSION},
+    {"agent_id": 0, "key_id": "sha256:" + "a" * 64, "harness_version": HARNESS_VERSION},
+    {"agent_id": 12, "key_id": SECRET, "harness_version": HARNESS_VERSION},
+    {"agent_id": 12, "key_id": "sha256:" + "a" * 64, "harness_version": ""},
+    {"agent_id": 12, "key_id": "sha256:" + "a" * 64},
+])
+def test_status_invalid_response(local_setup, monkeypatch, payload):
+    _mock_status(monkeypatch, httpx.Response(200, json=payload))
+    result = checks(local_setup, url="https://example.test", offline=False)
+    assert result["SERVER_REACH"].status == "PASS"
+    assert result["RUNNER_AUTH"].status == "FAIL"
+    assert "STATUS_RESPONSE_INVALID" in result["RUNNER_AUTH"].message
+    assert result["RUNNER_KEY"].status == result["HARNESS_VERSION"].status == "SKIP"
+    assert SECRET not in str(result)
+
+
+def test_status_non_json(local_setup, monkeypatch):
+    _mock_status(monkeypatch, httpx.Response(200, text=SECRET))
+    result = checks(local_setup, url="https://example.test", offline=False)
+    assert "STATUS_RESPONSE_INVALID" in result["RUNNER_AUTH"].message
+    assert SECRET not in str(result)
+
+
+@pytest.mark.parametrize("error,code", [
+    (httpx.ConnectError(SECRET), "SERVER_UNREACHABLE"),
+    (httpx.ReadTimeout(SECRET), "SERVER_TIMEOUT"),
+])
+def test_status_network_error(local_setup, monkeypatch, error, code):
+    _mock_status(monkeypatch, error)
+    result = checks(local_setup, url="https://example.test", offline=False)
+    assert result["SERVER_REACH"].status == "FAIL" and code in result["SERVER_REACH"].message
+    assert all(result[name].status == "SKIP" for name in runner_doctor._STATUS_CHECKS[1:])
+    assert SECRET not in str(result)
+
+
+def test_status_tls_failure(local_setup, monkeypatch):
+    error = httpx.ConnectError(SECRET)
+    error.__cause__ = ssl.SSLError(SECRET)
+    _mock_status(monkeypatch, error)
+    result = checks(local_setup, url="https://example.test", offline=False)
+    assert "SERVER_TLS_ERROR" in result["SERVER_REACH"].message
+    assert SECRET not in str(result)
+
+
+def test_status_missing_token_blocks_request(local_setup, monkeypatch):
+    monkeypatch.delenv("SLOTAGENT_RUNNER_TOKEN")
+    monkeypatch.setattr(httpx, "Client", lambda **kw: pytest.fail("No network without token"))
+    result = checks(local_setup, offline=False)
+    assert result["RUNNER_TOKEN"].status == "FAIL"
+    assert all(result[name].status == "SKIP" for name in runner_doctor._STATUS_CHECKS)
+
+
+def test_status_missing_key_still_checks_token(local_setup, monkeypatch):
+    payload = _status_payload(local_setup)
+    local_setup[0].unlink()
+    _mock_status(monkeypatch, httpx.Response(200, json=payload))
+    result = checks(local_setup, url="https://example.test", offline=False)
+    assert result["PRIVATE_KEY"].status == "FAIL"
+    assert result["RUNNER_KEY"].status == "SKIP"
+    assert result["RUNNER_AUTH"].status == result["HARNESS_VERSION"].status == "PASS"
+
+
+@pytest.mark.parametrize("agent_id,expected", [(12, "PASS"), (13, "FAIL")])
+def test_status_uses_profile_token_and_agent(monkeypatch, local_setup, agent_id, expected):
+    url = "https://example.test"
+    key = load_pem_private_key(local_setup[0].read_bytes(), password=None)
+    saved = Profile(url + "/", 12, "saved-test-token", key)
+    monkeypatch.setattr(runner_doctor, "load_profile", lambda name, origin: saved)
+    payload = _status_payload(local_setup)
+    payload["agent_id"] = agent_id
+    _mock_status(monkeypatch, httpx.Response(200, json=payload), token=saved.token)
+    result = {c.name: c for c in runner_doctor.diagnose(url, None, None, None, profile="default")}
+    assert result["RUNNER_AUTH"].status == result["RUNNER_KEY"].status == result["HARNESS_VERSION"].status == "PASS"
+    assert result["RUNNER_AGENT"].status == expected
+    assert saved.token not in str(result) and SECRET not in str(result)
+
+
+def test_doctor_against_actual_status_route_with_synthetic_store(local_setup, monkeypatch):
+    key = load_pem_private_key(local_setup[0].read_bytes(), password=None)
+    calls = []
+
+    class Store:
+        def execute(self, sql, params):
+            assert sql.strip().startswith("SELECT agent_id, runner_public_key")
+            assert params == (token_hash(SECRET),)
+            calls.append("SELECT")
+            return self
+
+        def fetchone(self):
+            return 12, key.public_key().public_bytes_raw()
+
+    @contextmanager
+    def connect():
+        yield Store()
+
+    app = FastAPI()
+    app.state.connect = connect
+    app.include_router(router)
+    client = TestClient(app, base_url="https://example.test", follow_redirects=False)
+    monkeypatch.setattr(httpx, "Client", lambda **kw: client)
+    result = checks(local_setup, url="https://example.test", offline=False)
+    assert calls == ["SELECT"]
+    assert all(result[name].status == "PASS" for name in ("SERVER_REACH", "RUNNER_AUTH", "RUNNER_KEY", "HARNESS_VERSION"))
 
 
 @pytest.mark.parametrize("value, code", [
