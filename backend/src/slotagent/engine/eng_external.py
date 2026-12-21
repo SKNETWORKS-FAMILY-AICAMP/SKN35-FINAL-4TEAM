@@ -12,12 +12,13 @@
   env       에이전트가 쓰는 이름에 연결 값({mcp_url} {mcp_token} {model_url} {model_root} {model_key})을 넣음. 고정 값은 해시에 안 들어가
             적을 수 없음(명령이나 설정 파일에 적을 것)
   upstream  모델 업체 주소. 없으면 업체마다 정한 주소. 해시에는 안 들어감. 업체가 여럿이면 {"openai": "https://...", ...}
+  strict_tools  true 면 관문이 도구를 OpenAI strict 모양으로 보여 줌(eng_strict_tools). Responses API 로 strict 를 강제하는
+            에이전트(Docker Agent + OpenAI 모델)용. true 일 때만 setup_hash 에 들어가고, 풀이 기록에 strict_tools 가 남음.
+            shortcut: 실행 설정(워커 PC)에 둠. 팀이 실험마다 값 하나로 두기로 정하면 그쪽으로 옮김(12/21).
   등록할 setup_hash 보기: python -m slotagent.engine.eng_external agents.json
 
 모델은 여러 개여도 됩니다. 역할 구조(순차·분배·동시 실행·토론)는 묻지 않고, 단계 한도(max_steps = 모델 호출 + 도구 호출, 우리 엔진과
 같음)는 모든 역할이 같이 씁니다.
-
-shortcut: strict_tools 는 꺼짐(실험마다 값 하나로 둘 자리가 계약에 없음). 자리가 정해지면 받음.
 """
 
 from __future__ import annotations
@@ -60,8 +61,10 @@ class AgentSetups:
         if not isinstance(agents, list) or not agents:
             raise ValueError("agents 목록이 필요합니다.")
         for item in agents:
-            if not isinstance(item, dict) or not {"command"} <= set(item) <= {"command", "env", "files", "upstream"}:
-                raise ValueError("에이전트마다 command 와 선택 칸 env·files·upstream 만 적습니다.")
+            if not isinstance(item, dict) or not {"command"} <= set(item) <= {"command", "env", "files", "upstream", "strict_tools"}:
+                raise ValueError("에이전트마다 command 와 선택 칸 env·files·upstream·strict_tools 만 적습니다.")
+            if not isinstance(item.get("strict_tools", False), bool):
+                raise ValueError("strict_tools 는 true 나 false 입니다.")
             push_args(item["command"], "질문", "http://127.0.0.1/mcp", container=True)
             for name, value in item.get("env", {}).items():
                 if reserved_env(name) or not _MARKS.fullmatch(value):
@@ -85,7 +88,8 @@ class AgentSetups:
         files = check_files([Path(p) for p in item.get("files", [])])
         return canonical_hash({"command": item["command"], "env": sorted(item.get("env", {})),
                                "files": {name: "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
-                                         for name, path in files.items()}})
+                                         for name, path in files.items()},
+                               **({"strict_tools": True} if item.get("strict_tools") else {})})   # false 는 전과 같은 해시
 
     def find(self, setup_hash: str) -> dict:
         found = next((a for a in self.agents if self.hash_of(a) == setup_hash), None)
@@ -230,7 +234,7 @@ def run_external(snap: dict, row: dict, call_tool, setups: AgentSetups, prices: 
         first = routes[models[0]["name"]]
         relay = ModelRelay(first.base_url, first.api_key, models[0]["name"], price=first.price, more=routes,
                            max_calls=snap["runtime"]["max_steps"])
-        async with local_gateway(_TrialPack(snap, row, call_tool), relay) as gateway:
+        async with local_gateway(_TrialPack(snap, row, call_tool), relay, strict_tools=bool(setup.get("strict_tools"))) as gateway:
             with AgentContainer(agent["image_digest"], urlsplit(gateway.url).port, files) as box:
                 if box.image_id != leak["image_id"]:
                     raise ValueError("검사한 이미지와 실행할 이미지가 다릅니다.")
@@ -276,6 +280,7 @@ def run_external(snap: dict, row: dict, call_tool, setups: AgentSetups, prices: 
     trial.recorder.add("plan", "gateway", at, 0, attributes={
         **({"gateway.submission": "accepted"} if trial.answer is not None else {}),
         **({"gateway.memo_calls": trial.memo_calls(memos)} if memo else {}),
+        **({"gateway.strict_tools": True} if trial.strict_tools else {}),   # 도구를 strict 모양으로 보여 줌
         "gateway.outside_tools": outside, "gateway.rejected_calls": list(trial.rejected_calls),
         "gateway.role_violations": list(trial.role_violations), "gateway.model_rejections": list(trial.model_rejections),
         **({"gateway.unmeasured_krw": str(reserve)} if (reserve := _reserve(trial.model_calls, prices)) else {}),
