@@ -200,7 +200,10 @@ test("shows a one-time runner link code only for runner agents", async ({ page }
   await page.goto("/login");
   await expect(page.getByRole("button", { name: "운영 도우미 #7 러너 연결 코드 받기" })).toHaveCount(0);
   await page.getByRole("button", { name: "러너 도우미 #8 러너 연결 코드 받기" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "한 번만" })).toContainText("code-abc");
+  const panel = page.getByRole("status").filter({ hasText: "한 번만" });
+  await expect(panel).toContainText("code-abc");
+  await expect(panel).toContainText("slotagent.runner login --base-url http://localhost:3000 --profile agent-8");
+  await expect(panel).toContainText("ANTHROPIC_API_KEY");
 });
 
 test("opens the test payment window with the server's order", async ({ page }) => {
