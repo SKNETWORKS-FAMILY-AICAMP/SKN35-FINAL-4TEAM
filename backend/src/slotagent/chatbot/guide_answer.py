@@ -80,11 +80,15 @@ class GuideAnswerer:
             if not isinstance(source, dict) or set(source) != {"id", "quote"}:
                 return fallback
             idx, quote = source["id"], source["quote"]
-            if (type(idx) is not int or not 1 <= idx <= len(lines) or idx in seen
+            if (type(idx) is not int or not 1 <= idx <= len(lines)
                     or not isinstance(quote, str) or not 8 <= len(quote.strip()) <= 300
                     or quote not in lines[idx - 1].partition("\n")[2]):
                 return fallback
-            seen.add(idx)
+            # A document may support several distinct claims. Reject only identical evidence.
+            evidence = (idx, quote)
+            if evidence in seen:
+                return fallback
+            seen.add(evidence)
             checked.append({**citations[idx - 1], "quote": quote})
         return {**data, "generation_status": "generated", "answer": answer.strip(),
                 "answer_citations": checked}
