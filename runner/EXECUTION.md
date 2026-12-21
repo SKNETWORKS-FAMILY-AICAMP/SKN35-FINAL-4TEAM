@@ -96,3 +96,19 @@ Runner는 하나이며, 기존 `kind: local` 설정에서 프로그램 실행 �
 `tests/test_intake_runner_execute.py`는 실제 로컬 HTTP 시험 서버와 가짜 모델로 실행·서명·제출 실패 후 재전송을 확인합니다. `tests/test_intake_file_integration.py`는 예시 파일 등록, 후보·실험 생성, 큐 처리와 실행 결과 저장을 임시 PostgreSQL에서 확인합니다.
 
 `tests/test_intake_runner_http_mcp.py`는 통합 설정, 외부 HTTPS·인증 제한, 등록된 읽기 도구의 시작 검사 제한, 실제 쓰기 차단 및 HTTP MCP 정상/오류의 서명 제출을 확인합니다. 12/18 검증 브랜치에서 이 파일과 `test_eng_http_mcp.py`, `test_intake_runner_execute.py`, `test_intake_runner_submit.py`, `test_runner_signing.py`를 함께 실행해 57건 통과했습니다(로컬 시험 서버·가짜 모델·모의 제출; 실제 GitHub 서비스 검증은 별도).
+
+## Runner 오류 진단 (CLI)
+
+실행 실패 시 표준 오류(stderr)에 안정적인 오류 코드와 해결 방법이 표시됩니다. 정상 접수증의 stdout JSON 형식과 종료 코드(실패 1)는 유지됩니다. 예:
+
+```text
+[RUNNER_TOKEN_MISSING] Set SLOTAGENT_RUNNER_TOKEN before running the Runner. Retain any outbox file.
+[PRIVATE_KEY_NOT_FOUND] Private key file not found. Check --private-key. Retain any outbox file.
+[MCP_CONFIG_NOT_FOUND] MCP configuration file not found. Check --mcp-config. Retain any outbox file.
+[SERVER_TIMEOUT] Runner server request timed out. Check connectivity and retry. Retain any outbox file.
+```
+
+- 토큰 형식/인증 실패, 개인키 파일과 형식, MCP 설정 파일과 문법/정책, 서버 접속·시간 제한·TLS, 제출 충돌·임대 만료·버전 불일치를 구분합니다.
+- 토큰, 요청 헤더, 서버 오류 본문, 원본 예외 문자열은 표시하지 않습니다. 서버 주소/MCP 정책 오류는 기존의 고정 메시지만 표시합니다.
+- 기존 outbox 검증/재전송·만료/버전 불일치 격리 정책은 유지합니다. outbox 오류 시 덮어쓰거나 삭제하지 말고 접수 상태를 확인하세요.
+- `doctor` 사전 점검 및 `login` 자동 인증은 후속 기능입니다. 현재 메시지는 실제 Runner 실행 시에만 제공됩니다.

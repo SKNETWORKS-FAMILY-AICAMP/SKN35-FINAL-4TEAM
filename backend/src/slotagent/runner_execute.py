@@ -15,7 +15,7 @@ from urllib.parse import urlsplit
 from uuid import uuid4
 
 import httpx
-from cryptography.exceptions import InvalidSignature
+from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives.serialization import load_pem_private_key
 
@@ -27,6 +27,7 @@ from slotagent.common.snapshot import HARNESS_VERSION, trial_seed
 from slotagent.engine import fixed_tools
 from slotagent.engine.loop import Dependencies, ToolEnvironmentError, run_agent
 from slotagent.engine.tracing import Recorder
+from slotagent.runner_diagnostics import RunnerDiagnosticError, diagnostic_message, request_error_code
 
 
 def _unconnected_tool(name, args, timeout_sec):
@@ -44,7 +45,7 @@ def load_runner_mcp_config(path: Path):
 
     spec = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(spec, dict) or not isinstance(spec.get("servers"), dict):
-        raise RunnerMCPPolicyError("Invalid MCP configuration")
+        raise RunnerDiagnosticError("MCP_CONFIG_INVALID")
     if spec.get("kind") != "local":
         return load_stdio(path)  # preserve the existing Docker configuration
 
@@ -169,8 +170,11 @@ def _renew_while_running(base_url, work):
 def run_once(base_url: str, outbox: Path, key: Ed25519PrivateKey, execute_work) -> dict | None:
     """Resume a saved submission before leasing any new work. Never rerun on upload failure."""
     if outbox.exists():
-        submission = runner_signing.read_json(outbox)
-        runner_signing.verify_submission(submission, key.public_key())
+        try:
+            submission = runner_signing.read_json(outbox)
+            runner_signing.verify_submission(submission, key.public_key())
+        except (ValueError, TypeError, KeyError, InvalidSignature, OverflowError, RecursionError) as exc:
+            raise RunnerDiagnosticError("OUTBOX_INVALID") from exc
     else:
         work = runner_signing.request_local(base_url, "/runner/v1/lease", {"harness_version": HARNESS_VERSION})
         if work is None:
@@ -180,7 +184,10 @@ def run_once(base_url: str, outbox: Path, key: Ed25519PrivateKey, execute_work) 
             trace = execute_work(work)
         finished = datetime.now(UTC).isoformat()
         submission = runner_signing.sign_submission(work, trace, key, started_at=started, finished_at=finished)
-        runner_signing.write_json(outbox, submission)
+        try:
+            runner_signing.write_json(outbox, submission)
+        except OSError as exc:
+            raise RunnerDiagnosticError("OUTBOX_WRITE_FAILED") from exc
     try:
         receipt = runner_signing.request_local(base_url, "/runner/v1/submit", submission)
     except runner_signing.RunnerVersionMismatch:
@@ -195,7 +202,7 @@ def run_once(base_url: str, outbox: Path, key: Ed25519PrivateKey, execute_work) 
             outbox.rename(expired)
         raise
     if not isinstance(receipt, dict) or receipt.get("trial_id") != submission["payload"]["trace"]["trial_id"]:
-        raise ValueError("Invalid receipt; keep the outbox for reconciliation")
+        raise RunnerDiagnosticError("OUTBOX_INVALID")
     return receipt
 
 
@@ -209,27 +216,49 @@ def main() -> int:
     args = parser.parse_args()
     try:
         runner_signing.validate_server_origin(args.base_url)
-        key = load_pem_private_key(args.private_key.read_bytes(), password=None)
-        if not isinstance(key, Ed25519PrivateKey):
-            raise ValueError("Expected Ed25519 key")
-        stdio = load_runner_mcp_config(args.mcp_config) if args.mcp_config else None
+        try:
+            key = load_pem_private_key(args.private_key.read_bytes(), password=None)
+            if not isinstance(key, Ed25519PrivateKey):
+                raise RunnerDiagnosticError("PRIVATE_KEY_INVALID")
+        except FileNotFoundError as exc:
+            raise RunnerDiagnosticError("PRIVATE_KEY_NOT_FOUND") from exc
+        except (ValueError, TypeError, UnsupportedAlgorithm) as exc:
+            raise RunnerDiagnosticError("PRIVATE_KEY_INVALID") from exc
+        stdio = None
+        if args.mcp_config:
+            try:
+                stdio = load_runner_mcp_config(args.mcp_config)
+            except FileNotFoundError as exc:
+                raise RunnerDiagnosticError("MCP_CONFIG_NOT_FOUND") from exc
+            except RunnerMCPPolicyError:
+                raise
+            except (ValueError, TypeError, KeyError, OverflowError, RecursionError) as exc:
+                raise RunnerDiagnosticError("MCP_CONFIG_INVALID") from exc
 
         def run(work):
             tools = work["trial"]["config_snapshot"]["tools"]
             if stdio is None and any(t["access"] == "read" and not fixed_tools.is_fixed_read(t) for t in tools):
-                raise ValueError("Trusted MCP configuration is required")
+                raise RunnerDiagnosticError("MCP_CONFIG_REQUIRED")
             return execute(work, Dependencies(ProviderModel(), _unconnected_tool), stdio=stdio)
 
         receipt = run_once(args.base_url, args.outbox, key, run)
         print("No work available" if receipt is None else json.dumps(receipt, ensure_ascii=True))
     except runner_signing.RunnerVersionMismatch:
-        parser.exit(1, "Runner version mismatch (HTTP 409). Match the platform and Runner versions.\n")
+        parser.exit(1, diagnostic_message("RUNNER_VERSION_MISMATCH") + " Retain any outbox file.\n")
     except runner_signing.RunnerServerURLPolicyError as exc:
-        parser.exit(1, f"{exc}. Retain any outbox file.\n")
+        parser.exit(1, f"[SERVER_URL_INVALID] {exc}. Retain any outbox file.\n")
     except RunnerMCPPolicyError as exc:
-        parser.exit(1, f"Runner MCP configuration rejected: {exc}. Retain any outbox file.\n")
-    except (OSError, ValueError, TypeError, KeyError, InvalidSignature, httpx.HTTPError) as exc:
-        parser.exit(1, f"Runner failed ({type(exc).__name__}); retain any outbox file.\n")
+        parser.exit(1, f"[MCP_POLICY_REJECTED] Runner MCP configuration rejected: {exc}. Retain any outbox file.\n")
+    except RunnerDiagnosticError as exc:
+        parser.exit(1, diagnostic_message(exc.code) + " Retain any outbox file.\n")
+    except httpx.HTTPError as exc:
+        parser.exit(1, diagnostic_message(request_error_code(exc)) + " Retain any outbox file.\n")
+    except OSError:
+        parser.exit(1, diagnostic_message("LOCAL_FILE_ACCESS_DENIED") + " Retain any outbox file.\n")
+    except InvalidSignature:
+        parser.exit(1, diagnostic_message("SIGNATURE_INVALID") + " Retain any outbox file.\n")
+    except (ValueError, TypeError, KeyError, OverflowError, RecursionError, UnsupportedAlgorithm):
+        parser.exit(1, diagnostic_message("RUNNER_UNKNOWN") + " Retain any outbox file.\n")
     return 0
 
 
