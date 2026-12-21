@@ -1,5 +1,13 @@
 # 작업 인계 기록
 
+## 2026-12-21 · Claude(2번) · taemin (② held 보완판 `v0.5-350-1223-held20-draft` 로컬 대조, 0원, 저장소 코드 변경 없음)
+
+- ② `origin/minha` `1cffb9e9` 를 taemin `48dd2aed` 에 합친 사본(`D:\final_test\held20_lock_1221\repo`, detached worktree, 충돌 없음)에서 확인. taemin 에는 아직 안 합침.
+- 팩 해시 `9d2b599b…62ce`·자료(fixture) 해시 `5849000e…ed26` 다시 계산해 ② 값과 같음. draft-final 대비 바뀐 문항 20(모두 held)·유형 10(모두 held)·dev 0. A/S/F 오프라인 명세 해시 재생성 일치, 70유형 in_scope. 관련 시험 129 통과, ruff 0.
+- 이미지 `slotagent-it-ops-v05:0.5.0-350-1223-held20.1` = `sha256:9a94911e9dfb18631c918fc6351e96bb760ffcdd5cab568a553ad0744deebe20`(내 PC 빌드). 파일 8개·tools/list 59개·350문항 골든 호출 1,025건이 로컬 소스와 같음(`image_checks.json`).
+- **남은 것**: Neon draft 등록 + DB 저장분 골든 재생(사용자 승인 대기), 실제 후보 등록 해시·실행 스냅숏 대조(본실험 등록 스크립트는 아직 pack 7 기준 `run_pilot_1205.py` 뿐), 4인 사전 등록 확정 뒤 잠금. `eng_gateway._READ_INVENTORY` 에 이 팩 없음(외부 에이전트 로컬 관문용, 필요하면 추가).
+- ② 에게 보낼 글(아직 안 보냄): `D:\final_test\to_role2\held20_lock_check_1221.md`.
+
 ## 2026-12-20 · Claude(2번) · taemin (러너 검증 예행연습, 어려운 문항 마지막 재실행 214원, 저장소 코드 변경 없음)
 
 - **러너(0원)**: dev `e6c8d8a0` 사본으로 서버와 러너 CLI 를 따로 띄워 1문항 x 2후보를 작업 받기부터 채점(0.6.0)·리포트 PDF 까지 확인. 가짜 모델, 같은 PC, 임시 DB. 다른 PC·SSH 터널·HTTPS·GitHub MCP 는 안 함. 12/21 실행 순서와 스크립트 `D:\final_test\runner_rehearsal_1220\README.md`. ④ 에게 보낼 글(아직 안 보냄) `D:\final_test\to_role4\runner_plan_1221.md`.
