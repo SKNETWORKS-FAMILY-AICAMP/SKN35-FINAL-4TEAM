@@ -5,8 +5,13 @@ POST /api/auth/{provider}/login      {consent_version?, link?} → {authorize_ur
 GET  /api/auth/{provider}/callback   제공자가 돌려보내는 곳. 끝나면 화면 / 로 (계정 연결은 /login), 실패하면 /login?error=<코드> 로
 GET  /api/auth/me                    로그인한 사용자
 POST /api/auth/logout
+GET  /api/auth/signup                가입 대기의 {provider, name, email}. 없거나 만료면 404
+POST /api/auth/signup                {consent_version} → 가입하고 세션 쿠키. 다시 소셜 로그인을 다녀오지 않음
+DELETE /api/auth/signup              동의하지 않기: 가입 대기 쿠키를 지움
 
-처음 온 사람은 로그인 요청에 지금 동의 문서 버전이 있어야 가입됩니다. 없으면 아무것도 저장하지 않고 consent_required.
+처음 온 사람은 로그인 요청에 지금 동의 문서 버전이 있어야 가입됩니다. 없으면 DB 에 아무것도 저장하지 않고,
+SLOTAGENT_AUTH_SECRET 이 있으면 제공자 정보(ID·이메일·이름)를 그 비밀값으로 서명한 쿠키(10분)에만 담아 /login?signup=1 로,
+없으면 consent_required 로 보냅니다 (② 12/21 요청). 서명이 없으면 남의 제공자 ID 로 계정을 미리 만들 수 있어 꼭 서명합니다.
 같은 이메일이라고 계정을 합치지 않습니다. 다른 제공자를 붙이려면 로그인한 채로 link=true.
 제공자 토큰은 사용자 정보를 한 번 읽는 데만 쓰고 저장하지 않습니다.
 """
@@ -20,6 +25,7 @@ import json
 import logging
 import os
 import secrets
+import time
 from dataclasses import dataclass
 from typing import Annotated, Literal
 from urllib.parse import urlencode
@@ -38,6 +44,7 @@ log = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/auth")
 SESSION_SECONDS = 7 * 24 * 3600
 LOGIN_SECONDS = 600
+SIGNUP_SECONDS = 600
 NO_STORE = {"Cache-Control": "no-store"}
 ProviderName = Literal["google", "naver", "github"]
 
@@ -88,6 +95,38 @@ def _ready(provider: str) -> tuple[str, tuple[str, str]]:
     if not public or not credentials or not _consent_version():
         raise NotImplementedError("로그인 설정이 없습니다.")
     return public, credentials
+
+
+def _auth_secret() -> bytes | None:
+    secret = os.environ.get("SLOTAGENT_AUTH_SECRET", "").strip()
+    return secret.encode() if len(secret) >= 32 else None   # 짧거나 없으면 가입 대기를 안 씀(지금 방식)
+
+
+def _sign(payload: bytes, secret: bytes) -> str:
+    return base64.urlsafe_b64encode(hmac.new(secret, b"signup:" + payload, hashlib.sha256).digest()).decode()
+
+
+def _pending_cookie(provider: str, profile: tuple[str, str | None, str], secret: bytes) -> str:
+    subject, email, name = profile
+    payload = base64.urlsafe_b64encode(json.dumps(
+        {"provider": provider, "subject": subject, "email": email, "name": name,
+         "exp": int(time.time()) + SIGNUP_SECONDS}).encode())
+    return payload.decode() + "." + _sign(payload, secret)
+
+
+def _read_pending(request: Request) -> dict | None:
+    """서명과 만료가 맞는 가입 대기. 비밀값이 바뀌면 옛 쿠키는 모두 무효."""
+    secret = _auth_secret()
+    payload, _, signature = request.cookies.get(session.cookie_name("signup"), "").partition(".")
+    if not secret or not payload or not hmac.compare_digest(signature.encode(), _sign(payload.encode(), secret).encode()):
+        return None
+    try:
+        pending = json.loads(base64.urlsafe_b64decode(payload))
+    except ValueError:
+        return None
+    if not isinstance(pending, dict) or pending.get("provider") not in PROVIDERS or pending.get("exp", 0) <= time.time():
+        return None
+    return pending
 
 
 def _http() -> httpx.Client:
@@ -145,7 +184,7 @@ def _link(conn, provider: str, subject: str, user: int) -> None:
 
 
 def _sign_in(conn, provider: str, profile: tuple[str, str | None, str], flow: dict) -> str | None:
-    """새 세션의 쿠키 값. 계정 연결이면 이미 로그인한 상태라 None."""
+    """새 세션의 쿠키 값. 계정 연결이면 이미 로그인한 상태라 None. flow["signup"] 이면 새 계정만(가입 대기는 1회용)."""
     subject, email, name = profile
     with conn.transaction():
         # 같은 사람의 첫 로그인 두 개가 겹쳐 계정이 둘 생기는 것을 막음
@@ -159,6 +198,8 @@ def _sign_in(conn, provider: str, profile: tuple[str, str | None, str], flow: di
                 raise Refused("already_linked")
             return None
         if row is not None:
+            if flow.get("signup"):
+                raise Refused("signup_used")
             user = row[0]
         else:
             if flow.get("consent") != _consent_version():
@@ -206,7 +247,7 @@ def login_route(provider: ProviderName, body: LoginRequest):
 @router.get("/{provider}/callback")
 def callback_route(request: Request, provider: ProviderName, code: str = "", state: str = "", error: str = ""):
     public, _ = _ready(provider)
-    flow, token, failure = _read_flow(request), None, None
+    flow, token, failure, pending = _read_flow(request), None, None, None
     try:
         if flow.get("provider") != provider or not hmac.compare_digest(str(flow.get("state", "")).encode(), state.encode()):
             raise Refused("expired")
@@ -216,18 +257,66 @@ def callback_route(request: Request, provider: ProviderName, code: str = "", sta
             raise Refused("login_required")
         profile = _profile(provider, code, state, str(flow.get("verifier", "")), f"{public}/api/auth/{provider}/callback")
         with request.app.state.connect() as conn:
-            token = _sign_in(conn, provider, profile, flow)
+            try:
+                token = _sign_in(conn, provider, profile, flow)
+            except Refused as exc:
+                if str(exc) != "consent_required" or not (secret := _auth_secret()):
+                    raise
+                pending = _pending_cookie(provider, profile, secret)   # DB 에는 아무것도 안 남음
     except Refused as exc:
         failure = str(exc)
     except session.LoginRequired:
         failure = "login_required"
     except psycopg.errors.UniqueViolation:   # 이 사용자에게 같은 제공자의 다른 계정이 이미 붙어 있음
         failure = "already_linked"
-    target = f"/login?error={failure}" if failure else "/" if token else "/login"
+    target = f"/login?error={failure}" if failure else "/login?signup=1" if pending else "/" if token else "/login"
     response = RedirectResponse(public + target, 303, headers=NO_STORE)
     _clear_cookie(response, "login")
     if token:
         _set_cookie(response, "session", token, SESSION_SECONDS)
+    if pending:
+        _set_cookie(response, "signup", pending, SIGNUP_SECONDS)
+    return response
+
+
+EXPIRED = "가입 시간이 지났습니다. 다시 로그인해 주세요."
+
+
+class SignupRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    consent_version: Annotated[str, StringConstraints(min_length=1, max_length=100)]
+
+
+@router.get("/signup")
+def signup_route(request: Request):
+    if (pending := _read_pending(request)) is None:
+        raise CheckError("not_found", [EXPIRED])
+    return JSONResponse({key: pending[key] for key in ("provider", "name", "email")}, headers=NO_STORE)
+
+
+@router.post("/signup")
+def signup_create_route(request: Request, body: SignupRequest):
+    if body.consent_version != _consent_version():
+        raise CheckError("invalid_spec", ["동의 문서가 바뀌었습니다. 다시 읽고 동의해 주세요."])
+    if (pending := _read_pending(request)) is None:
+        raise CheckError("not_found", [EXPIRED])
+    profile = (pending["subject"], pending["email"], pending["name"])
+    try:
+        with request.app.state.connect() as conn:
+            token = _sign_in(conn, pending["provider"], profile, {"consent": body.consent_version, "signup": True})
+    except Refused:   # 그사이 가입됨 = 이미 쓴 가입 대기. 그 계정으로는 보통 로그인으로 들어감
+        raise CheckError("not_found", [EXPIRED]) from None
+    response = JSONResponse({"signed_up": True}, headers=NO_STORE)
+    _clear_cookie(response, "signup")
+    _set_cookie(response, "session", token, SESSION_SECONDS)
+    return response
+
+
+@router.delete("/signup", status_code=204)
+def signup_cancel_route():
+    response = Response(status_code=204, headers=NO_STORE)
+    _clear_cookie(response, "signup")
     return response
 
 
