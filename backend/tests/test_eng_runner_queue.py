@@ -9,6 +9,7 @@ from test_eng_worker import engine_db as engine_db
 from test_eng_worker import experiment as experiment
 
 from slotagent.common import queue
+from slotagent.common.checks import CheckError
 from slotagent.engine import advance, runner_queue
 from slotagent.engine.lock import lock_and_enqueue
 from slotagent.workers.eng_main import run_once
@@ -154,3 +155,16 @@ def test_environment_error_retry_goes_back_to_the_runner(runner):
     assert conn.execute("""SELECT t.run_no,t.record_source,j.kind FROM sa_trials t
                            JOIN sa_jobs j ON j.payload->>'trial_id'=t.trial_id::text WHERE t.trial_id=%s""",
                         (new,)).fetchone() == (2, "runner", "runner_trial")
+
+
+def test_runner_start_rejects_test_space_writes_until_runner_sends_them(experiment):
+    conn, ids = experiment
+    _, exp = runner_experiment(conn, ids["experiment"])
+    conn.execute("""UPDATE sa_experiment_candidates SET config_snapshot = jsonb_set(config_snapshot, '{tools}',
+                      COALESCE(config_snapshot->'tools','[]') || '[{"name":"create_issue","access":"write","write_mode":"test_space"}]')
+                    WHERE experiment_id=%s AND label='B'""", (exp,))
+    with pytest.raises(CheckError) as err:
+        lock_and_enqueue(conn, exp)
+    assert err.value.code == "not_lockable" and "B:create_issue" in err.value.errors[0]
+    assert one(conn, "SELECT status FROM sa_experiments WHERE experiment_id=%s", exp) == "draft"
+    assert one(conn, "SELECT count(*) FROM sa_trials WHERE experiment_id=%s", exp) == 0
