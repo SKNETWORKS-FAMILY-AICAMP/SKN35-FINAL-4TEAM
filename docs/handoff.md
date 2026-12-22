@@ -1,5 +1,21 @@
 # 작업 인계 기록
 
+## 2026-12-22 · Claude(2번) · taemin (본실험 2부 AWS 준비, 약 675원, 커밋 안 함)
+
+- **AWS 에서 외부 에이전트 1문항 통과**(일회용 컨테이너·일회용 Postgres, Neon 안 씀): A·H·D 모두 성공, D·H 격리·중계·이미지 검사 true. 기록 `D:\final_test\part2_aws_1222\README.md`.
+- `engine/eng_agent_container.py`: 워커가 컨테이너 안(AWS)이면 다리 컨테이너 대신 워커가 시행 내부 망에 직접 붙어 관문으로 넘기고, `--container-file` 은 워커에 붙은 bind 폴더의 호스트 경로로 바꿈(밖이면 거절). 망·컨테이너에 워커 이름표(`slotagent.agent-owner`). 호스트(Windows) 동작 그대로. 컨테이너 모드 단위 4·Docker 3, Windows 7, `test_eng_external` 41 통과, ruff 0. 시험 `test_eng_agent_container.py` 1건 추가, `_docker.py` 기대 통로 수를 모드별로.
+- 새 `scripts/run_main_part2_1223.py`(agents·register·create-held·run·status·report) + 시험 `tests/test_eng_main_part2_1223.py` 2건(1부 포함 5 통과). 해시는 12/21 관문과 같음.
+- **held 순서**: 1부·2부 held 실험을 둘 다 만든 뒤 시작(`create()` 가 다른 held 풀이가 있으면 거절). 2부 `run` 은 1부 held 를 허용.
+- AWS: HolmesGPT·Docker Agent 이미지 load(digest 일치), 통로 이미지 `python@sha256:5e2bdb1b…` pull(없으면 2부 즉시 실패). 보안 그룹 22 에 새 IP 추가(사용자). `idle.pause` 는 지움.
+- 주의: 운영 워커(Neon, scope `main1223`)가 같은 Docker 의 임시 DB 워커 연습 서버를 만료로 보고 지움(첫 probe 137). 당일엔 문제 없음, 임시 DB 시험 땐 scope 를 바꿀 것.
+- 남은 것: 커밋·배포(사용자), 2부 예산·③ 값·워커 수, 당일 순서는 README "당일 2부 순서".
+
+## 2026-12-22 · Claude(2번) · taemin (웹 러너 등록에서 test_space 막음, 0원, 커밋 안 함)
+
+- ④ 가 화면 수정을 맡김(12/21 문의 글의 두 군데). `agent-settings.tsx`: 러너의 "내 테스트 공간에서 실행하기"를 "준비 중"으로 끔. `registration.tsx`: 올린 명세에 `test_space` 가 있으면 도구 이름과 함께 fake 로 바꾸라는 오류를 보이고 등록을 막음(몰래 바꾸지 않음, 파일 업로드 방식도 같음).
+- 시험 `demo.spec.ts` 1건 추가. 등록 관련 12 통과(desktop·mobile), `tsc` 통과. 서버의 `engine/lock.py` 거절은 그대로.
+- 러너가 `test_space` 를 보내게 되면 이 두 곳과 `lock.py` 검사를 같이 뺌.
+
 ## 2026-12-21 · Claude(2번) · taemin (본실험 준비 확인·잠금 스크립트 예행연습, 0원, 저장소 코드 변경 없음)
 
 - Neon `run_main_1223.py check`(읽기): 판정 rc-1.15·sol, `price.gpt-6.2-sol` 있음, 빠짐 73건 = 시작 전 검사 기록뿐. pack 9 지문 `f2a2fa8a…8e6c`, `sa_env_checks` 0건.
