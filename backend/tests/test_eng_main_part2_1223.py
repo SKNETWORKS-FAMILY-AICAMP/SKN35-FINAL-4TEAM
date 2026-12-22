@@ -79,3 +79,18 @@ def test_both_held_experiments_are_created_before_either_starts(main_db, folder,
     assert part2.main(["run", "--with-held", str(part1)]) == 0
     with psycopg.connect(main_db) as conn:
         assert conn.execute("SELECT status FROM sa_experiments WHERE experiment_id=%s", (exp,)).fetchone()[0] == "running"
+
+    # 2부만 버리고 새로: 멈춘 뒤에만, 1부·버린 실험의 풀이만 허용
+    monkeypatch.setenv("MAIN_STATE", str(pilot.STATE.parent / "main_state_1223.json"))
+    restart = ["create-held", *HELD, "--restart-of", str(exp)]
+    with pytest.raises(SystemExit, match="먼저 멈추세요"):
+        part2.main(restart)
+    pilot.call(pilot.api(), "POST", f"/api/experiments/{exp}/stop")
+    assert part2.main(restart) == 0
+    new = pilot.state()["held_experiment_id"]
+    assert new != exp and pilot.state()["discarded_held"] == [exp]
+    assert part2.main(restart) == 0 and pilot.state()["held_experiment_id"] == new   # 다시 불러도 하나만
+    assert part2.main(["run"]) == 0
+    with psycopg.connect(main_db) as conn:
+        assert dict(conn.execute("SELECT experiment_id, status FROM sa_experiments WHERE experiment_id=ANY(%s)",
+                                 ([part1, exp, new],)).fetchall()) == {part1: "running", exp: "stopped", new: "running"}
