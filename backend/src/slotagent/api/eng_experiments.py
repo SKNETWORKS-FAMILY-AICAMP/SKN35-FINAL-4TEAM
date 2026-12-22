@@ -89,8 +89,12 @@ def status(conn, experiment_id: int) -> dict:
     )
 
 
-def comparisons_for_analysis(conn, analysis_id: int, *, include_values: bool = False) -> list[dict]:
+def comparisons_for_analysis(
+    conn, analysis_id: int, *, include_values: bool = False, include_statistics: bool = False,
+) -> list[dict]:
     values = ", c.baseline_value, c.candidate_value" if include_values else ""
+    if include_statistics:
+        values += ", c.diagnostics, c.extra_needed, c.exclusions"
     comparisons = conn.execute(
         f"""SELECT c.comparison_id, ec.label, eb.label, c.metric, c.diff::float8, c.ci_low::float8, c.ci_high::float8,
                   c.ci_level::float8, c.verdict, c.reason, c.n_templates, c.n_tasks{values}
@@ -104,6 +108,8 @@ def comparisons_for_analysis(conn, analysis_id: int, *, include_values: bool = F
             "reason", "n_templates", "n_tasks")
     if include_values:
         keys += ("baseline_value", "candidate_value")
+    if include_statistics:
+        keys += ("diagnostics", "extra_needed", "exclusions")
     return [dict(zip(keys, row, strict=True)) for row in comparisons]
 
 
