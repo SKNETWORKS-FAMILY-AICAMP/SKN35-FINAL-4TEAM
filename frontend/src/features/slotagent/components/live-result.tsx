@@ -22,10 +22,13 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
   const result = finalResult?.report.experiment_id === experimentId ? finalResult : null;
   const report = result?.report;
   const content = report?.content;
+  const followups = content?.evidence.filter((entry) => String(entry.text).startsWith("판단 보류 · 추가 필요 유형/비용")) ?? [];
   const comparisonLabels = new Map(result?.comparisons.map(({ comparison_id, label, baseline_label }) =>
     [comparison_id, `${label} − ${baseline_label}`] as const,
   ));
   const detail = content?.detail;
+  const restrictRawScope = (content?.premises ?? []).some((item) => item.includes("HTTP MCP 포함"))
+    || (content?.evidence ?? []).some((item) => String(item.text).includes("격리 기록 미확인"));
   const monthlyCandidates = content?.candidates ?? [];
   const baselineMonthly = monthlyCandidates.find((candidate) => candidate.role === "baseline")?.monthly_cost_krw;
   const monthlyWon = (value: number) => value.toLocaleString("ko-KR", { maximumFractionDigits: 2 });
@@ -90,6 +93,10 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
         <h2>상단 요약</h2>
         <p>{VERDICT[content.verdict]} · {content.caveats.grader_validated ? "채점 검증 완료" : "채점 검증 전"}</p>
         <p>{content.headline}</p>
+        {followups.length > 0 && <section className="mt-4" aria-labelledby="report-followup-title">
+          <h2 id="report-followup-title">판단 보류 시 추가 필요 유형 수/비용</h2>
+          <ul>{followups.map((entry, index) => <li key={index}>{String(entry.text)}</li>)}</ul>
+        </section>}
         <section className="mt-4" aria-labelledby="report-monthly-title">
           <h2 id="report-monthly-title">월 비용 영향 (예상)</h2>
           {monthlyCandidates.length ? <ul>{monthlyCandidates.map((candidate) => {
@@ -108,21 +115,31 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
           <h2 id="report-premises-title">평가 전제 및 해석 한계</h2>
           <ul>{content.premises.map((premise) => <li key={premise}>{premise}</li>)}</ul>
         </section> : null}
-        <ul>{content.evidence.filter((entry) => typeof entry.trial_id !== "number")
+        <ul>{content.evidence.filter((entry) => typeof entry.trial_id !== "number" && !String(entry.text).startsWith("판단 보류 · 추가 필요 유형/비용"))
           .map((entry, index) => {
             const label = typeof entry.comparison_id === "number" ? comparisonLabels.get(entry.comparison_id) : undefined;
             return <li key={index}>{label && <strong>{label} · </strong>}{String(entry.text)}</li>;
           })}</ul>
           <section className="mt-4">
+            <h2>범위 밖 비율 및 공통 범위 성공률</h2>
+            <p>채점 완료 시행 기준 집계이며 정식 쌍 비교 판정과 구분합니다.</p>
+            {detail && Object.keys(detail.in_scope.by_candidate).length > 0 ? <ul>
+              {Object.entries(detail.in_scope.by_candidate).map(([label, counts]) => <li key={label}>
+                {label} · 범위 밖 {counts.n_all ? `${counts.out_of_scope}/${counts.n_all}건 (${(counts.out_of_scope / counts.n_all * 100).toFixed(1)}%)` : "산출 불가"}
+                {" · 공통 범위 성공률 "}{counts.n_common && !restrictRawScope ? `${counts.k_common}/${counts.n_common}건 (${(counts.k_common / counts.n_common * 100).toFixed(1)}%)` : "표시 제한 또는 산출 불가"}
+              </li>)}
+            </ul> : <p>범위 집계가 없습니다.</p>}
+          </section>
+          <section className="mt-4">
             <h2>문제 유형별 결과</h2>
             {detail?.by_template.length ? <>
             <p>공통 범위 문항 유형 {detail.in_scope.common_templates}개</p>
             <ul>{detail.by_template.map((row) => <li key={`${row.template_code}-${row.label}`}>
-              {row.template_code} · 후보 {row.label} · 정답 {row.k}/{row.n} · 범위 밖 {row.out_of_scope ?? 0}건
+              {row.template_code} · 후보 {row.label} · {restrictRawScope ? "정답 집계 표시 제한" : `정답 ${row.k}/${row.n}`} · 범위 밖 {row.out_of_scope ?? 0}건
             </li>)}</ul>
             </> : <p>문제 유형별 집계가 없습니다.</p>}
           </section>
-          {detail?.pilot_comparisons?.some((item) => item.groups.length > 0) && <section className="mt-4">
+          {!restrictRawScope && detail?.pilot_comparisons?.some((item) => item.groups.length > 0) && <section className="mt-4">
             <h2>보조 보고 단위별 성공률</h2>
             {detail.pilot_comparisons.map(({ comparison_id, groups }) => groups.length > 0 && (
               <div key={comparison_id}>
