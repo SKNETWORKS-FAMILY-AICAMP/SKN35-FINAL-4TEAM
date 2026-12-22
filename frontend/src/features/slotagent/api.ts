@@ -60,8 +60,8 @@ type ChatPending =
   | { kind: "blocked"; error: { code: string } };
 export type ChatTurn = { thread_id: string; pending: ChatPending | null };
 
-export const startChat = (context: ChatContext, text: string) =>
-  call<ChatTurn>("/api/chat/threads", "POST", { ...context, text });
+export const startChat = (context: ChatContext, text: string, request_id?: string) =>
+  call<ChatTurn>("/api/chat/threads", "POST", { ...context, text, request_id });
 export const startChatFromResult = (threadId: string, handoffId: string) =>
   call<ChatTurn>("/api/chat/threads/from-result", "POST", { thread_id: threadId, handoff_id: handoffId });
 export const answerChat = (threadId: string, kind: "goal" | "plan", action: "approve" | "reject", approvalHash?: string) =>
@@ -102,5 +102,5 @@ export type SlotBotAnswer = {
   next_action: { label: string; href: string } | null;
 };
 
-export const askSlotBot = (text: string, thread_id: string | null, experiment_id?: number) =>
-  call<SlotBotAnswer>("/api/chat/ask", "POST", { text, thread_id, experiment_id });
+export const askSlotBot = (text: string, thread_id: string | null, experiment_id?: number, request_id?: string) =>
+  call<SlotBotAnswer>("/api/chat/ask", "POST", { text, thread_id, experiment_id, request_id });

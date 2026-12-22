@@ -4,13 +4,13 @@ import os
 from typing import Annotated
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Query, Request
 from pydantic import BaseModel, ConfigDict, StringConstraints
 
-from slotagent.api import eng_experiments
+from slotagent.api import eng_experiments, eng_limits, intake_chat
 from slotagent.api.eng_intake import _user
 from slotagent.api.intake_chat import ChatText, Id
-from slotagent.chatbot import guide, results
+from slotagent.chatbot import audit, guide, history, results
 from slotagent.chatbot import router as slotbot
 from slotagent.chatbot.guide_answer import GuideAnswerer
 from slotagent.common import db
@@ -28,6 +28,7 @@ class Question(BaseModel):
     text: ChatText
     experiment_id: Id | None = None
     thread_id: ThreadId | None = None
+    request_id: ThreadId | None = None
 
 
 def _labels(conn, experiment_id: int, user_id: int) -> list[str]:
@@ -35,6 +36,7 @@ def _labels(conn, experiment_id: int, user_id: int) -> list[str]:
         "SELECT 1 FROM sa_experiments WHERE experiment_id=%s AND created_by=%s", (experiment_id, user_id),
     ).fetchone() is None:
         raise CheckError("not_found", ["실험을 찾을 수 없습니다."])
+    eng_limits.check_retention(conn, user_id, experiment_id)
     return [label for (label,) in conn.execute(
         "SELECT label FROM sa_experiment_candidates WHERE experiment_id=%s ORDER BY label", (experiment_id,),
     ).fetchall()]
@@ -43,18 +45,26 @@ def _labels(conn, experiment_id: int, user_id: int) -> list[str]:
 @router.post("/ask")
 def ask(request: Request, body: Question):
     user_id = _user()
-    thread_id = body.thread_id or uuid4().hex
+    request_id = UUID(body.request_id) if body.request_id else uuid4()
+    thread_id = body.thread_id or audit.key(user_id, request_id.hex, "ask-thread").hex
     model = os.environ.get("SLOTAGENT_CHAT_MODEL", "").strip()
     provider = os.environ.get("SLOTAGENT_CHAT_PROVIDER", "openai")
     client = ProviderModel() if model else None
     classifier = slotbot.LLMRouter(client, provider, model) if client is not None else None
+    functions = []
+    cited = set()
 
     with request.app.state.connect() as conn, runtime.checkpointer(db.get_database_url()) as saver:
         def read_result(query):
-            return results.answer(
+            result = results.answer(
                 conn, query["experiment_id"], user_id, query["text"],
                 aspects=query["aspects"], candidates=query["candidates"],
             )
+            functions.append(("get_results", {key: query[key] for key in
+                              ("experiment_id", "aspects", "candidates")}, None))
+            if isinstance(result, dict) and result.get("experiment_id") == query["experiment_id"]:
+                cited.add(query["experiment_id"])
+            return result
 
         readers = slotbot.Readers(
             result=read_result,
@@ -67,17 +77,50 @@ def ask(request: Request, body: Question):
         with conn.transaction():
             lock_key = UUID(hex=thread_id).int >> 65
             conn.execute("SELECT pg_advisory_xact_lock(%s)", (lock_key,))
-            stored = graph.get_state(runtime.config(thread_id)).values if body.thread_id else {}
-            if body.thread_id and (stored.get("user_id") != user_id or "scope" not in stored):
+            config = runtime.config(thread_id)
+            stored = graph.get_state(config).values
+            if (body.thread_id or stored) and (stored.get("user_id") != user_id or (
+                    "scope" not in stored and stored.get("audit_request_id") != request_id.hex)):
                 raise CheckError("not_found", ["대화를 찾을 수 없습니다."])
 
             previous_id = (stored.get("scope") or {}).get("experiment_id")
             experiment_id = slotbot.mentioned_experiment(body.text) or body.experiment_id or previous_id
             labels = _labels(conn, experiment_id, user_id) if experiment_id is not None else []
-            answer = slotbot.ask(
-                graph, body.text, user_id=user_id, thread_id=thread_id,
-                context={"experiment_id": experiment_id, "labels": labels},
-            )
+            # Independent transaction: a failure before completion must leave durable intent.
+            with request.app.state.connect() as journal_conn:
+                event = audit.begin(journal_conn, user_id=user_id, request_id=request_id, thread_id=thread_id,
+                                    operation="ask", payload=body.model_dump(exclude={"request_id"}))
+            if event.response is not None:
+                for ref in event.cited:
+                    _labels(conn, ref, user_id)
+                return event.response
+            answer = None
+            if event.existing:
+                for snapshot in graph.get_state_history(config):
+                    value = snapshot.values
+                    if value.get("audit_request_id") == request_id.hex and value.get("reply"):
+                        answer = value["reply"]
+                        break
+            if answer is None:
+                answer = slotbot.ask(
+                    graph, body.text, user_id=user_id, thread_id=thread_id,
+                    context={"experiment_id": experiment_id, "labels": labels}, audit_request_id=request_id.hex,
+                )
+            else:
+                # Recover the already-completed, read-only graph turn; do not execute it again.
+                for section in answer.get("sections", []):
+                    query = section.get("query") or {}
+                    data = section.get("data") or {}
+                    if section.get("kind") == "result" and section.get("available") and query.get("experiment_id"):
+                        _labels(conn, query["experiment_id"], user_id)
+                        functions.append(("get_results", {k: query[k] for k in
+                                          ("experiment_id", "aspects", "candidates")}, None))
+                        if data.get("experiment_id") == query["experiment_id"]:
+                            cited.add(query["experiment_id"])
+                    if section.get("kind") == "status" and section.get("available"):
+                        _labels(conn, section["experiment_id"], user_id)
+                    if section.get("kind") == "prep" and section.get("handoff"):
+                        _labels(conn, section["handoff"]["experiment_id"], user_id)
     # Generate only after the checkpoint and DB transaction have closed.
     # Never feed experimental data, user IDs or saved chat state to the answer model.
     if client is not None:
@@ -88,4 +131,65 @@ def ask(request: Request, body: Question):
             else section
             for section in answer["sections"]
         ]}
-    return {"thread_id": thread_id, **answer}
+    reply = {"thread_id": thread_id, **answer}
+    for section in reply["sections"]:
+        # Log the logical read action once, including on checkpoint replay.
+        # Internal retrieval probes are not independent user-facing calls.
+        if section.get("kind") == "guide":
+            functions.append(("search_guide", {"text": body.text}, None))
+        elif section.get("kind") == "status" and section.get("available"):
+            functions.append(("get_status", {"experiment_id": section["experiment_id"]}, None))
+            cited.add(section["experiment_id"])
+        elif section.get("kind") == "prep" and section.get("handoff"):
+            cited.add(section["handoff"]["experiment_id"])
+    with request.app.state.connect() as conn:
+        return audit.complete(conn, request_id=request_id, thread_id=thread_id, user_id=user_id,
+                              text=body.text, reply=reply, functions=functions, cited=cited)
+
+
+@router.get("/history")
+def list_history(request: Request, limit: Annotated[int, Query(ge=1, le=100)] = 50):
+    user_id = _user()
+    with request.app.state.connect() as conn:
+        return {"conversations": history.conversations(conn, user_id, limit)}
+
+
+@router.get("/history/pending")
+def pending_history(request: Request, limit: Annotated[int, Query(ge=1, le=100)] = 50):
+    with request.app.state.connect() as conn:
+        return {"pending": audit.pending(conn, _user(), limit)}
+
+
+@router.post("/history/recover/{request_id}")
+def recover_history(request: Request, request_id: UUID):
+    """Explicit retry of an already accepted request; never impersonate another user."""
+    user_id = _user()
+    with request.app.state.connect() as conn:
+        conversation_id, operation, payload = audit.request_to_recover(conn, user_id, request_id)
+    if operation == "ask":
+        return ask(request, Question(**payload, request_id=request_id.hex))
+    if operation == "result":
+        return intake_chat.ask_result(request, payload["experiment_id"],
+                                      intake_chat.ResultQuestion(text=payload["text"], request_id=request_id.hex))
+    if operation == "start":
+        return intake_chat.start_thread(intake_chat.StartRequest(**payload, request_id=request_id.hex))
+    if operation == "handoff":
+        return intake_chat.start_from_result(intake_chat.ResultHandoffRequest(**payload))
+    if operation == "approval":
+        return intake_chat.answer_thread(conversation_id, intake_chat.AnswerRequest(**payload))
+    raise CheckError("invalid_spec", ["Unsupported audit operation."])
+
+
+@router.get("/history/{conversation_id}")
+def read_history(request: Request, conversation_id: UUID,
+                 limit: Annotated[int, Query(ge=1, le=200)] = 100,
+                 before: Annotated[int | None, Query(gt=0, le=runtime.BIGINT)] = None):
+    user_id = _user()
+    with request.app.state.connect() as conn:
+        rows = history.messages(conn, user_id, conversation_id, limit, before)
+        for experiment_id in {ref for row in rows for ref in row["cited_experiment_ids"]}:
+            if conn.execute("SELECT 1 FROM sa_experiments WHERE experiment_id=%s AND created_by=%s",
+                            (experiment_id, user_id)).fetchone() is None:
+                raise CheckError("not_found", ["대화를 찾을 수 없습니다."])
+            eng_limits.check_retention(conn, user_id, experiment_id)
+        return {"conversation_id": str(conversation_id), "messages": rows}

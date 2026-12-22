@@ -5,6 +5,7 @@
 
 | 날짜 | 스키마 | 버전 | 바뀐 것 | 누가 |
 |------|--------|------|---------|------|
+| 2026-12-22 | chat audit-only 정의 | 1 | ④ 검토 제안, 팀 합의 전. search_guide/get_status 읽기 이력 및 get_results_audit/create_experiment_audit 요약 인자 추가. 기존 MCP 5개 함수 계약·도구 공개 변경 없음. 0024와 함께 검토. | ④ |
 | 2026-12-22 | report_content.comparison_table (조회 응답에만 선택) | 1 | ④ 로컬 구현, 팀 확인 전. 기존 쌍별 비교 행 및 월비용 스냅샷을 웹/PDF 조회 시 공통 표시용 표로 구성하며 새 리포트 JSON에는 중복 저장하지 않음. 비교 ID 및 단위/측정 불가/표시 제한 제공. 통계 계산 및 기존 필수 키·DB 변경 없음 | ④ |
 | 2026-12-22 | analysis.exclusions `by_reason.isolation_unverified` (선택) | 1 | 외부 에이전트 비교에서 격리 기록 3칸(`container_used`·`relay_used`·`leak_check_clean`)이 확인되지 않아 뺀 짝 수. 모델을 못 부르고 끝난 후보 오류·시간 초과는 빼지 않고 실패로 셈. 기존 행·필수 키 변경 없음 | 조현주 |
 | 2026-12-22 | analysis.method `correction.method` 에 `bonferroni` 추가 | 1 | 비교마다 1 − α / 비교 수 구간을 씀. 비교 1개면 `none`. 예전 분석의 `holm` 은 그대로 읽음 | 조현주 |
