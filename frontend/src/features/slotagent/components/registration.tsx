@@ -45,6 +45,8 @@ export function Registration({ onSave, onCancel }: { onSave: (agent: DemoAgent) 
     try {
       const data = await readAgentSpec(upload, method === "runner" ? "runner" : "spec_upload");
       const { version } = data;
+      const unsupported = version.spec.tools.filter((tool) => tool.write_mode === "test_space").map((tool) => tool.name);
+      if (unsupported.length) throw new Error(`테스트 공간 실행(test_space)은 아직 지원하지 않아요. ${unsupported.join(", ")} 도구의 write_mode를 fake로 바꿔 다시 올려 주세요.`);
       setName(data.name); setJob(data.purpose ?? "");
       setPrompt(version.instructions); setModel(version.model); setTemperature(version.temperature);
       setProvider(Object.keys(modelProviders).find(
@@ -53,7 +55,6 @@ export function Registration({ onSave, onCancel }: { onSave: (agent: DemoAgent) 
       setAccess(version.spec.tools.map((tool) => ({ name: tool.name, access: tool.access })));
       setTools(version.spec.tools.map((tool) => tool.name));
       if (version.spec.tools.some((tool) => tool.write_mode === "exclude_tasks")) setWriteMode("exclude");
-      if (version.spec.tools.some((tool) => tool.write_mode === "test_space")) setWriteMode("runner");
       setDiscovery("configured"); setFile(upload.name); setUploaded(data);
     } catch (e) {
       setError(e instanceof Error ? e.message : "파일을 읽지 못했어요.");

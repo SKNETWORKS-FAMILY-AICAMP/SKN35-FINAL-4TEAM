@@ -20,7 +20,7 @@
 - 주의: 운영 워커(Neon, scope `main1223`)가 같은 Docker 의 임시 DB 워커 연습 서버를 만료로 보고 지움(첫 probe 137). 당일엔 문제 없음, 임시 DB 시험 땐 scope 를 바꿀 것.
 - 남은 것: 커밋·배포(사용자), 2부 예산·③ 값·워커 수, 당일 순서는 README "당일 2부 순서".
 
-## 2026-12-22 · Claude(2번) · taemin (웹 러너 등록에서 test_space 막음, 0원, 커밋 안 함)
+## 2026-12-22 · Claude(2번) · taemin (웹 러너 등록에서 test_space 막음, 0원)
 
 - ④ 가 화면 수정을 맡김(12/21 문의 글의 두 군데). `agent-settings.tsx`: 러너의 "내 테스트 공간에서 실행하기"를 "준비 중"으로 끔. `registration.tsx`: 올린 명세에 `test_space` 가 있으면 도구 이름과 함께 fake 로 바꾸라는 오류를 보이고 등록을 막음(몰래 바꾸지 않음, 파일 업로드 방식도 같음).
 - 시험 `demo.spec.ts` 1건 추가. 등록 관련 12 통과(desktop·mobile), `tsc` 통과. 서버의 `engine/lock.py` 거절은 그대로.

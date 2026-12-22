@@ -324,3 +324,30 @@ for (const format of ["json", "yaml"]) {
     await expect(page.getByRole("link", {name: "연결 코드 받기 (내 에이전트)"})).toHaveAttribute("href", "/login");
   });
 }
+
+test("runner registration rejects test_space manifests and disables the unsupported choice", async ({ page }) => {
+  let submitted = 0;
+  await page.route("**/api/agents", async (route) => { submitted += 1; await route.fulfill({ status: 500, json: {} }); });
+  const manifest = (write_mode: string) => ({ name: "runner.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({
+    ...spec, version: { ...spec.version, connection_type: "runner", spec: { ...spec.version.spec,
+      tools: [...spec.version.spec.tools, { ...spec.version.spec.tools[0], name: "create_issue", access: "write", write_mode }] } },
+  })) });
+  await page.goto("/");
+  await openRegistration(page);
+  await page.getByRole("button", { name: "Runner로 연결" }).click();
+  const input = page.getByLabel("설정 파일 (JSON·YAML)");
+  const alert = page.getByRole("main").getByRole("alert");
+  await input.setInputFiles(manifest("test_space"));
+  await expect(alert).toContainText("test_space");
+  await expect(alert).toContainText("create_issue 도구의 write_mode를 fake로");
+  await page.getByRole("button", { name: "다음", exact: true }).click();
+  await expect(alert).toContainText("먼저 올바른 JSON·YAML 설정 파일");
+  await input.setInputFiles(manifest("fake"));
+  await expect(page.getByLabel("에이전트 이름")).toHaveValue(spec.name);
+  await expect(alert).toBeHidden();
+  await page.getByRole("button", { name: "다음", exact: true }).click();
+  await expect(page.getByRole("radio", { name: /내 테스트 공간에서 실행하기 \(준비 중\)/ })).toBeDisabled();
+  await expect(page.getByRole("radio", { name: /보내지 않고 기록만 남기기/ })).toBeChecked();
+  await page.screenshot({ path: test.info().outputPath("runner-write-mode.png"), fullPage: true });
+  expect(submitted).toBe(0);
+});
