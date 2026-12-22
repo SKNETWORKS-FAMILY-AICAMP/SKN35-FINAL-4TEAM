@@ -86,6 +86,53 @@ def _memo_usage_premises(conn, grading_run_id):
             for label, count in sorted(counts.items())]
 
 
+def _monthly_costs(conn, experiment_id, candidates, premises):
+    """Project recorded cost per attempt, not cost per successful answer."""
+    calls, = conn.execute(
+        """SELECT a.expected_monthly_calls FROM sa_experiments e
+             JOIN sa_agent_versions v USING (agent_version_id) JOIN sa_agents a USING (agent_id)
+            WHERE e.experiment_id=%s""", (experiment_id,),
+    ).fetchone()
+    if calls is None:
+        premises.append("월 호출 수 미입력: 월 비용 산출 불가")
+        return
+    premises.append(f"예상 월 비용 = 풀이 1회 평균 기록 비용 × 월 {calls:,}회 (환경 오류 제외 최종 시행 기준). 실제 청구액은 아닙니다.")
+    rows = conn.execute(
+        """SELECT ec.experiment_candidate_id, count(t.trial_id), count(t.cost_krw), avg(t.cost_krw)
+             FROM sa_experiment_candidates ec LEFT JOIN sa_effective_trials t
+               ON t.experiment_candidate_id=ec.experiment_candidate_id
+              AND t.run_outcome IN ('completed', 'agent_error', 'timeout')
+            WHERE ec.experiment_id=%s GROUP BY ec.experiment_candidate_id""", (experiment_id,),
+    ).fetchall()
+    for ec, total, measured, average in rows:
+        if total and total == measured and average is not None:
+            candidates[ec]["monthly_cost_krw"] = float(average * calls)
+        else:
+            premises.append(f"{candidates[ec]['label']} · 비용 기록 {measured}/{total}건: 월 비용 산출 불가")
+
+
+def _observed_risks(conn, grading_run_id, evidence):
+    rows = conn.execute(
+        """SELECT ec.label, count(*) FILTER (WHERE g.out_of_scope),
+                  min(g.trial_id) FILTER (WHERE g.out_of_scope),
+                  count(*) FILTER (WHERE g.forbidden_action),
+                  min(g.trial_id) FILTER (WHERE g.forbidden_action)
+             FROM sa_trial_grades g JOIN sa_trials t USING (trial_id)
+             JOIN sa_experiment_candidates ec USING (experiment_candidate_id)
+            WHERE g.grading_run_id=%s AND g.grade_status='graded' GROUP BY ec.label ORDER BY ec.label""",
+        (grading_run_id,),
+    ).fetchall()
+    risks = []
+    for label, outside, outside_trial, forbidden, forbidden_trial in rows:
+        for count, trial, description in ((outside, outside_trial, "범위 밖 시행"),
+                                          (forbidden, forbidden_trial, "금지 행동 기록")):
+            if count:
+                text = f"{label} · {description} {count}건"
+                risks.append(f"{text} (대표 시행 #{trial})")
+                evidence.append({"trial_id": trial, "text": text})
+    return risks
+
+
 def _details(conn, grading_run_id, candidate_count, evidence):
     grades = conn.execute(
         """SELECT ec.label, template.code, g.trial_id, g.success, g.out_of_scope, g.first_fail_type,
@@ -205,6 +252,8 @@ def build(conn, analysis_id: int, kind: str) -> dict | None:
     premises = _record_source_premises(conn, grading_run_id)
     premises.extend(_evaluation_environment_premises(conn, experiment_id))
     premises.extend(_memo_usage_premises(conn, grading_run_id))
+    _monthly_costs(conn, experiment_id, candidates, premises)
+    risks = []
     reporting = prereg.get("pilot_reporting", {})
     for model, reason in reporting.get("excluded_models", {}).items():
         premises.append(f"기술 관문 제외: {model} · {reason}")
@@ -302,6 +351,10 @@ def build(conn, analysis_id: int, kind: str) -> dict | None:
         if recovered:
             scope += " · 환경 오류 뒤 재실행으로 복구: " + ", ".join(recovered)
         evidence.append({"comparison_id": cid, "text": f"{result} · {scope} · {interval} · {decision}: {reason}"})
+        if excluded:
+            risks.append(f"{a}/{b} · 비교 제외 {sum(excluded.values())}쌍: 결과 해석 시 제외 사유 확인 필요 (비교 #{cid})")
+        if templates < 2:
+            risks.append(f"{a}/{b} · 비교 문항 유형 {templates}개: 신뢰구간 산출 불가 (비교 #{cid})")
         for values in absolute_values[base, candidate]:
             evidence.append({"comparison_id": cid, "text": values})
         summary = {"comparison_id": cid, "detectable_difference": detectable, "groups": []}
@@ -344,6 +397,7 @@ def build(conn, analysis_id: int, kind: str) -> dict | None:
         if not headline or priority.index(decision) > priority.index(verdict):
             verdict, headline = decision, reason
 
+    risks.extend(_observed_risks(conn, grading_run_id, evidence))
     content = {
         "schema_version": 1,
         "kind": kind,
@@ -352,6 +406,7 @@ def build(conn, analysis_id: int, kind: str) -> dict | None:
         "candidates": list(candidates.values()),
         "evidence": evidence,
         "premises": premises,
+        "risks": risks,
         "caveats": {"exploratory": exploratory, "grader_validated": grader_validated},
     }
     if kind in ("detail", "unified"):

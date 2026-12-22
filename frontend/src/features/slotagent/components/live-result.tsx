@@ -26,6 +26,9 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
     [comparison_id, `${label} − ${baseline_label}`] as const,
   ));
   const detail = content?.detail;
+  const monthlyCandidates = content?.candidates ?? [];
+  const baselineMonthly = monthlyCandidates.find((candidate) => candidate.role === "baseline")?.monthly_cost_krw;
+  const monthlyWon = (value: number) => value.toLocaleString("ko-KR", { maximumFractionDigits: 2 });
   const current = comparison?.experimentId === experimentId ? comparison : null;
   const e3 = current?.data.kind === "e3" ? current : null;
   const summary = e3?.data.summary;
@@ -87,6 +90,20 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
         <h2>상단 요약</h2>
         <p>{VERDICT[content.verdict]} · {content.caveats.grader_validated ? "채점 검증 완료" : "채점 검증 전"}</p>
         <p>{content.headline}</p>
+        <section className="mt-4" aria-labelledby="report-monthly-title">
+          <h2 id="report-monthly-title">월 비용 영향 (예상)</h2>
+          {monthlyCandidates.length ? <ul>{monthlyCandidates.map((candidate) => {
+            const cost = candidate.monthly_cost_krw;
+            const delta = cost !== undefined && baselineMonthly !== undefined ? cost - baselineMonthly : undefined;
+            return <li key={candidate.label}>{candidate.label} · {candidate.name} · {cost === undefined ? "산출 불가" : `${monthlyWon(cost)}원`}
+              {candidate.role !== "baseline" && delta !== undefined && ` (기준 대비 ${delta > 0 ? "+" : ""}${monthlyWon(delta)}원)`}</li>;
+          })}</ul> : <p>저장된 후보 비용 정보가 없습니다.</p>}
+        </section>
+        <section className="mt-4" aria-labelledby="report-risks-title">
+          <h2 id="report-risks-title">위험 요인</h2>
+          {content.risks?.length ? <ul>{content.risks.map((risk, index) => <li key={index}>{risk}</li>)}</ul>
+            : <p>저장된 위험 요인이 없습니다. 안전성을 보증하지 않습니다.</p>}
+        </section>
         {content.premises?.length ? <section className="mt-4" aria-labelledby="report-premises-title">
           <h2 id="report-premises-title">평가 전제 및 해석 한계</h2>
           <ul>{content.premises.map((premise) => <li key={premise}>{premise}</li>)}</ul>

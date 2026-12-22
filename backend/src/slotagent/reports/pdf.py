@@ -53,6 +53,18 @@ def render_report_pdf(report: dict) -> bytes:
         add("핵심 비교", heading)
         add(comparisons[0]["text"])
 
+    add("월 비용 영향 (예상)", heading)
+    candidates = content.get("candidates", [])
+    baseline = next((c.get("monthly_cost_krw") for c in candidates if c["role"] == "baseline"), None)
+    for candidate in candidates:
+        cost = candidate.get("monthly_cost_krw")
+        value = "산출 불가" if cost is None else f"{cost:,.2f}원"
+        if cost is not None and baseline is not None and candidate["role"] != "baseline":
+            value += f" (기준 대비 {cost - baseline:+,.2f}원)"
+        add(f"{candidate['label']} · {candidate['name']} · {value}")
+    if not candidates:
+        add("저장된 후보 비용 정보가 없습니다.")
+
     story.append(PageBreak())
     add("비교·풀이 근거", heading)
     for entry in content["evidence"]:
@@ -78,10 +90,9 @@ def render_report_pdf(report: dict) -> bytes:
             for row in detail["tool_time_top"]:
                 add(f"{row['tool']} · 후보 {row['label']} · {row['calls']}회 · 중앙값 {row['median_sec']:.3f}초")
 
-    if content.get("risks"):
-        add("위험 요인", heading)
-        for note in content["risks"]:
-            add(note)
+    add("위험 요인", heading)
+    for note in content.get("risks") or ["저장된 위험 요인이 없습니다. 안전성을 보증하지 않습니다."]:
+        add(note)
 
     def footer(canvas, _):
         canvas.setFont(_FONT, 9)
