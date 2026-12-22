@@ -1,7 +1,10 @@
 """① 외부 CLI 격리 실행의 인자 검사 (Docker 없이). 실제 컨테이너 확인은 test_eng_agent_container_docker.py."""
 
 import importlib
+import socket
 import sys
+import threading
+import time
 
 import pytest
 from conftest import ROOT
@@ -53,6 +56,29 @@ def test_container_worker_mounts_files_by_their_host_path():
         with pytest.raises(container.ContainerError):
             container._host_path(outside, worker)
     assert container._host_path("C:/x/a.yaml", None) == "C:/x/a.yaml"
+
+
+def test_relay_waits_for_answers_slower_than_the_connect_timeout():
+    """관문이 5초(연결 제한) 넘게 있다가 답해도 에이전트에 그대로 넘김 (12/22 실험 22 의 시간 초과 원인)."""
+    gateway = socket.create_server(("127.0.0.1", 0))
+    port = gateway.getsockname()[1]
+
+    def answer():
+        conn, _ = gateway.accept()
+        with conn:
+            conn.recv(100)
+            time.sleep(6)
+            conn.sendall("느린 답".encode())
+
+    threading.Thread(target=answer, daemon=True).start()
+    relay = container._Relay("127.0.0.2", port)
+    try:
+        with socket.create_connection(("127.0.0.2", port), 15) as agent:
+            agent.sendall("질문".encode())
+            assert agent.recv(100).decode() == "느린 답"
+    finally:
+        relay.close()
+        gateway.close()
 
 
 def test_container_cli_options_need_relay_and_refuse_shells(capsys):

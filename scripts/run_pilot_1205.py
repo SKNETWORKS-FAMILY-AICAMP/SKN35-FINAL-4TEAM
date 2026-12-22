@@ -401,9 +401,9 @@ def existing_experiment(conn, key: str, want: dict) -> dict | None:
 
 
 def create(client, reg: dict, labels: list[str], *, tasks_per_type: str, reps: int, budget_krw: int,
-           expected_tasks: int | None, key: str, split: str = "dev") -> dict:
+           expected_tasks: int | None, key: str, split: str = "dev", held_allowed: list[int] = ()) -> dict:
     """plan-proposal 로 사전 등록을 받고 plan.tasks 만 그 split 문항으로 바꿔 저장 (→ plan.proposal.edited).
-    held 는 열람·풀이 기록이 하나라도 있으면 만들지 않음. expected_tasks=None 이면 개수 검사 안 함."""
+    held 는 열람·풀이 기록이 하나라도 있으면 만들지 않음(held_allowed 실험의 풀이는 뺌). expected_tasks=None 이면 개수 검사 안 함."""
     ids = [reg["candidates"][label] for label in labels]
     with connect() as conn:
         pv = pack_version_id(conn)
@@ -414,7 +414,7 @@ def create(client, reg: dict, labels: list[str], *, tasks_per_type: str, reps: i
         if (found := existing_experiment(conn, key, want)) is not None:
             print(f"실험 {found['experiment_id']} ({found['status']}): 같은 키로 이미 만든 실험을 다시 씀")
             return found
-        if split == "held" and (problems := held_problems(conn, pv)):
+        if split == "held" and (problems := held_problems(conn, pv, held_allowed)):
             raise SystemExit("held 를 쓸 수 없습니다: " + ", ".join(problems))
     if expected_tasks is not None and len(tasks) != expected_tasks:
         raise SystemExit(f"문항 수가 {len(tasks)}개 (기대 {expected_tasks}). 팩 버전을 확인하세요.")

@@ -17,6 +17,9 @@ AWS 워커는 이 폴더를 호스트와 같이 붙인 곳(/work 아래)에 두�
   register                 에이전트 등록 + H·D 후보 (이미 있으면 재사용)
   create-held --reps N --budget 원 --detectable SUP,NI --i-registered
                            held 200문항 × A·H·D × N회. 1부 held 와 같이, 둘 다 시작하기 전에 만들어야 함
+  create-held … --restart-of ID
+                           멈춘 2부 held 실험 ID 를 버리고 새로 만듦(4명 동의·사전 등록 변경 기록 뒤에만).
+                           1부 held 와 버린 실험의 풀이만 허용. 버린 실험은 상태 파일 discarded_held 에 남음
   run [--with-held ID ...] 시작. held 재검사에서 1부 held 실험(MAIN_STATE 의 held_experiment_id)과 --with-held 의 풀이는 허용
   status / report [--out 파일]
 
@@ -120,15 +123,27 @@ def cmd_create_held(args) -> int:
     if not args.i_registered:
         raise SystemExit("사전 등록 확정·팩 잠금이 끝났을 때만 --i-registered 로 부르세요 (held 는 한 번만 씀).")
     st = pilot.state()
-    if "held_experiment_id" in st:
+    old, discarded = args.restart_of, st.get("discarded_held", [])
+    restart = old is not None and old not in discarded   # 이미 새로 만든 뒤 다시 부르면 아래에서 그 실험을 돌려줌
+    if restart:
+        if st.get("held_experiment_id") != old:
+            raise SystemExit(f"상태 파일의 held 실험은 {st.get('held_experiment_id')} 입니다 (--restart-of {old})")
+        with pilot.connect() as conn:
+            status = conn.execute("SELECT status FROM sa_experiments WHERE experiment_id=%s", (old,)).fetchone()
+        if status != ("stopped",):
+            raise SystemExit(f"실험 {old} 을 먼저 멈추세요 (지금 {status and status[0]})")
+        discarded = [*discarded, old]
+    elif "held_experiment_id" in st:
         print("held 실험 이미 있음:", st["held_experiment_id"])
         return 0
     if "candidates" not in st:
         raise SystemExit("먼저 register")
     pilot.HELD_DETECTABLE = main_run.parse_detectable(args.detectable)
     out = pilot.create(pilot.api(), st, LABELS, tasks_per_type="all", reps=args.reps, budget_krw=args.budget,
-                       expected_tasks=pilot.SPLITS["held"][1], split="held", key=f"{TAG}-held-{st['agent_version_id']}")
-    pilot.save(held_experiment_id=out["experiment_id"])
+                       expected_tasks=pilot.SPLITS["held"][1], split="held",
+                       key=f"{TAG}-held-{st['agent_version_id']}" + "".join(f"-r{i}" for i in discarded),
+                       held_allowed=[*part1_held(), *discarded] if discarded else [])
+    pilot.save(held_experiment_id=out["experiment_id"], **({"discarded_held": discarded} if discarded else {}))
     return 0
 
 
@@ -147,7 +162,7 @@ def part1_held() -> list[int]:
 
 def cmd_run(args) -> int:
     exp = held_experiment()
-    allowed = [exp, *part1_held(), *args.with_held]
+    allowed = [exp, *part1_held(), *pilot.state().get("discarded_held", []), *args.with_held]
     print("held 재검사에서 허용하는 실험:", allowed)
     with pilot.connect() as conn:
         pilot.check_held_before_run(conn, allowed)
@@ -182,6 +197,7 @@ def main(argv=None) -> int:
     held.add_argument("--budget", type=int, required=True, help="held 실험 예산(원)")
     held.add_argument("--detectable", required=True, help="③ 최소 판별 차이 우월,비열등 %%p")
     held.add_argument("--i-registered", action="store_true")
+    held.add_argument("--restart-of", type=int, help="버리고 새로 만들 2부 held 실험 번호 (멈춘 것만)")
     sub.choices["run"].add_argument("--with-held", type=int, nargs="*", default=[], help="같이 허용할 다른 held 실험 번호")
     sub.choices["report"].add_argument("--out", type=Path)
     args = parser.parse_args(argv)

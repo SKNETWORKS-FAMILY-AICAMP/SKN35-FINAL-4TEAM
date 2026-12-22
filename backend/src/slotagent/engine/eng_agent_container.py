@@ -145,6 +145,7 @@ class _Relay:
         except OSError:
             client.close()
             return
+        upstream.settimeout(None)   # 5초는 연결에만. 남겨 두면 5초 넘게 걸리는 모델 답이 에이전트에 안 넘어감(12/22 실험 22)
         threading.Thread(target=self._pipe, args=(upstream, client), daemon=True).start()
         self._pipe(client, upstream)
 
