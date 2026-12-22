@@ -10,16 +10,27 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from slotagent.reports import FOLLOWUP_PREFIX
+from slotagent.reports.pdf_charts import bars, failure_donut
+from slotagent.reports.pdf_theme import (
+    BAR,
+    BLUE,
+    LABEL,
+    LINE,
+    MUTED,
+    NAVY,
+    PALE,
+    HeaderBand,
+    RoundedLabel,
+    paired_cards,
+)
 
 _FONT = "NanumGothic"
 pdfmetrics.registerFont(TTFont(_FONT, str(Path(__file__).with_name("fonts") / "NanumGothic-Regular.ttf")))
 _VERDICT = {"adopt": "채택", "conditional": "조건부 채택", "hold": "판단 보류", "reject": "기각"}
-_BLUE = colors.HexColor("#146A9B")
-_NAVY = colors.HexColor("#173E62")
-_PALE = colors.HexColor("#EAF5FB")
+_BLUE, _NAVY, _PALE = BLUE, NAVY, PALE
 
 
 def _short(text, limit):
@@ -56,34 +67,48 @@ def render_report_pdf(report: dict) -> bytes:
     content = report["content"]
     title = f"SlotAgent 실험 #{report['experiment_id']} 결과"
     buffer = BytesIO()
-    doc = SimpleDocTemplate(buffer, pagesize=A4, title=title, author="SlotAgent",
-                            leftMargin=34, rightMargin=34, topMargin=40, bottomMargin=43)
-    body = ParagraphStyle("Body", fontName=_FONT, fontSize=10, leading=13.5, spaceAfter=5,
-                          textColor=colors.HexColor("#202332"), wordWrap="CJK")
-    heading = ParagraphStyle("Heading", parent=body, fontSize=13, leading=19, spaceBefore=11,
-                             keepWithNext=True, textColor=colors.white, backColor=_BLUE, borderPadding=5)
-    cover = ParagraphStyle("Title", parent=body, fontSize=23, leading=30, spaceBefore=0, spaceAfter=5, textColor=_NAVY)
-    compact = ParagraphStyle("Compact", parent=body, fontSize=9, leading=13.2, spaceAfter=5)
-    small_heading = ParagraphStyle("SmallHeading", parent=compact, fontSize=11, leading=15, spaceBefore=7,
-                                   textColor=colors.white, backColor=_BLUE, borderPadding=4)
+    doc = SimpleDocTemplate(buffer, pagesize=A4, title=title, author="SlotAgent", invariant=1,
+                            leftMargin=22, rightMargin=22, topMargin=18, bottomMargin=20)
+    width = doc.width - 12  # default Platypus frame inset: visible margins approximately 28pt
+    body = ParagraphStyle("Body", fontName=_FONT, fontSize=8.3, leading=12, spaceAfter=3,
+                          textColor=NAVY, wordWrap="CJK")
+    heading = ParagraphStyle("Heading", parent=body, fontSize=11, leading=14, spaceAfter=0, textColor=NAVY)
+    cover = ParagraphStyle("Title", parent=body, fontSize=21, leading=26, spaceAfter=0, textColor=NAVY)
+    compact = ParagraphStyle("Compact", parent=body, fontSize=8, leading=11.5, spaceAfter=2)
+    subtitle = ParagraphStyle("Subtitle", parent=compact, fontSize=8, textColor=MUTED)
+    small_heading = ParagraphStyle("SmallHeading", parent=compact, fontSize=8, leading=11,
+                                   spaceAfter=0, textColor=colors.HexColor("#2f5fb3"))
+    chart_text = ParagraphStyle("ChartText", parent=compact, fontSize=7, leading=9.3, textColor=MUTED)
     story = []
 
     def paragraph(text, style=body):
         return Paragraph(escape(text.replace("\u2212", "-")), style)
 
     def add(text, style=body):
-        story.append(paragraph(text, style))
+        if style is heading:
+            bar = RoundedLabel(paragraph(text, heading), fill=BAR, padding=4)
+            bar.spaceBefore = 5
+            bar.spaceAfter = 3
+            story.append(bar)
+        else:
+            story.append(paragraph(text, style))
 
-    add(title, cover)
-    add(f"실험 분석 리포트  |  REPORT #{report['report_id']}", compact)
-    add(f"ABSTRACT / 판정 요약 · {_VERDICT[content['verdict']]}", heading)
-    add(content["headline"])
+    def chart_rows(rows):
+        chart = bars(rows, lambda text: paragraph(text, chart_text), width)
+        if chart is not None:
+            story.append(chart)
+
     caveats = content["caveats"]
     notes = ["채점 검증 완료" if caveats["grader_validated"] else "채점 검증 전"]
     if caveats["exploratory"]:
         notes.append("탐색적 결과")
     if caveats.get("cause_identifiable") is False:
         notes.append("원인 특정 불가")
+    story.append(HeaderBand(paragraph(title, cover), paragraph(f"실험 분석 리포트  |  REPORT #{report['report_id']}", subtitle),
+                            [f"판정 · {_VERDICT[content['verdict']]}", *notes]))
+    add("ABSTRACT (개요)", heading)
+    add(f"ABSTRACT / 판정 요약 · {_VERDICT[content['verdict']]}", compact)
+    add(content["headline"])
     add(" · ".join(notes))
 
     candidates = content.get("candidates", [])
@@ -96,27 +121,30 @@ def render_report_pdf(report: dict) -> bytes:
             comparison_heads.setdefault(entry["comparison_id"], entry["text"])
 
     def card_section(column, title, values):
-        column.append(paragraph(title, small_heading))
+        column.append(RoundedLabel(paragraph(title, small_heading), fill=LABEL, radius=7, padding=3))
         column.extend(paragraph(value, compact) for value in values)
 
-    left, right = [], []
+    left = [RoundedLabel(paragraph("INTRODUCTION (배경)", heading), padding=4)]
+    right = [RoundedLabel(paragraph("RESULTS (결과)", heading), padding=4)]
     card_section(left, "METHODS / 평가 조건", ["요약: " + _short(p, 94) for p in premises[:2]]
                  or ["저장된 평가 전제 없음"])
     if len(premises) > 2:
         left.append(paragraph("전체 전제 조건과 평가 환경은 다음 장 참조", compact))
-    card_section(left, "추가 필요 유형 수/비용 (판단 보류)", [_short(v.removeprefix(FOLLOWUP_PREFIX + " · "), 145) for v in followups[:2]]
+    methods = [RoundedLabel(paragraph("METHODS (평가 방법)", heading), padding=4)]
+    conclusion = [RoundedLabel(paragraph("CONCLUSIONS (결론)", heading), padding=4)]
+    card_section(methods, "추가 필요 유형 수/비용 (판단 보류)", [_short(v.removeprefix(FOLLOWUP_PREFIX + " · "), 145) for v in followups[:2]]
                  or ["판단 보류 후속 계획 없음" if content["verdict"] != "hold" else "저장된 추가 필요량 없음"])
     if len(followups) > 2:
-        left.append(paragraph("나머지 비교의 후속 계획은 상세 근거 참조", compact))
+        methods.append(paragraph("나머지 비교의 후속 계획은 상세 근거 참조", compact))
     cost_assumption = next((p for p in premises if p.startswith(("예상 월 비용", "월 호출 수 미입력"))), None)
-    card_section(left, "월 비용 영향 (예상)", list(_cost_lines(candidates[:3], summary=True)) or ["저장된 후보 비용 정보가 없습니다."])
+    card_section(methods, "월 비용 영향 (예상)", list(_cost_lines(candidates[:3], summary=True)) or ["저장된 후보 비용 정보가 없습니다."])
     if cost_assumption:
-        left.append(paragraph(_short(cost_assumption, 100), compact))
+        methods.append(paragraph(_short(cost_assumption, 100), compact))
     chart = _cost_chart(candidates[:3])
     if chart:
-        left.append(chart)
+        methods.append(chart)
     if len(candidates) > 3:
-        left.append(paragraph("전체 후보 비용은 다음 장 참조", compact))
+        methods.append(paragraph("전체 후보 비용은 다음 장 참조", compact))
 
     summaries = []
     for cid, value in list(comparison_heads.items())[:3]:
@@ -126,30 +154,23 @@ def render_report_pdf(report: dict) -> bytes:
         decision = f" · {_VERDICT[verdict.group(1)]}" if verdict else ""
         summaries.append(f"비교 #{cid} · {_short(primary, 85)}" + (f" · {ci.group()}" if ci else "") + decision)
     card_section(right, "RESULTS / 핵심 비교", summaries or ["비교 결과 없음"])
-    card_section(right, "위험 요인", [_short(v, 115) for v in risks[:4]])
+    card_section(conclusion, "위험 요인", [_short(v, 115) for v in risks[:4]])
     if len(risks) > 4:
-        right.append(paragraph(f"전체 {len(risks)}개 위험 항목은 상세 근거 참조", compact))
-    right.append(paragraph("평가 결과는 해당 실험 조건의 관측값입니다. 실제 운영 안전성을 보증하지 않습니다.", compact))
-    columns = Table([[left, "", right]], colWidths=[(doc.width - 18) / 2, 12, (doc.width - 18) / 2])
-    columns.setStyle(TableStyle([
-        ("VALIGN", (0, 0), (-1, -1), "TOP"), ("BACKGROUND", (0, 0), (0, 0), _PALE),
-        ("BACKGROUND", (2, 0), (2, 0), _PALE), ("LEFTPADDING", (0, 0), (-1, -1), 9),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 9), ("TOPPADDING", (0, 0), (-1, -1), 9),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-    ]))
-    story.extend([Spacer(1, 10), columns])
+        conclusion.append(paragraph(f"전체 {len(risks)}개 위험 항목은 상세 근거 참조", compact))
+    conclusion.append(paragraph("평가 결과는 해당 실험 조건의 관측값입니다. 실제 운영 안전성을 보증하지 않습니다.", compact))
+    story.extend([Spacer(1, 4), paired_cards(left, right, width), paired_cards(methods, conclusion, width)])
 
     table_story = []
     if content.get("comparison_table"):
-        table_story.append(paragraph("후보별 통합 비교표", heading))
+        table_story.append(RoundedLabel(paragraph("후보별 통합 비교표", heading), padding=4))
         table_story.append(paragraph("기준 대비 차이 = 후보 − 기준. 각 쌍의 비교 가능 문항에 한하며 순위표가 아닙니다.", compact))
         for pair in content["comparison_table"]:
-            table_story.append(paragraph(f"{pair['baseline_label']} → {pair['candidate_label']} · {_VERDICT[pair['verdict']]}", small_heading))
+            table_story.append(RoundedLabel(paragraph(f"{pair['baseline_label']} → {pair['candidate_label']} · {_VERDICT[pair['verdict']]}", small_heading), fill=LABEL, padding=3))
             header = ["지표", f"기준 {pair['baseline_label']}", f"후보 {pair['candidate_label']}", "차이", "신뢰구간", "근거 / 조건"]
             cells = [header] + [[row[key] for key in ("metric", "baseline", "candidate", "change", "interval", "note")]
                                 for row in pair["rows"]]
             grid = Table([[paragraph(value, compact) for value in row] for row in cells],
-                         colWidths=[doc.width * x for x in (.15, .12, .12, .12, .21, .28)], repeatRows=1)
+                         colWidths=[width * x for x in (.15, .12, .12, .12, .21, .28)], repeatRows=1, splitInRow=1)
             grid.setStyle(TableStyle([
                 ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#C8E3F2")),
                 ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, _PALE]),
@@ -158,15 +179,7 @@ def render_report_pdf(report: dict) -> bytes:
                 ("LEFTPADDING", (0, 0), (-1, -1), 5), ("RIGHTPADDING", (0, 0), (-1, -1), 5),
             ]))
             table_story.append(grid)
-    # A short single comparison fits beneath the decision poster; larger tables start
-    # on the next page instead of crowding or truncating the first page.
-    if table_story and len(content["comparison_table"]) == 1:
-        estimate = sum(flow.wrap(doc.width - 12, doc.height)[1] + flow.getSpaceBefore() + flow.getSpaceAfter()
-                       for flow in story + table_story)
-        if estimate <= doc.height - 24:
-            story.extend(table_story)
-            table_story = []
-    story.append(PageBreak())
+    # Do not reserve a cover page: every section follows the preceding flowables.
     story.extend(table_story)
     add("평가 전제 및 해석 한계", heading)
     for note in premises or ["저장된 평가 전제 없음"]:
@@ -197,36 +210,49 @@ def render_report_pdf(report: dict) -> bytes:
                 result = "정답 집계 표시 제한" if sensitive else f"정답 {row['k']}/{row['n']}"
                 add(f"{row['template_code']} · 후보 {row['label']} · {result}"
                     f" · 범위 밖 {row.get('out_of_scope', 0)}건")
+            if not sensitive:
+                chart_rows([(f"{row['template_code']} · 후보 {row['label']}",
+                             [(row['k'] / row['n'], 1, f"{row['k'] / row['n']:.1%}")])
+                            for row in detail["by_template"] if row['n']])
         for comparison in detail.get("pilot_comparisons", []):
             if comparison["groups"] and not sensitive:
                 add(f"보조 보고 단위별 성공률 · 비교 #{comparison['comparison_id']}", heading)
                 for group in comparison["groups"]:
                     add(f"{group['dimension']} · {group['label']} · {group['tasks']}문항"
                         f" · 기준 {group['baseline_rate']:.1%} · 후보 {group['candidate_rate']:.1%}")
+                chart_rows([(f"{g['dimension']} · {g['label']}",
+                             [(g['baseline_rate'], 1, f"기준 {g['baseline_rate']:.1%}"),
+                              (g['candidate_rate'], 1, f"후보 {g['candidate_rate']:.1%}")])
+                            for g in comparison["groups"]])
         if detail["tool_time_top"]:
             add("도구 실행 시간", heading)
             for row in detail["tool_time_top"]:
                 add(f"{row['tool']} · 후보 {row['label']} · {row['calls']}회 · 중앙값 {row['median_sec']:.3f}초")
+            max_calls = max(row['calls'] for row in detail["tool_time_top"])
+            max_time = max(row['median_sec'] for row in detail["tool_time_top"])
+            chart_rows([(f"{row['tool']} · 후보 {row['label']}",
+                         [(row['calls'], max_calls, f"{row['calls']}회"),
+                          (row['median_sec'], max_time, f"{row['median_sec']:.3f}초")])
+                        for row in detail["tool_time_top"]])
         add("첫 실패 유형", heading)
         failures = [(label, kind, count) for label, groups in detail.get("fail_types", {}).items() for kind, count in groups.items()]
         for label, kind, count in failures:
             add(f"{label} · {kind} · {count}건")
         if not failures:
             add("기록된 첫 실패 유형 없음")
+        story.extend(failure_donut(failures, lambda text: paragraph(text, chart_text), width))
 
     add("위험 요인", heading)
     for note in risks:
         add(note)
 
     def footer(canvas, _):
-        canvas.setFillColor(_BLUE)
-        canvas.rect(0, A4[1] - 10, A4[0], 10, stroke=0, fill=1)
-        canvas.setFillColor(_PALE)
-        canvas.rect(0, 0, A4[0], 36, stroke=0, fill=1)
-        canvas.setFont(_FONT, 9)
-        canvas.setFillColor(colors.HexColor("#55596b"))
-        canvas.drawString(48, 26, f"SlotAgent · 리포트 #{report['report_id']}")
-        canvas.drawRightString(A4[0] - 48, 26, str(canvas.getPageNumber()))
+        canvas.setStrokeColor(LINE)
+        canvas.line(28, 19, A4[0] - 28, 19)
+        canvas.setFont(_FONT, 7)
+        canvas.setFillColor(MUTED)
+        canvas.drawString(28, 9, f"SlotAgent · 리포트 #{report['report_id']}")
+        canvas.drawRightString(A4[0] - 28, 9, str(canvas.getPageNumber()))
 
     doc.build(story, onFirstPage=footer, onLaterPages=footer)
     return buffer.getvalue()
