@@ -219,6 +219,8 @@ def read_report(request: Request, report_id: Id):
         from slotagent.reports import with_followup_evidence
         from slotagent.reports.comparison_table import with_comparison_table
         content = with_followup_evidence(conn, row[1], row[2])
+        # Both the web response and PDF use this read-only projection. Do not
+        # persist the formatted copy of the existing comparison rows.
         content = with_comparison_table(conn, row[1], content)
     return contracts.validate(
         "api", {"report_id": report_id, "experiment_id": row[0], "content": content},

@@ -17,7 +17,7 @@ def _format(value, scale, digits, unit, signed=False):
 
 
 def with_comparison_table(conn, analysis_id, content):
-    """Project stored values only; old snapshots are enriched without writing them."""
+    """Format stored comparison values for the web/PDF response, never for storage."""
     if "comparison_table" in content:
         return content
     rows = conn.execute(

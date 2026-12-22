@@ -742,6 +742,7 @@ def test_no_included_data_is_hold_not_zero(bigger):
 
 def test_final_analysis_builds_one_unified_report(experiment):
     from slotagent.reports import FOLLOWUP_PREFIX, build
+    from slotagent.reports.comparison_table import with_comparison_table
 
     conn, ids = experiment
     run(conn, *ids["trials"])
@@ -754,8 +755,12 @@ def test_final_analysis_builds_one_unified_report(experiment):
     assert any(item["text"].startswith(FOLLOWUP_PREFIX) for item in content["evidence"])
     assert any("평가팩" in item and "채점기" in item for item in content["premises"])
     assert any("틀린 단정률" in risk for risk in content["risks"])
-    assert content["comparison_table"][0]["rows"][0]["interval"] == "산출 불가"
-    assert content["comparison_table"][0]["rows"][0]["baseline"] == "100.0%"
+    assert "comparison_table" not in content
+    projected = with_comparison_table(conn, analysis_id, content)
+    assert projected["comparison_table"][0]["rows"][0]["interval"] == "산출 불가"
+    assert projected["comparison_table"][0]["rows"][0]["baseline"] == "100.0%"
+    stored, = conn.execute("SELECT content FROM sa_reports WHERE analysis_id = %s", (analysis_id,)).fetchone()
+    assert stored == content and "comparison_table" not in stored
     comparison, = content["detail"]["pilot_comparisons"]
     assert {item["comparison_id"] for item in content["evidence"]} == {comparison["comparison_id"]}
     summary, = [item["text"] for item in content["evidence"] if "A 100.0%, B 100.0%" in item["text"]]

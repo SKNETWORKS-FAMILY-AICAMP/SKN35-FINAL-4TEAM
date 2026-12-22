@@ -5,7 +5,7 @@
 
 | 날짜 | 스키마 | 버전 | 바뀐 것 | 누가 |
 |------|--------|------|---------|------|
-| 2026-12-22 | report_content.comparison_table (선택) | 1 | ④ 로컬 구현, 팀 확인 전. 저장된 쌍별 비교 행 및 월비용 스냅샷을 웹/PDF 공통 표로 표시. 비교 ID 및 단위/측정 불가/표시 제한을 제공. 통계 계산 및 기존 필수 키·DB 변경 없음 | ④ |
+| 2026-12-22 | report_content.comparison_table (조회 응답에만 선택) | 1 | ④ 로컬 구현, 팀 확인 전. 기존 쌍별 비교 행 및 월비용 스냅샷을 웹/PDF 조회 시 공통 표시용 표로 구성하며 새 리포트 JSON에는 중복 저장하지 않음. 비교 ID 및 단위/측정 불가/표시 제한 제공. 통계 계산 및 기존 필수 키·DB 변경 없음 | ④ |
 | 2026-12-22 | analysis.exclusions `by_reason.isolation_unverified` (선택) | 1 | 외부 에이전트 비교에서 격리 기록 3칸(`container_used`·`relay_used`·`leak_check_clean`)이 확인되지 않아 뺀 짝 수. 모델을 못 부르고 끝난 후보 오류·시간 초과는 빼지 않고 실패로 셈. 기존 행·필수 키 변경 없음 | 조현주 |
 | 2026-12-22 | analysis.method `correction.method` 에 `bonferroni` 추가 | 1 | 비교마다 1 − α / 비교 수 구간을 씀. 비교 1개면 `none`. 예전 분석의 `holm` 은 그대로 읽음 | 조현주 |
 | 2026-12-20 | api.trial_compare_response (새 정의 3개) | 1 | **① 이 먼저 적용, ②③④ 확인 전.** `GET /api/experiments/{id}/trials/compare?passed_trial_id=&failed_trial_id=&analysis_id=<선택>`: 같은 실험·같은 문항의 성공 풀이와 실패 풀이가 갈린 조건(`splits`)과 항목별 점수(`passed_items`·`failed_items`, 기존 `trial_explain_items`), 실패한 풀이의 실패 유형(`failed_reason`). `notice` 는 "진단용, 원인 확정 아님" 고정 문구. `trial_compare_full`(로그인 없는 서버)만 호출 인자와 두 풀이의 답 값(`key`·`passed_value`·`failed_value`), 판정기가 갈린 질문과 이유(`judge_splits`), 규칙 보류(`undecided`), 같은 답 여부(`same_answer`)를 담고 `trial_compare_public`(로그인 서버)은 조건 종류별 개수만. held·공개 제한 문항은 거절. 기존 응답·DB 변경 없음 | ① |
