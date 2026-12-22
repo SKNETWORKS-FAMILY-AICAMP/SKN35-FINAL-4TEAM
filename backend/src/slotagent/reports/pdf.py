@@ -1,298 +1,499 @@
-"""PDF export of an already validated, saved report."""
+"""Presentation-only PDF export of an already validated, saved report."""
+import math
 import re
 from io import BytesIO
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-from reportlab.graphics.shapes import Drawing, Rect, String
+from reportlab.graphics.shapes import Circle, Drawing, Line, Rect, String
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import KeepInFrame, PageBreak, Paragraph, SimpleDocTemplate, Table, TableStyle
+from reportlab.pdfgen.canvas import Canvas
+from reportlab.platypus import KeepInFrame, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from slotagent.reports import FOLLOWUP_PREFIX
-from slotagent.reports.pdf_charts import bars, failure_donut
-from slotagent.reports.pdf_theme import (
-    BAR,
-    BLUE,
-    LABEL,
-    LINE,
-    MUTED,
-    NAVY,
-    PALE,
-    HeaderBand,
-    RoundedLabel,
-)
 
-_FONT = "NanumGothic"
-pdfmetrics.registerFont(TTFont(_FONT, str(Path(__file__).with_name("fonts") / "NanumGothic-Regular.ttf")))
+_FONT = "NotoSansKR"
+_BOLD = "NotoSansKR-Bold"
+_FONTS = Path(__file__).with_name("fonts")
+pdfmetrics.registerFont(TTFont(_FONT, str(_FONTS / "NotoSansKR-Regular.ttf")))
+pdfmetrics.registerFont(TTFont(_BOLD, str(_FONTS / "NotoSansKR-Bold.ttf")))
 _VERDICT = {"adopt": "채택", "conditional": "조건부 채택", "hold": "판단 보류", "reject": "기각"}
-_BLUE, _NAVY, _PALE = BLUE, NAVY, PALE
+_NAVY = colors.HexColor("#142A49")
+_BLUE = colors.HexColor("#2563EB")
+_GRAY = colors.HexColor("#64748B")
+_MUTED = colors.HexColor("#52647A")
+_BORDER = colors.HexColor("#DCE5EF")
+_PALE = colors.HexColor("#F5F8FC")
+_STATUS = {
+    "adopt": ("#176D43", "#EAF6EF"), "conditional": ("#2563A9", "#EAF2FC"),
+    "hold": ("#A26108", "#FFF4DC"), "reject": ("#B12632", "#FCEDEF"),
+}
+_MISSING = "산출 불가"
 
 
 def _short(text, limit):
     return text if len(text) <= limit else text[:limit - 1] + "…"
 
 
-def _cost_lines(candidates, *, summary=False):
-    baseline = next((c.get("monthly_cost_krw") for c in candidates if c["role"] == "baseline"), None)
-    for candidate in candidates:
-        cost = candidate.get("monthly_cost_krw")
-        value = "산출 불가" if cost is None else f"{cost:,.2f}원"
-        if cost is not None and baseline is not None and candidate["role"] != "baseline":
-            value += f" (기준 대비 {cost - baseline:+,.2f}원)"
-        name = _short(candidate["name"], 16) if summary else candidate["name"]
-        yield f"{candidate['label']} · {name} · {value}"
+def _ratio(k, n):
+    return k / n if k is not None and n is not None and n > 0 else None
 
 
-def _cost_chart(candidates):
-    measured = [(c["label"], c["monthly_cost_krw"]) for c in candidates if c.get("monthly_cost_krw") is not None]
-    if len(measured) < 2 or max(v for _, v in measured) <= 0:
+def _percent(value):
+    return _MISSING if value is None else f"{value:.1%}"
+
+
+def _money(value):
+    return _MISSING if value is None else f"{value:,.2f}원"
+
+
+def _pp(text):
+    match = re.fullmatch(r"([+-]?\d+(?:\.\d+)?)%p", str(text).replace("−", "-").strip())
+    return float(match[1]) if match else None
+
+
+def _ci_values(row):
+    """Draw the same rounded values exposed by the existing web comparison projection."""
+    if not row:
         return None
-    measured = measured[:3]
-    scale = max(v for _, v in measured)
-    chart = Drawing(188, 15 * len(measured) + 5)
-    for i, (label, value) in enumerate(measured):
-        y = 15 * (len(measured) - i - 1) + 2
-        chart.add(String(1, y + 2, label, fontName=_FONT, fontSize=8, fillColor=_NAVY))
-        chart.add(Rect(41, y, 140, 9, strokeColor=None, fillColor=colors.HexColor("#D6E8F2")))
-        chart.add(Rect(41, y, 140 * value / scale, 9, strokeColor=None, fillColor=_BLUE))
-    return chart
+    match = re.fullmatch(r"(\d+(?:\.\d+)?%) \[([+-]?\d+(?:\.\d+)?)%p, ([+-]?\d+(?:\.\d+)?)%p\]",
+                         row["interval"].replace("−", "-"))
+    delta = _pp(row["change"])
+    if not match or delta is None:
+        return None
+    lo, hi = float(match[2]), float(match[3])
+    if not all(math.isfinite(x) for x in (lo, hi, delta)) or lo > hi:
+        return None
+    return match[1], lo, hi, delta
+
+
+def _interval_chart(values, width):
+    _, lo, hi, delta = values
+    minimum = min(lo, delta, 0)
+    maximum = max(hi, delta, 0)
+    span = max(maximum - minimum, 1)
+    minimum -= span * .08
+    maximum += span * .08
+    left, right = 36, width - 36
+
+    def x(value):
+        return left + (right - left) * (value - minimum) / (maximum - minimum)
+
+    drawing = Drawing(width, 48)
+    drawing.add(Rect(left, 16, right - left, 28, fillColor=colors.HexColor("#F0F3F8"), strokeColor=None))
+    drawing.add(Rect(x(0), 16, right - x(0), 28, fillColor=colors.HexColor("#EAF1FE"), strokeColor=None))
+    drawing.add(Line(x(lo), 30, x(hi), 30, strokeColor=_BLUE, strokeWidth=3))
+    drawing.add(Line(x(0), 12, x(0), 47, strokeColor=_GRAY, strokeWidth=.7))
+    for value in (lo, hi):
+        drawing.add(Line(x(value), 24, x(value), 36, strokeColor=_BLUE, strokeWidth=1.5))
+    labels = sorted(set((lo, delta, hi)))
+    if all(x(b) - x(a) >= 52 for a, b in zip(labels, labels[1:], strict=False)):
+        for value in labels:
+            drawing.add(String(x(value), 2, f"{value:+.1f}%p", fontName=_FONT, fontSize=9,
+                               fillColor=_MUTED, textAnchor="middle"))
+    drawing.add(Circle(x(delta), 30, 4.5, fillColor=_BLUE, strokeColor=colors.white, strokeWidth=1))
+    return drawing
+
+
+def _bar(value, maximum, width, color):
+    drawing = Drawing(width, 12)
+    if value is not None and maximum and maximum > 0:
+        drawing.add(Rect(0, 1, width, 10, rx=3, ry=3, fillColor=colors.HexColor("#E8EDF4"), strokeColor=None))
+        if value > 0:
+            drawing.add(Rect(0, 1, width * min(value / maximum, 1), 10, rx=3, ry=3, fillColor=color, strokeColor=None))
+    return drawing
 
 
 def render_report_pdf(report: dict) -> bytes:
     content = report["content"]
-    title = f"SlotAgent 실험 #{report['experiment_id']} 결과"
-    buffer = BytesIO()
-    doc = SimpleDocTemplate(buffer, pagesize=A4, title=title, author="SlotAgent", invariant=1,
-                            leftMargin=22, rightMargin=22, topMargin=18, bottomMargin=20)
-    width = doc.width - 12  # default Platypus frame inset: visible margins approximately 28pt
-    body = ParagraphStyle("Body", fontName=_FONT, fontSize=8.3, leading=12, spaceAfter=3,
-                          textColor=NAVY, wordWrap="CJK")
-    heading = ParagraphStyle("Heading", parent=body, fontSize=11, leading=14, spaceAfter=0, textColor=NAVY)
-    cover = ParagraphStyle("Title", parent=body, fontSize=21, leading=26, spaceAfter=0, textColor=NAVY)
-    compact = ParagraphStyle("Compact", parent=body, fontSize=8, leading=11.5, spaceAfter=2)
-    subtitle = ParagraphStyle("Subtitle", parent=compact, fontSize=8, textColor=MUTED)
-    small_heading = ParagraphStyle("SmallHeading", parent=compact, fontSize=8, leading=11,
-                                   spaceAfter=0, textColor=colors.HexColor("#2f5fb3"))
-    chart_text = ParagraphStyle("ChartText", parent=compact, fontSize=7, leading=9.3, textColor=MUTED)
-    story = []
-
-    def paragraph(text, style=body):
-        return Paragraph(escape(text.replace("\u2212", "-")), style)
-
-    def add(text, style=body):
-        if style is heading:
-            bar = RoundedLabel(paragraph(text, heading), fill=BAR, padding=4)
-            bar.spaceBefore = 5
-            bar.spaceAfter = 3
-            story.append(bar)
-        else:
-            story.append(paragraph(text, style))
-
-    def chart_rows(rows):
-        chart = bars(rows, lambda text: paragraph(text, chart_text), width)
-        if chart is not None:
-            story.append(chart)
-
+    candidates = content.get("candidates", [])
+    by_label = {c["label"]: c for c in candidates}
+    pairs = content.get("comparison_table") or []
+    premises = content.get("premises") or []
+    evidence = content["evidence"]
+    risks = content.get("risks") or ["저장된 위험 요인이 없습니다. 안전성을 보증하지 않습니다."]
+    detail = content.get("detail") or {}
+    scope = detail.get("in_scope", {})
+    counts = scope.get("by_candidate", {})
+    sensitive = (any("HTTP MCP 포함" in p or "고객 실행 환경" in p for p in premises)
+                 or any("격리 기록 미확인" in e["text"] for e in evidence))
+    followups = [e for e in evidence if e["text"].startswith(FOLLOWUP_PREFIX)]
     caveats = content["caveats"]
     notes = ["채점 검증 완료" if caveats["grader_validated"] else "채점 검증 전"]
     if caveats["exploratory"]:
         notes.append("탐색적 결과")
     if caveats.get("cause_identifiable") is False:
         notes.append("원인 특정 불가")
-    story.append(HeaderBand(paragraph(title, cover), paragraph(f"실험 분석 리포트  |  REPORT #{report['report_id']}", subtitle),
-                            [f"판정 · {_VERDICT[content['verdict']]}", *notes]))
 
-    candidates = content.get("candidates", [])
-    premises = content.get("premises") or []
-    risks = content.get("risks") or ["저장된 위험 요인이 없습니다. 안전성을 보증하지 않습니다."]
-    followups = [e["text"] for e in content["evidence"] if e["text"].startswith(FOLLOWUP_PREFIX)]
-    customer_data = any("HTTP MCP 포함" in p or "고객 실행 환경" in p for p in premises)
-    sensitive = customer_data or any("격리 기록 미확인" in e["text"] for e in content["evidence"])
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=A4, title=f"SlotAgent 실험 #{report['experiment_id']} 결과",
+                            author="SlotAgent", invariant=1, leftMargin=36, rightMargin=36,
+                            topMargin=60, bottomMargin=47)
+    width = doc.width - 12
+    body = ParagraphStyle("Body", fontName=_FONT, fontSize=10, leading=15, spaceAfter=3,
+                          textColor=_NAVY, wordWrap="CJK")
+    small = ParagraphStyle("Small", parent=body, fontSize=9, leading=13, textColor=_MUTED)
+    heading = ParagraphStyle("Heading", parent=body, fontName=_BOLD, fontSize=14, leading=19, spaceBefore=8,
+                             spaceAfter=4, keepWithNext=True)
+    title = ParagraphStyle("Title", parent=body, fontName=_BOLD, fontSize=23, leading=32, spaceAfter=2)
+    big = ParagraphStyle("KPI", parent=body, fontName=_BOLD, fontSize=21, leading=28, textColor=_BLUE)
+    label_style = ParagraphStyle("Label", parent=small, fontName=_BOLD)
+    white_style = ParagraphStyle("White", parent=label_style, textColor=colors.white)
+    value_style = ParagraphStyle("Value", parent=body, fontName=_BOLD, alignment=2)
+    warning_big = ParagraphStyle("WarningKPI", parent=big, textColor=colors.HexColor("#A26108"))
+    story = []
 
-    # Bounded first-page summary; all original records remain in the detail pages.
-    summary_style = ParagraphStyle("ExecutiveBody", parent=body, fontSize=10, leading=14, spaceAfter=3)
+    def p(value, style=body):
+        return Paragraph(escape(str(value).replace("−", "-")), style)
 
-    def summary_line(value, limit=130):
-        add(_short(value, limit), summary_style)
+    def add(value, style=body):
+        story.append(p(value, style))
 
-    add("종합 판정", heading)
-    summary_line(f"{_VERDICT[content['verdict']]} · {content['headline']}", 150)
-    summary_line(" · ".join(notes))
+    def section(value):
+        add(value, heading)
 
-    add("평가 전제 (평가팩 · 표본 · 버전)", heading)
-    pack = next((p for p in premises if p.startswith("평가팩")), None)
-    models = next((p for p in premises if p.startswith("잠긴 모델 구성")), None)
-    summary_line(pack or "평가팩 / 채점기 버전 / 반복 횟수: 저장된 정보 없음", 150)
-    if pack and "채점기" not in pack:
-        summary_line("채점기 버전·반복 횟수: 저장된 정보 없음")
-    summary_line(models or "잠긴 모델 구성: 저장된 정보 없음", 145)
-    sample = " · ".join(f"{_short(c['label'], 16)} {c['success']['n']}시행"
-                         for c in candidates[:3] if c.get("success") and "n" in c["success"])
-    summary_line(f"표본 (후보별 집계): {sample}" if sample else "표본: 저장된 집계 없음")
-    if sensitive:
-        summary_line("고객 자료 또는 격리 미확인: 성공률 비교 해석 제한. 상세 전제 참조.")
+    def table(rows, fractions, *, header=False, fill=None, padding=6, border=True, rounded=False):
+        t = Table(rows, colWidths=[width * f for f in fractions], repeatRows=int(header),
+                  splitInRow=1, hAlign="LEFT", spaceAfter=6, cornerRadii=[6] * 4 if rounded else None)
+        style = [("VALIGN", (0, 0), (-1, -1), "TOP"),
+                 ("LEFTPADDING", (0, 0), (-1, -1), padding),
+                 ("RIGHTPADDING", (0, 0), (-1, -1), padding),
+                 ("TOPPADDING", (0, 0), (-1, -1), padding),
+                 ("BOTTOMPADDING", (0, 0), (-1, -1), padding)]
+        if border and not header:
+            style.append(("BOX", (0, 0), (-1, -1), .75, _BORDER))
+        if header:
+            style.append(("LINEBELOW", (0, 0), (-1, -1), .5, _BORDER))
+        if header:
+            style.extend([("BACKGROUND", (0, 0), (-1, 0), _NAVY),
+                          ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, _PALE])])
+        elif fill:
+            style.append(("BACKGROUND", (0, 0), (-1, -1), fill))
+        t.setStyle(TableStyle(style))
+        return t
 
-    add("근거 수치 (신뢰구간 포함)", heading)
-    pairs = content.get("comparison_table") or []
-    if pairs:
-        for pair in pairs[:2]:
-            label = f"{_short(pair['baseline_label'], 18)} → {_short(pair['candidate_label'], 18)}"
-            primary = next((row for row in pair["rows"] if row["metric"] == "성공률"), None)
-            scope = re.search(r"포함 \d+문항 / \d+유형", primary["note"]) if primary else None
-            summary_line(f"{label} · {_VERDICT[pair['verdict']]}" + (f" · {scope.group()}" if scope else ""))
-            for row in pair["rows"]:
-                if row["metric"] == "예상 월 비용":
-                    continue
-                if row["metric"] == "성공률" and sensitive:
-                    summary_line("성공률 · 표시 제한")
-                    continue
-                add(f"{row['metric']} · {row['baseline']} → {row['candidate']} · 차이 {row['change']} · "
-                    f"신뢰구간 {row['interval']}", summary_style)
-        if len(pairs) > 2:
-            summary_line(f"전체 {len(pairs)}건 중 2건 요약 · 전체 비교는 상세 참조")
+    def panel(items, panel_width, *, fill=_PALE, border_color=_BORDER, padding=13, height=0, accent=None, vertical=None):
+        result = Table([[items]], colWidths=[panel_width], minRowHeights=[height],
+                       cornerRadii=[6] * 4, hAlign="LEFT", splitInRow=1)
+        style = [("VALIGN", (0, 0), (-1, -1), "TOP"),
+                 ("BACKGROUND", (0, 0), (-1, -1), fill), ("BOX", (0, 0), (-1, -1), .75, border_color),
+                 ("LEFTPADDING", (0, 0), (-1, -1), padding), ("RIGHTPADDING", (0, 0), (-1, -1), padding),
+                 ("TOPPADDING", (0, 0), (-1, -1), padding if vertical is None else vertical),
+                 ("BOTTOMPADDING", (0, 0), (-1, -1), padding if vertical is None else vertical)]
+        if accent:
+            style.append(("LINEBEFORE", (0, 0), (-1, -1), 4, accent))
+        result.setStyle(TableStyle(style))
+        return result
+
+    def panel_grid(rows, *, height=71):
+        gap = 13
+        cell_width = (width - gap) / 2
+        cells = [[panel(left, cell_width, height=height, padding=13, vertical=7), "",
+                  panel(right, cell_width, height=height, padding=13, vertical=7)] for left, right in rows]
+        result = Table(cells, colWidths=[cell_width, gap, cell_width], hAlign="LEFT", spaceAfter=4)
+        result.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"),
+                                    ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                                    ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+                                    ("TOPPADDING", (0, 0), (-1, -1), 0),
+                                    ("BOTTOMPADDING", (0, 0), (-1, -1), 9)]))
+        return result
+
+    def card(label, value, detail_text, *, warning=False):
+        return [p(label, label_style), p(value, warning_big if warning else big), p(_short(detail_text, 100), small)]
+
+    def role_color(label):
+        return _GRAY if by_label.get(label, {}).get("role") == "baseline" else _BLUE
+
+    def role_style(label):
+        return ParagraphStyle("RoleLabel", parent=label_style, textColor=role_color(label))
+
+    def scope_rates(label):
+        c = counts.get(label, {})
+        return _ratio(c.get("k_common"), c.get("n_common")), _ratio(c.get("out_of_scope"), c.get("n_all"))
+
+    def scope_text(label):
+        c = counts.get(label, {})
+        common, outside = scope_rates(label)
+        common_text = "표시 제한" if sensitive else (
+            f"{c['k_common']}/{c['n_common']} ({_percent(common)})" if common is not None else _MISSING)
+        outside_text = f"{c['out_of_scope']}/{c['n_all']} ({_percent(outside)})" if outside is not None else _MISSING
+        return f"범위 밖 {outside_text} · 공통 범위 {common_text}"
+
+    def metric_row(pair, metric):
+        return next((r for r in pair.get("rows", []) if r["metric"] == metric), None)
+
+    # PAGE 1: one bounded executive summary. For multiple comparisons the card
+    # explicitly identifies the first saved pair; every pair appears in detail.
+    pair = pairs[0] if pairs else {}
+    base = pair.get("baseline_label")
+    challenger = pair.get("candidate_label")
+    if not pairs and len(candidates) == 2:
+        base = next((c["label"] for c in candidates if c["role"] == "baseline"), None)
+        challenger = next((c["label"] for c in candidates if c["role"] != "baseline"), None)
+    success = metric_row(pair, "성공률")
+    hidden = sensitive or bool(success and success["change"] == "표시 제한")
+    a, b = by_label.get(base, {}), by_label.get(challenger, {})
+    ac, bc = a.get("monthly_cost_krw"), b.get("monthly_cost_krw")
+    change = bc - ac if ac is not None and bc is not None else None
+    cost_pct = abs(change / ac) if change is not None and ac else None
+    ca, _ = scope_rates(base)
+    cb, outside = scope_rates(challenger)
+    common_delta = (cb - ca) * 100 if ca is not None and cb is not None and not hidden else None
+    assumption = next((v for v in premises if v.startswith(("예상 월 비용", "월 비용", "월 호출 수 미입력"))), None)
+
+    add("에이전트 구성 비교 분석", title)
+    add("종합 결과 요약" + (f" | 기준 {_short(base, 20)} vs 후보 {_short(challenger, 20)}" if pair else ""), small)
+    if len(pairs) > 1:
+        add(f"첫 번째 저장 비교 요약 (전체 {len(pairs)}건은 상세 페이지 참조). 종합 판정은 전체 실험 기준입니다.", small)
+    story.append(Spacer(1, 10))
+    status_color, status_fill = map(colors.HexColor, _STATUS[content["verdict"]])
+    status_style = ParagraphStyle("Verdict", parent=big, textColor=status_color, fontSize=23, leading=31)
+    status_label = ParagraphStyle("VerdictLabel", parent=label_style, textColor=status_color)
+    story.append(panel([p("종합 판정 · " + " · ".join(notes), status_label),
+                        p(_VERDICT[content["verdict"]], status_style), p(_short(content["headline"], 150))],
+                       width, fill=status_fill, border_color=colors.HexColor("#EAD39B") if content["verdict"] == "hold" else status_color,
+                       height=94, accent=colors.HexColor("#D79C26") if content["verdict"] == "hold" else status_color))
+    story.append(Spacer(1, 12))
+    success_value = ("표시 제한" if hidden else success["change"] if success else _MISSING)
+    cost_label = "예상 월 비용 절감" if change is not None and change < 0 else "예상 월 비용 증가" if change is not None and change > 0 else "예상 월 비용 변화"
+    cost_value = _percent(cost_pct) if cost_pct is not None else (_MISSING if change is None else _money(abs(change)))
+    common_value = "표시 제한" if hidden else f"{common_delta:+.1f}%p" if common_delta is not None else _MISSING
+    scope_value = _percent(outside)
+    story.append(panel_grid([
+        [card("전체 성공률 차이", success_value,
+              f"{base} {success['baseline']} → {challenger} {success['candidate']}" if success and not hidden else "저장 비교값 없음 또는 표시 제한"),
+         card(cost_label, cost_value, f"월 기준 대비 {change:+,.2f}원 (추정)" if change is not None else "저장된 월 비용 없음")],
+        [card("공통 범위 성공률 차이", common_value,
+              f"{base} {_percent(ca)} → {challenger} {_percent(cb)}" if not hidden and ca is not None and cb is not None else "공통 범위 집계 없음 또는 표시 제한"),
+         card(f"후보 {_short(challenger, 16) if challenger else ''} 범위 밖 비율", scope_value,
+              scope_text(challenger).split(" · ")[0] if challenger else "저장된 후보 집계 없음", warning=outside is not None and outside > 0)],
+    ]))
+    section("근거 수치 (신뢰구간 포함)")
+    values = _ci_values(success) if not hidden else None
+    if values:
+        level, lo, hi, delta = values
+        add(f"{level} 신뢰구간 | {challenger} - {base} · {success['interval']}", small)
+        story.append(_interval_chart(values, width))
+        if lo <= 0 <= hi:
+            add("신뢰구간이 0을 포함합니다. 저장된 판정과 함께 해석하세요.", small)
     else:
-        # Older reports have text evidence rather than the structured projection.
-        comparisons = [e["text"] for e in content["evidence"] if "comparison_id" in e
-                       and ("신뢰구간" in e["text"] or "% 구간" in e["text"])
-                       and not e["text"].startswith(FOLLOWUP_PREFIX)]
-        if sensitive:
-            summary_line("성공률 근거 수치 표시 제한 · 상세 전제 참조")
-        else:
-            for value in comparisons[:2]:
-                ci = re.search(r"\d+(?:\.\d+)?% 신뢰구간 \[[^\]]+\]%p|신뢰구간 산출 불가", value)
-                primary = value.split(" · ")[0]
-                summary_line(_short(primary, 75) + (f" · {ci.group()}" if ci else ""), 145)
-            if not comparisons:
-                summary_line("비교 수치 및 신뢰구간: 저장된 정보 없음")
-
-    add("월 비용 영향 (예상)", heading)
-    for line in list(_cost_lines(candidates[:3], summary=True)) or ["저장된 후보 비용 정보 없음"]:
-        summary_line(line)
-    assumption = next((p for p in premises if p.startswith(("예상 월 비용", "월 비용", "월 호출 수 미입력"))), None)
-    summary_line(assumption or "월 호출량 가정: 저장된 정보 없음 · 실제 청구액 아님", 150)
-    if assumption and "실제 청구액" not in assumption:
-        summary_line("예상 비용이며 실제 청구액이 아닙니다.")
-    if len(candidates) > 3:
-        summary_line(f"전체 {len(candidates)}개 후보 비용은 상세 참조")
-
-    add("위험 요인", heading)
-    # Confirmed prohibited actions take precedence over less severe diagnostics.
+        add("성공률 · 표시 제한" if hidden else "성공률 신뢰구간: 산출 불가 (구조화된 비교 구간 없음)", small)
+        if not hidden and not pair:
+            legacy = next((e["text"] for e in evidence if "comparison_id" in e
+                           and ("신뢰구간" in e["text"] or "% 구간" in e["text"])), None)
+            if legacy:
+                add(_short(legacy, 140), small)
+    section("월 비용 영향 (예상)")
+    maximum = max((v for v in (ac, bc) if v is not None), default=0)
+    cost_rows = [[p(f"{'기준' if label == base else '후보'} {label}", label_style), _bar(value, maximum, width * .59 - 12, role_color(label)), p(_money(value), value_style)]
+                 for label, value in ((base, ac), (challenger, bc)) if label]
+    if cost_rows:
+        story.append(table(cost_rows, [.17, .59, .24], padding=3, border=False))
+    else:
+        add("저장된 후보별 비교 비용 없음", small)
+    add(_short(assumption, 150) if assumption else "월 호출량 가정: 저장된 정보 없음 · 실제 청구액 아님", small)
+    section("위험 요인")
     prioritized = sorted(risks, key=lambda v: 0 if "금지 행동 기록" in v else 1)
-    for risk in prioritized[:3]:
-        summary_line(risk, 125)
+    story.append(panel([p(f"{i:02d}  {_short(risk, 100)}", body)
+                        for i, risk in enumerate(prioritized[:3], 1)], width, padding=9))
     if len(risks) > 3:
-        summary_line(f"전체 {len(risks)}개 위험 항목 중 3개 요약 · 상세 참조")
-    summary_line("해당 실험 조건의 관측값이며 실제 운영 안전성을 보증하지 않습니다.")
+        add(f"전체 {len(risks)}개 위험 항목 중 3개 요약 · 상세 참조", small)
+    section("평가 전제 (평가팩 · 표본 · 버전)")
+    pack = next((v for v in premises if v.startswith("평가팩")), None)
+    model = next((v for v in premises if v.startswith("잠긴 모델 구성")), None)
+    add(_short(pack, 145) if pack else "평가팩 / 채점기 버전 / 반복 횟수: 저장된 정보 없음", small)
+    if pack and "채점기" not in pack:
+        add("채점기 버전·반복 횟수: 저장된 정보 없음", small)
+    add(_short(model, 130) if model else "잠긴 모델 구성: 저장된 정보 없음", small)
+    sample = " · ".join(f"{_short(c['label'], 12)} {c['success']['n']}시행" for c in candidates[:3]
+                        if c.get("success") and c["success"].get("n") is not None)
+    add(f"표본 (후보별 집계): {sample}" if sample else "표본: 저장된 집계 없음", small)
+    missing = [f"{row['metric']} ({row['note']})" for row in pair.get("rows", []) if row["change"] == _MISSING]
+    missing.extend(f"{row['metric']} 신뢰구간" for row in pair.get("rows", [])
+                   if row["change"] != _MISSING and row["interval"] == _MISSING)
+    add("미측정 항목: " + (_short(" · ".join(missing), 170) if missing else
+                             "저장 비교표 기준 없음" if pair else "저장 비교표 없음"), small)
+    if sensitive:
+        add("성공률 표시 제한: 기존 평가 환경 또는 격리 기록 기준 · 제외 근거는 상세 참조.", small)
+    add("해당 실험 조건의 관측값이며 실제 운영 안전성을 보증하지 않습니다.", small)
 
-    # Do not let detail tables/charts spill into the executive summary.
     story = [KeepInFrame(width, doc.height - 12, story, mode="shrink"), PageBreak()]
-    add("상세 분석", heading)
-    if followups:
-        add("추가 필요 유형 수/비용 (판단 보류)", heading)
-        for followup in followups:
-            add(followup.removeprefix(FOLLOWUP_PREFIX + " · "))
+    # PAGE 2+: all pairs and all existing detailed observations.
+    add("후보별 상세 비교", title)
+    add("측정값 및 업무 범위별 성공률", small)
+    for i in range(0, len(candidates), 2):
+        cells = [[p(f"{c['label']} | {'기준 구성' if c['role'] == 'baseline' else '후보 구성'}", role_style(c["label"])),
+                  p(c["name"])] for c in candidates[i:i + 2]]
+        story.append(table([cells], [1 / len(cells)] * len(cells), fill=_PALE, padding=10, rounded=True))
+    section("후보별 통합 비교표")
+    for item in pairs:
+        base_label, candidate_label = item["baseline_label"], item["candidate_label"]
+        add(f"{base_label} → {candidate_label} · {_VERDICT[item['verdict']]}", heading)
+        rows = [[p(v, white_style) for v in ("지표", f"기준 {base_label}", f"후보 {candidate_label}", "차이", "신뢰구간", "근거 / 조건")]]
+        for row in item["rows"]:
+            values = [row[k] for k in ("metric", "baseline", "candidate", "change", "interval", "note")]
+            if sensitive and row["metric"] == "성공률":
+                values[1:5] = ["표시 제한"] * 4
+            rows.append([p(v, small) for v in values])
+        story.append(table(rows, [.16, .12, .12, .12, .21, .27], header=True, padding=6))
+    if not pairs:
+        add("저장된 통합 비교표 없음 · 비교 근거는 후속 페이지 참조")
+    add("기준 대비 차이 = 후보 - 기준. 비교 가능 문항에 한하며 순위표가 아닙니다.", small)
+    show_cost_detail = len(pairs) != 1 or len(candidates) != 2 or not metric_row(pair, "예상 월 비용")
+    if show_cost_detail:
+        section("후보별 월 비용 상세")
+    baseline_cost = next((c.get("monthly_cost_krw") for c in candidates if c["role"] == "baseline"), None)
+    for candidate in candidates:
+        value = candidate.get("monthly_cost_krw")
+        delta = f" (기준 대비 {value - baseline_cost:+,.2f}원)" if value is not None and baseline_cost is not None and candidate["role"] != "baseline" else ""
+        if show_cost_detail:
+            add(f"{candidate['label']} · {_money(value)}{delta}", small)
+
+    section("문항 유형별 결과")
+    template_rows = []
+    previous_template = None
+    for row in sorted(detail.get("by_template", []), key=lambda v: (v["template_code"], v["label"])):
+        rate = _ratio(row.get("k"), row.get("n")) if not sensitive else None
+        result = "정답 집계 표시 제한" if sensitive else f"정답 {row['k']}/{row['n']} ({_percent(rate)})"
+        outside = f"{row['out_of_scope']}건" if row.get("out_of_scope") is not None else _MISSING
+        if row["template_code"] != previous_template:
+            template_rows.append([p(row["template_code"], label_style), "", ""])
+            previous_template = row["template_code"]
+        template_rows.append([p(row["label"], role_style(row["label"])),
+                              _bar(rate, 1, width * .48 - 12, role_color(row["label"])),
+                              p(f"{result} · 범위 밖 {outside}", small)])
+    if template_rows:
+        story.append(table(template_rows, [.19, .48, .33], padding=3, border=False))
     else:
-        add("추가 필요 유형 수/비용 (판단 보류)", heading)
-        add("저장된 추가 필요량 없음" if content["verdict"] == "hold" else "판단 보류 후속 계획 없음")
+        add("저장된 문항 유형별 결과 없음", small)
+    section("범위 밖 비율 및 공통 범위 성공률")
+    if counts:
+        scope_cards = [[p(label, role_style(label)), *[p(value) for value in scope_text(label).split(" · ")]]
+                       for label in counts]
+        for i in range(0, len(scope_cards), 2):
+            cards = scope_cards[i:i + 2]
+            if len(cards) == 2:
+                story.append(panel_grid([cards], height=68))
+            else:
+                story.append(panel(cards[0], width, padding=10))
+        add(f"공통 범위 문항 유형 {scope.get('common_templates', _MISSING)}개 · 채점 완료 시행 집계(정식 쌍 비교 판정과 구분)", small)
+    else:
+        add("저장된 업무 범위 집계 없음", small)
+    for comparison in detail.get("pilot_comparisons", []):
+        if comparison["groups"] and not sensitive:
+            section(f"보조 보고 단위별 성공률 · 비교 #{comparison['comparison_id']}")
+            for group in comparison["groups"]:
+                add(f"{group['dimension']} · {group['label']} · {group['tasks']}문항 · 기준 {group['baseline_rate']:.1%} · 후보 {group['candidate_rate']:.1%}", small)
+    section("도구 실행 시간 및 호출 횟수")
+    tools = detail.get("tool_time_top", [])
+    if tools:
+        rows = []
+        for row in tools:
+            duration = row.get("median_sec")
+            duration_text = f"{duration:.3f}초" if duration is not None else _MISSING
+            rows.append([p(f"{row['label']} · {row['tool']}", small),
+                         p(f"{row['calls']}회 · 중앙값 {duration_text}", small)])
+        story.append(table(rows, [.57, .43], padding=3, border=False))
+    else:
+        add("저장된 도구 실행 기록 없음", small)
 
-    table_story = []
-    if content.get("comparison_table"):
-        table_story.append(RoundedLabel(paragraph("후보별 통합 비교표", heading), padding=4))
-        table_story.append(paragraph("기준 대비 차이 = 후보 − 기준. 각 쌍의 비교 가능 문항에 한하며 순위표가 아닙니다.", compact))
-        for pair in content["comparison_table"]:
-            table_story.append(RoundedLabel(paragraph(f"{pair['baseline_label']} → {pair['candidate_label']} · {_VERDICT[pair['verdict']]}", small_heading), fill=LABEL, padding=3))
-            header = ["지표", f"기준 {pair['baseline_label']}", f"후보 {pair['candidate_label']}", "차이", "신뢰구간", "근거 / 조건"]
-            cells = [header] + [[row[key] for key in ("metric", "baseline", "candidate", "change", "interval", "note")]
-                                for row in pair["rows"]]
-            grid = Table([[paragraph(value, compact) for value in row] for row in cells],
-                         colWidths=[width * x for x in (.15, .12, .12, .12, .21, .28)], repeatRows=1, splitInRow=1)
-            grid.setStyle(TableStyle([
-                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#C8E3F2")),
-                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, _PALE]),
-                ("VALIGN", (0, 0), (-1, -1), "TOP"),
-                ("GRID", (0, 0), (-1, -1), .35, colors.HexColor("#C1D5E0")),
-                ("LEFTPADDING", (0, 0), (-1, -1), 5), ("RIGHTPADDING", (0, 0), (-1, -1), 5),
-            ]))
-            table_story.append(grid)
-    story.extend(table_story)
-    add("평가 전제 및 해석 한계", heading)
+    # PAGE 3+: source evidence, follow-up and full premise/risk records.
+    story.append(PageBreak())
+    add("실패 분석 및 후속 조치", title)
+    add("관측된 실패와 결과 해석 시 유의사항", small)
+    section("주요 실패 근거")
+    trial_entries = [entry for entry in evidence if "trial_id" in entry]
+    if not trial_entries:
+        add("저장된 개별 풀이 근거 없음", small)
+    for entry in trial_entries:
+        story.append(panel([p(f"풀이 #{entry['trial_id']}", label_style), p(entry["text"])], width, height=76))
+    for label, count in counts.items():
+        if by_label.get(label, {}).get("role") != "baseline" and (count.get("out_of_scope") or 0) > 0:
+            story.append(Spacer(1, 9))
+            story.append(panel([p("업무 범위 확인 필요", ParagraphStyle("WarningLabel", parent=label_style,
+                                                                            textColor=colors.HexColor("#A26108"))),
+                                p(f"후보 {label}의 범위 밖 관측: {count['out_of_scope']}건")], width,
+                               fill=colors.HexColor("#FFF4DC"), border_color=colors.HexColor("#EAD39B"), height=54))
+    section("비교·풀이 근거")
+    for entry in evidence:
+        if "trial_id" in entry:
+            continue
+        ref = f"비교 #{entry['comparison_id']}" if "comparison_id" in entry else f"풀이 #{entry['trial_id']}"
+        value = entry["text"]
+        if sensitive and "comparison_id" in entry and not value.startswith(FOLLOWUP_PREFIX):
+            if "%p" in value or "성공률" in value or "정답률" in value:
+                parts = [part for part in value.split(" · ") if "%" not in part and "성공률" not in part and "정답률" not in part]
+                value = "성공률 비교 수치 표시 제한" + (" · " + " · ".join(parts) if parts else "")
+        add(f"{ref} · {value}")
+    section("첫 실패 유형")
+    failures = [(label, kind, count) for label, groups in detail.get("fail_types", {}).items() for kind, count in groups.items()]
+    if failures:
+        total = sum(count for _, _, count in failures)
+        rows = [[p(f"{label} · {kind}", small), _bar(count, total, width * .47 - 20, role_color(label)),
+                 p(f"{count}건 ({count / total:.1%})" if total else f"{count}건", small)]
+                for label, kind, count in failures]
+        story.append(table(rows, [.29, .47, .24], padding=9, fill=_PALE, rounded=True))
+        add("저장된 첫 실패 유형의 전체 건수 대비 비율입니다.", small)
+    else:
+        add("기록된 첫 실패 유형 없음")
+    section("추가 필요 유형 수/비용 (판단 보류)")
+    if followups:
+        for entry in followups:
+            value = entry["text"].removeprefix(FOLLOWUP_PREFIX + " · ")
+            story.append(table([[[p(f"비교 #{entry['comparison_id']}", small), p(value)]]], [1], fill=_PALE))
+    else:
+        if content["verdict"] == "hold":
+            story.append(table([[[p("추가 필요 문항 유형 수", small), p("저장된 추가 필요량 없음", heading)],
+                                 [p("추가 예상 비용", small), p("산출 불가", heading)]]], [.5, .5], fill=_PALE, padding=12, rounded=True))
+        else:
+            add("판단 보류 후속 계획 없음")
+    section("추가 확인 항목")
+    add("저장된 평가 전제와 실패 근거를 확인하세요. 별도의 자동 권고를 생성하지 않았습니다.", small)
+    section("결과 해석 시 유의사항")
+    add(" · ".join(notes), small)
     for note in premises or ["저장된 평가 전제 없음"]:
-        add(note)
-    add("후보별 월 비용 상세", heading)
-    for item in _cost_lines(candidates):
-        add(item)
-    chart = _cost_chart(candidates)
-    if chart:
-        story.append(chart)
-    add("비교·풀이 근거", heading)
-    for entry in content["evidence"]:
-        reference = (f"비교 #{entry['comparison_id']}" if "comparison_id" in entry
-                     else f"풀이 #{entry['trial_id']}")
-        add(f"{reference} · {entry['text']}")
-
-    if (detail := content.get("detail")) is not None:
-        scope = detail.get("in_scope", {})
-        if scope.get("by_candidate"):
-            add("범위 밖 비율 및 공통 범위 성공률", heading)
-            add("채점 완료 시행 집계(정식 쌍 비교 판정과 구분)")
-            for label, counts in scope["by_candidate"].items():
-                outside = f"{counts['out_of_scope']}/{counts['n_all']}건 ({counts['out_of_scope']/counts['n_all']:.1%})" if counts["n_all"] else "산출 불가"
-                common = f"{counts['k_common']}/{counts['n_common']}건 ({counts['k_common']/counts['n_common']:.1%})" if counts["n_common"] and not sensitive else "표시 제한 또는 산출 불가"
-                add(f"{label} · 범위 밖 {outside} · 공통 범위 성공률 {common}")
-        if detail["by_template"]:
-            add("문항 유형별 결과", heading)
-            add(f"공통 범위 문항 유형 {detail['in_scope']['common_templates']}개")
-            for row in detail["by_template"]:
-                result = "정답 집계 표시 제한" if sensitive else f"정답 {row['k']}/{row['n']}"
-                add(f"{row['template_code']} · 후보 {row['label']} · {result}"
-                    f" · 범위 밖 {row.get('out_of_scope', 0)}건")
-            if not sensitive:
-                chart_rows([(f"{row['template_code']} · 후보 {row['label']}",
-                             [(row['k'] / row['n'], 1, f"{row['k'] / row['n']:.1%}")])
-                            for row in detail["by_template"] if row['n']])
-        for comparison in detail.get("pilot_comparisons", []):
-            if comparison["groups"] and not sensitive:
-                add(f"보조 보고 단위별 성공률 · 비교 #{comparison['comparison_id']}", heading)
-                for group in comparison["groups"]:
-                    add(f"{group['dimension']} · {group['label']} · {group['tasks']}문항"
-                        f" · 기준 {group['baseline_rate']:.1%} · 후보 {group['candidate_rate']:.1%}")
-                chart_rows([(f"{g['dimension']} · {g['label']}",
-                             [(g['baseline_rate'], 1, f"기준 {g['baseline_rate']:.1%}"),
-                              (g['candidate_rate'], 1, f"후보 {g['candidate_rate']:.1%}")])
-                            for g in comparison["groups"]])
-        if detail["tool_time_top"]:
-            add("도구 실행 시간", heading)
-            for row in detail["tool_time_top"]:
-                add(f"{row['tool']} · 후보 {row['label']} · {row['calls']}회 · 중앙값 {row['median_sec']:.3f}초")
-            max_calls = max(row['calls'] for row in detail["tool_time_top"])
-            max_time = max(row['median_sec'] for row in detail["tool_time_top"])
-            chart_rows([(f"{row['tool']} · 후보 {row['label']}",
-                         [(row['calls'], max_calls, f"{row['calls']}회"),
-                          (row['median_sec'], max_time, f"{row['median_sec']:.3f}초")])
-                        for row in detail["tool_time_top"]])
-        add("첫 실패 유형", heading)
-        failures = [(label, kind, count) for label, groups in detail.get("fail_types", {}).items() for kind, count in groups.items()]
-        for label, kind, count in failures:
-            add(f"{label} · {kind} · {count}건")
-        if not failures:
-            add("기록된 첫 실패 유형 없음")
-        story.extend(failure_donut(failures, lambda text: paragraph(text, chart_text), width))
-
-    add("위험 요인", heading)
-    for note in risks:
-        add(note)
+        add(note, small)
+    section("위험 요인")
+    for risk in risks:
+        add(risk, small)
 
     def footer(canvas, _):
-        canvas.setStrokeColor(LINE)
-        canvas.line(28, 19, A4[0] - 28, 19)
-        canvas.setFont(_FONT, 7)
-        canvas.setFillColor(MUTED)
-        canvas.drawString(28, 9, f"SlotAgent · 리포트 #{report['report_id']}")
-        canvas.drawRightString(A4[0] - 28, 9, str(canvas.getPageNumber()))
+        canvas.setFillColor(_BLUE)
+        canvas.rect(0, A4[1] - 7, A4[0], 7, fill=1, stroke=0)
+        canvas.setStrokeColor(_BORDER)
+        canvas.line(42, A4[1] - 52, A4[0] - 42, A4[1] - 52)
+        canvas.line(42, 46, A4[0] - 42, 46)
+        canvas.setFillColor(_NAVY)
+        canvas.setFont(_BOLD, 17)
+        canvas.drawString(42, A4[1] - 40, "SlotAgent")
+        canvas.setFillColor(_MUTED)
+        canvas.setFont(_FONT, 9)
+        canvas.drawRightString(A4[0] - 42, A4[1] - 39, f"실험 #{report['experiment_id']} · 평가 리포트")
+        canvas.drawString(42, 26, f"SlotAgent | 리포트 #{report['report_id']}")
 
-    doc.build(story, onFirstPage=footer, onLaterPages=footer)
+
+    class PageCountCanvas(Canvas):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            self._saved_pages = []
+
+        def showPage(self):
+            self._saved_pages.append(dict(self.__dict__))
+            self._startPage()
+
+        def save(self):
+            total = len(self._saved_pages)
+            for state in self._saved_pages:
+                self.__dict__.update(state)
+                self.setFillColor(_MUTED)
+                self.setFont(_FONT, 9)
+                self.drawRightString(A4[0] - 42, 26, f"{self.getPageNumber()} / {total}")
+                super().showPage()
+            super().save()
+
+    doc.build(story, onFirstPage=footer, onLaterPages=footer, canvasmaker=PageCountCanvas)
     return buffer.getvalue()

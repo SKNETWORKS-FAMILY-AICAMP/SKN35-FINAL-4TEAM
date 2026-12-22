@@ -39,8 +39,8 @@ def test_transport_premises_distinguish_platform_http_and_customer_stdio(monkeyp
     assert pdf.render_report_pdf({"report_id": 1, "experiment_id": 9, "content": content}).startswith(b"%PDF-")
     assert all(texts.count(note) == 1 for note in premises)
     evidence = content["evidence"][0]["text"]
-    # The cover shows the evaluation limits before any comparative metric.
-    assert texts.index("평가 전제 및 해석 한계") < texts.index(premises[0])
+    # The PDF retains the complete environment premises in the interpretation section.
+    assert texts.index("결과 해석 시 유의사항") < texts.index(premises[0])
     if evidence in texts:
         assert texts.index(premises[-1]) < texts.index(evidence)
 
