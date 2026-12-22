@@ -1,5 +1,15 @@
 # 작업 인계 기록
 
+## 2026-12-22 · Claude(2번) · taemin (2부 배포 확인·동시 부하 측정, 1,017원)
+
+- `90439e82`(2부 컨테이너 워커 고침·스크립트) dev → AWS 자동 배포 02:56. 워커 안 grader 0.6.0, 연습 이미지 `9a94911e`, AWS `/work/part2_1223/agents.json` 해시 H `72902d3b…`·D `7fad2eba…` 일치.
+- Neon `run_main_1223.py check`(읽기): 12/21 과 같음(pack 9 draft, 빠짐 73건 = 시작 전 검사 기록뿐).
+- 동시 부하(AWS 일회용 DB, dev 2유형 × A·H·D = 6시행, 워커 6): 모두 완료, 메모리 최대 2.8GB/15GB, load1 4.3(4코어 포화), 에이전트 컨테이너 최대 347MiB. → 워커 6개 안팎 권장. 기록 `D:\final_test\part2_aws_1222\README.md`.
+- 당일 워커 추가 스크립트 AWS `~/start_workers.sh N`(기존 worker-1 + `--agents` 워커 N개, pause·Neon·agents.json 먼저 확인).
+- 사전 등록 초안(`prereg_main_draft_1220.md`): 4절 채점기 대조, 5절 2부 설계 제안(held 200 × A·H·D × 2회, 비교 2건, 예산 어림 15.6만 원), 격리 전제 확인(고태민) 적음. 커밋 안 함.
+- ③ 에게 2부 최소 판별 차이 확인 부탁 글: `D:\final_test\to_role3\main_part2_detectable_1222.md`(제안 `--detectable 9.6,4.6`, 1부와 같은 방법·H−A 엇갈림 10%).
+- 남은 것: ③ 확인, 4인 확인, 예산(1부 17.1만 + 2부 15.6만), pack 9 잠금(되돌릴 수 없음), 등록·held 생성·실행.
+
 ## 2026-12-22 · Claude(2번) · taemin (본실험 2부 AWS 준비, 약 675원, 커밋 안 함)
 
 - **AWS 에서 외부 에이전트 1문항 통과**(일회용 컨테이너·일회용 Postgres, Neon 안 씀): A·H·D 모두 성공, D·H 격리·중계·이미지 검사 true. 기록 `D:\final_test\part2_aws_1222\README.md`.
