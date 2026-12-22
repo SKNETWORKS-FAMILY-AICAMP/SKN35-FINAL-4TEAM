@@ -14,10 +14,13 @@ from test_eng_docker import docker_cli as docker_cli
 from test_eng_gateway import CODE, KEY, connect, plan
 from test_eng_gateway import pack as pack
 
+from slotagent.engine.eng_agent_container import _worker_container
 from slotagent.engine.eng_gateway import TrialKey
 from slotagent.engine.eng_model_relay import ModelRelay
 
 IMAGE = "python:3.12-slim"
+# 통로 컨테이너 수: 호스트 워커는 입구+다리, 컨테이너 워커(AWS)는 워커가 망에 직접 붙어 입구만
+PASSAGES = 1 if _worker_container() else 2
 PROBE = """
 import json, os, socket, sys
 sys.stdin.read()
@@ -88,7 +91,7 @@ def test_leftovers_of_a_killed_run_are_removed(docker_cli):
             dead.close()
             with connect.AgentContainer(IMAGE, alive.getsockname()[1]):
                 assert leftovers(docker_cli, killed) == (0, 0)
-                assert leftovers(docker_cli, running) == (2, 1)
+                assert leftovers(docker_cli, running) == (PASSAGES, 1)
         finally:
             running.__exit__()
             killed.__exit__()
@@ -140,7 +143,7 @@ def test_isolated_agent_sees_only_the_gateway(docker_cli, pack, tmp_path, monkey
     assert solved["isolation"]["kind"] == "container" and solved["isolation"]["image_id"].startswith("sha256:")
     assert slow["termination_reason"] == "timeout_wall_clock"
     assert missing["termination_reason"] == "agent_launch_failed"
-    assert alive == (2, 1)   # 통로 2개와 망만 남고 시행 컨테이너는 모두 지워짐
+    assert alive == (PASSAGES, 1)   # 통로와 망만 남고 시행 컨테이너는 모두 지워짐
     assert after == (0, 0)
 
 

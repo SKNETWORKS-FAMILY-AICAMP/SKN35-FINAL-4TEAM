@@ -1,5 +1,31 @@
 # 작업 인계 기록
 
+## 2026-12-22 · Claude(2번) · taemin (2부 배포 확인·동시 부하 측정, 1,017원)
+
+- `90439e82`(2부 컨테이너 워커 고침·스크립트) dev → AWS 자동 배포 02:56. 워커 안 grader 0.6.0, 연습 이미지 `9a94911e`, AWS `/work/part2_1223/agents.json` 해시 H `72902d3b…`·D `7fad2eba…` 일치.
+- Neon `run_main_1223.py check`(읽기): 12/21 과 같음(pack 9 draft, 빠짐 73건 = 시작 전 검사 기록뿐).
+- 동시 부하(AWS 일회용 DB, dev 2유형 × A·H·D = 6시행, 워커 6): 모두 완료, 메모리 최대 2.8GB/15GB, load1 4.3(4코어 포화), 에이전트 컨테이너 최대 347MiB. → 워커 6개 안팎 권장. 기록 `D:\final_test\part2_aws_1222\README.md`.
+- 당일 워커 추가 스크립트 AWS `~/start_workers.sh N`(기존 worker-1 + `--agents` 워커 N개, pause·Neon·agents.json 먼저 확인).
+- 사전 등록 초안(`prereg_main_draft_1220.md`): 4절 채점기 대조, 5절 2부 설계 제안(held 200 × A·H·D × 2회, 비교 2건, 예산 어림 15.6만 원), 격리 전제 확인(고태민) 적음. 커밋 안 함.
+- ③ 에게 2부 최소 판별 차이 확인 부탁 글: `D:\final_test\to_role3\main_part2_detectable_1222.md`(제안 `--detectable 9.6,4.6`, 1부와 같은 방법·H−A 엇갈림 10%).
+- 남은 것: ③ 확인, 4인 확인, 예산(1부 17.1만 + 2부 15.6만), pack 9 잠금(되돌릴 수 없음), 등록·held 생성·실행.
+
+## 2026-12-22 · Claude(2번) · taemin (본실험 2부 AWS 준비, 약 675원, 커밋 안 함)
+
+- **AWS 에서 외부 에이전트 1문항 통과**(일회용 컨테이너·일회용 Postgres, Neon 안 씀): A·H·D 모두 성공, D·H 격리·중계·이미지 검사 true. 기록 `D:\final_test\part2_aws_1222\README.md`.
+- `engine/eng_agent_container.py`: 워커가 컨테이너 안(AWS)이면 다리 컨테이너 대신 워커가 시행 내부 망에 직접 붙어 관문으로 넘기고, `--container-file` 은 워커에 붙은 bind 폴더의 호스트 경로로 바꿈(밖이면 거절). 망·컨테이너에 워커 이름표(`slotagent.agent-owner`). 호스트(Windows) 동작 그대로. 컨테이너 모드 단위 4·Docker 3, Windows 7, `test_eng_external` 41 통과, ruff 0. 시험 `test_eng_agent_container.py` 1건 추가, `_docker.py` 기대 통로 수를 모드별로.
+- 새 `scripts/run_main_part2_1223.py`(agents·register·create-held·run·status·report) + 시험 `tests/test_eng_main_part2_1223.py` 2건(1부 포함 5 통과). 해시는 12/21 관문과 같음.
+- **held 순서**: 1부·2부 held 실험을 둘 다 만든 뒤 시작(`create()` 가 다른 held 풀이가 있으면 거절). 2부 `run` 은 1부 held 를 허용.
+- AWS: HolmesGPT·Docker Agent 이미지 load(digest 일치), 통로 이미지 `python@sha256:5e2bdb1b…` pull(없으면 2부 즉시 실패). 보안 그룹 22 에 새 IP 추가(사용자). `idle.pause` 는 지움.
+- 주의: 운영 워커(Neon, scope `main1223`)가 같은 Docker 의 임시 DB 워커 연습 서버를 만료로 보고 지움(첫 probe 137). 당일엔 문제 없음, 임시 DB 시험 땐 scope 를 바꿀 것.
+- 남은 것: 커밋·배포(사용자), 2부 예산·③ 값·워커 수, 당일 순서는 README "당일 2부 순서".
+
+## 2026-12-22 · Claude(2번) · taemin (웹 러너 등록에서 test_space 막음, 0원, 커밋 안 함)
+
+- ④ 가 화면 수정을 맡김(12/21 문의 글의 두 군데). `agent-settings.tsx`: 러너의 "내 테스트 공간에서 실행하기"를 "준비 중"으로 끔. `registration.tsx`: 올린 명세에 `test_space` 가 있으면 도구 이름과 함께 fake 로 바꾸라는 오류를 보이고 등록을 막음(몰래 바꾸지 않음, 파일 업로드 방식도 같음).
+- 시험 `demo.spec.ts` 1건 추가. 등록 관련 12 통과(desktop·mobile), `tsc` 통과. 서버의 `engine/lock.py` 거절은 그대로.
+- 러너가 `test_space` 를 보내게 되면 이 두 곳과 `lock.py` 검사를 같이 뺌.
+
 ## 2026-12-21 · Claude(2번) · taemin (본실험 준비 확인·잠금 스크립트 예행연습, 0원, 저장소 코드 변경 없음)
 
 - Neon `run_main_1223.py check`(읽기): 판정 rc-1.15·sol, `price.gpt-6.2-sol` 있음, 빠짐 73건 = 시작 전 검사 기록뿐. pack 9 지문 `f2a2fa8a…8e6c`, `sa_env_checks` 0건.
