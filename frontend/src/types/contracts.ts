@@ -42,6 +42,32 @@ export type ReportsContent = {
     latency_p50_sec?: number;
   }[];
   /**
+   * 선택: 웹·PDF 공통 표시용 비교표. 단위 및 미측정 표시를 포함한 문자열이며 통계 계산에는 쓰지 않는다. 비교값은 저장된 비교 행, 예상 월 비용은 후보 스냅샷에 근거한다.
+   */
+  comparison_table?: {
+    /**
+     * 후보 표시 A, B, C (변형은 C-noH 등)
+     */
+    baseline_label: string;
+    /**
+     * 후보 표시 A, B, C (변형은 C-noH 등)
+     */
+    candidate_label: string;
+    verdict: "adopt" | "conditional" | "hold" | "reject";
+    rows: {
+      metric: string;
+      baseline: string;
+      candidate: string;
+      change: string;
+      interval: string;
+      note: string;
+      /**
+       * DB 내부 번호 (bigint)
+       */
+      comparison_id?: number;
+    }[];
+  }[];
+  /**
    * 근거 행 번호. 비교 수치는 comparison_id, 금지 행동처럼 풀이 하나가 근거면 trial_id
    *
    * @minItems 1

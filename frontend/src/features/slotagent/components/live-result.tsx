@@ -93,6 +93,26 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
         <h2>상단 요약</h2>
         <p>{VERDICT[content.verdict]} · {content.caveats.grader_validated ? "채점 검증 완료" : "채점 검증 전"}</p>
         <p>{content.headline}</p>
+        <section className="mt-4" aria-labelledby="candidate-comparison-title">
+          <h2 id="candidate-comparison-title">후보별 통합 비교표</h2>
+          <p>기준 대비 차이 = 후보 − 기준. 각 쌍의 비교 가능 문항에 한하며 순위표가 아닙니다.</p>
+          {content.comparison_table?.length ? content.comparison_table.map((pair) => (
+            <div key={`${pair.baseline_label}-${pair.candidate_label}`} className="mt-3 overflow-x-auto">
+              <table className="w-full min-w-[720px] border-collapse text-sm">
+                <caption className="pb-2 text-left font-semibold">{pair.baseline_label} → {pair.candidate_label} · {VERDICT[pair.verdict]}</caption>
+                <thead className="bg-slate-100 dark:bg-slate-800"><tr>
+                  {["지표", `기준 ${pair.baseline_label}`, `후보 ${pair.candidate_label}`, "차이", "신뢰구간", "근거 / 조건"].map((title) =>
+                    <th key={title} scope="col" className="border px-2 py-2 text-left">{title}</th>)}
+                </tr></thead>
+                <tbody>{pair.rows.map((row) => <tr key={row.metric}>
+                  <th scope="row" className="border px-2 py-2 text-left font-medium">{row.metric}</th>
+                  {[row.baseline, row.candidate, row.change, row.interval, row.note].map((value, index) =>
+                    <td key={index} className="border px-2 py-2 align-top">{value}</td>)}
+                </tr>)}</tbody>
+              </table>
+            </div>
+          )) : <p>저장된 비교표 데이터가 없습니다.</p>}
+        </section>
         {followups.length > 0 && <section className="mt-4" aria-labelledby="report-followup-title">
           <h2 id="report-followup-title">판단 보류 시 추가 필요 유형 수/비용</h2>
           <ul>{followups.map((entry, index) => <li key={index}>{String(entry.text)}</li>)}</ul>

@@ -7,6 +7,7 @@ from psycopg.types.json import Jsonb
 
 from slotagent.common.contracts import validate
 from slotagent.engine.advance import comparison_kind
+from slotagent.reports.comparison_table import with_comparison_table
 from slotagent.stats.analyze import _read_pair
 from slotagent.stats.exclusion_diagnostics import (
     env_retry_history,
@@ -495,6 +496,7 @@ def build(conn, analysis_id: int, kind: str) -> dict | None:
         content["detail"] = _details(conn, grading_run_id, len(candidates), evidence)
         content["detail"]["pilot_comparisons"] = comparison_details
     content = with_followup_evidence(conn, analysis_id, content)
+    content = with_comparison_table(conn, analysis_id, content)
     validate("report_content", content)
     row = conn.execute(
         """INSERT INTO sa_reports (experiment_id, analysis_id, kind, content)

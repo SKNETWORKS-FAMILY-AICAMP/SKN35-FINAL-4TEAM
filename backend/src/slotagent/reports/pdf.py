@@ -139,7 +139,35 @@ def render_report_pdf(report: dict) -> bytes:
     ]))
     story.extend([Spacer(1, 10), columns])
 
+    table_story = []
+    if content.get("comparison_table"):
+        table_story.append(paragraph("후보별 통합 비교표", heading))
+        table_story.append(paragraph("기준 대비 차이 = 후보 − 기준. 각 쌍의 비교 가능 문항에 한하며 순위표가 아닙니다.", compact))
+        for pair in content["comparison_table"]:
+            table_story.append(paragraph(f"{pair['baseline_label']} → {pair['candidate_label']} · {_VERDICT[pair['verdict']]}", small_heading))
+            header = ["지표", f"기준 {pair['baseline_label']}", f"후보 {pair['candidate_label']}", "차이", "신뢰구간", "근거 / 조건"]
+            cells = [header] + [[row[key] for key in ("metric", "baseline", "candidate", "change", "interval", "note")]
+                                for row in pair["rows"]]
+            grid = Table([[paragraph(value, compact) for value in row] for row in cells],
+                         colWidths=[doc.width * x for x in (.15, .12, .12, .12, .21, .28)], repeatRows=1)
+            grid.setStyle(TableStyle([
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#C8E3F2")),
+                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, _PALE]),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("GRID", (0, 0), (-1, -1), .35, colors.HexColor("#C1D5E0")),
+                ("LEFTPADDING", (0, 0), (-1, -1), 5), ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+            ]))
+            table_story.append(grid)
+    # A short single comparison fits beneath the decision poster; larger tables start
+    # on the next page instead of crowding or truncating the first page.
+    if table_story and len(content["comparison_table"]) == 1:
+        estimate = sum(flow.wrap(doc.width - 12, doc.height)[1] + flow.getSpaceBefore() + flow.getSpaceAfter()
+                       for flow in story + table_story)
+        if estimate <= doc.height - 24:
+            story.extend(table_story)
+            table_story = []
     story.append(PageBreak())
+    story.extend(table_story)
     add("평가 전제 및 해석 한계", heading)
     for note in premises or ["저장된 평가 전제 없음"]:
         add(note)
