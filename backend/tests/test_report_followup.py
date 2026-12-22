@@ -67,4 +67,4 @@ def test_poster_has_followup_and_failure_details(monkeypatch):
     assert result.startswith(b"%PDF-")
     assert "추가 필요 유형 수/비용 (판단 보류)" in texts
     assert any("12유형 / 36문항" in t and "1,440.00원" in t for t in texts)
-    assert "METHODS / 평가 조건" in texts and "RESULTS / 핵심 비교" in texts
+    assert "평가 전제 (평가팩 · 표본 · 버전)" in texts and "근거 수치 (신뢰구간 포함)" in texts

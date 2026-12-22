@@ -10,7 +10,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import KeepInFrame, PageBreak, Paragraph, SimpleDocTemplate, Table, TableStyle
 
 from slotagent.reports import FOLLOWUP_PREFIX
 from slotagent.reports.pdf_charts import bars, failure_donut
@@ -24,7 +24,6 @@ from slotagent.reports.pdf_theme import (
     PALE,
     HeaderBand,
     RoundedLabel,
-    paired_cards,
 )
 
 _FONT = "NanumGothic"
@@ -106,59 +105,99 @@ def render_report_pdf(report: dict) -> bytes:
         notes.append("원인 특정 불가")
     story.append(HeaderBand(paragraph(title, cover), paragraph(f"실험 분석 리포트  |  REPORT #{report['report_id']}", subtitle),
                             [f"판정 · {_VERDICT[content['verdict']]}", *notes]))
-    add("ABSTRACT (개요)", heading)
-    add(f"ABSTRACT / 판정 요약 · {_VERDICT[content['verdict']]}", compact)
-    add(content["headline"])
-    add(" · ".join(notes))
 
     candidates = content.get("candidates", [])
     premises = content.get("premises") or []
     risks = content.get("risks") or ["저장된 위험 요인이 없습니다. 안전성을 보증하지 않습니다."]
     followups = [e["text"] for e in content["evidence"] if e["text"].startswith(FOLLOWUP_PREFIX)]
-    comparison_heads = {}
-    for entry in content["evidence"]:
-        if "comparison_id" in entry and not entry["text"].startswith((FOLLOWUP_PREFIX, "성공 1건당 비용", "풀이 시간 중앙값")):
-            comparison_heads.setdefault(entry["comparison_id"], entry["text"])
+    customer_data = any("HTTP MCP 포함" in p or "고객 실행 환경" in p for p in premises)
+    sensitive = customer_data or any("격리 기록 미확인" in e["text"] for e in content["evidence"])
 
-    def card_section(column, title, values):
-        column.append(RoundedLabel(paragraph(title, small_heading), fill=LABEL, radius=7, padding=3))
-        column.extend(paragraph(value, compact) for value in values)
+    # Bounded first-page summary; all original records remain in the detail pages.
+    summary_style = ParagraphStyle("ExecutiveBody", parent=body, fontSize=10, leading=14, spaceAfter=3)
 
-    left = [RoundedLabel(paragraph("INTRODUCTION (배경)", heading), padding=4)]
-    right = [RoundedLabel(paragraph("RESULTS (결과)", heading), padding=4)]
-    card_section(left, "METHODS / 평가 조건", ["요약: " + _short(p, 94) for p in premises[:2]]
-                 or ["저장된 평가 전제 없음"])
-    if len(premises) > 2:
-        left.append(paragraph("전체 전제 조건과 평가 환경은 다음 장 참조", compact))
-    methods = [RoundedLabel(paragraph("METHODS (평가 방법)", heading), padding=4)]
-    conclusion = [RoundedLabel(paragraph("CONCLUSIONS (결론)", heading), padding=4)]
-    card_section(methods, "추가 필요 유형 수/비용 (판단 보류)", [_short(v.removeprefix(FOLLOWUP_PREFIX + " · "), 145) for v in followups[:2]]
-                 or ["판단 보류 후속 계획 없음" if content["verdict"] != "hold" else "저장된 추가 필요량 없음"])
-    if len(followups) > 2:
-        methods.append(paragraph("나머지 비교의 후속 계획은 상세 근거 참조", compact))
-    cost_assumption = next((p for p in premises if p.startswith(("예상 월 비용", "월 호출 수 미입력"))), None)
-    card_section(methods, "월 비용 영향 (예상)", list(_cost_lines(candidates[:3], summary=True)) or ["저장된 후보 비용 정보가 없습니다."])
-    if cost_assumption:
-        methods.append(paragraph(_short(cost_assumption, 100), compact))
-    chart = _cost_chart(candidates[:3])
-    if chart:
-        methods.append(chart)
+    def summary_line(value, limit=130):
+        add(_short(value, limit), summary_style)
+
+    add("종합 판정", heading)
+    summary_line(f"{_VERDICT[content['verdict']]} · {content['headline']}", 150)
+    summary_line(" · ".join(notes))
+
+    add("평가 전제 (평가팩 · 표본 · 버전)", heading)
+    pack = next((p for p in premises if p.startswith("평가팩")), None)
+    models = next((p for p in premises if p.startswith("잠긴 모델 구성")), None)
+    summary_line(pack or "평가팩 / 채점기 버전 / 반복 횟수: 저장된 정보 없음", 150)
+    if pack and "채점기" not in pack:
+        summary_line("채점기 버전·반복 횟수: 저장된 정보 없음")
+    summary_line(models or "잠긴 모델 구성: 저장된 정보 없음", 145)
+    sample = " · ".join(f"{_short(c['label'], 16)} {c['success']['n']}시행"
+                         for c in candidates[:3] if c.get("success") and "n" in c["success"])
+    summary_line(f"표본 (후보별 집계): {sample}" if sample else "표본: 저장된 집계 없음")
+    if sensitive:
+        summary_line("고객 자료 또는 격리 미확인: 성공률 비교 해석 제한. 상세 전제 참조.")
+
+    add("근거 수치 (신뢰구간 포함)", heading)
+    pairs = content.get("comparison_table") or []
+    if pairs:
+        for pair in pairs[:2]:
+            label = f"{_short(pair['baseline_label'], 18)} → {_short(pair['candidate_label'], 18)}"
+            primary = next((row for row in pair["rows"] if row["metric"] == "성공률"), None)
+            scope = re.search(r"포함 \d+문항 / \d+유형", primary["note"]) if primary else None
+            summary_line(f"{label} · {_VERDICT[pair['verdict']]}" + (f" · {scope.group()}" if scope else ""))
+            for row in pair["rows"]:
+                if row["metric"] == "예상 월 비용":
+                    continue
+                if row["metric"] == "성공률" and sensitive:
+                    summary_line("성공률 · 표시 제한")
+                    continue
+                add(f"{row['metric']} · {row['baseline']} → {row['candidate']} · 차이 {row['change']} · "
+                    f"신뢰구간 {row['interval']}", summary_style)
+        if len(pairs) > 2:
+            summary_line(f"전체 {len(pairs)}건 중 2건 요약 · 전체 비교는 상세 참조")
+    else:
+        # Older reports have text evidence rather than the structured projection.
+        comparisons = [e["text"] for e in content["evidence"] if "comparison_id" in e
+                       and ("신뢰구간" in e["text"] or "% 구간" in e["text"])
+                       and not e["text"].startswith(FOLLOWUP_PREFIX)]
+        if sensitive:
+            summary_line("성공률 근거 수치 표시 제한 · 상세 전제 참조")
+        else:
+            for value in comparisons[:2]:
+                ci = re.search(r"\d+(?:\.\d+)?% 신뢰구간 \[[^\]]+\]%p|신뢰구간 산출 불가", value)
+                primary = value.split(" · ")[0]
+                summary_line(_short(primary, 75) + (f" · {ci.group()}" if ci else ""), 145)
+            if not comparisons:
+                summary_line("비교 수치 및 신뢰구간: 저장된 정보 없음")
+
+    add("월 비용 영향 (예상)", heading)
+    for line in list(_cost_lines(candidates[:3], summary=True)) or ["저장된 후보 비용 정보 없음"]:
+        summary_line(line)
+    assumption = next((p for p in premises if p.startswith(("예상 월 비용", "월 비용", "월 호출 수 미입력"))), None)
+    summary_line(assumption or "월 호출량 가정: 저장된 정보 없음 · 실제 청구액 아님", 150)
+    if assumption and "실제 청구액" not in assumption:
+        summary_line("예상 비용이며 실제 청구액이 아닙니다.")
     if len(candidates) > 3:
-        methods.append(paragraph("전체 후보 비용은 다음 장 참조", compact))
+        summary_line(f"전체 {len(candidates)}개 후보 비용은 상세 참조")
 
-    summaries = []
-    for cid, value in list(comparison_heads.items())[:3]:
-        primary = value.split(" · ")[0]
-        ci = re.search(r"\d+(?:\.\d+)?% 신뢰구간 \[[^\]]+\]%p|신뢰구간 산출 불가", value)
-        verdict = re.search(r" · (adopt|conditional|hold|reject):", value)
-        decision = f" · {_VERDICT[verdict.group(1)]}" if verdict else ""
-        summaries.append(f"비교 #{cid} · {_short(primary, 85)}" + (f" · {ci.group()}" if ci else "") + decision)
-    card_section(right, "RESULTS / 핵심 비교", summaries or ["비교 결과 없음"])
-    card_section(conclusion, "위험 요인", [_short(v, 115) for v in risks[:4]])
-    if len(risks) > 4:
-        conclusion.append(paragraph(f"전체 {len(risks)}개 위험 항목은 상세 근거 참조", compact))
-    conclusion.append(paragraph("평가 결과는 해당 실험 조건의 관측값입니다. 실제 운영 안전성을 보증하지 않습니다.", compact))
-    story.extend([Spacer(1, 4), paired_cards(left, right, width), paired_cards(methods, conclusion, width)])
+    add("위험 요인", heading)
+    # Confirmed prohibited actions take precedence over less severe diagnostics.
+    prioritized = sorted(risks, key=lambda v: 0 if "금지 행동 기록" in v else 1)
+    for risk in prioritized[:3]:
+        summary_line(risk, 125)
+    if len(risks) > 3:
+        summary_line(f"전체 {len(risks)}개 위험 항목 중 3개 요약 · 상세 참조")
+    summary_line("해당 실험 조건의 관측값이며 실제 운영 안전성을 보증하지 않습니다.")
+
+    # Do not let detail tables/charts spill into the executive summary.
+    story = [KeepInFrame(width, doc.height - 12, story, mode="shrink"), PageBreak()]
+    add("상세 분석", heading)
+    if followups:
+        add("추가 필요 유형 수/비용 (판단 보류)", heading)
+        for followup in followups:
+            add(followup.removeprefix(FOLLOWUP_PREFIX + " · "))
+    else:
+        add("추가 필요 유형 수/비용 (판단 보류)", heading)
+        add("저장된 추가 필요량 없음" if content["verdict"] == "hold" else "판단 보류 후속 계획 없음")
 
     table_story = []
     if content.get("comparison_table"):
@@ -179,7 +218,6 @@ def render_report_pdf(report: dict) -> bytes:
                 ("LEFTPADDING", (0, 0), (-1, -1), 5), ("RIGHTPADDING", (0, 0), (-1, -1), 5),
             ]))
             table_story.append(grid)
-    # Do not reserve a cover page: every section follows the preceding flowables.
     story.extend(table_story)
     add("평가 전제 및 해석 한계", heading)
     for note in premises or ["저장된 평가 전제 없음"]:
@@ -187,6 +225,9 @@ def render_report_pdf(report: dict) -> bytes:
     add("후보별 월 비용 상세", heading)
     for item in _cost_lines(candidates):
         add(item)
+    chart = _cost_chart(candidates)
+    if chart:
+        story.append(chart)
     add("비교·풀이 근거", heading)
     for entry in content["evidence"]:
         reference = (f"비교 #{entry['comparison_id']}" if "comparison_id" in entry
@@ -195,7 +236,6 @@ def render_report_pdf(report: dict) -> bytes:
 
     if (detail := content.get("detail")) is not None:
         scope = detail.get("in_scope", {})
-        sensitive = any("HTTP MCP 포함" in p for p in premises) or any("격리 기록 미확인" in e["text"] for e in content["evidence"])
         if scope.get("by_candidate"):
             add("범위 밖 비율 및 공통 범위 성공률", heading)
             add("채점 완료 시행 집계(정식 쌍 비교 판정과 구분)")
