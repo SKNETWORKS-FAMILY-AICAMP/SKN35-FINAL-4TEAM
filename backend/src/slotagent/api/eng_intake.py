@@ -218,12 +218,14 @@ def read_report(request: Request, report_id: Id):
         eng_limits.check_retention(conn, user_id, row[0])
         from slotagent.reports import with_followup_evidence
         from slotagent.reports.comparison_table import with_comparison_table
+        from slotagent.reports.interpretation import build_result_interpretation
         content = with_followup_evidence(conn, row[1], row[2])
         # Both the web response and PDF use this read-only projection. Do not
         # persist the formatted copy of the existing comparison rows.
         content = with_comparison_table(conn, row[1], content)
     return contracts.validate(
-        "api", {"report_id": report_id, "experiment_id": row[0], "content": content},
+        "api", {"report_id": report_id, "experiment_id": row[0], "content": content,
+                "interpretation": build_result_interpretation(content)},
         part="report_response",
     )
 

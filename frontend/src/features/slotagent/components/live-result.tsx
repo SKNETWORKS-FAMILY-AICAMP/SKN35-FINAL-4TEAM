@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { getComparisonSummary, getFinalReport, getStatus } from "../api";
 import { ChatPanel } from "./chat-panel";
+import { ReportInterpretation } from "./report-interpretation";
 import { TrialEvidence } from "./trial-evidence";
 
 const VERDICT = { adopt: "채택", conditional: "조건부 채택", hold: "판단 보류", reject: "기각" } as const;
@@ -92,7 +93,13 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
       {content ? <>
         <h2>상단 요약</h2>
         <p>{VERDICT[content.verdict]} · {content.caveats.grader_validated ? "채점 검증 완료" : "채점 검증 전"}</p>
-        <p>{content.headline}</p>
+        {report?.interpretation?.executive_summary?.length ? (
+          <section aria-label="핵심 결과 해석" className="mt-2">
+            <h3>핵심 결과 해석</h3>
+            {report.interpretation.executive_summary.map((sentence, index) => <p key={index}>{sentence}</p>)}
+          </section>
+        ) : <p>{content.headline}</p>}
+        {report?.interpretation && <ReportInterpretation interpretation={report.interpretation} />}
         <section className="mt-4" aria-labelledby="candidate-comparison-title">
           <h2 id="candidate-comparison-title">후보별 통합 비교표</h2>
           <p>기준 대비 차이 = 후보 − 기준. 각 쌍의 비교 가능 문항에 한하며 순위표가 아닙니다.</p>

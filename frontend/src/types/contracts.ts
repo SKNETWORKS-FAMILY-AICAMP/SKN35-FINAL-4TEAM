@@ -6497,6 +6497,31 @@ export interface ReportResponse {
    */
   experiment_id: number;
   content: ReportsContent;
+  /**
+   * 조회 응답 전용 종합 결과 해석. 저장된 리포트·비교 투영에서 생성하며 DB에 저장하지 않음.
+   */
+  interpretation?: {
+    status: "available" | "restricted" | "unavailable";
+    summary: string;
+    /**
+     * @minItems 2
+     * @maxItems 3
+     */
+    executive_summary?: [string, string] | [string, string, string];
+    decision_reason: string | null;
+    pairs: {
+      baseline_label: string;
+      candidate_label: string;
+      decision: string;
+      guidance: string;
+      hold_reason: string | null;
+      observations: string[];
+      uncertainty: string;
+      followup: string[];
+      comparison_ids: number[];
+    }[];
+    cautions: string[];
+  };
 }
 export interface TrialExplainFull {
   items?: TrialExplainItems;

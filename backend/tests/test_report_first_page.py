@@ -4,6 +4,7 @@ import pytest
 from conftest import load
 from reportlab.platypus import Paragraph
 
+from slotagent.reports.interpretation import build_result_interpretation
 from slotagent.reports.pdf import _ci_values, _interval_chart, render_report_pdf
 
 
@@ -59,7 +60,11 @@ def test_executive_summary_is_one_page(monkeypatch, variant):
         assert heading in first
     assert "상세 분석" not in first
     assert "후보별 통합 비교표" not in first
+    assert "핵심 결과 해석" in first
+    for sentence in build_result_interpretation(content)["executive_summary"]:
+        assert sentence.replace("−", "-") in first
     assert "후보별 상세 비교" in drawn[2]
+    assert "종합 결과 해석" in drawn[2]
     assert "비교·풀이 근거" in " ".join(t for page, texts in drawn.items() if page > 1 for t in texts)
     if variant == "long":
         assert "금지 행동 기록 1건" in first
@@ -78,7 +83,9 @@ def test_executive_summary_is_one_page(monkeypatch, variant):
         if variant == "normal":
             assert "월 3,000회" in first and "0.6.0" in first and "6시행" in first
             assert "+50.0%p" in first and "33.3%" in first and "18.6%" in first
-            assert "실패 분석 및 후속 조치" in drawn[3]
+            # The added interpretation can extend the detailed comparison to
+            # another page; the executive summary itself stays on page one.
+            assert any("실패 분석 및 후속 조치" in texts for page, texts in drawn.items() if page > 2)
 
 
 def test_ci_plot_uses_stored_bounds_and_point():

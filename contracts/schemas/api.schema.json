@@ -792,6 +792,38 @@
         },
         "content": {
           "$ref": "report_content.schema.json"
+        },
+        "interpretation": {
+          "description": "조회 응답 전용 종합 결과 해석. 저장된 리포트·비교 투영에서 생성하며 DB에 저장하지 않음.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "summary", "decision_reason", "pairs", "cautions"],
+          "properties": {
+            "status": {"enum": ["available", "restricted", "unavailable"]},
+            "summary": {"type": "string"},
+            "executive_summary": {"type": "array", "minItems": 2, "maxItems": 3, "items": {"type": "string"}},
+            "decision_reason": {"type": ["string", "null"]},
+            "pairs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["baseline_label", "candidate_label", "decision", "guidance", "hold_reason", "observations", "uncertainty", "followup", "comparison_ids"],
+                "properties": {
+                  "baseline_label": {"type": "string"},
+                  "candidate_label": {"type": "string"},
+                  "decision": {"type": "string"},
+                  "guidance": {"type": "string"},
+                  "hold_reason": {"type": ["string", "null"]},
+                  "observations": {"type": "array", "items": {"type": "string"}},
+                  "uncertainty": {"type": "string"},
+                  "followup": {"type": "array", "items": {"type": "string"}},
+                  "comparison_ids": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/id"}}
+                }
+              }
+            },
+            "cautions": {"type": "array", "items": {"type": "string"}}
+          }
         }
       }
     },

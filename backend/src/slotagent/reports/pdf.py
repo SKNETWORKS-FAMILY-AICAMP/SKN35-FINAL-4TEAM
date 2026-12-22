@@ -15,6 +15,7 @@ from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import KeepInFrame, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from slotagent.reports import FOLLOWUP_PREFIX
+from slotagent.reports.interpretation import build_result_interpretation
 
 _FONT = "NotoSansKR"
 _BOLD = "NotoSansKR-Bold"
@@ -110,6 +111,9 @@ def _bar(value, maximum, width, color):
 
 def render_report_pdf(report: dict) -> bytes:
     content = report["content"]
+    interpretation = report.get("interpretation")
+    if interpretation is None:
+        interpretation = build_result_interpretation(content)
     candidates = content.get("candidates", [])
     by_label = {c["label"]: c for c in candidates}
     pairs = content.get("comparison_table") or []
@@ -249,15 +253,19 @@ def render_report_pdf(report: dict) -> bytes:
     add("종합 결과 요약" + (f" | 기준 {_short(base, 20)} vs 후보 {_short(challenger, 20)}" if pair else ""), small)
     if len(pairs) > 1:
         add(f"첫 번째 저장 비교 요약 (전체 {len(pairs)}건은 상세 페이지 참조). 종합 판정은 전체 실험 기준입니다.", small)
-    story.append(Spacer(1, 10))
+    story.append(Spacer(1, 7))
     status_color, status_fill = map(colors.HexColor, _STATUS[content["verdict"]])
     status_style = ParagraphStyle("Verdict", parent=big, textColor=status_color, fontSize=23, leading=31)
     status_label = ParagraphStyle("VerdictLabel", parent=label_style, textColor=status_color)
+    executive_style = ParagraphStyle("Executive", parent=body, fontSize=9.5, leading=13, spaceAfter=2)
+    cover_heading = ParagraphStyle("CoverHeading", parent=heading, spaceBefore=4, spaceAfter=2)
+    executive = interpretation.get("executive_summary") or [interpretation["summary"]]
     story.append(panel([p("종합 판정 · " + " · ".join(notes), status_label),
-                        p(_VERDICT[content["verdict"]], status_style), p(_short(content["headline"], 150))],
+                        p(_VERDICT[content["verdict"]], status_style),
+                        p("핵심 결과 해석", status_label), *[p(sentence, executive_style) for sentence in executive]],
                        width, fill=status_fill, border_color=colors.HexColor("#EAD39B") if content["verdict"] == "hold" else status_color,
-                       height=94, accent=colors.HexColor("#D79C26") if content["verdict"] == "hold" else status_color))
-    story.append(Spacer(1, 12))
+                       height=94, vertical=8, accent=colors.HexColor("#D79C26") if content["verdict"] == "hold" else status_color))
+    story.append(Spacer(1, 8))
     success_value = ("표시 제한" if hidden else success["change"] if success else _MISSING)
     cost_label = "예상 월 비용 절감" if change is not None and change < 0 else "예상 월 비용 증가" if change is not None and change > 0 else "예상 월 비용 변화"
     cost_value = _percent(cost_pct) if cost_pct is not None else (_MISSING if change is None else _money(abs(change)))
@@ -272,7 +280,7 @@ def render_report_pdf(report: dict) -> bytes:
          card(f"후보 {_short(challenger, 16) if challenger else ''} 범위 밖 비율", scope_value,
               scope_text(challenger).split(" · ")[0] if challenger else "저장된 후보 집계 없음", warning=outside is not None and outside > 0)],
     ]))
-    section("근거 수치 (신뢰구간 포함)")
+    add("근거 수치 (신뢰구간 포함)", cover_heading)
     values = _ci_values(success) if not hidden else None
     if values:
         level, lo, hi, delta = values
@@ -287,7 +295,7 @@ def render_report_pdf(report: dict) -> bytes:
                            and ("신뢰구간" in e["text"] or "% 구간" in e["text"])), None)
             if legacy:
                 add(_short(legacy, 140), small)
-    section("월 비용 영향 (예상)")
+    add("월 비용 영향 (예상)", cover_heading)
     maximum = max((v for v in (ac, bc) if v is not None), default=0)
     cost_rows = [[p(f"{'기준' if label == base else '후보'} {label}", label_style), _bar(value, maximum, width * .59 - 12, role_color(label)), p(_money(value), value_style)]
                  for label, value in ((base, ac), (challenger, bc)) if label]
@@ -296,13 +304,13 @@ def render_report_pdf(report: dict) -> bytes:
     else:
         add("저장된 후보별 비교 비용 없음", small)
     add(_short(assumption, 150) if assumption else "월 호출량 가정: 저장된 정보 없음 · 실제 청구액 아님", small)
-    section("위험 요인")
+    add("위험 요인", cover_heading)
     prioritized = sorted(risks, key=lambda v: 0 if "금지 행동 기록" in v else 1)
     story.append(panel([p(f"{i:02d}  {_short(risk, 100)}", body)
                         for i, risk in enumerate(prioritized[:3], 1)], width, padding=9))
     if len(risks) > 3:
         add(f"전체 {len(risks)}개 위험 항목 중 3개 요약 · 상세 참조", small)
-    section("평가 전제 (평가팩 · 표본 · 버전)")
+    add("평가 전제 (평가팩 · 표본 · 버전)", cover_heading)
     pack = next((v for v in premises if v.startswith("평가팩")), None)
     model = next((v for v in premises if v.startswith("잠긴 모델 구성")), None)
     add(_short(pack, 145) if pack else "평가팩 / 채점기 버전 / 반복 횟수: 저장된 정보 없음", small)
@@ -325,6 +333,29 @@ def render_report_pdf(report: dict) -> bytes:
     # PAGE 2+: all pairs and all existing detailed observations.
     add("후보별 상세 비교", title)
     add("측정값 및 업무 범위별 성공률", small)
+    section("종합 결과 해석")
+    summary_items = [p(interpretation["summary"])]
+    if interpretation["decision_reason"]:
+        summary_items.append(p("판정 근거: " + interpretation["decision_reason"], small))
+    story.append(table([[summary_items]], [1], fill=_PALE, padding=10, rounded=True))
+    for item in interpretation["pairs"]:
+        add(f"{item['baseline_label']} → {item['candidate_label']} · {item['decision']}", heading)
+        add(item["guidance"])
+        for observation in item["observations"]:
+            add(observation, small)
+        add(item["uncertainty"], small)
+        if item["hold_reason"]:
+            add("보류 사유: " + item["hold_reason"], small)
+        if item["followup"]:
+            add("후속 확인 사항", label_style)
+            for followup in item["followup"]:
+                add(followup, small)
+        if item["comparison_ids"]:
+            add("비교 근거: " + " · ".join(f"#{cid}" for cid in item["comparison_ids"]), small)
+    if interpretation["cautions"]:
+        add("결과 해석 시 유의사항", label_style)
+        for caution in interpretation["cautions"]:
+            add(caution, small)
     for i in range(0, len(candidates), 2):
         cells = [[p(f"{c['label']} | {'기준 구성' if c['role'] == 'baseline' else '후보 구성'}", role_style(c["label"])),
                   p(c["name"])] for c in candidates[i:i + 2]]
