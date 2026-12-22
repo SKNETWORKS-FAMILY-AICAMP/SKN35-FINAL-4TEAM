@@ -4,7 +4,7 @@
 파일은 16개 = 전송 스키마 15개 + `common.schema.json`(여럿이 함께 쓰는 공통 정의, 직접 저장하지 않음).
 
 **스키마 없이 두는 jsonb 칸** (한 역할 안에서만 쓰고 넘기지 않음 — 넘기게 되면 그때 스키마부터):
-`env_checks.detail`(②) · `grader_checks.value`(②·조현주) · `validation_runs.params·result`(②·조현주) · `templates.value_rule`(②) · `tasks.slot_values`(②) · `experiment_candidates.variant`(확장) · `agent_versions.connection`(④, 비밀 값 금지는 DB CHECK)
+`env_checks.detail`(박민하) · `grader_checks.value`(박민하·조현주) · `validation_runs.params·result`(박민하·조현주) · `templates.value_rule`(박민하) · `tasks.slot_values`(박민하) · `experiment_candidates.variant`(확장) · `agent_versions.connection`(고은하, 비밀 값 금지는 DB CHECK)
 
 ## 한눈에
 
@@ -12,21 +12,21 @@
 
 | 스키마 | 들어가는 곳 | 쓰는 역할 → 읽는 역할 | 핵심 |
 |--------|-------------|------------------------|------|
-| `agent_spec` | agent_versions.spec | ④ → ① | 서비스, MCP 서버(5개까지), 켜진 도구 전부(50개까지), 실행 한도 |
-| `component_spec` | candidates.component_spec | ④ → ① | 자리 하나에서 무엇으로 바꾸는지. `kind` 로 갈래: tool_bundle / custom_tool / prompt / model |
-| `config_snapshot` | experiment_candidates.config_snapshot | ①의 함수로 ④가 저장 → ① 워커 | 후보 구성 완성본. 워커는 후보 구성을 이것만 봄 (문항·연습 환경은 평가팩, 엔진 버전·seed 는 실행 때 trials·spans 에) |
-| `prereg` | experiments.prereg | plan-proposal(settings·조현주) → ④ 저장 → ①·조현주 | 1차 지표·검정(ni_then_sup)·마진·α, **outcome_rules**(env_error_reasons 필수), **max_env_retries** |
-| `plan` | experiments.plan | plan-proposal(②문항·조현주 수) → ④ 저장 → ① | **tasks = [{task_id, batch_no}]**, 예상 비용. **proposal** 은 서버가 채움(요청·제안 시각·해시·고쳤는지·고친 칸) — 요청·응답은 `$defs/body`(proposal 없음), 저장 행은 `$defs/stored`. 문항 수·풀이 수는 계산값이라 안 둠 |
-| `answer_condition` | answer_conditions.spec | ② → ① | kind 칸별 모양 6개: info / link / order / forbidden / end_state / exact_writes. `gate` = 성공 판정에 쓰는지 (forbidden 은 칸 없음 = 항상 관문) |
-| `pack` | pack_versions.premises, data_snapshots.design, golden_trajectories.expected | ② → 리포트·①·① 채점 테스트 | 전제 문장·시간대 / 연습 데이터 설계 / 골든 궤적의 기대 판정 |
-| `write_scenario` | tasks.write_scenario | ② → ① 엔진 | 문항별 가짜 쓰기 결과(ok·failed·unknown)와 승인 횟수에 따라 바뀌는 상태. 모델에 안 보임 |
-| `settings` | settings.value (key 마다) | ②·조현주(+①) → ①·plan-proposal | 마진·α·회귀율 한도·env_error_reasons·판정기 설정·가격표 … `validate('settings', v, part=key)` |
-| `chat` | chat_messages.function_args | ④ chatbot | 함수 5개 인자. create_experiment·calc_sample_size 는 api 요청 모양 그대로 |
-| `trace` | spans·write_intents 행, golden_trajectories.trace | ① → ①②·조현주 | 단계(llm/tool/plan), **LLM 이 낸 글·계획(output)**, 도구 인자·결과 전문, 가짜 쓰기, 사용량, 실패 원인(값 목록) |
-| `job_payload` | jobs.payload | ①(engine/advance.py)만 넣음 → 워커 | 번호만: run_trial / runner_trial(러너 실행) / grade / analyze / report / validation. kind = jobs.kind (DB CHECK) |
-| `grading` | grading_runs.judge_settings, condition_results.evidence, trial_grades.metrics | ①② → 조현주 | 판정기 설정(← settings judge.settings), 근거 span seq, 진단 지표. `{}` = 해당 없음 |
-| `analysis` | analyses.method, comparisons.exclusions·extra_needed | 조현주 → 공동·④ | 신뢰구간·Holm·seed, 중간 분석 stop 판정, 뺀 단위 사유별 수 |
-| `report_content` | reports.content | 공동(1차 조현주) → 화면·④ | 판정, 한 줄 이유, 근거(comparison_id 또는 trial_id), detail(유형별·실패 유형·도구 시간 상위 10) |
+| `agent_spec` | agent_versions.spec | 고은하 → 고태민 | 서비스, MCP 서버(5개까지), 켜진 도구 전부(50개까지), 실행 한도 |
+| `component_spec` | candidates.component_spec | 고은하 → 고태민 | 자리 하나에서 무엇으로 바꾸는지. `kind` 로 갈래: tool_bundle / custom_tool / prompt / model |
+| `config_snapshot` | experiment_candidates.config_snapshot | 고태민의 함수로 고은하가 저장 → 고태민 워커 | 후보 구성 완성본. 워커는 후보 구성을 이것만 봄 (문항·연습 환경은 평가팩, 엔진 버전·seed 는 실행 때 trials·spans 에) |
+| `prereg` | experiments.prereg | plan-proposal(settings·조현주) → 고은하 저장 → 고태민·조현주 | 1차 지표·검정(ni_then_sup)·마진·α, **outcome_rules**(env_error_reasons 필수), **max_env_retries** |
+| `plan` | experiments.plan | plan-proposal(박민하 문항·조현주 수) → 고은하 저장 → 고태민 | **tasks = [{task_id, batch_no}]**, 예상 비용. **proposal** 은 서버가 채움(요청·제안 시각·해시·고쳤는지·고친 칸) — 요청·응답은 `$defs/body`(proposal 없음), 저장 행은 `$defs/stored`. 문항 수·풀이 수는 계산값이라 안 둠 |
+| `answer_condition` | answer_conditions.spec | 박민하 → 고태민 | kind 칸별 모양 6개: info / link / order / forbidden / end_state / exact_writes. `gate` = 성공 판정에 쓰는지 (forbidden 은 칸 없음 = 항상 관문) |
+| `pack` | pack_versions.premises, data_snapshots.design, golden_trajectories.expected | 박민하 → 리포트·고태민·고태민 채점 테스트 | 전제 문장·시간대 / 연습 데이터 설계 / 골든 궤적의 기대 판정 |
+| `write_scenario` | tasks.write_scenario | 박민하 → 고태민 엔진 | 문항별 가짜 쓰기 결과(ok·failed·unknown)와 승인 횟수에 따라 바뀌는 상태. 모델에 안 보임 |
+| `settings` | settings.value (key 마다) | 박민하·조현주(+고태민) → 고태민·plan-proposal | 마진·α·회귀율 한도·env_error_reasons·판정기 설정·가격표 … `validate('settings', v, part=key)` |
+| `chat` | chat_messages.function_args | 고은하 chatbot | 함수 5개 인자. create_experiment·calc_sample_size 는 api 요청 모양 그대로 |
+| `trace` | spans·write_intents 행, golden_trajectories.trace | 고태민 → 고태민·박민하·조현주 | 단계(llm/tool/plan), **LLM 이 낸 글·계획(output)**, 도구 인자·결과 전문, 가짜 쓰기, 사용량, 실패 원인(값 목록) |
+| `job_payload` | jobs.payload | 고태민(engine/advance.py)만 넣음 → 워커 | 번호만: run_trial / runner_trial(러너 실행) / grade / analyze / report / validation. kind = jobs.kind (DB CHECK) |
+| `grading` | grading_runs.judge_settings, condition_results.evidence, trial_grades.metrics | 고태민·박민하 → 조현주 | 판정기 설정(← settings judge.settings), 근거 span seq, 진단 지표. `{}` = 해당 없음 |
+| `analysis` | analyses.method, comparisons.exclusions·extra_needed | 조현주 → 공동·고은하 | 신뢰구간·Holm·seed, 중간 분석 stop 판정, 뺀 단위 사유별 수 |
+| `report_content` | reports.content | 공동(1차 조현주) → 화면·고은하 | 판정, 한 줄 이유, 근거(comparison_id 또는 trial_id), detail(유형별·실패 유형·도구 시간 상위 10) |
 | `api` | HTTP | 화면·chatbot ↔ 백엔드 | 에이전트 등록, 후보 등록, 평가팩 목록, plan-proposal, 실험 만들기, run·stop, status, results, report, error |
 
 ## 어떻게 이어지나 (예시 한 이야기)
