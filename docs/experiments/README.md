@@ -4,6 +4,7 @@
 
 ## 안내와 상세 문서
 
+- [본실험 1부·2부 결과 — 2026-12-23](main_results_20261223.md) · [숫자 JSON](main_results_20261223.json) · [사전 등록](prereg_main_draft_1220.md)
 - [테스트 에이전트와 Genspark 제안 에이전트 구조 비교 — 2026-12-14](agent_structure_comparison_20261214.md)
 - [rc-1.15 시간·판정 일관성 보완 — 실제18표·기대17표, 2026-12-09](judge_rc115_consistency_review_20261209.md)
 - [rc-1.14 실제 재검증 — 형식18/18·기대15/18, 2026-12-09](judge_rc114_live_review_20261209.md)

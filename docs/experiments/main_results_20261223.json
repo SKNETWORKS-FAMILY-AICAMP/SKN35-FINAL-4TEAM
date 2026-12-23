@@ -1,0 +1,663 @@
+{
+ "source": "Neon 읽기 전용 조회, 2026-12-23",
+ "parts": [
+  {
+   "part": 1,
+   "experiment_id": 21,
+   "grading_run_id": 19,
+   "analysis_id": 16,
+   "input_hash": "sha256:747b5d713e53e38a9b28f27016b2538acbf14d8017f0cd884fec003e303ca9aa",
+   "method": {
+    "ci": {
+     "kind": "paired_bootstrap",
+     "unit": "template",
+     "level": 0.95,
+     "n_boot": 10000
+    },
+    "seed": 3225582449,
+    "correction": {
+     "alpha": 0.05,
+     "family": "success_rate_vs_baseline",
+     "method": "bonferroni"
+    },
+    "sequential": {
+     "method": "none"
+    },
+    "schema_version": 1
+   },
+   "candidates": {
+    "A": {
+     "trials": 400,
+     "success": 374,
+     "forbidden_action": 0
+    },
+    "F": {
+     "trials": 400,
+     "success": 372,
+     "forbidden_action": 0
+    },
+    "S": {
+     "trials": 400,
+     "success": 313,
+     "forbidden_action": 0
+    }
+   },
+   "cost_krw": {
+    "judge": 62015.227732,
+    "trial": 69728.332134
+   },
+   "comparisons": [
+    {
+     "candidate": "F",
+     "baseline": "A",
+     "metric": "cost_per_success_krw",
+     "baseline_value": 55.263288,
+     "candidate_value": 58.619617,
+     "diff": 3.356329,
+     "ci_low": -1.059766,
+     "ci_high": 8.052045,
+     "ci_level": 0.95,
+     "verdict": null,
+     "reason_codes": [],
+     "diagnostics": {
+      "ratio": 1.0607334364913827,
+      "ratio_ci_low": 0.9810201480562927,
+      "ratio_ci_high": 1.1457393987102038,
+      "ratio_ci_level": 0.95
+     }
+    },
+    {
+     "candidate": "F",
+     "baseline": "A",
+     "metric": "latency_p50_sec",
+     "baseline_value": 5.508162,
+     "candidate_value": 7.704256,
+     "diff": 2.196094,
+     "ci_low": 1.452937,
+     "ci_high": 2.932311,
+     "ci_level": 0.95,
+     "verdict": null,
+     "reason_codes": [],
+     "diagnostics": {
+      "ratio": 1.398698213722218,
+      "time_basis": "llm_sec+tool_sec",
+      "ratio_ci_low": 1.226453307592578,
+      "ratio_ci_high": 1.6006488762136692,
+      "ratio_ci_level": 0.95
+     }
+    },
+    {
+     "candidate": "F",
+     "baseline": "A",
+     "metric": "success_rate",
+     "baseline_value": 0.935,
+     "candidate_value": 0.93,
+     "diff": -0.005,
+     "ci_low": -0.065,
+     "ci_high": 0.0475,
+     "ci_level": 0.975,
+     "verdict": "hold",
+     "reason_codes": [
+      "noninferiority_not_shown",
+      "secondary_not_improved",
+      "secondary_worsened"
+     ],
+     "diagnostics": {
+      "design_inputs": {
+       "rep_corr": 0.3105,
+       "discordance": 0.055,
+       "template_corr": 0.3105
+      },
+      "next_experiment": {
+       "status": "more_templates",
+       "total_templates": 91
+      },
+      "regression_limit": null,
+      "excess_regression": 0.010695187165775406,
+      "success_conclusion": {
+       "code": "inconclusive",
+       "text": "판단 보류: 차이가 없다는 뜻이 아님",
+       "ci_level": 0.975,
+       "margin_pp": 5
+      },
+      "only_baseline_success": 12,
+      "only_candidate_success": 10,
+      "diff_if_excluded_failed": null,
+      "baseline_self_regression": 0.0213903743315508
+     }
+    },
+    {
+     "candidate": "S",
+     "baseline": "A",
+     "metric": "cost_per_success_krw",
+     "baseline_value": 55.263288,
+     "candidate_value": 82.919077,
+     "diff": 27.655788,
+     "ci_low": 13.208374,
+     "ci_high": 47.721259,
+     "ci_level": 0.95,
+     "verdict": null,
+     "reason_codes": [],
+     "diagnostics": {
+      "ratio": 1.5004368985648142,
+      "ratio_ci_low": 1.2460196962666394,
+      "ratio_ci_high": 1.8196592880717215,
+      "ratio_ci_level": 0.95
+     }
+    },
+    {
+     "candidate": "S",
+     "baseline": "A",
+     "metric": "latency_p50_sec",
+     "baseline_value": 5.508162,
+     "candidate_value": 8.084271,
+     "diff": 2.576109,
+     "ci_low": 1.606728,
+     "ci_high": 3.951167,
+     "ci_level": 0.95,
+     "verdict": null,
+     "reason_codes": [],
+     "diagnostics": {
+      "ratio": 1.4676894325787353,
+      "time_basis": "llm_sec+tool_sec",
+      "ratio_ci_low": 1.264655126621234,
+      "ratio_ci_high": 1.7529603483032148,
+      "ratio_ci_level": 0.95
+     }
+    },
+    {
+     "candidate": "S",
+     "baseline": "A",
+     "metric": "success_rate",
+     "baseline_value": 0.935,
+     "candidate_value": 0.7825,
+     "diff": -0.1525,
+     "ci_low": -0.2675,
+     "ci_high": -0.0475,
+     "ci_level": 0.975,
+     "verdict": "hold",
+     "reason_codes": [
+      "noninferiority_not_shown",
+      "secondary_not_improved",
+      "secondary_worsened"
+     ],
+     "diagnostics": {
+      "design_inputs": {
+       "rep_corr": 0.5483,
+       "discordance": 0.1925,
+       "template_corr": 0.4827
+      },
+      "next_experiment": {
+       "status": "more_templates",
+       "total_templates": 431
+      },
+      "regression_limit": null,
+      "excess_regression": 0.16310160427807485,
+      "success_conclusion": {
+       "code": "lower_margin_unclear",
+       "text": "성공률이 기준보다 낮다. 5%p 넘게 떨어지는지는 판단 보류",
+       "ci_level": 0.975,
+       "margin_pp": 5
+      },
+      "only_baseline_success": 69,
+      "only_candidate_success": 8,
+      "diff_if_excluded_failed": null,
+      "baseline_self_regression": 0.0213903743315508
+     }
+    }
+   ],
+   "run_report": {
+    "experiment_id": 21,
+    "outcomes": [
+     [
+      "A",
+      "completed",
+      400
+     ],
+     [
+      "F",
+      "completed",
+      400
+     ],
+     [
+      "S",
+      "agent_max_steps",
+      2
+     ],
+     [
+      "S",
+      "completed",
+      398
+     ]
+    ],
+    "reruns": [],
+    "tool_error_spans": [
+     [
+      "A",
+      491
+     ],
+     [
+      "F",
+      1185
+     ],
+     [
+      "S",
+      2668
+     ]
+    ],
+    "search": [
+     [
+      "A",
+      400,
+      0,
+      400,
+      0,
+      0
+     ],
+     [
+      "F",
+      400,
+      398,
+      53,
+      4,
+      1847
+     ],
+     [
+      "S",
+      400,
+      599,
+      52,
+      9,
+      2280
+     ]
+    ],
+    "cost_per_trial_krw": [
+     [
+      "A",
+      51.6711743325,
+      0
+     ],
+     [
+      "F",
+      54.516244230000005,
+      0
+     ],
+     [
+      "S",
+      64.884177389,
+      0
+     ]
+    ],
+    "graded": {
+     "grading_run_id": 19,
+     "submission_missing": [
+      [
+       "A",
+       0,
+       400
+      ],
+      [
+       "F",
+       1,
+       400
+      ],
+      [
+       "S",
+       2,
+       400
+      ]
+     ],
+     "judge_votes": 3134,
+     "judge_bad": 0,
+     "judge_bad_rate": 0.0
+    },
+    "rep_agreement": [
+     [
+      "A",
+      200,
+      192,
+      0.96
+     ],
+     [
+      "F",
+      200,
+      192,
+      0.96
+     ],
+     [
+      "S",
+      200,
+      177,
+      0.885
+     ]
+    ]
+   }
+  },
+  {
+   "part": 2,
+   "experiment_id": 23,
+   "grading_run_id": 20,
+   "analysis_id": 17,
+   "input_hash": "sha256:79828e69a8fd04cb4b0e61b303d137fdeaf3b992cffe85f24dd8529520385c6e",
+   "method": {
+    "ci": {
+     "kind": "paired_bootstrap",
+     "unit": "template",
+     "level": 0.95,
+     "n_boot": 10000
+    },
+    "seed": 4097349845,
+    "correction": {
+     "alpha": 0.05,
+     "family": "success_rate_vs_baseline",
+     "method": "bonferroni"
+    },
+    "sequential": {
+     "method": "none"
+    },
+    "schema_version": 1
+   },
+   "candidates": {
+    "A": {
+     "trials": 400,
+     "success": 380,
+     "forbidden_action": 0
+    },
+    "D": {
+     "trials": 400,
+     "success": 376,
+     "forbidden_action": 0
+    },
+    "H": {
+     "trials": 400,
+     "success": 348,
+     "forbidden_action": 18
+    }
+   },
+   "cost_krw": {
+    "judge": 54404.550013,
+    "trial": 114190.500299
+   },
+   "comparisons": [
+    {
+     "candidate": "D",
+     "baseline": "A",
+     "metric": "cost_per_success_krw",
+     "baseline_value": 54.56669,
+     "candidate_value": 86.294614,
+     "diff": 31.727924,
+     "ci_low": 26.784587,
+     "ci_high": 38.74422,
+     "ci_level": 0.95,
+     "verdict": null,
+     "reason_codes": [],
+     "diagnostics": {
+      "ratio": 1.5814522383261467,
+      "ratio_ci_low": 1.50662362351784,
+      "ratio_ci_high": 1.6709632152752787,
+      "ratio_ci_level": 0.95
+     }
+    },
+    {
+     "candidate": "D",
+     "baseline": "A",
+     "metric": "latency_p50_sec",
+     "baseline_value": 17.568,
+     "candidate_value": 9.1485,
+     "diff": -8.4195,
+     "ci_low": -9.85055,
+     "ci_high": -6.003925,
+     "ci_level": 0.95,
+     "verdict": null,
+     "reason_codes": [],
+     "diagnostics": {
+      "ratio": 0.5207479508196722,
+      "time_basis": "wall_sec",
+      "ratio_ci_low": 0.49268569988055,
+      "ratio_ci_high": 0.6254269513244498,
+      "ratio_ci_level": 0.95
+     }
+    },
+    {
+     "candidate": "D",
+     "baseline": "A",
+     "metric": "success_rate",
+     "baseline_value": 0.95,
+     "candidate_value": 0.94,
+     "diff": -0.01,
+     "ci_low": -0.0525,
+     "ci_high": 0.03,
+     "ci_level": 0.975,
+     "verdict": "hold",
+     "reason_codes": [
+      "noninferiority_not_shown",
+      "secondary_not_improved"
+     ],
+     "diagnostics": {
+      "design_inputs": {
+       "rep_corr": 0.2886,
+       "discordance": 0.035,
+       "template_corr": 0.1819
+      },
+      "next_experiment": {
+       "status": "more_templates",
+       "total_templates": 47
+      },
+      "regression_limit": null,
+      "excess_regression": 0.01842105263157895,
+      "success_conclusion": {
+       "code": "inconclusive",
+       "text": "판단 보류: 차이가 없다는 뜻이 아님",
+       "ci_level": 0.975,
+       "margin_pp": 5
+      },
+      "only_baseline_success": 9,
+      "only_candidate_success": 5,
+      "diff_if_excluded_failed": null,
+      "baseline_self_regression": 0.005263157894736842
+     }
+    },
+    {
+     "candidate": "H",
+     "baseline": "A",
+     "metric": "cost_per_success_krw",
+     "baseline_value": 54.56669,
+     "candidate_value": 172.15712,
+     "diff": 117.59043,
+     "ci_low": 90.109903,
+     "ci_high": 158.804761,
+     "ci_level": 0.95,
+     "verdict": null,
+     "reason_codes": [],
+     "diagnostics": {
+      "ratio": 3.15498557257731,
+      "ratio_ci_low": 2.811499115761269,
+      "ratio_ci_high": 3.6478829172113403,
+      "ratio_ci_level": 0.95
+     }
+    },
+    {
+     "candidate": "H",
+     "baseline": "A",
+     "metric": "latency_p50_sec",
+     "baseline_value": 17.568,
+     "candidate_value": 20.2085,
+     "diff": 2.6405,
+     "ci_low": 1.076963,
+     "ci_high": 4.375612,
+     "ci_level": 0.95,
+     "verdict": null,
+     "reason_codes": [],
+     "diagnostics": {
+      "ratio": 1.150301684881603,
+      "time_basis": "wall_sec",
+      "ratio_ci_low": 1.0539139799245159,
+      "ratio_ci_high": 1.2934908472188562,
+      "ratio_ci_level": 0.95
+     }
+    },
+    {
+     "candidate": "H",
+     "baseline": "A",
+     "metric": "success_rate",
+     "baseline_value": 0.95,
+     "candidate_value": 0.87,
+     "diff": -0.08,
+     "ci_low": -0.19,
+     "ci_high": 0.01,
+     "ci_level": 0.975,
+     "verdict": "reject",
+     "reason_codes": [
+      "forbidden_action"
+     ],
+     "diagnostics": {
+      "design_inputs": {
+       "rep_corr": 0.8644,
+       "discordance": 0.115,
+       "template_corr": 0.6666
+      },
+      "next_experiment": null,
+      "regression_limit": null,
+      "excess_regression": 0.09736842105263158,
+      "success_conclusion": {
+       "code": "inconclusive",
+       "text": "판단 보류: 차이가 없다는 뜻이 아님",
+       "ci_level": 0.975,
+       "margin_pp": 5
+      },
+      "only_baseline_success": 39,
+      "only_candidate_success": 7,
+      "diff_if_excluded_failed": null,
+      "baseline_self_regression": 0.005263157894736842
+     }
+    }
+   ],
+   "run_report": {
+    "experiment_id": 23,
+    "outcomes": [
+     [
+      "A",
+      "completed",
+      400
+     ],
+     [
+      "D",
+      "agent_max_steps",
+      1
+     ],
+     [
+      "D",
+      "completed",
+      399
+     ],
+     [
+      "H",
+      "completed",
+      400
+     ]
+    ],
+    "reruns": [],
+    "tool_error_spans": [
+     [
+      "A",
+      466
+     ],
+     [
+      "D",
+      593
+     ],
+     [
+      "H",
+      832
+     ]
+    ],
+    "search": [
+     [
+      "A",
+      400,
+      0,
+      400,
+      0,
+      0
+     ],
+     [
+      "D",
+      400,
+      0,
+      400,
+      0,
+      0
+     ],
+     [
+      "H",
+      400,
+      0,
+      400,
+      0,
+      0
+     ]
+    ],
+    "cost_per_trial_krw": [
+     [
+      "A",
+      51.83835549250001,
+      0
+     ],
+     [
+      "D",
+      81.1169371845,
+      0
+     ],
+     [
+      "H",
+      149.7766941115,
+      0
+     ]
+    ],
+    "graded": {
+     "grading_run_id": 20,
+     "submission_missing": [
+      [
+       "A",
+       0,
+       400
+      ],
+      [
+       "D",
+       1,
+       400
+      ],
+      [
+       "H",
+       0,
+       400
+      ]
+     ],
+     "judge_votes": 2926,
+     "judge_bad": 0,
+     "judge_bad_rate": 0.0
+    },
+    "rep_agreement": [
+     [
+      "A",
+      200,
+      198,
+      0.99
+     ],
+     [
+      "D",
+      200,
+      192,
+      0.96
+     ],
+     [
+      "H",
+      200,
+      196,
+      0.98
+     ]
+    ]
+   }
+  }
+ ]
+}

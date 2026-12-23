@@ -118,6 +118,9 @@
   - [x] 설계 `docs/architecture/eng_orchestrator_design_1127.md`, 1차 그래프·승인·Postgres 체크포인트·구동기를 가짜 Backend 로 (`orchestrator/`, `tests/test_eng_orchestrator.py`), 실제 run·status·plan-proposal HTTP 연결 (`orchestrator/http.py`) (11/27). `final_analysis_id`·`complete_analysis_ids` 분리(게이트도 사용) (11/27). 최종 결과 HTTP 읽는 길(계약), 초안 저장 중복 방지 키·후보 목록 API·최종 결과 읽기(`results?final=true`, 시험용) 11/30 ① 먼저 적용 (4명 확인 전)
 - [ ] 진단·개선 (GEPA) → 고친 후보를 held 문항으로 재판정 🔗 ← ② dev/held 나누기
   - [x] 1단계: dev 실패 기록 → 도구 설명만 고친 후보 초안 (`orchestrator/improve.py`, 등록·held 판정 전, 11/29)
+- [x] 본실험 1부(A·S·F)·2부(A·H·D) 실행·채점·분석, 결과 `docs/experiments/main_results_20261223.md` (12/23)
+  - [ ] 판정 모델만 실패로 본 4건 사람 확인 🔗 ← ②
+  - [ ] `issue_number` 자료형이 의도한 조건인지 확인 🔗 ← ②
 - [ ] 시연·README
 
 ## 3. ② 평가팩 + LLM 판정·결과 분류

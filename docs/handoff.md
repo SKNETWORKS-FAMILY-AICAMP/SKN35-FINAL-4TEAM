@@ -1,5 +1,13 @@
 # 작업 인계 기록
 
+## 2026-12-23 · Claude · taemin (본실험 결과 문서, 0원)
+
+- 본실험 끝: 1부 실험 21(채점 19·분석 16), 2부 실험 23(채점 20·분석 17), 각 1,200시행. S 는 성공률이 기준보다 낮음, F·H·D 는 판단 보류, 채택 후보 없음. H 는 금지 행동 18건으로 `reject`.
+- 결과 문서 `docs/experiments/main_results_20261223.md`, 숫자 `main_results_20261223.json`(Neon 읽기 전용 조회). 만든 스크립트 `D:\final_test\main_run_plan_1221\check\`(`make_summary_json.py`, `export_doc*.py`).
+- 비용: 21 131,744원, 23 168,595원, 버린 22 2,884원.
+- 남은 것: 판정 모델만 실패로 본 4건(trial 5267·5270·5273·8067) 사람 확인, `issue_number` 자료형 ② 확인(글 `D:\final_test\to_role2\issue_number_type_1223.md`). pack 9·이번 채점은 고치지 않음.
+- 깃: dev 를 taemin 에 받아 합침. taemin 에만 있던 `2a586f78`(러너 등록 `test_space` 막기)도 함께 dev 로 올림.
+
 ## 2026-12-22 · Claude(2번) · taemin (2부 배포 확인·동시 부하 측정, 1,017원)
 
 - `90439e82`(2부 컨테이너 워커 고침·스크립트) dev → AWS 자동 배포 02:56. 워커 안 grader 0.6.0, 연습 이미지 `9a94911e`, AWS `/work/part2_1223/agents.json` 해시 H `72902d3b…`·D `7fad2eba…` 일치.
