@@ -63,6 +63,18 @@ def test_result_chat_matches_generated_final_report(experiment, engine_db, monke
              FROM sa_comparisons WHERE analysis_id=%s AND metric='success_rate'""", (analysis_id,),
     ).fetchone()
     assert (baseline, candidate) == (1, 0)
+    diagnostics, exclusions = conn.execute(
+        "SELECT diagnostics, exclusions FROM sa_comparisons WHERE analysis_id=%s AND metric='success_rate'",
+        (analysis_id,),
+    ).fetchone()
+    conclusion = client.post(url, json={"text": "성공률 결론은?"}).json()
+    assert any(diagnostics["success_conclusion"]["text"] in line for line in conclusion["metrics"])
+    assert conclusion["verdict"] is None
+    isolation = client.post(url, json={"text": "격리 미확인 제외 건수 알려줘"}).json()
+    count = exclusions["by_reason"]["isolation_unverified"]
+    assert any(f"{count}개 시행 쌍" in line for line in isolation["metrics"])
+    next_run = client.post(url, json={"text": "다음 실험 추가 필요한 유형은?"}).json()
+    assert any("다음 실험:" in line for line in next_run["metrics"])
     assert content["detail"]["pilot_comparisons"][0]["detectable_difference"] == detectable
     minimum = client.post(url, json={"text": "몇 %p까지 구별되나요?"}).json()
     assert f"{detectable['superiority_pp']}%p" in minimum["metrics"][0]
@@ -153,6 +165,16 @@ def test_result_chat_scopes_verdict_cost_and_trials_by_candidate(bigger, engine_
     assert " · 기준 A 20.00원 · 후보 B 4.00원" in cost_line
     assert all("후보 C" not in line for line in measured["metrics"])
     assert {trial["label"] for trial in measured["trials"]} == {"B"}
+    a = client.post(url, json={"text": "후보 B 성공률 결론과 격리 미확인 제외 건수"}).json()
+    assert a["metrics"] and all("후보 C" not in line for line in a["metrics"])
+    stored_metrics = comparisons_for_analysis(conn, analysis_id, include_values=True, include_statistics=True)
+    rate = next(row for row in stored_metrics if row["label"] == "B" and row["metric"] == "success_rate")
+    assert any(rate["diagnostics"]["success_conclusion"]["text"] in line for line in a["metrics"])
+    cost = next(row for row in stored_metrics if row["label"] == "B" and row["metric"] == "cost_per_success_krw")
+    assert any(f"{cost['diagnostics']['ratio']:.3f}배" in line for line in measured["metrics"])
+    latency = client.post(url, json={"text": "후보 B 풀이 시간 차이"}).json()
+    assert any("기준 3.00초, 후보 3.00초" in line for line in latency["metrics"])
+    assert any("LLM 시간 + 도구 시간" in line for line in latency["metrics"])
 
     stored = conn.execute(
         """SELECT c.baseline_value,c.candidate_value,c.diff,c.ci_low,c.ci_high,c.ci_level

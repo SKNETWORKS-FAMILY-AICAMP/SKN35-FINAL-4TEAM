@@ -5,6 +5,7 @@ import base64
 import hashlib
 import json
 import os
+import tempfile
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -17,6 +18,7 @@ from cryptography.hazmat.primitives.serialization import load_pem_private_key
 from slotagent.common import contracts
 from slotagent.common.hashing import canonical_hash, canonical_json
 from slotagent.common.snapshot import HARNESS_VERSION
+from slotagent.runner_diagnostics import RunnerDiagnosticError
 
 
 class RunnerVersionMismatch(httpx.HTTPStatusError):
@@ -121,11 +123,19 @@ def read_json(path: Path) -> dict:
     return value
 
 
-def request_local(base_url: str, route: str, body: dict | None = None) -> dict | None:
+def validate_runner_token(token: str) -> str:
+    """Validate local bearer token format without exposing its value."""
+    if not token or not token.strip():
+        raise RunnerDiagnosticError("RUNNER_TOKEN_MISSING")
+    if (not token.isascii() or not all(33 <= ord(char) <= 126 for char in token)
+            or (token.startswith("<") and token.endswith(">"))):
+        raise RunnerDiagnosticError("RUNNER_TOKEN_INVALID_FORMAT")
+    return token
+
+
+def request_local(base_url: str, route: str, body: dict | None = None, *, token: str | None = None) -> dict | None:
     url = validate_server_origin(base_url)
-    token = os.environ.get("SLOTAGENT_RUNNER_TOKEN", "")
-    if not token or not token.isascii() or not all(33 <= ord(char) <= 126 for char in token):
-        raise ValueError("Set SLOTAGENT_RUNNER_TOKEN to a valid bearer token")
+    token = validate_runner_token(os.environ.get("SLOTAGENT_RUNNER_TOKEN", "") if token is None else token)
     # Preserve short lease/renew deadlines. Larger signed traces may need more
     # time for upload and acknowledgement; still bound the connection timeout.
     timeout = httpx.Timeout(30, connect=5, pool=5) if route == "/runner/v1/submit" else httpx.Timeout(5)
@@ -151,8 +161,21 @@ def request_local(base_url: str, route: str, body: dict | None = None) -> dict |
 
 def write_json(path: Path, value: dict) -> None:
     encoded = json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False)
-    with path.open("x", encoding="utf-8") as output:
-        output.write(encoded + "\n")
+    # Publish only a complete, flushed file; never replace an existing outbox.
+    fd, name = tempfile.mkstemp(prefix=".runner-write-", dir=path.parent)
+    temp = Path(name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as output:
+            output.write(encoded + "\n")
+            output.flush()
+            os.fsync(output.fileno())
+        if os.name == "nt":
+            # Windows rename fails if the destination exists.
+            os.rename(temp, path)
+        else:
+            os.link(temp, path)
+    finally:
+        temp.unlink(missing_ok=True)
 
 
 def main() -> int:

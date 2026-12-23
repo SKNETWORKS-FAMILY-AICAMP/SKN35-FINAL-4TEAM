@@ -85,8 +85,10 @@ export function Registration({ method, step, onPlace, onRegistered, onSave: save
 
     setLoading(true);
     try {
-      const data = await readAgentSpec(upload);
+      const data = await readAgentSpec(upload, method === "runner" ? "runner" : "spec_upload");
       const { version } = data;
+      const unsupported = version.spec.tools.filter((tool) => tool.write_mode === "test_space").map((tool) => tool.name);
+      if (unsupported.length) throw new Error(`테스트 공간 실행(test_space)은 아직 지원하지 않아요. ${unsupported.join(", ")} 도구의 write_mode를 fake로 바꿔 다시 올려 주세요.`);
       setName(data.name); setJob(data.purpose ?? "");
       setPrompt(version.instructions); setModel(version.model); setTemperature(version.temperature);
       setProvider(Object.keys(modelProviders).find(
@@ -117,13 +119,13 @@ export function Registration({ method, step, onPlace, onRegistered, onSave: save
     if (step === 0 && (!prompt.trim() || !model.trim() || !Number.isFinite(temperature) || temperature < 0 || temperature > 2)) { setError("기본 지시와 모델 버전을 입력하고, 답변 다양성(온도)은 0~2 사이로 맞춰 주세요."); return; }
     if (step === 1 && tools.length && (access.some((t) => t.access === "unknown") || !confirmed)) { setError("도구마다 읽기·쓰기를 고르고, 아래 확인란에 체크해 주세요."); return; }
     if (step < 2) setStep(step + 1);
-    else if (method === "file" && uploaded) {
+    else if ((method === "file" || method === "runner") && uploaded) {
       setLoading(true);
       try {
         const updatedTools = uploaded.version.spec.tools.map((tool, index) => {
           const nextAccess = access[index]?.access;
           const { write_mode: _writeMode, ...definition } = tool;
-          const mode = writeMode === "exclude" ? "exclude_tasks" : "fake";
+          const mode = method === "runner" ? (writeMode === "runner" ? "test_space" : "fake") : (writeMode === "exclude" ? "exclude_tasks" : "fake");
           return nextAccess === "write"
             ? { ...definition, access: nextAccess, write_mode: mode } as typeof tool
             : { ...definition, access: "read" } as typeof tool;

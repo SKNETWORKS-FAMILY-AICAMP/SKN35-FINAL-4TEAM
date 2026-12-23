@@ -1,4 +1,4 @@
-"""[③ 통계] 분석과 판정.
+"""[조현주 통계] 분석과 판정.
 
 읽는 것: trial_grades (끝난 grading_run), analysis_units(), prereg.outcome_rules
 쓰는 테이블: analyses(method), comparisons(exclusions, extra_needed)

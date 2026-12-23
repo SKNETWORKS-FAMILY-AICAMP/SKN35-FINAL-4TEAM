@@ -214,3 +214,67 @@ def test_not_configured_or_bad_public_url(browser, provider, monkeypatch):
         monkeypatch.setenv("SLOTAGENT_PUBLIC_URL", bad)
         with pytest.raises(ValueError):
             create_app()
+
+
+SECRET = "s" * 40
+
+
+def counts(conn):
+    return [conn.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in ("sa_users", "sa_user_identities", "sa_user_consents")]
+
+
+def test_new_user_signs_up_once_after_coming_back(browser, provider, experiment, monkeypatch):
+    """가입 대기: 동의 없이 다녀온 새 사람은 서명 쿠키에만 담기고, 동의하면 다시 다녀오지 않고 가입."""
+    conn, _ = experiment
+    monkeypatch.setenv("SLOTAGENT_AUTH_SECRET", SECRET)
+    client, before = browser(), counts(conn)
+    state = begin(client, provider, "google")["state"]
+    response = client.get("/api/auth/google/callback", params={"code": "pending", "state": state})
+    assert response.headers["location"] == PUBLIC + "/login?signup=1" and counts(conn) == before
+    cookie = next(c for c in response.headers.get_list("set-cookie") if c.startswith("__Host-slotagent_signup="))
+    assert all(part in cookie for part in ("HttpOnly", "Secure", "Max-Age=600"))
+    assert client.get("/api/auth/signup").json() == {"provider": "google", "name": "pending", "email": "same@example.test"}
+    saved = client.cookies["__Host-slotagent_signup"]
+
+    assert client.post("/api/auth/signup", json={"consent_version": "old"}).status_code == 422   # 버전이 다르면 저장 안 함
+    assert counts(conn) == before
+    assert client.post("/api/auth/signup", json={"consent_version": "v1"}).json() == {"signed_up": True}
+    me = client.get("/api/auth/me").json()
+    assert (me["name"], me["providers"]) == ("pending", ["google"]) and counts(conn) == [n + 1 for n in before]
+    assert conn.execute("SELECT document_version FROM sa_user_consents WHERE user_id=%s", (me["user_id"],)).fetchall() == [("v1",)]
+    assert "__Host-slotagent_signup" not in client.cookies
+
+    replay = browser()   # 같은 가입 대기를 다시 쓸 수 없음
+    replay.cookies.set("__Host-slotagent_signup", saved)
+    assert replay.post("/api/auth/signup", json={"consent_version": "v1"}).status_code == 404
+    assert replay.get("/api/auth/me").status_code == 401
+    other = browser()   # 기존 사용자는 동의 없이 바로 로그인, 가입 대기 없음
+    assert login(other, provider, "google", "pending") is None and "__Host-slotagent_signup" not in other.cookies
+
+
+def test_forged_expired_or_cancelled_signup_is_refused(browser, provider, experiment, monkeypatch):
+    conn, _ = experiment
+    monkeypatch.setenv("SLOTAGENT_AUTH_SECRET", SECRET)
+    before = counts(conn)
+    forged = eng_auth._pending_cookie("google", ("victim", "v@example.test", "남"), b"x" * 40)   # 다른 비밀값
+    client = browser()
+    client.cookies.set("__Host-slotagent_signup", forged)
+    assert client.get("/api/auth/signup").status_code == 404
+    assert client.post("/api/auth/signup", json={"consent_version": "v1"}).status_code == 404
+    payload, _, sig = eng_auth._pending_cookie("google", ("me", None, "나"), SECRET.encode()).partition(".")
+    tampered = base64.urlsafe_b64encode(base64.urlsafe_b64decode(payload).replace(b'"me"', b'"victim"')).decode()
+    client.cookies.set("__Host-slotagent_signup", f"{tampered}.{sig}")
+    assert client.post("/api/auth/signup", json={"consent_version": "v1"}).status_code == 404
+    monkeypatch.setattr(eng_auth, "SIGNUP_SECONDS", -1)
+    client.cookies.set("__Host-slotagent_signup", eng_auth._pending_cookie("google", ("late", None, "늦음"), SECRET.encode()))
+    assert client.post("/api/auth/signup", json={"consent_version": "v1"}).status_code == 404
+    monkeypatch.setattr(eng_auth, "SIGNUP_SECONDS", 600)
+    assert counts(conn) == before
+
+    client = browser()   # 동의하지 않기 뒤에는 가입 안 됨
+    state = begin(client, provider, "naver")["state"]
+    assert finish(client, "naver", "declined", state) is None and client.get("/api/auth/signup").status_code == 200
+    assert client.delete("/api/auth/signup").status_code == 204
+    assert client.post("/api/auth/signup", json={"consent_version": "v1"}).status_code == 404 and counts(conn) == before
+    monkeypatch.setenv("SLOTAGENT_AUTH_SECRET", "short")   # 비밀값이 없거나 짧으면 지금 방식
+    assert login(browser(), provider, "naver", "declined") == "consent_required"

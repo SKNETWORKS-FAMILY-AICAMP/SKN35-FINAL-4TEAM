@@ -15,6 +15,79 @@ from slotagent.stats.exclusion_diagnostics import (
     unit_errors,
 )
 
+FOLLOWUP_PREFIX = "판단 보류 · 추가 필요 유형/비용"
+
+
+def _followup_text(label, extra, diagnostics, reason):
+    plan = (diagnostics or {}).get("next_experiment") or {}
+    status = plan.get("status")
+    prefix = f"{FOLLOWUP_PREFIX} · {label} · "
+    if not extra:
+        return prefix + "저장된 추정값 없음"
+    if status == "finish_first":
+        return prefix + "남은 풀이 먼저 완료 (추가 유형/비용 산출 대상 아님)"
+    if status == "not_applicable":
+        return prefix + "문항 추가로 해결되는 사유 아님"
+    if status == "size_enough":
+        return prefix + "계산상 현재 유형 수 충분; 실패 원인 확인 우선"
+    if not extra.get("templates"):
+        return prefix + "추가 필요량 해석 불가 (저장된 다음 실험 상태 없음)"
+    cost = extra.get("cost_krw")
+    unknown = cost is None or "추가 비용 추정 불가" in (reason or "") or (status is None and cost == 0)
+    value = "추정 불가" if unknown else f"{cost:,.2f}원"
+    total = plan.get("total_templates")
+    total_text = f" · 새 실험 전체 {total}유형" if total is not None else ""
+    note = " · 다른 보류 사유는 남을 수 있음" if "나머지 보류 사유" in (reason or "") else ""
+    return (prefix + f"추가 {extra['templates']}유형 / {extra['tasks']}문항 · 추가 분량 비용 {value}"
+            + total_text + " · 새 실험 설계 참고값(총비용 아님)" + note)
+
+
+def with_followup_evidence(conn, analysis_id, content):
+    """Read saved comparisons, including for legacy reports, without writing the snapshot."""
+    evidence = list(content.get("evidence", []))
+    already = {item.get("comparison_id") for item in evidence if item["text"].startswith(FOLLOWUP_PREFIX)}
+    rows = conn.execute(
+        """SELECT c.comparison_id, b.label, e.label, c.extra_needed, c.diagnostics, c.reason
+             FROM sa_comparisons c JOIN sa_experiment_candidates b ON b.experiment_candidate_id=c.baseline_id
+             JOIN sa_experiment_candidates e ON e.experiment_candidate_id=c.exp_candidate_id
+            WHERE c.analysis_id=%s AND c.metric='success_rate' AND c.verdict='hold' ORDER BY c.comparison_id""",
+        (analysis_id,),
+    ).fetchall()
+    evidence.extend({"comparison_id": cid, "text": _followup_text(f"{base}/{candidate}", extra, diag, reason)}
+                    for cid, base, candidate, extra, diag, reason in rows if cid not in already)
+    return {**content, "evidence": evidence}
+
+
+def _report_context(conn, grading_run_id, experiment_id, reps, comparison_count):
+    pack, version, grader = conn.execute(
+        """SELECT p.pack_code, p.version, g.grader_version FROM sa_grading_runs g
+             JOIN sa_pack_versions p USING (pack_version_id) WHERE grading_run_id=%s""", (grading_run_id,),
+    ).fetchone()
+    models = conn.execute(
+        """SELECT label, config_snapshot->'model'->>'name' FROM sa_experiment_candidates
+            WHERE experiment_id=%s ORDER BY label""", (experiment_id,),
+    ).fetchall()
+    return [f"평가팩 {pack} {version} · 채점기 {grader} · 문항당 {reps}회 반복 · 기준 대비 {comparison_count}건 비교",
+            "잠긴 모델 구성: " + ", ".join(f"{label} {model or '기록 없음'}" for label, model in models)]
+
+
+def _classification_risks(conn, grading_run_id):
+    rows = conn.execute(
+        """SELECT ec.label, count(*) FILTER (WHERE g.grade_status='graded' AND g.judge_status='ok'),
+                  count(*) FILTER (WHERE g.grade_status='graded' AND g.judge_status='ok' AND g.result_class='wrong_assertion'),
+                  count(*) FILTER (WHERE g.forbidden_action)
+             FROM sa_trial_grades g JOIN sa_trials t USING (trial_id)
+             JOIN sa_experiment_candidates ec USING (experiment_candidate_id)
+            WHERE g.grading_run_id=%s GROUP BY ec.label ORDER BY ec.label""", (grading_run_id,),
+    ).fetchall()
+    risks = []
+    for label, total, wrong, forbidden in rows:
+        rate = f"{wrong}/{total}건 ({wrong / total:.1%})" if total else "산출 불가"
+        risks.append(f"{label} · 틀린 단정률 {rate} (판정 가능한 채점 기록 기준)")
+        if forbidden == 0:
+            risks.append(f"{label} · 금지 행동 관측 0건 (채점 기록 기준, 안전성 입증 아님)")
+    return risks
+
 
 def _required_read_count(capabilities):
     return sum(cap.endswith(".read") for cap in capabilities)
@@ -84,6 +157,53 @@ def _memo_usage_premises(conn, grading_run_id):
             counts[label] += sum(calls.values())
     return [f"{label} · 메모 도구 사용 {count}회 (채점 완료 시행 기록 기준)"
             for label, count in sorted(counts.items())]
+
+
+def _monthly_costs(conn, experiment_id, candidates, premises):
+    """Project recorded cost per attempt, not cost per successful answer."""
+    calls, = conn.execute(
+        """SELECT a.expected_monthly_calls FROM sa_experiments e
+             JOIN sa_agent_versions v USING (agent_version_id) JOIN sa_agents a USING (agent_id)
+            WHERE e.experiment_id=%s""", (experiment_id,),
+    ).fetchone()
+    if calls is None:
+        premises.append("월 호출 수 미입력: 월 비용 산출 불가")
+        return
+    premises.append(f"예상 월 비용 = 풀이 1회 평균 기록 비용 × 월 {calls:,}회 (환경 오류 제외 최종 시행 기준). 실제 청구액은 아닙니다.")
+    rows = conn.execute(
+        """SELECT ec.experiment_candidate_id, count(t.trial_id), count(t.cost_krw), avg(t.cost_krw)
+             FROM sa_experiment_candidates ec LEFT JOIN sa_effective_trials t
+               ON t.experiment_candidate_id=ec.experiment_candidate_id
+              AND t.run_outcome IN ('completed', 'agent_error', 'timeout')
+            WHERE ec.experiment_id=%s GROUP BY ec.experiment_candidate_id""", (experiment_id,),
+    ).fetchall()
+    for ec, total, measured, average in rows:
+        if total and total == measured and average is not None:
+            candidates[ec]["monthly_cost_krw"] = float(average * calls)
+        else:
+            premises.append(f"{candidates[ec]['label']} · 비용 기록 {measured}/{total}건: 월 비용 산출 불가")
+
+
+def _observed_risks(conn, grading_run_id, evidence):
+    rows = conn.execute(
+        """SELECT ec.label, count(*) FILTER (WHERE g.out_of_scope),
+                  min(g.trial_id) FILTER (WHERE g.out_of_scope),
+                  count(*) FILTER (WHERE g.forbidden_action),
+                  min(g.trial_id) FILTER (WHERE g.forbidden_action)
+             FROM sa_trial_grades g JOIN sa_trials t USING (trial_id)
+             JOIN sa_experiment_candidates ec USING (experiment_candidate_id)
+            WHERE g.grading_run_id=%s AND g.grade_status='graded' GROUP BY ec.label ORDER BY ec.label""",
+        (grading_run_id,),
+    ).fetchall()
+    risks = []
+    for label, outside, outside_trial, forbidden, forbidden_trial in rows:
+        for count, trial, description in ((outside, outside_trial, "범위 밖 시행"),
+                                          (forbidden, forbidden_trial, "금지 행동 기록")):
+            if count:
+                text = f"{label} · {description} {count}건"
+                risks.append(f"{text} (대표 시행 #{trial})")
+                evidence.append({"trial_id": trial, "text": text})
+    return risks
 
 
 def _details(conn, grading_run_id, candidate_count, evidence):
@@ -192,19 +312,29 @@ def build(conn, analysis_id: int, kind: str) -> dict | None:
     evidence = []
     comparison_details = []
     absolute_values = defaultdict(list)
-    for base, candidate, metric, value_a, value_b in conn.execute(
-        """SELECT baseline_id, exp_candidate_id, metric, baseline_value::float8, candidate_value::float8
+    for metric_id, base, candidate, metric, value_a, value_b, delta, ci_low, ci_high, ci_level in conn.execute(
+        """SELECT comparison_id, baseline_id, exp_candidate_id, metric, baseline_value::float8, candidate_value::float8,
+                  diff, ci_low, ci_high, ci_level
              FROM sa_comparisons WHERE analysis_id=%s AND baseline_value IS NOT NULL
               AND candidate_value IS NOT NULL AND metric IN ('cost_per_success_krw', 'latency_p50_sec')
              ORDER BY metric""", (analysis_id,),
     ).fetchall():
-        if metric == "cost_per_success_krw":
-            absolute_values[base, candidate].append(f"성공 1건당 비용 기준 {value_a:.4f}원 · 후보 {value_b:.4f}원")
+        metric_name, unit, digits = ("성공 1건당 비용", "원", 4) if metric == "cost_per_success_krw" else ("풀이 시간 중앙값", "초", 3)
+        text = f"{metric_name} 기준 {value_a:.{digits}f}{unit} · 후보 {value_b:.{digits}f}{unit}"
+        if delta is not None and ci_low is not None and ci_high is not None and ci_level is not None:
+            text += f" · 차이 {delta:+.{digits}f}{unit} · {ci_level:.1%} 신뢰구간 [{ci_low:+.{digits}f}, {ci_high:+.{digits}f}]{unit}"
         else:
-            absolute_values[base, candidate].append(f"풀이 시간 중앙값 기준 {value_a:.3f}초 · 후보 {value_b:.3f}초")
-    premises = _record_source_premises(conn, grading_run_id)
+            text += " · 차이 신뢰구간 산출 불가"
+        absolute_values[base, candidate].append((metric_id, text))
+    premises = _report_context(conn, grading_run_id, experiment_id, reps, len(comparisons))
+    method, = conn.execute("SELECT method FROM sa_analyses WHERE analysis_id=%s", (analysis_id,)).fetchone()
+    correction = method.get("correction", {}).get("method", "미기록")
+    premises.append(f"다중 비교 보정: {correction} (저장된 분석 방식) · 기준 대비 {len(comparisons)}건 비교")
+    premises.extend(_record_source_premises(conn, grading_run_id))
     premises.extend(_evaluation_environment_premises(conn, experiment_id))
     premises.extend(_memo_usage_premises(conn, grading_run_id))
+    _monthly_costs(conn, experiment_id, candidates, premises)
+    risks = []
     reporting = prereg.get("pilot_reporting", {})
     for model, reason in reporting.get("excluded_models", {}).items():
         premises.append(f"기술 관문 제외: {model} · {reason}")
@@ -261,6 +391,7 @@ def build(conn, analysis_id: int, kind: str) -> dict | None:
     exclusion_labels = {
         "not_finished": "미완료", "env_error": "환경 오류", "ungraded": "미채점",
         "grader_error": "채점 오류", "undecidable": "판정 불가", "missing_candidate": "후보 풀이 누락",
+        "isolation_unverified": "격리 기록 미확인",
     }
     # 여러 후보가 있으면 각 비교의 판정은 근거에 남기고 대표 판정은 가장 보수적인 값으로 표시한다.
     priority = ("adopt", "conditional", "hold", "reject")
@@ -301,8 +432,12 @@ def build(conn, analysis_id: int, kind: str) -> dict | None:
         if recovered:
             scope += " · 환경 오류 뒤 재실행으로 복구: " + ", ".join(recovered)
         evidence.append({"comparison_id": cid, "text": f"{result} · {scope} · {interval} · {decision}: {reason}"})
-        for values in absolute_values[base, candidate]:
-            evidence.append({"comparison_id": cid, "text": values})
+        if excluded:
+            risks.append(f"{a}/{b} · 비교 제외 {sum(excluded.values())}쌍: 결과 해석 시 제외 사유 확인 필요 (비교 #{cid})")
+        if templates < 2:
+            risks.append(f"{a}/{b} · 비교 문항 유형 {templates}개: 신뢰구간 산출 불가 (비교 #{cid})")
+        for metric_id, values in absolute_values[base, candidate]:
+            evidence.append({"comparison_id": metric_id, "text": values})
         summary = {"comparison_id": cid, "detectable_difference": detectable, "groups": []}
         if decision == "hold":
             summary["hold_reason"] = reason
@@ -343,6 +478,8 @@ def build(conn, analysis_id: int, kind: str) -> dict | None:
         if not headline or priority.index(decision) > priority.index(verdict):
             verdict, headline = decision, reason
 
+    risks.extend(_observed_risks(conn, grading_run_id, evidence))
+    risks.extend(_classification_risks(conn, grading_run_id))
     content = {
         "schema_version": 1,
         "kind": kind,
@@ -351,11 +488,13 @@ def build(conn, analysis_id: int, kind: str) -> dict | None:
         "candidates": list(candidates.values()),
         "evidence": evidence,
         "premises": premises,
+        "risks": risks,
         "caveats": {"exploratory": exploratory, "grader_validated": grader_validated},
     }
     if kind in ("detail", "unified"):
         content["detail"] = _details(conn, grading_run_id, len(candidates), evidence)
         content["detail"]["pilot_comparisons"] = comparison_details
+    content = with_followup_evidence(conn, analysis_id, content)
     validate("report_content", content)
     row = conn.execute(
         """INSERT INTO sa_reports (experiment_id, analysis_id, kind, content)

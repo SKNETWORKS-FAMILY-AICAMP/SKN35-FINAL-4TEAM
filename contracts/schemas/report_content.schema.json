@@ -85,6 +85,37 @@
         }
       }
     },
+    "comparison_table": {
+      "description": "선택: 웹·PDF 공통 표시용 비교표. 단위 및 미측정 표시를 포함한 문자열이며 통계 계산에는 쓰지 않는다. 비교값은 저장된 비교 행, 예상 월 비용은 후보 스냅샷에 근거한다.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["baseline_label", "candidate_label", "verdict", "rows"],
+        "properties": {
+          "baseline_label": {"$ref": "common.schema.json#/$defs/label"},
+          "candidate_label": {"$ref": "common.schema.json#/$defs/label"},
+          "verdict": {"enum": ["adopt", "conditional", "hold", "reject"]},
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["metric", "baseline", "candidate", "change", "interval", "note"],
+              "properties": {
+                "metric": {"type": "string"},
+                "baseline": {"type": "string"},
+                "candidate": {"type": "string"},
+                "change": {"type": "string"},
+                "interval": {"type": "string"},
+                "note": {"type": "string"},
+                "comparison_id": {"$ref": "common.schema.json#/$defs/id"}
+              }
+            }
+          }
+        }
+      }
+    },
     "evidence": {
       "description": "근거 행 번호. 비교 수치는 comparison_id, 금지 행동처럼 풀이 하나가 근거면 trial_id",
       "type": "array",

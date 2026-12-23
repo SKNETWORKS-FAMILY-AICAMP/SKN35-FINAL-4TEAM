@@ -506,3 +506,25 @@ def test_another_agent_is_read_only_while_it_is_shared(experiment):
     conn.execute("UPDATE sa_agent_version_shares SET revoked_at=now() WHERE agent_version_id=%s", (version,))
     with pytest.raises(SnapshotError, match="찾을 수 없습니다"):
         build_config_snapshot(conn, candidate)
+
+
+def test_strict_setup_changes_the_hash_only_when_on():
+    assert AgentSetups.hash_of({**SETUP, "strict_tools": False}) == CLI["setup_hash"]
+    assert AgentSetups.hash_of({**SETUP, "strict_tools": True}) != CLI["setup_hash"]
+    with pytest.raises(ValueError, match="strict_tools"):
+        AgentSetups([{**SETUP, "strict_tools": "yes"}])
+
+
+@whole
+def test_strict_setup_shows_strict_tools_and_grades_the_original_answer(experiment, outside, monkeypatch):
+    """Docker Agent + OpenAI(Responses strict): 모양을 정하지 않은 answer 객체는 JSON 글로 받고 원래 모양으로 되돌려 채점."""
+    conn, ids = experiment
+    strict = {**SETUP, "strict_tools": True}
+    monkeypatch.setattr(AgentSetups, "find", lambda self, setup_hash: strict)   # 등록 해시 대조는 위 시험에서 봄
+    outside["steps"] = ["model", LIST, "model", ["submit_answer", {"answer": json.dumps(ANSWER)}]]
+    solve(conn, ids["trials"][1], AgentSetups([strict]))
+    assert saved(conn, ids["trials"][1])[:2] == ("finished", "completed")
+    answer = conn.execute("SELECT final_answer FROM sa_trials WHERE trial_id=%s", (ids["trials"][1],)).fetchone()[0]
+    assert (json.loads(answer) if isinstance(answer, str) else answer) == ANSWER
+    attrs = json.dumps([r[0] for r in conn.execute("SELECT attributes FROM sa_spans WHERE trial_id=%s", (ids["trials"][1],))])
+    assert '"gateway.strict_tools": true' in attrs

@@ -1,0 +1,72 @@
+"""Render stored analysis diagnostics without computing or changing verdicts."""
+
+import re
+
+STATISTIC_PATTERNS = {
+    "success_conclusion": re.compile(r"성공률\s*(?:의\s*)?(?:결론|판정|우월|비열등)|success_conclusion", re.I),
+    "next_experiment": re.compile(
+        r"다음\s*실험|추가(?:로)?\s*(?:필요|문항|유형|비용)|(?:문항|유형).*더\s*(?:필요|해야)|next_experiment", re.I
+    ),
+    "isolation_unverified": re.compile(r"격리\s*(?:기록|미확인|미검증|제외|확인)|isolation_unverified", re.I),
+}
+
+NEXT_STATUS = {
+    "finish_first": "남은 풀이를 먼저 끝내야 합니다.",
+    "not_applicable": "문항을 늘려서 해결할 수 있는 보류 사유가 아닙니다.",
+    "size_enough": "계산상 현재 유형 수로 충분합니다. 실패 원인을 먼저 확인하세요.",
+}
+
+
+def statistic_lines(rows: list[dict], aspects: set[str]) -> list[str]:
+    lines = []
+    for row in rows:
+        prefix = f"후보 {row['label']} − 기준 {row['baseline_label']}"
+        diagnostics = row.get("diagnostics") or {}
+        if row["metric"] == "success_rate":
+            if "success_conclusion" in aspects:
+                conclusion = (diagnostics.get("success_conclusion") or {}).get("text")
+                lines.append(f"{prefix} · 성공률 결론(채택 판정과 별개): "
+                             f"{conclusion or '저장된 결론 없음'}")
+            if "next_experiment" in aspects:
+                next_run = diagnostics.get("next_experiment") or {}
+                status = next_run.get("status")
+                extra = row.get("extra_needed") or {}
+                if status == "more_templates":
+                    total, templates, tasks, cost = (
+                        next_run.get("total_templates"), extra.get("templates"),
+                        extra.get("tasks"), extra.get("cost_krw"),
+                    )
+                    cost_text = (f"추정 {cost:,.2f}원" if cost is not None
+                                 and "추정 불가" not in (row.get("reason") or "") else "추정 불가")
+                    detail = (f"새 실험 전체 유형 {total}개, 현재 대비 추가 유형 {templates}개, "
+                              f"추가 문항 {tasks}개, 추가 비용 {cost_text}. "
+                              "기존 실험에 추가하여 재판정하는 뜻이 아니며 성공률 결론 기준입니다."
+                              if None not in (total, templates, tasks) else "저장된 필요량이 불완전합니다.")
+                else:
+                    detail = NEXT_STATUS.get(status, "저장된 다음 실험 계획 없음")
+                lines.append(f"{prefix} · 다음 실험: {detail}")
+                if status and row.get("reason"):
+                    lines.append(f"{prefix} · 판단 보류 및 표본 설계 참고: {row['reason']}")
+            if "isolation_unverified" in aspects:
+                count = ((row.get("exclusions") or {}).get("by_reason") or {}).get("isolation_unverified")
+                detail = f"{count}개 시행 쌍" if count is not None else "저장된 집계 없음"
+                lines.append(f"{prefix} · 격리 기록 미확인 제외: {detail}")
+        elif row["metric"] in {"cost_per_success", "latency_p50"} and row["metric"] in aspects:
+            metric = "성공 1건당 비용" if row["metric"] == "cost_per_success" else "풀이 시간 중앙값"
+            unit = "원" if row["metric"] == "cost_per_success" else "초"
+            if row["metric"] == "latency_p50" and row.get("n_tasks", 0) > 0:
+                baseline, candidate = row.get("baseline_value"), row.get("candidate_value")
+                if baseline is not None and candidate is not None:
+                    lines.append(f"{prefix} · {metric}: 기준 {baseline:,.2f}{unit}, 후보 {candidate:,.2f}{unit}")
+            ratio = diagnostics.get("ratio")
+            low, high, level = (diagnostics.get(k) for k in ("ratio_ci_low", "ratio_ci_high", "ratio_ci_level"))
+            if ratio is not None:
+                interval = (f" ({level * 100:g}% 구간 {low:.3f}~{high:.3f}배)"
+                            if None not in (low, high, level) else " (저장된 구간 없음)")
+                lines.append(f"{prefix} · {metric} 후보/기준 비율 {ratio:.3f}배{interval} · 참고용")
+            basis = {"wall_sec": "전체 경과 시간", "llm_sec+tool_sec": "LLM 시간 + 도구 시간"}.get(
+                diagnostics.get("time_basis")
+            )
+            if basis and row["metric"] == "latency_p50":
+                lines.append(f"{prefix} · 시간 측정 기준: {basis}")
+    return lines

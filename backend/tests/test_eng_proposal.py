@@ -244,7 +244,8 @@ def test_http_route(setup, engine_db, monkeypatch):
 
 
 def test_sample_size_gets_pool_and_settings(setup):
-    """③ sample_size 에 쓸 수 있는 유형 수·유형당 문항 수·반복·비교 수, settings 의 실측값을 키워드 인자로 넘김."""
+    """③ sample_size 에 쓸 수 있는 유형 수·유형당 문항 수·반복·비교 수·검정 종류를 키워드 인자로 넘김.
+    한 실험에서 잰 값이 다른 설계에 섞이지 않게 전역 settings 의 실측값은 읽지 않음."""
     conn, req, _ = setup
     seen = []
 
@@ -256,13 +257,13 @@ def test_sample_size_gets_pool_and_settings(setup):
     kw = seen[-1]
     assert (kw["available_templates"], kw["tasks_per_template"], kw["reps"]) == (1, 1.0, 3)
     assert kw["n_comparisons"] == max(1, len(req["candidate_ids"]) - 1)
-    assert "discordance" not in kw and "design_effect" not in kw   # settings 에 없으면 넘기지 않음 → 보수적 기본값
+    assert kw["test"] == "ni_then_sup"
     now = datetime.now(UTC)
-    for key, value in (("sample_size.discordance", 0.15), ("sample_size.design_effect", 2.0)):
+    for key, value in (("sample_size.discordance", 0.15), ("sample_size.template_corr", 0.3)):
         conn.execute("INSERT INTO sa_settings(scope,scope_ref,key,value,valid_from) VALUES ('global','',%s,%s,%s)",
                      (key, Jsonb(value), now - timedelta(seconds=1)))
     proposal.propose(conn, req, as_of=now, sample_size=spy)
-    assert (seen[-1]["discordance"], seen[-1]["design_effect"]) == (0.15, 2.0)
+    assert "discordance" not in seen[-1] and "template_corr" not in seen[-1]
 
 
 def test_shortfall_uses_available_and_warns(setup):

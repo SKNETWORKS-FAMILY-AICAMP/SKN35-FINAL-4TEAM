@@ -109,6 +109,8 @@ ERD·테이블 정의서를 고칠 때 이 표를 그대로 쓰면 됨. 이 파�
 | runner_token_hash | `runner_token_hash` |  |
 | runner_token_revoked_at | `runner_token_revoked_at` |  |
 | archived_at | `archived_at` | 0017 |
+| runner_link_code_hash | `runner_link_code_hash` | 0023 |
+| runner_link_expires_at | `runner_link_expires_at` | 0023 |
 
 ## agent_versions → `sa_agent_versions`
 

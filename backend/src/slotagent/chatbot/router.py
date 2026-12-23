@@ -20,6 +20,7 @@ from uuid import uuid4
 
 from langgraph.graph import END, START, StateGraph
 
+from slotagent.chatbot.statistics import STATISTIC_PATTERNS
 from slotagent.common.llm import ChatModel, ModelError, Price
 from slotagent.grading.eng_rules import single_fence
 from slotagent.orchestrator import runtime
@@ -35,6 +36,9 @@ ASPECTS = (
     "paired_trials",
     "cause",
     "detectable",
+    "success_conclusion",
+    "next_experiment",
+    "isolation_unverified",
     "overview",
 )
 MAX_INTENTS = 3
@@ -58,7 +62,7 @@ _MANUAL_TOPIC = re.compile(
     r"pdf|다운로드|실험\s*도중\s*중지", re.I,
 )
 _RESULT = re.compile(
-    r"판정|채택|보류|기각|성공률|정확|비용|가격|속도|응답\s*시간|지연|실패|근거|문항|도구|시행|"
+    r"판정|채택|보류|기각|성공률|정확|비용|가격|속도|(?:응답|풀이)\s*시간|지연|실패|근거|문항|도구|시행|"
     r"결과|리포트|차이|%p|구별|최소|검정력|비열등"
 )
 _ASPECT_NOUN = re.compile(
@@ -75,9 +79,10 @@ _PRIORITY = re.compile(r"(비용|성공률|정확도|응답\s*시간|지연)(?:�
 _EXPLICIT_GOAL = re.compile(r"목표|하고\s*싶|줄이고\s*싶|유지")
 _MENTION = re.compile(r"(?:실험|experiment)\s*#(\d{1,18})|(?:실험|experiment)\s*(\d{1,18})\s*번", re.I)
 _ASPECTS = {
+    **STATISTIC_PATTERNS,
     "success_rate": re.compile(r"성공률|정확도|정답률|accuracy", re.I),
     "cost_per_success": re.compile(r"비용|가격|절약|싼|싸|저렴|줄었|절감|cost", re.I),
-    "latency_p50": re.compile(r"속도|응답\s*시간|지연|빨라|느려|latency", re.I),
+    "latency_p50": re.compile(r"속도|(?:응답|풀이)\s*시간|시간\s*(?:차이|구간|중앙값)|지연|빨라|느려|latency", re.I),
     "verdict": re.compile(r"판정|채택|기각|보류|결론"),
     "hold_reason": re.compile(r"보류.*(?:왜|이유|사유)|왜.*보류"),
     "failed_trials": re.compile(r"실패한\s*(?:문항|사례|과제)|어디서\s*실패|실패.*(?:보여|어느)"),
@@ -124,13 +129,14 @@ def classify_rules(text: str, labels=()) -> dict:
         matched.add("status")
     if _PREP.search(body):
         matched.add("prep")
-    if _RESULT.search(body) or re.search(r"(?:그|아까)\s*(?:그\s*)?후보", body):
+    statistics_question = any(pattern.search(body) for pattern in STATISTIC_PATTERNS.values())
+    if _RESULT.search(body) or statistics_question or re.search(r"(?:그|아까)\s*(?:그\s*)?후보", body):
         matched.add("result")
     if _GUIDE.search(body):
         matched.add("guide")
     # 개념 질문(뭐야·뜻)과 결과 질문(값·차이)이 겹치면 값 요청·대상 지시가 있는 쪽을 고릅니다.
     if "result" in matched and "guide" in matched and not _COMPOUND.search(body):
-        if _SCOPED.search(body) or (_ASPECT_NOUN.search(body) and _VALUE.search(body)):
+        if _SCOPED.search(body) or ((statistics_question or _ASPECT_NOUN.search(body)) and _VALUE.search(body)):
             matched.discard("guide")
         else:
             matched.discard("result")
@@ -176,7 +182,8 @@ class LLMRouter:
                     "SlotAgent 챗봇 질문의 의도를 분류하세요. JSON 객체 하나만 답하세요. "
                     '{"intents": ["result"|"status"|"guide"|"prep"|"out_of_scope", ...], '
                     '"aspects": ["success_rate"|"cost_per_success"|"latency_p50"|"verdict"|"hold_reason"|'
-                    '"failed_trials"|"paired_trials"|"cause"|"detectable"|"overview", ...]}. '
+                    '"failed_trials"|"paired_trials"|"cause"|"detectable"|"overview"|'
+                    '"success_conclusion"|"next_experiment"|"isolation_unverified", ...]}. '
                     "result 는 완료된 실험의 판정·수치·근거를 묻는 질문, status 는 실행 진행, "
                     "guide 는 사용법·용어 설명입니다. 범위 밖이면 out_of_scope 만 쓰세요."
                 )},
