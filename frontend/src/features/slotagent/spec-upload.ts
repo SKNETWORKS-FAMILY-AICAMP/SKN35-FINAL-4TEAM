@@ -12,7 +12,7 @@ const maxBytes = 1024 * 1024;
 const object = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === "object" && !Array.isArray(value);
 
-export async function readAgentSpec(file: File): Promise<RegisterAgentRequest> {
+export async function readAgentSpec(file: File, connectionType: "spec_upload" | "runner" = "spec_upload"): Promise<RegisterAgentRequest> {
   if (file.size > maxBytes) throw new Error("1MB 이하의 설정 파일을 골라 주세요.");
   if (!/\.(json|ya?ml)$/i.test(file.name)) throw new Error("확장자가 .json, .yaml, .yml인 설정 파일을 골라 주세요.");
 

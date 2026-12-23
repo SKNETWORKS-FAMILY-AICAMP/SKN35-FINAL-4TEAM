@@ -398,10 +398,12 @@ test("criterion is a radio group, detail view lives in the address and equal cou
 test("registration steps follow back and forward and keep what was typed", async ({ page }) => {
   await page.goto("/");
   await openRegistration(page);
-  await page.getByRole("button", { name: /내 PC에서 실행해 연결/ }).click();
+  // 설정 파일 없이 입력만으로 넘어가는 방식(API)으로 확인한다. Runner는 서버 등록이라 설정 파일이 있어야 다음 단계로 간다
+  await page.getByRole("button", { name: /API 주소로 점검/ }).click();
   await expect(page.getByRole("heading", { name: "에이전트를 소개해 주세요" })).toBeFocused();
-  await expect(page).toHaveURL(/view=register&method=runner&rstep=1/);
+  await expect(page).toHaveURL(/view=register&method=api&rstep=1/);
   await expect(page).toHaveTitle("에이전트 소개 · 에이전트 등록 · SlotAgent");
+  await page.getByLabel("API 주소").fill("https://example.com/agent");
   await page.getByLabel("에이전트 이름").fill("기억할 에이전트");
   await page.getByLabel("어떤 일을 맡고 있나요?").fill("배포를 확인해요");
   await page.getByLabel("에이전트에게 주는 기본 지시").fill("확인한 것만 답해요");
@@ -413,7 +415,7 @@ test("registration steps follow back and forward and keep what was typed", async
   await page.goBack();
   await expect(page.getByRole("heading", { name: "에이전트를 어떻게 등록할까요?" })).toBeVisible();
   await page.goBack();
-  await expect(page.getByRole("button", { name: /내 PC에서 실행해 연결/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /API 주소로 점검/ })).toHaveCount(0);
   await page.goForward(); await page.goForward();
   await expect(page.getByLabel("에이전트 이름")).toHaveValue("기억할 에이전트");
   await page.reload();
@@ -425,7 +427,7 @@ test("registration steps follow back and forward and keep what was typed", async
   await page.getByRole("button", { name: "취소", exact: true }).click();
   await page.getByRole("button", { name: "지우고 나가기" }).click();
   await page.getByRole("button", { name: "에이전트 등록", exact: true }).click();
-  await page.getByRole("button", { name: /내 PC에서 실행해 연결/ }).click();
+  await page.getByRole("button", { name: /API 주소로 점검/ }).click();
   await expect(page.getByLabel("에이전트 이름")).toHaveValue("");
 });
 

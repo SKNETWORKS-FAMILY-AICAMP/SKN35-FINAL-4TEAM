@@ -15,7 +15,7 @@ export type RegistrationMethod = "api" | "file" | "runner";
 type Method = RegistrationMethod;
 const methods = {
   file: { title: "설정 파일로 등록", description: "에이전트 설정 파일(JSON·YAML)을 올려 서버에 등록해요.", icon: FileJson, soon: false },
-  runner: { title: "내 PC에서 실행해 연결", description: "내 PC나 CI에서 에이전트를 실행해 연결하는 방식이에요.", icon: Laptop, soon: true },
+  runner: { title: "내 PC에서 실행해 연결", description: "설정 파일을 서버에 등록하고, 연결 코드로 내 PC나 CI의 Runner를 연결해요.", icon: Laptop, soon: false },
   api: { title: "API 주소로 점검", description: "API 주소로 지금 상태만 점검하는 방식이에요. 도구를 바꿔 비교할 수는 없어요.", icon: Cable, soon: true },
 };
 // 뒤로 가기로 등록 화면을 벗어났다 돌아와도 입력이 남도록 탭 안에만 보관한다.
@@ -64,7 +64,7 @@ export function Registration({ method, step, onPlace, onRegistered, onSave: save
   // 주소로 바로 뒤 단계에 왔는데 앞 단계 입력이 없으면 첫 단계로 돌린다.
   useEffect(() => {
     if (!method || step === 0) return;
-    const ready = (method !== "file" || uploaded) && name.trim() && (method === "file" || job.trim()) && prompt.trim();
+    const ready = (method === "api" || uploaded) && name.trim() && (method !== "api" || job.trim()) && prompt.trim();
     if (!ready) onPlace(method, 0, true);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [method, step]);
@@ -113,8 +113,8 @@ export function Registration({ method, step, onPlace, onRegistered, onSave: save
         try { const parsed = new URL(url); if (!["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password || parsed.search || parsed.hash) throw new Error(); }
         catch { setError("http:// 또는 https://로 시작하고, 아이디·비밀번호나 ?·# 뒤의 값이 없는 주소를 넣어 주세요."); return; }
       }
-      if (method === "file" && !uploaded) { setError("먼저 JSON·YAML 설정 파일을 골라 주세요."); return; }
-      if (!name.trim() || (method !== "file" && !job.trim())) { setError("에이전트 이름과 맡은 일을 입력해 주세요."); return; }
+      if ((method === "file" || method === "runner") && !uploaded) { setError("먼저 JSON·YAML 설정 파일을 골라 주세요."); return; }
+      if (!name.trim() || (method === "api" && !job.trim())) { setError("에이전트 이름과 맡은 일을 입력해 주세요."); return; }
     }
     if (step === 0 && (!prompt.trim() || !model.trim() || !Number.isFinite(temperature) || temperature < 0 || temperature > 2)) { setError("기본 지시와 모델 버전을 입력하고, 답변 다양성(온도)은 0~2 사이로 맞춰 주세요."); return; }
     if (step === 1 && tools.length && (access.some((t) => t.access === "unknown") || !confirmed)) { setError("도구마다 읽기·쓰기를 고르고, 아래 확인란에 체크해 주세요."); return; }
@@ -171,13 +171,16 @@ export function Registration({ method, step, onPlace, onRegistered, onSave: save
     <h2 className="receipt-sub">바꿔 볼 수 있는 부분</h2>
     <ul className="receipt-slots">{receipt.slots.map((slot) => <li key={slot.slot_id}><b>{slot.name}</b><span className="muted">{slot.comparable ? "다른 도구로 바꿔 비교할 수 있어요" : "지금 상태 점검만 할 수 있어요"}</span></li>)}</ul>
     <p className="small muted">등록 번호: 에이전트 #{receipt.agent_id} · 버전 #{receipt.agent_version_id} · 문의할 때 알려 주세요.</p>
-    <div className="page-actions"><Button variant="outline" onClick={() => onSave(serverAgent(receipt))}>내 에이전트 보기</Button>
+    {method === "runner" && <p className="note">Runner를 연결할 준비가 됐어요. 내 에이전트에서 연결 코드를 받은 뒤 login → doctor → run 순서로 실행해 주세요. 아직 Runner가 연결된 것은 아니에요.</p>}
+    <div className="page-actions">{method === "runner"
+      ? <Button variant="outline" asChild><Link href="/login">연결 코드 받기 (내 에이전트)</Link></Button>
+      : <Button variant="outline" onClick={() => onSave(serverAgent(receipt))}>내 에이전트 보기</Button>}
     {receipt.slots.filter((slot) => slot.comparable).map((slot) => <Button key={slot.slot_id} asChild>
       <Link href={`/live?version=${receipt.agent_version_id}&slot=${slot.slot_id}`}>{slot.name} 비교 만들기</Link>
     </Button>)}</div>
   </section>;
 
-  if (!method) return <><div className="screen-title"><h1 ref={heading} tabIndex={-1}>에이전트를 어떻게 등록할까요?</h1><p className="muted">편한 방식으로 시작해요. 쓰고 있는 에이전트 설정은 바뀌지 않아요.</p></div>{(() => { const card = ([id, item]: [string, (typeof methods)[Method]]) => <button className={`select-card${item.soon ? " soon" : ""}`} key={id} onClick={() => { if (id !== "file") { setUploaded(null); setTools([]); setAccess([]); setFile(""); setDiscovery("pending"); setConfirmed(false); setWriteMode("mock"); } setError(""); setMethod(id as Method); }}><span className="service-icon"><item.icon size={22} /></span><h3>{item.title}{item.soon && <span className="pill soon">준비 중</span>}</h3><p>{item.description}</p></button>;
+  if (!method) return <><div className="screen-title"><h1 ref={heading} tabIndex={-1}>에이전트를 어떻게 등록할까요?</h1><p className="muted">편한 방식으로 시작해요. 쓰고 있는 에이전트 설정은 바뀌지 않아요.</p></div>{(() => { const card = ([id, item]: [string, (typeof methods)[Method]]) => <button className={`select-card${item.soon ? " soon" : ""}`} key={id} onClick={() => { if (id !== method) { setUploaded(null); setTools([]); setAccess([]); setFile(""); setDiscovery("pending"); setConfirmed(false); setWriteMode("mock"); } setError(""); setMethod(id as Method); }}><span className="service-icon"><item.icon size={22} /></span><h3>{item.title}{item.soon && <span className="pill soon">준비 중</span>}</h3><p>{item.description}</p></button>;
     const list = Object.entries(methods) as [string, (typeof methods)[Method]][];
     return <><div className="connect-options ready">{list.filter(([, item]) => !item.soon).map(card)}</div><section className="soon-methods" aria-labelledby="soon-title"><h2 id="soon-title">준비 중인 방식</h2><p className="small muted">아직 실제로 연결하지 않아요. 고르면 이름·지시 같은 기본 정보만 이 브라우저에 저장돼요.</p><div className="connect-options">{list.filter(([, item]) => item.soon).map(card)}</div></section></>; })()}<div className="card" style={{ marginTop: 24 }}><div className="row"><Braces size={22} /><div><h3>연결 없이 먼저 둘러볼래요</h3><p className="small muted">GitHub 도우미 예시로 비교 과정을 체험해요.</p></div><Button variant="outline" className="ml-auto" onClick={() => onSave({ ...sampleAgent })}>예시 에이전트 사용하기</Button></div></div><Button variant="ghost" onClick={leave}><ArrowLeft size={16} /> 돌아가기</Button>{leaveConfirm}</>;
 
