@@ -7,7 +7,9 @@
 - 결과 문서 5·8절에 더함. 정할 것 4개는 `decisions_pending.md` 맨 위. README 에 본실험 절을 넣고 현황표를 12/23 으로 고침.
 - ④ 의 `verify/slotbot-audit-review-1222`(`0024`) 검토: 사본에서 관련 시험 통과, Neon 적용 전제 이상 없음(적용은 안 함). 고칠 것은 글에.
 - 보낸 글(12/23): `D:\final_test\to_role2\main_run_grading_1223.md`, `D:\final_test\to_role4\chat_0024_review_1223.md`. 스크립트 `D:\final_test\main_run_plan_1221\check\`(`evidence_shape.py`, `channel_effect.py`, `judge_only_*.py`).
-- 남은 것: ② 답, ④ 의 `0024` 수정 뒤 공용 DB 적용 → `dev` 합치기.
+- `verify/report-interpretation-1222` 검토: 시험은 통과하지만 **합치기 전에 고칠 것 있음**. 실제 리포트 16 첫 장이 종합 판정 "기각"(H) 아래에 D 의 수치를 보여 D 가 기각된 것처럼 읽힘(`dev` 의 첫 장 카드도 같은 문제). 글 `D:\final_test\to_role4\report_interpretation_review_1223.md`(아직 안 보냄).
+- 저장된 리포트 15·16 은 위험 요인 수정(`9acdcc3b`) 전 코드로 만들어져 금지 행동 18건이 위험 요인에 없음. 같은 분석에는 리포트가 하나라(`ON CONFLICT DO NOTHING`) 다시 만드는 방법을 정해야 함.
+- 남은 것: ② 답, ④ 의 `0024` 수정 뒤 공용 DB 적용 → `dev` 합치기, ④ 의 리포트 첫 장 수정 뒤 15·16 다시 만들기.
 
 ## 2026-12-23 · Claude · taemin (본실험 결과 문서, 0원)
 
