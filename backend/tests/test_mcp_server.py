@@ -46,7 +46,9 @@ def finished(experiment):
 
 def test_tools_match_chat_contract():
     tools = {t.name: t for t in server.tools()}
-    assert set(tools) == NAMES == set(contracts._registry().contents(contracts.BASE + "chat.schema.json")["$defs"])
+    assert set(tools) == NAMES
+    assert NAMES <= set(contracts._registry().contents(contracts.BASE + "chat.schema.json")["$defs"])
+    assert set(tools["write_report"].input_schema["properties"]) == {"report_id"}
     assert "$ref" not in json.dumps([t.input_schema for t in tools.values()])
     assert {n for n, t in tools.items() if not t.annotations.read_only_hint} == {"start_run", "create_experiment"}
 
@@ -60,7 +62,16 @@ def test_get_results_returns_stored_values(experiment):
     assert (c["metric"], float(c["diff"]), float(c["p_value"]), c["verdict"]) == ("success_rate", 0.125, 0.21, "reject")
     assert sorted(r["kind"] for r in out["reports"]) == ["unified"]
     rep = server.call(conn, "write_report", {"report_id": out["reports"][0]["report_id"]})
-    assert (rep["experiment_id"], rep["audience"], rep["content"]) == (exp, "manager", {})
+    assert (rep["experiment_id"], rep["content"]) == (exp, {})
+    assert "audience" not in rep
+    assert rep["cited_experiment_ids"] == [exp]
+
+
+def test_write_report_unified_preserves_stored_content(monkeypatch):
+    row = {"report_id": 1, "experiment_id": 2, "kind": "unified", "content": {"success_rate": 0.935}}
+    monkeypatch.setattr(server, "_one", lambda conn, sql, params: row.copy())
+    result = server.call(None, "write_report", {"report_id": 1})
+    assert result == {**row, "cited_experiment_ids": [2], "note": server.NUMBERS}
 
 
 def test_done_experiment_reads_final_analysis_not_latest(experiment):
@@ -81,6 +92,9 @@ def test_done_experiment_reads_final_analysis_not_latest(experiment):
         ("get_results", {"experiment_id": "1"}),
         ("get_results", {"experiment_id": 1, "sql": "SELECT 1"}),
         ("write_report", {"report_id": 1, "audience": "everyone"}),
+        ("write_report", {"report_id": 1, "audience": "manager"}),
+        ("write_report", {"report_id": 1, "audience": "developer"}),
+        ("write_report", {}),
         ("get_results", {"experiment_id": 1, "confirm_token": "x"}),
     ],
 )

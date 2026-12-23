@@ -59,8 +59,7 @@
       "description": "이미 만든 리포트를 쉬운 말로 다시 씀. 숫자는 reports.content 것만 (FR-BOT-02)",
       "type": "object", "additionalProperties": false, "required": ["report_id"],
       "properties": {
-        "report_id": { "$ref": "common.schema.json#/$defs/id" },
-        "audience": { "enum": ["manager", "developer"], "default": "manager" }
+        "report_id": { "$ref": "common.schema.json#/$defs/id" }
       }
     }
   }
