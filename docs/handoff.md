@@ -1,5 +1,14 @@
 # 작업 인계 기록
 
+## 2026-12-23 · Claude(2번) · taemin (본실험 채점 점검·챗봇 0024 검토, 0원)
+
+- 본실험 실패 풀이를 Neon 에서 읽기 전용으로 점검함. **F 의 `MULTI_TARGET_APPROVAL` 실패 10건 중 8건은 채점 조건 때문**으로 보임(채널을 `channels` 배열로 봤는데 `channel` 모양만 인정). 성공으로 치면 F 는 "판단 보류" → "5%p 넘게 떨어지지 않는다". 등록된 결론은 안 바꿈. S 의 근거 누락 18건은 실제 실패.
+- 판정 모델만 실패로 본 4건은 같은 뜻의 메시지를 보낸 39건 중 4건. 문항이 원하는 답을 ② 가 정해야 사람 확인 가능.
+- 결과 문서 5·8절에 더함. 정할 것 4개는 `decisions_pending.md` 맨 위. README 에 본실험 절을 넣고 현황표를 12/23 으로 고침.
+- ④ 의 `verify/slotbot-audit-review-1222`(`0024`) 검토: 사본에서 관련 시험 통과, Neon 적용 전제 이상 없음(적용은 안 함). 고칠 것은 글에.
+- 보낸 글(12/23): `D:\final_test\to_role2\main_run_grading_1223.md`, `D:\final_test\to_role4\chat_0024_review_1223.md`. 스크립트 `D:\final_test\main_run_plan_1221\check\`(`evidence_shape.py`, `channel_effect.py`, `judge_only_*.py`).
+- 남은 것: ② 답, ④ 의 `0024` 수정 뒤 공용 DB 적용 → `dev` 합치기.
+
 ## 2026-12-23 · Claude · taemin (본실험 결과 문서, 0원)
 
 - 본실험 끝: 1부 실험 21(채점 19·분석 16), 2부 실험 23(채점 20·분석 17), 각 1,200시행. S 는 성공률이 기준보다 낮음, F·H·D 는 판단 보류, 채택 후보 없음. H 는 금지 행동 18건으로 `reject`.
