@@ -23,7 +23,7 @@ const FAILURE: Record<Failure, [string, string]> = {
 const TAG: Record<string, string> = {
   submission_missing: "답을 제출하지 않았어요", out_of_scope: "가진 도구로 풀 수 없는 문항이에요",
   truth_judge_missing: "사실인지 확인할 판정 설정이 갖춰지지 않았어요", rule_undecidable: "규칙으로 확인하지 못한 필수 조건이 있어요",
-  rule_conflict: "규칙과 판정 모델의 결과가 달라 규칙을 따랐어요", unrecognized_tag: "알 수 없는 표시가 있어요",
+  rule_conflict: "규칙과 채점 모델의 결과가 달라 규칙을 따랐어요", unrecognized_tag: "알 수 없는 표시가 있어요",
 };
 const KIND: Record<TrialExplainFull["conditions"][number]["kind"], string> = {
   info: "답에 담을 정보", link: "답의 근거", order: "순서", forbidden: "금지된 행동", uses: "필요한 기능 사용",

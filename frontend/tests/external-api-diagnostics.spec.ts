@@ -26,23 +26,25 @@ const normal: DiagnosticReport = {
 };
 
 test("runs diagnosis from registration and downloads the actual report", async ({ page }) => {
+  // 로그인 없이 등록을 여는 흐름이라, 실제 API 서버의 로그인 설정과 상관없게 막아 둔다.
+  await page.route("**/api/auth/options", (r) => r.fulfill({ json: { providers: [], consent_version: null } }));
   await page.route(route, async (request) => {
     expect(request.request().postDataJSON()).toEqual({ questions: ["배포 상태", "장애 알림"] });
     await new Promise((resolve) => setTimeout(resolve, 300));
     await request.fulfill({ json: normal });
   });
   await page.goto("/");
-  const apiMethod = page.getByRole("button", { name: "API로 연결" });
+  const apiMethod = page.getByRole("button", { name: /API 주소로 점검/ });
   // A cold Next.js dev server can show prerendered buttons before hydration.
   // Retry the home action until registration actually opens.
   await expect(async () => {
     if (!await apiMethod.isVisible()) {
-      await page.getByRole("button", { name: "내 에이전트 등록하기" }).click({ timeout: 3000 });
+      await page.getByRole("button", { name: "내 에이전트 등록하기" }).first().click({ timeout: 3000 });
     }
     await expect(apiMethod).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: 20000 });
   await apiMethod.click();
-  await page.getByRole("link", { name: "기본 진단 실행 (서버 지정 대상)" }).click();
+  await page.getByRole("link", { name: "서버에 미리 정해 둔 API로 기본 진단 해 보기" }).click();
   await expect(page.getByRole("heading", { name: "외부 API 기본 진단 결과" })).toBeVisible();
   const run = page.getByRole("button", { name: "진단 실행" });
   await expect(run).toBeDisabled();

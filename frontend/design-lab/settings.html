@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SlotAgent · 설정 데모</title>
+<style>
+:root{--bg:#f5f6fa;--card:#fff;--ink:#16203a;--ink2:#4a5470;--muted:#6f7891;--line:#e3e7f0;--subtle:#f1f3f8;
+--brand:#4f56d9;--brandSoft:#eef0ff;--green:#0f8a60;--greenSoft:#e5f7ef;--amber:#a87406;--amberSoft:#fff5df;
+--red:#c63c4e;--redSoft:#ffeef0;--blue:#2f6fc9;--blueSoft:#e8f1fc}
+:root[data-theme="dark"]{--bg:#0e1017;--card:#171a24;--ink:#eceef5;--ink2:#c0c5d4;--muted:#949bb0;--line:#2a2f3d;--subtle:#1d212d;
+--brand:#8d92ff;--brandSoft:#23264a;--green:#3ccf98;--greenSoft:#12301f;--amber:#f0b84a;--amberSoft:#33280f;
+--red:#ff7d8c;--redSoft:#3a1a20;--blue:#6fa8f0;--blueSoft:#16263a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-size:15px;line-height:1.5;word-break:keep-all}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+
+.menu{position:fixed;inset:0 auto 0 0;width:224px;border-right:1px solid var(--line);padding:28px 15px;display:flex;flex-direction:column;gap:6px;background:linear-gradient(#dbe7f5,#eef2f8 42%,var(--card) 78%)}
+:root[data-theme="dark"] .menu{background:linear-gradient(#10304f,#13223f 42%,var(--card) 78%)}
+.brand{display:flex;gap:10px;align-items:center;font-weight:700;font-size:21px;padding:0 12px 40px}
+.brand i{width:26px;height:26px;border-radius:7px;background:var(--ink);position:relative}
+.brand i:after{content:"";position:absolute;left:10px;top:5px;width:6px;height:16px;border-radius:2px;background:#5b8cff}
+.menu a{height:42px;display:flex;align-items:center;padding:0 13px;border-radius:8px;color:var(--ink2);text-decoration:none;font-size:14px;font-weight:500}
+.menu a.on{background:var(--card);color:var(--brand);font-weight:600}
+.me{margin-top:auto;display:flex;gap:10px;align-items:center;padding:12px;font-size:13px}
+.me small{display:block;color:var(--muted);font-size:11px}
+.ava{width:34px;height:34px;border-radius:50%;background:var(--brandSoft);color:var(--brand);display:grid;place-items:center;font-weight:700}
+
+.wrap{margin-left:224px;padding:44px 48px 140px}
+.page{max-width:1000px;margin:auto}
+h1{font-size:30px;letter-spacing:-1px;margin:0 0 8px}
+.lead{color:var(--muted);margin:0 0 28px}
+
+.layout{display:grid;grid-template-columns:180px minmax(0,1fr);gap:32px;align-items:start}
+.snav{position:sticky;top:24px;display:flex;flex-direction:column;gap:2px}
+.snav a{padding:9px 12px;border-radius:8px;color:var(--ink2);text-decoration:none;font-size:14px}
+.snav a:hover{background:var(--subtle)}
+.snav a.on{background:var(--brandSoft);color:var(--brand);font-weight:600}
+
+section.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 24px;margin-bottom:22px;scroll-margin-top:24px}
+.card>header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 0 14px;border-bottom:1px solid var(--line)}
+.card>header h2{font-size:18px;margin:0}
+.card>header p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.set{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
+.set:last-child{border-bottom:0}
+.set b{font-weight:600;font-size:15px}
+.set .d{font-size:13px;color:var(--muted);margin:4px 0 0}
+.ctrl{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.info{display:flex;gap:10px;align-items:flex-start;background:var(--greenSoft);color:var(--green);border-radius:12px;padding:12px 14px;font-size:13px;margin:16px 0}
+.info b{font-weight:700}
+
+.seg{display:inline-flex;background:var(--subtle);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;padding:7px 14px;border-radius:8px;font-size:13px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 3px #16203a14}
+select,input[type=text],input[type=number],input[type=password]{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px;font-size:14px;min-width:0}
+input[type=number]{width:120px;text-align:right}
+.unit{font-size:13px;color:var(--muted)}
+.btn{white-space:nowrap;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;font-size:13px;font-weight:600;text-decoration:none;color:var(--ink)}
+.btn:hover{background:var(--subtle)}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.btn.primary:hover{background:var(--brand);border-color:var(--brand)}
+.btn.danger{color:var(--red);border-color:var(--red)}
+.btn.danger.fill{background:var(--red);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.pill{font-size:12px;font-weight:600;padding:3px 10px;border-radius:20px;white-space:nowrap}
+.pill.ok{background:var(--greenSoft);color:var(--green)}
+.pill.off{background:var(--subtle);color:var(--muted)}
+.pill.warn{background:var(--amberSoft);color:var(--amber)}
+.pill.bad{background:var(--redSoft);color:var(--red)}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:13px;color:var(--ink2)}
+
+.sub-h{font-size:13px;color:var(--muted);font-weight:600;margin:18px 0 2px}
+.list{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}
+.list td{padding:14px 0;border-top:1px solid var(--line);vertical-align:middle}
+.list tr:first-child td{border-top:0}
+.list td:last-child{text-align:right;white-space:nowrap}
+.list .sub{display:block;font-size:12px;color:var(--muted)}
+.prov{display:flex;gap:12px;align-items:center}
+.prov i{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:13px;color:#fff;flex:none}
+
+.usage{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;padding:18px 0}
+.usage>div{background:var(--subtle);border-radius:12px;padding:14px 16px}
+.usage small{color:var(--muted);font-size:12px}
+.usage strong{display:block;font-size:22px;margin:6px 0 8px}
+.usage p{margin:8px 0 0;font-size:12px;color:var(--muted)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--brand);border-radius:3px}
+.bar span.w{background:var(--amber)}
+
+.danger-zone{border-color:color-mix(in srgb,var(--red) 40%,var(--line))}
+.danger-zone>header h2{color:var(--red)}
+
+.savebar{position:fixed;left:50%;bottom:24px;translate:-50% 140%;margin-left:112px;display:flex;gap:16px;align-items:center;background:var(--ink);color:var(--card);padding:12px 14px 12px 22px;border-radius:14px;box-shadow:0 12px 40px #16203a40;transition:translate .25s ease;z-index:20;font-size:14px}
+.savebar.show{translate:-50% 0}
+.savebar .btn{border-color:transparent}
+.savebar .ghost{background:transparent;color:var(--card)}
+.savebar .ghost:hover{background:#ffffff1a}
+.toast{position:fixed;left:50%;margin-left:112px;bottom:90px;translate:-50% 0;background:var(--card);border:1px solid var(--line);padding:12px 20px;border-radius:12px;font-size:13px;box-shadow:0 8px 30px #20233222;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
+.toast.show{opacity:1}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:26px;width:min(440px,calc(100% - 32px))}
+dialog::backdrop{background:#17203866}
+dialog h2{margin:0 0 10px;font-size:19px}
+dialog p{font-size:14px;color:var(--ink2);line-height:1.7;margin:0 0 12px}
+dialog label{font-size:13px;font-weight:600;display:block;margin-bottom:6px}
+dialog input{width:100%}
+dialog small{display:block;font-size:12px;color:var(--muted);margin-top:6px}
+dialog .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+
+@media (max-width:900px){.layout{grid-template-columns:1fr}.snav{position:static;flex-direction:row;flex-wrap:wrap}.usage{grid-template-columns:1fr}}
+@media (max-width:760px){.menu{display:none}.wrap{margin-left:0;padding:24px 16px 140px}.set{grid-template-columns:1fr}.ctrl{justify-content:flex-start}.savebar,.toast{margin-left:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<nav class="menu" aria-label="주 메뉴">
+  <div class="brand"><i></i>SlotAgent</div>
+  <a href="#">홈</a><a href="#">새 비교</a><a href="#">내 에이전트</a><a href="#">비교 기록</a><a href="#" class="on" aria-current="page">설정</a>
+  <div class="me"><span class="ava">민</span><div>박민하<small>Plus 요금제</small></div></div>
+</nav>
+
+<div class="wrap">
+<div class="page">
+  <h1>설정</h1>
+  <p class="lead">계정, 비교 기본값, 모델 연결과 데이터를 관리해요.</p>
+
+  <div class="layout">
+    <nav class="snav" aria-label="설정 메뉴">
+      <a href="#account">계정</a>
+      <a href="#display">화면</a>
+      <a href="#defaults">비교 기본값</a>
+      <a href="#conn">연결 상태</a>
+      <a href="#usage">사용량</a>
+      <a href="#data">데이터</a>
+    </nav>
+
+    <div id="sections">
+    <section class="card" id="account">
+      <header><div><h2>계정</h2></div></header>
+      <div class="set"><div><b>이름</b><p class="d">비교 기록과 공유 보고서에 작성자로 표시돼요.</p></div><div class="ctrl"><input type="text" value="박민하" maxlength="30" aria-label="이름" /></div></div>
+      <div class="set"><div><b>이메일</b><p class="d">로그인할 때 쓰는 주소예요.</p></div><div class="ctrl"><span class="mono">minha@team4.dev</span></div></div>
+      <div class="set"><div><b>비밀번호</b><p class="d">마지막 변경 47일 전</p></div><div class="ctrl"><button class="btn" type="button" id="pwBtn">비밀번호 변경</button></div></div>
+    </section>
+
+    <section class="card" id="display">
+      <header><div><h2>화면</h2><p>이 기기에서만 적용돼요.</p></div></header>
+      <div class="set"><div><b>테마</b><p class="d">시스템을 고르면 운영체제 설정을 따라가요.</p></div><div class="ctrl"><div class="seg" data-group="theme" data-instant><button type="button" aria-pressed="true" data-v="light">밝게</button><button type="button" aria-pressed="false" data-v="dark">어둡게</button><button type="button" aria-pressed="false" data-v="system">시스템</button></div></div></div>
+      <div class="set"><div><b>결과 보기 방식</b><p class="d">쉽게 보기는 판정과 이유만, 자세히 보기는 신뢰 구간과 문항별 결과까지 보여 줘요.</p></div><div class="ctrl"><div class="seg" data-group="detail"><button type="button" aria-pressed="true">쉽게 보기</button><button type="button" aria-pressed="false">자세히 보기</button></div></div></div>
+    </section>
+
+    <section class="card" id="defaults">
+      <header><div><h2>비교 기본값</h2><p>새 비교를 시작할 때 미리 채워져요. 비교마다 바꿀 수 있어요.</p></div></header>
+      <div class="set"><div><b>하루 사용 횟수</b><p class="d">한 달 예상 비용을 이 값으로 계산해요. 기존 기록은 당시 기준을 유지해요.</p></div><div class="ctrl"><input type="number" min="1" max="100000" value="1200" aria-label="하루 사용 횟수" id="daily" /><span class="unit">회 / 일</span></div></div>
+      <div class="set"><div><b>기본 판단 기준</b><p class="d">여러 후보 중 무엇을 추천할지 정하는 우선순위예요.</p></div><div class="ctrl"><div class="seg" data-group="pref"><button type="button" aria-pressed="false">정확도 우선</button><button type="button" aria-pressed="true">균형</button><button type="button" aria-pressed="false">비용 우선</button></div></div></div>
+      <div class="info" role="note"><span aria-hidden="true">✓</span><span><b>시험 중 쓰기 동작은 항상 막혀 있어요.</b> 이슈 생성, 메시지 전송처럼 되돌릴 수 없는 동작은 실제로 실행하지 않아요. 이 설정은 끌 수 없어요.</span></div>
+    </section>
+
+    <section class="card" id="conn">
+      <header><div><h2>연결 상태</h2><p>비교에 쓰는 모델과 내 Runner의 상태예요. 마지막 확인 <span id="checkedAt">5분 전</span></p></div><button class="btn" type="button" id="recheck">다시 확인</button></header>
+      <div class="info" role="note"><span aria-hidden="true">✓</span><span><b>API 키를 입력할 필요가 없어요.</b> 모델 연결은 SlotAgent 서버에서 관리하고, 내 도구에 쓰는 키와 Runner 개인키는 내 PC의 Runner에만 보관돼요. 키를 이 화면이나 명세 파일, 챗봇에 올리지 마세요.</span></div>
+      <h3 class="sub-h">비교 후보 모델</h3>
+      <table class="list" id="modelList">
+        <tr><td><div class="prov"><i style="background:#c96442">C</i><div>Claude<span class="sub">비교 후보로 쓸 수 있어요</span></div></div></td><td><span class="pill ok">사용 가능</span></td></tr>
+        <tr><td><div class="prov"><i style="background:#10a37f">G</i><div>GPT<span class="sub">비교 후보로 쓸 수 있어요</span></div></div></td><td><span class="pill ok">사용 가능</span></td></tr>
+        <tr><td><div class="prov"><i style="background:#4285f4">G</i><div>Gemini<span class="sub">응답이 평소보다 느려요. 비교 시간이 길어질 수 있어요</span></div></div></td><td><span class="pill warn">지연</span></td></tr>
+        <tr><td><div class="prov"><i style="background:#4d6bfe">D</i><div>DeepSeek<span class="sub">아직 지원하지 않아요</span></div></div></td><td><span class="pill off">준비 중</span></td></tr>
+      </table>
+      <h3 class="sub-h">내 Runner</h3>
+      <div class="set" style="border-bottom:0"><div><b>team4-laptop <span class="pill ok" id="runnerPill">연결됨</span></b><p class="d" id="runnerMeta">Runner v1.2.0 · 마지막 신호 3분 전 · 내 도구는 이 PC에서 실행돼요</p></div><div class="ctrl"><a class="btn" href="#">설치·설정 안내</a></div></div>
+    </section>
+
+    <section class="card" id="usage">
+      <header><div><h2>사용량</h2><p>Plus 요금제 · 12월 5일 ~ 1월 4일</p></div><a class="btn" href="pricing.html">요금제 보기</a></header>
+      <div class="usage">
+        <div><small>이번 달 비교</small><strong>18 / 30회</strong><div class="bar"><span style="width:60%"></span></div><p>1월 5일에 다시 30회로 채워져요.</p></div>
+        <div><small>이번 달 모델 호출 비용</small><strong id="spent">₩41,200</strong><div class="bar"><span class="w" id="capBar" style="width:82%"></span></div><p id="capText">상한 ₩50,000의 82%를 썼어요.</p></div>
+      </div>
+      <div class="set" style="border-top:1px solid var(--line)"><div><b>월 모델 비용 상한</b><p class="d">상한에 닿으면 새 비교를 시작하지 않고 알려 드려요. 0이면 상한 없음.</p></div><div class="ctrl"><input type="number" value="50000" min="0" step="10000" aria-label="월 모델 비용 상한" id="cap" /><span class="unit">원 / 월</span></div></div>
+    </section>
+
+    <section class="card" id="data">
+      <header><div><h2>데이터</h2><p>시험 중 주고받은 대화에는 사내 정보가 섞일 수 있어요.</p></div></header>
+      <div class="set"><div><b>비교 기록 보관 기간</b><p class="d">기간이 지나면 문항별 대화는 지우고 요약 결과만 남겨요.</p></div><div class="ctrl"><select aria-label="보관 기간"><option>30일</option><option selected>90일</option><option>1년</option></select></div></div>
+      <div class="set"><div><b>내 데이터 내보내기</b><p class="d">등록한 에이전트 정보와 비교 기록 전체를 파일로 받아요.</p></div><div class="ctrl"><button class="btn" type="button" data-export>JSON</button><button class="btn" type="button" data-export>CSV</button></div></div>
+      <div class="set"><div><b>모델 학습에 쓰지 않아요</b><p class="d">SlotAgent는 내 에이전트의 지시문과 대화를 모델 학습에 쓰지 않아요.</p></div><div class="ctrl"><span class="pill ok">항상 적용</span></div></div>
+    </section>
+
+    <section class="card danger-zone" id="danger">
+      <header><div><h2>되돌릴 수 없는 작업</h2></div></header>
+      <div class="set"><div><b>비교 기록 모두 지우기</b><p class="d">등록한 에이전트는 남기고 비교 기록만 지워요.</p></div><div class="ctrl"><button class="btn danger" type="button" data-danger="비교 기록을 모두 지울까요?|비교 기록 42건이 영구 삭제돼요. 등록한 에이전트는 남아요.|기록 지우기">기록 지우기</button></div></div>
+      <div class="set"><div><b>계정 탈퇴</b><p class="d">계정과 등록한 에이전트, 비교 기록을 모두 지우고 Runner 연결도 끊어요.</p></div><div class="ctrl"><button class="btn danger" type="button" data-danger="정말 탈퇴할까요?|계정, 에이전트, 비교 기록이 모두 영구 삭제되고 Runner 연결이 끊어져요. 확인하려면 아래에 '탈퇴'를 입력해 주세요.|탈퇴하기|탈퇴">탈퇴하기</button></div></div>
+    </section>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="savebar" id="savebar" role="region" aria-label="저장하지 않은 변경 사항"><span>저장하지 않은 변경 사항이 있어요</span><button class="btn ghost" type="button" id="discard">되돌리기</button><button class="btn" type="button" id="save">저장</button></div>
+<div class="toast" id="toast" role="status"></div>
+
+<dialog id="dlg"><h2 id="dlgTitle"></h2><p id="dlgBody"></p><div id="dlgInputWrap" hidden><input type="text" id="dlgInput" aria-label="확인 문구" /></div><div class="acts"><button class="btn" type="button" id="dlgCancel">취소</button><button class="btn danger fill" type="button" id="dlgOk"></button></div></dialog>
+
+<dialog id="pwDlg"><h2>비밀번호 변경</h2><label for="pw1">현재 비밀번호</label><input type="password" id="pw1" autocomplete="current-password" /><label for="pw2" style="margin-top:12px">새 비밀번호</label><input type="password" id="pw2" autocomplete="new-password" /><small>8자 이상, 영문과 숫자를 섞어 주세요.</small><div class="acts"><button class="btn" type="button" id="pwCancel">취소</button><button class="btn primary" type="button" id="pwOk">변경</button></div></dialog>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const toastEl = $("#toast"); let tId;
+function toast(msg){ toastEl.textContent = msg; toastEl.classList.add("show"); clearTimeout(tId); tId = setTimeout(() => toastEl.classList.remove("show"), 2400); }
+
+// 저장 바 (테마는 바로 적용, 나머지는 저장 필요)
+const bar = $("#savebar"); const dirty = () => bar.classList.add("show");
+$("#save").onclick = () => { bar.classList.remove("show"); toast("설정을 저장했어요."); };
+$("#discard").onclick = () => { bar.classList.remove("show"); toast("저장하기 전 값으로 되돌렸어요."); };
+$$("#sections input, #sections select").forEach(el => el.addEventListener("input", dirty));
+
+// 비용 상한 → 사용량 막대 갱신
+const spent = 41200;
+$("#cap").addEventListener("input", e => {
+  const cap = Number(e.target.value);
+  if (!cap) { $("#capBar").style.width = "0%"; $("#capText").textContent = "상한 없이 쓰고 있어요."; return; }
+  const pct = Math.min(100, Math.round(spent / cap * 100));
+  $("#capBar").style.width = pct + "%";
+  $("#capText").textContent = pct >= 100 ? "상한에 닿았어요. 새 비교가 멈춰요." : `상한 ₩${cap.toLocaleString("ko-KR")}의 ${pct}%를 썼어요.`;
+});
+
+// 세그먼트
+$$(".seg").forEach(g => g.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  $$("button", g).forEach(x => x.setAttribute("aria-pressed", x === b));
+  if (g.dataset.group === "theme") { const v = b.dataset.v === "system" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : b.dataset.v; document.documentElement.dataset.theme = v; return; }
+  dirty();
+}));
+
+// 연결 상태 다시 확인 (읽기 전용: 상태만 새로 받아 온다)
+$("#recheck").onclick = e => {
+  const b = e.currentTarget; b.disabled = true; b.textContent = "확인 중…";
+  setTimeout(() => { b.disabled = false; b.textContent = "다시 확인"; $("#checkedAt").textContent = "방금 전";
+    $("#runnerMeta").textContent = "Runner v1.2.0 · 마지막 신호 방금 전 · 내 도구는 이 PC에서 실행돼요";
+    toast("연결 상태를 새로 확인했어요. Gemini는 아직 응답이 느려요."); }, 800);
+};
+
+// 비밀번호
+const pwDlg = $("#pwDlg");
+$("#pwBtn").onclick = () => { $("#pw1").value = $("#pw2").value = ""; pwDlg.showModal(); };
+$("#pwCancel").onclick = () => pwDlg.close();
+$("#pwOk").onclick = () => { const v = $("#pw2").value; if (v.length < 8 || !/[a-z]/i.test(v) || !/\d/.test(v)) { toast("새 비밀번호는 8자 이상, 영문과 숫자를 섞어 주세요."); return; } pwDlg.close(); toast("비밀번호를 바꿨어요."); };
+
+$$("[data-export]").forEach(b => b.onclick = () => toast(`${b.textContent} 파일을 만들고 있어요. 준비되면 내려받기가 시작돼요.`));
+
+// 확인 창
+const dlg = $("#dlg"); let need = "";
+function openDlg(title, body, ok, word = ""){ $("#dlgTitle").textContent = title; $("#dlgBody").textContent = body; $("#dlgOk").textContent = ok; need = word; $("#dlgInputWrap").hidden = !word; $("#dlgInput").value = ""; $("#dlgOk").disabled = !!word; dlg.showModal(); }
+$("#dlgInput").addEventListener("input", e => $("#dlgOk").disabled = e.target.value.trim() !== need);
+$$("[data-danger]").forEach(b => b.onclick = () => { const [t, d, ok, w] = b.dataset.danger.split("|"); openDlg(t, d, ok, w); });
+$("#dlgCancel").onclick = () => dlg.close();
+$("#dlgOk").onclick = () => { dlg.close(); toast("데모라 실제로 지우지는 않았어요."); };
+
+// 스크롤 위치에 맞춰 왼쪽 메뉴 강조
+const links = $$(".snav a");
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id)); }), { rootMargin: "-20% 0px -70% 0px" });
+$$("#sections > section").forEach(s => io.observe(s));
+links[0].classList.add("on");
+</script>
+</body>
+</html>

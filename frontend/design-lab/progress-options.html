@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SlotAgent · 비교 단계 진행 표시 3안</title>
+<style>
+:root{--paper:#fff;--text:#071a38;--soft:#43526b;--mute:#8a97ad;--rule:#d6e0f0;--lilac:#eef2f8;--blue:#315fdf;--bg:#f3f7fd;--good:#237858}
+*{box-sizing:border-box}
+body{margin:0;background:#e8eef7;color:var(--text);font-family:Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+.page{max-width:1180px;margin:0 auto;padding:36px 24px 80px}
+.page>h1{font-size:26px;letter-spacing:-.02em;margin:0 0 8px}
+.page>p{font-size:14px;color:var(--soft);margin:0 0 20px;line-height:1.6}
+.bar{display:flex;gap:8px;align-items:center;margin-bottom:24px;flex-wrap:wrap}
+.bar button{border:1px solid var(--rule);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;color:var(--text);cursor:pointer}
+.bar button[aria-pressed="true"]{background:var(--text);color:#fff;border-color:var(--text)}
+.bar span{font-size:13px;color:var(--soft);margin-left:6px}
+.opt{margin-bottom:34px}
+.opt>h2{font-size:19px;margin:0 0 6px}
+.opt>h2 b{color:var(--blue)}
+.opt>p{font-size:13px;color:var(--soft);margin:0 0 12px;line-height:1.6}
+.frame{background:var(--bg);border-radius:18px;box-shadow:0 1px 0 var(--rule),0 18px 40px -30px rgb(7 26 56/40%);overflow:hidden;margin:0 auto;transition:max-width .35s}
+body.narrow .frame{max-width:390px}
+.top{display:flex;justify-content:flex-end;gap:10px;padding:14px 22px 0}
+.top i{display:block;width:74px;height:30px;border-radius:9px;background:var(--text)}
+.top i+i{width:30px;background:transparent;border:1px solid var(--rule)}
+.body{padding:8px 28px 28px}
+.body h3{font-size:26px;letter-spacing:-.03em;margin:18px 0 6px}
+.body .sub{font-size:14px;color:var(--soft);margin:0 0 16px}
+.body .card{height:90px;border-radius:16px;background:#fff;border:1px solid var(--rule)}
+body.narrow .body{padding:8px 18px 22px}
+body.narrow .body h3{font-size:22px}
+button.step{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button.step:disabled{cursor:not-allowed}
+button.step:focus-visible{outline:3px solid #8ab0ff;outline-offset:3px;border-radius:8px}
+
+/* ── 지금 ── */
+.now{display:flex;align-items:center;gap:0;padding:14px 22px;overflow:hidden}
+.now .step{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--soft);white-space:nowrap}
+.now .n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--rule);font-size:12px;font-weight:700;background:#fff}
+.now .done .n{background:var(--blue);border-color:var(--blue);color:#fff}
+.now .cur .n{border-color:var(--blue);color:var(--blue)}
+.now .cur{color:var(--blue)}
+.now .sep{flex:1;min-width:24px;height:2px;background:var(--rule);margin:0 12px}
+.now .sep.on{background:var(--blue)}
+
+/* ── 1안: 얇은 막대 ── */
+.v1{padding:16px 28px 6px}
+.v1 .head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
+.v1 .count{font-size:13px;font-weight:800;color:var(--blue);font-variant-numeric:tabular-nums}
+.v1 .next{font-size:13px;color:var(--soft)}
+.v1 .track{position:relative;height:6px;border-radius:3px;background:var(--rule)}
+.v1 .fill{position:absolute;inset:0 auto 0 0;border-radius:3px;background:var(--blue);transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.v1 .names{display:grid;grid-template-columns:repeat(5,1fr);margin-top:10px}
+.v1 .step{text-align:left;font-size:13px;font-weight:600;color:var(--mute);padding:2px 0}
+.v1 .step.done{color:var(--soft)}
+.v1 .step.cur{color:var(--text);font-weight:800}
+.v1 .step.done:not(:disabled):hover{color:var(--blue)}
+body.narrow .v1{padding:14px 18px 4px}
+body.narrow .v1 .names .step:not(.cur){font-size:0}
+body.narrow .v1 .names .step:not(.cur)::before{content:"";display:block;width:6px;height:6px;border-radius:50%;background:currentColor}
+body.narrow .v1 .names{grid-template-columns:repeat(5,auto);justify-content:space-between}
+
+/* ── 2안: 칸 나눈 막대 ── */
+.v2{padding:16px 28px 6px}
+.v2 ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.v2 .step{display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:100%;text-align:left}
+.v2 .seg{display:block;width:100%;height:6px;border-radius:3px;background:var(--rule);overflow:hidden;position:relative}
+.v2 .seg::after{content:"";position:absolute;inset:0;background:var(--blue);transform:scaleX(0);transform-origin:0 50%;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.v2 .done .seg::after{transform:scaleX(1)}
+.v2 .cur .seg::after{transform:scaleX(.5)}
+.v2 .lab{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.v2 .lab svg{flex:none;width:14px;height:14px;color:var(--blue)}
+.v2 .done .lab{color:var(--soft)}
+.v2 .cur .lab{color:var(--text);font-weight:800}
+.v2 .lab em{font-style:normal;font-variant-numeric:tabular-nums;color:inherit;opacity:.7}
+body.narrow .v2{padding:14px 18px 4px}
+body.narrow .v2 .step:not(.cur) .lab{visibility:hidden}
+body.narrow .v2 .cur .lab{overflow:visible}
+
+/* ── 3안: 지금 단계 중심 ── */
+.v3{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:14px 22px 2px;padding:12px 16px;border-radius:14px;background:#fff;border:1px solid var(--rule)}
+.v3 .where{display:flex;align-items:center;gap:12px;min-width:0}
+.v3 .ring{flex:none;width:40px;height:40px}
+.v3 .ring circle{fill:none;stroke-width:4}
+.v3 .ring .bg{stroke:var(--lilac)}
+.v3 .ring .fg{stroke:var(--blue);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset .45s cubic-bezier(.2,.8,.2,1)}
+.v3 .ring text{font-size:12px;font-weight:800;fill:var(--text);text-anchor:middle;font-variant-numeric:tabular-nums}
+.v3 .t small{display:block;font-size:12px;font-weight:700;color:var(--mute)}
+.v3 .t b{display:block;font-size:17px;letter-spacing:-.02em;white-space:nowrap}
+.v3 .dots{display:flex;align-items:center;gap:6px}
+.v3 .dots .step{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
+.v3 .dots .step i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.v3 .dots .done{color:var(--soft)}
+.v3 .dots .done i{background:var(--blue)}
+.v3 .dots .done:not(:disabled):hover{background:var(--lilac)}
+.v3 .dots .cur{background:var(--text);color:#fff}
+.v3 .dots .cur i{background:#8ab0ff}
+.v3 .nextline{font-size:13px;color:var(--soft);white-space:nowrap}
+body.narrow .v3 .dots .step span{display:none}
+body.narrow .v3 .dots .step{padding:6px}
+body.narrow .v3 .nextline{display:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>비교 단계 진행 표시 · 3안</h1>
+  <p>시험 정하기 화면(<code>?view=test&amp;step=3</code>) 맨 위의 5단계 진행 표시를 바꾸는 안이에요. 아래 버튼으로 단계를 옮겨 보거나 휴대폰 너비로 바꿔 볼 수 있어요. 끝낸 단계는 눌러서 돌아갈 수 있어요.</p>
+  <div class="bar">
+    <button type="button" id="prev">← 이전 단계</button>
+    <button type="button" id="next">다음 단계 →</button>
+    <button type="button" id="narrow" aria-pressed="false">휴대폰 너비(390px)</button>
+    <span id="where"></span>
+  </div>
+
+  <section class="opt">
+    <h2>지금</h2>
+    <p>번호 원 다섯 개를 선으로 잇는 방식이에요. 실제 화면(1280px, 왼쪽 메뉴 포함)에서는 마지막 "결과"가 오른쪽 끝에서 잘리고, 선이 길어 지금 단계가 눈에 잘 안 띄어요.</p>
+    <div class="frame"><div class="top"><i></i><i></i></div><nav class="now" aria-label="비교 단계 (지금)" data-v="now"></nav><div class="body"><h3 class="h"></h3><p class="sub">무엇을 가장 중요하게 볼지, 문제를 몇 개 몇 번 풀지, 예산은 얼마인지 정해요.</p><div class="card"></div></div></div>
+  </section>
+
+  <section class="opt">
+    <h2><b>1안</b> · 얇은 진행 막대</h2>
+    <p>한 줄 막대가 얼마나 왔는지 보여 주고, 그 아래 단계 이름이 같은 간격으로 놓여요. 왼쪽 위에 "3 / 5", 오른쪽 위에 다음 단계를 적어요. 가장 가볍고 잘리지 않아요. 휴대폰에서는 지금 단계 이름만 남고 나머지는 점이 돼요.</p>
+    <div class="frame"><div class="top"><i></i><i></i></div><nav class="v1" aria-label="비교 단계 (1안)" data-v="1"></nav><div class="body"><h3 class="h"></h3><p class="sub">무엇을 가장 중요하게 볼지, 문제를 몇 개 몇 번 풀지, 예산은 얼마인지 정해요.</p><div class="card"></div></div></div>
+  </section>
+
+  <section class="opt">
+    <h2><b>2안</b> · 칸 나눈 막대</h2>
+    <p>단계마다 짧은 막대 한 칸씩. 끝낸 칸은 꽉 차고(체크 표시), 지금 칸은 반쯤 차요. 다섯 칸이 같은 너비라 화면 폭에 맞춰 늘고 줄어요. 휴대폰에서는 지금 단계 이름만 보여요.</p>
+    <div class="frame"><div class="top"><i></i><i></i></div><nav class="v2" aria-label="비교 단계 (2안)" data-v="2"></nav><div class="body"><h3 class="h"></h3><p class="sub">무엇을 가장 중요하게 볼지, 문제를 몇 개 몇 번 풀지, 예산은 얼마인지 정해요.</p><div class="card"></div></div></div>
+  </section>
+
+  <section class="opt">
+    <h2><b>3안</b> · 지금 단계 중심</h2>
+    <p>왼쪽에 둥근 진행 표시와 지금 단계 이름을 크게, 오른쪽에 다섯 단계를 작은 알약으로 둬요. 지금 단계 알약만 남색으로 칠해요. "지금 어디인지"가 가장 먼저 읽혀요. 휴대폰에서는 알약이 점만 남아요.</p>
+    <div class="frame"><div class="top"><i></i><i></i></div><nav aria-label="비교 단계 (3안)" data-v="3"></nav><div class="body"><h3 class="h"></h3><p class="sub">무엇을 가장 중요하게 볼지, 문제를 몇 개 몇 번 풀지, 예산은 얼마인지 정해요.</p><div class="card"></div></div></div>
+  </section>
+</div>
+
+<script>
+const STEPS = ["에이전트", "바꿔 볼 도구", "시험 정하기", "시험", "결과"];
+const TITLES = ["에이전트를 골라 주세요", "바꿔 볼 도구를 골라 주세요", "시험 조건을 정해 주세요", "시험을 돌리고 있어요", "비교 결과예요"];
+const CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+let cur = 2, reached = 2;
+const state = i => i < cur ? "done" : i === cur ? "cur" : "todo";
+const btn = (i, inner, extra = "") => `<button type="button" class="step ${state(i)} ${extra}" data-i="${i}" ${i > reached ? "disabled" : ""} ${i === cur ? 'aria-current="step"' : ""} aria-label="${STEPS[i]}, ${i < cur ? "완료" : i === cur ? "지금 단계" : "아직"}">${inner}</button>`;
+
+const render = {
+  now: () => STEPS.map((s, i) => btn(i, `<span class="n">${i < cur ? "✓" : i + 1}</span>${s}`) + (i < 4 ? `<span class="sep ${i < cur ? "on" : ""}"></span>` : "")).join(""),
+  1: () => `<div class="head"><span class="count">${cur + 1} / ${STEPS.length} 단계</span><span class="next">${cur < 4 ? "다음 · " + STEPS[cur + 1] : "마지막 단계예요"}</span></div>
+    <div class="track"><span class="fill" style="width:${(cur + .5) / STEPS.length * 100}%"></span></div>
+    <div class="names">${STEPS.map((s, i) => btn(i, s)).join("")}</div>`,
+  2: () => `<ol>${STEPS.map((s, i) => `<li>${btn(i, `<span class="seg"></span><span class="lab">${i < cur ? CHECK : `<em>${i + 1}</em>`}${s}</span>`)}</li>`).join("")}</ol>`,
+  3: () => { const c = 2 * Math.PI * 17, p = (cur + 1) / STEPS.length;
+    return `<div class="v3"><div class="where"><svg class="ring" viewBox="0 0 40 40" aria-hidden="true"><circle class="bg" cx="20" cy="20" r="17"/><circle class="fg" cx="20" cy="20" r="17" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - p)}"/><text x="20" y="24">${cur + 1}/5</text></svg>
+      <div class="t"><small>${cur + 1}단계</small><b>${STEPS[cur]}</b></div></div>
+      <div class="dots">${STEPS.map((s, i) => btn(i, `<i></i><span>${s}</span>`)).join("")}</div>
+      <span class="nextline">${cur < 4 ? "다음 · " + STEPS[cur + 1] : ""}</span></div>`; },
+};
+function draw() {
+  document.querySelectorAll("nav[data-v]").forEach(n => { n.innerHTML = render[n.dataset.v](); });
+  document.querySelectorAll(".h").forEach(h => h.textContent = TITLES[cur]);
+  document.getElementById("where").textContent = `지금: ${cur + 1}단계 · ${STEPS[cur]}`;
+}
+document.addEventListener("click", e => { const b = e.target.closest("button.step"); if (b && !b.disabled) { cur = +b.dataset.i; draw(); } });
+document.getElementById("prev").onclick = () => { cur = Math.max(0, cur - 1); draw(); };
+document.getElementById("next").onclick = () => { cur = Math.min(4, cur + 1); reached = Math.max(reached, cur); draw(); };
+document.getElementById("narrow").onclick = e => { const on = document.body.classList.toggle("narrow"); e.currentTarget.setAttribute("aria-pressed", on); };
+draw();
+</script>
+</body>
+</html>

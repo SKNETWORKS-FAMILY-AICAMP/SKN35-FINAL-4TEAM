@@ -19,8 +19,8 @@ async function main() {
     browser = await chromium.launch({ executablePath: process.env.SLOTAGENT_BROWSER });
     page = await browser.newPage({ baseURL: `http://${hostname}:${port}` });
     await page.goto("/");
-    await page.getByRole("button", { name: "내 에이전트 등록하기" }).click();
-    await page.getByRole("button", { name: "파일 업로드로 연결" }).click();
+    await page.getByRole("button", { name: "내 에이전트 등록하기" }).first().click();
+    await page.getByRole("button", { name: /설정 파일로 등록/ }).click();
     await page.locator("#config-file").setInputFiles(path.resolve("public/examples/agent-spec.yaml"));
     await page.getByRole("button", { name: "다음", exact: true }).click();
     await page.getByRole("checkbox", { name: "도구의 읽기·쓰기 구분과 시험 방식을 확인했어요." }).check();
@@ -31,7 +31,7 @@ async function main() {
     assert.equal(saved.status(), 200, await saved.text());
     const agent = await saved.json();
     const slot = agent.slots.find((row) => row.comparable);
-    await page.getByRole("link", { name: /실험 만들기/ }).click();
+    await page.getByRole("link", { name: /비교 만들기/ }).click();
     await page.waitForURL(new RegExp(`/live\\?version=${agent.agent_version_id}&slot=${slot.slot_id}$`));
     await page.locator("#candidate-json").fill(JSON.stringify(examples["api.register_candidate_request"]));
     await page.getByRole("button", { name: "후보 추가" }).click();

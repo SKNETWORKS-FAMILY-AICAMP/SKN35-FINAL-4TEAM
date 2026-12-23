@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SlotAgent · 첫 화면 하단 배치 3안</title>
+<style>
+:root{--paper:#fff;--text:#071a38;--soft:#43526b;--rule:#d6e0f0;--lilac:#eef2f8;--blue:#315fdf;--good:#237858;--bad:#c63c4e;--bg:#f3f7fd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+.page{max-width:1240px;margin:0 auto;padding:40px 24px 80px}
+.page>h1{font-size:15px;color:var(--soft);margin:0 0 8px}
+.page>p{font-size:13px;color:var(--soft);margin:0 0 28px}
+.opt{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:40px;align-items:center;background:linear-gradient(#dbe7f5,#f3f7fd 60%);border-radius:28px;padding:44px 40px;margin-bottom:28px}
+.lead .tag{font-size:12px;font-weight:800;color:var(--blue);letter-spacing:.04em}
+.lead h2{font-size:44px;line-height:1.15;letter-spacing:-.04em;margin:10px 0 14px}
+.lead h2 span{display:block}
+.lead p{color:var(--soft);margin:0 0 18px;font-size:16px}
+.lead .why{font-size:13px;line-height:1.6;color:var(--soft);border-top:1px solid var(--rule);padding-top:14px;margin-top:24px}
+.lead .why b{color:var(--text)}
+.btn{display:inline-block;background:var(--text);color:#fff;border-radius:999px;padding:13px 22px;font-weight:700;font-size:15px}
+
+/* 공통 흐름 장면 */
+.stage{--wire:#cdd7e6;--tile:#fff;--tile-line:#d6e0f0;--icon:#33445f;--chip:#eef2f8;--chip-text:#43526b;--mark:#071a38;--lab:#43526b;--good-c:#237858;--bad-c:#c63c4e;min-width:0}
+.cols{display:grid;grid-template-columns:1fr 1fr 1fr;font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--lab)}
+.cols span:nth-child(2){text-align:center;color:var(--blue)}
+.cols span:nth-child(3){text-align:right}
+svg.flow{display:block;width:100%;height:auto;overflow:visible;color:var(--icon)}
+.wire{fill:none;stroke:var(--wire);stroke-width:1.4;transition:stroke .4s}
+.stage.best .wire.in,.stage.best .wire.keep{stroke:color-mix(in srgb,var(--good-c) 45%,var(--wire))}
+.tile{fill:var(--tile);stroke:var(--tile-line);stroke-width:1}
+.flash{fill:none;stroke-width:2.5;opacity:0}
+.line{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pulse{fill:var(--blue)}.pulse.bad{fill:var(--bad-c)}
+.ring{fill:none;stroke:var(--blue);stroke-width:2;opacity:.25;transition:stroke .4s,opacity .4s}
+.stage.best .ring{stroke:var(--good-c);opacity:.6}
+.chip rect{fill:var(--chip)}.chip use{color:var(--chip-text)}.chip text{font-size:12px;font-weight:700;fill:var(--chip-text)}
+.mark{color:var(--mark)}
+.num{font-variant-numeric:tabular-nums}
+.good{color:var(--good-c)}.bad{color:var(--bad-c)}
+.timer{display:block;height:2px;border-radius:1px;background:var(--blue);transform-origin:0 50%;transform:scaleX(0)}
+.timer.run{animation:tm 4200ms linear forwards}
+@keyframes tm{to{transform:scaleX(1)}}
+
+/* ── 1안: 세 칸 정렬 ── */
+.v1 .head{display:flex;justify-content:flex-end;margin-bottom:10px}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:rgb(255 255 255 / 70%);border:1px solid var(--rule)}
+.seg button{position:relative;border:0;background:transparent;color:var(--soft);padding:6px 12px;border-radius:8px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--text);color:#fff}
+.seg button .timer{position:absolute;left:8px;right:8px;bottom:2px;background:#8ab0ff}
+.v1 .foot{display:grid;grid-template-columns:1fr 1.25fr 1fr;align-items:end;border-top:1px solid var(--rule);padding-top:16px;margin-top:2px}
+.v1 .foot>div:nth-child(2){text-align:center}
+.v1 .foot>div:nth-child(3){text-align:right}
+.v1 small{display:block;font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--lab);margin-bottom:4px}
+.v1 .big{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.v1 .delta{font-size:13px;font-weight:800;margin-top:2px;height:18px}
+.v1 .verdict{display:inline-block;font-size:20px;font-weight:800;padding:8px 18px;border-radius:999px;background:var(--text);color:#fff;transition:background .4s}
+.v1 .verdict.cond{background:var(--good-c)}.v1 .verdict.hold{background:#986414}
+.v1 .reason{font-size:13px;color:var(--soft);margin-top:6px;height:18px}
+
+/* ── 2안: 후보 카드 세 장 ── */
+.v2 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
+.card{position:relative;text-align:left;border:1px solid var(--rule);background:rgb(255 255 255 / 75%);border-radius:16px;padding:14px 14px 12px;font:inherit;color:inherit;cursor:pointer;transition:background .35s,color .35s,transform .35s,box-shadow .35s;overflow:hidden}
+.card .n{font-size:13px;font-weight:700;color:var(--soft)}
+.card .acc{display:block;font-size:26px;font-weight:800;letter-spacing:-.03em;margin:4px 0 2px}
+.card .cost{font-size:13px;color:var(--soft)}
+.card .vd{display:inline-block;margin-top:10px;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--lilac);color:var(--soft)}
+.card .timer{position:absolute;left:0;right:0;bottom:0;height:3px;background:#8ab0ff}
+.card[aria-pressed="true"]{background:var(--text);color:#fff;border-color:var(--text);transform:translateY(-4px);box-shadow:0 18px 30px -18px rgb(7 26 56 / 60%)}
+.card[aria-pressed="true"] .n,.card[aria-pressed="true"] .cost{color:#b9cae8}
+.card[aria-pressed="true"] .vd{background:rgb(255 255 255 / 14%);color:#fff}
+.card[aria-pressed="true"] .vd.cond{background:#74d5ac;color:#071a38}
+.card[aria-pressed="true"] .vd.hold{background:#f3cb84;color:#071a38}
+
+/* ── 3안: 하나의 화면 ── */
+.v3 .screen{background:#0b2144;border-radius:26px;padding:18px 22px 20px;box-shadow:0 34px 60px -28px rgb(7 26 56 / 55%)}
+.v3 .stage{--wire:#2b4268;--tile:#10264a;--tile-line:#24385a;--icon:#c3d1e6;--chip:#16305a;--chip-text:#9fb1cc;--mark:#eaf2ff;--lab:#7f93b8;--good-c:#74d5ac;--bad-c:#ff7d8c}
+.v3 .tabs{display:flex;gap:18px;border-bottom:1px solid #24385a;margin-bottom:12px}
+.v3 .tabs button{position:relative;border:0;background:none;color:#7f93b8;font:inherit;font-size:14px;font-weight:700;padding:0 0 10px;cursor:pointer}
+.v3 .tabs button[aria-pressed="true"]{color:#fff}
+.v3 .tabs button .timer{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#8ab0ff}
+.v3 .tabs .tl{margin-left:auto;font-size:11px;letter-spacing:.14em;color:#7f93b8;font-weight:700;align-self:center;padding-bottom:10px}
+.v3 .out{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-top:1px solid #24385a;padding-top:14px;color:#eaf2ff}
+.v3 .out small{display:block;font-size:12px;color:#9fb1cc}
+.v3 .out .vd{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.15}
+.v3 .out .vd.cond{color:#74d5ac}.v3 .out .vd.hold{color:#f3cb84}
+.v3 .out .rs{font-size:13px;color:#b9cae8;margin-top:2px}
+.v3 .out dl{display:flex;gap:22px;margin:0;text-align:right}
+.v3 .out dd{margin:0;font-size:22px;font-weight:800}
+.v3 .out dd em{display:block;font-style:normal;font-size:12px;font-weight:800}
+
+@media (max-width:1000px){.opt{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>첫 화면 오른쪽 · 흐름 장면 아래 배치 3안</h1>
+<p>세 안 모두 같은 장면이 4.2초마다 26 → 8 → 1 → 8개로 저절로 바뀌어요. 숫자는 예시 데이터예요.</p>
+
+<section class="opt">
+  <div class="lead"><span class="tag">1안 · 세 칸 정렬</span><h2>바꾸기 전에,<span>먼저 시험해 보세요</span></h2><p>에이전트 도구 하나만 바꿔서 같은 문제로 시험해요.</p><span class="btn">내 에이전트 등록하기</span>
+    <p class="why"><b>장면의 세 기둥(질문·에이전트·도구) 바로 아래에</b> 정답률 · 판정 · 비용을 같은 세 칸으로 맞춰 놓아요. 따로 떠 있는 어두운 상자가 없어지고, 판정은 에이전트 바로 밑에 와요.</p></div>
+  <div class="stage v1" data-variant="1">
+    <div class="head"><div class="seg" role="group" aria-label="도구 묶음 고르기"></div></div>
+    <div class="cols"><span>질문</span><span>내 에이전트</span><span class="tc">도구 26개</span></div>
+    <svg class="flow" viewBox="0 0 1000 440"></svg>
+    <div class="foot">
+      <div><small>정답률</small><div class="big num acc"></div><div class="delta num dacc"></div></div>
+      <div><span class="verdict"></span><div class="reason"></div></div>
+      <div><small>회당 비용</small><div class="big num cost"></div><div class="delta num dcost"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="opt">
+  <div class="lead"><span class="tag">2안 · 후보 카드</span><h2>바꾸기 전에,<span>먼저 시험해 보세요</span></h2><p>에이전트 도구 하나만 바꿔서 같은 문제로 시험해요.</p><span class="btn">내 에이전트 등록하기</span>
+    <p class="why"><b>숫자·판정·고르기 버튼을 카드 세 장으로 합쳐요.</b> 지금 장면에 나온 묶음의 카드가 남색으로 올라오고, 세 후보를 한눈에 비교할 수 있어요.</p></div>
+  <div class="stage v2" data-variant="2">
+    <div class="cols"><span>질문</span><span>내 에이전트</span><span class="tc">도구 26개</span></div>
+    <svg class="flow" viewBox="0 0 1000 440"></svg>
+    <div class="cards" role="group" aria-label="도구 묶음 고르기"></div>
+  </div>
+</section>
+
+<section class="opt">
+  <div class="lead"><span class="tag">3안 · 하나의 화면</span><h2>바꾸기 전에,<span>먼저 시험해 보세요</span></h2><p>에이전트 도구 하나만 바꿔서 같은 문제로 시험해요.</p><span class="btn">내 에이전트 등록하기</span>
+    <p class="why"><b>장면과 판정을 남색 화면 하나에 담아요.</b> 위쪽 탭이 고르기 버튼이고, 아래 줄이 결과예요. 지금의 판정 상자 색을 장면 전체로 넓힌 안이에요.</p></div>
+  <div class="v3"><div class="screen"><div class="stage" data-variant="3">
+    <div class="tabs" role="group" aria-label="도구 묶음 고르기"><span class="tl">도구만 바꿔요</span></div>
+    <div class="cols"><span>질문</span><span>내 에이전트</span><span class="tc">도구 26개</span></div>
+    <svg class="flow" viewBox="0 0 1000 440"></svg>
+    <div class="out"><div><small class="who"></small><div class="vd"></div><div class="rs"></div></div><dl><div><dt><small>정답률</small></dt><dd class="num acc"></dd></div><div><dt><small>회당 비용</small></dt><dd class="num cost"></dd></div></dl></div>
+  </div></div></div>
+</section>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <symbol id="s-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
+  <symbol id="s-slack" viewBox="0 0 122.8 122.8"><path fill="#e01e5a" d="M25.8 77.6c0 7.1-5.8 12.9-12.9 12.9S0 84.7 0 77.6s5.8-12.9 12.9-12.9h12.9v12.9zm6.5 0c0-7.1 5.8-12.9 12.9-12.9s12.9 5.8 12.9 12.9v32.3c0 7.1-5.8 12.9-12.9 12.9s-12.9-5.8-12.9-12.9V77.6z"/><path fill="#36c5f0" d="M45.2 25.8c-7.1 0-12.9-5.8-12.9-12.9S38.1 0 45.2 0s12.9 5.8 12.9 12.9v12.9H45.2zm0 6.5c7.1 0 12.9 5.8 12.9 12.9s-5.8 12.9-12.9 12.9H12.9C5.8 58.1 0 52.3 0 45.2s5.8-12.9 12.9-12.9h32.3z"/><path fill="#2eb67d" d="M97 45.2c0-7.1 5.8-12.9 12.9-12.9s12.9 5.8 12.9 12.9-5.8 12.9-12.9 12.9H97V45.2zm-6.5 0c0 7.1-5.8 12.9-12.9 12.9s-12.9-5.8-12.9-12.9V12.9C64.7 5.8 70.5 0 77.6 0s12.9 5.8 12.9 12.9v32.3z"/><path fill="#ecb22e" d="M77.6 97c7.1 0 12.9 5.8 12.9 12.9s-5.8 12.9-12.9 12.9-12.9-5.8-12.9-12.9V97h12.9zm0-6.5c-7.1 0-12.9-5.8-12.9-12.9s5.8-12.9 12.9-12.9h32.3c7.1 0 12.9 5.8 12.9 12.9s-5.8 12.9-12.9 12.9H77.6z"/></symbol>
+  <symbol id="s-ask" viewBox="0 0 24 24"><path fill="#315fdf" d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6c-.5.4-1.3.1-1.3-.6V16A2.5 2.5 0 0 1 4 13.5z"/><circle cx="9" cy="9.5" r="1.2" fill="#fff"/><circle cx="12" cy="9.5" r="1.2" fill="#fff"/><circle cx="15" cy="9.5" r="1.2" fill="#fff"/></symbol>
+  <symbol id="s-bundle" viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4z"/><path fill="currentColor" opacity=".45" d="M13 13h7v7h-7z"/></symbol>
+  <symbol id="s-slotagent" viewBox="0 0 64 64"><g transform="translate(6.8 0) skewX(-12)"><path fill="currentColor" d="M14 4h34v12H20v6H8V10a6 6 0 0 1 6-6z"/><rect fill="#315fdf" x="16" y="26" width="44" height="12" rx="3"/><path fill="currentColor" d="M8 48h40v6a6 6 0 0 1-6 6H8zM36 42h12v6H36z"/></g></symbol>
+  <symbol id="s-queue" viewBox="0 0 24 24"><g class="line"><rect x="4" y="4" width="16" height="4" rx="1.5"/><rect x="4" y="10" width="16" height="4" rx="1.5"/><rect x="4" y="16" width="16" height="4" rx="1.5"/></g></symbol>
+  <symbol id="s-monitor" viewBox="0 0 24 24"><path class="line" d="M3 12h4l2-5 4 10 2-5h6"/></symbol>
+  <symbol id="s-scheduler" viewBox="0 0 24 24"><g class="line"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></g></symbol>
+  <symbol id="s-inventory" viewBox="0 0 24 24"><g class="line"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></g></symbol>
+  <symbol id="s-backup" viewBox="0 0 24 24"><g class="line"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></g></symbol>
+  <symbol id="s-calendar" viewBox="0 0 24 24"><g class="line"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></g></symbol>
+  <symbol id="s-billing" viewBox="0 0 24 24"><g class="line"><circle cx="12" cy="12" r="8"/><path d="M8.5 9l1.6 6 1.9-5 1.9 5 1.6-6M8 12h8"/></g></symbol>
+  <symbol id="s-lock" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="2" fill="currentColor"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+</defs></svg>
+
+<script>
+/* 예시 데이터: mocks/demo.ts 와 같은 값. 도구 구성은 IT 운영 평가팩 비율 */
+const C = {
+  B: { name: "지금 쓰는 도구", size: 26, acc: 76 / 92 * 100, cost: 2.15, label: "비교 기준", cls: "", reason: "다른 도구와 견줄 기준이에요." },
+  C: { name: "필요한 것만", size: 8, acc: 91 / 92 * 100, cost: 1.46, label: "조건부 채택", cls: "cond", reason: "확신하긴 이르지만, 비용이 줄었어요." },
+  A: { name: "직접 만든 도구", size: 1, acc: 72 / 92 * 100, cost: 0.69, label: "판단 보류", cls: "hold", reason: "비용은 줄었지만, 더 많이 틀릴 수 있어요." },
+};
+const ORDER = ["B", "C", "A"], SEQ = ["B", "C", "A", "C"], DWELL = 4200, MOVE = 1000;
+const SERV = ["github","slack","github","monitor","github","queue","slotagent","github","scheduler","github","slack","billing","github","monitor","inventory","github","queue","slotagent","github","calendar","github","slack","backup","github","slotagent","github"];
+const KEEP = [1, 2, 3, 5, 6, 8, 9, 18], HUB = { x: 500, y: 210 }, HALF = 42;
+const NS = "http://www.w3.org/2000/svg", still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p && p.append(e); return e; };
+const curve = (a, b) => { const mx = (a.x + b.x) / 2; return `M${a.x} ${a.y} C${mx} ${a.y}, ${mx} ${b.y}, ${b.x} ${b.y}`; };
+const L26 = i => ({ x: 880 + (i % 2) * 44, y: 22 + Math.floor(i / 2) * 31.5 + (i % 2) * 15, s: 26, o: 1 });
+const layout = size => SERV.map((_, i) => { if (size === 26) return L26(i); const k = KEEP.indexOf(i); if (k < 0) { const p = L26(i); return { ...p, x: p.x + 40, o: 0 }; } if (size === 8) return { x: 900, y: 40 + k * 49, s: 38, o: 1 }; return { x: 900, y: HUB.y, s: k === 0 ? 56 : 38, o: k === 0 ? 1 : 0 }; });
+const fmtD = (v, unit, goodLow) => { const good = goodLow ? v <= 0 : v >= 0; return `<span class="${good ? "good" : "bad"}">${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(unit === "%p" ? 1 : 0)}${unit}</span>`; };
+
+function makeFlow(svg, stage) {
+  const ins = [0,1,2,3,4].map(i => ({ x: 70, y: 60 + i * 75 }));
+  const gW = el("g", {}, svg), gP = el("g", { filter: "url(#glow)" }, svg), gI = el("g", {}, svg), gT = el("g", {}, svg);
+  const inW = ins.map(p => el("path", { class: "wire in", d: curve({ x: p.x + 22, y: p.y }, { x: HUB.x - HALF, y: HUB.y }) }, gW));
+  ins.forEach(p => { const g = el("g", { transform: `translate(${p.x} ${p.y})` }, gI); el("rect", { class: "tile", x: -22, y: -22, width: 44, height: 44, rx: 11 }, g); el("use", { href: "#s-ask", x: -11, y: -11, width: 22, height: 22 }, g); });
+  const tools = SERV.map((s, i) => { const w = el("path", { class: "wire" + (KEEP.includes(i) ? " keep" : "") }, gW); const g = el("g", {}, gT); el("rect", { class: "tile", x: -13, y: -13, width: 26, height: 26, rx: 7 }, g); const f = el("rect", { class: "flash", x: -14, y: -14, width: 28, height: 28, rx: 8 }, g); const u = el("use", { href: "#s-" + s, x: -7.15, y: -7.15, width: 14.3, height: 14.3 }, g); return { w, g, f, u, i }; });
+  const hub = el("g", { transform: `translate(${HUB.x} ${HUB.y})` }, svg);
+  el("circle", { class: "ring", r: 62 }, hub); el("rect", { class: "tile", x: -HALF, y: -HALF, width: HALF * 2, height: HALF * 2, rx: 20 }, hub);
+  el("use", { href: "#s-slotagent", x: -24, y: -24, width: 48, height: 48, class: "mark" }, hub);
+  const chip = el("g", { transform: "translate(0 74)", class: "chip" }, hub); el("rect", { x: -62, y: -13, width: 124, height: 26, rx: 13 }, chip); el("use", { href: "#s-lock", x: -50, y: -6, width: 12, height: 12 }, chip); const tx = el("text", { x: 7, y: 4.5, "text-anchor": "middle" }, chip); tx.textContent = "모델 · 지시문";
+  let pos = layout(26), miss = 1 - 76 / 92, visible = false;
+  const draw = (t, p) => { t.g.setAttribute("transform", `translate(${p.x} ${p.y}) scale(${p.s / 26})`); t.g.style.opacity = p.o; t.w.setAttribute("d", curve({ x: HUB.x + HALF, y: HUB.y }, { x: p.x - p.s / 2, y: p.y })); t.w.style.opacity = p.o; };
+  tools.forEach((t, i) => draw(t, pos[i]));
+  new IntersectionObserver(([e]) => visible = e.isIntersecting, { threshold: .2 }).observe(svg);
+  let pulses = [], last = performance.now(), acc = 0;
+  (function tick(now) {
+    const dt = Math.min(48, now - last); last = now;
+    if (visible && !still) {
+      acc += dt;
+      while (acc > 150) { acc -= 150; const alive = pos.map((p, i) => p.o > .9 ? i : -1).filter(i => i >= 0); const t = tools[alive[Math.floor(Math.random() * alive.length)]]; const dot = el("circle", { r: 4, class: "pulse" }, gP); pulses.push({ dot, legs: [inW[Math.floor(Math.random() * 5)], t.w], leg: 0, d: 0, t, bad: Math.random() < miss }); }
+      pulses = pulses.filter(p => { const path = p.legs[p.leg], len = path.getTotalLength(); p.d += dt * .55; if (p.d >= len) { if (p.leg === 0) { p.leg = 1; p.d = 0; return true; } p.t.f.setAttribute("stroke", p.bad ? "var(--bad-c)" : "var(--good-c)"); p.t.f.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 650 }); p.dot.remove(); return false; } const pt = path.getPointAtLength(p.d); p.dot.setAttribute("cx", pt.x); p.dot.setAttribute("cy", pt.y); if (p.leg === 1 && p.bad && p.d > len * .6) p.dot.classList.add("bad"); return true; });
+    }
+    requestAnimationFrame(tick);
+  })(last);
+  return function go(id) {
+    const size = C[id].size, from = pos, to = layout(size); miss = 1 - C[id].acc / 100;
+    tools.forEach(t => t.u.setAttribute("href", size === 1 && t.i === KEEP[0] ? "#s-bundle" : "#s-" + SERV[t.i]));
+    stage.classList.toggle("best", id === "C");
+    if (still) { to.forEach((p, i) => draw(tools[i], p)); pos = to; return; }
+    const t0 = performance.now(); const f = now => { const k = 1 - Math.pow(1 - Math.min(1, (now - t0) / MOVE), 3); pos = from.map((a, i) => ({ x: a.x + (to[i].x - a.x) * k, y: a.y + (to[i].y - a.y) * k, s: a.s + (to[i].s - a.s) * k, o: a.o + (to[i].o - a.o) * k })); pos.forEach((p, i) => draw(tools[i], p)); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f);
+  };
+}
+
+/* 안마다 고르기 버튼과 결과 칸 그리기 */
+const views = {
+  1(stage) {
+    const seg = stage.querySelector(".seg");
+    ORDER.forEach(id => { const b = document.createElement("button"); b.type = "button"; b.dataset.id = id; b.innerHTML = `${C[id].size}개<i class="timer"></i>`; seg.append(b); });
+    return id => { const c = C[id], b = C.B; stage.querySelector(".acc").textContent = c.acc.toFixed(1) + "%"; stage.querySelector(".cost").textContent = "₩" + c.cost.toFixed(2);
+      stage.querySelector(".dacc").innerHTML = id === "B" ? "" : fmtD(c.acc - b.acc, "%p"); stage.querySelector(".dcost").innerHTML = id === "B" ? "" : fmtD((c.cost / b.cost - 1) * 100, "%", true);
+      const v = stage.querySelector(".verdict"); v.textContent = c.label; v.className = "verdict " + c.cls; stage.querySelector(".reason").textContent = c.reason; };
+  },
+  2(stage) {
+    const box = stage.querySelector(".cards");
+    ORDER.forEach(id => { const c = C[id], b = document.createElement("button"); b.type = "button"; b.className = "card"; b.dataset.id = id;
+      b.innerHTML = `<span class="n">${c.name} · ${c.size}개</span><b class="acc num">${c.acc.toFixed(1)}%</b><span class="cost num">회당 ₩${c.cost.toFixed(2)}</span><br><span class="vd ${c.cls}">${c.label}</span><i class="timer"></i>`; box.append(b); });
+    return () => {};
+  },
+  3(stage) {
+    const tabs = stage.querySelector(".tabs"), tl = tabs.querySelector(".tl");
+    ORDER.forEach(id => { const b = document.createElement("button"); b.type = "button"; b.dataset.id = id; b.innerHTML = `${C[id].size}개<i class="timer"></i>`; tabs.insertBefore(b, tl); });
+    return id => { const c = C[id], b = C.B; stage.querySelector(".who").textContent = "판정 · " + c.name; const v = stage.querySelector(".vd"); v.textContent = c.label; v.className = "vd " + c.cls; stage.querySelector(".rs").textContent = c.reason;
+      stage.querySelector(".acc").innerHTML = c.acc.toFixed(1) + "%" + (id === "B" ? "" : `<em>${fmtD(c.acc - b.acc, "%p")}</em>`);
+      stage.querySelector(".cost").innerHTML = "₩" + c.cost.toFixed(2) + (id === "B" ? "" : `<em>${fmtD((c.cost / b.cost - 1) * 100, "%", true)}</em>`); };
+  },
+};
+
+document.querySelectorAll(".stage[data-variant]").forEach(stage => {
+  const go = makeFlow(stage.querySelector("svg.flow"), stage), render = views[stage.dataset.variant](stage);
+  const buttons = [...stage.querySelectorAll("button[data-id]")];
+  let step = 0, timer = 0, visible = false;
+  new IntersectionObserver(([e]) => visible = e.isIntersecting, { threshold: .2 }).observe(stage);
+  function show(id) {
+    stage.querySelector(".tc").textContent = `도구 ${C[id].size}개`;
+    buttons.forEach(b => { const on = b.dataset.id === id; b.setAttribute("aria-pressed", on); const t = b.querySelector(".timer"); t.classList.remove("run"); if (on) { void t.offsetWidth; t.classList.add("run"); } });
+    go(id); render(id);
+    clearTimeout(timer); timer = setTimeout(function next() { if (!visible || document.hidden) { timer = setTimeout(next, 500); return; } step = (step + 1) % SEQ.length; show(SEQ[step]); }, DWELL);
+  }
+  buttons.forEach(b => b.onclick = () => { step = SEQ.indexOf(b.dataset.id); show(b.dataset.id); });
+  show("B");
+});
+</script>
+</body>
+</html>

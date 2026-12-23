@@ -70,12 +70,12 @@ export function LiveSetup() {
     setExtra([]); setProposal(null); setExperimentId(null);
   });
   const addCandidate = () => act(async () => {
-    if (!slot) throw new Error("비교할 자리를 먼저 골라 주세요.");
+    if (!slot) throw new Error("바꿔 볼 부분을 먼저 골라 주세요.");
     const { candidate_id } = await registerCandidate(slot.slot_id, parse(candidateJson) as never);
     setExtra((prev) => [...prev, candidate_id]); setCandidateJson(""); setProposal(null);
   });
   const propose = () => act(async () => {
-    if (!versionId || !slot) throw new Error("에이전트와 자리를 먼저 정해 주세요.");
+    if (!versionId || !slot) throw new Error("에이전트와 바꿔 볼 부분을 먼저 정해 주세요.");
     const pack = Number(packId);
     if (!Number.isSafeInteger(pack) || pack < 1) throw new Error("평가팩 버전 번호를 입력해 주세요.");
     const req = { agent_version_id: versionId, slot_id: slot.slot_id, pack_version_id: pack,
@@ -97,14 +97,14 @@ export function LiveSetup() {
     {error && <p role="alert" className="err">{error}</p>}
     {registered ? <section className="card">
       <h2>1. 등록한 파일 명세</h2>
-      <p>에이전트 버전 #{registered.version} · 슬롯 #{registered.slot}</p>
+      <p>에이전트 버전 #{registered.version} · 바꿔 볼 부분 #{registered.slot}</p>
       {candidateError ? <p role="alert" className="err">{candidateError}</p>
         : <p role="status">{carriedBaseline ? `기준 후보 #${carriedBaseline.candidate_id}` : "기준 후보를 불러오는 중이에요."}</p>}
     </section> : <section className="card">
       <h2>1. 에이전트 등록</h2>
       <div className="field"><label htmlFor="agent-json">등록 요청 (register_agent_request)</label><textarea id="agent-json" rows={8} value={agentJson} onChange={(e) => setAgentJson(e.target.value)} placeholder='{"name": "...", "version": {...}}' /></div>
       <Button onClick={register} disabled={busy || !agentJson.trim()}>등록</Button>
-      {agent && <div className="field mt-4"><label htmlFor="slot">비교할 자리</label><select id="slot" value={slotId ?? ""} onChange={(e) => { setSlotId(Number(e.target.value)); setExtra([]); setProposal(null); }}>
+      {agent && <div className="field mt-4"><label htmlFor="slot">바꿔 볼 부분</label><select id="slot" value={slotId ?? ""} onChange={(e) => { setSlotId(Number(e.target.value)); setExtra([]); setProposal(null); }}>
         {agent.slots.map((s) => <option key={s.slot_id} value={s.slot_id} disabled={!s.comparable}>{s.name}{s.service ? ` · ${s.service}/${s.access}` : ""}{s.comparable ? "" : ` (비교 불가: ${s.not_comparable_reason ?? ""})`}</option>)}
       </select><small>에이전트 #{agent.agent_id} · 버전 #{agent.agent_version_id} · 기준 후보 #{slot?.baseline_candidate_id ?? "-"}</small></div>}
     </section>}

@@ -1,0 +1,85 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { Check } from "lucide-react";
+import { getAccount, type Me } from "../auth";
+import { usePageFade } from "../page-fade";
+import { type AccountState } from "./account-link";
+import { PublicHeader } from "./public-header";
+
+// 요금제 안내. 로그인 전에도 볼 수 있다. 숫자는 서버 제한(backend eng_limits.py)과 같게 둔다.
+// Plus 가격은 서버가 알려 줄 때만 보여 준다. 지금은 로그인한 사용자 정보(subscription_krw)로만 내려온다.
+
+export function PricingPage() {
+  usePageFade();
+  const [account, setAccount] = useState<AccountState>({ status: "checking" });
+  const [price, setPrice] = useState<number | null>(null);
+  useEffect(() => {
+    let active = true;
+    getAccount().then(({ options, me }) => {
+      if (!active) return;
+      setAccount(me ? { status: "in", me } : { status: options.providers.length ? "out" : "off" });
+      // 서버가 로그인 전에도 가격을 알려 주면(options.subscription_krw) 그 값을 쓴다
+      const offered = (options as { subscription_krw?: unknown }).subscription_krw;
+      setPrice(me?.subscription_krw ?? (typeof offered === "number" ? offered : null));
+    }).catch(() => { if (active) setAccount({ status: "out" }); });
+    return () => { active = false; };
+  }, []);
+
+  const me: Me | null = account.status === "in" ? account.me : null;
+  const plus = me?.plan === "subscription";
+  // 로그인 여부를 확인하는 동안에는 가격·버튼을 그리지 않는다. 비로그인용 버튼과 "가격 준비 중"이 잠깐 보였다가 바뀌지 않게
+  const checking = account.status === "checking";
+  // 확인하는 동안에는 빈칸 대신 가격·버튼 모양의 자리만 보여 준다(같은 높이라 확인 뒤 화면이 밀리지 않는다)
+  const wait = (shape: "price" | "button") => <span className={`hm-skel ${shape}`} aria-hidden="true" />;
+  const priceText = checking ? wait("price") : price === null ? "가격 준비 중" : `${price.toLocaleString("ko-KR")}원`;
+  // 로그인 전이면 로그인부터, 로그인했으면 내 계정(구독 버튼이 있는 곳)으로
+  const freeAction = checking ? wait("button") : account.status === "off" ? <Link className="hm-btn quiet" href="/?view=test">예시로 비교해 보기</Link>
+    : me ? (plus ? null : <span className="hm-plan-now">지금 쓰는 요금제</span>)
+    : <Link className="hm-btn quiet" href="/login">무료로 시작하기</Link>;
+  const plusAction = checking ? wait("button") : account.status === "off" ? null
+    : plus ? <span className="hm-plan-now">지금 쓰는 요금제</span>
+    : <Link className="hm-btn" href="/login">{me ? "Plus로 바꾸기" : "Plus 시작하기"}</Link>;
+
+  return <>
+    <PublicHeader account={account} here="pricing" />
+    <main className="hm-pricing">
+      <div className="hm-pricing-title">
+        <h1>필요한 만큼만 시작하세요</h1>
+        <p>무료로 먼저 비교해 보고, 팀에서 계속 쓸 때 Plus로 넘어오세요.</p>
+      </div>
+
+      <div className="hm-plans">
+        <section className={`hm-plan ${me && !plus ? "now" : ""}`} aria-labelledby="plan-free">
+          <h2 id="plan-free">Free</h2>
+          <p className="hm-plan-for">처음 써 보는 분</p>
+          <p className="hm-plan-price">0원</p>
+          <ul>
+            <li><Check size={18} aria-hidden="true" /><span>에이전트 비교 <b>로그인 서비스마다 1회</b> (최대 3회)</span></li>
+            <li><Check size={18} aria-hidden="true" /><span>에이전트 <b>3개</b>까지 등록</span></li>
+            <li><Check size={18} aria-hidden="true" /><span>비교 기록 <b>7일</b> 보관</span></li>
+            <li><Check size={18} aria-hidden="true" /><span>설정 파일을 올려 연결</span></li>
+          </ul>
+          {freeAction}
+        </section>
+        <section className={`hm-plan plus ${plus ? "now" : ""}`} aria-labelledby="plan-plus">
+          <span className="hm-plan-ribbon">팀에서 계속 쓴다면</span>
+          <h2 id="plan-plus">Plus</h2>
+          <p className="hm-plan-for">도구를 자주 바꿔 보는 팀</p>
+          <p className={`hm-plan-price ${price === null && !checking ? "tbd" : ""}`} aria-busy={checking || undefined}>{priceText}{price !== null && <small> / 30일</small>}</p>
+          <ul>
+            <li><Check size={18} aria-hidden="true" /><span><b>에이전트 비교 제한 없음</b></span></li>
+            <li><Check size={18} aria-hidden="true" /><span>에이전트 <b>제한 없이</b> 등록</span></li>
+            <li><Check size={18} aria-hidden="true" /><span>비교 기록 <b>30일</b> 보관</span></li>
+            <li><Check size={18} aria-hidden="true" /><span>Free 연결 방식 + <b>Runner</b> <span className="hm-badge">준비 중</span></span></li>
+          </ul>
+          {plusAction}
+          {price === null && !checking && account.status !== "off" && <p className="hm-plan-note">가격은 정해지면 알려 드려요.</p>}
+        </section>
+      </div>
+      <p className="hm-plan-consent">에이전트 비교는 요금제와 상관없이 <b>개인정보 수집·이용에 동의한 계정</b>에서만 쓸 수 있어요. 가입할 때 한 번만 물어봐요.</p>
+
+    </main>
+  </>;
+}

@@ -6,10 +6,12 @@ const at = (value: number) => `${((value + 30) / 80) * 100}%`; // 축은 -30 ~ +
 export function RangeFigure({ range }: { range: Range }) {
   return <figure className="range-figure">
     <div className="range-axis" aria-hidden="true">
+      <i className="limit-zone" style={{ right: `calc(100% - ${at(-5)})` }} />
       <i className="five" style={{ left: at(-5) }} /><i className="zero" style={{ left: at(0) }} />
       <b style={{ left: at(range.from), right: `calc(100% - ${at(range.to)})` }} />
-      <span style={{ left: at(range.from) }}>{signed(range.from, 1)}</span><span style={{ left: at(range.to) }}>{signed(range.to, 1)}%p</span>
+      <span className="end" style={{ left: at(range.from) }}>{signed(range.from, 1)}%p</span><span className="end" style={{ left: at(range.to) }}>{signed(range.to, 1)}%p</span>
+      <em className="line-label five-label" style={{ left: at(-5) }}>허용 한도 −5%p</em><em className="line-label zero-label" style={{ left: at(0) }}>0 · 지금과 같음</em>
     </div>
-    <figcaption>정답률 차이가 흔들리는 범위는 {rangeText(range)}예요. 실선은 지금 도구와 같은 점수, 점선은 5%p 낮은 점수예요. 공유 데모에 있던 예시 값이고, 다시 계산한 신뢰구간은 아니에요.</figcaption>
+    <figcaption>정답률 차이가 흔들리는 범위는 {rangeText(range)}예요. 막대가 허용 한도(−5%p)보다 오른쪽에 있으면 크게 나빠지지 않는다는 뜻이에요. 예시 기록의 값이에요.</figcaption>
   </figure>;
 }
