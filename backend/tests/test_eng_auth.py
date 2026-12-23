@@ -234,6 +234,39 @@ def test_chat_history_is_private_to_logged_in_user(browser, provider, draft, mon
     assert browser().get(f"/api/chat/history/{thread}").status_code == 401
 
 
+def test_chat_history_redacts_unavailable_experiment_without_hiding_conversation(browser, provider, draft, monkeypatch):
+    from uuid import uuid4
+
+    from slotagent.api import eng_limits
+    from slotagent.chatbot import history
+    from slotagent.common.checks import CheckError
+
+    conn, exp = draft
+    owner = browser()
+    login(owner, provider, "google", "chat-retention-owner", consent_version="v1")
+    uid = owner.get("/api/auth/me").json()["user_id"]
+    conn.execute("UPDATE sa_experiments SET created_by=%s WHERE experiment_id=%s", (uid, exp))
+    thread = uuid4().hex
+    history.record_turn(conn, thread_id=thread, user_id=uid, text="expired fact", reply={"cost": 12345},
+                        functions=[("get_results", {"experiment_id": exp}, None)], cited=[exp])
+    history.record_turn(conn, thread_id=thread, user_id=uid, text="guide", reply={"answer": "guide answer"})
+
+    def expired(conn, user, experiment_id):
+        assert user == uid and experiment_id == exp
+        raise CheckError("not_found", ["보관 기간이 지난 기록입니다."])
+
+    monkeypatch.setattr(eng_limits, "check_retention", expired)
+    listed = owner.get("/api/chat/history").json()["conversations"]
+    assert any(row["conversation_id"].replace("-", "") == thread for row in listed)
+    detail = owner.get(f"/api/chat/history/{thread}")
+    assert detail.status_code == 200, detail.text
+    rows = detail.json()["messages"]
+    assert len(rows) == 5 and all(row["redacted"] for row in rows[:3])
+    assert all(row["cited_experiment_ids"] == [] and row["function_args"] is None for row in rows[:3])
+    assert "12345" not in detail.text and "expired fact" not in detail.text
+    assert rows[3]["content"] == "guide" and "guide answer" in rows[4]["content"]
+
+
 def test_not_configured_or_bad_public_url(browser, provider, monkeypatch):
     client = browser()
     assert client.get("/api/auth/options").json() == {"providers": ["google", "naver", "github"], "consent_version": "v1"}

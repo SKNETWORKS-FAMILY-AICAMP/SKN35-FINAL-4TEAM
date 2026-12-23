@@ -139,6 +139,9 @@ def answer_thread(thread_id: UUID, body: AnswerRequest):
         snapshot = compiled.get_state(runtime.config(thread_id.hex))
         if snapshot.values.get("user_id") != user_id:
             raise CheckError("not_found", ["대화를 찾을 수 없습니다."])
+        source_ref = (snapshot.values.get("comparison_context") or {}).get("source_experiment_id")
+        if type(source_ref) is int:
+            _verify_refs(conn, user_id, [source_ref])
         pending = snapshot.interrupts[0].value if snapshot.interrupts else {}
         valid = pending.get("kind") == body.kind and pending.get("hash") == body.approval_hash
         event = audit.begin(conn, user_id=user_id, request_id=request_id, thread_id=thread_id.hex,
@@ -178,6 +181,7 @@ def start_from_result(body: ResultHandoffRequest):
         stored = source.get_state(runtime.config(body.thread_id)).values
         if stored.get("user_id") != user_id:
             raise CheckError("not_found", ["대화를 찾을 수 없습니다."])
+        history.check_access(conn, user_id, UUID(body.thread_id))
         handoff = next((section.get("handoff") for section in (stored.get("reply") or {}).get("sections", [])
                         if section.get("kind") == "prep"), None)
         if not handoff or handoff.get("id") != body.handoff_id:
@@ -193,6 +197,7 @@ def start_from_result(body: ResultHandoffRequest):
         ).fetchone()
         if target is None:
             raise CheckError("not_found", ["다시 비교할 수 있는 실험을 찾을 수 없습니다. 실험 준비 화면에서 대상을 선택해 주세요."])
+        eng_limits.check_retention(conn, user_id, experiment_id)
         labels = [label for (label,) in conn.execute(
             "SELECT label FROM sa_experiment_candidates WHERE experiment_id=%s ORDER BY label", (experiment_id,),
         ).fetchall()]

@@ -187,9 +187,23 @@ def read_history(request: Request, conversation_id: UUID,
     user_id = _user()
     with request.app.state.connect() as conn:
         rows = history.messages(conn, user_id, conversation_id, limit, before)
+        hidden = set()
         for experiment_id in {ref for row in rows for ref in row["cited_experiment_ids"]}:
             if conn.execute("SELECT 1 FROM sa_experiments WHERE experiment_id=%s AND created_by=%s",
                             (experiment_id, user_id)).fetchone() is None:
-                raise CheckError("not_found", ["대화를 찾을 수 없습니다."])
-            eng_limits.check_retention(conn, user_id, experiment_id)
+                hidden.add(experiment_id)
+                continue
+            try:
+                eng_limits.check_retention(conn, user_id, experiment_id)
+            except CheckError as exc:
+                if exc.code != "not_found":
+                    raise
+                hidden.add(experiment_id)
+        # A cited turn may contain results anywhere in its text or function args.
+        # Redact the whole affected row instead of exposing stale facts or hiding the entire conversation.
+        for row in rows:
+            if hidden.intersection(row["cited_experiment_ids"]):
+                row.update(content="보관 기간이 지났거나 조회할 수 없는 실험을 인용한 메시지입니다.",
+                           function_name=None, function_args=None, cited_experiment_ids=[],
+                           user_confirmed=None, redacted=True)
         return {"conversation_id": str(conversation_id), "messages": rows}
