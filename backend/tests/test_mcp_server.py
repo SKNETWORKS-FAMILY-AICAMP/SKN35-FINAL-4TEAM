@@ -101,9 +101,12 @@ def test_write_report_live_model_and_postgres(experiment):
     tool = next(t for t in server.tools() if t.name == "write_report")
     messages = [{"role": "user", "content": (
         f"write_report 도구로 리포트 {report_id}를 조회해 주세요. "
-        "도구에서 반환한 데이터로만 결과를 쉬운 한국어로 설명하고 "
+        "도구에서 반환한 데이터로만 결과를 설명하고 "
         "최종 응답은 success_rate_percent, verdict, summary 키를 가진 JSON 객체로만 반환하세요. "
-        "summary에 성공률과 판정 의미를 모두 포함하세요."
+        "success_rate_percent와 verdict는 도구의 content에서 원본 JSON 값 그대로 복사하세요. "
+        "verdict는 기계용 판정 코드이므로 번역하거나 수정하지 마세요(hold이면 그대로 hold). "
+        "오직 summary만 쉬운 한국어로 작성하고 성공률과 판정 의미를 모두 포함하세요. "
+        "summary에서 hold의 표준 한글 판정명 '보류'를 사용하고 그 의미를 설명하세요."
     )}]
     options = dict(provider="openai", model=os.environ["SLOTAGENT_LIVE_WRITE_REPORT_MODEL"],
                    temperature=0, seed=0, max_tokens=800, max_api_retries=0, timeout_sec=30, price=Price())
