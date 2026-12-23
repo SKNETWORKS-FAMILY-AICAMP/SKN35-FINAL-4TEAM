@@ -214,7 +214,10 @@ def test_audit_recovery_reuses_question_and_approval_checkpoints(monkeypatch):
     assert recovered.status_code == 200, recovered.text
     assert client.post("/api/chat/ask", json=body).json() == recovered.json()
     assert len(calls) == 1 and len(store.chat_records) == 3
-    assert client.post("/api/chat/ask", json={**body, "text": "후보 C 비용"}).status_code == 422
+    mismatch = client.post("/api/chat/ask", json={**body, "text": "후보 C 비용"})
+    assert mismatch.status_code == 422
+    assert mismatch.json() == {"code": "invalid_spec",
+                               "message": "이미 같은 요청 ID로 다른 내용을 보냈습니다. 새 요청으로 다시 시도해 주세요."}
     monkeypatch.setenv("SLOTAGENT_USER_ID", "2")
     assert client.post(f"/api/chat/history/recover/{body['request_id']}").status_code == 404
     monkeypatch.setenv("SLOTAGENT_USER_ID", "1")
@@ -229,6 +232,16 @@ def test_audit_recovery_reuses_question_and_approval_checkpoints(monkeypatch):
     recovered = client.post(path, json=goal)
     assert recovered.status_code == 200, recovered.text
     plan = {"kind": "plan", "action": "approve", "approval_hash": recovered.json()["pending"]["hash"]}
+    # Stale non-replay approvals must not create an audit record or draft.
+    before = (len(store.audit_records), len(store.chat_records))
+    for invalid in ({**goal, "action": "reject"}, {**plan, "approval_hash": "stale"}):
+        stale = client.post(path, json=invalid)
+        assert stale.status_code == 422
+        assert stale.json() == {"code": "invalid_spec", "message": "현재 대기 중인 목표 또는 계획을 확인해 주세요."}
+        assert (len(store.audit_records), len(store.chat_records)) == before
+        assert not backend.exps
+    assert client.post(path, json=goal).json() == recovered.json()
+    assert (len(store.audit_records), len(store.chat_records)) == before
     fail()
     assert client.post(path, json=plan).status_code == 503
     assert len(backend.exps) == 1

@@ -62,7 +62,7 @@ def _verify_refs(conn, user_id: int, refs) -> None:
     for ref in refs:
         if conn.execute("SELECT 1 FROM sa_experiments WHERE experiment_id=%s AND created_by=%s",
                         (ref, user_id)).fetchone() is None:
-            raise CheckError("not_found", ["Experiment not found."])
+            raise CheckError("not_found", ["실험을 찾을 수 없습니다."])
         eng_limits.check_retention(conn, user_id, ref)
 
 
@@ -126,7 +126,7 @@ def start_thread(body: StartRequest):
         reply = web.start(compiled, user_id=user_id, thread_id=thread_id, **payload)
         snapshot = compiled.get_state(runtime.config(thread_id))
         if snapshot.next and not snapshot.interrupts:
-            raise CheckError("invalid_spec", ["Chat start is pending recovery."])
+            raise CheckError("invalid_spec", ["대화 시작 복구 대기 중입니다. 새 요청을 보내지 말고 담당자에게 문의해 주세요."])
         return audit.complete(conn, request_id=request_id, thread_id=thread_id, user_id=user_id,
                               text=body.text, reply=reply)
 
@@ -138,7 +138,7 @@ def answer_thread(thread_id: UUID, body: AnswerRequest):
     with _session(user_id) as (conn, compiled):
         snapshot = compiled.get_state(runtime.config(thread_id.hex))
         if snapshot.values.get("user_id") != user_id:
-            raise CheckError("not_found", ["Conversation not found."])
+            raise CheckError("not_found", ["대화를 찾을 수 없습니다."])
         pending = snapshot.interrupts[0].value if snapshot.interrupts else {}
         valid = pending.get("kind") == body.kind and pending.get("hash") == body.approval_hash
         event = audit.begin(conn, user_id=user_id, request_id=request_id, thread_id=thread_id.hex,
@@ -221,7 +221,7 @@ def start_from_result(body: ResultHandoffRequest):
                           thread_id=handoff["id"])
         snapshot = compiled.get_state(runtime.config(handoff["id"]))
         if snapshot.next and not snapshot.interrupts:
-            raise CheckError("invalid_spec", ["Chat handoff is pending recovery."])
+            raise CheckError("invalid_spec", ["실험 준비 대화 복구 대기 중입니다. 새 요청을 보내지 말고 담당자에게 문의해 주세요."])
         return audit.complete(conn, request_id=request_id, thread_id=reply["thread_id"], user_id=user_id,
                               text=history.encode({"request": handoff["request"], "source_thread_id": body.thread_id,
                                                    "source_experiment_id": experiment_id}), reply=reply,

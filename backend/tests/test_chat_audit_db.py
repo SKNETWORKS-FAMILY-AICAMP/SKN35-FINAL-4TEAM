@@ -24,8 +24,16 @@ def test_audit_contract_and_transaction(pg, monkeypatch):
         assert not audit.begin(conn, **args).existing
         assert audit.begin(conn, **args).existing
         assert audit.pending(conn, user, 10)[0]["request_id"] == rid.hex
-        with pytest.raises(CheckError):
+        with pytest.raises(CheckError) as mismatch:
             audit.begin(conn, **{**args, "payload": {"kind": "plan", "action": "approve"}})
+        assert mismatch.value.code == "invalid_spec"
+        assert mismatch.value.errors == ["이미 같은 요청 ID로 다른 내용을 보냈습니다. 새 요청으로 다시 시도해 주세요."]
+        with pytest.raises(CheckError) as stale:
+            audit.begin(conn, **{**args, "request_id": uuid4(), "allow_new": False})
+        assert stale.value.code == "invalid_spec"
+        assert stale.value.errors == ["현재 대기 중인 목표 또는 계획을 확인해 주세요."]
+        assert len(audit.pending(conn, user, 10)) == 1
+        assert audit.begin(conn, **args, allow_new=False).existing
         with pytest.raises(psycopg.errors.UniqueViolation):
             conn.execute(
                 "INSERT INTO sa_chat_audit_requests(user_id,request_id,conversation_id,operation,payload) "

@@ -177,7 +177,7 @@ def recover_history(request: Request, request_id: UUID):
         return intake_chat.start_from_result(intake_chat.ResultHandoffRequest(**payload))
     if operation == "approval":
         return intake_chat.answer_thread(conversation_id, intake_chat.AnswerRequest(**payload))
-    raise CheckError("invalid_spec", ["Unsupported audit operation."])
+    raise CheckError("invalid_spec", ["복구할 수 없는 요청 유형입니다."])
 
 
 @router.get("/history/{conversation_id}")
