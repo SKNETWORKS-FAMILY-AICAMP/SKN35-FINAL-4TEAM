@@ -2,8 +2,42 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://slotagent.local/schemas/chat.schema.json",
   "title": "chatbot 함수 인자 (chat_messages.function_args)",
-  "description": "④ chatbot 의 정해진 함수 5개(chat_messages.function_name CHECK 와 같은 목록)의 인자 (3차 2). 검사: validate('chat', args, part=function_name). 실험 만들기·문항 수 계산은 화면과 같은 api 요청 모양을 그대로 씀 — chatbot 이 따로 모양을 만들지 않음",
+  "description": "④ chatbot 의 기존 MCP 함수 5개 및 0024 검토용 audit-only 인자 (3차 2). 기존 MCP 호출 스키마는 그대로 유지. 검사: validate('chat', args, part=function_name). 실험 만들기·문항 수 계산은 화면과 같은 api 요청 모양을 그대로 씀 — chatbot 이 따로 모양을 만들지 않음",
   "$defs": {
+    "search_guide": {
+      "description": "SlotBot audit-only: 공개 가이드 조회. MCP 도구 아님.",
+      "type": "object", "additionalProperties": false, "required": ["text"],
+      "properties": { "text": { "type": "string", "minLength": 1, "maxLength": 500 } }
+    },
+    "get_status": {
+      "description": "SlotBot audit-only: 소유 실험 상태 조회. MCP 도구 아님.",
+      "type": "object", "additionalProperties": false, "required": ["experiment_id"],
+      "properties": { "experiment_id": { "$ref": "common.schema.json#/$defs/id" } }
+    },
+    "get_results_audit": {
+      "description": "SlotBot 저장 이력 전용 get_results 인자. MCP 호출 인자와 구분.",
+      "type": "object", "additionalProperties": false, "required": ["experiment_id"],
+      "properties": {
+        "experiment_id": { "$ref": "common.schema.json#/$defs/id" },
+        "aspects": { "type": "array", "items": { "type": "string" } },
+        "candidates": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "create_experiment_audit": {
+      "description": "SlotBot 저장 이력 전용 승인된 초안 요약. 전체 plan/prereg 및 토큰은 중복 저장하지 않음.",
+      "type": "object", "additionalProperties": false,
+      "required": ["experiment_id", "approval_hash", "agent_version_id", "slot_id", "pack_version_id", "reps", "candidates"],
+      "properties": {
+        "experiment_id": { "$ref": "common.schema.json#/$defs/id" },
+        "approval_hash": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "agent_version_id": { "$ref": "common.schema.json#/$defs/id" },
+        "slot_id": { "$ref": "common.schema.json#/$defs/id" },
+        "pack_version_id": { "$ref": "common.schema.json#/$defs/id" },
+        "reps": { "type": "integer", "minimum": 1 },
+        "candidates": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/id" } },
+        "budget_krw": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
     "get_results": {
       "type": "object", "additionalProperties": false, "required": ["experiment_id"],
       "properties": { "experiment_id": { "$ref": "common.schema.json#/$defs/id" } }

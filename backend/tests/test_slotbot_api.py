@@ -2,6 +2,7 @@ import json
 import os
 from contextlib import contextmanager, nullcontext
 from urllib.parse import quote, urlencode
+from uuid import uuid4
 
 import psycopg
 import pytest
@@ -15,6 +16,7 @@ from test_eng_worker import experiment as experiment
 from test_stats_analyze import bigger as bigger
 
 from slotagent.api import chat, eng_app, intake_chat
+from slotagent.chatbot import history
 from slotagent.common.llm import FakeModel, Reply
 from slotagent.orchestrator import graph
 from slotagent.orchestrator.http import HttpBackend
@@ -25,12 +27,44 @@ from slotagent.stats.analyze import analyze
 class ExperimentStore:
     owner = 1
 
+    def __init__(self):
+        self.chat_records = []
+        self.audit_records = {}
+
     def transaction(self):
         return nullcontext()
 
     def execute(self, sql, params):
+        def row(value):
+            return type("Row", (), {"fetchone": lambda _: value})()
+
         if "pg_advisory_xact_lock" in sql:
             return None
+        if "INSERT INTO sa_chat_audit_requests" in sql:
+            user, rid, cid, op, payload = params
+            if (user, rid) in self.audit_records:
+                return row(None)
+            self.audit_records[user, rid] = (cid, op, payload.obj, None, [])
+            return row((rid,))
+        if "SELECT conversation_id,operation,payload,response,cited_experiment_ids" in sql:
+            return row(self.audit_records.get(params))
+        if "SELECT conversation_id,response FROM sa_chat_audit_requests" in sql:
+            event = self.audit_records.get(params)
+            return row((event[0], event[3]) if event else None)
+        if "SELECT conversation_id,operation,payload FROM sa_chat_audit_requests" in sql:
+            event = self.audit_records.get(params)
+            return row(event[:3] if event else None)
+        if "UPDATE sa_chat_audit_requests" in sql:
+            reply, refs, user, rid = params
+            self.audit_records[user, rid] = (*self.audit_records[user, rid][:3], reply.obj, refs)
+            return None
+        if "INSERT INTO sa_chat_messages" in sql:
+            self.chat_records.append(params)
+            return None
+        if "SELECT 1 FROM sa_chat_messages" in sql:
+            found = any(row[:4] == (params[0], params[1], "user", params[2])
+                        for row in self.chat_records)
+            return type("Row", (), {"fetchone": lambda _: (1,) if found else None})()
         if "SELECT 1" in sql:
             return self
         assert "sa_experiment_candidates" in sql
@@ -98,6 +132,7 @@ def test_result_to_prep_preserves_context_and_reapproval(monkeypatch):
     assert "최신 우선 기준: 성공률" in goal["text"]
     assert not backend.exps and not backend.proposal_reqs
     assert client.post("/api/chat/threads/from-result", json=body).json() == started
+    assert sum(row[2] == "user" and row[0].hex == started["thread_id"] for row in store.chat_records) == 1
     approval = f"/api/chat/threads/{started['thread_id']}/answers"
     plan = client.post(approval, json={"kind": "goal", "action": "approve"}).json()["pending"]
     assert plan["kind"] == "plan" and not backend.exps
@@ -105,6 +140,9 @@ def test_result_to_prep_preserves_context_and_reapproval(monkeypatch):
     assert backend.proposal_reqs[0]["slot_id"] == 12 and backend.proposal_reqs[0]["pack_version_id"] == 13
     draft = client.post(approval, json={"kind": "plan", "action": "approve", "approval_hash": plan["hash"]}).json()["pending"]
     assert draft["kind"] == "draft" and backend.exps[draft["experiment_id"]]["starts"] == 0
+    assert client.post(approval, json={"kind": "plan", "action": "approve", "approval_hash": plan["hash"]}).status_code == 200
+    created = [row for row in store.chat_records if row[4] == "create_experiment"]
+    assert len(created) == 1 and created[0][7] is True
     ask("후보 C 비용 알려줘", **thread)
     assert client.post("/api/chat/threads/from-result", json=body).status_code >= 400
 
@@ -137,8 +175,82 @@ def test_slotbot_api_llm_follow_up_payload_and_thread_isolation(monkeypatch):
     assert json.loads(payload)["conversation_context"]["priority"] == "cost_per_success"
     assert "private fact" not in payload and "12345" not in payload
     monkeypatch.setenv("SLOTAGENT_USER_ID", "2")
+    before = len(store.chat_records)
     assert client.post("/api/chat/ask", json={"text": "그럼 어떨까?", "thread_id": thread_id}).status_code == 404
+    assert len(store.chat_records) == before
     assert len(model.requests) == 1
+
+
+def test_audit_recovery_reuses_question_and_approval_checkpoints(monkeypatch):
+    store, saver, backend = ExperimentStore(), InMemorySaver(), MemBackend()
+    compiled = graph.build(backend, FakeBrain()).compile(checkpointer=saver)
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "1")
+    monkeypatch.delenv("SLOTAGENT_CHAT_MODEL", raising=False)
+    monkeypatch.setattr(chat.db, "get_database_url", lambda: "unused")
+    monkeypatch.setattr(chat.runtime, "checkpointer", lambda _: nullcontext(saver))
+    monkeypatch.setattr(intake_chat, "_session", lambda _: nullcontext((store, compiled)))
+    calls = []
+
+    def read_result(*args, **kwargs):
+        calls.append(1)
+        return {"experiment_id": 7}
+
+    monkeypatch.setattr(chat.results, "answer", read_result)
+    client = TestClient(eng_app.create_app(connect=lambda: nullcontext(store)))
+    original = history.record_turn
+
+    def fail_once(*args, **kwargs):
+        monkeypatch.setattr(history, "record_turn", original)
+        raise psycopg.OperationalError("synthetic audit failure")
+
+    def fail():
+        monkeypatch.setattr(history, "record_turn", fail_once)
+
+    body = {"text": "후보 B 비용", "experiment_id": 7, "request_id": uuid4().hex}
+    fail()
+    assert client.post("/api/chat/ask", json=body).status_code == 503
+    assert len(store.audit_records) == 1 and len(store.chat_records) == 0 and len(calls) == 1
+    recovered = client.post(f"/api/chat/history/recover/{body['request_id']}")
+    assert recovered.status_code == 200, recovered.text
+    assert client.post("/api/chat/ask", json=body).json() == recovered.json()
+    assert len(calls) == 1 and len(store.chat_records) == 3
+    mismatch = client.post("/api/chat/ask", json={**body, "text": "후보 C 비용"})
+    assert mismatch.status_code == 422
+    assert mismatch.json() == {"code": "invalid_spec",
+                               "message": "이미 같은 요청 ID로 다른 내용을 보냈습니다. 새 요청으로 다시 시도해 주세요."}
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "2")
+    assert client.post(f"/api/chat/history/recover/{body['request_id']}").status_code == 404
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "1")
+
+    started = client.post("/api/chat/threads", json={"text": "비용 절감", "slot_id": 12,
+                           "agent_version_id": 11, "pack_version_id": 13})
+    assert started.status_code == 200, started.text
+    path = f"/api/chat/threads/{started.json()['thread_id']}/answers"
+    goal = {"kind": "goal", "action": "approve"}
+    fail()
+    assert client.post(path, json=goal).status_code == 503
+    recovered = client.post(path, json=goal)
+    assert recovered.status_code == 200, recovered.text
+    plan = {"kind": "plan", "action": "approve", "approval_hash": recovered.json()["pending"]["hash"]}
+    # Stale non-replay approvals must not create an audit record or draft.
+    before = (len(store.audit_records), len(store.chat_records))
+    for invalid in ({**goal, "action": "reject"}, {**plan, "approval_hash": "stale"}):
+        stale = client.post(path, json=invalid)
+        assert stale.status_code == 422
+        assert stale.json() == {"code": "invalid_spec", "message": "현재 대기 중인 목표 또는 계획을 확인해 주세요."}
+        assert (len(store.audit_records), len(store.chat_records)) == before
+        assert not backend.exps
+    assert client.post(path, json=goal).json() == recovered.json()
+    assert (len(store.audit_records), len(store.chat_records)) == before
+    fail()
+    assert client.post(path, json=plan).status_code == 503
+    assert len(backend.exps) == 1
+    recovered = client.post(path, json=plan)
+    assert recovered.status_code == 200, recovered.text
+    assert client.post(path, json=plan).json() == recovered.json()
+    assert len(backend.exps) == 1
+    assert len([row for row in store.chat_records if row[4] == "create_experiment"]) == 1
+    assert all(event[3] is not None for event in store.audit_records.values())
 
 
 def test_slotbot_api_compound_follow_up_and_scope(monkeypatch):
@@ -244,6 +356,44 @@ def test_slotbot_api_answers_from_saved_report_and_recovers_candidate(bigger, en
     assert second["candidates"] == ["B"]
     assert second["sections"][0]["data"] == first["sections"][0]["data"]
     assert ask("아까 그 후보는?", experiment_id=experiment_id)["route"] == "clarify"
+    saved = client.get(f"/api/chat/history/{first['thread_id']}")
+    assert saved.status_code == 200, saved.text
+    messages = saved.json()["messages"]
+    assert [item["role"] for item in messages] == ["user", "function", "assistant"] * 2
+    assert messages[1]["function_name"] == "get_results"
+    assert messages[1]["function_args"]["experiment_id"] == experiment_id
+    assert json.loads(messages[2]["content"]) == first
+    assert client.get("/api/chat/history").status_code == 200
+    monkeypatch.setenv("SLOTAGENT_USER_ID", str(owner + 1000000))
+    assert client.get(f"/api/chat/history/{first['thread_id']}").status_code == 404
+    assert client.get("/api/chat/history").json() == {"conversations": []}
+    monkeypatch.setenv("SLOTAGENT_USER_ID", str(owner))
+
+    if not live_llm:
+        # Fail AFTER inserting history, before marking the journal complete. The
+        # real PostgreSQL transaction must roll back all history rows, but retain intent.
+        request_id = uuid4().hex
+        retry_body = {"text": "후보 C 비용", "experiment_id": experiment_id, "request_id": request_id}
+        original = history.record_turn
+
+        def fail_after_write(*args, **kwargs):
+            original(*args, **kwargs)
+            raise psycopg.OperationalError("synthetic failure before journal completion")
+
+        with monkeypatch.context() as fault:
+            fault.setattr(history, "record_turn", fail_after_write)
+            assert client.post("/api/chat/ask", json=retry_body).status_code == 503
+        pending = client.get("/api/chat/history/pending").json()["pending"]
+        saved_request = next(item for item in pending if item["request_id"] == request_id)
+        conversation_id = saved_request["conversation_id"]
+        assert client.get(f"/api/chat/history/{conversation_id}").status_code == 404
+        recovered = client.post(f"/api/chat/history/recover/{request_id}")
+        assert recovered.status_code == 200, recovered.text
+        assert recovered.json()["thread_id"] == conversation_id
+        assert client.post("/api/chat/ask", json=retry_body).json() == recovered.json()
+        messages = client.get(f"/api/chat/history/{conversation_id}").json()["messages"]
+        assert [m["role"] for m in messages] == ["user", "function", "assistant"]
+        assert all(item["request_id"] != request_id for item in client.get("/api/chat/history/pending").json()["pending"])
 
     # Reuse the persisted thread and real report, then exercise the LLM-only branch.
     # Live mode is opt-in; the default uses a fake model but still reads real PostgreSQL facts.
@@ -302,16 +452,31 @@ def test_slotbot_api_answers_from_saved_report_and_recovers_candidate(bigger, en
     assert goal["focus"][0] == "accuracy"
     assert "목표는 비용 절감과 성공률 유지" in goal["text"]
     approval = f"/api/chat/threads/{started['thread_id']}/answers"
+    if not live_llm:
+        with monkeypatch.context() as fault:
+            fault.setattr(history, "record_turn", fail_after_write)
+            assert client.post(approval, json={"kind": "goal", "action": "approve"}).status_code == 503
     response = client.post(approval, json={"kind": "goal", "action": "approve"})
     assert response.status_code == 200, response.text
     plan = response.json()["pending"]
     assert plan["kind"] == "plan", plan
     assert count_experiments() == before
+    if not live_llm:
+        with monkeypatch.context() as fault:
+            fault.setattr(history, "record_turn", fail_after_write)
+            assert client.post(approval, json={"kind": "plan", "action": "approve", "approval_hash": plan["hash"]}).status_code == 503
+        assert count_experiments() == before + 1
     response = client.post(approval, json={"kind": "plan", "action": "approve", "approval_hash": plan["hash"]})
     assert response.status_code == 200, response.text
     draft = response.json()["pending"]
     assert draft["kind"] == "draft", draft
     assert count_experiments() == before + 1
+    if not live_llm:
+        assert client.post(approval, json={"kind": "plan", "action": "approve", "approval_hash": plan["hash"]}).json() == response.json()
+        assert count_experiments() == before + 1
+        evidence = client.get(f"/api/chat/history/{started['thread_id']}").json()["messages"]
+        assert sum(item["function_name"] == "create_experiment" for item in evidence) == 1
+        assert client.get("/api/chat/history/pending").json() == {"pending": []}
     row = conn.execute("""SELECT status, created_by, agent_version_id, slot_id, pack_version_id
                           FROM sa_experiments WHERE experiment_id=%s""", (draft["experiment_id"],)).fetchone()
     target = conn.execute("""SELECT agent_version_id, slot_id, pack_version_id FROM sa_experiments
@@ -350,6 +515,8 @@ def test_slotbot_api_guide_retrieval(monkeypatch, question, heading):
     assert response.status_code == 200, response.text
     answer = response.json()
     assert answer["route"] == "guide"
+    calls = [row for row in store.chat_records if row[4] == "search_guide"]
+    assert len(calls) == 1 and calls[0][5].obj == {"text": question}
     data = answer["sections"][0]["data"]
     assert data["found"] is (heading is not None)
     if heading is None:
@@ -375,6 +542,7 @@ def test_slotbot_guide_keeps_selected_experiment_status(monkeypatch):
     assert second.status_code == 200
     assert second.json()["route"] == "status"
     assert second.json()["sections"][0]["data"]["status"] == "running"
+    assert sum(row[4] == "get_status" for row in store.chat_records) == 1
 
 
 def test_slotbot_api_guide_generates_only_after_retrieval(monkeypatch):
@@ -403,3 +571,30 @@ def test_slotbot_api_guide_generates_only_after_retrieval(monkeypatch):
     absent = client.post("/api/chat/ask", json={"text": "양자컴퓨터 가이드 사용법"})
     assert absent.status_code == 200 and absent.json()["sections"][0]["data"]["found"] is False
     assert len(model.requests) == 1
+
+
+def test_rejected_goal_is_a_user_event_not_a_write_function(monkeypatch):
+    store, saver, backend = ExperimentStore(), InMemorySaver(), MemBackend()
+    compiled = graph.build(backend, FakeBrain()).compile(checkpointer=saver)
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "1")
+    monkeypatch.delenv("SLOTAGENT_CHAT_MODEL", raising=False)
+    monkeypatch.setattr(intake_chat, "_session", lambda _: nullcontext((store, compiled)))
+    client = TestClient(eng_app.create_app(connect=lambda: nullcontext(store)))
+    start = client.post("/api/chat/threads", json={"text": "비용 절감", "agent_version_id": 11,
+                         "slot_id": 12, "pack_version_id": 13})
+    assert start.status_code == 200, start.text
+    pending = start.json()
+    assert pending["pending"]["kind"] == "goal"
+    assert json.loads(store.chat_records[-1][3])["pending"]["kind"] == "goal"
+    path = f"/api/chat/threads/{pending['thread_id']}/answers"
+    body = {"kind": "goal", "action": "reject"}
+    rejected = client.post(path, json=body)
+    assert rejected.status_code == 200, rejected.text
+    assert rejected.json()["pending"] is None
+    count = len(store.chat_records)
+    assert client.post(path, json=body).json() == rejected.json()
+    assert len(store.chat_records) == count
+    assert not backend.exps
+    assert not any(row[4] in {"create_experiment", "start_run"} for row in store.chat_records)
+    assert any(row[2] == "user" and row[7] is False and json.loads(row[3])["action"] == "reject"
+               for row in store.chat_records)

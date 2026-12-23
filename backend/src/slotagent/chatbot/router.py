@@ -222,6 +222,7 @@ class Readers:
 
 class RouterState(TypedDict, total=False):
     user_id: int
+    audit_request_id: str | None
     text: str
     context: dict
     intents: list[str]
@@ -512,10 +513,12 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
     return graph
 
 
-def ask(graph, text: str, *, user_id: int, context: dict | None = None, thread_id: str | None = None) -> dict:
+def ask(graph, text: str, *, user_id: int, context: dict | None = None, thread_id: str | None = None,
+        audit_request_id: str | None = None) -> dict:
     """질문 하나를 돌려 답을 받습니다. thread_id 를 주면 체크포인트에 맥락이 남습니다."""
     state = {
         "user_id": user_id,
+        "audit_request_id": audit_request_id,
         "text": text,
         "sections": [],
         "message": "",
