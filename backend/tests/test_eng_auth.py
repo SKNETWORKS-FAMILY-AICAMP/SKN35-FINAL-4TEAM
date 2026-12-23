@@ -201,6 +201,39 @@ def test_chatbot_calls_api_as_the_same_user(browser, provider, draft, engine_db)
     assert backend.status(exp)["status"] == "draft" and backend.run(exp)["status"] == "running"
 
 
+def test_chat_history_is_private_to_logged_in_user(browser, provider, draft, monkeypatch):
+    """Real login cookies and product DB; no paid model or external provider calls."""
+    from contextlib import nullcontext
+    from uuid import uuid4
+
+    from langgraph.checkpoint.memory import InMemorySaver
+
+    from slotagent.api import chat
+
+    conn, exp = draft
+    owner, stranger = browser(), browser()
+    login(owner, provider, "google", "chat-history-owner", consent_version="v1")
+    login(stranger, provider, "google", "chat-history-stranger", consent_version="v1")
+    conn.execute("UPDATE sa_experiments SET created_by=%s WHERE experiment_id=%s",
+                 (owner.get("/api/auth/me").json()["user_id"], exp))
+    saver = InMemorySaver()
+    monkeypatch.setattr(chat.db, "get_database_url", lambda: "unused")
+    monkeypatch.setattr(chat.runtime, "checkpointer", lambda _: nullcontext(saver))
+    monkeypatch.delenv("SLOTAGENT_CHAT_MODEL", raising=False)
+    request_id = uuid4().hex
+    result = owner.post("/api/chat/ask", json={"text": "실험 상태 알려줘", "experiment_id": exp, "request_id": request_id})
+    assert result.status_code == 200, result.text
+    thread = result.json()["thread_id"]
+    assert owner.get(f"/api/chat/history/{thread}").status_code == 200
+    assert stranger.get(f"/api/chat/history/{thread}").status_code == 404
+    assert stranger.get("/api/chat/history").json() == {"conversations": []}
+    assert stranger.post(f"/api/chat/history/recover/{request_id}").status_code == 404
+    assert owner.post(f"/api/chat/history/recover/{request_id}").json() == result.json()
+    assert stranger.post("/api/chat/ask", json={"text": "실험 상태 알려줘", "thread_id": thread}).status_code == 404
+    assert stranger.post("/api/chat/ask", json={"text": "실험 상태 알려줘", "experiment_id": exp}).status_code == 404
+    assert browser().get(f"/api/chat/history/{thread}").status_code == 401
+
+
 def test_not_configured_or_bad_public_url(browser, provider, monkeypatch):
     client = browser()
     assert client.get("/api/auth/options").json() == {"providers": ["google", "naver", "github"], "consent_version": "v1"}

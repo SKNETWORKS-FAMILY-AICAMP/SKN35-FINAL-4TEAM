@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { askSlotBot, type SlotBotAnswer } from "../api";
 import { PilotChat } from "./pilot-chat";
@@ -13,6 +13,7 @@ export function ChatPanel({ experimentId, children }: { experimentId?: number; c
   const [turns, setTurns] = useState<{ question: string; answer: SlotBotAnswer }[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const retry = useRef<{ scope: string; id: string } | null>(null);
 
   useEffect(() => {
     try { setThreadId(sessionStorage.getItem(storageKey)); } catch { /* Storage may be disabled. */ }
@@ -22,16 +23,20 @@ export function ChatPanel({ experimentId, children }: { experimentId?: number; c
     event.preventDefault();
     const question = text.trim();
     if (!question || busy) return;
+    const scope = JSON.stringify([threadId, experimentId, question]);
+    if (retry.current?.scope !== scope) retry.current = { scope, id: crypto.randomUUID().replaceAll("-", "") };
+    const requestId = retry.current.id;
     setBusy(true);
     setError("");
     try {
-      const answer = await askSlotBot(question, threadId, experimentId);
+      const answer = await askSlotBot(question, threadId, experimentId, requestId);
+      retry.current = null;
       setThreadId(answer.thread_id);
       try { sessionStorage.setItem(storageKey, answer.thread_id); } catch { /* Continue in memory. */ }
       setTurns((previous) => [...previous, { question, answer }]);
       setText("");
     } catch (error) {
-      setError((error as Error).message);
+      setError(`${(error as Error).message} 동일한 질문으로 다시 시도해 주세요. 완료 여부를 확인할 수 없다면 담당자에게 문의해 주세요.`);
     } finally {
       setBusy(false);
     }

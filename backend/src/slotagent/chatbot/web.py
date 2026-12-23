@@ -31,7 +31,8 @@ def start(graph, *, user_id: int, text: str, agent_version_id: int, slot_id: int
     return _view(graph, thread_id)
 
 
-def respond(graph, *, user_id: int, thread_id: str, kind: str, action: str, approval_hash: str | None = None) -> dict:
+def respond(graph, *, user_id: int, thread_id: str, kind: str, action: str, approval_hash: str | None = None,
+            audit_request_id: str | None = None) -> dict:
     state = graph.get_state(runtime.config(thread_id))
     if state.values.get("user_id") != user_id:
         raise CheckError("not_found", ["대화를 찾을 수 없습니다."])
@@ -42,5 +43,31 @@ def respond(graph, *, user_id: int, thread_id: str, kind: str, action: str, appr
     if (kind not in {"goal", "plan"} or action not in {"approve", "reject"}
             or pending.get("kind") != kind or pending.get("hash") != approval_hash):
         raise CheckError("invalid_spec", ["현재 대기 중인 목표 또는 계획을 확인해 주세요."])
-    runtime.resume(graph, thread_id, {"action": action, "by": user_id, "hash": approval_hash})
+    runtime.resume(graph, thread_id, {"action": action, "by": user_id, "hash": approval_hash,
+                                      "audit_request_id": audit_request_id})
+    return _view(graph, thread_id)
+
+
+def recover_response(graph, *, user_id: int, thread_id: str, audit_request_id: str) -> dict | None:
+    """Return a verified previously accepted approval without resuming the graph."""
+    state = graph.get_state(runtime.config(thread_id))
+    if state.values.get("user_id") != user_id:
+        raise CheckError("not_found", ["대화를 찾을 수 없습니다."])
+    if state.values.get("last_audit_request_id") != audit_request_id:
+        return None
+    if state.next and not state.interrupts:
+        # Only the previously approved, idempotent draft operation may resume.
+        # HttpBackend sends the persisted create_key; the product DB atomically
+        # deduplicates it against the original draft. Never resume run approval.
+        values = state.values
+        approval = values.get("approvals", {}).get("save_draft") or {}
+        if (state.next in (("save_draft",), ("run_ok",))
+                and approval.get("by") == user_id
+                and approval.get("audit_request_id") == audit_request_id
+                and approval.get("hash") == values.get("approval_hash")
+                and values.get("create_key") and values.get("create_request")):
+            runtime.step(graph, None, thread_id)
+            state = graph.get_state(runtime.config(thread_id))
+        if state.next and not state.interrupts:
+            raise CheckError("invalid_spec", ["승인 복구 대기 중입니다. 새 승인이나 실행은 하지 말고 담당자에게 문의해 주세요."])
     return _view(graph, thread_id)

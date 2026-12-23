@@ -1,0 +1,126 @@
+"""Role 4 audit migration tests, using only the disposable pg fixture."""
+
+from uuid import uuid4
+
+import psycopg
+import pytest
+
+from slotagent.chatbot import audit, history
+from slotagent.common import db_names
+from slotagent.common.checks import CheckError
+
+
+def test_audit_contract_and_transaction(pg, monkeypatch):
+    with psycopg.connect(pg, autocommit=True) as conn:
+        user = conn.execute(
+            "INSERT INTO sa_users(email,name) VALUES (%s,'audit test') RETURNING user_id",
+            (f"audit-{uuid4().hex}@example.test",),
+        ).fetchone()[0]
+        rid, thread = uuid4(), uuid4().hex
+        assert db_names.col("chat_audit_requests", "id") == "chat_audit_request_id"
+        request = {"kind": "plan", "action": "reject"}
+        args = dict(user_id=user, request_id=rid, thread_id=thread,
+                    operation="approval", payload=request)
+        assert not audit.begin(conn, **args).existing
+        assert audit.begin(conn, **args).existing
+        assert audit.pending(conn, user, 10)[0]["request_id"] == rid.hex
+        with pytest.raises(CheckError):
+            audit.begin(conn, **{**args, "payload": {"kind": "plan", "action": "approve"}})
+        with pytest.raises(psycopg.errors.UniqueViolation):
+            conn.execute(
+                "INSERT INTO sa_chat_audit_requests(user_id,request_id,conversation_id,operation,payload) "
+                "VALUES (%s,%s,%s,'approval','{}')", (user, rid, thread),
+            )
+        original = history.record_turn
+
+        def fail(*a, **kw):
+            original(*a, **kw)
+            raise RuntimeError("synthetic interruption before completion")
+
+        completion = dict(user_id=user, request_id=rid, thread_id=thread,
+                          text=history.encode(request), reply={"pending": None}, confirmed=False)
+        with monkeypatch.context() as m:
+            m.setattr(history, "record_turn", fail)
+            with pytest.raises(RuntimeError):
+                audit.complete(conn, **completion)
+        assert len(audit.pending(conn, user, 10)) == 1
+        assert conn.execute("SELECT count(*) FROM sa_chat_messages WHERE user_id=%s", (user,)).fetchone()[0] == 0
+        assert audit.complete(conn, **completion) == audit.complete(conn, **completion)
+        rows = history.messages(conn, user, thread, 20, None)
+        assert len(rows) == 2 and rows[0]["user_confirmed"] is False
+        assert all(row["function_name"] is None for row in rows)
+        assert not audit.pending(conn, user, 10)
+        with pytest.raises(psycopg.Error):
+            conn.execute("DELETE FROM sa_chat_audit_requests WHERE request_id=%s", (rid,))
+        with pytest.raises(psycopg.Error):
+            conn.execute("UPDATE sa_chat_messages SET content='changed' WHERE user_id=%s", (user,))
+
+        read_id = uuid4()
+        audit.begin(conn, user_id=user, request_id=read_id, thread_id=thread,
+                    operation="ask", payload={"text": "guide and status"})
+        audit.complete(conn, user_id=user, request_id=read_id, thread_id=thread,
+                       text="guide and status", reply={"sections": []},
+                       functions=[("search_guide", {"text": "guide"}, None),
+                                  ("get_status", {"experiment_id": 7}, None)])
+        rows = history.messages(conn, user, thread, 20, None)
+        assert [row["function_name"] for row in rows if row["role"] == "function"] == [
+            "search_guide", "get_status",
+        ]
+        with pytest.raises(psycopg.errors.CheckViolation):
+            history.record_turn(conn, thread_id=thread, user_id=user, text="unapproved",
+                                reply={}, functions=[("create_experiment", {}, False)])
+        assert len(history.messages(conn, user, thread, 20, None)) == len(rows)
+        stranger = conn.execute(
+            "INSERT INTO sa_users(email,name) VALUES (%s,'stranger') RETURNING user_id",
+            (f"audit-{uuid4().hex}@example.test",),
+        ).fetchone()[0]
+        with pytest.raises(CheckError):
+            audit.request_to_recover(conn, stranger, rid)
+        with pytest.raises(CheckError):
+            history.messages(conn, stranger, thread, 20, None)
+
+
+@pytest.mark.parametrize("next_node,allowed", [("save_draft", True), ("run_ok", True), ("start_run", False)])
+def test_recovery_only_resumes_approved_idempotent_draft(monkeypatch, next_node, allowed):
+    from types import SimpleNamespace
+
+    from slotagent.chatbot import web
+
+    thread, request_id = uuid4().hex, uuid4().hex
+    values = {"user_id": 1, "last_audit_request_id": request_id, "approval_hash": "h",
+              "create_key": "stable-key", "create_request": {"slot_id": 1},
+              "approvals": {"save_draft": {"by": 1, "hash": "h", "audit_request_id": request_id}}}
+    initial = SimpleNamespace(values=values, next=(next_node,), interrupts=[])
+    done = SimpleNamespace(values=values, next=(), interrupts=[
+        SimpleNamespace(value={"kind": "run", "summary": {"experiment_id": 9}}),
+    ])
+    graph = SimpleNamespace(get_state=lambda _: initial)
+    calls = []
+
+    def step(compiled, value, thread_id):
+        calls.append((value, thread_id))
+        compiled.get_state = lambda _: done
+
+    monkeypatch.setattr(web.runtime, "step", step)
+    if allowed:
+        result = web.recover_response(graph, user_id=1, thread_id=thread, audit_request_id=request_id)
+        assert result["pending"] == {"kind": "draft", "experiment_id": 9}
+        assert calls == [(None, thread)]
+    else:
+        with pytest.raises(CheckError):
+            web.recover_response(graph, user_id=1, thread_id=thread, audit_request_id=request_id)
+        assert not calls
+
+
+def test_audit_only_contracts_preserve_mcp_function_args():
+    from slotagent.common import contracts
+
+    assert not contracts.errors("chat", {"text": "Runner"}, "search_guide")
+    assert not contracts.errors("chat", {"experiment_id": 7}, "get_status")
+    assert not contracts.errors("chat", {"experiment_id": 7, "aspects": ["cost"], "candidates": ["B"]}, "get_results_audit")
+    assert contracts.errors("chat", {"experiment_id": 7, "aspects": ["cost"]}, "get_results")
+    assert not contracts.errors("chat", {"experiment_id": 7}, "get_results")
+    draft = {"experiment_id": 7, "approval_hash": "h", "agent_version_id": 1,
+             "slot_id": 2, "pack_version_id": 3, "reps": 2, "candidates": [1, 2]}
+    assert not contracts.errors("chat", draft, "create_experiment_audit")
+    assert contracts.errors("chat", {**draft, "token": "not allowed"}, "create_experiment_audit")

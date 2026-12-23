@@ -565,6 +565,21 @@ ERD·테이블 정의서를 고칠 때 이 표를 그대로 쓰면 됨. 이 파�
 | user_confirmed | `user_confirmed` |  |
 | created_at | `created_at` |  |
 
+## chat_audit_requests → `sa_chat_audit_requests`
+
+| 필드 | DB | 종류 |
+|---|---|---|
+| id | `chat_audit_request_id` | PK |
+| user_id | `user_id` | FK, UNIQUE with request_id |
+| request_id | `request_id` | UUID, UNIQUE with user_id |
+| conversation_id | `conversation_id` | UUID |
+| operation | `operation` | 요청 종류 |
+| payload | `payload` | JSONB 원문 요청 |
+| response | `response` | JSONB 완료 응답 |
+| cited_experiment_ids | `cited_experiment_ids` | bigint[] |
+| created_at | `created_at` | |
+| completed_at | `completed_at` | NULL = 미완료 |
+
 ## validation_runs → `sa_validation_runs`
 
 | ERD v1.2 | 지금 DB | 종류 |

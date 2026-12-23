@@ -85,6 +85,7 @@ class OrchState(TypedDict, total=False):
     proposed_at: str
     # 승인
     approvals: dict
+    last_audit_request_id: str | None
     create_key: str
     # 진행
     experiment_id: int
@@ -148,7 +149,10 @@ def _valid_pick(pool: dict, ids) -> bool:
 
 
 def _approve(state: OrchState, action: str, answer: dict, expected: str) -> dict:
-    return {**state.get("approvals", {}), action: {"by": answer["by"], "at": _now(), "hash": expected}}
+    entry = {"by": answer["by"], "at": _now(), "hash": expected}
+    if answer.get("audit_request_id"):
+        entry["audit_request_id"] = answer["audit_request_id"]
+    return {**state.get("approvals", {}), action: entry}
 
 
 def _approved(state: OrchState, action: str, expected: str) -> bool:
@@ -186,11 +190,13 @@ def build(backend: Backend, brain: Brain) -> StateGraph:
         if action == "approve" and ans.get("by"):
             return Command(goto="candidates", update={
                 "goal": state["goal"], "approvals": _approve(state, "goal", ans, canonical_hash(state["goal"])),
+                "last_audit_request_id": ans.get("audit_request_id"),
             })
         if action == "edit" and isinstance(ans.get("text"), str) and ans["text"].strip():
             return Command(goto="goal", update={"text": ans["text"]})
         # 명시적 거절만 끝냄. 오타·빈 응답은 다시 물음
-        return Command(goto=END) if action == "reject" else Command(goto="goal_ok")
+        return (Command(goto=END, update={"last_audit_request_id": ans.get("audit_request_id")})
+                if action == "reject" else Command(goto="goal_ok"))
 
     def candidates(state: OrchState):
         try:
@@ -266,6 +272,7 @@ def build(backend: Backend, brain: Brain) -> StateGraph:
             key = f"{config['configurable']['thread_id']}:{state['approval_hash']}"
             return Command(goto="save_draft", update={
                 "approvals": _approve(state, "save_draft", ans, state["approval_hash"]), "create_key": key,
+                "last_audit_request_id": ans.get("audit_request_id"),
             })
         if action == "edit":
             raw = ans.get("edits")
@@ -284,7 +291,8 @@ def build(backend: Backend, brain: Brain) -> StateGraph:
             if errs:
                 return Command(goto="plan_ok", update={"edit_error": "; ".join(errs)})
             return Command(goto="propose", update={"edits": {**state.get("edits", {}), **new}, "edit_error": None})
-        return Command(goto=END) if action == "reject" else Command(goto="plan_ok")
+        return (Command(goto=END, update={"last_audit_request_id": ans.get("audit_request_id")})
+                if action == "reject" else Command(goto="plan_ok"))
 
     def save_draft(state: OrchState):
         if not _approved(state, "save_draft", state["approval_hash"]):
