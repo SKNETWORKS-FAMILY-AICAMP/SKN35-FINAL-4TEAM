@@ -4,6 +4,7 @@ import re
 from decimal import Decimal
 
 from slotagent.api.eng_experiments import comparisons_for_analysis
+from slotagent.chatbot.statistics import STATISTIC_PATTERNS, statistic_lines
 from slotagent.common.checks import CheckError
 from slotagent.engine.advance import final_analysis_id
 from slotagent.orchestrator.brain import METRICS, VERDICTS
@@ -26,7 +27,7 @@ def metric_line(row: dict) -> str:
     elif row["ci_low"] is not None and row["ci_high"] is not None:
         low = Decimal(str(row["ci_low"])) * scale
         high = Decimal(str(row["ci_high"])) * scale
-        level = f"{row['ci_level'] * 100:g}% " if (is_cost or is_success) and row["ci_level"] is not None else ""
+        level = f"{row['ci_level'] * 100:g}% " if row["ci_level"] is not None else ""
         line += f" ({level}신뢰구간 {low:{precision}} ~ {high:{precision}}{unit})"
     if is_cost or is_success:
         for role, label_key, value_key in (
@@ -61,22 +62,24 @@ def answer(
     cause_question = bool(re.search(r"도구.*(?:때문|원인)|실패.*(?:원인|이유)", question))
     detectable_question = re.search(r"최소|구별|검정력|비열등|우월|%p", question, re.I)
     hold_question = "보류" in question and re.search(r"왜|이유|사유", question)
+    statistics = {name for name, pattern in STATISTIC_PATTERNS.items() if pattern.search(question)}
     if aspects:
         chosen = [metric for metric in topics if metric in aspects]
+        statistics = set(aspects) & STATISTIC_PATTERNS.keys()
         cause_question = "cause" in aspects
         detectable_question = "detectable" in aspects
         hold_question = "hold_reason" in aspects
         overview = True
     if candidates:
         overview = True
-    if not chosen and not overview and not detectable_question:
+    if not chosen and not overview and not detectable_question and not statistics:
         return {"message": "이 실험의 판정, 성공률, 비용, 응답 시간 또는 실패 근거를 질문해 주세요."}
 
     analysis_id = final_analysis_id(conn, experiment_id)
     if analysis_id is None:
         return {"message": "최종 분석과 리포트가 아직 준비되지 않았어요."}
 
-    if detectable_question and not hold_question:
+    if detectable_question and not hold_question and not statistics:
         rows = conn.execute(
             """SELECT ec.label, c.verdict, c.detectable_difference
                  FROM sa_comparisons c JOIN sa_experiment_candidates ec
@@ -105,18 +108,34 @@ def answer(
     ).fetchall()
     comparisons = [
         {**row, "metric": METRIC_ALIASES.get(row["metric"], row["metric"])}
-        for row in comparisons_for_analysis(conn, analysis_id, include_values=True)
+        for row in comparisons_for_analysis(conn, analysis_id, include_values=True, include_statistics=True)
     ]
     candidate_labels = candidates if candidates is not None else sorted({
         row["label"] for row in comparisons
         if re.search(rf"(?<![A-Za-z0-9_]){re.escape(row['label'])}(?![A-Za-z0-9_])", question, re.I)
     })
     scoped = [row for row in comparisons if not candidate_labels or row["label"] in candidate_labels]
+    if statistics and not (cause_question or hold_question or
+                           set(aspects or ()) & {"cause", "failed_trials", "paired_trials"}):
+        # Explicit diagnostic queries need only stored comparison rows. Do not
+        # mix adoption verdicts, unrelated trials, or legacy report estimates into the answer.
+        details = statistic_lines(scoped, statistics | set(chosen))
+        details += [metric_line(row) for row in scoped
+                    if row["metric"] in {"cost_per_success", "latency_p50"} and row["metric"] in chosen
+                    and row["diff"] is not None and row["n_tasks"] > 0]
+        return {
+            "experiment_id": experiment_id, "analysis_id": analysis_id,
+            "report_ids": [report_id for report_id, _ in reports],
+            "verdict": None, "metrics": details or ["저장된 비교 통계가 없어요."],
+            "notes": list(dict.fromkeys(note for _, content in reports for note in content.get("premises", []))),
+            "trials": [],
+        }
     selected = [row for row in scoped if not chosen or row["metric"] in chosen]
     lines = [
         metric_line(row) for row in selected
         if row["metric"] in RESULT_METRICS and row["diff"] is not None and row["n_tasks"] > 0
     ]
+    lines.extend(statistic_lines(scoped, statistics | set(chosen)))
     verdict_rows = [row for row in scoped if row["verdict"] is not None]
     if hold_question:
         hold_reasons = [

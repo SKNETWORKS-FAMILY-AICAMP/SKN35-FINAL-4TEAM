@@ -32,6 +32,9 @@ def test_file_spec_to_final_report(demo_db, monkeypatch):
     report = client.get(f"/api/reports/{reports[0]['report_id']}")
     assert report.status_code == 200, report.text
     content = report.json()["content"]
+    assert content["comparison_table"]
+    pdf = client.get(f"/api/reports/{reports[0]['report_id']}/pdf")
+    assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF-")
     counts = {}
     for row in content["detail"]["by_template"]:
         counts[row["label"]] = counts.get(row["label"], 0) + row["n"]
@@ -47,3 +50,7 @@ def test_file_spec_to_final_report(demo_db, monkeypatch):
             "SELECT experiment_id, kind FROM sa_reports WHERE report_id=%s",
             (reports[0]["report_id"],),
         ).fetchone() == (experiment_id, "unified")
+        stored, = conn.execute(
+            "SELECT content FROM sa_reports WHERE report_id=%s", (reports[0]["report_id"],),
+        ).fetchone()
+        assert "comparison_table" not in stored
