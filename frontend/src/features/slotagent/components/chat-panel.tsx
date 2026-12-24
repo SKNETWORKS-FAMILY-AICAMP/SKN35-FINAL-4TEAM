@@ -49,6 +49,16 @@ export function ChatPanel({ experimentId, children }: { experimentId?: number; c
         <p><strong>{question}</strong></p>
         {answer.message && <p>{answer.message}</p>}
         {answer.sections.map((section) => {
+          if (section.kind === "experiments" && section.data) {
+            const { experiments, limit } = section.data;
+            const labels: Record<string, string> = { draft: "초안", locked: "확정", running: "실행 중", stopped: "중단", done: "완료", failed: "실패" };
+            return <div key="experiments">
+              <p>내 최근 실험 (최대 {limit}개)</p>
+              {experiments.length ? <ul>{experiments.map((item) => <li key={item.experiment_id}>
+                <a href={`/?experiment=${item.experiment_id}`}>실험 #{item.experiment_id}</a> · {labels[item.status] ?? item.status} · {new Date(item.created_at).toLocaleString("ko-KR")}
+              </li>)}</ul> : <p>등록된 실험이 없어요.</p>}
+            </div>;
+          }
           if (section.kind === "status" && section.data) {
             const status = section.data;
             const processed = status.trials.finished + status.trials.error + status.trials.cancelled;

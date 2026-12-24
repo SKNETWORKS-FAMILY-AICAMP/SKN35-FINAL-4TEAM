@@ -25,7 +25,7 @@ from slotagent.common.llm import ChatModel, ModelError, Price
 from slotagent.grading.eng_rules import single_fence
 from slotagent.orchestrator import runtime
 
-INTENTS = ("result", "status", "guide", "prep", "out_of_scope")
+INTENTS = ("result", "status", "guide", "prep", "out_of_scope", "experiments")
 ASPECTS = (
     "success_rate",
     "cost_per_success",
@@ -61,7 +61,8 @@ _GUIDE_TOPICS = {
     "파일 명세": re.compile(r"파일\s*명세|구성\s*명세|소스\s*코드", re.I),
     "외부 API": re.compile(r"외부\s*(?:api|agent|에이전트)|api\s*a\s*/\s*b|api\s*연결", re.I),
 }
-_GUIDE_REFERENCE = re.compile(r"그럼|그러면|그\s*(?:방식|방법|걸|거|건)|이\s*(?:방식|방법)|아까|방금|^(?:어떻게|무엇을|뭘)")
+_MULTIPLE_CONNECTIONS = "파일 명세, Runner, 외부 API"
+_GUIDE_REFERENCE = re.compile(r"그럼|그러면|그\s*(?:방식|방법|걸|거|건|중)|이\s*(?:방식|방법)|아까|방금|^(?:어떻게|무엇을|뭘)")
 _GUIDE_OPERATION = re.compile(r"연결|준비|설치|방법|절차|필요|사용|등록|설정|실행|시작")
 _GUIDE_PREP_QUESTION = re.compile(r"준비\s*(?:해야|할|하면).*\?|(?:무엇|뭘|뭐).*준비\s*(?:해야|하나요)")
 _MANUAL_TOPIC = re.compile(
@@ -85,6 +86,7 @@ _FOLLOW_UP = re.compile(r"^(?:그럼|그러면|그리고|그 기준|그렇게)|(
 _ALL_CANDIDATES = re.compile(r"전체|모든\s*후보|후보\s*전부")
 _PRIORITY = re.compile(r"(비용|성공률|정확도|응답\s*시간|지연)(?:을|를|이|가)?\s*(?:더\s*)?(?:우선|중요)")
 _EXPLICIT_GOAL = re.compile(r"목표|하고\s*싶|줄이고\s*싶|유지")
+_EXPERIMENT_LIST = re.compile(r"실험\s*(?:목록|리스트|이력|내역)|(?:최근|지난|내가\s*진행한|내가\s*만든|내)\s*실험(?:들)?\s*(?:을|를)?\s*(?:보여|알려|조회)")
 _MENTION = re.compile(r"(?:실험|experiment)\s*#(\d{1,18})|(?:실험|experiment)\s*(\d{1,18})\s*번", re.I)
 _ASPECTS = {
     **STATISTIC_PATTERNS,
@@ -107,6 +109,8 @@ def _unique(values) -> list[str]:
 
 def _guide_topic(text: str) -> str | None:
     topics = [name for name, pattern in _GUIDE_TOPICS.items() if pattern.search(text)]
+    if len(topics) == len(_GUIDE_TOPICS):
+        return _MULTIPLE_CONNECTIONS
     return topics[0] if len(topics) == 1 else None
 
 
@@ -137,6 +141,8 @@ def classify_rules(text: str, labels=()) -> dict:
     body = text.strip()
     if _OUT_OF_SCOPE.search(body) and not _DOMAIN.search(body):
         return _found(["out_of_scope"], [], [], "rules")
+    if _EXPERIMENT_LIST.search(body) and not _COMPOUND.search(body):
+        return _found(["experiments"], [], [], "rules")
     matched = set()
     if _STATUS.search(body):
         matched.add("status")
@@ -232,6 +238,7 @@ class Readers:
     result: Callable[[dict], dict] | None = None
     status: Callable[[dict], dict] | None = None
     guide: Callable[[dict], dict] | None = None
+    experiments: Callable[[dict], dict] | None = None
 
 
 class RouterState(TypedDict, total=False):
@@ -332,7 +339,7 @@ def _restore_context(state: RouterState) -> dict:
     return {"conversation_context": {
         "previous_intent": previous.get("intent") if previous.get("intent") in INTENTS else None,
         **({"guide_topic": previous["guide_topic"]} if (previous.get("intent") == "guide"
-           and previous.get("guide_topic") in _GUIDE_TOPICS) else {}),
+           and previous.get("guide_topic") in (*_GUIDE_TOPICS, _MULTIPLE_CONNECTIONS)) else {}),
         "candidates": [c for c in previous.get("candidates", []) if c in labels],
         "aspects": [a for a in previous.get("aspects", []) if a in ASPECTS],
         "priority": priority if priority in priorities.values() else None,
@@ -428,6 +435,8 @@ def _compose(state: RouterState) -> dict:
             message = "이 질문에 해당하는 결과 수치를 조회하지 못했어요. 화면에 열린 실험을 확인해 주세요."
         elif "status" in missing:
             message = "실행 상태를 조회하지 못했어요. 실행 화면에서 상태를 확인해 주세요."
+        elif "experiments" in missing:
+            message = "최근 실험 목록을 조회하지 못했어요."
     reply = {
         "route": state.get("route") or "out_of_scope",
         "intents": state.get("intents") or [],
@@ -463,7 +472,7 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
             found = _found(["guide"], [], [], "rules")
         # Resolve a connection reference only from the immediately preceding guide turn.
         topic = (state.get("conversation_context") or {}).get("guide_topic")
-        if (readers.guide is not None and topic in _GUIDE_TOPICS
+        if (readers.guide is not None and topic in (*_GUIDE_TOPICS, _MULTIPLE_CONNECTIONS)
                 and not _CONNECTION_GUIDE.search(text) and not _MANUAL_TOPIC.search(text)
                 and _GUIDE_REFERENCE.search(text) and _GUIDE_OPERATION.search(text)
                 and not _SCOPED.search(text) and mentioned_experiment(text) is None
@@ -514,6 +523,11 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
     def ask_guide(state: RouterState) -> dict:
         return {"sections": [*(state.get("sections") or []), _guide_section(state, readers)]}
 
+    def ask_experiments(state: RouterState) -> dict:
+        data = readers.experiments({"user_id": state["user_id"]}) if readers.experiments else None
+        section = {"kind": "experiments", "available": isinstance(data, dict), "data": data}
+        return {"sections": [*(state.get("sections") or []), section]}
+
     def handoff(state: RouterState) -> dict:
         return {
             "sections": [*(state.get("sections") or []), _handoff(state)],
@@ -528,6 +542,7 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
     graph.add_node("ask_result", ask_result)
     graph.add_node("ask_status", ask_status)
     graph.add_node("ask_guide", ask_guide)
+    graph.add_node("ask_experiments", ask_experiments)
     graph.add_node("handoff", handoff)
     graph.add_node("compose", _compose)
 
@@ -539,10 +554,11 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
         "ask_result": "ask_result",
         "ask_status": "ask_status",
         "ask_guide": "ask_guide",
+        "ask_experiments": "ask_experiments",
         "handoff": "handoff",
         "compose": "compose",
     })
-    for node in ("ask_result", "ask_status", "ask_guide", "handoff"):
+    for node in ("ask_result", "ask_status", "ask_guide", "ask_experiments", "handoff"):
         graph.add_edge(node, "dispatch")
     graph.add_edge("compose", END)
     return graph

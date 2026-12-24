@@ -20,6 +20,7 @@ from slotagent.orchestrator import runtime
 
 router = APIRouter(prefix="/api/chat")
 ThreadId = Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{32}$")]
+RECENT_EXPERIMENT_LIMIT = 10
 
 
 class Question(BaseModel):
@@ -39,6 +40,18 @@ def _labels(conn, experiment_id: int, user_id: int) -> list[str]:
     return [label for (label,) in conn.execute(
         "SELECT label FROM sa_experiment_candidates WHERE experiment_id=%s ORDER BY label", (experiment_id,),
     ).fetchall()]
+
+
+def _recent_experiments(conn, user_id: int) -> dict:
+    rows = conn.execute(
+        "SELECT experiment_id, status, created_at FROM sa_experiments "
+        "WHERE created_by=%s ORDER BY created_at DESC, experiment_id DESC LIMIT %s",
+        (user_id, RECENT_EXPERIMENT_LIMIT),
+    ).fetchall()
+    return {"experiments": [
+        {"experiment_id": experiment_id, "status": status, "created_at": created_at.isoformat()}
+        for experiment_id, status, created_at in rows
+    ], "limit": RECENT_EXPERIMENT_LIMIT}
 
 
 @router.post("/ask")
@@ -69,6 +82,7 @@ def ask(request: Request, body: Question):
             result=read_result,
             guide=guide.retrieve,
             status=lambda query: eng_experiments.status(conn, query["experiment_id"]),
+            experiments=lambda query: _recent_experiments(conn, user_id),
         )
         graph = slotbot.build(classifier=classifier, readers=readers).compile(checkpointer=saver)
 
@@ -118,6 +132,9 @@ def ask(request: Request, body: Question):
                             cited.add(query["experiment_id"])
                     if section.get("kind") == "status" and section.get("available"):
                         _labels(conn, section["experiment_id"], user_id)
+                    if section.get("kind") == "experiments" and section.get("available"):
+                        for item in data.get("experiments", []):
+                            _labels(conn, item["experiment_id"], user_id)
                     if section.get("kind") == "prep" and section.get("handoff"):
                         _labels(conn, section["handoff"]["experiment_id"], user_id)
     # Generate only after the checkpoint and DB transaction have closed.
@@ -143,6 +160,10 @@ def ask(request: Request, body: Question):
         elif section.get("kind") == "status" and section.get("available"):
             functions.append(("get_status", {"experiment_id": section["experiment_id"]}, None))
             cited.add(section["experiment_id"])
+        elif section.get("kind") == "experiments" and section.get("available"):
+            # Existing audit-only read action; no new DB function enum or LLM tool.
+            functions.append(("get_results", {"scope": "recent_experiments", "limit": RECENT_EXPERIMENT_LIMIT}, None))
+            cited.update(item["experiment_id"] for item in section["data"]["experiments"])
         elif section.get("kind") == "prep" and section.get("handoff"):
             cited.add(section["handoff"]["experiment_id"])
     with request.app.state.connect() as conn:

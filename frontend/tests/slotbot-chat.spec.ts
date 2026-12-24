@@ -23,6 +23,13 @@ test("SlotBot keeps the same thread for follow-ups and hands off to approved pre
   await page.route("**/api/chat/ask", async (route) => {
     const question = route.request().postDataJSON();
     questions.push(question);
+    if (question.text.includes("최근 실험 목록")) {
+      return route.fulfill({ json: { thread_id: thread, message: "", next_action: null, sections: [{
+        kind: "experiments", available: true, data: { limit: 10, experiments: [
+          { experiment_id: 7, status: "done", created_at: "2026-12-24T00:00:00Z" },
+        ] },
+      }] } });
+    }
     if (question.text.includes("다음 실험")) {
       return route.fulfill({ json: { thread_id: thread, message: "", next_action: null, sections: [{
         kind: "prep", handed_off: true, handoff: { id: handoffId, experiment_id: 7,
@@ -93,4 +100,8 @@ test("SlotBot keeps the same thread for follow-ups and hands off to approved pre
   await expect(chat.getByText("실험 #99 초안을 저장했어요.")).toBeVisible();
   await expect(chat.getByRole("link", { name: "실험 실행 화면 열기" })).toHaveAttribute("href", "/?experiment=99");
   expect(approvals).toEqual(["goal", "plan"]);
+  await input.fill("내가 진행한 최근 실험 목록을 보여줘.");
+  await send.click();
+  await expect(chat.getByText("내 최근 실험 (최대 10개)")).toBeVisible();
+  await expect(chat.getByRole("link", { name: "실험 #7", exact: true })).toHaveAttribute("href", "/?experiment=7");
 });

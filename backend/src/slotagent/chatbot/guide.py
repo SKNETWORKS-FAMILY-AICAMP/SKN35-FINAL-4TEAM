@@ -22,6 +22,22 @@ MAX_QUERY_CHARS = 500
 MIN_SCORE = 2.5
 MIN_COVERAGE = 0.30
 
+# Normalize common conversational queries to the manual's topic vocabulary.
+# These are retrieval queries, not canned answers; the public manual still supplies evidence.
+_SERVICE_OVERVIEW = re.compile(r"(?:slot\s*agent|슬롯\s*에이전트).*(?:어떤\s*서비스|무슨\s*서비스|어떤\s*플랫폼|뭐하는|무엇을\s*하는)", re.I)
+_CONNECTION_COMPARE = re.compile(r"차이|비교|선택|어떤\s*것|어떤\s*방식|차이점")
+
+
+def _search_question(question: str) -> str:
+    if (re.search(r"파일\s*명세|구성\s*명세", question)
+            and re.search(r"runner|러너", question, re.I)
+            and re.search(r"\bapi\b", question, re.I)
+            and _CONNECTION_COMPARE.search(question)):
+        return "파일 명세, Runner, API 중 어떤 것을 선택해야 하나요?"
+    if _SERVICE_OVERVIEW.search(question):
+        return "SlotAgent란 무엇인가요?"
+    return question
+
 # Spelling/loanword variants, not an answer lookup table.
 _ALIASES = (
     (r"(?<=[a-z0-9])(?:이란|란)(?![가-힣])|(?<=[가-힣])이란(?![가-힣])", " 정의 "),
@@ -151,7 +167,11 @@ class GuideIndex:
     def search(self, question: str) -> tuple[GuideHit, ...]:
         if not isinstance(question, str) or not question.strip() or len(question) > MAX_QUERY_CHARS:
             return ()
-        groups = _token_groups(question)
+        if _SERVICE_OVERVIEW.search(question) and re.search(r"사용|시작", question):
+            overview = self.search("SlotAgent란 무엇인가요?")
+            steps = self.search("처음 사용한다면 어떤 순서로 진행하나요?")
+            return (*overview[:1], *steps[:1])
+        groups = _token_groups(_search_question(question))
         words = list(dict.fromkeys(token for group in groups for token in group))
         if not words:
             return ()

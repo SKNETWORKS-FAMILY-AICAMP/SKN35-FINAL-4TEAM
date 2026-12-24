@@ -108,6 +108,7 @@ export type ResultPrepHandoff = {
 };
 
 type SlotBotSection =
+  | { kind: "experiments"; available: boolean; data?: { experiments: { experiment_id: number; status: string; created_at: string }[]; limit: number } }
   | { kind: "result"; available: boolean; data?: ResultAnswer }
   | { kind: "status"; available: boolean; data?: StatusResponse }
   | { kind: "prep"; handed_off: boolean; handoff?: ResultPrepHandoff }
