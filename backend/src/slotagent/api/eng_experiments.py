@@ -161,6 +161,7 @@ def run_route(request: Request, experiment_id: ExperimentId):
     with request.app.state.connect() as conn:
         user = _check_owner(conn, experiment_id)
         with queue.transaction(conn):
+            eng_limits.check_result_access(conn, user, experiment_id)
             eng_limits.check_run(conn, user, experiment_id)
             # FOR SHARE: 확인과 시작 사이에 보관되지 않게. 이미 시작한 실험은 그대로 둠
             if conn.execute(
@@ -184,7 +185,7 @@ async def stop_route(request: Request, experiment_id: ExperimentId):
 
     def work():
         with request.app.state.connect() as conn:
-            _check_owner(conn, experiment_id)
+            eng_limits.check_result_access(conn, _user(), experiment_id)
             return stop(conn, experiment_id)
 
     return await run_in_threadpool(work)
@@ -220,19 +221,19 @@ def resume_route(request: Request, experiment_id: ExperimentId, job_id: JobId):
 @router.post("/{experiment_id}/abandon")
 def abandon_route(request: Request, experiment_id: ExperimentId):
     with request.app.state.connect() as conn:
-        _check_owner(conn, experiment_id)
+        eng_limits.check_result_access(conn, _user(), experiment_id)
         return abandon(conn, experiment_id)
 
 
 @router.get("/{experiment_id}/status")
 def status_route(request: Request, experiment_id: ExperimentId):
     with request.app.state.connect() as conn:
-        _check_owner(conn, experiment_id)
+        eng_limits.check_result_access(conn, _user(), experiment_id)
         return status(conn, experiment_id)
 
 
 @router.get("/{experiment_id}/results")
 def results_route(request: Request, experiment_id: ExperimentId, final: bool = False):
     with request.app.state.connect() as conn:
-        _check_owner(conn, experiment_id)
+        eng_limits.check_result_access(conn, _user(), experiment_id)
         return results(conn, experiment_id, final)

@@ -19,10 +19,14 @@ export function friendlyServerMessage(code: unknown, message: string) {
   }).join(" ");
 }
 
+export class ApiError extends Error {
+  constructor(message: string, readonly code?: string) { super(message); }
+}
+
 async function call<T>(path: string, method = "GET", body?: unknown): Promise<T> {
   const res = await fetch(path, body === undefined ? { method } : { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const data = await res.json().catch(() => null);
-  if (!res.ok) throw new Error(data?.message ? friendlyServerMessage(data.code, data.message) : `요청 실패 (${res.status})`);
+  if (!res.ok) throw new ApiError(data?.message ? friendlyServerMessage(data.code, data.message) : `요청 실패 (${res.status})`, data?.code);
   return data as T;
 }
 
@@ -120,6 +124,7 @@ export type ResultPrepHandoff = {
 };
 
 type SlotBotSection =
+  | { kind: "experiments"; available: boolean; data?: { experiments: { experiment_id: number; status: string; created_at: string }[]; limit: number; locked_count?: number } }
   | { kind: "result"; available: boolean; data?: ResultAnswer }
   | { kind: "status"; available: boolean; data?: StatusResponse }
   | { kind: "prep"; handed_off: boolean; handoff?: ResultPrepHandoff }

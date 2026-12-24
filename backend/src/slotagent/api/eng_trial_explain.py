@@ -19,6 +19,7 @@ from typing import Annotated
 from fastapi import APIRouter, Query, Request
 
 from slotagent.api.eng_experiments import ExperimentId, _check_owner
+from slotagent.api.eng_limits import check_result_access
 from slotagent.common import contracts, session
 from slotagent.common.checks import CheckError
 from slotagent.common.hashing import canonical_json
@@ -242,7 +243,7 @@ def compare_route(
     analysis_id: Annotated[int | None, Query(ge=1, le=2**63 - 1)] = None,
 ):
     with request.app.state.connect() as conn:
-        _check_owner(conn, experiment_id)
+        check_result_access(conn, _check_owner(conn, experiment_id), experiment_id)
         return compare(conn, experiment_id, passed_trial_id, failed_trial_id, analysis_id)
 
 
@@ -254,5 +255,5 @@ def explain_route(
     analysis_id: Annotated[int | None, Query(ge=1, le=2**63 - 1)] = None,
 ):
     with request.app.state.connect() as conn:
-        _check_owner(conn, experiment_id)
+        check_result_access(conn, _check_owner(conn, experiment_id), experiment_id)
         return explain(conn, experiment_id, trial_id, analysis_id)

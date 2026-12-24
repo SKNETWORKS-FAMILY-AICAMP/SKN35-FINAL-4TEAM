@@ -34,7 +34,7 @@ from slotagent.common import db, queue, session
 from slotagent.common.checks import CheckError
 
 log = logging.getLogger(__name__)
-HTTP_STATUS = {"not_found": 404, "invalid_spec": 422, "invalid_plan": 422, "limit_exceeded": 422, "internal": 500}
+HTTP_STATUS = {"not_found": 404, "invalid_spec": 422, "invalid_plan": 422, "limit_exceeded": 422, "subscription_required": 403, "internal": 500}
 GENERIC = "처리하지 못했습니다. 잠시 뒤 다시 시도하세요."
 
 

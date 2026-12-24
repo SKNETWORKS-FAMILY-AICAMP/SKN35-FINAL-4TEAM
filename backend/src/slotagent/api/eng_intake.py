@@ -266,6 +266,7 @@ def read_comparison_summary(request: Request, experiment_id: Id):
         ).fetchone()
         if owner is None:
             raise CheckError("not_found", ["실험이 없습니다."])
+        eng_limits.check_result_access(conn, user, experiment_id)
         kind = comparison_kind(conn, experiment_id)
         summary = None
         if kind == "e3" and (analyses := complete_analysis_ids(conn, experiment_id)):
@@ -291,6 +292,7 @@ def read_report(request: Request, report_id: Id):
         ).fetchone()
         if row is None or comparison_kind(conn, row[0]) == "e3" or final_analysis_id(conn, row[0]) != row[1]:
             raise CheckError("not_found", ["최종 리포트를 찾을 수 없습니다."])
+        eng_limits.check_result_access(conn, user_id, row[0])
         from slotagent.reports import with_followup_evidence
         from slotagent.reports.comparison_table import with_comparison_table
         from slotagent.reports.public_view import public_content

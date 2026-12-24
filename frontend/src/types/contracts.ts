@@ -132,6 +132,7 @@ export interface Error {
     | "invalid_spec"
     | "invalid_plan"
     | "limit_exceeded"
+    | "subscription_required"
     | "baseline_exists"
     | "label_taken"
     | "wrong_slot"
