@@ -82,7 +82,7 @@ def post(client, path, data, *, headers=None):
 
 
 def create_draft(client, pack_id):
-    spec = json.loads((ROOT / "frontend/public/examples/agent-spec.json").read_text(encoding="utf-8"))
+    spec = json.loads((ROOT / "backend/tests/data/minimal_file_spec.json").read_text(encoding="utf-8"))
     agent = post(client, "/api/agents", spec)
     slot = next(slot for slot in agent["slots"] if slot["comparable"])
     candidate = load("api_and_jobs.json")["api.register_candidate_request"]

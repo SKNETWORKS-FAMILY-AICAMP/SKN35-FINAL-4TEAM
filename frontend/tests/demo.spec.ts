@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import spec from "../public/examples/agent-spec.json";
+import runnerSpec from "../public/examples/runner-spec.json";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -160,13 +161,13 @@ for (const format of ["json", "yaml"]) {
     const path = test.info().outputPath(filename);
     await download.saveAs(path);
     await input.setInputFiles(path);
-    await expect(page.getByLabel("에이전트 이름")).toHaveValue(spec.name);
+    await expect(page.getByLabel("에이전트 이름")).toHaveValue(runnerSpec.name);
     await page.getByRole("button", { name: "다음", exact: true }).click();
     await page.getByRole("checkbox", { name: "도구의 읽기·쓰기 구분과 비교 방식을 확인했어요." }).check();
     await page.getByRole("button", { name: "다음", exact: true }).click();
     await page.getByRole("button", { name: "서버에 등록", exact: true }).click();
     await expect(page.getByText(/에이전트 #72 · 버전 #81/)).toBeVisible();
-    expect(submissions).toEqual([{ ...spec, version: { ...spec.version, connection_type: "runner" } }]);
+    expect(submissions).toEqual([runnerSpec]);
     await expect(page.getByRole("link", { name: "연결 코드 받기 (내 에이전트)" })).toHaveAttribute("href", "/login");
   });
 }
