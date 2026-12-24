@@ -296,8 +296,10 @@ test("home keeps keyboard order, returns focus from chat and answers about the e
   }).toPass({ timeout: 20000 });
   await page.getByRole("button", { name: "왜 조건부 채택이야?" }).click();
   await expect(page.getByRole("log")).toContainText("범위에 0이 들어 있어");
+  await expect(page.locator("#demo-chat input")).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(opener).toBeFocused();
+  await expect(page.locator("#demo-chat")).toHaveCount(0);
   await page.reload();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "본문으로 건너뛰기" })).toBeFocused();
