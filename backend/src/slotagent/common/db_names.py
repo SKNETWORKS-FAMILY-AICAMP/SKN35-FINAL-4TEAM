@@ -60,6 +60,7 @@ PK: dict[str, str] = {
     "comparisons": "comparison_id",
     "reports": "report_id",
     "chat_messages": "chat_message_id",
+    "chat_audit_requests": "chat_audit_request_id",
     "validation_runs": "validation_run_id",
     "cost_ledger": "cost_ledger_id",
 }
@@ -458,6 +459,11 @@ COLUMNS: dict[str, dict[str, str]] = {
         "share_revoked_at": "share_revoked_at",
         "share_expires_at": "share_expires_at",
         "created_at": "created_at",
+    },
+    "chat_audit_requests": {
+        key: key for key in ("chat_audit_request_id", "user_id", "request_id", "conversation_id",
+                             "operation", "payload", "response", "cited_experiment_ids",
+                             "created_at", "completed_at")
     },
     "chat_messages": {
         "chat_message_id": "chat_message_id",

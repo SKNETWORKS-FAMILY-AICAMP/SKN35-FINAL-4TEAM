@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { answerChat, startChat, startChatFromResult, type ChatContext, type ChatTurn, type ResultPrepHandoff } from "../api";
 
@@ -16,13 +16,14 @@ export function PilotChat({ context, handoff, sourceThreadId }: PilotChatProps) 
   const [turn, setTurn] = useState<ChatTurn | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const retry = useRef<{ scope: string; id: string } | null>(null);
   const pending = turn?.pending;
 
   async function act(work: () => Promise<ChatTurn>) {
     setBusy(true);
     setError("");
     try { setTurn(await work()); }
-    catch (e) { setError((e as Error).message); }
+    catch (e) { setError(`${(e as Error).message} 승인 처리 여부를 확인할 수 없다면 같은 요청으로 재시도하고, 계속 실패하면 담당자에게 문의해 주세요.`); }
     finally { setBusy(false); }
   }
 
@@ -30,6 +31,19 @@ export function PilotChat({ context, handoff, sourceThreadId }: PilotChatProps) 
     if (!turn || (pending?.kind !== "goal" && pending?.kind !== "plan")) return;
     void act(() => answerChat(turn.thread_id, pending.kind, action, pending.kind === "plan" ? pending.hash : undefined));
   };
+
+  function beginGoal() {
+    if (!context) return;
+    const goal = text.trim();
+    const scope = JSON.stringify([context, goal]);
+    if (retry.current?.scope !== scope) retry.current = { scope, id: crypto.randomUUID().replaceAll("-", "") };
+    const requestId = retry.current.id;
+    void act(async () => {
+      const result = await startChat(context, goal, requestId);
+      retry.current = null;
+      return result;
+    });
+  }
 
   return <section className="card mt-4">
     <h2>SlotBot으로 실험 준비</h2>
@@ -44,7 +58,7 @@ export function PilotChat({ context, handoff, sourceThreadId }: PilotChatProps) 
         이 기준으로 목표 확인
       </Button>
     </div>}
-    {!pending && context && <form onSubmit={(event) => { event.preventDefault(); void act(() => startChat(context, text.trim())); }}>
+    {!pending && context && <form onSubmit={(event) => { event.preventDefault(); beginGoal(); }}>
       <div className="field"><label htmlFor="pilot-chat-goal">무엇을 비교하고 싶나요?</label>
         <input id="pilot-chat-goal" value={text} maxLength={500} onChange={(event) => setText(event.target.value)} /></div>
       <Button type="submit" disabled={busy || !text.trim()}>목표 보내기</Button>

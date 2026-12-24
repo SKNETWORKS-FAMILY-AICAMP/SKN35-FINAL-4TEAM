@@ -4,5 +4,5 @@ import { LoginPanel } from "@/features/slotagent/components/login-panel";
 
 export const metadata: Metadata = { title: "로그인 · SlotAgent" };
 export default function LoginPage() {
-  return <main className="hm hm-auth"><Suspense><LoginPanel /></Suspense></main>;
+  return <div className="hm hm-auth"><Suspense><LoginPanel /></Suspense></div>;
 }

@@ -19,6 +19,7 @@ from test_eng_worker import experiment as experiment
 
 from slotagent.common import contracts
 from slotagent.common.checks import CheckError
+from slotagent.common.llm import Price, ProviderModel
 from slotagent.engine import advance
 from slotagent.mcp_server import server
 
@@ -46,7 +47,9 @@ def finished(experiment):
 
 def test_tools_match_chat_contract():
     tools = {t.name: t for t in server.tools()}
-    assert set(tools) == NAMES == set(contracts._registry().contents(contracts.BASE + "chat.schema.json")["$defs"])
+    assert set(tools) == NAMES
+    assert NAMES <= set(contracts._registry().contents(contracts.BASE + "chat.schema.json")["$defs"])
+    assert set(tools["write_report"].input_schema["properties"]) == {"report_id"}
     assert "$ref" not in json.dumps([t.input_schema for t in tools.values()])
     assert {n for n, t in tools.items() if not t.annotations.read_only_hint} == {"start_run", "create_experiment"}
 
@@ -60,7 +63,72 @@ def test_get_results_returns_stored_values(experiment):
     assert (c["metric"], float(c["diff"]), float(c["p_value"]), c["verdict"]) == ("success_rate", 0.125, 0.21, "reject")
     assert sorted(r["kind"] for r in out["reports"]) == ["unified"]
     rep = server.call(conn, "write_report", {"report_id": out["reports"][0]["report_id"]})
-    assert (rep["experiment_id"], rep["audience"], rep["content"]) == (exp, "manager", {})
+    assert (rep["experiment_id"], rep["content"]) == (exp, {})
+    assert "audience" not in rep
+    assert rep["cited_experiment_ids"] == [exp]
+
+
+def test_write_report_unified_preserves_stored_content(monkeypatch):
+    row = {"report_id": 1, "experiment_id": 2, "kind": "unified", "content": {"success_rate": 0.935}}
+    monkeypatch.setattr(server, "_one", lambda conn, sql, params: row.copy())
+    result = server.call(None, "write_report", {"report_id": 1})
+    assert result == {**row, "cited_experiment_ids": [2], "note": server.NUMBERS}
+
+
+def _stored_report_for_summary(experiment):
+    conn, exp, analysis_id = finished(experiment)
+    content = {"success_rate_percent": 93.5, "verdict": "hold"}
+    report_id, = conn.execute(
+        "UPDATE sa_reports SET content=%s WHERE analysis_id=%s RETURNING report_id",
+        (Jsonb(content), analysis_id),
+    ).fetchone()
+    return conn, exp, report_id, content
+
+
+def test_write_report_reads_nonempty_postgres_content(experiment):
+    conn, exp, report_id, content = _stored_report_for_summary(experiment)
+    result = server.call(conn, "write_report", {"report_id": report_id})
+    assert result["content"] == content
+    assert result["cited_experiment_ids"] == [exp]
+    assert "audience" not in result
+
+
+@pytest.mark.skipif(not os.getenv("SLOTAGENT_LIVE_WRITE_REPORT_MODEL"), reason="explicit live model required")
+def test_write_report_live_model_and_postgres(experiment):
+    """Two real model requests, synthetic DB results only, no fallback or retries."""
+    conn, exp, report_id, content = _stored_report_for_summary(experiment)
+    model = ProviderModel()
+    tool = next(t for t in server.tools() if t.name == "write_report")
+    messages = [{"role": "user", "content": (
+        f"write_report 도구로 리포트 {report_id}를 조회해 주세요. "
+        "도구에서 반환한 데이터로만 결과를 설명하고 "
+        "최종 응답은 success_rate_percent, verdict, summary 키를 가진 JSON 객체로만 반환하세요. "
+        "success_rate_percent와 verdict는 도구의 content에서 원본 JSON 값 그대로 복사하세요. "
+        "verdict는 기계용 판정 코드이므로 번역하거나 수정하지 마세요(hold이면 그대로 hold). "
+        "오직 summary만 쉬운 한국어로 작성하고 성공률과 판정 의미를 모두 포함하세요. "
+        "summary에서 hold의 표준 한글 판정명 '보류'를 사용하고 그 의미를 설명하세요."
+    )}]
+    options = dict(provider="openai", model=os.environ["SLOTAGENT_LIVE_WRITE_REPORT_MODEL"],
+                   temperature=0, seed=0, max_tokens=800, max_api_retries=0, timeout_sec=30, price=Price())
+    first = model.chat(**options, messages=messages, tools=[{
+        "name": tool.name, "description": tool.description, "parameters": tool.input_schema,
+    }], require_tool=True)
+    assert first.source == "openai"
+    (call,) = first.tool_calls
+    assert call.name == "write_report"
+    args = json.loads(call.arguments)
+    assert args == {"report_id": report_id}
+    result = server.call(conn, call.name, args)
+    assert result["content"] == content and result["cited_experiment_ids"] == [exp]
+    assert "audience" not in result
+    messages.extend([first.message(), {"role": "tool", "tool_call_id": call.id,
+                                      "content": json.dumps(result, ensure_ascii=False)}])
+    second = model.chat(**options, messages=messages, tools=[])
+    assert second.source == "openai" and not second.tool_calls
+    answer = json.loads(second.text)
+    assert answer["success_rate_percent"] == content["success_rate_percent"]
+    assert answer["verdict"] == content["verdict"]
+    assert "93.5" in answer["summary"] and "보류" in answer["summary"]
 
 
 def test_done_experiment_reads_final_analysis_not_latest(experiment):
@@ -81,6 +149,9 @@ def test_done_experiment_reads_final_analysis_not_latest(experiment):
         ("get_results", {"experiment_id": "1"}),
         ("get_results", {"experiment_id": 1, "sql": "SELECT 1"}),
         ("write_report", {"report_id": 1, "audience": "everyone"}),
+        ("write_report", {"report_id": 1, "audience": "manager"}),
+        ("write_report", {"report_id": 1, "audience": "developer"}),
+        ("write_report", {}),
         ("get_results", {"experiment_id": 1, "confirm_token": "x"}),
     ],
 )

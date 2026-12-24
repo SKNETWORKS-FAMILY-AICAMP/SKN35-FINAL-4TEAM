@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>페이지 전환 효과 데모 · SlotAgent</title>
+<style>
+  :root {
+    --bg: #f3f6fb; --card: #fff; --ink: #0b1a33; --soft: #5b6b85; --rule: #dfe5ef;
+    --navy: #071a38; --blue: #2f5fe0; --tint: #eaf0fc;
+    --dur: 300ms;
+    font-family: "Pretendard", "Malgun Gothic", system-ui, sans-serif;
+    color: var(--ink); background: var(--bg);
+    /* 바깥 설명·고르기 영역은 움직이지 않게 한다 */
+    view-transition-name: none;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px 24px 56px; }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+  h1.title { font-size: 26px; margin: 0 0 6px; letter-spacing: -.5px; }
+  .sub { color: var(--soft); margin: 0 0 22px; line-height: 1.6; }
+  button { font: inherit; cursor: pointer; }
+
+  /* 효과 고르기 */
+  .picker { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .picker button { text-align: left; padding: 14px; border: 1px solid var(--rule); border-radius: 14px; background: var(--card); color: var(--ink); }
+  .picker button b { display: block; font-size: 15px; }
+  .picker button span { display: block; font-size: 12.5px; color: var(--soft); margin-top: 4px; line-height: 1.45; }
+  .picker button[aria-pressed="true"] { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); background: var(--tint); }
+  .picker button i { font-style: normal; font-size: 11px; color: var(--blue); font-weight: 700; }
+  .opts { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; font-size: 14px; color: var(--soft); margin-bottom: 18px; }
+  .opts label { display: inline-flex; gap: 8px; align-items: center; }
+  .opts output { color: var(--ink); font-weight: 600; min-width: 4em; }
+  .hint { margin-left: auto; font-size: 13px; }
+  .warn { display: none; padding: 10px 14px; border-radius: 10px; background: #fff4e0; color: #8a5300; font-size: 14px; margin-bottom: 14px; }
+
+  /* 가짜 브라우저 */
+  .frame { border: 1px solid var(--rule); border-radius: 16px; overflow: hidden; background: var(--card); box-shadow: 0 20px 50px #0b1a3312; }
+  .chrome { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--rule); background: #f8fafd; }
+  .chrome i { width: 10px; height: 10px; border-radius: 50%; background: #d6dce7; }
+  .chrome .url { margin-left: 10px; flex: 1; font-size: 13px; color: var(--soft); background: #fff; border: 1px solid var(--rule); border-radius: 8px; padding: 5px 10px; }
+  .app { display: grid; grid-template-columns: 190px minmax(0, 1fr); min-height: 520px; }
+  .side { border-right: 1px solid var(--rule); padding: 18px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 18px; padding: 0 8px 16px; }
+  .logo { width: 26px; height: 26px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' role='img' aria-label='SlotAgent'%3E %3Cg transform='translate%286.8 0%29 skewX%28-12%29'%3E %3Cpath fill='%23071a38' d='M14 4h34v12H20v6H8V10a6 6 0 0 1 6-6z'/%3E %3Crect fill='%23315fdf' x='16' y='26' width='44' height='12' rx='3'/%3E %3Cpath fill='%23071a38' d='M8 48h40v6a6 6 0 0 1-6 6H8zM36 42h12v6H36z'/%3E %3C/g%3E %3C/svg%3E") center / contain no-repeat; flex: none; }
+  .side button { border: 0; background: none; text-align: left; padding: 11px 12px; border-radius: 10px; color: var(--soft); font-size: 14.5px; }
+  .side button[aria-current="page"] { background: var(--tint); color: var(--blue); font-weight: 700; }
+  .stage { position: relative; padding: 36px 40px; overflow: hidden; view-transition-name: page; }
+
+  /* 화면 내용 */
+  .stage h2 { font-size: 28px; margin: 0 0 10px; letter-spacing: -.6px; }
+  .stage p.lead { color: var(--soft); margin: 0 0 26px; line-height: 1.6; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 999px; border: 0; background: var(--navy); color: #fff; font-weight: 700; font-size: 14.5px; }
+  .btn.quiet { background: var(--tint); color: var(--ink); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .hero { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center; }
+  .hero .big-logo { width: 100%; aspect-ratio: 4 / 3; border-radius: 20px; background: linear-gradient(160deg, #e9effb, #f7f9fd); display: grid; place-items: center; }
+  .hero .big-logo .logo { width: 96px; height: 96px; }
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .card { border: 1px solid var(--rule); border-radius: 14px; padding: 18px; background: #fff; }
+  .card b { display: block; margin-bottom: 6px; }
+  .card span { font-size: 13.5px; color: var(--soft); }
+  .card .pill { display: inline-block; font-size: 12px; padding: 3px 9px; border-radius: 99px; background: var(--tint); color: var(--blue); margin-bottom: 10px; }
+  .steps { display: flex; gap: 8px; margin-bottom: 20px; }
+  .steps span { flex: 1; height: 5px; border-radius: 3px; background: var(--rule); }
+  .steps span.on { background: var(--blue); }
+  .meta { font-size: 13px; color: var(--soft); margin: 0 0 6px; }
+  .field { border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; color: var(--soft); font-size: 14px; }
+  .actions { display: flex; justify-content: space-between; margin-top: 22px; }
+  .login { max-width: 380px; margin: 10px auto 0; text-align: center; }
+  .login .brand-c { display: inline-flex; align-items: center; gap: 12px; font-size: 30px; font-weight: 800; margin-bottom: 10px; }
+  .login .brand-c .logo { width: 40px; height: 40px; }
+  .login .btn { width: 100%; justify-content: center; margin-top: 10px; }
+  .result { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; }
+  .verdict { border-radius: 16px; padding: 22px; background: var(--tint); }
+  .verdict small { color: var(--blue); font-weight: 700; }
+  .verdict strong { display: block; font-size: 30px; margin: 8px 0; }
+
+  /* 공유 요소: 효과 5일 때만 로고와 첫 카드에 이름을 붙인다 */
+  html[data-fx="shared"] .stage .share-logo { view-transition-name: brand; }
+  html[data-fx="shared"] .stage .share-card { view-transition-name: hero-card; }
+
+  /* ── 효과별 애니메이션 ── */
+  ::view-transition-group(*) { animation-duration: var(--dur); animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
+  ::view-transition-old(page), ::view-transition-new(page) { animation-duration: var(--dur); animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
+
+  /* 1 페이드: 나갔다가 들어온다 */
+  html[data-fx="fade"]::view-transition-old(page) { animation-name: fx-out; animation-duration: calc(var(--dur) * .45); }
+  html[data-fx="fade"]::view-transition-new(page) { animation-name: fx-in; animation-delay: calc(var(--dur) * .35); animation-fill-mode: both; }
+
+  /* 2 페이드 + 살짝 위로 */
+  html[data-fx="rise"]::view-transition-old(page) { animation-name: fx-out; animation-duration: calc(var(--dur) * .4); }
+  html[data-fx="rise"]::view-transition-new(page) { animation-name: fx-rise; animation-delay: calc(var(--dur) * .25); animation-fill-mode: both; }
+
+  /* 3 좌우 슬라이드: 앞으로 가면 오른쪽에서, 뒤로 가면 왼쪽에서 */
+  html[data-fx="slide"]::view-transition-old(page) { animation-name: fx-slide-out-left; }
+  html[data-fx="slide"]::view-transition-new(page) { animation-name: fx-slide-in-right; }
+  html[data-fx="slide"][data-dir="back"]::view-transition-old(page) { animation-name: fx-slide-out-right; }
+  html[data-fx="slide"][data-dir="back"]::view-transition-new(page) { animation-name: fx-slide-in-left; }
+
+  /* 4 확대 */
+  html[data-fx="scale"]::view-transition-old(page) { animation-name: fx-shrink-out; animation-duration: calc(var(--dur) * .5); }
+  html[data-fx="scale"]::view-transition-new(page) { animation-name: fx-grow-in; animation-delay: calc(var(--dur) * .2); animation-fill-mode: both; }
+
+  /* 5 공유 요소: 바탕은 짧게 겹치고, 이름 붙은 요소는 자리를 옮겨 간다 */
+  html[data-fx="shared"]::view-transition-old(page) { animation-name: fx-out; animation-duration: calc(var(--dur) * .5); }
+  html[data-fx="shared"]::view-transition-new(page) { animation-name: fx-in; animation-duration: calc(var(--dur) * .7); animation-delay: calc(var(--dur) * .2); animation-fill-mode: both; }
+
+  /* 6 크로스페이드: 두 화면이 겹친 채 바뀐다 (브라우저 기본) */
+  html[data-fx="cross"]::view-transition-old(page) { animation-name: fx-out; }
+  html[data-fx="cross"]::view-transition-new(page) { animation-name: fx-in; }
+
+  @keyframes fx-out { to { opacity: 0; } }
+  @keyframes fx-in { from { opacity: 0; } }
+  @keyframes fx-rise { from { opacity: 0; translate: 0 12px; } }
+  @keyframes fx-slide-out-left { to { opacity: 0; translate: -40px 0; } }
+  @keyframes fx-slide-in-right { from { opacity: 0; translate: 40px 0; } }
+  @keyframes fx-slide-out-right { to { opacity: 0; translate: 40px 0; } }
+  @keyframes fx-slide-in-left { from { opacity: 0; translate: -40px 0; } }
+  @keyframes fx-shrink-out { to { opacity: 0; scale: .985; } }
+  @keyframes fx-grow-in { from { opacity: 0; scale: .97; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  }
+
+  @media (max-width: 900px) {
+    .picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .app { grid-template-columns: 1fr; }
+    .side { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--rule); }
+    .brand { width: 100%; padding-bottom: 6px; }
+    .stage { padding: 26px 20px; }
+    .hero, .result, .cards { grid-template-columns: 1fr; }
+    .hint { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 class="title">페이지 전환 효과 비교</h1>
+  <p class="sub">효과를 하나 고른 뒤, 아래 가짜 화면에서 왼쪽 메뉴나 버튼을 눌러 화면을 바꿔 보세요. 효과는 아래 화면 영역에만 적용돼요.</p>
+
+  <p class="warn" id="warn">이 브라우저는 화면 전환 기능(View Transitions)을 지원하지 않아 효과 없이 바로 바뀌어요. Chrome·Edge 최신 버전에서 열어 주세요.</p>
+  <p class="warn" id="reduced">컴퓨터에서 '애니메이션 줄이기'가 켜져 있어 효과 없이 바로 바뀌어요. 실제 서비스도 이 경우 효과를 끕니다.</p>
+
+  <div class="picker" role="group" aria-label="전환 효과">
+    <button type="button" data-fx="fade"><b>1. 페이드</b><span>흐려졌다가 서서히 나타나요</span></button>
+    <button type="button" data-fx="rise"><i>추천 · 메뉴 이동</i><b>2. 페이드 + 위로</b><span>아래에서 살짝 떠오르며 나타나요</span></button>
+    <button type="button" data-fx="slide"><i>추천 · 단계 이동</i><b>3. 좌우 슬라이드</b><span>다음은 오른쪽, 이전은 왼쪽에서 들어와요</span></button>
+    <button type="button" data-fx="scale"><b>4. 확대</b><span>살짝 커지며 나타나요</span></button>
+    <button type="button" data-fx="shared"><b>5. 공유 요소</b><span>로고·카드가 새 자리로 움직여 이어져요</span></button>
+    <button type="button" data-fx="cross"><b>6. 크로스페이드</b><span>두 화면이 겹치며 바뀌어요</span></button>
+  </div>
+
+  <div class="opts">
+    <label>속도 <input type="range" id="speed" min="150" max="900" step="50" value="300"> <output id="speedOut">0.30초</output></label>
+    <label><input type="checkbox" id="slow"> 느리게 보기 (×3)</label>
+    <span class="hint" id="hint"></span>
+  </div>
+
+  <div class="frame">
+    <div class="chrome"><i></i><i></i><i></i><span class="url" id="url">slotagent / 홈</span></div>
+    <div class="app">
+      <nav class="side" aria-label="데모 메뉴">
+        <div class="brand"><span class="logo" aria-hidden="true"></span>SlotAgent</div>
+        <button type="button" data-go="home">홈</button>
+        <button type="button" data-go="compare">새 비교</button>
+        <button type="button" data-go="agents">내 에이전트</button>
+        <button type="button" data-go="result">비교 결과</button>
+        <button type="button" data-go="login">로그인</button>
+      </nav>
+      <main class="stage" id="stage" aria-live="polite"></main>
+    </div>
+  </div>
+</div>
+
+<script>
+  const order = ["home", "compare", "agents", "result", "login"];
+  const labels = { home: "홈", compare: "새 비교", agents: "내 에이전트", result: "비교 결과", login: "로그인" };
+  const hints = {
+    fade: "어느 화면이든 무난해요.",
+    rise: "메뉴를 옮겨 다녀 보세요.",
+    slide: "‘새 비교’에서 다음·이전 단계를 눌러 보세요. 메뉴도 위·아래 순서에 따라 방향이 바뀌어요.",
+    scale: "‘비교 결과’로 가 보세요.",
+    shared: "‘홈 → 로그인’에서 로고가, ‘내 에이전트 → 비교 결과’에서 카드가 이어지는지 보세요.",
+    cross: "글이 많은 화면끼리 바꿔 보면 차이가 잘 보여요.",
+  };
+  let page = "home", step = 0;
+
+  const views = {
+    home: () => `
+      <div class="hero">
+        <div>
+          <h2>끼워 보고 결정하세요</h2>
+          <p class="lead">쓰고 있는 에이전트는 그대로 두고, 도구만 바꿔 같은 문제를 풀게 해 봐요.</p>
+          <div class="row"><button class="btn" data-go="compare">첫 비교 시작하기</button><button class="btn quiet" data-go="login">로그인</button></div>
+        </div>
+        <div class="big-logo"><span class="logo share-logo" aria-hidden="true"></span></div>
+      </div>`,
+    compare: () => {
+      const titles = ["어떤 에이전트로 시험할까요?", "바꿔 볼 도구를 골라요", "문제 수와 예산을 정해요"];
+      return `
+      <div class="steps">${titles.map((_, i) => `<span class="${i <= step ? "on" : ""}"></span>`).join("")}</div>
+      <p class="meta">${step + 1} / 3 단계</p>
+      <h2>${titles[step]}</h2>
+      <p class="lead">${["예시 에이전트로 먼저 해 볼 수 있어요.", "지금 쓰는 도구와 후보 2개를 비교해요.", "예상 비용이 예산을 넘으면 시작하지 않아요."][step]}</p>
+      <div class="field">${["우리 팀 GitHub 도우미 · GPT-4.1 mini", "GitHub 조회 → Linear 조회, Jira 조회", "문제 92개 · 예산 3,000원"][step]}</div>
+      <div class="field">${["예시 에이전트 · 도구 3개", "직접 만든 도구 포함하지 않기", "예상 비용 1,840원"][step]}</div>
+      <div class="actions">
+        <button class="btn quiet" data-step="-1" ${step === 0 ? "disabled style='opacity:.4'" : ""}>이전 단계</button>
+        <button class="btn" data-step="1">${step === 2 ? "결과 보기" : "다음 단계"}</button>
+      </div>`;
+    },
+    agents: () => `
+      <h2>내 에이전트</h2>
+      <p class="lead">카드를 누르면 비교 결과로 가요.</p>
+      <div class="cards">
+        <button class="card share-card" data-go="result" style="text-align:left;font:inherit;color:inherit;cursor:pointer"><span class="pill">서버 등록됨</span><b>우리 팀 GitHub 도우미</b><span>GPT-4.1 mini · 도구 3개</span></button>
+        <div class="card"><span class="pill">예시</span><b>운영 도우미</b><span>GPT-4.1 mini · 도구 1개</span></div>
+        <div class="card"><span class="pill">등록 정보 저장됨</span><b>CS 응답봇</b><span>Claude · 도구 2개</span></div>
+      </div>`,
+    result: () => `
+      <h2>비교 결과</h2>
+      <p class="lead">우리 팀 GitHub 도우미 · 도구마다 92번 답함</p>
+      <div class="result">
+        <div class="verdict share-card"><small>Linear 조회</small><strong>조건부 채택</strong><span>정답률 +4.3%p · 한 달 비용 −12,400원</span></div>
+        <div class="card"><b>주로 틀린 이유</b><span>마감일을 다른 형식으로 답함 5번 · 이슈 번호 누락 2번</span></div>
+      </div>`,
+    login: () => `
+      <div class="login">
+        <div class="brand-c"><span class="logo share-logo" aria-hidden="true"></span>SlotAgent</div>
+        <p class="lead">로그인하면 내 에이전트와 실험 결과를 저장하고 다시 확인할 수 있어요.</p>
+        <button class="btn">Google로 계속하기</button>
+        <button class="btn">NAVER로 계속하기</button>
+        <button class="btn">GitHub로 계속하기</button>
+      </div>`,
+  };
+
+  const stage = document.getElementById("stage");
+  function paint() {
+    stage.innerHTML = views[page]();
+    document.querySelectorAll(".side [data-go]").forEach((b) => b.dataset.go === page ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+    document.getElementById("url").textContent = `slotagent / ${labels[page]}${page === "compare" ? ` / ${step + 1}단계` : ""}`;
+  }
+  function go(nextPage, nextStep, dir) {
+    if (nextPage === page && nextStep === step) return;
+    document.documentElement.dataset.dir = dir;
+    const swap = () => { page = nextPage; step = nextStep; paint(); };
+    if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return swap();
+    document.startViewTransition(swap);
+  }
+
+  document.addEventListener("click", (e) => {
+    const to = e.target.closest("[data-go]");
+    if (to) { const target = to.dataset.go; go(target, 0, order.indexOf(target) >= order.indexOf(page) ? "forward" : "back"); return; }
+    const s = e.target.closest("[data-step]");
+    if (s && !s.disabled) {
+      const delta = Number(s.dataset.step);
+      if (step + delta > 2) go("result", 0, "forward");
+      else if (step + delta >= 0) go("compare", step + delta, delta > 0 ? "forward" : "back");
+    }
+  });
+
+  function setFx(fx) {
+    document.documentElement.dataset.fx = fx;
+    document.querySelectorAll(".picker button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.fx === fx)));
+    document.getElementById("hint").textContent = hints[fx];
+  }
+  document.querySelectorAll(".picker button").forEach((b) => b.addEventListener("click", () => setFx(b.dataset.fx)));
+
+  const speed = document.getElementById("speed"), slow = document.getElementById("slow");
+  function setSpeed() {
+    const ms = Number(speed.value) * (slow.checked ? 3 : 1);
+    document.documentElement.style.setProperty("--dur", `${ms}ms`);
+    document.getElementById("speedOut").textContent = `${(ms / 1000).toFixed(2)}초`;
+  }
+  speed.addEventListener("input", setSpeed); slow.addEventListener("change", setSpeed);
+
+  if (!document.startViewTransition) document.getElementById("warn").style.display = "block";
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.getElementById("reduced").style.display = "block";
+  setFx("rise"); setSpeed(); paint();
+</script>
+</body>
+</html>

@@ -32,3 +32,31 @@ export async function startLogin(provider: Provider, body: { consent_version?: s
 }
 
 export const logout = () => send("logout", { method: "POST" });
+
+// 가입 대기: 처음 온 사람이 소셜 로그인을 다녀오면 서버가 서명한 쿠키(10분)에 제공자 정보만 담고 /login?signup=1 로 보낸다.
+// 서버에 SLOTAGENT_AUTH_SECRET 이 없으면 이 흐름 대신 예전처럼 /login?error=consent_required 로 온다.
+export type PendingSignup = { provider: Provider; name: string; email: string | null };
+/** 가입 대기가 없거나 시간이 지나 서버가 404 를 주면 쓰는 오류 */
+export class SignupExpired extends Error { constructor() { super("가입 시간이 지났어요. 다시 로그인해 주세요."); } }
+
+/** 없거나 만료됐으면 null */
+export async function getSignup(): Promise<PendingSignup | null> {
+  const res = await fetch("/api/auth/signup", { cache: "no-store" });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error("가입 정보를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.");
+  return res.json();
+}
+
+/** 동의하고 가입을 마친다. 성공하면 세션 쿠키가 생기고 홈으로 간다. */
+export async function finishSignup(consentVersion: string) {
+  const res = await fetch("/api/auth/signup", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ consent_version: consentVersion }),
+  });
+  if (res.status === 404) throw new SignupExpired();
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(data?.message ?? "가입하지 못했어요. 잠시 뒤 다시 시도해 주세요.");
+  window.location.assign("/");
+}
+
+/** 동의하지 않으면 가입 대기를 지운다. 실패해도 쿠키는 10분 뒤 사라진다. */
+export const cancelSignup = () => fetch("/api/auth/signup", { method: "DELETE" }).catch(() => undefined);

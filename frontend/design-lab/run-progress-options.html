@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SlotAgent · 시험 진행 카드 3안</title>
+<style>
+:root{--paper:#fff;--text:#071a38;--soft:#43526b;--mute:#8a97ad;--rule:#d6e0f0;--lilac:#eef2f8;--blue:#315fdf;--blue-2:#8ab0ff;--bg:#f3f7fd;--good:#237858}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+.page{max-width:1120px;margin:0 auto;padding:40px 24px 80px}
+.page>h1{font-size:28px;letter-spacing:-.03em;margin:0 0 8px}
+.page>p{font-size:14px;color:var(--soft);margin:0 0 18px;line-height:1.6}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:30px}
+.bar button{border:1px solid var(--rule);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;color:var(--text);cursor:pointer}
+.bar button[aria-pressed="true"]{background:var(--text);color:#fff;border-color:var(--text)}
+.opt{margin-bottom:40px}
+.opt>h2{font-size:20px;letter-spacing:-.02em;margin:0 0 6px}
+.opt>h2 b{color:var(--blue)}
+.opt>p{font-size:14px;color:var(--soft);margin:0 0 14px;line-height:1.6;max-width:62em}
+.card{background:#fff;border:1px solid var(--rule);border-radius:20px;padding:26px 28px}
+.num{font-variant-numeric:tabular-nums}
+.status{font-size:18px;font-weight:700;letter-spacing:-.02em;margin:0;min-height:1.4em}
+.tools{display:flex;flex-wrap:wrap;gap:8px 18px;list-style:none;margin:0;padding:0;font-size:14px}
+.tools li{display:flex;align-items:center;gap:8px}
+.pill{font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--lilac);color:var(--soft)}
+.pill.b{background:#e6edff;color:var(--blue)}
+.note{font-size:12px;color:var(--mute);margin:14px 0 0}
+.count{font-size:14px;color:var(--soft);margin:0}
+.count b{font-size:15px;color:var(--text)}
+
+/* 1안 · 큰 숫자 + 세 구간 막대 */
+.v1 .head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+.v1 .pct{font-size:56px;font-weight:800;letter-spacing:-.05em;line-height:.9}
+.v1 .pct small{font-size:24px;letter-spacing:0;margin-left:2px;color:var(--soft)}
+.v1 .head .status{margin-top:10px}
+.v1 .track{position:relative;height:14px;border-radius:7px;background:var(--lilac);margin:22px 0 10px;overflow:hidden}
+.v1 .fill{position:absolute;inset:0 auto 0 0;border-radius:7px;background:var(--blue);overflow:hidden}
+.v1 .fill::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-45deg,rgb(255 255 255/0) 0 10px,rgb(255 255 255/.16) 10px 20px);animation:stripe 1s linear infinite}
+.v1.end .fill::after{animation:none;opacity:0}
+@keyframes stripe{to{background-position:28px 0}}
+.v1 .marks{display:grid;grid-template-columns:1fr 1fr auto;font-size:13px;font-weight:600;color:var(--mute)}
+.v1 .marks span{display:flex;align-items:center;gap:6px}
+.v1 .marks span::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--rule)}
+.v1 .marks span.on{color:var(--text)}
+.v1 .marks span.on::before{background:var(--blue)}
+.v1 .foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--rule);margin-top:20px;padding-top:16px}
+
+/* 2안 · 원형 링 */
+.v2{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center}
+.v2 .ring{width:136px;height:136px}
+.v2 .ring circle{fill:none;stroke-width:12}
+.v2 .ring .bg{stroke:var(--lilac)}
+.v2 .ring .fg{stroke:var(--blue);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}
+.v2.end .ring .fg{stroke:var(--good)}
+.v2 .ring text{text-anchor:middle;font-variant-numeric:tabular-nums}
+.v2 .ring .big{font-size:30px;font-weight:800;fill:var(--text);letter-spacing:-.04em}
+.v2 .ring .small{font-size:12px;fill:var(--soft);font-weight:600}
+.v2 .side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.v2 .steps{display:flex;gap:6px;flex-wrap:wrap}
+.v2 .steps span{font-size:12px;font-weight:700;padding:5px 10px;border-radius:8px;background:var(--lilac);color:var(--mute)}
+.v2 .steps span.on{background:var(--text);color:#fff}
+.v2 .steps span.past{background:#e6edff;color:var(--blue)}
+
+/* 3안 · 답 276칸 */
+.v3 .head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+.v3 .grid{display:grid;grid-template-columns:repeat(46,1fr);gap:3px;margin:20px 0 14px}
+.v3 .grid i{display:block;aspect-ratio:1;border-radius:2px;background:var(--lilac);transition:background .25s}
+.v3 .grid i.on{background:var(--blue)}
+.v3 .grid i.new{background:var(--blue-2)}
+.v3.end .grid i.on{background:var(--good)}
+.v3 .legend{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.v3 .legend span{font-size:12px;color:var(--mute)}
+
+body.narrow .opt .card{max-width:390px}
+body.narrow .v2{grid-template-columns:1fr;justify-items:center;text-align:center}
+body.narrow .v2 .steps,body.narrow .v2 .tools{justify-content:center}
+body.narrow .v3 .grid{grid-template-columns:repeat(23,1fr)}
+body.narrow .v1 .pct{font-size:44px}
+body.narrow .v1 .head{flex-direction:column;align-items:flex-start;gap:0}
+@media (prefers-reduced-motion:reduce){.v1 .fill::after{animation:none}.v3 .grid i{transition:none}}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>시험 진행 카드 · 진행 표시 3안</h1>
+  <p>"예시 기록을 재생하고 있어요" 화면의 카드예요. 지금 규칙대로 <b>전체 진행 하나만</b> 보여 주고, 후보별·문제별 진행은 꾸며 보여 주지 않아요. 세 안 모두 같은 시계로 0 → 276번을 약 8초에 읽고 다시 처음부터 돌아요.</p>
+  <div class="bar">
+    <button type="button" id="play" aria-pressed="true">재생 중</button>
+    <button type="button" data-at="40">40%로</button>
+    <button type="button" data-at="75">75%로</button>
+    <button type="button" data-at="100">끝으로</button>
+    <button type="button" id="narrow" aria-pressed="false">휴대폰 너비(390px)</button>
+  </div>
+
+  <section class="opt">
+    <h2><b>1안</b> · 큰 숫자와 세 구간 막대</h2>
+    <p>왼쪽 위에 진행률을 크게, 굵은 막대에는 빗금이 흘러 "돌고 있다"는 게 보여요. 막대 아래 세 지점(기록 읽기 · 답과 시간 모으기 · 결과 정리)은 지금 상태 문구가 바뀌는 시점(0 · 50 · 100%)과 같아요.</p>
+    <div class="card v1" data-v="1">
+      <div class="head"><div><div class="pct num"><span class="p">0</span><small>%</small></div><p class="status"></p></div><p class="count num"><b class="d">0</b> / 276번 답한 기록</p></div>
+      <div class="track" role="progressbar" aria-label="전체 진행률" aria-valuemin="0" aria-valuemax="100"><span class="fill"></span></div>
+      <div class="marks"><span data-m="0">기록 읽기</span><span data-m="50">답과 시간 모으기</span><span data-m="100">결과 정리</span></div>
+      <div class="foot"><ul class="tools"></ul></div>
+      <p class="note">문제별 기록은 보여 드리지 않아요. 기존 기록에는 합계만 있어서, 꾸며 낸 기록을 보여 드리지 않으려는 거예요.</p>
+    </div>
+  </section>
+
+  <section class="opt">
+    <h2><b>2안</b> · 원형 링</h2>
+    <p>왼쪽에 진행률 링, 오른쪽에 지금 하는 일과 세 단계 칩, 비교하는 도구 묶음을 둬요. 카드가 가로로 짧아지고, 다 읽으면 링이 초록으로 바뀌어요.</p>
+    <div class="card v2" data-v="2">
+      <svg class="ring" viewBox="0 0 136 136" role="progressbar" aria-label="전체 진행률" aria-valuemin="0" aria-valuemax="100"><circle class="bg" cx="68" cy="68" r="56"/><circle class="fg" cx="68" cy="68" r="56"/><text class="big" x="68" y="72"><tspan class="p">0</tspan>%</text><text class="small" x="68" y="92"><tspan class="d">0</tspan> / 276번</text></svg>
+      <div class="side">
+        <div class="steps"><span data-m="0">기록 읽기</span><span data-m="50">답과 시간 모으기</span><span data-m="100">결과 정리</span></div>
+        <p class="status"></p>
+        <ul class="tools"></ul>
+        <p class="note" style="margin:0">문제별 기록은 보여 드리지 않아요. 기존 기록에는 합계만 있어서, 꾸며 낸 기록을 보여 드리지 않으려는 거예요.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="opt">
+    <h2><b>3안</b> · 답 276칸</h2>
+    <p>막대 대신 답 하나를 한 칸으로, 276칸(46칸 × 6줄)이 순서대로 차요. "도구 3개 × 92번"이라는 양이 눈으로 보여요. 칸은 도구별로 나누지 않아서 후보별 진행을 꾸며 보이지 않아요.</p>
+    <div class="card v3" data-v="3">
+      <div class="head"><p class="status"></p><p class="count num"><b class="d">0</b> / 276번 · <span class="p">0</span>%</p></div>
+      <div class="grid" role="progressbar" aria-label="전체 진행률" aria-valuemin="0" aria-valuemax="100"></div>
+      <div class="legend"><ul class="tools"></ul><span>한 칸 = 답 하나 · 도구 3개 × 92번</span></div>
+      <p class="note">문제별 기록은 보여 드리지 않아요. 기존 기록에는 합계만 있어서, 꾸며 낸 기록을 보여 드리지 않으려는 거예요.</p>
+    </div>
+  </section>
+</div>
+
+<script>
+const TOTAL = 276, RUN = 8000, HOLD = 1600;
+const TOOLS = [["비교 기준", "", "지금 쓰는 도구 26개"], ["비교 후보", "b", "필요한 것만 8개"], ["비교 후보", "b", "직접 만든 도구 1개"]];
+const status = p => p >= 100 ? "기록을 다 읽었어요. 결과를 정리하고 있어요." : p >= 50 ? "절반을 넘었어요. 도구마다 맞힌 답과 걸린 시간을 모으고 있어요." : "지금 도구와 후보 2개가 같은 46문제를 2번씩 푸는 기록을 읽고 있어요.";
+document.querySelectorAll(".tools").forEach(u => u.innerHTML = TOOLS.map(([a, c, n]) => `<li><span class="pill ${c}">${a}</span>${n}</li>`).join(""));
+const grid = document.querySelector(".v3 .grid"); grid.innerHTML = "<i></i>".repeat(TOTAL); const cells = [...grid.children];
+const C = 2 * Math.PI * 56, fg = document.querySelector(".v2 .fg"); fg.setAttribute("stroke-dasharray", C);
+let lastDone = -1;
+function show(p) {
+  const done = Math.round(TOTAL * p / 100), end = p >= 100;
+  document.querySelectorAll(".p").forEach(e => e.textContent = Math.floor(p));
+  document.querySelectorAll(".d").forEach(e => e.textContent = done);
+  document.querySelectorAll(".status").forEach(e => { const s = status(p); if (e.textContent !== s) e.textContent = s; });
+  document.querySelectorAll("[role=progressbar]").forEach(e => { e.setAttribute("aria-valuenow", Math.floor(p)); e.setAttribute("aria-valuetext", `${TOTAL}번 중 ${done}번 읽음`); });
+  document.querySelectorAll("[data-v]").forEach(e => e.classList.toggle("end", end));
+  document.querySelector(".v1 .fill").style.width = p + "%";
+  document.querySelectorAll(".v1 [data-m]").forEach(e => e.classList.toggle("on", p >= +e.dataset.m));
+  document.querySelectorAll(".v2 [data-m]").forEach(e => { const m = +e.dataset.m, next = m === 0 ? 50 : m === 50 ? 100 : 101; e.className = p >= next ? "past" : p >= m ? "on" : ""; });
+  fg.setAttribute("stroke-dashoffset", C * (1 - p / 100));
+  if (done !== lastDone) { cells.forEach((c, i) => c.className = i < done - 6 ? "on" : i < done ? "new" : ""); if (end) cells.forEach(c => c.className = "on"); lastDone = done; }
+}
+let playing = true, t0 = performance.now(), frozen = 0;
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function tick(now) {
+  if (playing) { const t = (now - t0) % (RUN + HOLD); const k = Math.min(1, t / RUN); show(still ? 100 : (1 - Math.pow(1 - k, 1.4)) * 100); }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+const play = document.getElementById("play");
+play.onclick = () => { playing = !playing; play.setAttribute("aria-pressed", playing); play.textContent = playing ? "재생 중" : "멈춤"; if (playing) t0 = performance.now(); };
+document.querySelectorAll("[data-at]").forEach(b => b.onclick = () => { playing = false; play.setAttribute("aria-pressed", "false"); play.textContent = "멈춤"; show(+b.dataset.at); });
+document.getElementById("narrow").onclick = e => { const on = document.body.classList.toggle("narrow"); e.currentTarget.setAttribute("aria-pressed", on); };
+</script>
+</body>
+</html>

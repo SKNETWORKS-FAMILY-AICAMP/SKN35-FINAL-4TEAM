@@ -41,7 +41,7 @@ DESCRIPTIONS = {
     "calc_sample_size": "필요한 문항 수·계획 제안을 계산합니다 (POST /api/experiments/plan-proposal 과 같은 인자). 저장하지 않습니다.",
     "start_run": "실험 실행을 시작합니다. confirm_token 없이 부르면 풀이 수·예산·예상 비용 요약만 돌려줍니다. "
     "요약을 사용자에게 보여 주고 확인받은 뒤에만 confirm_token 을 넣어 다시 부르세요.",
-    "write_report": "저장된 리포트 내용을 돌려줍니다. 받은 쪽이 audience(manager·developer)에 맞게 쉬운 말로 다시 쓰되 " + NUMBERS,
+    "write_report": "저장된 리포트 내용을 돌려줍니다. 받은 쪽이 핵심 결과와 의미를 쉬운 말로 설명하되 " + NUMBERS,
 }
 TOKEN = {"type": "string", "description": "요약 단계에서 받은 값. 사용자 확인 뒤에만 넣음"}
 
@@ -137,7 +137,7 @@ def write_report(conn, args: dict) -> dict:
                (args["report_id"],))
     if row is None:
         raise CheckError("not_found", ["리포트가 없습니다."])
-    return {**row, "audience": args.get("audience", "manager"), "cited_experiment_ids": [row["experiment_id"]],
+    return {**row, "cited_experiment_ids": [row["experiment_id"]],
             "note": NUMBERS}
 
 

@@ -72,3 +72,13 @@ def check_retention(conn, user: int, experiment_id: int) -> None:
         (experiment_id, user)).fetchone()
     if row and row[1] > KEEP_DAYS[row[0]]:
         raise CheckError("not_found", [f"보관 기간({KEEP_DAYS[row[0]]}일)이 지난 기록입니다."])
+
+
+def chat_keep_days(conn, user: int) -> int | None:
+    """Use the same effective plan as experiments; internal no-login mode is unrestricted."""
+    if not session.public_url():
+        return None
+    row = conn.execute(f"SELECT {PLAN} FROM sa_users u WHERE user_id=%s", (user,)).fetchone()
+    if row is None:
+        raise CheckError("not_found", ["대화를 찾을 수 없습니다."])
+    return KEEP_DAYS[row[0]]

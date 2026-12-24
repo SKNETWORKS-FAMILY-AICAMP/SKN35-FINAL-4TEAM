@@ -3,9 +3,9 @@ import type { CandidateId } from "./demo";
 // Values transcribed from the shared HTML's CAND, TPLS and PAIR fixtures.
 // Counts describe the existing 46-task / 92-trial example, never a new run.
 export const detailMetrics: Record<CandidateId, { p90: number; passAll: number; regressions: number; outOfScope: number; failures: [string, number][] }> = {
-  B: { p90: 2.7, passAll: 37, regressions: 0, outOfScope: 0, failures: [["도구 실행 오류", 8], ["도구에 전달한 값 오류", 7], ["마지막 답변 작성 오류", 1]] },
-  C: { p90: 2.8, passAll: 45, regressions: 1, outOfScope: 0, failures: [["마지막 답변 작성 오류", 1]] },
-  A: { p90: 2.0, passAll: 36, regressions: 5, outOfScope: 18, failures: [["필요한 도구가 없음", 18], ["도구에 전달한 값 오류", 2]] },
+  B: { p90: 2.7, passAll: 37, regressions: 0, outOfScope: 0, failures: [["도구가 실행 중 실패함", 8], ["도구에 잘못된 값을 넘김", 7], ["마지막 답을 잘못 씀", 1]] },
+  C: { p90: 2.8, passAll: 45, regressions: 1, outOfScope: 0, failures: [["마지막 답을 잘못 씀", 1]] },
+  A: { p90: 2.0, passAll: 36, regressions: 5, outOfScope: 18, failures: [["필요한 도구가 없음", 18], ["도구에 잘못된 값을 넘김", 2]] },
 };
 export const taskTypes: { name: string; total: number; A: number; B: number; C: number }[] = [
   { name: "날짜별 실패한 실행 찾기", total: 12, A: 4, B: 8, C: 12 },

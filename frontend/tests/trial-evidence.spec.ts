@@ -14,6 +14,7 @@ const cut = { ...full, tools: full.tools!.map((tool) => ({ ...tool, result: "�
 test("shows only what the server allows for each failed trial", async ({ page }) => {
   const [report] = reports.report_content;
   const asked: string[] = [];
+  await page.route("**/api/auth/options", (route) => route.fulfill({ json: { providers: [], consent_version: null } })); // 로그인 없이 쓰는 환경으로
   await page.route("**/api/experiments/91/**", (route) => {
     const url = new URL(route.request().url());
     const trial = url.pathname.match(/trials\/(\d+)\/explain$/)?.[1];

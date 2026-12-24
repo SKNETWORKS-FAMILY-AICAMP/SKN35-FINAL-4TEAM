@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>요금제 화면 구성안 · SlotAgent</title>
+<style>
+  :root {
+    --bg: #f3f6fb; --card: #fff; --ink: #0b1a33; --soft: #5b6b85; --rule: #dfe5ef;
+    --navy: #071a38; --blue: #2f5fe0; --tint: #eaf0fc; --green: #1f8a5b; --amber: #9a5b00; --amberSoft: #fff4e0;
+    font-family: "Pretendard", "Malgun Gothic", system-ui, sans-serif; color: var(--ink); background: var(--bg);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 28px 24px 64px; }
+  button { font: inherit; cursor: pointer; }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  .lab-head h1 { font-size: 24px; margin: 0 0 6px; }
+  .lab-head p { color: var(--soft); margin: 0 0 18px; line-height: 1.6; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
+  .tabs button { border: 1px solid var(--rule); background: var(--card); border-radius: 999px; padding: 10px 16px; font-size: 14px; color: var(--soft); }
+  .tabs button[aria-selected="true"] { background: var(--navy); border-color: var(--navy); color: #fff; font-weight: 700; }
+  .tabs small { margin-left: 6px; font-weight: 500; }
+  .variant { display: none; }
+  .variant.on { display: block; animation: rise .3s cubic-bezier(.2,.7,.2,1); }
+  @keyframes rise { from { opacity: 0; translate: 0 10px; } }
+  @media (prefers-reduced-motion: reduce) { .variant.on { animation: none; } }
+
+  .page-title { text-align: center; margin: 8px 0 30px; }
+  .page-title h2 { font-size: 34px; letter-spacing: -.8px; margin: 0 0 10px; }
+  .page-title p { color: var(--soft); margin: 0; line-height: 1.6; }
+  .btn { display: inline-flex; justify-content: center; align-items: center; gap: 8px; padding: 13px 20px; border-radius: 999px; border: 0; background: var(--navy); color: #fff; font-weight: 700; font-size: 15px; text-decoration: none; }
+  .btn.quiet { background: var(--tint); color: var(--ink); }
+  .btn.block { width: 100%; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: var(--tint); color: var(--blue); }
+  .tag.soon { background: #eef1f6; color: var(--soft); }
+  .muted { color: var(--soft); }
+  .tiny { font-size: 12.5px; color: var(--soft); line-height: 1.5; }
+  .ph { border-bottom: 1px dashed currentColor; }
+  .check { color: var(--green); font-weight: 800; }
+
+  /* A: 두 카드 */
+  .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; max-width: 860px; margin: 0 auto; }
+  .plan { background: var(--card); border: 1px solid var(--rule); border-radius: 22px; padding: 28px; display: flex; flex-direction: column; }
+  .plan.plus { border: 2px solid var(--blue); padding: 27px; box-shadow: 0 20px 50px #2f5fe01a; position: relative; }
+  .plan.plus .ribbon { position: absolute; top: -13px; left: 26px; background: var(--blue); color: #fff; font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 99px; }
+  .plan h3 { font-size: 22px; margin: 0 0 6px; }
+  .plan .for { color: var(--soft); margin: 0 0 18px; font-size: 14.5px; }
+  .price { font-size: 36px; font-weight: 800; letter-spacing: -1px; margin: 0 0 4px; }
+  .price small { font-size: 15px; font-weight: 500; color: var(--soft); letter-spacing: 0; }
+  .plan ul { list-style: none; padding: 0; margin: 22px 0 24px; display: grid; gap: 14px; flex: 1; }
+  .plan li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; font-size: 15px; line-height: 1.45; }
+  .plan li b { font-weight: 700; }
+  .plan li .tiny { display: block; margin-top: 2px; }
+  .consent { max-width: 860px; margin: 18px auto 0; display: flex; gap: 10px; align-items: flex-start; background: var(--card); border: 1px solid var(--rule); border-radius: 14px; padding: 14px 18px; font-size: 14px; color: var(--soft); line-height: 1.55; }
+
+  /* B: 비교 표 */
+  .table-card { background: var(--card); border: 1px solid var(--rule); border-radius: 22px; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 18px 22px; text-align: left; border-bottom: 1px solid var(--rule); vertical-align: top; font-size: 15px; }
+  thead th { vertical-align: bottom; background: #f8fafd; }
+  thead th .name { font-size: 20px; font-weight: 800; display: block; }
+  thead th .sub { font-size: 13px; color: var(--soft); font-weight: 500; display: block; margin: 4px 0 12px; }
+  thead th.plus { background: var(--tint); }
+  td.plus { background: #f6f8fe; font-weight: 600; }
+  tbody th { font-weight: 600; width: 30%; }
+  tbody th .tiny { display: block; font-weight: 400; margin-top: 3px; }
+  tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+  .group th { background: #fbfcfe; font-size: 13px; color: var(--soft); padding: 10px 22px; }
+
+  /* C: 내 사용량 */
+  .usage { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; }
+  .panel { background: var(--card); border: 1px solid var(--rule); border-radius: 22px; padding: 26px; }
+  .panel h3 { margin: 0 0 4px; font-size: 20px; }
+  .meter-row { padding: 16px 0; border-bottom: 1px solid var(--rule); }
+  .meter-row:last-child { border-bottom: 0; padding-bottom: 0; }
+  .meter-top { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; margin-bottom: 9px; }
+  .meter-top b { font-weight: 700; }
+  .meter { height: 8px; border-radius: 5px; background: #e8edf5; overflow: hidden; }
+  .meter i { display: block; height: 100%; border-radius: 5px; background: var(--blue); }
+  .meter i.full { background: #d0632c; }
+  .meter-row .tiny { margin-top: 7px; }
+  .upsell { background: linear-gradient(160deg, #0b2350, var(--navy)); color: #fff; border: 0; }
+  .upsell .muted, .upsell .tiny { color: #b9c6dd; }
+  .upsell ul { list-style: none; padding: 0; margin: 18px 0 22px; display: grid; gap: 12px; }
+  .upsell li { display: flex; gap: 10px; font-size: 15px; }
+  .upsell li span:first-child { color: #8fb0ff; font-weight: 800; }
+  .upsell .btn { background: #fff; color: var(--navy); }
+  .limit-banner { display: flex; gap: 14px; align-items: center; background: var(--amberSoft); color: var(--amber); border-radius: 14px; padding: 14px 18px; margin-bottom: 18px; font-size: 14.5px; }
+  .limit-banner .btn { margin-left: auto; padding: 9px 16px; font-size: 14px; }
+
+  .notes { margin-top: 36px; background: var(--card); border: 1px dashed #c8d2e3; border-radius: 16px; padding: 18px 22px; font-size: 14px; color: var(--soft); line-height: 1.7; }
+  .notes b { color: var(--ink); }
+  .notes ul { margin: 6px 0 0; padding-left: 18px; }
+
+  @media (max-width: 760px) {
+    .plans, .usage { grid-template-columns: 1fr; }
+    .plan.plus { order: -1; }
+    th, td { padding: 14px 12px; font-size: 14px; }
+    thead th .name { font-size: 17px; }
+    tbody th { width: auto; }
+    .page-title h2 { font-size: 27px; }
+    .limit-banner { flex-wrap: wrap; }
+    .limit-banner .btn { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="lab-head">
+    <h1>Free · Plus 요금제 화면 구성안</h1>
+    <p>같은 내용을 세 가지 방식으로 보여 줘요. 위 버튼으로 바꿔 보세요. 가격은 정해지지 않아 <span class="ph">예시 값</span>으로 넣었어요.</p>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="구성안">
+    <button role="tab" aria-selected="true" data-v="a">A. 두 카드 나란히<small>요금제 페이지</small></button>
+    <button role="tab" aria-selected="false" data-v="b">B. 비교 표<small>요금제 페이지</small></button>
+    <button role="tab" aria-selected="false" data-v="c">C. 내 사용량 + 업그레이드<small>내 계정 화면</small></button>
+  </div>
+
+  <!-- A -->
+  <section class="variant on" id="v-a" role="tabpanel" aria-label="A. 두 카드 나란히">
+    <div class="page-title">
+      <h2>필요한 만큼만 시작하세요</h2>
+      <p>무료로 한 번 비교해 보고, 팀에서 계속 쓸 때 Plus로 넘어오세요.</p>
+    </div>
+    <div class="plans">
+      <article class="plan">
+        <h3>Free</h3>
+        <p class="for">처음 써 보는 분</p>
+        <p class="price">0원</p>
+        <p class="tiny">카드 등록 없이 시작해요</p>
+        <ul>
+          <li><span class="check">✓</span><span><b>에이전트 비교 1회</b> 체험<span class="tiny">개인정보 수집·이용에 동의하면 쓸 수 있어요</span></span></li>
+          <li><span class="check">✓</span><span>에이전트 <b>3개</b>까지 등록</span></li>
+          <li><span class="check">✓</span><span>평가 기록 <b>7일</b> 보관</span></li>
+          <li><span class="check">✓</span><span>설정 파일 업로드, GitHub 저장소 주소로 연결</span></li>
+        </ul>
+        <a class="btn quiet block" href="#">무료로 시작하기</a>
+      </article>
+      <article class="plan plus">
+        <span class="ribbon">팀에서 계속 쓴다면</span>
+        <h3>Plus</h3>
+        <p class="for">도구를 자주 바꿔 보는 팀</p>
+        <p class="price"><span class="ph">9,900원</span> <small>/ 30일</small></p>
+        <p class="tiny">예시 가격이에요</p>
+        <ul>
+          <li><span class="check">✓</span><span><b>에이전트 비교 제한 없음</b><span class="tiny">개인정보 수집·이용에 동의한 분만 쓸 수 있어요</span></span></li>
+          <li><span class="check">✓</span><span>에이전트 <b>제한 없이</b> 등록</span></li>
+          <li><span class="check">✓</span><span>평가 기록 <b>30일</b> 보관</span></li>
+          <li><span class="check">✓</span><span>Free 연결 방식 + <b>Runner</b> 연결 <span class="tag soon">준비 중</span><span class="tiny">내 PC에 설치해 실행하는 방식(Docker·MCP)을 검토 중이에요</span></span></li>
+        </ul>
+        <a class="btn block" href="#">Plus 시작하기</a>
+      </article>
+    </div>
+    <p class="consent">🔒 <span>에이전트 비교는 요금제와 상관없이 <b>개인정보 수집·이용에 동의한 계정</b>에서만 쓸 수 있어요. 가입할 때 한 번만 물어봐요.</span></p>
+  </section>
+
+  <!-- B -->
+  <section class="variant" id="v-b" role="tabpanel" aria-label="B. 비교 표">
+    <div class="page-title">
+      <h2>요금제 비교</h2>
+      <p>달라지는 건 네 가지예요. 비교 방식과 판정 기준은 두 요금제가 같아요.</p>
+    </div>
+    <div class="table-card">
+      <table>
+        <thead><tr>
+          <th></th>
+          <th><span class="name">Free</span><span class="sub">0원 · 처음 써 보는 분</span><a class="btn quiet" href="#">무료로 시작하기</a></th>
+          <th class="plus"><span class="name">Plus</span><span class="sub"><span class="ph">9,900원</span> / 30일 · 계속 쓰는 팀</span><a class="btn" href="#">Plus 시작하기</a></th>
+        </tr></thead>
+        <tbody>
+          <tr class="group"><th colspan="3">비교</th></tr>
+          <tr><th>에이전트 비교<span class="tiny">개인정보 수집·이용 동의 필요</span></th><td>최초 1회 (체험)</td><td class="plus">제한 없음</td></tr>
+          <tr><th>평가 기록 보관</th><td>7일</td><td class="plus">30일</td></tr>
+          <tr class="group"><th colspan="3">에이전트</th></tr>
+          <tr><th>등록할 수 있는 에이전트</th><td>3개</td><td class="plus">제한 없음</td></tr>
+          <tr><th>연결 방식</th><td>설정 파일 업로드<br>GitHub 저장소 주소</td><td class="plus">Free 방식 전부<br>+ Runner <span class="tag soon">준비 중</span><span class="tiny" style="display:block;font-weight:400">Docker 설치형(MCP) 검토 중</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- C -->
+  <section class="variant" id="v-c" role="tabpanel" aria-label="C. 내 사용량 + 업그레이드">
+    <div class="limit-banner"><b>무료 비교 1회를 다 썼어요.</b><span>Plus에서는 제한 없이 비교할 수 있어요.</span><a class="btn" href="#">Plus 보기</a></div>
+    <div class="usage">
+      <div class="panel">
+        <h3>내 요금제 · Free</h3>
+        <p class="tiny">무료로 쓰고 있어요. 한도에 가까운 항목부터 보여 줘요.</p>
+        <div class="meter-row">
+          <div class="meter-top"><span>에이전트 비교</span><b>1 / 1회</b></div>
+          <div class="meter"><i class="full" style="width:100%"></i></div>
+          <p class="tiny">체험 1회를 모두 썼어요.</p>
+        </div>
+        <div class="meter-row">
+          <div class="meter-top"><span>등록한 에이전트</span><b>2 / 3개</b></div>
+          <div class="meter"><i style="width:66%"></i></div>
+          <p class="tiny">1개 더 등록할 수 있어요.</p>
+        </div>
+        <div class="meter-row">
+          <div class="meter-top"><span>평가 기록 보관</span><b>7일</b></div>
+          <p class="tiny">‘GitHub 도우미 비교’ 기록이 <b>3일 뒤</b> 지워져요. 필요하면 PDF로 저장해 두세요.</p>
+        </div>
+        <div class="meter-row">
+          <div class="meter-top"><span>연결 방식</span><b>설정 파일 · GitHub 주소</b></div>
+        </div>
+      </div>
+      <div class="panel upsell">
+        <h3>Plus로 바꾸면</h3>
+        <p class="muted"><span class="ph">9,900원</span> / 30일 (예시)</p>
+        <ul>
+          <li><span>→</span><span>비교를 <b>제한 없이</b></span></li>
+          <li><span>→</span><span>에이전트를 <b>제한 없이</b> 등록</span></li>
+          <li><span>→</span><span>기록을 <b>30일</b> 보관</span></li>
+          <li><span>→</span><span>Runner 연결 (준비 중)</span></li>
+        </ul>
+        <a class="btn block" href="#">Plus로 바꾸기</a>
+        <p class="tiny" style="margin-top:12px">지금 등록한 에이전트와 기록은 그대로 옮겨져요.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="notes">
+    <b>구성안별로 어울리는 곳</b>
+    <ul>
+      <li><b>A. 두 카드</b>: 홈 아래나 ‘요금제’ 페이지. 처음 온 사람이 한눈에 고르기 좋아요.</li>
+      <li><b>B. 비교 표</b>: 항목이 늘어날 때 좋아요. A 아래에 ‘자세히 비교’로 붙여도 돼요.</li>
+      <li><b>C. 내 사용량</b>: 로그인한 뒤 ‘내 계정’ 화면. 한도에 닿았을 때(비교 1회 사용 등) 바로 업그레이드로 이어져요.</li>
+    </ul>
+    <p style="margin:8px 0 0">추천 조합: 요금제 페이지는 <b>A + 아래에 B</b>, 내 계정은 <b>C</b>.</p>
+  </div>
+</div>
+<script>
+  const tabs = document.querySelectorAll('[role=tab]');
+  tabs.forEach((t) => t.addEventListener('click', () => {
+    tabs.forEach((x) => x.setAttribute('aria-selected', String(x === t)));
+    document.querySelectorAll('.variant').forEach((v) => v.classList.toggle('on', v.id === `v-${t.dataset.v}`));
+  }));
+</script>
+</body>
+</html>

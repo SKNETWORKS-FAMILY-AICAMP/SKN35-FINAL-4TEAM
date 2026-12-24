@@ -344,8 +344,7 @@
     "experiment_id": 1
   },
   "chat.write_report": {
-    "report_id": 1,
-    "audience": "manager"
+    "report_id": 1
   },
   "chat.calc_sample_size": {
     "agent_version_id": 1,

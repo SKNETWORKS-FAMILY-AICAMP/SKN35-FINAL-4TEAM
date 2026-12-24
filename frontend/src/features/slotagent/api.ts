@@ -5,10 +5,24 @@ import type {
   TrialExplainResponse,
 } from "@/types/contracts";
 
+// 서버의 한도 문구는 합니다체라, 화면에서는 같은 뜻의 해요체로 바꿔 보여 준다. 모르는 문구는 그대로 둔다.
+const LIMIT_MESSAGES: [RegExp, (found: RegExpMatchArray) => string][] = [
+  [/무료 요금제는 에이전트를 (\d+)개까지/, (found) => `Free 요금제는 에이전트를 ${found[1]}개까지 쓸 수 있어요. 쓰지 않는 에이전트를 보관하면 새로 등록하거나 되돌릴 수 있어요.`],
+  [/러너 연결은 구독에서/, () => "러너 연결은 구독 요금제에서 쓸 수 있어요."],
+  [/무료 비교 횟수를 모두 썼습니다/, () => "무료 비교 횟수를 모두 썼어요. 무료 비교는 로그인 서비스를 연결할 때마다 1회씩 늘어나요(최대 3회)."],
+];
+export function friendlyServerMessage(code: unknown, message: string) {
+  if (code !== "limit_exceeded") return message;
+  return message.split("; ").map((part) => {
+    for (const [pattern, say] of LIMIT_MESSAGES) { const found = part.match(pattern); if (found) return say(found); }
+    return part;
+  }).join(" ");
+}
+
 async function call<T>(path: string, method = "GET", body?: unknown): Promise<T> {
   const res = await fetch(path, body === undefined ? { method } : { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const data = await res.json().catch(() => null);
-  if (!res.ok) throw new Error(data?.message ?? `요청 실패 (${res.status})`);
+  if (!res.ok) throw new Error(data?.message ? friendlyServerMessage(data.code, data.message) : `요청 실패 (${res.status})`);
   return data as T;
 }
 
@@ -28,7 +42,7 @@ export async function getFinalReport(experimentId: number) {
   const entry = results.reports.find((report) => report.kind === "unified");
   if (!entry) throw new Error("통합 리포트를 찾을 수 없습니다.");
   const report = await call<ReportResponse>(`/api/reports/${entry.report_id}`);
-  if (report.experiment_id !== experimentId) throw new Error("실험과 리포트가 일치하지 않습니다.");
+  if (report.experiment_id !== experimentId) throw new Error("비교와 리포트가 일치하지 않습니다.");
   return { report, comparisons: results.comparisons, analysisId: results.analysis_id };
 }
 
@@ -60,8 +74,8 @@ type ChatPending =
   | { kind: "blocked"; error: { code: string } };
 export type ChatTurn = { thread_id: string; pending: ChatPending | null };
 
-export const startChat = (context: ChatContext, text: string) =>
-  call<ChatTurn>("/api/chat/threads", "POST", { ...context, text });
+export const startChat = (context: ChatContext, text: string, request_id?: string) =>
+  call<ChatTurn>("/api/chat/threads", "POST", { ...context, text, request_id });
 export const startChatFromResult = (threadId: string, handoffId: string) =>
   call<ChatTurn>("/api/chat/threads/from-result", "POST", { thread_id: threadId, handoff_id: handoffId });
 export const answerChat = (threadId: string, kind: "goal" | "plan", action: "approve" | "reject", approvalHash?: string) =>
@@ -102,5 +116,5 @@ export type SlotBotAnswer = {
   next_action: { label: string; href: string } | null;
 };
 
-export const askSlotBot = (text: string, thread_id: string | null, experiment_id?: number) =>
-  call<SlotBotAnswer>("/api/chat/ask", "POST", { text, thread_id, experiment_id });
+export const askSlotBot = (text: string, thread_id: string | null, experiment_id?: number, request_id?: string) =>
+  call<SlotBotAnswer>("/api/chat/ask", "POST", { text, thread_id, experiment_id, request_id });

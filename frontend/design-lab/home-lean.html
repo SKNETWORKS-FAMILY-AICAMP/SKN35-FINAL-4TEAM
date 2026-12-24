@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SlotAgent 메인 시안 · 핵심만 남기기</title>
+<style>
+  :root { --text: #071a38; --soft: #4a5872; --blue: #315fdf; --teal: #14b8ae; --sky: #dbe7f5; --lilac: #eef2f8; --navy: #0b2144; --rule: #dfe6f2; --tint: #f4f7fc; --warn: #b7791f; --bad: #c2413a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif; color: var(--text); background: #fff; font-size: 16px; line-height: 1.6; word-break: keep-all; font-variant-numeric: tabular-nums; }
+  button { font: inherit; color: inherit; }
+  h1, h2, h3, p { margin: 0; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 32px; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+  /* 상단 */
+  .top { background: radial-gradient(ellipse 80% 90% at 50% 0, var(--sky) 0 45%, var(--lilac) 75%, #fff 100%); }
+  .bar { height: 72px; display: flex; align-items: center; gap: 28px; }
+  .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 19px; }
+  .brand i { width: 22px; height: 22px; border-radius: 6px; background: linear-gradient(135deg, var(--blue), var(--teal)); }
+  .bar nav { display: flex; gap: 4px; }
+  .bar nav a { padding: 8px 12px; border-radius: 8px; color: var(--soft); text-decoration: none; font-size: 15px; }
+  .bar nav a:hover { color: var(--text); background: rgb(255 255 255 / 50%); }
+  .bar .right { margin-left: auto; display: flex; gap: 8px; }
+  #coins { inset: 0; }
+  .btn { display: inline-flex; align-items: center; height: 46px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--text); color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; text-decoration: none; }
+  .btn.quiet { background: rgb(255 255 255 / 75%); color: var(--text); box-shadow: inset 0 0 0 1.5px rgb(7 26 56 / 25%); }
+  .btn.sm { height: 40px; padding: 0 16px; font-size: 14px; }
+
+  /* 히어로: 왼쪽 문구, 오른쪽 레버 */
+  .hero { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 32px; align-items: center; padding: 36px 0 56px; }
+  .hero h1 { font-size: clamp(38px, 5vw, 62px); line-height: 1.12; letter-spacing: -.04em; font-weight: 800; }
+  .hero .lead { margin-top: 18px; font-size: 18px; color: var(--soft); max-width: 25em; }
+  .hero .acts { display: flex; gap: 10px; margin-top: 28px; flex-wrap: wrap; }
+  .hero .src { margin-top: 20px; font-size: 13px; color: var(--soft); }
+
+  /* 레버 무대 (780×460 논리 좌표를 그대로 축소) */
+  .fit { position: relative; container-type: inline-size; }
+  .stage { position: relative; width: 100%; aspect-ratio: 780 / 470; user-select: none; --u: calc(100cqw / 780); }
+  .stage > * { position: absolute; }
+  svg.rail { inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .seat { width: calc(var(--u) * 132); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle, rgb(49 95 223 / 14%) 0 55%, transparent 70%); box-shadow: inset 0 0 0 2px rgb(49 95 223 / 28%); }
+  .coin { position: absolute; width: calc(var(--u) * 104); translate: -50% -94%; padding: 0; border: 0; background: none; cursor: pointer; }
+  .disc { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 5); aspect-ratio: 1; border-radius: 50%; color: #fff;
+    background: radial-gradient(circle at 32% 24%, rgb(255 255 255 / 70%) 0 6%, transparent 38%), linear-gradient(160deg, var(--c1), var(--c2));
+    box-shadow: inset 0 0 0 calc(var(--u) * 5) rgb(255 255 255 / 35%), calc(var(--u) * 5) calc(var(--u) * 4) 0 -1px var(--c3), 0 calc(var(--u) * 24) calc(var(--u) * 26) calc(var(--u) * -16) rgb(7 26 56 / 45%); }
+  .coin.in .disc { box-shadow: inset 0 0 0 calc(var(--u) * 5) rgb(255 255 255 / 35%), inset 0 0 0 calc(var(--u) * 8) var(--blue), calc(var(--u) * 5) calc(var(--u) * 4) 0 -1px var(--c3), 0 calc(var(--u) * 24) calc(var(--u) * 26) calc(var(--u) * -16) rgb(7 26 56 / 45%); }
+  .disc b { font-size: calc(var(--u) * 32); line-height: 1; font-weight: 800; }
+  .disc .lg { display: flex; }
+  .disc .lg i { width: calc(var(--u) * 21); height: calc(var(--u) * 21); padding: calc(var(--u) * 3.5); border-radius: 50%; background: #fff; }
+  .disc .lg i + i { margin-left: calc(var(--u) * -4); }
+  .disc svg { display: block; width: 100%; height: 100%; }
+  .disc .big { width: calc(var(--u) * 40); height: calc(var(--u) * 40); }
+  .cap { position: absolute; left: 50%; top: calc(100% + var(--u) * 8); translate: -50% 0; white-space: nowrap; padding: calc(var(--u) * 4) calc(var(--u) * 10); border-radius: 999px; background: #fff; font-size: calc(var(--u) * 13); font-weight: 700; color: var(--text); box-shadow: 0 4px 12px -6px rgb(7 26 56 / 35%); }
+  .coin.in .cap { background: var(--text); color: #fff; }
+  .base { left: calc(var(--u) * 470); top: calc(var(--u) * 392); width: calc(var(--u) * 150); height: calc(var(--u) * 70); border-radius: calc(var(--u) * 22); background: linear-gradient(160deg, #fff, #e3e9f3); box-shadow: inset -4px -8px 14px rgb(120 135 170 / 22%), 0 22px 30px -20px rgb(7 26 56 / 45%); }
+  .base .lamp { position: absolute; right: calc(var(--u) * 18); top: 50%; width: calc(var(--u) * 10); height: calc(var(--u) * 10); margin-top: calc(var(--u) * -5); border-radius: 50%; background: #c9d2e3; transition: background .2s; }
+  .stage.spinning .lamp { background: var(--teal); }
+  .pivot { left: calc(var(--u) * 520); top: calc(var(--u) * 404); width: calc(var(--u) * 30); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #c8d0e2); z-index: 3; }
+  @property --a { syntax: "<angle>"; inherits: false; initial-value: 32deg; }
+  .lever { left: calc(var(--u) * 520); top: calc(var(--u) * 404); width: 0; height: 0; z-index: 2; transform: rotate(var(--a, 32deg)); }
+  .lever.back { transition: transform .55s cubic-bezier(.3, 1.6, .5, 1); }
+  .lever.tease { animation: tease 3.6s ease-in-out 1.2s infinite; }
+  @keyframes tease { 0%, 55%, 100% { --a: 32deg; } 66% { --a: 56deg; } 76% { --a: 28deg; } 84% { --a: 36deg; } 92% { --a: 32deg; } }
+  .stick { position: absolute; left: calc(var(--u) * -6); bottom: 0; width: calc(var(--u) * 12); height: calc(var(--u) * 190); border-radius: 6px; background: linear-gradient(90deg, #aeb8cf, #fff 40%, #d5dcea 70%, #9aa5bf); }
+  .knob { position: absolute; left: calc(var(--u) * -29); bottom: calc(var(--u) * 172); width: calc(var(--u) * 58); aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; cursor: grab; touch-action: none;
+    background: radial-gradient(circle at 34% 28%, #fff 0 6%, #8fb0ff 18%, var(--blue) 48%, var(--navy) 100%); box-shadow: inset 0 -6px 10px rgb(0 0 0 / 30%), 0 12px 18px -8px rgb(7 26 56 / 55%); }
+  .guide { inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .bubble { left: calc(var(--u) * 680); top: calc(var(--u) * 150); translate: -50% 0; white-space: nowrap; padding: calc(var(--u) * 7) calc(var(--u) * 12); border-radius: calc(var(--u) * 12); background: var(--text); color: #fff; font-size: calc(var(--u) * 13); font-weight: 700; animation: bob 2s ease-in-out infinite; }
+  .bubble::after { content: ""; position: absolute; left: 50%; bottom: calc(var(--u) * -5); width: calc(var(--u) * 10); aspect-ratio: 1; margin-left: calc(var(--u) * -5); background: var(--text); rotate: 45deg; border-radius: 2px; }
+  @keyframes bob { 50% { translate: -50% -4px; } }
+  .read { left: calc(var(--u) * 40); top: calc(var(--u) * 360); width: calc(var(--u) * 380); padding: calc(var(--u) * 14) calc(var(--u) * 18); border-radius: calc(var(--u) * 18); background: var(--navy); color: #eaf2ff; box-shadow: 0 24px 30px -20px rgb(7 26 56 / 55%); transition: filter .2s, opacity .2s; }
+  .stage.spinning .read { filter: blur(3px); opacity: .55; }
+  .read .k { font-size: calc(var(--u) * 12); opacity: .7; font-weight: 700; }
+  .read .v { display: flex; align-items: baseline; gap: calc(var(--u) * 10); font-size: calc(var(--u) * 22); font-weight: 800; letter-spacing: -.02em; }
+  .read .v small { font-size: calc(var(--u) * 13); font-weight: 500; opacity: .85; letter-spacing: 0; }
+
+  /* 섹션 공통 */
+  section { padding: 96px 0 0; }
+  .kicker { font-size: 15px; font-weight: 700; color: var(--blue); }
+  h2 { margin-top: 8px; font-size: clamp(28px, 3.4vw, 42px); line-height: 1.2; letter-spacing: -.035em; font-weight: 800; }
+  .sub { margin-top: 12px; color: var(--soft); font-size: 17px; max-width: 34em; }
+
+  /* 결과 표 (평가 도구의 실험 비교 화면처럼) */
+  .board { margin-top: 32px; border: 1px solid var(--rule); border-radius: 16px; overflow: hidden; box-shadow: 0 24px 48px -36px rgb(7 26 56 / 40%); }
+  .board-top { display: flex; align-items: center; gap: 12px; padding: 12px 18px; background: var(--tint); border-bottom: 1px solid var(--rule); font-size: 13px; color: var(--soft); }
+  .board-top b { color: var(--text); font-size: 14px; }
+  .board-top .dots { display: flex; gap: 6px; }
+  .board-top .dots i { width: 10px; height: 10px; border-radius: 50%; background: #d3dbe8; }
+  .board-top .cost { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .board-top select { font: inherit; font-size: 13px; padding: 4px 8px; border: 1px solid var(--rule); border-radius: 8px; background: #fff; color: var(--text); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th { text-align: left; font-size: 13px; font-weight: 600; color: var(--soft); padding: 12px 18px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+  td { padding: 16px 18px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr { cursor: pointer; transition: background .15s; }
+  tbody tr:hover { background: #f8fafd; }
+  tbody tr.on { background: #eef4ff; box-shadow: inset 3px 0 0 var(--blue); }
+  .tool { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+  .tool small { display: block; font-weight: 400; font-size: 13px; color: var(--soft); }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: linear-gradient(160deg, var(--c1), var(--c2)); flex: none; }
+  .acc { display: flex; align-items: center; gap: 10px; }
+  .acc .meter { width: 72px; height: 6px; border-radius: 3px; background: #e5eaf3; overflow: hidden; }
+  .acc .meter i { display: block; height: 100%; background: var(--blue); }
+  .delta { font-size: 13px; font-weight: 700; }
+  .up { color: #0f8a7e; } .down { color: var(--bad); } .flat { color: var(--soft); }
+  .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .b-base { background: #eef1f6; color: var(--soft); }
+  .b-cond { background: #e3f6f3; color: #0b7d72; }
+  .b-hold { background: #fdf3e2; color: #94600f; }
+  .why { font-size: 14px; color: var(--soft); }
+  .board-foot { padding: 12px 18px; font-size: 13px; color: var(--soft); background: var(--tint); border-top: 1px solid var(--rule); }
+
+  /* 판정 네 가지: 한 줄짜리 띠 */
+  .verdicts { margin-top: 32px; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 2px solid var(--text); }
+  .verdicts > div { padding: 18px 20px 0 0; }
+  .verdicts h3 { font-size: 18px; display: flex; align-items: center; gap: 8px; }
+  .verdicts h3 i { width: 10px; height: 10px; border-radius: 50%; }
+  .axis { position: relative; height: 22px; margin: 12px 0 10px; }
+  .axis::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--rule); }
+  .axis .zero { position: absolute; left: 50%; top: 0; bottom: 0; width: 1.5px; background: var(--text); }
+  .axis b { position: absolute; top: 7px; height: 8px; border-radius: 4px; }
+  .verdicts p { font-size: 14px; color: var(--soft); }
+
+  /* 작동 방식 */
+  .steps { margin-top: 32px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: s; }
+  .steps > div { padding: 24px; border-radius: 16px; background: var(--tint); }
+  .steps > div::before { counter-increment: s; content: counter(s); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--text); color: #fff; font-weight: 800; font-size: 14px; }
+  .steps h3 { margin-top: 14px; font-size: 19px; }
+  .steps p { margin-top: 6px; font-size: 15px; color: var(--soft); }
+  .steps .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .steps .chips span { padding: 3px 10px; border-radius: 999px; background: #fff; font-size: 13px; border: 1px solid var(--rule); }
+
+  /* 마무리 */
+  .end { margin-top: 96px; padding: 64px 0; background: var(--navy); color: #eaf2ff; }
+  .end .wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  .end h2 { margin: 0; color: #fff; }
+  .end .btn { background: #fff; color: var(--text); }
+  .end .btn.quiet { background: transparent; color: #fff; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 45%); }
+  footer { padding: 24px 0 40px; font-size: 13px; color: var(--soft); }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  footer details summary { cursor: pointer; color: var(--text); }
+  footer ul { margin: 8px 0 0; padding-left: 18px; }
+
+  .note { margin: 0 auto; max-width: 1160px; padding: 20px 32px 48px; font-size: 14px; color: var(--soft); border-top: 1px dashed var(--rule); }
+  .note b { color: var(--text); }
+
+  @media (max-width: 900px) {
+    .bar nav { display: none; }
+    .hero { grid-template-columns: 1fr; padding-top: 12px; }
+    .verdicts { grid-template-columns: 1fr 1fr; row-gap: 8px; }
+    .steps { grid-template-columns: 1fr; }
+    .hide-sm { display: none; }
+    td, th { padding: 12px 10px; }
+  }
+  @media (max-width: 560px) {
+    .wrap { padding: 0 18px; }
+    .bubble { display: none; }
+    .verdicts { grid-template-columns: 1fr; }
+    .board-top .dots { display: none; }
+    .hide-xs { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="gh" viewBox="0 0 24 24"><path fill="#181717" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
+    <symbol id="sl" viewBox="0 0 122.8 122.8"><path fill="#e01e5a" d="M25.8 77.6c0 7.1-5.8 12.9-12.9 12.9S0 84.7 0 77.6s5.8-12.9 12.9-12.9h12.9v12.9zm6.5 0c0-7.1 5.8-12.9 12.9-12.9s12.9 5.8 12.9 12.9v32.3c0 7.1-5.8 12.9-12.9 12.9s-12.9-5.8-12.9-12.9V77.6z"/><path fill="#36c5f0" d="M45.2 25.8c-7.1 0-12.9-5.8-12.9-12.9S38.1 0 45.2 0s12.9 5.8 12.9 12.9v12.9H45.2zm0 6.5c7.1 0 12.9 5.8 12.9 12.9s-5.8 12.9-12.9 12.9H12.9C5.8 58.1 0 52.3 0 45.2s5.8-12.9 12.9-12.9h32.3z"/><path fill="#2eb67d" d="M97 45.2c0-7.1 5.8-12.9 12.9-12.9s12.9 5.8 12.9 12.9-5.8 12.9-12.9 12.9H97V45.2zm-6.5 0c0 7.1-5.8 12.9-12.9 12.9s-12.9-5.8-12.9-12.9V12.9C64.7 5.8 70.5 0 77.6 0s12.9 5.8 12.9 12.9v32.3z"/><path fill="#ecb22e" d="M77.6 97c7.1 0 12.9 5.8 12.9 12.9s-5.8 12.9-12.9 12.9-12.9-5.8-12.9-12.9V97h12.9zm0-6.5c-7.1 0-12.9-5.8-12.9-12.9s5.8-12.9 12.9-12.9h32.3c7.1 0 12.9 5.8 12.9 12.9s-5.8 12.9-12.9 12.9H77.6z"/></symbol>
+    <symbol id="cu" viewBox="0 0 24 24"><path fill="#fff" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4z"/><path fill="#fff" opacity=".55" d="M13 13h7v7h-7z"/></symbol>
+  </svg>
+
+  <div class="top">
+    <div class="wrap">
+      <header class="bar">
+        <span class="brand"><i></i>SlotAgent</span>
+        <nav aria-label="소개"><a href="#result">결과 보기</a><a href="#verdict">판정 기준</a><a href="#how">사용 방법</a></nav>
+        <div class="right"><a class="btn quiet sm" href="#">로그인</a></div>
+      </header>
+
+      <div class="hero">
+        <div>
+          <h1>끼워 보고<br>결정하세요</h1>
+          <p class="lead">에이전트 도구 하나만 바꿔서 같은 문제로 시험해요. 바꿔도 될지 판정해 드려요.</p>
+          <div class="acts"><a class="btn" href="#">무료로 시작하기</a><a class="btn quiet" href="#result">결과 예시 보기</a></div>
+          <p class="src">예시 기록 · 채점 검증 전 · 연습용 GitHub 데이터 46문제 × 2번</p>
+        </div>
+        <div class="fit"><div class="stage" id="stage">
+          <svg class="rail" viewBox="0 0 780 470" aria-hidden="true">
+            <defs><linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cfd9ea"/></linearGradient></defs>
+            <path d="M 40 330 C 170 150, 380 150, 520 380" fill="none" stroke="rgb(7 26 56 / 12%)" stroke-width="28" stroke-linecap="round" transform="translate(0 9)"/>
+            <path id="track" d="M 40 330 C 170 150, 380 150, 520 380" fill="none" stroke="url(#rg)" stroke-width="24" stroke-linecap="round"/>
+            <path d="M 40 330 C 170 150, 380 150, 520 380" fill="none" stroke="#b8c8e6" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+          <span class="seat" id="seat" aria-hidden="true"></span>
+          <div id="coins" role="group" aria-label="끼울 도구 묶음"></div>
+          <div class="read" id="read" aria-live="polite"></div>
+          <div class="base" aria-hidden="true"><span class="lamp"></span></div>
+          <div class="lever back tease" id="lever"><span class="stick"></span><button class="knob" id="knob" type="button" aria-label="레버 당기기, 다음 도구 묶음으로 바꾸기"></button></div>
+          <span class="pivot" aria-hidden="true"></span>
+          <svg class="guide" viewBox="0 0 780 470" aria-hidden="true">
+            <defs><marker id="tip" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#315fdf"/></marker></defs>
+            <path d="M 660 205 A 200 200 0 0 1 728 360" fill="none" stroke="#315fdf" stroke-width="2.5" stroke-dasharray="2 8" stroke-linecap="round" marker-end="url(#tip)"/>
+          </svg>
+          <span class="bubble" aria-hidden="true">아래로 당겨서 도구 바꾸기</span>
+        </div></div>
+      </div>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <section id="result" aria-labelledby="t-result">
+      <p class="kicker">결과</p>
+      <h2 id="t-result">점수, 비용, 판정을 한 표로</h2>
+      <p class="sub">지금 쓰는 도구를 기준으로 후보마다 얼마나 나아졌는지 보여 줘요.</p>
+      <div class="board">
+        <div class="board-top">
+          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <b>우리 팀 GitHub 도우미</b><span class="hide-xs">· GPT-4.1 mini · 92번 풀이</span>
+          <label class="cost">하루 사용
+            <select id="calls"><option value="100">100회</option><option value="500" selected>500회</option><option value="1000">1,000회</option></select>
+          </label>
+        </div>
+        <table>
+          <thead><tr><th>도구 묶음</th><th>정답</th><th class="hide-sm">한 달 비용</th><th>판정</th><th class="hide-sm">주로 틀린 이유</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p class="board-foot">줄을 누르면 위 레버 화면도 같은 도구로 바뀌어요. 비용은 1회 비용 × 하루 사용 × 30일로 계산한 가정값이에요.</p>
+      </div>
+    </section>
+
+    <section id="verdict" aria-labelledby="t-verdict">
+      <p class="kicker">판정 기준</p>
+      <h2 id="t-verdict">점수가 올라도 바로 바꾸라고 하지 않아요</h2>
+      <p class="sub">다시 풀면 점수는 흔들려요. 그 범위까지 계산해서 넷 중 하나로 답해요.</p>
+      <div class="verdicts">
+        <div><h3><i style="background:#0f8a7e"></i>채택</h3><div class="axis" aria-hidden="true"><span class="zero"></span><b style="left:57%;right:13%;background:#0f8a7e"></b></div><p>범위 전체가 기준보다 나아요.</p></div>
+        <div><h3><i style="background:#14b8ae"></i>조건부 채택</h3><div class="axis" aria-hidden="true"><span class="zero"></span><b style="left:40%;right:23%;background:#14b8ae"></b></div><p>조금 나빠져도 5%p 안쪽이고 비용·속도가 좋아졌어요.</p></div>
+        <div><h3><i style="background:#d69a2d"></i>판단 보류</h3><div class="axis" aria-hidden="true"><span class="zero"></span><b style="left:20%;right:20%;background:#d69a2d"></b></div><p>아직 몰라요. 문제가 몇 개 더 필요한지 알려 드려요.</p></div>
+        <div><h3><i style="background:#c2413a"></i>기각</h3><div class="axis" aria-hidden="true"><span class="zero"></span><b style="left:3%;right:70%;background:#c2413a"></b></div><p>확실히 나빠졌거나 금지한 행동을 했어요.</p></div>
+      </div>
+    </section>
+
+    <section id="how" aria-labelledby="t-how">
+      <p class="kicker">사용 방법</p>
+      <h2 id="t-how">세 단계면 끝나요</h2>
+      <div class="steps">
+        <div><h3>에이전트 연결</h3><p>설정 파일을 올리거나 실행 주소를 등록해요.</p><div class="chips"><span>JSON · YAML</span><span>Runner (준비 중)</span><span>API 주소</span></div></div>
+        <div><h3>후보와 예산 정하기</h3><p>바꿔 볼 도구, 문제 수, 쓸 금액을 정해요. 예산을 넘으면 멈춰요.</p></div>
+        <div><h3>판정 보고 결정</h3><p>정답률·비용·시간과 조심할 점을 보고 바꿀지 정해요. 원래 설정은 그대로예요.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="end">
+    <div class="wrap">
+      <h2>바꾸기 전에, 먼저 시험해 보세요</h2>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="#">내 에이전트 등록하기</a><a class="btn quiet" href="#">예시로 비교해 보기</a></div>
+    </div>
+  </div>
+  <footer>
+    <div class="wrap">
+      <details><summary>이 예시를 볼 때 알아 두세요</summary><ul>
+        <li>연습용 데이터, 모델 하나(GPT-4.1 mini)로 얻은 기록이에요.</li>
+        <li>비용은 단가와 환율을 가정해 계산했어요.</li>
+        <li>채점 검증 전 기록이라 실제 성능을 보장하지 않아요.</li>
+      </ul></details>
+      <span>SlotAgent · SK네트웍스 Family AI 캠프 35기 4팀</span>
+    </div>
+  </footer>
+
+  <p class="note"><b>간결한 메인 시안.</b> 지금 메인의 9개 영역을 4개로 줄였어요. 유형별 기록표·비용 슬라이더·틀린 이유 세 영역은 결과 표 하나로 합쳤고(Braintrust·LangSmith의 실험 비교 화면처럼), 화면 3단계와 연결 방법은 "세 단계" 하나로, 주의사항 6줄은 맨 아래 접기로 옮겼어요.</p>
+
+<script>
+  const tools = {
+    B: { name: "지금 쓰는 도구", size: 26, correct: 76, total: 92, perRun: 2.15, seconds: 1.9, label: "비교 기준", cls: "b-base", why: "다른 도구를 이 값과 비교해요.", fail: "도구 실행 실패 8번", c: ["#5b7bd8", "#2c4bb0", "#22398a"], logos: ["gh", "sl"] },
+    C: { name: "필요한 것만", size: 8, correct: 91, total: 92, perRun: 1.46, seconds: 1.8, label: "조건부 채택", cls: "b-cond", why: "확신은 이르지만 비용이 줄었어요.", fail: "답을 잘못 씀 1번", c: ["#3cc9bf", "#16938c", "#0f6f69"], logos: ["gh", "sl"] },
+    A: { name: "직접 만든 도구", size: 1, correct: 72, total: 92, perRun: 0.69, seconds: 1.7, label: "판단 보류", cls: "b-hold", why: "비용은 줄었지만 더 틀릴 수 있어요.", fail: "필요한 도구 없음 18번", c: ["#8a9ab8", "#56657f", "#3e4a60"], logos: [] },
+  };
+  const ring = ["A", "C", "B"];
+  const stage = document.getElementById("stage"), track = document.getElementById("track");
+  const L = track.getTotalLength(), at = (d) => track.getPointAtLength(Math.max(0, Math.min(L, d)));
+  const use = (id) => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
+  const signed = (n, d = 0) => (n > 0 ? "+" : n < 0 ? "−" : "±") + Math.abs(n).toFixed(d);
+  const won = (n) => Math.round(n).toLocaleString("ko-KR") + "원";
+  const pct = (t) => (t.correct / t.total * 100).toFixed(1) + "%";
+
+  let peak = 0, minY = Infinity;
+  for (let d = 0; d <= L; d += 2) { const y = at(d).y; if (y < minY) { minY = y; peak = d; } }
+  const slots = [peak * 0.3, peak, peak + (L - peak) * 0.6];
+  const toPct = (p) => ({ left: p.x / 780 * 100 + "%", top: p.y / 470 * 100 + "%" });
+  Object.assign(document.getElementById("seat").style, toPct({ x: at(peak).x, y: at(peak).y - 50 }));
+
+  const coins = ring.map((id, i) => {
+    const t = tools[id], el = document.createElement("button");
+    el.type = "button"; el.className = "coin";
+    el.style.cssText = `--c1:${t.c[0]};--c2:${t.c[1]};--c3:${t.c[2]}`;
+    el.setAttribute("aria-label", `${t.name}, 도구 ${t.size}개 끼우기`);
+    const face = id === "A" ? `<span class="big">${use("cu")}</span>` : `<b>${t.size}</b><span class="lg">${t.logos.map((k) => `<i>${use(k)}</i>`).join("")}</span>`;
+    el.innerHTML = `<span class="disc">${face}</span><span class="cap">${t.name}</span>`;
+    el.addEventListener("click", () => goTo(id));
+    document.getElementById("coins").append(el);
+    return { id, el, home: i };
+  });
+
+  function placeAt(c, u) {
+    const f = ((u % 3) + 3) % 3, seg = Math.floor(f), t = f - seg;
+    let d, o = 1;
+    if (seg < 2) d = slots[seg] + (slots[seg + 1] - slots[seg]) * t;
+    else if (t < .5) { d = slots[2] + (L - slots[2]) * t * 2; o = 1 - t * 2; }
+    else { d = slots[0] * (t - .5) * 2; o = (t - .5) * 2; }
+    const p = at(d);
+    Object.assign(c.el.style, toPct({ x: p.x, y: p.y + 5 }), { opacity: o, zIndex: Math.round(p.y) });
+    c.el.querySelector(".disc").style.transform = `scaleX(${Math.max(.06, Math.abs(Math.cos(Math.PI * u)))})`;
+  }
+  let offset = 0;
+  const current = () => coins.find((c) => ((c.home + offset) % 3 + 3) % 3 === 1).id;
+  function layout() { coins.forEach((c) => { placeAt(c, c.home + offset); c.el.classList.toggle("in", c.id === current()); c.el.setAttribute("aria-pressed", c.id === current()); }); }
+
+  function render() {
+    const id = current(), t = tools[id];
+    document.getElementById("read").innerHTML = `<p class="k">판정 · ${t.name}</p><p class="v">${t.label}<small>${t.why}</small></p>`;
+    const calls = +document.getElementById("calls").value, b = tools.B;
+    document.getElementById("rows").innerHTML = ["B", "C", "A"].map((k) => {
+      const r = tools[k], dc = r.correct - b.correct, dm = (r.perRun - b.perRun) * calls * 30;
+      const cmp = (v, good, txt) => k === "B" ? "" : `<span class="delta ${v === 0 ? "flat" : good ? "up" : "down"}">${txt}</span>`;
+      return `<tr data-id="${k}" class="${k === id ? "on" : ""}" tabindex="0">
+        <td><span class="tool"><span class="dot" style="--c1:${r.c[0]};--c2:${r.c[1]}"></span><span>${r.name}<small>도구 ${r.size}개</small></span></span></td>
+        <td><span class="acc"><span class="meter hide-xs"><i style="width:${r.correct / r.total * 100}%"></i></span>${pct(r)} ${cmp(dc, dc > 0, signed(dc) + "번")}</span></td>
+        <td class="hide-sm">${won(r.perRun * calls * 30)} ${cmp(dm, dm < 0, signed(dm / 1000, 1) + "천원")}</td>
+        <td><span class="badge ${r.cls}">${r.label}</span></td>
+        <td class="hide-sm why">${r.fail}</td></tr>`;
+    }).join("");
+  }
+  document.getElementById("rows").addEventListener("click", (e) => { const tr = e.target.closest("tr"); if (tr) goTo(tr.dataset.id); });
+  document.getElementById("rows").addEventListener("keydown", (e) => { const tr = e.target.closest("tr"); if (tr && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); goTo(tr.dataset.id); } });
+  document.getElementById("calls").addEventListener("change", render);
+
+  let busy = false;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function spin(steps, dur) {
+    if (busy) return; busy = true; lever.classList.remove("tease");
+    stage.classList.add("spinning");
+    const from = offset, t0 = performance.now(), ease = (x) => 1 - Math.pow(1 - x, 4);
+    if (still) dur = 0;
+    (function frame(now) {
+      const x = dur ? Math.min(1, (now - t0) / dur) : 1;
+      offset = from + steps * ease(x);
+      coins.forEach((c) => placeAt(c, c.home + offset));
+      if (x < 1) return requestAnimationFrame(frame);
+      offset = from + steps; layout(); render();
+      stage.classList.remove("spinning"); busy = false;
+    })(t0);
+  }
+  function goTo(id) {
+    if (id === current() || busy) return;
+    const c = coins.find((c) => c.id === id), pos = ((c.home + offset) % 3 + 3) % 3;
+    spin(((1 - pos) % 3 + 3) % 3, 700);
+  }
+
+  const lever = document.getElementById("lever"), knob = document.getElementById("knob");
+  const REST = 32, MAX = 105, PULL = 76;
+  let drag = null;
+  const setA = (a) => lever.style.setProperty("--a", a + "deg");
+  function angleFrom(e) {
+    const r = stage.getBoundingClientRect(), k = r.width / 780;
+    const x = (e.clientX - r.left) / k - 520, y = (e.clientY - r.top) / k - 404;
+    return Math.max(REST, Math.min(MAX, Math.atan2(x, -y) * 180 / Math.PI));
+  }
+  knob.addEventListener("pointerdown", (e) => { if (busy) return; drag = { a: REST, moved: false }; knob.setPointerCapture(e.pointerId); lever.classList.remove("back", "tease"); });
+  knob.addEventListener("pointermove", (e) => { if (!drag) return; drag.a = angleFrom(e); drag.moved = drag.moved || drag.a > REST + 4; setA(drag.a); });
+  knob.addEventListener("pointerup", () => { if (!drag) return; const pulled = drag.a >= PULL, moved = drag.moved; drag = null; lever.classList.add("back"); setA(REST); if (pulled) spin(7, 2200); else if (!moved) pull(); });
+  knob.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pull(); } });
+  function pull() { if (busy) return; lever.classList.add("back"); setA(MAX); setTimeout(() => { setA(REST); spin(7, 2200); }, still ? 0 : 260); }
+
+  setA(REST); layout(); render();
+</script>
+</body>
+</html>
