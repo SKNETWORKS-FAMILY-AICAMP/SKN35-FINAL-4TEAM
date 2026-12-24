@@ -535,6 +535,7 @@
               "spec_hash": {
                 "type": "string"
               },
+              "requires_subscription": {"type": "boolean"},
               "tool_tokens": {
                 "type": "object",
                 "additionalProperties": false,

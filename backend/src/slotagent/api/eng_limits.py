@@ -12,7 +12,7 @@
 from __future__ import annotations
 
 from slotagent.common import session
-from slotagent.common.checks import CheckError
+from slotagent.common.checks import CheckError, comparable_version
 
 FREE_AGENTS = 3
 PLAN = "CASE WHEN u.plan_expires_at > now() THEN u.plan ELSE 'free' END"   # u = sa_users
@@ -27,6 +27,68 @@ def _refuse(message: str):
 def _is_free(conn, user: int) -> bool:
     """요금제를 읽으며 사용자 행을 잠가, 동시에 온 요청이 같은 개수를 보고 둘 다 통과하지 못하게 함 (트랜잭션 안에서 부를 것)."""
     return conn.execute(f"SELECT {PLAN} FROM sa_users u WHERE user_id=%s FOR NO KEY UPDATE", (user,)).fetchone()[0] == "free"
+
+
+EXTERNAL_AGENT_MESSAGE = "정식 외부 에이전트 평가는 Plus 구독 회원만 이용할 수 있습니다. 구독 후 다시 시도해 주세요."
+
+
+def can_evaluate_external(conn, user: int) -> bool:
+    return not session.public_url() or not _is_free(conn, user)
+
+
+def _require_external_plan(conn, user: int) -> None:
+    if not can_evaluate_external(conn, user):
+        raise CheckError("subscription_required", [EXTERNAL_AGENT_MESSAGE])
+
+
+def requires_external_plan(conn, user: int, component: dict) -> bool:
+    """CLI and another owner's whole-agent version, not ordinary API diagnostics."""
+    if component.get("kind") != "whole_agent":
+        return False
+    if component.get("run_by") == "cli":
+        return True
+    version = component.get("agent_version_id")
+    if version is None:
+        return False
+    row = conn.execute(
+        "SELECT a.owner_id FROM sa_agent_versions v JOIN sa_agents a USING (agent_id) "
+        "WHERE v.agent_version_id=%s", (version,),
+    ).fetchone()
+    return row is None or row[0] != user
+
+
+def check_candidate_registration(conn, user: int, component: dict) -> None:
+    if component.get("kind") != "whole_agent":
+        return
+    version = component.get("agent_version_id")
+    if version is not None and comparable_version(conn, version, user) is None:
+        raise CheckError("not_found", ["비교 에이전트 버전을 찾을 수 없습니다."])
+    if requires_external_plan(conn, user, component):
+        _require_external_plan(conn, user)
+
+
+def check_candidate_selection(conn, user: int, slot_id: int, candidate_ids: list[int]) -> None:
+    if not session.public_url():
+        return
+    rows = conn.execute(
+        "SELECT component_spec FROM sa_candidates WHERE slot_id=%s AND candidate_id=ANY(%s)",
+        (slot_id, candidate_ids),
+    )
+    if any(requires_external_plan(conn, user, component) for (component,) in rows):
+        _require_external_plan(conn, user)
+
+
+def check_external_execution(conn, user: int, experiment_id: int) -> None:
+    if not session.public_url():
+        return
+    # Check the frozen experiment snapshot, not the mutable candidate selection.
+    rows = conn.execute(
+        "SELECT config_snapshot->'whole_agent' FROM sa_experiment_candidates WHERE experiment_id=%s",
+        (experiment_id,),
+    )
+    if any(requires_external_plan(conn, user, {**whole, "kind": "whole_agent"})
+           for (whole,) in rows if whole):
+        _require_external_plan(conn, user)
 
 
 def comparisons_left(conn, user: int) -> int:
@@ -57,6 +119,7 @@ def check_run(conn, user: int, experiment_id: int) -> None:
     status, connection = conn.execute(
         """SELECT e.status, v.connection_type FROM sa_experiments e JOIN sa_agent_versions v USING (agent_version_id)
             WHERE e.experiment_id=%s""", (experiment_id,)).fetchone()
+    check_external_execution(conn, user, experiment_id)
     if status != "draft":   # 이미 시작한 실험에 같은 요청을 반복한 경우
         return
     if connection == "runner":

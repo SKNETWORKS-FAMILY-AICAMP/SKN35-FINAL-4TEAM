@@ -214,7 +214,9 @@ def abandon(conn, experiment_id: int) -> dict:
 @router.post("/{experiment_id}/jobs/{job_id}/resume")
 def resume_route(request: Request, experiment_id: ExperimentId, job_id: JobId):
     with request.app.state.connect() as conn:
-        _check_owner(conn, experiment_id)
+        user = _check_owner(conn, experiment_id)
+        # The engine owns the resume transaction and requires an idle connection.
+        eng_limits.check_external_execution(conn, user, experiment_id)
         return resume(conn, experiment_id, job_id)
 
 

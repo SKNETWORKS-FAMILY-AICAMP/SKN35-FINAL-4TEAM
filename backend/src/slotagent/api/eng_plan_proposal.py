@@ -9,6 +9,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Body, Request
 
+from slotagent.api import eng_limits
 from slotagent.api.eng_intake import _checked, _user, check_slot_owner
 from slotagent.common import contracts
 from slotagent.common.checks import CheckError
@@ -26,6 +27,7 @@ def handle(conn, req: dict) -> dict:
 @router.post("/plan-proposal")
 def plan_proposal_route(request: Request, body: Annotated[dict, Body()]):
     req, user = _checked(body, "plan_proposal_request"), _user()
-    with request.app.state.connect() as conn:
+    with request.app.state.connect() as conn, conn.transaction():
         check_slot_owner(conn, req["slot_id"], user)
+        eng_limits.check_candidate_selection(conn, user, req["slot_id"], req["candidate_ids"])
         return handle(conn, req)

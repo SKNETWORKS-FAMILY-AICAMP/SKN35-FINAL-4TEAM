@@ -5682,6 +5682,7 @@ export interface ListCandidatesResponse {
     component_kind: string;
     is_baseline: boolean;
     spec_hash: string;
+    requires_subscription?: boolean;
     tool_tokens?: {
       initial_tokens: number;
       max_tokens: number;
