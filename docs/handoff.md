@@ -1,5 +1,44 @@
 # 작업 인계 기록
 
+## 2026-12-24 · Claude(1번) · taemin (비교 후보 자동으로 만들기, 0원, 커밋·배포 안 함)
+
+- `/live` 의 후보 칸이 JSON 붙여넣기뿐이라 어려웠음. 평가팩 번호를 넣고 "후보 자동으로 만들기"를 누르면 기준 후보의 도구로 S(도구 검색, bm25 top_k 5)와 B(평가팩 유형에 필요한 기능의 도구만)를 등록하고 고른 상태로 둠. JSON 입력은 접어 둠.
+- 새 API `POST /api/slots/{slot_id}/candidates/auto` (`{pack_version_id}` → `{candidates, skipped}`, `eng_intake.py`). LLM 없음. 같은 구성이 있으면 그대로 돌려줌. 이름표 없는 도구는 B 에 남김. 못 만든 후보는 이유를 화면에 보임. 계약 파일은 안 바꿈(응답 모양을 계약에 넣을지는 팀 확인 필요).
+- 확인: `tests/test_eng_auto_candidates.py`, 등록 API 시험, `login.spec.ts` 84개(PC·모바일), tsc·ruff 통과.
+- **정함(사용자 12/24)**: B 는 dev·held 모든 유형의 필요 기능 이름을 보고 만듦. 문항 내용·정답은 안 봄. dev 만 보면 v0.5-350-1222 기준 held 40유형 중 8유형에 필요한 도구가 빠져 바꿈. 바꾼 뒤 같은 팩에서는 GitHub 조회 도구 32개가 모두 필요해 B 가 안 만들어지고 S 하나만 나옴(이유는 화면에 보임).
+- **고친 후보(2단계)도 화면에 연결**: `/live` 3번 칸에서 최종 평가(held, 기본)와 연습(dev) 문항을 고름. 연습 비교 결과 화면의 "틀린 문항으로 고친 후보 만들기" → 새 API `POST /api/experiments/{id}/drafts`(`eng_improve.py`, 본체 `improve.drafts_for_experiment`) → 바뀐 설명을 사람이 확인 → 기존 후보 등록 API. held 비교에서는 거절.
+  - 모델은 `SLOTAGENT_CHAT_MODEL`(서버 gpt-5.4-mini). `gpt-6.2-sol` 은 `improve.propose` 의 temperature 0 요청이 거절돼(ValueError, 원인은 추정) 이 기능에 못 씀.
+  - 같은 채점 실행으로는 한 번만 만듦. 결과는 API 프로세스 메모리에만 있어 다시 켜면 다시 만듦. 초안 모델 비용은 DB 에 기록하지 않음.
+  - 실제 확인: Neon 실험 16(읽기 전용, 등록 안 함)에서 promote·describe 초안 2개, 28초, 입력 20,692·출력 406 토큰. 고친 후보가 실제로 나은지는 재지 않음.
+  - 시험: `tests/test_eng_improve_api.py` 3개, `test_eng_improve*` 35개, 화면 94개 통과(그 뒤 고른 칸 모양을 바꾸고 관련 4개만 다시 통과). 스크립트는 `D:\final_test\drafts_1224`.
+- 남은 것: 평가팩은 아직 번호로 입력함. 목록 API `GET /api/packs`(②, 계약만 있음)가 없어서임.
+
+## 2026-12-24 · Claude(1번) · taemin (본실험을 Claude 로 다시 판정, 44,741원, 저장소 코드 변경 없음, 커밋 안 함)
+
+- 대상: 채점 19·20 에서 판정 모델이 성패를 정한 풀이 436건(규칙 실패 풀이는 판정이 성패를 못 바꿔 뺌). rc-1.15 그대로, 모델만 `claude-sonnet-5-6`, 질문 3개에 1표씩 1,308회. 형식 오류 0. Neon 은 읽기만 했고 공식 점수는 그대로.
+- 결과: sol 과 432/436 일치. 다른 4건은 sol 이 실패, Claude 가 성공으로 본 `MULTI_TARGET_APPROVAL`(1부 A 3, 2부 H 1)이고 12/23 에 사람이 정답으로 확인한 4건과 유형·후보·건수가 같음.
+- 이 판정으로 계산하면 S − A 만 "5%p 넘게 떨어졌다"로 바뀜(−16.0%p, −27.8 ~ −5.2). F·H·D 결론 문장은 그대로. 참고 분석이고 등록된 결론은 안 바꿈.
+- **한계: Claude 가 436건 모두 성공으로 봄.** 1표씩이라 흔들림은 못 잼. 틀린 풀이를 걸러 내는지는 아래에서 따로 확인함.
+- **틀린 답 확인(추가 4,899원, 상한 5,000원)**: 통과한 풀이 39건의 메시지·이슈 글에 틀린 값이나 근거 없는 복구 주장을 넣고(규칙은 그대로 모두 통과) Claude·sol 에 1표씩 물음. 둘 다 39/39 를 실패로 봤고 근거 글도 넣은 오류를 짚음.
+- 그중 제 스크립트 결함으로 쉬워진 것이 있음(덧붙인 문장이 3번 반복 19건, 초안에 원래 값이 남음 7건). 결함 없는 것만 세면 값 13건 + 문장을 고쳐 다시 물은 7건 = **둘 다 20/20**(95% 하한 약 86%). 눈에 띄는 오류라 미묘한 오류까지 잡는다는 뜻은 아님.
+- **② 에게 알릴 것**: 이 39건에서 `grounded` 는 두 모델 모두 39건 다 yes. 이 질문은 최종 답의 값(`claims_to_check`)만 봐서, 보낸 글의 틀린 사실은 `result_class` 하나만 잡음. 코드는 안 고침.
+- 확인 스크립트·결과: 같은 폴더의 `corrupt.py`·`run_bad.py`·`redo.py`·`calls_bad.jsonl`·`claim_once.json`.
+- 결과 문서 5절에 참고 분석으로 넣음(`main_results_20261223.md`, 공식 결론 그대로). ② 에게 보낼 글 `D:\final_test\to_role2\judge_grounded_gap_1224.md`(미전달).
+- 비용은 1M 토큰당 2/10달러 × 1,450원으로 계산. `sa_cost_ledger` 에는 없음. 스크립트·결과: `D:\final_test\claude_rejudge_1224`(`pull.py`·`run.py`·`compare.py`·`calls.jsonl`·`summary.json`).
+
+## 2026-12-24 · Claude(2번) · taemin (② 새 팩 회신 받음, 확인 시작 전, 0원)
+
+- ② 가 `v0.5-350-1224-grading-review1`(문항 192개 변경, 채점 조건은 `MULTI_TARGET_APPROVAL` 5개)과 `record_any_of`·채점기 0.6.1 을 완료했다고 알림. **원격 어느 브랜치에도 없어** 실제 확인은 못 함. push 를 부탁할 글 `D:\final_test\to_role2\pack_1224_push_request.md`(아직 안 보냄).
+- 받으면: 팩 비교 → 예전 골든 재채점(0.6.0 과 같은지) → 엔진 0.3.2 재생 → 이미지 대조 → DB 등록(사용자 확인 뒤). `answer_condition` 계약 변경은 4명 확인 전.
+- 정할 것(①②): 결과를 이미 본 held 를 다음 실험에서 어떻게 쓸지.
+
+## 2026-12-24 · Claude(1번) · taemin (서비스 테스트 계획 및 결과 보고서, 0원, 커밋 안 함)
+
+- 새 문서 `docs/deliverables/SlotAgent_서비스_테스트_계획_및_결과_보고서.docx`(모델배포 양식). 만든 스크립트·측정값·시험 로그는 `D:\final_test\deploy_report_1224`(`make.sh`).
+- 새로 잰 것: 배포 사이트 읽기 GET 2,220건(동시 20까지, 모두 예상한 응답), 안내 검색 Top-3 49/49, 본실험 도구 호출 시간(Neon 읽기 전용), 백엔드 핵심 549 통과·1 실패, 화면 146 통과·4 건너뜀, `tsc` 0건.
+- **실패 1건(④, 안 고침)**: `test_slotbot_guide.py::test_manual_sections_are_searchable` 가 57절을 기대하는데 `d3edaf1e` 에서 안내 문서가 58절이 됨. 기대값만 고치면 됨(58절 모두 제목으로 검색됨).
+- 보고서에 미충족·미측정으로 적은 것: 개인정보 자동 마스킹 없음, 챗봇 답변 충실도 미측정. 배포 판정(시연은 조건부 Go, 외부 공개는 No-Go)은 초안이라 사용자·팀 확인 필요.
+
 ## 2026-12-24 · Claude(1번) · taemin (Free 가 러너를 고르기 전에 막기·러너 등록 화면 복구, 0원)
 
 - 문제: 서버는 Free 의 러너 등록·연결 코드·시작을 막지만, 화면은 러너 방식을 고르고 다 입력한 뒤에야 거절됐음.
@@ -13,7 +52,7 @@
 - AWS 는 2027년 1월 초에 끊김(정확한 날짜 모름). 옮길 곳은 미정(후보 1순위 Google Cloud 체험 300달러·90일). Neon DB 는 그대로 남음.
 - **자동 중지가 늦던 문제 고침**: 배포 확인과 자동 중지가 5분마다 같은 초에 시작해, 자동 중지가 배포 잠금을 보고 넘어가던 것. 서버 cron 의 `idle_stop.sh` 만 `2-59/5` 로 바꿈(옛 설정 `~/crontab.bak_1224`). 마지막 요청 63분 뒤 꺼진 것을 확인함(전에는 2~3시간).
 - **서버 실험 로그 백업**: `D:\final_test\aws_server_logs_1224`(251개, 7.5MB, `SHA256SUMS` 로 서버 원본과 모두 일치). `part2_exp22_logs`·`part2_exp23_logs`(12/22 워커 로그), `part2_1222`·`part2fix`(2부에 쓴 코드 사본), `final_test/slotagent_work`(워커 작업 폴더), 빌드·배포·자동 중지 로그. 서버 원본은 그대로 둠.
-- 백업에 **안 넣은 것**: 서버 `~/slotagent/.env`·`~/env.bak_1224`(비밀값), Docker 이미지. `.env` 의 `SLOTAGENT_AUTH_SECRET` 은 바뀌면 안 되는 값이라 AWS 가 끊기기 전에 사용자가 직접 안전한 곳에 옮겨야 함.
+- 백업에 **안 넣은 것**: 서버 `~/slotagent/.env`·`~/env.bak_1224`(비밀값), Docker 이미지. `.env` 의 `SLOTAGENT_AUTH_SECRET` 은 바뀌면 안 되는 값. 12/24 사용자 PC 의 저장소 밖(`~/.slotagent/auth_secret_1224.env`, 본인만 읽음)에 옮기고 서버와 해시 일치 확인(Claude 2번). 한 PC 에만 있으니 비밀번호 관리자에도 넣을 것.
 - 면접용 배포 증거: `D:\final_test\aws_evidence_1224`(구성도 html, 콘솔·사이트 캡처 13장, `wake_demo.mp4`, 스크립트, 로그). 비용 화면은 `student` 계정에 권한이 없어 못 찍음.
 
 
@@ -54,7 +93,7 @@
 - 읽기 도구는 안 바꿈: 안 쓰는 `null` 이 오면 전처럼 형식 오류(`strict_tools` 를 켠 에이전트만 뺌). 본실험 2부에서 이 이유로 난 읽기 오류는 0건.
 - 확인: 전체 시험을 나눠 돌려 통과, ruff 0건. 뺀 것: `test_eng_docker.py`, `test_eng_practice_docker.py`, `test_eng_pilot.py::test_server_to_grading`. 옛 기록 재생에서 `null` 차이로 막혔던 풀이는 어긋남으로 나올 수 있음.
 - 시험할 때 주의: 저장소 `.env` 의 `SLOTAGENT_PUBLIC_URL` 이 시험에 새면 401 로 99개가 실패함. 값을 비우고 돌리면 통과(`D:\final_test\null_args_1224\t.sh`).
-- 보낼 답: `D:\final_test\to_role2\null_args_reply_1224.md`(아직 안 보냄).
+- 보낼 답: `D:\final_test\to_role2\null_args_reply_1224.md`(12/24 보냄).
 
 ## 2026-12-24 · Claude(1번) · taemin (멈춘 실험·누적 비용 점검 스크립트, 0원, 커밋 안 함)
 
