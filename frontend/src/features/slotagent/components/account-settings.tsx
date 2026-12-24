@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { getAccount, startLogin, type Me, type Provider } from "../auth";
 import { LogoutConfirm } from "./logout-confirm";
 import { ProviderLogo } from "./provider-logo";
-import type { Me, Provider } from "../auth";
 import { WithdrawConfirm } from "./withdraw-confirm";
 
 const PROVIDER_NAMES: Record<Provider, string> = { google: "Google", naver: "NAVER", github: "GitHub" };
@@ -47,15 +46,6 @@ export function AccountSettings({ me, theme, onTheme, detail, onDetail, dailyCal
     </div>
     <div className="settings-sections" id="settings-panel" role="tabpanel" aria-labelledby={`${tab}-tab`}>
       {shown("settings-account") && <AccountCard me={me} />}
-      {shown("settings-account") && <Section id="settings-account" title="계정">
-        <Row title="이름" note="비교 기록과 보고서에 작성자로 표시돼요."><span>{me.name}</span></Row>
-        <Row title="이메일" note="로그인한 서비스에서 받아 온 주소예요."><span>{me.email ?? "받아 온 이메일이 없어요"}</span></Row>
-        <Row title="연결된 로그인" note="로그인을 더 연결하거나 상태를 보려면 내 계정에서 관리해요.">
-          <span>{me.providers.map((p) => PROVIDER_NAMES[p]).join(", ") || "없음"}</span>
-          <Button asChild size="sm" variant="outline"><Link href="/login">내 계정 보기</Link></Button>
-        </Row>
-        <Row title="회원 탈퇴" note="진행 중인 비교가 있으면 멈추거나 끝난 뒤에 탈퇴할 수 있어요."><WithdrawConfirm subscribed={subscribed} /></Row>
-      </Section>}
 
       {shown("settings-display") && <Section id="settings-display" title="화면" note="이 브라우저에만 적용돼요.">
         <Row title="테마"><Segmented label="테마" value={theme} options={[["light", "밝게"], ["dark", "어둡게"]]} onChange={onTheme} /></Row>
@@ -127,32 +117,8 @@ function AccountCard({ me }: { me: Me }) {
     </ul>
     {error && <p role="alert" className="small confirm-error">{error}</p>}
     <div className="account-foot"><LogoutConfirm next="/login" /></div>
-    <Withdraw />
+    <div className="account-withdraw"><div><b>회원 탈퇴</b><p className="small muted">진행 중인 비교가 있으면 멈추거나 끝난 뒤에 탈퇴할 수 있어요.</p></div><WithdrawConfirm subscribed={me.plan === "subscription"} /></div>
   </section>;
-}
-
-// 회원 탈퇴. 서버에 계정을 지우는 API 가 아직 없어 버튼을 '준비 중'으로 잠가 둔다(① 에 요청할 목록에 있음).
-// API 가 생기면 READY 를 true 로 바꾸고 leave() 에서 그 API 를 부른 뒤 / 로 보낸다. 확인 창 문구는 데이터 처리 안내(policy-dialogs.tsx)와 맞춘다.
-const WITHDRAW_READY = false;
-function Withdraw() {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [agreed, setAgreed] = useState(false);
-  function open() { setAgreed(false); dialog.current?.showModal(); }
-  return <div className="account-withdraw">
-    <div><b>회원 탈퇴</b><p className="small muted">탈퇴하면 계정과 계정에 저장한 에이전트, 비교 기록이 지워지고 되돌릴 수 없어요.</p></div>
-    <Button variant="outline" size="sm" disabled={!WITHDRAW_READY} aria-describedby="withdraw-soon" onClick={open}>회원 탈퇴</Button>
-    {!WITHDRAW_READY && <span id="withdraw-soon" className="account-soon">준비 중</span>}
-    <dialog ref={dialog} className="confirm-dialog" aria-labelledby="withdraw-title" onClick={(e) => { if (e.target === e.currentTarget) dialog.current?.close(); }}>
-      <h2 id="withdraw-title">정말 탈퇴할까요?</h2>
-      <p>탈퇴하면 아래 내용이 모두 지워지고 되돌릴 수 없어요.</p>
-      <ul className="withdraw-list"><li>계정과 연결된 로그인</li><li>등록한 에이전트와 비교 기록</li><li>남은 Plus 이용 기간</li></ul>
-      <label className="withdraw-agree"><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} /> 위 내용을 확인했어요.</label>
-      <div className="confirm-actions">
-        <Button variant="outline" autoFocus onClick={() => dialog.current?.close()}>취소</Button>
-        <Button className="danger-button" disabled={!agreed}>탈퇴하기</Button>
-      </div>
-    </dialog>
-  </div>;
 }
 
 function Section({ id, title, note, children }: { id: string; title: string; note?: string; children: ReactNode }) {

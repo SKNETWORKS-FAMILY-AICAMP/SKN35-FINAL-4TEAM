@@ -41,20 +41,23 @@ export function ImproveDrafts({ experimentId }: { experimentId: number }) {
     setAdded((prev) => [...prev, register.label]);
   });
 
-  return <section className="mt-4" aria-labelledby="improve-title">
+  return <section className="card mt-4 improve-drafts" aria-labelledby="improve-title">
     <h2 id="improve-title">고친 후보 만들기</h2>
-    <p>연습 문항에서 틀린 기록을 보고 후보의 도구 설정을 고쳐요. 확인하고 등록한 것만 다음 비교에 쓸 수 있어요.</p>
+    <p className="small muted">연습 문항에서 틀린 기록을 보고 후보의 도구 설정을 고쳐요. 확인하고 등록한 것만 다음 비교에 쓸 수 있어요.</p>
     {!result && <Button variant="outline" disabled={busy} onClick={make}>{busy ? "만드는 중이에요" : "틀린 문항으로 고친 후보 만들기"}</Button>}
     {busy && !result && <p role="status" className="small muted mt-2">1~2분 걸릴 수 있어요.</p>}
     {error && <p role="alert" className="err">{error}</p>}
-    {result?.drafts.map((draft) => <div key={`${draft.label}-${draft.method}`} className="mt-4">
+    {result?.drafts.map((draft) => <div key={`${draft.label}-${draft.method}`} className="improve-draft">
       <h3>후보 {draft.label} · {METHOD[draft.method]}</h3>
       {!draft.register ? <p>{NONE[draft.status] ?? "고친 후보를 만들지 못했어요."}</p> : <>
         {draft.shown.length > 0 && <p>처음부터 보일 도구: {draft.shown.join(", ")}</p>}
-        {draft.changes.map(({ tool, before, after }) => <dl key={tool} className="friendly-facts">
-          <dt>{tool} · 지금 설명</dt><dd>{before}</dd>
-          <dt>{tool} · 고친 설명</dt><dd>{after}</dd>
-        </dl>)}
+        {draft.changes.map(({ tool, before, after }) => <div key={tool} className="improve-change">
+          <h4>{tool}</h4>
+          <dl className="improve-diff">
+            <div><dt>지금 설명</dt><dd>{before}</dd></div>
+            <div className="after"><dt>고친 설명</dt><dd>{after}</dd></div>
+          </dl>
+        </div>)}
         {draft.check.length > 0 && <p className="banner">{draft.check.join(", ")}의 새 설명에 채점에 쓰는 낱말이 들어 있어요. 문항에만 맞춘 설명이 아닌지 확인해 주세요.</p>}
         {added.includes(draft.register.label) ? <p role="status">후보로 등록했어요.</p>
           : <Button disabled={busy} onClick={() => add(draft.register!)}>확인했고 후보로 등록</Button>}

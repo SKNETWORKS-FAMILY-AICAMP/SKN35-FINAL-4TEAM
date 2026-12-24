@@ -486,10 +486,36 @@ a.hm-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .hm-chapter-visual { margin: 0; padding: 22px; border-radius: 20px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--rule), 0 18px 44px rgb(7 26 56 / 7%); }
 .hm-chapter-visual figcaption { font-size: 14px; font-weight: 600; color: var(--soft); margin-bottom: 12px; }
 .hm-spec pre { margin: 0; padding: 18px; border-radius: 14px; background: var(--night); color: #dbe7ff; font-size: 14px; line-height: 1.7; overflow-x: auto; white-space: pre; }
-.hm-picks ul { display: grid; gap: 10px; }
-.hm-picks li { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-radius: 14px; background: var(--tint); }
-.hm-picks li span { margin-left: auto; font-size: 14px; color: var(--soft); }
-.hm-picks > p { margin-top: 12px !important; font-size: 14px; color: var(--soft); }
+.hm-picks { position: relative; overflow: hidden; }
+.hm-picks figcaption { display: flex; justify-content: space-between; gap: 12px; }
+.hm-picks figcaption span { font-size: 13px; font-weight: 600; }
+.hm-picks ul { display: grid; gap: 8px; }
+.hm-picks li { display: flex; align-items: center; gap: 10px; padding: 13px 14px; border-radius: 14px; background: var(--tint); box-shadow: inset 0 0 0 1.5px transparent; transition: box-shadow .3s, background .3s; }
+.hm-picks li > span:last-child { margin-left: auto; font-size: 14px; color: var(--soft); }
+.hm-picks li.on { box-shadow: inset 0 0 0 1.5px var(--blue); background: color-mix(in srgb, var(--blue) 12%, var(--tint)); }
+.hm-pk-box { width: 20px; height: 20px; border-radius: 6px; box-shadow: inset 0 0 0 2px var(--soft); display: grid; place-items: center; flex: none; transition: background .2s, box-shadow .2s; }
+.hm-pk-box svg { width: 13px; height: 13px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: scale(.4); transition: opacity .25s, transform .25s cubic-bezier(.3,1.6,.5,1); }
+.hm-picks li.on .hm-pk-box { background: var(--blue); box-shadow: none; }
+.hm-picks li.keep .hm-pk-box { background: var(--soft); box-shadow: none; }
+.hm-picks li.on .hm-pk-box svg, .hm-picks li.keep .hm-pk-box svg { opacity: 1; transform: none; }
+.hm-pk-meter { margin: 16px 0 14px; }
+.hm-pk-meter p { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 8px; font-size: 13px; color: var(--soft); }
+.hm-pk-meter b { font-size: 18px; color: var(--text); }
+.hm-pk-track { position: relative; display: block; height: 10px; border-radius: 5px; background: var(--tint); overflow: hidden; }
+.hm-pk-track i { position: absolute; inset: 0 auto 0 0; border-radius: 5px; background: var(--blue); transition: width .6s cubic-bezier(.2,.8,.2,1); }
+.hm-pk-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; color: var(--soft); }
+.hm-pk-go { border-radius: 12px; padding: 11px 15px; font-size: 14px; font-weight: 800; background: var(--tint); color: var(--soft); transition: background .3s, color .3s, transform .2s; }
+.hm-pk-go.ready { background: var(--blue); color: var(--paper); }
+.hm-pk-go.press { transform: scale(.96); }
+.hm-pk-cursor { display: none; position: absolute; left: 0; top: 0; width: 22px; height: 22px; pointer-events: none; z-index: 2; transition: transform .7s cubic-bezier(.5,0,.2,1); filter: drop-shadow(0 2px 3px rgb(0 0 0 / 35%)); }
+.hm-picks.playing .hm-pk-cursor { display: block; }
+.hm-pk-cursor svg { width: 100%; height: 100%; fill: #fff; stroke: #071a38; stroke-width: 1.6; stroke-linejoin: round; }
+.hm-pk-cursor.c1::after, .hm-pk-cursor.c2::after { content: ""; position: absolute; left: -8px; top: -8px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--blue); }
+.hm-pk-cursor.c1::after { animation: hm-pk-ring1 .45s ease-out forwards; }
+.hm-pk-cursor.c2::after { animation: hm-pk-ring2 .45s ease-out forwards; }
+@keyframes hm-pk-ring1 { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
+@keyframes hm-pk-ring2 { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hm-picks *, .hm-picks *::after { transition: none !important; animation: none !important; } }
 .hm-chapter.wide .hm-board { margin-top: 32px; }
 .hm-rule-head { margin-top: 56px; }
 .hm .hm-rule-head h3 { font-size: 22px; }
@@ -580,3 +606,83 @@ html[data-intro="1"] .hm-open { visibility: hidden; animation: hm-intro-guard 0s
 .hm-auth-home:hover { color: var(--blue); }
 /* 장식 궤도가 안내 문장을 지나갈 때 읽기 어렵지 않게 조금 흐리게 */
 .hm-auth-body.solo .hm-orbits .base { opacity: .6; }
+
+/* 단계 세로선 (home-page.tsx, 스크롤 효과 2안). 선은 섹션 왼쪽 여백에 있고, 끝은 화면 높이의 60% 지점을 따라간다.
+   JS 가 없거나 움직임 줄이기를 켠 화면에서는 처음부터 다 그려져 있고 번호도 모두 켜져 있다(.drawing 이 없을 때). */
+.hm-path { position: relative; }
+.hm-path-line { display: none; }
+@media (min-width: 900px) {
+  .hm-path .hm-chapter { padding-left: 88px; }
+  .hm-path-line { display: block; position: absolute; top: 120px; bottom: 0; left: calc(max(0px, (100% - 1240px) / 2) + 40px); width: 3px; border-radius: 2px; background: var(--rule); pointer-events: none; }
+  .hm-path-line i { display: block; width: 100%; height: 100%; border-radius: 2px; background: var(--blue); }
+  .hm-path.drawing .hm-path-line i { height: max(0px, calc(var(--drawn, 0px) - 120px)); }
+  .hm-path .hm-chapter-text { position: relative; }
+  /* 선 위의 점: 단계 이름 알약 높이에 맞춘다 */
+  .hm-path .hm-chapter-text::before { content: ""; position: absolute; left: -55px; top: 13px; width: 18px; height: 18px; border-radius: 50%; background: var(--paper); border: 3px solid var(--blue); box-sizing: border-box; transition: background .3s, border-color .3s, scale .35s cubic-bezier(.3, 1.6, .5, 1); }
+  .hm-path.drawing .hm-chapter:not(.reached) .hm-chapter-text::before { border-color: var(--rule); }
+  .hm-path.drawing .hm-chapter.reached .hm-chapter-text::before { background: var(--blue); scale: 1.2; }
+}
+/* 알약 속 번호: 선이 닿기 전엔 옅고, 닿으면 켜진다 */
+.hm-path .hm-step-no b { transition: background .3s, color .3s, scale .35s cubic-bezier(.3, 1.6, .5, 1); }
+.hm-path.drawing .hm-chapter:not(.reached) .hm-step-no b { background: var(--rule); color: var(--soft); }
+.hm-path.drawing .hm-chapter.reached .hm-step-no b { background: var(--blue); color: #fff; scale: 1.08; }
+/* 결과 표: 줄이 하나씩 들어온다 */
+.hm.motion .hm-board.rv tbody tr { transition: opacity .5s ease-out, translate .6s cubic-bezier(.2, .8, .2, 1); }
+.hm.motion .hm-board.rv:not(.in) tbody tr { opacity: 0; translate: -20px 0; }
+.hm.motion .hm-board.rv.in tbody tr:nth-child(1) { transition-delay: .25s; }
+.hm.motion .hm-board.rv.in tbody tr:nth-child(2) { transition-delay: .37s; }
+.hm.motion .hm-board.rv.in tbody tr:nth-child(3) { transition-delay: .49s; }
+.hm-count { font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .hm-path .hm-step-no b, .hm-path .hm-chapter-text::before { transition: none; } }
+
+/* 설정 파일 예시: VS Code Dark+ 색. 바탕은 브랜드 남색을 그대로 두고 글자 색만 나눈다 */
+.hm-spec pre.code-json { font-family: "D2Coding", Consolas, "SFMono-Regular", Menlo, monospace; color: #d4d4d4; padding-left: 10px; }
+.code-json .code-line { display: block; }
+.code-json .code-no { display: inline-block; width: 2.2em; margin-right: 14px; text-align: right; color: #5c6b88; user-select: none; }
+.code-json .tk-key { color: #9cdcfe; }
+.code-json .tk-str { color: #ce9178; }
+.code-json .tk-num { color: #b5cea8; }
+.code-json .tk-lit { color: #569cd6; }
+.code-json .tk-p { color: #d4d4d4; }
+.code-json .tk-b1 { color: #ffd700; }
+.code-json .tk-b2 { color: #da70d6; }
+.code-json .tk-b3 { color: #179fff; }
+
+/* 2단계 그림(StepPicks) */
+
+/* 1단계 그림(SpecRead): 파일을 올리면 이름·모델·지시·도구를 읽어 온다 */
+.hm-spec { --sr-ok: #1d8a66; --sr-ok-soft: #e3f4ec; }
+:root[data-theme="dark"] .hm-spec { --sr-ok: #5fd3a6; --sr-ok-soft: #0f3330; }
+.hm-spec figcaption { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.hm-sr-status { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--tint); color: var(--soft); transition: background .3s, color .3s; }
+.sr-reading .hm-sr-status { color: var(--blue); }
+.sr-done .hm-sr-status { background: var(--sr-ok-soft); color: var(--sr-ok); }
+.hm-sr-file { position: relative; display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 12px; border-radius: 14px; background: var(--tint); overflow: hidden; }
+.sr-upload .hm-sr-file { animation: hm-sr-in .5s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes hm-sr-in { from { opacity: 0; transform: translateY(-10px); } }
+.hm-sr-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--blue); color: var(--paper); flex: none; }
+.hm-sr-name { display: flex; flex-direction: column; line-height: 1.35; min-width: 0; }
+.hm-sr-name b { font-size: 14px; }
+.hm-sr-name small { font-size: 12px; color: var(--soft); }
+.hm-sr-done { margin-left: auto; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--sr-ok); color: var(--paper); flex: none; transition: opacity .3s, transform .35s cubic-bezier(.3,1.6,.5,1); }
+.sr-upload .hm-sr-done { opacity: 0; transform: scale(.5); }
+.hm-sr-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; }
+.hm-sr-progress i { display: block; height: 100%; width: 100%; background: var(--blue); transition: opacity .4s; }
+.sr-upload .hm-sr-progress i { animation: hm-sr-load 1.3s cubic-bezier(.4,0,.2,1) .2s both; }
+.sr-done .hm-sr-progress i { opacity: 0; }
+@keyframes hm-sr-load { from { width: 0; } }
+.hm-spec pre.code-json { position: relative; transition: opacity .45s; }
+.sr-upload pre.code-json { opacity: .32; }
+.hm-spec .code-json .code-line { position: relative; z-index: 1; }
+.hm-sr-band { position: absolute; left: 6px; right: 6px; top: 0; height: 0; z-index: 0; border-radius: 6px; background: rgb(127 164 255 / 15%); box-shadow: inset 2px 0 0 #7fa4ff; opacity: 0; pointer-events: none; transition: transform .45s cubic-bezier(.3,.7,.2,1), height .45s cubic-bezier(.3,.7,.2,1), opacity .3s; }
+.band-on .hm-sr-band { opacity: 1; }
+.hm-sr-got { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 12px 0 0; }
+.hm-sr-got div { min-width: 0; padding: 10px 12px; border-radius: 12px; background: var(--tint); transition: background .35s; }
+.hm-sr-got dt { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--soft); }
+.hm-sr-got dt svg { width: 0; opacity: 0; color: var(--sr-ok); transition: width .25s, opacity .25s; }
+.hm-sr-got dd { margin: 4px 0 0; font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .3s, background-color .3s; }
+.hm-sr-got div:not(.on) dd { color: transparent; background: var(--rule); border-radius: 4px; width: 75%; }
+.hm-sr-got div.on { background: var(--sr-ok-soft); }
+.hm-sr-got div.on dt svg { width: 12px; opacity: 1; }
+@media (max-width: 760px) { .hm-sr-got { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .hm-spec *, .hm-spec { animation: none !important; transition: none !important; } }

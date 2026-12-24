@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SlotAgent · 설정 파일 예시 애니메이션 3안</title>
+<style>
+:root{--paper:#fff;--text:#071a38;--soft:#43526b;--rule:#d6e0f0;--tint:#eef2f8;--blue:#315fdf;--bg:#f3f7fd;--night:#071a38;--good:#237858}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+.page{max-width:1180px;margin:0 auto;padding:36px 28px 80px}
+.page>h1{font-size:28px;letter-spacing:-.03em;margin:0 0 8px}
+.page>p{font-size:14px;color:var(--soft);margin:0 0 36px;line-height:1.6;max-width:62em}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center;margin-bottom:80px}
+.lead .tag{font-size:13px;font-weight:800;color:var(--blue)}
+.lead h2{font-size:clamp(28px,3vw,38px);letter-spacing:-.04em;margin:10px 0 12px}
+.lead p{font-size:16px;color:var(--soft);line-height:1.65;margin:0 0 14px}
+.lead .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.lead .chips span{font-size:14px;font-weight:700;padding:7px 13px;border-radius:999px;border:1px solid var(--rule);background:var(--paper);color:var(--blue)}
+.lead .how{font-size:14px;line-height:1.6;padding:12px 14px;border-radius:12px;background:var(--tint);margin:0}
+.lead .how b{color:var(--text)}
+
+.card{background:var(--paper);border-radius:20px;padding:22px;box-shadow:inset 0 0 0 1px var(--rule),0 18px 44px rgb(7 26 56/7%)}
+.card .cap{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;color:var(--soft);margin:0 0 12px;min-height:30px}
+pre{min-height:calc(9 * 1.7em + 36px);margin:0;padding:18px 18px 18px 10px;border-radius:14px;background:var(--night);color:#d4d4d4;font:14px/1.7 "D2Coding",Consolas,"SFMono-Regular",Menlo,monospace;white-space:pre;overflow-x:auto}
+.ln{display:block;border-radius:4px;transition:background .3s}
+.no{display:inline-block;width:2.2em;margin-right:14px;text-align:right;color:#5c6b88;user-select:none}
+.k{color:#9cdcfe}.s{color:#ce9178}.n{color:#b5cea8}.l{color:#569cd6}.b1{color:#ffd700}.b2{color:#da70d6}.b3{color:#179fff}.p{color:#d4d4d4}.y{color:#d4d4d4}
+.caret{display:inline-block;width:2px;height:1.15em;margin-left:1px;vertical-align:-3px;background:#aeafad;animation:blink 1s steps(1) infinite}
+.caret.typing{animation:none}
+@keyframes blink{50%{opacity:0}}
+
+/* 2안 */
+.drop{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:10px 16px;text-align:center;border:2px dashed var(--rule);border-radius:14px;margin-bottom:12px;font-size:14px;color:var(--soft);transition:border-color .3s,background .3s}
+.drop.hit{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 8%,transparent)}
+.file{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;background:var(--paper);box-shadow:0 6px 16px rgb(7 26 56/14%),inset 0 0 0 1px var(--rule);font-size:14px;font-weight:700;color:var(--text);transition:transform .7s cubic-bezier(.4,0,.2,1),opacity .3s}
+.file i{width:18px;height:22px;border-radius:3px;background:var(--blue);display:inline-block;position:relative}
+.file i::after{content:"{}";position:absolute;inset:0;color:#fff;font:700 9px/22px monospace;text-align:center}
+.ln.read{background:rgb(138 176 255/16%)}
+.got{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.got div{padding:9px 10px;border-radius:10px;background:var(--tint);font-size:12px;color:var(--soft);opacity:.45;transition:opacity .3s,background .3s,transform .3s}
+.got div b{display:block;margin-top:3px;font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.got div.on{opacity:1;background:color-mix(in srgb,var(--good) 12%,var(--tint));transform:translateY(-2px)}
+.got div.on::before{content:"✓ ";color:var(--good);font-weight:800}
+
+/* 3안 */
+.tabs{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:var(--tint)}
+.tabs span{font-size:13px;font-weight:700;padding:5px 12px;border-radius:8px;color:var(--soft);transition:background .25s,color .25s}
+.tabs span.on{background:var(--paper);color:var(--text);box-shadow:0 1px 3px rgb(7 26 56/12%)}
+.same{margin:10px 0 0;font-size:13px;color:var(--soft);min-height:20px;transition:opacity .3s}
+
+@media (max-width:900px){.opt{grid-template-columns:1fr;gap:24px}.got{grid-template-columns:repeat(2,1fr)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>"에이전트를 등록해요" 설정 파일 예시 · 3안</h1>
+  <p>홈 1단계 오른쪽 코드 상자에 넣을 움직임이에요. 1안은 지금 예시를 그대로 타이핑하고, 2·3안은 옆 문구("이름, 모델, 지시, 도구를 읽어 와요", "JSON·YAML")에 맞춰 예시에 <code>instructions</code>(지시) 한 줄을 더했어요. 실제 예시 파일에도 있는 항목이에요. 세 안 모두 처음부터 다시 돌아요.</p>
+
+  <section class="opt">
+    <div class="lead"><span class="tag">1안 · 타이핑</span><h2>에이전트를 등록해요</h2>
+      <p>지금 쓰는 에이전트의 설정 파일(JSON·YAML)을 올리면 이름, 모델, 지시, 도구를 읽어 와요. 처음이라면 예시 파일을 받아 고쳐 써 보세요.</p>
+      <p class="how"><b>지금 상자에 타이핑만 더한 모습</b>이에요. 에디터처럼 커서가 깜빡이며 한 글자씩 써 내려가고, 글자색도 쓰는 대로 입혀져요. 다 쓰면 잠시 멈췄다가 다시 써요. "직접 고쳐 써 보세요"와 잘 어울려요.</p></div>
+    <figure class="card" style="margin:0" aria-label="agent-spec.json 예시"><figcaption class="cap">agent-spec.json 예시</figcaption><pre id="c1" style="min-height:calc(8 * 1.7em + 36px)"></pre></figure>
+  </section>
+
+  <section class="opt">
+    <div class="lead"><span class="tag">2안 · 올리면 읽어 와요</span><h2>에이전트를 등록해요</h2>
+      <p>지금 쓰는 에이전트의 설정 파일(JSON·YAML)을 올리면 이름, 모델, 지시, 도구를 읽어 와요.</p>
+      <p class="how"><b>옆 문장을 그대로 장면으로</b> 만든 안이에요. 파일이 상자에 떨어지면 내용이 펼쳐지고, 줄이 하나씩 밝아지며 아래 <b>이름 · 모델 · 지시 · 도구</b> 칸에 체크가 켜져요. 서비스가 파일에서 무엇을 가져가는지 바로 보여요.</p></div>
+    <figure class="card" style="margin:0" aria-label="설정 파일을 올리면 이름, 모델, 지시, 도구를 읽어 오는 모습"><figcaption class="cap">설정 파일 올리기</figcaption>
+      <div class="drop" id="drop"><span id="dropText">여기에 파일을 올려요</span></div>
+      <pre id="c2"></pre>
+      <div class="got" id="got"><div>이름<b>운영 도우미</b></div><div>모델<b>gpt-4.1-mini</b></div><div>지시<b>너는 운영 도우미다.</b></div><div>도구<b>1개 · 읽기</b></div></div>
+      <span class="file" id="file" style="position:absolute;opacity:0"><i></i>agent-spec.json</span>
+    </figure>
+  </section>
+
+  <section class="opt">
+    <div class="lead"><span class="tag">3안 · JSON ↔ YAML</span><h2>에이전트를 등록해요</h2>
+      <p>지금 쓰는 에이전트의 설정 파일(JSON·YAML)을 올리면 이름, 모델, 지시, 도구를 읽어 와요. 처음이라면 예시 파일을 받아 고쳐 써 보세요.</p>
+      <div class="chips"><span>JSON 예시 받기</span><span>YAML 예시 받기</span></div>
+      <p class="how"><b>두 형식 다 된다</b>를 보여 주는 안이에요. 위 탭이 JSON과 YAML을 오가며 같은 내용을 타이핑해요. 옆의 "JSON 예시 받기 · YAML 예시 받기" 버튼과 짝이 맞아요.</p></div>
+    <figure class="card" style="margin:0" aria-label="같은 설정을 JSON과 YAML로 쓴 예시"><figcaption class="cap"><span id="fname">agent-spec.json</span><span class="tabs"><span id="tJ" class="on">JSON</span><span id="tY">YAML</span></span></figcaption>
+      <pre id="c3"></pre><p class="same" id="same"></p></figure>
+  </section>
+</div>
+
+<script>
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wait = ms => new Promise(r => setTimeout(r, still ? 0 : ms));
+
+const JSON1 = `{
+  "name": "운영 도우미",
+  "purpose": "운영 질문에 답하기",
+  "model": "gpt-4.1-mini",
+  "tools": [
+    { "name": "list_releases", "access": "read" }
+  ]
+}`;
+const JSON2 = `{
+  "name": "운영 도우미",
+  "purpose": "운영 질문에 답하기",
+  "model": "gpt-4.1-mini",
+  "instructions": "너는 운영 도우미다.",
+  "tools": [
+    { "name": "list_releases", "access": "read" }
+  ]
+}`;
+const YAML2 = `name: 운영 도우미
+purpose: 운영 질문에 답하기
+model: gpt-4.1-mini
+instructions: 너는 운영 도우미다.
+tools:
+  - name: list_releases
+    access: read`;
+
+/* 글자마다 색 이름을 붙인다: [[글자, 색], ...] 를 줄별로 */
+function tokJSON(code) {
+  let depth = 0;
+  return code.split("\n").map(line => {
+    const out = []; const re = /("(?:[^"\\]|\\.)*")(\s*:)?|(-?\d+(?:\.\d+)?)|(true|false|null)|([{}[\]])|([,:])|(\s+)|(.)/g; let m;
+    while ((m = re.exec(line))) {
+      const [all, str, colon, num, lit, br, pun] = m;
+      if (str) { out.push([str, colon ? "k" : "s"]); if (colon) out.push([colon, "p"]); }
+      else if (num) out.push([num, "n"]); else if (lit) out.push([lit, "l"]);
+      else if (br) { const open = "{[".includes(br); if (!open) depth--; out.push([br, "b" + ((depth % 3 + 3) % 3 + 1)]); if (open) depth++; }
+      else if (pun) out.push([pun, "p"]); else out.push([all, ""]);
+    }
+    return out;
+  });
+}
+function tokYAML(code) {
+  return code.split("\n").map(line => {
+    const m = line.match(/^(\s*)(- )?([\w]+)(:)(\s*)(.*)$/);
+    if (!m) return [[line, ""]];
+    const [, sp, dash, key, colon, gap, val] = m;
+    return [[sp, ""], [dash || "", "p"], [key, "k"], [colon, "p"], [gap, ""], [val, "s"]].filter(t => t[0]);
+  });
+}
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+/* 앞에서 n글자까지만 그린다. caret: 커서를 붙일지 */
+function render(pre, lines, n = Infinity, caret = false, typing = false, cls = []) {
+  let left = n, html = "", placed = false;
+  lines.forEach((toks, i) => {
+    if (left < 0) return;
+    let row = "";
+    for (const [t, c] of toks) { if (left <= 0) break; const part = t.slice(0, left); left -= part.length; row += c ? `<span class="${c}">${esc(part)}</span>` : esc(part); }
+    const end = left <= 0 && !placed;
+    if (end && caret) { row += `<span class="caret${typing ? " typing" : ""}"></span>`; placed = true; }
+    html += `<span class="ln ${cls[i] || ""}"><span class="no">${i + 1}</span>${row}\n</span>`;
+    left -= 1; // 줄바꿈
+  });
+  pre.innerHTML = html;
+}
+const total = lines => lines.reduce((s, l) => s + l.reduce((a, t) => a + t[0].length, 0) + 1, 0) - 1;
+async function type(pre, lines, speed = 28) {
+  const T = total(lines);
+  for (let n = 0; n <= T; n++) { render(pre, lines, n, true, true); await wait(speed + (Math.random() * 30 | 0)); }
+  render(pre, lines, T, true, false);
+}
+
+/* 1안 */
+(async () => { const pre = document.getElementById("c1"), L = tokJSON(JSON1);
+  if (still) return render(pre, L);
+  while (true) { render(pre, [[]], 0, true); await wait(700); await type(pre, L); await wait(2600); } })();
+
+/* 2안 */
+(async () => {
+  const pre = document.getElementById("c2"), L = tokJSON(JSON2), drop = document.getElementById("drop"), file = document.getElementById("file"), got = [...document.querySelectorAll("#got div")], box = drop.parentElement, txt = document.getElementById("dropText");
+  box.style.position = "relative";
+  const read = [[1, 0], [3, 1], [4, 2], [5, 3]]; // 줄 번호(0부터) → 칸
+  if (still) { render(pre, L); got.forEach(g => g.classList.add("on")); txt.textContent = "agent-spec.json을 읽었어요"; return; }
+  while (true) {
+    got.forEach(g => g.classList.remove("on")); pre.innerHTML = ""; pre.style.opacity = .25; render(pre, L.map(() => []));
+    txt.textContent = "여기에 파일을 올려요"; drop.classList.remove("hit");
+    const b = box.getBoundingClientRect(), d = drop.getBoundingClientRect();
+    file.style.transition = "none"; file.style.opacity = 1; file.style.left = "0"; file.style.top = "0";
+    file.style.transform = `translate(${b.width - 190}px, -30px)`; void file.offsetWidth; file.style.transition = "";
+    await wait(700);
+    file.style.transform = `translate(${d.left - b.left + d.width / 2 - 75}px, ${d.top - b.top + 12}px)`; await wait(700);
+    drop.classList.add("hit"); file.style.opacity = 0; txt.textContent = "agent-spec.json 읽는 중…"; await wait(300);
+    pre.style.opacity = 1; render(pre, L); await wait(500);
+    for (const [line, slot] of read) {
+      const cls = []; cls[line] = "read"; if (slot === 3) { cls[6] = "read"; cls[7] = "read"; }
+      render(pre, L, Infinity, false, false, cls); got[slot].classList.add("on"); await wait(800);
+    }
+    render(pre, L); txt.textContent = "agent-spec.json을 읽었어요"; await wait(2800);
+  }
+})();
+
+/* 3안 */
+(async () => {
+  const pre = document.getElementById("c3"), J = tokJSON(JSON2), Y = tokYAML(YAML2), tJ = document.getElementById("tJ"), tY = document.getElementById("tY"), fname = document.getElementById("fname"), same = document.getElementById("same");
+  if (still) return render(pre, J);
+  while (true) {
+    for (const [lines, on, off, name] of [[J, tJ, tY, "agent-spec.json"], [Y, tY, tJ, "agent-spec.yaml"]]) {
+      on.classList.add("on"); off.classList.remove("on"); fname.textContent = name; same.textContent = "";
+      render(pre, [[]], 0, true); await wait(500); await type(pre, lines, 22);
+      same.textContent = `같은 내용을 ${on === tJ ? "JSON으로" : "YAML로"} 쓴 모습이에요. 어느 쪽이든 똑같이 읽어 와요.`; await wait(2200);
+    }
+  }
+})();
+</script>
+</body>
+</html>

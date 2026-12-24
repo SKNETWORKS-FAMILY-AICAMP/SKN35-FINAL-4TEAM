@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SlotAgent · 홈 스크롤 효과 3안</title>
+<style>
+:root{--paper:#fff;--text:#071a38;--soft:#43526b;--mute:#66748c;--rule:#d6e0f0;--lilac:#eef2f8;--blue:#315fdf;--blue-2:#8ab0ff;--navy:#0b2144;--bg:#f3f7fd;--good:#237858;--hold:#986414}
+*{box-sizing:border-box}
+html{scroll-behavior:auto}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+.num{font-variant-numeric:tabular-nums}
+
+/* 위쪽 고정 고르기 줄 */
+.switch{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 24px;background:rgb(243 247 253/88%);backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
+.switch b{font-size:14px;margin-right:6px}
+.switch button{border:1px solid var(--rule);background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;color:var(--text);cursor:pointer}
+.switch button[aria-pressed="true"]{background:var(--text);color:#fff;border-color:var(--text)}
+.switch span{font-size:13px;color:var(--soft);margin-left:auto}
+
+.demo[hidden]{display:none}
+.intro{max-width:1120px;margin:0 auto;padding:56px 24px 0}
+.intro .tag{font-size:13px;font-weight:800;color:var(--blue)}
+.intro h1{font-size:34px;letter-spacing:-.03em;margin:8px 0 10px}
+.intro p{font-size:15px;color:var(--soft);line-height:1.6;max-width:44em;margin:0}
+.intro p em{font-style:normal;font-weight:700;color:var(--text)}
+.hero{min-height:62vh;display:grid;place-items:center;text-align:center;padding:40px 24px}
+.hero h2{font-size:clamp(40px,6vw,72px);line-height:1.08;letter-spacing:-.05em;margin:0}
+.hero h2 span{display:block;color:var(--blue)}
+.hero small{display:block;margin-top:22px;font-size:13px;color:var(--mute)}
+.hero small::after{content:"";display:block;width:1px;height:40px;margin:10px auto 0;background:linear-gradient(var(--mute),transparent)}
+.end{min-height:70vh;display:grid;place-items:center;text-align:center;padding:60px 24px}
+.end h3{font-size:clamp(30px,4vw,48px);letter-spacing:-.04em;line-height:1.15;margin:0 0 22px}
+.btn{display:inline-block;background:var(--text);color:#fff;border-radius:999px;padding:14px 24px;font-weight:700;font-size:15px}
+
+/* 공통 그림 조각 */
+.spec{background:#0b2144;color:#c9d6ee;border-radius:16px;padding:22px 24px;font:13px/1.75 ui-monospace,Consolas,monospace;white-space:pre}
+.spec b{color:#8ab0ff;font-weight:600}.spec i{color:#74d5ac;font-style:normal}
+.picks{display:grid;gap:10px}
+.pick{display:flex;align-items:center;justify-content:space-between;gap:14px;background:#fff;border:1px solid var(--rule);border-radius:14px;padding:14px 16px;font-size:15px;font-weight:700}
+.pick small{font-size:13px;font-weight:600;color:var(--soft)}
+.pick .dot{width:10px;height:10px;border-radius:50%;background:var(--mute);margin-right:10px;display:inline-block}
+.pick.c .dot{background:var(--blue)}.pick.a .dot{background:#d08a1c}
+.budget{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);padding:4px 2px 0}
+.res{background:#fff;border:1px solid var(--rule);border-radius:16px;overflow:hidden}
+.res table{width:100%;border-collapse:collapse;font-size:14px}
+.res th,.res td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--lilac)}
+.res th{font-size:12px;color:var(--mute);font-weight:700}
+.res tr:last-child td{border-bottom:0}
+.res td b{font-size:17px}
+.lab{display:inline-block;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--lilac);color:var(--soft)}
+.lab.cond{background:#dff4ea;color:var(--good)}.lab.hold{background:#fbecd2;color:var(--hold)}
+
+/* ── 1안 · 고정 화면 이야기 ── */
+.sticky{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:56px;max-width:1120px;margin:0 auto;padding:0 24px}
+.sticky .steps{padding:10vh 0}
+.sticky .step{min-height:78vh;display:flex;flex-direction:column;justify-content:center;opacity:.45;transition:opacity .45s}
+.sticky .step.on{opacity:1}
+.sticky .step .no{font-size:14px;font-weight:800;color:var(--blue)}
+.sticky .step h3{font-size:34px;letter-spacing:-.03em;margin:10px 0 12px;line-height:1.2}
+.sticky .step p{font-size:16px;color:var(--soft);line-height:1.65;margin:0;max-width:26em}
+.sticky .stage{position:sticky;top:calc(50vh - 190px);height:380px;margin-top:22vh}
+.sticky .shot{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;opacity:0;transform:translateY(24px) scale(.97);transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.sticky .shot.on{opacity:1;transform:none}
+.sticky .rail{position:absolute;left:-30px;top:0;bottom:0;width:3px;border-radius:2px;background:var(--rule)}
+.sticky .rail i{display:block;width:100%;border-radius:2px;background:var(--blue);height:0}
+
+/* ── 2안 · 선이 그려지고 숫자가 올라가요 ── */
+.line{position:relative;max-width:860px;margin:0 auto;padding:6vh 24px 4vh 88px}
+.line .track{position:absolute;left:48px;top:0;bottom:0;width:3px;background:var(--rule);border-radius:2px}
+.line .track i{position:absolute;left:0;top:0;width:100%;background:var(--blue);border-radius:2px;height:0}
+.line .row{position:relative;padding:8vh 0}
+.line .node{position:absolute;left:-52px;top:calc(8vh + 4px);width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--rule);display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--mute);transition:all .35s cubic-bezier(.3,1.6,.5,1)}
+.line .row.on .node{border-color:var(--blue);background:var(--blue);color:#fff;transform:scale(1.15)}
+.line .row h3{font-size:30px;letter-spacing:-.03em;margin:0 0 10px}
+.line .row p{font-size:16px;color:var(--soft);line-height:1.6;margin:0 0 22px;max-width:30em}
+.line .rise{opacity:0;transform:translateY(28px);transition:opacity .6s,transform .7s cubic-bezier(.2,.8,.2,1)}
+.line .row.on .rise{opacity:1;transform:none}
+.line .row.on .rise:nth-child(3){transition-delay:.12s}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{background:#fff;border:1px solid var(--rule);border-radius:16px;padding:18px}
+.stat small{display:block;font-size:13px;color:var(--soft);font-weight:700}
+.stat b{display:block;font-size:34px;letter-spacing:-.04em;margin:6px 0 2px}
+.stat em{font-style:normal;font-size:13px;font-weight:800;color:var(--good)}
+.line .res tr{opacity:0;transform:translateX(-18px);transition:opacity .45s,transform .55s cubic-bezier(.2,.8,.2,1)}
+.line .row.on .res tr{opacity:1;transform:none}
+.line .row.on .res tr:nth-child(2){transition-delay:.1s}.line .row.on .res tr:nth-child(3){transition-delay:.2s}.line .row.on .res tr:nth-child(4){transition-delay:.3s}
+
+/* ── 3안 · 문장이 켜지고 화면이 커져요 ── */
+.words{min-height:220vh;position:relative}
+.words .pin{position:sticky;top:0;height:100vh;display:grid;place-items:center;padding:0 24px}
+.words p{max-width:900px;font-size:clamp(30px,4.4vw,54px);font-weight:800;line-height:1.3;letter-spacing:-.04em;margin:0;text-align:center}
+.words p span{color:#c7d2e3;transition:color .25s}
+.words p span.on{color:var(--text)}
+.words p span.hi.on{color:var(--blue)}
+.grow{min-height:200vh;position:relative}
+.grow .pin{position:sticky;top:0;height:100vh;display:grid;place-items:center;overflow:hidden}
+.grow .screen{width:100%;max-width:1200px;background:var(--navy);color:#eaf2ff;border-radius:40px;padding:44px 48px;transform:scale(.62);transform-origin:50% 50%;box-shadow:0 40px 80px -40px rgb(7 26 56/60%)}
+.grow .screen h3{font-size:14px;font-weight:700;color:#9fb1cc;margin:0 0 6px}
+.grow .screen .big{font-size:56px;font-weight:800;letter-spacing:-.04em;margin:0;color:#74d5ac}
+.grow .screen .why{font-size:17px;color:#b9cae8;margin:6px 0 28px}
+.grow .screen .res{background:#10264a;border-color:#24385a}
+.grow .screen .res th{color:#7f93b8}.grow .screen .res td{border-color:#1b3459;color:#eaf2ff}
+.grow .screen .lab{background:rgb(255 255 255/12%);color:#eaf2ff}.grow .screen .lab.cond{background:#74d5ac;color:#071a38}.grow .screen .lab.hold{background:#f3cb84;color:#071a38}
+
+@media (max-width:860px){
+  .sticky{grid-template-columns:1fr;gap:0}
+  .sticky .stage{order:-1;top:58px;height:300px;margin-top:20px;z-index:2;background:var(--bg)}
+  .sticky .rail{display:none}
+  .sticky .step{min-height:70vh}
+  .stats{grid-template-columns:1fr}
+  .grow .screen{padding:28px 22px;border-radius:26px}.grow .screen .big{font-size:38px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="switch" role="group" aria-label="데모 고르기">
+  <b>홈 스크롤 효과</b>
+  <button type="button" data-d="1" aria-pressed="true">1안 · 고정 화면 이야기</button>
+  <button type="button" data-d="2" aria-pressed="false">2안 · 선이 그려지고 숫자가 올라가요</button>
+  <button type="button" data-d="3" aria-pressed="false">3안 · 문장이 켜지고 화면이 커져요</button>
+  <span>천천히 아래로 스크롤해 보세요</span>
+</div>
+
+<!-- ───────── 1안 ───────── -->
+<main class="demo" id="d1">
+  <div class="intro"><span class="tag">1안 · 고정 화면 이야기 (스크롤텔링)</span><h1>글은 지나가고, 화면은 그 자리에서 바뀌어요</h1><p>Stripe·Linear·Apple 제품 페이지에서 많이 쓰는 방식이에요. 왼쪽 단계 설명이 스크롤로 지나가는 동안 오른쪽 그림은 화면에 붙어 있고, 지금 읽는 단계에 맞춰 <em>설정 파일 → 도구 고르기 → 결과 표</em>로 바뀌어요. 지금 홈의 세 단계 영역을 하나로 합치는 안이에요.</p></div>
+  <section class="hero"><div><h2>바꾸기 전,<span>시험해 보세요</span></h2><small>아래로</small></div></section>
+  <section class="sticky">
+    <div class="steps">
+      <article class="step" data-s="0"><span class="no">에이전트 등록</span><h3>에이전트를 등록해요</h3><p>지금 쓰는 에이전트의 설정 파일을 올리면 이름, 모델, 지시, 도구를 읽어 와요.</p></article>
+      <article class="step" data-s="1"><span class="no">도구와 예산 정하기</span><h3>바꿔 볼 도구와 예산을 정해요</h3><p>지금 도구를 기준으로 두고 후보를 골라요. 예상 비용이 예산을 넘으면 시작하지 않아요.</p></article>
+      <article class="step" data-s="2"><span class="no">결과 보고 결정</span><h3>결과를 보고 결정해요</h3><p>후보마다 정답률, 비용, 판정을 한 표로 보여 줘요.</p></article>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <span class="rail"><i></i></span>
+      <div class="shot" data-s="0"><div class="spec">{
+  <b>"name"</b>: <i>"우리 팀 GitHub 도우미"</i>,
+  <b>"model"</b>: <i>"GPT-4.1 mini"</i>,
+  <b>"instructions"</b>: <i>"도구로 확인한 사실만 답해 주세요."</i>,
+  <b>"tools"</b>: [<i>"github"</i>, <i>"slack"</i>, …]
+}</div></div>
+      <div class="shot" data-s="1"><div class="picks">
+        <div class="pick"><span><i class="dot"></i>지금 쓰는 도구</span><small>기준 · 26개</small></div>
+        <div class="pick c"><span><i class="dot"></i>필요한 것만</span><small>후보 · 8개</small></div>
+        <div class="pick a"><span><i class="dot"></i>직접 만든 도구</span><small>후보 · 1개</small></div>
+        <div class="budget"><span>46문제 × 2번 × 도구 3개</span><span>약 396원 · 예산 1,000원</span></div>
+      </div></div>
+      <div class="shot" data-s="2"><div class="res"><table><tr><th>도구 묶음</th><th>정답률</th><th>회당 비용</th><th>판정</th></tr>
+        <tr><td>지금 쓰는 도구</td><td><b class="num">82.6%</b></td><td class="num">₩2.15</td><td><span class="lab">비교 기준</span></td></tr>
+        <tr><td>필요한 것만</td><td><b class="num">98.9%</b></td><td class="num">₩1.46</td><td><span class="lab cond">조건부 채택</span></td></tr>
+        <tr><td>직접 만든 도구</td><td><b class="num">78.3%</b></td><td class="num">₩0.69</td><td><span class="lab hold">판단 보류</span></td></tr></table></div></div>
+    </div>
+  </section>
+  <section class="end"><div><h3>지금 쓰는 도구,<br>오늘 비교해 보세요</h3><span class="btn">내 에이전트 등록하기</span></div></section>
+</main>
+
+<!-- ───────── 2안 ───────── -->
+<main class="demo" id="d2" hidden>
+  <div class="intro"><span class="tag">2안 · 선이 그려지고 숫자가 올라가요</span><h1>내려가는 만큼 선이 이어지고, 숫자가 세어 올라가요</h1><p>Vercel·Notion·토스 소개 페이지에서 자주 보는 방식이에요. 왼쪽 세로선이 스크롤한 만큼 파랗게 그려지고, 선이 닿은 단계의 번호가 톡 켜지며 내용이 떠올라요. 결과 단계에서는 <em>정답률·비용 숫자가 0부터 세어 올라가고</em> 표가 한 줄씩 들어와요. 지금 구조는 그대로 두고 효과만 더하는 안이에요.</p></div>
+  <section class="hero"><div><h2>바꾸기 전,<span>시험해 보세요</span></h2><small>아래로</small></div></section>
+  <section class="line">
+    <span class="track" aria-hidden="true"><i></i></span>
+    <article class="row"><span class="node" aria-hidden="true">1</span><h3 class="rise">에이전트를 등록해요</h3><p class="rise">설정 파일을 올리면 이름, 모델, 지시, 도구를 읽어 와요.</p><div class="rise spec">{ <b>"model"</b>: <i>"GPT-4.1 mini"</i>, <b>"tools"</b>: [<i>"github"</i>, <i>"slack"</i>, …] }</div></article>
+    <article class="row"><span class="node" aria-hidden="true">2</span><h3 class="rise">바꿔 볼 도구와 예산을 정해요</h3><p class="rise">지금 도구를 기준으로 두고 후보를 골라요.</p><div class="rise picks">
+      <div class="pick"><span><i class="dot"></i>지금 쓰는 도구</span><small>기준 · 26개</small></div>
+      <div class="pick c"><span><i class="dot"></i>필요한 것만</span><small>후보 · 8개</small></div>
+      <div class="pick a"><span><i class="dot"></i>직접 만든 도구</span><small>후보 · 1개</small></div></div></article>
+    <article class="row" data-count><span class="node" aria-hidden="true">3</span><h3 class="rise">결과를 보고 결정해요</h3><p class="rise">필요한 것만 남긴 8개가 지금 도구보다 나았어요. (예시)</p>
+      <div class="rise stats"><div class="stat"><small>정답률</small><b class="num" data-to="98.9" data-fix="1" data-suf="%">0%</b><em>+16.3%p</em></div><div class="stat"><small>회당 비용</small><b class="num" data-to="1.46" data-fix="2" data-pre="₩">₩0</b><em>−32%</em></div><div class="stat"><small>더 맞힌 문제</small><b class="num" data-to="15" data-fix="0" data-suf="번">0번</b><em>92번 중</em></div></div>
+      <div class="res" style="margin-top:14px"><table><tr><th>도구 묶음</th><th>정답률</th><th>회당 비용</th><th>판정</th></tr>
+        <tr><td>지금 쓰는 도구</td><td><b class="num">82.6%</b></td><td class="num">₩2.15</td><td><span class="lab">비교 기준</span></td></tr>
+        <tr><td>필요한 것만</td><td><b class="num">98.9%</b></td><td class="num">₩1.46</td><td><span class="lab cond">조건부 채택</span></td></tr>
+        <tr><td>직접 만든 도구</td><td><b class="num">78.3%</b></td><td class="num">₩0.69</td><td><span class="lab hold">판단 보류</span></td></tr></table></div></article>
+  </section>
+  <section class="end"><div><h3>지금 쓰는 도구,<br>오늘 비교해 보세요</h3><span class="btn">내 에이전트 등록하기</span></div></section>
+</main>
+
+<!-- ───────── 3안 ───────── -->
+<main class="demo" id="d3" hidden>
+  <div class="intro"><span class="tag">3안 · 문장이 켜지고 화면이 커져요</span><h1>한 문장을 읽게 만들고, 결과를 크게 보여 줘요</h1><p>Apple 제품 페이지에서 유명해진 방식이에요. 큰 문장이 화면에 멈춰 있고 스크롤하는 만큼 <em>한 단어씩 진하게</em> 켜져요. 그다음 작은 결과 카드가 스크롤에 맞춰 화면 가득 커져요. 서비스의 핵심 한 줄을 확실히 읽히게 하는 안이에요.</p></div>
+  <section class="hero"><div><h2>바꾸기 전,<span>시험해 보세요</span></h2><small>아래로</small></div></section>
+  <section class="words"><div class="pin"><p id="sentence">모델과 지시문은 그대로 두고, <span class="hi">도구만</span> 바꿔서, <span class="hi">같은 문제로</span> 시험해요. 바꿔도 될지는 숫자로 판정해 드려요.</p></div></section>
+  <section class="grow"><div class="pin"><div class="screen">
+    <h3>판정 · 필요한 것만 (도구 8개)</h3><p class="big">조건부 채택</p><p class="why">정답률은 오르고, 회당 비용은 32% 줄었어요. (예시 데이터)</p>
+    <div class="res"><table><tr><th>도구 묶음</th><th>정답률</th><th>회당 비용</th><th>판정</th></tr>
+      <tr><td>지금 쓰는 도구</td><td><b class="num">82.6%</b></td><td class="num">₩2.15</td><td><span class="lab">비교 기준</span></td></tr>
+      <tr><td>필요한 것만</td><td><b class="num">98.9%</b></td><td class="num">₩1.46</td><td><span class="lab cond">조건부 채택</span></td></tr>
+      <tr><td>직접 만든 도구</td><td><b class="num">78.3%</b></td><td class="num">₩0.69</td><td><span class="lab hold">판단 보류</span></td></tr></table></div>
+  </div></div></section>
+  <section class="end"><div><h3>지금 쓰는 도구,<br>오늘 비교해 보세요</h3><span class="btn">내 에이전트 등록하기</span></div></section>
+</main>
+
+<script>
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+// 어떤 요소가 화면을 지나는 진행도(0: 아래 끝에 닿음 → 1: 위 끝을 벗어남)
+const through = (el, startAt = 1, endAt = 0) => { const r = el.getBoundingClientRect(), h = innerHeight; return clamp((h * startAt - r.top) / (r.height + h * (startAt - endAt))); };
+
+/* 3안 문장을 단어로 쪼갠다 (강조 span 은 통째로 한 덩어리) */
+const sent = document.getElementById("sentence");
+sent.innerHTML = [...sent.childNodes].map(n => n.nodeType === 3 ? n.textContent.split(/(\s+)/).map(w => w.trim() ? `<span>${w}</span>` : w).join("") : n.outerHTML).join("");
+const words = [...sent.querySelectorAll("span")];
+
+let current = "1";
+function frame() {
+  const h = innerHeight;
+  if (current === "1") {
+    const steps = [...document.querySelectorAll("#d1 .step")];
+    let on = 0; steps.forEach((s, i) => { const r = s.getBoundingClientRect(); if (r.top < h * .55) on = i; });
+    steps.forEach((s, i) => s.classList.toggle("on", still || i === on));
+    document.querySelectorAll("#d1 .shot").forEach((s, i) => s.classList.toggle("on", i === on));
+    document.querySelector("#d1 .rail i").style.height = (through(document.querySelector("#d1 .steps"), .6, .4) * 100) + "%";
+  }
+  if (current === "2") {
+    const line = document.querySelector("#d2 .line");
+    const p = still ? 1 : through(line, .6, .4);
+    document.querySelector("#d2 .track i").style.height = p * 100 + "%";
+    const lineTop = line.getBoundingClientRect().top, drawn = line.offsetHeight * p;
+    document.querySelectorAll("#d2 .row").forEach(r => {
+      const nodeY = r.querySelector(".node").getBoundingClientRect().top - lineTop;
+      const on = still || drawn >= nodeY;
+      r.classList.toggle("on", on);
+      if (on && r.hasAttribute("data-count") && !r.dataset.done) { r.dataset.done = 1; count(r); }
+    });
+  }
+  if (current === "3") {
+    const p = still ? 1 : through(document.querySelector("#d3 .words"), 0, -.0) ;
+    const wp = clamp((-document.querySelector("#d3 .words").getBoundingClientRect().top) / (document.querySelector("#d3 .words").offsetHeight - h) * 1.15);
+    const n = still ? words.length : Math.round(wp * words.length);
+    words.forEach((w, i) => w.classList.toggle("on", i < n));
+    const g = document.querySelector("#d3 .grow"), gp = still ? 1 : clamp((-g.getBoundingClientRect().top + h * .4) / (g.offsetHeight - h * .6));
+    const s = .62 + .38 * (1 - Math.pow(1 - gp, 2));
+    const scr = document.querySelector("#d3 .screen");
+    scr.style.transform = `scale(${s})`; scr.style.borderRadius = (40 - 28 * gp) + "px";
+  }
+  requestAnimationFrame(frame);
+}
+function count(row) {
+  row.querySelectorAll("[data-to]").forEach(b => {
+    const to = +b.dataset.to, fix = +b.dataset.fix, pre = b.dataset.pre || "", suf = b.dataset.suf || "";
+    if (still) { b.textContent = pre + to.toFixed(fix) + suf; return; }
+    const t0 = performance.now(), dur = 1300;
+    const step = now => { const k = clamp((now - t0) / dur), e = 1 - Math.pow(1 - k, 3); b.textContent = pre + (to * e).toFixed(fix) + suf; if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
+requestAnimationFrame(frame);
+document.querySelectorAll(".switch [data-d]").forEach(b => b.onclick = () => {
+  current = b.dataset.d;
+  document.querySelectorAll(".switch [data-d]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  document.querySelectorAll(".demo").forEach(d => d.hidden = d.id !== "d" + current);
+  document.querySelectorAll("#d2 .row").forEach(r => { delete r.dataset.done; r.querySelectorAll("[data-to]").forEach(x => x.textContent = (x.dataset.pre || "") + "0" + (x.dataset.suf || "")); });
+  scrollTo(0, 0);
+});
+</script>
+</body>
+</html>

@@ -110,7 +110,7 @@ export function LiveSetup() {
   });
 
   return <>
-    <div className="screen-title"><h1 tabIndex={-1}>실제 API 로 실험 만들기</h1><p className="muted">계약 모양 JSON 으로 등록부터 실험 초안까지 서버에 저장해요. 실행은 다음 화면에서 시작해요.</p></div>
+    <div className="screen-title"><h1 tabIndex={-1}>비교 만들기</h1><p className="muted">비교할 후보와 문항을 정하고 계획을 받아 초안으로 저장해요. 실행은 다음 화면에서 시작해요.</p></div>
     {error && <p role="alert" className="err">{error}</p>}
     {registered ? <section className="card">
       <h2>1. 등록한 파일 명세</h2>
@@ -127,7 +127,7 @@ export function LiveSetup() {
     </section>}
     {slot && <section className="card mt-4">
       <h2>2. 비교 후보 (기준 말고 최대 2개)</h2>
-      <div className="field"><label htmlFor="pack">평가팩 버전 번호 (잠긴 팩)</label><input id="pack" type="number" min={1} value={packId} onChange={(e) => setPackId(e.target.value)} /></div>
+      <div className="field"><label htmlFor="pack">평가팩 버전 번호 (잠긴 팩)</label><input id="pack" type="number" min={1} value={packId} aria-describedby="pack-note" onChange={(e) => setPackId(e.target.value)} /><p id="pack-note" className="small muted mt-1">잠긴 평가팩의 버전 번호를 넣어 주세요. 목록에서 고르는 기능은 준비 중이에요.</p></div>
       <p className="small muted">지금 쓰는 도구로 후보를 만들어요. 도구를 검색해서 쓰는 후보와, 평가에 필요한 도구만 남긴 후보예요.</p>
       <Button className="mt-2" onClick={makeCandidates} disabled={busy || !packId}>후보 자동으로 만들기</Button>
       {skipped.map((reason) => <p key={reason} role="status" className="small muted mt-2">{reason}</p>)}

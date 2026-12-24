@@ -503,3 +503,14 @@ body:has(.sticky-actions) .chatfab { bottom: 92px; }
 .file-pick .file-name { color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
 /* 1단계에 고를 에이전트가 없을 때: 할 일을 빈 카드 안 주 버튼으로 */
 .agent-grid .agent-empty { grid-column: 1 / -1; }
+
+/* 고친 후보 만들기: 도구 설명 전후 비교. 넓은 화면은 나란히, 좁은 화면은 위아래로 */
+.improve-draft { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+.improve-change { margin-top: 14px; }
+.improve-change h4 { margin: 0 0 8px; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+.improve-diff { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; font-size: 13px; }
+.improve-diff > div { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--subtle); }
+.improve-diff > div.after { background: var(--card); }
+.improve-diff dt { margin-bottom: 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.improve-diff dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
+@media (max-width: 720px) { .improve-diff { grid-template-columns: 1fr; } }

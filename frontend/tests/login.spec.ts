@@ -224,8 +224,7 @@ test("shows a login button before login and my page after login", async ({ page 
   await expect(card.getByRole("heading", { name: "연결된 로그인" })).toBeVisible();
   await expect(card.getByText("연결됨")).toBeVisible();
   await expect(card.getByRole("button", { name: "로그아웃" })).toBeVisible();
-  await expect(card.getByRole("button", { name: "회원 탈퇴" })).toBeDisabled(); // 서버 API 가 생기기 전까지는 준비 중
-  await expect(card.getByText("준비 중")).toBeVisible();
+  await expect(card.getByRole("button", { name: "탈퇴하기" })).toBeEnabled(); // 서버 탈퇴 API(dev 0025)가 생겨 바로 쓸 수 있다
 });
 
 test("withdraws from settings after asking, and shows why the server refused", async ({ page }) => {
