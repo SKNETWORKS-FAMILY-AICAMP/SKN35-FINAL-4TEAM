@@ -17,9 +17,9 @@ async function send(path: string, init?: RequestInit) {
 
 /** me 가 null 이면 로그인 전, providers 가 비면 로그인을 켜지 않은 서버 */
 export async function getAccount(): Promise<{ options: AuthOptions; me: Me | null }> {
-  const options: AuthOptions = (await send("options")).data;
+  const options: AuthOptions = (await send("options", { cache: "no-store" })).data;
   if (!options.providers.length) return { options, me: null };
-  const me = await send("me");
+  const me = await send("me", { cache: "no-store" });
   return { options, me: me.ok ? me.data : null };
 }
 

@@ -17,11 +17,17 @@ export function useAccount() {
   const [account, setAccount] = useState<AccountState>({ status: "checking" });
   useEffect(() => {
     let active = true;
-    getAccount()
-      .then(({ options, me }): AccountState => me ? { status: "in", me } : { status: options.providers.length ? "out" : "off" })
-      .catch((): AccountState => ({ status: "out" }))
-      .then((next) => { if (active) setAccount(next); });
-    return () => { active = false; };
+    let generation = 0;
+    const refresh = () => {
+      const current = ++generation;
+      getAccount()
+        .then(({ options, me }): AccountState => me ? { status: "in", me } : { status: options.providers.length ? "out" : "off" })
+        .catch((): AccountState => ({ status: "out" }))
+        .then((next) => { if (active && generation === current) setAccount(next); });
+    };
+    refresh();
+    window.addEventListener("focus", refresh);
+    return () => { active = false; window.removeEventListener("focus", refresh); };
   }, []);
   return account;
 }

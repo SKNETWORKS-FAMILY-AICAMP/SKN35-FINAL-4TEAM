@@ -80,6 +80,78 @@ def test_register_agent_reserved_tool(conn, agent_request):
     conn.execute.assert_not_called()
 
 
+# AG-03-1: 지시문·도구 설명 등에 든 키. 진짜 키로 오해받지 않게 이어 붙여 만듦
+@pytest.mark.parametrize("secret", [
+    "sk-" + "proj-" + "a1B2" * 8,
+    "sk-" + "ant-api03-" + "a1B2" * 8,
+    "AIza" + "a1B2c" * 7,
+    "AKIA" + "A1B2" * 4,
+    "ghp_" + "a1B2" * 9,
+    "xoxb-" + "1234567890-" * 3,
+    "-----BEGIN RSA " + "PRIVATE KEY-----",
+])
+@pytest.mark.parametrize("place", ["instructions", "tool"])
+def test_register_agent_rejects_secret_without_echo(conn, agent_request, secret, place):
+    version = agent_request["version"]
+    if place == "instructions":
+        version["instructions"] = f"키는 {secret}입니다."
+        where = "version.instructions"
+    else:
+        version["spec"]["tools"][0]["parameters"] = {"type": "object", "properties": {"q": {"default": secret}}}
+        where = "version.spec.tools[0].parameters.properties.q.default"
+
+    with pytest.raises(checks.CheckError) as exc:
+        register_agent(conn, agent_request, owner_id=1)
+
+    assert exc.value.code == "invalid_spec"
+    assert where in str(exc.value)
+    assert secret not in str(exc.value)
+    conn.transaction.assert_not_called()
+    conn.execute.assert_not_called()
+
+
+def test_register_candidate_rejects_secret_without_echo(conn):
+    secret = "sk-" + "a1B2" * 8
+    req = load("api_and_jobs.json")["api.register_candidate_request"]
+    req["component_spec"]["tools"][0]["description"] = f"인증 키 {secret}"
+
+    with pytest.raises(checks.CheckError) as exc:
+        register_candidate(conn, 1, req)
+
+    assert exc.value.code == "invalid_spec"
+    assert "component_spec.tools[0].description" in str(exc.value)
+    assert secret not in str(exc.value)
+    conn.execute.assert_not_called()
+
+
+def test_secret_used_as_field_name_is_not_echoed():
+    secret = "sk-" + "a1B2" * 8
+    with pytest.raises(checks.CheckError) as exc:
+        checks.check_no_secrets({"parameters": {secret: {}}})
+    assert "parameters 의 칸 이름" in str(exc.value)
+    assert secret not in str(exc.value)
+
+
+# SlotBot 처럼 글 하나를 볼 때도 같은 함수를 씀
+def test_chat_text_uses_same_check():
+    secret = "sk-" + "a1B2" * 8
+    with pytest.raises(checks.CheckError) as exc:
+        checks.check_no_secrets({"text": f"내 키는{secret}이야"})
+    assert str(exc.value).count("text 에 API 키") == 1
+    assert secret not in str(exc.value)
+
+
+@pytest.mark.parametrize("text", [
+    "API 키를 묻지 말고 OPENAI_API_KEY 환경 변수를 쓰세요.",
+    "Authorization: Bearer ${OPENAI_API_KEY}",
+    "{{ secrets.GITHUB_TOKEN }} 와 os.environ['ANTHROPIC_API_KEY'] 를 씁니다.",
+    "sk-로 시작하는 값은 답에 적지 마세요. 예: sk-your-api-key-goes-here",
+    "task-code-1234567890-abcdefghij 문항을 확인하세요.",
+])
+def test_plain_mentions_of_keys_are_allowed(text):
+    checks.check_no_secrets({"instructions": text})
+
+
 # AG-04: 쓰기 도구 capabilities 누락
 def test_register_agent_missing_capabilities(conn, agent_request):
     tools = agent_request["version"]["spec"]["tools"]
