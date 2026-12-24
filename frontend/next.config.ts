@@ -18,6 +18,7 @@ const loginSite = /^http:\/\/localhost:\d+$/.test(publicUrl()) ? publicUrl() : n
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  ...(process.env.SLOTAGENT_E2E_DIST_DIR ? { distDir: process.env.SLOTAGENT_E2E_DIST_DIR } : {}),
   turbopack: { root: path.resolve(__dirname, "..") }, // Diagnostic examples live in the shared contracts directory.
   redirects: async () => loginSite ? [{ source: "/:path*", has: [{ type: "host", value: "127.0.0.1" }], destination: `${loginSite}/:path*`, permanent: false }] : [],
   rewrites: async () => [

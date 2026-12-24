@@ -1,34 +1,40 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { askSlotBot, type SlotBotAnswer } from "../api";
 import { PilotChat } from "./pilot-chat";
 
-export function ChatPanel({ experimentId, children }: { experimentId?: number; children?: ReactNode }) {
+export function ChatPanel({ experimentId, children, storageOwner, floating = false, authorize }: { experimentId?: number; children?: ReactNode; storageOwner?: string; floating?: boolean; authorize?: () => Promise<boolean> }) {
   const id = useId();
-  const storageKey = `slotbot.thread.${experimentId ?? "setup"}`;
+  const storageKey = `slotbot.thread.${storageOwner ?? "legacy"}.${experimentId ?? "general"}`;
   const [threadId, setThreadId] = useState<string | null>(null);
   const [text, setText] = useState("");
   const [turns, setTurns] = useState<{ question: string; answer: SlotBotAnswer }[]>([]);
   const [busy, setBusy] = useState(false);
+  const [ready, setReady] = useState(false);
+  const log = useRef<HTMLDivElement>(null);
   const [error, setError] = useState("");
   const retry = useRef<{ scope: string; id: string } | null>(null);
 
   useEffect(() => {
     try { setThreadId(sessionStorage.getItem(storageKey)); } catch { /* Storage may be disabled. */ }
+    setReady(true);
   }, [storageKey]);
+  useEffect(() => { if (log.current) log.current.scrollTop = log.current.scrollHeight; }, [turns, busy, error]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const question = text.trim();
-    if (!question || busy) return;
+    if (!question || busy || !ready) return;
     const scope = JSON.stringify([threadId, experimentId, question]);
     if (retry.current?.scope !== scope) retry.current = { scope, id: crypto.randomUUID().replaceAll("-", "") };
     const requestId = retry.current.id;
     setBusy(true);
     setError("");
     try {
+      if (authorize && !await authorize()) throw new Error("로그인 상태가 변경됐어요. 다시 로그인해 주세요.");
       const answer = await askSlotBot(question, threadId, experimentId, requestId);
       retry.current = null;
       setThreadId(answer.thread_id);
@@ -42,11 +48,13 @@ export function ChatPanel({ experimentId, children }: { experimentId?: number; c
     }
   }
 
-  return <section className="card mt-4" aria-labelledby={`${id}-title`}>
-    <h2 id={`${id}-title`}>SlotBot</h2>
-    <div role="log" aria-label="SlotBot 대화">
+  return <section className={floating ? "global-slotbot-panel" : "card mt-4"} aria-labelledby={`${id}-title`}>
+    <h2 className={floating ? "sr-only" : undefined} id={`${id}-title`}>SlotBot</h2>
+    <div ref={log} className={floating ? "log" : undefined} role="log" aria-label="SlotBot 대화" aria-live="polite">
+      {floating && !turns.length && <p className="m b">안녕하세요! SlotBot이에요. 이용 방법이나 실험 결과에 대해 물어보세요.</p>}
       {turns.map(({ question, answer }, index) => <article key={index} className="mt-4">
-        <p><strong>{question}</strong></p>
+        <p className={floating ? "m u" : undefined}><strong>{question}</strong></p>
+        <div className={floating ? "m b global-slotbot-answer" : undefined}>
         {answer.message && <p>{answer.message}</p>}
         {answer.sections.map((section) => {
           if (section.kind === "experiments" && section.data) {
@@ -112,15 +120,15 @@ export function ChatPanel({ experimentId, children }: { experimentId?: number; c
           </div>;
         })}
         {answer.next_action && <Button variant="outline" asChild><a href={answer.next_action.href}>{answer.next_action.label}</a></Button>}
+        </div>
       </article>)}
     </div>
-    {error && <p role="alert">{error}</p>}
-    <form onSubmit={submit}>
-      <div className="field">
-        <label htmlFor={`${id}-question`}>실험 준비, 판정, 비용, 진행 상태 등 궁금한 점</label>
-        <input id={`${id}-question`} value={text} maxLength={500} disabled={busy} onChange={(event) => setText(event.target.value)} />
-      </div>
-      <Button type="submit" disabled={busy || !text.trim()}>{busy ? "조회 중…" : "질문 보내기"}</Button>
+    {busy && <p role="status" className="small muted global-slotbot-status">답변을 조회하고 있어요…</p>}
+    {error && <p role="alert" className="global-slotbot-status">{error}</p>}
+    <form className={floating ? "cin" : undefined} onSubmit={submit}>
+      <label className={floating ? "sr-only" : undefined} htmlFor={`${id}-question`}>SlotBot에게 질문</label>
+      <input id={`${id}-question`} value={text} maxLength={500} disabled={busy || !ready} placeholder="궁금한 점을 물어보세요" onChange={(event) => setText(event.target.value)} />
+      <Button type="submit" aria-label={busy ? "조회 중" : "질문 보내기"} disabled={busy || !ready || !text.trim()}>{floating ? <Send size={17} /> : busy ? "조회 중…" : "질문 보내기"}</Button>
     </form>
     {children}
   </section>;

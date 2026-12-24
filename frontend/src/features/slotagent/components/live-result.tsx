@@ -4,7 +4,7 @@ import { Download } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ApiError, getComparisonSummary, getFinalReport, getStatus } from "../api";
-import { ChatPanel } from "./chat-panel";
+import { openSlotBot } from "./global-slotbot";
 import { ImproveDrafts } from "./improve-drafts";
 import { TrialEvidence } from "./trial-evidence";
 
@@ -20,7 +20,6 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
   const [reportError, setReportError] = useState("");
   const [subscriptionRequired, setSubscriptionRequired] = useState(false);
   const [retry, setRetry] = useState(0);
-  const [botOpen, setBotOpen] = useState(false);
   const result = finalResult?.report.experiment_id === experimentId ? finalResult : null;
   const report = result?.report;
   const content = report?.content;
@@ -196,16 +195,15 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
           </section>
           <TrialEvidence experimentId={experimentId} analysisId={result?.analysisId} evidence={content.evidence} />
           <ImproveDrafts key={`drafts-${experimentId}`} experimentId={experimentId} />
-        <Button variant="outline" className="mt-4" aria-expanded={botOpen} onClick={() => setBotOpen(!botOpen)}>
+        <Button variant="outline" className="mt-4" onClick={openSlotBot}>
           SlotBot에게 실험 결과 묻기
         </Button>
-        {botOpen && <ChatPanel key={experimentId} experimentId={experimentId} />}
       </> : reportError ? <>
         <p role="alert">{reportError}</p>
         {subscriptionRequired
           ? <Button asChild><a href="/pricing">Plus 구독 안내</a></Button>
           : <Button variant="outline" onClick={() => { setReportError(""); setRetry(retry + 1); }}>리포트 다시 불러오기</Button>}
-        {subscriptionRequired && <ChatPanel key={experimentId} experimentId={experimentId} />}
+        {subscriptionRequired && <Button variant="outline" onClick={openSlotBot}>SlotBot에게 실험 결과 묻기</Button>}
       </> : <p role="status">리포트를 불러오는 중이에요.</p>}
     </section>
   );

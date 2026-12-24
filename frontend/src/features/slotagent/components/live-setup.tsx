@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import type { ListCandidatesResponse, PlanProposalRequest, PlanProposalResponse, RegisterAgentResponse } from "@/types/contracts";
 import { autoCandidates, createExperiment, listCandidates, proposePlan, registerAgent, registerCandidate } from "../api";
 import { PilotChat } from "./pilot-chat";
-import { ChatPanel } from "./chat-panel";
+import { openSlotBot } from "./global-slotbot";
 
 // 실제 API 로 등록 → 후보 → 계획 제안 → 초안. 입력은 계약 모양 JSON 그대로 (검사는 백엔드가 함).
 function parse(text: string): unknown {
@@ -180,11 +180,12 @@ export function LiveSetup() {
       {proposal && <><dl className="friendly-facts mt-4"><dt>문항 유형</dt><dd>{proposal.n_templates}개</dd><dt>문항</dt><dd>{proposal.n_tasks}개</dd><dt>반복</dt><dd>{proposal.reps}번</dd><dt>전체 풀이</dt><dd>{proposal.trials}회</dd></dl>
         {proposal.warnings?.map((w) => <p key={w} className="banner">{w}</p>)}</>}
     </section>}
-    <ChatPanel>
+    <section className="card mt-4">
+      <Button variant="outline" onClick={openSlotBot}>SlotBot에게 실험 준비 묻기</Button>
       {versionId && slot && extra.length > 0 && Number.isSafeInteger(Number(packId)) && Number(packId) > 0 &&
         <PilotChat key={`${slot.slot_id}:${packId}`}
           context={{ agent_version_id: versionId, slot_id: slot.slot_id, pack_version_id: Number(packId) }} />}
-    </ChatPanel>
+    </section>
     {proposal && <div className="page-actions">
       {experimentId
         ? <Button onClick={() => { window.location.href = `/?experiment=${experimentId}`; }}>실험 #{experimentId} 실행 화면으로</Button>
