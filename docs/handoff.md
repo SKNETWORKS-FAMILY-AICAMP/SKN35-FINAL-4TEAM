@@ -1,5 +1,53 @@
 # 작업 인계 기록
 
+## 2026-12-24 · Claude(2번) · taemin (쓰기 인자의 null·생략을 같게 봄, 엔진 0.3.2, 0원, 커밋 안 함)
+
+- ①② 합의: 선택 인자이고 도구 스키마가 `null` 을 받지 않을 때만 `null` 을 생략과 같은 쓰기로 봄. 승인 비교와 실제 쓰기 실행에 같은 함수(`eng_strict_tools.drop_unused_nulls`). 실행 루프와 외부 에이전트 관문 둘 다.
+- 근거(Neon 읽기만): 본실험 H 의 막힌 `create_issue` 는 풀이 18개·쓰기 19건, 모두 승인 요청의 `labels`·`assignees` 만 `null` 이고 나머지는 같음. 두 칸은 선택 인자이고 배열만 받음.
+- 계속 구분: 값이 다름, 빈 목록, 필수 인자의 `null`, 스키마가 `null` 을 받는 인자. 설명 글에만 "null 이면 지움" 이라고 적은 도구는 못 가림.
+- `HARNESS_VERSION` 0.3.1 → 0.3.2. 서버와 러너 버전이 다르면 러너가 일을 못 받으므로 배포할 때 러너도 같이 새로 받아야 함. pack 9·본실험 점수·채점 코드는 그대로.
+- 읽기 도구는 안 바꿈: 안 쓰는 `null` 이 오면 전처럼 형식 오류(`strict_tools` 를 켠 에이전트만 뺌).
+- 확인: 전체 시험을 나눠 돌려 통과, ruff 0건. 뺀 것: `test_eng_docker.py`, `test_eng_practice_docker.py`, `test_eng_pilot.py::test_server_to_grading`. 실제 모델로는 안 돌림. 옛 기록 재생에서 `null` 차이로 막혔던 풀이는 어긋남으로 나올 수 있음.
+- 시험할 때 주의: 저장소 `.env` 의 `SLOTAGENT_PUBLIC_URL` 이 시험에 새면 401 로 99개가 실패함. 값을 비우고 돌리면 통과(`D:\final_test\null_args_1224\t.sh`).
+- 보낼 답: `D:\final_test\to_role2\null_args_reply_1224.md`(아직 안 보냄).
+
+## 2026-12-24 · Claude(1번) · taemin (멈춘 실험·누적 비용 점검 스크립트, 0원, 커밋 안 함)
+
+- 새 파일 `scripts/eng_ops_check.py`(읽기 전용 트랜잭션), 시험 `backend/tests/test_eng_ops_check.py`. 실행: `uv run --project backend python scripts/eng_ops_check.py [--minutes 30]`.
+- 멈춤 기준: 진행 중 실험에 실패 작업이 있거나, 풀이 시작·끝·비용 기록·작업 완료가 30분 동안 없음. 임대 연장은 진행으로 안 침. 이유(워커 없음, 회수 안 됨, 러너 꺼짐 등)도 출력.
+- 비용은 `sa_cost_ledger` 합계만. DB 밖에서 돌린 스크립트 비용은 빠짐.
+- 확인: 새 시험 5개 통과, ruff 0건, Neon 에서 한 번 실행(안 끝난 실험 0개, 누적 608,991원). 전체 시험은 안 함.
+- 안 한 것: 자동 알림, 화면 표시. `docker-compose.yml` 의 `worker` 에 `restart` 설정이 없어 죽으면 안 살아남(그대로 둠).
+
+## 2026-12-24 · Claude(1번) · taemin (에이전트·후보 등록 때 키 검사, 0원, 커밋 안 함)
+
+- 사용자 요청으로 ④ 파일 `intake/service.py` 의 `register_agent`·`register_candidate` 에 한 줄씩 추가: `checks.check_no_secrets(req)`. 명세 파일·러너·API 연결 등록과 후보 등록(오케스트레이터 초안 포함)에 모두 걸림.
+- 지시문뿐 아니라 이름·도구 설명·역할 지시문 등 요청의 모든 글자를 봄. 키로 보이면 저장 전에 `invalid_spec`(422). 오류에는 위치만 적고 값은 안 적음.
+- 찾는 것: OpenAI·Anthropic·DeepSeek(`sk-`), Google, AWS, GitHub, Slack 키와 PRIVATE KEY 블록. 접두사 없는 비밀번호·토큰은 못 찾음.
+- 확인: 등록·역할·에이전트 전체 후보·등록 API 시험 통과(2건 건너뜀), 고친 파일 ruff 0건. 전체 시험은 안 함. 계약·DB·화면 변경 없음.
+- 안 한 것: 이미 저장된 에이전트·후보 검사.
+- ④ 답(12/24): 키 검사는 코드·시험 결과를 본 뒤 `dev` 반영 여부를 알려 주기로 함. 검토용 `D:\final_test\to_role4\secret_check_review_1224.md`·`secret_check_1224.patch`. **답 오기 전에 `dev` 에 올리지 않음.**
+- ④ 답(12/24): 전체 소스 등록(B안)은 실행하지 않고 명세 초안만 만드는 범위로 줄이는 데 동의. 발표(12/30)는 A안 먼저, B안은 발표 뒤. 담당·시험용 소스는 그때 정함. 설계 글 `D:\final_test\to_role4\source_upload_design_1224.md`.
+
+## 2026-12-24 · Claude(2번) · taemin (탈퇴 0025 커밋, dev 합침, 0원, push 안 함)
+
+- 탈퇴 API·DB 0025 와 12/23 문서를 커밋하고 `origin/dev`(`e9193b47`, 챗봇 0024·화면 2차 수정)를 합침(`11bca098`). 충돌은 표 개수 시험 2곳뿐이라 46 으로 맞춤.
+- 다른 세션의 수정(러너 연결 코드, `null` 인자)은 커밋에 안 넣고 작업 폴더에 그대로 둠.
+- 전체 시험: 병합 커밋 `11bca098` 의 깨끗한 사본(`D:\final_test\full_test_1224`)에서 돌림. Docker 시험 파일 3개와 `test_server_to_grading` 은 뺌. 묶음이 시간 초과·부하로 못 끝낸 것은 따로 다시 돌려 **빠짐없이 한 번 이상 통과**(건너뜀은 실제 모델 등 따로 켜야 하는 시험). Ruff 0건.
+- PC 가 바쁠 때 흔들린 시험 2개: `test_eng_sql_limits::test_cost_receipt_bounded_retry[3]`(SQL 제한 30ms, 혼자 돌리면 통과), `test_eng_advance_idempotency::test_concurrent_analysis[True-True]`(연결 20개가 같은 행을 기다림, 잠금 한도 1초, 6번 중 2번 실패). 이번 병합은 엔진 코드를 안 바꿈.
+- 앞서 실패한 `test_slotbot_process_recovery` 도 통과. 메모리 부족 때문이었던 것으로 봄.
+- 작업 폴더의 커밋 안 된 다른 수정은 이 시험에 안 들어감.
+- `dev` 화면은 `/login?signup=1` 을 처리함. 동의 화면의 "보유·이용 기간: 회원 탈퇴 시까지"(`login-panel.tsx`)는 쓴 무료 비교 기록 1년 보관과 안 맞아 문구를 고쳐야 함(화면 담당).
+- 배포 순서는 아래 12/23 탈퇴 기록 그대로. Neon·AWS 는 안 건드림.
+
+## 2026-12-24 · Claude(1번) · taemin (Free 는 러너 연결 코드 못 받음, 0원, 커밋 안 함)
+
+- 빈틈: 구독이 끝나도 러너 에이전트는 남는데, 연결 코드 발급이 요금제를 안 봐서 Free 도 코드를 받을 수 있었음(비교 시작은 원래 막힘).
+- 고침: `eng_limits.check_runner_link` 를 `link-code` API 에서 부름(`limit_exceeded` 422). 화면은 구독일 때만 "연결 코드 받기" 를 보여 줌. 계약·DB 변경 없음. 이미 연결된 러너의 토큰은 그대로 쓸 수 있음.
+- 확인: 바뀐 요금제·러너 연결 시험, 에이전트 목록 화면 시험(PC·모바일), ruff·tsc. 전체 시험은 안 함.
+- 공용 Neon: 사용자 요청으로 user 6 을 직접 구독으로 바꿈(2027-01-23 까지, `sa_payments` 행 없음).
+- 주의: `origin/dev` 병합이 끝나지 않은 작업 폴더에서 고침. 충돌 파일(`test_eng_db.py`·`test_handoff_e2e.py`)과 스테이징은 안 건드림.
+
 ## 2026-12-23 · Claude(2번) · taemin (판정 모델만 실패로 본 4건 확정, 0원, 커밋 안 함)
 
 - 박민하가 trial 5267·5270·5273·8067 을 직접 확인함: **4건 모두 정답.** 아래 기록들의 "미확정"은 이걸로 끝남.
