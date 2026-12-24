@@ -1,7 +1,11 @@
+from urllib.parse import quote, urlencode
+from uuid import uuid4
+
 import psycopg
 from fastapi.testclient import TestClient
 from intake_demo_support import create_draft, drain_platform_trials, prepare_database
 from intake_demo_support import demo_db as demo_db
+from psycopg.conninfo import conninfo_to_dict
 
 from slotagent.api.eng_app import create_app
 from slotagent.common import session
@@ -79,15 +83,45 @@ def test_file_spec_to_final_report(demo_db, monkeypatch):
     report_id = reports[0]["report_id"]
     paths = [f"/api/experiments/{experiment_id}/status", f"/api/experiments/{experiment_id}/results?final=true",
              f"/api/reports/{report_id}", f"/api/reports/{report_id}/pdf"]
-    for expiry in ("-1 day", "1 day", "-1 day"):
+    monkeypatch.delenv("SLOTAGENT_CHAT_MODEL", raising=False)
+    options = conninfo_to_dict(demo_db)
+    database = quote(options.pop("dbname"), safe="")
+    monkeypatch.setenv("DATABASE_URL", f"postgresql:///{database}?{urlencode(options)}")
+
+    question = f"/api/chat/experiments/{experiment_id}/questions"
+    request_id = uuid4().hex
+    cached = None
+    for expiry in ("-1 day", "1 day", "-1 day", "1 day"):
         with connect() as conn:
             conn.execute("UPDATE sa_users SET plan='subscription',plan_expires_at=now()+%s::interval WHERE user_id=%s", (expiry, user))
+        active = expiry == "1 day"
         for path in paths:
             response = owner.get(path)
-            assert response.status_code == 200, response.text
+            assert response.status_code == (200 if active else 403), response.text
+            if not active:
+                assert response.json()["code"] == "subscription_required"
             assert other.get(path).status_code == 404
-        assert owner.get(paths[2]).json() == report.json()
-        assert owner.get(paths[3]).content.startswith(b"%PDF-")
-        question = f"/api/chat/experiments/{experiment_id}/questions"
-        assert owner.post(question, json={"text": "결과 알려줘"}).status_code == 200
-        assert other.post(question, json={"text": "결과 알려줘"}).status_code == 404
+        if active:
+            assert owner.get(paths[2]).json() == report.json()
+            assert owner.get(paths[3]).content.startswith(b"%PDF-")
+        assert owner.post(question, json={"text": "비용 알려줘"}).status_code == (200 if active else 403)
+        assert other.post(question, json={"text": "비용 알려줘"}).status_code == 404
+        answer = owner.post("/api/chat/ask", json={"text": "실험 비용 알려줘", "experiment_id": experiment_id})
+        assert answer.status_code == 200, answer.text
+        if active:
+            assert any(section["kind"] == "result" and section["available"] for section in answer.json()["sections"])
+            if cached is None:
+                cached = owner.post("/api/chat/ask", json={"text": "실험 비용 알려줘", "experiment_id": experiment_id, "request_id": request_id})
+                assert cached.status_code == 200
+        else:
+            assert answer.json()["sections"] == []
+            assert answer.json()["next_action"]["href"] == "/pricing"
+            assert "구독" in answer.json()["message"]
+            if cached is not None:
+                replay = owner.post("/api/chat/ask", json={"text": "실험 비용 알려줘", "experiment_id": experiment_id, "request_id": request_id})
+                assert replay.json()["sections"] == [] and replay.json()["next_action"]["href"] == "/pricing"
+                thread = cached.json()["thread_id"]
+                history = owner.get(f"/api/chat/history/{thread}").json()["messages"]
+                assert history and all(row.get("redacted") for row in history)
+    # The original result reappears upon renewal without changing persisted content.
+    assert owner.post("/api/chat/ask", json={"text": "실험 비용 알려줘", "experiment_id": experiment_id, "request_id": request_id}).json() == cached.json()

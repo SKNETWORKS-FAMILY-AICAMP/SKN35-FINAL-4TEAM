@@ -8,7 +8,7 @@
 """
 from __future__ import annotations
 
-API_CODES = {"invalid_spec", "invalid_plan", "limit_exceeded", "baseline_exists", "label_taken", "wrong_slot",
+API_CODES = {"invalid_spec", "invalid_plan", "limit_exceeded", "subscription_required", "baseline_exists", "label_taken", "wrong_slot",
              "immutable", "experiment_locked", "not_lockable", "not_found", "budget_exceeded", "proposal_stale",
              "idempotency_conflict", "not_resumable", "internal"}
 

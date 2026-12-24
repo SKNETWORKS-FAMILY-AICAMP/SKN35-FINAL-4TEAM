@@ -7,7 +7,7 @@ from uuid import UUID, uuid4
 from fastapi import APIRouter, Query, Request
 from pydantic import BaseModel, ConfigDict, StringConstraints
 
-from slotagent.api import eng_experiments, intake_chat
+from slotagent.api import eng_experiments, eng_limits, intake_chat
 from slotagent.api.eng_intake import _user
 from slotagent.api.intake_chat import ChatText, Id
 from slotagent.chatbot import audit, guide, history, results
@@ -41,6 +41,15 @@ def _labels(conn, experiment_id: int, user_id: int) -> list[str]:
     ).fetchall()]
 
 
+def _subscription_reply(thread_id: str) -> dict:
+    return {
+        "thread_id": thread_id, "route": "result", "intents": ["result"],
+        "aspects": [], "candidates": [], "source": "rules", "sections": [],
+        "message": eng_limits.SUBSCRIPTION_MESSAGE,
+        "next_action": {"label": "Plus 구독 안내", "href": "/pricing"},
+    }
+
+
 @router.post("/ask")
 def ask(request: Request, body: Question):
     user_id = _user()
@@ -54,7 +63,22 @@ def ask(request: Request, body: Question):
     cited = set()
 
     with request.app.state.connect() as conn, runtime.checkpointer(db.get_database_url()) as saver:
+        blocked = False
+
+        def allowed(experiment_id):
+            nonlocal blocked
+            try:
+                eng_limits.check_result_access(conn, user_id, experiment_id)
+            except CheckError as exc:
+                if exc.code != "subscription_required":
+                    raise
+                blocked = True
+                return False
+            return True
+
         def read_result(query):
+            if not allowed(query["experiment_id"]):
+                return None
             result = results.answer(
                 conn, query["experiment_id"], user_id, query["text"],
                 aspects=query["aspects"], candidates=query["candidates"],
@@ -68,7 +92,8 @@ def ask(request: Request, body: Question):
         readers = slotbot.Readers(
             result=read_result,
             guide=guide.retrieve,
-            status=lambda query: eng_experiments.status(conn, query["experiment_id"]),
+            status=lambda query: (eng_experiments.status(conn, query["experiment_id"])
+                                  if allowed(query["experiment_id"]) else None),
         )
         graph = slotbot.build(classifier=classifier, readers=readers).compile(checkpointer=saver)
 
@@ -91,8 +116,8 @@ def ask(request: Request, body: Question):
                                     operation="ask", payload=body.model_dump(exclude={"request_id"}))
             if event.response is not None:
                 for ref in event.cited:
-                    _labels(conn, ref, user_id)
-                return event.response
+                    allowed(ref)
+                return _subscription_reply(thread_id) if blocked else event.response
             answer = None
             if event.existing:
                 for snapshot in graph.get_state_history(config):
@@ -111,15 +136,30 @@ def ask(request: Request, body: Question):
                     query = section.get("query") or {}
                     data = section.get("data") or {}
                     if section.get("kind") == "result" and section.get("available") and query.get("experiment_id"):
-                        _labels(conn, query["experiment_id"], user_id)
+                        allowed(query["experiment_id"])
                         functions.append(("get_results", {k: query[k] for k in
                                           ("experiment_id", "aspects", "candidates")}, None))
                         if data.get("experiment_id") == query["experiment_id"]:
                             cited.add(query["experiment_id"])
                     if section.get("kind") == "status" and section.get("available"):
-                        _labels(conn, section["experiment_id"], user_id)
+                        allowed(section["experiment_id"])
                     if section.get("kind") == "prep" and section.get("handoff"):
-                        _labels(conn, section["handoff"]["experiment_id"], user_id)
+                        allowed(section["handoff"]["experiment_id"])
+            # Handoff/checkpoint replay can contain result-derived information;
+            # independently recheck every referenced experiment before returning.
+            for section in answer.get("sections", []):
+                if section.get("kind") == "prep" and section.get("handoff"):
+                    allowed(section["handoff"]["experiment_id"])
+            if blocked:
+                answer = _subscription_reply(thread_id)
+                functions.clear()
+                cited.clear()
+            elif any(section.get("kind") in {"result", "status"} and section.get("available")
+                     for section in answer.get("sections", [])) and eng_limits.subscription_expired(conn, user_id):
+                # Recent results are still accessible; renewal is optional and never blocks them.
+                answer = {**answer, "message": (answer.get("message", "") + " 구독 기간이 만료되었어요. "
+                                                "과거 결과도 보려면 Plus 구독을 갱신해 주세요.").strip(),
+                          "next_action": {"label": "Plus 구독 갱신", "href": "/pricing"}}
     # Generate only after the checkpoint and DB transaction have closed.
     # Never feed experimental data, user IDs or saved chat state to the answer model.
     if client is not None:
@@ -191,15 +231,23 @@ def read_history(request: Request, conversation_id: UUID,
     with request.app.state.connect() as conn:
         rows = history.messages(conn, user_id, conversation_id, limit, before)
         hidden = set()
+        subscription_hidden = set()
         for experiment_id in {ref for row in rows for ref in row["cited_experiment_ids"]}:
-            if conn.execute("SELECT 1 FROM sa_experiments WHERE experiment_id=%s AND created_by=%s",
-                            (experiment_id, user_id)).fetchone() is None:
+            try:
+                eng_limits.check_result_access(conn, user_id, experiment_id)
+            except CheckError as exc:
+                if exc.code not in {"not_found", "subscription_required"}:
+                    raise
                 hidden.add(experiment_id)
+                if exc.code == "subscription_required":
+                    subscription_hidden.add(experiment_id)
         # A cited turn may contain results anywhere in its text or function args.
         # Redact the whole affected row instead of exposing stale facts or hiding the entire conversation.
         for row in rows:
             if hidden.intersection(row["cited_experiment_ids"]):
-                row.update(content="조회할 수 없는 실험을 인용한 메시지입니다.",
+                row.update(content=(eng_limits.SUBSCRIPTION_MESSAGE
+                                    if subscription_hidden.intersection(row["cited_experiment_ids"])
+                                    else "조회할 수 없는 실험을 인용한 메시지입니다."),
                            function_name=None, function_args=None, cited_experiment_ids=[],
                            user_confirmed=None, redacted=True)
         return {"conversation_id": str(conversation_id), "messages": rows}

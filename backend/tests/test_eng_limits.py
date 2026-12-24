@@ -132,27 +132,33 @@ def test_runner_needs_subscription(member):
     assert client.post(code).status_code == 200
 
 
-def test_old_experiment_remains_visible_for_all_plans(member, experiment):
+def test_experiment_access_free_boundary_expiry_and_renewal(member, experiment):
     conn, _, user, client = member
     old = experiment[1]["experiment"]
     paths = [("GET", f"/api/experiments/{old}/status"), ("GET", f"/api/experiments/{old}/results"),
              ("GET", f"/api/experiments/{old}/comparison-summary"), ("POST", f"/api/chat/experiments/{old}/questions")]
 
-    def codes():
-        return [client.request(m, p, json={"text": "결과 알려줘"} if m == "POST" else None).status_code
-                for m, p in paths]
+    def responses():
+        return [client.request(m, p, json={"text": "비용 알려줘"} if m == "POST" else None) for m, p in paths]
 
-    baseline = codes()
+    baseline = [r.status_code for r in responses()]
     assert baseline[0] == 200 and baseline[2] == 200
-    for age in (8, 31, 365):
+    for age in (6, 7, 8, 31, 365):
         conn.execute("SET session_replication_role=replica")
         try:
-            conn.execute("UPDATE sa_experiments SET locked_at=now()-make_interval(days => %s) WHERE experiment_id=%s", (age, old))
+            conn.execute("""UPDATE sa_experiments SET locked_at=now()-make_interval(days => %s),
+                            created_at=now()-make_interval(days => %s) WHERE experiment_id=%s""", (age, age, old))
+            conn.execute("UPDATE sa_trials SET finished_at=now()-make_interval(days => %s) WHERE experiment_id=%s AND finished_at IS NOT NULL", (age, old))
         finally:
             conn.execute("SET session_replication_role=DEFAULT")
-        for expiry in ("-1 day", "1 day"):
+        for expiry in ("-1 day", "1 day", "-1 day", "1 day"):
             subscribe(conn, user, expiry)
-            assert codes() == baseline
+            got = responses()
+            if age >= 7 and expiry == "-1 day":
+                for response in got:
+                    refused(response, "구독", 403, "subscription_required")
+            else:
+                assert [r.status_code for r in got] == baseline
 
 
 def test_no_limits_when_login_is_off(member, monkeypatch):

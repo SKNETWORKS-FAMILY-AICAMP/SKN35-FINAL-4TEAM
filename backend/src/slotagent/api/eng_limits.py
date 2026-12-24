@@ -4,7 +4,7 @@
 등록         에이전트 3개 (보관한 것 빼고)       제한 없음
 러너         안 됨 (등록·연결 코드·시작)       됨
 비교 시작     연결한 로그인 제공자마다 1회        제한 없음   (탈퇴 뒤 다시 가입해도 쓴 횟수는 안 돌아옴)
-기록 보기     기간 제한 없음                   기간 제한 없음
+기록 보기     완료 후 7일                     활성 구독 중 기간 제한 없음
 
 구독이 끝나면 등록해 둔 것은 그대로 두고 새 등록·새 시작만 막습니다.
 """
@@ -63,3 +63,57 @@ def check_run(conn, user: int, experiment_id: int) -> None:
         _refuse("러너 연결은 구독에서 쓸 수 있습니다.")
     if not comparisons_left(conn, user):
         _refuse("무료 비교 횟수를 모두 썼습니다. 다른 로그인을 연결하면 1회씩 늘어납니다.")
+
+
+SUBSCRIPTION_MESSAGE = (
+    "무료 회원은 실험 완료 후 7일 동안 결과와 리포트를 조회할 수 있어요. "
+    "Plus 구독을 시작하거나 갱신하면 이전 결과와 리포트를 다시 조회할 수 있어요."
+)
+
+
+def check_result_access(conn, user: int, experiment_id: int) -> None:
+    """Check ownership first, then the effective plan; never delete historical data.
+
+    The final report is created in the completion transaction. For older terminal
+    experiments without a report, fall back to analysis/trial/lock timestamps.
+    Internal no-login mode retains its existing unrestricted behavior.
+    """
+    if not session.public_url():
+        if conn.execute("SELECT 1 FROM sa_experiments WHERE experiment_id=%s AND created_by=%s",
+                        (experiment_id, user)).fetchone() is None:
+            raise CheckError("not_found", ["실험을 찾을 수 없습니다."])
+        return
+    row = conn.execute(
+        f"""SELECT {PLAN}, e.status,
+                   coalesce(
+                     (SELECT min(ready_at) FROM (
+                        SELECT max(r.created_at) AS ready_at
+                        FROM sa_reports r JOIN sa_analyses a USING (analysis_id)
+                        WHERE r.experiment_id=e.experiment_id AND NOT a.is_interim
+                        GROUP BY r.analysis_id
+                        HAVING bool_or(r.kind='unified')
+                          OR count(*) FILTER (WHERE r.kind IN ('one_pager','detail'))=2
+                     ) ready),
+                     greatest(
+                       (SELECT max(a.created_at) FROM sa_analyses a WHERE a.experiment_id=e.experiment_id),
+                       (SELECT max(t.finished_at) FROM sa_trials t WHERE t.experiment_id=e.experiment_id),
+                       e.locked_at, e.created_at)
+                   ) + interval '7 days' <= now()
+            FROM sa_experiments e JOIN sa_users u ON u.user_id=e.created_by
+            WHERE e.experiment_id=%s AND e.created_by=%s""",
+        (experiment_id, user),
+    ).fetchone()
+    if row is None:
+        raise CheckError("not_found", ["실험을 찾을 수 없습니다."])
+    if row[0] == "free" and row[1] in ("done", "stopped", "failed") and row[2]:
+        raise CheckError("subscription_required", [SUBSCRIPTION_MESSAGE])
+
+
+def subscription_expired(conn, user: int) -> bool:
+    if not session.public_url():
+        return False
+    row = conn.execute(
+        "SELECT plan='subscription' AND (plan_expires_at IS NULL OR plan_expires_at <= now()) "
+        "FROM sa_users WHERE user_id=%s", (user,),
+    ).fetchone()
+    return bool(row and row[0])
