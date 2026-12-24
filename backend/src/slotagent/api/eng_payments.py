@@ -84,7 +84,8 @@ def success_route(request: Request, orderId: str = "", paymentKey: str = "", amo
     if price() is None:
         raise NotImplementedError("결제 설정이 없습니다.")
     with request.app.state.connect() as conn:
-        row = conn.execute("SELECT amount_krw, status, user_id FROM sa_payments WHERE order_id=%s", (orderId,)).fetchone()
+        row = conn.execute("""SELECT amount_krw, status, user_id FROM sa_payments JOIN sa_users USING (user_id)
+                               WHERE order_id=%s AND withdrawn_at IS NULL""", (orderId,)).fetchone()
         if row is None or not paymentKey or len(paymentKey) > 200 or amount != str(row[0]):
             return _back("failed")
         if row[1] == "paid":   # 새로고침

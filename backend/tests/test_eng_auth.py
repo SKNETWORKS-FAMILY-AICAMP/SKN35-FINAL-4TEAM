@@ -203,7 +203,7 @@ def test_chatbot_calls_api_as_the_same_user(browser, provider, draft, engine_db)
 
 def test_not_configured_or_bad_public_url(browser, provider, monkeypatch):
     client = browser()
-    assert client.get("/api/auth/options").json() == {"providers": ["google", "naver", "github"], "consent_version": "v1"}
+    assert client.get("/api/auth/options").json() == {"providers": ["google", "naver", "github"], "consent_version": "v1", "subscription_krw": None}
     assert client.post("/api/auth/google/login", json={"consent_version": "old"}).status_code == 422
     assert client.post("/api/diagnostics/external/basic", json={"questions": ["x"]}).status_code == 401
     monkeypatch.delenv("SLOTAGENT_NAVER_CLIENT_SECRET")

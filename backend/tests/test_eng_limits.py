@@ -11,6 +11,7 @@ from test_eng_api import draft as draft
 from test_eng_worker import engine_db as engine_db
 from test_eng_worker import experiment as experiment
 
+from slotagent.api import eng_auth
 from slotagent.api.eng_app import create_app
 from slotagent.common import session
 
@@ -217,3 +218,65 @@ def test_archive_keeps_started_experiment_and_is_owner_only(member):
         refused(client.post(f"/api/agents/{target}/archive"), "에이전트가 없습니다", 404, "not_found")
     assert theirs not in [a["agent_id"] for a in client.get("/api/agents").json()["agents"]]
     assert client.post(f"/api/agents/{mine}/delete").status_code == 422
+
+
+def test_withdrawal_ends_every_login_and_rejoining_gives_no_new_comparison(member, monkeypatch):
+    conn, exp, user, client = member
+    link(conn, user, "github")
+    link(conn, user, "naver")
+    assert client.delete("/api/auth/me").status_code == 501   # 비밀값이 없으면 쓴 횟수를 남길 수 없어 거절
+    monkeypatch.setenv("SLOTAGENT_AUTH_SECRET", "s" * 32)
+    monkeypatch.setenv("SLOTAGENT_CONSENT_VERSION", "v1")
+    conn.execute("INSERT INTO sa_user_consents(user_id,document_version,agreed) VALUES (%s,'v1',true)", (user,))
+    conn.execute("INSERT INTO sa_user_sessions(user_id,token_hash,expires_at) VALUES (%s,'other-device',now()+interval '1 day')", (user,))
+    agent_id, version = conn.execute(
+        """SELECT agent_id, agent_version_id FROM sa_agent_versions JOIN sa_agents USING (agent_id)
+            WHERE owner_id=%s LIMIT 1""", (user,)).fetchone()
+    conn.execute("""UPDATE sa_agents SET runner_token_hash='withdraw-token', runner_link_code_hash='withdraw-code',
+                           runner_link_expires_at=now()+interval '1 hour' WHERE agent_id=%s""", (agent_id,))
+    conn.execute("INSERT INTO sa_agent_version_shares(agent_version_id,document_version) VALUES (%s,'v1')", (version,))
+
+    assert run(client, exp).status_code == 200 and left(client) == 2
+    refused(client.delete("/api/auth/me"), "진행 중인 실험", code="invalid_spec")
+    assert left(client) == 2   # 거절되면 아무것도 안 바뀜
+    assert client.post(f"/api/experiments/{exp}/stop").status_code == 200
+    assert client.delete("/api/auth/me").status_code == 204
+
+    assert client.get("/api/auth/me").status_code == 401
+    count = lambda t: conn.execute(f"SELECT count(*) FROM {t} WHERE user_id=%s", (user,)).fetchone()[0]  # noqa: E731
+    assert (count("sa_user_identities"), count("sa_user_sessions")) == (0, 0)
+    assert conn.execute("SELECT name, email, plan, withdrawn_at IS NOT NULL FROM sa_users WHERE user_id=%s",
+                        (user,)).fetchone() == ("탈퇴한 사용자", None, "free", True)
+    assert conn.execute("SELECT agreed FROM sa_user_consents WHERE user_id=%s ORDER BY user_consent_id",
+                        (user,)).fetchall() == [(True,), (False,)]
+    assert conn.execute("SELECT count(*) FROM sa_agents WHERE owner_id=%s AND archived_at IS NULL", (user,)).fetchone()[0] == 0
+    assert conn.execute("SELECT runner_token_revoked_at IS NOT NULL, runner_link_code_hash FROM sa_agents WHERE agent_id=%s",
+                        (agent_id,)).fetchone() == (True, None)
+    assert conn.execute("SELECT revoked_at IS NOT NULL FROM sa_agent_version_shares WHERE agent_version_id=%s",
+                        (version,)).fetchone() == (True,)
+    assert conn.execute("SELECT count(*) FROM sa_experiments WHERE experiment_id=%s", (exp,)).fetchone()[0] == 1
+    kept = conn.execute("SELECT identity_hash FROM sa_free_used_identities").fetchall()
+    assert len(kept) == 1 and f"s-{user}" not in kept[0][0]   # 쓴 1회만, 원래 ID 없이
+    with pytest.raises(eng_auth.Refused):   # 연결하러 다녀오는 사이 탈퇴한 경우
+        eng_auth._sign_in(conn, "github", (f"s-{user}", None, "x"), {"link": user})
+
+    def rejoin():
+        """세 로그인을 차례로 다시 붙이며 남은 횟수를 봄."""
+        profile, seen = (f"s-{user}", None, "다시 온 사람"), []
+        token = eng_auth._sign_in(conn, "google", profile, {"consent": "v1"})
+        client.headers["Cookie"] = f"{session.cookie_name()}={token}"
+        me = client.get("/api/auth/me").json()
+        seen.append(me["comparisons_left"])
+        for provider in ("github", "naver"):
+            eng_auth._sign_in(conn, provider, profile, {"link": me["user_id"]})
+            seen.append(left(client))
+        assert me["user_id"] != user
+        return seen
+
+    assert rejoin() == [0, 1, 2]
+    assert client.delete("/api/auth/me").status_code == 204
+    assert rejoin() == [0, 1, 2]   # 탈퇴를 되풀이해도 같음
+    assert client.delete("/api/auth/me").status_code == 204
+    conn.execute("UPDATE sa_free_used_identities SET withdrawn_at=now() - interval '366 days'")
+    assert rejoin() == [1, 2, 3]
+    assert conn.execute("SELECT count(*) FROM sa_free_used_identities").fetchone()[0] == 0

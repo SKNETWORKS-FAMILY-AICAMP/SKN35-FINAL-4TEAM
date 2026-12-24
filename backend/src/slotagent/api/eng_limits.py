@@ -3,7 +3,7 @@
             무료                             구독
 등록         에이전트 3개 (보관한 것 빼고)       제한 없음
 러너         안 됨                            됨
-비교 시작     연결한 로그인 제공자마다 1회        제한 없음
+비교 시작     연결한 로그인 제공자마다 1회        제한 없음   (탈퇴 뒤 다시 가입해도 쓴 횟수는 안 돌아옴)
 기록 보기     끝난 실험 7일                    30일 (지난 기록은 숨기기만 하고 지우지 않음)
 
 구독이 끝나면 등록해 둔 것은 그대로 두고 새 등록·새 시작만 막습니다.
@@ -32,7 +32,7 @@ def _is_free(conn, user: int) -> bool:
 
 def comparisons_left(conn, user: int) -> int:
     """무료 사용자에게 남은 비교 횟수."""
-    linked = conn.execute("SELECT count(*) FROM sa_user_identities WHERE user_id=%s", (user,)).fetchone()[0]
+    linked = conn.execute("SELECT count(*) FROM sa_user_identities WHERE user_id=%s AND NOT free_used", (user,)).fetchone()[0]
     return max(0, linked - conn.execute(STARTED, (user,)).fetchone()[0])
 
 

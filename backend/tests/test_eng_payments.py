@@ -138,3 +138,11 @@ def test_payment_needs_login(member, toss):
     client = member[3]
     assert client.post("/api/payments", headers={"Cookie": ""}).status_code == 401
     assert client.post("/api/payments", headers={"Origin": "https://evil.example"}).status_code == 403
+
+
+def test_withdrawn_user_is_never_charged(member, toss):
+    conn, _, user, client = member
+    order_id = order(client)["order_id"]
+    assert client.get("/api/auth/options").json()["subscription_krw"] == 9900   # 로그인 전에도 보이는 가격
+    conn.execute("UPDATE sa_users SET email=NULL, withdrawn_at=now() WHERE user_id=%s", (user,))
+    assert back(client, order_id) == "failed" and toss["sent"] == []
