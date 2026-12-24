@@ -17,7 +17,7 @@ def index():
 
 
 def test_manual_sections_are_searchable(index):
-    assert len(index.sections) == 57
+    assert len(index.sections) == 59  # Includes GitHub import and the subscription-result access guide.
     assert all(section.path == guide.PUBLIC_MANUAL and section.document_version == "0.2" for section in index.sections)
     for section in index.sections:
         assert index.search(section.heading)[0].section == section
@@ -77,3 +77,13 @@ def test_security_question_returns_security_guidance(index):
     hits = index.search("명세 파일에 인증키를 넣어도 괜찮나요?")
     assert hits[0].section.heading == "데이터와 인증정보를 어떻게 보호해야 하나요?"
     assert "넣으면 안 됩니다" in hits[0].section.text
+
+
+def test_aws_service_and_connection_questions(index):
+    overview = index.search("SlotAgent는 어떤 서비스이고 어떻게 사용하나요?")
+    assert [hit.section.heading for hit in overview[:2]] == [
+        "SlotAgent란 무엇인가요?", "처음 사용한다면 어떤 순서로 진행하나요?",
+    ]
+    compare = index.search("파일명세, Runner, API 연결 방식의 차이점은 무엇인가요?")
+    assert compare[0].section.heading == "파일 명세, Runner, API 중 어떤 것을 선택해야 하나요?"
+    assert index.search("슬롯에이전트는 무슨 서비스인가요?")[0].section.heading == "SlotAgent란 무엇인가요?"

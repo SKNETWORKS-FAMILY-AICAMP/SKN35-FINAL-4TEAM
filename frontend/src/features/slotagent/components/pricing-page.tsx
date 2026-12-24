@@ -58,7 +58,7 @@ export function PricingPage() {
           <ul>
             <li><Check size={18} aria-hidden="true" /><span>에이전트 비교 <b>로그인 서비스마다 1회</b> (최대 3회)</span></li>
             <li><Check size={18} aria-hidden="true" /><span>에이전트 <b>3개</b>까지 등록</span></li>
-            <li><Check size={18} aria-hidden="true" /><span>실험 결과·리포트 <b>완료 후 7일</b> 조회</span></li>
+            <li><Check size={18} aria-hidden="true" /><span>실험 결과·리포트 <b>최초 최종 분석 후 7일</b> 조회</span></li>
             <li><Check size={18} aria-hidden="true" /><span>설정 파일을 올려 연결</span></li>
           </ul>
           {freeAction}

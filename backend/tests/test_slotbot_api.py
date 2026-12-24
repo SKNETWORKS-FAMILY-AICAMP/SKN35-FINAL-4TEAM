@@ -1,6 +1,7 @@
 import json
 import os
 from contextlib import contextmanager, nullcontext
+from datetime import UTC, datetime
 from urllib.parse import quote, urlencode
 from uuid import uuid4
 
@@ -30,6 +31,7 @@ class ExperimentStore:
     def __init__(self):
         self.chat_records = []
         self.audit_records = {}
+        self.experiments = {}
 
     def transaction(self):
         return nullcontext()
@@ -67,6 +69,11 @@ class ExperimentStore:
             return type("Row", (), {"fetchone": lambda _: (1,) if found else None})()
         if "SELECT 1" in sql:
             return self
+        if "SELECT experiment_id, status, created_at FROM sa_experiments" in sql:
+            assert "WHERE created_by=%s ORDER BY created_at DESC, experiment_id DESC LIMIT %s" in sql
+            user, limit = params
+            rows = sorted(self.experiments.get(user, []), key=lambda row: (row[2], row[0]), reverse=True)[:limit]
+            return type("Rows", (), {"fetchall": lambda _: rows})()
         assert "sa_experiment_candidates" in sql
         assert params == (7,)
         return self
@@ -490,6 +497,8 @@ def test_slotbot_api_answers_from_saved_report_and_recovers_candidate(bigger, en
 
 
 @pytest.mark.parametrize(("question", "heading"), [
+    ("SlotAgent는 어떤 서비스이고 어떻게 사용하나요?", "SlotAgent란 무엇인가요?"),
+    ("파일명세, Runner, API 연결 방식의 차이점은 무엇인가요?", "파일 명세, Runner, API 중 어떤 것을 선택해야 하나요?"),
     ("Runner란?", "Runner란 무엇인가요?"),
     ("소스코드 전체도 올려야 해?", "파일 명세"),
     ("외부 API 두 개를 어떻게 연결해서 비교해?", "API 연결: 외부 에이전트 두 개를 어떻게 비교하나요?"),
@@ -609,6 +618,66 @@ def test_slotbot_connection_follow_up_generator_receives_resolved_query(monkeypa
     prompts = [json.loads(request["messages"][-1]["content"]) for request in model.requests]
     assert all(set(prompt) == {"question", "documents"} for prompt in prompts)
     assert [prompt["question"] for prompt in prompts] == [first, resolved]
+
+
+def test_aws_connection_comparison_follow_up_and_recent_experiments(monkeypatch):
+    store, saver = ExperimentStore(), InMemorySaver()
+    now = datetime(2026, 12, 24, tzinfo=UTC)
+    store.experiments = {1: [(i, "done", now) for i in range(1, 13)], 2: [(99, "draft", now)]}
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "1")
+    monkeypatch.delenv("SLOTAGENT_CHAT_MODEL", raising=False)
+    monkeypatch.setattr(chat.db, "get_database_url", lambda: "unused")
+    monkeypatch.setattr(chat.runtime, "checkpointer", lambda _: nullcontext(saver))
+    client = TestClient(eng_app.create_app(connect=lambda: nullcontext(store)))
+    first = client.post("/api/chat/ask", json={"text": "파일명세, Runner, API 연결 방식의 차이점은 무엇인가요?"}).json()
+    assert first["route"] == "guide"
+    follow = client.post("/api/chat/ask", json={"text": "그중에서 설치 없이 가장 간편하게 연결하는 방법은 무엇인가요?", "thread_id": first["thread_id"]}).json()
+    assert follow["route"] == "guide"
+    assert "외부 API" in follow["sections"][0]["data"]["lines"][0]
+    assert store.chat_records[-2][5].obj["text"].startswith("파일 명세, Runner, 외부 API:")
+    question = "내가 진행한 최근 실험 목록을 보여줘."
+    response = client.post("/api/chat/ask", json={"text": question, "thread_id": first["thread_id"]})
+    assert response.status_code == 200, response.text
+    answer = response.json()
+    assert answer["route"] == "experiments" and answer["next_action"] is None
+    assert [item["experiment_id"] for item in answer["sections"][0]["data"]["experiments"]] == list(range(12, 2, -1))
+    assert store.chat_records[-2][5].obj == {"scope": "recent_experiments", "limit": 10}
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "2")
+    assert client.post("/api/chat/ask", json={"text": question, "thread_id": first["thread_id"]}).status_code == 404
+    other = client.post("/api/chat/ask", json={"text": question}).json()
+    assert [item["experiment_id"] for item in other["sections"][0]["data"]["experiments"]] == [99]
+    store.experiments[2] = []
+    empty = client.post("/api/chat/ask", json={"text": question}).json()
+    assert empty["sections"][0]["data"]["experiments"] == []
+
+
+def test_recent_experiments_postgres_permissions_and_replay(experiment, engine_db, monkeypatch):
+    conn, ids = experiment
+    experiment_id = ids["experiment"]
+    owner, status = conn.execute(
+        "SELECT created_by, status FROM sa_experiments WHERE experiment_id=%s", (experiment_id,),
+    ).fetchone()
+    other, = conn.execute("INSERT INTO sa_users(email,name) VALUES (%s,'list test') RETURNING user_id",
+                          (f"{uuid4().hex}@example.test",)).fetchone()
+    options = conninfo_to_dict(engine_db)
+    database = quote(options.pop("dbname"), safe="")
+    monkeypatch.setenv("DATABASE_URL", f"postgresql:///{database}?{urlencode(options)}")
+    monkeypatch.setenv("SLOTAGENT_USER_ID", str(owner))
+    monkeypatch.delenv("SLOTAGENT_CHAT_MODEL", raising=False)
+    client = TestClient(eng_app.create_app(connect=lambda: psycopg.connect(engine_db, autocommit=True)))
+    request = {"text": "내가 진행한 최근 실험 목록을 보여줘.", "request_id": uuid4().hex}
+    response = client.post("/api/chat/ask", json=request)
+    assert response.status_code == 200, response.text
+    answer = response.json()
+    items = answer["sections"][0]["data"]["experiments"]
+    assert [(item["experiment_id"], item["status"]) for item in items] == [(experiment_id, status)]
+    assert client.post("/api/chat/ask", json=request).json() == answer
+    messages = client.get(f"/api/chat/history/{answer['thread_id']}").json()["messages"]
+    assert [m["role"] for m in messages] == ["user", "function", "assistant"]
+    monkeypatch.setenv("SLOTAGENT_USER_ID", str(other))
+    assert client.post("/api/chat/ask", json={"text": request["text"], "thread_id": answer["thread_id"]}).status_code == 404
+    empty = client.post("/api/chat/ask", json={"text": request["text"]}).json()
+    assert empty["sections"][0]["data"]["experiments"] == []
 
 
 def test_slotbot_api_guide_generates_only_after_retrieval(monkeypatch):

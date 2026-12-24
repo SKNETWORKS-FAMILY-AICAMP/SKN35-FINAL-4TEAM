@@ -20,6 +20,7 @@ from slotagent.orchestrator import runtime
 
 router = APIRouter(prefix="/api/chat")
 ThreadId = Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{32}$")]
+RECENT_EXPERIMENT_LIMIT = 10
 
 
 class Question(BaseModel):
@@ -48,6 +49,27 @@ def _subscription_reply(thread_id: str) -> dict:
         "message": eng_limits.SUBSCRIPTION_MESSAGE,
         "next_action": {"label": "Plus 구독 안내", "href": "/pricing"},
     }
+
+
+def _recent_experiments(conn, user_id: int) -> dict:
+    rows = conn.execute(
+        "SELECT experiment_id, status, created_at FROM sa_experiments "
+        "WHERE created_by=%s ORDER BY created_at DESC, experiment_id DESC LIMIT %s",
+        (user_id, RECENT_EXPERIMENT_LIMIT),
+    ).fetchall()
+    items = []
+    locked_count = 0
+    for experiment_id, status, created_at in rows:
+        if eng_limits.session.public_url():
+            try:
+                eng_limits.check_result_access(conn, user_id, experiment_id)
+            except CheckError as exc:
+                if exc.code != "subscription_required":
+                    raise
+                locked_count += 1
+                continue
+        items.append({"experiment_id": experiment_id, "status": status, "created_at": created_at.isoformat()})
+    return {"experiments": items, "limit": RECENT_EXPERIMENT_LIMIT, "locked_count": locked_count}
 
 
 @router.post("/ask")
@@ -94,6 +116,7 @@ def ask(request: Request, body: Question):
             guide=guide.retrieve,
             status=lambda query: (eng_experiments.status(conn, query["experiment_id"])
                                   if allowed(query["experiment_id"]) else None),
+            experiments=lambda query: _recent_experiments(conn, user_id),
         )
         graph = slotbot.build(classifier=classifier, readers=readers).compile(checkpointer=saver)
 
@@ -143,6 +166,9 @@ def ask(request: Request, body: Question):
                             cited.add(query["experiment_id"])
                     if section.get("kind") == "status" and section.get("available"):
                         allowed(section["experiment_id"])
+                    if section.get("kind") == "experiments" and section.get("available"):
+                        for item in data.get("experiments", []):
+                            allowed(item["experiment_id"])
                     if section.get("kind") == "prep" and section.get("handoff"):
                         allowed(section["handoff"]["experiment_id"])
             # Handoff/checkpoint replay can contain result-derived information;
@@ -154,7 +180,11 @@ def ask(request: Request, body: Question):
                 answer = _subscription_reply(thread_id)
                 functions.clear()
                 cited.clear()
-            elif any(section.get("kind") in {"result", "status"} and section.get("available")
+            elif any(section.get("kind") == "experiments" and (section.get("data") or {}).get("locked_count")
+                     for section in answer.get("sections", [])):
+                answer = {**answer, "message": eng_limits.SUBSCRIPTION_MESSAGE,
+                          "next_action": {"label": "Plus 구독 안내", "href": "/pricing"}}
+            elif any(section.get("kind") in {"result", "status", "experiments"} and section.get("available")
                      for section in answer.get("sections", [])) and eng_limits.subscription_expired(conn, user_id):
                 # Recent results are still accessible; renewal is optional and never blocks them.
                 answer = {**answer, "message": (answer.get("message", "") + " 구독 기간이 만료되었어요. "
@@ -183,6 +213,10 @@ def ask(request: Request, body: Question):
         elif section.get("kind") == "status" and section.get("available"):
             functions.append(("get_status", {"experiment_id": section["experiment_id"]}, None))
             cited.add(section["experiment_id"])
+        elif section.get("kind") == "experiments" and section.get("available"):
+            # Existing audit-only read action; no new DB function enum or LLM tool.
+            functions.append(("get_results", {"scope": "recent_experiments", "limit": RECENT_EXPERIMENT_LIMIT}, None))
+            cited.update(item["experiment_id"] for item in section["data"]["experiments"])
         elif section.get("kind") == "prep" and section.get("handoff"):
             cited.add(section["handoff"]["experiment_id"])
     with request.app.state.connect() as conn:
