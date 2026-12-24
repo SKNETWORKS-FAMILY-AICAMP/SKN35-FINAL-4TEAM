@@ -34,7 +34,8 @@ PHASE1_KINDS = ("tool_bundle", "custom_tool", "tool_search")   # 기획서 1.3: 
 # 실행할 수 있는 후보 종류. 프롬프트는 기획서 1.3 5주차(12/09 사용자 결정)부터: 도구는 그대로, 지시문만 바꿈.
 # 오케스트레이터 후보 고르기는 Tool 자리(PHASE1_KINDS)만 그대로 봄.
 RUNNABLE_KINDS = (*PHASE1_KINDS, "prompt", "whole_agent")
-HARNESS_VERSION = "0.3.1"   # 0.3.1: 모델 출력 잘림을 별도 종료 사유로 저장 (12/13)
+# 0.3.1: 모델 출력 잘림을 별도 종료 사유로 저장 (12/13). 0.3.2: 쓰기의 안 쓰는 선택 인자 null 을 생략과 같게 봄 (12/24)
+HARNESS_VERSION = "0.3.2"
 DEFAULT_RUNTIME = {"max_steps": 30, "timeout_sec": 300, "max_api_retries": 3}
 
 

@@ -13,6 +13,7 @@ import json
 from slotagent.common import contracts
 from slotagent.common.confirmation import approved_write, argument_values, fixed_response
 from slotagent.engine import fixed_tools, write_scenario
+from slotagent.engine.eng_strict_tools import drop_unused_nulls
 from slotagent.engine.tracing import storable_args
 
 CONFIRM = "request_user_confirmation"
@@ -151,12 +152,16 @@ class WriteProxy:
     def handles(self, name: str) -> bool:
         return name in self.builtins or name in self.writes
 
+    def without_nulls(self, name: str, args: dict) -> dict:
+        """쓰기 인자를 도구 스키마로 검사하기 전의 모양. 승인 비교와 같은 규칙이라 null 과 생략이 실행에서도 같습니다."""
+        return drop_unused_nulls(self.definitions[name]["parameters"], args) if name in self.writes else args
+
     def normalize(self, name: str, args: dict) -> dict:
         """기록과 승인 비교에 쓰는 전체 인자. 모델이 낸 원문은 llm span 의 tool_calls 에 남습니다."""
         if not storable_args(args):
             raise InvalidCall("유한하지 않은 숫자이거나 중첩이 너무 깊습니다.")
         if name in self.writes:
-            return fill_defaults(self.definitions[name]["parameters"], args)
+            return fill_defaults(self.definitions[name]["parameters"], self.without_nulls(name, args))
         if name == CONFIRM:
             try:
                 contracts.validate("confirmation", args, part="request")
@@ -165,7 +170,8 @@ class WriteProxy:
             target = self.definitions.get(args["action"]["tool_name"])
             if target is not None:
                 args = copy.deepcopy(args)
-                args["action"]["arguments"] = fill_defaults(target["parameters"], args["action"]["arguments"])
+                asked = drop_unused_nulls(target["parameters"], args["action"]["arguments"])
+                args["action"]["arguments"] = fill_defaults(target["parameters"], asked)
         return args
 
     def run(self, name: str, args: dict, span: dict, spans: list[dict], seconds: float = 0) -> tuple[str, dict]:

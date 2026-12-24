@@ -128,8 +128,8 @@ def strict_schema(schema: dict) -> dict:
     return {**shown, **({"description": note} if note else {})}
 
 
-def _read(node, value):
-    if isinstance(value, str) and _is_text(node):
+def _read(node, value, text=True):
+    if text and isinstance(value, str) and _is_text(node):
         try:
             value = read_answer_json(value)   # 중복 키·NaN·깊은 중첩은 거절
         except RulePolicyRequired:
@@ -138,17 +138,23 @@ def _read(node, value):
         return value
     node = _nullable_of(node) or node
     if isinstance(value, dict) and isinstance(node.get("properties"), dict):
-        return _arguments(node, value)
+        return _arguments(node, value, text)
     if isinstance(value, list) and isinstance(node.get("items"), dict):
-        return [_read(node["items"], item) for item in value]
+        return [_read(node["items"], item, text) for item in value]
     return value
 
 
-def _arguments(node: dict, args: dict) -> dict:
+def _arguments(node: dict, args: dict, text: bool = True) -> dict:
     properties, needed = node.get("properties", {}), node.get("required", [])
-    return {name: _read(properties[name], value) if name in properties else value for name, value in args.items()
+    return {name: _read(properties[name], value, text) if name in properties else value for name, value in args.items()
             if not (value is None and name in properties and name not in needed
                     and not Draft202012Validator(properties[name]).is_valid(None))}
+
+
+def drop_unused_nulls(schema: dict, args: dict) -> dict:
+    """안 쓴다는 뜻의 null 만 뺍니다: 선택 인자이고 도구 스키마가 null 을 받지 않을 때. 글은 풀지 않습니다.
+    필수 인자와, null 을 받는다고 적은 인자(삭제·초기화일 수 있음)는 그대로 둡니다."""
+    return _arguments(resolve(schema), args, text=False)
 
 
 def original_arguments(schema: dict, args: dict) -> dict:

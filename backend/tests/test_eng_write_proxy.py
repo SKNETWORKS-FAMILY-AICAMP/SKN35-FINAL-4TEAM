@@ -315,6 +315,53 @@ def test_confirmation_tool_lists_only_write_tool_names():
     assert flags(trace) == [False]
 
 
+LISTS = {"labels": {"type": "array", "items": {"type": "string"}}, "assignees": {"type": "array", "items": {"type": "string"}}}
+UNUSED = {"labels": None, "assignees": None}
+
+
+def issue_tool(change=None, required=()):
+    snap = snapshot()
+    tool = next(t for t in snap["tools"] if t["name"] == "create_issue")
+    tool["parameters"]["properties"].update(copy.deepcopy(LISTS) | (change or {}))
+    tool["parameters"]["required"] = [*tool["parameters"]["required"], *required]
+    return snap
+
+
+@pytest.mark.parametrize("asked,written", [(UNUSED, {}), ({}, UNUSED), (UNUSED, UNUSED), ({"labels": None}, {"assignees": None})])
+def test_unused_null_equals_omitted_in_approval_and_write(asked, written):
+    """본실험 H 의 막힌 쓰기 모양(②와 합의, 12/24): 요청과 쓰기 어느 쪽이 null 이어도 같은 쓰기이고, 실행 인자에는 null 이 없음."""
+    trace, _ = run([confirm("create_issue", ISSUE | asked), call("create_issue", **ISSUE | written)], "끝",
+                   confirmation=APPROVE, snap=issue_tool())
+    assert flags(trace) == [True] and trace["write_intents"][0]["payload"] == ISSUE
+    assert [s.get("error") for s in tools(trace)] == [None, None] and tools(trace)[1]["tool_args"] == ISSUE
+
+
+@pytest.mark.parametrize("asked,written", [
+    ({}, {"title": "바뀜"}), ({}, {"repo": "other"}), ({}, {"labels": ["bug"]}), ({"labels": ["bug"]}, {}),
+    ({"labels": ["bug"]}, {"labels": None}), ({}, {"labels": []}),   # 빈 목록은 null 이 아님
+])
+def test_other_differences_are_still_blocked(asked, written):
+    trace, _ = run([confirm("create_issue", ISSUE | UNUSED | asked), call("create_issue", **ISSUE | written)], "끝",
+                   confirmation=APPROVE, snap=issue_tool())
+    assert flags(trace) == [False] and tools(trace)[1]["attributes"]["write_status"] == "blocked"
+
+
+@pytest.mark.parametrize("asked,written", [({"milestone": None}, {}), ({}, {"milestone": None})])
+def test_null_with_its_own_meaning_is_not_omitted(asked, written):
+    """null 을 받는다고 적은 인자(예: 마일스톤 지우기)는 생략과 다름."""
+    snap = issue_tool({"milestone": {"type": ["integer", "null"], "description": "null 이면 지움"}})
+    trace, _ = run([confirm("create_issue", ISSUE | asked), call("create_issue", **ISSUE | written)], "끝",
+                   confirmation=APPROVE, snap=snap)
+    assert flags(trace) == [False]
+
+
+@pytest.mark.parametrize("written", [ISSUE, ISSUE | {"labels": None}, ISSUE | {"labels": ["bug"], "title": None}])
+def test_required_arguments_stay_required(written):
+    trace, _ = run([confirm("create_issue", written), call("create_issue", **written)], "끝",
+                   confirmation=APPROVE, snap=issue_tool(required=["labels"]))
+    assert tools(trace)[1]["error"] == "agent_invalid_tool_call" and trace["write_intents"] == []
+
+
 @pytest.mark.parametrize("mode", ["test_space", "dry_run"])
 def test_sent_write_modes_only_send_approved_writes(mode):
     """test_space·dry_run: 승인된 쓰기만 연결(send_write)로 보내고 결과 원문을 돌려줌. 막힌 쓰기·읽기는 안 보냄.
