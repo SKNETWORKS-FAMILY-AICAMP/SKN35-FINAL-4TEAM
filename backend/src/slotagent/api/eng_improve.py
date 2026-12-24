@@ -16,6 +16,7 @@ from threading import Lock
 
 from fastapi import APIRouter, Request
 
+from slotagent.api import eng_limits
 from slotagent.api.eng_experiments import ExperimentId, _check_owner
 from slotagent.common.checks import CheckError
 from slotagent.common.hashing import canonical_hash
@@ -72,7 +73,7 @@ def _work(connect, run_id: int, experiment_id: int, slot_id: int, model, provide
 @router.post("/{experiment_id}/drafts")
 def drafts_route(request: Request, experiment_id: ExperimentId):
     with request.app.state.connect() as conn:
-        _check_owner(conn, experiment_id)
+        eng_limits.check_result_access(conn, _check_owner(conn, experiment_id), experiment_id)   # 결과를 볼 수 있을 때만
         status, slot_id, version_id = conn.execute(
             "SELECT status, slot_id, agent_version_id FROM sa_experiments WHERE experiment_id=%s", (experiment_id,)).fetchone()
         if status != "done":

@@ -13,6 +13,7 @@ from test_eng_worker import engine_db as engine_db
 
 from slotagent.api import eng_improve
 from slotagent.api.eng_app import create_app
+from slotagent.common.checks import CheckError
 from slotagent.orchestrator import improve
 
 
@@ -95,6 +96,11 @@ def test_refuses_held_unfinished_and_other_users(ready, monkeypatch):
     conn.execute("UPDATE sa_experiments SET status='running' WHERE experiment_id=%s", (exp,))
     refused(client.post(url), 422, "invalid_spec")
     conn.execute("UPDATE sa_experiments SET status='done' WHERE experiment_id=%s", (exp,))
+    def expired(*_):
+        raise CheckError("subscription_required", ["기간이 지났습니다."])
+    with monkeypatch.context() as m:   # 결과를 볼 수 없으면 초안도 못 만듦
+        m.setattr(eng_improve.eng_limits, "check_result_access", expired)
+        assert client.post(url).json()["code"] == "subscription_required"
     monkeypatch.setenv("SLOTAGENT_USER_ID", str(2**40))
     refused(client.post(url), 404, "not_found")
     assert eng_improve._jobs == {}
