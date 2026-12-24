@@ -1,6 +1,6 @@
 """① 소셜 가입·로그인 (구글·네이버·깃허브). 가입과 로그인은 같은 흐름입니다.
 
-GET  /api/auth/options               켜진 제공자와 지금 동의 문서 버전
+GET  /api/auth/options               켜진 제공자, 지금 동의 문서 버전, 구독 가격(없으면 null)
 POST /api/auth/{provider}/login      {consent_version?, link?} → {authorize_url}. 화면이 그 주소로 이동
 GET  /api/auth/{provider}/callback   제공자가 돌려보내는 곳. 끝나면 화면 / 로 (계정 연결은 /login), 실패하면 /login?error=<코드> 로
 GET  /api/auth/me                    로그인한 사용자
@@ -221,7 +221,9 @@ def _sign_in(conn, provider: str, profile: tuple[str, str | None, str], flow: di
 def options_route():
     ready = session.public_url() and _consent_version()
     return {"providers": [name for name in PROVIDERS if ready and _credentials(name)],
-            "consent_version": _consent_version() or None}
+            "consent_version": _consent_version() or None,
+            # 로그인 전 요금제 화면도 가격을 보이게 (① 12/23 합의). 결제를 켜지 않은 서버면 None
+            "subscription_krw": eng_payments.price()}
 
 
 @router.post("/{provider}/login")
