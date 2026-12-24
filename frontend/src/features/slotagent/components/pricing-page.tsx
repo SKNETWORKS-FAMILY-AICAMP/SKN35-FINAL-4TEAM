@@ -72,7 +72,7 @@ export function PricingPage() {
             <li><Check size={18} aria-hidden="true" /><span><b>에이전트 비교 제한 없음</b></span></li>
             <li><Check size={18} aria-hidden="true" /><span>에이전트 <b>제한 없이</b> 등록</span></li>
             <li><Check size={18} aria-hidden="true" /><span>구독 중 과거 실험 결과·리포트 <b>기간 제한 없이</b> 조회</span></li>
-            <li><Check size={18} aria-hidden="true" /><span>Free 연결 방식 + <b>Runner</b> <span className="hm-badge">준비 중</span></span></li>
+            <li><Check size={18} aria-hidden="true" /><span>Free 연결 방식 + <b>Runner</b></span></li>
           </ul>
           {plusAction}
           {price === null && !checking && account.status !== "off" && <p className="hm-plan-note">가격은 정해지면 알려 드려요.</p>}
