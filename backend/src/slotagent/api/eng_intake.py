@@ -16,13 +16,14 @@ import os
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Body, Path, Request, Response
+from fastapi.responses import JSONResponse
 
 from slotagent.api import eng_limits
 from slotagent.common import contracts, session
 from slotagent.common.checks import CheckError
 from slotagent.common.hashing import canonical_hash
 from slotagent.engine.advance import comparison_kind, complete_analysis_ids, final_analysis_id
-from slotagent.intake import service
+from slotagent.intake import github_spec, service
 
 router = APIRouter(prefix="/api")
 Id = Annotated[int, Path(ge=1, le=2**63 - 1)]
@@ -57,6 +58,16 @@ def _checked(body, part: str) -> dict:
     if errs := contracts.errors("api", body, part=part):
         raise CheckError("invalid_spec", errs[:5])
     return body
+
+
+@router.post("/agent-spec/github")
+def import_github_spec(body: Annotated[dict, Body()]):
+    _user()
+    if contracts.errors("api", body, part="github_spec_request"):
+        raise CheckError("invalid_spec", ["GitHub 저장소와 파일 경로를 확인해 주세요."])
+    content = github_spec.fetch_spec(**body)
+    return JSONResponse(contracts.validate("api", content, part="github_spec_response"),
+                        headers={"Cache-Control": "no-store"})
 
 
 @router.post("/agents")
@@ -189,7 +200,6 @@ def read_comparison_summary(request: Request, experiment_id: Id):
         ).fetchone()
         if owner is None:
             raise CheckError("not_found", ["실험이 없습니다."])
-        eng_limits.check_retention(conn, user, experiment_id)
         kind = comparison_kind(conn, experiment_id)
         summary = None
         if kind == "e3" and (analyses := complete_analysis_ids(conn, experiment_id)):
@@ -215,13 +225,16 @@ def read_report(request: Request, report_id: Id):
         ).fetchone()
         if row is None or comparison_kind(conn, row[0]) == "e3" or final_analysis_id(conn, row[0]) != row[1]:
             raise CheckError("not_found", ["최종 리포트를 찾을 수 없습니다."])
-        eng_limits.check_retention(conn, user_id, row[0])
         from slotagent.reports import with_followup_evidence
         from slotagent.reports.comparison_table import with_comparison_table
+        from slotagent.reports.public_view import public_content
         content = with_followup_evidence(conn, row[1], row[2])
         # Both the web response and PDF use this read-only projection. Do not
         # persist the formatted copy of the existing comparison rows.
         content = with_comparison_table(conn, row[1], content)
+        # Keep the internal validation (including kind-dependent detail) before projecting.
+        contracts.validate("report_content", content)
+        content = public_content(content)
     return contracts.validate(
         "api", {"report_id": report_id, "experiment_id": row[0], "content": content},
         part="report_response",

@@ -48,8 +48,9 @@ async function main() {
     assert.equal(data.trials.finished, data.trials_total);
     const result = await page.request.get(`/api/experiments/${experimentId}/results?final=true`);
     assert.equal(result.status(), 200);
-    const { reports } = await result.json();
-    assert.equal(reports[0].kind, "unified");
+    const { reports, primary_report_id } = await result.json();
+    assert.equal(primary_report_id, reports[0].report_id);
+    assert.deepEqual(Object.keys(reports[0]), ["report_id"]);
     assert.equal(await pdf.getAttribute("href"), `/api/reports/${reports[0].report_id}/pdf`);
     console.log(`Browser demo passed. Experiment ${experimentId}, ${data.trials_total} trials, report ${reports[0].report_id}.`);
   } catch (error) {

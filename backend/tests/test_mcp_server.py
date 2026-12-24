@@ -61,18 +61,22 @@ def test_get_results_returns_stored_values(experiment):
     assert out["status"]["latest_analysis_id"] == an
     (c,) = out["analysis"]["comparisons"]
     assert (c["metric"], float(c["diff"]), float(c["p_value"]), c["verdict"]) == ("success_rate", 0.125, 0.21, "reject")
-    assert sorted(r["kind"] for r in out["reports"]) == ["unified"]
+    assert len(out["reports"]) == 1 and "kind" not in out["reports"][0]
+    assert out["primary_report_id"] == out["reports"][0]["report_id"]
     rep = server.call(conn, "write_report", {"report_id": out["reports"][0]["report_id"]})
     assert (rep["experiment_id"], rep["content"]) == (exp, {})
-    assert "audience" not in rep
+    assert "audience" not in rep and "kind" not in rep
     assert rep["cited_experiment_ids"] == [exp]
 
 
 def test_write_report_unified_preserves_stored_content(monkeypatch):
-    row = {"report_id": 1, "experiment_id": 2, "kind": "unified", "content": {"success_rate": 0.935}}
+    row = {"report_id": 1, "experiment_id": 2, "kind": "unified", "content": {"kind": "unified", "success_rate": 0.935, "evidence": [{"kind": "trial"}]}}
     monkeypatch.setattr(server, "_one", lambda conn, sql, params: row.copy())
     result = server.call(None, "write_report", {"report_id": 1})
-    assert result == {**row, "cited_experiment_ids": [2], "note": server.NUMBERS}
+    assert result == {"report_id": 1, "experiment_id": 2,
+                      "content": {"success_rate": 0.935, "evidence": [{"kind": "trial"}]},
+                      "cited_experiment_ids": [2], "note": server.NUMBERS}
+    assert row["kind"] == row["content"]["kind"] == "unified"
 
 
 def _stored_report_for_summary(experiment):
@@ -80,7 +84,7 @@ def _stored_report_for_summary(experiment):
     content = {"success_rate_percent": 93.5, "verdict": "hold"}
     report_id, = conn.execute(
         "UPDATE sa_reports SET content=%s WHERE analysis_id=%s RETURNING report_id",
-        (Jsonb(content), analysis_id),
+        (Jsonb({**content, "kind": "unified"}), analysis_id),
     ).fetchone()
     return conn, exp, report_id, content
 
@@ -88,7 +92,12 @@ def _stored_report_for_summary(experiment):
 def test_write_report_reads_nonempty_postgres_content(experiment):
     conn, exp, report_id, content = _stored_report_for_summary(experiment)
     result = server.call(conn, "write_report", {"report_id": report_id})
-    assert result["content"] == content
+    assert result["content"] == content and "kind" not in result
+    stored, = conn.execute("SELECT content FROM sa_reports WHERE report_id=%s", (report_id,)).fetchone()
+    assert stored == {**content, "kind": "unified"}
+    results = server.call(conn, "get_results", {"experiment_id": exp})
+    assert results["primary_report_id"] == report_id and results["reports"][0]["content"] == content
+    assert "kind" not in results["reports"][0]
     assert result["cited_experiment_ids"] == [exp]
     assert "audience" not in result
 
@@ -139,7 +148,8 @@ def test_done_experiment_reads_final_analysis_not_latest(experiment):
     newer = analysis(conn, ids, grading(conn, ids, regrade=True))
     out = server.call(conn, "get_results", {"experiment_id": exp})
     assert out["status"]["status"] == "done" and out["status"]["latest_analysis_id"] == newer > an
-    assert out["analysis"]["analysis_id"] == an and sorted(r["kind"] for r in out["reports"]) == ["unified"]
+    assert out["analysis"]["analysis_id"] == an and len(out["reports"]) == 1
+    assert out["primary_report_id"] == out["reports"][0]["report_id"] and "kind" not in out["reports"][0]
 
 
 @pytest.mark.parametrize(

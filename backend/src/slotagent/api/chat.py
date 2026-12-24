@@ -7,7 +7,7 @@ from uuid import UUID, uuid4
 from fastapi import APIRouter, Query, Request
 from pydantic import BaseModel, ConfigDict, StringConstraints
 
-from slotagent.api import eng_experiments, eng_limits, intake_chat
+from slotagent.api import eng_experiments, intake_chat
 from slotagent.api.eng_intake import _user
 from slotagent.api.intake_chat import ChatText, Id
 from slotagent.chatbot import audit, guide, history, results
@@ -36,7 +36,6 @@ def _labels(conn, experiment_id: int, user_id: int) -> list[str]:
         "SELECT 1 FROM sa_experiments WHERE experiment_id=%s AND created_by=%s", (experiment_id, user_id),
     ).fetchone() is None:
         raise CheckError("not_found", ["실험을 찾을 수 없습니다."])
-    eng_limits.check_retention(conn, user_id, experiment_id)
     return [label for (label,) in conn.execute(
         "SELECT label FROM sa_experiment_candidates WHERE experiment_id=%s ORDER BY label", (experiment_id,),
     ).fetchall()]
@@ -126,17 +125,21 @@ def ask(request: Request, body: Question):
     if client is not None:
         generator = GuideAnswerer(client, provider, model)
         answer = {**answer, "sections": [
-            {**section, "data": generator.generate(body.text, section["data"])}
+            {**section, "data": generator.generate((section.get("query") or {}).get("text", body.text),
+                                                   section["data"])}
             if section.get("kind") == "guide" and isinstance(section.get("data"), dict)
             else section
             for section in answer["sections"]
         ]}
-    reply = {"thread_id": thread_id, **answer}
+    reply = {"thread_id": thread_id, **answer, "sections": [dict(section) for section in answer["sections"]]}
     for section in reply["sections"]:
         # Log the logical read action once, including on checkpoint replay.
         # Internal retrieval probes are not independent user-facing calls.
         if section.get("kind") == "guide":
-            functions.append(("search_guide", {"text": body.text}, None))
+            # Keep the original user message, but audit the actual retrieval input.
+            query = section.get("query") or {}
+            functions.append(("search_guide", {"text": query.get("text", body.text)}, None))
+            section.pop("query", None)
         elif section.get("kind") == "status" and section.get("available"):
             functions.append(("get_status", {"experiment_id": section["experiment_id"]}, None))
             cited.add(section["experiment_id"])
@@ -192,18 +195,11 @@ def read_history(request: Request, conversation_id: UUID,
             if conn.execute("SELECT 1 FROM sa_experiments WHERE experiment_id=%s AND created_by=%s",
                             (experiment_id, user_id)).fetchone() is None:
                 hidden.add(experiment_id)
-                continue
-            try:
-                eng_limits.check_retention(conn, user_id, experiment_id)
-            except CheckError as exc:
-                if exc.code != "not_found":
-                    raise
-                hidden.add(experiment_id)
         # A cited turn may contain results anywhere in its text or function args.
         # Redact the whole affected row instead of exposing stale facts or hiding the entire conversation.
         for row in rows:
             if hidden.intersection(row["cited_experiment_ids"]):
-                row.update(content="보관 기간이 지났거나 조회할 수 없는 실험을 인용한 메시지입니다.",
+                row.update(content="조회할 수 없는 실험을 인용한 메시지입니다.",
                            function_name=None, function_args=None, cited_experiment_ids=[],
                            user_confirmed=None, redacted=True)
         return {"conversation_id": str(conversation_id), "messages": rows}

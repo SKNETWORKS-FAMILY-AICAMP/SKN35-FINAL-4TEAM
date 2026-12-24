@@ -37,7 +37,6 @@ def _check_owner(conn, experiment_id: int) -> int:
         "SELECT 1 FROM sa_experiments WHERE experiment_id=%s AND created_by=%s", (experiment_id, user)
     ).fetchone() is None:
         raise CheckError("not_found", ["실험이 없습니다."])
-    eng_limits.check_retention(conn, user, experiment_id)
     return user
 
 
@@ -134,7 +133,8 @@ def results(conn, experiment_id: int, final: bool = False) -> dict:
                 {key: value for key, value in row.items() if key not in {"n_templates", "n_tasks"}}
                 for row in comparisons_for_analysis(conn, analysis_id)
             ],
-            "reports": [{"report_id": i, "kind": k} for i, k in reports],
+            "reports": [{"report_id": i} for i, _ in reports],
+            "primary_report_id": next((i for i, k in reports if k == "unified"), None),
         },
         part="results_response",
     )

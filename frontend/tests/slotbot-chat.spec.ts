@@ -2,8 +2,9 @@ import { expect, test } from "@playwright/test";
 import example from "../../contracts/examples/grading_analysis_report.json";
 
 test("SlotBot keeps the same thread for follow-ups and hands off to approved preparation", async ({ page }) => {
+  const { kind: _kind, ...report } = example.report_content[0];
   const thread = "0123456789abcdef0123456789abcdef";
-  const questions: { text: string; thread_id: string | null; experiment_id: number }[] = [];
+  const questions: { text: string; thread_id: string | null; experiment_id: number; request_id: string }[] = [];
   const prepThread = "fedcba9876543210fedcba9876543210";
   const handoffId = "11111111111111111111111111111111";
   const approvals: string[] = [];
@@ -15,9 +16,9 @@ test("SlotBot keeps the same thread for follow-ups and hands off to approved pre
   await page.route("**/api/experiments/7/comparison-summary", (route) =>
     route.fulfill({ json: { kind: "standard", summary: null } }));
   await page.route("**/api/experiments/7/results?final=true", (route) =>
-    route.fulfill({ json: { reports: [{ kind: "unified", report_id: 21 }], comparisons: [] } }));
+    route.fulfill({ json: { reports: [{ report_id: 20 }, { report_id: 21 }], primary_report_id: 21, comparisons: [] } }));
   await page.route("**/api/reports/21", (route) => route.fulfill({ json: {
-    experiment_id: 7, report_id: 21, content: example.report_content[0],
+    experiment_id: 7, report_id: 21, content: report,
   } }));
   await page.route("**/api/chat/ask", async (route) => {
     const question = route.request().postDataJSON();
@@ -74,9 +75,10 @@ test("SlotBot keeps the same thread for follow-ups and hands off to approved pre
   await send.click();
   await expect(chat.getByText("후보 B · 판단 보류")).toBeVisible();
   expect(questions).toEqual([
-    { text: first, thread_id: null, experiment_id: 7 },
-    { text: followUp, thread_id: thread, experiment_id: 7 },
+    { text: first, thread_id: null, experiment_id: 7, request_id: expect.stringMatching(/^[a-f0-9]{32}$/) },
+    { text: followUp, thread_id: thread, experiment_id: 7, request_id: expect.stringMatching(/^[a-f0-9]{32}$/) },
   ]);
+  expect(questions[0].request_id).not.toBe(questions[1].request_id);
   await input.fill("그 기준으로 다음 실험을 설계해 줘");
   await send.click();
   await expect(chat.getByText("우선 기준: 성공률")).toBeVisible();

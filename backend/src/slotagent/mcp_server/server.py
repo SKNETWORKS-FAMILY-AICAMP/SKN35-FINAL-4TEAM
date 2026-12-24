@@ -30,6 +30,7 @@ from slotagent.common.hashing import canonical_hash
 from slotagent.engine.advance import final_analysis_id
 from slotagent.engine.lock import lock_and_enqueue
 from slotagent.intake import service
+from slotagent.reports.public_view import public_report
 
 VERSION = "0.1.0"
 CONFIRMED = {"start_run", "create_experiment"}  # chat_messages CHECK 와 같은 목록
@@ -129,7 +130,9 @@ def get_results(conn, args: dict) -> dict:
         (exp, analysis_id),
     )
     return {"experiment_id": exp, "cited_experiment_ids": [exp], "status": state, "analysis": analysis,
-            "reports": reports, "note": NUMBERS}
+            "reports": [public_report(row) for row in reports],
+            "primary_report_id": next((row["report_id"] for row in reports if row["kind"] == "unified"), None),
+            "note": NUMBERS}
 
 
 def write_report(conn, args: dict) -> dict:
@@ -137,7 +140,7 @@ def write_report(conn, args: dict) -> dict:
                (args["report_id"],))
     if row is None:
         raise CheckError("not_found", ["리포트가 없습니다."])
-    return {**row, "cited_experiment_ids": [row["experiment_id"]],
+    return {**public_report(row), "cited_experiment_ids": [row["experiment_id"]],
             "note": NUMBERS}
 
 
