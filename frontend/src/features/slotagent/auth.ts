@@ -33,6 +33,12 @@ export async function startLogin(provider: Provider, body: { consent_version?: s
 
 export const logout = () => send("logout", { method: "POST" });
 
+/** 회원 탈퇴. 진행 중인 비교가 있으면 서버가 이유를 적어 거절한다. */
+export async function withdraw() {
+  const { ok } = await send("me", { method: "DELETE" });
+  if (!ok) throw new Error("로그인이 끝나 있었어요. 다시 로그인한 뒤 탈퇴해 주세요.");
+}
+
 // 가입 대기: 처음 온 사람이 소셜 로그인을 다녀오면 서버가 서명한 쿠키(10분)에 제공자 정보만 담고 /login?signup=1 로 보낸다.
 // 서버에 SLOTAGENT_AUTH_SECRET 이 없으면 이 흐름 대신 예전처럼 /login?error=consent_required 로 온다.
 export type PendingSignup = { provider: Provider; name: string; email: string | null };

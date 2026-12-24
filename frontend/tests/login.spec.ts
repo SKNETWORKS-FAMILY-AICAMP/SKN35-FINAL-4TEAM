@@ -3,7 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 const me = { user_id: 1, name: "홍길동", email: null, plan: "free", providers: ["google"], comparisons_left: 1, plan_expires_at: null, subscription_krw: null };
 
 async function api(page: Page, account: object | null, providers = ["google", "naver", "github"]) {
-  await page.route("**/api/auth/options", (route) => route.fulfill({ json: { providers, consent_version: "draft-1" } }));
+  await page.route("**/api/auth/options", (route) => route.fulfill({ json: { providers, consent_version: "draft-2" } }));
   await page.route("**/api/auth/me", (route) => account
     ? route.fulfill({ json: account }) : route.fulfill({ status: 401, json: { code: "invalid_spec", message: "로그인이 필요합니다." } }));
   await page.route("**/api/agents", (route) => route.fulfill({ json: { agents: [] } }));
@@ -33,10 +33,11 @@ test("signs in without asking first and asks a new user once after the provider"
   const title = page.getByRole("heading", { name: "회원가입", exact: true });
   await expect(title).toBeFocused();
   await expect(page.getByText("수집 항목")).toBeVisible();
+  await expect(page.getByText("탈퇴 뒤 1년")).toBeVisible();
   await expect(page.getByText(/초안이에요|문서 버전/)).toHaveCount(0); // 초안 안내는 지웠다
   await expect(page.getByRole("button", { name: /로 가입하기$/ })).toHaveCount(1);
   await page.getByRole("button", { name: "동의하고 NAVER로 가입하기" }).click();
-  await expect.poll(() => bodies).toEqual([{}, { consent_version: "draft-1" }]);
+  await expect.poll(() => bodies).toEqual([{}, { consent_version: "draft-2" }]);
   await expect(page.getByText("로그인을 취소했어요.")).toBeVisible();
 });
 
@@ -71,9 +72,10 @@ test("finishes a pending sign-up with consent and without another provider trip"
   await expect(page.getByRole("heading", { name: "회원가입", exact: true })).toBeFocused();
   await expect(page.getByText("Google 계정 hong@example.com으로 가입해요.")).toBeVisible();
   await expect(page.getByText("수집 항목")).toBeVisible();
+  await expect(page.getByText("탈퇴 뒤 1년")).toBeVisible();
   await page.getByRole("button", { name: "동의하고 가입하기" }).click();
   await expect(page).toHaveURL(/localhost:\d+\/$/);
-  expect(calls.filter((c) => c.method === "POST")).toEqual([{ method: "POST", body: { consent_version: "draft-1" } }]);
+  expect(calls.filter((c) => c.method === "POST")).toEqual([{ method: "POST", body: { consent_version: "draft-2" } }]);
   expect(trips).toEqual([]);
 });
 
@@ -107,7 +109,7 @@ test("a sign-up that expires while reading and a declined one both save nothing"
 
 test("lets existing accounts sign in when the server's consent document changed", async ({ page }) => {
   await api(page, null);
-  await page.route("**/api/auth/options", (route) => route.fulfill({ json: { providers: ["google", "github"], consent_version: "draft-2" } }));
+  await page.route("**/api/auth/options", (route) => route.fulfill({ json: { providers: ["google", "github"], consent_version: "draft-3" } }));
   const bodies = await captureLogin(page, "google");
   await page.goto("/login");
   await expect(page.getByText("이미 가입한 계정으로만 로그인할 수 있어요")).toBeVisible();
@@ -120,14 +122,14 @@ test("lets existing accounts sign in when the server's consent document changed"
 
 test("stops the sign-up when the document changes between loading and agreeing", async ({ page }) => {
   await api(page, null);
-  let version = "draft-1";
+  let version = "draft-2";
   await page.unroute("**/api/auth/options");
   await page.route("**/api/auth/options", (route) => route.fulfill({ json: { providers: ["google"], consent_version: version } }));
   await page.route("**/api/auth/google/login", (route) => route.fulfill({ status: 422, json: { code: "invalid_spec", message: "동의 문서가 바뀌었습니다. 다시 읽고 동의해 주세요." } }));
   await page.goto("/login?error=consent_required");
   const agree = page.getByRole("button", { name: "동의하고 Google로 가입하기" });
-  await expect(agree).toBeVisible(); // 화면이 draft-1 문서를 받은 뒤에 서버 문서가 바뀐다
-  version = "draft-2";
+  await expect(agree).toBeVisible(); // 화면이 draft-2 문서를 받은 뒤에 서버 문서가 바뀐다
+  version = "draft-3";
   await agree.click();
   await expect(page.locator("#login-error")).toContainText("동의 문서가 새로 바뀌었어요");
   await expect(page.getByRole("heading", { name: "아직 가입할 수 없어요" })).toBeVisible();
@@ -202,6 +204,34 @@ test("shows a login button before login and my page after login", async ({ page 
   await page.getByRole("tab", { name: "계정" }).click();
   await page.getByRole("link", { name: "내 계정 보기" }).click();
   await expect(page.getByRole("heading", { name: "내 계정" })).toBeVisible();
+});
+
+test("withdraws from settings after asking, and shows why the server refused", async ({ page }) => {
+  await api(page, { ...me, plan: "subscription", comparisons_left: null });
+  const methods: string[] = [];
+  let status = 422;
+  await page.route("**/api/auth/me", async (route) => {
+    if (route.request().method() !== "DELETE") return route.fallback();
+    methods.push("DELETE");
+    if (status === 204) await api(page, null);
+    await route.fulfill(status === 204 ? { status } : { status, json: { code: "invalid_spec", message: "진행 중인 실험이 있습니다. 멈추거나 끝난 뒤에 탈퇴해 주세요." } });
+  });
+  await page.goto("/?view=account");
+  await page.getByRole("button", { name: "탈퇴하기" }).click();
+  const confirm = page.getByRole("dialog", { name: "SlotAgent에서 탈퇴할까요?" });
+  await expect(confirm.getByRole("button", { name: "취소" })).toBeFocused();
+  await expect(confirm.getByText("남은 Plus 이용 기간도 바로 끝나요.")).toBeVisible();
+  await expect(confirm.getByText("1년 동안 보관해요", { exact: false })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(confirm).toBeHidden();
+  expect(methods).toEqual([]);
+  await page.getByRole("button", { name: "탈퇴하기" }).click();
+  await confirm.getByRole("button", { name: "탈퇴하기" }).click();
+  await expect(confirm.getByRole("alert")).toContainText("진행 중인 실험이 있습니다.");
+  status = 204;
+  await confirm.getByRole("button", { name: "탈퇴하기" }).click();
+  await expect(page.getByRole("link", { name: "로그인", exact: true })).toBeVisible({ timeout: 15_000 }); // 홈을 새로 불러온다
+  expect(methods).toHaveLength(2);
 });
 
 test("logs out from the header and reports a failure", async ({ page }) => {

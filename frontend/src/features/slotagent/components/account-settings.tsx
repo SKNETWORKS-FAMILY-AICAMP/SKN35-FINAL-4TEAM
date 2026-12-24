@@ -5,6 +5,7 @@ import { Download, KeyRound, ShieldCheck } from "lucide-react";
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import type { Me, Provider } from "../auth";
+import { WithdrawConfirm } from "./withdraw-confirm";
 
 const PROVIDER_NAMES: Record<Provider, string> = { google: "Google", naver: "네이버", github: "GitHub" };
 export const PREFERENCE_CHOICES = [["cost", "비용"], ["speed", "속도"], ["none", "성능"]] as const;
@@ -14,7 +15,7 @@ const SECTIONS = [["settings-account", "계정"], ["settings-display", "화면"]
 type SectionId = (typeof SECTIONS)[number][0];
 
 /** 설정 화면. 서버 API 가 있는 것(계정·요금제)은 서버 값을, 나머지는 이 브라우저에 저장된 값을 보여 준다.
- *  받쳐 줄 API 가 없는 설정(보관 기간, 탈퇴, 비용 상한 등)은 눌러도 아무 일도 없는 칸이 되므로 넣지 않는다. */
+ *  받쳐 줄 API 가 없는 설정(보관 기간, 비용 상한 등)은 눌러도 아무 일도 없는 칸이 되므로 넣지 않는다. */
 export function AccountSettings({ me, theme, onTheme, detail, onDetail, dailyCalls, onDailyCalls, preference, onPreference, historyCount, onExport, onClearHistory, onRegister }: {
   me: Me;
   theme: "light" | "dark"; onTheme: (value: "light" | "dark") => void;
@@ -52,6 +53,7 @@ export function AccountSettings({ me, theme, onTheme, detail, onDetail, dailyCal
           <span>{me.providers.map((p) => PROVIDER_NAMES[p]).join(", ") || "없음"}</span>
           <Button asChild size="sm" variant="outline"><Link href="/login">내 계정 보기</Link></Button>
         </Row>
+        <Row title="회원 탈퇴" note="진행 중인 비교가 있으면 멈추거나 끝난 뒤에 탈퇴할 수 있어요."><WithdrawConfirm subscribed={subscribed} /></Row>
       </Section>}
 
       {shown("settings-display") && <Section id="settings-display" title="화면" note="이 브라우저에만 적용돼요.">

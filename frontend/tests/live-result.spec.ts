@@ -6,7 +6,7 @@ for (const restricted of [false, true]) test(`labels report evidence and ${restr
   const group = {
     dimension: "서버 방식", label: "고정 호출", tasks: 10, baseline_rate: 0.8,
   };
-  await page.route("**/api/auth/options", (route) => route.fulfill({ json: { providers: [], consent_version: "draft-1" } }));
+  await page.route("**/api/auth/options", (route) => route.fulfill({ json: { providers: [], consent_version: "draft-2" } }));
   await page.route("**/api/experiments/91/comparison-summary", (route) =>
     route.fulfill({ json: { kind: "standard", summary: null } }));
   await page.route("**/api/experiments/91/status", (route) => route.fulfill({ json: {
