@@ -6,8 +6,10 @@ import Link from "next/link";
 import { Bot, X } from "lucide-react";
 import { getAccount } from "../auth";
 import { ChatPanel } from "./chat-panel";
+import { PublicBot } from "./public-bot";
 
 type Identity = { kind: "checking" | "guest" | "error" } | { kind: "member"; id: number } | { kind: "local" };
+const PUBLIC_DEMO_PATHS = new Set(["/method", "/pricing", "/faq", "/contact"]);
 const OPEN_EVENT = "slotagent:open-slotbot";
 export const openSlotBot = () => window.dispatchEvent(new Event(OPEN_EVENT));
 
@@ -73,6 +75,9 @@ function ActiveSlotBot({ pathname }: { pathname: string }) {
   // Keep the existing explicitly labelled example for non-members on demo screens.
   // A real experiment URL always uses the authenticated widget (or login prompt).
   if (identity.kind === "checking" || (pathname === "/" && experimentId === undefined && identity.kind !== "member")) return null;
+
+  // One launcher per page: guests get the public example; authenticated users get the real API.
+  if (identity.kind === "guest" && PUBLIC_DEMO_PATHS.has(pathname)) return <PublicBot />;
 
   return <>
     <button ref={opener} className={`chatfab global-slotbot-fab ${small || pathname !== "/" || experimentId !== undefined ? "small" : ""}`}

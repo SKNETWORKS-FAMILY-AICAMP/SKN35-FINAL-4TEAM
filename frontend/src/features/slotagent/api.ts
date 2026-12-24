@@ -23,8 +23,8 @@ export class ApiError extends Error {
   constructor(message: string, readonly code?: string) { super(message); }
 }
 
-async function call<T>(path: string, method = "GET", body?: unknown): Promise<T> {
-  const res = await fetch(path, body === undefined ? { method } : { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+async function call<T>(path: string, method = "GET", body?: unknown, cache?: RequestCache): Promise<T> {
+  const res = await fetch(path, body === undefined ? { method, cache } : { method, cache, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const data = await res.json().catch(() => null);
   if (!res.ok) throw new ApiError(data?.message ? friendlyServerMessage(data.code, data.message) : `요청 실패 (${res.status})`, data?.code);
   return data as T;
@@ -139,3 +139,16 @@ export type SlotBotAnswer = {
 
 export const askSlotBot = (text: string, thread_id: string | null, experiment_id?: number, request_id?: string) =>
   call<SlotBotAnswer>("/api/chat/ask", "POST", { text, thread_id, experiment_id, request_id });
+
+
+// The server owns authorization and redacts expired or inaccessible result references.
+export type SlotBotHistoryMessage = {
+  chat_message_id: number;
+  role: "user" | "assistant" | "function";
+  content: string | null;
+  redacted?: boolean;
+};
+export const getSlotBotHistory = (threadId: string) =>
+  call<{ conversation_id: string; messages: SlotBotHistoryMessage[] }>(
+    `/api/chat/history/${encodeURIComponent(threadId)}?limit=200`, "GET", undefined, "no-store"
+  );

@@ -20,6 +20,7 @@ async function mockApi(page: Page, getUser: () => number | null, requests: Recor
         }
       }] } });
     }
+    if (path.startsWith("/api/chat/history/")) return route.fulfill({ json: { conversation_id: thread, messages: [] } });
     if (path === "/api/agents") return route.fulfill({ json: { agents: [] } });
     return route.fulfill({ status: 404, json: { message: "테스트용 미지원 요청" } });
   });
@@ -28,7 +29,7 @@ async function mockApi(page: Page, getUser: () => number | null, requests: Recor
 test("signed-in SlotBot uses the same API on every page and preserves general thread", async ({ page }) => {
   const requests: Record<string, unknown>[] = [];
   await mockApi(page, () => 10, requests);
-  for (const [index, path] of ["/", "/?view=agents", "/?view=history", "/?view=test", "/pricing", "/method", "/live", "/api-diagnostics", "/api-diagnostics/compare"].entries()) {
+  for (const [index, path] of ["/", "/?view=agents", "/?view=history", "/?view=test", "/pricing", "/method", "/faq", "/contact", "/live", "/api-diagnostics", "/api-diagnostics/compare"].entries()) {
     await page.goto(path);
     const opener = page.getByRole("button", { name: "SlotBot에게 묻기", exact: true });
     await expect(opener).toHaveCount(1);
@@ -67,7 +68,7 @@ test("experiment threads and account identities are isolated", async ({ page }) 
 test("guest does not send an authenticated chatbot request", async ({ page }) => {
   const requests: Record<string, unknown>[] = [];
   await mockApi(page, () => null, requests);
-  await page.goto("/pricing");
+  await page.goto("/live");
   await page.getByRole("button", { name: "SlotBot에게 묻기", exact: true }).click();
   const widget = page.getByRole("complementary", { name: "SlotBot 채팅" });
   await expect(widget.getByRole("link", { name: "로그인하기" })).toBeVisible();
@@ -106,4 +107,131 @@ test("SlotBot is absent from login, signup and account management and restores i
   await expect(widget).toContainText("7일 동안 조회");
   expect(requests).toHaveLength(2);
   expect(requests[1].thread_id).toBe(thread);
+});
+
+
+test("initial suggestions disappear immediately on send; pending question and spinner appear once", async ({ page }) => {
+  const requests: Record<string, unknown>[] = [];
+  await mockApi(page, () => 10, requests);
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => { release = resolve; });
+  await page.route("**/api/chat/ask", async route => {
+    requests.push(route.request().postDataJSON());
+    await gate;
+    await route.fulfill({ json: { thread_id: thread, message: "테스트 답변", sections: [], next_action: null } });
+  });
+  await page.goto("/pricing");
+  await page.getByRole("button", { name: "SlotBot에게 묻기", exact: true }).click();
+  const widget = page.locator("#global-slotbot");
+  const suggestions = widget.getByLabel("추천 질문");
+  await expect(suggestions).toBeVisible();
+  await suggestions.getByRole("button", { name: "최근 실험 결과를 보여줘" }).click();
+  try {
+    await expect(suggestions).toHaveCount(0);
+    await expect(widget.getByText("최근 실험 결과를 보여줘", { exact: true })).toHaveCount(1);
+    await expect(widget.getByRole("status")).toHaveText("답변을 준비하고 있어요…");
+    await expect(widget.locator(".global-slotbot-loading svg")).toBeVisible();
+    await expect(widget.getByRole("textbox")).toBeDisabled();
+    await expect(widget.getByRole("button", { name: "조회 중" })).toBeDisabled();
+    await expect.poll(() => requests.length).toBe(1);
+  } finally { release(); }
+  await expect(widget.getByText("테스트 답변", { exact: true })).toBeVisible();
+  await expect(widget.getByText("최근 실험 결과를 보여줘", { exact: true })).toHaveCount(1);
+  await expect(widget.getByRole("textbox")).toBeEnabled();
+  await expect(suggestions).toHaveCount(0);
+  await widget.getByRole("button", { name: "새 대화", exact: true }).click();
+  await expect(suggestions).toBeVisible();
+  await expect(widget.getByText("테스트 답변", { exact: true })).toHaveCount(0);
+  await widget.getByRole("textbox").fill("직접 입력한 질문");
+  await widget.getByRole("button", { name: "질문 보내기" }).click();
+  await expect(widget.getByText("테스트 답변", { exact: true })).toBeVisible();
+  expect(requests[1]).toMatchObject({ thread_id: null, text: "직접 입력한 질문" });
+  await expect(suggestions).toHaveCount(0);
+});
+
+test("failed question retries with the same request ID and is not duplicated", async ({ page }) => {
+  const requests: Record<string, unknown>[] = [];
+  await mockApi(page, () => 10, requests);
+  await page.route("**/api/chat/ask", async route => {
+    requests.push(route.request().postDataJSON());
+    if (requests.length === 1) return route.fulfill({ status: 503, json: { message: "테스트 장애" } });
+    return route.fulfill({ json: { thread_id: thread, message: "복구 응답", sections: [], next_action: null } });
+  });
+  await page.goto("/pricing");
+  await page.getByRole("button", { name: "SlotBot에게 묻기", exact: true }).click();
+  const widget = page.locator("#global-slotbot");
+  await widget.getByRole("textbox").fill("재시도 검증");
+  await widget.getByRole("button", { name: "질문 보내기" }).click();
+  await expect(widget.getByRole("alert")).toContainText("테스트 장애");
+  await expect(widget.getByLabel("추천 질문")).toHaveCount(0);
+  await widget.getByRole("button", { name: "다시 시도", exact: true }).click();
+  await expect(widget.getByText("복구 응답", { exact: true })).toBeVisible();
+  await expect(widget.getByText("재시도 검증", { exact: true })).toHaveCount(1);
+  expect(requests).toHaveLength(2);
+  expect(requests[1]).toEqual(requests[0]);
+});
+
+test("reload restores authorized history, honors redactions and hides suggestions", async ({ page }) => {
+  const requests: Record<string, unknown>[] = [];
+  await mockApi(page, () => 10, requests);
+  await page.route("**/api/chat/history/**", route => route.fulfill({ json: {
+    conversation_id: thread, messages: [
+      { chat_message_id: 1, role: "user", content: "이전 질문" },
+      { chat_message_id: 2, role: "function", content: null },
+      { chat_message_id: 3, role: "assistant", content: JSON.stringify({ thread_id: thread, message: "저장된 답변", sections: [], next_action: null }) },
+      { chat_message_id: 4, role: "user", content: "조회할 수 없는 질문입니다.", redacted: true },
+      { chat_message_id: 5, role: "assistant", content: "Plus 구독 후 확인할 수 있어요.", redacted: true },
+    ],
+  } }));
+  await page.goto("/pricing");
+  await page.evaluate((id) => sessionStorage.setItem("slotbot.thread.10.general", id), thread);
+  await page.reload();
+  await page.getByRole("button", { name: "SlotBot에게 묻기", exact: true }).click();
+  const widget = page.locator("#global-slotbot");
+  await expect(widget.getByText("이전 질문", { exact: true })).toBeVisible();
+  await expect(widget.getByText("저장된 답변", { exact: true })).toBeVisible();
+  await expect(widget.getByText("Plus 구독 후 확인할 수 있어요.", { exact: true })).toBeVisible();
+  await expect(widget.getByLabel("추천 질문")).toHaveCount(0);
+  await widget.getByRole("textbox").fill("그 내용 다시 설명해 줘");
+  await widget.getByRole("button", { name: "질문 보내기" }).click();
+  await expect(widget.getByText("실제 API 응답", { exact: true })).toBeVisible();
+  expect(requests[0]).toMatchObject({ thread_id: thread, text: "그 내용 다시 설명해 줘" });
+});
+
+test("history failure is recoverable and does not display empty-chat suggestions", async ({ page }) => {
+  const requests: Record<string, unknown>[] = [];
+  await mockApi(page, () => 10, requests);
+  let failHistory = true;
+  await page.route("**/api/chat/history/**", route => {
+    return failHistory ? route.fulfill({ status: 503, json: { message: "테스트 장애" } })
+      : route.fulfill({ json: { conversation_id: thread, messages: [{ chat_message_id: 1, role: "assistant", content: "복원 완료" }] } });
+  });
+  await page.goto("/pricing");
+  await page.evaluate((id) => sessionStorage.setItem("slotbot.thread.10.general", id), thread);
+  await page.getByRole("button", { name: "SlotBot에게 묻기", exact: true }).click();
+  const widget = page.locator("#global-slotbot");
+  await expect(widget.getByRole("alert")).toContainText("이전 대화를 불러오지 못했어요");
+  await expect(widget.getByRole("textbox")).toBeDisabled();
+  await expect(widget.getByLabel("추천 질문")).toHaveCount(0);
+  failHistory = false;
+  await widget.getByRole("button", { name: "대화 이력 다시 불러오기" }).click();
+  await expect(widget.getByText("복원 완료", { exact: true })).toBeVisible();
+  await expect(widget.getByRole("textbox")).toBeEnabled();
+  expect(requests).toHaveLength(0);
+});
+
+test("public guest sees one example bot with first-turn suggestions and no API calls", async ({ page }) => {
+  const requests: Record<string, unknown>[] = [];
+  await mockApi(page, () => null, requests);
+  for (const path of ["/pricing", "/method", "/faq", "/contact"]) {
+    await page.goto(path);
+    const opener = page.getByRole("button", { name: "SlotBot에게 묻기", exact: true });
+    await expect(opener).toHaveCount(1);
+    await opener.click();
+    const widget = page.locator("#demo-chat");
+    await expect(widget).toContainText("예시 답변");
+    await widget.getByLabel("추천 질문").getByRole("button").first().click();
+    await expect(widget.getByLabel("추천 질문")).toHaveCount(0);
+  }
+  expect(requests).toHaveLength(0);
 });

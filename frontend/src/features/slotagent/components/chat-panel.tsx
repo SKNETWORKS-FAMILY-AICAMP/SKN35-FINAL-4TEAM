@@ -1,59 +1,156 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { Send } from "lucide-react";
+import { LoaderCircle, Plus, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { askSlotBot, type SlotBotAnswer } from "../api";
+import { askSlotBot, getSlotBotHistory, type SlotBotAnswer, type SlotBotHistoryMessage } from "../api";
 import { PilotChat } from "./pilot-chat";
+
+type Turn = { question: string; answer: SlotBotAnswer; restored?: boolean };
+const GENERAL_QUESTIONS = ["에이전트 연결 방법을 알려줘", "최근 실험 결과를 보여줘", "무료 요금제에서 결과를 며칠 동안 볼 수 있어?"];
+const RESULT_QUESTIONS = ["이 실험의 결과를 설명해 줘", "후보별 성공률을 비교해 줘", "다음 실험은 어떻게 설계하면 좋을까?"];
+
+function restoreTurns(messages: SlotBotHistoryMessage[], threadId: string): Turn[] {
+  const turns: Turn[] = [];
+  let question = "";
+  for (const row of messages) {
+    if (row.role === "user") { question = row.content ?? ""; continue; }
+    if (row.role !== "assistant") continue;
+    // Never reconstruct server-redacted content or replay previous approval controls.
+    let answer: SlotBotAnswer = { thread_id: threadId, message: row.content ?? "", sections: [], next_action: null };
+    if (!row.redacted && row.content) {
+      try {
+        const parsed = JSON.parse(row.content);
+        if (parsed && typeof parsed.message === "string" && Array.isArray(parsed.sections)) {
+          answer = { ...parsed, thread_id: threadId };
+        } else {
+          answer.message = "저장된 답변을 표시할 수 없어요.";
+        }
+      } catch { /* Older plain-text replies can still be shown. */ }
+    }
+    turns.push({ question, answer, restored: true });
+    question = "";
+  }
+  return turns;
+}
 
 export function ChatPanel({ experimentId, children, storageOwner, floating = false, authorize }: { experimentId?: number; children?: ReactNode; storageOwner?: string; floating?: boolean; authorize?: () => Promise<boolean> }) {
   const id = useId();
   const storageKey = `slotbot.thread.${storageOwner ?? "legacy"}.${experimentId ?? "general"}`;
   const [threadId, setThreadId] = useState<string | null>(null);
   const [text, setText] = useState("");
-  const [turns, setTurns] = useState<{ question: string; answer: SlotBotAnswer }[]>([]);
+  const [turns, setTurns] = useState<Turn[]>([]);
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(false);
+  const [pending, setPending] = useState<string | null>(null);
+  const [historyError, setHistoryError] = useState("");
+  const [historyAttempt, setHistoryAttempt] = useState(0);
   const log = useRef<HTMLDivElement>(null);
   const [error, setError] = useState("");
   const retry = useRef<{ scope: string; id: string } | null>(null);
+  const inFlight = useRef(false);
+  const generation = useRef(0);
 
   useEffect(() => {
-    try { setThreadId(sessionStorage.getItem(storageKey)); } catch { /* Storage may be disabled. */ }
-    setReady(true);
-  }, [storageKey]);
-  useEffect(() => { if (log.current) log.current.scrollTop = log.current.scrollHeight; }, [turns, busy, error]);
+    const current = ++generation.current;
+    let saved: string | null = null;
+    setReady(false);
+    setTurns([]);
+    setPending(null);
+    setError("");
+    setHistoryError("");
+    setText("");
+    setBusy(false);
+    inFlight.current = false;
+    retry.current = null;
+    try { saved = sessionStorage.getItem(storageKey); } catch { /* Storage may be disabled. */ }
+    setThreadId(saved);
+    if (!saved) setReady(true);
+    else {
+      const storedThread = saved;
+      void getSlotBotHistory(storedThread).then((history) => {
+        if (current !== generation.current) return;
+        setTurns(restoreTurns(history.messages, storedThread));
+        setReady(true);
+      }).catch(() => {
+        if (current !== generation.current) return;
+        setHistoryError("이전 대화를 불러오지 못했어요. 다시 시도하거나 새 대화를 시작해 주세요.");
+      });
+    }
+    return () => { ++generation.current; };
+  }, [storageKey, historyAttempt]);
+  useEffect(() => { if (log.current) log.current.scrollTop = log.current.scrollHeight; }, [turns, busy, error, pending, ready, historyError]);
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const question = text.trim();
-    if (!question || busy || !ready) return;
+  function newConversation() {
+    if (inFlight.current) return;
+    ++generation.current;
+    try { sessionStorage.removeItem(storageKey); } catch { /* Continue in memory. */ }
+    retry.current = null;
+    setThreadId(null);
+    setTurns([]);
+    setPending(null);
+    setError("");
+    setHistoryError("");
+    setText("");
+    setReady(true);
+  }
+
+  async function sendQuestion(raw: string) {
+    const question = raw.trim();
+    if (!question || inFlight.current || !ready) return;
+    const current = generation.current;
     const scope = JSON.stringify([threadId, experimentId, question]);
     if (retry.current?.scope !== scope) retry.current = { scope, id: crypto.randomUUID().replaceAll("-", "") };
     const requestId = retry.current.id;
+    inFlight.current = true;
+    setPending(question);
+    setText("");
     setBusy(true);
     setError("");
     try {
       if (authorize && !await authorize()) throw new Error("로그인 상태가 변경됐어요. 다시 로그인해 주세요.");
+      if (current !== generation.current) return;
       const answer = await askSlotBot(question, threadId, experimentId, requestId);
+      if (current !== generation.current) return;
       retry.current = null;
       setThreadId(answer.thread_id);
       try { sessionStorage.setItem(storageKey, answer.thread_id); } catch { /* Continue in memory. */ }
       setTurns((previous) => [...previous, { question, answer }]);
-      setText("");
+      setPending(null);
     } catch (error) {
-      setError(`${(error as Error).message} 동일한 질문으로 다시 시도해 주세요. 완료 여부를 확인할 수 없다면 담당자에게 문의해 주세요.`);
+      if (current === generation.current) setError(`${(error as Error).message} 같은 요청으로 다시 시도해 주세요. 계속 실패하면 담당자에게 문의해 주세요.`);
     } finally {
-      setBusy(false);
+      if (current === generation.current) {
+        inFlight.current = false;
+        setBusy(false);
+      }
     }
   }
 
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void sendQuestion(text);
+  }
+
+  const showSuggestions = floating && ready && !threadId && !turns.length && !pending;
+
   return <section className={floating ? "global-slotbot-panel" : "card mt-4"} aria-labelledby={`${id}-title`}>
     <h2 className={floating ? "sr-only" : undefined} id={`${id}-title`}>SlotBot</h2>
+    <div className="global-slotbot-toolbar">
+      <Button type="button" variant="outline" disabled={busy || (!threadId && !pending && !turns.length)} onClick={newConversation}><Plus size={15} />새 대화</Button>
+    </div>
     <div ref={log} className={floating ? "log" : undefined} role="log" aria-label="SlotBot 대화" aria-live="polite">
-      {floating && !turns.length && <p className="m b">안녕하세요! SlotBot이에요. 이용 방법이나 실험 결과에 대해 물어보세요.</p>}
-      {turns.map(({ question, answer }, index) => <article key={index} className="mt-4">
-        <p className={floating ? "m u" : undefined}><strong>{question}</strong></p>
+      {!ready && !historyError && <p role="status" className="global-slotbot-loading"><LoaderCircle aria-hidden="true" size={17} />이전 대화를 확인하고 있어요…</p>}
+      {historyError && <div className="global-slotbot-status"><p role="alert">{historyError}</p><Button type="button" variant="outline" onClick={() => setHistoryAttempt((n) => n + 1)}>대화 이력 다시 불러오기</Button></div>}
+      {showSuggestions && <>
+        <p className="m b">안녕하세요! SlotBot이에요. 이용 방법이나 실험 결과에 대해 물어보세요.</p>
+        <div className="qr global-slotbot-suggestions" aria-label="추천 질문">
+          {(experimentId ? RESULT_QUESTIONS : GENERAL_QUESTIONS).map((question) =>
+            <button type="button" key={question} onClick={() => void sendQuestion(question)}>{question}</button>)}
+        </div>
+      </>}
+      {turns.map(({ question, answer, restored }, index) => <article key={index} className="mt-4">
+        {question && <p className={floating ? "m u" : undefined}><strong>{question}</strong></p>}
         <div className={floating ? "m b global-slotbot-answer" : undefined}>
         {answer.message && <p>{answer.message}</p>}
         {answer.sections.map((section) => {
@@ -74,6 +171,7 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
             return <p key="status">실험 상태 {status.status} · 처리 {processed} / {status.trials_total}회
               {status.stop_reason && ` · 중단 사유 ${status.stop_reason}`}</p>;
           }
+          if (section.kind === "prep" && restored) return <p key="prep">이전에 실험 준비를 요청했어요. 계속하려면 새로 질문해 주세요.</p>;
           if (section.kind === "prep") return section.handoff
             ? <PilotChat key={section.handoff.id} handoff={section.handoff} sourceThreadId={answer.thread_id} />
             : <p key="prep">실험 준비에서 비교 목표와 계획을 정할 수 있어요.</p>;
@@ -122,9 +220,14 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
         {answer.next_action && <Button variant="outline" asChild><a href={answer.next_action.href}>{answer.next_action.label}</a></Button>}
         </div>
       </article>)}
+      {pending && <article className="mt-4">
+        <p className={floating ? "m u" : undefined}><strong>{pending}</strong></p>
+        <div className={floating ? "m b global-slotbot-answer" : undefined}>
+          {busy && <p role="status" className="global-slotbot-loading"><LoaderCircle aria-hidden="true" size={17} />답변을 준비하고 있어요…</p>}
+          {error && <><p role="alert">{error}</p><Button type="button" variant="outline" onClick={() => void sendQuestion(pending)}>다시 시도</Button></>}
+        </div>
+      </article>}
     </div>
-    {busy && <p role="status" className="small muted global-slotbot-status">답변을 조회하고 있어요…</p>}
-    {error && <p role="alert" className="global-slotbot-status">{error}</p>}
     <form className={floating ? "cin" : undefined} onSubmit={submit}>
       <label className={floating ? "sr-only" : undefined} htmlFor={`${id}-question`}>SlotBot에게 질문</label>
       <input id={`${id}-question`} value={text} maxLength={500} disabled={busy || !ready} placeholder="궁금한 점을 물어보세요" onChange={(event) => setText(event.target.value)} />
