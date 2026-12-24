@@ -23,6 +23,7 @@
 from __future__ import annotations
 
 import functools
+import os
 import re
 import re._constants as _rc
 import re._parser as _rp
@@ -324,6 +325,14 @@ def check_component(comp: Mapping[str, Any], slot: Mapping[str, Any]) -> None:
     _raise("invalid_spec", errs)
 
 
+def shared_sql() -> str:
+    """다른 사용자의 에이전트 버전 v 를 비교 상대로 써도 되는지 보는 SQL 조건.
+    SLOTAGENT_SHARE_ALL_AGENTS=1 이면 모두 공개에 동의한 것으로 봄 (시연용, 사용자 결정 12/24). 동의 기록은 만들지 않음."""
+    if os.environ.get("SLOTAGENT_SHARE_ALL_AGENTS", "").strip() == "1":
+        return "true"
+    return "EXISTS (SELECT 1 FROM sa_agent_version_shares s WHERE s.agent_version_id = v.agent_version_id AND s.revoked_at IS NULL)"
+
+
 def comparable_version(conn, agent_version_id: int, user_id: int) -> dict[str, Any] | None:
     """비교 후보로 쓸 수 있는 에이전트 버전 {id, spec, own}. 본인 것이거나 주인이 공개에 동의한 것만, 보관한 에이전트는 빼고.
 
@@ -331,11 +340,10 @@ def comparable_version(conn, agent_version_id: int, user_id: int) -> dict[str, A
     own 이 False 면 spec(역할 지시문 포함)과 지시문을 화면·리포트·API 응답에 내보내지 않음 — 실행만 허용한 것.
     """
     row = conn.execute(
-        """SELECT v.agent_version_id, v.spec, a.owner_id = %(user)s
+        f"""SELECT v.agent_version_id, v.spec, a.owner_id = %(user)s
              FROM sa_agent_versions v JOIN sa_agents a USING (agent_id)
             WHERE v.agent_version_id = %(version)s AND a.archived_at IS NULL
-              AND (a.owner_id = %(user)s OR EXISTS (
-                   SELECT 1 FROM sa_agent_version_shares s WHERE s.agent_version_id = v.agent_version_id AND s.revoked_at IS NULL))""",
+              AND (a.owner_id = %(user)s OR {shared_sql()})""",
         {"version": agent_version_id, "user": user_id}).fetchone()
     return row and {"id": row[0], "spec": row[1], "own": row[2]}
 

@@ -1,5 +1,15 @@
 # 작업 인계 기록
 
+## 2026-12-24 · Claude(1번) · taemin (다른 에이전트를 비교 상대로 고르기, 서버만)
+
+- 새 API `GET /api/slots/{slot_id}/opponents`(`eng_intake.py`): "에이전트 전체" 자리에서 고를 수 있는 상대 `{agent_version_id, name, own}`. 에이전트마다 최신 버전 하나, 역할 도구가 안 맞는 것·API 연결·보관한 것은 뺌. 남의 지시문·구성·주인은 안 내보냄. 등록·실험은 기존 API(`whole_agent`, `run_by=engine`). 계약 파일은 안 바꿈.
+- 사용자 결정(12/24): 시연에서는 모두 공개에 동의한 것으로 봄. `SLOTAGENT_SHARE_ALL_AGENTS=1` 일 때만(`checks.shared_sql`), 기본은 꺼짐. 동의 기록(`sa_agent_version_shares`)은 만들지 않음. **AWS 에는 아직 안 켬.** 켜면 가입자들이 등록한 에이전트 이름이 서로 보임.
+- 두 에이전트 모두 기준 에이전트의 도구로 풂. 상대에게서는 모델·지시문·역할만 가져옴.
+- 화면은 없음. UI 담당에게 보낼 글 `D:\final_test\to_team\ui_agent_compare_1224.md`. 등록 화면이 `runtime.answer_tool=true` 를 넣어야 "에이전트 전체" 자리가 생김.
+- 확인: `tests/test_eng_opponents.py`(고르기 → 후보 → 실험 초안), 관련 시험 파일 4개, ruff 통과. **넓은 시험은 시간 제한으로 중간에 멈춤.** 실제 실행과 결과 화면은 안 해 봄.
+- 시험 실패 1건: `test_e3_diagnostics.py::test_e3_view_reads_only_success_rate_summary`. 이 변경을 뺀 코드에서도 실패. `735ada00`(결과 조회 제한)이 DB 조회를 하나 늘렸는데 시험의 가짜 응답이 그대로임(④ 에게 알릴 것).
+- 공개를 끄거나 취소한 뒤 이미 등록한 후보로 실험을 만들면 막히지만 오류가 500 으로 나옴(`SnapshotError`, 전부터 그랬음).
+
 ## 2026-12-24 · Claude(1번) · taemin (후보 자동 만들기·고친 후보 dev push·AWS 배포)
 
 - `dev` `fef19299`, AWS 배포 16:11 끝. ④ 의 구독 조회 제한·챗봇 커밋(`7294ed2a`·`f6922552`)과 합침. 새 마이그레이션 없음.

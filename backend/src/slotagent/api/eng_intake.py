@@ -6,6 +6,7 @@ POST /api/agents/{agent_id}/archive   보관. 새 후보·실험·시작에 못 
 POST /api/agents/{agent_id}/restore   보관 풀기. 새로 등록할 때와 같은 요금제 제한
 POST /api/slots/{slot_id}/candidates  기준이 아닌 후보
 POST /api/slots/{slot_id}/candidates/auto  지금 도구로 비교 후보를 자동으로 만듦 (LLM 없음)
+GET  /api/slots/{slot_id}/opponents   "에이전트 전체" 자리에서 고를 수 있는 상대 에이전트 (내 것 + 공개한 것)
 GET  /api/slots/{slot_id}/candidates  내 자리의 후보 목록 (오케스트레이터 후보 고르기)
 POST /api/experiments                 실험 초안 (plan-proposal 응답 값 + proposal 출처, idempotency_key 선택)
 
@@ -21,7 +22,7 @@ from fastapi.responses import JSONResponse
 
 from slotagent.api import eng_limits
 from slotagent.common import contracts, session
-from slotagent.common.checks import CheckError
+from slotagent.common.checks import CheckError, check_whole_agent, shared_sql
 from slotagent.common.hashing import canonical_hash
 from slotagent.engine.advance import comparison_kind, complete_analysis_ids, final_analysis_id
 from slotagent.intake import github_spec, service
@@ -207,6 +208,34 @@ def auto_candidates_route(request: Request, slot_id: Id, pack_version_id: Annota
                 found = (service.register_candidate(conn, slot_id, req, user_id=user), free, name)
             out.append(dict(zip(("candidate_id", "label", "name"), found, strict=True)))
     return {"candidates": out, "skipped": skipped}
+
+
+@router.get("/slots/{slot_id}/opponents")
+def list_opponents_route(request: Request, slot_id: Id):
+    """에이전트마다 최신 버전 하나. 역할 도구가 안 맞아 후보로 등록할 수 없는 것은 뺌. 남의 지시문·구성·주인은 안 내보냄."""
+    user = _user()
+    with request.app.state.connect() as conn:
+        check_slot_owner(conn, slot_id, user)
+        service_code, mine, spec = conn.execute(
+            """SELECT s.service, v.agent_version_id, v.spec FROM sa_slots s JOIN sa_agent_versions v USING (agent_version_id)
+                WHERE s.slot_id=%s""", (slot_id,)).fetchone()
+        if service_code is not None:
+            raise CheckError("wrong_slot", ["에이전트 전체를 바꾸는 부분에서만 상대 에이전트를 고를 수 있습니다."])
+        rows = conn.execute(
+            f"""SELECT v.agent_version_id, a.name, a.owner_id=%(user)s, v.spec
+                  FROM sa_agents a JOIN sa_agent_versions v USING (agent_id)
+                 WHERE a.archived_at IS NULL AND v.agent_version_id<>%(mine)s AND v.connection_type<>'api'
+                   AND NOT EXISTS (SELECT 1 FROM sa_agent_versions n WHERE n.agent_id=v.agent_id AND n.version_no>v.version_no)
+                   AND (a.owner_id=%(user)s OR {shared_sql()})
+                 ORDER BY a.owner_id=%(user)s DESC, v.agent_version_id DESC""", {"user": user, "mine": mine}).fetchall()
+    out = []
+    for version, name, own, other in rows:
+        try:
+            check_whole_agent({"kind": "whole_agent", "agent_version_id": version}, spec, {"id": version, "spec": other, "own": own})
+        except CheckError:
+            continue
+        out.append({"agent_version_id": version, "name": name, "own": own})
+    return {"opponents": out}
 
 
 @router.get("/slots/{slot_id}/candidates")
