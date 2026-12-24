@@ -134,6 +134,41 @@ test("budget blocks start, saved plan stays distinct from example results", asyn
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
 });
 
+// dev 3fbf65e9 의 Runner 등록 테스트를 지금 화면 문구로 옮겼다. 병합하면서 빠졌던 것을 되살린다
+for (const format of ["json", "yaml"]) {
+  test(`runner registration submits its reviewed ${format} manifest instead of a browser-only record`, async ({ page }) => {
+    const submissions: unknown[] = [];
+    await page.route("**/api/agents", async (route) => {
+      submissions.push(route.request().postDataJSON());
+      await route.fulfill({ json: { agent_id: 72, agent_version_id: 81,
+        slots: [{ slot_id: 9, name: "GitHub", comparable: true, baseline_candidate_id: 11 }] } });
+    });
+    await page.goto("/");
+    await openRegistration(page);
+    await page.getByRole("button", { name: /내 PC에서 실행해 연결/ }).click();
+    await expect(page.getByText("준비 중이에요. 지금은 기본 정보만")).toHaveCount(0);
+    const input = page.getByLabel("설정 파일 (JSON·YAML)");
+    await input.setInputFiles({ name: "wrong.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(spec)) }); // 일반 설정 파일은 받지 않는다
+    await expect(page.getByRole("main").getByRole("alert")).toContainText("설정 파일 형식");
+    const pending = page.waitForEvent("download");
+    await page.getByRole("link", { name: format.toUpperCase() + " 예시 받기" }).click();
+    const download = await pending;
+    const filename = "runner-spec." + format;
+    expect(download.suggestedFilename()).toBe(filename);
+    const path = test.info().outputPath(filename);
+    await download.saveAs(path);
+    await input.setInputFiles(path);
+    await expect(page.getByLabel("에이전트 이름")).toHaveValue(spec.name);
+    await page.getByRole("button", { name: "다음", exact: true }).click();
+    await page.getByRole("checkbox", { name: "도구의 읽기·쓰기 구분과 비교 방식을 확인했어요." }).check();
+    await page.getByRole("button", { name: "다음", exact: true }).click();
+    await page.getByRole("button", { name: "서버에 등록", exact: true }).click();
+    await expect(page.getByText(/에이전트 #72 · 버전 #81/)).toBeVisible();
+    expect(submissions).toEqual([{ ...spec, version: { ...spec.version, connection_type: "runner" } }]);
+    await expect(page.getByRole("link", { name: "연결 코드 받기 (내 에이전트)" })).toHaveAttribute("href", "/login");
+  });
+}
+
 test("API registration explains diagnosis and never enables replacement verdicts", async ({ page }) => {
   await page.goto("/");
   await openRegistration(page);
@@ -366,7 +401,7 @@ test("result separates held from conditional, opens details where they appear an
   await expect(page).toHaveTitle("비교 결과 · SlotAgent");
   await expect(page.locator("h1.verdict-cond")).toHaveText("조건부 채택");
   await expect(page.locator(".result-label.hold")).toHaveText("판단 보류");
-  await expect(page.getByText("차이가 흔들리는 범위 −23.3 ~ +12.5%p")).toBeVisible();
+  await expect(page.getByText("지금보다 정답률 −23.3 ~ +12.5%p 사이로 달라질 수 있어요")).toBeVisible();
   await page.getByRole("button", { name: "근거 자세히 보기", exact: true }).click();
   await expect(page.getByRole("heading", { name: "숫자를 조금 더 자세히 볼까요?" })).toBeFocused();
   await expect(page.getByText("한도 5% 넘음", { exact: false })).toBeVisible();

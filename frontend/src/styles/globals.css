@@ -240,7 +240,15 @@ dt { color: var(--muted); } dd { margin: 0; font-weight: 500; }
 .demo-result-screen .result-verdict h1 { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 44px; font-weight: 700; letter-spacing: -.03em; line-height: 1.2; }
 .demo-result-screen .result-verdict p { margin-top: 12px; color: var(--ink); font-size: 16px; line-height: 1.65; text-wrap: pretty; }
 .demo-result-screen .result-verdict .result-target { margin-top: 8px; color: var(--ink2); font-size: 15px; }
-.result-checks { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 0; padding-top: 24px; border-top: 1px solid var(--blue); }
+.result-intro { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0 0 16px; color: var(--ink2); font-size: 15px; }
+.demo-result-screen .result-verdict .result-summary { margin-top: 16px; font-size: 19px; font-weight: 700; line-height: 1.5; color: var(--ink); }
+.demo-result-screen .result-verdict .result-reason { margin-top: 10px; font-size: 15px; color: var(--ink2); }
+.demo-result-screen .result-verdict .result-checks-title { grid-column: 1 / -1; margin: 0 0 -12px; padding-top: 24px; border-top: 1px solid var(--blue); font-size: 15px; font-weight: 700; color: var(--ink2); }
+.result-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0 12px; }
+@media (max-width: 640px) { .demo-result-screen .section-row { flex-wrap: wrap; } .demo-result-screen .section-row h2 { flex: 1 0 100%; } }
+.result-stats dt { font-size: 13px; color: var(--ink2); }
+.result-stats dd { margin: 2px 0 0; font-size: 20px; font-weight: 700; color: var(--ink); }
+.result-checks { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 0; }
 .result-checks dt { font-weight: 600; font-size: 15px; }
 .result-checks dd { margin: 6px 0 0; font-size: 14px; color: var(--ink2); }
 .result-checks b { margin-right: 4px; color: var(--green); }
@@ -354,6 +362,28 @@ dt { color: var(--muted); } dd { margin: 0; font-weight: 500; }
 .settings-nav button[aria-selected="true"] { background: var(--brandSoft); color: var(--brand); font-weight: 600; }
 .settings-nav button:hover:not([aria-selected="true"]) { background: var(--subtle); }
 .settings-card { padding: 6px 24px; scroll-margin-top: 24px; }
+/* 계정 탭: 로그인 페이지의 '내 계정' 카드와 같은 모양 */
+.account-card { padding: 28px 32px; }
+.account-card > h2 { font-size: 20px; margin: 0 0 16px; }
+.account-card > h2 + p { margin: -8px 0 8px; }
+.account-card .friendly-facts { margin: 0 0 28px; font-size: 16px; }
+.account-plan-note { margin: -16px 0 28px; white-space: pre-line; }
+.account-card .friendly-facts dt { color: var(--muted); }
+.account-card .friendly-facts dd { margin: 0; font-weight: 600; }
+.account-links { list-style: none; margin: 0; padding: 0; }
+.account-links li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; margin: 6px 0; }
+.account-links .hm-linked { display: inline-flex; align-items: center; gap: 10px; }
+.account-links .provider-logo { width: 30px; height: 30px; box-shadow: inset 0 0 0 1px var(--line); }
+.account-links .provider-logo svg { width: 17px; height: 17px; }
+.account-foot { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
+.account-withdraw { display: flex; align-items: center; gap: 12px; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
+.account-withdraw > div { flex: 1; min-width: 0; }
+.account-withdraw p { margin: 4px 0 0; }
+.account-soon { flex: none; padding: 2px 8px; border-radius: 999px; background: var(--line); color: var(--muted); font-size: 12px; font-weight: 700; }
+.withdraw-list { margin: 10px 0 0; padding-left: 20px; list-style: disc; color: var(--ink2); }
+.withdraw-agree { display: flex; align-items: center; gap: 8px; margin-top: 16px; font-weight: 600; }
+@media (max-width: 640px) { .account-withdraw { flex-wrap: wrap; } .account-withdraw > div { flex-basis: 100%; } }
+@media (max-width: 640px) { .account-card { padding: 22px 20px; } .account-card .friendly-facts { grid-template-columns: 84px minmax(0, 1fr); gap: 12px 12px; } .account-card .friendly-facts dd { margin: 0; } }
 .settings-card > header { padding: 18px 0 14px; border-bottom: 1px solid var(--line); }
 .settings-card > header h2 { font-size: 18px; margin: 0; }
 .settings-card > header p { margin: 4px 0 0; }
@@ -471,3 +501,5 @@ body:has(.sticky-actions) .chatfab { bottom: 92px; }
 .file-pick .file-input:focus-visible + label.btn { outline: 3px solid var(--focus, #315fdf); outline-offset: 2px; }
 .file-pick .file-input:disabled + label.btn { opacity: .5; cursor: default; }
 .file-pick .file-name { color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+/* 1단계에 고를 에이전트가 없을 때: 할 일을 빈 카드 안 주 버튼으로 */
+.agent-grid .agent-empty { grid-column: 1 / -1; }

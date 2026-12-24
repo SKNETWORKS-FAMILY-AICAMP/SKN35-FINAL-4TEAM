@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { UserRound } from "lucide-react";
+import { Settings, UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { LogoutConfirm } from "./logout-confirm";
@@ -26,13 +26,13 @@ export function useAccount() {
   return account;
 }
 
-/** 로그인 전이면 로그인 버튼, 로그인했으면 이름과 로그아웃. 확인 중이거나 로그인을 켜지 않은 서버에서는 아무것도 안 보입니다. */
+/** 로그인 전이면 로그인 버튼, 로그인했으면 설정과 로그아웃. 확인 중이거나 로그인을 켜지 않은 서버에서는 아무것도 안 보입니다. */
 export function AccountButton({ account }: { account: AccountState }) {
   if (account.status !== "in") return account.status === "out" ? <Button asChild size="sm"><Link href="/login"><UserRound size={16} aria-hidden="true" /> 로그인</Link></Button> : null;
   return (
     <div className="account-actions">
       <Button asChild variant="outline" size="sm">
-        <Link href="/login"><UserRound size={16} aria-hidden="true" /> <span className="account-name max-w-32 truncate">{account.me.name}</span></Link>
+        <a href="/?view=account"><Settings size={16} aria-hidden="true" /> <span className="account-name">설정</span></a>{/* 홈과 같은 주소라 Link 로는 화면이 안 바뀐다. 새로 연다 */}
       </Button>
       <LogoutConfirm />
     </div>

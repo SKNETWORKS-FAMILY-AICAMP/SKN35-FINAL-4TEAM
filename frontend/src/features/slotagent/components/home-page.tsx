@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { PolicyLinks } from "./policy-dialogs";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUp, Moon, Sun } from "lucide-react";
+import { ArrowUp, ExternalLink, Moon, Sun } from "lucide-react";
 import { AccountButton, showsMenu, type AccountState } from "./account-link";
 import { candidates, won, type CandidateId } from "@/features/slotagent/mocks/demo";
 import { detailMetrics } from "@/features/slotagent/mocks/result-detail";
@@ -101,15 +102,15 @@ export function HomePage({ account, theme, dailyCalls, onTheme, onNavigate, onSt
     <div className="hm-open">
       <header className="hm-bar">
         <span className="hm-brand"><span className="slot-logo" />SlotAgent</span>
-        {showsMenu(account) && <AppNav onNavigate={onNavigate} />}
+        {showsMenu(account) && <AppNav onNavigate={onNavigate} pricing={false} />}{/* 로그인한 홈에는 요금제 메뉴를 두지 않는다 */}
         {account.status === "out" && <PublicNav here="home" />}
-        <div className="hm-tools">{showsMenu(account) && <Link href="/pricing" className="hm-price-link">요금제</Link>}<AccountButton account={account} /><button type="button" className="theme-button" aria-label={theme === "light" ? "어두운 테마로 변경" : "밝은 테마로 변경"} onClick={onTheme}>{theme === "light" ? <Moon size={21} /> : <Sun size={21} />}</button></div>
+        <div className="hm-tools"><AccountButton account={account} /><button type="button" className="theme-button" aria-label={theme === "light" ? "어두운 테마로 변경" : "밝은 테마로 변경"} onClick={onTheme}>{theme === "light" ? <Moon size={21} /> : <Sun size={21} />}</button></div>
       </header>
 
       <section className="hm-hero" aria-labelledby="hm-title">
         <div className="hm-lead">
           <h1 id="hm-title" tabIndex={-1}>바꾸기 전, <span>시험해 보세요</span></h1>
-          <p>에이전트 도구 하나만 바꿔서 같은 문제로 시험해요. 바꿔도 될지 판정해 드려요.</p>
+          <p>에이전트 도구 하나만 바꿔서 같은 문제로 시험해요.<br />바꿔도 될지 판정해 드려요.</p>
           <div className="hm-actions">{showsMenu(account) && <button type="button" className="hm-btn" onClick={onStart}>첫 비교 시작하기</button>}{register(showsMenu(account) ? "hm-btn quiet" : "hm-btn")}{account.status === "out" && <a className="hm-btn quiet" href="/?view=result&example=1">예시 결과 바로 보기</a>}</div>
           <p className="hm-source">{sourceNote}</p>
         </div>
@@ -201,17 +202,20 @@ export function HomePage({ account, theme, dailyCalls, onTheme, onNavigate, onSt
       <div className="hm-actions">{register("hm-btn")}{account.status !== "out" ? <button type="button" className="hm-btn quiet" onClick={onExample}>예시로 비교해 보기</button> : <a className="hm-btn quiet" href="/?view=result&example=1">예시 결과 바로 보기</a>}</div>
     </section>
     <footer className="hm-footer">
-      <div className="hm-footer-card">
+      <div className="hm-footer-in">
         <div className="hm-footer-brand">
           <span className="hm-footer-mark" aria-hidden="true"><span className="slot-logo" /></span>
-          <div><b>SlotAgent</b><p>SK네트웍스 Family AI 캠프 35기 4팀</p><p>© 2026 SlotAgent</p></div>
+          <div><b>SlotAgent</b><p>SK네트웍스 Family AI 캠프 35기 4팀</p></div>
         </div>
         <nav className="hm-footer-links" aria-label="바닥글">
-          <div><h2>서비스</h2><ul><li><a href="#hm-flow">작동 방식</a></li><li><Link href="/method">평가 방법</Link></li><li><Link href="/pricing">요금제</Link></li></ul></div>
-          <div><h2>시작하기</h2><ul>{account.status === "out" ? <><li><a href="/?view=result&example=1">예시 결과 보기</a></li><li><Link href="/login">로그인 · 회원가입</Link></li></> : <li><button type="button" onClick={onExample}>예시 체험</button></li>}</ul></div>
-          <div><h2>예시 파일</h2><ul><li><a href="/examples/agent-spec.json" download>JSON 예시 받기</a></li><li><a href="/examples/agent-spec.yaml" download>YAML 예시 받기</a></li></ul></div>
+          <div><h2>서비스 안내</h2><ul><li><a href="#hm-flow">작동 방식</a></li><li><Link href="/method">평가 방법</Link></li></ul></div>
+          <div><h2>사용 자료</h2><ul><li><a href="/?view=result&example=1">예시 결과 보기</a></li><li><a href="/examples/agent-spec.json" download>예시 파일 다운로드</a></li></ul></div>
+          <div><h2>도움말</h2><ul><li><Link href="/faq">자주 묻는 질문</Link></li><li><Link href="/contact">문의 · 오류 제보</Link></li><li><a href="https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM" target="_blank" rel="noopener noreferrer">GitHub <ExternalLink size={15} aria-hidden="true" /><span className="sr-only"> (새 창)</span></a></li></ul></div>
         </nav>
-        <p className="hm-footer-word" aria-hidden="true">SlotAgent</p>
+        <div className="hm-footer-bottom">
+          <p>© 2026 SlotAgent</p>
+          <ul aria-label="정책"><PolicyLinks /></ul>
+        </div>
       </div>
     </footer>
     <button type="button" className={`hm-top ${far ? "on" : ""} ${showsMenu(account) ? "" : "guest"}`} aria-label="맨 위로" aria-hidden={!far || undefined} tabIndex={far ? undefined : -1} onClick={toTop}><ArrowUp size={20} aria-hidden="true" /></button>
