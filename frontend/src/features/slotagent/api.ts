@@ -56,7 +56,8 @@ export const stopExperiment = (id: number) => call<StatusResponse>(`${base(id)}/
 export const importGithubSpec = (req: GithubSpecRequest) => call<GithubSpecResponse>("/api/agent-spec/github", "POST", req);
 
 export const registerAgent = (req: RegisterAgentRequest) => call<RegisterAgentResponse>("/api/agents", "POST", req);
-export type Agent = { agent_id: number; name: string; archived: boolean; runner: boolean };
+export type Agent = { agent_id: number; name: string; archived: boolean; runner: boolean;
+  agent_version_id?: number | null; slots?: { id: number; name: string }[] }; // 최신 버전과 비교할 수 있는 자리
 export const listAgents = () => call<{ agents: Agent[] }>("/api/agents").then((data) => data.agents);
 export const setAgentArchived = (id: number, archived: boolean) =>
   call<{ agent_id: number; archived: boolean }>(`/api/agents/${id}/${archived ? "archive" : "restore"}`, "POST");

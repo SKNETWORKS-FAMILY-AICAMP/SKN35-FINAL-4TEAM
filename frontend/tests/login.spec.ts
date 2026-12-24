@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import runnerSpec from "../public/examples/runner-spec.json";
 
 const me = { user_id: 1, name: "홍길동", email: null, plan: "free", providers: ["google"], comparisons_left: 1, plan_expires_at: null, subscription_krw: null };
 
@@ -425,6 +426,63 @@ test("opens the registration address for signed-in users", async ({ page }) => {
   await expect(page).toHaveURL(/view=register/);
 });
 
+test("keeps free users from choosing the runner, which needs Plus", async ({ page }) => {
+  await api(page, me);
+  await page.route("**/api/agents", (route) => route.fulfill({ json: { agents: [
+    { agent_id: 8, name: "러너 도우미", archived: false, runner: true, agent_version_id: 80, slots: [{ id: 20, name: "GitHub 조회" }] },
+    { agent_id: 7, name: "파일 도우미", archived: false, runner: false, agent_version_id: 70, slots: [{ id: 21, name: "GitHub 조회" }] },
+  ] } }));
+  await page.goto("/?view=register&method=runner&rstep=1"); // 주소로 바로 와도 방식 고르기로 돌아간다
+  await expect(page.getByRole("heading", { name: "에이전트를 어떻게 등록할까요?" })).toBeVisible();
+  await expect(page).not.toHaveURL(/method=runner/);
+  await expect(page.getByRole("link", { name: /내 PC에서 실행해 연결/ })).toHaveAttribute("href", "/pricing");
+  await expect(page.getByRole("button", { name: /내 PC에서 실행해 연결/ })).toHaveCount(0);
+  const runnerCard = page.getByRole("article").filter({ hasText: "러너 도우미" });
+  for (const address of ["/?view=agents", "/?view=test&step=1"]) {
+    await page.goto(address);
+    await expect(runnerCard).toContainText("러너 연결은 Plus 요금제에서 쓸 수 있어요.");
+    await expect(runnerCard.getByRole("link", { name: /비교 만들기/ })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "파일 도우미 GitHub 조회 비교 만들기" })).toBeVisible();
+  }
+});
+
+test("lets Plus users register a runner agent from a spec file", async ({ page }) => {
+  await api(page, { ...me, plan: "subscription", comparisons_left: null, plan_expires_at: "2027-01-23T00:00:00Z" });
+  const sent: unknown[] = [];
+  await page.route("**/api/agents", (route) => {
+    if (route.request().method() === "POST") {
+      sent.push(route.request().postDataJSON());
+      return route.fulfill({ json: { agent_id: 42, agent_version_id: 51, slots: [{ slot_id: 8, name: "GitHub 조회", comparable: true, baseline_candidate_id: 10 }] } });
+    }
+    return route.fulfill({ json: { agents: [
+      { agent_id: 8, name: "러너 도우미", archived: false, runner: true, agent_version_id: 80, slots: [{ id: 20, name: "GitHub 조회" }] },
+    ] } });
+  });
+  await page.goto("/?view=agents");
+  await expect(page.getByRole("link", { name: "러너 도우미 GitHub 조회 비교 만들기" })).toBeVisible();
+  await page.goto("/?view=register");
+  await page.getByRole("button", { name: /내 PC에서 실행해 연결/ }).click();
+  const input = page.getByLabel("설정 파일 (JSON·YAML)");
+  await input.setInputFiles("public/examples/agent-spec.json"); // 파일 업로드용 명세는 러너로 등록할 수 없다
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("설정 파일 형식");
+  const downloading = page.waitForEvent("download");
+  await page.getByRole("link", { name: "JSON 예시 받기" }).click();
+  const example = await downloading;
+  expect(example.suggestedFilename()).toBe("runner-spec.json");
+  const saved = test.info().outputPath("runner-spec.json");
+  await example.saveAs(saved);
+  await input.setInputFiles(saved);
+  await expect(page.getByLabel("에이전트 이름")).toHaveValue(runnerSpec.name);
+  await page.getByRole("button", { name: "다음", exact: true }).click();
+  await page.getByRole("checkbox", { name: "도구의 읽기·쓰기 구분과 비교 방식을 확인했어요." }).check();
+  await page.getByRole("button", { name: "다음", exact: true }).click();
+  await page.getByRole("button", { name: "서버에 등록", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "에이전트를 등록했어요" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "연결 코드 받기 (내 에이전트)" })).toHaveAttribute("href", "/login");
+  expect(sent).toHaveLength(1);
+  expect(sent[0]).toMatchObject({ name: runnerSpec.name, version: { connection_type: "runner" } });
+});
+
 test("shows the plans before signing in and sends both plan buttons to the login page", async ({ page }) => {
   await api(page, null);
   await page.goto("/");
@@ -540,7 +598,7 @@ test("lists agents registered on the server even when this browser has none", as
   await api(page, me);
   let fail = true;
   await page.route("**/api/agents", (route) => fail ? route.fulfill({ status: 500, json: {} }) : route.fulfill({ json: { agents: [
-    { agent_id: 13, name: "다른 곳에서 등록", archived: false, runner: false },
+    { agent_id: 13, name: "다른 곳에서 등록", archived: false, runner: false, agent_version_id: 130, slots: [{ id: 31, name: "GitHub 조회" }] },
     { agent_id: 9, name: "보관한 것", archived: true, runner: false },
     { agent_id: 7, name: "배포 도우미", archived: false, runner: false },
   ] } }));
@@ -552,6 +610,13 @@ test("lists agents registered on the server even when this browser has none", as
   await page.getByRole("button", { name: "다시 불러오기" }).click();
   await expect(page.getByRole("article")).toHaveCount(2); // 보관한 것은 뺀다
   await expect(page.getByRole("heading", { name: "다른 곳에서 등록" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "다른 곳에서 등록 GitHub 조회 비교 만들기" })).toHaveAttribute("href", "/live?version=130&slot=31");
+  // 새 비교에서도 고를 수 있다. 바꿀 부분이 없는 에이전트는 이유를 보여 준다
+  await page.goto("/?view=test&step=1");
+  await expect(page.getByRole("article")).toHaveCount(2);
+  await expect(page.getByRole("link", { name: "다른 곳에서 등록 GitHub 조회 비교 만들기" })).toHaveAttribute("href", "/live?version=130&slot=31");
+  await expect(page.getByRole("article").filter({ hasText: "배포 도우미" })).toContainText("바꿔서 비교할 수 있는 부분이 없어요.");
+  await page.goto("/?view=agents");
   // 이 브라우저에도 있는 에이전트는 한 번만 나오고, 보관하면 서버 목록 카드로 되살아나지 않는다
   await page.evaluate(() => localStorage.setItem("slotagent-ui-v1", JSON.stringify({ agents: [{ id: "srv-7", name: "배포 도우미", job: "배포", model: "gpt-4.1-mini", method: "file", tools: ["GitHub"], discovery: "configured", serverVersionId: 70, serverAgentId: 7, serverSlots: [{ id: 3, name: "GitHub 조회" }] }], history: [], dailyCalls: 300, theme: "light" })));
   await page.reload();
@@ -562,6 +627,31 @@ test("lists agents registered on the server even when this browser has none", as
     await page.getByRole("dialog", { name: `‘${name}’ 에이전트를 보관할까요?` }).getByRole("button", { name: "보관하기" }).click();
     await expect(page.getByRole("article")).toHaveCount(left);
   }
+});
+
+test("picks already registered candidates when making a comparison", async ({ page }) => {
+  await api(page, me);
+  const candidate = (candidate_id: number, label: string) => ({ candidate_id, label, name: `도구 ${label}`, component_kind: "tool_bundle", is_baseline: label === "A", spec_hash: label });
+  await page.route("**/api/slots/31/candidates", (route) => route.fulfill({ json: { slot_id: 31, candidates: [candidate(5, "A"), candidate(6, "B"), candidate(7, "C"), candidate(8, "D")] } }));
+  const sent: unknown[] = [];
+  await page.route("**/api/experiments/plan-proposal", (route) => {
+    sent.push(route.request().postDataJSON());
+    return route.fulfill({ json: { n_templates: 1, n_tasks: 2, reps: 1, trials: 6, warnings: [] } });
+  });
+  await page.goto("/live?version=130&slot=31");
+  const boxes = page.getByRole("group", { name: "이미 등록한 후보에서 고르기" }).getByRole("checkbox");
+  await expect(boxes).toHaveCount(3); // 기준 후보는 늘 들어가서 고르는 목록에 없다
+  await boxes.nth(0).check();
+  await boxes.nth(1).check();
+  await expect(boxes.nth(2)).toBeDisabled(); // 후보는 2개까지
+  await boxes.nth(0).uncheck();
+  await boxes.nth(2).check();
+  await page.getByLabel("평가팩 버전 번호 (잠긴 팩)").fill("9");
+  await page.getByRole("button", { name: "계획 받기" }).click();
+  await expect(page.getByRole("button", { name: "이 계획으로 초안 저장" })).toBeVisible();
+  expect(sent).toEqual([{ agent_version_id: 130, slot_id: 31, pack_version_id: 9, candidate_ids: [5, 7, 8] }]);
+  await boxes.nth(1).uncheck(); // 후보를 바꾸면 이전 계획으로 저장할 수 없다
+  await expect(page.getByRole("button", { name: "이 계획으로 초안 저장" })).toHaveCount(0);
 });
 
 test("deletes an agent from my agents after asking once", async ({ page }) => {

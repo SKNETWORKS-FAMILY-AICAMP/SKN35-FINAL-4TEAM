@@ -129,7 +129,7 @@ export function HomePage({ account, theme, dailyCalls, onTheme, onNavigate, onSt
         <p className="hm-step-no"><b>1</b>에이전트 등록</p>
         <h2 id="hm-step1">에이전트를 등록해요</h2>
         <p>지금 쓰는 에이전트의 설정 파일(JSON·YAML)을 올리면 이름, 모델, 지시, 도구를 읽어 와요. 처음이라면 예시 파일을 받아 고쳐 써 보세요.</p>
-        <div className="hm-chips"><a href="/examples/agent-spec.json" download>JSON 예시 받기</a><a href="/examples/agent-spec.yaml" download>YAML 예시 받기</a><span>내 PC에서 실행해 연결 · 준비 중</span></div>
+        <div className="hm-chips"><a href="/examples/agent-spec.json" download>JSON 예시 받기</a><a href="/examples/agent-spec.yaml" download>YAML 예시 받기</a><span>내 PC에서 실행해 연결 · Plus</span></div>
       </div>
       <figure className="hm-chapter-visual hm-spec">
         <figcaption>agent-spec.json 예시</figcaption>

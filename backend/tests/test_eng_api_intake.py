@@ -53,6 +53,9 @@ def test_register_to_draft_over_http(agent_db_context, agent_request, monkeypatc
     assert response.status_code == 200, response.text
     agent = contracts.validate("api", response.json(), part="register_agent_response")
     slot = next(s for s in agent["slots"] if s["comparable"])
+    listed = next(a for a in client.get("/api/agents").json()["agents"] if a["agent_id"] == agent["agent_id"])
+    assert listed["agent_version_id"] == agent["agent_version_id"]
+    assert listed["slots"] == [{"id": s["slot_id"], "name": s["name"]} for s in agent["slots"] if s["comparable"]]
 
     candidate = load("api_and_jobs.json")["api.register_candidate_request"]
     refused(client.post("/api/slots/1/candidates", json={"label": "B"}), 422, "invalid_spec")
