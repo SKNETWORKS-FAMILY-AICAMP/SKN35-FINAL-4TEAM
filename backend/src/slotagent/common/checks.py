@@ -15,6 +15,7 @@
     check_method(method, prereg)                # 33  analyses.method 의 복사본이 prereg 와 같은지
     check_write_modes(connection_type, spec)    # 1.3 쓰기 도구 실행 방식(연결별 허용 값)·쓰기 도구 10개까지
     check_registration(connection_type, spec)   # 등록 때 도구·서비스 이름 겹침, 쓰기 도구 이름표, 쓰기 실행 방식
+    check_no_secrets(request)                   # 등록 내용·채팅 글에 든 API 키·비밀키 막기 (값은 오류에 안 씀)
     build_slots(connection_type, control_level, spec)  # 등록 때 만들 자리 목록 (비교 가능 여부·이유·이름)
     template_scope(tools, templates)            # 1.3 실행 전에 문항 유형별 범위 판정 (범위 밖 = 실패로 셈, P-01)
 제안값 추적(plan.proposal)은 common.proposal 에서 (3차 5 — 서버가 다시 계산해 비교)
@@ -85,6 +86,39 @@ RESERVED_TOOL_NAMES = frozenset({"request_user_confirmation", "get_write_result"
 NOT_COMPARABLE_API = "API 연결 또는 통제 수준 C0·C1이라 자리 교체 비교를 하지 않습니다"
 NOT_COMPARABLE_WRITE = "쓰기 자리는 비교 대상이 아닙니다"
 NOT_COMPARABLE_CUSTOM = "코드를 받지 못한 자체 도구가 있어 비교할 수 없습니다"
+
+
+# shortcut: 모양이 정해진 키만 찾음. 접두사 없는 비밀번호·토큰까지 막아야 하면 전용 검사 도구로 바꿈
+_SECRET = re.compile(
+    r"(?<![A-Za-z0-9])(?:"
+    r"sk-(?=[A-Za-z0-9_-]*[0-9])[A-Za-z0-9_-]{20,}"      # OpenAI·Anthropic·DeepSeek
+    r"|AIza[A-Za-z0-9_-]{35}"                            # Google
+    r"|(?:AKIA|ASIA)[A-Z0-9]{16}(?![A-Za-z0-9])"         # AWS
+    r"|gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{50,}"
+    r"|xox[abprs]-[A-Za-z0-9-]{20,})"                    # Slack
+    r"|-----BEGIN [A-Z ]*PRIVATE KEY-----")
+
+
+def check_no_secrets(request: Mapping[str, Any]) -> None:
+    """공통 키 검사 (④ 등록·SlotBot). 저장·LLM 전송보다 먼저 부름. 글 하나면 {"text": 글}. 오류에는 위치만 적고 찾은 값은 적지 않음."""
+    found = []
+
+    def walk(value, path):
+        if isinstance(value, str):
+            if _SECRET.search(value):
+                found.append(path)
+        elif isinstance(value, Mapping):
+            for key, item in value.items():
+                if _SECRET.search(key):
+                    found.append(f"{path} 의 칸 이름")
+                else:
+                    walk(item, f"{path}.{key}" if path else key)
+        elif isinstance(value, list):
+            for i, item in enumerate(value):
+                walk(item, f"{path}[{i}]")
+
+    walk(request, "")
+    _raise("invalid_spec", [f"{path} 에 API 키나 비밀키로 보이는 값이 있습니다. 지우고 다시 보내 주세요" for path in found])
 
 
 def check_registration(connection_type: str, agent_spec: Mapping[str, Any]) -> None:

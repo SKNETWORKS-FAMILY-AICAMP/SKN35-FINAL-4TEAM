@@ -42,6 +42,7 @@ def register_agent(conn, req: dict, owner_id: int) -> dict:
     """api.register_agent_request → agents·agent_versions + (service, access) 마다 slots + 자리마다 기준 후보 A.
     기준 후보는 checks.baseline_component(spec, slot) 로 만듦 (손으로 받지 않음). 돌려주는 값: api.register_agent_response"""
     contracts.validate("api", req, part="register_agent_request")
+    checks.check_no_secrets(req)
 
     # ② Agent 버전 및 도구 구성 추출
     version = req["version"]
@@ -220,6 +221,7 @@ def register_candidate(conn, slot_id: int, req: dict, *, user_id: int | None = N
     """후보 등록 요청과 Slot 적합성을 검사하고 저장된 후보 ID를 반환한다."""
     # ① 요청 JSON 검증
     contracts.validate("api", req, part="register_candidate_request")
+    checks.check_no_secrets(req)
     comp = req["component_spec"]
 
     # ② Slot 조회 (comparable 포함)
