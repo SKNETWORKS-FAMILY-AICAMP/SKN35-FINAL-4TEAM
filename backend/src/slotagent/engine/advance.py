@@ -47,7 +47,8 @@ log = logging.getLogger(__name__)
 # 0.4.0: info match date_flex·datetime_flex, number 의 unit (표기 완화, 기존 비교는 그대로) (12/17)
 # 0.5.0: 실행 전에 거절된 쓰기 호출의 채점, link v3 동작 (12/19)
 # 0.6.0: 규칙으로 다 확인되는 문항은 판정기 없이 성공 (12/20 ①② 합의, pack_classify). 전 판의 성공률과 섞지 말 것
-GRADER_VERSION = "0.6.0"
+# 0.6.1: opt-in link v3 record_any_of; historical record conditions are unchanged.
+GRADER_VERSION = "0.6.1"
 TRIAL_JOB_MAX_ATTEMPTS = 3
 
 # 실행 중 실제 원인이 보존된 분류만 연결합니다. 일반 RuntimeError 등은 추측하지 않습니다.

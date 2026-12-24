@@ -155,7 +155,11 @@ test("shows account, links another provider and logs out", async ({ page }) => {
   await api(page, me);
   const bodies = await captureLogin(page, "github");
   await page.goto("/");
-  await page.getByRole("link", { name: "홍길동" }).click();
+  await expect(page.getByRole("link", { name: "홍길동" })).toHaveCount(0); // 위쪽에는 이름 대신 설정 버튼을 둔다
+  await page.getByRole("link", { name: "설정", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "설정", exact: true })).toBeVisible();
+  await expect(page.locator("#settings-account")).toContainText("홍길동");
+  await page.goto("/login");
   await expect(page.getByRole("heading", { name: "내 계정" })).toBeVisible();
   await expect(page.getByText("1회", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Google 연결하기" })).toHaveCount(0);
@@ -186,7 +190,18 @@ test("shows a login button before login and my page after login", async ({ page 
   await expect(examples).toHaveCount(3);
   for (const link of await examples.all()) await expect(link).toHaveAttribute("href", "/?view=result&example=1");
   await expect(page.getByRole("button", { name: /예시로 비교해 보기|예시 체험/ })).toHaveCount(0);
-  await expect(page.locator(".hm-footer").getByRole("link", { name: "로그인 · 회원가입" })).toHaveAttribute("href", "/login"); // 바닥글이 main 안에 있어 contentinfo 역할이 없다
+  const footer = page.locator(".hm-footer"); // 바닥글이 main 안에 있어 contentinfo 역할이 없다
+  await expect(footer.getByRole("link", { name: /GitHub/ })).toHaveAttribute("target", "_blank");
+  for (const name of ["개인정보처리방침", "이용약관", "데이터 처리 안내"]) { // 정책 문서는 팝업으로 열고, 닫으면 누른 버튼으로 돌아온다
+    const open = footer.getByRole("button", { name, exact: true });
+    await open.click();
+    const dialog = page.getByRole("dialog", { name });
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText("법률 검토 전"); // 초안이라는 표시
+    await dialog.getByRole("button", { name: "확인" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(open).toBeFocused();
+  }
   await expect(myPage).toHaveCount(0);
   await expect(page.locator(".side-team")).toHaveCount(0);
   await api(page, me);
@@ -200,12 +215,17 @@ test("shows a login button before login and my page after login", async ({ page 
   await menu.getByRole("button", { name: "새 비교", exact: true }).click();
   await myPage.click();
   await expect(page.getByRole("heading", { name: "설정", exact: true })).toBeVisible();
-  await page.getByRole("tab", { name: "사용량" }).click();
-  await expect(page.getByText("Free 요금제 · 남은 비교 1회")).toBeVisible();
+  await expect(page.getByRole("tab", { name: "사용량" })).toHaveCount(0); // 요금제는 계정 탭에서 보여 준다
   await expect(page.locator(".side-team")).toContainText("홍길동Free 요금제");
-  await page.getByRole("tab", { name: "계정" }).click();
-  await page.getByRole("link", { name: "내 계정 보기" }).click();
-  await expect(page.getByRole("heading", { name: "내 계정" })).toBeVisible();
+  await page.getByRole("tab", { name: "계정" }).click(); // 로그인 페이지의 '내 계정' 카드와 같은 모양으로 보여 준다
+  const card = page.locator("#settings-account");
+  await expect(card.getByRole("heading", { name: "계정 정보" })).toBeVisible();
+  await expect(card.locator(".friendly-facts")).toContainText("홍길동");
+  await expect(card.locator(".friendly-facts")).toContainText("남은 비교1회");
+  await expect(card.getByRole("heading", { name: "연결된 로그인" })).toBeVisible();
+  await expect(card.getByText("연결됨")).toBeVisible();
+  await expect(card.getByRole("button", { name: "로그아웃" })).toBeVisible();
+  await expect(card.getByRole("button", { name: "탈퇴하기" })).toBeEnabled(); // 서버 탈퇴 API(dev 0025)가 생겨 바로 쓸 수 있다
 });
 
 test("withdraws from settings after asking, and shows why the server refused", async ({ page }) => {
@@ -416,6 +436,7 @@ test("sends signed-out visitors from the registration address to the login page"
   await expect(page).toHaveURL(/\/login\?need=1$/);
   await expect(page.getByRole("status").filter({ hasText: "이 화면은 로그인이 필요해요." })).toBeVisible(); // 왜 로그인 화면으로 왔는지 알린다
   await expect(page.getByRole("heading", { name: "SlotAgent 로그인", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "SlotBot에게 묻기" })).toHaveCount(0); // 로그인 페이지에는 SlotBot 을 두지 않는다
   await page.goBack(); // replace 로 보냈으니 등록 주소로 되돌아가지 않는다
   await expect(page.getByRole("heading", { name: "에이전트를 소개해 주세요" })).toHaveCount(0);
 });
@@ -489,10 +510,10 @@ test("shows the plans before signing in and sends both plan buttons to the login
   await page.goto("/");
   await page.getByRole("navigation", { name: "서비스 안내" }).getByRole("link", { name: "요금제", exact: true }).click();
   await expect(page).toHaveURL(/\/pricing$/);
-  await expect(page.getByRole("heading", { name: "필요한 만큼만 시작하세요" })).toBeVisible();
-  await expect(page.getByText("가격 준비 중")).toBeVisible(); // 로그인 전에는 서버가 가격을 알려 주지 않는다
+  await expect(page.getByRole("heading", { name: "첫 비교는 무료예요" })).toBeVisible();
+  await expect(page.getByText("가격 준비 중")).toBeVisible(); // 이 흉내 서버는 가격을 알려 주지 않는다
   await expect(page.getByRole("link", { name: "무료로 시작하기" })).toHaveAttribute("href", "/login");
-  await expect(page.getByRole("link", { name: "Plus 시작하기" })).toHaveAttribute("href", "/login");
+  await expect(page.getByRole("link", { name: "Plus 시작하기" })).toHaveCount(0); // 가격이 없으면 시작 버튼도 두지 않는다
   await expect(page.getByRole("heading", { name: "자세히 비교" })).toHaveCount(0); // 비교 표 없이 두 요금제 카드만
   await expect(page.getByRole("table")).toHaveCount(0);
   await page.goto("/login");
@@ -518,7 +539,7 @@ test("guides signed-out visitors with the intro menu and the method page", async
   await api(page, null);
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "서비스 안내" });
-  await expect(nav.getByRole("link")).toHaveText(["작동 방식", "평가 방법", "요금제"]);
+  await expect(nav.getByRole("link")).toHaveText(["작동 방식", "평가 방법", "자주 묻는 질문", "요금제"]);
   await expect(nav.getByRole("button")).toHaveCount(0); // 예시 체험은 로그인한 뒤에만
   await nav.getByRole("link", { name: "평가 방법" }).click();
   // 개발 서버는 링크를 미리 받아 두지 않아서, 누른 뒤에야 다음 페이지를 그린다. 테스트를 여럿 같이 돌리면 10초 가까이 걸린다.
@@ -526,7 +547,7 @@ test("guides signed-out visitors with the intro menu and the method page", async
   await expect(page.getByRole("heading", { level: 1, name: "점수 하나로 정하지 않아요" })).toBeVisible();
   await expect(nav.getByRole("link", { name: "평가 방법" })).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("heading", { name: "네 가지 판정" })).toBeVisible();
-  await expect(page.getByText("가장 나쁜 경우에도 정답률이 5%p 안쪽으로만 떨어지고")).toBeVisible();
+  await expect(page.getByText("가장 나쁜 경우에도 정답률이 5%p 넘게 떨어지지 않고")).toBeVisible();
   await expect(page.getByRole("link", { name: "예시로 비교해 보기" })).toHaveCount(0); // 로그인 전에는 예시 비교 대신 로그인부터
   await expect(page.getByRole("link", { name: "예시 결과 바로 보기" })).toHaveAttribute("href", "/?view=result&example=1");
   await expect(page.getByRole("link", { name: "로그인하고 시작하기" })).toHaveAttribute("href", "/login");
@@ -553,11 +574,90 @@ test("opens the example result read-only for signed-out visitors", async ({ page
   await expect(page.locator(".result-limits")).toBeVisible(); // 예시 데이터라는 고지는 그대로
 });
 
+test("opens the FAQ from the intro menu and the footer", async ({ page }) => {
+  await api(page, null);
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "서비스 안내" });
+  await expect(page.getByRole("link", { name: "사용 가이드" })).toHaveCount(0); // 사용 가이드 페이지는 없앴다
+  await nav.getByRole("link", { name: "자주 묻는 질문" }).click();
+  await expect(page).toHaveURL(/\/faq$/, { timeout: 20_000 }); // 개발 서버는 누른 뒤에야 다음 페이지를 그린다
+  const question = page.getByRole("button", { name: "Plus는 자동으로 다시 결제되나요?" });
+  const answer = page.getByText("자동으로 다시 결제되지 않아서 해지할 필요가 없어요.", { exact: false });
+  await expect(answer).toBeHidden(); // 답은 질문을 눌러야 펼쳐진다
+  await question.click();
+  await expect(answer).toBeVisible();
+  await expect(question).toHaveAttribute("aria-expanded", "true");
+  const other = page.getByRole("button", { name: "비교 결과는 얼마나 보관하나요?" }); // 아코디언: 다른 질문을 펼치면 앞 질문은 접힌다
+  await other.click();
+  await expect(other).toHaveAttribute("aria-expanded", "true");
+  await expect(question).toHaveAttribute("aria-expanded", "false");
+  await expect(answer).toBeHidden();
+  const tabs = page.getByRole("group", { name: "질문 분류" }); // 분류는 큰 제목 대신 위쪽 태그로 고른다
+  await expect(tabs.getByRole("button")).toHaveText(["전체", "시작하기", "시험과 결과", "요금제와 계정"]);
+  await expect(tabs.getByRole("button", { name: "전체" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("heading", { level: 2, name: "요금제와 계정" })).toHaveCount(0);
+  await tabs.getByRole("button", { name: "요금제와 계정" }).click();
+  await expect(tabs.getByRole("button", { name: "요금제와 계정" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".hm-faq-item")).toHaveCount(4);
+  await expect(page.getByText("로그인 없이 써 볼 수 있나요?")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "SlotBot에게 묻기" })).toBeVisible(); // 로그인 페이지를 뺀 소개 페이지에도 SlotBot 이 뜬다
+  await tabs.getByRole("button", { name: "시작하기" }).click();
+  await expect(page.getByText("로그인 없이 써 볼 수 있나요?")).toBeVisible();
+  await tabs.getByRole("button", { name: "전체" }).click();
+  const search = page.getByRole("searchbox", { name: "질문 검색" }); // 질문과 답 글자로 찾는다. 낱말이 여럿이면 모두 들어간 질문만 보인다
+  await search.fill("보관하나요");
+  await expect(page.locator(".hm-faq-item")).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "비교 결과는 얼마나 보관하나요?" })).toBeVisible();
+  await search.fill("토스페이먼츠없는말");
+  await expect(page.locator(".hm-faq-item")).toHaveCount(0);
+  await expect(page.getByText("에 맞는 질문이 없어요.")).toBeVisible();
+  await page.getByRole("button", { name: "검색어 지우기" }).click();
+  await expect(page.locator(".hm-faq-item")).toHaveCount(11);
+  await page.goto("/");
+  const footer = page.locator(".hm-footer");
+  await expect(footer.getByRole("link", { name: "자주 묻는 질문" })).toHaveAttribute("href", "/faq");
+});
+
+test("shows the FAQ in the main menu after login too", async ({ page, isMobile }) => {
+  test.skip(isMobile, "휴대폰은 위쪽 메뉴를 접고, 바닥글의 자주 묻는 질문으로 연다");
+  await api(page, me);
+  await page.goto("/");
+  const menu = page.getByRole("navigation", { name: "주 메뉴" }).first();
+  await menu.getByRole("link", { name: "자주 묻는 질문" }).click();
+  await expect(page).toHaveURL(/\/faq$/, { timeout: 20_000 });
+  await expect(page.getByRole("navigation", { name: "주 메뉴" }).getByRole("link", { name: "자주 묻는 질문" })).toHaveAttribute("aria-current", "page");
+});
+
+test("builds a GitHub issue from the contact form without sending anything itself", async ({ page }) => {
+  await api(page, null);
+  await page.goto("/");
+  await expect(page.locator(".hm-footer").getByRole("link", { name: "문의 · 오류 제보" })).toHaveAttribute("href", "/contact");
+  await page.goto("/contact");
+  await expect(page.getByRole("heading", { level: 1, name: "문의 · 오류 제보" })).toBeVisible();
+  const send = page.getByRole("button", { name: /GitHub 이슈로 보내기/ });
+  await send.click();
+  await expect(page.locator(".hm-contact").getByRole("alert")).toHaveText("제목을 적어 주세요."); // 페이지에는 Next 경고 영역도 alert 로 있다
+  await expect(page.getByLabel("제목")).toBeFocused();
+  await page.getByLabel("제목").fill("표가 비어 있어요");
+  await page.getByLabel("어느 화면인가요?").selectOption("비교 결과");
+  await page.getByLabel("내용").fill("결과 표에 아무것도 없어요");
+  await page.context().route("https://github.com/**", (route) => route.fulfill({ body: "ok" })); // 실제 GitHub 로는 가지 않는다
+  const opened = page.waitForEvent("popup");
+  await send.click();
+  const popup = await opened;
+  await popup.waitForURL(/github\.com/);
+  const url = new URL(popup.url());
+  expect(url.origin + url.pathname).toBe("https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/issues/new");
+  expect(url.searchParams.get("title")).toBe("[오류 제보] 표가 비어 있어요");
+  expect(url.searchParams.get("body")).toContain("- 화면: 비교 결과");
+});
+
 test("keeps the app menu instead of the intro menu after signing in", async ({ page }) => {
   await api(page, me);
   await page.goto("/");
   await expect(page.getByRole("navigation", { name: "서비스 안내" })).toHaveCount(0);
-  await expect(page.locator(".hm-bar").getByRole("link", { name: "요금제", exact: true })).toBeVisible();
+  await expect(page.locator(".hm-bar").getByRole("link", { name: "요금제", exact: true })).toHaveCount(0); // 로그인한 홈에는 요금제 메뉴가 없다
+  await expect(page.getByRole("navigation", { name: "주 메뉴" }).first()).toBeAttached();
 });
 
 test("shows nothing signed-out on the pricing page while checking a signed-in account", async ({ page, isMobile }) => {
@@ -566,7 +666,7 @@ test("shows nothing signed-out on the pricing page while checking a signed-in ac
   await api(page, null);
   await page.route("**/api/auth/me", async (route) => { await held; await route.fulfill({ json: { ...me, subscription_krw: 9900 } }); });
   await page.goto("/pricing");
-  await expect(page.getByRole("heading", { name: "필요한 만큼만 시작하세요" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "첫 비교는 무료예요" })).toBeVisible();
   // 확인하는 동안: 소개 메뉴, 비로그인 버튼, "가격 준비 중"이 보이면 안 된다
   await expect(page.getByRole("navigation", { name: "서비스 안내" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "무료로 시작하기" })).toHaveCount(0);
@@ -758,11 +858,9 @@ test("keeps settings in this browser and never asks for an API key", async ({ pa
   await expect(page.getByRole("heading", { name: "설정", exact: true })).toBeVisible();
   const tab = (name: string) => page.getByRole("tab", { name, exact: true });
   await expect(tab("계정")).toHaveAttribute("aria-selected", "true"); // 처음에는 계정만 보인다
-  await expect(page.getByRole("heading", { name: "사용량" })).toHaveCount(0);
-  await tab("사용량").click();
-  await expect(page.getByText("Free 요금제 · 남은 비교 1회")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "계정", exact: true })).toHaveCount(0);
+  await expect(page.locator("#settings-account .friendly-facts")).toContainText("요금제Free");
   await tab("연결").click();
+  await expect(page.getByRole("heading", { name: "계정 정보" })).toHaveCount(0); // 누른 탭만 보인다
   await expect(page.getByLabel(/API 키/)).toHaveCount(0); // 키를 받는 칸이 없다
   await expect(page.getByText("API 키는 여기에 입력하지 않아요.")).toBeVisible();
   await page.keyboard.press("ArrowUp"); // 화살표로 탭을 옮긴다
@@ -793,10 +891,9 @@ test("tells Plus users there is nothing to cancel", async ({ page }) => {
   await api(page, { ...me, plan: "subscription", comparisons_left: null, plan_expires_at: "2027-01-16T03:00:00+00:00", subscription_krw: 9900 });
   await page.goto("/");
   await openSettings(page);
-  await page.getByRole("tab", { name: "사용량" }).click();
-  const panel = page.getByRole("tabpanel", { name: "사용량" });
-  await expect(panel.getByText("Plus 요금제")).toBeVisible();
-  const note = panel.getByText("1월 16일까지 이용할 수 있어요. 자동으로 다시 결제되지 않아서 해지할 필요가 없어요. 이 날짜가 지나면 Free로 돌아가요.");
+  const card = page.locator("#settings-account"); // 요금제는 계정 탭 카드에서 보여 준다
+  await expect(card.locator(".friendly-facts")).toContainText("Plus (2027. 1. 16.까지)");
+  const note = card.getByText("자동으로 다시 결제되지 않아서 해지할 필요가 없어요. 이 날짜가 지나면 Free로 돌아가요.");
   await expect(note).toBeVisible();
-  expect((await note.innerText()).split("\n")).toHaveLength(3); // 문장마다 줄을 바꾼다
+  expect((await note.innerText()).split("\n")).toHaveLength(2); // 문장마다 줄을 바꾼다
 });

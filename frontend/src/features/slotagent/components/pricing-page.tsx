@@ -40,13 +40,14 @@ export function PricingPage() {
     : <Link className="hm-btn quiet" href="/login">무료로 시작하기</Link>;
   const plusAction = checking ? wait("button") : account.status === "off" ? null
     : plus ? <span className="hm-plan-now">지금 쓰는 요금제</span>
+    : price === null ? null // 가격이 정해지기 전에는 시작 버튼을 두지 않는다. 아래 "가격은 정해지면 알려 드려요"만 보인다
     : <Link className="hm-btn" href="/login">{me ? "Plus로 바꾸기" : "Plus 시작하기"}</Link>;
 
   return <>
     <PublicHeader account={account} here="pricing" />
     <main className="hm-pricing">
       <div className="hm-pricing-title">
-        <h1>필요한 만큼만 시작하세요</h1>
+        <h1>첫 비교는 무료예요</h1>
         <p>무료로 먼저 비교해 보고, 팀에서 계속 쓸 때 Plus로 넘어오세요.</p>
       </div>
 
@@ -63,8 +64,7 @@ export function PricingPage() {
           </ul>
           {freeAction}
         </section>
-        <section className={`hm-plan plus ${plus ? "now" : ""}`} aria-labelledby="plan-plus">
-          <span className="hm-plan-ribbon">팀에서 계속 쓴다면</span>
+        <section className={`hm-plan plus ${plus ? "now" : ""} ${price === null && !checking ? "tbd" : ""}`} aria-labelledby="plan-plus">
           <h2 id="plan-plus">Plus</h2>
           <p className="hm-plan-for">도구를 자주 바꿔 보는 팀</p>
           <p className={`hm-plan-price ${price === null && !checking ? "tbd" : ""}`} aria-busy={checking || undefined}>{priceText}{price !== null && <small> / 30일</small>}</p>

@@ -1,0 +1,95 @@
+"use client";
+
+import Link from "next/link";
+import { isValidElement, useRef, useState, type ReactNode } from "react";
+import { ArrowUp, ChevronDown, Search, X } from "lucide-react";
+import { usePageFade } from "../page-fade";
+import { scrollToTop, useReveal, useScrolledFar } from "../scroll-motion";
+import { useAccount } from "./account-link";
+import { PublicHeader } from "./public-header";
+
+// 자주 묻는 질문. 답은 다른 화면에 이미 적힌 사실만 옮겼다(요금제, 평가 방법, 설정의 Plus 안내, 에이전트 보관 안내).
+// 숫자(무료 횟수, 보관 기간)는 pricing-page.tsx 와 같게 둔다. 바뀌면 같이 고친다.
+const groups: { title: string; items: [string, ReactNode][] }[] = [
+  { title: "시작하기", items: [
+    ["로그인 없이 써 볼 수 있나요?", <>예시 결과는 로그인 없이 읽기 전용으로 볼 수 있어요.<br />내 에이전트를 등록하고 비교하려면 로그인이 필요해요.<br /><a href="/?view=result&example=1">예시 결과 보기</a></>],
+    ["설정 파일이 없으면 어떻게 하나요?", <>예시 파일(<a href="/examples/agent-spec.json" download>JSON</a>·<a href="/examples/agent-spec.yaml" download>YAML</a>)을 받아 이름, 모델, 지시, 도구를 내 에이전트에 맞게 고쳐 올리면 돼요.</>],
+    ["왜 개인정보 동의가 필요한가요?", "에이전트 비교는 요금제와 상관없이 개인정보 수집·이용에 동의한 계정에서만 쓸 수 있어요. 가입할 때 한 번만 물어봐요."],
+  ] },
+  { title: "시험과 결과", items: [
+    ["지금 쓰는 에이전트 설정이 바뀌나요?", "아니요. 실제 설정은 바꾸지 않고, 따로 마련한 곳에서 도구 한 자리만 바꿔 시험해요."],
+    ["실제 GitHub나 Slack 계정에 접속하나요?", "아니요. 시험용으로 만든 연습 데이터에서 풀어요. 메시지 보내기·수정 같은 쓰기 동작도 실제로 보내지 않고, 무엇을 하려고 했는지만 기록해 채점해요."],
+    ["판정은 어떻게 나오나요?", <>정답률이 흔들리는 범위까지 따져 채택, 조건부 채택, 판단 보류, 기각 중 하나로 알려 드려요.<br />하면 안 되는 행동이 한 번이라도 있으면 기각이에요.<br /><Link href="/method">평가 방법 자세히 보기</Link></>],
+    ["결과를 그대로 믿어도 되나요?", "연습용 데이터에서 본 결과라 실제 서비스에서 같은 성능을 보장하지 않아요. 판정은 결정을 돕는 근거이고, 바꿀지는 결과와 조심할 점을 보고 직접 정해 주세요."],
+  ] },
+  { title: "요금제와 계정", items: [
+    ["무료로 몇 번 비교할 수 있나요?", <>Free 요금제는 로그인 서비스마다 1회, 최대 3회 비교할 수 있어요.<br />에이전트는 3개까지 등록하고, 실제 비교 결과는 7일 보관해요.<br /><Link href="/pricing">요금제 보기</Link></>],
+    ["Plus는 자동으로 다시 결제되나요?", "아니요. 자동으로 다시 결제되지 않아서 해지할 필요가 없어요. 이용 기간이 끝나면 Free로 돌아가요."],
+    ["비교 결과는 얼마나 보관하나요?", "실제 비교 결과는 Free 요금제에서 7일, Plus 요금제에서 30일 보관해요."],
+    ["등록한 에이전트를 지울 수 있나요?", "서버에 등록한 에이전트는 지우는 대신 보관해요. 보관하면 새 비교에 쓸 수 없고 Free 요금제의 에이전트 개수에서도 빠져요. 설정의 ‘내 계정 보기’에서 언제든 되돌릴 수 있어요."],
+  ] },
+];
+
+/** 검색용으로 답 안의 글자만 뽑는다(링크 같은 요소 안의 글자 포함). */
+function plain(node: ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(plain).join("");
+  if (isValidElement<{ children?: ReactNode }>(node)) return plain(node.props.children);
+  return "";
+}
+const squash = (text: string) => text.toLowerCase().replace(/\s+/g, ""); // 띄어쓰기가 달라도 찾는다
+
+/** 글로만 된 답은 문장마다 줄을 바꾼다(마침표 뒤). 링크가 섞인 답은 위에서 <br /> 로 직접 나눴다. */
+function byLine(answer: ReactNode): ReactNode {
+  if (typeof answer !== "string") return answer;
+  return answer.split(/(?<=\.)\s+/).map((line, i) => <span key={i}>{i > 0 && <br />}{line}</span>);
+}
+
+export function FaqPage() {
+  usePageFade();
+  const account = useAccount();
+  const main = useRef<HTMLElement>(null);
+  const [tab, setTab] = useState<string | null>(null); // null 이면 전체
+  const [open, setOpen] = useState<string | null>(null); // 아코디언: 한 번에 질문 하나만 펼친다
+  const [query, setQuery] = useState("");
+  const words = query.trim().split(/\s+/).filter(Boolean).map(squash); // 여러 낱말이면 모두 들어간 질문만
+  const shown = groups.filter((g) => tab === null || g.title === tab).flatMap((g) => g.items)
+    .filter(([q, a]) => { const hay = squash(q + plain(a)); return words.every((w) => hay.includes(w)); });
+  useReveal(main, [".hm-faq-tabs", ".hm-faq", ".hm-method-end > *"]); // 목록은 통째로 떠오른다. 태그를 바꿔 새로 그린 질문이 숨은 채 남지 않게
+  const far = useScrolledFar();
+  return <>
+    <PublicHeader account={account} here="faq" />
+    <main ref={main} className="hm-method">
+      <div className="hm-method-title">
+        <h1 id="f-title" tabIndex={-1}>자주 묻는 질문</h1>
+        <p>처음 쓸 때 많이 궁금해하는 것들을 모았어요.<br />질문을 누르면 답이 펼쳐져요.</p>
+      </div>
+      {/* 큰 분류 제목 대신 위쪽 태그로 고른다. 고른 분류의 질문만 보인다 */}
+      <section className="hm-method-sec hm-faq-sec" aria-label="질문 목록">
+        <div className="hm-faq-search" role="search">
+          <Search size={18} aria-hidden="true" />
+          <input type="search" value={query} onChange={(e) => { setQuery(e.target.value); setOpen(null); }} placeholder="궁금한 내용을 검색해 보세요 (예: 보관, 로그인, 결제)" aria-label="질문 검색" />
+          {query && <button type="button" aria-label="검색어 지우기" onClick={() => { setQuery(""); setOpen(null); }}><X size={16} aria-hidden="true" /></button>}
+        </div>
+        <div className="hm-faq-tabs" role="group" aria-label="질문 분류">
+          {[null, ...groups.map((g) => g.title)].map((t) => <button key={t ?? "all"} type="button" aria-pressed={tab === t} onClick={() => { setTab(t); setOpen(null); }}>{t ?? "전체"}</button>)}
+        </div>
+        <p className="sr-only" role="status">{query.trim() ? `질문 ${shown.length}개를 찾았어요.` : ""}</p>
+        {!shown.length && <div className="hm-faq-empty"><p><b>‘{query.trim()}’</b>에 맞는 질문이 없어요.</p><p>다른 낱말로 찾아보거나, <Link href="/contact">문의 · 오류 제보</Link>로 알려 주세요.</p></div>}
+        <div className="hm-faq">{shown.map(([q, a], i) => {
+          const on = open === q, id = `faq-a-${i}`;
+          return <div key={q} className={`hm-faq-item ${on ? "on" : ""}`}>
+            <h3><button type="button" aria-expanded={on} aria-controls={id} onClick={() => setOpen(on ? null : q)}>{q}<ChevronDown size={20} aria-hidden="true" /></button></h3>
+            <div id={id} role="region" aria-label={q} className="hm-faq-panel" inert={!on}><div><div className="hm-faq-answer">{byLine(a)}</div></div></div>
+          </div>;
+        })}</div>
+      </section>
+      <section className="hm-method-end">
+        <h2>찾는 답이 없나요?</h2>
+        <p className="hm-faq-more">오른쪽 아래 SlotBot에게 물어보거나, 문의·오류 제보로 알려 주세요.</p>
+        <div className="hm-actions"><Link className="hm-btn" href="/contact">문의 · 오류 제보</Link><Link className="hm-btn quiet" href="/method">평가 방법 보기</Link></div>
+      </section>
+    </main>
+    <button type="button" className={`hm-top guest ${far ? "on" : ""}`} aria-label="맨 위로" aria-hidden={!far || undefined} tabIndex={far ? undefined : -1} onClick={() => scrollToTop("f-title")}><ArrowUp size={20} aria-hidden="true" /></button>
+  </>;
+}

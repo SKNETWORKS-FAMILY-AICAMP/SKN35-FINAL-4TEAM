@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SlotAgent · 도구와 예산 정하기 애니메이션 3안</title>
+<style>
+:root{--paper:#fff;--card:#fff;--text:#071a38;--soft:#43526b;--mute:#66748c;--rule:#d6e0f0;--tint:#eef2f8;--blue:#315fdf;--blue-soft:#e6edff;--bg:#f3f7fd;--good:#237858;--warn:#c63c4e;--warn-soft:#fdecee;--base:#7f93b8;--cond:#14a38b;--hold:#d08a1c}
+:root[data-theme="dark"]{--paper:#071a38;--card:#0c2246;--text:#eaf2ff;--soft:#b9cae8;--mute:#8ea1c2;--rule:#24385a;--tint:#112a52;--blue:#8ab0ff;--blue-soft:#1b3766;--bg:#061530;--good:#74d5ac;--warn:#ff8a95;--warn-soft:#3a1a26;--base:#8ab0ff;--cond:#3fd4b6;--hold:#f0b84a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all;transition:background .3s,color .3s}
+.num{font-variant-numeric:tabular-nums}
+.page{max-width:1180px;margin:0 auto;padding:36px 28px 80px}
+.page>h1{font-size:28px;letter-spacing:-.03em;margin:0 0 8px}
+.page>p{font-size:14px;color:var(--soft);margin:0 0 18px;line-height:1.6;max-width:60em}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:36px}
+.bar button{border:1px solid var(--rule);background:var(--card);color:var(--text);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.bar button[aria-pressed="true"]{background:var(--text);color:var(--paper);border-color:var(--text)}
+
+.opt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center;margin-bottom:72px}
+.lead .tag{font-size:13px;font-weight:800;color:var(--blue)}
+.lead h2{font-size:clamp(28px,3vw,38px);letter-spacing:-.04em;margin:10px 0 12px;line-height:1.2}
+.lead p{font-size:16px;color:var(--soft);line-height:1.65;margin:0 0 14px}
+.lead .how{font-size:14px;line-height:1.6;padding:12px 14px;border-radius:12px;background:var(--tint);color:var(--soft);margin:0}
+.lead .how b{color:var(--text)}
+
+.panel{position:relative;background:var(--paper);border:1px solid var(--rule);border-radius:20px;padding:22px;min-height:360px;overflow:hidden}
+.panel .cap{font-size:14px;font-weight:600;color:var(--soft);margin:0 0 14px;display:flex;justify-content:space-between}
+.panel .cap span{font-size:12px;color:var(--mute);font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.d-b{background:var(--base)}.d-c{background:var(--cond)}.d-a{background:var(--hold)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;padding:12px 16px;font-size:14px;font-weight:800;background:var(--tint);color:var(--mute);transition:background .3s,color .3s,transform .2s}
+.btn.ready{background:var(--blue);color:var(--paper)}
+.btn.press{transform:scale(.96)}
+
+/* 가짜 커서 */
+.cursor{position:absolute;left:0;top:0;width:22px;height:22px;pointer-events:none;z-index:5;transition:transform .7s cubic-bezier(.5,0,.2,1);filter:drop-shadow(0 2px 3px rgb(0 0 0/35%))}
+.cursor svg{width:100%;height:100%}
+.cursor.click::after{content:"";position:absolute;left:-8px;top:-8px;width:24px;height:24px;border-radius:50%;border:2px solid var(--blue);animation:ring .45s ease-out forwards}
+@keyframes ring{from{transform:scale(.3);opacity:1}to{transform:scale(1.4);opacity:0}}
+
+/* ── 1안 · 직접 고르는 손 ── */
+.v1 .row{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:12px;background:var(--tint);margin-bottom:8px;font-size:15px;font-weight:700;border:1.5px solid transparent;transition:border-color .3s,background .3s}
+.v1 .row small{margin-left:auto;font-size:13px;color:var(--soft);font-weight:600}
+.v1 .row.on{border-color:var(--blue);background:var(--blue-soft)}
+.v1 .box{width:20px;height:20px;border-radius:6px;border:2px solid var(--mute);display:grid;place-items:center;flex:none;transition:all .2s}
+.v1 .box svg{width:13px;height:13px;opacity:0;transform:scale(.4);transition:all .25s cubic-bezier(.3,1.6,.5,1)}
+.v1 .row.on .box{background:var(--blue);border-color:var(--blue)}.v1 .row.on .box svg{opacity:1;transform:none}
+.v1 .row.fixed .box{background:var(--mute);border-color:var(--mute)}.v1 .row.fixed .box svg{opacity:1;transform:none}
+.v1 .row.fixed{opacity:.85}
+.v1 .meter{margin:16px 0 14px}
+.v1 .meter .top{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin-bottom:8px}
+.v1 .meter .top b{font-size:18px;color:var(--text)}
+.v1 .track{position:relative;height:10px;border-radius:5px;background:var(--tint)}
+.v1 .fill{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--blue);width:0;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.v1 .foot{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.v1 .foot span{font-size:13px;color:var(--soft)}
+
+/* ── 2안 · 비교 칸에 끼우기 (1·2단계 실제 이름과 후보별 비용) ── */
+.v2 .shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;min-height:92px}
+.v2 .chip{display:flex;flex-direction:column;gap:5px;padding:12px;border-radius:14px;background:var(--tint);border:1px solid var(--rule);font-size:14px;font-weight:700;transition:transform .7s cubic-bezier(.5,0,.2,1),opacity .4s}
+.v2 .chip small{font-size:12px;color:var(--soft);font-weight:600}
+.v2 .chip.gone{opacity:0}
+.v2 .arrow{text-align:center;font-size:12px;color:var(--mute);margin:0 0 8px}
+.v2 .tray{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px;border-radius:16px;border:2px dashed var(--rule);min-height:104px}
+.v2 .slot{border-radius:12px;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:12px;font-size:14px;font-weight:700;color:var(--mute);transition:background .3s,color .3s}
+.v2 .slot .pill{align-self:flex-start;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--tint);color:var(--soft)}
+.v2 .slot .pill.b{background:var(--blue-soft);color:var(--blue)}
+.v2 .slot small{font-size:12px;font-weight:600;color:var(--mute)}
+.v2 .slot.full{background:var(--card);color:var(--text);box-shadow:inset 0 0 0 1px var(--rule)}
+.v2 .slot.full small{color:var(--soft)}
+.v2 .slot.pop{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.9)}}
+.v2 .lines{margin:14px 0 10px;display:grid;gap:4px;font-size:13px;color:var(--soft);min-height:62px}
+.v2 .lines div{display:flex;justify-content:space-between;animation:fade .35s ease both}
+.v2 .lines b{color:var(--text)}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}}
+.v2 .track{position:relative;height:10px;border-radius:5px;background:var(--tint);overflow:hidden;display:flex}
+.v2 .track i{height:100%;transition:width .6s cubic-bezier(.2,.8,.2,1);width:0}
+.v2 .budget{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin-top:8px}
+.v2 .budget b{color:var(--text);font-size:15px}
+
+/* ── 3안 · 예산을 넘으면 (2단계 '비교 규모와 예산' 그대로) ── */
+.v3 .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.v3 .field{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:var(--soft)}
+.v3 .field.wide{grid-column:1/-1}
+.v3 .input{border:1.5px solid var(--rule);border-radius:10px;padding:9px 12px;font-size:16px;font-weight:800;color:var(--text);background:var(--card);transition:border-color .3s,box-shadow .3s}
+.v3 .input.hot{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+.v3 .input.bad{border-color:var(--warn)}
+.v3 .est{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--soft);margin:4px 0 8px}
+.v3 .est b{font-size:18px;color:var(--text);transition:color .3s}
+.v3.over .est b{color:var(--warn)}
+.v3 .track{position:relative;height:10px;border-radius:5px;background:var(--tint)}
+.v3 .fill{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--blue);transition:width .5s cubic-bezier(.2,.8,.2,1),background .3s}
+.v3.over .fill{background:var(--warn)}
+.v3 .banner{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--warn-soft);font-size:13px;line-height:1.5;color:var(--text);display:none}
+.v3 .banner b{color:var(--warn)}
+.v3 .banner p{margin:4px 0 8px;color:var(--soft)}
+.v3.over .banner{display:block;animation:fade .3s ease}
+.v3 .banner .acts{display:flex;gap:6px;flex-wrap:wrap}
+.v3 .banner span{font-size:12px;font-weight:800;padding:6px 10px;border-radius:8px;border:1px solid var(--rule);background:var(--card);color:var(--text);transition:transform .2s}
+.v3 .banner span.press{transform:scale(.95)}
+.v3 .status{margin:10px 0 0;font-size:13px;color:var(--good);font-weight:700;min-height:20px}
+@media (max-width:900px){.opt{grid-template-columns:1fr;gap:24px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>"도구와 예산 정하기" 오른쪽 애니메이션 · 3안</h1>
+  <p>홈 2단계 오른쪽의 "비교할 도구 묶음" 자리에 들어갈 그림이에요. 세 안 모두 저절로 처음부터 다시 돌아요. 2·3안의 숫자와 문구는 실제 1단계(어떤 도구를 바꿔 볼까요?)·2단계(비교 규모와 예산) 화면과 같아요. 후보별 1회 비용 ₩2.15·₩1.46·₩0.69, 46문제 × 2번, 기본 예산 1,000원이에요.</p>
+  <div class="bar"><button type="button" id="theme" aria-pressed="true">어두운 테마</button><button type="button" id="replay">처음부터 다시</button></div>
+
+  <section class="opt">
+    <div class="lead"><span class="tag">1안 · 직접 고르는 손</span><h2>바꿔 볼 도구와 예산을 정해요</h2><p>지금 쓰는 도구를 기준으로 두고 바꿔 볼 후보를 골라요.</p>
+      <p class="how"><b>실제 화면을 그대로 줄인 모습</b>이에요. 커서가 후보 두 개에 체크하면 예상 비용 막대가 예산 안에서 차오르고, 마지막에 "시험 계획 확인하기" 버튼이 켜져 눌려요. 처음 보는 사람도 "이렇게 쓰는구나"가 바로 보여요.</p></div>
+    <div class="panel v1" aria-hidden="true">
+      <p class="cap">비교할 도구 묶음 <span>46문제 × 2번</span></p>
+      <div class="row fixed"><span class="box"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><i class="dot d-b"></i>지금 쓰는 도구<small>기준 · 도구 26개</small></div>
+      <div class="row" data-r="c"><span class="box"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><i class="dot d-c"></i>필요한 것만<small>후보 · 도구 8개</small></div>
+      <div class="row" data-r="a"><span class="box"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><i class="dot d-a"></i>직접 만든 도구<small>후보 · 도구 1개</small></div>
+      <div class="meter"><div class="top"><span>예상 비용 <b class="num est">약 132원</b></span><span class="num">예산 1,000원</span></div><div class="track"><span class="fill"></span></div></div>
+      <div class="foot"><span class="num runs">92회 답해요</span><span class="btn go">시험 계획 확인하기 →</span></div>
+      <span class="cursor"><svg viewBox="0 0 24 24"><path d="M4 3l15 8-6.5 1.6L10 19z" fill="#fff" stroke="#071a38" stroke-width="1.6" stroke-linejoin="round"/></svg></span>
+    </div>
+  </section>
+
+  <section class="opt">
+    <div class="lead"><span class="tag">2안 · 비교 칸에 끼우기</span><h2>바꿔 볼 도구와 예산을 정해요</h2><p>지금 쓰는 도구를 기준으로 두고 바꿔 볼 후보를 골라요.</p>
+      <p class="how"><b>1단계 "어떤 도구를 바꿔 볼까요?"를 한 장면으로</b> 보여 줘요. "지금 쓰는 도구"가 먼저 <b>비교 기준</b> 칸에, 나머지 두 묶음이 <b>비교 후보</b> 칸에 끼워져요. 하나 끼울 때마다 그 묶음의 실제 1회 비용으로 "46문제 × 2번" 비용이 한 줄씩 붙고, 예산 막대가 묶음 색으로 쌓여요.</p></div>
+    <div class="panel v2" aria-hidden="true">
+      <p class="cap">비교할 도구 묶음 <span>GitHub 조회</span></p>
+      <div class="shelf">
+        <div class="chip"><span><i class="dot d-b"></i> 지금 쓰는 도구</span><small>도구 26개 · 1회 ₩2.15</small></div>
+        <div class="chip"><span><i class="dot d-c"></i> 필요한 것만</span><small>도구 8개 · 1회 ₩1.46</small></div>
+        <div class="chip"><span><i class="dot d-a"></i> 직접 만든 도구</span><small>도구 1개 · 1회 ₩0.69</small></div>
+      </div>
+      <p class="arrow">▼ 비교 칸에 끼워요</p>
+      <div class="tray">
+        <div class="slot"><span class="pill">비교 기준</span><small>비어 있음</small></div>
+        <div class="slot"><span class="pill b">비교 후보</span><small>비어 있음</small></div>
+        <div class="slot"><span class="pill b">비교 후보</span><small>비어 있음</small></div>
+      </div>
+      <div class="lines num"></div>
+      <div class="track"><i style="background:var(--base)"></i><i style="background:var(--cond)"></i><i style="background:var(--hold)"></i></div>
+      <div class="budget num"><span>예상 비용 <b class="est">0원</b></span><span>예산 1,000원</span></div>
+    </div>
+  </section>
+
+  <section class="opt">
+    <div class="lead"><span class="tag">3안 · 예산을 넘으면</span><h2>바꿔 볼 도구와 예산을 정해요</h2><p>예상 비용이 예산을 넘으면 시작하지 않아요.</p>
+      <p class="how"><b>2단계 "비교 규모와 예산"을 그대로</b> 보여 줘요. 문제 수를 200개로 올리면 예상 비용 1,720원이 예산 1,000원을 넘어 실제 화면과 같은 경고가 떠요. 커서가 <b>"예산에 맞춰 116문제로 줄이기"</b>를 누르면 998원으로 예산 안에 들어와요. "넘으면 멈추고, 맞추는 방법까지 알려 준다"가 보여요.</p></div>
+    <div class="panel v3" aria-hidden="true">
+      <p class="cap">비교 규모와 예산 <span>후보 3개 · 1회 합계 ₩4.30</span></p>
+      <div class="fields">
+        <div class="field">풀어 볼 문제 수<span class="input num q">46</span></div>
+        <div class="field">문제마다 몇 번 풀까요?<span class="input num">2번</span></div>
+        <div class="field wide">이번 비교에 쓸 최대 금액 (원)<span class="input num b">1,000</span></div>
+      </div>
+      <div class="est num"><span>예상 비용</span><b class="e">396원</b></div>
+      <div class="track"><span class="fill"></span></div>
+      <div class="banner"><b>예상 비용이 예산보다 많아요.</b><p class="num m"></p><div class="acts"><span class="up"></span><span class="down"></span></div></div>
+      <p class="status"></p>
+      <span class="cursor"><svg viewBox="0 0 24 24"><path d="M4 3l15 8-6.5 1.6L10 19z" fill="#fff" stroke="#071a38" stroke-width="1.6" stroke-linejoin="round"/></svg></span>
+    </div>
+  </section>
+</div>
+
+<script>
+const UNIT = 396 / 276;           // 1회 답할 때 예상 비용 (시험 정하기 화면 예시와 같다)
+const won = n => Math.round(n).toLocaleString("ko-KR") + "원";
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wait = ms => new Promise(r => setTimeout(r, still ? 0 : ms));
+let gen = 0; // 다시 시작하면 돌던 흐름을 멈춘다
+const alive = g => g === gen;
+
+/* 1안 */
+const p1 = document.querySelector(".v1"), cur = p1.querySelector(".cursor");
+function at(el, dx = 18, dy = 0) { const a = el.getBoundingClientRect(), b = p1.getBoundingClientRect(); cur.style.transform = `translate(${a.left - b.left + dx}px, ${a.top - b.top + a.height / 2 + dy}px)`; }
+async function click() { cur.classList.remove("click"); void cur.offsetWidth; cur.classList.add("click"); await wait(250); }
+function v1(n) { const runs = 92 * n, est = runs * UNIT; p1.querySelector(".est").textContent = "약 " + won(est); p1.querySelector(".runs").textContent = runs + "회 답해요"; p1.querySelector(".fill").style.width = est / 1000 * 100 + "%"; }
+async function run1(g) {
+  while (alive(g)) {
+    p1.querySelectorAll(".row[data-r]").forEach(r => r.classList.remove("on")); p1.querySelector(".go").classList.remove("ready", "press"); v1(1);
+    cur.style.transition = "none"; cur.style.transform = "translate(420px, 300px)"; void cur.offsetWidth; cur.style.transition = "";
+    await wait(900); if (!alive(g)) return;
+    for (const k of ["c", "a"]) { const row = p1.querySelector(`.row[data-r="${k}"]`); at(row.querySelector(".box"), 4); await wait(800); await click(); row.classList.add("on"); v1(k === "c" ? 2 : 3); await wait(700); if (!alive(g)) return; }
+    const go = p1.querySelector(".go"); go.classList.add("ready"); await wait(400); at(go, go.offsetWidth / 2); await wait(800); await click(); go.classList.add("press"); await wait(200); go.classList.remove("press");
+    await wait(2200);
+  }
+}
+
+/* 2안: 후보마다 실제 1회 비용(₩2.15·₩1.46·₩0.69)으로 46문제 × 2번 비용을 더한다 */
+const PER = [2.15, 1.46, 0.69], NAMES = ["지금 쓰는 도구", "필요한 것만", "직접 만든 도구"], SIZE = [26, 8, 1];
+const p2 = document.querySelector(".v2");
+function v2(n) {
+  const lines = p2.querySelector(".lines"); lines.innerHTML = PER.slice(0, n).map((c, i) => `<div><span>${NAMES[i]} · 46 × 2 × ₩${c.toFixed(2)}</span><b>${won(92 * c)}</b></div>`).join("");
+  p2.querySelectorAll(".track i").forEach((t, i) => t.style.width = i < n ? 92 * PER[i] / 1000 * 100 + "%" : "0");
+  p2.querySelector(".est").textContent = won(PER.slice(0, n).reduce((s, c) => s + 92 * c, 0));
+}
+async function run2(g) {
+  const chips = [...p2.querySelectorAll(".chip")], slots = [...p2.querySelectorAll(".slot")];
+  while (alive(g)) {
+    chips.forEach(c => { c.style.transition = "none"; c.style.transform = ""; c.classList.remove("gone"); void c.offsetWidth; c.style.transition = ""; });
+    slots.forEach((s, i) => { s.className = "slot"; s.innerHTML = `<span class="pill${i ? " b" : ""}">${i ? "비교 후보" : "비교 기준"}</span><small>비어 있음</small>`; });
+    v2(0); await wait(1000); if (!alive(g)) return;
+    for (let i = 0; i < 3; i++) {
+      const a = chips[i].getBoundingClientRect(), b = slots[i].getBoundingClientRect();
+      chips[i].style.transform = `translate(${b.left - a.left}px, ${b.top - a.top + 4}px)`;
+      await wait(700); chips[i].classList.add("gone");
+      slots[i].className = "slot full pop"; slots[i].innerHTML = `<span class="pill${i ? " b" : ""}">${i ? "비교 후보" : "비교 기준"}</span><span><i class="dot ${["d-b", "d-c", "d-a"][i]}"></i> ${NAMES[i]}</span><small>도구 ${SIZE[i]}개</small>`;
+      v2(i + 1); await wait(1000); if (!alive(g)) return;
+    }
+    await wait(2800);
+  }
+}
+
+/* 3안: 실제 2단계 계산 그대로 (예상 = 문제 × 2번 × ₩4.30, 줄일 문제 수 = floor(예산 ÷ (₩4.30 × 2))) */
+const UNIT3 = 2.15 + 1.46 + 0.69, BUDGET = 1000;
+const p3 = document.querySelector(".v3"), cur3 = p3.querySelector(".cursor");
+const affordable = Math.floor(BUDGET / (UNIT3 * 2));
+function v3(q) {
+  const est = q * 2 * UNIT3, over = est > BUDGET;
+  p3.querySelector(".q").textContent = q; p3.querySelector(".e").textContent = won(est);
+  p3.querySelector(".fill").style.width = Math.min(1, est / BUDGET) * 100 + "%";
+  p3.classList.toggle("over", over); p3.querySelector(".q").classList.toggle("bad", over);
+  p3.querySelector(".m").textContent = `이 계획에는 최소 ${won(Math.ceil(est))}이 필요해요. 지금 예산은 ${won(BUDGET)}이에요.`;
+  p3.querySelector(".up").textContent = `예산을 ${won(Math.ceil(est))}으로 늘리기`;
+  p3.querySelector(".down").textContent = `예산에 맞춰 ${affordable}문제로 줄이기`;
+}
+function at3(el) { const a = el.getBoundingClientRect(), b = p3.getBoundingClientRect(); cur3.style.transform = `translate(${a.left - b.left + a.width / 2}px, ${a.top - b.top + a.height / 2}px)`; }
+async function click3() { cur3.classList.remove("click"); void cur3.offsetWidth; cur3.classList.add("click"); await wait(250); }
+async function run3(g) {
+  const q = p3.querySelector(".q"), status = p3.querySelector(".status");
+  while (alive(g)) {
+    status.textContent = ""; v3(46);
+    cur3.style.transition = "none"; cur3.style.transform = "translate(420px, 330px)"; void cur3.offsetWidth; cur3.style.transition = "";
+    await wait(1300); if (!alive(g)) return;
+    at3(q); await wait(800); await click3(); q.classList.add("hot");
+    for (const n of [80, 120, 160, 200]) { v3(n); await wait(300); }
+    q.classList.remove("hot"); await wait(1400); if (!alive(g)) return;
+    const down = p3.querySelector(".down"); at3(down); await wait(900); await click3(); down.classList.add("press"); await wait(180); down.classList.remove("press");
+    v3(affordable); status.textContent = `문제 수를 ${affordable}문제로 줄였어요.`;
+    await wait(3200);
+  }
+}
+
+function start() { const g = ++gen; if (still) { v1(3); p1.querySelectorAll(".row[data-r]").forEach(r => r.classList.add("on")); p1.querySelector(".go").classList.add("ready"); v2(3); v3(46); return; } run1(g); run2(g); run3(g); }
+document.getElementById("replay").onclick = start;
+document.getElementById("theme").onclick = e => { const dark = document.documentElement.dataset.theme !== "dark"; document.documentElement.dataset.theme = dark ? "dark" : "light"; e.currentTarget.setAttribute("aria-pressed", dark); e.currentTarget.textContent = dark ? "어두운 테마" : "밝은 테마"; };
+start();
+</script>
+</body>
+</html>

@@ -191,7 +191,7 @@ export function Registration({ method, step, runnerLocked, onPlace, onRegistered
 
   /** 서버 등록 결과로 내 에이전트 카드에 넣을 정보. 비교 만들기에 쓸 자리(slot)도 함께 남긴다. */
   function serverAgent(saved: RegisterAgentResponse): DemoAgent {
-    return { id: String(saved.agent_id), name: name.trim(), job: job.trim(), model: model.trim(), method: "file", tools, discovery, provider, temperature, toolAccess: access,
+    return { id: String(saved.agent_id), name: name.trim(), job: job.trim(), model: model.trim(), method: method === "runner" ? "runner" : "file", tools, discovery, provider, temperature, toolAccess: access,
       writeMode, serverVersionId: saved.agent_version_id, serverAgentId: saved.agent_id,
       serverSlots: saved.slots.filter((slot) => slot.comparable).map((slot) => ({ id: slot.slot_id, name: slot.name })) };
   }

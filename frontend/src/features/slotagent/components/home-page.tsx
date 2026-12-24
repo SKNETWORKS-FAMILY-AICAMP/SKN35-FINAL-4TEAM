@@ -1,12 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { PolicyLinks } from "./policy-dialogs";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUp, Moon, Sun } from "lucide-react";
+import { ArrowUp, ExternalLink, Moon, Sun } from "lucide-react";
 import { AccountButton, showsMenu, type AccountState } from "./account-link";
 import { candidates, won, type CandidateId } from "@/features/slotagent/mocks/demo";
 import { detailMetrics } from "@/features/slotagent/mocks/result-detail";
 import { exampleLimits, signed } from "@/features/slotagent/mocks/example-verdict";
+import { CountUp } from "./count-up";
+import { StepPicks } from "./step-picks";
+import { SpecRead } from "./spec-read";
 import { HeroFlow } from "./hero-flow";
 import { HomeIntro } from "./home-intro";
 import { AppNav, PublicNav } from "./public-nav";
@@ -35,14 +39,6 @@ const verdicts = [
   { name: "기각", tone: "reject", from: -14, to: -6, rule: "확실히 나빠졌거나, 하면 안 된다고 정한 행동을 했어요." },
 ];
 // 1단계 그림. public/examples/agent-spec.json 의 앞부분을 줄여 보여 준다.
-const specExcerpt = `{
-  "name": "운영 도우미",
-  "purpose": "운영 질문에 답하기",
-  "model": "gpt-4.1-mini",
-  "tools": [
-    { "name": "list_releases", "access": "read" }
-  ]
-}`;
 const tones: Record<CandidateId, string> = { B: "base", C: "cond", A: "hold" };
 const heroReason: Record<CandidateId, string> = {
   B: "다른 도구와 견줄 기준이에요.",
@@ -51,7 +47,6 @@ const heroReason: Record<CandidateId, string> = {
 };
 const onAxis = (value: number) => `${((value + 15) / 30) * 100}%`;
 const callOptions = [100, 300, 500, 1000];
-const pct = (id: CandidateId) => `${(candidates[id].correct / candidates[id].total * 100).toFixed(1)}%`;
 
 export function HomePage({ account, theme, dailyCalls, onTheme, onNavigate, onStart, onExample, onRegister }: Props) {
   const [inserted, setInserted] = useState<CandidateId>("B"); // 첫 화면은 지금 쓰는 도구 26개에서 시작해 저절로 넘어간다
@@ -61,6 +56,27 @@ export function HomePage({ account, theme, dailyCalls, onTheme, onNavigate, onSt
   const options = [...new Set([...callOptions, calls])].sort((a, b) => a - b);
 
   const root = useRef<HTMLDivElement>(null);
+  const path = useRef<HTMLDivElement>(null);
+  // 단계 세로선: 선 끝은 늘 화면 높이의 60% 지점. 그 지점을 지난 단계 번호가 켜진다. 움직임 줄이기면 처음부터 다 그려져 있다(CSS 기본값)
+  useEffect(() => {
+    const el = path.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const steps = [...el.querySelectorAll<HTMLElement>(".hm-chapter")];
+    let frame = 0;
+    const draw = () => {
+      frame = 0;
+      const box = el.getBoundingClientRect(), tip = window.innerHeight * 0.6;
+      const drawn = Math.min(box.height, Math.max(0, tip - box.top));
+      el.style.setProperty("--drawn", `${drawn}px`);
+      steps.forEach((step) => { const no = step.querySelector(".hm-step-no"); if (no) step.classList.toggle("reached", no.getBoundingClientRect().top + 22 <= tip); });
+    };
+    const ask = () => { if (!frame) frame = requestAnimationFrame(draw); };
+    el.classList.add("drawing");
+    draw();
+    window.addEventListener("scroll", ask, { passive: true });
+    window.addEventListener("resize", ask);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener("scroll", ask); window.removeEventListener("resize", ask); el.classList.remove("drawing"); steps.forEach((step) => step.classList.remove("reached")); };
+  }, []);
   // 스크롤 모션: 아래 영역이 화면에 들어오면 한 번 떠오른다. 움직임 줄이기를 켠 사람과 JS 없이 본 화면은 처음부터 다 보인다.
   useEffect(() => {
     const el = root.current;
@@ -101,15 +117,15 @@ export function HomePage({ account, theme, dailyCalls, onTheme, onNavigate, onSt
     <div className="hm-open">
       <header className="hm-bar">
         <span className="hm-brand"><span className="slot-logo" />SlotAgent</span>
-        {showsMenu(account) && <AppNav onNavigate={onNavigate} />}
+        {showsMenu(account) && <AppNav onNavigate={onNavigate} pricing={false} />}{/* 로그인한 홈에는 요금제 메뉴를 두지 않는다 */}
         {account.status === "out" && <PublicNav here="home" />}
-        <div className="hm-tools">{showsMenu(account) && <Link href="/pricing" className="hm-price-link">요금제</Link>}<AccountButton account={account} /><button type="button" className="theme-button" aria-label={theme === "light" ? "어두운 테마로 변경" : "밝은 테마로 변경"} onClick={onTheme}>{theme === "light" ? <Moon size={21} /> : <Sun size={21} />}</button></div>
+        <div className="hm-tools"><AccountButton account={account} /><button type="button" className="theme-button" aria-label={theme === "light" ? "어두운 테마로 변경" : "밝은 테마로 변경"} onClick={onTheme}>{theme === "light" ? <Moon size={21} /> : <Sun size={21} />}</button></div>
       </header>
 
       <section className="hm-hero" aria-labelledby="hm-title">
         <div className="hm-lead">
           <h1 id="hm-title" tabIndex={-1}>바꾸기 전, <span>시험해 보세요</span></h1>
-          <p>에이전트 도구 하나만 바꿔서 같은 문제로 시험해요. 바꿔도 될지 판정해 드려요.</p>
+          <p>에이전트 도구 하나만 바꿔서 같은 문제로 시험해요.<br />바꿔도 될지 판정해 드려요.</p>
           <div className="hm-actions">{showsMenu(account) && <button type="button" className="hm-btn" onClick={onStart}>첫 비교 시작하기</button>}{register(showsMenu(account) ? "hm-btn quiet" : "hm-btn")}{account.status === "out" && <a className="hm-btn quiet" href="/?view=result&example=1">예시 결과 바로 보기</a>}</div>
           <p className="hm-source">{sourceNote}</p>
         </div>
@@ -124,6 +140,9 @@ export function HomePage({ account, theme, dailyCalls, onTheme, onNavigate, onSt
       <p className="hm-intro">처음 쓰는 순서대로 보여 드릴게요. 쓰고 있는 에이전트 설정은 어느 단계에서도 바뀌지 않아요.</p>
     </section>
 
+    {/* 세 단계: 내려가는 만큼 왼쪽 세로선이 그려지고, 선이 닿은 단계의 번호가 켜진다 */}
+    <div className="hm-path" ref={path}>
+    <span className="hm-path-line" aria-hidden="true"><i /></span>
     <section className="hm-sec hm-chapter" aria-labelledby="hm-step1">
       <div className="hm-chapter-text">
         <p className="hm-step-no"><b>1</b>에이전트 등록</p>
@@ -131,10 +150,7 @@ export function HomePage({ account, theme, dailyCalls, onTheme, onNavigate, onSt
         <p>지금 쓰는 에이전트의 설정 파일(JSON·YAML)을 올리면 이름, 모델, 지시, 도구를 읽어 와요. 처음이라면 예시 파일을 받아 고쳐 써 보세요.</p>
         <div className="hm-chips"><a href="/examples/agent-spec.json" download>JSON 예시 받기</a><a href="/examples/agent-spec.yaml" download>YAML 예시 받기</a><span>내 PC에서 실행해 연결 · Plus</span></div>
       </div>
-      <figure className="hm-chapter-visual hm-spec">
-        <figcaption>agent-spec.json 예시</figcaption>
-        <pre>{specExcerpt}</pre>
-      </figure>
+      <SpecRead />
     </section>
 
     <section className="hm-sec hm-chapter" aria-labelledby="hm-step2">
@@ -144,11 +160,7 @@ export function HomePage({ account, theme, dailyCalls, onTheme, onNavigate, onSt
         <p>지금 쓰는 도구를 기준으로 두고 바꿔 볼 후보를 골라요. 문제 수와 예산도 정해요. 예상 비용이 예산을 넘으면 시작하지 않아요.</p>
         <p className="hm-step-tip">맨 위 장면에서 도구 묶음이 바뀌던 게 바로 이 단계예요.</p>
       </div>
-      <figure className="hm-chapter-visual hm-picks">
-        <figcaption>비교할 도구 묶음</figcaption>
-        <ul>{order.map((id) => <li key={id}><i className={`hm-dot ${tones[id]}`} aria-hidden="true" /><b>{candidates[id].name}</b><span>{id === "B" ? "기준" : "후보"} · 도구 {candidates[id].size}개</span></li>)}</ul>
-        <p>같은 문제 46개를 2번씩 풀어요 (예시)</p>
-      </figure>
+      <StepPicks />
     </section>
 
     <section className="hm-sec hm-chapter wide" aria-labelledby="hm-step3">
@@ -168,8 +180,8 @@ export function HomePage({ account, theme, dailyCalls, onTheme, onNavigate, onSt
             const r = candidates[id], dc = r.correct - base.correct, dm = (r.perRun - base.perRun) * calls * 30, [reason, count] = detailMetrics[id].failures[0];
             return <tr key={id} className={inserted === id ? "on" : ""}>
               <th scope="row"><button type="button" aria-pressed={inserted === id} disabled={spinning} onClick={() => setInserted(id)}><i className={`hm-dot ${tones[id]}`} aria-hidden="true" />{r.name}<small>도구 {r.size}개</small></button></th>
-              <td><span className="hm-meter" aria-hidden="true"><i style={{ width: `${r.correct / r.total * 100}%` }} /></span>{pct(id)}{id !== "B" && <em className={dc > 0 ? "up" : dc < 0 ? "down" : ""}>{signed(dc)}번</em>}</td>
-              <td>{won(r.perRun * calls * 30)}{id !== "B" && <em className={dm < 0 ? "up" : dm > 0 ? "down" : ""}>{dm < 0 ? "−" : "+"}{won(Math.abs(dm))}</em>}</td>
+              <td><span className="hm-meter" aria-hidden="true"><i style={{ width: `${r.correct / r.total * 100}%` }} /></span><CountUp value={r.correct / r.total * 100} format={(n) => `${n.toFixed(1)}%`} />{id !== "B" && <em className={dc > 0 ? "up" : dc < 0 ? "down" : ""}>{signed(dc)}번</em>}</td>
+              <td><CountUp value={r.perRun * calls * 30} format={won} />{id !== "B" && <em className={dm < 0 ? "up" : dm > 0 ? "down" : ""}>{dm < 0 ? "−" : "+"}{won(Math.abs(dm))}</em>}</td>
               <td><span className={`hm-badge ${tones[id]}`}>{r.label}</span></td>
               <td className="hm-why-cell">{reason} {count}번</td>
             </tr>;
@@ -195,23 +207,27 @@ export function HomePage({ account, theme, dailyCalls, onTheme, onNavigate, onSt
         <p>{v.rule}</p>
       </div>)}</div>
     </section>
+    </div>
 
     <section className="hm-end" aria-labelledby="hm-end">
       <h2 id="hm-end">지금 쓰는 도구,<br />오늘 비교해 보세요</h2>
       <div className="hm-actions">{register("hm-btn")}{account.status !== "out" ? <button type="button" className="hm-btn quiet" onClick={onExample}>예시로 비교해 보기</button> : <a className="hm-btn quiet" href="/?view=result&example=1">예시 결과 바로 보기</a>}</div>
     </section>
     <footer className="hm-footer">
-      <div className="hm-footer-card">
+      <div className="hm-footer-in">
         <div className="hm-footer-brand">
           <span className="hm-footer-mark" aria-hidden="true"><span className="slot-logo" /></span>
-          <div><b>SlotAgent</b><p>SK네트웍스 Family AI 캠프 35기 4팀</p><p>© 2026 SlotAgent</p></div>
+          <div><b>SlotAgent</b><p>SK네트웍스 Family AI 캠프 35기 4팀</p></div>
         </div>
         <nav className="hm-footer-links" aria-label="바닥글">
-          <div><h2>서비스</h2><ul><li><a href="#hm-flow">작동 방식</a></li><li><Link href="/method">평가 방법</Link></li><li><Link href="/pricing">요금제</Link></li></ul></div>
-          <div><h2>시작하기</h2><ul>{account.status === "out" ? <><li><a href="/?view=result&example=1">예시 결과 보기</a></li><li><Link href="/login">로그인 · 회원가입</Link></li></> : <li><button type="button" onClick={onExample}>예시 체험</button></li>}</ul></div>
-          <div><h2>예시 파일</h2><ul><li><a href="/examples/agent-spec.json" download>JSON 예시 받기</a></li><li><a href="/examples/agent-spec.yaml" download>YAML 예시 받기</a></li></ul></div>
+          <div><h2>서비스 안내</h2><ul><li><a href="#hm-flow">작동 방식</a></li><li><Link href="/method">평가 방법</Link></li></ul></div>
+          <div><h2>사용 자료</h2><ul><li><a href="/?view=result&example=1">예시 결과 보기</a></li><li><a href="/examples/agent-spec.json" download>예시 파일 다운로드</a></li></ul></div>
+          <div><h2>도움말</h2><ul><li><Link href="/faq">자주 묻는 질문</Link></li><li><Link href="/contact">문의 · 오류 제보</Link></li><li><a href="https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM" target="_blank" rel="noopener noreferrer">GitHub <ExternalLink size={15} aria-hidden="true" /><span className="sr-only"> (새 창)</span></a></li></ul></div>
         </nav>
-        <p className="hm-footer-word" aria-hidden="true">SlotAgent</p>
+        <div className="hm-footer-bottom">
+          <p>© 2026 SlotAgent</p>
+          <ul aria-label="정책"><PolicyLinks /></ul>
+        </div>
       </div>
     </footer>
     <button type="button" className={`hm-top ${far ? "on" : ""} ${showsMenu(account) ? "" : "guest"}`} aria-label="맨 위로" aria-hidden={!far || undefined} tabIndex={far ? undefined : -1} onClick={toTop}><ArrowUp size={20} aria-hidden="true" /></button>

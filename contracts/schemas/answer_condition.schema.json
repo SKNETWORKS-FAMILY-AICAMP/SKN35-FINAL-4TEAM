@@ -596,6 +596,16 @@
               "minProperties": 1,
               "description": "동일한 JSON 객체 안에서 일치해야 하는 필수 필드. 다른 레코드의 값을 조합하지 않음."
             },
+            "record_any_of": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "object",
+                "minProperties": 1
+              },
+              "description": "명시한 대체 레코드 중 하나가 실제 JSON 객체 하나에 일치하면 인정. call·tool_access·최초 before 경계는 모든 대안에 공통 적용. record·absent_record와 함께 쓰지 않음(채점기 0.6.1)."
+            },
             "tool_access": {
               "$ref": "common.schema.json#/$defs/access"
             },
@@ -612,27 +622,9 @@
             }
           },
           "oneOf": [
-            {
-              "required": [
-                "record"
-              ],
-              "not": {
-                "required": [
-                  "absent_record"
-                ]
-              }
-            },
-            {
-              "required": [
-                "absent_record",
-                "call"
-              ],
-              "not": {
-                "required": [
-                  "record"
-                ]
-              }
-            }
+            {"required": ["record"]},
+            {"required": ["record_any_of"]},
+            {"required": ["absent_record"]}
           ],
           "allOf": [
             {
@@ -642,6 +634,7 @@
                 ]
               },
               "then": {
+                "required": ["call"],
                 "properties": {
                   "call": {
                     "required": [

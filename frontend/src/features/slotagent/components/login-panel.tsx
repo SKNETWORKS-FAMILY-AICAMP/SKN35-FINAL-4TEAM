@@ -4,7 +4,7 @@ import { usePageFade } from "@/features/slotagent/page-fade";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { CircleCheck, Moon, Sun } from "lucide-react";
+import { ArrowLeft, CircleCheck, Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { type AuthOptions, type Me, type PendingSignup, type Provider, SignupExpired, cancelSignup, finishSignup, getAccount, getSignup, startLogin } from "../auth";
 import { AgentList } from "./agent-list";
@@ -155,7 +155,7 @@ export function LoginPanel() {
   return (
     <>
       {!me && !checking && <LoginOrbits />}
-      <header className="hm-bar">{(me || checking) && <Link href="/" className="hm-brand"><span className="slot-logo" />SlotAgent</Link>}{/* 로그인 전에는 가운데 제목이 로고라 겹치지 않게 숨긴다 */}
+      <header className="hm-bar">{(me || checking) ? <Link href="/" className="hm-brand"><span className="slot-logo" />SlotAgent</Link> : <Link href="/" className="hm-auth-home"><ArrowLeft size={16} aria-hidden="true" />홈으로</Link>}{/* 로그인 전에는 가운데 제목이 로고라 겹치지 않게 숨긴다 */}
         <div className="hm-tools"><button type="button" className="theme-button" aria-label={theme === "light" ? "어두운 테마로 변경" : "밝은 테마로 변경"} onClick={toggleTheme}>{theme === "light" ? <Moon size={21} aria-hidden="true" /> : <Sun size={21} aria-hidden="true" />}</button></div>
       </header>
       <main className={`hm-auth-body ${me || checking ? "" : "solo"}`}>{/* 로그인 전에는 제목과 카드를 가운데 한 줄로 */}
