@@ -126,6 +126,10 @@ def test_runner_needs_subscription(member):
                  (response.json()["agent_version_id"], response.json()["slots"][0]["slot_id"], exp))
     subscribe(conn, user, "-1 second")
     refused(run(client, exp), "구독")
+    code = f"/api/agents/{response.json()['agent_id']}/runner/link-code"   # 구독이 끝난 뒤에도 남아 있는 러너 에이전트
+    refused(client.post(code), "구독")
+    subscribe(conn, user)
+    assert client.post(code).status_code == 200
 
 
 def test_old_records_are_hidden_not_deleted(member, experiment):

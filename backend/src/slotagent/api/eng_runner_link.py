@@ -18,7 +18,7 @@ from fastapi import APIRouter, Header, Path, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
-from slotagent.api import eng_intake
+from slotagent.api import eng_intake, eng_limits
 from slotagent.common.checks import CheckError
 from slotagent.common.snapshot import HARNESS_VERSION
 from slotagent.intake.runner_credentials import issue, token_hash
@@ -36,6 +36,7 @@ def _error(status: int, code: str) -> JSONResponse:
 def link_code_route(request: Request, agent_id: Id):
     user, code = eng_intake._user(), secrets.token_urlsafe(16)  # 128비트
     with request.app.state.connect() as conn, conn.transaction():
+        eng_limits.check_runner_link(conn, user)   # 탈퇴와 같은 순서(사용자 → 에이전트)로 잠금
         row = conn.execute(
             """SELECT a.archived_at IS NOT NULL FROM sa_agents a WHERE a.agent_id=%s AND a.owner_id=%s
                  AND EXISTS (SELECT 1 FROM sa_agent_versions v WHERE v.agent_id=a.agent_id AND v.connection_type='runner')

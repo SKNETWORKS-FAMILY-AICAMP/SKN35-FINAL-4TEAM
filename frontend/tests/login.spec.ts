@@ -257,7 +257,7 @@ test("archives an agent and explains why it cannot be restored", async ({ page }
   await expect(page.getByRole("button", { name: "운영 도우미 #7 되돌리기" })).toBeEnabled();
 });
 
-test("shows a one-time runner link code only for runner agents", async ({ page }) => {
+test("shows a one-time runner link code only for runner agents of subscribers", async ({ page }) => {
   await api(page, me);
   await page.route("**/api/agents", (route) => route.fulfill({ json: { agents: [
     { agent_id: 8, name: "러너 도우미", archived: false, runner: true },
@@ -266,12 +266,21 @@ test("shows a one-time runner link code only for runner agents", async ({ page }
   await page.route("**/api/agents/8/runner/link-code", (route) =>
     route.fulfill({ json: { connection_code: "code-abc", expires_at: "2026-12-21T06:10:00+00:00" } }));
   await page.goto("/login");
+  await expect(page.getByRole("button", { name: "러너 도우미 #8 보관하기" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /러너 연결 코드 받기/ })).toHaveCount(0);   // Free
+  await page.route("**/api/auth/me", (route) => route.fulfill({ json: { ...me, plan: "subscription", comparisons_left: null, plan_expires_at: "2027-01-16T03:00:00+00:00" } }));
+  await page.reload();
   await expect(page.getByRole("button", { name: "운영 도우미 #7 러너 연결 코드 받기" })).toHaveCount(0);
   await page.getByRole("button", { name: "러너 도우미 #8 러너 연결 코드 받기" }).click();
   const panel = page.getByRole("status").filter({ hasText: "한 번만" });
   await expect(panel).toContainText("code-abc");
   await expect(panel).toContainText("slotagent.runner login --base-url http://localhost:3000 --profile agent-8");
   await expect(panel).toContainText("ANTHROPIC_API_KEY");
+  expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text: string) => { (window as unknown as { copied: string }).copied = text; } } }));
+  await panel.getByRole("button", { name: "연결 코드 복사" }).click();
+  await expect(panel.getByRole("button", { name: "연결 코드 복사됨" })).toBeVisible();
+  expect(await page.evaluate(() => (window as unknown as { copied: string }).copied)).toBe("code-abc");
 });
 
 test("opens the test payment window with the server's order", async ({ page }) => {
@@ -495,6 +504,34 @@ test("archives a server agent through the archive API instead of deleting it", a
   await expect(page.getByText("‘배포 도우미’ 에이전트를 보관했어요.", { exact: false })).toBeVisible();
   expect(archived).toEqual(["POST"]);
   await expect(page.getByRole("button", { name: "배포 도우미 보관하기" })).toHaveCount(0);
+});
+
+test("lists agents registered on the server even when this browser has none", async ({ page }) => {
+  await api(page, me);
+  let fail = true;
+  await page.route("**/api/agents", (route) => fail ? route.fulfill({ status: 500, json: {} }) : route.fulfill({ json: { agents: [
+    { agent_id: 13, name: "다른 곳에서 등록", archived: false, runner: false },
+    { agent_id: 9, name: "보관한 것", archived: true, runner: false },
+    { agent_id: 7, name: "배포 도우미", archived: false, runner: false },
+  ] } }));
+  await page.route("**/api/agents/*/archive", (route) => route.fulfill({ json: { agent_id: 0, archived: true } }));
+  await page.goto("/?view=agents");
+  await expect(page.getByText("서버에 등록된 에이전트를 불러오지 못했어요.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "첫 에이전트를 등록해 볼까요?" })).toHaveCount(0); // 못 불러온 것을 없다고 하지 않는다
+  fail = false;
+  await page.getByRole("button", { name: "다시 불러오기" }).click();
+  await expect(page.getByRole("article")).toHaveCount(2); // 보관한 것은 뺀다
+  await expect(page.getByRole("heading", { name: "다른 곳에서 등록" })).toBeVisible();
+  // 이 브라우저에도 있는 에이전트는 한 번만 나오고, 보관하면 서버 목록 카드로 되살아나지 않는다
+  await page.evaluate(() => localStorage.setItem("slotagent-ui-v1", JSON.stringify({ agents: [{ id: "srv-7", name: "배포 도우미", job: "배포", model: "gpt-4.1-mini", method: "file", tools: ["GitHub"], discovery: "configured", serverVersionId: 70, serverAgentId: 7, serverSlots: [{ id: 3, name: "GitHub 조회" }] }], history: [], dailyCalls: 300, theme: "light" })));
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "다른 곳에서 등록" })).toBeVisible();
+  await expect(page.getByRole("article")).toHaveCount(2);
+  for (const [name, left] of [["배포 도우미", 1], ["다른 곳에서 등록", 0]] as const) {
+    await page.getByRole("button", { name: `${name} 보관하기` }).click();
+    await page.getByRole("dialog", { name: `‘${name}’ 에이전트를 보관할까요?` }).getByRole("button", { name: "보관하기" }).click();
+    await expect(page.getByRole("article")).toHaveCount(left);
+  }
 });
 
 test("deletes an agent from my agents after asking once", async ({ page }) => {

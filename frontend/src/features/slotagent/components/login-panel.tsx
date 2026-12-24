@@ -210,7 +210,7 @@ export function LoginPanel() {
           <div className="hm-auth-foot"><LogoutConfirm next="/login" /></div>
         </section>
       )}
-      {me && <AgentList />}
+      {me && <AgentList subscribed={me.plan === "subscription"} />}
 
       {joining && providers.length > 0 && (stale ? (
         <section className="card" aria-labelledby="join-title">

@@ -2,7 +2,7 @@
 
             무료                             구독
 등록         에이전트 3개 (보관한 것 빼고)       제한 없음
-러너         안 됨                            됨
+러너         안 됨 (등록·연결 코드·시작)       됨
 비교 시작     연결한 로그인 제공자마다 1회        제한 없음   (탈퇴 뒤 다시 가입해도 쓴 횟수는 안 돌아옴)
 기록 보기     끝난 실험 7일                    30일 (지난 기록은 숨기기만 하고 지우지 않음)
 
@@ -44,6 +44,12 @@ def check_register(conn, user: int, connection_type: str) -> None:
     agents = conn.execute("SELECT count(*) FROM sa_agents WHERE owner_id=%s AND archived_at IS NULL", (user,)).fetchone()[0]
     if agents >= FREE_AGENTS:
         _refuse(f"무료 요금제는 에이전트를 {FREE_AGENTS}개까지 쓸 수 있습니다. 쓰지 않는 에이전트를 보관하면 자리가 납니다.")
+
+
+def check_runner_link(conn, user: int) -> None:
+    """구독이 끝나도 러너 에이전트는 남으므로, 연결 코드를 줄 때도 다시 확인."""
+    if session.public_url() and _is_free(conn, user):
+        _refuse("러너 연결은 구독에서 쓸 수 있습니다.")
 
 
 def check_run(conn, user: int, experiment_id: int) -> None:
