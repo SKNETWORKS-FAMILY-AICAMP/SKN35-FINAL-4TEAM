@@ -6,7 +6,6 @@ from uuid import UUID
 from fastapi.encoders import jsonable_encoder
 from psycopg.types.json import Jsonb
 
-from slotagent.api import eng_limits
 from slotagent.common.checks import CheckError
 
 
@@ -45,32 +44,12 @@ def record_turn(conn, *, thread_id: str, user_id: int, text: str, reply: dict,
         insert("assistant", encode(reply))
 
 
-def check_access(conn, user_id: int, conversation_id: UUID) -> None:
-    """Hide expired conversations, including pending-only threads; do not delete history."""
-    days = eng_limits.chat_keep_days(conn, user_id)
-    if days is None:
-        return
-    # An incomplete request must not extend the lifetime of an existing conversation.
-    # If no messages were committed, use its first accepted request as a fallback.
-    expired = conn.execute(
-        """SELECT coalesce(
-               (SELECT max(created_at) FROM sa_chat_messages WHERE user_id=%s AND conversation_id=%s),
-               (SELECT min(created_at) FROM sa_chat_audit_requests WHERE user_id=%s AND conversation_id=%s)
-           ) < now() - make_interval(days => %s)""",
-        (user_id, conversation_id, user_id, conversation_id, days),
-    ).fetchone()[0]
-    if expired:
-        raise CheckError("not_found", [f"대화 보관 기간({days}일)이 지났습니다."])
-
-
 def conversations(conn, user_id: int, limit: int) -> list[dict]:
-    days = eng_limits.chat_keep_days(conn, user_id)
     return [{"conversation_id": str(cid), "last_message_at": last, "message_count": count}
             for cid, last, count in conn.execute(
                 """SELECT conversation_id,max(created_at),count(*) FROM sa_chat_messages
                    WHERE user_id=%s GROUP BY conversation_id
-                   HAVING (%s::integer IS NULL OR max(created_at) >= now() - make_interval(days => %s))
-                   ORDER BY max(chat_message_id) DESC LIMIT %s""", (user_id, days, days, limit),
+                   ORDER BY max(chat_message_id) DESC LIMIT %s""", (user_id, limit),
             ).fetchall()]
 
 
@@ -80,7 +59,6 @@ def messages(conn, user_id: int, conversation_id: UUID, limit: int, before: int 
         (user_id, conversation_id),
     ).fetchone() is None:
         raise CheckError("not_found", ["대화를 찾을 수 없습니다."])
-    check_access(conn, user_id, conversation_id)
     rows = conn.execute(
         """SELECT chat_message_id,role,content,function_name,function_args,cited_experiment_ids,user_confirmed,created_at
            FROM sa_chat_messages WHERE user_id=%s AND conversation_id=%s

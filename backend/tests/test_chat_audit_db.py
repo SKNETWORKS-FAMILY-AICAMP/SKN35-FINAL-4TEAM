@@ -88,7 +88,7 @@ def test_audit_contract_and_transaction(pg, monkeypatch):
             history.messages(conn, stranger, thread, 20, None)
 
 
-def test_chat_retention_tracks_last_message_and_effective_plan(pg, monkeypatch):
+def test_chat_history_and_pending_are_unrestricted_for_all_plans(pg, monkeypatch):
     monkeypatch.setenv("SLOTAGENT_PUBLIC_URL", "https://slot.example.test")
     with psycopg.connect(pg, autocommit=True) as conn:
         user = conn.execute("INSERT INTO sa_users(email,name) VALUES (%s,'retention') RETURNING user_id",
@@ -107,12 +107,12 @@ def test_chat_retention_tracks_last_message_and_effective_plan(pg, monkeypatch):
 
         fresh, eight, old, pending_only = [uuid4() for _ in range(4)]
         message(fresh, 35)
-        message(fresh, 1)  # last message refreshes the whole conversation
+        message(fresh, 1)
         message(eight, 8)
-        message(old, 31)
+        message(old, 365)
         active_request = intent(fresh, 1)
-        expired_request = intent(eight, 0)  # accepting an intent must not refresh history
-        pending_request = intent(pending_only, 8)
+        old_request = intent(eight, 31)
+        pending_request = intent(pending_only, 365)
 
         def visible():
             return {row["conversation_id"] for row in history.conversations(conn, user, 100)}
@@ -120,42 +120,20 @@ def test_chat_retention_tracks_last_message_and_effective_plan(pg, monkeypatch):
         def pending():
             return {row["request_id"] for row in audit.pending(conn, user, 100)}
 
-        assert visible() == {str(fresh)}
-        assert len(history.messages(conn, user, fresh, 100, None)) == 2
-        assert pending() == {active_request.hex}
-        for thread in (eight, old):
-            with pytest.raises(CheckError, match="7일"):
-                history.messages(conn, user, thread, 100, None)
-        for rid in (expired_request, pending_request):
-            with pytest.raises(CheckError, match="7일"):
-                audit.request_to_recover(conn, user, rid)
-        with pytest.raises(CheckError, match="7일"):
-            audit.begin(conn, user_id=user, request_id=uuid4(), thread_id=eight.hex, operation="ask", payload={})
-        assert conn.execute("SELECT count(*) FROM sa_chat_audit_requests WHERE user_id=%s", (user,)).fetchone()[0] == 3
-
-        conn.execute("UPDATE sa_users SET plan='subscription',plan_expires_at=now()+interval '1 day' WHERE user_id=%s", (user,))
-        assert visible() == {str(fresh), str(eight)}
-        assert pending() == {active_request.hex, expired_request.hex, pending_request.hex}
-        with pytest.raises(CheckError, match="30일"):
-            history.messages(conn, user, old, 100, None)
-        conn.execute("UPDATE sa_users SET plan_expires_at=now()-interval '1 day' WHERE user_id=%s", (user,))
-        assert visible() == {str(fresh)}
-        assert pending() == {active_request.hex}
-        # No physical deletion. Internal non-login mode preserves existing unrestricted behavior.
+        for expiry in ("-1 day", "1 day", "-1 day"):
+            conn.execute("UPDATE sa_users SET plan='subscription',plan_expires_at=now()+%s::interval WHERE user_id=%s",
+                         (expiry, user))
+            assert visible() == {str(fresh), str(eight), str(old)}
+            assert len(history.messages(conn, user, fresh, 100, None)) == 2
+            assert all(history.messages(conn, user, thread, 100, None) for thread in (eight, old))
+            assert pending() == {active_request.hex, old_request.hex, pending_request.hex}
+            for rid, thread in ((active_request, fresh), (old_request, eight), (pending_request, pending_only)):
+                assert audit.request_to_recover(conn, user, rid)[0] == thread
+        new = uuid4()
+        audit.begin(conn, user_id=user, request_id=new, thread_id=old.hex, operation="ask", payload={})
+        assert new.hex in pending()
         assert conn.execute("SELECT count(*) FROM sa_chat_messages WHERE user_id=%s", (user,)).fetchone()[0] == 4
-        # PostgreSQL transaction time is stable, so exact-age boundaries are deterministic.
-        with conn.transaction():
-            seven, thirty = uuid4(), uuid4()
-            message(seven, 7)
-            message(thirty, 30)
-            assert str(seven) in visible() and str(thirty) not in visible()
-            assert history.messages(conn, user, seven, 100, None)
-            conn.execute("UPDATE sa_users SET plan_expires_at=now()+interval '1 day' WHERE user_id=%s", (user,))
-            assert str(thirty) in visible()
-            assert history.messages(conn, user, thirty, 100, None)
-            conn.execute("UPDATE sa_users SET plan_expires_at=now()-interval '1 day' WHERE user_id=%s", (user,))
-        monkeypatch.delenv("SLOTAGENT_PUBLIC_URL", raising=False)
-        assert visible() == {str(fresh), str(eight), str(old), str(seven), str(thirty)}
+        assert conn.execute("SELECT count(*) FROM sa_chat_audit_requests WHERE user_id=%s", (user,)).fetchone()[0] == 4
 
 
 @pytest.mark.parametrize("next_node,allowed", [("save_draft", True), ("run_ok", True), ("start_run", False)])

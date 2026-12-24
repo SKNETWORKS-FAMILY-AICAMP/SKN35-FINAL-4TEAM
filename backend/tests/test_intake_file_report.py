@@ -4,6 +4,7 @@ from intake_demo_support import create_draft, drain_platform_trials, prepare_dat
 from intake_demo_support import demo_db as demo_db
 
 from slotagent.api.eng_app import create_app
+from slotagent.common import session
 
 
 def test_file_spec_to_final_report(demo_db, monkeypatch):
@@ -28,10 +29,12 @@ def test_file_spec_to_final_report(demo_db, monkeypatch):
     response = client.get(f"/api/experiments/{experiment_id}/results?final=true")
     assert response.status_code == 200, response.text
     reports = response.json()["reports"]
-    assert len(reports) == 1 and reports[0]["kind"] == "unified"
+    assert len(reports) == 1 and set(reports[0]) == {"report_id"}
+    assert response.json()["primary_report_id"] == reports[0]["report_id"]
     report = client.get(f"/api/reports/{reports[0]['report_id']}")
     assert report.status_code == 200, report.text
     content = report.json()["content"]
+    assert "kind" not in report.json() and "kind" not in content
     assert content["comparison_table"]
     pdf = client.get(f"/api/reports/{reports[0]['report_id']}/pdf")
     assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF-")
@@ -53,4 +56,38 @@ def test_file_spec_to_final_report(demo_db, monkeypatch):
         stored, = conn.execute(
             "SELECT content FROM sa_reports WHERE report_id=%s", (reports[0]["report_id"],),
         ).fetchone()
-        assert "comparison_table" not in stored
+        assert "comparison_table" not in stored and stored["kind"] == "unified"
+
+    # Check real persisted results, not an empty synthetic report, with authenticated users.
+    public = "http://localhost:3000"
+    with connect() as conn:
+        user = conn.execute("SELECT created_by FROM sa_experiments WHERE experiment_id=%s", (experiment_id,)).fetchone()[0]
+        stranger = conn.execute("INSERT INTO sa_users(name) VALUES ('other') RETURNING user_id").fetchone()[0]
+        for who, token in ((user, "owner-test"), (stranger, "stranger-test")):
+            conn.execute("INSERT INTO sa_user_sessions(user_id,token_hash,expires_at) VALUES (%s,%s,now()+interval '1 day')",
+                         (who, session.token_hash(token)))
+        conn.execute("SET session_replication_role=replica")
+        try:
+            conn.execute("UPDATE sa_experiments SET locked_at=now()-interval '365 days' WHERE experiment_id=%s", (experiment_id,))
+            conn.execute("UPDATE sa_analyses SET created_at=now()-interval '365 days' WHERE experiment_id=%s", (experiment_id,))
+            conn.execute("UPDATE sa_reports SET created_at=now()-interval '365 days' WHERE experiment_id=%s", (experiment_id,))
+        finally:
+            conn.execute("SET session_replication_role=DEFAULT")
+    monkeypatch.setenv("SLOTAGENT_PUBLIC_URL", public)
+    owner = TestClient(create_app(connect), base_url=public, headers={"Origin": public, "Cookie": f"{session.cookie_name()}=owner-test"})
+    other = TestClient(create_app(connect), base_url=public, headers={"Origin": public, "Cookie": f"{session.cookie_name()}=stranger-test"})
+    report_id = reports[0]["report_id"]
+    paths = [f"/api/experiments/{experiment_id}/status", f"/api/experiments/{experiment_id}/results?final=true",
+             f"/api/reports/{report_id}", f"/api/reports/{report_id}/pdf"]
+    for expiry in ("-1 day", "1 day", "-1 day"):
+        with connect() as conn:
+            conn.execute("UPDATE sa_users SET plan='subscription',plan_expires_at=now()+%s::interval WHERE user_id=%s", (expiry, user))
+        for path in paths:
+            response = owner.get(path)
+            assert response.status_code == 200, response.text
+            assert other.get(path).status_code == 404
+        assert owner.get(paths[2]).json() == report.json()
+        assert owner.get(paths[3]).content.startswith(b"%PDF-")
+        question = f"/api/chat/experiments/{experiment_id}/questions"
+        assert owner.post(question, json={"text": "결과 알려줘"}).status_code == 200
+        assert other.post(question, json={"text": "결과 알려줘"}).status_code == 404

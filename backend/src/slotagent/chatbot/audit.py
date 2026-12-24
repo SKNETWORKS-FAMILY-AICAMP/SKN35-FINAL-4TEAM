@@ -6,7 +6,6 @@ from uuid import NAMESPACE_URL, UUID, uuid5
 from fastapi.encoders import jsonable_encoder
 from psycopg.types.json import Jsonb
 
-from slotagent.api import eng_limits
 from slotagent.chatbot import history
 from slotagent.common.checks import CheckError
 
@@ -27,7 +26,6 @@ def begin(conn, *, user_id: int, request_id: UUID, thread_id: str, operation: st
     """Call before the graph (and commit on an independent connection)."""
     conversation_id = UUID(thread_id)
     with conn.transaction():
-        history.check_access(conn, user_id, conversation_id)
         inserted = conn.execute(
             """INSERT INTO sa_chat_audit_requests(user_id,request_id,conversation_id,operation,payload)
                VALUES (%s,%s,%s,%s,%s) ON CONFLICT (user_id,request_id) DO NOTHING RETURNING request_id""",
@@ -71,19 +69,12 @@ def complete(conn, *, request_id: UUID, user_id: int, thread_id: str, text: str,
 
 
 def pending(conn, user_id: int, limit: int) -> list[dict]:
-    days = eng_limits.chat_keep_days(conn, user_id)
     return [{"request_id": rid.hex, "conversation_id": cid.hex, "operation": op, "created_at": created}
             for rid, cid, op, created in conn.execute(
                 """SELECT r.request_id,r.conversation_id,r.operation,r.created_at FROM sa_chat_audit_requests r
                    WHERE r.user_id=%s AND r.completed_at IS NULL
-                   AND (%s::integer IS NULL OR coalesce(
-                       (SELECT max(m.created_at) FROM sa_chat_messages m
-                        WHERE m.user_id=r.user_id AND m.conversation_id=r.conversation_id),
-                       (SELECT min(a.created_at) FROM sa_chat_audit_requests a
-                        WHERE a.user_id=r.user_id AND a.conversation_id=r.conversation_id)
-                   ) >= now() - make_interval(days => %s))
                    ORDER BY r.created_at DESC LIMIT %s""",
-                (user_id, days, days, limit),
+                (user_id, limit),
             ).fetchall()]
 
 
@@ -94,5 +85,4 @@ def request_to_recover(conn, user_id: int, request_id: UUID) -> tuple[UUID, str,
     ).fetchone()
     if row is None:
         raise CheckError("not_found", ["복구할 요청 이력을 찾을 수 없습니다."])
-    history.check_access(conn, user_id, row[0])
     return row

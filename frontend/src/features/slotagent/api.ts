@@ -2,7 +2,7 @@
 import type {
   ListCandidatesResponse, CreateExperimentRequest, CreateExperimentResponse, PlanProposalRequest, PlanProposalResponse,
   RegisterAgentRequest, RegisterAgentResponse, RegisterCandidateRequest, ReportResponse, ResultsResponse, RunResponse, StatusResponse,
-  TrialExplainResponse,
+  TrialExplainResponse, GithubSpecRequest, GithubSpecResponse,
 } from "@/types/contracts";
 
 // 서버의 한도 문구는 합니다체라, 화면에서는 같은 뜻의 해요체로 바꿔 보여 준다. 모르는 문구는 그대로 둔다.
@@ -39,9 +39,11 @@ export const getComparisonSummary = (id: number) => call<{
 
 export async function getFinalReport(experimentId: number) {
   const results = await call<ResultsResponse>(`${base(experimentId)}/results?final=true`);
-  const entry = results.reports.find((report) => report.kind === "unified");
-  if (!entry) throw new Error("통합 리포트를 찾을 수 없습니다.");
-  const report = await call<ReportResponse>(`/api/reports/${entry.report_id}`);
+  const reportId = results.primary_report_id;
+  if (reportId == null || !results.reports.some((report) => report.report_id === reportId)) {
+    throw new Error("통합 리포트를 찾을 수 없습니다.");
+  }
+  const report = await call<ReportResponse>(`/api/reports/${reportId}`);
   if (report.experiment_id !== experimentId) throw new Error("비교와 리포트가 일치하지 않습니다.");
   return { report, comparisons: results.comparisons, analysisId: results.analysis_id };
 }
@@ -50,6 +52,8 @@ export const explainTrial = (experimentId: number, trialId: number, analysisId?:
   call<TrialExplainResponse>(`${base(experimentId)}/trials/${trialId}/explain${analysisId ? `?analysis_id=${analysisId}` : ""}`);
 
 export const stopExperiment = (id: number) => call<StatusResponse>(`${base(id)}/stop`, "POST");
+
+export const importGithubSpec = (req: GithubSpecRequest) => call<GithubSpecResponse>("/api/agent-spec/github", "POST", req);
 
 export const registerAgent = (req: RegisterAgentRequest) => call<RegisterAgentResponse>("/api/agents", "POST", req);
 export type Agent = { agent_id: number; name: string; archived: boolean; runner: boolean };

@@ -206,5 +206,6 @@ def test_runner_live_dev_ab(demo_db, monkeypatch, tmp_path):
     result = client.get(f"/api/experiments/{exp_id}/results?final=true")
     assert result.status_code == 200, result.text
     reports = result.json()["reports"]
-    assert len(reports) == 1 and reports[0]["kind"] == "unified"
+    assert len(reports) == 1 and set(reports[0]) == {"report_id"}
+    assert result.json()["primary_report_id"] == reports[0]["report_id"]
     print(f"Final report={reports[0]['report_id']}; total trials={status['trials_total']}")

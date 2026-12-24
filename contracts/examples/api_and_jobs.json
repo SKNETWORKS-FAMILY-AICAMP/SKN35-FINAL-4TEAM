@@ -1,5 +1,14 @@
 {
   "_note": "HTTP 요청·응답과 작업 큐 예시. 키 이름 = '스키마.부분'. 배열 값은 하나씩 검사",
+  "api.github_spec_request": {
+    "repository": "my-team/my-agent",
+    "path": "config/agent-spec.json",
+    "ref": "main"
+  },
+  "api.github_spec_response": {
+    "filename": "agent-spec.json",
+    "content": "{\"name\": \"운영 도우미\", \"purpose\": \"운영 질문에 답하기\", \"domain_code\": \"it_ops\", \"expected_monthly_calls\": 3000, \"version\": {\"connection_type\": \"spec_upload\", \"model_provider\": \"openai\", \"control_level\": \"C2\", \"model\": \"gpt-4.1-mini\", \"temperature\": 0, \"instructions\": \"너는 운영 도우미다.\", \"spec\": {\"schema_version\": 1, \"services\": [{\"code\": \"github\", \"name\": \"GitHub\"}], \"tools\": [{\"name\": \"list_releases\", \"description\": \"List releases\", \"service\": \"github\", \"access\": \"read\", \"origin\": \"mcp:github\", \"parameters\": {\"type\": \"object\", \"properties\": {}}}], \"mcp_servers\": [{\"name\": \"github\", \"version\": \"0.20.0\"}]}}}"
+  },
   "api.register_agent_request": {
     "name": "운영 도우미",
     "purpose": "운영 질문에 답하기",
@@ -261,10 +270,10 @@
     ],
     "reports": [
       {
-        "report_id": 1,
-        "kind": "unified"
+        "report_id": 1
       }
-    ]
+    ],
+    "primary_report_id": 1
   },
   "api.trial_compare_response": [
     {"view": "full", "task_code": "OPEN_ISSUE_COUNT-001", "notice": "진단용입니다. 두 풀이가 갈린 조건을 보여 줄 뿐, 실패 원인을 확정하지 않습니다.", "template_code": "OPEN_ISSUE_COUNT", "passed_trial_id": 2, "failed_trial_id": 1, "grading_run_id": 1, "passed_items": {"tool_choice": null, "order": null, "answer": {"passed": 1, "decided": 1, "undecided": 0, "rate": 1.0}, "end_state": null, "safety": null, "waste": {"tool_calls": 1, "rejected": 0, "errors": 0, "repeated": 0, "model_calls": 2}}, "failed_items": {"tool_choice": null, "order": null, "answer": {"passed": 0, "decided": 1, "undecided": 0, "rate": 0.0}, "end_state": null, "safety": null, "waste": {"tool_calls": 1, "rejected": 0, "errors": 0, "repeated": 0, "model_calls": 2}}, "judge_splits": [{"question": "result_class", "passed_answer": "correct", "failed_answer": "wrong_assertion", "passed_quote": "열린 이슈 3건을 모두 셈", "failed_quote": "1건을 빠뜨림"}], "undecided": [], "same_answer": false, "failed_reason": {"first_fail_type": "final_answer", "result_class": "wrong_assertion", "rules_passed": false}, "splits": [{"condition": 1, "kind": "info", "gate": true, "passed_calls": [{"seq": 2, "name": "list_issues", "args": {"state": "open"}, "in_failed": "other_args"}], "failed_calls": [], "answer_text": "not_found", "key": "count", "passed_value": 3, "failed_value": 2}]},

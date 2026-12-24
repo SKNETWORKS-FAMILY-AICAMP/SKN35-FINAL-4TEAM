@@ -58,7 +58,7 @@ export function PricingPage() {
           <ul>
             <li><Check size={18} aria-hidden="true" /><span>에이전트 비교 <b>로그인 서비스마다 1회</b> (최대 3회)</span></li>
             <li><Check size={18} aria-hidden="true" /><span>에이전트 <b>3개</b>까지 등록</span></li>
-            <li><Check size={18} aria-hidden="true" /><span>비교 기록 <b>7일</b> 보관</span></li>
+            <li><Check size={18} aria-hidden="true" /><span>비교 기록 <b>기간 제한 없이</b> 조회</span></li>
             <li><Check size={18} aria-hidden="true" /><span>설정 파일을 올려 연결</span></li>
           </ul>
           {freeAction}
@@ -71,7 +71,7 @@ export function PricingPage() {
           <ul>
             <li><Check size={18} aria-hidden="true" /><span><b>에이전트 비교 제한 없음</b></span></li>
             <li><Check size={18} aria-hidden="true" /><span>에이전트 <b>제한 없이</b> 등록</span></li>
-            <li><Check size={18} aria-hidden="true" /><span>비교 기록 <b>30일</b> 보관</span></li>
+            <li><Check size={18} aria-hidden="true" /><span>비교 기록 <b>기간 제한 없이</b> 조회</span></li>
             <li><Check size={18} aria-hidden="true" /><span>Free 연결 방식 + <b>Runner</b> <span className="hm-badge">준비 중</span></span></li>
           </ul>
           {plusAction}

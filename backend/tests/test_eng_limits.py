@@ -1,4 +1,4 @@
-"""① 요금제 제한: 무료/구독의 등록·러너·비교 횟수·보관 기간. 로그인은 세션 행을 직접 넣습니다. 바깥 요청 없음."""
+"""① 요금제 제한: 무료/구독의 등록·러너·비교 횟수 및 기간 제한 없는 조회. 로그인은 세션 행을 직접 넣습니다. 바깥 요청 없음."""
 
 import copy
 from concurrent.futures import ThreadPoolExecutor
@@ -127,30 +127,27 @@ def test_runner_needs_subscription(member):
     refused(run(client, exp), "구독")
 
 
-def test_old_records_are_hidden_not_deleted(member, experiment):
+def test_old_experiment_remains_visible_for_all_plans(member, experiment):
     conn, _, user, client = member
     old = experiment[1]["experiment"]
     paths = [("GET", f"/api/experiments/{old}/status"), ("GET", f"/api/experiments/{old}/results"),
              ("GET", f"/api/experiments/{old}/comparison-summary"), ("POST", f"/api/chat/experiments/{old}/questions")]
 
-    def hidden():
-        bodies = [client.request(m, p, json={"text": "결과 알려줘"} if m == "POST" else None) for m, p in paths]
-        return ["보관 기간" in r.text for r in bodies]
+    def codes():
+        return [client.request(m, p, json={"text": "결과 알려줘"} if m == "POST" else None).status_code
+                for m, p in paths]
 
-    def age(days):
-        conn.execute("SET session_replication_role=replica")   # 잠근 실험의 시각은 트리거가 막으므로 시험에서만 우회
-        conn.execute("UPDATE sa_experiments SET locked_at=now()-make_interval(days => %s) WHERE experiment_id=%s", (days, old))
-        conn.execute("SET session_replication_role=DEFAULT")
-
-    age(6)
-    assert hidden() == [False] * 4
-    age(8)
-    assert hidden() == [True] * 4
-    refused(client.get(paths[0][1]), "7일", 404, "not_found")
-    subscribe(conn, user)
-    assert hidden() == [False] * 4
-    age(31)
-    assert hidden() == [True] * 4
+    baseline = codes()
+    assert baseline[0] == 200 and baseline[2] == 200
+    for age in (8, 31, 365):
+        conn.execute("SET session_replication_role=replica")
+        try:
+            conn.execute("UPDATE sa_experiments SET locked_at=now()-make_interval(days => %s) WHERE experiment_id=%s", (age, old))
+        finally:
+            conn.execute("SET session_replication_role=DEFAULT")
+        for expiry in ("-1 day", "1 day"):
+            subscribe(conn, user, expiry)
+            assert codes() == baseline
 
 
 def test_no_limits_when_login_is_off(member, monkeypatch):
@@ -159,24 +156,6 @@ def test_no_limits_when_login_is_off(member, monkeypatch):
     monkeypatch.setenv("SLOTAGENT_USER_ID", str(user))
     assert [run(client, i).status_code for i in (exp, another(conn, exp))] == [200, 200]
     assert [client.post("/api/agents", json=agent()).status_code for _ in range(3)] == [200] * 3
-
-
-def test_report_age_is_counted_from_last_analysis(member, experiment, monkeypatch):
-    conn, _, user, client = member
-    old = experiment[1]["experiment"]
-    conn.execute("SET session_replication_role=replica")   # 채점 없이 분석·리포트 행만 만들려고 시험에서만 우회
-    conn.execute("UPDATE sa_experiments SET status='done', stop_reason=NULL, locked_at=now()-interval '20 days' WHERE experiment_id=%s", (old,))
-    analysis = conn.execute(
-        """INSERT INTO sa_analyses(experiment_id,grading_run_id,method,code_version,input_hash,created_at)
-           VALUES (%s,0,'{"ci":1,"correction":1,"seed":1}','x','x',now()-interval '6 days') RETURNING analysis_id""", (old,)).fetchone()[0]
-    report = conn.execute("INSERT INTO sa_reports(experiment_id,analysis_id,kind,content) VALUES (%s,%s,'unified','{}') RETURNING report_id",
-                          (old, analysis)).fetchone()[0]
-    monkeypatch.setattr("slotagent.api.eng_intake.final_analysis_id", lambda *_: analysis)
-    paths = [f"/api/reports/{report}", f"/api/reports/{report}/pdf", f"/api/experiments/{old}/status"]
-    assert ["보관 기간" in client.get(p).text for p in paths] == [False] * 3
-    conn.execute("UPDATE sa_analyses SET created_at=now()-interval '8 days' WHERE analysis_id=%s", (analysis,))
-    assert ["보관 기간" in client.get(p).text for p in paths] == [True] * 3
-    conn.execute("SET session_replication_role=DEFAULT")
 
 
 def test_archive_frees_a_place_but_agent_cannot_be_used(member):
