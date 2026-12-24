@@ -83,6 +83,24 @@ def test_rules_run_before_llm_and_llm_only_fills_unknown_questions():
     assert reply["source"] == "llm"
 
 
+@pytest.mark.parametrize(("question", "route"), [
+    ("무료 회원인데 실험 #7의 결과를 보여줘", "result"),
+    ("실험 #7의 결과 조회 기간은 언제까지인가요?", "result"),
+    ("이 실험 결과를 언제까지 조회할 수 있나요?", "result"),
+    ("무료 회원인데 이 실험의 성공률과 비용을 알려줘", "result"),
+    ("후보 A의 풀이 시간과 비용을 알려줘", "result"),
+    ("내가 진행한 최근 실험 목록을 보여줘", "experiments"),
+    ("무료 사용자는 실험 결과를 언제까지 조회할 수 있나요?", "guide"),
+    ("실험 결과 조회 기간은 얼마나 되나요?", "guide"),
+    ("Plus 구독이 만료되면 이전 실험 결과를 볼 수 있나요?", "guide"),
+])
+def test_subscription_policy_distinct_from_experiment_queries(question, route):
+    calls = []
+    reply = _ask(question, BASE, calls)
+    assert reply["route"] == route
+    assert len(calls) == (1 if route == "result" else 0)
+
+
 def test_llm_output_is_clamped_to_allowed_values():
     classifier = FakeClassifier({
         "intents": ["admin", "result"], "aspects": ["sql", "verdict"], "candidates": ["Z"],

@@ -5,6 +5,7 @@ GET  /api/agents                      내 에이전트 목록 (보관한 것 포
 POST /api/agents/{agent_id}/archive   보관. 새 후보·실험·시작에 못 쓰고 등록 개수에서 빠짐. 돌던 실험과 기록은 그대로
 POST /api/agents/{agent_id}/restore   보관 풀기. 새로 등록할 때와 같은 요금제 제한
 POST /api/slots/{slot_id}/candidates  기준이 아닌 후보
+POST /api/slots/{slot_id}/candidates/auto  지금 도구로 비교 후보를 자동으로 만듦 (LLM 없음)
 GET  /api/slots/{slot_id}/candidates  내 자리의 후보 목록 (오케스트레이터 후보 고르기)
 POST /api/experiments                 실험 초안 (plan-proposal 응답 값 + proposal 출처, idempotency_key 선택)
 
@@ -146,6 +147,66 @@ def _register_candidate_once(conn, slot_id: int, req: dict, key: str, user: int)
             (user, key, candidate_id, request_hash),
         )
         return candidate_id
+
+
+AUTO_TOP_K = 5   # 파일럿 S 후보와 같은 값
+
+
+def auto_components(baseline: dict, needed: set[str], *, has_roles: bool) -> tuple[list[tuple[str, str, dict]], list[str]]:
+    """기준 후보의 도구로 만든 후보 [(이름표, 이름, component_spec)] 과 못 만든 이유. 도구 정의는 바꾸지 않음.
+
+    S = 도구를 검색해서 쓰기, B = 문항에 필요한 기능(needed)의 도구만. 이름표가 없는 도구는 필요한지 몰라 B 에 남김."""
+    made, skipped, tools = [], [], baseline["tools"]
+    if has_roles:
+        skipped.append("역할이 여러 개인 에이전트는 도구 검색 후보를 아직 만들 수 없어요.")
+    elif len(tools) <= AUTO_TOP_K:
+        skipped.append(f"도구가 {len(tools)}개뿐이라 도구 검색 후보는 만들지 않았어요.")
+    else:
+        made.append(("S", "도구를 검색해서 쓰기",
+                     {**baseline, "kind": "tool_search", "search": {"method": "bm25", "top_k": AUTO_TOP_K}}))
+    picked = [t for t in tools if not t.get("capabilities") or needed & set(t["capabilities"])]
+    if not needed:
+        skipped.append("평가팩에 필요한 기능 정보가 없어 도구를 줄인 후보는 만들지 않았어요.")
+    elif not picked:
+        skipped.append("평가팩에 필요한 도구가 이 부분에 없어 도구를 줄인 후보는 만들지 않았어요.")
+    elif len(picked) == len(tools):
+        skipped.append("뺄 수 있는 도구를 찾지 못해 도구를 줄인 후보는 만들지 않았어요.")
+    else:
+        made.append(("B", f"필요한 도구만 {len(picked)}개", {**baseline, "tools": picked}))
+    return made, skipped
+
+
+@router.post("/slots/{slot_id}/candidates/auto")
+def auto_candidates_route(request: Request, slot_id: Id, pack_version_id: Annotated[int, Body(embed=True, ge=1, le=2**63 - 1)]):
+    """같은 구성의 후보가 이미 있으면 새로 만들지 않고 그것을 돌려줌."""
+    user = _user()
+    with request.app.state.connect() as conn, conn.transaction():
+        check_slot_owner(conn, slot_id, user)
+        conn.execute("SELECT pg_advisory_xact_lock(hashtextextended('auto-candidates', %s))", (slot_id,))
+        baseline, roles = conn.execute(
+            """SELECT c.component_spec, v.spec->'roles' FROM sa_candidates c JOIN sa_slots s USING (slot_id)
+               JOIN sa_agent_versions v USING (agent_version_id) WHERE c.slot_id = %s AND c.is_baseline""", (slot_id,)).fetchone()
+        if baseline["kind"] != "tool_bundle":
+            raise CheckError("wrong_slot", ["도구를 바꾸는 부분에서만 후보를 자동으로 만들 수 있습니다."])
+        if conn.execute("SELECT 1 FROM sa_pack_versions WHERE pack_version_id = %s AND status = 'locked'",
+                        (pack_version_id,)).fetchone() is None:
+            raise CheckError("not_found", ["쓸 수 있는 평가팩 버전이 없습니다."])
+        # held 를 포함한 모든 유형의 필요 기능 이름만 봄 (사용자 결정 12/24). 문항 내용·정답은 안 봄. dev 만 보면 held 에 필요한 도구가 빠짐
+        needed = {c for (caps,) in conn.execute(
+            "SELECT required_capabilities FROM sa_templates WHERE pack_version_id = %s",
+            (pack_version_id,)) for c in caps}
+        made, skipped = auto_components(baseline, needed, has_roles=bool(roles))
+        rows = conn.execute("SELECT candidate_id, label, name, spec_hash FROM sa_candidates WHERE slot_id = %s", (slot_id,)).fetchall()
+        labels, same = {r[1] for r in rows}, {r[3]: r[:3] for r in rows}
+        out = []
+        for label, name, component in made:
+            found = same.get(canonical_hash(component))
+            if found is None:
+                free = next(x for x in (label, *(f"{label}{n}" for n in range(2, len(labels) + 3))) if x not in labels)
+                req = {"label": free, "name": name, "component_spec": component}
+                found = (service.register_candidate(conn, slot_id, req, user_id=user), free, name)
+            out.append(dict(zip(("candidate_id", "label", "name"), found, strict=True)))
+    return {"candidates": out, "skipped": skipped}
 
 
 @router.get("/slots/{slot_id}/candidates")

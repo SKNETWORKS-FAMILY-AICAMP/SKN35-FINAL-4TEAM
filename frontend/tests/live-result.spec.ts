@@ -56,3 +56,42 @@ for (const restricted of [false, true]) test(`labels report evidence and ${restr
     await expect(bundle.locator("..")).toContainText("기준 80.0% · 후보 60.0%");
   }
 });
+
+test("makes improved candidates from practice failures and registers after a check", async ({ page }) => {
+  const { kind: _kind, ...legacyReport } = example.report_content[0];
+  await page.route("**/api/auth/options", (route) => route.fulfill({ json: { providers: [], consent_version: "draft-2" } }));
+  await page.route("**/api/experiments/92/comparison-summary", (route) => route.fulfill({ json: { kind: "standard", summary: null } }));
+  await page.route("**/api/experiments/92/status", (route) => route.fulfill({ json: {
+    status: "done", trials: { pending: 0, running: 0, finished: 3, error: 0, cancelled: 0 }, trials_total: 3, cost_krw: 0 } }));
+  await page.route("**/api/experiments/92/results?final=true", (route) => route.fulfill({ json: {
+    reports: [{ report_id: 82 }], primary_report_id: 82, comparisons: [] } }));
+  await page.route("**/api/reports/82", (route) => route.fulfill({ json: { experiment_id: 92, report_id: 82, content: legacyReport } }));
+  const register = { label: "S-describe", name: "S 개선", component_spec: { schema_version: 1 }, idempotency_key: "k" };
+  let calls = 0;
+  await page.route("**/api/experiments/92/drafts", (route) => {
+    calls += 1;
+    if (calls === 1) return route.fulfill({ status: 422, json: { code: "invalid_spec", message: "연습 문항으로 비교한 결과에서만 고친 후보를 만들 수 있습니다." } });
+    return route.fulfill({ json: { slot_id: 31, agent_version_id: 130, status: calls === 2 ? "running" : "done", drafts: calls === 2 ? [] : [
+      { label: "S", method: "promote", status: "no_cause", changes: [], shown: [], check: [], register: null },
+      { label: "S", method: "describe", status: "draft", changes: [{ tool: "list_issues", before: "이슈 조회", after: "열린 이슈를 찾을 때 써요" }], shown: [], check: ["list_issues"], register },
+    ] } });
+  });
+  let sent: unknown;
+  await page.route("**/api/slots/31/candidates", (route) => { sent = route.request().postDataJSON(); return route.fulfill({ json: { candidate_id: 8 } }); });
+
+  await page.goto("/?experiment=92");
+  const section = page.getByRole("region", { name: "고친 후보 만들기" });
+  const make = section.getByRole("button", { name: "틀린 문항으로 고친 후보 만들기" });
+  await make.click();
+  await expect(section.getByRole("alert")).toContainText("연습 문항으로 비교한 결과에서만");
+  await make.click();
+  await expect(section.getByText("열린 이슈를 찾을 때 써요")).toBeVisible();
+  await expect(section.getByText("이 후보가 진 원인으로 볼 도구를 찾지 못했어요.")).toBeVisible();
+  await expect(section.getByText(/채점에 쓰는 낱말/)).toBeVisible();
+  await section.screenshot({ path: `test-results/drafts-${test.info().project.name}.png` });
+  expect(sent).toBeUndefined(); // 확인하기 전에는 등록하지 않는다
+  await section.getByRole("button", { name: "확인했고 후보로 등록" }).click();
+  await expect(section.getByText("후보로 등록했어요.")).toBeVisible();
+  expect(sent).toEqual(register);
+  await expect(section.getByRole("link", { name: "고친 후보로 다시 비교하기" })).toHaveAttribute("href", "/live?version=130&slot=31");
+});

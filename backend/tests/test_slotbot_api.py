@@ -506,6 +506,12 @@ def test_slotbot_api_answers_from_saved_report_and_recovers_candidate(bigger, en
     ("신뢰 구간이 뭐야?", "신뢰구간"),
     ("실험 문항 수랑 반복 횟수의 차이", "반복"),
     ("PDF 보고서 다운로드 하고 싶어", "정식 리포트에서 무엇을 확인할 수 있나요?"),
+    ("무료 사용자는 실험 결과를 언제까지 조회할 수 있나요?", "실험 결과와 리포트는 언제까지 조회할 수 있나요?"),
+    ("무료 플랜의 결과 조회 기간은 어떻게 되나요?", "실험 결과와 리포트는 언제까지 조회할 수 있나요?"),
+    ("Plus 구독이 만료되면 이전 실험 결과를 볼 수 있나요?", "실험 결과와 리포트는 언제까지 조회할 수 있나요?"),
+    ("구독 갱신하면 이전 PDF 리포트를 다시 다운로드할 수 있나요?", "실험 결과와 리포트는 언제까지 조회할 수 있나요?"),
+    ("재분석하면 결과 조회 기간이 연장되나요?", "실험 결과와 리포트는 언제까지 조회할 수 있나요?"),
+    ("챗봇 대화 이력은 얼마나 보관하나요?", "실험 결과와 리포트는 언제까지 조회할 수 있나요?"),
     ("양자컴퓨터 가이드 사용법", None),
 ])
 def test_slotbot_api_guide_retrieval(monkeypatch, question, heading):
@@ -533,6 +539,10 @@ def test_slotbot_api_guide_retrieval(monkeypatch, question, heading):
     else:
         assert any(heading in citation["heading"] for citation in data["citations"])
         assert all(citation["path"] == chat.guide.PUBLIC_MANUAL for citation in data["citations"])
+        if heading == "실험 결과와 리포트는 언제까지 조회할 수 있나요?":
+            evidence = " ".join(data["lines"])
+            assert "최초 최종 분석 완료 시점부터 7일" in evidence
+            assert "재분석·리포트 재생성으로 연장되지 않음" in evidence
     monkeypatch.setenv("SLOTAGENT_USER_ID", "2")
     assert client.post("/api/chat/ask", json={"text": question, "thread_id": answer["thread_id"]}).status_code == 404
 
@@ -547,6 +557,12 @@ def test_slotbot_guide_keeps_selected_experiment_status(monkeypatch):
     client = TestClient(eng_app.create_app(connect=lambda: nullcontext(store)))
     first = client.post("/api/chat/ask", json={"text": "Runner란?", "experiment_id": 7}).json()
     assert first["route"] == "guide"
+    policy = client.post("/api/chat/ask", json={
+        "text": "무료 사용자는 실험 결과를 언제까지 조회할 수 있나요?", "thread_id": first["thread_id"],
+    })
+    assert policy.status_code == 200
+    assert policy.json()["route"] == "guide"
+    assert policy.json()["sections"][0]["data"]["found"]
     second = client.post("/api/chat/ask", json={"text": "Runner 실행 상태 알려줘", "thread_id": first["thread_id"]})
     assert second.status_code == 200
     assert second.json()["route"] == "status"

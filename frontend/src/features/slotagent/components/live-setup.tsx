@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { ListCandidatesResponse, PlanProposalRequest, PlanProposalResponse, RegisterAgentResponse } from "@/types/contracts";
-import { createExperiment, listCandidates, proposePlan, registerAgent, registerCandidate } from "../api";
+import { autoCandidates, createExperiment, listCandidates, proposePlan, registerAgent, registerCandidate } from "../api";
 import { PilotChat } from "./pilot-chat";
 import { ChatPanel } from "./chat-panel";
 
@@ -26,6 +26,8 @@ export function LiveSetup() {
   const [busy, setBusy] = useState(false);
   const [candidateList, setCandidateList] = useState<ListCandidatesResponse | null>(null);
   const [candidateError, setCandidateError] = useState("");
+  const [practice, setPractice] = useState(false);
+  const [skipped, setSkipped] = useState<string[]>([]);
   const [registered, setRegistered] = useState<{ version: number; slot: number } | null>(null);
   const candidateCount = extra.length;
 
@@ -68,12 +70,24 @@ export function LiveSetup() {
     const saved = await registerAgent(parse(agentJson) as never);
     setRegistered(null);
     setAgent(saved); setSlotId(saved.slots.find((s) => s.comparable)?.slot_id ?? null);
-    setExtra([]); setProposal(null); setExperimentId(null);
+    setExtra([]); setSkipped([]); setProposal(null); setExperimentId(null);
   });
   const addCandidate = () => act(async () => {
     if (!slot) throw new Error("바꿔 볼 부분을 먼저 골라 주세요.");
     const { candidate_id } = await registerCandidate(slot.slot_id, parse(candidateJson) as never);
     setExtra((prev) => [...prev, candidate_id]); setCandidateJson(""); setProposal(null);
+  });
+  const packNumber = () => {
+    const pack = Number(packId);
+    if (!Number.isSafeInteger(pack) || pack < 1) throw new Error("평가팩 버전 번호를 입력해 주세요.");
+    return pack;
+  };
+  const makeCandidates = () => act(async () => {
+    if (!slot) throw new Error("바꿔 볼 부분을 먼저 골라 주세요.");
+    const made = await autoCandidates(slot.slot_id, packNumber());
+    setExtra(made.candidates.map((candidate) => candidate.candidate_id)); setSkipped(made.skipped);
+    setProposal(null); setExperimentId(null);
+    setCandidateList(await listCandidates(slot.slot_id));
   });
   function toggleCandidate(id: number) {
     setExtra((prev) => prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]);
@@ -81,10 +95,8 @@ export function LiveSetup() {
   }
   const propose = () => act(async () => {
     if (!versionId || !slot) throw new Error("에이전트와 바꿔 볼 부분을 먼저 정해 주세요.");
-    const pack = Number(packId);
-    if (!Number.isSafeInteger(pack) || pack < 1) throw new Error("평가팩 버전 번호를 입력해 주세요.");
-    const req = { agent_version_id: versionId, slot_id: slot.slot_id, pack_version_id: pack,
-      candidate_ids: [slot.baseline_candidate_id, ...extra] } as PlanProposalRequest;
+    const req = { agent_version_id: versionId, slot_id: slot.slot_id, pack_version_id: packNumber(),
+      candidate_ids: [slot.baseline_candidate_id, ...extra], ...(practice && { split: "dev" }) } as PlanProposalRequest;
     setProposal(await proposePlan(req)); setRequest(req); setExperimentId(null);
   });
   const create = () => act(async () => {
@@ -109,21 +121,27 @@ export function LiveSetup() {
       <h2>1. 에이전트 등록</h2>
       <div className="field"><label htmlFor="agent-json">등록 요청 (register_agent_request)</label><textarea id="agent-json" rows={8} value={agentJson} onChange={(e) => setAgentJson(e.target.value)} placeholder='{"name": "...", "version": {...}}' /></div>
       <Button onClick={register} disabled={busy || !agentJson.trim()}>등록</Button>
-      {agent && <div className="field mt-4"><label htmlFor="slot">바꿔 볼 부분</label><select id="slot" value={slotId ?? ""} onChange={(e) => { setSlotId(Number(e.target.value)); setExtra([]); setProposal(null); }}>
+      {agent && <div className="field mt-4"><label htmlFor="slot">바꿔 볼 부분</label><select id="slot" value={slotId ?? ""} onChange={(e) => { setSlotId(Number(e.target.value)); setExtra([]); setSkipped([]); setProposal(null); }}>
         {agent.slots.map((s) => <option key={s.slot_id} value={s.slot_id} disabled={!s.comparable}>{s.name}{s.service ? ` · ${s.service}/${s.access}` : ""}{s.comparable ? "" : ` (비교 불가: ${s.not_comparable_reason ?? ""})`}</option>)}
       </select><small>에이전트 #{agent.agent_id} · 버전 #{agent.agent_version_id} · 기준 후보 #{slot?.baseline_candidate_id ?? "-"}</small></div>}
     </section>}
     {slot && <section className="card mt-4">
       <h2>2. 비교 후보 (기준 말고 최대 2개)</h2>
-      {saved.length > 0 && <fieldset className="field" disabled={busy}>
-        <legend>이미 등록한 후보에서 고르기</legend>
-        {saved.map(({ candidate_id, label, name }) => <label key={candidate_id} className="row my-2">
+      <div className="field"><label htmlFor="pack">평가팩 버전 번호 (잠긴 팩)</label><input id="pack" type="number" min={1} value={packId} onChange={(e) => setPackId(e.target.value)} /></div>
+      <p className="small muted">지금 쓰는 도구로 후보를 만들어요. 도구를 검색해서 쓰는 후보와, 평가에 필요한 도구만 남긴 후보예요.</p>
+      <Button className="mt-2" onClick={makeCandidates} disabled={busy || !packId}>후보 자동으로 만들기</Button>
+      {skipped.map((reason) => <p key={reason} role="status" className="small muted mt-2">{reason}</p>)}
+      {saved.length > 0 && <fieldset className="mt-4" disabled={busy}>
+        <legend className="mb-2">비교할 후보 고르기</legend>
+        {saved.map(({ candidate_id, label, name }) => <label key={candidate_id} className="opt">
           <input type="checkbox" checked={extra.includes(candidate_id)} disabled={!extra.includes(candidate_id) && extra.length >= 2} onChange={() => toggleCandidate(candidate_id)} />
           <span>{label} · {name} <span className="small muted">#{candidate_id}</span></span>
         </label>)}
       </fieldset>}
-      <div className="field"><label htmlFor="candidate-json">후보 요청 (register_candidate_request)</label><textarea id="candidate-json" rows={6} value={candidateJson} onChange={(e) => setCandidateJson(e.target.value)} placeholder='{"label": "B", "name": "...", "component_spec": {...}}' /></div>
-      <Button onClick={addCandidate} disabled={busy || !candidateJson.trim() || extra.length >= 2}>후보 추가</Button>
+      <details className="mt-4"><summary>직접 만든 후보 넣기 (JSON)</summary>
+        <div className="field"><label htmlFor="candidate-json">후보 요청 (register_candidate_request)</label><textarea id="candidate-json" rows={6} value={candidateJson} onChange={(e) => setCandidateJson(e.target.value)} placeholder='{"label": "B", "name": "...", "component_spec": {...}}' /></div>
+        <Button onClick={addCandidate} disabled={busy || !candidateJson.trim() || extra.length >= 2}>후보 추가</Button>
+      </details>
       <p className="small muted mt-2">후보: 기준 #{slot.baseline_candidate_id}{extra.map((id) => `, #${id}`).join("")}</p>
       {candidateError && <p role="status">{candidateError}</p>}
       <dl className="friendly-facts">
@@ -139,7 +157,15 @@ export function LiveSetup() {
     </section>}
     {slot && extra.length > 0 && <section className="card mt-4">
       <h2>3. 계획 제안</h2>
-      <div className="field"><label htmlFor="pack">평가팩 버전 번호 (잠긴 팩)</label><input id="pack" type="number" min={1} value={packId} onChange={(e) => setPackId(e.target.value)} /></div>
+      <fieldset disabled={busy}>
+        <legend className="mb-2">어떤 문항으로 비교할까요?</legend>
+        {[{ dev: false, title: "최종 평가 문항", note: "후보를 채택할지 판단할 때 써요." },
+          { dev: true, title: "연습 문항", note: "틀린 문항을 보고 고친 후보를 만들 때 써요." }].map(({ dev, title, note }) =>
+          <label key={title} className="opt">
+            <input type="radio" name="split" checked={practice === dev} onChange={() => { setPractice(dev); setProposal(null); setExperimentId(null); }} />
+            <span>{title} <span className="small muted">{note}</span></span>
+          </label>)}
+      </fieldset>
       <dl className="friendly-facts">
         {estimates.map(({ candidate_id, label, tool_tokens: tokens }) => tokens && (
           <div key={candidate_id} className="contents">

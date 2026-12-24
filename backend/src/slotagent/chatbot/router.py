@@ -81,6 +81,12 @@ _ASPECT_NOUN = re.compile(
 _VALUE = re.compile(r"얼마|차이|알려\s*줘|보여\s*줘|나와|얼마나|몇|줄었|늘었|싼|비싼")
 _SCOPED = re.compile(r"(?:이|해당|우리|방금|그)\s*(?:실험|후보|결과)|후보\s*[A-Z]")
 _COMPOUND = re.compile(r"그리고|또한|도\s*알려|랑\s*같이|이랑\s*같이")
+# Public access/retention policy is not a request for experiment metrics.
+_POLICY_RESOURCE = re.compile(r"결과|리포트|보고서|pdf|대화\s*이력|실험\s*목록", re.I)
+_POLICY_ACCESS = re.compile(r"조회|열람|접근|보관|다운로드|볼\s*수")
+_POLICY_PERIOD = re.compile(r"언제\s*까지|얼마\s*동안|얼마나\s*(?:오래|보관)|며칠|몇\s*일|7\s*일|기간|기한")
+_POLICY_PLAN = re.compile(r"무료|유료|free|plus|구독", re.I)
+_POLICY_CONDITION = re.compile(r"만료|갱신|제한|연장|조건")
 _POINTER = re.compile(r"그\s*(?:후보|실험|결과|때)|걔|아까|위\s*후보|방금\s*(?:그|본)")
 _FOLLOW_UP = re.compile(r"^(?:그럼|그러면|그리고|그 기준|그렇게)|(?:비용|성공률|정확도|응답\s*시간|지연|판정)은?\s*\?$")
 _ALL_CANDIDATES = re.compile(r"전체|모든\s*후보|후보\s*전부")
@@ -141,6 +147,12 @@ def classify_rules(text: str, labels=()) -> dict:
     body = text.strip()
     if _OUT_OF_SCOPE.search(body) and not _DOMAIN.search(body):
         return _found(["out_of_scope"], [], [], "rules")
+    if (_POLICY_RESOURCE.search(body) and _POLICY_ACCESS.search(body)
+            and (_POLICY_PERIOD.search(body)
+                 or (_POLICY_PLAN.search(body) and _POLICY_CONDITION.search(body)))
+            and not _SCOPED.search(body) and mentioned_experiment(body) is None
+            and not _COMPOUND.search(body)):
+        return _found(["guide"], [], [], "rules")
     if _EXPERIMENT_LIST.search(body) and not _COMPOUND.search(body):
         return _found(["experiments"], [], [], "rules")
     matched = set()

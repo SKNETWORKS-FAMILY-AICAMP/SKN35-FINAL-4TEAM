@@ -740,7 +740,7 @@ test("picks already registered candidates when making a comparison", async ({ pa
     return route.fulfill({ json: { n_templates: 1, n_tasks: 2, reps: 1, trials: 6, warnings: [] } });
   });
   await page.goto("/live?version=130&slot=31");
-  const boxes = page.getByRole("group", { name: "이미 등록한 후보에서 고르기" }).getByRole("checkbox");
+  const boxes = page.getByRole("group", { name: "비교할 후보 고르기" }).getByRole("checkbox");
   await expect(boxes).toHaveCount(3); // 기준 후보는 늘 들어가서 고르는 목록에 없다
   await boxes.nth(0).check();
   await boxes.nth(1).check();
@@ -751,8 +751,37 @@ test("picks already registered candidates when making a comparison", async ({ pa
   await page.getByRole("button", { name: "계획 받기" }).click();
   await expect(page.getByRole("button", { name: "이 계획으로 초안 저장" })).toBeVisible();
   expect(sent).toEqual([{ agent_version_id: 130, slot_id: 31, pack_version_id: 9, candidate_ids: [5, 7, 8] }]);
+  await page.screenshot({ path: `test-results/live-setup-${test.info().project.name}.png`, fullPage: true });
+  await page.getByRole("radio", { name: /연습 문항/ }).check(); // 문항을 바꾸면 계획을 다시 받는다
+  await expect(page.getByRole("button", { name: "이 계획으로 초안 저장" })).toHaveCount(0);
+  await page.getByRole("button", { name: "계획 받기" }).click();
+  await expect(page.getByRole("button", { name: "이 계획으로 초안 저장" })).toBeVisible();
+  expect(sent[1]).toEqual({ agent_version_id: 130, slot_id: 31, pack_version_id: 9, candidate_ids: [5, 7, 8], split: "dev" });
   await boxes.nth(1).uncheck(); // 후보를 바꾸면 이전 계획으로 저장할 수 없다
   await expect(page.getByRole("button", { name: "이 계획으로 초안 저장" })).toHaveCount(0);
+});
+
+test("makes comparison candidates automatically", async ({ page }) => {
+  await api(page, me);
+  const candidates = [{ candidate_id: 5, label: "A", name: "지금 구성", component_kind: "tool_bundle", is_baseline: true, spec_hash: "A" }];
+  await page.route("**/api/slots/31/candidates", (route) => route.fulfill({ json: { slot_id: 31, candidates } }));
+  let sent: unknown;
+  await page.route("**/api/slots/31/candidates/auto", (route) => {
+    sent = route.request().postDataJSON();
+    const made = { candidate_id: 6, label: "S", name: "도구를 검색해서 쓰기" };
+    candidates.push({ ...made, component_kind: "tool_search", is_baseline: false, spec_hash: "S" });
+    return route.fulfill({ json: { candidates: [made], skipped: ["뺄 수 있는 도구를 찾지 못했어요."] } });
+  });
+  await page.goto("/live?version=130&slot=31");
+  const make = page.getByRole("button", { name: "후보 자동으로 만들기" });
+  await expect(make).toBeDisabled();
+  await expect(page.locator("#candidate-json")).toBeHidden();
+  await page.getByLabel("평가팩 버전 번호 (잠긴 팩)").fill("9");
+  await make.click();
+  await expect(page.getByRole("checkbox", { name: /도구를 검색해서 쓰기/ })).toBeChecked();
+  await expect(page.getByText("뺄 수 있는 도구를 찾지 못했어요.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "계획 받기" })).toBeEnabled();
+  expect(sent).toEqual({ pack_version_id: 9 });
 });
 
 test("deletes an agent from my agents after asking once", async ({ page }) => {
