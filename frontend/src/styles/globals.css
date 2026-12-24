@@ -471,3 +471,17 @@ body:has(.sticky-actions) .chatfab { bottom: 92px; }
 .file-pick .file-input:focus-visible + label.btn { outline: 3px solid var(--focus, #315fdf); outline-offset: 2px; }
 .file-pick .file-input:disabled + label.btn { opacity: .5; cursor: default; }
 .file-pick .file-name { color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+
+/* One shared SlotBot on authenticated pages, including routes outside the demo shell. */
+.global-slotbot[hidden] { display: none; }
+.global-slotbot .global-slotbot-panel { display: flex; flex-direction: column; min-height: 0; flex: 1; overflow: hidden; }
+.global-slotbot .log { flex: 1; min-height: 0; overflow-y: auto; }
+.global-slotbot .global-slotbot-answer { max-width: 100%; overflow-wrap: anywhere; }
+.global-slotbot .global-slotbot-answer ul, .global-slotbot .global-slotbot-answer ol { padding-inline-start: 1.25rem; }
+.global-slotbot .global-slotbot-status { padding: 4px 14px; }
+.global-slotbot .cin input { min-width: 0; flex: 1; }
+.global-slotbot .cin button { flex: none; }
+body:has(.sticky-actions) .global-slotbot { bottom: 154px; }
+@media (max-width: 760px) {
+  body:has(.sticky-actions) .global-slotbot { bottom: 246px; height: min(500px, calc(100dvh - 258px)); min-height: 0; }
+}

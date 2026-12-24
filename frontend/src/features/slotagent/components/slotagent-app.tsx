@@ -400,7 +400,7 @@ export function SlotAgentApp() {
           historyCount={history.length} onExport={exportData} onClearHistory={() => { setHistory([]); setToast("비교 기록을 모두 지웠어요."); }} onRegister={openRegistration} /></>}
       </>}
     </main></div>
-    <DemoChat home={onHome} roomy={onHome || (view === "test" && step === 4 && !registering)} getComparison={() => onHome ? exampleComparison() : comparison} />
+    {!signedIn && account.status !== "checking" && !liveId && <DemoChat home={onHome} roomy={onHome || (view === "test" && step === 4 && !registering)} getComparison={() => onHome ? exampleComparison() : comparison} />}
     {toast && <div className="toast" role="status">{toast}</div>}
     <p className="sr-only" role="status">{announce}</p>
   </>;

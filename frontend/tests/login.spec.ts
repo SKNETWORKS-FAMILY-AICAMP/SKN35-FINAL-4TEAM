@@ -74,8 +74,9 @@ test("finishes a pending sign-up with consent and without another provider trip"
   await expect(page.getByText("Google 계정 hong@example.com으로 가입해요.")).toBeVisible();
   await expect(page.getByText("수집 항목")).toBeVisible();
   await expect(page.getByText("탈퇴 뒤 1년")).toBeVisible();
+  const expectedHome = new URL("/", page.url()).href;
   await page.getByRole("button", { name: "동의하고 가입하기" }).click();
-  await expect(page).toHaveURL(/localhost:\d+\/$/);
+  await expect(page).toHaveURL(expectedHome);
   expect(calls.filter((c) => c.method === "POST")).toEqual([{ method: "POST", body: { consent_version: "draft-2" } }]);
   expect(trips).toEqual([]);
 });
@@ -305,7 +306,7 @@ test("shows a one-time runner link code only for runner agents of subscribers", 
   await page.getByRole("button", { name: "러너 도우미 #8 러너 연결 코드 받기" }).click();
   const panel = page.getByRole("status").filter({ hasText: "한 번만" });
   await expect(panel).toContainText("code-abc");
-  await expect(panel).toContainText("slotagent.runner login --base-url http://localhost:3000 --profile agent-8");
+  await expect(panel).toContainText(`slotagent.runner login --base-url ${new URL(page.url()).origin} --profile agent-8`);
   await expect(panel).toContainText("ANTHROPIC_API_KEY");
   expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text: string) => { (window as unknown as { copied: string }).copied = text; } } }));
