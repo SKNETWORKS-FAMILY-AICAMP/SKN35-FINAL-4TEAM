@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { getComparisonSummary, getFinalReport, getStatus } from "../api";
 import { ChatPanel } from "./chat-panel";
+import { ImproveDrafts } from "./improve-drafts";
 import { TrialEvidence } from "./trial-evidence";
 
 const VERDICT = { adopt: "채택", conditional: "조건부 채택", hold: "판단 보류", reject: "기각" } as const;
@@ -186,6 +187,7 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
             ))}</ul> : <p>{detail ? "기록된 첫 실패가 없습니다." : "첫 실패 유형 집계가 없습니다."}</p>}
           </section>
           <TrialEvidence experimentId={experimentId} analysisId={result?.analysisId} evidence={content.evidence} />
+          <ImproveDrafts key={`drafts-${experimentId}`} experimentId={experimentId} />
         <Button variant="outline" className="mt-4" aria-expanded={botOpen} onClick={() => setBotOpen(!botOpen)}>
           SlotBot에게 실험 결과 묻기
         </Button>

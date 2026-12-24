@@ -33,6 +33,7 @@ async function main() {
     const slot = agent.slots.find((row) => row.comparable);
     await page.getByRole("link", { name: /비교 만들기/ }).click();
     await page.waitForURL(new RegExp(`/live\\?version=${agent.agent_version_id}&slot=${slot.slot_id}$`));
+    await page.getByText("직접 만든 후보 넣기 (JSON)").click();
     await page.locator("#candidate-json").fill(JSON.stringify(examples["api.register_candidate_request"]));
     await page.getByRole("button", { name: "후보 추가" }).click();
     await page.locator("#pack").fill(process.env.SLOTAGENT_DEMO_PACK);

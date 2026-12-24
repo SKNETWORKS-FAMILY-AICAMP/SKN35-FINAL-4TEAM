@@ -67,6 +67,17 @@ export const getRunnerLinkCode = (id: number) =>
 // 계약에 응답 모양이 없어 백엔드가 저장한 ID 만 돌려줍니다.
 export const registerCandidate = (slotId: number, req: RegisterCandidateRequest) =>
   call<{ candidate_id: number }>(`/api/slots/${slotId}/candidates`, "POST", req);
+export const autoCandidates = (slotId: number, packVersionId: number) =>
+  call<{ candidates: { candidate_id: number; label: string; name: string }[]; skipped: string[] }>(
+    `/api/slots/${slotId}/candidates/auto`, "POST", { pack_version_id: packVersionId });
+export type Draft = {
+  label: string; method: "promote" | "describe"; status: string;
+  changes: { tool: string; before: string; after: string }[]; shown: string[]; check: string[];
+  register: RegisterCandidateRequest | null;
+};
+// 처음 부르면 만들기 시작, 다시 부르면 상태나 결과
+export const makeDrafts = (id: number) =>
+  call<{ status: "running" | "done" | "failed"; drafts: Draft[]; slot_id: number; agent_version_id: number }>(`${base(id)}/drafts`, "POST");
 export const listCandidates = (slotId: number) => call<ListCandidatesResponse>(`/api/slots/${slotId}/candidates`);
 export const proposePlan = (req: PlanProposalRequest) => call<PlanProposalResponse>("/api/experiments/plan-proposal", "POST", req);
 export const createExperiment = (req: CreateExperimentRequest) => call<CreateExperimentResponse>("/api/experiments", "POST", req);

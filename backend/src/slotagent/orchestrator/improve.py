@@ -411,6 +411,6 @@ def drafts_for_experiment(conn, model, *, experiment_id: int, provider: str, mod
         r = draft_from_run(conn, model, grading_run_id=run, label=label, baseline=base, provider=provider,
                            model_name=model_name, price=price, fold_="fit")
         out.append({**head, "method": "describe", "status": r["status"], "focus": r["focus"], "fold": r["fold"],
-                    "prompt_side": r["prompt_side"], "component_spec": r.get("draft"),
+                    "prompt_side": r["prompt_side"], "component_spec": r.get("draft"), "leaked_keys": r.get("leaked_keys", {}),
                     "reason": r.get("proposal", {}).get("reason", "")})
     return out
