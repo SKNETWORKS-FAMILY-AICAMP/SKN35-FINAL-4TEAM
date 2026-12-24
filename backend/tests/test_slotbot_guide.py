@@ -87,3 +87,16 @@ def test_aws_service_and_connection_questions(index):
     compare = index.search("파일명세, Runner, API 연결 방식의 차이점은 무엇인가요?")
     assert compare[0].section.heading == "파일 명세, Runner, API 중 어떤 것을 선택해야 하나요?"
     assert index.search("슬롯에이전트는 무슨 서비스인가요?")[0].section.heading == "SlotAgent란 무엇인가요?"
+
+
+@pytest.mark.parametrize("question", [
+    "외부 API 연결 방식에서 확인할 수 있는 것과 확인할 수 없는 것은 무엇인가요?",
+    "외부 API A/B 비교에서는 두 후보의 성공률이나 승자를 판정하나요? 어떤 지표만 조회할 수 있나요?",
+])
+def test_aws_external_api_uses_only_connection_specific_evidence(index, question):
+    hits = index.search(question)
+    assert [hit.section.heading for hit in hits] == [
+        "API 비교에서 왜 점수나 승자가 나오지 않나요?", "API A/B 비교에서 어떤 결과를 볼 수 있나요?",
+    ]
+    assert "내부 Trace" in hits[0].section.text and "산출하지 않습니다" in hits[0].section.text
+    assert "HTTP 상태 및 오류" in hits[1].section.text

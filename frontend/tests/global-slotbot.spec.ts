@@ -171,6 +171,31 @@ test("failed question retries with the same request ID and is not duplicated", a
   expect(requests[1]).toEqual(requests[0]);
 });
 
+test("rejected credential text is cleared and cannot be retried", async ({ page }) => {
+  const requests: Record<string, unknown>[] = [];
+  await mockApi(page, () => 10, requests);
+  await page.route("**/api/chat/ask", async route => {
+    requests.push(route.request().postDataJSON());
+    if (requests.length === 1) return route.fulfill({ status: 422, json: { code: "secret_detected", message: "API 키 입력 차단" } });
+    return route.fulfill({ json: { thread_id: thread, message: "정상 응답", sections: [], next_action: null } });
+  });
+  await page.goto("/pricing");
+  await page.getByRole("button", { name: "SlotBot에게 묻기", exact: true }).click();
+  const widget = page.locator("#global-slotbot");
+  const synthetic = "sk-" + "a1B2".repeat(8);
+  await widget.getByRole("textbox").fill(synthetic);
+  await widget.getByRole("button", { name: "질문 보내기" }).click();
+  await expect(widget.getByRole("alert")).toContainText("키 없이 다시 질문");
+  await expect(widget.getByText(synthetic, { exact: true })).toHaveCount(0);
+  await expect(widget.getByRole("textbox")).toHaveValue("");
+  await expect(widget.getByRole("button", { name: "다시 시도", exact: true })).toHaveCount(0);
+  await widget.getByRole("textbox").fill("Runner 연결 순서 알려줘");
+  await widget.getByRole("button", { name: "질문 보내기" }).click();
+  await expect(widget.getByText("정상 응답", { exact: true })).toBeVisible();
+  expect(requests).toHaveLength(2);
+  expect(requests[0].request_id).not.toBe(requests[1].request_id);
+});
+
 test("reload restores authorized history, honors redactions and hides suggestions", async ({ page }) => {
   const requests: Record<string, unknown>[] = [];
   await mockApi(page, () => 10, requests);

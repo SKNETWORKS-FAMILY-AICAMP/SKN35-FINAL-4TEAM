@@ -85,6 +85,44 @@ class ExperimentStore:
         return [("A",), ("B",), ("C",)]
 
 
+@pytest.mark.parametrize("path,extra", [
+    ("/api/chat/ask", {}),
+    ("/api/chat/experiments/7/questions", {}),
+    ("/api/chat/threads", {"agent_version_id": 11, "slot_id": 12, "pack_version_id": 13}),
+])
+@pytest.mark.parametrize("secret", ["sk-" + "a1B2" * 8, "-----BEGIN PRIVATE KEY-----"])
+def test_chat_credentials_rejected_before_any_io(monkeypatch, path, extra, secret):
+    def forbidden(*args, **kwargs):
+        pytest.fail("Rejected chat must not open a DB, checkpoint, audit or model")
+
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "1")
+    monkeypatch.setenv("SLOTAGENT_CHAT_MODEL", "fake")
+    monkeypatch.setattr(chat, "ProviderModel", forbidden)
+    monkeypatch.setattr(chat.runtime, "checkpointer", forbidden)
+    monkeypatch.setattr(chat.audit, "begin", forbidden)
+    monkeypatch.setattr(intake_chat, "_session", forbidden)
+    monkeypatch.setattr(intake_chat, "_brain", forbidden)
+    client = TestClient(eng_app.create_app(connect=forbidden))
+    response = client.post(path, json={"text": f"키는 {secret} 입니다", **extra})
+    assert response.status_code == 422
+    assert response.json()["code"] == "secret_detected"
+    assert "API 키" in response.json()["message"]
+    assert secret not in response.text
+
+
+def test_chat_key_placeholder_allowed(monkeypatch):
+    store, saver = ExperimentStore(), InMemorySaver()
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "1")
+    monkeypatch.delenv("SLOTAGENT_CHAT_MODEL", raising=False)
+    monkeypatch.setattr(chat.db, "get_database_url", lambda: "unused")
+    monkeypatch.setattr(chat.runtime, "checkpointer", lambda _: nullcontext(saver))
+    client = TestClient(eng_app.create_app(connect=lambda: nullcontext(store)))
+    question = "Runner 연결 시 ${OPENAI_API_KEY} 환경 변수는 어떻게 설정하나요?"
+    response = client.post("/api/chat/ask", json={"text": question})
+    assert response.status_code == 200
+    assert store.audit_records and any(row[2] == "user" and row[3] == question for row in store.chat_records)
+
+
 def test_result_to_prep_preserves_context_and_reapproval(monkeypatch):
     class Store(ExperimentStore):
         def execute(self, sql, params):
@@ -634,6 +672,41 @@ def test_slotbot_connection_follow_up_generator_receives_resolved_query(monkeypa
     prompts = [json.loads(request["messages"][-1]["content"]) for request in model.requests]
     assert all(set(prompt) == {"question", "documents"} for prompt in prompts)
     assert [prompt["question"] for prompt in prompts] == [first, resolved]
+
+
+def test_aws_ordinal_and_subscription_followups(monkeypatch):
+    store, saver = ExperimentStore(), InMemorySaver()
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "1")
+    monkeypatch.delenv("SLOTAGENT_CHAT_MODEL", raising=False)
+    monkeypatch.setattr(chat.db, "get_database_url", lambda: "unused")
+    monkeypatch.setattr(chat.runtime, "checkpointer", lambda _: nullcontext(saver))
+    client = TestClient(eng_app.create_app(connect=lambda: nullcontext(store)))
+
+    def ask(text, thread=None):
+        response = client.post("/api/chat/ask", json={"text": text, "thread_id": thread})
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    first = ask("Runner 연결 방법을 처음 사용하는 사람 기준으로 단계별로 설명해 줘.")
+    thread = first["thread_id"]
+    assert first["route"] == "guide"
+    question = "그 과정에서 4번째 단계는 무엇을 확인하는 거야? 어떤 상태가 정상인지 알려 줘."
+    follow = ask(question, thread)
+    assert follow["route"] == "guide" and follow["next_action"] is None
+    headings = [c["heading"] for c in follow["sections"][0]["data"]["citations"]]
+    assert headings == ["Runner 연결은 어떤 순서로 하나요?", "doctor 는 무엇을 확인하나요?"]
+    assert store.chat_records[-3][3] == question
+    assert store.chat_records[-2][5].obj["text"].startswith("Runner 연결 순서:")
+
+    free = ask("무료 사용자는 실험 결과를 며칠 동안 볼 수 있나요? 기간 시작 기준도 설명해 줘.", thread)
+    assert free["route"] == "guide"
+    plus = ask("그럼 Plus 회원은 그 기간이 어떻게 달라져?", thread)
+    assert plus["route"] == "guide"
+    renewed = ask("그럼 구독이 끝난 뒤 다시 구독하면 이전 결과를 다시 볼 수 있어?", thread)
+    assert renewed["route"] == "guide"
+    data = renewed["sections"][0]["data"]
+    assert data["found"] and any("구독을 갱신하면 이전 결과를 다시 조회" in line for line in data["lines"])
+    assert not any(row[4] in {"get_status", "get_results"} for row in store.chat_records)
 
 
 def test_aws_connection_comparison_follow_up_and_recent_experiments(monkeypatch):

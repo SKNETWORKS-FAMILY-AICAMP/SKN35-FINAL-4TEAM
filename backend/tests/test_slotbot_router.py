@@ -93,6 +93,8 @@ def test_rules_run_before_llm_and_llm_only_fills_unknown_questions():
     ("무료 사용자는 실험 결과를 언제까지 조회할 수 있나요?", "guide"),
     ("실험 결과 조회 기간은 얼마나 되나요?", "guide"),
     ("Plus 구독이 만료되면 이전 실험 결과를 볼 수 있나요?", "guide"),
+    ("그럼 구독이 끝난 뒤 다시 구독하면 이전 결과를 다시 볼 수 있어?", "guide"),
+    ("구독이 끝났는데 실험 #7의 결과를 보여줘", "result"),
 ])
 def test_subscription_policy_distinct_from_experiment_queries(question, route):
     calls = []

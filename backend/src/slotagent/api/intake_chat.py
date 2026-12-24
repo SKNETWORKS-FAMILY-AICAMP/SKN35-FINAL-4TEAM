@@ -14,7 +14,7 @@ from slotagent.api.eng_limits import check_result_access
 from slotagent.chatbot import audit, history, results, web
 from slotagent.chatbot import router as slotbot
 from slotagent.common import db
-from slotagent.common.checks import CheckError
+from slotagent.common.checks import CheckError, check_no_secrets
 from slotagent.common.llm import ProviderModel
 from slotagent.orchestrator import graph, runtime
 from slotagent.orchestrator.brain import LLMBrain
@@ -24,6 +24,14 @@ router = APIRouter(prefix="/api/chat")
 Id = Annotated[int, Field(gt=0, le=runtime.BIGINT)]
 ChatText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
 RequestId = Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{32}$")]
+
+
+def check_chat_text(text: str) -> None:
+    """Reject suspected credentials before any chat persistence or model call."""
+    try:
+        check_no_secrets({"text": text})
+    except CheckError:
+        raise CheckError("secret_detected", ["API 키나 비밀키로 보이는 값이 있습니다. 지우고 다시 보내 주세요."]) from None
 
 
 class StartRequest(BaseModel):
@@ -66,6 +74,7 @@ def _verify_refs(conn, user_id: int, refs) -> None:
 @router.post("/experiments/{experiment_id}/questions")
 def ask_result(request: Request, experiment_id: Annotated[int, Path(gt=0, le=runtime.BIGINT)], body: ResultQuestion):
     user_id = _user()
+    check_chat_text(body.text)
     request_id = UUID(body.request_id) if body.request_id else uuid4()
     thread_id = audit.key(user_id, request_id.hex, "result-thread").hex
     with request.app.state.connect() as conn:
@@ -103,6 +112,7 @@ def _session(user_id: int):
 @router.post("/threads")
 def start_thread(body: StartRequest):
     user_id = _user()
+    check_chat_text(body.text)
     request_id = UUID(body.request_id) if body.request_id else uuid4()
     thread_id = audit.key(user_id, request_id.hex, "start-thread").hex
     with _session(user_id) as (conn, compiled):

@@ -130,6 +130,7 @@ export interface ApiContracts {
 export interface Error {
   code:
     | "invalid_spec"
+    | "secret_detected"
     | "invalid_plan"
     | "limit_exceeded"
     | "subscription_required"

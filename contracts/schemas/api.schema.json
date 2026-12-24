@@ -16,6 +16,7 @@
         "code": {
           "enum": [
             "invalid_spec",
+            "secret_detected",
             "invalid_plan",
             "limit_exceeded",
             "subscription_required",

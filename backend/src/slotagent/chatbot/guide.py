@@ -26,6 +26,27 @@ MIN_COVERAGE = 0.30
 # These are retrieval queries, not canned answers; the public manual still supplies evidence.
 _SERVICE_OVERVIEW = re.compile(r"(?:slot\s*agent|슬롯\s*에이전트).*(?:어떤\s*서비스|무슨\s*서비스|어떤\s*플랫폼|뭐하는|무엇을\s*하는)", re.I)
 _CONNECTION_COMPARE = re.compile(r"차이|비교|선택|어떤\s*것|어떤\s*방식|차이점")
+_EXTERNAL_API = re.compile(r"외부\s*api|api\s*a\s*/\s*b|api\s*비교", re.I)
+_EXTERNAL_LIMIT = re.compile(r"trace|트레이스|내부\s*(?:기록|도구)|승자|순위|점수|성공률|정답률|정확도|판정|권고|확인\s*(?:할\s*수\s*없는|못)|볼\s*수\s*없는", re.I)
+_EXTERNAL_METRICS = re.compile(r"결과|지표|응답\s*시간|응답\s*속도|오류|확인.*무엇|확인.*있", re.I)
+_RUNNER_ORDINAL = re.compile(r"(?:[1-5]\s*(?:번\s*째|단계)|(?:첫|두|세|네|다섯)\s*번째)")
+_RUNNER_FOURTH = re.compile(r"4\s*(?:번\s*째|단계)|네\s*번째")
+_API_RESULTS = "API A/B 비교에서 어떤 결과를 볼 수 있나요?"
+_API_LIMITS = "API 비교에서 왜 점수나 승자가 나오지 않나요?"
+
+
+def _focused_headings(question: str) -> tuple[str, ...]:
+    """Keep the applicable connection-specific evidence together, not generic result/Trace FAQs."""
+    if question.startswith("Runner 연결 순서:") and _RUNNER_ORDINAL.search(question):
+        order = ("Runner 연결은 어떤 순서로 하나요?",)
+        return (*order, "doctor 는 무엇을 확인하나요?") if _RUNNER_FOURTH.search(question) else order
+    if _EXTERNAL_API.search(question) and not (
+            re.search(r"파일\s*명세|runner|러너", question, re.I) and _CONNECTION_COMPARE.search(question)):
+        if _EXTERNAL_LIMIT.search(question):
+            return (_API_LIMITS, _API_RESULTS)
+        if _EXTERNAL_METRICS.search(question):
+            return (_API_RESULTS, _API_LIMITS)
+    return ()
 
 
 def _search_question(question: str) -> str:
@@ -171,6 +192,14 @@ class GuideIndex:
             overview = self.search("SlotAgent란 무엇인가요?")
             steps = self.search("처음 사용한다면 어떤 순서로 진행하나요?")
             return (*overview[:1], *steps[:1])
+        # Exact section titles still rank their own section first. For ambiguous
+        # connection-specific questions, include the authoritative sections only.
+        if not any(section.heading == question.strip() for section in self.sections):
+            headings = _focused_headings(question)
+            if headings:
+                by_heading = {section.heading: section for section in self.sections}
+                if all(heading in by_heading for heading in headings):
+                    return tuple(GuideHit(by_heading[heading], 0.0) for heading in headings)
         groups = _token_groups(_search_question(question))
         words = list(dict.fromkeys(token for group in groups for token in group))
         if not words:
