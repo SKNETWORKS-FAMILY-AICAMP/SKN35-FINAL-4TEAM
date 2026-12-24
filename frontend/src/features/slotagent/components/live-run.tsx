@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { StatusResponse } from "@/types/contracts";
-import { getStatus, runExperiment, stopExperiment } from "../api";
+import { ApiError, getStatus, runExperiment, stopExperiment } from "../api";
 
 const LABELS = { pending: "대기", running: "실행 중", finished: "끝남", error: "오류", cancelled: "취소" } as const;
 const ACTIVE = new Set(["locked", "running"]);
@@ -16,6 +16,7 @@ export function LiveRun({ experimentId, onBack, onComplete }: {
 }) {
   const [status, setStatus] = useState<StatusResponse | null>(null);
   const [error, setError] = useState("");
+  const [subscriptionRequired, setSubscriptionRequired] = useState(false);
   useEffect(() => {
     let alive = true;
     let timer: number | undefined;
@@ -29,11 +30,16 @@ export function LiveRun({ experimentId, onBack, onComplete }: {
           next = await getStatus(experimentId);
           if (!alive) return;
         }
-        setStatus(next); setError("");
+        setStatus(next); setError(""); setSubscriptionRequired(false);
         if (next.status === "done") onComplete?.();
         if (ACTIVE.has(next.status)) timer = window.setTimeout(poll, 2000);
       } catch (e) {
-        if (alive) { setError((e as Error).message); timer = window.setTimeout(poll, 5000); }
+        if (alive) {
+          setError((e as Error).message);
+          if (e instanceof ApiError && e.code === "subscription_required") {
+            setStatus(null); setSubscriptionRequired(true);
+          } else timer = window.setTimeout(poll, 5000);
+        }
       }
     };
     void poll();
@@ -49,6 +55,7 @@ export function LiveRun({ experimentId, onBack, onComplete }: {
   return <>
     <div className="screen-title"><h1 tabIndex={-1}>실험 #{experimentId} 진행 상황</h1><p className="muted">실제 API 에서 2초마다 상태를 읽어요.</p></div>
     {error && <p className="result-warning" role="alert">{error}</p>}
+    {subscriptionRequired && <Button asChild><a href="/pricing">Plus 구독 안내</a></Button>}
     <div className="run-layout">
       <section className="card">
         <div className="run-candidate">

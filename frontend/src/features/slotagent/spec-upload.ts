@@ -1,5 +1,5 @@
 import { JSON_SCHEMA, load } from "js-yaml";
-import type { RegisterAgentRequest } from "@/types/contracts";
+import type { GithubSpecRequest, RegisterAgentRequest } from "@/types/contracts";
 
 export const modelProviders = {
   Claude: "anthropic",
@@ -53,4 +53,20 @@ export async function readAgentSpec(file: File, connectionType: "spec_upload" | 
   }
 
   return value as unknown as RegisterAgentRequest;
+}
+
+/** Parse a GitHub file page URL only to prefill editable fields. The server
+ * constructs its own fixed-host URL; no supplied URL is ever fetched. */
+export function parseGithubFileUrl(value: string): GithubSpecRequest {
+  try {
+    const url = new URL(value.trim());
+    if (url.protocol !== "https:" || url.hostname !== "github.com" || url.port || url.username || url.password || url.search || url.hash) throw new Error();
+    const parts = url.pathname.slice(1).split("/").map(decodeURIComponent);
+    if (parts.length < 5 || parts[2] !== "blob" || parts.some((part) => !part || part === "." || part === ".." || /[\\/]/.test(part))) throw new Error();
+    const [owner, repo, , ref, ...file] = parts;
+    if (!/\.(json|ya?ml)$/i.test(file[file.length - 1])) throw new Error();
+    return { repository: `${owner}/${repo}`, ref, path: file.join("/") };
+  } catch {
+    throw new Error("https://github.com/소유자/저장소/blob/브랜치/명세파일 형태의 JSON·YAML 파일 주소를 입력해 주세요.");
+  }
 }

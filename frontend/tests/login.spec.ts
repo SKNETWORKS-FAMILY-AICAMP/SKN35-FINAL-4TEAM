@@ -1,9 +1,10 @@
 import { expect, type Page, test } from "@playwright/test";
+import runnerSpec from "../public/examples/runner-spec.json";
 
 const me = { user_id: 1, name: "홍길동", email: null, plan: "free", providers: ["google"], comparisons_left: 1, plan_expires_at: null, subscription_krw: null };
 
 async function api(page: Page, account: object | null, providers = ["google", "naver", "github"]) {
-  await page.route("**/api/auth/options", (route) => route.fulfill({ json: { providers, consent_version: "draft-1" } }));
+  await page.route("**/api/auth/options", (route) => route.fulfill({ json: { providers, consent_version: "draft-2" } }));
   await page.route("**/api/auth/me", (route) => account
     ? route.fulfill({ json: account }) : route.fulfill({ status: 401, json: { code: "invalid_spec", message: "로그인이 필요합니다." } }));
   await page.route("**/api/agents", (route) => route.fulfill({ json: { agents: [] } }));
@@ -33,10 +34,11 @@ test("signs in without asking first and asks a new user once after the provider"
   const title = page.getByRole("heading", { name: "회원가입", exact: true });
   await expect(title).toBeFocused();
   await expect(page.getByText("수집 항목")).toBeVisible();
+  await expect(page.getByText("탈퇴 뒤 1년")).toBeVisible();
   await expect(page.getByText(/초안이에요|문서 버전/)).toHaveCount(0); // 초안 안내는 지웠다
   await expect(page.getByRole("button", { name: /로 가입하기$/ })).toHaveCount(1);
   await page.getByRole("button", { name: "동의하고 NAVER로 가입하기" }).click();
-  await expect.poll(() => bodies).toEqual([{}, { consent_version: "draft-1" }]);
+  await expect.poll(() => bodies).toEqual([{}, { consent_version: "draft-2" }]);
   await expect(page.getByText("로그인을 취소했어요.")).toBeVisible();
 });
 
@@ -71,9 +73,10 @@ test("finishes a pending sign-up with consent and without another provider trip"
   await expect(page.getByRole("heading", { name: "회원가입", exact: true })).toBeFocused();
   await expect(page.getByText("Google 계정 hong@example.com으로 가입해요.")).toBeVisible();
   await expect(page.getByText("수집 항목")).toBeVisible();
+  await expect(page.getByText("탈퇴 뒤 1년")).toBeVisible();
   await page.getByRole("button", { name: "동의하고 가입하기" }).click();
   await expect(page).toHaveURL(/localhost:\d+\/$/);
-  expect(calls.filter((c) => c.method === "POST")).toEqual([{ method: "POST", body: { consent_version: "draft-1" } }]);
+  expect(calls.filter((c) => c.method === "POST")).toEqual([{ method: "POST", body: { consent_version: "draft-2" } }]);
   expect(trips).toEqual([]);
 });
 
@@ -107,7 +110,7 @@ test("a sign-up that expires while reading and a declined one both save nothing"
 
 test("lets existing accounts sign in when the server's consent document changed", async ({ page }) => {
   await api(page, null);
-  await page.route("**/api/auth/options", (route) => route.fulfill({ json: { providers: ["google", "github"], consent_version: "draft-2" } }));
+  await page.route("**/api/auth/options", (route) => route.fulfill({ json: { providers: ["google", "github"], consent_version: "draft-3" } }));
   const bodies = await captureLogin(page, "google");
   await page.goto("/login");
   await expect(page.getByText("이미 가입한 계정으로만 로그인할 수 있어요")).toBeVisible();
@@ -120,14 +123,14 @@ test("lets existing accounts sign in when the server's consent document changed"
 
 test("stops the sign-up when the document changes between loading and agreeing", async ({ page }) => {
   await api(page, null);
-  let version = "draft-1";
+  let version = "draft-2";
   await page.unroute("**/api/auth/options");
   await page.route("**/api/auth/options", (route) => route.fulfill({ json: { providers: ["google"], consent_version: version } }));
   await page.route("**/api/auth/google/login", (route) => route.fulfill({ status: 422, json: { code: "invalid_spec", message: "동의 문서가 바뀌었습니다. 다시 읽고 동의해 주세요." } }));
   await page.goto("/login?error=consent_required");
   const agree = page.getByRole("button", { name: "동의하고 Google로 가입하기" });
-  await expect(agree).toBeVisible(); // 화면이 draft-1 문서를 받은 뒤에 서버 문서가 바뀐다
-  version = "draft-2";
+  await expect(agree).toBeVisible(); // 화면이 draft-2 문서를 받은 뒤에 서버 문서가 바뀐다
+  version = "draft-3";
   await agree.click();
   await expect(page.locator("#login-error")).toContainText("동의 문서가 새로 바뀌었어요");
   await expect(page.getByRole("heading", { name: "아직 가입할 수 없어요" })).toBeVisible();
@@ -225,6 +228,34 @@ test("shows a login button before login and my page after login", async ({ page 
   await expect(card.getByText("준비 중")).toBeVisible();
 });
 
+test("withdraws from settings after asking, and shows why the server refused", async ({ page }) => {
+  await api(page, { ...me, plan: "subscription", comparisons_left: null });
+  const methods: string[] = [];
+  let status = 422;
+  await page.route("**/api/auth/me", async (route) => {
+    if (route.request().method() !== "DELETE") return route.fallback();
+    methods.push("DELETE");
+    if (status === 204) await api(page, null);
+    await route.fulfill(status === 204 ? { status } : { status, json: { code: "invalid_spec", message: "진행 중인 실험이 있습니다. 멈추거나 끝난 뒤에 탈퇴해 주세요." } });
+  });
+  await page.goto("/?view=account");
+  await page.getByRole("button", { name: "탈퇴하기" }).click();
+  const confirm = page.getByRole("dialog", { name: "SlotAgent에서 탈퇴할까요?" });
+  await expect(confirm.getByRole("button", { name: "취소" })).toBeFocused();
+  await expect(confirm.getByText("남은 Plus 이용 기간도 바로 끝나요.")).toBeVisible();
+  await expect(confirm.getByText("1년 동안 보관해요", { exact: false })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(confirm).toBeHidden();
+  expect(methods).toEqual([]);
+  await page.getByRole("button", { name: "탈퇴하기" }).click();
+  await confirm.getByRole("button", { name: "탈퇴하기" }).click();
+  await expect(confirm.getByRole("alert")).toContainText("진행 중인 실험이 있습니다.");
+  status = 204;
+  await confirm.getByRole("button", { name: "탈퇴하기" }).click();
+  await expect(page.getByRole("link", { name: "로그인", exact: true })).toBeVisible({ timeout: 15_000 }); // 홈을 새로 불러온다
+  expect(methods).toHaveLength(2);
+});
+
 test("logs out from the header and reports a failure", async ({ page }) => {
   await api(page, me);
   let calls = 0;
@@ -278,7 +309,7 @@ test("archives an agent and explains why it cannot be restored", async ({ page }
   await expect(page.getByRole("button", { name: "운영 도우미 #7 되돌리기" })).toBeEnabled();
 });
 
-test("shows a one-time runner link code only for runner agents", async ({ page }) => {
+test("shows a one-time runner link code only for runner agents of subscribers", async ({ page }) => {
   await api(page, me);
   await page.route("**/api/agents", (route) => route.fulfill({ json: { agents: [
     { agent_id: 8, name: "러너 도우미", archived: false, runner: true },
@@ -287,12 +318,21 @@ test("shows a one-time runner link code only for runner agents", async ({ page }
   await page.route("**/api/agents/8/runner/link-code", (route) =>
     route.fulfill({ json: { connection_code: "code-abc", expires_at: "2026-12-21T06:10:00+00:00" } }));
   await page.goto("/login");
+  await expect(page.getByRole("button", { name: "러너 도우미 #8 보관하기" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /러너 연결 코드 받기/ })).toHaveCount(0);   // Free
+  await page.route("**/api/auth/me", (route) => route.fulfill({ json: { ...me, plan: "subscription", comparisons_left: null, plan_expires_at: "2027-01-16T03:00:00+00:00" } }));
+  await page.reload();
   await expect(page.getByRole("button", { name: "운영 도우미 #7 러너 연결 코드 받기" })).toHaveCount(0);
   await page.getByRole("button", { name: "러너 도우미 #8 러너 연결 코드 받기" }).click();
   const panel = page.getByRole("status").filter({ hasText: "한 번만" });
   await expect(panel).toContainText("code-abc");
   await expect(panel).toContainText("slotagent.runner login --base-url http://localhost:3000 --profile agent-8");
   await expect(panel).toContainText("ANTHROPIC_API_KEY");
+  expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text: string) => { (window as unknown as { copied: string }).copied = text; } } }));
+  await panel.getByRole("button", { name: "연결 코드 복사" }).click();
+  await expect(panel.getByRole("button", { name: "연결 코드 복사됨" })).toBeVisible();
+  expect(await page.evaluate(() => (window as unknown as { copied: string }).copied)).toBe("code-abc");
 });
 
 test("opens the test payment window with the server's order", async ({ page }) => {
@@ -406,6 +446,63 @@ test("opens the registration address for signed-in users", async ({ page }) => {
   await page.goto("/?view=register");
   await expect(page.getByRole("heading", { name: "에이전트를 어떻게 등록할까요?" })).toBeVisible();
   await expect(page).toHaveURL(/view=register/);
+});
+
+test("keeps free users from choosing the runner, which needs Plus", async ({ page }) => {
+  await api(page, me);
+  await page.route("**/api/agents", (route) => route.fulfill({ json: { agents: [
+    { agent_id: 8, name: "러너 도우미", archived: false, runner: true, agent_version_id: 80, slots: [{ id: 20, name: "GitHub 조회" }] },
+    { agent_id: 7, name: "파일 도우미", archived: false, runner: false, agent_version_id: 70, slots: [{ id: 21, name: "GitHub 조회" }] },
+  ] } }));
+  await page.goto("/?view=register&method=runner&rstep=1"); // 주소로 바로 와도 방식 고르기로 돌아간다
+  await expect(page.getByRole("heading", { name: "에이전트를 어떻게 등록할까요?" })).toBeVisible();
+  await expect(page).not.toHaveURL(/method=runner/);
+  await expect(page.getByRole("link", { name: /내 PC에서 실행해 연결/ })).toHaveAttribute("href", "/pricing");
+  await expect(page.getByRole("button", { name: /내 PC에서 실행해 연결/ })).toHaveCount(0);
+  const runnerCard = page.getByRole("article").filter({ hasText: "러너 도우미" });
+  for (const address of ["/?view=agents", "/?view=test&step=1"]) {
+    await page.goto(address);
+    await expect(runnerCard).toContainText("러너 연결은 Plus 요금제에서 쓸 수 있어요.");
+    await expect(runnerCard.getByRole("link", { name: /비교 만들기/ })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "파일 도우미 GitHub 조회 비교 만들기" })).toBeVisible();
+  }
+});
+
+test("lets Plus users register a runner agent from a spec file", async ({ page }) => {
+  await api(page, { ...me, plan: "subscription", comparisons_left: null, plan_expires_at: "2027-01-23T00:00:00Z" });
+  const sent: unknown[] = [];
+  await page.route("**/api/agents", (route) => {
+    if (route.request().method() === "POST") {
+      sent.push(route.request().postDataJSON());
+      return route.fulfill({ json: { agent_id: 42, agent_version_id: 51, slots: [{ slot_id: 8, name: "GitHub 조회", comparable: true, baseline_candidate_id: 10 }] } });
+    }
+    return route.fulfill({ json: { agents: [
+      { agent_id: 8, name: "러너 도우미", archived: false, runner: true, agent_version_id: 80, slots: [{ id: 20, name: "GitHub 조회" }] },
+    ] } });
+  });
+  await page.goto("/?view=agents");
+  await expect(page.getByRole("link", { name: "러너 도우미 GitHub 조회 비교 만들기" })).toBeVisible();
+  await page.goto("/?view=register");
+  await page.getByRole("button", { name: /내 PC에서 실행해 연결/ }).click();
+  const input = page.getByLabel("설정 파일 (JSON·YAML)");
+  await input.setInputFiles("public/examples/agent-spec.json"); // 파일 업로드용 명세는 러너로 등록할 수 없다
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("설정 파일 형식");
+  const downloading = page.waitForEvent("download");
+  await page.getByRole("link", { name: "JSON 예시 받기" }).click();
+  const example = await downloading;
+  expect(example.suggestedFilename()).toBe("runner-spec.json");
+  const saved = test.info().outputPath("runner-spec.json");
+  await example.saveAs(saved);
+  await input.setInputFiles(saved);
+  await expect(page.getByLabel("에이전트 이름")).toHaveValue(runnerSpec.name);
+  await page.getByRole("button", { name: "다음", exact: true }).click();
+  await page.getByRole("checkbox", { name: "도구의 읽기·쓰기 구분과 비교 방식을 확인했어요." }).check();
+  await page.getByRole("button", { name: "다음", exact: true }).click();
+  await page.getByRole("button", { name: "서버에 등록", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "에이전트를 등록했어요" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "연결 코드 받기 (내 에이전트)" })).toHaveAttribute("href", "/login");
+  expect(sent).toHaveLength(1);
+  expect(sent[0]).toMatchObject({ name: runnerSpec.name, version: { connection_type: "runner" } });
 });
 
 test("shows the plans before signing in and sends both plan buttons to the login page", async ({ page }) => {
@@ -596,6 +693,66 @@ test("archives a server agent through the archive API instead of deleting it", a
   await expect(page.getByText("‘배포 도우미’ 에이전트를 보관했어요.", { exact: false })).toBeVisible();
   expect(archived).toEqual(["POST"]);
   await expect(page.getByRole("button", { name: "배포 도우미 보관하기" })).toHaveCount(0);
+});
+
+test("lists agents registered on the server even when this browser has none", async ({ page }) => {
+  await api(page, me);
+  let fail = true;
+  await page.route("**/api/agents", (route) => fail ? route.fulfill({ status: 500, json: {} }) : route.fulfill({ json: { agents: [
+    { agent_id: 13, name: "다른 곳에서 등록", archived: false, runner: false, agent_version_id: 130, slots: [{ id: 31, name: "GitHub 조회" }] },
+    { agent_id: 9, name: "보관한 것", archived: true, runner: false },
+    { agent_id: 7, name: "배포 도우미", archived: false, runner: false },
+  ] } }));
+  await page.route("**/api/agents/*/archive", (route) => route.fulfill({ json: { agent_id: 0, archived: true } }));
+  await page.goto("/?view=agents");
+  await expect(page.getByText("서버에 등록된 에이전트를 불러오지 못했어요.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "첫 에이전트를 등록해 볼까요?" })).toHaveCount(0); // 못 불러온 것을 없다고 하지 않는다
+  fail = false;
+  await page.getByRole("button", { name: "다시 불러오기" }).click();
+  await expect(page.getByRole("article")).toHaveCount(2); // 보관한 것은 뺀다
+  await expect(page.getByRole("heading", { name: "다른 곳에서 등록" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "다른 곳에서 등록 GitHub 조회 비교 만들기" })).toHaveAttribute("href", "/live?version=130&slot=31");
+  // 새 비교에서도 고를 수 있다. 바꿀 부분이 없는 에이전트는 이유를 보여 준다
+  await page.goto("/?view=test&step=1");
+  await expect(page.getByRole("article")).toHaveCount(2);
+  await expect(page.getByRole("link", { name: "다른 곳에서 등록 GitHub 조회 비교 만들기" })).toHaveAttribute("href", "/live?version=130&slot=31");
+  await expect(page.getByRole("article").filter({ hasText: "배포 도우미" })).toContainText("바꿔서 비교할 수 있는 부분이 없어요.");
+  await page.goto("/?view=agents");
+  // 이 브라우저에도 있는 에이전트는 한 번만 나오고, 보관하면 서버 목록 카드로 되살아나지 않는다
+  await page.evaluate(() => localStorage.setItem("slotagent-ui-v1", JSON.stringify({ agents: [{ id: "srv-7", name: "배포 도우미", job: "배포", model: "gpt-4.1-mini", method: "file", tools: ["GitHub"], discovery: "configured", serverVersionId: 70, serverAgentId: 7, serverSlots: [{ id: 3, name: "GitHub 조회" }] }], history: [], dailyCalls: 300, theme: "light" })));
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "다른 곳에서 등록" })).toBeVisible();
+  await expect(page.getByRole("article")).toHaveCount(2);
+  for (const [name, left] of [["배포 도우미", 1], ["다른 곳에서 등록", 0]] as const) {
+    await page.getByRole("button", { name: `${name} 보관하기` }).click();
+    await page.getByRole("dialog", { name: `‘${name}’ 에이전트를 보관할까요?` }).getByRole("button", { name: "보관하기" }).click();
+    await expect(page.getByRole("article")).toHaveCount(left);
+  }
+});
+
+test("picks already registered candidates when making a comparison", async ({ page }) => {
+  await api(page, me);
+  const candidate = (candidate_id: number, label: string) => ({ candidate_id, label, name: `도구 ${label}`, component_kind: "tool_bundle", is_baseline: label === "A", spec_hash: label });
+  await page.route("**/api/slots/31/candidates", (route) => route.fulfill({ json: { slot_id: 31, candidates: [candidate(5, "A"), candidate(6, "B"), candidate(7, "C"), candidate(8, "D")] } }));
+  const sent: unknown[] = [];
+  await page.route("**/api/experiments/plan-proposal", (route) => {
+    sent.push(route.request().postDataJSON());
+    return route.fulfill({ json: { n_templates: 1, n_tasks: 2, reps: 1, trials: 6, warnings: [] } });
+  });
+  await page.goto("/live?version=130&slot=31");
+  const boxes = page.getByRole("group", { name: "이미 등록한 후보에서 고르기" }).getByRole("checkbox");
+  await expect(boxes).toHaveCount(3); // 기준 후보는 늘 들어가서 고르는 목록에 없다
+  await boxes.nth(0).check();
+  await boxes.nth(1).check();
+  await expect(boxes.nth(2)).toBeDisabled(); // 후보는 2개까지
+  await boxes.nth(0).uncheck();
+  await boxes.nth(2).check();
+  await page.getByLabel("평가팩 버전 번호 (잠긴 팩)").fill("9");
+  await page.getByRole("button", { name: "계획 받기" }).click();
+  await expect(page.getByRole("button", { name: "이 계획으로 초안 저장" })).toBeVisible();
+  expect(sent).toEqual([{ agent_version_id: 130, slot_id: 31, pack_version_id: 9, candidate_ids: [5, 7, 8] }]);
+  await boxes.nth(1).uncheck(); // 후보를 바꾸면 이전 계획으로 저장할 수 없다
+  await expect(page.getByRole("button", { name: "이 계획으로 초안 저장" })).toHaveCount(0);
 });
 
 test("deletes an agent from my agents after asking once", async ({ page }) => {

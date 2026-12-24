@@ -2,7 +2,7 @@
 import type {
   ListCandidatesResponse, CreateExperimentRequest, CreateExperimentResponse, PlanProposalRequest, PlanProposalResponse,
   RegisterAgentRequest, RegisterAgentResponse, RegisterCandidateRequest, ReportResponse, ResultsResponse, RunResponse, StatusResponse,
-  TrialExplainResponse,
+  TrialExplainResponse, GithubSpecRequest, GithubSpecResponse,
 } from "@/types/contracts";
 
 // 서버의 한도 문구는 합니다체라, 화면에서는 같은 뜻의 해요체로 바꿔 보여 준다. 모르는 문구는 그대로 둔다.
@@ -19,10 +19,14 @@ export function friendlyServerMessage(code: unknown, message: string) {
   }).join(" ");
 }
 
+export class ApiError extends Error {
+  constructor(message: string, readonly code?: string) { super(message); }
+}
+
 async function call<T>(path: string, method = "GET", body?: unknown): Promise<T> {
   const res = await fetch(path, body === undefined ? { method } : { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const data = await res.json().catch(() => null);
-  if (!res.ok) throw new Error(data?.message ? friendlyServerMessage(data.code, data.message) : `요청 실패 (${res.status})`);
+  if (!res.ok) throw new ApiError(data?.message ? friendlyServerMessage(data.code, data.message) : `요청 실패 (${res.status})`, data?.code);
   return data as T;
 }
 
@@ -39,9 +43,11 @@ export const getComparisonSummary = (id: number) => call<{
 
 export async function getFinalReport(experimentId: number) {
   const results = await call<ResultsResponse>(`${base(experimentId)}/results?final=true`);
-  const entry = results.reports.find((report) => report.kind === "unified");
-  if (!entry) throw new Error("통합 리포트를 찾을 수 없습니다.");
-  const report = await call<ReportResponse>(`/api/reports/${entry.report_id}`);
+  const reportId = results.primary_report_id;
+  if (reportId == null || !results.reports.some((report) => report.report_id === reportId)) {
+    throw new Error("통합 리포트를 찾을 수 없습니다.");
+  }
+  const report = await call<ReportResponse>(`/api/reports/${reportId}`);
   if (report.experiment_id !== experimentId) throw new Error("비교와 리포트가 일치하지 않습니다.");
   return { report, comparisons: results.comparisons, analysisId: results.analysis_id };
 }
@@ -51,8 +57,11 @@ export const explainTrial = (experimentId: number, trialId: number, analysisId?:
 
 export const stopExperiment = (id: number) => call<StatusResponse>(`${base(id)}/stop`, "POST");
 
+export const importGithubSpec = (req: GithubSpecRequest) => call<GithubSpecResponse>("/api/agent-spec/github", "POST", req);
+
 export const registerAgent = (req: RegisterAgentRequest) => call<RegisterAgentResponse>("/api/agents", "POST", req);
-export type Agent = { agent_id: number; name: string; archived: boolean; runner: boolean };
+export type Agent = { agent_id: number; name: string; archived: boolean; runner: boolean;
+  agent_version_id?: number | null; slots?: { id: number; name: string }[] }; // 최신 버전과 비교할 수 있는 자리
 export const listAgents = () => call<{ agents: Agent[] }>("/api/agents").then((data) => data.agents);
 export const setAgentArchived = (id: number, archived: boolean) =>
   call<{ agent_id: number; archived: boolean }>(`/api/agents/${id}/${archived ? "archive" : "restore"}`, "POST");
@@ -104,6 +113,7 @@ export type ResultPrepHandoff = {
 };
 
 type SlotBotSection =
+  | { kind: "experiments"; available: boolean; data?: { experiments: { experiment_id: number; status: string; created_at: string }[]; limit: number; locked_count?: number } }
   | { kind: "result"; available: boolean; data?: ResultAnswer }
   | { kind: "status"; available: boolean; data?: StatusResponse }
   | { kind: "prep"; handed_off: boolean; handoff?: ResultPrepHandoff }

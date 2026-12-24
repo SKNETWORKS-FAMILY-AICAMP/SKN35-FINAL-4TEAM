@@ -1,7 +1,7 @@
 """① 등록·실험 초안 HTTP. 저장은 ④ intake.service 함수가 하고 여기서는 계약 검사·사용자·응답 모양만.
 
 POST /api/agents                      에이전트 + 첫 버전 + 자리별 기준 후보 A
-GET  /api/agents                      내 에이전트 목록 (보관한 것 포함, runner = 러너 연결)
+GET  /api/agents                      내 에이전트 목록 (보관한 것 포함, runner = 러너 연결, 최신 버전과 비교할 수 있는 자리)
 POST /api/agents/{agent_id}/archive   보관. 새 후보·실험·시작에 못 쓰고 등록 개수에서 빠짐. 돌던 실험과 기록은 그대로
 POST /api/agents/{agent_id}/restore   보관 풀기. 새로 등록할 때와 같은 요금제 제한
 POST /api/slots/{slot_id}/candidates  기준이 아닌 후보
@@ -16,13 +16,14 @@ import os
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Body, Path, Request, Response
+from fastapi.responses import JSONResponse
 
 from slotagent.api import eng_limits
 from slotagent.common import contracts, session
 from slotagent.common.checks import CheckError
 from slotagent.common.hashing import canonical_hash
 from slotagent.engine.advance import comparison_kind, complete_analysis_ids, final_analysis_id
-from slotagent.intake import service
+from slotagent.intake import github_spec, service
 
 router = APIRouter(prefix="/api")
 Id = Annotated[int, Path(ge=1, le=2**63 - 1)]
@@ -59,6 +60,16 @@ def _checked(body, part: str) -> dict:
     return body
 
 
+@router.post("/agent-spec/github")
+def import_github_spec(body: Annotated[dict, Body()]):
+    _user()
+    if contracts.errors("api", body, part="github_spec_request"):
+        raise CheckError("invalid_spec", ["GitHub 저장소와 파일 경로를 확인해 주세요."])
+    content = github_spec.fetch_spec(**body)
+    return JSONResponse(contracts.validate("api", content, part="github_spec_response"),
+                        headers={"Cache-Control": "no-store"})
+
+
 @router.post("/agents")
 def register_agent_route(request: Request, body: Annotated[dict, Body()]):
     req, user = _checked(body, "register_agent_request"), _user()
@@ -72,12 +83,17 @@ def list_agents_route(request: Request):
     user = _user()
     with request.app.state.connect() as conn:
         rows = conn.execute(
-            """SELECT agent_id, name, archived_at IS NOT NULL, EXISTS (SELECT 1 FROM sa_agent_versions v
-                 WHERE v.agent_id=a.agent_id AND v.connection_type='runner')
-               FROM sa_agents a WHERE owner_id=%s ORDER BY agent_id DESC""", (user,)
+            """SELECT a.agent_id, a.name, a.archived_at IS NOT NULL, EXISTS (SELECT 1 FROM sa_agent_versions v
+                 WHERE v.agent_id=a.agent_id AND v.connection_type='runner'), latest.agent_version_id,
+                 COALESCE((SELECT jsonb_agg(jsonb_build_object('id', s.slot_id, 'name', s.name) ORDER BY s.slot_id)
+                   FROM sa_slots s WHERE s.agent_version_id=latest.agent_version_id AND s.comparable), '[]')
+               FROM sa_agents a LEFT JOIN LATERAL (SELECT agent_version_id FROM sa_agent_versions v
+                 WHERE v.agent_id=a.agent_id ORDER BY version_no DESC LIMIT 1) latest ON true
+               WHERE a.owner_id=%s ORDER BY a.agent_id DESC""", (user,)
         ).fetchall()
-    return {"agents": [{"agent_id": i, "name": name, "archived": archived, "runner": runner}
-                       for i, name, archived, runner in rows]}
+    return {"agents": [{"agent_id": i, "name": name, "archived": archived, "runner": runner,
+                        "agent_version_id": version, "slots": slots}
+                       for i, name, archived, runner, version, slots in rows]}
 
 
 @router.post("/agents/{agent_id}/{action}")
@@ -189,7 +205,7 @@ def read_comparison_summary(request: Request, experiment_id: Id):
         ).fetchone()
         if owner is None:
             raise CheckError("not_found", ["실험이 없습니다."])
-        eng_limits.check_retention(conn, user, experiment_id)
+        eng_limits.check_result_access(conn, user, experiment_id)
         kind = comparison_kind(conn, experiment_id)
         summary = None
         if kind == "e3" and (analyses := complete_analysis_ids(conn, experiment_id)):
@@ -215,13 +231,17 @@ def read_report(request: Request, report_id: Id):
         ).fetchone()
         if row is None or comparison_kind(conn, row[0]) == "e3" or final_analysis_id(conn, row[0]) != row[1]:
             raise CheckError("not_found", ["최종 리포트를 찾을 수 없습니다."])
-        eng_limits.check_retention(conn, user_id, row[0])
+        eng_limits.check_result_access(conn, user_id, row[0])
         from slotagent.reports import with_followup_evidence
         from slotagent.reports.comparison_table import with_comparison_table
+        from slotagent.reports.public_view import public_content
         content = with_followup_evidence(conn, row[1], row[2])
         # Both the web response and PDF use this read-only projection. Do not
         # persist the formatted copy of the existing comparison rows.
         content = with_comparison_table(conn, row[1], content)
+        # Keep the internal validation (including kind-dependent detail) before projecting.
+        contracts.validate("report_content", content)
+        content = public_content(content)
     return contracts.validate(
         "api", {"report_id": report_id, "experiment_id": row[0], "content": content},
         part="report_response",

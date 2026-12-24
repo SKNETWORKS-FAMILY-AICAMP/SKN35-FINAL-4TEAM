@@ -19,6 +19,7 @@ from typing import Any
 PK: dict[str, str] = {
     "users": "user_id",
     "user_identities": "user_identity_id",
+    "free_used_identities": "free_used_identity_id",
     "user_sessions": "user_session_id",
     "user_consents": "user_consent_id",
     "payments": "payment_id",
@@ -75,6 +76,7 @@ COLUMNS: dict[str, dict[str, str]] = {
         "password_hash": "password_hash",
         "plan": "plan",
         "plan_expires_at": "plan_expires_at",
+        "withdrawn_at": "withdrawn_at",
     },
     "domains": {
         "code": "domain_code",
@@ -511,7 +513,10 @@ COLUMNS["runner_receipts"] = {
     key: key for key in ("runner_receipt_id", "runner_assignment_id", "payload_hash", "submission")
 }
 COLUMNS["user_identities"] = {
-    key: key for key in ("user_identity_id", "user_id", "provider", "provider_subject", "created_at")
+    key: key for key in ("user_identity_id", "user_id", "provider", "provider_subject", "created_at", "free_used")
+}
+COLUMNS["free_used_identities"] = {
+    key: key for key in ("free_used_identity_id", "identity_hash", "withdrawn_at")
 }
 COLUMNS["user_sessions"] = {
     key: key for key in ("user_session_id", "user_id", "token_hash", "expires_at", "created_at")

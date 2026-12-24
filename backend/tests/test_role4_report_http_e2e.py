@@ -31,7 +31,8 @@ def test_runner_http_report_shows_not_frozen_and_g0(runner, monkeypatch, tmp_pat
     work(connect, None, AskThenAnswer())
     report = check_done(connect, client, experiment, seen, calls, url)
     content = report["content"]
-    validate("report_content", content)
+    validate("public_report_content", content)
+    assert "kind" not in content
     assert any("HTTP MCP 포함: 고정 자료 아님" in line for line in content["premises"])
     assert any("자료 동일성이 검증된 성능 비교를 의미하지 않습니다" in line for line in content["premises"])
     assert any("평가 한계(G0)" in line for line in content["premises"])

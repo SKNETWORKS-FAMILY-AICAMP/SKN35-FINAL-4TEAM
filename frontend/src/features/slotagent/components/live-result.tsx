@@ -3,7 +3,7 @@
 import { Download } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { getComparisonSummary, getFinalReport, getStatus } from "../api";
+import { ApiError, getComparisonSummary, getFinalReport, getStatus } from "../api";
 import { ChatPanel } from "./chat-panel";
 import { TrialEvidence } from "./trial-evidence";
 
@@ -17,6 +17,7 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
     status?: Awaited<ReturnType<typeof getStatus>>["status"];
   } | null>(null);
   const [reportError, setReportError] = useState("");
+  const [subscriptionRequired, setSubscriptionRequired] = useState(false);
   const [retry, setRetry] = useState(0);
   const [botOpen, setBotOpen] = useState(false);
   const result = finalResult?.report.experiment_id === experimentId ? finalResult : null;
@@ -56,7 +57,14 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
       }
     }
     loadResult()
-      .catch((err: Error) => { if (alive) setReportError(err.message); });
+      .catch((err: Error) => {
+        if (alive) {
+          setFinalResult(null);
+          setComparison(null);
+          setReportError(err.message);
+          setSubscriptionRequired(err instanceof ApiError && err.code === "subscription_required");
+        }
+      });
     return () => { alive = false; };
   }, [experimentId, retry]);
 
@@ -192,7 +200,10 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
         {botOpen && <ChatPanel key={experimentId} experimentId={experimentId} />}
       </> : reportError ? <>
         <p role="alert">{reportError}</p>
-        <Button variant="outline" onClick={() => { setReportError(""); setRetry(retry + 1); }}>리포트 다시 불러오기</Button>
+        {subscriptionRequired
+          ? <Button asChild><a href="/pricing">Plus 구독 안내</a></Button>
+          : <Button variant="outline" onClick={() => { setReportError(""); setRetry(retry + 1); }}>리포트 다시 불러오기</Button>}
+        {subscriptionRequired && <ChatPanel key={experimentId} experimentId={experimentId} />}
       </> : <p role="status">리포트를 불러오는 중이에요.</p>}
     </section>
   );

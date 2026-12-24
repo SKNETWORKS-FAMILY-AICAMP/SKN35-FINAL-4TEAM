@@ -16,6 +16,7 @@ ERD·테이블 정의서를 고칠 때 이 표를 그대로 쓰면 됨. 이 파�
 | password_hash | `password_hash` | 0017 |
 | plan | `plan` | 0017 |
 | plan_expires_at | `plan_expires_at` | 0017 |
+| withdrawn_at | `withdrawn_at` | 0025 |
 
 ## user_identities → `sa_user_identities` (0017, ERD v1.2 에 없음)
 
@@ -26,6 +27,15 @@ ERD·테이블 정의서를 고칠 때 이 표를 그대로 쓰면 됨. 이 파�
 | provider | `provider` |  |
 | provider_subject | `provider_subject` |  |
 | created_at | `created_at` |  |
+| free_used | `free_used` | 0025 |
+
+## free_used_identities → `sa_free_used_identities` (0025, ERD v1.2 에 없음)
+
+| ERD v1.2 | 지금 DB | 종류 |
+|---|---|---|
+| id | `free_used_identity_id` | PK |
+| identity_hash | `identity_hash` |  |
+| withdrawn_at | `withdrawn_at` |  |
 
 ## user_sessions → `sa_user_sessions` (0017, ERD v1.2 에 없음)
 

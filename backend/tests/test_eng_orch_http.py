@@ -73,14 +73,22 @@ def test_results_latest_or_final_over_http(client, experiment):
                    '{"by_reason":{},"by_candidate":{},"templates_left":1,"coverage":{}}')""",
         (a, ec[1], ec[0]),
     )
+    report(conn, ids, a, "one_pager", "detail")
+    legacy = client.get(f"/api/experiments/{exp}/results?final=true").json()
+    assert legacy["analysis_id"] == a and legacy["primary_report_id"] is None
+    assert len(legacy["reports"]) == 2 and all(set(r) == {"report_id"} for r in legacy["reports"])
     report(conn, ids, a)
     newer = analysis(conn, ids, grading(conn, ids, regrade=True))
 
     latest = contracts.validate("api", client.get(f"/api/experiments/{exp}/results").json(), part="results_response")
     assert (latest["analysis_id"], latest["reports"], latest["comparisons"]) == (newer, [], [])
+    assert latest["primary_report_id"] is None
     final = contracts.validate("api", client.get(f"/api/experiments/{exp}/results?final=true").json(),
                                part="results_response")
-    assert final["analysis_id"] == a and [r["kind"] for r in final["reports"]] == ["unified"]
+    unified_id, = conn.execute("SELECT report_id FROM sa_reports WHERE analysis_id=%s AND kind='unified'", (a,)).fetchone()
+    assert final["analysis_id"] == a and final["primary_report_id"] == unified_id
+    assert len(final["reports"]) == 3 and all(set(r) == {"report_id"} for r in final["reports"])
+    assert final["reports"][0]["report_id"] != unified_id
     assert final["comparisons"][0]["diff"] == 0.1 and final["comparisons"][0]["verdict"] == "adopt"
 
     res = b.final_result(exp)

@@ -52,6 +52,7 @@ export function LiveSetup() {
   const slot = agent?.slots.find((s) => s.slot_id === slotId) ??
     (registered && carriedBaseline ? { slot_id: registered.slot, baseline_candidate_id: carriedBaseline.candidate_id } : null);
   const versionId = agent?.agent_version_id ?? registered?.version;
+  const saved = candidateList && candidateList.slot_id === slotId ? candidateList.candidates.filter((candidate) => !candidate.is_baseline) : [];
   const estimates = candidateList && candidateList.slot_id === slotId
     ? candidateList.candidates.filter((candidate) => candidate.is_baseline || extra.includes(candidate.candidate_id))
     : [];
@@ -74,6 +75,10 @@ export function LiveSetup() {
     const { candidate_id } = await registerCandidate(slot.slot_id, parse(candidateJson) as never);
     setExtra((prev) => [...prev, candidate_id]); setCandidateJson(""); setProposal(null);
   });
+  function toggleCandidate(id: number) {
+    setExtra((prev) => prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]);
+    setProposal(null); setExperimentId(null);
+  }
   const propose = () => act(async () => {
     if (!versionId || !slot) throw new Error("에이전트와 바꿔 볼 부분을 먼저 정해 주세요.");
     const pack = Number(packId);
@@ -110,6 +115,13 @@ export function LiveSetup() {
     </section>}
     {slot && <section className="card mt-4">
       <h2>2. 비교 후보 (기준 말고 최대 2개)</h2>
+      {saved.length > 0 && <fieldset className="field" disabled={busy}>
+        <legend>이미 등록한 후보에서 고르기</legend>
+        {saved.map(({ candidate_id, label, name }) => <label key={candidate_id} className="row my-2">
+          <input type="checkbox" checked={extra.includes(candidate_id)} disabled={!extra.includes(candidate_id) && extra.length >= 2} onChange={() => toggleCandidate(candidate_id)} />
+          <span>{label} · {name} <span className="small muted">#{candidate_id}</span></span>
+        </label>)}
+      </fieldset>}
       <div className="field"><label htmlFor="candidate-json">후보 요청 (register_candidate_request)</label><textarea id="candidate-json" rows={6} value={candidateJson} onChange={(e) => setCandidateJson(e.target.value)} placeholder='{"label": "B", "name": "...", "component_spec": {...}}' /></div>
       <Button onClick={addCandidate} disabled={busy || !candidateJson.trim() || extra.length >= 2}>후보 추가</Button>
       <p className="small muted mt-2">후보: 기준 #{slot.baseline_candidate_id}{extra.map((id) => `, #${id}`).join("")}</p>

@@ -9,8 +9,8 @@ import httpx
 from fastapi import APIRouter, Path, Request
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-from slotagent.api import eng_limits
 from slotagent.api.eng_intake import _user
+from slotagent.api.eng_limits import check_result_access
 from slotagent.chatbot import audit, history, results, web
 from slotagent.chatbot import router as slotbot
 from slotagent.common import db
@@ -60,10 +60,7 @@ class ResultQuestion(BaseModel):
 
 def _verify_refs(conn, user_id: int, refs) -> None:
     for ref in refs:
-        if conn.execute("SELECT 1 FROM sa_experiments WHERE experiment_id=%s AND created_by=%s",
-                        (ref, user_id)).fetchone() is None:
-            raise CheckError("not_found", ["실험을 찾을 수 없습니다."])
-        eng_limits.check_retention(conn, user_id, ref)
+        check_result_access(conn, user_id, ref)
 
 
 @router.post("/experiments/{experiment_id}/questions")
@@ -181,7 +178,6 @@ def start_from_result(body: ResultHandoffRequest):
         stored = source.get_state(runtime.config(body.thread_id)).values
         if stored.get("user_id") != user_id:
             raise CheckError("not_found", ["대화를 찾을 수 없습니다."])
-        history.check_access(conn, user_id, UUID(body.thread_id))
         handoff = next((section.get("handoff") for section in (stored.get("reply") or {}).get("sections", [])
                         if section.get("kind") == "prep"), None)
         if not handoff or handoff.get("id") != body.handoff_id:
@@ -197,7 +193,7 @@ def start_from_result(body: ResultHandoffRequest):
         ).fetchone()
         if target is None:
             raise CheckError("not_found", ["다시 비교할 수 있는 실험을 찾을 수 없습니다. 실험 준비 화면에서 대상을 선택해 주세요."])
-        eng_limits.check_retention(conn, user_id, experiment_id)
+        check_result_access(conn, user_id, experiment_id)
         labels = [label for (label,) in conn.execute(
             "SELECT label FROM sa_experiment_candidates WHERE experiment_id=%s ORDER BY label", (experiment_id,),
         ).fetchall()]

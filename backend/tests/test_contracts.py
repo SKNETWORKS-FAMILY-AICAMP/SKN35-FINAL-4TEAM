@@ -431,3 +431,18 @@ def test_no_answers_reach_the_run_side():
         assert not banned & set(keys(schema)), name
     run = {"schema_version": 1, "kind": "run_trial", "trial_id": 1, "expected": "18:20"}
     assert contracts.errors("job_payload", run)            # 작업 큐에 정답을 실어 보낼 수 없음
+
+
+def test_public_report_contract_excludes_only_report_format_kind():
+    from slotagent.reports.public_view import public_content
+
+    stored = load("grading_analysis_report.json")["report_content"][0]
+    projected = public_content(stored)
+    contracts.validate("report_content", stored)
+    assert contracts.errors("report_content", projected)
+    assert contracts.errors("public_report_content", stored)
+    assert contracts.errors("public_report_content", {**projected, "extra": 1})
+    contracts.validate("api", {"report_id": 1, "experiment_id": 1, "content": projected}, part="report_response")
+    assert projected == {key: value for key, value in stored.items() if key != "kind"}
+    assert stored["kind"] == "unified"
+    assert public_content({"kind": "unified", "evidence": [{"kind": "trial"}]}) == {"evidence": [{"kind": "trial"}]}

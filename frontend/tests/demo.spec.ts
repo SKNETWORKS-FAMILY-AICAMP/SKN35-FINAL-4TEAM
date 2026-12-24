@@ -1,5 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import spec from "../public/examples/agent-spec.json";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 
 // 로그인을 켜지 않은 서버의 체험 흐름을 봅니다. 로그인 전 홈에는 작업 메뉴가 없습니다 (login.spec.ts).
 test.beforeEach(async ({ page }) => {
@@ -499,3 +501,64 @@ test("one agent skips the first step, replay asks before leaving and a reload ex
   await expect(page.getByRole("status").filter({ hasText: "새로고침해서 예시 재생이 멈췄어요" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "비교 조건을 정해 주세요" })).toBeVisible();
 });
+
+for (const format of ["json", "yaml", "yml"]) {
+  test(`GitHub ${format} spec uses the existing reviewed file registration`, async ({ page }) => {
+    const submissions: unknown[] = [];
+    const source = await readFile(path.join(__dirname, "../public/examples", `agent-spec.${format === "yml" ? "yaml" : format}`), "utf8");
+    const filename = `agent-spec.${format}`;
+    let fetches = 0;
+    const ref = format === "json" ? "main" : "feature/demo";
+    await page.route("**/api/agent-spec/github", (route) => {
+      expect(route.request().postDataJSON()).toEqual({ repository: "my-team/my-agent", path: `config/${filename}`, ref });
+      fetches++;
+      if (fetches === 1) return route.fulfill({ status: 422, json: { message: "GitHub에서 파일을 가져오지 못했어요." } });
+      if (fetches === 2) return route.fulfill({ json: { filename, content: "not an agent spec" } });
+      return route.fulfill({ json: { filename, content: source } });
+    });
+    await page.route("**/api/agents", (route) => {
+      submissions.push(route.request().postDataJSON());
+      return route.fulfill({ json: { agent_id: 42, agent_version_id: 51, slots: [{ slot_id: 8, name: "GitHub 조회", comparable: true, baseline_candidate_id: 10 }] } });
+    });
+    await page.goto("/");
+    await openRegistration(page);
+    await page.getByRole("button", { name: /설정 파일로 등록/ }).click();
+    if (format === "json") {
+      const url = page.getByLabel("GitHub 파일 URL (선택)");
+      const fill = page.getByRole("button", { name: "주소에서 정보 채우기" });
+      await url.fill("https://evil.test/my-team/my-agent/blob/main/config/agent-spec.json");
+      await fill.click();
+      await expect(page.getByRole("main").getByRole("alert")).toContainText("파일 주소를 입력해 주세요");
+      expect(fetches).toBe(0);
+      await url.fill(`https://github.com/my-team/my-agent/blob/main/config/${filename}`);
+      await fill.click();
+      await expect(page.getByLabel("GitHub 저장소 (owner/repository)")).toHaveValue("my-team/my-agent");
+      await expect(page.getByLabel("브랜치·태그·커밋 (선택)")).toHaveValue(ref);
+      await expect(page.getByLabel("명세 파일 경로")).toHaveValue(`config/${filename}`);
+    } else {
+      await page.getByLabel("GitHub 저장소 (owner/repository)").fill("my-team/my-agent");
+      await page.getByLabel("브랜치·태그·커밋 (선택)").fill(ref);
+      await page.getByLabel("명세 파일 경로").fill(`config/${filename}`);
+    }
+    const fetchButton = page.getByRole("button", { name: "GitHub 파일 가져오기" });
+    const alert = page.getByRole("main").getByRole("alert");
+    await fetchButton.click();
+    await expect(alert).toContainText("GitHub에서 파일을 가져오지 못했어요.");
+    await fetchButton.click();
+    await expect(alert).toContainText(format === "json" ? "파일 내용을 읽지 못했어요" : "설정 파일 형식");
+    await page.getByRole("button", { name: "다음", exact: true }).click();
+    await expect(alert).toContainText("먼저 JSON·YAML 설정 파일을 골라 주세요.");
+    expect(submissions).toHaveLength(0);
+    await fetchButton.click();
+    await expect(page.getByLabel("에이전트 이름")).toHaveValue(spec.name);
+    await expect(page.getByText(`${filename} 내용을 불러왔어요.`, { exact: false })).toBeVisible();
+    expect(submissions).toHaveLength(0);
+    await page.getByLabel("에이전트 이름").fill("GitHub에서 확인한 에이전트");
+    await page.getByRole("button", { name: "다음", exact: true }).click();
+    await page.getByRole("checkbox", { name: "도구의 읽기·쓰기 구분과 비교 방식을 확인했어요." }).check();
+    await page.getByRole("button", { name: "다음", exact: true }).click();
+    await page.getByRole("button", { name: "서버에 등록", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "에이전트를 등록했어요" })).toBeVisible();
+    expect(submissions).toEqual([{ ...spec, name: "GitHub에서 확인한 에이전트" }]);
+  });
+}

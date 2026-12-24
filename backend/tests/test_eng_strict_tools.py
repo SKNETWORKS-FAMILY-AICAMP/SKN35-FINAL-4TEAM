@@ -12,13 +12,14 @@ from slotagent.engine.eng_gateway import Gateway, TrialKey
 from slotagent.engine.eng_strict_tools import EXTRA, original_arguments, strict_schema
 from slotagent.engine.write_proxy import CONFIRM, CONFIRM_TOOL, SUBMIT
 
+ISSUE_CODE = next(c for c in WRITES if any(n == "create_issue" for n, _ in PLANS[c]["calls"]))
 CODE = next(c for c in WRITES if any(n == CONFIRM for n, _ in PLANS[c]["calls"]))
 
 
-def run(calls, strict):
+def run(calls, strict, code=CODE):
     async def case():
         gateway = Gateway(PACK, 8080, strict_tools=strict)
-        async with gateway.open(TrialKey("c", CODE, 1), timeout_sec=30) as trial:
+        async with gateway.open(TrialKey("c", code, 1), timeout_sec=30) as trial:
             trial.start()
             async with client(gateway, trial, httpx2.ASGITransport(app=gateway)) as mcp:
                 tools = {t.name: t.input_schema for t in (await mcp.list_tools()).tools}
@@ -36,9 +37,9 @@ def as_text(name, args):
     return (name, {"answer": json.dumps(args["answer"], ensure_ascii=False)}) if name == SUBMIT else (name, args)
 
 
-def plan():
-    answer = PLANS[CODE]["answer"]
-    return [*map(tuple, PLANS[CODE]["calls"]), (SUBMIT, {"answer": json.loads(answer) if isinstance(answer, str) else answer})]
+def plan(code=CODE):
+    answer = PLANS[code]["answer"]
+    return [*map(tuple, PLANS[code]["calls"]), (SUBMIT, {"answer": json.loads(answer) if isinstance(answer, str) else answer})]
 
 
 def test_json_text_calls_grade_the_same_as_object_calls():
@@ -170,6 +171,33 @@ def test_nulls_for_unused_arguments_do_not_break_calls_or_approval():
     strict, _ = run(calls, True)
     assert (strict["rule_success"], strict["failure_reason"]) == (normal["rule_success"], normal["failure_reason"])
     assert [s["tool_args"] for s in strict["trace"]["spans"]] == [s["tool_args"] for s in normal["trace"]["spans"]]
+
+
+@pytest.mark.parametrize("asked,written", [(True, False), (False, True), (True, True)])
+def test_unused_nulls_are_the_same_write_without_strict(asked, written):
+    """strict 를 켜지 않은 외부 에이전트도 같은 규칙 (본실험 H, 12/24)."""
+    schemas = {t["name"]: t["parameters"] for t in PACK.tools}
+    writes = {t["name"] for t in PACK.tools if t["access"] == "write"}
+
+    def fill(name, args):
+        s = schemas[name]
+        return {**{k: None for k, v in s["properties"].items() if k not in s.get("required", []) and v.get("type") == "array"}, **args}
+
+    calls, changed = [], 0
+    for name, args in plan(ISSUE_CODE):
+        if asked and name == CONFIRM:
+            action = args["action"]
+            args = {"action": {**action, "arguments": fill(action["tool_name"], action["arguments"])}}
+        elif written and name in writes:
+            args = fill(name, args)
+        changed += None in args.get("action", {}).get("arguments", args).values()
+        calls.append((name, args))
+    assert changed
+    normal, _ = run(plan(ISSUE_CODE), False, ISSUE_CODE)
+    nulls, _ = run(calls, False, ISSUE_CODE)
+    assert all(i["user_confirmed"] for i in nulls["trace"]["write_intents"]) and nulls["trace"]["write_intents"]
+    assert nulls["conditions"] == normal["conditions"] and nulls["rule_success"] == normal["rule_success"]
+    assert [s["tool_args"] for s in nulls["trace"]["spans"]] == [s["tool_args"] for s in normal["trace"]["spans"]]
 
 
 def test_results_with_other_tool_shapes_are_not_mixed(tmp_path, capsys):

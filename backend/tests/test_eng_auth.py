@@ -224,22 +224,28 @@ def test_chat_history_is_private_to_logged_in_user(browser, provider, draft, mon
     result = owner.post("/api/chat/ask", json={"text": "실험 상태 알려줘", "experiment_id": exp, "request_id": request_id})
     assert result.status_code == 200, result.text
     thread = result.json()["thread_id"]
+    conn.execute("SET session_replication_role=replica")
+    try:
+        conn.execute("UPDATE sa_chat_messages SET created_at=now()-interval '365 days' WHERE conversation_id=%s", (thread,))
+        conn.execute("UPDATE sa_chat_audit_requests SET created_at=now()-interval '365 days' WHERE conversation_id=%s", (thread,))
+    finally:
+        conn.execute("SET session_replication_role=DEFAULT")
     assert owner.get(f"/api/chat/history/{thread}").status_code == 200
     assert stranger.get(f"/api/chat/history/{thread}").status_code == 404
     assert stranger.get("/api/chat/history").json() == {"conversations": []}
     assert stranger.post(f"/api/chat/history/recover/{request_id}").status_code == 404
     assert owner.post(f"/api/chat/history/recover/{request_id}").json() == result.json()
+    followup = owner.post("/api/chat/ask", json={"text": "실험 상태 알려줘", "thread_id": thread})
+    assert followup.status_code == 200 and followup.json()["thread_id"] == thread
     assert stranger.post("/api/chat/ask", json={"text": "실험 상태 알려줘", "thread_id": thread}).status_code == 404
     assert stranger.post("/api/chat/ask", json={"text": "실험 상태 알려줘", "experiment_id": exp}).status_code == 404
     assert browser().get(f"/api/chat/history/{thread}").status_code == 401
 
 
-def test_chat_history_redacts_unavailable_experiment_without_hiding_conversation(browser, provider, draft, monkeypatch):
+def test_chat_history_redacts_unavailable_experiment_without_hiding_conversation(browser, provider, draft):
     from uuid import uuid4
 
-    from slotagent.api import eng_limits
     from slotagent.chatbot import history
-    from slotagent.common.checks import CheckError
 
     conn, exp = draft
     owner = browser()
@@ -247,15 +253,19 @@ def test_chat_history_redacts_unavailable_experiment_without_hiding_conversation
     uid = owner.get("/api/auth/me").json()["user_id"]
     conn.execute("UPDATE sa_experiments SET created_by=%s WHERE experiment_id=%s", (uid, exp))
     thread = uuid4().hex
-    history.record_turn(conn, thread_id=thread, user_id=uid, text="expired fact", reply={"cost": 12345},
+    history.record_turn(conn, thread_id=thread, user_id=uid, text="old fact", reply={"cost": 12345},
                         functions=[("get_results", {"experiment_id": exp}, None)], cited=[exp])
     history.record_turn(conn, thread_id=thread, user_id=uid, text="guide", reply={"answer": "guide answer"})
 
-    def expired(conn, user, experiment_id):
-        assert user == uid and experiment_id == exp
-        raise CheckError("not_found", ["보관 기간이 지난 기록입니다."])
-
-    monkeypatch.setattr(eng_limits, "check_retention", expired)
+    conn.execute("SET session_replication_role=replica")
+    try:
+        conn.execute("UPDATE sa_chat_messages SET created_at=now()-interval '365 days' WHERE conversation_id=%s", (thread,))
+    finally:
+        conn.execute("SET session_replication_role=DEFAULT")
+    visible = owner.get(f"/api/chat/history/{thread}")
+    assert visible.status_code == 200 and "12345" in visible.text and "old fact" in visible.text
+    stranger = conn.execute("INSERT INTO sa_users(name) VALUES ('other') RETURNING user_id").fetchone()[0]
+    conn.execute("UPDATE sa_experiments SET created_by=%s WHERE experiment_id=%s", (stranger, exp))
     listed = owner.get("/api/chat/history").json()["conversations"]
     assert any(row["conversation_id"].replace("-", "") == thread for row in listed)
     detail = owner.get(f"/api/chat/history/{thread}")
@@ -263,14 +273,13 @@ def test_chat_history_redacts_unavailable_experiment_without_hiding_conversation
     rows = detail.json()["messages"]
     assert len(rows) == 5 and all(row["redacted"] for row in rows[:3])
     assert all(row["cited_experiment_ids"] == [] and row["function_args"] is None for row in rows[:3])
-    assert "12345" not in detail.text and "expired fact" not in detail.text
+    assert "12345" not in detail.text and "old fact" not in detail.text
     assert rows[3]["content"] == "guide" and "guide answer" in rows[4]["content"]
 
 
 def test_not_configured_or_bad_public_url(browser, provider, monkeypatch):
     client = browser()
-    assert client.get("/api/auth/options").json() == {"providers": ["google", "naver", "github"], "consent_version": "v1",
-                                                     "subscription_krw": None}
+    assert client.get("/api/auth/options").json() == {"providers": ["google", "naver", "github"], "consent_version": "v1", "subscription_krw": None}
     assert client.post("/api/auth/google/login", json={"consent_version": "old"}).status_code == 422
     assert client.post("/api/diagnostics/external/basic", json={"questions": ["x"]}).status_code == 401
     monkeypatch.delenv("SLOTAGENT_NAVER_CLIENT_SECRET")

@@ -5,6 +5,8 @@
 
 | 날짜 | 스키마 | 버전 | 바뀐 것 | 누가 |
 |------|--------|------|---------|------|
+| 2026-12-24 | api.github_spec_request / api.github_spec_response (신규) | 1 | ④ 로컬 변경, 팀 확인 전. 공개 GitHub 단일 JSON/YAML 명세 조회 API 추가. 기존 파일 파서 및 register_agent 계약 유지; DB 변경 없음. | 고은하 |
+| 2026-12-24 | api.results_response / api.report_response / public_report_content (신규) | 1 (신규 공개 스키마) | ④ 로컬 변경, 팀 확인 전. 외부 리포트 목록·본문 및 MCP get_results/write_report에서 리포트 형식 kind 제거. 목록 ID 전체 유지, 서버 선택 primary_report_id 추가(null: 통합 리포트 없음). 내부 report_content v1·DB kind·기존 기록 읽기 유지. 구 API 소비자와 비호환이므로 생성 타입과 프론트엔드·백엔드 동시 배포 필요. | 고은하 |
 | 2026-12-22 | chat audit-only 정의 | 1 | ④ 검토 제안, 팀 합의 전. search_guide/get_status 읽기 이력 및 get_results_audit/create_experiment_audit 요약 인자 추가. 기존 MCP 5개 함수 계약·도구 공개 변경 없음. 0024와 함께 검토. | ④ |
 | 2026-12-22 | report_content.comparison_table (조회 응답에만 선택) | 1 | ④ 로컬 구현, 팀 확인 전. 기존 쌍별 비교 행 및 월비용 스냅샷을 웹/PDF 조회 시 공통 표시용 표로 구성하며 새 리포트 JSON에는 중복 저장하지 않음. 비교 ID 및 단위/측정 불가/표시 제한 제공. 통계 계산 및 기존 필수 키·DB 변경 없음 | ④ |
 | 2026-12-22 | analysis.exclusions `by_reason.isolation_unverified` (선택) | 1 | 외부 에이전트 비교에서 격리 기록 3칸(`container_used`·`relay_used`·`leak_check_clean`)이 확인되지 않아 뺀 짝 수. 모델을 못 부르고 끝난 후보 오류·시간 초과는 빼지 않고 실패로 셈. 기존 행·필수 키 변경 없음 | 조현주 |

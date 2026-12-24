@@ -16,7 +16,7 @@ import { readDemo, saveDemo } from "../storage";
 
 // 아래 동의 문구의 버전. 문구를 바꾸면 이 값과 서버의 SLOTAGENT_CONSENT_VERSION 을 같이 올립니다.
 // 서버 버전과 다르면 화면의 문구가 서버가 요구하는 문서가 아니므로, 동의를 받지 않고 기존 계정 로그인만 열어 둡니다.
-const CONSENT_VERSION = "draft-1";
+const CONSENT_VERSION = "draft-2";
 // 동의는 소셜 로그인을 다녀온 뒤 새 사용자에게만 묻는다. 서버가 처음 온 사람을 저장하지 않고 consent_required 로 돌려보내면
 // 동의를 받고 같은 서비스로 한 번 더 다녀온다. 어느 서비스였는지는 이 탭에만 잠깐 적어 둔다.
 const LAST_PROVIDER = "slotagent-login-provider";
@@ -210,7 +210,7 @@ export function LoginPanel() {
           <div className="hm-auth-foot"><LogoutConfirm next="/login" /></div>
         </section>
       )}
-      {me && <AgentList />}
+      {me && <AgentList subscribed={me.plan === "subscription"} />}
 
       {joining && providers.length > 0 && (stale ? (
         <section className="card" aria-labelledby="join-title">
@@ -229,7 +229,9 @@ export function LoginPanel() {
             <dl className="friendly-facts">
               <dt>수집 항목</dt><dd>로그인 서비스 이름과 그 서비스의 사용자 번호, 이름, 이메일(서비스가 주는 경우)</dd>
               <dt>이용 목적</dt><dd>회원 식별, 사용자별 에이전트와 비교 기록 관리</dd>
-              <dt>보유·이용 기간</dt><dd>회원 탈퇴 시까지</dd>
+              <dt>보유·이용 기간</dt><dd>회원 탈퇴 시까지. 단, 아래 기록은 탈퇴 뒤에도 남습니다.</dd>
+              <dt>탈퇴 뒤 1년</dt><dd>무료 비교를 사용한 로그인의 암호화한 확인값. 다시 가입할 때 무료 횟수를 중복으로 주지 않기 위해 보관합니다.</dd>
+              <dt>탈퇴 뒤 계속</dt><dd>에이전트·비교·챗봇 대화와 동의·결제 기록. 이름과 이메일은 지우고 보관하며, 직접 적은 내용은 그대로 남습니다.</dd>
               <dt>동의 거부</dt><dd>동의를 거부할 수 있습니다. 거부 시 회원가입 및 서비스를 이용할 수 없습니다.</dd>
             </dl>
           </div>

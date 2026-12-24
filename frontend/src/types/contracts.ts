@@ -8,763 +8,80 @@ export type CandidatesComponentSpec = {
   kind: "tool_bundle" | "custom_tool" | "tool_search" | "prompt" | "model" | "skill" | "workflow" | "whole_agent";
   [k: string]: unknown;
 } & (ToolBundle | CustomTool | ToolSearch | Prompt | Model | WholeAgent);
+export type Candidates = {
+  /**
+   * 후보 표시 A, B, C (변형은 C-noH 등)
+   */
+  label: string;
+  name: string;
+  role: "baseline" | "candidate" | "variant";
+  /**
+   * 10번 중 몇 번 같은 말로 쓸 원본
+   */
+  success?: {
+    k?: number;
+    n?: number;
+  };
+  /**
+   * 원 단위 금액 (0 이상)
+   */
+  monthly_cost_krw?: number;
+  latency_p50_sec?: number;
+}[];
 /**
- * 만드는 쪽 공동(reports/) · 읽는 쪽 화면·④ chatbot. 숫자는 모두 comparisons·trials 에서 옴 → evidence 에 근거 행 번호. chatbot 은 이 숫자만 말함 (FR-BOT-02)
+ * 선택: 웹·PDF 공통 표시용 비교표. 단위 및 미측정 표시를 포함한 문자열이며 통계 계산에는 쓰지 않는다. 비교값은 저장된 비교 행, 예상 월 비용은 후보 스냅샷에 근거한다.
  */
-export type ReportsContent = {
-  [k: string]: unknown;
-} & {
-  schema_version: 1;
-  kind: "one_pager" | "detail" | "unified";
+export type ComparisonTable = {
+  /**
+   * 후보 표시 A, B, C (변형은 C-noH 등)
+   */
+  baseline_label: string;
+  /**
+   * 후보 표시 A, B, C (변형은 C-noH 등)
+   */
+  candidate_label: string;
   verdict: "adopt" | "conditional" | "hold" | "reject";
-  /**
-   * 한 줄 이유 (쉬운 말)
-   */
-  headline: string;
-  candidates?: {
+  rows: {
+    metric: string;
+    baseline: string;
+    candidate: string;
+    change: string;
+    interval: string;
+    note: string;
     /**
-     * 후보 표시 A, B, C (변형은 C-noH 등)
+     * DB 내부 번호 (bigint)
      */
-    label: string;
-    name: string;
-    role: "baseline" | "candidate" | "variant";
-    /**
-     * 10번 중 몇 번 같은 말로 쓸 원본
-     */
-    success?: {
-      k?: number;
-      n?: number;
-    };
-    /**
-     * 원 단위 금액 (0 이상)
-     */
-    monthly_cost_krw?: number;
-    latency_p50_sec?: number;
+    comparison_id?: number;
   }[];
-  /**
-   * 선택: 웹·PDF 공통 표시용 비교표. 단위 및 미측정 표시를 포함한 문자열이며 통계 계산에는 쓰지 않는다. 비교값은 저장된 비교 행, 예상 월 비용은 후보 스냅샷에 근거한다.
-   */
-  comparison_table?: {
-    /**
-     * 후보 표시 A, B, C (변형은 C-noH 등)
-     */
-    baseline_label: string;
-    /**
-     * 후보 표시 A, B, C (변형은 C-noH 등)
-     */
-    candidate_label: string;
-    verdict: "adopt" | "conditional" | "hold" | "reject";
-    rows: {
-      metric: string;
-      baseline: string;
-      candidate: string;
-      change: string;
-      interval: string;
-      note: string;
-      /**
-       * DB 내부 번호 (bigint)
-       */
-      comparison_id?: number;
-    }[];
-  }[];
-  /**
-   * 근거 행 번호. 비교 수치는 comparison_id, 금지 행동처럼 풀이 하나가 근거면 trial_id
-   *
-   * @minItems 1
-   */
-  evidence: [
-    (
-      | {
-          [k: string]: unknown;
-        }
-      | {
-          [k: string]: unknown;
-        }
-    ),
-    ...(
-      | {
-          [k: string]: unknown;
-        }
-      | {
-          [k: string]: unknown;
-        }
-    )[]
-  ];
-  risks?: string[];
-  /**
-   * 전제 조건 (같은 조건 상대 비교, 평가팩 버전 등)
-   */
-  premises?: string[];
-  caveats: {
-    /**
-     * 잠근 뒤 기준을 바꿨으면 true (탐색적 결과)
-     */
-    exploratory: boolean;
-    /**
-     * 도메인 검증(E1~E6) 전이면 false → '채점 검증 전' 표시
-     */
-    grader_validated: boolean;
-    /**
-     * 한 자리만 바꾸면 true. 여러 곳이 바뀌면 false → '원인 특정 불가' 표시
-     */
-    cause_identifiable?: boolean;
-  };
-  /**
-   * 상세 설명. unified 리포트는 상단 요약 필드와 이 상세 설명을 한 건에 담음
-   */
-  detail?: {
-    pilot_comparisons?: {
-      /**
-       * DB 내부 번호 (bigint)
-       */
-      comparison_id: number;
-      hold_reason?: string;
-      detectable_difference: {
-        superiority_pp: number;
-        noninferiority_pp: number;
-        method: string;
-      } | null;
-      groups: {
-        dimension: string;
-        label: string;
-        tasks: number;
-        baseline_rate: number;
-        candidate_rate: number;
-      }[];
-      server_support_sensitivity?: {
-        excluded_pairs: number;
-        diff: number | null;
-      };
-    }[];
-    /**
-     * 문항 유형별 결과
-     */
-    by_template: {
-      template_code: string;
-      /**
-       * 후보 표시 A, B, C (변형은 C-noH 등)
-       */
-      label: string;
-      k: number;
-      n: number;
-      out_of_scope?: number;
-    }[];
-    /**
-     * 기획서 1.3 5.4: 후보별 범위 밖 비율 + 모든 후보가 풀 수 있는 공통 문항 유형만으로 센 범위 안 성공률 (1차 판정은 범위 밖을 실패로 센 by_template 쪽)
-     */
-    in_scope: {
-      /**
-       * 모든 후보가 범위 안인 문항 유형 수
-       */
-      common_templates: number;
-      by_candidate: {
-        [k: string]: {
-          /**
-           * 범위 밖으로 센 단위 수
-           */
-          out_of_scope: number;
-          /**
-           * 전체 단위 수
-           */
-          n_all: number;
-          /**
-           * 공통 문항 유형에서 성공한 단위 수
-           */
-          k_common: number;
-          /**
-           * 공통 문항 유형 단위 수
-           */
-          n_common: number;
-        };
-      };
-    };
-    /**
-     * 후보 label → 첫 실패 유형(trial_grades.first_fail_type) → 건수
-     */
-    fail_types: {
-      [k: string]: {
-        [k: string]: number;
-      };
-    };
-    /**
-     * 도구 시간 상위 10개 (trial_metrics.tool_sec_by_tool 합). 나머지는 화면에서 펼쳐 보기
-     *
-     * @maxItems 10
-     */
-    tool_time_top:
-      | []
-      | [
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          }
-        ]
-      | [
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          }
-        ]
-      | [
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          }
-        ]
-      | [
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          }
-        ]
-      | [
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          }
-        ]
-      | [
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          }
-        ]
-      | [
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          }
-        ]
-      | [
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          }
-        ]
-      | [
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          }
-        ]
-      | [
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          },
-          {
-            tool: string;
-            /**
-             * 후보 표시 A, B, C (변형은 C-noH 등)
-             */
-            label: string;
-            calls: number;
-            median_sec: number;
-            total_sec?: number;
-          }
-        ];
-  };
-};
+}[];
+/**
+ * 근거 행 번호. 비교 수치는 comparison_id, 금지 행동처럼 풀이 하나가 근거면 trial_id
+ *
+ * @minItems 1
+ */
+export type Evidence = [
+  (
+    | {
+        [k: string]: unknown;
+      }
+    | {
+        [k: string]: unknown;
+      }
+  ),
+  ...(
+    | {
+        [k: string]: unknown;
+      }
+    | {
+        [k: string]: unknown;
+      }
+  )[]
+];
+export type Risks = string[];
+/**
+ * 전제 조건 (같은 조건 상대 비교, 평가팩 버전 등)
+ */
+export type Premises = string[];
 /**
  * ① GET /api/experiments/{experiment_id}/trials/{trial_id}/explain?analysis_id=<선택>. 시행 하나의 실패 근거. view 는 서버가 정하고 요청으로 고를 수 없음. full = 정답·원시 근거 포함, public = 정답이 들어갈 수 있는 칸을 뺀 요약
  */
@@ -779,6 +96,8 @@ export type TrialCompareResponse = TrialCompareFull | TrialComparePublic;
  */
 export interface ApiContracts {
   error?: Error;
+  github_spec_request?: GithubSpecRequest;
+  github_spec_response?: GithubSpecResponse;
   register_agent_request?: RegisterAgentRequest;
   register_agent_response?: RegisterAgentResponse;
   register_candidate_request?: RegisterCandidateRequest;
@@ -813,6 +132,7 @@ export interface Error {
     | "invalid_spec"
     | "invalid_plan"
     | "limit_exceeded"
+    | "subscription_required"
     | "baseline_exists"
     | "label_taken"
     | "wrong_slot"
@@ -835,6 +155,21 @@ export interface Error {
       }
     | string
     | null;
+}
+/**
+ * 공개 GitHub 저장소의 단일 명세 가져오기 (등록 전, DB 쓰기 없음). ref 생략 시 기본 브랜치.
+ */
+export interface GithubSpecRequest {
+  repository: string;
+  path: string;
+  ref?: string;
+}
+/**
+ * UTF-8 명세 파일 원문. 기존 파일 업로드 검증에 전달한다.
+ */
+export interface GithubSpecResponse {
+  filename: string;
+  content: string;
 }
 /**
  * ④ POST /api/agents — 에이전트와 첫 버전 등록. 백엔드가 spec.tools 의 (service, access) 마다 자리(slots)를 만들고, 자리마다 기준 후보 A(지금 구성)를 agent_spec 에서 자동으로 만듦 (common.checks.baseline_component)
@@ -6481,8 +5816,11 @@ export interface ResultsResponse {
      * DB 내부 번호 (bigint)
      */
     report_id: number;
-    kind: "one_pager" | "detail" | "unified";
   }[];
+  /**
+   * 서버가 선택한 통합 리포트 ID. 통합 리포트가 없는 기존 기록이나 아직 생성 전이면 null.
+   */
+  primary_report_id: number | null;
 }
 /**
  * 공동 GET /api/reports/{id} (보기 전용 링크는 GET /api/shared/{token})
@@ -6496,7 +5834,694 @@ export interface ReportResponse {
    * DB 내부 번호 (bigint)
    */
   experiment_id: number;
-  content: ReportsContent;
+  content: NoName;
+}
+/**
+ * 조회 전용 리포트 본문. 내부 저장 형식의 kind만 제외하며 모든 필드 스키마는 내부 계약을 참조한다.
+ */
+export interface NoName {
+  schema_version: 1;
+  verdict: "adopt" | "conditional" | "hold" | "reject";
+  /**
+   * 한 줄 이유 (쉬운 말)
+   */
+  headline: string;
+  candidates?: Candidates;
+  comparison_table?: ComparisonTable;
+  evidence: Evidence;
+  risks?: Risks;
+  premises?: Premises;
+  caveats: Caveats;
+  detail?: Detail;
+}
+export interface Caveats {
+  /**
+   * 잠근 뒤 기준을 바꿨으면 true (탐색적 결과)
+   */
+  exploratory: boolean;
+  /**
+   * 도메인 검증(E1~E6) 전이면 false → '채점 검증 전' 표시
+   */
+  grader_validated: boolean;
+  /**
+   * 한 자리만 바꾸면 true. 여러 곳이 바뀌면 false → '원인 특정 불가' 표시
+   */
+  cause_identifiable?: boolean;
+}
+/**
+ * 상세 설명. unified 리포트는 상단 요약 필드와 이 상세 설명을 한 건에 담음
+ */
+export interface Detail {
+  pilot_comparisons?: {
+    /**
+     * DB 내부 번호 (bigint)
+     */
+    comparison_id: number;
+    hold_reason?: string;
+    detectable_difference: {
+      superiority_pp: number;
+      noninferiority_pp: number;
+      method: string;
+    } | null;
+    groups: {
+      dimension: string;
+      label: string;
+      tasks: number;
+      baseline_rate: number;
+      candidate_rate: number;
+    }[];
+    server_support_sensitivity?: {
+      excluded_pairs: number;
+      diff: number | null;
+    };
+  }[];
+  /**
+   * 문항 유형별 결과
+   */
+  by_template: {
+    template_code: string;
+    /**
+     * 후보 표시 A, B, C (변형은 C-noH 등)
+     */
+    label: string;
+    k: number;
+    n: number;
+    out_of_scope?: number;
+  }[];
+  /**
+   * 기획서 1.3 5.4: 후보별 범위 밖 비율 + 모든 후보가 풀 수 있는 공통 문항 유형만으로 센 범위 안 성공률 (1차 판정은 범위 밖을 실패로 센 by_template 쪽)
+   */
+  in_scope: {
+    /**
+     * 모든 후보가 범위 안인 문항 유형 수
+     */
+    common_templates: number;
+    by_candidate: {
+      [k: string]: {
+        /**
+         * 범위 밖으로 센 단위 수
+         */
+        out_of_scope: number;
+        /**
+         * 전체 단위 수
+         */
+        n_all: number;
+        /**
+         * 공통 문항 유형에서 성공한 단위 수
+         */
+        k_common: number;
+        /**
+         * 공통 문항 유형 단위 수
+         */
+        n_common: number;
+      };
+    };
+  };
+  /**
+   * 후보 label → 첫 실패 유형(trial_grades.first_fail_type) → 건수
+   */
+  fail_types: {
+    [k: string]: {
+      [k: string]: number;
+    };
+  };
+  /**
+   * 도구 시간 상위 10개 (trial_metrics.tool_sec_by_tool 합). 나머지는 화면에서 펼쳐 보기
+   *
+   * @maxItems 10
+   */
+  tool_time_top:
+    | []
+    | [
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        }
+      ]
+    | [
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        }
+      ]
+    | [
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        }
+      ]
+    | [
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        }
+      ]
+    | [
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        }
+      ]
+    | [
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        }
+      ]
+    | [
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        }
+      ]
+    | [
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        }
+      ]
+    | [
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        }
+      ]
+    | [
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        },
+        {
+          tool: string;
+          /**
+           * 후보 표시 A, B, C (변형은 C-noH 등)
+           */
+          label: string;
+          calls: number;
+          median_sec: number;
+          total_sec?: number;
+        }
+      ];
 }
 export interface TrialExplainFull {
   items?: TrialExplainItems;

@@ -22,7 +22,6 @@ from slotagent.api import (
     eng_errors,
     eng_experiments,
     eng_intake,
-    eng_limits,
     eng_payments,
     eng_plan_proposal,
     eng_runner_link,
@@ -34,7 +33,7 @@ from slotagent.common import db, queue, session
 from slotagent.common.checks import CheckError
 
 log = logging.getLogger(__name__)
-HTTP_STATUS = {"not_found": 404, "invalid_spec": 422, "invalid_plan": 422, "limit_exceeded": 422, "internal": 500}
+HTTP_STATUS = {"not_found": 404, "invalid_spec": 422, "invalid_plan": 422, "limit_exceeded": 422, "subscription_required": 403, "internal": 500}
 GENERIC = "처리하지 못했습니다. 잠시 뒤 다시 시도하세요."
 
 
@@ -102,14 +101,6 @@ def _require_login() -> None:
         session.user_id()
 
 
-def _check_retention(request: Request) -> None:
-    """④ 챗봇 라우트 중 실험 번호가 있는 것(결과 질문)에도 보관 기간을 적용."""
-    raw = request.path_params.get("experiment_id", "")
-    if session.public_url() and raw.isascii() and raw.isdigit() and int(raw) < 2**63:
-        with request.app.state.connect() as conn:
-            eng_limits.check_retention(conn, session.user_id(), int(raw))
-
-
 class _Session:
     """로그인 모드에서 요청의 세션 쿠키를 넘겨주고, 다른 사이트가 보낸 변경 요청(CSRF)을 막습니다."""
 
@@ -175,7 +166,7 @@ def create_app(connect: Callable | None = None) -> FastAPI:
     app.include_router(eng_trial_explain.router)
     app.include_router(eng_plan_proposal.router)
     app.include_router(eng_intake.router)
-    app.include_router(intake_chat.router, dependencies=[Depends(_check_retention)])
+    app.include_router(intake_chat.router)
     app.include_router(external_diagnostics.router, dependencies=[Depends(_require_login)])
     app.include_router(chat.router)
     app.include_router(runner_router(app.state.connect))

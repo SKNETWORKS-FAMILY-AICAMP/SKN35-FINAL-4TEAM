@@ -12,7 +12,7 @@ const cut = { ...full, tools: full.tools!.map((tool) => ({ ...tool, result: "�
     { span_seq: 3, reason: "정한 횟수를 넘겼어요.", certain: true }] } };
 
 test("shows only what the server allows for each failed trial", async ({ page }) => {
-  const [report] = reports.report_content;
+  const { kind: _kind, ...report } = reports.report_content[0];
   const asked: string[] = [];
   await page.route("**/api/auth/options", (route) => route.fulfill({ json: { providers: [], consent_version: null } })); // 로그인 없이 쓰는 환경으로
   await page.route("**/api/experiments/91/**", (route) => {
@@ -26,7 +26,7 @@ test("shows only what the server allows for each failed trial", async ({ page })
     if (url.pathname.endsWith("/comparison-summary")) return route.fulfill({ json: { kind: "standard", summary: null } });
     if (url.pathname.endsWith("/status")) return route.fulfill({ json: {
       status: "done", trials: { pending: 0, running: 0, finished: 8, error: 0, cancelled: 0 }, trials_total: 8, cost_krw: 0 } });
-    return route.fulfill({ json: { analysis_id: 7, reports: [{ kind: "unified", report_id: 81 }], comparisons: [] } });
+    return route.fulfill({ json: { analysis_id: 7, reports: [{ report_id: 80 }, { report_id: 81 }], primary_report_id: 81, comparisons: [] } });
   });
   await page.route("**/api/reports/81", (route) => route.fulfill({ json: {
     experiment_id: 91, report_id: 81,

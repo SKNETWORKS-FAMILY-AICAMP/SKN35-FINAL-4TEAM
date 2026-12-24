@@ -1,9 +1,10 @@
 """① 소셜 가입·로그인 (구글·네이버·깃허브). 가입과 로그인은 같은 흐름입니다.
 
-GET  /api/auth/options               켜진 제공자, 지금 동의 문서 버전, 구독 가격(없으면 null)
+GET  /api/auth/options               켜진 제공자, 지금 동의 문서 버전, 구독 가격(결제를 안 켜면 null)
 POST /api/auth/{provider}/login      {consent_version?, link?} → {authorize_url}. 화면이 그 주소로 이동
 GET  /api/auth/{provider}/callback   제공자가 돌려보내는 곳. 끝나면 화면 / 로 (계정 연결은 /login), 실패하면 /login?error=<코드> 로
 GET  /api/auth/me                    로그인한 사용자
+DELETE /api/auth/me                  탈퇴. 연결한 로그인을 모두 끊고 이름·이메일을 지움. 진행 중인 실험이 있으면 거절
 POST /api/auth/logout
 GET  /api/auth/signup                가입 대기의 {provider, name, email}. 없거나 만료면 404
 POST /api/auth/signup                {consent_version} → 가입하고 세션 쿠키. 다시 소셜 로그인을 다녀오지 않음
@@ -129,6 +130,11 @@ def _read_pending(request: Request) -> dict | None:
     return pending
 
 
+def _identity_hash(provider: str, subject: str, secret: bytes) -> str:
+    # 제공자 ID 는 짧은 숫자일 수 있어 비밀값 없는 해시는 되짚을 수 있음. 비밀값을 바꾸면 예전 기록과 안 맞음
+    return hmac.new(secret, f"withdrawn:{provider}:{subject}".encode(), hashlib.sha256).hexdigest()
+
+
 def _http() -> httpx.Client:
     return httpx.Client(timeout=10)
 
@@ -178,9 +184,18 @@ def _profile(provider: str, code: str, state: str, verifier: str, redirect_uri: 
         raise Refused("provider_failed") from None
 
 
+def _lock_identity(conn, provider: str, subject: str) -> None:
+    conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (f"login:{provider}:{subject}",))
+
+
 def _link(conn, provider: str, subject: str, user: int) -> None:
-    conn.execute("INSERT INTO sa_user_identities(user_id, provider, provider_subject) VALUES (%s,%s,%s)",
-                 (user, provider, subject))
+    # shortcut: 1년 지난 기록은 누가 가입·연결할 때 지움, 가입이 뜸해지면 정기 작업으로 옮김
+    conn.execute("DELETE FROM sa_free_used_identities WHERE withdrawn_at < now() - interval '1 year'")
+    secret = _auth_secret()
+    conn.execute(
+        """INSERT INTO sa_user_identities(user_id, provider, provider_subject, free_used)
+           VALUES (%s, %s, %s, EXISTS (SELECT 1 FROM sa_free_used_identities WHERE identity_hash=%s))""",
+        (user, provider, subject, _identity_hash(provider, subject, secret) if secret else None))
 
 
 def _sign_in(conn, provider: str, profile: tuple[str, str | None, str], flow: dict) -> str | None:
@@ -188,10 +203,12 @@ def _sign_in(conn, provider: str, profile: tuple[str, str | None, str], flow: di
     subject, email, name = profile
     with conn.transaction():
         # 같은 사람의 첫 로그인 두 개가 겹쳐 계정이 둘 생기는 것을 막음
-        conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (f"login:{provider}:{subject}",))
+        _lock_identity(conn, provider, subject)
         row = conn.execute("SELECT user_id FROM sa_user_identities WHERE provider=%s AND provider_subject=%s",
                            (provider, subject)).fetchone()
         if (link := flow.get("link")) is not None:
+            if conn.execute("SELECT 1 FROM sa_users WHERE user_id=%s AND withdrawn_at IS NULL FOR SHARE", (link,)).fetchone() is None:
+                raise Refused("login_required")   # 연결하러 다녀오는 사이 탈퇴함
             if row is None:
                 _link(conn, provider, subject, link)
             elif row[0] != link:
@@ -221,9 +238,7 @@ def _sign_in(conn, provider: str, profile: tuple[str, str | None, str], flow: di
 def options_route():
     ready = session.public_url() and _consent_version()
     return {"providers": [name for name in PROVIDERS if ready and _credentials(name)],
-            "consent_version": _consent_version() or None,
-            # 로그인 전 요금제 화면도 가격을 보이게 (① 12/23 합의). 결제를 켜지 않은 서버면 None
-            "subscription_krw": eng_payments.price()}
+            "consent_version": _consent_version() or None, "subscription_krw": eng_payments.price()}
 
 
 @router.post("/{provider}/login")
@@ -334,6 +349,53 @@ def me_route(request: Request):
     return JSONResponse({"user_id": user, "name": name, "email": email, "plan": plan, "providers": providers,
                          "comparisons_left": left, "plan_expires_at": expires.isoformat() if plan == "subscription" else None,
                          "subscription_krw": eng_payments.price()}, headers=NO_STORE)
+
+
+@router.delete("/me", status_code=204)
+def withdraw_route(request: Request):
+    user, secret = session.user_id(), _auth_secret()
+    if not secret:
+        raise NotImplementedError("탈퇴 설정이 없습니다.")
+    with request.app.state.connect() as conn, conn.transaction():
+        linked = """SELECT provider, provider_subject FROM sa_user_identities WHERE user_id=%s
+                     ORDER BY free_used DESC, user_identity_id"""
+        identities = conn.execute(linked, (user,)).fetchall()
+        for provider, subject in sorted(identities):   # 같은 로그인으로 들어오는 요청과 겹치지 않게. 순서를 맞춰 교착을 피함
+            _lock_identity(conn, provider, subject)
+        # 실험 시작(eng_limits.check_run)도 이 행을 잠가, 확인한 뒤에 새로 시작되지 않음
+        if conn.execute("SELECT withdrawn_at FROM sa_users WHERE user_id=%s FOR UPDATE", (user,)).fetchone()[0]:
+            raise session.LoginRequired
+        if conn.execute(linked, (user,)).fetchall() != identities:
+            raise CheckError("invalid_spec", ["방금 로그인 연결이 바뀌었습니다. 다시 시도해 주세요."])
+        if conn.execute("SELECT 1 FROM sa_experiments WHERE created_by=%s AND status IN ('locked', 'running') LIMIT 1",
+                        (user,)).fetchone():
+            raise CheckError("invalid_spec", ["진행 중인 실험이 있습니다. 멈추거나 끝난 뒤에 탈퇴해 주세요."])
+        # 쓴 횟수만큼만 남겨, 다시 가입하면 탈퇴 전에 남아 있던 횟수만 이어짐
+        used = len(identities) - eng_limits.comparisons_left(conn, user)
+        for provider, subject in identities[:used]:
+            conn.execute("""INSERT INTO sa_free_used_identities(identity_hash) VALUES (%s)
+                            ON CONFLICT (identity_hash) DO UPDATE SET withdrawn_at=now()""",
+                         (_identity_hash(provider, subject, secret),))
+        conn.execute("""UPDATE sa_agents SET archived_at=coalesce(archived_at, now()),
+                               runner_link_code_hash=NULL, runner_link_expires_at=NULL,
+                               runner_token_revoked_at=CASE WHEN runner_token_hash IS NOT NULL
+                                                            THEN coalesce(runner_token_revoked_at, now()) END
+                         WHERE owner_id=%s""", (user,))
+        conn.execute("""UPDATE sa_agent_version_shares SET revoked_at=now() WHERE revoked_at IS NULL AND agent_version_id IN
+                          (SELECT v.agent_version_id FROM sa_agent_versions v JOIN sa_agents a USING (agent_id)
+                            WHERE a.owner_id=%s)""", (user,))
+        conn.execute("""UPDATE sa_reports SET share_revoked_at=now() WHERE share_token_hash IS NOT NULL AND share_revoked_at IS NULL
+                          AND experiment_id IN (SELECT experiment_id FROM sa_experiments WHERE created_by=%s)""", (user,))
+        conn.execute("""INSERT INTO sa_user_consents(user_id, document_version, agreed)
+                        SELECT user_id, document_version, false FROM sa_user_consents
+                         WHERE user_id=%s ORDER BY user_consent_id DESC LIMIT 1""", (user,))
+        conn.execute("DELETE FROM sa_user_identities WHERE user_id=%s", (user,))
+        conn.execute("DELETE FROM sa_user_sessions WHERE user_id=%s", (user,))
+        conn.execute("""UPDATE sa_users SET name='탈퇴한 사용자', email=NULL, password_hash=NULL, plan='free',
+                               plan_expires_at=NULL, withdrawn_at=now() WHERE user_id=%s""", (user,))
+    response = Response(status_code=204, headers=NO_STORE)
+    _clear_cookie(response, "session")
+    return response
 
 
 @router.post("/logout", status_code=204)

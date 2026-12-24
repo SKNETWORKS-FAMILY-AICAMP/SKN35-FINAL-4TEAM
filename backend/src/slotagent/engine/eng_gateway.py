@@ -367,7 +367,7 @@ class GatewayAttempt:
         """확인 도구와 쓰기. 우리 실행 루프(engine/loop.py)와 같은 순서로 검사하고 기록합니다."""
         definition = self.proxy.builtins.get(name) or self.allowed[name]
         try:
-            if next(Draft202012Validator(definition["parameters"]).iter_errors(args), None) is not None:
+            if next(Draft202012Validator(definition["parameters"]).iter_errors(self.proxy.without_nulls(name, args)), None) is not None:
                 raise ValueError
             args = self.proxy.normalize(name, args)
         except ValueError as exc:

@@ -18,6 +18,7 @@
             "invalid_spec",
             "invalid_plan",
             "limit_exceeded",
+            "subscription_required",
             "baseline_exists",
             "label_taken",
             "wrong_slot",
@@ -42,6 +43,48 @@
             "string",
             "null"
           ]
+        }
+      }
+    },
+    "github_spec_request": {
+      "description": "공개 GitHub 저장소의 단일 명세 가져오기 (등록 전, DB 쓰기 없음). ref 생략 시 기본 브랜치.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "path"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 140
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "ref": {
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "github_spec_response": {
+      "description": "UTF-8 명세 파일 원문. 기존 파일 업로드 검증에 전달한다.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "filename",
+        "content"
+      ],
+      "properties": {
+        "filename": {
+          "type": "string"
+        },
+        "content": {
+          "type": "string"
         }
       }
     },
@@ -679,7 +722,8 @@
         "analysis_id",
         "is_interim",
         "comparisons",
-        "reports"
+        "reports",
+        "primary_report_id"
       ],
       "properties": {
         "experiment_id": {
@@ -755,22 +799,21 @@
             "type": "object",
             "additionalProperties": false,
             "required": [
-              "report_id",
-              "kind"
+              "report_id"
             ],
             "properties": {
               "report_id": {
                 "$ref": "common.schema.json#/$defs/id"
-              },
-              "kind": {
-                "enum": [
-                  "one_pager",
-                  "detail",
-                  "unified"
-                ]
               }
             }
           }
+        },
+        "primary_report_id": {
+          "description": "서버가 선택한 통합 리포트 ID. 통합 리포트가 없는 기존 기록이나 아직 생성 전이면 null.",
+          "oneOf": [
+            {"$ref": "common.schema.json#/$defs/id"},
+            {"type": "null"}
+          ]
         }
       }
     },
@@ -791,7 +834,7 @@
           "$ref": "common.schema.json#/$defs/id"
         },
         "content": {
-          "$ref": "report_content.schema.json"
+          "$ref": "public_report_content.schema.json"
         }
       }
     },

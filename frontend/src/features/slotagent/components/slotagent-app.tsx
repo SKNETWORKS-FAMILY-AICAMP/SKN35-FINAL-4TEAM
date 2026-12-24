@@ -21,6 +21,7 @@ import { bestCandidate, candidates, percent, sampleAgent, steps, won, defaultDes
 import { exampleLimits, exampleRange, explainVerdict, rangeText, slowAnswers, verdictFor } from "@/features/slotagent/mocks/example-verdict";
 import { RangeFigure } from "./range-figure";
 import { readDemo, saveDemo } from "@/features/slotagent/storage";
+import { type Agent, listAgents } from "../api";
 
 type View = "home" | "test" | "agents" | "history" | "account";
 const navigation = [{ id: "home", label: "홈", icon: Home }, { id: "test", label: "새 비교", icon: Plus }, { id: "agents", label: "내 에이전트", icon: Bot }, { id: "history", label: "비교 기록", icon: History }, { id: "account", label: "설정", icon: UserRound }] as const;
@@ -40,6 +41,13 @@ function readDraft(): { preference: string; targets: string[]; design: TrialDesi
 }
 function ScreenTitle({ title, children }: { title: string; children?: React.ReactNode }) { return <div className="screen-title"><h1 tabIndex={-1}>{title}</h1>{children && <p className="muted">{children}</p>}</div>; }
 
+/** 서버에 등록한 에이전트의 바꿀 수 있는 자리마다 실제 비교 만들기로 가는 버튼. */
+function CompareLinks({ agent, versionId, slots, locked }: { agent: string; locked: boolean; versionId?: number | null; slots?: { id: number; name: string }[] }) {
+  if (locked) return <p className="small muted">러너 연결은 Plus 요금제에서 쓸 수 있어요. <Link className="underline" href="/pricing">요금제 보기</Link></p>;
+  if (!versionId || !slots?.length) return <p className="small muted">이 에이전트에는 바꿔서 비교할 수 있는 부분이 없어요.</p>;
+  return slots.map((slot) => <Button key={slot.id} asChild><a href={`/live?version=${versionId}&slot=${slot.id}`} aria-label={`${agent} ${slot.name} 비교 만들기`}>{slot.name} 비교 만들기</a></Button>);
+}
+
 export function SlotAgentApp() {
   usePageFade();
   const account = useAccount();
@@ -47,6 +55,9 @@ export function SlotAgentApp() {
   const [step, setStep] = useState(0);
   const [reached, setReached] = useState(0);
   const [agents, setAgents] = useState<DemoAgent[]>([]);
+  const [serverAgents, setServerAgents] = useState<Agent[] | null>(null); // 계정에 등록된 목록. 다른 브라우저나 API 로 등록한 것도 있다
+  const [agentsFailed, setAgentsFailed] = useState(false);
+  const [agentsRound, setAgentsRound] = useState(0);
   const [history, setHistory] = useState<DemoComparison[]>([]);
   const [selected, setSelected] = useState("sample");
   const [selectedCandidates, setSelectedCandidates] = useState<CandidateId[]>(["C", "A"]);
@@ -119,6 +130,31 @@ export function SlotAgentApp() {
     window.addEventListener("popstate", listener);
     return () => window.removeEventListener("popstate", listener);
   }, []);
+  const signedIn = account.status === "in";
+  useEffect(() => {
+    if (registering || !signedIn) return;
+    let active = true;
+    listAgents().then((list) => { if (active) { setServerAgents(list); setAgentsFailed(false); } })
+      .catch(() => { if (active) setAgentsFailed(true); });
+    return () => { active = false; };
+  }, [view, registering, signedIn, agentsRound]);
+  // 이 브라우저에 연결 정보가 있는 에이전트는 그 카드로 보여 주고, 나머지만 서버 목록에서 더한다.
+  // 예전에 등록해 번호나 자리가 빠진 카드는 서버 목록의 값으로 채운다.
+  const knownAgents = agents.map((a) => {
+    const saved = a.serverVersionId ? serverAgents?.find((s) => s.agent_id === a.serverAgentId || s.agent_version_id === a.serverVersionId) : undefined;
+    return saved?.agent_version_id ? { ...a, serverAgentId: saved.agent_id, serverVersionId: saved.agent_version_id, serverSlots: saved.slots } : a;
+  });
+  const serverOnly = signedIn ? (serverAgents ?? []).filter((s) => !s.archived && !knownAgents.some((a) => a.serverAgentId === s.agent_id)) : [];
+  // 러너는 구독에서만 쓴다. 구독이 끝나도 러너 에이전트는 목록에 남으므로 비교 만들기도 막는다.
+  const free = account.status === "in" && account.me.plan === "free";
+  const runnerIds = new Set(serverAgents?.filter((s) => s.runner).map((s) => s.agent_id));
+  const isRunner = (id?: number) => id !== undefined && runnerIds.has(id);
+  // 새 비교 1단계에 예시와 함께 보여 줄, 서버에 등록한 에이전트
+  const registered = [
+    ...knownAgents.filter((a) => a.serverVersionId).map((a) => ({ key: a.id, name: a.name, agentId: a.serverAgentId, versionId: a.serverVersionId, slots: a.serverSlots, runner: isRunner(a.serverAgentId) })),
+    ...serverOnly.map((s) => ({ key: `server-${s.agent_id}`, name: s.name, agentId: s.agent_id, versionId: s.agent_version_id, slots: s.slots, runner: s.runner })),
+  ];
+  const agentsLoading = account.status === "checking" || (signedIn && !serverAgents && !agentsFailed);
   useEffect(() => { if (view === "account" && (account.status === "out" || account.status === "off")) setView("home"); }, [view, account.status]);
   // 등록은 서버에 저장하므로 로그인이 필요하다. 주소로 바로 들어와도 로그인 페이지로 보낸다 (뒤로 가기로 다시 오지 않게 replace).
   // 새 비교·내 에이전트·비교 기록도 로그인한 뒤에만 연다(예시 비교 포함). 로그인 전에 주소로 들어오면 로그인 페이지로 보낸다.
@@ -249,7 +285,7 @@ export function SlotAgentApp() {
     }
     setView(wanted === "agents" || wanted === "history" || wanted === "account" ? wanted : "home");
   }
-  function navigate(next: View, only = testAgents.length === 1 ? testAgents[0].id : "") {
+  function navigate(next: View, only = testAgents.length === 1 && !registered.length ? testAgents[0].id : "") {
     if (running) { setLeaveTo(next); return; } // 재생 중 메뉴 이동은 중단할지 먼저 묻는다
     setRegistering(false); setLiveId(null); setView(next);
     // 고를 에이전트가 하나뿐이면 1단계를 건너뛴다. 2단계 위쪽에서 다른 에이전트로 바꿀 수 있다.
@@ -312,6 +348,10 @@ export function SlotAgentApp() {
     setToast(archived ? `‘${name}’ 에이전트를 보관했어요. ‘내 계정 보기’에서 되돌릴 수 있어요.` : `‘${name}’ 에이전트를 삭제했어요.`);
     requestAnimationFrame(() => { const h = document.querySelector<HTMLElement>("main h1"); if (h) { h.tabIndex = -1; h.focus(); } }); // 지운 카드에 있던 초점을 제목으로
   }
+  function archivedAgent(id: string, name: string, serverAgentId?: number) {
+    setServerAgents((prev) => prev && prev.filter((a) => a.agent_id !== serverAgentId));
+    removeAgent(id, name, true);
+  }
   function chooseAgent(id: string) { setSelected(id); setReached(0); setComparison(null); }
   const allCandidates: CandidateId[] = ["B", ...selectedCandidates];
   const showSteps = view === "test" && !registering && !(publicExample && account.status === "out"); // 로그인 전 예시 결과는 다른 단계로 갈 수 없다
@@ -331,13 +371,16 @@ export function SlotAgentApp() {
     </header>}
     <div className={onHome ? "home-wrap" : "wrap"}><main ref={main} id="main-content">
       {storageWarning && <div className="banner" role="status">브라우저 저장 공간을 사용할 수 없어 새로고침하면 변경 내용이 사라질 수 있어요.</div>}
-      {needsLogin && (account.status === "out" || account.status === "checking") ? null : registering ? <Registration method={regPlace.method} step={regPlace.step} onPlace={(method, nextStep, replace) => { if (replace) replaceNext.current = true; setRegDone(false); setRegPlace({ method, step: nextStep }); }} onRegistered={(agent) => { setRegDone(true); setAgents((prev) => [...prev.filter((a) => a.id !== agent.id), agent]); }} onCancel={() => setRegistering(false)} onSave={(agent) => { setAgents((prev) => [...prev.filter((a) => a.id !== agent.id), agent]); setSelected(agent.id); setRegistering(false); setView(agent.serverVersionId ? "agents" : "test"); if (agent.serverVersionId) setSelected("sample"); setStep(0); setReached(0); setToast(agent.serverVersionId ? "에이전트를 서버에 등록했어요." : "등록 정보를 저장했어요. 비교할 에이전트를 확인해 주세요."); }} /> : <>
+      {needsLogin && (account.status === "out" || account.status === "checking") ? null : registering ? <Registration method={regPlace.method} step={regPlace.step} runnerLocked={free} onPlace={(method, nextStep, replace) => { if (replace) replaceNext.current = true; setRegDone(false); setRegPlace({ method, step: nextStep }); }} onRegistered={(agent) => { setRegDone(true); setAgents((prev) => [...prev.filter((a) => a.id !== agent.id), agent]); }} onCancel={() => setRegistering(false)} onSave={(agent) => { setAgents((prev) => [...prev.filter((a) => a.id !== agent.id), agent]); setSelected(agent.id); setRegistering(false); setView(agent.serverVersionId ? "agents" : "test"); if (agent.serverVersionId) setSelected("sample"); setStep(0); setReached(0); setToast(agent.serverVersionId ? "에이전트를 서버에 등록했어요." : "등록 정보를 저장했어요. 비교할 에이전트를 확인해 주세요."); }} /> : <>
         {view === "home" && <HomePage account={account} theme={theme} dailyCalls={dailyCalls} onTheme={() => setTheme(theme === "light" ? "dark" : "light")} onNavigate={navigate} onStart={() => navigate("test")} onExample={openExample} onRegister={openRegistration} />}
 
-        {view === "agents" && <><div className="heading-row"><ScreenTitle title="내 에이전트">우리 팀 에이전트와 연결 정보를 한곳에서 확인해요.</ScreenTitle><Button onClick={() => setRegistering(true)}><Plus size={16} /> 에이전트 등록</Button></div>{!agents.length ? <div className="card empty"><Bot size={44} /><h2>첫 에이전트를 등록해 볼까요?</h2><p>API, 설정 파일, Runner 중 편한 방식으로 시작해요.</p><Button onClick={() => setRegistering(true)}>에이전트 등록하기</Button><Button variant="outline" className="ml-3" onClick={() => { ensureSample(); setToast("예시 에이전트를 추가했어요."); }}>예시 에이전트 추가</Button></div> : <div className="agent-grid">{agents.map((a) => <article className="select-card" key={a.id}><div className="row"><span className="service-icon"><Bot size={22} /></span><span className="pill b">{a.method === "example" ? "예시" : a.serverVersionId ? "서버 등록됨" : "등록 정보 저장됨"}</span></div><h2 className="card-name">{a.name}</h2><p>{a.job}</p><p>{a.model} · {a.discovery === "pending" ? "도구 탐색 대기" : `${a.tools.length}개 연결 구성`}</p><div className="service-tags">{a.tools.map((t, i) => <span className="pill" key={`${t}-${i}`}>{t}</span>)}</div><div className="agent-actions">{a.serverVersionId ? (a.serverSlots?.length ? a.serverSlots.map((slot) => <Button key={slot.id} asChild><a href={`/live?version=${a.serverVersionId}&slot=${slot.id}`}>{slot.name} 비교 만들기</a></Button>) : <p className="small muted">서버 버전 #{a.serverVersionId} · 예전에 등록해서 여기서는 비교를 만들 수 없어요.</p>) : <Button variant="outline" onClick={() => { chooseAgent(a.id); setView("test"); setStep(0); }}>이 에이전트로 비교</Button>}{a.serverVersionId ? <AgentArchive name={a.name} serverAgentId={a.serverAgentId} onArchived={() => removeAgent(a.id, a.name, true)} /> : <AgentDelete name={a.name} onDelete={() => removeAgent(a.id, a.name)} />}</div></article>)}<button className="agent-add" onClick={() => setRegistering(true)}><Plus size={24} /> 새 에이전트 등록</button></div>}</>}
+        {view === "agents" && <><div className="heading-row"><ScreenTitle title="내 에이전트">우리 팀 에이전트와 연결 정보를 한곳에서 확인해요.</ScreenTitle><Button onClick={() => setRegistering(true)}><Plus size={16} /> 에이전트 등록</Button></div>
+          {agentsFailed && <div role="alert" className="banner my-2">서버에 등록된 에이전트를 불러오지 못했어요.<Button variant="outline" size="sm" onClick={() => { setAgentsFailed(false); setAgentsRound((n) => n + 1); }}>다시 불러오기</Button></div>}
+          {agentsLoading && <p role="status" className="muted">불러오고 있어요.</p>}
+          {!agents.length && !serverOnly.length ? !agentsLoading && !agentsFailed && <div className="card empty"><Bot size={44} /><h2>첫 에이전트를 등록해 볼까요?</h2><p>API, 설정 파일, Runner 중 편한 방식으로 시작해요.</p><Button onClick={() => setRegistering(true)}>에이전트 등록하기</Button><Button variant="outline" className="ml-3" onClick={() => { ensureSample(); setToast("예시 에이전트를 추가했어요."); }}>예시 에이전트 추가</Button></div> : <div className="agent-grid">{knownAgents.map((a) => <article className="select-card" key={a.id}><div className="row"><span className="service-icon"><Bot size={22} /></span><span className="pill b">{a.method === "example" ? "예시" : a.serverVersionId ? "서버 등록됨" : "등록 정보 저장됨"}</span></div><h2 className="card-name">{a.name}</h2><p>{a.job}</p><p>{a.model} · {a.discovery === "pending" ? "도구 탐색 대기" : `${a.tools.length}개 연결 구성`}</p><div className="service-tags">{a.tools.map((t, i) => <span className="pill" key={`${t}-${i}`}>{t}</span>)}</div><div className="agent-actions">{a.serverVersionId ? <CompareLinks agent={a.name} versionId={a.serverVersionId} slots={a.serverSlots} locked={free && isRunner(a.serverAgentId)} /> : <Button variant="outline" onClick={() => { chooseAgent(a.id); setView("test"); setStep(0); }}>이 에이전트로 비교</Button>}{a.serverVersionId ? <AgentArchive name={a.name} serverAgentId={a.serverAgentId} onArchived={() => archivedAgent(a.id, a.name, a.serverAgentId)} /> : <AgentDelete name={a.name} onDelete={() => removeAgent(a.id, a.name)} />}</div></article>)}{serverOnly.map((a) => <article className="select-card" key={`server-${a.agent_id}`}><div className="row"><span className="service-icon"><Bot size={22} /></span><span className="pill b">서버 등록됨</span></div><h2 className="card-name">{a.name}</h2><p className="small muted">에이전트 #{a.agent_id}{a.runner && " · 러너 연결"}</p><div className="agent-actions"><CompareLinks agent={a.name} versionId={a.agent_version_id} slots={a.slots} locked={free && a.runner} /><AgentArchive name={a.name} serverAgentId={a.agent_id} onArchived={() => archivedAgent(`server-${a.agent_id}`, a.name, a.agent_id)} /></div></article>)}<button className="agent-add" onClick={() => setRegistering(true)}><Plus size={24} /> 새 에이전트 등록</button></div>}</>}
 
         {view === "test" && <>
-          {step === 0 && <><div className="heading-row"><ScreenTitle title="어떤 에이전트로 시험할까요?">고른 에이전트는 그대로 두고, 쓰는 도구만 바꿔 같은 문제를 풀게 해 봐요. 처음이라면 예시 에이전트를 불러와 결과까지 먼저 볼 수 있어요.</ScreenTitle><Button variant="outline" onClick={() => { const had = agents.some((a) => a.id === "sample"); ensureSample(); setReached(0); setComparison(null); setToast(had ? "예시 에이전트를 골랐어요." : "예시 에이전트를 불러왔어요."); }}><Bot size={16} /> 예시 에이전트</Button></div><div className="agent-grid">{!testAgents.length && <div className="empty agent-empty"><Bot size={40} aria-hidden="true" /><h3>아직 비교할 에이전트가 없어요</h3><p>예시 에이전트를 불러오면 결과까지 먼저 볼 수 있어요.</p><Button onClick={() => { const had = agents.some((a) => a.id === "sample"); ensureSample(); setReached(0); setComparison(null); setToast(had ? "예시 에이전트를 골랐어요." : "예시 에이전트를 불러왔어요."); }}>예시 에이전트 불러오기</Button></div>}{testAgents.map((a) => <button key={a.id} className={`select-card ${selected === a.id ? "selected" : ""}`} aria-pressed={selected === a.id} onClick={() => chooseAgent(a.id)}><div className="row"><span className="service-icon"><Bot size={22} /></span><span className={`pill ${a.method === "example" ? "b" : ""}`}>{a.method === "example" ? "예시 에이전트" : "등록한 에이전트"}</span></div><h2 className="card-name">{a.name}</h2><p>{a.job}</p><p className="small muted mt-4">쓰는 도구</p><div className="service-tags mt-2">{a.tools.map((tool, i) => <span className="pill" key={`${tool}-${i}`}>{tool}</span>)}{!a.tools.length && <span className="pill">아직 도구를 확인하지 못했어요</span>}</div></button>)}<button className="agent-add" onClick={() => setRegistering(true)}><Plus size={24} /> 내 에이전트 등록하기</button></div>{agents.some((a) => a.serverSlots?.length) && <p className="small muted mt-4">서버에 등록한 에이전트는 이 예시 흐름이 아니라 실제 API 비교에서 비교해요. <button type="button" className="underline" onClick={() => navigate("agents")}>내 에이전트에서 비교 만들기</button></p>}<div className="page-actions">{!testAgents.some((a) => a.id === selected) && <p className="small muted">에이전트를 등록하거나, 위의 예시 에이전트 버튼으로 불러와 골라 주세요.</p>}<Button disabled={!testAgents.some((a) => a.id === selected)} onClick={() => go(1)}>이 에이전트로 계속하기 <ArrowRight size={16} /></Button></div></>}
+          {step === 0 && <><div className="heading-row"><ScreenTitle title="어떤 에이전트로 시험할까요?">고른 에이전트는 그대로 두고, 쓰는 도구만 바꿔 같은 문제를 풀게 해 봐요. 처음이라면 예시 에이전트를 불러와 결과까지 먼저 볼 수 있어요.</ScreenTitle><Button variant="outline" onClick={() => { const had = agents.some((a) => a.id === "sample"); ensureSample(); setReached(0); setComparison(null); setToast(had ? "예시 에이전트를 골랐어요." : "예시 에이전트를 불러왔어요."); }}><Bot size={16} /> 예시 에이전트</Button></div><div className="agent-grid">{testAgents.map((a) => <button key={a.id} className={`select-card ${selected === a.id ? "selected" : ""}`} aria-pressed={selected === a.id} onClick={() => chooseAgent(a.id)}><div className="row"><span className="service-icon"><Bot size={22} /></span><span className={`pill ${a.method === "example" ? "b" : ""}`}>{a.method === "example" ? "예시 에이전트" : "등록한 에이전트"}</span></div><h2 className="card-name">{a.name}</h2><p>{a.job}</p><p className="small muted mt-4">쓰는 도구</p><div className="service-tags mt-2">{a.tools.map((tool, i) => <span className="pill" key={`${tool}-${i}`}>{tool}</span>)}{!a.tools.length && <span className="pill">아직 도구를 확인하지 못했어요</span>}</div></button>)}{registered.map((a) => <article className="select-card" key={a.key}><div className="row"><span className="service-icon"><Bot size={22} /></span><span className="pill b">서버 등록됨</span></div><h2 className="card-name">{a.name}</h2><p className="small muted">{a.agentId ? `에이전트 #${a.agentId}` : `버전 #${a.versionId}`}{a.runner && " · 러너 연결"}</p><div className="agent-actions"><CompareLinks agent={a.name} versionId={a.versionId} slots={a.slots} locked={free && a.runner} /></div></article>)}<button className="agent-add" onClick={() => setRegistering(true)}><Plus size={24} /> 내 에이전트 등록하기</button></div>{agentsLoading && <p role="status" className="muted mt-4">등록한 에이전트를 불러오고 있어요.</p>}{agentsFailed && <div role="alert" className="banner mt-4">서버에 등록된 에이전트를 불러오지 못했어요.<Button variant="outline" size="sm" onClick={() => { setAgentsFailed(false); setAgentsRound((n) => n + 1); }}>다시 불러오기</Button></div>}{registered.length > 0 && <p className="small muted mt-4">서버에 등록한 에이전트는 ‘비교 만들기’를 누르면 실제 비교 화면으로 가요. 아래 ‘계속하기’는 예시 흐름이에요.</p>}<div className="page-actions">{!testAgents.some((a) => a.id === selected) && <p className="small muted">에이전트를 등록하거나, 위의 예시 에이전트 버튼으로 불러와 골라 주세요.</p>}<Button disabled={!testAgents.some((a) => a.id === selected)} onClick={() => go(1)}>이 에이전트로 계속하기 <ArrowRight size={16} /></Button></div></>}
 
           {step === 1 && <><ScreenTitle title="어떤 도구를 바꿔 볼까요?">에이전트가 GitHub를 읽을 때 쓰는 도구를 바꿔 봐요. 지금 도구와 겨룰 후보를 골라 주세요.</ScreenTitle><p className="agent-line">시험할 에이전트 <b>{current.name}</b>{!settingsLocked && <> · <button type="button" className="underline" onClick={() => go(0)}>다른 에이전트 고르기</button></>}</p><div className="card"><div className="row"><span className="service-icon"><Github size={23} /></span><div><p className="small muted">바꿔 볼 부분</p><h2>GitHub 조회</h2><p className="small muted">이슈 · PR · 배포 기록을 읽어 오는 도구들</p></div><span className="pill b ml-auto">{capable ? "비교할 수 있어요" : current.method === "api" ? "지금 상태만 점검 가능" : "도구를 아직 몰라요"}</span></div></div>{settingsLocked ? <div className="banner settings-locked mb-5" role="status"><b>이 후보들로 이미 비교를 시작해서 잠가 뒀어요.</b><p>다른 후보로 보려면 새 비교로 시작해 주세요. 지금 결과는 비교 기록에 그대로 남아요.</p><div className="row mt-2"><Button variant="outline" size="sm" onClick={startOver}>이 설정에서 새 비교 시작하기</Button></div></div> : <p className="small muted mb-5">지금 쓰는 도구는 기준이 되어 늘 함께 시험해요. 후보를 하나 이상 골라 주세요.</p>}<div className="grid g3">{(["B", "C", "A"] as CandidateId[]).map((id) => <label className={`select-card ${id !== "B" && selectedCandidates.includes(id) ? "selected" : ""}`} key={id}><div className="row"><span className={`pill ${id === "B" ? "" : "b"}`}>{id === "B" ? "비교 기준" : "비교 후보"}</span><input aria-label={`${candidates[id].name} 비교에 포함`} type="checkbox" checked={id === "B" || selectedCandidates.includes(id)} disabled={id === "B" || !capable || settingsLocked} onChange={() => toggleCandidate(id)} /></div><h2 className="card-name">{candidates[id].name}</h2><strong className="text-3xl">{candidates[id].size}<small className="text-sm font-normal muted">개 도구</small></strong><p>{candidates[id].description}</p></label>)}</div>{!capable && <div className="banner mt-6">{current.method === "api" ? "API로 연결한 에이전트는 지금 상태만 점검할 수 있어요. 도구를 바꿨을 때 좋아지는지는 아직 알려 드리지 못하고, 점검 기능도 준비 중이에요." : "이 에이전트가 GitHub를 읽는 도구를 쓰는지 아직 확인하지 못해 비교할 수 없어요."} <button className="underline" onClick={() => { ensureSample(); setReached(1); }}>예시 에이전트로 전환하기</button></div>}{!selectedCandidates.length && <p className="err mt-4" role="alert">겨룰 후보를 하나 이상 골라 주세요.</p>}<div className="page-actions"><Button variant="outline" onClick={() => go(0)}>이전</Button>{settingsLocked ? <Button onClick={() => go(2)}>설정 보기 <ArrowRight size={16} /></Button> : <Button disabled={!capable || !selectedCandidates.length} onClick={() => go(2)}>이 후보들로 비교 조건 정하기 <ArrowRight size={16} /></Button>}</div></>}
 

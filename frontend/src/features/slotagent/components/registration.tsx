@@ -7,14 +7,14 @@ import { Button } from "@/components/ui/button";
 import { sampleAgent, type DemoAgent, type ToolAccess } from "@/features/slotagent/mocks/demo";
 
 import type { RegisterAgentRequest, RegisterAgentResponse } from "@/types/contracts";
-import { registerAgent } from "../api";
-import { modelProviders, readAgentSpec } from "../spec-upload";
+import { importGithubSpec, registerAgent } from "../api";
+import { modelProviders, parseGithubFileUrl, readAgentSpec } from "../spec-upload";
 import { AgentSettings, ToolSafety } from "./agent-settings";
 
 export type RegistrationMethod = "api" | "file" | "runner";
 type Method = RegistrationMethod;
 const methods = {
-  file: { title: "설정 파일로 등록", description: "에이전트 설정 파일(JSON·YAML)을 올려 서버에 등록해요.", icon: FileJson, soon: false },
+  file: { title: "설정 파일로 등록", description: "에이전트 설정 파일(JSON·YAML)을 직접 올리거나 GitHub에서 가져와 등록해요.", icon: FileJson, soon: false },
   runner: { title: "내 PC에서 실행해 연결", description: "설정 파일을 서버에 등록하고, 연결 코드로 내 PC나 CI의 Runner를 연결해요.", icon: Laptop, soon: false },
   api: { title: "API 주소로 점검", description: "API 주소로 지금 상태만 점검하는 방식이에요. 도구를 바꿔 비교할 수는 없어요.", icon: Cable, soon: true },
 };
@@ -24,8 +24,8 @@ type Draft = { name: string; job: string; model: string; prompt: string; provide
 function readDraft(): Partial<Draft> { try { return JSON.parse(sessionStorage.getItem(DRAFT) || "{}") ?? {}; } catch { return {}; } }
 function clearDraft() { try { sessionStorage.removeItem(DRAFT); } catch { /* 저장소를 못 쓰면 지울 것도 없다 */ } }
 
-export function Registration({ method, step, onPlace, onRegistered, onSave: save, onCancel }: {
-  method: Method | null; step: number; onPlace: (method: Method | null, step: number, replace?: boolean) => void; onRegistered?: (agent: DemoAgent) => void;
+export function Registration({ method, step, runnerLocked, onPlace, onRegistered, onSave: save, onCancel }: {
+  method: Method | null; step: number; /** Free 요금제라 러너 방식을 고를 수 없음 */ runnerLocked: boolean; onPlace: (method: Method | null, step: number, replace?: boolean) => void; onRegistered?: (agent: DemoAgent) => void;
   onSave: (agent: DemoAgent) => void; onCancel: () => void;
 }) {
   const setMethod = (next: Method | null) => onPlace(next, 0);
@@ -49,6 +49,10 @@ export function Registration({ method, step, onPlace, onRegistered, onSave: save
   const [discovery, setDiscovery] = useState<DemoAgent["discovery"]>(draft.discovery ?? "pending");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [githubUrl, setGithubUrl] = useState("");
+  const [githubRepo, setGithubRepo] = useState("");
+  const [githubRef, setGithubRef] = useState("");
+  const [githubPath, setGithubPath] = useState("");
   const [leaving, setLeaving] = useState(false); // 입력을 버리고 나가기 전에 한 번 묻는다
   const heading = useRef<HTMLHeadingElement>(null);
   const stay = useRef<HTMLButtonElement>(null);
@@ -68,6 +72,13 @@ export function Registration({ method, step, onPlace, onRegistered, onSave: save
     if (!ready) onPlace(method, 0, true);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [method, step]);
+  // Free 요금제가 러너 등록 주소로 바로 들어오면 방식 고르기로 돌린다. 서버도 등록·연결·시작을 막는다.
+  const usesFile = method === "file" || method === "runner"; // 둘 다 설정 파일을 서버에 등록한다
+  const blocked = runnerLocked && method === "runner";
+  useEffect(() => {
+    if (blocked) onPlace(null, 0, true);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [blocked]);
   // 단계가 바뀌면 새 제목으로 초점을 옮겨 화면 낭독기가 읽게 한다.
   useEffect(() => {
     setLeaving(false);
@@ -78,13 +89,15 @@ export function Registration({ method, step, onPlace, onRegistered, onSave: save
   useEffect(() => { if (leaving) stay.current?.focus(); }, [leaving]);
   const leaveConfirm = leaving && <div className="leave-confirm" role="group" aria-labelledby="leave-question"><p id="leave-question"><b>입력한 내용을 지우고 나갈까요?</b> 지우면 되살릴 수 없어요.</p><div className="row"><Button ref={stay} variant="outline" onClick={() => setLeaving(false)}>계속 입력하기</Button><Button onClick={leave}>지우고 나가기</Button></div></div>;
 
-  async function readFile(upload?: File) {
+  async function readFile(source?: File | (() => Promise<File>)) {
+    if (loading) return;
     setError(""); setFile(""); setUploaded(null); setTools([]); setAccess([]);
     setConfirmed(false); setDiscovery("pending"); setWriteMode("mock");
-    if (!upload) return;
+    if (!source) return;
 
     setLoading(true);
     try {
+      const upload = typeof source === "function" ? await source() : source;
       const data = await readAgentSpec(upload, method === "runner" ? "runner" : "spec_upload");
       const { version } = data;
       const unsupported = version.spec.tools.filter((tool) => tool.write_mode === "test_space").map((tool) => tool.name);
@@ -105,6 +118,24 @@ export function Registration({ method, step, onPlace, onRegistered, onSave: save
     }
   }
 
+  function fillGithubAddress() {
+    try {
+      const parsed = parseGithubFileUrl(githubUrl);
+      setGithubRepo(parsed.repository); setGithubRef(parsed.ref ?? ""); setGithubPath(parsed.path); setError("");
+    } catch (e) { setError(e instanceof Error ? e.message : "GitHub 파일 주소를 확인해 주세요."); }
+  }
+
+  function readGithub() {
+    if (!githubRepo.trim() || !githubPath.trim()) {
+      setError("GitHub 저장소와 파일 경로를 입력해 주세요.");
+      return;
+    }
+    void readFile(async () => {
+      const data = await importGithubSpec({ repository: githubRepo.trim(), path: githubPath.trim(), ref: githubRef.trim() });
+      return new File([data.content], data.filename);
+    });
+  }
+
   async function next() {
     if (loading || receipt) return;
     setError("");
@@ -113,13 +144,13 @@ export function Registration({ method, step, onPlace, onRegistered, onSave: save
         try { const parsed = new URL(url); if (!["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password || parsed.search || parsed.hash) throw new Error(); }
         catch { setError("http:// 또는 https://로 시작하고, 아이디·비밀번호나 ?·# 뒤의 값이 없는 주소를 넣어 주세요."); return; }
       }
-      if ((method === "file" || method === "runner") && !uploaded) { setError("먼저 JSON·YAML 설정 파일을 골라 주세요."); return; }
+      if (usesFile && !uploaded) { setError("먼저 JSON·YAML 설정 파일을 골라 주세요."); return; }
       if (!name.trim() || (method === "api" && !job.trim())) { setError("에이전트 이름과 맡은 일을 입력해 주세요."); return; }
     }
     if (step === 0 && (!prompt.trim() || !model.trim() || !Number.isFinite(temperature) || temperature < 0 || temperature > 2)) { setError("기본 지시와 모델 버전을 입력하고, 답변 다양성(온도)은 0~2 사이로 맞춰 주세요."); return; }
     if (step === 1 && tools.length && (access.some((t) => t.access === "unknown") || !confirmed)) { setError("도구마다 읽기·쓰기를 고르고, 아래 확인란에 체크해 주세요."); return; }
     if (step < 2) setStep(step + 1);
-    else if ((method === "file" || method === "runner") && uploaded) {
+    else if (usesFile && uploaded) {
       setLoading(true);
       try {
         const updatedTools = uploaded.version.spec.tools.map((tool, index) => {
@@ -180,14 +211,31 @@ export function Registration({ method, step, onPlace, onRegistered, onSave: save
     </Button>)}</div>
   </section>;
 
-  if (!method) return <><div className="screen-title"><h1 ref={heading} tabIndex={-1}>에이전트를 어떻게 등록할까요?</h1><p className="muted">편한 방식으로 시작해요. 쓰고 있는 에이전트 설정은 바뀌지 않아요.</p></div>{(() => { const card = ([id, item]: [string, (typeof methods)[Method]]) => <button className={`select-card${item.soon ? " soon" : ""}`} key={id} onClick={() => { if (id !== method) { setUploaded(null); setTools([]); setAccess([]); setFile(""); setDiscovery("pending"); setConfirmed(false); setWriteMode("mock"); } setError(""); setMethod(id as Method); }}><span className="service-icon"><item.icon size={22} /></span><h3>{item.title}{item.soon && <span className="pill soon">준비 중</span>}</h3><p>{item.description}</p></button>;
+  if (!method || blocked) return <><div className="screen-title"><h1 ref={heading} tabIndex={-1}>에이전트를 어떻게 등록할까요?</h1><p className="muted">편한 방식으로 시작해요. 쓰고 있는 에이전트 설정은 바뀌지 않아요.</p></div>{(() => { const card = ([id, item]: [string, (typeof methods)[Method]]) => id === "runner" && runnerLocked ? <Link className="select-card soon" key={id} href="/pricing"><span className="service-icon"><item.icon size={22} /></span><h3>{item.title}<span className="pill soon">Plus</span></h3><p>{item.description}</p><p><b>Plus 요금제에서 쓸 수 있어요.</b> 요금제 보기</p></Link> : <button className={`select-card${item.soon ? " soon" : ""}`} key={id} onClick={() => { if (id !== method) { setUploaded(null); setTools([]); setAccess([]); setFile(""); setDiscovery("pending"); setConfirmed(false); setWriteMode("mock"); } setError(""); setMethod(id as Method); }}><span className="service-icon"><item.icon size={22} /></span><h3>{item.title}{item.soon && <span className="pill soon">준비 중</span>}</h3><p>{item.description}</p></button>;
     const list = Object.entries(methods) as [string, (typeof methods)[Method]][];
     return <><div className="connect-options ready">{list.filter(([, item]) => !item.soon).map(card)}</div><section className="soon-methods" aria-labelledby="soon-title"><h2 id="soon-title">준비 중인 방식</h2><p className="small muted">아직 실제로 연결하지 않아요. 고르면 이름·지시 같은 기본 정보만 이 브라우저에 저장돼요.</p><div className="connect-options">{list.filter(([, item]) => item.soon).map(card)}</div></section></>; })()}<div className="card" style={{ marginTop: 24 }}><div className="row"><Braces size={22} /><div><h3>연결 없이 먼저 둘러볼래요</h3><p className="small muted">GitHub 도우미 예시로 비교 과정을 체험해요.</p></div><Button variant="outline" className="ml-auto" onClick={() => onSave({ ...sampleAgent })}>예시 에이전트 사용하기</Button></div></div><Button variant="ghost" onClick={leave}><ArrowLeft size={16} /> 돌아가기</Button>{leaveConfirm}</>;
 
   return <div className="registration"><Button variant="ghost" size="sm" disabled={loading} onClick={() => { if (step) setStep(step - 1); else { setMethod(null); setError(""); } }}><ArrowLeft size={16} /> {step ? "이전 단계" : "등록 방식 다시 고르기"}</Button><div className="screen-title mt-6"><p className="small muted mb-2">{step + 1} / 3 · {methods[method].title}</p><h1 ref={heading} tabIndex={-1}>{["에이전트를 소개해 주세요", "도구 정보를 확인해 주세요", "이 정보로 등록할까요?"][step]}</h1></div><div className="card">
-    {step === 0 && <>{method === "api" && <div className="field"><label htmlFor="api-url">API 주소</label><input id="api-url" type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://example.com/agent" /><small>아이디·비밀번호나 키가 들어 있지 않은 주소를 넣어 주세요. 지금은 이 주소로 요청을 보내지 않아요.</small><Link className="underline" href="/api-diagnostics">서버에 미리 정해 둔 API로 기본 진단 해 보기</Link></div>}{(method === "file" || method === "runner") && <div className="field"><label htmlFor="config-file">설정 파일 (JSON·YAML)</label><div className="file-pick"><input id="config-file" className="file-input" type="file" disabled={loading} accept=".json,.yaml,.yml" onChange={(e) => void readFile(e.target.files?.[0])} /><label htmlFor="config-file" className="btn" aria-hidden="true">파일 고르기</label><span className="file-name" aria-hidden="true">{file || "아직 고른 파일이 없어요"}</span></div><small>{loading ? "파일을 읽고 있어요…" : file ? `${file} 내용을 불러왔어요. 아래 칸에 채워 두었어요.` : "1MB 이하의 JSON·YAML 설정 파일을 골라 주세요. 처음이라면 예시 파일을 받아 고쳐 써 보세요."}</small><div className="flex flex-wrap gap-4"><a href={method === "runner" ? "/examples/runner-spec.json" : "/examples/agent-spec.json"} download>JSON 예시 받기</a><a href={method === "runner" ? "/examples/runner-spec.yaml" : "/examples/agent-spec.yaml"} download>YAML 예시 받기</a></div></div>}{method === "runner" && <p className="banner">Runner용 설정 파일(connection_type: runner)을 서버에 등록하면 연결 코드를 받을 수 있어요. API 키·토큰·개인키는 파일에 넣지 말고 Runner를 돌릴 PC에만 두세요.</p>}<p className="small muted">* 표시는 꼭 채워야 하는 칸이에요.</p><div className="field"><label htmlFor="agent-name">에이전트 이름 <span className="muted">*</span></label><input id="agent-name" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} placeholder="예: 우리 팀 GitHub 도우미" /></div><div className="field"><label htmlFor="agent-job">어떤 일을 맡고 있나요? <span className="muted">*</span></label><textarea id="agent-job" maxLength={1000} value={job} onChange={(e) => setJob(e.target.value)} placeholder="예: 배포 상태와 이슈, PR을 찾아 팀에 알려줘요." /></div><AgentSettings prompt={prompt} provider={provider} model={model} temperature={temperature} onChange={(value) => { if (value.prompt !== undefined) setPrompt(value.prompt); if (value.provider !== undefined) setProvider(value.provider); if (value.model !== undefined) setModel(value.model); if (value.temperature !== undefined) setTemperature(value.temperature); }} /></>}
-    {step === 1 && <>{method === "api" && <div className="banner"><b>API 주소 방식은 지금 상태를 점검만 해요.</b><p>설정을 바꿔 실행할 수 없어서, 바꿔도 될지에 대한 판정(채택·기각 등)은 드리지 않아요. 실제 연결은 아직 준비 중이에요.</p><label className="confirmation-check"><input type="checkbox" checked={dryRun} onChange={(e) => setDryRun(e.target.checked)} />점검하는 동안 에이전트가 바깥에 아무것도 보내거나 고치지 않도록 설정해 두었어요.</label><p className="small">체크해도 SlotAgent가 실제로 확인하지는 않아요. 연결 기능이 준비되면 함께 확인해요.</p></div>}<h2>{method === "file" ? "설정 파일에 적힌 도구" : "에이전트가 쓰는 도구"}</h2>{discovery === "pending" ? <div className="howto"><b>아직 도구를 모르는 상태예요</b><p>실제로 연결되면 도구 목록을 가져와요. 지금은 기본 정보만 저장할 수 있어요.</p></div> : <><p className="muted small mb-4">설정 파일에 적힌 그대로 가져왔어요. 실제로 불러지는지는 아직 확인하지 않았어요.</p>{!tools.length && <p className="small muted">설정 파일에 적힌 도구가 없어요.</p>}</>}<ToolSafety tools={access} writeMode={writeMode} method={method} confirmed={confirmed} onTools={setAccess} onMode={setWriteMode} onConfirm={setConfirmed} /><p className="note mt-6">GitHub 조회 도구가 있어야 다른 GitHub 도구와 바꿔 비교할 수 있어요. 예시 에이전트로 먼저 해 볼 수도 있어요.</p></>}
-    {step === 2 && <><CheckCircle2 size={32} className="text-[var(--green)] mb-6" /><dl className="grid gap-4"><dt>에이전트 이름</dt><dd>{name}</dd><dt>맡은 일</dt><dd>{job}</dd><dt>모델</dt><dd>{provider} · {model} · 답변 다양성 {temperature}</dd><dt>기본 지시</dt><dd className="text-prewrap">{prompt}</dd><dt>쓰기 동작</dt><dd>{access.some((t) => t.access === "write") ? writeMode === "mock" ? "보내지 않고 기록만 남기기" : writeMode === "exclude" ? "쓰기 문제 제외" : "내 테스트 공간에서 실행" : "확인된 쓰기 도구 없음"}</dd><dt>등록 방식</dt><dd>{methods[method].title}</dd><dt>도구</dt><dd>{discovery === "pending" ? "아직 모름" : tools.join(", ") || "적힌 도구 없음"}</dd></dl><p className="note mt-6">{method === "file" || method === "runner" ? "설정 파일 내용과 방금 고른 읽기·쓰기 구분을 서버에 저장해요." : "기본 정보만 이 브라우저에 저장해요. 실제로 연결하지는 않아요."}</p></>}
-    {error && <p role="alert" className="err mt-4">{error}</p>}{leaveConfirm}<div className="page-actions"><Button variant="outline" disabled={loading} onClick={leave}>취소</Button><Button onClick={next} disabled={loading}>{step === 2 ? <><Plus size={16} /> {method === "file" || method === "runner" ? (loading ? "서버에 등록 중…" : "서버에 등록") : "이 브라우저에 저장"}</> : "다음"}</Button></div></div></div>;
+    {step === 0 && <>{method === "api" && <div className="field"><label htmlFor="api-url">API 주소</label><input id="api-url" type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://example.com/agent" /><small>아이디·비밀번호나 키가 들어 있지 않은 주소를 넣어 주세요. 지금은 이 주소로 요청을 보내지 않아요.</small><Link className="underline" href="/api-diagnostics">서버에 미리 정해 둔 API로 기본 진단 해 보기</Link></div>}{usesFile && <div className="field"><label htmlFor="config-file">설정 파일 (JSON·YAML)</label><div className="file-pick"><input id="config-file" className="file-input" type="file" disabled={loading} accept=".json,.yaml,.yml" onChange={(e) => void readFile(e.target.files?.[0])} /><label htmlFor="config-file" className="btn" aria-hidden="true">파일 고르기</label><span className="file-name" aria-hidden="true">{file || "아직 고른 파일이 없어요"}</span></div><small>{loading ? "파일을 읽고 있어요…" : file ? `${file} 내용을 불러왔어요. 아래 칸에 채워 두었어요.` : "1MB 이하의 JSON·YAML 설정 파일을 골라 주세요. 처음이라면 예시 파일을 받아 고쳐 써 보세요."}</small><div className="flex flex-wrap gap-4"><a href={method === "runner" ? "/examples/runner-spec.json" : "/examples/agent-spec.json"} download>JSON 예시 받기</a><a href={method === "runner" ? "/examples/runner-spec.yaml" : "/examples/agent-spec.yaml"} download>YAML 예시 받기</a></div>
+      <fieldset className="grid gap-3 mt-4" disabled={loading}>
+        <legend className="font-semibold">또는 GitHub에서 가져오기</legend>
+        <p className="small muted">공개 저장소의 JSON·YAML 명세 파일 한 개만 가져와요. 비공개 저장소는 파일을 직접 올려 주세요. 코드 실행이나 GitHub 쓰기는 하지 않아요. API 키·비밀번호는 명세에 넣지 마세요.</p>
+        <label htmlFor="github-file-url">GitHub 파일 URL (선택)</label>
+        <div className="flex flex-wrap gap-2">
+          <input id="github-file-url" className="flex-1 min-w-0" value={githubUrl} maxLength={1800} onChange={(e) => setGithubUrl(e.target.value)} placeholder="https://github.com/my-team/my-agent/blob/main/agent-spec.json" />
+          <Button variant="outline" type="button" disabled={!githubUrl.trim()} onClick={fillGithubAddress}>주소에서 정보 채우기</Button>
+        </div>
+        <p className="small muted">아래 저장소·브랜치·경로가 맞는지 확인하세요. 브랜치 이름에 /가 있으면 직접 수정해 주세요.</p>
+        <label htmlFor="github-repo">GitHub 저장소 (owner/repository)</label>
+        <input id="github-repo" value={githubRepo} maxLength={140} onChange={(e) => setGithubRepo(e.target.value)} placeholder="my-team/my-agent" />
+        <label htmlFor="github-ref">브랜치·태그·커밋 (선택)</label>
+        <input id="github-ref" value={githubRef} maxLength={200} onChange={(e) => setGithubRef(e.target.value)} placeholder="기본 브랜치" />
+        <label htmlFor="github-path">명세 파일 경로</label>
+        <input id="github-path" value={githubPath} maxLength={1024} onChange={(e) => setGithubPath(e.target.value)} placeholder="config/agent-spec.yaml" />
+        <Button variant="outline" type="button" disabled={loading || !githubRepo.trim() || !githubPath.trim()} onClick={readGithub}>GitHub 파일 가져오기</Button>
+      </fieldset></div>}{method === "runner" && <p className="banner">설정 파일의 connection_type이 runner여야 해요. 서버에 등록한 뒤 연결 코드를 받아 내 PC나 CI에서 연결해요. API 키는 설정 파일에 넣지 말고 실행할 PC에만 보관하세요.</p>}<p className="small muted">* 표시는 꼭 채워야 하는 칸이에요.</p><div className="field"><label htmlFor="agent-name">에이전트 이름 <span className="muted">*</span></label><input id="agent-name" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} placeholder="예: 우리 팀 GitHub 도우미" /></div><div className="field"><label htmlFor="agent-job">어떤 일을 맡고 있나요? <span className="muted">*</span></label><textarea id="agent-job" maxLength={1000} value={job} onChange={(e) => setJob(e.target.value)} placeholder="예: 배포 상태와 이슈, PR을 찾아 팀에 알려줘요." /></div><AgentSettings prompt={prompt} provider={provider} model={model} temperature={temperature} onChange={(value) => { if (value.prompt !== undefined) setPrompt(value.prompt); if (value.provider !== undefined) setProvider(value.provider); if (value.model !== undefined) setModel(value.model); if (value.temperature !== undefined) setTemperature(value.temperature); }} /></>}
+    {step === 1 && <>{method === "api" && <div className="banner"><b>API 주소 방식은 지금 상태를 점검만 해요.</b><p>설정을 바꿔 실행할 수 없어서, 바꿔도 될지에 대한 판정(채택·기각 등)은 드리지 않아요. 실제 연결은 아직 준비 중이에요.</p><label className="confirmation-check"><input type="checkbox" checked={dryRun} onChange={(e) => setDryRun(e.target.checked)} />점검하는 동안 에이전트가 바깥에 아무것도 보내거나 고치지 않도록 설정해 두었어요.</label><p className="small">체크해도 SlotAgent가 실제로 확인하지는 않아요. 연결 기능이 준비되면 함께 확인해요.</p></div>}<h2>{usesFile ? "설정 파일에 적힌 도구" : "에이전트가 쓰는 도구"}</h2>{discovery === "pending" ? <div className="howto"><b>아직 도구를 모르는 상태예요</b><p>실제로 연결되면 도구 목록을 가져와요. 지금은 기본 정보만 저장할 수 있어요.</p></div> : <><p className="muted small mb-4">설정 파일에 적힌 그대로 가져왔어요. 실제로 불러지는지는 아직 확인하지 않았어요.</p>{!tools.length && <p className="small muted">설정 파일에 적힌 도구가 없어요.</p>}</>}<ToolSafety tools={access} writeMode={writeMode} method={method} confirmed={confirmed} onTools={setAccess} onMode={setWriteMode} onConfirm={setConfirmed} /><p className="note mt-6">GitHub 조회 도구가 있어야 다른 GitHub 도구와 바꿔 비교할 수 있어요. 예시 에이전트로 먼저 해 볼 수도 있어요.</p></>}
+    {step === 2 && <><CheckCircle2 size={32} className="text-[var(--green)] mb-6" /><dl className="grid gap-4"><dt>에이전트 이름</dt><dd>{name}</dd><dt>맡은 일</dt><dd>{job}</dd><dt>모델</dt><dd>{provider} · {model} · 답변 다양성 {temperature}</dd><dt>기본 지시</dt><dd className="text-prewrap">{prompt}</dd><dt>쓰기 동작</dt><dd>{access.some((t) => t.access === "write") ? writeMode === "mock" ? "보내지 않고 기록만 남기기" : writeMode === "exclude" ? "쓰기 문제 제외" : "내 테스트 공간에서 실행" : "확인된 쓰기 도구 없음"}</dd><dt>등록 방식</dt><dd>{methods[method].title}</dd><dt>도구</dt><dd>{discovery === "pending" ? "아직 모름" : tools.join(", ") || "적힌 도구 없음"}</dd></dl><p className="note mt-6">{usesFile ? "설정 파일 내용과 방금 고른 읽기·쓰기 구분을 서버에 저장해요." : "기본 정보만 이 브라우저에 저장해요. 실제로 연결하지는 않아요."}</p></>}
+    {error && <p role="alert" className="err mt-4">{error}</p>}{leaveConfirm}<div className="page-actions"><Button variant="outline" disabled={loading} onClick={leave}>취소</Button><Button onClick={next} disabled={loading}>{step === 2 ? <><Plus size={16} /> {usesFile ? (loading ? "서버에 등록 중…" : "서버에 등록") : "이 브라우저에 저장"}</> : "다음"}</Button></div></div></div>;
 }
 

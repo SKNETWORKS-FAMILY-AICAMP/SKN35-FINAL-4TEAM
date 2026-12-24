@@ -222,7 +222,7 @@ def run_agent(
                     # 저장할 수 없는 인자(NaN·Infinity, 너무 깊은 중첩)는 읽기 도구라도 실행하지 않습니다.
                     if not isinstance(args, dict) or definition is None or not storable_args(args):
                         raise ValueError
-                    if list(Draft202012Validator(definition["parameters"]).iter_errors(args)):
+                    if list(Draft202012Validator(definition["parameters"]).iter_errors(proxy.without_nulls(call.name, args))):
                         raise ValueError
                     if proxy.handles(call.name):
                         args = proxy.normalize(call.name, args)

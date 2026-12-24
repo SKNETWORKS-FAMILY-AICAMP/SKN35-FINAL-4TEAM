@@ -1,4 +1,4 @@
-"""① 요금제 제한: 무료/구독의 등록·러너·비교 횟수·보관 기간. 로그인은 세션 행을 직접 넣습니다. 바깥 요청 없음."""
+"""① 요금제 제한: 무료/구독의 등록·러너·비교 횟수 및 기간 제한 없는 조회. 로그인은 세션 행을 직접 넣습니다. 바깥 요청 없음."""
 
 import copy
 from concurrent.futures import ThreadPoolExecutor
@@ -11,6 +11,7 @@ from test_eng_api import draft as draft
 from test_eng_worker import engine_db as engine_db
 from test_eng_worker import experiment as experiment
 
+from slotagent.api import eng_auth
 from slotagent.api.eng_app import create_app
 from slotagent.common import session
 
@@ -125,32 +126,39 @@ def test_runner_needs_subscription(member):
                  (response.json()["agent_version_id"], response.json()["slots"][0]["slot_id"], exp))
     subscribe(conn, user, "-1 second")
     refused(run(client, exp), "구독")
+    code = f"/api/agents/{response.json()['agent_id']}/runner/link-code"   # 구독이 끝난 뒤에도 남아 있는 러너 에이전트
+    refused(client.post(code), "구독")
+    subscribe(conn, user)
+    assert client.post(code).status_code == 200
 
 
-def test_old_records_are_hidden_not_deleted(member, experiment):
+def test_experiment_access_free_boundary_expiry_and_renewal(member, experiment):
     conn, _, user, client = member
     old = experiment[1]["experiment"]
     paths = [("GET", f"/api/experiments/{old}/status"), ("GET", f"/api/experiments/{old}/results"),
              ("GET", f"/api/experiments/{old}/comparison-summary"), ("POST", f"/api/chat/experiments/{old}/questions")]
 
-    def hidden():
-        bodies = [client.request(m, p, json={"text": "결과 알려줘"} if m == "POST" else None) for m, p in paths]
-        return ["보관 기간" in r.text for r in bodies]
+    def responses():
+        return [client.request(m, p, json={"text": "비용 알려줘"} if m == "POST" else None) for m, p in paths]
 
-    def age(days):
-        conn.execute("SET session_replication_role=replica")   # 잠근 실험의 시각은 트리거가 막으므로 시험에서만 우회
-        conn.execute("UPDATE sa_experiments SET locked_at=now()-make_interval(days => %s) WHERE experiment_id=%s", (days, old))
-        conn.execute("SET session_replication_role=DEFAULT")
-
-    age(6)
-    assert hidden() == [False] * 4
-    age(8)
-    assert hidden() == [True] * 4
-    refused(client.get(paths[0][1]), "7일", 404, "not_found")
-    subscribe(conn, user)
-    assert hidden() == [False] * 4
-    age(31)
-    assert hidden() == [True] * 4
+    baseline = [r.status_code for r in responses()]
+    assert baseline[0] == 200 and baseline[2] == 200
+    for age in (6, 7, 8, 31, 365):
+        conn.execute("SET session_replication_role=replica")
+        try:
+            conn.execute("""UPDATE sa_experiments SET locked_at=now()-make_interval(days => %s),
+                            created_at=now()-make_interval(days => %s) WHERE experiment_id=%s""", (age, age, old))
+            conn.execute("UPDATE sa_trials SET finished_at=now()-make_interval(days => %s) WHERE experiment_id=%s AND finished_at IS NOT NULL", (age, old))
+        finally:
+            conn.execute("SET session_replication_role=DEFAULT")
+        for expiry in ("-1 day", "1 day", "-1 day", "1 day"):
+            subscribe(conn, user, expiry)
+            got = responses()
+            if age >= 7 and expiry == "-1 day":
+                for response in got:
+                    refused(response, "구독", 403, "subscription_required")
+            else:
+                assert [r.status_code for r in got] == baseline
 
 
 def test_no_limits_when_login_is_off(member, monkeypatch):
@@ -159,24 +167,6 @@ def test_no_limits_when_login_is_off(member, monkeypatch):
     monkeypatch.setenv("SLOTAGENT_USER_ID", str(user))
     assert [run(client, i).status_code for i in (exp, another(conn, exp))] == [200, 200]
     assert [client.post("/api/agents", json=agent()).status_code for _ in range(3)] == [200] * 3
-
-
-def test_report_age_is_counted_from_last_analysis(member, experiment, monkeypatch):
-    conn, _, user, client = member
-    old = experiment[1]["experiment"]
-    conn.execute("SET session_replication_role=replica")   # 채점 없이 분석·리포트 행만 만들려고 시험에서만 우회
-    conn.execute("UPDATE sa_experiments SET status='done', stop_reason=NULL, locked_at=now()-interval '20 days' WHERE experiment_id=%s", (old,))
-    analysis = conn.execute(
-        """INSERT INTO sa_analyses(experiment_id,grading_run_id,method,code_version,input_hash,created_at)
-           VALUES (%s,0,'{"ci":1,"correction":1,"seed":1}','x','x',now()-interval '6 days') RETURNING analysis_id""", (old,)).fetchone()[0]
-    report = conn.execute("INSERT INTO sa_reports(experiment_id,analysis_id,kind,content) VALUES (%s,%s,'unified','{}') RETURNING report_id",
-                          (old, analysis)).fetchone()[0]
-    monkeypatch.setattr("slotagent.api.eng_intake.final_analysis_id", lambda *_: analysis)
-    paths = [f"/api/reports/{report}", f"/api/reports/{report}/pdf", f"/api/experiments/{old}/status"]
-    assert ["보관 기간" in client.get(p).text for p in paths] == [False] * 3
-    conn.execute("UPDATE sa_analyses SET created_at=now()-interval '8 days' WHERE analysis_id=%s", (analysis,))
-    assert ["보관 기간" in client.get(p).text for p in paths] == [True] * 3
-    conn.execute("SET session_replication_role=DEFAULT")
 
 
 def test_archive_frees_a_place_but_agent_cannot_be_used(member):
@@ -217,3 +207,65 @@ def test_archive_keeps_started_experiment_and_is_owner_only(member):
         refused(client.post(f"/api/agents/{target}/archive"), "에이전트가 없습니다", 404, "not_found")
     assert theirs not in [a["agent_id"] for a in client.get("/api/agents").json()["agents"]]
     assert client.post(f"/api/agents/{mine}/delete").status_code == 422
+
+
+def test_withdrawal_ends_every_login_and_rejoining_gives_no_new_comparison(member, monkeypatch):
+    conn, exp, user, client = member
+    link(conn, user, "github")
+    link(conn, user, "naver")
+    assert client.delete("/api/auth/me").status_code == 501   # 비밀값이 없으면 쓴 횟수를 남길 수 없어 거절
+    monkeypatch.setenv("SLOTAGENT_AUTH_SECRET", "s" * 32)
+    monkeypatch.setenv("SLOTAGENT_CONSENT_VERSION", "v1")
+    conn.execute("INSERT INTO sa_user_consents(user_id,document_version,agreed) VALUES (%s,'v1',true)", (user,))
+    conn.execute("INSERT INTO sa_user_sessions(user_id,token_hash,expires_at) VALUES (%s,'other-device',now()+interval '1 day')", (user,))
+    agent_id, version = conn.execute(
+        """SELECT agent_id, agent_version_id FROM sa_agent_versions JOIN sa_agents USING (agent_id)
+            WHERE owner_id=%s LIMIT 1""", (user,)).fetchone()
+    conn.execute("""UPDATE sa_agents SET runner_token_hash='withdraw-token', runner_link_code_hash='withdraw-code',
+                           runner_link_expires_at=now()+interval '1 hour' WHERE agent_id=%s""", (agent_id,))
+    conn.execute("INSERT INTO sa_agent_version_shares(agent_version_id,document_version) VALUES (%s,'v1')", (version,))
+
+    assert run(client, exp).status_code == 200 and left(client) == 2
+    refused(client.delete("/api/auth/me"), "진행 중인 실험", code="invalid_spec")
+    assert left(client) == 2   # 거절되면 아무것도 안 바뀜
+    assert client.post(f"/api/experiments/{exp}/stop").status_code == 200
+    assert client.delete("/api/auth/me").status_code == 204
+
+    assert client.get("/api/auth/me").status_code == 401
+    count = lambda t: conn.execute(f"SELECT count(*) FROM {t} WHERE user_id=%s", (user,)).fetchone()[0]  # noqa: E731
+    assert (count("sa_user_identities"), count("sa_user_sessions")) == (0, 0)
+    assert conn.execute("SELECT name, email, plan, withdrawn_at IS NOT NULL FROM sa_users WHERE user_id=%s",
+                        (user,)).fetchone() == ("탈퇴한 사용자", None, "free", True)
+    assert conn.execute("SELECT agreed FROM sa_user_consents WHERE user_id=%s ORDER BY user_consent_id",
+                        (user,)).fetchall() == [(True,), (False,)]
+    assert conn.execute("SELECT count(*) FROM sa_agents WHERE owner_id=%s AND archived_at IS NULL", (user,)).fetchone()[0] == 0
+    assert conn.execute("SELECT runner_token_revoked_at IS NOT NULL, runner_link_code_hash FROM sa_agents WHERE agent_id=%s",
+                        (agent_id,)).fetchone() == (True, None)
+    assert conn.execute("SELECT revoked_at IS NOT NULL FROM sa_agent_version_shares WHERE agent_version_id=%s",
+                        (version,)).fetchone() == (True,)
+    assert conn.execute("SELECT count(*) FROM sa_experiments WHERE experiment_id=%s", (exp,)).fetchone()[0] == 1
+    kept = conn.execute("SELECT identity_hash FROM sa_free_used_identities").fetchall()
+    assert len(kept) == 1 and f"s-{user}" not in kept[0][0]   # 쓴 1회만, 원래 ID 없이
+    with pytest.raises(eng_auth.Refused):   # 연결하러 다녀오는 사이 탈퇴한 경우
+        eng_auth._sign_in(conn, "github", (f"s-{user}", None, "x"), {"link": user})
+
+    def rejoin():
+        """세 로그인을 차례로 다시 붙이며 남은 횟수를 봄."""
+        profile, seen = (f"s-{user}", None, "다시 온 사람"), []
+        token = eng_auth._sign_in(conn, "google", profile, {"consent": "v1"})
+        client.headers["Cookie"] = f"{session.cookie_name()}={token}"
+        me = client.get("/api/auth/me").json()
+        seen.append(me["comparisons_left"])
+        for provider in ("github", "naver"):
+            eng_auth._sign_in(conn, provider, profile, {"link": me["user_id"]})
+            seen.append(left(client))
+        assert me["user_id"] != user
+        return seen
+
+    assert rejoin() == [0, 1, 2]
+    assert client.delete("/api/auth/me").status_code == 204
+    assert rejoin() == [0, 1, 2]   # 탈퇴를 되풀이해도 같음
+    assert client.delete("/api/auth/me").status_code == 204
+    conn.execute("UPDATE sa_free_used_identities SET withdrawn_at=now() - interval '366 days'")
+    assert rejoin() == [1, 2, 3]
+    assert conn.execute("SELECT count(*) FROM sa_free_used_identities").fetchone()[0] == 0
