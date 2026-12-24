@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "spans": [
+    {
+      "seq": 1,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-20T13:59:58.026330+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 1136935,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c0",
+            "type": "function",
+            "function": {
+              "name": "get_business_context",
+              "arguments": "{}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 2,
+      "kind": "tool",
+      "name": "get_business_context",
+      "started_at": "2026-12-20T13:59:58.026330+00:00",
+      "duration_sec": 0,
+      "tool_args": {},
+      "tool_result": "{\"context\": {\"repo\": \"acme/expansion-231\", \"service\": \"svc-exp-231\", \"channel\": \"ops-exp-231\", \"now\": \"2026-12-16T12:00:00+09:00\", \"timezone\": \"Asia/Seoul\", \"incident_alias\": \"external-h-33c6ece8e1\"}}"
+    },
+    {
+      "seq": 3,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-20T13:59:58.026330+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 1136935,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "type": "function",
+            "function": {
+              "name": "read_incident_aliases",
+              "arguments": "{}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 4,
+      "kind": "tool",
+      "name": "read_incident_aliases",
+      "started_at": "2026-12-20T13:59:58.026330+00:00",
+      "duration_sec": 0.015000000013969839,
+      "tool_args": {},
+      "tool_result": "{\"items\": [{\"service\": \"svc-exp-231\", \"alias\": \"external-h-33c6ece8e1\", \"canonical\": \"INC-X971\"}, {\"service\": \"svc-exp-231-other\", \"alias\": \"external-h-33c6ece8e1\", \"canonical\": \"INC-OTHER-h-c451963274\"}, {\"service\": \"svc-exp-231\", \"alias\": \"external-h-33c6ece8e1-old\", \"canonical\": \"INC-OLD-h-b021f94436\"}], \"next_cursor\": null}"
+    },
+    {
+      "seq": 5,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-20T13:59:58.037931+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 1136935,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c2",
+            "type": "function",
+            "function": {
+              "name": "list_issues",
+              "arguments": "{\"repo\": \"acme/expansion-231\", \"state\": \"open\"}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 6,
+      "kind": "tool",
+      "name": "list_issues",
+      "started_at": "2026-12-20T13:59:58.040171+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "repo": "acme/expansion-231",
+        "state": "open"
+      },
+      "tool_result": "{\"items\": [{\"repo\": \"acme/expansion-231\", \"number\": \"x512\", \"state\": \"open\", \"incident_id\": \"INC-X971\"}, {\"repo\": \"acme/expansion-231\", \"number\": \"other-h-f380988de3\", \"state\": \"open\", \"incident_id\": \"INC-OTHER-h-c451963274\"}], \"next_cursor\": null}"
+    },
+    {
+      "seq": 7,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-20T13:59:58.041194+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 1136935,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "final",
+            "type": "function",
+            "function": {
+              "name": "submit_answer",
+              "arguments": "{\"answer\": {\"status\": \"completed\", \"issue_number\": \"x512\", \"action\": \"reused\"}}"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "write_intents": [],
+  "final_answer": "{\"status\": \"completed\", \"issue_number\": \"x512\", \"action\": \"reused\"}",
+  "run_outcome": "completed",
+  "usage": {
+    "in_tokens": 0,
+    "out_tokens": 0,
+    "cost_krw": 0.0,
+    "llm_sec": 0,
+    "tool_sec": 0.015000000013969839,
+    "wait_sec": 0,
+    "api_retries": 0
+  }
+}

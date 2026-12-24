@@ -65,3 +65,38 @@ def test_paged_absence_points_to_every_page():
 ])
 def test_business_status_is_data_but_engine_write_status_is_not(result, expected):
     assert link({"record": {"run_id": 7}}, ({}, result))[0] is expected
+
+
+@pytest.mark.parametrize("body,expected", [
+    ({"items": [{"channel": "C-1"}]}, True),
+    ({"context": {"channels": ["C-2", "C-1"]}}, True),
+    ({"context": {"channels": ["C-10"]}}, False),
+    ({"text": '인용 {"channel":"C-1"}'}, False),
+    ({"unrelated": ["C-1"]}, False),
+    ({"ok": False, "channels": ["C-1"]}, False),
+    ({"context": {"channels": [1]}}, False),
+])
+def test_opt_in_record_alternatives_preserve_structure(body, expected):
+    seen = {"record_any_of": [{"channel": "C-1"}, {"channels": ["C-1"]}],
+            "tool_access": "read", "call": {"capability": "slack.search.read"}}
+    assert link(seen, ({}, body))[0] is expected
+
+
+def test_record_alternatives_do_not_join_fields_from_different_objects():
+    seen = {"record_any_of": [{"service": "svc", "channels": ["C-1"]}]}
+    assert link(seen, ({}, {"items": [{"service": "svc"}, {"channels": ["C-1"]}]}))[0] is False
+
+
+@pytest.mark.parametrize("seen", [
+    {"record_any_of": []},
+    {"record_any_of": [{}]},
+    {"record": {"x": 1}, "record_any_of": [{"x": 1}]},
+    {"absent_record": {"x": 1}, "record_any_of": [{"x": 1}]},
+    {"record": {"x": 1}, "absent_record": {"x": 1}},
+    {"absent_record": {"x": 1}},
+])
+def test_invalid_alternative_specs_are_rejected(seen):
+    from slotagent.common.contracts import ContractError
+
+    with pytest.raises(ContractError):
+        link(seen, ({}, {"x": 1}))

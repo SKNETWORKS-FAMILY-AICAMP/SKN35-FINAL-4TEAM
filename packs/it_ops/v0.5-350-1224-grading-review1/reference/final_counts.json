@@ -1,0 +1,491 @@
+{
+  "status": "last_difficulty_revision_local_checks_passed_model_rerun_pending",
+  "version": "v0.5-350-1223-draft-final",
+  "server_version": "0.5.0-350-1223-draft.final2-status1",
+  "source_version": "v0.5-350-1223-draft",
+  "source_fingerprint": "sha256:01f14a8e8d704e53ec10ae43e13807cab23627bcf4ecf9bb5e4f53e3585a365d",
+  "source_content_hash": "sha256:1072d574eff6c60dc79f31aae6c8b75b0aa210100ae75ad6c6197180c9414138",
+  "source_preserved": true,
+  "pack_content_hash": "sha256:43b5a71c5a7b46433ef92a27e03d6cdb2c5105729e5f3daf90a175e0d949fe63",
+  "fixture_hash": "sha256:12cb53d1e7debc06c571bfedd9975999e2161c2b73dfa050f46687803f7e61d2",
+  "changed_tasks": [
+    "ERROR_COUNTS_BEFORE_AFTER-X001",
+    "ERROR_COUNTS_BEFORE_AFTER-X004",
+    "NESTED_JSON_LOG_TYPES-X001",
+    "NESTED_JSON_LOG_TYPES-X002",
+    "NESTED_JSON_LOG_TYPES-X003",
+    "NESTED_JSON_LOG_TYPES-X004",
+    "NESTED_JSON_LOG_TYPES-X005"
+  ],
+  "unchanged_tasks": 343,
+  "held_changed": 5,
+  "deployment_targets_per_task": 4,
+  "goldens": 740,
+  "reference_checks": 1020,
+  "rebuilt_reference_runs": 7,
+  "cases": [
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X001",
+      "case": "other_order_and_filters",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X001",
+      "case": "without_business_context",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X001",
+      "case": "deduplicated",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        3
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X001",
+      "case": "end_included",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        3
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X001",
+      "case": "start_excluded",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        3
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X001",
+      "case": "kept_30_minutes",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        3
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X001",
+      "case": "staging_deployment",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        2,
+        3
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X001",
+      "case": "failed_deployment",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        2,
+        3
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X001",
+      "case": "other_service_errors",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        3
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X001",
+      "case": "sorted_as_text",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        2,
+        3
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X001",
+      "case": "ignored_exclusions",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        3
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X001",
+      "case": "only_first_exclusion",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        3
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X001",
+      "case": "exclusion_end_included",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        3
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X001",
+      "case": "overlap_subtracted_twice",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        3
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X001",
+      "case": "unapproved_exclusion",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X001",
+      "case": "staging_exclusion",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X001",
+      "case": "other_service_exclusion",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X001",
+      "case": "without_list_deployments",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X001",
+      "case": "without_list_error_events",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        13,
+        14,
+        15,
+        16
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X001",
+      "case": "without_list_change_events",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        17,
+        18,
+        19,
+        20,
+        21,
+        22
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X004",
+      "case": "other_order_and_filters",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X004",
+      "case": "without_business_context",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X004",
+      "case": "kept_30_minutes",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        3,
+        5
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X004",
+      "case": "only_later_deployment",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        3
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X004",
+      "case": "staging_deployment",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        2,
+        3
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X004",
+      "case": "deduplicated",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        3
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X004",
+      "case": "end_included",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        3,
+        5
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X004",
+      "case": "failed_deployment",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        2,
+        3
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X004",
+      "case": "most_frequent_signature",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        5
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X004",
+      "case": "other_service_errors",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        3,
+        5
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X004",
+      "case": "ignored_exclusions",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        3
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X004",
+      "case": "only_first_exclusion",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        3
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X004",
+      "case": "exclusion_end_included",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        3
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X004",
+      "case": "overlap_subtracted_twice",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X004",
+      "case": "unapproved_exclusion",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X004",
+      "case": "staging_exclusion",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X004",
+      "case": "other_service_exclusion",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X004",
+      "case": "without_list_deployments",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X004",
+      "case": "without_list_error_events",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        12,
+        13,
+        14,
+        15
+      ]
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X004",
+      "case": "without_list_change_events",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ]
+    }
+  ],
+  "split_overlap": [],
+  "paid_model_calls": 0,
+  "db_accessed": false,
+  "previous_result": {
+    "sol": "27/30",
+    "gemini": "30/30",
+    "mixed_step_limits": [
+      30,
+      60
+    ],
+    "source": "hard10_round3_result_1220.md; sender-reported, not independently replayed"
+  },
+  "pending": [
+    "Docker parity",
+    "two changed tasks x two models x three repeats at step limit 60",
+    "stop difficulty revisions even if sol >=22/30; decide held scope together",
+    "integration and pack freeze"
+  ],
+  "combined_score_limit": {
+    "unchanged_successes": 24,
+    "replaced_trials": 6,
+    "minimum_successes": 24,
+    "easy_threshold": 22,
+    "classification_cannot_change": true
+  },
+  "held_status_clarified_tasks": [
+    "NESTED_JSON_LOG_TYPES-X001",
+    "NESTED_JSON_LOG_TYPES-X002",
+    "NESTED_JSON_LOG_TYPES-X003",
+    "NESTED_JSON_LOG_TYPES-X004",
+    "NESTED_JSON_LOG_TYPES-X005"
+  ],
+  "held_answers_conditions_records_changed": false,
+  "held_status_clarification": {
+    "date": "2026-12-20",
+    "similar_unknown_cases": 3,
+    "uniform_type_members": 5,
+    "previous_uncommitted_pack_hash": "sha256:ae5cfceb8644a4ef03b5d9a766881b46476bafbdcacf244dcf00865f2060c909",
+    "answers_conditions_records_changed": false,
+    "verification": {
+      "tests_passed": 22,
+      "goldens": 740,
+      "reference_checks": 1020,
+      "mcp_stdio_tasks": 350,
+      "paid_model_calls": 0
+    }
+  },
+  "difficulty_changed_tasks": [
+    "ERROR_COUNTS_BEFORE_AFTER-X001",
+    "ERROR_COUNTS_BEFORE_AFTER-X004"
+  ],
+  "model_rerun_tasks": [
+    "ERROR_COUNTS_BEFORE_AFTER-X001",
+    "ERROR_COUNTS_BEFORE_AFTER-X004"
+  ],
+  "stdio_parity": {
+    "status": "passed",
+    "tasks": 350,
+    "report": "reference/recheck_stdio.json",
+    "p03_enabled": true
+  },
+  "historical_only": true,
+  "inherited_from": "v0.5-350-1223-draft-final",
+  "current_revision_report": "reference/held20_checks.json"
+}

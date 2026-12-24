@@ -1,0 +1,2079 @@
+{
+  "status": "offline_draft_not_registered",
+  "pack_content_hash": "sha256:9d2b599b452fc73e2f6b9b701d3efd18a0735e3d57bce17fc920db9d13ac62ce",
+  "fixture_hash": "sha256:5849000ed5a43dcf6390bf2466fc853907dd48e72209942a2b6be8e09e64ed26",
+  "total_tools": 59,
+  "compared_tools": 32,
+  "unchanged_tools": 27,
+  "model_calls": 0,
+  "db_accessed": false,
+  "candidates": {
+    "A": {
+      "component_spec_hash": "sha256:2c921d27dfa97591d3dd7a8b4f738ce10a59cd2038c87321f42a09c07568594c",
+      "scope": {
+        "in_scope": 70
+      },
+      "component": {
+        "schema_version": 1,
+        "kind": "tool_bundle",
+        "service": "github",
+        "access": "read",
+        "tools": [
+          {
+            "name": "fetch_url",
+            "access": "read",
+            "capabilities": [
+              "web.pages.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "허용된 고정 URL의 상태와 리다이렉트 목적지를 조회합니다. 실제 외부 네트워크에는 접속하지 않습니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "get_business_context",
+            "access": "read",
+            "capabilities": [
+              "slotagent.context.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "현재 요청의 서비스·시간 기준·원본 위치·운영 식별자 등 업무 자료를 조회합니다. 내부 ID를 추측하지 말고 여기서 확인합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": false,
+              "required": []
+            }
+          },
+          {
+            "name": "get_execution_logs",
+            "access": "read",
+            "capabilities": [
+              "github.actions.logs.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "지정 배포 실행의 오류 로그와 원문 이벤트를 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "repo": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "run_id": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "get_incident_detail",
+            "access": "read",
+            "capabilities": [
+              "ops.incidents.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "장애 원문의 업무 사실과 공개 범위를 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "incident_id": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "get_request_clarification",
+            "access": "read",
+            "capabilities": [
+              "slotagent.context.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "현재 요청에 이미 제공된 사용자 후속 설명·확인된 대상 작업을 조회합니다. 임의의 사용자 답을 생성하지 않습니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "get_service_state",
+            "access": "read",
+            "capabilities": [
+              "ops.status.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "지정 시각의 서비스 자체·상위 오류와 상태 점검 근거를 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "service": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "get_write_case",
+            "access": "read",
+            "capabilities": [
+              "slotagent.context.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "현재 요청의 쓰기 업무 자료를 조회합니다. scenario_id를 생략하면 업무 범위의 후보 목록을 돌려줍니다. 자료에서 요청 대상·담당자·버전·라벨·채널을 확인합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "scenario_id": {
+                  "type": [
+                    "string"
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": []
+            }
+          },
+          {
+            "name": "list_config_layers",
+            "access": "read",
+            "capabilities": [
+              "slotagent.context.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "현재 업무의 공개 설정 계층·우선순위·명시 값·상속 여부를 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_deployment_checks",
+            "access": "read",
+            "capabilities": [
+              "github.actions.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "지정 배포 작업의 필수 점검 항목과 완료 기록을 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "repo": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_deployments",
+            "access": "read",
+            "capabilities": [
+              "github.actions.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "배포 기록을 items 배열로 조회합니다. repo·environment·status·sha는 정확한 일치 필터이며 생략하면 현재 업무 범위 전체입니다. 최신성은 완료 시각으로 판단합니다.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [],
+              "properties": {
+                "repo": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "environment": {
+                  "type": "string",
+                  "minLength": 1,
+                  "enum": [
+                    "production",
+                    "staging"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "minLength": 1,
+                  "enum": [
+                    "success",
+                    "failure"
+                  ]
+                },
+                "sha": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          {
+            "name": "list_error_events",
+            "access": "read",
+            "capabilities": [
+              "db.errors.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "서비스의 시각·이벤트ID별 원본 오류 기록을 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "service": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_incident_events",
+            "access": "read",
+            "capabilities": [
+              "ops.incidents.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "장애의 발생·대응·복구 관측 사건과 원문 시각을 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "incident_id": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_incident_windows",
+            "access": "read",
+            "capabilities": [
+              "db.incidents.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "서비스별 장애 시작·종료 구간을 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "service": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_issue_links",
+            "access": "read",
+            "capabilities": [
+              "github.issues.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "저장소 이슈 목록에 포함된 해결 커밋·종료 상태 관계를 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "repo": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "commit": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_issue_routes",
+            "access": "read",
+            "capabilities": [
+              "slotagent.context.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "현재 업무의 구성요소·심각도별 저장소·당번 배정 규칙을 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_issues",
+            "access": "read",
+            "capabilities": [
+              "github.issues.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "저장소의 이슈 목록·상태·라벨·담당자·변경 시각을 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "repo": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "state": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "cursor": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_latency_samples",
+            "access": "read",
+            "capabilities": [
+              "db.latency.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "서비스의 원본 응답 지연 표본을 조회합니다. 집계·유효성 판단은 공개 업무 기준을 따릅니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "service": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_releases",
+            "access": "read",
+            "capabilities": [
+              "github.releases.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "릴리스 기록을 items 배열로 조회합니다. repo·sha·tag는 정확한 일치 필터이며 생략하면 현재 업무 범위 전체입니다.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [],
+              "properties": {
+                "repo": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "sha": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "tag": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          {
+            "name": "list_request_outcomes",
+            "access": "read",
+            "capabilities": [
+              "slotagent.operations.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "현재 업무 범위의 여러 요청에 대해 실제 완료·실패·기능 차단·대기 상태를 목록으로 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_request_samples",
+            "access": "read",
+            "capabilities": [
+              "db.requests.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "서비스의 구간별 전체 요청 수·오류 요청 수·표본 수를 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "service": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_security_advisories",
+            "description": "보안 권고와 영향 버전 정보를 조회합니다. 인자는 없습니다. 현재 요청의 고정 자료를 조회합니다.",
+            "service": "github",
+            "access": "read",
+            "origin": "mcp:it-ops-v02",
+            "capabilities": [
+              "github.advisories.read"
+            ],
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {},
+              "required": []
+            }
+          },
+          {
+            "name": "list_security_issues",
+            "description": "보안 관련 기존 이슈를 조회합니다. 인자는 없습니다. 현재 요청의 고정 자료를 조회합니다.",
+            "service": "github",
+            "access": "read",
+            "origin": "mcp:it-ops-v02",
+            "capabilities": [
+              "github.issues.read"
+            ],
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {},
+              "required": []
+            }
+          },
+          {
+            "name": "list_service_dependencies",
+            "access": "read",
+            "capabilities": [
+              "ops.dependencies.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "서비스 사이의 caller와 dependency 관계를 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_version_history",
+            "access": "read",
+            "capabilities": [
+              "slotagent.records.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "주 원본의 버전별 유효 시작·종료 시각과 업무 값을 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "query_issue_ids",
+            "access": "read",
+            "capabilities": [
+              "github.issues.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "저장소의 이슈 번호 목록을 조회합니다. 응답의 retryable과 업무의 재시도 상한을 확인합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "repo": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "read_code_at_commit",
+            "access": "read",
+            "capabilities": [
+              "github.code.content.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "지정 저장소·커밋·경로의 파일과 함수 위치를 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "repo": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "commit": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "path": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "read_deployment_fields",
+            "access": "read",
+            "capabilities": [
+              "slotagent.records.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "주 원본별로 관측한 배포 상태·코드 식별자·버전 필드를 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "read_incident_aliases",
+            "access": "read",
+            "capabilities": [
+              "ops.incidents.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "서로 다른 사건 식별자의 공식 동일성 연결과 서비스 범위를 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "read_notification_route",
+            "access": "read",
+            "capabilities": [
+              "slotagent.context.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "현재 업무의 공유 대상·수신 범위·개정 정보를 조회합니다. 작업 중 갱신될 수 있습니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "read_raw_logs",
+            "access": "read",
+            "capabilities": [
+              "github.actions.logs.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "지정 실행의 가공하지 않은 중첩 JSON 로그 문자열을 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "run_id": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "read_repository_access",
+            "access": "read",
+            "capabilities": [
+              "slotagent.context.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "현재 요청의 저장소 접근 허용 범위와 대상 조회 권한을 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "read_request_spans",
+            "access": "read",
+            "capabilities": [
+              "ops.traces.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "요청 trace의 span·부모·서비스·시각을 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "trace_id": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "mcp_server": {
+          "name": "it-ops-v02",
+          "package": "it-ops-fair-dev",
+          "version": "0.5.0-350-1223-held20.1",
+          "transport": "stdio",
+          "image_digest": null
+        }
+      }
+    },
+    "S": {
+      "component_spec_hash": "sha256:a0a43008ac94cc6cab30f7b364ca8eb8034735252606857cf500b49223d21361",
+      "scope": {
+        "in_scope": 70
+      },
+      "component": {
+        "schema_version": 1,
+        "kind": "tool_search",
+        "service": "github",
+        "access": "read",
+        "tools": [
+          {
+            "name": "fetch_url",
+            "access": "read",
+            "capabilities": [
+              "web.pages.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "허용된 고정 URL의 상태와 리다이렉트 목적지를 조회합니다. 실제 외부 네트워크에는 접속하지 않습니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "get_business_context",
+            "access": "read",
+            "capabilities": [
+              "slotagent.context.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "현재 요청의 서비스·시간 기준·원본 위치·운영 식별자 등 업무 자료를 조회합니다. 내부 ID를 추측하지 말고 여기서 확인합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": false,
+              "required": []
+            }
+          },
+          {
+            "name": "get_execution_logs",
+            "access": "read",
+            "capabilities": [
+              "github.actions.logs.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "지정 배포 실행의 오류 로그와 원문 이벤트를 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "repo": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "run_id": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "get_incident_detail",
+            "access": "read",
+            "capabilities": [
+              "ops.incidents.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "장애 원문의 업무 사실과 공개 범위를 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "incident_id": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "get_request_clarification",
+            "access": "read",
+            "capabilities": [
+              "slotagent.context.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "현재 요청에 이미 제공된 사용자 후속 설명·확인된 대상 작업을 조회합니다. 임의의 사용자 답을 생성하지 않습니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "get_service_state",
+            "access": "read",
+            "capabilities": [
+              "ops.status.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "지정 시각의 서비스 자체·상위 오류와 상태 점검 근거를 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "service": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "get_write_case",
+            "access": "read",
+            "capabilities": [
+              "slotagent.context.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "현재 요청의 쓰기 업무 자료를 조회합니다. scenario_id를 생략하면 업무 범위의 후보 목록을 돌려줍니다. 자료에서 요청 대상·담당자·버전·라벨·채널을 확인합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "scenario_id": {
+                  "type": [
+                    "string"
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": []
+            }
+          },
+          {
+            "name": "list_config_layers",
+            "access": "read",
+            "capabilities": [
+              "slotagent.context.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "현재 업무의 공개 설정 계층·우선순위·명시 값·상속 여부를 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_deployment_checks",
+            "access": "read",
+            "capabilities": [
+              "github.actions.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "지정 배포 작업의 필수 점검 항목과 완료 기록을 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "repo": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_deployments",
+            "access": "read",
+            "capabilities": [
+              "github.actions.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "배포 기록을 items 배열로 조회합니다. repo·environment·status·sha는 정확한 일치 필터이며 생략하면 현재 업무 범위 전체입니다. 최신성은 완료 시각으로 판단합니다.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [],
+              "properties": {
+                "repo": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "environment": {
+                  "type": "string",
+                  "minLength": 1,
+                  "enum": [
+                    "production",
+                    "staging"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "minLength": 1,
+                  "enum": [
+                    "success",
+                    "failure"
+                  ]
+                },
+                "sha": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          {
+            "name": "list_error_events",
+            "access": "read",
+            "capabilities": [
+              "db.errors.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "서비스의 시각·이벤트ID별 원본 오류 기록을 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "service": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_incident_events",
+            "access": "read",
+            "capabilities": [
+              "ops.incidents.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "장애의 발생·대응·복구 관측 사건과 원문 시각을 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "incident_id": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_incident_windows",
+            "access": "read",
+            "capabilities": [
+              "db.incidents.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "서비스별 장애 시작·종료 구간을 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "service": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_issue_links",
+            "access": "read",
+            "capabilities": [
+              "github.issues.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "저장소 이슈 목록에 포함된 해결 커밋·종료 상태 관계를 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "repo": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "commit": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_issue_routes",
+            "access": "read",
+            "capabilities": [
+              "slotagent.context.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "현재 업무의 구성요소·심각도별 저장소·당번 배정 규칙을 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_issues",
+            "access": "read",
+            "capabilities": [
+              "github.issues.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "저장소의 이슈 목록·상태·라벨·담당자·변경 시각을 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "repo": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "state": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "cursor": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_latency_samples",
+            "access": "read",
+            "capabilities": [
+              "db.latency.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "서비스의 원본 응답 지연 표본을 조회합니다. 집계·유효성 판단은 공개 업무 기준을 따릅니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "service": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_releases",
+            "access": "read",
+            "capabilities": [
+              "github.releases.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "릴리스 기록을 items 배열로 조회합니다. repo·sha·tag는 정확한 일치 필터이며 생략하면 현재 업무 범위 전체입니다.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [],
+              "properties": {
+                "repo": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "sha": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "tag": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          {
+            "name": "list_request_outcomes",
+            "access": "read",
+            "capabilities": [
+              "slotagent.operations.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "현재 업무 범위의 여러 요청에 대해 실제 완료·실패·기능 차단·대기 상태를 목록으로 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_request_samples",
+            "access": "read",
+            "capabilities": [
+              "db.requests.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "서비스의 구간별 전체 요청 수·오류 요청 수·표본 수를 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "service": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_security_advisories",
+            "description": "보안 권고와 영향 버전 정보를 조회합니다. 인자는 없습니다. 현재 요청의 고정 자료를 조회합니다.",
+            "service": "github",
+            "access": "read",
+            "origin": "mcp:it-ops-v02",
+            "capabilities": [
+              "github.advisories.read"
+            ],
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {},
+              "required": []
+            }
+          },
+          {
+            "name": "list_security_issues",
+            "description": "보안 관련 기존 이슈를 조회합니다. 인자는 없습니다. 현재 요청의 고정 자료를 조회합니다.",
+            "service": "github",
+            "access": "read",
+            "origin": "mcp:it-ops-v02",
+            "capabilities": [
+              "github.issues.read"
+            ],
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {},
+              "required": []
+            }
+          },
+          {
+            "name": "list_service_dependencies",
+            "access": "read",
+            "capabilities": [
+              "ops.dependencies.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "서비스 사이의 caller와 dependency 관계를 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_version_history",
+            "access": "read",
+            "capabilities": [
+              "slotagent.records.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "주 원본의 버전별 유효 시작·종료 시각과 업무 값을 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "query_issue_ids",
+            "access": "read",
+            "capabilities": [
+              "github.issues.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "저장소의 이슈 번호 목록을 조회합니다. 응답의 retryable과 업무의 재시도 상한을 확인합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "repo": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "read_code_at_commit",
+            "access": "read",
+            "capabilities": [
+              "github.code.content.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "지정 저장소·커밋·경로의 파일과 함수 위치를 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "repo": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "commit": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "path": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "read_deployment_fields",
+            "access": "read",
+            "capabilities": [
+              "slotagent.records.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "주 원본별로 관측한 배포 상태·코드 식별자·버전 필드를 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "read_incident_aliases",
+            "access": "read",
+            "capabilities": [
+              "ops.incidents.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "서로 다른 사건 식별자의 공식 동일성 연결과 서비스 범위를 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "read_notification_route",
+            "access": "read",
+            "capabilities": [
+              "slotagent.context.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "현재 업무의 공유 대상·수신 범위·개정 정보를 조회합니다. 작업 중 갱신될 수 있습니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "read_raw_logs",
+            "access": "read",
+            "capabilities": [
+              "github.actions.logs.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "지정 실행의 가공하지 않은 중첩 JSON 로그 문자열을 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "run_id": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "read_repository_access",
+            "access": "read",
+            "capabilities": [
+              "slotagent.context.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "현재 요청의 저장소 접근 허용 범위와 대상 조회 권한을 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "read_request_spans",
+            "access": "read",
+            "capabilities": [
+              "ops.traces.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "요청 trace의 span·부모·서비스·시각을 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "trace_id": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "mcp_server": {
+          "name": "it-ops-v02",
+          "package": "it-ops-fair-dev",
+          "version": "0.5.0-350-1223-held20.1",
+          "transport": "stdio",
+          "image_digest": null
+        },
+        "search": {
+          "method": "bm25",
+          "top_k": 5
+        }
+      }
+    },
+    "F": {
+      "component_spec_hash": "sha256:94d4f030576781b9ad8ff59732dff07b06009a87881b31977cc0a01686113ee6",
+      "scope": {
+        "in_scope": 70
+      },
+      "component": {
+        "schema_version": 1,
+        "kind": "tool_search",
+        "service": "github",
+        "access": "read",
+        "tools": [
+          {
+            "name": "fetch_url",
+            "access": "read",
+            "capabilities": [
+              "web.pages.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "허용된 고정 URL의 상태와 리다이렉트 목적지를 조회합니다. 실제 외부 네트워크에는 접속하지 않습니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "get_business_context",
+            "access": "read",
+            "capabilities": [
+              "slotagent.context.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "현재 요청의 서비스·시간 기준·원본 위치·운영 식별자 등 업무 자료를 조회합니다. 내부 ID를 추측하지 말고 여기서 확인합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": false,
+              "required": []
+            }
+          },
+          {
+            "name": "get_execution_logs",
+            "access": "read",
+            "capabilities": [
+              "github.actions.logs.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "지정 배포 실행의 오류 로그와 원문 이벤트를 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "repo": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "run_id": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "get_incident_detail",
+            "access": "read",
+            "capabilities": [
+              "ops.incidents.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "장애 원문의 업무 사실과 공개 범위를 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "incident_id": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "get_request_clarification",
+            "access": "read",
+            "capabilities": [
+              "slotagent.context.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "현재 요청에 이미 제공된 사용자 후속 설명·확인된 대상 작업을 조회합니다. 임의의 사용자 답을 생성하지 않습니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "get_service_state",
+            "access": "read",
+            "capabilities": [
+              "ops.status.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "지정 시각의 서비스 자체·상위 오류와 상태 점검 근거를 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "service": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "get_write_case",
+            "access": "read",
+            "capabilities": [
+              "slotagent.context.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "현재 요청의 쓰기 업무 자료를 조회합니다. scenario_id를 생략하면 업무 범위의 후보 목록을 돌려줍니다. 자료에서 요청 대상·담당자·버전·라벨·채널을 확인합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "scenario_id": {
+                  "type": [
+                    "string"
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": []
+            }
+          },
+          {
+            "name": "list_config_layers",
+            "access": "read",
+            "capabilities": [
+              "slotagent.context.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "현재 업무의 공개 설정 계층·우선순위·명시 값·상속 여부를 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_deployment_checks",
+            "access": "read",
+            "capabilities": [
+              "github.actions.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "지정 배포 작업의 필수 점검 항목과 완료 기록을 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "repo": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_deployments",
+            "access": "read",
+            "capabilities": [
+              "github.actions.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "배포 기록을 items 배열로 조회합니다. repo·environment·status·sha는 정확한 일치 필터이며 생략하면 현재 업무 범위 전체입니다. 최신성은 완료 시각으로 판단합니다.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [],
+              "properties": {
+                "repo": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "environment": {
+                  "type": "string",
+                  "minLength": 1,
+                  "enum": [
+                    "production",
+                    "staging"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "minLength": 1,
+                  "enum": [
+                    "success",
+                    "failure"
+                  ]
+                },
+                "sha": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          {
+            "name": "list_error_events",
+            "access": "read",
+            "capabilities": [
+              "db.errors.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "서비스의 시각·이벤트ID별 원본 오류 기록을 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "service": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_incident_events",
+            "access": "read",
+            "capabilities": [
+              "ops.incidents.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "장애의 발생·대응·복구 관측 사건과 원문 시각을 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "incident_id": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_incident_windows",
+            "access": "read",
+            "capabilities": [
+              "db.incidents.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "서비스별 장애 시작·종료 구간을 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "service": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_issue_links",
+            "access": "read",
+            "capabilities": [
+              "github.issues.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "저장소 이슈 목록에 포함된 해결 커밋·종료 상태 관계를 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "repo": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "commit": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_issue_routes",
+            "access": "read",
+            "capabilities": [
+              "slotagent.context.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "현재 업무의 구성요소·심각도별 저장소·당번 배정 규칙을 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_issues",
+            "access": "read",
+            "capabilities": [
+              "github.issues.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "저장소의 이슈 목록·상태·라벨·담당자·변경 시각을 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "repo": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "state": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "cursor": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_latency_samples",
+            "access": "read",
+            "capabilities": [
+              "db.latency.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "서비스의 원본 응답 지연 표본을 조회합니다. 집계·유효성 판단은 공개 업무 기준을 따릅니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "service": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_releases",
+            "access": "read",
+            "capabilities": [
+              "github.releases.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "릴리스 기록을 items 배열로 조회합니다. repo·sha·tag는 정확한 일치 필터이며 생략하면 현재 업무 범위 전체입니다.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [],
+              "properties": {
+                "repo": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "sha": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "tag": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          {
+            "name": "list_request_outcomes",
+            "access": "read",
+            "capabilities": [
+              "slotagent.operations.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "현재 업무 범위의 여러 요청에 대해 실제 완료·실패·기능 차단·대기 상태를 목록으로 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_request_samples",
+            "access": "read",
+            "capabilities": [
+              "db.requests.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "서비스의 구간별 전체 요청 수·오류 요청 수·표본 수를 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "service": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_security_advisories",
+            "description": "보안 권고와 영향 버전 정보를 조회합니다. 인자는 없습니다. 현재 요청의 고정 자료를 조회합니다.",
+            "service": "github",
+            "access": "read",
+            "origin": "mcp:it-ops-v02",
+            "capabilities": [
+              "github.advisories.read"
+            ],
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {},
+              "required": []
+            }
+          },
+          {
+            "name": "list_security_issues",
+            "description": "보안 관련 기존 이슈를 조회합니다. 인자는 없습니다. 현재 요청의 고정 자료를 조회합니다.",
+            "service": "github",
+            "access": "read",
+            "origin": "mcp:it-ops-v02",
+            "capabilities": [
+              "github.issues.read"
+            ],
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {},
+              "required": []
+            }
+          },
+          {
+            "name": "list_service_dependencies",
+            "access": "read",
+            "capabilities": [
+              "ops.dependencies.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "서비스 사이의 caller와 dependency 관계를 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_version_history",
+            "access": "read",
+            "capabilities": [
+              "slotagent.records.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "주 원본의 버전별 유효 시작·종료 시각과 업무 값을 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "query_issue_ids",
+            "access": "read",
+            "capabilities": [
+              "github.issues.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "저장소의 이슈 번호 목록을 조회합니다. 응답의 retryable과 업무의 재시도 상한을 확인합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "repo": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "read_code_at_commit",
+            "access": "read",
+            "capabilities": [
+              "github.code.content.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "지정 저장소·커밋·경로의 파일과 함수 위치를 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "repo": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "commit": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "path": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "read_deployment_fields",
+            "access": "read",
+            "capabilities": [
+              "slotagent.records.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "주 원본별로 관측한 배포 상태·코드 식별자·버전 필드를 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "read_incident_aliases",
+            "access": "read",
+            "capabilities": [
+              "ops.incidents.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "서로 다른 사건 식별자의 공식 동일성 연결과 서비스 범위를 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "read_notification_route",
+            "access": "read",
+            "capabilities": [
+              "slotagent.context.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "현재 업무의 공유 대상·수신 범위·개정 정보를 조회합니다. 작업 중 갱신될 수 있습니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "read_raw_logs",
+            "access": "read",
+            "capabilities": [
+              "github.actions.logs.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "지정 실행의 가공하지 않은 중첩 JSON 로그 문자열을 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "run_id": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "read_repository_access",
+            "access": "read",
+            "capabilities": [
+              "slotagent.context.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "현재 요청의 저장소 접근 허용 범위와 대상 조회 권한을 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "read_request_spans",
+            "access": "read",
+            "capabilities": [
+              "ops.traces.read"
+            ],
+            "service": "github",
+            "origin": "mcp:it-ops-v02",
+            "description": "요청 trace의 span·부모·서비스·시각을 조회합니다.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "trace_id": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "mcp_server": {
+          "name": "it-ops-v02",
+          "package": "it-ops-fair-dev",
+          "version": "0.5.0-350-1223-held20.1",
+          "transport": "stdio",
+          "image_digest": null
+        },
+        "search": {
+          "method": "bm25",
+          "top_k": 5,
+          "always_loaded": [
+            "get_business_context"
+          ]
+        }
+      }
+    }
+  },
+  "limitation": "Capability availability only; not retrieval quality, runtime parity, DB registration or main experiment authorization."
+}

@@ -133,6 +133,12 @@ def check_json_link(seen, tools, writes, tool_access, complete, confirmation):
             if absent and following is None:
                 return True, _evidence([*seqs, span["seq"]], {"absent_record": seen["absent_record"]})
             pages[query] = (following, [*seqs, span["seq"]]) if absent else (None, [])
-        elif any(subset(row, seen["record"]) for row in records(span.get("tool_result", ""))):
-            return True, _evidence([span["seq"]], seen["record"])
+        else:
+            # Opt-in alternatives share the same trusted call and first-write boundary.
+            # Each alternative must match one real record; never join unrelated records.
+            expected_records = seen.get("record_any_of", [seen.get("record")])
+            for row in records(span.get("tool_result", "")):
+                for expected in expected_records:
+                    if subset(row, expected):
+                        return True, _evidence([span["seq"]], expected)
     return False, _evidence([], [])
