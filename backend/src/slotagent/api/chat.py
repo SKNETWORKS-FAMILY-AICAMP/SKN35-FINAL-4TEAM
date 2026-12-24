@@ -126,17 +126,21 @@ def ask(request: Request, body: Question):
     if client is not None:
         generator = GuideAnswerer(client, provider, model)
         answer = {**answer, "sections": [
-            {**section, "data": generator.generate(body.text, section["data"])}
+            {**section, "data": generator.generate((section.get("query") or {}).get("text", body.text),
+                                                   section["data"])}
             if section.get("kind") == "guide" and isinstance(section.get("data"), dict)
             else section
             for section in answer["sections"]
         ]}
-    reply = {"thread_id": thread_id, **answer}
+    reply = {"thread_id": thread_id, **answer, "sections": [dict(section) for section in answer["sections"]]}
     for section in reply["sections"]:
         # Log the logical read action once, including on checkpoint replay.
         # Internal retrieval probes are not independent user-facing calls.
         if section.get("kind") == "guide":
-            functions.append(("search_guide", {"text": body.text}, None))
+            # Keep the original user message, but audit the actual retrieval input.
+            query = section.get("query") or {}
+            functions.append(("search_guide", {"text": query.get("text", body.text)}, None))
+            section.pop("query", None)
         elif section.get("kind") == "status" and section.get("available"):
             functions.append(("get_status", {"experiment_id": section["experiment_id"]}, None))
             cited.add(section["experiment_id"])

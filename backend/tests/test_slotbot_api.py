@@ -545,6 +545,72 @@ def test_slotbot_guide_keeps_selected_experiment_status(monkeypatch):
     assert sum(row[4] == "get_status" for row in store.chat_records) == 1
 
 
+def test_slotbot_connection_guide_follow_up(monkeypatch):
+    store, saver = ExperimentStore(), InMemorySaver()
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "1")
+    monkeypatch.delenv("SLOTAGENT_CHAT_MODEL", raising=False)
+    monkeypatch.setattr(chat.db, "get_database_url", lambda: "unused")
+    monkeypatch.setattr(chat.runtime, "checkpointer", lambda _: nullcontext(saver))
+    client = TestClient(eng_app.create_app(connect=lambda: nullcontext(store)))
+
+    def ask(text, thread=None):
+        response = client.post("/api/chat/ask", json={"text": text, "thread_id": thread})
+        assert response.status_code == 200
+        return response.json()
+
+    question = "그럼 그 방식으로 연결하려면 어떤 준비가 필요해?"
+    first = ask("Runner란 무엇인가요?")
+    thread = first["thread_id"]
+    follow = ask(question, thread)
+    assert follow["route"] == "guide" and follow["next_action"] is None
+    assert any("Runner를 사용하려면" in c["heading"] for c in follow["sections"][0]["data"]["citations"])
+    assert "query" not in follow["sections"][0]
+    assert store.chat_records[-3][3] == question
+    assert store.chat_records[-2][5].obj == {"text": f"Runner: {question}"}
+    assert ask("그럼 무엇을 준비해야 해?", thread)["route"] == "guide"
+    assert store.chat_records[-2][5].obj["text"].startswith("Runner:")
+    ask("파일 명세는 어떻게 등록하나요?", thread)
+    assert ask(question, thread)["route"] == "guide"
+    assert store.chat_records[-2][5].obj["text"].startswith("파일 명세:")
+    ask("외부 API 두 개를 어떻게 연결해서 비교해?", thread)
+    assert ask(question, thread)["route"] == "guide"
+    assert store.chat_records[-2][5].obj["text"].startswith("외부 API:")
+    assert ask("새 실험 계획을 세워줘", thread)["route"] == "prep"
+    ask(question, thread)
+    assert not any(row[4] == "search_guide" and row[5].obj["text"] != question
+                   for row in store.chat_records[-3:])
+    ask(question)
+    assert not any(row[4] == "search_guide" and row[5].obj["text"] != question
+                   for row in store.chat_records[-3:])
+
+
+def test_slotbot_connection_follow_up_generator_receives_resolved_query(monkeypatch):
+    store, saver = ExperimentStore(), InMemorySaver()
+    first = "Runner란 무엇인가요?"
+    second = "그럼 그 방식으로 연결하려면 어떤 준비가 필요해?"
+    resolved = f"Runner: {second}"
+    replies = []
+    for query, heading in [(first, "Runner란 무엇인가요?"), (resolved, "Runner를 사용하려면")]:
+        data = chat.guide.retrieve({"text": query})
+        source = next(i for i, cite in enumerate(data["citations"], 1) if heading in cite["heading"])
+        quote = data["lines"][source - 1].partition("\n")[2][:80]
+        replies.append(Reply(text=json.dumps({"answer": quote, "sources": [{"id": source, "quote": quote}]})))
+    model = FakeModel(replies)
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "1")
+    monkeypatch.setenv("SLOTAGENT_CHAT_MODEL", "fake")
+    monkeypatch.setattr(chat, "ProviderModel", lambda: model)
+    monkeypatch.setattr(chat.db, "get_database_url", lambda: "unused")
+    monkeypatch.setattr(chat.runtime, "checkpointer", lambda _: nullcontext(saver))
+    with TestClient(eng_app.create_app(connect=lambda: nullcontext(store))) as client:
+        initial = client.post("/api/chat/ask", json={"text": first}).json()
+        follow = client.post("/api/chat/ask", json={"text": second, "thread_id": initial["thread_id"]}).json()
+    assert follow["route"] == "guide" and follow["sections"][0]["data"]["generation_status"] == "generated"
+    assert len(model.requests) == 2
+    prompts = [json.loads(request["messages"][-1]["content"]) for request in model.requests]
+    assert all(set(prompt) == {"question", "documents"} for prompt in prompts)
+    assert [prompt["question"] for prompt in prompts] == [first, resolved]
+
+
 def test_slotbot_api_guide_generates_only_after_retrieval(monkeypatch):
     store, saver = ExperimentStore(), InMemorySaver()
     question = "Runner란?"
