@@ -105,6 +105,8 @@ test("SlotBot is absent from login, signup and account management and restores i
   await page.goto("/login");
   await expect(page.getByText("Test", { exact: true }).first()).toBeVisible();
   await expect(page.locator(".global-slotbot-fab, #global-slotbot")).toHaveCount(0);
+  await page.goto("/?view=account");
+  await expect(page.locator(".global-slotbot-fab, #global-slotbot")).toHaveCount(0);
   await page.goto("/method");
   await page.locator(".global-slotbot-fab").click();
   await widget.getByRole("textbox").fill("그 기간은 언제부터야?");

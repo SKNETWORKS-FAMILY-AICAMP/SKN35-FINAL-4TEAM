@@ -37,6 +37,11 @@ _API_LIMITS = "API 비교에서 왜 점수나 승자가 나오지 않나요?"
 
 def _focused_headings(question: str) -> tuple[str, ...]:
     """Keep the applicable connection-specific evidence together, not generic result/Trace FAQs."""
+    if (question.startswith("실험 결과와 리포트 조회 기간 정책:")
+            or (re.search(r"결과|리포트|보고서|pdf|대화\s*이력", question, re.I)
+                and re.search(r"조회|보관|열람|접근|볼\s*수|다운로드", question)
+                and re.search(r"며칠|몇\s*일|언제\s*까지|기간|얼마\s*동안|만료|갱신|제한", question))):
+        return ("실험 결과와 리포트는 언제까지 조회할 수 있나요?",)
     if question.startswith("Runner doctor 점검:"):
         return ("doctor 는 무엇을 확인하나요?",)
     methods = sum(bool(re.search(pattern, question, re.I)) for pattern in (r"파일\s*명세|구성\s*명세", r"runner|러너", r"외부\s*api|api\s*연결"))

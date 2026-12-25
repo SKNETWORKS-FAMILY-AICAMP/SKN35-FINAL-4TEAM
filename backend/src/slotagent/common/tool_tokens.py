@@ -4,6 +4,7 @@ import json
 from functools import lru_cache
 
 import tiktoken
+from requests.exceptions import RequestException
 
 
 @lru_cache(maxsize=32)
@@ -33,8 +34,14 @@ def candidate_tool_tokens(component: dict, model: str, provider: str) -> dict | 
         always = set(component["search"].get("always_loaded", []))
         initial = [SEARCH_TOOL, *(t for t in tools if t["name"] in always)]
         tools = [SEARCH_TOOL, *tools]
-    return {
-        "initial_tokens": count_tool_tokens(initial, model),
-        "max_tokens": count_tool_tokens(tools, model),
-        "approximate": provider != "openai" or not _encoding(model)[1],
-    }
+    try:
+        return {
+            "initial_tokens": count_tool_tokens(initial, model),
+            "max_tokens": count_tool_tokens(tools, model),
+            "approximate": provider != "openai" or not _encoding(model)[1],
+        }
+    except RequestException:
+        # A cold tokenizer cache may require a network download. Estimates are
+        # optional display metadata, never a prerequisite for listing candidates.
+        # Do not invent token counts or costs; a later request can retry.
+        return None

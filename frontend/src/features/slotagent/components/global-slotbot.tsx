@@ -20,9 +20,11 @@ function owner(identity: Identity) {
 /** The root layout keeps one authenticated widget alive across client navigation. */
 export function GlobalSlotBot() {
   const pathname = usePathname();
+  const query = useSearchParams();
   // Authentication, consent and account management share /login. Unmount the
   // widget here so its background authentication checks and chat UI stop too.
-  if (pathname === "/login" || pathname.startsWith("/login/")) return null;
+  if (pathname === "/login" || pathname.startsWith("/login/") ||
+      (pathname === "/" && query.get("view") === "account")) return null;
   return <ActiveSlotBot pathname={pathname} />;
 }
 

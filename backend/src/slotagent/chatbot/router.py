@@ -527,7 +527,8 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
             found = _found(["guide"], [], [], "rules")
         elif (readers.guide is not None and topic == _POLICY_TOPIC
                 and _FOLLOW_UP.search(text.strip()) and _POLICY_PLAN.search(text)
-                and (_POLICY_PERIOD.search(text) or _POLICY_CONDITION.search(text) or _POLICY_ACCESS.search(text))
+                and (_POLICY_PERIOD.search(text) or _POLICY_CONDITION.search(text) or _POLICY_ACCESS.search(text)
+                     or re.fullmatch(r"(?:그럼|그러면|그리고)\s*(?:무료|유료|free|plus)\s*(?:회원|사용자|요금제)?\s*(?:은|는|도)?\s*[?？]?", text.strip(), re.I))
                 and not _SCOPED.search(text) and mentioned_experiment(text) is None
                 and not _COMPOUND.search(text)
                 and not any(pattern.search(text) for name, pattern in _ASPECTS.items() if name != "overview")):

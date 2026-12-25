@@ -46,7 +46,7 @@ test("comparison completes, keeps a snapshot and restores it after reload", asyn
   await page.screenshot({ path: `test-results/results-${test.info().project.name}.png`, fullPage: true });
   await expect(page.getByRole("navigation", { name: "비교 단계" }).getByRole("button")).toHaveCount(5);
   await page.evaluate(() => { window.print = () => { document.body.dataset.printRequested = "true"; }; });
-  await page.getByRole("button", { name: "예시 PDF로 저장" }).click();
+  await page.getByRole("button", { name: "웹 예시 인쇄" }).click();
   await expect(page.locator("body")).toHaveAttribute("data-print-requested", "true");
   await page.getByRole("navigation", { name: "주 메뉴" }).getByRole("button", { name: "비교 기록", exact: true }).click();
   await expect(page.getByRole("row")).toHaveCount(2);

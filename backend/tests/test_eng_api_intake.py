@@ -5,11 +5,12 @@ from contextlib import nullcontext
 import pytest
 from conftest import ROOT, load
 from fastapi.testclient import TestClient
+from requests.exceptions import ConnectionError
 from test_register_agent import agent_db_context as agent_db_context
 from test_register_agent import agent_request as agent_request
 
 from slotagent.api.eng_app import create_app
-from slotagent.common import contracts
+from slotagent.common import contracts, tool_tokens
 from slotagent.orchestrator.http import HttpBackend
 
 
@@ -94,6 +95,19 @@ def test_register_to_draft_over_http(agent_db_context, agent_request, monkeypatc
         assert 0 < tokens["initial_tokens"] == tokens["max_tokens"]
         assert tokens["estimated_description_cost_krw"] is None
         assert tokens["observed_trial_cost_krw"] is None
+    # Even without a tokenizer download, real candidate IDs remain available.
+    def unavailable(_model):
+        raise ConnectionError("tokenizer download unavailable")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(tool_tokens, "_encoding", unavailable)
+        response = client.get(f"/api/slots/{slot['slot_id']}/candidates")
+        assert response.status_code == 200, response.text
+        offline = contracts.validate("api", response.json(), part="list_candidates_response")
+        assert [(c["candidate_id"], c["is_baseline"]) for c in offline["candidates"]] == [
+            (slot["baseline_candidate_id"], True), (candidate_id, False),
+        ]
+        assert all("tool_tokens" not in c for c in offline["candidates"])
     refused(client.get(f"/api/slots/{2**62}/candidates"), 404, "not_found")
     # 남의 슬롯은 없는 슬롯과 같은 404, 후보를 안 보여 줌
     stranger = conn.execute("INSERT INTO sa_users(email, name) VALUES ('stranger@x.test','s') RETURNING user_id"
