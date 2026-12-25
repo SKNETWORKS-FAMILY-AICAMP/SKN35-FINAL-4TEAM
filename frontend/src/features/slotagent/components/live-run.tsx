@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { StatusResponse } from "@/types/contracts";
-import { ApiError, getStatus, runExperiment, stopExperiment } from "../api";
+import { ApiError, getStatus, getRunQuote, runExperiment, stopExperiment, type RunQuote } from "../api";
 
 const LABELS = { pending: "대기", running: "실행 중", finished: "끝남", error: "오류", cancelled: "취소" } as const;
 const ACTIVE = new Set(["locked", "running"]);
@@ -17,20 +17,28 @@ export function LiveRun({ experimentId, onBack, onComplete }: {
   const [status, setStatus] = useState<StatusResponse | null>(null);
   const [error, setError] = useState("");
   const [subscriptionRequired, setSubscriptionRequired] = useState(false);
+  const [quote, setQuote] = useState<RunQuote | null>(null);
+  const [budget, setBudget] = useState("");
+  const [confirmed, setConfirmed] = useState(false);
+  const [starting, setStarting] = useState(false);
+  const [revision, setRevision] = useState(0);
   useEffect(() => {
     let alive = true;
     let timer: number | undefined;
     const poll = async () => {
       try {
-        let next = await getStatus(experimentId);
+        const next = await getStatus(experimentId);
         if (!alive) return;
-        if (next.status === "draft") {
-          await runExperiment(experimentId);
-          if (!alive) return;
-          next = await getStatus(experimentId);
-          if (!alive) return;
-        }
         setStatus(next); setError(""); setSubscriptionRequired(false);
+        if (next.status === "draft") {
+          const preview = await getRunQuote(experimentId);
+          if (!alive) return;
+          setQuote(preview);
+          setBudget(preview.budget_krw != null ? String(Math.ceil(preview.budget_krw)) : "");
+          setConfirmed(false);
+        } else {
+          setQuote(null);
+        }
         if (next.status === "done") onComplete?.();
         if (ACTIVE.has(next.status)) timer = window.setTimeout(poll, 2000);
       } catch (e) {
@@ -44,7 +52,22 @@ export function LiveRun({ experimentId, onBack, onComplete }: {
     };
     void poll();
     return () => { alive = false; window.clearTimeout(timer); };
-  }, [experimentId, onComplete]);
+  }, [experimentId, onComplete, revision]);
+
+  const amount = Number(budget);
+  const validBudget = Number.isSafeInteger(amount) && amount > 0 && amount <= 1_000_000_000
+    && (!quote?.estimated_krw || amount >= quote.estimated_krw[1]);
+  async function start() {
+    if (!quote || !confirmed || !validBudget || starting || status?.status !== "draft") return;
+    setStarting(true); setError("");
+    try {
+      await runExperiment(experimentId, quote.quote_id, amount);
+      setQuote(null); setConfirmed(false); setRevision((n) => n + 1);
+    } catch (e) {
+      setError((e as Error).message);
+      setConfirmed(false);
+    } finally { setStarting(false); }
+  }
 
   async function stop() {
     try { setStatus(await stopExperiment(experimentId)); } catch (e) { setError((e as Error).message); }
@@ -56,6 +79,27 @@ export function LiveRun({ experimentId, onBack, onComplete }: {
     <div className="screen-title"><h1 tabIndex={-1}>실험 #{experimentId} 진행 상황</h1><p className="muted">실제 API 에서 2초마다 상태를 읽어요.</p></div>
     {error && <p className="result-warning" role="alert">{error}</p>}
     {subscriptionRequired && <Button asChild><a href="/pricing">Plus 구독 안내</a></Button>}
+    {status?.status === "draft" && <section className="card mb-4" aria-label="실험 실행 승인">
+      <h2>실험 실행 전 비용 확인</h2>
+      {quote ? <>
+        <dl className="friendly-facts">
+          <dt>예정 시행</dt><dd>{quote.trials.toLocaleString("ko-KR")}회</dd>
+          <dt>예상 모델 비용</dt><dd>{quote.estimated_krw
+            ? `${quote.estimated_krw[0].toLocaleString("ko-KR")}~${quote.estimated_krw[1].toLocaleString("ko-KR")}원`
+            : "산정 불가 (모델 가격 정보 없음)"}</dd>
+        </dl>
+        <p className="small muted">등록된 모델 단가로 시행당 전체 입력 1만~3만·출력 2천~5천 토큰을 가정한 참고 비용이에요.
+          채점, 재시도, 외부 도구 비용은 별도이며 실제 비용의 상한은 아니에요. 예산 중단은 기록된 비용 기준이라 초과할 수 있어요.</p>
+        <div className="field"><label htmlFor="run-budget">실행 예산 (원)</label>
+          <input id="run-budget" type="number" min={quote.estimated_krw?.[1] ?? 1} step={1} value={budget}
+            onChange={(e) => { setBudget(e.target.value); setConfirmed(false); }} disabled={starting} />
+        </div>
+        <label className="opt"><input type="checkbox" checked={confirmed} disabled={!validBudget || starting}
+          onChange={(e) => setConfirmed(e.target.checked)} /> 예상 비용과 예산을 확인했으며 실제 실행에 동의해요.</label>
+        <Button onClick={start} disabled={!validBudget || !confirmed || starting}>{starting ? "실행 요청 중" : "승인하고 실험 시작"}</Button>
+        <Button variant="outline" onClick={() => { setQuote(null); setConfirmed(false); setRevision((n) => n + 1); }} disabled={starting}>비용 다시 확인</Button>
+      </> : <p>실행 비용을 확인하고 있어요. 아직 시작하지 않았습니다.</p>}
+    </section>}
     <div className="run-layout">
       <section className="card">
         <div className="run-candidate">

@@ -1,6 +1,6 @@
 "use client";
 
-import { Download } from "lucide-react";
+import { ReportDownload } from "./report-download";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ApiError, getComparisonSummary, getFinalReport, getStatus } from "../api";
@@ -93,9 +93,7 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 id="live-report-title" tabIndex={-1}>{current?.data.kind === "prompt" ? "프롬프트 비교 · A/P"
           : current?.data.kind === "tool" ? "도구 비교 · A/S" : "실험 결과"}</h1>
-        {content && report && <Button asChild>
-          <a href={`/api/reports/${report.report_id}/pdf`}><Download size={16} /> 리포트 PDF 다운로드</a>
-        </Button>}
+        {content && report && <ReportDownload reportId={report.report_id} experimentId={experimentId} />}
       </div>
       {content ? <>
         <h2>상단 요약</h2>

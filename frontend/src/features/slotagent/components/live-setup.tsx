@@ -28,6 +28,7 @@ export function LiveSetup() {
   const [candidateList, setCandidateList] = useState<ListCandidatesResponse | null>(null);
   const [candidateError, setCandidateError] = useState("");
   const [practice, setPractice] = useState(false);
+  const [smoke, setSmoke] = useState(false);
   const [skipped, setSkipped] = useState<string[]>([]);
   const [registered, setRegistered] = useState<{ version: number; slot: number } | null>(null);
   const [externalAllowed, setExternalAllowed] = useState(false);
@@ -140,8 +141,15 @@ export function LiveSetup() {
   const propose = () => act(async () => {
     if (!versionId || !slot) throw new Error("에이전트와 바꿔 볼 부분을 먼저 정해 주세요.");
     const req = { agent_version_id: versionId, slot_id: slot.slot_id, pack_version_id: packNumber(),
-      candidate_ids: [slot.baseline_candidate_id, ...extra], ...(practice && { split: "dev" }) } as PlanProposalRequest;
-    setProposal(await proposePlan(req)); setRequest(req); setExperimentId(null);
+      candidate_ids: [slot.baseline_candidate_id, ...extra], ...(practice && { split: "dev", ...(smoke && { reps: 1 }) }) } as PlanProposalRequest;
+    const proposed = await proposePlan(req);
+    // An explicit practice-only edited plan, not a statistically powered evaluation.
+    const reduced = practice && smoke;
+    setProposal(reduced ? { ...proposed, plan: { ...proposed.plan, tasks: [{ ...proposed.plan.tasks[0], batch_no: 1 }] },
+      prereg: { ...proposed.prereg, max_env_retries: 0 },
+      n_templates: 1, n_tasks: 1, trials: req.candidate_ids.length,
+      warnings: ["연동 확인용 1문항·1회 계획입니다. 후보 채택 여부나 일반 성능 판단에 사용하지 마세요."] } : proposed);
+    setRequest(req); setExperimentId(null);
   });
   const create = () => act(async () => {
     if (!proposal || !request) return;
@@ -172,7 +180,7 @@ export function LiveSetup() {
     </section>}
     {slot && <section className="card mt-4">
       <h2>2. 비교 후보 (기준 말고 최대 2개)</h2>
-      <div className="field"><label htmlFor="pack">평가팩 버전 번호 (잠긴 팩)</label><input id="pack" type="number" min={1} value={packId} aria-describedby="pack-note" onChange={(e) => setPackId(e.target.value)} /><p id="pack-note" className="small muted mt-1">잠긴 평가팩의 버전 번호를 넣어 주세요. 목록에서 고르는 기능은 준비 중이에요.</p></div>
+      <div className="field"><label htmlFor="pack">평가팩 버전 번호 (잠긴 팩)</label><input id="pack" type="number" min={1} value={packId} aria-describedby="pack-note" onChange={(e) => { setPackId(e.target.value); setProposal(null); setExperimentId(null); }} /><p id="pack-note" className="small muted mt-1">잠긴 평가팩의 버전 번호를 넣어 주세요. 목록에서 고르는 기능은 준비 중이에요.</p></div>
       <p className="small muted">지금 쓰는 도구로 후보를 만들어요. 도구를 검색해서 쓰는 후보와, 평가에 필요한 도구만 남긴 후보예요.</p>
       <Button className="mt-2" onClick={makeCandidates} disabled={busy || !packId}>후보 자동으로 만들기</Button>
       {skipped.map((reason) => <p key={reason} role="status" className="small muted mt-2">{reason}</p>)}
@@ -220,10 +228,13 @@ export function LiveSetup() {
         {[{ dev: false, title: "최종 평가 문항", note: "후보를 채택할지 판단할 때 써요." },
           { dev: true, title: "연습 문항", note: "틀린 문항을 보고 고친 후보를 만들 때 써요." }].map(({ dev, title, note }) =>
           <label key={title} className="opt">
-            <input type="radio" name="split" checked={practice === dev} onChange={() => { setPractice(dev); setProposal(null); setExperimentId(null); }} />
+            <input type="radio" name="split" checked={practice === dev} onChange={() => { setPractice(dev); setSmoke(false); setProposal(null); setExperimentId(null); }} />
             <span>{title} <span className="small muted">{note}</span></span>
           </label>)}
       </fieldset>
+      {practice && <label className="opt"><input type="checkbox" checked={smoke} disabled={busy}
+        onChange={(e) => { setSmoke(e.target.checked); setProposal(null); setExperimentId(null); }} />
+        연동 확인용 소규모 실행 (1문항 · 후보당 1회)</label>}
       <dl className="friendly-facts">
         {estimates.map(({ candidate_id, label, tool_tokens: tokens }) => tokens && (
           <div key={candidate_id} className="contents">
@@ -240,9 +251,9 @@ export function LiveSetup() {
     </section>}
     <section className="card mt-4">
       <Button variant="outline" onClick={openSlotBot}>SlotBot에게 실험 준비 묻기</Button>
-      {versionId && slot && extra.length > 0 && Number.isSafeInteger(Number(packId)) && Number(packId) > 0 &&
-        <PilotChat key={`${slot.slot_id}:${packId}`}
-          context={{ agent_version_id: versionId, slot_id: slot.slot_id, pack_version_id: Number(packId) }} />}
+      {!smoke && versionId && slot && extra.length > 0 && Number.isSafeInteger(Number(packId)) && Number(packId) > 0 &&
+        <PilotChat key={`${slot.slot_id}:${packId}:${practice ? "dev" : "held"}`}
+          context={{ agent_version_id: versionId, slot_id: slot.slot_id, pack_version_id: Number(packId), split: practice ? "dev" : "held" }} />}
     </section>
     {proposal && <div className="page-actions">
       {experimentId

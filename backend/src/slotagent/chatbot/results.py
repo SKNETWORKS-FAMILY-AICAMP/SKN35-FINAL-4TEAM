@@ -8,6 +8,7 @@ from slotagent.chatbot.statistics import STATISTIC_PATTERNS, statistic_lines
 from slotagent.common.checks import CheckError
 from slotagent.engine.advance import final_analysis_id
 from slotagent.orchestrator.brain import METRICS, VERDICTS
+from slotagent.reports.public_view import detectable_evidence_text
 
 METRIC_ALIASES = {"cost_per_success_krw": "cost_per_success", "latency_p50_sec": "latency_p50"}
 RESULT_METRICS = {METRIC_ALIASES.get(metric, metric): details for metric, details in METRICS.items()}
@@ -72,12 +73,28 @@ def answer(
         overview = True
     if candidates:
         overview = True
-    if not chosen and not overview and not detectable_question and not statistics:
+    report_request = "report_download" in (aspects or ())
+    if not report_request and not chosen and not overview and not detectable_question and not statistics:
         return {"message": "이 실험의 판정, 성공률, 비용, 응답 시간 또는 실패 근거를 질문해 주세요."}
 
     analysis_id = final_analysis_id(conn, experiment_id)
     if analysis_id is None:
         return {"message": "최종 분석과 리포트가 아직 준비되지 않았어요."}
+
+    if report_request:
+        reports = conn.execute(
+            """SELECT report_id, content FROM sa_reports WHERE experiment_id=%s AND analysis_id=%s
+               ORDER BY CASE kind WHEN 'unified' THEN 0 WHEN 'one_pager' THEN 1 ELSE 2 END, report_id""",
+            (experiment_id, analysis_id),
+        ).fetchall()
+        if not reports:
+            return {"message": "최종 PDF 리포트가 아직 준비되지 않았어요."}
+        report_id, content = reports[0]
+        return {
+            "experiment_id": experiment_id, "analysis_id": analysis_id, "report_ids": [report_id],
+            "report_only": True, "verdict": VERDICTS.get(content.get("verdict")),
+            "metrics": [], "notes": [], "trials": [],
+        }
 
     if detectable_question and not hold_question and not statistics:
         rows = conn.execute(
@@ -89,8 +106,9 @@ def answer(
             (analysis_id, bool(candidates), candidates or []),
         ).fetchall()
         notes = [
-            f"후보 {label} · 우월성 {value['superiority_pp']}%p · "
-            f"비열등성에 필요한 실제 차이 {value['noninferiority_pp']}%p ({'실측' if value['method'] == 'measured' else '근사'})"
+            f"후보 {label} · " + detectable_evidence_text(
+                f"최소 차이 ({'실측' if value['method'] == 'measured' else '근사'}) · "
+                f"우월성 {value['superiority_pp']}%p · 비열등성에 필요한 실제 차이 {value['noninferiority_pp']}%p")
             if value else f"후보 {label} · 저장된 최소 차이가 없습니다."
             for label, _, value in rows
         ]
@@ -229,7 +247,7 @@ def answer(
             if (not chosen or "success_rate" in chosen) and (success := candidate.get("success")):
                 lines.append(f"후보 {label} · 성공 {success['k']} / {success['n']}건")
             if (not chosen or "cost_per_success" in chosen) and (cost := candidate.get("monthly_cost_krw")) is not None:
-                lines.append(f"후보 {label} · 월 예상 비용 {cost}원")
+                lines.append(f"후보 {label} · 월 예상 비용 {Decimal(str(cost)):,.2f}원")
             if (not chosen or "latency_p50" in chosen) and (latency := candidate.get("latency_p50_sec")) is not None:
                 lines.append(f"후보 {label} · 응답 시간 중앙값 {latency}초")
         # Evaluation premises constrain every metric, not only cost. In particular,
@@ -245,15 +263,15 @@ def answer(
             if type(trial_id) is int:
                 cited_trials.append(trial_id)
                 if candidate_labels:
-                    trial_notes.append((trial_id, entry["text"]))
+                    trial_notes.append((trial_id, detectable_evidence_text(entry["text"])))
                     continue
             if (not chosen and not candidate_labels) or comparison_id in comparison_ids:
-                report_notes.append(entry["text"])
+                report_notes.append(detectable_evidence_text(entry["text"]))
 
     # shortcut: show up to four evidence trials and twenty steps each, add pagination for full traces.
     trials = conn.execute(
         """SELECT t.trial_id, t.task_id, c.label, g.success, g.first_fail_type, t.cost_krw::text, t.tool_sec::text,
-                  t.trial_id=ANY(%s::bigint[]), coalesce((SELECT jsonb_agg(jsonb_build_object(
+                  t.trial_id=ANY(%s::bigint[]), t.outcome_reason, coalesce((SELECT jsonb_agg(jsonb_build_object(
                       'seq', s.seq, 'kind', s.kind, 'name', s.name,
                       'seconds', s.duration_sec::text, 'failed', s.error IS NOT NULL,
                       'error_code', CASE WHEN s.kind='tool' THEN s.error END) ORDER BY s.seq)
@@ -274,7 +292,7 @@ def answer(
          bool(candidate_labels), candidate_labels,
          bool(candidate_labels), cited_trials),
     ).fetchall()
-    keys = ("trial_id", "task_id", "label", "success", "first_fail_type", "cost_krw", "tool_sec", "cited", "steps")
+    keys = ("trial_id", "task_id", "label", "success", "first_fail_type", "cost_krw", "tool_sec", "cited", "outcome_reason", "steps")
     trial_ids = {row[0] for row in trials}
     report_notes.extend(note for trial_id, note in trial_notes if trial_id in trial_ids)
     if cause_question:
@@ -293,6 +311,8 @@ def answer(
         "experiment_id": experiment_id, "analysis_id": analysis_id,
         "report_ids": [report_id for report_id, _ in reports],
         "verdict": verdict_text, "metrics": list(dict.fromkeys(lines)),
+        "summary": not chosen and not statistics and not cause_question and not hold_question
+                   and not failed_only and not paired_question and not candidate_labels,
         "notes": list(dict.fromkeys(note for note in report_notes if note not in displayed_unavailable_reasons)),
         "trials": [dict(zip(keys, row, strict=True)) for row in (
             sorted(trials, key=lambda row: paired_ids.index(row[0])) if paired_ids else trials

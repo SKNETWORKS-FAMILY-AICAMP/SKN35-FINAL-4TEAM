@@ -31,7 +31,10 @@ async function call<T>(path: string, method = "GET", body?: unknown, cache?: Req
 }
 
 const base = (id: number) => `/api/experiments/${id}`;
-export const runExperiment = (id: number) => call<RunResponse>(`${base(id)}/run`, "POST");
+export type RunQuote = { trials: number; estimated_krw: [number, number] | null; budget_krw: number | null; quote_id: string };
+export const getRunQuote = (id: number) => call<RunQuote>(`${base(id)}/run-quote`, "GET", undefined, "no-store");
+export const runExperiment = (id: number, quoteId: string, budget: number) =>
+  call<RunResponse>(`${base(id)}/run-approved`, "POST", { quote_id: quoteId, budget_krw: budget, confirmed: true });
 export const getStatus = (id: number) => call<StatusResponse>(`${base(id)}/status`);
 export const getComparisonSummary = (id: number) => call<{
   kind: "standard" | "tool" | "prompt" | "e3";
@@ -88,10 +91,10 @@ export const listCandidates = (slotId: number) => call<ListCandidatesResponse>(`
 export const proposePlan = (req: PlanProposalRequest) => call<PlanProposalResponse>("/api/experiments/plan-proposal", "POST", req);
 export const createExperiment = (req: CreateExperimentRequest) => call<CreateExperimentResponse>("/api/experiments", "POST", req);
 
-export type ChatContext = { agent_version_id: number; slot_id: number; pack_version_id: number };
+export type ChatContext = { agent_version_id: number; slot_id: number; pack_version_id: number; split?: "dev" | "held" };
 type ChatPending =
   | { kind: "goal"; goal: { focus?: string[]; text?: string; priority?: string | null; reference_candidates?: string[] } }
-  | { kind: "plan"; hash: string; summary: { candidates: number[]; n_tasks: number; reps: number; trials: number; reason: string } }
+  | { kind: "plan"; hash: string; summary: { candidates: number[]; n_tasks: number; reps: number; trials: number; reason: string; split?: "dev" | "held" } }
   | { kind: "draft"; experiment_id: number }
   | { kind: "blocked"; error: { code: string } };
 export type ChatTurn = { thread_id: string; pending: ChatPending | null };
@@ -107,12 +110,14 @@ export type ResultAnswer = { message: string } | {
   experiment_id: number;
   analysis_id: number;
   report_ids: number[];
+  report_only?: boolean;
+  summary?: boolean;
   verdict: string | null;
   metrics: string[];
   notes: string[];
   trials: {
     trial_id: number; task_id: number; label: string; success: boolean;
-    first_fail_type: string | null; cost_krw: string | null; tool_sec: string | null; cited: boolean;
+    first_fail_type: string | null; outcome_reason?: string | null; cost_krw: string | null; tool_sec: string | null; cited: boolean;
     steps: { seq: number; kind: string; name: string | null; seconds: string; failed: boolean; error_code?: string | null }[];
   }[];
 };

@@ -15,7 +15,7 @@ async function mockApi(page: Page, getUser: () => number | null, requests: Recor
       requests.push(route.request().postDataJSON());
       return route.fulfill({ json: { thread_id: thread, message: "실제 API 응답", next_action: null, sections: [{
         kind: "guide", available: true, data: { found: true, generation_status: "generated",
-          answer: "최초 최종 분석 완료 시점부터 7일 동안 조회할 수 있어요.", lines: [], citations: [],
+          answer: "최초 최종 분석 완료 시점부터 **7일 동안 조회**할 수 있어요. `doctor` 예시.", lines: [], citations: [],
           answer_citations: [{ heading: "조회 기간", document_version: "0.2", quote: "7일", path: "manual.md", content_sha256: "test" }]
         }
       }] } });
@@ -39,7 +39,12 @@ test("signed-in SlotBot uses the same API on every page and preserves general th
     await widget.getByRole("textbox", { name: "SlotBot에게 질문" }).fill("무료 결과는 며칠 볼 수 있어?");
     await widget.getByRole("button", { name: "질문 보내기" }).click();
     await expect(widget).toContainText("7일 동안 조회");
-    await expect(widget.getByText("출처 · 조회 기간 · 매뉴얼 v0.2")).toBeVisible();
+    await expect(widget.locator("strong").filter({hasText: "7일 동안 조회"})).toBeVisible();
+    await expect(widget.locator("code").filter({hasText: "doctor"})).toBeVisible();
+    await expect(widget).not.toContainText("**7일");
+    await expect(widget.getByText("출처 · 조회 기간 · 매뉴얼 v0.2")).toHaveCount(0);
+    await expect(widget.getByText("SlotAgent 사용자 매뉴얼 참고 답변 (검토용)")).toHaveCount(0);
+    await expect(widget.getByRole("textbox")).toBeFocused();
     expect(requests[index]).toMatchObject({ thread_id: index ? thread : null, text: "무료 결과는 며칠 볼 수 있어?" });
     expect(requests[index]).not.toHaveProperty("experiment_id");
     expect(requests[index].request_id).toMatch(/^[a-f0-9]{32}$/);

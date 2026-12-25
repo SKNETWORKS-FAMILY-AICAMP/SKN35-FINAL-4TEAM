@@ -41,6 +41,7 @@ class StartRequest(BaseModel):
     agent_version_id: Id
     slot_id: Id
     pack_version_id: Id
+    split: Literal["dev", "held"] | None = None
     request_id: RequestId | None = None
 
 
@@ -125,7 +126,7 @@ def start_thread(body: StartRequest):
         ).fetchone()
         if slot is None:
             raise CheckError("not_found", ["비교할 슬롯을 찾을 수 없습니다."])
-        payload = body.model_dump(exclude={"request_id"})
+        payload = body.model_dump(exclude={"request_id"}, exclude_none=True)
         event = audit.begin(conn, user_id=user_id, request_id=request_id, thread_id=thread_id,
                             operation="start", payload=payload)
         if event.response is not None:

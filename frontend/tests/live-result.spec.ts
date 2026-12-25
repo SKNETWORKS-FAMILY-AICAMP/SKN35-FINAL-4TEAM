@@ -98,3 +98,38 @@ test("makes improved candidates from practice failures and registers after a che
   expect(sent).toEqual(register);
   await expect(section.getByRole("link", { name: "고친 후보로 다시 비교하기" })).toHaveAttribute("href", "/live?version=130&slot=31");
 });
+
+
+test("draft run requires quote, budget and explicit consent before sending a single start request", async ({ page }) => {
+  let running = false;
+  let requests = 0;
+  await page.route("**/api/auth/options", (route) => route.fulfill({ json: { providers: [], consent_version: "draft-2" } }));
+  await page.route("**/api/experiments/93/status", (route) => route.fulfill({ json: {
+    status: running ? "running" : "draft", trials: { pending: 2, running: 0, finished: 0, error: 0, cancelled: 0 },
+    trials_total: 2, cost_krw: 0, budget_krw: running ? 1000 : null,
+  } }));
+  await page.route("**/api/experiments/93/run-quote", (route) => route.fulfill({ json: {
+    trials: 2, estimated_krw: [20, 100], budget_krw: null, quote_id: "quote",
+  } }));
+  await page.route("**/api/experiments/93/run", (route) => { requests++; return route.fulfill({ status: 500 }); });
+  await page.route("**/api/experiments/93/run-approved", (route) => {
+    requests++;
+    expect(route.request().postDataJSON()).toEqual({ quote_id: "quote", budget_krw: 1000, confirmed: true });
+    running = true;
+    return route.fulfill({ json: { status: "running", trials_total: 2 } });
+  });
+  await page.goto("/?experiment=93");
+  const approval = page.getByRole("region", { name: "실험 실행 승인" });
+  const start = approval.getByRole("button", { name: "승인하고 실험 시작" });
+  await expect(approval.getByText("20~100원")).toBeVisible();
+  await expect(start).toBeDisabled();
+  expect(requests).toBe(0);
+  await approval.getByLabel("실행 예산 (원)").fill("1");
+  await expect(approval.getByRole("checkbox")).toBeDisabled();
+  await approval.getByLabel("실행 예산 (원)").fill("1000");
+  await expect(start).toBeDisabled();
+  await approval.getByRole("checkbox").check();
+  await start.click();
+  await expect(approval).toHaveCount(0);
+  expect(requests).toBe(1);
+});

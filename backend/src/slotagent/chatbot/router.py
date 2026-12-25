@@ -40,6 +40,7 @@ ASPECTS = (
     "next_experiment",
     "isolation_unverified",
     "overview",
+    "report_download",
 )
 MAX_INTENTS = 3
 LINKS = {"prep": "/live"}
@@ -63,8 +64,11 @@ _GUIDE_TOPICS = {
 }
 _MULTIPLE_CONNECTIONS = "파일 명세, Runner, 외부 API"
 _RUNNER_SEQUENCE = "Runner 연결 순서"
+_RUNNER_DOCTOR = "Runner doctor 점검"
+_CONNECTION_OVERVIEW = re.compile(r"(?:에이전트\s*)?연결\s*(?:방법|방식|종류)|(?:세\s*가지|3\s*가지)\s*(?:연결|방식)")
+_DOCTOR_FOLLOWUP = re.compile(r"오류|실패|다음\s*단계|넘어가|통과")
 _POLICY_TOPIC = "실험 결과와 리포트 조회 기간 정책"
-_GUIDE_CONTEXT_TOPICS = (*_GUIDE_TOPICS, _MULTIPLE_CONNECTIONS, _RUNNER_SEQUENCE, _POLICY_TOPIC)
+_GUIDE_CONTEXT_TOPICS = (*_GUIDE_TOPICS, _MULTIPLE_CONNECTIONS, _RUNNER_SEQUENCE, _RUNNER_DOCTOR, _POLICY_TOPIC)
 _RUNNER_SEQUENCE_WORD = re.compile(r"순서|단계|절차")
 _RUNNER_STEP = re.compile(r"(?:[1-5]\s*(?:번\s*째|단계)|(?:첫|두|세|네|다섯)\s*번째)")
 _GUIDE_REFERENCE = re.compile(r"그럼|그러면|그\s*(?:방식|방법|걸|거|건|중)|이\s*(?:방식|방법)|아까|방금|^(?:어떻게|무엇을|뭘)")
@@ -75,6 +79,9 @@ _MANUAL_TOPIC = re.compile(
     r"조건부\s*채택|환경\s*오류|확정\s*실패|먼저\s*확인해\s*볼\s*곳|정식\s*리포트|참고용\s*리포트|"
     r"pdf|다운로드|실험\s*도중\s*중지", re.I,
 )
+_REPORT_ITEM = re.compile(r"리포트|보고서|pdf", re.I)
+_REPORT_ACTION = re.compile(r"다운\s*로드|내려\s*받|받고\s*싶|받을\s*수|받아|저장|작성|생성|만들|파일|링크", re.I)
+_REPORT_HOW = re.compile(r"방법|사용법|어떻게|어디서|어디에|버튼|기간|언제까지")
 _RESULT = re.compile(
     r"판정|채택|보류|기각|성공률|정확|비용|가격|속도|(?:응답|풀이)\s*시간|지연|실패|근거|문항|도구|시행|"
     r"결과|리포트|차이|%p|구별|최소|검정력|비열등"
@@ -120,8 +127,11 @@ def _unique(values) -> list[str]:
 
 def _guide_topic(text: str) -> str | None:
     topics = [name for name, pattern in _GUIDE_TOPICS.items() if pattern.search(text)]
-    if len(topics) == len(_GUIDE_TOPICS):
+    if len(topics) == len(_GUIDE_TOPICS) or (_CONNECTION_OVERVIEW.search(text) and (not topics or re.search(r"세\s*가지|3\s*가지", text))):
         return _MULTIPLE_CONNECTIONS
+    if topics == ["Runner"] and (re.search(r"doctor|닥터", text, re.I)
+            or (text.startswith(f"{_RUNNER_SEQUENCE}:") and re.search(r"4\s*(?:번\s*째|단계)|네\s*번째", text))):
+        return _RUNNER_DOCTOR
     if topics == ["Runner"] and _RUNNER_SEQUENCE_WORD.search(text):
         return _RUNNER_SEQUENCE
     if (_POLICY_RESOURCE.search(text) and (_POLICY_ACCESS.search(text) or _POLICY_TOPIC in text)
@@ -163,6 +173,12 @@ def classify_rules(text: str, labels=()) -> dict:
             and not _SCOPED.search(body) and mentioned_experiment(body) is None
             and not _COMPOUND.search(body)):
         return _found(["guide"], [], [], "rules")
+    # A request for an existing report is a read-only action, not a result summary
+    # or a new experiment. Keep procedure and retention questions in the guide.
+    if (_REPORT_ITEM.search(body) and _REPORT_ACTION.search(body)
+            and not _REPORT_HOW.search(body) and not _POLICY_PERIOD.search(body)
+            and not _COMPOUND.search(body)):
+        return _found(["result"], ["report_download"], [], "rules")
     if _EXPERIMENT_LIST.search(body) and not _COMPOUND.search(body):
         return _found(["experiments"], [], [], "rules")
     matched = set()
@@ -501,6 +517,13 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
                 and not _COMPOUND.search(text) and "실험" not in text
                 and set(found["intents"]) <= {"guide", "status"}):
             guide_text = f"{_RUNNER_SEQUENCE}: {text}"
+            found = _found(["guide"], [], [], "rules")
+        elif (readers.guide is not None and topic == _RUNNER_DOCTOR
+                and _GUIDE_REFERENCE.search(text) and _DOCTOR_FOLLOWUP.search(text)
+                and not _CONNECTION_GUIDE.search(text) and not _SCOPED.search(text)
+                and mentioned_experiment(text) is None and not _COMPOUND.search(text)
+                and "실험" not in text and set(found["intents"]) <= {"guide", "status", "prep"}):
+            guide_text = f"{_RUNNER_DOCTOR}: {text}"
             found = _found(["guide"], [], [], "rules")
         elif (readers.guide is not None and topic == _POLICY_TOPIC
                 and _FOLLOW_UP.search(text.strip()) and _POLICY_PLAN.search(text)

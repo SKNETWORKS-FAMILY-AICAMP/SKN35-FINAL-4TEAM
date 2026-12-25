@@ -100,3 +100,10 @@ def test_aws_external_api_uses_only_connection_specific_evidence(index, question
     ]
     assert "내부 Trace" in hits[0].section.text and "산출하지 않습니다" in hits[0].section.text
     assert "HTTP 상태 및 오류" in hits[1].section.text
+
+
+def test_direct_service_question_has_plain_overview(index):
+    hit = index.search("slotagent가 뭐야")[0]
+    assert hit.section.heading == "SlotAgent란 무엇인가요?"
+    assert "바꾸기 전에 실제로 더 나아지는지" in hit.section.text
+    assert "근거가 없으면 결론을 보류" in hit.section.text
