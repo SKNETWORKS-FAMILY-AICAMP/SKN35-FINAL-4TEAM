@@ -175,7 +175,12 @@ for (const format of ["json", "yaml"]) {
 test("API registration explains diagnosis and never enables replacement verdicts", async ({ page }) => {
   await page.goto("/");
   await openRegistration(page);
+  await expect(page.getByRole("heading", { name: "API 연결 · 응답 진단" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "준비 중인 방식" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "외부 API 기본 진단 시작하기" })).toHaveAttribute("href", "/api-diagnostics");
+  await expect(page.getByRole("link", { name: "외부 API 비교 진단 시작하기" })).toHaveAttribute("href", "/api-diagnostics/compare");
   await page.getByRole("button", { name: /API 주소로 점검/ }).click();
+  await expect(page.getByRole("link", { name: "서버 지정 API A/B 비교 시작하기" })).toHaveAttribute("href", "/api-diagnostics/compare");
   await page.getByLabel("API 주소").fill("https://example.com/agent");
   await page.getByLabel("에이전트 이름").fill("운영 에이전트");
   await page.getByLabel("어떤 일을 맡고 있나요?").fill("배포 상태를 확인해요");
@@ -187,7 +192,7 @@ test("API registration explains diagnosis and never enables replacement verdicts
   await page.getByRole("button", { name: "다음", exact: true }).click();
   await page.getByRole("button", { name: "이 브라우저에 저장", exact: true }).click();
   await page.getByRole("button", { name: "이 에이전트로 계속하기" }).click();
-  await expect(page.getByText("지금 상태만 점검 가능", { exact: true })).toBeVisible();
+  await expect(page.getByText("서버 지정 API 진단 가능", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "이 후보들로 비교 조건 정하기" })).toBeDisabled();
 });
 
