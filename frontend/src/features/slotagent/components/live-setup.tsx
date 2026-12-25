@@ -250,7 +250,7 @@ export function LiveSetup() {
         {proposal.warnings?.map((w) => <p key={w} className="banner">{w}</p>)}</>}
     </section>}
     <section className="card mt-4">
-      <Button variant="outline" onClick={openSlotBot}>SlotBot에게 실험 준비 묻기</Button>
+      <Button variant="outline" onClick={openSlotBot}>Chatbot에게 실험 준비 묻기</Button>
       {!smoke && versionId && slot && extra.length > 0 && Number.isSafeInteger(Number(packId)) && Number(packId) > 0 &&
         <PilotChat key={`${slot.slot_id}:${packId}:${practice ? "dev" : "held"}`}
           context={{ agent_version_id: versionId, slot_id: slot.slot_id, pack_version_id: Number(packId), split: practice ? "dev" : "held" }} />}

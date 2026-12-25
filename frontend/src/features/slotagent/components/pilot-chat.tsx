@@ -54,7 +54,7 @@ export function PilotChat({ context, handoff, sourceThreadId }: PilotChatProps) 
   }
 
   return <section className="card mt-4">
-    <h2>SlotBot으로 실험 준비</h2>
+    <h2>Chatbot으로 실험 준비</h2>
     {error && <p role="alert" className="err">{error}</p>}
     {!pending && handoff && <div>
       <p>실험 #{handoff.experiment_id}의 비교 맥락을 이어받아요.</p>

@@ -83,15 +83,15 @@ function ActiveSlotBot({ pathname }: { pathname: string }) {
 
   return <>
     <button ref={opener} className={`chatfab global-slotbot-fab ${small || pathname !== "/" || experimentId !== undefined ? "small" : ""}`}
-      aria-label="SlotBot에게 묻기" aria-expanded={open} aria-controls="global-slotbot"
-      onClick={() => open ? close() : show()}><Bot size={20} /><span>SlotBot에게 묻기</span></button>
+      aria-label="Chatbot에게 묻기" aria-expanded={open} aria-controls="global-slotbot"
+      onClick={() => open ? close() : show()}><Bot size={20} /><span>Chatbot에게 묻기</span></button>
     {started && <aside id="global-slotbot" className="chat open global-slotbot" hidden={!open}
-      aria-label="SlotBot 채팅" onKeyDown={(event) => { if (event.key === "Escape") close(); }}>
-      <header><div><b>SlotBot</b><p className="small muted">{account ? (experimentId ? `실험 #${experimentId} · 실제 답변` : "이용 안내 · 실제 답변") : "이용 안내"}</p></div>
-        <button aria-label="SlotBot 닫기" onClick={close}><X size={20} /></button></header>
+      aria-label="Chatbot 채팅" onKeyDown={(event) => { if (event.key === "Escape") close(); }}>
+      <header><div><b>Chatbot</b>{account && experimentId !== undefined && <p className="small muted">실험 #{experimentId}</p>}</div>
+        <button aria-label="Chatbot 닫기" onClick={close}><X size={20} /></button></header>
       {account ? <ChatPanel key={`${account}:${experimentId ?? "general"}`} experimentId={experimentId}
         storageOwner={account} floating authorize={async () => owner(await refresh()) === account} />
-        : <div className="log"><p>{identity.kind === "error" ? "로그인 상태를 확인하지 못했어요. 다시 시도해 주세요." : "로그인하면 실제 SlotBot으로 이용 방법을 묻고 내 실험을 조회할 수 있어요."}</p>
+        : <div className="log"><p>{identity.kind === "error" ? "로그인 상태를 확인하지 못했어요. 다시 시도해 주세요." : "로그인하면 Chatbot으로 이용 방법을 묻고 내 실험을 조회할 수 있어요."}</p>
           {identity.kind === "error" ? <button onClick={() => void refresh()}>다시 확인</button> : <Link href="/login">로그인하기</Link>}</div>}
     </aside>}
   </>;

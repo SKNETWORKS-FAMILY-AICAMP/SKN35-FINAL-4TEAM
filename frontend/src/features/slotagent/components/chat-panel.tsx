@@ -165,15 +165,15 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
   const showSuggestions = floating && ready && !threadId && !turns.length && !pending;
 
   return <section className={floating ? "global-slotbot-panel" : "card mt-4"} aria-labelledby={`${id}-title`}>
-    <h2 className={floating ? "sr-only" : undefined} id={`${id}-title`}>SlotBot</h2>
+    <h2 className={floating ? "sr-only" : undefined} id={`${id}-title`}>Chatbot</h2>
     <div className="global-slotbot-toolbar">
       <Button type="button" variant="outline" disabled={busy || (!threadId && !pending && !turns.length)} onClick={newConversation}><Plus size={15} />새 대화</Button>
     </div>
-    <div ref={log} className={floating ? "log" : undefined} role="log" aria-label="SlotBot 대화" aria-live="polite">
+    <div ref={log} className={floating ? "log" : undefined} role="log" aria-label="Chatbot 대화" aria-live="polite">
       {!ready && !historyError && <p role="status" className="global-slotbot-loading"><LoaderCircle aria-hidden="true" size={17} />이전 대화를 확인하고 있어요…</p>}
       {historyError && <div className="global-slotbot-status"><p role="alert">{historyError}</p><Button type="button" variant="outline" onClick={() => setHistoryAttempt((n) => n + 1)}>대화 이력 다시 불러오기</Button></div>}
       {showSuggestions && <>
-        <p className="m b">안녕하세요! SlotBot이에요. 이용 방법이나 실험 결과에 대해 물어보세요.</p>
+        <p className="m b">안녕하세요! Chatbot이에요. 이용 방법이나 실험 결과에 대해 물어보세요.</p>
         <div className="qr global-slotbot-suggestions" aria-label="추천 질문">
           {(experimentId ? RESULT_QUESTIONS : GENERAL_QUESTIONS).map((question) =>
             <button type="button" key={question} onClick={() => void sendQuestion(question)}>{question}</button>)}
@@ -267,7 +267,7 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
       {!pending && error && <p role="alert" className="err">{error}</p>}
     </div>
     <form className={floating ? "cin" : undefined} onSubmit={submit}>
-      <label className={floating ? "sr-only" : undefined} htmlFor={`${id}-question`}>SlotBot에게 질문</label>
+      <label className={floating ? "sr-only" : undefined} htmlFor={`${id}-question`}>Chatbot에게 질문</label>
       <input ref={input} id={`${id}-question`} value={text} maxLength={500} disabled={busy || !ready} placeholder="궁금한 점을 물어보세요" onChange={(event) => setText(event.target.value)} />
       <Button type="submit" aria-label={busy ? "조회 중" : "질문 보내기"} disabled={busy || !ready || !text.trim()}>{floating ? <Send size={17} /> : busy ? "조회 중…" : "질문 보내기"}</Button>
     </form>

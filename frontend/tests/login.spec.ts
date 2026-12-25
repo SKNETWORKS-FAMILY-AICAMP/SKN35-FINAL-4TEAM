@@ -436,7 +436,7 @@ test("sends signed-out visitors from the registration address to the login page"
   await expect(page).toHaveURL(/\/login\?need=1$/);
   await expect(page.getByRole("status").filter({ hasText: "이 화면은 로그인이 필요해요." })).toBeVisible(); // 왜 로그인 화면으로 왔는지 알린다
   await expect(page.getByRole("heading", { name: "SlotAgent 로그인", exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "SlotBot에게 묻기" })).toHaveCount(0); // 로그인 페이지에는 SlotBot 을 두지 않는다
+  await expect(page.getByRole("button", { name: "Chatbot에게 묻기" })).toHaveCount(0); // 로그인 페이지에는 Chatbot 을 두지 않는다
   await page.goBack(); // replace 로 보냈으니 등록 주소로 되돌아가지 않는다
   await expect(page.getByRole("heading", { name: "에이전트를 소개해 주세요" })).toHaveCount(0);
 });
@@ -587,7 +587,7 @@ test("opens the FAQ from the intro menu and the footer", async ({ page }) => {
   await question.click();
   await expect(answer).toBeVisible();
   await expect(question).toHaveAttribute("aria-expanded", "true");
-  const other = page.getByRole("button", { name: "비교 결과는 얼마나 보관하나요?" }); // 아코디언: 다른 질문을 펼치면 앞 질문은 접힌다
+  const other = page.getByRole("button", { name: "비교 결과는 언제까지 조회할 수 있나요?" }); // 아코디언: 다른 질문을 펼치면 앞 질문은 접힌다
   await other.click();
   await expect(other).toHaveAttribute("aria-expanded", "true");
   await expect(question).toHaveAttribute("aria-expanded", "false");
@@ -600,14 +600,14 @@ test("opens the FAQ from the intro menu and the footer", async ({ page }) => {
   await expect(tabs.getByRole("button", { name: "요금제와 계정" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(".hm-faq-item")).toHaveCount(4);
   await expect(page.getByText("로그인 없이 써 볼 수 있나요?")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "SlotBot에게 묻기" })).toBeVisible(); // 로그인 페이지를 뺀 소개 페이지에도 SlotBot 이 뜬다
+  await expect(page.getByRole("button", { name: "Chatbot에게 묻기" })).toBeVisible(); // 로그인 페이지를 뺀 소개 페이지에도 Chatbot 이 뜬다
   await tabs.getByRole("button", { name: "시작하기" }).click();
   await expect(page.getByText("로그인 없이 써 볼 수 있나요?")).toBeVisible();
   await tabs.getByRole("button", { name: "전체" }).click();
   const search = page.getByRole("searchbox", { name: "질문 검색" }); // 질문과 답 글자로 찾는다. 낱말이 여럿이면 모두 들어간 질문만 보인다
-  await search.fill("보관하나요");
+  await search.fill("언제까지 조회");
   await expect(page.locator(".hm-faq-item")).toHaveCount(1);
-  await expect(page.getByRole("button", { name: "비교 결과는 얼마나 보관하나요?" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "비교 결과는 언제까지 조회할 수 있나요?" })).toBeVisible();
   await search.fill("토스페이먼츠없는말");
   await expect(page.locator(".hm-faq-item")).toHaveCount(0);
   await expect(page.getByText("에 맞는 질문이 없어요.")).toBeVisible();
@@ -899,7 +899,7 @@ test("tells Plus users there is nothing to cancel", async ({ page }) => {
 });
 
 
-test("SlotBot sends the selected evaluation split and displays it in the proposal", async ({ page }) => {
+test("Chatbot sends the selected evaluation split and displays it in the proposal", async ({ page }) => {
   await api(page, me);
   const candidates = [
     { candidate_id: 4, label: "A", name: "GitHub 조회", component_kind: "tool_bundle", is_baseline: true, spec_hash: "A" },
