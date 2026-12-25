@@ -9,6 +9,14 @@ import { ImproveDrafts } from "./improve-drafts";
 import { TrialEvidence } from "./trial-evidence";
 
 const VERDICT = { adopt: "채택", conditional: "조건부 채택", hold: "판단 보류", reject: "기각" } as const;
+const RESTRICTED_SUCCESS = "표시 제한";
+
+// Match the PDF comparison-evidence display policy without changing stored measurements.
+function comparisonEvidenceText(text: string, restricted: boolean) {
+  if (!restricted || !(/%p|성공률|정답률/.test(text))) return text;
+  const parts = text.split(" · ").filter((part) => !/%|성공률|정답률/.test(part));
+  return "성공률 비교 수치 표시 제한" + (parts.length ? ` · ${parts.join(" · ")}` : "");
+}
 
 export function LiveResult({ experimentId }: { experimentId: number }) {
   const [finalResult, setFinalResult] = useState<Awaited<ReturnType<typeof getFinalReport>> | null>(null);
@@ -28,8 +36,10 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
     [comparison_id, `${label} − ${baseline_label}`] as const,
   ));
   const detail = content?.detail;
-  const restrictRawScope = (content?.premises ?? []).some((item) => item.includes("HTTP MCP 포함"))
-    || (content?.evidence ?? []).some((item) => String(item.text).includes("격리 기록 미확인"));
+  const restrictRawScope = (content?.premises ?? []).some((item) => item.includes("HTTP MCP 포함") || item.includes("고객 실행 환경"))
+    || (content?.evidence ?? []).some((item) => String(item.text).includes("격리 기록 미확인"))
+    || (content?.comparison_table ?? []).some((pair) => pair.rows.some((row) =>
+      row.metric === "성공률" && row.change === RESTRICTED_SUCCESS));
   const monthlyCandidates = content?.candidates ?? [];
   const baselineMonthly = monthlyCandidates.find((candidate) => candidate.role === "baseline")?.monthly_cost_krw;
   const monthlyWon = (value: number) => value.toLocaleString("ko-KR", { maximumFractionDigits: 2 });
@@ -112,8 +122,9 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
                 </tr></thead>
                 <tbody>{pair.rows.map((row) => <tr key={row.metric}>
                   <th scope="row" className="border px-2 py-2 text-left font-medium">{row.metric}</th>
-                  {[row.baseline, row.candidate, row.change, row.interval, row.note].map((value, index) =>
-                    <td key={index} className="border px-2 py-2 align-top">{value}</td>)}
+                  {[row.baseline, row.candidate, row.change, row.interval].map((value, index) =>
+                    <td key={index} className="border px-2 py-2 align-top">{restrictRawScope && row.metric === "성공률" ? RESTRICTED_SUCCESS : value}</td>)}
+                  <td className="border px-2 py-2 align-top">{row.note}</td>
                 </tr>)}</tbody>
               </table>
             </div>
@@ -144,7 +155,8 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
         <ul>{content.evidence.filter((entry) => typeof entry.trial_id !== "number" && !String(entry.text).startsWith("판단 보류 · 추가 필요 유형/비용"))
           .map((entry, index) => {
             const label = typeof entry.comparison_id === "number" ? comparisonLabels.get(entry.comparison_id) : undefined;
-            return <li key={index}>{label && <strong>{label} · </strong>}{String(entry.text)}</li>;
+            const text = comparisonEvidenceText(String(entry.text), restrictRawScope && typeof entry.comparison_id === "number");
+            return <li key={index}>{label && <strong>{label} · </strong>}{text}</li>;
           })}</ul>
           <section className="mt-4">
             <h2>범위 밖 비율 및 공통 범위 성공률</h2>
