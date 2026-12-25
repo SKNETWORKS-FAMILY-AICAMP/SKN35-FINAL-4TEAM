@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { answerChat, startChat, startChatFromResult, type ChatContext, type ChatTurn, type ResultPrepHandoff } from "../api";
+import { ApiError, answerChat, startChat, startChatFromResult, type ChatContext, type ChatTurn, type ResultPrepHandoff } from "../api";
 
 type PilotChatProps = { context: ChatContext; handoff?: never; sourceThreadId?: never } |
   { context?: never; handoff: ResultPrepHandoff; sourceThreadId: string };
@@ -23,7 +23,15 @@ export function PilotChat({ context, handoff, sourceThreadId }: PilotChatProps) 
     setBusy(true);
     setError("");
     try { setTurn(await work()); }
-    catch (e) { setError(`${(e as Error).message} 승인 처리 여부를 확인할 수 없다면 같은 요청으로 재시도하고, 계속 실패하면 담당자에게 문의해 주세요.`); }
+    catch (e) {
+      if (e instanceof ApiError && e.code === "secret_detected") {
+        retry.current = null;
+        setText("");
+        setError("API 키나 비밀키로 보이는 값이 있어 목표 입력이 차단됐어요. 키 없이 다시 입력해 주세요.");
+      } else {
+        setError(`${(e as Error).message} 승인 처리 여부를 확인할 수 없다면 같은 요청으로 재시도하고, 계속 실패하면 담당자에게 문의해 주세요.`);
+      }
+    }
     finally { setBusy(false); }
   }
 

@@ -91,10 +91,6 @@ a.hm-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .hm-badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; background: var(--tint); color: var(--soft); }
 .hm-badge.cond { background: #e1f5f2; color: #0b6b62; } .hm-badge.hold { background: #fbf0dc; color: #85540c; }
 :root[data-theme="dark"] .hm-badge.cond { background: #0f3b3a; color: #7fe9df; } :root[data-theme="dark"] .hm-badge.hold { background: #3d2d12; color: #f3c879; }
-.hm-board-foot { padding: 14px 20px; border-top: 1px solid var(--rule); background: var(--tint); font-size: 14px; color: var(--soft); }
-.hm-board-foot summary { cursor: pointer; min-height: 28px; color: var(--text); font-weight: 600; }
-.hm-board-foot ul { display: grid; gap: 6px; margin-top: 10px; }
-.hm-board-foot strong { color: var(--text); }
 /* 판정 네 가지: 한 줄 띠 */
 .hm-verdicts { margin-top: 36px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; border-top: 2px solid var(--text); }
 .hm-verdicts > div { padding-top: 20px; }
@@ -686,3 +682,19 @@ html[data-intro="1"] .hm-open { visibility: hidden; animation: hm-intro-guard 0s
 .hm-sr-got div.on dt svg { width: 12px; opacity: 1; }
 @media (max-width: 760px) { .hm-sr-got { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .hm-spec *, .hm-spec { animation: none !important; transition: none !important; } }
+
+/* 결과 표(3단계): 한 줄씩 읽는 띠, 가장 나은 줄, 결정 막대 */
+.hm-board { position: relative; }
+.hm-scan { position: absolute; left: 0; right: 0; top: 0; height: 0; z-index: 1; pointer-events: none; opacity: 0; background: color-mix(in srgb, var(--blue) 7%, transparent); border-bottom: 2px solid var(--blue); transition: transform .5s cubic-bezier(.3,.7,.2,1), height .5s cubic-bezier(.3,.7,.2,1), opacity .3s; }
+.hm-board.scanning .hm-scan { opacity: 1; }
+.hm-board tbody tr > * { transition: opacity .4s, box-shadow .4s; }
+.hm-board tbody tr.dim > * { opacity: .45; }
+.hm-board tbody tr.best > :first-child { box-shadow: inset 3px 0 0 #14b8ae; }
+.hm-decide { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; padding: 16px 20px; background: var(--night); color: #fff; }
+.hm-decide .hm-badge.cond { background: #0f3b3a; color: #7fe9df; white-space: nowrap; }
+.hm-decide p { margin: 0; font-size: 15px; line-height: 1.55; color: #c9d6ee; }
+.hm-decide p b { color: #fff; }
+:root[data-theme="dark"] .hm-decide { background: #13284b; }
+.hm.motion .hm-decide { transition: max-height .55s cubic-bezier(.2,.8,.2,1), padding .55s, opacity .4s; max-height: 160px; overflow: hidden; }
+.hm.motion .hm-board:not(.decided) .hm-decide { max-height: 0; padding-block: 0; opacity: 0; visibility: hidden; }
+@media (max-width: 760px) { .hm-decide { grid-template-columns: 1fr; gap: 10px; } .hm-decide .hm-badge.cond { justify-self: start; } .hm.motion .hm-decide { max-height: 260px; } }

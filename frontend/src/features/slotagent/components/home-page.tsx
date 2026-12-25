@@ -7,7 +7,7 @@ import { ArrowUp, ExternalLink, Moon, Sun } from "lucide-react";
 import { AccountButton, showsMenu, type AccountState } from "./account-link";
 import { candidates, won, type CandidateId } from "@/features/slotagent/mocks/demo";
 import { detailMetrics } from "@/features/slotagent/mocks/result-detail";
-import { exampleLimits, signed } from "@/features/slotagent/mocks/example-verdict";
+import { signed } from "@/features/slotagent/mocks/example-verdict";
 import { CountUp } from "./count-up";
 import { StepPicks } from "./step-picks";
 import { SpecRead } from "./spec-read";
@@ -57,6 +57,34 @@ export function HomePage({ account, theme, dailyCalls, onTheme, onNavigate, onSt
 
   const root = useRef<HTMLDivElement>(null);
   const path = useRef<HTMLDivElement>(null);
+  const board = useRef<HTMLDivElement>(null);
+  // 결과 표: 처음 보일 때 파란 띠가 한 줄씩 읽고 내려간 뒤, 가장 나은 줄만 잠깐 밝게 두고 결정 막대를 펼친다(한 번만).
+  // 움직임 줄이기·JS 없는 화면에서는 결정 막대가 처음부터 펼쳐져 있다(CSS 기본값)
+  useEffect(() => {
+    const node = board.current;
+    if (!node) return;
+    const band = node.querySelector<HTMLElement>(".hm-scan");
+    const rows = [...node.querySelectorAll<HTMLElement>("tbody tr")];
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window) || !band || !rows.length) { node.classList.add("decided"); return () => node.classList.remove("decided"); }
+    const timers: number[] = [];
+    const later = (ms: number, f: () => void) => { timers.push(window.setTimeout(f, ms)); };
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      rows.forEach((tr, i) => later(1100 + i * 750, () => {
+        const a = tr.getBoundingClientRect(), b = node.getBoundingClientRect();
+        band.style.transform = `translateY(${a.top - b.top}px)`; band.style.height = `${a.height}px`;
+        node.classList.add("scanning");
+      }));
+      later(1100 + rows.length * 750, () => {
+        node.classList.remove("scanning"); node.classList.add("decided");
+        rows.forEach((tr) => tr.classList.add(tr.dataset.id === "C" ? "best" : "dim"));
+      });
+      later(1100 + rows.length * 750 + 2800, () => rows.forEach((tr) => tr.classList.remove("dim")));
+    }, { threshold: 0.4 });
+    io.observe(node);
+    return () => { io.disconnect(); timers.forEach(clearTimeout); node.classList.remove("scanning", "decided"); rows.forEach((tr) => tr.classList.remove("best", "dim")); };
+  }, []);
   // 단계 세로선: 선 끝은 늘 화면 높이의 60% 지점. 그 지점을 지난 단계 번호가 켜진다. 움직임 줄이기면 처음부터 다 그려져 있다(CSS 기본값)
   useEffect(() => {
     const el = path.current;
@@ -169,7 +197,8 @@ export function HomePage({ account, theme, dailyCalls, onTheme, onNavigate, onSt
         <h2 id="hm-step3">결과를 보고 결정해요</h2>
         <p>지금 쓰는 도구를 기준으로 후보마다 정답률, 비용, 판정을 한 표로 보여 줘요. 표에서 도구 묶음을 누르면 맨 위 장면도 함께 바뀌어요.</p>
       </div>
-      <div className="hm-board">
+      <div className="hm-board" ref={board}>
+      <span className="hm-scan" aria-hidden="true" />
         <div className="hm-board-top">
           <b>우리 팀 GitHub 도우미</b><span>GPT-4.1 mini · 도구마다 92번 답함</span>
           <label>하루 사용 <select value={calls} onChange={(e) => setCalls(Number(e.target.value))}>{options.map((n) => <option key={n} value={n}>{n.toLocaleString("ko-KR")}회</option>)}</select></label>
@@ -178,7 +207,7 @@ export function HomePage({ account, theme, dailyCalls, onTheme, onNavigate, onSt
           <thead><tr><th scope="col">도구 묶음</th><th scope="col">정답률</th><th scope="col">한 달 비용</th><th scope="col">판정</th><th scope="col">주로 틀린 이유</th></tr></thead>
           <tbody>{order.map((id) => {
             const r = candidates[id], dc = r.correct - base.correct, dm = (r.perRun - base.perRun) * calls * 30, [reason, count] = detailMetrics[id].failures[0];
-            return <tr key={id} className={inserted === id ? "on" : ""}>
+            return <tr key={id} data-id={id} className={inserted === id ? "on" : ""}>
               <th scope="row"><button type="button" aria-pressed={inserted === id} disabled={spinning} onClick={() => setInserted(id)}><i className={`hm-dot ${tones[id]}`} aria-hidden="true" />{r.name}<small>도구 {r.size}개</small></button></th>
               <td><span className="hm-meter" aria-hidden="true"><i style={{ width: `${r.correct / r.total * 100}%` }} /></span><CountUp value={r.correct / r.total * 100} format={(n) => `${n.toFixed(1)}%`} />{id !== "B" && <em className={dc > 0 ? "up" : dc < 0 ? "down" : ""}>{signed(dc)}번</em>}</td>
               <td><CountUp value={r.perRun * calls * 30} format={won} />{id !== "B" && <em className={dm < 0 ? "up" : dm > 0 ? "down" : ""}>{dm < 0 ? "−" : "+"}{won(Math.abs(dm))}</em>}</td>
@@ -187,15 +216,10 @@ export function HomePage({ account, theme, dailyCalls, onTheme, onNavigate, onSt
             </tr>;
           })}</tbody>
         </table>
-        <details className="hm-board-foot">
-          <summary>이 예시를 볼 때 알아 두세요</summary>
-          <ul>
-            {exampleLimits.map(([title, text]) => <li key={title}><strong>{title}</strong> {text}</li>)}
-            <li><strong>원래 설정은 그대로예요.</strong> 여기서 비교해도 쓰고 있는 에이전트는 바뀌지 않아요.</li>
-            <li><strong>정답률 옆 숫자는 맞힌 횟수 차이예요.</strong> 지금 도구보다 더(+) 또는 덜(−) 맞힌 횟수예요.</li>
-            <li><strong>한 달 비용은 계산한 값이에요.</strong> 1번 답할 때 드는 비용 × 하루 사용 횟수 × 30일이에요.</li>
-          </ul>
-        </details>
+        <div className="hm-decide">
+          <span className="hm-badge cond">{candidates.C.label}</span>
+          <p><b>{candidates.C.name}</b>으로 바꾸면 정답이 {candidates.C.total}번 중 <b>{candidates.C.correct - base.correct}번 더</b> 맞고, 한 달 <b>{won((base.perRun - candidates.C.perRun) * calls * 30)}</b> 덜 들어요. 조건을 확인하고 바꿔 보세요.</p>
+        </div>
       </div>
       <div className="hm-rule-head">
         <h3 id="hm-rule">점수가 올라도 바로 바꾸라고 하지 않아요</h3>

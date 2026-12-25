@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, StringConstraints
 
 from slotagent.api import eng_experiments, eng_limits, intake_chat
 from slotagent.api.eng_intake import _user
-from slotagent.api.intake_chat import ChatText, Id
+from slotagent.api.intake_chat import ChatText, Id, check_chat_text
 from slotagent.chatbot import audit, guide, history, results
 from slotagent.chatbot import router as slotbot
 from slotagent.chatbot.guide_answer import GuideAnswerer
@@ -75,6 +75,7 @@ def _recent_experiments(conn, user_id: int) -> dict:
 @router.post("/ask")
 def ask(request: Request, body: Question):
     user_id = _user()
+    check_chat_text(body.text)
     request_id = UUID(body.request_id) if body.request_id else uuid4()
     thread_id = body.thread_id or audit.key(user_id, request_id.hex, "ask-thread").hex
     model = os.environ.get("SLOTAGENT_CHAT_MODEL", "").strip()

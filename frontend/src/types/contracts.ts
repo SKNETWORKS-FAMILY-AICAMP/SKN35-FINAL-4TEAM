@@ -130,6 +130,7 @@ export interface ApiContracts {
 export interface Error {
   code:
     | "invalid_spec"
+    | "secret_detected"
     | "invalid_plan"
     | "limit_exceeded"
     | "subscription_required"
@@ -5681,6 +5682,7 @@ export interface ListCandidatesResponse {
     component_kind: string;
     is_baseline: boolean;
     spec_hash: string;
+    requires_subscription?: boolean;
     tool_tokens?: {
       initial_tokens: number;
       max_tokens: number;

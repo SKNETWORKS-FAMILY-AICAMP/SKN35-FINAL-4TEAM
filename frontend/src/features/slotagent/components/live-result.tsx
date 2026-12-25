@@ -24,8 +24,11 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
   const report = result?.report;
   const content = report?.content;
   const followups = content?.evidence.filter((entry) => String(entry.text).startsWith("판단 보류 · 추가 필요 유형/비용")) ?? [];
+  // 에이전트끼리 비교한 상대 후보는 label 이 "V<버전 번호>"라서, 화면에는 에이전트 이름으로 보인다.
+  const candidateNames = new Map((content?.candidates ?? []).map((candidate) => [candidate.label, candidate.name] as const));
+  const shown = (label: string) => /^V\d+$/.test(label) ? candidateNames.get(label) ?? label : label;
   const comparisonLabels = new Map(result?.comparisons.map(({ comparison_id, label, baseline_label }) =>
-    [comparison_id, `${label} − ${baseline_label}`] as const,
+    [comparison_id, `${shown(label)} − ${shown(baseline_label)}`] as const,
   ));
   const detail = content?.detail;
   const restrictRawScope = (content?.premises ?? []).some((item) => item.includes("HTTP MCP 포함"))
@@ -107,9 +110,9 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
           {content.comparison_table?.length ? content.comparison_table.map((pair) => (
             <div key={`${pair.baseline_label}-${pair.candidate_label}`} className="mt-3 overflow-x-auto">
               <table className="w-full min-w-[720px] border-collapse text-sm">
-                <caption className="pb-2 text-left font-semibold">{pair.baseline_label} → {pair.candidate_label} · {VERDICT[pair.verdict]}</caption>
+                <caption className="pb-2 text-left font-semibold">{shown(pair.baseline_label)} → {shown(pair.candidate_label)} · {VERDICT[pair.verdict]}</caption>
                 <thead className="bg-slate-100 dark:bg-slate-800"><tr>
-                  {["지표", `기준 ${pair.baseline_label}`, `후보 ${pair.candidate_label}`, "차이", "신뢰구간", "근거 / 조건"].map((title) =>
+                  {["지표", `기준 ${shown(pair.baseline_label)}`, `후보 ${shown(pair.candidate_label)}`, "차이", "신뢰구간", "근거 / 조건"].map((title) =>
                     <th key={title} scope="col" className="border px-2 py-2 text-left">{title}</th>)}
                 </tr></thead>
                 <tbody>{pair.rows.map((row) => <tr key={row.metric}>
@@ -130,7 +133,7 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
           {monthlyCandidates.length ? <ul>{monthlyCandidates.map((candidate) => {
             const cost = candidate.monthly_cost_krw;
             const delta = cost !== undefined && baselineMonthly !== undefined ? cost - baselineMonthly : undefined;
-            return <li key={candidate.label}>{candidate.label} · {candidate.name} · {cost === undefined ? "산출 불가" : `${monthlyWon(cost)}원`}
+            return <li key={candidate.label}>{shown(candidate.label) === candidate.label ? `${candidate.label} · ${candidate.name}` : candidate.name} · {cost === undefined ? "산출 불가" : `${monthlyWon(cost)}원`}
               {candidate.role !== "baseline" && delta !== undefined && ` (기준 대비 ${delta > 0 ? "+" : ""}${monthlyWon(delta)}원)`}</li>;
           })}</ul> : <p>저장된 후보 비용 정보가 없습니다.</p>}
         </section>
@@ -153,7 +156,7 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
             <p>채점 완료 시행 기준 집계이며 정식 쌍 비교 판정과 구분합니다.</p>
             {detail && Object.keys(detail.in_scope.by_candidate).length > 0 ? <ul>
               {Object.entries(detail.in_scope.by_candidate).map(([label, counts]) => <li key={label}>
-                {label} · 범위 밖 {counts.n_all ? `${counts.out_of_scope}/${counts.n_all}건 (${(counts.out_of_scope / counts.n_all * 100).toFixed(1)}%)` : "산출 불가"}
+                {shown(label)} · 범위 밖 {counts.n_all ? `${counts.out_of_scope}/${counts.n_all}건 (${(counts.out_of_scope / counts.n_all * 100).toFixed(1)}%)` : "산출 불가"}
                 {" · 공통 범위 성공률 "}{counts.n_common && !restrictRawScope ? `${counts.k_common}/${counts.n_common}건 (${(counts.k_common / counts.n_common * 100).toFixed(1)}%)` : "표시 제한 또는 산출 불가"}
               </li>)}
             </ul> : <p>범위 집계가 없습니다.</p>}
@@ -163,7 +166,7 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
             {detail?.by_template.length ? <>
             <p>공통 범위 문항 유형 {detail.in_scope.common_templates}개</p>
             <ul>{detail.by_template.map((row) => <li key={`${row.template_code}-${row.label}`}>
-              {row.template_code} · 후보 {row.label} · {restrictRawScope ? "정답 집계 표시 제한" : `정답 ${row.k}/${row.n}`} · 범위 밖 {row.out_of_scope ?? 0}건
+              {row.template_code} · 후보 {shown(row.label)} · {restrictRawScope ? "정답 집계 표시 제한" : `정답 ${row.k}/${row.n}`} · 범위 밖 {row.out_of_scope ?? 0}건
             </li>)}</ul>
             </> : <p>문제 유형별 집계가 없습니다.</p>}
           </section>
@@ -183,14 +186,14 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
             {detail?.tool_time_top.length ? <ul>{[...detail.tool_time_top]
               .sort((a, b) => a.tool.localeCompare(b.tool) || a.label.localeCompare(b.label))
               .map((row) => <li key={`${row.tool}-${row.label}`}>
-              {row.tool} · 후보 {row.label} · {row.calls}회 · 중앙값 {row.median_sec.toFixed(3)}초
+              {row.tool} · 후보 {shown(row.label)} · {row.calls}회 · 중앙값 {row.median_sec.toFixed(3)}초
               {row.total_sec !== undefined && ` · 합계 ${row.total_sec.toFixed(3)}초`}
             </li>)}</ul> : <p>도구 실행 기록이 없습니다.</p>}
           </section>
           <section className="mt-4">
             <h2>첫 실패 유형</h2>
             {failureCounts.length ? <ul>{failureCounts.map(({ label, type, count }) => (
-              <li key={`${label}-${type}`}>후보 {label} · {type} · {count}건</li>
+              <li key={`${label}-${type}`}>후보 {shown(label)} · {type} · {count}건</li>
             ))}</ul> : <p>{detail ? "기록된 첫 실패가 없습니다." : "첫 실패 유형 집계가 없습니다."}</p>}
           </section>
           <TrialEvidence experimentId={experimentId} analysisId={result?.analysisId} evidence={content.evidence} />

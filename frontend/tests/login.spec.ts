@@ -243,7 +243,7 @@ test("withdraws from settings after asking, and shows why the server refused", a
   const confirm = page.getByRole("dialog", { name: "SlotAgent에서 탈퇴할까요?" });
   await expect(confirm.getByRole("button", { name: "취소" })).toBeFocused();
   await expect(confirm.getByText("남은 Plus 이용 기간도 바로 끝나요.")).toBeVisible();
-  await expect(confirm.getByText("1년 동안 보관해요", { exact: false })).toBeVisible();
+  await expect(confirm.getByText("무료 비교 횟수는 돌아오지 않아요", { exact: false })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(confirm).toBeHidden();
   expect(methods).toEqual([]);
@@ -782,6 +782,43 @@ test("makes comparison candidates automatically", async ({ page }) => {
   await expect(page.getByText("뺄 수 있는 도구를 찾지 못했어요.")).toBeVisible();
   await expect(page.getByRole("button", { name: "계획 받기" })).toBeEnabled();
   expect(sent).toEqual({ pack_version_id: 9 });
+});
+
+test("picks an opponent agent on the whole-agent slot", async ({ page }) => {
+  // 다른 사용자의 에이전트와 비교는 Plus 전용(dev 464eb629)
+  await api(page, { ...me, plan: "subscription", comparisons_left: null });
+  const candidates = [{ candidate_id: 5, label: "A", name: "지금 구성", component_kind: "whole_agent", is_baseline: true, spec_hash: "A" }];
+  const sent: unknown[] = [];
+  await page.route("**/api/slots/31/candidates", (route) => {
+    if (route.request().method() === "GET") return route.fulfill({ json: { slot_id: 31, candidates } });
+    sent.push(route.request().postDataJSON());
+    candidates.push({ candidate_id: 9, label: "V12", name: "배포 도우미", component_kind: "whole_agent", is_baseline: false, spec_hash: "V12" });
+    return route.fulfill({ json: { candidate_id: 9 } });
+  });
+  await page.route("**/api/slots/31/opponents", (route) => route.fulfill({ json: { opponents: [
+    { agent_version_id: 12, name: "배포 도우미", own: false },
+    { agent_version_id: 20, name: "내 두 번째 도우미", own: true },
+  ] } }));
+  await page.goto("/live?version=130&slot=31");
+  await expect(page.getByRole("heading", { name: "에이전트 비교 만들기" })).toBeVisible();
+  await expect(page.getByText("상대에게서는 모델, 지시문, 역할만 가져와요.")).toBeVisible();
+  await expect(page.getByText("다른 사용자의 지시문은 보여 주지 않아요.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "후보 자동으로 만들기" })).toHaveCount(0);
+  await expect(page.getByRole("group", { name: /내 에이전트/ }).getByRole("radio")).toHaveCount(1);
+  await page.getByRole("group", { name: /다른 사용자의 에이전트/ }).getByRole("radio", { name: /배포 도우미/ }).check();
+  await expect(page.getByText("상대: 배포 도우미 (후보 #9)")).toBeVisible();
+  expect(sent).toEqual([{ label: "V12", name: "배포 도우미", idempotency_key: "opponent-31-12",
+    component_spec: { schema_version: 1, kind: "whole_agent", run_by: "engine", agent_version_id: 12 } }]);
+  await expect(page.getByRole("button", { name: "계획 받기" })).toBeVisible();
+});
+
+test("says so when no agent can be an opponent yet", async ({ page }) => {
+  await api(page, me);
+  await page.route("**/api/slots/31/candidates", (route) => route.fulfill({ json: { slot_id: 31, candidates: [
+    { candidate_id: 5, label: "A", name: "지금 구성", component_kind: "whole_agent", is_baseline: true, spec_hash: "A" }] } }));
+  await page.route("**/api/slots/31/opponents", (route) => route.fulfill({ json: { opponents: [] } }));
+  await page.goto("/live?version=130&slot=31");
+  await expect(page.getByText("비교할 수 있는 에이전트가 아직 없어요")).toBeVisible();
 });
 
 test("deletes an agent from my agents after asking once", async ({ page }) => {

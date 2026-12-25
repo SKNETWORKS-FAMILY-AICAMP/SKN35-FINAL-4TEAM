@@ -16,6 +16,7 @@
         "code": {
           "enum": [
             "invalid_spec",
+            "secret_detected",
             "invalid_plan",
             "limit_exceeded",
             "subscription_required",
@@ -534,6 +535,7 @@
               "spec_hash": {
                 "type": "string"
               },
+              "requires_subscription": {"type": "boolean"},
               "tool_tokens": {
                 "type": "object",
                 "additionalProperties": false,

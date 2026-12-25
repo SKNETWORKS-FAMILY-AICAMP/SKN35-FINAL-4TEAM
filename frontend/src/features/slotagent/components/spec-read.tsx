@@ -7,23 +7,23 @@ import { Check, FileJson } from "lucide-react";
  * 홈 1단계 오른쪽 그림: 설정 파일을 올리면 이름·모델·지시·도구를 읽어 오는 장면.
  * 파일이 올라오고 → 읽기 띠가 해당 줄로 미끄러지며 → 아래 칸이 하나씩 채워진다.
  * 서버·JS 없는 화면·움직임 줄이기에서는 다 읽은 모습만 보여 준다. 화면 밖이나 숨은 탭에서는 쉰다.
- * 예시는 실제 예시 파일(public/examples/agent-spec.json)에서 네 항목만 추린 것이다.
+ * 예시는 실제 연습용 명세의 일부 항목과 대표 도구만 보여 준다.
  */
 const SPEC = `{
-  "name": "운영 도우미",
-  "purpose": "운영 질문에 답하기",
+  "name": "IT 운영 도우미 (연습용)",
+  "purpose": "IT 운영 연습 질문 처리",
   "model": "gpt-4.1-mini",
-  "instructions": "너는 운영 도우미다.",
+  "instructions": "운영 규칙에 따라 처리…",
   "tools": [
     { "name": "list_releases", "access": "read" }
   ]
 }`;
 /* 읽는 순서: [시작 줄(0부터), 줄 수, 칸 이름, 읽어 온 값] */
 const READS: [number, number, string, string][] = [
-  [1, 1, "이름", "운영 도우미"],
+  [1, 1, "이름", "IT 운영 도우미 (연습용)"],
   [3, 1, "모델", "gpt-4.1-mini"],
-  [4, 1, "지시", "너는 운영 도우미다."],
-  [5, 3, "도구", "1개 · 읽기"],
+  [4, 1, "지시", "운영 규칙에 따라 처리…"],
+  [5, 3, "도구", "59개 · 모의 쓰기 포함"],
 ];
 type Phase = "upload" | "reading" | "done";
 
@@ -91,7 +91,7 @@ export function SpecRead() {
         <span>설정 파일 올리기</span>
         <span className="hm-sr-status" aria-hidden="true">{phase === "upload" ? "올리는 중" : phase === "reading" ? `읽는 중 · ${got}/${READS.length}` : `${READS.length}가지 읽었어요`}</span>
       </figcaption>
-      <p className="sr-only">agent-spec.json을 올리면 이름(운영 도우미), 모델(gpt-4.1-mini), 지시(너는 운영 도우미다.), 도구(list_releases, 읽기 1개)를 읽어 와요. (예시)</p>
+      <p className="sr-only">agent-spec.json을 올리면 이름(IT 운영 도우미), 모델(gpt-4.1-mini), 지시(운영 규칙에 따라 처리), 읽기 53개와 모의 쓰기 6개 도구를 읽어 와요. (예시)</p>
       <div aria-hidden="true">
         <div className="hm-sr-file">
           <span className="hm-sr-icon"><FileJson size={18} /></span>

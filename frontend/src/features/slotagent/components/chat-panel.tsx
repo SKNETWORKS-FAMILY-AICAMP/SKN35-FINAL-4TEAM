@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { LoaderCircle, Plus, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { askSlotBot, getSlotBotHistory, type SlotBotAnswer, type SlotBotHistoryMessage } from "../api";
+import { ApiError, askSlotBot, getSlotBotHistory, type SlotBotAnswer, type SlotBotHistoryMessage } from "../api";
 import { PilotChat } from "./pilot-chat";
 
 type Turn = { question: string; answer: SlotBotAnswer; restored?: boolean };
@@ -118,7 +118,15 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
       setTurns((previous) => [...previous, { question, answer }]);
       setPending(null);
     } catch (error) {
-      if (current === generation.current) setError(`${(error as Error).message} 같은 요청으로 다시 시도해 주세요. 계속 실패하면 담당자에게 문의해 주세요.`);
+      if (current === generation.current) {
+        if (error instanceof ApiError && error.code === "secret_detected") {
+          retry.current = null;
+          setPending(null);
+          setError("API 키나 비밀키로 보이는 값이 있어 질문이 차단됐어요. 키 없이 다시 질문해 주세요.");
+        } else {
+          setError(`${(error as Error).message} 같은 요청으로 다시 시도해 주세요. 계속 실패하면 담당자에게 문의해 주세요.`);
+        }
+      }
     } finally {
       if (current === generation.current) {
         inFlight.current = false;
@@ -227,6 +235,7 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
           {error && <><p role="alert">{error}</p><Button type="button" variant="outline" onClick={() => void sendQuestion(pending)}>다시 시도</Button></>}
         </div>
       </article>}
+      {!pending && error && <p role="alert" className="err">{error}</p>}
     </div>
     <form className={floating ? "cin" : undefined} onSubmit={submit}>
       <label className={floating ? "sr-only" : undefined} htmlFor={`${id}-question`}>SlotBot에게 질문</label>

@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 import example from "../../contracts/examples/grading_analysis_report.json";
 
-for (const restricted of [false, true]) test(`labels report evidence and ${restricted ? "suppresses restricted" : "shows grouped"} success rates`, async ({ page }) => {
+for (const variant of ["normal", "customer", "isolation"]) test(`labels report evidence and ${variant} success rates`, async ({ page }) => {
+  const restricted = variant !== "normal";
   const { kind: _kind, ...legacyReport } = example.report_content[0];
   const group = {
     dimension: "서버 방식", label: "고정 호출", tasks: 10, baseline_rate: 0.8,
@@ -24,8 +25,9 @@ for (const restricted of [false, true]) test(`labels report evidence and ${restr
     experiment_id: 91, report_id: 81,
     content: {
       ...legacyReport,
-      premises: [...(restricted ? ["B · HTTP MCP 포함: 고정 자료 아님 — 외부 서버 자료가 시행 사이에 달라질 수 있습니다."] : []), "평가 한계(G0): 사용한 문항·도구·환경에 한정합니다."],
+      premises: [...(variant === "customer" ? ["B · HTTP MCP 포함: 고정 자료 아님 — 외부 서버 자료가 시행 사이에 달라질 수 있습니다."] : []), "평가 한계(G0): 사용한 문항·도구·환경에 한정합니다."],
       evidence: [
+        ...(variant === "isolation" ? [{ comparison_id: 42, text: "격리 기록 미확인 때문에 3쌍 제외" }] : []),
         { comparison_id: 41, text: "성공 1건당 비용 기준 2원 · 후보 1원" },
         { comparison_id: 42, text: "최소 차이 (실측) · 우월성 12%p" },
         { comparison_id: 99, text: "이전 보고서 근거" },
@@ -40,7 +42,8 @@ for (const restricted of [false, true]) test(`labels report evidence and ${restr
   await page.goto("/?experiment=91");
   const report = page.getByRole("region", { name: "실험 결과" });
   const premises = report.getByRole("region", { name: "평가 전제 및 해석 한계" });
-  if (restricted) await expect(premises.getByText("B · HTTP MCP 포함: 고정 자료 아님", { exact: false })).toBeVisible();
+  if (variant === "customer") await expect(premises.getByText("B · HTTP MCP 포함: 고정 자료 아님", { exact: false })).toBeVisible();
+  if (variant === "isolation") await expect(report.getByText("격리 기록 미확인 때문에 3쌍 제외", { exact: false })).toBeVisible();
   await expect(report.getByRole("link", { name: "리포트 PDF 다운로드" })).toHaveAttribute("href", "/api/reports/81/pdf");
   await expect(premises.getByText("평가 한계(G0)", { exact: false })).toBeVisible();
   await expect(report.getByText("S − A · 성공 1건당 비용 기준 2원 · 후보 1원")).toBeVisible();

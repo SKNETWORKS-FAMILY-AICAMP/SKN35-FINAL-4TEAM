@@ -8,6 +8,8 @@ test("SlotBot keeps the same thread for follow-ups and hands off to approved pre
   const prepThread = "fedcba9876543210fedcba9876543210";
   const handoffId = "11111111111111111111111111111111";
   const approvals: string[] = [];
+  const history: { chat_message_id: number; role: "user" | "assistant"; content: string }[] = [];
+  let historyRequests = 0;
   await page.route("**/api/auth/options", (route) => route.fulfill({ json: { providers: [], consent_version: null } }));
   await page.route("**/api/experiments/7/status", (route) => route.fulfill({ json: {
     status: "done", trials: { pending: 0, running: 0, finished: 3, error: 0, cancelled: 0 },
@@ -20,6 +22,11 @@ test("SlotBot keeps the same thread for follow-ups and hands off to approved pre
   await page.route("**/api/reports/21", (route) => route.fulfill({ json: {
     experiment_id: 7, report_id: 21, content: report,
   } }));
+  await page.route(`**/api/chat/history/${thread}?limit=200`, (route) => {
+    expect(route.request().method()).toBe("GET");
+    historyRequests++;
+    return route.fulfill({ json: { conversation_id: thread, messages: history } });
+  });
   await page.route("**/api/chat/ask", async (route) => {
     const question = route.request().postDataJSON();
     questions.push(question);
@@ -38,7 +45,7 @@ test("SlotBot keeps the same thread for follow-ups and hands off to approved pre
     }
     const metrics = question.thread_id ? ["후보 B · 판단 보류"] :
       ["후보 B · 성공 1건당 풀이 비용 4원", "후보 B · 신뢰구간에 0 포함", "실패 시행 #44"];
-    await route.fulfill({ json: {
+    const answer = {
       thread_id: thread, message: "", next_action: null,
       sections: [{
         kind: "result", available: true, data: {
@@ -46,7 +53,12 @@ test("SlotBot keeps the same thread for follow-ups and hands off to approved pre
           metrics, notes: [], trials: [],
         },
       }],
-    } });
+    };
+    history.push(
+      { chat_message_id: history.length + 1, role: "user", content: question.text },
+      { chat_message_id: history.length + 2, role: "assistant", content: JSON.stringify(answer) },
+    );
+    await route.fulfill({ json: answer });
   });
   await page.route("**/api/chat/threads/from-result", (route) => {
     expect(route.request().postDataJSON()).toEqual({ thread_id: thread, handoff_id: handoffId });
@@ -77,6 +89,9 @@ test("SlotBot keeps the same thread for follow-ups and hands off to approved pre
 
   await page.reload();
   await openChat.click();
+  await expect(chat.getByText(first, { exact: true })).toBeVisible();
+  expect(historyRequests).toBeGreaterThan(0);
+  await expect(input).toBeEnabled();
   const followUp = "아까 그 후보는?";
   await input.fill(followUp);
   await send.click();
