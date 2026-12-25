@@ -897,3 +897,34 @@ test("tells Plus users there is nothing to cancel", async ({ page }) => {
   await expect(note).toBeVisible();
   expect((await note.innerText()).split("\n")).toHaveLength(2); // 문장마다 줄을 바꾼다
 });
+
+
+test("SlotBot sends the selected evaluation split and displays it in the proposal", async ({ page }) => {
+  await api(page, me);
+  const candidates = [
+    { candidate_id: 4, label: "A", name: "GitHub 조회", component_kind: "tool_bundle", is_baseline: true, spec_hash: "A" },
+    { candidate_id: 16, label: "S", name: "도구 검색", component_kind: "tool_search", is_baseline: false, spec_hash: "S" },
+  ];
+  const posted: Record<string, unknown>[] = [];
+  await page.route("**/api/slots/4/candidates", route => route.fulfill({json: {slot_id: 4, candidates}}));
+  await page.route("**/api/chat/threads", route => {
+    posted.push(route.request().postDataJSON());
+    return route.fulfill({json: {thread_id: "0123456789abcdef0123456789abcdef", pending: {kind: "goal", goal: {text: "비용 절감"}}}});
+  });
+  await page.route("**/api/chat/threads/*/answers", route => route.fulfill({json: {
+    thread_id: "0123456789abcdef0123456789abcdef", pending: {kind: "plan", hash: "test", summary:
+      {candidates: [4, 16], n_tasks: posted[posted.length - 1].split === "dev" ? 150 : 200, reps: 3, trials: posted[posted.length - 1].split === "dev" ? 900 : 1200, reason: "기준 후보 A (#4)와 비교 후보 S (#16)", split: posted[posted.length - 1].split}}
+  }}));
+  await page.goto("/live?version=1&slot=4");
+  await page.getByLabel("평가팩 버전 번호 (잠긴 팩)").fill("1");
+  await page.getByRole("checkbox", {name: /도구 검색/}).check();
+  for (const split of ["dev", "held"]) {
+    await page.getByRole("radio", {name: split === "dev" ? /연습 문항/ : /최종 평가 문항/}).check();
+    await page.getByRole("textbox", {name: "무엇을 비교하고 싶나요?"}).fill("비용 절감");
+    await page.getByRole("button", {name: "목표 보내기"}).click();
+    await page.getByRole("button", {name: "목표 확인", exact: true}).click();
+    await expect(page.getByText(split === "dev" ? "평가 문항: 연습 문항" : "평가 문항: 최종 평가 문항")).toBeVisible();
+    await expect(page.getByText(split === "dev" ? /문항 150개/ : /문항 200개/)).toBeVisible();
+    expect(posted[posted.length - 1]).toMatchObject({agent_version_id: 1, slot_id: 4, pack_version_id: 1, split});
+  }
+});

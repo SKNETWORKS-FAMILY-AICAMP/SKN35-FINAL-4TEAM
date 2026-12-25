@@ -13,6 +13,7 @@ from slotagent.chatbot.results import metric_line
 from slotagent.common.llm import ToolCall
 from slotagent.engine.write_proxy import ToolExecutionError
 from slotagent.reports import build as build_report
+from slotagent.reports.public_view import detectable_evidence_text
 from slotagent.stats.analyze import analyze
 from slotagent.workers.eng_main import grade_once, stats_once
 from slotagent.workers.registry import HANDLERS
@@ -77,7 +78,10 @@ def test_result_chat_matches_generated_final_report(experiment, engine_db, monke
     assert any("다음 실험:" in line for line in next_run["metrics"])
     assert content["detail"]["pilot_comparisons"][0]["detectable_difference"] == detectable
     minimum = client.post(url, json={"text": "몇 %p까지 구별되나요?"}).json()
-    assert f"{detectable['superiority_pp']}%p" in minimum["metrics"][0]
+    if max(detectable["superiority_pp"], detectable["noninferiority_pp"]) > 100:
+        assert "현실적으로 구별 가능한 차이" in minimum["metrics"][0]
+    else:
+        assert f"{detectable['superiority_pp']}%p" in minimum["metrics"][0]
     hold = client.post(url, json={"text": "왜 판단 보류인가요?"}).json()
     assert content["detail"]["pilot_comparisons"][0]["hold_reason"] in hold["metrics"][0]
     assert hold["verdict"] == "판단 보류"
@@ -86,9 +90,15 @@ def test_result_chat_matches_generated_final_report(experiment, engine_db, monke
     assert any(trial["cited"] and trial["trial_id"] == ids["trials"][1] for trial in hold["trials"])
     assert any("신뢰구간 산출 불가" in line for line in answer["metrics"])
     for entry in content["evidence"]:
-        assert entry["text"] in answer["notes"]
+        assert detectable_evidence_text(entry["text"]) in answer["notes"]
     for row in content["detail"]["by_template"]:
         assert f"{row['template_code']} · 후보 {row['label']} · 성공 {row['k']} / {row['n']}건" in answer["metrics"]
+    download = results.answer(conn, experiment_id, owner, "PDF 내려받고 싶어", aspects=["report_download"])
+    assert download["report_only"] is True and download["report_ids"] == [report_id]
+    assert download["metrics"] == download["notes"] == download["trials"] == []
+    pdf = client.get(f"/api/reports/{report_id}/pdf")
+    assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF-")
+    assert conn.execute("SELECT content FROM sa_reports WHERE report_id=%s", (report_id,)).fetchone()[0] == content
     failure = next(row for row in answer["trials"] if row["cited"])
     assert failure["trial_id"] == ids["trials"][1]
     assert failure["first_fail_type"] == "final_answer"

@@ -85,6 +85,44 @@ class ExperimentStore:
         return [("A",), ("B",), ("C",)]
 
 
+@pytest.mark.parametrize("path,extra", [
+    ("/api/chat/ask", {}),
+    ("/api/chat/experiments/7/questions", {}),
+    ("/api/chat/threads", {"agent_version_id": 11, "slot_id": 12, "pack_version_id": 13}),
+])
+@pytest.mark.parametrize("secret", ["sk-" + "a1B2" * 8, "-----BEGIN PRIVATE KEY-----"])
+def test_chat_credentials_rejected_before_any_io(monkeypatch, path, extra, secret):
+    def forbidden(*args, **kwargs):
+        pytest.fail("Rejected chat must not open a DB, checkpoint, audit or model")
+
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "1")
+    monkeypatch.setenv("SLOTAGENT_CHAT_MODEL", "fake")
+    monkeypatch.setattr(chat, "ProviderModel", forbidden)
+    monkeypatch.setattr(chat.runtime, "checkpointer", forbidden)
+    monkeypatch.setattr(chat.audit, "begin", forbidden)
+    monkeypatch.setattr(intake_chat, "_session", forbidden)
+    monkeypatch.setattr(intake_chat, "_brain", forbidden)
+    client = TestClient(eng_app.create_app(connect=forbidden))
+    response = client.post(path, json={"text": f"키는 {secret} 입니다", **extra})
+    assert response.status_code == 422
+    assert response.json()["code"] == "secret_detected"
+    assert "API 키" in response.json()["message"]
+    assert secret not in response.text
+
+
+def test_chat_key_placeholder_allowed(monkeypatch):
+    store, saver = ExperimentStore(), InMemorySaver()
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "1")
+    monkeypatch.delenv("SLOTAGENT_CHAT_MODEL", raising=False)
+    monkeypatch.setattr(chat.db, "get_database_url", lambda: "unused")
+    monkeypatch.setattr(chat.runtime, "checkpointer", lambda _: nullcontext(saver))
+    client = TestClient(eng_app.create_app(connect=lambda: nullcontext(store)))
+    question = "Runner 연결 시 ${OPENAI_API_KEY} 환경 변수는 어떻게 설정하나요?"
+    response = client.post("/api/chat/ask", json={"text": question})
+    assert response.status_code == 200
+    assert store.audit_records and any(row[2] == "user" and row[3] == question for row in store.chat_records)
+
+
 def test_result_to_prep_preserves_context_and_reapproval(monkeypatch):
     class Store(ExperimentStore):
         def execute(self, sql, params):
@@ -636,6 +674,47 @@ def test_slotbot_connection_follow_up_generator_receives_resolved_query(monkeypa
     assert [prompt["question"] for prompt in prompts] == [first, resolved]
 
 
+def test_aws_ordinal_and_subscription_followups(monkeypatch):
+    store, saver = ExperimentStore(), InMemorySaver()
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "1")
+    monkeypatch.delenv("SLOTAGENT_CHAT_MODEL", raising=False)
+    monkeypatch.setattr(chat.db, "get_database_url", lambda: "unused")
+    monkeypatch.setattr(chat.runtime, "checkpointer", lambda _: nullcontext(saver))
+    client = TestClient(eng_app.create_app(connect=lambda: nullcontext(store)))
+
+    def ask(text, thread=None):
+        response = client.post("/api/chat/ask", json={"text": text, "thread_id": thread})
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    first = ask("Runner 연결 방법을 처음 사용하는 사람 기준으로 단계별로 설명해 줘.")
+    thread = first["thread_id"]
+    assert first["route"] == "guide"
+    question = "그 과정에서 4번째 단계는 무엇을 확인하는 거야? 어떤 상태가 정상인지 알려 줘."
+    follow = ask(question, thread)
+    assert follow["route"] == "guide" and follow["next_action"] is None
+    headings = [c["heading"] for c in follow["sections"][0]["data"]["citations"]]
+    assert headings == ["Runner 연결은 어떤 순서로 하나요?", "doctor 는 무엇을 확인하나요?"]
+    assert store.chat_records[-3][3] == question
+    assert store.chat_records[-2][5].obj["text"].startswith("Runner 연결 순서:")
+
+    failure = ask("그럼 그 단계에서 오류가 나면 다음 단계로 넘어가도 돼?", thread)
+    assert failure["route"] == "guide"
+    data = failure["sections"][0]["data"]
+    assert data["found"] and "넘어가지 말고" in data["lines"][0]
+    assert data["citations"][0]["heading"] == "doctor 는 무엇을 확인하나요?"
+
+    free = ask("무료 사용자는 실험 결과를 며칠 동안 볼 수 있나요? 기간 시작 기준도 설명해 줘.", thread)
+    assert free["route"] == "guide"
+    plus = ask("그럼 Plus 회원은 그 기간이 어떻게 달라져?", thread)
+    assert plus["route"] == "guide"
+    renewed = ask("그럼 구독이 끝난 뒤 다시 구독하면 이전 결과를 다시 볼 수 있어?", thread)
+    assert renewed["route"] == "guide"
+    data = renewed["sections"][0]["data"]
+    assert data["found"] and any("구독을 갱신하면 이전 결과를 다시 조회" in line for line in data["lines"])
+    assert not any(row[4] in {"get_status", "get_results"} for row in store.chat_records)
+
+
 def test_aws_connection_comparison_follow_up_and_recent_experiments(monkeypatch):
     store, saver = ExperimentStore(), InMemorySaver()
     now = datetime(2026, 12, 24, tzinfo=UTC)
@@ -651,6 +730,16 @@ def test_aws_connection_comparison_follow_up_and_recent_experiments(monkeypatch)
     assert follow["route"] == "guide"
     assert "외부 API" in follow["sections"][0]["data"]["lines"][0]
     assert store.chat_records[-2][5].obj["text"].startswith("파일 명세, Runner, 외부 API:")
+    initial = client.post("/api/chat/ask", json={"text": "에이전트 연결 방법을 알려줘."}).json()
+    assert initial["route"] == "guide"
+    data = initial["sections"][0]["data"]
+    assert data["found"] and all(word in data["lines"][0] for word in ("파일 명세", "Runner", "API"))
+    compare = client.post("/api/chat/ask", json={"text": "방금 설명한 두 방식 외에 외부 API 연결은 어떻게 사용해? 세 가지 방식의 차이를 간단히 비교해 줘.", "thread_id": initial["thread_id"]}).json()
+    assert compare["route"] == "guide"
+    data = compare["sections"][0]["data"]
+    assert data["found"] and len(data["citations"]) == 2
+    assert "어떤 것을 선택" in data["citations"][0]["heading"]
+    assert "외부 에이전트 두 개" in data["citations"][1]["heading"]
     question = "내가 진행한 최근 실험 목록을 보여줘."
     response = client.post("/api/chat/ask", json={"text": question, "thread_id": first["thread_id"]})
     assert response.status_code == 200, response.text
@@ -749,3 +838,40 @@ def test_rejected_goal_is_a_user_event_not_a_write_function(monkeypatch):
     assert not any(row[4] in {"create_experiment", "start_run"} for row in store.chat_records)
     assert any(row[2] == "user" and row[7] is False and json.loads(row[3])["action"] == "reject"
                for row in store.chat_records)
+
+
+@pytest.mark.parametrize("split", ["dev", "held"])
+def test_preparation_preserves_split_and_factual_baseline(monkeypatch, split):
+    store, saver, backend = ExperimentStore(), InMemorySaver(), MemBackend()
+
+    class MisleadingBrain(FakeBrain):
+        def pick(self, goal, candidates):
+            assert any(c["is_baseline"] for c in candidates)
+            return {"candidate_ids": [1, 2, 99], "reason": "기준 후보가 없습니다."}
+
+    compiled = graph.build(backend, MisleadingBrain()).compile(checkpointer=saver)
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "1")
+    monkeypatch.setattr(intake_chat, "_session", lambda _: nullcontext((store, compiled)))
+    client = TestClient(eng_app.create_app(connect=lambda: nullcontext(store)))
+    body = {"text": "비용을 줄이고 성공률 유지", "slot_id": 12,
+            "agent_version_id": 11, "pack_version_id": 13, "split": split}
+    assert client.post("/api/chat/threads", json={**body, "split": "invalid"}).status_code == 422
+    started = client.post("/api/chat/threads", json=body)
+    assert started.status_code == 200, started.text
+    path = f"/api/chat/threads/{started.json()['thread_id']}/answers"
+    result = client.post(path, json={"kind": "goal", "action": "approve"})
+    assert result.status_code == 200, result.text
+    plan = result.json()["pending"]
+    assert plan["kind"] == "plan"
+    assert backend.proposal_reqs[0]["split"] == split
+    assert backend.proposal_reqs[0]["candidate_ids"] == [1, 2]
+    assert plan["summary"]["split"] == split
+    assert plan["summary"]["candidates"] == [1, 2]
+    assert "기준 후보" in plan["summary"]["reason"] and "#1" in plan["summary"]["reason"]
+    assert "비교 후보" in plan["summary"]["reason"] and "#2" in plan["summary"]["reason"]
+    assert "없습니다" not in plan["summary"]["reason"]
+    assert not backend.exps
+    saved = client.post(path, json={"kind": "plan", "action": "approve", "approval_hash": plan["hash"]})
+    assert saved.status_code == 200, saved.text
+    assert saved.json()["pending"]["kind"] == "draft"
+    assert backend.exps[1]["starts"] == 0

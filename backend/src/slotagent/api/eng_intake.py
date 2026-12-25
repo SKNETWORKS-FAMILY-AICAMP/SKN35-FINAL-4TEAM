@@ -118,8 +118,9 @@ def archive_agent_route(request: Request, agent_id: Id, action: Literal["archive
 def register_candidate_route(request: Request, slot_id: Id, body: Annotated[dict, Body()]):
     req, user = _checked(body, "register_candidate_request"), _user()
     key = req.get("idempotency_key")
-    with request.app.state.connect() as conn:
+    with request.app.state.connect() as conn, conn.transaction():
         check_slot_owner(conn, slot_id, user)
+        eng_limits.check_candidate_registration(conn, user, req["component_spec"])
         candidate_id = (
             service.register_candidate(conn, slot_id, req, user_id=user)
             if key is None else _register_candidate_once(conn, slot_id, req, key, user)
@@ -221,13 +222,14 @@ def list_opponents_route(request: Request, slot_id: Id):
                 WHERE s.slot_id=%s""", (slot_id,)).fetchone()
         if service_code is not None:
             raise CheckError("wrong_slot", ["에이전트 전체를 바꾸는 부분에서만 상대 에이전트를 고를 수 있습니다."])
+        allow_external = eng_limits.can_evaluate_external(conn, user)
         rows = conn.execute(
             f"""SELECT v.agent_version_id, a.name, a.owner_id=%(user)s, v.spec
                   FROM sa_agents a JOIN sa_agent_versions v USING (agent_id)
                  WHERE a.archived_at IS NULL AND v.agent_version_id<>%(mine)s AND v.connection_type<>'api'
                    AND NOT EXISTS (SELECT 1 FROM sa_agent_versions n WHERE n.agent_id=v.agent_id AND n.version_no>v.version_no)
-                   AND (a.owner_id=%(user)s OR {shared_sql()})
-                 ORDER BY a.owner_id=%(user)s DESC, v.agent_version_id DESC""", {"user": user, "mine": mine}).fetchall()
+                   AND (a.owner_id=%(user)s OR (%(allow_external)s AND {shared_sql()}))
+                 ORDER BY a.owner_id=%(user)s DESC, v.agent_version_id DESC""", {"user": user, "mine": mine, "allow_external": allow_external}).fetchall()
     out = []
     for version, name, own, other in rows:
         try:
@@ -243,17 +245,25 @@ def list_candidates_route(request: Request, slot_id: Id):
     user = _user()
     with request.app.state.connect() as conn:
         # 남의 슬롯과 없는 슬롯은 같은 404 (④ 함수)
-        return contracts.validate("api", service.list_candidates(conn, slot_id, user), part="list_candidates_response")
+        listed = service.list_candidates(conn, slot_id, user)
+        components = dict(conn.execute("SELECT candidate_id, component_spec FROM sa_candidates WHERE slot_id=%s", (slot_id,)))
+        for candidate in listed["candidates"]:
+            if eng_limits.requires_external_plan(conn, user, components[candidate["candidate_id"]]):
+                candidate["requires_subscription"] = True
+        return contracts.validate("api", listed, part="list_candidates_response")
 
 
 @router.post("/experiments")
 def create_experiment_route(request: Request, body: Annotated[dict, Body()]):
     req, user = _checked(body, "create_experiment_request"), _user()
     key = req.get("idempotency_key")
-    with request.app.state.connect() as conn:
+    with request.app.state.connect() as conn, conn.transaction():
         # 제안 출처(proposal.request)의 자리도 그대로 저장되므로 같이 확인
         for slot_id in {req["slot_id"], req["proposal"]["request"]["slot_id"]}:
             check_slot_owner(conn, slot_id, user)
+        eng_limits.check_candidate_selection(conn, user, req["slot_id"], req["candidates"])
+        selection = req["proposal"]["request"]
+        eng_limits.check_candidate_selection(conn, user, selection["slot_id"], selection["candidate_ids"])
         if key is None:
             experiment_id, status = service.create_experiment_draft(conn, req, user), "draft"
         else:

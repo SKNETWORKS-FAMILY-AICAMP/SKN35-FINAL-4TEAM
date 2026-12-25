@@ -23,15 +23,18 @@ export class ApiError extends Error {
   constructor(message: string, readonly code?: string) { super(message); }
 }
 
-async function call<T>(path: string, method = "GET", body?: unknown): Promise<T> {
-  const res = await fetch(path, body === undefined ? { method } : { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+async function call<T>(path: string, method = "GET", body?: unknown, cache?: RequestCache): Promise<T> {
+  const res = await fetch(path, body === undefined ? { method, cache } : { method, cache, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const data = await res.json().catch(() => null);
   if (!res.ok) throw new ApiError(data?.message ? friendlyServerMessage(data.code, data.message) : `요청 실패 (${res.status})`, data?.code);
   return data as T;
 }
 
 const base = (id: number) => `/api/experiments/${id}`;
-export const runExperiment = (id: number) => call<RunResponse>(`${base(id)}/run`, "POST");
+export type RunQuote = { trials: number; estimated_krw: [number, number] | null; budget_krw: number | null; quote_id: string };
+export const getRunQuote = (id: number) => call<RunQuote>(`${base(id)}/run-quote`, "GET", undefined, "no-store");
+export const runExperiment = (id: number, quoteId: string, budget: number) =>
+  call<RunResponse>(`${base(id)}/run-approved`, "POST", { quote_id: quoteId, budget_krw: budget, confirmed: true });
 export const getStatus = (id: number) => call<StatusResponse>(`${base(id)}/status`);
 export const getComparisonSummary = (id: number) => call<{
   kind: "standard" | "tool" | "prompt" | "e3";
@@ -82,14 +85,16 @@ export type Draft = {
 // 처음 부르면 만들기 시작, 다시 부르면 상태나 결과
 export const makeDrafts = (id: number) =>
   call<{ status: "running" | "done" | "failed"; drafts: Draft[]; slot_id: number; agent_version_id: number }>(`${base(id)}/drafts`, "POST");
+export type Opponent = { agent_version_id: number; name: string; own: boolean };
+export const listOpponents = (slotId: number) => call<{ opponents: Opponent[] }>(`/api/slots/${slotId}/opponents`, "GET", undefined, "no-store");
 export const listCandidates = (slotId: number) => call<ListCandidatesResponse>(`/api/slots/${slotId}/candidates`);
 export const proposePlan = (req: PlanProposalRequest) => call<PlanProposalResponse>("/api/experiments/plan-proposal", "POST", req);
 export const createExperiment = (req: CreateExperimentRequest) => call<CreateExperimentResponse>("/api/experiments", "POST", req);
 
-export type ChatContext = { agent_version_id: number; slot_id: number; pack_version_id: number };
+export type ChatContext = { agent_version_id: number; slot_id: number; pack_version_id: number; split?: "dev" | "held" };
 type ChatPending =
   | { kind: "goal"; goal: { focus?: string[]; text?: string; priority?: string | null; reference_candidates?: string[] } }
-  | { kind: "plan"; hash: string; summary: { candidates: number[]; n_tasks: number; reps: number; trials: number; reason: string } }
+  | { kind: "plan"; hash: string; summary: { candidates: number[]; n_tasks: number; reps: number; trials: number; reason: string; split?: "dev" | "held" } }
   | { kind: "draft"; experiment_id: number }
   | { kind: "blocked"; error: { code: string } };
 export type ChatTurn = { thread_id: string; pending: ChatPending | null };
@@ -105,12 +110,14 @@ export type ResultAnswer = { message: string } | {
   experiment_id: number;
   analysis_id: number;
   report_ids: number[];
+  report_only?: boolean;
+  summary?: boolean;
   verdict: string | null;
   metrics: string[];
   notes: string[];
   trials: {
     trial_id: number; task_id: number; label: string; success: boolean;
-    first_fail_type: string | null; cost_krw: string | null; tool_sec: string | null; cited: boolean;
+    first_fail_type: string | null; outcome_reason?: string | null; cost_krw: string | null; tool_sec: string | null; cited: boolean;
     steps: { seq: number; kind: string; name: string | null; seconds: string; failed: boolean; error_code?: string | null }[];
   }[];
 };
@@ -139,3 +146,16 @@ export type SlotBotAnswer = {
 
 export const askSlotBot = (text: string, thread_id: string | null, experiment_id?: number, request_id?: string) =>
   call<SlotBotAnswer>("/api/chat/ask", "POST", { text, thread_id, experiment_id, request_id });
+
+
+// The server owns authorization and redacts expired or inaccessible result references.
+export type SlotBotHistoryMessage = {
+  chat_message_id: number;
+  role: "user" | "assistant" | "function";
+  content: string | null;
+  redacted?: boolean;
+};
+export const getSlotBotHistory = (threadId: string) =>
+  call<{ conversation_id: string; messages: SlotBotHistoryMessage[] }>(
+    `/api/chat/history/${encodeURIComponent(threadId)}?limit=200`, "GET", undefined, "no-store"
+  );

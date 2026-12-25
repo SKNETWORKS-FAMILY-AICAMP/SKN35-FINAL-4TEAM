@@ -13,15 +13,20 @@ POST /api/experiments/{id}/abandon  실패한 작업이 있는 실험을 failed 
 from __future__ import annotations
 
 import json
+import math
+from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Path, Request
 from fastapi.concurrency import run_in_threadpool
+from psycopg.types.json import Jsonb
+from pydantic import BaseModel, Field, StrictInt
 
 from slotagent.api import eng_limits
 from slotagent.api.eng_intake import ARCHIVED, _user
-from slotagent.common import contracts, queue
+from slotagent.common import contracts, proposal, queue
 from slotagent.common.checks import CheckError
+from slotagent.common.hashing import canonical_hash
 from slotagent.engine import advance
 from slotagent.engine.lock import lock_and_enqueue
 
@@ -156,6 +161,95 @@ def stop(conn, experiment_id: int) -> dict:
     return status(conn, experiment_id)
 
 
+class RunApproval(BaseModel):
+    quote_id: str = Field(min_length=71, max_length=71)
+    budget_krw: StrictInt = Field(gt=0, le=1_000_000_000)
+    confirmed: bool
+
+
+def run_quote(conn, experiment_id: int) -> dict:
+    """Scenario estimate, not a binding price or an upper bound on provider costs."""
+    state, plan, reps, budget = conn.execute(
+        "SELECT status, plan, reps, budget_krw FROM sa_experiments WHERE experiment_id=%s",
+        (experiment_id,),
+    ).fetchone()
+    if state != "draft":
+        raise CheckError("not_lockable", ["초안 상태에서만 실행 비용을 확인할 수 있습니다."])
+    rows = conn.execute(
+        """SELECT config_hash, config_snapshot->'model'->>'name'
+           FROM sa_experiment_candidates WHERE experiment_id=%s ORDER BY experiment_candidate_id""",
+        (experiment_id,),
+    ).fetchall()
+    per_candidate = len(plan["tasks"]) * reps
+    # Explicit planning scenarios across all model calls per trial. Tool service,
+    # judge/retry and externally billed usage are not included.
+    scenarios = [(10_000, 2_000), (30_000, 5_000)]
+    totals = [0.0, 0.0]
+    known = bool(rows)
+    now = datetime.now(UTC)
+    for _, model in rows:
+        price = proposal.setting_at(conn, "price." + model, now) if model else None
+        if not price:
+            known = False
+            continue
+        for i, (inputs, outputs) in enumerate(scenarios):
+            totals[i] += per_candidate * (
+                inputs * float(price["in_per_1k_krw"]) + outputs * float(price["out_per_1k_krw"])
+            ) / 1000
+    out = {
+        "trials": per_candidate * len(rows),
+        "estimated_krw": [math.ceil(value) for value in totals] if known else None,
+        "budget_krw": float(budget) if budget is not None else None,
+    }
+    out["quote_id"] = canonical_hash({"experiment_id": experiment_id, "plan": plan,
+                                      "configs": [row[0] for row in rows], **out})
+    return out
+
+
+@router.get("/{experiment_id}/run-quote")
+def run_quote_route(request: Request, experiment_id: ExperimentId):
+    with request.app.state.connect() as conn:
+        _check_owner(conn, experiment_id)
+        return run_quote(conn, experiment_id)
+
+
+@router.post("/{experiment_id}/run-approved")
+def run_approved_route(request: Request, experiment_id: ExperimentId, body: RunApproval):
+    with request.app.state.connect() as conn:
+        user = _check_owner(conn, experiment_id)
+        with queue.transaction(conn):
+            state, plan = conn.execute(
+                "SELECT status, plan FROM sa_experiments WHERE experiment_id=%s FOR UPDATE",
+                (experiment_id,),
+            ).fetchone()
+            if not body.confirmed:
+                raise CheckError("invalid_spec", ["비용과 실행 조건을 확인하고 승인해 주세요."])
+            eng_limits.check_result_access(conn, user, experiment_id)
+            eng_limits.check_run(conn, user, experiment_id)
+            if state in {"locked", "running"}:
+                return lock_and_enqueue(conn, experiment_id)
+            quote = run_quote(conn, experiment_id)
+            if body.quote_id != quote["quote_id"]:
+                raise CheckError("invalid_plan", ["실행 조건이 변경됐습니다. 비용을 다시 확인해 주세요."])
+            if quote["estimated_krw"] and body.budget_krw < quote["estimated_krw"][1]:
+                raise CheckError("invalid_plan", ["예산을 예상 비용 범위의 상단 이상으로 설정해 주세요."])
+            if conn.execute(
+                """SELECT a.archived_at IS NOT NULL FROM sa_experiments e
+                   JOIN sa_agent_versions v USING (agent_version_id) JOIN sa_agents a USING (agent_id)
+                   WHERE e.experiment_id=%s FOR SHARE OF a""", (experiment_id,),
+            ).fetchone()[0]:
+                raise CheckError("invalid_spec", [ARCHIVED])
+            # Preserve the original proposal and accurately record the budget edit.
+            if meta := plan.get("proposal"):
+                fields = [key for key in meta["edited_fields"] if key != "budget_krw"]
+                if meta["request"].get("budget_krw") != body.budget_krw:
+                    fields.append("budget_krw")
+                meta.update(edited_fields=fields, edited=bool(fields))
+            conn.execute("UPDATE sa_experiments SET budget_krw=%s, plan=%s WHERE experiment_id=%s",
+                         (body.budget_krw, Jsonb(plan), experiment_id))
+            return lock_and_enqueue(conn, experiment_id)
+
+
 @router.post("/{experiment_id}/run")
 def run_route(request: Request, experiment_id: ExperimentId):
     with request.app.state.connect() as conn:
@@ -214,7 +308,9 @@ def abandon(conn, experiment_id: int) -> dict:
 @router.post("/{experiment_id}/jobs/{job_id}/resume")
 def resume_route(request: Request, experiment_id: ExperimentId, job_id: JobId):
     with request.app.state.connect() as conn:
-        _check_owner(conn, experiment_id)
+        user = _check_owner(conn, experiment_id)
+        # The engine owns the resume transaction and requires an idle connection.
+        eng_limits.check_external_execution(conn, user, experiment_id)
         return resume(conn, experiment_id, job_id)
 
 

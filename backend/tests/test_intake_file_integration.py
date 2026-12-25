@@ -34,11 +34,11 @@ def intake_db(demo_db):
         yield conn, user_id
 
 
-def test_example_file_register_candidate_and_draft(intake_db, monkeypatch):
+def test_minimal_file_register_candidate_and_draft(intake_db, monkeypatch):
     conn, user_id = intake_db
     monkeypatch.setenv("SLOTAGENT_USER_ID", str(user_id))
     client = TestClient(create_app(lambda: nullcontext(conn)), raise_server_exceptions=False)
-    spec = json.loads((ROOT / "frontend/public/examples/agent-spec.json").read_text(encoding="utf-8"))
+    spec = json.loads((ROOT / "backend/tests/data/minimal_file_spec.json").read_text(encoding="utf-8"))
     response = client.post("/api/agents", json=spec)
     assert response.status_code == 200, response.text
     agent = response.json()

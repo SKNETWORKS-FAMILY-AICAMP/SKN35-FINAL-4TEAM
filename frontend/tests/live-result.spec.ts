@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 import example from "../../contracts/examples/grading_analysis_report.json";
 
-for (const restricted of [false, true]) test(`labels report evidence and ${restricted ? "suppresses restricted" : "shows grouped"} success rates`, async ({ page }) => {
+for (const variant of ["normal", "customer", "isolation"]) test(`labels report evidence and ${variant} success rates`, async ({ page }) => {
+  const restricted = variant !== "normal";
   const { kind: _kind, ...legacyReport } = example.report_content[0];
   const group = {
     dimension: "서버 방식", label: "고정 호출", tasks: 10, baseline_rate: 0.8,
@@ -24,8 +25,9 @@ for (const restricted of [false, true]) test(`labels report evidence and ${restr
     experiment_id: 91, report_id: 81,
     content: {
       ...legacyReport,
-      premises: [...(restricted ? ["B · HTTP MCP 포함: 고정 자료 아님 — 외부 서버 자료가 시행 사이에 달라질 수 있습니다."] : []), "평가 한계(G0): 사용한 문항·도구·환경에 한정합니다."],
+      premises: [...(variant === "customer" ? ["B · HTTP MCP 포함: 고정 자료 아님 — 외부 서버 자료가 시행 사이에 달라질 수 있습니다."] : []), "평가 한계(G0): 사용한 문항·도구·환경에 한정합니다."],
       evidence: [
+        ...(variant === "isolation" ? [{ comparison_id: 42, text: "격리 기록 미확인 때문에 3쌍 제외" }] : []),
         { comparison_id: 41, text: "성공 1건당 비용 기준 2원 · 후보 1원" },
         { comparison_id: 42, text: "최소 차이 (실측) · 우월성 12%p" },
         { comparison_id: 99, text: "이전 보고서 근거" },
@@ -40,7 +42,8 @@ for (const restricted of [false, true]) test(`labels report evidence and ${restr
   await page.goto("/?experiment=91");
   const report = page.getByRole("region", { name: "실험 결과" });
   const premises = report.getByRole("region", { name: "평가 전제 및 해석 한계" });
-  if (restricted) await expect(premises.getByText("B · HTTP MCP 포함: 고정 자료 아님", { exact: false })).toBeVisible();
+  if (variant === "customer") await expect(premises.getByText("B · HTTP MCP 포함: 고정 자료 아님", { exact: false })).toBeVisible();
+  if (variant === "isolation") await expect(report.getByText("격리 기록 미확인 때문에 3쌍 제외", { exact: false })).toBeVisible();
   await expect(report.getByRole("link", { name: "리포트 PDF 다운로드" })).toHaveAttribute("href", "/api/reports/81/pdf");
   await expect(premises.getByText("평가 한계(G0)", { exact: false })).toBeVisible();
   await expect(report.getByText("S − A · 성공 1건당 비용 기준 2원 · 후보 1원")).toBeVisible();
@@ -94,4 +97,39 @@ test("makes improved candidates from practice failures and registers after a che
   await expect(section.getByText("후보로 등록했어요.")).toBeVisible();
   expect(sent).toEqual(register);
   await expect(section.getByRole("link", { name: "고친 후보로 다시 비교하기" })).toHaveAttribute("href", "/live?version=130&slot=31");
+});
+
+
+test("draft run requires quote, budget and explicit consent before sending a single start request", async ({ page }) => {
+  let running = false;
+  let requests = 0;
+  await page.route("**/api/auth/options", (route) => route.fulfill({ json: { providers: [], consent_version: "draft-2" } }));
+  await page.route("**/api/experiments/93/status", (route) => route.fulfill({ json: {
+    status: running ? "running" : "draft", trials: { pending: 2, running: 0, finished: 0, error: 0, cancelled: 0 },
+    trials_total: 2, cost_krw: 0, budget_krw: running ? 1000 : null,
+  } }));
+  await page.route("**/api/experiments/93/run-quote", (route) => route.fulfill({ json: {
+    trials: 2, estimated_krw: [20, 100], budget_krw: null, quote_id: "quote",
+  } }));
+  await page.route("**/api/experiments/93/run", (route) => { requests++; return route.fulfill({ status: 500 }); });
+  await page.route("**/api/experiments/93/run-approved", (route) => {
+    requests++;
+    expect(route.request().postDataJSON()).toEqual({ quote_id: "quote", budget_krw: 1000, confirmed: true });
+    running = true;
+    return route.fulfill({ json: { status: "running", trials_total: 2 } });
+  });
+  await page.goto("/?experiment=93");
+  const approval = page.getByRole("region", { name: "실험 실행 승인" });
+  const start = approval.getByRole("button", { name: "승인하고 실험 시작" });
+  await expect(approval.getByText("20~100원")).toBeVisible();
+  await expect(start).toBeDisabled();
+  expect(requests).toBe(0);
+  await approval.getByLabel("실행 예산 (원)").fill("1");
+  await expect(approval.getByRole("checkbox")).toBeDisabled();
+  await approval.getByLabel("실행 예산 (원)").fill("1000");
+  await expect(start).toBeDisabled();
+  await approval.getByRole("checkbox").check();
+  await start.click();
+  await expect(approval).toHaveCount(0);
+  expect(requests).toBe(1);
 });

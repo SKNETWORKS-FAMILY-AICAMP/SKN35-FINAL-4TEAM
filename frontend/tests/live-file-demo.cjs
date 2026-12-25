@@ -21,7 +21,7 @@ async function main() {
     await page.goto("/");
     await page.getByRole("button", { name: "내 에이전트 등록하기" }).first().click();
     await page.getByRole("button", { name: /설정 파일로 등록/ }).click();
-    await page.locator("#config-file").setInputFiles(path.resolve("public/examples/agent-spec.yaml"));
+    await page.locator("#config-file").setInputFiles(path.resolve("../backend/tests/data/minimal_file_spec.json"));
     await page.getByRole("button", { name: "다음", exact: true }).click();
     await page.getByRole("checkbox", { name: "도구의 읽기·쓰기 구분과 시험 방식을 확인했어요." }).check();
     await page.getByRole("button", { name: "다음", exact: true }).click();
