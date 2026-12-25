@@ -1,0 +1,15 @@
+{
+  "schema_version": 3,
+  "gate": true,
+  "key": "channel_seen",
+  "supports": [],
+  "seen": {
+    "record_any_of": [
+      {"channel": "ops-example"},
+      {"channels": ["ops-example"]}
+    ],
+    "tool_access": "read",
+    "call": {"capability": "slotagent.context.read"},
+    "before": {"tool": "post_message"}
+  }
+}
