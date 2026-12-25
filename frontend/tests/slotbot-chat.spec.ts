@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import example from "../../contracts/examples/grading_analysis_report.json";
 
-test("Chatbot keeps the same thread for follow-ups and hands off to approved preparation", async ({ page }) => {
+test("ChatBot keeps the same thread for follow-ups and hands off to approved preparation", async ({ page }) => {
   const { kind: _kind, ...report } = example.report_content[0];
   const thread = "0123456789abcdef0123456789abcdef";
   const questions: { text: string; thread_id: string | null; experiment_id: number; request_id: string }[] = [];
@@ -89,9 +89,9 @@ test("Chatbot keeps the same thread for follow-ups and hands off to approved pre
     return route.fulfill({ json: { thread_id: prepThread, pending: { kind: "draft", experiment_id: 99 } } });
   });
   await page.goto("/?experiment=7");
-  const openChat = page.getByRole("button", { name: "Chatbot에게 실험 결과 묻기" });
+  const openChat = page.getByRole("button", { name: "ChatBot에게 실험 결과 묻기" });
   await openChat.click();
-  const chat = page.getByRole("region", { name: "Chatbot" });
+  const chat = page.getByRole("region", { name: "ChatBot" });
   const input = chat.getByRole("textbox");
   const send = chat.getByRole("button", { name: "질문 보내기" });
   const first = "후보 B가 C보다 싼데 왜 보류야? 실패한 문항도 보여줘";

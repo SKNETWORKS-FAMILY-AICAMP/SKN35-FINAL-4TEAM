@@ -206,14 +206,14 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
           <TrialEvidence experimentId={experimentId} analysisId={result?.analysisId} evidence={content.evidence} />
           <ImproveDrafts key={`drafts-${experimentId}`} experimentId={experimentId} />
         <Button variant="outline" className="mt-4" onClick={openSlotBot}>
-          Chatbot에게 실험 결과 묻기
+          ChatBot에게 실험 결과 묻기
         </Button>
       </> : reportError ? <>
         <p role="alert">{reportError}</p>
         {subscriptionRequired
           ? <Button asChild><a href="/pricing">Plus 구독 안내</a></Button>
           : <Button variant="outline" onClick={() => { setReportError(""); setRetry(retry + 1); }}>리포트 다시 불러오기</Button>}
-        {subscriptionRequired && <Button variant="outline" onClick={openSlotBot}>Chatbot에게 실험 결과 묻기</Button>}
+        {subscriptionRequired && <Button variant="outline" onClick={openSlotBot}>ChatBot에게 실험 결과 묻기</Button>}
       </> : <p role="status">리포트를 불러오는 중이에요.</p>}
     </section>
   );
