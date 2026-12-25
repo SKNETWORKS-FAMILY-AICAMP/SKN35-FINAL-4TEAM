@@ -3,10 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Bot, X } from "lucide-react";
+import { X } from "lucide-react";
 import { getAccount } from "../auth";
 import { ChatPanel } from "./chat-panel";
 import { PublicBot } from "./public-bot";
+import { PilotChat } from "./pilot-chat";
+import { SlotBotLauncher } from "./slotbot-launcher";
+import { useSlotBotSetupContext } from "./slotbot-setup-context";
 
 type Identity = { kind: "checking" | "guest" | "error" } | { kind: "member"; id: number } | { kind: "local" };
 const PUBLIC_DEMO_PATHS = new Set(["/method", "/pricing", "/faq", "/contact"]);
@@ -36,7 +39,11 @@ function ActiveSlotBot({ pathname }: { pathname: string }) {
   const [identity, setIdentity] = useState<Identity>({ kind: "checking" });
   const [open, setOpen] = useState(false);
   const [started, setStarted] = useState(false);
-  const [small, setSmall] = useState(false);
+  const setupContext = useSlotBotSetupContext();
+  const setup = pathname === "/live" ? setupContext : null;
+  const setupKey = setup ? JSON.stringify(setup) : null;
+  const [activeSetupKey, setActiveSetupKey] = useState<string | null>(null);
+  const showSetup = !!setupKey && activeSetupKey === setupKey;
   const opener = useRef<HTMLButtonElement>(null);
   const sequence = useRef(0);
 
@@ -58,12 +65,7 @@ function ActiveSlotBot({ pathname }: { pathname: string }) {
     return () => { ++sequence.current; window.removeEventListener("focus", focus); };
   }, [pathname]);
 
-  useEffect(() => {
-    const onScroll = () => setSmall(window.scrollY > 320);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  useEffect(() => { setActiveSetupKey(null); }, [setupKey]);
 
   function show() { setStarted(true); setOpen(true); void refresh(); }
   useEffect(() => {
@@ -82,15 +84,24 @@ function ActiveSlotBot({ pathname }: { pathname: string }) {
   if (identity.kind === "guest" && PUBLIC_DEMO_PATHS.has(pathname)) return <PublicBot />;
 
   return <>
-    <button ref={opener} className={`chatfab global-slotbot-fab ${small || pathname !== "/" || experimentId !== undefined ? "small" : ""}`}
-      aria-label="Chatbot에게 묻기" aria-expanded={open} aria-controls="global-slotbot"
-      onClick={() => open ? close() : show()}><Bot size={20} /><span>Chatbot에게 묻기</span></button>
+    <SlotBotLauncher buttonRef={opener} className="global-slotbot-fab" open={open} controls="global-slotbot" onClick={() => open ? close() : show()} />
     {started && <aside id="global-slotbot" className="chat open global-slotbot" hidden={!open}
       aria-label="Chatbot 채팅" onKeyDown={(event) => { if (event.key === "Escape") close(); }}>
       <header><div><b>Chatbot</b>{account && experimentId !== undefined && <p className="small muted">실험 #{experimentId}</p>}</div>
         <button aria-label="Chatbot 닫기" onClick={close}><X size={20} /></button></header>
-      {account ? <ChatPanel key={`${account}:${experimentId ?? "general"}`} experimentId={experimentId}
-        storageOwner={account} floating authorize={async () => owner(await refresh()) === account} />
+      {account ? <>
+        {setup && <div className="slotbot-mode" role="group" aria-label="챗봇 기능 선택">
+          <button type="button" aria-pressed={!showSetup} onClick={() => setActiveSetupKey(null)}>일반 질문</button>
+          <button type="button" aria-pressed={showSetup} onClick={() => setActiveSetupKey(setupKey)}>실험 초안 만들기</button>
+        </div>}
+        <div className="slotbot-mode-panel" hidden={showSetup}>
+          <ChatPanel key={`${account}:${experimentId ?? "general"}`} experimentId={experimentId}
+            storageOwner={account} floating authorize={async () => owner(await refresh()) === account} />
+        </div>
+        {setup && <div className="slotbot-mode-panel slotbot-setup-panel" hidden={!showSetup}>
+          <PilotChat key={`${account}:${setupKey}`} context={setup} />
+        </div>}
+      </>
         : <div className="log"><p>{identity.kind === "error" ? "로그인 상태를 확인하지 못했어요. 다시 시도해 주세요." : "로그인하면 Chatbot으로 이용 방법을 묻고 내 실험을 조회할 수 있어요."}</p>
           {identity.kind === "error" ? <button onClick={() => void refresh()}>다시 확인</button> : <Link href="/login">로그인하기</Link>}</div>}
     </aside>}

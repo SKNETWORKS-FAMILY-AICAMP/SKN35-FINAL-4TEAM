@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Bot, Send, X } from "lucide-react";
+import { Send, X } from "lucide-react";
+import { SlotBotLauncher } from "./slotbot-launcher";
 import { candidates, percent, won, type DemoComparison } from "@/features/slotagent/mocks/demo";
 import { explainVerdict, quoted, rangeText, slowAnswers } from "@/features/slotagent/mocks/example-verdict";
 
@@ -59,7 +60,7 @@ export function DemoChat({ home, roomy = home, getComparison }: { home: boolean;
     // The selected suggestion disappears after the first question; keep focus in the dialog.
     field.current?.focus();
   }
-  return <><button ref={opener} className={`chatfab ${small ? "small" : ""} ${moving && !open ? "moving" : ""}`} aria-expanded={open} aria-controls={open ? "demo-chat" : undefined} onClick={() => setOpen(!open)}><Bot size={20} /><span>Chatbot에게 묻기</span></button>{open && <aside id="demo-chat" className="chat open" aria-label="Chatbot 채팅" onKeyDown={(e) => { if (e.key === "Escape") close(); }}><header><div><b>Chatbot</b><p className="small muted">예시 답변</p></div><button aria-label="Chatbot 닫기" onClick={close}><X size={20} /></button></header><div ref={log} className="log" role="log" aria-live="polite">{messages.map((m, i) => <div key={i} className={`m ${m.role === "user" ? "u" : "b"}`}>{m.text}</div>)}{messages.length === 1 && <div className="qr" aria-label="추천 질문">{(home ? HOME_QUESTIONS : getComparison() ? RESULT_QUESTIONS : QUESTIONS).map((q) => <button key={q} onClick={() => ask(q)}>{q}</button>)}</div>}</div><form className="cin" onSubmit={(e) => { e.preventDefault(); ask(input); }}><label className="sr-only" htmlFor="chat-question">Chatbot에게 질문</label><input ref={field} id="chat-question" value={input} maxLength={500} onChange={(e) => setInput(e.target.value)} placeholder="궁금한 점을 물어보세요" /><button aria-label="질문 보내기" disabled={!input.trim()}><Send size={17} /></button></form></aside>}</>;
+  return <><SlotBotLauncher buttonRef={opener} className={`${small ? "small" : ""} ${moving && !open ? "moving" : ""}`} open={open} controls={open ? "demo-chat" : undefined} onClick={() => setOpen(!open)} />{open && <aside id="demo-chat" className="chat open" aria-label="Chatbot 채팅" onKeyDown={(e) => { if (e.key === "Escape") close(); }}><header><div><b>Chatbot</b><p className="small muted">예시 답변</p></div><button aria-label="Chatbot 닫기" onClick={close}><X size={20} /></button></header><div ref={log} className="log" role="log" aria-live="polite">{messages.map((m, i) => <div key={i} className={`m ${m.role === "user" ? "u" : "b"}`}>{m.text}</div>)}{messages.length === 1 && <div className="qr" aria-label="추천 질문">{(home ? HOME_QUESTIONS : getComparison() ? RESULT_QUESTIONS : QUESTIONS).map((q) => <button key={q} onClick={() => ask(q)}>{q}</button>)}</div>}</div><form className="cin" onSubmit={(e) => { e.preventDefault(); ask(input); }}><label className="sr-only" htmlFor="chat-question">Chatbot에게 질문</label><input ref={field} id="chat-question" value={input} maxLength={500} onChange={(e) => setInput(e.target.value)} placeholder="궁금한 점을 물어보세요" /><button aria-label="질문 보내기" disabled={!input.trim()}><Send size={17} /></button></form></aside>}</>;
 }
 
 

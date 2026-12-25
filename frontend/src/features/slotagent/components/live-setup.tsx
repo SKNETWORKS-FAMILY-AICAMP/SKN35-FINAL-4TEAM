@@ -5,8 +5,7 @@ import { Button } from "@/components/ui/button";
 import type { ListCandidatesResponse, PlanProposalRequest, PlanProposalResponse, RegisterAgentResponse } from "@/types/contracts";
 import { ApiError, autoCandidates, createExperiment, listCandidates, listOpponents, proposePlan, registerAgent, registerCandidate, type Opponent } from "../api";
 import { getAccount } from "../auth";
-import { PilotChat } from "./pilot-chat";
-import { openSlotBot } from "./global-slotbot";
+import { usePublishSlotBotSetup } from "./slotbot-setup-context";
 
 // 실제 API 로 등록 → 후보 → 계획 제안 → 초안. 입력은 계약 모양 JSON 그대로 (검사는 백엔드가 함).
 function parse(text: string): unknown {
@@ -71,6 +70,8 @@ export function LiveSetup() {
   const slot = agent?.slots.find((s) => s.slot_id === slotId) ??
     (registered && carriedBaseline ? { slot_id: registered.slot, baseline_candidate_id: carriedBaseline.candidate_id } : null);
   const versionId = agent?.agent_version_id ?? registered?.version;
+  usePublishSlotBotSetup(!smoke && versionId && slot && extra.length > 0 && Number.isSafeInteger(Number(packId)) && Number(packId) > 0
+    ? { agent_version_id: versionId, slot_id: slot.slot_id, pack_version_id: Number(packId), split: practice ? "dev" : "held" } : null);
   const saved = candidateList && candidateList.slot_id === slotId ? candidateList.candidates.filter((candidate) => !candidate.is_baseline) : [];
   const wholeSlot = candidateList?.slot_id === slotId && candidateList.candidates.some((c) => c.is_baseline && c.component_kind === "whole_agent");
   const restrictedSelection = !externalAllowed && saved.some((c) => c.requires_subscription && extra.includes(c.candidate_id));
@@ -249,12 +250,6 @@ export function LiveSetup() {
       {proposal && <><dl className="friendly-facts mt-4"><dt>문항 유형</dt><dd>{proposal.n_templates}개</dd><dt>문항</dt><dd>{proposal.n_tasks}개</dd><dt>반복</dt><dd>{proposal.reps}번</dd><dt>전체 풀이</dt><dd>{proposal.trials}회</dd></dl>
         {proposal.warnings?.map((w) => <p key={w} className="banner">{w}</p>)}</>}
     </section>}
-    <section className="card mt-4">
-      <Button variant="outline" onClick={openSlotBot}>Chatbot에게 실험 준비 묻기</Button>
-      {!smoke && versionId && slot && extra.length > 0 && Number.isSafeInteger(Number(packId)) && Number(packId) > 0 &&
-        <PilotChat key={`${slot.slot_id}:${packId}:${practice ? "dev" : "held"}`}
-          context={{ agent_version_id: versionId, slot_id: slot.slot_id, pack_version_id: Number(packId), split: practice ? "dev" : "held" }} />}
-    </section>
     {proposal && <div className="page-actions">
       {experimentId
         ? <Button onClick={() => { window.location.href = `/?experiment=${experimentId}`; }}>실험 #{experimentId} 실행 화면으로</Button>

@@ -269,3 +269,30 @@ test("public guest sees one example bot with first-turn suggestions and no API c
   }
   expect(requests).toHaveLength(0);
 });
+
+test("launcher has a large animated face, hover hint and a reduced-motion fallback", async ({ page }, info) => {
+  await mockApi(page, () => 10, []);
+  await page.goto("/pricing");
+  const opener = page.getByRole("button", { name: "Chatbot에게 묻기", exact: true });
+  const hint = opener.locator(".slotbot-tooltip");
+  await expect(opener).toBeVisible();
+  await expect(hint).toBeHidden();
+  await expect(opener.locator(".slotbot-face")).toBeVisible();
+  await expect(opener.locator(".slotbot-eye")).toHaveCount(2);
+  await expect(opener.locator(".slotbot-eye").first()).toHaveCSS("animation-name", "slotbot-blink");
+  const box = (await opener.boundingBox())!;
+  expect(box.width).toBeGreaterThanOrEqual(60);
+  expect(box.height).toBeGreaterThanOrEqual(60);
+  if (info.project.name === "desktop") {
+    await opener.hover();
+    await expect(hint).toBeVisible();
+    await expect(hint).toContainText("궁금한 점을 물어보세요.");
+    await page.mouse.move(10, 10);
+    await expect(hint).toBeHidden();
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(opener.locator(".slotbot-eye").first()).toHaveCSS("animation-name", "none");
+  await opener.click();
+  await expect(hint).toHaveCount(0);
+  await expect(page.locator("#global-slotbot")).toBeVisible();
+});
