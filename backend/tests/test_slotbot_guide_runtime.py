@@ -71,6 +71,19 @@ def test_public_artifact_and_memory_cache():
     assert len(calls) == 2
 
 
+def test_runtime_embedding_diagnostics_do_not_log_question(caplog):
+    matrix = e.load_documents(e.CACHE_FILE, guide.get_guide_index().sections)
+    scorer = e.RuntimeScorer(embed=lambda _: matrix[0])
+    question = "synthetic private question marker 48712"
+    with caplog.at_level("DEBUG", logger=e.__name__):
+        scorer.scores(question)
+        scorer.scores(question)
+    assert "guide embedding artifact ready" in caplog.text
+    assert "guide query embedding available" in caplog.text
+    assert "guide query embedding cache hit" in caplog.text
+    assert question not in caplog.text
+
+
 @pytest.mark.parametrize("problem", ["timeout", "rate_limit", "bad_vector", "missing", "stale", "malformed"])
 def test_runtime_fallback_and_guard_preserved(monkeypatch, tmp_path, problem):
     monkeypatch.setenv("SLOTAGENT_GUIDE_SEARCH_MODE", "C2")
