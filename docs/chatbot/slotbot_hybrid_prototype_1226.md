@@ -49,3 +49,9 @@ $env:PYTHONUTF8 = "1"
 This sends only the 59 public manual sections, synthetic questions and synthetic context variants to OpenAI text-embedding-3-small (512 dimensions). Reads only OPENAI_API_KEY; key is never printed or written in the reports. Explicit authorized paid embedding usage only. C/C-route results stored in the same local output folder; do not push real credentials. Review C results, new negatives, scoped routes, and actual LLM answers before deciding rollout.
 
 Detailed local output: parent workspace `tmp/rag-hybrid-verified-1226` (A/B/B-route/C0/C0-route JSON and new_cases.json).
+
+## Follow-up: external embedding run and HTTP 401
+
+The user's local PowerShell run generated 259 vectors / 16,965 tokens successfully, but all 292 API requests returned 401 because the shell inherited login-mode environment (SLOTAGENT_PUBLIC_URL). Do not count those as retrieval failures. Auth401 output copies preserve the original evidence. Direct search was computed before HTTP dispatch, so old standalone Top-3 = 64/80 versus C0 58/80; new standalone = 16/20 versus C0 9/20. Negative direct search no-hit was old 7/10 and new 6/10 versus C0 9/10 each, so actual semantic safety is not established.
+
+Benchmark-only fix: remove SLOTAGENT_PUBLIC_URL in the context manager, restore it on exit; synthetic store/checkpointer, no production auth or DB modification. Fail fast on non-200 instead of recording a score. The semantic command now preflights the isolated API before any billable request and saves a fingerprinted public/synthetic embedding-vector cache under the local output folder for subsequent reruns. Previous run did not save raw vectors, so one new embedding batch is required. Keep the cache out of source control.

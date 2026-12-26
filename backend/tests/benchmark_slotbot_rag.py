@@ -7,6 +7,7 @@ an in-memory checkpoint and no production DB, chat-model call, or deployment.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import time
 from collections import Counter
@@ -110,13 +111,10 @@ def matched(refs, c):
     return all(x in refs for x in c["expected"]) if c.get("require_all") else bool(set(refs) & set(c["expected"]))
 
 
-def authorized_semantic(cases, envfile):
+def authorized_semantic(cases, envfile, out):
     from dotenv import dotenv_values
     from openai import OpenAI
 
-    key = dotenv_values(envfile).get("OPENAI_API_KEY")
-    if not key:
-        raise RuntimeError("OPENAI_API_KEY not configured")
     index = guide.get_guide_index()
     docs = [s.heading + "\n" + s.text for s in index.sections]
     questions = list(dict.fromkeys(c["question"] for c in cases))
@@ -133,18 +131,34 @@ def authorized_semantic(cases, envfile):
     )
     queries = list(dict.fromkeys(questions + [p + q for p in prefixes for q in follow]))
     inputs = docs + queries
+    model, dimensions = "text-embedding-3-small", 512
+    signature = hashlib.sha256(json.dumps([model, dimensions, inputs], ensure_ascii=False).encode("utf-8")).hexdigest()
+    cache = out / f"semantic-vectors-{signature[:16]}.json"
+    if cache.is_file():
+        cached = json.loads(cache.read_text(encoding="utf-8"))
+        vectors = cached["vectors"]
+        if cached.get("signature") != signature or len(vectors) != len(inputs):
+            raise RuntimeError("Embedding cache does not match benchmark inputs")
+        mapping = dict(zip(queries, vectors[len(docs) :], strict=True))
+        print(f"Reusing {len(vectors)} cached vectors; no billable embedding request", flush=True)
+        return guide_hybrid.SemanticVectorScorer(vectors[: len(docs)], mapping.__getitem__)
+    key = dotenv_values(envfile).get("OPENAI_API_KEY")
+    if not key:
+        raise RuntimeError("OPENAI_API_KEY not configured")
     client = OpenAI(api_key=key, base_url="https://api.openai.com/v1", timeout=25, max_retries=0)
     vectors = []
     tokens = 0
     try:
         for start in range(0, len(inputs), 64):
-            reply = client.embeddings.create(
-                model="text-embedding-3-small", input=inputs[start : start + 64], dimensions=512
-            )
+            reply = client.embeddings.create(model=model, input=inputs[start : start + 64], dimensions=dimensions)
             vectors.extend(x.embedding for x in sorted(reply.data, key=lambda x: x.index))
             tokens += reply.usage.total_tokens
     except Exception as exc:
         raise RuntimeError(f"Embedding request failed: {type(exc).__name__}") from None
+    if len(vectors) != len(inputs):
+        raise RuntimeError("Unexpected number of embeddings")
+    # Only public-manual and synthetic-query embeddings; never save auth data.
+    cache.write_text(json.dumps({"signature": signature, "vectors": vectors, "tokens": tokens}), encoding="utf-8")
     mapping = dict(zip(queries, vectors[len(docs) :], strict=True))
     print(
         f"Actual embeddings: {len(vectors)} vectors, {tokens} tokens (public manual and synthetic questions)",
@@ -158,6 +172,9 @@ def run(cases, name, mode, routing, semantic, out):
     threads = {}
     results = []
     with pytest.MonkeyPatch.context() as m:
+        # The classroom shell may inherit public URL from the deployed app.
+        # Only this in-process test context uses the synthetic user, no real DB.
+        m.delenv("SLOTAGENT_PUBLIC_URL", raising=False)
         m.setenv("SLOTAGENT_USER_ID", "1")
         m.setenv("SLOTAGENT_GUIDE_SEARCH_MODE", mode)
         m.setenv("SLOTAGENT_GUIDE_ROUTING_V2", "1" if routing else "0")
@@ -187,7 +204,12 @@ def run(cases, name, mode, routing, semantic, out):
                 start = time.perf_counter()
                 response = client.post("/api/chat/ask", json=payload)
                 elapsed = round((time.perf_counter() - start) * 1000, 2)
-                data = response.json() if response.status_code == 200 else {}
+                if response.status_code != 200:
+                    raise RuntimeError(
+                        f"Invalid benchmark run: {name} case {c['id']} HTTP {response.status_code}; "
+                        "not a search-quality failure. No score saved."
+                    )
+                data = response.json()
                 if c.get("turn") == 1 and data.get("thread_id"):
                     threads[c["dialog"]] = data["thread_id"]
                 refs = [
@@ -267,7 +289,12 @@ def main():
         ):
             run(cases, name, mode, routing, None, options.out)
     if options.semantic_env:
-        semantic = authorized_semantic(cases, options.semantic_env)
+        # Check the actual API harness before incurring embedding costs.
+        preflight = {"id": 0, "category": "preflight", "question": "Runner란 무엇인가요?", "expected": [HEADS[10]]}
+        probe = run([preflight], "preflight", "A", False, None, options.out)
+        if probe[0]["route"] != "guide" or not probe[0]["headings"]:
+            raise RuntimeError("Benchmark preflight did not reach the guide path")
+        semantic = authorized_semantic(cases, options.semantic_env, options.out)
         run(cases, "C", "C", False, semantic, options.out)
         run(cases, "C-route", "C", True, semantic, options.out)
     else:
