@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SlotAgent · 실제 비교 만들기(/live) 3안</title>
+<style>
+:root{--bg:#f3f7fd;--card:#fff;--ink:#071a38;--ink2:#33445f;--muted:#56657f;--line:#d9e3f1;--brand:#315fdf;--brandSoft:#eaf1ff;--green:#1d6e4f;--greenSoft:#e6f5ee;--amber:#8a5a10;--amberSoft:#fff4e0;--subtle:#f4f8fe}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#e8eef7;color:var(--ink);font-family:Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-size:15px;line-height:1.55;word-break:keep-all}
+button{font:inherit;color:inherit;cursor:pointer}
+.page{max-width:1240px;margin:0 auto;padding:36px 28px 80px}
+.page>h1{font-size:28px;letter-spacing:-.03em;margin:0 0 8px}
+.intro{color:var(--muted);font-size:14px;margin:0 0 18px;max-width:74em}
+.box{background:var(--card);border-radius:16px;padding:18px 22px;box-shadow:inset 0 0 0 1px var(--line);margin-bottom:22px}
+.box h2{font-size:16px;margin:0 0 8px}.box ol,.box ul{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px;color:var(--ink2)}
+.now{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:44px}
+.shot{background:#fff;border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);padding:18px 22px;font-size:13px;color:var(--ink2)}
+.shot h3{margin:0 0 6px;font-size:18px;color:var(--ink)}
+.shot .raw{display:block;margin:8px 0;padding:8px 10px;border-radius:8px;background:#f6f7f9;font-family:Consolas,monospace;font-size:12px;color:#555}
+.opt{margin-bottom:80px}
+.opt-head{margin-bottom:14px}.opt-head .tag{font-size:13px;font-weight:800;color:var(--brand)}
+.opt-head h2{font-size:25px;letter-spacing:-.03em;margin:4px 0 6px}.opt-head p{margin:0;color:var(--muted);font-size:14px;max-width:72em}
+.app{display:grid;grid-template-columns:190px minmax(0,1fr);background:var(--bg);border-radius:18px;box-shadow:0 30px 60px -32px rgb(7 26 56/35%),inset 0 0 0 1px var(--line);overflow:hidden;min-height:640px}
+.nav{background:linear-gradient(#e3ecf8,#f1f5fb);padding:22px 14px;font-size:14px;color:var(--ink2)}
+.nav b{display:block;font-size:18px;margin:0 8px 22px;color:var(--ink)}
+.nav span{display:block;padding:9px 10px;border-radius:10px}.nav span.on{background:#fff;color:var(--brand);font-weight:700}
+.main{padding:28px 34px 34px;min-width:0}
+.crumb{font-size:13px;color:var(--muted);margin:0 0 6px}.crumb a{color:var(--brand);text-decoration:none}
+h3.t{font-size:26px;letter-spacing:-.03em;margin:0 0 6px}
+.lead{color:var(--muted);margin:0 0 20px;font-size:14.5px;max-width:48em}
+.card{background:var(--card);border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);padding:18px 20px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--subtle);color:var(--ink2);white-space:nowrap}
+.chip.ok{background:var(--greenSoft);color:var(--green)}.chip.warn{background:var(--amberSoft);color:var(--amber)}.chip.brand{background:var(--brandSoft);color:var(--brand)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:11px;padding:11px 18px;font-weight:800;font-size:14px;background:var(--ink);color:#fff;white-space:nowrap}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:9px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.small{font-size:13px}.muted{color:var(--muted)}
+.tech{margin-top:12px;font-size:12.5px;color:var(--muted)}
+.tech summary{cursor:pointer;width:fit-content}
+.tech code{font-family:Consolas,monospace;background:var(--subtle);padding:1px 6px;border-radius:5px}
+h4{margin:0 0 4px;font-size:16px}
+.seg{display:inline-flex;padding:3px;border-radius:11px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);gap:2px}
+.seg button{border:0;background:none;padding:8px 14px;border-radius:9px;font-size:14px;font-weight:700;color:var(--muted)}.seg button.on{background:var(--ink);color:#fff}
+.pick{text-align:left;border:0;background:var(--card);border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);padding:16px;display:flex;flex-direction:column;gap:6px;position:relative}
+.pick.on{box-shadow:inset 0 0 0 2px var(--brand);background:#fafcff}
+.pick .mark{position:absolute;top:14px;right:14px;width:20px;height:20px;border-radius:6px;box-shadow:inset 0 0 0 2px var(--line);display:grid;place-items:center;font-size:12px;font-weight:900;color:#fff}
+.pick.on .mark{background:var(--brand);box-shadow:none}.pick.on .mark::before{content:"✓"}
+.pick.fixed{background:var(--subtle)}
+.pick p{margin:0;font-size:13px;color:var(--ink2)}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.facts div{font-size:12px;color:var(--muted)}.facts b{display:block;font-size:15px;color:var(--ink)}
+select{font:inherit;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#fff;min-width:260px}
+
+/* 1안 */
+.o1 .stepline{display:flex;gap:10px;margin:0 0 18px;flex-wrap:wrap}
+.o1 .stepline span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);font-weight:700}
+.o1 .stepline i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.o1 .stepline .done i{background:var(--green);color:#fff;box-shadow:none}.o1 .stepline .on{color:var(--ink)}.o1 .stepline .on i{background:var(--ink);color:#fff;box-shadow:none}
+.o1 .stepline em{flex:0 0 28px;height:1px;background:var(--line);align-self:center}
+.o1 .lay{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:20px;align-items:start}
+.o1 .sec{display:grid;gap:14px}
+.o1 .sec .card h4 .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;margin-right:6px}
+.o1 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.o1 .g2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
+.o1 aside{position:sticky;top:20px}
+.o1 aside dl{margin:10px 0;display:grid;gap:10px;font-size:13px}.o1 aside dt{color:var(--muted);font-size:12px}.o1 aside dd{margin:0;font-weight:700}
+.o1 .plan{margin-top:12px;padding:12px;border-radius:12px;background:var(--subtle);font-size:13px}
+
+.o1 .sec>.card{background:none;box-shadow:none;border-radius:0;padding:0 0 18px;border-bottom:1px solid var(--line)}
+.o1 .sec>.card:last-child{border-bottom:0}
+/* 2안 */
+.o2 .list{display:grid;gap:10px;max-width:820px}
+.o2 .item{background:var(--card);border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.o2 .item>header{display:flex;align-items:center;gap:12px;padding:16px 18px;cursor:pointer}
+.o2 .item .st{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:13px;flex:none;background:var(--subtle);box-shadow:inset 0 0 0 1px var(--line);color:var(--muted)}
+.o2 .item.done .st{background:var(--green);color:#fff;box-shadow:none}
+.o2 .item.on .st{background:var(--brand);color:#fff;box-shadow:none}
+.o2 .item header b{display:block}.o2 .item header small{color:var(--muted);font-size:13px}
+.o2 .item header .r{margin-left:auto;font-size:13px;font-weight:700;color:var(--brand)}
+.o2 .item .body{padding:0 18px 18px 58px;display:none}.o2 .item.on .body{display:block}
+.o2 .opts{display:grid;gap:8px}
+.o2 .opt-row{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line);background:#fff;text-align:left;border:0}
+.o2 .opt-row.on{box-shadow:inset 0 0 0 2px var(--brand);background:#fafcff}
+.o2 .opt-row .dot{width:18px;height:18px;border-radius:50%;flex:none;margin-top:2px;box-shadow:inset 0 0 0 2px var(--line)}
+.o2 .opt-row.on .dot{box-shadow:inset 0 0 0 5px var(--brand)}
+.o2 .opt-row small{display:block;color:var(--muted);font-size:13px}
+.o2 .foot{display:flex;justify-content:space-between;align-items:center;max-width:820px;margin-top:18px;padding:14px 18px;border-radius:14px;background:var(--ink);color:#fff}
+.o2 .foot .btn{background:#fff;color:var(--ink)}
+
+/* 3안 */
+.o3 .vs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.o3 .vs .pick{padding:18px}
+.o3 .vs .big{font-size:30px;font-weight:800;letter-spacing:-.02em}.o3 .vs .big small{font-size:13px;font-weight:500;color:var(--muted)}
+.o3 .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:4px}.o3 .bar i{display:block;height:100%;background:var(--brand)}
+.o3 .bottom{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.o3 .result{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.o3 .result div{background:var(--subtle);border-radius:10px;padding:10px;font-size:12px;color:var(--muted)}.o3 .result b{display:block;font-size:18px;color:var(--ink)}
+.o3 .cta{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:12px}
+@media (max-width:980px){.now,.o1 .lay,.o3 .vs,.o3 .bottom,.o1 .g2{grid-template-columns:1fr}.app{grid-template-columns:1fr}.nav{display:none}.main{padding:22px 18px}.o2 .item .body{padding-left:18px}}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>/live · 실제 비교 만들기 화면 3안</h1>
+  <p class="intro">이 페이지는 <b>서버에 등록한 에이전트로 "진짜" 비교 실험을 만드는 화면</b>이에요. 내 에이전트 카드나 등록 완료 화면의 "비교 만들기" 버튼, 개선안 화면의 "고친 후보로 다시 비교하기"에서 들어와요. 주소의 <code>version</code>은 에이전트 버전 번호, <code>slot</code>은 바꿔 볼 부분(예: GitHub 조회 도구) 번호예요. 아래 데모의 후보 이름·숫자는 화면 모양을 보여 주려고 넣은 예시예요.</p>
+
+  <div class="box"><h2>지금 이 화면이 하는 일 (순서대로)</h2><ol>
+    <li><b>무엇을 비교할지 확인</b> — 에이전트 버전 #26의 바꿔 볼 부분 #229, 지금 쓰는 도구가 "기준 후보"가 돼요.</li>
+    <li><b>겨룰 후보 고르기 (최대 2개)</b> — "후보 자동으로 만들기"로 도구 검색형 / 필요한 도구만 남긴 후보를 만들거나, JSON으로 직접 넣어요. 후보마다 도구 설명 토큰 수가 나와요.</li>
+    <li><b>평가팩 번호 넣기</b> — 잠긴 평가팩의 버전 번호를 손으로 입력해요(목록은 준비 중).</li>
+    <li><b>문항 고르고 계획 받기</b> — 최종 평가 문항 / 연습 문항(+ 1문항 연동 확인) 중 고르면 서버가 문항 수·반복·전체 풀이 수를 제안해요.</li>
+    <li><b>초안 저장 → 실행 화면으로</b> — 실험 초안이 만들어지면 실행 화면(/?experiment=번호)으로 가요.</li>
+  </ol></div>
+
+  <div class="now">
+    <div class="shot"><h3>지금 화면에서 어려운 점</h3><ul style="margin:0;padding-left:18px;display:grid;gap:4px">
+      <li><b>앱 틀이 없어요.</b> 왼쪽 메뉴·단계 표시 없이 회색 페이지에 카드만 있어 어디에 왔는지 모르겠어요.</li>
+      <li><b>번호가 이름 대신 나와요.</b> "에이전트 버전 #26 · 바꿔 볼 부분 #229 · 기준 후보 #812"</li>
+      <li><b>개발 용어가 그대로예요.</b> "등록한 파일 명세", "register_candidate_request", "계획 받기", "초안 저장"</li>
+      <li><b>평가팩 번호를 외워서 입력해야 해요.</b></li>
+      <li><b>비용이 읽기 어려워요.</b> "0.0012~0.0034원", "시행당 도구 설명 예상 비용"</li>
+      <li><b>로그인이 풀리면</b> "로그인이 필요합니다."만 빨갛게 나오고 로그인 버튼은 구석에 있어요.</li>
+    </ul></div>
+    <div class="shot"><h3>비교 만들기</h3>비교할 후보와 문항을 정하고 계획을 받아 초안으로 저장해요.
+      <span class="raw">1. 등록한 파일 명세<br>에이전트 버전 #26 · 바꿔 볼 부분 #229<br>기준 후보 #812</span>
+      <span class="raw">2. 비교 후보 (기준 말고 최대 2개)<br>평가팩 버전 번호 (잠긴 팩) [ 7 ]<br>[후보 자동으로 만들기]  ☐ B · 도구 검색 #813  ☐ C · 필요한 도구만 #814<br>▸ 직접 만든 후보 넣기 (JSON)</span>
+      <span class="raw">3. 계획 제안 ◉ 최종 평가 문항 ○ 연습 문항<br>B · 시행당 도구 설명 예상 비용 0.0012~0.0034원 [계획 받기]</span>
+    </div>
+  </div>
+
+  <!-- 1안 -->
+  <section class="opt o1" data-opt="1">
+    <div class="opt-head"><span class="tag">1안 · 앱 안으로 들이고, 한 페이지 3칸 + 오른쪽 요약</span><h2>지금 구조는 그대로, 말과 배치만 정리</h2>
+      <p>새 비교 화면처럼 <b>왼쪽 메뉴와 단계 줄</b> 안에 넣어요. 칸은 "비교할 후보 → 시험 문제 → 시험 규모 확인" 세 개로, 번호(#26 등)는 이름으로 바꾸고 <b>기술 정보는 접어</b> 둬요. 오른쪽 카드에 고른 것과 제안된 시험 규모를 모으고 "저장하고 실행하러 가기" 버튼을 둬요. 개발 변경이 가장 적어요.</p></div>
+    <div class="app"><nav class="nav"><b>SlotAgent</b><span>홈</span><span>새 비교</span><span class="on">내 에이전트</span><span>비교 기록</span></nav>
+      <div class="main">
+        <p class="crumb"><a href="#">내 에이전트</a> › 운영 도우미 v3 › 실제 비교 만들기</p>
+        <h3 class="t">지금 GitHub 도구와 비교할 후보를 골라 주세요</h3>
+        <p class="lead">운영 도우미 v3가 쓰는 GitHub 도구 26개와 새 후보에게 같은 문제를 풀게 해서 어느 쪽이 나은지 봐요.</p>
+        <div class="stepline"><span class="done"><i>✓</i>에이전트 등록</span><em></em><span class="on"><i>2</i>비교 만들기</span><em></em><span><i>3</i>실행</span><em></em><span><i>4</i>결과</span></div>
+        <div class="lay"><div class="sec">
+          <div class="card"><h4><span class="n">1</span>비교할 후보 <span class="small muted" style="font-weight:400">최대 2개까지</span></h4>
+            <p class="small muted" style="margin:0">지금 쓰는 도구를 바탕으로 후보 두 개를 미리 만들어 두었어요.</p>
+            <div class="g2">
+              <div class="pick fixed"><span class="chip">비교 기준</span><b>지금 쓰는 도구</b><p>도구 26개 · 설명 길이 약 9,400토큰</p></div>
+              <button class="pick on" type="button"><span class="mark"></span><span class="chip brand">자동 후보</span><b>필요한 도구만</b><p>도구 8개 · 설명 길이 약 2,900토큰</p></button>
+              <button class="pick on" type="button"><span class="mark"></span><span class="chip brand">자동 후보</span><b>필요할 때 검색해서 쓰기</b><p>평소 약 600토큰 · 검색하면 최대 9,400토큰</p></button>
+            </div>
+            <details class="tech"><summary>직접 만든 후보가 있다면 JSON으로 넣기</summary><p>후보 등록 형식(register_candidate_request)에 맞춰 붙여 넣어 주세요.</p></details>
+          </div>
+          <div class="card"><h4><span class="n">2</span>어떤 문제로 시험할까요?</h4>
+            <div class="row" style="margin-top:10px"><select aria-label="시험 문제 묶음"><option>GitHub 운영 질문 v1.2 · 46문제 (확정본)</option></select><span class="chip ok">내용이 확정된 문제 세트</span></div>
+            <div class="row" style="margin-top:12px"><div class="seg"><button class="on" type="button">최종 평가</button><button type="button">연습</button></div><span class="small muted">최종 평가는 바꿀지 결정할 때, 연습은 틀린 문제를 보며 후보를 다듬을 때 골라요.</span></div>
+          </div>
+          <div class="card"><h4><span class="n">3</span>시험 규모 확인</h4><p class="small muted" style="margin:0 0 10px">고른 내용에 맞춰 몇 문제를 몇 번 풀지 정해 드려요.</p><button class="btn sm" type="button">시험 규모 정하기</button></div>
+        </div>
+        <aside class="card"><h4>이번 비교</h4><dl><div><dt>에이전트</dt><dd>운영 도우미 v3</dd></div><div><dt>바꿔 볼 부분</dt><dd>GitHub 조회</dd></div><div><dt>비교할 도구</dt><dd>지금 도구와 후보 2개</dd></div><div><dt>시험 문제</dt><dd>최종 평가 · 46문제</dd></div></dl>
+          <div class="plan"><b>제안된 시험 규모</b><br>46문제를 3번씩, 도구 3개 → 총 414번 풀어요<br><span class="muted">한 번 풀 때 약 1.5~2.2원 (지난 실행 기준)</span></div>
+          <button class="btn" type="button" style="width:100%;justify-content:center;margin-top:12px">저장하고 실행하러 가기</button>
+          <details class="tech"><summary>기술 정보</summary><p>에이전트 버전 <code>#26</code> · 슬롯 <code>#229</code> · 기준 후보 <code>#812</code> · 팩 <code>#7</code></p></details></aside></div>
+      </div></div>
+  </section>
+
+  <!-- 2안 -->
+  <section class="opt o2" data-opt="2">
+    <div class="opt-head"><span class="tag">2안 · 준비 체크리스트</span><h2>할 일 4개를 하나씩 체크하며 내려가기</h2>
+      <p>화면 전체를 <b>체크리스트</b>로 만들어요. 끝난 칸은 초록 체크와 고른 값 한 줄로 접히고, 지금 할 칸만 펼쳐져요. 아래 검은 막대에 "4개 중 2개 완료"와 저장 버튼이 붙어 있어 무엇이 남았는지 늘 보여요. 처음 쓰는 사람이 가장 덜 헤매요.</p></div>
+    <div class="app"><nav class="nav"><b>SlotAgent</b><span>홈</span><span>새 비교</span><span class="on">내 에이전트</span><span>비교 기록</span></nav>
+      <div class="main">
+        <p class="crumb"><a href="#">내 에이전트</a> › 운영 도우미 v3</p>
+        <h3 class="t">실제 비교 준비</h3><p class="lead">네 가지만 정하면 바로 실행할 수 있어요. 준비하는 동안에는 비용이 들지 않아요.</p>
+        <div class="list">
+          <div class="item done"><header><span class="st">✓</span><span><b>비교할 에이전트</b><small>운영 도우미 v3 · GitHub 도구 26개</small></span><span class="r">확인했어요</span></header></div>
+          <div class="item done" data-i><header><span class="st">✓</span><span><b>비교할 후보</b><small>필요한 도구만 (8개) · 필요할 때 검색해서 쓰기</small></span><span class="r">수정</span></header></div>
+          <div class="item on" data-i><header><span class="st">3</span><span><b>시험 문제</b><small>어떤 문제를 풀게 할지 골라 주세요</small></span></header>
+            <div class="body"><div class="opts">
+              <button class="opt-row on" type="button"><span class="dot"></span><span><b>최종 평가 · GitHub 운영 질문 46문제</b><small>후보로 바꿀지 결정할 때 골라요. 결과에서 바꿔도 되는지 알려 드려요.</small></span></button>
+              <button class="opt-row" type="button"><span class="dot"></span><span><b>연습 문제</b><small>틀린 문제를 보면서 후보를 다듬을 때 골라요. 바꿀지 결정하는 데는 쓰지 않아요.</small></span></button>
+              <button class="opt-row" type="button"><span class="dot"></span><span><b>연결만 확인하기 (1문제 · 1번)</b><small>에이전트가 제대로 응답하는지만 빠르게 봐요. 성능을 판단하는 용도는 아니에요.</small></span></button>
+            </div><button class="btn sm" type="button" style="margin-top:12px">다음</button></div></div>
+          <div class="item"><header><span class="st">4</span><span><b>시험 규모 확인</b><small>몇 문제를 몇 번 풀지, 비용은 얼마쯤인지 알려 드려요</small></span></header></div>
+        </div>
+        <div class="foot"><span><b>4개 중 2개 완료</b> · 시험 문제와 시험 규모만 남았어요</span><button class="btn" type="button" disabled>저장하고 실행하러 가기</button></div>
+      </div></div>
+  </section>
+
+  <!-- 3안 -->
+  <section class="opt o3" data-opt="3">
+    <div class="opt-head"><span class="tag">3안 · 후보를 나란히 보는 비교판</span><h2>후보 카드가 주인공</h2>
+      <p>후보 고르기가 이 화면의 핵심이라, <b>기준과 후보를 가로 카드로 나란히</b> 놓고 도구 수, 설명 길이(막대), 한 번 풀 때 비용을 같은 줄에 맞춰요. 아래 왼쪽은 시험 문제, 오른쪽은 제안된 시험 규모 숫자 4개예요. 숫자에 익숙한 팀원에게 좋아요.</p></div>
+    <div class="app"><nav class="nav"><b>SlotAgent</b><span>홈</span><span>새 비교</span><span class="on">내 에이전트</span><span>비교 기록</span></nav>
+      <div class="main">
+        <p class="crumb"><a href="#">내 에이전트</a> › 운영 도우미 v3 › GitHub 조회</p>
+        <h3 class="t">어떤 도구 구성이 더 나을까요?</h3><p class="lead">지금 쓰는 도구와 후보(최대 2개)에게 같은 문제를 풀게 해서 비교해요.</p>
+        <div class="vs">
+          <div class="pick fixed"><span class="chip">기준</span><b>지금 쓰는 도구</b><span class="big">26<small>개</small></span><span class="small muted">설명 길이 약 9,400토큰</span><span class="bar"><i style="width:100%"></i></span><div class="facts"><div>한 번 풀 때<b>약 2.2원</b></div></div></div>
+          <button class="pick on" type="button"><span class="mark"></span><span class="chip brand">자동 후보</span><b>필요한 도구만</b><span class="big">8<small>개</small></span><span class="small muted">설명 길이 약 2,900토큰</span><span class="bar"><i style="width:31%"></i></span><div class="facts"><div>한 번 풀 때<b>아직 몰라요</b></div></div></button>
+          <button class="pick on" type="button"><span class="mark"></span><span class="chip brand">자동 후보</span><b>필요할 때 검색해서 쓰기</b><span class="big">1<small>개 + 검색</small></span><span class="small muted">평소 약 600 · 최대 9,400토큰</span><span class="bar"><i style="width:6%"></i></span><div class="facts"><div>한 번 풀 때<b>아직 몰라요</b></div></div></button>
+        </div>
+        <p class="small muted" style="margin:8px 0 0">다른 후보로 해 보려면 <a href="#" style="color:var(--brand)">후보 다시 만들기</a> · <a href="#" style="color:var(--brand)">JSON으로 직접 넣기</a></p>
+        <div class="bottom">
+          <div class="card"><h4>시험 문제</h4><select aria-label="시험 문제 묶음" style="width:100%;margin-top:8px"><option>GitHub 운영 질문 v1.2 · 46문제 (확정본)</option></select>
+            <div class="seg" style="margin-top:10px"><button class="on" type="button">최종 평가</button><button type="button">연습</button><button type="button">연결 확인</button></div></div>
+          <div class="card"><h4>제안된 시험 규모</h4><div class="result"><div>문제 종류<b>11가지</b></div><div>문제<b>46개</b></div><div>반복<b>3번씩</b></div><div>총 풀이<b>414번</b></div></div></div>
+        </div>
+        <div class="cta"><span class="small muted">지금은 저장만 하고, 실행은 다음 화면에서 시작해요.</span><span style="display:flex;gap:8px"><button class="btn ghost" type="button">규모 다시 정하기</button><button class="btn" type="button">저장하고 실행하러 가기</button></span></div>
+      </div></div>
+  </section>
+</div>
+<script>
+document.querySelectorAll(".pick:not(.fixed)").forEach((p) => p.addEventListener("click", () => p.classList.toggle("on")));
+document.querySelectorAll(".seg").forEach((s) => s.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) s.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); }));
+document.querySelectorAll(".opts").forEach((g) => g.addEventListener("click", (e) => { const b = e.target.closest(".opt-row"); if (b) g.querySelectorAll(".opt-row").forEach((x) => x.classList.toggle("on", x === b)); }));
+document.querySelectorAll(".o2 [data-i] header").forEach((h) => h.addEventListener("click", () => { document.querySelectorAll(".o2 .item.on").forEach((x) => { if (x !== h.parentElement) x.classList.remove("on"); }); h.parentElement.classList.toggle("on"); }));
+</script>
+</body>
+</html>

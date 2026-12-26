@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SlotAgent · 결과를 보고 결정해요 애니메이션 3안</title>
+<style>
+:root{--paper:#fff;--text:#071a38;--soft:#43526b;--rule:#d6e0f0;--tint:#edf3ff;--blue:#315fdf;--bg:#f6f9fe;--good:#0b7d5c;--bad:#c2413a;--cond:#14b8ae;--hold:#d69a2d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all;font-variant-numeric:tabular-nums}
+.page{max-width:1180px;margin:0 auto;padding:36px 28px 80px}
+.page>h1{font-size:28px;letter-spacing:-.03em;margin:0 0 8px}
+.page>p{font-size:14px;color:var(--soft);margin:0 0 18px;line-height:1.6;max-width:62em}
+.top{display:flex;gap:8px;margin-bottom:40px}
+.top button{border:1px solid var(--rule);background:var(--paper);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;color:var(--text)}
+section{margin-bottom:88px}
+.tag{font-size:13px;font-weight:800;color:var(--blue)}
+section>h2{font-size:clamp(30px,3.4vw,42px);letter-spacing:-.04em;margin:8px 0 10px}
+section>p{font-size:16px;color:var(--soft);line-height:1.65;margin:0 0 6px}
+.how{font-size:14px!important;padding:12px 14px;border-radius:12px;background:var(--tint);max-width:62em;margin:12px 0 20px!important}
+.how b{color:var(--text)}
+
+.board{position:relative;border-radius:20px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--rule),0 18px 44px rgb(7 26 56/7%);overflow:hidden}
+.bhead{display:flex;align-items:center;gap:10px;padding:16px 20px;background:var(--tint);font-size:14px;color:var(--soft)}
+.bhead b{color:var(--text);font-size:15px}
+.bhead .state{margin-left:auto;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--paper);color:var(--soft);transition:color .3s,background .3s}
+.bhead .state.done{background:#e3f4ec;color:var(--good)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;font-weight:600;color:var(--soft);text-align:left;padding:14px 20px;border-bottom:1px solid var(--rule)}
+td{padding:16px 20px;border-bottom:1px solid var(--rule);vertical-align:middle;transition:background .4s}
+tr:last-child td{border-bottom:0}
+.name{display:flex;gap:10px;align-items:flex-start}
+.name small{display:block;font-size:13px;color:var(--soft);margin-top:2px}
+.name b{font-size:14px}
+.dot{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:none}
+.d-b{background:var(--blue)}.d-c{background:var(--cond)}.d-a{background:var(--hold)}
+.rate{display:flex;align-items:center;gap:12px;min-width:200px}
+.track{position:relative;width:64px;height:6px;border-radius:3px;background:#dfe7f5;flex:none}
+.track i{position:absolute;inset:0 auto 0 0;border-radius:3px;background:var(--blue);width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.up{color:var(--good);font-size:13px;font-weight:800}.down{color:var(--bad);font-size:13px;font-weight:800}
+.delta{opacity:0;transition:opacity .35s,transform .35s;display:inline-block;transform:translateY(4px)}
+.delta.on{opacity:1;transform:none}
+.badge{display:inline-block;font-size:13px;font-weight:800;padding:6px 12px;border-radius:999px}
+.badge.base{background:#e9eef9;color:var(--soft)}.badge.cond{background:#dff6f2;color:#0b7d72}.badge.hold{background:#fbefd8;color:#93600f}
+.why{color:var(--soft);font-size:14px}
+.sk{display:inline-block;height:12px;border-radius:4px;background:linear-gradient(90deg,#e6ecf6 0,#f3f6fb 40%,#e6ecf6 80%);background-size:200% 100%;animation:sh 1.2s linear infinite;vertical-align:middle}
+@keyframes sh{to{background-position:-200% 0}}
+tr.best td{background:#f2f6ff}
+tr.best td:first-child{box-shadow:inset 3px 0 0 var(--cond)}
+
+/* 1안 도장 */
+.stamp{opacity:0;transform:scale(1.8) rotate(-8deg)}
+.stamp.on{animation:stamp .45s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes stamp{60%{opacity:1;transform:scale(.92) rotate(-2deg)}to{opacity:1;transform:none}}
+.verdict{display:flex;align-items:center;gap:10px;padding:0 20px;max-height:0;overflow:hidden;background:var(--text);color:#fff;font-size:14px;font-weight:700;transition:max-height .45s cubic-bezier(.2,.8,.2,1),padding .45s}
+.verdict.on{max-height:60px;padding:14px 20px}
+.verdict i{width:10px;height:10px;border-radius:50%;background:var(--cond)}
+
+/* 2안 기준선 */
+.cmp{display:grid;grid-template-columns:190px 1fr 1fr 150px;gap:0;font-size:14px}
+.cmp>div{padding:16px 20px;border-bottom:1px solid var(--rule);display:flex;align-items:center}
+.cmp .h{font-size:13px;font-weight:600;color:var(--soft);padding:14px 20px}
+.lane{display:flex;align-items:center;gap:12px;flex:1}
+.area{position:relative;flex:1;height:34px}
+.area .bar{position:absolute;top:9px;height:16px;border-radius:4px;transition:left .8s cubic-bezier(.2,.8,.2,1),width .8s cubic-bezier(.2,.8,.2,1),background .3s}
+.area .base{position:absolute;top:0;bottom:0;width:2px;background:var(--text);opacity:.55}
+.area .base::after{content:attr(data-l);position:absolute;top:-2px;right:6px;font-size:11px;font-weight:700;color:var(--soft);white-space:nowrap}
+.lane .lab{width:118px;flex:none;font-size:13px;font-weight:800;white-space:nowrap;color:var(--soft);transition:opacity .3s}
+.lane .lab small{display:block;font-size:12px;font-weight:700}
+.cmp .last{border-bottom:0}
+
+/* 3안 결정 바 */
+.decide{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;padding:0 20px;max-height:0;overflow:hidden;background:var(--text);color:#fff;opacity:0;transition:max-height .5s cubic-bezier(.2,.8,.2,1),padding .5s,opacity .4s}
+.decide.on{max-height:120px;padding:16px 20px;opacity:1}
+.decide .b{font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:#0f3b3a;color:#7fe9df}
+.decide p{margin:0;font-size:14px;line-height:1.5;color:#c9d6ee}
+.decide p b{color:#fff}
+.decide .go{font-size:14px;font-weight:800;padding:10px 14px;border-radius:12px;background:#fff;color:var(--text)}
+tr.dim td{opacity:.45}
+tr.lift td{background:#eef6ff}
+.board3 tr td{transition:background .4s,opacity .4s}
+.board3 .scan{position:absolute;left:0;right:0;height:0;background:rgb(49 95 223/7%);border-bottom:2px solid var(--blue);box-sizing:border-box;pointer-events:none;transition:top .5s cubic-bezier(.3,.7,.2,1),height .5s,opacity .3s;opacity:0}
+
+@media (max-width:900px){.board{overflow-x:auto}table{min-width:820px}.cmp{min-width:760px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>"결과를 보고 결정해요" 표 애니메이션 · 3안</h1>
+  <p>홈 3단계 결과 표에 넣을 움직임이에요. 숫자·판정·틀린 이유는 모두 지금 표(하루 300회 기준)와 같아요. 세 안 모두 저절로 다시 돌아요.</p>
+  <div class="top"><button type="button" id="replay">처음부터 다시</button></div>
+
+  <section>
+    <span class="tag">1안 · 결과가 나오고, 판정이 찍혀요</span>
+    <h2>결과를 보고 결정해요</h2>
+    <p>지금 쓰는 도구를 기준으로 후보마다 정답률, 비용, 판정을 한 표로 보여 줘요.</p>
+    <p class="how"><b>"결과 → 결정" 순서를 시간으로 보여 주는 안</b>이에요. 칸이 "채점 중" 막대로 있다가 정답률과 비용이 채워지고, 기준 대비 차이(+15번, −6,210원)가 뜬 뒤, 판정 배지가 도장처럼 하나씩 찍혀요. 마지막에 아래 알림이 결론을 한 줄로 말해요.</p>
+    <div class="board" id="b1"></div>
+  </section>
+
+  <section>
+    <span class="tag">2안 · 기준선과 견줘요</span>
+    <h2>결과를 보고 결정해요</h2>
+    <p>지금 쓰는 도구를 기준으로 후보마다 정답률, 비용, 판정을 한 표로 보여 줘요.</p>
+    <p class="how"><b>"지금 쓰는 도구를 기준으로"를 눈에 보이게</b> 만든 안이에요. 정답률과 비용 칸에 기준선(지금 도구 값)이 세로로 그어지고, 후보 막대가 그 선에서 출발해 늘거나 줄어요. 더 나은 쪽은 초록, 나쁜 쪽은 빨강이에요. 마지막에 판정이 붙어요.</p>
+    <div class="board" id="b2"></div>
+  </section>
+
+  <section>
+    <span class="tag">3안 · 한 줄 결론으로 모아요</span>
+    <h2>결과를 보고 결정해요</h2>
+    <p>지금 쓰는 도구를 기준으로 후보마다 정답률, 비용, 판정을 한 표로 보여 줘요.</p>
+    <p class="how"><b>"결정해요"에 무게를 둔 안</b>이에요. 파란 띠가 표를 한 줄씩 훑어 내려가며 각 줄을 읽고, 다 읽으면 가장 나은 줄만 밝게 남고 나머지는 흐려져요. 표 아래로 결정 막대가 올라와 "조건부 채택 · 정답 +15번, 한 달 6,210원 덜 들어요"를 보여 줘요.</p>
+    <div class="board board3" id="b3"></div>
+  </section>
+</div>
+
+<script>
+const ROWS = [
+  { id: "B", dot: "d-b", name: "지금 쓰는 도구", size: 26, rate: 82.6, dc: "", cost: 19350, dcost: "", badge: ["base", "비교 기준"], why: "도구가 실행 중 실패함 8번" },
+  { id: "C", dot: "d-c", name: "필요한 것만", size: 8, rate: 98.9, dc: ["up", "+15번"], cost: 13140, dcost: ["up", "−6,210원"], badge: ["cond", "조건부 채택"], why: "마지막 답을 잘못 씀 1번" },
+  { id: "A", dot: "d-a", name: "직접 만든 도구", size: 1, rate: 78.3, dc: ["down", "−4번"], cost: 6210, dcost: ["up", "−13,140원"], badge: ["hold", "판단 보류"], why: "필요한 도구가 없음 18번" },
+];
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let gen = 0; const alive = g => g === gen;
+const wait = ms => new Promise(r => setTimeout(r, still ? 0 : ms));
+const won = n => Math.round(n).toLocaleString("ko-KR") + "원";
+function count(el, to, fmt, ms = 900) { if (still) { el.textContent = fmt(to); return; } const t0 = performance.now(); const f = now => { const k = Math.min(1, (now - t0) / ms); el.textContent = fmt(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+const head = (state = "") => `<div class="bhead"><b>우리 팀 GitHub 도우미</b>GPT-4.1 mini · 도구마다 92번 답함<span class="state">${state}</span></div>`;
+const nameCell = r => `<div class="name"><i class="dot ${r.dot}"></i><div><b>${r.name}</b><small>도구 ${r.size}개</small></div></div>`;
+const table = () => `<table><thead><tr><th>도구 묶음</th><th>정답률</th><th>한 달 비용</th><th>판정</th><th>주로 틀린 이유</th></tr></thead><tbody>${ROWS.map(r => `<tr data-id="${r.id}">
+  <td>${nameCell(r)}</td>
+  <td><div class="rate"><span class="track"><i></i></span><span class="pct"><span class="sk" style="width:52px"></span></span>${r.dc ? `<span class="delta ${r.dc[0]}">${r.dc[1]}</span>` : ""}</div></td>
+  <td><span class="cost"><span class="sk" style="width:70px"></span></span> ${r.dcost ? `<span class="delta ${r.dcost[0]}">${r.dcost[1]}</span>` : ""}</td>
+  <td><span class="badge ${r.badge[0]} stamp">${r.badge[1]}</span></td>
+  <td class="why"><span class="wtxt"><span class="sk" style="width:150px"></span></span></td></tr>`).join("")}</tbody></table>`;
+function fill(box, r) {
+  const tr = box.querySelector(`tr[data-id="${r.id}"]`);
+  tr.querySelector(".track i").style.width = r.rate + "%";
+  count(tr.querySelector(".pct"), r.rate, n => n.toFixed(1) + "%");
+  count(tr.querySelector(".cost"), r.cost, won);
+  tr.querySelector(".wtxt").textContent = r.why;
+  return tr;
+}
+
+/* 1안 */
+async function run1(g) {
+  const box = document.getElementById("b1");
+  while (alive(g)) {
+    box.innerHTML = head("채점 중") + table() + `<div class="verdict"><i></i>필요한 것만이 정답은 늘고 비용은 줄었어요 · 조건부 채택</div>`;
+    const st = box.querySelector(".state");
+    await wait(1300); if (!alive(g)) return;
+    for (const r of ROWS) { fill(box, r); await wait(380); }
+    await wait(900); if (!alive(g)) return;
+    box.querySelectorAll(".delta").forEach(d => d.classList.add("on"));
+    await wait(900); st.textContent = "판정 중";
+    for (const r of ROWS) { box.querySelector(`tr[data-id="${r.id}"] .stamp`).classList.add("on"); await wait(420); }
+    await wait(300); st.textContent = "결과 나옴"; st.classList.add("done");
+    box.querySelector('tr[data-id="C"]').classList.add("best");
+    await wait(400); box.querySelector(".verdict").classList.add("on");
+    await wait(3800);
+  }
+}
+
+/* 2안: 기준선 비교 (정답률 70~100% 구간, 비용 0~20,000원 구간) */
+const xr = v => (v - 70) / 30 * 100, xc = v => v / 22000 * 100;
+async function run2(g) {
+  const box = document.getElementById("b2"), base = ROWS[0];
+  while (alive(g)) {
+    box.innerHTML = head("지금 도구와 견주는 중") + `<div class="cmp">
+      <div class="h">도구 묶음</div><div class="h">정답률 (70~100%)</div><div class="h">한 달 비용</div><div class="h">판정</div>
+      ${ROWS.map((r, i) => { const last = i === ROWS.length - 1 ? " last" : ""; return `
+      <div class="${last}">${nameCell(r)}</div>
+      <div class="${last}"><div class="lane" data-k="rate" data-id="${r.id}"><div class="area"><span class="bar"></span><span class="base" data-l="${i === 0 ? "지금" : ""}" style="left:${xr(base.rate)}%"></span></div><span class="lab"></span></div></div>
+      <div class="${last}"><div class="lane" data-k="cost" data-id="${r.id}"><div class="area"><span class="bar"></span><span class="base" data-l="${i === 0 ? "지금" : ""}" style="left:${xc(base.cost)}%"></span></div><span class="lab"></span></div></div>
+      <div class="${last}"><span class="badge ${r.badge[0]} stamp">${r.badge[1]}</span></div>`; }).join("")}</div>`;
+    const st = box.querySelector(".state");
+    const lanes = [...box.querySelectorAll(".lane")];
+    // 처음엔 모든 막대가 기준선에 0 너비로 서 있다
+    lanes.forEach(l => { l.querySelector(".lab").innerHTML = ""; const b = l.querySelector(".bar"), x = l.dataset.k === "rate" ? xr(base.rate) : xc(base.cost); b.style.left = x + "%"; b.style.width = "0"; b.style.background = "var(--soft)"; });
+    await wait(1100); if (!alive(g)) return;
+    // 지금 도구: 0에서 기준선까지 채운다
+    for (const l of lanes.filter(l => l.dataset.id === "B")) { const rate = l.dataset.k === "rate", b = l.querySelector(".bar"), x = rate ? xr(base.rate) : xc(base.cost); b.style.left = "0"; b.style.width = x + "%"; b.style.background = "#9fb0cf"; l.querySelector(".lab").innerHTML = rate ? "82.6%<small>기준</small>" : "19,350원<small>기준</small>"; }
+    await wait(1100);
+    for (const r of ROWS.slice(1)) {
+      for (const l of lanes.filter(l => l.dataset.id === r.id)) {
+        const rate = l.dataset.k === "rate", x0 = rate ? xr(base.rate) : xc(base.cost), x1 = rate ? xr(r.rate) : xc(r.cost);
+        const better = rate ? r.rate > base.rate : r.cost < base.cost;
+        const b = l.querySelector(".bar"), lab = l.querySelector(".lab");
+        b.style.left = Math.min(x0, x1) + "%"; b.style.width = Math.abs(x1 - x0) + "%"; b.style.background = better ? "var(--good)" : "var(--bad)";
+        lab.className = "lab " + (better ? "up" : "down"); lab.innerHTML = rate ? `${r.rate}%<small>정답 ${r.dc[1]}</small>` : `${won(r.cost)}<small>${r.dcost[1]}</small>`;
+      }
+      await wait(1100); if (!alive(g)) return;
+    }
+    st.textContent = "판정 중";
+    for (const s of box.querySelectorAll(".stamp")) { s.classList.add("on"); await wait(380); }
+    st.textContent = "결과 나옴"; st.classList.add("done");
+    await wait(4000);
+  }
+}
+
+/* 3안 */
+async function run3(g) {
+  const box = document.getElementById("b3");
+  while (alive(g)) {
+    box.innerHTML = head("읽는 중") + table() + `<span class="scan"></span><div class="decide"><span class="b">조건부 채택</span><p><b>필요한 것만</b>으로 바꾸면 정답이 92번 중 <b>15번 더</b> 맞고, 한 달 <b>6,210원</b> 덜 들어요. 조건을 확인하고 바꿔 보세요.</p><span class="go">조건 확인하기 →</span></div>`;
+    ROWS.forEach(r => fill(box, r)); box.querySelectorAll(".delta").forEach(d => d.classList.add("on")); box.querySelectorAll(".stamp").forEach(s => { s.style.opacity = 1; s.style.transform = "none"; });
+    const scan = box.querySelector(".scan"), st = box.querySelector(".state");
+    await wait(1200); if (!alive(g)) return;
+    scan.style.opacity = 1;
+    for (const r of ROWS) { const tr = box.querySelector(`tr[data-id="${r.id}"]`); scan.style.top = tr.offsetTop + box.querySelector("table").offsetTop + "px"; scan.style.height = tr.offsetHeight + "px"; await wait(900); if (!alive(g)) return; }
+    scan.style.opacity = 0;
+    box.querySelectorAll("tbody tr").forEach(tr => tr.classList.toggle(tr.dataset.id === "C" ? "lift" : "dim", true));
+    box.querySelector('tr[data-id="C"]').classList.add("best");
+    st.textContent = "결정할 차례"; st.classList.add("done");
+    await wait(500); box.querySelector(".decide").classList.add("on");
+    await wait(4200);
+  }
+}
+function start() { const g = ++gen; run1(g); run2(g); run3(g); }
+document.getElementById("replay").onclick = start;
+start();
+</script>
+</body>
+</html>
