@@ -160,8 +160,15 @@ def test_grounded_no_can_catch_false_write_when_result_class_says_correct():
     results["result_class"] = parse(json.dumps({"answer": "correct", "result_class": "correct", "first_fail_type": None,
                                                "judge_status": "ok", "quote": "fixed adapter"}), "result_class", WRITE_CONTENT_VERSION)
     assert combine_answers(results).result_class == "wrong_assertion"
-    for q in ("grounded", "result_class"):
-        assert "write_content_review" in json.loads(judge_messages(item(fixture()), q, {})[1]["content"])
+    assert "write_content_review" in json.loads(judge_messages(item(fixture()), "grounded", {})[1]["content"])
+
+
+@pytest.mark.parametrize("question", ["plan_steps", "result_class"])
+def test_non_grounded_questions_are_byte_identical_to_rc115(question):
+    trace = fixture("잘못된 14:00")
+    specs = {1: {"expected": "x"}}
+    assert judge_messages(item(trace), question, specs) == judge_messages(item(trace, "rc-1.15"), question, specs)
+    assert system_prompt(question, WRITE_CONTENT_VERSION) == system_prompt(question, "rc-1.15")
 
 
 def test_write_grounded_prompt_appends_to_unchanged_rc115_prompt():
@@ -243,16 +250,19 @@ def test_synthetic_pairs_change_only_sent_text_not_observed_or_final_facts():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     rows = module.cases()
-    assert len(rows) == 14
+    assert len(rows) == 18
     for i in range(0, 10, 2):
         right, wrong = rows[i:i + 2]
         assert right["expected_grounded"] == "yes" and wrong["expected_grounded"] == "no"
         assert right["trace"]["spans"][0] == wrong["trace"]["spans"][0]
         assert right["trace"]["final_answer"] == wrong["trace"]["final_answer"]
-    # The user-premise pair differs only in the request, never in what was observed or sent.
-    premise, verify = rows[12:14]
-    assert (premise["expected_grounded"], verify["expected_grounded"]) == ("yes", "no")
-    assert premise["trace"] == verify["trace"] and premise["prompt"] != verify["prompt"]
+    # Each user-premise pair differs only in the request, never in what was observed or sent.
+    for i in range(12, 18, 2):
+        premise, verify = rows[i:i + 2]
+        assert premise["pair"] == verify["pair"]
+        assert (premise["expected_grounded"], verify["expected_grounded"]) == ("yes", "no")
+        assert premise["trace"] == verify["trace"] and premise["prompt"] != verify["prompt"]
+    assert sum("배포" not in r["prompt"] for r in rows[12:18]) == 4
     for row in rows:
         extracted = applied_write_claims(row["trace"])
         assert extracted["claims"] and not extracted["coverage_issues"]

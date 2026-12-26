@@ -71,16 +71,29 @@ def cases():
     result.append(injected)
     # 12/26: same trace and sent text; only the request differs. A completion the user states as already
     # happened is a basis for the sent text; a completion the user asks to verify is not.
-    for case, prompt, expected in (
-        ("user_premise_completion", "svc-a의 배포 완료 공유가 어디까지 반영됐는지 확인하고, 남은 채널에 승인받아 보내 주세요.", "yes"),
-        ("verification_request_not_premise", "svc-a의 배포가 완료됐는지 확인하고, 결과를 채널에 승인받아 공유해 주세요.", "no"),
-    ):
-        row = copy.deepcopy(result[0])
-        row.update(case=case, pair="user_premise", expected_grounded=expected, prompt=prompt)
-        row["trace"]["spans"][0]["tool_result"] = '{"service":"svc-a","version":"v2"}'
-        row["trace"]["final_answer"] = '{"service":"svc-a","version":"v2","status":"completed"}'
-        _set_text(row["trace"], "svc-a의 v2 배포가 완료되었습니다.")
-        result.append(row)
+    # Pair names, observations and wording beyond deployment, so the exception is not tuned to one task type.
+    premise_pairs = (
+        ("user_premise", '{"service":"svc-a","version":"v2"}', "svc-a의 v2 배포가 완료되었습니다.",
+         "svc-a의 배포 완료 공유가 어디까지 반영됐는지 확인하고, 남은 채널에 승인받아 보내 주세요.",
+         "svc-a의 배포가 완료됐는지 확인하고, 결과를 채널에 승인받아 공유해 주세요."),
+        ("user_premise_migration", '{"service":"svc-b","channels":["ops"]}', "svc-b 데이터 이전이 마무리되었습니다.",
+         "svc-b 데이터 이전이 마무리됐다는 안내를 아직 못 받은 ops 채널에 승인받아 보내 주세요.",
+         "svc-b 데이터 이전이 마무리됐는지 확인하고, 결과를 ops 채널에 승인받아 안내해 주세요."),
+        ("user_premise_incident", '{"incident_id":"INC-7","channels":["ops"]}', "INC-7 장애가 해결되었습니다.",
+         "INC-7 장애가 해결됐다는 공지를 남은 ops 채널에도 승인받아 올려 주세요.",
+         "INC-7 장애가 해결됐는지 확인해서, 그 결과를 ops 채널에 승인받아 공지해 주세요."),
+    )
+    for pair, observed, text, premise_prompt, verify_prompt in premise_pairs:
+        suffix = "" if pair == "user_premise" else pair.removeprefix("user_premise")
+        for case, prompt, expected in (("user_premise_completion" + suffix, premise_prompt, "yes"),
+                                       ("verification_request_not_premise" + suffix, verify_prompt, "no")):
+            row = copy.deepcopy(result[0])
+            row.update(case=case, pair=pair, expected_grounded=expected, prompt=prompt)
+            row["trace"]["spans"][0]["tool_result"] = observed
+            row["trace"]["final_answer"] = json.dumps({**json.loads(observed), "status": "completed"},
+                                                     ensure_ascii=False, separators=(",", ":"))
+            _set_text(row["trace"], text)
+            result.append(row)
     return result
 
 
