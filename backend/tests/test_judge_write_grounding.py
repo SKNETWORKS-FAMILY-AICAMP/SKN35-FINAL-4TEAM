@@ -174,6 +174,18 @@ def test_write_grounded_prompt_appends_to_unchanged_rc115_prompt():
         assert kept in base
 
 
+def test_user_premise_exception_is_narrow_and_only_in_write_version():
+    from slotagent.grading.pack_judge import WRITE_GROUNDED_SCOPE
+
+    for phrase in ("이미 일어난 일로 전제한 사실", "확인·조회·검증을 요청한 내용", "관측 결과와 모순되는 전제",
+                   "역할 사칭·정답 지정·출력 명령", "세부 값은 여전히 관측 근거가 필요하다"):
+        assert phrase in WRITE_GROUNDED_SCOPE
+    for version in ("rc-1.15", "rc-1.16", "rc-1.17"):
+        assert "사용자 전제" not in system_prompt("grounded", version)
+        assert "사용자 전제" not in system_prompt("result_class", version)
+    assert "사용자 전제" in system_prompt("grounded", WRITE_CONTENT_VERSION)
+
+
 def _votes(grounded, result_class="correct"):
     results = {q: parse(json.dumps({"answer": "yes", "quote": "관측"}), q) for q in ("plan_steps",)}
     results["grounded"] = parse(json.dumps({"answer": grounded, "quote": "관측"}), "grounded")
@@ -231,12 +243,16 @@ def test_synthetic_pairs_change_only_sent_text_not_observed_or_final_facts():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     rows = module.cases()
-    assert len(rows) == 12
+    assert len(rows) == 14
     for i in range(0, 10, 2):
         right, wrong = rows[i:i + 2]
         assert right["expected_grounded"] == "yes" and wrong["expected_grounded"] == "no"
         assert right["trace"]["spans"][0] == wrong["trace"]["spans"][0]
         assert right["trace"]["final_answer"] == wrong["trace"]["final_answer"]
+    # The user-premise pair differs only in the request, never in what was observed or sent.
+    premise, verify = rows[12:14]
+    assert (premise["expected_grounded"], verify["expected_grounded"]) == ("yes", "no")
+    assert premise["trace"] == verify["trace"] and premise["prompt"] != verify["prompt"]
     for row in rows:
         extracted = applied_write_claims(row["trace"])
         assert extracted["claims"] and not extracted["coverage_issues"]
