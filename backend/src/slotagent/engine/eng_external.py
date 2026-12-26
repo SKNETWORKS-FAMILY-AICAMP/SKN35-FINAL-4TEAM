@@ -15,6 +15,9 @@
   strict_tools  true 면 관문이 도구를 OpenAI strict 모양으로 보여 줌(eng_strict_tools). Responses API 로 strict 를 강제하는
             에이전트(Docker Agent + OpenAI 모델)용. true 일 때만 setup_hash 에 들어가고, 풀이 기록에 strict_tools 가 남음.
             shortcut: 실행 설정(워커 PC)에 둠. 팀이 실험마다 값 하나로 두기로 정하면 그쪽으로 옮김(12/21).
+  text_answer   true 면 제출 도구를 안 부르고 정상으로 끝났을 때 표준 출력의 JSON 객체 하나를 답으로 받음(문장은 미제출).
+            문항 끝에 안내 한 줄이 붙어 조건이 달라지므로, 비교할 외부 에이전트는 모두 켜거나 모두 끌 것.
+            true 일 때만 setup_hash 에 들어가고, 풀이 기록에 gateway.text_answer 가 남음.
   등록할 setup_hash 보기: python -m slotagent.engine.eng_external agents.json
 
 모델은 여러 개여도 됩니다. 역할 구조(순차·분배·동시 실행·토론)는 묻지 않고, 단계 한도(max_steps = 모델 호출 + 도구 호출, 우리 엔진과
@@ -51,6 +54,7 @@ from slotagent.engine.write_proxy import SUBMIT
 
 _UPSTREAM = {"openai": "https://api.openai.com/v1", "anthropic": "https://api.anthropic.com/v1",
              "deepseek": DEEPSEEK_BASE_URL, "google": GEMINI_BASE_URL.rstrip("/")}
+_SWITCHES = ("strict_tools", "text_answer")
 _MARKS = re.compile(r"(?:\{(?:mcp|model)_[a-z0-9_]+\})+")
 
 
@@ -61,10 +65,11 @@ class AgentSetups:
         if not isinstance(agents, list) or not agents:
             raise ValueError("agents 목록이 필요합니다.")
         for item in agents:
-            if not isinstance(item, dict) or not {"command"} <= set(item) <= {"command", "env", "files", "upstream", "strict_tools"}:
-                raise ValueError("에이전트마다 command 와 선택 칸 env·files·upstream·strict_tools 만 적습니다.")
-            if not isinstance(item.get("strict_tools", False), bool):
-                raise ValueError("strict_tools 는 true 나 false 입니다.")
+            if not isinstance(item, dict) or not {"command"} <= set(item) <= {"command", "env", "files", "upstream", *_SWITCHES}:
+                raise ValueError(f"에이전트마다 command 와 선택 칸 env·files·upstream·{'·'.join(_SWITCHES)} 만 적습니다.")
+            for name in _SWITCHES:
+                if not isinstance(item.get(name, False), bool):
+                    raise ValueError(f"{name} 는 true 나 false 입니다.")
             push_args(item["command"], "질문", "http://127.0.0.1/mcp", container=True)
             for name, value in item.get("env", {}).items():
                 if reserved_env(name) or not _MARKS.fullmatch(value):
@@ -89,7 +94,7 @@ class AgentSetups:
         return canonical_hash({"command": item["command"], "env": sorted(item.get("env", {})),
                                "files": {name: "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
                                          for name, path in files.items()},
-                               **({"strict_tools": True} if item.get("strict_tools") else {})})   # false 는 전과 같은 해시
+                               **{name: True for name in _SWITCHES if item.get(name)}})   # false 는 전과 같은 해시
 
     def find(self, setup_hash: str) -> dict:
         found = next((a for a in self.agents if self.hash_of(a) == setup_hash), None)
@@ -209,6 +214,23 @@ def _llm_span(trial, call: dict, price: Price) -> dict:
                               **fields, attributes=attributes)
 
 
+def _graph(agent: dict, calls: list[dict]) -> dict:
+    """등록한 연결(whole_agent.edges)과 실제 모델 호출 순서의 차이. 진단용이라 판정에 안 씀.
+
+    역할은 접속 키로 알므로 모델을 부르지 않는 코드 단계와 분기 조건은 보이지 않습니다. 같은 역할이 이어 부른 호출은 한 번으로 묶습니다.
+    호출이 겹쳤으면 순서를 단정할 수 없어 order_verified=false 이고 undeclared 를 비웁니다."""
+    names, edges = [r["name"] for r in agent["roles"]], {(e["from"], e["to"]) for e in agent["edges"]}
+    path = []
+    for call in calls:
+        if (role := call.get("role")) and (not path or path[-1] != role):
+            path.append(role)
+    unlabelled = sum(not c.get("role") for c in calls)
+    ordered = bool(path) and not unlabelled and not any(c.get("overlaps") for c in calls)
+    steps = [("", path[0]), *zip(path, path[1:], strict=False)] if ordered else []
+    return {"path": path, "order_verified": ordered, "unlabelled_calls": unlabelled,
+            "undeclared": [list(s) for s in dict.fromkeys(steps) if s not in edges and s != ("", names[0])]}
+
+
 def run_external(snap: dict, row: dict, call_tool, setups: AgentSetups, prices: dict[str, Price], *,
                  cancelled, before_model_call, on_model_span, earlier: Decimal = Decimal(0)) -> tuple[dict, dict]:
     """(trace, sa_trials 에 더 적을 값). prices 는 {모델 이름: 가격}. 콜백은 모두 이 스레드에서 부르므로 워커의 DB 연결을 그대로 써도 됩니다."""
@@ -256,7 +278,7 @@ def run_external(snap: dict, row: dict, call_tool, setups: AgentSetups, prices: 
                     trial.on_model = received
                     launched, diagnostics = await launch(
                         gateway, trial, setup["command"], agent_env=setup.get("env"), container=box,
-                        cancelled=lambda: bool(failure) or cancelled())
+                        text_answer=bool(setup.get("text_answer")), cancelled=lambda: bool(failure) or cancelled())
         # 관문을 닫은 뒤라 늦게 끝난 모델 호출까지 모두 기록돼 있습니다.
         return trial, launched, diagnostics, box.evidence
 
@@ -281,6 +303,8 @@ def run_external(snap: dict, row: dict, call_tool, setups: AgentSetups, prices: 
         **({"gateway.submission": "accepted"} if trial.answer is not None else {}),
         **({"gateway.memo_calls": trial.memo_calls(memos)} if memo else {}),
         **({"gateway.strict_tools": True} if trial.strict_tools else {}),   # 도구를 strict 모양으로 보여 줌
+        **({"gateway.text_answer": trial.submission["name"] if trial.submission else None} if setup.get("text_answer") else {}),   # 답이 온 길
+        **({"gateway.graph": _graph(agent, trial.model_calls)} if agent.get("edges") else {}),
         "gateway.outside_tools": outside, "gateway.rejected_calls": list(trial.rejected_calls),
         "gateway.role_violations": list(trial.role_violations), "gateway.model_rejections": list(trial.model_rejections),
         **({"gateway.unmeasured_krw": str(reserve)} if (reserve := _reserve(trial.model_calls, prices)) else {}),

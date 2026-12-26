@@ -24,8 +24,8 @@ class Assignment(NamedTuple):
     job: dict  # job_id, attempts(= lease_attempt), leased_by(= lease_id), lease_until, payload
     trial: dict  # trial_id, attempt, rep, task_code, prompt, seed, confirmation, write_scenario, prereg, config_hash …
     config_snapshot: dict
-    price_setting_id: int
-    price: Price
+    price_setting_id: int | dict[str, int]  # 역할별 모델이 있으면 {모델 이름: 값}
+    price: Price | dict[str, Price]
 
 
 def reclaim_expired(conn) -> int:

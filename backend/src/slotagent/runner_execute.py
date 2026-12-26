@@ -24,7 +24,7 @@ from slotagent import runner_signing
 from slotagent.common import checks, contracts
 from slotagent.common.hashing import canonical_hash
 from slotagent.common.llm import Price, ProviderModel
-from slotagent.common.snapshot import HARNESS_VERSION, trial_seed
+from slotagent.common.snapshot import HARNESS_VERSION, model_names, trial_seed
 from slotagent.engine import fixed_tools
 from slotagent.engine.loop import Dependencies, ToolEnvironmentError, run_agent
 from slotagent.engine.tracing import Recorder
@@ -120,8 +120,12 @@ def execute(work: dict, deps: Dependencies, *, stdio=None) -> dict:
         raise ValueError("Invalid task prompt")
     if type(task["seed"]) is not int or type(task["rep"]) is not int or task["rep"] < 0:
         raise ValueError("Invalid task seed or repetition")
-    price = task["price"]
-    price = Price(Decimal(str(price["in_per_1k_krw"])), Decimal(str(price["out_per_1k_krw"])))
+    def rate(value):
+        return Price(Decimal(str(value["in_per_1k_krw"])), Decimal(str(value["out_per_1k_krw"])))
+
+    price = {name: rate(value) for name, value in task["prices"].items()} if "prices" in task else rate(task["price"])
+    if isinstance(price, dict) and not set(model_names(snap)) <= set(price):
+        raise ValueError("Missing price for a role model")
     execution = {"trial_id": job["trial_id"], "attempt": trial["attempt"], "job_id": lease["job_id"],
                  "lease_attempt": lease["lease_attempt"], "task_code": task.get("code")}
     if type(execution["lease_attempt"]) is not int or execution["lease_attempt"] < 1:

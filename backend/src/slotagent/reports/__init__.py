@@ -64,11 +64,12 @@ def _report_context(conn, grading_run_id, experiment_id, reps, comparison_count)
              JOIN sa_pack_versions p USING (pack_version_id) WHERE grading_run_id=%s""", (grading_run_id,),
     ).fetchone()
     models = conn.execute(
-        """SELECT label, config_snapshot->'model'->>'name' FROM sa_experiment_candidates
-            WHERE experiment_id=%s ORDER BY label""", (experiment_id,),
+        """SELECT label, config_snapshot->'model'->>'name', jsonb_path_query_array(config_snapshot, '$.roles[*].model')
+             FROM sa_experiment_candidates WHERE experiment_id=%s ORDER BY label""", (experiment_id,),
     ).fetchall()
     return [f"평가팩 {pack} {version} · 채점기 {grader} · 문항당 {reps}회 반복 · 기준 대비 {comparison_count}건 비교",
-            "잠긴 모델 구성: " + ", ".join(f"{label} {model or '기록 없음'}" for label, model in models)]
+            "잠긴 모델 구성: " + ", ".join(f"{label} {' + '.join(dict.fromkeys([model, *extra])) if model else '기록 없음'}"
+                                      for label, model, extra in models)]
 
 
 def _classification_risks(conn, grading_run_id):

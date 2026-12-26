@@ -505,6 +505,11 @@ class ProviderModel:
         self.clients = dict(clients or {})
         self.clock, self.sleep = clock, sleep
 
+    def check_keys(self, providers):
+        """업체가 여럿인 풀이에서 뒤 역할의 키가 없어 앞 역할 비용만 쓰는 일을 막습니다."""
+        for provider in set(providers) - self.clients.keys():
+            _api_key(provider)
+
     def chat(
         self, *, provider, model, messages, tools, temperature, seed, max_tokens, max_api_retries, timeout_sec, price,
         require_tool=False, reasoning_effort=None,

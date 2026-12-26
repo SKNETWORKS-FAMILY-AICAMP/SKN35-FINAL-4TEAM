@@ -269,6 +269,8 @@ class GatewayAttempt:
         출력 전체·하나뿐인 코드 블록·마지막 줄 중 처음으로 JSON 객체인 것만 받습니다."""
         if self.finished is None or self.accepted is not None or self.env_failure is not None:
             return False
+        if self.model_calls and self.model_calls[-1]["status"] != 200:   # 업체 오류를 JSON 으로 찍고 끝난 것을 오답으로 세지 않음
+            return False
         text = text.strip()
         for part in (text, single_fence(text)[1], text.rpartition("\n")[2]):
             # 원문 그대로 감싸야 중복 키 같은 문제가 제출 도구와 똑같이 걸립니다.

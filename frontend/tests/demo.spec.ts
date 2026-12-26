@@ -565,3 +565,37 @@ for (const format of ["json", "yaml", "yml"]) {
     expect(submissions).toEqual([{ ...spec, name: "GitHub에서 확인한 에이전트" }]);
   });
 }
+
+for (const format of ["json", "yaml"]) {
+  test(`structured ${format} spec shows its roles and sends its edges`, async ({ page }) => {
+    let sent: { version: { spec: { roles: unknown[]; routing: { kind: string; edges: unknown[] } } } } | undefined;
+    await page.route("**/api/agents", async (route) => {
+      sent = route.request().postDataJSON();
+      await route.fulfill({ json: { agent_id: 42, agent_version_id: 51, slots: [{ slot_id: 8, name: "GitHub 조회", comparable: true, baseline_candidate_id: 10 }] } });
+    });
+    await page.goto("/");
+    await openRegistration(page);
+    await page.getByRole("button", { name: /설정 파일로 등록/ }).click();
+    const downloadReady = page.waitForEvent("download");
+    await page.getByRole("link", { name: "구조 " + format.toUpperCase() }).click();
+    const file = test.info().outputPath("agent-graph." + format);
+    await (await downloadReady).saveAs(file);
+    await page.getByLabel("설정 파일 (JSON·YAML)").setInputFiles(file);
+    await page.getByRole("button", { name: "다음", exact: true }).click();
+    const graph = page.getByRole("region", { name: "에이전트 구조" });
+    await expect(graph.getByRole("listitem")).toHaveCount(3);
+    await expect(graph).toContainText('→ investigator · verdict == "retry"일 때 · 최대 1번');
+    await expect(graph).toContainText("앞 노드의 도구 결과도 받음");
+    await graph.screenshot({ path: test.info().outputPath("graph.png") });
+    await page.getByRole("checkbox", { name: "도구의 읽기·쓰기 구분과 비교 방식을 확인했어요." }).check();
+    await page.getByRole("button", { name: "다음", exact: true }).click();
+    await page.getByRole("button", { name: "서버에 등록", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "에이전트를 등록했어요" })).toBeVisible();
+    expect(sent!.version.spec.roles).toHaveLength(3);
+    expect(sent!.version.spec.routing).toEqual({ kind: "graph", edges: [
+      { from: "investigator", to: "reviewer" },
+      { from: "reviewer", to: "investigator", when: { field: "verdict", op: "==", value: "retry" }, max_times: 1 },
+      { from: "reviewer", to: "operator" },
+    ] });
+  });
+}

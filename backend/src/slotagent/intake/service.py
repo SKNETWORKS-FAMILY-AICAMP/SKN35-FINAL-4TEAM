@@ -48,7 +48,7 @@ def register_agent(conn, req: dict, owner_id: int) -> dict:
     version = req["version"]
     spec = version["spec"]
 
-    checks.check_registration(version["connection_type"], spec)
+    checks.check_registration(version["connection_type"], spec, version)
 
     # ⑤ API 연결의 제어 수준 검사
     if version["connection_type"] == "api" and version["control_level"] == "C2":
@@ -174,7 +174,7 @@ def list_candidates(conn, slot_id: int, user_id: int) -> dict:
     """소유한 슬롯의 후보를 list_candidates_response 모양으로 반환한다."""
     rows = conn.execute(
         """SELECT c.candidate_id, c.label, c.name, c.component_kind, c.is_baseline, c.spec_hash,
-                  c.component_spec, v.model, v.model_provider, v.connection_type
+                  c.component_spec, v.model, v.model_provider, v.connection_type, v.spec->'roles'
            FROM sa_slots AS s
            JOIN sa_agent_versions AS v ON v.agent_version_id = s.agent_version_id
            JOIN sa_agents AS a ON a.agent_id = v.agent_id
@@ -187,7 +187,7 @@ def list_candidates(conn, slot_id: int, user_id: int) -> dict:
         raise checks.CheckError("not_found", ["존재하지 않는 Slot입니다."])
     keys = ("candidate_id", "label", "name", "component_kind", "is_baseline", "spec_hash")
     candidates = []
-    for *fields, component, model, provider, connection in rows:
+    for *fields, component, model, provider, connection, roles in rows:
         if fields[0] is None:
             continue
         candidate = dict(zip(keys, fields, strict=True))
@@ -206,7 +206,8 @@ def list_candidates(conn, slot_id: int, user_id: int) -> dict:
                       AND template.split='dev' AND t.status='finished' AND t.cost_krw > 0 AND calls.n > 0""",
                 (candidate["candidate_id"], model),
             ).fetchone()
-            price = proposal.setting_at(conn, "price." + model, datetime.now(UTC))
+            # 역할별 모델이 있으면 어느 모델이 도구 설명을 읽는지 갈려 기본 모델 값으로 어림하지 않음
+            price = None if any(r["model"] for r in roles or []) else proposal.setting_at(conn, "price." + model, datetime.now(UTC))
             estimate["observed_trial_cost_krw"] = [minimum, maximum] if minimum is not None else None
             estimate["estimated_description_cost_krw"] = (
                 [estimate[key] * float(price["in_per_1k_krw"]) * calls / 1000

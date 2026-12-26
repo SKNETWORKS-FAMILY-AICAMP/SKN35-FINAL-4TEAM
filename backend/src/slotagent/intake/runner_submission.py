@@ -9,8 +9,14 @@ from psycopg.types.json import Jsonb
 from slotagent.api.intake_runner import Accepted
 from slotagent.common import contracts, queue
 from slotagent.common.llm import Price, add_cost
+from slotagent.common.snapshot import model_names
 from slotagent.engine import advance
 from slotagent.engine.costs import record_trial_cost
+
+
+def _rate(value):
+    value = contracts.validate("settings", value, part="price")
+    return Price(Decimal(str(value["in_per_1k_krw"])), Decimal(str(value["out_per_1k_krw"])))
 
 
 def submission_transactions(connect):
@@ -91,16 +97,27 @@ class PostgresSubmission:
         trial_id, attempt = self.trial["trial_id"], self.trial["attempt"]
         payload, trace = submission.payload, submission.payload.trace
         price_id = self.assignment["price_setting_id"]
-        model = self.trial["config_snapshot"]["model"]["name"]
+        snap = self.trial["config_snapshot"]
+        model = snap["model"]["name"]
         price = self.conn.execute(
             "SELECT value FROM sa_settings WHERE setting_id=%s AND scope='global' AND scope_ref='' AND key=%s",
             (price_id, "price." + model),
         ).fetchone()
         if price is None:
             raise ValueError("Assigned Runner price is missing")
-        settings = contracts.validate("settings", price[0], part="price")
-        rate = Price(Decimal(str(settings["in_per_1k_krw"])), Decimal(str(settings["out_per_1k_krw"])))
-        cost = self._save_trace(trace, model, rate, price_id)
+        rates = {model: (price_id, _rate(price[0]))}
+        for name in model_names(snap)[1:]:
+            # 배정 기록에는 기본 모델 번호만 있음. started_at 은 배정한 트랜잭션의 시각이라 그때 준 가격표가 다시 나옴
+            row = self.conn.execute(
+                """SELECT setting_id, value FROM sa_settings WHERE scope='global' AND scope_ref='' AND key=%s
+                   AND valid_from<=%s ORDER BY valid_from DESC, setting_id DESC LIMIT 1""",
+                ("price." + name, self.trial["started_at"]),
+            ).fetchone()
+            if row is None:
+                raise ValueError("Assigned Runner price is missing")
+            rates[name] = (row[0], _rate(row[1]))
+        role_models = {role["name"]: role.get("model", model) for role in snap.get("roles", [])}
+        cost = self._save_trace(trace, model, role_models, rates)
         usage = trace["usage"]
         outcome = trace["run_outcome"]
         self.conn.execute(
@@ -124,14 +141,15 @@ class PostgresSubmission:
         queue.finish(self.conn, self.job)
         return {"receipt_id": receipt_id, "trial_id": trial_id}
 
-    def _save_trace(self, trace, model, price, price_id):
+    def _save_trace(self, trace, model, role_models, rates):
         trial_id, attempt = self.trial["trial_id"], self.trial["attempt"]
         total_cost, span_ids = Decimal(0), {}
         for span in trace["spans"]:
             attrs = dict(span.get("attributes", {}))
             if span["kind"] == "llm" and "in_tokens" in span and "out_tokens" in span:
-                if span["name"] != model:
+                if span["name"] != role_models.get(attrs.get("agent.role"), model):
                     raise ValueError("Trace model does not match the assigned model")
+                price_id, price = rates[span["name"]]
                 cost = price.calculate(span["in_tokens"], span["out_tokens"])
                 attrs["cost_krw"] = str(cost)
                 total_cost = add_cost(total_cost, cost)

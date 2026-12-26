@@ -27,6 +27,7 @@ from slotagent.api.eng_intake import ARCHIVED, _user
 from slotagent.common import contracts, proposal, queue
 from slotagent.common.checks import CheckError
 from slotagent.common.hashing import canonical_hash
+from slotagent.common.snapshot import model_names
 from slotagent.engine import advance
 from slotagent.engine.lock import lock_and_enqueue
 
@@ -176,7 +177,7 @@ def run_quote(conn, experiment_id: int) -> dict:
     if state != "draft":
         raise CheckError("not_lockable", ["초안 상태에서만 실행 비용을 확인할 수 있습니다."])
     rows = conn.execute(
-        """SELECT config_hash, config_snapshot->'model'->>'name'
+        """SELECT config_hash, config_snapshot
            FROM sa_experiment_candidates WHERE experiment_id=%s ORDER BY experiment_candidate_id""",
         (experiment_id,),
     ).fetchall()
@@ -187,11 +188,13 @@ def run_quote(conn, experiment_id: int) -> dict:
     totals = [0.0, 0.0]
     known = bool(rows)
     now = datetime.now(UTC)
-    for _, model in rows:
-        price = proposal.setting_at(conn, "price." + model, now) if model else None
-        if not price:
+    for _, snap in rows:
+        prices = [proposal.setting_at(conn, "price." + name, now) for name in (model_names(snap) if "model" in snap else [None]) if name]
+        if not prices or not all(prices):
             known = False
             continue
+        # 역할별 모델이 있으면 역할마다 토큰이 얼마일지 모르므로 가장 비싼 값으로 잡음
+        price = {key: max(float(p[key]) for p in prices) for key in ("in_per_1k_krw", "out_per_1k_krw")}
         for i, (inputs, outputs) in enumerate(scenarios):
             totals[i] += per_candidate * (
                 inputs * float(price["in_per_1k_krw"]) + outputs * float(price["out_per_1k_krw"])

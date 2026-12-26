@@ -180,3 +180,27 @@ def test_upstream_is_chosen_per_provider(monkeypatch):
     with pytest.raises(ValueError, match="업체마다"):
         external._routes(MULTI["models"], "https://proxy.example", prices)
     assert external._routes(CLI["models"], "https://proxy.example", prices)[SOL].base_url == "https://proxy.example"
+
+
+EDGES = [{"from": "alpha", "to": "beta", "when": "의견이 갈릴 때"}, {"from": "beta", "to": "alpha"}, {"from": "beta", "to": "boss"}]
+
+
+@structure
+@pytest.mark.parametrize("name,expected", [
+    ("토론", {"path": ["alpha", "beta", "alpha", "beta", "boss"], "order_verified": True, "undeclared": []}),
+    ("서로 넘기기", {"path": ["alpha", "beta", "alpha", "boss"], "order_verified": True, "undeclared": [["alpha", "boss"]]}),
+    ("분배", {"path": ["boss", "alpha", "boss", "beta", "boss"], "order_verified": True,
+             "undeclared": [["", "boss"], ["boss", "alpha"], ["alpha", "boss"], ["boss", "beta"]]}),
+    ("동시 실행", {"order_verified": False, "undeclared": []}),
+])
+def test_declared_edges_are_compared_with_the_real_call_order(multi, monkeypatch, name, expected):
+    conn, _, play = multi
+    graph = external._graph
+    monkeypatch.setattr(external, "_graph", lambda agent, calls: graph({**agent, "edges": EDGES}, calls))
+    start = external.run_external
+    monkeypatch.setattr(external, "run_external", lambda snap, *a, **k: start(
+        {**snap, "whole_agent": {**snap["whole_agent"], "edges": EDGES}}, *a, **k))
+    trace, row, trial = play(STRUCTURES[name], together=2 if name == "동시 실행" else 1)
+    assert row[:3] == ("finished", "completed", None)   # 연결이 달라도 성패는 안 바뀜
+    saved_graph = conn.execute("SELECT attributes->'gateway.graph' FROM sa_spans WHERE trial_id=%s AND kind='plan'", (trial,)).fetchone()[0]
+    assert {k: saved_graph[k] for k in expected} == expected and saved_graph["unlabelled_calls"] == 0

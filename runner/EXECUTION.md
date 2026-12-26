@@ -28,6 +28,7 @@ Bearer 인증은 등록된 에이전트와 공개키를 확인합니다. `POST /
 | `task.prompt`, `task.seed`, `task.rep` | 문항, 원본 시드, 0부터 시작하는 반복 번호. Runner는 `trial_seed(seed, rep)`를 사용 |
 | `prereg` | 최상위 사전 등록 규칙 |
 | `task.price` | 배정 시 후보 모델의 가격표에 있는 `in_per_1k_krw`, `out_per_1k_krw`. 플랫폼은 해당 `setting_id`를 보관 |
+| `task.prices` | 역할별 모델이 있을 때만. `{모델 이름: 가격}`, 기본 모델 포함. 플랫폼은 제출받을 때 배정 시각의 가격표로 다시 계산하고, 역할과 모델 이름이 배정과 다르면 거절 |
 | `lease.lease_attempt` | 배정 직후 `sa_jobs.attempts` 값 |
 | `trial.attempt` | 시행 시도 번호. 제출 시 `trace.attempt`와 대조 |
 | `task.confirmation`, `task.write_scenario` | 로컬 실행기가 지원하는 선택 입력. 전달 여부와 범위는 서버 연동 시 확인 |

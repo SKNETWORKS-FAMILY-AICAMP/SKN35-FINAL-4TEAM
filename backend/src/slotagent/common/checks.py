@@ -122,8 +122,8 @@ def check_no_secrets(request: Mapping[str, Any]) -> None:
     _raise("invalid_spec", [f"{path} 에 API 키나 비밀키로 보이는 값이 있습니다. 지우고 다시 보내 주세요" for path in found])
 
 
-def check_registration(connection_type: str, agent_spec: Mapping[str, Any]) -> None:
-    """등록 때 (④). 저장 전에 한 번. check_write_modes 도 같이 부름."""
+def check_registration(connection_type: str, agent_spec: Mapping[str, Any], version: Mapping[str, Any] | None = None) -> None:
+    """등록 때 (④). 저장 전에 한 번. check_write_modes 도 같이 부름. version(model·model_provider·temperature)을 주면 역할별 모델 설정도 봄."""
     check_write_modes(connection_type, agent_spec)
     errs = []
 
@@ -146,11 +146,13 @@ def check_registration(connection_type: str, agent_spec: Mapping[str, Any]) -> N
             errs.append(f"쓰기 도구 {t['name']} 에 이름표(capabilities)가 필요합니다")
         errs.extend(_call_capability_errors(t))
     errs.extend(_role_errors(agent_spec))
+    if version is not None:
+        errs.extend(_role_model_errors(agent_spec, version))
     _raise("invalid_spec", errs)
 
 
 def _role_errors(agent_spec: Mapping[str, Any]) -> list[str]:
-    """P-18 (12/18): 역할이 여러 개인 에이전트. 지금은 sequence 만 — 첫 역할이 entry, 마지막 역할이 final."""
+    """P-18 (12/18): 역할이 여러 개인 에이전트. sequence·graph 모두 첫 역할이 entry, 마지막 역할이 final."""
     roles = agent_spec.get("roles")
     if not roles:
         return []
@@ -158,18 +160,92 @@ def _role_errors(agent_spec: Mapping[str, Any]) -> list[str]:
     if len(set(names)) != len(names):
         errs.append("역할 이름이 겹칩니다")
     if [r["entry"] for r in roles] != [True] + [False] * (len(roles) - 1):
-        errs.append("sequence 에서는 첫 역할만 entry 입니다")
+        errs.append("첫 역할만 entry 입니다")
     if [r["final"] for r in roles] != [False] * (len(roles) - 1) + [True]:
-        errs.append("sequence 에서는 마지막 역할만 final 입니다")
-    if any(r["model"] is not None for r in roles):
-        errs.append("역할별 모델은 다음 단계입니다. model 은 null 로 두세요")
+        errs.append("마지막 역할만 final 입니다")
+    if any(r["model"] is not None and not r["model"].strip() for r in roles):
+        errs.append("역할의 model 은 모델 이름이거나 null 이어야 합니다")
     tools = {t["name"] for t in agent_spec["tools"]}
     assigned = {name for r in roles for name in r["tools"]}
     if unknown := sorted(assigned - tools):
         errs.append(f"역할 도구가 tools 에 없습니다: {', '.join(unknown)}")
     if unused := sorted(tools - assigned):
         errs.append(f"어느 역할에도 없는 도구가 있습니다. 쓰지 않는 도구는 빼 주세요: {', '.join(unused)}")
+    if agent_spec["routing"]["kind"] == "graph":
+        edges = agent_spec["routing"]["edges"]
+        errs.extend(_edge_errors(names, edges))
+        writes = {t["name"] for t in agent_spec["tools"] if t["access"] == "write"}
+        if writers := [r["name"] for r in roles if r["name"] in _branches(edges) and writes & set(r["tools"])]:
+            errs.append(f"동시에 실행하는 역할은 쓰기 도구를 가질 수 없습니다: {', '.join(writers)}")
     return errs
+
+
+def _role_model_errors(agent_spec: Mapping[str, Any], version: Mapping[str, Any]) -> list[str]:
+    """실행하면 업체가 거절하거나 가격표를 고를 수 없는 역할별 모델 설정을 등록 때 거절."""
+    errs, runtime = [], agent_spec.get("runtime", {})
+    owners = {version["model"]: version["model_provider"]}
+    for r in agent_spec.get("roles", []):
+        if "provider" in r and r["model"] is None:
+            errs.append(f"역할 {r['name']} 에 provider 를 적으면 model 도 적어야 합니다")
+            continue
+        provider = r.get("provider", version["model_provider"])
+        if owners.setdefault(r["model"] or version["model"], provider) != provider:
+            errs.append(f"모델 {r['model']} 을(를) 두 업체로 적었습니다. provider 를 확인하세요")
+        if r.get("reasoning_effort") is not None and provider != "openai":
+            errs.append(f"역할 {r['name']}: reasoning_effort 는 openai 모델에만 쓸 수 있습니다")
+        effort = r.get("reasoning_effort", runtime.get("reasoning_effort") if provider == version["model_provider"] else None)
+        if {"temperature", "reasoning_effort"} & r.keys() and effort not in (None, "none") and r.get("temperature", version["temperature"]) != 1:
+            errs.append(f"역할 {r['name']}: reasoning_effort 를 쓰면 temperature 는 1 이어야 합니다")
+        if r.get("provider") == "anthropic" and "max_output_tokens" not in runtime:
+            errs.append(f"역할 {r['name']}: anthropic 모델에는 runtime.max_output_tokens 가 필요합니다")
+    return errs
+
+
+def _branches(edges: list[Mapping[str, Any]]) -> set[str]:
+    return {name for e in edges for name in e.get("parallel", [])}
+
+
+def _links(edges: list[Mapping[str, Any]]) -> list[dict[str, str]]:
+    """동시 실행을 from → 역할마다 → to 로 푼 연결."""
+    return [link for e in edges for via in e.get("parallel", [None])
+            for link in ([{"from": e["from"], "to": e["to"]}] if via is None else
+                         [{"from": e["from"], "to": via}, {"from": via, "to": e["to"]}])]
+
+
+def _edge_errors(names: list[str], edges: list[Mapping[str, Any]]) -> list[str]:
+    """실행 중에 갈 곳이 없거나 final 로 끝날 수 없는 연결을 등록 때 거절."""
+    errs = _unlinked(names, edges)
+    if any(e["from"] == names[-1] for e in edges):
+        errs.append(f"final 역할 {names[-1]} 에서 나가는 연결은 둘 수 없습니다")
+    branches = _branches(edges)
+    if mixed := sorted(branches & ({names[0], names[-1]} | {e[k] for e in edges for k in ("from", "to")})):
+        errs.append(f"동시에 실행하는 역할은 entry·final 이거나 다른 연결의 from·to 일 수 없습니다: {', '.join(mixed)}")
+    for name in names[:-1]:
+        if name in branches:
+            continue
+        always = [not {"starts_with", "when", "max_times"} & e.keys() for e in edges if e["from"] == name]
+        if always.count(True) != 1 or not always[-1]:
+            errs.append(f"역할 {name} 의 마지막 연결은 조건(starts_with·when·max_times) 없이 하나만 두세요")
+    if stuck := [n for n in names if n not in _reached(_links(edges), names[-1], "to", "from")]:
+        errs.append(f"final 역할로 끝날 수 없는 역할이 있습니다: {', '.join(stuck)}")
+    return errs
+
+
+def _unlinked(names: list[str], edges: list[Mapping[str, Any]]) -> list[str]:
+    if unknown := sorted(({e[k] for e in edges for k in ("from", "to")} | _branches(edges)) - set(names)):
+        return [f"연결(edges)에 roles 에 없는 역할이 있습니다: {', '.join(unknown)}"]
+    if lost := [n for n in names if n not in _reached(_links(edges), names[0], "from", "to")]:
+        return [f"첫 역할에서 닿지 않는 역할이 있습니다: {', '.join(lost)}"]
+    return []
+
+
+def _reached(edges: list[Mapping[str, Any]], start: str, a: str, b: str) -> set[str]:
+    seen, todo = set(), [start]
+    while todo:
+        if (name := todo.pop()) not in seen:
+            seen.add(name)
+            todo += [e[b] for e in edges if e[a] == name]
+    return seen
 
 
 MAX_PATTERN_REPEATS = 3  # 겹치는 반복 3개 × 값 128자(eng_rules.MAX_PATTERN_VALUE_CHARS)
@@ -365,6 +441,8 @@ def check_whole_agent(comp: Mapping[str, Any], agent_spec: Mapping[str, Any], ot
         errs.append("제출하는 final 역할은 하나여야 합니다")
     if unknown := sorted({name for r in roles for name in r["tools"]} - tools):
         errs.append(f"역할 도구가 평가 도구에 없습니다: {', '.join(unknown)}")
+    if edges := comp.get("edges"):   # 원본 코드의 연결이라 조건 모양은 안 봄
+        errs.extend(_unlinked([r["name"] for r in roles], edges))
     own = [t["name"] for t in (*comp.get("handoff_tools", []), *comp.get("memo_tools", []))]
     if len(set(own)) != len(own):
         errs.append("넘기기·메모 도구 이름이 겹칩니다")

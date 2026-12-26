@@ -63,6 +63,8 @@ for step in steps:
             post(os.environ["BASE"] + "/chat/completions", {"model": "gpt-6.2-sol", "messages": [], "tools": tools}, os.environ["KEY"])
         except urllib.error.HTTPError:
             sys.exit(3)
+    elif step[0] == "print":
+        sys.stdout.buffer.write(step[1].encode())
     elif step == "sleep":
         import time; time.sleep(30)
     else:
@@ -96,6 +98,7 @@ def outside(monkeypatch):
             pass
 
         def wrap(self, command, names, *, stdin):
+            state["command"] = command
             assert command[0] == "/agent" and {"SLOTAGENT_MCP_TOKEN", "BASE", "KEY"} <= set(names)
             return [sys.executable, "-c", AGENT, json.dumps(state["steps"])], "name"
 
@@ -528,3 +531,28 @@ def test_strict_setup_shows_strict_tools_and_grades_the_original_answer(experime
     assert (json.loads(answer) if isinstance(answer, str) else answer) == ANSWER
     attrs = json.dumps([r[0] for r in conn.execute("SELECT attributes FROM sa_spans WHERE trial_id=%s", (ids["trials"][1],))])
     assert '"gateway.strict_tools": true' in attrs
+
+
+def test_text_answer_setup_changes_the_hash_only_when_on():
+    assert AgentSetups.hash_of({**SETUP, "text_answer": False}) == CLI["setup_hash"]
+    assert AgentSetups.hash_of({**SETUP, "text_answer": True}) != CLI["setup_hash"]
+    with pytest.raises(ValueError, match="text_answer"):
+        AgentSetups([{**SETUP, "text_answer": 1}])
+
+
+@whole
+@pytest.mark.parametrize("on, printed, answered", [
+    (True, "풀이 끝\n" + json.dumps(ANSWER), True), (True, "145번과 148번입니다.", False), (False, json.dumps(ANSWER), False)])
+def test_printed_answer_is_saved_and_counts_as_a_submission(experiment, outside, monkeypatch, on, printed, answered):
+    conn, ids = experiment
+    setup = {**SETUP, "text_answer": on}
+    monkeypatch.setattr(AgentSetups, "find", lambda self, setup_hash: setup)
+    outside["steps"] = ["model", LIST, "model", ["print", printed]]
+    outside["replies"][1] = reply()
+    trace = solve(conn, ids["trials"][1], AgentSetups([setup])).trace
+    assert (json.loads(trace["final_answer"]) if trace["final_answer"] else None) == (ANSWER if answered else None)
+    assert ("【제출 방법】" in outside["command"][1]) == on
+    if answered:   # 채점은 관문이 받은 제출만 인정함
+        assert submitted_seq(trace, trace["final_answer"]) == [4]
+    mark = trace["spans"][-1]["attributes"]
+    assert mark.get("gateway.text_answer", "off") == ("stdout" if answered else None if on else "off")

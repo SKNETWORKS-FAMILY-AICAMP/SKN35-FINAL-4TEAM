@@ -22,7 +22,7 @@ from slotagent.common import contracts, queue
 from slotagent.common.db_names import col
 from slotagent.common.hashing import canonical_hash
 from slotagent.common.llm import Price, add_cost
-from slotagent.common.snapshot import HARNESS_VERSION, trial_seed
+from slotagent.common.snapshot import HARNESS_VERSION, model_names, trial_seed
 from slotagent.engine import advance
 from slotagent.engine.costs import record_trial_cost
 from slotagent.engine.loop import Dependencies, RunCancelled, RunResult, run_agent
@@ -124,8 +124,10 @@ def _start_trial(conn, trial_id, deps, job, source="platform"):
             price_id, price = ({name: pair[n] for name, pair in found.items()} for n in (0, 1))   # 모델마다 하나씩
             missing = None in price_id.values()
         else:
-            price_id, price = _price(conn, snap["model"]["name"])
-            missing = price_id is None and (deps is None or not deps.model.is_fake)
+            found = {name: _price(conn, name) for name in model_names(snap)}
+            price_id, price = (next(iter(found.values())) if len(found) == 1 else
+                               ({name: pair[n] for name, pair in found.items()} for n in (0, 1)))
+            missing = any(pair[0] is None for pair in found.values()) and (deps is None or not deps.model.is_fake)
         if missing:
             raise ValueError("실제 모델 호출 전에 settings 가격표를 등록하세요.")
         if not advance.check_budget(conn, row["experiment_id"]):
@@ -153,7 +155,7 @@ def _price(conn, model_name: str) -> tuple[int | None, Price]:
 
 
 def _price_id(price_id, span):
-    """span 을 만든 모델의 가격표 번호. 외부 에이전트는 모델이 여럿일 수 있어 {모델 이름: 번호} 입니다."""
+    """span 을 만든 모델의 가격표 번호. 모델이 여럿이면(외부 에이전트·역할별 모델) {모델 이름: 번호} 입니다."""
     return price_id[span["name"]] if isinstance(price_id, dict) else price_id
 
 

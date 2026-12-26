@@ -5,6 +5,7 @@
 
 | 날짜 | 스키마 | 버전 | 바뀐 것 | 누가 |
 |------|--------|------|---------|------|
+| 2026-12-26 | agent_spec·config_snapshot 의 `routing.kind` 에 `graph` 추가, `routing.edges` (graph 에만), `roles` 최대 5→10 | 1 | **① 이 먼저 적용. 사용자가 팀과 이야기했다고 함, CODEOWNERS 4명 확인 기록은 아직 없음.** YAML·JSON 설정 파일로 노드와 연결(분기·반복)을 받음. 연결 조건은 `starts_with`(앞 역할의 글이 이 말로 시작)·`when`(그 글이 JSON 객체일 때 값 비교, all·any)·`max_times`(횟수 제한), 코드·식은 안 받음. `edges[].parallel` = 쓰기 도구가 없는 역할들을 동시에 실행한 뒤 `to` 로 감. 기존 `sequence` 와 역할 없는 구성은 해시·동작 그대로. `roles[].model` 에 모델 이름을 받고 `roles[].provider`·`temperature`·`reasoning_effort`·`receive_tool_results`(앞 역할의 도구 결과도 받음) 추가(모두 선택, 스냅숏에도 적었을 때만). 외부 에이전트(`whole_agent`, cli)에 `edges`(선택, 실행 순서 대조용). 러너는 이 판(하네스 0.3.3)으로 올려야 하고 옛 러너는 409 로 거절됨. DB 변경 없음 | ① |
 | 2026-12-24 | api.github_spec_request / api.github_spec_response (신규) | 1 | ④ 로컬 변경, 팀 확인 전. 공개 GitHub 단일 JSON/YAML 명세 조회 API 추가. 기존 파일 파서 및 register_agent 계약 유지; DB 변경 없음. | 고은하 |
 | 2026-12-24 | api.results_response / api.report_response / public_report_content (신규) | 1 (신규 공개 스키마) | ④ 로컬 변경, 팀 확인 전. 외부 리포트 목록·본문 및 MCP get_results/write_report에서 리포트 형식 kind 제거. 목록 ID 전체 유지, 서버 선택 primary_report_id 추가(null: 통합 리포트 없음). 내부 report_content v1·DB kind·기존 기록 읽기 유지. 구 API 소비자와 비호환이므로 생성 타입과 프론트엔드·백엔드 동시 배포 필요. | 고은하 |
 | 2026-12-22 | chat audit-only 정의 | 1 | ④ 검토 제안, 팀 합의 전. search_guide/get_status 읽기 이력 및 get_results_audit/create_experiment_audit 요약 인자 추가. 기존 MCP 5개 함수 계약·도구 공개 변경 없음. 0024와 함께 검토. | ④ |
