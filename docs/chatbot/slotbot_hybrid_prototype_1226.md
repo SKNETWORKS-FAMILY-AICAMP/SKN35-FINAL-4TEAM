@@ -55,3 +55,35 @@ Detailed local output: parent workspace `tmp/rag-hybrid-verified-1226` (A/B/B-ro
 The user's local PowerShell run generated 259 vectors / 16,965 tokens successfully, but all 292 API requests returned 401 because the shell inherited login-mode environment (SLOTAGENT_PUBLIC_URL). Do not count those as retrieval failures. Auth401 output copies preserve the original evidence. Direct search was computed before HTTP dispatch, so old standalone Top-3 = 64/80 versus C0 58/80; new standalone = 16/20 versus C0 9/20. Negative direct search no-hit was old 7/10 and new 6/10 versus C0 9/10 each, so actual semantic safety is not established.
 
 Benchmark-only fix: remove SLOTAGENT_PUBLIC_URL in the context manager, restore it on exit; synthetic store/checkpointer, no production auth or DB modification. Fail fast on non-200 instead of recording a score. The semantic command now preflights the isolated API before any billable request and saves a fingerprinted public/synthetic embedding-vector cache under the local output folder for subsequent reruns. Previous run did not save raw vectors, so one new embedding batch is required. Keep the cache out of source control.
+
+## C1 guarded semantic revision (2026-12-26)
+
+The successful authenticated real-embedding run yielded C 69/100 + 35/46 = 104/146, C-route 82/100 + 39/46 = 121/146. C1 reuses the 259 cached real vectors (59 public sections and synthetic queries), with no embedding calls for existing cases. The base cache stays outside Git.
+
+| Mode | Original 100 | Previous validation 46 | Total 146 |
+|---|---:|---:|---:|
+| A BM25 | 59 | 28 | 87 |
+| B-route | 70 | 30 | 100 |
+| C-route real semantic | 82 | 39 | 121 |
+| C1-route real semantic, guarded | 85 | 42 | 127 |
+
+C1: all 146 HTTP 200. Gains IDs 80, 97, 98, 133, 136, 140; no former pass lost. Old/new out-of-scope 20/20 combined, multi-turn 20/20 combined, route guards 6/6. 19 failures remain. This is a retrieval/route rubric, not an answer correctness score.
+
+Threshold sweep on the original calibration cases favored retaining 0.35 with relevance guards; unrelated runtime actions can score high, and a higher cutoff loses valid queries. C1 checks independent terms within the named connection's manual section group, rejects unsupported account/code actions, and routes credential handling questions to the authoritative public security FAQ. Existing C and A remain frozen. Routing V2 also recognizes explicit draft creation versus how-to questions. These heuristic checks cannot guarantee protection for unseen questions; no live service credential or DB is accessed.
+
+New synthetic holdout: 36 cases (16 single, 8 negative, 6 multi-turn, 6 guards). A 21/36; C0-route 24/36; C1 semantic pending additional query embeddings. Targeted tests: 141 passed, 84 deselected; Ruff passed. Full suite not claimed. No operating branch or deployment changes.
+
+### Run approved new embeddings and live quality check on network-enabled PC
+
+```powershell
+$r = "$HOME\Documents\ChatGPT\최종 프로젝트\tmp\slotbot-hybrid-rag-1226"
+$env:PYTHONPATH = "$r\backend\src;$r\backend\tests"
+$env:PYTHONUTF8 = "1"
+& "C:\sk-encoa\SKN35-FINAL-4TEAM\backend\.venv\Scripts\python.exe" -u `
+  "$r\backend\tests\benchmark_slotbot_rag_guarded.py" `
+  --base-cache "$HOME\Documents\ChatGPT\최종 프로젝트\tmp\rag-hybrid-verified-1226" `
+  --out "$HOME\Documents\ChatGPT\최종 프로젝트\tmp\rag-hybrid-guarded-1226" `
+  --semantic-env "C:\sk-encoa\SKN35-FINAL-4TEAM\.env" --live
+```
+
+Without the two optional flags this performs the offline regression only. Live mode is explicitly approved for up to 20 GPT-5.4-mini generations and new synthetic embeddings. No retry or judge model; only guide hits are sent for generation. The actual provider response status, exact validated quotes, expected heading checks and token counts are logged to `live-quality.json`. Review factual correctness, completeness, helpfulness and safe rejection manually; a citation check alone is insufficient. Host OpenAI DNS is unavailable; no new paid request was made here. C1 semantic scorer remains benchmark-injection-only, so deployment requires a separate design and approval.

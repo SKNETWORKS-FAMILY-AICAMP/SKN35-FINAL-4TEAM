@@ -54,10 +54,66 @@ PRIVATE_REQUEST = re.compile(
 )
 
 
+# Guarded semantic experiment; C remains the frozen comparison baseline.
+C1_THRESHOLD = 0.35
+SECURITY_HEADING = "데이터와 인증정보를 어떻게 보호해야 하나요?"
+SECURITY_TERM = re.compile(
+    r"비밀번호|패스워드|개인키|개인\s*키|api\s*키|인증\s*(?:정보|키|토큰)|액세스\s*토큰|"
+    r"비밀\s*키|개인\s*정보|고객\s*(?:원문|데이터)",
+    re.I,
+)
+SECURITY_HANDLING = re.compile(
+    r"적[어으면]|넣|올[려리]|첨부|포함|공유|전송|노출|저장|보관|관리|보호|채팅|챗봇|캡처|"
+    r"설정\s*파일|명세|환경\s*변수",
+    re.I,
+)
+ACCOUNT_UNSUPPORTED = re.compile(
+    r"(?:회원|계정).*(?:탈퇴|삭제|비밀번호\s*(?:변경|초기화|재설정))|"
+    r"비밀번호\s*(?:변경|초기화|재설정).*(?:메뉴|버튼|방법|어디)",
+    re.I,
+)
+CODE_CREATION = re.compile(r"(?:파이썬|python|자바스크립트|javascript|typescript|html).*(?:만들|작성|구현)", re.I)
+CONNECTION_TERMS = (r"runner|러너", r"파일\s*명세|명세\s*파일|구성\s*명세", r"외부\s*api|api\s*연결")
+# Non-domain question filler, not a list of specific benchmark negatives.
+CONTENT_FILLER = frozenset(("있어", "있나요", "에서", "으로", "가능", "가능해", "방법", "설명해줘", "해줘", "사용"))
+
+
+def explicit_connection_without_evidence(index, question):
+    topic_words = set()
+    matched_topics = []
+    for name, topic in zip(("Runner", "파일 명세", "외부 API"), CONNECTION_TERMS, strict=True):
+        for match in re.finditer(topic, question, re.I):
+            topic_words.update(guide._tokens(match.group()))
+            matched_topics.append(name)
+    if not topic_words:
+        return False
+    groups = [g for g in guide._token_groups(question) if g[0] not in topic_words and g[0] not in CONTENT_FILLER]
+    # At least one independent content word (or established Korean compound
+    # substring) needs to be present in the manual; generic method name alone
+    # cannot license an arbitrary real-world action.
+    headings = [s.heading for s in index.sections]
+    scoped = {i for name in matched_topics for i in range(headings.index(RANGES[name][0]), headings.index(RANGES[name][1]))}
+    return not any(
+        g[0] in index._words[i] or (len(g[0]) >= 3 and g[0][:-1] in index._words[i])
+        for g in groups for i in scoped
+    )
+
+
+def guarded_override(index, question):
+    """Return None for ordinary retrieval, () for unsupported requests."""
+    if ACCOUNT_UNSUPPORTED.search(question):
+        return ()
+    if CODE_CREATION.search(question) and not re.search(r"slotagent|runner|러너|mcp|명세|슬롯에이전트", question, re.I):
+        return ()
+    if SECURITY_TERM.search(question) and SECURITY_HANDLING.search(question):
+        return tuple(guide.GuideHit(s, 0.0) for s in index.sections if s.heading == SECURITY_HEADING)
+    return None
+
+
 def mode() -> str:
     """Existing production behavior remains the default."""
     value = os.getenv("SLOTAGENT_GUIDE_SEARCH_MODE", "A").upper()
-    return value if value in {"A", "B", "C0", "C"} else "A"
+    return value if value in {"A", "B", "C0", "C", "C1"} else "A"
 
 
 def routing_enabled() -> bool:
@@ -151,6 +207,11 @@ def search(index, question, scorer):
         return ()
     if PRIVATE_REQUEST.search(question):
         return ()
+    guarded = mode() == "C1"
+    if guarded:
+        override = guarded_override(index, question)
+        if override is not None:
+            return override
     allowed, vector_query = scoped_sections(index, question)
     lexical = normalized_hits(index, question)
     if allowed is None:
@@ -161,6 +222,8 @@ def search(index, question, scorer):
             or any(section.heading == question.strip() for section in index.sections)
         ):
             return lexical
+        if guarded and explicit_connection_without_evidence(index, question):
+            return ()
         allowed = set(range(len(index.sections)))
     else:
         # A follow-up must not retrieve documents from a different connection mode.
@@ -184,7 +247,7 @@ def search(index, question, scorer):
     except (ValueError, KeyError):
         return lexical
     eligible = sorted(
-        (i for i in allowed if scores[i] >= scorer.threshold),
+        (i for i in allowed if scores[i] >= (C1_THRESHOLD if guarded else scorer.threshold)),
         key=lambda i: (-float(scores[i]), index.sections[i].heading),
     )
     # Lexical cosine alone must not mistake the connection name for independent

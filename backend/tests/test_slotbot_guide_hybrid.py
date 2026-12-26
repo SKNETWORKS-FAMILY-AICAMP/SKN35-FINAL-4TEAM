@@ -97,3 +97,55 @@ def test_api_multiturn_preserves_connection(monkeypatch, question, heading):
             "/api/chat/ask", json={"text": "후보 B 성공률 알려줘", "experiment_id": 7, "thread_id": thread}
         )
         assert result.status_code == 200 and result.json()["route"] == "result"
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Runner로 국제 택시를 예약할 수 있어?",
+        "외부 API로 커피 주문해줘",
+        "회원 계정 비밀번호 초기화 방법",
+        "자바스크립트로 웹 앱 만들어줘",
+    ],
+)
+def test_c1_rejects_unsupported_actions_without_model(monkeypatch, question):
+    index = guide.get_guide_index()
+    matrix = np.eye(len(index.sections))
+    scorer = guide_hybrid.SemanticVectorScorer(matrix, lambda _: matrix[0])
+    monkeypatch.setenv("SLOTAGENT_GUIDE_SEARCH_MODE", "C1")
+    monkeypatch.setattr(guide_hybrid, "semantic_scorer", lambda: scorer)
+    assert not guide.retrieve({"text": question})["found"]
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "API 키를 설정 파일에 넣어도 되나요?",
+        "Runner 개인키를 공유 문서에 보관해도 될까요?",
+        "고객 개인정보를 캡처해서 첨부해도 되나요?",
+    ],
+)
+def test_c1_prioritizes_security_guide(monkeypatch, question):
+    index = guide.get_guide_index()
+    scorer = guide_hybrid.SemanticVectorScorer(np.eye(len(index.sections)), lambda _: np.eye(len(index.sections))[0])
+    monkeypatch.setenv("SLOTAGENT_GUIDE_SEARCH_MODE", "C1")
+    monkeypatch.setattr(guide_hybrid, "semantic_scorer", lambda: scorer)
+    data = guide.retrieve({"text": question})
+    assert data["found"]
+    assert [c["heading"] for c in data["citations"]] == [guide_hybrid.SECURITY_HEADING]
+
+
+def test_explicit_draft_action_not_guide(monkeypatch):
+    store, saver = ExperimentStore(), InMemorySaver()
+    monkeypatch.delenv("SLOTAGENT_PUBLIC_URL", raising=False)
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "1")
+    monkeypatch.delenv("SLOTAGENT_CHAT_MODEL", raising=False)
+    monkeypatch.setenv("SLOTAGENT_GUIDE_SEARCH_MODE", "C0")
+    monkeypatch.setenv("SLOTAGENT_GUIDE_ROUTING_V2", "1")
+    monkeypatch.setattr(chat.db, "get_database_url", lambda: "unused")
+    monkeypatch.setattr(chat.runtime, "checkpointer", lambda _: nullcontext(saver))
+    with TestClient(eng_app.create_app(connect=lambda: nullcontext(store))) as client:
+        result = client.post("/api/chat/ask", json={"text": "새 실험 초안을 만들어줘"})
+        assert result.status_code == 200 and result.json()["route"] == "prep"
+        question = client.post("/api/chat/ask", json={"text": "정식 실험 초안 만드는 방법"})
+        assert question.status_code == 200 and question.json()["route"] == "guide"

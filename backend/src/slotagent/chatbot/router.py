@@ -498,6 +498,13 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
         text = state["text"]
         labels = [label for label in (state.get("context") or {}).get("labels") or [] if isinstance(label, str)]
         found = classify_rules(text, labels)
+        # Explicit draft creation is an action, not a guide lookup. Preserve
+        # "초안 만드는 방법" as a usage question and all existing scope checks.
+        if (routing_enabled() and not _COMPOUND.search(text)
+                and "out_of_scope" not in found["intents"]
+                and re.search(r"실험\s*(?:초안|계획)(?:을|를)?\s*(?:만들어|작성해|생성해|설계해|짜\s*줘|세워\s*줘)", text)
+                and not re.search(r"방법|사용법|어떻게", text)):
+            found = _found(["prep"], [], [], "rules")
         guide_text = text
         # Explicit connection/manual topics are not stored experiment results.
         if (readers.guide is not None and _CONNECTION_GUIDE.search(text)
