@@ -4,7 +4,7 @@ export type DemoAgent = { id: string; name: string; job: string; model: string; 
 export type TrialDesign = { tasks: number; repeats: number; budget: number };
 export const defaultDesign: TrialDesign = { tasks: 46, repeats: 2, budget: 1000 };
 export type CandidateId = "B" | "C" | "A";
-export type DemoComparison = { id: string; agent: DemoAgent; candidates: CandidateId[]; preference: string; targets: string[]; date: string; dailyCalls: number; design?: TrialDesign };
+export type DemoComparison = { id: string; agent: DemoAgent; candidates: CandidateId[]; preference: string; targets: string[]; date: string; /** 완료 시각(ISO). 보관 기한 계산용. 예전 기록에는 없다 */ doneAt?: string; dailyCalls: number; design?: TrialDesign };
 export const sampleAgent: DemoAgent = { id: "sample", name: "우리 팀 GitHub 도우미", job: "배포 상태와 이슈, PR을 찾아 팀에 알려 줘요.", model: "GPT-4.1 mini", method: "example", tools: ["GitHub", "Slack"], discovery: "example", prompt: "도구로 확인한 사실만 답해 주세요. 메시지를 보내기 전에는 사용자에게 확인해 주세요.", provider: "GPT", temperature: 0, toolAccess: [{ name: "GitHub", access: "read" }, { name: "Slack", access: "write" }], writeMode: "mock" };
 export const candidates = {
   B: { name: "지금 쓰는 도구", size: 26, description: "지금 설정 그대로예요. 다른 후보가 이것보다 나은지 봐요.", correct: 76, total: 92, perRun: 2.15, seconds: 1.9, assertions: 16, label: "비교 기준" },

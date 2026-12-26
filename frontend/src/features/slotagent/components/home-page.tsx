@@ -145,9 +145,9 @@ export function HomePage({ account, theme, dailyCalls, onTheme, onNavigate, onSt
     <div className="hm-open">
       <header className="hm-bar">
         <span className="hm-brand"><span className="slot-logo" />SlotAgent</span>
-        {showsMenu(account) && <AppNav onNavigate={onNavigate} pricing={false} />}{/* 로그인한 홈에는 요금제 메뉴를 두지 않는다 */}
+        {showsMenu(account) && <AppNav onNavigate={onNavigate} />}
         {account.status === "out" && <PublicNav here="home" />}
-        <div className="hm-tools"><AccountButton account={account} /><button type="button" className="theme-button" aria-label={theme === "light" ? "어두운 테마로 변경" : "밝은 테마로 변경"} onClick={onTheme}>{theme === "light" ? <Moon size={21} /> : <Sun size={21} />}</button></div>
+        <div className="hm-tools">{showsMenu(account) && <Link href="/pricing" className="hm-price-link">요금제</Link>}<AccountButton account={account} /><button type="button" className="theme-button" aria-label={theme === "light" ? "어두운 테마로 변경" : "밝은 테마로 변경"} onClick={onTheme}>{theme === "light" ? <Moon size={21} /> : <Sun size={21} />}</button></div>
       </header>
 
       <section className="hm-hero" aria-labelledby="hm-title">
@@ -175,7 +175,7 @@ export function HomePage({ account, theme, dailyCalls, onTheme, onNavigate, onSt
       <div className="hm-chapter-text">
         <p className="hm-step-no"><b>1</b>에이전트 등록</p>
         <h2 id="hm-step1">에이전트를 등록해요</h2>
-        <p>지금 쓰는 에이전트의 설정 파일(JSON·YAML)을 올리면 이름, 모델, 지시, 도구를 읽어 와요. 처음이라면 예시 파일을 받아 고쳐 써 보세요.</p>
+        <p>에이전트의 이름, 모델, 지시, 도구를 SlotAgent 형식의 설정 파일(JSON·YAML)에 적어 올려요. 예시 파일을 받아 내 에이전트 정보로 채우면 돼요.</p>
         <div className="hm-chips"><a href="/examples/agent-spec.json" download>JSON 예시 받기</a><a href="/examples/agent-spec.yaml" download>YAML 예시 받기</a><span>내 PC에서 실행해 연결 · Plus</span></div>
       </div>
       <SpecRead />

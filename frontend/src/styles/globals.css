@@ -141,6 +141,8 @@ dt { color: var(--muted); } dd { margin: 0; font-weight: 500; }
 .confirm-dialog .confirm-error { color: var(--red); }
 .confirm-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
 @media (max-width: 480px) { .confirm-actions .btn { flex: 1; } }
+.limit-dialog .confirm-actions .btn { white-space: nowrap; }
+@media (max-width: 480px) { .limit-dialog .confirm-actions { flex-direction: column-reverse; } } /* 업그레이드 버튼이 두 줄로 꺾이지 않게 위아래로 쌓는다 */
 .dialog-backdrop { position: fixed; inset: 0; z-index: 70; background: rgb(10 14 30 / 40%); display: grid; place-items: center; padding: 20px; }
 .dialog-panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 30px; width: 100%; max-width: 540px; max-height: 85dvh; overflow: auto; box-shadow: 0 20px 80px #0003; }
 .dialog-panel h2 { font-size: 21px; }
@@ -156,6 +158,10 @@ dt { color: var(--muted); } dd { margin: 0; font-weight: 500; }
 .tw { position: relative; } /* 표 안의 숨은 글자가 모바일 화면 폭을 늘리지 않게 한다 */
 .history-table { min-width: 600px; }
 .history-table th, .history-table td { padding: 18px 12px; }
+.keep-until { white-space: nowrap; }
+.keep-until small { margin-left: 6px; color: var(--muted); font-size: 12px; }
+.keep-until.soon small { color: var(--danger, #c2410c); font-weight: 600; }
+.keep-until.gone { color: var(--muted); }
 /* 휴대폰: 표를 줄마다 카드로. 이름을 제목처럼, 나머지는 "이름표 · 값" 줄로, 버튼은 맨 아래 */
 @media (max-width: 760px) {
   .history-table, .history-table tbody, .history-table tr, .history-table td { display: block; min-width: 0; width: 100%; }
@@ -489,7 +495,8 @@ dt { color: var(--muted); } dd { margin: 0; font-weight: 500; }
 .agent-line b { color: var(--ink); }
 @media (max-width: 760px) { .top .topin { height: 60px; } }
 /* 머리글을 60px로 줄였으니 단계 표시가 있을 때 흰 띠도 60px에서 끊는다(예전 88px·80px이 남아 단계 줄이 흰 띠에 걸쳤다) */
-.top:has(.steps:not([hidden])) { background: linear-gradient(var(--card) 60px, var(--bg) 60px); }
+.top:has(.steps:not([hidden])) { background: var(--bg); }
+.top { background: var(--bg); border-bottom: 0; } /* 흰 머리글을 없애고 비교 단계만 바탕색 위에 둔다 */
 /* 아래 고정 줄이 있으면 챗봇 버튼을 그 위로 올린다 */
 body:has(.sticky-actions) .chatfab { bottom: 92px; }
 @media (max-width: 760px) { body:has(.sticky-actions) .chatfab { bottom: 184px; } }

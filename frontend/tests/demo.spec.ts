@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
 
 // 개발 서버는 화면이 켜지기 전의 버튼을 먼저 보여 줄 수 있어, 등록 화면이 열릴 때까지 다시 누릅니다.
 async function openRegistration(page: Page) {
-  const method = page.getByRole("button", { name: /설정 파일이 있어요/ });
+  const method = page.getByRole("button", { name: /모델·지시·도구를 알아요/ });
   await expect(async () => {
     if (!await method.isVisible()) await page.getByRole("button", { name: "내 에이전트 등록하기" }).first().click({ timeout: 3000 });
     await expect(method).toBeVisible({ timeout: 1000 });
@@ -50,6 +50,7 @@ test("comparison completes, keeps a snapshot and restores it after reload", asyn
   await expect(page.locator("body")).toHaveAttribute("data-print-requested", "true");
   await page.getByRole("navigation", { name: "주 메뉴" }).getByRole("button", { name: "비교 기록", exact: true }).click();
   await expect(page.getByRole("row")).toHaveCount(2);
+  await expect(page.getByRole("cell", { name: /까지\s*7일 남음/ })).toBeVisible(); // Free 는 완료일부터 7일 조회, Plus 는 구독 중 기한 없음
   await page.reload();
   await page.getByRole("navigation", { name: "주 메뉴" }).getByRole("button", { name: "비교 기록", exact: true }).click();
   await page.getByRole("button", { name: "결과 다시 보기" }).click();
@@ -74,7 +75,7 @@ for (const format of ["json", "yaml"]) {
     });
     await page.goto("/");
     await openRegistration(page);
-    await page.getByRole("button", { name: /설정 파일이 있어요/ }).click();
+    await page.getByRole("button", { name: /모델·지시·도구를 알아요/ }).click();
     const input = page.getByLabel("설정 파일 (JSON·YAML)");
     await input.setInputFiles({ name: "invalid.json", mimeType: "application/json", buffer: Buffer.from('{"tools":"bad"}') });
     await expect(page.getByRole("main").getByRole("alert")).toContainText("설정 파일 형식");
@@ -91,15 +92,15 @@ for (const format of ["json", "yaml"]) {
     await page.getByRole("button", { name: "다음", exact: true }).click();
     await page.getByRole("button", { name: "다음", exact: true }).click();
     await expect(page.getByRole("main").getByRole("alert")).toContainText("확인란에 체크");
-    await page.getByRole("checkbox", { name: "도구의 읽기·쓰기 구분과 비교 방식을 확인했어요." }).check();
+    await page.getByRole("checkbox", { name: "바꾸는 도구와 시험 방식을 확인했어요." }).check();
     await page.getByRole("button", { name: "다음", exact: true }).click();
     await page.getByRole("button", { name: "서버에 등록", exact: true }).click();
     await expect(page.getByRole("main").getByRole("alert")).toContainText("등록 설정을 확인해 주세요.");
     await page.getByRole("button", { name: "서버에 등록", exact: true }).click();
-    await expect(page.getByText(/에이전트 #42 · 버전 #51/)).toBeVisible();
+    await expect(page.getByText(/에이전트 #42 · 버전 #51/)).toBeAttached(); // 등록 번호는 "기술 정보"에 접혀 있다
     await expect(page.getByRole("heading", { name: "에이전트를 등록했어요" })).toBeFocused();
     await expect(page).toHaveTitle("등록 완료 · 에이전트 등록 · SlotAgent");
-    await expect(page.getByText("다른 도구로 바꿔 비교할 수 있어요")).toBeVisible();
+    await expect(page.getByRole("link", { name: "GitHub 조회 비교 만들기" })).toHaveAttribute("href", "/live?version=51&slot=8");
     // 파일 등록은 runtime 필수 칸을 채우고 최종 답을 submit_answer 로 받게 켠다 (registration.tsx)
     const runtime = { ...spec.version.spec.runtime, answer_tool: true }; // 예시 파일에는 runtime 이 다 적혀 있어 그대로 가고, answer_tool 만 켠다
     expect(submissions).toEqual(Array.from({ length: 2 }, () => ({ ...spec, name: "확인한 에이전트", version: { ...spec.version, spec: { ...spec.version.spec, runtime } } })));
@@ -165,7 +166,7 @@ for (const format of ["json", "yaml"]) {
     await input.setInputFiles(path);
     await expect(page.getByLabel("에이전트 이름")).toHaveValue(runnerSpec.name);
     await page.getByRole("button", { name: "다음", exact: true }).click();
-    await page.getByRole("checkbox", { name: "도구의 읽기·쓰기 구분과 비교 방식을 확인했어요." }).check();
+    await page.getByRole("checkbox", { name: "바꾸는 도구와 시험 방식을 확인했어요." }).check();
     await page.getByRole("button", { name: "다음", exact: true }).click();
     await page.getByRole("button", { name: "서버에 등록", exact: true }).click();
     await expect(page.getByText(/에이전트 #72 · 버전 #81/)).toBeVisible();
@@ -532,7 +533,7 @@ for (const format of ["json", "yaml", "yml"]) {
     });
     await page.goto("/");
     await openRegistration(page);
-    await page.getByRole("button", { name: /설정 파일이 있어요/ }).click();
+    await page.getByRole("button", { name: /모델·지시·도구를 알아요/ }).click();
     await page.getByText("또는 GitHub 주소로 가져오기").click(); // 자주 쓰지 않아 접어 둔다
     if (format === "json") {
       const url = page.getByLabel("GitHub 파일 URL (선택)");
@@ -566,7 +567,7 @@ for (const format of ["json", "yaml", "yml"]) {
     expect(submissions).toHaveLength(0);
     await page.getByLabel("에이전트 이름").fill("GitHub에서 확인한 에이전트");
     await page.getByRole("button", { name: "다음", exact: true }).click();
-    await page.getByRole("checkbox", { name: "도구의 읽기·쓰기 구분과 비교 방식을 확인했어요." }).check();
+    await page.getByRole("checkbox", { name: "바꾸는 도구와 시험 방식을 확인했어요." }).check();
     await page.getByRole("button", { name: "다음", exact: true }).click();
     await page.getByRole("button", { name: "서버에 등록", exact: true }).click();
     await expect(page.getByRole("heading", { name: "에이전트를 등록했어요" })).toBeVisible();

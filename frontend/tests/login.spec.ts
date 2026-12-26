@@ -273,13 +273,40 @@ test("logs out from the header and reports a failure", async ({ page }) => {
   await expect(confirm.getByText("로그아웃하지 못했어요.")).toBeVisible();
   await confirm.getByRole("button", { name: "취소" }).click();
   await page.getByRole("navigation", { name: "주 메뉴" }).getByRole("button", { name: "새 비교", exact: true }).click();
-  await expect(leave).toBeVisible();
+  await expect(leave).toHaveCount(0); // 작업 화면에는 머리글이 없다. 로그아웃은 왼쪽 아래 프로필 메뉴와 설정에 있다
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
+  await page.goto("/");
   await page.route("**/api/auth/logout", async (route) => { await api(page, null); await route.fulfill({ status: 204 }); });
   await leave.click();
   await confirm.getByRole("button", { name: "로그아웃하기" }).click();
   await expect(page.getByRole("link", { name: "로그인", exact: true })).toBeVisible({ timeout: 15_000 }); // 홈을 새로 불러온다
   await expect(leave).toHaveCount(0);
+});
+
+test("asks Free users with three agents to upgrade instead of opening registration", async ({ page }) => {
+  const three = [1, 2, 3].map((i) => ({ agent_id: i, name: `운영 도우미 ${i}`, archived: false, runner: false }));
+  await api(page, me);
+  await page.route("**/api/agents", (route) => route.fulfill({ json: { agents: [...three, { agent_id: 4, name: "보관한 도우미", archived: true, runner: false }] } })); // 보관한 것은 세지 않는다
+  await page.goto("/?view=agents");
+  await expect(page.getByRole("heading", { name: "운영 도우미 3" })).toBeVisible(); // 목록을 받은 뒤에 개수를 센다
+  await page.getByRole("button", { name: "에이전트 등록" }).first().click();
+  const ask = page.getByRole("dialog", { name: "에이전트를 더 등록하려면 Plus로 업그레이드해 주세요" });
+  await expect(ask).toBeVisible();
+  await expect(ask.getByRole("button", { name: "닫기" })).toBeFocused();
+  await expect(ask.getByRole("link", { name: "Plus로 업그레이드" })).toHaveAttribute("href", "/pricing");
+  await ask.getByRole("button", { name: "닫기" }).click();
+  await expect(ask).toBeHidden();
+  await expect(page.getByRole("heading", { name: "에이전트를 어떻게 등록할까요?" })).toHaveCount(0);
+});
+
+test("lets Plus users register past three agents", async ({ page }) => {
+  await api(page, { ...me, plan: "subscription", comparisons_left: null });
+  await page.route("**/api/agents", (route) => route.fulfill({ json: { agents: [1, 2, 3].map((i) => ({ agent_id: i, name: `운영 도우미 ${i}`, archived: false, runner: false })) } }));
+  await page.goto("/?view=agents");
+  await expect(page.getByRole("heading", { name: "운영 도우미 3" })).toBeVisible();
+  await page.getByRole("button", { name: "에이전트 등록" }).first().click();
+  await expect(page.getByRole("heading", { name: "에이전트를 어떻게 등록할까요?" })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
 test("hides login when the server has it turned off", async ({ page }) => {
@@ -496,7 +523,7 @@ test("lets Plus users register a runner agent from a spec file", async ({ page }
   await input.setInputFiles(saved);
   await expect(page.getByLabel("에이전트 이름")).toHaveValue(runnerSpec.name);
   await page.getByRole("button", { name: "다음", exact: true }).click();
-  await page.getByRole("checkbox", { name: "도구의 읽기·쓰기 구분과 비교 방식을 확인했어요." }).check();
+  await page.getByRole("checkbox", { name: "바꾸는 도구와 시험 방식을 확인했어요." }).check();
   await page.getByRole("button", { name: "다음", exact: true }).click();
   await page.getByRole("button", { name: "서버에 등록", exact: true }).click();
   await expect(page.getByRole("heading", { name: "에이전트를 등록했어요" })).toBeVisible();
@@ -510,7 +537,7 @@ test("shows the plans before signing in and sends both plan buttons to the login
   await page.goto("/");
   await page.getByRole("navigation", { name: "서비스 안내" }).getByRole("link", { name: "요금제", exact: true }).click();
   await expect(page).toHaveURL(/\/pricing$/);
-  await expect(page.getByRole("heading", { name: "첫 비교는 무료예요" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "첫 평가는 무료예요" })).toBeVisible();
   await expect(page.getByText("가격 준비 중")).toBeVisible(); // 이 흉내 서버는 가격을 알려 주지 않는다
   await expect(page.getByRole("link", { name: "무료로 시작하기" })).toHaveAttribute("href", "/login");
   await expect(page.getByRole("link", { name: "Plus 시작하기" })).toHaveCount(0); // 가격이 없으면 시작 버튼도 두지 않는다
@@ -524,15 +551,15 @@ test("marks the current plan and shows the price for signed-in users", async ({ 
   await api(page, { ...me, subscription_krw: 9900 });
   await page.goto("/pricing");
   await expect(page.getByText("9,900원")).toBeVisible();
-  await expect(page.getByRole("region", { name: "Free" }).getByText("지금 쓰는 요금제")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Plus로 바꾸기" })).toHaveAttribute("href", "/login");
+  await expect(page.getByRole("region", { name: "Free" }).getByText("현재 사용 중인 요금제")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Plus로 업그레이드" })).toHaveAttribute("href", "/login");
 });
 
 test("marks Plus as the current plan for subscribers", async ({ page }) => {
   await api(page, { ...me, plan: "subscription", comparisons_left: null, plan_expires_at: "2027-01-16T03:00:00+00:00", subscription_krw: 9900 });
   await page.goto("/pricing");
-  await expect(page.getByRole("region", { name: "Plus" }).getByText("지금 쓰는 요금제")).toBeVisible();
-  await expect(page.getByRole("link", { name: /무료로 시작하기|Plus로 바꾸기/ })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Plus" }).getByText("현재 사용 중인 요금제")).toBeVisible();
+  await expect(page.getByRole("link", { name: /무료로 시작하기|Plus로 업그레이드/ })).toHaveCount(0);
 });
 
 test("guides signed-out visitors with the intro menu and the method page", async ({ page }) => {
@@ -618,6 +645,17 @@ test("opens the FAQ from the intro menu and the footer", async ({ page }) => {
   await expect(footer.getByRole("link", { name: "자주 묻는 질문" })).toHaveAttribute("href", "/faq");
 });
 
+test("switches the theme from the profile menu on app screens without a top bar", async ({ page, isMobile }) => {
+  test.skip(isMobile, "휴대폰은 프로필 메뉴 대신 설정 화면에서 테마를 바꾼다");
+  await api(page, me);
+  await page.goto("/?view=history");
+  await expect(page.locator("header.top")).toHaveCount(0); // 단계가 없는 작업 화면에는 머리글이 없다
+  await page.getByRole("button", { name: /홍길동|Free 요금제/ }).first().click();
+  await page.getByRole("menuitem", { name: "어두운 테마로 변경" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.getByRole("menuitem", { name: "밝은 테마로 변경" })).toBeVisible();
+});
+
 test("shows the FAQ in the main menu after login too", async ({ page, isMobile }) => {
   test.skip(isMobile, "휴대폰은 위쪽 메뉴를 접고, 바닥글의 자주 묻는 질문으로 연다");
   await api(page, me);
@@ -656,7 +694,7 @@ test("keeps the app menu instead of the intro menu after signing in", async ({ p
   await api(page, me);
   await page.goto("/");
   await expect(page.getByRole("navigation", { name: "서비스 안내" })).toHaveCount(0);
-  await expect(page.locator(".hm-bar").getByRole("link", { name: "요금제", exact: true })).toHaveCount(0); // 로그인한 홈에는 요금제 메뉴가 없다
+  await expect(page.locator(".hm-bar").getByRole("link", { name: "요금제", exact: true })).toBeVisible(); // 로그인한 홈에도 요금제 메뉴가 있다 (넓은 화면은 주 메뉴, 휴대폰은 오른쪽 위)
   await expect(page.getByRole("navigation", { name: "주 메뉴" }).first()).toBeAttached();
 });
 
@@ -666,7 +704,7 @@ test("shows nothing signed-out on the pricing page while checking a signed-in ac
   await api(page, null);
   await page.route("**/api/auth/me", async (route) => { await held; await route.fulfill({ json: { ...me, subscription_krw: 9900 } }); });
   await page.goto("/pricing");
-  await expect(page.getByRole("heading", { name: "첫 비교는 무료예요" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "첫 평가는 무료예요" })).toBeVisible();
   // 확인하는 동안: 소개 메뉴, 비로그인 버튼, "가격 준비 중"이 보이면 안 된다
   await expect(page.getByRole("navigation", { name: "서비스 안내" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "무료로 시작하기" })).toHaveCount(0);
@@ -674,7 +712,7 @@ test("shows nothing signed-out on the pricing page while checking a signed-in ac
   await expect(page.getByText("가격 준비 중")).toHaveCount(0);
   release();
   await expect(page.getByText("9,900원")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Plus로 바꾸기" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Plus로 업그레이드" })).toBeVisible();
   if (!isMobile) await expect(page.getByRole("navigation", { name: "주 메뉴" }).getByRole("link", { name: "요금제" })).toHaveAttribute("aria-current", "page");
 });
 
