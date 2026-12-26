@@ -21,7 +21,7 @@ TOPICS = {
     r"파일\s*명세|명세\s*파일|구성\s*명세": "파일 명세 연결: JSON 또는 YAML만 올리면 되나요?",
     r"외부\s*api|api\s*연결": "API 연결: 외부 에이전트 두 개를 어떻게 비교하나요?",
     r"slot\s*agent|슬롯\s*에이전트": "SlotAgent란 무엇인가요?",
-    r"chat\s*bot|챗\s*봇|슬롯\s*봇": "ChatBot은 무엇을 도와주나요?",
+    r"slot\s*bot|chat\s*bot|챗\s*봇|슬롯\s*봇": "SlotBot은 무엇을 도와주나요?",
     r"평가\s*팩": "평가팩이란 무엇인가요?",
     r"신뢰\s*구간|ci": "신뢰구간(CI)은 무엇인가요?",
     r"trace|트레이스": "Trace란 무엇이며 왜 필요한가요?",

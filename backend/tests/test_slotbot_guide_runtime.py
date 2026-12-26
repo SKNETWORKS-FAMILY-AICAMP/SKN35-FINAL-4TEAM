@@ -1,5 +1,6 @@
 """Runtime search safety; synthetic vectors and provider failures only."""
 import json
+from dataclasses import replace
 
 import numpy as np
 import pytest
@@ -43,6 +44,14 @@ def test_secret_is_blocked_before_embedding_generation_and_db(monkeypatch, text)
 @pytest.mark.parametrize("text", ["API 키는 어디에 넣나요?", "비밀번호를 공유해도 될까요?", "Runner 연결 코드는 어디서 받나요?"])
 def test_safe_security_question_not_blocked(text):
     assert not sensitive_text(text)
+
+
+def test_brand_rename_accepts_only_equivalent_artifact():
+    sections = guide.get_guide_index().sections
+    assert e.load_documents(e.CACHE_FILE, sections).shape == (len(sections), e.DIMENSIONS)
+    altered = (replace(sections[0], text=sections[0].text + " changed"), *sections[1:])
+    with pytest.raises(ValueError, match="stale document embedding artifact"):
+        e.load_documents(e.CACHE_FILE, altered)
 
 
 def test_public_artifact_and_memory_cache():

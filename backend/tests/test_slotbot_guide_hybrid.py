@@ -20,6 +20,13 @@ def test_a_default_and_b_normalization(monkeypatch):
     assert guide.search_public(q)[0].section.heading == "Runner란 무엇인가요?"
 
 
+@pytest.mark.parametrize("question", ["SlotBot은 뭐야?", "ChatBot은 뭐야?", "챗봇은 뭐야?"])
+def test_slotbot_brand_and_legacy_aliases(monkeypatch, question):
+    monkeypatch.setenv("SLOTAGENT_GUIDE_SEARCH_MODE", "B")
+    hits = guide.search_public(question)
+    assert hits and hits[0].section.heading == "SlotBot은 무엇을 도와주나요?"
+
+
 def test_semantic_scoring_and_no_implicit_network(monkeypatch):
     matrix = [[1.0, 0.0], [0.0, 1.0], [-1.0, 0.0]]
     scorer = guide_hybrid.SemanticVectorScorer(matrix, lambda _: [0.0, 2.0])

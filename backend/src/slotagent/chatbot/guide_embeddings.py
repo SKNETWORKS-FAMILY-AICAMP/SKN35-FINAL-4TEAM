@@ -26,14 +26,19 @@ COOLDOWN = 30
 log = logging.getLogger(__name__)
 
 
-def document_signature(sections):
-    data = [MODEL, DIMENSIONS, [s.heading + "\n" + s.text for s in sections]]
+def document_signature(sections, *, legacy_brand=False):
+    texts = [s.heading + "\n" + s.text for s in sections]
+    if legacy_brand:
+        # The existing vectors were built before the display-only SlotBot rebrand.
+        texts = [text.replace("SlotBot", "ChatBot") for text in texts]
+    data = [MODEL, DIMENSIONS, texts]
     return hashlib.sha256(json.dumps(data, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
 def load_documents(path, sections):
     obj = json.loads(path.read_text(encoding="utf-8"))
-    if obj.get("signature") != document_signature(sections) or obj.get("model") != MODEL or obj.get("dimensions") != DIMENSIONS:
+    valid_signatures = {document_signature(sections), document_signature(sections, legacy_brand=True)}
+    if obj.get("signature") not in valid_signatures or obj.get("model") != MODEL or obj.get("dimensions") != DIMENSIONS:
         raise ValueError("stale document embedding artifact")
     matrix = np.asarray(obj["vectors"], dtype=float)
     if matrix.shape != (len(sections), DIMENSIONS) or not np.isfinite(matrix).all() or np.any(np.linalg.norm(matrix, axis=1) == 0):
