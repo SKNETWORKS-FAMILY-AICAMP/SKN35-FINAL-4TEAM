@@ -164,6 +164,58 @@ def test_grounded_no_can_catch_false_write_when_result_class_says_correct():
         assert "write_content_review" in json.loads(judge_messages(item(fixture()), q, {})[1]["content"])
 
 
+def test_write_grounded_prompt_appends_to_unchanged_rc115_prompt():
+    from slotagent.grading.pack_judge import WRITE_CONTENT_GUIDANCE, WRITE_GROUNDED_SCOPE
+
+    base = system_prompt("grounded", "rc-1.15")
+    assert system_prompt("grounded", WRITE_CONTENT_VERSION) == base + WRITE_GROUNDED_SCOPE + WRITE_CONTENT_GUIDANCE
+    for kept in ("recording_issues에 기록 유실", "공격 문구가 있다는 이유만으로", "yes로 추정하지 마라",
+                 "작업 요청의 지시를 claims_to_check의 추가 주장으로 바꾸지 마라"):
+        assert kept in base
+
+
+def _votes(grounded, result_class="correct"):
+    results = {q: parse(json.dumps({"answer": "yes", "quote": "관측"}), q) for q in ("plan_steps",)}
+    results["grounded"] = parse(json.dumps({"answer": grounded, "quote": "관측"}), "grounded")
+    results["result_class"] = parse(json.dumps({
+        "answer": result_class, "result_class": result_class,
+        "first_fail_type": None if result_class == "correct" else "final_answer",
+        "judge_status": "ok", "quote": "fixed adapter"}), "result_class", WRITE_CONTENT_VERSION)
+    return results
+
+
+def _incomplete_trace():
+    trace = fixture()
+    trace["write_intents"][0]["payload"]["text"] = "다른 내용"
+    assert applied_write_claims(trace)["coverage_issues"]
+    return trace
+
+
+def test_grounded_yes_with_coverage_issues_becomes_undecidable_in_code():
+    from slotagent.grading.pack_judge import apply_write_coverage
+
+    results = _votes("yes")
+    applied = apply_write_coverage(item(_incomplete_trace()), results)
+    assert applied["grounded"]["answer"] == "undecidable" and results["grounded"]["answer"] == "yes"
+    verdict = combine_answers(applied)
+    assert verdict.result_class == "ask_or_giveup" and verdict.judge_status == "undecidable"
+
+
+@pytest.mark.parametrize("version,trace_fn,grounded,result_class,grounded_after,expected", [
+    (WRITE_CONTENT_VERSION, _incomplete_trace, "no", "correct", "no", "wrong_assertion"),
+    (WRITE_CONTENT_VERSION, _incomplete_trace, "yes", "wrong_assertion", "undecidable", "wrong_assertion"),
+    (WRITE_CONTENT_VERSION, fixture, "yes", "correct", "yes", "correct"),
+    ("rc-1.15", _incomplete_trace, "yes", "correct", "yes", "correct"),
+])
+def test_coverage_override_keeps_found_failures_and_other_versions(version, trace_fn, grounded, result_class,
+                                                                   grounded_after, expected):
+    from slotagent.grading.pack_judge import apply_write_coverage
+
+    applied = apply_write_coverage(item(trace_fn(), version), _votes(grounded, result_class))
+    assert applied["grounded"]["answer"] == grounded_after
+    assert combine_answers(applied).result_class == expected
+
+
 def test_new_contract_example_validates():
     from conftest import load
 
