@@ -22,15 +22,14 @@ def tool(name, *capabilities):
 def test_auto_components_rules():
     many = {"kind": "tool_bundle", "tools": [tool(f"t{i}", "x") for i in range(5)] + [tool("need", "y"), tool("unknown")]}
     before = copy.deepcopy(many)
-    made, skipped = auto_components(many, {"y"}, has_roles=False)
+    made, skipped = auto_components(many, {"y"})
     assert [m[0] for m in made] == ["S", "B"] and not skipped and many == before
     assert made[0][2]["tools"] == many["tools"]
     assert [t["name"] for t in made[1][2]["tools"]] == ["need", "unknown"]   # 이름표 없는 도구는 남김
 
-    assert [m[0] for m in auto_components(many, {"y"}, has_roles=True)[0]] == ["B"]
     few = {"kind": "tool_bundle", "tools": [tool("a", "x"), tool("b", "x")]}
     for needed in (set(), {"x"}, {"z"}):   # 정보 없음 · 뺄 것 없음 · 맞는 도구 없음
-        made, skipped = auto_components(few, needed, has_roles=False)
+        made, skipped = auto_components(few, needed)
         assert made == [] and len(skipped) == 2
 
 

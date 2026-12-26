@@ -154,14 +154,12 @@ def _register_candidate_once(conn, slot_id: int, req: dict, key: str, user: int)
 AUTO_TOP_K = 5   # 파일럿 S 후보와 같은 값
 
 
-def auto_components(baseline: dict, needed: set[str], *, has_roles: bool) -> tuple[list[tuple[str, str, dict]], list[str]]:
+def auto_components(baseline: dict, needed: set[str]) -> tuple[list[tuple[str, str, dict]], list[str]]:
     """기준 후보의 도구로 만든 후보 [(이름표, 이름, component_spec)] 과 못 만든 이유. 도구 정의는 바꾸지 않음.
 
     S = 도구를 검색해서 쓰기, B = 문항에 필요한 기능(needed)의 도구만. 이름표가 없는 도구는 필요한지 몰라 B 에 남김."""
     made, skipped, tools = [], [], baseline["tools"]
-    if has_roles:
-        skipped.append("역할이 여러 개인 에이전트는 도구 검색 후보를 아직 만들 수 없어요.")
-    elif len(tools) <= AUTO_TOP_K:
+    if len(tools) <= AUTO_TOP_K:
         skipped.append(f"도구가 {len(tools)}개뿐이라 도구 검색 후보는 만들지 않았어요.")
     else:
         made.append(("S", "도구를 검색해서 쓰기",
@@ -185,9 +183,7 @@ def auto_candidates_route(request: Request, slot_id: Id, pack_version_id: Annota
     with request.app.state.connect() as conn, conn.transaction():
         check_slot_owner(conn, slot_id, user)
         conn.execute("SELECT pg_advisory_xact_lock(hashtextextended('auto-candidates', %s))", (slot_id,))
-        baseline, roles = conn.execute(
-            """SELECT c.component_spec, v.spec->'roles' FROM sa_candidates c JOIN sa_slots s USING (slot_id)
-               JOIN sa_agent_versions v USING (agent_version_id) WHERE c.slot_id = %s AND c.is_baseline""", (slot_id,)).fetchone()
+        baseline, = conn.execute("SELECT component_spec FROM sa_candidates WHERE slot_id = %s AND is_baseline", (slot_id,)).fetchone()
         if baseline["kind"] != "tool_bundle":
             raise CheckError("wrong_slot", ["도구를 바꾸는 부분에서만 후보를 자동으로 만들 수 있습니다."])
         if conn.execute("SELECT 1 FROM sa_pack_versions WHERE pack_version_id = %s AND status = 'locked'",
@@ -197,7 +193,7 @@ def auto_candidates_route(request: Request, slot_id: Id, pack_version_id: Annota
         needed = {c for (caps,) in conn.execute(
             "SELECT required_capabilities FROM sa_templates WHERE pack_version_id = %s",
             (pack_version_id,)) for c in caps}
-        made, skipped = auto_components(baseline, needed, has_roles=bool(roles))
+        made, skipped = auto_components(baseline, needed)
         rows = conn.execute("SELECT candidate_id, label, name, spec_hash FROM sa_candidates WHERE slot_id = %s", (slot_id,)).fetchall()
         labels, same = {r[1] for r in rows}, {r[3]: r[:3] for r in rows}
         out = []

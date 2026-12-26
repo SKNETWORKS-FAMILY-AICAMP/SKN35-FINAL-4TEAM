@@ -8,7 +8,7 @@ from conftest import load
 
 from slotagent.common import checks, contracts
 from slotagent.common.llm import FakeModel, ModelError, Reply, ToolCall
-from slotagent.common.snapshot import SnapshotError, merge_snapshot
+from slotagent.common.snapshot import merge_snapshot
 from slotagent.engine.loop import Dependencies, run_agent
 
 READS = ["list_releases", "list_workflow_runs", "list_issues", "search_code"]
@@ -64,8 +64,8 @@ def test_snapshot_gives_swapped_tools_to_the_role_that_had_them():
     swapped = snapshot(with_roles(), candidate=1)   # 자리 도구를 list_releases·list_workflow_runs·list_workflow_jobs 로
     assert swapped["roles"][0]["tools"] == ["list_releases", "list_workflow_jobs", "list_workflow_runs"]
     assert swapped["roles"][1]["tools"] == ["create_issue", "post_message"]
-    with pytest.raises(SnapshotError, match="도구 검색 후보는 다음 단계"):
-        snapshot(with_roles(), candidate=2)
+    searching = snapshot(with_roles(), candidate=2)
+    assert searching["tool_search"] and [r["tools"] for r in searching["roles"]] == [r["tools"] for r in base["roles"]]
     assert "roles" not in snapshot(load("agent_version.json"))   # 역할 없으면 예전과 같음
 
 
@@ -493,3 +493,33 @@ def test_registration_refuses_unsafe_parallel_roles(change, message):
     change(spec)
     with pytest.raises(checks.CheckError, match=message):
         checks.check_registration("spec_upload", contracts.validate("agent_spec", spec))
+
+
+def test_each_role_searches_only_its_own_hidden_tools():
+    """검색 결과에 다른 역할의 도구가 안 나오고, 숨긴 도구가 없는 역할에는 검색 도구가 없고, 다시 온 역할은 처음부터 숨김."""
+    version = with_roles(r0={"tools": ["list_releases", "list_issues"]}, r1={"tools": ["create_issue", "post_message"]})
+    version["spec"]["roles"].insert(1, {"name": "second", "instructions": "더 찾으세요.", "model": None,
+                                        "tools": ["list_workflow_runs", "search_code"], "entry": False, "final": False})
+    version["spec"]["routing"] = {"kind": "graph", "edges": [
+        {"from": "investigator", "to": "second"},
+        {"from": "second", "to": "investigator", "starts_with": "다시", "max_times": 1},
+        {"from": "second", "to": "reporter"}]}
+    checks.check_registration("spec_upload", version["spec"])
+    snap = snapshot(version, candidate=2)
+    hidden = set(snap["tool_search"]["deferred"])
+
+    def ask(n):
+        return Reply(tool_calls=(ToolCall(n, "search_tools", '{"query":"release workflow issue code 목록 조회"}'),))
+
+    fake = FakeModel([ask("a"), Reply(text="1"), ask("b"), Reply(text="다시"), Reply(text="2"), Reply(text="끝"), Reply(text="답")])
+    trace = run_agent(snap, "문항", 1, Dependencies(fake, lambda *_: "{}"), prereg=load("experiment.json")["prereg"]).trace
+    contracts.validate("trace", trace)
+    assert trace["run_outcome"] == "completed", trace
+    shown = [{t["function"]["name"] for t in r["tools"]} for r in fake.requests]
+    own = [{"list_releases", "list_issues"}, {"list_workflow_runs", "search_code"}]
+    found = [set(s["attributes"]["tool_search.found"]) for s in trace["spans"] if s["name"] == "search_tools"]
+    for turn, tools in ((0, own[0]), (2, own[1]), (4, own[0])):   # 역할을 시작할 때마다 숨김
+        assert "search_tools" in shown[turn] and shown[turn] - {"search_tools"} == tools - hidden
+    assert found[0] and found[0] <= own[0] & hidden and found[1] and found[1] <= own[1] & hidden
+    assert found[0] <= shown[1] and found[1] <= shown[3]
+    assert "search_tools" not in shown[-1]

@@ -71,8 +71,6 @@ def merge_snapshot(agent_version: Mapping[str, Any], slot: Mapping[str, Any], ca
     roles, routing = spec.get("roles"), spec.get("routing")
     whole = None
     replaced: set[str] = set()
-    if roles and comp["kind"] == "tool_search":
-        raise SnapshotError("역할이 여러 개인 에이전트의 도구 검색 후보는 다음 단계입니다 (P-18)")
     if comp["kind"] in ("tool_bundle", "custom_tool", "tool_search"):
         try:
             checks.check_component(comp, slot)

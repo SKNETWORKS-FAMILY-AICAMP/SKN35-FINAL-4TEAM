@@ -212,7 +212,8 @@ def run_agent(
     stop_on_output_truncation=False는 변경 전 trace를 재생할 때만 사용합니다.
     """
     snap = copy.deepcopy(contracts.validate("config_snapshot", snap))
-    search = ToolSearch(snap) if snap.get("tool_search") else None
+    if snap.get("tool_search"):
+        ToolSearch(snap)   # 설정이 잘못됐으면 모델을 부르기 전에 멈춤
     proxy = WriteProxy(snap, confirmation, write_scenario, deps.send_write)
     runtime = snap["runtime"]
     started = deps.clock()
@@ -221,7 +222,7 @@ def run_agent(
     answer_tool = bool(runtime.get("answer_tool"))
     # 예전 요청 dict 를 그대로 두려고 켰을 때만 넘깁니다.
     forced = {"require_tool": True} if runtime.get("require_tool_call") else {}
-    every = [*snap["tools"], *proxy.tools, *([SEARCH_TOOL] if search else []), *([SUBMIT_TOOL] if answer_tool else [])]
+    every = [*snap["tools"], *proxy.tools, *([SEARCH_TOOL] if snap.get("tool_search") else []), *([SUBMIT_TOOL] if answer_tool else [])]
     if deps.allowed_tools is not None:
         every = [tool for tool in every if tool["name"] in deps.allowed_tools]
     roles = snap.get("roles")
@@ -260,6 +261,12 @@ def run_agent(
         missing(글) 이 칸 이름을 주면 그 칸을 넣어 한 번만 다시 답하게 합니다."""
         nonlocal steps, final
         model, asked = use["model"], False
+        # 검색은 역할이 가진 도구 안에서만. 역할을 다시 실행하면 대화가 새로 시작하므로 찾은 도구도 다시 숨깁니다.
+        search = None
+        if any(t["name"] == SEARCH for t in every):
+            mine = {t["name"] for t in every}
+            search = ToolSearch({"tools": [t for t in snap["tools"] if t["name"] in mine],
+                                 "tool_search": {**snap["tool_search"], "deferred": [n for n in snap["tool_search"]["deferred"] if n in mine]}})
         for _ in range(runtime["max_steps"]):
             if steps >= runtime["max_steps"]:
                 return _Stop("agent_max_steps")
@@ -473,7 +480,7 @@ def run_agent(
             name, last = role["name"], role is roles[-1]
             calls[name] += 1
             names = set(role["tools"]) | (builtin if last or set(role["tools"]) & set(snap["write_tools"]) else set()) | ({SUBMIT} if last else set())
-            if search is not None:
+            if set(role["tools"]) & set(snap.get("tool_search", {}).get("deferred", [])):   # 숨긴 도구가 없는 역할에는 검색을 안 줌
                 names.add(SEARCH)
             parts = [task_prompt]
             for source, text in texts.items() if edges else list(texts.items())[-1:]:
