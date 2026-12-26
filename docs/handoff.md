@@ -1,5 +1,13 @@
 # 작업 인계 기록
 
+## 2026-12-26 · Claude(1번) · taemin (글로 답하는 외부 에이전트 받기, 예시 에이전트 실제 실행, 약 463원, 커밋 안 함)
+
+- 새 옵션 `eng_agent_connect.py --text-answer`(`run_push(text_answer=)`, `GatewayAttempt.accept_text`): 제출 도구를 안 부르고 정상으로 끝나면 표준 출력의 JSON 객체 하나를 답으로 받음. 문장은 답으로 바꾸지 않음(미제출). 문항 끝에 안내 한 줄이 붙어서, 켠 시행과 끈 시행은 한 결과 파일에 못 섞음. 워커(`eng_external.py`)에는 안 이음.
+- 시험: `test_eng_gateway`·`test_eng_model_relay`·`test_eng_outside_hold`·`test_eng_external`·`test_eng_agent_container` 통과, ruff 0. 전체 시험은 안 돌림.
+- 예시 `D:\final_test\any_agent_1226`(짧은 `slotagent.yaml` + `run.py`): 프레임워크 없는 Python·Node 에이전트를 격리 컨테이너+중계로 `v0.5-350-1218` dev 와 고객 함수 도구(MCP 로 감쌈)에 실제로 돌림. 문항마다 1회라 순위 근거 아님.
+- 찾은 것: `gpt-6.2-sol` 은 Chat Completions 에서 함수 도구를 거절하고 `reasoning_effort=none` 도 안 받음. Chat Completions 만 쓰는 외부 에이전트는 모델 자리만 sol 로 바꿀 수 없고 `/responses` 로 불러야 함.
+- 남은 일: 등록 화면·API 에서 YAML 받기(팀에서 이야기 중, 계약 변경 필요).
+
 ## 2026-12-25 · Claude(1번) · taemin (② 새 팩 `v0.5-350-1224-grading-review1`·채점기 0.6.1 확인, 0원, 저장소 코드 변경 없음)
 
 - 팩 해시 `7946de44…a636` 가 ② 값과 같음. 이전 팩(`1223-held20-draft`, Neon pack 9) 대비 바뀐 문항 192(dev 97·held 95), 채점 조건은 `MULTI_TARGET_APPROVAL` 5개만. 업무 자료·도구 정의 같음.

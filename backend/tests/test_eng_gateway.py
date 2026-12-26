@@ -379,6 +379,39 @@ def test_push_captures_output_on_zero_exit_without_submission(pack):
     asyncio.run(case())
 
 
+@pytest.mark.parametrize("printed, output", [
+    ('{"status": "found"}', {"status": "found"}),
+    ('{"answer": {"status": "found"}}', {"status": "found"}),
+    ('찾았습니다.\n```json\n{\n "status": "found"\n}\n```\n끝', {"status": "found"}),
+    ('기록\n{"step": 1}\n{"status": "found"}\n', {"status": "found"}),
+    ("릴리스는 v1 입니다.", None),                          # 문장을 답으로 바꾸지 않음
+    ('{"status": "a", "status": "b"}', None),              # 제출 도구와 같은 중복 키 거절
+    ('{"status": "a"}, "other": {}', None),
+    ("[1]", None),
+])
+def test_text_answer_reads_one_json_object_from_stdout(pack, printed, output):
+    code = f"import sys; assert '제출 방법' in sys.stdin.buffer.read().decode(); sys.stdout.buffer.write({printed.encode()!r})"
+
+    async def case():
+        async with connect.local_gateway(pack) as gateway:
+            return await connect.run_push(gateway, KEY, [sys.executable, "-c", code], 20, text_answer=True)
+
+    row = asyncio.run(case())
+    assert row["output"] == output and row["submitted"] == (output is not None) and row["text_answer"]
+    assert row["failure_reason"] == ("submission_missing" if output is None else "rule_failed")
+    assert row["submission"] is None if output is None else row["submission"]["origin"] == "agent_output"
+
+
+def test_text_answer_ignores_output_of_failed_run(pack):
+    async def case():
+        async with connect.local_gateway(pack) as gateway:
+            return await connect.run_push(gateway, KEY, [sys.executable, "-c", "import sys; print('{}'); sys.exit(3)"], 20,
+                                          text_answer=True)
+
+    row = asyncio.run(case())
+    assert not row["submitted"] and row["termination_reason"] == "agent_nonzero_exit"
+
+
 def test_cli_requires_explicit_local_dev_mode(capsys):
     with pytest.raises(SystemExit) as exc:
         connect.main(["--candidate", "local", "--task", CODE, "--out", "unused.jsonl", "--", sys.executable])

@@ -24,6 +24,8 @@ from slotagent.engine.loop import RunCancelled
 _CANCEL_POLL_SEC = 5.0   # 실행 중 취소·임대 상실을 보는 간격
 _SHELLS = {"cmd", "command", "powershell", "pwsh", "sh", "dash", "bash", "zsh", "fish", "wsl", "busybox"}
 _CLI_TAIL_BYTES = 4096
+_ANSWER_BYTES = 64 * 1024   # 글로 답하는 에이전트의 표준 출력에서 볼 끝부분
+TEXT_ANSWER_NOTE = "\n\n【제출 방법】\nsubmit_answer 도구를 쓸 수 없으면, 마지막에 답 JSON 객체 하나만 출력하세요."
 _SECRET_ENV_NAME = re.compile(r"API_KEY|ACCESS_KEY|PRIVATE_KEY|TOKEN|PASSWORD|PASSWD|SECRET|AUTH|CREDENTIAL|COOKIE|DSN|DATABASE_URL")
 # 프로그램을 띄우는 데 필요한 것만. 나머지(DB 주소·API 키 등)는 이름을 몰라도 넘어가지 않습니다.
 _HOST_ENV = {"PATH", "PATHEXT", "SYSTEMROOT", "SYSTEMDRIVE", "WINDIR", "COMSPEC", "TEMP", "TMP", "TMPDIR", "HOME", "HOMEDRIVE",
@@ -129,7 +131,7 @@ async def _until_done(process, stdin, cancelled):
 
 async def _push(trial, command, stdin, url, *, capture_cli_output: bool, model_url: str | None = None,
                 hide_env: Collection[str] = (), agent_env: dict[str, str] | None = None,
-                container: AgentContainer | None = None, cancelled=None) -> tuple[str | None, dict]:
+                container: AgentContainer | None = None, cancelled=None, text_answer: bool = False) -> tuple[str | None, dict]:
     # 이름 하나(글자열)나 None 도 받음. 윈도우는 이름의 대소문자를 안 가림
     hidden = {name.upper() for name in ([hide_env] if isinstance(hide_env, str) else hide_env or ())}
     # DOCKER_* 는 docker CLI 자신이 씁니다. 컨테이너 안으로는 아래 names 만 들어갑니다.
@@ -156,10 +158,10 @@ async def _push(trial, command, stdin, url, *, capture_cli_output: bool, model_u
         command, container_name = container.wrap(command, names, stdin=stdin is not None)
     secrets = {value.encode() for name, value in (*os.environ.items(), *env.items())
                if value and (_SECRET_ENV_NAME.search(name.upper()) or name.upper() in hidden)} if capture_cli_output else set()
-    tail_limit = _CLI_TAIL_BYTES + max(map(len, secrets), default=0)
+    tail_limit = max(_CLI_TAIL_BYTES + max(map(len, secrets), default=0), _ANSWER_BYTES if text_answer else 0)
     tails = {"stdout_tail": bytearray(), "stderr_tail": bytearray()}
     readers = []
-    redirect = subprocess.PIPE if capture_cli_output else subprocess.DEVNULL
+    redirect = subprocess.PIPE if capture_cli_output or text_answer else subprocess.DEVNULL
     windows = os.name == "nt"
     job = None
     process = None
@@ -179,7 +181,7 @@ async def _push(trial, command, stdin, url, *, capture_cli_output: bool, model_u
             native = process._transport.get_extra_info("subprocess")
             job.assign(native)
             job.resume(native)
-        if capture_cli_output:
+        if capture_cli_output or text_answer:
             readers = [asyncio.create_task(_read_tail(stream, tail, tail_limit))
                        for stream, tail in zip((process.stdout, process.stderr), tails.values(), strict=True)]
         await asyncio.wait_for(_until_done(process, stdin, cancelled), timeout=trial.remaining_sec())
@@ -216,6 +218,8 @@ async def _push(trial, command, stdin, url, *, capture_cli_output: bool, model_u
         if container_name is not None:
             await asyncio.to_thread(container.remove, container_name)
 
+    if text_answer and reason is None:   # 시간 안에 정상으로 끝난 실행만. 도구로 이미 제출했으면 그 답이 우선
+        trial.accept_text(bytes(tails["stdout_tail"]).decode("utf-8", errors="replace"))
     diagnostics = {"exit_code": process.returncode if process is not None else None}
     if launch_error is not None:
         diagnostics["launch_error"] = launch_error
@@ -236,12 +240,13 @@ def _command(gateway, template, prompt, agent_env, container) -> tuple[list[str]
 
 async def launch(gateway: Gateway, trial, template: list[str], *, container: AgentContainer | None = None,
                  agent_env: dict[str, str] | None = None, hide_env: Collection[str] = (),
-                 capture_cli_output: bool = False, cancelled=None) -> tuple[str | None, dict]:
+                 capture_cli_output: bool = False, cancelled=None, text_answer: bool = False) -> tuple[str | None, dict]:
     """열어 둔 시행에 CLI 를 붙여 끝까지 돌립니다. (끝난 사유, 진단)."""
-    command, stdin = _command(gateway, template, trial.task["prompt"], agent_env, container)
+    prompt = trial.task["prompt"] + (TEXT_ANSWER_NOTE if text_answer else "")
+    command, stdin = _command(gateway, template, prompt, agent_env, container)
     return await _push(trial, command, stdin, gateway.url, capture_cli_output=capture_cli_output,
                        model_url=gateway.model_url if gateway.relay else None, hide_env=hide_env,
-                       agent_env=agent_env, container=container, cancelled=cancelled)
+                       agent_env=agent_env, container=container, cancelled=cancelled, text_answer=text_answer)
 
 
 def end_reason(trial, launched: str | None) -> str | None:
@@ -269,8 +274,9 @@ async def run_push(gateway: Gateway, key: TrialKey, template: list[str], timeout
                    *, capture_cli_output: bool = False, hide_env: Collection[str] = (),
                    agent_env: dict[str, str] | None = None, roles: list[dict] | None = None,
                    container: AgentContainer | None = None, handoff: dict | None = None, memo: dict | None = None,
-                   max_steps: int | None = None) -> dict:
-    """max_steps: 모델 호출 + 도구 호출 상한(우리 엔진과 같음). 모델 호출을 세야 해서 중계가 있을 때만 씁니다."""
+                   max_steps: int | None = None, text_answer: bool = False) -> dict:
+    """max_steps: 모델 호출 + 도구 호출 상한(우리 엔진과 같음). 모델 호출을 세야 해서 중계가 있을 때만 씁니다.
+    text_answer: 제출 도구를 안 부르고 끝나면 표준 출력의 JSON 객체를 답으로 받음. 문항 끝에 TEXT_ANSWER_NOTE 를 붙입니다."""
     if max_steps is not None and gateway.relay is None:
         raise ValueError("단계 한도는 모델 중계를 켰을 때만 쓸 수 있습니다.")
     if memo is not None and container is not None and memo["image_id"] != container.image_id:
@@ -281,10 +287,10 @@ async def run_push(gateway: Gateway, key: TrialKey, template: list[str], timeout
         trial.max_steps = max_steps
         trial.before_model = lambda: "agent_max_steps" if trial.out_of_steps() else None
         reason, diagnostics = await launch(gateway, trial, template, container=container, agent_env=agent_env,
-                                           hide_env=hide_env, capture_cli_output=capture_cli_output)
+                                           hide_env=hide_env, capture_cli_output=capture_cli_output, text_answer=text_answer)
         ended = end_reason(trial, reason)
         if ended not in (None, "agent_crash"):   # 그 밖에는 더 자세한 실행 사유(agent_launch_failed 등)를 그대로 둠
             reason = ended
         return {**trial.result(termination_reason=reason, relay=gateway.relay,
                                sealed=container is not None and gateway.relay is not None, clean=clean), "cli_diagnostics": diagnostics,
-                "max_steps": max_steps, "isolation": container.evidence if container is not None else {"kind": "none"}}
+                "max_steps": max_steps, **({"text_answer": True} if text_answer else {}), "isolation": container.evidence if container is not None else {"kind": "none"}}
