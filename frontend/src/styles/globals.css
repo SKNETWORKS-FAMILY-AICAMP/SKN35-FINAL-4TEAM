@@ -742,3 +742,56 @@ body:has(.sticky-actions) .slotbot-launcher + .chat.open { bottom: 168px; height
 .compare-menu-list hr { border: 0; border-top: 1px solid var(--line); margin: 6px 0; }
 .service-tags .tool-rest { background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); }
 .agent-grid > button.select-card { display: flex; flex-direction: column; justify-content: flex-start; }
+
+/* 등록 2단계 도구 확인 · 1안: 숫자 요약, 바꾸는 도구만 목록, 쓰기 방식 카드 */
+.tool-lead { margin: 0 0 14px; font-size: 14.5px; color: var(--ink2); }
+.tool-counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+.tool-counts div { padding: 14px 16px; border-radius: 14px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
+.tool-counts small { display: block; font-size: 12.5px; color: var(--muted); }
+.tool-counts b { font-size: 24px; letter-spacing: -0.02em; }
+.tool-counts .w b { color: var(--amber); }
+.tool-check { padding: 18px 20px; }
+.tool-check h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 16px; }
+.tool-check .tool-safety-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.tool-check .tool-safety-row:first-of-type { border-top: 0; }
+.tool-check .tool-safety-name { display: flex; align-items: center; gap: 8px; min-width: 0; overflow-wrap: anywhere; font-family: Consolas, "D2Coding", monospace; font-weight: 600; font-size: 14px; }
+.pill.tool-unknown { background: #fde8e8; color: #a3342c; font-family: inherit; }
+.pill.tool-best { margin-left: 6px; background: var(--greenSoft); color: var(--green); }
+.access-seg { display: inline-flex; margin-left: auto; padding: 3px; gap: 2px; border-radius: 10px; background: var(--subtle); flex: none; }
+.access-seg label { position: relative; padding: 5px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; }
+.access-seg input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.access-seg label:has(input:focus-visible) { outline: 2px solid var(--brand); outline-offset: 1px; }
+.access-seg label.on { background: var(--card); box-shadow: 0 1px 3px rgb(7 26 56 / 12%); }
+.access-seg label.on.read { color: var(--green); }
+.access-seg label.on.write { color: var(--amber); }
+.tool-quiet { margin-top: 6px; border-top: 1px solid var(--line); }
+.write-policy.card { margin-top: 14px; padding: 18px 20px; border: 0; }
+.write-policy.card legend { float: left; width: 100%; margin-bottom: 10px; font-size: 16px; font-weight: 700; }
+.write-picks { clear: both; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.write-pick { display: flex; gap: 10px; align-items: flex-start; padding: 14px 16px; border-radius: 14px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; }
+.write-pick.on { box-shadow: inset 0 0 0 2px var(--brand); background: var(--brandSoft); }
+.write-pick.off { opacity: 0.55; cursor: not-allowed; }
+.write-pick input { margin-top: 4px; }
+.write-pick b { display: block; font-size: 15px; }
+.write-pick small { display: block; margin-top: 2px; font-size: 13px; color: var(--ink2); }
+.write-policy .write-safe { margin-top: 12px; }
+@media (max-width: 720px) { .tool-counts, .write-picks { grid-template-columns: 1fr; } .tool-check .tool-safety-row { flex-wrap: wrap; } }
+
+/* 등록 완료 · 1안: 비교할 부분 타일 */
+.receipt-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin: 12px 0 4px; }
+.receipt-tile { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border-radius: 14px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); text-decoration: none; transition: box-shadow 0.15s, transform 0.15s; }
+.receipt-tile:hover, .receipt-tile:focus-visible { box-shadow: inset 0 0 0 2px var(--brand); transform: translateY(-1px); outline: none; }
+.receipt-tile b { font-size: 15px; }
+.receipt-tile small { font-size: 12.5px; color: var(--muted); }
+.receipt-tile span { margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--brand); }
+.receipt-tile.whole { background: var(--ink); color: var(--card); box-shadow: none; }
+.receipt-tile.whole small { color: color-mix(in srgb, var(--card) 70%, transparent); }
+.receipt-tile.whole span { color: var(--card); }
+.receipt-tile.whole:hover, .receipt-tile.whole:focus-visible { box-shadow: 0 0 0 3px var(--brandSoft); }
+.receipt-check { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); font-size: 13.5px; color: var(--ink2); }
+.receipt-check svg { flex: none; margin-top: 2px; color: var(--amber); }
+.receipt-foot { justify-content: space-between; align-items: center; }
+.receipt-tech { font-size: 12.5px; color: var(--muted); }
+.receipt-tech summary { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .receipt-tile { transition: none; } .receipt-tile:hover { transform: none; } }
+@media (max-width: 720px) { .receipt-tiles { grid-template-columns: 1fr 1fr; gap: 8px; } .receipt-tile { padding: 11px 12px; } .receipt-tile b { font-size: 14px; } .receipt-tile span { margin-top: 4px; } }
