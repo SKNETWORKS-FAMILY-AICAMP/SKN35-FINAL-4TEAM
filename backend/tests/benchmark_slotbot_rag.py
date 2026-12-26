@@ -111,7 +111,7 @@ def matched(refs, c):
     return all(x in refs for x in c["expected"]) if c.get("require_all") else bool(set(refs) & set(c["expected"]))
 
 
-def authorized_semantic(cases, envfile, out):
+def authorized_semantic(cases, envfile, out, *, allow_network=True):
     from dotenv import dotenv_values
     from openai import OpenAI
 
@@ -142,6 +142,8 @@ def authorized_semantic(cases, envfile, out):
         mapping = dict(zip(queries, vectors[len(docs) :], strict=True))
         print(f"Reusing {len(vectors)} cached vectors; no billable embedding request", flush=True)
         return guide_hybrid.SemanticVectorScorer(vectors[: len(docs)], mapping.__getitem__)
+    if not allow_network:
+        raise RuntimeError("Matching embedding cache required; network disabled")
     key = dotenv_values(envfile).get("OPENAI_API_KEY")
     if not key:
         raise RuntimeError("OPENAI_API_KEY not configured")

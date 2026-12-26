@@ -20,7 +20,7 @@ from slotagent.chatbot.guide_answer import GuideAnswerer
 from slotagent.common.llm import ModelError, ProviderModel
 
 
-def extend_cache(base, fresh, envfile, out):
+def extend_cache(base, fresh, envfile, out, *, allow_network=True):
     from dotenv import dotenv_values
     from openai import OpenAI
 
@@ -53,6 +53,8 @@ def extend_cache(base, fresh, envfile, out):
         vectors = saved["vectors"]
         print(f"Reused {len(vectors)} new-question vectors", flush=True)
     else:
+        if not allow_network:
+            raise RuntimeError("Matching holdout query cache required; network disabled")
         key = dotenv_values(envfile).get("OPENAI_API_KEY")
         if not key:
             raise RuntimeError("OPENAI_API_KEY not configured")
@@ -177,7 +179,7 @@ def main():
     fresh = holdout_cases()
     (args.out / "holdout_cases.json").write_text(json.dumps(fresh, ensure_ascii=False, indent=2), encoding="utf-8")
     # No network permitted when the base cache is missing.
-    base = b.authorized_semantic(old, Path("unused"), args.base_cache)
+    base = b.authorized_semantic(old, Path("unused"), args.base_cache, allow_network=False)
     baseline = b.run(old, "C1-regression", "C1", True, base, args.out)
     b.run(fresh, "A-holdout", "A", False, None, args.out)
     b.run(fresh, "C0-holdout", "C0", True, None, args.out)

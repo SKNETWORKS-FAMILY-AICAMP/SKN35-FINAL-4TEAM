@@ -87,3 +87,32 @@ $env:PYTHONUTF8 = "1"
 ```
 
 Without the two optional flags this performs the offline regression only. Live mode is explicitly approved for up to 20 GPT-5.4-mini generations and new synthetic embeddings. No retry or judge model; only guide hits are sent for generation. The actual provider response status, exact validated quotes, expected heading checks and token counts are logged to `live-quality.json`. Review factual correctness, completeness, helpfulness and safe rejection manually; a citation check alone is insufficient. Host OpenAI DNS is unavailable; no new paid request was made here. C1 semantic scorer remains benchmark-injection-only, so deployment requires a separate design and approval.
+
+## C2 runtime-ready candidate (2026-12-26, opt-in only)
+
+The user ran C1 with 57 additional synthetic question embeddings (1,431 tokens) and 15 real GPT-5.4-mini generations. The new holdout scored 33/36, 15/15 generated with evidence check, 5/5 negatives avoided guide generation; manual review found no material factual conflict with the public manual. These are limited sample results, not full answer accuracy.
+
+C2 closes holdout IDs 201 (tool-swap comparison scope), 208 (API diagnosis limitations) and 221 (account password-reset particle). No exact question answer is hardcoded; selected authoritative headings are public manual sections. Cached actual vectors and the runtime document artifact yielded 85/100 + 42/46 + 36/36 = 163/182 (89.56%), all HTTP 200; zero C1-pass regressions. Out-of-scope 28/28, multi-turn 26/26, guard routes 12/12. Nineteen existing failures remain. The 36 cases are now a regression set, not untouched holdout.
+
+Runtime candidate:
+- Default A still uses current BM25; C2 is separately opt-in via `SLOTAGENT_GUIDE_SEARCH_MODE=C2` and `SLOTAGENT_GUIDE_ROUTING_V2=1`. No change to operating .env, remote branches or AWS.
+- `guide_document_vectors.json` contains only the 59 public manual vectors (text-embedding-3-small, 512 dimensions, normalized). Fingerprint includes model/dimension and ordered exact section text; a mismatched, missing or malformed artifact falls back, never re-embeds the manual on user requests. The existing image copies backend/src, so the artifact is included. The test-only query vectors are not committed.
+- Real query provider sends a single query to the fixed OpenAI endpoint; no raw question is persisted by the embedding cache. In-memory hash/vector cache: max 256 entries, five-minute TTL, 3s SDK timeout, zero retries, 30s circuit cooldown; concurrent busy scorer immediately falls back. Guard checks and exact public FAQ handling stay active in fallback. Normal chat persistence policy remains unchanged for allowed text.
+- Additional credential patterns (assignment, Bearer/JWT, URL passwords, natural labeled password values) are blocked by the shared chat ingress before model calls and message persistence in C2, and checked again before embedding and guide generation. This is heuristic detection, not a comprehensive DLP guarantee. Normal security questions stay available. No raw secrets or external error details are emitted by the scorer. Outbound user queries may still contain other sensitive business/personal details; deployment approval must account for that.
+- Tests inject actual cached query vectors into the production scorer; request configuration and fault cases use synthetic provider mocks. Real C2 API connectivity and AWS behavior are not yet verified. No new paid calls for this revision.
+
+Offline verification:
+
+```powershell
+$r = "$HOME\Documents\ChatGPT\최종 프로젝트\tmp\slotbot-hybrid-rag-1226"
+$env:PYTHONPATH = "$r\backend\src;$r\backend\tests"
+$env:PYTHONUTF8 = "1"
+& "C:\sk-encoa\SKN35-FINAL-4TEAM\backend\.venv\Scripts\python.exe" -u "$r\backend\tests\benchmark_slotbot_rag_runtime.py" `
+  --base-cache "$HOME\Documents\ChatGPT\최종 프로젝트\tmp\rag-hybrid-verified-1226" `
+  --holdout-cache "$HOME\Documents\ChatGPT\최종 프로젝트\tmp\rag-hybrid-guarded-1226" `
+  --out "$HOME\Documents\ChatGPT\최종 프로젝트\tmp\rag-hybrid-runtime-1226"
+```
+
+Optional `--export-public-cache` rebuilds the checked-in artifact from matching previously verified vectors and cannot make an external request. When the manual changes, obtain new public-document vectors via an explicitly authorized workflow before release; otherwise C2 safely falls back.
+
+Related non-DB backend regression: 245 passed, 3 deselected (guide, routing, API, runtime), plus 16 passed, 4 skipped (answers/statistics/intake/live opt-in). Ruff passed. The comprehensive related DB-inclusive regression was blocked by a 120s PostgreSQL initdb timeout in the restricted environment, before tests could run, and is not claimed complete. Use the existing dedicated native PostgreSQL harness on the user's PC without `--live` to finish. No Neon, service DB, or actual deployment used.

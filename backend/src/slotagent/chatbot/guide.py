@@ -246,7 +246,10 @@ def search_public(question: str) -> tuple[GuideHit, ...]:
         return index.search(question)
     if mode == "B":
         return guide_hybrid.normalized_hits(index, question)
-    scorer = guide_hybrid.offline_scorer() if mode == "C0" else guide_hybrid.semantic_scorer()
+    if mode == "C2":
+        scorer = guide_hybrid.runtime_scorer()
+    else:
+        scorer = guide_hybrid.offline_scorer() if mode == "C0" else guide_hybrid.semantic_scorer()
     return guide_hybrid.search(index, question, scorer)
 
 

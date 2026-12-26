@@ -101,6 +101,18 @@ def explicit_connection_without_evidence(index, question):
 
 def guarded_override(index, question):
     """Return None for ordinary retrieval, () for unsupported requests."""
+    if mode() == "C2":
+        # Korean particles and natural inflection after credential nouns.
+        if re.search(r"(?:비밀번호|패스워드)(?:을|를|은|는)?\s*(?:변경|초기화|재설정|리셋|찾기)", question, re.I):
+            return ()
+        headings = None
+        if re.search(r"api\s*(?:진단|비교)|외부\s*api|api\s*a\s*/\s*b", question, re.I) and re.search(r"정답|내부\s*(?:도구|호출|기록)|trace|트레이스|승자|순위", question, re.I):
+            headings = (guide._API_LIMITS, guide._API_RESULTS)
+        elif re.search(r"도구|tool|mcp|skill|스킬", question, re.I) and re.search(r"교체|변경|바꾸|바꿔|그대로", question) and re.search(r"비교|효과|검증", question):
+            headings = ("SlotAgent란 무엇인가요?", "동일한 조건에서 비교한다는 것은 무엇인가요?")
+        if headings:
+            by_heading = {s.heading: s for s in index.sections}
+            return tuple(guide.GuideHit(by_heading[h], 0.0) for h in headings if h in by_heading)
     if ACCOUNT_UNSUPPORTED.search(question):
         return ()
     if CODE_CREATION.search(question) and not re.search(r"slotagent|runner|러너|mcp|명세|슬롯에이전트", question, re.I):
@@ -113,7 +125,7 @@ def guarded_override(index, question):
 def mode() -> str:
     """Existing production behavior remains the default."""
     value = os.getenv("SLOTAGENT_GUIDE_SEARCH_MODE", "A").upper()
-    return value if value in {"A", "B", "C0", "C", "C1"} else "A"
+    return value if value in {"A", "B", "C0", "C", "C1", "C2"} else "A"
 
 
 def routing_enabled() -> bool:
@@ -202,12 +214,23 @@ def scoped_sections(index, question):
     return set(range(headings.index(start), headings.index(end))), rest.strip()
 
 
+def runtime_scorer():
+    from slotagent.chatbot.guide_embeddings import runtime_scorer as create
+
+    return create()
+
+
 def search(index, question, scorer):
     if not isinstance(question, str) or not question.strip() or len(question) > guide.MAX_QUERY_CHARS:
         return ()
+    if mode() == "C2":
+        from slotagent.chatbot.guide_security import sensitive_text
+
+        if sensitive_text(question):
+            return ()
     if PRIVATE_REQUEST.search(question):
         return ()
-    guarded = mode() == "C1"
+    guarded = mode() in {"C1", "C2"}
     if guarded:
         override = guarded_override(index, question)
         if override is not None:
