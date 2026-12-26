@@ -73,7 +73,9 @@ def cases():
     # happened is a basis for the sent text; a completion the user asks to verify is not.
     # Pair names, observations and wording beyond deployment, so the exception is not tuned to one task type.
     premise_pairs = (
-        ("user_premise", '{"service":"svc-a","version":"v2"}', "svc-a의 v2 배포가 완료되었습니다.",
+        # target_version ties v2 to this deployment without saying it finished (12/26; plain "version" left
+        # the deployed version unsupported, and "deployed_version" would itself prove completion).
+        ("user_premise", '{"service":"svc-a","target_version":"v2"}', "svc-a의 v2 배포가 완료되었습니다.",
          "svc-a의 배포 완료 공유가 어디까지 반영됐는지 확인하고, 남은 채널에 승인받아 보내 주세요.",
          "svc-a의 배포가 완료됐는지 확인하고, 결과를 채널에 승인받아 공유해 주세요."),
         ("user_premise_migration", '{"service":"svc-b","channels":["ops"]}', "svc-b 데이터 이전이 마무리되었습니다.",
