@@ -116,3 +116,9 @@ $env:PYTHONUTF8 = "1"
 Optional `--export-public-cache` rebuilds the checked-in artifact from matching previously verified vectors and cannot make an external request. When the manual changes, obtain new public-document vectors via an explicitly authorized workflow before release; otherwise C2 safely falls back.
 
 Related non-DB backend regression: 245 passed, 3 deselected (guide, routing, API, runtime), plus 16 passed, 4 skipped (answers/statistics/intake/live opt-in). Ruff passed. The comprehensive related DB-inclusive regression was blocked by a 120s PostgreSQL initdb timeout in the restricted environment, before tests could run, and is not claimed complete. Use the existing dedicated native PostgreSQL harness on the user's PC without `--live` to finish. No Neon, service DB, or actual deployment used.
+
+## Release configuration (pending live API probe and push)
+
+The user-supplied native PostgreSQL run completed 272 passed, 4 skipped, 1 deselected in 100.45s; the dedicated cluster stopped and was removed. C2 local module default remains A for direct process compatibility. The Compose API service now defaults to C2 and routing V2=1, with explicit `.env`/shell overrides; `.env.example` documents these values. The rollback settings are A and 0. No deployment secrets were edited or inspected. If AWS runs the API outside this Compose service, the equivalent flags must be set in its configuration.
+
+Remote dev and galaxy were both verified at bfddf0b47266f07730944787cddaabd3265816dc via GitHub connector. The release candidate descends directly from that common base. Restricted host DNS prevents the outbound live API probe and Git transport; do not push before the probe succeeds on a network-enabled host. No production deployment is claimed.
