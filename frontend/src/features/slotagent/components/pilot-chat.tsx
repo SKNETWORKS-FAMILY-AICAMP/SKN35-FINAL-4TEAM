@@ -54,7 +54,7 @@ export function PilotChat({ context, handoff, sourceThreadId }: PilotChatProps) 
   }
 
   return <section className="card mt-4">
-    <h2>SlotBot으로 실험 준비</h2>
+    <h2>ChatBot으로 실험 준비</h2>
     {error && <p role="alert" className="err">{error}</p>}
     {!pending && handoff && <div>
       <p>실험 #{handoff.experiment_id}의 비교 맥락을 이어받아요.</p>
@@ -78,6 +78,7 @@ export function PilotChat({ context, handoff, sourceThreadId }: PilotChatProps) 
         {!!pending.goal.focus?.length && <p>비교 기준: {pending.goal.focus.map((axis) => priorityLabel[axis] ?? axis).join(", ")}</p>}
       </>}
       {pending?.kind === "plan" && <>
+        {pending.summary.split && <p>평가 문항: {pending.summary.split === "dev" ? "연습 문항" : "최종 평가 문항"}</p>}
         <p>후보 {pending.summary.candidates.map((id) => `#${id}`).join(", ")} · 문항 {pending.summary.n_tasks}개 · 반복 {pending.summary.reps}회 · 총 {pending.summary.trials}회</p>
         {pending.summary.reason && <p>{pending.summary.reason}</p>}
       </>}

@@ -209,7 +209,7 @@ def build(backend: Backend, brain: Brain) -> StateGraph:
         if len(base) != 1 or not others:
             return _blocked("candidates", "no_candidates", {"baseline": len(base), "others": len(others)})
         try:
-            picked = brain.pick(state["goal"], others)
+            picked = brain.pick(state["goal"], rows)
         except ModelError as e:
             return _blocked("candidates", "model_error", str(e))
         allowed = {r["candidate_id"] for r in others}
@@ -217,8 +217,16 @@ def build(backend: Backend, brain: Brain) -> StateGraph:
         ids = [i for i in dict.fromkeys(x for x in picked.get("candidate_ids", []) if _is_id(x)) if i in allowed][:MAX_PICK]
         if not ids:
             return _blocked("candidates", "no_pick", picked.get("reason"))
+        # Only describe actual IDs; model-generated reasons may contradict the fixed baseline.
+        def candidate_label(candidate_id):
+            row = next(r for r in rows if r["candidate_id"] == candidate_id)
+            return f'{row.get("label", "")} (#{candidate_id})'.strip()
+
+        reason = (f"기준 후보 {candidate_label(base[0])}는 항상 포함하고, 비교 후보 "
+                  + ", ".join(candidate_label(i) for i in ids)
+                  + "를 같은 평가 조건에서 비교합니다. 성능과 비용 차이는 실행 후 확인할 수 있어요.")
         return Command(goto="propose", update={
-            "candidate_ids": base + ids, "pick_reason": picked.get("reason", ""),
+            "candidate_ids": base + ids, "pick_reason": reason,
             "pool": {"baseline": base[0], "allowed": sorted(allowed)},
         })
 
@@ -262,6 +270,7 @@ def build(backend: Backend, brain: Brain) -> StateGraph:
         ans = _answer(interrupt({"kind": "plan", "hash": state["approval_hash"], "summary": {
             "candidates": create["candidates"], "n_tasks": out.get("n_tasks"), "trials": out.get("trials"),
             "reps": create["reps"], "budget_krw": create.get("budget_krw"),
+            "split": state.get("split", "held"),
             "estimated_cost_krw": "산정 전",  # propose() 가 비용을 돌려주지 않음 (설계 7절 7)
             "reason": state.get("pick_reason", ""), "edit_error": state.get("edit_error"),
         }}))

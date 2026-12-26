@@ -1,6 +1,6 @@
 "use client";
 
-import { Download } from "lucide-react";
+import { ReportDownload } from "./report-download";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ApiError, getComparisonSummary, getFinalReport, getStatus } from "../api";
@@ -9,6 +9,14 @@ import { ImproveDrafts } from "./improve-drafts";
 import { TrialEvidence } from "./trial-evidence";
 
 const VERDICT = { adopt: "채택", conditional: "조건부 채택", hold: "판단 보류", reject: "기각" } as const;
+const RESTRICTED_SUCCESS = "표시 제한";
+
+// Match the PDF comparison-evidence display policy without changing stored measurements.
+function comparisonEvidenceText(text: string, restricted: boolean) {
+  if (!restricted || !(/%p|성공률|정답률/.test(text))) return text;
+  const parts = text.split(" · ").filter((part) => !/%|성공률|정답률/.test(part));
+  return "성공률 비교 수치 표시 제한" + (parts.length ? ` · ${parts.join(" · ")}` : "");
+}
 
 export function LiveResult({ experimentId }: { experimentId: number }) {
   const [finalResult, setFinalResult] = useState<Awaited<ReturnType<typeof getFinalReport>> | null>(null);
@@ -27,12 +35,16 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
   // 에이전트끼리 비교한 상대 후보는 label 이 "V<버전 번호>"라서, 화면에는 에이전트 이름으로 보인다.
   const candidateNames = new Map((content?.candidates ?? []).map((candidate) => [candidate.label, candidate.name] as const));
   const shown = (label: string) => /^V\d+$/.test(label) ? candidateNames.get(label) ?? label : label;
+  // 비교표는 "A → B" 기호만으로는 어느 에이전트인지 몰라서 이름을 옆에 붙인다
+  const named = (label: string) => { const name = candidateNames.get(label); return !name || shown(label) === name ? shown(label) : `${label} · ${name}`; };
   const comparisonLabels = new Map(result?.comparisons.map(({ comparison_id, label, baseline_label }) =>
     [comparison_id, `${shown(label)} − ${shown(baseline_label)}`] as const,
   ));
   const detail = content?.detail;
-  const restrictRawScope = (content?.premises ?? []).some((item) => item.includes("HTTP MCP 포함"))
-    || (content?.evidence ?? []).some((item) => String(item.text).includes("격리 기록 미확인"));
+  const restrictRawScope = (content?.premises ?? []).some((item) => item.includes("HTTP MCP 포함") || item.includes("고객 실행 환경"))
+    || (content?.evidence ?? []).some((item) => String(item.text).includes("격리 기록 미확인"))
+    || (content?.comparison_table ?? []).some((pair) => pair.rows.some((row) =>
+      row.metric === "성공률" && row.change === RESTRICTED_SUCCESS));
   const monthlyCandidates = content?.candidates ?? [];
   const baselineMonthly = monthlyCandidates.find((candidate) => candidate.role === "baseline")?.monthly_cost_krw;
   const monthlyWon = (value: number) => value.toLocaleString("ko-KR", { maximumFractionDigits: 2 });
@@ -96,9 +108,7 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 id="live-report-title" tabIndex={-1}>{current?.data.kind === "prompt" ? "프롬프트 비교 · A/P"
           : current?.data.kind === "tool" ? "도구 비교 · A/S" : "실험 결과"}</h1>
-        {content && report && <Button asChild>
-          <a href={`/api/reports/${report.report_id}/pdf`}><Download size={16} /> 리포트 PDF 다운로드</a>
-        </Button>}
+        {content && report && <ReportDownload reportId={report.report_id} experimentId={experimentId} />}
       </div>
       {content ? <>
         <h2>상단 요약</h2>
@@ -110,15 +120,16 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
           {content.comparison_table?.length ? content.comparison_table.map((pair) => (
             <div key={`${pair.baseline_label}-${pair.candidate_label}`} className="mt-3 overflow-x-auto">
               <table className="w-full min-w-[720px] border-collapse text-sm">
-                <caption className="pb-2 text-left font-semibold">{shown(pair.baseline_label)} → {shown(pair.candidate_label)} · {VERDICT[pair.verdict]}</caption>
+                <caption className="pb-2 text-left font-semibold">{named(pair.baseline_label)} → {named(pair.candidate_label)} · {VERDICT[pair.verdict]}</caption>
                 <thead className="bg-slate-100 dark:bg-slate-800"><tr>
-                  {["지표", `기준 ${shown(pair.baseline_label)}`, `후보 ${shown(pair.candidate_label)}`, "차이", "신뢰구간", "근거 / 조건"].map((title) =>
+                  {["지표", `기준 ${named(pair.baseline_label)}`, `후보 ${named(pair.candidate_label)}`, "차이", "신뢰구간", "근거 / 조건"].map((title) =>
                     <th key={title} scope="col" className="border px-2 py-2 text-left">{title}</th>)}
                 </tr></thead>
                 <tbody>{pair.rows.map((row) => <tr key={row.metric}>
                   <th scope="row" className="border px-2 py-2 text-left font-medium">{row.metric}</th>
-                  {[row.baseline, row.candidate, row.change, row.interval, row.note].map((value, index) =>
-                    <td key={index} className="border px-2 py-2 align-top">{value}</td>)}
+                  {[row.baseline, row.candidate, row.change, row.interval].map((value, index) =>
+                    <td key={index} className="border px-2 py-2 align-top">{restrictRawScope && row.metric === "성공률" ? RESTRICTED_SUCCESS : value}</td>)}
+                  <td className="border px-2 py-2 align-top">{row.note}</td>
                 </tr>)}</tbody>
               </table>
             </div>
@@ -149,7 +160,8 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
         <ul>{content.evidence.filter((entry) => typeof entry.trial_id !== "number" && !String(entry.text).startsWith("판단 보류 · 추가 필요 유형/비용"))
           .map((entry, index) => {
             const label = typeof entry.comparison_id === "number" ? comparisonLabels.get(entry.comparison_id) : undefined;
-            return <li key={index}>{label && <strong>{label} · </strong>}{String(entry.text)}</li>;
+            const text = comparisonEvidenceText(String(entry.text), restrictRawScope && typeof entry.comparison_id === "number");
+            return <li key={index}>{label && <strong>{label} · </strong>}{text}</li>;
           })}</ul>
           <section className="mt-4">
             <h2>범위 밖 비율 및 공통 범위 성공률</h2>
@@ -199,14 +211,14 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
           <TrialEvidence experimentId={experimentId} analysisId={result?.analysisId} evidence={content.evidence} />
           <ImproveDrafts key={`drafts-${experimentId}`} experimentId={experimentId} />
         <Button variant="outline" className="mt-4" onClick={openSlotBot}>
-          SlotBot에게 실험 결과 묻기
+          ChatBot에게 실험 결과 묻기
         </Button>
       </> : reportError ? <>
         <p role="alert">{reportError}</p>
         {subscriptionRequired
           ? <Button asChild><a href="/pricing">Plus 구독 안내</a></Button>
           : <Button variant="outline" onClick={() => { setReportError(""); setRetry(retry + 1); }}>리포트 다시 불러오기</Button>}
-        {subscriptionRequired && <Button variant="outline" onClick={openSlotBot}>SlotBot에게 실험 결과 묻기</Button>}
+        {subscriptionRequired && <Button variant="outline" onClick={openSlotBot}>ChatBot에게 실험 결과 묻기</Button>}
       </> : <p role="status">리포트를 불러오는 중이에요.</p>}
     </section>
   );

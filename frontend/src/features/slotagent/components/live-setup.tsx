@@ -5,8 +5,7 @@ import { Button } from "@/components/ui/button";
 import type { ListCandidatesResponse, PlanProposalRequest, PlanProposalResponse, RegisterAgentResponse } from "@/types/contracts";
 import { ApiError, autoCandidates, createExperiment, listCandidates, listOpponents, proposePlan, registerAgent, registerCandidate, type Opponent } from "../api";
 import { getAccount } from "../auth";
-import { PilotChat } from "./pilot-chat";
-import { openSlotBot } from "./global-slotbot";
+import { usePublishSlotBotSetup } from "./slotbot-setup-context";
 
 // 실제 API 로 등록 → 후보 → 계획 제안 → 초안. 입력은 계약 모양 JSON 그대로 (검사는 백엔드가 함).
 function parse(text: string): unknown {
@@ -28,6 +27,7 @@ export function LiveSetup() {
   const [candidateList, setCandidateList] = useState<ListCandidatesResponse | null>(null);
   const [candidateError, setCandidateError] = useState("");
   const [practice, setPractice] = useState(false);
+  const [smoke, setSmoke] = useState(false);
   const [skipped, setSkipped] = useState<string[]>([]);
   const [registered, setRegistered] = useState<{ version: number; slot: number } | null>(null);
   const [opponents, setOpponents] = useState<{ slot: number; list: Opponent[] } | null>(null);
@@ -71,10 +71,14 @@ export function LiveSetup() {
   const slot = agent?.slots.find((s) => s.slot_id === slotId) ??
     (registered && carriedBaseline ? { slot_id: registered.slot, baseline_candidate_id: carriedBaseline.candidate_id } : null);
   const versionId = agent?.agent_version_id ?? registered?.version;
+  usePublishSlotBotSetup(!smoke && versionId && slot && extra.length > 0 && Number.isSafeInteger(Number(packId)) && Number(packId) > 0
+    ? { agent_version_id: versionId, slot_id: slot.slot_id, pack_version_id: Number(packId), split: practice ? "dev" : "held" } : null);
   // "에이전트 전체" 자리면 도구 후보 대신 겨룰 상대 에이전트를 고른다
   const agentSlot = agent?.slots.find((s) => s.slot_id === slotId);
   const wholeAgent = agentSlot ? agentSlot.service === null : carriedBaseline?.component_kind === "whole_agent";
   const opponentList = opponents && opponents.slot === slotId ? opponents.list : null;
+  // 다른 사용자의 에이전트는 Plus 만 고를 수 있어서, 고를 수 있는 것만 센다(비면 '아직 없어요' 안내)
+  const shownOpponents = (opponentList ?? []).filter((item) => item.own || externalAllowed);
 
   useEffect(() => {
     if (!wholeAgent || slotId === null) return;
@@ -156,8 +160,15 @@ export function LiveSetup() {
   const propose = () => act(async () => {
     if (!versionId || !slot) throw new Error("에이전트와 바꿔 볼 부분을 먼저 정해 주세요.");
     const req = { agent_version_id: versionId, slot_id: slot.slot_id, pack_version_id: packNumber(),
-      candidate_ids: [slot.baseline_candidate_id, ...extra], ...(practice && { split: "dev" }) } as PlanProposalRequest;
-    setProposal(await proposePlan(req)); setRequest(req); setExperimentId(null);
+      candidate_ids: [slot.baseline_candidate_id, ...extra], ...(practice && { split: "dev", ...(smoke && { reps: 1 }) }) } as PlanProposalRequest;
+    const proposed = await proposePlan(req);
+    // An explicit practice-only edited plan, not a statistically powered evaluation.
+    const reduced = practice && smoke;
+    setProposal(reduced ? { ...proposed, plan: { ...proposed.plan, tasks: [{ ...proposed.plan.tasks[0], batch_no: 1 }] },
+      prereg: { ...proposed.prereg, max_env_retries: 0 },
+      n_templates: 1, n_tasks: 1, trials: req.candidate_ids.length,
+      warnings: ["연동 확인용 1문항·1회 계획입니다. 후보 채택 여부나 일반 성능 판단에 사용하지 마세요."] } : proposed);
+    setRequest(req); setExperimentId(null);
   });
   const create = () => act(async () => {
     if (!proposal || !request) return;
@@ -175,7 +186,7 @@ export function LiveSetup() {
     {rawExternal && !externalAllowed && plusOnly("외부 CLI 에이전트 평가는 Plus 전용이에요.")}
     <Button onClick={addCandidate} disabled={busy || !candidateJson.trim() || extra.length >= 2 || (rawExternal && !externalAllowed)}>후보 추가</Button>
   </details>;
-  const packField = <div className="field"><label htmlFor="pack">평가팩 버전 번호 (잠긴 팩)</label><input id="pack" type="number" min={1} value={packId} aria-describedby="pack-note" onChange={(e) => setPackId(e.target.value)} /><p id="pack-note" className="small muted mt-1">잠긴 평가팩의 버전 번호를 넣어 주세요. 목록에서 고르는 기능은 준비 중이에요.</p></div>;
+  const packField = <div className="field"><label htmlFor="pack">평가팩 버전 번호 (잠긴 팩)</label><input id="pack" type="number" min={1} value={packId} aria-describedby="pack-note" onChange={(e) => { setPackId(e.target.value); setProposal(null); setExperimentId(null); }} /><p id="pack-note" className="small muted mt-1">잠긴 평가팩의 버전 번호를 넣어 주세요. 목록에서 고르는 기능은 준비 중이에요.</p></div>;
 
   return <>
     <div className="screen-title"><h1 tabIndex={-1}>{wholeAgent ? "에이전트 비교 만들기" : "비교 만들기"}</h1><p className="muted">{wholeAgent ? "내 에이전트와 상대 에이전트를 같은 문항으로 겨뤄요." : "비교할 후보와 문항을 정하고 계획을 받아 초안으로 저장해요."} 실행은 다음 화면에서 시작해요.</p></div>
@@ -195,15 +206,17 @@ export function LiveSetup() {
       </select><small>에이전트 #{agent.agent_id} · 버전 #{agent.agent_version_id} · 기준 후보 #{slot?.baseline_candidate_id ?? "-"}</small></div>}
     </section>}
     {slot && wholeAgent && <section className="card mt-4" aria-labelledby="opponent-title">
-      <h2 id="opponent-title">2. 상대 에이전트 고르기</h2>
+      <h2 id="opponent-title">2. 다른 에이전트와 비교</h2>
       <div className="banner opponent-note"><p>두 에이전트 모두 내 에이전트의 도구로 문항을 풀어요. 상대에게서는 모델, 지시문, 역할만 가져와요.</p><p>다른 사용자의 지시문은 보여 주지 않아요.</p></div>
       {packField}
       {!externalAllowed && plusOnly("다른 사용자의 에이전트나 외부 CLI 에이전트와 비교하려면 Plus가 필요해요.")}
       {opponentError ? <div role="alert" className="err">{opponentError}</div>
         : !opponentList ? <p role="status" className="small muted">비교할 수 있는 에이전트를 불러오는 중이에요.</p>
-        : !opponentList.length ? <div className="howto"><b>비교할 수 있는 에이전트가 아직 없어요</b><p className="small muted">역할 구성이 내 에이전트의 도구와 맞는 에이전트만 보여요. 다른 에이전트를 등록하면 여기에 나와요.</p></div>
-        : <div className="opponent-groups">{([[true, "내 에이전트"], [false, "다른 사용자의 에이전트"]] as const).map(([own, title]) => {
-          const group = opponentList.filter((item) => item.own === own && (own || externalAllowed));
+        : !shownOpponents.length ? <div className="howto"><b>비교할 수 있는 에이전트가 아직 없어요</b><p className="small muted">역할 구성이 내 에이전트의 도구와 맞는 에이전트만 보여요. 다른 에이전트를 등록하면 여기에 나와요.</p></div>
+        : <div className="opponent-groups" role="group" aria-labelledby="opponent-pick">
+          <p id="opponent-pick" className="opponent-pick">비교할 에이전트</p>
+          {([[true, "내 에이전트"], [false, "다른 사용자의 에이전트"]] as const).map(([own, title]) => {
+          const group = shownOpponents.filter((item) => item.own === own);
           return group.length > 0 && <fieldset key={title} disabled={busy} className="opponent-group">
             <legend>{title} <span className="small muted">{group.length}개</span></legend>
             {group.map((item) => <label key={item.agent_version_id} className="opt">
@@ -249,10 +262,13 @@ export function LiveSetup() {
         {[{ dev: false, title: "최종 평가 문항", note: "후보를 채택할지 판단할 때 써요." },
           { dev: true, title: "연습 문항", note: "틀린 문항을 보고 고친 후보를 만들 때 써요." }].map(({ dev, title, note }) =>
           <label key={title} className="opt">
-            <input type="radio" name="split" checked={practice === dev} onChange={() => { setPractice(dev); setProposal(null); setExperimentId(null); }} />
+            <input type="radio" name="split" checked={practice === dev} onChange={() => { setPractice(dev); setSmoke(false); setProposal(null); setExperimentId(null); }} />
             <span>{title} <span className="small muted">{note}</span></span>
           </label>)}
       </fieldset>
+      {practice && <label className="opt"><input type="checkbox" checked={smoke} disabled={busy}
+        onChange={(e) => { setSmoke(e.target.checked); setProposal(null); setExperimentId(null); }} />
+        연동 확인용 소규모 실행 (1문항 · 후보당 1회)</label>}
       <dl className="friendly-facts">
         {estimates.map(({ candidate_id, label, tool_tokens: tokens }) => tokens && (
           <div key={candidate_id} className="contents">
@@ -267,12 +283,6 @@ export function LiveSetup() {
       {proposal && <><dl className="friendly-facts mt-4"><dt>문항 유형</dt><dd>{proposal.n_templates}개</dd><dt>문항</dt><dd>{proposal.n_tasks}개</dd><dt>반복</dt><dd>{proposal.reps}번</dd><dt>전체 풀이</dt><dd>{proposal.trials}회</dd></dl>
         {proposal.warnings?.map((w) => <p key={w} className="banner">{w}</p>)}</>}
     </section>}
-    <section className="card mt-4">
-      <Button variant="outline" onClick={openSlotBot}>SlotBot에게 실험 준비 묻기</Button>
-      {versionId && slot && extra.length > 0 && Number.isSafeInteger(Number(packId)) && Number(packId) > 0 &&
-        <PilotChat key={`${slot.slot_id}:${packId}`}
-          context={{ agent_version_id: versionId, slot_id: slot.slot_id, pack_version_id: Number(packId) }} />}
-    </section>
     {proposal && <div className="page-actions">
       {experimentId
         ? <Button onClick={() => { window.location.href = `/?experiment=${experimentId}`; }}>실험 #{experimentId} 실행 화면으로</Button>

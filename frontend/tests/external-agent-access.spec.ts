@@ -19,7 +19,9 @@ for (const plan of ["free", "subscription", "expired"] as const) {
       ...(paid ? [{ agent_version_id: 80, name: "Other company", own: false }] : []),
     ] } }));
     await page.goto("/live?version=130&slot=31");
-    await expect(page.getByRole("heading", { name: "2. 상대 에이전트 고르기" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "2. 다른 에이전트와 비교" })).toBeVisible();
+    await expect(page.getByRole("group", { name: "비교할 에이전트" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "후보 자동으로 만들기" })).toHaveCount(0); // 도구 비교에서만 쓴다
     await expect(page.getByRole("radio", { name: /Own opponent/ })).toBeEnabled();
     const plusNote = page.getByText("다른 사용자의 에이전트나 외부 CLI 에이전트와 비교하려면 Plus가 필요해요.");
     if (paid) {

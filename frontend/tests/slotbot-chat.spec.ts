@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import example from "../../contracts/examples/grading_analysis_report.json";
 
-test("SlotBot keeps the same thread for follow-ups and hands off to approved preparation", async ({ page }) => {
+test("ChatBot keeps the same thread for follow-ups and hands off to approved preparation", async ({ page }) => {
   const { kind: _kind, ...report } = example.report_content[0];
   const thread = "0123456789abcdef0123456789abcdef";
   const questions: { text: string; thread_id: string | null; experiment_id: number; request_id: string }[] = [];
@@ -19,6 +19,9 @@ test("SlotBot keeps the same thread for follow-ups and hands off to approved pre
     route.fulfill({ json: { kind: "standard", summary: null } }));
   await page.route("**/api/experiments/7/results?final=true", (route) =>
     route.fulfill({ json: { reports: [{ report_id: 20 }, { report_id: 21 }], primary_report_id: 21, comparisons: [] } }));
+  await page.route("**/api/reports/21/pdf", (route) => route.fulfill({
+    contentType: "application/pdf", body: "%PDF-1.4\n%%EOF",
+  }));
   await page.route("**/api/reports/21", (route) => route.fulfill({ json: {
     experiment_id: 7, report_id: 21, content: report,
   } }));
@@ -42,6 +45,17 @@ test("SlotBot keeps the same thread for follow-ups and hands off to approved pre
         kind: "prep", handed_off: true, handoff: { id: handoffId, experiment_id: 7,
           request: question.text, goal: "비용을 줄이고 성공률 유지", priority: "success_rate", candidates: ["B"], aspects: ["success_rate"] },
       }] } });
+    }
+    if (question.text.includes("PDF")) {
+      const answer = { thread_id: thread, message: "", next_action: null, sections: [{
+        kind: "result", available: true, data: { experiment_id: 7, analysis_id: 11,
+          report_ids: [21], report_only: true, verdict: "판단 보류", metrics: [], notes: [], trials: [] },
+      }] };
+      history.push(
+        { chat_message_id: history.length + 1, role: "user", content: question.text },
+        { chat_message_id: history.length + 2, role: "assistant", content: JSON.stringify(answer) },
+      );
+      return route.fulfill({ json: answer });
     }
     const metrics = question.thread_id ? ["후보 B · 판단 보류"] :
       ["후보 B · 성공 1건당 풀이 비용 4원", "후보 B · 신뢰구간에 0 포함", "실패 시행 #44"];
@@ -75,9 +89,9 @@ test("SlotBot keeps the same thread for follow-ups and hands off to approved pre
     return route.fulfill({ json: { thread_id: prepThread, pending: { kind: "draft", experiment_id: 99 } } });
   });
   await page.goto("/?experiment=7");
-  const openChat = page.getByRole("button", { name: "SlotBot에게 실험 결과 묻기" });
+  const openChat = page.getByRole("button", { name: "ChatBot에게 실험 결과 묻기" });
   await openChat.click();
-  const chat = page.getByRole("region", { name: "SlotBot" });
+  const chat = page.getByRole("region", { name: "ChatBot" });
   const input = chat.getByRole("textbox");
   const send = chat.getByRole("button", { name: "질문 보내기" });
   const first = "후보 B가 C보다 싼데 왜 보류야? 실패한 문항도 보여줘";
@@ -85,7 +99,7 @@ test("SlotBot keeps the same thread for follow-ups and hands off to approved pre
   await send.click();
   await expect(chat.getByText("후보 B · 성공 1건당 풀이 비용 4원")).toBeVisible();
   await expect(chat.getByText("실패 시행 #44")).toBeVisible();
-  await expect(chat.getByText("출처 · 실험 #7 · 분석 #11 · 리포트 #21")).toBeVisible();
+  await expect(chat.getByText("출처 · 실험 #7 · 분석 #11 · 리포트 #21")).toHaveCount(0);
 
   await page.reload();
   await openChat.click();
@@ -101,6 +115,17 @@ test("SlotBot keeps the same thread for follow-ups and hands off to approved pre
     { text: followUp, thread_id: thread, experiment_id: 7, request_id: expect.stringMatching(/^[a-f0-9]{32}$/) },
   ]);
   expect(questions[0].request_id).not.toBe(questions[1].request_id);
+  await input.fill("이 실험의 PDF 리포트를 내려받고 싶어");
+  await send.click();
+  const reportTurn = chat.getByRole("article").filter({ hasText: "기존 PDF 리포트가 준비됐어요" });
+  await expect(reportTurn).toBeVisible();
+  const downloaded = page.waitForEvent("download");
+  await reportTurn.getByRole("link", { name: "리포트 PDF 다운로드" }).click();
+  const file = await downloaded;
+  expect(file.suggestedFilename()).toBe("slotagent-report-7.pdf");
+  expect(await file.failure()).toBeNull();
+  await expect(page).toHaveURL(/experiment=7/);
+  await expect(reportTurn).toBeVisible();
   await input.fill("그 기준으로 다음 실험을 설계해 줘");
   await send.click();
   await expect(chat.getByText("우선 기준: 성공률")).toBeVisible();

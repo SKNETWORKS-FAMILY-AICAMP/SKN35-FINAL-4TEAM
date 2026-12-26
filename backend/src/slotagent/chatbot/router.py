@@ -20,6 +20,13 @@ from uuid import uuid4
 
 from langgraph.graph import END, START, StateGraph
 
+from slotagent.chatbot.policy_questions import ACCESS as _POLICY_ACCESS
+from slotagent.chatbot.policy_questions import CONDITION as _POLICY_CONDITION
+from slotagent.chatbot.policy_questions import PERIOD as _POLICY_PERIOD
+from slotagent.chatbot.policy_questions import PLAN as _POLICY_PLAN
+from slotagent.chatbot.policy_questions import SHORT_PLAN as _SHORT_POLICY_PLAN
+from slotagent.chatbot.policy_questions import TOPIC as _POLICY_TOPIC
+from slotagent.chatbot.policy_questions import is_access_policy_question
 from slotagent.chatbot.statistics import STATISTIC_PATTERNS
 from slotagent.common.llm import ChatModel, ModelError, Price
 from slotagent.grading.eng_rules import single_fence
@@ -40,6 +47,7 @@ ASPECTS = (
     "next_experiment",
     "isolation_unverified",
     "overview",
+    "report_download",
 )
 MAX_INTENTS = 3
 LINKS = {"prep": "/live"}
@@ -51,7 +59,7 @@ OUT_OF_SCOPE = (
 LLM_FAILED = "질문을 이해하지 못했어요. 판정·비용·실험 진행·사용법처럼 다시 물어봐 주세요."
 
 _OUT_OF_SCOPE = re.compile(r"날씨|점심|메뉴|주식|번역|농담|일정|뉴스|대통령|맛집|게임|영화|로또")
-_DOMAIN = re.compile(r"실험|후보|도구|문항|판정|성공|비용|결과|리포트|SlotBot|슬롯", re.I)
+_DOMAIN = re.compile(r"실험|후보|도구|문항|판정|성공|비용|결과|리포트|SlotBot|Chatbot|챗봇|슬롯", re.I)
 _STATUS = re.compile(r"어디까지|진행\s*(?:상황|중|됐|되었)|어떻게\s*됐|상태|끝났|완료\s*됐|중단|멈췄|멈춘|남았")
 _PREP = re.compile(r"하고\s*싶|준비\s*(?:해|하)|계획\s*(?:을\s*)?(?:세|짜|만들)|설계\s*(?:도와|해)|골라|추천해\s*줘")
 _GUIDE = re.compile(r"뭐야|뭔가요|무엇인가요|뭐지|무슨\s*(?:뜻|의미)|뜻이|의미|가이드|사용법|어떻게|화면|버튼|용어|(?:이란|란)\s*\?")
@@ -63,8 +71,10 @@ _GUIDE_TOPICS = {
 }
 _MULTIPLE_CONNECTIONS = "파일 명세, Runner, 외부 API"
 _RUNNER_SEQUENCE = "Runner 연결 순서"
-_POLICY_TOPIC = "실험 결과와 리포트 조회 기간 정책"
-_GUIDE_CONTEXT_TOPICS = (*_GUIDE_TOPICS, _MULTIPLE_CONNECTIONS, _RUNNER_SEQUENCE, _POLICY_TOPIC)
+_RUNNER_DOCTOR = "Runner doctor 점검"
+_CONNECTION_OVERVIEW = re.compile(r"(?:에이전트\s*)?연결\s*(?:방법|방식|종류)|(?:세\s*가지|3\s*가지)\s*(?:연결|방식)")
+_DOCTOR_FOLLOWUP = re.compile(r"오류|실패|다음\s*단계|넘어가|통과")
+_GUIDE_CONTEXT_TOPICS = (*_GUIDE_TOPICS, _MULTIPLE_CONNECTIONS, _RUNNER_SEQUENCE, _RUNNER_DOCTOR, _POLICY_TOPIC)
 _RUNNER_SEQUENCE_WORD = re.compile(r"순서|단계|절차")
 _RUNNER_STEP = re.compile(r"(?:[1-5]\s*(?:번\s*째|단계)|(?:첫|두|세|네|다섯)\s*번째)")
 _GUIDE_REFERENCE = re.compile(r"그럼|그러면|그\s*(?:방식|방법|걸|거|건|중)|이\s*(?:방식|방법)|아까|방금|^(?:어떻게|무엇을|뭘)")
@@ -75,6 +85,9 @@ _MANUAL_TOPIC = re.compile(
     r"조건부\s*채택|환경\s*오류|확정\s*실패|먼저\s*확인해\s*볼\s*곳|정식\s*리포트|참고용\s*리포트|"
     r"pdf|다운로드|실험\s*도중\s*중지", re.I,
 )
+_REPORT_ITEM = re.compile(r"리포트|보고서|pdf", re.I)
+_REPORT_ACTION = re.compile(r"다운\s*로드|내려\s*받|받고\s*싶|받을\s*수|받아|저장|작성|생성|만들|파일|링크", re.I)
+_REPORT_HOW = re.compile(r"방법|사용법|어떻게|어디서|어디에|버튼|기간|언제까지")
 _RESULT = re.compile(
     r"판정|채택|보류|기각|성공률|정확|비용|가격|속도|(?:응답|풀이)\s*시간|지연|실패|근거|문항|도구|시행|"
     r"결과|리포트|차이|%p|구별|최소|검정력|비열등"
@@ -86,12 +99,6 @@ _ASPECT_NOUN = re.compile(
 _VALUE = re.compile(r"얼마|차이|알려\s*줘|보여\s*줘|나와|얼마나|몇|줄었|늘었|싼|비싼")
 _SCOPED = re.compile(r"(?:이|해당|우리|방금|그)\s*(?:실험|후보|결과)|후보\s*[A-Z]")
 _COMPOUND = re.compile(r"그리고|또한|도\s*알려|랑\s*같이|이랑\s*같이")
-# Public access/retention policy is not a request for experiment metrics.
-_POLICY_RESOURCE = re.compile(r"결과|리포트|보고서|pdf|대화\s*이력|실험\s*목록", re.I)
-_POLICY_ACCESS = re.compile(r"조회|열람|접근|보관|다운로드|볼\s*수")
-_POLICY_PERIOD = re.compile(r"언제\s*까지|얼마\s*동안|얼마나\s*(?:오래|보관)|며칠|몇\s*일|7\s*일|기간|기한")
-_POLICY_PLAN = re.compile(r"무료|유료|free|plus|구독", re.I)
-_POLICY_CONDITION = re.compile(r"만료|갱신|제한|연장|조건|끝나|끝난|끝나면|재\s*구독|다시\s*구독")
 _POINTER = re.compile(r"그\s*(?:후보|실험|결과|때)|걔|아까|위\s*후보|방금\s*(?:그|본)")
 _FOLLOW_UP = re.compile(r"^(?:그럼|그러면|그리고|그 기준|그렇게)|(?:비용|성공률|정확도|응답\s*시간|지연|판정)은?\s*\?$")
 _ALL_CANDIDATES = re.compile(r"전체|모든\s*후보|후보\s*전부")
@@ -120,12 +127,14 @@ def _unique(values) -> list[str]:
 
 def _guide_topic(text: str) -> str | None:
     topics = [name for name, pattern in _GUIDE_TOPICS.items() if pattern.search(text)]
-    if len(topics) == len(_GUIDE_TOPICS):
+    if len(topics) == len(_GUIDE_TOPICS) or (_CONNECTION_OVERVIEW.search(text) and (not topics or re.search(r"세\s*가지|3\s*가지", text))):
         return _MULTIPLE_CONNECTIONS
+    if topics == ["Runner"] and (re.search(r"doctor|닥터", text, re.I)
+            or (text.startswith(f"{_RUNNER_SEQUENCE}:") and re.search(r"4\s*(?:번\s*째|단계)|네\s*번째", text))):
+        return _RUNNER_DOCTOR
     if topics == ["Runner"] and _RUNNER_SEQUENCE_WORD.search(text):
         return _RUNNER_SEQUENCE
-    if (_POLICY_RESOURCE.search(text) and (_POLICY_ACCESS.search(text) or _POLICY_TOPIC in text)
-            and (_POLICY_PERIOD.search(text) or _POLICY_PLAN.search(text))):
+    if text.startswith(f"{_POLICY_TOPIC}:") or is_access_policy_question(text):
         return _POLICY_TOPIC
     return topics[0] if len(topics) == 1 else None
 
@@ -157,12 +166,16 @@ def classify_rules(text: str, labels=()) -> dict:
     body = text.strip()
     if _OUT_OF_SCOPE.search(body) and not _DOMAIN.search(body):
         return _found(["out_of_scope"], [], [], "rules")
-    if (_POLICY_RESOURCE.search(body) and _POLICY_ACCESS.search(body)
-            and (_POLICY_PERIOD.search(body)
-                 or (_POLICY_PLAN.search(body) and _POLICY_CONDITION.search(body)))
+    if (is_access_policy_question(body)
             and not _SCOPED.search(body) and mentioned_experiment(body) is None
             and not _COMPOUND.search(body)):
         return _found(["guide"], [], [], "rules")
+    # A request for an existing report is a read-only action, not a result summary
+    # or a new experiment. Keep procedure and retention questions in the guide.
+    if (_REPORT_ITEM.search(body) and _REPORT_ACTION.search(body)
+            and not _REPORT_HOW.search(body) and not _POLICY_PERIOD.search(body)
+            and not _COMPOUND.search(body)):
+        return _found(["result"], ["report_download"], [], "rules")
     if _EXPERIMENT_LIST.search(body) and not _COMPOUND.search(body):
         return _found(["experiments"], [], [], "rules")
     matched = set()
@@ -502,9 +515,17 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
                 and set(found["intents"]) <= {"guide", "status"}):
             guide_text = f"{_RUNNER_SEQUENCE}: {text}"
             found = _found(["guide"], [], [], "rules")
+        elif (readers.guide is not None and topic == _RUNNER_DOCTOR
+                and _GUIDE_REFERENCE.search(text) and _DOCTOR_FOLLOWUP.search(text)
+                and not _CONNECTION_GUIDE.search(text) and not _SCOPED.search(text)
+                and mentioned_experiment(text) is None and not _COMPOUND.search(text)
+                and "실험" not in text and set(found["intents"]) <= {"guide", "status", "prep"}):
+            guide_text = f"{_RUNNER_DOCTOR}: {text}"
+            found = _found(["guide"], [], [], "rules")
         elif (readers.guide is not None and topic == _POLICY_TOPIC
-                and _FOLLOW_UP.search(text.strip()) and _POLICY_PLAN.search(text)
-                and (_POLICY_PERIOD.search(text) or _POLICY_CONDITION.search(text) or _POLICY_ACCESS.search(text))
+                and (_SHORT_POLICY_PLAN.fullmatch(text.strip())
+                     or (_FOLLOW_UP.search(text.strip()) and _POLICY_PLAN.search(text)
+                         and (_POLICY_PERIOD.search(text) or _POLICY_CONDITION.search(text) or _POLICY_ACCESS.search(text))))
                 and not _SCOPED.search(text) and mentioned_experiment(text) is None
                 and not _COMPOUND.search(text)
                 and not any(pattern.search(text) for name, pattern in _ASPECTS.items() if name != "overview")):

@@ -15,6 +15,8 @@ from pathlib import Path
 
 from rank_bm25 import BM25Okapi
 
+from slotagent.chatbot.policy_questions import HEADING, TOPIC, is_access_policy_question
+
 PUBLIC_MANUAL = "docs/chatbot/user-guide/slotagent_user_manual.md"
 TOP_K = 3
 MAX_SECTION_CHARS = 800
@@ -37,6 +39,16 @@ _API_LIMITS = "API 비교에서 왜 점수나 승자가 나오지 않나요?"
 
 def _focused_headings(question: str) -> tuple[str, ...]:
     """Keep the applicable connection-specific evidence together, not generic result/Trace FAQs."""
+    if question.startswith(f"{TOPIC}:") or is_access_policy_question(question):
+        return (HEADING,)
+    if question.startswith("Runner doctor 점검:"):
+        return ("doctor 는 무엇을 확인하나요?",)
+    methods = sum(bool(re.search(pattern, question, re.I)) for pattern in (r"파일\s*명세|구성\s*명세", r"runner|러너", r"외부\s*api|api\s*연결"))
+    if ((not methods and re.search(r"연결\s*(?:방법|방식|종류)", question))
+            or (re.search(r"세\s*가지|3\s*가지", question) and re.search(r"연결|방식|비교", question))
+            or (methods == 3 and _CONNECTION_COMPARE.search(question))):
+        overview = ("파일 명세, Runner, API 중 어떤 것을 선택해야 하나요?",)
+        return (*overview, "API 연결: 외부 에이전트 두 개를 어떻게 비교하나요?") if _EXTERNAL_API.search(question) else overview
     if question.startswith("Runner 연결 순서:") and _RUNNER_ORDINAL.search(question):
         order = ("Runner 연결은 어떤 순서로 하나요?",)
         return (*order, "doctor 는 무엇을 확인하나요?") if _RUNNER_FOURTH.search(question) else order
@@ -55,7 +67,7 @@ def _search_question(question: str) -> str:
             and re.search(r"\bapi\b", question, re.I)
             and _CONNECTION_COMPARE.search(question)):
         return "파일 명세, Runner, API 중 어떤 것을 선택해야 하나요?"
-    if _SERVICE_OVERVIEW.search(question):
+    if _SERVICE_OVERVIEW.search(question) or re.search(r"(?:slot\s*agent|슬롯\s*에이전트)\s*(?:가|는|이)?\s*(?:뭐야|뭐예요|뭐에요|무엇인가요)", question, re.I):
         return "SlotAgent란 무엇인가요?"
     return question
 
@@ -69,7 +81,7 @@ _ALIASES = (
     (r"트레이스", "trace"),
     (r"멀티\s*턴|multi[ -]?turn", "멀티턴"),
     (r"챗\s*봇", "챗봇"),
-    (r"슬롯\s*봇", "slotbot"),
+    (r"슬롯\s*봇|slotbot|chatbot", "챗봇"),
     (r"슬롯\s*에이전트", "slotagent"),
     (r"성공율", "성공률"),
     (r"신뢰\s*구간", "신뢰구간"),

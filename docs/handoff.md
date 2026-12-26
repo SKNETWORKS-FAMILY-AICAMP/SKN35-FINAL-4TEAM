@@ -1,5 +1,29 @@
 # 작업 인계 기록
 
+## 2026-12-25 · Claude(1번) · taemin (② 새 팩 `v0.5-350-1224-grading-review1`·채점기 0.6.1 확인, 0원, 저장소 코드 변경 없음)
+
+- 팩 해시 `7946de44…a636` 가 ② 값과 같음. 이전 팩(`1223-held20-draft`, Neon pack 9) 대비 바뀐 문항 192(dev 97·held 95), 채점 조건은 `MULTI_TARGET_APPROVAL` 5개만. 업무 자료·도구 정의 같음.
+- 예전 팩 3개(`1223-held20-draft`·`1222`·`v0.4-rebuild-dev8-review5`) 골든 1,780건: 0.6.0 과 0.6.1 의 결과·근거 차이 0. 새 팩 골든 740건 조건 7,209개 불일치 0.
+- 엔진 `null` 처리: 새 팩 정상 쓰기 89건을 `WriteProxy` 로 다시 태움. 선택 인자에 `null` 을 넣어도 결과 같음(실제로 넣을 인자가 있는 것은 `create_issue` 23건), 값이 다른 쓰기는 모두 막힘. 실제 모델로는 안 돌림.
+- 이미지 `slotagent-it-ops-v05:0.5.0-350-1224-grading.1` = `sha256:9ef41948b8ea517c647957804ff6fcbfdfed5c2147a925667c0ef37b5baa4985`(내 PC 빌드), 매니페스트 버전·자료 해시 같음. 파일 8개·tools/list 59개·350문항 골든 호출 1,025건이 로컬 소스와 같음(`image_checks.json`).
+- **Neon draft 등록(사용자 승인, 잠금 안 함)**: **pack_version_id 11**, fingerprint `8dad5d34…fd96`. DB 저장분 골든 740 재생 불일치 0. pack 9 는 그대로. (10번은 다른 팩 `0.0.1`)
+- 시험: `test_pack350_grading_revision`·`test_eng_json_evidence`·`test_contracts`·`test_eng_rules*`·`test_grading_contract_proposal`·`test_eng_write_proxy`·`test_eng_strict_tools` 통과. 전체 시험은 안 돌림.
+- **알릴 것**: `record_any_of` 계약 변경(`cc7f3e2e`)이 4명 확인 전에 이미 `dev` 에 들어감. `contracts/CHANGELOG.md` 기록도 원격에 없음(② 로컬에만 있음). 되돌리지 않음.
+- ② 의 새 판정 후보 `rc-1.15-write1`(쓰기 글도 `grounded` 가 검사)은 아직 ② 로컬에만 있어 못 봄.
+- 남은 것: pack 11 잠금(검수 기록·4명 확인 뒤), 이미지는 내 PC 에만 있어 AWS 워커에서 쓰려면 옮겨야 함, `rc-1.15-write1` 코드 확인과 모델 비교(변형 39건 중 결함 없는 20건만), 이미 본 held 처리.
+- 답장 `D:\final_test\to_role2\pack_1224_check_1225.md`(12/25 전달함), 스크립트·결과 `D:\final_test\pack1224_1225`.
+
+## 2026-12-25 · Claude(1번) · taemin (AWS 재가동·12479bfa 배포 확인, 0원, 커밋 안 함)
+
+- 접속 불가 원인은 유휴 자동 중지(12/24 10:52 UTC). 켜기 링크로 켰고, 자동 배포가 `12479bfa` 를 06:12 UTC 에 끝냄. 화면·`/api/auth/options` 200, 워커 켜짐. 로그인한 기능은 안 봄.
+- Neon 구조를 0001~0025 를 새로 적용한 임시 DB 와 비교: 열·제약·인덱스·트리거·함수·뷰 893개 일치(Neon 은 읽기만). 스크립트 `D:\final_test\aws_check_1225`.
+- 외부 API A/B: 설정이 없어 시연용 API 2개를 만들어 넣음(사용자 승인 12/25). 컨테이너 `demo-agents`(127.0.0.1:8020, 자동 재시작), Caddy `/demo-agent/{a,b}`, `.env` 의 `SLOTAGENT_BASIC_DIAGNOSTIC_*` 6개. gpt-5.4-mini, 지시문만 다름, 가상 데이터, 하루 500회 상한. 키는 서버 `~/demo_api/keys.env` 에만 있음.
+  - 확인: API 컨테이너 안에서 비교 함수로 3문항 × 2 모두 정상(1.4~3.1초, 제한 5초). 로그인한 화면은 안 봄.
+  - 끄기: `docker rm -f demo-agents`, `.env` 6줄 삭제, Caddy 는 `~/Caddyfile.bak_1225` 로 되돌림. 원본 `D:\final_test\demo_agent_api_1225`. 모델 비용은 `sa_cost_ledger` 에 안 남음.
+- `SLOTAGENT_SHARE_ALL_AGENTS=1` 을 AWS `.env` 에 넣고 api·worker 를 다시 띄움(사용자 승인 12/25, 이전 값 백업 `~/env.bak_1225`). "에이전트 전체" 자리 130·145 에서 상대가 각각 내 것 2개·다른 가입자 14개로 계산됨(읽기만). 가입자끼리 에이전트 이름이 보이므로 시연 뒤 끌지 정할 것. 로그인 화면과 실제 실행은 안 봄. 비교 상대 고르는 화면은 `464eb629` 로 들어와서, UI 담당 글을 남은 것만 담아 다시 씀: `D:\final_test\to_team\ui_agent_compare_1225.md`(미전달, 12/24 글 `ui_agent_compare`·`ui_pricing_wording` 을 대신함).
+- 보낼 글(미전달): `D:\final_test\to_role4\aws_final_check_1225.md`. 리허설 시간이 정해지면 서버에서 `touch ~/idle.pause`, 끝나면 지움.
+- 16:36 `dev` `c568ac5c`(④ SlotBot 마무리, 실행 전 비용 승인 `run-quote`·`run-approved`)가 AWS 에 자동 배포됨. `taemin` 에 합침(`f68a797e`, push 안 함). 바뀐 부분 백엔드 시험 200 통과·1 건너뜀(실제 모델 필요), ruff·tsc 0건. 화면 시험은 안 돌림. 공용 Neon 에는 12/22 이후 새 실험이 없음.
+
 ## 2026-12-24 · Claude(1번) · taemin (다른 에이전트를 비교 상대로 고르기, 서버만)
 
 - 새 API `GET /api/slots/{slot_id}/opponents`(`eng_intake.py`): "에이전트 전체" 자리에서 고를 수 있는 상대 `{agent_version_id, name, own}`. 에이전트마다 최신 버전 하나, 역할 도구가 안 맞는 것·API 연결·보관한 것은 뺌. 남의 지시문·구성·주인은 안 내보냄. 등록·실험은 기존 API(`whole_agent`, `run_by=engine`). 계약 파일은 안 바꿈.

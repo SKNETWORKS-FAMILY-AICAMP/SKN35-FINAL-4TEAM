@@ -92,6 +92,11 @@ def test_rules_run_before_llm_and_llm_only_fills_unknown_questions():
     ("내가 진행한 최근 실험 목록을 보여줘", "experiments"),
     ("무료 사용자는 실험 결과를 언제까지 조회할 수 있나요?", "guide"),
     ("실험 결과 조회 기간은 얼마나 되나요?", "guide"),
+    ("무료면 결과 얼마나 볼 수 있어?", "guide"),
+    ("무료로 쓰면 레포트가 언제까지 남아?", "guide"),
+    ("무료 플랜에서 결과 확인 가능한 기간은?", "guide"),
+    ("플러스 구독 만료 후 채팅 기록은 삭제돼?", "guide"),
+    ("이 실험 결과를 얼마나 볼 수 있어?", "result"),
     ("Plus 구독이 만료되면 이전 실험 결과를 볼 수 있나요?", "guide"),
     ("그럼 구독이 끝난 뒤 다시 구독하면 이전 결과를 다시 볼 수 있어?", "guide"),
     ("구독이 끝났는데 실험 #7의 결과를 보여줘", "result"),
@@ -244,3 +249,34 @@ def test_prep_goal_is_not_copied_to_another_experiment_or_thread():
         handoff = answer["sections"][0]["handoff"]
         assert handoff["goal"] is None and handoff["priority"] is None
         assert handoff["candidates"] == [] and handoff["aspects"] == []
+
+
+@pytest.mark.parametrize("question", [
+    "이 실험의 PDF 리포트를 내려받고 싶어",
+    "실험 #7의 리포트를 작성해 줘",
+    "PDF 다운로드",
+    "보고서 파일로 만들어 줘",
+])
+def test_report_request_reads_existing_report_without_llm(question):
+    calls = []
+    classifier = FakeClassifier()
+    graph = router.build(classifier=classifier, readers=_readers(calls)).compile()
+    reply = router.ask(graph, question, user_id=1, context=BASE)
+    assert reply["route"] == "result"
+    assert calls[0]["aspects"] == ["report_download"]
+    assert calls[0]["experiment_id"] == 7 and not classifier.seen
+
+
+def test_report_download_policy_remains_guide():
+    assert router.classify_rules("무료 회원은 PDF를 언제까지 다운로드할 수 있나요?")["intents"] == ["guide"]
+
+
+def test_impossible_minimum_difference_is_not_displayed_as_a_target():
+    from slotagent.reports.public_view import public_content
+    evidence = {"comparison_id": 1, "text": "최소 차이 (근사) · 우월성 280.2%p · 비열등성 275.2%p"}
+    content = {"kind": "unified", "evidence": [evidence, {"text": "최소 차이 (실측) · 우월성 12%p"}]}
+    projected = public_content(content)
+    assert "현실적으로 구별 가능한 차이" in projected["evidence"][0]["text"]
+    assert "280.2" not in projected["evidence"][0]["text"]
+    assert projected["evidence"][1] == content["evidence"][1]
+    assert content["evidence"][0] == evidence and "280.2" in evidence["text"]

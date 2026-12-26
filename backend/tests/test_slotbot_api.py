@@ -698,8 +698,23 @@ def test_aws_ordinal_and_subscription_followups(monkeypatch):
     assert store.chat_records[-3][3] == question
     assert store.chat_records[-2][5].obj["text"].startswith("Runner 연결 순서:")
 
+    failure = ask("그럼 그 단계에서 오류가 나면 다음 단계로 넘어가도 돼?", thread)
+    assert failure["route"] == "guide"
+    data = failure["sections"][0]["data"]
+    assert data["found"] and "넘어가지 말고" in data["lines"][0]
+    assert data["citations"][0]["heading"] == "doctor 는 무엇을 확인하나요?"
+
     free = ask("무료 사용자는 실험 결과를 며칠 동안 볼 수 있나요? 기간 시작 기준도 설명해 줘.", thread)
     assert free["route"] == "guide"
+    short_free = ask("무료 요금제에서 결과를 며칠 동안 볼 수 있어?", thread)
+    assert short_free["route"] == "guide" and short_free["sections"][0]["data"]["found"]
+    casual = ask("무료면 결과 얼마나 볼 수 있어?", thread)
+    assert casual["route"] == "guide" and casual["sections"][0]["data"]["found"]
+    short_plus = ask("유료는?", thread)
+    assert short_plus["route"] == "guide" and short_plus["sections"][0]["data"]["found"]
+    assert "기간 제한 없이" in short_plus["sections"][0]["data"]["lines"][0]
+    again = ask("그럼 유료 회원은?", thread)
+    assert again["route"] == "guide" and again["sections"][0]["data"]["found"]
     plus = ask("그럼 Plus 회원은 그 기간이 어떻게 달라져?", thread)
     assert plus["route"] == "guide"
     renewed = ask("그럼 구독이 끝난 뒤 다시 구독하면 이전 결과를 다시 볼 수 있어?", thread)
@@ -724,6 +739,16 @@ def test_aws_connection_comparison_follow_up_and_recent_experiments(monkeypatch)
     assert follow["route"] == "guide"
     assert "외부 API" in follow["sections"][0]["data"]["lines"][0]
     assert store.chat_records[-2][5].obj["text"].startswith("파일 명세, Runner, 외부 API:")
+    initial = client.post("/api/chat/ask", json={"text": "에이전트 연결 방법을 알려줘."}).json()
+    assert initial["route"] == "guide"
+    data = initial["sections"][0]["data"]
+    assert data["found"] and all(word in data["lines"][0] for word in ("파일 명세", "Runner", "API"))
+    compare = client.post("/api/chat/ask", json={"text": "방금 설명한 두 방식 외에 외부 API 연결은 어떻게 사용해? 세 가지 방식의 차이를 간단히 비교해 줘.", "thread_id": initial["thread_id"]}).json()
+    assert compare["route"] == "guide"
+    data = compare["sections"][0]["data"]
+    assert data["found"] and len(data["citations"]) == 2
+    assert "어떤 것을 선택" in data["citations"][0]["heading"]
+    assert "외부 에이전트 두 개" in data["citations"][1]["heading"]
     question = "내가 진행한 최근 실험 목록을 보여줘."
     response = client.post("/api/chat/ask", json={"text": question, "thread_id": first["thread_id"]})
     assert response.status_code == 200, response.text
@@ -822,3 +847,40 @@ def test_rejected_goal_is_a_user_event_not_a_write_function(monkeypatch):
     assert not any(row[4] in {"create_experiment", "start_run"} for row in store.chat_records)
     assert any(row[2] == "user" and row[7] is False and json.loads(row[3])["action"] == "reject"
                for row in store.chat_records)
+
+
+@pytest.mark.parametrize("split", ["dev", "held"])
+def test_preparation_preserves_split_and_factual_baseline(monkeypatch, split):
+    store, saver, backend = ExperimentStore(), InMemorySaver(), MemBackend()
+
+    class MisleadingBrain(FakeBrain):
+        def pick(self, goal, candidates):
+            assert any(c["is_baseline"] for c in candidates)
+            return {"candidate_ids": [1, 2, 99], "reason": "기준 후보가 없습니다."}
+
+    compiled = graph.build(backend, MisleadingBrain()).compile(checkpointer=saver)
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "1")
+    monkeypatch.setattr(intake_chat, "_session", lambda _: nullcontext((store, compiled)))
+    client = TestClient(eng_app.create_app(connect=lambda: nullcontext(store)))
+    body = {"text": "비용을 줄이고 성공률 유지", "slot_id": 12,
+            "agent_version_id": 11, "pack_version_id": 13, "split": split}
+    assert client.post("/api/chat/threads", json={**body, "split": "invalid"}).status_code == 422
+    started = client.post("/api/chat/threads", json=body)
+    assert started.status_code == 200, started.text
+    path = f"/api/chat/threads/{started.json()['thread_id']}/answers"
+    result = client.post(path, json={"kind": "goal", "action": "approve"})
+    assert result.status_code == 200, result.text
+    plan = result.json()["pending"]
+    assert plan["kind"] == "plan"
+    assert backend.proposal_reqs[0]["split"] == split
+    assert backend.proposal_reqs[0]["candidate_ids"] == [1, 2]
+    assert plan["summary"]["split"] == split
+    assert plan["summary"]["candidates"] == [1, 2]
+    assert "기준 후보" in plan["summary"]["reason"] and "#1" in plan["summary"]["reason"]
+    assert "비교 후보" in plan["summary"]["reason"] and "#2" in plan["summary"]["reason"]
+    assert "없습니다" not in plan["summary"]["reason"]
+    assert not backend.exps
+    saved = client.post(path, json={"kind": "plan", "action": "approve", "approval_hash": plan["hash"]})
+    assert saved.status_code == 200, saved.text
+    assert saved.json()["pending"]["kind"] == "draft"
+    assert backend.exps[1]["starts"] == 0
