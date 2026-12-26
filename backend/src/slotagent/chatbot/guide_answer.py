@@ -1,6 +1,7 @@
 """Generate guide-only answers from allowlisted retrieval, with validated excerpts."""
 
 import json
+import os
 from dataclasses import dataclass, field
 
 from slotagent.chatbot.guide import MAX_QUERY_CHARS, MAX_SECTION_CHARS, PUBLIC_MANUAL, TOP_K
@@ -30,6 +31,10 @@ class GuideAnswerer:
 
     def generate(self, question: str, data: dict) -> dict:
         """Keep retrieval intact; only append generated text and checked citations."""
+        from slotagent.chatbot.guide_security import sensitive_text
+
+        if os.getenv("SLOTAGENT_GUIDE_SEARCH_MODE", "A").upper() == "C2" and sensitive_text(question):
+            return {"found": False, "lines": ["인증정보를 지우고 다시 질문해 주세요."], "citations": []}
         if not data.get("found"):
             return data
         fallback = {**data, "generation_status": "extractive"}

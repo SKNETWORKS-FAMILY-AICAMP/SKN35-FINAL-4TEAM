@@ -20,6 +20,14 @@ from uuid import uuid4
 
 from langgraph.graph import END, START, StateGraph
 
+from slotagent.chatbot.guide_hybrid import routing_enabled
+from slotagent.chatbot.policy_questions import ACCESS as _POLICY_ACCESS
+from slotagent.chatbot.policy_questions import CONDITION as _POLICY_CONDITION
+from slotagent.chatbot.policy_questions import PERIOD as _POLICY_PERIOD
+from slotagent.chatbot.policy_questions import PLAN as _POLICY_PLAN
+from slotagent.chatbot.policy_questions import SHORT_PLAN as _SHORT_POLICY_PLAN
+from slotagent.chatbot.policy_questions import TOPIC as _POLICY_TOPIC
+from slotagent.chatbot.policy_questions import is_access_policy_question
 from slotagent.chatbot.statistics import STATISTIC_PATTERNS
 from slotagent.common.llm import ChatModel, ModelError, Price
 from slotagent.grading.eng_rules import single_fence
@@ -52,7 +60,7 @@ OUT_OF_SCOPE = (
 LLM_FAILED = "질문을 이해하지 못했어요. 판정·비용·실험 진행·사용법처럼 다시 물어봐 주세요."
 
 _OUT_OF_SCOPE = re.compile(r"날씨|점심|메뉴|주식|번역|농담|일정|뉴스|대통령|맛집|게임|영화|로또")
-_DOMAIN = re.compile(r"실험|후보|도구|문항|판정|성공|비용|결과|리포트|SlotBot|슬롯", re.I)
+_DOMAIN = re.compile(r"실험|후보|도구|문항|판정|성공|비용|결과|리포트|SlotBot|Chatbot|챗봇|슬롯", re.I)
 _STATUS = re.compile(r"어디까지|진행\s*(?:상황|중|됐|되었)|어떻게\s*됐|상태|끝났|완료\s*됐|중단|멈췄|멈춘|남았")
 _PREP = re.compile(r"하고\s*싶|준비\s*(?:해|하)|계획\s*(?:을\s*)?(?:세|짜|만들)|설계\s*(?:도와|해)|골라|추천해\s*줘")
 _GUIDE = re.compile(r"뭐야|뭔가요|무엇인가요|뭐지|무슨\s*(?:뜻|의미)|뜻이|의미|가이드|사용법|어떻게|화면|버튼|용어|(?:이란|란)\s*\?")
@@ -67,7 +75,6 @@ _RUNNER_SEQUENCE = "Runner 연결 순서"
 _RUNNER_DOCTOR = "Runner doctor 점검"
 _CONNECTION_OVERVIEW = re.compile(r"(?:에이전트\s*)?연결\s*(?:방법|방식|종류)|(?:세\s*가지|3\s*가지)\s*(?:연결|방식)")
 _DOCTOR_FOLLOWUP = re.compile(r"오류|실패|다음\s*단계|넘어가|통과")
-_POLICY_TOPIC = "실험 결과와 리포트 조회 기간 정책"
 _GUIDE_CONTEXT_TOPICS = (*_GUIDE_TOPICS, _MULTIPLE_CONNECTIONS, _RUNNER_SEQUENCE, _RUNNER_DOCTOR, _POLICY_TOPIC)
 _RUNNER_SEQUENCE_WORD = re.compile(r"순서|단계|절차")
 _RUNNER_STEP = re.compile(r"(?:[1-5]\s*(?:번\s*째|단계)|(?:첫|두|세|네|다섯)\s*번째)")
@@ -93,12 +100,6 @@ _ASPECT_NOUN = re.compile(
 _VALUE = re.compile(r"얼마|차이|알려\s*줘|보여\s*줘|나와|얼마나|몇|줄었|늘었|싼|비싼")
 _SCOPED = re.compile(r"(?:이|해당|우리|방금|그)\s*(?:실험|후보|결과)|후보\s*[A-Z]")
 _COMPOUND = re.compile(r"그리고|또한|도\s*알려|랑\s*같이|이랑\s*같이")
-# Public access/retention policy is not a request for experiment metrics.
-_POLICY_RESOURCE = re.compile(r"결과|리포트|보고서|pdf|대화\s*이력|실험\s*목록", re.I)
-_POLICY_ACCESS = re.compile(r"조회|열람|접근|보관|다운로드|볼\s*수")
-_POLICY_PERIOD = re.compile(r"언제\s*까지|얼마\s*동안|얼마나\s*(?:오래|보관)|며칠|몇\s*일|7\s*일|기간|기한")
-_POLICY_PLAN = re.compile(r"무료|유료|free|plus|구독", re.I)
-_POLICY_CONDITION = re.compile(r"만료|갱신|제한|연장|조건|끝나|끝난|끝나면|재\s*구독|다시\s*구독")
 _POINTER = re.compile(r"그\s*(?:후보|실험|결과|때)|걔|아까|위\s*후보|방금\s*(?:그|본)")
 _FOLLOW_UP = re.compile(r"^(?:그럼|그러면|그리고|그 기준|그렇게)|(?:비용|성공률|정확도|응답\s*시간|지연|판정)은?\s*\?$")
 _ALL_CANDIDATES = re.compile(r"전체|모든\s*후보|후보\s*전부")
@@ -134,8 +135,7 @@ def _guide_topic(text: str) -> str | None:
         return _RUNNER_DOCTOR
     if topics == ["Runner"] and _RUNNER_SEQUENCE_WORD.search(text):
         return _RUNNER_SEQUENCE
-    if (_POLICY_RESOURCE.search(text) and (_POLICY_ACCESS.search(text) or _POLICY_TOPIC in text)
-            and (_POLICY_PERIOD.search(text) or _POLICY_PLAN.search(text))):
+    if text.startswith(f"{_POLICY_TOPIC}:") or is_access_policy_question(text):
         return _POLICY_TOPIC
     return topics[0] if len(topics) == 1 else None
 
@@ -167,9 +167,7 @@ def classify_rules(text: str, labels=()) -> dict:
     body = text.strip()
     if _OUT_OF_SCOPE.search(body) and not _DOMAIN.search(body):
         return _found(["out_of_scope"], [], [], "rules")
-    if (_POLICY_RESOURCE.search(body) and _POLICY_ACCESS.search(body)
-            and (_POLICY_PERIOD.search(body)
-                 or (_POLICY_PLAN.search(body) and _POLICY_CONDITION.search(body)))
+    if (is_access_policy_question(body)
             and not _SCOPED.search(body) and mentioned_experiment(body) is None
             and not _COMPOUND.search(body)):
         return _found(["guide"], [], [], "rules")
@@ -500,6 +498,13 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
         text = state["text"]
         labels = [label for label in (state.get("context") or {}).get("labels") or [] if isinstance(label, str)]
         found = classify_rules(text, labels)
+        # Explicit draft creation is an action, not a guide lookup. Preserve
+        # "초안 만드는 방법" as a usage question and all existing scope checks.
+        if (routing_enabled() and not _COMPOUND.search(text)
+                and "out_of_scope" not in found["intents"]
+                and re.search(r"실험\s*(?:초안|계획)(?:을|를)?\s*(?:만들어|작성해|생성해|설계해|짜\s*줘|세워\s*줘)", text)
+                and not re.search(r"방법|사용법|어떻게", text)):
+            found = _found(["prep"], [], [], "rules")
         guide_text = text
         # Explicit connection/manual topics are not stored experiment results.
         if (readers.guide is not None and _CONNECTION_GUIDE.search(text)
@@ -526,8 +531,9 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
             guide_text = f"{_RUNNER_DOCTOR}: {text}"
             found = _found(["guide"], [], [], "rules")
         elif (readers.guide is not None and topic == _POLICY_TOPIC
-                and _FOLLOW_UP.search(text.strip()) and _POLICY_PLAN.search(text)
-                and (_POLICY_PERIOD.search(text) or _POLICY_CONDITION.search(text) or _POLICY_ACCESS.search(text))
+                and (_SHORT_POLICY_PLAN.fullmatch(text.strip())
+                     or (_FOLLOW_UP.search(text.strip()) and _POLICY_PLAN.search(text)
+                         and (_POLICY_PERIOD.search(text) or _POLICY_CONDITION.search(text) or _POLICY_ACCESS.search(text))))
                 and not _SCOPED.search(text) and mentioned_experiment(text) is None
                 and not _COMPOUND.search(text)
                 and not any(pattern.search(text) for name, pattern in _ASPECTS.items() if name != "overview")):
@@ -550,6 +556,21 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
                 and "out_of_scope" not in found["intents"]
                 and readers.guide({"text": text, "user_id": state["user_id"]}).get("found")):
             found = _found(["guide"], [], [], "rules")
+        # Opt-in: use public guide evidence before asking for an experiment
+        # number, but never override scoped reads, explicit experiment actions,
+        # compound requests, or a previous result follow-up.
+        if (routing_enabled() and readers.guide is not None
+                and not (state.get("context") or {}).get("experiment_id")
+                and mentioned_experiment(text) is None and not _SCOPED.search(text)
+                and not _COMPOUND.search(text) and "out_of_scope" not in found["intents"]
+                and "experiments" not in found["intents"]
+                and (state.get("conversation_context") or {}).get("previous_intent") not in ("result", "status")
+                and not re.search(r"새\s*실험|실험\s*(?:계획|초안).*(?:만들|세워|짜|설계)|내\s*(?:실험|결과|리포트)|후보\s*[A-Z]", text)
+                and not ("report_download" in found["aspects"] and not _REPORT_HOW.search(text))
+                and set(found["intents"]) != {"guide"}):
+            manual = readers.guide({"text": guide_text, "user_id": state["user_id"]})
+            if manual.get("found") and manual.get("citations"):
+                found = _found(["guide"], [], [], "rules")
         if not found["intents"] and found["candidates"] and _FOLLOW_UP.search(text.strip()):
             if (state.get("conversation_context") or {}).get("previous_intent") == "result":
                 found = _found(["result"], [], found["candidates"], "rules")
@@ -582,7 +603,24 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
         return {"sections": [*(state.get("sections") or []), section], "next_action": next_action}
 
     def ask_guide(state: RouterState) -> dict:
-        return {"sections": [*(state.get("sections") or []), _guide_section(state, readers)]}
+        section = _guide_section(state, readers)
+        updates = {"sections": [*(state.get("sections") or []), section]}
+        if routing_enabled():
+            # Preserve only a grounded previous guide topic. An unsuccessful
+            # guide turn must not seed the next request with stale context.
+            from slotagent.chatbot.guide_hybrid import RANGES
+
+            data = section.get("data") or {}
+            scope = dict(state.get("scope") or {})
+            if not data.get("found"):
+                scope["guide_topic"] = None
+            elif not scope.get("guide_topic") and data.get("citations"):
+                heading = data["citations"][0].get("heading", "")
+                inferred = _guide_topic(heading)
+                if inferred in RANGES or inferred in _GUIDE_CONTEXT_TOPICS:
+                    scope["guide_topic"] = inferred
+            updates["scope"] = scope
+        return updates
 
     def ask_experiments(state: RouterState) -> dict:
         data = readers.experiments({"user_id": state["user_id"]}) if readers.experiments else None

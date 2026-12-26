@@ -107,3 +107,17 @@ def test_direct_service_question_has_plain_overview(index):
     assert hit.section.heading == "SlotAgent란 무엇인가요?"
     assert "바꾸기 전에 실제로 더 나아지는지" in hit.section.text
     assert "근거가 없으면 결론을 보류" in hit.section.text
+
+
+@pytest.mark.parametrize("question", [
+    "무료 요금제에서 결과를 며칠 동안 볼 수 있어?",
+    "무료면 결과 얼마나 볼 수 있어?",
+    "무료로 쓰면 레포트가 언제까지 남아?",
+    "무료 플랜에서 결과 확인 가능한 기간은?",
+    "플러스 구독 만료 후 채팅 기록은 삭제돼?",
+    "실험 결과와 리포트 조회 기간 정책: 그럼 유료 회원은?",
+])
+def test_aws_short_subscription_questions(index, question):
+    hits = index.search(question)
+    assert hits[0].section.heading == "실험 결과와 리포트는 언제까지 조회할 수 있나요?"
+    assert "7일" in hits[0].section.text and "기간 제한 없이" in hits[0].section.text

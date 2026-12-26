@@ -43,8 +43,8 @@ test("runs diagnosis from registration and downloads the actual report", async (
     }
     await expect(apiMethod).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: 20000 });
-  await apiMethod.click();
-  await page.getByRole("link", { name: "서버에 미리 정해 둔 API로 기본 진단 해 보기" }).click();
+  await expect(page.getByRole("link", { name: "외부 API 비교 진단 시작하기" })).toHaveAttribute("href", "/api-diagnostics/compare");
+  await page.getByRole("link", { name: "외부 API 기본 진단 시작하기" }).click();
   await expect(page.getByRole("heading", { name: "외부 API 기본 진단 결과" })).toBeVisible();
   const run = page.getByRole("button", { name: "진단 실행" });
   await expect(run).toBeDisabled();

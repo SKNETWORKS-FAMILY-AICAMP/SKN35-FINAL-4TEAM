@@ -706,6 +706,15 @@ def test_aws_ordinal_and_subscription_followups(monkeypatch):
 
     free = ask("무료 사용자는 실험 결과를 며칠 동안 볼 수 있나요? 기간 시작 기준도 설명해 줘.", thread)
     assert free["route"] == "guide"
+    short_free = ask("무료 요금제에서 결과를 며칠 동안 볼 수 있어?", thread)
+    assert short_free["route"] == "guide" and short_free["sections"][0]["data"]["found"]
+    casual = ask("무료면 결과 얼마나 볼 수 있어?", thread)
+    assert casual["route"] == "guide" and casual["sections"][0]["data"]["found"]
+    short_plus = ask("유료는?", thread)
+    assert short_plus["route"] == "guide" and short_plus["sections"][0]["data"]["found"]
+    assert "기간 제한 없이" in short_plus["sections"][0]["data"]["lines"][0]
+    again = ask("그럼 유료 회원은?", thread)
+    assert again["route"] == "guide" and again["sections"][0]["data"]["found"]
     plus = ask("그럼 Plus 회원은 그 기간이 어떻게 달라져?", thread)
     assert plus["route"] == "guide"
     renewed = ask("그럼 구독이 끝난 뒤 다시 구독하면 이전 결과를 다시 볼 수 있어?", thread)

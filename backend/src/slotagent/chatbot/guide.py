@@ -15,6 +15,8 @@ from pathlib import Path
 
 from rank_bm25 import BM25Okapi
 
+from slotagent.chatbot.policy_questions import HEADING, TOPIC, is_access_policy_question
+
 PUBLIC_MANUAL = "docs/chatbot/user-guide/slotagent_user_manual.md"
 TOP_K = 3
 MAX_SECTION_CHARS = 800
@@ -37,6 +39,8 @@ _API_LIMITS = "API 비교에서 왜 점수나 승자가 나오지 않나요?"
 
 def _focused_headings(question: str) -> tuple[str, ...]:
     """Keep the applicable connection-specific evidence together, not generic result/Trace FAQs."""
+    if question.startswith(f"{TOPIC}:") or is_access_policy_question(question):
+        return (HEADING,)
     if question.startswith("Runner doctor 점검:"):
         return ("doctor 는 무엇을 확인하나요?",)
     methods = sum(bool(re.search(pattern, question, re.I)) for pattern in (r"파일\s*명세|구성\s*명세", r"runner|러너", r"외부\s*api|api\s*연결"))
@@ -77,7 +81,7 @@ _ALIASES = (
     (r"트레이스", "trace"),
     (r"멀티\s*턴|multi[ -]?turn", "멀티턴"),
     (r"챗\s*봇", "챗봇"),
-    (r"슬롯\s*봇", "slotbot"),
+    (r"슬롯\s*봇|slotbot|chatbot", "챗봇"),
     (r"슬롯\s*에이전트", "slotagent"),
     (r"성공율", "성공률"),
     (r"신뢰\s*구간", "신뢰구간"),
@@ -232,10 +236,27 @@ def get_guide_index() -> GuideIndex:
     return GuideIndex()
 
 
+def search_public(question: str) -> tuple[GuideHit, ...]:
+    # The prototype remains opt-in; lazy import leaves ordinary BM25 unchanged.
+    from slotagent.chatbot import guide_hybrid
+
+    index = get_guide_index()
+    mode = guide_hybrid.mode()
+    if mode == "A":
+        return index.search(question)
+    if mode == "B":
+        return guide_hybrid.normalized_hits(index, question)
+    if mode == "C2":
+        scorer = guide_hybrid.runtime_scorer()
+    else:
+        scorer = guide_hybrid.offline_scorer() if mode == "C0" else guide_hybrid.semantic_scorer()
+    return guide_hybrid.search(index, question, scorer)
+
+
 def retrieve(query: dict) -> dict:
     """Reader-compatible payload for later router integration; no user IDs or paths used."""
     try:
-        hits = get_guide_index().search(query.get("text", ""))
+        hits = search_public(query.get("text", ""))
     except (OSError, UnicodeError, ValueError):
         return {"lines": ["현재 사용법 문서를 확인할 수 없어요."], "citations": [], "found": False}
     if not hits:

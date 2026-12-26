@@ -12,13 +12,15 @@ const GENERAL_QUESTIONS = ["에이전트 연결 방법을 알려줘", "최근 �
 const RESULT_QUESTIONS = ["이 실험의 결과를 설명해 줘", "후보별 성공률을 비교해 줘", "다음 실험은 어떻게 설계하면 좋을까?"];
 
 // React escapes all text. Render only supported inline markers, never raw HTML or untrusted links.
+// Normalize legacy assistant branding at presentation time, not in stored history or code spans.
+const displayChatBotName = (text: string) => text.replace(/\b(?:SlotBot|Chatbot)\b/g, "ChatBot");
 function InlineAnswer({ text }: { text: string }) {
   return <>{text.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`)/g).map((part, i) =>
     part.startsWith("**") && part.endsWith("**") && part.length > 4
-      ? <strong key={i}>{part.slice(2, -2)}</strong>
+      ? <strong key={i}>{displayChatBotName(part.slice(2, -2))}</strong>
       : part.startsWith("`") && part.endsWith("`") && part.length > 2
         ? <code key={i}>{part.slice(1, -1)}</code>
-        : part
+        : displayChatBotName(part)
   )}</>;
 }
 
@@ -165,15 +167,15 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
   const showSuggestions = floating && ready && !threadId && !turns.length && !pending;
 
   return <section className={floating ? "global-slotbot-panel" : "card mt-4"} aria-labelledby={`${id}-title`}>
-    <h2 className={floating ? "sr-only" : undefined} id={`${id}-title`}>SlotBot</h2>
+    <h2 className={floating ? "sr-only" : undefined} id={`${id}-title`}>ChatBot</h2>
     <div className="global-slotbot-toolbar">
       <Button type="button" variant="outline" disabled={busy || (!threadId && !pending && !turns.length)} onClick={newConversation}><Plus size={15} />새 대화</Button>
     </div>
-    <div ref={log} className={floating ? "log" : undefined} role="log" aria-label="SlotBot 대화" aria-live="polite">
+    <div ref={log} className={floating ? "log" : undefined} role="log" aria-label="ChatBot 대화" aria-live="polite">
       {!ready && !historyError && <p role="status" className="global-slotbot-loading"><LoaderCircle aria-hidden="true" size={17} />이전 대화를 확인하고 있어요…</p>}
       {historyError && <div className="global-slotbot-status"><p role="alert">{historyError}</p><Button type="button" variant="outline" onClick={() => setHistoryAttempt((n) => n + 1)}>대화 이력 다시 불러오기</Button></div>}
       {showSuggestions && <>
-        <p className="m b">안녕하세요! SlotBot이에요. 이용 방법이나 실험 결과에 대해 물어보세요.</p>
+        <p className="m b">안녕하세요! ChatBot이에요. 이용 방법이나 실험 결과에 대해 물어보세요.</p>
         <div className="qr global-slotbot-suggestions" aria-label="추천 질문">
           {(experimentId ? RESULT_QUESTIONS : GENERAL_QUESTIONS).map((question) =>
             <button type="button" key={question} onClick={() => void sendQuestion(question)}>{question}</button>)}
@@ -207,7 +209,7 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
             : <p key="prep">실험 준비에서 비교 목표와 계획을 정할 수 있어요.</p>;
           if (section.kind === "guide") {
             const guide = section.data;
-            if (!guide?.found) return <p key="guide">{guide?.lines?.[0] ?? "현재 사용법에 인용할 문서를 찾을 수 없어요."}</p>;
+            if (!guide?.found) return <p key="guide">{displayChatBotName(guide?.lines?.[0] ?? "현재 사용법에 인용할 문서를 찾을 수 없어요.")}</p>;
             return <div key="guide">
               {guide.answer && <p style={{ whiteSpace: "pre-wrap" }}><InlineAnswer text={guide.answer} /></p>}
               {!guide.answer && guide.lines.map((line, i) => <div key={i} className="mt-2">
@@ -267,7 +269,7 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
       {!pending && error && <p role="alert" className="err">{error}</p>}
     </div>
     <form className={floating ? "cin" : undefined} onSubmit={submit}>
-      <label className={floating ? "sr-only" : undefined} htmlFor={`${id}-question`}>SlotBot에게 질문</label>
+      <label className={floating ? "sr-only" : undefined} htmlFor={`${id}-question`}>ChatBot에게 질문</label>
       <input ref={input} id={`${id}-question`} value={text} maxLength={500} disabled={busy || !ready} placeholder="궁금한 점을 물어보세요" onChange={(event) => setText(event.target.value)} />
       <Button type="submit" aria-label={busy ? "조회 중" : "질문 보내기"} disabled={busy || !ready || !text.trim()}>{floating ? <Send size={17} /> : busy ? "조회 중…" : "질문 보내기"}</Button>
     </form>

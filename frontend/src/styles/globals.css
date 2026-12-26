@@ -540,3 +540,33 @@ body:has(.sticky-actions) .global-slotbot { bottom: 154px; }
 @media (prefers-reduced-motion: reduce) { .global-slotbot-loading svg { animation: none; } }
 .global-slotbot-suggestions { display: flex; flex-wrap: wrap; gap: 8px; }
 .global-slotbot-suggestions button { text-align: left; white-space: normal; }
+
+/* Shared, icon-only launcher: a single entry point in the lower right. */
+.chatfab.slotbot-launcher { width: 64px; height: 64px; min-width: 0; padding: 0; gap: 0; justify-content: center; border-radius: 50%; background: #315fdf; color: #fff; box-shadow: 0 5px 16px #315fdf40; }
+.slotbot-face { flex: none; width: 49px; height: 49px; }
+.slotbot-eye { transform-box: fill-box; transform-origin: center; animation: slotbot-blink 5s infinite; }
+@keyframes slotbot-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.12); } }
+.chatfab.slotbot-launcher .slotbot-tooltip { position: absolute; right: calc(100% + 12px); bottom: 4px; width: max-content; max-width: min(220px, calc(100vw - 110px)); height: auto; overflow: visible; clip-path: none; padding: 10px 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); box-shadow: 0 4px 18px #20233218; text-align: left; font-size: 13px; line-height: 1.6; font-weight: 500; white-space: normal; visibility: hidden; opacity: 0; pointer-events: none; }
+.slotbot-tooltip::after { content: ""; position: absolute; right: -5px; top: 50%; width: 9px; height: 9px; background: var(--card); border-right: 1px solid var(--line); border-top: 1px solid var(--line); transform: translateY(-50%) rotate(45deg); }
+@media (hover: hover) { .chatfab.slotbot-launcher:hover .slotbot-tooltip { visibility: visible; opacity: 1; } }
+.chatfab.slotbot-launcher:focus-visible .slotbot-tooltip { visibility: visible; opacity: 1; }
+.slotbot-launcher + .chat.open { bottom: 96px; height: min(492px, calc(100dvh - 108px)); }
+body:has(.sticky-actions) .slotbot-launcher + .chat.open { bottom: 168px; height: min(492px, calc(100dvh - 180px)); }
+.hm-top { bottom: 94px; }
+.global-slotbot .slotbot-mode { display: flex; gap: 8px; padding: 9px 14px; border-bottom: 1px solid var(--line); }
+.global-slotbot .slotbot-mode button { flex: 1; border: 1px solid var(--line); border-radius: 8px; padding: 8px; font-size: 13px; }
+.global-slotbot .slotbot-mode button[aria-pressed="true"] { background: var(--brandSoft); color: var(--brand); border-color: var(--brand); font-weight: 600; }
+.global-slotbot .slotbot-mode-panel { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; }
+.global-slotbot .slotbot-mode-panel[hidden] { display: none; }
+.global-slotbot .slotbot-setup-panel { overflow-y: auto; padding: 12px; }
+.global-slotbot .slotbot-setup-panel > .card { margin: 0; padding: 14px; }
+.global-slotbot .slotbot-setup-panel .page-actions { margin-top: 16px; flex-wrap: wrap; }
+@media (max-width: 760px) {
+  .chatfab.slotbot-launcher { width: 60px; height: 60px; }
+  .slotbot-face { width: 46px; height: 46px; }
+  .slotbot-launcher + .chat.open { bottom: 152px; height: min(492px, calc(100dvh - 164px)); }
+  body:has(.sticky-actions) .slotbot-launcher + .chat.open { bottom: 256px; height: min(500px, calc(100dvh - 268px)); }
+  .menu.guest ~ .slotbot-launcher + .chat.open { bottom: 92px; height: min(492px, calc(100dvh - 104px)); }
+  .hm-top { bottom: 152px; } .hm-top.guest { bottom: 92px; }
+}
+@media (prefers-reduced-motion: reduce) { .slotbot-eye { animation: none; } }
