@@ -63,9 +63,9 @@ def experiment(engine_db, request):
         domain = "eng_" + suffix
         conn.execute("INSERT INTO sa_domains(domain_code,name,status) VALUES (%s,'엔진 검사','active')", (domain,))
         av = load("agent_version.json")
-        if getattr(request, "param", None) == "roles":
+        if getattr(request, "param", None) in ("roles", "role_models"):
             from test_eng_roles import with_roles
-            av = with_roles(av)
+            av = with_roles(av, **({"r1": {"model": "role-model-" + suffix}} if request.param == "role_models" else {}))
         whole = getattr(request, "param", None) in ("whole_agent", "whole_agent_memo", "whole_agent_multi")   # A = 우리 엔진, B = 외부 CLI
         if whole:
             av["spec"]["runtime"]["answer_tool"] = True
@@ -623,3 +623,54 @@ def test_role_agent_runs_through_the_worker_with_one_approval_state(experiment):
     explained = explain_trial(conn, trial)
     assert [t["role"] for t in explained["tools"]] == ["investigator", "reporter", "reporter"]
     assert "role" not in respond(explained, "T2", held=False, full=True)["tools"][0]   # 계약 밖 칸은 안 보냄
+
+
+@pytest.mark.parametrize("experiment", ["role_models"], indirect=True)
+def test_each_role_is_run_and_priced_with_its_own_model(experiment):
+    conn, ids = experiment
+    main, other = conn.execute(
+        """SELECT config_snapshot->'model'->>'name', config_snapshot->'roles'->1->>'model'
+             FROM sa_experiment_candidates WHERE experiment_id=%s LIMIT 1""", (ids["experiment"],)).fetchone()
+
+    def deps():
+        return Dependencies(FakeModel([Reply(text="열린 이슈 145", in_tokens=1000, out_tokens=0),
+                                       Reply(text="145", in_tokens=1000, out_tokens=0)]), lambda *args: "[]")
+
+    real = deps()
+    real.model.is_fake = False
+    with pytest.raises(ValueError, match="가격표"):   # 역할 모델의 가격만 없어도 실제 호출 전에 멈춤
+        run_trial(conn, ids["trials"][0], deps=real)
+    assert real.model.requests == []
+    price = conn.execute("INSERT INTO sa_settings(scope,scope_ref,key,value) VALUES ('global','',%s,%s) RETURNING setting_id",
+                         ("price." + other, Jsonb({"in_per_1k_krw": 10, "out_per_1k_krw": 20}))).fetchone()[0]
+    run = deps()
+    run_trial(conn, ids["trials"][0], deps=run)
+    assert [r["model"] for r in run.model.requests] == [main, other]
+    assert conn.execute("SELECT cost_krw FROM sa_trials WHERE trial_id=%s", (ids["trials"][0],)).fetchone()[0] == Decimal(11)
+    assert conn.execute("SELECT cost_krw FROM sa_cost_ledger WHERE source='trial' AND ref_id=%s AND price_setting_id=%s",
+                        (ids["trials"][0], price)).fetchall() == [(Decimal(10),)]
+
+    from slotagent.reports import _report_context
+    grading = conn.execute("""INSERT INTO sa_grading_runs(experiment_id,pack_version_id,grader_version,purpose)
+                              SELECT experiment_id,pack_version_id,'t','calibration' FROM sa_experiments WHERE experiment_id=%s
+                              RETURNING grading_run_id""", (ids["experiment"],)).fetchone()[0]
+    assert f"A {main} + {other}" in _report_context(conn, grading, ids["experiment"], 1, 1)[1]
+
+
+def test_run_quote_uses_the_dearest_role_model(monkeypatch):
+    from unittest.mock import MagicMock
+
+    from slotagent.api import eng_experiments
+
+    prices = {"price.cheap": {"in_per_1k_krw": 1, "out_per_1k_krw": 1}, "price.dear": {"in_per_1k_krw": 10, "out_per_1k_krw": 1}}
+    monkeypatch.setattr(eng_experiments.proposal, "setting_at", lambda conn, key, now: prices.get(key))
+
+    def quote(*roles):
+        conn = MagicMock()
+        conn.execute.return_value.fetchone.return_value = ("draft", {"tasks": [1]}, 1, None)
+        conn.execute.return_value.fetchall.return_value = [("h", {"model": {"name": "cheap"}, "roles": list(roles)})]
+        return eng_experiments.run_quote(conn, 1)["estimated_krw"]
+
+    assert quote() == quote({"name": "a"}) == [12, 35]
+    assert quote({"name": "a", "model": "dear"}) == [102, 305]
+    assert quote({"name": "a", "model": "unpriced"}) is None

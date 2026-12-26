@@ -8,6 +8,7 @@ POST /api/slots/{slot_id}/candidates  기준이 아닌 후보
 POST /api/slots/{slot_id}/candidates/auto  지금 도구로 비교 후보를 자동으로 만듦 (LLM 없음)
 GET  /api/slots/{slot_id}/opponents   "에이전트 전체" 자리에서 고를 수 있는 상대 에이전트 (내 것 + 공개한 것)
 GET  /api/slots/{slot_id}/candidates  내 자리의 후보 목록 (오케스트레이터 후보 고르기)
+GET  /api/packs                      고를 수 있는(잠긴) 평가팩 목록
 POST /api/experiments                 실험 초안 (plan-proposal 응답 값 + proposal 출처, idempotency_key 선택)
 
 후보와 실험은 내 에이전트의 자리에만 만들 수 있음. 남의 자리와 없는 자리는 같은 404.
@@ -154,14 +155,12 @@ def _register_candidate_once(conn, slot_id: int, req: dict, key: str, user: int)
 AUTO_TOP_K = 5   # 파일럿 S 후보와 같은 값
 
 
-def auto_components(baseline: dict, needed: set[str], *, has_roles: bool) -> tuple[list[tuple[str, str, dict]], list[str]]:
+def auto_components(baseline: dict, needed: set[str]) -> tuple[list[tuple[str, str, dict]], list[str]]:
     """기준 후보의 도구로 만든 후보 [(이름표, 이름, component_spec)] 과 못 만든 이유. 도구 정의는 바꾸지 않음.
 
     S = 도구를 검색해서 쓰기, B = 문항에 필요한 기능(needed)의 도구만. 이름표가 없는 도구는 필요한지 몰라 B 에 남김."""
     made, skipped, tools = [], [], baseline["tools"]
-    if has_roles:
-        skipped.append("역할이 여러 개인 에이전트는 도구 검색 후보를 아직 만들 수 없어요.")
-    elif len(tools) <= AUTO_TOP_K:
+    if len(tools) <= AUTO_TOP_K:
         skipped.append(f"도구가 {len(tools)}개뿐이라 도구 검색 후보는 만들지 않았어요.")
     else:
         made.append(("S", "도구를 검색해서 쓰기",
@@ -185,9 +184,7 @@ def auto_candidates_route(request: Request, slot_id: Id, pack_version_id: Annota
     with request.app.state.connect() as conn, conn.transaction():
         check_slot_owner(conn, slot_id, user)
         conn.execute("SELECT pg_advisory_xact_lock(hashtextextended('auto-candidates', %s))", (slot_id,))
-        baseline, roles = conn.execute(
-            """SELECT c.component_spec, v.spec->'roles' FROM sa_candidates c JOIN sa_slots s USING (slot_id)
-               JOIN sa_agent_versions v USING (agent_version_id) WHERE c.slot_id = %s AND c.is_baseline""", (slot_id,)).fetchone()
+        baseline, = conn.execute("SELECT component_spec FROM sa_candidates WHERE slot_id = %s AND is_baseline", (slot_id,)).fetchone()
         if baseline["kind"] != "tool_bundle":
             raise CheckError("wrong_slot", ["도구를 바꾸는 부분에서만 후보를 자동으로 만들 수 있습니다."])
         if conn.execute("SELECT 1 FROM sa_pack_versions WHERE pack_version_id = %s AND status = 'locked'",
@@ -197,7 +194,7 @@ def auto_candidates_route(request: Request, slot_id: Id, pack_version_id: Annota
         needed = {c for (caps,) in conn.execute(
             "SELECT required_capabilities FROM sa_templates WHERE pack_version_id = %s",
             (pack_version_id,)) for c in caps}
-        made, skipped = auto_components(baseline, needed, has_roles=bool(roles))
+        made, skipped = auto_components(baseline, needed)
         rows = conn.execute("SELECT candidate_id, label, name, spec_hash FROM sa_candidates WHERE slot_id = %s", (slot_id,)).fetchall()
         labels, same = {r[1] for r in rows}, {r[3]: r[:3] for r in rows}
         out = []
@@ -209,6 +206,22 @@ def auto_candidates_route(request: Request, slot_id: Id, pack_version_id: Annota
                 found = (service.register_candidate(conn, slot_id, req, user_id=user), free, name)
             out.append(dict(zip(("candidate_id", "label", "name"), found, strict=True)))
     return {"candidates": out, "skipped": skipped}
+
+
+@router.get("/packs")
+def list_packs_route(request: Request):
+    """잠긴 평가팩만, 최근에 잠근 것부터. 이름과 문항 수만 주고 문항 내용은 안 내보냄."""
+    _user()
+    with request.app.state.connect() as conn:
+        rows = conn.execute(
+            """SELECT p.pack_version_id, d.name, p.version,
+                      count(k.task_id) FILTER (WHERE t.split='dev'), count(k.task_id) FILTER (WHERE t.split='held')
+                 FROM sa_pack_versions p JOIN sa_domains d USING (domain_code)
+                 LEFT JOIN sa_templates t USING (pack_version_id) LEFT JOIN sa_tasks k USING (template_id)
+                WHERE p.status='locked' GROUP BY p.pack_version_id, d.name
+                ORDER BY p.locked_at DESC, p.pack_version_id DESC""").fetchall()
+    return {"packs": [dict(zip(("pack_version_id", "name", "version", "dev_tasks", "held_tasks"), row, strict=True))
+                      for row in rows]}
 
 
 @router.get("/slots/{slot_id}/opponents")

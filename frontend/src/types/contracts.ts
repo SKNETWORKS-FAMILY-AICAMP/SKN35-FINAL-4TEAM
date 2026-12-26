@@ -1,5 +1,283 @@
 /* Generated from contracts/schemas/api.schema.json. Run npm run generate:types; do not edit. */
 
+export type Condition = {
+  [k: string]: unknown;
+} & {
+  [k: string]: unknown;
+} & {
+  /**
+   * 칸 이름. 안쪽 칸은 점으로 (result.score)
+   */
+  field: string;
+  op: "==" | "!=" | ">" | ">=" | "<" | "<=" | "in";
+  /**
+   * 크기 비교는 숫자, in 은 목록, 나머지는 글·숫자·true/false·null. 자료형이 다르면 같지 않음
+   *
+   * @minItems 1
+   * @maxItems 50
+   */
+  value: string | number | boolean | null | [string | number | boolean | null, ...(string | number | boolean | null)[]];
+} & {
+  /**
+   * 칸 이름. 안쪽 칸은 점으로 (result.score)
+   */
+  field: string;
+  op: "==" | "!=" | ">" | ">=" | "<" | "<=" | "in";
+  /**
+   * 크기 비교는 숫자, in 은 목록, 나머지는 글·숫자·true/false·null. 자료형이 다르면 같지 않음
+   *
+   * @minItems 1
+   * @maxItems 50
+   */
+  value: string | number | boolean | null | [string | number | boolean | null, ...(string | number | boolean | null)[]];
+} & {
+  /**
+   * 칸 이름. 안쪽 칸은 점으로 (result.score)
+   */
+  field: string;
+  op: "==" | "!=" | ">" | ">=" | "<" | "<=" | "in";
+  /**
+   * 크기 비교는 숫자, in 은 목록, 나머지는 글·숫자·true/false·null. 자료형이 다르면 같지 않음
+   *
+   * @minItems 1
+   * @maxItems 50
+   */
+  value: string | number | boolean | null | [string | number | boolean | null, ...(string | number | boolean | null)[]];
+} & {
+  /**
+   * 칸 이름. 안쪽 칸은 점으로 (result.score)
+   */
+  field: string;
+  op: "==" | "!=" | ">" | ">=" | "<" | "<=" | "in";
+  /**
+   * 크기 비교는 숫자, in 은 목록, 나머지는 글·숫자·true/false·null. 자료형이 다르면 같지 않음
+   *
+   * @minItems 1
+   * @maxItems 50
+   */
+  value: string | number | boolean | null | [string | number | boolean | null, ...(string | number | boolean | null)[]];
+} & {
+  /**
+   * 칸 이름. 안쪽 칸은 점으로 (result.score)
+   */
+  field: string;
+  op: "==" | "!=" | ">" | ">=" | "<" | "<=" | "in";
+  /**
+   * 크기 비교는 숫자, in 은 목록, 나머지는 글·숫자·true/false·null. 자료형이 다르면 같지 않음
+   *
+   * @minItems 1
+   * @maxItems 50
+   */
+  value: string | number | boolean | null | [string | number | boolean | null, ...(string | number | boolean | null)[]];
+} & {
+  /**
+   * 칸 이름. 안쪽 칸은 점으로 (result.score)
+   */
+  field: string;
+  op: "==" | "!=" | ">" | ">=" | "<" | "<=" | "in";
+  /**
+   * 크기 비교는 숫자, in 은 목록, 나머지는 글·숫자·true/false·null. 자료형이 다르면 같지 않음
+   *
+   * @minItems 1
+   * @maxItems 50
+   */
+  value: string | number | boolean | null | [string | number | boolean | null, ...(string | number | boolean | null)[]];
+} & {
+  /**
+   * 칸 이름. 안쪽 칸은 점으로 (result.score)
+   */
+  field: string;
+  op: "==" | "!=" | ">" | ">=" | "<" | "<=" | "in";
+  /**
+   * 크기 비교는 숫자, in 은 목록, 나머지는 글·숫자·true/false·null. 자료형이 다르면 같지 않음
+   *
+   * @minItems 1
+   * @maxItems 50
+   */
+  value: string | number | boolean | null | [string | number | boolean | null, ...(string | number | boolean | null)[]];
+} & {
+  /**
+   * 칸 이름. 안쪽 칸은 점으로 (result.score)
+   */
+  field: string;
+  op: "==" | "!=" | ">" | ">=" | "<" | "<=" | "in";
+  /**
+   * 크기 비교는 숫자, in 은 목록, 나머지는 글·숫자·true/false·null. 자료형이 다르면 같지 않음
+   *
+   * @minItems 1
+   * @maxItems 50
+   */
+  value: string | number | boolean | null | [string | number | boolean | null, ...(string | number | boolean | null)[]];
+} & {
+  /**
+   * 칸 이름. 안쪽 칸은 점으로 (result.score)
+   */
+  field: string;
+  op: "==" | "!=" | ">" | ">=" | "<" | "<=" | "in";
+  /**
+   * 크기 비교는 숫자, in 은 목록, 나머지는 글·숫자·true/false·null. 자료형이 다르면 같지 않음
+   *
+   * @minItems 1
+   * @maxItems 50
+   */
+  value: string | number | boolean | null | [string | number | boolean | null, ...(string | number | boolean | null)[]];
+} & {
+  /**
+   * 칸 이름. 안쪽 칸은 점으로 (result.score)
+   */
+  field: string;
+  op: "==" | "!=" | ">" | ">=" | "<" | "<=" | "in";
+  /**
+   * 크기 비교는 숫자, in 은 목록, 나머지는 글·숫자·true/false·null. 자료형이 다르면 같지 않음
+   *
+   * @minItems 1
+   * @maxItems 50
+   */
+  value: string | number | boolean | null | [string | number | boolean | null, ...(string | number | boolean | null)[]];
+} & {
+  /**
+   * 칸 이름. 안쪽 칸은 점으로 (result.score)
+   */
+  field: string;
+  op: "==" | "!=" | ">" | ">=" | "<" | "<=" | "in";
+  /**
+   * 크기 비교는 숫자, in 은 목록, 나머지는 글·숫자·true/false·null. 자료형이 다르면 같지 않음
+   *
+   * @minItems 1
+   * @maxItems 50
+   */
+  value: string | number | boolean | null | [string | number | boolean | null, ...(string | number | boolean | null)[]];
+} & {
+  /**
+   * 칸 이름. 안쪽 칸은 점으로 (result.score)
+   */
+  field: string;
+  op: "==" | "!=" | ">" | ">=" | "<" | "<=" | "in";
+  /**
+   * 크기 비교는 숫자, in 은 목록, 나머지는 글·숫자·true/false·null. 자료형이 다르면 같지 않음
+   *
+   * @minItems 1
+   * @maxItems 50
+   */
+  value: string | number | boolean | null | [string | number | boolean | null, ...(string | number | boolean | null)[]];
+} & {
+  /**
+   * 칸 이름. 안쪽 칸은 점으로 (result.score)
+   */
+  field: string;
+  op: "==" | "!=" | ">" | ">=" | "<" | "<=" | "in";
+  /**
+   * 크기 비교는 숫자, in 은 목록, 나머지는 글·숫자·true/false·null. 자료형이 다르면 같지 않음
+   *
+   * @minItems 1
+   * @maxItems 50
+   */
+  value: string | number | boolean | null | [string | number | boolean | null, ...(string | number | boolean | null)[]];
+} & {
+  /**
+   * 칸 이름. 안쪽 칸은 점으로 (result.score)
+   */
+  field: string;
+  op: "==" | "!=" | ">" | ">=" | "<" | "<=" | "in";
+  /**
+   * 크기 비교는 숫자, in 은 목록, 나머지는 글·숫자·true/false·null. 자료형이 다르면 같지 않음
+   *
+   * @minItems 1
+   * @maxItems 50
+   */
+  value: string | number | boolean | null | [string | number | boolean | null, ...(string | number | boolean | null)[]];
+} & {
+  /**
+   * 칸 이름. 안쪽 칸은 점으로 (result.score)
+   */
+  field: string;
+  op: "==" | "!=" | ">" | ">=" | "<" | "<=" | "in";
+  /**
+   * 크기 비교는 숫자, in 은 목록, 나머지는 글·숫자·true/false·null. 자료형이 다르면 같지 않음
+   *
+   * @minItems 1
+   * @maxItems 50
+   */
+  value: string | number | boolean | null | [string | number | boolean | null, ...(string | number | boolean | null)[]];
+} & {
+  /**
+   * 칸 이름. 안쪽 칸은 점으로 (result.score)
+   */
+  field: string;
+  op: "==" | "!=" | ">" | ">=" | "<" | "<=" | "in";
+  /**
+   * 크기 비교는 숫자, in 은 목록, 나머지는 글·숫자·true/false·null. 자료형이 다르면 같지 않음
+   *
+   * @minItems 1
+   * @maxItems 50
+   */
+  value: string | number | boolean | null | [string | number | boolean | null, ...(string | number | boolean | null)[]];
+} & {
+  /**
+   * 칸 이름. 안쪽 칸은 점으로 (result.score)
+   */
+  field: string;
+  op: "==" | "!=" | ">" | ">=" | "<" | "<=" | "in";
+  /**
+   * 크기 비교는 숫자, in 은 목록, 나머지는 글·숫자·true/false·null. 자료형이 다르면 같지 않음
+   *
+   * @minItems 1
+   * @maxItems 50
+   */
+  value: string | number | boolean | null | [string | number | boolean | null, ...(string | number | boolean | null)[]];
+} & {
+  /**
+   * 칸 이름. 안쪽 칸은 점으로 (result.score)
+   */
+  field: string;
+  op: "==" | "!=" | ">" | ">=" | "<" | "<=" | "in";
+  /**
+   * 크기 비교는 숫자, in 은 목록, 나머지는 글·숫자·true/false·null. 자료형이 다르면 같지 않음
+   *
+   * @minItems 1
+   * @maxItems 50
+   */
+  value: string | number | boolean | null | [string | number | boolean | null, ...(string | number | boolean | null)[]];
+} & {
+  /**
+   * 칸 이름. 안쪽 칸은 점으로 (result.score)
+   */
+  field: string;
+  op: "==" | "!=" | ">" | ">=" | "<" | "<=" | "in";
+  /**
+   * 크기 비교는 숫자, in 은 목록, 나머지는 글·숫자·true/false·null. 자료형이 다르면 같지 않음
+   *
+   * @minItems 1
+   * @maxItems 50
+   */
+  value: string | number | boolean | null | [string | number | boolean | null, ...(string | number | boolean | null)[]];
+} & {
+  /**
+   * 칸 이름. 안쪽 칸은 점으로 (result.score)
+   */
+  field: string;
+  op: "==" | "!=" | ">" | ">=" | "<" | "<=" | "in";
+  /**
+   * 크기 비교는 숫자, in 은 목록, 나머지는 글·숫자·true/false·null. 자료형이 다르면 같지 않음
+   *
+   * @minItems 1
+   * @maxItems 50
+   */
+  value: string | number | boolean | null | [string | number | boolean | null, ...(string | number | boolean | null)[]];
+} & {
+  /**
+   * 칸 이름. 안쪽 칸은 점으로 (result.score)
+   */
+  field: string;
+  op: "==" | "!=" | ">" | ">=" | "<" | "<=" | "in";
+  /**
+   * 크기 비교는 숫자, in 은 목록, 나머지는 글·숫자·true/false·null. 자료형이 다르면 같지 않음
+   *
+   * @minItems 1
+   * @maxItems 50
+   */
+  value: string | number | boolean | null | [string | number | boolean | null, ...(string | number | boolean | null)[]];
+};
 /**
  * 쓰는 역할 ④ · 읽는 역할 ①. 자리 하나에서 '무엇으로 바꾸는지'만 적음. 나머지는 agent_spec 그대로. kind 는 candidates.component_kind 와 같아야 함. spec_hash = canonical_hash(component_spec)
  */
@@ -655,10 +933,10 @@ export interface AgentVersionsSpec {
       ];
   runtime?: Runtime;
   /**
-   * ① 12/18 P-18 (선택). 역할이 여러 개인 에이전트. 없으면 단일 에이전트(지금과 같음). routing 과 같이 적음. 역할 지시문은 여기 두어 spec_hash 에 들어감. 검사(checks.check_registration): 이름 중복 없음, entry 는 첫 역할·final 은 마지막 역할 하나씩(sequence), 역할 도구 ⊆ tools 이름, 모든 tools 가 어느 역할엔가 배정, model 은 지금 null 만(역할별 모델은 다음 단계)
+   * ① 12/18 P-18 (선택). 역할이 여러 개인 에이전트. 없으면 단일 에이전트(지금과 같음). routing 과 같이 적음. 역할 지시문은 여기 두어 spec_hash 에 들어감. 검사(checks.check_registration): 이름 중복 없음, entry 는 첫 역할·final 은 마지막 역할 하나씩(sequence·graph 공통), 역할 도구 ⊆ tools 이름, 모든 tools 가 어느 역할엔가 배정, 모델 설정(model·provider·temperature·reasoning_effort)은 없으면 에이전트 값. provider 를 적으면 model 도 적고, 모델 이름 하나는 한 업체에서만 씀(가격표가 모델 이름으로 하나). reasoning_effort 는 openai 만, none 이 아니면 온도 1. anthropic 역할이 있으면 runtime.max_output_tokens 필요
    *
    * @minItems 2
-   * @maxItems 5
+   * @maxItems 10
    */
   roles?:
     | [
@@ -669,6 +947,22 @@ export interface AgentVersionsSpec {
            * null = 에이전트 기본 모델
            */
           model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
           tools: string[];
           entry: boolean;
           final: boolean;
@@ -680,6 +974,22 @@ export interface AgentVersionsSpec {
            * null = 에이전트 기본 모델
            */
           model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
           tools: string[];
           entry: boolean;
           final: boolean;
@@ -693,6 +1003,22 @@ export interface AgentVersionsSpec {
            * null = 에이전트 기본 모델
            */
           model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
           tools: string[];
           entry: boolean;
           final: boolean;
@@ -704,6 +1030,22 @@ export interface AgentVersionsSpec {
            * null = 에이전트 기본 모델
            */
           model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
           tools: string[];
           entry: boolean;
           final: boolean;
@@ -715,6 +1057,22 @@ export interface AgentVersionsSpec {
            * null = 에이전트 기본 모델
            */
           model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
           tools: string[];
           entry: boolean;
           final: boolean;
@@ -728,6 +1086,22 @@ export interface AgentVersionsSpec {
            * null = 에이전트 기본 모델
            */
           model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
           tools: string[];
           entry: boolean;
           final: boolean;
@@ -739,6 +1113,22 @@ export interface AgentVersionsSpec {
            * null = 에이전트 기본 모델
            */
           model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
           tools: string[];
           entry: boolean;
           final: boolean;
@@ -750,6 +1140,22 @@ export interface AgentVersionsSpec {
            * null = 에이전트 기본 모델
            */
           model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
           tools: string[];
           entry: boolean;
           final: boolean;
@@ -761,6 +1167,22 @@ export interface AgentVersionsSpec {
            * null = 에이전트 기본 모델
            */
           model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
           tools: string[];
           entry: boolean;
           final: boolean;
@@ -774,6 +1196,22 @@ export interface AgentVersionsSpec {
            * null = 에이전트 기본 모델
            */
           model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
           tools: string[];
           entry: boolean;
           final: boolean;
@@ -785,6 +1223,22 @@ export interface AgentVersionsSpec {
            * null = 에이전트 기본 모델
            */
           model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
           tools: string[];
           entry: boolean;
           final: boolean;
@@ -796,6 +1250,22 @@ export interface AgentVersionsSpec {
            * null = 에이전트 기본 모델
            */
           model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
           tools: string[];
           entry: boolean;
           final: boolean;
@@ -807,6 +1277,22 @@ export interface AgentVersionsSpec {
            * null = 에이전트 기본 모델
            */
           model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
           tools: string[];
           entry: boolean;
           final: boolean;
@@ -818,16 +1304,1298 @@ export interface AgentVersionsSpec {
            * null = 에이전트 기본 모델
            */
           model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        }
+      ]
+    | [
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        },
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        },
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        },
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        },
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        },
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        }
+      ]
+    | [
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        },
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        },
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        },
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        },
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        },
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        },
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        }
+      ]
+    | [
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        },
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        },
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        },
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        },
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        },
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        },
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        },
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        }
+      ]
+    | [
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        },
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        },
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        },
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        },
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        },
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        },
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        },
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        },
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        }
+      ]
+    | [
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        },
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        },
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        },
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        },
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        },
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        },
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        },
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        },
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
+          tools: string[];
+          entry: boolean;
+          final: boolean;
+        },
+        {
+          name: string;
+          instructions: string;
+          /**
+           * null = 에이전트 기본 모델
+           */
+          model: string | null;
+          /**
+           * 12/26 (선택). 이 역할 모델의 업체. 없으면 에이전트의 model_provider
+           */
+          provider?: "anthropic" | "openai" | "google" | "deepseek";
+          /**
+           * 12/26 (선택). 없으면 에이전트 온도. anthropic 에는 안 보냄
+           */
+          temperature?: number;
+          /**
+           * 12/26 (선택). 없으면 runtime 값(에이전트와 같은 업체일 때만), null = 안 보냄
+           */
+          reasoning_effort?: "none" | "low" | "medium" | "high" | null;
+          /**
+           * 12/26 (선택). true 면 앞 역할의 글과 함께 그 역할이 부른 도구의 이름·인자·결과도 받음(반복했으면 모든 실행, 같은 호출은 마지막 것). 잘못된 호출과 도구 검색은 빼고, 합쳐서 10만 자가 넘으면 오래된 것부터 빼고 뺀 개수를 적음. 없으면 글만
+           */
+          receive_tool_results?: boolean;
           tools: string[];
           entry: boolean;
           final: boolean;
         }
       ];
   /**
-   * ① 12/18 P-18. 역할 연결. 지금은 sequence 만: 적힌 순서로 한 번씩, 다음 역할은 문항과 앞 역할의 최종 글을 받음. agent_tool·external 은 실제 후보가 필요할 때
+   * ① 12/18 P-18, 12/26 graph. 역할 연결. sequence = 적힌 순서로 한 번씩, 다음 역할은 문항과 앞 역할의 최종 글을 받음. graph = edges 를 따라감(분기·반복), 다음 역할은 문항과 지금까지 실행한 역할마다의 마지막 글을 실행한 순서로 받음. agent_tool·external 은 실제 후보가 필요할 때
    */
   routing?: {
-    kind: "sequence";
+    kind: "sequence" | "graph";
+    /**
+     * graph 에만. 역할이 끝나면 그 역할에서 나가는 연결을 적힌 순서로 보고 처음 맞는 것으로 감. 검사(checks): 이름이 roles 안, final 이 아닌 역할마다 starts_with·when·max_times 가 없는 연결이 하나이고 마지막, final 에서 나가는 연결 없음, 모든 역할이 entry 에서 닿고 final 로 끝날 수 있음
+     *
+     * @minItems 1
+     * @maxItems 40
+     */
+    edges?: [
+      {
+        from: string;
+        to: string;
+        /**
+         * 12/26 (선택). 이 역할들을 같은 입력으로 동시에 한 번씩 실행하고, 모두 끝나면 to 로 감. 검사(checks): 쓰기 도구가 없고, entry·final 이 아니고, 다른 연결의 from·to 에 없는 역할만
+         *
+         * @minItems 2
+         * @maxItems 5
+         */
+        parallel?:
+          | [string, string]
+          | [string, string, string]
+          | [string, string, string, string]
+          | [string, string, string, string, string];
+        /**
+         * 그 역할의 글(앞 공백 뺌)이 이 말로 시작할 때만
+         */
+        starts_with?: string;
+        /**
+         * 12/26. 그 역할의 글이 JSON 객체 하나일 때(```json 블록 하나도 됨) 값으로 정하는 조건. 조건 하나, 또는 all(모두)·any(하나라도). 글이 JSON 이 아니거나 칸이 없으면 != 도 안 맞음. 그래서 맞는 when 이 없으면 빠진 칸을 알려 주고 그 역할에 한 번만 다시 답하게 하며(단계 1), 그래도 없으면 다음 연결로 감
+         */
+        when?:
+          | Condition
+          | {
+              /**
+               * @minItems 1
+               * @maxItems 10
+               */
+              all:
+                | [Condition]
+                | [Condition, Condition]
+                | [Condition, Condition, Condition]
+                | [Condition, Condition, Condition, Condition]
+                | [Condition, Condition, Condition, Condition, Condition]
+                | [Condition, Condition, Condition, Condition, Condition, Condition]
+                | [Condition, Condition, Condition, Condition, Condition, Condition, Condition]
+                | [Condition, Condition, Condition, Condition, Condition, Condition, Condition, Condition]
+                | [Condition, Condition, Condition, Condition, Condition, Condition, Condition, Condition, Condition]
+                | [
+                    Condition,
+                    Condition,
+                    Condition,
+                    Condition,
+                    Condition,
+                    Condition,
+                    Condition,
+                    Condition,
+                    Condition,
+                    Condition
+                  ];
+            }
+          | {
+              /**
+               * @minItems 1
+               * @maxItems 10
+               */
+              any:
+                | [Condition]
+                | [Condition, Condition]
+                | [Condition, Condition, Condition]
+                | [Condition, Condition, Condition, Condition]
+                | [Condition, Condition, Condition, Condition, Condition]
+                | [Condition, Condition, Condition, Condition, Condition, Condition]
+                | [Condition, Condition, Condition, Condition, Condition, Condition, Condition]
+                | [Condition, Condition, Condition, Condition, Condition, Condition, Condition, Condition]
+                | [Condition, Condition, Condition, Condition, Condition, Condition, Condition, Condition, Condition]
+                | [
+                    Condition,
+                    Condition,
+                    Condition,
+                    Condition,
+                    Condition,
+                    Condition,
+                    Condition,
+                    Condition,
+                    Condition,
+                    Condition
+                  ];
+            };
+        /**
+         * 한 풀이에서 이 연결을 쓰는 최대 횟수. 다 쓰면 없는 것으로 보고 다음 연결을 봄. 없으면 runtime.max_steps 만 막음
+         */
+        max_times?: number;
+      },
+      ...{
+        from: string;
+        to: string;
+        /**
+         * 12/26 (선택). 이 역할들을 같은 입력으로 동시에 한 번씩 실행하고, 모두 끝나면 to 로 감. 검사(checks): 쓰기 도구가 없고, entry·final 이 아니고, 다른 연결의 from·to 에 없는 역할만
+         *
+         * @minItems 2
+         * @maxItems 5
+         */
+        parallel?:
+          | [string, string]
+          | [string, string, string]
+          | [string, string, string, string]
+          | [string, string, string, string, string];
+        /**
+         * 그 역할의 글(앞 공백 뺌)이 이 말로 시작할 때만
+         */
+        starts_with?: string;
+        /**
+         * 12/26. 그 역할의 글이 JSON 객체 하나일 때(```json 블록 하나도 됨) 값으로 정하는 조건. 조건 하나, 또는 all(모두)·any(하나라도). 글이 JSON 이 아니거나 칸이 없으면 != 도 안 맞음. 그래서 맞는 when 이 없으면 빠진 칸을 알려 주고 그 역할에 한 번만 다시 답하게 하며(단계 1), 그래도 없으면 다음 연결로 감
+         */
+        when?:
+          | Condition
+          | {
+              /**
+               * @minItems 1
+               * @maxItems 10
+               */
+              all:
+                | [Condition]
+                | [Condition, Condition]
+                | [Condition, Condition, Condition]
+                | [Condition, Condition, Condition, Condition]
+                | [Condition, Condition, Condition, Condition, Condition]
+                | [Condition, Condition, Condition, Condition, Condition, Condition]
+                | [Condition, Condition, Condition, Condition, Condition, Condition, Condition]
+                | [Condition, Condition, Condition, Condition, Condition, Condition, Condition, Condition]
+                | [Condition, Condition, Condition, Condition, Condition, Condition, Condition, Condition, Condition]
+                | [
+                    Condition,
+                    Condition,
+                    Condition,
+                    Condition,
+                    Condition,
+                    Condition,
+                    Condition,
+                    Condition,
+                    Condition,
+                    Condition
+                  ];
+            }
+          | {
+              /**
+               * @minItems 1
+               * @maxItems 10
+               */
+              any:
+                | [Condition]
+                | [Condition, Condition]
+                | [Condition, Condition, Condition]
+                | [Condition, Condition, Condition, Condition]
+                | [Condition, Condition, Condition, Condition, Condition]
+                | [Condition, Condition, Condition, Condition, Condition, Condition]
+                | [Condition, Condition, Condition, Condition, Condition, Condition, Condition]
+                | [Condition, Condition, Condition, Condition, Condition, Condition, Condition, Condition]
+                | [Condition, Condition, Condition, Condition, Condition, Condition, Condition, Condition, Condition]
+                | [
+                    Condition,
+                    Condition,
+                    Condition,
+                    Condition,
+                    Condition,
+                    Condition,
+                    Condition,
+                    Condition,
+                    Condition,
+                    Condition
+                  ];
+            };
+        /**
+         * 한 풀이에서 이 연결을 쓰는 최대 횟수. 다 쓰면 없는 것으로 보고 다음 연결을 봄. 없으면 runtime.max_steps 만 막음
+         */
+        max_times?: number;
+      }[]
+    ];
   };
 }
 export interface McpServer {
@@ -4380,6 +6148,24 @@ export interface WholeAgent {
           final: boolean;
         }
       ];
+  /**
+   * roles 가 있을 때만(선택). 원본 코드가 역할을 부르는 연결. 첫 역할에서 시작. 실행을 바꾸지 않고, 모델 호출 순서와 대조한 결과를 풀이 기록(gateway.graph)에 남김. 진단용이라 성공률에 안 씀. 조건은 적은 글일 뿐 확인하지 않음
+   *
+   * @minItems 1
+   * @maxItems 40
+   */
+  edges?: [
+    {
+      from: string;
+      to: string;
+      when?: string;
+    },
+    ...{
+      from: string;
+      to: string;
+      when?: string;
+    }[]
+  ];
   /**
    * R5. 역할끼리 일을 넘기는 에이전트 자기 도구. 사람이 확인한 정의 그대로. 확인한 사람은 해시에 안 들어가게 DB 에 둠. 검사(checks): 이름이 겹치거나 평가·내장 도구와 같으면 거절
    *

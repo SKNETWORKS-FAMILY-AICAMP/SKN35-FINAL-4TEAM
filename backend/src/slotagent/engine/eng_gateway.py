@@ -42,7 +42,7 @@ from slotagent.engine.write_proxy import BUILTIN_NAMES, CONFIRM, SUBMIT, SUBMIT_
 from slotagent.grading.eng_context import from_tools
 from slotagent.grading.eng_explain import PUBLIC_ONLY, TREAT_AS_HELD
 from slotagent.grading.eng_json_evidence import attempted
-from slotagent.grading.eng_rules import RulePolicyRequired, _calls, check
+from slotagent.grading.eng_rules import RulePolicyRequired, _calls, check, single_fence
 
 # 여는 법을 확인한 팩과, 조회 전용 dev 문항 코드를 정렬해 줄바꿈으로 이은 해시입니다.
 _READ_INVENTORY = {
@@ -263,6 +263,24 @@ class GatewayAttempt:
             if target is not None:
                 args = {**args, "action": {**action, "arguments": original_arguments(target["parameters"], action["arguments"])}}
         return args
+
+    def accept_text(self, text: str) -> bool:
+        """도구로 제출하지 않고 끝난 에이전트의 마지막 출력을 답으로 받습니다. 답을 고치거나 추정하지 않고,
+        출력 전체·하나뿐인 코드 블록·마지막 줄 중 처음으로 JSON 객체인 것만 받습니다."""
+        if self.finished is None or self.accepted is not None or self.env_failure is not None:
+            return False
+        if self.model_calls and self.model_calls[-1]["status"] != 200:   # 업체 오류를 JSON 으로 찍고 끝난 것을 오답으로 세지 않음
+            return False
+        text = text.strip()
+        for part in (text, single_fence(text)[1], text.rpartition("\n")[2]):
+            # 원문 그대로 감싸야 중복 키 같은 문제가 제출 도구와 똑같이 걸립니다.
+            answer = part and (submitted_answer(part) or submitted_answer('{"answer": ' + part + "}"))
+            if answer and not self._leaks(answer):
+                self.answer, self.accepted = answer, self.finished
+                self.submission = {"name": "stdout", "origin": "agent_output", "submission": "accepted",
+                                   "accepted_at": datetime.now(UTC).isoformat()}
+                return True
+        return False
 
     async def call_tool(self, context, params):
         name, args = params.name, params.arguments or {}

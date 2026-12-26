@@ -1,5 +1,61 @@
 # 작업 인계 기록
 
+## 2026-12-26 · Claude(1번) · taemin (10차 멘토링 반영: 연습 문항 수 조절·등록 파일 안내, 0원, 커밋 안 함)
+
+- 비교 만들기(`live-setup.tsx`): "연동 확인용 1문항" 체크 대신 연습 문항 수를 전체·1·5·10·30 에서 고름. 줄이면 반복 1번이고, 문항은 제안된 목록에서 고른 간격으로 뽑음. 화면에서 plan 을 고쳐 저장하는 기존 방식이라 `plan.proposal.edited` 에 남음. 계약·API·DB 변경 없음. 최종 평가(held)는 줄이지 않음.
+- 등록 화면: "등록 파일에 무엇을 적나요?" 안내와 설명 달린 짧은 예시 `frontend/public/examples/agent-minimal.yaml`. 파일이 틀리면 어느 칸이 틀렸는지 알려 줌(`spec-upload.ts`).
+- 시험: 브라우저 시험(`login`·`demo`) 153개 중 152 통과, 1개(`shows account, links another provider and logs out`, 데스크톱)는 실패했다가 따로 2번 돌려 통과(원인 안 봄). 등록 API 시험 통과, ruff·tsc 0. 가짜 API 응답으로만 봤고 실제 실행은 안 함.
+- 멘토링에서 남은 것: AWS 에서 등록→실행→채점→통계→리포트 끝까지 확인(①, 배포 먼저), 챗봇 멀티턴 5회 이상(④), 발표 자료·시연 영상(팀). 다른 등록 형식(LangGraph 등)은 안 정함.
+- `origin/dev` 도 `live-setup.tsx`·`registration.tsx` 를 바꿨으니 합칠 때 확인(`smoke` 이름은 남겨 둠).
+
+## 2026-12-26 · Claude(1번) · taemin (YAML·JSON 으로 노드·분기·반복·노드별 모델·동시 실행·도구 검색 받기, 약 1,433원)
+
+- 설정 파일(YAML·JSON 같은 구조)의 `spec.roles` + `spec.routing: {kind: graph, edges}` 를 등록하면 우리 엔진이 연결대로 실행. 조건은 `starts_with`(글의 시작 말)·`when`(그 역할의 글이 JSON 객체일 때 값 비교 `{field, op, value}`, `all`·`any`)·`max_times`(횟수). 식·코드는 안 받음. 맞는 `when` 이 없고 칸이 빠졌으면 그 역할에 한 번만 다시 답하게 하고(단계 1), 그래도 없으면 다음 연결로 가며 trace 에 `agent.edge_missing`(빠진 칸). 고른 연결 번호는 `agent.edge`. `edges[].parallel: [역할, 역할]` 은 쓰기 도구 없는 역할들을 같은 입력으로 동시에 돌린 뒤 `to` 로 감. 모델 호출만 스레드로 겹치고 기록·도구·DB 는 적힌 순서라 재생됨. 다음 역할은 문항과 실행한 역할마다의 마지막 글을 받음. 끝날 수 없거나 닿지 않는 연결은 등록 때 거절.
+- `roles[].model`·`provider`·`temperature`·`reasoning_effort`(모두 선택): 노드마다 다른 업체·온도·추론 강도. 모델 이름 하나는 한 업체에서만, 추론 강도는 OpenAI 만. 업체가 여럿이면 첫 호출 전에 모든 업체의 키를 확인. `receive_tool_results: true` 인 역할은 앞 역할의 글과 함께 도구 이름·인자·결과도 받음(합쳐 10만 자, 넘으면 오래된 것부터 빼고 개수를 적음). 비용은 모델마다 자기 가격표로 계산하고, 가격표가 하나라도 없으면 실행 전에 멈춤. 실행 비용 예상은 가장 비싼 모델 값으로 잡음. 러너도 됨: 배정에 `task.prices`, 제출 때 배정 시각의 가격표로 다시 계산하고 역할·모델이 다르면 거절(④ 파일 `runner_lease`·`runner_submission`·`runner_execute`, 사용자 허락 12/26, ④ 에게 알릴 것). 하네스 0.3.2→0.3.3 이라 옛 러너는 업데이트해야 함.
+- 외부 에이전트(`whole_agent` cli)의 `edges`(선택): 실제 모델 호출 순서와 대조해 풀이 기록 `gateway.graph` 에 남김. 진단용이라 성패에 안 씀.
+- 화면: 등록 2·3단계에 "에이전트 구조" 표시, 예시 `frontend/public/examples/agent-graph.{json,yaml}`. dev 의 `registration.tsx` 변경과 다른 줄이지만 합칠 때 확인.
+- 계약: `agent_spec`·`config_snapshot`·`component_spec`, CHANGELOG 12/26. **사용자가 팀과 이야기했다고 함. 4명 확인 기록은 아직 없음.** DB 변경 없음. 역할 없는 구성과 `sequence` 의 해시는 그대로.
+- 실제 GPT: 예시 YAML 로 dev 4문항(통과 2·실패 1·판정 보류 1), 검토 노드만 sol 로 바꿔 2문항(둘 다 실패, 반복과 모델 교체는 동작. 한 문항은 검토가 근거 부족으로 되돌려 맞는 답을 버림). 값 분기(`when`) 예시로 mini·검토만 sol 각 2문항: 001 통과(반복 1번 뒤), 004 실패(조사 노드가 시각 비교를 틀렸고, 검토 노드는 글만 받아 빠진 배포를 못 봄). **업체가 다른 노드는 가짜 모델로만 확인**(GPT 외 실제 호출 안 함). 도구 결과 넘기기 비교(mini, dev 4문항 x 2번, 같은 seed): 켬 6/8·약 146원, 끔 6/8·약 248원. 켜면 검토가 되돌리는 일이 없어 싸졌고 정답 수는 같음. 켬 + 검토만 sol 은 002·004 둘 다 통과(1번씩). 표본이 작아 성능 근거 아님. 동시 실행(계획→배포·릴리스 조회 동시→검토→처리)은 같은 4문항에서 전부 mini 4/4, 검토만 sol 4/4, 호출이 실제로 겹침. 지시문에 'UTC 로 바꿔'를 적은 구성이라 앞 비교와 조건이 다름. 문항당 1회라 성능 근거 아님. 이 문단의 실행은 로컬 팩 도구로 돌림(워커·DB 까지는 아래 전체 과정).
+- 안 한 것: 코드 노드, 원본 에이전트를 러너로 돌리기, LangGraph 를 이 형식으로 바꾸는 도구의 서비스 연결, AWS 배포.
+- 시험: 관련 시험 파일 통과(노드 실행·계약·등록 API·워커 비용·구조 대조), 등록 화면 브라우저 시험 4개 통과(데스크톱), ruff·tsc 0. 러너 시험 파일(`test_runner_*`·`test_intake_runner_*`·`test_eng_runner_*`)도 통과, 배정→실행→서명→제출을 가짜 모델로 확인(실제 모델·실제 러너 PC 는 안 함). Docker 를 뺀 전체 시험 43묶음 중 42 통과, 1 실패는 전부터 깨진 `test_e3_diagnostics.py::test_e3_view_reads_only_success_rate_summary`(커밋 `5e552c15` 코드).
+- 노드별 도구 검색: 역할이 여럿이어도 `tool_search` 후보를 만들고 돌림. 역할은 자기 도구 안에서만 찾고, 숨긴 도구가 없는 역할에는 검색을 안 주고, 역할을 다시 실행하면 처음부터 숨김. 자동 후보(`/candidates/auto`)도 만듦. 계약·DB 변경 없음.
+- 전체 과정(내 PC, 임시 DB, 노드 5개 동시 실행 구성, gpt-5.4-mini, dev 2문항 x 후보 2개, 워커 3개): 등록 API → 자동 후보 → 실험 → 채점 → 통계 → 리포트·PDF 까지 됨. 도구 1개 뺀 후보 4/4 통과(88원), 검색 후보는 기준 2/2·검색 1/2(403원, 판정기 298원 포함). 틀린 1건은 릴리스 담당 역할이 검색 도구를 안 불러 `list_releases` 를 못 찾음. 문항이 적어 성능 근거 아님. 화면·로그인·AWS·Docker 로는 안 돌림. `D:\final_test\pipeline_e2e_1226`(`run.py`, `run_s.py`, `--paid`).
+
+## 2026-12-26 · Claude(1번) · taemin (글 답변 받기를 워커에 연결, 구조까지 담는 YAML 초안, 약 94원, 커밋 안 함)
+
+- 워커: `agents.json` 에 `text_answer: true`(`strict_tools` 와 같은 자리). true 일 때만 `setup_hash` 가 바뀌고 풀이 기록에 `gateway.text_answer` 가 남음. 계약·DB 변경 없음. 켜고 끈 후보를 한 실험에 섞는 것은 코드가 막지 않음(`strict_tools` 도 같음).
+- 마지막 모델 호출이 업체 오류면 출력한 JSON 을 답으로 안 받음(환경 오류를 오답으로 세지 않게).
+- 시험: 바꾼 엔진 코드를 쓰는 18개 파일 통과, ruff 0. 워커는 가짜 컨테이너·가짜 모델로만 확인. AWS 미배포. 전체 시험은 느려서 중간에 멈춤(끝까지 못 봄).
+- 전부터 깨진 시험: `test_e3_diagnostics.py::test_e3_view_reads_only_success_rate_summary`(`14ad676e` 에서도 실패). `test_eng_api.py` 는 4개 묶음을 같이 돌릴 때 여러 개 실패했고 따로 돌리면 통과(원인 안 봄).
+- YAML 초안 `D:\final_test\any_agent_1226\agent_graph\agent.yaml`: 실행은 원본 코드가 하고 `architecture`(노드·연결)는 바꿀 자리와 실행 뒤 대조에 씀. 노드마다 다른 토큰을 줘서 실제 순서·비용을 노드별로 기록(`run_graph.py`). 노드 4개 + 분기·반복 예시로 구성 2개 x 2문항 실제 실행, 적힌 연결과 모두 같음.
+- 분기·반복·노드별 모델은 같은 날 계약에 넣음(위 기록).
+
+## 2026-12-26 · Claude(1번) · taemin (글로 답하는 외부 에이전트 받기, 예시 에이전트 실제 실행, 약 463원, 커밋 안 함)
+
+- 새 옵션 `eng_agent_connect.py --text-answer`(`run_push(text_answer=)`, `GatewayAttempt.accept_text`): 제출 도구를 안 부르고 정상으로 끝나면 표준 출력의 JSON 객체 하나를 답으로 받음. 문장은 답으로 바꾸지 않음(미제출). 문항 끝에 안내 한 줄이 붙어서, 켠 시행과 끈 시행은 한 결과 파일에 못 섞음. 워커(`eng_external.py`)에는 안 이음.
+- 시험: `test_eng_gateway`·`test_eng_model_relay`·`test_eng_outside_hold`·`test_eng_external`·`test_eng_agent_container` 통과, ruff 0. 전체 시험은 안 돌림.
+- 예시 `D:\final_test\any_agent_1226`(짧은 `slotagent.yaml` + `run.py`): 프레임워크 없는 Python·Node 에이전트를 격리 컨테이너+중계로 `v0.5-350-1218` dev 와 고객 함수 도구(MCP 로 감쌈)에 실제로 돌림. 문항마다 1회라 순위 근거 아님.
+- 찾은 것: `gpt-6.2-sol` 은 Chat Completions 에서 함수 도구를 거절하고 `reasoning_effort=none` 도 안 받음. Chat Completions 만 쓰는 외부 에이전트는 모델 자리만 sol 로 바꿀 수 없고 `/responses` 로 불러야 함.
+- 남은 일: 등록 화면·API 에서 YAML 받기(팀에서 이야기 중, 계약 변경 필요).
+
+## 2026-12-26 · Claude(1번) · taemin (비교 만들기의 평가팩을 목록에서 고르기, 0원, 커밋 안 함)
+
+- 새 API `GET /api/packs`(`eng_intake.py`): 잠긴 팩만 `{pack_version_id, name, version, dev_tasks, held_tasks}`. 문항 내용은 안 내보냄. 계약 파일은 안 바꿈.
+- `live-setup.tsx` 의 번호 입력칸을 선택 목록으로 바꿈. 팩이 하나뿐이면 자동 선택.
+- 관련 시험만 돌림: 백엔드 3 통과, 화면 12 통과, ruff·tsc 0건. 화면 시험은 가짜 API 응답이고, 실제 Neon 목록과 AWS 는 안 봄.
+- 화면 시험은 `.env` 의 `SLOTAGENT_PUBLIC_URL` 때문에 서버 대기에서 멈춤. `SLOTAGENT_PUBLIC_URL=` 로 비우고 돌리면 됨.
+- 남은 것: 챗봇 안내서 `docs/chatbot/user-guide/slotagent_user_manual.md` 179행 근처가 아직 "평가팩 버전 번호" 라고 씀(④ 파일이라 안 고침).
+- 화면 담당 글(미전달) `D:\final_test\to_team\ui_pack_select_1226.md`. 12/25 글 `ui_agent_compare_1225.md` 는 전달함.
+
+## 2026-12-26 · Claude(1번) · taemin (② `rc-1.15-write1` 코드 확인·비교 입력 고정, 0원, 저장소 코드 변경 없음, 커밋 안 함)
+
+- `origin/minha` `7e585a92` 확인(dev·taemin 에는 없음). rc-1.15 판정 입력은 본실험 436건·변형 39건에서 수정 전후 해시가 같음. 새 버전은 436건 모두 `coverage_issues` 0, `plan_steps` 입력 같음. 판정·계약 관련 시험 통과, 전체 시험은 안 돌림.
+- ② 에게 물을 것: `coverage_issues` 는 지시문으로만 알리고 코드가 막지 않음. `grounded` 지시문이 새로 쓰여 `recording_issues` 문장 등이 빠짐. 고치면 비교 입력을 다시 만들어야 함.
+- 비교 입력 232개 고정(틀린 글 20, 정상 60, 사람이 정답으로 확인한 4, 합성 12). SHA `6bf2f438…a756`. sol 3표, 예상 약 13,000원·상한 15,000원. **모델은 안 돌림. 사용자 승인 12/26: ② 답을 받은 뒤 상한 15,000원으로 실행.** 정상 풀이의 rc-1.15 결과는 저장된 표를 씀.
+- 기준 초안: 틀린 글 20건 중 `grounded` 18건 이상, 합친 결과가 rc-1.15 보다 덜 잡지 않음, 정상 60건 중 새 실패 1건 이하.
+- 네 명 확인 전: `record_any_of`, pack 11 잠금. `D:\final_project` 와 `minha` 모두 `tests/test_pack_dev_claims.py` 를 혼자 돌리면 `pack_v02_cases` 를 못 찾음(`scripts` 를 경로에 넣으면 통과).
+- 글(미전달) `D:\final_test\to_role2\write1_check_1226.md`, 스크립트·입력 `D:\final_test\judge_write1_1226`(`build.py`·`inputs.jsonl`·`manifest.json`).
+
 ## 2026-12-25 · Claude(1번) · taemin (② 새 팩 `v0.5-350-1224-grading-review1`·채점기 0.6.1 확인, 0원, 저장소 코드 변경 없음)
 
 - 팩 해시 `7946de44…a636` 가 ② 값과 같음. 이전 팩(`1223-held20-draft`, Neon pack 9) 대비 바뀐 문항 192(dev 97·held 95), 채점 조건은 `MULTI_TARGET_APPROVAL` 5개만. 업무 자료·도구 정의 같음.

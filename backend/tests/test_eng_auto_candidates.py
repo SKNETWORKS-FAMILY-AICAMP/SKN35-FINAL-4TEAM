@@ -22,15 +22,14 @@ def tool(name, *capabilities):
 def test_auto_components_rules():
     many = {"kind": "tool_bundle", "tools": [tool(f"t{i}", "x") for i in range(5)] + [tool("need", "y"), tool("unknown")]}
     before = copy.deepcopy(many)
-    made, skipped = auto_components(many, {"y"}, has_roles=False)
+    made, skipped = auto_components(many, {"y"})
     assert [m[0] for m in made] == ["S", "B"] and not skipped and many == before
     assert made[0][2]["tools"] == many["tools"]
     assert [t["name"] for t in made[1][2]["tools"]] == ["need", "unknown"]   # 이름표 없는 도구는 남김
 
-    assert [m[0] for m in auto_components(many, {"y"}, has_roles=True)[0]] == ["B"]
     few = {"kind": "tool_bundle", "tools": [tool("a", "x"), tool("b", "x")]}
     for needed in (set(), {"x"}, {"z"}):   # 정보 없음 · 뺄 것 없음 · 맞는 도구 없음
-        made, skipped = auto_components(few, needed, has_roles=False)
+        made, skipped = auto_components(few, needed)
         assert made == [] and len(skipped) == 2
 
 
@@ -53,9 +52,15 @@ def test_auto_candidates_over_http(agent_db_context, agent_request, monkeypatch)
                      "VALUES (%s,%s,'q',%s,%s)", (pack, code, split, Jsonb(caps)))
     url = f"/api/slots/{slot['slot_id']}/candidates/auto"
     refused(client.post(url, json={"pack_version_id": pack}), 404, "not_found")   # 안 잠긴 팩
+    assert pack not in {p["pack_version_id"] for p in client.get("/api/packs").json()["packs"]}
+    conn.execute("INSERT INTO sa_tasks (template_id, code, prompt, seed) SELECT template_id, code || '-' || n, '비밀 문항', 1 "
+                 "FROM sa_templates, generate_series(1, 2) n WHERE pack_version_id=%s AND (split='held' OR n=1)", (pack,))
     conn.execute("INSERT INTO sa_data_snapshots (pack_version_id, source_kind, location, content_hash, frozen_at) "
                  "VALUES (%s,'fixed_response','auto','frozen',now())", (pack,))
     conn.execute("UPDATE sa_pack_versions SET status='locked', locked_at=now() WHERE pack_version_id=%s", (pack,))
+    listed = client.get("/api/packs")
+    assert listed.status_code == 200 and "비밀 문항" not in listed.text
+    assert {"pack_version_id": pack, "name": "IT 운영", "version": "1", "dev_tasks": 1, "held_tasks": 2} in listed.json()["packs"]
 
     first = client.post(url, json={"pack_version_id": pack})
     assert first.status_code == 200, first.text

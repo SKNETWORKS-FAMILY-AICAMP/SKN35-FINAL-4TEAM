@@ -86,7 +86,7 @@ export function FaqPage() {
       </section>
       <section className="hm-method-end">
         <h2>찾는 답이 없나요?</h2>
-        <p className="hm-faq-more">오른쪽 아래 ChatBot에게 물어보거나, 문의·오류 제보로 알려 주세요.</p>
+        <p className="hm-faq-more">오른쪽 아래 SlotBot에게 물어보거나, 문의·오류 제보로 알려 주세요.</p>
         <div className="hm-actions"><Link className="hm-btn" href="/contact">문의 · 오류 제보</Link><Link className="hm-btn quiet" href="/method">평가 방법 보기</Link></div>
       </section>
     </main>

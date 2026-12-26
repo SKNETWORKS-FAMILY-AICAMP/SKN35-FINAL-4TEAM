@@ -21,6 +21,9 @@ PC의 환경 변수는 실행에 필요한 것(_HOST_ENV)만 넘깁니다. 에�
 중계는 업체가 실행하는 도구(웹 검색 등)가 든 요청을 거절하므로 에이전트 설정에서 꺼야 합니다.
 쓸 수 있는 값: {mcp_url} {mcp_token} {model_url} {model_root} {model_key}
 
+submit_answer 도구를 못 부르고 글로 답하는 에이전트는 --text-answer 를 줍니다. 제출 없이 정상으로 끝나면 표준 출력에서
+JSON 객체 하나(출력 전체, 하나뿐인 코드 블록, 마지막 줄 순서)를 답으로 받습니다. 문장으로만 답하면 미제출입니다.
+
 역할이 여러 개인 에이전트는 --roles <역할.json> 을 더하면 역할마다 토큰을 하나씩 더 줍니다: SLOTAGENT_MCP_TOKEN_<역할>,
 SLOTAGENT_MODEL_KEY_<역할> (이름은 대문자, 자리 표시는 {mcp_token_<역할>} {model_key_<역할>}). 역할별 MCP 연결에 그 토큰을 쓰면
 관문이 그 역할 도구만 보여 주고 누가 불렀는지 기록합니다. 공용 토큰으로 온 호출은 "미확인"입니다.
@@ -200,6 +203,8 @@ async def _main(args):
     old = [json.loads(line) for line in args.out.read_text(encoding="utf-8").splitlines() if line.strip()] if args.out.exists() else []
     if any(row.get("strict_tools", False) != args.strict_tools for row in old):
         raise ValueError("--strict-tools 설정이 다른 시행이 든 결과 파일입니다. 비교할 에이전트는 모두 켜거나 모두 끄세요.")
+    if any(row.get("text_answer", False) != args.text_answer for row in old):
+        raise ValueError("--text-answer 설정이 다른 시행이 든 결과 파일입니다. 문항 끝의 안내가 달라 섞어 비교할 수 없습니다.")
     if any(row.get("max_steps") != args.max_steps for row in old):
         raise ValueError("--max-steps 설정이 다른 시행이 든 결과 파일입니다. 비교할 에이전트는 같은 한도로 돌리세요.")
     if args.model_upstream:
@@ -242,7 +247,7 @@ async def _main(args):
             for code in codes:
                 for rep in range(1, args.reps + 1):
                     row = await run_push(gateway, TrialKey(args.candidate, code, rep), args.command, args.timeout,
-                                         capture_cli_output=args.capture_cli_output, max_steps=args.max_steps,
+                                         capture_cli_output=args.capture_cli_output, max_steps=args.max_steps, text_answer=args.text_answer,
                                          hide_env=[n for n in (args.model_key_env, *(m["key_env"] for m in more.values())) if n],
                                          agent_env=dict(item.split("=", 1) for item in args.agent_env), roles=roles,
                                          container=container, handoff=handoff, memo=memo)
@@ -277,6 +282,7 @@ def main(argv=None):
                         "tools:[{name, description, parameters}]}. 격리 + 중계 + 깨끗한 이미지에서만 실패에서 뺌. 정의는 결과의 outside_definitions 에서 봄")
     parser.add_argument("--strict-tools", action="store_true", help="도구를 OpenAI strict 형식으로 보내는 에이전트용. "
                         "strict 로 못 적는 칸은 JSON 글로 받음. 비교할 에이전트는 모두 켜거나 모두 끌 것")
+    parser.add_argument("--text-answer", action="store_true", help="제출 도구를 안 부르고 끝나면 표준 출력의 JSON 객체를 답으로 받음. 비교할 에이전트는 모두 켜거나 모두 끌 것")
     parser.add_argument("--container-image", help="CLI 를 이 이미지의 격리 컨테이너에서 실행 (미리 받아 둔 이미지)")
     parser.add_argument("--container-file", type=Path, action="append", default=[], metavar="파일",
                         help="컨테이너의 /agent/<파일 이름> 에 읽기 전용으로 넣을 설정 파일. 저장소 안의 파일은 거절")

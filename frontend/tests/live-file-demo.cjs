@@ -33,13 +33,13 @@ async function main() {
     const slot = agent.slots.find((row) => row.comparable);
     await page.getByRole("link", { name: /비교 만들기/ }).click();
     await page.waitForURL(new RegExp(`/live\\?version=${agent.agent_version_id}&slot=${slot.slot_id}$`));
-    await page.getByText("직접 만든 후보 넣기 (JSON)").click();
+    await page.getByText("직접 만든 후보가 있다면 JSON으로 넣기").click();
     await page.locator("#candidate-json").fill(JSON.stringify(examples["api.register_candidate_request"]));
     await page.getByRole("button", { name: "후보 추가" }).click();
-    await page.locator("#pack").fill(process.env.SLOTAGENT_DEMO_PACK);
-    await page.getByRole("button", { name: "계획 받기" }).click();
-    await page.getByRole("button", { name: "이 계획으로 초안 저장" }).click();
-    await page.getByRole("button", { name: /실험 #\d+ 실행 화면으로/ }).click();
+    await page.locator("#pack").selectOption(process.env.SLOTAGENT_DEMO_PACK);
+    await page.getByRole("button", { name: "시험 규모 정하기" }).click();
+    await page.getByRole("button", { name: "이대로 저장하기" }).click();
+    await page.getByRole("button", { name: "실행 화면으로 가기" }).click();
     const pdf = page.getByRole("link", { name: "리포트 PDF 다운로드" });
     await pdf.waitFor({ state: "visible", timeout: 90000 });
     const experimentId = new URL(page.url()).searchParams.get("experiment");

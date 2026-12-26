@@ -86,9 +86,9 @@ function ActiveSlotBot({ pathname }: { pathname: string }) {
   return <>
     <SlotBotLauncher buttonRef={opener} className="global-slotbot-fab" open={open} controls="global-slotbot" onClick={() => open ? close() : show()} />
     {started && <aside id="global-slotbot" className="chat open global-slotbot" hidden={!open}
-      aria-label="ChatBot 채팅" onKeyDown={(event) => { if (event.key === "Escape") close(); }}>
-      <header><div><b>ChatBot</b>{account && experimentId !== undefined && <p className="small muted">실험 #{experimentId}</p>}</div>
-        <button aria-label="ChatBot 닫기" onClick={close}><X size={20} /></button></header>
+      aria-label="SlotBot 채팅" onKeyDown={(event) => { if (event.key === "Escape") close(); }}>
+      <header><div><b>SlotBot</b>{account && experimentId !== undefined && <p className="small muted">실험 #{experimentId}</p>}</div>
+        <button aria-label="SlotBot 닫기" onClick={close}><X size={20} /></button></header>
       {account ? <>
         {setup && <div className="slotbot-mode" role="group" aria-label="챗봇 기능 선택">
           <button type="button" aria-pressed={!showSetup} onClick={() => setActiveSetupKey(null)}>일반 질문</button>
@@ -102,7 +102,7 @@ function ActiveSlotBot({ pathname }: { pathname: string }) {
           <PilotChat key={`${account}:${setupKey}`} context={setup} />
         </div>}
       </>
-        : <div className="log"><p>{identity.kind === "error" ? "로그인 상태를 확인하지 못했어요. 다시 시도해 주세요." : "로그인하면 ChatBot으로 이용 방법을 묻고 내 실험을 조회할 수 있어요."}</p>
+        : <div className="log"><p>{identity.kind === "error" ? "로그인 상태를 확인하지 못했어요. 다시 시도해 주세요." : "로그인하면 SlotBot으로 이용 방법을 묻고 내 실험을 조회할 수 있어요."}</p>
           {identity.kind === "error" ? <button onClick={() => void refresh()}>다시 확인</button> : <Link href="/login">로그인하기</Link>}</div>}
     </aside>}
   </>;

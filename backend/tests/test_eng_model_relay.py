@@ -544,3 +544,14 @@ def test_provider_outage_is_not_blamed_on_the_step_limit():
     assert connect_push.end_reason(trial, "timeout_wall_clock") == "timeout_wall_clock"
     trial.answer = "{}"
     assert connect_push.end_reason(trial, "agent_nonzero_exit") is None
+
+
+@pytest.mark.parametrize("status, taken", [(200, True), (429, False), (500, False)])
+def test_printed_json_after_a_provider_error_is_not_an_answer(pack, status, taken):
+    async def use(http, gateway, trial):
+        await ask(http, gateway)
+        trial.close()
+        assert trial.accept_text('{"error": "model unavailable"}') is taken
+
+    result, _ = run(pack, [JSONResponse(chat("끝"), status)], use)
+    assert result["submitted"] is taken

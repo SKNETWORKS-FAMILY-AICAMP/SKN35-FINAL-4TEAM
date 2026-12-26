@@ -282,3 +282,16 @@ def test_cost_ledger_total_row(db):
     refuse(psycopg.errors.CheckViolation, LEDGER, "trial", 3, 1, None, 1, 1)                     # 호출별 줄은 모델이 있어야 함
     refuse(psycopg.errors.CheckViolation, LEDGER, "trial", None, None, None, None, None)         # 시도 번호 없이는 중복을 못 막음
     refuse(psycopg.errors.CheckViolation, LEDGER, "judge", 1, None, None, 1, 1)
+
+
+def test_edges_need_roles_and_known_names():
+    edges = [{"from": "finder", "to": "closer", "when": "자료를 찾았을 때"}]
+    good = {**CLI, "roles": ROLES, "edges": edges}
+    contracts.validate("component_spec", good)
+    contracts.validate("config_snapshot", snap(good))
+    checks.check_whole_agent(good, SPEC)
+    for bad in ({**CLI, "edges": edges}, {**ENGINE, "edges": edges}):
+        assert contracts.errors("component_spec", bad) and contracts.errors("config_snapshot", snap(bad))
+    for wrong, message in (([{"from": "finder", "to": "nobody"}], "roles 에 없는 역할"), ([{"from": "closer", "to": "finder"}], "닿지 않는 역할")):
+        with pytest.raises(checks.CheckError, match=message):
+            checks.check_whole_agent({**good, "edges": wrong}, SPEC)

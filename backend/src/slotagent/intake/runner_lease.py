@@ -11,6 +11,10 @@ def lease_work(conn, agent_id):
         if assignment is None:
             return None
         job, trial, snapshot, price_id, price = assignment
+        prices = None
+        if isinstance(price, dict):   # 역할별 모델: 기본 모델 가격은 전과 같은 칸에, 전체는 prices 에
+            prices, main = price, snapshot["model"]["name"]
+            price_id, price = price_id[main], price[main]
         conn.execute(
             """INSERT INTO sa_runner_assignments(trial_id,attempt,agent_id,job_id,lease_attempt,lease_id,price_setting_id)
                VALUES (%s,%s,%s,%s,%s,%s,%s)""",
@@ -25,6 +29,8 @@ def lease_work(conn, agent_id):
                 "code": trial["task_code"],
                 **{key: trial[key] for key in ("prompt", "seed", "rep", "confirmation", "write_scenario")},
                 "price": {"in_per_1k_krw": price.in_per_1k_krw, "out_per_1k_krw": price.out_per_1k_krw},
+                **({"prices": {name: {"in_per_1k_krw": p.in_per_1k_krw, "out_per_1k_krw": p.out_per_1k_krw}
+                               for name, p in prices.items()}} if prices else {}),
             },
             "prereg": trial["prereg"],
         }

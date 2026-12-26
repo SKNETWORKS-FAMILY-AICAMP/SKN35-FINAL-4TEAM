@@ -37,22 +37,34 @@ export async function readAgentSpec(file: File, connectionType: "spec_upload" | 
     throw new Error("파일 내용을 읽지 못했어요. JSON·YAML 문법이 맞는지 확인해 주세요. YAML에서 같은 내용을 되풀이해 가리키는 참조(앵커·별칭)는 쓸 수 없어요.");
   }
 
-  const version = object(value) && value.version;
-  const spec = object(version) && version.spec;
-  // Check fields consumed by the form. FastAPI validates the full contract before writing.
-  if (!object(value) || typeof value.name !== "string" ||
-      (value.purpose !== undefined && typeof value.purpose !== "string") ||
-      !object(version) || version.connection_type !== connectionType || version.control_level !== "C2" ||
-      !Object.values(modelProviders).some((provider) => provider === version.model_provider) ||
-      typeof version.model !== "string" || typeof version.instructions !== "string" ||
-      typeof version.temperature !== "number" || version.temperature < 0 || version.temperature > 2 ||
-      !object(spec) || spec.schema_version !== 1 || !Array.isArray(spec.tools) || !spec.tools.length ||
-      !spec.tools.every((tool) => object(tool) && typeof tool.name === "string" &&
-        (tool.access === "read" || tool.access === "write"))) {
-    throw new Error("설정 파일 형식이나 도구의 읽기·쓰기 값이 맞지 않아요. 화면의 예시 파일을 받아 고쳐 써 보세요.");
-  }
+  const problem = specProblem(value, connectionType);
+  if (problem) throw new Error(`설정 파일 형식이 맞지 않아요. ${problem} 화면의 예시 파일과 비교해 고친 뒤 다시 올려 주세요.`);
+  return value as RegisterAgentRequest;
+}
 
-  return value as unknown as RegisterAgentRequest;
+/** 등록 화면이 쓰는 칸에서 처음 틀린 것 하나. 없으면 빈 글. */
+function specProblem(value: unknown, connectionType: "spec_upload" | "runner"): string {
+  // Check fields consumed by the form. FastAPI validates the full contract before writing.
+  if (!object(value)) return "파일 맨 위에 name과 version이 있어야 해요.";
+  if (typeof value.name !== "string") return "name(에이전트 이름)을 글자로 적어 주세요.";
+  if (value.purpose !== undefined && typeof value.purpose !== "string") return "purpose(맡은 일)는 글자로 적어 주세요.";
+  const version = value.version;
+  if (!object(version)) return "version 아래에 모델과 도구 정보를 적어 주세요.";
+  if (version.connection_type !== connectionType) return `이 등록 방식에서는 version.connection_type이 ${connectionType}이어야 해요.`;
+  if (version.control_level !== "C2") return "version.control_level은 C2로 적어 주세요.";
+  if (!Object.values(modelProviders).some((provider) => provider === version.model_provider)) return `version.model_provider는 ${Object.values(modelProviders).join(", ")} 중 하나여야 해요.`;
+  if (typeof version.model !== "string") return "version.model(모델 이름)을 글자로 적어 주세요.";
+  if (typeof version.instructions !== "string") return "version.instructions(기본 지시)를 글자로 적어 주세요.";
+  if (typeof version.temperature !== "number" || version.temperature < 0 || version.temperature > 2) return "version.temperature는 0~2 사이 숫자로 적어 주세요.";
+  const spec = version.spec;
+  if (!object(spec)) return "version.spec 아래에 services와 tools를 적어 주세요.";
+  if (spec.schema_version !== 1) return "version.spec.schema_version은 1로 적어 주세요.";
+  if (!Array.isArray(spec.tools) || !spec.tools.length) return "version.spec.tools에 도구를 하나 이상 적어 주세요.";
+  for (const [i, tool] of spec.tools.entries()) {
+    if (!object(tool) || typeof tool.name !== "string") return `${i + 1}번째 도구의 name을 글자로 적어 주세요.`;
+    if (tool.access !== "read" && tool.access !== "write") return `도구 ${tool.name}의 access는 read(읽기)나 write(쓰기)여야 해요.`;
+  }
+  return "";
 }
 
 /** Parse a GitHub file page URL only to prefill editable fields. The server

@@ -30,6 +30,11 @@ def check_chat_text(text: str) -> None:
     """Reject suspected credentials before any chat persistence or model call."""
     try:
         check_no_secrets({"text": text})
+        if os.getenv("SLOTAGENT_GUIDE_SEARCH_MODE", "A").upper() == "C2":
+            from slotagent.chatbot.guide_security import sensitive_text
+
+            if sensitive_text(text):
+                raise CheckError("secret_detected", [])
     except CheckError:
         raise CheckError("secret_detected", ["API 키나 비밀키로 보이는 값이 있습니다. 지우고 다시 보내 주세요."]) from None
 

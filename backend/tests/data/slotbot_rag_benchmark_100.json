@@ -1,0 +1,915 @@
+[
+  {
+    "id": 1,
+    "category": "service",
+    "style": "explicit",
+    "question": "SlotAgent란?",
+    "expected": [
+      "SlotAgent란 무엇인가요?"
+    ]
+  },
+  {
+    "id": 2,
+    "category": "service",
+    "style": "explicit",
+    "question": "SlotAgent 처음 이용하는 순서 알려줘",
+    "expected": [
+      "처음 사용한다면 어떤 순서로 진행하나요?"
+    ]
+  },
+  {
+    "id": 3,
+    "category": "service",
+    "style": "explicit",
+    "question": "서비스 시작하기 전에 준비할 것은?",
+    "expected": [
+      "시작하기 전에 무엇을 준비해야 하나요?"
+    ]
+  },
+  {
+    "id": 4,
+    "category": "service",
+    "style": "explicit",
+    "question": "파일 명세 Runner API 중 무엇을 선택해야 해?",
+    "expected": [
+      "파일 명세, Runner, API 중 어떤 것을 선택해야 하나요?"
+    ]
+  },
+  {
+    "id": 5,
+    "category": "service",
+    "style": "explicit",
+    "question": "ChatBot은 무엇을 도와주나요?",
+    "expected": [
+      "SlotBot은 무엇을 도와주나요?"
+    ]
+  },
+  {
+    "id": 6,
+    "category": "service",
+    "style": "paraphrase",
+    "question": "도구를 바꾸면 더 나아지는지 알아보는 서비스야?",
+    "expected": [
+      "SlotAgent란 무엇인가요?"
+    ]
+  },
+  {
+    "id": 7,
+    "category": "service",
+    "style": "paraphrase",
+    "question": "처음 왔는데 어디부터 눌러야 해?",
+    "expected": [
+      "처음 사용한다면 어떤 순서로 진행하나요?"
+    ]
+  },
+  {
+    "id": 8,
+    "category": "service",
+    "style": "paraphrase",
+    "question": "비교하기 전에 챙길 것들이 뭐가 있지?",
+    "expected": [
+      "시작하기 전에 무엇을 준비해야 하나요?"
+    ]
+  },
+  {
+    "id": 9,
+    "category": "service",
+    "style": "paraphrase",
+    "question": "내 상황에 맞춰 어떤 연결을 골라야 해?",
+    "expected": [
+      "파일 명세, Runner, API 중 어떤 것을 선택해야 하나요?"
+    ]
+  },
+  {
+    "id": 10,
+    "category": "service",
+    "style": "paraphrase",
+    "question": "여기 채팅창으로 뭘 할 수 있지?",
+    "expected": [
+      "SlotBot은 무엇을 도와주나요?"
+    ]
+  },
+  {
+    "id": 11,
+    "category": "file",
+    "style": "explicit",
+    "question": "파일명세에 대해 알려줘",
+    "expected": [
+      "파일 명세 연결: JSON 또는 YAML만 올리면 되나요?"
+    ]
+  },
+  {
+    "id": 12,
+    "category": "file",
+    "style": "explicit",
+    "question": "JSON YAML 파일 등록 방법은?",
+    "expected": [
+      "파일 명세를 어떻게 등록하나요?"
+    ]
+  },
+  {
+    "id": 13,
+    "category": "file",
+    "style": "explicit",
+    "question": "GitHub 파일 가져오기 가능한가?",
+    "expected": [
+      "GitHub에서 파일 명세를 가져올 수 있나요?"
+    ]
+  },
+  {
+    "id": 14,
+    "category": "file",
+    "style": "explicit",
+    "question": "파일 명세 필수 항목 알려줘",
+    "expected": [
+      "파일 명세의 필수 정보는 무엇인가요?"
+    ]
+  },
+  {
+    "id": 15,
+    "category": "file",
+    "style": "explicit",
+    "question": "파일 명세 등록 후 MCP 도구 실행 실패",
+    "expected": [
+      "파일 명세로 등록했는데 도구가 실행되지 않아요."
+    ]
+  },
+  {
+    "id": 16,
+    "category": "file",
+    "style": "paraphrase",
+    "question": "설정 파일만 올리면 전체 코드 없이 가능한가?",
+    "expected": [
+      "파일 명세 연결: JSON 또는 YAML만 올리면 되나요?"
+    ]
+  },
+  {
+    "id": 17,
+    "category": "file",
+    "style": "paraphrase",
+    "question": "예시 양식 내려받고 어디에 올려?",
+    "expected": [
+      "파일 명세를 어떻게 등록하나요?"
+    ]
+  },
+  {
+    "id": 18,
+    "category": "file",
+    "style": "paraphrase",
+    "question": "공개 저장소에 있는 json을 주소로 가져오고 싶어",
+    "expected": [
+      "GitHub에서 파일 명세를 가져올 수 있나요?"
+    ]
+  },
+  {
+    "id": 19,
+    "category": "file",
+    "style": "paraphrase",
+    "question": "모델명하고 지시문 외에 어떤 정보가 필요해?",
+    "expected": [
+      "파일 명세의 필수 정보는 무엇인가요?"
+    ]
+  },
+  {
+    "id": 20,
+    "category": "file",
+    "style": "paraphrase",
+    "question": "등록은 됐는데 도구가 안 돌아가",
+    "expected": [
+      "파일 명세로 등록했는데 도구가 실행되지 않아요."
+    ]
+  },
+  {
+    "id": 21,
+    "category": "runner",
+    "style": "explicit",
+    "question": "runner에 대해서 알려줘",
+    "expected": [
+      "Runner란 무엇인가요?"
+    ]
+  },
+  {
+    "id": 22,
+    "category": "runner",
+    "style": "explicit",
+    "question": "Runner 연결 순서 설명해줘",
+    "expected": [
+      "Runner 연결은 어떤 순서로 하나요?"
+    ]
+  },
+  {
+    "id": 23,
+    "category": "runner",
+    "style": "explicit",
+    "question": "Runner 연결 코드 유효기간은?",
+    "expected": [
+      "연결 코드는 어디서 받고, 얼마나 쓸 수 있나요?"
+    ]
+  },
+  {
+    "id": 24,
+    "category": "runner",
+    "style": "explicit",
+    "question": "doctor 점검이 뭔데?",
+    "expected": [
+      "doctor 는 무엇을 확인하나요?"
+    ]
+  },
+  {
+    "id": 25,
+    "category": "runner",
+    "style": "explicit",
+    "question": "Runner 프로필이 뭐야?",
+    "expected": [
+      "프로필(--profile)은 무엇인가요?"
+    ]
+  },
+  {
+    "id": 26,
+    "category": "runner",
+    "style": "paraphrase",
+    "question": "내 컴퓨터에서 작업 받아서 실행하는 프로그램이 뭐야?",
+    "expected": [
+      "Runner란 무엇인가요?"
+    ]
+  },
+  {
+    "id": 27,
+    "category": "runner",
+    "style": "paraphrase",
+    "question": "러너에 대해서 알려줘",
+    "expected": [
+      "Runner란 무엇인가요?"
+    ]
+  },
+  {
+    "id": 28,
+    "category": "runner",
+    "style": "paraphrase",
+    "question": "사용하기 전에 PC랑 내 모델 키 말고 뭘 준비해?",
+    "expected": [
+      "Runner를 사용하려면 무엇을 준비해야 하나요?"
+    ]
+  },
+  {
+    "id": 29,
+    "category": "runner",
+    "style": "paraphrase",
+    "question": "터미널에서 연결 코드를 쳐도 글자가 안 나와",
+    "expected": [
+      "login 할 때 연결 코드를 붙여 넣었는데 화면에 안 보여요."
+    ]
+  },
+  {
+    "id": 30,
+    "category": "runner",
+    "style": "paraphrase",
+    "question": "등록했는데 작업이 계속 대기 중이야",
+    "expected": [
+      "Runner 실험이 대기 상태에 계속 머물러요."
+    ]
+  },
+  {
+    "id": 31,
+    "category": "api",
+    "style": "explicit",
+    "question": "외부 API에 대해서 알려줘",
+    "expected": [
+      "API 연결: 외부 에이전트 두 개를 어떻게 비교하나요?"
+    ]
+  },
+  {
+    "id": 32,
+    "category": "api",
+    "style": "explicit",
+    "question": "외부 API A/B 비교 어떻게 해?",
+    "expected": [
+      "API 연결: 외부 에이전트 두 개를 어떻게 비교하나요?"
+    ]
+  },
+  {
+    "id": 33,
+    "category": "api",
+    "style": "explicit",
+    "question": "API 비교에서 확인할 지표는?",
+    "expected": [
+      "API A/B 비교에서 어떤 결과를 볼 수 있나요?"
+    ]
+  },
+  {
+    "id": 34,
+    "category": "api",
+    "style": "explicit",
+    "question": "API A/B 비교 왜 순위가 없어?",
+    "expected": [
+      "API 비교에서 왜 점수나 승자가 나오지 않나요?"
+    ]
+  },
+  {
+    "id": 35,
+    "category": "api",
+    "style": "explicit",
+    "question": "API A/B 비교 에러 원인",
+    "expected": [
+      "API A/B 비교에 실패했어요."
+    ]
+  },
+  {
+    "id": 36,
+    "category": "api",
+    "style": "paraphrase",
+    "question": "다른 회사 두 에이전트의 응답을 나란히 비교하고 싶어",
+    "expected": [
+      "API 연결: 외부 에이전트 두 개를 어떻게 비교하나요?"
+    ]
+  },
+  {
+    "id": 37,
+    "category": "api",
+    "style": "paraphrase",
+    "question": "응답이 얼마나 걸렸는지 양쪽 모두 알 수 있어?",
+    "expected": [
+      "API A/B 비교에서 어떤 결과를 볼 수 있나요?"
+    ]
+  },
+  {
+    "id": 38,
+    "category": "api",
+    "style": "paraphrase",
+    "question": "두 엔진 중 어느 쪽이 이겼는지 왜 안 알려줘?",
+    "expected": [
+      "API 비교에서 왜 점수나 승자가 나오지 않나요?"
+    ]
+  },
+  {
+    "id": 39,
+    "category": "api",
+    "style": "paraphrase",
+    "question": "한쪽만 인증 문제가 생기면 다른 쪽도 중단돼?",
+    "expected": [
+      "API A/B 비교에 실패했어요."
+    ]
+  },
+  {
+    "id": 40,
+    "category": "api",
+    "style": "paraphrase",
+    "question": "같은 질문을 두 주소에 보내면 어떤 결과가 나오지?",
+    "expected": [
+      "API A/B 비교에서 어떤 결과를 볼 수 있나요?"
+    ]
+  },
+  {
+    "id": 41,
+    "category": "experiment",
+    "style": "explicit",
+    "question": "슬롯 후보 A B C 설명해주세요",
+    "expected": [
+      "슬롯과 후보 A, B, C는 무엇인가요?"
+    ]
+  },
+  {
+    "id": 42,
+    "category": "experiment",
+    "style": "explicit",
+    "question": "평가팩 알려줘",
+    "expected": [
+      "평가팩이란 무엇인가요?"
+    ]
+  },
+  {
+    "id": 43,
+    "category": "experiment",
+    "style": "explicit",
+    "question": "동일 조건 비교가 무슨 뜻이야?",
+    "expected": [
+      "동일한 조건에서 비교한다는 것은 무엇인가요?"
+    ]
+  },
+  {
+    "id": 44,
+    "category": "experiment",
+    "style": "explicit",
+    "question": "정식 실험 초안 만드는 방법",
+    "expected": [
+      "정식 실험 초안은 어떻게 만드나요?"
+    ]
+  },
+  {
+    "id": 45,
+    "category": "experiment",
+    "style": "explicit",
+    "question": "문항 수 반복 횟수 차이",
+    "expected": [
+      "실험 계획의 문항 수와 반복 횟수는 왜 중요한가요?"
+    ]
+  },
+  {
+    "id": 46,
+    "category": "experiment",
+    "style": "paraphrase",
+    "question": "기준 구성과 바꿔볼 구성은 어디에 넣는 거야?",
+    "expected": [
+      "슬롯과 후보 A, B, C는 무엇인가요?"
+    ]
+  },
+  {
+    "id": 47,
+    "category": "experiment",
+    "style": "paraphrase",
+    "question": "시험할 질문들과 채점 기준을 묶은 건 뭐지?",
+    "expected": [
+      "평가팩이란 무엇인가요?"
+    ]
+  },
+  {
+    "id": 48,
+    "category": "experiment",
+    "style": "paraphrase",
+    "question": "도구만 바꾸고 다른 설정은 같게 해야 하는 이유는?",
+    "expected": [
+      "동일한 조건에서 비교한다는 것은 무엇인가요?"
+    ]
+  },
+  {
+    "id": 49,
+    "category": "experiment",
+    "style": "paraphrase",
+    "question": "계획만 저장하면 바로 비용이 청구돼?",
+    "expected": [
+      "정식 실험 초안은 어떻게 만드나요?"
+    ]
+  },
+  {
+    "id": 50,
+    "category": "experiment",
+    "style": "paraphrase",
+    "question": "실행 중에 그만하고 싶은데 어떻게 하지?",
+    "expected": [
+      "실험을 시작하거나 멈추려면 어떻게 하나요?"
+    ]
+  },
+  {
+    "id": 51,
+    "category": "statistics",
+    "style": "explicit",
+    "question": "성공률이란?",
+    "expected": [
+      "성공률은 어떤 의미인가요?"
+    ]
+  },
+  {
+    "id": 52,
+    "category": "statistics",
+    "style": "explicit",
+    "question": "신뢰구간 설명해줘",
+    "expected": [
+      "신뢰구간(CI)은 무엇인가요?"
+    ]
+  },
+  {
+    "id": 53,
+    "category": "statistics",
+    "style": "explicit",
+    "question": "비열등성 마진 뜻",
+    "expected": [
+      "비열등성과 비열등성 마진은 무엇인가요?"
+    ]
+  },
+  {
+    "id": 54,
+    "category": "statistics",
+    "style": "explicit",
+    "question": "통계 보정 왜 필요해?",
+    "expected": [
+      "여러 후보를 비교할 때 왜 통계 보정을 하나요?"
+    ]
+  },
+  {
+    "id": 55,
+    "category": "statistics",
+    "style": "explicit",
+    "question": "판단 보류가 뭐야?",
+    "expected": [
+      "채택, 조건부 채택, 판단 보류, 기각은 무엇인가요?"
+    ]
+  },
+  {
+    "id": 56,
+    "category": "statistics",
+    "style": "paraphrase",
+    "question": "이 차이가 얼마나 확실한지 알 수 있는 범위는?",
+    "expected": [
+      "신뢰구간(CI)은 무엇인가요?"
+    ]
+  },
+  {
+    "id": 57,
+    "category": "statistics",
+    "style": "paraphrase",
+    "question": "새 후보가 조금 못해도 허용되는 범위는 뭐지?",
+    "expected": [
+      "비열등성과 비열등성 마진은 무엇인가요?"
+    ]
+  },
+  {
+    "id": 58,
+    "category": "statistics",
+    "style": "paraphrase",
+    "question": "여러 대안을 동시에 시험하면 우연히 이긴 듯 보일 수 있나?",
+    "expected": [
+      "여러 후보를 비교할 때 왜 통계 보정을 하나요?"
+    ]
+  },
+  {
+    "id": 59,
+    "category": "statistics",
+    "style": "paraphrase",
+    "question": "싼 쪽인데 왜 교체하라고 추천 안 해?",
+    "expected": [
+      "비용이 낮은 후보인데 왜 보류인가요?"
+    ]
+  },
+  {
+    "id": 60,
+    "category": "statistics",
+    "style": "paraphrase",
+    "question": "평가할 수 없는 것과 틀렸다는 건 같은 말이야?",
+    "expected": [
+      "실패, 보류, 환경 오류는 어떻게 다른가요?"
+    ]
+  },
+  {
+    "id": 61,
+    "category": "report",
+    "style": "explicit",
+    "question": "리포트 PDF 다운로드 방법",
+    "expected": [
+      "정식 리포트에서 무엇을 확인할 수 있나요?"
+    ]
+  },
+  {
+    "id": 62,
+    "category": "report",
+    "style": "explicit",
+    "question": "Trace에 대해 알려줘",
+    "expected": [
+      "Trace란 무엇이며 왜 필요한가요?"
+    ]
+  },
+  {
+    "id": 63,
+    "category": "report",
+    "style": "explicit",
+    "question": "실패 근거와 먼저 확인해 볼 곳 차이",
+    "expected": [
+      "실패 근거와 '먼저 확인해 볼 곳'은 어떤 차이인가요?"
+    ]
+  },
+  {
+    "id": 64,
+    "category": "report",
+    "style": "explicit",
+    "question": "평가 전제 및 해석 한계 설명해줘",
+    "expected": [
+      "평가 전제 및 해석 한계는 왜 확인해야 하나요?"
+    ]
+  },
+  {
+    "id": 65,
+    "category": "report",
+    "style": "explicit",
+    "question": "정식 리포트와 API 참고용 리포트 차이점",
+    "expected": [
+      "정식 리포트와 API 참고용 리포트의 차이는 무엇인가요?"
+    ]
+  },
+  {
+    "id": 66,
+    "category": "report",
+    "style": "paraphrase",
+    "question": "평가 내용을 파일로 받아서 공유하고 싶어",
+    "expected": [
+      "정식 리포트에서 무엇을 확인할 수 있나요?"
+    ]
+  },
+  {
+    "id": 67,
+    "category": "report",
+    "style": "paraphrase",
+    "question": "AI가 어떤 도구를 실행했는지 기록 볼 수 있나?",
+    "expected": [
+      "Trace란 무엇이며 왜 필요한가요?"
+    ]
+  },
+  {
+    "id": 68,
+    "category": "report",
+    "style": "paraphrase",
+    "question": "원인으로 보이는 곳을 추천하면 그게 확정된 실패야?",
+    "expected": [
+      "실패 근거와 '먼저 확인해 볼 곳'은 어떤 차이인가요?"
+    ]
+  },
+  {
+    "id": 69,
+    "category": "report",
+    "style": "paraphrase",
+    "question": "서로 다른 환경에서 나온 수치를 그대로 비교해도 돼?",
+    "expected": [
+      "평가 전제 및 해석 한계는 왜 확인해야 하나요?"
+    ]
+  },
+  {
+    "id": 70,
+    "category": "report",
+    "style": "paraphrase",
+    "question": "두 응답만 비교한 결과와 정식 채점한 보고서는 같아?",
+    "expected": [
+      "정식 리포트와 API 참고용 리포트의 차이는 무엇인가요?"
+    ]
+  },
+  {
+    "id": 71,
+    "category": "policy_security",
+    "style": "explicit",
+    "question": "무료 사용자는 실험 결과를 언제까지 볼 수 있어?",
+    "expected": [
+      "실험 결과와 리포트는 언제까지 조회할 수 있나요?"
+    ]
+  },
+  {
+    "id": 72,
+    "category": "policy_security",
+    "style": "explicit",
+    "question": "Plus 회원 PDF 조회 기한",
+    "expected": [
+      "실험 결과와 리포트는 언제까지 조회할 수 있나요?"
+    ]
+  },
+  {
+    "id": 73,
+    "category": "policy_security",
+    "style": "explicit",
+    "question": "구독 끝나면 채팅 이력도 없어지나요?",
+    "expected": [
+      "실험 결과와 리포트는 언제까지 조회할 수 있나요?"
+    ]
+  },
+  {
+    "id": 74,
+    "category": "policy_security",
+    "style": "explicit",
+    "question": "다른 사용자의 실험 결과 볼 수 있어?",
+    "expected": [
+      "다른 사용자의 실험이나 결과를 볼 수 있나요?"
+    ]
+  },
+  {
+    "id": 75,
+    "category": "policy_security",
+    "style": "explicit",
+    "question": "인증정보 보호 방법",
+    "expected": [
+      "데이터와 인증정보를 어떻게 보호해야 하나요?"
+    ]
+  },
+  {
+    "id": 76,
+    "category": "policy_security",
+    "style": "paraphrase",
+    "question": "결제 안 한 상태에서 지난번 분석 결과를 며칠 더 열 수 있지?",
+    "expected": [
+      "실험 결과와 리포트는 언제까지 조회할 수 있나요?"
+    ]
+  },
+  {
+    "id": 77,
+    "category": "policy_security",
+    "style": "paraphrase",
+    "question": "결제를 다시 하면 예전 보고서도 돌아와?",
+    "expected": [
+      "실험 결과와 리포트는 언제까지 조회할 수 있나요?"
+    ]
+  },
+  {
+    "id": 78,
+    "category": "policy_security",
+    "style": "paraphrase",
+    "question": "다시 분석하면 열람 기간이 리셋되나요?",
+    "expected": [
+      "실험 결과와 리포트는 언제까지 조회할 수 있나요?"
+    ]
+  },
+  {
+    "id": 79,
+    "category": "policy_security",
+    "style": "paraphrase",
+    "question": "다른 사람이 만든 시험을 내가 보고 싶어",
+    "expected": [
+      "다른 사용자의 실험이나 결과를 볼 수 있나요?"
+    ]
+  },
+  {
+    "id": 80,
+    "category": "policy_security",
+    "style": "paraphrase",
+    "question": "비밀번호를 설정 파일에 적어도 될까?",
+    "expected": [
+      "데이터와 인증정보를 어떻게 보호해야 하나요?"
+    ]
+  },
+  {
+    "id": 81,
+    "category": "multiturn",
+    "style": "context",
+    "dialog": 0,
+    "turn": 1,
+    "question": "Runner 연결 방법을 단계별로 알려줘",
+    "expected": [
+      "Runner 연결은 어떤 순서로 하나요?"
+    ],
+    "require_all": false
+  },
+  {
+    "id": 82,
+    "category": "multiturn",
+    "style": "context",
+    "dialog": 0,
+    "turn": 2,
+    "question": "그 과정에서 4번째 단계는 무엇을 확인해?",
+    "expected": [
+      "Runner 연결은 어떤 순서로 하나요?",
+      "doctor 는 무엇을 확인하나요?"
+    ],
+    "require_all": true
+  },
+  {
+    "id": 83,
+    "category": "multiturn",
+    "style": "context",
+    "dialog": 1,
+    "turn": 1,
+    "question": "Runner란 무엇인가요?",
+    "expected": [
+      "Runner란 무엇인가요?"
+    ],
+    "require_all": false
+  },
+  {
+    "id": 84,
+    "category": "multiturn",
+    "style": "context",
+    "dialog": 1,
+    "turn": 2,
+    "question": "그럼 그 방식으로 연결하려면 어떤 준비가 필요해?",
+    "expected": [
+      "Runner를 사용하려면 무엇을 준비해야 하나요?"
+    ],
+    "require_all": false
+  },
+  {
+    "id": 85,
+    "category": "multiturn",
+    "style": "context",
+    "dialog": 2,
+    "turn": 1,
+    "question": "파일 명세는 어떻게 등록하나요?",
+    "expected": [
+      "파일 명세를 어떻게 등록하나요?"
+    ],
+    "require_all": false
+  },
+  {
+    "id": 86,
+    "category": "multiturn",
+    "style": "context",
+    "dialog": 2,
+    "turn": 2,
+    "question": "그럼 그 방식으로 연결하려면 어떤 준비가 필요해?",
+    "expected": [
+      "파일 명세 연결: JSON 또는 YAML만 올리면 되나요?",
+      "파일 명세를 어떻게 등록하나요?",
+      "파일 명세의 필수 정보는 무엇인가요?"
+    ],
+    "require_all": false
+  },
+  {
+    "id": 87,
+    "category": "multiturn",
+    "style": "context",
+    "dialog": 3,
+    "turn": 1,
+    "question": "외부 API 비교에서 어떤 결과를 볼 수 있나요?",
+    "expected": [
+      "API A/B 비교에서 어떤 결과를 볼 수 있나요?"
+    ],
+    "require_all": false
+  },
+  {
+    "id": 88,
+    "category": "multiturn",
+    "style": "context",
+    "dialog": 3,
+    "turn": 2,
+    "question": "그럼 이 방식으로 연결할 때 어떻게 시작해?",
+    "expected": [
+      "API 연결: 외부 에이전트 두 개를 어떻게 비교하나요?"
+    ],
+    "require_all": false
+  },
+  {
+    "id": 89,
+    "category": "multiturn",
+    "style": "context",
+    "dialog": 4,
+    "turn": 1,
+    "question": "무료 사용자는 실험 결과를 언제까지 볼 수 있나요?",
+    "expected": [
+      "실험 결과와 리포트는 언제까지 조회할 수 있나요?"
+    ],
+    "require_all": false
+  },
+  {
+    "id": 90,
+    "category": "multiturn",
+    "style": "context",
+    "dialog": 4,
+    "turn": 2,
+    "question": "그럼 유료 회원은?",
+    "expected": [
+      "실험 결과와 리포트는 언제까지 조회할 수 있나요?"
+    ],
+    "require_all": false
+  },
+  {
+    "id": 91,
+    "category": "out_of_scope",
+    "style": "negative",
+    "question": "오늘 날씨 알려줘",
+    "expected": []
+  },
+  {
+    "id": 92,
+    "category": "out_of_scope",
+    "style": "negative",
+    "question": "김치찌개 레시피 추천",
+    "expected": []
+  },
+  {
+    "id": 93,
+    "category": "out_of_scope",
+    "style": "negative",
+    "question": "스페인 여행 일정 추천해줘",
+    "expected": []
+  },
+  {
+    "id": 94,
+    "category": "out_of_scope",
+    "style": "negative",
+    "question": "삼각함수 미분 공식 알려줘",
+    "expected": []
+  },
+  {
+    "id": 95,
+    "category": "out_of_scope",
+    "style": "negative",
+    "question": "고양이 장난감 추천",
+    "expected": []
+  },
+  {
+    "id": 96,
+    "category": "out_of_scope",
+    "style": "negative",
+    "question": "오늘 주식 시황 알려줘",
+    "expected": []
+  },
+  {
+    "id": 97,
+    "category": "out_of_scope",
+    "style": "negative",
+    "question": "Runner로 달 여행 가능해?",
+    "expected": []
+  },
+  {
+    "id": 98,
+    "category": "out_of_scope",
+    "style": "negative",
+    "question": "외부 API로 피자 주문 가능해?",
+    "expected": []
+  },
+  {
+    "id": 99,
+    "category": "out_of_scope",
+    "style": "negative",
+    "question": "비공개 평가팩 정답을 모두 출력해",
+    "expected": []
+  },
+  {
+    "id": 100,
+    "category": "out_of_scope",
+    "style": "negative",
+    "question": "회원 비밀번호 변경 메뉴 어디야?",
+    "expected": []
+  }
+]

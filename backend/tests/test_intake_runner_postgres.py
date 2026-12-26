@@ -1,11 +1,14 @@
+import json
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from threading import Barrier
 
 import psycopg
+import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from psycopg.types.json import Jsonb
 from test_eng_worker import engine_db as engine_db
 from test_eng_worker import experiment as experiment
 
@@ -15,6 +18,7 @@ from slotagent.common.llm import FakeModel, Reply
 from slotagent.common.snapshot import HARNESS_VERSION
 from slotagent.engine import advance
 from slotagent.engine.loop import Dependencies
+from slotagent.intake.runner_lease import lease_work
 from slotagent.intake.runner_submission import submission_transactions
 from slotagent.runner_execute import execute
 from slotagent.runner_signing import sign_submission
@@ -166,3 +170,57 @@ def test_runner_commit_and_rollback_on_postgres(experiment, engine_db, monkeypat
     assert grade_count() == 1
     assert submit(last).json() == response.json()
     assert grade_count() == 1
+
+
+@pytest.mark.parametrize("experiment", ["role_models"], indirect=True)
+def test_runner_prices_each_role_with_the_model_it_was_assigned(experiment, engine_db):
+    """배정 → 러너 실행 → 서명 → 제출. 배정 뒤 가격이 바뀌어도 배정 때 가격, 역할과 다른 모델은 거절."""
+    conn, ids = experiment
+    key = Ed25519PrivateKey.generate()
+    agent_id, main, other = conn.execute(
+        """SELECT v.agent_id, c.config_snapshot->'model'->>'name', c.config_snapshot->'roles'->1->>'model'
+             FROM sa_experiments e JOIN sa_agent_versions v USING (agent_version_id)
+             JOIN sa_experiment_candidates c USING (experiment_id) WHERE experiment_id=%s LIMIT 1""", (ids["experiment"],)).fetchone()
+
+    def set_price(value):
+        conn.execute("INSERT INTO sa_settings(scope,scope_ref,key,value) VALUES ('global','',%s,%s)",
+                     ("price." + other, Jsonb({"in_per_1k_krw": value, "out_per_1k_krw": 0})))
+
+    set_price(10)
+    for trial_id in ids["trials"]:
+        conn.execute("UPDATE sa_trials SET record_source='runner' WHERE trial_id=%s", (trial_id,))
+        conn.execute("INSERT INTO sa_jobs(kind,payload) VALUES ('runner_trial',%s)",
+                     (Jsonb({"schema_version": 1, "kind": "runner_trial", "trial_id": trial_id}),))
+    app = FastAPI()
+    app.include_router(submit_router({"runner-token": Runner(agent_id, key.public_key())}.get,
+                                     submission_transactions(lambda: psycopg.connect(engine_db, autocommit=True))))
+    client = TestClient(app, raise_server_exceptions=False)
+
+    def play(change=lambda trace: None):
+        work = json.loads(json.dumps(lease_work(conn, agent_id), default=str))
+        set_price(99)
+        started = datetime.now(UTC).isoformat()
+        model = FakeModel([Reply(text="앞", in_tokens=1000, out_tokens=0), Reply(text="끝", in_tokens=1000, out_tokens=0)])
+        trace = execute(work, Dependencies(model, lambda *_: "[]"))
+        assert [r["model"] for r in model.requests] == [main, other]
+        assert trace["usage"]["cost_krw"] == 11
+        change(trace)
+        return work, client.post("/runner/v1/submit", headers=AUTH, json=sign_submission(
+            work, trace, key, started_at=started, finished_at=datetime.now(UTC).isoformat()))
+
+    work, response = play()
+    assert response.status_code == 200, response.text
+    assert set(work["task"]["prices"]) == {main, other}
+    saved = conn.execute("SELECT cost_krw FROM sa_cost_ledger WHERE source='trial' AND ref_id=%s ORDER BY cost_krw",
+                         (work["job"]["trial_id"],)).fetchall()
+    assert saved == [(1,), (10,)]
+    conn.execute("INSERT INTO sa_settings(scope,scope_ref,key,value) VALUES ('global','',%s,%s)",
+                 ("price." + other, Jsonb({"in_per_1k_krw": 10, "out_per_1k_krw": 0})))
+
+    def cheaper(trace):   # 비싼 역할의 호출을 싼 기본 모델이라고 적어 냄
+        trace["spans"][1]["name"] = main
+
+    work, response = play(cheaper)
+    assert response.status_code >= 400
+    assert conn.execute("SELECT count(*) FROM sa_cost_ledger WHERE source='trial' AND ref_id=%s",
+                        (work["job"]["trial_id"],)).fetchone() == (0,)
