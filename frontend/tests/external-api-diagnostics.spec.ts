@@ -34,7 +34,7 @@ test("runs diagnosis from registration and downloads the actual report", async (
     await request.fulfill({ json: normal });
   });
   await page.goto("/");
-  const apiMethod = page.getByRole("button", { name: /API 주소로 점검/ });
+  const apiMethod = page.getByRole("button", { name: /API 주소 적어 두기/ });
   // A cold Next.js dev server can show prerendered buttons before hydration.
   // Retry the home action until registration actually opens.
   await expect(async () => {

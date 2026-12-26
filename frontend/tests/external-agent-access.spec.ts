@@ -19,7 +19,7 @@ for (const plan of ["free", "subscription", "expired"] as const) {
       ...(paid ? [{ agent_version_id: 80, name: "Other company", own: false }] : []),
     ] } }));
     await page.goto("/live?version=130&slot=31");
-    await expect(page.getByRole("heading", { name: "2. 다른 에이전트와 비교" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "다른 에이전트와 비교" })).toBeVisible();
     await expect(page.getByRole("group", { name: "비교할 에이전트" })).toBeVisible();
     await expect(page.getByRole("button", { name: "후보 자동으로 만들기" })).toHaveCount(0); // 도구 비교에서만 쓴다
     await expect(page.getByRole("radio", { name: /Own opponent/ })).toBeEnabled();
@@ -32,9 +32,9 @@ for (const plan of ["free", "subscription", "expired"] as const) {
     } else {
       await expect(plusNote).toBeVisible();
       await expect(page.getByRole("radio", { name: /Other company/ })).toHaveCount(0);
-      await page.locator("details summary").click();
+      await page.locator("details.live-json summary").click();
       await page.locator("#candidate-json").fill(JSON.stringify({ label: "D", name: "CLI", component_spec: { kind: "whole_agent", run_by: "cli" } }));
-      await expect(page.locator("details").getByRole("button")).toBeDisabled();
+      await expect(page.locator("details.live-json").getByRole("button")).toBeDisabled();
       expect(sent).toEqual([]);
     }
   });

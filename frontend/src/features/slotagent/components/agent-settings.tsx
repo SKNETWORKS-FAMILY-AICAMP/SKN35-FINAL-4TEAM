@@ -1,3 +1,4 @@
+import { CircleHelp, Eye, PencilLine, ShieldCheck } from "lucide-react";
 import type { DemoAgent, ToolAccess } from "../mocks/demo";
 
 export const providers = ["Claude", "GPT", "Gemini", "DeepSeek"];
@@ -18,13 +19,16 @@ export function ToolSafety({ tools, writeMode, method, confirmed, onTools, onMod
 }) {
   const writes = tools.some((t) => t.access === "write");
   if (!tools.length) return null;
-  return <><h3 className="mt-6">정보를 읽나요, 실제로 바꾸나요?</h3><p className="small muted mb-4">조회만 하면 ‘읽기’, 메시지 발송·저장·수정이 가능하면 ‘쓰기’예요. 둘 다 가능하면 쓰기로 확인해 주세요. 서비스 전체가 아니라, 이 도구로 할 수 있는 일을 기준으로 골라 주세요.</p>
-    {tools.map((tool, index) => <div className="tool-safety-row" key={`${tool.name}-${index}`}><b>{tool.name}</b><label className="sr-only" htmlFor={`access-${index}`}>{tool.name} 사용 권한</label><select id={`access-${index}`} value={tool.access} onChange={(e) => { onTools(tools.map((t, i) => i === index ? { ...t, access: e.target.value as ToolAccess["access"] } : t)); onConfirm(false); }}><option value="unknown">확인해 주세요</option><option value="read">읽기 · 정보 조회</option><option value="write">쓰기 · 발송·저장·수정</option></select></div>)}
+  return <><h3 className="mt-6">정보를 읽나요, 실제로 바꾸나요?</h3><p className="small muted">시험할 때 실제 메시지가 나가지 않게 하려고 물어봐요.</p>
+    <div className="access-legend"><div><Eye size={20} className="access-read" aria-hidden="true" /><span><b>읽기 · 보기만 해요</b>목록 조회, 검색, 파일 읽기</span></div><div><PencilLine size={20} className="access-write" aria-hidden="true" /><span><b>쓰기 · 무언가를 바꿔요</b>메시지 보내기, 저장, 수정, 삭제</span></div></div>
+    <p className="small muted mb-2">둘 다 할 수 있으면 쓰기로 골라 주세요. 서비스 전체가 아니라 이 도구로 할 수 있는 일을 기준으로 골라요.</p>
+    {tools.map((tool, index) => <div className="tool-safety-row" key={`${tool.name}-${index}`}><b className="tool-safety-name">{tool.access === "read" ? <Eye size={18} className="access-read" aria-hidden="true" /> : tool.access === "write" ? <PencilLine size={18} className="access-write" aria-hidden="true" /> : <CircleHelp size={18} className="access-unknown" aria-hidden="true" />}{tool.name}</b><label className="sr-only" htmlFor={`access-${index}`}>{tool.name} 사용 권한</label><select id={`access-${index}`} value={tool.access} onChange={(e) => { onTools(tools.map((t, i) => i === index ? { ...t, access: e.target.value as ToolAccess["access"] } : t)); onConfirm(false); }}><option value="unknown">확인해 주세요</option><option value="read">읽기 · 정보 조회</option><option value="write">쓰기 · 발송·저장·수정</option></select></div>)}
     {writes && <fieldset className="write-policy"><legend>쓰기 동작은 어떻게 시험할까요?</legend><p className="small muted">실제 회사 데이터에 영향을 주지 않는 방식을 골라 주세요.</p>{[
       ["mock", "보내지 않고 기록만 남기기", "가짜 도구로 바꿔 무엇을 보내려 했는지만 확인해요. 권장 방식이에요."],
       ...(method !== "runner" ? [["exclude", "쓰기 동작이 필요한 문제 빼기", "문제 구성이 달라져 다른 결과와 직접 비교하기 어려울 수 있어요."]] : []),
       ...(method === "runner" ? [["runner", "내 테스트 공간에서 실행하기 (준비 중)", "Runner가 아직 지원하지 않아 고를 수 없어요."]] : []),
     ].map(([id, title, copy]) => <label className="opt" key={id}><input type="radio" name="write-mode" disabled={id === "runner"} checked={writeMode === id} onChange={() => { onMode(id as NonNullable<DemoAgent["writeMode"]>); onConfirm(false); }} /><span><b>{title}</b><small className="block muted">{copy}</small></span></label>)}</fieldset>}
+    {writes && writeMode !== "runner" && <div className="write-safe" role="note"><ShieldCheck size={22} aria-hidden="true" /><span>{writeMode === "mock" ? <><b>쓰기 도구는 실제로 보내지 않아요</b>시험하는 동안 가짜 도구로 바꿔, 무엇을 보내려 했는지만 기록해요.</> : <><b>쓰기가 필요한 문제는 시험에서 빼요</b>실제로 보내거나 바꾸는 일은 일어나지 않아요. 대신 문제 수가 줄어요.</>}</span></div>}
     {!!tools.length && <label className="confirmation-check"><input type="checkbox" checked={confirmed} onChange={(e) => onConfirm(e.target.checked)} /><span>도구의 읽기·쓰기 구분과 비교 방식을 확인했어요.</span></label>}
   </>;
 }
