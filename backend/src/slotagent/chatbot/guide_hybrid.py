@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 import re
+import unicodedata
 from functools import lru_cache
 from typing import Protocol
 
@@ -74,6 +75,44 @@ ACCOUNT_UNSUPPORTED = re.compile(
 )
 CODE_CREATION = re.compile(r"(?:파이썬|python|자바스크립트|javascript|typescript|html).*(?:만들|작성|구현)", re.I)
 CONNECTION_TERMS = (r"runner|러너", r"파일\s*명세|명세\s*파일|구성\s*명세", r"외부\s*api|api\s*연결")
+# A complete, explicit procedural question is independent evidence in itself.
+# Match the whole utterance, not merely a topic or the word '방법': a request
+# about an unsupported activity using Runner must still reach the guard.
+_PROCEDURE_TOPICS = (
+    (r"runner|러너", "Runner 연결은 어떤 순서로 하나요?"),
+    (r"파일\s*명세|명세\s*파일|구성\s*명세", "파일 명세를 어떻게 등록하나요?"),
+    (r"(?:외부\s*)?api", "API 연결: 외부 에이전트 두 개를 어떻게 비교하나요?"),
+)
+_PROCEDURE_SUFFIX = (
+    r"(?:연결|등록)\s*(?:방식|방법|절차|순서)(?:은|는|이|가|을|를)?\s*"
+    r"(?:어떻게\s*(?:해|해요|하나요|하면\s*돼(?:요)?|하는\s*거야)?|"
+    r"뭐(?:야|예요|에요)?|알려\s*(?:줘|주세요)|설명\s*해\s*(?:줘|주세요))?"
+    r"|어떻게\s*(?:연결|등록)\s*(?:해|해요|하나요|하면\s*돼(?:요)?|해야\s*해(?:요)?)"
+    r"|(?:연결|등록)(?:은|는|을|를)?\s*어떻게\s*(?:해|해요|하나요|하면\s*돼(?:요)?|하는\s*거야)"
+    r"|(?:연결|등록)\s*하려면\s*어떻게\s*(?:해|해요|하나요|하면\s*돼(?:요)?)"
+)
+_PROCEDURE_PATTERNS = tuple(
+    (re.compile(rf"(?:{topic})(?:의|은|는|을|를|로)?\s*(?:{_PROCEDURE_SUFFIX})[?!.\s]*", re.I), heading)
+    for topic, heading in _PROCEDURE_TOPICS
+)
+
+
+def procedure_heading(question: str) -> str | None:
+    """Ground short connection-method questions in a specific public FAQ."""
+    question = unicodedata.normalize("NFKC", question).strip()
+    # The router may supply a previously grounded connection topic. This is
+    # limited to known prefixes and a complete short procedural follow-up.
+    prefix, sep, rest = question.partition(":")
+    if sep and prefix in {"Runner", "Runner 연결 순서", "파일 명세", "외부 API"}:
+        topic = "Runner" if prefix == "Runner 연결 순서" else prefix
+        rest = re.sub(r"^(?:그럼|그러면|그\s*방식|그\s*방법|이\s*방식)\s*", "", rest.strip())
+        question = f"{topic} {rest}"
+    for pattern, heading in _PROCEDURE_PATTERNS:
+        if pattern.fullmatch(question):
+            return heading
+    return None
+
+
 # Non-domain question filler, not a list of specific benchmark negatives.
 CONTENT_FILLER = frozenset(("있어", "있나요", "에서", "으로", "가능", "가능해", "방법", "설명해줘", "해줘", "사용"))
 
@@ -235,6 +274,10 @@ def search(index, question, scorer):
         override = guarded_override(index, question)
         if override is not None:
             return override
+    if mode() == "C2":
+        heading = procedure_heading(question)
+        if heading is not None:
+            return tuple(guide.GuideHit(s, 0.0) for s in index.sections if s.heading == heading)
     allowed, vector_query = scoped_sections(index, question)
     lexical = normalized_hits(index, question)
     if allowed is None:

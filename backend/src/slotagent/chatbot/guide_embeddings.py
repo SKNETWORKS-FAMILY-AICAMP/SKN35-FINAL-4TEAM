@@ -78,6 +78,7 @@ class RuntimeScorer:
                 try:
                     matrix = load_documents(self.path, guide.get_guide_index().sections)
                     self.documents = guide_hybrid.SemanticVectorScorer(matrix, lambda _: None).matrix
+                    log.info("guide embedding artifact ready; sections=%d", len(matrix))
                 except Exception:
                     self.retry_at = now + COOLDOWN
                     log.warning("guide embedding artifact unavailable; using BM25")
@@ -88,6 +89,7 @@ class RuntimeScorer:
             if cached is not None and now - cached[0] < CACHE_TTL:
                 self.cache.move_to_end(key)
                 vector = cached[1]
+                log.debug("guide query embedding cache hit")
             else:
                 self.cache.pop(key, None)
                 if now < self.retry_at:
@@ -101,6 +103,8 @@ class RuntimeScorer:
                     self.retry_at = self.clock() + COOLDOWN
                     log.warning("guide query embedding unavailable; using BM25")
                     raise ValueError("embedding unavailable") from None
+                if not self.cache:
+                    log.info("guide query embedding available")
                 self.cache[key] = (self.clock(), vector)
                 while len(self.cache) > CACHE_LIMIT:
                     self.cache.popitem(last=False)

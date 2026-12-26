@@ -20,7 +20,7 @@ from uuid import uuid4
 
 from langgraph.graph import END, START, StateGraph
 
-from slotagent.chatbot.guide_hybrid import routing_enabled
+from slotagent.chatbot.guide_hybrid import mode as guide_search_mode, procedure_heading, routing_enabled
 from slotagent.chatbot.policy_questions import ACCESS as _POLICY_ACCESS
 from slotagent.chatbot.policy_questions import CONDITION as _POLICY_CONDITION
 from slotagent.chatbot.policy_questions import PERIOD as _POLICY_PERIOD
@@ -133,7 +133,8 @@ def _guide_topic(text: str) -> str | None:
     if topics == ["Runner"] and (re.search(r"doctor|닥터", text, re.I)
             or (text.startswith(f"{_RUNNER_SEQUENCE}:") and re.search(r"4\s*(?:번\s*째|단계)|네\s*번째", text))):
         return _RUNNER_DOCTOR
-    if topics == ["Runner"] and _RUNNER_SEQUENCE_WORD.search(text):
+    if topics == ["Runner"] and (_RUNNER_SEQUENCE_WORD.search(text) or (
+            routing_enabled() and guide_search_mode() == "C2" and procedure_heading(text))):
         return _RUNNER_SEQUENCE
     if text.startswith(f"{_POLICY_TOPIC}:") or is_access_policy_question(text):
         return _POLICY_TOPIC

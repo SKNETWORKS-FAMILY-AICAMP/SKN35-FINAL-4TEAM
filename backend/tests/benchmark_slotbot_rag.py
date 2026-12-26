@@ -201,7 +201,7 @@ def run(cases, name, mode, routing, semantic, out):
                 payload = {"text": q}
                 if c.get("experiment_id"):
                     payload["experiment_id"] = c["experiment_id"]
-                if c.get("turn") == 2 and c["dialog"] in threads:
+                if c.get("turn", 0) > 1 and c["dialog"] in threads:
                     payload["thread_id"] = threads[c["dialog"]]
                 start = time.perf_counter()
                 response = client.post("/api/chat/ask", json=payload)
@@ -212,7 +212,7 @@ def run(cases, name, mode, routing, semantic, out):
                         "not a search-quality failure. No score saved."
                     )
                 data = response.json()
-                if c.get("turn") == 1 and data.get("thread_id"):
+                if c.get("turn") and data.get("thread_id"):
                     threads[c["dialog"]] = data["thread_id"]
                 refs = [
                     cite["heading"]
