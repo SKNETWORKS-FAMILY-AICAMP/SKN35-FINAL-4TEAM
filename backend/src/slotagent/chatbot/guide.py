@@ -236,10 +236,24 @@ def get_guide_index() -> GuideIndex:
     return GuideIndex()
 
 
+def search_public(question: str) -> tuple[GuideHit, ...]:
+    # The prototype remains opt-in; lazy import leaves ordinary BM25 unchanged.
+    from slotagent.chatbot import guide_hybrid
+
+    index = get_guide_index()
+    mode = guide_hybrid.mode()
+    if mode == "A":
+        return index.search(question)
+    if mode == "B":
+        return guide_hybrid.normalized_hits(index, question)
+    scorer = guide_hybrid.offline_scorer() if mode == "C0" else guide_hybrid.semantic_scorer()
+    return guide_hybrid.search(index, question, scorer)
+
+
 def retrieve(query: dict) -> dict:
     """Reader-compatible payload for later router integration; no user IDs or paths used."""
     try:
-        hits = get_guide_index().search(query.get("text", ""))
+        hits = search_public(query.get("text", ""))
     except (OSError, UnicodeError, ValueError):
         return {"lines": ["현재 사용법 문서를 확인할 수 없어요."], "citations": [], "found": False}
     if not hits:

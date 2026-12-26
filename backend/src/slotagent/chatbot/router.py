@@ -20,6 +20,7 @@ from uuid import uuid4
 
 from langgraph.graph import END, START, StateGraph
 
+from slotagent.chatbot.guide_hybrid import routing_enabled
 from slotagent.chatbot.policy_questions import ACCESS as _POLICY_ACCESS
 from slotagent.chatbot.policy_questions import CONDITION as _POLICY_CONDITION
 from slotagent.chatbot.policy_questions import PERIOD as _POLICY_PERIOD
@@ -548,6 +549,21 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
                 and "out_of_scope" not in found["intents"]
                 and readers.guide({"text": text, "user_id": state["user_id"]}).get("found")):
             found = _found(["guide"], [], [], "rules")
+        # Opt-in: use public guide evidence before asking for an experiment
+        # number, but never override scoped reads, explicit experiment actions,
+        # compound requests, or a previous result follow-up.
+        if (routing_enabled() and readers.guide is not None
+                and not (state.get("context") or {}).get("experiment_id")
+                and mentioned_experiment(text) is None and not _SCOPED.search(text)
+                and not _COMPOUND.search(text) and "out_of_scope" not in found["intents"]
+                and "experiments" not in found["intents"]
+                and (state.get("conversation_context") or {}).get("previous_intent") not in ("result", "status")
+                and not re.search(r"새\s*실험|실험\s*(?:계획|초안).*(?:만들|세워|짜|설계)|내\s*(?:실험|결과|리포트)|후보\s*[A-Z]", text)
+                and not ("report_download" in found["aspects"] and not _REPORT_HOW.search(text))
+                and set(found["intents"]) != {"guide"}):
+            manual = readers.guide({"text": guide_text, "user_id": state["user_id"]})
+            if manual.get("found") and manual.get("citations"):
+                found = _found(["guide"], [], [], "rules")
         if not found["intents"] and found["candidates"] and _FOLLOW_UP.search(text.strip()):
             if (state.get("conversation_context") or {}).get("previous_intent") == "result":
                 found = _found(["result"], [], found["candidates"], "rules")
@@ -580,7 +596,24 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
         return {"sections": [*(state.get("sections") or []), section], "next_action": next_action}
 
     def ask_guide(state: RouterState) -> dict:
-        return {"sections": [*(state.get("sections") or []), _guide_section(state, readers)]}
+        section = _guide_section(state, readers)
+        updates = {"sections": [*(state.get("sections") or []), section]}
+        if routing_enabled():
+            # Preserve only a grounded previous guide topic. An unsuccessful
+            # guide turn must not seed the next request with stale context.
+            from slotagent.chatbot.guide_hybrid import RANGES
+
+            data = section.get("data") or {}
+            scope = dict(state.get("scope") or {})
+            if not data.get("found"):
+                scope["guide_topic"] = None
+            elif not scope.get("guide_topic") and data.get("citations"):
+                heading = data["citations"][0].get("heading", "")
+                inferred = _guide_topic(heading)
+                if inferred in RANGES or inferred in _GUIDE_CONTEXT_TOPICS:
+                    scope["guide_topic"] = inferred
+            updates["scope"] = scope
+        return updates
 
     def ask_experiments(state: RouterState) -> dict:
         data = readers.experiments({"user_id": state["user_id"]}) if readers.experiments else None
