@@ -36,7 +36,7 @@ async function main() {
     await page.getByText("직접 만든 후보 넣기 (JSON)").click();
     await page.locator("#candidate-json").fill(JSON.stringify(examples["api.register_candidate_request"]));
     await page.getByRole("button", { name: "후보 추가" }).click();
-    await page.locator("#pack").fill(process.env.SLOTAGENT_DEMO_PACK);
+    await page.locator("#pack").selectOption(process.env.SLOTAGENT_DEMO_PACK);
     await page.getByRole("button", { name: "계획 받기" }).click();
     await page.getByRole("button", { name: "이 계획으로 초안 저장" }).click();
     await page.getByRole("button", { name: /실험 #\d+ 실행 화면으로/ }).click();

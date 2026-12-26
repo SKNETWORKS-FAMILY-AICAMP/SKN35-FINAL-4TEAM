@@ -165,6 +165,18 @@ def test_user_must_be_a_number(value, monkeypatch):
     refused(client.post("/api/agents", json=load("api_and_jobs.json")["api.register_agent_request"]), 501, "internal")
 
 
+def test_minimal_example_file_registers(agent_db_context, monkeypatch):
+    import yaml
+
+    conn, user_id = agent_db_context
+    monkeypatch.setenv("SLOTAGENT_USER_ID", str(user_id))
+    client = TestClient(create_app(lambda: nullcontext(conn)), raise_server_exceptions=False)
+    text = (ROOT / "frontend/public/examples/agent-minimal.yaml").read_text(encoding="utf-8")
+    response = client.post("/api/agents", json=yaml.safe_load(text))
+    assert response.status_code == 200, response.text
+    assert [s["comparable"] for s in response.json()["slots"]] == [True]
+
+
 @pytest.mark.parametrize("suffix", ["json", "yaml"])
 def test_graph_example_files_register_with_their_edges(agent_db_context, monkeypatch, suffix):
     import json

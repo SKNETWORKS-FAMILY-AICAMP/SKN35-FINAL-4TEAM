@@ -219,6 +219,17 @@ export function Registration({ method, step, runnerLocked, onPlace, onRegistered
   return <div className="registration"><Button variant="ghost" size="sm" disabled={loading} onClick={() => { if (step) setStep(step - 1); else { setMethod(null); setError(""); } }}><ArrowLeft size={16} /> {step ? "이전 단계" : "등록 방식 다시 고르기"}</Button><div className="screen-title mt-6"><p className="small muted mb-2">{step + 1} / 3 · {methods[method].title}</p><h1 ref={heading} tabIndex={-1}>{["에이전트를 소개해 주세요", "도구 정보를 확인해 주세요", "이 정보로 등록할까요?"][step]}</h1></div><div className="card">
     {step === 0 && <>{method === "api" && <div className="field"><label htmlFor="api-url">API 주소</label><input id="api-url" type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://example.com/agent" /><small>아이디·비밀번호나 키가 들어 있지 않은 주소를 넣어 주세요. 지금은 이 주소로 요청을 보내지 않아요.</small><Link className="underline" href="/api-diagnostics">서버에 미리 정해 둔 API로 기본 진단 해 보기</Link></div>}{usesFile && <div className="field"><label htmlFor="config-file">설정 파일 (JSON·YAML)</label><div className="file-pick"><input id="config-file" className="file-input" type="file" disabled={loading} accept=".json,.yaml,.yml" onChange={(e) => void readFile(e.target.files?.[0])} /><label htmlFor="config-file" className="btn" aria-hidden="true">파일 고르기</label><span className="file-name" aria-hidden="true">{file || "아직 고른 파일이 없어요"}</span></div><small>{loading ? "파일을 읽고 있어요…" : file ? `${file} 내용을 불러왔어요. 아래 칸에 채워 두었어요.` : "1MB 이하의 JSON·YAML 설정 파일을 골라 주세요. 처음이라면 예시 파일을 받아 고쳐 써 보세요."}</small><div className="flex flex-wrap gap-4"><a href={method === "runner" ? "/examples/runner-spec.json" : "/examples/agent-spec.json"} download>JSON 예시 받기</a><a href={method === "runner" ? "/examples/runner-spec.yaml" : "/examples/agent-spec.yaml"} download>YAML 예시 받기</a></div>
       {method === "file" && <p className="small muted">예시 명세는 IT 운영 연습용 도구 59개(읽기 53개, 모의 쓰기 6개)를 담아요. 등록 후 GitHub 조회 비교 만들기에서 연습 평가팩(v0.5-350-1223-held20-draft, 배포 기준 버전 번호 9)을 선택하고 연습 문항으로 설정한 뒤 후보를 자동으로 만들어 계획을 확인하세요. 실제 실행은 별도로 시작해야 해요.</p>}
+      <details className="friendly-details"><summary>등록 파일에 무엇을 적나요?</summary>
+        <p className="small muted mt-2">JSON이나 YAML 중 편한 것으로 한 파일에 적어요. LangGraph 같은 다른 도구의 설정 파일이나 코드는 바로 읽지 못해서 이 형식으로 옮겨 적어야 해요.</p>
+        <ul className="small">
+          <li><b>name</b> 에이전트 이름, <b>purpose</b> 맡은 일</li>
+          <li><b>version</b> 모델 회사와 모델 이름, 온도, 기본 지시(instructions)</li>
+          <li><b>version.connection_type</b> {method === "runner" ? "runner" : "spec_upload"}</li>
+          <li><b>version.spec.services</b> 도구가 연결된 서비스</li>
+          <li><b>version.spec.tools</b> 도구마다 이름, 설명, 받는 값, 서비스, 읽기·쓰기 구분. 쓰기 도구는 하는 일(capabilities)도 적어요.</li>
+        </ul>
+        <p className="small muted">{method === "runner" ? "위의 예시 파일에서 값만 바꿔 쓰면 돼요." : <>줄마다 설명을 단 <a className="underline" href="/examples/agent-minimal.yaml" download>가장 짧은 예시(YAML)</a>에서 값만 바꿔 쓰면 돼요.</>}</p>
+      </details>
       {method === "file" && <p className="small muted">역할이 여러 개이고 분기나 반복이 있으면 구조 예시를 참고하세요: <a className="underline" href="/examples/agent-graph.json" download>구조 JSON</a> · <a className="underline" href="/examples/agent-graph.yaml" download>구조 YAML</a></p>}
       <fieldset className="grid gap-3 mt-4" disabled={loading}>
         <legend className="font-semibold">또는 GitHub에서 가져오기</legend>

@@ -52,9 +52,15 @@ def test_auto_candidates_over_http(agent_db_context, agent_request, monkeypatch)
                      "VALUES (%s,%s,'q',%s,%s)", (pack, code, split, Jsonb(caps)))
     url = f"/api/slots/{slot['slot_id']}/candidates/auto"
     refused(client.post(url, json={"pack_version_id": pack}), 404, "not_found")   # 안 잠긴 팩
+    assert pack not in {p["pack_version_id"] for p in client.get("/api/packs").json()["packs"]}
+    conn.execute("INSERT INTO sa_tasks (template_id, code, prompt, seed) SELECT template_id, code || '-' || n, '비밀 문항', 1 "
+                 "FROM sa_templates, generate_series(1, 2) n WHERE pack_version_id=%s AND (split='held' OR n=1)", (pack,))
     conn.execute("INSERT INTO sa_data_snapshots (pack_version_id, source_kind, location, content_hash, frozen_at) "
                  "VALUES (%s,'fixed_response','auto','frozen',now())", (pack,))
     conn.execute("UPDATE sa_pack_versions SET status='locked', locked_at=now() WHERE pack_version_id=%s", (pack,))
+    listed = client.get("/api/packs")
+    assert listed.status_code == 200 and "비밀 문항" not in listed.text
+    assert {"pack_version_id": pack, "name": "IT 운영", "version": "1", "dev_tasks": 1, "held_tasks": 2} in listed.json()["packs"]
 
     first = client.post(url, json={"pack_version_id": pack})
     assert first.status_code == 200, first.text

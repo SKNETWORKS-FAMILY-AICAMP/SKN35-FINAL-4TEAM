@@ -8,6 +8,7 @@ POST /api/slots/{slot_id}/candidates  기준이 아닌 후보
 POST /api/slots/{slot_id}/candidates/auto  지금 도구로 비교 후보를 자동으로 만듦 (LLM 없음)
 GET  /api/slots/{slot_id}/opponents   "에이전트 전체" 자리에서 고를 수 있는 상대 에이전트 (내 것 + 공개한 것)
 GET  /api/slots/{slot_id}/candidates  내 자리의 후보 목록 (오케스트레이터 후보 고르기)
+GET  /api/packs                      고를 수 있는(잠긴) 평가팩 목록
 POST /api/experiments                 실험 초안 (plan-proposal 응답 값 + proposal 출처, idempotency_key 선택)
 
 후보와 실험은 내 에이전트의 자리에만 만들 수 있음. 남의 자리와 없는 자리는 같은 404.
@@ -205,6 +206,22 @@ def auto_candidates_route(request: Request, slot_id: Id, pack_version_id: Annota
                 found = (service.register_candidate(conn, slot_id, req, user_id=user), free, name)
             out.append(dict(zip(("candidate_id", "label", "name"), found, strict=True)))
     return {"candidates": out, "skipped": skipped}
+
+
+@router.get("/packs")
+def list_packs_route(request: Request):
+    """잠긴 평가팩만, 최근에 잠근 것부터. 이름과 문항 수만 주고 문항 내용은 안 내보냄."""
+    _user()
+    with request.app.state.connect() as conn:
+        rows = conn.execute(
+            """SELECT p.pack_version_id, d.name, p.version,
+                      count(k.task_id) FILTER (WHERE t.split='dev'), count(k.task_id) FILTER (WHERE t.split='held')
+                 FROM sa_pack_versions p JOIN sa_domains d USING (domain_code)
+                 LEFT JOIN sa_templates t USING (pack_version_id) LEFT JOIN sa_tasks k USING (template_id)
+                WHERE p.status='locked' GROUP BY p.pack_version_id, d.name
+                ORDER BY p.locked_at DESC, p.pack_version_id DESC""").fetchall()
+    return {"packs": [dict(zip(("pack_version_id", "name", "version", "dev_tasks", "held_tasks"), row, strict=True))
+                      for row in rows]}
 
 
 @router.get("/slots/{slot_id}/opponents")

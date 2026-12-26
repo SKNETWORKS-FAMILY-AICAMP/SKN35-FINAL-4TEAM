@@ -85,6 +85,8 @@ export type Draft = {
 // 처음 부르면 만들기 시작, 다시 부르면 상태나 결과
 export const makeDrafts = (id: number) =>
   call<{ status: "running" | "done" | "failed"; drafts: Draft[]; slot_id: number; agent_version_id: number }>(`${base(id)}/drafts`, "POST");
+export type Pack = { pack_version_id: number; name: string; version: string; dev_tasks: number; held_tasks: number };
+export const listPacks = () => call<{ packs: Pack[] }>("/api/packs", "GET", undefined, "no-store").then((data) => data.packs);
 export type Opponent = { agent_version_id: number; name: string; own: boolean };
 export const listOpponents = (slotId: number) => call<{ opponents: Opponent[] }>(`/api/slots/${slotId}/opponents`, "GET", undefined, "no-store");
 export const listCandidates = (slotId: number) => call<ListCandidatesResponse>(`/api/slots/${slotId}/candidates`);

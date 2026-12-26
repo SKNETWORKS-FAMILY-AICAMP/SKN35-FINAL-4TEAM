@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { ListCandidatesResponse, PlanProposalRequest, PlanProposalResponse, RegisterAgentResponse } from "@/types/contracts";
-import { ApiError, autoCandidates, createExperiment, listCandidates, listOpponents, proposePlan, registerAgent, registerCandidate, type Opponent } from "../api";
+import { ApiError, autoCandidates, createExperiment, listCandidates, listOpponents, listPacks, proposePlan, registerAgent, registerCandidate, type Opponent, type Pack } from "../api";
 import { getAccount } from "../auth";
 import { PilotChat } from "./pilot-chat";
 import { openSlotBot } from "./global-slotbot";
@@ -13,6 +13,12 @@ function parse(text: string): unknown {
   try { return JSON.parse(text); } catch { throw new Error("JSON 형식이 올바르지 않아요."); }
 }
 
+const practiceSizes = [1, 5, 10, 30];
+// 문항은 유형 순서로 오므로, 앞에서만 자르지 않고 고르게 건너뛰며 골라 한 유형에 몰리지 않게 한다.
+function spread<T>(items: T[], size: number) {
+  return Array.from({ length: size }, (_, i) => items[Math.floor(i * items.length / size)]);
+}
+
 export function LiveSetup() {
   const [agentJson, setAgentJson] = useState("");
   const [agent, setAgent] = useState<RegisterAgentResponse | null>(null);
@@ -20,6 +26,8 @@ export function LiveSetup() {
   const [candidateJson, setCandidateJson] = useState("");
   const [extra, setExtra] = useState<number[]>([]);
   const [packId, setPackId] = useState("");
+  const [packs, setPacks] = useState<Pack[] | null>(null);
+  const [packError, setPackError] = useState("");
   const [request, setRequest] = useState<PlanProposalRequest | null>(null);
   const [proposal, setProposal] = useState<PlanProposalResponse | null>(null);
   const [experimentId, setExperimentId] = useState<number | null>(null);
@@ -28,7 +36,7 @@ export function LiveSetup() {
   const [candidateList, setCandidateList] = useState<ListCandidatesResponse | null>(null);
   const [candidateError, setCandidateError] = useState("");
   const [practice, setPractice] = useState(false);
-  const [smoke, setSmoke] = useState(false);
+  const [size, setSize] = useState(0); // 연습 문항 수. 0이면 전체
   const [skipped, setSkipped] = useState<string[]>([]);
   const [registered, setRegistered] = useState<{ version: number; slot: number } | null>(null);
   const [externalAllowed, setExternalAllowed] = useState(false);
@@ -37,6 +45,7 @@ export function LiveSetup() {
   const [opponentId, setOpponentId] = useState("");
   const [opponentError, setOpponentError] = useState("");
   const candidateCount = extra.length;
+  const smoke = size > 0;
 
   useEffect(() => {
     let current = true;
@@ -55,6 +64,16 @@ export function LiveSetup() {
       setRegistered({ version, slot });
       setSlotId(slot);
     }
+  }, []);
+
+  useEffect(() => {
+    let current = true;
+    listPacks().then((found) => {
+      if (!current) return;
+      setPacks(found);
+      if (found.length === 1) setPackId(String(found[0].pack_version_id)); // 하나뿐이면 고를 것이 없다
+    }, (reason: Error) => { if (current) setPackError(reason.message); });
+    return () => { current = false; };
   }, []);
 
   useEffect(() => {
@@ -124,7 +143,7 @@ export function LiveSetup() {
   });
   const packNumber = () => {
     const pack = Number(packId);
-    if (!Number.isSafeInteger(pack) || pack < 1) throw new Error("평가팩 버전 번호를 입력해 주세요.");
+    if (!Number.isSafeInteger(pack) || pack < 1) throw new Error("평가팩을 골라 주세요.");
     return pack;
   };
   const makeCandidates = () => act(async () => {
@@ -145,10 +164,11 @@ export function LiveSetup() {
     const proposed = await proposePlan(req);
     // An explicit practice-only edited plan, not a statistically powered evaluation.
     const reduced = practice && smoke;
-    setProposal(reduced ? { ...proposed, plan: { ...proposed.plan, tasks: [{ ...proposed.plan.tasks[0], batch_no: 1 }] },
-      prereg: { ...proposed.prereg, max_env_retries: 0 },
-      n_templates: 1, n_tasks: 1, trials: req.candidate_ids.length,
-      warnings: ["연동 확인용 1문항·1회 계획입니다. 후보 채택 여부나 일반 성능 판단에 사용하지 마세요."] } : proposed);
+    const tasks = reduced ? spread(proposed.plan.tasks, Math.min(size, proposed.plan.tasks.length)) : [];
+    setProposal(reduced ? { ...proposed, plan: { ...proposed.plan, tasks: tasks.map((task) => ({ ...task, batch_no: 1 })) as typeof proposed.plan.tasks },
+      prereg: size === 1 ? { ...proposed.prereg, max_env_retries: 0 } : proposed.prereg,
+      n_tasks: tasks.length, trials: req.candidate_ids.length * tasks.length,
+      warnings: [`연습 ${tasks.length}문항을 한 번씩만 푸는 작은 계획이에요. 잘 돌아가는지, 비용이 얼마나 드는지 볼 때만 쓰고 후보를 채택할지는 최종 평가로 판단하세요.`] } : proposed);
     setRequest(req); setExperimentId(null);
   });
   const create = () => act(async () => {
@@ -180,7 +200,14 @@ export function LiveSetup() {
     </section>}
     {slot && <section className="card mt-4">
       <h2>2. 비교 후보 (기준 말고 최대 2개)</h2>
-      <div className="field"><label htmlFor="pack">평가팩 버전 번호 (잠긴 팩)</label><input id="pack" type="number" min={1} value={packId} aria-describedby="pack-note" onChange={(e) => { setPackId(e.target.value); setProposal(null); setExperimentId(null); }} /><p id="pack-note" className="small muted mt-1">잠긴 평가팩의 버전 번호를 넣어 주세요. 목록에서 고르는 기능은 준비 중이에요.</p></div>
+      <div className="field"><label htmlFor="pack">평가팩</label>
+        <select id="pack" value={packId} disabled={!packs?.length} aria-describedby="pack-note" onChange={(e) => { setPackId(e.target.value); setProposal(null); setExperimentId(null); }}>
+          <option value="">{packs || packError ? "평가팩 선택" : "불러오는 중이에요."}</option>
+          {packs?.map((pack) => <option key={pack.pack_version_id} value={pack.pack_version_id}>{pack.name} · {pack.version} · 최종 평가 {pack.held_tasks}문항, 연습 {pack.dev_tasks}문항 (#{pack.pack_version_id})</option>)}
+        </select>
+        <p id="pack-note" className="small muted mt-1">후보들이 똑같이 풀 문제 묶음이에요. 에이전트가 하는 일과 맞는 것을 골라 주세요.</p>
+        {packError && <p role="alert" className="err">평가팩 목록을 불러오지 못했어요. {packError}</p>}
+        {packs?.length === 0 && <p role="status">지금 쓸 수 있는 평가팩이 없어요.</p>}</div>
       <p className="small muted">지금 쓰는 도구로 후보를 만들어요. 도구를 검색해서 쓰는 후보와, 평가에 필요한 도구만 남긴 후보예요.</p>
       <Button className="mt-2" onClick={makeCandidates} disabled={busy || !packId}>후보 자동으로 만들기</Button>
       {skipped.map((reason) => <p key={reason} role="status" className="small muted mt-2">{reason}</p>)}
@@ -225,16 +252,20 @@ export function LiveSetup() {
       <h2>3. 계획 제안</h2>
       <fieldset disabled={busy}>
         <legend className="mb-2">어떤 문항으로 비교할까요?</legend>
-        {[{ dev: false, title: "최종 평가 문항", note: "후보를 채택할지 판단할 때 써요." },
-          { dev: true, title: "연습 문항", note: "틀린 문항을 보고 고친 후보를 만들 때 써요." }].map(({ dev, title, note }) =>
+        {[{ dev: false, title: "최종 평가 문항", note: "후보를 채택할지 판단할 때 써요. 문항 수는 줄일 수 없어요." },
+          { dev: true, title: "연습 문항", note: "적은 문항으로 먼저 해 보거나, 틀린 문항을 보고 고친 후보를 만들 때 써요." }].map(({ dev, title, note }) =>
           <label key={title} className="opt">
-            <input type="radio" name="split" checked={practice === dev} onChange={() => { setPractice(dev); setSmoke(false); setProposal(null); setExperimentId(null); }} />
+            <input type="radio" name="split" checked={practice === dev} onChange={() => { setPractice(dev); setSize(0); setProposal(null); setExperimentId(null); }} />
             <span>{title} <span className="small muted">{note}</span></span>
           </label>)}
       </fieldset>
-      {practice && <label className="opt"><input type="checkbox" checked={smoke} disabled={busy}
-        onChange={(e) => { setSmoke(e.target.checked); setProposal(null); setExperimentId(null); }} />
-        연동 확인용 소규모 실행 (1문항 · 후보당 1회)</label>}
+      {practice && <div className="field mt-2"><label htmlFor="practice-size">연습 문항 수</label>
+        <select id="practice-size" value={size} disabled={busy} aria-describedby="practice-size-note"
+          onChange={(e) => { setSize(Number(e.target.value)); setProposal(null); setExperimentId(null); }}>
+          <option value={0}>전체</option>
+          {practiceSizes.map((n) => <option key={n} value={n}>{n}문항 · 한 번씩</option>)}
+        </select>
+        <p id="practice-size-note" className="small muted mt-1">적은 문항으로 먼저 해 보고 늘릴 수 있어요. 문항이 적을수록 비용은 줄지만 결과는 덜 정확해요. 예상 비용은 초안을 저장한 뒤 실행 화면에서 확인해요.</p></div>}
       <dl className="friendly-facts">
         {estimates.map(({ candidate_id, label, tool_tokens: tokens }) => tokens && (
           <div key={candidate_id} className="contents">
@@ -246,7 +277,7 @@ export function LiveSetup() {
         ))}
       </dl>
       <Button onClick={propose} disabled={busy || restrictedSelection}>계획 받기</Button>
-      {proposal && <><dl className="friendly-facts mt-4"><dt>문항 유형</dt><dd>{proposal.n_templates}개</dd><dt>문항</dt><dd>{proposal.n_tasks}개</dd><dt>반복</dt><dd>{proposal.reps}번</dd><dt>전체 풀이</dt><dd>{proposal.trials}회</dd></dl>
+      {proposal && <><dl className="friendly-facts mt-4">{!smoke && <><dt>문항 유형</dt><dd>{proposal.n_templates}개</dd></>}<dt>문항</dt><dd>{proposal.n_tasks}개</dd><dt>반복</dt><dd>{proposal.reps}번</dd><dt>전체 풀이</dt><dd>{proposal.trials}회</dd></dl>
         {proposal.warnings?.map((w) => <p key={w} className="banner">{w}</p>)}</>}
     </section>}
     <section className="card mt-4">
