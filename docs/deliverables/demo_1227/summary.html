@@ -65,10 +65,19 @@ th,td{border-bottom:1px solid #d8dde4;padding:8px 10px;text-align:left;vertical-
 <h2>5. 남은 일</h2>
 <div class="t"><table>
 <tr><th>할 일</th><th>누가</th></tr>
-<tr><td>발표 문서에 적은 SlotBot 기대 답변이 실제로 나오는지 확인하기</td><td>①</td></tr>
+<tr><td>로그인한 화면에서 SlotBot 발표 질문 해 보기. API로는 확인했고, 후보를 P1·P2로 불러야 맞게 답함</td><td>①</td></tr>
 <tr><td>JSON·YAML 등록 관련 계약 변경 확인 기록 남기기</td><td>4명</td></tr>
 <tr><td>역할이 없는 에이전트에 추론을 켜고 temperature를 1이 아닌 값으로 등록하면, 등록은 되고 실행 때 실패하는 문제 고치기</td><td>①</td></tr>
 </table></div>
+
+<h2>에이전트 파일</h2>
+<p>실험 45에서 비교한 에이전트예요. SlotAgent의 "설정 파일로 등록"에 하나씩 올릴 수 있어요.</p>
+<ul>
+<li><a href="agents/baseline.json">기준</a>: gpt-5.4-mini + 기존 프롬프트</li>
+<li><a href="agents/candidate_a.json">후보 A (P1)</a>: gpt-6.2-sol + 기존 프롬프트</li>
+<li><a href="agents/candidate_b.json">후보 B (P2)</a>: gpt-5.4-mini + 빠른 처리 프롬프트</li>
+</ul>
+<p>화면에서 에이전트끼리 비교하면 최종 평가 문항이 쓰여요. 실행하기 전에 <a href="agents/README.md">등록 순서와 주의할 점</a>을 먼저 읽어 주세요.</p>
 
 <h2>실험 리포트</h2>
 <ul>
