@@ -137,7 +137,14 @@ def test_policy_period_and_plan_summary(conversation):
 
 def test_connection_return_after_result(conversation):
     ask, calls = conversation
-    ask("Runner 방식으로 에이전트를 연결하고 싶어.")
+    start = ask("Runner 방식으로 에이전트를 연결하고 싶어.")
+    assert {"Runner 연결은 어떤 순서로 하나요?", "연결 코드는 어디서 받고, 얼마나 쓸 수 있나요?",
+            "doctor 는 무엇을 확인하나요?"} == headings(start)
+    data = start["sections"][0]["data"]
+    assert data["authoritative_guide"]
+    assert all(word in data["answer"] for word in ("연결 코드 받기", "login", "doctor", "PASS"))
+    assert data["answer"].index("연결 코드 받기") < data["answer"].index("login") < data["answer"].index("doctor")
+    assert "run을 실행할 필요가 없어요" in data["answer"]
     verification = ask("연결이 정상적인지 확인하는 방법을 알려줘.")
     assert "doctor 는 무엇을 확인하나요?" in headings(verification)
     assert "PASS" in verification["sections"][0]["data"]["answer"]
