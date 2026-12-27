@@ -156,3 +156,70 @@ def test_general_guide_does_not_erase_draft(offline):
     final = router.ask(offline, "지금까지 설정한 조건으로 실험 초안을 만들어줘. 아직 실행하지는 마.", user_id=1, thread_id=thread)
     assert final["route"] == "prep" and final["sections"][0]["draft"] == draft
     assert "아직 저장하거나 실행하지 않았습니다" in final["message"]
+
+
+def test_postgres_public_workflow_persists_correct_topic_and_read_only_audit(pg, monkeypatch):
+    import json
+    from uuid import UUID, uuid4
+
+    import psycopg
+    from fastapi.testclient import TestClient
+    from psycopg.conninfo import conninfo_to_dict
+
+    from slotagent.api import eng_app
+    from slotagent.chatbot import history
+
+    # The fixture owns a disposable database; never allow a shared/remote DB.
+    options = conninfo_to_dict(pg)
+    local_hosts = {"", "127.0.0.1", "localhost", "::1"}
+    host = options.get("host", "")
+    assert options["dbname"] == "e2e" and (host in local_hosts or host.startswith("/"))
+    assert options.get("hostaddr", "") in local_hosts
+    with psycopg.connect(pg, autocommit=True) as conn:
+        user = conn.execute(
+            "INSERT INTO sa_users(email,name) VALUES (%s,'public workflow regression') RETURNING user_id",
+            (f"workflow-{uuid4().hex}@example.test",),
+        ).fetchone()[0]
+        before = conn.execute("SELECT count(*) FROM sa_experiments").fetchone()[0]
+    monkeypatch.setenv("DATABASE_URL", pg)
+    monkeypatch.setenv("SLOTAGENT_USER_ID", str(user))
+    monkeypatch.setenv("SLOTAGENT_GUIDE_SEARCH_MODE", "C2")
+    monkeypatch.setenv("SLOTAGENT_GUIDE_ROUTING_V2", "1")
+    monkeypatch.delenv("SLOTAGENT_CHAT_MODEL", raising=False)
+    monkeypatch.delenv("SLOTAGENT_PUBLIC_URL", raising=False)
+    scorer = RuntimeScorer(embed=lambda _: (_ for _ in ()).throw(TimeoutError("offline")))
+    monkeypatch.setattr(guide_hybrid, "runtime_scorer", lambda: scorer)
+    turns = [
+        ("이 플랫폼은 어떤 서비스인가요?", SERVICE),
+        ("에이전트를 연결하려면 어떻게 해야 하나요?", CONNECTIONS),
+        ("연결 방식 3가지에 대해 알려주세요", CONNECTIONS),
+        ("등록한 에이전트로 바로 비교 실험을 진행할 수 있나요", READINESS),
+        ("Runner를 사용하려면 무엇을 준비해야 하나요?", "Runner를 사용하려면 무엇을 준비해야 하나요?"),
+        ("파일 명세를 어떻게 등록하나요?", "파일 명세를 어떻게 등록하나요?"),
+        ("JSON 말고 YAML도 가능해?", "파일 명세 연결: JSON 또는 YAML만 올리면 되나요?"),
+    ]
+    thread = None
+    # Recreate the app halfway through to prove the checkpoint is persisted.
+    for batch in (turns[:3], turns[3:]):
+        with TestClient(eng_app.create_app(connect=lambda: psycopg.connect(pg, autocommit=True))) as client:
+            for question, heading in batch:
+                response = client.post("/api/chat/ask", json={"text": question, "thread_id": thread})
+                assert response.status_code == 200, response.text
+                reply = response.json()
+                assert reply["route"] == "guide" and reply["next_action"] is None
+                assert thread is None or reply["thread_id"] == thread
+                thread = reply["thread_id"]
+                data = reply["sections"][0]["data"]
+                assert data["citations"][0]["heading"] == heading
+                if heading in (SERVICE, CONNECTIONS, READINESS):
+                    assert data["authoritative_guide"] and "연결 코드 받기" not in data["answer"]
+    with psycopg.connect(pg, autocommit=True) as conn:
+        rows = history.messages(conn, user, UUID(thread), 50, None)
+        assert [r["content"] for r in rows if r["role"] == "user"] == [q for q, _ in turns]
+        functions = [r for r in rows if r["role"] == "function"]
+        assert len(functions) == len(turns) and all(r["function_name"] == "search_guide" for r in functions)
+        assert [r["function_args"]["text"] for r in functions[:6]] == [q for q, _ in turns[:6]]
+        assert functions[-1]["function_args"]["text"].startswith("파일 명세: JSON YAML 형식")
+        assert [json.loads(r["content"])["route"] for r in rows if r["role"] == "assistant"] == ["guide"] * len(turns)
+        assert conn.execute("SELECT count(*) FROM sa_chat_audit_requests WHERE user_id=%s AND completed_at IS NOT NULL", (user,)).fetchone()[0] == len(turns)
+        assert conn.execute("SELECT count(*) FROM sa_experiments").fetchone()[0] == before

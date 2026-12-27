@@ -22,3 +22,9 @@ python -m ruff check src/slotagent/chatbot/guide.py src/slotagent/chatbot/guide_
 ```
 
 운영 DB/Neon이나 비교 실행·유료 모델 요청은 사용하지 않았음. 기존 galaxy checkout의 사용자 변경 및 원격 브랜치는 보호하고, 실제 DB/LLM/AWS 검증 전까지 검증 브랜치를 유지한다.
+
+## PostgreSQL 통합 검증 준비 및 실행 시도 (2026-12-27 KST)
+
+- 실제 `pg` fixture 신규 테스트 `test_postgres_public_workflow_persists_correct_topic_and_read_only_audit` 추가. 제보 6턴과 JSON/YAML 후속 질문, 새 app 인스턴스에서 스레드 복구, 원문·검색 함수 인자·감사 요청 저장, 실험 수 불변 검증. 합성 DB가 아닌 격리된 PostgreSQL 테스트이며 과금 모델 호출 없음.
+- 통합 선택 테스트 수집 98개, 1 deselected. 샌드박스 native PostgreSQL 초기화가 `selecting default shared_buffers`에서 120초 timeout되어 pytest 본문 실행되지 않음. Docker daemon에도 연결되지 않음. 결과는 통과가 아니라 환경 차단. 운영 DB/Neon은 연결하지 않았다.
+- 기존 PC에서 사용하던 외부 검증 스크립트 `tmp/run_slotbot_multiturn_native_1224.py`를 별도 checkout에 지정해 재실행한다. `--live` 옵션 없이 실행. 실제 통합 게이트 통과 전 dev·galaxy push 보류.
