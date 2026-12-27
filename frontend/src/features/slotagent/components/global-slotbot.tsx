@@ -40,7 +40,8 @@ function ActiveSlotBot({ pathname }: { pathname: string }) {
   const [open, setOpen] = useState(false);
   const [started, setStarted] = useState(false);
   const setupContext = useSlotBotSetupContext();
-  const setup = pathname === "/live" ? setupContext : null;
+  // 비교 만들기 화면(/live 또는 앱 안 시험하기 2단계)이 고른 내용을 올려 둘 때만 있다. 화면을 떠나면 비워진다
+  const setup = setupContext;
   const setupKey = setup ? JSON.stringify(setup) : null;
   const [activeSetupKey, setActiveSetupKey] = useState<string | null>(null);
   const showSetup = !!setupKey && activeSetupKey === setupKey;

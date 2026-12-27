@@ -3,7 +3,7 @@
 import { useId, useRef, useState, type ReactNode } from "react";
 import { Archive, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { setAgentArchived } from "../api";
+import { deleteAgent, setAgentArchived } from "../api";
 
 /** 삭제 버튼. 누르면 한 번 더 묻고, 확인하면 onDelete 를 부른다. 처음 초점은 '취소'라 실수로 지우지 않는다. */
 export function DeleteConfirm({ label, title, children, onDelete }: { label: string; title: string; children: ReactNode; onDelete: () => void }) {
@@ -32,7 +32,45 @@ export function AgentDelete({ name, onDelete }: { name: string; onDelete: () => 
   </DeleteConfirm>;
 }
 
-/** 서버에 등록한 에이전트는 지우지 않고 보관한다. 시작한 비교의 기록을 남겨야 해서 서버에 삭제 API 가 없다.
+/** 서버에 등록한 에이전트 삭제. 기록까지 지우지 않고 목록에서 없앤다(①, 12/27). 비교 기록을 지우면 Free 횟수가 살아나서 결과는 남긴다.
+ *  진행 중인 비교가 있으면 서버가 422 로 거절하고, 그 문구를 창 안에 그대로 보여 준다. */
+export function AgentServerDelete({ name, serverAgentId, onDeleted }: { name: string; serverAgentId: number; onDeleted: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const id = useId();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function remove() {
+    setBusy(true); setError("");
+    try { await deleteAgent(serverAgentId); dialog.current?.close(); onDeleted(); }
+    catch (err) { setError(err instanceof Error ? err.message : "삭제하지 못했어요. 잠시 뒤 다시 해 주세요."); }
+    finally { setBusy(false); }
+  }
+  return <>
+    <Button variant="outline" size="sm" className="delete-button" aria-label={`${name} 삭제`} onClick={() => { setError(""); dialog.current?.showModal(); }}>
+      <Trash2 size={15} aria-hidden="true" /> 삭제
+    </Button>
+    <dialog ref={dialog} className="confirm-dialog" aria-labelledby={id}
+      onClick={(e) => { if (e.target === e.currentTarget && !busy) dialog.current?.close(); }}>
+      <h2 id={id}>‘{name}’ 에이전트를 삭제할까요?</h2>
+      <p><b>되돌릴 수 없어요. 지난 비교 결과는 남아요.</b></p>
+      <ul className="withdraw-list">
+        <li>내 에이전트 목록과 비교 상대 목록에서 사라져요.</li>
+        <li>러너 연결과 비교 상대 공개가 끊겨요.</li>
+        <li>지난 비교·결과·리포트는 지금 조회 기한까지 볼 수 있어요.</li>
+        <li>시작하지 않은 비교 초안은 남지만 시작할 수 없어요.</li>
+        <li>Free 요금제라면 에이전트 자리가 하나 비어요.</li>
+      </ul>
+      <p className="small muted">진행 중인 비교가 있으면 끝나거나 멈춘 뒤에 삭제할 수 있어요.</p>
+      {error && <p className="err" role="alert">{error}</p>}
+      <div className="confirm-actions">
+        <Button variant="outline" autoFocus disabled={busy} onClick={() => dialog.current?.close()}>취소</Button>
+        <Button className="danger-button" disabled={busy} onClick={remove}>{busy ? "삭제하는 중…" : "삭제하기"}</Button>
+      </div>
+    </dialog>
+  </>;
+}
+
+/** 서버에 등록한 에이전트를 보관한다(되돌릴 수 있음). 시작한 비교의 기록을 남겨야 해서 서버에 삭제 API 가 없다.
  *  보관하면 새 비교에 쓸 수 없고, 무료 요금제의 에이전트 개수에서도 빠진다. serverAgentId 가 없는 예전 등록은 계정 설정에서 보관하게 안내한다. */
 export function AgentArchive({ name, serverAgentId, onArchived }: { name: string; serverAgentId?: number; onArchived: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);

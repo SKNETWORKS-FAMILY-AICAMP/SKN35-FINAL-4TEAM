@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { type Agent, getRunnerLinkCode, listAgents, setAgentArchived } from "../api";
+import { AgentServerDelete } from "./agent-delete";
 
 /** 러너 PC 에서 칠 명령. 키는 서버로 안 보내고 그 PC 환경 변수로만 읽음. */
 function runnerSteps(origin: string, agentId: number) {
@@ -80,7 +81,7 @@ export function AgentList({ subscribed }: { subscribed: boolean }) {
   return (
     <section className="card" aria-label="내 에이전트">
       <h2>내 에이전트</h2>
-      <p className="small muted">보관하면 새 비교에 쓸 수 없어요. 지난 비교와 결과는 그대로 남아요. 되돌리려면 등록 개수에 여유가 있어야 해요(Free 요금제는 3개까지).</p>
+      <p className="small muted">삭제하면 되돌릴 수 없어요. 지난 비교 결과는 조회 기한까지 남아요. 예전에 보관한 에이전트는 등록 개수에 여유가 있으면 되돌릴 수 있어요(Free 요금제는 3개까지).</p>
       {error && <div role="alert" className="banner my-2">{error}{failed && <Button variant="outline" size="sm" onClick={() => { setError(""); setRound((n) => n + 1); }}>다시 불러오기</Button>}</div>}
       {!agents && !error && <p role="status" className="muted">불러오고 있어요.</p>}
       {agents?.length === 0 && <p>등록한 에이전트가 없어요.</p>}
@@ -94,11 +95,13 @@ export function AgentList({ subscribed }: { subscribed: boolean }) {
                 연결 코드 받기
               </Button>
             )}
-            <Button size="sm" variant="outline" className={subscribed && agent.runner && !agent.archived ? "" : "ml-auto"} disabled={busy}
+            {!(subscribed && agent.runner && !agent.archived) && <span className="ml-auto" />}
+            {agent.archived && <Button size="sm" variant="outline" disabled={busy}
               onClick={() => change(agent)}
-              aria-label={`${agent.name} #${agent.agent_id} ${agent.archived ? "되돌리기" : "보관하기"}`}>
-              {agent.archived ? "되돌리기" : "보관하기"}
-            </Button>
+              aria-label={`${agent.name} #${agent.agent_id} 되돌리기`}>
+              되돌리기
+            </Button>}
+            <AgentServerDelete name={agent.name} serverAgentId={agent.agent_id} onDeleted={() => setAgents((prev) => prev && prev.filter((a) => a.agent_id !== agent.agent_id))} />
           </li>
         ))}
       </ul>

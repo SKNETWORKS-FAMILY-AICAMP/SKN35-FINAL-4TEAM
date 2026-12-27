@@ -49,7 +49,7 @@ for (const variant of ["normal", "customer", "customer-stdio", "isolation", "tab
   } }));
 
   await page.goto("/?experiment=91");
-  const report = page.getByRole("region", { name: "실험 결과" });
+  const report = page.getByRole("region", { name: "비교 결과" });
   const premises = report.getByRole("region", { name: "평가 전제 및 해석 한계" });
   if (variant === "customer") await expect(premises.getByText("B · HTTP MCP 포함: 고정 자료 아님", { exact: false })).toBeVisible();
   if (variant === "customer-stdio") await expect(premises.getByText("고객 실행 환경", { exact: false })).toBeVisible();
@@ -114,7 +114,7 @@ test("makes improved candidates from practice failures and registers after a che
   await section.getByRole("button", { name: "확인했고 후보로 등록" }).click();
   await expect(section.getByText("후보로 등록했어요.")).toBeVisible();
   expect(sent).toEqual(register);
-  await expect(section.getByRole("link", { name: "고친 후보로 다시 비교하기" })).toHaveAttribute("href", "/live?version=130&slot=31");
+  await expect(section.getByRole("link", { name: "고친 후보로 다시 비교하기" })).toHaveAttribute("href", "/?view=test&version=130&slot=31");
 });
 
 
@@ -137,8 +137,8 @@ test("draft run requires quote, budget and explicit consent before sending a sin
     return route.fulfill({ json: { status: "running", trials_total: 2 } });
   });
   await page.goto("/?experiment=93");
-  const approval = page.getByRole("region", { name: "실험 실행 승인" });
-  const start = approval.getByRole("button", { name: "승인하고 실험 시작" });
+  const approval = page.getByRole("region", { name: "비교 실행 승인" });
+  const start = approval.getByRole("button", { name: "승인하고 비교 시작" });
   await expect(approval.getByText("20~100원")).toBeVisible();
   await expect(start).toBeDisabled();
   expect(requests).toBe(0);

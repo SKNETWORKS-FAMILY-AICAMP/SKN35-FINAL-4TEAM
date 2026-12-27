@@ -7,7 +7,7 @@ import type {
 
 // 서버의 한도 문구는 합니다체라, 화면에서는 같은 뜻의 해요체로 바꿔 보여 준다. 모르는 문구는 그대로 둔다.
 const LIMIT_MESSAGES: [RegExp, (found: RegExpMatchArray) => string][] = [
-  [/무료 요금제는 에이전트를 (\d+)개까지/, (found) => `Free 요금제는 에이전트를 ${found[1]}개까지 쓸 수 있어요. 쓰지 않는 에이전트를 보관하면 새로 등록하거나 되돌릴 수 있어요.`],
+  [/무료 요금제는 에이전트를 (\d+)개까지/, (found) => `Free 요금제는 에이전트를 ${found[1]}개까지 쓸 수 있어요. 쓰지 않는 에이전트를 삭제하면 새로 등록할 수 있어요.`],
   [/러너 연결은 구독에서/, () => "러너 연결은 구독 요금제에서 쓸 수 있어요."],
   [/무료 비교 횟수를 모두 썼습니다/, () => "무료 비교 횟수를 모두 썼어요. 무료 비교는 로그인 서비스를 연결할 때마다 1회씩 늘어나요(최대 3회)."],
 ];
@@ -66,6 +66,8 @@ export const registerAgent = (req: RegisterAgentRequest) => call<RegisterAgentRe
 export type Agent = { agent_id: number; name: string; archived: boolean; runner: boolean;
   agent_version_id?: number | null; slots?: { id: number; name: string }[] }; // 최신 버전과 비교할 수 있는 자리
 export const listAgents = () => call<{ agents: Agent[] }>("/api/agents").then((data) => data.agents);
+// 목록에서 없애는 삭제(①, 12/27). 되돌릴 수 없고, 지난 비교·결과는 남는다. 진행 중인 비교가 있으면 422 로 거절. 성공은 본문 없는 204
+export const deleteAgent = (id: number) => call<null>(`/api/agents/${id}`, "DELETE");
 export const setAgentArchived = (id: number, archived: boolean) =>
   call<{ agent_id: number; archived: boolean }>(`/api/agents/${id}/${archived ? "archive" : "restore"}`, "POST");
 // 러너 login 에 붙여넣는 1회용 연결 코드(10분). 새로 받으면 옛 코드는 무효

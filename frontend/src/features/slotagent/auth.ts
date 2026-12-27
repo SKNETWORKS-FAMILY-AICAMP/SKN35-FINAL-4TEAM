@@ -33,9 +33,21 @@ export async function startLogin(provider: Provider, body: { consent_version?: s
 
 export const logout = () => send("logout", { method: "POST" });
 
+// 서버의 탈퇴 거절 문구는 합니다체라, 화면에서는 같은 뜻의 해요체로 바꿔 보여 준다. 모르는 문구는 그대로 둔다.
+const WITHDRAW_MESSAGES: [RegExp, string][] = [
+  [/진행 중인 실험/, "진행 중인 비교가 있어요. 비교를 멈추거나 끝난 뒤에 탈퇴해 주세요."],
+  [/로그인 연결이 바뀌었습니다/, "방금 로그인 연결이 바뀌었어요. 다시 시도해 주세요."],
+  [/아직 준비되지 않은 기능/, "지금은 탈퇴할 수 없어요. 잠시 뒤 다시 해 주세요."],   // 서버에 탈퇴 비밀값이 없을 때(501)
+];
+
 /** 회원 탈퇴. 진행 중인 비교가 있으면 서버가 이유를 적어 거절한다. */
 export async function withdraw() {
-  const { ok } = await send("me", { method: "DELETE" });
+  let ok: boolean;
+  try { ({ ok } = await send("me", { method: "DELETE" })); }
+  catch (err) {
+    const message = err instanceof Error ? err.message : "";
+    throw new Error(WITHDRAW_MESSAGES.find(([pattern]) => pattern.test(message))?.[1] ?? message);
+  }
   if (!ok) throw new Error("로그인이 끝나 있었어요. 다시 로그인한 뒤 탈퇴해 주세요.");
 }
 

@@ -76,11 +76,11 @@ export function LiveRun({ experimentId, onBack, onComplete }: {
   const done = status ? status.trials.finished + status.trials.error + status.trials.cancelled : 0;
   const percent = status?.trials_total ? Math.round((done / status.trials_total) * 100) : 0;
   return <>
-    <div className="screen-title"><h1 tabIndex={-1}>실험 #{experimentId} 진행 상황</h1><p className="muted">실제 API 에서 2초마다 상태를 읽어요.</p></div>
+    <div className="screen-title"><h1 tabIndex={-1}>비교 #{experimentId} 진행 상황</h1><p className="muted">2초마다 진행 상황을 새로 불러와요.</p></div>
     {error && <p className="result-warning" role="alert">{error}</p>}
     {subscriptionRequired && <Button asChild><a href="/pricing">Plus 구독 안내</a></Button>}
-    {status?.status === "draft" && <section className="card mb-4" aria-label="실험 실행 승인">
-      <h2>실험 실행 전 비용 확인</h2>
+    {status?.status === "draft" && <section className="card mb-4" aria-label="비교 실행 승인">
+      <h2>비교 실행 전 비용 확인</h2>
       {quote ? <>
         <dl className="friendly-facts">
           <dt>예정 시행</dt><dd>{quote.trials.toLocaleString("ko-KR")}회</dd>
@@ -96,7 +96,7 @@ export function LiveRun({ experimentId, onBack, onComplete }: {
         </div>
         <label className="opt"><input type="checkbox" checked={confirmed} disabled={!validBudget || starting}
           onChange={(e) => setConfirmed(e.target.checked)} /> 예상 비용과 예산을 확인했으며 실제 실행에 동의해요.</label>
-        <Button onClick={start} disabled={!validBudget || !confirmed || starting}>{starting ? "실행 요청 중" : "승인하고 실험 시작"}</Button>
+        <Button onClick={start} disabled={!validBudget || !confirmed || starting}>{starting ? "실행 요청 중" : "승인하고 비교 시작"}</Button>
         <Button variant="outline" onClick={() => { setQuote(null); setConfirmed(false); setRevision((n) => n + 1); }} disabled={starting}>비용 다시 확인</Button>
       </> : <p>실행 비용을 확인하고 있어요. 아직 시작하지 않았습니다.</p>}
     </section>}
@@ -113,6 +113,6 @@ export function LiveRun({ experimentId, onBack, onComplete }: {
         <div className="run-stat"><p>채점 · 분석</p><strong>{status?.latest_grading_run_id ? "채점 시작" : "대기"}</strong><small>{status?.latest_analysis_id ? `분석 #${status.latest_analysis_id}` : "분석 결과 없음"}</small></div>
       </aside>
     </div>
-    <div className="page-actions"><Button variant="outline" onClick={onBack}>설정으로</Button><Button variant="outline" onClick={stop} disabled={!status || !ACTIVE.has(status.status)}>실험 멈추기</Button></div>
+    <div className="page-actions"><Button variant="outline" onClick={onBack}>설정으로</Button><Button variant="outline" onClick={stop} disabled={!status || !ACTIVE.has(status.status)}>비교 멈추기</Button></div>
   </>;
 }
