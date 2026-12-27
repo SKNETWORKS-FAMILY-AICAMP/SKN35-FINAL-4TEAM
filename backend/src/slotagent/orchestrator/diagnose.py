@@ -240,7 +240,7 @@ def load_trials(conn, grading_run_id: int, *, split: str | None = None) -> list[
     with conn.cursor(row_factory=dict_row) as cur:
         rows = cur.execute(
             """SELECT t.trial_id, t.attempt, t.rep, t.task_id, tp.split, k.code AS task, tp.code AS template, ec.label,
-                      ec.config_snapshot, g.success, g.first_fail_type
+                      t.experiment_candidate_id, g.success, g.first_fail_type
                FROM sa_trial_grades g JOIN sa_trials t USING(trial_id)
                JOIN sa_experiment_candidates ec USING(experiment_candidate_id)
                JOIN sa_tasks k ON k.task_id=t.task_id JOIN sa_templates tp ON tp.template_id=k.template_id
@@ -248,24 +248,31 @@ def load_trials(conn, grading_run_id: int, *, split: str | None = None) -> list[
                ORDER BY t.trial_id""",
             (grading_run_id, split, split),
         ).fetchall()
-        out = []
-        for r in rows:
-            spans = cur.execute(
-                """SELECT seq, name, error, attributes->'tool_search.found' AS found,
+        # 풀이마다 조회하면 원격 DB 에서 왕복만 수 초라 한 번에 읽음
+        snapshots = {r["experiment_candidate_id"]: r["config_snapshot"] for r in cur.execute(
+            "SELECT experiment_candidate_id, config_snapshot FROM sa_experiment_candidates WHERE experiment_candidate_id=ANY(%s)",
+            ([r["experiment_candidate_id"] for r in rows],))}
+        spans = defaultdict(list)
+        for s in cur.execute(
+                """SELECT trial_id, seq, name, error, attributes->'tool_search.found' AS found,
                           CASE WHEN name=%s THEN tool_args->>'query' END AS query,
                           CASE WHEN error IS NOT NULL THEN tool_result END AS result FROM sa_spans
-                   WHERE trial_id=%s AND attempt=%s AND kind='tool' ORDER BY seq""",
-                (SEARCH, r["trial_id"], r["attempt"]),
-            ).fetchall()
+                   JOIN unnest(%s::bigint[], %s::int[]) AS want(trial_id, attempt) USING (trial_id, attempt)
+                   WHERE kind='tool' ORDER BY trial_id, seq""",
+                (SEARCH, [r["trial_id"] for r in rows], [r["attempt"] for r in rows])):
+            spans[s["trial_id"]].append(s)
+        out = []
+        for r in rows:
+            snapshot = snapshots[r["experiment_candidate_id"]]
             out.append({
                 "trial_id": r["trial_id"], "attempt": r["attempt"],
                 "label": r["label"], "task": r["task"], "task_id": r["task_id"], "template": r["template"], "rep": r["rep"], "success": r["success"],
                 "fail_type": r["first_fail_type"],
-                "deferred": (r["config_snapshot"].get("tool_search") or {}).get("deferred", []),
-                "snapshot": r["config_snapshot"],
+                "deferred": (snapshot.get("tool_search") or {}).get("deferred", []),
+                "snapshot": snapshot,
                 "calls": [{"seq": s["seq"], "name": s["name"], "error": s["error"] is not None,
                            "error_code": error_code(s["result"]) if s["error"] is not None else None,
-                           "found": s["found"], "query": s["query"]} for s in spans],
+                           "found": s["found"], "query": s["query"]} for s in spans[r["trial_id"]]],
             })
         held = sorted({r["task_id"] for r in rows if r["split"] == "held"})
         if held:
