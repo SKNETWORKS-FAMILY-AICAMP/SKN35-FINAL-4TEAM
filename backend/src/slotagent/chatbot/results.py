@@ -14,7 +14,7 @@ METRIC_ALIASES = {"cost_per_success_krw": "cost_per_success", "latency_p50_sec":
 RESULT_METRICS = {METRIC_ALIASES.get(metric, metric): details for metric, details in METRICS.items()}
 
 
-def metric_line(row: dict) -> str:
+def metric_line(row: dict, *, include_verdict: bool = True) -> str:
     name, scale, unit, _, _ = RESULT_METRICS[row["metric"]]
     diff = Decimal(str(row["diff"])) * scale
     is_cost = row["metric"] == "cost_per_success"
@@ -39,7 +39,7 @@ def metric_line(row: dict) -> str:
                 displayed = f"{Decimal(str(value)) * 100:.2f}%" if is_success else f"{value:.2f}{unit}"
                 line += f" · {role} {row[label_key]} {displayed}"
     verdict = row["verdict"]
-    return f"{line} · {VERDICTS.get(verdict, verdict)}" if verdict is not None else line
+    return f"{line} · {VERDICTS.get(verdict, verdict)}" if include_verdict and verdict is not None else line
 
 
 def answer(
@@ -143,7 +143,7 @@ def answer(
         return {
             "experiment_id": experiment_id, "analysis_id": analysis_id,
             "report_ids": [report_id for report_id, _ in reports],
-            "verdict": None, "diagnostic_only": True, "metrics": details,
+            "verdict": None, "diagnostic_only": True, "focused": True, "metrics": details,
             "notes": list(dict.fromkeys(note for _, content in reports for note in content.get("premises", []))),
             "trials": [],
         }
@@ -158,7 +158,7 @@ def answer(
         return {
             "experiment_id": experiment_id, "analysis_id": analysis_id,
             "report_ids": [report_id for report_id, _ in reports],
-            "verdict": None, "diagnostic_only": True, "metrics": details or ["저장된 비교 통계가 없어요."],
+            "verdict": None, "diagnostic_only": True, "focused": True, "metrics": details or ["저장된 비교 통계가 없어요."],
             "notes": list(dict.fromkeys(note for _, content in reports for note in content.get("premises", []))),
             "trials": [],
         }
@@ -207,6 +207,28 @@ def answer(
             reason = (cost and cost["reason"]) or (match[1] if match else "저장된 비교 수치가 없어요.")
             lines.append(f"후보 {pair[0]} − 기준 {pair[1]} · 성공 1건당 비용 비교 산출 불가 · {reason}")
             displayed_unavailable_reasons.add(reason)
+    requested_aspects = set(aspects or ())
+    only_metrics = bool(chosen) and not (requested_aspects - set(topics) - {"overview"})
+    only_hold = hold_question and not chosen and not (requested_aspects - {"hold_reason", "verdict", "overview"})
+    if (only_metrics or only_hold) and not (cause_question or statistics or detectable_question
+                                           or re.search(r"실행\s*기록|실패\s*(?:문항|시행)|상세|전체", question)):
+        # Keep safety/evaluation premises available, but do not attach unrelated verdict,
+        # trial cards, or PDF links to an individual metric question.
+        if only_hold:
+            lines = hold_reasons or ["이 분석에 판단 보류로 기록된 비교가 없습니다."]
+        elif "verdict" not in requested_aspects:
+            replacements = {metric_line(row): metric_line(row, include_verdict=False) for row in selected
+                            if row["metric"] in RESULT_METRICS and row["diff"] is not None and row["n_tasks"] > 0}
+            lines = [replacements.get(line, line) for line in lines]
+        if "cost_per_success" in chosen and not any(row["metric"] == "cost_per_success" for row in scoped) and not verdict_rows:
+            lines.append("성공 1건당 비용 비교 산출 불가 · 저장된 비교 수치가 없어요.")
+        return {
+            "experiment_id": experiment_id, "analysis_id": analysis_id,
+            "report_ids": [], "verdict": None, "diagnostic_only": True, "focused": True,
+            "metrics": list(dict.fromkeys(lines)) or ["저장된 비교 수치가 없어요."],
+            "notes": list(dict.fromkeys(note for _, content in reports for note in content.get("premises", []))),
+            "trials": [],
+        }
     evidence_rows = selected + (verdict_rows if candidate_labels else [])
     comparison_ids = {row["comparison_id"] for row in evidence_rows}
     report_notes = [

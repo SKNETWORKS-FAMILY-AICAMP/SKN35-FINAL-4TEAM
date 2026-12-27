@@ -48,3 +48,15 @@
 - 통계 T6: 보류이고 평가 유형이 1개로 저장되며 신뢰구간/표본 부족 사유가 있는 이전 분석에만 추가 유형 필요성을 안내. 저장되지 않은 문항 수·비용을 생성하지 않는다. 통계 전용 답변에서 무관한 종합 판정 및 실행 기록 없음 문구를 표시하지 않는다.
 - 최신 원격 dev/galaxy `141bd4f3` 일치 확인, 별도 임시 브랜치에서 작업. 회귀 **326 passed, 1 skipped, 5 deselected**, Ruff, TypeScript (기존 설치 의존성을 참조한 noEmit), diff 검사 통과. 신규 실제 PostgreSQL API 테스트 및 Playwright 화면 테스트 추가.
 - 현재 샌드박스 native PostgreSQL `initdb` 120초 시간 초과로 새 통합 테스트 실행 전 중단. Playwright는 의존성 연결 권한 제한으로 실행 전 중단. 사용자 PC의 독립 PostgreSQL 및 UI 테스트 통과 후 push/AWS 재검증 필요. 운영 DB·Neon 또는 승인 실행을 사용하지 않음.
+
+## Answer quality follow-up (2026-12-27 KST)
+
+- User QA identified irrelevant guide content, ambiguous Runner authentication guidance, repeated result cards, report-only display and malformed plan tables. Previous 42/42 was a core-intent/context check, not a complete answer-quality score.
+- Base dev and galaxy f391b9f1 verified identical via GitHub comparison, isolated verification worktree used.
+- Added concise grounded guide replies for GitHub availability and ambiguous Runner authentication (stage and error-code clarification), bounded short model answers and limited extractive fallback. Preserved public evidence, security gates and existing guide retrieval.
+- Result payloads now isolate requested metrics and hold reasons without unrelated result/trial/PDF cards. Statistical interpretation remains stored-evidence only; premises remain available under expandable details. Saved report downloads are read-only. Explicit compound/overall result queries retain the full path.
+- Structured plan table for React, retaining the legacy text in the payload; report-only UI hides the verdict.
+- No migration, grading/statistical calculation, plan enforcement, access check, approval or executable-function contract changes.
+- Offline regression: **308 passed, 3 skipped, 27 deselected** (DB fixtures and live LLM excluded); Ruff, TypeScript noEmit using installed dependency types, and diff check passed. New focused-answer tests and strengthened seven-scenario tests cover scope as well as routing.
+- Actual isolated PostgreSQL attempt stopped before pytest: initdb exceeded 120 seconds in the sandbox. No operating DB/Neon used. Playwright dependencies junction creation was denied in the sandbox; new desktop/mobile UI assertions remain unexecuted. Both real DB and UI tests are release gates.
+- Do not push before both gates pass. After verifying latest remote refs again, push both branches, verify deployed commit where possible, then repeat the same 42 questions. Score factual accuracy, relevance, completeness, state retention, UI formatting and read-only/approval safety per turn.

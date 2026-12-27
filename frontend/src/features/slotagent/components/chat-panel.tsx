@@ -211,10 +211,19 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
             const guide = section.data;
             if (!guide?.found) return <p key="guide">{displaySlotBotName(guide?.lines?.[0] ?? "현재 사용법에 인용할 문서를 찾을 수 없어요.")}</p>;
             return <div key="guide">
-              {guide.answer && <p style={{ whiteSpace: "pre-wrap" }}><InlineAnswer text={guide.answer} /></p>}
-              {!guide.answer && guide.lines.map((line, i) => <div key={i} className="mt-2">
-                <p style={{ whiteSpace: "pre-wrap" }}><InlineAnswer text={line} /></p>
-              </div>)}
+              {guide.table ? <div className="max-w-full overflow-x-auto">
+                <table className="w-full border-collapse text-left text-xs" aria-label="회원 정책 비교">
+                  <thead><tr>{guide.table.headers.map((header, i) => <th key={i} scope="col" className="border p-1.5 align-top">{header}</th>)}</tr></thead>
+                  <tbody>{guide.table.rows.map((cells, i) => <tr key={i}>{cells.map((cell, j) =>
+                    j === 0 ? <th key={j} scope="row" className="border p-1.5 align-top font-medium">{cell}</th>
+                      : <td key={j} className="border p-1.5 align-top break-words">{cell}</td>
+                  )}</tr>)}</tbody>
+                </table>
+                {guide.table.note && <p className="mt-2 text-xs">{guide.table.note}</p>}
+              </div> : guide.answer ? <p style={{ whiteSpace: "pre-wrap" }}><InlineAnswer text={guide.answer} /></p>
+                : guide.lines.slice(0, /전체|정리|단계별|비교|절차|순서|자세|상세/.test(question) ? 3 : 1).map((line, i) => <div key={i} className="mt-2">
+                  <p style={{ whiteSpace: "pre-wrap" }}><InlineAnswer text={line} /></p>
+                </div>)}
             </div>;
           }
           if (section.kind !== "result" || !section.data) return null;
@@ -223,7 +232,6 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
           const download = result.report_ids?.[0] && <ReportDownload reportId={result.report_ids[0]} experimentId={result.experiment_id} />;
           if (result.report_only) return <div key="result">
             <p>실험 #{result.experiment_id}의 기존 PDF 리포트가 준비됐어요.</p>
-            {result.verdict && <p><strong>판정</strong> {result.verdict}</p>}
             {download}
           </div>;
           const metrics = result.summary ? result.metrics.slice(0, 5) : result.metrics;
@@ -233,10 +241,14 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
             <h3>{result.diagnostic_only ? "결과 해석" : "근거 수치"}</h3>
             {metrics.length ? <ul>{metrics.map((line, i) => <li key={i}>{line}</li>)}</ul>
               : <p>해당 질문의 비교 수치가 저장되어 있지 않아요.</p>}
-            {notes.map((note) => <p key={note}>{note}</p>)}
+            {!result.focused && notes.map((note) => <p key={note}>{note}</p>)}
+            {result.focused && notes.length > 0 && <details>
+              <summary>결과 해석 시 유의사항</summary>
+              {notes.map((note) => <p key={note}>{note}</p>)}
+            </details>}
             {result.summary && result.trials.filter((trial) => !trial.success && trial.outcome_reason === "agent_max_steps")
               .map((trial) => <p key={trial.trial_id}>후보 {trial.label} · 최대 실행 단계 초과로 실패했어요.</p>)}
-            {download}
+            {!result.focused && download}
             {result.summary && (result.metrics.length > metrics.length || result.notes.length > notes.length) &&
               <details><summary>상세 수치 및 해석 유의사항</summary>
                 {result.metrics.slice(metrics.length).map((line, i) => <p key={i}>{line}</p>)}

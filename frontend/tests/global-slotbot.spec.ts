@@ -337,3 +337,45 @@ test("statistical diagnostic does not imply missing verdict or trial history", a
   await expect(widget).not.toContainText("리포트에 종합 판정이 없어요");
   await expect(widget).not.toContainText("확인할 수 있는 채점 기록이 없어요");
 });
+
+test("structured membership table and focused result avoid unrelated cards", async ({ page }) => {
+  await mockApi(page, () => 10, []);
+  let turn = 0;
+  await page.route("**/api/chat/ask", async route => {
+    turn++;
+    const sections = turn === 1 ? [{ kind: "guide", available: true, data: {
+      found: true, answer: "항목 | 무료 | 유료", lines: [], citations: [],
+      table: { headers: ["항목", "무료", "유료"], rows: [["조회 기간", "7일", "제한 없음"]], note: "최초 최종 분석 기준" },
+    }}] : [{ kind: "result", available: true, data: turn === 2 ? {
+      experiment_id: 7, analysis_id: 11, report_ids: [21], verdict: null, focused: true, diagnostic_only: true,
+      metrics: ["성공률 차이 +0.0%p"], notes: ["실험 전제"], trials: [],
+    } : { experiment_id: 7, analysis_id: 11, report_ids: [21], verdict: "판단 보류", report_only: true,
+      metrics: [], notes: [], trials: [] }}];
+    await route.fulfill({ json: { thread_id: thread, message: "", next_action: null, sections } });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "SlotBot에게 묻기", exact: true }).click();
+  const widget = page.getByRole("complementary", { name: "SlotBot 채팅" });
+  const ask = async (question: string) => {
+    await widget.getByRole("textbox", { name: "SlotBot에게 질문" }).fill(question);
+    await widget.getByRole("button", { name: "질문 보내기" }).click();
+  };
+  await ask("무료와 유료 차이");
+  const table = widget.getByRole("table", { name: "회원 정책 비교" });
+  await expect(table.getByRole("columnheader", { name: "무료" })).toBeVisible();
+  await expect(table.getByRole("cell", { name: "7일" })).toBeVisible();
+  await ask("성공률 차이");
+  const metric = widget.getByRole("article").last();
+  await expect(metric).toContainText("성공률 차이 +0.0%p");
+  await expect(metric).not.toContainText("실행 기록");
+  await expect(metric).not.toContainText("리포트 PDF 다운로드");
+  await expect(metric.getByText("실험 전제")).not.toBeVisible();
+  await metric.getByText("결과 해석 시 유의사항").click();
+  await expect(metric.getByText("실험 전제")).toBeVisible();
+  await ask("리포트 다운로드");
+  const report = widget.getByRole("article").last();
+  await expect(report).toContainText("기존 PDF 리포트가 준비됐어요");
+  await expect(report).not.toContainText("판단 보류");
+  await expect(report).not.toContainText("성공률 차이");
+  await expect(report).toContainText("리포트 PDF 다운로드");
+});

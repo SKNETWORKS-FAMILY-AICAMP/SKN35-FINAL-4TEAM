@@ -293,4 +293,37 @@ def retrieve(query: dict) -> dict:
             if len(pair) == 2 and any(line.startswith("Runner:") for line in pair):
                 return {**data, "answer": "\n".join(pair), "generation_status": "extractive_comparison",
                         "authoritative_guide": True}
+    text = query.get("text", "")
+    # Short availability questions should not expand into an unrelated registration tutorial.
+    if (re.search(r"github|깃허브", text, re.I)
+            and re.search(r"사용할\s*수|가능|지원|쓸\s*수", text)
+            and not re.search(r"어떻게|방법|절차|순서|상세|자세", text)):
+        for hit in hits:
+            if hit.section.heading == "GitHub에서 파일 명세를 가져올 수 있나요?":
+                return {**data, "authoritative_guide": True, "answer":
+                        "네. 파일 명세 등록 화면의 GitHub 파일 가져오기에서 공개 저장소의 JSON/YAML 파일을 가져올 수 있어요. "
+                        "비공개 저장소는 직접 파일 업로드를 이용해 주세요. 저장소 전체 가져오기는 지원하지 않아요."}
+    # An unspecified authentication error after connection checks is not necessarily login.
+    if text.startswith("Runner login 연결 코드 인증 오류 해결:"):
+        original = text.partition(":")[2]
+        if not re.search(r"LINK_CODE_INVALID|PROFILE_EXISTS|SERVER_URL_INVALID|LOGIN_API_UNAVAILABLE|"
+                         r"LOGIN_INPUT_UNAVAILABLE|login|로그인|doctor|MCP|API\s*키|토큰", original, re.I):
+            headings = {hit.section.heading for hit in hits}
+            if "login 이 실패해요. (LINK_CODE_INVALID 등)" in headings:
+                # Attach the exact manual sections supporting the stage distinction.
+                evidence = [hit.section for hit in hits if hit.section.heading == "login 이 실패해요. (LINK_CODE_INVALID 등)"]
+                evidence += [section for section in get_guide_index().sections
+                             if section.heading in {"doctor 는 무엇을 확인하나요?", "MCP 설정 파일은 어떻게 준비하나요?"}]
+                if len(evidence) != 3:
+                    return data
+                return {**data, "lines": [f"{section.heading}\n{section.text}" for section in evidence],
+                        "citations": [{"path": section.path, "heading": section.heading,
+                                       "document_version": section.document_version, "content_sha256": section.content_sha256}
+                                      for section in evidence],
+                        "authoritative_guide": True, "answer":
+                        "인증 오류는 어느 단계에서 발생했는지에 따라 해결 방법이 달라요.\n"
+                        "- login: 연결 코드가 만료되거나 이미 사용되었다면 새 코드를 받아 다시 로그인하세요.\n"
+                        "- doctor: 프로필, 서버 주소, Runner 토큰, 모델 API 키와 MCP 설정을 점검하세요.\n"
+                        "- 모델 호출 또는 MCP 연결: 해당 모델 API 키나 MCP 인증 설정을 확인하세요.\n"
+                        "오류가 난 단계와 오류 코드(비밀값 제외)를 알려주세요. 점검이 통과하기 전에는 run을 실행하지 마세요."}
     return data

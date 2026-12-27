@@ -108,3 +108,12 @@ def test_confidence_live_reply_multiple_quotes_from_one_document(case):
         ]
     else:
         assert result == {**data, "generation_status": "extractive"}
+
+
+def test_short_guide_rejects_overlong_generated_answer_even_with_valid_citation():
+    data = guide.retrieve({"text": QUESTION})
+    expected = payload(data)
+    expected["answer"] = "Runner 안내를 길게 반복합니다. " * 40
+    model = FakeModel([Reply(text=json.dumps(expected, ensure_ascii=False))])
+    result = GuideAnswerer(model, "openai", "fake").generate(QUESTION, data)
+    assert result["generation_status"] == "extractive" and "answer" not in result

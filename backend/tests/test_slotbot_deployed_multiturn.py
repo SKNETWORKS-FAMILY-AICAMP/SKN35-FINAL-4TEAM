@@ -48,7 +48,12 @@ def test_runner_context(conversation):
     assert "외부 API" not in data["answer"]
     ask("Runner를 사용하려면 무엇을 준비해야 해?")
     ask("연결이 제대로 됐는지 어떻게 확인해?")
-    assert "login 이 실패해요. (LINK_CODE_INVALID 등)" in headings(ask("그 과정에서 인증 오류가 발생하면 어떻게 해야 해?"))
+    auth = ask("그 과정에서 인증 오류가 발생하면 어떻게 해야 해?")
+    assert "login 이 실패해요. (LINK_CODE_INVALID 등)" in headings(auth)
+    data = auth["sections"][0]["data"]
+    assert data["authoritative_guide"] and len(data["answer"]) < 350
+    assert all(word in data["answer"] for word in ("login", "doctor", "MCP", "오류 코드"))
+    assert "doctor 는 무엇을 확인하나요?" in headings(auth)
     assert "Runner 연결은 어떤 순서로 하나요?" in headings(ask("지금까지 설명한 내용을 실행 순서대로 정리해줘"))
 
 
@@ -56,7 +61,11 @@ def test_file_context(conversation):
     ask, _ = conversation
     ask("에이전트를 등록하는 방법에는 어떤 것들이 있어?")
     ask("그중에서 파일명세 방식으로 등록하고 싶어.")
-    assert "GitHub에서 파일 명세를 가져올 수 있나요?" in headings(ask("GitHub에 있는 파일도 사용할 수 있어?"))
+    github = ask("GitHub에 있는 파일도 사용할 수 있어?")
+    assert "GitHub에서 파일 명세를 가져올 수 있나요?" in headings(github)
+    answer = github["sections"][0]["data"]["answer"]
+    assert len(answer) < 200 and "JSON/YAML" in answer and "비공개" in answer
+    assert "Runner" not in answer and "experiment" not in answer
     ask("JSON 말고 YAML도 가능해?")
     assert "정식 실험 초안은 어떻게 만드나요?" in headings(ask("등록이 완료되면 바로 비교 실험을 할 수 있어?"))
     assert "처음 사용한다면 어떤 순서로 진행하나요?" in headings(ask("처음 사용하는 사람도 따라 할 수 있도록 전체 과정을 알려줘."))
@@ -111,6 +120,10 @@ def test_policy_period_and_plan_summary(conversation):
     assert "실험 결과와 리포트는 언제까지 조회할 수 있나요?" in headings(summary)
     answer = summary["sections"][0]["data"]["answer"]
     assert "정식 외부 에이전트 평가 | 이용 불가 | 이용 가능" in answer and "최초 최종 분석 후 7일" in answer
+    table = summary["sections"][0]["data"]["table"]
+    assert table["headers"] == ["항목", "무료(Free)", "유료(Plus)"]
+    assert len(table["rows"]) == 6 and all(len(row) == 3 for row in table["rows"])
+    assert ["정식 외부 에이전트 평가", "이용 불가", "이용 가능"] in table["rows"]
     assert not calls
 
 

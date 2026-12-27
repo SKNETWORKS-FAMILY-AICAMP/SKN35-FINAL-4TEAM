@@ -116,6 +116,7 @@ export type ResultAnswer = { message: string } | {
   report_ids: number[];
   report_only?: boolean;
   diagnostic_only?: boolean;
+  focused?: boolean;
   summary?: boolean;
   verdict: string | null;
   metrics: string[];
@@ -140,7 +141,7 @@ type SlotBotSection =
   | { kind: "result"; available: boolean; data?: ResultAnswer }
   | { kind: "status"; available: boolean; data?: StatusResponse }
   | { kind: "prep"; handed_off: boolean; handoff?: ResultPrepHandoff }
-  | { kind: "guide"; available: boolean; data?: { found: boolean; answer?: string; generation_status?: "generated" | "extractive" | "insufficient"; answer_citations?: { heading: string; path: string; document_version: string; content_sha256: string; quote: string }[]; lines: string[]; citations: { heading: string; path: string; document_version: string; content_sha256: string }[] } };
+  | { kind: "guide"; available: boolean; data?: { found: boolean; answer?: string; table?: { headers: string[]; rows: string[][]; note?: string }; generation_status?: "generated" | "extractive" | "insufficient"; answer_citations?: { heading: string; path: string; document_version: string; content_sha256: string; quote: string }[]; lines: string[]; citations: { heading: string; path: string; document_version: string; content_sha256: string }[] } };
 
 export type SlotBotAnswer = {
   thread_id: string;

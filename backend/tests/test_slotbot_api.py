@@ -942,6 +942,12 @@ def test_postgres_one_template_statistical_followups(experiment, engine_db, monk
     first = client.post("/api/chat/ask", json={"text": "비용과 응답시간을 비교해줘", "experiment_id": experiment_id})
     assert first.status_code == 200, first.text
     thread = first.json()["thread_id"]
+    focused = first.json()["sections"][0]["data"]
+    assert focused["focused"] and focused["verdict"] is None
+    assert not focused["trials"] and not focused["report_ids"]
+    assert any("비용" in line for line in focused["metrics"])
+    assert any("응답 시간" in line or "풀이 시간" in line for line in focused["metrics"])
+    assert not any("성공률 차이" in line for line in focused["metrics"])
     result = client.post("/api/chat/ask", json={"text": "그 차이가 통계적으로 유의미해?", "thread_id": thread})
     assert result.status_code == 200, result.text
     data = result.json()["sections"][0]["data"]

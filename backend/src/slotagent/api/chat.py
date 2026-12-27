@@ -103,7 +103,10 @@ def _read_guide(query: dict) -> dict:
             "일반 SlotBot 대화 이력 | 기간 제한 없음 | 기간 제한 없음\n"
             "조회 권한이 없는 실험을 인용한 대화는 보호되고 구독 만료 시 무료 조회 기준이 적용됩니다."
         )
-        return {**data, "answer": summary, "authoritative_policy": True}
+        rows = [line.split(" | ") for line in summary.splitlines() if line.count(" | ") == 2]
+        return {**data, "answer": summary, "authoritative_policy": True,
+                "table": {"headers": rows[0], "rows": rows[1:],
+                          "note": summary.splitlines()[-1]}}
     return data
 
 

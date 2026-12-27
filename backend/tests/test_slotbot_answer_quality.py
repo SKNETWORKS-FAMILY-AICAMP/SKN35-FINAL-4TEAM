@@ -1,0 +1,61 @@
+"""Focused answer regression: verify actual payloads, not only routing."""
+from decimal import Decimal
+
+import pytest
+
+from slotagent.chatbot import results, router
+
+
+class Store:
+    def execute(self, sql, params):
+        if "SELECT 1 FROM sa_experiments" in sql:
+            return self
+        if "FROM sa_reports" in sql:
+            return self
+        raise AssertionError("Unexpected query: " + sql)
+
+    def fetchone(self):
+        return (1,)
+
+    def fetchall(self):
+        return [(21, {"verdict": "hold", "premises": ["실험 전제"], "detail": {"by_template": []}})]
+
+
+@pytest.fixture
+def stored(monkeypatch):
+    monkeypatch.setattr(results, "final_analysis_id", lambda *_: 11)
+    monkeypatch.setattr(results, "comparisons_for_analysis", lambda *_, **kw: [{
+        "metric": "success_rate", "diff": Decimal("0.0"), "label": "B", "baseline_label": "A",
+        "n_templates": 1, "n_tasks": 1, "ci_low": None, "ci_high": None, "ci_level": None,
+        "baseline_value": Decimal("1"), "candidate_value": Decimal("1"), "verdict": "hold",
+        "reason": "평가 유형 1개라 신뢰구간 산출 불가", "diagnostics": {}, "comparison_id": 1,
+    }])
+    return Store()
+
+
+@pytest.mark.parametrize(("text", "aspects", "expected"), [
+    ("기준 에이전트와 후보의 성공률 차이는 얼마야?", ["success_rate"], ["성공률 차이", "100.00%"]),
+    ("비용과 응답시간도 비교해줘.", ["cost_per_success", "latency_p50"], ["성공 1건당 비용", "응답 시간", "산출 불가"]),
+    ("판단 보류라면 그 이유가 뭐야?", ["hold_reason"], ["신뢰구간 산출 불가"]),
+])
+def test_only_requested_result_fields(stored, text, aspects, expected):
+    answer = results.answer(stored, 7, 1, text, aspects=aspects, candidates=[])
+    assert answer["focused"] and answer["diagnostic_only"]
+    assert answer["verdict"] is None and not answer["trials"] and not answer["report_ids"]
+    joined = " ".join(answer["metrics"])
+    assert all(word in joined for word in expected)
+    assert answer["notes"] == ["실험 전제"]
+    assert "실행 기록" not in joined and "월 예상 비용" not in joined
+    if "success_rate" not in aspects:
+        assert "성공률 차이" not in joined
+
+
+def test_download_only_for_saved_report_without_v2(stored, monkeypatch):
+    monkeypatch.delenv("SLOTAGENT_GUIDE_ROUTING_V2", raising=False)
+    graph = router.build(readers=router.Readers(result=lambda q: results.answer(
+        stored, q["experiment_id"], q["user_id"], q["text"], aspects=q["aspects"]))).compile()
+    answer = router.ask(graph, "생성된 리포트는 어디에서 다운로드할 수 있어?", user_id=1,
+                        context={"experiment_id": 7, "labels": ["A", "B"]})
+    data = answer["sections"][0]["data"]
+    assert data["report_only"] and data["report_ids"] == [21]
+    assert not data["metrics"] and not data["notes"] and not data["trials"]

@@ -232,7 +232,7 @@ def classify_rules(text: str, labels=()) -> dict:
     # A request for an existing report is a read-only action, not a result summary
     # or a new experiment. Keep procedure and retention questions in the guide.
     if (_REPORT_ITEM.search(body) and (_REPORT_ACTION.search(body) or (_SCOPED.search(body) and re.search(r"확인|볼\s*수", body)))
-            and (not _REPORT_HOW.search(body) or _SCOPED.search(body)) and not _POLICY_PERIOD.search(body)
+            and (not _REPORT_HOW.search(body) or _SCOPED.search(body) or re.search(r"생성된|준비된|저장된", body)) and not _POLICY_PERIOD.search(body)
             and not _COMPOUND.search(body)):
         return _found(["result"], ["report_download"], [], "rules")
     if _EXPERIMENT_LIST.search(body) and not _COMPOUND.search(body):
