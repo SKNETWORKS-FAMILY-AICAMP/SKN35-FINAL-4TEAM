@@ -4,7 +4,7 @@ import os
 from typing import Annotated
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, StringConstraints
 
 from slotagent.api import eng_experiments, eng_limits, intake_chat
@@ -108,6 +108,24 @@ def _read_guide(query: dict) -> dict:
                 "table": {"headers": rows[0], "rows": rows[1:],
                           "note": summary.splitlines()[-1]}}
     return data
+
+
+@router.get("/experiments/{experiment_id}/summary")
+def experiment_summary(request: Request, response: Response, experiment_id: int):
+    """Read an opening summary without creating a chat turn or invoking a model."""
+    response.headers["Cache-Control"] = "no-store"
+    user_id = _user()
+    with request.app.state.connect() as conn:
+        if not 1 <= experiment_id <= runtime.BIGINT:
+            raise CheckError("not_found", ["실험을 찾을 수 없습니다."])
+        eng_limits.check_result_access(conn, user_id, experiment_id)
+        result = results.answer(conn, experiment_id, user_id, "실험 결과 요약",
+                                aspects=["concise_summary"], candidates=[])
+    if result.get("analysis_id") is None:
+        return {"status": "not_ready", "message": result["message"], "lines": [], "notes": []}
+    return {"status": "ready", "analysis_id": result["analysis_id"],
+            "message": "저장된 최종 분석 결과를 요약했어요.",
+            "lines": result["metrics"][1:], "notes": result["notes"]}
 
 
 @router.post("/ask")

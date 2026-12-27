@@ -39,6 +39,8 @@ def test_result_chat_matches_generated_final_report(experiment, engine_db, monke
 
     client = TestClient(create_app(connect=connect))
     url = f"/api/chat/experiments/{experiment_id}/questions"
+    summary_url = f"/api/chat/experiments/{experiment_id}/summary"
+    assert client.get(summary_url).json()["status"] == "not_ready"
     assert "아직" in client.post(url, json={"text": "결과 요약"}).json()["message"]
 
     assert grade_once(connect, "slotbot-test", classify=by_rules)
@@ -59,6 +61,15 @@ def test_result_chat_matches_generated_final_report(experiment, engine_db, monke
         experiment_id, analysis_id, [report_id],
     )
     assert content["verdict"] == "hold" and answer["verdict"] == "판단 보류"
+    opening = client.get(summary_url)
+    assert opening.status_code == 200
+    assert opening.headers["cache-control"] == "no-store"
+    summary = opening.json()
+    assert summary["status"] == "ready" and summary["analysis_id"] == analysis_id
+    assert "종합 판정: 판단 보류" in summary["lines"]
+    existing = results.answer(conn, experiment_id, owner, "실험 결과 요약", aspects=["concise_summary"], candidates=[])
+    assert summary["lines"] == existing["metrics"][1:]
+    assert summary["notes"] == existing["notes"]
     baseline, candidate, detectable = conn.execute(
         """SELECT baseline_value, candidate_value, detectable_difference
              FROM sa_comparisons WHERE analysis_id=%s AND metric='success_rate'""", (analysis_id,),

@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } fr
 import { LoaderCircle, Plus, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ReportDownload } from "./report-download";
-import { ApiError, askSlotBot, getSlotBotHistory, type SlotBotAnswer, type SlotBotHistoryMessage } from "../api";
+import { ApiError, askSlotBot, getSlotBotHistory, getSlotBotSummary, type SlotBotAnswer, type SlotBotHistoryMessage, type SlotBotSummary } from "../api";
 import { PilotChat } from "./pilot-chat";
 import { clearSlotBotDraft, saveSlotBotDraft, validateSlotBotDraft } from "../slotbot-draft";
 
@@ -70,7 +70,40 @@ function restoreTurns(messages: SlotBotHistoryMessage[], threadId: string): Turn
   return turns;
 }
 
-export function ChatPanel({ experimentId, children, storageOwner, floating = false, authorize }: { experimentId?: number; children?: ReactNode; storageOwner?: string; floating?: boolean; authorize?: () => Promise<boolean> }) {
+function OpeningSummary({ experimentId }: { experimentId: number }) {
+  const [summary, setSummary] = useState<SlotBotSummary | null>(null);
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let current = true;
+    setSummary(null);
+    setError("");
+    void getSlotBotSummary(experimentId).then((data) => {
+      if (current) setSummary(data);
+    }).catch((err: unknown) => {
+      if (current) setError(err instanceof ApiError && err.code === "subscription_required"
+        ? err.message : "결과 요약을 불러오지 못했어요.");
+    });
+    return () => { current = false; };
+  }, [experimentId, attempt]);
+  return <article className="m b global-slotbot-answer" aria-label="실험 결과 자동 요약">
+    <h3>실험 결과 자동 요약</h3>
+    {error ? <><p role="alert">{error}</p><Button type="button" variant="outline" onClick={() => setAttempt(n => n + 1)}>요약 다시 불러오기</Button></>
+      : !summary ? <p role="status">결과를 확인하고 있어요…</p>
+      : <><p>{summary.message}</p>
+        {summary.status === "ready" && <>
+          <ul className="slotbot-result-list">{summary.lines.slice(0, 4).map((line, i) => <li key={i}><InlineAnswer text={line} /></li>)}</ul>
+          {(summary.lines.length > 4 || summary.notes.length > 0) && <details><summary>나머지 비교 수치 및 해석 유의사항</summary>
+            <ul>{summary.lines.slice(4).map((line, i) => <li key={i}><InlineAnswer text={line} /></li>)}</ul>
+            {summary.notes.map((note, i) => <p key={i}><InlineAnswer text={note} /></p>)}
+          </details>}
+          <p>비교 결과에 대해 이어서 질문할 수 있어요.</p>
+        </>}
+      </>}
+  </article>;
+}
+
+export function ChatPanel({ experimentId, children, storageOwner, floating = false, active = true, authorize }: { experimentId?: number; children?: ReactNode; storageOwner?: string; floating?: boolean; active?: boolean; authorize?: () => Promise<boolean> }) {
   const id = useId();
   const storageKey = `slotbot.thread.${storageOwner ?? "legacy"}.${experimentId ?? "general"}`;
   const [threadId, setThreadId] = useState<string | null>(null);
@@ -212,6 +245,7 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
     <div ref={log} className={floating ? "log" : undefined} role="log" aria-label="SlotBot 대화" aria-live="polite">
       {!ready && !historyError && <p role="status" className="global-slotbot-loading"><LoaderCircle aria-hidden="true" size={17} />이전 대화를 확인하고 있어요…</p>}
       {historyError && <div className="global-slotbot-status"><p role="alert">{historyError}</p><Button type="button" variant="outline" onClick={() => setHistoryAttempt((n) => n + 1)}>대화 이력 다시 불러오기</Button></div>}
+      {active && experimentId !== undefined && <OpeningSummary key={experimentId} experimentId={experimentId} />}
       {showSuggestions && <>
         <p className="m b">안녕하세요! SlotBot이에요. 이용 방법이나 실험 결과에 대해 물어보세요.</p>
         <div className="qr global-slotbot-suggestions" aria-label="추천 질문">
