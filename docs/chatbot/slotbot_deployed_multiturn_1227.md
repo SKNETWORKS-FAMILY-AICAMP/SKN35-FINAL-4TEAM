@@ -32,3 +32,10 @@
 - 미등록 실험은 조건 요약 초안까지만 제공. 등록된 실제 에이전트/슬롯/평가팩/예산 선택 후 기존 흐름에서 저장하도록 안내한다. 실제 초안 저장·실행을 허위로 주장하지 않음.
 - 실제 PostgreSQL 기반 결과/리포트 회귀 및 AWS 재배포 후 동일 42턴 재검증 필요. API 참고용 비교와 정식 평가를 혼동하지 않음.
 - 로컬 galaxy 작업 디렉터리에 사용자 수정(frontend/tsconfig.json)이 있어 직접 병합하지 않음. 최신 dev fetch 후 깨끗한 checkout에서 검증 브랜치 변경 반영, 검증 및 원격 반영 확인 후 임시 브랜치 삭제.
+
+## 추가 검증 (2026-12-27 KST)
+
+- 사용자 PC의 독립 native PostgreSQL에서 수정 커밋 `febea62a` 검증: **54 passed, 1 skipped, 1 deselected (14.90s)**. 전용 loopback DB 시작 및 정상 종료·삭제 확인. 운영 DB/Neon 미사용. 실제 LLM 테스트는 포함되지 않았다.
+- 원격 dev `329db059`와 galaxy `20b2eade` 확인 후 dev를 임시 브랜치에 충돌 없이 통합(`f1ab77b4`). 기존 사용자 작업 디렉터리 변경 없음.
+- 통합 버전에서 챗봇 및 dev 평가 관련 선택 회귀 테스트: **323 passed, 1 skipped, 4 deselected (22.19s)**. 수정 파일 Ruff 및 diff 검사 통과. sparse checkout에 누락된 scripts 및 평가 데이터 폴더 추가 후 재검증했다.
+- 통합 커밋의 실제 PostgreSQL 재검증, 원격 push, AWS 배포 확인 및 동일 42턴 실제 응답 평가는 아직 남아 있다. 로컬 회귀 통과를 실제 배포 답변 정확도로 간주하지 않는다.
