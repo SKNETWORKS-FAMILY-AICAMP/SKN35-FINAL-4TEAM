@@ -391,7 +391,8 @@ def test_slotbot_api_answers_from_saved_report_and_recovers_candidate(bigger, en
     data = compound["sections"][0]["data"]
     assert (data["analysis_id"], data["report_ids"]) == (analysis_id, [report_id])
     assert any("후보 B 4.00원" in line for line in data["metrics"])
-    assert f"후보 B · {hold_reason}" in data["metrics"]
+    # The readable label explicitly identifies the verdict; the stored reason remains exact.
+    assert f"후보 B · 판단 보류: {hold_reason}" in data["metrics"]
     assert "후보 B 판단 보류" in data["verdict"]
     assert data["trials"] and {trial["label"] for trial in data["trials"] if not trial["success"]} == {"C"}
     assert all(not trial["success"] for trial in data["trials"])
