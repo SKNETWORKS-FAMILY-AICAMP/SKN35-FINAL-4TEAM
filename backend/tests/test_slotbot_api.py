@@ -794,6 +794,19 @@ def test_recent_experiments_postgres_permissions_and_replay(experiment, engine_d
     assert empty["sections"][0]["data"]["experiments"] == []
 
 
+def test_latest_completed_postgres_selection(bigger):
+    conn, build = bigger
+    analysis_id = analyze(conn, build(lambda label, template, task, rep: {"success": True, "cost": 1}))
+    experiment_id, owner = conn.execute(
+        "SELECT experiment_id, created_by FROM sa_analyses JOIN sa_experiments USING (experiment_id) WHERE analysis_id=%s",
+        (analysis_id,),
+    ).fetchone()
+    build_report(conn, analysis_id, "unified")
+    conn.execute("UPDATE sa_experiments SET status='done' WHERE experiment_id=%s", (experiment_id,))
+    assert chat._latest_completed_experiment(conn, owner) == experiment_id
+    assert chat._latest_completed_experiment(conn, owner + 1000000) is None
+
+
 def test_slotbot_api_guide_generates_only_after_retrieval(monkeypatch):
     store, saver = ExperimentStore(), InMemorySaver()
     question = "Runner란?"

@@ -41,6 +41,16 @@ def _focused_headings(question: str) -> tuple[str, ...]:
     """Keep the applicable connection-specific evidence together, not generic result/Trace FAQs."""
     if question.startswith(f"{TOPIC}:") or is_access_policy_question(question):
         return (HEADING,)
+    if question.startswith("정식 리포트 항목:"):
+        return ("정식 리포트에서 무엇을 확인할 수 있나요?",)
+    if question.startswith("Runner login 연결 코드 인증 오류 해결:"):
+        return ("login 이 실패해요. (LINK_CODE_INVALID 등)", "doctor 는 무엇을 확인하나요?")
+    if question.startswith("Runner 연결 순서:") and re.search(r"정리|전체|처음|아까|돌아가", question):
+        return ("Runner 연결은 어떤 순서로 하나요?", "Runner를 사용하려면 무엇을 준비해야 하나요?", "doctor 는 무엇을 확인하나요?")
+    if question.startswith("파일 명세: GitHub JSON YAML 가져오기"):
+        return ("GitHub에서 파일 명세를 가져올 수 있나요?", "파일 명세 연결: JSON 또는 YAML만 올리면 되나요?")
+    if question.startswith("파일 명세: 등록") and re.search(r"비교 실험", question):
+        return ("파일 명세를 어떻게 등록하나요?", "정식 실험 초안은 어떻게 만드나요?", "처음 사용한다면 어떤 순서로 진행하나요?")
     if question.startswith("Runner doctor 점검:"):
         return ("doctor 는 무엇을 확인하나요?",)
     methods = sum(bool(re.search(pattern, question, re.I)) for pattern in (r"파일\s*명세|구성\s*명세", r"runner|러너", r"외부\s*api|api\s*연결"))
