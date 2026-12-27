@@ -44,6 +44,7 @@ from slotagent.engine.loop import Dependencies
 from slotagent.workers.eng_main import STATS_KINDS, grade_once, run_once, stats_once
 
 log = logging.getLogger(__name__)
+GRADE_PARALLEL = 4  # 워커 하나가 동시에 판정하는 풀이 수. 늘리면 모델 API 429 와 DB 연결 수(+1개씩)도 늡니다.
 
 
 def load_stdio(path: str | Path, *, allow_url: bool = True):
@@ -97,7 +98,7 @@ def serve(
     while not stop.is_set():
         steps = [_step("풀이", lambda: run_once(connect, worker_id, deps=deps, stdio=stdio, agents=agents))]
         if classify is not None and not stop.is_set():
-            steps.append(_step("채점", lambda: grade_once(connect, f"{worker_id}-grade", classify=classify)))
+            steps.append(_step("채점", lambda: grade_once(connect, f"{worker_id}-grade", classify=classify, parallel=GRADE_PARALLEL)))
         if stats is not None and not stop.is_set():
             steps.append(_step("분석", lambda: stats_once(connect, f"{worker_id}-stats", handlers=stats)))
         done += steps.count(True)
