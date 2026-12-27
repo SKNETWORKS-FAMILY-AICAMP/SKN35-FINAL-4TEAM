@@ -228,6 +228,13 @@ def test_result_chat_scopes_verdict_cost_and_trials_by_candidate(bigger, engine_
     assert {trial["label"] for trial in unmeasured["trials"]} == {"C"}
     assert (first["first_fail_type"], second["first_fail_type"]) == ("forbidden", "final_answer")
     assert first["trial_id"] > second["trial_id"]
+    forbidden = results.answer(conn, experiment_id, owner, "후보 C의 금지 행동은 어떤 것이었어?",
+                               aspects=["forbidden_actions"], candidates=["C"])
+    assert [trial["trial_id"] for trial in forbidden["trials"]] == [first["trial_id"]]
+    assert forbidden["verdict"] == "후보 C 기각"
+    clean = results.answer(conn, experiment_id, owner, "후보 B의 금지 행동을 보여줘",
+                           aspects=["forbidden_actions"], candidates=["B"])
+    assert clean["trials"] == [] and any("금지 행동으로 채점된 시행 기록을 찾지 못했어요" in note for note in clean["notes"])
     no_calls = client.post(url, json={"text": "후보 C는 그 도구 때문에 실패한 거야?"}).json()
     assert no_calls["trials"] and all(not trial["steps"] for trial in no_calls["trials"])
     assert "표시할 실패 시행의 도구 호출 기록이 없어요." in no_calls["notes"]

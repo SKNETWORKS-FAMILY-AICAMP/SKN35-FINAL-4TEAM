@@ -50,6 +50,8 @@ def answer(conn, experiment_id: int, user_id: int, *, candidates: list[str], off
     eligible = offer and observable_loss and _eligible(conn, experiment_id)
     if offer and not eligible:
         metrics.append("현재 확인된 근거와 지원 조건으로는 도구 개선 초안 생성을 제안하기 어려워요.")
+        if observable_loss:
+            metrics.append("자동 초안은 도구 묶음·도구 검색 구성에 한해 지원해요. 에이전트 전체, 모델 또는 프롬프트 변경은 직접 구성한 뒤 별도 비교해 주세요.")
     if eligible:
         metrics.append("연습 문항의 도구 차이를 바탕으로 이 실험의 지원 대상 후보 전체에 대한 개선 초안을 요청할 수 있어요. 모델 비용이 발생하며, 아래에서 직접 동의해야 시작합니다.")
     return {"experiment_id": experiment_id, "analysis_id": data["analysis_id"], "report_ids": [],
