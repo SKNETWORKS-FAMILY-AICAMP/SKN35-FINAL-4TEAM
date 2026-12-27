@@ -20,7 +20,7 @@ from uuid import uuid4
 
 from langgraph.graph import END, START, StateGraph
 
-from slotagent.chatbot.guide import public_flow_topic
+from slotagent.chatbot.guide import public_flow_topic, troubleshooting_heading, verdict_definition_question
 from slotagent.chatbot.guide_hybrid import mode as guide_search_mode
 from slotagent.chatbot.guide_hybrid import procedure_heading, routing_enabled
 from slotagent.chatbot.policy_questions import ACCESS as _POLICY_ACCESS
@@ -264,6 +264,8 @@ def _labels(text: str, labels) -> list[str]:
 def classify_rules(text: str, labels=()) -> dict:
     """규칙 분류. 의도가 비면 LLM 으로 넘길 신호로 빈 목록을 돌려줍니다."""
     body = text.strip()
+    if verdict_definition_question(body):
+        return _found(["guide"], [], [], "rules")
     if _OUT_OF_SCOPE.search(body) and not _DOMAIN.search(body):
         return _found(["out_of_scope"], [], [], "rules")
     if latest_result_request(body):
@@ -724,6 +726,13 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
         def selected(intent, aspects=(), query=text):
             return {"intents": [intent], "guide_text": query, "aspects": list(aspects),
                     "candidates": _labels(text, labels) if intent == "result" else [], "source": "rules"}
+
+        if verdict_definition_question(text):
+            return selected("guide")
+        if (readers.guide is not None and troubleshooting_heading(text)
+                and not _has_result_target(text) and not _COMPOUND.search(text)
+                and "out_of_scope" not in found["intents"]):
+            return selected("guide")
 
         # A page/checkpoint experiment ID does not make an operational question
         # an experiment read. Resolve context before the result insight rules.

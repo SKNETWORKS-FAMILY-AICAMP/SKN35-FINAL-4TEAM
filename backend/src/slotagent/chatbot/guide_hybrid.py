@@ -280,6 +280,14 @@ def search(index, question, scorer):
     if guide.public_flow_topic(question):
         return index.search(question)
     if mode() == "C2":
+        # New troubleshooting FAQs are appended to the public manual to keep the
+        # existing embedding artifact valid. Select them before range filtering.
+        focused = guide._focused_headings(question)
+        if focused and (guide.verdict_definition_question(question)
+                        or any(h in guide.TROUBLESHOOTING_HEADINGS.values() for h in focused)):
+            by_heading = {s.heading: s for s in index.sections}
+            if all(h in by_heading for h in focused):
+                return tuple(guide.GuideHit(by_heading[h], 0.0) for h in focused)
         heading = procedure_heading(question)
         if heading is not None:
             return tuple(guide.GuideHit(s, 0.0) for s in index.sections if s.heading == heading)

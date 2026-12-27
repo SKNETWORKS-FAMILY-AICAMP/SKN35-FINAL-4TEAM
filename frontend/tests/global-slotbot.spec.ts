@@ -338,6 +338,46 @@ test("statistical diagnostic does not imply missing verdict or trial history", a
   await expect(widget).not.toContainText("확인할 수 있는 채점 기록이 없어요");
 });
 
+test("verdict concept renders structured and saved markdown tables on every viewport", async ({ page }) => {
+  await mockApi(page, () => 10, []);
+  const headers = ["판정", "사용자가 이해할 의미"];
+  const rows = [["채택", "우월성 입증"], ["조건부 채택", "비열등성 및 2차 지표 개선"],
+    ["판단 보류", "근거 부족으로 결론을 확정하기 어려움"], ["기각", "기각 조건 확인"]];
+  const note = "판정은 저장된 채점·통계 결과에 따릅니다. 실제 판정 알고리즘을 대신하지 않습니다.";
+  const markdown = ["| " + headers.join(" | ") + " |", "|---|---|",
+    ...rows.map(row => "| " + row.join(" | ") + " |"), "", note].join("\n");
+  const history: { chat_message_id: number; role: string; content: string }[] = [];
+  await page.route(`**/api/chat/history/${thread}?limit=200`, route => route.fulfill({json: {conversation_id: thread, messages: history}}));
+  await page.route("**/api/chat/ask", route => {
+    const question = route.request().postDataJSON().text;
+    const data = { found: true, lines: [markdown], citations: [],
+      ...(history.length ? { table: { headers, rows, note } } : {}) };
+    const reply = {thread_id: thread, message: "", next_action: null, sections: [{kind: "guide", available: true, data}]};
+    history.push({chat_message_id: history.length + 1, role: "user", content: question},
+      {chat_message_id: history.length + 2, role: "assistant", content: JSON.stringify(reply)});
+    return route.fulfill({json: reply});
+  });
+  await page.goto("/");
+  const opener = page.getByRole("button", {name: "SlotBot에게 묻기", exact: true});
+  await opener.click();
+  const widget = page.locator("#global-slotbot");
+  for (const [index, question] of ["판단 보류, 기각은 무엇인가요?", "채택과 조건부 채택의 차이는 뭐야?"].entries()) {
+    await widget.getByRole("textbox").fill(question);
+    await widget.getByRole("button", {name: "질문 보내기"}).click();
+    await expect(widget.getByRole("table", {name: "판정 개념 비교"})).toHaveCount(index + 1);
+    const table = widget.getByRole("table", {name: "판정 개념 비교"}).last();
+    await expect(table).toBeVisible();
+    await expect(table.getByRole("row")).toHaveCount(5);
+    for (const row of rows) await expect(table.getByRole("rowheader", {name: row[0], exact: true})).toBeVisible();
+    await expect(widget.getByRole("article").last()).toContainText(note);
+    await expect(widget.getByRole("article").last()).not.toContainText("|---|---|");
+  }
+  await page.reload();
+  await opener.click();
+  await expect(widget.getByRole("table", {name: "판정 개념 비교"})).toHaveCount(2);
+  await expect(widget.getByRole("table", {name: "판정 개념 비교"}).first().getByRole("row")).toHaveCount(5);
+});
+
 test("structured membership table and focused result avoid unrelated cards", async ({ page }) => {
   await mockApi(page, () => 10, []);
   let turn = 0;

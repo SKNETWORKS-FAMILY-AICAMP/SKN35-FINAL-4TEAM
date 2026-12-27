@@ -197,6 +197,34 @@ def test_reopened_runner_thread_with_remembered_experiment(conversation):
     assert len(calls) == 3
 
 
+@pytest.mark.parametrize(("initial", "followup", "heading", "terms"), [
+    ("파일 명세 등록 방법 알려줘", "그 과정에서 문제가 생기면 뭘 확인해?",
+     "파일 명세 등록 오류는 어떻게 점검하나요?", ("JSON/YAML", "UTF-8", "MCP")),
+    ("Runner 연결 방식이 뭐야?", "그 과정에서 문제가 생기면 뭘 확인해?",
+     "Runner 연결 오류는 어떻게 점검하나요?", ("login", "doctor", "run")),
+    ("외부 API로 두 에이전트를 비교하는 방법을 알려줘", "그 과정에서 문제가 생기면 뭘 확인해?",
+     "외부 API 연결 및 A/B 비교 오류는 어떻게 점검하나요?", ("401", "timeout", "invalid_response")),
+])
+def test_mixed_thread_connection_troubleshooting_retrieves_evidence(conversation, initial, followup, heading, terms):
+    ask, calls = conversation
+    assert ask("실험 #20 결과를 알려줘", experiment_id=20)["route"] == "result"
+    assert headings(ask(initial))
+    answer = ask(followup)
+    assert headings(answer) == {heading}
+    assert all(term in "\n".join(answer["sections"][0]["data"]["lines"]) for term in terms)
+    assert len(calls) == 1
+
+
+def test_verdict_definition_does_not_read_saved_results(conversation):
+    ask, calls = conversation
+    assert ask("실험 #20 결과를 알려줘", experiment_id=20)["route"] == "result"
+    reply = ask("판단 보류, 기각은 무엇인가요?")
+    assert headings(reply) == {"채택, 조건부 채택, 판단 보류, 기각은 무엇인가요?"}
+    assert len(reply["sections"][0]["data"]["table"]["rows"]) == 4 and len(calls) == 1
+    assert ask("그 실험의 판단 보류 이유가 뭐야?")["route"] == "result"
+    assert len(calls) == 2
+
+
 def test_latest_query_uses_owner_and_final_analysis():
     class Conn:
         def execute(self, sql, params):

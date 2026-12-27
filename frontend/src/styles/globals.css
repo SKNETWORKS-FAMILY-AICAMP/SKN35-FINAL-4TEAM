@@ -541,6 +541,7 @@ body:has(.sticky-actions) .chatfab { bottom: 92px; }
 .slotbot-policy-scroll { max-width: 100%; overflow-x: auto; }
 .slotbot-policy-table { width: 100%; min-width: 276px; table-layout: auto; }
 .slotbot-policy-table th, .slotbot-policy-table td { word-break: keep-all; overflow-wrap: normal; white-space: normal; line-height: 1.55; }
+.slotbot-answer-table th, .slotbot-answer-table td { overflow-wrap: anywhere; }
 .slotbot-policy-table th:first-child { min-width: 94px; }
 .live-draft-preferences { margin: 16px 0; display: grid; gap: 12px; overflow-wrap: anywhere; }
 .live-draft-preferences h2 { font-size: 16px; }

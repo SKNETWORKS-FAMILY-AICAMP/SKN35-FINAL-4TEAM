@@ -26,10 +26,66 @@ function InlineAnswer({ text }: { text: string }) {
   )}</>;
 }
 
+type AnswerTableData = { headers: string[]; rows: string[][]; note?: string };
+
+function AnswerTable({ table }: { table: AnswerTableData }) {
+  const label = table.headers[0] === "판정" ? "판정 개념 비교"
+    : table.headers[0] === "항목" && table.headers.some(header => header.includes("무료")) ? "회원 정책 비교" : "답변 표";
+  return <div className="slotbot-policy-scroll">
+    <table className={`slotbot-policy-table border-collapse text-left text-xs${label === "회원 정책 비교" ? "" : " slotbot-answer-table"}`} aria-label={label}>
+      <thead><tr>{table.headers.map((header, i) => <th key={i} scope="col" className="border p-1.5 align-top"><InlineAnswer text={header} /></th>)}</tr></thead>
+      <tbody>{table.rows.map((cells, i) => <tr key={i}>{cells.map((cell, j) =>
+        j === 0 ? <th key={j} scope="row" className="border p-1.5 align-top font-medium"><InlineAnswer text={cell} /></th>
+          : <td key={j} className="border p-1.5 align-top"><InlineAnswer text={cell} /></td>
+      )}</tr>)}</tbody>
+    </table>
+    {table.note && <p className="mt-2 text-xs"><InlineAnswer text={table.note} /></p>}
+  </div>;
+}
+
+function tableCells(line: string): string[] | null {
+  const trimmed = line.trim();
+  if (!trimmed.startsWith("|") || !trimmed.endsWith("|")) return null;
+  const cells = trimmed.slice(1, -1).split(/(?<!\\)\|/).map(cell => cell.trim().replace(/\\\|/g, "|"));
+  return cells.length >= 2 ? cells : null;
+}
+
 function ReadableAnswer({ text }: { text: string }) {
-  // Keep the server response intact; add visual space only before numbered steps.
-  const spaced = text.replace(/\n[ \t]*(?=\d+[.)][ \t]+)/g, "\n\n").replace(/\n{3,}/g, "\n\n");
-  return <p className="slotbot-readable-text"><InlineAnswer text={spaced} /></p>;
+  // Structured tables are preferred, but previously saved Markdown answers and
+  // other valid guide tables must remain readable without changing stored data.
+  const lines = text.split(/\r?\n/);
+  const blocks: (string | AnswerTableData)[] = [];
+  let pending: string[] = [];
+  let fenced = false;
+  const flush = () => {
+    if (pending.length) blocks.push(pending.join("\n"));
+    pending = [];
+  };
+  for (let i = 0; i < lines.length; i++) {
+    if (/^\s*```/.test(lines[i])) fenced = !fenced;
+    const headers = !fenced ? tableCells(lines[i]) : null;
+    const separator = headers && i + 1 < lines.length ? tableCells(lines[i + 1]) : null;
+    if (headers && separator?.length === headers.length && separator.every(cell => /^:?-{3,}:?$/.test(cell))) {
+      const rows: string[][] = [];
+      let next = i + 2;
+      for (; next < lines.length; next++) {
+        const row = tableCells(lines[next]);
+        if (!row || row.length !== headers.length) break;
+        rows.push(row);
+      }
+      if (rows.length) {
+        flush();
+        blocks.push({ headers, rows });
+        i = next - 1;
+        continue;
+      }
+    }
+    pending.push(lines[i]);
+  }
+  flush();
+  return <>{blocks.map((block, index) => typeof block === "string"
+    ? <p key={index} className="slotbot-readable-text"><InlineAnswer text={block.replace(/\n[ \t]*(?=\d+[.)][ \t]+)/g, "\n\n").replace(/\n{3,}/g, "\n\n")} /></p>
+    : <AnswerTable key={index} table={block} />)}</>;
 }
 
 function ResultLine({ text, omitVerdict }: { text: string; omitVerdict?: string | null }) {
@@ -441,16 +497,7 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
             const guide = section.data;
             if (!guide?.found) return <p key="guide">{displaySlotBotName(guide?.lines?.[0] ?? "질문에 맞는 사용법을 찾지 못했어요.")}</p>;
             return <div key="guide">
-              {guide.table ? <div className="slotbot-policy-scroll">
-                <table className="slotbot-policy-table border-collapse text-left text-xs" aria-label="회원 정책 비교">
-                  <thead><tr>{guide.table.headers.map((header, i) => <th key={i} scope="col" className="border p-1.5 align-top">{header}</th>)}</tr></thead>
-                  <tbody>{guide.table.rows.map((cells, i) => <tr key={i}>{cells.map((cell, j) =>
-                    j === 0 ? <th key={j} scope="row" className="border p-1.5 align-top font-medium">{cell}</th>
-                      : <td key={j} className="border p-1.5 align-top">{cell}</td>
-                  )}</tr>)}</tbody>
-                </table>
-                {guide.table.note && <p className="mt-2 text-xs">{guide.table.note}</p>}
-              </div> : guide.answer ? <ReadableAnswer text={guide.answer} />
+              {guide.table ? <AnswerTable table={guide.table} /> : guide.answer ? <ReadableAnswer text={guide.answer} />
                 : guide.lines.slice(0, /전체|정리|단계별|비교|절차|순서|자세|상세/.test(question) ? 3 : 1).map((line, i) => <div key={i} className="mt-2">
                   <ReadableAnswer text={line} />
                 </div>)}
