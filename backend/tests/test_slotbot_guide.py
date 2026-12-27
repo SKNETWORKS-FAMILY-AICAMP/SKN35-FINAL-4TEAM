@@ -17,7 +17,7 @@ def index():
 
 
 def test_manual_sections_are_searchable(index):
-    assert len(index.sections) == 62  # Includes three current experiment-preparation FAQs.
+    assert len(index.sections) == 63  # Includes four current experiment-preparation FAQs.
     assert all(section.path == guide.PUBLIC_MANUAL and section.document_version == "0.3" for section in index.sections)
     for section in index.sections:
         assert index.search(section.heading)[0].section == section

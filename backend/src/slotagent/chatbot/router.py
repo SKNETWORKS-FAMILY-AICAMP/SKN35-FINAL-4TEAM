@@ -117,6 +117,9 @@ _EXTERNAL_PLAN = re.compile(r"외부\s*(?:에이전트|agent)\s*평가", re.I)
 _PLAN_PERIOD_FOLLOWUP = re.compile(r"(?:그|이)\s*기간.*(?:언제|계산|시작|기준)")
 _PREP_EDIT = re.compile(r"(?:후보.*(?:비교할|줄이|늘리|추가)|(?:성공률|비용|지연|응답\s*시간).*(?:중심|평가\s*항목|추가|우선)|실험\s*초안.*(?:만들|작성|생성))")
 _PREP_START = re.compile(r"(?:도구|구성|에이전트).*비교하고\s*싶")
+_DRAFT_FINAL = re.compile(r"(?:실험\s*)?(?:초안|계획)(?:을|를)?\s*(?:만들|작성|생성|설계|짜|세워|저장|준비해)|(?:지금까지|전체|최종|마지막).*(?:조건|내용|계획).*(?:정리|요약)")
+_DRAFT_METRIC_NAMES = {"success_rate": "성공률", "cost_per_success": "성공 1건당 비용", "latency_p50": "응답 지연시간"}
+
 _PACK_CHOICE = re.compile(r"시험\s*문제\s*세트|평가\s*팩|연습\s*문항|최종\s*평가\s*문항")
 _PACK_QUESTION = re.compile(r"어떤|어느|무슨|고르|골라|선택|추천|차이|뭘|뭐를|무엇을")
 _DRAFT_GOAL = re.compile(r"목표(?:야|예요|입니다|로|는|를|을)|(?:성공률|비용|정확도|지연시간).*(?:유지하면서|줄이.*싶|절감.*싶)")
@@ -375,6 +378,7 @@ class RouterState(TypedDict, total=False):
     route: str
     scope: dict
     conversation_context: dict
+    previous_draft: dict
     pending: list[str]
     current: str
     sections: list[dict]
@@ -517,7 +521,8 @@ def _resolve(state: RouterState) -> dict:
         goal_text = text[:500]
     keep_reference = route not in ("result", "prep")
     pending = [] if route in ("clarify", "out_of_scope") else list(intents)
-    preferences = dict(previous.get("draft_preferences") or {}) if experiment is None else {}
+    previous_draft = dict(previous.get("draft_preferences") or {}) if experiment is None else {}
+    preferences = dict(previous_draft)
     if route == "prep" and experiment is None:
         if _PREP_START.search(text):
             preferences["goal"] = re.sub(r"^(?:비교\s*목적\s*설정|목표\s*설정)\s*[:：]?\s*", "", text)[:200]
@@ -532,6 +537,7 @@ def _resolve(state: RouterState) -> dict:
             preferences["metrics"] = _unique([*preferences.get("metrics", []), *metrics])
     return {
         "route": route,
+        "previous_draft": previous_draft,
         "scope": {"experiment_id": experiment, "labels": labels,
                   "candidates": [c for c in previous.get("candidates", []) if c in labels] if keep_reference else candidates,
                   "aspects": previous.get("aspects", []) if keep_reference else aspects,
@@ -623,7 +629,7 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
                 goal = (draft or {}).get("goal", "")
                 query = f"시험 문제 세트 선택: {text}" + (f" / 비교 목표: {goal}" if goal else "")
                 return selected("guide", query=query)
-            if draft and not _GUIDE.search(text) and (_PREP_EDIT.search(text) or _DRAFT_GOAL.search(text) or _DRAFT_COUNT.search(text)
+            if draft and not _GUIDE.search(text) and not re.search(r"방법|사용법|절차", text) and (_DRAFT_FINAL.search(text) or _PREP_EDIT.search(text) or _DRAFT_GOAL.search(text) or _DRAFT_COUNT.search(text)
                     or _PRIORITY.search(text) or (_DRAFT_METRICS.search(text) and any(
                         _ASPECTS[name].search(text) for name in ("success_rate", "cost_per_success", "latency_p50")))):
                 return selected("prep")
@@ -781,14 +787,42 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
         return {"sections": [*(state.get("sections") or []), section]}
 
     def handoff(state: RouterState) -> dict:
+        section = _handoff(state)
         updates = {
-            "sections": [*(state.get("sections") or []), _handoff(state)],
+            "sections": [*(state.get("sections") or []), section],
             "next_action": {"label": "실험 준비 화면", "href": LINKS["prep"]},
         }
         scope = state.get("scope") or {}
         preferences = scope.get("draft_preferences") or {}
         if scope.get("experiment_id") is None and preferences:
-            metric_names = {"success_rate": "성공률", "cost_per_success": "성공 1건당 비용", "latency_p50": "응답 지연시간"}
+            metric_names = _DRAFT_METRIC_NAMES
+            # Intermediate turns update only the conversation state. A transfer button
+            # and complete summary appear when the user explicitly asks for the draft.
+            if not _DRAFT_FINAL.search(state["text"]) or re.search(r"방법|사용법|절차", state["text"]):
+                previous = state.get("previous_draft") or {}
+                lines = []
+                goal = preferences.get("goal")
+                old_goal = previous.get("goal")
+                if goal and goal != old_goal:
+                    addition = goal[len(old_goal) + 3:] if old_goal and goal.startswith(old_goal + " / ") else goal
+                    if not old_goal:
+                        subject = re.sub(r"\s*비교하고\s*싶(?:어요|어|습니다|다)[.!?\s]*$", "", addition)
+                        lines.append(f"좋아요. {subject} 비교하도록 설정했어요." if subject != addition else f"좋아요. 비교할 내용을 정했어요: {addition}")
+                    elif re.search(r"성공률.*유지.*비용.*(?:줄이|절감)", addition):
+                        lines.append("성공률을 최대한 유지하면서 비용을 줄이는 목표로 반영했어요.")
+                    else:
+                        lines.append(f"목표에 반영했어요: {addition}")
+                count = preferences.get("candidate_count")
+                if count and count != previous.get("candidate_count"):
+                    lines.append(f"기준 1개와 후보 {count}개를 비교하도록 설정했어요.")
+                added = [m for m in preferences.get("metrics", []) if m not in previous.get("metrics", [])]
+                if added:
+                    names = ", ".join(metric_names[m] for m in added)
+                    lines.append(f"평가 지표로 {names}을 비교할게요." if len(added) > 1 else f"평가 지표에 {names}도 추가했어요.")
+                section["handed_off"] = False
+                updates["next_action"] = None
+                updates["message"] = "\n".join(lines) or "이미 반영된 조건이에요. 다른 조건을 알려주시거나 실험 초안을 요청해 주세요."
+                return updates
             lines = ["대화에서 요청하신 실험 초안 조건을 정리했어요. 아직 저장하거나 실행하지 않았습니다."]
             if preferences.get("goal"):
                 lines.append(f"비교 목표: {preferences['goal']}")

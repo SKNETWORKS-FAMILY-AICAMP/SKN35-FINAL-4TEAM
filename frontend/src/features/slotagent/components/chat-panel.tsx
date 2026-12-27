@@ -244,7 +244,7 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
           if (section.kind === "prep" && restored) return answer.message ? null : <p key="prep">이전 실험 준비 요청이에요. 현재 대화에서 조건을 이어서 정할 수 있어요.</p>;
           if (section.kind === "prep") return section.handoff
             ? <PilotChat key={section.handoff.id} handoff={section.handoff} sourceThreadId={answer.thread_id} />
-            : <p key="prep">실험 준비에서 비교 목표와 계획을 정할 수 있어요.</p>;
+            : answer.message ? null : <p key="prep">실험 준비에서 비교 목표와 계획을 정할 수 있어요.</p>;
           if (section.kind === "guide") {
             const guide = section.data;
             if (!guide?.found) return <p key="guide">{displaySlotBotName(guide?.lines?.[0] ?? "질문에 맞는 사용법을 찾지 못했어요.")}</p>;
