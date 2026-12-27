@@ -6,11 +6,12 @@ import { Button } from "@/components/ui/button";
 import { ReportDownload } from "./report-download";
 import { ApiError, askSlotBot, getSlotBotHistory, getSlotBotSummary, type SlotBotAnswer, type SlotBotHistoryMessage, type SlotBotSummary } from "../api";
 import { PilotChat } from "./pilot-chat";
+import { ImproveDrafts } from "./improve-drafts";
 import { clearSlotBotDraft, saveSlotBotDraft, validateSlotBotDraft } from "../slotbot-draft";
 
 type Turn = { question: string; answer: SlotBotAnswer; restored?: boolean };
 const GENERAL_QUESTIONS = ["에이전트 연결 방법을 알려줘", "최근 실험 결과를 보여줘", "무료 요금제에서 결과를 며칠 동안 볼 수 있어?"];
-const RESULT_QUESTIONS = ["이 실험의 결과를 설명해 줘", "후보별 성공률을 비교해 줘", "다음 실험은 어떻게 설계하면 좋을까?"];
+const RESULT_QUESTIONS = ["이 실험의 결과를 설명해 줘", "후보별 성공률을 비교해 줘", "이 실험의 문제점을 분석해 줘", "다음 실험은 어떻게 설계하면 좋을까?"];
 
 // React escapes all text. Render only supported inline markers, never raw HTML or untrusted links.
 // Normalize legacy assistant branding at presentation time, not in stored history or code spans.
@@ -348,14 +349,17 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
           </div>;
           return <div key="result">
             {!result.diagnostic_only && <p><strong>판정</strong> {result.verdict ?? "리포트에 종합 판정이 없어요."}</p>}
-            <h3>{result.diagnostic_only ? "결과 해석" : "근거 수치"}</h3>
+            <h3>{result.practice_insight ? "연습 문항 문제점 분석" : result.diagnostic_only ? "결과 해석" : "근거 수치"}</h3>
+            {result.practice_insight && result.notes.map((note, i) => <p key={i}>{note}</p>)}
             {metrics.length ? <ul className="slotbot-result-list">{metrics.map((line, i) => <li key={i}><ResultLine text={line} /></li>)}</ul>
               : <p>해당 질문의 비교 수치가 저장되어 있지 않아요.</p>}
-            {!result.focused && notes.map((note) => <p key={note}>{note}</p>)}
-            {result.focused && notes.length > 0 && <details>
+            {!result.practice_insight && !result.focused && notes.map((note) => <p key={note}>{note}</p>)}
+            {!result.practice_insight && result.focused && notes.length > 0 && <details>
               <summary>결과 해석 시 유의사항</summary>
               {notes.map((note) => <p key={note}>{note}</p>)}
             </details>}
+            {result.improvement_offer && !restored && index === turns.length - 1 &&
+              <ImproveDrafts key={`${answer.thread_id}:${result.experiment_id}:${index}`} experimentId={result.experiment_id} chatMode authorize={authorize} />}
             {result.summary && result.trials.filter((trial) => !trial.success && trial.outcome_reason === "agent_max_steps")
               .map((trial) => <p key={trial.trial_id}>후보 {trial.label} · 최대 실행 단계 초과로 실패했어요.</p>)}
             {!result.focused && download}

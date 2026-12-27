@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, StringConstraints
 from slotagent.api import eng_experiments, eng_limits, intake_chat
 from slotagent.api.eng_intake import _user
 from slotagent.api.intake_chat import ChatText, Id, check_chat_text
-from slotagent.chatbot import audit, guide, history, results
+from slotagent.chatbot import audit, guide, history, insight_answer, results
 from slotagent.chatbot import router as slotbot
 from slotagent.chatbot.guide_answer import GuideAnswerer
 from slotagent.common import db
@@ -158,10 +158,14 @@ def ask(request: Request, body: Question):
         def read_result(query):
             if not allowed(query["experiment_id"]):
                 return None
-            result = results.answer(
-                conn, query["experiment_id"], user_id, query["text"],
-                aspects=query["aspects"], candidates=query["candidates"],
-            )
+            if set(query["aspects"]) & {"problem_analysis", "improve_candidate"}:
+                result = insight_answer.answer(conn, query["experiment_id"], user_id,
+                                               candidates=query["candidates"], offer="improve_candidate" in query["aspects"])
+            else:
+                result = results.answer(
+                    conn, query["experiment_id"], user_id, query["text"],
+                    aspects=query["aspects"], candidates=query["candidates"],
+                )
             functions.append(("get_results", {key: query[key] for key in
                               ("experiment_id", "aspects", "candidates")}, None))
             if isinstance(result, dict) and result.get("experiment_id") == query["experiment_id"]:

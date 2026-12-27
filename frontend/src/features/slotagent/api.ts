@@ -119,6 +119,8 @@ export type ResultAnswer = { message: string } | {
   report_ids: number[];
   report_only?: boolean;
   diagnostic_only?: boolean;
+  improvement_offer?: boolean;
+  practice_insight?: boolean;
   focused?: boolean;
   summary?: boolean;
   verdict: string | null;

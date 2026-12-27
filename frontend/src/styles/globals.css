@@ -529,6 +529,8 @@ body:has(.sticky-actions) .chatfab { bottom: 92px; }
 .global-slotbot .log > article { display: flex; flex-direction: column; gap: 8px; }
 .global-slotbot .log > article > .m.u { max-width: 90%; overflow-wrap: anywhere; }
 .global-slotbot .global-slotbot-answer { max-width: 100%; overflow-wrap: anywhere; }
+.global-slotbot .improve-diff { grid-template-columns: minmax(0, 1fr); }
+.global-slotbot .improve-drafts button { max-width: 100%; height: auto; white-space: normal; }
 .global-slotbot .global-slotbot-answer ul, .global-slotbot .global-slotbot-answer ol { padding-inline-start: 1.25rem; }
 .slotbot-readable-text { white-space: pre-wrap; line-height: 1.65; }
 .slotbot-answer-actions { display: flex; justify-content: center; text-align: center; margin-top: 14px; }

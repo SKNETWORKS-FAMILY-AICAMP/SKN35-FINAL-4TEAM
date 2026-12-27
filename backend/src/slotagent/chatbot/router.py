@@ -53,6 +53,8 @@ ASPECTS = (
     "experiment_identity",
     "concise_summary",
     "report_download",
+    "problem_analysis",
+    "improve_candidate",
 )
 MAX_INTENTS = 3
 LINKS = {"prep": "/live"}
@@ -129,6 +131,9 @@ _DRAFT_METRICS = re.compile(r"비교(?:하고\s*싶|해\s*줘|할래)|평가\s*(
 
 _REPORT_CONTENT = re.compile(r"(?:리포트|보고서).*(?:어떤|무슨|무엇).*(?:항목|내용|들어|포함)")
 _SIGNIFICANCE = re.compile(r"통계적(?:으로)?\s*유의|유의미|유의성")
+_PROBLEMS = re.compile(r"문제점|뭐가\s*문제|문제가\s*뭐|왜\s*(?:졌|진\s*거|못\s*했)|도구\s*(?:사용|호출|검색)\s*(?:의\s*)?차이|개선\s*(?:할\s*점|방향)")
+_IMPROVE_CANDIDATE = re.compile(r"(?:개선|수정|고친)\s*(?:후보|초안).*(?:만들|생성|작성|보여|해\s*줘)|(?:개선|수정)\s*해\s*(?:줘|줄래)|고쳐\s*(?:줘|줄래|볼까)")
+_INSIGHT_FOLLOWUP = re.compile(r"(?:먼저\s*)?(?:뭘|무엇을|어떤\s*부분을|어디를)\s*(?:확인|고치|개선)|왜\s*(?:그런|그랬|이런)|(?:도구|검색).*어떻게\s*달라")
 
 
 def latest_result_request(text: str) -> bool:
@@ -624,6 +629,24 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
         def selected(intent, aspects=(), query=text):
             return {"intents": [intent], "guide_text": query, "aspects": list(aspects),
                     "candidates": _labels(text, labels) if intent == "result" else [], "source": "rules"}
+
+        # Scoped, read-only insight requests come before guide/prep heuristics.
+        # Natural-language consent never invokes a paid or mutating action.
+        prior_insight = previous_intent == "result" and bool(set(context.get("aspects", [])) & {"problem_analysis", "improve_candidate"})
+        if (experiment is not None and not is_access_policy_question(text)
+                and not re.search(r"사용법|만드는\s*방법|생성\s*방법|연결\s*방법|구독", text)):
+            aspect = None
+            if (_IMPROVE_CANDIDATE.search(text) and (prior_insight or _SCOPED.search(text) or re.search(r"개선\s*(?:후보|초안)", text))) or (
+                    prior_insight and re.search(r"초안.*(?:만들|생성|작성)", text) and not re.search(r"실험\s*초안|재실험|비교\s*계획", text)):
+                aspect = "improve_candidate"
+            elif _PROBLEMS.search(text) or (prior_insight and _INSIGHT_FOLLOWUP.search(text)):
+                aspect = "problem_analysis"
+            if aspect:
+                found_insight = selected("result", [aspect])
+                same_scope = (state.get("scope") or {}).get("experiment_id") == experiment
+                if not found_insight["candidates"] and prior_insight and same_scope and not _ALL_CANDIDATES.search(text):
+                    found_insight["candidates"] = context.get("candidates", [])
+                return found_insight
 
         # Explicit personal-result reads must never be converted to public FAQ probes.
         if latest_result_request(text):
