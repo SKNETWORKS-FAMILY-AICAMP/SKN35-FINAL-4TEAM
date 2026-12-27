@@ -40,7 +40,12 @@ def headings(reply):
 def test_runner_context(conversation):
     ask, _ = conversation
     ask("Runner 연결 방식이 뭐야?")
-    assert "파일 명세, Runner, API 중 어떤 것을 선택해야 하나요?" in headings(ask("그럼 파일명세 방식과 어떤 차이가 있어?"))
+    compared = ask("그럼 파일명세 방식과 어떤 차이가 있어?")
+    assert "파일 명세, Runner, API 중 어떤 것을 선택해야 하나요?" in headings(compared)
+    data = compared["sections"][0]["data"]
+    assert data["authoritative_guide"] and data["generation_status"] == "extractive_comparison"
+    assert "파일 명세:" in data["answer"] and "Runner:" in data["answer"]
+    assert "외부 API" not in data["answer"]
     ask("Runner를 사용하려면 무엇을 준비해야 해?")
     ask("연결이 제대로 됐는지 어떻게 확인해?")
     assert "login 이 실패해요. (LINK_CODE_INVALID 등)" in headings(ask("그 과정에서 인증 오류가 발생하면 어떻게 해야 해?"))

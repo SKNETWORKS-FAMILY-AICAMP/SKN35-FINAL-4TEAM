@@ -41,6 +41,8 @@ def _focused_headings(question: str) -> tuple[str, ...]:
     """Keep the applicable connection-specific evidence together, not generic result/Trace FAQs."""
     if question.startswith(f"{TOPIC}:") or is_access_policy_question(question):
         return (HEADING,)
+    if question.startswith("Runner와 파일 명세 비교:"):
+        return ("파일 명세, Runner, API 중 어떤 것을 선택해야 하나요?",)
     if question.startswith("정식 리포트 항목:"):
         return ("정식 리포트에서 무엇을 확인할 수 있나요?",)
     if question.startswith("Runner login 연결 코드 인증 오류 해결:"):
@@ -272,10 +274,23 @@ def retrieve(query: dict) -> dict:
     if not hits:
         return {"lines": ["문서에서 관련 사용법을 찾지 못했어요. 질문을 더 구체적으로 알려 주세요."],
                 "citations": [], "found": False}
-    return {
+    data = {
         "lines": [f"{hit.section.heading}\n{hit.section.text}" for hit in hits],
         "citations": [{"path": hit.section.path, "heading": hit.section.heading,
                        "document_version": hit.section.document_version, "content_sha256": hit.section.content_sha256}
                       for hit in hits],
         "found": True,
     }
+    # A two-way contextual comparison must not turn into the third connection method.
+    # Extract both verbatim, from the retrieved public manual, rather than asking
+    # a generative model to decide which subjects the user meant.
+    if query.get("text", "").startswith("Runner와 파일 명세 비교:"):
+        for hit in hits:
+            if hit.section.heading != "파일 명세, Runner, API 중 어떤 것을 선택해야 하나요?":
+                continue
+            pair = [re.sub(r"^\d+\. ", "", line) for line in hit.section.text.splitlines()
+                    if re.match(r"^\d+\. (?:파일 명세|Runner):", line)]
+            if len(pair) == 2 and any(line.startswith("Runner:") for line in pair):
+                return {**data, "answer": "\n".join(pair), "generation_status": "extractive_comparison",
+                        "authoritative_guide": True}
+    return data

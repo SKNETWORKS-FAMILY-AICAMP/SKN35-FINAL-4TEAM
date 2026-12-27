@@ -897,3 +897,59 @@ def test_preparation_preserves_split_and_factual_baseline(monkeypatch, split):
     assert saved.status_code == 200, saved.text
     assert saved.json()["pending"]["kind"] == "draft"
     assert backend.exps[1]["starts"] == 0
+
+
+def test_runner_pair_comparison_bypasses_generator(monkeypatch):
+    store, saver = ExperimentStore(), InMemorySaver()
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "1")
+    monkeypatch.setenv("SLOTAGENT_GUIDE_ROUTING_V2", "1")
+    monkeypatch.setenv("SLOTAGENT_GUIDE_SEARCH_MODE", "A")
+    monkeypatch.setenv("SLOTAGENT_CHAT_MODEL", "fake")
+    question = "Runner 연결 방식이 뭐야?"
+    data = chat.guide.retrieve({"text": question})
+    quote = data["lines"][0].partition("\n")[2][:80]
+    model = FakeModel([Reply(text=json.dumps({"answer": quote, "sources": [{"id": 1, "quote": quote}]}))])
+    monkeypatch.setattr(chat, "ProviderModel", lambda: model)
+    monkeypatch.setattr(chat.db, "get_database_url", lambda: "unused")
+    monkeypatch.setattr(chat.runtime, "checkpointer", lambda _: nullcontext(saver))
+    with TestClient(eng_app.create_app(connect=lambda: nullcontext(store))) as client:
+        first = client.post("/api/chat/ask", json={"text": question}).json()
+        response = client.post("/api/chat/ask", json={"text": "그럼 파일명세 방식과 어떤 차이가 있어?",
+                                                     "thread_id": first["thread_id"]})
+        assert response.status_code == 200
+        data = response.json()["sections"][0]["data"]
+        assert data["generation_status"] == "extractive_comparison"
+        assert "Runner:" in data["answer"] and "파일 명세:" in data["answer"] and "외부 API" not in data["answer"]
+        assert len(model.requests) == 1
+
+
+def test_postgres_one_template_statistical_followups(experiment, engine_db, monkeypatch):
+    from test_eng_completion import grading, run
+
+    conn, ids = experiment
+    run(conn, *ids["trials"])
+    analysis_id = analyze(conn, grading(conn, ids))
+    experiment_id = ids["experiment"]
+    build_report(conn, analysis_id, "unified")
+    owner, = conn.execute("SELECT created_by FROM sa_experiments WHERE experiment_id=%s", (experiment_id,)).fetchone()
+    monkeypatch.setenv("SLOTAGENT_USER_ID", str(owner))
+    monkeypatch.setenv("SLOTAGENT_GUIDE_ROUTING_V2", "1")
+    monkeypatch.delenv("SLOTAGENT_CHAT_MODEL", raising=False)
+    options = conninfo_to_dict(engine_db)
+    database = quote(options.pop("dbname"), safe="")
+    monkeypatch.setenv("DATABASE_URL", f"postgresql:///{database}?{urlencode(options)}")
+    client = TestClient(eng_app.create_app(connect=lambda: psycopg.connect(engine_db, autocommit=True)))
+    first = client.post("/api/chat/ask", json={"text": "비용과 응답시간을 비교해줘", "experiment_id": experiment_id})
+    assert first.status_code == 200, first.text
+    thread = first.json()["thread_id"]
+    result = client.post("/api/chat/ask", json={"text": "그 차이가 통계적으로 유의미해?", "thread_id": thread})
+    assert result.status_code == 200, result.text
+    data = result.json()["sections"][0]["data"]
+    assert data["analysis_id"] == analysis_id and data["diagnostic_only"]
+    assert len(data["metrics"]) == 2 and all("통계적 유의성을 판단할 수 없어요" in line for line in data["metrics"])
+    next_run = client.post("/api/chat/ask", json={"text": "이 결과를 바탕으로 추가 실험이 필요한지 알려줘.", "thread_id": thread})
+    assert next_run.status_code == 200, next_run.text
+    data = next_run.json()["sections"][0]["data"]
+    assert data["analysis_id"] == analysis_id and data["diagnostic_only"] and not data["trials"]
+    assert any("다음 실험:" in line for line in data["metrics"])
+    assert conn.execute("SELECT count(*) FROM sa_comparisons WHERE analysis_id=%s", (analysis_id,)).fetchone()[0] == 1

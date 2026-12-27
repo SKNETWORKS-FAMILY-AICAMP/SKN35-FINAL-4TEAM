@@ -115,6 +115,7 @@ export type ResultAnswer = { message: string } | {
   analysis_id: number;
   report_ids: number[];
   report_only?: boolean;
+  diagnostic_only?: boolean;
   summary?: boolean;
   verdict: string | null;
   metrics: string[];

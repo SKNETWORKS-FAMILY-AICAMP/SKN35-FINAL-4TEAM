@@ -237,6 +237,7 @@ def ask(request: Request, body: Question):
                                                    section["data"])}
             if section.get("kind") == "guide" and isinstance(section.get("data"), dict)
             and not section["data"].get("authoritative_policy")
+            and not section["data"].get("authoritative_guide")
             else section
             for section in answer["sections"]
         ]}

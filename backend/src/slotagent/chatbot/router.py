@@ -143,7 +143,8 @@ def _context_guide(text: str, topic: str | None, last_connection: str | None) ->
         topic = last_connection
     if topic in {"Runner", _RUNNER_SEQUENCE, _RUNNER_DOCTOR}:
         if re.search(r"파일\s*명세", text) and re.search(r"차이|비교", text):
-            return f"Runner, 파일 명세, 외부 API 연결 방식 차이: {text}"
+            return (f"Runner, 파일 명세, 외부 API 연결 방식 차이: {text}"
+                    if re.search(r"\bapi\b|세\s*가지|3\s*가지", text, re.I) else f"Runner와 파일 명세 비교: {text}")
         if not _CONNECTION_GUIDE.search(text) and re.search(r"인증\s*오류|로그인\s*(?:실패|오류)", text):
             return f"Runner login 연결 코드 인증 오류 해결: {text}"
         if _GUIDE_RECAP.search(text) or _GUIDE_RETURN.search(text):
@@ -241,7 +242,8 @@ def classify_rules(text: str, labels=()) -> dict:
         matched.add("status")
     if _PREP.search(body):
         matched.add("prep")
-    statistics_question = any(pattern.search(body) for pattern in STATISTIC_PATTERNS.values())
+    statistics_question = bool(_SIGNIFICANCE.search(body)) or any(
+        pattern.search(body) for pattern in STATISTIC_PATTERNS.values())
     if _RESULT.search(body) or statistics_question or re.search(r"(?:그|아까)\s*(?:그\s*)?후보", body):
         matched.add("result")
     if _GUIDE.search(body):

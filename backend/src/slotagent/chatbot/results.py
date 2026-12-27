@@ -4,7 +4,7 @@ import re
 from decimal import Decimal
 
 from slotagent.api.eng_experiments import comparisons_for_analysis
-from slotagent.chatbot.statistics import STATISTIC_PATTERNS, statistic_lines
+from slotagent.chatbot.statistics import SIGNIFICANCE_PATTERN, STATISTIC_PATTERNS, significance_lines, statistic_lines
 from slotagent.common.checks import CheckError
 from slotagent.engine.advance import final_analysis_id
 from slotagent.orchestrator.brain import METRICS, VERDICTS
@@ -74,7 +74,8 @@ def answer(
     if candidates:
         overview = True
     report_request = "report_download" in (aspects or ())
-    if not report_request and not chosen and not overview and not detectable_question and not statistics:
+    if (not report_request and not chosen and not overview and not detectable_question
+            and not statistics and not SIGNIFICANCE_PATTERN.search(question)):
         return {"message": "이 실험의 판정, 성공률, 비용, 응답 시간 또는 실패 근거를 질문해 주세요."}
 
     analysis_id = final_analysis_id(conn, experiment_id)
@@ -133,6 +134,19 @@ def answer(
         if re.search(rf"(?<![A-Za-z0-9_]){re.escape(row['label'])}(?![A-Za-z0-9_])", question, re.I)
     })
     scoped = [row for row in comparisons if not candidate_labels or row["label"] in candidate_labels]
+    if SIGNIFICANCE_PATTERN.search(question) and not (cause_question or hold_question or
+                                                     set(aspects or ()) & {"cause", "failed_trials", "paired_trials"}):
+        requested = chosen or ["success_rate"]
+        details = significance_lines(scoped, requested)
+        details += [metric_line(row) for row in scoped
+                    if row["metric"] in requested and row["diff"] is not None and row["n_tasks"] > 0]
+        return {
+            "experiment_id": experiment_id, "analysis_id": analysis_id,
+            "report_ids": [report_id for report_id, _ in reports],
+            "verdict": None, "diagnostic_only": True, "metrics": details,
+            "notes": list(dict.fromkeys(note for _, content in reports for note in content.get("premises", []))),
+            "trials": [],
+        }
     if statistics and not (cause_question or hold_question or
                            set(aspects or ()) & {"cause", "failed_trials", "paired_trials"}):
         # Explicit diagnostic queries need only stored comparison rows. Do not
@@ -144,7 +158,7 @@ def answer(
         return {
             "experiment_id": experiment_id, "analysis_id": analysis_id,
             "report_ids": [report_id for report_id, _ in reports],
-            "verdict": None, "metrics": details or ["저장된 비교 통계가 없어요."],
+            "verdict": None, "diagnostic_only": True, "metrics": details or ["저장된 비교 통계가 없어요."],
             "notes": list(dict.fromkeys(note for _, content in reports for note in content.get("premises", []))),
             "trials": [],
         }

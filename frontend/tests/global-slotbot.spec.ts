@@ -315,3 +315,25 @@ test("old assistant display branding is normalized without editing user question
   await expect(widget.locator(".global-slotbot-answer")).toContainText("SlotBot과 SlotBot 안내:");
   await expect(widget.locator(".global-slotbot-answer code")).toHaveText("ChatBot");
 });
+
+
+test("statistical diagnostic does not imply missing verdict or trial history", async ({ page }) => {
+  await mockApi(page, () => 10, []);
+  await page.route("**/api/chat/ask", route => route.fulfill({ json: {
+    thread_id: thread, message: "", next_action: null, sections: [{
+      kind: "result", available: true, data: {
+        experiment_id: 7, analysis_id: 11, report_ids: [21], verdict: null, diagnostic_only: true,
+        metrics: ["평가 유형이 1개뿐이라 신뢰구간을 산출할 수 없습니다."], notes: [], trials: [],
+      },
+    }],
+  } }));
+  await page.goto("/");
+  await page.getByRole("button", { name: "SlotBot에게 묻기", exact: true }).click();
+  const widget = page.getByRole("complementary", { name: "SlotBot 채팅" });
+  await widget.getByRole("textbox").fill("그 차이가 통계적으로 유의미해?");
+  await widget.getByRole("button", { name: "질문 보내기" }).click();
+  await expect(widget.getByText("결과 해석", { exact: true })).toBeVisible();
+  await expect(widget).toContainText("평가 유형이 1개뿐");
+  await expect(widget).not.toContainText("리포트에 종합 판정이 없어요");
+  await expect(widget).not.toContainText("확인할 수 있는 채점 기록이 없어요");
+});

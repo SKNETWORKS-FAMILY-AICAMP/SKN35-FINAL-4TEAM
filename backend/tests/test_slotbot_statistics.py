@@ -1,7 +1,7 @@
 import pytest
 
 from slotagent.chatbot.router import classify_rules
-from slotagent.chatbot.statistics import statistic_lines
+from slotagent.chatbot.statistics import significance_lines, statistic_lines
 
 
 @pytest.mark.parametrize(("question", "aspect"), [
@@ -66,3 +66,25 @@ def test_secondary_metrics_use_saved_ratios_and_time_basis():
     assert "기준 5.00초, 후보 4.00초" in lines[0]
     assert "0.800배 (95% 구간 0.700~0.900배)" in lines[1]
     assert "전체 경과 시간" in lines[2]
+
+
+def test_legacy_one_template_hold_recommends_more_types_without_inventing_plan():
+    row = {"label": "B", "baseline_label": "A", "metric": "success_rate", "verdict": "hold",
+           "n_templates": 1, "reason": "템플릿 1개라 신뢰구간을 낼 수 없음"}
+    lines = statistic_lines([row], {"next_experiment"})
+    assert "평가 유형을 추가해야" in lines[0] and "추정하지 않습니다" in lines[0]
+    assert row["reason"] in lines[1]
+    assert "평가 유형을 추가해야" not in statistic_lines([{**row, "verdict": "reject"}], {"next_experiment"})[0]
+    assert "평가 유형을 추가해야" not in statistic_lines([{**row, "n_templates": 8}], {"next_experiment"})[0]
+
+
+def test_significance_explains_missing_metrics_and_one_template_without_fabrication():
+    row = {"label": "B", "baseline_label": "A", "metric": "success_rate", "n_templates": 1,
+           "diff": 0, "ci_low": -1, "ci_high": 1}
+    lines = significance_lines([row], ["cost_per_success", "latency_p50"])
+    assert len(lines) == 2 and all("통계적 유의성을 판단할 수 없어요" in line for line in lines)
+    assert "평가 유형이 1개뿐" in significance_lines([row], ["success_rate"])[0]
+    row.update(n_templates=8, ci_low=-0.1, ci_high=0.2)
+    assert "0이 포함" in significance_lines([row], ["success_rate"])[0]
+    row.update(ci_low=0.05)
+    assert "유의성을 확정하지 않습니다" in significance_lines([row], ["success_rate"])[0]

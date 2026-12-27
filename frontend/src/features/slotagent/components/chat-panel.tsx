@@ -229,8 +229,8 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
           const metrics = result.summary ? result.metrics.slice(0, 5) : result.metrics;
           const notes = result.summary ? result.notes.slice(0, 1) : result.notes;
           return <div key="result">
-            <p><strong>판정</strong> {result.verdict ?? "리포트에 종합 판정이 없어요."}</p>
-            <h3>근거 수치</h3>
+            {!result.diagnostic_only && <p><strong>판정</strong> {result.verdict ?? "리포트에 종합 판정이 없어요."}</p>}
+            <h3>{result.diagnostic_only ? "결과 해석" : "근거 수치"}</h3>
             {metrics.length ? <ul>{metrics.map((line, i) => <li key={i}>{line}</li>)}</ul>
               : <p>해당 질문의 비교 수치가 저장되어 있지 않아요.</p>}
             {notes.map((note) => <p key={note}>{note}</p>)}
@@ -242,8 +242,8 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
                 {result.metrics.slice(metrics.length).map((line, i) => <p key={i}>{line}</p>)}
                 {result.notes.slice(notes.length).map((note) => <p key={note}>{note}</p>)}
               </details>}
-            <h3>실행 기록</h3>
-            {result.trials.length === 0 && <p>확인할 수 있는 채점 기록이 없어요.</p>}
+            {!result.diagnostic_only && <h3>실행 기록</h3>}
+            {!result.diagnostic_only && result.trials.length === 0 && <p>확인할 수 있는 채점 기록이 없어요.</p>}
             {result.trials.map((trial) => <details key={trial.trial_id}>
               <summary>{trial.cited ? "리포트 근거" : "실행 사례"} · 과제 #{trial.task_id} · 시행 #{trial.trial_id} · 후보 {trial.label} · {trial.success ? "성공" : "실패"}</summary>
               {trial.first_fail_type && <p>첫 실패 유형 {trial.first_fail_type}</p>}
