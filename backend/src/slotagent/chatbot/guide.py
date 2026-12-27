@@ -37,6 +37,24 @@ _API_RESULTS = "API A/B 비교에서 어떤 결과를 볼 수 있나요?"
 _API_LIMITS = "API 비교에서 왜 점수나 승자가 나오지 않나요?"
 
 
+_RUNNER_START_HEADINGS = (
+    "Runner 연결은 어떤 순서로 하나요?",
+    "연결 코드는 어디서 받고, 얼마나 쓸 수 있나요?",
+    "doctor 는 무엇을 확인하나요?",
+)
+
+
+def _runner_start_request(question: str) -> bool:
+    """Recognize a complete positive connection-start request, not a troubleshooting or execution request."""
+    return bool(re.fullmatch(
+        r"(?:runner|러너)\s*(?:방식으로|로|를\s*사용해(?:서)?)?\s*"
+        r"(?:(?:내\s*|제\s*)?에이전트(?:를|을)?\s*)?연결\s*"
+        r"(?:하고\s*싶(?:어(?:요)?|습니다|다)|하려고\s*해(?:요)?)"
+        r"[.!?？\s]*",
+        unicodedata.normalize("NFKC", question).strip(), re.I,
+    ))
+
+
 def _runner_verification(question: str) -> bool:
     return bool(
         re.search(r"runner|러너", question, re.I)
@@ -61,6 +79,8 @@ def _focused_headings(question: str) -> tuple[str, ...]:
         return ("GitHub에서 파일 명세를 가져올 수 있나요?", "파일 명세 연결: JSON 또는 YAML만 올리면 되나요?")
     if question.startswith("파일 명세: 등록") and re.search(r"비교 실험", question):
         return ("파일 명세를 어떻게 등록하나요?", "정식 실험 초안은 어떻게 만드나요?", "처음 사용한다면 어떤 순서로 진행하나요?")
+    if _runner_start_request(question):
+        return _RUNNER_START_HEADINGS
     if question.startswith("Runner doctor 점검:") or _runner_verification(question):
         return ("doctor 는 무엇을 확인하나요?",)
     methods = sum(bool(re.search(pattern, question, re.I)) for pattern in (r"파일\s*명세|구성\s*명세", r"runner|러너", r"외부\s*api|api\s*연결"))
@@ -302,6 +322,16 @@ def retrieve(query: dict) -> dict:
                 return {**data, "answer": "\n".join(pair), "generation_status": "extractive_comparison",
                         "authoritative_guide": True}
     text = query.get("text", "")
+    if _runner_start_request(text) and {hit.section.heading for hit in hits} == set(_RUNNER_START_HEADINGS):
+        # Ground the whole linking sequence in the three retrieved public FAQs,
+        # rather than letting the generator stop after obtaining a connection code.
+        return {**data, "authoritative_guide": True, "answer":
+                "Runner 방식은 다음 순서로 연결하면 됩니다.\n"
+                "1. 웹의 내 에이전트에서 Runner 방식으로 등록한 에이전트의 연결 코드 받기를 누르세요. "
+                "코드는 10분 동안 한 번만 사용할 수 있어요.\n"
+                "2. Runner PC의 PowerShell에서 본인의 모델 API 키를 환경 변수로 설정하고 login을 실행한 뒤 연결 코드를 붙여 넣으세요.\n"
+                "3. login 때 사용한 프로필과 준비한 MCP 설정 파일로 doctor를 실행해 모든 점검이 PASS인지 확인하세요. "
+                "연결 확인에는 run을 실행할 필요가 없어요. 인증정보는 채팅에 입력하지 마세요."}
     if _runner_verification(text) and any(hit.section.heading == "doctor 는 무엇을 확인하나요?" for hit in hits):
         return {**data, "authoritative_guide": True, "answer":
                 "Runner PC에서 login을 완료한 뒤 doctor를 실행해 주세요. "

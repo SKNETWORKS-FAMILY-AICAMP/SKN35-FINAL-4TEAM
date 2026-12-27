@@ -932,6 +932,27 @@ def test_runner_pair_comparison_bypasses_generator(monkeypatch):
         assert len(model.requests) == 1
 
 
+def test_runner_start_guide_bypasses_generator(monkeypatch):
+    store, saver = ExperimentStore(), InMemorySaver()
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "1")
+    monkeypatch.setenv("SLOTAGENT_GUIDE_ROUTING_V2", "1")
+    monkeypatch.setenv("SLOTAGENT_GUIDE_SEARCH_MODE", "C2")
+    monkeypatch.setenv("SLOTAGENT_CHAT_MODEL", "fake")
+    model = FakeModel([])
+    monkeypatch.setattr(chat, "ProviderModel", lambda: model)
+    monkeypatch.setattr(chat.db, "get_database_url", lambda: "unused")
+    monkeypatch.setattr(chat.runtime, "checkpointer", lambda _: nullcontext(saver))
+    with TestClient(eng_app.create_app(connect=lambda: nullcontext(store))) as client:
+        response = client.post("/api/chat/ask", json={"text": "Runner 방식으로 에이전트를 연결하고 싶어."})
+        assert response.status_code == 200
+        answer = response.json()
+        assert answer["route"] == "guide"
+        data = answer["sections"][0]["data"]
+        assert data["authoritative_guide"]
+        assert all(word in data["answer"] for word in ("연결 코드 받기", "login", "doctor", "PASS"))
+        assert not model.requests
+
+
 def test_postgres_one_template_statistical_followups(experiment, engine_db, monkeypatch):
     from test_eng_completion import grading, run
 

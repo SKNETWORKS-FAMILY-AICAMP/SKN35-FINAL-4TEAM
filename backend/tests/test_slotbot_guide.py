@@ -121,3 +121,25 @@ def test_aws_short_subscription_questions(index, question):
     hits = index.search(question)
     assert hits[0].section.heading == "실험 결과와 리포트는 언제까지 조회할 수 있나요?"
     assert "7일" in hits[0].section.text and "기간 제한 없이" in hits[0].section.text
+
+
+@pytest.mark.parametrize("mode", ["A", "B", "C0", "C2"])
+@pytest.mark.parametrize("question", ["Runner 방식으로 에이전트를 연결하고 싶어.", "러너로 연결하고 싶어요."])
+def test_runner_start_answer_is_complete_and_grounded(monkeypatch, mode, question):
+    monkeypatch.setenv("SLOTAGENT_GUIDE_SEARCH_MODE", mode)
+    result = guide.retrieve({"text": question})
+    assert result["found"] and result["authoritative_guide"]
+    assert {item["heading"] for item in result["citations"]} == set(guide._RUNNER_START_HEADINGS)
+    assert result["answer"].index("연결 코드 받기") < result["answer"].index("login") < result["answer"].index("doctor")
+    assert "PASS" in result["answer"] and "채팅에 입력하지 마세요" in result["answer"]
+
+
+@pytest.mark.parametrize("question", [
+    "Runner 방식으로 에이전트를 연결하고 싶지 않아.",
+    "Runner 연결 오류가 발생했어.",
+    "Runner 방식으로 에이전트를 연결하고 싶어. 실험을 실행해줘.",
+    "Runner 연결 방식이 뭐야?",
+    "파일 명세로 에이전트를 연결하고 싶어.",
+])
+def test_runner_start_rule_does_not_capture_other_intents(question):
+    assert not guide._runner_start_request(question)

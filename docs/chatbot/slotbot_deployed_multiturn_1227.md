@@ -72,3 +72,11 @@
 - Strengthened both six-turn Runner scenarios, report scope and policy tests, added focused payload and actual PostgreSQL assertions; existing owner checks, access checks, audits, approval and grading unchanged. No migration or frontend changes.
 - Focused offline tests 14 passed; broader selected regression 310 passed, 3 skipped, 11 deselected (DB-dependent tests excluded); Ruff and diff check passed.
 - Attempted fresh isolated native PostgreSQL, but initdb exceeded 120 seconds before pytest could start; Docker Desktop daemon was unavailable. No production DB or Neon used. Real PostgreSQL and live AWS 42-turn test remain outstanding. Do not push before the PostgreSQL gate passes.
+
+
+## Runner start completeness follow-up (2026-12-27 KST)
+
+- Prior AWS full run after 5568324a: 41/42 pass, 1 partial, 0 failed, all five earlier defects resolved. The remaining 7/T1 linking request sometimes stopped at the connection-code issue step.
+- Only guide retrieval/answer presentation changed: an explicit positive Runner connection-start request selects the three existing public FAQs and returns a bounded answer including one-time code issuance, local login and doctor PASS without running an experiment. The full-utterance rule avoids negatives, troubleshooting, other connection methods, and compound execution requests. No DB schema, evaluation, permissions, workflow, approval, frontend, or router changes.
+- Strengthened 7/T1 regression, added retrieval-mode and scope guards plus API generator-bypass test. Focused 15 passed; broader selected offline regression 324 passed, 3 skipped, 11 deselected (database-dependent tests excluded); Ruff and diff check passed.
+- Remote dev base 5568324a and galaxy base fef79074 verified. Keep Galaxy-only demo PDF change separate from dev; prepare non-force atomic push only after real PostgreSQL gate. AWS final 42-turn validation pending.
