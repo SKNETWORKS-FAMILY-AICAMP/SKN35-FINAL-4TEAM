@@ -73,7 +73,8 @@ def test_legacy_one_template_hold_recommends_more_types_without_inventing_plan()
            "n_templates": 1, "reason": "템플릿 1개라 신뢰구간을 낼 수 없음"}
     lines = statistic_lines([row], {"next_experiment"})
     assert "평가 유형을 추가해야" in lines[0] and "추정하지 않습니다" in lines[0]
-    assert row["reason"] in lines[1]
+    assert "추가 실험이 필요해요" in lines[0] and "다른 유형에서도 같은 결과" in lines[0]
+    assert len(lines) == 1 and row["reason"] not in lines[0]
     assert "평가 유형을 추가해야" not in statistic_lines([{**row, "verdict": "reject"}], {"next_experiment"})[0]
     assert "평가 유형을 추가해야" not in statistic_lines([{**row, "n_templates": 8}], {"next_experiment"})[0]
 

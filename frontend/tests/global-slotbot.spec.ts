@@ -345,10 +345,10 @@ test("structured membership table and focused result avoid unrelated cards", asy
     turn++;
     const sections = turn === 1 ? [{ kind: "guide", available: true, data: {
       found: true, answer: "항목 | 무료 | 유료", lines: [], citations: [],
-      table: { headers: ["항목", "무료", "유료"], rows: [["조회 기간", "7일", "제한 없음"]], note: "최초 최종 분석 기준" },
+      table: { headers: ["항목", "무료", "유료"], rows: [["조회 기간", "7일", "제한 없음"], ["정식 외부 에이전트 평가", "이용 불가", "이용 가능"]], note: "최초 최종 분석 기준" },
     }}] : [{ kind: "result", available: true, data: turn === 2 ? {
       experiment_id: 7, analysis_id: 11, report_ids: [21], verdict: null, focused: true, diagnostic_only: true,
-      metrics: ["성공률 차이 +0.0%p"], notes: ["실험 전제"], trials: [],
+      metrics: ["후보 B − 기준 A · 성공률 차이 +0.0%p · 기준 A 100.00% · 후보 B 100.00%"], notes: ["실험 전제"], trials: [],
     } : { experiment_id: 7, analysis_id: 11, report_ids: [21], verdict: "판단 보류", report_only: true,
       metrics: [], notes: [], trials: [] }}];
     await route.fulfill({ json: { thread_id: thread, message: "", next_action: null, sections } });
@@ -364,9 +364,13 @@ test("structured membership table and focused result avoid unrelated cards", asy
   const table = widget.getByRole("table", { name: "회원 정책 비교" });
   await expect(table.getByRole("columnheader", { name: "무료" })).toBeVisible();
   await expect(table.getByRole("cell", { name: "7일" })).toBeVisible();
+  await expect(table.getByRole("rowheader", { name: "정식 외부 에이전트 평가" })).toHaveCSS("word-break", "keep-all");
+  await expect(table.getByRole("rowheader", { name: "정식 외부 에이전트 평가" })).toHaveCSS("overflow-wrap", "normal");
   await ask("성공률 차이");
   const metric = widget.getByRole("article").last();
   await expect(metric).toContainText("성공률 차이 +0.0%p");
+  await expect(metric).toContainText("이번 실험에서 관측된 성공률은 같아요");
+  await expect(metric.locator(".slotbot-result-detail")).toHaveCount(4);
   await expect(metric).not.toContainText("실행 기록");
   await expect(metric).not.toContainText("리포트 PDF 다운로드");
   await expect(metric.getByText("실험 전제")).not.toBeVisible();
@@ -378,4 +382,86 @@ test("structured membership table and focused result avoid unrelated cards", asy
   await expect(report).not.toContainText("판단 보류");
   await expect(report).not.toContainText("성공률 차이");
   await expect(report).toContainText("리포트 PDF 다운로드");
+  const actions = report.locator(".slotbot-answer-actions");
+  await expect(actions).toHaveCSS("justify-content", "center");
+  await expect(actions).toHaveCSS("margin-top", "14px");
+});
+
+test("numbered guidance and unsaved draft conditions stay readable in the chat", async ({ page }) => {
+  let user = 10;
+  await mockApi(page, () => user, []);
+  await page.route("**/api/agents", route => route.fulfill({json: {agents: [
+    {agent_id: 7, name: "IT 운영", archived: false, runner: false, agent_version_id: 130, slots: [{id: 31, name: "도구 구성"}]},
+    {agent_id: 8, name: "보관된 에이전트", archived: true, agent_version_id: 131, slots: [{id: 32, name: "도구"}]},
+  ]}}));
+  await page.route("**/api/packs", route => route.fulfill({json: {packs: [{pack_version_id: 9, name: "IT 운영", version: "v1", dev_tasks: 20, held_tasks: 40}]}}));
+  await page.route("**/api/slots/31/candidates", route => route.fulfill({json: {slot_id: 31, candidates: [
+    {candidate_id: 5, label: "A", name: "기준", component_kind: "tool_bundle", is_baseline: true},
+    {candidate_id: 6, label: "B", name: "도구 검색", component_kind: "tool_search", is_baseline: false},
+    {candidate_id: 7, label: "C", name: "도구 묶음", component_kind: "tool_bundle", is_baseline: false},
+  ]}}));
+  const writes: unknown[] = [];
+  const plans: unknown[] = [];
+  await page.route("**/api/experiments/plan-proposal", route => {
+    plans.push(route.request().postDataJSON());
+    return route.fulfill({json: {n_templates: 1, n_tasks: 2, reps: 1, trials: 4, warnings: []}});
+  });
+  await page.route("**/api/experiments", route => { writes.push(route.request().postDataJSON()); return route.fulfill({json: {experiment_id: 99}}); });
+  const started: unknown[] = [];
+  await page.route("**/api/chat/threads", route => {
+    started.push(route.request().postDataJSON());
+    return route.fulfill({json: {thread_id: thread, pending: {kind: "goal", goal: {text: "IT 운영 에이전트 도구 구성", focus: ["accuracy", "cost", "latency"]}}}});
+  });
+  let turn = 0;
+  await page.route("**/api/chat/ask", route => {
+    turn++;
+    return route.fulfill({ json: turn === 1 ? { thread_id: thread, message: "", next_action: null, sections: [{
+      kind: "guide", available: true, data: { found: true, answer: "1. 연결 코드 받기\n2. login 실행\n3. doctor 확인", lines: [], citations: [] },
+    }] } : { thread_id: thread, message: "대화에서 요청하신 실험 초안 조건을 정리했어요. 아직 저장하거나 실행하지 않았습니다.\n비교 목표: IT 운영 에이전트 도구 구성\n비교 구성: 기준 1개 + 후보 1개\n평가 지표: 성공률, 비용, 지연시간", sections: [{kind: "prep", handed_off: true, draft: {goal: "IT 운영 에이전트 도구 구성", candidate_count: 1, metrics: ["success_rate", "cost_per_success", "latency_p50"]}}], next_action: {label: "실험 준비 화면", href: "/live"} } });
+  });
+  await page.goto("/pricing");
+  await page.getByRole("button", { name: "SlotBot에게 묻기", exact: true }).click();
+  const widget = page.locator("#global-slotbot");
+  await widget.getByRole("textbox").fill("Runner 방식으로 에이전트를 연결하고 싶어.");
+  await widget.getByRole("button", { name: "질문 보내기" }).click();
+  await expect(widget.locator(".slotbot-readable-text")).toBeVisible();
+  expect(await widget.locator(".slotbot-readable-text").textContent()).toContain("\n\n2. login 실행\n\n3. doctor 확인");
+  await widget.getByRole("textbox").fill("지금까지 설정한 조건으로 실험 초안을 만들어줘. 아직 실행하지는 마.");
+  await widget.getByRole("button", { name: "질문 보내기" }).click();
+  const draft = widget.getByRole("article").last();
+  await expect(draft).toContainText("기준 1개 + 후보 1개");
+  await expect(draft).toContainText("성공률, 비용, 지연시간");
+  await expect(draft).toContainText("아직 저장하거나 실행하지 않았습니다");
+  await expect(draft.getByRole("button", {name: "실험 준비 화면"})).toBeVisible();
+  await expect(draft.getByRole("button", {name: "계획 승인 및 초안 저장"})).toHaveCount(0);
+  await draft.getByRole("button", {name: "실험 준비 화면"}).click();
+  await expect(page).toHaveURL(/\/live\?slotbot-draft=1/);
+  const transferred = page.getByRole("region", {name: "SlotBot에서 전달한 실험 초안"});
+  await expect(transferred).toContainText("IT 운영 에이전트 도구 구성");
+  await expect(transferred).toContainText("기준 1개 + 후보 1개");
+  await expect(transferred).toContainText("성공률, 비용, 지연시간");
+  const agent = transferred.getByLabel("등록된 기준 에이전트와 비교 부분");
+  await expect(agent).toHaveValue("");
+  await expect(agent.locator("option")).toHaveCount(2);
+  expect(plans).toHaveLength(0);
+  await agent.selectOption("130:31");
+  const candidate = page.getByRole("checkbox", {name: /도구 검색/});
+  await expect(candidate).not.toBeChecked();
+  await candidate.check();
+  await expect(page.getByRole("checkbox", {name: /도구 묶음/})).toBeDisabled();
+  await page.getByRole("button", {name: "시험 규모 정하기"}).click();
+  await expect(page.getByRole("button", {name: "이대로 저장하기"})).toBeVisible();
+  expect(plans).toEqual([{agent_version_id: 130, slot_id: 31, pack_version_id: 9, candidate_ids: [5, 6]}]);
+  expect(writes).toHaveLength(0);
+  await page.getByRole("button", {name: "SlotBot에게 묻기", exact: true}).click();
+  await widget.getByRole("button", {name: "실험 초안 만들기"}).click();
+  await expect(widget.getByLabel("무엇을 비교하고 싶나요?")).toHaveValue("IT 운영 에이전트 도구 구성");
+  await widget.getByRole("button", {name: "목표 보내기"}).click();
+  await expect(widget.getByRole("button", {name: "목표 확인", exact: true})).toBeVisible();
+  expect(started).toEqual([{agent_version_id: 130, slot_id: 31, pack_version_id: 9, split: "held", selected_candidate_ids: [6], focus: ["accuracy", "cost", "latency"], text: "IT 운영 에이전트 도구 구성", request_id: expect.stringMatching(/^[a-f0-9]{32}$/)}]);
+  expect(writes).toHaveLength(0);
+  user = 11;
+  await page.reload();
+  await expect(transferred).toHaveCount(0);
+  await expect(page.getByText("전달된 초안 조건이 없거나 만료됐어요.", {exact: false})).toBeVisible();
 });

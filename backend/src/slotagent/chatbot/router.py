@@ -436,6 +436,10 @@ def _handoff(state: RouterState) -> dict:
             "priority": scope.get("priority"), "candidates": scope.get("candidates", []),
             "aspects": scope.get("aspects", []),
         }
+    elif scope.get("draft_preferences"):
+        # A draft preference snapshot is not a saved experiment or approval.
+        preferences = scope["draft_preferences"]
+        section["draft"] = {key: preferences[key] for key in ("goal", "candidate_count", "metrics") if key in preferences}
     return section
 
 
@@ -763,14 +767,14 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
         preferences = scope.get("draft_preferences") or {}
         if scope.get("experiment_id") is None and preferences:
             metric_names = {"success_rate": "성공률", "cost_per_success": "비용", "latency_p50": "지연시간"}
-            lines = ["실험 초안 조건을 반영했어요. 아직 저장하거나 실행하지 않았습니다."]
+            lines = ["대화에서 요청하신 실험 초안 조건을 정리했어요. 아직 저장하거나 실행하지 않았습니다."]
             if preferences.get("goal"):
                 lines.append(f"비교 목표: {preferences['goal']}")
             if preferences.get("candidate_count"):
                 lines.append(f"비교 구성: 기준 1개 + 후보 {preferences['candidate_count']}개")
             if preferences.get("metrics"):
                 lines.append("평가 지표: " + ", ".join(metric_names[m] for m in preferences["metrics"]))
-            lines.append("실제 저장하려면 실험 준비 화면에서 등록된 에이전트·슬롯·평가팩·예산을 선택해 주세요.")
+            lines.append("실험 준비 화면에서 이 조건을 이어받을 수 있어요. 등록된 에이전트·슬롯·후보·평가팩을 직접 선택한 뒤 시험 규모를 확인하고 저장해 주세요.")
             updates["message"] = "\n".join(lines)
         return updates
 

@@ -74,3 +74,11 @@ def test_latest_identity_and_summary_are_distinct(stored):
     assert any("성공률 차이" in line for line in summary["metrics"])
     assert not summary["trials"] and not summary["report_ids"]
     assert summary["notes"] == ["실험 전제"]
+
+
+def test_next_experiment_plain_language_preserves_diagnostic_in_details(stored):
+    data = results.answer(stored, 7, 1, "추가 실험이 필요해?", aspects=["next_experiment"])
+    assert data["diagnostic_only"] and data["focused"] and not data["trials"]
+    assert len(data["metrics"]) == 1
+    assert all(word in data["metrics"][0] for word in ("추가 실험이 필요해요", "이유:", "추천:", "추정하지 않습니다"))
+    assert "평가 유형 1개라 신뢰구간 산출 불가" in data["notes"]

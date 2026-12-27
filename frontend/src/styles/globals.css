@@ -530,6 +530,19 @@ body:has(.sticky-actions) .chatfab { bottom: 92px; }
 .global-slotbot .log > article > .m.u { max-width: 90%; overflow-wrap: anywhere; }
 .global-slotbot .global-slotbot-answer { max-width: 100%; overflow-wrap: anywhere; }
 .global-slotbot .global-slotbot-answer ul, .global-slotbot .global-slotbot-answer ol { padding-inline-start: 1.25rem; }
+.slotbot-readable-text { white-space: pre-wrap; line-height: 1.65; }
+.slotbot-answer-actions { display: flex; justify-content: center; text-align: center; margin-top: 14px; }
+.slotbot-result-list { list-style: disc; padding-inline-start: 1.25rem; margin-block: 8px 12px; }
+.slotbot-result-list > li { margin-bottom: 10px; white-space: pre-wrap; line-height: 1.65; }
+.slotbot-result-label, .slotbot-result-detail { display: block; }
+.slotbot-result-detail { margin-top: 4px; }
+.slotbot-policy-scroll { max-width: 100%; overflow-x: auto; }
+.slotbot-policy-table { width: 100%; min-width: 276px; table-layout: auto; }
+.slotbot-policy-table th, .slotbot-policy-table td { word-break: keep-all; overflow-wrap: normal; white-space: normal; line-height: 1.55; }
+.slotbot-policy-table th:first-child { min-width: 94px; }
+.live-draft-preferences { margin: 16px 0; display: grid; gap: 12px; overflow-wrap: anywhere; }
+.live-draft-preferences h2 { font-size: 16px; }
+.live-draft-preferences select { width: 100%; min-width: 0; }
 .global-slotbot .global-slotbot-status { padding: 4px 14px; }
 .global-slotbot .cin input { min-width: 0; flex: 1; }
 .global-slotbot .cin button { flex: none; }
@@ -545,8 +558,8 @@ body:has(.sticky-actions) .global-slotbot { bottom: 154px; }
 .global-slotbot-loading svg { flex: none; animation: slotbot-spin 1s linear infinite; }
 @keyframes slotbot-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .global-slotbot-loading svg { animation: none; } }
-.global-slotbot-suggestions { display: flex; flex-wrap: wrap; gap: 8px; }
-.global-slotbot-suggestions button { text-align: left; white-space: normal; }
+.global-slotbot-suggestions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.global-slotbot-suggestions button { text-align: center; white-space: normal; }
 
 /* 에이전트 비교: 상대 고르기 */
 .opponent-note p + p { margin-top: 4px; }

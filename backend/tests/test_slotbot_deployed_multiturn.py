@@ -54,8 +54,9 @@ def test_runner_context(conversation):
     auth = ask("그 과정에서 인증 오류가 발생하면 어떻게 해야 해?")
     assert "login 이 실패해요. (LINK_CODE_INVALID 등)" in headings(auth)
     data = auth["sections"][0]["data"]
-    assert data["authoritative_guide"] and len(data["answer"]) < 350
+    assert data["authoritative_guide"] and len(data["answer"]) < 450
     assert all(word in data["answer"] for word in ("login", "doctor", "MCP", "오류 코드"))
+    assert all(word in data["answer"] for word in ("LINK_CODE_INVALID", "10분", "같은 프로필", "PASS"))
     assert "doctor 는 무엇을 확인하나요?" in headings(auth)
     assert "Runner 연결은 어떤 순서로 하나요?" in headings(ask("지금까지 설명한 내용을 실행 순서대로 정리해줘"))
 
@@ -84,7 +85,12 @@ def test_unscoped_draft_retains_conditions_without_execution(conversation):
     assert "기준 1개 + 후보 1개" in reply["message"]
     assert "성공률, 비용, 지연시간" in reply["message"]
     assert "아직 저장하거나 실행하지 않았습니다" in reply["message"]
+    assert "실험 준비 화면에서 이 조건을 이어받을 수 있어요" in reply["message"]
     assert not calls and "handoff" not in reply["sections"][0]
+    assert reply["sections"][0]["draft"] == {
+        "goal": "IT 운영 에이전트의 도구 구성을 비교하고 싶어.", "candidate_count": 1,
+        "metrics": ["success_rate", "cost_per_success", "latency_p50"],
+    }
     assert "IT 운영" not in ask("다음 실험 준비해줘", thread_id="new")["message"]
 
 

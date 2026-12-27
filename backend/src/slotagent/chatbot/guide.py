@@ -370,8 +370,9 @@ def retrieve(query: dict) -> dict:
                                       for section in evidence],
                         "authoritative_guide": True, "answer":
                         "인증 오류는 어느 단계에서 발생했는지에 따라 해결 방법이 달라요.\n"
-                        "- login: 연결 코드가 만료되거나 이미 사용되었다면 새 코드를 받아 다시 로그인하세요.\n"
-                        "- doctor: 프로필, 서버 주소, Runner 토큰, 모델 API 키와 MCP 설정을 점검하세요.\n"
-                        "- 모델 호출 또는 MCP 연결: 해당 모델 API 키나 MCP 인증 설정을 확인하세요.\n"
+                        "- login에서 LINK_CODE_INVALID: 코드가 틀렸거나 만료(10분)되었거나 이미 사용된 경우예요. 웹에서 새 연결 코드를 받아 다시 login 하세요.\n"
+                        "- doctor에서 인증 실패: login 때와 같은 프로필·서버 주소인지 확인하고, 실패 코드에 따라 Runner 토큰이나 모델 API 키 환경 변수를 확인하세요.\n"
+                        "- MCP 인증 실패: MCP 설정에 필요한 인증 환경 변수가 같은 PowerShell 창에 설정돼 있는지 확인하세요.\n"
+                        "수정한 뒤 doctor를 다시 실행해 모든 항목이 PASS인지 확인하세요.\n"
                         "오류가 난 단계와 오류 코드(비밀값 제외)를 알려주세요. 점검이 통과하기 전에는 run을 실행하지 마세요."}
     return data
