@@ -7,10 +7,10 @@ import { exampleLimits, explainVerdict, rangeText, REGRESSION_LIMIT, signed } fr
 /** 예시 결과의 한계를 한곳에서 말한다. 판정 바로 아래에 두고, 나머지 화면에서는 되풀이하지 않는다. */
 export function ExampleLimits({ comparison }: { comparison: DemoComparison }) {
   const changed = comparison.design && (comparison.design.tasks !== 46 || comparison.design.repeats !== 2);
-  return <section className="result-limits" aria-label="이 결과의 한계">
+  return <section className="result-limits" aria-label="결과 해석 시 유의사항"><h2>결과 해석 시 유의사항</h2>
     <p><span className="pill a">예시 데이터</span> <b>46문제를 2번씩 푼 이전 기록이에요.</b> 고른 에이전트로 새로 시험한 결과가 아니에요. 모델은 GPT-4.1 mini 한 가지이고, 채점이 맞는지 다시 확인하기 전이에요. 한 달 비용은 하루 {comparison.dailyCalls.toLocaleString("ko-KR")}번 쓴다고 가정했어요.</p>
     {changed && <p>저장한 비교 계획은 {comparison.design!.tasks}문제 × {comparison.design!.repeats}번이에요. 실제 숫자는 시험 기능을 연결한 뒤 볼 수 있어요.</p>}
-    <details><summary>알아 둘 점 전체 보기</summary><ul>{exampleLimits.map(([title, text]) => <li key={title}><strong>{title}</strong> {text}</li>)}<li><strong>실제로 연결하거나 돈이 나가지 않아요.</strong> 내 에이전트 설정도 바꾸지 않아요.</li></ul></details>
+    <ul>{exampleLimits.map(([title, text]) => <li key={title}><strong>{title}</strong> {text}</li>)}<li><strong>실제로 연결하거나 돈이 나가지 않아요.</strong> 내 에이전트 설정도 바꾸지 않아요.</li></ul>
   </section>;
 }
 

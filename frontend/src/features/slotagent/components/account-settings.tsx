@@ -17,10 +17,9 @@ type SectionId = (typeof SECTIONS)[number][0];
 
 /** 설정 화면. 서버 API 가 있는 것(계정·요금제)은 서버 값을, 나머지는 이 브라우저에 저장된 값을 보여 준다.
  *  받쳐 줄 API 가 없는 설정(보관 기간, 비용 상한 등)은 눌러도 아무 일도 없는 칸이 되므로 넣지 않는다. */
-export function AccountSettings({ me, theme, onTheme, detail, onDetail, dailyCalls, onDailyCalls, preference, onPreference, historyCount, onExport, onClearHistory, onRegister }: {
+export function AccountSettings({ me, theme, onTheme, dailyCalls, onDailyCalls, preference, onPreference, historyCount, onExport, onClearHistory, onRegister }: {
   me: Me;
   theme: "light" | "dark"; onTheme: (value: "light" | "dark") => void;
-  detail: boolean; onDetail: (value: boolean) => void;
   dailyCalls: number; onDailyCalls: (value: number) => void;
   preference: Preference; onPreference: (value: Preference) => void;
   historyCount: number; onExport: () => void; onClearHistory: () => void; onRegister: () => void;
@@ -49,9 +48,6 @@ export function AccountSettings({ me, theme, onTheme, detail, onDetail, dailyCal
 
       {shown("settings-display") && <Section id="settings-display" title="화면" note="이 브라우저에만 적용돼요.">
         <Row title="테마"><Segmented label="테마" value={theme} options={[["light", "밝게"], ["dark", "어둡게"]]} onChange={onTheme} /></Row>
-        <Row title="결과 보기 방식" note="쉽게 보기는 판정과 이유만, 자세히 보기는 범위와 문항별 결과까지 보여 줘요.">
-          <Segmented label="결과 보기 방식" value={detail ? "detail" : "easy"} options={[["easy", "쉽게 보기"], ["detail", "자세히 보기"]]} onChange={(v) => onDetail(v === "detail")} />
-        </Row>
       </Section>}
 
       {shown("settings-defaults") && <Section id="settings-defaults" title="비교 기본값" note="새 비교를 시작할 때 미리 채워져요. 비교마다 바꿀 수 있어요.">

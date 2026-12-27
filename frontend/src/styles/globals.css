@@ -815,3 +815,23 @@ body:has(.sticky-actions) .slotbot-launcher + .chat.open { bottom: 168px; height
 .receipt-tech summary { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .receipt-tile { transition: none; } .receipt-tile:hover { transform: none; } }
 @media (max-width: 720px) { .receipt-tiles { grid-template-columns: 1fr 1fr; gap: 8px; } .receipt-tile { padding: 11px 12px; } .receipt-tile b { font-size: 14px; } .receipt-tile span { margin-top: 4px; } }
+
+/* One result reading order: summary -> KPIs -> next step -> detailed evidence. */
+.demo-result-screen .single-result-summary { display:block; }
+.single-result-action { border-left:4px solid var(--brand); background:var(--subtle); margin:20px 0; }
+.single-result-action h2 { margin:0 0 8px; }
+.single-result-analysis { margin-top:24px; }
+.single-result-analysis .result-checks-title { margin:18px 0 10px; padding-top:14px; border-top:1px solid var(--line); }
+.single-result-analysis .result-checks { margin-top:12px; }
+.live-result-screen .live-verdict { margin:20px 0; padding:28px 32px; }
+.live-result-screen .live-verdict[data-verdict="adopt"] { border-color:var(--green); background:var(--greenSoft); }
+.live-result-screen .live-verdict[data-verdict="hold"] { border-color:var(--amber); background:var(--amberSoft); }
+.live-result-screen .live-verdict[data-verdict="reject"] { border-color:var(--red); background:var(--redSoft); }
+.live-verdict-label { font-size:36px; font-weight:700; color:var(--ink); margin:0 0 8px; }
+.live-result-screen .result-summary { color:var(--ink); font-size:17px; font-weight:600; margin-top:12px; }
+.live-result-screen .result-target { color:var(--ink2); }
+.live-result-screen .result-kpis { gap:16px; margin:8px 0 20px; }
+.live-result-screen .result-kpi strong { font-size:20px; white-space:normal; overflow-wrap:anywhere; }
+.live-result-screen .card li { margin:8px 0; overflow-wrap:anywhere; }
+.live-result-screen .card table { word-break:keep-all; overflow-wrap:anywhere; }
+@media(max-width:760px) { .live-result-screen .live-verdict { padding:20px; } .live-verdict-label { font-size:28px; } .live-result-screen .result-kpis { grid-template-columns:1fr; } }
