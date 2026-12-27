@@ -97,6 +97,9 @@ def test_result_chat_matches_generated_final_report(experiment, engine_db, monke
     assert content["detail"]["pilot_comparisons"][0]["hold_reason"] in hold["metrics"][0]
     assert hold["verdict"] == "판단 보류"
     assert (hold["experiment_id"], hold["analysis_id"], hold["report_ids"]) == (experiment_id, analysis_id, [report_id])
+    focused_hold = results.answer(conn, experiment_id, owner, "왜 판단 보류인가요?", aspects=["hold_reason"])
+    assert focused_hold["focused"] and focused_hold["verdict"] is None
+    assert not focused_hold["report_ids"] and not focused_hold["trials"]
     assert any("차이 -100" in line and "%p" in line and "신뢰구간 산출 불가" in line for line in hold["metrics"])
     assert any(trial["cited"] and trial["trial_id"] == ids["trials"][1] for trial in hold["trials"])
     assert any("신뢰구간 산출 불가" in line for line in answer["metrics"])
@@ -186,6 +189,9 @@ def test_result_chat_scopes_verdict_cost_and_trials_by_candidate(bigger, engine_
     assert " · 기준 A 20.00원 · 후보 B 4.00원" in cost_line
     assert all("후보 C" not in line for line in measured["metrics"])
     assert {trial["label"] for trial in measured["trials"]} == {"B"}
+    focused_cost = results.answer(conn, experiment_id, owner, "후보 B 비용", aspects=["cost_per_success"], candidates=["B"])
+    assert focused_cost["focused"] and focused_cost["verdict"] is None
+    assert not focused_cost["report_ids"] and not focused_cost["trials"]
     a = client.post(url, json={"text": "후보 B 성공률 결론과 격리 미확인 제외 건수"}).json()
     assert a["metrics"] and all("후보 C" not in line for line in a["metrics"])
     stored_metrics = comparisons_for_analysis(conn, analysis_id, include_values=True, include_statistics=True)

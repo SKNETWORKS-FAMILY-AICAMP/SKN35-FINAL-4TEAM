@@ -248,8 +248,10 @@ def answer(
     requested_aspects = set(aspects or ())
     only_metrics = bool(chosen) and not (requested_aspects - set(topics) - {"overview"})
     only_hold = hold_question and not chosen and not (requested_aspects - {"hold_reason", "verdict", "overview"})
-    if (only_metrics or only_hold) and not (cause_question or statistics or detectable_question
+    if aspects and (only_metrics or only_hold) and not (cause_question or statistics or detectable_question
                                            or re.search(r"실행\s*기록|실패\s*(?:문항|시행)|상세|전체", question)):
+        # Only the intent-classified chat path requests focused presentation. The
+        # legacy questions endpoint omits aspects and retains its full result contract.
         # Keep safety/evaluation premises available, but do not attach unrelated verdict,
         # trial cards, or PDF links to an individual metric question.
         if only_hold:
