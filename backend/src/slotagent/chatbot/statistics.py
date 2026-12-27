@@ -35,7 +35,8 @@ def significance_lines(rows: list[dict], metrics: list[str]) -> list[str]:
             n = row.get("n_templates")
             lo, hi = row.get("ci_low"), row.get("ci_high")
             if n is not None and n < 2:
-                detail = f"평가 유형이 {n}개뿐이라 신뢰구간을 산출할 수 없고, 통계적 유의성을 판단할 수 없어요."
+                detail = (f"평가 유형이 {n}개뿐이라 신뢰구간(차이의 불확실성 범위)을 산출할 수 없어 "
+                          "통계적 유의성을 판단할 수 없어요. 이번 결과만으로 두 에이전트의 실력이 다르다고 단정할 수 없습니다.")
             elif row.get("diff") is None or lo is None or hi is None or n is None:
                 detail = "저장된 차이 또는 신뢰구간이 없어 통계적 유의성을 판단할 수 없어요."
             elif lo <= 0 <= hi:
@@ -69,21 +70,22 @@ def statistic_lines(rows: list[dict], aspects: set[str]) -> list[str]:
                     )
                     cost_text = (f"추정 {cost:,.2f}원" if cost is not None
                                  and "추정 불가" not in (row.get("reason") or "") else "추정 불가")
-                    detail = (f"새 실험 전체 유형 {total}개, 현재 대비 추가 유형 {templates}개, "
-                              f"추가 문항 {tasks}개, 추가 비용 {cost_text}. "
-                              "기존 실험에 추가하여 재판정하는 뜻이 아니며 성공률 결론 기준입니다."
+                    detail = (f"더 확실한 성공률 비교를 위해 새 실험을 권장해요.\n"
+                              f"평가 유형: 전체 유형 {total}개 (현재 대비 추가 유형 {templates}개)\n"
+                              f"추가 문항 {tasks}개 · 추가 비용 {cost_text}\n"
+                              "새 실험을 설계하기 위한 참고값이며, 기존 실험의 판정을 변경하는 것은 아니에요."
                               if None not in (total, templates, tasks) else "저장된 필요량이 불완전합니다.")
                 elif (not status and row.get("verdict") == "hold"
                       and row.get("n_templates") == 1
                       and re.search(r"신뢰구간|표본", row.get("reason") or "")):
-                    detail = ("평가 유형이 1개뿐이라 신뢰구간을 산출할 수 없습니다. "
-                              "판단을 위해 새 실험에서 평가 유형을 추가해야 합니다. "
-                              "정확한 추가 유형·문항 수와 비용은 저장된 계획이 없어 추정하지 않습니다.")
+                    detail = ("추가 실험이 필요해요.\n"
+                              "이유: 평가 유형이 1개뿐이라 다른 유형에서도 같은 결과가 나올지 알 수 없어요. "
+                              "신뢰구간(차이의 불확실성 범위)도 계산할 수 없습니다.\n"
+                              "추천: 새 실험에서 더 다양한 평가 유형을 추가해야 합니다.\n"
+                              "추가 유형·문항 수와 비용은 저장된 계획이 없어 추정하지 않습니다.")
                 else:
                     detail = NEXT_STATUS.get(status, "저장된 다음 실험 계획 없음")
                 lines.append(f"{prefix} · 다음 실험: {detail}")
-                if (status or (row.get("verdict") == "hold" and row.get("n_templates") == 1)) and row.get("reason"):
-                    lines.append(f"{prefix} · 판단 보류 및 표본 설계 참고: {row['reason']}")
             if "isolation_unverified" in aspects:
                 count = ((row.get("exclusions") or {}).get("by_reason") or {}).get("isolation_unverified")
                 detail = f"{count}개 시행 쌍" if count is not None else "저장된 집계 없음"

@@ -185,11 +185,14 @@ def answer(
         details += [metric_line(row) for row in scoped
                     if row["metric"] in {"cost_per_success", "latency_p50"} and row["metric"] in chosen
                     and row["diff"] is not None and row["n_tasks"] > 0]
+        diagnostic_notes = [row["reason"] for row in scoped if row["metric"] == "success_rate"
+                            and row.get("reason") and "next_experiment" in statistics]
         return {
             "experiment_id": experiment_id, "analysis_id": analysis_id,
             "report_ids": [report_id for report_id, _ in reports],
             "verdict": None, "diagnostic_only": True, "focused": True, "metrics": details or ["저장된 비교 통계가 없어요."],
-            "notes": list(dict.fromkeys(note for _, content in reports for note in content.get("premises", []))),
+            "notes": list(dict.fromkeys([*(note for _, content in reports for note in content.get("premises", [])),
+                                         *diagnostic_notes])),
             "trials": [],
         }
     selected = [row for row in scoped if not chosen or row["metric"] in chosen]
@@ -201,7 +204,12 @@ def answer(
     verdict_rows = [row for row in scoped if row["verdict"] is not None]
     if hold_question:
         hold_reasons = [
-            f"후보 {row['label']} · {row['reason'] or '저장된 판단 보류 사유가 없어요.'}"
+            f"후보 {row['label']} · 판단 보류: " + (
+                "평가 유형이 1개뿐이라 신뢰구간 산출 불가 상태예요. "
+                "다른 유형에서도 비슷한 결과가 나올지 알 수 없어서 지금은 후보를 채택할지 결정하기 어려워요."
+                if aspects and row.get("n_templates") == 1 and re.search(r"신뢰구간|표본", row.get("reason") or "")
+                else row['reason'] or '저장된 판단 보류 사유가 없어요.'
+            )
             for row in verdict_rows if row["metric"] == "success_rate" and row["verdict"] == "hold"
         ]
         lines[:0] = hold_reasons or ["이 분석에 판단 보류로 기록된 비교가 없습니다."]

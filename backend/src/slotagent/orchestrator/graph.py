@@ -68,6 +68,8 @@ class OrchState(TypedDict, total=False):
     user_id: int
     text: str
     comparison_context: dict         # server-verified result handoff; not a run approval
+    selected_candidate_ids: list[int]  # explicit user selections, revalidated against current slot
+    selected_focus: list[str]          # explicit preference, not a change to evaluation metrics
     agent_version_id: int
     slot_id: int
     pack_version_id: int
@@ -171,7 +173,11 @@ def run_hash(state: OrchState) -> str:
 def build(backend: Backend, brain: Brain) -> StateGraph:
     def goal(state: OrchState):
         try:
-            goal = brain.goal(state["text"])
+            if state.get("selected_focus"):
+                goal = {"text": state["text"], "focus": list(dict.fromkeys(
+                    f for f in state["selected_focus"] if f in ("accuracy", "cost", "latency")))}
+            else:
+                goal = brain.goal(state["text"])
             context = state.get("comparison_context")
             if context:
                 axes = {"cost_per_success": "cost", "success_rate": "accuracy", "latency_p50": "latency"}
@@ -208,15 +214,20 @@ def build(backend: Backend, brain: Brain) -> StateGraph:
         others = [r for r in rows if not r["is_baseline"]]
         if len(base) != 1 or not others:
             return _blocked("candidates", "no_candidates", {"baseline": len(base), "others": len(others)})
-        try:
-            picked = brain.pick(state["goal"], rows)
-        except ModelError as e:
-            return _blocked("candidates", "model_error", str(e))
         allowed = {r["candidate_id"] for r in others}
-        # LLM 이 고른 값은 코드가 거른 목록 안에서만, 순서 유지
-        ids = [i for i in dict.fromkeys(x for x in picked.get("candidate_ids", []) if _is_id(x)) if i in allowed][:MAX_PICK]
-        if not ids:
-            return _blocked("candidates", "no_pick", picked.get("reason"))
+        if "selected_candidate_ids" in state:
+            ids = state["selected_candidate_ids"]
+            if not _valid_pick({"baseline": base[0], "allowed": sorted(allowed)}, base + ids):
+                return _blocked("candidates", "no_pick", "선택한 후보를 현재 슬롯에서 확인할 수 없습니다.")
+        else:
+            try:
+                picked = brain.pick(state["goal"], rows)
+            except ModelError as e:
+                return _blocked("candidates", "model_error", str(e))
+            # LLM 이 고른 값은 코드가 거른 목록 안에서만, 순서 유지
+            ids = [i for i in dict.fromkeys(x for x in picked.get("candidate_ids", []) if _is_id(x)) if i in allowed][:MAX_PICK]
+            if not ids:
+                return _blocked("candidates", "no_pick", picked.get("reason"))
         # Only describe actual IDs; model-generated reasons may contradict the fixed baseline.
         def candidate_label(candidate_id):
             row = next(r for r in rows if r["candidate_id"] == candidate_id)

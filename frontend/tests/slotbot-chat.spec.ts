@@ -97,7 +97,7 @@ test("SlotBot keeps the same thread for follow-ups and hands off to approved pre
   const first = "후보 B가 C보다 싼데 왜 보류야? 실패한 문항도 보여줘";
   await input.fill(first);
   await send.click();
-  await expect(chat.getByText("후보 B · 성공 1건당 풀이 비용 4원")).toBeVisible();
+  await expect(chat.locator(".slotbot-result-list li").filter({hasText: "후보 B"}).filter({hasText: "성공 1건당 풀이 비용 4원"})).toBeVisible();
   await expect(chat.getByText("실패 시행 #44")).toBeVisible();
   await expect(chat.getByText("출처 · 실험 #7 · 분석 #11 · 리포트 #21")).toHaveCount(0);
 
@@ -109,7 +109,7 @@ test("SlotBot keeps the same thread for follow-ups and hands off to approved pre
   const followUp = "아까 그 후보는?";
   await input.fill(followUp);
   await send.click();
-  await expect(chat.getByText("후보 B · 판단 보류")).toBeVisible();
+  await expect(chat.locator(".slotbot-result-list li").filter({hasText: "후보 B"}).filter({hasText: "판단 보류"})).toBeVisible();
   expect(questions).toEqual([
     { text: first, thread_id: null, experiment_id: 7, request_id: expect.stringMatching(/^[a-f0-9]{32}$/) },
     { text: followUp, thread_id: thread, experiment_id: 7, request_id: expect.stringMatching(/^[a-f0-9]{32}$/) },

@@ -908,6 +908,40 @@ def test_preparation_preserves_split_and_factual_baseline(monkeypatch, split):
     assert backend.exps[1]["starts"] == 0
 
 
+@pytest.mark.parametrize("selected,valid", [([3], True), ([2, 3], True), ([99], False), ([1], False), ([2, 2], False)])
+def test_imported_draft_uses_explicit_selection_and_unchanged_approvals(monkeypatch, selected, valid):
+    store, saver, backend = ExperimentStore(), InMemorySaver(), MemBackend()
+
+    class NoGuessBrain(FakeBrain):
+        def goal(self, text):
+            raise AssertionError("Explicit focus must be preserved")
+
+        def pick(self, goal, candidates):
+            raise AssertionError("Explicit candidates must not be replaced by the LLM")
+
+    compiled = graph.build(backend, NoGuessBrain()).compile(checkpointer=saver)
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "1")
+    monkeypatch.setattr(intake_chat, "_session", lambda _: nullcontext((store, compiled)))
+    client = TestClient(eng_app.create_app(connect=lambda: nullcontext(store)))
+    started = client.post("/api/chat/threads", json={"text": "IT 운영 도구 구성", "agent_version_id": 11,
+                          "slot_id": 12, "pack_version_id": 13, "split": "held",
+                          "selected_candidate_ids": selected, "focus": ["accuracy", "cost", "latency"]})
+    assert started.status_code == 200, started.text
+    data = started.json()
+    assert data["pending"]["goal"]["focus"] == ["accuracy", "cost", "latency"]
+    assert not backend.proposal_reqs and not backend.exps
+    path = f"/api/chat/threads/{data['thread_id']}/answers"
+    plan = client.post(path, json={"kind": "goal", "action": "approve"}).json()["pending"]
+    if not valid:
+        assert plan["kind"] == "blocked" and not backend.proposal_reqs and not backend.exps
+        return
+    assert plan["kind"] == "plan" and plan["summary"]["candidates"] == [1, *selected]
+    assert backend.proposal_reqs[0]["candidate_ids"] == [1, *selected] and not backend.exps
+    saved = client.post(path, json={"kind": "plan", "action": "approve", "approval_hash": plan["hash"]})
+    assert saved.status_code == 200, saved.text
+    assert saved.json()["pending"]["kind"] == "draft" and backend.exps[1]["starts"] == 0
+
+
 def test_runner_pair_comparison_bypasses_generator(monkeypatch):
     store, saver = ExperimentStore(), InMemorySaver()
     monkeypatch.setenv("SLOTAGENT_USER_ID", "1")
@@ -951,6 +985,35 @@ def test_runner_start_guide_bypasses_generator(monkeypatch):
         assert data["authoritative_guide"]
         assert all(word in data["answer"] for word in ("연결 코드 받기", "login", "doctor", "PASS"))
         assert not model.requests
+
+
+def test_postgres_unscoped_draft_preferences_are_audited_without_creating_experiment(experiment, engine_db, monkeypatch):
+    conn, ids = experiment
+    owner, = conn.execute("SELECT created_by FROM sa_experiments WHERE experiment_id=%s", (ids["experiment"],)).fetchone()
+    monkeypatch.setenv("SLOTAGENT_USER_ID", str(owner))
+    monkeypatch.setenv("SLOTAGENT_GUIDE_ROUTING_V2", "1")
+    monkeypatch.delenv("SLOTAGENT_CHAT_MODEL", raising=False)
+    options = conninfo_to_dict(engine_db)
+    database = quote(options.pop("dbname"), safe="")
+    monkeypatch.setenv("DATABASE_URL", f"postgresql:///{database}?{urlencode(options)}")
+    before, = conn.execute("SELECT count(*) FROM sa_experiments").fetchone()
+    client = TestClient(eng_app.create_app(connect=lambda: psycopg.connect(engine_db, autocommit=True)))
+    thread = None
+    for question in ("IT 운영 에이전트의 도구 구성을 비교하고 싶어.", "기준 에이전트와 후보 에이전트 2개를 비교할래.",
+                     "성공률과 비용을 중심으로 평가하고 싶어.", "지연시간도 평가 항목에 추가해줘.",
+                     "후보는 하나로 줄이고 싶어.", "지금까지 설정한 조건으로 실험 초안을 만들어줘. 아직 실행하지는 마."):
+        reply = client.post("/api/chat/ask", json={"text": question, "thread_id": thread})
+        assert reply.status_code == 200, reply.text
+        data = reply.json()
+        thread = data["thread_id"]
+        assert data["route"] == "prep"
+    snapshot = data["sections"][0]["draft"]
+    assert snapshot == {"goal": "IT 운영 에이전트의 도구 구성을 비교하고 싶어.", "candidate_count": 1,
+                        "metrics": ["success_rate", "cost_per_success", "latency_p50"]}
+    restored = client.get(f"/api/chat/history/{thread}").json()
+    last = [m for m in restored["messages"] if m["role"] == "assistant"][-1]
+    assert json.loads(last["content"])["sections"][0]["draft"] == snapshot
+    assert conn.execute("SELECT count(*) FROM sa_experiments").fetchone()[0] == before
 
 
 def test_postgres_one_template_statistical_followups(experiment, engine_db, monkeypatch):

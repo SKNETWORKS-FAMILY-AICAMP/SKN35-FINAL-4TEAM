@@ -47,6 +47,8 @@ class StartRequest(BaseModel):
     slot_id: Id
     pack_version_id: Id
     split: Literal["dev", "held"] | None = None
+    selected_candidate_ids: Annotated[list[Id], Field(min_length=1, max_length=2)] | None = None
+    focus: Annotated[list[Literal["accuracy", "cost", "latency"]], Field(max_length=3)] | None = None
     request_id: RequestId | None = None
 
 
