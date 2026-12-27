@@ -29,6 +29,7 @@ from slotagent.common.checks import CheckError
 from slotagent.common.hashing import canonical_hash
 from slotagent.common.snapshot import model_names
 from slotagent.engine import advance
+from slotagent.engine.eng_tool_check import check_practice_tools
 from slotagent.engine.lock import lock_and_enqueue
 
 router = APIRouter(prefix="/api/experiments")
@@ -176,6 +177,7 @@ def run_quote(conn, experiment_id: int) -> dict:
     ).fetchone()
     if state != "draft":
         raise CheckError("not_lockable", ["초안 상태에서만 실행 비용을 확인할 수 있습니다."])
+    check_practice_tools(conn, experiment_id)  # 비용을 승인하기 전에 먼저 알림. 시작할 때 lock 에서 다시 봄
     rows = conn.execute(
         """SELECT config_hash, config_snapshot
            FROM sa_experiment_candidates WHERE experiment_id=%s ORDER BY experiment_candidate_id""",

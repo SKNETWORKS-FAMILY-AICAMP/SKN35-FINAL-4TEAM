@@ -87,8 +87,26 @@ export type Draft = {
 // 처음 부르면 만들기 시작, 다시 부르면 상태나 결과
 export const makeDrafts = (id: number) =>
   call<{ status: "running" | "done" | "failed"; drafts: Draft[]; slot_id: number; agent_version_id: number }>(`${base(id)}/drafts`, "POST");
-export type Pack = { pack_version_id: number; name: string; version: string; dev_tasks: number; held_tasks: number };
+export type Pack = { pack_version_id: number; name: string; version: string; dev_tasks: number; held_tasks: number;
+  task_types?: number; services?: string[]; examples?: string[] };
+// 내 조회 도구가 평가팩 연습 서버와 맞는지. fit 이 null 이면 미리 알 수 없음(러너 등)
+export type PackFit = { read_tools: number; matched: number; mismatched: string[] };
+export const listPackFits = (slotId: number) =>
+  call<{ fits: { pack_version_id: number; fit: PackFit | null }[] }>(`/api/slots/${slotId}/pack-fit`, "GET", undefined, "no-store").then((data) => data.fits);
 export const listPacks = () => call<{ packs: Pack[] }>("/api/packs", "GET", undefined, "no-store").then((data) => data.packs);
+// 내 도구 서버로 문제를 만들고 비교하기. 서버는 저장하지 않으므로 문제를 화면이 갖고 있다가 다시 보낸다
+export type OwnTools = { servers: string[]; read_tools: number; purpose: string; public_only: boolean; draft_limit_krw: number; compare_limit_krw: number };
+export type OwnTask = { code: string; prompt: string; expected: Record<string, unknown>; evidence: Record<string, unknown> };
+export type OwnServers = Record<string, { url: string; token?: string }>;
+export type OwnCompare = { tasks_compared: number; tasks_left_out: string[]; data_changed: string[];
+  setups: { candidate_id: number; name: string; passed: number; tried: number; avg_cost_krw: number | null; better_than_first: string[]; worse_than_first: string[] }[] };
+export type OwnJob<T> = { status: "running" | "done" | "failed"; result?: T; message?: string; spent_krw?: number };
+export const getOwnTools = (slotId: number) => call<OwnTools>(`/api/slots/${slotId}/own-tasks`, "GET", undefined, "no-store");
+export const draftOwnTasks = (slotId: number, body: { servers: OwnServers; purpose: string; count: number }) =>
+  call<{ job_id: string }>(`/api/slots/${slotId}/own-tasks/draft`, "POST", body);
+export const compareOwnTasks = (slotId: number, body: { servers: OwnServers; tasks: OwnTask[]; candidate_ids: number[]; reps: number }) =>
+  call<{ job_id: string }>(`/api/slots/${slotId}/own-tasks/compare`, "POST", body);
+export const getOwnTasksJob = <T>(jobId: string) => call<OwnJob<T>>(`/api/own-tasks/${jobId}`, "GET", undefined, "no-store");
 // "에이전트 전체" 자리에서 겨룰 상대. own=false 는 다른 사용자가 공개한 에이전트(지시문은 오지 않음). 역할이 안 맞는 것은 서버가 뺌
 export type Opponent = { agent_version_id: number; name: string; own: boolean };
 export const listOpponents = (slotId: number) =>

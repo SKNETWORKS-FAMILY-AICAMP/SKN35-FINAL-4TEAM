@@ -27,6 +27,7 @@ from jsonschema import Draft202012Validator
 
 from slotagent.common import contracts
 from slotagent.engine import fixed_tools
+from slotagent.engine.eng_tool_check import comparable
 from slotagent.engine.loop import RunCancelled, ToolEnvironmentError, ToolExecutionError
 
 log = logging.getLogger(__name__)
@@ -284,6 +285,7 @@ class StdioTools:
         self._lock = Lock()
         self._io = None
         self.request_sent = Event()
+        self.secrets = None   # 화면에서 받은 접속 키. 있으면 env 이름을 이 서버의 환경 변수에서 찾지 않음
 
     @property
     def state(self):
@@ -345,12 +347,13 @@ class StdioTools:
                 deadline = time.monotonic() + self.startup_timeout_sec
                 if self._cancelled():
                     raise RunCancelled("MCP 시작이 취소됐습니다.")
-                missing = [key for key in self.env_names if not os.environ.get(key)]
+                source = os.environ if self.secrets is None else self.secrets
+                missing = [key for key in self.env_names if not source.get(key)]
                 if missing:
                     raise ToolEnvironmentError(detail=f"서버에 넘길 환경 변수가 없음: {', '.join(missing)}")
-                if any(len(os.environ[key]) < MIN_SECRET for key in self.env_names):
+                if any(len(source[key]) < MIN_SECRET for key in self.env_names):
                     raise ToolEnvironmentError(detail=f"서버에 넘길 환경 변수 값이 {MIN_SECRET}자보다 짧음")
-                self.environment.update({key: os.environ[key] for key in self.env_names})
+                self.environment.update({key: source[key] for key in self.env_names})
                 self._launch()
                 result = self._rpc(
                     "initialize",
@@ -395,9 +398,6 @@ class StdioTools:
                     ):
                         raise ToolEnvironmentError(detail="도구 목록 형식이 맞지 않음")
                     actual[entry["name"]] = entry["inputSchema"]
-
-                def comparable(schema):
-                    return {key: value for key, value in schema.items() if key != "$schema"}
 
                 if any(
                     name not in actual or comparable(actual[name]) != comparable(tool["parameters"])
@@ -769,6 +769,11 @@ class LocalStdioConfig:
         self.timeout_sec = _duration(5.0 if timeout_sec is None else timeout_sec)
         self.startup_timeout_sec = _duration(startup_timeout_sec)
 
+    def _http(self, name, tools, options):
+        from slotagent.engine.eng_http_mcp import HttpTools  # 순환 import 방지
+
+        return HttpTools(self.commands[name][0], self.headers[name], tools, **options)
+
     @contextmanager
     def open(self, snapshot, *, cancel_signals=(), execution=None):
         grouped = {}
@@ -796,9 +801,7 @@ class LocalStdioConfig:
                     "check": self.checks[name],
                 }
                 if name in self.headers:
-                    from slotagent.engine.eng_http_mcp import HttpTools  # 순환 import 방지
-
-                    client = HttpTools(self.commands[name][0], self.headers[name], tools, **options)
+                    client = self._http(name, tools, options)
                 else:
                     argv = bind_task_code(self.commands[name], execution)
                     if name in self.working_dirs:

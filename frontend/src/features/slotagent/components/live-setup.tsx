@@ -3,15 +3,20 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { ListCandidatesResponse, PlanProposalRequest, PlanProposalResponse, RegisterAgentResponse } from "@/types/contracts";
-import { ApiError, autoCandidates, createExperiment, listAgents, listCandidates, listOpponents, listPacks, proposePlan, registerAgent, registerCandidate, type Agent, type Opponent, type Pack, type SlotBotDraftPreferences } from "../api";
+import { ApiError, autoCandidates, createExperiment, listAgents, listCandidates, listOpponents, listPackFits, listPacks, proposePlan, registerAgent, registerCandidate, type Agent, type Opponent, type Pack, type PackFit, type SlotBotDraftPreferences } from "../api";
 import { getAccount } from "../auth";
 import { clearSlotBotDraft, draftMetricLabels, readSlotBotDraft } from "../slotbot-draft";
+import { OwnTools } from "./own-tools";
 import { usePublishSlotBotSetup } from "./slotbot-setup-context";
 
 // 실제 API 로 등록 → 후보 → 계획 제안 → 초안. 입력은 계약 모양 JSON 그대로 (검사는 백엔드가 함).
 function parse(text: string): unknown {
   try { return JSON.parse(text); } catch { throw new Error("JSON 형식이 올바르지 않아요."); }
 }
+
+const serviceNames: Record<string, string> = { github: "GitHub", slack: "Slack", db: "DB 지표", ops: "운영 상태·장애", calendar: "변경 일정", queue: "메시지 큐",
+  backup: "백업", scheduler: "예약 작업", monitor: "모니터링", billing: "비용", web: "웹 페이지" };
+const packFits = (fit?: PackFit | null) => !fit || fit.matched === fit.read_tools;
 
 const practiceSizes = [1, 5, 10, 30];
 // 문항은 유형 순서로 오므로, 앞에서만 자르지 않고 고르게 건너뛰며 골라 한 유형에 몰리지 않게 한다.
@@ -28,6 +33,8 @@ export function LiveSetup() {
   const [packId, setPackId] = useState("");
   const [packs, setPacks] = useState<Pack[] | null>(null);
   const [packError, setPackError] = useState("");
+  const [ownTools, setOwnTools] = useState(false); // 평가팩 대신 내 도구 서버로 문제를 만들어 비교
+  const [fits, setFits] = useState<{ slot: number; byPack: Map<number, PackFit | null> } | null>(null);
   const [request, setRequest] = useState<PlanProposalRequest | null>(null);
   const [proposal, setProposal] = useState<PlanProposalResponse | null>(null);
   const [experimentId, setExperimentId] = useState<number | null>(null);
@@ -119,6 +126,15 @@ export function LiveSetup() {
   useEffect(() => {
     if (slotId === null) return;
     let current = true;
+    listPackFits(slotId).then((found) => {
+      if (current) setFits({ slot: slotId, byPack: new Map(found.map((item) => [item.pack_version_id, item.fit])) });
+    }, () => {}); // 못 불러와도 고를 수 있고, 시작 전에 서버가 다시 대조한다
+    return () => { current = false; };
+  }, [slotId]);
+
+  useEffect(() => {
+    if (slotId === null) return;
+    let current = true;
     listCandidates(slotId).then(
       (result) => { if (current) { setCandidateList(result); setCandidateError(""); } },
       (reason: Error) => { if (current) setCandidateError(reason.message); },
@@ -130,6 +146,9 @@ export function LiveSetup() {
   const slot = agent?.slots.find((s) => s.slot_id === slotId) ??
     (registered && carriedBaseline ? { slot_id: registered.slot, baseline_candidate_id: carriedBaseline.candidate_id } : null);
   const versionId = agent?.agent_version_id ?? registered?.version;
+  const pack = packs?.find((item) => String(item.pack_version_id) === packId);
+  const fitOf = (id: number) => fits?.slot === slotId ? fits.byPack.get(id) : undefined;
+  const fit = pack && fitOf(pack.pack_version_id);
   const focusAxes = {success_rate: "accuracy", cost_per_success: "cost", latency_p50: "latency"} as const;
   usePublishSlotBotSetup(!smoke && versionId && slot && extra.length > 0 && countMatches && Number.isSafeInteger(Number(packId)) && Number(packId) > 0
     ? { agent_version_id: versionId, slot_id: slot.slot_id, pack_version_id: Number(packId), split: practice ? "dev" : "held",
@@ -306,12 +325,22 @@ export function LiveSetup() {
       <div className="field"><label htmlFor="pack">시험 문제 세트</label>
         <select id="pack" value={packId} disabled={!packs?.length} aria-describedby="pack-note" onChange={(e) => { setPackId(e.target.value); setProposal(null); setExperimentId(null); }}>
           <option value="">{packs || packError ? "시험 문제 세트를 골라 주세요" : "불러오고 있어요"}</option>
-          {packs?.map((pack) => <option key={pack.pack_version_id} value={pack.pack_version_id}>{pack.name} · {pack.version} · 최종 평가 {pack.held_tasks}문항, 연습 {pack.dev_tasks}문항 (#{pack.pack_version_id})</option>)}
+          {packs?.map((pack) => <option key={pack.pack_version_id} value={pack.pack_version_id}>{pack.name} · {pack.version} · 최종 평가 {pack.held_tasks}문항, 연습 {pack.dev_tasks}문항 (#{pack.pack_version_id}){packFits(fitOf(pack.pack_version_id)) ? "" : " · 내 도구와 안 맞아요"}</option>)}
         </select>
         <p id="pack-note" className="small muted mt-1">후보들이 똑같이 풀 문제 묶음이에요. 에이전트가 하는 일과 맞는 것을 골라 주세요.</p>
+        {pack && <div className="small mt-4" aria-label="고른 문제 세트 소개" role="group">
+          {!!pack.services?.length && <p><b>다루는 일</b> {pack.services.map((name) => serviceNames[name] ?? name).join(", ")}{pack.task_types ? ` · 문제 종류 ${pack.task_types}가지` : ""}</p>}
+          {!!pack.examples?.length && <><p className="mt-1"><b>이런 문제가 나와요</b> (연습 문항의 예)</p>
+            <ul className="list-disc pl-5">{pack.examples.map((text) => <li key={text}>{text.replace(/\{[^{}]+\}/g, "○○")}</li>)}</ul></>}
+          {fit && packFits(fit) && <p role="status" className="mt-1">내 조회 도구 {fit.read_tools}개를 모두 쓸 수 있어요.</p>}
+          {fit === null && <p role="status" className="mt-1 muted">내 도구와 맞는지는 여기서 미리 알 수 없어요.</p>}
+          {fit && !packFits(fit) && <p role="alert" className="err mt-1">이 문제 세트로는 시작할 수 없어요. 내 조회 도구 {fit.read_tools}개 중 {fit.read_tools - fit.matched}개가 이 세트의 연습 도구와 달라요({fit.mismatched.join(", ")}{fit.read_tools - fit.matched > fit.mismatched.length ? " 등" : ""}). 등록한 에이전트는 그대로 있으니 다른 문제 세트를 고르거나, 아래에서 내 도구로 문제를 만들어 주세요.</p>}
+        </div>}
+        <label className="opt mt-2"><input type="checkbox" checked={ownTools} disabled={busy} onChange={(e) => { setOwnTools(e.target.checked); setProposal(null); setExperimentId(null); }} />
+          <span>내 도구로 만든 문제로 시험하기 <span className="small muted">문제 세트가 내 도구와 안 맞을 때 써요. 채택 판정은 나오지 않아요.</span></span></label>
         {packError && <p role="alert" className="err">시험 문제 세트 목록을 불러오지 못했어요. {packError}</p>}
         {packs?.length === 0 && <p role="status">지금 쓸 수 있는 시험 문제 세트가 없어요.</p>}</div>
-      {!wholeAgent && <fieldset disabled={busy} className="live-split">
+      {!wholeAgent && !ownTools && <fieldset disabled={busy} className="live-split">
         <legend>어떤 목적으로 풀까요?</legend>
         {[{ dev: false, title: "최종 평가 문항", note: "후보로 바꿀지 결정할 때 골라요." },
           { dev: true, title: "연습 문항", note: "틀린 문제를 보면서 후보를 다듬을 때 골라요." }].map(({ dev, title, note }) =>
@@ -320,7 +349,7 @@ export function LiveSetup() {
             <span>{title} <span className="small muted">{note}</span></span>
           </label>)}
       </fieldset>}
-      {!wholeAgent && practice && <div className="field mt-2"><label htmlFor="practice-size">연습 문항 수</label>
+      {!wholeAgent && !ownTools && practice && <div className="field mt-2"><label htmlFor="practice-size">연습 문항 수</label>
         <select id="practice-size" value={size} disabled={busy} aria-describedby="practice-size-note"
           onChange={(e) => { setSize(Number(e.target.value)); setProposal(null); setExperimentId(null); }}>
           <option value={0}>전체</option>
@@ -376,7 +405,11 @@ export function LiveSetup() {
         ))}
       </dl>}
     </section>}
-    {slot && extra.length > 0 && <section className="live-sec">
+    {slot && ownTools && <section className="live-sec">
+      <h2>{num(first + 2)}내 도구로 문제 만들고 비교하기</h2>
+      <OwnTools key={slot.slot_id} slotId={slot.slot_id} candidateIds={extra} />
+    </section>}
+    {slot && !ownTools && extra.length > 0 && <section className="live-sec">
       <h2>{num(first + 2)}시험 규모 확인</h2>
       <p className="small muted">고른 내용에 맞춰 몇 문제를 몇 번 풀지 정해 드려요.</p>
       {estimates.some((c) => c.tool_tokens) && <dl className="friendly-facts">
@@ -390,7 +423,7 @@ export function LiveSetup() {
         ))}
       </dl>}
       {!countMatches && <p className="small muted">요청한 후보 {candidateLimit}개를 선택해 주세요. 현재 {candidateCount}개 선택했어요.</p>}
-      <Button onClick={propose} disabled={busy || restrictedSelection || !countMatches}>시험 규모 정하기</Button>
+      <Button onClick={propose} disabled={busy || restrictedSelection || !countMatches || !packFits(fit)}>시험 규모 정하기</Button>
       {proposal?.warnings?.map((w) => <p key={w} className="banner mt-4">{w}</p>)}
     </section>}
     </div>
@@ -399,12 +432,12 @@ export function LiveSetup() {
       <dl>
         <div><dt>비교 기준</dt><dd>{baselineName ?? "불러오고 있어요"}</dd></div>
         <div><dt>{wholeAgent ? "상대 에이전트" : "비교할 후보"}</dt>{pickedNames.length ? <dd>{pickedNames.join(" · ")}</dd> : <dd className="is-empty">아직 안 골랐어요</dd>}</div>
-        <div><dt>시험 문제</dt>{packId ? <dd>세트 #{packId} · {practice ? (smoke ? `연습 ${size}문항` : "연습") : "최종 평가"}</dd> : <dd className="is-empty">아직 안 정했어요</dd>}</div>
+        <div><dt>시험 문제</dt>{ownTools ? <dd>내 도구로 만든 문제</dd> : packId ? <dd>세트 #{packId} · {practice ? (smoke ? `연습 ${size}문항` : "연습") : "최종 평가"}</dd> : <dd className="is-empty">아직 안 정했어요</dd>}</div>
       </dl>
       {proposal ? <div className="live-plan"><b>제안된 시험 규모</b>
         <p>{proposal.n_tasks}문제를 {proposal.reps}번씩, 도구 {request?.candidate_ids.length ?? extra.length + 1}개 → 총 {proposal.trials.toLocaleString("ko-KR")}번 풀어요</p>
         {!smoke && <small>문제 종류 {proposal.n_templates}가지</small>}</div>
-        : <p className="small muted">후보를 고르고 ‘시험 규모 정하기’를 누르면 여기에 나와요.</p>}
+        : <p className="small muted">{ownTools ? "결과는 왼쪽 아래에 바로 나와요. 저장되지 않으니 필요하면 따로 적어 두세요." : "후보를 고르고 ‘시험 규모 정하기’를 누르면 여기에 나와요."}</p>}
       {proposal && (experimentId
         ? <Button onClick={() => { window.location.href = `/?experiment=${experimentId}`; }}>실행 화면으로 가기</Button>
         : <Button onClick={create} disabled={busy || restrictedSelection || !countMatches}>이대로 저장하기</Button>)}

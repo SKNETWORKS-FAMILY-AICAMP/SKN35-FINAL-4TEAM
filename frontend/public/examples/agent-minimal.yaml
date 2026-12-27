@@ -14,15 +14,28 @@ version:
     services:                    # 도구가 연결된 서비스
     - code: github
       name: GitHub
+    mcp_servers:                 # 도구를 주는 MCP 서버. 비교에서는 연습 서버(it-ops-v02)를 써요
+    - name: it-ops-v02
+      package: it-ops-fair-dev
+      version: 0.5.0-350-1223-held20.1
+      transport: stdio
     tools:                       # 에이전트가 쓰는 도구를 모두 적어요
     - name: list_releases
-      description: 저장소의 배포 목록을 조회합니다.
+      description: 릴리스 기록을 items 배열로 조회합니다. repo·sha·tag는 정확한 일치 필터이며 생략하면 현재 업무 범위 전체입니다.
       service: github            # 위 services의 code
       access: read               # 읽기만 하면 read, 바꾸거나 보내면 write
-      origin: mcp:github         # MCP 서버의 도구는 mcp:서버이름, 직접 만든 도구는 custom
-      parameters:                # 도구가 받는 값 (JSON Schema)
+      origin: mcp:it-ops-v02     # MCP 서버의 도구는 mcp:서버이름, 직접 만든 도구는 custom
+      parameters:                # 도구가 받는 값 (JSON Schema). 연습 서버의 도구와 똑같아야 시작돼요
         type: object
+        additionalProperties: false
+        required: []
         properties:
           repo:
             type: string
-        required: [repo]
+            minLength: 1
+          sha:
+            type: string
+            minLength: 1
+          tag:
+            type: string
+            minLength: 1

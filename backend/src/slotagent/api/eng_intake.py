@@ -9,7 +9,8 @@ POST /api/slots/{slot_id}/candidates  기준이 아닌 후보
 POST /api/slots/{slot_id}/candidates/auto  지금 도구로 비교 후보를 자동으로 만듦 (LLM 없음)
 GET  /api/slots/{slot_id}/opponents   "에이전트 전체" 자리에서 고를 수 있는 상대 에이전트 (내 것 + 공개한 것, 무료는 빈 목록)
 GET  /api/slots/{slot_id}/candidates  내 자리의 후보 목록 (오케스트레이터 후보 고르기)
-GET  /api/packs                      고를 수 있는(잠긴) 평가팩 목록
+GET  /api/packs                      고를 수 있는(잠긴) 평가팩 목록과 소개(다루는 서비스, 연습 문항 예시)
+GET  /api/slots/{slot_id}/pack-fit    평가팩마다 내 도구가 연습 서버와 맞는지. 시작 전 대조와 같은 규칙
 POST /api/experiments                 실험 초안 (plan-proposal 응답 값 + proposal 출처, idempotency_key 선택)
 
 후보와 실험은 내 에이전트의 자리에만 만들 수 있음. 남의 자리와 없는 자리는 같은 404.
@@ -27,6 +28,7 @@ from slotagent.common import contracts, session
 from slotagent.common.checks import CheckError, check_whole_agent, shared_sql
 from slotagent.common.hashing import canonical_hash
 from slotagent.engine.advance import comparison_kind, complete_analysis_ids, final_analysis_id
+from slotagent.engine.eng_tool_check import pack_fit
 from slotagent.intake import github_spec, runner_credentials, service
 
 router = APIRouter(prefix="/api")
@@ -232,18 +234,37 @@ def auto_candidates_route(request: Request, slot_id: Id, pack_version_id: Annota
 
 @router.get("/packs")
 def list_packs_route(request: Request):
-    """잠긴 평가팩만, 최근에 잠근 것부터. 이름과 문항 수만 주고 문항 내용은 안 내보냄."""
+    """잠긴 평가팩만, 최근에 잠근 것부터. 예시는 연습(dev) 유형의 질문 틀만. 최종 평가(held) 문항은 안 내보냄."""
     _user()
     with request.app.state.connect() as conn:
         rows = conn.execute(
             """SELECT p.pack_version_id, d.name, p.version,
-                      count(k.task_id) FILTER (WHERE t.split='dev'), count(k.task_id) FILTER (WHERE t.split='held')
+                      count(k.task_id) FILTER (WHERE t.split='dev'), count(k.task_id) FILTER (WHERE t.split='held'),
+                      count(DISTINCT t.template_id),
+                      ARRAY(SELECT split_part(c, '.', 1) FROM sa_templates s, jsonb_array_elements_text(s.required_capabilities) c
+                             WHERE s.pack_version_id = p.pack_version_id AND c NOT LIKE 'slotagent.%'
+                             GROUP BY 1 ORDER BY count(DISTINCT s.template_id) DESC, 1),
+                      ARRAY(SELECT s.question_pattern FROM sa_templates s
+                             WHERE s.pack_version_id = p.pack_version_id AND s.split = 'dev'
+                             ORDER BY s.is_representative DESC, s.template_id LIMIT 3)
                  FROM sa_pack_versions p JOIN sa_domains d USING (domain_code)
                  LEFT JOIN sa_templates t USING (pack_version_id) LEFT JOIN sa_tasks k USING (template_id)
                 WHERE p.status='locked' GROUP BY p.pack_version_id, d.name
                 ORDER BY p.locked_at DESC, p.pack_version_id DESC""").fetchall()
-    return {"packs": [dict(zip(("pack_version_id", "name", "version", "dev_tasks", "held_tasks"), row, strict=True))
+    return {"packs": [dict(zip(("pack_version_id", "name", "version", "dev_tasks", "held_tasks",
+                                "task_types", "services", "examples"), row, strict=True))
                       for row in rows]}
+
+
+@router.get("/slots/{slot_id}/pack-fit")
+def pack_fit_route(request: Request, slot_id: Id):
+    with request.app.state.connect() as conn:
+        check_slot_owner(conn, slot_id, _user())
+        connection, spec = conn.execute(
+            """SELECT v.connection_type, v.spec FROM sa_slots s JOIN sa_agent_versions v USING (agent_version_id)
+                WHERE s.slot_id = %s""", (slot_id,)).fetchone()
+        packs = conn.execute("SELECT pack_version_id, pack_code, version FROM sa_pack_versions WHERE status='locked'").fetchall()
+    return {"fits": [{"pack_version_id": i, "fit": pack_fit(connection, spec, code, version)} for i, code, version in packs]}
 
 
 @router.get("/slots/{slot_id}/opponents")

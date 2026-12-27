@@ -67,6 +67,8 @@ def _loopback(host: str) -> bool:
 
 
 class HttpTools(StdioTools):
+    transport = None   # 화면에서 받은 주소는 공개 주소만 여는 연결을 씀 (orchestrator.customer_web)
+
     def __init__(self, url, headers, tools, **options):
         super().__init__([url], tools, env=check_spec(url, headers), **options)
         self.url, self.headers = url, dict(headers)
@@ -86,7 +88,8 @@ class HttpTools(StdioTools):
         headers = {name: _ENV.sub(lambda m: self.environment[m[1]], value) for name, value in self.headers.items()}
         # 기다리는 시간은 _rpc 가 제한합니다. 이 PC 의 서버는 회사 프록시를 거치지 않습니다.
         async with httpx2.AsyncClient(headers=headers, timeout=None, event_hooks={"response": [note_status]},
-                                      trust_env=not _loopback(urlsplit(self.url).hostname)) as http:
+                                      trust_env=self.transport is None and not _loopback(urlsplit(self.url).hostname),
+                                      transport=self.transport() if self.transport else None) as http:
             async with streamable_http_client(self.url, http_client=http) as (reading, writing):
                 async with ClientSession(reading, writing) as self._session:
                     try:
