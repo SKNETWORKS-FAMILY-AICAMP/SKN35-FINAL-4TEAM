@@ -33,10 +33,12 @@ async function call<T>(path: string, method = "GET", body?: unknown, cache?: Req
 const base = (id: number) => `/api/experiments/${id}`;
 export type SlotBotSummary = { status: "ready" | "not_ready"; analysis_id?: number; message: string; lines: string[]; notes: string[] };
 export const getSlotBotSummary = (id: number) => call<SlotBotSummary>(`/api/chat/experiments/${id}/summary`, "GET", undefined, "no-store");
-export type RunQuote = { trials: number; estimated_krw: [number, number] | null; budget_krw: number | null; quote_id: string };
+export type RunQuote = { trials: number; estimated_krw: [number, number] | null; judge_krw: [number, number] | null; budget_krw: number | null; quote_id: string };
 export const getRunQuote = (id: number) => call<RunQuote>(`${base(id)}/run-quote`, "GET", undefined, "no-store");
 export const runExperiment = (id: number, quoteId: string, budget: number) =>
   call<RunResponse>(`${base(id)}/run-approved`, "POST", { quote_id: quoteId, budget_krw: budget, confirmed: true });
+export const continueGrading = (id: number, requestId: string, addKrw: number) =>
+  call<StatusResponse>(`${base(id)}/grading/continue`, "POST", { request_id: requestId, add_krw: addKrw, confirmed: true });
 export const getStatus = (id: number) => call<StatusResponse>(`${base(id)}/status`);
 export const getComparisonSummary = (id: number) => call<{
   kind: "standard" | "tool" | "prompt" | "e3";

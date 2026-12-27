@@ -126,6 +126,38 @@ test("makes improved candidates from practice failures and registers after a che
 });
 
 
+test("a budget stop during grading explains itself and continues after consent", async ({ page }) => {
+  let continued = false;
+  let sent: { request_id: string; add_krw: number; confirmed: boolean } | undefined;
+  await page.route("**/api/auth/options", (route) => route.fulfill({ json: { providers: [], consent_version: "draft-2" } }));
+  await page.route("**/api/experiments/94/status", (route) => route.fulfill({ json: {
+    status: continued ? "running" : "stopped", stop_reason: continued ? null : "budget",
+    trials: { pending: 0, running: 0, finished: 10, error: 0, cancelled: 0 },
+    trials_total: 10, cost_krw: 703.916, budget_krw: continued ? 1700 : 700, latest_grading_run_id: 26, latest_analysis_id: null,
+    grading_continue: continued ? null : { graded: 6, total: 10, min_add_krw: 996 },
+  } }));
+  await page.route("**/api/experiments/94/grading/continue", (route) => {
+    sent = route.request().postDataJSON(); continued = true;
+    return route.fulfill({ json: {} });
+  });
+  await page.goto("/?experiment=94");
+  await expect(page.getByText(/채점 중에 예산을 다 써서 멈췄어요/)).toBeVisible();
+  await expect(page.getByText("채점 중단", { exact: true })).toBeVisible();
+  await expect(page.getByText("채점 시작", { exact: true })).toHaveCount(0);
+  const form = page.getByRole("region", { name: "채점 이어하기" });
+  await expect(form.getByText(/10개 중 6개까지/)).toBeVisible();
+  await form.getByLabel("추가 예산 (원)").fill("995");
+  await expect(form.getByRole("checkbox")).toBeDisabled();
+  await form.getByLabel("추가 예산 (원)").fill("1000");
+  await expect(form.getByRole("button")).toBeDisabled();
+  await form.getByRole("checkbox").check();
+  await form.screenshot({ path: `test-results/continue-${test.info().project.name}.png` });
+  await form.getByRole("button", { name: "예산 더하고 이어하기" }).click();
+  await expect(form).toHaveCount(0);
+  await expect(page.getByText("채점 시작", { exact: true })).toBeVisible();
+  expect(sent).toEqual({ request_id: expect.stringMatching(/^[0-9a-f-]{36}$/), add_krw: 1000, confirmed: true });
+});
+
 test("draft run requires quote, budget and explicit consent before sending a single start request", async ({ page }) => {
   let running = false;
   let requests = 0;
@@ -135,7 +167,7 @@ test("draft run requires quote, budget and explicit consent before sending a sin
     trials_total: 2, cost_krw: 0, budget_krw: running ? 1000 : null,
   } }));
   await page.route("**/api/experiments/93/run-quote", (route) => route.fulfill({ json: {
-    trials: 2, estimated_krw: [20, 100], budget_krw: null, quote_id: "quote",
+    trials: 2, estimated_krw: [20, 100], judge_krw: [5, 60], budget_krw: null, quote_id: "quote",
   } }));
   await page.route("**/api/experiments/93/run", (route) => { requests++; return route.fulfill({ status: 500 }); });
   await page.route("**/api/experiments/93/run-approved", (route) => {
@@ -148,6 +180,8 @@ test("draft run requires quote, budget and explicit consent before sending a sin
   const approval = page.getByRole("region", { name: "실험 실행 승인" });
   const start = approval.getByRole("button", { name: "승인하고 실험 시작" });
   await expect(approval.getByText("20~100원")).toBeVisible();
+  await expect(approval.getByText("5~60원")).toBeVisible();
+  await expect(approval.getByText("100원 이상이어야 시작할 수 있어요.")).toBeVisible();
   await expect(start).toBeDisabled();
   expect(requests).toBe(0);
   await approval.getByLabel("실행 예산 (원)").fill("1");

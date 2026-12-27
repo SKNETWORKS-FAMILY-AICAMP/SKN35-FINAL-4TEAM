@@ -237,8 +237,8 @@ def _stop_experiment(conn, experiment_id: int, reason: str) -> int:
 
 
 def check_budget(conn, experiment_id: int, reserved=0) -> bool:
-    """FR-RUN-08. 비용 장부(cost_ledger) 합이 예산 이상이면 멈추고 False. reserved = 장부에 없지만 썼을 수 있는 금액(외부 에이전트)."""
-    budget = _one(conn, "SELECT budget_krw FROM sa_experiments WHERE experiment_id=%s", experiment_id)
+    """FR-RUN-08. 비용 장부(cost_ledger) 합이 예산(더 승인한 금액 포함, 0027) 이상이면 멈추고 False. reserved = 장부에 없지만 썼을 수 있는 금액(외부 에이전트)."""
+    budget = _one(conn, "SELECT experiment_budget_krw(%s)", experiment_id)
     if budget is None:
         return True
     spent = _one(conn, "SELECT coalesce(sum(cost_krw), 0) FROM sa_cost_ledger WHERE experiment_id=%s", experiment_id)
@@ -335,7 +335,7 @@ def resume_failed_grading(conn, grading_run_id: int) -> bool:
         if job is None or _one(conn, "SELECT status FROM sa_jobs WHERE job_id=%s FOR UPDATE", job) != "failed":
             return False
         exp_id, budget, spent = conn.execute(
-            "SELECT e.experiment_id,e.budget_krw,"
+            "SELECT e.experiment_id,experiment_budget_krw(e.experiment_id),"
             "(SELECT coalesce(sum(cost_krw),0) FROM sa_cost_ledger WHERE experiment_id=e.experiment_id) "
             "FROM sa_experiments e JOIN sa_grading_runs g USING (experiment_id) WHERE g.grading_run_id=%s",
             (grading_run_id,),
@@ -569,7 +569,7 @@ def resume_job(conn, experiment_id: int, job_id: int) -> dict:
         if job["kind"] in ("grade", "analyze"):
             if job["kind"] == "grade":
                 budget, spent = conn.execute(
-                    "SELECT budget_krw,(SELECT coalesce(sum(cost_krw),0) FROM sa_cost_ledger WHERE experiment_id=%s) "
+                    "SELECT experiment_budget_krw(experiment_id),(SELECT coalesce(sum(cost_krw),0) FROM sa_cost_ledger WHERE experiment_id=%s) "
                     "FROM sa_experiments WHERE experiment_id=%s", (experiment_id, experiment_id)).fetchone()
                 if budget is not None and spent >= budget:
                     raise BudgetExhausted(experiment_id)

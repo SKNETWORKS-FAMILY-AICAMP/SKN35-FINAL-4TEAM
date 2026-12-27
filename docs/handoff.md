@@ -1,5 +1,16 @@
 # 작업 인계 기록
 
+## 2026-12-27 ① 예산 때문에 채점 중에 멈추는 문제 (0원, dev)
+
+- 계기: AWS 실험 54(예산 700원). 풀이 10개는 끝났는데 채점 6개째에서 `BudgetExhausted`. 화면은 채점비가 별도라고 했지만 같은 예산에서 나감. 잠긴 실험은 예산을 못 바꿔 이어서 채점할 수 없음.
+- 고침: `run-quote` 예상 비용과 최소 예산에 판정기 비용을 넣음(`eng_experiments._judge_krw`, 응답에 `judge_krw`). 화면은 채점비·최소 금액과 멈춘 이유를 보여 주고 "채점 시작" 대신 "채점 중단"(`live-run.tsx`).
+- 지난 실험 6개의 실제 판정기 비용은 채점이 끝난 5개가 모두 예상 범위 안(54: 408~2,479원 중 357원까지 쓰고 멈춤). 위쪽은 모든 풀이가 판정기까지 가는 경우라 90풀이면 22,315원으로 실제(6,745·8,938원)보다 큼.
+- 확인: 관련 시험, 화면 타입 검사 통과. `live-result.spec.ts` 의 "고친 후보" 시험 1개(데스크톱·모바일)는 화면에 없는 옛 문구를 찾아 실패, 이번 수정과 무관해 안 고침. 앞 작업의 `check_practice_tools` 때문에 깨진 `test_run_quote_uses_the_dearest_role_model` 은 시험에서 그 함수를 가짜로 바꿈. 전체 시험은 PC 메모리가 모자라 끝까지 못 돌림. dev 에 올릴 코드로 예산·판정·평가팩 시험은 파일별로 통과. 실패로 남은 것은 `test_e3_diagnostics.py`(가짜 DB 답 개수), `test_pack_dev_claims.py`(혼자 돌리면 import 실패), `test_eng_pilot.py`(280초 안에 안 끝남, 결과 모름).
+- 이어하기 구현(사용자 결정: 계약은 통보식). `POST /api/experiments/{id}/grading/continue` 가 `sa_budget_topups`(0027, 추가만)에 금액을 남기고 멈춘 채점 작업을 다시 넣음. 풀이가 모두 끝나고 채점만 남은 실험만. 예산 조회는 모두 `experiment_budget_krw()` 로 바꿈(② `pack_judge.py` 한 줄 포함). 계약: `continue_grading_request`, `status_response.grading_continue`.
+- **DB**: Neon 에 0027 적용함(12/27, 0026 은 아직 안 넣음). 로컬 DB 는 각자 먼저 적용해야 상태 조회·채점이 됨. dev 에는 이 변경만 골라 올림: taemin 의 0026(에이전트 삭제)은 ② 화면과 같이 올리기로 해서 뺌.
+- **Neon 전송량**: 월 5GB 중 85% 씀(무료). AWS 워커가 2초마다 새로 접속하던 것을 30초로 늘림(서버 `~/slotagent/docker-compose.override.yml`, 저장소에는 없음). 1분 접속 약 29번 -> 12번. 큰 조회는 피함.
+- 보낼 글(미전달): `D:\final_test\to_team\budget_continue_1227.md`.
+
 ## 2026-12-27 ① 서비스 비교 실행 빠르게: 워커 4개, 채점 동시 4개 (0원, 서버 반영 안 함)
 
 - 계기: 풀이 90개 비교가 약 87분(실험 41: 풀이 52분 + 채점 35분). 워커가 1개이고 채점도 한 풀이씩이었음.

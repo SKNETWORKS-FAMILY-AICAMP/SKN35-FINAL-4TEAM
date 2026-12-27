@@ -23,6 +23,7 @@ PK: dict[str, str] = {
     "user_sessions": "user_session_id",
     "user_consents": "user_consent_id",
     "payments": "payment_id",
+    "budget_topups": "budget_topup_id",
     "domains": "domain_code",
     "settings": "setting_id",
     "agents": "agent_id",
@@ -527,6 +528,9 @@ COLUMNS["user_consents"] = {
 }
 COLUMNS["payments"] = {
     key: key for key in ("payment_id", "user_id", "order_id", "amount_krw", "status", "payment_key", "created_at", "paid_at")
+}
+COLUMNS["budget_topups"] = {
+    key: key for key in ("budget_topup_id", "experiment_id", "request_id", "add_krw", "spent_krw", "created_by", "created_at")
 }
 COLUMNS["trial_suspects"] = {
     key: key for key in ("trial_suspect_id", "trial_grade_id", "source", "model", "prompt_hash", "items", "cost_krw", "created_at")
