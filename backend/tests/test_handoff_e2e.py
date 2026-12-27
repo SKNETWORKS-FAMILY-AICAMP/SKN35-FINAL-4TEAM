@@ -55,14 +55,14 @@ def test_0_naming(conn):
                               WHERE tc.constraint_type = 'PRIMARY KEY' AND tc.table_schema = 'public'""").fetchall())
     wrong = {t: c for t, c in pks.items() if c != db_names.PK[t[3:]]}   # PK = <테이블 단수>_id (domains 는 domain_code)
     assert not wrong, wrong
-    assert len(pks) == sum(1 for _, kind in rels if kind == "BASE TABLE") == 46  # 0017 계정 연결·세션·동의 · 0018 결제 · 0019 먼저 볼 곳 · 0021 공개 동의 · 0024 챗봇 감사 이력 · 0025 탈퇴
+    assert len(pks) == sum(1 for _, kind in rels if kind == "BASE TABLE") == 47  # 0027 추가 예산 · 0017 계정 연결·세션·동의 · 0018 결제 · 0019 먼저 볼 곳 · 0021 공개 동의 · 0024 챗봇 감사 이력 · 0025 탈퇴
     # FK 칸: 가리키는 PK 이름 그대로, 아니면 역할 이름 (같은 테이블을 두 번·역할 이름) — 그 목록은 db/README.md
     fks = conn.execute("""SELECT kcu.table_name, kcu.column_name, ccu.table_name, ccu.column_name
                             FROM information_schema.table_constraints tc
                             JOIN information_schema.key_column_usage kcu ON kcu.constraint_name = tc.constraint_name
                             JOIN information_schema.constraint_column_usage ccu ON ccu.constraint_name = tc.constraint_name
                            WHERE tc.constraint_type = 'FOREIGN KEY' AND tc.table_schema = 'public'""").fetchall()
-    role_fk = {("sa_agents", "owner_id"), ("sa_experiments", "derived_from"), ("sa_experiments", "created_by"),
+    role_fk = {("sa_agents", "owner_id"), ("sa_experiments", "derived_from"), ("sa_experiments", "created_by"), ("sa_budget_topups", "created_by"),
                ("sa_labels", "labeler_id"), ("sa_comparisons", "exp_candidate_id"), ("sa_comparisons", "baseline_id"),
                ("sa_cost_ledger", "price_setting_id"), ("sa_runner_assignments", "price_setting_id"),
                ("sa_env_checks", "checked_by"), ("sa_candidates", "confirmed_by"), ("sa_task_exposures", "seen_by")}

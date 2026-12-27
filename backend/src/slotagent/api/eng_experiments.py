@@ -5,6 +5,7 @@ POST /api/experiments/{id}/stop   사용자 멈춤. 이미 멈춘 실험이면 �
 GET  /api/experiments/{id}/status
 GET  /api/experiments/{id}/results  가장 최근 분석, ?final=true 면 최종 분석(요약·상세 통합 리포트 있는 것, 오케스트레이터용)
 POST /api/experiments/{id}/jobs/{job_id}/resume  끝내 실패한 작업 다시 넣기 (12/18)
+POST /api/experiments/{id}/grading/continue  채점 중 예산이 모자라 멈춘 실험에 예산을 더해 남은 채점만 잇기 (12/27)
 POST /api/experiments/{id}/abandon  실패한 작업이 있는 실험을 failed 로 끝내기 (12/18)
 
 모든 길이 실험을 만든 사람만. 남의 실험과 없는 실험은 같은 404 입니다. 요금제 제한은 eng_limits.
@@ -51,7 +52,7 @@ def status(conn, experiment_id: int) -> dict:
     with queue.transaction(conn):
         # 한 문장으로 읽어 세는 동안 상태·풀이가 바뀌어도 같은 시점입니다.
         row = conn.execute(
-            """SELECT e.status, e.stop_reason, e.budget_krw,
+            """SELECT e.status, e.stop_reason, experiment_budget_krw(e.experiment_id),
                  CASE WHEN jsonb_typeof(e.plan->'tasks')='array' THEN jsonb_array_length(e.plan->'tasks') ELSE 0 END * e.reps
                    * (SELECT count(*) FROM sa_experiment_candidates c WHERE c.experiment_id=e.experiment_id),
                  (SELECT coalesce(jsonb_object_agg(s, n), '{}') FROM (
@@ -89,6 +90,7 @@ def status(conn, experiment_id: int) -> dict:
             "latest_grading_run_id": grading,
             "latest_analysis_id": analysis,
             "failed_jobs": failed,
+            "grading_continue": _grading_continue(conn, experiment_id, state, stop_reason, budget, cost),
         },
         part="status_response",
     )
@@ -168,6 +170,84 @@ class RunApproval(BaseModel):
     confirmed: bool
 
 
+# 판정기 호출 1번의 토큰과 판정기까지 가는 풀이 비율(규칙에서 떨어진 풀이는 안 감). 실험 21·23·38·41·45·54 기록으로 잡음:
+# 호출 평균 입력 6,115~7,479·출력 150~179, 비율 27~100%. 위쪽은 모든 풀이가 판정기까지 가는 경우.
+JUDGE_SCENARIOS = ((0.25, 6_000, 150), (1.0, 9_000, 250))
+
+
+def _judge_krw(conn, judge: dict | None, model: str | None, trials: int, now: datetime) -> list[float] | None:
+    """판정기 예상 비용 [아래, 위]. 판정기 설정이 없으면 0, 판정 모델 가격이 없으면 None."""
+    if not judge:
+        return [0.0, 0.0]
+    totals = [0.0, 0.0]
+    for question in judge["questions"]:
+        name = judge.get("grounded_model", model) if question == "grounded" else model
+        price = proposal.setting_at(conn, f"price.{name}", now)
+        if not price:
+            return None
+        for i, (share, inputs, outputs) in enumerate(JUDGE_SCENARIOS):
+            totals[i] += trials * share * judge["votes"] * (
+                inputs * float(price["in_per_1k_krw"]) + outputs * float(price["out_per_1k_krw"])) / 1000
+    return totals
+
+
+def _grading_continue(conn, experiment_id: int, state: str, stop_reason: str | None, budget, cost) -> dict | None:
+    """예산을 더해 남은 채점만 이을 수 있으면 진행 수와 최소 금액, 아니면 None. DB 트리거(0027)와 같은 조건."""
+    if state != "stopped" or stop_reason != "budget" or budget is None:
+        return None
+    run = _stopped_grading(conn, experiment_id)
+    if run is None:
+        return None
+    grading, judge, model, graded, total = run
+    krw = _judge_krw(conn, judge, model, total - graded, datetime.now(UTC))
+    if krw is None:  # 판정 모델 가격이 없으면 이어도 다시 실패함
+        return None
+    # 장부 합이 예산과 같아도 멈추므로 넘겨 쓴 금액보다 1원은 더 있어야 함
+    return {"graded": graded, "total": total,
+            "min_add_krw": max(1, math.floor(cost - budget) + 1 + math.ceil(krw[1]))}
+
+
+def _stopped_grading(conn, experiment_id: int):
+    """풀이가 모두 끝났고 첫 채점이 예산 때문에 실패한 채점 실행 (번호, 판정 설정, 판정 모델, 채점한 수, 채점할 수)."""
+    return conn.execute(
+        """SELECT g.grading_run_id, g.judge_settings, g.judge_model,
+                  (SELECT count(*) FROM sa_trial_grades tg WHERE tg.grading_run_id=g.grading_run_id),
+                  (SELECT count(*) FROM sa_effective_trials t WHERE t.experiment_id=g.experiment_id AND t.run_outcome<>'env_error'
+                      AND (g.upto_batch_no IS NULL OR t.batch_no<=g.upto_batch_no))
+           FROM sa_grading_runs g
+           WHERE g.experiment_id=%s AND g.purpose='initial' AND g.finished_at IS NULL
+             AND NOT EXISTS (SELECT 1 FROM sa_trials t WHERE t.experiment_id=g.experiment_id AND t.status NOT IN ('finished','error'))
+             AND (SELECT j.status FROM sa_jobs j WHERE j.kind='grade' AND j.payload->>'grading_run_id'=g.grading_run_id::text
+                  ORDER BY j.job_id DESC LIMIT 1)='failed'
+           ORDER BY g.grading_run_id DESC LIMIT 1""", (experiment_id,)).fetchone()
+
+
+def continue_grading(conn, experiment_id: int, user: int, body: dict) -> dict:
+    """승인한 금액을 기록하고 멈춘 채점 작업을 다시 넣음. 한 트랜잭션이라 금액만 남거나 작업만 도는 일이 없음."""
+    with queue.transaction(conn):
+        # 실험 행을 먼저 잠가 같은 요청이 동시에 와도 한 번만 더함
+        conn.execute("SELECT 1 FROM sa_experiments WHERE experiment_id=%s FOR UPDATE", (experiment_id,))
+        saved = conn.execute("SELECT add_krw FROM sa_budget_topups WHERE experiment_id=%s AND request_id=%s",
+                             (experiment_id, body["request_id"])).fetchone()
+        if saved:
+            if saved[0] != body["add_krw"]:
+                raise CheckError("idempotency_conflict", ["같은 요청 번호로 다른 금액을 보냈습니다."])
+            return status(conn, experiment_id)
+        now = status(conn, experiment_id)
+        ready = now["grading_continue"]
+        if ready is None:
+            raise CheckError("not_resumable", ["채점 중 예산이 모자라 멈춘 실험만 이어서 채점할 수 있습니다."])
+        if body["add_krw"] < ready["min_add_krw"]:
+            raise CheckError("invalid_plan", [f"추가 예산은 {ready['min_add_krw']:,}원 이상이어야 합니다."])
+        conn.execute(
+            """INSERT INTO sa_budget_topups(experiment_id, request_id, add_krw, spent_krw, created_by)
+               VALUES (%s,%s,%s,(SELECT coalesce(sum(cost_krw),0) FROM sa_cost_ledger WHERE experiment_id=%s),%s)""",
+            (experiment_id, body["request_id"], body["add_krw"], experiment_id, user))
+        if not advance.resume_failed_grading(conn, _stopped_grading(conn, experiment_id)[0]):
+            raise CheckError("not_resumable", ["채점 작업을 다시 넣지 못했습니다. 상태를 다시 확인해 주세요."])
+        return status(conn, experiment_id)
+
+
 def run_quote(conn, experiment_id: int) -> dict:
     """Scenario estimate, not a binding price or an upper bound on provider costs."""
     state, plan, reps, budget = conn.execute(
@@ -182,8 +262,8 @@ def run_quote(conn, experiment_id: int) -> dict:
         (experiment_id,),
     ).fetchall()
     per_candidate = len(plan["tasks"]) * reps
-    # Explicit planning scenarios across all model calls per trial. Tool service,
-    # judge/retry and externally billed usage are not included.
+    # Explicit planning scenarios across all model calls per trial. Judge cost is added below because
+    # it is charged to the same budget. Tool service, retry and externally billed usage are not included.
     scenarios = [(10_000, 2_000), (30_000, 5_000)]
     totals = [0.0, 0.0]
     known = bool(rows)
@@ -199,9 +279,14 @@ def run_quote(conn, experiment_id: int) -> dict:
             totals[i] += per_candidate * (
                 inputs * float(price["in_per_1k_krw"]) + outputs * float(price["out_per_1k_krw"])
             ) / 1000
+    domain = conn.execute("""SELECT p.domain_code FROM sa_experiments e JOIN sa_pack_versions p USING (pack_version_id)
+                             WHERE e.experiment_id=%s""", (experiment_id,)).fetchone()[0]
+    judge = _judge_krw(conn, proposal.setting_at(conn, "judge.settings", now, "domain", domain),
+                       proposal.setting_at(conn, "judge.model", now, "domain", domain), per_candidate * len(rows), now)
     out = {
         "trials": per_candidate * len(rows),
-        "estimated_krw": [math.ceil(value) for value in totals] if known else None,
+        "estimated_krw": [math.ceil(a + b) for a, b in zip(totals, judge, strict=True)] if known and judge else None,
+        "judge_krw": [math.ceil(value) for value in judge] if judge else None,
         "budget_krw": float(budget) if budget is not None else None,
     }
     out["quote_id"] = canonical_hash({"experiment_id": experiment_id, "plan": plan,
@@ -294,7 +379,7 @@ def resume(conn, experiment_id: int, job_id: int) -> dict:
     except advance.UnmappedFailureError:
         raise CheckError("not_resumable", ["원인을 알 수 없는 실패라 사람이 먼저 확인해야 합니다."]) from None
     except advance.BudgetExhausted:
-        raise CheckError("not_resumable", ["예산을 다 써서 다시 넣을 수 없습니다. 예산을 늘린 뒤 다시 하세요."]) from None
+        raise CheckError("not_resumable", ["예산을 다 써서 다시 넣을 수 없습니다."]) from None
     except ValueError as exc:
         raise CheckError("not_resumable", [str(exc)]) from None
     return contracts.validate("api", out, part="resume_job_response")
@@ -315,6 +400,24 @@ def resume_route(request: Request, experiment_id: ExperimentId, job_id: JobId):
         # The engine owns the resume transaction and requires an idle connection.
         eng_limits.check_external_execution(conn, user, experiment_id)
         return resume(conn, experiment_id, job_id)
+
+
+@router.post("/{experiment_id}/grading/continue")
+async def continue_grading_route(request: Request, experiment_id: ExperimentId):
+    try:
+        body = json.loads(await request.body())
+    except (ValueError, RecursionError):
+        raise CheckError("invalid_spec", ["본문이 JSON 이 아닙니다."]) from None
+    if contracts.errors("api", body, part="continue_grading_request"):
+        raise CheckError("invalid_spec", ["추가 예산과 동의를 확인해 주세요."])
+
+    def work():
+        with request.app.state.connect() as conn:
+            user = _check_owner(conn, experiment_id)
+            eng_limits.check_result_access(conn, user, experiment_id)
+            return continue_grading(conn, experiment_id, user, body)
+
+    return await run_in_threadpool(work)
 
 
 @router.post("/{experiment_id}/abandon")

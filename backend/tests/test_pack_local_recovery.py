@@ -163,7 +163,7 @@ def test_vote_uses_configured_provider(monkeypatch, number, provider):
                 row = (1, {"in_per_1k_krw": 1, "out_per_1k_krw": 4})
             elif "SELECT experiment_id" in sql:
                 row = (1,)
-            elif "SELECT budget_krw" in sql:
+            elif "SELECT experiment_budget_krw" in sql:
                 row = (50, Decimal(0))
             elif "INSERT INTO sa_llm_votes" in sql:
                 saved = params[-1]

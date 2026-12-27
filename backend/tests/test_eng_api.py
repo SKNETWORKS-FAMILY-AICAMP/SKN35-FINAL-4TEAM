@@ -1,9 +1,11 @@
 """① 실험 실행·중지·상태 API: HTTP 로 부르고 실제 임시 DB 를 확인합니다."""
 
+import uuid
+
 import psycopg
 import pytest
 from fastapi.testclient import TestClient
-from test_eng_pipeline import by_rules, prepare
+from test_eng_pipeline import by_rules, only_this, prepare
 from test_eng_queue import clean_queue as clean_queue
 from test_eng_resume import failed_job
 from test_eng_worker import dependencies
@@ -12,8 +14,10 @@ from test_eng_worker import experiment as experiment
 
 from slotagent.api.eng_app import create_app
 from slotagent.common import contracts
+from slotagent.engine import advance
 from slotagent.engine.worker import run_trial
 from slotagent.grading.eng_pipeline import grade
+from slotagent.workers.eng_main import grade_once
 
 
 @pytest.fixture
@@ -273,3 +277,71 @@ def test_resume_is_refused_once_the_experiment_is_closed(client, experiment):
     assert ok(client.post(url(exp, "abandon")))["status"] == "failed"
     refused(client.post(url(exp, f"jobs/{job}/resume")), 409, "not_resumable")
     assert conn.execute("SELECT status FROM sa_jobs WHERE job_id=%s", (job,)).fetchone() == ("failed",)
+
+
+def _stopped_while_grading(experiment, engine_db):
+    """풀이 2개를 끝내고 첫 풀이만 채점한 뒤 예산이 모자라 멈춘 실험."""
+    conn, data, run_id = prepare(experiment)
+    only_this(conn, run_id)
+    seen = []
+
+    def limited(c, item):
+        seen.append(item.trial_id)
+        if len(seen) == 2:
+            c.execute("INSERT INTO sa_cost_ledger(source,experiment_id,model,in_tokens,out_tokens,cost_krw) "
+                      "VALUES ('judge',%s,'test',0,0,100)", (data["experiment"],))
+            raise advance.BudgetExhausted(data["experiment"])
+        return by_rules(c, item)
+
+    with pytest.raises(advance.BudgetExhausted):
+        grade_once(lambda: psycopg.connect(engine_db, autocommit=True), "g", classify=limited)
+    return conn, data["experiment"], run_id, seen
+
+
+def test_budget_added_continues_only_remaining_grades(client, experiment, engine_db):
+    """실험 54(12/27): 채점 중 예산이 모자라 멈추면 예산을 더해 남은 채점만 이음."""
+    conn, exp, run_id, seen = _stopped_while_grading(experiment, engine_db)
+    path, key = url(exp, "grading/continue"), str(uuid.uuid4())
+    before = ok(client.get(url(exp, "status")))
+    ready = before["grading_continue"]
+    assert (before["status"], ready["graded"], ready["total"]) == ("stopped", 1, 2)
+    least = ready["min_add_krw"]
+    assert before["budget_krw"] + least > before["cost_krw"]
+
+    def body(**changes):
+        return {"request_id": key, "add_krw": least, "confirmed": True, **changes}
+
+    for bad in ({"confirmed": False}, {"add_krw": 0}, {"request_id": "x"}):
+        refused(client.post(path, json=body(**bad)), 422, "invalid_spec")
+    if least > 1:
+        refused(client.post(path, json=body(add_krw=least - 1)), 422, "invalid_plan")
+    assert conn.execute("SELECT count(*) FROM sa_budget_topups WHERE experiment_id=%s", (exp,)).fetchone() == (0,)
+
+    after = ok(client.post(path, json=body()))
+    assert (after["status"], after["stop_reason"], after["grading_continue"]) == ("running", None, None)
+    assert after["budget_krw"] == before["budget_krw"] + least
+    assert ok(client.post(path, json=body())) == after  # 같은 요청은 한 번만
+    refused(client.post(path, json=body(add_krw=least + 1)), 409, "idempotency_conflict")
+    refused(client.post(path, json=body(request_id=str(uuid.uuid4()))), 409, "not_resumable")  # 이미 이어서 채점 중
+    assert conn.execute("SELECT sum(add_krw), (SELECT budget_krw FROM sa_experiments WHERE experiment_id=%s) "
+                        "FROM sa_budget_topups WHERE experiment_id=%s", (exp, exp)).fetchone() == (least, before["budget_krw"])
+
+    graded = []
+    assert grade_once(lambda: psycopg.connect(engine_db, autocommit=True), "g",
+                      classify=lambda c, item: graded.append(item.trial_id) or by_rules(c, item))
+    assert graded == [seen[1]]  # 저장된 채점은 다시 안 함
+    assert conn.execute("SELECT finished_at IS NOT NULL FROM sa_grading_runs WHERE grading_run_id=%s", (run_id,)).fetchone() == (True,)
+
+
+def test_budget_added_only_by_owner_and_only_when_grading_is_left(client, experiment, engine_db, monkeypatch):
+    conn, data = experiment
+    body = {"request_id": str(uuid.uuid4()), "add_krw": 1000, "confirmed": True}
+    advance.stop_experiment(conn, data["experiment"], "budget")  # 풀이 중에 멈춰 취소된 풀이가 있음
+    assert ok(client.get(url(data["experiment"], "status")))["grading_continue"] is None
+    refused(client.post(url(data["experiment"], "grading/continue"), json=body), 409, "not_resumable")
+    with pytest.raises(psycopg.errors.RaiseException):
+        conn.execute("""INSERT INTO sa_budget_topups(experiment_id,request_id,add_krw,spent_krw,created_by)
+                        SELECT experiment_id,%s,1,0,created_by FROM sa_experiments WHERE experiment_id=%s""",
+                     (body["request_id"], data["experiment"]))
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "999999999")
+    refused(client.post(url(data["experiment"], "grading/continue"), json=body), 404, "not_found")

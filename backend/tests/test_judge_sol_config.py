@@ -30,7 +30,7 @@ def test_database_vote_forwards_new_runtime_and_preserves_historic_defaults(monk
                 result = (1, {"in_per_1k_krw": 2.6878, "out_per_1k_krw": 13.439})
             elif "SELECT experiment_id" in sql:
                 result = (1,)
-            elif "SELECT budget_krw" in sql:
+            elif "SELECT experiment_budget_krw" in sql:
                 result = (None, 0)
             elif "INSERT INTO sa_llm_votes" in sql:
                 saved.append(params)

@@ -388,6 +388,7 @@ export interface ApiContracts {
   run_response?: RunResponse;
   stop_request?: StopRequest;
   status_response?: StatusResponse;
+  continue_grading_request?: ContinueGradingRequest;
   resume_job_response?: ResumeJobResponse;
   results_response?: ResultsResponse;
   report_response?: ReportResponse;
@@ -7528,6 +7529,14 @@ export interface StatusResponse {
   latest_grading_run_id?: number | null;
   latest_analysis_id?: number | null;
   /**
+   * ① 12/27. 예산을 더해 남은 채점을 이을 수 있을 때만 객체, 아니면 null. 칸이 없으면 옛 응답(null 과 같음). graded = 채점이 저장된 풀이 수, total = 이 채점이 볼 풀이 수, min_add_krw = 넘겨 쓴 금액 + 남은 풀이의 예상 채점비 위쪽. budget_krw 는 더 승인한 금액을 합친 값
+   */
+  grading_continue?: {
+    graded: number;
+    total: number;
+    min_add_krw: number;
+  } | null;
+  /**
    * ① 12/18. 끝내 실패해 사람이 재개하거나 포기해야 하는 작업. 안 끝난 일(풀이·채점·분석·리포트)마다 가장 최근 작업이 failed 인 것만. 칸이 없으면 옛 응답(없음과 같음)
    */
   failed_jobs?: {
@@ -7550,6 +7559,14 @@ export interface StatusResponse {
      */
     resumable: boolean;
   }[];
+}
+/**
+ * ① 12/27 POST /api/experiments/{id}/grading/continue. 풀이는 모두 끝났고 채점 중 예산이 모자라 멈춘 실험에 예산을 더해 남은 채점만 이음(sa_budget_topups, 0027). 저장된 채점·투표는 다시 씀. 같은 request_id 를 다시 보내면 한 번만 더함(금액이 다르면 idempotency_conflict). add_krw 는 status_response.grading_continue.min_add_krw 이상. 이을 수 없으면 not_resumable. 응답은 status_response
+ */
+export interface ContinueGradingRequest {
+  request_id: string;
+  add_krw: number;
+  confirmed: true;
 }
 /**
  * ① 12/18 POST /api/experiments/{id}/jobs/{job_id}/resume. 본문 없음. 진행 중(locked·running) 실험만. 요청한 작업 행을 다시 넣음: 풀이는 시도 수·오류·비용 보존, 채점·분석은 시도 수를 0으로. 그 사이 같은 풀이에 새 작업이 생겼으면 job_id 는 실제로 다룬 최신 작업. 풀이를 이미 3번 다 썼으면 다시 넣지 않고 error 로 닫음(closed). 이미 회복했으면 resumed=false. 포기는 POST /api/experiments/{id}/abandon(본문 없음, 응답 status_response)
