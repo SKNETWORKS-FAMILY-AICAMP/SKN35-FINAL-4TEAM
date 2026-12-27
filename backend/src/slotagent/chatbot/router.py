@@ -20,6 +20,7 @@ from uuid import uuid4
 
 from langgraph.graph import END, START, StateGraph
 
+from slotagent.chatbot.guide import public_flow_topic
 from slotagent.chatbot.guide_hybrid import mode as guide_search_mode
 from slotagent.chatbot.guide_hybrid import procedure_heading, routing_enabled
 from slotagent.chatbot.policy_questions import ACCESS as _POLICY_ACCESS
@@ -172,6 +173,8 @@ def _context_guide(text: str, topic: str | None, last_connection: str | None) ->
         if _GUIDE_RECAP.search(text) or _GUIDE_RETURN.search(text):
             return f"Runner 연결 순서: {text}"
     if topic == "파일 명세":
+        if re.fullmatch(r"(?:JSON|YAML)\s*(?:말고|외에|대신)\s*(?:JSON|YAML)(?:도|은|는)?\s*(?:가능(?:해(?:요)?|한가요)|지원(?:해(?:요)?|하나요)|쓸\s*수\s*있(?:어(?:요)?|나요))[?!.\s]*", text, re.I):
+            return f"파일 명세: JSON YAML 형식 {text}"
         if re.search(r"github|깃허브", text, re.I) and re.search(r"파일|가져|등록|사용", text):
             return f"파일 명세: GitHub JSON YAML 가져오기 {text}"
         if _GUIDE_RECAP.search(text):
@@ -204,6 +207,9 @@ def _unique(values) -> list[str]:
 def _guide_topic(text: str) -> str | None:
     if text.startswith(f"{_POLICY_TOPIC}:") or is_access_policy_question(text) or external_plan_question(text) or _PLAN_COMPARE.search(text):
         return _POLICY_TOPIC
+    flow = public_flow_topic(text)
+    if flow:
+        return _MULTIPLE_CONNECTIONS if flow == "connections" else None
     topics = [name for name, pattern in _GUIDE_TOPICS.items() if pattern.search(text)]
     if len(topics) == len(_GUIDE_TOPICS) or (_CONNECTION_OVERVIEW.search(text) and (not topics or re.search(r"세\s*가지|3\s*가지", text))):
         return _MULTIPLE_CONNECTIONS
@@ -245,6 +251,8 @@ def classify_rules(text: str, labels=()) -> dict:
         return _found(["out_of_scope"], [], [], "rules")
     if latest_result_request(body):
         return _found(["result"], _latest_aspects(body), [], "rules")
+    if public_flow_topic(body):
+        return _found(["guide"], [], [], "rules")
     if (_PLAN_COMPARE.search(body) or external_plan_question(body) or _REPORT_CONTENT.search(body)) and not _SCOPED.search(body) and mentioned_experiment(body) is None:
         return _found(["guide"], [], [], "rules")
     if (is_access_policy_question(body)
@@ -620,6 +628,15 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
         # Explicit personal-result reads must never be converted to public FAQ probes.
         if latest_result_request(text):
             return selected("result", _latest_aspects(text))
+        # An independent public workflow question wins over stale guide topics,
+        # but does not change the user's saved or unsaved experiment state.
+        flow = public_flow_topic(text)
+        if readers.guide is not None and flow:
+            # A subjectless post-registration question can refer specifically
+            # to the explicitly established file-spec method.
+            if flow == "experiment_readiness" and topic == "파일 명세" and "에이전트" not in text:
+                return selected("guide", query=f"파일 명세: 등록 후 비교 실험 준비 {text}")
+            return selected("guide")
         # The unsaved draft survives a guide question in the same conversation.
         scope = state.get("scope") or {}
         draft = scope.get("draft_preferences") if scope.get("experiment_id") is None else None
@@ -762,19 +779,13 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
         section = _guide_section(state, readers)
         updates = {"sections": [*(state.get("sections") or []), section]}
         if routing_enabled():
-            # Preserve only a grounded previous guide topic. An unsuccessful
-            # guide turn must not seed the next request with stale context.
-            from slotagent.chatbot.guide_hybrid import RANGES
-
+            # A retrieved FAQ is evidence, not user intent. Only a topic
+            # established by the question or a validated contextual rewrite
+            # can seed subsequent turns. A failed retrieval clears it.
             data = section.get("data") or {}
             scope = dict(state.get("scope") or {})
             if not data.get("found"):
                 scope["guide_topic"] = None
-            elif not scope.get("guide_topic") and data.get("citations"):
-                heading = data["citations"][0].get("heading", "")
-                inferred = _guide_topic(heading)
-                if inferred in RANGES or inferred in _GUIDE_CONTEXT_TOPICS:
-                    scope["guide_topic"] = inferred
             topic = scope.get("guide_topic")
             if data.get("found") and topic in (*_GUIDE_TOPICS, _RUNNER_SEQUENCE, _RUNNER_DOCTOR):
                 updates["last_connection"] = "Runner" if topic in (_RUNNER_SEQUENCE, _RUNNER_DOCTOR) else topic

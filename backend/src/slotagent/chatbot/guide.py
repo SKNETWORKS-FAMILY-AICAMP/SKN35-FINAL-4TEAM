@@ -37,6 +37,45 @@ _API_RESULTS = "API A/B 비교에서 어떤 결과를 볼 수 있나요?"
 _API_LIMITS = "API 비교에서 왜 점수나 승자가 나오지 않나요?"
 
 
+# Explicit, independent public-workflow requests. Match the whole question:
+# a method-specific follow-up, credential issue or actual execution request
+# must continue through the existing scoped routing/security gates.
+_PUBLIC_FLOW_PATTERNS = {
+    "service": re.compile(
+        r"(?:(?:이|해당|여기)\s*(?:플랫폼|서비스)|slot\s*agent|슬롯\s*에이전트)(?:은|는|이|가)?\s*"
+        r"(?:어떤\s*(?:서비스|플랫폼|기능)(?:인가요|이야|이에요|이죠|이니)?|무슨\s*(?:서비스|플랫폼)(?:인가요|야|예요)?|"
+        r"(?:뭐|뭘|무엇을)\s*하는\s*(?:서비스|곳)(?:인가요|야|예요)?|무엇(?:을\s*하는\s*(?:서비스|플랫폼))?(?:인가요|이야)?|뭐(?:야|예요|에요)?)", re.I),
+    "connections": re.compile(
+        r"(?:(?:ai\s*)?에이전트(?:를|을|의|은|는)?\s*(?:연결|등록)(?:하려면|하려고\s*하면|하고\s*싶으면|하는\s*방법(?:에는|은|이)?|\s*(?:방법|방식|절차)(?:은|는|을|를|이)?|은|는)?\s*"
+        r"(?:어떻게\s*(?:해야\s*(?:하나요|해(?:요)?|돼(?:요)?)|하나요|해(?:요)?|하면\s*(?:돼(?:요)?|되나요)|할\s*수\s*있나요)|"
+        r"어떤\s*(?:것들이|방법이|방식이)\s*(?:있어(?:요)?|있나요)|뭐(?:야|예요|가\s*있어(?:요)?)|(?:알려|설명해)\s*(?:줘|주세요))|"
+        r"(?:어떻게\s*)?(?:ai\s*)?에이전트(?:를|을|은|는)?\s*(?:어떻게\s*)?(?:연결|등록)\s*(?:하나요|해(?:요)?|하면\s*돼(?:요)?|하려면)|"
+        r"어떤\s*(?:방식|방법)으로\s*(?:ai\s*)?에이전트(?:를|을)?\s*(?:연결|등록)할\s*수\s*있(?:나요|어(?:요)?)|"
+        r"(?:에이전트\s*)?(?:연결|등록)\s*(?:방식|방법|종류)(?:은|는|이|가)?\s*(?:3\s*가지|세\s*가지)(?:에\s*대해)?\s*(?:알려\s*(?:줘|주세요)|설명\s*해\s*(?:줘|주세요))?)", re.I),
+    "experiment_readiness": re.compile(
+        r"(?:(?:이미\s*)?등록(?:한|된|해\s*둔|해\s*놓은)\s*(?:ai\s*)?에이전트(?:로|를|를\s*사용해|를\s*이용해)?|"
+        r"(?:에이전트(?:를|의)?\s*)?등록(?:을\s*마친\s*후|\s*후|\s*하고\s*나면|하면|했는데|이\s*완료되면|이\s*끝났는데))\s*"
+        r"(?:(?:바로|곧바로)\s*)?(?:(?:비교\s*)?실험(?:을|은|이)?\s*(?:진행|시작|실행|할|만들)(?:이|은|는)?|비교(?:를|는)?\s*(?:시작|진행|할))\s*"
+        r"(?:할\s*수\s*(?:있나요|있어(?:요)?|있을까요)|수\s*(?:있나요|있어(?:요)?|있을까요)|(?:해도|해도\s*)\s*(?:되나요|돼(?:요)?)|가능(?:한가요|해(?:요)?|할까요|하나요)?|해도\s*괜찮나요)", re.I),
+}
+_PUBLIC_FLOW_HEADINGS = {
+    "service": ("SlotAgent란 무엇인가요?",),
+    "connections": ("파일 명세, Runner, API 중 어떤 것을 선택해야 하나요?",),
+    "experiment_readiness": (
+        "정식 실험 초안은 어떻게 만드나요?",
+        "처음 사용한다면 어떤 순서로 진행하나요?",
+        "doctor 는 무엇을 확인하나요?",
+    ),
+}
+
+
+def public_flow_topic(question: str) -> str | None:
+    """Select a general workflow topic from the user's own explicit question."""
+    body = unicodedata.normalize("NFKC", question).strip().rstrip(".?!？！ ")
+    return next((topic for topic, pattern in _PUBLIC_FLOW_PATTERNS.items()
+                 if pattern.fullmatch(body)), None)
+
+
 _RUNNER_START_HEADINGS = (
     "Runner 연결은 어떤 순서로 하나요?",
     "연결 코드는 어디서 받고, 얼마나 쓸 수 있나요?",
@@ -77,6 +116,9 @@ def _runner_verification(question: str) -> bool:
 
 def _focused_headings(question: str) -> tuple[str, ...]:
     """Keep the applicable connection-specific evidence together, not generic result/Trace FAQs."""
+    topic = public_flow_topic(question)
+    if topic:
+        return _PUBLIC_FLOW_HEADINGS[topic]
     if question.startswith("시험 문제 세트 선택:") or re.search(
             r"(?:시험\s*문제\s*세트|평가팩).*(?:어떤|어느|무슨|추천|고르|골라|선택|뭘|뭐를|무엇을)", question):
         return ("어떤 시험 문제 세트를 고르면 되나요?", "연습 문항과 최종 평가 문항의 차이는 무엇인가요?")
@@ -94,6 +136,8 @@ def _focused_headings(question: str) -> tuple[str, ...]:
         return ("Runner 연결은 어떤 순서로 하나요?", "Runner를 사용하려면 무엇을 준비해야 하나요?", "doctor 는 무엇을 확인하나요?")
     if question.startswith("파일 명세: GitHub JSON YAML 가져오기"):
         return ("GitHub에서 파일 명세를 가져올 수 있나요?", "파일 명세 연결: JSON 또는 YAML만 올리면 되나요?")
+    if question.startswith("파일 명세: JSON YAML 형식"):
+        return ("파일 명세 연결: JSON 또는 YAML만 올리면 되나요?",)
     if question.startswith("파일 명세: 등록부터 비교 실험까지 전체 순서"):
         return _FILE_RECAP_HEADINGS
     if question.startswith("파일 명세: 등록") and re.search(r"비교 실험", question):
@@ -342,6 +386,20 @@ def retrieve(query: dict) -> dict:
                         "authoritative_guide": True}
     text = query.get("text", "")
     headings = {hit.section.heading for hit in hits}
+    topic = public_flow_topic(text)
+    if topic and headings == set(_PUBLIC_FLOW_HEADINGS[topic]):
+        # A validated explicit public workflow must not become an unrelated
+        # FAQ when the generator is absent, times out or rejects its output.
+        if topic == "experiment_readiness":
+            answer = (
+                "네, 필요한 조건을 충족하면 가능해요. 등록만으로 실험이 자동 실행되지는 않아요. 정식 비교는 비교 가능한 슬롯과 후보를 선택하고 "
+                "평가팩·문항 수·반복 횟수·예산을 확인해 초안을 저장한 뒤 실행을 시작하세요. "
+                "Runner 방식은 실행 전에 doctor 점검을 통과해야 하고, 외부 API는 정식 실험과 별도의 참고용 비교입니다. "
+                "현재 등록 상태나 이용 권한은 실험 준비 화면에서 확인해 주세요."
+            )
+        else:
+            answer = hits[0].section.text
+        return {**data, "authoritative_guide": True, "answer": answer}
     # Preserve the full, retrieved procedure for a contextual recap. In particular,
     # the generator must not drop preparation, troubleshooting or an approval step.
     if text.startswith("Runner 연결 순서:") and headings == set(_RUNNER_RECAP_HEADINGS):

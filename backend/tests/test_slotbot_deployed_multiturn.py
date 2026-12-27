@@ -39,14 +39,14 @@ def headings(reply):
 
 def test_runner_context(conversation):
     ask, _ = conversation
-    ask("Runner 연결 방식이 뭐야?")
+    assert "Runner 연결은 어떤 순서로 하나요?" in headings(ask("Runner 연결 방식이 뭐야?"))
     compared = ask("그럼 파일명세 방식과 어떤 차이가 있어?")
     assert "파일 명세, Runner, API 중 어떤 것을 선택해야 하나요?" in headings(compared)
     data = compared["sections"][0]["data"]
     assert data["authoritative_guide"] and data["generation_status"] == "extractive_comparison"
     assert "파일 명세:" in data["answer"] and "Runner:" in data["answer"]
     assert "외부 API" not in data["answer"]
-    ask("Runner를 사용하려면 무엇을 준비해야 해?")
+    assert "Runner를 사용하려면 무엇을 준비해야 하나요?" in headings(ask("Runner를 사용하려면 무엇을 준비해야 해?"))
     check = ask("연결이 제대로 됐는지 어떻게 확인해?")
     assert "doctor 는 무엇을 확인하나요?" in headings(check)
     data = check["sections"][0]["data"]
@@ -70,14 +70,14 @@ def test_runner_context(conversation):
 
 def test_file_context(conversation):
     ask, _ = conversation
-    ask("에이전트를 등록하는 방법에는 어떤 것들이 있어?")
-    ask("그중에서 파일명세 방식으로 등록하고 싶어.")
+    assert "파일 명세, Runner, API 중 어떤 것을 선택해야 하나요?" in headings(ask("에이전트를 등록하는 방법에는 어떤 것들이 있어?"))
+    assert "파일 명세를 어떻게 등록하나요?" in headings(ask("그중에서 파일명세 방식으로 등록하고 싶어."))
     github = ask("GitHub에 있는 파일도 사용할 수 있어?")
     assert "GitHub에서 파일 명세를 가져올 수 있나요?" in headings(github)
     answer = github["sections"][0]["data"]["answer"]
     assert len(answer) < 200 and "JSON/YAML" in answer and "비공개" in answer
     assert "Runner" not in answer and "experiment" not in answer
-    ask("JSON 말고 YAML도 가능해?")
+    assert "파일 명세 연결: JSON 또는 YAML만 올리면 되나요?" in headings(ask("JSON 말고 YAML도 가능해?"))
     assert "정식 실험 초안은 어떻게 만드나요?" in headings(ask("등록이 완료되면 바로 비교 실험을 할 수 있어?"))
     recap = ask("처음 사용하는 사람도 따라 할 수 있도록 전체 과정을 알려줘.")
     assert {"파일 명세를 어떻게 등록하나요?", "GitHub에서 파일 명세를 가져올 수 있나요?",
@@ -98,7 +98,7 @@ def test_unscoped_draft_retains_conditions_without_execution(conversation):
     reply = ask("지금까지 설정한 조건으로 실험 초안을 만들어줘. 아직 실행하지는 마.")
     assert reply["route"] == "prep"
     assert "기준 1개 + 후보 1개" in reply["message"]
-    assert "성공률, 비용, 지연시간" in reply["message"]
+    assert "성공률, 성공 1건당 비용, 응답 지연시간" in reply["message"]
     assert "아직 저장하거나 실행하지 않았습니다" in reply["message"]
     assert "실험 준비 화면에서 이 조건을 이어받을 수 있어요" in reply["message"]
     assert not calls and "handoff" not in reply["sections"][0]
