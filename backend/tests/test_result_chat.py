@@ -172,7 +172,7 @@ def test_result_chat_scopes_verdict_cost_and_trials_by_candidate(bigger, engine_
             return {"success": True, "cost": 4}
         return {"success": False, "forbidden": (template, task, rep) == (5, 1, 1)}
 
-    analysis_id = analyze(conn, build(outcome))
+    analysis_id = analyze(conn, build(outcome, prereg={"forbidden_reject_min": 1}))
     experiment_id, owner = conn.execute(
         """SELECT experiment_id, created_by FROM sa_analyses
            JOIN sa_experiments USING (experiment_id) WHERE analysis_id=%s""",

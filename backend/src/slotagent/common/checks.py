@@ -576,4 +576,6 @@ def check_method(method: Mapping[str, Any], prereg: Mapping[str, Any]) -> None:
     m_seq, p_seq = method.get("sequential", {}), prereg.get("sequential", {"method": "none"})
     if m_seq.get("method", "none") != p_seq["method"] or m_seq.get("looks") != p_seq.get("looks"):
         errs.append("analyses.method.sequential 이 prereg.sequential 과 다릅니다")
+    if "forbidden_reject_min" in prereg and method.get("forbidden_reject_min") != prereg["forbidden_reject_min"]:
+        errs.append("analyses.method.forbidden_reject_min 이 prereg.forbidden_reject_min 과 다릅니다")
     _raise("invalid_spec", errs)
