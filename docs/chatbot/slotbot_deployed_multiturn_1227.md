@@ -60,3 +60,15 @@
 - Offline regression: **308 passed, 3 skipped, 27 deselected** (DB fixtures and live LLM excluded); Ruff, TypeScript noEmit using installed dependency types, and diff check passed. New focused-answer tests and strengthened seven-scenario tests cover scope as well as routing.
 - Actual isolated PostgreSQL attempt stopped before pytest: initdb exceeded 120 seconds in the sandbox. No operating DB/Neon used. Playwright dependencies junction creation was denied in the sandbox; new desktop/mobile UI assertions remain unexecuted. Both real DB and UI tests are release gates.
 - Do not push before both gates pass. After verifying latest remote refs again, push both branches, verify deployed commit where possible, then repeat the same 42 questions. Score factual accuracy, relevance, completeness, state retention, UI formatting and read-only/approval safety per turn.
+
+
+## Strict QA follow-up (2026-12-27 KST)
+
+- Previous AWS check on the updated UI: 42 responses received, 37 pass / 4 partial / 1 fail under strict scope, factual accuracy and context criteria. Exact running deployment SHA was not independently exposed.
+- GitHub connector verified both dev and galaxy at a074a48b. Local git network DNS failed; isolated worktree based on the verified commit preserves all other dirty worktrees.
+- Runner connection verification now resolves the immediately preceding public Runner context (including neutral questions without demonstrative words), retrieves the doctor evidence via the existing guarded path, and distinguishes login/doctor PASS from run execution. No new commands or credential handling.
+- Latest completed experiment identification returns its ID and stored first-final-analysis timestamp, not all result cards. Explicit core summary shows stored verdict/comparison metrics without trials or PDF buttons. Full overview, metric-specific, statistical, and report paths remain separate.
+- History period comparison returns a direct negative answer backed by the existing public retention FAQ, including access protection for experiment-derived replies.
+- Strengthened both six-turn Runner scenarios, report scope and policy tests, added focused payload and actual PostgreSQL assertions; existing owner checks, access checks, audits, approval and grading unchanged. No migration or frontend changes.
+- Focused offline tests 14 passed; broader selected regression 310 passed, 3 skipped, 11 deselected (DB-dependent tests excluded); Ruff and diff check passed.
+- Attempted fresh isolated native PostgreSQL, but initdb exceeded 120 seconds before pytest could start; Docker Desktop daemon was unavailable. No production DB or Neon used. Real PostgreSQL and live AWS 42-turn test remain outstanding. Do not push before the PostgreSQL gate passes.

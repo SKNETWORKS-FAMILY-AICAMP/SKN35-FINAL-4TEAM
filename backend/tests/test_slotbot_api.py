@@ -805,6 +805,15 @@ def test_latest_completed_postgres_selection(bigger):
     conn.execute("UPDATE sa_experiments SET status='done' WHERE experiment_id=%s", (experiment_id,))
     assert chat._latest_completed_experiment(conn, owner) == experiment_id
     assert chat._latest_completed_experiment(conn, owner + 1000000) is None
+    from slotagent.chatbot import results
+
+    identity = results.answer(conn, experiment_id, owner, "최근 완료한 실험을 알려줘", aspects=["experiment_identity"])
+    assert f"실험 #{experiment_id}" in identity["message"] and "KST" in identity["message"]
+    assert identity["analysis_id"] == analysis_id and "metrics" not in identity
+    summary = results.answer(conn, experiment_id, owner, "그 실험의 핵심 결과를 요약해줘", aspects=["concise_summary"])
+    assert summary["analysis_id"] == analysis_id and summary["focused"]
+    assert not summary["trials"] and not summary["report_ids"]
+    assert any("성공률 차이" in line for line in summary["metrics"])
 
 
 def test_slotbot_api_guide_generates_only_after_retrieval(monkeypatch):

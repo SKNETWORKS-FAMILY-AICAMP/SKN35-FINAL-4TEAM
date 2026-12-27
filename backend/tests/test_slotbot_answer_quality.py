@@ -1,4 +1,5 @@
 """Focused answer regression: verify actual payloads, not only routing."""
+from datetime import UTC, datetime
 from decimal import Decimal
 
 import pytest
@@ -10,6 +11,8 @@ class Store:
     def execute(self, sql, params):
         if "SELECT 1 FROM sa_experiments" in sql:
             return self
+        if "SELECT min(created_at) FROM sa_analyses" in sql:
+            return type("DateResult", (), {"fetchone": lambda _: (datetime(2026, 12, 27, 1, tzinfo=UTC),)})()
         if "FROM sa_reports" in sql:
             return self
         raise AssertionError("Unexpected query: " + sql)
@@ -59,3 +62,15 @@ def test_download_only_for_saved_report_without_v2(stored, monkeypatch):
     data = answer["sections"][0]["data"]
     assert data["report_only"] and data["report_ids"] == [21]
     assert not data["metrics"] and not data["notes"] and not data["trials"]
+
+
+def test_latest_identity_and_summary_are_distinct(stored):
+    answer = results.answer(stored, 7, 1, "최근 완료한 실험을 알려줘.", aspects=["experiment_identity"])
+    assert answer["experiment_id"] == 7 and "실험 #7" in answer["message"]
+    assert "2026-12-27 10:00 (KST)" in answer["message"] and "metrics" not in answer
+    summary = results.answer(stored, 7, 1, "그 실험의 핵심 결과를 요약해줘.", aspects=["concise_summary"])
+    assert summary["focused"] and summary["diagnostic_only"]
+    assert any("종합 판정" in line for line in summary["metrics"])
+    assert any("성공률 차이" in line for line in summary["metrics"])
+    assert not summary["trials"] and not summary["report_ids"]
+    assert summary["notes"] == ["실험 전제"]
