@@ -180,6 +180,23 @@ def test_connection_return_after_result(conversation):
     assert [q["experiment_id"] for q in calls] == [7, 7]
 
 
+def test_reopened_runner_thread_with_remembered_experiment(conversation):
+    ask, calls = conversation
+    assert ask("실험 #20 결과를 알려줘", experiment_id=20)["route"] == "result"
+    assert headings(ask("Runner 방식으로 에이전트를 연결하고 싶어."))
+    first = ask("그럼 연결이 정상인지 확인할 때 run까지 실행해야 해?")
+    assert "doctor 는 무엇을 확인하나요?" in headings(first)
+    followup = ask("그 단계에서 실패하면 무엇을 확인해야 해?")
+    assert headings(followup)
+    assert followup["sections"][0]["query"]["text"].startswith("Runner doctor 점검:")
+    assert len(calls) == 1
+    assert ask("그럼 실험 #20의 후보별 성공률을 비교해줘.")["route"] == "result"
+    assert ask("그럼 결과가 판단 보류인 이유는 뭐야?")["route"] == "result"
+    assert calls[-1]["aspects"] == ["hold_reason"]
+    assert headings(ask("아까 연결 방식으로 돌아가서 doctor와 run의 차이는 뭐야?"))
+    assert len(calls) == 3
+
+
 def test_latest_query_uses_owner_and_final_analysis():
     class Conn:
         def execute(self, sql, params):

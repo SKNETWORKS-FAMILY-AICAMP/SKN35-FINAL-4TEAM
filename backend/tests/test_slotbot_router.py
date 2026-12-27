@@ -379,3 +379,64 @@ def test_long_thread_recent_context_is_bounded_and_does_not_copy_raw_text():
     assert len(recent) == 5
     assert all(t == {"intent": "result", "aspects": ["cost_per_success"]} for t in recent)
     assert "개인메모" not in json.dumps(payload, ensure_ascii=False)
+
+
+@pytest.mark.parametrize(("initial", "topic", "followup"), [
+    ("Runner 연결 순서를 알려줘", "Runner", "그 단계에서 실패하면 무엇을 확인해야 해?"),
+    ("Runner doctor는 어떻게 사용해?", "Runner", "이 명령이 오류 나면 어떻게 해결해?"),
+    ("파일 명세 등록 방법 알려줘", "파일 명세", "그 과정에서 문제가 생기면 뭘 확인해?"),
+    ("외부 API 연결 방법을 알려줘", "외부 API", "그럼 실패하면 어디부터 점검해?"),
+    ("파일 명세 등록 방법 알려줘", "파일 명세", "오류가 발생하면 어떻게 해결해야 해?"),
+])
+def test_contextual_operational_followup_does_not_read_stale_result(monkeypatch, initial, topic, followup):
+    monkeypatch.setenv("SLOTAGENT_GUIDE_ROUTING_V2", "1")
+    calls, guide_queries = [], []
+
+    def guide(query):
+        guide_queries.append(query["text"])
+        return {"found": True, "lines": ["안내"], "citations": []}
+
+    classifier = FakeClassifier({"intents": ["result"], "aspects": ["overview"]})
+    graph = router.build(classifier=classifier, readers=router.Readers(
+        result=_readers(calls).result, guide=guide)).compile(checkpointer=InMemorySaver())
+
+    def ask(text):
+        return router.ask(graph, text, user_id=1, context=BASE, thread_id="mixed")
+
+    assert ask("후보 B 비용 알려줘")["route"] == "result"
+    assert ask(initial)["route"] == "guide"
+    answer = ask(followup)
+    assert answer["route"] == "guide" and not answer["aspects"] and not answer["candidates"]
+    assert len(calls) == 1 and guide_queries[-1].startswith(topic)
+    assert followup in guide_queries[-1]
+    # Explicit new result target must override the guide, despite reference words.
+    comparison = ask("그럼 후보별 성공률 차이는 얼마야?")
+    assert comparison["route"] == "result" and not comparison["candidates"]
+    assert calls[-1]["experiment_id"] == 7 and "success_rate" in calls[-1]["aspects"]
+    assert ask("그럼 판단 보류인 이유가 뭐야?")["route"] == "result"
+    assert "hold_reason" in calls[-1]["aspects"]
+    assert ask("외부 API 등록 실패 원인을 어떻게 확인해?")["route"] == "guide"
+    assert ask("이 단계가 실패하면 뭘 점검해?")["route"] == "guide"
+    assert guide_queries[-1].startswith("외부 API") and len(calls) == 3
+    assert not classifier.seen
+
+
+def test_llm_implicit_guide_query_is_grounded_in_immediate_topic(monkeypatch):
+    monkeypatch.setenv("SLOTAGENT_GUIDE_ROUTING_V2", "1")
+    calls, queries = [], []
+
+    def guide(query):
+        queries.append(query["text"])
+        return {"found": True, "lines": ["안내"], "citations": []}
+
+    classifier = FakeClassifier({"intents": ["guide"]})
+    graph = router.build(classifier=classifier, readers=router.Readers(
+        result=_readers(calls).result, guide=guide)).compile(checkpointer=InMemorySaver())
+    def ask(text):
+        return router.ask(graph, text, user_id=1, context=BASE, thread_id="llm-mixed")
+
+    assert ask("후보 B 비용 알려줘")["route"] == "result"
+    assert ask("파일 명세 등록 방법 알려줘")["route"] == "guide"
+    answer = ask("그럼 더 자세히?")
+    assert answer["route"] == "guide" and answer["source"] == "llm"
+    assert queries[-1] == "파일 명세: 그럼 더 자세히?" and len(calls) == 1
