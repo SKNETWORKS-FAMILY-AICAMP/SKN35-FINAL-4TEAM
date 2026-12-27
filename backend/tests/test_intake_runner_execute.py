@@ -44,6 +44,34 @@ def test_execute_rejects_changed_snapshot_before_model_call():
     assert model.requests == []
 
 
+@pytest.mark.parametrize("missing_price", [False, True])
+def test_execute_uses_leased_prices_for_each_role_model(missing_price):
+    """Runner unit regression without a database or external model calls."""
+    from test_eng_roles import snapshot as role_snapshot
+    from test_eng_roles import with_roles
+
+    work = work_item()
+    snap = role_snapshot(with_roles(r1={"model": "other-model"}))
+    work["trial"].update(config_snapshot=snap, config_hash=canonical_hash(snap))
+    main_model = snap["model"]["name"]
+    work["task"].pop("price")
+    work["task"]["prices"] = {main_model: {"in_per_1k_krw": 1, "out_per_1k_krw": 0}}
+    if not missing_price:
+        work["task"]["prices"]["other-model"] = {"in_per_1k_krw": 10, "out_per_1k_krw": 0}
+    model = FakeModel([Reply(text="앞", in_tokens=1000, out_tokens=0),
+                       Reply(text="끝", in_tokens=1000, out_tokens=0)])
+    deps = Dependencies(model, lambda *_: "[]")
+    if missing_price:
+        with pytest.raises(ValueError, match="Missing price for a role model"):
+            execute(work, deps)
+        assert model.requests == []
+    else:
+        trace = execute(work, deps)
+        assert trace["run_outcome"] == "completed"
+        assert [r["model"] for r in model.requests] == [main_model, "other-model"]
+        assert trace["usage"]["cost_krw"] == 11
+
+
 def test_startup_failure_submits_signed_environment_trace_without_model_call(tmp_path, monkeypatch, capsys):
     work, key = work_item(), Ed25519PrivateKey.generate()
     model = FakeModel([Reply(text='{"answer":"ok"}')])

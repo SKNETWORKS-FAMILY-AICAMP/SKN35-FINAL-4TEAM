@@ -53,6 +53,28 @@ def test_only_requested_result_fields(stored, text, aspects, expected):
         assert "성공률 차이" not in joined
 
 
+@pytest.mark.parametrize(("question", "verdict"), [
+    ("왜 판단 보류인가요?", "판단 보류"),
+    ("후보 B 비용", "후보 B 판단 보류"),
+])
+def test_legacy_questions_keep_result_contract(stored, monkeypatch, question, verdict):
+    execute = stored.execute
+
+    def with_trials(sql, params):
+        if "SELECT t.trial_id, t.task_id, c.label" in sql:
+            return type("TrialResult", (), {"fetchall": lambda _: [
+                (42, 7, "B", False, "final_answer", "4", "1", False, None, []),
+            ]})()
+        return execute(sql, params)
+
+    monkeypatch.setattr(stored, "execute", with_trials)
+    result = results.answer(stored, 7, 1, question)
+    assert result["verdict"] == verdict
+    assert result["report_ids"] == [21]
+    assert [trial["trial_id"] for trial in result["trials"]] == [42]
+    assert not result.get("focused")
+
+
 def test_download_only_for_saved_report_without_v2(stored, monkeypatch):
     monkeypatch.delenv("SLOTAGENT_GUIDE_ROUTING_V2", raising=False)
     graph = router.build(readers=router.Readers(result=lambda q: results.answer(

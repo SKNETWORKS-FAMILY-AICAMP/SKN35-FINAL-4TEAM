@@ -4,13 +4,13 @@ import os
 from typing import Annotated
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, StringConstraints
 
 from slotagent.api import eng_experiments, eng_limits, intake_chat
 from slotagent.api.eng_intake import _user
 from slotagent.api.intake_chat import ChatText, Id, check_chat_text
-from slotagent.chatbot import audit, guide, history, results
+from slotagent.chatbot import audit, guide, history, insight_answer, results
 from slotagent.chatbot import router as slotbot
 from slotagent.chatbot.guide_answer import GuideAnswerer
 from slotagent.common import db
@@ -110,6 +110,24 @@ def _read_guide(query: dict) -> dict:
     return data
 
 
+@router.get("/experiments/{experiment_id}/summary")
+def experiment_summary(request: Request, response: Response, experiment_id: int):
+    """Read an opening summary without creating a chat turn or invoking a model."""
+    response.headers["Cache-Control"] = "no-store"
+    user_id = _user()
+    with request.app.state.connect() as conn:
+        if not 1 <= experiment_id <= runtime.BIGINT:
+            raise CheckError("not_found", ["실험을 찾을 수 없습니다."])
+        eng_limits.check_result_access(conn, user_id, experiment_id)
+        result = results.answer(conn, experiment_id, user_id, "실험 결과 요약",
+                                aspects=["concise_summary"], candidates=[])
+    if result.get("analysis_id") is None:
+        return {"status": "not_ready", "message": result["message"], "lines": [], "notes": []}
+    return {"status": "ready", "analysis_id": result["analysis_id"],
+            "message": "저장된 최종 분석 결과를 요약했어요.",
+            "lines": result["metrics"][1:], "notes": result["notes"]}
+
+
 @router.post("/ask")
 def ask(request: Request, body: Question):
     user_id = _user()
@@ -140,10 +158,14 @@ def ask(request: Request, body: Question):
         def read_result(query):
             if not allowed(query["experiment_id"]):
                 return None
-            result = results.answer(
-                conn, query["experiment_id"], user_id, query["text"],
-                aspects=query["aspects"], candidates=query["candidates"],
-            )
+            if set(query["aspects"]) & {"problem_analysis", "improve_candidate"}:
+                result = insight_answer.answer(conn, query["experiment_id"], user_id,
+                                               candidates=query["candidates"], offer="improve_candidate" in query["aspects"])
+            else:
+                result = results.answer(
+                    conn, query["experiment_id"], user_id, query["text"],
+                    aspects=query["aspects"], candidates=query["candidates"],
+                )
             functions.append(("get_results", {key: query[key] for key in
                               ("experiment_id", "aspects", "candidates")}, None))
             if isinstance(result, dict) and result.get("experiment_id") == query["experiment_id"]:

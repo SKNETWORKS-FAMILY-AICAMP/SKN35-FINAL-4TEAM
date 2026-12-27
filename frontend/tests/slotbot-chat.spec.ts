@@ -10,6 +10,13 @@ test("SlotBot keeps the same thread for follow-ups and hands off to approved pre
   const approvals: string[] = [];
   const history: { chat_message_id: number; role: "user" | "assistant"; content: string }[] = [];
   let historyRequests = 0;
+  let summaryRequests = 0;
+  await page.route("**/api/chat/experiments/7/summary", (route) => {
+    expect(route.request().method()).toBe("GET");
+    summaryRequests++;
+    return route.fulfill({ json: { status: "ready", analysis_id: 11, message: "저장된 최종 분석 결과를 요약했어요.",
+      lines: ["종합 판정: 판단 보류", "후보 B · 성공률 차이 -2%p"], notes: ["통계적 확정 근거 부족"] } });
+  });
   await page.route("**/api/auth/options", (route) => route.fulfill({ json: { providers: [], consent_version: null } }));
   await page.route("**/api/experiments/7/status", (route) => route.fulfill({ json: {
     status: "done", trials: { pending: 0, running: 0, finished: 3, error: 0, cancelled: 0 },
@@ -90,8 +97,13 @@ test("SlotBot keeps the same thread for follow-ups and hands off to approved pre
   });
   await page.goto("/?experiment=7");
   const openChat = page.getByRole("button", { name: "SlotBot에게 실험 결과 묻기" });
+  expect(summaryRequests).toBe(0);
   await openChat.click();
   const chat = page.getByRole("region", { name: "SlotBot" });
+  const autoSummary = chat.getByRole("article", { name: "실험 결과 자동 요약" });
+  await expect(autoSummary.getByText("종합 판정: 판단 보류")).toBeVisible();
+  expect(summaryRequests).toBeGreaterThanOrEqual(1);
+  expect(questions).toHaveLength(0);
   const input = chat.getByRole("textbox");
   const send = chat.getByRole("button", { name: "질문 보내기" });
   const first = "후보 B가 C보다 싼데 왜 보류야? 실패한 문항도 보여줘";

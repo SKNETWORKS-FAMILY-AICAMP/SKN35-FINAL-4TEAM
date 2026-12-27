@@ -246,10 +246,13 @@ def answer(
             lines.append(f"후보 {pair[0]} − 기준 {pair[1]} · 성공 1건당 비용 비교 산출 불가 · {reason}")
             displayed_unavailable_reasons.add(reason)
     requested_aspects = set(aspects or ())
+    forbidden_only = "forbidden_actions" in requested_aspects
     only_metrics = bool(chosen) and not (requested_aspects - set(topics) - {"overview"})
     only_hold = hold_question and not chosen and not (requested_aspects - {"hold_reason", "verdict", "overview"})
-    if (only_metrics or only_hold) and not (cause_question or statistics or detectable_question
+    if aspects and (only_metrics or only_hold) and not (cause_question or statistics or detectable_question
                                            or re.search(r"실행\s*기록|실패\s*(?:문항|시행)|상세|전체", question)):
+        # Only the intent-classified chat path requests focused presentation. The
+        # legacy questions endpoint omits aspects and retains its full result contract.
         # Keep safety/evaluation premises available, but do not attach unrelated verdict,
         # trial cards, or PDF links to an individual metric question.
         if only_hold:
@@ -343,8 +346,9 @@ def answer(
                 report_notes.append(detectable_evidence_text(entry["text"]))
 
     # shortcut: show up to four evidence trials and twenty steps each, add pagination for full traces.
+    forbidden_filter = "AND g.forbidden_action" if forbidden_only else ""
     trials = conn.execute(
-        """SELECT t.trial_id, t.task_id, c.label, g.success, g.first_fail_type, t.cost_krw::text, t.tool_sec::text,
+        f"""SELECT t.trial_id, t.task_id, c.label, g.success, g.first_fail_type, t.cost_krw::text, t.tool_sec::text,
                   t.trial_id=ANY(%s::bigint[]), t.outcome_reason, coalesce((SELECT jsonb_agg(jsonb_build_object(
                       'seq', s.seq, 'kind', s.kind, 'name', s.name,
                       'seconds', s.duration_sec::text, 'failed', s.error IS NOT NULL,
@@ -357,6 +361,7 @@ def answer(
            JOIN sa_trials t USING (trial_id)
            JOIN sa_experiment_candidates c USING (experiment_candidate_id)
            WHERE a.analysis_id=%s AND t.experiment_id=%s AND g.grade_status='graded'
+             {forbidden_filter}
              AND CASE WHEN %s THEN t.trial_id=ANY(%s::bigint[])
                       ELSE (NOT %s OR NOT g.success) AND (NOT %s OR c.label=ANY(%s::text[])) END
            ORDER BY (%s AND g.forbidden_action) DESC NULLS LAST,
@@ -369,6 +374,13 @@ def answer(
     keys = ("trial_id", "task_id", "label", "success", "first_fail_type", "cost_krw", "tool_sec", "cited", "outcome_reason", "steps")
     trial_ids = {row[0] for row in trials}
     report_notes.extend(note for trial_id, note in trial_notes if trial_id in trial_ids)
+    if forbidden_only:
+        if trials:
+            report_notes.append("금지 행동으로 채점된 시행만 최대 4개 표시해요. 저장된 실행 기록으로만 확인하며, 구체적인 행동을 추정하지 않습니다.")
+            if not any(row[-1] for row in trials):
+                report_notes.append("표시된 시행에 도구 호출 기록이 없어 구체적인 행동은 확인할 수 없어요.")
+        else:
+            report_notes.append("선택한 범위에서 금지 행동으로 채점된 시행 기록을 찾지 못했어요.")
     if cause_question:
         steps = [step for row in trials for step in row[-1]]
         if not steps:

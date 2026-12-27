@@ -31,6 +31,8 @@ async function call<T>(path: string, method = "GET", body?: unknown, cache?: Req
 }
 
 const base = (id: number) => `/api/experiments/${id}`;
+export type SlotBotSummary = { status: "ready" | "not_ready"; analysis_id?: number; message: string; lines: string[]; notes: string[] };
+export const getSlotBotSummary = (id: number) => call<SlotBotSummary>(`/api/chat/experiments/${id}/summary`, "GET", undefined, "no-store");
 export type RunQuote = { trials: number; estimated_krw: [number, number] | null; budget_krw: number | null; quote_id: string };
 export const getRunQuote = (id: number) => call<RunQuote>(`${base(id)}/run-quote`, "GET", undefined, "no-store");
 export const runExperiment = (id: number, quoteId: string, budget: number) =>
@@ -117,6 +119,8 @@ export type ResultAnswer = { message: string } | {
   report_ids: number[];
   report_only?: boolean;
   diagnostic_only?: boolean;
+  improvement_offer?: boolean;
+  practice_insight?: boolean;
   focused?: boolean;
   summary?: boolean;
   verdict: string | null;
