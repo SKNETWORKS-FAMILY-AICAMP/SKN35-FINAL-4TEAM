@@ -280,3 +280,52 @@ def test_impossible_minimum_difference_is_not_displayed_as_a_target():
     assert "280.2" not in projected["evidence"][0]["text"]
     assert projected["evidence"][1] == content["evidence"][1]
     assert content["evidence"][0] == evidence and "280.2" in evidence["text"]
+
+
+def test_unsaved_draft_follows_user_preferences_and_recommends_pack(monkeypatch):
+    from slotagent.chatbot import guide, guide_hybrid
+
+    monkeypatch.setenv("SLOTAGENT_GUIDE_SEARCH_MODE", "C2")
+    def unavailable():
+        raise ValueError("no external embeddings in regression")
+    # C2 constructs its scorer before the exact FAQ lookup, but must not query it.
+    class NoExternalScorer:
+        threshold = 0.35
+
+        def scores(self, question):
+            return unavailable()
+
+    monkeypatch.setattr(guide_hybrid, "runtime_scorer", NoExternalScorer)
+    # The public FAQ and structured preferences must work without embeddings or an LLM.
+    calls = []
+    def reader(query):
+        calls.append(query["text"])
+        return guide.retrieve(query)
+    graph = router.build(readers=router.Readers(guide=reader)).compile(checkpointer=InMemorySaver())
+    def ask(text):
+        return router.ask(graph, text, user_id=1, context={}, thread_id="manual-draft-test")
+    first = ask("비교 목적 설정 등록한 IT 운영 도우미의 기존 도구 구성과 도구 검색 방식을 비교하고 싶어.")
+    assert first["route"] == "prep"
+    assert first["sections"][0]["draft"]["goal"].startswith("등록한 IT 운영 도우미")
+    second = ask("성공률은 최대한 유지하면서 비용을 줄이는 게 목표야.")
+    assert second["route"] == "prep"
+    assert "비용을 줄이는" in second["sections"][0]["draft"]["goal"]
+    third = ask("기준 1개와 도구 검색 후보 1개만 비교해줘.")
+    assert third["route"] == "prep"
+    assert third["sections"][0]["draft"]["candidate_count"] == 1
+    fourth = ask("성공률, 성공 1건당 비용, 응답 지연시간을 비교하고 싶어.")
+    assert fourth["route"] == "prep"
+    assert set(fourth["sections"][0]["draft"]["metrics"]) == {"success_rate", "cost_per_success", "latency_p50"}
+    fifth = ask("어떤 시험 문제 세트를 고르면 될까?")
+    assert fifth["route"] == "guide"
+    assert "IT 운영 도우미" in calls[-1]
+    data = fifth["sections"][0]["data"]
+    assert data["found"] and "IT 운영(it_ops)" in data["lines"][0]
+    assert "연습 문항" in data["lines"][0] and "최종 평가 문항" in data["lines"][0]
+    sixth = ask("지금까지 설정한 조건으로 실험 초안을 만들어줘. 아직 실행하지는 마.")
+    draft = sixth["sections"][0]["draft"]
+    assert draft["candidate_count"] == 1 and "비용을 줄이는" in draft["goal"]
+    assert set(draft["metrics"]) == {"success_rate", "cost_per_success", "latency_p50"}
+    assert "아직 저장하거나 실행하지 않았습니다" in sixth["message"]
+    assert "handoff" not in sixth["sections"][0]
+    assert len(calls) == 1

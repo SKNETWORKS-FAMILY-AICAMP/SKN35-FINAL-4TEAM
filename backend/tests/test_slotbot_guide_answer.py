@@ -117,3 +117,15 @@ def test_short_guide_rejects_overlong_generated_answer_even_with_valid_citation(
     model = FakeModel([Reply(text=json.dumps(expected, ensure_ascii=False))])
     result = GuideAnswerer(model, "openai", "fake").generate(QUESTION, data)
     assert result["generation_status"] == "extractive" and "answer" not in result
+
+
+@pytest.mark.parametrize("prefix", ["문서상으로는 ", "문서상 ", "문서에서는 ", "매뉴얼에 따르면, "])
+def test_guide_uses_direct_natural_voice_without_document_preface(prefix):
+    data = guide.retrieve({"text": QUESTION})
+    expected = payload(data)
+    original = expected["answer"]
+    expected["answer"] = prefix + original
+    model = FakeModel([Reply(text=json.dumps(expected, ensure_ascii=False))])
+    result = GuideAnswerer(model, "openai", "fake").generate(QUESTION, data)
+    assert result["answer"] == original
+    assert result["answer_citations"][0]["quote"] == expected["sources"][0]["quote"]

@@ -117,6 +117,12 @@ _EXTERNAL_PLAN = re.compile(r"외부\s*(?:에이전트|agent)\s*평가", re.I)
 _PLAN_PERIOD_FOLLOWUP = re.compile(r"(?:그|이)\s*기간.*(?:언제|계산|시작|기준)")
 _PREP_EDIT = re.compile(r"(?:후보.*(?:비교할|줄이|늘리|추가)|(?:성공률|비용|지연|응답\s*시간).*(?:중심|평가\s*항목|추가|우선)|실험\s*초안.*(?:만들|작성|생성))")
 _PREP_START = re.compile(r"(?:도구|구성|에이전트).*비교하고\s*싶")
+_PACK_CHOICE = re.compile(r"시험\s*문제\s*세트|평가\s*팩|연습\s*문항|최종\s*평가\s*문항")
+_PACK_QUESTION = re.compile(r"어떤|어느|무슨|고르|골라|선택|추천|차이|뭘|뭐를|무엇을")
+_DRAFT_GOAL = re.compile(r"목표(?:야|예요|입니다|로|는|를|을)|(?:성공률|비용|정확도|지연시간).*(?:유지하면서|줄이.*싶|절감.*싶)")
+_DRAFT_COUNT = re.compile(r"후보(?:\s*에이전트)?(?:는|를|을)?\s*(하나|두\s*개|한\s*개|[12]\s*개)")
+_DRAFT_METRICS = re.compile(r"비교(?:하고\s*싶|해\s*줘|할래)|평가\s*(?:지표|항목)|추가해")
+
 _REPORT_CONTENT = re.compile(r"(?:리포트|보고서).*(?:어떤|무슨|무엇).*(?:항목|내용|들어|포함)")
 _SIGNIFICANCE = re.compile(r"통계적(?:으로)?\s*유의|유의미|유의성")
 
@@ -514,8 +520,11 @@ def _resolve(state: RouterState) -> dict:
     preferences = dict(previous.get("draft_preferences") or {}) if experiment is None else {}
     if route == "prep" and experiment is None:
         if _PREP_START.search(text):
-            preferences["goal"] = text[:200]
-        number = re.search(r"후보(?:\s*에이전트)?(?:는|를|을)?\s*(하나|두\s*개|한\s*개|[12]\s*개)", text)
+            preferences["goal"] = re.sub(r"^(?:비교\s*목적\s*설정|목표\s*설정)\s*[:：]?\s*", "", text)[:200]
+        elif _DRAFT_GOAL.search(text) or _PRIORITY.search(text):
+            current = preferences.get("goal", "")
+            preferences["goal"] = (current + " / " + text if current and text not in current else current or text)[:200]
+        number = _DRAFT_COUNT.search(text)
         if number:
             preferences["candidate_count"] = 2 if re.search(r"두|2", number[1]) else 1
         metrics = [name for name in ("success_rate", "cost_per_success", "latency_p50") if _ASPECTS[name].search(text)]
@@ -605,6 +614,19 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
         # Explicit personal-result reads must never be converted to public FAQ probes.
         if latest_result_request(text):
             return selected("result", _latest_aspects(text))
+        # The unsaved draft survives a guide question in the same conversation.
+        scope = state.get("scope") or {}
+        draft = scope.get("draft_preferences") if scope.get("experiment_id") is None else None
+        if (not experiment and mentioned_experiment(text) is None and not _SCOPED.search(text)
+                and "out_of_scope" not in found["intents"] and not is_access_policy_question(text)):
+            if _PACK_CHOICE.search(text) and _PACK_QUESTION.search(text):
+                goal = (draft or {}).get("goal", "")
+                query = f"시험 문제 세트 선택: {text}" + (f" / 비교 목표: {goal}" if goal else "")
+                return selected("guide", query=query)
+            if draft and not _GUIDE.search(text) and (_PREP_EDIT.search(text) or _DRAFT_GOAL.search(text) or _DRAFT_COUNT.search(text)
+                    or _PRIORITY.search(text) or (_DRAFT_METRICS.search(text) and any(
+                        _ASPECTS[name].search(text) for name in ("success_rate", "cost_per_success", "latency_p50")))):
+                return selected("prep")
         if routing_enabled() and "out_of_scope" not in found["intents"] and not _COMPOUND.search(text):
             rewritten = _context_guide(text, topic, state.get("last_connection"))
             if rewritten and mentioned_experiment(text) is None and not _SCOPED.search(text):
@@ -766,7 +788,7 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
         scope = state.get("scope") or {}
         preferences = scope.get("draft_preferences") or {}
         if scope.get("experiment_id") is None and preferences:
-            metric_names = {"success_rate": "성공률", "cost_per_success": "비용", "latency_p50": "지연시간"}
+            metric_names = {"success_rate": "성공률", "cost_per_success": "성공 1건당 비용", "latency_p50": "응답 지연시간"}
             lines = ["대화에서 요청하신 실험 초안 조건을 정리했어요. 아직 저장하거나 실행하지 않았습니다."]
             if preferences.get("goal"):
                 lines.append(f"비교 목표: {preferences['goal']}")

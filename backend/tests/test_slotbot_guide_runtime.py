@@ -162,3 +162,15 @@ def test_provider_call_is_bounded_and_question_only(monkeypatch):
     with pytest.raises(ValueError):
         e.embed_query("password=synthetic-pass-123")
     assert len(seen) == 1
+
+
+def test_appended_faq_has_no_fabricated_semantic_scores():
+    sections = guide.get_guide_index().sections
+    raw = json.loads(e.CACHE_FILE.read_text(encoding="utf-8"))
+    original = len(raw["vectors"])
+    assert original < len(sections)
+    matrix = e.load_documents(e.CACHE_FILE, sections)
+    assert np.array_equal(matrix[:original], np.asarray(raw["vectors"]))
+    assert np.all(matrix[original:] == 0)
+    scorer = e.RuntimeScorer(embed=lambda _: matrix[0])
+    assert np.all(scorer.scores("synthetic new FAQ")[original:] == 0)

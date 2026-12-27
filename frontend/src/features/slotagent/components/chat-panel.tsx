@@ -241,13 +241,13 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
             return <p key="status">실험 상태 {status.status} · 처리 {processed} / {status.trials_total}회
               {status.stop_reason && ` · 중단 사유 ${status.stop_reason}`}</p>;
           }
-          if (section.kind === "prep" && restored) return <p key="prep">이전에 실험 준비를 요청했어요. 계속하려면 새로 질문해 주세요.</p>;
+          if (section.kind === "prep" && restored) return answer.message ? null : <p key="prep">이전 실험 준비 요청이에요. 현재 대화에서 조건을 이어서 정할 수 있어요.</p>;
           if (section.kind === "prep") return section.handoff
             ? <PilotChat key={section.handoff.id} handoff={section.handoff} sourceThreadId={answer.thread_id} />
             : <p key="prep">실험 준비에서 비교 목표와 계획을 정할 수 있어요.</p>;
           if (section.kind === "guide") {
             const guide = section.data;
-            if (!guide?.found) return <p key="guide">{displaySlotBotName(guide?.lines?.[0] ?? "현재 사용법에 인용할 문서를 찾을 수 없어요.")}</p>;
+            if (!guide?.found) return <p key="guide">{displaySlotBotName(guide?.lines?.[0] ?? "질문에 맞는 사용법을 찾지 못했어요.")}</p>;
             return <div key="guide">
               {guide.table ? <div className="slotbot-policy-scroll">
                 <table className="slotbot-policy-table border-collapse text-left text-xs" aria-label="회원 정책 비교">

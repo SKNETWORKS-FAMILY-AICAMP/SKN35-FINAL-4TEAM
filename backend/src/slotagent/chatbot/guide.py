@@ -77,6 +77,9 @@ def _runner_verification(question: str) -> bool:
 
 def _focused_headings(question: str) -> tuple[str, ...]:
     """Keep the applicable connection-specific evidence together, not generic result/Trace FAQs."""
+    if question.startswith("시험 문제 세트 선택:") or re.search(
+            r"(?:시험\s*문제\s*세트|평가팩).*(?:어떤|어느|무슨|추천|고르|골라|선택|뭘|뭐를|무엇을)", question):
+        return ("어떤 시험 문제 세트를 고르면 되나요?", "연습 문항과 최종 평가 문항의 차이는 무엇인가요?")
     if question.startswith(f"{TOPIC}:") or is_access_policy_question(question):
         return (HEADING,)
     if question.startswith("Runner와 파일 명세 비교:"):
@@ -314,9 +317,9 @@ def retrieve(query: dict) -> dict:
     try:
         hits = search_public(query.get("text", ""))
     except (OSError, UnicodeError, ValueError):
-        return {"lines": ["현재 사용법 문서를 확인할 수 없어요."], "citations": [], "found": False}
+        return {"lines": ["지금은 사용법 안내를 불러올 수 없어요. 잠시 후 다시 질문해 주세요."], "citations": [], "found": False}
     if not hits:
-        return {"lines": ["문서에서 관련 사용법을 찾지 못했어요. 질문을 더 구체적으로 알려 주세요."],
+        return {"lines": ["질문에 맞는 사용법을 찾지 못했어요. 어떤 상황인지 조금 더 구체적으로 알려 주세요."],
                 "citations": [], "found": False}
     data = {
         "lines": [f"{hit.section.heading}\n{hit.section.text}" for hit in hits],
