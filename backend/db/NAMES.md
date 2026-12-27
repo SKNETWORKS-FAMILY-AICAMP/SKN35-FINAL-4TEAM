@@ -70,6 +70,18 @@ ERD·테이블 정의서를 고칠 때 이 표를 그대로 쓰면 됨. 이 파�
 | created_at | `created_at` |  |
 | paid_at | `paid_at` |  |
 
+## budget_topups → `sa_budget_topups` (0027, ERD v1.2 에 없음)
+
+| ERD v1.2 | 지금 DB | 종류 |
+|---|---|---|
+| id | `budget_topup_id` | PK |
+| experiment_id | `experiment_id` | FK |
+| request_id | `request_id` | 화면이 만든 요청 번호(uuid), sa_ 테이블의 FK 아님 |
+| add_krw | `add_krw` |  |
+| spent_krw | `spent_krw` |  |
+| created_by | `created_by` | FK → `sa_users.user_id` |
+| created_at | `created_at` |  |
+
 ## trial_suspects → `sa_trial_suspects` (0019, ERD v1.2 에 없음)
 
 | ERD v1.2 | 지금 DB | 종류 |
