@@ -44,6 +44,7 @@ ASPECTS = (
     "hold_reason",
     "failed_trials",
     "forbidden_actions",
+    "trial_records",
     "paired_trials",
     "cause",
     "detectable",
@@ -206,7 +207,9 @@ _ASPECTS = {
     **STATISTIC_PATTERNS,
     "success_rate": re.compile(r"성공률|정확도|정답률|accuracy", re.I),
     "cost_per_success": re.compile(r"비용|가격|절약|싼|싸|저렴|줄었|절감|cost", re.I),
-    "latency_p50": re.compile(r"속도|(?:응답|풀이)\s*시간|시간\s*(?:차이|구간|중앙값)|지연|빨라|느려|latency", re.I),
+    "latency_p50": re.compile(r"속도|(?:응답|풀이|처리)\s*시간|시간\s*(?:차이|구간|중앙값)|지연|빨라|느려|latency", re.I),
+    "trial_records": re.compile(r"(?:도구\s*(?:호출|사용|실행)\s*(?:기록|시간|횟수)|시행\s*비용|실행\s*기록)"),
+    "forbidden_actions": _FORBIDDEN_ACTION,
     "verdict": re.compile(r"판정|채택|기각|보류|결론"),
     "hold_reason": re.compile(r"보류.*(?:왜|이유|사유)|왜.*보류"),
     "failed_trials": re.compile(r"실패한\s*(?:문항|사례|과제)|어디서\s*실패|실패.*(?:보여|어느)"),
@@ -359,7 +362,7 @@ class LLMRouter:
                     "SlotAgent 챗봇 질문의 의도를 분류하세요. JSON 객체 하나만 답하세요. "
                     '{"intents": ["result"|"status"|"guide"|"prep"|"out_of_scope"|"experiments", ...], '
                     '"aspects": ["success_rate"|"cost_per_success"|"latency_p50"|"verdict"|"hold_reason"|'
-                    '"failed_trials"|"paired_trials"|"cause"|"detectable"|"overview"|'
+                    '"failed_trials"|"forbidden_actions"|"trial_records"|"paired_trials"|"cause"|"detectable"|"overview"|'
                     '"success_conclusion"|"next_experiment"|"isolation_unverified", ...]}. '
                     "result 는 완료된 실험의 판정·수치·근거를 묻는 질문, status 는 실행 진행, "
                     "guide 는 사용법·용어 설명, experiments 는 사용자의 실험 목록입니다. "
@@ -757,7 +760,15 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
             elif _PROBLEMS.search(text) or (prior_insight and _INSIGHT_FOLLOWUP.search(text)):
                 aspect = "problem_analysis"
             if aspect:
-                found_insight = selected("result", [aspect])
+                # A safety question can also request performance and trace evidence.
+                # Preserve every explicitly named result aspect, not only the first match.
+                requested = [aspect]
+                if aspect == "forbidden_actions":
+                    requested += [name for name, pattern in _ASPECTS.items()
+                                  if name not in {"overview", "verdict"} and pattern.search(text)]
+                    if len(requested) > 1 and _ASPECTS["verdict"].search(text):
+                        requested.append("verdict")
+                found_insight = selected("result", _unique(requested))
                 same_scope = (state.get("scope") or {}).get("experiment_id") == experiment
                 prior_evidence = previous_intent == "result" and bool(set(context.get("aspects", [])) & {"forbidden_actions", "failed_trials", "cause"})
                 if (not found_insight["candidates"] and (prior_insight or prior_evidence) and same_scope

@@ -235,6 +235,12 @@ def test_result_chat_scopes_verdict_cost_and_trials_by_candidate(bigger, engine_
     clean = results.answer(conn, experiment_id, owner, "후보 B의 금지 행동을 보여줘",
                            aspects=["forbidden_actions"], candidates=["B"])
     assert clean["trials"] == [] and any("금지 행동으로 채점된 시행 기록을 찾지 못했어요" in note for note in clean["notes"])
+    compound = results.answer(conn, experiment_id, owner, "후보 C 비용, 처리 시간, 금지 행동과 실행 기록 비교",
+                              aspects=["cost_per_success", "latency_p50", "forbidden_actions", "trial_records"], candidates=["C"])
+    assert any("후보 C · 금지 행동으로 채점된 시행 1 / " in line for line in compound["metrics"])
+    assert any("성공 1건당 비용 비교 산출 불가" in line for line in compound["metrics"])
+    assert len(compound["trials"]) > 1 and all(t["label"] == "C" for t in compound["trials"])
+    assert all("후보 B" not in line for line in compound["metrics"])
     no_calls = client.post(url, json={"text": "후보 C는 그 도구 때문에 실패한 거야?"}).json()
     assert no_calls["trials"] and all(not trial["steps"] for trial in no_calls["trials"])
     assert "표시할 실패 시행의 도구 호출 기록이 없어요." in no_calls["notes"]
