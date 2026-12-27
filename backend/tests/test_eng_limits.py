@@ -209,6 +209,48 @@ def test_archive_keeps_started_experiment_and_is_owner_only(member):
     assert client.post(f"/api/agents/{mine}/delete").status_code == 422
 
 
+def test_delete_hides_agent_frees_a_place_and_keeps_records(member):
+    conn, exp, user, client = member
+    mine, version = conn.execute("""SELECT agent_id, agent_version_id FROM sa_experiments JOIN sa_agent_versions USING (agent_version_id)
+                                     WHERE experiment_id=%s""", (exp,)).fetchone()
+    conn.execute("""UPDATE sa_agents SET runner_token_hash='delete-token', runner_link_code_hash='delete-code',
+                           runner_link_expires_at=now()+interval '1 hour' WHERE agent_id=%s""", (mine,))
+    conn.execute("INSERT INTO sa_agent_version_shares(agent_version_id,document_version) VALUES (%s,'v1')", (version,))
+    draft = another(conn, exp)
+    for _ in range(2):
+        assert client.post("/api/agents", json=agent()).status_code == 200
+    refused(client.post("/api/agents", json=agent()), "3개")
+    path = f"/api/agents/{mine}"
+
+    assert run(client, exp).status_code == 200 and left(client) == 0
+    refused(client.delete(path), "진행 중인 비교", code="invalid_spec")
+    assert mine in [a["agent_id"] for a in client.get("/api/agents").json()["agents"]]   # 거절되면 아무것도 안 바뀜
+    assert client.post(f"/api/experiments/{exp}/stop").status_code == 200
+    assert client.delete(path).status_code == 204
+
+    assert mine not in [a["agent_id"] for a in client.get("/api/agents").json()["agents"]]
+    assert client.post("/api/agents", json=agent()).status_code == 200   # 빈 자리
+    for response in (client.delete(path), client.post(f"{path}/restore"), client.post(f"{path}/archive")):
+        refused(response, "에이전트가 없습니다", 404, "not_found")
+    assert client.get(f"/api/experiments/{exp}/status").status_code == 200   # 기록은 남고
+    assert left(client) == 0                                                 # 무료 횟수는 안 돌아옴
+    link(conn, user, "github")
+    refused(run(client, draft), "삭제", code="invalid_spec")
+    assert conn.execute("SELECT runner_token_revoked_at IS NOT NULL, runner_link_code_hash FROM sa_agents WHERE agent_id=%s",
+                        (mine,)).fetchone() == (True, None)
+    assert conn.execute("SELECT revoked_at IS NOT NULL FROM sa_agent_version_shares WHERE agent_version_id=%s",
+                        (version,)).fetchone() == (True,)
+
+
+def test_delete_is_owner_only(member):
+    conn, _, _, client = member
+    other = conn.execute("INSERT INTO sa_users(name) VALUES ('남') RETURNING user_id").fetchone()[0]
+    theirs = conn.execute("INSERT INTO sa_agents(owner_id,name) VALUES (%s,'남의 것') RETURNING agent_id", (other,)).fetchone()[0]
+    for target in (theirs, 2**62):
+        refused(client.delete(f"/api/agents/{target}"), "에이전트가 없습니다", 404, "not_found")
+    assert conn.execute("SELECT deleted_at FROM sa_agents WHERE agent_id=%s", (theirs,)).fetchone() == (None,)
+
+
 def test_withdrawal_ends_every_login_and_rejoining_gives_no_new_comparison(member, monkeypatch):
     conn, exp, user, client = member
     link(conn, user, "github")

@@ -1,12 +1,13 @@
 """① 등록·실험 초안 HTTP. 저장은 ④ intake.service 함수가 하고 여기서는 계약 검사·사용자·응답 모양만.
 
 POST /api/agents                      에이전트 + 첫 버전 + 자리별 기준 후보 A
-GET  /api/agents                      내 에이전트 목록 (보관한 것 포함, runner = 러너 연결, 최신 버전과 비교할 수 있는 자리)
+GET  /api/agents                      내 에이전트 목록 (보관한 것 포함, 삭제한 것 제외, runner = 러너 연결, 최신 버전과 비교할 수 있는 자리)
 POST /api/agents/{agent_id}/archive   보관. 새 후보·실험·시작에 못 쓰고 등록 개수에서 빠짐. 돌던 실험과 기록은 그대로
 POST /api/agents/{agent_id}/restore   보관 풀기. 새로 등록할 때와 같은 요금제 제한
+DELETE /api/agents/{agent_id}         삭제. 목록에서 빠지고 되돌릴 수 없음. 지난 실험·리포트는 남고, 진행 중인 실험이 있으면 거절
 POST /api/slots/{slot_id}/candidates  기준이 아닌 후보
 POST /api/slots/{slot_id}/candidates/auto  지금 도구로 비교 후보를 자동으로 만듦 (LLM 없음)
-GET  /api/slots/{slot_id}/opponents   "에이전트 전체" 자리에서 고를 수 있는 상대 에이전트 (내 것 + 공개한 것)
+GET  /api/slots/{slot_id}/opponents   "에이전트 전체" 자리에서 고를 수 있는 상대 에이전트 (내 것 + 공개한 것, 무료는 빈 목록)
 GET  /api/slots/{slot_id}/candidates  내 자리의 후보 목록 (오케스트레이터 후보 고르기)
 GET  /api/packs                      고를 수 있는(잠긴) 평가팩 목록
 POST /api/experiments                 실험 초안 (plan-proposal 응답 값 + proposal 출처, idempotency_key 선택)
@@ -26,13 +27,13 @@ from slotagent.common import contracts, session
 from slotagent.common.checks import CheckError, check_whole_agent, shared_sql
 from slotagent.common.hashing import canonical_hash
 from slotagent.engine.advance import comparison_kind, complete_analysis_ids, final_analysis_id
-from slotagent.intake import github_spec, service
+from slotagent.intake import github_spec, runner_credentials, service
 
 router = APIRouter(prefix="/api")
 Id = Annotated[int, Path(ge=1, le=2**63 - 1)]
 
 
-ARCHIVED = "보관한 에이전트입니다. 보관을 푼 뒤 사용하세요."
+ARCHIVED = "보관하거나 삭제한 에이전트입니다. 보관한 것은 보관을 푼 뒤 사용하세요."
 
 
 def _user() -> int:
@@ -92,7 +93,7 @@ def list_agents_route(request: Request):
                    FROM sa_slots s WHERE s.agent_version_id=latest.agent_version_id AND s.comparable), '[]')
                FROM sa_agents a LEFT JOIN LATERAL (SELECT agent_version_id FROM sa_agent_versions v
                  WHERE v.agent_id=a.agent_id ORDER BY version_no DESC LIMIT 1) latest ON true
-               WHERE a.owner_id=%s ORDER BY a.agent_id DESC""", (user,)
+               WHERE a.owner_id=%s AND a.deleted_at IS NULL ORDER BY a.agent_id DESC""", (user,)
         ).fetchall()
     return {"agents": [{"agent_id": i, "name": name, "archived": archived, "runner": runner,
                         "agent_version_id": version, "slots": slots}
@@ -105,14 +106,35 @@ def archive_agent_route(request: Request, agent_id: Id, action: Literal["archive
     with request.app.state.connect() as conn, conn.transaction():
         row = conn.execute(
             """SELECT a.archived_at IS NOT NULL, v.connection_type FROM sa_agents a JOIN sa_agent_versions v USING (agent_id)
-                WHERE a.agent_id=%s AND a.owner_id=%s ORDER BY v.version_no DESC LIMIT 1""", (agent_id, user)).fetchone()
+                WHERE a.agent_id=%s AND a.owner_id=%s AND a.deleted_at IS NULL ORDER BY v.version_no DESC LIMIT 1""", (agent_id, user)).fetchone()
         if row is None:
             raise CheckError("not_found", ["에이전트가 없습니다."])
         if row[0] != archive:   # 이미 그 상태면 그대로
             if not archive:
                 eng_limits.check_register(conn, user, row[1])
-            conn.execute("UPDATE sa_agents SET archived_at = CASE WHEN %s THEN now() END WHERE agent_id=%s", (archive, agent_id))
+            if not conn.execute("""UPDATE sa_agents SET archived_at = CASE WHEN %s THEN now() END
+                                    WHERE agent_id=%s AND deleted_at IS NULL""", (archive, agent_id)).rowcount:
+                raise CheckError("not_found", ["에이전트가 없습니다."])   # 그 사이 삭제됨
     return {"agent_id": agent_id, "archived": archive}
+
+
+@router.delete("/agents/{agent_id}", status_code=204)
+def delete_agent_route(request: Request, agent_id: Id):
+    user = _user()
+    with request.app.state.connect() as conn, conn.transaction():
+        # 실험 시작(run)이 이 행을 FOR SHARE 로 잡으므로, 확인한 뒤에 새로 시작되지 않음
+        if conn.execute("SELECT 1 FROM sa_agents WHERE agent_id=%s AND owner_id=%s AND deleted_at IS NULL FOR UPDATE",
+                        (agent_id, user)).fetchone() is None:
+            raise CheckError("not_found", ["에이전트가 없습니다."])
+        if conn.execute("""SELECT 1 FROM sa_experiments e JOIN sa_agent_versions v USING (agent_version_id)
+                            WHERE v.agent_id=%s AND e.status IN ('locked', 'running') LIMIT 1""", (agent_id,)).fetchone():
+            raise CheckError("invalid_spec", ["진행 중인 비교가 있습니다. 멈추거나 끝난 뒤에 삭제해 주세요."])
+        conn.execute("""UPDATE sa_agents SET deleted_at=now(), archived_at=coalesce(archived_at, now()),
+                               runner_link_code_hash=NULL, runner_link_expires_at=NULL WHERE agent_id=%s""", (agent_id,))
+        runner_credentials.revoke(conn, agent_id)
+        conn.execute("""UPDATE sa_agent_version_shares SET revoked_at=now() WHERE revoked_at IS NULL AND agent_version_id IN
+                          (SELECT agent_version_id FROM sa_agent_versions WHERE agent_id=%s)""", (agent_id,))
+    return Response(status_code=204)
 
 
 @router.post("/slots/{slot_id}/candidates")
@@ -235,14 +257,15 @@ def list_opponents_route(request: Request, slot_id: Id):
                 WHERE s.slot_id=%s""", (slot_id,)).fetchone()
         if service_code is not None:
             raise CheckError("wrong_slot", ["에이전트 전체를 바꾸는 부분에서만 상대 에이전트를 고를 수 있습니다."])
-        allow_external = eng_limits.can_evaluate_external(conn, user)
+        if not eng_limits.can_compare_agents(conn, user):
+            return {"opponents": []}
         rows = conn.execute(
             f"""SELECT v.agent_version_id, a.name, a.owner_id=%(user)s, v.spec
                   FROM sa_agents a JOIN sa_agent_versions v USING (agent_id)
                  WHERE a.archived_at IS NULL AND v.agent_version_id<>%(mine)s AND v.connection_type<>'api'
                    AND NOT EXISTS (SELECT 1 FROM sa_agent_versions n WHERE n.agent_id=v.agent_id AND n.version_no>v.version_no)
-                   AND (a.owner_id=%(user)s OR (%(allow_external)s AND {shared_sql()}))
-                 ORDER BY a.owner_id=%(user)s DESC, v.agent_version_id DESC""", {"user": user, "mine": mine, "allow_external": allow_external}).fetchall()
+                   AND (a.owner_id=%(user)s OR {shared_sql()})
+                 ORDER BY a.owner_id=%(user)s DESC, v.agent_version_id DESC""", {"user": user, "mine": mine}).fetchall()
     out = []
     for version, name, own, other in rows:
         try:
@@ -261,7 +284,7 @@ def list_candidates_route(request: Request, slot_id: Id):
         listed = service.list_candidates(conn, slot_id, user)
         components = dict(conn.execute("SELECT candidate_id, component_spec FROM sa_candidates WHERE slot_id=%s", (slot_id,)))
         for candidate in listed["candidates"]:
-            if eng_limits.requires_external_plan(conn, user, components[candidate["candidate_id"]]):
+            if eng_limits.requires_plus(components[candidate["candidate_id"]]):
                 candidate["requires_subscription"] = True
         return contracts.validate("api", listed, part="list_candidates_response")
 
