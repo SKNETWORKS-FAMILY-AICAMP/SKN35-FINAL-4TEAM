@@ -18,7 +18,7 @@ POST /api/experiments                 실험 초안 (plan-proposal 응답 값 + 
 import os
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Body, Path, Request, Response
+from fastapi import APIRouter, Body, Path, Query, Request, Response
 from fastapi.responses import JSONResponse
 
 from slotagent.api import eng_limits
@@ -374,4 +374,21 @@ def download_report(request: Request, report_id: Id):
             "Content-Disposition": f'attachment; filename="slotagent-report-{report["experiment_id"]}.pdf"',
             "Cache-Control": "private, no-store",
         },
+    )
+
+
+@router.get("/demo-report/pdf", response_class=Response)
+def download_demo_report(
+    selection: Literal["A", "C", "AC", "CA"],
+    preference: Literal["cost", "speed", "none"],
+    daily_calls: Annotated[int, Query(ge=1, le=100000)],
+):
+    """Public, bounded sample-only export. Never reads or mutates DB."""
+    from slotagent.reports.demo import render_demo_pdf
+
+    return Response(
+        render_demo_pdf(selection, preference, daily_calls),
+        media_type="application/pdf",
+        headers={"Content-Disposition": 'attachment; filename="slotagent-demo-report.pdf"',
+                 "Cache-Control": "private, no-store"},
     )

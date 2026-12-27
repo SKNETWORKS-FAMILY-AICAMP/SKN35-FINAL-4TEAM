@@ -2,7 +2,7 @@
 
 import { usePageFade } from "@/features/slotagent/page-fade";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { ArrowRight, Bot, Check, ChevronDown, CircleCheck, CirclePause, FileText, FlaskConical, Github, History, Home, Moon, Plus, ShieldCheck, Sun, UserRound } from "lucide-react";
+import { ArrowRight, Bot, Check, ChevronDown, CircleCheck, CirclePause, FlaskConical, Github, History, Home, Moon, Plus, ShieldCheck, Sun, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FlowSummary } from "./flow-summary";
 import { Stepper, StepperIndicator, StepperItem, StepperSeparator, StepperTitle, StepperTrigger } from "@/components/ui/stepper";
@@ -19,6 +19,7 @@ import { DemoChat } from "@/features/slotagent/components/demo-chat";
 import { HomePage } from "./home-page";
 import { LiveRun } from "./live-run";
 import { LiveResult } from "./live-result";
+import { PdfDownload } from "./report-download";
 import { bestCandidate, candidates, percent, sampleAgent, steps, won, defaultDesign, type TrialDesign, type CandidateId, type DemoAgent, type DemoComparison } from "@/features/slotagent/mocks/demo";
 import { exampleLimits, exampleRange, explainVerdict, rangeText, slowAnswers, verdictFor } from "@/features/slotagent/mocks/example-verdict";
 import { RangeFigure } from "./range-figure";
@@ -555,7 +556,7 @@ function Results({ comparison, detail, onDetail, onRegister }: { comparison: Dem
     <ExampleLimits comparison={comparison} />
     <div className="result-more"><Button variant="outline" className={`result-more-toggle ${detail ? "open" : ""}`} aria-expanded={detail} aria-controls="result-evidence" onClick={() => onDetail(!detail)}>{detail ? "근거 접기" : "근거 자세히 보기"}<ChevronDown size={16} aria-hidden="true" /></Button><small>후보별 표, 문제 종류별 결과, 처음 막힌 곳, 실패 예시</small></div>
     <div id="result-evidence" ref={details} hidden={!detail}>{detail && <ResultDetails comparison={comparison} />}</div>
-    <section className="card result-next"><h2>다음에 할 일</h2><p>우리 팀 에이전트로 같은 판정을 받아 보려면 에이전트를 등록하고 같은 방식으로 시험해 보세요. 정식 디자인의 PDF는 완료된 실제 실험 결과에서 다운로드할 수 있어요.</p><div className="page-actions"><Button variant="outline" onClick={() => window.print()}><FileText size={16} /> 웹 예시 인쇄</Button><Button onClick={onRegister}><Plus size={16} /> 내 에이전트 등록하기</Button></div></section>
+    <section className="card result-next"><h2>다음에 할 일</h2><p>우리 팀 에이전트로 같은 판정을 받아 보려면 에이전트를 등록하고 같은 방식으로 시험해 보세요. 아래 PDF는 같은 예시 기록을 정식 리포트 디자인으로 제공해요. 실제 실험 결과는 아니에요.</p><div className="page-actions"><PdfDownload href={`/api/demo-report/pdf?selection=${comparison.candidates.join("")}&preference=${comparison.preference}&daily_calls=${comparison.dailyCalls}`} filename="slotagent-demo-report.pdf" label="리포트(PDF) 다운로드" /><Button onClick={onRegister}><Plus size={16} /> 내 에이전트 등록하기</Button></div></section>
   </div><DemoPrintReport comparison={comparison} /></>;
 }
 

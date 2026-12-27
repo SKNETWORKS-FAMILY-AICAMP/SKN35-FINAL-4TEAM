@@ -45,9 +45,17 @@ test("comparison completes, keeps a snapshot and restores it after reload", asyn
   await expect(page.getByRole("heading", { name: "조건부 채택", exact: true })).toBeVisible();
   await page.screenshot({ path: `test-results/results-${test.info().project.name}.png`, fullPage: true });
   await expect(page.getByRole("navigation", { name: "비교 단계" }).getByRole("button")).toHaveCount(5);
-  await page.evaluate(() => { window.print = () => { document.body.dataset.printRequested = "true"; }; });
-  await page.getByRole("button", { name: "웹 예시 인쇄" }).click();
-  await expect(page.locator("body")).toHaveAttribute("data-print-requested", "true");
+  await page.route("**/api/demo-report/pdf?*", async route => {
+    const params = new URL(route.request().url()).searchParams;
+    expect(params.get("selection")).toBe("C");
+    expect(params.get("preference")).toBe("cost");
+    expect(params.get("daily_calls")).toBe("300");
+    await route.fulfill({ contentType: "application/pdf", body: "%PDF-1.4 mock" });
+  });
+  const pdfReady = page.waitForEvent("download");
+  await page.getByRole("link", { name: "리포트(PDF) 다운로드" }).click();
+  const pdf = await pdfReady;
+  expect(pdf.suggestedFilename()).toBe("slotagent-demo-report.pdf");
   await page.getByRole("navigation", { name: "주 메뉴" }).getByRole("button", { name: "비교 기록", exact: true }).click();
   await expect(page.getByRole("row")).toHaveCount(2);
   await expect(page.getByRole("cell", { name: /까지\s*7일 남음/ })).toBeVisible(); // Free 는 완료일부터 7일 조회, Plus 는 구독 중 기한 없음

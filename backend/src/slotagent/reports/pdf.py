@@ -108,7 +108,7 @@ def _bar(value, maximum, width, color):
     return drawing
 
 
-def render_report_pdf(report: dict) -> bytes:
+def render_report_pdf(report: dict, *, demo: bool = False) -> bytes:
     content = report["content"]
     candidates = content.get("candidates", [])
     by_label = {c["label"]: c for c in candidates}
@@ -130,7 +130,7 @@ def render_report_pdf(report: dict) -> bytes:
         notes.append("원인 특정 불가")
 
     buffer = BytesIO()
-    doc = SimpleDocTemplate(buffer, pagesize=A4, title=f"SlotAgent 실험 #{report['experiment_id']} 결과",
+    doc = SimpleDocTemplate(buffer, pagesize=A4, title="SlotAgent 예시 결과" if demo else f"SlotAgent 실험 #{report['experiment_id']} 결과",
                             author="SlotAgent", invariant=1, leftMargin=36, rightMargin=36,
                             topMargin=60, bottomMargin=47)
     width = doc.width - 12
@@ -472,8 +472,8 @@ def render_report_pdf(report: dict) -> bytes:
         canvas.drawString(42, A4[1] - 40, "SlotAgent")
         canvas.setFillColor(_MUTED)
         canvas.setFont(_FONT, 9)
-        canvas.drawRightString(A4[0] - 42, A4[1] - 39, f"실험 #{report['experiment_id']} · 평가 리포트")
-        canvas.drawString(42, 26, f"SlotAgent | 리포트 #{report['report_id']}")
+        canvas.drawRightString(A4[0] - 42, A4[1] - 39, "예시 데이터 · 실제 실험 아님" if demo else f"실험 #{report['experiment_id']} · 평가 리포트")
+        canvas.drawString(42, 26, "SlotAgent | 예시 리포트" if demo else f"SlotAgent | 리포트 #{report['report_id']}")
 
 
     class PageCountCanvas(Canvas):
