@@ -54,7 +54,9 @@ for (const variant of ["normal", "customer", "customer-stdio", "isolation", "tab
   if (variant === "customer") await expect(premises.getByText("B · HTTP MCP 포함: 고정 자료 아님", { exact: false })).toBeVisible();
   if (variant === "customer-stdio") await expect(premises.getByText("고객 실행 환경", { exact: false })).toBeVisible();
   if (variant === "isolation") await expect(report.getByText("격리 기록 미확인 때문에 3쌍 제외", { exact: false })).toBeVisible();
-  await expect(report.getByRole("link", { name: "리포트 PDF 다운로드" })).toHaveAttribute("href", "/api/reports/81/pdf");
+  const pdfLinks = report.getByRole("link", { name: "리포트(PDF) 다운로드", exact: true });
+  await expect(pdfLinks).toHaveCount(2);
+  for (const link of await pdfLinks.all()) await expect(link).toHaveAttribute("href", "/api/reports/81/pdf");
   await expect(premises.getByText("평가 한계(G0)", { exact: false })).toBeVisible();
   await expect(report.getByText("S − A · 성공 1건당 비용 기준 2원 · 후보 1원")).toBeVisible();
   await expect(report.getByText("이전 보고서 근거", { exact: true })).toBeVisible();

@@ -4,11 +4,11 @@ import { Download } from "lucide-react";
 import { useState, type MouseEvent } from "react";
 import { Button } from "@/components/ui/button";
 
-export function ReportDownload({ reportId, experimentId }: { reportId: number; experimentId: number }) {
-  return <PdfDownload href={`/api/reports/${reportId}/pdf`} filename={`slotagent-report-${experimentId}.pdf`} />;
+export function ReportDownload({ reportId, experimentId, variant, label }: { reportId: number; experimentId: number; variant?: "default" | "outline"; label?: string }) {
+  return <PdfDownload href={`/api/reports/${reportId}/pdf`} filename={`slotagent-report-${experimentId}.pdf`} variant={variant} label={label} />;
 }
 
-export function PdfDownload({ href, filename, label = "리포트 PDF 다운로드" }: { href: string; filename: string; label?: string }) {
+export function PdfDownload({ href, filename, label = "리포트 PDF 다운로드", variant = "default" }: { href: string; filename: string; label?: string; variant?: "default" | "outline" }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   async function download(event: MouseEvent<HTMLAnchorElement>) {
@@ -45,7 +45,7 @@ export function PdfDownload({ href, filename, label = "리포트 PDF 다운로�
     }
   }
   return <div>
-    <Button asChild>
+    <Button asChild variant={variant}>
       <a href={href} download={filename} onClick={download} aria-busy={busy}>
         <Download size={16} /> {busy ? "PDF 준비 중…" : label}
       </a>

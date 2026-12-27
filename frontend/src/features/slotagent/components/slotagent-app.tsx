@@ -515,10 +515,11 @@ function CandidateBars({ ids, best }: { ids: CandidateId[]; best: CandidateId })
 
 function Results({ comparison, onRegister }: { comparison: DemoComparison; onRegister: () => void }) {
   const { best, after, gap, range, held, verdict, criterion, checks, reason, need, caution } = explainVerdict(comparison);
+  const demoPdfHref = `/api/demo-report/pdf?selection=${comparison.candidates.join("")}&preference=${comparison.preference}&daily_calls=${comparison.dailyCalls}`;
   const monthly = (id: CandidateId) => candidates[id].perRun * comparison.dailyCalls * 30;
   const kpis = [
     { name: "정답률", value: `${percent("B")} → ${percent(best)}`, hint: gap > 0 ? `예시에서 ${gap}번 더 맞혔어요 · 아직 확실하지 않아요` : `예시에서 ${-gap}번 덜 맞혔어요 · 더 나빠질 수도 있어요` },
-    { name: "한 달 예상 비용", value: `${won(monthly("B"))} → ${won(monthly(best))}`, hint: `한 달에 −${won(monthly("B") - monthly(best))} (−${Math.round((1 - monthly(best) / monthly("B")) * 100)}%) · ${gap >= 0 ? "예시 기록의 1회 비용으로 계산했어요" : `대신 정답은 ${-gap}번 덜 맞혔어요`}` },
+    { name: "월 예상 비용", value: `${won(monthly("B"))} → ${won(monthly(best))}`, hint: `월 −${won(monthly("B") - monthly(best))} (−${Math.round((1 - monthly(best) / monthly("B")) * 100)}%) · ${gap >= 0 ? "예시 기록의 1회 비용으로 계산했어요" : `대신 정답은 ${-gap}번 덜 맞혔어요`}` },
     { name: "답변까지 걸리는 시간", value: `${candidates.B.seconds}초 → ${after.seconds}초`, hint: `보통 걸리는 시간(중앙값) 기준 · ${slowAnswers(best)}` },
   ];
   // 처음 보는 사람이 위에서부터 읽게: 무엇을 비교했나 → 결론 한 줄 → 왜 그런가 → 조심할 점 → 숫자 → 후보 → 근거
@@ -527,7 +528,7 @@ function Results({ comparison, onRegister }: { comparison: DemoComparison; onReg
     ? "아직은 바꾸지 말고, 문제를 더 풀어 본 뒤에 정하는 게 좋아요."
     : `${after.name} ${after.size}개로 바꿔도 괜찮아요. 다만 아래 조심할 점은 꼭 확인해 주세요.`;
   return <><div className="demo-result-screen">
-    <p className="result-intro"><span className="pill a">예시 결과</span> {agentName}가 쓰는 GitHub 도구 {candidates.B.size}개를 후보 {comparison.candidates.length}개와 같은 문제로 비교했어요.</p>
+    <header className="result-page-header"><p className="result-intro"><span className="pill a">예시 결과</span><span>{agentName}가 쓰는 GitHub 도구 {candidates.B.size}개를 후보 {comparison.candidates.length}개와 같은 문제로 비교했어요.</span></p><div className="result-header-download"><PdfDownload href={demoPdfHref} filename="slotagent-demo-report.pdf" label="리포트(PDF) 다운로드" /></div></header>
     <section className="result-verdict single-result-summary">
       <div className="result-answer">
         <h1 tabIndex={-1} className={held ? "verdict-hold" : "verdict-cond"}>{held ? <CirclePause aria-hidden="true" /> : <CircleCheck aria-hidden="true" />}{verdict}</h1>
@@ -541,17 +542,17 @@ function Results({ comparison, onRegister }: { comparison: DemoComparison; onReg
     <section className="card single-result-action"><h2>다음에 할 일</h2><p>{held ? need || summary : caution.body}</p></section>
     <div className="section-row"><h2>비교한 도구 묶음</h2><small>같은 46문제를 2번씩 · 도구마다 92번 답함</small></div>
     <CandidateBars ids={["B", ...comparison.candidates] as CandidateId[]} best={best} />
-    <div className="grid g3">{(["B", ...comparison.candidates] as CandidateId[]).map((id) => <article key={id} className={`result-candidate ${id === best ? "best" : ""}`}><h3>{candidates[id].name} {candidates[id].size}개</h3><span className={`result-label ${id === "B" ? "" : (id === best ? verdict : candidates[id].label) === "판단 보류" ? "hold" : "cond"}`}>{id === best ? verdict : candidates[id].label}</span><dl className="result-stats"><div><dt>정답률</dt><dd>{percent(id)}</dd></div><div><dt>한 달 비용</dt><dd>{won(monthly(id))}</dd></div></dl>{id !== "B" && <p className="small muted">지금보다 정답률 {rangeText(exampleRange(id === "C" ? comparison.candidates : ["A"]))} 사이로 달라질 수 있어요</p>}<small>{id === "B" ? "지금 쓰는 그대로예요" : id === best ? "아래 실패 사례와 유의사항도 확인해 주세요" : "아래 실패 분석에서 확인할 수 있어요"}</small></article>)}</div>
+    <div className="grid g3">{(["B", ...comparison.candidates] as CandidateId[]).map((id) => <article key={id} className={`result-candidate ${id === best ? "best" : ""}`}><h3>{candidates[id].name} {candidates[id].size}개</h3><span className={`result-label ${id === "B" ? "" : (id === best ? verdict : candidates[id].label) === "판단 보류" ? "hold" : "cond"}`}>{id === best ? verdict : candidates[id].label}</span><dl className="result-stats"><div><dt>정답률</dt><dd>{percent(id)}</dd></div><div><dt>월 비용</dt><dd>{won(monthly(id))}</dd></div></dl>{id !== "B" && <p className="small muted">지금보다 정답률 {rangeText(exampleRange(id === "C" ? comparison.candidates : ["A"]))} 사이로 달라질 수 있어요</p>}<small>{id === "B" ? "지금 쓰는 그대로예요" : id === best ? "아래 실패 사례와 유의사항도 확인해 주세요" : "아래 실패 분석에서 확인할 수 있어요"}</small></article>)}</div>
     <section className="card single-result-analysis" aria-labelledby="demo-stat-title">
-      <h2 id="demo-stat-title">통계적 판정 근거</h2><p>{reason}</p>{need && <p>{need}</p>}
+      <h2 id="demo-stat-title">통계적 판정 근거</h2><div className="result-reason-paragraphs">{reason.split(/ (?=대신 가장|성능을 가장|속도를 가장|바꿔도 된다고|이 차이가 얼마나)/).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}{need && <p>{need}</p>}</div>
       <RangeFigure range={range} />
       <h2 className="result-checks-title">판정에 쓴 세 가지 조건</h2>
-      <dl className="result-checks" aria-label="판정에 쓴 조건">{checks.map((check) => <div key={check.question}><dt>{check.question}</dt><dd><b className={check.pass ? "yes" : "no"}>{"unknown" in check && check.unknown ? "확인 못 함" : check.pass ? "네" : "아니요"}</b> {check.value}</dd></div>)}</dl>
+      <dl className="result-checks" aria-label="판정에 쓴 조건">{checks.map((check) => <div key={check.question}><dt>{check.question}</dt><dd><b className={check.pass ? "yes" : "no"}>{"unknown" in check && check.unknown ? "확인 못 함" : check.pass ? "네" : "아니요"}</b><span>{check.value}</span></dd></div>)}</dl>
     </section>
     <div id="result-evidence"><ResultDetails comparison={comparison} /></div>
     <section className="result-warning"><strong>조심할 점 · {caution.title}</strong><p>{caution.body}</p></section>
     <ExampleLimits comparison={comparison} />
-    <section className="card result-next"><h2>리포트(PDF) 다운로드</h2><p>우리 팀 에이전트로 같은 판정을 받아 보려면 에이전트를 등록하고 같은 방식으로 시험해 보세요. 아래 PDF는 같은 예시 기록을 정식 리포트 디자인으로 제공해요. 실제 실험 결과는 아니에요.</p><div className="page-actions"><PdfDownload href={`/api/demo-report/pdf?selection=${comparison.candidates.join("")}&preference=${comparison.preference}&daily_calls=${comparison.dailyCalls}`} filename="slotagent-demo-report.pdf" label="리포트(PDF) 다운로드" /><Button onClick={onRegister}><Plus size={16} /> 내 에이전트 등록하기</Button></div></section>
+    <section className="card result-next"><h2>리포트(PDF) 다운로드</h2><p>우리 팀 에이전트로 같은 판정을 받아 보려면 에이전트를 등록하고 같은 방식으로 시험해 보세요. 아래 PDF는 같은 예시 기록을 정식 리포트 디자인으로 제공해요. 실제 실험 결과는 아니에요.</p><div className="page-actions"><PdfDownload href={demoPdfHref} filename="slotagent-demo-report.pdf" label="리포트(PDF) 다운로드" variant="outline" /><Button onClick={onRegister}><Plus size={16} /> 내 에이전트 등록하기</Button></div></section>
   </div><DemoPrintReport comparison={comparison} /></>;
 }
 

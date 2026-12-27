@@ -113,10 +113,11 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
 
   return (
     <section className="live-result-screen mt-4" aria-labelledby="live-report-title">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <header className="result-page-header">
         <h1 id="live-report-title" tabIndex={-1}>{current?.data.kind === "prompt" ? "프롬프트 비교 · A/P"
           : current?.data.kind === "tool" ? "도구 비교 · A/S" : "실험 결과"}</h1>
-      </div>
+        {content && report && <div className="result-header-download"><ReportDownload reportId={report.report_id} experimentId={experimentId} label="리포트(PDF) 다운로드" /></div>}
+      </header>
       {content ? <>
         <section className="result-verdict single-result-summary live-verdict" data-verdict={content.verdict} aria-label="종합 판정">
           <div className="result-answer"><h2 className="live-verdict-label">{VERDICT[content.verdict]}</h2>
@@ -231,7 +232,7 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
           <ul>{content.premises.map((premise) => <li key={premise}>{premise}</li>)}</ul>
         </section> : null}
           <ImproveDrafts key={`drafts-${experimentId}`} experimentId={experimentId} />
-        {report && <section className="card result-next"><h2>리포트(PDF) 다운로드</h2><p>저장된 실험 결과의 정식 PDF 리포트입니다.</p><ReportDownload reportId={report.report_id} experimentId={experimentId} /></section>}
+        {report && <section className="card result-next"><h2>리포트(PDF) 다운로드</h2><p>저장된 실험 결과의 정식 PDF 리포트입니다.</p><ReportDownload reportId={report.report_id} experimentId={experimentId} label="리포트(PDF) 다운로드" variant="outline" /></section>}
         <Button variant="outline" className="mt-4" onClick={openSlotBot}>
           SlotBot에게 실험 결과 묻기
         </Button>

@@ -52,10 +52,13 @@ test("comparison completes, keeps a snapshot and restores it after reload", asyn
     expect(params.get("daily_calls")).toBe("300");
     await route.fulfill({ contentType: "application/pdf", body: "%PDF-1.4 mock" });
   });
-  const pdfReady = page.waitForEvent("download");
-  await page.getByRole("link", { name: "리포트(PDF) 다운로드" }).click();
-  const pdf = await pdfReady;
-  expect(pdf.suggestedFilename()).toBe("slotagent-demo-report.pdf");
+  const pdfLinks = page.getByRole("link", { name: "리포트(PDF) 다운로드", exact: true });
+  await expect(pdfLinks).toHaveCount(2);
+  for (const link of await pdfLinks.all()) {
+    const pdfReady = page.waitForEvent("download");
+    await link.click();
+    expect((await pdfReady).suggestedFilename()).toBe("slotagent-demo-report.pdf");
+  }
   await page.getByRole("navigation", { name: "주 메뉴" }).getByRole("button", { name: "비교 기록", exact: true }).click();
   await expect(page.getByRole("row")).toHaveCount(2);
   await expect(page.getByRole("cell", { name: /까지\s*7일 남음/ })).toBeVisible(); // Free 는 완료일부터 7일 조회, Plus 는 구독 중 기한 없음

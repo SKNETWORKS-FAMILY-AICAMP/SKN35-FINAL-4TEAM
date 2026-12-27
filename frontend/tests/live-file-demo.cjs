@@ -40,7 +40,7 @@ async function main() {
     await page.getByRole("button", { name: "시험 규모 정하기" }).click();
     await page.getByRole("button", { name: "이대로 저장하기" }).click();
     await page.getByRole("button", { name: "실행 화면으로 가기" }).click();
-    const pdf = page.getByRole("link", { name: "리포트 PDF 다운로드" });
+    const pdf = page.locator(".result-header-download").getByRole("link", { name: "리포트(PDF) 다운로드", exact: true });
     await pdf.waitFor({ state: "visible", timeout: 90000 });
     const experimentId = new URL(page.url()).searchParams.get("experiment");
     const status = await page.request.get(`/api/experiments/${experimentId}/status`);

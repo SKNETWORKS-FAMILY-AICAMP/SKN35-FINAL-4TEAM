@@ -835,3 +835,221 @@ body:has(.sticky-actions) .slotbot-launcher + .chat.open { bottom: 168px; height
 .live-result-screen .card li { margin:8px 0; overflow-wrap:anywhere; }
 .live-result-screen .card table { word-break:keep-all; overflow-wrap:anywhere; }
 @media(max-width:760px) { .live-result-screen .live-verdict { padding:20px; } .live-verdict-label { font-size:28px; } .live-result-screen .result-kpis { grid-template-columns:1fr; } }
+
+/* Result layout: content-sized cards and spacing based on available panel width. */
+@media screen {
+  .demo-result-screen, .live-result-screen {
+    container: result-layout / inline-size;
+    max-inline-size: 960px;
+    margin-inline: auto;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    --result-gap: clamp(12px, 1.7cqi, 20px);
+    --result-pad: clamp(14px, 1.9cqi, 22px);
+  }
+  .demo-result-screen .single-result-summary,
+  .live-result-screen .live-verdict {
+    display: block;
+    min-height: 0;
+    padding: var(--result-pad);
+    margin: 0 0 var(--result-gap);
+  }
+  .single-result-summary .result-answer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+    align-items: start;
+  }
+  .demo-result-screen .single-result-summary h1,
+  .live-result-screen .live-verdict-label {
+    margin: 0;
+    font-size: clamp(25px, 3cqi, 32px);
+    line-height: 1.25;
+  }
+  .demo-result-screen .single-result-summary .result-target,
+  .live-result-screen .single-result-summary .result-target {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .demo-result-screen .single-result-summary .result-summary,
+  .live-result-screen .single-result-summary .result-summary {
+    margin: 0;
+    font-size: clamp(15px, 1.6cqi, 17px);
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+  .demo-result-screen .single-result-summary .result-reason {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .demo-result-screen .section-row {
+    margin: var(--result-gap) 0 10px;
+    align-items: baseline;
+  }
+  .demo-result-screen .grid, .live-result-screen .grid {
+    gap: var(--result-gap);
+  }
+  .demo-result-screen .grid.g3.result-kpis,
+  .live-result-screen .grid.g3.result-kpis {
+    grid-template-columns: minmax(0, 1fr);
+    margin: 8px 0 var(--result-gap);
+    align-items: stretch;
+  }
+  .demo-result-screen .result-kpi, .live-result-screen .result-kpi {
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: var(--result-pad);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .demo-result-screen .result-kpis .result-kpi strong,
+  .live-result-screen .result-kpis .result-kpi strong {
+    margin: 0;
+    font-size: clamp(19px, 2.1cqi, 24px);
+    line-height: 1.35;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .demo-result-screen .result-kpis .result-kpi.money strong {
+    font-size: clamp(18px, 2cqi, 22px);
+  }
+  .demo-result-screen .result-kpi small, .live-result-screen .result-kpi small {
+    line-height: 1.5;
+  }
+  .demo-result-screen .result-candidate {
+    min-height: 0;
+    min-width: 0;
+    padding: var(--result-pad);
+    overflow-wrap: anywhere;
+  }
+  .demo-result-screen .result-candidate h3 { margin: 0 0 8px; }
+  .demo-result-screen .result-candidate p { margin: 8px 0; }
+  .demo-result-screen .card:not(.result-kpi), .live-result-screen .card:not(.result-kpi) {
+    padding: var(--result-pad);
+  }
+  .demo-result-screen .single-result-action,
+  .demo-result-screen .single-result-analysis,
+  .live-result-screen > .card {
+    margin: var(--result-gap) 0;
+  }
+  .demo-result-screen .single-result-action h2 { margin: 0 0 6px; }
+  .demo-result-screen .single-result-action p { margin: 0; }
+  .demo-result-screen .result-details { margin-top: var(--result-gap); }
+  .demo-result-screen .result-details .card { margin-bottom: var(--result-gap); }
+  .demo-result-screen .result-details h2 { margin: 0 0 10px; }
+  .demo-result-screen .result-checks { gap: var(--result-gap); }
+  .demo-result-screen .result-limits,
+  .demo-result-screen .result-warning { margin-top: var(--result-gap); }
+  /* Keep Korean words together; wrap longer technical values only as a fallback. */
+  .demo-result-screen :is(p, li, dt, dd, small, h1, h2, h3, th, td),
+  .live-result-screen :is(p, li, dt, dd, small, h1, h2, h3, th, td) {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .demo-result-screen .result-kpi p, .live-result-screen .result-kpi p,
+  .demo-result-screen .result-stats dt {
+    text-wrap: balance;
+  }
+  .demo-result-screen .result-kpi strong, .live-result-screen .result-kpi strong,
+  .demo-result-screen .result-stats dd {
+    word-break: keep-all;
+  }
+  .demo-result-screen .result-stats > div { min-width: 0; }
+  .demo-result-screen .result-stats dd { font-size: clamp(17px, 2cqi, 20px); }
+  .demo-result-screen .result-reason-paragraphs {
+    display: grid;
+    gap: 8px;
+    margin: 0 0 16px;
+    max-inline-size: 82ch;
+  }
+  .demo-result-screen .result-reason-paragraphs p {
+    margin: 0;
+    line-height: 1.75;
+  }
+  .demo-result-screen .range-figure figcaption,
+  .demo-result-screen .result-details .card > p,
+  .demo-result-screen .result-next > p,
+  .live-result-screen .card > p {
+    max-inline-size: 82ch;
+    line-height: 1.7;
+  }
+  .demo-result-screen .result-checks > div {
+    min-width: 0;
+    padding: 12px 14px;
+    background: var(--subtle);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  .demo-result-screen .result-checks dt { line-height: 1.55; }
+  .demo-result-screen .result-checks dd {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 8px;
+    align-items: start;
+    margin: 0;
+    line-height: 1.55;
+  }
+  .demo-result-screen .result-checks dd b { margin: 0; }
+  .demo-result-screen .result-checks > div {
+    display: grid;
+    row-gap: 8px;
+    align-content: start;
+  }
+  .result-page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--result-gap);
+    margin-bottom: var(--result-gap);
+  }
+  .result-page-header .result-intro {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+  .result-page-header .result-intro .pill { flex: none; }
+  .result-page-header .result-intro > span:last-child { align-self: center; min-width: 0; }
+  .result-page-header h1 { margin: 0; }
+  .result-header-download { flex: none; max-inline-size: 100%; }
+  .result-header-download .btn { white-space: nowrap; }
+  .result-header-download .btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+  @container result-layout (max-width: 719px) {
+    .result-page-header { flex-direction: column; align-items: stretch; }
+    .result-header-download .btn { width: 100%; white-space: normal; }
+  }
+  @container result-layout (min-width: 720px) {
+    .demo-result-screen .result-checks { row-gap: 8px; }
+    .demo-result-screen .result-checks > div {
+      grid-row: span 2;
+      grid-template-rows: subgrid;
+      align-content: normal;
+    }
+  }
+  @container result-layout (max-width: 719px) {
+    .demo-result-screen .grid.g3, .demo-result-screen .result-checks,
+    .demo-result-screen .cbars { grid-template-columns: minmax(0, 1fr); }
+  }
+  @container result-layout (min-width: 720px) {
+    .single-result-summary .result-answer {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      gap: 5px var(--result-gap);
+      align-items: center;
+    }
+    .single-result-summary .result-answer > :is(h1, h2) { grid-column: 1; grid-row: 1; }
+    .single-result-summary .result-target { grid-column: 1; grid-row: 2; }
+    .single-result-summary .result-summary { grid-column: 2; grid-row: 1; }
+    .single-result-summary .result-reason { grid-column: 2; grid-row: 2; }
+    .live-result-screen .single-result-summary .result-summary { grid-row: 1 / span 2; }
+    .demo-result-screen .grid.g3.result-kpis,
+    .live-result-screen .grid.g3.result-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+}
