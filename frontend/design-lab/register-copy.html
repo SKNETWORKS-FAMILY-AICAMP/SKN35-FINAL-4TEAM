@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SlotAgent · 에이전트 등록 문구·아이콘 3안</title>
+<style>
+:root{--bg:#f3f7fd;--card:#fff;--ink:#071a38;--ink2:#33445f;--muted:#56657f;--line:#d9e3f1;--brand:#315fdf;--brandSoft:#eaf1ff;--green:#1d6e4f;--greenSoft:#e6f5ee;--amber:#8a5a10;--amberSoft:#fff4e0;--subtle:#f4f8fe;--pop:#071a38}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+body{margin:0;background:#e8eef7;color:var(--ink);font-family:Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-size:15px;line-height:1.55;word-break:keep-all}
+button{font:inherit;color:inherit;cursor:pointer}
+svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.page{max-width:1240px;margin:0 auto;padding:36px 28px 80px}
+.page>h1{font-size:28px;letter-spacing:-.03em;margin:0 0 8px}
+.intro{color:var(--muted);font-size:14px;margin:0 0 18px;max-width:72em}
+.pain{background:var(--card);border-radius:16px;padding:18px 22px;box-shadow:inset 0 0 0 1px var(--line);margin-bottom:44px}
+.pain h2{font-size:16px;margin:0 0 8px}
+.pain ol{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px;color:var(--ink2)}
+.opt{margin-bottom:76px}
+.opt-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.opt-head .tag{font-size:13px;font-weight:800;color:var(--brand)}
+.opt-head h2{font-size:25px;letter-spacing:-.03em;margin:4px 0 6px}
+.opt-head p{margin:0;color:var(--muted);font-size:14px;max-width:64em}
+.switch{display:inline-flex;padding:4px;gap:2px;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.switch button{border:0;background:none;padding:7px 12px;border-radius:9px;font-size:13px;font-weight:700;color:var(--muted)}
+.switch button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.screen{background:var(--bg);border-radius:18px;padding:34px 40px;box-shadow:0 30px 60px -32px rgb(7 26 56/35%),inset 0 0 0 1px var(--line);min-height:560px}
+.scr{display:none}.scr.on{display:block;animation:in .28s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.scr>h3{font-size:26px;letter-spacing:-.03em;margin:0 0 6px}
+.lead{color:var(--muted);margin:0 0 22px;font-size:14.5px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--subtle);color:var(--ink2);white-space:nowrap}
+.chip svg.i{width:14px;height:14px;stroke-width:2.2}
+.chip.ok{background:var(--greenSoft);color:var(--green)}.chip.warn{background:var(--amberSoft);color:var(--amber)}.chip.brand{background:var(--brandSoft);color:var(--brand)}.chip.lock{background:#efe7ff;color:#5b31c4}
+.btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:11px;padding:10px 16px;font-weight:800;font-size:14px;background:var(--ink);color:#fff;white-space:nowrap}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.muted{color:var(--muted)}.small{font-size:13px}
+.term{border-bottom:1px dashed var(--muted);cursor:help;position:relative}
+.term:hover::after,.term:focus::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 6px);z-index:5;width:240px;padding:9px 11px;border-radius:10px;background:var(--pop);color:#fff;font-size:12.5px;font-weight:500;line-height:1.5}
+.card{background:var(--card);border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);padding:20px}
+
+/* 1안 */
+.o1 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.o1 .tile{text-align:left;border:0;background:var(--card);border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);padding:20px;display:flex;flex-direction:column;gap:10px}
+.o1 .tile:hover{box-shadow:inset 0 0 0 2px var(--brand)}
+.o1 .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--brandSoft);color:var(--brand)}
+.o1 .ic svg.i{width:24px;height:24px}
+.o1 .tile b{font-size:17px;display:flex;align-items:center;gap:6px}
+.o1 .tile p{margin:0;font-size:13.5px;color:var(--ink2)}
+.o1 .tile .need{font-size:12.5px;color:var(--muted)}
+.o1 .gets{margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);display:flex;gap:6px;flex-wrap:wrap}
+.o1 .try{display:flex;align-items:center;gap:14px;margin-top:14px;padding:16px 20px;border-radius:14px;background:var(--pop);color:#fff}
+.o1 .try .ic{background:rgb(255 255 255/12%);color:#fff}
+.o1 .try p{margin:2px 0 0;font-size:13px;color:#c9d6ee}
+.o1 .try .btn{margin-left:auto;background:#fff;color:var(--ink)}
+.o1 .other{margin-top:12px;font-size:13px;color:var(--muted)}
+.o1 .other a{color:var(--brand);font-weight:700}
+.tools{display:grid;gap:10px}
+.trow{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center;background:var(--card);border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);padding:14px 16px}
+.trow code{font-size:14px;font-weight:800}
+.trow small{grid-column:1;color:var(--muted);font-size:12.5px}
+.pick{grid-column:2;grid-row:1/3;display:inline-flex;gap:6px}
+.pick button{display:flex;align-items:center;gap:6px;border:0;padding:9px 12px;border-radius:10px;background:var(--subtle);font-size:13px;font-weight:700;color:var(--muted)}
+.pick button svg.i{width:17px;height:17px}
+.pick button.on.r{background:var(--brandSoft);color:var(--brand);box-shadow:inset 0 0 0 1.5px var(--brand)}
+.pick button.on.w{background:var(--amberSoft);color:var(--amber);box-shadow:inset 0 0 0 1.5px var(--amber)}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.legend div{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-size:13px;color:var(--ink2)}
+.legend b{display:block;color:var(--ink);font-size:14px}
+.legend .r{color:var(--brand)}.legend .w{color:var(--amber)}
+.safe{margin-top:14px;display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:var(--greenSoft);color:var(--ink2);font-size:13.5px}
+.safe svg.i{color:var(--green);width:22px;height:22px}
+.safe b{color:var(--ink);display:block}
+
+/* 2안 */
+.o2 .q{display:grid;gap:10px;max-width:760px}
+.o2 .ans{display:flex;align-items:center;gap:16px;text-align:left;border:0;background:var(--card);border-radius:16px;padding:18px 20px;box-shadow:inset 0 0 0 1px var(--line)}
+.o2 .ans:hover{box-shadow:inset 0 0 0 2px var(--brand)}
+.o2 .ans .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--subtle);color:var(--ink)}
+.o2 .ans .ic svg.i{width:26px;height:26px}
+.o2 .ans b{font-size:16px;display:block}
+.o2 .ans span.d{font-size:13px;color:var(--muted)}
+.o2 .ans .go{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--brand);white-space:nowrap}
+.o2 .ans.dim .go{color:var(--muted)}
+.o2 .hint{display:flex;gap:8px;align-items:center;margin:16px 0 0;font-size:13px;color:var(--muted)}
+.o2 .field{margin-bottom:16px}
+.o2 label.f{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;margin-bottom:6px}
+.o2 .q-ic{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--subtle);color:var(--muted);border:0;padding:0}
+.o2 .q-ic svg.i{width:14px;height:14px}
+.o2 .input{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;background:var(--card)}
+.o2 .ex{font-size:12.5px;color:var(--muted);margin-top:5px}
+.o2 .explain{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--brandSoft);font-size:13px;color:var(--ink2)}
+.o2 .temp{display:flex;gap:8px}
+.o2 .temp button{flex:1;border:0;padding:10px;border-radius:10px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-size:13px;font-weight:700;display:grid;gap:2px}
+.o2 .temp button small{font-weight:400;color:var(--muted);font-size:12px}
+.o2 .temp button.on{box-shadow:inset 0 0 0 2px var(--brand);background:#fafcff}
+.o2 .form{max-width:700px}
+
+/* 3안 */
+.o3 table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);overflow:hidden;font-size:14px}
+.o3 th,.o3 td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+.o3 thead th{background:var(--subtle);font-size:12.5px;color:var(--muted);font-weight:700}
+.o3 tbody tr:last-child>*{border-bottom:0}
+.o3 th[scope=row]{font-weight:700}
+.o3 .mname{display:flex;align-items:center;gap:10px}
+.o3 .mname .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--brandSoft);color:var(--brand)}
+.o3 .mname small{display:block;font-weight:400;font-size:12.5px;color:var(--muted)}
+.o3 .yes,.o3 .no,.o3 .part{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:13px}
+.o3 .yes{color:var(--green)}.o3 .no{color:var(--muted)}.o3 .part{color:var(--amber)}
+.o3 .yes svg.i,.o3 .no svg.i,.o3 .part svg.i{width:17px;height:17px;stroke-width:2.4}
+.o3 tr.rec>*{background:var(--brandSoft)}
+
+.o3 .glossary{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:16px;font-size:13px;color:var(--muted)}
+.o3 .glossary button{border:0;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700;color:var(--ink2)}
+.o3 .glossary button[aria-expanded="true"]{background:var(--ink);color:#fff}
+.o3 .gloss-box{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-size:13.5px;color:var(--ink2)}
+.o3 .sec{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.o3 .sec .num{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--brand);color:#fff;font-weight:800;font-size:13px}
+.o3 .sec h4{margin:2px 0 2px;font-size:16px}
+.o3 .sec p{margin:0;color:var(--muted);font-size:13px}
+.o3 .tcards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.o3 .tcard{background:var(--card);border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);padding:16px}
+.o3 .tcard .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.o3 .tcard code{font-weight:800;font-size:14px}
+.o3 .tcard p{margin:0 0 12px;font-size:12.5px;color:var(--muted)}
+.o3 .seg{display:flex;padding:3px;border-radius:10px;background:var(--subtle)}
+.o3 .seg button{flex:1;border:0;background:none;padding:7px;border-radius:8px;font-size:13px;font-weight:700;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:5px}
+.o3 .seg button svg.i{width:15px;height:15px}
+.o3 .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgb(7 26 56/14%)}
+.o3 .seg button.on.w{color:var(--amber)}
+.o3 .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.o3 .mode{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}
+.o3 .mode.on{box-shadow:inset 0 0 0 2px var(--brand)}
+.o3 .mode .ic{color:var(--green)}
+.o3 .mode b{display:flex;gap:6px;align-items:center}
+.o3 .mode small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.o3 .mode input{margin-top:3px;accent-color:var(--brand)}
+
+@media (max-width:900px){.screen{padding:22px 18px}.o1 .tiles,.o3 .tcards,.o3 .modes,.legend{grid-template-columns:1fr}.o3 table{font-size:13px}.o3 th,.o3 td{padding:10px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>에이전트 등록 · 문구와 아이콘 3안</h1>
+  <p class="intro">/?view=register 의 방식 고르기와 도구 확인(읽기·쓰기) 화면을 처음 보는 사람도 바로 알아듣게 다시 쓴 데모예요. 각 안 오른쪽 위 버튼으로 두 화면을 넘겨 보세요. 점선 밑줄 단어에 마우스를 올리면 풀이가 나와요.</p>
+  <div class="pain"><h2>지금 화면에서 읽기 어려운 곳</h2><ol>
+    <li><b>낯선 말이 많아요.</b> JSON·YAML, Runner, CI, 연결 코드, 시스템 프롬프트, 온도, A/B 비교가 풀이 없이 나와요.</li>
+    <li><b>제목이 "무엇을 하는지"보다 "어떻게 하는지"를 말해요.</b> "API 주소로 점검 · 기본 정보 저장"은 고르면 무엇을 얻는지 알기 어려워요.</li>
+    <li><b>API가 두 군데예요.</b> API 칸과 아래 "API 연결 · 응답 진단" 상자가 따로 있어서 어느 쪽을 눌러야 할지 헷갈려요.</li>
+    <li><b>아이콘이 뜻을 돕지 못해요.</b> 예시 체험에 코드 괄호 { } 를 쓰고, 읽기·쓰기는 아이콘 없이 글자로만 구분해요.</li>
+    <li><b>고른 뒤 결과를 미리 알 수 없어요.</b> 도구를 바꿔 비교할 수 있는지, 정보가 어디 저장되는지가 설명 문장 안에 묻혀 있어요.</li>
+  </ol></div>
+
+  <!-- 1안 -->
+  <section class="opt o1">
+    <div class="opt-head"><div><span class="tag">1안 · 쉬운 말 + 얻는 것</span><h2>제목은 상황, 아래는 얻는 것</h2>
+      <p>방식 이름을 사용자 상황으로 바꾸고("설정 파일이 있어요"), 칸 아래에 <b>고르면 얻는 것</b>을 ✓/— 칩으로 보여 줘요. 어려운 말은 점선 밑줄로 풀이해요. 읽기·쓰기는 <b>눈(읽기)·연필(쓰기)</b> 아이콘으로 구분하고, 쓰기를 고르면 "실제로 보내지 않아요"를 초록 상자로 안심시켜요.</p></div>
+      <div class="switch" data-for="o1"><button type="button" aria-pressed="true" data-s="a">① 방식 고르기</button><button type="button" aria-pressed="false" data-s="b">② 도구 확인</button></div></div>
+    <div class="screen">
+      <div class="scr on" data-s="a">
+        <h3>에이전트를 어떻게 가져올까요?</h3><p class="lead">지금 쓰는 에이전트는 그대로 두고, 복사본으로만 시험해요.</p>
+        <div class="tiles">
+          <button class="tile" type="button"><span class="ic" data-i="fileUp"></span><b>설정 파일이 있어요</b><p>에이전트 설정 파일을 올리거나 GitHub 주소를 붙여 넣어요.</p><span class="need">필요한 것 · <span class="term" tabindex="0" data-tip="에이전트의 이름·지시·도구가 적힌 글 파일이에요. 확장자가 .json 이나 .yaml 이에요.">설정 파일(JSON·YAML)</span></span>
+            <span class="gets"><span class="chip ok" data-c="check">도구 바꿔 비교</span><span class="chip ok" data-c="check">바꿀지 판단</span><span class="chip" data-c="cloud">서버에 저장</span></span></button>
+          <button class="tile" type="button"><span class="ic" data-i="laptop"></span><b>회사 안에서만 돌아가요 <span class="chip lock">Plus</span></b><p>에이전트는 우리 PC에서 실행하고, 결과만 SlotAgent로 보내요.</p><span class="need">필요한 것 · 설정 파일 + <span class="term" tabindex="0" data-tip="우리 PC나 서버에서 에이전트를 실행해 주는 작은 프로그램이에요. 키와 회사 데이터는 밖으로 나가지 않아요.">실행 도우미(Runner)</span></span>
+            <span class="gets"><span class="chip ok" data-c="check">도구 바꿔 비교</span><span class="chip ok" data-c="check">바꿀지 판단</span><span class="chip" data-c="shield">키는 우리 PC에만</span></span></button>
+          <button class="tile" type="button"><span class="ic" data-i="plug"></span><b>API 주소만 있어요</b><p>지금 상태로 답을 잘하는지, 얼마나 걸리는지만 확인해요.</p><span class="need">필요한 것 · API 주소</span>
+            <span class="gets"><span class="chip" data-c="minus">도구 바꿔 비교</span><span class="chip" data-c="minus">바꿀지 판단</span><span class="chip warn" data-c="gauge">응답·속도 점검만</span></span></button>
+        </div>
+        <div class="try"><span class="ic" data-i="play"></span><div><b>아직 준비가 안 됐다면</b><p>예시 에이전트로 비교 과정을 처음부터 끝까지 먼저 해 봐요. 아무것도 연결하지 않아요.</p></div><button class="btn" type="button">예시로 체험하기</button></div>
+        <p class="other">설정 파일을 처음 만든다면 <a href="#">예시 파일 받기</a></p>
+      </div>
+      <div class="scr" data-s="b">
+        <h3>도구가 하는 일을 알려 주세요</h3><p class="lead">시험할 때 실제 메시지가 나가지 않게 하려고 물어봐요.</p>
+        <div class="legend"><div><span class="r" data-i="eye"></span><span><b>읽기 · 보기만 해요</b>목록 조회, 검색, 파일 읽기</span></div><div><span class="w" data-i="pencil"></span><span><b>쓰기 · 무언가를 바꿔요</b>메시지 보내기, 저장, 수정, 삭제</span></div></div>
+        <div class="tools">
+          <div class="trow"><code>list_releases</code><small>배포 목록을 가져와요</small><div class="pick"><button class="on r" type="button"><span data-i="eye"></span>읽기</button><button type="button"><span data-i="pencil"></span>쓰기</button></div></div>
+          <div class="trow"><code>post_message</code><small>팀 채널에 메시지를 보내요</small><div class="pick"><button type="button"><span data-i="eye"></span>읽기</button><button class="on w" type="button"><span data-i="pencil"></span>쓰기</button></div></div>
+        </div>
+        <div class="safe"><span data-i="shieldCheck"></span><span><b>쓰기 도구는 실제로 보내지 않아요</b>시험하는 동안 가짜 도구로 바꿔, 무엇을 보내려 했는지만 기록해요. (바꿀 수 있어요)</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2안 -->
+  <section class="opt o2">
+    <div class="opt-head"><div><span class="tag">2안 · 질문으로 안내</span><h2>고르게 하지 말고 물어보기</h2>
+      <p>세 칸을 나란히 비교하게 하는 대신 <b>"지금 무엇을 갖고 있나요?"</b> 한 가지만 물어요. 답마다 큰 아이콘과 "다음에 할 일"이 붙어요. 입력 칸은 이름 옆 <b>(?)</b>로 풀이를 열고, "예:"를 칸 아래에 둬요. 온도 같은 숫자 칸은 <b>"일정하게 / 보통 / 다양하게"</b> 버튼으로 바꿨어요.</p></div>
+      <div class="switch" data-for="o2"><button type="button" aria-pressed="true" data-s="a">① 질문</button><button type="button" aria-pressed="false" data-s="b">② 소개 입력</button></div></div>
+    <div class="screen">
+      <div class="scr on" data-s="a">
+        <h3>지금 무엇을 갖고 있나요?</h3><p class="lead">하나만 고르면 그에 맞는 등록 화면으로 안내해요.</p>
+        <div class="q">
+          <button class="ans" type="button"><span class="ic" data-i="fileUp"></span><span><b>에이전트 설정 파일이 있어요</b><span class="d">.json · .yaml 파일, 또는 GitHub에 올린 파일 주소</span></span><span class="go">파일 올리기 <span data-i="arrow"></span></span></button>
+          <button class="ans" type="button"><span class="ic" data-i="building"></span><span><b>회사 안에서만 실행할 수 있어요</b><span class="d">밖으로 키나 데이터를 내보낼 수 없을 때 · <span class="chip lock">Plus</span></span></span><span class="go">실행 도우미 연결 <span data-i="arrow"></span></span></button>
+          <button class="ans" type="button"><span class="ic" data-i="plug"></span><span><b>API 주소만 있어요</b><span class="d">도구를 바꿔 비교할 수는 없고, 응답과 속도만 점검해요</span></span><span class="go">응답 점검하기 <span data-i="arrow"></span></span></button>
+          <button class="ans dim" type="button"><span class="ic" data-i="play"></span><span><b>아직 아무것도 없어요</b><span class="d">예시 에이전트로 비교 과정을 먼저 체험해요</span></span><span class="go">예시로 체험 <span data-i="arrow"></span></span></button>
+        </div>
+        <p class="hint"><span data-i="lock"></span>어떤 방식이든 지금 쓰는 에이전트 설정은 바뀌지 않아요.</p>
+      </div>
+      <div class="scr" data-s="b">
+        <h3>에이전트를 소개해 주세요</h3><p class="lead">파일에서 읽은 값으로 채워 두었어요. 다른 곳만 고쳐 주세요.</p>
+        <div class="form">
+          <div class="field"><label class="f">에이전트 이름</label><input class="input" value="운영 도우미" /><p class="ex">예: 우리 팀 GitHub 도우미</p></div>
+          <div class="field"><label class="f">평소 주는 지시 <button class="q-ic" type="button" aria-expanded="true" aria-label="지시 풀이"><span data-i="help"></span></button></label><textarea class="input" rows="2">너는 운영 도우미다. 도구로 확인한 사실만 답해.</textarea>
+            <div class="explain"><b>시스템 프롬프트</b>라고도 불러요. 에이전트가 늘 지키는 역할·규칙 문장이에요. 비교할 때 이 문장은 바꾸지 않아요.</div></div>
+          <div class="field"><label class="f">쓰고 있는 모델</label><input class="input" value="gpt-4.1-mini" /><p class="ex">새 모델을 고르는 칸이 아니에요. 지금 쓰는 그대로 적어 주세요.</p></div>
+          <div class="field"><label class="f">답변 스타일 <button class="q-ic" type="button" aria-label="답변 스타일 풀이"><span data-i="help"></span></button></label>
+            <div class="temp" role="radiogroup" aria-label="답변 스타일"><button class="on" type="button" role="radio" aria-checked="true">일정하게<small>온도 0 · 늘 같은 답</small></button><button type="button" role="radio" aria-checked="false">보통<small>온도 0.7</small></button><button type="button" role="radio" aria-checked="false">다양하게<small>온도 1 이상</small></button></div>
+            <p class="ex">지금 에이전트와 같은 값으로 두세요. 직접 숫자를 넣으려면 <a href="#" style="color:var(--brand)">직접 입력</a></p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3안 -->
+  <section class="opt o3">
+    <div class="opt-head"><div><span class="tag">3안 · 한눈에 비교표 + 용어 풀이</span><h2>무엇이 되고 안 되는지 표로</h2>
+      <p>방식을 <b>표 한 장</b>으로 놓고 "도구 바꿔 비교 / 바꿀지 판단 / 정보 저장 위치"를 ✓·✕ 아이콘으로 비교해요. 추천 줄은 연한 파란 바탕과 ‘추천’ 표시로 구분해요. API 진단도 표 안 한 줄로 합쳐 두 군데로 나뉘던 걸 없앴어요. 아래 <b>용어 칩</b>을 누르면 풀이가 열려요. 도구 확인은 도구마다 작은 카드로 나눠요.</p></div>
+      <div class="switch" data-for="o3"><button type="button" aria-pressed="true" data-s="a">① 비교표</button><button type="button" aria-pressed="false" data-s="b">② 도구 확인</button></div></div>
+    <div class="screen">
+      <div class="scr on" data-s="a">
+        <h3>어떤 방식으로 등록할까요?</h3><p class="lead">처음이라면 ‘추천’ 표시가 있는 방식을 골라 보세요.</p>
+        <table>
+          <thead><tr><th scope="col">방식</th><th scope="col">도구 바꿔 비교</th><th scope="col">바꿀지 판단</th><th scope="col">정보 저장 위치</th><th scope="col"><span class="sr-only">고르기</span></th></tr></thead>
+          <tbody>
+            <tr class="rec"><th scope="row"><span class="mname"><span class="ic" data-i="fileUp"></span><span>설정 파일 올리기 <span class="chip brand">추천</span><small>JSON·YAML 파일이나 GitHub 주소</small></span></span></th><td><span class="yes" data-c="check">돼요</span></td><td><span class="yes" data-c="check">돼요</span></td><td class="small">SlotAgent 서버</td><td><button class="btn" type="button">고르기</button></td></tr>
+            <tr><th scope="row"><span class="mname"><span class="ic" data-i="laptop"></span><span>회사 PC에서 실행 <span class="chip lock">Plus</span><small>설정 파일 + 실행 도우미</small></span></span></th><td><span class="yes" data-c="check">돼요</span></td><td><span class="yes" data-c="check">돼요</span></td><td class="small">설정은 서버, 키는 우리 PC</td><td><button class="btn ghost" type="button">요금제 보기</button></td></tr>
+            <tr><th scope="row"><span class="mname"><span class="ic" data-i="plug"></span><span>API 응답 점검<small>API 주소만 있을 때</small></span></span></th><td><span class="no" data-c="x">안 돼요</span></td><td><span class="part" data-c="gauge">참고용 점검만</span></td><td class="small">이 브라우저</td><td><button class="btn ghost" type="button">고르기</button></td></tr>
+            <tr><th scope="row"><span class="mname"><span class="ic" data-i="play"></span><span>예시로 체험<small>아무것도 연결하지 않아요</small></span></span></th><td><span class="yes" data-c="check">돼요</span></td><td><span class="part" data-c="info">예시 결과</span></td><td class="small">저장 안 함</td><td><button class="btn ghost" type="button">체험하기</button></td></tr>
+          </tbody>
+        </table>
+        <div class="glossary"><span>낯선 말 풀이</span><button type="button" data-g="spec">설정 파일</button><button type="button" data-g="runner">실행 도우미(Runner)</button><button type="button" data-g="judge">바꿀지 판단</button><button type="button" data-g="api">API 응답 점검</button></div>
+        <div class="gloss-box" hidden></div>
+      </div>
+      <div class="scr" data-s="b">
+        <div class="sec"><span class="num">1</span><div><h4>도구마다 "보기만 하는지, 바꾸는지" 골라 주세요</h4><p>잘 모르겠으면 바꾸는 쪽(쓰기)으로 골라 두세요. 더 안전해요.</p></div></div>
+        <div class="tcards">
+          <div class="tcard"><div class="top"><code>list_releases</code><span class="chip ok" data-c="check">골랐어요</span></div><p>배포 목록을 가져와요</p><div class="seg"><button class="on" type="button"><span data-i="eye"></span>보기만</button><button type="button"><span data-i="pencil"></span>바꿔요</button></div></div>
+          <div class="tcard"><div class="top"><code>search_issues</code><span class="chip ok" data-c="check">골랐어요</span></div><p>이슈를 찾아요</p><div class="seg"><button class="on" type="button"><span data-i="eye"></span>보기만</button><button type="button"><span data-i="pencil"></span>바꿔요</button></div></div>
+          <div class="tcard"><div class="top"><code>post_message</code><span class="chip warn" data-c="alert">확인해 주세요</span></div><p>팀 채널에 메시지를 보내요</p><div class="seg"><button type="button"><span data-i="eye"></span>보기만</button><button type="button"><span data-i="pencil"></span>바꿔요</button></div></div>
+        </div>
+        <div class="sec"><span class="num">2</span><div><h4>"바꿔요" 도구는 시험할 때 어떻게 할까요?</h4><p>실제 회사 채널이나 데이터에는 아무것도 나가지 않아요.</p></div></div>
+        <div class="modes">
+          <label class="mode on"><input type="radio" name="m3" checked /><span><b><span class="ic" data-i="shieldCheck"></span>보내는 척만 하기 <span class="chip ok">추천</span></b><small>무엇을 보내려 했는지만 기록해요. 결과 비교도 그대로 돼요.</small></span></label>
+          <label class="mode"><input type="radio" name="m3" /><span><b><span class="ic" data-i="scissors"></span>그런 문제는 빼기</b><small>보내야 풀리는 문제는 시험에서 빼요. 문제 수가 줄어요.</small></span></label>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+// lucide 아이콘 모양을 단순화해 그린다
+const P = {
+  fileUp:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M12 17v-6"/><path d="m9 14 3-3 3 3"/>',
+  laptop:'<rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 20h20"/>',
+  plug:'<path d="M9 2v6"/><path d="M15 2v6"/><path d="M6 8h12v3a6 6 0 0 1-12 0z"/><path d="M12 17v5"/>',
+  play:'<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>',
+  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  pencil:'<path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>',
+  shieldCheck:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>', x:'<path d="M18 6 6 18M6 6l12 12"/>', minus:'<path d="M5 12h14"/>',
+  cloud:'<path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z"/>',
+  gauge:'<path d="m12 14 4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/>',
+  arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>', building:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M8 10h.01M16 10h.01M12 10h.01M8 14h.01M16 14h.01M12 14h.01"/>',
+  lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>', alert:'<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>',
+  scissors:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/>'
+};
+const svg = (k) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
+document.querySelectorAll("[data-i]").forEach((el) => el.insertAdjacentHTML("afterbegin", svg(el.dataset.i)));
+document.querySelectorAll("[data-c]").forEach((el) => el.insertAdjacentHTML("afterbegin", svg(el.dataset.c)));
+// 화면 넘기기
+document.querySelectorAll(".switch").forEach((sw) => {
+  const opt = sw.closest(".opt");
+  sw.querySelectorAll("button").forEach((b) => b.onclick = () => {
+    sw.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+    opt.querySelectorAll(".scr").forEach((s) => s.classList.toggle("on", s.dataset.s === b.dataset.s));
+  });
+});
+// 1안 읽기·쓰기
+document.querySelectorAll(".o1 .pick").forEach((pk) => pk.querySelectorAll("button").forEach((b, i) => b.onclick = () => {
+  pk.querySelectorAll("button").forEach((x) => x.classList.remove("on", "r", "w")); b.classList.add("on", i ? "w" : "r");
+  document.querySelector(".o1 .safe").hidden = ![...document.querySelectorAll(".o1 .pick button.on")].some((x) => x.classList.contains("w"));
+}));
+// 2안 답변 스타일, 풀이
+document.querySelectorAll(".o2 .temp button").forEach((b) => b.onclick = () => document.querySelectorAll(".o2 .temp button").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); }));
+document.querySelectorAll(".o2 .q-ic").forEach((b) => b.onclick = () => { const box = b.closest(".field").querySelector(".explain"); if (!box) return; box.hidden = !box.hidden; b.setAttribute("aria-expanded", !box.hidden); });
+// 3안 용어, 도구 카드
+const G = { spec: "에이전트의 이름·지시·모델·도구가 적힌 글 파일이에요. 확장자가 .json 이나 .yaml 이에요. 예시 파일을 받아 고쳐 써도 돼요.", runner: "회사 PC나 서버에서 에이전트를 대신 실행해 주는 작은 프로그램이에요. API 키와 회사 데이터는 그 PC 밖으로 나가지 않아요.", judge: "같은 문제를 지금 도구와 새 도구로 풀어 보고, 바꿔도 되는지(채택·조건부·보류)를 알려 줘요.", api: "이미 돌아가는 에이전트에 질문을 보내 답과 걸린 시간만 봐요. 도구를 바꿔 볼 수는 없어서 바꿀지 판단은 하지 않아요." };
+const box = document.querySelector(".o3 .gloss-box");
+document.querySelectorAll(".o3 .glossary button").forEach((b) => b.onclick = () => {
+  const open = b.getAttribute("aria-expanded") !== "true";
+  document.querySelectorAll(".o3 .glossary button").forEach((x) => x.setAttribute("aria-expanded", "false"));
+  b.setAttribute("aria-expanded", open); box.hidden = !open; box.innerHTML = `<b>${b.textContent}</b> · ${G[b.dataset.g]}`;
+});
+document.querySelectorAll(".o3 .tcard").forEach((card) => card.querySelectorAll(".seg button").forEach((b, i) => b.onclick = () => {
+  card.querySelectorAll(".seg button").forEach((x) => x.classList.remove("on", "w")); b.classList.add("on"); if (i) b.classList.add("w");
+  const chip = card.querySelector(".chip"); chip.className = "chip ok"; chip.innerHTML = svg("check") + "골랐어요";
+}));
+document.querySelectorAll(".o3 .mode").forEach((m) => m.onclick = () => document.querySelectorAll(".o3 .mode").forEach((x) => x.classList.toggle("on", x === m)));
+</script>
+</body>
+</html>

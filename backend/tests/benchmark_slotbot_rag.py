@@ -111,7 +111,7 @@ def matched(refs, c):
     return all(x in refs for x in c["expected"]) if c.get("require_all") else bool(set(refs) & set(c["expected"]))
 
 
-def authorized_semantic(cases, envfile, out, *, allow_network=True):
+def authorized_semantic(cases, envfile, out, *, allow_network=True, allow_legacy_brand=False):
     from dotenv import dotenv_values
     from openai import OpenAI
 
@@ -134,6 +134,15 @@ def authorized_semantic(cases, envfile, out, *, allow_network=True):
     model, dimensions = "text-embedding-3-small", 512
     signature = hashlib.sha256(json.dumps([model, dimensions, inputs], ensure_ascii=False).encode("utf-8")).hexdigest()
     cache = out / f"semantic-vectors-{signature[:16]}.json"
+    if not cache.is_file() and allow_legacy_brand and not allow_network:
+        # Match the exact pre-rename document text, with every query unchanged.
+        # The deployed scorer separately validates its public artifact signature.
+        legacy_inputs = [doc.replace("SlotBot", "ChatBot") for doc in docs] + queries
+        legacy_signature = hashlib.sha256(json.dumps([model, dimensions, legacy_inputs], ensure_ascii=False).encode("utf-8")).hexdigest()
+        legacy_cache = out / f"semantic-vectors-{legacy_signature[:16]}.json"
+        if legacy_cache.is_file():
+            signature, cache = legacy_signature, legacy_cache
+            print("Reusing pre-rename document vectors (display-name-only compatibility)", flush=True)
     if cache.is_file():
         cached = json.loads(cache.read_text(encoding="utf-8"))
         vectors = cached["vectors"]
@@ -201,7 +210,7 @@ def run(cases, name, mode, routing, semantic, out):
                 payload = {"text": q}
                 if c.get("experiment_id"):
                     payload["experiment_id"] = c["experiment_id"]
-                if c.get("turn") == 2 and c["dialog"] in threads:
+                if c.get("turn", 0) > 1 and c["dialog"] in threads:
                     payload["thread_id"] = threads[c["dialog"]]
                 start = time.perf_counter()
                 response = client.post("/api/chat/ask", json=payload)
@@ -212,7 +221,7 @@ def run(cases, name, mode, routing, semantic, out):
                         "not a search-quality failure. No score saved."
                     )
                 data = response.json()
-                if c.get("turn") == 1 and data.get("thread_id"):
+                if c.get("turn") and data.get("thread_id"):
                     threads[c["dialog"]] = data["thread_id"]
                 refs = [
                     cite["heading"]

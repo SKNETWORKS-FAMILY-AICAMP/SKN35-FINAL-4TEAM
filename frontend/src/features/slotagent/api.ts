@@ -87,13 +87,16 @@ export const makeDrafts = (id: number) =>
   call<{ status: "running" | "done" | "failed"; drafts: Draft[]; slot_id: number; agent_version_id: number }>(`${base(id)}/drafts`, "POST");
 export type Pack = { pack_version_id: number; name: string; version: string; dev_tasks: number; held_tasks: number };
 export const listPacks = () => call<{ packs: Pack[] }>("/api/packs", "GET", undefined, "no-store").then((data) => data.packs);
+// "에이전트 전체" 자리에서 겨룰 상대. own=false 는 다른 사용자가 공개한 에이전트(지시문은 오지 않음). 역할이 안 맞는 것은 서버가 뺌
 export type Opponent = { agent_version_id: number; name: string; own: boolean };
-export const listOpponents = (slotId: number) => call<{ opponents: Opponent[] }>(`/api/slots/${slotId}/opponents`, "GET", undefined, "no-store");
+export const listOpponents = (slotId: number) =>
+  call<{ opponents: Opponent[] }>(`/api/slots/${slotId}/opponents`, "GET", undefined, "no-store").then((data) => data.opponents);
 export const listCandidates = (slotId: number) => call<ListCandidatesResponse>(`/api/slots/${slotId}/candidates`);
 export const proposePlan = (req: PlanProposalRequest) => call<PlanProposalResponse>("/api/experiments/plan-proposal", "POST", req);
 export const createExperiment = (req: CreateExperimentRequest) => call<CreateExperimentResponse>("/api/experiments", "POST", req);
 
-export type ChatContext = { agent_version_id: number; slot_id: number; pack_version_id: number; split?: "dev" | "held" };
+export type ChatContext = { agent_version_id: number; slot_id: number; pack_version_id: number; split?: "dev" | "held";
+  selected_candidate_ids?: number[]; focus?: ("accuracy" | "cost" | "latency")[]; initial_goal?: string };
 type ChatPending =
   | { kind: "goal"; goal: { focus?: string[]; text?: string; priority?: string | null; reference_candidates?: string[] } }
   | { kind: "plan"; hash: string; summary: { candidates: number[]; n_tasks: number; reps: number; trials: number; reason: string; split?: "dev" | "held" } }
@@ -101,7 +104,7 @@ type ChatPending =
   | { kind: "blocked"; error: { code: string } };
 export type ChatTurn = { thread_id: string; pending: ChatPending | null };
 
-export const startChat = (context: ChatContext, text: string, request_id?: string) =>
+export const startChat = ({ initial_goal: _initialGoal, ...context }: ChatContext, text: string, request_id?: string) =>
   call<ChatTurn>("/api/chat/threads", "POST", { ...context, text, request_id });
 export const startChatFromResult = (threadId: string, handoffId: string) =>
   call<ChatTurn>("/api/chat/threads/from-result", "POST", { thread_id: threadId, handoff_id: handoffId });
@@ -113,6 +116,8 @@ export type ResultAnswer = { message: string } | {
   analysis_id: number;
   report_ids: number[];
   report_only?: boolean;
+  diagnostic_only?: boolean;
+  focused?: boolean;
   summary?: boolean;
   verdict: string | null;
   metrics: string[];
@@ -132,12 +137,18 @@ export type ResultPrepHandoff = {
   priority: string | null; candidates: string[]; aspects: string[];
 };
 
+export type SlotBotDraftPreferences = {
+  goal?: string;
+  candidate_count?: 1 | 2;
+  metrics?: ("success_rate" | "cost_per_success" | "latency_p50")[];
+};
+
 type SlotBotSection =
   | { kind: "experiments"; available: boolean; data?: { experiments: { experiment_id: number; status: string; created_at: string }[]; limit: number; locked_count?: number } }
   | { kind: "result"; available: boolean; data?: ResultAnswer }
   | { kind: "status"; available: boolean; data?: StatusResponse }
-  | { kind: "prep"; handed_off: boolean; handoff?: ResultPrepHandoff }
-  | { kind: "guide"; available: boolean; data?: { found: boolean; answer?: string; generation_status?: "generated" | "extractive" | "insufficient"; answer_citations?: { heading: string; path: string; document_version: string; content_sha256: string; quote: string }[]; lines: string[]; citations: { heading: string; path: string; document_version: string; content_sha256: string }[] } };
+  | { kind: "prep"; handed_off: boolean; handoff?: ResultPrepHandoff; draft?: SlotBotDraftPreferences }
+  | { kind: "guide"; available: boolean; data?: { found: boolean; answer?: string; table?: { headers: string[]; rows: string[][]; note?: string }; generation_status?: "generated" | "extractive" | "insufficient"; answer_citations?: { heading: string; path: string; document_version: string; content_sha256: string; quote: string }[]; lines: string[]; citations: { heading: string; path: string; document_version: string; content_sha256: string }[] } };
 
 export type SlotBotAnswer = {
   thread_id: string;

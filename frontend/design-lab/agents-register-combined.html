@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SlotAgent · 내 에이전트 + 등록 (1안 + 3안)</title>
+<style>
+:root{--bg:#f2f6fc;--paper:#fff;--ink:#071a38;--ink2:#2b3a55;--muted:#5a6982;--line:#d9e2f0;--tint:#eef3fb;--brand:#315fdf;--brandsoft:#e7eeff;--good:#13704f;--goodsoft:#e3f4ec;--warn:#8f4c10;--warnsoft:#fdf1e2;--bad:#b23a33;--badsoft:#fdecea}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#e9eef6;color:var(--ink);font-family:Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all;font-size:15px;line-height:1.55}
+button{font:inherit;color:inherit;cursor:pointer}
+.page{max-width:1280px;margin:0 auto;padding:36px 28px 80px}
+.page>h1{font-size:28px;letter-spacing:-.03em;margin:0 0 8px}
+.intro{font-size:14px;color:var(--muted);max-width:72em;margin:0 0 16px}
+.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 22px}
+.notes div{background:var(--paper);border-radius:14px;padding:14px 16px;box-shadow:inset 0 0 0 1px var(--line);font-size:13px;color:var(--ink2)}
+.notes b{display:block;font-size:14px;color:var(--ink);margin-bottom:4px}
+.switch{display:inline-flex;flex-wrap:wrap;padding:4px;border-radius:12px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);gap:2px;margin-bottom:14px}
+.switch button{border:0;background:none;padding:7px 12px;border-radius:9px;font-size:13px;font-weight:700;color:var(--muted)}
+.switch button[aria-pressed="true"]{background:var(--ink);color:#fff}
+
+.frame{display:grid;grid-template-columns:200px 1fr;min-height:700px;border-radius:18px;overflow:hidden;background:var(--bg);box-shadow:0 30px 60px -30px rgb(7 26 56/35%),inset 0 0 0 1px var(--line)}
+.side{background:linear-gradient(#e4ecf8,#f6f9fd);padding:22px 14px;display:flex;flex-direction:column;gap:4px}
+.logo{font-weight:900;font-size:18px;margin:0 8px 18px}
+.nav{padding:9px 12px;border-radius:10px;font-size:14px;color:var(--ink2)}
+.nav.on{background:var(--paper);color:var(--brand);font-weight:800}
+.main{padding:28px 34px 0;min-width:0;position:relative;display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column}.screen.on{display:flex;animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.crumb{font-size:13px;color:var(--muted);margin:0 0 10px;display:flex;gap:6px;align-items:center}
+.crumb button{border:0;background:none;padding:0;color:var(--brand);font-weight:700}
+h2.title{font-size:26px;letter-spacing:-.03em;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 20px;font-size:14px}
+.row{display:flex;align-items:center;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:11px;padding:10px 16px;font-weight:800;font-size:14px;background:var(--ink);color:#fff;white-space:nowrap}
+.btn.ghost{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.sm{padding:7px 11px;font-size:13px;border-radius:9px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--tint);color:var(--ink2);white-space:nowrap}
+.chip.good{background:var(--goodsoft);color:var(--good)}.chip.warn{background:var(--warnsoft);color:var(--warn)}.chip.brand{background:var(--brandsoft);color:var(--brand)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.muted{color:var(--muted)}.small{font-size:13px}
+.input{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;background:var(--paper);color:var(--ink)}
+.lock{font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;background:#efe7ff;color:#5b31c4}
+.soon{font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;background:var(--tint);color:var(--muted)}
+
+/* 목록 (3안) */
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.bar .input{max-width:300px}
+.bar .btn{margin-left:auto}
+.list{background:var(--paper);border-radius:16px;box-shadow:inset 0 0 0 1px var(--line)}
+.lrow{position:relative;display:grid;grid-template-columns:minmax(0,1.7fr) 1fr 1.2fr auto;gap:16px;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.lrow:last-child{border:0}
+.lrow.head{padding:10px 20px;font-size:12px;font-weight:700;color:var(--muted);background:var(--tint);border-radius:16px 16px 0 0}
+.nm b{display:block;font-size:15px}
+.nm small{color:var(--muted);font-size:13px}
+.act{display:flex;gap:6px;justify-content:flex-end;align-items:center}
+.kebab{border:0;background:none;width:34px;height:34px;border-radius:9px;font-weight:900;color:var(--muted)}
+.kebab:hover,.kebab[aria-expanded="true"]{background:var(--tint);color:var(--ink)}
+.menu{position:absolute;right:20px;top:calc(100% - 8px);z-index:3;min-width:200px;background:var(--paper);border-radius:12px;padding:6px;box-shadow:0 18px 40px -12px rgb(7 26 56/30%),inset 0 0 0 1px var(--line)}
+.menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px;font-size:14px}
+.menu button:hover{background:var(--tint)}
+.menu .danger{color:var(--bad)}
+.menu small{display:block;color:var(--muted);font-size:12px}
+.lrow.new{animation:flash 2.4s ease}
+@keyframes flash{0%,30%{background:#dcf4e8}}
+.toast{display:flex;align-items:center;gap:12px;padding:14px 18px;border-radius:14px;background:var(--ink);color:#fff;margin-bottom:14px;font-size:14px}
+.toast span{color:#c9d6ee}
+.toast .btn{margin-left:auto;background:#fff;color:var(--ink)}
+.toast .x{border:0;background:none;color:#c9d6ee;font-weight:900;padding:4px 6px}
+.empty{background:var(--paper);border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);padding:44px 24px;text-align:center}
+.empty h3{font-size:20px;margin:10px 0 4px}
+.empty .ic{width:56px;height:56px;border-radius:16px;margin:0 auto;display:grid;place-items:center;background:var(--brandsoft);color:var(--brand);font-weight:900;font-size:20px}
+.empty .row{justify-content:center;margin-top:16px}
+.quota{font-size:13px;color:var(--muted);margin-top:12px}
+
+/* 등록 (1안) */
+.steps{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:700;color:var(--muted);margin:0 0 6px}
+.steps span{display:flex;align-items:center;gap:6px}
+.steps i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;background:var(--line);color:var(--ink2)}
+.steps .on{color:var(--ink)}.steps .on i{background:var(--brand);color:#fff}
+.steps .done i{background:var(--good);color:#fff}
+.steps em{width:22px;height:1px;background:var(--line)}
+.methods{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.methods button{display:flex;align-items:center;gap:8px;border:0;padding:10px 14px;border-radius:12px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);font-size:14px;font-weight:700;color:var(--ink2)}
+.methods button.on{box-shadow:inset 0 0 0 2px var(--brand);color:var(--ink)}
+.methods button[aria-disabled="true"]{color:var(--muted);cursor:not-allowed}
+.drop{border:2px dashed #b9c8e3;border-radius:18px;background:var(--paper);padding:34px 24px;text-align:center;transition:border-color .2s,background .2s}
+.drop:hover{border-color:var(--brand);background:#fbfcff}
+.drop .ic{width:52px;height:52px;border-radius:14px;margin:0 auto 12px;display:grid;place-items:center;background:var(--brandsoft);color:var(--brand);font-weight:900}
+.drop b{display:block;font-size:17px;margin-bottom:4px}
+.or{display:flex;align-items:center;gap:10px;margin:22px auto 14px;max-width:520px;color:var(--muted);font-size:13px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.gh{display:flex;gap:8px;max-width:560px;margin:0 auto}
+.hint{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.ex{display:flex;justify-content:center;gap:14px;margin-top:14px;font-size:13px;flex-wrap:wrap}
+.ex a{color:var(--brand);font-weight:700;text-decoration:none}
+.filebar{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--goodsoft);margin-bottom:14px;font-size:14px}
+.filebar .ok{width:26px;height:26px;border-radius:50%;background:var(--good);color:#fff;display:grid;place-items:center;font-weight:900;font-size:13px}
+.filebar .btn{margin-left:auto}
+.split{display:grid;grid-template-columns:1fr 1.05fr;gap:16px;align-items:start}
+.card{background:var(--paper);border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);padding:18px 20px}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.kv{display:grid;gap:12px;margin:0}
+.kv .item{display:grid;grid-template-columns:84px 1fr auto;gap:10px;align-items:start;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.kv .item:last-child{border:0;padding:0}
+.kv dt{font-size:13px;color:var(--muted);font-weight:700;padding-top:2px}
+.kv dd{margin:0;font-size:14px;font-weight:600;min-width:0}
+.kv dd.long{font-weight:400;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.kv dd.long.open{-webkit-line-clamp:unset}
+.edit{font-size:12px;font-weight:700;color:var(--brand);background:var(--brandsoft);border:0;padding:4px 10px;border-radius:8px;white-space:nowrap}
+.kv .input{padding:7px 10px}
+.tool{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.tool code{font-size:13px;font-weight:800}
+.tool small{grid-column:1;font-size:12px;color:var(--muted)}
+.tool .seg{grid-column:2;grid-row:1/3}
+.seg{display:inline-flex;padding:3px;border-radius:10px;background:var(--tint);gap:2px}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:8px;font-size:13px;font-weight:700;color:var(--muted)}
+.seg button.on{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgb(7 26 56/12%)}
+.seg button.on.w{color:var(--warn)}
+.tool.need{background:linear-gradient(90deg,var(--warnsoft),transparent 70%);margin:0 -20px;padding:10px 20px}
+.policy{margin-top:14px;padding:12px 0 0 14px;border-top:1px solid var(--line);box-shadow:inset 3px 0 0 var(--warn);font-size:13px}
+.policy b{display:block;margin-bottom:6px}
+.policy label{display:flex;gap:8px;align-items:center;margin-top:4px}
+.bottombar{position:sticky;bottom:0;margin:20px -34px 0;padding:14px 34px;background:rgb(255 255 255/94%);backdrop-filter:blur(6px);border-top:1px solid var(--line);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bottombar label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.bottombar input{width:18px;height:18px;accent-color:var(--brand)}
+.bottombar .btn.ghost{margin-left:auto}
+.bottombar .why{font-size:12.5px;color:var(--warn);font-weight:700}
+.spacer{flex:1}
+
+@media (max-width:980px){.frame{grid-template-columns:1fr}.side{display:none}.split{grid-template-columns:1fr}.notes{grid-template-columns:1fr}.lrow{grid-template-columns:1fr auto}.lrow>:nth-child(2),.lrow>:nth-child(3){display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>내 에이전트 + 등록 · 1안과 3안을 합친 모습</h1>
+  <p class="intro">목록은 3안(한 줄 목록 · 상태 · ⋯ 메뉴), 등록은 1안(파일 하나 올리기 → 읽은 내용과 도구를 나란히 확인)이에요. 등록은 서랍 대신 <b>목록 위에 겹치는 넓은 화면</b>으로 열어, 1안의 두 칸 배치를 그대로 쓰면서 "내 에이전트 › 에이전트 등록" 경로로 목록과 이어지게 했어요. 아래 버튼이나 화면 속 버튼으로 흐름을 따라가 보세요.</p>
+  <div class="notes">
+    <div><b>목록은 "할 수 있는 일"부터</b>상태 칸에 "비교할 수 있어요", "예시"처럼 지금 할 수 있는 일을 쓰고, 줄마다 가장 할 일 하나만 버튼으로 둬요. 보관·삭제·연결 코드는 ⋯ 안으로.</div>
+    <div><b>등록은 두 단계</b>① 파일이나 GitHub 주소 하나 → ② 읽은 값 확인 + 도구 읽기·쓰기. 빈 칸 대신 읽은 값을 보여 주고, 다를 때만 "고치기".</div>
+    <div><b>등록 뒤 바로 다음 할 일</b>목록으로 돌아와 새 줄이 반짝이고, 위 띠에서 바로 "GitHub 조회 비교 만들기"로 이어져요.</div>
+  </div>
+  <div class="switch" role="group" aria-label="화면"><button type="button" data-s="empty" aria-pressed="false">⓪ 처음(빈 목록)</button><button type="button" data-s="list" aria-pressed="true">① 목록</button><button type="button" data-s="up" aria-pressed="false">② 파일 올리기</button><button type="button" data-s="check" aria-pressed="false">③ 확인하고 등록</button><button type="button" data-s="done" aria-pressed="false">④ 등록 뒤</button></div>
+
+  <div class="frame">
+    <aside class="side"><div class="logo">SlotAgent</div><div class="nav">홈</div><div class="nav">새 비교</div><div class="nav on">내 에이전트</div><div class="nav">비교 기록</div><div class="nav">설정</div></aside>
+    <div class="main">
+
+      <!-- ⓪ 빈 목록 -->
+      <div class="screen" data-s="empty">
+        <h2 class="title">내 에이전트</h2><p class="sub">우리 팀 에이전트를 등록하면 도구를 바꿔 비교할 수 있어요.</p>
+        <div class="empty"><div class="ic">{ }</div><h3>첫 에이전트를 등록해 볼까요?</h3><p class="muted small" style="margin:0">설정 파일(JSON·YAML) 하나면 2분이면 끝나요. 쓰고 있는 설정은 바뀌지 않아요.</p>
+          <div class="row"><button class="btn" type="button" data-go="up">에이전트 등록</button><button class="btn ghost" type="button">예시 에이전트로 둘러보기</button></div>
+          <p class="quota">Free 요금제는 3개까지 등록할 수 있어요.</p></div>
+      </div>
+
+      <!-- ① / ④ 목록 -->
+      <div class="screen on" data-s="list">
+        <div class="toast" data-toast hidden><b>‘운영 도우미’를 등록했어요.</b><span>바꿔 볼 수 있는 부분: GitHub 조회</span><button class="btn sm" type="button">GitHub 조회 비교 만들기</button><button class="x" type="button" aria-label="닫기" data-close-toast>✕</button></div>
+        <h2 class="title">내 에이전트</h2><p class="sub" data-count>2개 · Free 요금제는 3개까지 등록할 수 있어요.</p>
+        <div class="bar"><input class="input" placeholder="이름으로 찾기" aria-label="이름으로 찾기" /><button class="btn" type="button" data-go="up" data-add>+ 에이전트 등록</button></div>
+        <div class="list" role="table" aria-label="내 에이전트">
+          <div class="lrow head" role="row"><span>에이전트</span><span>상태</span><span>도구 · 마지막 비교</span><span></span></div>
+          <div class="lrow" role="row" data-new hidden><div class="nm"><b>운영 도우미</b><small>운영 질문에 답하기 · gpt-4.1-mini</small></div><div><span class="chip good"><i class="dot"></i>비교할 수 있어요</span></div><div class="small muted">도구 3개 · 아직 비교 안 함</div><div class="act"><button class="btn sm" type="button">GitHub 조회 비교</button><button class="kebab" type="button" aria-label="운영 도우미 더 보기" aria-expanded="false">⋯</button></div></div>
+          <div class="lrow" role="row"><div class="nm"><b>배포 도우미</b><small>배포 상태를 알려 줘요 · gpt-4.1-mini</small></div><div><span class="chip good"><i class="dot"></i>비교할 수 있어요</span></div><div class="small muted">GitHub 도구 1개 · 12월 20일</div><div class="act"><button class="btn sm" type="button">GitHub 조회 비교</button><button class="kebab" type="button" aria-label="배포 도우미 더 보기" aria-expanded="false">⋯</button></div>
+            <div class="menu" hidden><button type="button">등록 내용 보기</button><button type="button">러너 연결 코드 받기<small>Plus · 내 PC에서 실행할 때</small></button><button type="button">보관하기<small>지난 비교는 그대로 남아요</small></button></div></div>
+          <div class="lrow" role="row"><div class="nm"><b>우리 팀 GitHub 도우미</b><small>배포 상태와 이슈, PR을 찾아 팀에 알려 줘요 · GPT-4.1 mini</small></div><div><span class="chip brand">예시</span></div><div class="small muted">GitHub · Slack · 예시 결과 있음</div><div class="act"><button class="btn ghost sm" type="button">예시 결과 보기</button><button class="kebab" type="button" aria-label="우리 팀 GitHub 도우미 더 보기" aria-expanded="false">⋯</button></div>
+            <div class="menu" hidden><button type="button">이 에이전트로 비교</button><button type="button" class="danger">목록에서 삭제<small>예시는 언제든 다시 추가할 수 있어요</small></button></div></div>
+        </div>
+      </div>
+
+      <!-- ② 파일 올리기 -->
+      <div class="screen" data-s="up">
+        <p class="crumb"><button type="button" data-go="list">내 에이전트</button> › 에이전트 등록</p>
+        <div class="steps"><span class="on"><i>1</i>파일 올리기</span><em></em><span><i>2</i>확인하고 등록</span></div>
+        <h2 class="title">에이전트 등록</h2><p class="sub">쓰고 있는 에이전트 설정은 바뀌지 않아요.</p>
+        <div class="methods" role="radiogroup" aria-label="등록 방식">
+          <button type="button" class="on" role="radio" aria-checked="true">설정 파일</button>
+          <button type="button" role="radio" aria-checked="false">내 PC에서 실행 <span class="lock">Plus</span></button>
+          <button type="button" role="radio" aria-checked="false" aria-disabled="true">API 주소 점검 <span class="soon">준비 중</span></button>
+        </div>
+        <div class="drop">
+          <div class="ic">{ }</div>
+          <b>설정 파일을 여기에 끌어다 놓으세요</b>
+          <span class="muted small">JSON·YAML · 1MB 이하 · 이름, 모델, 지시, 도구를 읽어 와요</span>
+          <div style="margin-top:14px"><button type="button" class="btn" data-go="check">파일 고르기</button></div>
+          <div class="or">또는 공개 GitHub 파일 주소</div>
+          <div class="gh"><input class="input" placeholder="https://github.com/my-team/my-agent/blob/main/agent-spec.json" aria-label="GitHub 파일 주소" /><button type="button" class="btn ghost" data-go="check">가져오기</button></div>
+          <p class="hint">저장소·브랜치·경로는 주소에서 읽어요. 비공개 저장소는 파일을 직접 올려 주세요. API 키는 파일에 넣지 마세요.</p>
+          <div class="ex"><span class="muted">처음이라면</span><a href="#">JSON 예시 받기</a><a href="#">YAML 예시 받기</a></div>
+        </div>
+      </div>
+
+      <!-- ③ 확인하고 등록 -->
+      <div class="screen" data-s="check">
+        <p class="crumb"><button type="button" data-go="list">내 에이전트</button> › 에이전트 등록</p>
+        <div class="steps"><span class="done"><i>✓</i>파일 올리기</span><em></em><span class="on"><i>2</i>확인하고 등록</span></div>
+        <h2 class="title">읽어 온 내용을 확인해 주세요</h2><p class="sub">파일에 적힌 그대로예요. 다르면 바로 고칠 수 있어요.</p>
+        <div class="filebar"><span class="ok">✓</span><b>agent-spec.json</b><span class="muted">· 에이전트 정보 4개, 도구 3개를 읽었어요</span><button type="button" class="btn ghost sm" data-go="up">다른 파일</button></div>
+        <div class="split">
+          <div class="card"><div class="card-h"><b>에이전트 정보</b><span class="chip good">다 채워졌어요</span></div>
+            <dl class="kv">
+              <div class="item"><dt>이름</dt><dd data-v>운영 도우미</dd><button class="edit" type="button" data-edit>고치기</button></div>
+              <div class="item"><dt>맡은 일</dt><dd data-v>운영 질문에 답하기</dd><button class="edit" type="button" data-edit>고치기</button></div>
+              <div class="item"><dt>모델</dt><dd>GPT · gpt-4.1-mini · 온도 0</dd><button class="edit" type="button" data-edit>고치기</button></div>
+              <div class="item"><dt>기본 지시</dt><dd class="long" data-long>너는 운영 도우미다. 도구로 확인한 사실만 답하고, 확인하지 못한 내용은 모른다고 말해. 메시지를 보내기 전에는 꼭 사용자에게 확인받아.</dd><button class="edit" type="button" data-more>펼치기</button></div>
+            </dl></div>
+          <div class="card"><div class="card-h"><b>도구 3개 · 읽기/쓰기</b><span class="chip warn" data-left>1개 남음</span></div>
+            <p class="small muted" style="margin:0 0 4px">이 도구로 할 수 있는 일을 기준으로 골라 주세요. 조회만 하면 읽기, 발송·저장·수정이 되면 쓰기예요.</p>
+            <div class="tool"><code>list_releases</code><small>릴리스 목록 보기</small><div class="seg"><button class="on" type="button">읽기</button><button type="button">쓰기</button></div></div>
+            <div class="tool"><code>search_issues</code><small>이슈 찾기</small><div class="seg"><button class="on" type="button">읽기</button><button type="button">쓰기</button></div></div>
+            <div class="tool need" data-need><code>post_message</code><small>메시지 보내기 · 확인해 주세요</small><div class="seg"><button type="button">읽기</button><button type="button">쓰기</button></div></div>
+            <div class="policy" data-policy hidden><b>쓰기 도구는 어떻게 시험할까요?</b>
+              <label><input type="radio" name="p" checked /> 보내지 않고 기록만 남기기 <span class="chip good">권장</span></label>
+              <label><input type="radio" name="p" /> 쓰기가 필요한 문제 빼기</label></div>
+          </div>
+        </div>
+        <div class="spacer"></div>
+        <div class="bottombar"><label><input type="checkbox" data-confirm /> 읽기·쓰기 구분과 시험 방식을 확인했어요</label><span class="why" data-why>도구 1개를 골라 주세요</span><button class="btn ghost" type="button" data-go="up">이전</button><button class="btn" type="button" data-register disabled>서버에 등록</button></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+let current = "list";
+function show(id) {
+  const screen = id === "done" ? "list" : id;
+  $$(".screen").forEach((s) => s.classList.toggle("on", s.dataset.s === screen));
+  $$(".switch button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.s === id));
+  const done = id === "done";
+  $("[data-toast]").hidden = !done;
+  const row = $("[data-new]"); row.hidden = !done; row.classList.remove("new"); if (done) { void row.offsetWidth; row.classList.add("new"); }
+  $("[data-count]").textContent = done ? "3개 · Free 요금제 등록 개수를 다 썼어요. 더 등록하려면 하나를 보관하거나 Plus로 바꿔 주세요." : "2개 · Free 요금제는 3개까지 등록할 수 있어요.";
+  $("[data-add]").disabled = done;
+  $$(".menu").forEach((m) => m.hidden = true); $$(".kebab").forEach((k) => k.setAttribute("aria-expanded", "false"));
+  current = id;
+}
+$$(".switch button").forEach((b) => b.onclick = () => show(b.dataset.s));
+$$("[data-go]").forEach((b) => b.onclick = () => show(b.dataset.go));
+$("[data-close-toast]").onclick = () => { $("[data-toast]").hidden = true; };
+
+/* ⋯ 메뉴 */
+$$(".kebab").forEach((k) => k.onclick = (e) => {
+  e.stopPropagation();
+  const menu = k.closest(".lrow").querySelector(".menu"); if (!menu) return;
+  const open = menu.hidden;
+  $$(".menu").forEach((m) => m.hidden = true); $$(".kebab").forEach((x) => x.setAttribute("aria-expanded", "false"));
+  menu.hidden = !open; k.setAttribute("aria-expanded", String(open));
+});
+document.addEventListener("click", () => { $$(".menu").forEach((m) => m.hidden = true); $$(".kebab").forEach((x) => x.setAttribute("aria-expanded", "false")); });
+
+/* 고치기 / 펼치기 */
+$$("[data-edit]").forEach((b) => b.onclick = () => {
+  const dd = b.previousElementSibling;
+  if (b.textContent === "고치기") { const v = dd.textContent; dd.innerHTML = `<input class="input" value="${v}" aria-label="${dd.previousElementSibling.textContent}" />`; b.textContent = "완료"; dd.querySelector("input").focus(); }
+  else { dd.textContent = dd.querySelector("input")?.value || dd.textContent; b.textContent = "고치기"; }
+});
+$("[data-more]").onclick = (e) => { const dd = $("[data-long]"); dd.classList.toggle("open"); e.currentTarget.textContent = dd.classList.contains("open") ? "접기" : "펼치기"; };
+
+/* 도구 읽기·쓰기 → 등록 버튼 */
+function refresh() {
+  const unpicked = $$(".tool").filter((t) => !t.querySelector(".seg .on")).length;
+  const writes = $$(".tool").some((t) => t.querySelector(".seg button:nth-child(2).on"));
+  $("[data-left]").textContent = unpicked ? `${unpicked}개 남음` : "다 골랐어요";
+  $("[data-left]").className = "chip " + (unpicked ? "warn" : "good");
+  $("[data-policy]").hidden = !writes;
+  const ok = !unpicked && $("[data-confirm]").checked;
+  $("[data-register]").disabled = !ok;
+  $("[data-why]").textContent = unpicked ? `도구 ${unpicked}개를 골라 주세요` : !$("[data-confirm]").checked ? "확인란에 체크해 주세요" : "";
+}
+$$(".seg").forEach((seg) => seg.querySelectorAll("button").forEach((b, i) => b.onclick = () => {
+  seg.querySelectorAll("button").forEach((x) => x.classList.remove("on", "w")); b.classList.add("on"); if (i === 1) b.classList.add("w");
+  const t = seg.closest(".tool"); t.classList.remove("need"); const s = t.querySelector("small"); if (s) s.textContent = s.textContent.replace(" · 확인해 주세요", "");
+  $("[data-confirm]").checked = false; refresh();
+}));
+$("[data-confirm]").onchange = refresh;
+$("[data-register]").onclick = () => show("done");
+refresh();
+</script>
+</body>
+</html>

@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 from openai import OpenAI
 
-from slotagent.chatbot import guide, guide_hybrid
+from slotagent.chatbot import guide
 from slotagent.chatbot.guide_security import sensitive_text
 
 MODEL = "text-embedding-3-small"
@@ -26,19 +26,31 @@ COOLDOWN = 30
 log = logging.getLogger(__name__)
 
 
-def document_signature(sections):
-    data = [MODEL, DIMENSIONS, [s.heading + "\n" + s.text for s in sections]]
+def document_signature(sections, *, legacy_brand=False):
+    texts = [s.heading + "\n" + s.text for s in sections]
+    if legacy_brand:
+        # The existing vectors were built before the display-only SlotBot rebrand.
+        texts = [text.replace("SlotBot", "ChatBot") for text in texts]
+    data = [MODEL, DIMENSIONS, texts]
     return hashlib.sha256(json.dumps(data, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
 def load_documents(path, sections):
     obj = json.loads(path.read_text(encoding="utf-8"))
-    if obj.get("signature") != document_signature(sections) or obj.get("model") != MODEL or obj.get("dimensions") != DIMENSIONS:
+    if obj.get("model") != MODEL or obj.get("dimensions") != DIMENSIONS:
         raise ValueError("stale document embedding artifact")
     matrix = np.asarray(obj["vectors"], dtype=float)
-    if matrix.shape != (len(sections), DIMENSIONS) or not np.isfinite(matrix).all() or np.any(np.linalg.norm(matrix, axis=1) == 0):
+    if matrix.ndim != 2 or matrix.shape[1] != DIMENSIONS or not 0 < len(matrix) <= len(sections):
         raise ValueError("invalid document embedding artifact")
-    return matrix
+    # Appending public FAQs does not invalidate embeddings of the unchanged prefix.
+    # Verify the exact original signature; new sections remain lexical-only until rebuilt.
+    prefix = sections[:len(matrix)]
+    valid_signatures = {document_signature(prefix), document_signature(prefix, legacy_brand=True)}
+    if obj.get("signature") not in valid_signatures:
+        raise ValueError("stale document embedding artifact")
+    if not np.isfinite(matrix).all() or np.any(np.linalg.norm(matrix, axis=1) == 0):
+        raise ValueError("invalid document embedding artifact")
+    return np.pad(matrix, ((0, len(sections) - len(matrix)), (0, 0)))
 
 
 def embed_query(text):
@@ -77,7 +89,10 @@ class RuntimeScorer:
                     raise ValueError("embedding unavailable")
                 try:
                     matrix = load_documents(self.path, guide.get_guide_index().sections)
-                    self.documents = guide_hybrid.SemanticVectorScorer(matrix, lambda _: None).matrix
+                    norms = np.linalg.norm(matrix, axis=1, keepdims=True)
+                    # Zero rows represent new, unembedded FAQs, not semantic matches.
+                    self.documents = np.divide(matrix, norms, out=np.zeros_like(matrix), where=norms != 0)
+                    log.info("guide embedding artifact ready; sections=%d", len(matrix))
                 except Exception:
                     self.retry_at = now + COOLDOWN
                     log.warning("guide embedding artifact unavailable; using BM25")
@@ -88,6 +103,7 @@ class RuntimeScorer:
             if cached is not None and now - cached[0] < CACHE_TTL:
                 self.cache.move_to_end(key)
                 vector = cached[1]
+                log.debug("guide query embedding cache hit")
             else:
                 self.cache.pop(key, None)
                 if now < self.retry_at:
@@ -101,6 +117,8 @@ class RuntimeScorer:
                     self.retry_at = self.clock() + COOLDOWN
                     log.warning("guide query embedding unavailable; using BM25")
                     raise ValueError("embedding unavailable") from None
+                if not self.cache:
+                    log.info("guide query embedding available")
                 self.cache[key] = (self.clock(), vector)
                 while len(self.cache) > CACHE_LIMIT:
                     self.cache.popitem(last=False)

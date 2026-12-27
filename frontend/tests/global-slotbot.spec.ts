@@ -26,19 +26,19 @@ async function mockApi(page: Page, getUser: () => number | null, requests: Recor
   });
 }
 
-test("signed-in ChatBot uses the same API on every page and preserves general thread", async ({ page }) => {
+test("signed-in SlotBot uses the same API on every page and preserves general thread", async ({ page }) => {
   const requests: Record<string, unknown>[] = [];
   await mockApi(page, () => 10, requests);
   for (const [index, path] of ["/", "/?view=agents", "/?view=history", "/?view=test", "/pricing", "/method", "/faq", "/contact", "/live", "/api-diagnostics", "/api-diagnostics/compare"].entries()) {
     await page.goto(path);
-    const opener = page.getByRole("button", { name: "ChatBot에게 묻기", exact: true });
+    const opener = page.getByRole("button", { name: "SlotBot에게 묻기", exact: true });
     await expect(opener).toHaveCount(1);
     await opener.click();
-    const widget = page.getByRole("complementary", { name: "ChatBot 채팅" });
-    await expect(widget.locator("header b")).toHaveText("ChatBot");
+    const widget = page.getByRole("complementary", { name: "SlotBot 채팅" });
+    await expect(widget.locator("header b")).toHaveText("SlotBot");
     await expect(widget.locator("header")).not.toContainText("실제 답변");
     await expect(widget.locator("header")).not.toContainText("이용 안내");
-    await widget.getByRole("textbox", { name: "ChatBot에게 질문" }).fill("무료 결과는 며칠 볼 수 있어?");
+    await widget.getByRole("textbox", { name: "SlotBot에게 질문" }).fill("무료 결과는 며칠 볼 수 있어?");
     await widget.getByRole("button", { name: "질문 보내기" }).click();
     await expect(widget).toContainText("7일 동안 조회");
     await expect(widget.locator("strong").filter({hasText: "7일 동안 조회"})).toBeVisible();
@@ -50,7 +50,7 @@ test("signed-in ChatBot uses the same API on every page and preserves general th
     expect(requests[index]).toMatchObject({ thread_id: index ? thread : null, text: "무료 결과는 며칠 볼 수 있어?" });
     expect(requests[index]).not.toHaveProperty("experiment_id");
     expect(requests[index].request_id).toMatch(/^[a-f0-9]{32}$/);
-    await widget.getByRole("button", { name: "ChatBot 닫기" }).click();
+    await widget.getByRole("button", { name: "SlotBot 닫기" }).click();
     await expect(widget).toBeHidden();
   }
 });
@@ -62,8 +62,8 @@ test("experiment threads and account identities are isolated", async ({ page }) 
   for (const [index, entry] of [{ id: 7, user: 10 }, { id: 8, user: 10 }, { id: 7, user: 10 }, { id: 7, user: 11 }].entries()) {
     user = entry.user;
     await page.goto(`/?experiment=${entry.id}`);
-    await page.getByRole("button", { name: "ChatBot에게 묻기", exact: true }).click();
-    const widget = page.getByRole("complementary", { name: "ChatBot 채팅" });
+    await page.getByRole("button", { name: "SlotBot에게 묻기", exact: true }).click();
+    const widget = page.getByRole("complementary", { name: "SlotBot 채팅" });
     await expect(widget).toContainText(`실험 #${entry.id}`);
     await widget.getByRole("textbox").fill("결과를 설명해 줘");
     await widget.getByRole("button", { name: "질문 보내기" }).click();
@@ -76,14 +76,14 @@ test("guest does not send an authenticated chatbot request", async ({ page }) =>
   const requests: Record<string, unknown>[] = [];
   await mockApi(page, () => null, requests);
   await page.goto("/live");
-  await page.getByRole("button", { name: "ChatBot에게 묻기", exact: true }).click();
-  const widget = page.getByRole("complementary", { name: "ChatBot 채팅" });
+  await page.getByRole("button", { name: "SlotBot에게 묻기", exact: true }).click();
+  const widget = page.getByRole("complementary", { name: "SlotBot 채팅" });
   await expect(widget.getByRole("link", { name: "로그인하기" })).toBeVisible();
   await expect(widget.getByRole("textbox")).toHaveCount(0);
   expect(requests).toHaveLength(0);
 });
 
-test("ChatBot is absent from login, signup and account management and restores its thread afterward", async ({ page }) => {
+test("SlotBot is absent from login, signup and account management and restores its thread afterward", async ({ page }) => {
   const requests: Record<string, unknown>[] = [];
   let user: number | null = null;
   await mockApi(page, () => user, requests);
@@ -130,7 +130,7 @@ test("initial suggestions disappear immediately on send; pending question and sp
     await route.fulfill({ json: { thread_id: thread, message: "테스트 답변", sections: [], next_action: null } });
   });
   await page.goto("/pricing");
-  await page.getByRole("button", { name: "ChatBot에게 묻기", exact: true }).click();
+  await page.getByRole("button", { name: "SlotBot에게 묻기", exact: true }).click();
   const widget = page.locator("#global-slotbot");
   const suggestions = widget.getByLabel("추천 질문");
   await expect(suggestions).toBeVisible();
@@ -167,7 +167,7 @@ test("failed question retries with the same request ID and is not duplicated", a
     return route.fulfill({ json: { thread_id: thread, message: "복구 응답", sections: [], next_action: null } });
   });
   await page.goto("/pricing");
-  await page.getByRole("button", { name: "ChatBot에게 묻기", exact: true }).click();
+  await page.getByRole("button", { name: "SlotBot에게 묻기", exact: true }).click();
   const widget = page.locator("#global-slotbot");
   await widget.getByRole("textbox").fill("재시도 검증");
   await widget.getByRole("button", { name: "질문 보내기" }).click();
@@ -189,7 +189,7 @@ test("rejected credential text is cleared and cannot be retried", async ({ page 
     return route.fulfill({ json: { thread_id: thread, message: "정상 응답", sections: [], next_action: null } });
   });
   await page.goto("/pricing");
-  await page.getByRole("button", { name: "ChatBot에게 묻기", exact: true }).click();
+  await page.getByRole("button", { name: "SlotBot에게 묻기", exact: true }).click();
   const widget = page.locator("#global-slotbot");
   const synthetic = "sk-" + "a1B2".repeat(8);
   await widget.getByRole("textbox").fill(synthetic);
@@ -220,7 +220,7 @@ test("reload restores authorized history, honors redactions and hides suggestion
   await page.goto("/pricing");
   await page.evaluate((id) => sessionStorage.setItem("slotbot.thread.10.general", id), thread);
   await page.reload();
-  await page.getByRole("button", { name: "ChatBot에게 묻기", exact: true }).click();
+  await page.getByRole("button", { name: "SlotBot에게 묻기", exact: true }).click();
   const widget = page.locator("#global-slotbot");
   await expect(widget.getByText("이전 질문", { exact: true })).toBeVisible();
   await expect(widget.getByText("저장된 답변", { exact: true })).toBeVisible();
@@ -242,7 +242,7 @@ test("history failure is recoverable and does not display empty-chat suggestions
   });
   await page.goto("/pricing");
   await page.evaluate((id) => sessionStorage.setItem("slotbot.thread.10.general", id), thread);
-  await page.getByRole("button", { name: "ChatBot에게 묻기", exact: true }).click();
+  await page.getByRole("button", { name: "SlotBot에게 묻기", exact: true }).click();
   const widget = page.locator("#global-slotbot");
   await expect(widget.getByRole("alert")).toContainText("이전 대화를 불러오지 못했어요");
   await expect(widget.getByRole("textbox")).toBeDisabled();
@@ -259,7 +259,7 @@ test("public guest sees one example bot with first-turn suggestions and no API c
   await mockApi(page, () => null, requests);
   for (const path of ["/pricing", "/method", "/faq", "/contact"]) {
     await page.goto(path);
-    const opener = page.getByRole("button", { name: "ChatBot에게 묻기", exact: true });
+    const opener = page.getByRole("button", { name: "SlotBot에게 묻기", exact: true });
     await expect(opener).toHaveCount(1);
     await opener.click();
     const widget = page.locator("#demo-chat");
@@ -273,12 +273,12 @@ test("public guest sees one example bot with first-turn suggestions and no API c
 test("launcher has a large animated face, hover hint and a reduced-motion fallback", async ({ page }, info) => {
   await mockApi(page, () => 10, []);
   await page.goto("/pricing");
-  const opener = page.getByRole("button", { name: "ChatBot에게 묻기", exact: true });
+  const opener = page.getByRole("button", { name: "SlotBot에게 묻기", exact: true });
   const hint = opener.locator(".slotbot-tooltip");
   await expect(opener).toBeVisible();
   await expect(hint).toBeHidden();
-  await expect(hint).toContainText("안녕하세요! ChatBot입니다.");
-  await expect(hint).not.toContainText("SlotBot");
+  await expect(hint).toContainText("안녕하세요! SlotBot입니다.");
+  await expect(hint).not.toContainText("ChatBot");
   await expect(opener.locator(".slotbot-face")).toBeVisible();
   await expect(opener.locator(".slotbot-eye")).toHaveCount(2);
   await expect(opener.locator(".slotbot-eye").first()).toHaveCSS("animation-name", "slotbot-blink");
@@ -302,16 +302,205 @@ test("launcher has a large animated face, hover hint and a reduced-motion fallba
 test("old assistant display branding is normalized without editing user questions or code spans", async ({ page }) => {
   await mockApi(page, () => 10, []);
   await page.route("**/api/chat/history/**", route => route.fulfill({ json: { conversation_id: thread, messages: [
-    { role: "user", content: "SlotBot 사용법" },
-    { role: "assistant", content: "**SlotBot**과 Chatbot 안내: `SlotBot`" },
+    { role: "user", content: "ChatBot 사용법" },
+    { role: "assistant", content: "**ChatBot**과 Chatbot 안내: `ChatBot`" },
   ] } }));
   await page.goto("/pricing");
   await page.evaluate((id) => sessionStorage.setItem("slotbot.thread.10.general", id), thread);
-  await page.getByRole("button", { name: "ChatBot에게 묻기", exact: true }).click();
+  await page.getByRole("button", { name: "SlotBot에게 묻기", exact: true }).click();
   const widget = page.locator("#global-slotbot");
-  await expect(widget.locator("header b")).toHaveText("ChatBot");
-  await expect(widget.getByText("SlotBot 사용법", { exact: true })).toBeVisible();
-  await expect(widget.locator(".global-slotbot-answer strong")).toHaveText("ChatBot");
-  await expect(widget.locator(".global-slotbot-answer")).toContainText("ChatBot과 ChatBot 안내:");
-  await expect(widget.locator(".global-slotbot-answer code")).toHaveText("SlotBot");
+  await expect(widget.locator("header b")).toHaveText("SlotBot");
+  await expect(widget.getByText("ChatBot 사용법", { exact: true })).toBeVisible();
+  await expect(widget.locator(".global-slotbot-answer strong")).toHaveText("SlotBot");
+  await expect(widget.locator(".global-slotbot-answer")).toContainText("SlotBot과 SlotBot 안내:");
+  await expect(widget.locator(".global-slotbot-answer code")).toHaveText("ChatBot");
+});
+
+
+test("statistical diagnostic does not imply missing verdict or trial history", async ({ page }) => {
+  await mockApi(page, () => 10, []);
+  await page.route("**/api/chat/ask", route => route.fulfill({ json: {
+    thread_id: thread, message: "", next_action: null, sections: [{
+      kind: "result", available: true, data: {
+        experiment_id: 7, analysis_id: 11, report_ids: [21], verdict: null, diagnostic_only: true,
+        metrics: ["평가 유형이 1개뿐이라 신뢰구간을 산출할 수 없습니다."], notes: [], trials: [],
+      },
+    }],
+  } }));
+  await page.goto("/");
+  await page.getByRole("button", { name: "SlotBot에게 묻기", exact: true }).click();
+  const widget = page.getByRole("complementary", { name: "SlotBot 채팅" });
+  await widget.getByRole("textbox").fill("그 차이가 통계적으로 유의미해?");
+  await widget.getByRole("button", { name: "질문 보내기" }).click();
+  await expect(widget.getByText("결과 해석", { exact: true })).toBeVisible();
+  await expect(widget).toContainText("평가 유형이 1개뿐");
+  await expect(widget).not.toContainText("리포트에 종합 판정이 없어요");
+  await expect(widget).not.toContainText("확인할 수 있는 채점 기록이 없어요");
+});
+
+test("structured membership table and focused result avoid unrelated cards", async ({ page }) => {
+  await mockApi(page, () => 10, []);
+  let turn = 0;
+  await page.route("**/api/chat/ask", async route => {
+    turn++;
+    const sections = turn === 1 ? [{ kind: "guide", available: true, data: {
+      found: true, answer: "항목 | 무료 | 유료", lines: [], citations: [],
+      table: { headers: ["항목", "무료", "유료"], rows: [["조회 기간", "7일", "제한 없음"], ["정식 외부 에이전트 평가", "이용 불가", "이용 가능"]], note: "최초 최종 분석 기준" },
+    }}] : [{ kind: "result", available: true, data: turn === 2 ? {
+      experiment_id: 7, analysis_id: 11, report_ids: [21], verdict: null, focused: true, diagnostic_only: true,
+      metrics: ["후보 B − 기준 A · 성공률 차이 +0.0%p · 기준 A 100.00% · 후보 B 100.00%"], notes: ["실험 전제"], trials: [],
+    } : { experiment_id: 7, analysis_id: 11, report_ids: [21], verdict: "판단 보류", report_only: true,
+      metrics: [], notes: [], trials: [] }}];
+    await route.fulfill({ json: { thread_id: thread, message: "", next_action: null, sections } });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "SlotBot에게 묻기", exact: true }).click();
+  const widget = page.getByRole("complementary", { name: "SlotBot 채팅" });
+  const ask = async (question: string) => {
+    await widget.getByRole("textbox", { name: "SlotBot에게 질문" }).fill(question);
+    await widget.getByRole("button", { name: "질문 보내기" }).click();
+  };
+  await ask("무료와 유료 차이");
+  const table = widget.getByRole("table", { name: "회원 정책 비교" });
+  await expect(table.getByRole("columnheader", { name: "무료" })).toBeVisible();
+  await expect(table.getByRole("cell", { name: "7일" })).toBeVisible();
+  await expect(table.getByRole("rowheader", { name: "정식 외부 에이전트 평가" })).toHaveCSS("word-break", "keep-all");
+  await expect(table.getByRole("rowheader", { name: "정식 외부 에이전트 평가" })).toHaveCSS("overflow-wrap", "normal");
+  await ask("성공률 차이");
+  const metric = widget.getByRole("article").last();
+  await expect(metric).toContainText("성공률 차이 +0.0%p");
+  await expect(metric).toContainText("이번 실험에서 관측된 성공률은 같아요");
+  await expect(metric.locator(".slotbot-result-detail")).toHaveCount(4);
+  await expect(metric).not.toContainText("실행 기록");
+  await expect(metric).not.toContainText("리포트 PDF 다운로드");
+  await expect(metric.getByText("실험 전제")).not.toBeVisible();
+  await metric.getByText("결과 해석 시 유의사항").click();
+  await expect(metric.getByText("실험 전제")).toBeVisible();
+  await ask("리포트 다운로드");
+  const report = widget.getByRole("article").last();
+  await expect(report).toContainText("기존 PDF 리포트가 준비됐어요");
+  await expect(report).not.toContainText("판단 보류");
+  await expect(report).not.toContainText("성공률 차이");
+  await expect(report).toContainText("리포트 PDF 다운로드");
+  const actions = report.locator(".slotbot-answer-actions");
+  await expect(actions).toHaveCSS("justify-content", "center");
+  await expect(actions).toHaveCSS("margin-top", "14px");
+});
+
+test("latest overall results show the decision first and preserve raw evidence in disclosures", async ({ page }) => {
+  await mockApi(page, () => 10, []);
+  const technical = "템플릿 1개라 신뢰구간을 낼 수 없음(구간 −100~+100%p는 측정값 아님)";
+  await page.route("**/api/chat/ask", route => route.fulfill({json: {
+    thread_id: thread, message: "", next_action: null, sections: [{kind: "result", available: true, data: {
+      experiment_id: 20, analysis_id: 11, report_ids: [14], verdict: "판단 보류",
+      metrics: ["후보 B − 기준 A · 성공률 차이 +0.0%p (신뢰구간 산출 불가) · 기준 A 100.00% · 후보 B 100.00% · 판단 보류", "GITHUB_LIVE_CHECK · 후보 A · 성공 1 / 1건"],
+      notes: [technical], trials: [{trial_id: 5045, task_id: 2273, label: "A", success: true, steps: []}],
+    }}],
+  }}));
+  await page.goto("/");
+  await page.getByRole("button", {name: "SlotBot에게 묻기", exact: true}).click();
+  const widget = page.getByRole("complementary", {name: "SlotBot 채팅"});
+  const ask = async (question: string) => {
+    await widget.getByRole("textbox", {name: "SlotBot에게 질문"}).fill(question);
+    await widget.getByRole("button", {name: "질문 보내기"}).click();
+    await expect(widget.getByRole("article").last().getByText("리포트 PDF 다운로드")).toBeVisible();
+    return widget.getByRole("article").last();
+  };
+  for (const question of ["내가 가장 최근에 완료한 실험 결과를 보여줘.", "그런데 내 최근 실험 결과는 어떻게 돼?"]) {
+    const result = await ask(question);
+    await expect(result.getByRole("heading", {name: "실험 #20 핵심 결과"})).toBeVisible();
+    await expect(result.getByText("종합 판정")).toBeVisible();
+    await expect(result.getByText("이번 실험에서 관측된 성공률은 같아요.").first()).toBeVisible();
+    await expect(result.getByText("평가 유형이 1개뿐이라 결과가 다른 유형에서도 같을지 판단하기 어려워요.")).toBeVisible();
+    await expect(result.getByText(technical, {exact: true})).not.toBeVisible();
+    await expect(result.getByText("GITHUB_LIVE_CHECK", {exact: true})).not.toBeVisible();
+    await expect(result.getByText(/시행 #5045/)).not.toBeVisible();
+    await result.getByText("상세 수치 및 해석 유의사항", {exact: true}).click();
+    await expect(result.getByText(technical, {exact: true})).toBeVisible();
+    await expect(result.getByText("GITHUB_LIVE_CHECK", {exact: true})).toBeVisible();
+    await result.getByText("실행 기록 (1건)", {exact: true}).click();
+    await expect(result.getByText(/시행 #5045/)).toBeVisible();
+  }
+  const detailed = await ask("최근 실험 결과 전체와 실행 기록을 상세하게 보여줘.");
+  await expect(detailed.getByText(technical, {exact: true})).toBeVisible();
+  await expect(detailed.getByText(/시행 #5045/)).toBeVisible();
+});
+
+test("numbered guidance and unsaved draft conditions stay readable in the chat", async ({ page }) => {
+  let user = 10;
+  await mockApi(page, () => user, []);
+  await page.route("**/api/agents", route => route.fulfill({json: {agents: [
+    {agent_id: 7, name: "IT 운영", archived: false, runner: false, agent_version_id: 130, slots: [{id: 31, name: "도구 구성"}]},
+    {agent_id: 8, name: "보관된 에이전트", archived: true, agent_version_id: 131, slots: [{id: 32, name: "도구"}]},
+  ]}}));
+  await page.route("**/api/packs", route => route.fulfill({json: {packs: [{pack_version_id: 9, name: "IT 운영", version: "v1", dev_tasks: 20, held_tasks: 40}]}}));
+  await page.route("**/api/slots/31/candidates", route => route.fulfill({json: {slot_id: 31, candidates: [
+    {candidate_id: 5, label: "A", name: "기준", component_kind: "tool_bundle", is_baseline: true},
+    {candidate_id: 6, label: "B", name: "도구 검색", component_kind: "tool_search", is_baseline: false},
+    {candidate_id: 7, label: "C", name: "도구 묶음", component_kind: "tool_bundle", is_baseline: false},
+  ]}}));
+  const writes: unknown[] = [];
+  const plans: unknown[] = [];
+  await page.route("**/api/experiments/plan-proposal", route => {
+    plans.push(route.request().postDataJSON());
+    return route.fulfill({json: {n_templates: 1, n_tasks: 2, reps: 1, trials: 4, warnings: []}});
+  });
+  await page.route("**/api/experiments", route => { writes.push(route.request().postDataJSON()); return route.fulfill({json: {experiment_id: 99}}); });
+  const started: unknown[] = [];
+  await page.route("**/api/chat/threads", route => {
+    started.push(route.request().postDataJSON());
+    return route.fulfill({json: {thread_id: thread, pending: {kind: "goal", goal: {text: "IT 운영 에이전트 도구 구성", focus: ["accuracy", "cost", "latency"]}}}});
+  });
+  let turn = 0;
+  await page.route("**/api/chat/ask", route => {
+    turn++;
+    return route.fulfill({ json: turn === 1 ? { thread_id: thread, message: "", next_action: null, sections: [{
+      kind: "guide", available: true, data: { found: true, answer: "1. 연결 코드 받기\n2. login 실행\n3. doctor 확인", lines: [], citations: [] },
+    }] } : { thread_id: thread, message: "대화에서 요청하신 실험 초안 조건을 정리했어요. 아직 저장하거나 실행하지 않았습니다.\n비교 목표: IT 운영 에이전트 도구 구성\n비교 구성: 기준 1개 + 후보 1개\n평가 지표: 성공률, 비용, 지연시간", sections: [{kind: "prep", handed_off: true, draft: {goal: "IT 운영 에이전트 도구 구성", candidate_count: 1, metrics: ["success_rate", "cost_per_success", "latency_p50"]}}], next_action: {label: "실험 준비 화면", href: "/live"} } });
+  });
+  await page.goto("/pricing");
+  await page.getByRole("button", { name: "SlotBot에게 묻기", exact: true }).click();
+  const widget = page.locator("#global-slotbot");
+  await widget.getByRole("textbox").fill("Runner 방식으로 에이전트를 연결하고 싶어.");
+  await widget.getByRole("button", { name: "질문 보내기" }).click();
+  await expect(widget.locator(".slotbot-readable-text")).toBeVisible();
+  expect(await widget.locator(".slotbot-readable-text").textContent()).toContain("\n\n2. login 실행\n\n3. doctor 확인");
+  await widget.getByRole("textbox").fill("지금까지 설정한 조건으로 실험 초안을 만들어줘. 아직 실행하지는 마.");
+  await widget.getByRole("button", { name: "질문 보내기" }).click();
+  const draft = widget.getByRole("article").last();
+  await expect(draft).toContainText("기준 1개 + 후보 1개");
+  await expect(draft).toContainText("성공률, 비용, 지연시간");
+  await expect(draft).toContainText("아직 저장하거나 실행하지 않았습니다");
+  await expect(draft.getByRole("button", {name: "실험 준비 화면"})).toBeVisible();
+  await expect(draft.getByRole("button", {name: "계획 승인 및 초안 저장"})).toHaveCount(0);
+  await draft.getByRole("button", {name: "실험 준비 화면"}).click();
+  await expect(page).toHaveURL(/\/live\?slotbot-draft=1/);
+  const transferred = page.getByRole("region", {name: "SlotBot에서 전달한 실험 초안"});
+  await expect(transferred).toContainText("IT 운영 에이전트 도구 구성");
+  await expect(transferred).toContainText("기준 1개 + 후보 1개");
+  await expect(transferred).toContainText("성공률, 비용, 지연시간");
+  const agent = transferred.getByLabel("등록된 기준 에이전트와 비교 부분");
+  await expect(agent).toHaveValue("");
+  await expect(agent.locator("option")).toHaveCount(2);
+  expect(plans).toHaveLength(0);
+  await agent.selectOption("130:31");
+  const candidate = page.getByRole("checkbox", {name: /도구 검색/});
+  await expect(candidate).not.toBeChecked();
+  await candidate.check();
+  await expect(page.getByRole("checkbox", {name: /도구 묶음/})).toBeDisabled();
+  await page.getByRole("button", {name: "시험 규모 정하기"}).click();
+  await expect(page.getByRole("button", {name: "이대로 저장하기"})).toBeVisible();
+  expect(plans).toEqual([{agent_version_id: 130, slot_id: 31, pack_version_id: 9, candidate_ids: [5, 6]}]);
+  expect(writes).toHaveLength(0);
+  await page.getByRole("button", {name: "SlotBot에게 묻기", exact: true}).click();
+  await widget.getByRole("button", {name: "실험 초안 만들기"}).click();
+  await expect(widget.getByLabel("무엇을 비교하고 싶나요?")).toHaveValue("IT 운영 에이전트 도구 구성");
+  await widget.getByRole("button", {name: "목표 보내기"}).click();
+  await expect(widget.getByRole("button", {name: "목표 확인", exact: true})).toBeVisible();
+  expect(started).toEqual([{agent_version_id: 130, slot_id: 31, pack_version_id: 9, split: "held", selected_candidate_ids: [6], focus: ["accuracy", "cost", "latency"], text: "IT 운영 에이전트 도구 구성", request_id: expect.stringMatching(/^[a-f0-9]{32}$/)}]);
+  expect(writes).toHaveLength(0);
+  user = 11;
+  await page.reload();
+  await expect(transferred).toHaveCount(0);
+  await expect(page.getByText("전달된 초안 조건이 없거나 만료됐어요.", {exact: false})).toBeVisible();
 });

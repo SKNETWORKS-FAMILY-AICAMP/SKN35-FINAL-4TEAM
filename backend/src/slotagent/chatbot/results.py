@@ -4,7 +4,7 @@ import re
 from decimal import Decimal
 
 from slotagent.api.eng_experiments import comparisons_for_analysis
-from slotagent.chatbot.statistics import STATISTIC_PATTERNS, statistic_lines
+from slotagent.chatbot.statistics import SIGNIFICANCE_PATTERN, STATISTIC_PATTERNS, significance_lines, statistic_lines
 from slotagent.common.checks import CheckError
 from slotagent.engine.advance import final_analysis_id
 from slotagent.orchestrator.brain import METRICS, VERDICTS
@@ -14,7 +14,7 @@ METRIC_ALIASES = {"cost_per_success_krw": "cost_per_success", "latency_p50_sec":
 RESULT_METRICS = {METRIC_ALIASES.get(metric, metric): details for metric, details in METRICS.items()}
 
 
-def metric_line(row: dict) -> str:
+def metric_line(row: dict, *, include_verdict: bool = True) -> str:
     name, scale, unit, _, _ = RESULT_METRICS[row["metric"]]
     diff = Decimal(str(row["diff"])) * scale
     is_cost = row["metric"] == "cost_per_success"
@@ -39,7 +39,7 @@ def metric_line(row: dict) -> str:
                 displayed = f"{Decimal(str(value)) * 100:.2f}%" if is_success else f"{value:.2f}{unit}"
                 line += f" · {role} {row[label_key]} {displayed}"
     verdict = row["verdict"]
-    return f"{line} · {VERDICTS.get(verdict, verdict)}" if verdict is not None else line
+    return f"{line} · {VERDICTS.get(verdict, verdict)}" if include_verdict and verdict is not None else line
 
 
 def answer(
@@ -74,12 +74,26 @@ def answer(
     if candidates:
         overview = True
     report_request = "report_download" in (aspects or ())
-    if not report_request and not chosen and not overview and not detectable_question and not statistics:
+    if (not report_request and not chosen and not overview and not detectable_question
+            and not statistics and not SIGNIFICANCE_PATTERN.search(question)):
         return {"message": "이 실험의 판정, 성공률, 비용, 응답 시간 또는 실패 근거를 질문해 주세요."}
 
     analysis_id = final_analysis_id(conn, experiment_id)
     if analysis_id is None:
         return {"message": "최종 분석과 리포트가 아직 준비되지 않았어요."}
+
+    if set(aspects or ()) == {"experiment_identity"}:
+        completed = conn.execute(
+            """SELECT min(created_at) FROM sa_analyses
+               WHERE experiment_id=%s AND NOT is_interim""", (experiment_id,),
+        ).fetchone()
+        date = completed[0] if completed else None
+        message = f"최근 완료한 실험은 실험 #{experiment_id}입니다."
+        if date is not None:
+            from datetime import timedelta, timezone
+
+            message += f" 최초 최종 분석 완료: {date.astimezone(timezone(timedelta(hours=9))):%Y-%m-%d %H:%M} (KST)."
+        return {"experiment_id": experiment_id, "analysis_id": analysis_id, "message": message}
 
     if report_request:
         reports = conn.execute(
@@ -133,6 +147,36 @@ def answer(
         if re.search(rf"(?<![A-Za-z0-9_]){re.escape(row['label'])}(?![A-Za-z0-9_])", question, re.I)
     })
     scoped = [row for row in comparisons if not candidate_labels or row["label"] in candidate_labels]
+    if set(aspects or ()) == {"concise_summary"}:
+        verdict = next((content.get("verdict") for _, content in reports if content.get("verdict")), None)
+        details = [f"실험 #{experiment_id} 핵심 결과"]
+        if verdict and not candidate_labels:
+            details.append(f"종합 판정: {VERDICTS.get(verdict, verdict)}")
+        for row in scoped:
+            if row["metric"] in RESULT_METRICS and row["diff"] is not None and row["n_tasks"] > 0:
+                details.append(metric_line(row, include_verdict=bool(candidate_labels)))
+        if not any(row["metric"] in RESULT_METRICS and row["diff"] is not None and row["n_tasks"] > 0 for row in scoped):
+            details.append("저장된 비교 수치가 없어요.")
+        return {
+            "experiment_id": experiment_id, "analysis_id": analysis_id, "report_ids": [],
+            "verdict": None, "focused": True, "diagnostic_only": True,
+            "metrics": list(dict.fromkeys(details)),
+            "notes": list(dict.fromkeys(note for _, content in reports for note in content.get("premises", []))),
+            "trials": [],
+        }
+    if SIGNIFICANCE_PATTERN.search(question) and not (cause_question or hold_question or
+                                                     set(aspects or ()) & {"cause", "failed_trials", "paired_trials"}):
+        requested = chosen or ["success_rate"]
+        details = significance_lines(scoped, requested)
+        details += [metric_line(row) for row in scoped
+                    if row["metric"] in requested and row["diff"] is not None and row["n_tasks"] > 0]
+        return {
+            "experiment_id": experiment_id, "analysis_id": analysis_id,
+            "report_ids": [report_id for report_id, _ in reports],
+            "verdict": None, "diagnostic_only": True, "focused": True, "metrics": details,
+            "notes": list(dict.fromkeys(note for _, content in reports for note in content.get("premises", []))),
+            "trials": [],
+        }
     if statistics and not (cause_question or hold_question or
                            set(aspects or ()) & {"cause", "failed_trials", "paired_trials"}):
         # Explicit diagnostic queries need only stored comparison rows. Do not
@@ -141,11 +185,14 @@ def answer(
         details += [metric_line(row) for row in scoped
                     if row["metric"] in {"cost_per_success", "latency_p50"} and row["metric"] in chosen
                     and row["diff"] is not None and row["n_tasks"] > 0]
+        diagnostic_notes = [row["reason"] for row in scoped if row["metric"] == "success_rate"
+                            and row.get("reason") and "next_experiment" in statistics]
         return {
             "experiment_id": experiment_id, "analysis_id": analysis_id,
             "report_ids": [report_id for report_id, _ in reports],
-            "verdict": None, "metrics": details or ["저장된 비교 통계가 없어요."],
-            "notes": list(dict.fromkeys(note for _, content in reports for note in content.get("premises", []))),
+            "verdict": None, "diagnostic_only": True, "focused": True, "metrics": details or ["저장된 비교 통계가 없어요."],
+            "notes": list(dict.fromkeys([*(note for _, content in reports for note in content.get("premises", [])),
+                                         *diagnostic_notes])),
             "trials": [],
         }
     selected = [row for row in scoped if not chosen or row["metric"] in chosen]
@@ -157,7 +204,12 @@ def answer(
     verdict_rows = [row for row in scoped if row["verdict"] is not None]
     if hold_question:
         hold_reasons = [
-            f"후보 {row['label']} · {row['reason'] or '저장된 판단 보류 사유가 없어요.'}"
+            f"후보 {row['label']} · 판단 보류: " + (
+                "평가 유형이 1개뿐이라 신뢰구간 산출 불가 상태예요. "
+                "다른 유형에서도 비슷한 결과가 나올지 알 수 없어서 지금은 후보를 채택할지 결정하기 어려워요."
+                if aspects and row.get("n_templates") == 1 and re.search(r"신뢰구간|표본", row.get("reason") or "")
+                else row['reason'] or '저장된 판단 보류 사유가 없어요.'
+            )
             for row in verdict_rows if row["metric"] == "success_rate" and row["verdict"] == "hold"
         ]
         lines[:0] = hold_reasons or ["이 분석에 판단 보류로 기록된 비교가 없습니다."]
@@ -193,6 +245,28 @@ def answer(
             reason = (cost and cost["reason"]) or (match[1] if match else "저장된 비교 수치가 없어요.")
             lines.append(f"후보 {pair[0]} − 기준 {pair[1]} · 성공 1건당 비용 비교 산출 불가 · {reason}")
             displayed_unavailable_reasons.add(reason)
+    requested_aspects = set(aspects or ())
+    only_metrics = bool(chosen) and not (requested_aspects - set(topics) - {"overview"})
+    only_hold = hold_question and not chosen and not (requested_aspects - {"hold_reason", "verdict", "overview"})
+    if (only_metrics or only_hold) and not (cause_question or statistics or detectable_question
+                                           or re.search(r"실행\s*기록|실패\s*(?:문항|시행)|상세|전체", question)):
+        # Keep safety/evaluation premises available, but do not attach unrelated verdict,
+        # trial cards, or PDF links to an individual metric question.
+        if only_hold:
+            lines = hold_reasons or ["이 분석에 판단 보류로 기록된 비교가 없습니다."]
+        elif "verdict" not in requested_aspects:
+            replacements = {metric_line(row): metric_line(row, include_verdict=False) for row in selected
+                            if row["metric"] in RESULT_METRICS and row["diff"] is not None and row["n_tasks"] > 0}
+            lines = [replacements.get(line, line) for line in lines]
+        if "cost_per_success" in chosen and not any(row["metric"] == "cost_per_success" for row in scoped) and not verdict_rows:
+            lines.append("성공 1건당 비용 비교 산출 불가 · 저장된 비교 수치가 없어요.")
+        return {
+            "experiment_id": experiment_id, "analysis_id": analysis_id,
+            "report_ids": [], "verdict": None, "diagnostic_only": True, "focused": True,
+            "metrics": list(dict.fromkeys(lines)) or ["저장된 비교 수치가 없어요."],
+            "notes": list(dict.fromkeys(note for _, content in reports for note in content.get("premises", []))),
+            "trials": [],
+        }
     evidence_rows = selected + (verdict_rows if candidate_labels else [])
     comparison_ids = {row["comparison_id"] for row in evidence_rows}
     report_notes = [

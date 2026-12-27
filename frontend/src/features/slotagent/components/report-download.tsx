@@ -4,10 +4,13 @@ import { Download } from "lucide-react";
 import { useState, type MouseEvent } from "react";
 import { Button } from "@/components/ui/button";
 
-export function ReportDownload({ reportId, experimentId }: { reportId: number; experimentId: number }) {
+export function ReportDownload({ reportId, experimentId, variant, label }: { reportId: number; experimentId: number; variant?: "default" | "outline"; label?: string }) {
+  return <PdfDownload href={`/api/reports/${reportId}/pdf`} filename={`slotagent-report-${experimentId}.pdf`} variant={variant} label={label} />;
+}
+
+export function PdfDownload({ href, filename, label = "리포트 PDF 다운로드", variant = "default" }: { href: string; filename: string; label?: string; variant?: "default" | "outline" }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const href = `/api/reports/${reportId}/pdf`;
   async function download(event: MouseEvent<HTMLAnchorElement>) {
     event.preventDefault();
     if (busy) return;
@@ -30,7 +33,7 @@ export function ReportDownload({ reportId, experimentId }: { reportId: number; e
       const url = URL.createObjectURL(pdf);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `slotagent-report-${experimentId}.pdf`;
+      link.download = filename;
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -42,9 +45,9 @@ export function ReportDownload({ reportId, experimentId }: { reportId: number; e
     }
   }
   return <div>
-    <Button asChild>
-      <a href={href} download={`slotagent-report-${experimentId}.pdf`} onClick={download} aria-busy={busy}>
-        <Download size={16} /> {busy ? "PDF 준비 중…" : "리포트 PDF 다운로드"}
+    <Button asChild variant={variant}>
+      <a href={href} download={filename} onClick={download} aria-busy={busy}>
+        <Download size={16} /> {busy ? "PDF 준비 중…" : label}
       </a>
     </Button>
     {error && <p role="alert">{error}</p>}

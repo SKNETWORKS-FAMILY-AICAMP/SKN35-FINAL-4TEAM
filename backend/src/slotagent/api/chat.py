@@ -72,6 +72,44 @@ def _recent_experiments(conn, user_id: int) -> dict:
     return {"experiments": items, "limit": RECENT_EXPERIMENT_LIMIT, "locked_count": locked_count}
 
 
+def _latest_completed_experiment(conn, user_id: int) -> int | None:
+    """Resolve the latest completed owned experiment, without bypassing access checks."""
+    row = conn.execute(
+        """SELECT e.experiment_id FROM sa_experiments e
+           JOIN sa_analyses a ON a.experiment_id=e.experiment_id AND NOT a.is_interim
+           WHERE e.created_by=%s AND e.status='done'
+           GROUP BY e.experiment_id ORDER BY min(a.created_at) DESC, e.experiment_id DESC LIMIT 1""",
+        (user_id,),
+    ).fetchone()
+    return row[0] if row else None
+
+
+def _read_guide(query: dict) -> dict:
+    # The enforced access rule is more authoritative than an unrelated FAQ.
+    if slotbot.external_plan_question(query["text"]):
+        return {"found": True, "lines": [eng_limits.EXTERNAL_AGENT_MESSAGE], "citations": [],
+                "answer": eng_limits.EXTERNAL_AGENT_MESSAGE, "authoritative_policy": True}
+    data = guide.retrieve(query)
+    if slotbot.plan_comparison_question(query["text"]) and data.get("found"):
+        # Use the policy module's enforced limits plus the public retention FAQ.
+        # A predictable, readable comparison is preferable to an unrelated experiment query.
+        summary = (
+            "항목 | 무료(Free) | 유료(Plus)\n"
+            f"에이전트 등록 | 최대 {eng_limits.FREE_AGENTS}개 | 제한 없음\n"
+            "비교 시작 | 연결한 로그인 서비스마다 1회 | 제한 없음\n"
+            "연결 | 파일 명세 | 파일 명세 + Runner\n"
+            "실험 결과·리포트 조회 | 최초 최종 분석 후 7일 | 활성 구독 중 기간 제한 없음\n"
+            "정식 외부 에이전트 평가 | 이용 불가 | 이용 가능\n"
+            "일반 SlotBot 대화 이력 | 기간 제한 없음 | 기간 제한 없음\n"
+            "조회 권한이 없는 실험을 인용한 대화는 보호되고 구독 만료 시 무료 조회 기준이 적용됩니다."
+        )
+        rows = [line.split(" | ") for line in summary.splitlines() if line.count(" | ") == 2]
+        return {**data, "answer": summary, "authoritative_policy": True,
+                "table": {"headers": rows[0], "rows": rows[1:],
+                          "note": summary.splitlines()[-1]}}
+    return data
+
+
 @router.post("/ask")
 def ask(request: Request, body: Question):
     user_id = _user()
@@ -114,7 +152,7 @@ def ask(request: Request, body: Question):
 
         readers = slotbot.Readers(
             result=read_result,
-            guide=guide.retrieve,
+            guide=_read_guide,
             status=lambda query: (eng_experiments.status(conn, query["experiment_id"])
                                   if allowed(query["experiment_id"]) else None),
             experiments=lambda query: _recent_experiments(conn, user_id),
@@ -133,6 +171,8 @@ def ask(request: Request, body: Question):
 
             previous_id = (stored.get("scope") or {}).get("experiment_id")
             experiment_id = slotbot.mentioned_experiment(body.text) or body.experiment_id or previous_id
+            if slotbot.latest_result_request(body.text) and not slotbot.mentioned_experiment(body.text):
+                experiment_id = _latest_completed_experiment(conn, user_id)
             labels = _labels(conn, experiment_id, user_id) if experiment_id is not None else []
             # Independent transaction: a failure before completion must leave durable intent.
             with request.app.state.connect() as journal_conn:
@@ -199,6 +239,8 @@ def ask(request: Request, body: Question):
             {**section, "data": generator.generate((section.get("query") or {}).get("text", body.text),
                                                    section["data"])}
             if section.get("kind") == "guide" and isinstance(section.get("data"), dict)
+            and not section["data"].get("authoritative_policy")
+            and not section["data"].get("authoritative_guide")
             else section
             for section in answer["sections"]
         ]}

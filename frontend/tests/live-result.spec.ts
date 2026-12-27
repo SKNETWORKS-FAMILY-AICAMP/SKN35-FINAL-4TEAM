@@ -54,7 +54,9 @@ for (const variant of ["normal", "customer", "customer-stdio", "isolation", "tab
   if (variant === "customer") await expect(premises.getByText("B · HTTP MCP 포함: 고정 자료 아님", { exact: false })).toBeVisible();
   if (variant === "customer-stdio") await expect(premises.getByText("고객 실행 환경", { exact: false })).toBeVisible();
   if (variant === "isolation") await expect(report.getByText("격리 기록 미확인 때문에 3쌍 제외", { exact: false })).toBeVisible();
-  await expect(report.getByRole("link", { name: "리포트 PDF 다운로드" })).toHaveAttribute("href", "/api/reports/81/pdf");
+  const pdfLinks = report.getByRole("link", { name: "리포트(PDF) 다운로드", exact: true });
+  await expect(pdfLinks).toHaveCount(2);
+  for (const link of await pdfLinks.all()) await expect(link).toHaveAttribute("href", "/api/reports/81/pdf");
   await expect(premises.getByText("평가 한계(G0)", { exact: false })).toBeVisible();
   await expect(report.getByText("S − A · 성공 1건당 비용 기준 2원 · 후보 1원")).toBeVisible();
   await expect(report.getByText("이전 보고서 근거", { exact: true })).toBeVisible();
@@ -62,7 +64,12 @@ for (const variant of ["normal", "customer", "customer-stdio", "isolation", "tab
   const successRow = report.getByRole("row").filter({ has: page.getByRole("rowheader", { name: "성공률", exact: true }) });
   const search = report.getByRole("heading", { name: "S − A #41" });
   const bundle = report.getByRole("heading", { name: "B − A #42" });
+  const summary = report.getByRole("region", { name: "핵심 비교 지표" });
+  await expect(summary).toBeVisible();
+  await expect(report.getByRole("region", { name: "통계적 판정 근거" })).toBeVisible();
   if (restricted) {
+    await expect(summary.getByText("표시 제한", { exact: true })).toBeVisible();
+    await expect(summary.getByText("66.7% → 66.7%", { exact: true })).toHaveCount(0);
     await expect(successRow.getByRole("cell", { name: "표시 제한", exact: true })).toHaveCount(4);
     await expect(report.getByText("A 100.0%, B 100.0%", { exact: false })).toHaveCount(0);
     await expect(report.getByText("우월성 12%p", { exact: false })).toHaveCount(0);
@@ -70,6 +77,7 @@ for (const variant of ["normal", "customer", "customer-stdio", "isolation", "tab
     await expect(search).toHaveCount(0);
     await expect(bundle).toHaveCount(0);
   } else {
+    await expect(summary.getByText("66.7% → 66.7%", { exact: true })).toBeVisible();
     await expect(successRow.getByRole("cell", { name: "66.7%", exact: true })).toHaveCount(2);
     await expect(report.getByText("A 100.0%, B 100.0%", { exact: false })).toBeVisible();
     await expect(report.getByText("B − A · 최소 차이 (실측) · 우월성 12%p")).toBeVisible();

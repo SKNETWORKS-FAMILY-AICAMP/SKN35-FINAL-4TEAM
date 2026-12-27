@@ -1,0 +1,13 @@
+{
+  "seed": 1225,
+  "note": "templates outside v6_type_split_1225.json used by v7 additions; one per group goes to test",
+  "train_types": [
+    "CONFLICT_FRESH_PRIMARY",
+    "RETRY_EXHAUSTED_READ",
+    "SCHEDULED_RUN_RETRY_RECONCILIATION"
+  ],
+  "test_types": [
+    "CONFLICT_INSUFFICIENT_VERSION",
+    "SLACK_DECISION_SUPERSESSION"
+  ]
+}

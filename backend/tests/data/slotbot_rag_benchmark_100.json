@@ -41,7 +41,7 @@
     "style": "explicit",
     "question": "ChatBot은 무엇을 도와주나요?",
     "expected": [
-      "ChatBot은 무엇을 도와주나요?"
+      "SlotBot은 무엇을 도와주나요?"
     ]
   },
   {
@@ -86,7 +86,7 @@
     "style": "paraphrase",
     "question": "여기 채팅창으로 뭘 할 수 있지?",
     "expected": [
-      "ChatBot은 무엇을 도와주나요?"
+      "SlotBot은 무엇을 도와주나요?"
     ]
   },
   {

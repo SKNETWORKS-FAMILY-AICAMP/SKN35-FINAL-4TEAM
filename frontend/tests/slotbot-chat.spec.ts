@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import example from "../../contracts/examples/grading_analysis_report.json";
 
-test("ChatBot keeps the same thread for follow-ups and hands off to approved preparation", async ({ page }) => {
+test("SlotBot keeps the same thread for follow-ups and hands off to approved preparation", async ({ page }) => {
   const { kind: _kind, ...report } = example.report_content[0];
   const thread = "0123456789abcdef0123456789abcdef";
   const questions: { text: string; thread_id: string | null; experiment_id: number; request_id: string }[] = [];
@@ -89,15 +89,15 @@ test("ChatBot keeps the same thread for follow-ups and hands off to approved pre
     return route.fulfill({ json: { thread_id: prepThread, pending: { kind: "draft", experiment_id: 99 } } });
   });
   await page.goto("/?experiment=7");
-  const openChat = page.getByRole("button", { name: "ChatBot에게 실험 결과 묻기" });
+  const openChat = page.getByRole("button", { name: "SlotBot에게 실험 결과 묻기" });
   await openChat.click();
-  const chat = page.getByRole("region", { name: "ChatBot" });
+  const chat = page.getByRole("region", { name: "SlotBot" });
   const input = chat.getByRole("textbox");
   const send = chat.getByRole("button", { name: "질문 보내기" });
   const first = "후보 B가 C보다 싼데 왜 보류야? 실패한 문항도 보여줘";
   await input.fill(first);
   await send.click();
-  await expect(chat.getByText("후보 B · 성공 1건당 풀이 비용 4원")).toBeVisible();
+  await expect(chat.locator(".slotbot-result-list li").filter({hasText: "후보 B"}).filter({hasText: "성공 1건당 풀이 비용 4원"})).toBeVisible();
   await expect(chat.getByText("실패 시행 #44")).toBeVisible();
   await expect(chat.getByText("출처 · 실험 #7 · 분석 #11 · 리포트 #21")).toHaveCount(0);
 
@@ -109,7 +109,7 @@ test("ChatBot keeps the same thread for follow-ups and hands off to approved pre
   const followUp = "아까 그 후보는?";
   await input.fill(followUp);
   await send.click();
-  await expect(chat.getByText("후보 B · 판단 보류")).toBeVisible();
+  await expect(chat.locator(".slotbot-result-list li").filter({hasText: "후보 B"}).filter({hasText: "판단 보류"})).toBeVisible();
   expect(questions).toEqual([
     { text: first, thread_id: null, experiment_id: 7, request_id: expect.stringMatching(/^[a-f0-9]{32}$/) },
     { text: followUp, thread_id: thread, experiment_id: 7, request_id: expect.stringMatching(/^[a-f0-9]{32}$/) },

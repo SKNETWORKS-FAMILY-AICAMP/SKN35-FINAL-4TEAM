@@ -1,5 +1,6 @@
 """Runtime search safety; synthetic vectors and provider failures only."""
 import json
+from dataclasses import replace
 
 import numpy as np
 import pytest
@@ -45,6 +46,14 @@ def test_safe_security_question_not_blocked(text):
     assert not sensitive_text(text)
 
 
+def test_brand_rename_accepts_only_equivalent_artifact():
+    sections = guide.get_guide_index().sections
+    assert e.load_documents(e.CACHE_FILE, sections).shape == (len(sections), e.DIMENSIONS)
+    altered = (replace(sections[0], text=sections[0].text + " changed"), *sections[1:])
+    with pytest.raises(ValueError, match="stale document embedding artifact"):
+        e.load_documents(e.CACHE_FILE, altered)
+
+
 def test_public_artifact_and_memory_cache():
     calls = []
     clock = [0]
@@ -60,6 +69,19 @@ def test_public_artifact_and_memory_cache():
     clock[0] = e.CACHE_TTL + 1
     scorer.scores("synthetic question")
     assert len(calls) == 2
+
+
+def test_runtime_embedding_diagnostics_do_not_log_question(caplog):
+    matrix = e.load_documents(e.CACHE_FILE, guide.get_guide_index().sections)
+    scorer = e.RuntimeScorer(embed=lambda _: matrix[0])
+    question = "synthetic private question marker 48712"
+    with caplog.at_level("DEBUG", logger=e.__name__):
+        scorer.scores(question)
+        scorer.scores(question)
+    assert "guide embedding artifact ready" in caplog.text
+    assert "guide query embedding available" in caplog.text
+    assert "guide query embedding cache hit" in caplog.text
+    assert question not in caplog.text
 
 
 @pytest.mark.parametrize("problem", ["timeout", "rate_limit", "bad_vector", "missing", "stale", "malformed"])
@@ -140,3 +162,15 @@ def test_provider_call_is_bounded_and_question_only(monkeypatch):
     with pytest.raises(ValueError):
         e.embed_query("password=synthetic-pass-123")
     assert len(seen) == 1
+
+
+def test_appended_faq_has_no_fabricated_semantic_scores():
+    sections = guide.get_guide_index().sections
+    raw = json.loads(e.CACHE_FILE.read_text(encoding="utf-8"))
+    original = len(raw["vectors"])
+    assert original < len(sections)
+    matrix = e.load_documents(e.CACHE_FILE, sections)
+    assert np.array_equal(matrix[:original], np.asarray(raw["vectors"]))
+    assert np.all(matrix[original:] == 0)
+    scorer = e.RuntimeScorer(embed=lambda _: matrix[0])
+    assert np.all(scorer.scores("synthetic new FAQ")[original:] == 0)

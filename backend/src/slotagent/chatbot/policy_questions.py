@@ -15,6 +15,12 @@ SHORT_PLAN = re.compile(
 )
 
 
+def same_history_period_question(text: str) -> bool:
+    return bool(re.search(r"(?:대화|채팅)\s*(?:이력|기록|내역)", text)
+                and re.search(r"같은\s*기간|동일한?\s*기간|기간도\s*같|똑같은\s*기간", text)
+                and re.search(r"적용|같|동일", text))
+
+
 def is_access_policy_question(text: str) -> bool:
-    return bool(RESOURCE.search(text) and ACCESS.search(text)
+    return same_history_period_question(text) or bool(RESOURCE.search(text) and ACCESS.search(text)
                 and (PERIOD.search(text) or (PLAN.search(text) and CONDITION.search(text))))

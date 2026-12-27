@@ -12,7 +12,7 @@ const priorityLabel: Record<string, string> = {
 };
 
 export function PilotChat({ context, handoff, sourceThreadId }: PilotChatProps) {
-  const [text, setText] = useState("");
+  const [text, setText] = useState(context?.initial_goal ?? "");
   const [turn, setTurn] = useState<ChatTurn | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -54,7 +54,7 @@ export function PilotChat({ context, handoff, sourceThreadId }: PilotChatProps) 
   }
 
   return <section className="card mt-4">
-    <h2>ChatBot으로 실험 준비</h2>
+    <h2>SlotBot으로 실험 준비</h2>
     {error && <p role="alert" className="err">{error}</p>}
     {!pending && handoff && <div>
       <p>실험 #{handoff.experiment_id}의 비교 맥락을 이어받아요.</p>
@@ -62,14 +62,14 @@ export function PilotChat({ context, handoff, sourceThreadId }: PilotChatProps) 
       <p>현재 요청: {handoff.request}</p>
       {handoff.priority && <p>우선 기준: {priorityLabel[handoff.priority] ?? handoff.priority}</p>}
       {handoff.candidates.length > 0 && <p>참고 후보: {handoff.candidates.join(", ")}</p>}
-      <Button type="button" disabled={busy} onClick={() => void act(() => startChatFromResult(sourceThreadId, handoff.id))}>
+      <div className="slotbot-answer-actions"><Button type="button" disabled={busy} onClick={() => void act(() => startChatFromResult(sourceThreadId, handoff.id))}>
         이 기준으로 목표 확인
-      </Button>
+      </Button></div>
     </div>}
     {!pending && context && <form onSubmit={(event) => { event.preventDefault(); beginGoal(); }}>
       <div className="field"><label htmlFor="pilot-chat-goal">무엇을 비교하고 싶나요?</label>
         <input id="pilot-chat-goal" value={text} maxLength={500} onChange={(event) => setText(event.target.value)} /></div>
-      <Button type="submit" disabled={busy || !text.trim()}>목표 보내기</Button>
+      <div className="slotbot-answer-actions"><Button type="submit" disabled={busy || !text.trim()}>목표 보내기</Button></div>
     </form>}
     <div aria-live="polite">
       {pending?.kind === "goal" && <>
@@ -85,11 +85,11 @@ export function PilotChat({ context, handoff, sourceThreadId }: PilotChatProps) 
       {pending?.kind === "draft" && <p>실험 #{pending.experiment_id} 초안을 저장했어요.</p>}
       {pending?.kind === "blocked" && <p>대화가 중단됐어요. ({pending.error.code})</p>}
     </div>
-    {(pending?.kind === "goal" || pending?.kind === "plan") && <div className="page-actions">
+    {(pending?.kind === "goal" || pending?.kind === "plan") && <div className="slotbot-answer-actions gap-2 flex-wrap">
       <Button disabled={busy} onClick={() => answer("approve")}>{pending.kind === "goal" ? "목표 확인" : "계획 승인 및 초안 저장"}</Button>
       <Button variant="outline" disabled={busy} onClick={() => answer("reject")}>취소</Button>
     </div>}
-    {pending?.kind === "draft" && <Button asChild><a href={`/?experiment=${pending.experiment_id}`}>실험 실행 화면 열기</a></Button>}
-    {pending?.kind === "blocked" && <Button variant="outline" onClick={() => setTurn(null)}>새 대화</Button>}
+    {pending?.kind === "draft" && <div className="slotbot-answer-actions"><Button asChild><a href={`/?experiment=${pending.experiment_id}`}>실험 실행 화면 열기</a></Button></div>}
+    {pending?.kind === "blocked" && <div className="slotbot-answer-actions"><Button variant="outline" onClick={() => setTurn(null)}>새 대화</Button></div>}
   </section>;
 }

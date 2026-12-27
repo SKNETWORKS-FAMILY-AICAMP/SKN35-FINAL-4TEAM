@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SlotAgent · 새 비교 1~5단계 흐름 3안</title>
+<style>
+:root{--bg:#f3f7fd;--card:#fff;--ink:#071a38;--ink2:#33445f;--muted:#56657f;--line:#d9e3f1;--brand:#315fdf;--brandSoft:#eaf1ff;--green:#1d6e4f;--greenSoft:#e6f5ee;--amber:#8a5a10;--amberSoft:#fff4e0;--red:#a3342c;--redSoft:#fdecea;--subtle:#f4f8fe;--pop:#071a38}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#e8eef7;color:var(--ink);font-family:Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-size:15px;line-height:1.55;word-break:keep-all}
+button{font:inherit;color:inherit;cursor:pointer}
+.page{max-width:1240px;margin:0 auto;padding:36px 28px 80px}
+.page>h1{font-size:28px;letter-spacing:-.03em;margin:0 0 8px}
+.intro{color:var(--muted);font-size:14px;margin:0 0 18px;max-width:74em}
+.box{background:var(--card);border-radius:16px;padding:18px 22px;box-shadow:inset 0 0 0 1px var(--line);margin-bottom:44px}
+.box h2{font-size:16px;margin:0 0 8px}
+.box ol{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px;color:var(--ink2)}
+.opt{margin-bottom:80px}
+.opt-head{margin-bottom:14px}
+.opt-head .tag{font-size:13px;font-weight:800;color:var(--brand)}
+.opt-head h2{font-size:25px;letter-spacing:-.03em;margin:4px 0 6px}
+.opt-head p{margin:0;color:var(--muted);font-size:14px;max-width:70em}
+.app{background:var(--bg);border-radius:18px;box-shadow:0 30px 60px -32px rgb(7 26 56/35%),inset 0 0 0 1px var(--line);overflow:hidden}
+.scr{display:none;padding:30px 38px 34px;min-height:560px}.scr.on{display:block;animation:in .28s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+h3.t{font-size:26px;letter-spacing:-.03em;margin:0 0 6px}
+.lead{color:var(--muted);margin:0 0 20px;font-size:14.5px;max-width:46em}
+.card{background:var(--card);border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);padding:18px 20px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--subtle);color:var(--ink2);white-space:nowrap}
+.chip.ok{background:var(--greenSoft);color:var(--green)}.chip.warn{background:var(--amberSoft);color:var(--amber)}.chip.brand{background:var(--brandSoft);color:var(--brand)}.chip.bad{background:var(--redSoft);color:var(--red)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:11px;padding:11px 18px;font-weight:800;font-size:14px;background:var(--ink);color:#fff;white-space:nowrap}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:9px}
+.muted{color:var(--muted)}.small{font-size:13px}
+.actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:26px}
+.why{margin-top:14px;font-size:13.5px}
+.why summary{cursor:pointer;font-weight:700;color:var(--brand)}
+.why p{margin:8px 0 0;color:var(--ink2);padding:10px 12px;border-radius:10px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pick{text-align:left;border:0;background:var(--card);border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);padding:18px;display:flex;flex-direction:column;gap:6px;position:relative}
+.pick:hover{box-shadow:inset 0 0 0 2px #9fb6ee}
+.pick.on{box-shadow:inset 0 0 0 2px var(--brand);background:#fafcff}
+.pick .mark{position:absolute;top:16px;right:16px;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line);display:grid;place-items:center;font-size:13px;font-weight:900;color:#fff}
+.pick.on .mark{background:var(--brand);box-shadow:none}
+.pick.on .mark::before{content:"✓"}
+.pick.fixed{background:var(--subtle)}
+.pick b{font-size:16px}
+.pick .big{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.pick .big small{font-size:13px;font-weight:500;color:var(--muted)}
+.pick p{margin:0;font-size:13px;color:var(--ink2)}
+.seg{display:inline-flex;padding:3px;border-radius:11px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);gap:2px}
+.seg button{border:0;background:none;padding:8px 14px;border-radius:9px;font-size:14px;font-weight:700;color:var(--muted)}
+.seg button.on{background:var(--ink);color:#fff}
+.num{display:flex;align-items:center;gap:8px}
+.num input{width:90px;border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:inherit;font-size:15px;font-weight:700;text-align:right}
+.meter{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--brand);border-radius:4px}
+.bars{display:grid;gap:12px}
+.bar{display:grid;grid-template-columns:150px 1fr 70px;gap:12px;align-items:center;font-size:14px}
+.bar .meter{height:10px}
+.bar .meter i.g{background:#1f9a6e}.bar .meter i.m{background:#9aa9c2}
+.verdict{display:flex;gap:16px;align-items:flex-start;padding:22px;border-radius:18px;background:var(--pop);color:#fff}
+.verdict .vicon{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:rgb(255 255 255/12%);font-size:26px;flex:none}
+.verdict h4{margin:4px 0 6px;font-size:23px;letter-spacing:-.02em}
+.verdict p{margin:0;color:#c9d6ee;font-size:14px}
+.verdict .chip{background:#13b39a;color:#04261f}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.kpi{background:var(--card);border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);padding:16px}
+.kpi small{display:block;color:var(--muted);font-size:12.5px}
+.kpi b{display:block;font-size:22px;margin:4px 0 2px;letter-spacing:-.02em}
+.kpi span{font-size:12.5px;color:var(--green);font-weight:700}
+.checks{display:grid;gap:8px;margin-top:14px}
+.checks div{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-size:13.5px;color:var(--ink2)}
+.checks .ck{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:900;font-size:12px;color:#fff;background:#1f9a6e}
+.checks .ck.q{background:#c2871b}
+.checks b{color:var(--ink)}
+.notice{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--amberSoft);color:var(--ink2);font-size:13px;margin-top:14px}
+.notice b{color:var(--ink)}
+
+/* 공통 단계 막대 */
+.stepbar{display:flex;gap:0;padding:16px 38px;background:var(--card);border-bottom:1px solid var(--line);overflow:auto}
+.stepbar button{flex:1;min-width:120px;border:0;background:none;display:flex;align-items:center;gap:8px;padding:6px 4px;font-size:14px;color:var(--muted);text-align:left;position:relative}
+.stepbar button i{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:12px;background:var(--subtle);box-shadow:inset 0 0 0 1px var(--line)}
+.stepbar button.done i{background:var(--brand);color:#fff;box-shadow:none}
+.stepbar button.on{color:var(--ink);font-weight:800}
+.stepbar button.on i{background:var(--ink);color:#fff;box-shadow:none}
+.stepbar button small{display:block;font-size:11.5px;font-weight:500;color:var(--muted)}
+
+/* 1안: 아래 고정 요약 */
+.o1 .dock{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 38px;background:var(--card);border-top:1px solid var(--line);font-size:13px}
+.o1 .dock b{margin-right:4px}
+
+/* 2안: 왼쪽 단계 · 오른쪽 이번 비교 */
+.o2 .app{display:grid;grid-template-columns:200px minmax(0,1fr) 270px}
+.o2 .rail{padding:24px 14px;background:var(--card);border-right:1px solid var(--line)}
+.o2 .rail p{margin:0 8px 12px;font-size:12px;font-weight:700;color:var(--muted)}
+.o2 .rail button{display:flex;width:100%;gap:10px;align-items:flex-start;border:0;background:none;padding:10px;border-radius:12px;text-align:left;font-size:14px;color:var(--muted)}
+.o2 .rail button i{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:12px;background:var(--subtle);box-shadow:inset 0 0 0 1px var(--line)}
+.o2 .rail button small{display:block;font-size:12px}
+.o2 .rail button.on{background:var(--brandSoft);color:var(--ink);font-weight:800}
+.o2 .rail button.on i{background:var(--brand);color:#fff;box-shadow:none}
+.o2 .rail button.done i{background:#1f9a6e;color:#fff;box-shadow:none}
+.o2 .main{min-width:0}
+.o2 .scr{padding:28px 30px}
+.o2 .sum{padding:24px 18px;border-left:1px solid var(--line);background:#f9fbfe}
+.o2 .sum h4{margin:0 0 12px;font-size:14px}
+.o2 .sum dl{margin:0;display:grid;gap:10px;font-size:13px}
+.o2 .sum dt{color:var(--muted);font-size:12px}
+.o2 .sum dd{margin:0;font-weight:700}
+.o2 .sum dd.empty{font-weight:400;color:var(--muted)}
+.o2 .sum .cost{margin-top:14px;padding:12px;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-size:13px}
+.o2 .sum .cost b{font-size:18px;display:block}
+.o2 .sum .zero{margin-top:10px;font-size:12px;color:var(--green);font-weight:700}
+
+/* 3안: 안내 말풍선 */
+.o3 .guide{display:flex;gap:12px;align-items:flex-start;margin-bottom:18px}
+.o3 .bot{width:40px;height:40px;border-radius:12px;flex:none;display:grid;place-items:center;background:var(--brand);color:#fff;font-weight:900}
+.o3 .bubble{background:var(--card);border-radius:4px 16px 16px 16px;box-shadow:inset 0 0 0 1px var(--line);padding:14px 16px;max-width:640px}
+.o3 .bubble b{display:block;font-size:18px;margin-bottom:2px;letter-spacing:-.02em}
+.o3 .bubble p{margin:0;font-size:14px;color:var(--ink2)}
+.o3 .answer{display:flex;justify-content:flex-end;margin:14px 0}
+.o3 .answer span{background:var(--ink);color:#fff;border-radius:16px 4px 16px 16px;padding:10px 14px;font-size:14px;font-weight:600}
+.o3 .prog{display:flex;align-items:center;gap:10px;padding:14px 38px;background:var(--card);border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.o3 .prog .meter{flex:1;max-width:360px}
+.o3 .prog b{color:var(--ink)}
+.o3 .prog button{border:0;background:none;color:var(--brand);font-weight:700;font-size:13px;margin-left:auto}
+.o3 .simple{display:grid;gap:10px;max-width:720px}
+.o3 .row-pick{display:flex;align-items:center;gap:14px;text-align:left;border:0;background:var(--card);border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);padding:14px 16px}
+.o3 .row-pick.on{box-shadow:inset 0 0 0 2px var(--brand)}
+.o3 .row-pick .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--subtle);font-size:20px;flex:none}
+.o3 .row-pick b{display:block}
+.o3 .row-pick small{color:var(--muted);font-size:13px}
+.o3 .row-pick .r{margin-left:auto;font-size:13px;font-weight:700;color:var(--muted)}
+.o3 .presets{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:720px}
+
+.live{display:grid;gap:14px}
+.lrow{display:grid;grid-template-columns:150px 1fr 90px;gap:12px;align-items:center;font-size:14px}
+.dots{display:flex;gap:3px;flex-wrap:wrap}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dots i.p{background:#1f9a6e}.dots i.f{background:#d0544a}
+
+@media (max-width:980px){.o2 .app{grid-template-columns:1fr}.o2 .rail,.o2 .sum{border:0}.o2 .rail{display:flex;overflow:auto}.grid3,.kpis,.o3 .presets{grid-template-columns:1fr}.scr{padding:22px 18px}.bar,.lrow{grid-template-columns:110px 1fr 60px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>새 비교 · 1~5단계 흐름 3안</h1>
+  <p class="intro">/?view=test 의 다섯 단계(에이전트 → 바꿔 볼 도구 → 비교 조건 → 시험 → 결과)를 처음 쓰는 사람 눈높이로 다시 쓴 데모예요. 각 안에서 단계 버튼이나 화면 아래 버튼으로 끝까지 넘겨 보세요. 숫자는 지금 예시 기록 그대로예요(46문제 × 2번, 후보 3개, 예산 1,000원).</p>
+  <div class="box"><h2>지금 흐름에서 어색하거나 어려운 곳</h2><ol>
+    <li><b>단계 이름이 들쭉날쭉해요.</b> "에이전트 · 바꿔 볼 도구 · 비교 조건 정하기 · 시험 · 결과" — 명사와 문장이 섞여 있고, 다음에 무엇을 하는지 바로 안 읽혀요.</li>
+    <li><b>설명이 길고 전문 용어가 많아요.</b> "95% 신뢰구간", "5%p", "판정 기준이 잠겨요" 같은 말이 첫 화면에 바로 나와요.</li>
+    <li><b>안내 문구가 화면마다 반복돼요.</b> "예시 기록이라 돈이 안 나가요", "숫자는 46문제 기록이에요"가 3단계와 4단계에 여러 번 나와요.</li>
+    <li><b>판정 말이 낯설어요.</b> "조건부 채택 / 판단 보류"가 무슨 뜻인지, 그래서 바꾸라는 건지 아닌지 결과 화면에서 한 번 더 읽어야 알 수 있어요.</li>
+    <li><b>지금까지 고른 것이 안 보여요.</b> 3단계에서 어떤 에이전트·후보를 골랐는지 다시 보려면 앞으로 돌아가야 해요.</li>
+  </ol></div>
+
+  <!-- ════════ 1안 ════════ -->
+  <section class="opt o1" data-opt>
+    <div class="opt-head"><span class="tag">1안 · 한 화면에 질문 하나</span><h2>질문으로 읽히는 다섯 단계</h2>
+      <p>단계마다 제목을 <b>질문 하나</b>로 쓰고, 설명은 한 줄만 남겨요. 긴 이유는 "왜 그런가요?"로 접어요. 화면 아래에는 <b>지금까지 고른 것</b>이 칩으로 쌓여 앞 단계를 다시 열지 않아도 돼요. 결과는 판정 말 대신 <b>"바꿔도 좋아요, 조건이 있어요"</b>처럼 행동으로 말해요.</p></div>
+    <div class="app">
+      <nav class="stepbar" aria-label="비교 단계"></nav>
+      <div class="scr on" data-s="0">
+        <h3 class="t">어떤 에이전트를 시험할까요?</h3><p class="lead">고른 에이전트는 그대로 두고, 도구만 바꿔서 같은 문제를 풀게 해요.</p>
+        <div class="grid3">
+          <button class="pick on" type="button"><span class="mark"></span><span class="chip brand">예시</span><b>우리 팀 GitHub 도우미</b><p>배포 상태와 이슈, PR을 찾아 팀에 알려 줘요.</p><p class="small muted">쓰는 도구 · GitHub 26개</p></button>
+          <button class="pick" type="button"><span class="mark"></span><span class="chip">내 에이전트</span><b>운영 도우미</b><p>운영 질문에 답해요.</p><p class="small muted">쓰는 도구 · GitHub 1개</p></button>
+          <button class="pick" type="button" style="border:1.5px dashed #b9c8e3;box-shadow:none;background:transparent;justify-content:center;align-items:center;color:var(--muted)"><b>+ 에이전트 등록하기</b></button>
+        </div>
+        <div class="actions"><span></span><button class="btn" type="button" data-next>다음 · 바꿔 볼 도구 고르기 →</button></div>
+      </div>
+      <div class="scr" data-s="1">
+        <h3 class="t">지금 도구와 무엇을 겨뤄 볼까요?</h3><p class="lead">GitHub를 읽는 도구만 바꿔요. 모델과 지시문은 그대로예요. 하나 이상 골라 주세요.</p>
+        <div class="grid3">
+          <div class="pick fixed"><span class="chip">기준 · 늘 함께 시험</span><b>지금 쓰는 도구</b><span class="big">26<small>개</small></span><p>지금 설정 그대로예요.</p></div>
+          <button class="pick on" type="button"><span class="mark"></span><span class="chip brand">후보</span><b>필요한 것만</b><span class="big">8<small>개</small></span><p>자주 쓰는 8개만 남겨, 도구를 고를 때 덜 헷갈려요.</p></button>
+          <button class="pick on" type="button"><span class="mark"></span><span class="chip brand">후보</span><b>직접 만든 도구</b><span class="big">1<small>개</small></span><p>팀이 자주 하는 조회를 도구 하나로 묶었어요.</p></button>
+        </div>
+        <div class="actions"><button class="btn ghost" type="button" data-prev>← 이전</button><button class="btn" type="button" data-next>다음 · 기준과 예산 정하기 →</button></div>
+      </div>
+      <div class="scr" data-s="2">
+        <h3 class="t">무엇이 가장 중요한가요?</h3><p class="lead">고른 기준으로 "바꿔도 되는지"를 판단해요. 시작하면 바꿀 수 없어요.</p>
+        <div class="grid3">
+          <button class="pick on" type="button"><span class="mark"></span><b>💰 돈을 아끼고 싶어요</b><p>정답률이 비슷하면 돈이 덜 드는 쪽을 골라요.</p></button>
+          <button class="pick" type="button"><span class="mark"></span><b>🎯 더 많이 맞혀야 해요</b><p>정답률이 확실히 오를 때만 바꾸라고 해요.</p></button>
+          <button class="pick" type="button"><span class="mark"></span><b>⚡ 더 빨라야 해요</b><p>정답률이 비슷하면 더 빨리 답하는 쪽을 골라요.</p></button>
+        </div>
+        <details class="why"><summary>"비슷하다"는 얼마나 비슷한 건가요?</summary><p>지금보다 정답률이 5%p(100문제 중 5문제)까지 떨어지는 건 비슷하다고 봐요. 그보다 많이 떨어지면 돈이 덜 들어도 바꾸라고 하지 않아요.</p></details>
+        <div class="card" style="margin-top:18px;display:flex;gap:28px;align-items:center;flex-wrap:wrap">
+          <div><p class="small muted" style="margin:0 0 4px">문제 수</p><div class="num"><input value="46" aria-label="문제 수" />문제</div></div>
+          <div><p class="small muted" style="margin:0 0 4px">문제마다</p><div class="seg"><button type="button">1번</button><button class="on" type="button">2번</button><button type="button">3번</button></div></div>
+          <div style="flex:1;min-width:220px"><p class="small muted" style="margin:0 0 4px">예상 비용 <b style="color:var(--ink)">약 396원</b> / 예산 1,000원</p><div class="meter"><i style="width:40%"></i></div></div>
+        </div>
+        <div class="actions"><button class="btn ghost" type="button" data-prev>← 이전</button><button class="btn" type="button" data-next>이대로 시험 시작 →</button></div>
+      </div>
+      <div class="scr" data-s="3">
+        <h3 class="t">시험하고 있어요</h3><p class="lead">세 도구가 같은 문제 46개를 2번씩 풀고 있어요. 이 화면을 떠나도 계속돼요.</p>
+        <div class="card"><div class="live">
+          <div class="lrow"><b>지금 쓰는 도구</b><div class="meter"><i style="width:72%"></i></div><span class="small muted">66 / 92</span></div>
+          <div class="lrow"><b>필요한 것만</b><div class="meter"><i style="width:68%"></i></div><span class="small muted">63 / 92</span></div>
+          <div class="lrow"><b>직접 만든 도구</b><div class="meter"><i style="width:75%"></i></div><span class="small muted">69 / 92</span></div>
+        </div></div>
+        <p class="small muted" style="margin-top:12px">예시 기록을 다시 보여 주는 중이라 실제 도구를 부르지 않고, 돈도 나가지 않아요.</p>
+        <div class="actions"><button class="btn ghost" type="button" data-prev>시험 멈추기</button><button class="btn" type="button" data-next>결과 보기 →</button></div>
+      </div>
+      <div class="scr" data-s="4">
+        <div class="verdict"><span class="vicon">✓</span><div><span class="chip">돈을 아끼는 기준</span><h4>‘필요한 것만’으로 바꿔도 좋아요. 단, 조건이 있어요</h4><p>92번 중 91번 맞혀서 지금(76번)보다 많이 맞히고, 한 번 답할 때 0.69원 덜 들어요.</p></div></div>
+        <div class="kpis"><div class="kpi"><small>정답</small><b>91 / 92</b><span>지금보다 15번 더</span></div><div class="kpi"><small>한 번 답할 때</small><b>1.46원</b><span>0.69원 덜</span></div><div class="kpi"><small>하루 300번이면 한 달</small><b>6,210원 절약</b><span>지금 19,350원 → 13,140원</span></div></div>
+        <h4 style="margin:22px 0 4px;font-size:16px">바꾸기 전에 이것만 확인하세요</h4>
+        <div class="checks"><div><span class="ck q">!</span><span><b>예시 46문제로만 본 결과예요.</b> 우리 팀 실제 질문으로 한 번 더 시험해 보세요.</span></div><div><span class="ck q">!</span><span><b>빠진 18개 도구를 쓰는 일이 있는지</b> 확인해 주세요. 필요한 것만 남긴 후보라 드문 조회는 못 할 수 있어요.</span></div></div>
+        <div class="actions"><button class="btn ghost" type="button" data-prev>← 시험 화면</button><span style="display:flex;gap:8px"><button class="btn ghost" type="button">자세한 숫자 보기</button><button class="btn" type="button">요약 공유하기</button></span></div>
+      </div>
+      <div class="dock" aria-label="지금까지 고른 것"><b>고른 것</b><span class="chip" data-dock="0">에이전트 · 우리 팀 GitHub 도우미</span><span class="chip" data-dock="1">후보 · 필요한 것만, 직접 만든 도구</span><span class="chip" data-dock="2">기준 · 돈 아끼기 · 46문제×2번</span></div>
+    </div>
+  </section>
+
+  <!-- ════════ 2안 ════════ -->
+  <section class="opt o2" data-opt>
+    <div class="opt-head"><span class="tag">2안 · 왼쪽 단계 + 오른쪽 "이번 비교" 카드</span><h2>고른 것이 쌓이는 영수증</h2>
+      <p>왼쪽에 단계 이름을 <b>동사로 통일</b>("에이전트 고르기 → 후보 고르기 → 기준·예산 정하기 → 시험하기 → 결과 보기")하고 각 단계 아래에 고른 값을 적어요. 오른쪽 <b>이번 비교 카드</b>가 단계마다 채워지고, 예상 비용과 <b>"실제로 나가는 돈 0원"</b>을 한 곳에서만 말해 반복 안내를 없애요. 결과는 후보 세 개를 막대로 한눈에 비교해요.</p></div>
+    <div class="app">
+      <nav class="rail" aria-label="비교 단계"><p>새 비교</p></nav>
+      <div class="main">
+        <div class="scr on" data-s="0">
+          <h3 class="t">에이전트 고르기</h3><p class="lead">시험할 에이전트를 골라 주세요. 실제 설정은 바뀌지 않아요.</p>
+          <div class="grid3" style="grid-template-columns:1fr 1fr">
+            <button class="pick on" type="button"><span class="mark"></span><span class="chip brand">예시</span><b>우리 팀 GitHub 도우미</b><p>배포 상태와 이슈, PR을 찾아 팀에 알려 줘요.</p></button>
+            <button class="pick" type="button"><span class="mark"></span><span class="chip">내 에이전트</span><b>운영 도우미</b><p>운영 질문에 답해요.</p></button>
+          </div>
+          <div class="actions"><span></span><button class="btn" type="button" data-next>다음</button></div>
+        </div>
+        <div class="scr" data-s="1">
+          <h3 class="t">후보 고르기</h3><p class="lead">지금 도구(26개)와 겨룰 후보를 골라 주세요. 바뀌는 건 GitHub 조회 도구뿐이에요.</p>
+          <div class="grid3" style="grid-template-columns:1fr 1fr">
+            <button class="pick on" type="button"><span class="mark"></span><b>필요한 것만 · 8개</b><p>자주 쓰는 8개만 남겨요. 도구가 적어 덜 헷갈려요.</p></button>
+            <button class="pick on" type="button"><span class="mark"></span><b>직접 만든 도구 · 1개</b><p>자주 하는 조회를 하나로 묶었어요.</p></button>
+          </div>
+          <p class="small muted" style="margin-top:12px">지금 쓰는 도구는 기준이라 늘 함께 시험해요.</p>
+          <div class="actions"><button class="btn ghost" type="button" data-prev>이전</button><button class="btn" type="button" data-next>다음</button></div>
+        </div>
+        <div class="scr" data-s="2">
+          <h3 class="t">기준·예산 정하기</h3><p class="lead">무엇을 가장 중요하게 볼지와, 얼마나 크게 시험할지 정해요.</p>
+          <p class="small" style="font-weight:700;margin:0 0 8px">가장 중요한 것</p>
+          <div class="seg" role="radiogroup" aria-label="가장 중요한 것"><button class="on" type="button">비용</button><button type="button">정답률</button><button type="button">속도</button></div>
+          <p class="small muted" style="margin:8px 0 18px">정답률이 지금과 비슷하면(5%p 안) 돈이 덜 드는 후보를 추천해요.</p>
+          <div class="card" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
+            <div><p class="small muted" style="margin:0 0 4px">문제 수</p><div class="num"><input value="46" aria-label="문제 수" />개</div></div>
+            <div><p class="small muted" style="margin:0 0 4px">문제마다 반복</p><div class="seg"><button type="button">1</button><button class="on" type="button">2</button><button type="button">3</button></div></div>
+            <div><p class="small muted" style="margin:0 0 4px">예산</p><div class="num"><input value="1,000" aria-label="예산" />원</div></div>
+          </div>
+          <details class="why"><summary>반복은 왜 하나요?</summary><p>같은 문제를 여러 번 풀어 매번 같은 답을 내는지 봐요. 많이 풀수록 믿을 만하지만 비용도 늘어요.</p></details>
+          <div class="actions"><button class="btn ghost" type="button" data-prev>이전</button><button class="btn" type="button" data-next>시험 시작</button></div>
+        </div>
+        <div class="scr" data-s="3">
+          <h3 class="t">시험하기</h3><p class="lead">문제마다 맞으면 초록, 틀리면 빨강으로 쌓여요.</p>
+          <div class="card"><div class="live" id="dots2"></div></div>
+          <div class="actions"><button class="btn ghost" type="button" data-prev>멈추기</button><button class="btn" type="button" data-next>결과 보기</button></div>
+        </div>
+        <div class="scr" data-s="4">
+          <span class="chip ok">추천 · 조건부로 바꾸기</span>
+          <h3 class="t" style="margin-top:8px">‘필요한 것만’이 가장 나았어요</h3><p class="lead">지금보다 더 많이 맞히면서 돈은 덜 들어요. 다만 예시 46문제로만 본 결과라, 실제 질문으로 한 번 더 확인해 주세요.</p>
+          <div class="card"><p class="small" style="font-weight:700;margin:0 0 10px">정답 (92번 중)</p><div class="bars">
+            <div class="bar"><span>필요한 것만</span><div class="meter"><i class="g" style="width:98.9%"></i></div><b>91번</b></div>
+            <div class="bar"><span>지금 쓰는 도구</span><div class="meter"><i class="m" style="width:82.6%"></i></div><b>76번</b></div>
+            <div class="bar"><span>직접 만든 도구</span><div class="meter"><i class="m" style="width:78.3%"></i></div><b>72번</b></div>
+          </div><p class="small" style="font-weight:700;margin:18px 0 10px">한 번 답할 때 비용</p><div class="bars">
+            <div class="bar"><span>필요한 것만</span><div class="meter"><i class="g" style="width:68%"></i></div><b>1.46원</b></div>
+            <div class="bar"><span>지금 쓰는 도구</span><div class="meter"><i class="m" style="width:100%"></i></div><b>2.15원</b></div>
+            <div class="bar"><span>직접 만든 도구</span><div class="meter"><i class="m" style="width:32%"></i></div><b>0.69원</b></div>
+          </div></div>
+          <p class="small muted" style="margin-top:10px">‘직접 만든 도구’는 가장 싸지만 정답이 4번 줄어, 지금은 판단을 미뤄요.</p>
+          <div class="actions"><button class="btn ghost" type="button" data-prev>이전</button><span style="display:flex;gap:8px"><button class="btn ghost" type="button">바꾸기 전 확인할 것</button><button class="btn" type="button">요약 공유</button></span></div>
+        </div>
+      </div>
+      <aside class="sum" aria-label="이번 비교"><h4>이번 비교</h4><dl>
+        <div><dt>에이전트</dt><dd data-f="0">우리 팀 GitHub 도우미</dd></div>
+        <div><dt>후보</dt><dd data-f="1">지금 도구 + 필요한 것만 + 직접 만든 도구</dd></div>
+        <div><dt>가장 중요한 것</dt><dd data-f="2">비용</dd></div>
+        <div><dt>규모</dt><dd data-f="2">46문제 × 2번 × 3개 = 276번</dd></div>
+      </dl><div class="cost"><span class="small muted">예상 비용</span><b>약 396원</b><div class="meter" style="margin-top:6px"><i style="width:40%"></i></div><span class="small muted">예산 1,000원 안</span></div>
+      <p class="zero">● 예시 기록이라 실제로 나가는 돈 0원</p></aside>
+    </div>
+  </section>
+
+  <!-- ════════ 3안 ════════ -->
+  <section class="opt o3" data-opt>
+    <div class="opt-head"><span class="tag">3안 · 안내자가 한 줄씩 물어보기</span><h2>대화하듯 넘어가는 흐름</h2>
+      <p>SlotBot이 단계마다 <b>한두 문장으로만</b> 묻고, 사용자의 답은 오른쪽 말풍선으로 남아 무엇을 골랐는지 자연스럽게 보여요. 규모·예산은 숫자 칸 대신 <b>"빠르게 / 보통 / 꼼꼼하게"</b> 세 가지로 고르게 하고, 결과는 판정을 <b>신호등(초록·노랑·빨강)</b>으로 보여 줘요. 위쪽은 "2/5 · 약 2분 남음" 진행 막대 하나만 둬요.</p></div>
+    <div class="app">
+      <div class="prog"><b data-progtext>1 / 5</b><div class="meter"><i data-progbar style="width:20%"></i></div><span data-progname>에이전트</span><button type="button" data-prev>← 이전 단계</button></div>
+      <div class="scr on" data-s="0">
+        <div class="guide"><span class="bot">S</span><div class="bubble"><b>어떤 에이전트를 시험해 볼까요?</b><p>도구만 바꿔 보고, 에이전트 설정은 건드리지 않아요.</p></div></div>
+        <div class="simple">
+          <button class="row-pick on" type="button" data-next><span class="ic">🤖</span><span><b>우리 팀 GitHub 도우미</b><small>예시 · 배포·이슈·PR 찾기</small></span><span class="r">고르기 →</span></button>
+          <button class="row-pick" type="button"><span class="ic">🛠️</span><span><b>운영 도우미</b><small>내 에이전트 · 운영 질문 답하기</small></span><span class="r">고르기 →</span></button>
+        </div>
+      </div>
+      <div class="scr" data-s="1">
+        <div class="guide"><span class="bot">S</span><div class="bubble"><b>지금 쓰는 도구 26개와 무엇을 겨뤄 볼까요?</b><p>둘 다 골라도 돼요. 지금 도구는 늘 함께 시험해요.</p></div></div>
+        <div class="answer"><span>우리 팀 GitHub 도우미</span></div>
+        <div class="simple">
+          <button class="row-pick on" type="button"><span class="ic">✂️</span><span><b>필요한 것만 (8개)</b><small>자주 쓰는 것만 남겨 덜 헷갈리게</small></span><span class="r">✓ 골랐어요</span></button>
+          <button class="row-pick on" type="button"><span class="ic">🧩</span><span><b>직접 만든 도구 (1개)</b><small>자주 하는 조회를 하나로 묶기</small></span><span class="r">✓ 골랐어요</span></button>
+        </div>
+        <div class="actions"><span></span><button class="btn" type="button" data-next>이 둘로 할게요</button></div>
+      </div>
+      <div class="scr" data-s="2">
+        <div class="guide"><span class="bot">S</span><div class="bubble"><b>무엇이 가장 중요하세요?</b><p>정답률이 비슷할 때 무엇을 보고 고를지 정해요.</p></div></div>
+        <div class="answer"><span>필요한 것만, 직접 만든 도구</span></div>
+        <div class="presets" style="margin-bottom:18px">
+          <button class="pick on" type="button"><span class="mark"></span><b>💰 비용</b><p>덜 드는 쪽</p></button>
+          <button class="pick" type="button"><span class="mark"></span><b>🎯 정답률</b><p>더 맞히는 쪽</p></button>
+          <button class="pick" type="button"><span class="mark"></span><b>⚡ 속도</b><p>더 빠른 쪽</p></button>
+        </div>
+        <div class="guide"><span class="bot">S</span><div class="bubble"><b>얼마나 꼼꼼히 볼까요?</b><p>꼼꼼할수록 믿을 만하지만 비용이 늘어요.</p></div></div>
+        <div class="presets">
+          <button class="pick" type="button"><span class="mark"></span><b>빠르게</b><p>46문제 × 1번 · 약 198원</p></button>
+          <button class="pick on" type="button"><span class="mark"></span><b>보통 <span class="chip brand">추천</span></b><p>46문제 × 2번 · 약 396원</p></button>
+          <button class="pick" type="button"><span class="mark"></span><b>꼼꼼하게</b><p>46문제 × 3번 · 약 594원</p></button>
+        </div>
+        <p class="small muted" style="margin-top:10px">예산 1,000원 안이에요. 숫자를 직접 정하려면 <a href="#" style="color:var(--brand)">직접 설정</a></p>
+        <div class="actions"><span></span><button class="btn" type="button" data-next>시험 시작하기</button></div>
+      </div>
+      <div class="scr" data-s="3">
+        <div class="guide"><span class="bot">S</span><div class="bubble"><b>지금 시험하고 있어요 · 약 1분 남았어요</b><p>예시 기록이라 실제 도구를 부르지 않고, 돈도 나가지 않아요.</p></div></div>
+        <div class="card"><div class="live">
+          <div class="lrow"><b>지금 쓰는 도구</b><div class="meter"><i style="width:72%"></i></div><span class="small muted">72%</span></div>
+          <div class="lrow"><b>필요한 것만</b><div class="meter"><i style="width:68%"></i></div><span class="small muted">68%</span></div>
+          <div class="lrow"><b>직접 만든 도구</b><div class="meter"><i style="width:75%"></i></div><span class="small muted">75%</span></div>
+        </div></div>
+        <div class="actions"><span></span><button class="btn" type="button" data-next>결과 보기</button></div>
+      </div>
+      <div class="scr" data-s="4">
+        <div class="guide"><span class="bot">S</span><div class="bubble"><b>결과가 나왔어요</b><p>비용을 가장 중요하게 보고 판단했어요.</p></div></div>
+        <div class="simple">
+          <div class="row-pick" style="box-shadow:inset 0 0 0 2px #1f9a6e"><span class="ic" style="background:var(--greenSoft)">🟢</span><span><b>필요한 것만 · 바꿔도 좋아요 (조건 있음)</b><small>91/92 맞힘 · 한 번에 1.46원 · 하루 300번이면 한 달 6,210원 아껴요</small></span></div>
+          <div class="row-pick"><span class="ic" style="background:var(--subtle)">⚪</span><span><b>지금 쓰는 도구 · 비교 기준</b><small>76/92 맞힘 · 한 번에 2.15원</small></span></div>
+          <div class="row-pick"><span class="ic" style="background:var(--amberSoft)">🟡</span><span><b>직접 만든 도구 · 아직 판단하기 일러요</b><small>72/92 맞힘 · 가장 싸지만(0.69원) 정답이 4번 줄었어요</small></span></div>
+        </div>
+        <div class="notice"><span>⚠️</span><span><b>바꾸기 전에</b> 예시 46문제로만 본 결과예요. 우리 팀 실제 질문으로 한 번 더 시험해 보세요.</span></div>
+        <div class="actions"><button class="btn ghost" type="button">자세히 보기</button><button class="btn" type="button">요약 공유하기</button></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const NAMES = [["에이전트 고르기", "우리 팀 GitHub 도우미"], ["후보 고르기", "필요한 것만 · 직접 만든 도구"], ["기준·예산 정하기", "비용 · 46문제×2번"], ["시험하기", "276번 풀기"], ["결과 보기", "조건부로 바꾸기"]];
+const LABELS3 = ["에이전트", "겨룰 후보", "기준과 규모", "시험", "결과"];
+document.querySelectorAll("[data-opt]").forEach((opt) => {
+  const scrs = [...opt.querySelectorAll(".scr")];
+  const bar = opt.querySelector(".stepbar"), rail = opt.querySelector(".rail");
+  let cur = 0;
+  if (bar) NAMES.forEach(([n], i) => bar.insertAdjacentHTML("beforeend", `<button type="button" data-go="${i}"><i>${i + 1}</i><span>${n.replace(" 고르기", "").replace(" 정하기", "").replace("하기", "").replace(" 보기", "")}</span></button>`));
+  if (rail) NAMES.forEach(([n, v], i) => rail.insertAdjacentHTML("beforeend", `<button type="button" data-go="${i}"><i>${i + 1}</i><span>${n}<small>${v}</small></span></button>`));
+  function show(i) {
+    cur = Math.max(0, Math.min(scrs.length - 1, i));
+    scrs.forEach((s, k) => s.classList.toggle("on", k === cur));
+    opt.querySelectorAll("[data-go]").forEach((b) => { const k = +b.dataset.go; b.classList.toggle("on", k === cur); b.classList.toggle("done", k < cur); if (k === cur) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+    opt.querySelectorAll(".rail small").forEach((s, k) => s.style.visibility = k < cur ? "visible" : "hidden");
+    opt.querySelectorAll("[data-dock]").forEach((c) => c.hidden = +c.dataset.dock >= cur);
+    opt.querySelectorAll("[data-f]").forEach((d) => { const done = +d.dataset.f < cur; d.classList.toggle("empty", !done); if (!d.dataset.v) d.dataset.v = d.textContent; d.textContent = done ? d.dataset.v : "아직 안 골랐어요"; });
+    const t = opt.querySelector("[data-progtext]"); if (t) { t.textContent = `${cur + 1} / 5`; opt.querySelector("[data-progbar]").style.width = `${(cur + 1) * 20}%`; opt.querySelector("[data-progname]").textContent = LABELS3[cur]; }
+  }
+  opt.addEventListener("click", (e) => {
+    const go = e.target.closest("[data-go]"), nx = e.target.closest("[data-next]"), pv = e.target.closest("[data-prev]");
+    if (go) show(+go.dataset.go); else if (nx) show(cur + 1); else if (pv) show(cur - 1);
+    const pick = e.target.closest("button.pick:not(.fixed)");
+    if (pick && !nx) { const group = pick.parentElement; const multi = pick.closest('.scr[data-s="1"]'); if (!multi) group.querySelectorAll(".pick").forEach((p) => p.classList.remove("on")); pick.classList.toggle("on", multi ? !pick.classList.contains("on") : true); }
+    const seg = e.target.closest(".seg button"); if (seg) { seg.parentElement.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b === seg)); }
+  });
+  show(0);
+});
+// 2안 시험 점
+const d2 = document.getElementById("dots2");
+[["지금 쓰는 도구", 76], ["필요한 것만", 91], ["직접 만든 도구", 72]].forEach(([n, ok]) => {
+  let dots = ""; for (let i = 0; i < 46; i++) dots += `<i class="${i < 34 ? ((i * 17) % 46 < ok / 2 ? "p" : "f") : ""}"></i>`;
+  d2.insertAdjacentHTML("beforeend", `<div class="lrow"><b>${n}</b><div class="dots">${dots}</div><span class="small muted">34 / 46</span></div>`);
+});
+</script>
+</body>
+</html>

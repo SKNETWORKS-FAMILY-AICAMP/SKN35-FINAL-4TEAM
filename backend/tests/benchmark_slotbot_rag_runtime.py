@@ -25,7 +25,8 @@ def main():
     old = json.loads((b.HERE / "data/slotbot_rag_benchmark_100.json").read_text(encoding="utf8")) + b.validation_cases()
     fresh = cases()
     # No key is read; if a matching fingerprint is absent the helpers fail closed.
-    base = b.authorized_semantic(old, Path("unused"), args.base_cache, allow_network=False)
+    base = b.authorized_semantic(old, Path("unused"), args.base_cache, allow_network=False,
+                                 allow_legacy_brand=not args.export_public_cache)
     if args.export_public_cache:
         obj = dict(signature=e.document_signature(guide.get_guide_index().sections), model=e.MODEL,
                    dimensions=e.DIMENSIONS, vectors=base.matrix.tolist())

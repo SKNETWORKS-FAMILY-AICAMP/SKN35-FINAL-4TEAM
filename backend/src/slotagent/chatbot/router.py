@@ -20,7 +20,9 @@ from uuid import uuid4
 
 from langgraph.graph import END, START, StateGraph
 
-from slotagent.chatbot.guide_hybrid import routing_enabled
+from slotagent.chatbot.guide import public_flow_topic
+from slotagent.chatbot.guide_hybrid import mode as guide_search_mode
+from slotagent.chatbot.guide_hybrid import procedure_heading, routing_enabled
 from slotagent.chatbot.policy_questions import ACCESS as _POLICY_ACCESS
 from slotagent.chatbot.policy_questions import CONDITION as _POLICY_CONDITION
 from slotagent.chatbot.policy_questions import PERIOD as _POLICY_PERIOD
@@ -48,6 +50,8 @@ ASPECTS = (
     "next_experiment",
     "isolation_unverified",
     "overview",
+    "experiment_identity",
+    "concise_summary",
     "report_download",
 )
 MAX_INTENTS = 3
@@ -106,6 +110,80 @@ _ALL_CANDIDATES = re.compile(r"전체|모든\s*후보|후보\s*전부")
 _PRIORITY = re.compile(r"(비용|성공률|정확도|응답\s*시간|지연)(?:을|를|이|가)?\s*(?:더\s*)?(?:우선|중요)")
 _EXPLICIT_GOAL = re.compile(r"목표|하고\s*싶|줄이고\s*싶|유지")
 _EXPERIMENT_LIST = re.compile(r"실험\s*(?:목록|리스트|이력|내역)|(?:최근|지난|내가\s*진행한|내가\s*만든|내)\s*실험(?:들)?\s*(?:을|를)?\s*(?:보여|알려|조회)")
+_LATEST_RESULT = re.compile(r"(?:최근|마지막)(?:에)?\s*(?:완료한\s*)?실험\s*(?:결과\s*)?(?:을|를|은|는|이|가)?\s*(?:보여|알려|조회|어떻게|확인|뭐)")
+_GUIDE_RECAP = re.compile(r"(?:지금까지|처음|앞서|아까|전체).*(?:정리|순서|과정|절차|돌아가)")
+_GUIDE_RETURN = re.compile(r"(?:아까|처음|앞서).*(?:연결\s*방식|연결\s*방법).*(?:돌아가|준비|절차|정리)")
+_PLAN_COMPARE = re.compile(r"(?:무료|free).*(?:유료|plus|플러스)|(?:유료|plus|플러스).*(?:무료|free)", re.I)
+_EXTERNAL_PLAN = re.compile(r"외부\s*(?:에이전트|agent)\s*평가", re.I)
+_PLAN_PERIOD_FOLLOWUP = re.compile(r"(?:그|이)\s*기간.*(?:언제|계산|시작|기준)")
+_PREP_EDIT = re.compile(r"(?:후보.*(?:비교할|줄이|늘리|추가)|(?:성공률|비용|지연|응답\s*시간).*(?:중심|평가\s*항목|추가|우선)|실험\s*초안.*(?:만들|작성|생성))")
+_PREP_START = re.compile(r"(?:도구|구성|에이전트).*비교하고\s*싶")
+_DRAFT_FINAL = re.compile(r"(?:실험\s*)?(?:초안|계획)(?:을|를)?\s*(?:만들|작성|생성|설계|짜|세워|저장|준비해)|(?:지금까지|전체|최종|마지막).*(?:조건|내용|계획).*(?:정리|요약)")
+_DRAFT_METRIC_NAMES = {"success_rate": "성공률", "cost_per_success": "성공 1건당 비용", "latency_p50": "응답 지연시간"}
+
+_PACK_CHOICE = re.compile(r"시험\s*문제\s*세트|평가\s*팩|연습\s*문항|최종\s*평가\s*문항")
+_PACK_QUESTION = re.compile(r"어떤|어느|무슨|고르|골라|선택|추천|차이|뭘|뭐를|무엇을")
+_DRAFT_GOAL = re.compile(r"목표(?:야|예요|입니다|로|는|를|을)|(?:성공률|비용|정확도|지연시간).*(?:유지하면서|줄이.*싶|절감.*싶)")
+_DRAFT_COUNT = re.compile(r"후보(?:\s*에이전트)?(?:는|를|을)?\s*(하나|두\s*개|한\s*개|[12]\s*개)")
+_DRAFT_METRICS = re.compile(r"비교(?:하고\s*싶|해\s*줘|할래)|평가\s*(?:지표|항목)|추가해")
+
+_REPORT_CONTENT = re.compile(r"(?:리포트|보고서).*(?:어떤|무슨|무엇).*(?:항목|내용|들어|포함)")
+_SIGNIFICANCE = re.compile(r"통계적(?:으로)?\s*유의|유의미|유의성")
+
+
+def latest_result_request(text: str) -> bool:
+    """An explicit latest-result request is not a subscription FAQ or list request."""
+    return bool(_LATEST_RESULT.search(text) and not _POLICY_PERIOD.search(text)
+                and not is_access_policy_question(text) and not re.search(r"목록|리스트|이력|내역", text))
+
+
+def _latest_aspects(text: str) -> list[str]:
+    # A completed-experiment identification is not a request for its result cards.
+    if re.search(r"완료한\s*실험", text) and not re.search(r"결과|요약|판정|지표|비용|성공률|응답\s*시간|리포트|상세|전체", text):
+        return ["experiment_identity"]
+    return ["overview"]
+
+
+def external_plan_question(text: str) -> bool:
+    return bool(_EXTERNAL_PLAN.search(text) and _POLICY_PLAN.search(text))
+
+
+def plan_comparison_question(text: str) -> bool:
+    return bool(_PLAN_COMPARE.search(text) and re.search(r"차이|비교|정리|표", text))
+
+
+def _context_guide(text: str, topic: str | None, last_connection: str | None) -> str | None:
+    """Rewrite only public guide topics, never experimental data or arbitrary history."""
+    if _PLAN_COMPARE.search(text) or (topic == _POLICY_TOPIC and _PLAN_PERIOD_FOLLOWUP.search(text)):
+        return f"{_POLICY_TOPIC}: {text}"
+    if external_plan_question(text):
+        return text
+    if _GUIDE_RETURN.search(text) and last_connection:
+        topic = last_connection
+    if topic in {"Runner", _RUNNER_SEQUENCE, _RUNNER_DOCTOR}:
+        if (not _CONNECTION_GUIDE.search(text) and "실험" not in text
+                and re.search(r"연결.*(?:정상|제대로|성공|됐|되었).*확인|연결\s*상태.*(?:확인|점검|검증)", text)
+                and not re.search(r"오류|실패|인증|전체|정리", text)):
+            return f"Runner doctor 점검: {text}"
+        if re.search(r"파일\s*명세", text) and re.search(r"차이|비교", text):
+            return (f"Runner, 파일 명세, 외부 API 연결 방식 차이: {text}"
+                    if re.search(r"\bapi\b|세\s*가지|3\s*가지", text, re.I) else f"Runner와 파일 명세 비교: {text}")
+        if not _CONNECTION_GUIDE.search(text) and re.search(r"인증\s*오류|로그인\s*(?:실패|오류)", text):
+            return f"Runner login 연결 코드 인증 오류 해결: {text}"
+        if _GUIDE_RECAP.search(text) or _GUIDE_RETURN.search(text):
+            return f"Runner 연결 순서: {text}"
+    if topic == "파일 명세":
+        if re.fullmatch(r"(?:JSON|YAML)\s*(?:말고|외에|대신)\s*(?:JSON|YAML)(?:도|은|는)?\s*(?:가능(?:해(?:요)?|한가요)|지원(?:해(?:요)?|하나요)|쓸\s*수\s*있(?:어(?:요)?|나요))[?!.\s]*", text, re.I):
+            return f"파일 명세: JSON YAML 형식 {text}"
+        if re.search(r"github|깃허브", text, re.I) and re.search(r"파일|가져|등록|사용", text):
+            return f"파일 명세: GitHub JSON YAML 가져오기 {text}"
+        if _GUIDE_RECAP.search(text):
+            return f"파일 명세: 등록부터 비교 실험까지 전체 순서 {text}"
+        if re.search(r"등록.*완료.*비교\s*실험", text):
+            return f"파일 명세: 등록 후 비교 실험 준비 {text}"
+    if _REPORT_CONTENT.search(text):
+        return f"정식 리포트 항목: {text}"
+    return None
 _MENTION = re.compile(r"(?:실험|experiment)\s*#(\d{1,18})|(?:실험|experiment)\s*(\d{1,18})\s*번", re.I)
 _ASPECTS = {
     **STATISTIC_PATTERNS,
@@ -127,16 +205,20 @@ def _unique(values) -> list[str]:
 
 
 def _guide_topic(text: str) -> str | None:
+    if text.startswith(f"{_POLICY_TOPIC}:") or is_access_policy_question(text) or external_plan_question(text) or _PLAN_COMPARE.search(text):
+        return _POLICY_TOPIC
+    flow = public_flow_topic(text)
+    if flow:
+        return _MULTIPLE_CONNECTIONS if flow == "connections" else None
     topics = [name for name, pattern in _GUIDE_TOPICS.items() if pattern.search(text)]
     if len(topics) == len(_GUIDE_TOPICS) or (_CONNECTION_OVERVIEW.search(text) and (not topics or re.search(r"세\s*가지|3\s*가지", text))):
         return _MULTIPLE_CONNECTIONS
     if topics == ["Runner"] and (re.search(r"doctor|닥터", text, re.I)
             or (text.startswith(f"{_RUNNER_SEQUENCE}:") and re.search(r"4\s*(?:번\s*째|단계)|네\s*번째", text))):
         return _RUNNER_DOCTOR
-    if topics == ["Runner"] and _RUNNER_SEQUENCE_WORD.search(text):
+    if topics == ["Runner"] and (_RUNNER_SEQUENCE_WORD.search(text) or (
+            routing_enabled() and guide_search_mode() == "C2" and procedure_heading(text))):
         return _RUNNER_SEQUENCE
-    if text.startswith(f"{_POLICY_TOPIC}:") or is_access_policy_question(text):
-        return _POLICY_TOPIC
     return topics[0] if len(topics) == 1 else None
 
 
@@ -167,16 +249,26 @@ def classify_rules(text: str, labels=()) -> dict:
     body = text.strip()
     if _OUT_OF_SCOPE.search(body) and not _DOMAIN.search(body):
         return _found(["out_of_scope"], [], [], "rules")
+    if latest_result_request(body):
+        return _found(["result"], _latest_aspects(body), [], "rules")
+    if public_flow_topic(body):
+        return _found(["guide"], [], [], "rules")
+    if (_PLAN_COMPARE.search(body) or external_plan_question(body) or _REPORT_CONTENT.search(body)) and not _SCOPED.search(body) and mentioned_experiment(body) is None:
+        return _found(["guide"], [], [], "rules")
     if (is_access_policy_question(body)
             and not _SCOPED.search(body) and mentioned_experiment(body) is None
             and not _COMPOUND.search(body)):
         return _found(["guide"], [], [], "rules")
     # A request for an existing report is a read-only action, not a result summary
     # or a new experiment. Keep procedure and retention questions in the guide.
-    if (_REPORT_ITEM.search(body) and _REPORT_ACTION.search(body)
-            and not _REPORT_HOW.search(body) and not _POLICY_PERIOD.search(body)
+    if (_REPORT_ITEM.search(body) and (_REPORT_ACTION.search(body) or (_SCOPED.search(body) and re.search(r"확인|볼\s*수", body)))
+            and (not _REPORT_HOW.search(body) or _SCOPED.search(body) or re.search(r"생성된|준비된|저장된", body)) and not _POLICY_PERIOD.search(body)
             and not _COMPOUND.search(body)):
         return _found(["result"], ["report_download"], [], "rules")
+    if (re.search(r"(?:핵심|간단)\s*(?:결과|내용).*요약|결과.*핵심.*요약", body)
+            and not re.search(r"상세|전체|실행\s*기록|실패\s*문항|리포트|PDF|비용|성공률|응답\s*시간|지연", body, re.I)
+            and not _COMPOUND.search(body)):
+        return _found(["result"], ["concise_summary"], _labels(body, labels), "rules")
     if _EXPERIMENT_LIST.search(body) and not _COMPOUND.search(body):
         return _found(["experiments"], [], [], "rules")
     matched = set()
@@ -184,7 +276,8 @@ def classify_rules(text: str, labels=()) -> dict:
         matched.add("status")
     if _PREP.search(body):
         matched.add("prep")
-    statistics_question = any(pattern.search(body) for pattern in STATISTIC_PATTERNS.values())
+    statistics_question = bool(_SIGNIFICANCE.search(body)) or any(
+        pattern.search(body) for pattern in STATISTIC_PATTERNS.values())
     if _RESULT.search(body) or statistics_question or re.search(r"(?:그|아까)\s*(?:그\s*)?후보", body):
         matched.add("result")
     if _GUIDE.search(body):
@@ -202,6 +295,8 @@ def classify_rules(text: str, labels=()) -> dict:
         matched.discard("result")
     order = [name for name in ("result", "status", "guide", "prep") if name in matched]
     aspects = [name for name, pattern in _ASPECTS.items() if pattern.search(body)] if "result" in matched else []
+    if "result" in matched and _SIGNIFICANCE.search(body):
+        aspects.append("success_conclusion")
     return _found(order, aspects, _labels(body, labels), "rules")
 
 
@@ -282,6 +377,7 @@ class RouterState(TypedDict, total=False):
     audit_request_id: str | None
     text: str
     guide_text: str
+    last_connection: str | None
     context: dict
     intents: list[str]
     aspects: list[str]
@@ -290,6 +386,7 @@ class RouterState(TypedDict, total=False):
     route: str
     scope: dict
     conversation_context: dict
+    previous_draft: dict
     pending: list[str]
     current: str
     sections: list[dict]
@@ -357,6 +454,10 @@ def _handoff(state: RouterState) -> dict:
             "priority": scope.get("priority"), "candidates": scope.get("candidates", []),
             "aspects": scope.get("aspects", []),
         }
+    elif scope.get("draft_preferences"):
+        # A draft preference snapshot is not a saved experiment or approval.
+        preferences = scope["draft_preferences"]
+        section["draft"] = {key: preferences[key] for key in ("goal", "candidate_count", "metrics") if key in preferences}
     return section
 
 
@@ -393,7 +494,7 @@ def _resolve(state: RouterState) -> dict:
 
     previous = state.get("scope") or {}
     experiment = context.get("experiment_id") if type(context.get("experiment_id")) is int else None
-    if experiment is None and type(previous.get("experiment_id")) is int:
+    if experiment is None and not latest_result_request(text) and type(previous.get("experiment_id")) is int:
         experiment = previous["experiment_id"]
     experiment = mentioned_experiment(text) or experiment
 
@@ -414,8 +515,9 @@ def _resolve(state: RouterState) -> dict:
     route = intents[0] if intents else "out_of_scope"
     message = ""
     if route in ("result", "status") and experiment is None:
-        message = "어느 실험인지 알려주세요. 화면에 열린 실험 번호와 함께 다시 물어봐 주세요."
-    if route == "result" and pointer and not candidates:
+        message = ("완료된 실험 결과를 찾지 못했어요. 실험을 완료한 후 다시 확인해 주세요."
+                   if latest_result_request(text) else "어느 실험인지 알려주세요. 화면에 열린 실험 번호와 함께 다시 물어봐 주세요.")
+    if route == "result" and pointer and not candidates and re.search(r"(?:그|아까|위)\s*(?:그\s*)?후보|걔", text):
         message = "어느 후보인지 알려주세요. 후보 A·B처럼 이름을 함께 말해 주세요."
     if route == "out_of_scope":
         message = LLM_FAILED if source.startswith("llm") else OUT_OF_SCOPE
@@ -427,14 +529,30 @@ def _resolve(state: RouterState) -> dict:
         goal_text = text[:500]
     keep_reference = route not in ("result", "prep")
     pending = [] if route in ("clarify", "out_of_scope") else list(intents)
+    previous_draft = dict(previous.get("draft_preferences") or {}) if experiment is None else {}
+    preferences = dict(previous_draft)
+    if route == "prep" and experiment is None:
+        if _PREP_START.search(text):
+            preferences["goal"] = re.sub(r"^(?:비교\s*목적\s*설정|목표\s*설정)\s*[:：]?\s*", "", text)[:200]
+        elif _DRAFT_GOAL.search(text) or _PRIORITY.search(text):
+            current = preferences.get("goal", "")
+            preferences["goal"] = (current + " / " + text if current and text not in current else current or text)[:200]
+        number = _DRAFT_COUNT.search(text)
+        if number:
+            preferences["candidate_count"] = 2 if re.search(r"두|2", number[1]) else 1
+        metrics = [name for name in ("success_rate", "cost_per_success", "latency_p50") if _ASPECTS[name].search(text)]
+        if metrics:
+            preferences["metrics"] = _unique([*preferences.get("metrics", []), *metrics])
     return {
         "route": route,
+        "previous_draft": previous_draft,
         "scope": {"experiment_id": experiment, "labels": labels,
                   "candidates": [c for c in previous.get("candidates", []) if c in labels] if keep_reference else candidates,
                   "aspects": previous.get("aspects", []) if keep_reference else aspects,
                   "intent": intents[0] if intents else previous.get("intent"),
                   "guide_topic": _guide_topic(state.get("guide_text") or text) if route == "guide" else None,
-                  "priority": (state.get("conversation_context") or {}).get("priority"), "goal_text": goal_text},
+                  "priority": (state.get("conversation_context") or {}).get("priority"), "goal_text": goal_text,
+                  "draft_preferences": preferences},
         "aspects": aspects,
         "candidates": candidates,
         "pending": pending,
@@ -498,6 +616,61 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
         text = state["text"]
         labels = [label for label in (state.get("context") or {}).get("labels") or [] if isinstance(label, str)]
         found = classify_rules(text, labels)
+        context = state.get("conversation_context") or {}
+        experiment = (state.get("context") or {}).get("experiment_id")
+        topic = context.get("guide_topic")
+        previous_intent = context.get("previous_intent")
+
+        def selected(intent, aspects=(), query=text):
+            return {"intents": [intent], "guide_text": query, "aspects": list(aspects),
+                    "candidates": _labels(text, labels) if intent == "result" else [], "source": "rules"}
+
+        # Explicit personal-result reads must never be converted to public FAQ probes.
+        if latest_result_request(text):
+            return selected("result", _latest_aspects(text))
+        # An independent public workflow question wins over stale guide topics,
+        # but does not change the user's saved or unsaved experiment state.
+        flow = public_flow_topic(text)
+        if readers.guide is not None and flow:
+            # A subjectless post-registration question can refer specifically
+            # to the explicitly established file-spec method.
+            if flow == "experiment_readiness" and topic == "파일 명세" and "에이전트" not in text:
+                return selected("guide", query=f"파일 명세: 등록 후 비교 실험 준비 {text}")
+            return selected("guide")
+        # The unsaved draft survives a guide question in the same conversation.
+        scope = state.get("scope") or {}
+        draft = scope.get("draft_preferences") if scope.get("experiment_id") is None else None
+        if (not experiment and mentioned_experiment(text) is None and not _SCOPED.search(text)
+                and "out_of_scope" not in found["intents"] and not is_access_policy_question(text)):
+            if _PACK_CHOICE.search(text) and _PACK_QUESTION.search(text):
+                goal = (draft or {}).get("goal", "")
+                query = f"시험 문제 세트 선택: {text}" + (f" / 비교 목표: {goal}" if goal else "")
+                return selected("guide", query=query)
+            if draft and not _GUIDE.search(text) and not re.search(r"방법|사용법|절차", text) and (_DRAFT_FINAL.search(text) or _PREP_EDIT.search(text) or _DRAFT_GOAL.search(text) or _DRAFT_COUNT.search(text)
+                    or _PRIORITY.search(text) or (_DRAFT_METRICS.search(text) and any(
+                        _ASPECTS[name].search(text) for name in ("success_rate", "cost_per_success", "latency_p50")))):
+                return selected("prep")
+        if routing_enabled() and "out_of_scope" not in found["intents"] and not _COMPOUND.search(text):
+            rewritten = _context_guide(text, topic, state.get("last_connection"))
+            if rewritten and mentioned_experiment(text) is None and not _SCOPED.search(text):
+                return selected("guide", query=rewritten)
+            if not experiment and (_PREP_START.search(text) or (previous_intent == "prep" and _PREP_EDIT.search(text))):
+                return selected("prep")
+            if experiment and previous_intent == "result" and not is_access_policy_question(text):
+                if _REPORT_ITEM.search(text) and _REPORT_ACTION.search(text) and re.search(r"생성된|해당|그\s*리포트|그\s*실험", text):
+                    return selected("result", ["report_download"])
+                if _SIGNIFICANCE.search(text):
+                    metrics = [a for a in context.get("aspects", [])
+                               if a in ("success_rate", "cost_per_success", "latency_p50")]
+                    if "success_rate" in metrics or not metrics:
+                        metrics.append("success_conclusion")
+                    return selected("result", metrics)
+                if _ASPECTS["hold_reason"].search(text):
+                    return selected("result", ["hold_reason"])
+                if re.search(r"추가\s*실험.*필요|추가\s*실험.*해야", text):
+                    return selected("result", ["next_experiment"])
+                if "result" in found["intents"] and not _CONNECTION_GUIDE.search(text):
+                    return {**selected("result", found["aspects"]), "candidates": found["candidates"]}
         # Explicit draft creation is an action, not a guide lookup. Preserve
         # "초안 만드는 방법" as a usage question and all existing scope checks.
         if (routing_enabled() and not _COMPOUND.search(text)
@@ -606,19 +779,16 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
         section = _guide_section(state, readers)
         updates = {"sections": [*(state.get("sections") or []), section]}
         if routing_enabled():
-            # Preserve only a grounded previous guide topic. An unsuccessful
-            # guide turn must not seed the next request with stale context.
-            from slotagent.chatbot.guide_hybrid import RANGES
-
+            # A retrieved FAQ is evidence, not user intent. Only a topic
+            # established by the question or a validated contextual rewrite
+            # can seed subsequent turns. A failed retrieval clears it.
             data = section.get("data") or {}
             scope = dict(state.get("scope") or {})
             if not data.get("found"):
                 scope["guide_topic"] = None
-            elif not scope.get("guide_topic") and data.get("citations"):
-                heading = data["citations"][0].get("heading", "")
-                inferred = _guide_topic(heading)
-                if inferred in RANGES or inferred in _GUIDE_CONTEXT_TOPICS:
-                    scope["guide_topic"] = inferred
+            topic = scope.get("guide_topic")
+            if data.get("found") and topic in (*_GUIDE_TOPICS, _RUNNER_SEQUENCE, _RUNNER_DOCTOR):
+                updates["last_connection"] = "Runner" if topic in (_RUNNER_SEQUENCE, _RUNNER_DOCTOR) else topic
             updates["scope"] = scope
         return updates
 
@@ -628,10 +798,52 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
         return {"sections": [*(state.get("sections") or []), section]}
 
     def handoff(state: RouterState) -> dict:
-        return {
-            "sections": [*(state.get("sections") or []), _handoff(state)],
+        section = _handoff(state)
+        updates = {
+            "sections": [*(state.get("sections") or []), section],
             "next_action": {"label": "실험 준비 화면", "href": LINKS["prep"]},
         }
+        scope = state.get("scope") or {}
+        preferences = scope.get("draft_preferences") or {}
+        if scope.get("experiment_id") is None and preferences:
+            metric_names = _DRAFT_METRIC_NAMES
+            # Intermediate turns update only the conversation state. A transfer button
+            # and complete summary appear when the user explicitly asks for the draft.
+            if not _DRAFT_FINAL.search(state["text"]) or re.search(r"방법|사용법|절차", state["text"]):
+                previous = state.get("previous_draft") or {}
+                lines = []
+                goal = preferences.get("goal")
+                old_goal = previous.get("goal")
+                if goal and goal != old_goal:
+                    addition = goal[len(old_goal) + 3:] if old_goal and goal.startswith(old_goal + " / ") else goal
+                    if not old_goal:
+                        subject = re.sub(r"\s*비교하고\s*싶(?:어요|어|습니다|다)[.!?\s]*$", "", addition)
+                        lines.append(f"좋아요. {subject} 비교하도록 설정했어요." if subject != addition else f"좋아요. 비교할 내용을 정했어요: {addition}")
+                    elif re.search(r"성공률.*유지.*비용.*(?:줄이|절감)", addition):
+                        lines.append("성공률을 최대한 유지하면서 비용을 줄이는 목표로 반영했어요.")
+                    else:
+                        lines.append(f"목표에 반영했어요: {addition}")
+                count = preferences.get("candidate_count")
+                if count and count != previous.get("candidate_count"):
+                    lines.append(f"기준 1개와 후보 {count}개를 비교하도록 설정했어요.")
+                added = [m for m in preferences.get("metrics", []) if m not in previous.get("metrics", [])]
+                if added:
+                    names = ", ".join(metric_names[m] for m in added)
+                    lines.append(f"평가 지표로 {names}을 비교할게요." if len(added) > 1 else f"평가 지표에 {names}도 추가했어요.")
+                section["handed_off"] = False
+                updates["next_action"] = None
+                updates["message"] = "\n".join(lines) or "이미 반영된 조건이에요. 다른 조건을 알려주시거나 실험 초안을 요청해 주세요."
+                return updates
+            lines = ["대화에서 요청하신 실험 초안 조건을 정리했어요. 아직 저장하거나 실행하지 않았습니다."]
+            if preferences.get("goal"):
+                lines.append(f"비교 목표: {preferences['goal']}")
+            if preferences.get("candidate_count"):
+                lines.append(f"비교 구성: 기준 1개 + 후보 {preferences['candidate_count']}개")
+            if preferences.get("metrics"):
+                lines.append("평가 지표: " + ", ".join(metric_names[m] for m in preferences["metrics"]))
+            lines.append("실험 준비 화면에서 이 조건을 이어받을 수 있어요. 등록된 에이전트·슬롯·후보·평가팩을 직접 선택한 뒤 시험 규모를 확인하고 저장해 주세요.")
+            updates["message"] = "\n".join(lines)
+        return updates
 
     graph = StateGraph(RouterState)
     graph.add_node("restore_context", _restore_context)

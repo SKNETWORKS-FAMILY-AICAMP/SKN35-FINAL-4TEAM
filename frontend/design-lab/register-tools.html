@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SlotAgent · 설정 파일 등록 2단계(도구 확인) 3안</title>
+<style>
+:root{--bg:#f3f7fd;--card:#fff;--ink:#071a38;--ink2:#33445f;--muted:#56657f;--line:#d9e3f1;--brand:#315fdf;--brandSoft:#eaf1ff;--green:#1d6e4f;--greenSoft:#e6f5ee;--amber:#8a5a10;--amberSoft:#fff4e0;--subtle:#f4f8fe}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#e8eef7;color:var(--ink);font-family:Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-size:15px;line-height:1.55;word-break:keep-all}
+button{font:inherit;color:inherit;cursor:pointer}
+.page{max-width:1180px;margin:0 auto;padding:36px 28px 80px}
+.page>h1{font-size:28px;letter-spacing:-.03em;margin:0 0 8px}
+.intro{color:var(--muted);font-size:14px;margin:0 0 18px;max-width:74em}
+.box{background:var(--card);border-radius:16px;padding:18px 22px;box-shadow:inset 0 0 0 1px var(--line);margin-bottom:44px}
+.box h2{font-size:16px;margin:0 0 8px}.box ul{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px;color:var(--ink2)}
+.opt{margin-bottom:76px}
+.opt-head{margin-bottom:14px}.opt-head .tag{font-size:13px;font-weight:800;color:var(--brand)}
+.opt-head h2{font-size:24px;letter-spacing:-.03em;margin:4px 0 6px}.opt-head p{margin:0;color:var(--muted);font-size:14px;max-width:72em}
+.screen{background:var(--bg);border-radius:18px;padding:28px 32px;box-shadow:0 30px 60px -32px rgb(7 26 56/30%),inset 0 0 0 1px var(--line)}
+.steps{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px;font-size:13px;font-weight:700;color:var(--muted)}
+.steps span{display:flex;align-items:center;gap:6px}.steps i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.steps .done i{background:var(--green);color:#fff;box-shadow:none}.steps .on{color:var(--ink)}.steps .on i{background:var(--ink);color:#fff;box-shadow:none}
+h3.t{font-size:24px;letter-spacing:-.03em;margin:0 0 6px}
+.lead{color:var(--muted);margin:0 0 18px;font-size:14.5px;max-width:50em}
+.panel{background:var(--card);border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);padding:20px 22px}
+.panel+.panel{margin-top:14px}
+h4{margin:0 0 4px;font-size:16px}
+.muted{color:var(--muted)}.small{font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);padding:14px 16px}
+.kpi small{display:block;color:var(--muted);font-size:12.5px}.kpi b{font-size:24px;letter-spacing:-.02em}
+.kpi.w b{color:var(--amber)}
+.tool{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.tool:first-child{border-top:0}
+.tool code{font-family:Consolas,"D2Coding",monospace;font-size:13.5px;color:var(--ink)}
+.svc{font-size:12px;color:var(--muted);min-width:70px}
+.tool .seg{margin-left:auto}
+.seg{display:inline-flex;padding:3px;border-radius:10px;background:var(--subtle);gap:2px}
+.seg button{border:0;background:none;padding:5px 11px;border-radius:8px;font-size:13px;font-weight:700;color:var(--muted)}
+.seg button.on.r{background:#fff;color:var(--green);box-shadow:0 1px 3px rgb(7 26 56/12%)}
+.seg button.on.w{background:#fff;color:var(--amber);box-shadow:0 1px 3px rgb(7 26 56/12%)}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--subtle);color:var(--ink2);white-space:nowrap}
+.chip.r{background:var(--greenSoft);color:var(--green)}.chip.w{background:var(--amberSoft);color:var(--amber)}.chip.q{background:#fde8e8;color:#a3342c}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.pick{text-align:left;border:0;background:var(--card);border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);padding:16px;display:flex;flex-direction:column;gap:4px}
+.pick.on{box-shadow:inset 0 0 0 2px var(--brand);background:#fafcff}
+.pick b{font-size:15px}.pick p{margin:0;font-size:13px;color:var(--ink2)}
+.ok{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--greenSoft);color:var(--ink2);font-size:13.5px;margin-top:14px}
+.ok b{color:var(--green)}
+.warn{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--amberSoft);color:var(--ink2);font-size:13.5px;margin-bottom:14px}
+details.more{margin-top:10px;font-size:14px}details.more summary{cursor:pointer;color:var(--brand);font-weight:700;width:fit-content}
+.cloud{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;max-height:180px;overflow:auto}
+.cloud code{font-family:Consolas,monospace;font-size:12px;padding:3px 8px;border-radius:999px;background:var(--subtle);color:var(--ink2)}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:11px;padding:11px 18px;font-weight:800;font-size:14px;background:var(--ink);color:#fff;white-space:nowrap}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.check{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:600;margin-top:14px}
+/* 2안 */
+.svc-row{border-top:1px solid var(--line)}.svc-row:first-of-type{border-top:0}
+.svc-row>summary{display:flex;align-items:center;gap:10px;padding:13px 4px;cursor:pointer;list-style:none;font-size:15px}
+.svc-row>summary::-webkit-details-marker{display:none}
+.svc-row>summary b{min-width:110px}.svc-row>summary .small{white-space:nowrap}
+.svc-row>summary .arrow{margin-left:auto;color:var(--muted);transition:transform .2s}
+.svc-row[open]>summary .arrow{transform:rotate(90deg)}
+.svc-row .inner{padding:0 4px 12px 14px}
+.bar{flex:1;max-width:220px;height:8px;border-radius:4px;background:var(--greenSoft);overflow:hidden;display:flex}
+.bar i{display:block;height:100%;background:#d99a2b}
+.filter{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.filter input{flex:1;min-width:200px;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;font-size:14px}
+/* 3안 */
+.q{display:flex;gap:14px;align-items:flex-start}
+.q .n{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;background:var(--ink);color:#fff;font-size:14px}
+.q.done .n{background:var(--green)}
+.q .body{flex:1;min-width:0}
+.q h4{font-size:17px}
+.ans{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.wlist{display:grid;gap:6px;margin-top:10px}
+.wlist label{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--amberSoft);font-size:14px}
+.wlist label code{font-family:Consolas,monospace}
+.wlist label span{margin-left:auto;font-size:12.5px;color:var(--muted)}
+@media (max-width:860px){.kpis,.choice{grid-template-columns:1fr}.screen{padding:20px 16px}.tool{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>설정 파일 등록 · 2단계 "도구 확인" 3안</h1>
+  <p class="intro">/?view=register&amp;method=file&amp;rstep=1 화면을 다시 짠 데모예요. 도구 목록은 실제 예시 설정 파일(agent-spec.json)의 59개 그대로예요. 실제 파일에는 모든 도구에 읽기·쓰기가 적혀 있지만, "확인해 주세요" 상태를 보여 주려고 데모에서는 2개(<code>fetch_url</code>, <code>get_write_case</code>)를 비워 두었어요.</p>
+  <div class="box"><h2>지금 화면이 불편한 이유</h2><ul>
+    <li><b>도구 59개가 한 줄씩, 줄마다 선택 상자가 있어요.</b> 파일에 이미 읽기·쓰기가 적혀 있는데도 59번 훑어 내려가야 해요.</li>
+    <li><b>정말 봐야 할 것이 묻혀요.</b> 실제로 무언가를 바꾸는 도구 6개와 아직 정해지지 않은 도구가, 보기만 하는 도구 51개 사이에 섞여 있어요.</li>
+    <li><b>무엇을 하는 단계인지 한 번에 안 읽혀요.</b> "정보를 읽나요, 실제로 바꾸나요?", "서비스 전체가 아니라 이 도구로 할 수 있는 일을 기준으로…" 같은 설명이 길어요.</li>
+    <li><b>마지막 확인 체크가 형식적이에요.</b> "도구의 읽기·쓰기 구분과 비교 방식을 확인했어요"를 체크해야 다음으로 가는데, 무엇을 확인한 건지 분명하지 않아요.</li>
+  </ul></div>
+
+  <section class="opt" data-opt="1">
+    <div class="opt-head"><span class="tag">1안 · 바꾸는 도구만 보여 주기</span><h2>"확인할 건 8개뿐이에요"</h2>
+      <p>숫자 요약 3개(전체 · 읽기만 · 바꾸는 도구)로 시작하고, <b>바꾸는 도구와 아직 모르는 도구만</b> 목록으로 보여 줘요. 보기만 하는 도구 51개는 "보기만 하는 도구 51개 보기"로 접어요. 그다음 <b>"바꾸는 도구는 시험할 때 어떻게 할까요?"</b> 질문 하나에 카드 두 개로 답해요. 지금 구조에서 가장 적게 바꾸고 가장 빨라져요.</p></div>
+    <div class="screen">
+      <div class="steps"><span class="done"><i>✓</i>에이전트 소개</span><span class="on"><i>2</i>도구 확인</span><span><i>3</i>등록 전 확인</span></div>
+      <h3 class="t">설정 파일에서 도구 59개를 찾았어요</h3>
+      <p class="lead">시험할 때 실제 메시지가 나가거나 데이터가 바뀌지 않도록, <b>무언가를 바꾸는 도구</b>만 확인해 주세요.</p>
+      <div class="kpis"><div class="kpi"><small>전체 도구</small><b data-n="all"></b></div><div class="kpi"><small>보기만 하는 도구</small><b data-n="read"></b></div><div class="kpi w"><small>무언가를 바꾸는 도구</small><b data-n="write"></b></div></div>
+      <div class="panel"><h4>확인이 필요한 도구</h4><p class="small muted" style="margin:0 0 6px">파일에 적힌 대로 골라 두었어요. 다르면 바꿔 주세요. 둘 다 하면 "바꿔요"로 골라요.</p><div data-list1></div>
+        <details class="more"><summary data-readsum></summary><div class="cloud" data-cloud1></div></details></div>
+      <div class="panel"><h4>바꾸는 도구는 시험할 때 어떻게 할까요?</h4><div class="choice">
+        <button class="pick on" type="button"><b>보내지 않고 기록만 하기 <span class="chip r">추천</span></b><p>가짜 도구로 바꿔서, 무엇을 보내려 했는지만 남겨요. 문제는 그대로 다 풀어요.</p></button>
+        <button class="pick" type="button"><b>바꾸는 일이 필요한 문제는 빼기</b><p>실제로 바뀌는 일은 없지만 문제 수가 줄어, 다른 결과와 비교하기 어려워요.</p></button></div>
+        <div class="ok">🛡️ <span><b>실제로는 아무것도 보내지 않아요.</b> 시험하는 동안 바꾸는 도구는 모두 가짜 도구로 바뀌어요.</span></div></div>
+      <div class="foot"><button class="btn ghost" type="button">이전</button><button class="btn" type="button" data-next1>다음 · 등록 전 확인</button></div>
+    </div>
+  </section>
+
+  <section class="opt" data-opt="2">
+    <div class="opt-head"><span class="tag">2안 · 서비스별로 묶어 보기</span><h2>GitHub 33개, Slack 6개… 서비스 단위로</h2>
+      <p>도구를 <b>서비스별 줄</b>로 묶고, 줄마다 "읽기 30 · 바꿈 4"와 비율 막대를 보여 줘요. 줄을 펼치면 그 서비스의 도구만 나오고, 도구마다 <b>[읽기 | 바꿈]</b> 토글로 고쳐요. 위쪽 검색과 "바꾸는 도구만 보기" 필터로 원하는 걸 바로 찾아요. 도구가 많은 팀이 꼼꼼히 확인할 때 좋아요.</p></div>
+    <div class="screen">
+      <div class="steps"><span class="done"><i>✓</i>에이전트 소개</span><span class="on"><i>2</i>도구 확인</span><span><i>3</i>등록 전 확인</span></div>
+      <h3 class="t">도구가 하는 일을 확인해 주세요</h3>
+      <p class="lead">보기만 하는 도구인지, 무언가를 바꾸는(보내기·저장·수정) 도구인지 확인해요. 설정 파일에 적힌 대로 미리 골라 두었어요.</p>
+      <div class="warn" data-warn2>⚠️ <span></span></div>
+      <div class="panel"><div class="filter"><input placeholder="도구 이름으로 찾기" aria-label="도구 찾기" data-q2 /><div class="seg" data-f2><button class="on r" type="button" data-f="all">전체</button><button type="button" data-f="write">바꾸는 도구만</button><button type="button" data-f="unknown">미정만</button></div></div><div data-svc2></div></div>
+      <div class="panel"><h4>바꾸는 도구는 시험할 때</h4><div class="seg" style="margin-top:8px"><button class="on r" type="button">보내지 않고 기록만 (추천)</button><button type="button">필요한 문제 빼기</button></div><p class="small muted" style="margin:8px 0 0">가짜 도구로 바꿔 무엇을 보내려 했는지만 남겨요. 실제로는 아무것도 보내지 않아요.</p></div>
+      <div class="foot"><button class="btn ghost" type="button">이전</button><button class="btn" type="button" data-next2>다음</button></div>
+    </div>
+  </section>
+
+  <section class="opt" data-opt="3">
+    <div class="opt-head"><span class="tag">3안 · 질문 3개에 답하기</span><h2>예/아니요로 끝내는 확인</h2>
+      <p>목록 대신 <b>질문 세 개</b>를 차례로 물어요. ① 찾은 도구가 맞나요? ② 이 도구들은 무언가를 바꾸는 도구예요, 맞나요? (아니면 체크 해제) ③ 시험할 때 바꾸는 도구는 어떻게 할까요? 답한 질문은 초록으로 접혀요. 마지막 "확인했어요" 체크를 없애고, 질문에 답하는 것 자체가 확인이 돼요. 처음 쓰는 사람에게 가장 쉬워요.</p></div>
+    <div class="screen">
+      <div class="steps"><span class="done"><i>✓</i>에이전트 소개</span><span class="on"><i>2</i>도구 확인</span><span><i>3</i>등록 전 확인</span></div>
+      <h3 class="t">세 가지만 확인할게요</h3><p class="lead">시험할 때 실제로 무언가가 바뀌지 않도록 하려는 확인이에요.</p>
+      <div class="panel q done" data-q="1"><span class="n">✓</span><div class="body"><h4>설정 파일에서 도구 59개를 찾았어요. 맞나요?</h4><p class="small muted" style="margin:0">GitHub 33 · Slack 6 · SlotAgent 7 · 그 밖에 13 <a href="#" style="color:var(--brand)">목록 보기</a></p><div class="ans"><span class="chip r">네, 맞아요</span></div></div></div>
+      <div class="panel q" data-q="2"><span class="n">2</span><div class="body"><h4>아래 도구는 무언가를 바꾸는 도구예요. 맞나요?</h4><p class="small muted" style="margin:0">보내기·만들기·수정 같은 일을 해요. 보기만 하는 도구라면 체크를 풀어 주세요.</p><div class="wlist" data-wlist3></div>
+        <p class="small" style="margin:12px 0 0"><span class="chip q">미정 2개</span> <b>fetch_url</b>, <b>get_write_case</b>는 파일에 적혀 있지 않았어요. 바꾸는 도구라면 체크해 주세요.</p>
+        <div class="ans"><button class="btn" type="button" data-a3>네, 확인했어요</button></div></div></div>
+      <div class="panel q" data-q="3" style="opacity:.55"><span class="n">3</span><div class="body"><h4>시험할 때 바꾸는 도구는 어떻게 할까요?</h4><div class="choice"><button class="pick on" type="button"><b>보내지 않고 기록만 하기 <span class="chip r">추천</span></b><p>문제는 그대로 다 풀어요.</p></button><button class="pick" type="button"><b>필요한 문제는 빼기</b><p>문제 수가 줄어요.</p></button></div></div></div>
+      <div class="foot"><button class="btn ghost" type="button">이전</button><button class="btn" type="button" disabled data-next3>다음 · 등록 전 확인</button></div>
+    </div>
+  </section>
+</div>
+<script>
+const RAW = [["get_policy", "read", "slotagent"], ["get_write_case", "read", "github"], ["create_issue", "write", "github"], ["post_message", "write", "slack"], ["list_deployments", "read", "github"], ["list_releases", "read", "github"], ["get_operation_context", "read", "slotagent"], ["verify_operation", "read", "slotagent"], ["read_source_a", "read", "slotagent"], ["read_source_b", "read", "slotagent"], ["list_sources", "read", "slotagent"], ["get_assignment", "read", "slotagent"], ["list_backup_records", "read", "backup"], ["list_scheduled_jobs", "read", "scheduler"], ["list_job_runs", "read", "scheduler"], ["slack_search", "read", "slack"], ["slack_replies", "read", "slack"], ["list_failed_messages", "read", "queue"], ["list_processing_receipts", "read", "queue"], ["redrive_messages", "write", "queue"], ["slack_message", "read", "slack"], ["update_message", "write", "slack"], ["reply_message", "write", "slack"], ["list_change_events", "read", "calendar"], ["list_monitor_alerts", "read", "monitor"], ["list_alert_silences", "read", "monitor"], ["create_silence", "write", "monitor"], ["list_cost_records", "read", "billing"], ["list_runtime_assets", "read", "inventory"], ["list_security_advisories", "read", "github"], ["get_runtime_sbom", "read", "inventory"], ["list_security_issues", "read", "github"], ["get_business_context", "read", "github"], ["list_issues", "read", "github"], ["get_execution_logs", "read", "github"], ["list_issue_links", "read", "github"], ["query_issue_ids", "read", "github"], ["list_error_events", "read", "github"], ["list_request_samples", "read", "github"], ["list_latency_samples", "read", "github"], ["list_incident_windows", "read", "github"], ["list_config_layers", "read", "github"], ["read_request_spans", "read", "github"], ["list_deployment_checks", "read", "github"], ["read_repository_access", "read", "github"], ["read_raw_logs", "read", "github"], ["list_issue_routes", "read", "github"], ["list_incident_events", "read", "github"], ["list_service_dependencies", "read", "github"], ["get_service_state", "read", "github"], ["read_code_at_commit", "read", "github"], ["get_incident_detail", "read", "github"], ["fetch_url", "read", "github"], ["list_version_history", "read", "github"], ["read_deployment_fields", "read", "github"], ["read_notification_route", "read", "github"], ["read_incident_aliases", "read", "github"], ["get_request_clarification", "read", "github"], ["list_request_outcomes", "read", "github"]];
+const UNKNOWN = ["fetch_url", "get_write_case"];
+const SVC = { github: "GitHub", slack: "Slack", slotagent: "SlotAgent", backup: "백업", scheduler: "예약 작업", queue: "큐", calendar: "일정", monitor: "모니터링", billing: "비용", inventory: "자산" };
+const tools = RAW.map(([name, access, service]) => ({ name, access: UNKNOWN.includes(name) ? "unknown" : access, service }));
+const count = (a) => tools.filter((t) => t.access === a).length;
+const seg = (t) => `<span class="seg"><button type="button" class="${t.access === "read" ? "on r" : ""}" data-set="read" data-t="${t.name}">보기만</button><button type="button" class="${t.access === "write" ? "on w" : ""}" data-set="write" data-t="${t.name}">바꿔요</button></span>`;
+const row = (t) => `<div class="tool"><span class="svc">${SVC[t.service] ?? t.service}</span><code>${t.name}</code>${t.access === "unknown" ? '<span class="chip q">확인해 주세요</span>' : ""}${seg(t)}</div>`;
+function render() {
+  // 1안
+  document.querySelector('[data-n="all"]').textContent = tools.length + "개";
+  document.querySelector('[data-n="read"]').textContent = count("read") + "개";
+  document.querySelector('[data-n="write"]').textContent = count("write") + "개";
+  document.querySelector("[data-list1]").innerHTML = tools.filter((t) => t.access !== "read" || t._touched).map(row).join("");
+  document.querySelector("[data-readsum]").textContent = `보기만 하는 도구 ${tools.filter((t) => t.access === "read" && !t._touched).length}개 보기`;
+  document.querySelector("[data-cloud1]").innerHTML = tools.filter((t) => t.access === "read" && !t._touched).map((t) => `<code>${t.name}</code>`).join("");
+  document.querySelector("[data-next1]").disabled = count("unknown") > 0;
+  // 2안
+  const q = (document.querySelector("[data-q2]").value || "").toLowerCase();
+  const f = document.querySelector("[data-f2] .on").dataset.f;
+  const groups = {};
+  tools.forEach((t) => (groups[t.service] ??= []).push(t));
+  document.querySelector("[data-svc2]").innerHTML = Object.entries(groups).sort((a, b) => b[1].length - a[1].length).map(([s, list]) => {
+    const shown = list.filter((t) => t.name.includes(q) && (f === "all" || t.access === f));
+    if (!shown.length) return "";
+    const w = list.filter((t) => t.access === "write").length, u = list.filter((t) => t.access === "unknown").length;
+    const open = (q || f !== "all" || u) ? " open" : "";
+    return `<details class="svc-row"${open}><summary><b>${SVC[s] ?? s}</b><span class="bar" aria-hidden="true"><i style="width:${(w / list.length) * 100}%"></i></span><span class="small muted">보기만 ${list.length - w - u} · 바꿈 ${w}${u ? ` · <span class="chip q">미정 ${u}</span>` : ""}</span><span class="arrow">›</span></summary><div class="inner">${shown.map(row).join("")}</div></details>`;
+  }).join("") || '<p class="small muted">찾는 도구가 없어요.</p>';
+  const warn = document.querySelector("[data-warn2]");
+  warn.hidden = !count("unknown"); warn.querySelector("span").innerHTML = `<b>${count("unknown")}개는 파일에 적혀 있지 않아요.</b> "미정만" 필터로 골라 확인해 주세요.`;
+  document.querySelector("[data-next2]").disabled = count("unknown") > 0;
+  // 3안
+  document.querySelector("[data-wlist3]").innerHTML = tools.filter((t) => t.access !== "read" || t._w3).map((t) => `<label><input type="checkbox" data-w3="${t.name}" ${t.access === "write" ? "checked" : ""}/><code>${t.name}</code><span>${SVC[t.service] ?? t.service}${t.access === "unknown" ? " · 미정" : ""}</span></label>`).join("");
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-set]");
+  if (b) { const t = tools.find((x) => x.name === b.dataset.t); t.access = b.dataset.set; t._touched = true; render(); return; }
+  const f = e.target.closest("[data-f2] button");
+  if (f) { f.parentElement.querySelectorAll("button").forEach((x) => x.className = x === f ? "on r" : ""); render(); return; }
+  const s = e.target.closest(".seg button"); if (s && !s.dataset.set) { s.parentElement.querySelectorAll("button").forEach((x) => x.className = x === s ? "on r" : ""); }
+  const p = e.target.closest(".pick"); if (p) p.parentElement.querySelectorAll(".pick").forEach((x) => x.classList.toggle("on", x === p));
+  if (e.target.closest("[data-a3]")) {
+    tools.forEach((t) => { if (t.access === "unknown") t.access = "read"; });
+    const q2 = document.querySelector('[data-q="2"]'); q2.classList.add("done"); q2.querySelector(".n").textContent = "✓";
+    q2.querySelector(".body").innerHTML = `<h4>바꾸는 도구 ${count("write")}개를 확인했어요</h4><div class="ans"><span class="chip w">${tools.filter((t) => t.access === "write").map((t) => t.name).join(" · ")}</span></div>`;
+    document.querySelector('[data-q="3"]').style.opacity = 1; document.querySelector("[data-next3]").disabled = false;
+  }
+});
+document.addEventListener("change", (e) => {
+  const c = e.target.closest("[data-w3]"); if (c) { const t = tools.find((x) => x.name === c.dataset.w3); t.access = c.checked ? "write" : "read"; t._w3 = true; }
+});
+document.querySelector("[data-q2]").addEventListener("input", render);
+render();
+</script>
+</body>
+</html>
