@@ -31,7 +31,7 @@ function ReadableAnswer({ text }: { text: string }) {
   return <p className="slotbot-readable-text"><InlineAnswer text={spaced} /></p>;
 }
 
-function ResultLine({ text }: { text: string }) {
+function ResultLine({ text, omitVerdict }: { text: string; omitVerdict?: string | null }) {
   const parts = text.split(" · ");
   if (parts.length < 2) return <InlineAnswer text={text} />;
   const difference = text.match(/성공률 차이 ([+-]?\d+(?:\.\d+)?)%p/);
@@ -41,7 +41,7 @@ function ResultLine({ text }: { text: string }) {
     : differenceValue > 0 ? "이번 실험에서는 후보의 성공률이 더 높았어요."
       : "이번 실험에서는 기준 에이전트의 성공률이 더 높았어요.";
   return <><strong className="slotbot-result-label">{parts[0]}</strong>
-    {parts.slice(1).map((part, i) => <span className="slotbot-result-detail" key={i}><InlineAnswer text={part} /></span>)}
+    {parts.slice(1).filter(part => part !== omitVerdict).map((part, i) => <span className="slotbot-result-detail" key={i}><InlineAnswer text={part} /></span>)}
     {explanation && <span className="slotbot-result-detail">{explanation}</span>}
   </>;
 }
@@ -274,6 +274,44 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
           </div>;
           const metrics = result.summary ? result.metrics.slice(0, 5) : result.metrics;
           const notes = result.summary ? result.notes.slice(0, 1) : result.notes;
+          // A request for the latest overall result should lead with the decision and
+          // comparisons. Preserve all stored evidence in a disclosure, not a second result.
+          const latestOverview = !result.focused && !result.diagnostic_only &&
+            /(?:최근|마지막)(?:에)?\s*(?:완료한\s*)?실험(?:의)?\s*결과/.test(question) &&
+            !/상세|전체|실행\s*기록|실패\s*(?:문항|시행)/.test(question);
+          const comparisonMetrics = result.metrics.filter(line =>
+            /^후보 .+ − 기준 .+ · (?:성공률 차이|성공 1건당 (?:풀이 )?비용 차이|응답 시간 차이)/.test(line));
+          const overviewMetrics = comparisonMetrics.slice(0, 6);
+          const singlePair = new Set(comparisonMetrics.map(line => line.split(" · ")[0])).size === 1;
+          const oneType = result.notes.some(note => /템플릿\s*1개|평가 유형(?:이)?\s*1개/.test(note));
+          const missingInterval = comparisonMetrics.some(line => line.includes("신뢰구간 산출 불가"));
+          const trialDetails = result.trials.map((trial) => <details key={trial.trial_id}>
+            <summary>{trial.cited ? "리포트 근거" : "실행 사례"} · 과제 #{trial.task_id} · 시행 #{trial.trial_id} · 후보 {trial.label} · {trial.success ? "성공" : "실패"}</summary>
+            {trial.first_fail_type && <p>첫 실패 유형 {trial.first_fail_type}</p>}
+            {trial.outcome_reason === "agent_max_steps" && <p>종료 사유: 최대 실행 단계 초과</p>}
+            {trial.cost_krw != null && <p>기록된 시행 비용 {trial.cost_krw}원</p>}
+            {trial.tool_sec != null && <p>기록된 도구 사용 시간 {trial.tool_sec}초</p>}
+            {trial.steps.length ? <ol>{trial.steps.map((step) => <li key={step.seq}>
+              단계 {step.seq} · {step.kind} · {step.name ?? "이름 없음"} · {step.seconds}초{step.failed && <> · 오류 {step.error_code ?? "기록 있음"}</>}
+            </li>)}</ol> : <p>저장된 실행 단계가 없어요.</p>}
+          </details>);
+          if (latestOverview) return <div key="result">
+            <h3>실험 #{result.experiment_id} 핵심 결과</h3>
+            <p><strong>종합 판정</strong> {result.verdict ?? "리포트에 종합 판정이 없어요."}</p>
+            {overviewMetrics.length ? <ul className="slotbot-result-list">{overviewMetrics.map((line, i) =>
+              <li key={i}><ResultLine text={line.replace(/ \(신뢰구간 산출 불가\)/g, "")} omitVerdict={singlePair ? result.verdict : null} /></li>)}</ul>
+              : <p>저장된 비교 근거는 아래 상세 보기에서 확인할 수 있어요.</p>}
+            {oneType && missingInterval && <p>평가 유형이 1개뿐이라 결과가 다른 유형에서도 같을지 판단하기 어려워요.</p>}
+            {missingInterval && <p>결과 차이의 불확실성 범위(신뢰구간)를 계산할 수 없어요.</p>}
+            {download}
+            <details><summary>상세 수치 및 해석 유의사항</summary>
+              <ul className="slotbot-result-list">{result.metrics.map((line, i) => <li key={i}><ResultLine text={line} /></li>)}</ul>
+              {result.notes.map((note) => <p key={note}>{note}</p>)}
+            </details>
+            <details><summary>실행 기록 ({result.trials.length}건)</summary>
+              {trialDetails.length ? trialDetails : <p>확인할 수 있는 채점 기록이 없어요.</p>}
+            </details>
+          </div>;
           return <div key="result">
             {!result.diagnostic_only && <p><strong>판정</strong> {result.verdict ?? "리포트에 종합 판정이 없어요."}</p>}
             <h3>{result.diagnostic_only ? "결과 해석" : "근거 수치"}</h3>
@@ -294,16 +332,7 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
               </details>}
             {!result.diagnostic_only && <h3>실행 기록</h3>}
             {!result.diagnostic_only && result.trials.length === 0 && <p>확인할 수 있는 채점 기록이 없어요.</p>}
-            {result.trials.map((trial) => <details key={trial.trial_id}>
-              <summary>{trial.cited ? "리포트 근거" : "실행 사례"} · 과제 #{trial.task_id} · 시행 #{trial.trial_id} · 후보 {trial.label} · {trial.success ? "성공" : "실패"}</summary>
-              {trial.first_fail_type && <p>첫 실패 유형 {trial.first_fail_type}</p>}
-              {trial.outcome_reason === "agent_max_steps" && <p>종료 사유: 최대 실행 단계 초과</p>}
-              {trial.cost_krw != null && <p>기록된 시행 비용 {trial.cost_krw}원</p>}
-              {trial.tool_sec != null && <p>기록된 도구 사용 시간 {trial.tool_sec}초</p>}
-              {trial.steps.length ? <ol>{trial.steps.map((step) => <li key={step.seq}>
-                단계 {step.seq} · {step.kind} · {step.name ?? "이름 없음"} · {step.seconds}초{step.failed && <> · 오류 {step.error_code ?? "기록 있음"}</>}
-              </li>)}</ol> : <p>저장된 실행 단계가 없어요.</p>}
-            </details>)}
+            {trialDetails}
           </div>;
         })}
         {answer.next_action && (() => {

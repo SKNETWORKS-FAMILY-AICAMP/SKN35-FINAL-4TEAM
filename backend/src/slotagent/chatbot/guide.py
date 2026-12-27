@@ -42,6 +42,18 @@ _RUNNER_START_HEADINGS = (
     "연결 코드는 어디서 받고, 얼마나 쓸 수 있나요?",
     "doctor 는 무엇을 확인하나요?",
 )
+_RUNNER_RECAP_HEADINGS = (
+    "Runner를 사용하려면 무엇을 준비해야 하나요?",
+    "Runner 연결은 어떤 순서로 하나요?",
+    "doctor 는 무엇을 확인하나요?",
+    "login 이 실패해요. (LINK_CODE_INVALID 등)",
+)
+_FILE_RECAP_HEADINGS = (
+    "파일 명세를 어떻게 등록하나요?",
+    "GitHub에서 파일 명세를 가져올 수 있나요?",
+    "정식 실험 초안은 어떻게 만드나요?",
+    "처음 사용한다면 어떤 순서로 진행하나요?",
+)
 
 
 def _runner_start_request(question: str) -> bool:
@@ -73,10 +85,14 @@ def _focused_headings(question: str) -> tuple[str, ...]:
         return ("정식 리포트에서 무엇을 확인할 수 있나요?",)
     if question.startswith("Runner login 연결 코드 인증 오류 해결:"):
         return ("login 이 실패해요. (LINK_CODE_INVALID 등)", "doctor 는 무엇을 확인하나요?")
+    if question.startswith("Runner 연결 순서:") and re.search(r"정리|전체", question.partition(":")[2]):
+        return _RUNNER_RECAP_HEADINGS
     if question.startswith("Runner 연결 순서:") and re.search(r"정리|전체|처음|아까|돌아가", question):
         return ("Runner 연결은 어떤 순서로 하나요?", "Runner를 사용하려면 무엇을 준비해야 하나요?", "doctor 는 무엇을 확인하나요?")
     if question.startswith("파일 명세: GitHub JSON YAML 가져오기"):
         return ("GitHub에서 파일 명세를 가져올 수 있나요?", "파일 명세 연결: JSON 또는 YAML만 올리면 되나요?")
+    if question.startswith("파일 명세: 등록부터 비교 실험까지 전체 순서"):
+        return _FILE_RECAP_HEADINGS
     if question.startswith("파일 명세: 등록") and re.search(r"비교 실험", question):
         return ("파일 명세를 어떻게 등록하나요?", "정식 실험 초안은 어떻게 만드나요?", "처음 사용한다면 어떤 순서로 진행하나요?")
     if _runner_start_request(question):
@@ -322,6 +338,27 @@ def retrieve(query: dict) -> dict:
                 return {**data, "answer": "\n".join(pair), "generation_status": "extractive_comparison",
                         "authoritative_guide": True}
     text = query.get("text", "")
+    headings = {hit.section.heading for hit in hits}
+    # Preserve the full, retrieved procedure for a contextual recap. In particular,
+    # the generator must not drop preparation, troubleshooting or an approval step.
+    if text.startswith("Runner 연결 순서:") and headings == set(_RUNNER_RECAP_HEADINGS):
+        return {**data, "authoritative_guide": True, "answer":
+                "Runner 연결부터 실행까지의 순서예요.\n"
+                "1. 준비: Runner 에이전트, 실행 PC의 SlotAgent backend 폴더와 uv, 본인의 모델 API 키, MCP 설정 파일을 준비하세요. 인증정보는 Runner PC에만 두세요.\n"
+                "2. 연결 코드: 웹의 내 에이전트에서 연결 코드 받기를 누르세요. 10분 내 한 번만 쓸 수 있어요.\n"
+                "3. 로그인: 같은 PowerShell 창에서 모델 API 키를 설정하고 login을 실행한 뒤 코드를 붙여 넣으세요.\n"
+                "4. 연결 검증: 같은 서버 주소와 프로필, MCP 설정 파일로 doctor를 실행해 모든 항목이 PASS인지 확인하세요.\n"
+                "5. 오류 발생 시: LINK_CODE_INVALID는 새 연결 코드로 다시 login 하세요. doctor 실패 시 토큰·API 키·MCP 인증 환경을 점검하고 doctor를 다시 실행하세요.\n"
+                "6. 실행: 모든 점검이 통과하고 실험 작업이 배정되면 run으로 시행을 실행해 결과를 제출하세요."}
+    if text.startswith("파일 명세: 등록부터 비교 실험까지 전체 순서") and headings == set(_FILE_RECAP_HEADINGS):
+        return {**data, "authoritative_guide": True, "answer":
+                "파일 명세 등록부터 결과 확인까지의 순서예요.\n"
+                "1. 홈에서 새 비교를 시작하고 파일 업로드로 연결을 선택하세요.\n"
+                "2. 명세 준비: JSON 또는 YAML 예시를 수정해 직접 업로드하거나 공개 GitHub의 명세 파일을 가져오세요. 비공개 저장소는 직접 업로드하고, 명세에는 API 키나 토큰을 넣지 마세요.\n"
+                "3. 이름·업무 목적·모델·도구 정보와 읽기/쓰기 구분을 확인한 뒤 등록하세요.\n"
+                "4. 비교 가능한 슬롯과 후보를 고르고 평가팩을 선택하세요. 화면의 비교 제한도 확인하세요.\n"
+                "5. 실험 계획에서 문항 수·반복 횟수·예산을 확인한 뒤 초안을 저장하세요. 초안 저장만으로 실행되지 않아요.\n"
+                "6. 실행 화면에서 확인 후 실행을 시작하고, 채점·통계 분석이 끝나면 결과와 리포트를 확인하세요."}
     if _runner_start_request(text) and {hit.section.heading for hit in hits} == set(_RUNNER_START_HEADINGS):
         # Ground the whole linking sequence in the three retrieved public FAQs,
         # rather than letting the generator stop after obtaining a connection code.

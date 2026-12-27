@@ -58,7 +58,14 @@ def test_runner_context(conversation):
     assert all(word in data["answer"] for word in ("login", "doctor", "MCP", "오류 코드"))
     assert all(word in data["answer"] for word in ("LINK_CODE_INVALID", "10분", "같은 프로필", "PASS"))
     assert "doctor 는 무엇을 확인하나요?" in headings(auth)
-    assert "Runner 연결은 어떤 순서로 하나요?" in headings(ask("지금까지 설명한 내용을 실행 순서대로 정리해줘"))
+    recap = ask("지금까지 설명한 내용을 실행 순서대로 정리해줘.")
+    assert {"Runner 연결은 어떤 순서로 하나요?", "Runner를 사용하려면 무엇을 준비해야 하나요?",
+            "doctor 는 무엇을 확인하나요?", "login 이 실패해요. (LINK_CODE_INVALID 등)"} == headings(recap)
+    data = recap["sections"][0]["data"]
+    assert data["authoritative_guide"]
+    answer = data["answer"]
+    assert all(word in answer for word in ("backend", "uv", "MCP 설정 파일", "같은 서버 주소와 프로필", "LINK_CODE_INVALID", "PASS", "doctor를 다시 실행", "작업이 배정되면 run"))
+    assert [line[0] for line in answer.splitlines() if line[0].isdigit()] == list("123456")
 
 
 def test_file_context(conversation):
@@ -72,7 +79,15 @@ def test_file_context(conversation):
     assert "Runner" not in answer and "experiment" not in answer
     ask("JSON 말고 YAML도 가능해?")
     assert "정식 실험 초안은 어떻게 만드나요?" in headings(ask("등록이 완료되면 바로 비교 실험을 할 수 있어?"))
-    assert "처음 사용한다면 어떤 순서로 진행하나요?" in headings(ask("처음 사용하는 사람도 따라 할 수 있도록 전체 과정을 알려줘."))
+    recap = ask("처음 사용하는 사람도 따라 할 수 있도록 전체 과정을 알려줘.")
+    assert {"파일 명세를 어떻게 등록하나요?", "GitHub에서 파일 명세를 가져올 수 있나요?",
+            "정식 실험 초안은 어떻게 만드나요?", "처음 사용한다면 어떤 순서로 진행하나요?"} == headings(recap)
+    data = recap["sections"][0]["data"]
+    assert data["authoritative_guide"]
+    answer = data["answer"]
+    assert all(word in answer for word in ("JSON 또는 YAML", "공개 GitHub", "비공개 저장소", "읽기/쓰기", "슬롯과 후보", "평가팩", "예산", "초안 저장만으로 실행되지 않아요", "리포트"))
+    assert [line[0] for line in answer.splitlines() if line[0].isdigit()] == list("123456")
+    assert answer.index("파일 업로드") < answer.index("등록하세요") < answer.index("초안을 저장") < answer.index("실행을 시작")
 
 
 def test_unscoped_draft_retains_conditions_without_execution(conversation):

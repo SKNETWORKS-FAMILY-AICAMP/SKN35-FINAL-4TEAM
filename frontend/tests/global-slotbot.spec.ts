@@ -387,6 +387,45 @@ test("structured membership table and focused result avoid unrelated cards", asy
   await expect(actions).toHaveCSS("margin-top", "14px");
 });
 
+test("latest overall results show the decision first and preserve raw evidence in disclosures", async ({ page }) => {
+  await mockApi(page, () => 10, []);
+  const technical = "템플릿 1개라 신뢰구간을 낼 수 없음(구간 −100~+100%p는 측정값 아님)";
+  await page.route("**/api/chat/ask", route => route.fulfill({json: {
+    thread_id: thread, message: "", next_action: null, sections: [{kind: "result", available: true, data: {
+      experiment_id: 20, analysis_id: 11, report_ids: [14], verdict: "판단 보류",
+      metrics: ["후보 B − 기준 A · 성공률 차이 +0.0%p (신뢰구간 산출 불가) · 기준 A 100.00% · 후보 B 100.00% · 판단 보류", "GITHUB_LIVE_CHECK · 후보 A · 성공 1 / 1건"],
+      notes: [technical], trials: [{trial_id: 5045, task_id: 2273, label: "A", success: true, steps: []}],
+    }}],
+  }}));
+  await page.goto("/");
+  await page.getByRole("button", {name: "SlotBot에게 묻기", exact: true}).click();
+  const widget = page.getByRole("complementary", {name: "SlotBot 채팅"});
+  const ask = async (question: string) => {
+    await widget.getByRole("textbox", {name: "SlotBot에게 질문"}).fill(question);
+    await widget.getByRole("button", {name: "질문 보내기"}).click();
+    await expect(widget.getByRole("article").last().getByText("리포트 PDF 다운로드")).toBeVisible();
+    return widget.getByRole("article").last();
+  };
+  for (const question of ["내가 가장 최근에 완료한 실험 결과를 보여줘.", "그런데 내 최근 실험 결과는 어떻게 돼?"]) {
+    const result = await ask(question);
+    await expect(result.getByRole("heading", {name: "실험 #20 핵심 결과"})).toBeVisible();
+    await expect(result.getByText("종합 판정")).toBeVisible();
+    await expect(result.getByText("이번 실험에서 관측된 성공률은 같아요.").first()).toBeVisible();
+    await expect(result.getByText("평가 유형이 1개뿐이라 결과가 다른 유형에서도 같을지 판단하기 어려워요.")).toBeVisible();
+    await expect(result.getByText(technical, {exact: true})).not.toBeVisible();
+    await expect(result.getByText("GITHUB_LIVE_CHECK", {exact: true})).not.toBeVisible();
+    await expect(result.getByText(/시행 #5045/)).not.toBeVisible();
+    await result.getByText("상세 수치 및 해석 유의사항", {exact: true}).click();
+    await expect(result.getByText(technical, {exact: true})).toBeVisible();
+    await expect(result.getByText("GITHUB_LIVE_CHECK", {exact: true})).toBeVisible();
+    await result.getByText("실행 기록 (1건)", {exact: true}).click();
+    await expect(result.getByText(/시행 #5045/)).toBeVisible();
+  }
+  const detailed = await ask("최근 실험 결과 전체와 실행 기록을 상세하게 보여줘.");
+  await expect(detailed.getByText(technical, {exact: true})).toBeVisible();
+  await expect(detailed.getByText(/시행 #5045/)).toBeVisible();
+});
+
 test("numbered guidance and unsaved draft conditions stay readable in the chat", async ({ page }) => {
   let user = 10;
   await mockApi(page, () => user, []);
