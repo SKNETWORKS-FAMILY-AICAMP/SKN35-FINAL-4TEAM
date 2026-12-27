@@ -49,6 +49,8 @@ ASPECTS = (
     "next_experiment",
     "isolation_unverified",
     "overview",
+    "experiment_identity",
+    "concise_summary",
     "report_download",
 )
 MAX_INTENTS = 3
@@ -125,6 +127,13 @@ def latest_result_request(text: str) -> bool:
                 and not is_access_policy_question(text) and not re.search(r"목록|리스트|이력|내역", text))
 
 
+def _latest_aspects(text: str) -> list[str]:
+    # A completed-experiment identification is not a request for its result cards.
+    if re.search(r"완료한\s*실험", text) and not re.search(r"결과|요약|판정|지표|비용|성공률|응답\s*시간|리포트|상세|전체", text):
+        return ["experiment_identity"]
+    return ["overview"]
+
+
 def external_plan_question(text: str) -> bool:
     return bool(_EXTERNAL_PLAN.search(text) and _POLICY_PLAN.search(text))
 
@@ -142,6 +151,10 @@ def _context_guide(text: str, topic: str | None, last_connection: str | None) ->
     if _GUIDE_RETURN.search(text) and last_connection:
         topic = last_connection
     if topic in {"Runner", _RUNNER_SEQUENCE, _RUNNER_DOCTOR}:
+        if (not _CONNECTION_GUIDE.search(text) and "실험" not in text
+                and re.search(r"연결.*(?:정상|제대로|성공|됐|되었).*확인|연결\s*상태.*(?:확인|점검|검증)", text)
+                and not re.search(r"오류|실패|인증|전체|정리", text)):
+            return f"Runner doctor 점검: {text}"
         if re.search(r"파일\s*명세", text) and re.search(r"차이|비교", text):
             return (f"Runner, 파일 명세, 외부 API 연결 방식 차이: {text}"
                     if re.search(r"\bapi\b|세\s*가지|3\s*가지", text, re.I) else f"Runner와 파일 명세 비교: {text}")
@@ -222,7 +235,7 @@ def classify_rules(text: str, labels=()) -> dict:
     if _OUT_OF_SCOPE.search(body) and not _DOMAIN.search(body):
         return _found(["out_of_scope"], [], [], "rules")
     if latest_result_request(body):
-        return _found(["result"], ["overview"], [], "rules")
+        return _found(["result"], _latest_aspects(body), [], "rules")
     if (_PLAN_COMPARE.search(body) or external_plan_question(body) or _REPORT_CONTENT.search(body)) and not _SCOPED.search(body) and mentioned_experiment(body) is None:
         return _found(["guide"], [], [], "rules")
     if (is_access_policy_question(body)
@@ -235,6 +248,10 @@ def classify_rules(text: str, labels=()) -> dict:
             and (not _REPORT_HOW.search(body) or _SCOPED.search(body) or re.search(r"생성된|준비된|저장된", body)) and not _POLICY_PERIOD.search(body)
             and not _COMPOUND.search(body)):
         return _found(["result"], ["report_download"], [], "rules")
+    if (re.search(r"(?:핵심|간단)\s*(?:결과|내용).*요약|결과.*핵심.*요약", body)
+            and not re.search(r"상세|전체|실행\s*기록|실패\s*문항|리포트|PDF|비용|성공률|응답\s*시간|지연", body, re.I)
+            and not _COMPOUND.search(body)):
+        return _found(["result"], ["concise_summary"], _labels(body, labels), "rules")
     if _EXPERIMENT_LIST.search(body) and not _COMPOUND.search(body):
         return _found(["experiments"], [], [], "rules")
     matched = set()
@@ -583,7 +600,7 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
 
         # Explicit personal-result reads must never be converted to public FAQ probes.
         if latest_result_request(text):
-            return selected("result", ["overview"])
+            return selected("result", _latest_aspects(text))
         if routing_enabled() and "out_of_scope" not in found["intents"] and not _COMPOUND.search(text):
             rewritten = _context_guide(text, topic, state.get("last_connection"))
             if rewritten and mentioned_experiment(text) is None and not _SCOPED.search(text):

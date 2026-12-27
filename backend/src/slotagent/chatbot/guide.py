@@ -15,7 +15,7 @@ from pathlib import Path
 
 from rank_bm25 import BM25Okapi
 
-from slotagent.chatbot.policy_questions import HEADING, TOPIC, is_access_policy_question
+from slotagent.chatbot.policy_questions import HEADING, TOPIC, is_access_policy_question, same_history_period_question
 
 PUBLIC_MANUAL = "docs/chatbot/user-guide/slotagent_user_manual.md"
 TOP_K = 3
@@ -37,6 +37,14 @@ _API_RESULTS = "API A/B 비교에서 어떤 결과를 볼 수 있나요?"
 _API_LIMITS = "API 비교에서 왜 점수나 승자가 나오지 않나요?"
 
 
+def _runner_verification(question: str) -> bool:
+    return bool(
+        re.search(r"runner|러너", question, re.I)
+        and re.search(r"연결.*(?:정상|제대로|성공|됐|되었).*확인|연결\s*상태.*(?:확인|점검|검증)", question)
+        and not re.search(r"오류|실패|인증|전체|정리", question)
+    )
+
+
 def _focused_headings(question: str) -> tuple[str, ...]:
     """Keep the applicable connection-specific evidence together, not generic result/Trace FAQs."""
     if question.startswith(f"{TOPIC}:") or is_access_policy_question(question):
@@ -53,7 +61,7 @@ def _focused_headings(question: str) -> tuple[str, ...]:
         return ("GitHub에서 파일 명세를 가져올 수 있나요?", "파일 명세 연결: JSON 또는 YAML만 올리면 되나요?")
     if question.startswith("파일 명세: 등록") and re.search(r"비교 실험", question):
         return ("파일 명세를 어떻게 등록하나요?", "정식 실험 초안은 어떻게 만드나요?", "처음 사용한다면 어떤 순서로 진행하나요?")
-    if question.startswith("Runner doctor 점검:"):
+    if question.startswith("Runner doctor 점검:") or _runner_verification(question):
         return ("doctor 는 무엇을 확인하나요?",)
     methods = sum(bool(re.search(pattern, question, re.I)) for pattern in (r"파일\s*명세|구성\s*명세", r"runner|러너", r"외부\s*api|api\s*연결"))
     if ((not methods and re.search(r"연결\s*(?:방법|방식|종류)", question))
@@ -294,6 +302,16 @@ def retrieve(query: dict) -> dict:
                 return {**data, "answer": "\n".join(pair), "generation_status": "extractive_comparison",
                         "authoritative_guide": True}
     text = query.get("text", "")
+    if _runner_verification(text) and any(hit.section.heading == "doctor 는 무엇을 확인하나요?" for hit in hits):
+        return {**data, "authoritative_guide": True, "answer":
+                "Runner PC에서 login을 완료한 뒤 doctor를 실행해 주세요. "
+                "프로필·서명 키, 서버 주소·연결, Runner 토큰, 모델 API 키와 MCP 설정의 점검 항목이 모두 PASS이면 연결 검증을 통과한 것입니다. "
+                "doctor는 run 전에 실행하는 점검이므로 Runner가 작업을 실행 중일 필요는 없어요. "
+                "실패 코드가 있으면 해결 후 doctor를 다시 실행하고, 모두 통과한 뒤 run을 진행하세요."}
+    if same_history_period_question(text) and any(hit.section.heading == HEADING for hit in hits):
+        return {**data, "authoritative_guide": True, "answer":
+                "아니요. 일반 챗봇 대화 이력은 기간 제한 없이 유지됩니다. "
+                "다만 조회 권한이 없는 실험 데이터를 인용한 과거 답변은 보호됩니다."}
     # Short availability questions should not expand into an unrelated registration tutorial.
     if (re.search(r"github|깃허브", text, re.I)
             and re.search(r"사용할\s*수|가능|지원|쓸\s*수", text)

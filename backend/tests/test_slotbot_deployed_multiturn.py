@@ -47,7 +47,10 @@ def test_runner_context(conversation):
     assert "파일 명세:" in data["answer"] and "Runner:" in data["answer"]
     assert "외부 API" not in data["answer"]
     ask("Runner를 사용하려면 무엇을 준비해야 해?")
-    ask("연결이 제대로 됐는지 어떻게 확인해?")
+    check = ask("연결이 제대로 됐는지 어떻게 확인해?")
+    assert "doctor 는 무엇을 확인하나요?" in headings(check)
+    data = check["sections"][0]["data"]
+    assert data["authoritative_guide"] and "PASS" in data["answer"] and "실행 중일 필요는 없어요" in data["answer"]
     auth = ask("그 과정에서 인증 오류가 발생하면 어떻게 해야 해?")
     assert "login 이 실패해요. (LINK_CODE_INVALID 등)" in headings(auth)
     data = auth["sections"][0]["data"]
@@ -101,7 +104,9 @@ def test_latest_results_and_statistical_followups(conversation):
 def test_report_keeps_same_experiment_and_general_guide(conversation):
     ask, calls = conversation
     ask("최근 완료한 실험을 알려줘.", experiment_id=7)
+    assert calls[-1]["aspects"] == ["experiment_identity"]
     assert ask("그 실험의 핵심 결과를 요약해줘.")["route"] == "result"
+    assert calls[-1]["aspects"] == ["concise_summary"]
     assert ask("해당 결과를 리포트로 만들 수 있어?")["route"] == "result"
     assert "정식 리포트에서 무엇을 확인할 수 있나요?" in headings(ask("리포트에는 어떤 항목이 들어가?"))
     assert ask("그 실험의 리포트를 만들어줘.")["route"] == "result"
@@ -114,6 +119,9 @@ def test_policy_period_and_plan_summary(conversation):
     for question in ("무료 회원과 유료 회원은 어떤 차이가 있어?", "무료 회원은 실험 결과를 며칠 동안 볼 수 있어?",
                      "그 기간은 언제부터 계산되는 거야?", "챗봇 대화 이력도 같은 기간이 적용돼?"):
         assert "실험 결과와 리포트는 언제까지 조회할 수 있나요?" in headings(ask(question))
+    history = ask("챗봇 대화 이력도 같은 기간이 적용돼?")["sections"][0]["data"]
+    assert history["authoritative_guide"] and history["answer"].startswith("아니요.")
+    assert "기간 제한 없이" in history["answer"] and "조회 권한" in history["answer"]
     reply = ask("외부 에이전트 평가도 무료로 이용할 수 있어?")
     assert "Plus 구독 회원만" in reply["sections"][0]["data"]["answer"]
     summary = ask("지금까지 설명한 무료와 유료 회원의 차이를 표로 정리해줘.")
@@ -130,7 +138,13 @@ def test_policy_period_and_plan_summary(conversation):
 def test_connection_return_after_result(conversation):
     ask, calls = conversation
     ask("Runner 방식으로 에이전트를 연결하고 싶어.")
-    ask("연결이 정상적인지 확인하는 방법을 알려줘.")
+    verification = ask("연결이 정상적인지 확인하는 방법을 알려줘.")
+    assert "doctor 는 무엇을 확인하나요?" in headings(verification)
+    assert "PASS" in verification["sections"][0]["data"]["answer"]
+    assert verification["sections"][0]["query"]["text"].startswith("Runner doctor 점검:")
+    # The same unspecified question in another thread must not inherit Runner.
+    fresh = ask("연결이 정상적인지 확인하는 방법을 알려줘.", thread_id="other")
+    assert not any("Runner doctor 점검:" in section.get("query", {}).get("text", "") for section in fresh["sections"])
     assert ask("그런데 내 최근 실험 결과는 어떻게 돼?", experiment_id=7)["route"] == "result"
     assert ask("해당 실험의 리포트도 확인할 수 있어?")["route"] == "result"
     assert "Runner 연결은 어떤 순서로 하나요?" in headings(ask("다시 아까 이야기했던 연결 방식으로 돌아가자."))

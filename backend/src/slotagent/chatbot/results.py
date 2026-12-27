@@ -82,6 +82,19 @@ def answer(
     if analysis_id is None:
         return {"message": "최종 분석과 리포트가 아직 준비되지 않았어요."}
 
+    if set(aspects or ()) == {"experiment_identity"}:
+        completed = conn.execute(
+            """SELECT min(created_at) FROM sa_analyses
+               WHERE experiment_id=%s AND NOT is_interim""", (experiment_id,),
+        ).fetchone()
+        date = completed[0] if completed else None
+        message = f"최근 완료한 실험은 실험 #{experiment_id}입니다."
+        if date is not None:
+            from datetime import timedelta, timezone
+
+            message += f" 최초 최종 분석 완료: {date.astimezone(timezone(timedelta(hours=9))):%Y-%m-%d %H:%M} (KST)."
+        return {"experiment_id": experiment_id, "analysis_id": analysis_id, "message": message}
+
     if report_request:
         reports = conn.execute(
             """SELECT report_id, content FROM sa_reports WHERE experiment_id=%s AND analysis_id=%s
@@ -134,6 +147,23 @@ def answer(
         if re.search(rf"(?<![A-Za-z0-9_]){re.escape(row['label'])}(?![A-Za-z0-9_])", question, re.I)
     })
     scoped = [row for row in comparisons if not candidate_labels or row["label"] in candidate_labels]
+    if set(aspects or ()) == {"concise_summary"}:
+        verdict = next((content.get("verdict") for _, content in reports if content.get("verdict")), None)
+        details = [f"실험 #{experiment_id} 핵심 결과"]
+        if verdict and not candidate_labels:
+            details.append(f"종합 판정: {VERDICTS.get(verdict, verdict)}")
+        for row in scoped:
+            if row["metric"] in RESULT_METRICS and row["diff"] is not None and row["n_tasks"] > 0:
+                details.append(metric_line(row, include_verdict=bool(candidate_labels)))
+        if not any(row["metric"] in RESULT_METRICS and row["diff"] is not None and row["n_tasks"] > 0 for row in scoped):
+            details.append("저장된 비교 수치가 없어요.")
+        return {
+            "experiment_id": experiment_id, "analysis_id": analysis_id, "report_ids": [],
+            "verdict": None, "focused": True, "diagnostic_only": True,
+            "metrics": list(dict.fromkeys(details)),
+            "notes": list(dict.fromkeys(note for _, content in reports for note in content.get("premises", []))),
+            "trials": [],
+        }
     if SIGNIFICANCE_PATTERN.search(question) and not (cause_question or hold_question or
                                                      set(aspects or ()) & {"cause", "failed_trials", "paired_trials"}):
         requested = chosen or ["success_rate"]
