@@ -1,6 +1,7 @@
 """① 채점 파이프라인: 실제 임시 DB에서 실행 → 규칙 채점 → 가짜 판정 → 분석 작업까지 확인합니다."""
 
 import json
+from threading import Barrier
 
 import psycopg
 import pytest
@@ -11,10 +12,11 @@ from test_eng_worker import engine_db as engine_db
 from test_eng_worker import experiment as experiment
 
 from slotagent.common import queue
-from slotagent.common.llm import FakeModel, Reply, ToolCall
+from slotagent.common.llm import FakeModel, ModelError, Reply, ToolCall
 from slotagent.engine import advance
 from slotagent.engine.loop import Dependencies
 from slotagent.engine.worker import run_trial
+from slotagent.grading import eng_pipeline
 from slotagent.grading.eng_context import from_snapshot
 from slotagent.grading.eng_pipeline import (
     JudgeNotConnected,
@@ -154,6 +156,67 @@ def test_crash_resumes_without_rejudging(experiment):
     assert len(grades(conn, run_id)) == 1 and not finished(conn, run_id)
     grade(conn, run_id, classify=flaky)
     assert seen == [data["trials"][0], data["trials"][1], data["trials"][1]] and finished(conn, run_id)
+
+
+def test_parallel_judges_at_once_on_own_connections(experiment, engine_db):
+    conn, _, run_id = prepare(experiment)
+    only_this(conn, run_id)
+    together, used = Barrier(2, timeout=20), []
+
+    def classify(judge_conn, item):
+        used.append(judge_conn)
+        together.wait()  # 하나씩 부르면 여기서 시간 초과로 실패합니다.
+        return by_rules(judge_conn, item)
+
+    connect = lambda: psycopg.connect(engine_db, autocommit=True)  # noqa: E731
+    assert grade_once(connect, "g", classify=classify, parallel=2) is True
+    assert used[0] is not used[1] and all(c.closed for c in used)
+    assert [g[2] for g in grades(conn, run_id)] == [True, True]
+    assert finished(conn, run_id) and analyze_jobs(conn, run_id) == 1 and job_status(conn, run_id) == "done"
+
+
+def test_parallel_failure_keeps_job_and_resumes(experiment, engine_db):
+    conn, data, run_id = prepare(experiment)
+    only_this(conn, run_id)
+    connect = lambda: psycopg.connect(engine_db, autocommit=True)  # noqa: E731
+
+    def broken(judge_conn, item):
+        if item.trial_id == data["trials"][1]:
+            raise RuntimeError("판정기 중단")
+        return by_rules(judge_conn, item)
+
+    with pytest.raises(RuntimeError):
+        grade_once(connect, "g", classify=broken, parallel=2)
+    assert len(grades(conn, run_id)) < 2 and not finished(conn, run_id) and job_status(conn, run_id) == "queued"
+    assert grade_once(connect, "g", classify=by_rules, parallel=2) is True
+    assert len(grades(conn, run_id)) == 2 and finished(conn, run_id)
+
+
+@pytest.mark.parametrize("reason,calls", [("llm_api_429", 3), ("env_llm_api_5xx", 1)])
+def test_parallel_waits_only_for_rate_limit(experiment, engine_db, monkeypatch, reason, calls):
+    conn, data, run_id = prepare(experiment)
+    monkeypatch.setattr(eng_pipeline, "RATE_LIMIT_DELAYS", (0, 0))
+    seen = []
+
+    def limited(judge_conn, item):
+        if item.trial_id == data["trials"][0]:
+            seen.append(item.trial_id)
+            raise ModelError(reason)
+        return by_rules(judge_conn, item)
+
+    with pytest.raises(ModelError, match=reason):
+        grade(conn, run_id, classify=limited, connect=lambda: psycopg.connect(engine_db, autocommit=True), parallel=2)
+    assert len(seen) == calls and not finished(conn, run_id)
+
+
+def test_parallel_needs_connect_and_stops_when_lease_lost(experiment, engine_db):
+    conn, _, run_id = prepare(experiment)
+    with pytest.raises(ValueError, match="connect"):
+        grade(conn, run_id, classify=by_rules, parallel=2)
+    with pytest.raises(queue.LeaseLost):
+        grade(conn, run_id, classify=by_rules, connect=lambda: psycopg.connect(engine_db, autocommit=True), parallel=2,
+              cancelled=lambda: True)
+    assert grades(conn, run_id) == []
 
 
 def test_undecided_condition_is_not_saved_as_failure(experiment):

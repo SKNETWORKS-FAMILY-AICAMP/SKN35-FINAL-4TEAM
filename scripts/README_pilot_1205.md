@@ -15,7 +15,7 @@
 ```powershell
 docker compose --profile worker build worker
 docker compose run --rm worker python /app/scripts/run_pilot_1205.py check
-docker compose --profile worker up -d --scale worker=2      # 워커 (기본 명령 = --stdio /work/pilot_servers_1205.json --grade --stats)
+docker compose --profile worker up -d      # 워커 4개, 수는 SLOTAGENT_WORKERS 로 (기본 명령 = --stdio /work/pilot_servers_1205.json --grade --stats)
 ```
 워커는 호스트 Docker 소켓으로 연습 서버를 옆 컨테이너로 띄웁니다(호스트 Docker 전체 권한). 다른 DB 를 쓰려면 compose 의 `DATABASE_URL` 을 바꿉니다.
 
