@@ -290,10 +290,26 @@ def ask(request: Request, body: Question):
 
 
 @router.get("/history")
-def list_history(request: Request, limit: Annotated[int, Query(ge=1, le=100)] = 50):
+def list_history(request: Request, limit: Annotated[int, Query(ge=1, le=100)] = 50,
+                 slotbot_only: bool = False,
+                 before: Annotated[int | None, Query(gt=0, le=runtime.BIGINT)] = None):
     user_id = _user()
     with request.app.state.connect() as conn:
-        return {"conversations": history.conversations(conn, user_id, limit)}
+        if not slotbot_only:
+            return {"conversations": history.conversations(conn, user_id, limit)}
+        rows = history.slotbot_conversations(conn, user_id, limit + 1, before)
+        visible = rows[:limit]
+        for row in visible:
+            for ref in row.pop("cited_experiment_ids"):
+                try:
+                    eng_limits.check_result_access(conn, user_id, ref)
+                except CheckError as exc:
+                    if exc.code not in {"not_found", "subscription_required"}:
+                        raise
+                    row["title"] = "이전 실험 대화"
+                    break
+        return {"conversations": visible,
+                "next_before": visible[-1]["cursor"] if len(rows) > limit else None}
 
 
 @router.get("/history/pending")

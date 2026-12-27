@@ -555,7 +555,13 @@ body:has(.sticky-actions) .global-slotbot { bottom: 154px; }
 
 
 /* SlotBot conversation feedback: show the pending question and its real request state. */
-.global-slotbot-toolbar { display: flex; justify-content: flex-end; padding: 6px 14px; }
+.global-slotbot-toolbar { display: flex; justify-content: space-between; gap: 8px; padding: 6px 14px; }
+.slotbot-history-list { flex: 1; min-height: 0; overflow-y: auto; padding: 6px 14px; display: flex; flex-direction: column; gap: 8px; }
+.slotbot-history-item { text-align: left; display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 10px 12px; background: var(--card, transparent); border: 1px solid var(--border, #d5dbe5); border-radius: 8px; cursor: pointer; overflow-wrap: anywhere; }
+.slotbot-history-item[aria-current="true"] { outline: 2px solid #2563eb; outline-offset: -2px; }
+.slotbot-history-item:hover, .slotbot-history-item:focus-visible { background: var(--muted, #eef2f7); }
+.slotbot-history-item span { font-size: 12px; opacity: .75; }
+.global-slotbot .log[hidden] { display: none; }
 .global-slotbot-loading { display: flex; align-items: center; gap: 8px; color: var(--muted); }
 .global-slotbot-loading svg { flex: none; animation: slotbot-spin 1s linear infinite; }
 @keyframes slotbot-spin { to { transform: rotate(360deg); } }

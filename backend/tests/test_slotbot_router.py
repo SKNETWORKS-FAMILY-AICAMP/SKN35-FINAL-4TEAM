@@ -200,6 +200,10 @@ def test_multiturn_llm_receives_structured_context_and_new_priority():
     assert payload == {"text": "그럼 어떨까?", "conversation_context": {
         "previous_intent": "result", "candidates": ["B"], "aspects": ["success_rate"],
         "priority": "success_rate",
+        "recent_turns": [
+            {"intent": "result", "aspects": ["cost_per_success"]},
+            {"intent": "result", "aspects": ["success_rate"]},
+        ],
     }}
     assert answer["candidates"] == ["B"]
     assert calls[-1]["aspects"] == ["verdict"]
@@ -346,3 +350,32 @@ def test_unsaved_draft_follows_user_preferences_and_recommends_pack(monkeypatch)
     final_changed = ask("지금까지 전체 조건을 정리해줘.")
     assert final_changed["next_action"]["href"] == "/live"
     assert "기준 1개 + 후보 2개" in final_changed["message"]
+
+def test_hybrid_conflict_refines_weak_rule_but_keeps_explicit_reads():
+    classifier = FakeClassifier({"intents": ["result"], "aspects": ["overview"]})
+    graph = router.build(classifier=classifier, readers=_readers([])).compile()
+    assert router.ask(graph, "성공률 알려줘", user_id=1, context=BASE)["route"] == "result"
+    assert not classifier.seen
+    answer = router.ask(graph, "결과 어떻게 해석해?", user_id=1, context=BASE)
+    assert answer["route"] == "result" and answer["source"] == "llm"
+    assert classifier.seen == ["결과 어떻게 해석해?"]
+
+
+def test_hybrid_conflict_failure_preserves_rule():
+    graph = router.build(classifier=FakeClassifier(error=ModelError("bad_reply"))).compile()
+    answer = router.ask(graph, "결과 어떻게 해석해?", user_id=1, context=BASE)
+    assert answer["route"] == "guide" and answer["source"] == "rules"
+
+
+def test_long_thread_recent_context_is_bounded_and_does_not_copy_raw_text():
+    model = FakeModel([Reply(text='{"intents":["result"],"aspects":["verdict"]}')])
+    graph = router.build(classifier=router.LLMRouter(model, "openai", "fake"),
+                         readers=_readers([])).compile(checkpointer=InMemorySaver())
+    for i in range(75):
+        router.ask(graph, f"후보 B 비용 알려줘 개인메모{i}", user_id=1, context=BASE, thread_id="long")
+    router.ask(graph, "이거 좀 봐줘", user_id=1, context=BASE, thread_id="long")
+    payload = json.loads(model.requests[0]["messages"][-1]["content"])
+    recent = payload["conversation_context"]["recent_turns"]
+    assert len(recent) == 5
+    assert all(t == {"intent": "result", "aspects": ["cost_per_success"]} for t in recent)
+    assert "개인메모" not in json.dumps(payload, ensure_ascii=False)
