@@ -36,28 +36,28 @@ export function PricingPage() {
   const priceText = checking ? wait("price") : price === null ? "가격 준비 중" : `${price.toLocaleString("ko-KR")}원`;
   // 로그인 전이면 로그인부터, 로그인했으면 내 계정(구독 버튼이 있는 곳)으로
   const freeAction = checking ? wait("button") : account.status === "off" ? <Link className="hm-btn quiet" href="/?view=test">예시로 비교해 보기</Link>
-    : me ? (plus ? null : <span className="hm-plan-now">지금 쓰는 요금제</span>)
+    : me ? (plus ? null : <span className="hm-plan-now">현재 사용 중인 요금제</span>)
     : <Link className="hm-btn quiet" href="/login">무료로 시작하기</Link>;
   const plusAction = checking ? wait("button") : account.status === "off" ? null
-    : plus ? <span className="hm-plan-now">지금 쓰는 요금제</span>
+    : plus ? <span className="hm-plan-now">현재 사용 중인 요금제</span>
     : price === null ? null // 가격이 정해지기 전에는 시작 버튼을 두지 않는다. 아래 "가격은 정해지면 알려 드려요"만 보인다
-    : <Link className="hm-btn" href="/login">{me ? "Plus로 바꾸기" : "Plus 시작하기"}</Link>;
+    : <Link className="hm-btn" href="/login">{me ? "Plus로 업그레이드" : "Plus 시작하기"}</Link>;
 
   return <>
     <PublicHeader account={account} here="pricing" />
     <main className="hm-pricing">
       <div className="hm-pricing-title">
-        <h1>첫 비교는 무료예요</h1>
-        <p>무료로 먼저 비교해 보고, 팀에서 계속 쓸 때 Plus로 넘어오세요.</p>
+        <h1>첫 평가는 무료예요</h1>
+        <p>무료로 먼저 평가해 보고, 팀에서 계속 쓸 때 Plus로 넘어오세요.</p>
       </div>
 
       <div className="hm-plans">
         <section className={`hm-plan ${me && !plus ? "now" : ""}`} aria-labelledby="plan-free">
           <h2 id="plan-free">Free</h2>
-          <p className="hm-plan-for">처음 써 보는 분</p>
+          <p className="hm-plan-for">내 에이전트를 평가해 보는 분</p>
           <p className="hm-plan-price">0원</p>
           <ul>
-            <li><Check size={18} aria-hidden="true" /><span>에이전트 비교 <b>로그인 서비스마다 1회</b> (최대 3회)</span></li>
+            <li><Check size={18} aria-hidden="true" /><span><b>내 에이전트 평가</b> 로그인 서비스마다 1회 (최대 3회)</span></li>
             <li><Check size={18} aria-hidden="true" /><span>에이전트 <b>3개</b>까지 등록</span></li>
             <li><Check size={18} aria-hidden="true" /><span>실험 결과·리포트 <b>최초 최종 분석 후 7일</b> 조회</span></li>
             <li><Check size={18} aria-hidden="true" /><span>설정 파일을 올려 연결</span></li>
@@ -66,20 +66,20 @@ export function PricingPage() {
         </section>
         <section className={`hm-plan plus ${plus ? "now" : ""} ${price === null && !checking ? "tbd" : ""}`} aria-labelledby="plan-plus">
           <h2 id="plan-plus">Plus</h2>
-          <p className="hm-plan-for">도구를 자주 바꿔 보는 팀</p>
+          <p className="hm-plan-for">다른 에이전트와도 견줘 보는 팀</p>
           <p className={`hm-plan-price ${price === null && !checking ? "tbd" : ""}`} aria-busy={checking || undefined}>{priceText}{price !== null && <small> / 30일</small>}</p>
           <ul>
-            <li><Check size={18} aria-hidden="true" /><span><b>에이전트 비교 제한 없음</b></span></li>
+            <li><Check size={18} aria-hidden="true" /><span><b>Free 기능 전부</b> + 내 에이전트 평가 <b>제한 없음</b></span></li>
+            <li><Check size={18} aria-hidden="true" /><span><b>다른 에이전트와 비교</b> (다른 사용자의 에이전트·외부 CLI 에이전트)</span></li>
             <li><Check size={18} aria-hidden="true" /><span>에이전트 <b>제한 없이</b> 등록</span></li>
             <li><Check size={18} aria-hidden="true" /><span>구독 중 과거 실험 결과·리포트 <b>기간 제한 없이</b> 조회</span></li>
             <li><Check size={18} aria-hidden="true" /><span>Free 연결 방식 + <b>Runner</b></span></li>
-            <li><Check size={18} aria-hidden="true" /><span><b>정식 외부 에이전트 평가</b> (외부 CLI·타사 에이전트)</span></li>
           </ul>
           {plusAction}
           {price === null && !checking && account.status !== "off" && <p className="hm-plan-note">가격은 정해지면 알려 드려요.</p>}
         </section>
       </div>
-      <p className="hm-plan-consent">에이전트 비교는 요금제와 상관없이 <b>개인정보 수집·이용에 동의한 계정</b>에서만 쓸 수 있어요. 가입할 때 한 번만 물어봐요.</p>
+      <p className="hm-plan-consent">평가와 비교는 요금제와 상관없이 <b>개인정보 수집·이용에 동의한 계정</b>에서만 쓸 수 있어요. 가입할 때 한 번만 물어봐요.</p>
 
     </main>
   </>;

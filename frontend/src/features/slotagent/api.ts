@@ -87,8 +87,10 @@ export const makeDrafts = (id: number) =>
   call<{ status: "running" | "done" | "failed"; drafts: Draft[]; slot_id: number; agent_version_id: number }>(`${base(id)}/drafts`, "POST");
 export type Pack = { pack_version_id: number; name: string; version: string; dev_tasks: number; held_tasks: number };
 export const listPacks = () => call<{ packs: Pack[] }>("/api/packs", "GET", undefined, "no-store").then((data) => data.packs);
+// "에이전트 전체" 자리에서 겨룰 상대. own=false 는 다른 사용자가 공개한 에이전트(지시문은 오지 않음). 역할이 안 맞는 것은 서버가 뺌
 export type Opponent = { agent_version_id: number; name: string; own: boolean };
-export const listOpponents = (slotId: number) => call<{ opponents: Opponent[] }>(`/api/slots/${slotId}/opponents`, "GET", undefined, "no-store");
+export const listOpponents = (slotId: number) =>
+  call<{ opponents: Opponent[] }>(`/api/slots/${slotId}/opponents`, "GET", undefined, "no-store").then((data) => data.opponents);
 export const listCandidates = (slotId: number) => call<ListCandidatesResponse>(`/api/slots/${slotId}/candidates`);
 export const proposePlan = (req: PlanProposalRequest) => call<PlanProposalResponse>("/api/experiments/plan-proposal", "POST", req);
 export const createExperiment = (req: CreateExperimentRequest) => call<CreateExperimentResponse>("/api/experiments", "POST", req);

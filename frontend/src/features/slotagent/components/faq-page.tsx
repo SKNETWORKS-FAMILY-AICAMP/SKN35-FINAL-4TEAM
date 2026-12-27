@@ -13,7 +13,7 @@ import { PublicHeader } from "./public-header";
 const groups: { title: string; items: [string, ReactNode][] }[] = [
   { title: "시작하기", items: [
     ["로그인 없이 써 볼 수 있나요?", <>예시 결과는 로그인 없이 읽기 전용으로 볼 수 있어요.<br />내 에이전트를 등록하고 비교하려면 로그인이 필요해요.<br /><a href="/?view=result&example=1">예시 결과 보기</a></>],
-    ["설정 파일이 없으면 어떻게 하나요?", <>예시 파일(<a href="/examples/agent-spec.json" download>JSON</a>·<a href="/examples/agent-spec.yaml" download>YAML</a>)을 받아 이름, 모델, 지시, 도구를 내 에이전트에 맞게 고쳐 올리면 돼요.</>],
+    ["설정 파일은 어떻게 만드나요?", <>다른 도구에서 쓰던 설정 파일은 형식이 달라 그대로 올릴 수 없어요. 예시 파일(<a href="/examples/agent-spec.json" download>JSON</a>·<a href="/examples/agent-spec.yaml" download>YAML</a>)을 받아 이름, 모델, 지시, 도구를 내 에이전트에 맞게 채워 올리면 돼요.</>],
     ["왜 개인정보 동의가 필요한가요?", "에이전트 비교는 요금제와 상관없이 개인정보 수집·이용에 동의한 계정에서만 쓸 수 있어요. 가입할 때 한 번만 물어봐요."],
   ] },
   { title: "시험과 결과", items: [

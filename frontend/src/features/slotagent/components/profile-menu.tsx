@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronRight, CreditCard, LogOut, Settings, UserRound } from "lucide-react";
+import { ChevronRight, CreditCard, LogOut, Moon, Settings, Sun, UserRound } from "lucide-react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { LogoutConfirm } from "./logout-confirm";
 import type { Me } from "../auth";
 
-/** 사이드바 왼쪽 아래 프로필. 누르면 위로 계정 메뉴(내 계정·요금제·설정·로그아웃)가 열립니다. */
-export function ProfileMenu({ me, onSettings }: { me: Me; onSettings: () => void }) {
+/** 사이드바 왼쪽 아래 프로필. 누르면 위로 계정 메뉴(내 계정·요금제·설정·테마·로그아웃)가 열립니다. */
+export function ProfileMenu({ me, onSettings, theme, onTheme }: { me: Me; onSettings: () => void; theme: "light" | "dark"; onTheme: (value: "light" | "dark") => void }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -45,6 +45,7 @@ export function ProfileMenu({ me, onSettings }: { me: Me; onSettings: () => void
       <Link role="menuitem" href="/login" onClick={() => close(false)}><UserRound size={16} aria-hidden="true" />내 계정</Link>
       <Link role="menuitem" href="/pricing" onClick={() => close(false)}><CreditCard size={16} aria-hidden="true" />요금제<span className={`profile-badge ${subscribed ? "on" : ""}`}>{subscribed ? "Plus" : "Free"}</span></Link>
       <button role="menuitem" type="button" onClick={() => { close(); onSettings(); }}><Settings size={16} aria-hidden="true" />설정</button>
+      <button role="menuitem" type="button" onClick={() => onTheme(theme === "light" ? "dark" : "light")}>{theme === "light" ? <Moon size={16} aria-hidden="true" /> : <Sun size={16} aria-hidden="true" />}{theme === "light" ? "어두운 테마로 변경" : "밝은 테마로 변경"}</button>
       <hr />
       <button role="menuitem" type="button" className="profile-out" onClick={() => { setOpen(false); askLogout.current?.(); }}><LogOut size={16} aria-hidden="true" />로그아웃</button>
     </div>}

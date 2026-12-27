@@ -19,22 +19,22 @@ for (const plan of ["free", "subscription", "expired"] as const) {
       ...(paid ? [{ agent_version_id: 80, name: "Other company", own: false }] : []),
     ] } }));
     await page.goto("/live?version=130&slot=31");
-    await expect(page.getByLabel("비교할 에이전트")).toBeVisible();
-    await expect(page.getByRole("checkbox", { name: /Own agent/ })).toBeEnabled();
-    const cli = page.getByRole("checkbox", { name: /External CLI/ });
+    await expect(page.getByRole("heading", { name: "다른 에이전트와 비교" })).toBeVisible();
+    await expect(page.getByRole("group", { name: "비교할 에이전트" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "후보 자동으로 만들기" })).toHaveCount(0); // 도구 비교에서만 쓴다
+    await expect(page.getByRole("radio", { name: /Own opponent/ })).toBeEnabled();
+    const plusNote = page.getByText("다른 사용자의 에이전트나 외부 CLI 에이전트와 비교하려면 Plus가 필요해요.");
     if (paid) {
-      await expect(cli).toBeEnabled();
-      await page.getByLabel("비교할 에이전트").selectOption("80");
-      await page.getByRole("button", { name: "비교 에이전트 추가" }).click();
+      await expect(plusNote).toHaveCount(0);
+      await page.getByRole("radio", { name: /Other company/ }).check();
       await expect.poll(() => sent.length).toBe(1);
       expect(sent[0]).toMatchObject({ component_spec: { kind: "whole_agent", run_by: "engine", agent_version_id: 80 } });
     } else {
-      await expect(cli).toBeDisabled();
-      await expect(page.getByText("외부 CLI 및 타사 에이전트 평가는 Plus 전용입니다.")).toBeVisible();
-      await expect(page.getByRole("option", { name: /Other company/ })).toHaveCount(0);
-      await page.locator("details summary").click();
+      await expect(plusNote).toBeVisible();
+      await expect(page.getByRole("radio", { name: /Other company/ })).toHaveCount(0);
+      await page.locator("details.live-json summary").click();
       await page.locator("#candidate-json").fill(JSON.stringify({ label: "D", name: "CLI", component_spec: { kind: "whole_agent", run_by: "cli" } }));
-      await expect(page.locator("details").getByRole("button")).toBeDisabled();
+      await expect(page.locator("details.live-json").getByRole("button")).toBeDisabled();
       expect(sent).toEqual([]);
     }
   });
