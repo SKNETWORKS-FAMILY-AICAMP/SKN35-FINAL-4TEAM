@@ -144,7 +144,7 @@ def test_result_chat_matches_generated_final_report(experiment, engine_db, monke
         for order in ("A와 P", "P와 A"):
             rates = client.post(url, json={"text": f"{order}의 성공률 차이와 신뢰구간은?"}).json()
             assert rates["metrics"][0] == (
-                "후보 P − 기준 A · 성공률 차이 -4.00%p (95% 신뢰구간 -9.00 ~ +1.00%p)"
+                "후보 P − 기준 A · 성공률 차이 -4.0%p (95% 신뢰구간 -9.0 ~ +1.0%p)"
                 " · 기준 A 80.00% · 후보 P 76.00% · 판단 보류"
             )
     with monkeypatch.context() as patched:

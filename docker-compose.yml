@@ -29,13 +29,16 @@ services:
   # 워커·실행 스크립트 (profile 이라 기본 up 에는 안 뜸). 상태 파일·서버 설정은 저장소 밖 SLOTAGENT_WORK_DIR(/work).
   #   docker compose --profile worker build worker
   #   docker compose run --rm worker python /app/scripts/run_model_gates.py ...
-  #   docker compose --profile worker up -d --scale worker=2
+  #   docker compose --profile worker up -d   (워커 4개. 다른 수는 SLOTAGENT_WORKERS=1 처럼)
   worker:
     profiles: ["worker"]
     build:
       context: .
       dockerfile: backend/Dockerfile
     image: slotagent-worker:local
+    # 풀이 하나마다 연습 서버 컨테이너가 하나씩 더 뜸. AWS t3.xlarge(4코어)는 6개 안팎이 한계
+    deploy:
+      replicas: ${SLOTAGENT_WORKERS:-4}
     # 일시 정지 = docker compose --profile worker stop worker → 하던 풀이를 끝내고 멈춤(기본 10초면 풀이 도중 강제 종료)
     stop_grace_period: 5m
     env_file: .env  # DATABASE_URL 은 .env 값 그대로 (12/10 공용 DB = Neon)

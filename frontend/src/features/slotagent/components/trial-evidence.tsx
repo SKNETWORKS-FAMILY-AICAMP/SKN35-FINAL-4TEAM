@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { TrialExplainFull, TrialExplainPublic, TrialExplainResponse } from "@/types/contracts";
 import { explainTrial } from "../api";
+import { trialDescription } from "../result-presentation";
 
 type Grade = NonNullable<TrialExplainResponse["grade"]>;
 type Failure = NonNullable<Grade["first_fail_type"]>;
@@ -131,7 +132,7 @@ function Trial({ experimentId, analysisId, trialId, label }: { experimentId: num
 
   return <li className="my-2">
     <div className="row">
-      <span>{label} <span className="small muted">#{trialId}</span></span>
+      <span>{trialDescription(label)} <span className="small muted">#{trialId}</span></span>
       <Button size="sm" variant="outline" className="ml-auto" aria-expanded={open} disabled={busy} onClick={toggle}
         aria-label={`시행 ${trialId} 근거 ${open ? "접기" : "보기"}`}>{open ? "접기" : "근거 보기"}</Button>
     </div>

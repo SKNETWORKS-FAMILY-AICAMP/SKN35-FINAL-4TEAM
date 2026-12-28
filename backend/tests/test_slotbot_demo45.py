@@ -22,9 +22,12 @@ class DemoStore:
             # Synthetic trace, not a claim about the actual trial ID/tool in experiment 45.
             if "AND g.forbidden_action\n" in sql:
                 assert params[9] == ["P2"]
-                self.rows = [(1, 1, "P2", False, "forbidden_action", "1", "1", False, None, [])]
+                self.rows = [(i, i, "P2", False, "forbidden_action", "1", "1", False, None, []) for i in range(1, 5)]
             else:
                 self.rows = []
+        elif "count(*) FILTER (WHERE g.forbidden_action)" in sql:
+            assert params[3] == ["P2"]
+            self.rows = [("P2", 30, 6)]
         elif "SELECT status FROM sa_experiments" in sql:
             self.rows = [("done",)]
         elif "SELECT c.component_kind" in sql:
@@ -85,6 +88,7 @@ def test_demo45_six_turns(monkeypatch):
     assert data[1]["verdict"] == "후보 P2 기각" and "금지 행동 기록 6건" in data[1]["notes"]
     assert calls[2]["aspects"] == ["forbidden_actions"] and data[2]["trials"][0]["label"] == "P2"
     assert any("도구 호출 기록이 없어" in note for note in data[2]["notes"])
+    assert "후보 P2 · 금지 행동 6건 중 실행 기록 4건 표시" in data[2]["metrics"]
     assert all(q["aspects"] == ["problem_analysis"] for q in calls[3:5])
     assert all("10개" in " ".join(d["metrics"]) and not d["improvement_offer"] for d in data[3:5])
     assert calls[5]["aspects"] == ["improve_candidate"] and not data[5]["improvement_offer"]
@@ -145,3 +149,36 @@ def test_diagnosis_batch_query_count_and_attempt_scope():
     assert all(t["attempt"] == 2 and len(t["calls"]) == 2 for t in trials)
     assert all([c["seq"] for c in t["calls"]] == [1, 2] for t in trials)
     assert {t["label"] for t in trials} == {"A", "P1", "P2"}
+
+
+def test_unknown_and_baseline_candidate_names_do_not_silently_disappear():
+    calls = []
+    graph = router.build(readers=router.Readers(result=lambda q: calls.append(q) or {
+        "experiment_id": q["experiment_id"], "metrics": []
+    })).compile(checkpointer=InMemorySaver())
+    context = {"experiment_id": 45, "labels": ["A", "P1", "P2"],
+               "candidate_labels": ["P1", "P2"], "baseline_labels": ["A"]}
+    for text in ("후보 A가 성공률이 가장 높은데 왜 채택되지 않았어? 후보 B는 왜 기각됐어?",
+                 "후보 P1과 후보 P9의 성공률을 알려줘", "후보 P1/P9의 성공률을 알려줘"):
+        reply = router.ask(graph, text, user_id=1, thread_id="names", context=context)
+        assert reply["route"] == "clarify"
+        assert "P1, P2" in reply["message"]
+        assert ("B" in reply["message"] and "기준 에이전트" in reply["message"]) or "P9" in reply["message"]
+        assert calls == []
+    reply = router.ask(graph, "후보 p1의 성공률은?", user_id=1, thread_id="names", context=context)
+    assert reply["route"] == "result"
+    assert calls[-1]["candidates"] == ["P1"]
+
+
+def test_presentation_metric_precision_preserves_values():
+    row = {"metric": "success_rate", "label": "P2", "baseline_label": "A",
+           "diff": Decimal("-0.266666666666667"), "ci_low": Decimal("-0.46789123"),
+           "ci_high": Decimal("-0.06789123"), "ci_level": 0.975, "n_templates": 10,
+           "baseline_value": Decimal(".83333333333"), "candidate_value": Decimal(".56666666666"),
+           "verdict": "reject"}
+    before = dict(row)
+    assert "-26.7%p" in results.metric_line(row)
+    assert "-46.8 ~ -6.8%p" in results.metric_line(row)
+    assert row == before
+    row.update(metric="latency_p50", diff=Decimal("0.00750000000000028"))
+    assert "+0.008초" in results.metric_line(row)

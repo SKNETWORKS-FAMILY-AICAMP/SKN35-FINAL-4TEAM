@@ -544,3 +544,60 @@ test("numbered guidance and unsaved draft conditions stay readable in the chat",
   await expect(transferred).toHaveCount(0);
   await expect(page.getByText("전달된 초안 조건이 없거나 만료됐어요.", {exact: false})).toBeVisible();
 });
+
+
+test("history menu renames, cancels deletion, and removes active thread", async ({ page }) => {
+  const requests: Record<string, unknown>[] = [];
+  await mockApi(page, () => 10, requests);
+  let title = "Previous conversation";
+  let deleted = false;
+  let deleteCount = 0;
+  await page.route("**/api/chat/history?*", route => route.fulfill({json: {
+    conversations: deleted ? [] : [{ conversation_id: thread, title,
+      last_message_at: "2026-12-28T00:00:00Z", message_count: 2, cursor: 1 }],
+    next_before: null,
+  }}));
+  await page.route(`**/api/chat/history/${thread}*`, route => {
+    const method = route.request().method();
+    if (method === "PATCH") {
+      title = route.request().postDataJSON().title;
+      return route.fulfill({json: {conversation_id: thread, title}});
+    }
+    if (method === "DELETE") {
+      deleted = true;
+      deleteCount++;
+      return route.fulfill({json: {conversation_id: thread, deleted: true}});
+    }
+    return route.fulfill({json: {conversation_id: thread, messages: []}});
+  });
+  await page.goto("/pricing");
+  await page.locator(".global-slotbot-fab").click();
+  const widget = page.locator("#global-slotbot");
+  await widget.getByRole("textbox").fill("Runner doctor");
+  await widget.getByRole("button", {name: "질문 보내기"}).click();
+  await expect(widget).toContainText("실제 API 응답");
+  await widget.getByRole("button", {name: "대화 목록"}).click();
+  await expect(widget.locator(".slotbot-history-item span")).toHaveText(/^\d{4}\.\s*\d{1,2}\.\s*\d{1,2}\.\s*(?:\uc624\uc804|\uc624\ud6c4)\s*\d{1,2}:\d{2}$/);
+  await widget.getByRole("button", {name: "Previous conversation 대화 관리"}).click();
+  await widget.getByRole("button", {name: "제목 변경"}).click();
+  await widget.getByRole("textbox", {name: "대화 제목"}).fill("발표용 대화");
+  await widget.getByRole("button", {name: "저장", exact: true}).click();
+  await expect(widget.getByRole("button", {name: "발표용 대화 대화 관리"})).toBeVisible();
+  await widget.getByRole("button", {name: "발표용 대화 대화 관리"}).click();
+  await widget.getByRole("button", {name: "대화 삭제", exact: true}).click();
+  await widget.getByRole("button", {name: "취소", exact: true}).click();
+  expect(deleteCount).toBe(0);
+  await widget.getByRole("button", {name: "발표용 대화 대화 관리"}).click();
+  await widget.getByRole("button", {name: "대화 삭제", exact: true}).click();
+  await widget.getByRole("button", {name: "삭제 확인", exact: true}).click();
+  await expect(widget.locator(".slotbot-history-list")).toHaveCount(0);
+  expect(deleteCount).toBe(1);
+  await widget.getByRole("button", {name: "대화 목록"}).click();
+  await expect(widget.getByText("저장된 대화가 없어요.")).toBeVisible();
+  await expect(widget.locator(".slotbot-history-item")).toHaveCount(0);
+  await widget.getByRole("button", {name: "대화 목록"}).click();
+  await widget.getByRole("textbox").fill("new question");
+  await widget.getByRole("button", {name: "질문 보내기"}).click();
+  await expect.poll(() => requests.length).toBe(2);
+  expect(requests[1].thread_id).toBeNull();
+});

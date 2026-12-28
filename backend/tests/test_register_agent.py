@@ -293,8 +293,11 @@ def test_registered_agent_can_create_experiment_draft(agent_db_context, agent_re
         "UPDATE sa_templates SET required_capabilities = %s WHERE template_id = %s",
         (Jsonb(["unknown"]), template_id),
     )
-    with pytest.raises(checks.CheckError, match="범위 확인"):
+    with pytest.raises(checks.CheckError, match="범위 확인") as unresolved:
         create_experiment_draft(conn, req, user_id)
+    snapshot, _ = build_config_snapshot(conn, candidate_id)
+    unnamed = next(t["name"] for t in snapshot["tools"] if not t.get("capabilities"))
+    assert unnamed in unresolved.value.errors[0] and "문항 유형 1개" in unresolved.value.errors[0]
     assert conn.execute("SELECT count(*) FROM sa_experiments WHERE created_by = %s", (user_id,)).fetchone()[0] == 1
 
     req["candidates"] = [baseline_id]

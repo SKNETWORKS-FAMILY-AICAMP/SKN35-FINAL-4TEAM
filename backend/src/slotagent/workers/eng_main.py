@@ -91,7 +91,7 @@ def _check_limits(heartbeat_sec, max_attempts):
         raise ValueError("최대 시도 횟수는 1 이상 3 이하여야 합니다.")
 
 
-def grade_once(connect, worker_id, *, classify, heartbeat_sec=20, max_attempts=MAX_ATTEMPTS) -> bool:
+def grade_once(connect, worker_id, *, classify, heartbeat_sec=20, max_attempts=MAX_ATTEMPTS, parallel=1) -> bool:
     """채점 작업 하나를 처리합니다. ② 판정 함수가 없으면 작업을 빌리지 않습니다 (실패로 굳지 않게)."""
     if not callable(classify):
         raise ValueError("② 판정 함수를 classify로 명시하세요.")
@@ -103,7 +103,8 @@ def grade_once(connect, worker_id, *, classify, heartbeat_sec=20, max_attempts=M
             return False
         with _heartbeat(connect, job, heartbeat_sec) as lost:
             try:
-                grade(conn, job["payload"]["grading_run_id"], classify=classify, job=job, cancelled=lost.is_set)
+                grade(conn, job["payload"]["grading_run_id"], classify=classify, job=job, cancelled=lost.is_set,
+                      connect=connect, parallel=parallel)
             except BaseException as exc:
                 if conn.info.transaction_status != TransactionStatus.IDLE:
                     conn.rollback()  # 판정 함수가 열어 둔 트랜잭션이 작업 반환을 막지 않게 합니다.

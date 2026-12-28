@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } fr
 import { History, LoaderCircle, Plus, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ReportDownload } from "./report-download";
-import { ApiError, askSlotBot, getSlotBotHistory, getSlotBotSummary, listSlotBotConversations, type SlotBotAnswer, type SlotBotConversation, type SlotBotHistoryMessage, type SlotBotSummary } from "../api";
+import { ApiError, askSlotBot, deleteSlotBotConversation, renameSlotBotConversation, getSlotBotHistory, getSlotBotSummary, listSlotBotConversations, type SlotBotAnswer, type SlotBotConversation, type SlotBotHistoryMessage, type SlotBotSummary } from "../api";
 import { PilotChat } from "./pilot-chat";
 import { ImproveDrafts } from "./improve-drafts";
 import { clearSlotBotDraft, saveSlotBotDraft, validateSlotBotDraft } from "../slotbot-draft";
@@ -16,6 +16,11 @@ const RESULT_QUESTIONS = ["이 실험의 결과를 설명해 줘", "후보별 �
 // React escapes all text. Render only supported inline markers, never raw HTML or untrusted links.
 // Normalize legacy assistant branding at presentation time, not in stored history or code spans.
 const displaySlotBotName = (text: string) => text.replace(/\b(?:ChatBot|Chatbot)\b/g, "SlotBot");
+// Format display values only. Keep the original API and history data intact.
+function displayDecimal(value: string, digits: number): string {
+  const numeric = Number(value);
+  return value.trim() && Number.isFinite(numeric) ? numeric.toFixed(digits) : value;
+}
 function InlineAnswer({ text }: { text: string }) {
   return <>{text.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`)/g).map((part, i) =>
     part.startsWith("**") && part.endsWith("**") && part.length > 4
@@ -176,6 +181,12 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
   const [conversations, setConversations] = useState<SlotBotConversation[]>([]);
   const [listBefore, setListBefore] = useState<number | null>(null);
   const [listBusy, setListBusy] = useState(false);
+  const [manageId, setManageId] = useState<string | null>(null);
+  const [manageMode, setManageMode] = useState<"menu" | "rename" | "delete">("menu");
+  const [manageTitle, setManageTitle] = useState("");
+  const [manageBusy, setManageBusy] = useState(false);
+  const [manageError, setManageError] = useState("");
+  const manageInFlight = useRef(false);
   const [listError, setListError] = useState("");
   const [listAttempt, setListAttempt] = useState(0);
   const [resumed, setResumed] = useState(false);
@@ -255,6 +266,8 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
   useEffect(() => { setHistoryOpen(false); }, [storageKey]);
 
   useEffect(() => {
+    setManageId(null);
+    setManageError("");
     if (!historyOpen) return;
     const current = ++listGeneration.current;
     setListBusy(true);
@@ -288,6 +301,32 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
       if (current === listGeneration.current) setListError("이전 대화 목록을 불러오지 못했어요.");
     } finally {
       if (current === listGeneration.current) setListBusy(false);
+    }
+  }
+
+  async function saveConversation(item: SlotBotConversation, remove: boolean) {
+    if (manageInFlight.current || (!remove && !manageTitle.trim())) return;
+    manageInFlight.current = true;
+    setManageBusy(true);
+    setManageError("");
+    const current = listGeneration.current;
+    try {
+      if (remove) {
+        await deleteSlotBotConversation(item.conversation_id);
+        if (current !== listGeneration.current) return;
+        setConversations(previous => previous.filter(row => row.conversation_id !== item.conversation_id));
+        if (item.conversation_id === threadId) newConversation();
+      } else {
+        const renamed = await renameSlotBotConversation(item.conversation_id, manageTitle.trim());
+        if (current !== listGeneration.current) return;
+        setConversations(previous => previous.map(row => row.conversation_id === item.conversation_id ? { ...row, title: renamed.title } : row));
+      }
+      setManageId(null);
+    } catch {
+      if (current === listGeneration.current) setManageError(remove ? "대화를 삭제하지 못했어요. 다시 시도해 주세요." : "제목을 변경하지 못했어요. 다시 시도해 주세요.");
+    } finally {
+      manageInFlight.current = false;
+      setManageBusy(false);
     }
   }
 
@@ -437,20 +476,48 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
   return <section className={floating ? "global-slotbot-panel" : "card mt-4"} aria-labelledby={`${id}-title`}>
     <h2 className={floating ? "sr-only" : undefined} id={`${id}-title`}>SlotBot</h2>
     <div className="global-slotbot-toolbar">
-      <Button type="button" variant="outline" aria-expanded={historyOpen} disabled={busy || olderBusy}
+      <Button type="button" variant="outline" aria-expanded={historyOpen} disabled={busy || olderBusy || manageBusy}
         onClick={() => setHistoryOpen(open => !open)}><History size={15} />대화 목록</Button>
-      <Button type="button" variant="outline" disabled={busy || (!threadId && !pending && !turns.length)} onClick={newConversation}><Plus size={15} />새 대화</Button>
+      <Button type="button" variant="outline" disabled={busy || manageBusy || (!threadId && !pending && !turns.length)} onClick={newConversation}><Plus size={15} />새 대화</Button>
     </div>
     {historyOpen && <div className="slotbot-history-list" aria-label="이전 대화 목록">
       {listError && <p role="alert">{listError} <Button type="button" variant="outline" onClick={() => setListAttempt(n => n + 1)}>다시 시도</Button></p>}
       {!listBusy && !listError && conversations.length === 0 && <p>저장된 대화가 없어요.</p>}
-      {conversations.map(item => <button type="button" className="slotbot-history-item" key={item.conversation_id}
-        aria-current={item.conversation_id === threadId ? "true" : undefined}
-        onClick={() => selectConversation(item)}>
-        <strong>{item.title}</strong><span>{new Date(item.last_message_at).toLocaleString("ko-KR")}</span>
-      </button>)}
+      {conversations.map(item => <div className="slotbot-history-row" key={item.conversation_id}>
+        <div className="slotbot-history-row-main">
+          <button type="button" className="slotbot-history-item" disabled={manageBusy}
+            aria-current={item.conversation_id === threadId ? "true" : undefined}
+            onClick={() => selectConversation(item)}>
+            <strong>{item.title}</strong><span>{new Date(item.last_message_at).toLocaleString("ko-KR", { year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" })}</span>
+          </button>
+          <button type="button" className="slotbot-history-more" aria-label={`${item.title} 대화 관리`} disabled={manageBusy}
+            aria-expanded={manageId === item.conversation_id}
+            onClick={() => {
+              setManageId(manageId === item.conversation_id ? null : item.conversation_id);
+              setManageMode("menu"); setManageError("");
+            }}>⋯</button>
+        </div>
+        {manageId === item.conversation_id && <div className="slotbot-history-actions">
+          {manageMode === "menu" && <>
+            <Button type="button" variant="outline" onClick={() => { setManageTitle(item.title); setManageMode("rename"); }}>제목 변경</Button>
+            <Button type="button" variant="outline" onClick={() => setManageMode("delete")}>대화 삭제</Button>
+          </>}
+          {manageMode === "rename" && <>
+            <input className="slotbot-history-title" aria-label="대화 제목" value={manageTitle} maxLength={70}
+              disabled={manageBusy} onChange={event => setManageTitle(event.target.value)}
+              onKeyDown={event => { if (event.key === "Enter" && !event.nativeEvent.isComposing) { event.preventDefault(); void saveConversation(item, false); } }} />
+            <Button type="button" disabled={manageBusy || !manageTitle.trim()} onClick={() => void saveConversation(item, false)}>저장</Button>
+          </>}
+          {manageMode === "delete" && <>
+            <p>이 대화를 삭제할까요? 삭제 후 대화 목록에서 다시 열 수 없어요.</p>
+            <Button type="button" disabled={manageBusy} onClick={() => void saveConversation(item, true)}>삭제 확인</Button>
+          </>}
+          {manageMode !== "menu" && <Button type="button" variant="outline" disabled={manageBusy} onClick={() => { setManageId(null); setManageError(""); }}>취소</Button>}
+          {manageError && <p role="alert">{manageError}</p>}
+        </div>}
+      </div>)}
       {listBusy && <p role="status">대화 목록을 불러오고 있어요…</p>}
-      {listBefore && <Button type="button" variant="outline" disabled={listBusy} onClick={() => void moreConversations()}>이전 대화 더 보기</Button>}
+      {listBefore && <Button type="button" variant="outline" disabled={listBusy || manageBusy} onClick={() => void moreConversations()}>이전 대화 더 보기</Button>}
     </div>}
     <div ref={log} className={floating ? "log" : undefined} hidden={historyOpen} role="log" aria-label="SlotBot 대화" aria-live="polite">
       {hasOlder && <Button type="button" variant="outline" disabled={olderBusy || busy} onClick={() => void loadOlder()}>
@@ -528,10 +595,10 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
             <summary>{trial.cited ? "리포트 근거" : "실행 사례"} · 과제 #{trial.task_id} · 시행 #{trial.trial_id} · 후보 {trial.label} · {trial.success ? "성공" : "실패"}</summary>
             {trial.first_fail_type && <p>첫 실패 유형 {trial.first_fail_type}</p>}
             {trial.outcome_reason === "agent_max_steps" && <p>종료 사유: 최대 실행 단계 초과</p>}
-            {trial.cost_krw != null && <p>기록된 시행 비용 {trial.cost_krw}원</p>}
-            {trial.tool_sec != null && <p>기록된 도구 사용 시간 {trial.tool_sec}초</p>}
+            {trial.cost_krw != null && <p>기록된 시행 비용 {displayDecimal(trial.cost_krw, 2)}원</p>}
+            {trial.tool_sec != null && <p>기록된 도구 사용 시간 {displayDecimal(trial.tool_sec, 3)}초</p>}
             {trial.steps.length ? <ol>{trial.steps.map((step) => <li key={step.seq}>
-              단계 {step.seq} · {step.kind} · {step.name ?? "이름 없음"} · {step.seconds}초{step.failed && <> · 오류 {step.error_code ?? "기록 있음"}</>}
+              단계 {step.seq} · {step.kind} · {step.name ?? "이름 없음"} · {displayDecimal(step.seconds, 3)}초{step.failed && <> · 오류 {step.error_code ?? "기록 있음"}</>}
             </li>)}</ol> : <p>저장된 실행 단계가 없어요.</p>}
           </details>);
           if (latestOverview) return <div key="result">

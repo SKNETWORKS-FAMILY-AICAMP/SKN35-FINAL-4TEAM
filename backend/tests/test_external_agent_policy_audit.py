@@ -51,15 +51,17 @@ def test_whole_agent_requires_effective_subscription(member, plan):
     listed = client.get(f"/api/slots/{slot}/opponents")
     assert listed.status_code == 200, listed.text
     assert any(x["agent_version_id"] == version and not x["own"] for x in listed.json()["opponents"]) == paid
-    # Owned whole-agent versions remain available even for a Free member.
+    # Comparing two agents needs Plus even when the user owns both (12/27).
     own_agent = conn.execute("INSERT INTO sa_agents(owner_id,name) VALUES (%s,'own opponent') RETURNING agent_id", (user,)).fetchone()[0]
     own_version = conn.execute("""INSERT INTO sa_agent_versions(agent_id,version_no,connection_type,control_level,model_provider,
                 model,temperature,instructions,spec,spec_hash)
                 SELECT %s,1,connection_type,control_level,model_provider,model,temperature,instructions,spec,spec_hash
                 FROM sa_agent_versions WHERE agent_version_id=%s RETURNING agent_version_id""", (own_agent, version)).fetchone()[0]
     own_body = {**opponent_body, "label": "E", "name": "owned opponent", "component_spec": {**opponent_body["component_spec"], "agent_version_id": own_version}}
-    assert any(x["agent_version_id"] == own_version and x["own"] for x in client.get(f"/api/slots/{slot}/opponents").json()["opponents"])
-    assert client.post(f"/api/slots/{slot}/candidates", json=own_body).status_code == 200
+    opponents = client.get(f"/api/slots/{slot}/opponents").json()["opponents"]
+    assert any(x["agent_version_id"] == own_version and x["own"] for x in opponents) == paid
+    owned = client.post(f"/api/slots/{slot}/candidates", json=own_body)
+    assert owned.status_code == expected, owned.text
     shared = client.post(f"/api/slots/{slot}/candidates", json=opponent_body)
     assert shared.status_code == expected, shared.text
     # Previously created external candidate is unavailable after expiry, including direct plan/draft API calls.

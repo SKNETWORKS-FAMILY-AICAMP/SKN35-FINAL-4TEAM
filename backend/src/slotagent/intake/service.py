@@ -312,7 +312,12 @@ def _save_experiment_candidate(conn, experiment_id: int, candidate_id: int,
     scope = checks.template_scope(snapshot["tools"], templates)
     unresolved = sorted(code for code, status in scope.items() if status == "needs_review")
     if unresolved:
-        raise checks.CheckError("invalid_spec", [f"후보 {label} 범위 확인이 필요합니다: {', '.join(unresolved)}"])
+        unnamed = [t["name"] for t in snapshot["tools"] if not t.get("capabilities")]
+        names = ", ".join(unnamed[:5]) + (f" 외 {len(unnamed) - 5}개" if len(unnamed) > 5 else "")
+        raise checks.CheckError("invalid_spec", [
+            f"후보 {label} 범위 확인이 필요합니다: 이름표(capabilities)가 없는 도구({names})가 있어 "
+            f"문항 유형 {len(unresolved)}개를 풀 수 있는지 정할 수 없습니다. "
+            "등록 파일의 도구마다 이름표를 적어 다시 등록해 주세요."])
     return conn.execute(
         """INSERT INTO sa_experiment_candidates (
                experiment_id, candidate_id, label, role, config_snapshot, config_hash, template_scope
@@ -335,6 +340,9 @@ def create_experiment_draft(conn, req: dict, user_id: int) -> int:
     slot_id = req["slot_id"]
     pack_id = req["pack_version_id"]
     prereg = req["prereg"]
+    # Reject unsupported sequential analysis before creating a draft or work.
+    if prereg.get("sequential", {"method": "none"})["method"] != "none":
+        raise checks.CheckError("invalid_plan", ["순차검정은 아직 지원하지 않습니다. 고정 표본으로 만들어 주세요."])
     plan = dict(req["plan"])
     kind = req.get("kind", "compare")
 

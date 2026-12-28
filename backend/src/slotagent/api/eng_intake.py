@@ -1,14 +1,17 @@
 """① 등록·실험 초안 HTTP. 저장은 ④ intake.service 함수가 하고 여기서는 계약 검사·사용자·응답 모양만.
 
 POST /api/agents                      에이전트 + 첫 버전 + 자리별 기준 후보 A
-GET  /api/agents                      내 에이전트 목록 (보관한 것 포함, runner = 러너 연결, 최신 버전과 비교할 수 있는 자리)
+GET  /api/agents                      내 에이전트 목록 (보관한 것 포함, 삭제한 것 제외, runner = 러너 연결, 최신 버전과 비교할 수 있는 자리)
 POST /api/agents/{agent_id}/archive   보관. 새 후보·실험·시작에 못 쓰고 등록 개수에서 빠짐. 돌던 실험과 기록은 그대로
 POST /api/agents/{agent_id}/restore   보관 풀기. 새로 등록할 때와 같은 요금제 제한
+DELETE /api/agents/{agent_id}         삭제. 목록에서 빠지고 되돌릴 수 없음. 지난 실험·리포트는 남고, 진행 중인 실험이 있으면 거절
 POST /api/slots/{slot_id}/candidates  기준이 아닌 후보
 POST /api/slots/{slot_id}/candidates/auto  지금 도구로 비교 후보를 자동으로 만듦 (LLM 없음)
-GET  /api/slots/{slot_id}/opponents   "에이전트 전체" 자리에서 고를 수 있는 상대 에이전트 (내 것 + 공개한 것)
+GET  /api/slots/{slot_id}/opponents   "에이전트 전체" 자리에서 고를 수 있는 상대 에이전트 (내 것 + 공개한 것, 무료는 빈 목록)
 GET  /api/slots/{slot_id}/candidates  내 자리의 후보 목록 (오케스트레이터 후보 고르기)
-GET  /api/packs                      고를 수 있는(잠긴) 평가팩 목록
+GET  /api/packs                      고를 수 있는 평가팩(팩마다 가장 최근에 잠근 버전)과 소개(다루는 서비스, 연습 문항 예시)
+GET  /api/slots/{slot_id}/pack-fit    평가팩마다 내 도구가 연습 서버와 맞는지. 시작 전 대조와 같은 규칙
+POST /api/slots/{slot_id}/practice-version  지시문·모델은 그대로, 도구만 평가팩의 연습 도구로 바꾼 새 에이전트 버전
 POST /api/experiments                 실험 초안 (plan-proposal 응답 값 + proposal 출처, idempotency_key 선택)
 
 후보와 실험은 내 에이전트의 자리에만 만들 수 있음. 남의 자리와 없는 자리는 같은 404.
@@ -20,19 +23,28 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Body, Path, Query, Request, Response
 from fastapi.responses import JSONResponse
+from psycopg.types.json import Jsonb
 
 from slotagent.api import eng_limits
 from slotagent.common import contracts, session
-from slotagent.common.checks import CheckError, check_whole_agent, shared_sql
-from slotagent.common.hashing import canonical_hash
+from slotagent.common.checks import (
+    CheckError,
+    baseline_component,
+    build_slots,
+    check_registration,
+    check_whole_agent,
+    shared_sql,
+)
+from slotagent.common.hashing import agent_spec_hash, canonical_hash
 from slotagent.engine.advance import comparison_kind, complete_analysis_ids, final_analysis_id
-from slotagent.intake import github_spec, service
+from slotagent.engine.eng_tool_check import pack_fit, practice_spec
+from slotagent.intake import github_spec, runner_credentials, service
 
 router = APIRouter(prefix="/api")
 Id = Annotated[int, Path(ge=1, le=2**63 - 1)]
 
 
-ARCHIVED = "보관한 에이전트입니다. 보관을 푼 뒤 사용하세요."
+ARCHIVED = "보관하거나 삭제한 에이전트입니다. 보관한 것은 보관을 푼 뒤 사용하세요."
 
 
 def _user() -> int:
@@ -92,7 +104,7 @@ def list_agents_route(request: Request):
                    FROM sa_slots s WHERE s.agent_version_id=latest.agent_version_id AND s.comparable), '[]')
                FROM sa_agents a LEFT JOIN LATERAL (SELECT agent_version_id FROM sa_agent_versions v
                  WHERE v.agent_id=a.agent_id ORDER BY version_no DESC LIMIT 1) latest ON true
-               WHERE a.owner_id=%s ORDER BY a.agent_id DESC""", (user,)
+               WHERE a.owner_id=%s AND a.deleted_at IS NULL ORDER BY a.agent_id DESC""", (user,)
         ).fetchall()
     return {"agents": [{"agent_id": i, "name": name, "archived": archived, "runner": runner,
                         "agent_version_id": version, "slots": slots}
@@ -105,14 +117,35 @@ def archive_agent_route(request: Request, agent_id: Id, action: Literal["archive
     with request.app.state.connect() as conn, conn.transaction():
         row = conn.execute(
             """SELECT a.archived_at IS NOT NULL, v.connection_type FROM sa_agents a JOIN sa_agent_versions v USING (agent_id)
-                WHERE a.agent_id=%s AND a.owner_id=%s ORDER BY v.version_no DESC LIMIT 1""", (agent_id, user)).fetchone()
+                WHERE a.agent_id=%s AND a.owner_id=%s AND a.deleted_at IS NULL ORDER BY v.version_no DESC LIMIT 1""", (agent_id, user)).fetchone()
         if row is None:
             raise CheckError("not_found", ["에이전트가 없습니다."])
         if row[0] != archive:   # 이미 그 상태면 그대로
             if not archive:
                 eng_limits.check_register(conn, user, row[1])
-            conn.execute("UPDATE sa_agents SET archived_at = CASE WHEN %s THEN now() END WHERE agent_id=%s", (archive, agent_id))
+            if not conn.execute("""UPDATE sa_agents SET archived_at = CASE WHEN %s THEN now() END
+                                    WHERE agent_id=%s AND deleted_at IS NULL""", (archive, agent_id)).rowcount:
+                raise CheckError("not_found", ["에이전트가 없습니다."])   # 그 사이 삭제됨
     return {"agent_id": agent_id, "archived": archive}
+
+
+@router.delete("/agents/{agent_id}", status_code=204)
+def delete_agent_route(request: Request, agent_id: Id):
+    user = _user()
+    with request.app.state.connect() as conn, conn.transaction():
+        # 실험 시작(run)이 이 행을 FOR SHARE 로 잡으므로, 확인한 뒤에 새로 시작되지 않음
+        if conn.execute("SELECT 1 FROM sa_agents WHERE agent_id=%s AND owner_id=%s AND deleted_at IS NULL FOR UPDATE",
+                        (agent_id, user)).fetchone() is None:
+            raise CheckError("not_found", ["에이전트가 없습니다."])
+        if conn.execute("""SELECT 1 FROM sa_experiments e JOIN sa_agent_versions v USING (agent_version_id)
+                            WHERE v.agent_id=%s AND e.status IN ('locked', 'running') LIMIT 1""", (agent_id,)).fetchone():
+            raise CheckError("invalid_spec", ["진행 중인 비교가 있습니다. 멈추거나 끝난 뒤에 삭제해 주세요."])
+        conn.execute("""UPDATE sa_agents SET deleted_at=now(), archived_at=coalesce(archived_at, now()),
+                               runner_link_code_hash=NULL, runner_link_expires_at=NULL WHERE agent_id=%s""", (agent_id,))
+        runner_credentials.revoke(conn, agent_id)
+        conn.execute("""UPDATE sa_agent_version_shares SET revoked_at=now() WHERE revoked_at IS NULL AND agent_version_id IN
+                          (SELECT agent_version_id FROM sa_agent_versions WHERE agent_id=%s)""", (agent_id,))
+    return Response(status_code=204)
 
 
 @router.post("/slots/{slot_id}/candidates")
@@ -210,18 +243,94 @@ def auto_candidates_route(request: Request, slot_id: Id, pack_version_id: Annota
 
 @router.get("/packs")
 def list_packs_route(request: Request):
-    """잠긴 평가팩만, 최근에 잠근 것부터. 이름과 문항 수만 주고 문항 내용은 안 내보냄."""
+    """팩(pack_code)마다 가장 최근에 잠근 버전 하나. 옛 버전은 숨기기만 하고 지난 실험·리포트는 그대로. 예시는 연습(dev) 유형의 질문 틀만. 최종 평가(held) 문항은 안 내보냄."""
     _user()
     with request.app.state.connect() as conn:
         rows = conn.execute(
             """SELECT p.pack_version_id, d.name, p.version,
-                      count(k.task_id) FILTER (WHERE t.split='dev'), count(k.task_id) FILTER (WHERE t.split='held')
+                      count(k.task_id) FILTER (WHERE t.split='dev'), count(k.task_id) FILTER (WHERE t.split='held'),
+                      count(DISTINCT t.template_id),
+                      ARRAY(SELECT split_part(c, '.', 1) FROM sa_templates s, jsonb_array_elements_text(s.required_capabilities) c
+                             WHERE s.pack_version_id = p.pack_version_id AND c NOT LIKE 'slotagent.%'
+                             GROUP BY 1 ORDER BY count(DISTINCT s.template_id) DESC, 1),
+                      ARRAY(SELECT s.question_pattern FROM sa_templates s
+                             WHERE s.pack_version_id = p.pack_version_id AND s.split = 'dev'
+                             ORDER BY s.is_representative DESC, s.template_id LIMIT 3)
                  FROM sa_pack_versions p JOIN sa_domains d USING (domain_code)
                  LEFT JOIN sa_templates t USING (pack_version_id) LEFT JOIN sa_tasks k USING (template_id)
-                WHERE p.status='locked' GROUP BY p.pack_version_id, d.name
+                WHERE p.status='locked' AND NOT EXISTS (SELECT 1 FROM sa_pack_versions n
+                        WHERE n.pack_code = p.pack_code AND n.status='locked'
+                          AND (n.locked_at, n.pack_version_id) > (p.locked_at, p.pack_version_id))
+                GROUP BY p.pack_version_id, d.name
                 ORDER BY p.locked_at DESC, p.pack_version_id DESC""").fetchall()
-    return {"packs": [dict(zip(("pack_version_id", "name", "version", "dev_tasks", "held_tasks"), row, strict=True))
+    return {"packs": [dict(zip(("pack_version_id", "name", "version", "dev_tasks", "held_tasks",
+                                "task_types", "services", "examples"), row, strict=True))
                       for row in rows]}
+
+
+@router.get("/slots/{slot_id}/pack-fit")
+def pack_fit_route(request: Request, slot_id: Id):
+    with request.app.state.connect() as conn:
+        check_slot_owner(conn, slot_id, _user())
+        connection, spec = conn.execute(
+            """SELECT v.connection_type, v.spec FROM sa_slots s JOIN sa_agent_versions v USING (agent_version_id)
+                WHERE s.slot_id = %s""", (slot_id,)).fetchone()
+        packs = conn.execute("SELECT pack_version_id, pack_code, version FROM sa_pack_versions WHERE status='locked'").fetchall()
+    return {"fits": [{"pack_version_id": i, "fit": pack_fit(connection, spec, code, version)} for i, code, version in packs],
+            "own_tasks": os.environ.get("SLOTAGENT_OWN_TASKS") == "1"}
+
+
+@router.post("/slots/{slot_id}/practice-version")
+def practice_version_route(request: Request, slot_id: Id, pack_version_id: Annotated[int, Body(embed=True, ge=1, le=2**63 - 1)]):
+    """등록한 버전은 안 고치고 새 버전을 더함. 같은 구성의 버전이 이미 있으면 그것을 돌려줌."""
+    user = _user()
+    with request.app.state.connect() as conn, conn.transaction():
+        check_slot_owner(conn, slot_id, user)
+        agent, connection, control, provider, model, temperature, instructions, spec = conn.execute(
+            """SELECT v.agent_id, v.connection_type, v.control_level, v.model_provider, v.model, v.temperature, v.instructions, v.spec
+                 FROM sa_slots s JOIN sa_agent_versions v USING (agent_version_id) WHERE s.slot_id = %s""", (slot_id,)).fetchone()
+        if connection != "spec_upload":
+            raise CheckError("invalid_spec", ["파일로 등록한 에이전트만 연습 도구로 바꿀 수 있습니다."])
+        pack = conn.execute("SELECT pack_code, version FROM sa_pack_versions WHERE pack_version_id = %s AND status = 'locked'",
+                            (pack_version_id,)).fetchone()
+        if pack is None:
+            raise CheckError("not_found", ["쓸 수 있는 평가팩 버전이 없습니다."])
+        if (new := practice_spec(spec, *pack)) is None:
+            raise CheckError("invalid_spec", ["이 평가팩은 연습 도구 목록이 없어 바꿀 수 없습니다."])
+        contracts.validate("agent_spec", new)
+        check_registration(connection, new, {"model": model, "model_provider": provider, "temperature": float(temperature)})
+        conn.execute("SELECT 1 FROM sa_agents WHERE agent_id = %s FOR UPDATE", (agent,))   # 두 번 눌러도 버전 하나
+        digest = agent_spec_hash(model, float(temperature), instructions, new)
+        found = conn.execute("SELECT agent_version_id FROM sa_agent_versions WHERE agent_id = %s AND spec_hash = %s "
+                             "ORDER BY version_no DESC LIMIT 1", (agent, digest)).fetchone()
+        version = found[0] if found else _add_version(conn, agent, digest, new, (connection, control, provider, model, temperature, instructions))
+        slots = conn.execute(
+            """SELECT s.slot_id, s.name, s.service, s.access, s.comparable, s.not_comparable_reason, c.candidate_id
+                 FROM sa_slots s JOIN sa_candidates c ON c.slot_id = s.slot_id AND c.is_baseline
+                WHERE s.agent_version_id = %s ORDER BY s.slot_id""", (version,)).fetchall()
+    keys = ("slot_id", "name", "service", "access", "comparable", "not_comparable_reason", "baseline_candidate_id")
+    return contracts.validate("api", {"agent_id": agent, "agent_version_id": version,
+                                      "slots": [dict(zip(keys, row, strict=True)) for row in slots]}, part="register_agent_response")
+
+
+def _add_version(conn, agent: int, digest: str, spec: dict, same: tuple) -> int:
+    """service.register_agent 의 버전·자리·기준 후보 저장과 같은 모양. 그 함수는 새 에이전트의 첫 버전만 만듦."""
+    version, = conn.execute(
+        """INSERT INTO sa_agent_versions (agent_id, version_no, connection_type, control_level, model_provider, model, temperature,
+                                          instructions, spec, spec_schema_version, spec_hash)
+           SELECT %s, max(version_no) + 1, %s, %s, %s, %s, %s, %s, %s, %s, %s FROM sa_agent_versions WHERE agent_id = %s
+           RETURNING agent_version_id""", (agent, *same, Jsonb(spec), spec["schema_version"], digest, agent)).fetchone()
+    for slot in build_slots(same[0], same[1], spec):
+        slot_id, = conn.execute(
+            """INSERT INTO sa_slots (agent_version_id, name, service, access, comparable, not_comparable_reason)
+               VALUES (%s, %s, %s, %s, %s, %s) RETURNING slot_id""",
+            (version, slot["name"], slot["service"], slot["access"], slot["comparable"], slot["not_comparable_reason"])).fetchone()
+        comp = baseline_component(spec, slot)
+        conn.execute(
+            """INSERT INTO sa_candidates (slot_id, label, name, component_kind, component_spec, spec_schema_version, spec_hash, is_baseline)
+               VALUES (%s, 'A', %s, %s, %s, %s, %s, TRUE)""",
+            (slot_id, slot["name"], comp["kind"], Jsonb(comp), comp["schema_version"], canonical_hash(comp)))
+    return version
 
 
 @router.get("/slots/{slot_id}/opponents")
@@ -235,14 +344,15 @@ def list_opponents_route(request: Request, slot_id: Id):
                 WHERE s.slot_id=%s""", (slot_id,)).fetchone()
         if service_code is not None:
             raise CheckError("wrong_slot", ["에이전트 전체를 바꾸는 부분에서만 상대 에이전트를 고를 수 있습니다."])
-        allow_external = eng_limits.can_evaluate_external(conn, user)
+        if not eng_limits.can_compare_agents(conn, user):
+            return {"opponents": []}
         rows = conn.execute(
             f"""SELECT v.agent_version_id, a.name, a.owner_id=%(user)s, v.spec
                   FROM sa_agents a JOIN sa_agent_versions v USING (agent_id)
                  WHERE a.archived_at IS NULL AND v.agent_version_id<>%(mine)s AND v.connection_type<>'api'
                    AND NOT EXISTS (SELECT 1 FROM sa_agent_versions n WHERE n.agent_id=v.agent_id AND n.version_no>v.version_no)
-                   AND (a.owner_id=%(user)s OR (%(allow_external)s AND {shared_sql()}))
-                 ORDER BY a.owner_id=%(user)s DESC, v.agent_version_id DESC""", {"user": user, "mine": mine, "allow_external": allow_external}).fetchall()
+                   AND (a.owner_id=%(user)s OR {shared_sql()})
+                 ORDER BY a.owner_id=%(user)s DESC, v.agent_version_id DESC""", {"user": user, "mine": mine}).fetchall()
     out = []
     for version, name, own, other in rows:
         try:
@@ -261,7 +371,7 @@ def list_candidates_route(request: Request, slot_id: Id):
         listed = service.list_candidates(conn, slot_id, user)
         components = dict(conn.execute("SELECT candidate_id, component_spec FROM sa_candidates WHERE slot_id=%s", (slot_id,)))
         for candidate in listed["candidates"]:
-            if eng_limits.requires_external_plan(conn, user, components[candidate["candidate_id"]]):
+            if eng_limits.requires_plus(components[candidate["candidate_id"]]):
                 candidate["requires_subscription"] = True
         return contracts.validate("api", listed, part="list_candidates_response")
 

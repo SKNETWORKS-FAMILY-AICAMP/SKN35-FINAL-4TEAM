@@ -8,14 +8,17 @@
 classify(conn, item) -> Verdict
     conn 은 트랜잭션이 없는 상태로 넘기고, 같은 상태로 돌려받습니다 (llm_votes·비용 저장은 ②가 짧은 트랜잭션으로).
     같은 풀이로 다시 불릴 수 있으므로 이미 저장한 투표를 재사용해야 합니다.
+    grade(connect=, parallel=) 를 주면 여러 풀이의 classify 를 스레드마다 따로 연 연결로 동시에 부릅니다.
 """
 
 from __future__ import annotations
 
 import json
 import re
+import time
 from collections import Counter
 from collections.abc import Callable
+from concurrent.futures import ALL_COMPLETED, FIRST_COMPLETED, ThreadPoolExecutor, wait
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 
@@ -25,6 +28,7 @@ from psycopg.types.json import Jsonb
 
 from slotagent.common import checks, contracts, queue
 from slotagent.common.hashing import canonical_hash, canonical_json
+from slotagent.common.llm import ModelError
 from slotagent.engine import advance
 from slotagent.grading.eng_context import from_snapshot
 from slotagent.grading.eng_policy import PolicyResult, check_policy, policy_context
@@ -35,6 +39,7 @@ class JudgeNotConnected(NotImplementedError):
     """② 판정 함수가 아직 없습니다. 규칙 결과까지만 저장했습니다."""
 
 
+RATE_LIMIT_DELAYS = (2, 5, 10, 20)  # 동시에 부르면 429 가 늘 수 있어, 채점 작업 시도 횟수를 쓰기 전에 기다렸다 다시 부릅니다.
 TAG = re.compile(r"[a-z][a-z0-9_]*")   # 실패 태그·측정 불가 지표 이름. api.schema.json trial_explain_grade 와 같은 규칙
 
 
@@ -430,6 +435,45 @@ def _finish(conn, run, job):
             queue.finish(conn, job)
 
 
+def _classify(conn, classify, item) -> Verdict:
+    verdict = classify(conn, item)
+    if conn.info.transaction_status != TransactionStatus.IDLE:
+        raise ValueError("판정 함수가 트랜잭션을 열어 둔 채 끝났습니다.")
+    return verdict
+
+
+def _classify_apart(connect, classify, item) -> Verdict:
+    """스레드용. 연결은 스레드끼리 나눠 쓰지 않습니다. 429 뒤에는 저장된 투표를 재사용해 남은 것만 다시 부릅니다."""
+    with connect() as conn:
+        for delay in (*RATE_LIMIT_DELAYS, None):
+            try:
+                return _classify(conn, classify, item)
+            except ModelError as exc:
+                if exc.reason != "llm_api_429" or delay is None:
+                    raise
+            time.sleep(delay)
+
+
+def _grade_parallel(conn, run, trials, classify, job, cancelled, connect, parallel) -> None:
+    """판정만 동시에 합니다. 규칙 채점과 저장은 작업 행을 잠그므로 부른 스레드가 하나씩 합니다."""
+    pending = {}
+
+    def save(until):
+        for future in wait(pending, return_when=until).done:
+            _save_grade(conn, pending.pop(future), future.result(), job)
+
+    with ThreadPoolExecutor(parallel) as pool:
+        for trial_id in trials:
+            if len(pending) >= parallel:
+                save(FIRST_COMPLETED)
+            if cancelled():
+                raise queue.LeaseLost("채점 작업의 소유권을 잃었습니다.")
+            item = _grade_rules(conn, run, trial_id, job)
+            if item is not None:
+                pending[pool.submit(_classify_apart, connect, classify, item)] = item
+        save(ALL_COMPLETED)
+
+
 def grade(
     conn,
     grading_run_id: int,
@@ -437,14 +481,23 @@ def grade(
     classify: Callable[..., Verdict] | None = None,
     job: dict | None = None,
     cancelled: Callable[[], bool] = lambda: False,
+    connect: Callable | None = None,
+    parallel: int = 1,
 ) -> None:
-    """범위 안 유효 풀이(effective_trials, env_error 제외)마다 rules → ② classify → trial_grades 1행."""
+    """범위 안 유효 풀이(effective_trials, env_error 제외)마다 rules → ② classify → trial_grades 1행.
+
+    parallel 이 2 이상이면 connect(autocommit 연결)로 판정을 동시에 부릅니다. 예산은 동시에 부른 수만큼 조금 넘을 수 있습니다.
+    """
+    if parallel > 1 and connect is None:
+        raise ValueError("동시에 채점하려면 connect 를 넘기세요.")
     if conn.info.transaction_status != TransactionStatus.IDLE:
         raise ValueError("채점 시작 전 외부 트랜잭션을 끝내고 독립된 연결을 넘기세요.")
     if job is not None and (job["kind"] != "grade" or job["payload"]["grading_run_id"] != grading_run_id):
         raise ValueError("채점 실행과 작업이 일치하지 않습니다.")
     run, trials = _run(conn, grading_run_id)
-    if run["finished_at"] is None:
+    if run["finished_at"] is None and classify is not None and parallel > 1:
+        _grade_parallel(conn, run, trials, classify, job, cancelled, connect, parallel)
+    elif run["finished_at"] is None:
         waiting = False
         for trial_id in trials:
             if cancelled():
@@ -455,10 +508,7 @@ def grade(
             if classify is None:
                 waiting = True
                 continue
-            verdict = classify(conn, item)
-            if conn.info.transaction_status != TransactionStatus.IDLE:
-                raise ValueError("판정 함수가 트랜잭션을 열어 둔 채 끝났습니다.")
-            _save_grade(conn, item, verdict, job)
+            _save_grade(conn, item, _classify(conn, classify, item), job)
         if waiting:
             raise JudgeNotConnected("② 판정 함수가 없어 규칙 결과까지만 저장했습니다.")
     _finish(conn, run, job)

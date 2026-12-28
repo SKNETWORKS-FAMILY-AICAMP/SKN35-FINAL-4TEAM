@@ -1,0 +1,299 @@
+{
+  "baseline": "0218ff7399e583100aeb261016d68b24474804c2",
+  "turns": [
+    {
+      "question": "이 플랫폼은 어떤 서비스인가요?",
+      "scenario": 1,
+      "turn": 1,
+      "route": "guide",
+      "sha256": "eab654df9036a04f87dcb9afac3417b4af83189700f878d6561f1e0cb697f3d6"
+    },
+    {
+      "question": "에이전트를 연결하려면 어떻게 해야 하나요?",
+      "scenario": 1,
+      "turn": 2,
+      "route": "guide",
+      "sha256": "d0e966f41bfb0138959fef16b4c5869dce8999ec0a12c5c839e0eb89dcb56ca0"
+    },
+    {
+      "question": "연결 방식 3가지에 대해 알려주세요.",
+      "scenario": 1,
+      "turn": 3,
+      "route": "guide",
+      "sha256": "f3df9bc9e8ccb8cb64d0b87a483ab6a985ed75c0bf899742e5db7193ede14178"
+    },
+    {
+      "question": "개발자가 아닌 사람도 사용할 수 있나요?",
+      "scenario": 1,
+      "turn": 4,
+      "route": "out_of_scope",
+      "sha256": "e95c4e75483f2c1eb2a28f957334b8dcbd71d51d2922b84ed2190fbc8457343c"
+    },
+    {
+      "question": "등록한 에이전트로 바로 비교 실험을 진행할 수 있나요?",
+      "scenario": 1,
+      "turn": 5,
+      "route": "guide",
+      "sha256": "e0d4d7dbefc580a47bd20091d3f2de5b67d6a247bc7a8f2784cdcbe56751db46"
+    },
+    {
+      "question": "그럼 처음 사용하는 사람 기준으로 전체 이용 순서를 알려주세요.",
+      "scenario": 1,
+      "turn": 6,
+      "route": "guide",
+      "sha256": "00be4bc80e678420a77de3c86830ab809d03664e2357cccdcb077243133d52de"
+    },
+    {
+      "question": "파일 명세 방식으로 에이전트를 등록하고 싶어요.",
+      "scenario": 2,
+      "turn": 1,
+      "route": "guide",
+      "sha256": "c209f0ce05c4810db6f2e133b47f4cf03464c841f66249ca416094be29edd370"
+    },
+    {
+      "question": "어떤 정보를 파일에 넣어야 하나요?",
+      "scenario": 2,
+      "turn": 2,
+      "route": "guide",
+      "sha256": "ecbd54475e86d41a9f40671b6b341997af9a773822cda945d33c6221e53be235"
+    },
+    {
+      "question": "JSON 말고 YAML도 가능한가요?",
+      "scenario": 2,
+      "turn": 3,
+      "route": "guide",
+      "sha256": "128b4a016aed544c0bdb978782fffe73a1ace64cbf6e08a4bc5965647d5c6445"
+    },
+    {
+      "question": "GitHub에 있는 파일도 사용할 수 있나요?",
+      "scenario": 2,
+      "turn": 4,
+      "route": "guide",
+      "sha256": "343a7185cad33b24a3fe484a2d51c36fe7495fbef2191a844efd893f1ecb7b26"
+    },
+    {
+      "question": "등록이 제대로 됐는지는 어떻게 확인하나요?",
+      "scenario": 2,
+      "turn": 5,
+      "route": "guide",
+      "sha256": "26d2a43e906c7633c7aad3f3771fefa77e5b6cc4d369068c4061e04570514b97"
+    },
+    {
+      "question": "등록이 완료되면 다음에는 무엇을 해야 하나요?",
+      "scenario": 2,
+      "turn": 6,
+      "route": "out_of_scope",
+      "sha256": "7722850b61b2554ada0ad256acc4357981ef63e0a0c5bdfd6b896c5905369704"
+    },
+    {
+      "question": "Runner 연결 방식이 무엇인가요?",
+      "scenario": 3,
+      "turn": 1,
+      "route": "guide",
+      "sha256": "ff467b73f3c44c683a509f45d21949f2754f790672083b264e63e93fdfad3043"
+    },
+    {
+      "question": "그럼 파일 명세 방식과 어떤 차이가 있어요?",
+      "scenario": 3,
+      "turn": 2,
+      "route": "guide",
+      "sha256": "22434ddfe9007c08ad9461e13b4865a8ad118474515bf6ba17b8c8e1efaf2b89"
+    },
+    {
+      "question": "Runner를 사용하려면 무엇을 준비해야 하나요?",
+      "scenario": 3,
+      "turn": 3,
+      "route": "guide",
+      "sha256": "799a00eb2839b7a79a3e3f3e98baf17b602a9f1f56bbeb4730a96080b5e93183"
+    },
+    {
+      "question": "연결 코드는 어디에서 발급받고 얼마나 사용할 수 있나요?",
+      "scenario": 3,
+      "turn": 4,
+      "route": "guide",
+      "sha256": "116e6eeddef422a7fbba2a88d782c712501849061a0e42cc1b68c5b7f63723f5"
+    },
+    {
+      "question": "연결이 제대로 되었는지 어떻게 확인하나요?",
+      "scenario": 3,
+      "turn": 5,
+      "route": "guide",
+      "sha256": "0764551075db12c71439d6f6aeaed327156b275b9fbebf670e9ec9d7e6f6ca02"
+    },
+    {
+      "question": "연결에 실패하면 무엇부터 확인해야 하나요?",
+      "scenario": 3,
+      "turn": 6,
+      "route": "guide",
+      "sha256": "2405693599fba09e956bdaed88145aaeaae3e59615cab583f511440cb797e8a2"
+    },
+    {
+      "question": "외부 API 방식으로 에이전트를 연결하려면 어떻게 해야 하나요?",
+      "scenario": 4,
+      "turn": 1,
+      "route": "guide",
+      "sha256": "4a556718bed6afc6f99349718a2e96433de7348c427c933fba6eba252be09d4c"
+    },
+    {
+      "question": "연결할 때 어떤 정보가 필요한가요?",
+      "scenario": 4,
+      "turn": 2,
+      "route": "guide",
+      "sha256": "3e73932def5f5f0a4ed7e560fa13a5f6d01b7c851b1cf843d07f03e630dc727b"
+    },
+    {
+      "question": "정상적으로 연결되었는지는 어떻게 확인하나요?",
+      "scenario": 4,
+      "turn": 3,
+      "route": "guide",
+      "sha256": "44eec4fe9d876903508ea86b923a074ea05bc55535c237fbeefdd3b6059483bf"
+    },
+    {
+      "question": "외부 API로 등록한 에이전트도 서로 비교할 수 있나요?",
+      "scenario": 4,
+      "turn": 4,
+      "route": "guide",
+      "sha256": "b27d8d9894a62c22a5c1b80c336901b57c23cc90e625222b8fe1fbd59df6c21d"
+    },
+    {
+      "question": "그럼 왜 정식 비교 실험과 결과가 다른가요?",
+      "scenario": 4,
+      "turn": 5,
+      "route": "guide",
+      "sha256": "9cc0d6441a7d4a829cd134ad5a2d91fcc0a62be8b68749ce286ea00d8117a73d"
+    },
+    {
+      "question": "비교 결과에서 어느 에이전트가 더 좋은지 알려주나요?",
+      "scenario": 4,
+      "turn": 6,
+      "route": "clarify",
+      "sha256": "532fe99eb4f268d7e88f64cff03521c20ac129137b4f5ce79291d711109e3ca4"
+    },
+    {
+      "question": "IT 운영 에이전트의 도구 구성을 비교하고 싶어요.",
+      "scenario": 5,
+      "turn": 1,
+      "route": "prep",
+      "sha256": "5903f0d41dd32e2806a17ab2eff25d2802732f8b08ccb7d896d71cab2bd5d43b"
+    },
+    {
+      "question": "비용을 줄이면서 기존 성능은 유지하고 싶어요.",
+      "scenario": 5,
+      "turn": 2,
+      "route": "prep",
+      "sha256": "102ccf12481c763c5988e886418b01dd1e3d2f2595378dd13e31a44d3d115eda"
+    },
+    {
+      "question": "기준 에이전트 1개와 후보 에이전트 1개를 비교할래요.",
+      "scenario": 5,
+      "turn": 3,
+      "route": "prep",
+      "sha256": "f0a01476142697c07daf3b30ea7521985578fcf76132bb7d85f1c83388e78416"
+    },
+    {
+      "question": "성공률, 비용, 응답시간을 비교해 주세요.",
+      "scenario": 5,
+      "turn": 4,
+      "route": "guide",
+      "sha256": "33e3ef3e8f12697ef5860f812b9a6bcef910666178eafd9433e29a7f1c56993c"
+    },
+    {
+      "question": "어떤 평가팩을 선택하는 것이 좋을까요?",
+      "scenario": 5,
+      "turn": 5,
+      "route": "guide",
+      "sha256": "246876440b841ac7eabc2af035194cfb6825f4527111475d7af610bd2ffda81f"
+    },
+    {
+      "question": "지금까지 설정한 조건으로 실험 초안을 만들어 주세요. 아직 실행하지는 마세요.",
+      "scenario": 5,
+      "turn": 6,
+      "route": "prep",
+      "sha256": "f547da910104fb7417d7f7bf4eb028e3c5f1f5403c5242f53867ee1bc9f40adb"
+    },
+    {
+      "question": "가장 최근에 완료한 비교 실험 결과를 알려주세요.",
+      "scenario": 6,
+      "turn": 1,
+      "route": "result",
+      "sha256": "ebbf1b0484899f09f48ae7e7222be41f5290942ea5b9426ee8644c2c1c600a57"
+    },
+    {
+      "question": "기준 에이전트와 후보의 가장 큰 차이는 무엇인가요?",
+      "scenario": 6,
+      "turn": 2,
+      "route": "result",
+      "sha256": "59277579ac6c784a03b2e12e7728f72d452a991881ac9fe677f68fae68ed9af2"
+    },
+    {
+      "question": "성공률이 높아졌는데 왜 채택 판정이 나오지 않을 수도 있나요?",
+      "scenario": 6,
+      "turn": 3,
+      "route": "result",
+      "sha256": "114aac548db85f0c83b75d73f1bbb014d0f29d7bac57008a77cae6a2c2444cb5"
+    },
+    {
+      "question": "신뢰구간에 0이 포함된다는 건 무슨 뜻인가요?",
+      "scenario": 6,
+      "turn": 4,
+      "route": "guide",
+      "sha256": "23fb987b6b3b990dc0a01fd007b31df3a926f404fea0eef61ed9e068148c4f1a"
+    },
+    {
+      "question": "조건부 채택과 판단 보류는 어떤 차이가 있나요?",
+      "scenario": 6,
+      "turn": 5,
+      "route": "result",
+      "sha256": "9e5db37cf3584f49aacee3b2afd54b27e597aa29829dfe57fe968939dea37cc6"
+    },
+    {
+      "question": "그럼 현재 결과만으로 실제 에이전트의 설정을 바꿔도 될까요?",
+      "scenario": 6,
+      "turn": 6,
+      "route": "result",
+      "sha256": "07cc77c08f18df8317fb2fedd47403675421ae7025bf5d2e8789aa3ed219523c"
+    },
+    {
+      "question": "무료 회원과 유료 회원은 어떤 차이가 있나요?",
+      "scenario": 7,
+      "turn": 1,
+      "route": "guide",
+      "sha256": "8db8da5a9e54b9fc3ddaf26e5557f223a8691f8639f824e54bb106af24808d74"
+    },
+    {
+      "question": "무료 회원도 외부 API 에이전트를 비교할 수 있나요?",
+      "scenario": 7,
+      "turn": 2,
+      "route": "guide",
+      "sha256": "59c1f7f797a0e068e38de3c355778cf6cb24333c44eacdafa153ada1fefbaec9"
+    },
+    {
+      "question": "실험 결과와 리포트는 얼마나 오래 보관되나요?",
+      "scenario": 7,
+      "turn": 3,
+      "route": "guide",
+      "sha256": "2ca7beed306c1622ba4ad1c4364da19660381f3fe495c56c8c6ad521f82a72ae"
+    },
+    {
+      "question": "챗봇 대화 기록도 같은 기간이 지나면 삭제되나요?",
+      "scenario": 7,
+      "turn": 4,
+      "route": "guide",
+      "sha256": "8d39124f540d7f6d80cf90ba834a45f5fe0ef11957d6e364057fa940d7f3982f"
+    },
+    {
+      "question": "그런데 Runner 방식으로 연결하려면 어떻게 해야 하나요?",
+      "scenario": 7,
+      "turn": 5,
+      "route": "guide",
+      "sha256": "7ca33293139573939ad0a260a37d8a58c3d95f77eb0719a330fc321fde86a4fc"
+    },
+    {
+      "question": "다시 요금제 이야기로 돌아가서, 유료 회원만 사용할 수 있는 기능을 정리해 주세요.",
+      "scenario": 7,
+      "turn": 6,
+      "route": "out_of_scope",
+      "sha256": "fd1ddf7f13cb7f96cf50d9344ee045ff830fab70b458ecc8b70cf71f44bb73d4"
+    }
+  ]
+}

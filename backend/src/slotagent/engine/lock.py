@@ -4,6 +4,7 @@ import random
 from slotagent.common import contracts, queue
 from slotagent.common.checks import CheckError
 from slotagent.engine import advance
+from slotagent.engine.eng_tool_check import check_practice_tools
 
 
 def run_order(experiment_id: int, trials) -> list[int]:
@@ -56,6 +57,7 @@ def lock_and_enqueue(conn, experiment_id: int) -> dict:
             source = "runner" if connection == "runner" else "platform"
             if source == "runner":
                 _reject_runner_test_space(conn, experiment_id)
+            check_practice_tools(conn, experiment_id)
             conn.execute("SELECT lock_experiment(%s)", (experiment_id,))
             trials = conn.execute(
                 "SELECT trial_id, task_id, rep, batch_no FROM sa_trials WHERE experiment_id=%s ORDER BY trial_id",
