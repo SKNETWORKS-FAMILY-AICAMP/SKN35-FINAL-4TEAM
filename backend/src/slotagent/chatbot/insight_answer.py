@@ -1,4 +1,5 @@
 """Render practice-only observations. Never calculate a rate or infer causality."""
+from slotagent.chatbot.results import restricted_report
 from slotagent.orchestrator import improve, insight
 
 STATUS = {
@@ -11,7 +12,7 @@ STATUS = {
 
 def combine(result: dict, observation: dict) -> dict:
     """Keep official results distinct from practice-only observations in one read."""
-    if "message" in result:
+    if "message" in result or result.get("restricted_result"):
         return result
     if (result.get("experiment_id") != observation.get("experiment_id")
             or result.get("analysis_id") is None
@@ -37,6 +38,16 @@ def _eligible(conn, experiment_id: int) -> bool:
 
 def answer(conn, experiment_id: int, user_id: int, *, candidates: list[str], offer: bool = False) -> dict:
     data = insight.problems(conn, experiment_id, user_id)
+    if conn is not None and data.get("analysis_id") is not None:
+        reports = conn.execute(
+            "SELECT report_id, content FROM sa_reports WHERE experiment_id=%s AND analysis_id=%s",
+            (experiment_id, data["analysis_id"]),
+        ).fetchall()
+        if restricted_report(reports):
+            return {"experiment_id": experiment_id, "analysis_id": data["analysis_id"], "report_ids": [],
+                    "verdict": None, "focused": True, "diagnostic_only": True, "restricted_result": True,
+                    "metrics": ["고객 자료 평가 또는 표시 정책 미확인: 개별 시행 성공·실패 및 문제점 관찰은 표시하지 않아요."],
+                    "notes": [], "trials": [], "improvement_offer": False}
     # If the question names both the reference and selected alternatives, only
     # show the requested alternatives rather than every comparison to that reference.
     selected_alternatives = {row["candidate"] for row in data["comparisons"] if row["candidate"] in candidates}

@@ -51,6 +51,7 @@ ASPECTS = (
     "failed_trials",
     "forbidden_actions",
     "trial_records",
+    "tool_usage",
     "paired_trials",
     "cause",
     "detectable",
@@ -846,6 +847,9 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
             cli = cli_runner_heading(text, contextual=topic == CLI_RUNNER_TOPIC and previous_intent == "guide")
             if cli:
                 return selected("guide", query=f"{CLI_RUNNER_TOPIC}: {text}")
+        if (experiment is not None and previous_intent == "result" and _ASPECTS["hold_reason"].search(text)
+                and (re.search(r"^(?:그럼|그러면)|이\s*실험", text) or _SCOPED.search(text))):
+            return selected("result", ["hold_reason"])
         if verdict_definition_question(text):
             return selected("guide")
         if (readers.guide is not None and troubleshooting_heading(text)
@@ -861,6 +865,14 @@ def build(classifier: Classifier | None = None, readers: Readers | None = None) 
                 if guide_query != text and routing_enabled():
                     guide_query = _context_guide(text, topic, state.get("last_connection")) or guide_query
                 return selected("guide", query=guide_query)
+
+        # Explicit stored tool aggregates and sample-size estimates outrank generic
+        # latency/cost terms and practice-only diagnostic observations.
+        if experiment is not None and not _DRAFT_FINAL.search(text) and not is_access_policy_question(text):
+            if re.search(r"도구\s*사용\s*차이|도구별.*(?:호출|시간)|사용한\s*도구.*(?:호출\s*횟수|시간\s*차이)|도구\s*호출\s*횟수.*시간", text):
+                return selected("result", ["tool_usage"])
+            if re.search(r"추가(?:로)?\s*(?:필요\s*)?(?:몇\s*(?:유형|문항)|(?:유형|문항)\s*(?:수|몇|비용))", text):
+                return selected("result", ["next_experiment"])
 
         # Scoped, read-only insight requests come before guide/prep heuristics.
         # Natural-language consent never invokes a paid or mutating action.
