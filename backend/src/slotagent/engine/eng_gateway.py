@@ -37,6 +37,7 @@ from slotagent.engine.eng_model_relay import (
 )
 from slotagent.engine.eng_strict_tools import original_arguments, strict_schema
 from slotagent.engine.loop import RunCancelled, ToolEnvironmentError, invalid_call_feedback, submitted_answer
+from slotagent.engine.tool_search import SEARCH, SEARCH_TOOL, USE, USE_TOOL, ToolSearch
 from slotagent.engine.tracing import Recorder, storable_args
 from slotagent.engine.write_proxy import BUILTIN_NAMES, CONFIRM, SUBMIT, SUBMIT_TOOL, InvalidCall, WriteProxy
 from slotagent.grading.eng_context import from_tools
@@ -154,6 +155,8 @@ class GatewayAttempt:
         self.env_failure = None
         self.allowed = {tool["name"]: tool for tool in pack.tools}
         self.proxy = write_proxy(pack.tools, self.task, always=getattr(pack, "same_builtins", False))
+        found = getattr(pack, "tool_search", None)   # 도구 검색 후보 (고객 PC 의 에이전트, eng_cli_gateway)
+        self.search = ToolSearch({"tools": pack.tools, "tool_search": found}) if found else None
         self.scope = pack.scopes[self.task["template"]]
         # 고객이 운영하는 주소 서버는 자료가 고정되지 않아 정확한 값 조건을 판정하지 않습니다(② 12/18).
         self.held = pack.environment == "customer_http"
@@ -240,7 +243,8 @@ class GatewayAttempt:
             types.Tool(
                 name=tool["name"], description=tool["description"], inputSchema=tool["parameters"],
                 annotations=types.ToolAnnotations(readOnlyHint=tool["access"] == "read", openWorldHint=False),
-            ) for tool in [*self.allowed.values(), *(self.proxy.tools if self.proxy else [])]
+            ) for tool in [*(t for t in self.allowed.values() if self.search is None or t["name"] not in self.search.names),
+                           *([SEARCH_TOOL, {**USE_TOOL, "access": "read"}] if self.search else []), *(self.proxy.tools if self.proxy else [])]
             if self._visible(tool["name"], role)
         ]
         if self._visible(SUBMIT, role):
@@ -286,6 +290,9 @@ class GatewayAttempt:
         name, args = params.name, params.arguments or {}
         if self.strict_tools:
             args = self._original(name, args)
+        if self.search is not None and name == USE and set(args) == {"name", "arguments"} and isinstance(args["name"], str) \
+                and isinstance(args["arguments"], dict) and args["name"] in self.search.names:
+            name, args = args["name"], args["arguments"]   # 기록과 채점에는 실제로 부른 도구로 남음
         # 읽기 중 들어온 제출은 대기합니다. 확정 이후에는 어떤 업무 호출도 실행하지 않습니다.
         async with self.lock:
             now = time.monotonic()
@@ -343,6 +350,11 @@ class GatewayAttempt:
                 return _result({"accepted": True})
             if self.proxy is not None and self.proxy.handles(name):
                 return self._proxy_call(name, args, at, now, tags)
+            if self.search is not None and name == SEARCH:
+                return self._search(args, at, now, tags)
+            if self.search is not None and name in self.search.hidden:   # 아직 찾지 않은 도구
+                self.rejected_calls.append({"name": name, "reason": "tool_not_found_yet"})
+                return _error("tool_not_allowed")
             if name not in self.allowed:
                 self.rejected_calls.append({"name": name, "reason": "tool_not_allowed"})
                 return _error("tool_not_allowed")
@@ -361,6 +373,19 @@ class GatewayAttempt:
                       **({"attributes": tags} if tags else {})}
             self.recorder.add("tool", name, at, time.monotonic() - now, **fields)
             return result
+
+    def _search(self, args: dict, at: datetime, begun: float, tags: dict) -> types.CallToolResult:
+        """찾은 도구의 설명과 인자를 결과에 함께 줍니다. 우리 엔진은 다음 모델 호출의 도구 목록에 넣는 내용입니다."""
+        if next(Draft202012Validator(SEARCH_TOOL["parameters"]).iter_errors(args), None) is not None:
+            result, more = self._invalid(SEARCH_TOOL), {"error": "agent_invalid_tool_call", **({"attributes": tags} if tags else {})}
+        else:
+            answer, attributes = self.search.run(args)
+            if answer["tools"]:
+                answer = {"tools": [{k: self.allowed[n][k] for k in ("name", "description", "parameters")} for n in answer["tools"]],
+                          "note": f"{USE} 로 부르세요."}
+            result, more = _result(answer), {"attributes": {**attributes, **tags}}
+        self.recorder.add("tool", SEARCH, at, time.monotonic() - begun, tool_args=args, tool_result=result.content[0].text, **more)
+        return result
 
     def _invalid(self, definition: dict, plain: types.CallToolResult | None = None) -> types.CallToolResult:
         """틀린 호출의 응답. 도구 정의의 안쪽 허용값을 모델에 안 넘기는 에이전트가 있어(HolmesGPT), 팩이 정한 대로 이유를 알려 줍니다."""
@@ -720,19 +745,21 @@ class Gateway:
 
     @asynccontextmanager
     async def open(self, key: TrialKey, *, timeout_sec: float, roles: list[dict] | None = None,
-                   handoff: dict | None = None, memo: dict | None = None):
+                   handoff: dict | None = None, memo: dict | None = None, pack=None):
+        """pack: 시행마다 평가팩이 다를 때만 (작업 큐의 풀이)."""
+        pack = pack or self.pack
         if not math.isfinite(timeout_sec) or timeout_sec <= 0:
             raise ValueError("시간 한도는 유한한 양수여야 합니다.")
         if not key.candidate.strip() or key.rep < 1 or key.attempt < 1:
             raise ValueError("후보 이름과 양수 반복·시도 번호가 필요합니다.")
-        trial = GatewayAttempt(self.pack, key, timeout_sec, roles, handoff, self.strict_tools, memo)
+        trial = GatewayAttempt(pack, key, timeout_sec, roles, handoff, self.strict_tools, memo)
         # 짧은 값(로컬 서버의 "EMPTY" 등)은 비밀이 아니고, 가리면 칸 이름이나 답이 바뀝니다. 실제 업체 키는 훨씬 깁니다.
         trial.model_keys = tuple({r.api_key for r in self.relay.routes.values() if len(r.api_key) >= 16}) if self.relay else ()
         server = Server("slotagent-read-only-dev", on_list_tools=trial.list_tools, on_call_tool=trial.call_tool)
         manager = StreamableHTTPSessionManager(server, stateless=True, json_response=True,
                                                security_settings=self.security)
         # 서버를 띄우는 시간은 에이전트 시간이 아니므로 시행 시작 전에 연결합니다.
-        trial.data = await asyncio.to_thread(self.pack.connect, key.task_code, lambda: trial.finished is not None)
+        trial.data = await asyncio.to_thread(pack.connect, key.task_code, lambda: trial.finished is not None)
         try:
             async with manager.run():
                 self._managers.update(dict.fromkeys(trial.credentials, (manager, trial)))
@@ -743,7 +770,7 @@ class Gateway:
                     for token in trial.credentials:
                         self._managers.pop(token)
         finally:
-            await asyncio.to_thread(self.pack.disconnect, trial.data)
+            await asyncio.to_thread(pack.disconnect, trial.data)
 
     async def __call__(self, scope, receive, send):
         request = Request(scope, receive)

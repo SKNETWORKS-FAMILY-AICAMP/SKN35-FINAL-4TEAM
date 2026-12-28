@@ -20,7 +20,7 @@ SQL_STATEMENT_TIMEOUT_MS = 5000
 TRANSIENT_ERRORS = (errors.LockNotAvailable, errors.QueryCanceled, errors.DeadlockDetected)
 TRANSIENT_DELAYS = (0.5, 1, 2, 4)
 # sa_trials.record_source → 풀이 작업 종류. 플랫폼 워커는 run_trial 만 빌립니다.
-TRIAL_KINDS = {"platform": "run_trial", "runner": "runner_trial"}
+TRIAL_KINDS = {"platform": "run_trial", "runner": "runner_trial", "gateway": "gateway_trial"}
 
 
 def retry_transient(fn, delays=None, sleep=time.sleep):
@@ -79,7 +79,7 @@ def _duration(conn, seconds):
 
 # 이 워커에 실행 설정이 없는 외부 에이전트 풀이 (%s = 실행할 수 있는 setup_hash 목록)
 _NO_SETUP = """SELECT t.trial_id::text FROM sa_trials t JOIN sa_experiment_candidates ec USING (experiment_candidate_id)
-               JOIN sa_candidates c USING (candidate_id) WHERE t.status='pending' AND c.component_kind='whole_agent'
+               WHERE t.status='pending'
                AND ec.config_snapshot->'whole_agent'->>'run_by'='cli' AND ec.config_snapshot->'whole_agent'->>'setup_hash'<>ALL(%s::text[])"""
 
 

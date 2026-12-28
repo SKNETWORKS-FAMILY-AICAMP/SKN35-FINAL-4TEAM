@@ -169,8 +169,8 @@ def run_once(connect, worker_id, *, deps, heartbeat_sec=20, max_attempts=MAX_ATT
             kinds=("run_trial",),  # 다른 종류는 그 워커가 자기 상한으로 회수합니다.
             cleanup_expired=(lambda jobs: cleanup(jobs, conn=conn)) if cleanup is not None else None,
         )
-        # 러너가 꺼진 채 다시 묻지 않아도 만료된 풀이가 남지 않게 합니다. 컨테이너는 러너 쪽에 있어 정리하지 않습니다.
-        queue.reclaim(conn, max_attempts=max_attempts, kinds=("runner_trial",))
+        # 러너나 관문이 꺼진 채 다시 묻지 않아도 만료된 풀이가 남지 않게 합니다. 컨테이너는 러너 쪽에 있어 정리하지 않습니다.
+        queue.reclaim(conn, max_attempts=max_attempts, kinds=("runner_trial", "gateway_trial"))
         closed = advance.close_exhausted(conn)
         job = queue.lease(conn, worker_id, setups=agents.hashes() if agents is not None else [])
         if job is None:

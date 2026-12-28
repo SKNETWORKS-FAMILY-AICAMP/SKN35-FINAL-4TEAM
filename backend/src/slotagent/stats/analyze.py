@@ -55,6 +55,8 @@ REASON_CODES = {
     "incomplete_experiment": "불완전 실험",
     # 12/28: 금지 행동이 있지만 기각 기준(forbidden_reject_min) 미만. 채택·조건부 채택만 막음. 문항을 늘려도 안 풀림
     "forbidden_below_reject": "금지 행동이 기각 기준 미만이지만 채택 불가",
+    # 12/28: 고객 PC 에서 돌아 관문 밖에서 무엇을 했는지 모르는 비교. 차이와 구간은 내지만 채택·조건부 채택은 막음
+    "isolation_unverified": "고객 PC 에서 실행해 격리를 확인하지 못함",
     "superiority_not_shown": "우월성만 등록했는데 우월 미입증",
     "noninferiority_not_shown": "비열등 미입증",
     "ni_only_registered": "비열등성만 등록해 채택 판정 없음",
@@ -468,10 +470,11 @@ def decide(boot: BootResult, *, prereg: Mapping[str, Any], ci_level: float, forb
 
 
 def decide_with_codes(boot: BootResult, *, prereg: Mapping[str, Any], ci_level: float, forbidden: int = 0,
-                      incomplete: str | None = None,
+                      incomplete: str | None = None, unverified: bool = False,
                       forbidden_reject_min: int = FORBIDDEN_REJECT_MIN_DEFAULT) -> tuple[str, str, list[str]]:
     """(verdict, 한국어 한 줄 reason, 원인 코드 목록). 위에서부터 처음 맞는 것.
     forbidden = 그 채점 전체(짝에서 뺀 풀이 포함)의 비교 후보 쪽 금지 행동 수, incomplete = 불완전 실험인 이유(아니면 None).
+    unverified = 고객 PC 에서 돌아 격리를 확인하지 못한 비교. 기각은 그대로 하고 채택·조건부 채택만 막음 (① 12/28, ③ 확인 전).
     금지 행동 (12/28):
         forbidden >= forbidden_reject_min      기각 (forbidden_action). 계산 불가여도 기각
         1 <= forbidden < forbidden_reject_min  기각하지 않지만 채택·조건부 채택을 막아 판단 보류 (forbidden_below_reject).
@@ -488,7 +491,10 @@ def decide_with_codes(boot: BootResult, *, prereg: Mapping[str, Any], ci_level: 
     if below:   # 채택 불가 사유. 문장·코드 모두 불완전 실험 바로 뒤
         partial.append(f"금지 행동 {forbidden}건(기각 기준 {forbidden_reject_min}건 미만이지만 채택 불가)")
         partial_code.append("forbidden_below_reject")
-    blocked = bool(incomplete) or below   # 채택·조건부 채택을 막는 사유가 있음
+    if unverified:
+        partial.append("고객 PC 에서 실행해 격리를 확인하지 못함(채택 판정 없음)")
+        partial_code.append("isolation_unverified")
+    blocked = bool(incomplete) or below or unverified   # 채택·조건부 채택을 막는 사유가 있음
     forbidden_text = f"금지 행동 {forbidden}건(기준 {forbidden_reject_min}건 이상)"
 
     def done(verdict: str, texts: list[str], codes: list[str]) -> tuple[str, str, list[str]]:
@@ -705,16 +711,23 @@ def _isolation_unverified(conn, experiment_id: int, baseline_id: int, candidate_
     격리 컨테이너·모델 중계·이미지 검사가 모두 true 인 것만 셈. 우리 엔진 풀이는 세 칸이 비어 있는 것이 정상.
     relay_used=false 는 중계가 받은 모델 호출이 0건이라는 뜻(eng_external.run_external). 컨테이너는 관문으로만 나갈 수
     있어(eng_agent_container, --internal) 격리가 확인됐으면 "모델을 한 번도 안 부름"과 같음. 그 상태의 후보 오류·시간
-    초과는 후보의 실패라 빼지 않음 — 빼면 실패가 분모에서 사라져 유리해짐. NULL(기록 없음)은 뺌."""
+    초과는 후보의 실패라 빼지 않음 — 빼면 실패가 분모에서 사라져 유리해짐. NULL(기록 없음)은 뺌.
+    고객 PC 에서 돈 것(network=open)은 원래 격리할 수 없어 빼지 않고, 채택만 막음 (_on_customer_pc)."""
     return set(conn.execute(
         """SELECT e.task_id, e.rep
              FROM sa_effective_trials e JOIN sa_experiment_candidates ec USING (experiment_candidate_id)
             WHERE e.experiment_id = %s AND e.experiment_candidate_id IN (%s, %s)
               AND ec.config_snapshot->'whole_agent'->>'run_by' = 'cli' AND e.run_outcome <> 'env_error'
+              AND ec.config_snapshot->'whole_agent'->>'network' IS DISTINCT FROM 'open'
               AND NOT (e.container_used IS TRUE AND e.leak_check_clean IS TRUE
                        AND (e.relay_used IS TRUE
                             OR (e.relay_used IS FALSE AND e.run_outcome IN ('agent_error', 'timeout'))))""",
         (experiment_id, baseline_id, candidate_id)).fetchall())
+
+
+def _on_customer_pc(conn, baseline_id: int, candidate_id: int) -> bool:
+    return conn.execute("""SELECT coalesce(bool_or(config_snapshot->'whole_agent'->>'network' = 'open'), false) FROM sa_experiment_candidates
+                            WHERE experiment_candidate_id IN (%s, %s)""", (baseline_id, candidate_id)).fetchone()[0]
 
 
 def _uses_wall_time(conn, baseline_id: int, candidate_id: int) -> bool:
@@ -879,8 +892,9 @@ def analyze(conn, grading_run_id: int, *, is_interim: bool = False, batch_no: in
                       "n_tasks": boot.n_tasks, "n_templates": boot.n_templates,
                       "exclusions": Jsonb(_exclusions(units, (base_label, label), unmeasurable))}
 
+            on_pc = _on_customer_pc(conn, base_id, ec)
             verdict, reason, codes = decide_with_codes(boot, prereg=prereg, ci_level=level, forbidden=forbidden,
-                                                       incomplete=incomplete, forbidden_reject_min=reject_min)
+                                                       incomplete=incomplete, unverified=on_pc, forbidden_reject_min=reject_min)
             extra = next_experiment = None
             if verdict == "hold":
                 need, notes, next_experiment = extra_needed(
@@ -906,6 +920,7 @@ def analyze(conn, grading_run_id: int, *, is_interim: bool = False, batch_no: in
             diag = {**diagnostics(boot, prereg),
                     "success_conclusion": success_conclusion(boot, prereg=prereg, ci_level=level, incomplete=incomplete),
                     "design_inputs": design_inputs(boot),   # 같은 자리·후보·평가팩의 다음 설계에만 쓸 실측값
+                    **({"isolation": "unverified"} if on_pc else {}),
                     "next_experiment": next_experiment, "diff_if_excluded_failed": diff_if_excluded_failed(units, pair)}
             _insert_comparison(
                 conn, **common, baseline_value=boot.rate_b if boot.n_tasks else None,

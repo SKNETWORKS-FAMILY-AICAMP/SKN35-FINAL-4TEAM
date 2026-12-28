@@ -68,13 +68,23 @@ async def _begin(http: httpx.AsyncClient, body: dict) -> dict:
 
 async def solve(http: httpx.AsyncClient, name: str, task: str, command: list[str], agent_env: dict[str, str]) -> dict:
     started = await _begin(http, {"task_code": task, "agent": name})
+    reason, diagnostics = await run_command(http, started, {"trial_id": started["trial_id"]}, command, agent_env)
+    response = await http.post("finish", json={"trial_id": started["trial_id"], "exit_code": diagnostics["exit_code"], "reason": reason})
+    response.raise_for_status()
+    result = {"task": task, **response.json()}
+    # CLI 출력은 이 PC 화면에만 보입니다.
+    return result if result["submitted"] else {**result, "cli": diagnostics}
+
+
+async def run_command(http: httpx.AsyncClient, started: dict, mark: dict, command: list[str], agent_env: dict[str, str]) -> tuple[str | None, dict]:
+    """받은 시행 하나에 CLI 를 붙여 끝까지 돌리며 신호를 보냅니다. mark = 서버가 시행을 알아보는 값. (끝난 사유, 진단)."""
     trial, lost = RemoteTrial(started), []
 
     async def beat():
         while True:
             await asyncio.sleep(HEARTBEAT_SEC)
             try:
-                if (await http.post("heartbeat", json={"trial_id": trial.trial_id})).status_code == 404:
+                if (await http.post("heartbeat", json=mark)).status_code == 404:
                     lost.append(True)
                     return
             except httpx.HTTPError:
@@ -87,19 +97,13 @@ async def solve(http: httpx.AsyncClient, name: str, task: str, command: list[str
         with TemporaryDirectory(prefix="slotagent-remote-", ignore_cleanup_errors=True) as folder:
             os.chdir(folder)
             try:
-                reason, diagnostics = await launch(gateway, trial, command, agent_env=agent_env, capture_cli_output=True,
-                                                   cancelled=lambda: bool(lost))
+                return await launch(gateway, trial, command, agent_env=agent_env, capture_cli_output=True, cancelled=lambda: bool(lost))
             except RunCancelled:
-                reason, diagnostics = "agent_nonzero_exit", {"exit_code": None}   # 서버가 이미 닫아 이 값은 안 쓰임
+                return "agent_nonzero_exit", {"exit_code": None}   # 서버가 이미 닫아 이 값은 안 쓰임
             finally:
                 os.chdir(home)
     finally:
         beating.cancel()
-    response = await http.post("finish", json={"trial_id": trial.trial_id, "exit_code": diagnostics["exit_code"], "reason": reason})
-    response.raise_for_status()
-    result = {"task": task, **response.json()}
-    # CLI 출력은 이 PC 화면에만 보입니다.
-    return result if result["submitted"] else {**result, "cli": diagnostics}
 
 
 async def main(argv: list[str] | None = None) -> list[dict]:

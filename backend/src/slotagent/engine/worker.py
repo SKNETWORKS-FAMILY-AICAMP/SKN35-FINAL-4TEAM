@@ -83,7 +83,7 @@ def run_trial(
 
 def _start_trial(conn, trial_id, deps, job, source="platform"):
     """시작 검사와 running 표시를 한 트랜잭션으로. 실행하지 않을 풀이면 None (작업은 이미 끝냄).
-    source = 실행하는 쪽(sa_trials.record_source). 러너 배정은 deps 없이 부릅니다 (engine/runner_queue)."""
+    source = 실행하는 쪽(sa_trials.record_source). 러너·관문 배정은 deps 없이 부릅니다 (engine/runner_queue, engine/eng_cli_gateway)."""
     with queue.transaction(conn):
         if job is not None:
             if job["kind"] != queue.TRIAL_KINDS[source] or job["payload"]["trial_id"] != trial_id:
@@ -116,9 +116,13 @@ def _start_trial(conn, trial_id, deps, job, source="platform"):
         if row["record_source"] != source:
             raise ValueError("러너·고객 기록은 전용 수신 경로를 사용하세요.")
         external = _is_external(snap)
-        if source != "platform" and "whole_agent" in snap:
+        if source == "runner" and "whole_agent" in snap:
             raise ValueError("에이전트 전체 비교는 러너로 실행하지 않습니다.")
-        if external:
+        if (source == "gateway") != (external and snap["whole_agent"]["network"] == "open"):
+            raise ValueError("고객 PC 에서 도는 에이전트의 풀이만 관문으로 실행합니다.")
+        if source == "gateway":   # 모델을 고객 쪽에서 직접 불러 가격을 모름
+            price_id, price, missing = {}, {}, False
+        elif external:
             from slotagent.engine.eng_external import check_runnable
 
             found = {m["name"]: _price(conn, m["name"]) for m in check_runnable(snap["whole_agent"])}

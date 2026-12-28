@@ -9,7 +9,7 @@
                                                             ├─ 사용자 멈춤 (POST .../stop) ─▶ stopped (stop_reason='user')
                                                             └─ 작업이 끝내 실패 + 사람이 포기 ─▶ failed (job_failed, abandon_failed_experiment)
     stop_reason 값 목록 = contracts $defs/stop_reason = DB CHECK experiments_stop_reason_known
-    stopped/failed 가 되면 대기(pending) 풀이는 cancelled, 그 풀이의 실행 작업(run_trial·runner_trial)도 cancelled.
+    stopped/failed 가 되면 대기(pending) 풀이는 cancelled, 그 풀이의 실행 작업(run_trial·runner_trial·gateway_trial)도 cancelled.
 
 예산 (FR-RUN-08)
     풀이(source=trial)와 판정기(source=judge) 비용을 같은 예산에서 셈 — cost_ledger 의 그 실험 행 합계.
@@ -197,7 +197,7 @@ def enqueue(conn, payload: dict, priority: int = 0) -> int:
 
 
 def enqueue_trial(conn, trial_id: int, source: str) -> int:
-    """풀이 실행 작업. source = sa_trials.record_source (platform 워커 / runner 러너)."""
+    """풀이 실행 작업. source = sa_trials.record_source (platform 워커 / runner 러너 / gateway 원격 관문)."""
     return enqueue(conn, {"schema_version": 1, "kind": queue.TRIAL_KINDS[source], "trial_id": trial_id})
 
 
@@ -527,7 +527,7 @@ def on_reports_done(conn, experiment_id: int) -> list[str]:
 # payload 는 글자로 견줍니다. 숫자로 바꾸면 다른 실험의 잘못된 payload 하나가 전체를 막습니다.
 _LATEST_JOBS = """
 WITH events(kind, event) AS (
-    SELECT CASE record_source WHEN 'runner' THEN 'runner_trial' ELSE 'run_trial' END, trial_id::text FROM sa_trials WHERE experiment_id=%(e)s AND status='pending'
+    SELECT CASE record_source WHEN 'runner' THEN 'runner_trial' WHEN 'gateway' THEN 'gateway_trial' ELSE 'run_trial' END, trial_id::text FROM sa_trials WHERE experiment_id=%(e)s AND status='pending'
     UNION ALL
     SELECT 'grade', grading_run_id::text FROM sa_grading_runs WHERE experiment_id=%(e)s AND finished_at IS NULL
     UNION ALL
@@ -539,15 +539,15 @@ WITH events(kind, event) AS (
              AND r.experiment_id=%(e)s AND r.kind=ANY(%(kinds)s)) < cardinality(%(kinds)s)
 ), latest AS (
     SELECT DISTINCT ON (kind, event) j.job_id, j.kind, j.event, j.status, j.attempts, j.last_error FROM (
-        SELECT job_id, kind, status, attempts, last_error, payload->>(CASE kind WHEN 'run_trial' THEN 'trial_id' WHEN 'runner_trial' THEN 'trial_id'
+        SELECT job_id, kind, status, attempts, last_error, payload->>(CASE kind WHEN 'run_trial' THEN 'trial_id' WHEN 'runner_trial' THEN 'trial_id' WHEN 'gateway_trial' THEN 'trial_id'
                  WHEN 'report' THEN 'analysis_id' ELSE 'grading_run_id' END) AS event
-        FROM sa_jobs WHERE kind IN ('run_trial','runner_trial','grade','analyze','report')) j
+        FROM sa_jobs WHERE kind IN ('run_trial','runner_trial','gateway_trial','grade','analyze','report')) j
     JOIN events USING (kind, event) ORDER BY kind, event, j.job_id DESC
 )
 """
 _LAST_FAILED_JOB = _LATEST_JOBS + "SELECT 1 FROM latest WHERE status='failed' LIMIT 1"
 _FAILED_JOBS = _LATEST_JOBS + "SELECT job_id, kind, event, attempts, last_error FROM latest WHERE status='failed' ORDER BY job_id"
-RESUMABLE_KINDS = ("run_trial", "runner_trial", "grade", "analyze")
+RESUMABLE_KINDS = (*queue.TRIAL_KINDS.values(), "grade", "analyze")
 
 
 _ERROR_NAME = re.compile(r"[A-Za-z0-9_.:-]{1,80}")
@@ -563,7 +563,7 @@ def failed_jobs(conn, experiment_id: int) -> list[dict]:
     out = []
     for job, kind, event, attempts, error in rows:
         resumable = kind in RESUMABLE_KINDS and not (
-            kind in ("run_trial", "runner_trial") and attempts >= TRIAL_JOB_MAX_ATTEMPTS and error not in JOB_FAILURE_REASONS)
+            kind in queue.TRIAL_KINDS.values() and attempts >= TRIAL_JOB_MAX_ATTEMPTS and error not in JOB_FAILURE_REASONS)
         out.append({"job_id": job, "kind": kind, "ref_id": int(event), "attempts": attempts,
                     "last_error": error if error is None or _ERROR_NAME.fullmatch(error) else "unclassified",
                     "resumable": resumable})

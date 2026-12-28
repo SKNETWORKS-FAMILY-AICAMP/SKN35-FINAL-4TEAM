@@ -331,6 +331,11 @@
     },
     {
       "schema_version": 1,
+      "kind": "gateway_trial",
+      "trial_id": 3
+    },
+    {
+      "schema_version": 1,
       "kind": "grade",
       "grading_run_id": 1
     },
@@ -374,5 +379,66 @@
     "split": "held",
     "reps": 2,
     "budget_krw": 3000
+  },
+  "api.register_cli_agent_request": {
+    "name": "내 운영 에이전트",
+    "purpose": "고객 PC 에서 도는 에이전트"
+  },
+  "api.register_cli_agent_response": {
+    "agent_id": 12,
+    "connection_code": "example-code",
+    "expires_at": "2026-12-28T10:10:00+09:00"
+  },
+  "api.cli_agent_request": {
+    "protocol": 1,
+    "agent": {
+      "name": "my-agent",
+      "version": "0.1.0"
+    },
+    "setup_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "models": []
+  },
+  "api.cli_agent_response": {
+    "agent_version_id": 34,
+    "slot_id": 56,
+    "version_no": 1
+  },
+  "api.cli_start_request": {
+    "protocol": 1,
+    "setup_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "api.cli_start_response": {
+    "trial_id": 789,
+    "attempt": 1,
+    "prompt": "v2.4.0 릴리스를 찾아 링크를 알려 줘",
+    "mcp_url": "https://example.com/runner/v1/cli/mcp",
+    "mcp_token": "example-token",
+    "timeout_sec": 300,
+    "heartbeat_sec": 15
+  },
+  "api.cli_heartbeat_request": {
+    "trial_id": 789,
+    "attempt": 1
+  },
+  "api.cli_heartbeat_response": {
+    "remaining_sec": 240.5
+  },
+  "api.cli_finish_request": {
+    "trial_id": 789,
+    "attempt": 1,
+    "exit_code": 0,
+    "reason": null,
+    "usage": {
+      "in_tokens": 1200,
+      "out_tokens": 300
+    }
+  },
+  "api.cli_finish_response": {
+    "submitted": true,
+    "run_outcome": "completed",
+    "outcome_reason": null
+  },
+  "api.cli_error": {
+    "code": "setup_changed"
   }
 }
