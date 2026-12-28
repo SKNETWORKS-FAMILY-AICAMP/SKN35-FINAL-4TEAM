@@ -642,6 +642,8 @@ def _resolve(state: RouterState) -> dict:
                 parts.append(f"이 실험에 등록되지 않은 이름: {', '.join(unknown)}.")
             if mistaken:
                 parts.append(f"{', '.join(mistaken)}은(는) 비교 후보가 아니라 기준 에이전트예요.")
+                if _ASPECTS["verdict"].search(text):
+                    parts.append("통계적 기준에는 별도 채택·기각 판정이 없으므로 저장된 비교 후보의 판정을 확인해 주세요.")
             if "candidate_labels" in context:
                 actual = context["candidate_labels"]
                 parts.append(f"이 실험의 후보: {', '.join(actual) or '없음'}.")
