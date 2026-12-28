@@ -61,8 +61,8 @@
 
 ## 관련 파일
 
-- 지시문: [`agents/genspark_it_ops/`](../../agents/genspark_it_ops/README.md)
-- 설정: [`agent.yaml`](../../agents/genspark_it_ops/agent.yaml)
+- 지시문: [`agents/genspark_it_ops/`](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/agents/genspark_it_ops/README.md)
+- 설정: [`agent.yaml`](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/agents/genspark_it_ops/agent.yaml)
 - 평가팩 지침: [`packs/it_ops/v0.2/practice/instructions.txt`](../../packs/it_ops/v0.2/practice/instructions.txt)
 
 [실험 문서 목차](README.md) · [전체 문서 목차](../README.md)

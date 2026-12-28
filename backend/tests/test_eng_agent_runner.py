@@ -507,23 +507,6 @@ def test_flows_that_split_approval_state_are_rejected():
     assert trace["final_answer"] == "2차" and max(s["attributes"]["agent.call"] for s in trace["spans"]) == 2
 
 
-def test_genspark_flow_order_and_one_requery():
-    flow, seen = runner.load_flow("genspark_it_ops"), []
-    verdicts = iter(['{"verdict":"fix","issues":["필수값 누락"]}', "pass 아님"])
-
-    def ask(role, text, by=None):
-        seen.append((role, by))
-        if role == "orchestrator":
-            assert "submit_answer" in text
-        return next(verdicts) if role == "verifier" else "{}"
-
-    flow.flow("질문", ask)
-    assert seen == [("investigator", None), ("verifier", "investigator"), ("investigator", "verifier"),
-                    ("verifier", "investigator"), ("orchestrator", "verifier")]
-    assert flow.ROLES["investigator"]["tools"] and not flow.ROLES["verifier"]["tools"]
-    assert [r for r, x in flow.ROLES.items() if x.get("runtime", {}).get("answer_tool")] == ["orchestrator"]
-
-
 def test_held_tasks_are_refused():
     pack = json.loads((runner.PACK / "pack.json").read_text(encoding="utf-8"))
     held = next(t["code"] for t in pack["tasks"]
