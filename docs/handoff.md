@@ -1,5 +1,36 @@
 # 작업 인계 기록
 
+## 2026-12-29 ① 러너 설치 파일 (dev 에 올림, AWS 자동 배포)
+
+- 사용자 PC 에 저장소 없이 러너를 설치함: `uv tool install --python 3.12 --reinstall <받기 주소>`. 받기 주소는 화면에서 Plus 구독자만 받고 10분 동안 쓸 수 있음(`POST /api/runner/install`, 서명은 `SLOTAGENT_AUTH_SECRET`). 두 러너가 `slotagent-runner` 명령 하나에 들어 있음(`agent`·`tools`·`draft`·`compare` 는 ①, `login`·`doctor`·`run` 은 ④ 것 그대로).
+- `api/eng_runner_package.py` 가 돌고 있는 서버의 코드에서 러너가 불러오는 파일만 골라 묶음(52개, 약 250KB). 받은 사람이 내용을 볼 수 있어 판정기·통계·평가팩·문항 유형 이름·주석이 안 들어가게 시험으로 막음. 우리 실행 엔진과 규칙 채점기 코드는 들어감.
+- `load_stdio` 를 `workers/eng_serve.py` 에서 `engine/eng_servers.py` 로 옮김(전 이름으로도 부를 수 있음). ④ 가 `runner_execute.py` 에서 새 자리를 직접 부르면 `REPLACED` 의 한 줄을 지움.
+- 화면 명령(등록·내 에이전트)을 설치용으로 바꿈. 코드를 바꿔 새 판을 내도 버전은 0.1.0 그대로이고 설치 명령을 새로 받아 실행하면 최신이 됨.
+- 확인: 빈 폴더에 설치한 실행 파일로 PowerShell 에서 시험 서버에 연결 → 1문항 풀이 → `--check`. `D:\final_test\runner_install_1228`. 윈도우만 봤고 맥·리눅스, AWS 주소, ④ `run` 의 실제 풀이는 안 해 봄.
+- 구독이 끝나면: 새 설치·연결 코드·실험 시작이 막히고, 이 PC 에서만 하는 `--own-tasks` 도 시작할 때 새 주소 `GET /runner/v1/plan` 으로 확인해 막음. `tools`·`draft`·`compare` 는 서버에 연결하지 않아 안 막힘. 이미 받은 파일은 회수할 수 없음.
+- ④ 에게 알릴 것: 챗봇 설명서(`slotagent_user_manual.md` 75줄)의 `uv run python -m slotagent.runner` 를 `slotagent-runner` 로.
+
+## 2026-12-28 ① CLI 러너의 연결 저장·점검, 러너 등록 카드 하나로 (taemin, 커밋 전, 배포 안 함)
+
+- `scripts/eng_cli_runner.py`: 한 번 연결하면 이 PC 에 저장해(④ `runner_login.exchange`·`runner_profiles` 를 그대로 씀) 다음부터 `--code` 없이 켬. 저장 이름은 `--profile`(비우면 `cli-<이름>`), 화면의 명령은 `agent-<에이전트 번호>`.
+- `--check`: 문항을 받지 않고 실행 명령·저장한 연결·서버·관문만 봄. 에이전트는 실행하지 않음.
+- 서버가 끊기거나 교체되는 동안(연결 오류·502·504) 최대 5분 다시 보냄. 전에는 바로 꺼짐.
+- 등록 화면: 러너 카드를 하나로 합치고 카드 안에서 "실행 프로그램이 있어요"(cli) / "설정 파일만 있어요"(runner) 를 고름. 서버가 cli 를 안 열었으면 카드는 전과 같음. 비교표에 실행 프로그램 칸을 더하고, 도구 바꿔 비교가 안 된다고 적힌 것을 고침.
+- 확인: `test_eng_cli_gateway.py`·`test_eng_remote_gateway.py`, 화면 시험(등록·로그인·연결). 실제 서버·실제 모델로는 안 해 봄. 화면 사진 `D:\final_test\runner_card_1228`.
+- 내 실제 도구(`--own-tasks`): `eng_customer_eval.py` 로 만들고 사람이 확인한 문제 파일을 주면, 러너가 이 PC 에 관문을 띄워 고객 MCP 서버를 중계하고 고객 프로그램이 풂. 쓰기는 보내지 않음. `--vs` 로 두 버전, `--own-setups` 로 도구 구성(줄이기·검색)을 비교. 계약·DB 변경 없음. 채점은 기존 `customer_tasks.py` 를 나눠 같이 씀(`ready`·`open_pack`·`judge`).
+- 문제·답·결과는 이 PC 에만 남고 웹 리포트·교체 판단에는 안 들어감. 시작 전에 서버에서 저장한 연결만 확인함. 에이전트가 전체 경로로 문제 파일을 읽는 것은 못 막음.
+- 실제 확인: Codex + gpt-5.4-mini 로 쇼핑몰 시험 서버 2문제 × 구성 2개, 4번 중 3번 정답과 같음(1번은 답을 제출하지 않음). 서버 연결 점검은 건너뛰고 돌림. `D:\final_test\own_tools_1228`.
+- 남은 것: 내 도구 결과를 웹 리포트에 넣기(계약·DB, 4명 확인), 바꿀지 판단(③, 격리 필요), 최종 평가 문항(②), 저장소 없이 설치(위 기록에서 함).
+
+## 2026-12-28 ① Neon 에 0029 적용, AWS 를 dev 84719d36 으로 배포, CLI 등록 엶 (저장소 코드 변경 없음)
+
+- 도는 실험·대기 작업 0 을 확인하고 Neon 에 `0029_cli_agents.sql` 을 한 트랜잭션으로 적용함. 제약 3개와 비울 수 있게 된 칸 4개 확인, 행 수 그대로. 로컬 DB 는 각자 적용.
+- 23:00~23:02 자동 배포(a0d4e8f7 -> 84719d36). 화면 200, API 200, 워커 4개.
+- 서버에만 있는 설정(저장소에 없음): `.env` 에 `SLOTAGENT_CLI_AGENTS=1`, `docker-compose.override.yml` 에 `gateway`(`eng_cli_gateway`, 127.0.0.1:8010, 재시작 정책 있음, 멈출 때 풀던 문항을 최대 10분 기다림), `deploy.sh` 가 관문도 새 이미지로 바꿈. Caddy 는 `/runner/v1/cli/agent` 만 화면(API)으로, 나머지 `/runner/v1/cli/*` 는 관문으로 보냄.
+- 확인: 밖에서 cli 경로 5개와 로그인 없는 등록이 모두 401. 관문이 쓰는 팩은 `v0.5-350-1218`(14유형 70문항). **안 본 것: 로그인해서 등록하고 실제 러너로 문항을 푸는 전체 흐름.**
+- 우리 팀만이 아니라 이 사이트의 Plus 사용자 모두에게 보임.
+- 되돌리기: 등록만 닫으려면 `.env` 의 그 줄을 지우고 `docker compose --profile web up -d --no-deps api`. 고치기 전 파일은 서버 `~/bak_cli_1228`, 쓴 스크립트는 `D:\final_test\cli_open_1228`.
+
 ## 2026-12-28 ① CLI 러너를 하나로 합침 (taemin·dev 에 올림, 배포 안 함)
 
 - ④ 동의(12/28, 사용자 전달): ① 의 `scripts/eng_cli_runner.py` 기준으로 합치고 ① 이 맡음. ④ 는 `runner_cli.py` 추가 수정을 멈추고 명세 러너(`runner.py`)와 SlotBot 을 맡음.
