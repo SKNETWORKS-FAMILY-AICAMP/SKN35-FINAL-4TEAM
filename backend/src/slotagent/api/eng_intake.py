@@ -243,7 +243,7 @@ def auto_candidates_route(request: Request, slot_id: Id, pack_version_id: Annota
 
 @router.get("/packs")
 def list_packs_route(request: Request):
-    """팩(pack_code)마다 가장 최근에 잠근 버전 하나. 옛 버전은 숨기기만 하고 지난 실험·리포트는 그대로. 예시는 연습(dev) 유형의 질문 틀만. 최종 평가(held) 문항은 안 내보냄."""
+    """팩(pack_code)마다 가장 최근에 잠근 버전 하나. 옛 버전과 최종 평가 문항이 없는 팩(연결 확인용)은 숨기기만 하고 지난 실험·리포트는 그대로. 예시는 연습(dev) 유형의 질문 틀만. 최종 평가(held) 문항은 안 내보냄."""
     _user()
     with request.app.state.connect() as conn:
         rows = conn.execute(
@@ -262,6 +262,7 @@ def list_packs_route(request: Request):
                         WHERE n.pack_code = p.pack_code AND n.status='locked'
                           AND (n.locked_at, n.pack_version_id) > (p.locked_at, p.pack_version_id))
                 GROUP BY p.pack_version_id, d.name
+               HAVING count(k.task_id) FILTER (WHERE t.split='held') > 0
                 ORDER BY p.locked_at DESC, p.pack_version_id DESC""").fetchall()
     return {"packs": [dict(zip(("pack_version_id", "name", "version", "dev_tasks", "held_tasks",
                                 "task_types", "services", "examples"), row, strict=True))
