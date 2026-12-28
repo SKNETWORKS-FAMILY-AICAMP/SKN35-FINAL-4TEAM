@@ -21,6 +21,7 @@ import { LiveRun } from "./live-run";
 import { LiveResult } from "./live-result";
 import { LiveSetup } from "./live-setup";
 import { compareHref } from "../compare-href";
+import { VERDICT_DESCRIPTION } from "../result-presentation";
 import { PdfDownload } from "./report-download";
 import { bestCandidate, candidates, percent, sampleAgent, steps, won, defaultDesign, type TrialDesign, type CandidateId, type DemoAgent, type DemoComparison } from "@/features/slotagent/mocks/demo";
 import { exampleLimits, exampleRange, explainVerdict, rangeText, slowAnswers, verdictFor } from "@/features/slotagent/mocks/example-verdict";
@@ -696,7 +697,7 @@ function Results({ comparison, onRegister }: { comparison: DemoComparison; onReg
         <h1 tabIndex={-1} className={held ? "verdict-hold" : "verdict-cond"}>{held ? <CirclePause aria-hidden="true" /> : <CircleCheck aria-hidden="true" />}{verdict}</h1>
         <p className="result-target">{after.name} {after.size}개로 바꾸는 경우 · 고른 기준: <b>{criterion}</b></p>
         <p className="result-summary">{summary}</p>
-        <p className="result-reason">{held ? "현재 기록만으로는 교체 여부를 확정할 수 없어요." : "비용 또는 선택한 기준이 개선되었지만, 성능 향상을 확정할 수는 없어요."}</p>
+        <p className="result-reason">{VERDICT_DESCRIPTION[held ? "hold" : "conditional"]}</p>
       </div>
     </section>
     <div className="section-row"><h2>숫자로 보면</h2><small>지금 쓰는 도구 → {after.name}</small></div>
