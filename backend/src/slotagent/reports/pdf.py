@@ -433,8 +433,14 @@ def render_report_pdf(report: dict, *, demo: bool = False) -> bytes:
         section("성능 차이 해석")
         for item in pairs:
             add(f"{item['baseline_label']} → {item['candidate_label']}", label_style)
+            unavailable = []
             for row in item["rows"]:
-                add(metric_interpretation(row, sensitive), small)
+                if row["change"] == "산출 불가":
+                    unavailable.append(row["metric"])
+                else:
+                    add(metric_interpretation(row, sensitive), small)
+            if unavailable:
+                add(f"{', '.join(unavailable)}: 저장된 비교값이 없어 해석할 수 없습니다.", small)
     section("주요 실패 근거")
     trial_entries = [entry for entry in evidence if "trial_id" in entry]
     if not trial_entries:

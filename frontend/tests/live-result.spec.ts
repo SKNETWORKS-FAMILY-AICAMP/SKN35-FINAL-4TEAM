@@ -14,9 +14,10 @@ for (const verdict of ["adopt", "conditional", "hold", "reject"] as const) test(
     detail: { ...legacyReport.detail, fail_types: { B: { argument: 1 } } },
   } } }));
   await page.goto("/?experiment=95");
-  const report = page.getByRole("region", { name: "실험 결과" });
+  const report = page.getByRole("region", { name: "비교 결과" });
   const summary = report.getByRole("region", { name: "종합 판정" });
   await expect(summary).toHaveAttribute("data-verdict", verdict);
+  await expect(summary.getByRole("heading", { name: { adopt: "채택", conditional: "조건부 채택", hold: "판단 보류", reject: "기각" }[verdict], exact: true })).toBeVisible();
   await expect(summary.getByText(VERDICT_DESCRIPTION[verdict], { exact: true })).toBeVisible();
   await expect(report.locator("caption").getByText(VERDICT_DESCRIPTION[verdict], { exact: true })).toBeVisible();
   await expect(report.getByText("도구 입력값 오류", { exact: false }).first()).toBeVisible();
@@ -137,7 +138,7 @@ test("makes improved candidates from practice failures and registers after a che
   await expect(section.getByRole("alert")).toContainText("연습 문항으로 비교한 결과에서만");
   await make.click();
   await expect(section.getByText("열린 이슈를 찾을 때 써요")).toBeVisible();
-  await expect(section.getByText("이 후보가 진 원인으로 볼 도구를 찾지 못했어요.")).toBeVisible();
+  await expect(section.getByText("개선에 활용할 만한 도구 사용 차이를 찾지 못했어요.")).toBeVisible();
   await expect(section.getByText(/채점에 쓰는 낱말/)).toBeVisible();
   await section.screenshot({ path: `test-results/drafts-${test.info().project.name}.png` });
   expect(sent).toBeUndefined(); // 확인하기 전에는 등록하지 않는다

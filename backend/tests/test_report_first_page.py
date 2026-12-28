@@ -41,6 +41,23 @@ def test_plain_language_uses_only_saved_values():
     assert "금지 행동 발생" in trial_description("B · 예시 · 첫 실패 유형: forbidden")[0]
 
 
+def test_compact_hold_report_keeps_risks_on_third_page(monkeypatch):
+    content = load("grading_analysis_report.json")["report_content"][0]
+    content["verdict"] = "hold"
+    content["comparison_table"][0]["verdict"] = "hold"
+    drawn = []
+    original = Paragraph.drawOn
+
+    def capture(self, canvas, *args, **kwargs):
+        drawn.append((canvas.getPageNumber(), self.getPlainText()))
+        return original(self, canvas, *args, **kwargs)
+
+    monkeypatch.setattr(Paragraph, "drawOn", capture)
+    render_report_pdf({"report_id": 1, "experiment_id": 1, "content": content})
+    assert max(page for page, _ in drawn) == 3
+    assert any("성공 1건당 비용, 풀이 시간 중앙값" in text for _, text in drawn)
+
+
 @pytest.mark.parametrize("variant", ["normal", "long", "missing", "restricted", "isolation"])
 def test_executive_summary_is_one_page(monkeypatch, variant):
     content = load("grading_analysis_report.json")["report_content"][0]
