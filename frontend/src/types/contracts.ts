@@ -7181,6 +7181,10 @@ export interface ExperimentsPrereg {
    * 회귀율 한도 (기본값 settings regression_limit, 기획서 1.2: 0.05)
    */
   regression_limit?: number;
+  /**
+   * 이 건수 이상이면 기각. 없으면 settings 기본값 (settings forbidden_reject_min, 실험을 잠근 시점 값). 1 이상 이 값 미만이면 기각하지 않고 채택·조건부 채택만 막음 (12/28, stats.analyze.decide_with_codes)
+   */
+  forbidden_reject_min?: number;
   sequential?: {
     method: "none" | "group_sequential";
     /**
@@ -7535,6 +7539,57 @@ export interface StatusResponse {
     graded: number;
     total: number;
     min_add_krw: number;
+  } | null;
+  /**
+   * ① 12/28. 진행 화면용. GET .../status 응답에만 들어감. 초안이면 null, 칸이 없으면 모름(옛 응답·stop 등 다른 응답). 끝나기 전에 결과가 보이지 않게 성공·실패, 실패 이유, 문항 글·이름은 넣지 않음
+   */
+  progress?: {
+    /**
+     * 잠근 때부터 지금까지의 초. 끝났거나 멈췄으면 마지막 풀이·채점·분석까지
+     */
+    elapsed_sec: number;
+    /**
+     * 가장 최근 채점의 진행 수. 채점 전이면 null. total 에서 환경 오류 풀이는 빠짐
+     */
+    grading: {
+      graded: number;
+      total: number;
+    } | null;
+    /**
+     * 푸는 중인 풀이 먼저, 다음은 최근에 끝난 순서. 최대 30개
+     *
+     * @maxItems 30
+     */
+    recent_trials: {
+      /**
+       * DB 내부 번호 (bigint)
+       */
+      trial_id: number;
+      /**
+       * 후보 이름표 (A, B …)
+       */
+      label: string;
+      /**
+       * 이 실험 계획 안의 문항 순번(1부터). 평가팩의 문항 번호가 아님
+       */
+      task_no: number;
+      /**
+       * 몇 번째 반복인지 (1부터)
+       */
+      rep: number;
+      /**
+       * 2 이상이면 환경 오류 뒤 다시 푼 것
+       */
+      run_no: number;
+      /**
+       * ended = 끝남. 정답이라는 뜻이 아니고, 후보가 못 풀었거나 시간 초과·환경 오류로 끝난 것도 같은 값(후보별 실패가 도중에 보이지 않게)
+       */
+      status: "running" | "ended";
+      /**
+       * 푼 시간(초). 푸는 중이면 지금까지. 시작 시각이 없으면 null
+       */
+      sec: number | null;
+    }[];
   } | null;
   /**
    * ① 12/18. 끝내 실패해 사람이 재개하거나 포기해야 하는 작업. 안 끝난 일(풀이·채점·분석·리포트)마다 가장 최근 작업이 failed 인 것만. 칸이 없으면 옛 응답(없음과 같음)

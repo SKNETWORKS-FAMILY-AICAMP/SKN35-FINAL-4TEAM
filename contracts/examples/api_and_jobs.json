@@ -248,7 +248,15 @@
     "cost_krw": 8.6,
     "budget_krw": 3000,
     "latest_grading_run_id": null,
-    "latest_analysis_id": null
+    "latest_analysis_id": null,
+    "progress": {
+      "elapsed_sec": 95,
+      "grading": null,
+      "recent_trials": [
+        {"trial_id": 6, "label": "B", "task_no": 3, "rep": 1, "run_no": 1, "status": "running", "sec": 12},
+        {"trial_id": 5, "label": "A", "task_no": 3, "rep": 1, "run_no": 1, "status": "ended", "sec": 28}
+      ]
+    }
   },
   "api.results_response": {
     "experiment_id": 1,
