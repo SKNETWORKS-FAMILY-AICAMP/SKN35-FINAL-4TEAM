@@ -45,8 +45,8 @@ export function LiveSetup() {
   const [busy, setBusy] = useState(false);
   const [candidateList, setCandidateList] = useState<ListCandidatesResponse | null>(null);
   const [candidateError, setCandidateError] = useState("");
-  const [practice, setPractice] = useState(false);
-  const [size, setSize] = useState(0); // 연습 문항 수. 0이면 전체
+  const [practicePick, setPractice] = useState<boolean | null>(null); // null이면 아직 안 고름(기본값 사용)
+  const [sizePick, setSize] = useState<number | null>(null);
   const [skipped, setSkipped] = useState<string[]>([]);
   const [registered, setRegistered] = useState<{ version: number; slot: number } | null>(null);
   const [opponents, setOpponents] = useState<{ slot: number; list: Opponent[] } | null>(null);
@@ -63,7 +63,6 @@ export function LiveSetup() {
   const candidateCount = extra.length;
   const candidateLimit = draft?.candidate_count ?? 2;
   const countMatches = !draft?.candidate_count || candidateCount === draft.candidate_count;
-  const smoke = size > 0;
 
   useEffect(() => {
     let current = true;
@@ -155,12 +154,16 @@ export function LiveSetup() {
   const fitOf = (id: number) => fits?.slot === slotId ? fits.byPack.get(id) : undefined;
   const fit = pack && fitOf(pack.pack_version_id);
   const focusAxes = {success_rate: "accuracy", cost_per_success: "cost", latency_p50: "latency"} as const;
-  usePublishSlotBotSetup(!smoke && versionId && slot && extra.length > 0 && countMatches && Number.isSafeInteger(Number(packId)) && Number(packId) > 0
-    ? { agent_version_id: versionId, slot_id: slot.slot_id, pack_version_id: Number(packId), split: practice ? "dev" : "held",
-      ...(draft ? {selected_candidate_ids: extra, focus: draft.metrics?.map(m => focusAxes[m]), initial_goal: draft.goal} : {}) } : null);
   // "에이전트 전체" 자리면 도구 후보 대신 겨룰 상대 에이전트를 고른다
   const agentSlot = agent?.slots.find((s) => s.slot_id === slotId);
   const wholeAgent = agentSlot ? agentSlot.service === null : carriedBaseline?.component_kind === "whole_agent";
+  // 에이전트 비교는 전체 문항이면 수십만 원까지 들 수 있어 연습 5문항을 기본으로 둔다
+  const practice = practicePick ?? wholeAgent;
+  const size = sizePick ?? (wholeAgent ? 5 : 0); // 연습 문항 수. 0이면 전체
+  const smoke = practice && size > 0;
+  usePublishSlotBotSetup(!smoke && versionId && slot && extra.length > 0 && countMatches && Number.isSafeInteger(Number(packId)) && Number(packId) > 0
+    ? { agent_version_id: versionId, slot_id: slot.slot_id, pack_version_id: Number(packId), split: practice ? "dev" : "held",
+      ...(draft ? {selected_candidate_ids: extra, focus: draft.metrics?.map(m => focusAxes[m]), initial_goal: draft.goal} : {}) } : null);
   const opponentList = opponents && opponents.slot === slotId ? opponents.list : null;
   // 다른 사용자의 에이전트는 Plus 만 고를 수 있어서, 고를 수 있는 것만 센다(비면 '아직 없어요' 안내)
   const shownOpponents = (opponentList ?? []).filter((item) => item.own || externalAllowed);
@@ -373,16 +376,16 @@ export function LiveSetup() {
           <span>내 도구로 만든 문제로 시험하기 <span className="small muted">문제 세트가 내 도구와 안 맞을 때 써요. 채택 판정은 나오지 않아요.</span></span></label>}
         {packError && <p role="alert" className="err">시험 문제 세트 목록을 불러오지 못했어요. {packError}</p>}
         {packs?.length === 0 && <p role="status">지금 쓸 수 있는 시험 문제 세트가 없어요.</p>}</div>
-      {!wholeAgent && !ownTools && <fieldset disabled={busy} className="live-split">
+      {!ownTools && <fieldset disabled={busy} className="live-split">
         <legend>어떤 목적으로 풀까요?</legend>
-        {[{ dev: false, title: "최종 평가 문항", note: "후보로 바꿀지 결정할 때 골라요." },
-          { dev: true, title: "연습 문항", note: "틀린 문제를 보면서 후보를 다듬을 때 골라요." }].map(({ dev, title, note }) =>
+        {[{ dev: false, title: "최종 평가 문항", note: wholeAgent ? "어느 에이전트가 나은지 결정할 때 골라요. 문항이 많아 비용이 커요." : "후보로 바꿀지 결정할 때 골라요." },
+          { dev: true, title: "연습 문항", note: wholeAgent ? "적은 비용으로 먼저 비교해 볼 때 골라요." : "틀린 문제를 보면서 후보를 다듬을 때 골라요." }].map(({ dev, title, note }) =>
           <label key={title} className="opt">
-            <input type="radio" name="split" checked={practice === dev} onChange={() => { setPractice(dev); setSize(0); setProposal(null); setExperimentId(null); }} />
+            <input type="radio" name="split" checked={practice === dev} onChange={() => { setPractice(dev); setSize(null); setProposal(null); setExperimentId(null); }} />
             <span>{title} <span className="small muted">{note}</span></span>
           </label>)}
       </fieldset>}
-      {!wholeAgent && !ownTools && practice && <div className="field mt-2"><label htmlFor="practice-size">연습 문항 수</label>
+      {!ownTools && practice && <div className="field mt-2"><label htmlFor="practice-size">연습 문항 수</label>
         <select id="practice-size" value={size} disabled={busy} aria-describedby="practice-size-note"
           onChange={(e) => { setSize(Number(e.target.value)); setProposal(null); setExperimentId(null); }}>
           <option value={0}>전체</option>

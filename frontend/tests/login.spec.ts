@@ -841,6 +841,35 @@ test("starts practice with a few tasks spread over the plan", async ({ page }) =
   await expect(page.getByRole("button", { name: /실행 화면으로|이대로 저장하기/ })).toHaveCount(0);
 });
 
+test("compares whole agents on a few practice tasks by default", async ({ page }) => {
+  await api(page, me);
+  await mockPacks(page);
+  const candidate = (candidate_id: number, label: string) => ({ candidate_id, label, name: `에이전트 ${label}`, component_kind: "whole_agent", is_baseline: label === "A", spec_hash: label });
+  await page.route("**/api/slots/31/candidates", (route) => route.fulfill({ json: route.request().method() === "POST" ? { candidate_id: 6 } : { slot_id: 31, candidates: [candidate(5, "A"), candidate(6, "B")] } }));
+  await page.route("**/api/slots/31/opponents", (route) => route.fulfill({ json: { opponents: [{ agent_version_id: 70, name: "상대", own: true }] } }));
+  const tasks = Array.from({ length: 20 }, (_, i) => ({ task_id: 100 + i, batch_no: 1 }));
+  const sent: { split?: string; reps?: number }[] = [];
+  await page.route("**/api/experiments/plan-proposal", (route) => {
+    const body = route.request().postDataJSON();
+    sent.push(body);
+    const reps = body.reps ?? 3;
+    return route.fulfill({ json: { prereg: { schema_version: 1, max_env_retries: 2 }, plan: { schema_version: 1, tasks }, as_of: "2026-12-28T00:00:00Z", n_templates: 4, n_tasks: 20, reps, trials: 40 * reps } });
+  });
+  await page.goto("/live?version=130&slot=31");
+  await page.getByRole("radio", { name: /상대/ }).check();
+  await page.getByLabel("시험 문제 세트", { exact: true }).selectOption("9");
+  await expect(page.getByLabel("연습 문항 수")).toHaveValue("5");
+  await page.getByRole("button", { name: "시험 규모 정하기" }).click();
+  await expect(page.getByText(/총 10번 풀어요/)).toBeVisible(); // 에이전트 2개 x 5문항 x 1번
+  expect(sent[0]).toMatchObject({ split: "dev", reps: 1 });
+  await page.getByRole("radio", { name: /최종 평가 문항/ }).check();
+  await expect(page.getByLabel("연습 문항 수")).toHaveCount(0);
+  await page.getByRole("button", { name: "시험 규모 정하기" }).click();
+  await expect(page.getByText(/총 120번 풀어요/)).toBeVisible();
+  expect(sent[1].split).toBeUndefined();
+  expect(sent[1].reps).toBeUndefined();
+});
+
 test("says which part of an uploaded agent file is wrong", async ({ page }) => {
   await api(page, me);
   await page.goto("/?view=register");
