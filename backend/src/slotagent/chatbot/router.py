@@ -257,7 +257,7 @@ def _labels(text: str, labels) -> list[str]:
     found = [
         label for label in labels
         if isinstance(label, str)
-        and re.search(rf"(?<![A-Za-z0-9]){re.escape(label)}(?![A-Za-z0-9])", text)
+        and re.search(rf"(?<![A-Za-z0-9]){re.escape(label)}(?![A-Za-z0-9])", text, re.I)
     ] if labels else []
     if not found:
         found = re.findall(r"후보\s*([A-Z])(?![A-Za-z0-9])", text)
@@ -614,6 +614,34 @@ def _resolve(state: RouterState) -> dict:
                    if latest_result_request(text) else "어느 실험인지 알려주세요. 화면에 열린 실험 번호와 함께 다시 물어봐 주세요.")
     if route == "result" and pointer and not candidates and re.search(r"(?:그|아까|위)\s*(?:그\s*)?후보|걔", text):
         message = "어느 후보인지 알려주세요. 후보 A·B처럼 이름을 함께 말해 주세요."
+    if "result" in intents and experiment is not None and labels:
+        # Validate every explicitly named candidate before selecting stored comparisons.
+        # A partially matched question must not silently drop an unknown label.
+        groups = re.findall(
+            r"후보\s*([A-Za-z][A-Za-z0-9_-]*(?:\s*(?:[,/·]|과|와|및)\s*[A-Za-z][A-Za-z0-9_-]*)*)",
+            text,
+        )
+        explicit = _unique(label for group in groups for label in re.findall(r"[A-Za-z][A-Za-z0-9_-]*", group))
+        known = {label.casefold() for label in labels}
+        baseline_names = context.get("baseline_labels") or []
+        baselines = {label.casefold() for label in baseline_names}
+        unknown = [label for label in explicit if label.casefold() not in known]
+        mistaken = [label for label in explicit if label.casefold() in baselines]
+        if unknown or mistaken:
+            parts = []
+            if unknown:
+                parts.append(f"이 실험에 등록되지 않은 이름: {', '.join(unknown)}.")
+            if mistaken:
+                parts.append(f"{', '.join(mistaken)}은(는) 비교 후보가 아니라 기준 에이전트예요.")
+            if "candidate_labels" in context:
+                actual = context["candidate_labels"]
+                parts.append(f"이 실험의 후보: {', '.join(actual) or '없음'}.")
+                if baseline_names:
+                    parts.append(f"기준: {', '.join(baseline_names)}.")
+            else:
+                parts.append(f"등록된 라벨: {', '.join(labels)}.")
+            message = " ".join(parts) + " 실제 후보 이름으로 다시 질문해 주세요."
+            candidates = []
     if route == "out_of_scope":
         message = LLM_FAILED if source.startswith("llm") else OUT_OF_SCOPE
     elif message:

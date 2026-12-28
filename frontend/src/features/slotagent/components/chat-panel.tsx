@@ -16,6 +16,11 @@ const RESULT_QUESTIONS = ["이 실험의 결과를 설명해 줘", "후보별 �
 // React escapes all text. Render only supported inline markers, never raw HTML or untrusted links.
 // Normalize legacy assistant branding at presentation time, not in stored history or code spans.
 const displaySlotBotName = (text: string) => text.replace(/\b(?:ChatBot|Chatbot)\b/g, "SlotBot");
+// Format display values only. Keep the original API and history data intact.
+function displayDecimal(value: string, digits: number): string {
+  const numeric = Number(value);
+  return value.trim() && Number.isFinite(numeric) ? numeric.toFixed(digits) : value;
+}
 function InlineAnswer({ text }: { text: string }) {
   return <>{text.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`)/g).map((part, i) =>
     part.startsWith("**") && part.endsWith("**") && part.length > 4
@@ -528,10 +533,10 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
             <summary>{trial.cited ? "리포트 근거" : "실행 사례"} · 과제 #{trial.task_id} · 시행 #{trial.trial_id} · 후보 {trial.label} · {trial.success ? "성공" : "실패"}</summary>
             {trial.first_fail_type && <p>첫 실패 유형 {trial.first_fail_type}</p>}
             {trial.outcome_reason === "agent_max_steps" && <p>종료 사유: 최대 실행 단계 초과</p>}
-            {trial.cost_krw != null && <p>기록된 시행 비용 {trial.cost_krw}원</p>}
-            {trial.tool_sec != null && <p>기록된 도구 사용 시간 {trial.tool_sec}초</p>}
+            {trial.cost_krw != null && <p>기록된 시행 비용 {displayDecimal(trial.cost_krw, 2)}원</p>}
+            {trial.tool_sec != null && <p>기록된 도구 사용 시간 {displayDecimal(trial.tool_sec, 3)}초</p>}
             {trial.steps.length ? <ol>{trial.steps.map((step) => <li key={step.seq}>
-              단계 {step.seq} · {step.kind} · {step.name ?? "이름 없음"} · {step.seconds}초{step.failed && <> · 오류 {step.error_code ?? "기록 있음"}</>}
+              단계 {step.seq} · {step.kind} · {step.name ?? "이름 없음"} · {displayDecimal(step.seconds, 3)}초{step.failed && <> · 오류 {step.error_code ?? "기록 있음"}</>}
             </li>)}</ol> : <p>저장된 실행 단계가 없어요.</p>}
           </details>);
           if (latestOverview) return <div key="result">

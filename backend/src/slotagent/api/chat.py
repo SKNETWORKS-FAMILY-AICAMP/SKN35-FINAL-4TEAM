@@ -32,14 +32,14 @@ class Question(BaseModel):
     request_id: ThreadId | None = None
 
 
-def _labels(conn, experiment_id: int, user_id: int) -> list[str]:
+def _label_roles(conn, experiment_id: int, user_id: int) -> list[tuple[str, str]]:
     if not 1 <= experiment_id <= runtime.BIGINT or conn.execute(
         "SELECT 1 FROM sa_experiments WHERE experiment_id=%s AND created_by=%s", (experiment_id, user_id),
     ).fetchone() is None:
         raise CheckError("not_found", ["실험을 찾을 수 없습니다."])
-    return [label for (label,) in conn.execute(
-        "SELECT label FROM sa_experiment_candidates WHERE experiment_id=%s ORDER BY label", (experiment_id,),
-    ).fetchall()]
+    return conn.execute(
+        "SELECT label, role FROM sa_experiment_candidates WHERE experiment_id=%s ORDER BY label", (experiment_id,),
+    ).fetchall()
 
 
 def _subscription_reply(thread_id: str) -> dict:
@@ -195,7 +195,10 @@ def ask(request: Request, body: Question):
             experiment_id = slotbot.mentioned_experiment(body.text) or body.experiment_id or previous_id
             if slotbot.latest_result_request(body.text) and not slotbot.mentioned_experiment(body.text):
                 experiment_id = _latest_completed_experiment(conn, user_id)
-            labels = _labels(conn, experiment_id, user_id) if experiment_id is not None else []
+            label_roles = _label_roles(conn, experiment_id, user_id) if experiment_id is not None else []
+            labels = [label for label, _ in label_roles]
+            candidate_labels = [label for label, role in label_roles if role == "candidate"]
+            baseline_labels = [label for label, role in label_roles if role == "baseline"]
             # Independent transaction: a failure before completion must leave durable intent.
             with request.app.state.connect() as journal_conn:
                 event = audit.begin(journal_conn, user_id=user_id, request_id=request_id, thread_id=thread_id,
@@ -214,7 +217,9 @@ def ask(request: Request, body: Question):
             if answer is None:
                 answer = slotbot.ask(
                     graph, body.text, user_id=user_id, thread_id=thread_id,
-                    context={"experiment_id": experiment_id, "labels": labels}, audit_request_id=request_id.hex,
+                    context={"experiment_id": experiment_id, "labels": labels,
+                             "candidate_labels": candidate_labels, "baseline_labels": baseline_labels},
+                    audit_request_id=request_id.hex,
                 )
             else:
                 # Recover the already-completed, read-only graph turn; do not execute it again.

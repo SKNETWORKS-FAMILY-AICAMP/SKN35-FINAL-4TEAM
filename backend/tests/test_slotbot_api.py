@@ -76,6 +76,9 @@ class ExperimentStore:
             return type("Rows", (), {"fetchall": lambda _: rows})()
         assert "sa_experiment_candidates" in sql
         assert params == (7,)
+        if "SELECT label, role" in sql:
+            roles = [("A", "baseline"), ("B", "candidate"), ("C", "candidate")]
+            return type("Rows", (), {"fetchall": lambda _: roles})()
         return self
 
     def fetchone(self):

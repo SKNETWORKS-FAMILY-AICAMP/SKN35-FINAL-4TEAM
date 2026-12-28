@@ -21,7 +21,8 @@ def metric_line(row: dict, *, include_verdict: bool = True) -> str:
     is_success = row["metric"] == "success_rate"
     if is_cost:
         name = "성공 1건당 풀이 비용"
-    precision = "+.2f" if is_cost else "+f"
+    # Presentation precision only; all stored values and verdicts remain unchanged.
+    precision = "+.2f" if is_cost else "+.1f" if is_success else "+.3f"
     line = f"후보 {row['label']} − 기준 {row['baseline_label']} · {name} 차이 {diff:{precision}}{unit}"
     if row["n_templates"] < 2:
         line += " (신뢰구간 산출 불가)"
@@ -332,7 +333,7 @@ def answer(
             if (not chosen or "cost_per_success" in chosen) and (cost := candidate.get("monthly_cost_krw")) is not None:
                 lines.append(f"후보 {label} · 월 예상 비용 {Decimal(str(cost)):,.2f}원")
             if (not chosen or "latency_p50" in chosen) and (latency := candidate.get("latency_p50_sec")) is not None:
-                lines.append(f"후보 {label} · 응답 시간 중앙값 {latency}초")
+                lines.append(f"후보 {label} · 응답 시간 중앙값 {Decimal(str(latency)):.3f}초")
         # Evaluation premises constrain every metric, not only cost. In particular,
         # live HTTP data may change between trials even when a user asks about success.
         report_notes.extend(content.get("premises", []))
@@ -380,7 +381,7 @@ def answer(
     keys = ("trial_id", "task_id", "label", "success", "first_fail_type", "cost_krw", "tool_sec", "cited", "outcome_reason", "steps")
     trial_ids = {row[0] for row in trials}
     report_notes.extend(note for trial_id, note in trial_notes if trial_id in trial_ids)
-    if forbidden_requested and not forbidden_only:
+    if forbidden_requested:
         # Read counts from the same grading run and scope as the evidence cards.
         # Do not infer the count from the four displayed examples.
         counts = conn.execute(
@@ -395,9 +396,14 @@ def answer(
         ).fetchall()
         for label, graded, forbidden in counts:
             lines.append(f"후보 {label} · 금지 행동으로 채점된 시행 {forbidden} / {graded}건")
+            if forbidden_only:
+                shown = sum(row[2] == label for row in trials)
+                lines.append(f"후보 {label} · 금지 행동 {forbidden}건 중 실행 기록 {shown}건 표시")
         if not counts:
             lines.append("금지 행동 · 확인할 수 있는 채점 기록이 없어요.")
         report_notes.append("금지 행동 건수는 채점된 시행 기준이며, 표시된 도구 호출만으로 위반 행동을 추정하지 않아요.")
+        if not forbidden_only:
+            report_notes.append(f"전체 금지 행동 건수와 별도로 실행 기록 {len(trials)}건을 표시해요. 일반 시행이 섞일 수 있어요.")
     if record_requested:
         if trials:
             report_notes.append("실행 기록은 최대 4개 시행의 관측값입니다. 공식 성공당 비용 또는 응답 시간 중앙값을 대신하지 않아요.")
