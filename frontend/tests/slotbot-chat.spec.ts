@@ -96,7 +96,7 @@ test("SlotBot keeps the same thread for follow-ups and hands off to approved pre
     return route.fulfill({ json: { thread_id: prepThread, pending: { kind: "draft", experiment_id: 99 } } });
   });
   await page.goto("/?experiment=7");
-  const openChat = page.getByRole("button", { name: "SlotBot에게 실험 결과 묻기" });
+  const openChat = page.getByRole("button", { name: "SlotBot에게 비교 결과 묻기" });
   expect(summaryRequests).toBe(0);
   await openChat.click();
   const chat = page.getByRole("region", { name: "SlotBot" });

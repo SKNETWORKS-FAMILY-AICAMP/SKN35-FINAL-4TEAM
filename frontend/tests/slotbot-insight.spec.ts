@@ -38,7 +38,7 @@ test("automatic summary, practice analysis and two separate improvement approval
   await page.route("**/api/experiments/*/run-approved", route => { executions++; return route.fulfill({ status: 500 }); });
 
   await page.goto("/?experiment=7");
-  await page.getByRole("button", { name: "SlotBot에게 실험 결과 묻기" }).click();
+  await page.getByRole("button", { name: "SlotBot에게 비교 결과 묻기" }).click();
   const chat = page.getByRole("region", { name: "SlotBot" });
   await expect(chat.getByRole("article", { name: "실험 결과 자동 요약" })).toContainText("판단 보류");
   expect(questions).toHaveLength(0);
@@ -58,5 +58,5 @@ test("automatic summary, practice analysis and two separate improvement approval
   await chat.getByRole("button", { name: "확인했고 후보로 등록" }).click();
   await expect(chat.getByText("후보로 등록했어요.")).toBeVisible();
   expect(registrations).toBe(1); expect(executions).toBe(0);
-  await expect(chat.getByRole("link", { name: "고친 후보로 다시 비교하기" })).toHaveAttribute("href", "/live?version=130&slot=31");
+  await expect(chat.getByRole("link", { name: "고친 후보로 다시 비교하기" })).toHaveAttribute("href", "/?view=test&version=130&slot=31");
 });

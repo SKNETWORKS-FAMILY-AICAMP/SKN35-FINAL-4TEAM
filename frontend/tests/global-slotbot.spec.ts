@@ -524,12 +524,12 @@ test("numbered guidance and unsaved draft conditions stay readable in the chat",
   await expect(agent.locator("option")).toHaveCount(2);
   expect(plans).toHaveLength(0);
   await agent.selectOption("130:31");
+  await page.getByRole("radio", {name: /최종 평가 문항/}).check(); // 문제 세트가 하나뿐이라 목적 칸이 먼저 열린다
   const candidate = page.getByRole("checkbox", {name: /도구 검색/});
   await expect(candidate).not.toBeChecked();
   await candidate.check();
   await expect(page.getByRole("checkbox", {name: /도구 묶음/})).toBeDisabled();
-  await page.getByRole("button", {name: "시험 규모 정하기"}).click();
-  await expect(page.getByRole("button", {name: "이대로 저장하기"})).toBeVisible();
+  await expect(page.getByRole("button", {name: "저장하고 실행 화면으로"})).toBeEnabled(); // 다 고르면 시험 규모를 바로 계산한다
   expect(plans).toEqual([{agent_version_id: 130, slot_id: 31, pack_version_id: 9, candidate_ids: [5, 6]}]);
   expect(writes).toHaveLength(0);
   await page.getByRole("button", {name: "SlotBot에게 묻기", exact: true}).click();
