@@ -59,8 +59,8 @@ rc-1.14의5필드 출력 계약·기존 실패 단계9개·형식 거절 정책�
 
 원본:
 
-- [rc-1.15 실제18표·전송 보조표·요청 해시](judge_rc115_live_gpt41_20261209.json)
-- [rc-1.14 대비 표별 비교·원본 SHA-256](judge_rc114_rc115_comparison_20261209.json)
+- [rc-1.15 실제18표·전송 보조표·요청 해시](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/docs/experiments/judge_rc115_live_gpt41_20261209.json)
+- [rc-1.14 대비 표별 비교·원본 SHA-256](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/docs/experiments/judge_rc114_rc115_comparison_20261209.json)
 
 저장된 요청 해시18개와 전송 보조표4개를 재구성해 모두 일치함을 확인했다. 계산 모듈·판정 모듈 소스 해시도 실행 당시 값과 같다.
 

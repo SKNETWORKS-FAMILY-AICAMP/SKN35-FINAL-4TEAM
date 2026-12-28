@@ -187,6 +187,6 @@ dev 결과를 보고 후보를 개선할 수는 있지만, 개선 효과와 최�
 - 실험별 제품 조회: `GET /api/experiments/1/results?final=true`, `GET /api/experiments/2/results?final=true`.
 - 통합 report: `GET /api/reports/1`, `GET /api/reports/2`. 로컬 제품 API 경로이며 공개 공유 링크가 아니다.
 - 기존 관문 상세 인계: [실험 1 상세 문서](pilot_gate_20261207_experiment_1.md), [읽기 전용 결과 JSON](pilot_gate_20261207_experiment_1.json).
-- 실행 절차: [파일럿 실행 안내](../../scripts/README_pilot_1205.md), 운영 변경 이력: [작업 인계 기록](../handoff.md).
+- 실행 절차: [파일럿 실행 안내](../../scripts/README_pilot_1205.md), 운영 변경 이력: [작업 인계 기록](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/docs/handoff.md).
 
 이 문서는 결과 공유용 요약이다. 전체 trace의 의미 검수, 채점 정확도 감사, 실제 공급자 청구 대사, 반복별 정밀도 분석, SlotBot 대화 검증은 포함하지 않았다.

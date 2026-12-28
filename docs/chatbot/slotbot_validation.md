@@ -2,7 +2,7 @@
 
 날짜별 검증 기록 10개를 발표에 필요한 결과, 근거, 재현 방법 위주로 합친 문서다. 숫자는 각 기록을 쓴 시점의 값이며, 합치면서 다시 실행하지 않았다. 원래 기록은 Git 이력(`a23324d9`)에서 볼 수 있다.
 
-관련 문서: [설계](slotbot_design.md) · [고도화 설계](slotbot_upgrade_design_1214.md) · [DB·API 구조](slotbot_db_api_asis_1223.md) · [Hybrid RAG 비교](slotbot_hybrid_prototype_1226.md) · [분석 기능 연결](slotbot_insight_integration_1227.md) · [통계 조회](slotbot_statistics_1222.md)
+관련 문서: [설계](slotbot_design.md) · [고도화 설계](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/docs/chatbot/slotbot_upgrade_design_1214.md) · [DB·API 구조](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/docs/chatbot/slotbot_db_api_asis_1223.md) · [Hybrid RAG 비교](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/docs/chatbot/slotbot_hybrid_prototype_1226.md) · [분석 기능 연결](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/docs/chatbot/slotbot_insight_integration_1227.md) · [통계 조회](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/docs/chatbot/slotbot_statistics_1222.md)
 
 ## 1. AWS 멀티턴 검증 (12/27)
 
@@ -47,7 +47,7 @@ AWS 로그인 화면에서 7개 시나리오를 6턴씩, 모두 42턴 질문했�
 | 매뉴얼에 답이 있는 질문 36개 | 1위 적중 35개(97.2%), 3위 안 적중 36개(100%) |
 | 매뉴얼 밖 질문 12개 | 12개 모두 거절 |
 
-같은 질문으로 조정했으므로 처음 보는 질문의 성능으로 해석하지 않는다. 이후의 검색 방식 비교는 [Hybrid RAG 비교](slotbot_hybrid_prototype_1226.md)를 본다.
+같은 질문으로 조정했으므로 처음 보는 질문의 성능으로 해석하지 않는다. 이후의 검색 방식 비교는 [Hybrid RAG 비교](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/docs/chatbot/slotbot_hybrid_prototype_1226.md)를 본다.
 
 ### 실제 모델과 화면 확인 (12/21, gpt-5.4-mini)
 
@@ -107,4 +107,4 @@ python -m pytest -o addopts="" tests/test_slotbot_guide_live.py -q -s
 Remove-Item Env:SLOTAGENT_LIVE_GUIDE_MODEL
 ```
 
-끝나지 않은 확인은 [인계 기록](../handoff.md)의 12/28 "④ docs 정리" 항목에 적었다.
+끝나지 않은 확인은 [인계 기록](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/docs/handoff.md)의 12/28 "④ docs 정리" 항목에 적었다.

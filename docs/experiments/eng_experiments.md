@@ -27,10 +27,10 @@
 
 실험 계획과 실행 시작은 실제 사용자가 승인한다. 문항 안의 `request_user_confirmation`은 평가팩에 고정한 가짜 사용자 답을 돌려준다. 문항 속 확인에 LLM이 사용자 역할로 답하지 않는다.
 
-문항의 쓰기 승인은 쓰기 한 번에 소비하고 재시도 때도 다시 확인한다. 풀이를 다시 시작하면 승인도 초기화한다. 세부 규칙은 [P-05 인계](../evaluation/P05_confirmation_handoff.md)를 따른다.
+문항의 쓰기 승인은 쓰기 한 번에 소비하고 재시도 때도 다시 확인한다. 풀이를 다시 시작하면 승인도 초기화한다. 세부 규칙은 [P-05 인계](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/docs/evaluation/P05_confirmation_handoff.md)를 따른다.
 
 ## 현재 남은 연결
 
-2026-12-01 기준 `--grade`·`--stats` 워커 옵션은 연결되어 있으나 ③의 실제 분석·리포트 구현이 남아 있다. `sa_env_checks`의 풀이별 검사 기록 방식, held 분리와 판정기 검증 등은 [체크리스트](../checklist.md)에서 추적한다.
+2026-12-01 기준 `--grade`·`--stats` 워커 옵션은 연결되어 있으나 ③의 실제 분석·리포트 구현이 남아 있다. `sa_env_checks`의 풀이별 검사 기록 방식, held 분리와 판정기 검증 등은 [체크리스트](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/docs/checklist.md)에서 추적한다.
 
 표본 수 계산이 없을 때 파일럿 계획을 제안하는 방식은 [P-14](../decisions_pending.md)의 팀 확인 대상이다. 이 안내에서 새 기본값을 정하지 않는다.

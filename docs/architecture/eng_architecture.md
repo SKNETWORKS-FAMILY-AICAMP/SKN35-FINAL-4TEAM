@@ -19,7 +19,7 @@
 | SlotBot | 사용법과 실험 결과 질문에 답함 | `backend/src/slotagent/chatbot/` |
 | 로그인·결제 | Google·네이버·GitHub 로그인, 구독 테스트 결제(토스페이먼츠) | `api/eng_auth.py`, `api/eng_payments.py` |
 
-위의 `grading/`·`stats/`·`reports/`·`engine/`·`api/`는 `backend/src/slotagent/` 아래에 있다. 구성별 구현 상태는 [인계 기록](../handoff.md)을 따른다.
+위의 `grading/`·`stats/`·`reports/`·`engine/`·`api/`는 `backend/src/slotagent/` 아래에 있다. 구성별 구현 상태는 [인계 기록](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/docs/handoff.md)을 따른다.
 
 ## 실행 데이터 흐름
 

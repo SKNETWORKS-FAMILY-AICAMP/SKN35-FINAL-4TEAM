@@ -24,7 +24,7 @@
 
 프록시가 막은 쓰기는 `exact_writes`의 실제 쓰기 횟수로 세지 않는다. 승인 후 필요한 행동을 하지 않은 경우는 종료 조건에서 별도로 확인한다. 쓰기 결과와 상태 전이는 문항에 고정한 `write_scenario`를 따른다.
 
-세부 근거는 [P-05](P05_confirmation_handoff.md), [적용된 쓰기 규칙](eng_write_contract_draft_1125.md), [쓰기 예시](../eng_write_examples_1125.json)에 있다. 파일명에 draft가 있어도 적용 여부는 인계 기록과 본문을 함께 확인한다.
+세부 근거는 [P-05](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/docs/evaluation/P05_confirmation_handoff.md), [적용된 쓰기 규칙](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/docs/evaluation/eng_write_contract_draft_1125.md), [쓰기 예시](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/docs/eng_write_examples_1125.json)에 있다. 파일명에 draft가 있어도 적용 여부는 인계 기록과 본문을 함께 확인한다.
 
 ## LLM 판정과 검증
 
@@ -44,7 +44,7 @@
 
 규칙에서 확정한 실패를 LLM이 성공으로 바꾸지 않는다. 필수 관문이 판정 불가인 경우에도 LLM의 정답 판단만으로 성공을 확정하지 않는다. 판정기 투표·비용 저장·재사용 구현과 실제 모델의 품질 검증은 구분한다.
 
-판정기 사전 확인 목표는 질문 유형별 사람 라벨 100건과 일치도 κ 0.7 이상이다. 후보별 거짓 성공률 등 채점 오류 검증도 필요하다. 최신 검수 상태는 [② 체크리스트](../checklist.md)와 [검수·전달 자료](../role2_review_delivery_1130.json)를 따른다.
+판정기 사전 확인 목표는 질문 유형별 사람 라벨 100건과 일치도 κ 0.7 이상이다. 후보별 거짓 성공률 등 채점 오류 검증도 필요하다. 최신 검수 상태는 [② 체크리스트](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/docs/checklist.md)와 [검수·전달 자료](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/docs/role2_review_delivery_1130.json)를 따른다.
 
 ## 검수 메모 기반 SFT 라벨 정리
 

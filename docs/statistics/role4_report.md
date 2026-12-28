@@ -2,7 +2,7 @@
 
 리포트 관련 기록 4개(조립 1차, 고객 자료 기준 제안, 월 비용·위험 요인, 다운로드 양식)를 합친 문서다. 숫자는 각 기록을 쓴 시점의 값이며, 합치면서 다시 실행하지 않았다. 원래 기록은 Git 이력(`a23324d9`)에서 볼 수 있다.
 
-관련 문서: [통계 판정과 리포트](eng_statistics.md) · [정식 Report Build 통합 검증](../experiments/role4_report_build_final_20261219.md)
+관련 문서: [통계 판정과 리포트](eng_statistics.md) · [정식 Report Build 통합 검증](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/docs/experiments/role4_report_build_final_20261219.md)
 
 ## 1. 리포트에 들어가는 것
 
@@ -52,7 +52,7 @@ python -m slotagent.reports.local_customer results.jsonl
 | 월 예상 호출 수 | API와 명세 파일로는 받지만 등록 화면에서 입력란을 찾지 못함 |
 | 재현 범위와 E1~E6 검증 여부 | 확인한 검증만 표시하고, 안 한 것을 통과로 적지 않기 |
 | 도구별 비용 | 모델 토큰 비용을 도구에 임의로 나누지 않고 실제 귀속된 비용만 표시 |
-| 고객 자료 정책 | [인계 기록](../handoff.md)의 12/28 "④ docs 정리" 항목 참고 |
+| 고객 자료 정책 | [인계 기록](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/docs/handoff.md)의 12/28 "④ docs 정리" 항목 참고 |
 
 ## 5. 검증 근거
 

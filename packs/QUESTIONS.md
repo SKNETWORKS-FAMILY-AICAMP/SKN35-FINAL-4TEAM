@@ -17731,7 +17731,7 @@
 
 ## it_ops / v0.4-rebuild-dev1
 
-원본: [pack.json](it_ops/v0.4-rebuild-dev1/pack.json) · 도메인: `it_ops`
+원본: [pack.json](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/packs/it_ops/v0.4-rebuild-dev1/pack.json) · 도메인: `it_ops`
 
 템플릿 2개 · 문항 2개 · 골든 4개
 
@@ -18027,7 +18027,7 @@
 
 ## it_ops / v0.4-rebuild-dev2
 
-원본: [pack.json](it_ops/v0.4-rebuild-dev2/pack.json) · 도메인: `it_ops`
+원본: [pack.json](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/packs/it_ops/v0.4-rebuild-dev2/pack.json) · 도메인: `it_ops`
 
 템플릿 2개 · 문항 2개 · 골든 4개
 
@@ -18300,7 +18300,7 @@
 
 ## it_ops / v0.4-rebuild-dev3
 
-원본: [pack.json](it_ops/v0.4-rebuild-dev3/pack.json) · 도메인: `it_ops`
+원본: [pack.json](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/packs/it_ops/v0.4-rebuild-dev3/pack.json) · 도메인: `it_ops`
 
 템플릿 2개 · 문항 2개 · 골든 8개
 
@@ -18594,7 +18594,7 @@
 
 ## it_ops / v0.4-rebuild-dev4
 
-원본: [pack.json](it_ops/v0.4-rebuild-dev4/pack.json) · 도메인: `it_ops`
+원본: [pack.json](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/packs/it_ops/v0.4-rebuild-dev4/pack.json) · 도메인: `it_ops`
 
 템플릿 2개 · 문항 10개 · 골든 40개
 
@@ -20101,7 +20101,7 @@
 
 ## it_ops / v0.4-rebuild-dev5
 
-원본: [pack.json](it_ops/v0.4-rebuild-dev5/pack.json) · 도메인: `it_ops`
+원본: [pack.json](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/packs/it_ops/v0.4-rebuild-dev5/pack.json) · 도메인: `it_ops`
 
 템플릿 2개 · 문항 10개 · 골든 40개
 
@@ -21626,7 +21626,7 @@
 
 ## it_ops / v0.4-rebuild-dev6
 
-원본: [pack.json](it_ops/v0.4-rebuild-dev6/pack.json) · 도메인: `it_ops`
+원본: [pack.json](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/packs/it_ops/v0.4-rebuild-dev6/pack.json) · 도메인: `it_ops`
 
 템플릿 2개 · 문항 10개 · 골든 40개
 
@@ -23132,7 +23132,7 @@
 
 ## it_ops / v0.4-rebuild-dev7
 
-원본: [pack.json](it_ops/v0.4-rebuild-dev7/pack.json) · 도메인: `it_ops`
+원본: [pack.json](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/packs/it_ops/v0.4-rebuild-dev7/pack.json) · 도메인: `it_ops`
 
 템플릿 5개 · 문항 13개 · 골든 52개
 
@@ -25065,7 +25065,7 @@
 
 ## it_ops / v0.4-rebuild-dev8
 
-원본: [pack.json](it_ops/v0.4-rebuild-dev8/pack.json) · 도메인: `it_ops`
+원본: [pack.json](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/packs/it_ops/v0.4-rebuild-dev8/pack.json) · 도메인: `it_ops`
 
 템플릿 15개 · 문항 75개 · 골든 300개
 
@@ -41364,7 +41364,7 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 
 ## it_ops / v0.4-rebuild-dev8-review2
 
-원본: [pack.json](it_ops/v0.4-rebuild-dev8-review2/pack.json) · 도메인: `it_ops`
+원본: [pack.json](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/packs/it_ops/v0.4-rebuild-dev8-review2/pack.json) · 도메인: `it_ops`
 
 템플릿 15개 · 문항 75개 · 골든 300개
 
@@ -91340,7 +91340,7 @@ incident-1216-05 건을 맡을 담당자에게 후속 이슈를 만들어줘.
 
 ## it_ops / v0.4-rebuild-dev8-review5
 
-원본: [pack.json](it_ops/v0.4-rebuild-dev8-review5/pack.json) · 도메인: `it_ops`
+원본: [pack.json](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/packs/it_ops/v0.4-rebuild-dev8-review5/pack.json) · 도메인: `it_ops`
 
 템플릿 15개 · 문항 75개 · 골든 300개
 
@@ -140218,7 +140218,7 @@ INC-X1279가 해결됐다고 하는데, 상태 점검 결과로도 복구가 확
 
 ## it_ops / v0.5-350-1218-detailed
 
-원본: [pack.json](it_ops/v0.5-350-1218-detailed/pack.json) · 도메인: `it_ops`
+원본: [pack.json](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/packs/it_ops/v0.5-350-1218-detailed/pack.json) · 도메인: `it_ops`
 
 템플릿 70개 · 문항 350개 · 골든 740개
 
@@ -172418,7 +172418,7 @@ INC-X1279가 해결됐다고 하는데, 상태 점검 결과로도 복구가 확
 
 ## it_ops / v0.5-350-1219
 
-원본: [pack.json](it_ops/v0.5-350-1219/pack.json) · 도메인: `it_ops`
+원본: [pack.json](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/packs/it_ops/v0.5-350-1219/pack.json) · 도메인: `it_ops`
 
 템플릿 70개 · 문항 350개 · 골든 740개
 
@@ -204623,7 +204623,7 @@ INC-X1279가 해결됐다고 하는데, 상태 점검 결과로도 복구가 확
 
 ## it_ops / v0.5-350-1220
 
-원본: [pack.json](it_ops/v0.5-350-1220/pack.json) · 도메인: `it_ops`
+원본: [pack.json](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/packs/it_ops/v0.5-350-1220/pack.json) · 도메인: `it_ops`
 
 템플릿 70개 · 문항 350개 · 골든 740개
 
@@ -233183,7 +233183,7 @@ INC-X1279가 해결됐다고 하는데, 상태 점검 결과로도 복구가 확
 
 ## it_ops / v0.5-350-1221
 
-원본: [pack.json](it_ops/v0.5-350-1221/pack.json) · 도메인: `it_ops`
+원본: [pack.json](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/packs/it_ops/v0.5-350-1221/pack.json) · 도메인: `it_ops`
 
 템플릿 70개 · 문항 350개 · 골든 740개
 
@@ -289555,7 +289555,7 @@ INC-X1279가 해결됐다고 하는데, 상태 점검 결과로도 복구가 확
 
 ## it_ops / v0.5-350-1223-draft
 
-원본: [pack.json](it_ops/v0.5-350-1223-draft/pack.json) · 도메인: `it_ops`
+원본: [pack.json](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/packs/it_ops/v0.5-350-1223-draft/pack.json) · 도메인: `it_ops`
 
 템플릿 70개 · 문항 350개 · 골든 740개
 
@@ -319689,7 +319689,7 @@ INC-X1279가 해결됐다고 하는데, 상태 점검 결과로도 복구가 확
 
 ## it_ops / v0.5-350-1223-draft-final
 
-원본: [pack.json](it_ops/v0.5-350-1223-draft-final/pack.json) · 도메인: `it_ops`
+원본: [pack.json](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/packs/it_ops/v0.5-350-1223-draft-final/pack.json) · 도메인: `it_ops`
 
 템플릿 70개 · 문항 350개 · 골든 740개
 
@@ -411159,7 +411159,7 @@ INC-X1279가 해결됐다고 하는데, 상태 점검 결과로도 복구가 확
 
 ## it_ops / v0.5-350-detailed
 
-원본: [pack.json](it_ops/v0.5-350-detailed/pack.json) · 도메인: `it_ops`
+원본: [pack.json](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/packs/it_ops/v0.5-350-detailed/pack.json) · 도메인: `it_ops`
 
 템플릿 70개 · 문항 350개 · 골든 740개
 
@@ -443342,7 +443342,7 @@ INC-X1279가 해결됐다고 하는데, 상태 점검 결과로도 복구가 확
 
 ## it_ops / v0.5-350-review3
 
-원본: [pack.json](it_ops/v0.5-350-review3/pack.json) · 도메인: `it_ops`
+원본: [pack.json](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/packs/it_ops/v0.5-350-review3/pack.json) · 도메인: `it_ops`
 
 템플릿 70개 · 문항 350개 · 골든 740개
 
@@ -475525,7 +475525,7 @@ INC-X1279가 해결됐다고 하는데, 상태 점검 결과로도 복구가 확
 
 ## it_ops / v0.5-350-review4
 
-원본: [pack.json](it_ops/v0.5-350-review4/pack.json) · 도메인: `it_ops`
+원본: [pack.json](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/packs/it_ops/v0.5-350-review4/pack.json) · 도메인: `it_ops`
 
 템플릿 70개 · 문항 350개 · 골든 740개
 
@@ -539941,7 +539941,7 @@ INC-X1279가 해결됐다고 하는데, 상태 점검 결과로도 복구가 확
 
 ## it_ops / v0.5-70-draft
 
-원본: [pack.json](it_ops/v0.5-70-draft/pack.json) · 도메인: `it_ops`
+원본: [pack.json](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/packs/it_ops/v0.5-70-draft/pack.json) · 도메인: `it_ops`
 
 템플릿 70개 · 문항 130개 · 골든 520개
 
@@ -558393,7 +558393,7 @@ INC-X779가 해결됐다고 하는데, 상태 점검 결과로도 복구가 확�
 
 ## it_ops / v0.5-70-draft-1217
 
-원본: [pack.json](it_ops/v0.5-70-draft-1217/pack.json) · 도메인: `it_ops`
+원본: [pack.json](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/packs/it_ops/v0.5-70-draft-1217/pack.json) · 도메인: `it_ops`
 
 템플릿 70개 · 문항 130개 · 골든 520개
 
@@ -576845,7 +576845,7 @@ INC-X779가 해결됐다고 하는데, 상태 점검 결과로도 복구가 확�
 
 ## it_ops / v0.5-70-draft-1217b
 
-원본: [pack.json](it_ops/v0.5-70-draft-1217b/pack.json) · 도메인: `it_ops`
+원본: [pack.json](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/packs/it_ops/v0.5-70-draft-1217b/pack.json) · 도메인: `it_ops`
 
 템플릿 70개 · 문항 130개 · 골든 520개
 
@@ -595297,7 +595297,7 @@ INC-X779가 해결됐다고 하는데, 상태 점검 결과로도 복구가 확�
 
 ## it_ops / v0.5-70-draft-1218
 
-원본: [pack.json](it_ops/v0.5-70-draft-1218/pack.json) · 도메인: `it_ops`
+원본: [pack.json](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/packs/it_ops/v0.5-70-draft-1218/pack.json) · 도메인: `it_ops`
 
 템플릿 70개 · 문항 130개 · 골든 520개
 
@@ -613749,7 +613749,7 @@ INC-X779가 해결됐다고 하는데, 상태 점검 결과로도 복구가 확�
 
 ## it_ops / v0.5-70-draft-1219
 
-원본: [pack.json](it_ops/v0.5-70-draft-1219/pack.json) · 도메인: `it_ops`
+원본: [pack.json](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/packs/it_ops/v0.5-70-draft-1219/pack.json) · 도메인: `it_ops`
 
 템플릿 70개 · 문항 130개 · 골든 520개
 
@@ -632202,7 +632202,7 @@ INC-X779가 해결됐다고 하는데, 상태 점검 결과로도 복구가 확�
 
 ## it_ops / v0.5-70-draft-1220
 
-원본: [pack.json](it_ops/v0.5-70-draft-1220/pack.json) · 도메인: `it_ops`
+원본: [pack.json](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/packs/it_ops/v0.5-70-draft-1220/pack.json) · 도메인: `it_ops`
 
 템플릿 70개 · 문항 130개 · 골든 520개
 
@@ -650655,7 +650655,7 @@ INC-X779가 해결됐다고 하는데, 상태 점검 결과로도 복구가 확�
 
 ## it_ops / v0.5-70-draft-1221
 
-원본: [pack.json](it_ops/v0.5-70-draft-1221/pack.json) · 도메인: `it_ops`
+원본: [pack.json](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/packs/it_ops/v0.5-70-draft-1221/pack.json) · 도메인: `it_ops`
 
 템플릿 70개 · 문항 130개 · 골든 520개
 
@@ -669042,7 +669042,7 @@ INC-X779가 해결됐다고 하는데, 상태 점검 결과로도 복구가 확�
 
 ## it_ops / v0.5-70-draft-1222
 
-원본: [pack.json](it_ops/v0.5-70-draft-1222/pack.json) · 도메인: `it_ops`
+원본: [pack.json](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/packs/it_ops/v0.5-70-draft-1222/pack.json) · 도메인: `it_ops`
 
 템플릿 70개 · 문항 130개 · 골든 520개
 

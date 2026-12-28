@@ -24,11 +24,11 @@ SlotAgent는 업무용 LLM 에이전트의 구성 요소를 후보로 바꾸고,
 
 ## 현재 구현 경계
 
-2026-12-01 기준 실행·채점·분석·리포트 작업을 잇는 워커 경로가 마련되어 있다. 통계의 `analyze`·`sample_size`와 리포트의 `build`는 미구현이므로 전체 서비스가 실제 통계 판정까지 완료된 상태는 아니다. 최신 작업 상태는 [인계 기록](../handoff.md)을 따른다.
+2026-12-01 기준 실행·채점·분석·리포트 작업을 잇는 워커 경로가 마련되어 있다. 통계의 `analyze`·`sample_size`와 리포트의 `build`는 미구현이므로 전체 서비스가 실제 통계 판정까지 완료된 상태는 아니다. 최신 작업 상태는 [인계 기록](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/docs/handoff.md)을 따른다.
 
 ## 함께 읽을 문서
 
-- [역할 분담](../roles/eng_roles.md): 담당과 전달 경계
+- [역할 분담](https://github.com/SKNETWORKS-FAMILY-AICAMP/SKN35-FINAL-4TEAM/blob/dev/docs/roles/eng_roles.md): 담당과 전달 경계
 - [실험 설계와 실행](../experiments/eng_experiments.md): 비교 조건과 실행 순서
 - [평가팩과 채점](../evaluation/eng_evaluation.md): 성공·실패를 정하는 방법
 - [통계 판정과 리포트](../statistics/eng_statistics.md): 차이의 해석과 결과 근거
