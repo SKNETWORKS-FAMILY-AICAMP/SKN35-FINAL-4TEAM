@@ -20,8 +20,8 @@ const steps = [
 const verdicts = [
   { name: "채택", tone: "adopt", rule: "지금 도구보다 더 잘한다는 게 확인됐어요." },
   { name: "조건부 채택", tone: "cond", rule: `가장 나쁜 경우에도 정답률이 ${MARGIN}%p 넘게 떨어지지 않고, 고른 기준(비용이나 답변 시간)이 좋아졌어요.` },
-  { name: "판단 보류", tone: "hold", rule: "아직 좋아졌는지 가릴 수 없어요. 문제를 더 풀어 봐야 해요." },
-  { name: "기각", tone: "reject", rule: "확실히 나빠졌거나, 하면 안 되는 행동을 했어요." },
+  { name: "판단 보류", tone: "hold", rule: "채택할 근거가 부족하거나 추가 확인이 필요한 조건이 있어요." },
+  { name: "기각", tone: "reject", rule: "허용 범위보다 나빠졌거나 금지 행동 등의 기각 기준을 충족했어요." },
 ];
 const promises = [
   ["실제 계정에 접속하지 않아요", "시험용으로 만든 연습 데이터에서만 풀어요."],
@@ -51,7 +51,7 @@ export function MethodPage() {
       <section className="hm-method-sec" aria-labelledby="m-verdict">
         <h2 id="m-verdict">네 가지 판정</h2>
         <ul className="hm-method-verdicts">{verdicts.map((v) => <li key={v.name}><b><i className={`hm-dot ${v.tone}`} aria-hidden="true" />{v.name}</b><p>{v.rule}</p></li>)}</ul>
-        <p className="hm-method-note">하면 안 되는 행동이 한 번이라도 있으면 점수와 상관없이 기각이에요.</p>
+        <p className="hm-method-note">금지 행동은 채택을 막으며 실험별 기각 기준 이상이면 기각이에요. 최신 기본 기준은 3건입니다. 이전 실험에는 저장된 판정 기준을 적용해요.</p>
       </section>
 
       <section className="hm-method-sec" aria-labelledby="m-safe">

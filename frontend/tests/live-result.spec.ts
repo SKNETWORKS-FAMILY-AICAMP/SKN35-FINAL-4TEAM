@@ -1,5 +1,28 @@
 import { expect, test } from "@playwright/test";
 import example from "../../contracts/examples/grading_analysis_report.json";
+import { VERDICT_DESCRIPTION } from "../src/features/slotagent/result-presentation";
+
+for (const verdict of ["adopt", "conditional", "hold", "reject"] as const) test(`renders ${verdict} meaning and stored failure evidence`, async ({ page }) => {
+  const { kind: _kind, ...legacyReport } = example.report_content[0];
+  await page.route("**/api/auth/options", route => route.fulfill({ json: { providers: [], consent_version: "draft-2" } }));
+  await page.route("**/api/experiments/95/comparison-summary", route => route.fulfill({ json: { kind: "standard", summary: null } }));
+  await page.route("**/api/experiments/95/status", route => route.fulfill({ json: { status: "done", trials: { pending: 0, running: 0, finished: 3, error: 0, cancelled: 0 }, trials_total: 3, cost_krw: 0 } }));
+  await page.route("**/api/experiments/95/results?final=true", route => route.fulfill({ json: { reports: [{ report_id: 85 }], primary_report_id: 85, comparisons: [] } }));
+  await page.route("**/api/reports/85", route => route.fulfill({ json: { experiment_id: 95, report_id: 85, content: {
+    ...legacyReport, verdict, comparison_table: legacyReport.comparison_table.map(pair => ({ ...pair, verdict })),
+    evidence: [{ trial_id: 1234, text: "B · EXAMPLE · 첫 실패 유형: argument" }],
+    detail: { ...legacyReport.detail, fail_types: { B: { argument: 1 } } },
+  } } }));
+  await page.goto("/?experiment=95");
+  const report = page.getByRole("region", { name: "비교 결과" });
+  const summary = report.getByRole("region", { name: "종합 판정" });
+  await expect(summary).toHaveAttribute("data-verdict", verdict);
+  await expect(summary.getByRole("heading", { name: { adopt: "채택", conditional: "조건부 채택", hold: "판단 보류", reject: "기각" }[verdict], exact: true })).toBeVisible();
+  await expect(summary.getByText(VERDICT_DESCRIPTION[verdict], { exact: true })).toBeVisible();
+  await expect(report.locator("caption").getByText(VERDICT_DESCRIPTION[verdict], { exact: true })).toBeVisible();
+  await expect(report.getByText("도구 입력값 오류", { exact: false }).first()).toBeVisible();
+  await expect(report.getByRole("button", { name: "시행 1234 근거 보기" })).toBeVisible();
+});
 
 for (const variant of ["normal", "customer", "customer-stdio", "isolation", "table-restricted"]) test(`labels report evidence and ${variant} success rates`, async ({ page }) => {
   const restricted = variant !== "normal";
@@ -115,7 +138,7 @@ test("makes improved candidates from practice failures and registers after a che
   await expect(section.getByRole("alert")).toContainText("연습 문항으로 비교한 결과에서만");
   await make.click();
   await expect(section.getByText("열린 이슈를 찾을 때 써요")).toBeVisible();
-  await expect(section.getByText("이 후보가 진 원인으로 볼 도구를 찾지 못했어요.")).toBeVisible();
+  await expect(section.getByText("개선에 활용할 만한 도구 사용 차이를 찾지 못했어요.")).toBeVisible();
   await expect(section.getByText(/채점에 쓰는 낱말/)).toBeVisible();
   await section.screenshot({ path: `test-results/drafts-${test.info().project.name}.png` });
   expect(sent).toBeUndefined(); // 확인하기 전에는 등록하지 않는다
