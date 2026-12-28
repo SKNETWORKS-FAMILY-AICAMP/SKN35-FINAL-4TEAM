@@ -8,6 +8,7 @@ import { openSlotBot } from "./global-slotbot";
 import { ImproveDrafts } from "./improve-drafts";
 import { TrialEvidence } from "./trial-evidence";
 import { VERDICT_DESCRIPTION, failureLabel, metricInterpretation } from "../result-presentation";
+import { FOCUS_OPTIONS, readFocus, type FocusMetric } from "../focus-metrics";
 
 const VERDICT = { adopt: "채택", conditional: "조건부 채택", hold: "판단 보류", reject: "기각" } as const;
 const RESTRICTED_SUCCESS = "표시 제한";
@@ -61,6 +62,11 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
   const [subscriptionRequired, setSubscriptionRequired] = useState(false);
   const [retry, setRetry] = useState(0);
   const [tab, setTab] = useState("templates");
+  // 비교를 만들 때 중요하게 보겠다고 고른 지표를 카드 맨 위로 올리고 표시한다
+  const [focus, setFocus] = useState<FocusMetric[]>([]);
+  useEffect(() => { setFocus(readFocus(experimentId)); }, [experimentId]);
+  const focusMetrics = FOCUS_OPTIONS.filter((o) => focus.includes(o.id)).map((o) => o.resultMetric);
+  const cardMetrics = [...CARD_METRICS].sort((a, b) => Number(focusMetrics.includes(b[0])) - Number(focusMetrics.includes(a[0])));
   const tabsId = useId();
   const result = finalResult?.report.experiment_id === experimentId ? finalResult : null;
   const report = result?.report;
@@ -207,6 +213,7 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
 
         <section className="lr-cards-section" aria-label="핵심 비교 지표">
           <h2 className="sr-only">핵심 비교 지표</h2>
+          {focusMetrics.length > 0 && <p className="lr-focus-note">중요하게 보기로 한 지표: <b>{FOCUS_OPTIONS.filter((o) => focus.includes(o.id)).map((o) => o.title).join(", ")}</b> · 채택 판정 방식은 그대로입니다.</p>}
           {candidates.length ? <div className="lr-cards">{candidates.map((candidate) => {
             const baseline = candidate.role === "baseline";
             const pair = baseline ? undefined : pairOf(candidate.label);
@@ -216,10 +223,11 @@ export function LiveResult({ experimentId }: { experimentId: number }) {
               <p className="lr-role">{baseline ? "비교 기준" : candidate.role === "variant" ? "변형 후보" : "후보"} · {candidate.label}</p>
               <h3>{shown(candidate.label) === candidate.label ? candidate.name : shown(candidate.label)}</h3>
               <span className="lr-badge" data-verdict={baseline ? "baseline" : pair?.verdict}>{baseline ? "기준" : pair ? VERDICT[pair.verdict] : "판정 없음"}</span>
-              {CARD_METRICS.map(([metric, title]) => {
+              {cardMetrics.map(([metric, title]) => {
                 const m = cardMetric(candidate, metric);
-                return <div className="lr-metric" key={metric}>
-                  <p>{title}</p>
+                const focused = focusMetrics.includes(metric);
+                return <div className={`lr-metric${focused ? " is-focus" : ""}`} key={metric}>
+                  <p>{title}{focused && <span className="lr-focus-tag">중점</span>}</p>
                   <div className="lr-val"><strong>{m.value}</strong>{m.change && <small data-tone={changeTone(metric, m.change)}>{m.change}</small>}</div>
                   {m.ratio !== null && m.ratio !== undefined && <div className="lr-track" aria-hidden="true"><span style={{ width: `${Math.max(2, Math.min(100, m.ratio * 100))}%` }} /></div>}
                 </div>;

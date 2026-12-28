@@ -39,6 +39,32 @@ async function approveExample(page: Page) {
   await page.getByRole("button", { name: "승인하고 비교 시작" }).click();
 }
 const verdictLabel = (page: Page) => page.locator(".live-verdict-label");
+test("chosen focus metrics (performance, cost, speed) are optional and lead the result cards", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "주 메뉴" }).getByRole("button", { name: "새 비교", exact: true }).click();
+  await openExample(page);
+  const focus = page.getByRole("button", { name: /무엇을 중요하게 보시겠습니까/ });
+  await expect(focus).toBeVisible();
+  await page.getByRole("radio", { name: /최종 평가 문항/ }).check();
+  await page.getByRole("checkbox", { name: /필요한 것만/ }).check();
+  await expect(page.getByRole("button", { name: "저장하고 실행 화면으로" })).toBeEnabled(); // 고르지 않아도 저장할 수 있다
+  await focus.click();
+  await page.getByRole("checkbox", { name: /^속도/ }).check();
+  await page.getByRole("checkbox", { name: /^비용/ }).check();
+  await expect(page.locator(".lv-summary-pair")).toContainText("비용 · 속도");
+  await page.screenshot({ path: `test-results/focus-setup-${test.info().project.name}.png`, fullPage: true });
+  await page.getByRole("button", { name: "저장하고 실행 화면으로" }).click();
+  await approveExample(page);
+  await expect(verdictLabel(page)).toHaveText("조건부 채택", { timeout: 30000 });
+  await expect(page.locator(".lr-focus-note")).toContainText("비용, 속도");
+  const metrics = page.locator(".lr-card").first().locator(".lr-metric");
+  await expect(metrics.nth(0)).toHaveClass(/is-focus/);
+  await expect(metrics.nth(0)).toContainText("한 달 예상 비용");
+  await expect(metrics.nth(1)).toContainText("답하는 시간");
+  await expect(metrics.nth(2)).not.toHaveClass(/is-focus/);
+  await page.locator(".lr-cards-section").screenshot({ path: `test-results/focus-result-${test.info().project.name}.png` });
+});
+
 test("example comparison runs through the same screens as a real one and survives reload", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));

@@ -885,6 +885,7 @@ body:has(.sticky-actions) .hm-top { bottom: 170px; } /* 아래 고정 버튼 줄
 .lv-lead { margin: 0 0 14px; }
 .lv-choices { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; }
 .lv-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lv-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .lv-choice { position: relative; display: block; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line); background: var(--card); padding: 14px 16px 14px 46px; cursor: pointer; transition: box-shadow .15s, background .15s; }
 .lv-choice:hover { box-shadow: inset 0 0 0 1px #c4cae0; }
 .lv-choice input { position: absolute; left: 16px; top: 16px; width: 18px; height: 18px; margin: 0; accent-color: var(--brand); }
@@ -932,7 +933,7 @@ body:has(.sticky-actions) .hm-top { bottom: 170px; } /* 아래 고정 버튼 줄
 .lv-meter { height: 6px; border-radius: 6px; background: var(--subtle); overflow: hidden; }
 .lv-meter span { display: block; height: 100%; background: var(--brand); transition: width .3s; }
 .lv-trials { font-size: 26px !important; font-weight: 700; letter-spacing: -.5px; margin: 2px 0 2px !important; }
-@media (max-width: 720px) { .lv-two { grid-template-columns: 1fr; } .lv-body { padding-left: 20px; } .lv-head { flex-wrap: wrap; } .lv-val { margin-left: 38px; text-align: left; } }
+@media (max-width: 720px) { .lv-two, .lv-three { grid-template-columns: 1fr; } .lv-body { padding-left: 20px; } .lv-head { flex-wrap: wrap; } .lv-val { margin-left: 38px; text-align: left; } }
 @media (prefers-reduced-motion: reduce) { .lv-meter span, .lv-choice { transition: none; } }
 .live-json { margin-top: 14px; font-size: 14px; }
 .live-json summary { cursor: pointer; color: var(--brand); font-weight: 600; width: fit-content; }

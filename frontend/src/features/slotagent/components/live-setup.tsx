@@ -6,6 +6,7 @@ import type { ListCandidatesResponse, PlanProposalRequest, PlanProposalResponse,
 import { ApiError, autoCandidates, createExperiment, listAgents, listCandidates, listOpponents, listPackFits, listPacks, makePracticeVersion, proposePlan, registerAgent, registerCandidate, type Agent, type Opponent, type Pack, type PackFit, type SlotBotDraftPreferences } from "../api";
 import { getAccount } from "../auth";
 import { clearSlotBotDraft, draftMetricLabels, readSlotBotDraft } from "../slotbot-draft";
+import { FOCUS_AXES, FOCUS_OPTIONS, saveFocus, type FocusMetric } from "../focus-metrics";
 import { OwnTools } from "./own-tools";
 import { usePublishSlotBotSetup } from "./slotbot-setup-context";
 
@@ -21,7 +22,7 @@ const packFits = (fit?: PackFit | null) => !fit || (fit.matched === fit.read_too
 
 type Candidate = ListCandidatesResponse["candidates"][number];
 type Planned = { key: string; proposal?: PlanProposalResponse; request?: PlanProposalRequest; error?: string };
-type SectionId = "pack" | "split" | "pick";
+type SectionId = "pack" | "split" | "pick" | "focus";
 
 const practiceSizes = [1, 5, 10, 30];
 // 문항은 유형 순서로 오므로, 앞에서만 자르지 않고 고르게 건너뛰며 골라 한 유형에 몰리지 않게 한다.
@@ -85,6 +86,7 @@ export function LiveSetup({ target, embedded = false, onCreated }: Props = {}) {
   const [draftNotice, setDraftNotice] = useState("");
   const [draftAgents, setDraftAgents] = useState<Agent[] | null>(null);
   const [draftAgentError, setDraftAgentError] = useState("");
+  const [focusPick, setFocusPick] = useState<FocusMetric[]>([]); // 중요하게 볼 지표. 비어 있으면 아직 안 고름
   const candidateCount = extra.length;
   const candidateLimit = draft?.candidate_count ?? 2;
   const countMatches = !draft?.candidate_count || candidateCount === draft.candidate_count;
@@ -107,6 +109,7 @@ export function LiveSetup({ target, embedded = false, onCreated }: Props = {}) {
           initialOwner = owner;
           const imported = owner ? readSlotBotDraft(owner) : null;
           setDraft(imported); setDraftOwner(imported ? owner : null);
+          if (imported?.metrics?.length) setFocusPick(FOCUS_OPTIONS.map((o) => o.id).filter((id) => imported.metrics!.includes(id)));
           setDraftNotice(imported ? "" : "전달된 초안 조건이 없거나 만료되었습니다. SlotBot에서 다시 전달해 주십시오.");
         } else if (owner !== initialOwner) {
           if (initialOwner) clearSlotBotDraft(initialOwner);
@@ -189,11 +192,11 @@ export function LiveSetup({ target, embedded = false, onCreated }: Props = {}) {
   const size = practice ? sizePick ?? (wholeAgent ? 5 : 0) : 0;
   const smoke = size > 0;
   const purposeChosen = practice !== null;
-  // SlotBot 초안으로 왔으면 고른 후보·중점 지표·목표도 SlotBot 에 함께 넘긴다
-  const focusAxes = {success_rate: "accuracy", cost_per_success: "cost", latency_p50: "latency"} as const;
+  // 고른 중점 지표는 늘 SlotBot 에 넘기고, SlotBot 초안으로 왔으면 고른 후보·목표도 함께 넘긴다
   usePublishSlotBotSetup(purposeChosen && !smoke && versionId && slot && extra.length > 0 && countMatches && Number.isSafeInteger(Number(packId)) && Number(packId) > 0
     ? { agent_version_id: versionId, slot_id: slot.slot_id, pack_version_id: Number(packId), split: practice ? "dev" : "held",
-      ...(draft ? {selected_candidate_ids: extra, focus: draft.metrics?.map(m => focusAxes[m]), initial_goal: draft.goal} : {}) } : null);
+      ...(focusPick.length ? { focus: focusPick.map((m) => FOCUS_AXES[m]) } : {}),
+      ...(draft ? {selected_candidate_ids: extra, initial_goal: draft.goal} : {}) } : null);
   const opponentList = opponents && opponents.slot === slotId ? opponents.list : null;
   // 에이전트끼리 비교는 내 다른 에이전트와도 Plus 전용(①, 12/27). Free 는 서버가 빈 목록을 주므로 '아직 없어요' 대신 Plus 안내를 띄운다
   const shownOpponents = externalAllowed ? opponentList ?? [] : [];
@@ -322,6 +325,7 @@ export function LiveSetup({ target, embedded = false, onCreated }: Props = {}) {
       proposal: { request, as_of: proposal.as_of },
     } as never);
     setExperimentId(experiment_id);
+    saveFocus(experiment_id, focusPick);
     if (onCreated) onCreated(experiment_id);
     else window.location.href = `/?experiment=${experiment_id}`;
   });
@@ -346,6 +350,11 @@ export function LiveSetup({ target, embedded = false, onCreated }: Props = {}) {
       {shorter > 0 && <span className="lv-good">도구 설명 {shorter}% 짧습니다</span>}
     </span>;
   };
+  function toggleFocus(id: FocusMetric) {
+    setFocusPick((prev) => prev.includes(id) ? prev.filter((item) => item !== id) : FOCUS_OPTIONS.map((o) => o.id).filter((m) => m === id || prev.includes(m)));
+    setOpen("focus");
+  }
+  const focusText = FOCUS_OPTIONS.filter((o) => focusPick.includes(o.id)).map((o) => o.title).join(" · ");
   const purposeText = practice ? (smoke ? `연습 ${size}문항 · 한 번씩` : "연습 문항 전체") : "최종 평가 문항";
   // 지난 실행 비용이 모든 후보에 있을 때만 전체 비용을 어림한다
   const totalCost = (() => {
@@ -357,7 +366,7 @@ export function LiveSetup({ target, embedded = false, onCreated }: Props = {}) {
   })();
 
   // 화면 칸. 에이전트를 여기서 등록하는 경우에만 등록 칸이 1번이 된다
-  const sections: { id: SectionId; title: string; short: string; value: string; done: boolean; body: () => ReactNode }[] = slot ? [
+  const sections: { id: SectionId; title: string; short: string; value: string; done: boolean; optional?: boolean; body: () => ReactNode }[] = slot ? [
     { id: "pack", title: "어떤 문제로 시험하시겠습니까?", short: "시험 문제", value: ownTools ? "내 도구로 만든 문제" : pack ? `${pack.name} ${pack.version}` : "", done: ownTools || (!!pack && packFits(fit)), body: () => <>
       {registered && agent && <div className="field"><label htmlFor="practice-slot">바꿔 볼 부분</label>
         <select id="practice-slot" value={slotId ?? ""} disabled={locked} onChange={(e) => chooseSlot(agent.agent_version_id, Number(e.target.value))}>
@@ -461,12 +470,25 @@ export function LiveSetup({ target, embedded = false, onCreated }: Props = {}) {
       {jsonField}
       {candidateError && !registered && <p role="status">{candidateError}</p>}
     </> },
+    ...(ownTools ? [] : [{ id: "focus" as const, title: "무엇을 중요하게 보시겠습니까?", short: "중점", value: focusText, done: focusPick.length > 0, optional: true, body: () => <>
+      <p className="small muted lv-lead">결과 화면에서 고른 지표를 먼저 보여 드립니다. 여러 개를 고를 수 있고, 고르지 않아도 저장할 수 있습니다. 채택 판정 방식은 바뀌지 않습니다.</p>
+      <fieldset className="lv-choices lv-three" disabled={locked}>
+        <legend className="sr-only">중요하게 볼 지표</legend>
+        {FOCUS_OPTIONS.map((option) => <label key={option.id} className="lv-choice lv-check">
+          <input type="checkbox" checked={focusPick.includes(option.id)} onChange={() => toggleFocus(option.id)} />
+          <span><b>{option.title}</b><span className="lv-note">{option.note}</span></span>
+        </label>)}
+      </fieldset>
+      {draft?.metrics?.length ? <p className="small muted mt-2">SlotBot 초안의 중점 지표로 미리 골라 두었습니다.</p> : null}
+    </> }]),
   ] : [];
   const firstNumber = registered ? 1 : 2;
   const gated = wholeAgent && !externalAllowed;
-  const autoOpen = gated ? "pick" : needsPracticeTools ? "pack" : sections.find((section) => !section.done)?.id ?? null;
+  const autoOpen = gated ? "pick" : needsPracticeTools ? "pack" : sections.find((section) => !section.done && !section.optional)?.id ?? null;
   const openId = open === undefined ? autoOpen : open;
-  const doneCount = sections.filter((section) => section.done).length;
+  // 고르지 않아도 되는 칸은 저장 조건에 넣지 않는다
+  const required = sections.filter((section) => !section.optional);
+  const doneCount = required.filter((section) => section.done).length;
 
   return <>
     <div className="screen-title"><h1 tabIndex={-1}>{wholeAgent ? "에이전트 비교 만들기" : "비교 만들기"}</h1><p className="muted">{wholeAgent ? "내 에이전트와 다른 에이전트에게 같은 문제를 풀게 해서 비교합니다." : "지금 쓰는 구성과 새 후보에게 같은 문제를 풀게 해서 어느 쪽이 나은지 봅니다."} 고른 칸은 접히고 다음 칸이 열립니다.</p></div>
@@ -520,7 +542,7 @@ export function LiveSetup({ target, embedded = false, onCreated }: Props = {}) {
           <h2><button type="button" aria-expanded={isOpen} aria-controls={`lv-${section.id}`} onClick={() => setOpen(isOpen ? null : section.id)}>
             <span className="lv-n" aria-hidden="true">{done ? "✓" : firstNumber + index}</span>{section.title}
           </button></h2>
-          {!isOpen && <span className="lv-val">{section.value || <span className="muted">아직 안 골랐습니다</span>}<span className="lv-change" aria-hidden="true">{section.value ? "바꾸기" : "고르기"}</span></span>}
+          {!isOpen && <span className="lv-val">{section.value || <span className="muted">{section.optional ? "골라도 되고 안 골라도 됩니다" : "아직 안 골랐습니다"}</span>}<span className="lv-change" aria-hidden="true">{section.value ? "바꾸기" : "고르기"}</span></span>}
         </div>
         <div id={`lv-${section.id}`} className="lv-body" hidden={!isOpen}>{section.body()}</div>
       </section>;
@@ -535,8 +557,8 @@ export function LiveSetup({ target, embedded = false, onCreated }: Props = {}) {
     {slot && <aside className="card live-summary" aria-labelledby="live-summary-title">
       <h2 id="live-summary-title">이번 비교</h2>
       <div>
-        <div className="lv-meter" aria-hidden="true"><span style={{ width: `${sections.length ? doneCount / sections.length * 100 : 0}%` }} /></div>
-        <p className="small muted mt-1">{gated ? "Plus 구독 회원만 저장할 수 있습니다" : doneCount === sections.length ? "다 골랐습니다" : `${sections.length - doneCount}개 더 고르면 저장할 수 있습니다`}</p>
+        <div className="lv-meter" aria-hidden="true"><span style={{ width: `${required.length ? doneCount / required.length * 100 : 0}%` }} /></div>
+        <p className="small muted mt-1">{gated ? "Plus 구독 회원만 저장할 수 있습니다" : doneCount === required.length ? "다 골랐습니다" : `${required.length - doneCount}개 더 고르면 저장할 수 있습니다`}</p>
       </div>
       {ownTools ? <p className="small muted">결과는 왼쪽 아래에 바로 나옵니다. 저장되지 않으니 필요하면 따로 적어 두십시오.</p> : <>
       <div className="live-plan" aria-live="polite">
@@ -556,7 +578,7 @@ export function LiveSetup({ target, embedded = false, onCreated }: Props = {}) {
       {/* 시험 문제·목적은 접힌 칸에 이미 보이므로, 여기에는 무엇과 무엇을 비교하는지만 둔다 */}
       <dl className="lv-summary-pair">
         <div><dt>비교 기준</dt><dd>{baselineName ?? "불러오고 있습니다"}</dd></div>
-        {sections.filter((section) => section.id === "pick").map((section) => <div key={section.id}><dt>{section.short}</dt>{section.done && section.value ? <dd>{section.value}</dd> : <dd className="is-empty">아직 안 골랐습니다</dd>}</div>)}
+        {sections.filter((section) => section.id === "pick" || section.id === "focus").map((section) => <div key={section.id}><dt>{section.short}</dt>{section.done && section.value ? <dd>{section.value}</dd> : <dd className="is-empty">{section.optional ? "고르지 않음" : "아직 안 골랐습니다"}</dd>}</div>)}
       </dl>
       <details className="live-tech"><summary>기술 정보</summary><p>에이전트 버전 #{versionId ?? "-"} · 슬롯 #{slot.slot_id} · 기준 후보 #{slot.baseline_candidate_id}{extra.map((id) => ` · 후보 #${id}`).join("")}{packId && ` · 문제 세트 #${packId}`}{experimentId && ` · 비교 #${experimentId}`}</p></details>
     </aside>}
