@@ -1,6 +1,6 @@
 # DB 관계도 (ERD)
 
-`backend/db/migrations/` 0001~0027 을 빈 PostgreSQL 에 차례로 넣고 카탈로그에서 뽑았다(2026-12-28, 표 47개, 외래키 76개). 그림에는 PK 와 FK 만 있다. 나머지 칸은 마이그레이션과 [NAMES.md](../../backend/db/NAMES.md)를 본다.
+`backend/db/migrations/` 0001~0028 을 빈 PostgreSQL 에 차례로 넣고 카탈로그에서 뽑았다(2026-12-28, 표 48개, 외래키 77개. 0029 는 새 표·칸·외래키가 없어 그림이 그대로임). 그림에는 PK 와 FK 만 있다. 나머지 칸은 마이그레이션과 [NAMES.md](../../backend/db/NAMES.md)를 본다.
 
 영역마다 그림을 나눴다. 다른 영역의 표를 가리키는 외래키는 그 표의 이름만 상자로 나온다. 오케스트레이터 체크포인트(`orchestrator` 스키마)는 LangGraph 가 만드는 표라 넣지 않았다.
 
@@ -38,7 +38,12 @@ erDiagram
     bigint chat_audit_request_id PK
     bigint user_id FK
   }
+  sa_chat_conversation_metadata {
+    bigint chat_conversation_metadata_id PK
+    bigint user_id FK
+  }
   sa_users ||--o{ sa_chat_audit_requests : user_id
+  sa_users ||--o{ sa_chat_conversation_metadata : user_id
   sa_users ||--o{ sa_chat_messages : user_id
   sa_users ||--o{ sa_payments : user_id
   sa_users ||--o{ sa_user_consents : user_id
@@ -56,6 +61,7 @@ erDiagram
 | `sa_payments` | 구독 결제 주문. 지금은 토스페이먼츠 테스트 키로만 (실제 돈 안 나감) |
 | `sa_chat_messages` | chatbot 대화 [추가만][확장]: chatbot 과 주고받은 말과 함수 호출. 실행 요청은 확인을 받은 기록이 남음 |
 | `sa_chat_audit_requests` | (DB 설명 없음) |
+| `sa_chat_conversation_metadata` | (DB 설명 없음) 사용자가 바꾼 대화 제목과 삭제 표시. 대화 원문은 그대로 둠 |
 
 ## 등록·후보
 

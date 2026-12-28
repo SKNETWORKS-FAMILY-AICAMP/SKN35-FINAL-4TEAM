@@ -48,6 +48,7 @@ def setting_at(conn, key: str, as_of: datetime, scope: str = "global", scope_ref
 def propose(conn, req: Mapping[str, Any], *, as_of: datetime | None = None, sample_size=None) -> dict:
     """api.plan_proposal_request → api.plan_proposal_response (as_of 포함, plan 에 proposal 칸 없음).
     ③ sample_size 가 구현 전이면 요청 split의 파일럿 계획을 만들고 warnings 에 표시함."""
+    from slotagent.engine import eng_cli
     from slotagent.packs.select import select_tasks
     from slotagent.stats import analyze
 
@@ -71,9 +72,25 @@ def propose(conn, req: Mapping[str, Any], *, as_of: datetime | None = None, samp
         "max_env_retries": setting("max_env_retries"),
     }
     power, p_base = setting("power"), setting("p_base")
-    reps = req.get("reps") or setting("reps")
+    compare = len(req["candidate_ids"]) > 1
+    cli = eng_cli.plan_tasks(conn, req["agent_version_id"], req["pack_version_id"], compare=compare)
+    reps = req.get("reps") or (1 if cli else setting("reps"))
     split = req.get("split", "held")
     warnings: list[str] = []
+
+    def respond(tasks: list[dict], n_templates: int) -> dict:
+        response = {"prereg": prereg, "plan": {"schema_version": 1, "tasks": tasks}, "reps": reps,
+                    "n_templates": n_templates, "n_tasks": len(tasks), "trials": len(req["candidate_ids"]) * len(tasks) * reps,
+                    "as_of": as_of.isoformat()}
+        if warnings:
+            response["warnings"] = warnings
+        return response
+
+    if cli:
+        types, = conn.execute("SELECT count(DISTINCT template_id) FROM sa_tasks WHERE task_id=ANY(%s)", ([t["task_id"] for t in cli],)).fetchone()
+        warnings.append(f"내 PC 에서 실행하는 에이전트는 연습 문항만 풉니다. 문항 유형 {types}개에서 "
+                        + (f"{len(cli)}문항을 모두 골랐습니다. 차이만 보여 주고 채택은 판정하지 않습니다." if compare else "하나씩 골랐습니다. 성적이 아니라 참고 결과입니다."))
+        return respond(cli, types)
 
     def pick(n: int, **options) -> list[dict]:
         try:
@@ -126,12 +143,7 @@ def propose(conn, req: Mapping[str, Any], *, as_of: datetime | None = None, samp
                 + "근거가 부족하면 판단 보류가 됩니다."
             )
 
-    response = {"prereg": prereg, "plan": {"schema_version": 1, "tasks": tasks}, "reps": reps,
-                "n_templates": n_templates, "n_tasks": len(tasks), "trials": len(req["candidate_ids"]) * len(tasks) * reps,
-                "as_of": as_of.isoformat()}
-    if warnings:
-        response["warnings"] = warnings
-    return response
+    return respond(tasks, n_templates)
 
 
 def tasks_for_templates(conn, pack_version_id: int, codes: list[str], split: str = "dev") -> list[dict]:

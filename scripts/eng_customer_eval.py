@@ -1,10 +1,10 @@
-"""① 고객 도구로 평가하기 (화면·DB 없는 첫 판). backend 의 Python 환경으로 실행합니다.
+"""내 도구로 평가하기 (①). 저장소에서는 backend 환경으로 이 파일을 바로 실행해도 됩니다.
 
-1) 도구 읽기    python ../scripts/eng_customer_eval.py tools servers.json --out eval.json
+1) 도구 읽기    slotagent-runner tools servers.json --out eval.json
    서버가 조회 전용이라고 밝히지 않은 도구는 write 로 적힙니다. eval.json 에서 조회만 하는 도구를 read 로 고칩니다.
-2) 문제 초안    python ../scripts/eng_customer_eval.py draft eval.json --purpose "주문 문의 응대" --count 10
+2) 문제 초안    slotagent-runner draft eval.json --purpose "주문 문의 응대" --count 10
    문제·정답·근거를 보고 맞는 것만 approved 를 true 로 바꿉니다. 고치거나 지워도 됩니다.
-3) 구성 비교    python ../scripts/eng_customer_eval.py compare eval.json setups.json --reps 2
+3) 구성 비교    slotagent-runner compare eval.json setups.json --reps 2
 
 servers.json 은 {"servers": {이름: [실행 파일, 인자...]}} 또는 데스크톱 앱의 mcpServers 모양입니다(인자의 파일 경로는 전체 경로로).
 setups.json 은 [{"label", "provider", "model", "instructions", "tools": [...], "search": true}] 이고 첫 구성이 기준입니다.
@@ -39,7 +39,7 @@ def _save(path: str, data) -> None:
 
 
 def main(argv=None, model=None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(prog="slotagent-runner", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
     tools = commands.add_parser("tools")
     tools.add_argument("servers")

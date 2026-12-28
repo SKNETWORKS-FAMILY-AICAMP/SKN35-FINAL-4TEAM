@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
 import type { StatusResponse } from "@/types/contracts";
-import { ApiError, continueGrading, getStatus, getRunQuote, resumeJob, runExperiment, stopExperiment, type RunQuote } from "../api";
+import { ApiError, continueGrading, getRunnerState, getStatus, getRunQuote, resumeJob, runExperiment, stopExperiment, type RunnerState, type RunQuote } from "../api";
+import { RunnerConnect } from "./runner-connect";
 
 const LABELS = { pending: "대기", running: "실행 중", finished: "끝남", error: "오류", cancelled: "취소" } as const;
 const ACTIVE = new Set(["locked", "running"]);
@@ -50,12 +51,55 @@ const STOP_REASON: Record<string, string> = {
   user: "직접 멈춘 비교예요.",
   job_failed: "작업이 여러 번 실패해서 멈췄어요.",
 };
-const JOB_KIND: Record<string, string> = { run_trial: "풀이", runner_trial: "러너 풀이", grade: "채점", analyze: "분석", report: "리포트" };
+const JOB_KIND: Record<string, string> = { run_trial: "풀이", runner_trial: "러너 풀이", gateway_trial: "내 PC 풀이", grade: "채점", analyze: "분석", report: "리포트" };
 
 function minutes(m: number) {
   if (m < 1) return "1분 미만";
   if (m < 60) return `${Math.round(m)}분`;
   return `${Math.floor(m / 60)}시간 ${Math.round(m % 60)}분`;
+}
+
+type Progress = NonNullable<StatusResponse["progress"]>;
+type Trial = Progress["recent_trials"][number];
+
+const clock = (sec: number) => {
+  const h = Math.floor(sec / 3600), rest = [Math.floor(sec / 60) % 60, sec % 60].map((n) => String(n).padStart(2, "0")).join(":");
+  return h ? `${h}:${rest}` : rest;
+};
+
+// 서버가 준 초에, 받은 뒤로 흐른 시간을 더한다. PC 시계가 틀려도 맞고, 멈춘 실험이면 서버 값 그대로다.
+function useTick(running: boolean, receivedAt: number) {
+  const [now, setNow] = useState(receivedAt);
+  useEffect(() => {
+    if (!running) return;
+    const timer = window.setInterval(() => setNow(performance.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [running]);
+  return running ? Math.max(0, Math.floor((now - receivedAt) / 1000)) : 0;
+}
+
+// 끝난 풀이를 한 줄씩 쌓는다. 맞고 틀림은 서버가 주지 않는다(도중에 결과를 보고 멈추지 않게).
+function RunLog({ lines, progress, analyzed, extra }: { lines: Trial[]; progress: Progress; analyzed: boolean; extra: number }) {
+  const box = useRef<HTMLDivElement>(null);
+  const follow = useRef(true);
+  const running = progress.recent_trials.filter((t) => t.status === "running");
+  const graded = progress.grading?.graded;
+  useEffect(() => {
+    if (follow.current && box.current) box.current.scrollTop = box.current.scrollHeight;
+  }, [lines.length, running.length, graded, analyzed]);
+  const where = (t: Trial) => <><span className="cand">{t.label}</span> {t.task_no}번 문항{t.rep > 1 ? ` · ${t.rep}번째 반복` : ""}{t.run_no > 1 ? " · 재시도" : ""}</>;
+  return <section className="card run-records" aria-label="진행 기록">
+    <h2>진행 기록</h2>
+    <div className="runlog" ref={box} tabIndex={0} role="log" aria-live="off" aria-label="풀이 기록"
+      onScroll={(e) => { const el = e.currentTarget; follow.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40; }}>
+      {lines.map((t) => <p key={t.trial_id}>{where(t)} 풀이 끝{t.sec != null && <span className="t"> · {t.sec}초</span>}</p>)}
+      {running.map((t) => <p key={t.trial_id} className="now">{where(t)} 푸는 중{t.sec != null && <span className="t"> · {t.sec + extra}초</span>}</p>)}
+      {progress.grading && <p><span className="st">채점</span> {progress.grading.graded} / {progress.grading.total}</p>}
+      {analyzed && <p><span className="st">분석</span> 끝</p>}
+      {!lines.length && !running.length && <p className="t">첫 풀이를 기다리고 있어요.</p>}
+    </div>
+    <p className="small muted">맞고 틀림은 비교가 모두 끝난 뒤 결과에서 보여 드려요. 중간 결과를 보고 멈추면 비교를 믿기 어려워지기 때문이에요.</p>
+  </section>;
 }
 
 // 채점 중 예산이 모자라 멈췄을 때. 요청 번호는 한 번만 만들어 다시 눌러도 금액이 두 번 더해지지 않습니다.
@@ -109,6 +153,8 @@ export function LiveRun({ experimentId, onBack, onComplete, onHistory, onNewComp
   const [confirmed, setConfirmed] = useState(false);
   const [starting, setStarting] = useState(false);
   const [revision, setRevision] = useState(0);
+  const [receivedAt, setReceivedAt] = useState(0);
+  const [log, setLog] = useState<{ id: number; lines: Trial[] }>({ id: experimentId, lines: [] });
   // 남은 시간: 이 화면을 연 뒤 처음 본 풀이 수·시각과 마지막으로 본 것 사이의 속도로 어림한다
   const [pace, setPace] = useState<{ id: number; first: { at: number; done: number }; last: { at: number; done: number } } | null>(null);
   useEffect(() => {
@@ -118,7 +164,14 @@ export function LiveRun({ experimentId, onBack, onComplete, onHistory, onNewComp
       try {
         const next = await getStatus(experimentId);
         if (!alive) return;
-        setStatus(next); setError(""); setSubscriptionRequired(false);
+        setStatus(next); setError(""); setSubscriptionRequired(false); setReceivedAt(performance.now());
+        // 서버는 최근 풀이만 주므로 새로 끝난 것만 뒤에 붙인다. 응답은 최근 순서라 뒤집는다.
+        setLog((old) => {
+          const kept = old.id === experimentId ? old.lines : [];
+          const seen = new Set(kept.map((t) => t.trial_id));
+          const added = (next.progress?.recent_trials ?? []).filter((t) => t.status !== "running" && !seen.has(t.trial_id)).reverse();
+          return old.id === experimentId && !added.length ? old : { id: experimentId, lines: [...kept, ...added] };
+        });
         const seen = { at: Date.now(), done: next.trials.finished + next.trials.error + next.trials.cancelled };
         if (next.status === "running" && seen.done < next.trials_total) setPace((p) => p?.id === experimentId ? { ...p, last: seen } : { id: experimentId, first: seen, last: seen });
         if (next.status === "draft") {
@@ -144,6 +197,26 @@ export function LiveRun({ experimentId, onBack, onComplete, onHistory, onNewComp
     void poll();
     return () => { alive = false; window.clearTimeout(timer); };
   }, [experimentId, onComplete, revision]);
+
+  // 내 PC 에서 푸는 실험인지와 러너를 기다리는지. 서버가 푸는 실험이면 한 번만 묻는다
+  const [runner, setRunner] = useState<{ id: number; state: RunnerState } | null>(null);
+  const phase = status?.status;
+  useEffect(() => {
+    if (phase !== "draft" && !ACTIVE.has(phase ?? "")) return;
+    let alive = true;
+    let timer: number | undefined;
+    const ask = async () => {
+      let again = true;
+      try {
+        const state = await getRunnerState(experimentId);
+        if (!alive) return;
+        setRunner({ id: experimentId, state }); again = !!state.connection;
+      } catch { /* 안내만 못 보여 줄 뿐이라 다음에 다시 묻는다 */ }
+      if (alive && again) timer = window.setTimeout(ask, 5000);
+    };
+    void ask();
+    return () => { alive = false; window.clearTimeout(timer); };
+  }, [experimentId, phase]);
 
   const amount = Number(budget);
   const validBudget = Number.isSafeInteger(amount) && amount > 0 && amount <= 1_000_000_000
@@ -176,7 +249,7 @@ export function LiveRun({ experimentId, onBack, onComplete, onHistory, onNewComp
   }
 
   async function stop() {
-    try { setStatus(await stopExperiment(experimentId)); } catch (e) { setError((e as Error).message); }
+    try { await stopExperiment(experimentId); setRevision((n) => n + 1); } catch (e) { setError((e as Error).message); }
   }
 
   const done = status ? status.trials.finished + status.trials.error + status.trials.cancelled : 0;
@@ -186,6 +259,8 @@ export function LiveRun({ experimentId, onBack, onComplete, onHistory, onNewComp
   const gradingStop = budgetStop && status.latest_grading_run_id != null && status.latest_analysis_id == null;
   const active = !!status && ACTIVE.has(status.status);
   const started = !!status && status.status !== "draft";
+  const local = runner?.id === experimentId && runner.state.connection ? runner.state : null;
+  const waiting = active && !!local?.waiting;
   const stage = status ? stageOf(status, done) : 0;
   const rank = useMemo(() => tileOrder(Math.min(total, GRID_MAX), experimentId), [total, experimentId]);
 
@@ -194,7 +269,10 @@ export function LiveRun({ experimentId, onBack, onComplete, onHistory, onNewComp
     const perMinute = (pace.last.done - pace.first.done) / ((pace.last.at - pace.first.at) / 60000);
     if (perMinute > 0) eta = `약 ${minutes((total - done) / perMinute)} 남음`;
   }
-  const gradingFill = status?.grading_continue ? Math.round(status.grading_continue.graded / Math.max(1, status.grading_continue.total) * 100) : null;
+  const progress = status?.progress;
+  const extra = useTick(active && !!progress, receivedAt);
+  const grading = progress?.grading ?? status?.grading_continue;
+  const gradingFill = grading ? Math.round(grading.graded / Math.max(1, grading.total) * 100) : null;
   const fills = [100, percent, gradingFill, null]; // null 은 진행률을 알 수 없어 흐르는 막대로
   const budgetUse = status?.budget_krw ? Math.min(100, Math.round(status.cost_krw / status.budget_krw * 100)) : null;
   const halted = !!status && (status.status === "stopped" || status.status === "failed");
@@ -202,7 +280,7 @@ export function LiveRun({ experimentId, onBack, onComplete, onHistory, onNewComp
   const failedJobs = active ? status?.failed_jobs ?? [] : []; // 서버는 진행 중일 때만 이 목록을 준다
   const tone = stage === 4 ? "done" : halted ? (status?.stop_reason === "job_failed" || status?.status === "failed" ? "bad" : "warn") : failedJobs.length ? "warn" : "info";
   const tile = total <= 40 ? 30 : total <= 150 ? 20 : 14;
-  const caption = stage === 4 ? "모두 끝났어요" : halted ? "여기서 멈췄어요" : stage === 1 ? (eta || "남은 시간 계산 중") : stage === 0 ? "곧 시작해요" : "풀이는 모두 끝났어요";
+  const caption = stage === 4 ? "모두 끝났어요" : halted ? "여기서 멈췄어요" : waiting ? "러너를 기다려요" : stage === 1 ? (eta || "남은 시간 계산 중") : stage === 0 ? "곧 시작해요" : "풀이는 모두 끝났어요";
 
   return <>
     <div className="screen-title live-run-head">
@@ -216,6 +294,7 @@ export function LiveRun({ experimentId, onBack, onComplete, onHistory, onNewComp
     {status?.grading_continue && <ContinueGrading experimentId={experimentId} state={status.grading_continue}
       onContinued={() => setRevision((n) => n + 1)} />}
     {subscriptionRequired && <Button asChild><a href="/pricing">Plus 구독 안내</a></Button>}
+    {local && (waiting || status?.status === "draft") && <RunnerConnect key={local.agent_id} state={local} started={waiting} />}
     {status?.status === "draft" && <section className="card mb-4 cost-approve" aria-label="비교 실행 승인">
       <h2>비교 실행 전 비용 확인</h2>
       {quote ? (() => {
@@ -262,7 +341,7 @@ export function LiveRun({ experimentId, onBack, onComplete, onHistory, onNewComp
         </>;
       })() : <p>{error ? "아직 시작하지 않았어요. 비용도 들지 않았어요." : "실행 비용을 확인하고 있어요. 아직 시작하지 않았습니다."}</p>}
     </section>}
-    {active && <div className="run-bg-note" role="note">
+    {active && !waiting && <div className="run-bg-note" role="note">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2" /><path d="M8 21h8M12 17v4M8 10.5l2.5 2.5L16 8" /></svg>
       <div><b>창을 닫아도 비교는 서버에서 계속 돼요.</b><br />다른 일을 하다가 <b>비교 기록</b>에서 언제든 다시 열어 보세요. 내 PC 러너로 등록했다면 러너는 켜 두세요.</div>
       {onHistory && <Button variant="outline" onClick={onHistory}>비교 기록 보기</Button>}
@@ -273,7 +352,7 @@ export function LiveRun({ experimentId, onBack, onComplete, onHistory, onNewComp
         const fill = i < stage ? 100 : i === stage ? fills[i] : 0;
         return <li key={label} className={`run-stage ${state}`} aria-current={state === "now" ? "step" : undefined}>
           <div className={`bar${fill == null ? " unknown" : ""}`}><span style={{ width: `${fill ?? 100}%` }} /></div>
-          <div className="lbl"><i aria-hidden="true">{i < stage ? "✓" : state === "halted" ? "!" : i + 1}</i><div>{label}<small>{detail}</small></div></div>
+          <div className="lbl"><i aria-hidden="true">{i < stage ? "✓" : state === "halted" ? "!" : i + 1}</i><div>{label}<small>{i === 2 && i === stage && grading ? `${grading.graded} / ${grading.total} 채점` : detail}</small></div></div>
         </li>;
       })}</ol>
       <div className="run-board-body">
@@ -304,7 +383,7 @@ export function LiveRun({ experimentId, onBack, onComplete, onHistory, onNewComp
         <div>
           <b>{tone === "done" ? "모두 끝났어요" : halted ? "비교가 멈췄어요" : failedJobs.length ? "끝내 실패한 작업이 있어요" : "지금 하는 일"}</b>
           <p>{halted ? (status.stop_reason ? STOP_REASON[status.stop_reason] : "비교가 끝나지 못하고 멈췄어요.")
-            : failedJobs.length ? "자동으로 다시 해 봤지만 실패한 작업이에요. 다시 시도하거나, 그만하려면 아래 '비교 멈추기'를 눌러 주세요." : NOW[stage]}
+            : failedJobs.length ? "자동으로 다시 해 봤지만 실패한 작업이에요. 다시 시도하거나, 그만하려면 아래 '비교 멈추기'를 눌러 주세요." : waiting ? "위의 안내대로 내 PC에서 러너를 켜면 풀이가 시작돼요." : NOW[stage]}
             {halted && allFailed && " 풀이가 모두 오류로 끝났어요. 에이전트 연결이나 설정에 문제가 있을 수 있으니 먼저 확인해 보세요."}</p>
           {failedJobs.length > 0 && <ul className="run-failed">{failedJobs.map((job) =>
             <li key={job.job_id}><span>{JOB_KIND[job.kind] ?? job.kind} 작업 #{job.ref_id} · {job.attempts}번 시도{job.last_error ? <> · <code>{job.last_error}</code></> : null}</span>
@@ -320,12 +399,14 @@ export function LiveRun({ experimentId, onBack, onComplete, onHistory, onNewComp
       </div>
     </section>}
     {started && status && <div className="run-kpis">
+      {progress && <div className="card run-kpi"><p>경과시간</p><strong className="run-clock" role="timer">{clock(progress.elapsed_sec + extra)}</strong><small>{active ? "비교를 시작한 때부터" : "마지막 기록까지"}</small></div>}
       <div className="card run-kpi"><p>기록된 비용</p><strong>{status.cost_krw.toLocaleString("ko-KR")}원</strong>
         <small>{status.budget_krw != null ? `예산 ${status.budget_krw.toLocaleString("ko-KR")}원 중 ${budgetUse}% 사용` : "예산 없음"}</small>
         {budgetUse != null && <div className="run-gauge"><span style={{ width: `${budgetUse}%` }} /></div>}</div>
       <div className="card run-kpi"><p>채점 · 분석</p><strong>{gradingStop ? "채점 중단" : status.latest_analysis_id ? "분석" : status.latest_grading_run_id ? "채점 시작" : "대기"}</strong><small>{status.latest_analysis_id ? `분석 #${status.latest_analysis_id}` : "분석 결과 없음"}</small></div>
       <div className="card run-kpi"><p>다시 돌린 풀이</p><strong>{(status.env_reruns ?? 0).toLocaleString("ko-KR")}회</strong><small>환경 오류로 다시 돌린 횟수</small></div>
     </div>}
+    {progress && <RunLog lines={log.id === experimentId ? log.lines : []} progress={progress} analyzed={status?.latest_analysis_id != null} extra={extra} />}
     <div className="page-actions"><Button variant="outline" onClick={onBack}>설정으로</Button><Button variant="outline" onClick={stop} disabled={!active}>비교 멈추기</Button></div>
   </>;
 }

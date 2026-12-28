@@ -20,7 +20,7 @@ SQL_STATEMENT_TIMEOUT_MS = 5000
 TRANSIENT_ERRORS = (errors.LockNotAvailable, errors.QueryCanceled, errors.DeadlockDetected)
 TRANSIENT_DELAYS = (0.5, 1, 2, 4)
 # sa_trials.record_source → 풀이 작업 종류. 플랫폼 워커는 run_trial 만 빌립니다.
-TRIAL_KINDS = {"platform": "run_trial", "runner": "runner_trial"}
+TRIAL_KINDS = {"platform": "run_trial", "runner": "runner_trial", "gateway": "gateway_trial"}
 
 
 def retry_transient(fn, delays=None, sleep=time.sleep):
@@ -42,8 +42,10 @@ def transaction(conn, *, lock_ms=None, statement_ms=None):
     statement_ms = SQL_STATEMENT_TIMEOUT_MS if statement_ms is None else statement_ms
     if any(type(value) is not int or value < 1 for value in (lock_ms, statement_ms)):
         raise ValueError("SQL 상한은 양의 정수 밀리초여야 합니다.")
-    with conn.transaction():
-        previous = conn.execute(
+    with conn.transaction() as opened:
+        nested = bool(getattr(opened, "savepoint_name", "?"))   # 바깥이면 빈 값. 알 수 없으면 안쪽으로 보고 복원
+        # 바깥 트랜잭션이면 끝날 때 DB 가 설정을 되돌리므로 읽기·복원 왕복을 뺍니다.
+        previous = nested and conn.execute(
             "SELECT current_setting('lock_timeout'),current_setting('statement_timeout')"
         ).fetchone()
         conn.execute(
@@ -51,7 +53,8 @@ def transaction(conn, *, lock_ms=None, statement_ms=None):
             (f"{lock_ms}ms", f"{statement_ms}ms"),
         )
         yield
-        conn.execute("SELECT set_config('lock_timeout',%s,true),set_config('statement_timeout',%s,true)", previous)
+        if nested:
+            conn.execute("SELECT set_config('lock_timeout',%s,true),set_config('statement_timeout',%s,true)", previous)
 
 
 class LeaseLost(RuntimeError):
@@ -76,7 +79,7 @@ def _duration(conn, seconds):
 
 # 이 워커에 실행 설정이 없는 외부 에이전트 풀이 (%s = 실행할 수 있는 setup_hash 목록)
 _NO_SETUP = """SELECT t.trial_id::text FROM sa_trials t JOIN sa_experiment_candidates ec USING (experiment_candidate_id)
-               JOIN sa_candidates c USING (candidate_id) WHERE t.status='pending' AND c.component_kind='whole_agent'
+               WHERE t.status='pending'
                AND ec.config_snapshot->'whole_agent'->>'run_by'='cli' AND ec.config_snapshot->'whole_agent'->>'setup_hash'<>ALL(%s::text[])"""
 
 

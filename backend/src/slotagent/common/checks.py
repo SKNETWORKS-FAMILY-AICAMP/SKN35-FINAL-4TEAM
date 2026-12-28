@@ -57,6 +57,7 @@ WRITE_MODES = {                       # 연결 방식별로 사용자가 고를 
     "spec_upload": ("fake", "exclude_tasks"),   # 가짜 도구로 대체 / 그 문항 빼기
     "runner": ("fake", "test_space"),           # 가짜 도구 / 사용자가 준비한 테스트 공간에 실제로 씀
     "api": ("dry_run",),                        # 운영 환경이라 드라이런으로 설정된 경우에만 실행
+    "cli": ("fake",),                           # 고객 PC 의 에이전트. 도구는 평가팩 연습 도구뿐이고 쓰기는 관문이 가로챔
 }
 MAX_WRITE_TOOLS = 10
 
@@ -330,12 +331,13 @@ def build_slots(connection_type: str, control_level: str, agent_spec: Mapping[st
     """도구가 있는 (service, access) 마다 자리 하나. check_registration 을 통과한 spec 만 넣음.
     기준 후보 A 는 비교할 수 없는 자리에도 만든다 (baseline_component). name 은 화면용이라 로직에서 쓰지 않음.
     마지막에 "에이전트 전체" 자리(service·access 없음): 우리 서버가 실행하고 최종 답 제출 도구를 켠 에이전트에만 (merge_snapshot 과 같은 조건)."""
+    whole = {"name": "에이전트 전체", "service": None, "access": None, "comparable": True, "not_comparable_reason": None}
     names = {s["code"]: s["name"] for s in agent_spec["services"]}
     slots = []
     for service, access in sorted({(t["service"], t["access"]) for t in agent_spec["tools"]}):
         tools = [t for t in agent_spec["tools"] if (t["service"], t["access"]) == (service, access)]
         reason = None
-        if connection_type == "api" or control_level != "C2":
+        if connection_type == "api" or connection_type != "cli" and control_level != "C2":
             reason = NOT_COMPARABLE_API
         elif access == "write":
             reason = NOT_COMPARABLE_WRITE
@@ -343,8 +345,10 @@ def build_slots(connection_type: str, control_level: str, agent_spec: Mapping[st
             reason = NOT_COMPARABLE_CUSTOM
         slots.append({"name": f"{names[service]} {'조회' if access == 'read' else '쓰기'}", "service": service,
                       "access": access, "comparable": reason is None, "not_comparable_reason": reason})
+    if connection_type == "cli":   # 도구는 우리 관문이 보여 주므로 C1 이어도 조회 자리를 바꿀 수 있음 (12/28)
+        return [whole, *slots]
     if connection_type == "spec_upload" and control_level == "C2" and agent_spec.get("runtime", {}).get("answer_tool"):
-        slots.append({"name": "에이전트 전체", "service": None, "access": None, "comparable": True, "not_comparable_reason": None})
+        slots.append(whole)
     return slots
 
 
@@ -413,12 +417,13 @@ def comparable_version(conn, agent_version_id: int, user_id: int) -> dict[str, A
     """비교 후보로 쓸 수 있는 에이전트 버전 {id, spec, own}. 본인 것이거나 주인이 공개에 동의한 것만, 보관한 에이전트는 빼고.
 
     공개는 취소될 수 있으므로 후보 등록 때와 실험을 만들 때 모두 부름.
+    고객 PC 의 에이전트(cli)는 우리 엔진이 실행할 수 없어 뺌.
     own 이 False 면 spec(역할 지시문 포함)과 지시문을 화면·리포트·API 응답에 내보내지 않음 — 실행만 허용한 것.
     """
     row = conn.execute(
         f"""SELECT v.agent_version_id, v.spec, a.owner_id = %(user)s
              FROM sa_agent_versions v JOIN sa_agents a USING (agent_id)
-            WHERE v.agent_version_id = %(version)s AND a.archived_at IS NULL
+            WHERE v.agent_version_id = %(version)s AND a.archived_at IS NULL AND v.connection_type <> 'cli'
               AND (a.owner_id = %(user)s OR {shared_sql()})""",
         {"version": agent_version_id, "user": user_id}).fetchone()
     return row and {"id": row[0], "spec": row[1], "own": row[2]}

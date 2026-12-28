@@ -1,0 +1,45 @@
+"use client";
+
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { getRunnerInstall } from "../api";
+
+// pip 로는 uv 만 깐다. 러너를 pip 로 바로 깔면 사용자 에이전트의 라이브러리 버전이 바뀔 수 있고, 파이썬 3.12 가 꼭 있어야 한다
+const COMMANDS = {
+  python: { label: "파이썬이 있어요", line: (url: string) => `python -m pip install uv; python -m uv tool install --python 3.12 --reinstall ${url}; python -m uv tool update-shell` },
+  uv: { label: "uv가 있어요", line: (url: string) => `uv tool install --python 3.12 --reinstall ${url}; uv tool update-shell` },
+};
+
+/** 러너 설치 명령. 서버가 Plus 인지 보고 10분 동안 쓰는 받기 주소를 준다. 이미 설치한 사람은 누를 필요가 없다. */
+export function RunnerInstall() {
+  const [by, setBy] = useState<keyof typeof COMMANDS>("python");
+  const [url, setUrl] = useState("");
+  const line = url && COMMANDS[by].line(url);
+  const [minutes, setMinutes] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [copied, setCopied] = useState("복사");
+  async function get() {
+    if (busy) return;
+    setBusy(true); setError("");
+    try {
+      const made = await getRunnerInstall();
+      setUrl(`${window.location.origin}${made.path}`); setMinutes(made.minutes);
+    } catch (e) { setUrl(""); setError(e instanceof Error ? e.message : "설치 명령을 받지 못했어요."); }
+    finally { setBusy(false); }
+  }
+  async function copy() {
+    try { await navigator.clipboard.writeText(line); setCopied("복사했어요"); } catch { setCopied("직접 복사해 주세요"); }
+    window.setTimeout(() => setCopied("복사"), 2000);
+  }
+  return <div>
+    <p className="small muted">시작 메뉴에서 <b>PowerShell</b>을 열고 명령을 붙여 넣으세요. 러너는 처음 한 번만 설치해요. 이미 설치했다면 넘어가세요. 설치가 끝나면 <b>PowerShell 창을 새로 열고</b> 다음 명령을 실행하세요.</p>
+    <div className="flex flex-wrap gap-2 my-2" role="group" aria-label="설치 방법">{(Object.keys(COMMANDS) as (keyof typeof COMMANDS)[]).map((key) =>
+      <Button key={key} size="sm" variant={by === key ? "default" : "outline"} aria-pressed={by === key} onClick={() => setBy(key)}>{COMMANDS[key].label}</Button>)}</div>
+    {by === "python" && <p className="small muted">파이썬 버전은 상관없어요. 러너는 따로 설치돼서 내 에이전트의 라이브러리를 바꾸지 않아요. <code>python</code>을 찾을 수 없다고 나오면 <code>py</code>로 바꾸거나 <a className="underline" href="https://www.python.org/downloads/" target="_blank" rel="noreferrer">파이썬</a>을 먼저 설치하세요.</p>}
+    {line && <><div className="local-cmd"><code tabIndex={0} aria-label="설치할 명령">{line}</code><Button size="sm" variant="outline" aria-label={`설치 명령 ${copied}`} onClick={copy}>{copied}</Button></div>
+      <p className="small muted" role="status">{minutes}분 동안 쓸 수 있는 내 전용 명령이에요. 다른 사람에게 보내지 마세요.</p></>}
+    {error && <p role="alert" className="err">{error}</p>}
+    <Button className="my-2" size="sm" variant="outline" disabled={busy} onClick={get}>{busy ? "받고 있어요" : line ? "설치 명령 다시 받기" : "설치 명령 받기"}</Button>
+  </div>;
+}
