@@ -89,6 +89,13 @@ def _latest_completed_experiment(conn, user_id: int) -> int | None:
     return row[0] if row else None
 
 
+def _policy_table(data: dict, headers: list[str], rows: list[list[str]], note: str) -> dict:
+    # Same response contract for all authoritative membership tables, including history.
+    answer = "\n".join(" | ".join(row) for row in (headers, *rows)) + "\n" + note
+    return {**data, "found": True, "answer": answer, "authoritative_policy": True,
+            "table": {"headers": headers, "rows": rows, "note": note}}
+
+
 def _read_guide(query: dict) -> dict:
     # The enforced access rule is more authoritative than an unrelated FAQ.
     if slotbot.plus_features_question(query["text"]):
@@ -98,6 +105,15 @@ def _read_guide(query: dict) -> dict:
                   "본인 실험 결과와 리포트는 기간 제한 없이 조회할 수 있습니다. "
                   "Free에서도 동일 에이전트의 도구·지시문 비교는 연결한 로그인 서비스마다 1회(최대 3회) 가능합니다. "
                   "외부 API A/B 참고용 진단은 별도 기능입니다.")
+        if guide.table_requested(query["text"]):
+            return _policy_table(data, ["기능", "Plus 이용 범위"], [
+                ["에이전트 간 비교(본인 소유 포함)", "Plus 전용"],
+                ["정식 외부 에이전트 평가", "Plus 전용"],
+                ["Runner 등록·설치 명령 발급·연결·실행", "Plus 전용"],
+                ["등록·비교 시작 횟수", "제한 없음"],
+                ["본인 실험 결과·리포트 조회", "활성 구독 중 기간 제한 없음"],
+            ], "Free에서도 동일 에이전트 도구·지시문 비교는 연결한 로그인 서비스마다 1회(최대 3회) 가능하며, "
+               "서버 지정 외부 API A/B 참고용 진단은 로그인한 Free 회원도 이용할 수 있습니다.")
         return {**data, "found": True, "answer": answer, "authoritative_policy": True}
     if slotbot.external_plan_question(query["text"]):
         answer = (eng_limits.EXTERNAL_AGENT_MESSAGE +
@@ -123,9 +139,7 @@ def _read_guide(query: dict) -> dict:
             "조회 권한이 없는 실험을 인용한 대화는 보호되고 구독 만료 시 무료 조회 기준이 적용됩니다."
         )
         rows = [line.split(" | ") for line in summary.splitlines() if line.count(" | ") == 2]
-        return {**data, "found": True, "answer": summary, "authoritative_policy": True,
-                "table": {"headers": rows[0], "rows": rows[1:],
-                          "note": summary.splitlines()[-1]}}
+        return _policy_table(data, rows[0], rows[1:], summary.splitlines()[-1])
     return data
 
 

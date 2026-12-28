@@ -64,6 +64,11 @@ _TROUBLESHOOTING_QUERY = re.compile(
 )
 
 
+def table_requested(question: str) -> bool:
+    """Explicit output-format request, not a reference to a result table."""
+    return bool(re.search(r"(?:표|테이블)\s*(?:로|형식|형태)|(?:표|테이블)\s*(?:를|을)?\s*(?:만들|작성)", question))
+
+
 def verdict_definition_question(question: str) -> bool:
     """A public term definition, never the verdict of a recorded experiment."""
     return bool(_VERDICT_DEFINITION.fullmatch(question.strip()))
@@ -173,6 +178,15 @@ _CLI_OWN = re.compile(r"실제\s*도구|own-tasks|로컬\s*결과|내\s*도구",
 _CLI_COMPARE = re.compile(r"버전|도구\s*구성|비교")
 _CLI_PREPARE = re.compile(r"준비|필요|json|yaml|명세|준비물", re.I)
 _CLI_CONNECTION = re.compile(r"연결|등록|실행|agent|터미널|확인|점검", re.I)
+_CLI_PROGRAM_SCOPE = re.compile(r"\bcli\b|실행\s*프로그램", re.I)
+_CLI_CONFIG_COMMAND = re.compile(r"\b(?:login|doctor|run)\b|닥터", re.I)
+_COMMAND_APPLICABILITY = re.compile(r"필요|필수|해야|해도|생략|건너뛰|꼭|써야|사용하|실행하|실행해")
+
+
+def cli_config_command_question(question: str) -> bool:
+    """A method-specific command requirement outranks generic preparation words."""
+    return bool(_CLI_PROGRAM_SCOPE.search(question) and _CLI_CONFIG_COMMAND.search(question)
+                and _COMMAND_APPLICABILITY.search(question) and not _TROUBLESHOOTING_QUERY.search(question))
 
 
 def cli_runner_heading(question: str, *, contextual: bool = False) -> str | None:
@@ -180,6 +194,8 @@ def cli_runner_heading(question: str, *, contextual: bool = False) -> str | None
     if contextual and not _CLI_EXPLICIT.search(question) and any(
             pattern.search(question) for name, pattern in _TROUBLESHOOTING_METHODS.items() if name != "Runner"):
         return None
+    if cli_config_command_question(question):
+        return "실행 프로그램을 CLI Runner에 어떻게 연결하나요?"
     if re.search(r"slotagent-runner\s+(?:login|doctor|run)\b", question, re.I):
         return None
     if not (_CLI_EXPLICIT.search(question) or contextual or (
@@ -553,7 +569,13 @@ def retrieve(query: dict) -> dict:
         if cli == "Runner를 사용하려면 무엇을 준비해야 하나요?" and _CLI_PLAN.search(query.get("text", "")):
             answer = "무료 계정은 Runner 등록·연결 및 설치 명령 발급을 사용할 수 없습니다. " + answer
         if cli == "실행 프로그램을 CLI Runner에 어떻게 연결하나요?":
-            answer += " 연결 화면에 **내 PC와 연결됐어요**가 표시되면 연습 문항을 시작할 수 있습니다. 실행 프로그램형은 login이나 doctor 명령을 별도로 실행할 필요가 없습니다."
+            connection_check = " 연결 화면에 **내 PC와 연결됐어요**가 표시되면 연습 문항을 시작할 수 있습니다."
+            if cli_config_command_question(query.get("text", "")):
+                answer = ("실행 프로그램형은 login·doctor·run을 별도로 실행할 필요가 없습니다. "
+                          "화면의 slotagent-runner agent 명령으로 연결하고 터미널을 유지하세요."
+                          + connection_check + " 설정 파일형은 login → doctor → run 순서로 진행합니다.")
+            else:
+                answer += connection_check + " 실행 프로그램형은 login이나 doctor 명령을 별도로 실행할 필요가 없습니다."
         return {**data, "authoritative_guide": True, "answer": answer}
     if verdict_definition_question(query.get("text", "")):
         section = next((hit.section for hit in hits if hit.section.heading == VERDICT_HEADING), None)
@@ -648,10 +670,16 @@ def retrieve(query: dict) -> dict:
                     "다만 서버에 대상이 설정되어 있어야 하며 정식 평가나 순위를 제공하지 않습니다. "
                     "다른 에이전트와의 정식 비교 및 외부 에이전트 평가는 Plus 전용입니다."}
         if workflow == ("API 연결: 외부 에이전트 두 개를 어떻게 비교하나요?", _API_RESULTS) and re.search(r"어떤\s*정보|무슨\s*정보|필요|준비", text):
+            # Keep the supported connection modes grounded in the retrieved
+            # manual, so a later release can change the documented scope without
+            # leaving an outdated restriction in this response template.
+            scope = next(hit.section.text for hit in hits if hit.section.heading == workflow[0])
             return {**data, "authoritative_guide": True, "answer":
-                    "운영자가 서버에 API A·B의 URL과 필요한 인증 정보를 미리 설정해야 합니다. "
-                    "사용자는 로그인한 뒤 읽기 전용 질문(최대 5개)을 입력하고 진단 실행에 동의하면 됩니다. "
-                    "API 키나 비밀값을 챗봇에 입력하지 마세요. 이 기능은 참고용 진단이며 정식 평가가 아닙니다."}
+                    "서버 지정 방식에서는 운영자가 API URL과 인증 정보를 준비하며, "
+                    "A/B 비교에는 서로 다른 API A·B가 필요합니다.\n" + scope + "\n"
+                    "사용자는 로그인 후 API 진단 화면에서 읽기 전용 질문(최대 5개)을 입력하고 실행에 동의하세요. "
+                    "API 키나 비밀값은 챗봇에 입력하지 마세요. 참고용 진단은 정식 평가와 별개이며 "
+                    "정식 외부 에이전트 평가는 Plus 전용입니다."}
         return {**data, "authoritative_guide": True, "answer": "\n\n".join(hit.section.text for hit in hits)}
     if same_history_period_question(text) and any(hit.section.heading == HEADING for hit in hits):
         return {**data, "authoritative_guide": True, "answer":
