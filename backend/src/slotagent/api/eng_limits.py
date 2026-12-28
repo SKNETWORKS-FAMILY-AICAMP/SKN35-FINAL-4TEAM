@@ -94,7 +94,7 @@ def check_register(conn, user: int, connection_type: str) -> None:
         _refuse("러너 연결은 구독에서 쓸 수 있습니다.")
     agents = conn.execute("SELECT count(*) FROM sa_agents WHERE owner_id=%s AND archived_at IS NULL", (user,)).fetchone()[0]
     if agents >= FREE_AGENTS:
-        _refuse(f"무료 요금제는 에이전트를 {FREE_AGENTS}개까지 쓸 수 있습니다. 쓰지 않는 에이전트를 보관하면 자리가 납니다.")
+        _refuse(f"무료 요금제는 에이전트를 {FREE_AGENTS}개까지 쓸 수 있습니다. 쓰지 않는 에이전트를 삭제하면 자리가 납니다.")
 
 
 def check_runner_link(conn, user: int) -> None:
