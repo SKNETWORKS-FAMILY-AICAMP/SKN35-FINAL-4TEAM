@@ -42,8 +42,10 @@ def transaction(conn, *, lock_ms=None, statement_ms=None):
     statement_ms = SQL_STATEMENT_TIMEOUT_MS if statement_ms is None else statement_ms
     if any(type(value) is not int or value < 1 for value in (lock_ms, statement_ms)):
         raise ValueError("SQL 상한은 양의 정수 밀리초여야 합니다.")
-    with conn.transaction():
-        previous = conn.execute(
+    with conn.transaction() as opened:
+        nested = bool(getattr(opened, "savepoint_name", "?"))   # 바깥이면 빈 값. 알 수 없으면 안쪽으로 보고 복원
+        # 바깥 트랜잭션이면 끝날 때 DB 가 설정을 되돌리므로 읽기·복원 왕복을 뺍니다.
+        previous = nested and conn.execute(
             "SELECT current_setting('lock_timeout'),current_setting('statement_timeout')"
         ).fetchone()
         conn.execute(
@@ -51,7 +53,8 @@ def transaction(conn, *, lock_ms=None, statement_ms=None):
             (f"{lock_ms}ms", f"{statement_ms}ms"),
         )
         yield
-        conn.execute("SELECT set_config('lock_timeout',%s,true),set_config('statement_timeout',%s,true)", previous)
+        if nested:
+            conn.execute("SELECT set_config('lock_timeout',%s,true),set_config('statement_timeout',%s,true)", previous)
 
 
 class LeaseLost(RuntimeError):
