@@ -35,6 +35,11 @@ async function call<T>(path: string, method = "GET", body?: unknown, cache?: Req
 }
 
 const base = (id: number) => `/api/experiments/${id}`;
+export type AttemptCosts = {
+  experiment_id: number;
+  candidates: { label: string; role: string; trials: number; trials_with_cost: number; avg_cost_krw: number | null }[];
+};
+export const getAttemptCosts = (id: number) => call<AttemptCosts>(`${base(id)}/attempt-costs`, "GET", undefined, "no-store");
 export type SlotBotSummary = { status: "ready" | "not_ready"; analysis_id?: number; message: string; lines: string[]; notes: string[] };
 export const getSlotBotSummary = (id: number) => call<SlotBotSummary>(`/api/chat/experiments/${id}/summary`, "GET", undefined, "no-store");
 export type RunQuote = { trials: number; estimated_krw: [number, number] | null; judge_krw: [number, number] | null; budget_krw: number | null; quote_id: string };
