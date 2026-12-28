@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { History, LoaderCircle, Plus, Send } from "lucide-react";
+import { Ellipsis, History, LoaderCircle, Pencil, Plus, Send, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ReportDownload } from "./report-download";
 import { ApiError, askSlotBot, deleteSlotBotConversation, renameSlotBotConversation, getSlotBotHistory, getSlotBotSummary, listSlotBotConversations, type SlotBotAnswer, type SlotBotConversation, type SlotBotHistoryMessage, type SlotBotSummary } from "../api";
@@ -187,6 +187,46 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
   const [manageBusy, setManageBusy] = useState(false);
   const [manageError, setManageError] = useState("");
   const manageInFlight = useRef(false);
+  const manageTrigger = useRef<HTMLButtonElement>(null);
+  const manageMenu = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!historyOpen || !manageId || manageMode !== "menu") return;
+    const trigger = manageTrigger.current;
+    const menu = manageMenu.current;
+    if (!trigger || !menu) return;
+    // Top-layer popover avoids clipping at the scrollable list edges.
+    menu.showPopover();
+    const anchor = trigger.getBoundingClientRect();
+    const list = trigger.closest(".slotbot-history-list");
+    const bounds = list?.getBoundingClientRect();
+    const width = menu.offsetWidth;
+    const height = menu.offsetHeight;
+    const bottom = Math.min(bounds?.bottom ?? window.innerHeight, window.innerHeight) - 4;
+    const top = Math.max(bounds?.top ?? 0, 4);
+    const below = anchor.bottom + 4;
+    const preferredTop = below + height <= bottom ? below : anchor.top - height - 4;
+    menu.style.left = Math.max(4, Math.min(anchor.right - width, window.innerWidth - width - 4)) + "px";
+    menu.style.top = Math.max(top, Math.min(preferredTop, bottom - height)) + "px";
+    const close = () => setManageId(null);
+    const outside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !menu.contains(event.target) && !trigger.contains(event.target)) close();
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); close(); trigger.focus({ preventScroll: true }); }
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape, true);
+    list?.addEventListener("scroll", close);
+    window.addEventListener("resize", close);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape, true);
+      list?.removeEventListener("scroll", close);
+      window.removeEventListener("resize", close);
+      if (menu.isConnected && menu.matches(":popover-open")) menu.hidePopover();
+    };
+  }, [historyOpen, manageId, manageMode]);
+
   const [listError, setListError] = useState("");
   const [listAttempt, setListAttempt] = useState(0);
   const [resumed, setResumed] = useState(false);
@@ -483,36 +523,37 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
     {historyOpen && <div className="slotbot-history-list" aria-label="이전 대화 목록">
       {listError && <p role="alert">{listError} <Button type="button" variant="outline" onClick={() => setListAttempt(n => n + 1)}>다시 시도</Button></p>}
       {!listBusy && !listError && conversations.length === 0 && <p>저장된 대화가 없어요.</p>}
-      {conversations.map(item => <div className="slotbot-history-row" key={item.conversation_id}>
+      {conversations.map(item => <div className={"slotbot-history-row" + (item.conversation_id === threadId ? " is-current" : "")} key={item.conversation_id}>
         <div className="slotbot-history-row-main">
           <button type="button" className="slotbot-history-item" disabled={manageBusy}
             aria-current={item.conversation_id === threadId ? "true" : undefined}
             onClick={() => selectConversation(item)}>
-            <strong>{item.title}</strong><span>{new Date(item.last_message_at).toLocaleString("ko-KR", { year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" })}</span>
+            <strong title={item.title}>{item.title}</strong><span>{new Date(item.last_message_at).toLocaleString("ko-KR", { year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" })}</span>
           </button>
           <button type="button" className="slotbot-history-more" aria-label={`${item.title} 대화 관리`} disabled={manageBusy}
             aria-expanded={manageId === item.conversation_id}
-            onClick={() => {
+            onClick={event => {
+              manageTrigger.current = event.currentTarget;
               setManageId(manageId === item.conversation_id ? null : item.conversation_id);
               setManageMode("menu"); setManageError("");
-            }}>⋯</button>
+            }}><Ellipsis size={19} aria-hidden="true" /></button>
         </div>
-        {manageId === item.conversation_id && <div className="slotbot-history-actions">
-          {manageMode === "menu" && <>
-            <Button type="button" variant="outline" onClick={() => { setManageTitle(item.title); setManageMode("rename"); }}>제목 변경</Button>
-            <Button type="button" variant="outline" onClick={() => setManageMode("delete")}>대화 삭제</Button>
-          </>}
+        {manageId === item.conversation_id && manageMode === "menu" && <div ref={manageMenu} popover="manual" className="slotbot-history-menu" aria-label="대화 관리">
+          <button type="button" onClick={() => { setManageTitle(item.title); setManageMode("rename"); }}><Pencil size={15} aria-hidden="true" />제목 변경</button>
+          <button type="button" className="slotbot-history-danger" onClick={() => setManageMode("delete")}><Trash2 size={15} aria-hidden="true" />대화 삭제</button>
+        </div>}
+        {manageId === item.conversation_id && manageMode !== "menu" && <div className="slotbot-history-actions">
           {manageMode === "rename" && <>
-            <input className="slotbot-history-title" aria-label="대화 제목" value={manageTitle} maxLength={70}
+            <input className="slotbot-history-title" aria-label="대화 제목" autoFocus value={manageTitle} maxLength={70}
               disabled={manageBusy} onChange={event => setManageTitle(event.target.value)}
               onKeyDown={event => { if (event.key === "Enter" && !event.nativeEvent.isComposing) { event.preventDefault(); void saveConversation(item, false); } }} />
             <Button type="button" disabled={manageBusy || !manageTitle.trim()} onClick={() => void saveConversation(item, false)}>저장</Button>
           </>}
           {manageMode === "delete" && <>
             <p>이 대화를 삭제할까요? 삭제 후 대화 목록에서 다시 열 수 없어요.</p>
-            <Button type="button" disabled={manageBusy} onClick={() => void saveConversation(item, true)}>삭제 확인</Button>
+            <Button type="button" className="slotbot-history-delete-confirm" disabled={manageBusy} onClick={() => void saveConversation(item, true)}>삭제 확인</Button>
           </>}
-          {manageMode !== "menu" && <Button type="button" variant="outline" disabled={manageBusy} onClick={() => { setManageId(null); setManageError(""); }}>취소</Button>}
+          <Button type="button" variant="outline" disabled={manageBusy} onClick={() => { setManageId(null); setManageError(""); manageTrigger.current?.focus({ preventScroll: true }); }}>취소</Button>
           {manageError && <p role="alert">{manageError}</p>}
         </div>}
       </div>)}

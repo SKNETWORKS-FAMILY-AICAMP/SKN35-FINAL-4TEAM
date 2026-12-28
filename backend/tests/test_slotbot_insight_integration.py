@@ -119,3 +119,67 @@ def test_scoped_followup_does_not_leak_candidate_across_experiments():
     router.ask(graph, "후보 B의 문제점", user_id=1, context={"experiment_id": 7, "labels": ["A", "B"]}, thread_id=thread)
     router.ask(graph, "이 실험의 문제점", user_id=1, context={"experiment_id": 8, "labels": ["A", "B"]}, thread_id=thread)
     assert calls[1]["experiment_id"] == 8 and not calls[1]["candidates"]
+
+
+@pytest.mark.parametrize("question", [
+    "이번 실험에서 후보 A와 B의 성능을 비교하고, 최종 판정 근거와 개선해야 할 점을 알려줘.",
+    "이번 실험에서 후보 A와 B의 성공률, 비용, 처리 시간, 금지 행동, 최종 판정 근거와 문제점을 알려줘.",
+])
+def test_compound_presentation_reads_both_sources_without_starting_improvement(monkeypatch, question):
+    store, saver = ExperimentStore(), InMemorySaver()
+    monkeypatch.setenv("SLOTAGENT_USER_ID", "1")
+    monkeypatch.setenv("SLOTAGENT_CHAT_MODEL", "fake")
+    model = FakeModel([])
+    monkeypatch.setattr(chat, "ProviderModel", lambda: model)
+    monkeypatch.setattr(chat.db, "get_database_url", lambda: "unused")
+    monkeypatch.setattr(chat.runtime, "checkpointer", lambda _: nullcontext(saver))
+    calls = []
+
+    def read_observations(conn, experiment_id, user_id):
+        calls.append(("observations", experiment_id, user_id))
+        return payload(rows=[comparison(), comparison("C")])
+
+    def read_results(conn, experiment_id, user_id, text, *, aspects, candidates):
+        calls.append(("results", experiment_id, user_id, set(aspects), candidates))
+        return {"experiment_id": experiment_id, "analysis_id": 11, "report_ids": [99],
+                "verdict": "후보 B 기각", "metrics": ["저장된 성공률 비교", "저장된 비용 비교"],
+                "notes": ["저장된 공식 판정 근거"], "trials": [], "focused": True}
+
+    monkeypatch.setattr(insight_answer.insight, "problems", read_observations)
+    monkeypatch.setattr(insight_answer, "_eligible", lambda *a: pytest.fail("advice must not start generation"))
+    monkeypatch.setattr(chat.results, "answer", read_results)
+    client = TestClient(eng_app.create_app(connect=lambda: nullcontext(store)))
+    response = client.post("/api/chat/ask", json={"text": question, "experiment_id": 7})
+    assert response.status_code == 200, response.text
+    answer = response.json()
+    assert set(answer["aspects"]) >= {"success_rate", "cost_per_success", "latency_p50", "verdict", "forbidden_actions", "problem_analysis"}
+    assert calls, answer
+    assert calls[0] == ("observations", 7, 1)
+    assert calls[1] == ("results", 7, 1, set(answer["aspects"]) - {"problem_analysis"}, ["A", "B"])
+    data = answer["sections"][0]["data"]
+    assert data["verdict"] == "후보 B 기각" and data["report_ids"] == [99]
+    assert data["metrics"][:2] == ["저장된 성공률 비교", "저장된 비용 비교"]
+    assert any("연습 문항 관찰" in line and "28개 중 7개" in line for line in data["metrics"])
+    assert any("먼저 확인해 볼 곳" in line for line in data["metrics"])
+    assert not any("후보 C" in line for line in data["metrics"])
+    assert "저장된 공식 판정 근거" in data["notes"]
+    assert not data["improvement_offer"] and model.requests == []
+
+
+def test_compound_does_not_mix_different_analysis_snapshots():
+    result = {"experiment_id": 7, "analysis_id": 11, "verdict": "후보 B 기각", "metrics": ["official"], "notes": []}
+    observation = {"experiment_id": 7, "analysis_id": 12, "metrics": ["stale"], "improvement_offer": True}
+    merged = insight_answer.combine(result, observation)
+    assert merged["metrics"] == ["official"] and merged["verdict"] == "후보 B 기각"
+    assert not merged.get("improvement_offer") and "일치하지" in merged["notes"][0]
+
+
+def test_presentation_reference_can_be_either_named_alternative():
+    calls = []
+    graph = router.build(readers=router.Readers(result=lambda q: calls.append(q) or {"experiment_id": q["experiment_id"]})).compile(checkpointer=InMemorySaver())
+    context = {"experiment_id": 123, "labels": ["A", "B"], "candidate_labels": ["A"], "baseline_labels": ["B"]}
+    reply = router.ask(graph, "후보 A와 B의 성능을 비교하고 판정 근거와 개선할 점을 알려줘.",
+                       user_id=1, thread_id="new-experiment", context=context)
+    assert reply["route"] == "result" and calls[0]["experiment_id"] == 123
+    assert calls[0]["candidates"] == ["A", "B"]
+    assert "problem_analysis" in calls[0]["aspects"]

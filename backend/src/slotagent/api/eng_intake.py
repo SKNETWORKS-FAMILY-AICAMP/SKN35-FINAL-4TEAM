@@ -1,7 +1,7 @@
 """① 등록·실험 초안 HTTP. 저장은 ④ intake.service 함수가 하고 여기서는 계약 검사·사용자·응답 모양만.
 
 POST /api/agents                      에이전트 + 첫 버전 + 자리별 기준 후보 A
-GET  /api/agents                      내 에이전트 목록 (보관한 것 포함, 삭제한 것 제외, runner = 러너 연결, 최신 버전과 비교할 수 있는 자리)
+GET  /api/agents                      내 에이전트 목록 (보관한 것 포함, 삭제한 것 제외, runner = 러너 연결, 최신 버전의 도구 이름과 비교할 수 있는 자리)
 POST /api/agents/{agent_id}/archive   보관. 새 후보·실험·시작에 못 쓰고 등록 개수에서 빠짐. 돌던 실험과 기록은 그대로
 POST /api/agents/{agent_id}/restore   보관 풀기. 새로 등록할 때와 같은 요금제 제한
 DELETE /api/agents/{agent_id}         삭제. 목록에서 빠지고 되돌릴 수 없음. 지난 실험·리포트는 남고, 진행 중인 실험이 있으면 거절
@@ -101,14 +101,16 @@ def list_agents_route(request: Request):
             """SELECT a.agent_id, a.name, a.archived_at IS NOT NULL, EXISTS (SELECT 1 FROM sa_agent_versions v
                  WHERE v.agent_id=a.agent_id AND v.connection_type='runner'), latest.agent_version_id,
                  COALESCE((SELECT jsonb_agg(jsonb_build_object('id', s.slot_id, 'name', s.name) ORDER BY s.slot_id)
-                   FROM sa_slots s WHERE s.agent_version_id=latest.agent_version_id AND s.comparable), '[]')
-               FROM sa_agents a LEFT JOIN LATERAL (SELECT agent_version_id FROM sa_agent_versions v
+                   FROM sa_slots s WHERE s.agent_version_id=latest.agent_version_id AND s.comparable), '[]'),
+                 (SELECT coalesce(jsonb_agg(t.tool->>'name' ORDER BY t.no), '[]')
+                   FROM jsonb_array_elements(latest.spec->'tools') WITH ORDINALITY t(tool, no))
+               FROM sa_agents a LEFT JOIN LATERAL (SELECT agent_version_id, spec FROM sa_agent_versions v
                  WHERE v.agent_id=a.agent_id ORDER BY version_no DESC LIMIT 1) latest ON true
                WHERE a.owner_id=%s AND a.deleted_at IS NULL ORDER BY a.agent_id DESC""", (user,)
         ).fetchall()
     return {"agents": [{"agent_id": i, "name": name, "archived": archived, "runner": runner,
-                        "agent_version_id": version, "slots": slots}
-                       for i, name, archived, runner, version, slots in rows]}
+                        "agent_version_id": version, "slots": slots, "tools": tools}
+                       for i, name, archived, runner, version, slots, tools in rows]}
 
 
 @router.post("/agents/{agent_id}/{action}")
@@ -243,7 +245,7 @@ def auto_candidates_route(request: Request, slot_id: Id, pack_version_id: Annota
 
 @router.get("/packs")
 def list_packs_route(request: Request):
-    """팩(pack_code)마다 가장 최근에 잠근 버전 하나. 옛 버전은 숨기기만 하고 지난 실험·리포트는 그대로. 예시는 연습(dev) 유형의 질문 틀만. 최종 평가(held) 문항은 안 내보냄.
+    """팩(pack_code)마다 가장 최근에 잠근 버전 하나. 옛 버전과 최종 평가 문항이 없는 팩(연결 확인용)은 숨기기만 하고 지난 실험·리포트는 그대로. 예시는 연습(dev) 유형의 질문 틀만. 최종 평가(held) 문항은 안 내보냄.
     최종 평가 문항이 0개인 버전은 비교에 못 쓰므로 빼고, 그런 버전이 가장 최근이면 그 앞의 쓸 수 있는 버전을 보여 줌."""
     _user()
     with request.app.state.connect() as conn:

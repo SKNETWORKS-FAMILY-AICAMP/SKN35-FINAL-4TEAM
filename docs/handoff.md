@@ -18,6 +18,17 @@
   - 일반 연결 질문의 PostgreSQL 시험 `test_postgres_public_workflow_persists_correct_topic_and_read_only_audit`.
 - 확인: 문서 링크만 봄. 합친 문서의 시험 숫자는 옛 기록에서 옮긴 것이고 다시 돌리지 않음.
 
+## 2026-12-28 ① ② 부탁 답장: 에이전트 목록에 도구 이름 (커밋함, 코드는 배포 안 함, 0원)
+
+- `GET /api/agents` 에 `tools`(최신 버전의 도구 이름, 등록 순서) 추가. 연습 도구로 바꾼 에이전트는 연습 도구 이름이 나옴. 화면은 ② 가 붙임.
+- Plus 판단 기준(② 는 로컬에서 화면과 서버가 다르다고 함): 코드로는 같음. 공개 주소가 없으면 `providers` 가 비어 화면도 안 막음. 칸은 안 더함. 실제 화면으로 재현해 보지는 않음.
+- 새로 틀린 비율: `sa_comparisons.regression_rate` 에만 있고 결과 API·리포트에는 없음. 보여 주려면 `results_response` 계약 변경 필요(4명 확인).
+- 배포 서버 Plus 가격을 9900 → 40000 으로 바꿈(`31676f79` 배포가 끝난 뒤 `.env` 한 줄 고치고 api 만 다시 띄움, 옛 설정은 서버 `~/env.bak_1228`). 밖에서 `/api/auth/options` 로 40000 확인. 결제는 안 눌러 봄.
+- 남은 것: PDF·SlotBot 의 판정 이름은 ④, 판정 이유 문장은 ③ 과 정해야 함.
+- `SLOTAGENT_AUTH_SECRET` 은 ② 에게 안 나누는 쪽으로 답장 초안에 적음(사용자 결정 대기). Neon 에 다른 값을 쓰면 탈퇴 기록이 안 맞음.
+- 답장 초안(안 보냄): `D:\final_test\to_role2\reply_1228.md`.
+- 시험: 등록·연습 도구·결제·요금제·상대 목록·러너 연결 48개 통과. 전체 시험은 안 돌림. ruff 4건은 이번에 안 고친 ④ 파일(`reports/demo.py`, `test_demo_report_pdf.py`, `test_slotbot_demo45.py`, `test_slotbot_guide_phrasing.py`).
+
 ## 2026-12-28 ① 회의 문서("남은 할 일 정리")의 태민 몫: 문서 정리 (`docs/` 만 dev 에 올림, `.env.example` 은 아직, 0원)
 
 - 8번: ① 이 올린 `.html` 3개를 `.md` 로 바꾸고 원본을 지움. `docs/architecture/SlotAgent_기술스택_1123.md`, `docs/roles/SlotAgent_협업체크리스트_1123.md`, `docs/deliverables/demo_1227/README.md`(전 `summary.html`). 목차 링크도 고침.
@@ -48,7 +59,7 @@
 ## 2026-12-28 ① 평가팩 안에서 누구나 시작할 수 있게: 최신 팩만, 연습 도구로 바꾸기, 범위 안내 (커밋함, 배포 안 함)
 
 - 사용자 결정: 지금은 IT 운영 평가팩 비교를 확실히 하고, 다른 업무(내 도구로 만든 문제, 가짜 자료)는 나중으로 미룸.
-- `GET /api/packs`: 같은 `pack_code` 에서 `locked_at` 이 가장 늦은 버전 하나만. 옛 버전은 목록에서만 숨기고 지난 실험·리포트와 API 요청은 그대로.
+- `GET /api/packs`: 같은 `pack_code` 에서 `locked_at` 이 가장 늦은 버전 하나만. 최종 평가 문항이 0개인 팩(연결 확인용 `github_live_check` = pack 10)도 뺌. 옛 버전은 목록에서만 숨기고 지난 실험·리포트와 API 요청은 그대로.
 - `POST /api/slots/{id}/practice-version`: 도구만 평가팩 연습 도구(`practice/servers.json`)로 바꾼 새 에이전트 버전. 지시문·모델·온도는 그대로, `runtime.answer_tool` 만 켬. 처음 버전은 안 고침. 같은 구성이 있으면 그 버전을 돌려줌. 파일 등록(spec_upload)만. 역할이 있으면 같은 이름의 도구는 그 역할에 두고 나머지는 원래 조회·쓰기 도구를 가진 역할에 나눔(`eng_tool_check._practice_roles`).
 - `pack-fit` 응답에 `unlabeled`(이름표 없는 도구 수)와 `own_tasks`(내 도구 기능을 켰는지) 추가. 내 도구로 만든 문제 기능은 `SLOTAGENT_OWN_TASKS=1` 일 때만 화면·API 가 켜짐(기본 꺼짐).
 - 화면 `/live`: 안 맞거나 이름표가 없거나 조회 도구가 없으면 "연습 도구로 바꿔서 계속하기". 결과는 연습 도구 기준이고 내 도구 성능이 아니라고 먼저 알림. 등록 화면에 IT 운영만 정식 비교한다고 적음.
