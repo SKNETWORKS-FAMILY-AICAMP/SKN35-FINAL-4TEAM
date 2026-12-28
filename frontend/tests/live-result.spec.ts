@@ -209,10 +209,54 @@ test("draft run requires quote, budget and explicit consent before sending a sin
   expect(requests).toBe(0);
   await approval.getByLabel("실행 예산 (원)").fill("1");
   await expect(approval.getByRole("checkbox")).toBeDisabled();
+  await expect(approval.getByText("99원 더 넣어야 시작할 수 있어요.")).toBeVisible();
+  await approval.getByRole("button", { name: "최소 금액 100원" }).click(); // 빠른 입력 버튼은 예산 칸을 채운다
+  await expect(approval.getByLabel("실행 예산 (원)")).toHaveValue("100");
+  await expect(approval.getByRole("checkbox")).toBeEnabled();
   await approval.getByLabel("실행 예산 (원)").fill("1000");
+  await expect(approval.getByText("최대 예상 비용보다 900원 여유가 있어요.")).toBeVisible();
   await expect(start).toBeDisabled();
   await approval.getByRole("checkbox").check();
   await start.click();
   await expect(approval).toHaveCount(0);
   expect(requests).toBe(1);
+});
+
+test("a job that finally failed can be retried while the run is still going", async ({ page }) => {
+  let resumed = false;
+  let calls = 0;
+  await page.route("**/api/auth/options", (route) => route.fulfill({ json: { providers: [], consent_version: "draft-2" } }));
+  await page.route("**/api/experiments/97/status", (route) => route.fulfill({ json: {
+    experiment_id: 97, status: "running", trials: { pending: 0, running: resumed ? 1 : 0, finished: 9, error: resumed ? 0 : 1, cancelled: 0 },
+    trials_total: 10, cost_krw: 120, budget_krw: 1000,
+    failed_jobs: resumed ? [] : [
+      { job_id: 501, kind: "run_trial", ref_id: 3301, attempts: 3, last_error: "agent_http_error", resumable: true },
+      { job_id: 502, kind: "report", ref_id: 12, attempts: 3, last_error: null, resumable: false },
+    ],
+  } }));
+  await page.route("**/api/experiments/97/jobs/501/resume", (route) => {
+    calls++; resumed = true;
+    return route.fulfill({ json: { job_id: 501, resumed: true, closed: false } });
+  });
+  await page.goto("/?experiment=97");
+  await expect(page.getByText("끝내 실패한 작업이 있어요")).toBeVisible();
+  await expect(page.getByText("다시 시도할 수 없는 작업이에요")).toBeVisible();
+  await page.getByRole("button", { name: "다시 시도", exact: true }).click();
+  await expect(page.getByText("다시 시도하도록 넣었어요. 곧 진행 상황에 반영돼요.")).toBeVisible();
+  await expect(page.getByText("끝내 실패한 작업이 있어요")).toHaveCount(0);
+  expect(calls).toBe(1);
+});
+
+test("a run that ended in failure explains it and offers a new comparison", async ({ page }) => {
+  await page.route("**/api/auth/options", (route) => route.fulfill({ json: { providers: [], consent_version: "draft-2" } }));
+  await page.route("**/api/experiments/98/status", (route) => route.fulfill({ json: {
+    experiment_id: 98, status: "failed", stop_reason: "job_failed", trials: { pending: 0, running: 0, finished: 0, error: 10, cancelled: 0 },
+    trials_total: 10, cost_krw: 0, budget_krw: 807,
+  } }));
+  await page.goto("/?experiment=98");
+  await expect(page.getByText(/작업이 여러 번 실패해서 멈췄어요\. 풀이가 모두 오류로 끝났어요/)).toBeVisible();
+  await expect(page.getByText("성공한 풀이")).toBeVisible();
+  await expect(page.getByRole("button", { name: "다시 시도", exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "새 비교로 다시 시도" }).click();
+  await expect(page).not.toHaveURL(/experiment=98/);
 });

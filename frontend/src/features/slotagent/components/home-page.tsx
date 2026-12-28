@@ -33,10 +33,10 @@ const sourceNote = "연습용 GitHub 데이터로 46문제를 2번씩 푼 예시
 
 // 판정 구간은 규칙을 설명하려고 그린 값이며 측정 결과가 아닙니다. 축은 -15 ~ +15%p.
 const verdicts = [
-  { name: "채택", tone: "adopt", from: 2, to: 11, rule: "점수가 흔들려도 늘 지금 도구보다 나아요." },
-  { name: "조건부 채택", tone: "cond", from: -3, to: 8, rule: "가장 나빠도 정답률이 5%p 안쪽으로만 떨어지고, 비용이나 속도가 좋아졌어요." },
-  { name: "판단 보류", tone: "hold", from: -9, to: 9, rule: "채택 근거가 부족하거나 추가 확인이 필요한 조건이 있어요." },
-  { name: "기각", tone: "reject", from: -14, to: -6, rule: "허용 범위보다 나빠졌거나 금지 행동 등의 기각 기준을 충족했어요." },
+  { name: "채택", tone: "adopt", from: 2, to: 11, rule: "기준보다 성능이 우수하고 채택 조건을 충족했어요." },
+  { name: "조건부 채택", tone: "cond", from: -3, to: 8, rule: "성능 저하가 허용 범위 이내이며, 사전에 설정한 비용 또는 속도 등의 개선 조건을 충족했어요." },
+  { name: "판단 보류", tone: "hold", from: -9, to: 9, rule: "현재 근거만으로는 채택 여부를 결정하기 어려워 추가 확인이 필요해요." },
+  { name: "기각", tone: "reject", from: -14, to: -6, rule: "성능 저하 또는 금지 행동 등의 기각 기준에 해당해 교체를 권장하지 않아요." },
 ];
 // 1단계 그림. public/examples/agent-spec.json 의 앞부분을 줄여 보여 준다.
 const tones: Record<CandidateId, string> = { B: "base", C: "cond", A: "hold" };

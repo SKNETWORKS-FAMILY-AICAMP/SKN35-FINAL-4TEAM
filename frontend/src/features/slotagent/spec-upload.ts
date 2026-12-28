@@ -1,4 +1,4 @@
-import { JSON_SCHEMA, load } from "js-yaml";
+import { dump, JSON_SCHEMA, load } from "js-yaml";
 import type { GithubSpecRequest, RegisterAgentRequest } from "@/types/contracts";
 
 export const modelProviders = {
@@ -16,10 +16,23 @@ export async function readAgentSpec(file: File, connectionType: "spec_upload" | 
   if (file.size > maxBytes) throw new Error("1MB 이하의 설정 파일을 골라 주세요.");
   if (!/\.(json|ya?ml)$/i.test(file.name)) throw new Error("확장자가 .json, .yaml, .yml인 설정 파일을 골라 주세요.");
 
-  const source = (await file.text()).replace(/^\uFEFF/, "");
+  let value: unknown;
+  try { value = parseSpecText(await file.text(), /\.json$/i.test(file.name) ? "json" : "yaml"); }
+  catch (e) { throw new Error(`파일 ${e instanceof Error ? e.message : "내용을 읽지 못했어요."}`); }
+  const problem = specProblem(value, connectionType);
+  if (problem) throw new Error(`설정 파일 형식이 맞지 않아요. ${problem} 화면의 예시 파일과 비교해 고친 뒤 다시 올려 주세요.`);
+  return value as RegisterAgentRequest;
+}
+
+export type SpecFormat = "json" | "yaml";
+
+/** JSON·YAML 글을 값으로 읽는다. 파일 올리기와 형식 안내 팝업의 변환기가 같은 검사를 쓴다. */
+export function parseSpecText(text: string, format: SpecFormat): unknown {
+  const source = text.replace(/^\uFEFF/, "");
+  if (source.length > maxBytes) throw new Error("1MB 이하의 내용만 읽을 수 있어요.");
   let value: unknown;
   try {
-    value = /\.json$/i.test(file.name) ? JSON.parse(source) : load(source, { schema: JSON_SCHEMA });
+    value = format === "json" ? JSON.parse(source) : load(source, { schema: JSON_SCHEMA });
     // Bound YAML alias expansion before the result becomes a request body.
     const seen = new WeakSet();
     let characters = 0;
@@ -34,16 +47,18 @@ export async function readAgentSpec(file: File, connectionType: "spec_upload" | 
       return item;
     });
   } catch {
-    throw new Error("파일 내용을 읽지 못했어요. JSON·YAML 문법이 맞는지 확인해 주세요. YAML에서 같은 내용을 되풀이해 가리키는 참조(앵커·별칭)는 쓸 수 없어요.");
+    throw new Error(`내용을 읽지 못했어요. ${format === "json" ? "JSON" : "YAML"} 문법이 맞는지 확인해 주세요. YAML에서 같은 내용을 되풀이해 가리키는 참조(앵커·별칭)는 쓸 수 없어요.`);
   }
+  return value;
+}
 
-  const problem = specProblem(value, connectionType);
-  if (problem) throw new Error(`설정 파일 형식이 맞지 않아요. ${problem} 화면의 예시 파일과 비교해 고친 뒤 다시 올려 주세요.`);
-  return value as RegisterAgentRequest;
+/** 읽은 값을 다른 형식의 글로 바꾼다. 브라우저 안에서만 바꾸고 어디에도 보내지 않는다. */
+export function formatSpec(value: unknown, format: SpecFormat): string {
+  return format === "json" ? `${JSON.stringify(value, null, 2)}\n` : dump(value, { schema: JSON_SCHEMA, lineWidth: -1, noRefs: true });
 }
 
 /** 등록 화면이 쓰는 칸에서 처음 틀린 것 하나. 없으면 빈 글. */
-function specProblem(value: unknown, connectionType: "spec_upload" | "runner"): string {
+export function specProblem(value: unknown, connectionType: "spec_upload" | "runner"): string {
   // Check fields consumed by the form. FastAPI validates the full contract before writing.
   if (!object(value)) return "파일 맨 위에 name과 version이 있어야 해요.";
   if (typeof value.name !== "string") return "name(에이전트 이름)을 글자로 적어 주세요.";

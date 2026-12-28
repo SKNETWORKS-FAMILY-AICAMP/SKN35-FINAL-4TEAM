@@ -184,8 +184,8 @@ export function LiveSetup({ target, embedded = false, onCreated }: Props = {}) {
   // "에이전트 전체" 자리면 도구 후보 대신 겨룰 상대 에이전트를 고른다
   const agentSlot = agent?.slots.find((s) => s.slot_id === slotId);
   const wholeAgent = agentSlot ? agentSlot.service === null : carriedBaseline?.component_kind === "whole_agent";
-  // 에이전트 비교는 전체 문항이면 수십만 원까지 들 수 있어 연습 5문항을 기본으로 둔다. 그 밖에는 목적을 직접 골라야 계획을 받아 온다
-  const practice = practicePick ?? (wholeAgent ? true : null);
+  // 목적은 어느 비교든 직접 고른다. 에이전트 비교는 전체 문항이면 수십만 원까지 들 수 있어, 연습을 고르면 5문항을 기본으로 둔다
+  const practice = practicePick;
   const size = practice ? sizePick ?? (wholeAgent ? 5 : 0) : 0;
   const smoke = size > 0;
   const purposeChosen = practice !== null;
