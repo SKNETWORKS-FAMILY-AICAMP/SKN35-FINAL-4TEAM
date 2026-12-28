@@ -1,5 +1,27 @@
 import { expect, test } from "@playwright/test";
 import example from "../../contracts/examples/grading_analysis_report.json";
+import { VERDICT_DESCRIPTION } from "../src/features/slotagent/result-presentation";
+
+for (const verdict of ["adopt", "conditional", "hold", "reject"] as const) test(`renders ${verdict} meaning and stored failure evidence`, async ({ page }) => {
+  const { kind: _kind, ...legacyReport } = example.report_content[0];
+  await page.route("**/api/auth/options", route => route.fulfill({ json: { providers: [], consent_version: "draft-2" } }));
+  await page.route("**/api/experiments/95/comparison-summary", route => route.fulfill({ json: { kind: "standard", summary: null } }));
+  await page.route("**/api/experiments/95/status", route => route.fulfill({ json: { status: "done", trials: { pending: 0, running: 0, finished: 3, error: 0, cancelled: 0 }, trials_total: 3, cost_krw: 0 } }));
+  await page.route("**/api/experiments/95/results?final=true", route => route.fulfill({ json: { reports: [{ report_id: 85 }], primary_report_id: 85, comparisons: [] } }));
+  await page.route("**/api/reports/85", route => route.fulfill({ json: { experiment_id: 95, report_id: 85, content: {
+    ...legacyReport, verdict, comparison_table: legacyReport.comparison_table.map(pair => ({ ...pair, verdict })),
+    evidence: [{ trial_id: 1234, text: "B · EXAMPLE · 첫 실패 유형: argument" }],
+    detail: { ...legacyReport.detail, fail_types: { B: { argument: 1 } } },
+  } } }));
+  await page.goto("/?experiment=95");
+  const report = page.getByRole("region", { name: "실험 결과" });
+  const summary = report.getByRole("region", { name: "종합 판정" });
+  await expect(summary).toHaveAttribute("data-verdict", verdict);
+  await expect(summary.getByText(VERDICT_DESCRIPTION[verdict], { exact: true })).toBeVisible();
+  await expect(report.locator("caption").getByText(VERDICT_DESCRIPTION[verdict], { exact: true })).toBeVisible();
+  await expect(report.getByText("도구 입력값 오류", { exact: false }).first()).toBeVisible();
+  await expect(report.getByRole("button", { name: "시행 1234 근거 보기" })).toBeVisible();
+});
 
 for (const variant of ["normal", "customer", "customer-stdio", "isolation", "table-restricted"]) test(`labels report evidence and ${variant} success rates`, async ({ page }) => {
   const restricted = variant !== "normal";

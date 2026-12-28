@@ -5,6 +5,40 @@ from conftest import load
 from reportlab.platypus import Paragraph
 
 from slotagent.reports.pdf import _STATUS, _ci_values, _interval_chart, render_report_pdf
+from slotagent.reports.presentation import VERDICT_DESCRIPTION, metric_interpretation, trial_description
+
+
+@pytest.mark.parametrize("verdict", ["adopt", "conditional", "hold", "reject"])
+def test_four_verdict_meanings_and_failure_evidence(monkeypatch, verdict):
+    content = load("grading_analysis_report.json")["report_content"][0]
+    content["verdict"] = verdict
+    content["comparison_table"][0]["verdict"] = verdict
+    content["evidence"].append({"trial_id": 1234, "text": "B · EXAMPLE · 첫 실패 유형: argument"})
+    before = deepcopy(content)
+    drawn = []
+    original = Paragraph.drawOn
+
+    def capture(self, canvas, *args, **kwargs):
+        drawn.append((canvas.getPageNumber(), self.getPlainText()))
+        return original(self, canvas, *args, **kwargs)
+
+    monkeypatch.setattr(Paragraph, "drawOn", capture)
+    assert render_report_pdf({"report_id": 1, "experiment_id": 1, "content": content}).startswith(b"%PDF-")
+    assert (1, VERDICT_DESCRIPTION[verdict]) in drawn
+    assert any(page > 1 and text == VERDICT_DESCRIPTION[verdict] for page, text in drawn)
+    assert any("대표 시행 #1234" in text for _, text in drawn)
+    assert any("도구 입력값 오류" in text for _, text in drawn)
+    assert content == before
+
+
+def test_plain_language_uses_only_saved_values():
+    assert "감소했습니다" in metric_interpretation({"metric": "성공률", "change": "-0.5%p"})
+    assert "0을 포함" in metric_interpretation({"metric": "성공률", "change": "-0.5%p", "interval": "97.5% [-6.5%p, +4.8%p]"})
+    assert "추정값" in metric_interpretation({"metric": "예상 월 비용", "change": "+1,000.00원"})
+    assert "표시 제한" in metric_interpretation({"metric": "성공률", "change": "-0.5%p"}, True)
+    assert "-0.5" not in metric_interpretation({"metric": "성공률", "change": "-0.5%p"}, True)
+    assert "해석할 수 없습니다" in metric_interpretation({"metric": "성공률", "change": "산출 불가"})
+    assert "금지 행동 발생" in trial_description("B · 예시 · 첫 실패 유형: forbidden")[0]
 
 
 @pytest.mark.parametrize("variant", ["normal", "long", "missing", "restricted", "isolation"])

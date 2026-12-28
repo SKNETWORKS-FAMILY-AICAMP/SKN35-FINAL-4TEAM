@@ -15,6 +15,7 @@ from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import KeepInFrame, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from slotagent.reports import FOLLOWUP_PREFIX
+from slotagent.reports.presentation import VERDICT_DESCRIPTION, failure_label, metric_interpretation, trial_description
 
 _FONT = "NotoSansKR"
 _BOLD = "NotoSansKR-Bold"
@@ -254,9 +255,10 @@ def render_report_pdf(report: dict, *, demo: bool = False) -> bytes:
     status_style = ParagraphStyle("Verdict", parent=big, textColor=status_color, fontSize=23, leading=31)
     status_label = ParagraphStyle("VerdictLabel", parent=label_style, textColor=status_color)
     story.append(panel([p(("실험 전체 종합 판정" if multi_pair else "종합 판정") + " · " + " · ".join(notes), status_label),
-                        p(_VERDICT[content["verdict"]], status_style), p(_short(content["headline"], 150))],
+                        p(_VERDICT[content["verdict"]], status_style),
+                        p(VERDICT_DESCRIPTION[content["verdict"]], small), p(_short(content["headline"], 150))],
                        width, fill=status_fill, border_color=colors.HexColor("#EAD39B") if content["verdict"] == "hold" else status_color,
-                       height=94, accent=colors.HexColor("#D79C26") if content["verdict"] == "hold" else status_color))
+                       height=118, accent=colors.HexColor("#D79C26") if content["verdict"] == "hold" else status_color))
     story.append(Spacer(1, 8 if multi_pair else 12))
     if multi_pair:
         section("후보별 판정")
@@ -270,6 +272,7 @@ def render_report_pdf(report: dict, *, demo: bool = False) -> bytes:
                 row = metric_row(item, "성공률")
                 delta = "표시 제한" if sensitive else row["change"] if row else _MISSING
                 cells.append([p(f"{item['baseline_label']} vs {item['candidate_label']} · {_VERDICT[item['verdict']]}", style),
+                              p(VERDICT_DESCRIPTION[item["verdict"]], small),
                               p(f"전체 성공률 차이: {delta}", small)])
             summary = table([cells], [1 / len(items)] * len(items), padding=5)
             summary.setStyle(TableStyle([("BACKGROUND", (i, 0), (i, 0),
@@ -353,6 +356,7 @@ def render_report_pdf(report: dict, *, demo: bool = False) -> bytes:
     for item in pairs:
         base_label, candidate_label = item["baseline_label"], item["candidate_label"]
         add(f"{base_label} → {candidate_label} · {_VERDICT[item['verdict']]}", heading)
+        add(VERDICT_DESCRIPTION[item["verdict"]], small)
         rows = [[p(v, white_style) for v in ("지표", f"기준 {base_label}", f"후보 {candidate_label}", "차이", "신뢰구간", "근거 / 조건")]]
         for row in item["rows"]:
             values = [row[k] for k in ("metric", "baseline", "candidate", "change", "interval", "note")]
@@ -425,12 +429,20 @@ def render_report_pdf(report: dict, *, demo: bool = False) -> bytes:
     story.append(PageBreak())
     add("실패 분석 및 후속 조치", title)
     add("관측된 실패와 결과 해석 시 유의사항", small)
+    if pairs:
+        section("성능 차이 해석")
+        for item in pairs:
+            add(f"{item['baseline_label']} → {item['candidate_label']}", label_style)
+            for row in item["rows"]:
+                add(metric_interpretation(row, sensitive), small)
     section("주요 실패 근거")
     trial_entries = [entry for entry in evidence if "trial_id" in entry]
     if not trial_entries:
         add("저장된 개별 풀이 근거 없음", small)
     for entry in trial_entries:
-        story.append(panel([p(f"풀이 #{entry['trial_id']}", label_style), p(entry["text"])], width, height=76))
+        description, action = trial_description(entry["text"])
+        story.append(panel([p(f"대표 시행 #{entry['trial_id']}", label_style), p(description),
+                            p(f"확인할 내용: {action}", small)], width, padding=9))
     for label, count in counts.items():
         if by_label.get(label, {}).get("role") != "baseline" and (count.get("out_of_scope") or 0) > 0:
             story.append(Spacer(1, 9))
@@ -453,7 +465,7 @@ def render_report_pdf(report: dict, *, demo: bool = False) -> bytes:
     failures = [(label, kind, count) for label, groups in detail.get("fail_types", {}).items() for kind, count in groups.items()]
     if failures:
         total = sum(count for _, _, count in failures)
-        rows = [[p(f"{label} · {kind}", small), _bar(count, total, width * .47 - 20, role_color(label)),
+        rows = [[p(f"{label} · {failure_label(kind)[0]}", small), _bar(count, total, width * .47 - 20, role_color(label)),
                  p(f"{count}건 ({count / total:.1%})" if total else f"{count}건", small)]
                 for label, kind, count in failures]
         story.append(table(rows, [.29, .47, .24], padding=9, fill=_PALE, rounded=True))

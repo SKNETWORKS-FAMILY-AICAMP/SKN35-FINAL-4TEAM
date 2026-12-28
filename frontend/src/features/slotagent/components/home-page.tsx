@@ -35,8 +35,8 @@ const sourceNote = "연습용 GitHub 데이터로 46문제를 2번씩 푼 예시
 const verdicts = [
   { name: "채택", tone: "adopt", from: 2, to: 11, rule: "점수가 흔들려도 늘 지금 도구보다 나아요." },
   { name: "조건부 채택", tone: "cond", from: -3, to: 8, rule: "가장 나빠도 정답률이 5%p 안쪽으로만 떨어지고, 비용이나 속도가 좋아졌어요." },
-  { name: "판단 보류", tone: "hold", from: -9, to: 9, rule: "좋아졌는지 나빠졌는지 아직 가릴 수 없어요." },
-  { name: "기각", tone: "reject", from: -14, to: -6, rule: "확실히 나빠졌거나, 하면 안 된다고 정한 행동을 했어요." },
+  { name: "판단 보류", tone: "hold", from: -9, to: 9, rule: "채택 근거가 부족하거나 추가 확인이 필요한 조건이 있어요." },
+  { name: "기각", tone: "reject", from: -14, to: -6, rule: "허용 범위보다 나빠졌거나 금지 행동 등의 기각 기준을 충족했어요." },
 ];
 // 1단계 그림. public/examples/agent-spec.json 의 앞부분을 줄여 보여 준다.
 const tones: Record<CandidateId, string> = { B: "base", C: "cond", A: "hold" };
