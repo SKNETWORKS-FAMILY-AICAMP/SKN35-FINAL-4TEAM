@@ -4,38 +4,8 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { type Agent, getRunnerLinkCode, listAgents, setAgentArchived } from "../api";
 import { AgentServerDelete } from "./agent-delete";
+import { CopyLine, RunnerSteps } from "./runner-connect";
 import { RunnerInstall } from "./runner-install";
-
-/** 러너 PC 에서 칠 명령. 키는 서버로 안 보내고 그 PC 환경 변수로만 읽음. */
-function runnerSteps(origin: string, agentId: number) {
-  const target = `--base-url ${origin} --profile agent-${agentId}`;   // 에이전트마다 프로필을 나눠 여러 에이전트를 한 PC 에서 써도 안 겹침
-  const run = "slotagent-runner";
-  return [
-    { title: "모델 키 넣기", command: '$env:OPENAI_API_KEY = "내 키"' },
-    { title: "로그인 (연결 코드 붙여넣기)", command: `${run} login ${target}` },
-    { title: "연결 점검", command: `${run} doctor ${target} --mcp-config <MCP 설정 파일>` },
-    { title: "실행", command: `${run} run ${target} --mcp-config <MCP 설정 파일>` },
-  ];
-}
-
-function CopyLine({ label, text }: { label: string; text: string }) {
-  const [state, setState] = useState("복사");
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(text);
-      setState("복사됨");
-    } catch {
-      setState("복사 실패");
-    }
-    setTimeout(() => setState("복사"), 2000);
-  }
-  return (
-    <div className="flex items-center gap-2">
-      <pre className="small min-w-0 flex-1 overflow-x-auto" tabIndex={0} aria-label={label}>{text}</pre>
-      <Button size="sm" variant="outline" className="shrink-0" onClick={copy} aria-label={`${label} ${state}`}>{state}</Button>
-    </div>
-  );
-}
 
 /** 내 계정의 에이전트 목록. 보관하면 등록 개수에서 빠지고, 돌던 비교와 기록은 그대로입니다. */
 export function AgentList({ subscribed }: { subscribed: boolean }) {
@@ -111,22 +81,7 @@ export function AgentList({ subscribed }: { subscribed: boolean }) {
           <p><b>연결 코드</b> <span className="small muted">#{link.agentId} · 한 번만 · {new Date(link.expiresAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}까지</span></p>
           <CopyLine label="연결 코드" text={link.code} />
           <RunnerInstall />
-          <p>러너 PC 의 PowerShell 한 창에서 차례로 실행하세요. <code>내 키</code>와 <code>&lt;MCP 설정 파일&gt;</code>은 내 것으로 바꾸세요.</p>
-          <ol>
-            {runnerSteps(window.location.origin, link.agentId).map((step, i) => (
-              <li key={step.title} className="mt-3">
-                <b className="small">{i + 1}. {step.title}</b>
-                <CopyLine label={step.title} text={step.command} />
-              </li>
-            ))}
-          </ol>
-          <details className="mt-4">
-            <summary>키 이름과 주의할 점</summary>
-            <p>OpenAI <code>OPENAI_API_KEY</code><br />Anthropic <code>ANTHROPIC_API_KEY</code><br />
-              Google <code>GEMINI_API_KEY</code><br />DeepSeek <code>DEEPSEEK_API_KEY</code></p>
-            <p>모델 비용은 이 키의 계정으로 청구돼요. 키는 웹이나 메신저에 붙이지 말고, 창을 새로 열면 다시 넣으세요.</p>
-            <p>다시 연결하면 지금 러너가 받아 둔 작업은 다른 러너나 다음 실행에서 다시 받게 돼요.</p>
-          </details>
+          <RunnerSteps agentId={link.agentId} />
         </div>
       )}
     </section>

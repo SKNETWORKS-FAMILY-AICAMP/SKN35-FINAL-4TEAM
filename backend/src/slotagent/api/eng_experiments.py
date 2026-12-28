@@ -3,6 +3,7 @@
 POST /api/experiments/{id}/run    잠금 + 풀이 작업 넣기. 같은 요청을 반복해도 한 번만
 POST /api/experiments/{id}/stop   사용자 멈춤. 이미 멈춘 실험이면 지금 상태만 돌려줌
 GET  /api/experiments/{id}/status
+GET  /api/experiments/{id}/runner   내 PC 에서 푸는 실험이 러너를 기다리는지 (진행 화면의 연결 안내용)
 GET  /api/experiments/{id}/results  가장 최근 분석, ?final=true 면 최종 분석(요약·상세 통합 리포트 있는 것, 오케스트레이터용)
 POST /api/experiments/{id}/jobs/{job_id}/resume  끝내 실패한 작업 다시 넣기 (12/18)
 POST /api/experiments/{id}/grading/continue  채점 중 예산이 모자라 멈춘 실험에 예산을 더해 남은 채점만 잇기 (12/27)
@@ -475,6 +476,25 @@ def status_route(request: Request, experiment_id: ExperimentId):
         eng_limits.check_result_access(conn, _user(), experiment_id)
         body = status(conn, experiment_id) | {"progress": progress(conn, experiment_id)}
         return contracts.validate("api", body, part="status_response")
+
+
+@router.get("/{experiment_id}/runner")
+def runner_route(request: Request, experiment_id: ExperimentId):
+    with request.app.state.connect() as conn:
+        eng_limits.check_result_access(conn, _user(), experiment_id)
+        row = conn.execute(
+            """WITH jobs AS (
+                 SELECT j.status, j.lease_until, j.updated_at FROM sa_jobs j JOIN sa_trials t ON t.trial_id::text = j.payload->>'trial_id'
+                 WHERE t.experiment_id = %(id)s AND j.kind IN ('runner_trial', 'gateway_trial'))
+               SELECT v.agent_id, v.connection_type, a.runner_token_hash IS NOT NULL AND a.runner_token_revoked_at IS NULL,
+                      e.status IN ('locked', 'running') AND EXISTS (SELECT 1 FROM jobs WHERE status = 'queued')
+                      AND NOT EXISTS (SELECT 1 FROM jobs WHERE lease_until > now()
+                                      OR (status <> 'queued' AND updated_at > now() - interval '1 minute'))
+               FROM sa_experiments e JOIN sa_agent_versions v USING (agent_version_id) JOIN sa_agents a USING (agent_id)
+               WHERE e.experiment_id = %(id)s""", {"id": experiment_id}).fetchone()
+    if row[1] not in ("runner", "cli"):
+        return {"connection": None}
+    return {"connection": row[1], "agent_id": row[0], "linked": row[2], "waiting": row[3]}
 
 
 @router.get("/{experiment_id}/results")

@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
 import type { StatusResponse } from "@/types/contracts";
-import { ApiError, continueGrading, getStatus, getRunQuote, resumeJob, runExperiment, stopExperiment, type RunQuote } from "../api";
+import { ApiError, continueGrading, getRunnerState, getStatus, getRunQuote, resumeJob, runExperiment, stopExperiment, type RunnerState, type RunQuote } from "../api";
+import { RunnerConnect } from "./runner-connect";
 
 const LABELS = { pending: "대기", running: "실행 중", finished: "끝남", error: "오류", cancelled: "취소" } as const;
 const ACTIVE = new Set(["locked", "running"]);
@@ -197,6 +198,26 @@ export function LiveRun({ experimentId, onBack, onComplete, onHistory, onNewComp
     return () => { alive = false; window.clearTimeout(timer); };
   }, [experimentId, onComplete, revision]);
 
+  // 내 PC 에서 푸는 실험인지와 러너를 기다리는지. 서버가 푸는 실험이면 한 번만 묻는다
+  const [runner, setRunner] = useState<{ id: number; state: RunnerState } | null>(null);
+  const phase = status?.status;
+  useEffect(() => {
+    if (phase !== "draft" && !ACTIVE.has(phase ?? "")) return;
+    let alive = true;
+    let timer: number | undefined;
+    const ask = async () => {
+      let again = true;
+      try {
+        const state = await getRunnerState(experimentId);
+        if (!alive) return;
+        setRunner({ id: experimentId, state }); again = !!state.connection;
+      } catch { /* 안내만 못 보여 줄 뿐이라 다음에 다시 묻는다 */ }
+      if (alive && again) timer = window.setTimeout(ask, 5000);
+    };
+    void ask();
+    return () => { alive = false; window.clearTimeout(timer); };
+  }, [experimentId, phase]);
+
   const amount = Number(budget);
   const validBudget = Number.isSafeInteger(amount) && amount > 0 && amount <= 1_000_000_000
     && (!quote?.estimated_krw || amount >= quote.estimated_krw[1]);
@@ -238,6 +259,8 @@ export function LiveRun({ experimentId, onBack, onComplete, onHistory, onNewComp
   const gradingStop = budgetStop && status.latest_grading_run_id != null && status.latest_analysis_id == null;
   const active = !!status && ACTIVE.has(status.status);
   const started = !!status && status.status !== "draft";
+  const local = runner?.id === experimentId && runner.state.connection ? runner.state : null;
+  const waiting = active && !!local?.waiting;
   const stage = status ? stageOf(status, done) : 0;
   const rank = useMemo(() => tileOrder(Math.min(total, GRID_MAX), experimentId), [total, experimentId]);
 
@@ -257,7 +280,7 @@ export function LiveRun({ experimentId, onBack, onComplete, onHistory, onNewComp
   const failedJobs = active ? status?.failed_jobs ?? [] : []; // 서버는 진행 중일 때만 이 목록을 준다
   const tone = stage === 4 ? "done" : halted ? (status?.stop_reason === "job_failed" || status?.status === "failed" ? "bad" : "warn") : failedJobs.length ? "warn" : "info";
   const tile = total <= 40 ? 30 : total <= 150 ? 20 : 14;
-  const caption = stage === 4 ? "모두 끝났어요" : halted ? "여기서 멈췄어요" : stage === 1 ? (eta || "남은 시간 계산 중") : stage === 0 ? "곧 시작해요" : "풀이는 모두 끝났어요";
+  const caption = stage === 4 ? "모두 끝났어요" : halted ? "여기서 멈췄어요" : waiting ? "러너를 기다려요" : stage === 1 ? (eta || "남은 시간 계산 중") : stage === 0 ? "곧 시작해요" : "풀이는 모두 끝났어요";
 
   return <>
     <div className="screen-title live-run-head">
@@ -271,6 +294,7 @@ export function LiveRun({ experimentId, onBack, onComplete, onHistory, onNewComp
     {status?.grading_continue && <ContinueGrading experimentId={experimentId} state={status.grading_continue}
       onContinued={() => setRevision((n) => n + 1)} />}
     {subscriptionRequired && <Button asChild><a href="/pricing">Plus 구독 안내</a></Button>}
+    {local && (waiting || status?.status === "draft") && <RunnerConnect key={local.agent_id} state={local} started={waiting} />}
     {status?.status === "draft" && <section className="card mb-4 cost-approve" aria-label="비교 실행 승인">
       <h2>비교 실행 전 비용 확인</h2>
       {quote ? (() => {
@@ -317,7 +341,7 @@ export function LiveRun({ experimentId, onBack, onComplete, onHistory, onNewComp
         </>;
       })() : <p>{error ? "아직 시작하지 않았어요. 비용도 들지 않았어요." : "실행 비용을 확인하고 있어요. 아직 시작하지 않았습니다."}</p>}
     </section>}
-    {active && <div className="run-bg-note" role="note">
+    {active && !waiting && <div className="run-bg-note" role="note">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2" /><path d="M8 21h8M12 17v4M8 10.5l2.5 2.5L16 8" /></svg>
       <div><b>창을 닫아도 비교는 서버에서 계속 돼요.</b><br />다른 일을 하다가 <b>비교 기록</b>에서 언제든 다시 열어 보세요. 내 PC 러너로 등록했다면 러너는 켜 두세요.</div>
       {onHistory && <Button variant="outline" onClick={onHistory}>비교 기록 보기</Button>}
@@ -359,7 +383,7 @@ export function LiveRun({ experimentId, onBack, onComplete, onHistory, onNewComp
         <div>
           <b>{tone === "done" ? "모두 끝났어요" : halted ? "비교가 멈췄어요" : failedJobs.length ? "끝내 실패한 작업이 있어요" : "지금 하는 일"}</b>
           <p>{halted ? (status.stop_reason ? STOP_REASON[status.stop_reason] : "비교가 끝나지 못하고 멈췄어요.")
-            : failedJobs.length ? "자동으로 다시 해 봤지만 실패한 작업이에요. 다시 시도하거나, 그만하려면 아래 '비교 멈추기'를 눌러 주세요." : NOW[stage]}
+            : failedJobs.length ? "자동으로 다시 해 봤지만 실패한 작업이에요. 다시 시도하거나, 그만하려면 아래 '비교 멈추기'를 눌러 주세요." : waiting ? "위의 안내대로 내 PC에서 러너를 켜면 풀이가 시작돼요." : NOW[stage]}
             {halted && allFailed && " 풀이가 모두 오류로 끝났어요. 에이전트 연결이나 설정에 문제가 있을 수 있으니 먼저 확인해 보세요."}</p>
           {failedJobs.length > 0 && <ul className="run-failed">{failedJobs.map((job) =>
             <li key={job.job_id}><span>{JOB_KIND[job.kind] ?? job.kind} 작업 #{job.ref_id} · {job.attempts}번 시도{job.last_error ? <> · <code>{job.last_error}</code></> : null}</span>

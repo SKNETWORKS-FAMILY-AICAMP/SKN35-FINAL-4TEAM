@@ -5,6 +5,34 @@ const me = { user_id: 1, email: "me@example.com", name: "나", org_id: null, cre
 const trial = (trial_id: number, status: "running" | "ended", sec: number) =>
   ({ trial_id, label: trial_id % 2 ? "A" : "B", task_no: Math.ceil(trial_id / 2), rep: 1, run_no: 1, status, sec });
 
+test("connects the runner from the running experiment", async ({ page }) => {
+  let runner = { connection: "runner", agent_id: 51, linked: false, waiting: true };
+  await page.route("**/api/**", (route) => route.fulfill({ json: {} }));
+  await page.route("**/api/agents", (route) => route.fulfill({ json: { agents: [] } }));
+  await page.route("**/api/auth/options", (route) => route.fulfill({ json: { providers: ["google"] } }));
+  await page.route("**/api/auth/me", (route) => route.fulfill({ json: { ...me, plan: "subscription" } }));
+  await page.route("**/api/agents/51/runner/link-code", (route) => route.fulfill({ json: { connection_code: "code-abc", expires_at: "2026-12-29T01:00:00Z" } }));
+  await page.route("**/api/runner/install", (route) => route.fulfill({ json: { path: "/api/runner/install/9.a/slotagent_runner-0.1.0-py3-none-any.whl", minutes: 10 } }));
+  await page.route("**/api/experiments/7/runner", (route) => route.fulfill({ json: runner }));
+  await page.route("**/api/experiments/7/status", (route) => route.fulfill({ json: { experiment_id: 7, status: "running", stop_reason: null, trials_total: 2,
+    trials: { pending: 2, running: 0, finished: 0, error: 0, cancelled: 0 }, env_reruns: 0, cost_krw: 0, budget_krw: 3000,
+    latest_grading_run_id: null, latest_analysis_id: null, failed_jobs: [], grading_continue: null, progress: { elapsed_sec: 5, grading: null, recent_trials: [] } } }));
+  await page.goto("/?experiment=7");
+  const panel = page.getByRole("region", { name: "러너 연결" });
+  await expect(panel.getByRole("heading")).toHaveText("내 PC의 러너를 기다리고 있어요");
+  await expect(page.getByText("비교는 서버에서 계속 돼요")).toHaveCount(0);
+  await panel.getByRole("button", { name: "설치 명령 받기" }).click();
+  await expect(panel.getByLabel("설치할 명령")).toContainText("uv tool install");
+  await panel.getByRole("button", { name: "연결 코드 받기" }).click();
+  await expect(panel.getByLabel("연결 코드", { exact: true })).toHaveText("code-abc");
+  await expect(panel.getByLabel("실행 (비교를 시작한 뒤에)", { exact: true })).toContainText("slotagent-runner run --base-url");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.screenshot({ path: `test-results/live-run-runner-${test.info().project.name}.png`, fullPage: true });
+  runner = { ...runner, linked: true, waiting: false };
+  await expect(panel).toHaveCount(0, { timeout: 10000 });   // 러너가 풀기 시작하면 안내가 사라진다
+  await expect(page.getByText("비교는 서버에서 계속 돼요")).toBeVisible();
+});
+
 test("shows elapsed time, a growing log and the grading stage", async ({ page }) => {
   // finished: 끝난 풀이 수, graded: 채점 수(null 이면 채점 전)
   let now: { finished: number; graded: number | null; stopped?: boolean } = { finished: 6, graded: null };

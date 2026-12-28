@@ -33,7 +33,9 @@ test("registers by name and moves on when the terminal connects", async ({ page 
   const line = page.getByLabel("실행할 명령"), copy = page.getByRole("button", { name: "복사", exact: true });
   await page.route("**/api/runner/install", (route) => route.fulfill({ json: { path: "/api/runner/install/9.a/slotagent_runner-0.1.0-py3-none-any.whl", minutes: 10 } }));
   await page.getByRole("button", { name: "설치 명령 받기" }).click();
-  await expect(page.getByLabel("설치할 명령")).toContainText(/^uv tool install --python 3\.12 --reinstall http.*\.whl$/);
+  await expect(page.getByLabel("설치할 명령")).toHaveText(/^python -m pip install uv; python -m uv tool install --python 3\.12 --reinstall http\S*\.whl; python -m uv tool update-shell$/);
+  await page.getByRole("button", { name: "uv가 있어요" }).click();
+  await expect(page.getByLabel("설치할 명령")).toHaveText(/^uv tool install --python 3\.12 --reinstall http\S*\.whl; uv tool update-shell$/);
   await expect(line).toContainText("--code code-1 --profile agent-12");
   await expect(copy).toBeDisabled(); // 진짜 도구를 껐다고 확인하기 전
   await page.getByRole("checkbox", { name: /진짜 도구를 껐고/ }).check();

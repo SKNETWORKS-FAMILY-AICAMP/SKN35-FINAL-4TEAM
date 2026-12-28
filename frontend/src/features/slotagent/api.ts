@@ -41,6 +41,9 @@ export const runExperiment = (id: number, quoteId: string, budget: number) =>
 export const runWithoutCost = (id: number) => call<RunResponse>(`${base(id)}/run`, "POST");
 export const continueGrading = (id: number, requestId: string, addKrw: number) =>
   call<StatusResponse>(`${base(id)}/grading/continue`, "POST", { request_id: requestId, add_krw: addKrw, confirmed: true });
+/** 내 PC 에서 푸는 실험이 러너를 기다리는지. connection 이 없으면 서버가 푸는 실험 */
+export type RunnerState = { connection: null } | { connection: "runner" | "cli"; agent_id: number; linked: boolean; waiting: boolean };
+export const getRunnerState = (id: number) => call<RunnerState>(`${base(id)}/runner`);
 export const getStatus = (id: number) => call<StatusResponse>(`${base(id)}/status`);
 export const getComparisonSummary = (id: number) => call<{
   kind: "standard" | "tool" | "prompt" | "e3";

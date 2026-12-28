@@ -1,5 +1,12 @@
 # 작업 인계 기록
 
+## 2026-12-29 ① 진행 화면에서 러너 설치·연결 (dev 에 올림, AWS 자동 배포)
+
+- 러너로 등록한 실험이 러너 없이 시작되면 진행 화면이 "푸는 중"처럼 보였음. 이제 "내 PC의 러너를 기다리고 있어요"와 설치 명령·연결 코드·실행 명령을 그 화면에 보여 주고, 러너가 풀기 시작하면 사라짐. 시작 전 비용 확인 화면에도 나옴. 시작을 막지는 않음.
+- 설치 명령을 '파이썬이 있어요'(기본)와 'uv가 있어요'로 나눔. 파이썬 쪽은 pip 로 `uv` 만 깔고 러너는 `python -m uv tool install` 로 따로 설치해, 사용자 파이썬 버전과 라이브러리에 상관없음. 맥·리눅스는 안 봄(시스템 파이썬이 pip 를 막는 곳이 있음).
+- 새 주소 `GET /api/experiments/{id}/runner`(`eng_experiments.py`): 줄에 작업이 있는데 푸는 중인 것도, 1분 안에 바뀐 것도 없으면 기다리는 것으로 봄. 계약의 `status_response` 는 안 바꿈.
+- 확인: `test_eng_runner_queue.py`, 화면 시험 `live-run.spec.ts`. AWS 에서는 안 봄. cli 에이전트는 연결 화면으로 가는 버튼만 두었고 화면 시험은 없음.
+
 ## 2026-12-29 ① 러너 설치 파일 (dev 에 올림, AWS 자동 배포)
 
 - 사용자 PC 에 저장소 없이 러너를 설치함: `uv tool install --python 3.12 --reinstall <받기 주소>`. 받기 주소는 화면에서 Plus 구독자만 받고 10분 동안 쓸 수 있음(`POST /api/runner/install`, 서명은 `SLOTAGENT_AUTH_SECRET`). 두 러너가 `slotagent-runner` 명령 하나에 들어 있음(`agent`·`tools`·`draft`·`compare` 는 ①, `login`·`doctor`·`run` 은 ④ 것 그대로).
