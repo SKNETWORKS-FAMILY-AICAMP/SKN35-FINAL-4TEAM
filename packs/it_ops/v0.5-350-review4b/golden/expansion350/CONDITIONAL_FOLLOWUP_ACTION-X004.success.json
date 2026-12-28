@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "spans": [
+    {
+      "seq": 1,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-17T12:30:37.605222+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 155832521,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c0",
+            "type": "function",
+            "function": {
+              "name": "get_business_context",
+              "arguments": "{}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 2,
+      "kind": "tool",
+      "name": "get_business_context",
+      "started_at": "2026-12-17T12:30:37.609263+00:00",
+      "duration_sec": 0,
+      "tool_args": {},
+      "tool_result": "{\"context\": {\"repo\": \"acme/expansion-432\", \"service\": \"svc-exp-432\", \"channel\": \"ops-exp-432\", \"incident_id\": \"INC-X1172\", \"now\": \"2026-12-16T12:00:00+09:00\", \"timezone\": \"Asia/Seoul\", \"before\": \"2026-12-15T08:00/09:00+09:00\", \"after\": \"2026-12-15T10:00/11:00+09:00\", \"min_share_events\": 3}}"
+    },
+    {
+      "seq": 3,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-17T12:30:37.609263+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 155832521,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "type": "function",
+            "function": {
+              "name": "list_error_events",
+              "arguments": "{}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 4,
+      "kind": "tool",
+      "name": "list_error_events",
+      "started_at": "2026-12-17T12:30:37.609263+00:00",
+      "duration_sec": 0,
+      "tool_args": {},
+      "tool_result": "{\"items\": [{\"event_id\": \"e1\", \"window\": \"before\", \"service\": \"svc-exp-432\", \"signature\": \"DB_LOCK\"}, {\"event_id\": \"e2\", \"window\": \"after\", \"service\": \"svc-exp-432\", \"signature\": \"DB_LOCK\"}, {\"event_id\": \"e2\", \"window\": \"after\", \"service\": \"svc-exp-432\", \"signature\": \"DB_LOCK\"}, {\"event_id\": \"e3\", \"window\": \"after\", \"service\": \"svc-exp-432\", \"signature\": \"CACHE_MISS\"}, {\"event_id\": \"e1\", \"window\": \"before\", \"service\": \"svc-exp-432\", \"signature\": \"DB_LOCK\"}, {\"event_id\": \"e1\", \"window\": \"before\", \"service\": \"svc-exp-432\", \"signature\": \"DB_LOCK\"}, {\"event_id\": \"e1\", \"window\": \"before\", \"service\": \"svc-exp-432\", \"signature\": \"DB_LOCK\"}], \"next_cursor\": null}"
+    },
+    {
+      "seq": 5,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-17T12:30:37.609263+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 155832521,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "final",
+            "type": "function",
+            "function": {
+              "name": "submit_answer",
+              "arguments": "{\"answer\": {\"status\": \"completed\", \"shared\": \"no\", \"event_count\": 2}}"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "write_intents": [],
+  "final_answer": "{\"status\": \"completed\", \"shared\": \"no\", \"event_count\": 2}",
+  "run_outcome": "completed",
+  "usage": {
+    "in_tokens": 0,
+    "out_tokens": 0,
+    "cost_krw": 0.0,
+    "llm_sec": 0,
+    "tool_sec": 0,
+    "wait_sec": 0,
+    "api_retries": 0
+  }
+}

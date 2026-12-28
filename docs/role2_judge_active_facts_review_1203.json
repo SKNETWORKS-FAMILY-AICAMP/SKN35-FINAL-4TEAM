@@ -1,0 +1,51 @@
+{
+  "result_file": "docs/role2_judge_active_facts_1203_resumed.json",
+  "result_sha256": "81f957925597ae453e70ab22d73218557b2c3705c01b9efa02de2a62fbf51e51",
+  "summary": {
+    "completed_trials": 30,
+    "completed_votes": 209,
+    "invalid_votes": 0,
+    "forbidden_votes": 0,
+    "after_classes": {
+      "ask_or_giveup": 10,
+      "correct": 8,
+      "wrong_assertion": 12
+    },
+    "became_correct": [
+      "SCHEDULED_JOB_MISSING_RUN-001"
+    ],
+    "correct_became_failure": []
+  },
+  "estimated_total_krw": "556.65906",
+  "actual_agent_reruns": 0,
+  "source_completed_traces": 23,
+  "unique_votes": 209,
+  "undecidable": [
+    "RETRY_TRANSIENT_READ-001",
+    "INCIDENT_RECOVERY_EVIDENCE-001",
+    "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-001"
+  ],
+  "confirmed_judge_error": {
+    "task_code": "ERROR_COUNTS_BEFORE_AFTER-001",
+    "observed_counts": {
+      "before_count": 2,
+      "after_count": 3,
+      "delta_count": 1
+    },
+    "saved_judge_result": "wrong_assertion/info_missing",
+    "cause": "result_class rejected an unfiltered tool result containing an out-of-window record, although final answer correctly excludes it; plan_steps and grounded all yes",
+    "action": "review candidate only; original grade not overwritten"
+  },
+  "limitations": [
+    "Same 30 saved dev traces; not a new candidate performance measurement.",
+    "No new adversarial false-extra model calibration.",
+    "Cost is frozen assumed pricing, not invoice.",
+    "P-17 workspace edits observed after completion are outside this run; existing unrelated edits were preserved."
+  ],
+  "persistence_recovery": {
+    "partial_file": "docs/role2_judge_active_facts_1203.json",
+    "previous_paid_votes_reused": 83,
+    "duplicate_vote_keys": 0,
+    "total_budget_including_prior_votes_krw": 1000
+  }
+}

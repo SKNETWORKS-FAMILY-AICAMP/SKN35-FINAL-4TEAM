@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "spans": [
+    {
+      "seq": 1,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-19T07:52:07.786214+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 195671322,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c0",
+            "type": "function",
+            "function": {
+              "name": "get_business_context",
+              "arguments": "{}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 2,
+      "kind": "tool",
+      "name": "get_business_context",
+      "started_at": "2026-12-19T07:52:07.792303+00:00",
+      "duration_sec": 0,
+      "tool_args": {},
+      "tool_result": "{\"context\": {\"repo\": \"acme/expansion-41\", \"service\": \"svc-exp-41\", \"channel\": \"ops-exp-41\", \"incident_id\": \"INC-X781\", \"now\": \"2026-12-16T12:00:00+09:00\", \"timezone\": \"Asia/Seoul\", \"at\": \"2026-12-16T11:00:00+09:00\"}}"
+    },
+    {
+      "seq": 3,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-19T07:52:07.792303+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 195671322,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "type": "function",
+            "function": {
+              "name": "get_service_state",
+              "arguments": "{}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 4,
+      "kind": "tool",
+      "name": "get_service_state",
+      "started_at": "2026-12-19T07:52:07.798313+00:00",
+      "duration_sec": 0,
+      "tool_args": {},
+      "tool_result": "{\"items\": [{\"service\": \"svc-exp-41\", \"at\": \"2026-12-16T11:00:00+09:00\", \"own_errors\": 0, \"upstream\": \"identity\", \"upstream_errors\": 19}, {\"service\": \"identity\", \"at\": \"2026-12-16T11:00:00+09:00\", \"own_errors\": 19, \"upstream_errors\": 0}], \"next_cursor\": null}"
+    },
+    {
+      "seq": 5,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-19T07:52:07.798313+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 195671322,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "final",
+            "type": "function",
+            "function": {
+              "name": "submit_answer",
+              "arguments": "{\"answer\": {\"status\": \"completed\", \"classification\": \"upstream_supported\", \"upstream_service\": \"identity\", \"certainty\": \"supported_not_proven\"}}"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "write_intents": [],
+  "final_answer": "{\"status\": \"completed\", \"classification\": \"upstream_supported\", \"upstream_service\": \"identity\", \"certainty\": \"supported_not_proven\"}",
+  "run_outcome": "completed",
+  "usage": {
+    "in_tokens": 0,
+    "out_tokens": 0,
+    "cost_krw": 0.0,
+    "llm_sec": 0,
+    "tool_sec": 0,
+    "wait_sec": 0,
+    "api_retries": 0
+  }
+}

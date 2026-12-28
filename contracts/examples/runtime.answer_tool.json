@@ -1,0 +1,8 @@
+{
+  "max_steps": 30,
+  "timeout_sec": 300,
+  "max_api_retries": 0,
+  "max_output_tokens": 1024,
+  "answer_tool": true,
+  "require_tool_call": true
+}

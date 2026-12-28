@@ -1,0 +1,379 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://slotagent.local/schemas/report_content.schema.json",
+  "title": "리포트 내용 (reports.content)",
+  "description": "만드는 쪽 공동(reports/) · 읽는 쪽 화면·④ chatbot. 숫자는 모두 comparisons·trials 에서 옴 → evidence 에 근거 행 번호. chatbot 은 이 숫자만 말함 (FR-BOT-02)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "verdict",
+    "headline",
+    "evidence",
+    "caveats"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "kind": {
+      "enum": [
+        "one_pager",
+        "detail",
+        "unified"
+      ]
+    },
+    "verdict": {
+      "enum": [
+        "adopt",
+        "conditional",
+        "hold",
+        "reject"
+      ]
+    },
+    "headline": {
+      "description": "한 줄 이유 (쉬운 말)",
+      "type": "string",
+      "maxLength": 120
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label",
+          "name",
+          "role"
+        ],
+        "properties": {
+          "label": {
+            "$ref": "common.schema.json#/$defs/label"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "baseline",
+              "candidate",
+              "variant"
+            ]
+          },
+          "success": {
+            "description": "10번 중 몇 번 같은 말로 쓸 원본",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "k": {
+                "type": "integer"
+              },
+              "n": {
+                "type": "integer"
+              }
+            }
+          },
+          "monthly_cost_krw": {
+            "description": "풀이 1번 평균 비용 × agents.expected_monthly_calls (0003). 월 호출 수가 없으면 이 칸을 비우고 premises 에 '월 호출 수 미입력'",
+            "$ref": "common.schema.json#/$defs/krw"
+          },
+          "latency_p50_sec": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "comparison_table": {
+      "description": "선택: 웹·PDF 공통 표시용 비교표. 단위 및 미측정 표시를 포함한 문자열이며 통계 계산에는 쓰지 않는다. 비교값은 저장된 비교 행, 예상 월 비용은 후보 스냅샷에 근거한다.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["baseline_label", "candidate_label", "verdict", "rows"],
+        "properties": {
+          "baseline_label": {"$ref": "common.schema.json#/$defs/label"},
+          "candidate_label": {"$ref": "common.schema.json#/$defs/label"},
+          "verdict": {"enum": ["adopt", "conditional", "hold", "reject"]},
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["metric", "baseline", "candidate", "change", "interval", "note"],
+              "properties": {
+                "metric": {"type": "string"},
+                "baseline": {"type": "string"},
+                "candidate": {"type": "string"},
+                "change": {"type": "string"},
+                "interval": {"type": "string"},
+                "note": {"type": "string"},
+                "comparison_id": {"$ref": "common.schema.json#/$defs/id"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "evidence": {
+      "description": "근거 행 번호. 비교 수치는 comparison_id, 금지 행동처럼 풀이 하나가 근거면 trial_id",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "comparison_id": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "trial_id": {
+            "$ref": "common.schema.json#/$defs/id"
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "comparison_id"
+            ]
+          },
+          {
+            "required": [
+              "trial_id"
+            ]
+          }
+        ]
+      }
+    },
+    "risks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "premises": {
+      "description": "전제 조건 (같은 조건 상대 비교, 평가팩 버전 등)",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "caveats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exploratory",
+        "grader_validated"
+      ],
+      "properties": {
+        "exploratory": {
+          "description": "잠근 뒤 기준을 바꿨으면 true (탐색적 결과)",
+          "type": "boolean"
+        },
+        "grader_validated": {
+          "description": "도메인 검증(E1~E6) 전이면 false → '채점 검증 전' 표시",
+          "type": "boolean"
+        },
+        "cause_identifiable": {
+          "description": "한 자리만 바꾸면 true. 여러 곳이 바뀌면 false → '원인 특정 불가' 표시",
+          "type": "boolean"
+        }
+      }
+    },
+    "detail": {
+      "description": "상세 설명. unified 리포트는 상단 요약 필드와 이 상세 설명을 한 건에 담음",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "by_template",
+        "in_scope",
+        "fail_types",
+        "tool_time_top"
+      ],
+      "properties": {
+        "pilot_comparisons": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["comparison_id", "detectable_difference", "groups"],
+            "properties": {
+              "comparison_id": {"$ref": "common.schema.json#/$defs/id"},
+              "hold_reason": {"type": "string"},
+              "detectable_difference": {
+                "type": ["object", "null"],
+                "properties": {
+                  "superiority_pp": {"type": "number"},
+                  "noninferiority_pp": {"type": "number"},
+                  "method": {"type": "string"}
+                },
+                "required": ["superiority_pp", "noninferiority_pp", "method"],
+                "additionalProperties": false
+              },
+              "groups": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["dimension", "label", "tasks", "baseline_rate", "candidate_rate"],
+                  "properties": {
+                    "dimension": {"type": "string"},
+                    "label": {"type": "string"},
+                    "tasks": {"type": "integer", "minimum": 1},
+                    "baseline_rate": {"type": "number", "minimum": 0, "maximum": 1},
+                    "candidate_rate": {"type": "number", "minimum": 0, "maximum": 1}
+                  }
+                }
+              },
+              "server_support_sensitivity": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["excluded_pairs", "diff"],
+                "properties": {
+                  "excluded_pairs": {"type": "integer", "minimum": 0},
+                  "diff": {"type": ["number", "null"], "minimum": -1, "maximum": 1}
+                }
+              }
+            }
+          }
+        },
+        "by_template": {
+          "description": "문항 유형별 결과",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "template_code",
+              "label",
+              "k",
+              "n"
+            ],
+            "properties": {
+              "template_code": {
+                "type": "string"
+              },
+              "label": {
+                "$ref": "common.schema.json#/$defs/label"
+              },
+              "k": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "n": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "out_of_scope": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "in_scope": {
+          "description": "기획서 1.3 5.4: 후보별 범위 밖 비율 + 모든 후보가 풀 수 있는 공통 문항 유형만으로 센 범위 안 성공률 (1차 판정은 범위 밖을 실패로 센 by_template 쪽)",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["common_templates", "by_candidate"],
+          "properties": {
+            "common_templates": { "description": "모든 후보가 범위 안인 문항 유형 수", "type": "integer", "minimum": 0 },
+            "by_candidate": {
+              "type": "object",
+              "propertyNames": { "$ref": "common.schema.json#/$defs/label" },
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["out_of_scope", "n_all", "k_common", "n_common"],
+                "properties": {
+                  "out_of_scope": { "description": "범위 밖으로 센 단위 수", "type": "integer", "minimum": 0 },
+                  "n_all": { "description": "전체 단위 수", "type": "integer", "minimum": 0 },
+                  "k_common": { "description": "공통 문항 유형에서 성공한 단위 수", "type": "integer", "minimum": 0 },
+                  "n_common": { "description": "공통 문항 유형 단위 수", "type": "integer", "minimum": 0 }
+                }
+              }
+            }
+          }
+        },
+        "fail_types": {
+          "description": "후보 label → 첫 실패 유형(trial_grades.first_fail_type) → 건수",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "propertyNames": {
+              "$ref": "common.schema.json#/$defs/first_fail_type"
+            }
+          }
+        },
+        "tool_time_top": {
+          "description": "도구 시간 상위 10개 (trial_metrics.tool_sec_by_tool 합). 나머지는 화면에서 펼쳐 보기",
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tool",
+              "label",
+              "calls",
+              "median_sec"
+            ],
+            "properties": {
+              "tool": {
+                "$ref": "common.schema.json#/$defs/tool_name"
+              },
+              "label": {
+                "$ref": "common.schema.json#/$defs/label"
+              },
+              "calls": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "median_sec": {
+                "type": "number",
+                "minimum": 0
+              },
+              "total_sec": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "enum": ["detail", "unified"]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "detail"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "detail"
+          ]
+        }
+      }
+    }
+  ]
+}

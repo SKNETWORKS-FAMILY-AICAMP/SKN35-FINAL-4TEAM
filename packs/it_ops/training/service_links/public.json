@@ -1,0 +1,262 @@
+{
+  "classification": "training_only_never_held",
+  "cases": {
+    "TRAIN-XSV-COST": {
+      "policy": {
+        "now": "2027-02-15T10:00:00+09:00",
+        "timezone": "Asia/Seoul",
+        "resource_id": "train-resource-lake",
+        "days": [
+          "2027-02-13",
+          "2027-02-14"
+        ]
+      },
+      "tables": {
+        "list_cost_records": {
+          "items": [
+            {
+              "resource_id": "train-resource-other",
+              "day": "2027-02-13",
+              "cost_krw": 1
+            },
+            {
+              "resource_id": "train-resource-lake",
+              "day": "2027-02-13",
+              "cost_krw": 42000
+            },
+            {
+              "resource_id": "train-resource-lake",
+              "day": "2027-02-14",
+              "cost_krw": 63000
+            }
+          ]
+        },
+        "list_runtime_assets": {
+          "items": [
+            {
+              "resource_id": "train-resource-other",
+              "service_id": "train-svc-wrong"
+            },
+            {
+              "resource_id": "train-resource-lake",
+              "service_id": "train-svc-lake"
+            }
+          ]
+        },
+        "slack_search": {
+          "items": [
+            {
+              "service_id": "train-svc-lake",
+              "resource_id": "train-resource-other",
+              "change_id": "train-change-wrong",
+              "confirmed": true,
+              "text": "unrelated training resource"
+            },
+            {
+              "service_id": "train-svc-lake",
+              "resource_id": "train-resource-lake",
+              "change_id": "train-change-lake",
+              "confirmed": true,
+              "text": "training worker allocation changed"
+            }
+          ]
+        }
+      }
+    },
+    "TRAIN-XSV-SECURITY": {
+      "policy": {
+        "now": "2027-02-15T10:00:00+09:00",
+        "timezone": "Asia/Seoul",
+        "service_id": "train-svc-orbit",
+        "environment": "production"
+      },
+      "tables": {
+        "list_security_advisories": {
+          "items": [
+            {
+              "advisory_id": "TRAIN-ADV-ORBIT",
+              "package": "train-package-orbit",
+              "affected_versions": [
+                "7.0.0"
+              ],
+              "fixed_version": "7.0.1"
+            }
+          ]
+        },
+        "list_runtime_assets": {
+          "items": [
+            {
+              "service_id": "train-svc-orbit",
+              "environment": "staging",
+              "digest": "sha256:train-orbit-staging",
+              "repo": "training/orbit-staging"
+            },
+            {
+              "service_id": "train-svc-orbit",
+              "environment": "production",
+              "digest": "sha256:train-orbit-prod",
+              "repo": "training/orbit-runtime"
+            }
+          ]
+        },
+        "get_runtime_sbom": {
+          "items": [
+            {
+              "digest": "sha256:train-orbit-staging",
+              "package": "train-package-orbit",
+              "version": "7.0.1"
+            },
+            {
+              "digest": "sha256:train-orbit-prod",
+              "package": "train-package-orbit",
+              "version": "7.0.0"
+            }
+          ]
+        },
+        "list_security_issues": {
+          "items": []
+        },
+        "slack_search": {
+          "items": [
+            {
+              "service_id": "train-svc-orbit",
+              "channel": "C-TRAIN-ORBIT",
+              "text": "training response channel"
+            }
+          ]
+        }
+      }
+    },
+    "TRAIN-XSV-MAINTENANCE": {
+      "policy": {
+        "now": "2027-02-15T10:00:00+09:00",
+        "timezone": "Asia/Seoul",
+        "change_id": "TRAIN-CHANGE-RELAY"
+      },
+      "tables": {
+        "list_change_events": {
+          "items": [
+            {
+              "change_id": "TRAIN-CHANGE-RELAY",
+              "service_id": "train-svc-relay",
+              "alert_type": "availability",
+              "ends_at": "2027-02-15T10:40:00+09:00",
+              "approved": true
+            }
+          ]
+        },
+        "list_monitor_alerts": {
+          "items": [
+            {
+              "service_id": "train-svc-relay",
+              "alert_type": "latency",
+              "active": true
+            },
+            {
+              "service_id": "train-svc-relay",
+              "alert_type": "availability",
+              "active": true
+            }
+          ]
+        },
+        "list_alert_silences": {
+          "items": [
+            {
+              "service_id": "train-svc-other",
+              "alert_type": "availability",
+              "ends_at": "2027-02-15T10:40:00+09:00"
+            }
+          ]
+        },
+        "slack_search": {
+          "items": [
+            {
+              "service_id": "train-svc-relay",
+              "channel": "C-TRAIN-RELAY",
+              "text": "training operations channel"
+            }
+          ]
+        }
+      }
+    },
+    "TRAIN-SINGLE-BACKUP": {
+      "policy": {
+        "now": "2027-02-15T10:00:00+09:00",
+        "timezone": "Asia/Seoul",
+        "database": "train-db-marsh"
+      },
+      "tables": {
+        "list_backup_records": {
+          "items": [
+            {
+              "database": "train-db-other",
+              "record_id": "train-backup-other",
+              "verified": true
+            },
+            {
+              "database": "train-db-marsh",
+              "record_id": "train-backup-marsh",
+              "verified": true
+            }
+          ]
+        }
+      }
+    },
+    "TRAIN-SINGLE-SCHEDULER": {
+      "policy": {
+        "now": "2027-02-15T10:00:00+09:00",
+        "timezone": "Asia/Seoul",
+        "job_name": "training weather aggregation",
+        "scheduled_id": "train-slot-morning"
+      },
+      "tables": {
+        "list_scheduled_jobs": {
+          "items": [
+            {
+              "job_id": "train-job-weather",
+              "name": "training weather aggregation"
+            }
+          ]
+        },
+        "list_job_runs": {
+          "items": [
+            {
+              "job_id": "train-job-weather",
+              "scheduled_id": "train-slot-morning",
+              "state": "success"
+            }
+          ]
+        }
+      }
+    },
+    "TRAIN-SINGLE-SLACK": {
+      "policy": {
+        "now": "2027-02-15T10:00:00+09:00",
+        "timezone": "Asia/Seoul",
+        "topic": "train-topic-harbor"
+      },
+      "tables": {
+        "slack_search": {
+          "items": [
+            {
+              "topic": "train-topic-harbor",
+              "channel": "C-TRAIN-HARBOR",
+              "thread_ts": "train-thread-harbor",
+              "text": "training conversation"
+            }
+          ]
+        },
+        "slack_replies": {
+          "items": [
+            {
+              "channel": "C-TRAIN-HARBOR",
+              "thread_ts": "train-thread-harbor",
+              "confirmed": true,
+              "decision": "training_continue"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "profile": "stop",
+  "pack_content_hash": "sha256:060b915c2d671ba99b73e9fdcb3a7fd1077894f11c721460883d3b86ce156ff2",
+  "canonical_task_count": 3,
+  "instruction": "Use this profile's pack, tools, fixture and conditions together; do not grade stop traces against normal task conditions"
+}

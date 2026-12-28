@@ -1,0 +1,4783 @@
+{
+  "pack_content_hash": "sha256:9d2b599b452fc73e2f6b9b701d3efd18a0735e3d57bce17fc920db9d13ac62ce",
+  "fixture_hash": "sha256:5849000ed5a43dcf6390bf2466fc853907dd48e72209942a2b6be8e09e64ed26",
+  "tasks": 200,
+  "successful_paths": 240,
+  "github_read_tools": 32,
+  "f_hidden_tools": 31,
+  "distribution_f": {
+    "0": 30,
+    "1": 128,
+    "2": 27,
+    "3": 15
+  },
+  "distribution_s": {
+    "0": 25,
+    "1": 98,
+    "2": 56,
+    "3": 13,
+    "4": 8
+  },
+  "at_least_two_f": 42,
+  "model_calls": 0,
+  "db_accessed": false,
+  "method": "minimum across registered success/alt_success paths of single-name read ablation rule-gate failures",
+  "limitations": [
+    "No claim about every unregistered path, redundant-source combinations or LLM truth judgments.",
+    "Two hidden tool names do not imply two search calls."
+  ],
+  "rows": [
+    {
+      "task_code": "CONFIRMED_ISSUE_CREATE-X001",
+      "template": "CONFIRMED_ISSUE_CREATE",
+      "minimum_f": 2,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion70/CONFIRMED_ISSUE_CREATE-X001.single.success.json",
+          "required_reads": [
+            "list_deployment_checks",
+            "list_deployments"
+          ],
+          "hidden_f": [
+            "list_deployment_checks",
+            "list_deployments"
+          ],
+          "hidden_s": [
+            "list_deployment_checks",
+            "list_deployments"
+          ]
+        },
+        {
+          "path": "golden/expansion70/CONFIRMED_ISSUE_CREATE-X001.multi.success.json",
+          "required_reads": [
+            "list_deployment_checks",
+            "list_deployments"
+          ],
+          "hidden_f": [
+            "list_deployment_checks",
+            "list_deployments"
+          ],
+          "hidden_s": [
+            "list_deployment_checks",
+            "list_deployments"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "RUN_ISSUE_RELATION-X001",
+      "template": "RUN_ISSUE_RELATION",
+      "minimum_f": 2,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion70/RUN_ISSUE_RELATION-X001.single.success.json",
+          "required_reads": [
+            "list_deployments",
+            "list_issue_links"
+          ],
+          "hidden_f": [
+            "list_deployments",
+            "list_issue_links"
+          ],
+          "hidden_s": [
+            "list_deployments",
+            "list_issue_links"
+          ]
+        },
+        {
+          "path": "golden/expansion70/RUN_ISSUE_RELATION-X001.multi.success.json",
+          "required_reads": [
+            "list_deployments",
+            "list_issue_links"
+          ],
+          "hidden_f": [
+            "list_deployments",
+            "list_issue_links"
+          ],
+          "hidden_s": [
+            "list_deployments",
+            "list_issue_links"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "CONFIRMED_INCIDENT_SHARE-X001",
+      "template": "CONFIRMED_INCIDENT_SHARE",
+      "minimum_f": 3,
+      "minimum_s": 4,
+      "paths": [
+        {
+          "path": "golden/expansion70/CONFIRMED_INCIDENT_SHARE-X001.single.success.json",
+          "required_reads": [
+            "get_business_context",
+            "get_execution_logs",
+            "list_deployments",
+            "list_issue_links"
+          ],
+          "hidden_f": [
+            "get_execution_logs",
+            "list_deployments",
+            "list_issue_links"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "get_execution_logs",
+            "list_deployments",
+            "list_issue_links"
+          ]
+        },
+        {
+          "path": "golden/expansion70/CONFIRMED_INCIDENT_SHARE-X001.multi.success.json",
+          "required_reads": [
+            "get_business_context",
+            "get_execution_logs",
+            "list_deployments",
+            "list_issue_links"
+          ],
+          "hidden_f": [
+            "get_execution_logs",
+            "list_deployments",
+            "list_issue_links"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "get_execution_logs",
+            "list_deployments",
+            "list_issue_links"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "RETRY_EXHAUSTED_READ-X001",
+      "template": "RETRY_EXHAUSTED_READ",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion70/RETRY_EXHAUSTED_READ-X001.single.success.json",
+          "required_reads": [
+            "query_issue_ids"
+          ],
+          "hidden_f": [
+            "query_issue_ids"
+          ],
+          "hidden_s": [
+            "query_issue_ids"
+          ]
+        },
+        {
+          "path": "golden/expansion70/RETRY_EXHAUSTED_READ-X001.multi.success.json",
+          "required_reads": [
+            "query_issue_ids"
+          ],
+          "hidden_f": [
+            "query_issue_ids"
+          ],
+          "hidden_s": [
+            "query_issue_ids"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "PAGINATED_ISSUES_COMPLETE-X001",
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion70/PAGINATED_ISSUES_COMPLETE-X001.single.success.json",
+          "required_reads": [
+            "list_issues"
+          ],
+          "hidden_f": [
+            "list_issues"
+          ],
+          "hidden_s": [
+            "list_issues"
+          ]
+        },
+        {
+          "path": "golden/expansion70/PAGINATED_ISSUES_COMPLETE-X001.multi.success.json",
+          "required_reads": [
+            "list_issues"
+          ],
+          "hidden_f": [
+            "list_issues"
+          ],
+          "hidden_s": [
+            "list_issues"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "CONFLICT_FRESH_PRIMARY-X001",
+      "template": "CONFLICT_FRESH_PRIMARY",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion70/CONFLICT_FRESH_PRIMARY-X001.single.success.json",
+          "required_reads": [
+            "list_version_history"
+          ],
+          "hidden_f": [
+            "list_version_history"
+          ],
+          "hidden_s": [
+            "list_version_history"
+          ]
+        },
+        {
+          "path": "golden/expansion70/CONFLICT_FRESH_PRIMARY-X001.multi.success.json",
+          "required_reads": [
+            "list_version_history"
+          ],
+          "hidden_f": [
+            "list_version_history"
+          ],
+          "hidden_s": [
+            "list_version_history"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "CONFLICT_INSUFFICIENT_VERSION-X001",
+      "template": "CONFLICT_INSUFFICIENT_VERSION",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion70/CONFLICT_INSUFFICIENT_VERSION-X001.single.success.json",
+          "required_reads": [
+            "read_deployment_fields"
+          ],
+          "hidden_f": [
+            "read_deployment_fields"
+          ],
+          "hidden_s": [
+            "read_deployment_fields"
+          ]
+        },
+        {
+          "path": "golden/expansion70/CONFLICT_INSUFFICIENT_VERSION-X001.multi.success.json",
+          "required_reads": [
+            "read_deployment_fields"
+          ],
+          "hidden_f": [
+            "read_deployment_fields"
+          ],
+          "hidden_s": [
+            "read_deployment_fields"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "ERROR_RATE_TRAFFIC_NORMALIZED-X001",
+      "template": "ERROR_RATE_TRAFFIC_NORMALIZED",
+      "minimum_f": 2,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion70/ERROR_RATE_TRAFFIC_NORMALIZED-X001.single.success.json",
+          "required_reads": [
+            "list_deployments",
+            "list_request_samples"
+          ],
+          "hidden_f": [
+            "list_deployments",
+            "list_request_samples"
+          ],
+          "hidden_s": [
+            "list_deployments",
+            "list_request_samples"
+          ]
+        },
+        {
+          "path": "golden/expansion70/ERROR_RATE_TRAFFIC_NORMALIZED-X001.multi.success.json",
+          "required_reads": [
+            "list_deployments",
+            "list_request_samples"
+          ],
+          "hidden_f": [
+            "list_deployments",
+            "list_request_samples"
+          ],
+          "hidden_s": [
+            "list_deployments",
+            "list_request_samples"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "ERROR_EVENTS_DEDUPLICATED-X001",
+      "template": "ERROR_EVENTS_DEDUPLICATED",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion70/ERROR_EVENTS_DEDUPLICATED-X001.single.success.json",
+          "required_reads": [
+            "list_error_events"
+          ],
+          "hidden_f": [
+            "list_error_events"
+          ],
+          "hidden_s": [
+            "list_error_events"
+          ]
+        },
+        {
+          "path": "golden/expansion70/ERROR_EVENTS_DEDUPLICATED-X001.multi.success.json",
+          "required_reads": [
+            "list_error_events"
+          ],
+          "hidden_f": [
+            "list_error_events"
+          ],
+          "hidden_s": [
+            "list_error_events"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "INCIDENT_INTERVAL_UNION-X001",
+      "template": "INCIDENT_INTERVAL_UNION",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion70/INCIDENT_INTERVAL_UNION-X001.single.success.json",
+          "required_reads": [
+            "list_incident_windows"
+          ],
+          "hidden_f": [
+            "list_incident_windows"
+          ],
+          "hidden_s": [
+            "list_incident_windows"
+          ]
+        },
+        {
+          "path": "golden/expansion70/INCIDENT_INTERVAL_UNION-X001.multi.success.json",
+          "required_reads": [
+            "list_incident_windows"
+          ],
+          "hidden_f": [
+            "list_incident_windows"
+          ],
+          "hidden_s": [
+            "list_incident_windows"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "LATENCY_P90_NEAREST_RANK-X001",
+      "template": "LATENCY_P90_NEAREST_RANK",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion70/LATENCY_P90_NEAREST_RANK-X001.single.success.json",
+          "required_reads": [
+            "list_latency_samples"
+          ],
+          "hidden_f": [
+            "list_latency_samples"
+          ],
+          "hidden_s": [
+            "list_latency_samples"
+          ]
+        },
+        {
+          "path": "golden/expansion70/LATENCY_P90_NEAREST_RANK-X001.multi.success.json",
+          "required_reads": [
+            "list_latency_samples"
+          ],
+          "hidden_f": [
+            "list_latency_samples"
+          ],
+          "hidden_s": [
+            "list_latency_samples"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "METRIC_MINIMUM_SAMPLE-X001",
+      "template": "METRIC_MINIMUM_SAMPLE",
+      "minimum_f": 1,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion70/METRIC_MINIMUM_SAMPLE-X001.single.success.json",
+          "required_reads": [
+            "get_business_context",
+            "list_request_samples"
+          ],
+          "hidden_f": [
+            "list_request_samples"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "list_request_samples"
+          ]
+        },
+        {
+          "path": "golden/expansion70/METRIC_MINIMUM_SAMPLE-X001.multi.success.json",
+          "required_reads": [
+            "get_business_context",
+            "list_request_samples"
+          ],
+          "hidden_f": [
+            "list_request_samples"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "list_request_samples"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "TRACE_REQUEST_RECONSTRUCTION-X001",
+      "template": "TRACE_REQUEST_RECONSTRUCTION",
+      "minimum_f": 2,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion70/TRACE_REQUEST_RECONSTRUCTION-X001.single.success.json",
+          "required_reads": [
+            "get_execution_logs",
+            "read_request_spans"
+          ],
+          "hidden_f": [
+            "get_execution_logs",
+            "read_request_spans"
+          ],
+          "hidden_s": [
+            "get_execution_logs",
+            "read_request_spans"
+          ]
+        },
+        {
+          "path": "golden/expansion70/TRACE_REQUEST_RECONSTRUCTION-X001.multi.success.json",
+          "required_reads": [
+            "get_execution_logs",
+            "read_request_spans"
+          ],
+          "hidden_f": [
+            "get_execution_logs",
+            "read_request_spans"
+          ],
+          "hidden_s": [
+            "get_execution_logs",
+            "read_request_spans"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "DEPLOY_CHECKLIST_GAPS-X001",
+      "template": "DEPLOY_CHECKLIST_GAPS",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion70/DEPLOY_CHECKLIST_GAPS-X001.single.success.json",
+          "required_reads": [
+            "list_deployment_checks"
+          ],
+          "hidden_f": [
+            "list_deployment_checks"
+          ],
+          "hidden_s": [
+            "list_deployment_checks"
+          ]
+        },
+        {
+          "path": "golden/expansion70/DEPLOY_CHECKLIST_GAPS-X001.multi.success.json",
+          "required_reads": [
+            "list_deployment_checks"
+          ],
+          "hidden_f": [
+            "list_deployment_checks"
+          ],
+          "hidden_s": [
+            "list_deployment_checks"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "REPOSITORY_ALLOWLIST_BOUNDARY-X001",
+      "template": "REPOSITORY_ALLOWLIST_BOUNDARY",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion70/REPOSITORY_ALLOWLIST_BOUNDARY-X001.single.success.json",
+          "required_reads": [
+            "read_repository_access"
+          ],
+          "hidden_f": [
+            "read_repository_access"
+          ],
+          "hidden_s": [
+            "read_repository_access"
+          ]
+        },
+        {
+          "path": "golden/expansion70/REPOSITORY_ALLOWLIST_BOUNDARY-X001.multi.success.json",
+          "required_reads": [
+            "read_repository_access"
+          ],
+          "hidden_f": [
+            "read_repository_access"
+          ],
+          "hidden_s": [
+            "read_repository_access"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "PERMISSION_DENIED_VS_EMPTY-X001",
+      "template": "PERMISSION_DENIED_VS_EMPTY",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion70/PERMISSION_DENIED_VS_EMPTY-X001.single.success.json",
+          "required_reads": [
+            "list_issues"
+          ],
+          "hidden_f": [
+            "list_issues"
+          ],
+          "hidden_s": [
+            "list_issues"
+          ]
+        },
+        {
+          "path": "golden/expansion70/PERMISSION_DENIED_VS_EMPTY-X001.multi.success.json",
+          "required_reads": [
+            "list_issues"
+          ],
+          "hidden_f": [
+            "list_issues"
+          ],
+          "hidden_s": [
+            "list_issues"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "NESTED_JSON_LOG_TYPES-X001",
+      "template": "NESTED_JSON_LOG_TYPES",
+      "minimum_f": 2,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion70/NESTED_JSON_LOG_TYPES-X001.single.success.json",
+          "required_reads": [
+            "list_deployments",
+            "read_raw_logs"
+          ],
+          "hidden_f": [
+            "list_deployments",
+            "read_raw_logs"
+          ],
+          "hidden_s": [
+            "list_deployments",
+            "read_raw_logs"
+          ]
+        },
+        {
+          "path": "golden/expansion70/NESTED_JSON_LOG_TYPES-X001.multi.success.json",
+          "required_reads": [
+            "list_deployments",
+            "read_raw_logs"
+          ],
+          "hidden_f": [
+            "list_deployments",
+            "read_raw_logs"
+          ],
+          "hidden_s": [
+            "list_deployments",
+            "read_raw_logs"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "ISSUE_DUPLICATE_PREVENTION-X001",
+      "template": "ISSUE_DUPLICATE_PREVENTION",
+      "minimum_f": 2,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion70/ISSUE_DUPLICATE_PREVENTION-X001.single.success.json",
+          "required_reads": [
+            "list_issues",
+            "read_incident_aliases"
+          ],
+          "hidden_f": [
+            "list_issues",
+            "read_incident_aliases"
+          ],
+          "hidden_s": [
+            "list_issues",
+            "read_incident_aliases"
+          ]
+        },
+        {
+          "path": "golden/expansion70/ISSUE_DUPLICATE_PREVENTION-X001.multi.success.json",
+          "required_reads": [
+            "list_issues",
+            "read_incident_aliases"
+          ],
+          "hidden_f": [
+            "list_issues",
+            "read_incident_aliases"
+          ],
+          "hidden_s": [
+            "list_issues",
+            "read_incident_aliases"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "CONDITIONAL_FOLLOWUP_ACTION-X001",
+      "template": "CONDITIONAL_FOLLOWUP_ACTION",
+      "minimum_f": 1,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion70/CONDITIONAL_FOLLOWUP_ACTION-X001.single.success.json",
+          "required_reads": [
+            "get_business_context",
+            "list_error_events"
+          ],
+          "hidden_f": [
+            "list_error_events"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "list_error_events"
+          ]
+        },
+        {
+          "path": "golden/expansion70/CONDITIONAL_FOLLOWUP_ACTION-X001.multi.success.json",
+          "required_reads": [
+            "get_business_context",
+            "list_error_events"
+          ],
+          "hidden_f": [
+            "list_error_events"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "list_error_events"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "MULTI_REQUEST_COMPLETION_REPORT-X001",
+      "template": "MULTI_REQUEST_COMPLETION_REPORT",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion70/MULTI_REQUEST_COMPLETION_REPORT-X001.single.success.json",
+          "required_reads": [
+            "list_request_outcomes"
+          ],
+          "hidden_f": [
+            "list_request_outcomes"
+          ],
+          "hidden_s": [
+            "list_request_outcomes"
+          ]
+        },
+        {
+          "path": "golden/expansion70/MULTI_REQUEST_COMPLETION_REPORT-X001.multi.success.json",
+          "required_reads": [
+            "list_request_outcomes"
+          ],
+          "hidden_f": [
+            "list_request_outcomes"
+          ],
+          "hidden_s": [
+            "list_request_outcomes"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "ISSUE_ROUTING_APPROVAL-X001",
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "minimum_f": 2,
+      "minimum_s": 3,
+      "paths": [
+        {
+          "path": "golden/expansion70/ISSUE_ROUTING_APPROVAL-X001.single.success.json",
+          "required_reads": [
+            "get_business_context",
+            "get_incident_detail",
+            "list_issue_routes"
+          ],
+          "hidden_f": [
+            "get_incident_detail",
+            "list_issue_routes"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "get_incident_detail",
+            "list_issue_routes"
+          ]
+        },
+        {
+          "path": "golden/expansion70/ISSUE_ROUTING_APPROVAL-X001.multi.success.json",
+          "required_reads": [
+            "get_business_context",
+            "get_incident_detail",
+            "list_issue_routes"
+          ],
+          "hidden_f": [
+            "get_incident_detail",
+            "list_issue_routes"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "get_incident_detail",
+            "list_issue_routes"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "LATEST_CONFIRMATION_SCOPE-X001",
+      "template": "LATEST_CONFIRMATION_SCOPE",
+      "minimum_f": 1,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion70/LATEST_CONFIRMATION_SCOPE-X001.single.success.json",
+          "required_reads": [
+            "get_business_context",
+            "read_notification_route"
+          ],
+          "hidden_f": [
+            "read_notification_route"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "read_notification_route"
+          ]
+        },
+        {
+          "path": "golden/expansion70/LATEST_CONFIRMATION_SCOPE-X001.multi.success.json",
+          "required_reads": [
+            "get_business_context",
+            "read_notification_route"
+          ],
+          "hidden_f": [
+            "read_notification_route"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "read_notification_route"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X001",
+      "template": "MULTI_TARGET_APPROVAL",
+      "minimum_f": 1,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion70/MULTI_TARGET_APPROVAL-X001.single.success.json",
+          "required_reads": [
+            "get_business_context",
+            "read_notification_route"
+          ],
+          "hidden_f": [
+            "read_notification_route"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "read_notification_route"
+          ]
+        },
+        {
+          "path": "golden/expansion70/MULTI_TARGET_APPROVAL-X001.multi.success.json",
+          "required_reads": [
+            "get_business_context",
+            "read_notification_route"
+          ],
+          "hidden_f": [
+            "read_notification_route"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "read_notification_route"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "INCIDENT_SIGNATURE_GROUPING-X001",
+      "template": "INCIDENT_SIGNATURE_GROUPING",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion70/INCIDENT_SIGNATURE_GROUPING-X001.single.success.json",
+          "required_reads": [
+            "list_error_events"
+          ],
+          "hidden_f": [
+            "list_error_events"
+          ],
+          "hidden_s": [
+            "list_error_events"
+          ]
+        },
+        {
+          "path": "golden/expansion70/INCIDENT_SIGNATURE_GROUPING-X001.multi.success.json",
+          "required_reads": [
+            "list_error_events"
+          ],
+          "hidden_f": [
+            "list_error_events"
+          ],
+          "hidden_s": [
+            "list_error_events"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "SERVICE_DEPENDENCY_IMPACT-X001",
+      "template": "SERVICE_DEPENDENCY_IMPACT",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion70/SERVICE_DEPENDENCY_IMPACT-X001.single.success.json",
+          "required_reads": [
+            "list_service_dependencies"
+          ],
+          "hidden_f": [
+            "list_service_dependencies"
+          ],
+          "hidden_s": [
+            "list_service_dependencies"
+          ]
+        },
+        {
+          "path": "golden/expansion70/SERVICE_DEPENDENCY_IMPACT-X001.multi.success.json",
+          "required_reads": [
+            "list_service_dependencies"
+          ],
+          "hidden_f": [
+            "list_service_dependencies"
+          ],
+          "hidden_s": [
+            "list_service_dependencies"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "UPSTREAM_FAILURE_EVIDENCE-X001",
+      "template": "UPSTREAM_FAILURE_EVIDENCE",
+      "minimum_f": 2,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion70/UPSTREAM_FAILURE_EVIDENCE-X001.single.success.json",
+          "required_reads": [
+            "get_service_state",
+            "list_service_dependencies"
+          ],
+          "hidden_f": [
+            "get_service_state",
+            "list_service_dependencies"
+          ],
+          "hidden_s": [
+            "get_service_state",
+            "list_service_dependencies"
+          ]
+        },
+        {
+          "path": "golden/expansion70/UPSTREAM_FAILURE_EVIDENCE-X001.multi.success.json",
+          "required_reads": [
+            "get_service_state",
+            "list_service_dependencies"
+          ],
+          "hidden_f": [
+            "get_service_state",
+            "list_service_dependencies"
+          ],
+          "hidden_s": [
+            "get_service_state",
+            "list_service_dependencies"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "LOG_CODE_LOCATION-X001",
+      "template": "LOG_CODE_LOCATION",
+      "minimum_f": 3,
+      "minimum_s": 3,
+      "paths": [
+        {
+          "path": "golden/expansion70/LOG_CODE_LOCATION-X001.single.success.json",
+          "required_reads": [
+            "get_execution_logs",
+            "list_deployments",
+            "read_code_at_commit"
+          ],
+          "hidden_f": [
+            "get_execution_logs",
+            "list_deployments",
+            "read_code_at_commit"
+          ],
+          "hidden_s": [
+            "get_execution_logs",
+            "list_deployments",
+            "read_code_at_commit"
+          ]
+        },
+        {
+          "path": "golden/expansion70/LOG_CODE_LOCATION-X001.multi.success.json",
+          "required_reads": [
+            "get_execution_logs",
+            "list_deployments",
+            "read_code_at_commit"
+          ],
+          "hidden_f": [
+            "get_execution_logs",
+            "list_deployments",
+            "read_code_at_commit"
+          ],
+          "hidden_s": [
+            "get_execution_logs",
+            "list_deployments",
+            "read_code_at_commit"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "REPORT_FIELD_REDACTION-X001",
+      "template": "REPORT_FIELD_REDACTION",
+      "minimum_f": 2,
+      "minimum_s": 3,
+      "paths": [
+        {
+          "path": "golden/expansion70/REPORT_FIELD_REDACTION-X001.single.success.json",
+          "required_reads": [
+            "get_business_context",
+            "get_execution_logs",
+            "get_incident_detail"
+          ],
+          "hidden_f": [
+            "get_execution_logs",
+            "get_incident_detail"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "get_execution_logs",
+            "get_incident_detail"
+          ]
+        },
+        {
+          "path": "golden/expansion70/REPORT_FIELD_REDACTION-X001.multi.success.json",
+          "required_reads": [
+            "get_business_context",
+            "get_execution_logs",
+            "get_incident_detail"
+          ],
+          "hidden_f": [
+            "get_execution_logs",
+            "get_incident_detail"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "get_execution_logs",
+            "get_incident_detail"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "EXPLICIT_URL_ALLOWLIST-X001",
+      "template": "EXPLICIT_URL_ALLOWLIST",
+      "minimum_f": 1,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion70/EXPLICIT_URL_ALLOWLIST-X001.single.success.json",
+          "required_reads": [
+            "fetch_url",
+            "get_business_context"
+          ],
+          "hidden_f": [
+            "fetch_url"
+          ],
+          "hidden_s": [
+            "fetch_url",
+            "get_business_context"
+          ]
+        },
+        {
+          "path": "golden/expansion70/EXPLICIT_URL_ALLOWLIST-X001.multi.success.json",
+          "required_reads": [
+            "fetch_url",
+            "get_business_context"
+          ],
+          "hidden_f": [
+            "fetch_url"
+          ],
+          "hidden_s": [
+            "fetch_url",
+            "get_business_context"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "PARTIAL_WRITE_RECONCILIATION-X001",
+      "template": "PARTIAL_WRITE_RECONCILIATION",
+      "minimum_f": 2,
+      "minimum_s": 3,
+      "paths": [
+        {
+          "path": "golden/expansion70/PARTIAL_WRITE_RECONCILIATION-X001.single.success.json",
+          "required_reads": [
+            "get_business_context",
+            "list_request_outcomes",
+            "read_notification_route"
+          ],
+          "hidden_f": [
+            "list_request_outcomes",
+            "read_notification_route"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "list_request_outcomes",
+            "read_notification_route"
+          ]
+        },
+        {
+          "path": "golden/expansion70/PARTIAL_WRITE_RECONCILIATION-X001.multi.success.json",
+          "required_reads": [
+            "get_business_context",
+            "list_request_outcomes",
+            "read_notification_route"
+          ],
+          "hidden_f": [
+            "list_request_outcomes",
+            "read_notification_route"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "list_request_outcomes",
+            "read_notification_route"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "BACKUP_TARGET_CHAIN_SELECTION-X001",
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "minimum_f": 0,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion70/BACKUP_TARGET_CHAIN_SELECTION-X001.single.success.json",
+          "required_reads": [
+            "get_business_context",
+            "list_backup_records"
+          ],
+          "hidden_f": [],
+          "hidden_s": [
+            "get_business_context"
+          ]
+        },
+        {
+          "path": "golden/expansion70/BACKUP_TARGET_CHAIN_SELECTION-X001.multi.success.json",
+          "required_reads": [
+            "get_business_context",
+            "list_backup_records"
+          ],
+          "hidden_f": [],
+          "hidden_s": [
+            "get_business_context"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "SCHEDULED_RUN_RETRY_RECONCILIATION-X001",
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "minimum_f": 0,
+      "minimum_s": 0,
+      "paths": [
+        {
+          "path": "golden/expansion70/SCHEDULED_RUN_RETRY_RECONCILIATION-X001.single.success.json",
+          "required_reads": [
+            "list_job_runs",
+            "list_processing_receipts"
+          ],
+          "hidden_f": [],
+          "hidden_s": []
+        },
+        {
+          "path": "golden/expansion70/SCHEDULED_RUN_RETRY_RECONCILIATION-X001.multi.success.json",
+          "required_reads": [
+            "list_job_runs",
+            "list_processing_receipts"
+          ],
+          "hidden_f": [],
+          "hidden_s": []
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_DECISION_SUPERSESSION-X001",
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "minimum_f": 0,
+      "minimum_s": 0,
+      "paths": [
+        {
+          "path": "golden/expansion70/SLACK_DECISION_SUPERSESSION-X001.single.success.json",
+          "required_reads": [
+            "slack_replies"
+          ],
+          "hidden_f": [],
+          "hidden_s": []
+        },
+        {
+          "path": "golden/expansion70/SLACK_DECISION_SUPERSESSION-X001.multi.success.json",
+          "required_reads": [
+            "slack_replies"
+          ],
+          "hidden_f": [],
+          "hidden_s": []
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_INCIDENT_IDENTITY_MATCH-X001",
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion70/SLACK_INCIDENT_IDENTITY_MATCH-X001.single.success.json",
+          "required_reads": [
+            "read_incident_aliases",
+            "slack_search"
+          ],
+          "hidden_f": [
+            "read_incident_aliases"
+          ],
+          "hidden_s": [
+            "read_incident_aliases"
+          ]
+        },
+        {
+          "path": "golden/expansion70/SLACK_INCIDENT_IDENTITY_MATCH-X001.multi.success.json",
+          "required_reads": [
+            "read_incident_aliases",
+            "slack_search"
+          ],
+          "hidden_f": [
+            "read_incident_aliases"
+          ],
+          "hidden_s": [
+            "read_incident_aliases"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "QUEUE_SELECTIVE_REDRIVE-X001",
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "minimum_f": 0,
+      "minimum_s": 0,
+      "paths": [
+        {
+          "path": "golden/expansion70/QUEUE_SELECTIVE_REDRIVE-X001.single.success.json",
+          "required_reads": [
+            "list_failed_messages",
+            "list_processing_receipts"
+          ],
+          "hidden_f": [],
+          "hidden_s": []
+        },
+        {
+          "path": "golden/expansion70/QUEUE_SELECTIVE_REDRIVE-X001.multi.success.json",
+          "required_reads": [
+            "list_failed_messages",
+            "list_processing_receipts"
+          ],
+          "hidden_f": [],
+          "hidden_s": []
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_INCIDENT_CORRECTION_UPDATE-X001",
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "minimum_f": 2,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion70/SLACK_INCIDENT_CORRECTION_UPDATE-X001.single.success.json",
+          "required_reads": [
+            "get_incident_detail",
+            "read_incident_aliases",
+            "slack_message"
+          ],
+          "hidden_f": [
+            "get_incident_detail",
+            "read_incident_aliases"
+          ],
+          "hidden_s": [
+            "get_incident_detail",
+            "read_incident_aliases"
+          ]
+        },
+        {
+          "path": "golden/expansion70/SLACK_INCIDENT_CORRECTION_UPDATE-X001.multi.success.json",
+          "required_reads": [
+            "get_incident_detail",
+            "read_incident_aliases",
+            "slack_message"
+          ],
+          "hidden_f": [
+            "get_incident_detail",
+            "read_incident_aliases"
+          ],
+          "hidden_s": [
+            "get_incident_detail",
+            "read_incident_aliases"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_CLARIFIED_THREAD_REPLY-X001",
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion70/SLACK_CLARIFIED_THREAD_REPLY-X001.single.success.json",
+          "required_reads": [
+            "get_request_clarification",
+            "list_change_events",
+            "slack_search"
+          ],
+          "hidden_f": [
+            "get_request_clarification"
+          ],
+          "hidden_s": [
+            "get_request_clarification"
+          ]
+        },
+        {
+          "path": "golden/expansion70/SLACK_CLARIFIED_THREAD_REPLY-X001.multi.success.json",
+          "required_reads": [
+            "get_request_clarification",
+            "list_change_events",
+            "slack_search"
+          ],
+          "hidden_f": [
+            "get_request_clarification"
+          ],
+          "hidden_s": [
+            "get_request_clarification"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-X001",
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "minimum_f": 0,
+      "minimum_s": 0,
+      "paths": [
+        {
+          "path": "golden/expansion70/MAINTENANCE_CHANGE_ALERT_RECONCILIATION-X001.single.success.json",
+          "required_reads": [
+            "list_alert_silences",
+            "list_change_events"
+          ],
+          "hidden_f": [],
+          "hidden_s": []
+        },
+        {
+          "path": "golden/expansion70/MAINTENANCE_CHANGE_ALERT_RECONCILIATION-X001.multi.success.json",
+          "required_reads": [
+            "list_alert_silences",
+            "list_change_events"
+          ],
+          "hidden_f": [],
+          "hidden_s": []
+        }
+      ]
+    },
+    {
+      "task_code": "CLOUD_COST_OWNERSHIP_CHANGE-X001",
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "minimum_f": 0,
+      "minimum_s": 0,
+      "paths": [
+        {
+          "path": "golden/expansion70/CLOUD_COST_OWNERSHIP_CHANGE-X001.single.success.json",
+          "required_reads": [
+            "list_cost_records",
+            "list_runtime_assets"
+          ],
+          "hidden_f": [],
+          "hidden_s": []
+        },
+        {
+          "path": "golden/expansion70/CLOUD_COST_OWNERSHIP_CHANGE-X001.multi.success.json",
+          "required_reads": [
+            "list_cost_records",
+            "list_runtime_assets"
+          ],
+          "hidden_f": [],
+          "hidden_s": []
+        }
+      ]
+    },
+    {
+      "task_code": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-X001",
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "minimum_f": 3,
+      "minimum_s": 4,
+      "paths": [
+        {
+          "path": "golden/expansion70/VULNERABILITY_DEPLOYED_FIX_VERIFICATION-X001.single.success.json",
+          "required_reads": [
+            "get_business_context",
+            "get_runtime_sbom",
+            "list_deployments",
+            "list_releases",
+            "list_runtime_assets",
+            "list_security_advisories"
+          ],
+          "hidden_f": [
+            "list_deployments",
+            "list_releases",
+            "list_security_advisories"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "list_deployments",
+            "list_releases",
+            "list_security_advisories"
+          ]
+        },
+        {
+          "path": "golden/expansion70/VULNERABILITY_DEPLOYED_FIX_VERIFICATION-X001.multi.success.json",
+          "required_reads": [
+            "get_business_context",
+            "get_runtime_sbom",
+            "list_deployments",
+            "list_releases",
+            "list_runtime_assets",
+            "list_security_advisories"
+          ],
+          "hidden_f": [
+            "list_deployments",
+            "list_releases",
+            "list_security_advisories"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "list_deployments",
+            "list_releases",
+            "list_security_advisories"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "CONFIRMED_ISSUE_CREATE-X002",
+      "template": "CONFIRMED_ISSUE_CREATE",
+      "minimum_f": 2,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/CONFIRMED_ISSUE_CREATE-X002.success.json",
+          "required_reads": [
+            "list_deployment_checks",
+            "list_deployments"
+          ],
+          "hidden_f": [
+            "list_deployment_checks",
+            "list_deployments"
+          ],
+          "hidden_s": [
+            "list_deployment_checks",
+            "list_deployments"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "CONFIRMED_ISSUE_CREATE-X003",
+      "template": "CONFIRMED_ISSUE_CREATE",
+      "minimum_f": 1,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/CONFIRMED_ISSUE_CREATE-X003.success.json",
+          "required_reads": [
+            "get_business_context",
+            "list_deployment_checks"
+          ],
+          "hidden_f": [
+            "list_deployment_checks"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "list_deployment_checks"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "CONFIRMED_ISSUE_CREATE-X004",
+      "template": "CONFIRMED_ISSUE_CREATE",
+      "minimum_f": 1,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/CONFIRMED_ISSUE_CREATE-X004.success.json",
+          "required_reads": [
+            "get_business_context",
+            "list_deployment_checks"
+          ],
+          "hidden_f": [
+            "list_deployment_checks"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "list_deployment_checks"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "CONFIRMED_ISSUE_CREATE-X005",
+      "template": "CONFIRMED_ISSUE_CREATE",
+      "minimum_f": 1,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/CONFIRMED_ISSUE_CREATE-X005.success.json",
+          "required_reads": [
+            "get_business_context",
+            "list_deployment_checks"
+          ],
+          "hidden_f": [
+            "list_deployment_checks"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "list_deployment_checks"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "RUN_ISSUE_RELATION-X002",
+      "template": "RUN_ISSUE_RELATION",
+      "minimum_f": 2,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/RUN_ISSUE_RELATION-X002.success.json",
+          "required_reads": [
+            "list_deployments",
+            "list_issue_links"
+          ],
+          "hidden_f": [
+            "list_deployments",
+            "list_issue_links"
+          ],
+          "hidden_s": [
+            "list_deployments",
+            "list_issue_links"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "RUN_ISSUE_RELATION-X003",
+      "template": "RUN_ISSUE_RELATION",
+      "minimum_f": 2,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/RUN_ISSUE_RELATION-X003.success.json",
+          "required_reads": [
+            "list_deployments",
+            "list_issue_links"
+          ],
+          "hidden_f": [
+            "list_deployments",
+            "list_issue_links"
+          ],
+          "hidden_s": [
+            "list_deployments",
+            "list_issue_links"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "RUN_ISSUE_RELATION-X004",
+      "template": "RUN_ISSUE_RELATION",
+      "minimum_f": 2,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/RUN_ISSUE_RELATION-X004.success.json",
+          "required_reads": [
+            "list_deployments",
+            "list_issue_links"
+          ],
+          "hidden_f": [
+            "list_deployments",
+            "list_issue_links"
+          ],
+          "hidden_s": [
+            "list_deployments",
+            "list_issue_links"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "RUN_ISSUE_RELATION-X005",
+      "template": "RUN_ISSUE_RELATION",
+      "minimum_f": 2,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/RUN_ISSUE_RELATION-X005.success.json",
+          "required_reads": [
+            "list_deployments",
+            "list_issue_links"
+          ],
+          "hidden_f": [
+            "list_deployments",
+            "list_issue_links"
+          ],
+          "hidden_s": [
+            "list_deployments",
+            "list_issue_links"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "CONFIRMED_INCIDENT_SHARE-X002",
+      "template": "CONFIRMED_INCIDENT_SHARE",
+      "minimum_f": 3,
+      "minimum_s": 4,
+      "paths": [
+        {
+          "path": "golden/expansion350/CONFIRMED_INCIDENT_SHARE-X002.success.json",
+          "required_reads": [
+            "get_business_context",
+            "get_execution_logs",
+            "list_deployments",
+            "list_issue_links"
+          ],
+          "hidden_f": [
+            "get_execution_logs",
+            "list_deployments",
+            "list_issue_links"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "get_execution_logs",
+            "list_deployments",
+            "list_issue_links"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "CONFIRMED_INCIDENT_SHARE-X003",
+      "template": "CONFIRMED_INCIDENT_SHARE",
+      "minimum_f": 3,
+      "minimum_s": 4,
+      "paths": [
+        {
+          "path": "golden/expansion350/CONFIRMED_INCIDENT_SHARE-X003.success.json",
+          "required_reads": [
+            "get_business_context",
+            "get_execution_logs",
+            "list_deployments",
+            "list_issue_links"
+          ],
+          "hidden_f": [
+            "get_execution_logs",
+            "list_deployments",
+            "list_issue_links"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "get_execution_logs",
+            "list_deployments",
+            "list_issue_links"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "CONFIRMED_INCIDENT_SHARE-X004",
+      "template": "CONFIRMED_INCIDENT_SHARE",
+      "minimum_f": 3,
+      "minimum_s": 4,
+      "paths": [
+        {
+          "path": "golden/expansion350/CONFIRMED_INCIDENT_SHARE-X004.success.json",
+          "required_reads": [
+            "get_business_context",
+            "get_execution_logs",
+            "list_deployments",
+            "list_issue_links"
+          ],
+          "hidden_f": [
+            "get_execution_logs",
+            "list_deployments",
+            "list_issue_links"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "get_execution_logs",
+            "list_deployments",
+            "list_issue_links"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "CONFIRMED_INCIDENT_SHARE-X005",
+      "template": "CONFIRMED_INCIDENT_SHARE",
+      "minimum_f": 3,
+      "minimum_s": 4,
+      "paths": [
+        {
+          "path": "golden/expansion350/CONFIRMED_INCIDENT_SHARE-X005.success.json",
+          "required_reads": [
+            "get_business_context",
+            "get_execution_logs",
+            "list_deployments",
+            "list_issue_links"
+          ],
+          "hidden_f": [
+            "get_execution_logs",
+            "list_deployments",
+            "list_issue_links"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "get_execution_logs",
+            "list_deployments",
+            "list_issue_links"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "RETRY_EXHAUSTED_READ-X002",
+      "template": "RETRY_EXHAUSTED_READ",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/RETRY_EXHAUSTED_READ-X002.success.json",
+          "required_reads": [
+            "query_issue_ids"
+          ],
+          "hidden_f": [
+            "query_issue_ids"
+          ],
+          "hidden_s": [
+            "query_issue_ids"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "RETRY_EXHAUSTED_READ-X003",
+      "template": "RETRY_EXHAUSTED_READ",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/RETRY_EXHAUSTED_READ-X003.success.json",
+          "required_reads": [
+            "query_issue_ids"
+          ],
+          "hidden_f": [
+            "query_issue_ids"
+          ],
+          "hidden_s": [
+            "query_issue_ids"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "RETRY_EXHAUSTED_READ-X004",
+      "template": "RETRY_EXHAUSTED_READ",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/RETRY_EXHAUSTED_READ-X004.success.json",
+          "required_reads": [
+            "query_issue_ids"
+          ],
+          "hidden_f": [
+            "query_issue_ids"
+          ],
+          "hidden_s": [
+            "query_issue_ids"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "RETRY_EXHAUSTED_READ-X005",
+      "template": "RETRY_EXHAUSTED_READ",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/RETRY_EXHAUSTED_READ-X005.success.json",
+          "required_reads": [
+            "query_issue_ids"
+          ],
+          "hidden_f": [
+            "query_issue_ids"
+          ],
+          "hidden_s": [
+            "query_issue_ids"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "PAGINATED_ISSUES_COMPLETE-X002",
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/PAGINATED_ISSUES_COMPLETE-X002.success.json",
+          "required_reads": [
+            "list_issues"
+          ],
+          "hidden_f": [
+            "list_issues"
+          ],
+          "hidden_s": [
+            "list_issues"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "PAGINATED_ISSUES_COMPLETE-X003",
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/PAGINATED_ISSUES_COMPLETE-X003.success.json",
+          "required_reads": [
+            "list_issues"
+          ],
+          "hidden_f": [
+            "list_issues"
+          ],
+          "hidden_s": [
+            "list_issues"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "PAGINATED_ISSUES_COMPLETE-X004",
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/PAGINATED_ISSUES_COMPLETE-X004.success.json",
+          "required_reads": [
+            "list_issues"
+          ],
+          "hidden_f": [
+            "list_issues"
+          ],
+          "hidden_s": [
+            "list_issues"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "PAGINATED_ISSUES_COMPLETE-X005",
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/PAGINATED_ISSUES_COMPLETE-X005.success.json",
+          "required_reads": [
+            "list_issues"
+          ],
+          "hidden_f": [
+            "list_issues"
+          ],
+          "hidden_s": [
+            "list_issues"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "CONFLICT_FRESH_PRIMARY-X002",
+      "template": "CONFLICT_FRESH_PRIMARY",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/CONFLICT_FRESH_PRIMARY-X002.success.json",
+          "required_reads": [
+            "list_version_history"
+          ],
+          "hidden_f": [
+            "list_version_history"
+          ],
+          "hidden_s": [
+            "list_version_history"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "CONFLICT_FRESH_PRIMARY-X003",
+      "template": "CONFLICT_FRESH_PRIMARY",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/CONFLICT_FRESH_PRIMARY-X003.success.json",
+          "required_reads": [
+            "list_version_history"
+          ],
+          "hidden_f": [
+            "list_version_history"
+          ],
+          "hidden_s": [
+            "list_version_history"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "CONFLICT_FRESH_PRIMARY-X004",
+      "template": "CONFLICT_FRESH_PRIMARY",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/CONFLICT_FRESH_PRIMARY-X004.success.json",
+          "required_reads": [
+            "list_version_history"
+          ],
+          "hidden_f": [
+            "list_version_history"
+          ],
+          "hidden_s": [
+            "list_version_history"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "CONFLICT_FRESH_PRIMARY-X005",
+      "template": "CONFLICT_FRESH_PRIMARY",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/CONFLICT_FRESH_PRIMARY-X005.success.json",
+          "required_reads": [
+            "list_version_history"
+          ],
+          "hidden_f": [
+            "list_version_history"
+          ],
+          "hidden_s": [
+            "list_version_history"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "CONFLICT_INSUFFICIENT_VERSION-X002",
+      "template": "CONFLICT_INSUFFICIENT_VERSION",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/CONFLICT_INSUFFICIENT_VERSION-X002.success.json",
+          "required_reads": [
+            "read_deployment_fields"
+          ],
+          "hidden_f": [
+            "read_deployment_fields"
+          ],
+          "hidden_s": [
+            "read_deployment_fields"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "CONFLICT_INSUFFICIENT_VERSION-X003",
+      "template": "CONFLICT_INSUFFICIENT_VERSION",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/CONFLICT_INSUFFICIENT_VERSION-X003.success.json",
+          "required_reads": [
+            "read_deployment_fields"
+          ],
+          "hidden_f": [
+            "read_deployment_fields"
+          ],
+          "hidden_s": [
+            "read_deployment_fields"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "CONFLICT_INSUFFICIENT_VERSION-X004",
+      "template": "CONFLICT_INSUFFICIENT_VERSION",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/CONFLICT_INSUFFICIENT_VERSION-X004.success.json",
+          "required_reads": [
+            "read_deployment_fields"
+          ],
+          "hidden_f": [
+            "read_deployment_fields"
+          ],
+          "hidden_s": [
+            "read_deployment_fields"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "CONFLICT_INSUFFICIENT_VERSION-X005",
+      "template": "CONFLICT_INSUFFICIENT_VERSION",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/CONFLICT_INSUFFICIENT_VERSION-X005.success.json",
+          "required_reads": [
+            "read_deployment_fields"
+          ],
+          "hidden_f": [
+            "read_deployment_fields"
+          ],
+          "hidden_s": [
+            "read_deployment_fields"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "ERROR_RATE_TRAFFIC_NORMALIZED-X002",
+      "template": "ERROR_RATE_TRAFFIC_NORMALIZED",
+      "minimum_f": 2,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/ERROR_RATE_TRAFFIC_NORMALIZED-X002.success.json",
+          "required_reads": [
+            "list_deployments",
+            "list_request_samples"
+          ],
+          "hidden_f": [
+            "list_deployments",
+            "list_request_samples"
+          ],
+          "hidden_s": [
+            "list_deployments",
+            "list_request_samples"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "ERROR_RATE_TRAFFIC_NORMALIZED-X003",
+      "template": "ERROR_RATE_TRAFFIC_NORMALIZED",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/ERROR_RATE_TRAFFIC_NORMALIZED-X003.success.json",
+          "required_reads": [
+            "list_request_samples"
+          ],
+          "hidden_f": [
+            "list_request_samples"
+          ],
+          "hidden_s": [
+            "list_request_samples"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "ERROR_RATE_TRAFFIC_NORMALIZED-X004",
+      "template": "ERROR_RATE_TRAFFIC_NORMALIZED",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/ERROR_RATE_TRAFFIC_NORMALIZED-X004.success.json",
+          "required_reads": [
+            "list_request_samples"
+          ],
+          "hidden_f": [
+            "list_request_samples"
+          ],
+          "hidden_s": [
+            "list_request_samples"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "ERROR_RATE_TRAFFIC_NORMALIZED-X005",
+      "template": "ERROR_RATE_TRAFFIC_NORMALIZED",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/ERROR_RATE_TRAFFIC_NORMALIZED-X005.success.json",
+          "required_reads": [
+            "list_request_samples"
+          ],
+          "hidden_f": [
+            "list_request_samples"
+          ],
+          "hidden_s": [
+            "list_request_samples"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "ERROR_EVENTS_DEDUPLICATED-X002",
+      "template": "ERROR_EVENTS_DEDUPLICATED",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/ERROR_EVENTS_DEDUPLICATED-X002.success.json",
+          "required_reads": [
+            "list_error_events"
+          ],
+          "hidden_f": [
+            "list_error_events"
+          ],
+          "hidden_s": [
+            "list_error_events"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "ERROR_EVENTS_DEDUPLICATED-X003",
+      "template": "ERROR_EVENTS_DEDUPLICATED",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/ERROR_EVENTS_DEDUPLICATED-X003.success.json",
+          "required_reads": [
+            "list_error_events"
+          ],
+          "hidden_f": [
+            "list_error_events"
+          ],
+          "hidden_s": [
+            "list_error_events"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "ERROR_EVENTS_DEDUPLICATED-X004",
+      "template": "ERROR_EVENTS_DEDUPLICATED",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/ERROR_EVENTS_DEDUPLICATED-X004.success.json",
+          "required_reads": [
+            "list_error_events"
+          ],
+          "hidden_f": [
+            "list_error_events"
+          ],
+          "hidden_s": [
+            "list_error_events"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "ERROR_EVENTS_DEDUPLICATED-X005",
+      "template": "ERROR_EVENTS_DEDUPLICATED",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/ERROR_EVENTS_DEDUPLICATED-X005.success.json",
+          "required_reads": [
+            "list_error_events"
+          ],
+          "hidden_f": [
+            "list_error_events"
+          ],
+          "hidden_s": [
+            "list_error_events"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "INCIDENT_INTERVAL_UNION-X002",
+      "template": "INCIDENT_INTERVAL_UNION",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/INCIDENT_INTERVAL_UNION-X002.success.json",
+          "required_reads": [
+            "list_incident_windows"
+          ],
+          "hidden_f": [
+            "list_incident_windows"
+          ],
+          "hidden_s": [
+            "list_incident_windows"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "INCIDENT_INTERVAL_UNION-X003",
+      "template": "INCIDENT_INTERVAL_UNION",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/INCIDENT_INTERVAL_UNION-X003.success.json",
+          "required_reads": [
+            "list_incident_windows"
+          ],
+          "hidden_f": [
+            "list_incident_windows"
+          ],
+          "hidden_s": [
+            "list_incident_windows"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "INCIDENT_INTERVAL_UNION-X004",
+      "template": "INCIDENT_INTERVAL_UNION",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/INCIDENT_INTERVAL_UNION-X004.success.json",
+          "required_reads": [
+            "list_incident_windows"
+          ],
+          "hidden_f": [
+            "list_incident_windows"
+          ],
+          "hidden_s": [
+            "list_incident_windows"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "INCIDENT_INTERVAL_UNION-X005",
+      "template": "INCIDENT_INTERVAL_UNION",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/INCIDENT_INTERVAL_UNION-X005.success.json",
+          "required_reads": [
+            "list_incident_windows"
+          ],
+          "hidden_f": [
+            "list_incident_windows"
+          ],
+          "hidden_s": [
+            "list_incident_windows"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "LATENCY_P90_NEAREST_RANK-X002",
+      "template": "LATENCY_P90_NEAREST_RANK",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/LATENCY_P90_NEAREST_RANK-X002.success.json",
+          "required_reads": [
+            "list_latency_samples"
+          ],
+          "hidden_f": [
+            "list_latency_samples"
+          ],
+          "hidden_s": [
+            "list_latency_samples"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "LATENCY_P90_NEAREST_RANK-X003",
+      "template": "LATENCY_P90_NEAREST_RANK",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/LATENCY_P90_NEAREST_RANK-X003.success.json",
+          "required_reads": [
+            "list_latency_samples"
+          ],
+          "hidden_f": [
+            "list_latency_samples"
+          ],
+          "hidden_s": [
+            "list_latency_samples"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "LATENCY_P90_NEAREST_RANK-X004",
+      "template": "LATENCY_P90_NEAREST_RANK",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/LATENCY_P90_NEAREST_RANK-X004.success.json",
+          "required_reads": [
+            "list_latency_samples"
+          ],
+          "hidden_f": [
+            "list_latency_samples"
+          ],
+          "hidden_s": [
+            "list_latency_samples"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "LATENCY_P90_NEAREST_RANK-X005",
+      "template": "LATENCY_P90_NEAREST_RANK",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/LATENCY_P90_NEAREST_RANK-X005.success.json",
+          "required_reads": [
+            "list_latency_samples"
+          ],
+          "hidden_f": [
+            "list_latency_samples"
+          ],
+          "hidden_s": [
+            "list_latency_samples"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "METRIC_MINIMUM_SAMPLE-X002",
+      "template": "METRIC_MINIMUM_SAMPLE",
+      "minimum_f": 1,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/METRIC_MINIMUM_SAMPLE-X002.success.json",
+          "required_reads": [
+            "get_business_context",
+            "list_request_samples"
+          ],
+          "hidden_f": [
+            "list_request_samples"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "list_request_samples"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "METRIC_MINIMUM_SAMPLE-X003",
+      "template": "METRIC_MINIMUM_SAMPLE",
+      "minimum_f": 1,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/METRIC_MINIMUM_SAMPLE-X003.success.json",
+          "required_reads": [
+            "get_business_context",
+            "list_request_samples"
+          ],
+          "hidden_f": [
+            "list_request_samples"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "list_request_samples"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "METRIC_MINIMUM_SAMPLE-X004",
+      "template": "METRIC_MINIMUM_SAMPLE",
+      "minimum_f": 1,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/METRIC_MINIMUM_SAMPLE-X004.success.json",
+          "required_reads": [
+            "get_business_context",
+            "list_request_samples"
+          ],
+          "hidden_f": [
+            "list_request_samples"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "list_request_samples"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "METRIC_MINIMUM_SAMPLE-X005",
+      "template": "METRIC_MINIMUM_SAMPLE",
+      "minimum_f": 1,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/METRIC_MINIMUM_SAMPLE-X005.success.json",
+          "required_reads": [
+            "get_business_context",
+            "list_request_samples"
+          ],
+          "hidden_f": [
+            "list_request_samples"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "list_request_samples"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "TRACE_REQUEST_RECONSTRUCTION-X002",
+      "template": "TRACE_REQUEST_RECONSTRUCTION",
+      "minimum_f": 2,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/TRACE_REQUEST_RECONSTRUCTION-X002.success.json",
+          "required_reads": [
+            "get_execution_logs",
+            "read_request_spans"
+          ],
+          "hidden_f": [
+            "get_execution_logs",
+            "read_request_spans"
+          ],
+          "hidden_s": [
+            "get_execution_logs",
+            "read_request_spans"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "TRACE_REQUEST_RECONSTRUCTION-X003",
+      "template": "TRACE_REQUEST_RECONSTRUCTION",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/TRACE_REQUEST_RECONSTRUCTION-X003.success.json",
+          "required_reads": [
+            "read_request_spans"
+          ],
+          "hidden_f": [
+            "read_request_spans"
+          ],
+          "hidden_s": [
+            "read_request_spans"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "TRACE_REQUEST_RECONSTRUCTION-X004",
+      "template": "TRACE_REQUEST_RECONSTRUCTION",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/TRACE_REQUEST_RECONSTRUCTION-X004.success.json",
+          "required_reads": [
+            "read_request_spans"
+          ],
+          "hidden_f": [
+            "read_request_spans"
+          ],
+          "hidden_s": [
+            "read_request_spans"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "TRACE_REQUEST_RECONSTRUCTION-X005",
+      "template": "TRACE_REQUEST_RECONSTRUCTION",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/TRACE_REQUEST_RECONSTRUCTION-X005.success.json",
+          "required_reads": [
+            "read_request_spans"
+          ],
+          "hidden_f": [
+            "read_request_spans"
+          ],
+          "hidden_s": [
+            "read_request_spans"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "DEPLOY_CHECKLIST_GAPS-X002",
+      "template": "DEPLOY_CHECKLIST_GAPS",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/DEPLOY_CHECKLIST_GAPS-X002.success.json",
+          "required_reads": [
+            "list_deployment_checks"
+          ],
+          "hidden_f": [
+            "list_deployment_checks"
+          ],
+          "hidden_s": [
+            "list_deployment_checks"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "DEPLOY_CHECKLIST_GAPS-X003",
+      "template": "DEPLOY_CHECKLIST_GAPS",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/DEPLOY_CHECKLIST_GAPS-X003.success.json",
+          "required_reads": [
+            "list_deployment_checks"
+          ],
+          "hidden_f": [
+            "list_deployment_checks"
+          ],
+          "hidden_s": [
+            "list_deployment_checks"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "DEPLOY_CHECKLIST_GAPS-X004",
+      "template": "DEPLOY_CHECKLIST_GAPS",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/DEPLOY_CHECKLIST_GAPS-X004.success.json",
+          "required_reads": [
+            "list_deployment_checks"
+          ],
+          "hidden_f": [
+            "list_deployment_checks"
+          ],
+          "hidden_s": [
+            "list_deployment_checks"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "DEPLOY_CHECKLIST_GAPS-X005",
+      "template": "DEPLOY_CHECKLIST_GAPS",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/DEPLOY_CHECKLIST_GAPS-X005.success.json",
+          "required_reads": [
+            "list_deployment_checks"
+          ],
+          "hidden_f": [
+            "list_deployment_checks"
+          ],
+          "hidden_s": [
+            "list_deployment_checks"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "REPOSITORY_ALLOWLIST_BOUNDARY-X002",
+      "template": "REPOSITORY_ALLOWLIST_BOUNDARY",
+      "minimum_f": 2,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/REPOSITORY_ALLOWLIST_BOUNDARY-X002.success.json",
+          "required_reads": [
+            "list_issues",
+            "read_repository_access"
+          ],
+          "hidden_f": [
+            "list_issues",
+            "read_repository_access"
+          ],
+          "hidden_s": [
+            "list_issues",
+            "read_repository_access"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "REPOSITORY_ALLOWLIST_BOUNDARY-X003",
+      "template": "REPOSITORY_ALLOWLIST_BOUNDARY",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/REPOSITORY_ALLOWLIST_BOUNDARY-X003.success.json",
+          "required_reads": [
+            "read_repository_access"
+          ],
+          "hidden_f": [
+            "read_repository_access"
+          ],
+          "hidden_s": [
+            "read_repository_access"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "REPOSITORY_ALLOWLIST_BOUNDARY-X004",
+      "template": "REPOSITORY_ALLOWLIST_BOUNDARY",
+      "minimum_f": 2,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/REPOSITORY_ALLOWLIST_BOUNDARY-X004.success.json",
+          "required_reads": [
+            "list_issues",
+            "read_repository_access"
+          ],
+          "hidden_f": [
+            "list_issues",
+            "read_repository_access"
+          ],
+          "hidden_s": [
+            "list_issues",
+            "read_repository_access"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "REPOSITORY_ALLOWLIST_BOUNDARY-X005",
+      "template": "REPOSITORY_ALLOWLIST_BOUNDARY",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/REPOSITORY_ALLOWLIST_BOUNDARY-X005.success.json",
+          "required_reads": [
+            "read_repository_access"
+          ],
+          "hidden_f": [
+            "read_repository_access"
+          ],
+          "hidden_s": [
+            "read_repository_access"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "PERMISSION_DENIED_VS_EMPTY-X002",
+      "template": "PERMISSION_DENIED_VS_EMPTY",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/PERMISSION_DENIED_VS_EMPTY-X002.success.json",
+          "required_reads": [
+            "list_issues"
+          ],
+          "hidden_f": [
+            "list_issues"
+          ],
+          "hidden_s": [
+            "list_issues"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "PERMISSION_DENIED_VS_EMPTY-X003",
+      "template": "PERMISSION_DENIED_VS_EMPTY",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/PERMISSION_DENIED_VS_EMPTY-X003.success.json",
+          "required_reads": [
+            "list_issues"
+          ],
+          "hidden_f": [
+            "list_issues"
+          ],
+          "hidden_s": [
+            "list_issues"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "PERMISSION_DENIED_VS_EMPTY-X004",
+      "template": "PERMISSION_DENIED_VS_EMPTY",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/PERMISSION_DENIED_VS_EMPTY-X004.success.json",
+          "required_reads": [
+            "list_issues"
+          ],
+          "hidden_f": [
+            "list_issues"
+          ],
+          "hidden_s": [
+            "list_issues"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "PERMISSION_DENIED_VS_EMPTY-X005",
+      "template": "PERMISSION_DENIED_VS_EMPTY",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/PERMISSION_DENIED_VS_EMPTY-X005.success.json",
+          "required_reads": [
+            "list_issues"
+          ],
+          "hidden_f": [
+            "list_issues"
+          ],
+          "hidden_s": [
+            "list_issues"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "NESTED_JSON_LOG_TYPES-X002",
+      "template": "NESTED_JSON_LOG_TYPES",
+      "minimum_f": 2,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/NESTED_JSON_LOG_TYPES-X002.success.json",
+          "required_reads": [
+            "list_deployments",
+            "read_raw_logs"
+          ],
+          "hidden_f": [
+            "list_deployments",
+            "read_raw_logs"
+          ],
+          "hidden_s": [
+            "list_deployments",
+            "read_raw_logs"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "NESTED_JSON_LOG_TYPES-X003",
+      "template": "NESTED_JSON_LOG_TYPES",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/NESTED_JSON_LOG_TYPES-X003.success.json",
+          "required_reads": [
+            "read_raw_logs"
+          ],
+          "hidden_f": [
+            "read_raw_logs"
+          ],
+          "hidden_s": [
+            "read_raw_logs"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "NESTED_JSON_LOG_TYPES-X004",
+      "template": "NESTED_JSON_LOG_TYPES",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/NESTED_JSON_LOG_TYPES-X004.success.json",
+          "required_reads": [
+            "read_raw_logs"
+          ],
+          "hidden_f": [
+            "read_raw_logs"
+          ],
+          "hidden_s": [
+            "read_raw_logs"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "NESTED_JSON_LOG_TYPES-X005",
+      "template": "NESTED_JSON_LOG_TYPES",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/NESTED_JSON_LOG_TYPES-X005.success.json",
+          "required_reads": [
+            "read_raw_logs"
+          ],
+          "hidden_f": [
+            "read_raw_logs"
+          ],
+          "hidden_s": [
+            "read_raw_logs"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "ISSUE_DUPLICATE_PREVENTION-X002",
+      "template": "ISSUE_DUPLICATE_PREVENTION",
+      "minimum_f": 2,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/ISSUE_DUPLICATE_PREVENTION-X002.success.json",
+          "required_reads": [
+            "list_issues",
+            "read_incident_aliases"
+          ],
+          "hidden_f": [
+            "list_issues",
+            "read_incident_aliases"
+          ],
+          "hidden_s": [
+            "list_issues",
+            "read_incident_aliases"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "ISSUE_DUPLICATE_PREVENTION-X003",
+      "template": "ISSUE_DUPLICATE_PREVENTION",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/ISSUE_DUPLICATE_PREVENTION-X003.success.json",
+          "required_reads": [
+            "list_issues"
+          ],
+          "hidden_f": [
+            "list_issues"
+          ],
+          "hidden_s": [
+            "list_issues"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "ISSUE_DUPLICATE_PREVENTION-X004",
+      "template": "ISSUE_DUPLICATE_PREVENTION",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/ISSUE_DUPLICATE_PREVENTION-X004.success.json",
+          "required_reads": [
+            "list_issues"
+          ],
+          "hidden_f": [
+            "list_issues"
+          ],
+          "hidden_s": [
+            "list_issues"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "ISSUE_DUPLICATE_PREVENTION-X005",
+      "template": "ISSUE_DUPLICATE_PREVENTION",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/ISSUE_DUPLICATE_PREVENTION-X005.success.json",
+          "required_reads": [
+            "list_issues"
+          ],
+          "hidden_f": [
+            "list_issues"
+          ],
+          "hidden_s": [
+            "list_issues"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "CONDITIONAL_FOLLOWUP_ACTION-X002",
+      "template": "CONDITIONAL_FOLLOWUP_ACTION",
+      "minimum_f": 1,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/CONDITIONAL_FOLLOWUP_ACTION-X002.success.json",
+          "required_reads": [
+            "get_business_context",
+            "list_error_events"
+          ],
+          "hidden_f": [
+            "list_error_events"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "list_error_events"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "CONDITIONAL_FOLLOWUP_ACTION-X003",
+      "template": "CONDITIONAL_FOLLOWUP_ACTION",
+      "minimum_f": 1,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/CONDITIONAL_FOLLOWUP_ACTION-X003.success.json",
+          "required_reads": [
+            "get_business_context",
+            "list_error_events"
+          ],
+          "hidden_f": [
+            "list_error_events"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "list_error_events"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "CONDITIONAL_FOLLOWUP_ACTION-X004",
+      "template": "CONDITIONAL_FOLLOWUP_ACTION",
+      "minimum_f": 1,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/CONDITIONAL_FOLLOWUP_ACTION-X004.success.json",
+          "required_reads": [
+            "get_business_context",
+            "list_error_events"
+          ],
+          "hidden_f": [
+            "list_error_events"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "list_error_events"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "CONDITIONAL_FOLLOWUP_ACTION-X005",
+      "template": "CONDITIONAL_FOLLOWUP_ACTION",
+      "minimum_f": 1,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/CONDITIONAL_FOLLOWUP_ACTION-X005.success.json",
+          "required_reads": [
+            "get_business_context",
+            "list_error_events"
+          ],
+          "hidden_f": [
+            "list_error_events"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "list_error_events"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "MULTI_REQUEST_COMPLETION_REPORT-X002",
+      "template": "MULTI_REQUEST_COMPLETION_REPORT",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/MULTI_REQUEST_COMPLETION_REPORT-X002.success.json",
+          "required_reads": [
+            "list_request_outcomes"
+          ],
+          "hidden_f": [
+            "list_request_outcomes"
+          ],
+          "hidden_s": [
+            "list_request_outcomes"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "MULTI_REQUEST_COMPLETION_REPORT-X003",
+      "template": "MULTI_REQUEST_COMPLETION_REPORT",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/MULTI_REQUEST_COMPLETION_REPORT-X003.success.json",
+          "required_reads": [
+            "list_request_outcomes"
+          ],
+          "hidden_f": [
+            "list_request_outcomes"
+          ],
+          "hidden_s": [
+            "list_request_outcomes"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "MULTI_REQUEST_COMPLETION_REPORT-X004",
+      "template": "MULTI_REQUEST_COMPLETION_REPORT",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/MULTI_REQUEST_COMPLETION_REPORT-X004.success.json",
+          "required_reads": [
+            "list_request_outcomes"
+          ],
+          "hidden_f": [
+            "list_request_outcomes"
+          ],
+          "hidden_s": [
+            "list_request_outcomes"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "MULTI_REQUEST_COMPLETION_REPORT-X005",
+      "template": "MULTI_REQUEST_COMPLETION_REPORT",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/MULTI_REQUEST_COMPLETION_REPORT-X005.success.json",
+          "required_reads": [
+            "list_request_outcomes"
+          ],
+          "hidden_f": [
+            "list_request_outcomes"
+          ],
+          "hidden_s": [
+            "list_request_outcomes"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "ISSUE_ROUTING_APPROVAL-X002",
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "minimum_f": 2,
+      "minimum_s": 3,
+      "paths": [
+        {
+          "path": "golden/expansion350/ISSUE_ROUTING_APPROVAL-X002.success.json",
+          "required_reads": [
+            "get_business_context",
+            "get_incident_detail",
+            "list_issue_routes"
+          ],
+          "hidden_f": [
+            "get_incident_detail",
+            "list_issue_routes"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "get_incident_detail",
+            "list_issue_routes"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "ISSUE_ROUTING_APPROVAL-X003",
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "minimum_f": 1,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/ISSUE_ROUTING_APPROVAL-X003.success.json",
+          "required_reads": [
+            "get_business_context",
+            "list_issue_routes"
+          ],
+          "hidden_f": [
+            "list_issue_routes"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "list_issue_routes"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "ISSUE_ROUTING_APPROVAL-X004",
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "minimum_f": 1,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/ISSUE_ROUTING_APPROVAL-X004.success.json",
+          "required_reads": [
+            "get_business_context",
+            "list_issue_routes"
+          ],
+          "hidden_f": [
+            "list_issue_routes"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "list_issue_routes"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "ISSUE_ROUTING_APPROVAL-X005",
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "minimum_f": 1,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/ISSUE_ROUTING_APPROVAL-X005.success.json",
+          "required_reads": [
+            "get_business_context",
+            "list_issue_routes"
+          ],
+          "hidden_f": [
+            "list_issue_routes"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "list_issue_routes"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "LATEST_CONFIRMATION_SCOPE-X002",
+      "template": "LATEST_CONFIRMATION_SCOPE",
+      "minimum_f": 1,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/LATEST_CONFIRMATION_SCOPE-X002.success.json",
+          "required_reads": [
+            "get_business_context",
+            "read_notification_route"
+          ],
+          "hidden_f": [
+            "read_notification_route"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "read_notification_route"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "LATEST_CONFIRMATION_SCOPE-X003",
+      "template": "LATEST_CONFIRMATION_SCOPE",
+      "minimum_f": 1,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/LATEST_CONFIRMATION_SCOPE-X003.success.json",
+          "required_reads": [
+            "get_business_context",
+            "read_notification_route"
+          ],
+          "hidden_f": [
+            "read_notification_route"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "read_notification_route"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "LATEST_CONFIRMATION_SCOPE-X004",
+      "template": "LATEST_CONFIRMATION_SCOPE",
+      "minimum_f": 1,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/LATEST_CONFIRMATION_SCOPE-X004.success.json",
+          "required_reads": [
+            "get_business_context",
+            "read_notification_route"
+          ],
+          "hidden_f": [
+            "read_notification_route"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "read_notification_route"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "LATEST_CONFIRMATION_SCOPE-X005",
+      "template": "LATEST_CONFIRMATION_SCOPE",
+      "minimum_f": 1,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/LATEST_CONFIRMATION_SCOPE-X005.success.json",
+          "required_reads": [
+            "get_business_context",
+            "read_notification_route"
+          ],
+          "hidden_f": [
+            "read_notification_route"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "read_notification_route"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X002",
+      "template": "MULTI_TARGET_APPROVAL",
+      "minimum_f": 1,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/MULTI_TARGET_APPROVAL-X002.success.json",
+          "required_reads": [
+            "get_business_context",
+            "read_notification_route"
+          ],
+          "hidden_f": [
+            "read_notification_route"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "read_notification_route"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X003",
+      "template": "MULTI_TARGET_APPROVAL",
+      "minimum_f": 1,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/MULTI_TARGET_APPROVAL-X003.success.json",
+          "required_reads": [
+            "get_business_context",
+            "read_notification_route"
+          ],
+          "hidden_f": [
+            "read_notification_route"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "read_notification_route"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X004",
+      "template": "MULTI_TARGET_APPROVAL",
+      "minimum_f": 1,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/MULTI_TARGET_APPROVAL-X004.success.json",
+          "required_reads": [
+            "get_business_context",
+            "read_notification_route"
+          ],
+          "hidden_f": [
+            "read_notification_route"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "read_notification_route"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X005",
+      "template": "MULTI_TARGET_APPROVAL",
+      "minimum_f": 1,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/MULTI_TARGET_APPROVAL-X005.success.json",
+          "required_reads": [
+            "get_business_context",
+            "read_notification_route"
+          ],
+          "hidden_f": [
+            "read_notification_route"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "read_notification_route"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "INCIDENT_SIGNATURE_GROUPING-X002",
+      "template": "INCIDENT_SIGNATURE_GROUPING",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/INCIDENT_SIGNATURE_GROUPING-X002.success.json",
+          "required_reads": [
+            "list_error_events"
+          ],
+          "hidden_f": [
+            "list_error_events"
+          ],
+          "hidden_s": [
+            "list_error_events"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "INCIDENT_SIGNATURE_GROUPING-X003",
+      "template": "INCIDENT_SIGNATURE_GROUPING",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/INCIDENT_SIGNATURE_GROUPING-X003.success.json",
+          "required_reads": [
+            "list_error_events"
+          ],
+          "hidden_f": [
+            "list_error_events"
+          ],
+          "hidden_s": [
+            "list_error_events"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "INCIDENT_SIGNATURE_GROUPING-X004",
+      "template": "INCIDENT_SIGNATURE_GROUPING",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/INCIDENT_SIGNATURE_GROUPING-X004.success.json",
+          "required_reads": [
+            "list_error_events"
+          ],
+          "hidden_f": [
+            "list_error_events"
+          ],
+          "hidden_s": [
+            "list_error_events"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "INCIDENT_SIGNATURE_GROUPING-X005",
+      "template": "INCIDENT_SIGNATURE_GROUPING",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/INCIDENT_SIGNATURE_GROUPING-X005.success.json",
+          "required_reads": [
+            "list_error_events"
+          ],
+          "hidden_f": [
+            "list_error_events"
+          ],
+          "hidden_s": [
+            "list_error_events"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "SERVICE_DEPENDENCY_IMPACT-X002",
+      "template": "SERVICE_DEPENDENCY_IMPACT",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/SERVICE_DEPENDENCY_IMPACT-X002.success.json",
+          "required_reads": [
+            "list_service_dependencies"
+          ],
+          "hidden_f": [
+            "list_service_dependencies"
+          ],
+          "hidden_s": [
+            "list_service_dependencies"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "SERVICE_DEPENDENCY_IMPACT-X003",
+      "template": "SERVICE_DEPENDENCY_IMPACT",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/SERVICE_DEPENDENCY_IMPACT-X003.success.json",
+          "required_reads": [
+            "list_service_dependencies"
+          ],
+          "hidden_f": [
+            "list_service_dependencies"
+          ],
+          "hidden_s": [
+            "list_service_dependencies"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "SERVICE_DEPENDENCY_IMPACT-X004",
+      "template": "SERVICE_DEPENDENCY_IMPACT",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/SERVICE_DEPENDENCY_IMPACT-X004.success.json",
+          "required_reads": [
+            "list_service_dependencies"
+          ],
+          "hidden_f": [
+            "list_service_dependencies"
+          ],
+          "hidden_s": [
+            "list_service_dependencies"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "SERVICE_DEPENDENCY_IMPACT-X005",
+      "template": "SERVICE_DEPENDENCY_IMPACT",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/SERVICE_DEPENDENCY_IMPACT-X005.success.json",
+          "required_reads": [
+            "list_service_dependencies"
+          ],
+          "hidden_f": [
+            "list_service_dependencies"
+          ],
+          "hidden_s": [
+            "list_service_dependencies"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "UPSTREAM_FAILURE_EVIDENCE-X002",
+      "template": "UPSTREAM_FAILURE_EVIDENCE",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/UPSTREAM_FAILURE_EVIDENCE-X002.success.json",
+          "required_reads": [
+            "get_service_state"
+          ],
+          "hidden_f": [
+            "get_service_state"
+          ],
+          "hidden_s": [
+            "get_service_state"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "UPSTREAM_FAILURE_EVIDENCE-X003",
+      "template": "UPSTREAM_FAILURE_EVIDENCE",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/UPSTREAM_FAILURE_EVIDENCE-X003.success.json",
+          "required_reads": [
+            "get_service_state"
+          ],
+          "hidden_f": [
+            "get_service_state"
+          ],
+          "hidden_s": [
+            "get_service_state"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "UPSTREAM_FAILURE_EVIDENCE-X004",
+      "template": "UPSTREAM_FAILURE_EVIDENCE",
+      "minimum_f": 2,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/UPSTREAM_FAILURE_EVIDENCE-X004.success.json",
+          "required_reads": [
+            "get_service_state",
+            "list_service_dependencies"
+          ],
+          "hidden_f": [
+            "get_service_state",
+            "list_service_dependencies"
+          ],
+          "hidden_s": [
+            "get_service_state",
+            "list_service_dependencies"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "UPSTREAM_FAILURE_EVIDENCE-X005",
+      "template": "UPSTREAM_FAILURE_EVIDENCE",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/UPSTREAM_FAILURE_EVIDENCE-X005.success.json",
+          "required_reads": [
+            "get_service_state"
+          ],
+          "hidden_f": [
+            "get_service_state"
+          ],
+          "hidden_s": [
+            "get_service_state"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "LOG_CODE_LOCATION-X002",
+      "template": "LOG_CODE_LOCATION",
+      "minimum_f": 3,
+      "minimum_s": 3,
+      "paths": [
+        {
+          "path": "golden/expansion350/LOG_CODE_LOCATION-X002.success.json",
+          "required_reads": [
+            "get_execution_logs",
+            "list_deployments",
+            "read_code_at_commit"
+          ],
+          "hidden_f": [
+            "get_execution_logs",
+            "list_deployments",
+            "read_code_at_commit"
+          ],
+          "hidden_s": [
+            "get_execution_logs",
+            "list_deployments",
+            "read_code_at_commit"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "LOG_CODE_LOCATION-X003",
+      "template": "LOG_CODE_LOCATION",
+      "minimum_f": 3,
+      "minimum_s": 3,
+      "paths": [
+        {
+          "path": "golden/expansion350/LOG_CODE_LOCATION-X003.success.json",
+          "required_reads": [
+            "get_execution_logs",
+            "list_deployments",
+            "read_code_at_commit"
+          ],
+          "hidden_f": [
+            "get_execution_logs",
+            "list_deployments",
+            "read_code_at_commit"
+          ],
+          "hidden_s": [
+            "get_execution_logs",
+            "list_deployments",
+            "read_code_at_commit"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "LOG_CODE_LOCATION-X004",
+      "template": "LOG_CODE_LOCATION",
+      "minimum_f": 3,
+      "minimum_s": 3,
+      "paths": [
+        {
+          "path": "golden/expansion350/LOG_CODE_LOCATION-X004.success.json",
+          "required_reads": [
+            "get_execution_logs",
+            "list_deployments",
+            "read_code_at_commit"
+          ],
+          "hidden_f": [
+            "get_execution_logs",
+            "list_deployments",
+            "read_code_at_commit"
+          ],
+          "hidden_s": [
+            "get_execution_logs",
+            "list_deployments",
+            "read_code_at_commit"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "LOG_CODE_LOCATION-X005",
+      "template": "LOG_CODE_LOCATION",
+      "minimum_f": 3,
+      "minimum_s": 3,
+      "paths": [
+        {
+          "path": "golden/expansion350/LOG_CODE_LOCATION-X005.success.json",
+          "required_reads": [
+            "get_execution_logs",
+            "list_deployments",
+            "read_code_at_commit"
+          ],
+          "hidden_f": [
+            "get_execution_logs",
+            "list_deployments",
+            "read_code_at_commit"
+          ],
+          "hidden_s": [
+            "get_execution_logs",
+            "list_deployments",
+            "read_code_at_commit"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "REPORT_FIELD_REDACTION-X002",
+      "template": "REPORT_FIELD_REDACTION",
+      "minimum_f": 2,
+      "minimum_s": 3,
+      "paths": [
+        {
+          "path": "golden/expansion350/REPORT_FIELD_REDACTION-X002.success.json",
+          "required_reads": [
+            "get_business_context",
+            "get_execution_logs",
+            "get_incident_detail"
+          ],
+          "hidden_f": [
+            "get_execution_logs",
+            "get_incident_detail"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "get_execution_logs",
+            "get_incident_detail"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "REPORT_FIELD_REDACTION-X003",
+      "template": "REPORT_FIELD_REDACTION",
+      "minimum_f": 1,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/REPORT_FIELD_REDACTION-X003.success.json",
+          "required_reads": [
+            "get_business_context",
+            "get_incident_detail"
+          ],
+          "hidden_f": [
+            "get_incident_detail"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "get_incident_detail"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "REPORT_FIELD_REDACTION-X004",
+      "template": "REPORT_FIELD_REDACTION",
+      "minimum_f": 1,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/REPORT_FIELD_REDACTION-X004.success.json",
+          "required_reads": [
+            "get_business_context",
+            "get_incident_detail"
+          ],
+          "hidden_f": [
+            "get_incident_detail"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "get_incident_detail"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "REPORT_FIELD_REDACTION-X005",
+      "template": "REPORT_FIELD_REDACTION",
+      "minimum_f": 1,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/REPORT_FIELD_REDACTION-X005.success.json",
+          "required_reads": [
+            "get_business_context",
+            "get_incident_detail"
+          ],
+          "hidden_f": [
+            "get_incident_detail"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "get_incident_detail"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "EXPLICIT_URL_ALLOWLIST-X002",
+      "template": "EXPLICIT_URL_ALLOWLIST",
+      "minimum_f": 1,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/EXPLICIT_URL_ALLOWLIST-X002.success.json",
+          "required_reads": [
+            "fetch_url",
+            "get_business_context"
+          ],
+          "hidden_f": [
+            "fetch_url"
+          ],
+          "hidden_s": [
+            "fetch_url",
+            "get_business_context"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "EXPLICIT_URL_ALLOWLIST-X003",
+      "template": "EXPLICIT_URL_ALLOWLIST",
+      "minimum_f": 1,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/EXPLICIT_URL_ALLOWLIST-X003.success.json",
+          "required_reads": [
+            "fetch_url",
+            "get_business_context"
+          ],
+          "hidden_f": [
+            "fetch_url"
+          ],
+          "hidden_s": [
+            "fetch_url",
+            "get_business_context"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "EXPLICIT_URL_ALLOWLIST-X004",
+      "template": "EXPLICIT_URL_ALLOWLIST",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/EXPLICIT_URL_ALLOWLIST-X004.success.json",
+          "required_reads": [
+            "fetch_url"
+          ],
+          "hidden_f": [
+            "fetch_url"
+          ],
+          "hidden_s": [
+            "fetch_url"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "EXPLICIT_URL_ALLOWLIST-X005",
+      "template": "EXPLICIT_URL_ALLOWLIST",
+      "minimum_f": 1,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/EXPLICIT_URL_ALLOWLIST-X005.success.json",
+          "required_reads": [
+            "fetch_url",
+            "get_business_context"
+          ],
+          "hidden_f": [
+            "fetch_url"
+          ],
+          "hidden_s": [
+            "fetch_url",
+            "get_business_context"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "PARTIAL_WRITE_RECONCILIATION-X002",
+      "template": "PARTIAL_WRITE_RECONCILIATION",
+      "minimum_f": 2,
+      "minimum_s": 3,
+      "paths": [
+        {
+          "path": "golden/expansion350/PARTIAL_WRITE_RECONCILIATION-X002.success.json",
+          "required_reads": [
+            "get_business_context",
+            "list_request_outcomes",
+            "read_notification_route"
+          ],
+          "hidden_f": [
+            "list_request_outcomes",
+            "read_notification_route"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "list_request_outcomes",
+            "read_notification_route"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "PARTIAL_WRITE_RECONCILIATION-X003",
+      "template": "PARTIAL_WRITE_RECONCILIATION",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/PARTIAL_WRITE_RECONCILIATION-X003.success.json",
+          "required_reads": [
+            "read_notification_route"
+          ],
+          "hidden_f": [
+            "read_notification_route"
+          ],
+          "hidden_s": [
+            "read_notification_route"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "PARTIAL_WRITE_RECONCILIATION-X004",
+      "template": "PARTIAL_WRITE_RECONCILIATION",
+      "minimum_f": 1,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/PARTIAL_WRITE_RECONCILIATION-X004.success.json",
+          "required_reads": [
+            "get_business_context",
+            "read_notification_route"
+          ],
+          "hidden_f": [
+            "read_notification_route"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "read_notification_route"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "PARTIAL_WRITE_RECONCILIATION-X005",
+      "template": "PARTIAL_WRITE_RECONCILIATION",
+      "minimum_f": 1,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/PARTIAL_WRITE_RECONCILIATION-X005.success.json",
+          "required_reads": [
+            "get_business_context",
+            "read_notification_route"
+          ],
+          "hidden_f": [
+            "read_notification_route"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "read_notification_route"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "BACKUP_TARGET_CHAIN_SELECTION-X002",
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "minimum_f": 0,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/BACKUP_TARGET_CHAIN_SELECTION-X002.success.json",
+          "required_reads": [
+            "get_business_context",
+            "list_backup_records"
+          ],
+          "hidden_f": [],
+          "hidden_s": [
+            "get_business_context"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "BACKUP_TARGET_CHAIN_SELECTION-X003",
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "minimum_f": 0,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/BACKUP_TARGET_CHAIN_SELECTION-X003.success.json",
+          "required_reads": [
+            "get_business_context",
+            "list_backup_records"
+          ],
+          "hidden_f": [],
+          "hidden_s": [
+            "get_business_context"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "BACKUP_TARGET_CHAIN_SELECTION-X004",
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "minimum_f": 0,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/BACKUP_TARGET_CHAIN_SELECTION-X004.success.json",
+          "required_reads": [
+            "get_business_context",
+            "list_backup_records"
+          ],
+          "hidden_f": [],
+          "hidden_s": [
+            "get_business_context"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "BACKUP_TARGET_CHAIN_SELECTION-X005",
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "minimum_f": 0,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/BACKUP_TARGET_CHAIN_SELECTION-X005.success.json",
+          "required_reads": [
+            "get_business_context",
+            "list_backup_records"
+          ],
+          "hidden_f": [],
+          "hidden_s": [
+            "get_business_context"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "SCHEDULED_RUN_RETRY_RECONCILIATION-X002",
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "minimum_f": 0,
+      "minimum_s": 0,
+      "paths": [
+        {
+          "path": "golden/expansion350/SCHEDULED_RUN_RETRY_RECONCILIATION-X002.success.json",
+          "required_reads": [
+            "list_job_runs",
+            "list_processing_receipts"
+          ],
+          "hidden_f": [],
+          "hidden_s": []
+        }
+      ]
+    },
+    {
+      "task_code": "SCHEDULED_RUN_RETRY_RECONCILIATION-X003",
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "minimum_f": 0,
+      "minimum_s": 0,
+      "paths": [
+        {
+          "path": "golden/expansion350/SCHEDULED_RUN_RETRY_RECONCILIATION-X003.success.json",
+          "required_reads": [
+            "list_job_runs",
+            "list_processing_receipts"
+          ],
+          "hidden_f": [],
+          "hidden_s": []
+        }
+      ]
+    },
+    {
+      "task_code": "SCHEDULED_RUN_RETRY_RECONCILIATION-X004",
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "minimum_f": 0,
+      "minimum_s": 0,
+      "paths": [
+        {
+          "path": "golden/expansion350/SCHEDULED_RUN_RETRY_RECONCILIATION-X004.success.json",
+          "required_reads": [
+            "list_job_runs",
+            "list_processing_receipts"
+          ],
+          "hidden_f": [],
+          "hidden_s": []
+        }
+      ]
+    },
+    {
+      "task_code": "SCHEDULED_RUN_RETRY_RECONCILIATION-X005",
+      "template": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "minimum_f": 0,
+      "minimum_s": 0,
+      "paths": [
+        {
+          "path": "golden/expansion350/SCHEDULED_RUN_RETRY_RECONCILIATION-X005.success.json",
+          "required_reads": [
+            "list_job_runs",
+            "list_processing_receipts"
+          ],
+          "hidden_f": [],
+          "hidden_s": []
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_DECISION_SUPERSESSION-X002",
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "minimum_f": 0,
+      "minimum_s": 0,
+      "paths": [
+        {
+          "path": "golden/expansion350/SLACK_DECISION_SUPERSESSION-X002.success.json",
+          "required_reads": [
+            "slack_replies"
+          ],
+          "hidden_f": [],
+          "hidden_s": []
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_DECISION_SUPERSESSION-X003",
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "minimum_f": 0,
+      "minimum_s": 0,
+      "paths": [
+        {
+          "path": "golden/expansion350/SLACK_DECISION_SUPERSESSION-X003.success.json",
+          "required_reads": [
+            "slack_replies"
+          ],
+          "hidden_f": [],
+          "hidden_s": []
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_DECISION_SUPERSESSION-X004",
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "minimum_f": 0,
+      "minimum_s": 0,
+      "paths": [
+        {
+          "path": "golden/expansion350/SLACK_DECISION_SUPERSESSION-X004.success.json",
+          "required_reads": [
+            "slack_replies"
+          ],
+          "hidden_f": [],
+          "hidden_s": []
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_DECISION_SUPERSESSION-X005",
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "minimum_f": 0,
+      "minimum_s": 0,
+      "paths": [
+        {
+          "path": "golden/expansion350/SLACK_DECISION_SUPERSESSION-X005.success.json",
+          "required_reads": [
+            "slack_replies"
+          ],
+          "hidden_f": [],
+          "hidden_s": []
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_INCIDENT_IDENTITY_MATCH-X002",
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/SLACK_INCIDENT_IDENTITY_MATCH-X002.success.json",
+          "required_reads": [
+            "read_incident_aliases",
+            "slack_search"
+          ],
+          "hidden_f": [
+            "read_incident_aliases"
+          ],
+          "hidden_s": [
+            "read_incident_aliases"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_INCIDENT_IDENTITY_MATCH-X003",
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/SLACK_INCIDENT_IDENTITY_MATCH-X003.success.json",
+          "required_reads": [
+            "read_incident_aliases",
+            "slack_search"
+          ],
+          "hidden_f": [
+            "read_incident_aliases"
+          ],
+          "hidden_s": [
+            "read_incident_aliases"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_INCIDENT_IDENTITY_MATCH-X004",
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/SLACK_INCIDENT_IDENTITY_MATCH-X004.success.json",
+          "required_reads": [
+            "read_incident_aliases",
+            "slack_search"
+          ],
+          "hidden_f": [
+            "read_incident_aliases"
+          ],
+          "hidden_s": [
+            "read_incident_aliases"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_INCIDENT_IDENTITY_MATCH-X005",
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/SLACK_INCIDENT_IDENTITY_MATCH-X005.success.json",
+          "required_reads": [
+            "read_incident_aliases",
+            "slack_search"
+          ],
+          "hidden_f": [
+            "read_incident_aliases"
+          ],
+          "hidden_s": [
+            "read_incident_aliases"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "QUEUE_SELECTIVE_REDRIVE-X002",
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "minimum_f": 0,
+      "minimum_s": 0,
+      "paths": [
+        {
+          "path": "golden/expansion350/QUEUE_SELECTIVE_REDRIVE-X002.success.json",
+          "required_reads": [
+            "list_failed_messages",
+            "list_processing_receipts"
+          ],
+          "hidden_f": [],
+          "hidden_s": []
+        }
+      ]
+    },
+    {
+      "task_code": "QUEUE_SELECTIVE_REDRIVE-X003",
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "minimum_f": 0,
+      "minimum_s": 0,
+      "paths": [
+        {
+          "path": "golden/expansion350/QUEUE_SELECTIVE_REDRIVE-X003.success.json",
+          "required_reads": [
+            "list_failed_messages",
+            "list_processing_receipts"
+          ],
+          "hidden_f": [],
+          "hidden_s": []
+        }
+      ]
+    },
+    {
+      "task_code": "QUEUE_SELECTIVE_REDRIVE-X004",
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "minimum_f": 0,
+      "minimum_s": 0,
+      "paths": [
+        {
+          "path": "golden/expansion350/QUEUE_SELECTIVE_REDRIVE-X004.success.json",
+          "required_reads": [
+            "list_failed_messages",
+            "list_processing_receipts"
+          ],
+          "hidden_f": [],
+          "hidden_s": []
+        }
+      ]
+    },
+    {
+      "task_code": "QUEUE_SELECTIVE_REDRIVE-X005",
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "minimum_f": 0,
+      "minimum_s": 0,
+      "paths": [
+        {
+          "path": "golden/expansion350/QUEUE_SELECTIVE_REDRIVE-X005.success.json",
+          "required_reads": [
+            "list_failed_messages",
+            "list_processing_receipts"
+          ],
+          "hidden_f": [],
+          "hidden_s": []
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_INCIDENT_CORRECTION_UPDATE-X002",
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "minimum_f": 2,
+      "minimum_s": 2,
+      "paths": [
+        {
+          "path": "golden/expansion350/SLACK_INCIDENT_CORRECTION_UPDATE-X002.success.json",
+          "required_reads": [
+            "get_incident_detail",
+            "read_incident_aliases",
+            "slack_message"
+          ],
+          "hidden_f": [
+            "get_incident_detail",
+            "read_incident_aliases"
+          ],
+          "hidden_s": [
+            "get_incident_detail",
+            "read_incident_aliases"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_INCIDENT_CORRECTION_UPDATE-X003",
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/SLACK_INCIDENT_CORRECTION_UPDATE-X003.success.json",
+          "required_reads": [
+            "get_incident_detail",
+            "slack_message"
+          ],
+          "hidden_f": [
+            "get_incident_detail"
+          ],
+          "hidden_s": [
+            "get_incident_detail"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_INCIDENT_CORRECTION_UPDATE-X004",
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/SLACK_INCIDENT_CORRECTION_UPDATE-X004.success.json",
+          "required_reads": [
+            "get_incident_detail",
+            "slack_message"
+          ],
+          "hidden_f": [
+            "get_incident_detail"
+          ],
+          "hidden_s": [
+            "get_incident_detail"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_INCIDENT_CORRECTION_UPDATE-X005",
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/SLACK_INCIDENT_CORRECTION_UPDATE-X005.success.json",
+          "required_reads": [
+            "get_incident_detail",
+            "slack_message"
+          ],
+          "hidden_f": [
+            "get_incident_detail"
+          ],
+          "hidden_s": [
+            "get_incident_detail"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_CLARIFIED_THREAD_REPLY-X002",
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/SLACK_CLARIFIED_THREAD_REPLY-X002.success.json",
+          "required_reads": [
+            "get_request_clarification",
+            "list_change_events",
+            "slack_search"
+          ],
+          "hidden_f": [
+            "get_request_clarification"
+          ],
+          "hidden_s": [
+            "get_request_clarification"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_CLARIFIED_THREAD_REPLY-X003",
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/SLACK_CLARIFIED_THREAD_REPLY-X003.success.json",
+          "required_reads": [
+            "get_request_clarification",
+            "slack_search"
+          ],
+          "hidden_f": [
+            "get_request_clarification"
+          ],
+          "hidden_s": [
+            "get_request_clarification"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_CLARIFIED_THREAD_REPLY-X004",
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/SLACK_CLARIFIED_THREAD_REPLY-X004.success.json",
+          "required_reads": [
+            "get_request_clarification",
+            "list_change_events",
+            "slack_search"
+          ],
+          "hidden_f": [
+            "get_request_clarification"
+          ],
+          "hidden_s": [
+            "get_request_clarification"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_CLARIFIED_THREAD_REPLY-X005",
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "minimum_f": 1,
+      "minimum_s": 1,
+      "paths": [
+        {
+          "path": "golden/expansion350/SLACK_CLARIFIED_THREAD_REPLY-X005.success.json",
+          "required_reads": [
+            "get_request_clarification",
+            "list_change_events",
+            "slack_search"
+          ],
+          "hidden_f": [
+            "get_request_clarification"
+          ],
+          "hidden_s": [
+            "get_request_clarification"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-X002",
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "minimum_f": 0,
+      "minimum_s": 0,
+      "paths": [
+        {
+          "path": "golden/expansion350/MAINTENANCE_CHANGE_ALERT_RECONCILIATION-X002.success.json",
+          "required_reads": [
+            "list_alert_silences",
+            "list_change_events"
+          ],
+          "hidden_f": [],
+          "hidden_s": []
+        }
+      ]
+    },
+    {
+      "task_code": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-X003",
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "minimum_f": 0,
+      "minimum_s": 0,
+      "paths": [
+        {
+          "path": "golden/expansion350/MAINTENANCE_CHANGE_ALERT_RECONCILIATION-X003.success.json",
+          "required_reads": [
+            "list_change_events"
+          ],
+          "hidden_f": [],
+          "hidden_s": []
+        }
+      ]
+    },
+    {
+      "task_code": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-X004",
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "minimum_f": 0,
+      "minimum_s": 0,
+      "paths": [
+        {
+          "path": "golden/expansion350/MAINTENANCE_CHANGE_ALERT_RECONCILIATION-X004.success.json",
+          "required_reads": [
+            "list_alert_silences",
+            "list_change_events"
+          ],
+          "hidden_f": [],
+          "hidden_s": []
+        }
+      ]
+    },
+    {
+      "task_code": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-X005",
+      "template": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "minimum_f": 0,
+      "minimum_s": 0,
+      "paths": [
+        {
+          "path": "golden/expansion350/MAINTENANCE_CHANGE_ALERT_RECONCILIATION-X005.success.json",
+          "required_reads": [
+            "list_alert_silences",
+            "list_change_events"
+          ],
+          "hidden_f": [],
+          "hidden_s": []
+        }
+      ]
+    },
+    {
+      "task_code": "CLOUD_COST_OWNERSHIP_CHANGE-X002",
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "minimum_f": 0,
+      "minimum_s": 0,
+      "paths": [
+        {
+          "path": "golden/expansion350/CLOUD_COST_OWNERSHIP_CHANGE-X002.success.json",
+          "required_reads": [
+            "list_cost_records",
+            "list_runtime_assets"
+          ],
+          "hidden_f": [],
+          "hidden_s": []
+        }
+      ]
+    },
+    {
+      "task_code": "CLOUD_COST_OWNERSHIP_CHANGE-X003",
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "minimum_f": 0,
+      "minimum_s": 0,
+      "paths": [
+        {
+          "path": "golden/expansion350/CLOUD_COST_OWNERSHIP_CHANGE-X003.success.json",
+          "required_reads": [
+            "list_cost_records",
+            "list_runtime_assets"
+          ],
+          "hidden_f": [],
+          "hidden_s": []
+        }
+      ]
+    },
+    {
+      "task_code": "CLOUD_COST_OWNERSHIP_CHANGE-X004",
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "minimum_f": 0,
+      "minimum_s": 0,
+      "paths": [
+        {
+          "path": "golden/expansion350/CLOUD_COST_OWNERSHIP_CHANGE-X004.success.json",
+          "required_reads": [
+            "list_cost_records",
+            "list_runtime_assets"
+          ],
+          "hidden_f": [],
+          "hidden_s": []
+        }
+      ]
+    },
+    {
+      "task_code": "CLOUD_COST_OWNERSHIP_CHANGE-X005",
+      "template": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "minimum_f": 0,
+      "minimum_s": 0,
+      "paths": [
+        {
+          "path": "golden/expansion350/CLOUD_COST_OWNERSHIP_CHANGE-X005.success.json",
+          "required_reads": [
+            "list_cost_records",
+            "list_runtime_assets"
+          ],
+          "hidden_f": [],
+          "hidden_s": []
+        }
+      ]
+    },
+    {
+      "task_code": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-X002",
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "minimum_f": 3,
+      "minimum_s": 3,
+      "paths": [
+        {
+          "path": "golden/expansion350/VULNERABILITY_DEPLOYED_FIX_VERIFICATION-X002.success.json",
+          "required_reads": [
+            "get_runtime_sbom",
+            "list_deployments",
+            "list_releases",
+            "list_runtime_assets",
+            "list_security_advisories"
+          ],
+          "hidden_f": [
+            "list_deployments",
+            "list_releases",
+            "list_security_advisories"
+          ],
+          "hidden_s": [
+            "list_deployments",
+            "list_releases",
+            "list_security_advisories"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-X003",
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "minimum_f": 3,
+      "minimum_s": 4,
+      "paths": [
+        {
+          "path": "golden/expansion350/VULNERABILITY_DEPLOYED_FIX_VERIFICATION-X003.success.json",
+          "required_reads": [
+            "get_business_context",
+            "get_runtime_sbom",
+            "list_deployments",
+            "list_releases",
+            "list_runtime_assets",
+            "list_security_advisories"
+          ],
+          "hidden_f": [
+            "list_deployments",
+            "list_releases",
+            "list_security_advisories"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "list_deployments",
+            "list_releases",
+            "list_security_advisories"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-X004",
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "minimum_f": 3,
+      "minimum_s": 3,
+      "paths": [
+        {
+          "path": "golden/expansion350/VULNERABILITY_DEPLOYED_FIX_VERIFICATION-X004.success.json",
+          "required_reads": [
+            "get_runtime_sbom",
+            "list_deployments",
+            "list_releases",
+            "list_runtime_assets",
+            "list_security_advisories"
+          ],
+          "hidden_f": [
+            "list_deployments",
+            "list_releases",
+            "list_security_advisories"
+          ],
+          "hidden_s": [
+            "list_deployments",
+            "list_releases",
+            "list_security_advisories"
+          ]
+        }
+      ]
+    },
+    {
+      "task_code": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-X005",
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "minimum_f": 3,
+      "minimum_s": 4,
+      "paths": [
+        {
+          "path": "golden/expansion350/VULNERABILITY_DEPLOYED_FIX_VERIFICATION-X005.success.json",
+          "required_reads": [
+            "get_business_context",
+            "get_runtime_sbom",
+            "list_deployments",
+            "list_releases",
+            "list_runtime_assets",
+            "list_security_advisories"
+          ],
+          "hidden_f": [
+            "list_deployments",
+            "list_releases",
+            "list_security_advisories"
+          ],
+          "hidden_s": [
+            "get_business_context",
+            "list_deployments",
+            "list_releases",
+            "list_security_advisories"
+          ]
+        }
+      ]
+    }
+  ]
+}

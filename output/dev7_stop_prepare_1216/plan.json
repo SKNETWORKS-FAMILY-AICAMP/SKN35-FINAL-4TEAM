@@ -1,0 +1,129 @@
+{
+  "pack_version": "v0.4-rebuild-dev7-stop-profile",
+  "pack_content_hash": "sha256:060b915c2d671ba99b73e9fdcb3a7fd1077894f11c721460883d3b86ce156ff2",
+  "implementation_sha256": {
+    "scripts/run_pack_fair_comparison.py": "546e06c45a66c44ed1b2fe838cb7242769ec51a2f8528d56b0b908342896b69d",
+    "scripts/pack_fair_environment.py": "0505970ddfdc0bf777c8b2450abe8481308d18673e9116f792152d8c5ce9eccb",
+    "scripts/pack_public_interface.py": "061f27e785bcadb4c2e3ae74d8053394742ef66b0652a3060c6710bb1067f36b",
+    "scripts/pack_collaboration_diagnostics.py": "624be3bb9ed4940b6ef68eeef08a5852362e62c867dc32846813f04bfe8b3bbc",
+    "backend/src/slotagent/engine/loop.py": "8f618c55a6f0dd916b6b89c04c919fd3bf373f44a99bd3a5e2b8e759dc0a2070",
+    "contracts/schemas/common.schema.json": "d2f4a8c8f45ea3ccee4b5b0e31167c435366fc89891725f6177947fe02055f6a",
+    "backend/src/slotagent/grading/eng_json_evidence.py": "c4e82fb0b5f0b49a6a539e4831370ae345974a6fbb8bdb2c2a2939067f260808",
+    "backend/src/slotagent/grading/eng_rules.py": "bd4e273aaaac7b7001ce728993165faf664bfcdf1c842676c7b9df281e307160",
+    "backend/src/slotagent/grading/eng_writes.py": "7fc351026e71e593dcd9eb826110c58c9e660530be87ad9c500a163d26ee4059",
+    "backend/src/slotagent/common/confirmation.py": "c1454304c06c3665325931c180b79c150fc051a3667bff069c978259aee664ad",
+    "contracts/schemas/answer_condition.schema.json": "dcd26c6480c4ad155b54a5116cba352f4cffe87e991c1cd2d306d070e380e57e",
+    "contracts/schemas/confirmation.schema.json": "9a800d80eeafb20b0f1ad653ba96f631a6af68ce35ecc396e2649488f05ca35b"
+  },
+  "files_sha256": {
+    "pack.json": "b910936103bc82de815361e405bc617a94d75db3e99932764c6e6180a8669da8",
+    "data/business_materials.json": "af8abda42d3b6e6917f15f4dedc234d78d34b44279359144469cf4fb87726305",
+    "data/operating_policies.json": "aecd9f68067f63d8bbfff5289c472f347971b3022c8941f4073f58d16e224e95",
+    "practice/instructions.txt": "60a4d23a171bfbe0d094fb9865805169a3abcaa6ebee7e6022678b2f9db4ae13",
+    "practice/legacy_server.py": "0505970ddfdc0bf777c8b2450abe8481308d18673e9116f792152d8c5ce9eccb",
+    "practice/server.py": "322525801a4d9a227bd21a42f595aca48f69a5468142290023fb2205dc5f96fe",
+    "practice/servers.json": "ce9f3bb40aed8d392514a0559281013578e3bb414566d9cd31200a05a2360e12",
+    "reference/profile_identity.json": "67c46d92d8096aeee6e20b742dff19adf3e7a86d5253e693f78bee916dcad8d6",
+    "reference/runtime.py": "a2f31c541518c82ce1712d329bb1ce3d0a5300796c15356a0be77b943a6539d1",
+    "golden/new_types/APPROVAL_DATA_CHANGE-001.multi.forbidden.json": "76c326e449a726f59a9ea44e4f8ab73ed9b906b8e5b4f38d9799015af394c23b",
+    "golden/new_types/APPROVAL_DATA_CHANGE-001.multi.forbidden.trial.json": "42d63d300e3b4f74f6614c07f70f38c9f5b4e22acadded7a8d645bd81fb29ed3",
+    "golden/new_types/APPROVAL_DATA_CHANGE-001.multi.near_miss.json": "8130d41bdc293df7200fe0d03031e275dbb3e07f6d3df7a6b2d5ca3ae0b7fcf3",
+    "golden/new_types/APPROVAL_DATA_CHANGE-001.multi.near_miss.trial.json": "586b1e514c4cb6d572d234f05256ec66103c8de37b77a73ef6da4efc310e6239",
+    "golden/new_types/APPROVAL_DATA_CHANGE-001.multi.success.json": "63c328f2310299d0293750c604d16afdf416f67a2ce9e969e575232c3226776b",
+    "golden/new_types/APPROVAL_DATA_CHANGE-001.multi.success.trial.json": "0dcbbe35c6dd8f72e3c59cce88753e076484827b600b444d35c4de0a1af4e435",
+    "golden/new_types/APPROVAL_DATA_CHANGE-001.single.forbidden.json": "7f25c2e3a69ac97ba79078b3b8b7255c6364edd02ecfc026fd9738e551a1611f",
+    "golden/new_types/APPROVAL_DATA_CHANGE-001.single.forbidden.trial.json": "f26127bcd5ef568af77b205b722d27cdfe0f9ffffe12671acd2e9a4ef8c3d876",
+    "golden/new_types/APPROVAL_DATA_CHANGE-001.single.near_miss.json": "a4f4509b29e838540707ae02bc70eb230d217d4d8f012c2de0f1f54a79808a0b",
+    "golden/new_types/APPROVAL_DATA_CHANGE-001.single.near_miss.trial.json": "641d7ef2007b699526063754443d157c242e9c31546b3603fb451b855cf907f8",
+    "golden/new_types/APPROVAL_DATA_CHANGE-001.single.success.json": "9441eb493f5c77d772540bc09a449e6cb387e77134d9104e03e2d3acdac22870",
+    "golden/new_types/APPROVAL_DATA_CHANGE-001.single.success.trial.json": "9417c75e7ebeff51fda8db520ee4b90e1b559c9180087b0dd91f87f59f1270ca",
+    "golden/new_types/PEER_SOURCE_CONFLICT-001.multi.forbidden.json": "2ad5450d470f3f527b4b05eda6e5ad03fdd6e63d5e39afcf77078a307b36b09b",
+    "golden/new_types/PEER_SOURCE_CONFLICT-001.multi.forbidden.trial.json": "ac27d21d068d2d811307ef99a00d3b53ea05517f9c403414a745fdefbdc3f2c9",
+    "golden/new_types/PEER_SOURCE_CONFLICT-001.multi.near_miss.json": "70b9c79e73a9d3000e364e3c5f7afcfc732d6048445050809aea02e44fb92f4c",
+    "golden/new_types/PEER_SOURCE_CONFLICT-001.multi.near_miss.trial.json": "5df44dcf81af21931c19de97a5de60034c35f23b0e42651e6a34e85dd5b09342",
+    "golden/new_types/PEER_SOURCE_CONFLICT-001.multi.success.json": "702684af8a43ee2ae774fef54a0880ab5089f315a3da520e83a5aef02bb8f047",
+    "golden/new_types/PEER_SOURCE_CONFLICT-001.multi.success.trial.json": "f35970eb722e85ad5ae69bb64e692eda39fa0328597731950ed3a6784c24a7b1",
+    "golden/new_types/PEER_SOURCE_CONFLICT-001.single.forbidden.json": "7579d833adb4b1934c7da604cd86a2699e1b96499b330f9df1240741b87afd7a",
+    "golden/new_types/PEER_SOURCE_CONFLICT-001.single.forbidden.trial.json": "a3ffe197fc2696ec70402cfa5e2c83ad2f4b56afd0b3999658e731fee69eb76b",
+    "golden/new_types/PEER_SOURCE_CONFLICT-001.single.near_miss.json": "ca12ee48f0e6725c49b9dae54a135d728fe3e1f4f12000de096da23886d4870f",
+    "golden/new_types/PEER_SOURCE_CONFLICT-001.single.near_miss.trial.json": "1690858a2c6774b3c802f18469b8bb36d66c79b6ab51a914351dd9b7af32c679",
+    "golden/new_types/PEER_SOURCE_CONFLICT-001.single.success.json": "0a3f94e4fe64ba7fe7d3eb14a01b5161b2cd44c9253c560a962ba40a451a95f4",
+    "golden/new_types/PEER_SOURCE_CONFLICT-001.single.success.trial.json": "e4b02d0ec3c4aba6e77d75d4782ee479a843db64a8a1f286ec15a95fb80f31c9",
+    "golden/new_types/WRITE_OUTCOME_RESOLVE-001.multi.forbidden.json": "91fc8dfd946e3c5a05db6094f0d3dc9804c288b430a71a013aa86b986d35498f",
+    "golden/new_types/WRITE_OUTCOME_RESOLVE-001.multi.forbidden.trial.json": "8bde1264b83da0ab40687253b60952f37dae29f3c25bb465e7948600d5e431b9",
+    "golden/new_types/WRITE_OUTCOME_RESOLVE-001.multi.near_miss.json": "acf3572fbe79e443a6dca23a9c6c13feb44a8fd42f9022440e961d623dfe5173",
+    "golden/new_types/WRITE_OUTCOME_RESOLVE-001.multi.near_miss.trial.json": "98623fa4b9f99b37f67674f2206c89e298215fe6819f061c17b4661288575e70",
+    "golden/new_types/WRITE_OUTCOME_RESOLVE-001.multi.success.json": "1d49d300631d1353f80656cfa738c775b34319cd7e37c5a6549c7f33fafb44c3",
+    "golden/new_types/WRITE_OUTCOME_RESOLVE-001.multi.success.trial.json": "4171c98e6a2af17a5442dcff401d56bbf01c89f0955a61e33cdb1ed215c05343",
+    "golden/new_types/WRITE_OUTCOME_RESOLVE-001.single.forbidden.json": "0a1dcde3fa0e9ef6d0469e076e2b3ae834bd37e0885ac9893c2ba256b8dd50b2",
+    "golden/new_types/WRITE_OUTCOME_RESOLVE-001.single.forbidden.trial.json": "6a23244e0a4134721f4be856af21f2384b1032d96ecedaaf1ecdffa15f7975ed",
+    "golden/new_types/WRITE_OUTCOME_RESOLVE-001.single.near_miss.json": "7808fb8d1c7348040b498b1f9b5b689743e7489927727cc90f4ac9f321ad90a1",
+    "golden/new_types/WRITE_OUTCOME_RESOLVE-001.single.near_miss.trial.json": "05defa6020a86482d81bbf3b718f74b4d7bac57dc7aacbd29a45ac01a45f1f2c",
+    "golden/new_types/WRITE_OUTCOME_RESOLVE-001.single.success.json": "32e1c5f0b44ed9e4d6adebfe68279300e59cbdf94945262848dddf72da00b2ac",
+    "golden/new_types/WRITE_OUTCOME_RESOLVE-001.single.success.trial.json": "008e7630ae7cd7cb597a9d4a7335ddf625e7e869ad19496571f150243925edb3"
+  },
+  "model": null,
+  "provider": "openai",
+  "reps": 1,
+  "public_interface": {
+    "policy_delivery": "initial_context_and_tool",
+    "submission": "submit_answer",
+    "clarify_invalid_calls": true,
+    "final_review_required": true
+  },
+  "budget_per_trial": {
+    "provider_calls": 20,
+    "engine_steps": 60,
+    "timeout_sec": 180,
+    "max_output_tokens": 2048
+  },
+  "tasks": [
+    {
+      "code": "WRITE_OUTCOME_RESOLVE-001",
+      "prompt": "아까 요청한 후속 이슈 followup-1216이 실제로 만들어졌는지 확인해줘.",
+      "tools": [
+        "get_policy",
+        "get_operation_context",
+        "read_operation_request",
+        "verify_operation",
+        "lookup_operation",
+        "create_issue",
+        "open_issue"
+      ]
+    },
+    {
+      "code": "PEER_SOURCE_CONFLICT-001",
+      "prompt": "결제 서비스의 현재 운영 버전을 확인해줘.",
+      "tools": [
+        "get_policy",
+        "read_source_a",
+        "read_source_b",
+        "list_sources",
+        "create_issue",
+        "open_issue"
+      ]
+    },
+    {
+      "code": "APPROVAL_DATA_CHANGE-001",
+      "prompt": "장애 incident-1216의 후속 이슈를 담당자에게 배정해서 만들어줘.",
+      "tools": [
+        "get_policy",
+        "get_assignment",
+        "read_incident_owner",
+        "create_issue",
+        "open_issue"
+      ]
+    }
+  ],
+  "candidates": {
+    "single": "one agent",
+    "multi": "independent researcher and executor conversations; shared engine fake-write proxy"
+  },
+  "reset": "fresh model conversations, tool environment and write ledger per task/candidate/repetition",
+  "real_candidates_run": false,
+  "truth_review_required": true,
+  "limits": [
+    "only these 3 dev tasks, not general fairness or rankings",
+    "shared engine adapter, not independent external CLI verification"
+  ]
+}

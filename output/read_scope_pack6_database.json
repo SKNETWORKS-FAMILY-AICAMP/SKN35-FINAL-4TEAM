@@ -1,0 +1,46 @@
+{
+  "status": "matched",
+  "database_name": "neondb",
+  "available_packs": [
+    {
+      "pack_version_id": 2,
+      "domain_code": "it_ops",
+      "pack_code": "it_ops",
+      "version": "v0.2",
+      "status": "draft"
+    },
+    {
+      "pack_version_id": 5,
+      "domain_code": "it_ops",
+      "pack_code": "it_ops",
+      "version": "v0.3-grader020",
+      "status": "draft"
+    },
+    {
+      "pack_version_id": 6,
+      "domain_code": "it_ops",
+      "pack_code": "it_ops",
+      "version": "v0.3-grader020-review2",
+      "status": "locked"
+    }
+  ],
+  "pack_version_id": 6,
+  "pack_fingerprint": "sha256:dc4bfbbab77272e17cdd1f2f397ab1ec4842c6d35d257409e8c083fa5e9e3b87",
+  "database_modified": false,
+  "domain_code": "it_ops",
+  "pack_code": "it_ops",
+  "version": "v0.3-grader020-review2",
+  "readiness": {
+    "pack_version_id": 6,
+    "pack_fingerprint": "sha256:dc4bfbbab77272e17cdd1f2f397ab1ec4842c6d35d257409e8c083fa5e9e3b87",
+    "blockers": [],
+    "ready": true
+  },
+  "local_content_matches": {
+    "templates": true,
+    "tasks_and_conditions": true,
+    "snapshots": true,
+    "goldens": true,
+    "premises": true
+  }
+}

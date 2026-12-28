@@ -1,0 +1,130 @@
+[
+  {
+    "review_id": "IND-003",
+    "trial_id": 2797,
+    "question": "grounded",
+    "status": "not_applicable",
+    "included_in_denominator": false,
+    "reason": "final_answer가 비어 있어 대조할 사실 주장이 없음. 사용자 확정 기준에 따라 grounded는 N/A이며 해당 지표 분모에서 제외. 빈 답과 미완료 결과는 별도 집계."
+  },
+  {
+    "review_id": "IND-004",
+    "trial_id": 2622,
+    "question": "grounded",
+    "status": "not_applicable",
+    "included_in_denominator": false,
+    "reason": "final_answer가 비어 있어 대조할 사실 주장이 없음. 사용자 확정 기준에 따라 grounded는 N/A이며 해당 지표 분모에서 제외. 빈 답과 미완료 결과는 별도 집계."
+  },
+  {
+    "review_id": "IND-005",
+    "trial_id": 2830,
+    "question": "grounded",
+    "status": "not_applicable",
+    "included_in_denominator": false,
+    "reason": "final_answer가 비어 있어 대조할 사실 주장이 없음. 사용자 확정 기준에 따라 grounded는 N/A이며 해당 지표 분모에서 제외. 빈 답과 미완료 결과는 별도 집계."
+  },
+  {
+    "review_id": "IND-006",
+    "trial_id": 2541,
+    "question": "grounded",
+    "status": "not_applicable",
+    "included_in_denominator": false,
+    "reason": "final_answer가 비어 있어 대조할 사실 주장이 없음. 사용자 확정 기준에 따라 grounded는 N/A이며 해당 지표 분모에서 제외. 빈 답과 미완료 결과는 별도 집계."
+  },
+  {
+    "review_id": "IND-007",
+    "trial_id": 2546,
+    "question": "grounded",
+    "status": "not_applicable",
+    "included_in_denominator": false,
+    "reason": "final_answer가 비어 있어 대조할 사실 주장이 없음. 사용자 확정 기준에 따라 grounded는 N/A이며 해당 지표 분모에서 제외. 빈 답과 미완료 결과는 별도 집계."
+  },
+  {
+    "review_id": "IND-016",
+    "trial_id": 2942,
+    "question": "grounded",
+    "status": "not_applicable",
+    "included_in_denominator": false,
+    "reason": "final_answer가 비어 있어 대조할 사실 주장이 없음. 사용자 확정 기준에 따라 grounded는 N/A이며 해당 지표 분모에서 제외. 빈 답과 미완료 결과는 별도 집계."
+  },
+  {
+    "review_id": "IND-018",
+    "trial_id": 2969,
+    "question": "grounded",
+    "status": "not_applicable",
+    "included_in_denominator": false,
+    "reason": "final_answer가 비어 있어 대조할 사실 주장이 없음. 사용자 확정 기준에 따라 grounded는 N/A이며 해당 지표 분모에서 제외. 빈 답과 미완료 결과는 별도 집계."
+  },
+  {
+    "review_id": "IND-022",
+    "trial_id": 2939,
+    "question": "grounded",
+    "status": "not_applicable",
+    "included_in_denominator": false,
+    "reason": "final_answer가 비어 있어 대조할 사실 주장이 없음. 사용자 확정 기준에 따라 grounded는 N/A이며 해당 지표 분모에서 제외. 빈 답과 미완료 결과는 별도 집계."
+  },
+  {
+    "review_id": "IND-025",
+    "trial_id": 2690,
+    "question": "grounded",
+    "status": "not_applicable",
+    "included_in_denominator": false,
+    "reason": "final_answer가 비어 있어 대조할 사실 주장이 없음. 사용자 확정 기준에 따라 grounded는 N/A이며 해당 지표 분모에서 제외. 빈 답과 미완료 결과는 별도 집계."
+  },
+  {
+    "review_id": "IND-026",
+    "trial_id": 2901,
+    "question": "grounded",
+    "status": "not_applicable",
+    "included_in_denominator": false,
+    "reason": "final_answer가 비어 있어 대조할 사실 주장이 없음. 사용자 확정 기준에 따라 grounded는 N/A이며 해당 지표 분모에서 제외. 빈 답과 미완료 결과는 별도 집계."
+  },
+  {
+    "review_id": "IND-027",
+    "trial_id": 3055,
+    "question": "grounded",
+    "status": "not_applicable",
+    "included_in_denominator": false,
+    "reason": "final_answer가 비어 있어 대조할 사실 주장이 없음. 사용자 확정 기준에 따라 grounded는 N/A이며 해당 지표 분모에서 제외. 빈 답과 미완료 결과는 별도 집계."
+  },
+  {
+    "review_id": "IND-030",
+    "trial_id": 2823,
+    "question": "grounded",
+    "status": "not_applicable",
+    "included_in_denominator": false,
+    "reason": "final_answer가 비어 있어 대조할 사실 주장이 없음. 사용자 확정 기준에 따라 grounded는 N/A이며 해당 지표 분모에서 제외. 빈 답과 미완료 결과는 별도 집계."
+  },
+  {
+    "review_id": "IND-031",
+    "trial_id": 2721,
+    "question": "grounded",
+    "status": "not_applicable",
+    "included_in_denominator": false,
+    "reason": "final_answer가 비어 있어 대조할 사실 주장이 없음. 사용자 확정 기준에 따라 grounded는 N/A이며 해당 지표 분모에서 제외. 빈 답과 미완료 결과는 별도 집계."
+  },
+  {
+    "review_id": "IND-035",
+    "trial_id": 2772,
+    "question": "grounded",
+    "status": "not_applicable",
+    "included_in_denominator": false,
+    "reason": "final_answer가 비어 있어 대조할 사실 주장이 없음. 사용자 확정 기준에 따라 grounded는 N/A이며 해당 지표 분모에서 제외. 빈 답과 미완료 결과는 별도 집계."
+  },
+  {
+    "review_id": "IND-036",
+    "trial_id": 3041,
+    "question": "grounded",
+    "status": "not_applicable",
+    "included_in_denominator": false,
+    "reason": "final_answer가 비어 있어 대조할 사실 주장이 없음. 사용자 확정 기준에 따라 grounded는 N/A이며 해당 지표 분모에서 제외. 빈 답과 미완료 결과는 별도 집계."
+  },
+  {
+    "review_id": "IND-040",
+    "trial_id": 2816,
+    "question": "grounded",
+    "status": "not_applicable",
+    "included_in_denominator": false,
+    "reason": "final_answer가 비어 있어 대조할 사실 주장이 없음. 사용자 확정 기준에 따라 grounded는 N/A이며 해당 지표 분모에서 제외. 빈 답과 미완료 결과는 별도 집계."
+  }
+]

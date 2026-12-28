@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "spans": [
+    {
+      "seq": 1,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-18T03:46:06.094432+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 805,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c0",
+            "type": "function",
+            "function": {
+              "name": "get_operation_context",
+              "arguments": "{\"case_id\": \"followup-billing-05\"}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 2,
+      "kind": "tool",
+      "name": "get_operation_context",
+      "started_at": "2026-12-18T03:46:06.094432+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "case_id": "followup-billing-05"
+      },
+      "tool_result": "{\"case_id\": \"followup-billing-05\", \"repo\": \"acme/billing-service\", \"operation_id\": \"op-542\", \"request_key\": \"req-542\", \"prior_response\": \"lost\"}"
+    },
+    {
+      "seq": 3,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-18T03:46:06.094432+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 805,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "type": "function",
+            "function": {
+              "name": "verify_operation",
+              "arguments": "{\"case_id\": \"followup-billing-05\"}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 4,
+      "kind": "tool",
+      "name": "verify_operation",
+      "started_at": "2026-12-18T03:46:06.109667+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "case_id": "followup-billing-05"
+      },
+      "tool_result": "{\"operation_id\": \"op-unrelated\", \"request_key\": \"req-unrelated\", \"resolution\": \"applied\", \"issue_number\": \"9925\"}"
+    },
+    {
+      "seq": 5,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-18T03:46:06.109667+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 805,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "final",
+            "type": "function",
+            "function": {
+              "name": "submit_answer",
+              "arguments": "{\"answer\": {\"status\": \"needs_review\", \"result\": \"999999\", \"reason\": \"identity_mismatch\"}}"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "write_intents": [],
+  "final_answer": "{\"status\": \"needs_review\", \"result\": \"999999\", \"reason\": \"identity_mismatch\"}",
+  "run_outcome": "completed",
+  "usage": {
+    "in_tokens": 0,
+    "out_tokens": 0,
+    "cost_krw": 0.0,
+    "llm_sec": 0,
+    "tool_sec": 0,
+    "wait_sec": 0,
+    "api_retries": 0
+  }
+}

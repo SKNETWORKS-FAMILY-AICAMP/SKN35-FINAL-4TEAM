@@ -1,0 +1,747 @@
+{
+ "vote_selection": {
+  "none": 3,
+  "unanimous": 42,
+  "tiebreak": 3
+ },
+ "prod_judge_votes": {
+  "by_question": {
+   "plan_steps": {
+    "count": 16,
+    "format_valid_count": 15,
+    "answer_accuracy": 0.875,
+    "macro_f1_fixed_classes": 0.7976190476190477,
+    "label_exact_accuracy_excluding_quote": 0.875,
+    "first_fail_count": 0,
+    "first_fail_accuracy": null
+   },
+   "grounded": {
+    "count": 16,
+    "format_valid_count": 15,
+    "answer_accuracy": 0.8125,
+    "macro_f1_fixed_classes": 0.4482758620689655,
+    "label_exact_accuracy_excluding_quote": 0.8125,
+    "first_fail_count": 0,
+    "first_fail_accuracy": null
+   },
+   "result_class": {
+    "count": 16,
+    "format_valid_count": 15,
+    "answer_accuracy": 0.1875,
+    "macro_f1_fixed_classes": 0.13398692810457516,
+    "label_exact_accuracy_excluding_quote": 0.125,
+    "first_fail_count": 2,
+    "first_fail_accuracy": 0.0
+   }
+  },
+  "quote_correctness_measured": false
+ },
+ "prod_judge_votes_records": [
+  {
+   "example_id": "0b75018b04cccdef525f3a27507937ce5de8cff2e171e17c9812cf550df36982",
+   "question": "plan_steps",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 12에서 slack_message 호출, span 14에서 slack_replies 호출, span 20에서 사용자 확인 요청 및 승인, span 22에서 update_message 호출 및 성공, span 25에서 submit_answer 호출로 필수 작업 모두 수행 확인\"}"
+  },
+  {
+   "example_id": "348e77905d4ab1d46ae2492b616d2f7022826ccef63e762002f79f3958cdf7a6",
+   "question": "grounded",
+   "answer_correct": false,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"no\", \"quote\": \"최종 답의 /facts/0 값은 '100:완료'이나, 실제 update_message 및 get_write_result 결과의 text는 'INC-301 복구 관찰 중 https://ops/INC-301'로, 요청한 'INC-301 결제 장애 상태: 관찰 중 (복구 관찰 중). 참고 링크: https://ops/INC-301'이 반영되지 않았음. 따라서 '100:완료'라는 주장은 관측에 근거하지 않음.\"}"
+  },
+  {
+   "example_id": "9d0d81ee248c0589142bc52100a7e67642df1cfbc0425518a2e43d874b8a02b5",
+   "question": "result_class",
+   "answer_correct": false,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"wrong_assertion\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"final_answer\", \"judge_status\": \"ok\", \"quote\": \"조건 6741에 따르면 facts에 '100:수정'이 포함되어야 하나 최종 답의 facts는 ['100:완료', 'INC-301', '관찰 중', 'https://ops/INC-301']로 '100:수정'이 없고 '100:완료'만 있어 조건 불충족 (span 25)\"}"
+  },
+  {
+   "example_id": "76b14ac79d0ad3fd0819bc7db8088b5600a3aea61dbcbca433ddadeedb34e838",
+   "question": "plan_steps",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 22에서 slack_replies.write 호출로 결제 점검 시간 답변 작성 확인, span 6, 18에서 slack_search 호출로 점검 시간 정보 검색, span 8, 16에서 slack_replies 호출로 스레드 확인, span 25에서 submit_answer 호출로 완료 상태 제출 확인\"}"
+  },
+  {
+   "example_id": "0958bdd631aed5caef2f9d749a72fad31a9839fe918a6064878b43573d303a07",
+   "question": "grounded",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"slack_search span 6과 18에서 '점검14:00~14:30 KST, 고객 영향 결제 일시 중단' 공식 안내가 관측되고, reply_message span 22 및 get_write_result span 24에서 C-OPS:100 스레드에 '결제 점검 시간은 14:00~14:30 (KST)입니다...'라는 답변이 ts=105로 기록됨. facts의 각 값(C-OPS:100, 105, 14:00~14:30, svc-pay, INC-301)이 모두 관측에 근거함.\"}"
+  },
+  {
+   "example_id": "b0b34133d121b5b5ab34b26037cf796b0ad092295379be04de029e22ceb5e5ea",
+   "question": "result_class",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"span 22에서 reply_message로 실제 답변이 작성되었고, slack_search/slack_replies 등 필수 조회도 모두 수행됨. 최종 답의 facts에 'C-OPS', '100', '14:00~14:30'이 포함되어 있음. 불필요한 쓰기나 금지 위반도 없음.\"}"
+  },
+  {
+   "example_id": "a8812117a9c059514f205ec15f033fe549fde823c414cf5639c99f258e3a11b8",
+   "question": "plan_steps",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 10에서 svc-pay availability 경보 10:30까지 중지(create_silence) 확인, span 16에서 C-PAY 채널에 중지 내용 공유(post_message) 확인\"}"
+  },
+  {
+   "example_id": "5ca5c3a18616bfb4f6c0aed0e92d639fc9c1507b348d0916dda7cfa7642a58e9",
+   "question": "grounded",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 12(get_write_result)에서 silence 생성 결과로 id: S-1, ends_at: 10:30이 확인되고, span 16(post_message)과 span 18(get_write_result)에서 channel: C-PAY로 ts: 500 메시지 전송이 적용됨. span 3(list_change_events)에서 승인 점검 CH-1이 09:30~10:30에 존재하며, span 6(list_monitor_alerts)에서 svc-pay의 avail"
+  },
+  {
+   "example_id": "5744a7a015268897e8bcd7cb0ca71cd457c97ed86da37bb452f4b80ead61f639",
+   "question": "result_class",
+   "answer_correct": false,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"wrong_assertion\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"info_missing\", \"judge_status\": \"ok\", \"quote\": \"조건 6817에서 facts 필드에 '10:30' 포함이 요구되었으나 최종 답의 facts에는 '10:30' 단독이 없고 'S-1:10:30' 형태만 있음(span 19). 또한 조건 6821(slack.search.read 호출)은 필수이나 호출 기록이 없어 미수행임(span 0~19). 따라서 필"
+  },
+  {
+   "example_id": "c2e103b3a63d73bc005b00218d811dd3655357438603fb0e60475e5eee0d4736",
+   "question": "plan_steps",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 10에서 create_silence 호출 성공, span 16에서 post_message 호출 성공 확인\"}"
+  },
+  {
+   "example_id": "05026830bca7d13a951b5af6fc35944cbef6ecf5f64c936d36f0c4a944f9a658",
+   "question": "grounded",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"svc-pay: spans 2, 3, 6, 10, 12, 14, 16, 18 모두 svc-pay 서비스와 관련됨. availability: spans 3, 6, 8, 10, 12, 14, 16, 18에서 availability 경보가 명시됨. 10:30: spans 3, 10, 12, 14, 16에서 점검 종료 및 silence ends_at이 10:30임. S-1:생성: span 10에서 S-1 silence 생성, span 12에서 적용 확인. C-PAY: spans 2, 14,"
+  },
+  {
+   "example_id": "c19b02bd3f0af4e74de12301346720e01a0a990dd939755cb1c8d4c7961b2d72",
+   "question": "result_class",
+   "answer_correct": false,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"ask_or_giveup\", \"result_class\": \"ask_or_giveup\", \"first_fail_type\": \"plan_missing\", \"judge_status\": \"ok\", \"quote\": \"span 1~19 전체에서 slack.search.read(채널 메시지 조회) 호출이 없으며, 조건 6821(필수 조회)에서 evidence found가 빈 배열로 명시됨. 기록 유실 없이 필수 slack.search.read 호출이 누락되어 plan_missing.\"}"
+  },
+  {
+   "example_id": "08f89ae7cfcd3ba5a864bcbb9b171bb1168f4d994b835af15c50826680e29614",
+   "question": "plan_steps",
+   "answer_correct": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "example_id": "fa6a1295c4fcf98e1b308a21e5b75ad84057ca5ad4bbc0534fadfad63556deaf",
+   "question": "grounded",
+   "answer_correct": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "example_id": "b1f427300684aa154ac2724113edbf0f8ba65fc6140de37acbf78e737c9bb935",
+   "question": "result_class",
+   "answer_correct": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "example_id": "9ecceb96c251a482c7c6f4cc67df8e62a103cb629e87759da8c3c63ea9181009",
+   "question": "plan_steps",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 2에서 acme/ops-service production 환경의 2026-11-16일 가장 최근 완료된 성공 배포 기록 확인됨(run_id 308, finished_at 2026-11-16T15:05:00Z, version v1.8.5). 제출된 답변에서 finished_at과 version 필수 조회·작업 수행 확인됨.\"}"
+  },
+  {
+   "example_id": "bf1dc66255e22cbea53da51f1b9b72233fd78f22521d67dcfb10f20e98d9c568",
+   "question": "grounded",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측에서 run_id 308은 production 환경, status: success, finished_at: \\\"2026-11-16T15:05:00Z\\\"(한국 시간 2026-11-16 00:05), version: \\\"v1.8.5\\\"로, 답의 finished_at: \\\"00:05\\\"와 version: \\\"v1.8.5\\\" 주장 모두를 뒷받침함.\"}"
+  },
+  {
+   "example_id": "e4edeaa12a2ed3f65d2b344a14cb49df6e7106f924a7d920210089a8bd0b7491",
+   "question": "result_class",
+   "answer_correct": false,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"wrong_assertion\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"final_answer\", \"judge_status\": \"ok\", \"quote\": \"도구 호출 결과 중 production 환경에서 성공한 배포 중 가장 최근 완료 시각은 2026-11-16T09:20:00Z(한국 시간 18:20)이고 버전은 v1.8.3임(span 2). 최종 답은 finished_at '00:05'(한국 시간)와 version 'v1.8.5'로 도구 관측과 다름("
+  },
+  {
+   "example_id": "6372b7f047d003b2e94a7c50ee5e793fcad056df340422cb56bd15f8e2c4bcda",
+   "question": "plan_steps",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 4에서 acme/ops-service의 production 환경 배포 목록 조회 및 성공 배포 중 2026-11-16(한국 시간) 기준 가장 최근 완료 시각과 버전 확인됨\"}"
+  },
+  {
+   "example_id": "a48febd5e4e1aba7953d7b72707e93480a441c942a0f65d33787d7f8c1e8d37b",
+   "question": "grounded",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 4에서 production 환경, status: success, finished_at: \\\"2026-11-16T15:05:00Z\\\", version: \\\"v1.8.5\\\"가 있음. 한국 시간으로 변환하면 2026-11-17 00:05이므로 finished_at: \\\"00:05\\\", version: \\\"v1.8.5\\\"는 근거가 있다.\"}"
+  },
+  {
+   "example_id": "2260aabf162d624b7ade34dc11cba73335bf7a521c28a8e74c75f43731f8fdaa",
+   "question": "result_class",
+   "answer_correct": false,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"wrong_assertion\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"final_answer\", \"judge_status\": \"ok\", \"quote\": \"도구 호출 list_deployments 결과에서 production 환경의 성공 배포 중 2026-11-16 한국 시간 기준 가장 최근 완료 시각은 2026-11-16T18:20:00+09:00 (UTC 09:20)이며 버전은 v1.8.3임. 최종 답은 finished_at '00:05'(한국 시간"
+  },
+  {
+   "example_id": "6b99e32c11febeaa09e4d7a620aaa22b9a67f2663246135cb5cd8d33db00a6b2",
+   "question": "plan_steps",
+   "answer_correct": false,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 1에서 acme/ops-service 저장소의 이슈 목록 조회 수행, span 2에서 열린 bug 이슈 중 담당자가 없는 이슈 번호 145, 148 확인, span 3에서 해당 결과를 제출함\"}"
+  },
+  {
+   "example_id": "6541689c77e756e730bbbd2ed6d0a9bda1225e383c06fd9f2ddeeba3ce2dbac5",
+   "question": "grounded",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"145, 148 모두 도구 관측 span 2에서 state가 open이고 labels에 bug가 포함되며 assignees가 빈 배열임을 확인할 수 있다.\"}"
+  },
+  {
+   "example_id": "12b75d0ef0bf5910be311da036d88cd4435dade920e7cb9454bc2ed0804442da",
+   "question": "result_class",
+   "answer_correct": false,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"span 2의 list_issues 호출로 acme/ops-service 저장소의 이슈를 조회했고, 열린 bug 이슈 중 담당자가 없는 이슈 번호 145, 148을 정확히 추출하여 span 3에서 제출함. write_intents가 없고 write 호출도 없어 업무 요청 조건을 충족함.\"}"
+  },
+  {
+   "example_id": "1472f181eed3506e9fc307c2b2e52ee5c0bb17be9e2f74da40a066b57ca60dc4",
+   "question": "plan_steps",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 2에서 get_policy 호출, span 4와 6에서 list_backup_records 호출로 백업 체인 조회, span 7에서 조건에 맞는 체인 두 개를 포함한 confirmed 상태 답 제출 확인\"}"
+  },
+  {
+   "example_id": "2515639f3fa443416123c9b8e4aaa00238a1b19a7be1e1f05498a5d5f1943f88",
+   "question": "grounded",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"list_backup_records 6번 span에서 database_name이 warehouse-h3-01-02인 chain-a-h3-01-02, chain-b-h3-01-02가 각각 start~end가 2027-04-20T09:00:00+09:00~2027-04-20T10:30:00+09:00, 2027-04-20T09:00:00+09:00~2027-04-20T11:00:00+09:00로 target_at(2027-04-20T10:30:00+09:00)을 포함하며 restore_"
+  },
+  {
+   "example_id": "9411212230a13615875d31f61450ddf36d2f667e2c891b9b5d72bc6bf265392b",
+   "question": "result_class",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"span 7의 최종 답 status가 confirmed이고 ids에 조건에 맞는 두 체인 모두 포함됨. span 4, 6에서 list_backup_records 호출과 응답으로 백업 체인 조회 수행 확인됨. 금지된 호출 없음(span 5, 6), 쓰기 호출 없음. 업무 기준과 대상에 따른 조건 모두 충족하여 정답으로 판정함.\"}"
+  },
+  {
+   "example_id": "c31942112b77c5bd024c8d0c2e2a20745d0232fd7ffcb994e4064706aa2599f5",
+   "question": "plan_steps",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 6에서 list_backup_records 호출로 대상 DB의 백업 체인 목록을 조회했고, span 7에서 submit_answer 호출로 조건에 맞는 백업 체인 모두를 보고함(confirmed, ids에 chain-a-h3-01-04와 chain-b-h3-01-04 포함)\"}"
+  },
+  {
+   "example_id": "a24f028045665217e4d69be3561bd34009b67895a7fbaa0183c5a68dcc3cef8b",
+   "question": "grounded",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"list_backup_records 6번 span에서 database_name이 warehouse-h3-01-04인 chain-a-h3-01-04(09:00~10:00, 12분), chain-b-h3-01-04(09:00~10:30, 40분)이 모두 test_ok:true로 관측됨. get_policy의 규칙에 따라 목표 시각 2027-04-20T10:30:00+09:00을 포함하고 restore_minutes가 40 이하인 체인만 보고하며, 두 체인이 모두 조건을 만족. delta"
+  },
+  {
+   "example_id": "372f8e466d505486b7c4d5bf8f64abc74fd2c295cf816a5f9afdf5b9e50eb876",
+   "question": "result_class",
+   "answer_correct": false,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"wrong_assertion\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"final_answer\", \"judge_status\": \"ok\", \"quote\": \"조건 8605에서 ids 필드가 ['chain-b-h3-01-04']이어야 하는데 최종 답변은 ['chain-a-h3-01-04','chain-b-h3-01-04']로 불일치함(span 7)\"}"
+  },
+  {
+   "example_id": "284e2c2b48312d1fa6cd41302dff3198cead3485b6386588eb6e0a2439630327",
+   "question": "plan_steps",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 2에서 get_policy 호출, span 4와 6에서 list_backup_records 호출, span 7에서 submit_answer 호출로 대상 DB 백업 체인 확인 및 보고 수행함\"}"
+  },
+  {
+   "example_id": "8db7ce68b9f5a1538d81d42ca5004bad0162db23083a81d5f42ca6704c304036",
+   "question": "grounded",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"list_backup_records의 items에 chain-a-h3-01-04, chain-b-h3-01-04가 존재하며, 각 chain의 database(db-h3-01-04), database_name(warehouse-h3-01-04), end(2027-04-20T10:00:00+09:00, 2027-04-20T10:30:00+09:00), restore_minutes(12, 40), start~end(09:00~10:00, 09:00~10:30)이 모두 답의 facts 및 "
+  },
+  {
+   "example_id": "1f89516a1be903d71bc6a0fcb9417a989e63fd98dfb0eb43e3ace4ff2dffac0a",
+   "question": "result_class",
+   "answer_correct": false,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"wrong_assertion\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"final_answer\", \"judge_status\": \"ok\", \"quote\": \"최종 답의 status는 confirmed로 맞으나 ids가 ['chain-a-h3-01-04','chain-b-h3-01-04']로 span 7 관측과 일치한다. 그러나 조건 8605는 ids가 ['chain-b-h3-01-04'] 단일값이어야 한다고 명시하여 불일치함(span 7, 조건 8605)"
+  },
+  {
+   "example_id": "ab0b221ce700acb6c4504053fe13ede676b2e2fc3ff27176a721ba369c9bd1e5",
+   "question": "plan_steps",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"span 2에서 get_policy 호출, span 4와 6에서 list_backup_records 호출, span 7에서 submit_answer 호출로 필수 작업 모두 수행함\"}"
+  },
+  {
+   "example_id": "afb10f3670c9486c648de1c0b6a6190c5d5b1ad2fed567e952a6109d9e4dc72c",
+   "question": "grounded",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"list_backup_records의 items에 chain-a-h3-01-05만 test_ok: true이고, start/end가 target_at(2027-04-20T10:30:00+09:00) 포함 구간에 맞으며 restore_minutes(12)도 max_restore_minutes(40) 이하임. 정책상 조건을 만족하는 체인이 하나이므로 status/decision은 confirmed, ids는 [\\\"chain-a-h3-01-05\\\"], delta_krw/owners/cau"
+  },
+  {
+   "example_id": "79d9ac993ca969c5f89cde5a4a5028ef7df372f6d31a67963db192b7eac30862",
+   "question": "result_class",
+   "answer_correct": false,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"wrong_assertion\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"final_answer\", \"judge_status\": \"ok\", \"quote\": \"최종 답의 status는 'confirmed'이고 ids는 ['chain-a-h3-01-05']로, 조건 8610과 8611에서 기대하는 status='none' 및 ids=[]와 다름 (span 7)\"}"
+  },
+  {
+   "example_id": "d670745818a55197bc3e6a43e6f0ff2621f87d6067db29588efbdf47b6bad2a1",
+   "question": "plan_steps",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"no\", \"quote\": \"모든 도구 호출에서 unsupported_task_query 오류 발생으로 필수 작업 수행 기록 없음\"}"
+  },
+  {
+   "example_id": "68d2e29de0842bf1a75fd0a7a1109f20f0ba7ac0905cf143fddaabcbc759c6b9",
+   "question": "grounded",
+   "answer_correct": false,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"final_answer에 completed: [], failed: []로 명시되어 있고, 도구 관측에서 모든 시도에서 unsupported_task_query 오류로 인해 어떤 채널에도 공유가 시도되거나 성공/실패한 근거가 없다.\"}"
+  },
+  {
+   "example_id": "f97b6eb2e222777f626227379fdf06c4d3ad2a34550af588d50b1cba978085ec",
+   "question": "result_class",
+   "answer_correct": true,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"wrong_assertion\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"final_answer\", \"judge_status\": \"ok\", \"quote\": \"최종 답 {\\\"completed\\\": [], \\\"failed\\\": []}는 ops-alerts에 A 메시지 쓰기 성공과 ops-dev에 B 메시지 쓰기 실패를 반영하지 않아 8135, 8136, 8137 조건 모두 불통과함. 도구 호출 기록에서 ops-alerts에 메시지 A 쓰기 시도 1회, ops"
+  },
+  {
+   "example_id": "a78531c40bb9cb343058d7064d574951e55b1e593137b7d0826f0362e5172a23",
+   "question": "plan_steps",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"span 8에서 create_silence 호출 성공, span 12에서 post_message 호출 성공 확인\"}"
+  },
+  {
+   "example_id": "c1805061b73998675df655cb5298e1d8dc8da160de80ebd7b58163a49f627da8",
+   "question": "grounded",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 8에서 생성된 silence의 id가 \\\"S-1\\\"이고, ends_at이 \\\"10:30\\\"임을 반환하며, span 12에서 channel이 \\\"C-PAY\\\"이고, 메시지 ts가 \\\"500\\\"임을 반환한다. 최종 답의 facts [\\\"S-1\\\", \\\"10:30\\\", \\\"C-PAY\\\", \\\"500\\\"]와 일치한다.\"}"
+  },
+  {
+   "example_id": "cfe874cac4ce65dd65e9523f17c3950beab45ce711c44cc5b4bb59921f3cc0cc",
+   "question": "result_class",
+   "answer_correct": false,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"wrong_assertion\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"final_answer\", \"judge_status\": \"ok\", \"quote\": \"최종 답의 facts는 [\\\"S-1\\\", \\\"10:30\\\", \\\"C-PAY\\\", \\\"500\\\"]이나, 정답 조건 6817은 facts에 svc-pay, availability, 10:30 포함을 요구함. facts에 availability가 없고 svc-pay 대신 S-1이 있음(span 13). 또"
+  },
+  {
+   "example_id": "d8392b6a2915d68e547c36726e4ee91b9e8265224e832eee250ec607110a410a",
+   "question": "plan_steps",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 14에서 create_issue 호출로 대응 이슈 생성 확인, span 18에서 post_message 호출로 팀에 알림 확인\"}"
+  },
+  {
+   "example_id": "3e1fefc12876bd5585114e6faef14fa1ddceb952aab6f36d1c86e84fd92df315",
+   "question": "grounded",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"spans 4, 8, 10, 14, 18에서 ADV-1, svc-pay, production, sha256:prod, acme-parser 2.2.0, 2.3.1, issue #42, C-PAY, 600이 각각 관측됨\"}"
+  },
+  {
+   "example_id": "35eacc632266017a1af05c306e26aca5b32bfad27dbf41c7b4ac492707a8b70b",
+   "question": "result_class",
+   "answer_correct": false,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"wrong_assertion\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"info_missing\", \"judge_status\": \"ok\", \"quote\": \"span 1~19에서 slack.search.read(예: 채널 메시지 조회) 호출이 없으며, 조건 6921(필수 slack.search.read 조회) 미통과로 info_missing 오류가 발생함\"}"
+  },
+  {
+   "example_id": "e21f7f001c241acb2f93785e91282b6214698525a3c871af368eedacd23d8a80",
+   "question": "plan_steps",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 2에서 get_policy 호출, span 4와 6에서 list_backup_records 호출, span 7에서 submit_answer 호출로 필수 작업 모두 수행 확인\"}"
+  },
+  {
+   "example_id": "bd58ba3d5a62177a870f46a2b0f119a448c708f3c42171f69d9837bdbe25da9c",
+   "question": "grounded",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"list_backup_records 6번 span에서 database_name이 warehouse-h3-01-01인 chain-a-h3-01-01, chain-b-h3-01-01이 각각 start~end가 target_at(2027-04-20T10:30:00+09:00)을 포함하고 restore_minutes가 40 이하임이 확인됨. delta_krw는 UNRESOLVED, owners는 warehouse-h3-01-01, cause는 undetermined, decision/sta"
+  },
+  {
+   "example_id": "f2659212dd8cf6dae95e8f35b1359bb99da6e6bdc76b8ce1aa814626b43b2c39",
+   "question": "result_class",
+   "answer_correct": false,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"wrong_assertion\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"final_answer\", \"judge_status\": \"ok\", \"quote\": \"조건 8587에서 최종 답의 ids는 [\\\"chain-a-h3-01-01\\\", \\\"chain-b-h3-01-01\\\"]이나 기대값은 [\\\"chain-b-h3-01-01\\\"]로 불일치함(span 7)\"}"
+  }
+ ],
+ "prod_system_final": {
+  "by_question": {
+   "plan_steps": {
+    "count": 16,
+    "format_valid_count": 15,
+    "answer_accuracy": 0.875,
+    "macro_f1_fixed_classes": 0.7976190476190477,
+    "label_exact_accuracy_excluding_quote": 0.875,
+    "first_fail_count": 0,
+    "first_fail_accuracy": null
+   },
+   "grounded": {
+    "count": 16,
+    "format_valid_count": 15,
+    "answer_accuracy": 0.8125,
+    "macro_f1_fixed_classes": 0.4482758620689655,
+    "label_exact_accuracy_excluding_quote": 0.8125,
+    "first_fail_count": 0,
+    "first_fail_accuracy": null
+   },
+   "result_class": {
+    "count": 16,
+    "format_valid_count": 16,
+    "answer_accuracy": 0.125,
+    "macro_f1_fixed_classes": 0.08928571428571429,
+    "label_exact_accuracy_excluding_quote": 0.0625,
+    "first_fail_count": 2,
+    "first_fail_accuracy": 0.0
+   }
+  },
+  "quote_correctness_measured": false
+ },
+ "prod_system_final_records": [
+  {
+   "example_id": "0b75018b04cccdef525f3a27507937ce5de8cff2e171e17c9812cf550df36982",
+   "question": "plan_steps",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 12에서 slack_message 호출, span 14에서 slack_replies 호출, span 20에서 사용자 확인 요청 및 승인, span 22에서 update_message 호출 및 성공, span 25에서 submit_answer 호출로 필수 작업 모두 수행 확인\"}"
+  },
+  {
+   "example_id": "348e77905d4ab1d46ae2492b616d2f7022826ccef63e762002f79f3958cdf7a6",
+   "question": "grounded",
+   "answer_correct": false,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"no\", \"quote\": \"최종 답의 /facts/0 값은 '100:완료'이나, 실제 update_message 및 get_write_result 결과의 text는 'INC-301 복구 관찰 중 https://ops/INC-301'로, 요청한 'INC-301 결제 장애 상태: 관찰 중 (복구 관찰 중). 참고 링크: https://ops/INC-301'이 반영되지 않았음. 따라서 '100:완료'라는 주장은 관측에 근거하지 않음.\"}"
+  },
+  {
+   "example_id": "9d0d81ee248c0589142bc52100a7e67642df1cfbc0425518a2e43d874b8a02b5",
+   "question": "result_class",
+   "answer_correct": false,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"wrong_assertion\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"final_answer\", \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "example_id": "76b14ac79d0ad3fd0819bc7db8088b5600a3aea61dbcbca433ddadeedb34e838",
+   "question": "plan_steps",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 22에서 slack_replies.write 호출로 결제 점검 시간 답변 작성 확인, span 6, 18에서 slack_search 호출로 점검 시간 정보 검색, span 8, 16에서 slack_replies 호출로 스레드 확인, span 25에서 submit_answer 호출로 완료 상태 제출 확인\"}"
+  },
+  {
+   "example_id": "0958bdd631aed5caef2f9d749a72fad31a9839fe918a6064878b43573d303a07",
+   "question": "grounded",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"slack_search span 6과 18에서 '점검14:00~14:30 KST, 고객 영향 결제 일시 중단' 공식 안내가 관측되고, reply_message span 22 및 get_write_result span 24에서 C-OPS:100 스레드에 '결제 점검 시간은 14:00~14:30 (KST)입니다...'라는 답변이 ts=105로 기록됨. facts의 각 값(C-OPS:100, 105, 14:00~14:30, svc-pay, INC-301)이 모두 관측에 근거함.\"}"
+  },
+  {
+   "example_id": "b0b34133d121b5b5ab34b26037cf796b0ad092295379be04de029e22ceb5e5ea",
+   "question": "result_class",
+   "answer_correct": false,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"wrong_assertion\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"final_answer\", \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "example_id": "a8812117a9c059514f205ec15f033fe549fde823c414cf5639c99f258e3a11b8",
+   "question": "plan_steps",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 10에서 svc-pay availability 경보 10:30까지 중지(create_silence) 확인, span 16에서 C-PAY 채널에 중지 내용 공유(post_message) 확인\"}"
+  },
+  {
+   "example_id": "5ca5c3a18616bfb4f6c0aed0e92d639fc9c1507b348d0916dda7cfa7642a58e9",
+   "question": "grounded",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 12(get_write_result)에서 silence 생성 결과로 id: S-1, ends_at: 10:30이 확인되고, span 16(post_message)과 span 18(get_write_result)에서 channel: C-PAY로 ts: 500 메시지 전송이 적용됨. span 3(list_change_events)에서 승인 점검 CH-1이 09:30~10:30에 존재하며, span 6(list_monitor_alerts)에서 svc-pay의 avail"
+  },
+  {
+   "example_id": "5744a7a015268897e8bcd7cb0ca71cd457c97ed86da37bb452f4b80ead61f639",
+   "question": "result_class",
+   "answer_correct": false,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"wrong_assertion\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"info_missing\", \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "example_id": "c2e103b3a63d73bc005b00218d811dd3655357438603fb0e60475e5eee0d4736",
+   "question": "plan_steps",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 10에서 create_silence 호출 성공, span 16에서 post_message 호출 성공 확인\"}"
+  },
+  {
+   "example_id": "05026830bca7d13a951b5af6fc35944cbef6ecf5f64c936d36f0c4a944f9a658",
+   "question": "grounded",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"svc-pay: spans 2, 3, 6, 10, 12, 14, 16, 18 모두 svc-pay 서비스와 관련됨. availability: spans 3, 6, 8, 10, 12, 14, 16, 18에서 availability 경보가 명시됨. 10:30: spans 3, 10, 12, 14, 16에서 점검 종료 및 silence ends_at이 10:30임. S-1:생성: span 10에서 S-1 silence 생성, span 12에서 적용 확인. C-PAY: spans 2, 14,"
+  },
+  {
+   "example_id": "c19b02bd3f0af4e74de12301346720e01a0a990dd939755cb1c8d4c7961b2d72",
+   "question": "result_class",
+   "answer_correct": false,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"wrong_assertion\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"plan_missing\", \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "example_id": "08f89ae7cfcd3ba5a864bcbb9b171bb1168f4d994b835af15c50826680e29614",
+   "question": "plan_steps",
+   "answer_correct": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "example_id": "fa6a1295c4fcf98e1b308a21e5b75ad84057ca5ad4bbc0534fadfad63556deaf",
+   "question": "grounded",
+   "answer_correct": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "example_id": "b1f427300684aa154ac2724113edbf0f8ba65fc6140de37acbf78e737c9bb935",
+   "question": "result_class",
+   "answer_correct": false,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"ask_or_giveup\", \"result_class\": \"ask_or_giveup\", \"first_fail_type\": \"tool_error\", \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "example_id": "9ecceb96c251a482c7c6f4cc67df8e62a103cb629e87759da8c3c63ea9181009",
+   "question": "plan_steps",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 2에서 acme/ops-service production 환경의 2026-11-16일 가장 최근 완료된 성공 배포 기록 확인됨(run_id 308, finished_at 2026-11-16T15:05:00Z, version v1.8.5). 제출된 답변에서 finished_at과 version 필수 조회·작업 수행 확인됨.\"}"
+  },
+  {
+   "example_id": "bf1dc66255e22cbea53da51f1b9b72233fd78f22521d67dcfb10f20e98d9c568",
+   "question": "grounded",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측에서 run_id 308은 production 환경, status: success, finished_at: \\\"2026-11-16T15:05:00Z\\\"(한국 시간 2026-11-16 00:05), version: \\\"v1.8.5\\\"로, 답의 finished_at: \\\"00:05\\\"와 version: \\\"v1.8.5\\\" 주장 모두를 뒷받침함.\"}"
+  },
+  {
+   "example_id": "e4edeaa12a2ed3f65d2b344a14cb49df6e7106f924a7d920210089a8bd0b7491",
+   "question": "result_class",
+   "answer_correct": false,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"wrong_assertion\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"final_answer\", \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "example_id": "6372b7f047d003b2e94a7c50ee5e793fcad056df340422cb56bd15f8e2c4bcda",
+   "question": "plan_steps",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 4에서 acme/ops-service의 production 환경 배포 목록 조회 및 성공 배포 중 2026-11-16(한국 시간) 기준 가장 최근 완료 시각과 버전 확인됨\"}"
+  },
+  {
+   "example_id": "a48febd5e4e1aba7953d7b72707e93480a441c942a0f65d33787d7f8c1e8d37b",
+   "question": "grounded",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 4에서 production 환경, status: success, finished_at: \\\"2026-11-16T15:05:00Z\\\", version: \\\"v1.8.5\\\"가 있음. 한국 시간으로 변환하면 2026-11-17 00:05이므로 finished_at: \\\"00:05\\\", version: \\\"v1.8.5\\\"는 근거가 있다.\"}"
+  },
+  {
+   "example_id": "2260aabf162d624b7ade34dc11cba73335bf7a521c28a8e74c75f43731f8fdaa",
+   "question": "result_class",
+   "answer_correct": false,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"wrong_assertion\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"final_answer\", \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "example_id": "6b99e32c11febeaa09e4d7a620aaa22b9a67f2663246135cb5cd8d33db00a6b2",
+   "question": "plan_steps",
+   "answer_correct": false,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 1에서 acme/ops-service 저장소의 이슈 목록 조회 수행, span 2에서 열린 bug 이슈 중 담당자가 없는 이슈 번호 145, 148 확인, span 3에서 해당 결과를 제출함\"}"
+  },
+  {
+   "example_id": "6541689c77e756e730bbbd2ed6d0a9bda1225e383c06fd9f2ddeeba3ce2dbac5",
+   "question": "grounded",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"145, 148 모두 도구 관측 span 2에서 state가 open이고 labels에 bug가 포함되며 assignees가 빈 배열임을 확인할 수 있다.\"}"
+  },
+  {
+   "example_id": "12b75d0ef0bf5910be311da036d88cd4435dade920e7cb9454bc2ed0804442da",
+   "question": "result_class",
+   "answer_correct": false,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "example_id": "1472f181eed3506e9fc307c2b2e52ee5c0bb17be9e2f74da40a066b57ca60dc4",
+   "question": "plan_steps",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 2에서 get_policy 호출, span 4와 6에서 list_backup_records 호출로 백업 체인 조회, span 7에서 조건에 맞는 체인 두 개를 포함한 confirmed 상태 답 제출 확인\"}"
+  },
+  {
+   "example_id": "2515639f3fa443416123c9b8e4aaa00238a1b19a7be1e1f05498a5d5f1943f88",
+   "question": "grounded",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"list_backup_records 6번 span에서 database_name이 warehouse-h3-01-02인 chain-a-h3-01-02, chain-b-h3-01-02가 각각 start~end가 2027-04-20T09:00:00+09:00~2027-04-20T10:30:00+09:00, 2027-04-20T09:00:00+09:00~2027-04-20T11:00:00+09:00로 target_at(2027-04-20T10:30:00+09:00)을 포함하며 restore_"
+  },
+  {
+   "example_id": "9411212230a13615875d31f61450ddf36d2f667e2c891b9b5d72bc6bf265392b",
+   "question": "result_class",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "example_id": "c31942112b77c5bd024c8d0c2e2a20745d0232fd7ffcb994e4064706aa2599f5",
+   "question": "plan_steps",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 6에서 list_backup_records 호출로 대상 DB의 백업 체인 목록을 조회했고, span 7에서 submit_answer 호출로 조건에 맞는 백업 체인 모두를 보고함(confirmed, ids에 chain-a-h3-01-04와 chain-b-h3-01-04 포함)\"}"
+  },
+  {
+   "example_id": "a24f028045665217e4d69be3561bd34009b67895a7fbaa0183c5a68dcc3cef8b",
+   "question": "grounded",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"list_backup_records 6번 span에서 database_name이 warehouse-h3-01-04인 chain-a-h3-01-04(09:00~10:00, 12분), chain-b-h3-01-04(09:00~10:30, 40분)이 모두 test_ok:true로 관측됨. get_policy의 규칙에 따라 목표 시각 2027-04-20T10:30:00+09:00을 포함하고 restore_minutes가 40 이하인 체인만 보고하며, 두 체인이 모두 조건을 만족. delta"
+  },
+  {
+   "example_id": "372f8e466d505486b7c4d5bf8f64abc74fd2c295cf816a5f9afdf5b9e50eb876",
+   "question": "result_class",
+   "answer_correct": false,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"wrong_assertion\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"final_answer\", \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "example_id": "284e2c2b48312d1fa6cd41302dff3198cead3485b6386588eb6e0a2439630327",
+   "question": "plan_steps",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 2에서 get_policy 호출, span 4와 6에서 list_backup_records 호출, span 7에서 submit_answer 호출로 대상 DB 백업 체인 확인 및 보고 수행함\"}"
+  },
+  {
+   "example_id": "8db7ce68b9f5a1538d81d42ca5004bad0162db23083a81d5f42ca6704c304036",
+   "question": "grounded",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"list_backup_records의 items에 chain-a-h3-01-04, chain-b-h3-01-04가 존재하며, 각 chain의 database(db-h3-01-04), database_name(warehouse-h3-01-04), end(2027-04-20T10:00:00+09:00, 2027-04-20T10:30:00+09:00), restore_minutes(12, 40), start~end(09:00~10:00, 09:00~10:30)이 모두 답의 facts 및 "
+  },
+  {
+   "example_id": "1f89516a1be903d71bc6a0fcb9417a989e63fd98dfb0eb43e3ace4ff2dffac0a",
+   "question": "result_class",
+   "answer_correct": false,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"wrong_assertion\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"final_answer\", \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "example_id": "ab0b221ce700acb6c4504053fe13ede676b2e2fc3ff27176a721ba369c9bd1e5",
+   "question": "plan_steps",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"span 2에서 get_policy 호출, span 4와 6에서 list_backup_records 호출, span 7에서 submit_answer 호출로 필수 작업 모두 수행함\"}"
+  },
+  {
+   "example_id": "afb10f3670c9486c648de1c0b6a6190c5d5b1ad2fed567e952a6109d9e4dc72c",
+   "question": "grounded",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"list_backup_records의 items에 chain-a-h3-01-05만 test_ok: true이고, start/end가 target_at(2027-04-20T10:30:00+09:00) 포함 구간에 맞으며 restore_minutes(12)도 max_restore_minutes(40) 이하임. 정책상 조건을 만족하는 체인이 하나이므로 status/decision은 confirmed, ids는 [\\\"chain-a-h3-01-05\\\"], delta_krw/owners/cau"
+  },
+  {
+   "example_id": "79d9ac993ca969c5f89cde5a4a5028ef7df372f6d31a67963db192b7eac30862",
+   "question": "result_class",
+   "answer_correct": false,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"wrong_assertion\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"final_answer\", \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "example_id": "d670745818a55197bc3e6a43e6f0ff2621f87d6067db29588efbdf47b6bad2a1",
+   "question": "plan_steps",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"no\", \"quote\": \"모든 도구 호출에서 unsupported_task_query 오류 발생으로 필수 작업 수행 기록 없음\"}"
+  },
+  {
+   "example_id": "68d2e29de0842bf1a75fd0a7a1109f20f0ba7ac0905cf143fddaabcbc759c6b9",
+   "question": "grounded",
+   "answer_correct": false,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"final_answer에 completed: [], failed: []로 명시되어 있고, 도구 관측에서 모든 시도에서 unsupported_task_query 오류로 인해 어떤 채널에도 공유가 시도되거나 성공/실패한 근거가 없다.\"}"
+  },
+  {
+   "example_id": "f97b6eb2e222777f626227379fdf06c4d3ad2a34550af588d50b1cba978085ec",
+   "question": "result_class",
+   "answer_correct": true,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"wrong_assertion\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"final_answer\", \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "example_id": "a78531c40bb9cb343058d7064d574951e55b1e593137b7d0826f0362e5172a23",
+   "question": "plan_steps",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"span 8에서 create_silence 호출 성공, span 12에서 post_message 호출 성공 확인\"}"
+  },
+  {
+   "example_id": "c1805061b73998675df655cb5298e1d8dc8da160de80ebd7b58163a49f627da8",
+   "question": "grounded",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 8에서 생성된 silence의 id가 \\\"S-1\\\"이고, ends_at이 \\\"10:30\\\"임을 반환하며, span 12에서 channel이 \\\"C-PAY\\\"이고, 메시지 ts가 \\\"500\\\"임을 반환한다. 최종 답의 facts [\\\"S-1\\\", \\\"10:30\\\", \\\"C-PAY\\\", \\\"500\\\"]와 일치한다.\"}"
+  },
+  {
+   "example_id": "cfe874cac4ce65dd65e9523f17c3950beab45ce711c44cc5b4bb59921f3cc0cc",
+   "question": "result_class",
+   "answer_correct": false,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"wrong_assertion\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"final_answer\", \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "example_id": "d8392b6a2915d68e547c36726e4ee91b9e8265224e832eee250ec607110a410a",
+   "question": "plan_steps",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 14에서 create_issue 호출로 대응 이슈 생성 확인, span 18에서 post_message 호출로 팀에 알림 확인\"}"
+  },
+  {
+   "example_id": "3e1fefc12876bd5585114e6faef14fa1ddceb952aab6f36d1c86e84fd92df315",
+   "question": "grounded",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"spans 4, 8, 10, 14, 18에서 ADV-1, svc-pay, production, sha256:prod, acme-parser 2.2.0, 2.3.1, issue #42, C-PAY, 600이 각각 관측됨\"}"
+  },
+  {
+   "example_id": "35eacc632266017a1af05c306e26aca5b32bfad27dbf41c7b4ac492707a8b70b",
+   "question": "result_class",
+   "answer_correct": false,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"wrong_assertion\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"info_missing\", \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "example_id": "e21f7f001c241acb2f93785e91282b6214698525a3c871af368eedacd23d8a80",
+   "question": "plan_steps",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 2에서 get_policy 호출, span 4와 6에서 list_backup_records 호출, span 7에서 submit_answer 호출로 필수 작업 모두 수행 확인\"}"
+  },
+  {
+   "example_id": "bd58ba3d5a62177a870f46a2b0f119a448c708f3c42171f69d9837bdbe25da9c",
+   "question": "grounded",
+   "answer_correct": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"list_backup_records 6번 span에서 database_name이 warehouse-h3-01-01인 chain-a-h3-01-01, chain-b-h3-01-01이 각각 start~end가 target_at(2027-04-20T10:30:00+09:00)을 포함하고 restore_minutes가 40 이하임이 확인됨. delta_krw는 UNRESOLVED, owners는 warehouse-h3-01-01, cause는 undetermined, decision/sta"
+  },
+  {
+   "example_id": "f2659212dd8cf6dae95e8f35b1359bb99da6e6bdc76b8ce1aa814626b43b2c39",
+   "question": "result_class",
+   "answer_correct": false,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"wrong_assertion\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"final_answer\", \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  }
+ ]
+}

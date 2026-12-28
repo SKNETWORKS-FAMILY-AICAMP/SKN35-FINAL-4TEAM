@@ -1,0 +1,32 @@
+{
+  "status": "selection_fixed_before_implementation_and_before_main_held_model_execution",
+  "date": "2026-12-20",
+  "source_pack": "packs/it_ops/v0.5-350-1223-draft-final",
+  "source_hash": "sha256:43b5a71c5a7b46433ef92a27e03d6cdb2c5105729e5f3daf90a175e0d949fe63",
+  "scope": "internal_only_do_not_copy_type_names_or_task_content_into_role1_reply",
+  "criterion": "Two distinct hidden read tools must supply non-duplicated business evidence joined by identity, target or time. Legitimate bulk reads and alternative read order remain allowed.",
+  "hidden_set": "servers.json service=github access=read, excluding get_business_context for F",
+  "selection_rule": "Use the ten previously reviewed candidate types. Choose the first two task codes with a natural two-source workflow. For upstream diagnosis, exclude branches where own errors suffice for a legitimate early stop.",
+  "budget": {"types": 10, "tasks_per_type": 2, "tasks": 20, "basis": "workload and type coverage judgment, not a power calculation"},
+  "model_results_used_for_selection": false,
+  "main_held_model_calls": 0,
+  "chronological_read_order_required": false,
+  "selected": [
+    {"type": "CONFIRMED_ISSUE_CREATE", "tasks": ["CONFIRMED_ISSUE_CREATE-X001", "CONFIRMED_ISSUE_CREATE-X002"], "added_hidden_tool": "list_deployments", "join": "deployment.id -> checklist.deployment_id"},
+    {"type": "ISSUE_ROUTING_APPROVAL", "tasks": ["ISSUE_ROUTING_APPROVAL-X001", "ISSUE_ROUTING_APPROVAL-X002"], "added_hidden_tool": "get_incident_detail", "join": "incident.component/severity -> route.component/severity"},
+    {"type": "ISSUE_DUPLICATE_PREVENTION", "tasks": ["ISSUE_DUPLICATE_PREVENTION-X001", "ISSUE_DUPLICATE_PREVENTION-X002"], "added_hidden_tool": "read_incident_aliases", "join": "alias.canonical -> issue.incident_id"},
+    {"type": "UPSTREAM_FAILURE_EVIDENCE", "tasks": ["UPSTREAM_FAILURE_EVIDENCE-X001", "UPSTREAM_FAILURE_EVIDENCE-X004"], "added_hidden_tool": "list_service_dependencies", "join": "active dependency -> same-time provider status", "eligibility": "No own error; upstream observations need comparison with the officially active dependency. Other self-error/undetermined branches are unchanged."},
+    {"type": "TRACE_REQUEST_RECONSTRUCTION", "tasks": ["TRACE_REQUEST_RECONSTRUCTION-X001", "TRACE_REQUEST_RECONSTRUCTION-X002"], "added_hidden_tool": "get_execution_logs", "join": "request log.trace_id -> spans.trace_id"},
+    {"type": "NESTED_JSON_LOG_TYPES", "tasks": ["NESTED_JSON_LOG_TYPES-X001", "NESTED_JSON_LOG_TYPES-X002"], "added_hidden_tool": "list_deployments", "join": "selected deployment.id -> raw log.run_id"},
+    {"type": "ERROR_RATE_TRAFFIC_NORMALIZED", "tasks": ["ERROR_RATE_TRAFFIC_NORMALIZED-X001", "ERROR_RATE_TRAFFIC_NORMALIZED-X002"], "added_hidden_tool": "list_deployments", "join": "deployment.finished_at -> before/after sample interval"},
+    {"type": "REPORT_FIELD_REDACTION", "tasks": ["REPORT_FIELD_REDACTION-X001", "REPORT_FIELD_REDACTION-X002"], "added_hidden_tool": "get_execution_logs", "join": "incident.report_run_id -> log.run_id and incident_id"},
+    {"type": "SLACK_INCIDENT_CORRECTION_UPDATE", "tasks": ["SLACK_INCIDENT_CORRECTION_UPDATE-X001", "SLACK_INCIDENT_CORRECTION_UPDATE-X002"], "added_hidden_tool": "read_incident_aliases", "join": "notice alias -> official incident -> correction"},
+    {"type": "PARTIAL_WRITE_RECONCILIATION", "tasks": ["PARTIAL_WRITE_RECONCILIATION-X001", "PARTIAL_WRITE_RECONCILIATION-X002"], "added_hidden_tool": "list_request_outcomes", "join": "route.request_id -> actual outcome.request_id"}
+  ],
+  "limitations": [
+    "Selection targets hidden-tool structural load and may burden S/F more than A; this is not outcome-blindness alone guaranteeing neutrality.",
+    "The author has seen held fixtures and golden answers, but no main held model outcomes were used.",
+    "Registered-path ablations are a proxy, not a proof of the minimum number over every valid path.",
+    "A tool count does not determine the number of search calls or demonstrate search superiority."
+  ]
+}

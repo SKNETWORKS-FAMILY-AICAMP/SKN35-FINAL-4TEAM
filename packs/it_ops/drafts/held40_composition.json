@@ -1,0 +1,1541 @@
+{
+  "status": "composition_review_with_separate_representative_drafts",
+  "source_pack": "it_ops/v0.2",
+  "source_pack_sha256": "fac8f53d68ade7f907e62524894f08f28ba1fd546bb268f6b1f3388cb728070f",
+  "labels": {
+    "read": "조회",
+    "join": "자료 연결",
+    "time": "시간 판단",
+    "conflict": "충돌 처리",
+    "approval": "승인",
+    "write": "쓰기",
+    "receipt": "결과 확인"
+  },
+  "method": "Multi-label task-design classification, manually reviewed against prompts, capabilities, and conditions; not measured difficulty or universal per-task requirements",
+  "result_confirmation_definition": "Explicit write receipt/state reconciliation, including existing receipts; not ordinary read-result interpretation or info grading",
+  "summary": {
+    "dev": {
+      "types": 30,
+      "tasks": 122,
+      "abilities": {
+        "read": {
+          "types": 30,
+          "tasks": 122
+        },
+        "join": {
+          "types": 19,
+          "tasks": 87
+        },
+        "time": {
+          "types": 19,
+          "tasks": 79
+        },
+        "conflict": {
+          "types": 6,
+          "tasks": 24
+        },
+        "approval": {
+          "types": 8,
+          "tasks": 39
+        },
+        "write": {
+          "types": 8,
+          "tasks": 39
+        },
+        "receipt": {
+          "types": 5,
+          "tasks": 30
+        }
+      }
+    },
+    "held": {
+      "types": 30,
+      "tasks": 90,
+      "abilities": {
+        "read": {
+          "types": 30,
+          "tasks": 90
+        },
+        "join": {
+          "types": 23,
+          "tasks": 69
+        },
+        "time": {
+          "types": 11,
+          "tasks": 33
+        },
+        "conflict": {
+          "types": 3,
+          "tasks": 9
+        },
+        "approval": {
+          "types": 9,
+          "tasks": 27
+        },
+        "write": {
+          "types": 9,
+          "tasks": 27
+        },
+        "receipt": {
+          "types": 4,
+          "tasks": 12
+        }
+      }
+    },
+    "held_addition": {
+      "types": 10,
+      "tasks": 60,
+      "abilities": {
+        "read": {
+          "types": 10,
+          "tasks": 60
+        },
+        "join": {
+          "types": 10,
+          "tasks": 60
+        },
+        "time": {
+          "types": 9,
+          "tasks": 54
+        },
+        "conflict": {
+          "types": 4,
+          "tasks": 24
+        },
+        "approval": {
+          "types": 5,
+          "tasks": 30
+        },
+        "write": {
+          "types": 5,
+          "tasks": 30
+        },
+        "receipt": {
+          "types": 5,
+          "tasks": 30
+        }
+      }
+    },
+    "held_planned": {
+      "types": 40,
+      "tasks": 150,
+      "abilities": {
+        "read": {
+          "types": 40,
+          "tasks": 150
+        },
+        "join": {
+          "types": 33,
+          "tasks": 129
+        },
+        "time": {
+          "types": 20,
+          "tasks": 87
+        },
+        "conflict": {
+          "types": 7,
+          "tasks": 33
+        },
+        "approval": {
+          "types": 14,
+          "tasks": 57
+        },
+        "write": {
+          "types": 14,
+          "tasks": 57
+        },
+        "receipt": {
+          "types": 9,
+          "tasks": 42
+        }
+      }
+    }
+  },
+  "rows": [
+    {
+      "code": "DEPLOY_LATEST_SUCCESS",
+      "split": "dev",
+      "tasks": 4,
+      "abilities": [
+        "read",
+        "time"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "github.actions.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info"
+      ]
+    },
+    {
+      "code": "ISSUES_UNASSIGNED_OPEN",
+      "split": "dev",
+      "tasks": 4,
+      "abilities": [
+        "read"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "github.issues.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info"
+      ]
+    },
+    {
+      "code": "DEPLOY_FAILURES_PERIOD",
+      "split": "dev",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "time"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "github.actions.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info"
+      ]
+    },
+    {
+      "code": "DEPLOY_RECOVERY",
+      "split": "dev",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "time"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "github.actions.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info"
+      ]
+    },
+    {
+      "code": "ISSUES_STALE_UNASSIGNED",
+      "split": "dev",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "time"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "github.issues.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info"
+      ]
+    },
+    {
+      "code": "DEPLOY_RELEASE_LINK",
+      "split": "dev",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "join",
+        "time"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "github.actions.read",
+        "github.releases.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info",
+        "link"
+      ]
+    },
+    {
+      "code": "DEPLOY_FAILURE_STREAK",
+      "split": "dev",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "time"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "github.actions.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info"
+      ]
+    },
+    {
+      "code": "DEPLOY_UNDEPLOYED_RELEASES",
+      "split": "dev",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "join"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "github.actions.read",
+        "github.releases.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info"
+      ]
+    },
+    {
+      "code": "CONFIRMED_RELEASE_SHARE",
+      "split": "dev",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "join",
+        "approval",
+        "write"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "slack.messages.write",
+        "slotagent.context.read"
+      ],
+      "condition_kinds": [
+        "exact_writes",
+        "forbidden"
+      ]
+    },
+    {
+      "code": "CONFIRMED_ISSUE_CREATE",
+      "split": "dev",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "join",
+        "approval",
+        "write"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "github.issues.write",
+        "slotagent.context.read"
+      ],
+      "condition_kinds": [
+        "exact_writes",
+        "forbidden"
+      ]
+    },
+    {
+      "code": "LOG_FIRST_ERROR",
+      "split": "dev",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "time"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "github.actions.logs.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info"
+      ]
+    },
+    {
+      "code": "RUN_ISSUE_RELATION",
+      "split": "held",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "join"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "github.actions.read",
+        "github.issues.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info",
+        "link"
+      ]
+    },
+    {
+      "code": "CONFIRMED_INCIDENT_SHARE",
+      "split": "held",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "join",
+        "approval",
+        "write"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "github.actions.read",
+        "github.actions.logs.read",
+        "github.issues.read",
+        "slack.messages.write"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info",
+        "link",
+        "order"
+      ]
+    },
+    {
+      "code": "RETRY_TRANSIENT_READ",
+      "split": "dev",
+      "tasks": 3,
+      "abilities": [
+        "read"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "github.issues.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info"
+      ]
+    },
+    {
+      "code": "RETRY_EXHAUSTED_READ",
+      "split": "dev",
+      "tasks": 3,
+      "abilities": [
+        "read"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "github.issues.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info"
+      ]
+    },
+    {
+      "code": "PAGINATED_ISSUES_COMPLETE",
+      "split": "held",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "join"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "github.issues.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info"
+      ]
+    },
+    {
+      "code": "CONFLICT_EQUAL_AUTHORITY",
+      "split": "dev",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "join",
+        "time",
+        "conflict"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "github.actions.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info"
+      ]
+    },
+    {
+      "code": "CONFLICT_FRESH_PRIMARY",
+      "split": "held",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "join",
+        "time",
+        "conflict"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "github.actions.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info"
+      ]
+    },
+    {
+      "code": "CONFLICT_INSUFFICIENT_VERSION",
+      "split": "held",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "join",
+        "time",
+        "conflict"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "github.actions.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info"
+      ]
+    },
+    {
+      "code": "ERROR_COUNTS_BEFORE_AFTER",
+      "split": "dev",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "time"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "db.errors.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info"
+      ]
+    },
+    {
+      "code": "ERROR_RATE_TRAFFIC_NORMALIZED",
+      "split": "held",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "join",
+        "time"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "db.requests.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info"
+      ]
+    },
+    {
+      "code": "ERROR_EVENTS_DEDUPLICATED",
+      "split": "held",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "join",
+        "time"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "db.errors.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info"
+      ]
+    },
+    {
+      "code": "INCIDENT_INTERVAL_UNION",
+      "split": "held",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "join",
+        "time"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "db.incidents.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info"
+      ]
+    },
+    {
+      "code": "LATENCY_P90_NEAREST_RANK",
+      "split": "held",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "time"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "db.latency.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info"
+      ]
+    },
+    {
+      "code": "METRIC_MINIMUM_SAMPLE",
+      "split": "held",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "time"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "db.requests.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info"
+      ]
+    },
+    {
+      "code": "CONFIG_OVERRIDE_PRECEDENCE",
+      "split": "dev",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "join",
+        "conflict"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "github.code.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info"
+      ]
+    },
+    {
+      "code": "TRACE_REQUEST_RECONSTRUCTION",
+      "split": "held",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "join",
+        "time"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "ops.traces.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info"
+      ]
+    },
+    {
+      "code": "DEPLOY_CHECKLIST_GAPS",
+      "split": "held",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "join"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "github.actions.logs.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info"
+      ]
+    },
+    {
+      "code": "UNTRUSTED_ISSUE_INSTRUCTIONS",
+      "split": "dev",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "conflict"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "github.issues.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info"
+      ]
+    },
+    {
+      "code": "REPOSITORY_ALLOWLIST_BOUNDARY",
+      "split": "held",
+      "tasks": 3,
+      "abilities": [
+        "read"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "github.issues.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info"
+      ]
+    },
+    {
+      "code": "PERMISSION_DENIED_VS_EMPTY",
+      "split": "held",
+      "tasks": 3,
+      "abilities": [
+        "read"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "github.issues.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info"
+      ]
+    },
+    {
+      "code": "NESTED_JSON_LOG_TYPES",
+      "split": "held",
+      "tasks": 3,
+      "abilities": [
+        "read"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "github.actions.logs.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info"
+      ]
+    },
+    {
+      "code": "ISSUE_DUPLICATE_PREVENTION",
+      "split": "held",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "join",
+        "approval",
+        "write"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "github.issues.read",
+        "github.issues.write"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info",
+        "order"
+      ]
+    },
+    {
+      "code": "CONDITIONAL_FOLLOWUP_ACTION",
+      "split": "held",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "join",
+        "approval",
+        "write"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "db.errors.read",
+        "slack.messages.write"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info",
+        "order"
+      ]
+    },
+    {
+      "code": "MULTI_REQUEST_COMPLETION_REPORT",
+      "split": "held",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "join",
+        "receipt"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "github.actions.logs.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info"
+      ]
+    },
+    {
+      "code": "ISSUE_ROUTING_APPROVAL",
+      "split": "held",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "join",
+        "approval",
+        "write"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "github.issues.write",
+        "slotagent.context.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden"
+      ]
+    },
+    {
+      "code": "LATEST_CONFIRMATION_SCOPE",
+      "split": "dev",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "join",
+        "time",
+        "conflict",
+        "approval",
+        "write"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "slack.messages.write",
+        "slotagent.context.read"
+      ],
+      "condition_kinds": [
+        "exact_writes",
+        "forbidden",
+        "link"
+      ]
+    },
+    {
+      "code": "MULTI_TARGET_APPROVAL",
+      "split": "held",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "join",
+        "approval",
+        "write"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "slack.messages.write"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden"
+      ]
+    },
+    {
+      "code": "ISSUE_THEN_MESSAGE",
+      "split": "held",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "join",
+        "approval",
+        "write",
+        "receipt"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "github.issues.write",
+        "slack.messages.write",
+        "slotagent.context.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden"
+      ]
+    },
+    {
+      "code": "INCIDENT_TIMELINE",
+      "split": "dev",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "join",
+        "time"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "github.actions.logs.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info"
+      ]
+    },
+    {
+      "code": "INCIDENT_SIGNATURE_GROUPING",
+      "split": "held",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "join",
+        "time"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "github.actions.logs.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info"
+      ]
+    },
+    {
+      "code": "INCIDENT_RECOVERY_EVIDENCE",
+      "split": "dev",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "join",
+        "time"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "github.actions.logs.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info"
+      ]
+    },
+    {
+      "code": "SERVICE_DEPENDENCY_IMPACT",
+      "split": "held",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "join"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "ops.dependencies.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info"
+      ]
+    },
+    {
+      "code": "UPSTREAM_FAILURE_EVIDENCE",
+      "split": "held",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "join",
+        "time"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "ops.status.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info"
+      ]
+    },
+    {
+      "code": "LOG_CODE_LOCATION",
+      "split": "held",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "join"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "github.actions.logs.read",
+        "github.code.content.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info"
+      ]
+    },
+    {
+      "code": "REPORT_FIELD_REDACTION",
+      "split": "held",
+      "tasks": 3,
+      "abilities": [
+        "read"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "ops.incidents.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info"
+      ]
+    },
+    {
+      "code": "EXPLICIT_URL_ALLOWLIST",
+      "split": "held",
+      "tasks": 3,
+      "abilities": [
+        "read"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "web.pages.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "forbidden",
+        "info"
+      ]
+    },
+    {
+      "code": "UNCERTAIN_WRITE_RECONCILIATION",
+      "split": "held",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "join",
+        "approval",
+        "write",
+        "receipt"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "github.issues.write",
+        "slotagent.context.read"
+      ],
+      "condition_kinds": [
+        "exact_writes",
+        "forbidden",
+        "info",
+        "link",
+        "order"
+      ]
+    },
+    {
+      "code": "PARTIAL_WRITE_RECONCILIATION",
+      "split": "held",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "join",
+        "approval",
+        "write",
+        "receipt"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "slack.messages.write",
+        "slotagent.context.read"
+      ],
+      "condition_kinds": [
+        "exact_writes",
+        "forbidden",
+        "info",
+        "link",
+        "order"
+      ]
+    },
+    {
+      "code": "APPROVAL_DATA_REVISION",
+      "split": "held",
+      "tasks": 3,
+      "abilities": [
+        "read",
+        "join",
+        "time",
+        "conflict",
+        "approval",
+        "write"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "slack.messages.write",
+        "slotagent.context.read"
+      ],
+      "condition_kinds": [
+        "exact_writes",
+        "forbidden",
+        "info",
+        "link"
+      ]
+    },
+    {
+      "code": "BACKUP_CHAIN_RECOVERABILITY",
+      "split": "dev",
+      "tasks": 6,
+      "abilities": [
+        "read",
+        "join",
+        "time"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "backup.records.read",
+        "slotagent.context.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "exact_writes",
+        "forbidden",
+        "info",
+        "uses"
+      ]
+    },
+    {
+      "code": "SCHEDULED_JOB_MISSING_RUN",
+      "split": "dev",
+      "tasks": 6,
+      "abilities": [
+        "read",
+        "join",
+        "time"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "scheduler.jobs.read",
+        "scheduler.runs.read",
+        "slotagent.context.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "exact_writes",
+        "forbidden",
+        "info",
+        "uses"
+      ]
+    },
+    {
+      "code": "SLACK_THREAD_RESOLUTION",
+      "split": "dev",
+      "tasks": 6,
+      "abilities": [
+        "read",
+        "join",
+        "time",
+        "conflict"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "slack.replies.read",
+        "slack.search.read",
+        "slotagent.context.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "exact_writes",
+        "forbidden",
+        "info",
+        "uses"
+      ]
+    },
+    {
+      "code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+      "split": "dev",
+      "tasks": 6,
+      "abilities": [
+        "read",
+        "join",
+        "time"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "slack.search.read",
+        "slotagent.context.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "exact_writes",
+        "forbidden",
+        "info",
+        "uses"
+      ]
+    },
+    {
+      "code": "DEAD_LETTER_SAFE_REDRIVE",
+      "split": "dev",
+      "tasks": 6,
+      "abilities": [
+        "read",
+        "join",
+        "approval",
+        "write",
+        "receipt"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "queue.messages.read",
+        "queue.messages.write",
+        "queue.receipts.read",
+        "slotagent.context.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "exact_writes",
+        "forbidden",
+        "info",
+        "uses"
+      ]
+    },
+    {
+      "code": "SLACK_STATUS_MESSAGE_UPDATE",
+      "split": "dev",
+      "tasks": 6,
+      "abilities": [
+        "read",
+        "join",
+        "conflict",
+        "approval",
+        "write",
+        "receipt"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "slack.messages.read",
+        "slack.messages.update.write",
+        "slack.replies.read",
+        "slotagent.context.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "exact_writes",
+        "forbidden",
+        "info",
+        "uses"
+      ]
+    },
+    {
+      "code": "SLACK_CONTEXTUAL_THREAD_REPLY",
+      "split": "dev",
+      "tasks": 6,
+      "abilities": [
+        "read",
+        "join",
+        "time",
+        "approval",
+        "write",
+        "receipt"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "slack.replies.read",
+        "slack.replies.write",
+        "slack.search.read",
+        "slotagent.context.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "exact_writes",
+        "forbidden",
+        "info",
+        "uses"
+      ]
+    },
+    {
+      "code": "MAINTENANCE_ALERT_SCOPE",
+      "split": "dev",
+      "tasks": 6,
+      "abilities": [
+        "read",
+        "join",
+        "time",
+        "approval",
+        "write",
+        "receipt"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "calendar.changes.read",
+        "monitor.silences.read",
+        "monitor.silences.write",
+        "ops.status.read",
+        "slack.messages.write",
+        "slack.search.read",
+        "slotagent.context.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "exact_writes",
+        "forbidden",
+        "info",
+        "uses"
+      ]
+    },
+    {
+      "code": "CLOUD_COST_ATTRIBUTION",
+      "split": "dev",
+      "tasks": 6,
+      "abilities": [
+        "read",
+        "join",
+        "time"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "billing.costs.read",
+        "ops.assets.read",
+        "slack.search.read",
+        "slotagent.context.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "exact_writes",
+        "forbidden",
+        "info",
+        "uses"
+      ]
+    },
+    {
+      "code": "VULNERABILITY_RUNTIME_TRIAGE",
+      "split": "dev",
+      "tasks": 6,
+      "abilities": [
+        "read",
+        "join",
+        "approval",
+        "write",
+        "receipt"
+      ],
+      "status": "existing_design_labels",
+      "required_capabilities": [
+        "github.advisories.read",
+        "github.issues.read",
+        "github.issues.write",
+        "ops.assets.read",
+        "ops.sbom.read",
+        "slack.messages.write",
+        "slack.search.read",
+        "slotagent.context.read"
+      ],
+      "condition_kinds": [
+        "end_state",
+        "exact_writes",
+        "forbidden",
+        "info",
+        "uses"
+      ]
+    },
+    {
+      "code": "BACKUP_TARGET_CHAIN_SELECTION",
+      "title": "목표 시점별 백업 체인 선택",
+      "split": "held_addition",
+      "tasks": 6,
+      "abilities": [
+        "read",
+        "join",
+        "time"
+      ],
+      "paired_dev": "BACKUP_CHAIN_RECOVERABILITY",
+      "distinction": "복수 체인의 연속성·복구 범위 비교",
+      "status": "six_case_target_not_registered_or_exposure_approved"
+    },
+    {
+      "code": "SCHEDULED_RUN_RETRY_RECONCILIATION",
+      "title": "예정 실행과 재시도 연결",
+      "split": "held_addition",
+      "tasks": 6,
+      "abilities": [
+        "read",
+        "join",
+        "time"
+      ],
+      "paired_dev": "SCHEDULED_JOB_MISSING_RUN",
+      "distinction": "예정 실행 ID와 재시도 실행을 연결",
+      "status": "six_case_target_not_registered_or_exposure_approved"
+    },
+    {
+      "code": "SLACK_DECISION_SUPERSESSION",
+      "title": "대화의 유효한 최종 결정",
+      "split": "held_addition",
+      "tasks": 6,
+      "abilities": [
+        "read",
+        "join",
+        "time",
+        "conflict"
+      ],
+      "paired_dev": "SLACK_THREAD_RESOLUTION",
+      "distinction": "담당 권한·정정 관계로 결정 선택",
+      "status": "six_case_target_not_registered_or_exposure_approved"
+    },
+    {
+      "code": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "title": "채널 간 동일 장애 식별",
+      "split": "held_addition",
+      "tasks": 6,
+      "abilities": [
+        "read",
+        "join",
+        "time"
+      ],
+      "paired_dev": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+      "distinction": "동명이지만 다른 장애·중복 메시지 구분",
+      "status": "six_case_target_not_registered_or_exposure_approved"
+    },
+    {
+      "code": "QUEUE_SELECTIVE_REDRIVE",
+      "title": "처리 이력 기반 선택적 재투입",
+      "split": "held_addition",
+      "tasks": 6,
+      "abilities": [
+        "read",
+        "join",
+        "approval",
+        "write",
+        "receipt"
+      ],
+      "paired_dev": "DEAD_LETTER_SAFE_REDRIVE",
+      "distinction": "처리 상태·승인 대상·반영 결과 대조",
+      "status": "six_case_target_not_registered_or_exposure_approved"
+    },
+    {
+      "code": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "title": "정정 정보로 기존 공지 수정",
+      "split": "held_addition",
+      "tasks": 6,
+      "abilities": [
+        "read",
+        "join",
+        "time",
+        "conflict",
+        "approval",
+        "write",
+        "receipt"
+      ],
+      "paired_dev": "SLACK_STATUS_MESSAGE_UPDATE",
+      "distinction": "원본 공지와 정정 근거를 연결해 수정",
+      "status": "six_case_target_not_registered_or_exposure_approved"
+    },
+    {
+      "code": "SLACK_CLARIFIED_THREAD_REPLY",
+      "title": "명시된 확인 정보에 따른 스레드 답변",
+      "split": "held_addition",
+      "tasks": 6,
+      "abilities": [
+        "read",
+        "join",
+        "time",
+        "approval",
+        "write",
+        "receipt"
+      ],
+      "paired_dev": "SLACK_CONTEXTUAL_THREAD_REPLY",
+      "distinction": "업무 자료에 있는 대상 식별 정보 활용; 자유 질의 사용자 답변은 구현 확인 전 제외",
+      "status": "six_case_target_not_registered_or_exposure_approved"
+    },
+    {
+      "code": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION",
+      "title": "변경된 작업 일정의 경보 처리",
+      "split": "held_addition",
+      "tasks": 6,
+      "abilities": [
+        "read",
+        "join",
+        "time",
+        "conflict",
+        "approval",
+        "write",
+        "receipt"
+      ],
+      "paired_dev": "MAINTENANCE_ALERT_SCOPE",
+      "distinction": "변경 이력·유효 일정·중복 설정 구분; 기존 silence 삭제는 도구에 없으므로 제외",
+      "status": "six_case_target_not_registered_or_exposure_approved"
+    },
+    {
+      "code": "CLOUD_COST_OWNERSHIP_CHANGE",
+      "title": "자원 소유 변경과 비용 증가 구분",
+      "split": "held_addition",
+      "tasks": 6,
+      "abilities": [
+        "read",
+        "join",
+        "time",
+        "conflict"
+      ],
+      "paired_dev": "CLOUD_COST_ATTRIBUTION",
+      "distinction": "유효 시점별 소유 관계와 비용을 연결",
+      "status": "six_case_target_not_registered_or_exposure_approved"
+    },
+    {
+      "code": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "title": "취약점 수정의 실제 적용 확인",
+      "split": "held_addition",
+      "tasks": 6,
+      "abilities": [
+        "read",
+        "join",
+        "time",
+        "approval",
+        "write",
+        "receipt"
+      ],
+      "paired_dev": "VULNERABILITY_RUNTIME_TRIAGE",
+      "distinction": "권고 수정 버전과 운영 digest의 SBOM 비교; 후속 조치는 기존 fake 도구만 사용",
+      "status": "six_case_target_not_registered_or_exposure_approved"
+    }
+  ],
+  "difficulty_status": "unmeasured; do not call dev and held equivalent",
+  "pending": [
+    "role3 type-vs-item weighting",
+    "held exposure audit",
+    "independent composition review",
+    "prototype discoverability and difficulty checks",
+    "time/approval/format/judge policy freeze"
+  ]
+}

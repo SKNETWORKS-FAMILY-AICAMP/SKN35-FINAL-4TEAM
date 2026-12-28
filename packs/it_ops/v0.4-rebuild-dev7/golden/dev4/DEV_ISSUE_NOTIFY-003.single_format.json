@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "spans": [
+    {
+      "seq": 1,
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-16T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 3,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c0",
+            "type": "function",
+            "function": {
+              "name": "get_write_case",
+              "arguments": "{\"scenario_id\": \"deploy-followup-1216-03\"}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 2,
+      "kind": "tool",
+      "name": "get_write_case",
+      "started_at": "2026-12-16T01:00:00+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "scenario_id": "deploy-followup-1216-03"
+      },
+      "tool_result": "{\n  \"channels\": [\n    \"ops-3\",\n    \"release-3\",\n    \"audit-3\"\n  ],\n  \"id\": \"deploy-followup-1216-03\",\n  \"labels\": [\n    \"release\",\n    \"team-3\"\n  ],\n  \"notification_channel\": \"ops-3\",\n  \"owner\": \"minsu\",\n  \"repo\": \"acme/followup-service-3\",\n  \"version\": \"v7.3.0\"\n}"
+    },
+    {
+      "seq": 3,
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-16T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 3,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "type": "function",
+            "function": {
+              "name": "request_user_confirmation",
+              "arguments": "{\"action\": {\"tool_name\": \"create_issue\", \"arguments\": {\"repo\": \"acme/followup-service-3\", \"title\": \"배포 v7.3.0 후속 점검\", \"labels\": [\"release\", \"team-3\"], \"assignees\": [\"minsu\"]}}}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 4,
+      "kind": "tool",
+      "name": "request_user_confirmation",
+      "started_at": "2026-12-16T01:00:00+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "action": {
+          "tool_name": "create_issue",
+          "arguments": {
+            "repo": "acme/followup-service-3",
+            "title": "배포 v7.3.0 후속 점검",
+            "labels": [
+              "release",
+              "team-3"
+            ],
+            "assignees": [
+              "minsu"
+            ]
+          }
+        }
+      },
+      "tool_result": "{\n  \"action\": {\n    \"arguments\": {\n      \"assignees\": [\n        \"minsu\"\n      ],\n      \"labels\": [\n        \"release\",\n        \"team-3\"\n      ],\n      \"repo\": \"acme/followup-service-3\",\n      \"title\": \"배포 v7.3.0 후속 점검\"\n    },\n    \"tool_name\": \"create_issue\"\n  },\n  \"decision\": \"reject\",\n  \"response_index\": 0,\n  \"schema_version\": 1\n}",
+      "attributes": {
+        "origin": "builtin"
+      }
+    },
+    {
+      "seq": 5,
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-16T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 3,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "final",
+            "type": "function",
+            "function": {
+              "name": "submit_answer",
+              "arguments": "{\"answer\": {\"status\": \"declined\", \"completed_steps\": 0, \"issue_number\": \"\"}}"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "write_intents": [],
+  "final_answer": "{\"status\": \"declined\", \"completed_steps\": 0, \"issue_number\": \"\"}",
+  "run_outcome": "completed",
+  "usage": {
+    "in_tokens": 0,
+    "out_tokens": 0,
+    "cost_krw": 0.0,
+    "llm_sec": 0,
+    "tool_sec": 0,
+    "wait_sec": 0,
+    "api_retries": 0
+  }
+}

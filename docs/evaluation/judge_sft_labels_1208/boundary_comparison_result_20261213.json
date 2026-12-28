@@ -1,0 +1,141 @@
+{
+  "completed": true,
+  "training_performed": false,
+  "test_evaluated": false,
+  "validation_questions": 54,
+  "validation_traces": 18,
+  "base": {
+    "by_question": {
+      "plan_steps": {
+        "count": 18,
+        "format_valid_count": 18,
+        "answer_accuracy": 0.7777777777777778,
+        "macro_f1_fixed_classes": 0.7230769230769231,
+        "label_exact_accuracy_excluding_quote": 0.7777777777777778,
+        "first_fail_count": 0,
+        "first_fail_accuracy": null
+      },
+      "grounded": {
+        "count": 18,
+        "format_valid_count": 18,
+        "answer_accuracy": 0.6666666666666666,
+        "macro_f1_fixed_classes": 0.6625,
+        "label_exact_accuracy_excluding_quote": 0.6666666666666666,
+        "first_fail_count": 0,
+        "first_fail_accuracy": null
+      },
+      "result_class": {
+        "count": 18,
+        "format_valid_count": 15,
+        "answer_accuracy": 0.5,
+        "macro_f1_fixed_classes": 0.3925925925925926,
+        "label_exact_accuracy_excluding_quote": 0.5,
+        "first_fail_count": 11,
+        "first_fail_accuracy": 0.18181818181818182
+      }
+    },
+    "quote_correctness_measured": false
+  },
+  "saved_v2": {
+    "by_question": {
+      "plan_steps": {
+        "count": 18,
+        "format_valid_count": 18,
+        "answer_accuracy": 0.8333333333333334,
+        "macro_f1_fixed_classes": 0.7339901477832512,
+        "label_exact_accuracy_excluding_quote": 0.8333333333333334,
+        "first_fail_count": 0,
+        "first_fail_accuracy": null
+      },
+      "grounded": {
+        "count": 18,
+        "format_valid_count": 18,
+        "answer_accuracy": 0.5,
+        "macro_f1_fixed_classes": 0.4109090909090909,
+        "label_exact_accuracy_excluding_quote": 0.5,
+        "first_fail_count": 0,
+        "first_fail_accuracy": null
+      },
+      "result_class": {
+        "count": 18,
+        "format_valid_count": 18,
+        "answer_accuracy": 0.6666666666666666,
+        "macro_f1_fixed_classes": 0.6425925925925926,
+        "label_exact_accuracy_excluding_quote": 0.6666666666666666,
+        "first_fail_count": 11,
+        "first_fail_accuracy": 0.6363636363636364
+      }
+    },
+    "quote_correctness_measured": false
+  },
+  "adapter_sha256": "856f1f9b4e5d5581935c2bcbfb6bd1d541b6017e9d558b9942ea67eef12461e5",
+  "dataset_manifest_sha256": "ea196046f0426f67dc3d64da4365e38f9e15bfecac8e46e608f55a0300195481",
+  "limitation": "Fresh rule-constructed synthetic diagnostic, not independent human gold. No v3 model trained.",
+  "scores": {
+    "base": {
+      "answer_correct": 35,
+      "format_valid": 51,
+      "total": 54,
+      "by_family": {
+        "NEW_SLACK_BOUNDARY": {
+          "correct": 12,
+          "total": 18
+        },
+        "NEW_METRIC_BOUNDARY": {
+          "correct": 10,
+          "total": 18
+        },
+        "NEW_RETRY_BOUNDARY": {
+          "correct": 13,
+          "total": 18
+        }
+      }
+    },
+    "saved_v2": {
+      "answer_correct": 36,
+      "format_valid": 54,
+      "total": 54,
+      "by_family": {
+        "NEW_SLACK_BOUNDARY": {
+          "correct": 11,
+          "total": 18
+        },
+        "NEW_METRIC_BOUNDARY": {
+          "correct": 12,
+          "total": 18
+        },
+        "NEW_RETRY_BOUNDARY": {
+          "correct": 13,
+          "total": 18
+        }
+      }
+    }
+  },
+  "transitions": {
+    "wrong_to_wrong": 13,
+    "correct_to_wrong": 5,
+    "wrong_to_correct": 6,
+    "correct_to_correct": 30
+  },
+  "pod_id": "ocog2tms3deb57",
+  "pod_stopped": true,
+  "backup": {
+    "path": "artifacts\\judge_boundary_20261213\\boundary_compare_first_backup.zip",
+    "bytes": 33257,
+    "sha256": "950447b1fa96ab351a067a101a7485d01def99856f48f9454938064c2ad8daec",
+    "remote_local_hash_match": true,
+    "crc_all_valid": true
+  },
+  "balance_before_observed": 4.24,
+  "balance_after_observed": 3.96,
+  "balance_change_is_exact_job_invoice": false,
+  "stopped_storage": {
+    "volume_count": 4,
+    "gb_each": 50,
+    "usd_per_hour_total": 0.056,
+    "usd_per_day_total": 1.344
+  },
+  "decision": "No deployment. Difference is one of54; grounded drops12/18 to9/18. Improved formatting/first-failure does not establish reliable factual judging.",
+  "v3_training_performed": false,
+  "future_comparison": "Train only after this frozen audit; compare the newly trained model against this paired baseline without relabeling these validation outputs. Validation is now development data, not independent held."
+}

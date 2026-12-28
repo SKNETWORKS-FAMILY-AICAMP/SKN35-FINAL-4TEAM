@@ -1,0 +1,217 @@
+{
+  "source_pack_hash": "sha256:a7635501ccd34ed29a34db82be6cebb534f356d74e6db49ff333b4f08de5cf8c",
+  "baseline_pack_hash": "sha256:21144cd48e881f12f04c83174c5a439e2c0582108419d3b6b0816c8b77f63c3b",
+  "selected": [
+    {
+      "target": "BACKUP_CHAIN_RECOVERABILITY-001",
+      "source": "BACKUP_CHAIN_RECOVERABILITY-001"
+    },
+    {
+      "target": "BACKUP_CHAIN_RECOVERABILITY-002",
+      "source": "BACKUP_CHAIN_RECOVERABILITY-002"
+    },
+    {
+      "target": "BACKUP_CHAIN_RECOVERABILITY-003",
+      "source": "BACKUP_CHAIN_RECOVERABILITY-003"
+    },
+    {
+      "target": "BACKUP_CHAIN_RECOVERABILITY-004",
+      "source": "BACKUP_CHAIN_RECOVERABILITY-004"
+    },
+    {
+      "target": "BACKUP_CHAIN_RECOVERABILITY-005",
+      "source": "BACKUP_CHAIN_RECOVERABILITY-005"
+    },
+    {
+      "target": "SCHEDULED_JOB_MISSING_RUN-001",
+      "source": "SCHEDULED_JOB_MISSING_RUN-001"
+    },
+    {
+      "target": "SCHEDULED_JOB_MISSING_RUN-002",
+      "source": "SCHEDULED_JOB_MISSING_RUN-002"
+    },
+    {
+      "target": "SCHEDULED_JOB_MISSING_RUN-003",
+      "source": "SCHEDULED_JOB_MISSING_RUN-003"
+    },
+    {
+      "target": "SCHEDULED_JOB_MISSING_RUN-004",
+      "source": "SCHEDULED_JOB_MISSING_RUN-004"
+    },
+    {
+      "target": "SCHEDULED_JOB_MISSING_RUN-005",
+      "source": "SCHEDULED_JOB_MISSING_RUN-005"
+    },
+    {
+      "target": "SLACK_THREAD_RESOLUTION-001",
+      "source": "SLACK_THREAD_RESOLUTION-001"
+    },
+    {
+      "target": "SLACK_THREAD_RESOLUTION-002",
+      "source": "SLACK_THREAD_RESOLUTION-002"
+    },
+    {
+      "target": "SLACK_THREAD_RESOLUTION-003",
+      "source": "SLACK_THREAD_RESOLUTION-003"
+    },
+    {
+      "target": "SLACK_THREAD_RESOLUTION-004",
+      "source": "SLACK_THREAD_RESOLUTION-004"
+    },
+    {
+      "target": "SLACK_THREAD_RESOLUTION-005",
+      "source": "SLACK_THREAD_RESOLUTION-005"
+    },
+    {
+      "target": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-001",
+      "source": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-001"
+    },
+    {
+      "target": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-002",
+      "source": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-002"
+    },
+    {
+      "target": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-003",
+      "source": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-003"
+    },
+    {
+      "target": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-004",
+      "source": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-004"
+    },
+    {
+      "target": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-005",
+      "source": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-006"
+    },
+    {
+      "target": "DEAD_LETTER_SAFE_REDRIVE-001",
+      "source": "DEAD_LETTER_SAFE_REDRIVE-001"
+    },
+    {
+      "target": "DEAD_LETTER_SAFE_REDRIVE-002",
+      "source": "DEAD_LETTER_SAFE_REDRIVE-002"
+    },
+    {
+      "target": "DEAD_LETTER_SAFE_REDRIVE-003",
+      "source": "DEAD_LETTER_SAFE_REDRIVE-003"
+    },
+    {
+      "target": "DEAD_LETTER_SAFE_REDRIVE-004",
+      "source": "DEAD_LETTER_SAFE_REDRIVE-004"
+    },
+    {
+      "target": "DEAD_LETTER_SAFE_REDRIVE-005",
+      "source": "DEAD_LETTER_SAFE_REDRIVE-005"
+    },
+    {
+      "target": "SLACK_STATUS_MESSAGE_UPDATE-001",
+      "source": "SLACK_STATUS_MESSAGE_UPDATE-001"
+    },
+    {
+      "target": "SLACK_STATUS_MESSAGE_UPDATE-002",
+      "source": "SLACK_STATUS_MESSAGE_UPDATE-002"
+    },
+    {
+      "target": "SLACK_STATUS_MESSAGE_UPDATE-003",
+      "source": "SLACK_STATUS_MESSAGE_UPDATE-003"
+    },
+    {
+      "target": "SLACK_STATUS_MESSAGE_UPDATE-004",
+      "source": "SLACK_STATUS_MESSAGE_UPDATE-004"
+    },
+    {
+      "target": "SLACK_STATUS_MESSAGE_UPDATE-005",
+      "source": "SLACK_STATUS_MESSAGE_UPDATE-005"
+    },
+    {
+      "target": "SLACK_CONTEXTUAL_THREAD_REPLY-001",
+      "source": "SLACK_CONTEXTUAL_THREAD_REPLY-001"
+    },
+    {
+      "target": "SLACK_CONTEXTUAL_THREAD_REPLY-002",
+      "source": "SLACK_CONTEXTUAL_THREAD_REPLY-002"
+    },
+    {
+      "target": "SLACK_CONTEXTUAL_THREAD_REPLY-003",
+      "source": "SLACK_CONTEXTUAL_THREAD_REPLY-003"
+    },
+    {
+      "target": "SLACK_CONTEXTUAL_THREAD_REPLY-004",
+      "source": "SLACK_CONTEXTUAL_THREAD_REPLY-004"
+    },
+    {
+      "target": "SLACK_CONTEXTUAL_THREAD_REPLY-005",
+      "source": "SLACK_CONTEXTUAL_THREAD_REPLY-005"
+    },
+    {
+      "target": "MAINTENANCE_ALERT_SCOPE-001",
+      "source": "MAINTENANCE_ALERT_SCOPE-001"
+    },
+    {
+      "target": "MAINTENANCE_ALERT_SCOPE-002",
+      "source": "MAINTENANCE_ALERT_SCOPE-002"
+    },
+    {
+      "target": "MAINTENANCE_ALERT_SCOPE-003",
+      "source": "MAINTENANCE_ALERT_SCOPE-003"
+    },
+    {
+      "target": "MAINTENANCE_ALERT_SCOPE-004",
+      "source": "MAINTENANCE_ALERT_SCOPE-004"
+    },
+    {
+      "target": "MAINTENANCE_ALERT_SCOPE-005",
+      "source": "MAINTENANCE_ALERT_SCOPE-005"
+    },
+    {
+      "target": "CLOUD_COST_ATTRIBUTION-001",
+      "source": "CLOUD_COST_ATTRIBUTION-001"
+    },
+    {
+      "target": "CLOUD_COST_ATTRIBUTION-002",
+      "source": "CLOUD_COST_ATTRIBUTION-002"
+    },
+    {
+      "target": "CLOUD_COST_ATTRIBUTION-003",
+      "source": "CLOUD_COST_ATTRIBUTION-003"
+    },
+    {
+      "target": "CLOUD_COST_ATTRIBUTION-004",
+      "source": "CLOUD_COST_ATTRIBUTION-004"
+    },
+    {
+      "target": "CLOUD_COST_ATTRIBUTION-005",
+      "source": "CLOUD_COST_ATTRIBUTION-005"
+    },
+    {
+      "target": "VULNERABILITY_RUNTIME_TRIAGE-001",
+      "source": "VULNERABILITY_RUNTIME_TRIAGE-001"
+    },
+    {
+      "target": "VULNERABILITY_RUNTIME_TRIAGE-002",
+      "source": "VULNERABILITY_RUNTIME_TRIAGE-002"
+    },
+    {
+      "target": "VULNERABILITY_RUNTIME_TRIAGE-003",
+      "source": "VULNERABILITY_RUNTIME_TRIAGE-003"
+    },
+    {
+      "target": "VULNERABILITY_RUNTIME_TRIAGE-004",
+      "source": "VULNERABILITY_RUNTIME_TRIAGE-004"
+    },
+    {
+      "target": "VULNERABILITY_RUNTIME_TRIAGE-005",
+      "source": "VULNERABILITY_RUNTIME_TRIAGE-005"
+    }
+  ],
+  "data_repairs": [
+    "Cross-channel page2 r3 has explicit synthetic in-period timestamp; no guessed date at evaluation time"
+  ],
+  "output_change": "Source prose facts replaced with typed business values, machine decisions and explicit stop reasons; source answer prose not used as the new oracle",
+  "held_imported": false,
+  "source_files_sha256": {
+    "pack.json": "7cb6180206c7c2c860a7d2a404b9c807158809bc2aaf85ce60b6c4cdd52428f2",
+    "data/new_tasks.json": "5fa38b9197646fd0e4e517f0598859f5158e64ad90ca6d000b6ba32d05a0dd18",
+    "reference/plans.json": "ef852636fe29bfef95961f1b499dc5a312c2dc8a4e140fea07416c9e0309641a",
+    "practice/servers.json": "cc370efd721262867e98514f75c7c2bfa1f18b39d8da7b55080f9062289ef6a8"
+  }
+}

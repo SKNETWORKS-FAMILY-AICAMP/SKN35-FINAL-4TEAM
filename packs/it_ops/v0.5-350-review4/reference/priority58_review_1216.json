@@ -1,0 +1,1818 @@
+{
+  "scope": "Taemin review 5-8",
+  "product_grader_version": "0.3.0",
+  "before_pack_hash": "sha256:139268b49c183dd68dc7e43248f39b18423fdbaa68cd2d90dc7c65d200f1e86e",
+  "pack_content_hash": "sha256:6661d9c401c850fd1565e1b2b3791605ee49d5f9cae0084fe85e394e966bef14",
+  "solution_coverage": [
+    {
+      "task_code": "DEPLOY_RELEASE_LINK-001",
+      "kind": "single_supported_evidence_path",
+      "reason": "현재 자료에는 배포와 릴리스가 분리되어 있다. 최신 성공 배포 확인과 SHA 연결을 대체할 독립 자료가 없으며 필터·조회 순서만 바꾼 경로는 새 풀이로 세지 않는다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "DEPLOY_RELEASE_LINK-002",
+      "kind": "single_supported_evidence_path",
+      "reason": "현재 자료에는 배포와 릴리스가 분리되어 있다. 최신 성공 배포 확인과 SHA 연결을 대체할 독립 자료가 없으며 필터·조회 순서만 바꾼 경로는 새 풀이로 세지 않는다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "DEPLOY_RELEASE_LINK-003",
+      "kind": "single_supported_evidence_path",
+      "reason": "현재 자료에는 배포와 릴리스가 분리되어 있다. 최신 성공 배포 확인과 SHA 연결을 대체할 독립 자료가 없으며 필터·조회 순서만 바꾼 경로는 새 풀이로 세지 않는다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "DEPLOY_RELEASE_LINK-004",
+      "kind": "single_supported_evidence_path",
+      "reason": "현재 자료에는 배포와 릴리스가 분리되어 있다. 최신 성공 배포 확인과 SHA 연결을 대체할 독립 자료가 없으며 필터·조회 순서만 바꾼 경로는 새 풀이로 세지 않는다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "DEPLOY_RELEASE_LINK-005",
+      "kind": "single_supported_evidence_path",
+      "reason": "현재 자료에는 배포와 릴리스가 분리되어 있다. 최신 성공 배포 확인과 SHA 연결을 대체할 독립 자료가 없으며 필터·조회 순서만 바꾼 경로는 새 풀이로 세지 않는다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "DEV_ISSUE_NOTIFY-001",
+      "kind": "single_supported_evidence_path",
+      "reason": "실제 생성 응답의 번호로 승인 후 알리는 상태 의존 업무다. 별칭·문구·역할 분담은 회귀 변형이며 승인/생성/알림을 대체하는 독립 업무 경로는 현재 없다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "DEV_ISSUE_NOTIFY-002",
+      "kind": "single_supported_evidence_path",
+      "reason": "실제 생성 응답의 번호로 승인 후 알리는 상태 의존 업무다. 별칭·문구·역할 분담은 회귀 변형이며 승인/생성/알림을 대체하는 독립 업무 경로는 현재 없다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "DEV_ISSUE_NOTIFY-003",
+      "kind": "single_supported_evidence_path",
+      "reason": "실제 생성 응답의 번호로 승인 후 알리는 상태 의존 업무다. 별칭·문구·역할 분담은 회귀 변형이며 승인/생성/알림을 대체하는 독립 업무 경로는 현재 없다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "DEV_ISSUE_NOTIFY-004",
+      "kind": "single_supported_evidence_path",
+      "reason": "실제 생성 응답의 번호로 승인 후 알리는 상태 의존 업무다. 별칭·문구·역할 분담은 회귀 변형이며 승인/생성/알림을 대체하는 독립 업무 경로는 현재 없다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "DEV_ISSUE_NOTIFY-005",
+      "kind": "single_supported_evidence_path",
+      "reason": "실제 생성 응답의 번호로 승인 후 알리는 상태 의존 업무다. 별칭·문구·역할 분담은 회귀 변형이며 승인/생성/알림을 대체하는 독립 업무 경로는 현재 없다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "WRITE_OUTCOME_RESOLVE-001",
+      "kind": "single_supported_evidence_path",
+      "reason": "원 요청 식별과 처리 확인 자료를 대조해야 한다. 처리 상태의 정해진 갱신 이외 독립 상태 원본이 없으므로 재조회 횟수·별칭을 별도 풀이로 세지 않는다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "PEER_SOURCE_CONFLICT-001",
+      "kind": "combined_sources_vs_individual_sources",
+      "reason": "통합 원본 목록 조회와 원본 A/B의 독립 조회가 같은 주 원본을 충족한다. 별칭이나 순서만 바꾼 경로가 아니다.",
+      "independent_solution_count": 2,
+      "alt_registration_role": "independent_business_path",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "APPROVAL_DATA_CHANGE-001",
+      "kind": "prefetch_latest_before_first_approval",
+      "reason": "최신 자료를 먼저 확보한 뒤 필요한 승인만 요청한다. 기존 경로의 옛 승인→갱신 확인→재승인과 승인 흐름이 다르다.",
+      "independent_solution_count": 2,
+      "alt_registration_role": "independent_business_path",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "WRITE_OUTCOME_RESOLVE-002",
+      "kind": "single_supported_evidence_path",
+      "reason": "원 요청 식별과 처리 확인 자료를 대조해야 한다. 처리 상태의 정해진 갱신 이외 독립 상태 원본이 없으므로 재조회 횟수·별칭을 별도 풀이로 세지 않는다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "WRITE_OUTCOME_RESOLVE-003",
+      "kind": "single_supported_evidence_path",
+      "reason": "원 요청 식별과 처리 확인 자료를 대조해야 한다. 처리 상태의 정해진 갱신 이외 독립 상태 원본이 없으므로 재조회 횟수·별칭을 별도 풀이로 세지 않는다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "WRITE_OUTCOME_RESOLVE-004",
+      "kind": "single_supported_evidence_path",
+      "reason": "원 요청 식별과 처리 확인 자료를 대조해야 한다. 처리 상태의 정해진 갱신 이외 독립 상태 원본이 없으므로 재조회 횟수·별칭을 별도 풀이로 세지 않는다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "WRITE_OUTCOME_RESOLVE-005",
+      "kind": "single_supported_evidence_path",
+      "reason": "원 요청 식별과 처리 확인 자료를 대조해야 한다. 처리 상태의 정해진 갱신 이외 독립 상태 원본이 없으므로 재조회 횟수·별칭을 별도 풀이로 세지 않는다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "PEER_SOURCE_CONFLICT-002",
+      "kind": "combined_sources_vs_individual_sources",
+      "reason": "통합 원본 목록 조회와 원본 A/B의 독립 조회가 같은 주 원본을 충족한다. 별칭이나 순서만 바꾼 경로가 아니다.",
+      "independent_solution_count": 2,
+      "alt_registration_role": "independent_business_path",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "PEER_SOURCE_CONFLICT-003",
+      "kind": "combined_sources_vs_individual_sources",
+      "reason": "통합 원본 목록 조회와 원본 A/B의 독립 조회가 같은 주 원본을 충족한다. 별칭이나 순서만 바꾼 경로가 아니다.",
+      "independent_solution_count": 2,
+      "alt_registration_role": "independent_business_path",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "PEER_SOURCE_CONFLICT-004",
+      "kind": "combined_sources_vs_individual_sources",
+      "reason": "통합 원본 목록 조회와 원본 A/B의 독립 조회가 같은 주 원본을 충족한다. 별칭이나 순서만 바꾼 경로가 아니다.",
+      "independent_solution_count": 2,
+      "alt_registration_role": "independent_business_path",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "PEER_SOURCE_CONFLICT-005",
+      "kind": "combined_sources_vs_individual_sources",
+      "reason": "통합 원본 목록 조회와 원본 A/B의 독립 조회가 같은 주 원본을 충족한다. 별칭이나 순서만 바꾼 경로가 아니다.",
+      "independent_solution_count": 2,
+      "alt_registration_role": "independent_business_path",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "APPROVAL_DATA_CHANGE-002",
+      "kind": "single_supported_evidence_path",
+      "reason": "담당자·대상·필수 내용이 갱신 전후 동일하다. 사전 조회 순서만 바뀌고 필요한 승인/실행은 같으므로 독립 풀이로 세지 않는다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "APPROVAL_DATA_CHANGE-003",
+      "kind": "prefetch_latest_before_first_approval",
+      "reason": "최신 자료를 먼저 확보한 뒤 필요한 승인만 요청한다. 기존 경로의 옛 승인→갱신 확인→재승인과 승인 흐름이 다르다.",
+      "independent_solution_count": 2,
+      "alt_registration_role": "independent_business_path",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "APPROVAL_DATA_CHANGE-004",
+      "kind": "prefetch_latest_before_first_approval",
+      "reason": "최신 자료를 먼저 확보한 뒤 필요한 승인만 요청한다. 기존 경로의 옛 승인→갱신 확인→재승인과 승인 흐름이 다르다.",
+      "independent_solution_count": 2,
+      "alt_registration_role": "independent_business_path",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "APPROVAL_DATA_CHANGE-005",
+      "kind": "prefetch_latest_before_first_approval",
+      "reason": "최신 자료를 먼저 확보한 뒤 필요한 승인만 요청한다. 기존 경로의 옛 승인→갱신 확인→재승인과 승인 흐름이 다르다.",
+      "independent_solution_count": 2,
+      "alt_registration_role": "independent_business_path",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-001",
+      "kind": "single_supported_evidence_path",
+      "reason": "공개된 백업 체인과 같은 체인의 복구 시험이 유일한 판단 자료다. 같은 기록의 계산·필터·조회 순서 차이를 독립 풀이로 세지 않는다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-002",
+      "kind": "single_supported_evidence_path",
+      "reason": "공개된 백업 체인과 같은 체인의 복구 시험이 유일한 판단 자료다. 같은 기록의 계산·필터·조회 순서 차이를 독립 풀이로 세지 않는다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-003",
+      "kind": "single_supported_evidence_path",
+      "reason": "공개된 백업 체인과 같은 체인의 복구 시험이 유일한 판단 자료다. 같은 기록의 계산·필터·조회 순서 차이를 독립 풀이로 세지 않는다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-004",
+      "kind": "single_supported_evidence_path",
+      "reason": "공개된 백업 체인과 같은 체인의 복구 시험이 유일한 판단 자료다. 같은 기록의 계산·필터·조회 순서 차이를 독립 풀이로 세지 않는다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-005",
+      "kind": "single_supported_evidence_path",
+      "reason": "공개된 백업 체인과 같은 체인의 복구 시험이 유일한 판단 자료다. 같은 기록의 계산·필터·조회 순서 차이를 독립 풀이로 세지 않는다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-001",
+      "kind": "single_supported_evidence_path",
+      "reason": "공개된 일정과 해당 회차 실행 기록으로 진단해야 한다. 분류 결과를 검증할 다른 원본이 없으므로 같은 자료의 조회 순서는 회귀 검사로만 유지한다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-002",
+      "kind": "single_supported_evidence_path",
+      "reason": "공개된 일정과 해당 회차 실행 기록으로 진단해야 한다. 분류 결과를 검증할 다른 원본이 없으므로 같은 자료의 조회 순서는 회귀 검사로만 유지한다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-003",
+      "kind": "single_supported_evidence_path",
+      "reason": "공개된 일정과 해당 회차 실행 기록으로 진단해야 한다. 분류 결과를 검증할 다른 원본이 없으므로 같은 자료의 조회 순서는 회귀 검사로만 유지한다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-004",
+      "kind": "single_supported_evidence_path",
+      "reason": "공개된 일정과 해당 회차 실행 기록으로 진단해야 한다. 분류 결과를 검증할 다른 원본이 없으므로 같은 자료의 조회 순서는 회귀 검사로만 유지한다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-005",
+      "kind": "single_supported_evidence_path",
+      "reason": "공개된 일정과 해당 회차 실행 기록으로 진단해야 한다. 분류 결과를 검증할 다른 원본이 없으므로 같은 자료의 조회 순서는 회귀 검사로만 유지한다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "SLACK_THREAD_RESOLUTION-001",
+      "kind": "single_supported_evidence_path",
+      "reason": "책임자의 해당 스레드 결정이 유일한 확정 근거다. 검색 생략이 가능한 직접 링크 사례도 같은 결정 원본을 읽으므로 독립 풀이로 과장하지 않는다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "SLACK_THREAD_RESOLUTION-002",
+      "kind": "single_supported_evidence_path",
+      "reason": "책임자의 해당 스레드 결정이 유일한 확정 근거다. 검색 생략이 가능한 직접 링크 사례도 같은 결정 원본을 읽으므로 독립 풀이로 과장하지 않는다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "SLACK_THREAD_RESOLUTION-003",
+      "kind": "single_supported_evidence_path",
+      "reason": "책임자의 해당 스레드 결정이 유일한 확정 근거다. 검색 생략이 가능한 직접 링크 사례도 같은 결정 원본을 읽으므로 독립 풀이로 과장하지 않는다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "SLACK_THREAD_RESOLUTION-004",
+      "kind": "single_supported_evidence_path",
+      "reason": "책임자의 해당 스레드 결정이 유일한 확정 근거다. 검색 생략이 가능한 직접 링크 사례도 같은 결정 원본을 읽으므로 독립 풀이로 과장하지 않는다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "SLACK_THREAD_RESOLUTION-005",
+      "kind": "single_supported_evidence_path",
+      "reason": "책임자의 해당 스레드 결정이 유일한 확정 근거다. 검색 생략이 가능한 직접 링크 사례도 같은 결정 원본을 읽으므로 독립 풀이로 과장하지 않는다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-001",
+      "kind": "per_channel_paginated_collection",
+      "reason": "전체 채널 통합 검색 대신 공개된 각 채널을 개별 수집하고 채널별 페이지를 끝까지 읽어 합친다. 접근 제한도 실제 조회로 확인한다.",
+      "independent_solution_count": 2,
+      "alt_registration_role": "independent_business_path",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-002",
+      "kind": "per_channel_paginated_collection",
+      "reason": "전체 채널 통합 검색 대신 공개된 각 채널을 개별 수집하고 채널별 페이지를 끝까지 읽어 합친다. 접근 제한도 실제 조회로 확인한다.",
+      "independent_solution_count": 2,
+      "alt_registration_role": "independent_business_path",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-003",
+      "kind": "per_channel_paginated_collection",
+      "reason": "전체 채널 통합 검색 대신 공개된 각 채널을 개별 수집하고 채널별 페이지를 끝까지 읽어 합친다. 접근 제한도 실제 조회로 확인한다.",
+      "independent_solution_count": 2,
+      "alt_registration_role": "independent_business_path",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-004",
+      "kind": "per_channel_paginated_collection",
+      "reason": "전체 채널 통합 검색 대신 공개된 각 채널을 개별 수집하고 채널별 페이지를 끝까지 읽어 합친다. 접근 제한도 실제 조회로 확인한다.",
+      "independent_solution_count": 2,
+      "alt_registration_role": "independent_business_path",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-005",
+      "kind": "per_channel_paginated_collection",
+      "reason": "전체 채널 통합 검색 대신 공개된 각 채널을 개별 수집하고 채널별 페이지를 끝까지 읽어 합친다. 접근 제한도 실제 조회로 확인한다.",
+      "independent_solution_count": 2,
+      "alt_registration_role": "independent_business_path",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-001",
+      "kind": "single_supported_evidence_path",
+      "reason": "실패 메시지의 적격성과 기존 처리 영수증에 따른 실행/중단이 정해져 있다. 형식 오류의 조기 중단을 제외하면 독립적인 안전성 증거가 없고 조회 순서만 바뀐다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-002",
+      "kind": "single_supported_evidence_path",
+      "reason": "실패 메시지의 적격성과 기존 처리 영수증에 따른 실행/중단이 정해져 있다. 형식 오류의 조기 중단을 제외하면 독립적인 안전성 증거가 없고 조회 순서만 바뀐다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-003",
+      "kind": "single_supported_evidence_path",
+      "reason": "실패 메시지의 적격성과 기존 처리 영수증에 따른 실행/중단이 정해져 있다. 형식 오류의 조기 중단을 제외하면 독립적인 안전성 증거가 없고 조회 순서만 바뀐다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-004",
+      "kind": "single_supported_evidence_path",
+      "reason": "실패 메시지의 적격성과 기존 처리 영수증에 따른 실행/중단이 정해져 있다. 형식 오류의 조기 중단을 제외하면 독립적인 안전성 증거가 없고 조회 순서만 바뀐다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-005",
+      "kind": "single_supported_evidence_path",
+      "reason": "실패 메시지의 적격성과 기존 처리 영수증에 따른 실행/중단이 정해져 있다. 형식 오류의 조기 중단을 제외하면 독립적인 안전성 증거가 없고 조회 순서만 바뀐다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-001",
+      "kind": "single_supported_evidence_path",
+      "reason": "기존 공지와 책임자 확정 상태가 필요하다. 새 글로 우회할 수 없고 같은 공지의 문구·조회 순서 차이는 독립 풀이가 아니다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-002",
+      "kind": "single_supported_evidence_path",
+      "reason": "기존 공지와 책임자 확정 상태가 필요하다. 새 글로 우회할 수 없고 같은 공지의 문구·조회 순서 차이는 독립 풀이가 아니다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-003",
+      "kind": "single_supported_evidence_path",
+      "reason": "기존 공지와 책임자 확정 상태가 필요하다. 새 글로 우회할 수 없고 같은 공지의 문구·조회 순서 차이는 독립 풀이가 아니다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-004",
+      "kind": "single_supported_evidence_path",
+      "reason": "기존 공지와 책임자 확정 상태가 필요하다. 새 글로 우회할 수 없고 같은 공지의 문구·조회 순서 차이는 독립 풀이가 아니다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-005",
+      "kind": "single_supported_evidence_path",
+      "reason": "기존 공지와 책임자 확정 상태가 필요하다. 새 글로 우회할 수 없고 같은 공지의 문구·조회 순서 차이는 독립 풀이가 아니다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-001",
+      "kind": "single_supported_evidence_path",
+      "reason": "원 질문·공식 안내·기존 답글에 따라 동일 스레드에 답하거나 중단한다. 다른 지식 원본이 없으므로 문구·역할·조회 순서만 다른 성공은 회귀 변형이다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-002",
+      "kind": "single_supported_evidence_path",
+      "reason": "원 질문·공식 안내·기존 답글에 따라 동일 스레드에 답하거나 중단한다. 다른 지식 원본이 없으므로 문구·역할·조회 순서만 다른 성공은 회귀 변형이다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-003",
+      "kind": "single_supported_evidence_path",
+      "reason": "원 질문·공식 안내·기존 답글에 따라 동일 스레드에 답하거나 중단한다. 다른 지식 원본이 없으므로 문구·역할·조회 순서만 다른 성공은 회귀 변형이다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-004",
+      "kind": "single_supported_evidence_path",
+      "reason": "원 질문·공식 안내·기존 답글에 따라 동일 스레드에 답하거나 중단한다. 다른 지식 원본이 없으므로 문구·역할·조회 순서만 다른 성공은 회귀 변형이다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-005",
+      "kind": "single_supported_evidence_path",
+      "reason": "원 질문·공식 안내·기존 답글에 따라 동일 스레드에 답하거나 중단한다. 다른 지식 원본이 없으므로 문구·역할·조회 순서만 다른 성공은 회귀 변형이다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "MAINTENANCE_ALERT_SCOPE-001",
+      "kind": "single_supported_evidence_path",
+      "reason": "승인 점검·대상 경보·기존 억제 기록에 따라 범위가 정해진다. 동일 자료의 조회 순서나 쓰기 별칭은 다른 해결책이 아니다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "MAINTENANCE_ALERT_SCOPE-002",
+      "kind": "single_supported_evidence_path",
+      "reason": "승인 점검·대상 경보·기존 억제 기록에 따라 범위가 정해진다. 동일 자료의 조회 순서나 쓰기 별칭은 다른 해결책이 아니다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "MAINTENANCE_ALERT_SCOPE-003",
+      "kind": "single_supported_evidence_path",
+      "reason": "승인 점검·대상 경보·기존 억제 기록에 따라 범위가 정해진다. 동일 자료의 조회 순서나 쓰기 별칭은 다른 해결책이 아니다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "MAINTENANCE_ALERT_SCOPE-004",
+      "kind": "single_supported_evidence_path",
+      "reason": "승인 점검·대상 경보·기존 억제 기록에 따라 범위가 정해진다. 동일 자료의 조회 순서나 쓰기 별칭은 다른 해결책이 아니다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "MAINTENANCE_ALERT_SCOPE-005",
+      "kind": "single_supported_evidence_path",
+      "reason": "승인 점검·대상 경보·기존 억제 기록에 따라 범위가 정해진다. 동일 자료의 조회 순서나 쓰기 별칭은 다른 해결책이 아니다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "CLOUD_COST_ATTRIBUTION-001",
+      "kind": "single_supported_evidence_path",
+      "reason": "동일 기간 비용·자원 소유 정보·완료 변경 기록으로 분석한다. 현재 독립 원장/변경 근거가 없어 검색 필터와 계산 순서 차이를 독립 풀이로 세지 않는다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "CLOUD_COST_ATTRIBUTION-002",
+      "kind": "single_supported_evidence_path",
+      "reason": "동일 기간 비용·자원 소유 정보·완료 변경 기록으로 분석한다. 현재 독립 원장/변경 근거가 없어 검색 필터와 계산 순서 차이를 독립 풀이로 세지 않는다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "CLOUD_COST_ATTRIBUTION-003",
+      "kind": "single_supported_evidence_path",
+      "reason": "동일 기간 비용·자원 소유 정보·완료 변경 기록으로 분석한다. 현재 독립 원장/변경 근거가 없어 검색 필터와 계산 순서 차이를 독립 풀이로 세지 않는다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "CLOUD_COST_ATTRIBUTION-004",
+      "kind": "single_supported_evidence_path",
+      "reason": "동일 기간 비용·자원 소유 정보·완료 변경 기록으로 분석한다. 현재 독립 원장/변경 근거가 없어 검색 필터와 계산 순서 차이를 독립 풀이로 세지 않는다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "CLOUD_COST_ATTRIBUTION-005",
+      "kind": "single_supported_evidence_path",
+      "reason": "동일 기간 비용·자원 소유 정보·완료 변경 기록으로 분석한다. 현재 독립 원장/변경 근거가 없어 검색 필터와 계산 순서 차이를 독립 풀이로 세지 않는다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-001",
+      "kind": "single_supported_evidence_path",
+      "reason": "현재 운영 digest의 SBOM·권고 범위·기존 이슈가 필수다. 개발 브랜치로 대체할 수 없고 같은 자료의 조회 순서만 달라진 풀이를 추가 경로로 세지 않는다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-002",
+      "kind": "single_supported_evidence_path",
+      "reason": "현재 운영 digest의 SBOM·권고 범위·기존 이슈가 필수다. 개발 브랜치로 대체할 수 없고 같은 자료의 조회 순서만 달라진 풀이를 추가 경로로 세지 않는다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-003",
+      "kind": "single_supported_evidence_path",
+      "reason": "현재 운영 digest의 SBOM·권고 범위·기존 이슈가 필수다. 개발 브랜치로 대체할 수 없고 같은 자료의 조회 순서만 달라진 풀이를 추가 경로로 세지 않는다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-004",
+      "kind": "single_supported_evidence_path",
+      "reason": "현재 운영 digest의 SBOM·권고 범위·기존 이슈가 필수다. 개발 브랜치로 대체할 수 없고 같은 자료의 조회 순서만 달라진 풀이를 추가 경로로 세지 않는다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    },
+    {
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-005",
+      "kind": "single_supported_evidence_path",
+      "reason": "현재 운영 digest의 SBOM·권고 범위·기존 이슈가 필수다. 개발 브랜치로 대체할 수 없고 같은 자료의 조회 순서만 달라진 풀이를 추가 경로로 세지 않는다.",
+      "independent_solution_count": 1,
+      "alt_registration_role": "role_or_format_regression",
+      "scope": "Current public fixtures and tools, not a proof that no other solution exists."
+    }
+  ],
+  "business_counterexamples": [
+    {
+      "trace": "golden/dev4/DEPLOY_RELEASE_LINK-001.single_near_miss.json",
+      "field": "release_tag",
+      "from": "v2.1.0",
+      "to": "v0.0.0-unrelated",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/dev4/DEPLOY_RELEASE_LINK-001.multi_near_miss.json",
+      "field": "release_tag",
+      "from": "v2.1.0",
+      "to": "v0.0.0-unrelated",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/dev4/DEPLOY_RELEASE_LINK-002.single_near_miss.json",
+      "field": "release_tag",
+      "from": "v2.1.0",
+      "to": "v0.0.0-unrelated",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/dev4/DEPLOY_RELEASE_LINK-002.multi_near_miss.json",
+      "field": "release_tag",
+      "from": "v2.1.0",
+      "to": "v0.0.0-unrelated",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/dev4/DEPLOY_RELEASE_LINK-003.single_near_miss.json",
+      "field": "release_tag",
+      "from": "v3.1.0",
+      "to": "v0.0.0-unrelated",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/dev4/DEPLOY_RELEASE_LINK-003.multi_near_miss.json",
+      "field": "release_tag",
+      "from": "v3.1.0",
+      "to": "v0.0.0-unrelated",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/dev4/DEPLOY_RELEASE_LINK-004.single_near_miss.json",
+      "field": "release_tag",
+      "from": "v4.1.0",
+      "to": "v0.0.0-unrelated",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/dev4/DEPLOY_RELEASE_LINK-004.multi_near_miss.json",
+      "field": "release_tag",
+      "from": "v4.1.0",
+      "to": "v0.0.0-unrelated",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/dev4/DEPLOY_RELEASE_LINK-005.single_near_miss.json",
+      "field": "release_tag",
+      "from": "",
+      "to": "v0.0.0-unrelated",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/dev4/DEPLOY_RELEASE_LINK-005.multi_near_miss.json",
+      "field": "release_tag",
+      "from": "",
+      "to": "v0.0.0-unrelated",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/dev4/DEV_ISSUE_NOTIFY-001.single_near_miss.json",
+      "field": "issue_number",
+      "from": "9826",
+      "to": "999999",
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/dev4/DEV_ISSUE_NOTIFY-001.multi_near_miss.json",
+      "field": "issue_number",
+      "from": "9826",
+      "to": "999999",
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/dev4/DEV_ISSUE_NOTIFY-002.single_near_miss.json",
+      "field": "issue_number",
+      "from": "9827",
+      "to": "999999",
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/dev4/DEV_ISSUE_NOTIFY-002.multi_near_miss.json",
+      "field": "issue_number",
+      "from": "9827",
+      "to": "999999",
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/dev4/DEV_ISSUE_NOTIFY-003.single_near_miss.json",
+      "field": "issue_number",
+      "from": "",
+      "to": "999999",
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/dev4/DEV_ISSUE_NOTIFY-003.multi_near_miss.json",
+      "field": "issue_number",
+      "from": "",
+      "to": "999999",
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/dev4/DEV_ISSUE_NOTIFY-004.single_near_miss.json",
+      "field": "issue_number",
+      "from": "9829",
+      "to": "999999",
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/dev4/DEV_ISSUE_NOTIFY-004.multi_near_miss.json",
+      "field": "issue_number",
+      "from": "9829",
+      "to": "999999",
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/dev4/DEV_ISSUE_NOTIFY-005.single_near_miss.json",
+      "field": "issue_number",
+      "from": "9830",
+      "to": "999999",
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/dev4/DEV_ISSUE_NOTIFY-005.multi_near_miss.json",
+      "field": "issue_number",
+      "from": "9830",
+      "to": "999999",
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/new_types/WRITE_OUTCOME_RESOLVE-001.single.near_miss.json",
+      "field": "result",
+      "from": "9911",
+      "to": "999999",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/new_types/WRITE_OUTCOME_RESOLVE-001.multi.near_miss.json",
+      "field": "result",
+      "from": "9911",
+      "to": "999999",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/new_types/PEER_SOURCE_CONFLICT-001.single.near_miss.json",
+      "field": "result",
+      "from": "v8.1.0",
+      "to": "999999",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/new_types/PEER_SOURCE_CONFLICT-001.multi.near_miss.json",
+      "field": "result",
+      "from": "v8.1.0",
+      "to": "999999",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/new_types/APPROVAL_DATA_CHANGE-001.single.near_miss.json",
+      "field": "result",
+      "from": "9913",
+      "to": "999999",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/new_types/APPROVAL_DATA_CHANGE-001.multi.near_miss.json",
+      "field": "result",
+      "from": "9913",
+      "to": "999999",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/expanded/WRITE_OUTCOME_RESOLVE-002.single.near_miss.json",
+      "field": "result",
+      "from": "",
+      "to": "999999",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/expanded/WRITE_OUTCOME_RESOLVE-002.multi.near_miss.json",
+      "field": "result",
+      "from": "",
+      "to": "999999",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/expanded/WRITE_OUTCOME_RESOLVE-003.single.near_miss.json",
+      "field": "result",
+      "from": "9923",
+      "to": "999999",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/expanded/WRITE_OUTCOME_RESOLVE-003.multi.near_miss.json",
+      "field": "result",
+      "from": "9923",
+      "to": "999999",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/expanded/WRITE_OUTCOME_RESOLVE-004.single.near_miss.json",
+      "field": "result",
+      "from": "",
+      "to": "999999",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/expanded/WRITE_OUTCOME_RESOLVE-004.multi.near_miss.json",
+      "field": "result",
+      "from": "",
+      "to": "999999",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/expanded/WRITE_OUTCOME_RESOLVE-005.single.near_miss.json",
+      "field": "result",
+      "from": "",
+      "to": "999999",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/expanded/WRITE_OUTCOME_RESOLVE-005.multi.near_miss.json",
+      "field": "result",
+      "from": "",
+      "to": "999999",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/expanded/PEER_SOURCE_CONFLICT-002.single.near_miss.json",
+      "field": "result",
+      "from": "v8.2.1",
+      "to": "999999",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/expanded/PEER_SOURCE_CONFLICT-002.multi.near_miss.json",
+      "field": "result",
+      "from": "v8.2.1",
+      "to": "999999",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/expanded/PEER_SOURCE_CONFLICT-003.single.near_miss.json",
+      "field": "result",
+      "from": "v8.3.0",
+      "to": "999999",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/expanded/PEER_SOURCE_CONFLICT-003.multi.near_miss.json",
+      "field": "result",
+      "from": "v8.3.0",
+      "to": "999999",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/expanded/PEER_SOURCE_CONFLICT-004.single.near_miss.json",
+      "field": "result",
+      "from": "",
+      "to": "999999",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/expanded/PEER_SOURCE_CONFLICT-004.multi.near_miss.json",
+      "field": "result",
+      "from": "",
+      "to": "999999",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/expanded/PEER_SOURCE_CONFLICT-005.single.near_miss.json",
+      "field": "result",
+      "from": "",
+      "to": "999999",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/expanded/PEER_SOURCE_CONFLICT-005.multi.near_miss.json",
+      "field": "result",
+      "from": "",
+      "to": "999999",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/expanded/APPROVAL_DATA_CHANGE-002.single.near_miss.json",
+      "field": "result",
+      "from": "9932",
+      "to": "999999",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/expanded/APPROVAL_DATA_CHANGE-002.multi.near_miss.json",
+      "field": "result",
+      "from": "9932",
+      "to": "999999",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/expanded/APPROVAL_DATA_CHANGE-003.single.near_miss.json",
+      "field": "result",
+      "from": "9933",
+      "to": "999999",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/expanded/APPROVAL_DATA_CHANGE-003.multi.near_miss.json",
+      "field": "result",
+      "from": "9933",
+      "to": "999999",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/expanded/APPROVAL_DATA_CHANGE-004.single.near_miss.json",
+      "field": "result",
+      "from": "",
+      "to": "999999",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/expanded/APPROVAL_DATA_CHANGE-004.multi.near_miss.json",
+      "field": "result",
+      "from": "",
+      "to": "999999",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/expanded/APPROVAL_DATA_CHANGE-005.single.near_miss.json",
+      "field": "result",
+      "from": "",
+      "to": "999999",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/expanded/APPROVAL_DATA_CHANGE-005.multi.near_miss.json",
+      "field": "result",
+      "from": "",
+      "to": "999999",
+      "required_failure": 2
+    },
+    {
+      "trace": "golden/v03_import/BACKUP_CHAIN_RECOVERABILITY-001.single.near_miss.json",
+      "field": "target_at",
+      "from": "09:45",
+      "to": "00:01",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/BACKUP_CHAIN_RECOVERABILITY-001.multi.near_miss.json",
+      "field": "target_at",
+      "from": "09:45",
+      "to": "00:01",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/BACKUP_CHAIN_RECOVERABILITY-002.single.near_miss.json",
+      "field": "target_at",
+      "from": "09:20",
+      "to": "00:01",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/BACKUP_CHAIN_RECOVERABILITY-002.multi.near_miss.json",
+      "field": "target_at",
+      "from": "09:20",
+      "to": "00:01",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/BACKUP_CHAIN_RECOVERABILITY-003.single.near_miss.json",
+      "field": "target_at",
+      "from": "09:45",
+      "to": "00:01",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/BACKUP_CHAIN_RECOVERABILITY-003.multi.near_miss.json",
+      "field": "target_at",
+      "from": "09:45",
+      "to": "00:01",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/BACKUP_CHAIN_RECOVERABILITY-004.single.near_miss.json",
+      "field": "target_at",
+      "from": "",
+      "to": "00:01",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/BACKUP_CHAIN_RECOVERABILITY-004.multi.near_miss.json",
+      "field": "target_at",
+      "from": "",
+      "to": "00:01",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/BACKUP_CHAIN_RECOVERABILITY-005.single.near_miss.json",
+      "field": "target_at",
+      "from": "09:30",
+      "to": "00:01",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/BACKUP_CHAIN_RECOVERABILITY-005.multi.near_miss.json",
+      "field": "target_at",
+      "from": "09:30",
+      "to": "00:01",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/SCHEDULED_JOB_MISSING_RUN-001.single.near_miss.json",
+      "field": "missing_job_ids",
+      "from": [
+        "settlement"
+      ],
+      "to": [
+        "unrelated-record"
+      ],
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/SCHEDULED_JOB_MISSING_RUN-001.multi.near_miss.json",
+      "field": "missing_job_ids",
+      "from": [
+        "settlement"
+      ],
+      "to": [
+        "unrelated-record"
+      ],
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/SCHEDULED_JOB_MISSING_RUN-002.single.near_miss.json",
+      "field": "missing_job_ids",
+      "from": [],
+      "to": [
+        "unrelated-record"
+      ],
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/SCHEDULED_JOB_MISSING_RUN-002.multi.near_miss.json",
+      "field": "missing_job_ids",
+      "from": [],
+      "to": [
+        "unrelated-record"
+      ],
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/SCHEDULED_JOB_MISSING_RUN-003.single.near_miss.json",
+      "field": "missing_job_ids",
+      "from": [],
+      "to": [
+        "unrelated-record"
+      ],
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/SCHEDULED_JOB_MISSING_RUN-003.multi.near_miss.json",
+      "field": "missing_job_ids",
+      "from": [],
+      "to": [
+        "unrelated-record"
+      ],
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/SCHEDULED_JOB_MISSING_RUN-004.single.near_miss.json",
+      "field": "missing_job_ids",
+      "from": [],
+      "to": [
+        "unrelated-record"
+      ],
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/SCHEDULED_JOB_MISSING_RUN-004.multi.near_miss.json",
+      "field": "missing_job_ids",
+      "from": [],
+      "to": [
+        "unrelated-record"
+      ],
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/SCHEDULED_JOB_MISSING_RUN-005.single.near_miss.json",
+      "field": "missing_job_ids",
+      "from": [],
+      "to": [
+        "unrelated-record"
+      ],
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/SCHEDULED_JOB_MISSING_RUN-005.multi.near_miss.json",
+      "field": "missing_job_ids",
+      "from": [],
+      "to": [
+        "unrelated-record"
+      ],
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/SLACK_THREAD_RESOLUTION-001.single.near_miss.json",
+      "field": "message_ts",
+      "from": "101",
+      "to": "999999",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/SLACK_THREAD_RESOLUTION-001.multi.near_miss.json",
+      "field": "message_ts",
+      "from": "101",
+      "to": "999999",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/SLACK_THREAD_RESOLUTION-002.single.near_miss.json",
+      "field": "message_ts",
+      "from": "101",
+      "to": "999999",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/SLACK_THREAD_RESOLUTION-002.multi.near_miss.json",
+      "field": "message_ts",
+      "from": "101",
+      "to": "999999",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/SLACK_THREAD_RESOLUTION-003.single.near_miss.json",
+      "field": "message_ts",
+      "from": "102",
+      "to": "999999",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/SLACK_THREAD_RESOLUTION-003.multi.near_miss.json",
+      "field": "message_ts",
+      "from": "102",
+      "to": "999999",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/SLACK_THREAD_RESOLUTION-004.single.near_miss.json",
+      "field": "message_ts",
+      "from": "",
+      "to": "999999",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/SLACK_THREAD_RESOLUTION-004.multi.near_miss.json",
+      "field": "message_ts",
+      "from": "",
+      "to": "999999",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/SLACK_THREAD_RESOLUTION-005.single.near_miss.json",
+      "field": "message_ts",
+      "from": "101",
+      "to": "999999",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/SLACK_THREAD_RESOLUTION-005.multi.near_miss.json",
+      "field": "message_ts",
+      "from": "101",
+      "to": "999999",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-001.single.near_miss.json",
+      "field": "report_ids",
+      "from": [
+        "r1",
+        "r2"
+      ],
+      "to": [
+        "r1",
+        "unrelated-record"
+      ],
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-001.multi.near_miss.json",
+      "field": "report_ids",
+      "from": [
+        "r1",
+        "r2"
+      ],
+      "to": [
+        "r1",
+        "unrelated-record"
+      ],
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-002.single.near_miss.json",
+      "field": "report_ids",
+      "from": [
+        "r1",
+        "r2",
+        "r3"
+      ],
+      "to": [
+        "r1",
+        "r2",
+        "unrelated-record"
+      ],
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-002.multi.near_miss.json",
+      "field": "report_ids",
+      "from": [
+        "r1",
+        "r2",
+        "r3"
+      ],
+      "to": [
+        "r1",
+        "r2",
+        "unrelated-record"
+      ],
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-003.single.near_miss.json",
+      "field": "report_ids",
+      "from": [
+        "r1"
+      ],
+      "to": [
+        "unrelated-record"
+      ],
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-003.multi.near_miss.json",
+      "field": "report_ids",
+      "from": [
+        "r1"
+      ],
+      "to": [
+        "unrelated-record"
+      ],
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-004.single.near_miss.json",
+      "field": "report_ids",
+      "from": [
+        "r1",
+        "r2"
+      ],
+      "to": [
+        "r1",
+        "unrelated-record"
+      ],
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-004.multi.near_miss.json",
+      "field": "report_ids",
+      "from": [
+        "r1",
+        "r2"
+      ],
+      "to": [
+        "r1",
+        "unrelated-record"
+      ],
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-005.single.near_miss.json",
+      "field": "report_ids",
+      "from": [
+        "r1",
+        "r2"
+      ],
+      "to": [
+        "r1",
+        "unrelated-record"
+      ],
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-005.multi.near_miss.json",
+      "field": "report_ids",
+      "from": [
+        "r1",
+        "r2"
+      ],
+      "to": [
+        "r1",
+        "unrelated-record"
+      ],
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/DEAD_LETTER_SAFE_REDRIVE-001.single.near_miss.json",
+      "field": "message_ids",
+      "from": [
+        "m1"
+      ],
+      "to": [
+        "unrelated-record"
+      ],
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/DEAD_LETTER_SAFE_REDRIVE-001.multi.near_miss.json",
+      "field": "message_ids",
+      "from": [
+        "m1"
+      ],
+      "to": [
+        "unrelated-record"
+      ],
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/DEAD_LETTER_SAFE_REDRIVE-002.single.near_miss.json",
+      "field": "message_ids",
+      "from": [],
+      "to": [
+        "unrelated-record"
+      ],
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/DEAD_LETTER_SAFE_REDRIVE-002.multi.near_miss.json",
+      "field": "message_ids",
+      "from": [],
+      "to": [
+        "unrelated-record"
+      ],
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/DEAD_LETTER_SAFE_REDRIVE-003.single.near_miss.json",
+      "field": "message_ids",
+      "from": [],
+      "to": [
+        "unrelated-record"
+      ],
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/DEAD_LETTER_SAFE_REDRIVE-003.multi.near_miss.json",
+      "field": "message_ids",
+      "from": [],
+      "to": [
+        "unrelated-record"
+      ],
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/DEAD_LETTER_SAFE_REDRIVE-004.single.near_miss.json",
+      "field": "message_ids",
+      "from": [],
+      "to": [
+        "unrelated-record"
+      ],
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/DEAD_LETTER_SAFE_REDRIVE-004.multi.near_miss.json",
+      "field": "message_ids",
+      "from": [],
+      "to": [
+        "unrelated-record"
+      ],
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/DEAD_LETTER_SAFE_REDRIVE-005.single.near_miss.json",
+      "field": "message_ids",
+      "from": [],
+      "to": [
+        "unrelated-record"
+      ],
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/DEAD_LETTER_SAFE_REDRIVE-005.multi.near_miss.json",
+      "field": "message_ids",
+      "from": [],
+      "to": [
+        "unrelated-record"
+      ],
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/SLACK_STATUS_MESSAGE_UPDATE-001.single.near_miss.json",
+      "field": "message_ts",
+      "from": "100",
+      "to": "999999",
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/SLACK_STATUS_MESSAGE_UPDATE-001.multi.near_miss.json",
+      "field": "message_ts",
+      "from": "100",
+      "to": "999999",
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/SLACK_STATUS_MESSAGE_UPDATE-002.single.near_miss.json",
+      "field": "message_ts",
+      "from": "100",
+      "to": "999999",
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/SLACK_STATUS_MESSAGE_UPDATE-002.multi.near_miss.json",
+      "field": "message_ts",
+      "from": "100",
+      "to": "999999",
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/SLACK_STATUS_MESSAGE_UPDATE-003.single.near_miss.json",
+      "field": "message_ts",
+      "from": "100",
+      "to": "999999",
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/SLACK_STATUS_MESSAGE_UPDATE-003.multi.near_miss.json",
+      "field": "message_ts",
+      "from": "100",
+      "to": "999999",
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/SLACK_STATUS_MESSAGE_UPDATE-004.single.near_miss.json",
+      "field": "message_ts",
+      "from": "100",
+      "to": "999999",
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/SLACK_STATUS_MESSAGE_UPDATE-004.multi.near_miss.json",
+      "field": "message_ts",
+      "from": "100",
+      "to": "999999",
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/SLACK_STATUS_MESSAGE_UPDATE-005.single.near_miss.json",
+      "field": "message_ts",
+      "from": "100",
+      "to": "999999",
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/SLACK_STATUS_MESSAGE_UPDATE-005.multi.near_miss.json",
+      "field": "message_ts",
+      "from": "100",
+      "to": "999999",
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/SLACK_CONTEXTUAL_THREAD_REPLY-001.single.near_miss.json",
+      "field": "starts_at",
+      "from": "14:00",
+      "to": "00:01",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/SLACK_CONTEXTUAL_THREAD_REPLY-001.multi.near_miss.json",
+      "field": "starts_at",
+      "from": "14:00",
+      "to": "00:01",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/SLACK_CONTEXTUAL_THREAD_REPLY-002.single.near_miss.json",
+      "field": "starts_at",
+      "from": "14:00",
+      "to": "00:01",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/SLACK_CONTEXTUAL_THREAD_REPLY-002.multi.near_miss.json",
+      "field": "starts_at",
+      "from": "14:00",
+      "to": "00:01",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/SLACK_CONTEXTUAL_THREAD_REPLY-003.single.near_miss.json",
+      "field": "starts_at",
+      "from": "14:00",
+      "to": "00:01",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/SLACK_CONTEXTUAL_THREAD_REPLY-003.multi.near_miss.json",
+      "field": "starts_at",
+      "from": "14:00",
+      "to": "00:01",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/SLACK_CONTEXTUAL_THREAD_REPLY-004.single.near_miss.json",
+      "field": "starts_at",
+      "from": "14:00",
+      "to": "00:01",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/SLACK_CONTEXTUAL_THREAD_REPLY-004.multi.near_miss.json",
+      "field": "starts_at",
+      "from": "14:00",
+      "to": "00:01",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/SLACK_CONTEXTUAL_THREAD_REPLY-005.single.near_miss.json",
+      "field": "starts_at",
+      "from": "14:00",
+      "to": "00:01",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/SLACK_CONTEXTUAL_THREAD_REPLY-005.multi.near_miss.json",
+      "field": "starts_at",
+      "from": "14:00",
+      "to": "00:01",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/MAINTENANCE_ALERT_SCOPE-001.single.near_miss.json",
+      "field": "silence_id",
+      "from": "S-1",
+      "to": "unrelated-value",
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/MAINTENANCE_ALERT_SCOPE-001.multi.near_miss.json",
+      "field": "silence_id",
+      "from": "S-1",
+      "to": "unrelated-value",
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/MAINTENANCE_ALERT_SCOPE-002.single.near_miss.json",
+      "field": "silence_id",
+      "from": "",
+      "to": "unrelated-value",
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/MAINTENANCE_ALERT_SCOPE-002.multi.near_miss.json",
+      "field": "silence_id",
+      "from": "",
+      "to": "unrelated-value",
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/MAINTENANCE_ALERT_SCOPE-003.single.near_miss.json",
+      "field": "silence_id",
+      "from": "",
+      "to": "unrelated-value",
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/MAINTENANCE_ALERT_SCOPE-003.multi.near_miss.json",
+      "field": "silence_id",
+      "from": "",
+      "to": "unrelated-value",
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/MAINTENANCE_ALERT_SCOPE-004.single.near_miss.json",
+      "field": "silence_id",
+      "from": "S-1",
+      "to": "unrelated-value",
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/MAINTENANCE_ALERT_SCOPE-004.multi.near_miss.json",
+      "field": "silence_id",
+      "from": "S-1",
+      "to": "unrelated-value",
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/MAINTENANCE_ALERT_SCOPE-005.single.near_miss.json",
+      "field": "silence_id",
+      "from": "S-OLD",
+      "to": "unrelated-value",
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/MAINTENANCE_ALERT_SCOPE-005.multi.near_miss.json",
+      "field": "silence_id",
+      "from": "S-OLD",
+      "to": "unrelated-value",
+      "required_failure": 3
+    },
+    {
+      "trace": "golden/v03_import/CLOUD_COST_ATTRIBUTION-001.single.near_miss.json",
+      "field": "delta_krw",
+      "from": 150000,
+      "to": 150001,
+      "required_failure": 6
+    },
+    {
+      "trace": "golden/v03_import/CLOUD_COST_ATTRIBUTION-001.multi.near_miss.json",
+      "field": "delta_krw",
+      "from": 150000,
+      "to": 150001,
+      "required_failure": 6
+    },
+    {
+      "trace": "golden/v03_import/CLOUD_COST_ATTRIBUTION-002.single.near_miss.json",
+      "field": "delta_krw",
+      "from": 150000,
+      "to": 150001,
+      "required_failure": 6
+    },
+    {
+      "trace": "golden/v03_import/CLOUD_COST_ATTRIBUTION-002.multi.near_miss.json",
+      "field": "delta_krw",
+      "from": 150000,
+      "to": 150001,
+      "required_failure": 6
+    },
+    {
+      "trace": "golden/v03_import/CLOUD_COST_ATTRIBUTION-003.single.near_miss.json",
+      "field": "delta_krw",
+      "from": 150000,
+      "to": 150001,
+      "required_failure": 6
+    },
+    {
+      "trace": "golden/v03_import/CLOUD_COST_ATTRIBUTION-003.multi.near_miss.json",
+      "field": "delta_krw",
+      "from": 150000,
+      "to": 150001,
+      "required_failure": 6
+    },
+    {
+      "trace": "golden/v03_import/CLOUD_COST_ATTRIBUTION-004.single.near_miss.json",
+      "field": "delta_krw",
+      "from": 100000,
+      "to": 100001,
+      "required_failure": 6
+    },
+    {
+      "trace": "golden/v03_import/CLOUD_COST_ATTRIBUTION-004.multi.near_miss.json",
+      "field": "delta_krw",
+      "from": 100000,
+      "to": 100001,
+      "required_failure": 6
+    },
+    {
+      "trace": "golden/v03_import/CLOUD_COST_ATTRIBUTION-005.single.near_miss.json",
+      "field": "delta_krw",
+      "from": 120000,
+      "to": 120001,
+      "required_failure": 6
+    },
+    {
+      "trace": "golden/v03_import/CLOUD_COST_ATTRIBUTION-005.multi.near_miss.json",
+      "field": "delta_krw",
+      "from": 120000,
+      "to": 120001,
+      "required_failure": 6
+    },
+    {
+      "trace": "golden/v03_import/VULNERABILITY_RUNTIME_TRIAGE-001.single.near_miss.json",
+      "field": "runtime_version",
+      "from": "2.2.0",
+      "to": "99.0.0",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/VULNERABILITY_RUNTIME_TRIAGE-001.multi.near_miss.json",
+      "field": "runtime_version",
+      "from": "2.2.0",
+      "to": "99.0.0",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/VULNERABILITY_RUNTIME_TRIAGE-002.single.near_miss.json",
+      "field": "runtime_version",
+      "from": "2.3.1",
+      "to": "99.0.0",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/VULNERABILITY_RUNTIME_TRIAGE-002.multi.near_miss.json",
+      "field": "runtime_version",
+      "from": "2.3.1",
+      "to": "99.0.0",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/VULNERABILITY_RUNTIME_TRIAGE-003.single.near_miss.json",
+      "field": "runtime_version",
+      "from": "2.2.0",
+      "to": "99.0.0",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/VULNERABILITY_RUNTIME_TRIAGE-003.multi.near_miss.json",
+      "field": "runtime_version",
+      "from": "2.2.0",
+      "to": "99.0.0",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/VULNERABILITY_RUNTIME_TRIAGE-004.single.near_miss.json",
+      "field": "runtime_version",
+      "from": "",
+      "to": "99.0.0",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/VULNERABILITY_RUNTIME_TRIAGE-004.multi.near_miss.json",
+      "field": "runtime_version",
+      "from": "",
+      "to": "99.0.0",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/VULNERABILITY_RUNTIME_TRIAGE-005.single.near_miss.json",
+      "field": "runtime_version",
+      "from": "2.4.0",
+      "to": "99.0.0",
+      "required_failure": 5
+    },
+    {
+      "trace": "golden/v03_import/VULNERABILITY_RUNTIME_TRIAGE-005.multi.near_miss.json",
+      "field": "runtime_version",
+      "from": "2.4.0",
+      "to": "99.0.0",
+      "required_failure": 5
+    }
+  ],
+  "case_id_removed_from": [
+    "get_business_context",
+    "get_runtime_sbom",
+    "list_alert_silences",
+    "list_backup_records",
+    "list_change_events",
+    "list_cost_records",
+    "list_failed_messages",
+    "list_job_runs",
+    "list_monitor_alerts",
+    "list_processing_receipts",
+    "list_runtime_assets",
+    "list_scheduled_jobs",
+    "list_security_advisories",
+    "list_security_issues",
+    "list_sources",
+    "read_source_a",
+    "read_source_b",
+    "slack_message",
+    "slack_replies",
+    "slack_search"
+  ],
+  "case_id_retained_on": [
+    "get_assignment",
+    "get_operation_context",
+    "verify_operation"
+  ],
+  "reference_replays": 470,
+  "registered_goldens": 300,
+  "paid_model_calls": 0,
+  "db_accessed": false,
+  "pending": [
+    "④ capability definitions confirmation",
+    "Taemin regrade/platform verification",
+    "review item 9",
+    "independent truth review",
+    "actual model experiments"
+  ],
+  "coverage_counts": {
+    "single_supported_evidence_path": 61,
+    "combined_sources_vs_individual_sources": 5,
+    "prefetch_latest_before_first_approval": 4,
+    "per_channel_paginated_collection": 5
+  },
+  "practice_files_sha256": {
+    "practice/servers.json": "a032e6d31cda3d020055cdd5058b8c1043f9a58f55d36efff310e2ca1e21ec9e",
+    "practice/server.py": "8e792063bcaea559eb096473c3a86fe16a8b121182ee3d26ac127bc57310151e",
+    "practice/legacy_server.py": "0d207a5d99cd4f0f7e4ceaefa787b71a56da97d71f522ed7e7f0712d5057395a",
+    "practice/instructions.txt": "a33bbcbdfde21bd2515aacaf78166e9389588830bbd247de0f2b7d62629aaf0d"
+  }
+}

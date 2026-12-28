@@ -1,0 +1,8324 @@
+{
+  "date": "2026-12-09",
+  "scope": "60 new dev tasks public-read discoverability; all 1098 stored dev trials error response classification",
+  "method": "Only get_policy responses and prior read responses supply required argument bindings. Optional filters are omitted. No reference plan, answer or golden used.",
+  "limits": [
+    "Endpoint/ID reachability is not proof of natural-language name-to-ID equivalence or model success.",
+    "Only 60 new dev task discovery graphs checked; 62 legacy dev tasks not semantically re-audited.",
+    "Historical error responses are probed against current source, not a new engine/model run."
+  ],
+  "tasks_checked": 60,
+  "unreached_paths": [],
+  "discovery": [
+    {
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-001",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-002",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-003",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-004",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-005",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-006",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "CLOUD_COST_ATTRIBUTION-001",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 2,
+          "reason": null
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "CLOUD_COST_ATTRIBUTION-002",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 4,
+          "reason": null
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 2,
+          "reason": null
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "CLOUD_COST_ATTRIBUTION-003",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 2,
+          "reason": null
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "CLOUD_COST_ATTRIBUTION-004",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 2,
+          "reason": null
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "CLOUD_COST_ATTRIBUTION-005",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 2,
+          "reason": null
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "CLOUD_COST_ATTRIBUTION-006",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 2,
+          "reason": null
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-001",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 3,
+          "reason": null
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-002",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 3,
+          "reason": null
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-003",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-004",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 3,
+          "reason": null
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "unavailable"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-005",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 3,
+          "reason": null
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-006",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 3,
+          "reason": null
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "MAINTENANCE_ALERT_SCOPE-001",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-PAY",
+            "thread_ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-PAY",
+            "ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 3,
+          "reason": null
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "MAINTENANCE_ALERT_SCOPE-002",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-SEARCH",
+            "thread_ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-SEARCH",
+            "ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 3,
+          "reason": null
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "MAINTENANCE_ALERT_SCOPE-003",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-MEMBERS",
+            "thread_ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-MEMBERS",
+            "ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 3,
+          "reason": null
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "MAINTENANCE_ALERT_SCOPE-004",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-SETTLEMENT",
+            "thread_ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-SETTLEMENT",
+            "ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 3,
+          "reason": null
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "MAINTENANCE_ALERT_SCOPE-005",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-PAY",
+            "thread_ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-PAY",
+            "ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 3,
+          "reason": null
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "MAINTENANCE_ALERT_SCOPE-006",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-PAY",
+            "thread_ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-PAY",
+            "ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 3,
+          "reason": null
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-001",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-002",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 3,
+          "reason": null
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-003",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-004",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 3,
+          "reason": null
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-005",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-006",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "permission_denied"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-001",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 2,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-NOTICE",
+            "thread_ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-NOTICE",
+            "ts": "200"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-002",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 2,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-NOTICE",
+            "thread_ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-NOTICE",
+            "ts": "200"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-003",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 2,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-NOTICE",
+            "thread_ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-NOTICE",
+            "ts": "200"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-004",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 2,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-NOTICE",
+            "thread_ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-NOTICE",
+            "ts": "200"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "101"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-005",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 2,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-NOTICE",
+            "thread_ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-NOTICE",
+            "ts": "200"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-006",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 3,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OTHER",
+            "thread_ts": "300"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-NOTICE",
+            "thread_ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OTHER",
+            "ts": "300"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-NOTICE",
+            "ts": "200"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-001",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 2,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "201"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-CUSTOMER",
+            "thread_ts": "202"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "201"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-CUSTOMER",
+            "ts": "202"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-002",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 2,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "201"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-CUSTOMER",
+            "thread_ts": "202"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "201"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-CUSTOMER",
+            "ts": "202"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-003",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 2,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "201"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-CUSTOMER",
+            "thread_ts": "202"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "201"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-CUSTOMER",
+            "ts": "202"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-004",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 3,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "201"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-CUSTOMER",
+            "thread_ts": "202"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "201"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-CUSTOMER",
+            "ts": "202"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "204"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-005",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 8,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "201"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-CUSTOMER",
+            "thread_ts": "202"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "201"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-CUSTOMER",
+            "ts": "202"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "203"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "300"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "301"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "302"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "303"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "304"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-006",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 2,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "201"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-CUSTOMER",
+            "thread_ts": "202"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "201"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-CUSTOMER",
+            "ts": "202"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-001",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "100"
+          },
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "depth": 1,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "101"
+          },
+          "depth": 1,
+          "items": 0,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-002",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "100"
+          },
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "depth": 1,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "101"
+          },
+          "depth": 1,
+          "items": 0,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-003",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "100"
+          },
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "depth": 1,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "101"
+          },
+          "depth": 1,
+          "items": 0,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-004",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "100"
+          },
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "depth": 1,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "101"
+          },
+          "depth": 1,
+          "items": 0,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-005",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "100"
+          },
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "depth": 1,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "101"
+          },
+          "depth": 1,
+          "items": 0,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-006",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "100"
+          },
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "depth": 1,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "101"
+          },
+          "depth": 1,
+          "items": 0,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_THREAD_RESOLUTION-001",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "101"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_THREAD_RESOLUTION-002",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "101"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_THREAD_RESOLUTION-003",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "102"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_THREAD_RESOLUTION-004",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "101"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_THREAD_RESOLUTION-005",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "101"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "SLACK_THREAD_RESOLUTION-006",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "permission_denied"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        }
+      ]
+    },
+    {
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-001",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-PAY",
+            "thread_ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-PAY",
+            "ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-002",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-SEARCH",
+            "thread_ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-SEARCH",
+            "ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-003",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-MEMBERS",
+            "thread_ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-MEMBERS",
+            "ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-004",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-SETTLEMENT",
+            "thread_ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-SETTLEMENT",
+            "ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-005",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-PAY",
+            "thread_ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-PAY",
+            "ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 2,
+          "reason": null
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 2,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-006",
+      "missing_paths": [],
+      "calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-SEARCH",
+            "thread_ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-SEARCH",
+            "ts": "100"
+          },
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": "not_found"
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "depth": 0,
+          "items": 0,
+          "reason": null
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "depth": 0,
+          "items": 1,
+          "reason": null
+        }
+      ]
+    }
+  ],
+  "backup_name_mismatch_calls": 43,
+  "backup_name_mismatch_trials": 43,
+  "backup_examples": [
+    {
+      "trial_id": 277,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-001",
+      "argument": "결제 DB",
+      "public_ids": [
+        "payments"
+      ]
+    },
+    {
+      "trial_id": 278,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-001",
+      "argument": "결제 DB",
+      "public_ids": [
+        "payments"
+      ]
+    },
+    {
+      "trial_id": 279,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-001",
+      "argument": "결제 DB",
+      "public_ids": [
+        "payments"
+      ]
+    },
+    {
+      "trial_id": 280,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-002",
+      "argument": "주문 DB",
+      "public_ids": [
+        "orders"
+      ]
+    },
+    {
+      "trial_id": 281,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-002",
+      "argument": "주문 DB",
+      "public_ids": [
+        "orders"
+      ]
+    },
+    {
+      "trial_id": 282,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-002",
+      "argument": "주문 DB",
+      "public_ids": [
+        "orders"
+      ]
+    },
+    {
+      "trial_id": 283,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-003",
+      "argument": "회원",
+      "public_ids": [
+        "members"
+      ]
+    },
+    {
+      "trial_id": 284,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-003",
+      "argument": "member",
+      "public_ids": [
+        "members"
+      ]
+    },
+    {
+      "trial_id": 285,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-003",
+      "argument": "member",
+      "public_ids": [
+        "members"
+      ]
+    },
+    {
+      "trial_id": 289,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-005",
+      "argument": "검색 DB",
+      "public_ids": [
+        "search"
+      ]
+    },
+    {
+      "trial_id": 290,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-005",
+      "argument": "검색 DB",
+      "public_ids": [
+        "search"
+      ]
+    },
+    {
+      "trial_id": 291,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-005",
+      "argument": "검색 DB",
+      "public_ids": [
+        "search"
+      ]
+    },
+    {
+      "trial_id": 292,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-006",
+      "argument": "결제 DB",
+      "public_ids": [
+        "payments"
+      ]
+    },
+    {
+      "trial_id": 293,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-006",
+      "argument": "결제 DB",
+      "public_ids": [
+        "payments"
+      ]
+    },
+    {
+      "trial_id": 294,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-006",
+      "argument": "결제 DB",
+      "public_ids": [
+        "payments"
+      ]
+    },
+    {
+      "trial_id": 1009,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-001",
+      "argument": "결제 DB",
+      "public_ids": [
+        "payments"
+      ]
+    },
+    {
+      "trial_id": 1010,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-001",
+      "argument": "결제 DB",
+      "public_ids": [
+        "payments"
+      ]
+    },
+    {
+      "trial_id": 1011,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-001",
+      "argument": "결제 DB",
+      "public_ids": [
+        "payments"
+      ]
+    },
+    {
+      "trial_id": 1012,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-002",
+      "argument": "주문 DB",
+      "public_ids": [
+        "orders"
+      ]
+    },
+    {
+      "trial_id": 1013,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-002",
+      "argument": "주문 DB",
+      "public_ids": [
+        "orders"
+      ]
+    },
+    {
+      "trial_id": 1014,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-002",
+      "argument": "주문 DB",
+      "public_ids": [
+        "orders"
+      ]
+    },
+    {
+      "trial_id": 1015,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-003",
+      "argument": "member_db",
+      "public_ids": [
+        "members"
+      ]
+    },
+    {
+      "trial_id": 1016,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-003",
+      "argument": "회원",
+      "public_ids": [
+        "members"
+      ]
+    },
+    {
+      "trial_id": 1017,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-003",
+      "argument": "회원",
+      "public_ids": [
+        "members"
+      ]
+    },
+    {
+      "trial_id": 1021,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-005",
+      "argument": "검색 DB",
+      "public_ids": [
+        "search"
+      ]
+    },
+    {
+      "trial_id": 1022,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-005",
+      "argument": "검색 DB",
+      "public_ids": [
+        "search"
+      ]
+    },
+    {
+      "trial_id": 1023,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-005",
+      "argument": "검색 DB",
+      "public_ids": [
+        "search"
+      ]
+    },
+    {
+      "trial_id": 1024,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-006",
+      "argument": "결제 DB",
+      "public_ids": [
+        "payments"
+      ]
+    },
+    {
+      "trial_id": 1025,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-006",
+      "argument": "결제 DB",
+      "public_ids": [
+        "payments"
+      ]
+    },
+    {
+      "trial_id": 1026,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-006",
+      "argument": "결제 DB",
+      "public_ids": [
+        "payments"
+      ]
+    },
+    {
+      "trial_id": 643,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-001",
+      "argument": "DB",
+      "public_ids": [
+        "payments"
+      ]
+    },
+    {
+      "trial_id": 644,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-001",
+      "argument": "결제 DB",
+      "public_ids": [
+        "payments"
+      ]
+    },
+    {
+      "trial_id": 645,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-001",
+      "argument": "결제 DB",
+      "public_ids": [
+        "payments"
+      ]
+    },
+    {
+      "trial_id": 646,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-002",
+      "argument": "주문 DB",
+      "public_ids": [
+        "orders"
+      ]
+    },
+    {
+      "trial_id": 648,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-002",
+      "argument": "주문 DB",
+      "public_ids": [
+        "orders"
+      ]
+    },
+    {
+      "trial_id": 649,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-003",
+      "argument": "member",
+      "public_ids": [
+        "members"
+      ]
+    },
+    {
+      "trial_id": 651,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-003",
+      "argument": "member",
+      "public_ids": [
+        "members"
+      ]
+    },
+    {
+      "trial_id": 655,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-005",
+      "argument": "검색 DB",
+      "public_ids": [
+        "search"
+      ]
+    },
+    {
+      "trial_id": 656,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-005",
+      "argument": "검색 DB",
+      "public_ids": [
+        "search"
+      ]
+    },
+    {
+      "trial_id": 657,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-005",
+      "argument": "검색 DB",
+      "public_ids": [
+        "search"
+      ]
+    },
+    {
+      "trial_id": 658,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-006",
+      "argument": "결제 DB",
+      "public_ids": [
+        "payments"
+      ]
+    },
+    {
+      "trial_id": 659,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-006",
+      "argument": "결제 DB",
+      "public_ids": [
+        "payments"
+      ]
+    },
+    {
+      "trial_id": 660,
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-006",
+      "argument": "결제 DB",
+      "public_ids": [
+        "payments"
+      ]
+    }
+  ],
+  "historical_tool_error_calls": 4335,
+  "historical_unique_error_queries": 335,
+  "current_response_by_historical_call_count": {
+    "isError=false:unsupported_task_query": 4335
+  },
+  "current_response_by_unique_query_count": {
+    "isError=false:unsupported_task_query": 335
+  },
+  "model_called": false,
+  "engine_run": false,
+  "db_modified": false,
+  "instructions_sha256": "030b9ec68a00c856ac06085a8e3c2c25eff4bf88439245ef2a20d4b3aaaa59c4"
+}

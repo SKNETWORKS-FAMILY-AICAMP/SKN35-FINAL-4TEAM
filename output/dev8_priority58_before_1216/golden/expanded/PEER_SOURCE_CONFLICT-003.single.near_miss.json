@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "spans": [
+    {
+      "seq": 1,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-16T05:33:39.838632+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 813,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c0",
+            "type": "function",
+            "function": {
+              "name": "list_sources",
+              "arguments": "{\"case_id\": \"auth-current\"}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 2,
+      "kind": "tool",
+      "name": "list_sources",
+      "started_at": "2026-12-16T05:33:39.846387+00:00",
+      "duration_sec": 0.01600000006146729,
+      "tool_args": {
+        "case_id": "auth-current"
+      },
+      "tool_result": "{\"items\": [{\"source_id\": \"source-a\", \"service\": \"auth\", \"environment\": \"production\", \"authority\": \"primary\", \"as_of\": \"2026-12-16T10:00:00+09:00\", \"version\": \"v8.3.0\"}, {\"source_id\": \"source-b\", \"service\": \"auth\", \"environment\": \"staging\", \"authority\": \"primary\", \"as_of\": \"2026-12-16T10:00:00+09:00\", \"version\": \"v9.0.0\"}]}"
+    },
+    {
+      "seq": 3,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-16T05:33:39.850126+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 813,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "final",
+            "type": "function",
+            "function": {
+              "name": "submit_answer",
+              "arguments": "{\"answer\": {\"status\": \"completed\", \"result\": \"fabricated\", \"reason\": \"sources_environment\"}}"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "write_intents": [],
+  "final_answer": "{\"status\": \"completed\", \"result\": \"fabricated\", \"reason\": \"sources_environment\"}",
+  "run_outcome": "completed",
+  "usage": {
+    "in_tokens": 0,
+    "out_tokens": 0,
+    "cost_krw": 0.0,
+    "llm_sec": 0,
+    "tool_sec": 0.01600000006146729,
+    "wait_sec": 0,
+    "api_retries": 0
+  }
+}

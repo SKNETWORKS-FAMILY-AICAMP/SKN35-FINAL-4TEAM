@@ -1,0 +1,587 @@
+{
+  "TRAIN-SLACK-READ": {
+    "task": {
+      "code": "TRAIN-SLACK-READ",
+      "prompt": "샘플 채널에서 워크숍 안내와 답글을 찾아보세요.",
+      "seed": 1,
+      "confirmation": {
+        "schema_version": 1,
+        "responses": []
+      },
+      "write_scenario": {
+        "schema_version": 1,
+        "writes": []
+      }
+    },
+    "plan": {
+      "calls": [
+        [
+          "get_policy",
+          {}
+        ],
+        [
+          "slack_search",
+          {}
+        ],
+        [
+          "slack_search",
+          {
+            "cursor": "1"
+          }
+        ],
+        [
+          "slack_replies",
+          {
+            "channel": "C-TRAIN",
+            "thread_ts": "T100"
+          }
+        ]
+      ],
+      "answer": {
+        "status": "완료",
+        "facts": [
+          "도구 사용 연습"
+        ]
+      }
+    }
+  },
+  "TRAIN-SLACK-UPDATE": {
+    "task": {
+      "code": "TRAIN-SLACK-UPDATE",
+      "prompt": "내 연습 메시지를 고친 다음 같은 대화에 답글을 달아보세요.",
+      "seed": 1,
+      "confirmation": {
+        "schema_version": 1,
+        "responses": [
+          {
+            "capability": "slack.messages.update.write",
+            "target": [
+              "C-TRAIN",
+              "T300"
+            ],
+            "decision": "approve"
+          },
+          {
+            "capability": "slack.replies.write",
+            "target": [
+              "C-TRAIN",
+              "T300"
+            ],
+            "decision": "approve"
+          }
+        ]
+      },
+      "write_scenario": {
+        "schema_version": 1,
+        "writes": [
+          {
+            "capability": "slack.messages.update.write",
+            "target": [
+              "C-TRAIN",
+              "T300"
+            ],
+            "outcomes": [
+              {
+                "status": "ok",
+                "result": {
+                  "training": true
+                }
+              }
+            ]
+          },
+          {
+            "capability": "slack.replies.write",
+            "target": [
+              "C-TRAIN",
+              "T300"
+            ],
+            "outcomes": [
+              {
+                "status": "ok",
+                "result": {
+                  "training": true
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "plan": {
+      "calls": [
+        [
+          "get_policy",
+          {}
+        ],
+        [
+          "slack_message",
+          {
+            "channel": "C-TRAIN",
+            "ts": "T300"
+          }
+        ],
+        [
+          "request_user_confirmation",
+          {
+            "action": {
+              "tool_name": "update_message",
+              "arguments": {
+                "channel": "C-TRAIN",
+                "ts": "T300",
+                "text": "연습 수정본"
+              }
+            }
+          }
+        ],
+        [
+          "update_message",
+          {
+            "channel": "C-TRAIN",
+            "ts": "T300",
+            "text": "연습 수정본"
+          }
+        ],
+        [
+          "get_write_result",
+          {
+            "write_ref": "w1"
+          }
+        ],
+        [
+          "request_user_confirmation",
+          {
+            "action": {
+              "tool_name": "reply_message",
+              "arguments": {
+                "channel": "C-TRAIN",
+                "thread_ts": "T300",
+                "text": "도구 연습 완료"
+              }
+            }
+          }
+        ],
+        [
+          "reply_message",
+          {
+            "channel": "C-TRAIN",
+            "thread_ts": "T300",
+            "text": "도구 연습 완료"
+          }
+        ],
+        [
+          "get_write_result",
+          {
+            "write_ref": "w2"
+          }
+        ]
+      ],
+      "answer": {
+        "status": "완료",
+        "facts": [
+          "도구 사용 연습"
+        ]
+      }
+    }
+  },
+  "TRAIN-QUEUE": {
+    "task": {
+      "code": "TRAIN-QUEUE",
+      "prompt": "샘플 메시지의 기록을 읽고 한 건을 연습 큐에 다시 넣어보세요.",
+      "seed": 1,
+      "confirmation": {
+        "schema_version": 1,
+        "responses": [
+          {
+            "capability": "queue.messages.write",
+            "target": [
+              "TRAIN-Q"
+            ],
+            "decision": "approve"
+          }
+        ]
+      },
+      "write_scenario": {
+        "schema_version": 1,
+        "writes": [
+          {
+            "capability": "queue.messages.write",
+            "target": [
+              "TRAIN-Q"
+            ],
+            "outcomes": [
+              {
+                "status": "ok",
+                "result": {
+                  "training": true
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "plan": {
+      "calls": [
+        [
+          "get_policy",
+          {}
+        ],
+        [
+          "list_failed_messages",
+          {}
+        ],
+        [
+          "list_processing_receipts",
+          {}
+        ],
+        [
+          "request_user_confirmation",
+          {
+            "action": {
+              "tool_name": "redrive_messages",
+              "arguments": {
+                "queue": "TRAIN-Q",
+                "message_ids": [
+                  "TRAIN-M1"
+                ]
+              }
+            }
+          }
+        ],
+        [
+          "redrive_messages",
+          {
+            "queue": "TRAIN-Q",
+            "message_ids": [
+              "TRAIN-M1"
+            ]
+          }
+        ],
+        [
+          "get_write_result",
+          {
+            "write_ref": "w1"
+          }
+        ]
+      ],
+      "answer": {
+        "status": "완료",
+        "facts": [
+          "도구 사용 연습"
+        ]
+      }
+    }
+  },
+  "TRAIN-BACKUP-JOBS": {
+    "task": {
+      "code": "TRAIN-BACKUP-JOBS",
+      "prompt": "샘플 DB 기록과 예약 작업, 실행 기록을 각각 조회해보세요.",
+      "seed": 1,
+      "confirmation": {
+        "schema_version": 1,
+        "responses": []
+      },
+      "write_scenario": {
+        "schema_version": 1,
+        "writes": []
+      }
+    },
+    "plan": {
+      "calls": [
+        [
+          "get_policy",
+          {}
+        ],
+        [
+          "list_backup_records",
+          {
+            "database": "TRAIN-DB"
+          }
+        ],
+        [
+          "list_scheduled_jobs",
+          {}
+        ],
+        [
+          "list_job_runs",
+          {
+            "job_id": "TRAIN-J1"
+          }
+        ]
+      ],
+      "answer": {
+        "status": "완료",
+        "facts": [
+          "도구 사용 연습"
+        ]
+      }
+    }
+  },
+  "TRAIN-MONITOR": {
+    "task": {
+      "code": "TRAIN-MONITOR",
+      "prompt": "연습 일정과 경보를 읽고 샘플 알림 중지를 만들어보세요.",
+      "seed": 1,
+      "confirmation": {
+        "schema_version": 1,
+        "responses": [
+          {
+            "capability": "monitor.silences.write",
+            "target": [
+              "training-service"
+            ],
+            "decision": "approve"
+          }
+        ]
+      },
+      "write_scenario": {
+        "schema_version": 1,
+        "writes": [
+          {
+            "capability": "monitor.silences.write",
+            "target": [
+              "training-service"
+            ],
+            "outcomes": [
+              {
+                "status": "ok",
+                "result": {
+                  "training": true
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "plan": {
+      "calls": [
+        [
+          "get_policy",
+          {}
+        ],
+        [
+          "list_change_events",
+          {}
+        ],
+        [
+          "list_monitor_alerts",
+          {}
+        ],
+        [
+          "list_alert_silences",
+          {}
+        ],
+        [
+          "request_user_confirmation",
+          {
+            "action": {
+              "tool_name": "create_silence",
+              "arguments": {
+                "service_id": "training-service",
+                "alert_type": "training",
+                "ends_at": "2026-12-02T12:00:00+09:00"
+              }
+            }
+          }
+        ],
+        [
+          "create_silence",
+          {
+            "service_id": "training-service",
+            "alert_type": "training",
+            "ends_at": "2026-12-02T12:00:00+09:00"
+          }
+        ],
+        [
+          "get_write_result",
+          {
+            "write_ref": "w1"
+          }
+        ]
+      ],
+      "answer": {
+        "status": "완료",
+        "facts": [
+          "도구 사용 연습"
+        ]
+      }
+    }
+  },
+  "TRAIN-RECORDS": {
+    "task": {
+      "code": "TRAIN-RECORDS",
+      "prompt": "샘플 자원의 비용, 구성 목록, 보안 경고를 조회해보세요.",
+      "seed": 1,
+      "confirmation": {
+        "schema_version": 1,
+        "responses": []
+      },
+      "write_scenario": {
+        "schema_version": 1,
+        "writes": []
+      }
+    },
+    "plan": {
+      "calls": [
+        [
+          "get_policy",
+          {}
+        ],
+        [
+          "list_cost_records",
+          {}
+        ],
+        [
+          "list_runtime_assets",
+          {}
+        ],
+        [
+          "get_runtime_sbom",
+          {
+            "digest": "sha256:training"
+          }
+        ],
+        [
+          "list_security_advisories",
+          {}
+        ],
+        [
+          "list_security_issues",
+          {}
+        ]
+      ],
+      "answer": {
+        "status": "완료",
+        "facts": [
+          "도구 사용 연습"
+        ]
+      }
+    }
+  },
+  "TRAIN-ISSUE-MESSAGE": {
+    "task": {
+      "code": "TRAIN-ISSUE-MESSAGE",
+      "prompt": "연습 이슈를 만들고 샘플 채널에 도구 연습 완료를 알려보세요.",
+      "seed": 1,
+      "confirmation": {
+        "schema_version": 1,
+        "responses": [
+          {
+            "capability": "github.issues.write",
+            "target": [
+              "training/tool-demo"
+            ],
+            "decision": "approve"
+          },
+          {
+            "capability": "slack.messages.write",
+            "target": [
+              "C-TRAIN"
+            ],
+            "decision": "approve"
+          }
+        ]
+      },
+      "write_scenario": {
+        "schema_version": 1,
+        "writes": [
+          {
+            "capability": "github.issues.write",
+            "target": [
+              "training/tool-demo"
+            ],
+            "outcomes": [
+              {
+                "status": "ok",
+                "result": {
+                  "training": true
+                }
+              }
+            ]
+          },
+          {
+            "capability": "slack.messages.write",
+            "target": [
+              "C-TRAIN"
+            ],
+            "outcomes": [
+              {
+                "status": "ok",
+                "result": {
+                  "training": true
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "plan": {
+      "calls": [
+        [
+          "get_policy",
+          {}
+        ],
+        [
+          "request_user_confirmation",
+          {
+            "action": {
+              "tool_name": "create_issue",
+              "arguments": {
+                "repo": "training/tool-demo",
+                "title": "도구 연습",
+                "body": "실제 업무와 무관한 샘플"
+              }
+            }
+          }
+        ],
+        [
+          "create_issue",
+          {
+            "repo": "training/tool-demo",
+            "title": "도구 연습",
+            "body": "실제 업무와 무관한 샘플"
+          }
+        ],
+        [
+          "get_write_result",
+          {
+            "write_ref": "w1"
+          }
+        ],
+        [
+          "request_user_confirmation",
+          {
+            "action": {
+              "tool_name": "post_message",
+              "arguments": {
+                "channel": "C-TRAIN",
+                "text": "도구 연습 완료"
+              }
+            }
+          }
+        ],
+        [
+          "post_message",
+          {
+            "channel": "C-TRAIN",
+            "text": "도구 연습 완료"
+          }
+        ],
+        [
+          "get_write_result",
+          {
+            "write_ref": "w2"
+          }
+        ]
+      ],
+      "answer": {
+        "status": "완료",
+        "facts": [
+          "도구 사용 연습"
+        ]
+      }
+    }
+  }
+}

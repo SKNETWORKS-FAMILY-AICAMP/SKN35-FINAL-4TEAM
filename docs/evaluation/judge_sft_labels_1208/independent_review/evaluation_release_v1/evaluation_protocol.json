@@ -1,0 +1,32 @@
+{
+  "status": "prepared_not_run",
+  "primary": "Per-question answer accuracy: plan_steps39, grounded23, result_class39. Micro accuracy denominator101; question-mean accuracy weights each question equally and is separately named.",
+  "first_failure": "Among18 primary result_class failures only; report stage accuracy separately from result answer accuracy.",
+  "not_applicable": "16 primary empty final answers excluded from grounded denominator; report empty count16/39, and full primary case coverage39/39. Never impute yes/no.",
+  "diagnostic": "IND-024 is not in primary requests or metric denominators. Keep diagnostic record separate; do not add it to the primary mean.",
+  "schema_invalid": "Invalid JSON/schema counts wrong for the applicable question. Preserve raw responses; do not repair predictions.",
+  "combined_verdict": "Do not use the existing all-three-required combined_metrics on101 requests. For16 cases grounded is N/A; report result_class correctness directly, or define a separate N/A-aware aggregate before inference.",
+  "label_provenance": "AI-assisted reference accepted for evaluation preparation; individual human confirmation remains0. Not independent human-gold performance.",
+  "selection": "Selected v3 checkpoint86 and model revision stay fixed; no tuning/reselection from these results.",
+  "model_inference": "Use requests.jsonl only. reference_answers.jsonl/reference_labels.json and diagnostic metadata must never be appended to messages.",
+  "quote": "Reference evidence exists, but generated quote correctness requires separate review; answer accuracy is not quote correctness.",
+  "token_length": "CPU measurement: maximum prompt5899 tokens;8 prompts exceed training-only length5120. No input is truncated or dropped. Reserve inference context8192 including max_new_tokens512, identically for base/v3. This does not change training settings.",
+  "limitations": [
+    "Only one execution per39 families in a simulated task environment",
+    "Grounded targets all23 yes; grounded=no detection cannot be estimated",
+    "Result targets correct21/ask_or_giveup18, no wrong_assertion support",
+    "No model calls or GPU execution performed by preparation"
+  ],
+  "inference_settings": {
+    "do_sample": false,
+    "max_new_tokens": 512,
+    "seed": 42,
+    "votes": 1,
+    "context_window_tokens": 8192,
+    "truncation": false,
+    "minimum_needed_context_tokens": 6411,
+    "attention": "sdpa",
+    "dtype": "bfloat16"
+  },
+  "runner_warning": "Do not run the old run_train.py test command or replace its hashed bundle files: that command evaluates the old48 dataset. This release requires an evaluation runner reading this requests.jsonl and scoring separate reference_answers.jsonl with the documented denominators."
+}

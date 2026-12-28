@@ -1,0 +1,11 @@
+{
+  "existing_v4_targets_changed": 0,
+  "new_synthetic_cases": {
+    "train": 50,
+    "validation": 25
+  },
+  "protected_eval40_exact_prompt_or_trace_overlaps": 0,
+  "human_verified": false,
+  "calculations": "sidecar recomputation only; no extra inference messages",
+  "new_missing_grounded_omissions": 9
+}

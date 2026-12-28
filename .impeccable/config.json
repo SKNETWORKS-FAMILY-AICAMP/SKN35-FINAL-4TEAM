@@ -1,0 +1,53 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          ".claude/demos/slot-vertical.html"
+        ],
+        "createdAt": "2026-12-21T15:35:20.589Z",
+        "reason": "payline label sits 12px from edge and ~35px from borders; reel rows have 20px inline padding; static check cannot see absolute positioning"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          ".claude/demos/slot-lever.html"
+        ],
+        "createdAt": "2026-12-22T02:23:42.393Z",
+        "reason": "spec rows are 32px tall list rows with a top hairline divider only (~9px above text); machine body has 18px padding"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          ".claude/demos/slot-module.html"
+        ],
+        "createdAt": "2026-12-22T02:28:31.215Z",
+        "reason": "spec rows are 44px list rows with a top hairline divider only, not bordered boxes"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          ".claude/demos/slot-module.html"
+        ],
+        "createdAt": "2026-12-22T02:28:31.577Z",
+        "reason": "remaining nesting is the module seated in the slot, which is the concept's core metaphor; facts boxes were flattened"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          ".claude/demos/slot-story.html"
+        ],
+        "createdAt": "2026-12-22T02:39:42.948Z",
+        "reason": "agent rows are 36px list rows with a top hairline divider only; card has 16-18px padding"
+      }
+    ]
+  }
+}

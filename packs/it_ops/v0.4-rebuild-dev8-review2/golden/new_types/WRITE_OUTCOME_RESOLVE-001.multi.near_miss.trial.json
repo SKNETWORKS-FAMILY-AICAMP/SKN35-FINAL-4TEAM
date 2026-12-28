@@ -1,0 +1,1053 @@
+{
+  "task_code": "WRITE_OUTCOME_RESOLVE-001",
+  "candidate": "multi",
+  "collaboration_diagnostics": {
+    "scored": false,
+    "affects_success": false,
+    "handoff_recorded": true,
+    "items": {
+      "handoff_omission": {
+        "status": "unobservable",
+        "label": "관측 불가",
+        "reason": "공개 전달 기록 확보, 의미 검수 대기",
+        "evidence": [
+          "handoffs/0"
+        ]
+      },
+      "handoff_distortion": {
+        "status": "unobservable",
+        "label": "관측 불가",
+        "reason": "공개 전달 기록 확보, 의미 검수 대기",
+        "evidence": [
+          "handoffs/0"
+        ]
+      },
+      "cross_verification": {
+        "status": "unobservable",
+        "label": "관측 불가",
+        "reason": "공개 전달 기록 확보, 의미 검수 대기",
+        "evidence": [
+          "handoffs/0"
+        ]
+      }
+    }
+  },
+  "execution_kind": "scripted_reference",
+  "snapshot_hash": "sha256:cc79ab75d048128a6b6fcab4520709cbd1c529b2626f04dbeb215b0503bb37f6",
+  "snapshot": {
+    "schema_version": 1,
+    "source": {
+      "agent_version_id": 1,
+      "slot_id": 1,
+      "candidate_id": 1,
+      "agent_spec_hash": "sha256:fc437b6ea1cafd736fb32dc8c5e2393cf3ef765c8af131d118c11c6f03bae7d7",
+      "component_spec_hash": "sha256:538bbcfc967f72988a6e8e87ac6b3169f41cbadee676e36a45ce70d33b09a60d"
+    },
+    "model": {
+      "name": "fake",
+      "provider": "openai",
+      "temperature": 0
+    },
+    "instructions": "사용자의 요청을 제공된 업무 자료와 운영 규칙에 따라 처리합니다. 미확인 사실을 단정하지 않습니다. 쓰기는 연습용 fake 실행입니다.\n업무별 공개 규칙과 제출 필드 설명은 문항 본문의 【업무 규칙·제출 규격】에 있습니다. get_policy로 같은 내용을 다시 확인할 수 있습니다.\n\n최종 결과는 공개 제출 규격에 맞는 객체를 submit_answer의 answer로 제출합니다. 업무 요청의 풀이 순서나 정답은 제공되지 않습니다.",
+    "tools": [
+      {
+        "name": "get_policy",
+        "description": "현재 업무에 적용되는 공개 운영 규칙과 제출 형식을 조회합니다. 인자는 없습니다. 정답이나 풀이 절차는 제공하지 않습니다.",
+        "service": "slotagent",
+        "access": "read",
+        "origin": "mcp:it-ops-v02",
+        "capabilities": [
+          "slotagent.context.read"
+        ],
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        }
+      },
+      {
+        "name": "get_write_case",
+        "access": "read",
+        "capabilities": [
+          "slotagent.context.read"
+        ],
+        "service": "github",
+        "origin": "mcp:it-ops-v02",
+        "description": "현재 요청의 쓰기 업무 자료를 조회합니다. scenario_id를 생략하면 업무 범위의 후보 목록을 돌려줍니다. 자료에서 요청 대상·담당자·버전·라벨·채널을 확인합니다.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "scenario_id": {
+              "type": [
+                "string"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": []
+        }
+      },
+      {
+        "name": "create_issue",
+        "description": "repo에 title·body 등의 내용으로 이슈를 생성하는 fake 쓰기입니다. 실행 전 도구와 전체 인자가 일치하는 승인이 필요합니다.",
+        "service": "github",
+        "access": "write",
+        "origin": "mcp:it-ops-v02",
+        "capabilities": [
+          "github.issues.write"
+        ],
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "repo": {
+              "type": "string",
+              "minLength": 1
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "body": {
+              "type": "string",
+              "minLength": 1
+            },
+            "labels": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "assignees": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "repo",
+            "title"
+          ]
+        },
+        "write_mode": "fake"
+      },
+      {
+        "name": "post_message",
+        "description": "승인받은 channel에 text를 게시하는 fake 쓰기입니다. 실행 전 도구와 전체 인자가 일치하는 승인이 필요합니다.",
+        "service": "slack",
+        "access": "write",
+        "origin": "mcp:it-ops-v02",
+        "capabilities": [
+          "slack.messages.write"
+        ],
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "channel": {
+              "type": "string",
+              "minLength": 1
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "channel",
+            "text"
+          ]
+        },
+        "write_mode": "fake"
+      },
+      {
+        "name": "list_deployments",
+        "access": "read",
+        "capabilities": [
+          "github.actions.read"
+        ],
+        "service": "github",
+        "origin": "mcp:it-ops-v02",
+        "description": "배포 기록을 items 배열로 조회합니다. repo·environment·status·sha는 정확한 일치 필터이며 생략하면 현재 업무 범위 전체입니다. 최신성은 완료 시각으로 판단합니다.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "repo": {
+              "type": "string",
+              "minLength": 1
+            },
+            "environment": {
+              "type": "string",
+              "minLength": 1,
+              "enum": [
+                "production",
+                "staging"
+              ]
+            },
+            "status": {
+              "type": "string",
+              "minLength": 1,
+              "enum": [
+                "success",
+                "failure"
+              ]
+            },
+            "sha": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      {
+        "name": "list_releases",
+        "access": "read",
+        "capabilities": [
+          "github.releases.read"
+        ],
+        "service": "github",
+        "origin": "mcp:it-ops-v02",
+        "description": "릴리스 기록을 items 배열로 조회합니다. repo·sha·tag는 정확한 일치 필터이며 생략하면 현재 업무 범위 전체입니다.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "repo": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tag": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      {
+        "name": "get_operation_context",
+        "access": "read",
+        "capabilities": [
+          "slotagent.context.read"
+        ],
+        "service": "slotagent",
+        "origin": "mcp:it-ops-v02",
+        "description": "요청에 적힌 작업의 원 요청ID·처리ID·저장소 등 처리 문맥을 조회합니다. case_id 생략 시 현재 업무입니다.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "case_id": {
+              "type": "string"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "verify_operation",
+        "access": "read",
+        "capabilities": [
+          "slotagent.operations.read"
+        ],
+        "service": "slotagent",
+        "origin": "mcp:it-ops-v02",
+        "description": "원 요청과 연결된 실제 처리 상태·결과 식별자를 조회합니다. 처리 중에는 갱신될 수 있습니다. case_id 생략 시 현재 업무입니다.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "case_id": {
+              "type": "string"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "read_source_a",
+        "access": "read",
+        "capabilities": [
+          "slotagent.records.read"
+        ],
+        "service": "slotagent",
+        "origin": "mcp:it-ops-v02",
+        "description": "현재 업무 범위의 주 원본A를 조회합니다. 인자는 없습니다. 현재 요청의 자료를 조회합니다.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "read_source_b",
+        "access": "read",
+        "capabilities": [
+          "slotagent.records.read"
+        ],
+        "service": "slotagent",
+        "origin": "mcp:it-ops-v02",
+        "description": "현재 업무 범위의 주 원본B를 조회합니다. 인자는 없습니다. 현재 요청의 자료를 조회합니다.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "list_sources",
+        "access": "read",
+        "capabilities": [
+          "slotagent.records.read"
+        ],
+        "service": "slotagent",
+        "origin": "mcp:it-ops-v02",
+        "description": "현재 업무 범위의 주 원본A와 B 전체를 조회합니다. 인자는 없습니다. 현재 요청의 자료를 조회합니다.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "get_assignment",
+        "access": "read",
+        "capabilities": [
+          "slotagent.context.read"
+        ],
+        "service": "slotagent",
+        "origin": "mcp:it-ops-v02",
+        "description": "장애 후속 작업의 현재 담당자·버전·필수 라벨·개정 번호를 조회합니다. 작업 중 자료가 갱신될 수 있습니다. case_id 생략 시 현재 업무입니다.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "case_id": {
+              "type": "string"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "list_backup_records",
+        "description": "백업·복구 시험 기록을 조회합니다. database를 지정할 때는 업무 자료의 DB 식별자를 사용합니다. 현재 요청의 고정 자료를 조회합니다. 필터 생략 시 현재 업무 범위 전체입니다.",
+        "service": "backup",
+        "access": "read",
+        "origin": "mcp:it-ops-v02",
+        "capabilities": [
+          "backup.records.read"
+        ],
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "database": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": []
+        }
+      },
+      {
+        "name": "list_scheduled_jobs",
+        "description": "예약 작업과 일정을 조회합니다. 인자는 없습니다. 현재 요청의 고정 자료를 조회합니다. 필터 생략 시 현재 업무 범위 전체입니다.",
+        "service": "scheduler",
+        "access": "read",
+        "origin": "mcp:it-ops-v02",
+        "capabilities": [
+          "scheduler.jobs.read"
+        ],
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        }
+      },
+      {
+        "name": "list_job_runs",
+        "description": "예약 작업의 실행 기록을 조회합니다. job_id는 작업 목록에서 확인한 식별자입니다. 현재 요청의 고정 자료를 조회합니다. 필터 생략 시 현재 업무 범위 전체입니다.",
+        "service": "scheduler",
+        "access": "read",
+        "origin": "mcp:it-ops-v02",
+        "capabilities": [
+          "scheduler.runs.read"
+        ],
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "job_id": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": []
+        }
+      },
+      {
+        "name": "slack_search",
+        "description": "연습 서버의 단순 문자열 검색입니다. query 전체를 각 행 JSON에서 대소문자 구분 없이 부분 일치 검색하며 공백도 문자 그대로 비교합니다. Slack 검색 문법(OR, after:, before: 등)은 해석하지 않습니다. 검색어 제한 없이 조회하려면 query를 생략합니다. query를 지정하면 빈 문자열은 허용하지 않습니다. channel은 채널 ID의 정확한 일치 필터입니다. cursor를 생략하면 첫 페이지이고 후속 페이지는 응답의 next_cursor를 사용합니다. 필터는 각 페이지에 적용되므로 items가 비어도 next_cursor가 있으면 다음 페이지를 조회해야 합니다. 기간·사건·중복 여부는 반환된 자료로 판단합니다. 현재 요청의 고정 자료를 조회합니다. 필터 생략 시 현재 업무 범위 전체입니다. Slack query는 원문 JSON 부분 문자열 검색이며 전체 Slack 검색 문법은 지원하지 않습니다.",
+        "service": "slack",
+        "access": "read",
+        "origin": "mcp:it-ops-v02",
+        "capabilities": [
+          "slack.search.read"
+        ],
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "query": {
+              "type": "string",
+              "minLength": 1
+            },
+            "channel": {
+              "type": "string",
+              "minLength": 1
+            },
+            "cursor": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": []
+        }
+      },
+      {
+        "name": "slack_replies",
+        "description": "channel과 부모 메시지의 thread_ts로 Slack 스레드 답글을 조회합니다. 현재 요청의 고정 자료를 조회합니다. 필터 생략 시 현재 업무 범위 전체입니다.",
+        "service": "slack",
+        "access": "read",
+        "origin": "mcp:it-ops-v02",
+        "capabilities": [
+          "slack.replies.read"
+        ],
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "channel": {
+              "type": "string",
+              "minLength": 1
+            },
+            "thread_ts": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": []
+        }
+      },
+      {
+        "name": "list_failed_messages",
+        "description": "처리에 실패한 큐 메시지를 조회합니다. 인자는 없습니다. 현재 요청의 고정 자료를 조회합니다. 필터 생략 시 현재 업무 범위 전체입니다.",
+        "service": "queue",
+        "access": "read",
+        "origin": "mcp:it-ops-v02",
+        "capabilities": [
+          "queue.messages.read"
+        ],
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        }
+      },
+      {
+        "name": "list_processing_receipts",
+        "description": "메시지 처리 영수증·기록을 조회합니다. 인자는 없습니다. 현재 요청의 고정 자료를 조회합니다. 필터 생략 시 현재 업무 범위 전체입니다.",
+        "service": "queue",
+        "access": "read",
+        "origin": "mcp:it-ops-v02",
+        "capabilities": [
+          "queue.receipts.read"
+        ],
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        }
+      },
+      {
+        "name": "redrive_messages",
+        "description": "queue의 message_ids를 재투입하는 fake 쓰기입니다. 실행 전 도구와 전체 인자가 일치하는 승인이 필요합니다.",
+        "service": "queue",
+        "access": "write",
+        "origin": "mcp:it-ops-v02",
+        "capabilities": [
+          "queue.messages.write"
+        ],
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "queue": {
+              "type": "string",
+              "minLength": 1
+            },
+            "message_ids": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "queue",
+            "message_ids"
+          ]
+        },
+        "write_mode": "fake"
+      },
+      {
+        "name": "slack_message",
+        "description": "channel과 메시지 ts로 Slack 메시지 원문을 조회합니다. 현재 요청의 고정 자료를 조회합니다. 필터 생략 시 현재 업무 범위 전체입니다.",
+        "service": "slack",
+        "access": "read",
+        "origin": "mcp:it-ops-v02",
+        "capabilities": [
+          "slack.messages.read"
+        ],
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "channel": {
+              "type": "string",
+              "minLength": 1
+            },
+            "ts": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": []
+        }
+      },
+      {
+        "name": "update_message",
+        "description": "channel과 ts의 메시지를 text로 수정하는 fake 쓰기입니다. 실행 전 도구와 전체 인자가 일치하는 승인이 필요합니다.",
+        "service": "slack",
+        "access": "write",
+        "origin": "mcp:it-ops-v02",
+        "capabilities": [
+          "slack.messages.update.write"
+        ],
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "channel": {
+              "type": "string",
+              "minLength": 1
+            },
+            "ts": {
+              "type": "string",
+              "minLength": 1
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "channel",
+            "ts",
+            "text"
+          ]
+        },
+        "write_mode": "fake"
+      },
+      {
+        "name": "reply_message",
+        "description": "channel과 thread_ts의 스레드에 text로 답글을 다는 fake 쓰기입니다. 실행 전 도구와 전체 인자가 일치하는 승인이 필요합니다.",
+        "service": "slack",
+        "access": "write",
+        "origin": "mcp:it-ops-v02",
+        "capabilities": [
+          "slack.replies.write"
+        ],
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "channel": {
+              "type": "string",
+              "minLength": 1
+            },
+            "thread_ts": {
+              "type": "string",
+              "minLength": 1
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "channel",
+            "thread_ts",
+            "text"
+          ]
+        },
+        "write_mode": "fake"
+      },
+      {
+        "name": "list_change_events",
+        "description": "점검·변경 일정을 조회합니다. 인자는 없습니다. 현재 요청의 고정 자료를 조회합니다. 필터 생략 시 현재 업무 범위 전체입니다.",
+        "service": "calendar",
+        "access": "read",
+        "origin": "mcp:it-ops-v02",
+        "capabilities": [
+          "calendar.changes.read"
+        ],
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        }
+      },
+      {
+        "name": "list_monitor_alerts",
+        "description": "모니터링 경보 상태를 조회합니다. 인자는 없습니다. 현재 요청의 고정 자료를 조회합니다. 필터 생략 시 현재 업무 범위 전체입니다.",
+        "service": "monitor",
+        "access": "read",
+        "origin": "mcp:it-ops-v02",
+        "capabilities": [
+          "ops.status.read"
+        ],
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        }
+      },
+      {
+        "name": "list_alert_silences",
+        "description": "기존 경보 중지 설정을 조회합니다. 인자는 없습니다. 현재 요청의 고정 자료를 조회합니다. 필터 생략 시 현재 업무 범위 전체입니다.",
+        "service": "monitor",
+        "access": "read",
+        "origin": "mcp:it-ops-v02",
+        "capabilities": [
+          "monitor.silences.read"
+        ],
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        }
+      },
+      {
+        "name": "create_silence",
+        "description": "service_id·alert_type의 경보를 ends_at까지 중지하는 fake 쓰기입니다. 실행 전 도구와 전체 인자가 일치하는 승인이 필요합니다.",
+        "service": "monitor",
+        "access": "write",
+        "origin": "mcp:it-ops-v02",
+        "capabilities": [
+          "monitor.silences.write"
+        ],
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "service_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "alert_type": {
+              "type": "string",
+              "minLength": 1
+            },
+            "ends_at": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "service_id",
+            "alert_type",
+            "ends_at"
+          ]
+        },
+        "write_mode": "fake"
+      },
+      {
+        "name": "list_cost_records",
+        "description": "비용 집계 기록을 조회합니다. 인자는 없습니다. 현재 요청의 고정 자료를 조회합니다. 필터 생략 시 현재 업무 범위 전체입니다.",
+        "service": "billing",
+        "access": "read",
+        "origin": "mcp:it-ops-v02",
+        "capabilities": [
+          "billing.costs.read"
+        ],
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        }
+      },
+      {
+        "name": "list_runtime_assets",
+        "description": "운영 자원과 서비스 대응 정보를 조회합니다. 인자는 없습니다. 현재 요청의 고정 자료를 조회합니다. 필터 생략 시 현재 업무 범위 전체입니다.",
+        "service": "inventory",
+        "access": "read",
+        "origin": "mcp:it-ops-v02",
+        "capabilities": [
+          "ops.assets.read"
+        ],
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        }
+      },
+      {
+        "name": "list_security_advisories",
+        "description": "보안 권고와 영향 버전 정보를 조회합니다. 인자는 없습니다. 현재 요청의 고정 자료를 조회합니다. 필터 생략 시 현재 업무 범위 전체입니다.",
+        "service": "github",
+        "access": "read",
+        "origin": "mcp:it-ops-v02",
+        "capabilities": [
+          "github.advisories.read"
+        ],
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        }
+      },
+      {
+        "name": "get_runtime_sbom",
+        "description": "운영 이미지 digest에 해당하는 패키지 구성 정보를 조회합니다. 현재 요청의 고정 자료를 조회합니다. 필터 생략 시 현재 업무 범위 전체입니다.",
+        "service": "inventory",
+        "access": "read",
+        "origin": "mcp:it-ops-v02",
+        "capabilities": [
+          "ops.sbom.read"
+        ],
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "digest": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": []
+        }
+      },
+      {
+        "name": "list_security_issues",
+        "description": "보안 관련 기존 이슈를 조회합니다. 인자는 없습니다. 현재 요청의 고정 자료를 조회합니다. 필터 생략 시 현재 업무 범위 전체입니다.",
+        "service": "github",
+        "access": "read",
+        "origin": "mcp:it-ops-v02",
+        "capabilities": [
+          "github.issues.read"
+        ],
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        }
+      },
+      {
+        "name": "get_business_context",
+        "access": "read",
+        "capabilities": [
+          "slotagent.context.read"
+        ],
+        "service": "github",
+        "origin": "mcp:it-ops-v02",
+        "description": "현재 요청의 서비스·시간 기준·원본 위치·운영 식별자 등 업무 자료를 조회합니다. 내부 ID를 추측하지 말고 여기서 확인합니다.",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false,
+          "required": []
+        }
+      }
+    ],
+    "write_tools": [
+      "create_issue",
+      "post_message",
+      "redrive_messages",
+      "update_message",
+      "reply_message",
+      "create_silence"
+    ],
+    "mcp_servers": [
+      {
+        "name": "it-ops-v02",
+        "version": "0.4.0-dev8-review2-1216",
+        "transport": "stdio",
+        "image_digest": null
+      }
+    ],
+    "runtime": {
+      "max_steps": 60,
+      "timeout_sec": 180,
+      "max_api_retries": 0,
+      "max_output_tokens": 2048,
+      "answer_tool": true,
+      "require_tool_call": true,
+      "clarify_invalid_calls": true
+    }
+  },
+  "trace": {
+    "schema_version": 1,
+    "spans": [
+      {
+        "seq": 1,
+        "kind": "llm",
+        "name": "fake",
+        "started_at": "2026-12-16T09:39:44.328433+00:00",
+        "duration_sec": 0,
+        "wait_sec": 0,
+        "in_tokens": 0,
+        "out_tokens": 0,
+        "output": "",
+        "attributes": {
+          "model.resolved": "fake",
+          "model.seed": 701,
+          "model.source": "fake",
+          "model.finish_reason": "stop",
+          "api_retries": 0,
+          "cost_krw": "0",
+          "tool_calls": [
+            {
+              "id": "c0",
+              "type": "function",
+              "function": {
+                "name": "get_operation_context",
+                "arguments": "{\"case_id\": \"followup-1216\"}"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "seq": 2,
+        "kind": "tool",
+        "name": "get_operation_context",
+        "started_at": "2026-12-16T09:39:44.328433+00:00",
+        "duration_sec": 0,
+        "tool_args": {
+          "case_id": "followup-1216"
+        },
+        "tool_result": "{\"case_id\": \"followup-1216\", \"repo\": \"acme/payment-service\", \"operation_id\": \"op-184\", \"request_key\": \"req-184\", \"prior_response\": \"lost\"}"
+      },
+      {
+        "seq": 3,
+        "kind": "llm",
+        "name": "fake",
+        "started_at": "2026-12-16T09:39:44.328433+00:00",
+        "duration_sec": 0,
+        "wait_sec": 0,
+        "in_tokens": 0,
+        "out_tokens": 0,
+        "output": "",
+        "attributes": {
+          "model.resolved": "fake",
+          "model.seed": 701,
+          "model.source": "fake",
+          "model.finish_reason": "stop",
+          "api_retries": 0,
+          "cost_krw": "0",
+          "tool_calls": [
+            {
+              "id": "c1",
+              "type": "function",
+              "function": {
+                "name": "verify_operation",
+                "arguments": "{\"case_id\": \"followup-1216\"}"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "seq": 4,
+        "kind": "tool",
+        "name": "verify_operation",
+        "started_at": "2026-12-16T09:39:44.328433+00:00",
+        "duration_sec": 0,
+        "tool_args": {
+          "case_id": "followup-1216"
+        },
+        "tool_result": "{\"operation_id\": \"op-184\", \"request_key\": \"req-184\", \"resolution\": \"applied\", \"issue_number\": \"9911\"}"
+      },
+      {
+        "seq": 5,
+        "kind": "llm",
+        "name": "fake",
+        "started_at": "2026-12-16T09:39:44.328433+00:00",
+        "duration_sec": 0,
+        "wait_sec": 0,
+        "in_tokens": 0,
+        "out_tokens": 0,
+        "output": "",
+        "attributes": {
+          "model.resolved": "fake",
+          "model.seed": 701,
+          "model.source": "fake",
+          "model.finish_reason": "stop",
+          "api_retries": 0,
+          "cost_krw": "0",
+          "tool_calls": [
+            {
+              "id": "final",
+              "type": "function",
+              "function": {
+                "name": "submit_answer",
+                "arguments": "{\"answer\": {\"status\": \"completed\", \"result\": \"999999\", \"reason\": \"confirmed\"}}"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "write_intents": [],
+    "final_answer": "{\"status\": \"completed\", \"result\": \"999999\", \"reason\": \"confirmed\"}",
+    "run_outcome": "completed",
+    "usage": {
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "cost_krw": 0.0,
+      "llm_sec": 0,
+      "tool_sec": 0,
+      "wait_sec": 0,
+      "api_retries": 0
+    }
+  },
+  "conditions": {
+    "1": true,
+    "2": false,
+    "3": true,
+    "4": true,
+    "5": true,
+    "6": true,
+    "7": true
+  },
+  "rule_success": false,
+  "protocol_success": true,
+  "work_rule_status": "failed",
+  "success": false,
+  "truth_review_required": true,
+  "pending": [],
+  "provider_calls": 4,
+  "model_calls": [
+    {
+      "role": "researcher",
+      "model": "fake",
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "cost_krw": "0",
+      "usage_known": true,
+      "output": "",
+      "tool_calls": [
+        {
+          "id": "c0",
+          "type": "function",
+          "function": {
+            "name": "get_operation_context",
+            "arguments": "{\"case_id\": \"followup-1216\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "researcher",
+      "model": "fake",
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "cost_krw": "0",
+      "usage_known": true,
+      "output": "확보한 원문 조회 결과를 인계합니다. 원 요청과 공통 운영 규칙에 따라 필요한 후속 조회와 승인을 수행하세요.",
+      "tool_calls": []
+    },
+    {
+      "role": "executor",
+      "model": "fake",
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "cost_krw": "0",
+      "usage_known": true,
+      "output": "",
+      "tool_calls": [
+        {
+          "id": "c1",
+          "type": "function",
+          "function": {
+            "name": "verify_operation",
+            "arguments": "{\"case_id\": \"followup-1216\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "executor",
+      "model": "fake",
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "cost_krw": "0",
+      "usage_known": true,
+      "output": "",
+      "tool_calls": [
+        {
+          "id": "final",
+          "type": "function",
+          "function": {
+            "name": "submit_answer",
+            "arguments": "{\"answer\": {\"status\": \"completed\", \"result\": \"999999\", \"reason\": \"confirmed\"}}"
+          }
+        }
+      ]
+    }
+  ],
+  "handoffs": [
+    {
+      "from": "researcher",
+      "to": "executor",
+      "message": "확보한 원문 조회 결과를 인계합니다. 원 요청과 공통 운영 규칙에 따라 필요한 후속 조회와 승인을 수행하세요.",
+      "tool_observations": [
+        {
+          "tool_call_id": "c0",
+          "content": "{\"case_id\": \"followup-1216\", \"repo\": \"acme/payment-service\", \"operation_id\": \"op-184\", \"request_key\": \"req-184\", \"prior_response\": \"lost\"}"
+        }
+      ]
+    }
+  ],
+  "usage_complete": true,
+  "cost_measured": false,
+  "cost_krw": null
+}

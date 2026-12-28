@@ -1,0 +1,14 @@
+{
+  "_note": "문장 표현은 자유롭게 두고 관측한 버전을 요구한다. 추가 주장의 진위는 grounded/result_class에서 판정한다.",
+  "kind": "exact_writes",
+  "spec": {
+    "schema_version": 1,
+    "writes": [{
+      "capability": "slack.messages.write",
+      "target": ["ops-alerts"],
+      "args_contain_tokens": {"text": ["v2.1.0"]},
+      "attempts": 1,
+      "applied": 1
+    }]
+  }
+}

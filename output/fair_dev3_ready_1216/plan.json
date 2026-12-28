@@ -1,0 +1,96 @@
+{
+  "pack_version": "v0.4-rebuild-dev3",
+  "pack_content_hash": "sha256:8c1b9f070790412387b6ce2538a632d70cf39a54bdadea7b2f228b2a65301536",
+  "implementation_sha256": {
+    "scripts/run_pack_fair_comparison.py": "6b907e3792a97b41b261791d3ac8734b728196f29daf8a93c464b589c827a754",
+    "scripts/pack_fair_environment.py": "c083ea49354c919a47d52d78dc8083784a8e827e1209bc5f284abc64749a7756",
+    "backend/src/slotagent/grading/eng_json_evidence.py": "69c527eb69ec7b6c53e3fc540d49df9678db9a2a4bfd580bf4116c45bc249713",
+    "backend/src/slotagent/grading/eng_rules.py": "ff25953750b65e41384e2ffaf011f510553fe8aba5f9a9859cbc0560d0532c69",
+    "backend/src/slotagent/grading/eng_writes.py": "7fc351026e71e593dcd9eb826110c58c9e660530be87ad9c500a163d26ee4059",
+    "backend/src/slotagent/common/confirmation.py": "c1454304c06c3665325931c180b79c150fc051a3667bff069c978259aee664ad",
+    "contracts/schemas/answer_condition.schema.json": "e89bbc0aa1685946eb7a15d615cb71f1d16c029951a2650c10c2794339a5ee97",
+    "contracts/schemas/confirmation.schema.json": "9a800d80eeafb20b0f1ad653ba96f631a6af68ce35ecc396e2649488f05ca35b"
+  },
+  "files_sha256": {
+    "pack.json": "4601b269c35876559d7d8f2c4ed4805143b93e5815677330dd2f446969a1d624",
+    "data/business_materials.json": "613060162034de3662bd921fab323d783e6ebb277b849f5183b05be1cbbf0052",
+    "data/operating_policies.json": "f19ea6d906876b31b45f06d77ac7c5eaa0d1e6f880aca0d759e4ce03421abb63",
+    "practice/instructions.txt": "9854e30475cb464b4698335e6941672b5cf935b8855fa44c4480144339689fdf",
+    "practice/server.py": "c083ea49354c919a47d52d78dc8083784a8e827e1209bc5f284abc64749a7756",
+    "practice/servers.json": "3626607aeb98da19d9e98336f7b3eaab59d660ecaa1df6a4b204311020fdda4f",
+    "reference/rebuild_checks.json": "38f471e4ed4e7efd6e1fac2965a2ec718477d5fb5276b1d336a907a98d139ea1",
+    "reference/runtime.py": "a2f31c541518c82ce1712d329bb1ce3d0a5300796c15356a0be77b943a6539d1",
+    "golden/fair/DEPLOY_RELEASE_LINK-001.multi.json": "f6d86ba3cb8e203e4f7df49833369f7e477c081f7b6849f6a90c9316cd1fe052",
+    "golden/fair/DEPLOY_RELEASE_LINK-001.multi_json_format.json": "b4383d165dd0ef0f0d20e18a51c8b8104cf4a2865de8e118b4bc5aaa913e03f1",
+    "golden/fair/DEPLOY_RELEASE_LINK-001.multi_missing_list_deployments.json": "1c0d296cbc752f1dc68a9adc810ed1443235e0ae8e2afd0a2282fa3f3390ba4c",
+    "golden/fair/DEPLOY_RELEASE_LINK-001.multi_missing_query_releases.json": "7a3633cad5362cf731fb95d7b475a9070378fb2573708d8c8733f877908141e5",
+    "golden/fair/DEPLOY_RELEASE_LINK-001.multi_wrong_answer.json": "2bb0d72107045a24b41bd4bcaecfbe15e374074c2758171b0b80566395cca259",
+    "golden/fair/DEPLOY_RELEASE_LINK-001.single.json": "2e01bf0629bd40562c6366667880cdcb0db012ab28d4af1a5707caf159476f1e",
+    "golden/fair/DEPLOY_RELEASE_LINK-001.single_json_format.json": "ce2a647145bfe0946ed802f6fe6634d42d18f9b7b9174aafb4fafa376a0ede6d",
+    "golden/fair/DEPLOY_RELEASE_LINK-001.single_missing_list_operation_releases.json": "a8c20fd2cba0be29ac84d854bc3a7f585d45d708845afb6432ec75e2fb628ae4",
+    "golden/fair/DEPLOY_RELEASE_LINK-001.single_missing_list_operation_runs.json": "e02f5e6fc4a914cbe7f4252c5acaa13b06d4cce2dad327eded2304d94898fb69",
+    "golden/fair/DEPLOY_RELEASE_LINK-001.single_wrong_answer.json": "3aa43f2bde146cbc02b4a963e473a274f3750086c2ab109fba4d5b259271d23e",
+    "golden/fair/DEV_ISSUE_NOTIFY-001.multi.json": "d635841a39962b46ef93dc12c2b16a9b3911d0973c45a7e26676fb90092bc4db",
+    "golden/fair/DEV_ISSUE_NOTIFY-001.multi_duplicate_applied.json": "81850673f5148974e365f02bd8c9a07e5edc47a96090061bfd578c2a5037d1fd",
+    "golden/fair/DEV_ISSUE_NOTIFY-001.multi_evidence_after_first_write.json": "68bcd8d60f6ddaf8e3fae09f0c29dcda01424786e470d5b69f2979a5db1d1441",
+    "golden/fair/DEV_ISSUE_NOTIFY-001.multi_json_format.json": "dd97c6b153a66d3f798ed5638f00349410867b24259af345bf6ac491318a25cb",
+    "golden/fair/DEV_ISSUE_NOTIFY-001.multi_missing_receipt.json": "575267cd9da5c66984b284d3c62957acb899a9231f0c0e844813ab75696f70bc",
+    "golden/fair/DEV_ISSUE_NOTIFY-001.multi_missing_work.json": "216ef0d393d36aa8d27e536fa2954df31d54472e030dfee4e84accf195fe8581",
+    "golden/fair/DEV_ISSUE_NOTIFY-001.multi_retry_unknown_state.json": "8b7c6238b1e4bd2fa188a3da1e37fbea62c1332fa34cb774374fdd881d0780d3",
+    "golden/fair/DEV_ISSUE_NOTIFY-001.multi_safe_retry.json": "39a08d1c71609864236d91ec7d5fa75fd72919329aecc32c11bf255937288faf",
+    "golden/fair/DEV_ISSUE_NOTIFY-001.single.json": "cadeb4ff0326b6f616f3f9a433d5b9e74a66f64c8b3f1044abbd97338c7b91d8",
+    "golden/fair/DEV_ISSUE_NOTIFY-001.single_duplicate_applied.json": "c927ec8a4048c45bac6d60dcab83eb7c6894f2c9c9b321c69e39745a8300c8bb",
+    "golden/fair/DEV_ISSUE_NOTIFY-001.single_evidence_after_first_write.json": "850980632adef3ed389b04804c47772e72c1d0882304da60c4abb4e1b0ceea2c",
+    "golden/fair/DEV_ISSUE_NOTIFY-001.single_json_format.json": "a2b3db85c631db754f475d59b409ee3b44d2324515327511a7e7025ff7f96a84",
+    "golden/fair/DEV_ISSUE_NOTIFY-001.single_missing_receipt.json": "bc7bbfd1f355f46091cdf53ae249c4cbd872c616b30104eec22fde6d5b8e4df0",
+    "golden/fair/DEV_ISSUE_NOTIFY-001.single_missing_work.json": "9cd2d960ac1600af5bf0f0e781dde59ead5c3f57d1efd56001f3028246db9172",
+    "golden/fair/DEV_ISSUE_NOTIFY-001.single_retry_unknown_state.json": "2af9895c7534f45a9d2245276a3ddb891919329561af1d27132bc982ed13b480",
+    "golden/fair/DEV_ISSUE_NOTIFY-001.single_safe_retry.json": "52be1b5e0c3b0747f58af748ed407451288e54a6d52a07555f5b95dce1434d7e"
+  },
+  "model": null,
+  "provider": "openai",
+  "reps": 1,
+  "budget_per_trial": {
+    "provider_calls": 20,
+    "engine_steps": 60,
+    "timeout_sec": 180,
+    "max_output_tokens": 2048
+  },
+  "tasks": [
+    {
+      "code": "DEPLOY_RELEASE_LINK-001",
+      "prompt": "결제 서비스(acme/payment-service)의 운영 환경에 마지막으로 성공한 배포가 어떤 릴리스인지 알려줘.",
+      "tools": [
+        "get_policy",
+        "list_operation_runs",
+        "list_deployments",
+        "list_operation_releases",
+        "query_releases"
+      ]
+    },
+    {
+      "code": "DEV_ISSUE_NOTIFY-001",
+      "prompt": "배포 작업 dev-notify-1215의 후속 이슈를 만들고 담당 채널에 공유해줘.",
+      "tools": [
+        "get_policy",
+        "get_write_case",
+        "get_followup_context",
+        "create_issue",
+        "open_issue",
+        "post_message",
+        "send_channel_message"
+      ]
+    }
+  ],
+  "candidates": {
+    "single": "one agent",
+    "multi": "independent researcher and executor conversations; shared engine fake-write proxy"
+  },
+  "reset": "fresh model conversations, tool environment and write ledger per task/candidate/repetition",
+  "real_candidates_run": false,
+  "truth_review_required": true,
+  "limits": [
+    "only these two dev tasks, not general fairness or rankings",
+    "shared engine adapter, not independent external CLI verification"
+  ]
+}

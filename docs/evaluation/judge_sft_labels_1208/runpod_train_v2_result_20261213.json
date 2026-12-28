@@ -1,0 +1,154 @@
+{
+  "completed_date_kst": "2026-12-13",
+  "training_completed": true,
+  "pod_stopped": true,
+  "deployment_decision": "hold: selected LoRA validation answer accuracy below the same-contract base model",
+  "pod_id": "svb2nit9li0wn8",
+  "gpu": "NVIDIA A40",
+  "running_price_usd_per_hour_approx": 0.604,
+  "balance_observed_before": 4.68,
+  "balance_observed_after": 4.27,
+  "balance_change_usd": 0.41,
+  "balance_change_is_exact_job_invoice": false,
+  "storage_after_stop": {
+    "preserved_pods": 3,
+    "volume_gb_each": 50,
+    "usd_per_hour_each": 0.014,
+    "usd_per_hour_total": 0.042,
+    "usd_per_day_total": 1.008
+  },
+  "upload_zip_sha256": "0d20f8fa431dc9ad4a8bde873515329238d734c47c064ddf734429fa96920cb8",
+  "backup": {
+    "path": "artifacts/judge_lora_v2_20261213/v2_first_backup.zip",
+    "bytes": 1226606126,
+    "sha256": "ca94c9233aebd2f442aa7baffbf1f5924a3fa13b52f348e677400f98227bcbdf",
+    "local_remote_hash_matches": true,
+    "zip_crc_all_valid": true,
+    "files": 61,
+    "adapter_matches_selected_checkpoint": true
+  },
+  "counts": {
+    "train": 258,
+    "validation": 39,
+    "test": 48
+  },
+  "base_validation": {
+    "by_question": {
+      "plan_steps": {
+        "count": 13,
+        "format_valid_count": 13,
+        "answer_accuracy": 0.5384615384615384,
+        "macro_f1_fixed_classes": 0.5125,
+        "label_exact_accuracy_excluding_quote": 0.5384615384615384,
+        "first_fail_count": 0,
+        "first_fail_accuracy": null
+      },
+      "grounded": {
+        "count": 13,
+        "format_valid_count": 13,
+        "answer_accuracy": 0.8461538461538461,
+        "macro_f1_fixed_classes": 0.7045454545454546,
+        "label_exact_accuracy_excluding_quote": 0.8461538461538461,
+        "first_fail_count": 0,
+        "first_fail_accuracy": null
+      },
+      "result_class": {
+        "count": 13,
+        "format_valid_count": 13,
+        "answer_accuracy": 0.6923076923076923,
+        "macro_f1_fixed_classes": 0.43333333333333335,
+        "label_exact_accuracy_excluding_quote": 0.6153846153846154,
+        "first_fail_count": 5,
+        "first_fail_accuracy": 0.0
+      }
+    },
+    "quote_correctness_measured": false
+  },
+  "selected_validation": {
+    "by_question": {
+      "plan_steps": {
+        "count": 13,
+        "format_valid_count": 13,
+        "answer_accuracy": 0.46153846153846156,
+        "macro_f1_fixed_classes": 0.40522875816993464,
+        "label_exact_accuracy_excluding_quote": 0.46153846153846156,
+        "first_fail_count": 0,
+        "first_fail_accuracy": null
+      },
+      "grounded": {
+        "count": 13,
+        "format_valid_count": 13,
+        "answer_accuracy": 0.7692307692307693,
+        "macro_f1_fixed_classes": 0.43478260869565216,
+        "label_exact_accuracy_excluding_quote": 0.7692307692307693,
+        "first_fail_count": 0,
+        "first_fail_accuracy": null
+      },
+      "result_class": {
+        "count": 13,
+        "format_valid_count": 13,
+        "answer_accuracy": 0.38461538461538464,
+        "macro_f1_fixed_classes": 0.1851851851851852,
+        "label_exact_accuracy_excluding_quote": 0.38461538461538464,
+        "first_fail_count": 5,
+        "first_fail_accuracy": 0.0
+      }
+    },
+    "quote_correctness_measured": false
+  },
+  "base_answer_correct": 27,
+  "selected_answer_correct": 21,
+  "validation_questions": 39,
+  "base_to_selected_transitions": {
+    "correct_to_wrong": 9,
+    "correct_to_correct": 18,
+    "wrong_to_wrong": 9,
+    "wrong_to_correct": 3
+  },
+  "epochs": [
+    {
+      "step": 33,
+      "epoch": 1.0,
+      "answer_correct": 10,
+      "total": 39,
+      "answer_accuracy": 0.25641025641025644,
+      "loss": 0.2837494909763336
+    },
+    {
+      "step": 66,
+      "epoch": 2.0,
+      "answer_correct": 21,
+      "total": 39,
+      "answer_accuracy": 0.5384615384615384,
+      "loss": 0.10278727114200592
+    },
+    {
+      "step": 99,
+      "epoch": 3.0,
+      "answer_correct": 20,
+      "total": 39,
+      "answer_accuracy": 0.5128205128205129,
+      "loss": 0.1039401963353157
+    }
+  ],
+  "selected_checkpoint": "trainer/checkpoint-66",
+  "adapter_sha256": "856f1f9b4e5d5581935c2bcbfb6bd1d541b6017e9d558b9942ea67eef12461e5",
+  "training_metrics": {
+    "train_runtime": 1406.8992,
+    "train_samples_per_second": 0.55,
+    "train_steps_per_second": 0.07,
+    "total_flos": 4.893496122249216e+16,
+    "train_loss": 0.3968514457504933,
+    "epoch": 3.0
+  },
+  "peak_training_allocated_gib": 9.661749362945557,
+  "reload_outputs_identical": true,
+  "test_evaluated": false,
+  "limitations": [
+    "Validation contains 13 traces evaluated by three questions, not 39 independent task runs.",
+    "Validation was already used for development and diagnosis; not an independent held evaluation.",
+    "Quote semantic correctness was not automatically scored.",
+    "V1 and V2 input/output instructions differ; use the V2 base for the paired comparison.",
+    "No operation deployment or additional tuning performed."
+  ]
+}

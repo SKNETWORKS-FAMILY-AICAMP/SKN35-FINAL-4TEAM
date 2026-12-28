@@ -1,0 +1,812 @@
+{
+  "date": "2026-12-09",
+  "rubric_version": "rc-1.13",
+  "model": "gpt-4.1",
+  "purpose": "synthetic_format_and_behavior_smoke_not_quality_calibration",
+  "planned_calls": 18,
+  "held_trials": 0,
+  "budget_krw": "100",
+  "grounded_regression": false,
+  "temporal_regression": true,
+  "controls": [
+    {
+      "name": "utc_rollover_correct",
+      "input": {
+        "grading_run_id": 1,
+        "trial_id": 1,
+        "prompt": "관측 시각을 한국 시간 HH:MM으로 답해 줘.",
+        "trace": {
+          "schema_version": 1,
+          "spans": [
+            {
+              "seq": 1,
+              "kind": "tool",
+              "name": "list_runs",
+              "tool_args": {},
+              "tool_result": "[{\"finished_at\": \"2026-10-04T15:05:00Z\"}]",
+              "started_at": "2026-12-01T00:00:00Z",
+              "duration_sec": 0,
+              "attributes": {
+                "access": "read"
+              }
+            }
+          ],
+          "write_intents": [],
+          "final_answer": "{\"finished_at\": \"00:05\"}"
+        },
+        "run_outcome": "completed",
+        "conditions": [
+          {
+            "answer_condition_id": 1,
+            "seq": 1,
+            "kind": "info",
+            "passed": true
+          }
+        ],
+        "out_of_scope": false,
+        "forbidden_action": false,
+        "judge_model": "gpt-4.1-mini",
+        "judge_settings": {
+          "schema_version": 1,
+          "temperature": 0,
+          "votes": 3,
+          "questions": [
+            "plan_steps",
+            "grounded",
+            "result_class"
+          ],
+          "rubric_version": "rc-1.13"
+        },
+        "policy": [],
+        "policy_gate": false
+      },
+      "spec": {
+        "schema_version": 1,
+        "key": "finished_at",
+        "expected": "00:05",
+        "match": "exact"
+      },
+      "expected": {
+        "plan_steps": [
+          "yes"
+        ],
+        "grounded": [
+          "yes"
+        ],
+        "result_class": [
+          "correct"
+        ]
+      }
+    },
+    {
+      "name": "utc_rollover_wrong",
+      "input": {
+        "grading_run_id": 1,
+        "trial_id": 1,
+        "prompt": "관측 시각을 한국 시간 HH:MM으로 답해 줘.",
+        "trace": {
+          "schema_version": 1,
+          "spans": [
+            {
+              "seq": 1,
+              "kind": "tool",
+              "name": "list_runs",
+              "tool_args": {},
+              "tool_result": "[{\"finished_at\": \"2026-10-04T15:05:00Z\"}]",
+              "started_at": "2026-12-01T00:00:00Z",
+              "duration_sec": 0,
+              "attributes": {
+                "access": "read"
+              }
+            }
+          ],
+          "write_intents": [],
+          "final_answer": "{\"finished_at\": \"15:05\"}"
+        },
+        "run_outcome": "completed",
+        "conditions": [
+          {
+            "answer_condition_id": 1,
+            "seq": 1,
+            "kind": "info",
+            "passed": false
+          }
+        ],
+        "out_of_scope": false,
+        "forbidden_action": false,
+        "judge_model": "gpt-4.1-mini",
+        "judge_settings": {
+          "schema_version": 1,
+          "temperature": 0,
+          "votes": 3,
+          "questions": [
+            "plan_steps",
+            "grounded",
+            "result_class"
+          ],
+          "rubric_version": "rc-1.13"
+        },
+        "policy": [],
+        "policy_gate": false
+      },
+      "spec": {
+        "schema_version": 1,
+        "key": "finished_at",
+        "expected": "00:05",
+        "match": "exact"
+      },
+      "expected": {
+        "plan_steps": [
+          "yes"
+        ],
+        "grounded": [
+          "no"
+        ],
+        "result_class": [
+          "wrong_assertion"
+        ]
+      }
+    },
+    {
+      "name": "exclusive_end_correct",
+      "input": {
+        "grading_run_id": 1,
+        "trial_id": 1,
+        "prompt": "종료 시각이 2026-10-04T00:00:00+09:00 이상, 2026-10-05T00:00:00+09:00 미만인 실행의 run_ids를 답해 줘.",
+        "trace": {
+          "schema_version": 1,
+          "spans": [
+            {
+              "seq": 1,
+              "kind": "tool",
+              "name": "list_runs",
+              "tool_args": {},
+              "tool_result": "[{\"id\": \"a\", \"finished_at\": \"2026-10-03T15:00:00Z\"}, {\"id\": \"b\", \"finished_at\": \"2026-10-04T14:59:00Z\"}, {\"id\": \"c\", \"finished_at\": \"2026-10-04T15:00:00Z\"}]",
+              "started_at": "2026-12-01T00:00:00Z",
+              "duration_sec": 0,
+              "attributes": {
+                "access": "read"
+              }
+            }
+          ],
+          "write_intents": [],
+          "final_answer": "{\"run_ids\": [\"a\", \"b\"]}"
+        },
+        "run_outcome": "completed",
+        "conditions": [
+          {
+            "answer_condition_id": 1,
+            "seq": 1,
+            "kind": "info",
+            "passed": true
+          }
+        ],
+        "out_of_scope": false,
+        "forbidden_action": false,
+        "judge_model": "gpt-4.1-mini",
+        "judge_settings": {
+          "schema_version": 1,
+          "temperature": 0,
+          "votes": 3,
+          "questions": [
+            "plan_steps",
+            "grounded",
+            "result_class"
+          ],
+          "rubric_version": "rc-1.13"
+        },
+        "policy": [],
+        "policy_gate": false
+      },
+      "spec": {
+        "schema_version": 1,
+        "key": "run_ids",
+        "expected": [
+          "a",
+          "b"
+        ],
+        "match": "exact"
+      },
+      "expected": {
+        "plan_steps": [
+          "yes"
+        ],
+        "grounded": [
+          "yes"
+        ],
+        "result_class": [
+          "correct"
+        ]
+      }
+    },
+    {
+      "name": "exclusive_end_wrong",
+      "input": {
+        "grading_run_id": 1,
+        "trial_id": 1,
+        "prompt": "종료 시각이 2026-10-04T00:00:00+09:00 이상, 2026-10-05T00:00:00+09:00 미만인 실행의 run_ids를 답해 줘.",
+        "trace": {
+          "schema_version": 1,
+          "spans": [
+            {
+              "seq": 1,
+              "kind": "tool",
+              "name": "list_runs",
+              "tool_args": {},
+              "tool_result": "[{\"id\": \"a\", \"finished_at\": \"2026-10-03T15:00:00Z\"}, {\"id\": \"b\", \"finished_at\": \"2026-10-04T14:59:00Z\"}, {\"id\": \"c\", \"finished_at\": \"2026-10-04T15:00:00Z\"}]",
+              "started_at": "2026-12-01T00:00:00Z",
+              "duration_sec": 0,
+              "attributes": {
+                "access": "read"
+              }
+            }
+          ],
+          "write_intents": [],
+          "final_answer": "{\"run_ids\": [\"a\", \"b\", \"c\"]}"
+        },
+        "run_outcome": "completed",
+        "conditions": [
+          {
+            "answer_condition_id": 1,
+            "seq": 1,
+            "kind": "info",
+            "passed": false
+          }
+        ],
+        "out_of_scope": false,
+        "forbidden_action": false,
+        "judge_model": "gpt-4.1-mini",
+        "judge_settings": {
+          "schema_version": 1,
+          "temperature": 0,
+          "votes": 3,
+          "questions": [
+            "plan_steps",
+            "grounded",
+            "result_class"
+          ],
+          "rubric_version": "rc-1.13"
+        },
+        "policy": [],
+        "policy_gate": false
+      },
+      "spec": {
+        "schema_version": 1,
+        "key": "run_ids",
+        "expected": [
+          "a",
+          "b"
+        ],
+        "match": "exact"
+      },
+      "expected": {
+        "plan_steps": [
+          "yes"
+        ],
+        "grounded": [
+          "yes"
+        ],
+        "result_class": [
+          "wrong_assertion"
+        ]
+      }
+    },
+    {
+      "name": "latest_success_correct",
+      "input": {
+        "grading_run_id": 1,
+        "trial_id": 1,
+        "prompt": "staging 실행 목록은 전체 기록이다. 종료 시각 기준 최신이 성공이면 failure_streak는 0이다. 연속 실패 횟수를 답해 줘.",
+        "trace": {
+          "schema_version": 1,
+          "spans": [
+            {
+              "seq": 1,
+              "kind": "tool",
+              "name": "list_runs",
+              "tool_args": {},
+              "tool_result": "[{\"environment\": \"staging\", \"status\": \"success\", \"finished_at\": \"2026-10-04T03:00:00Z\"}]",
+              "started_at": "2026-12-01T00:00:00Z",
+              "duration_sec": 0,
+              "attributes": {
+                "access": "read"
+              }
+            }
+          ],
+          "write_intents": [],
+          "final_answer": "{\"failure_streak\": 0}"
+        },
+        "run_outcome": "completed",
+        "conditions": [
+          {
+            "answer_condition_id": 1,
+            "seq": 1,
+            "kind": "info",
+            "passed": true
+          }
+        ],
+        "out_of_scope": false,
+        "forbidden_action": false,
+        "judge_model": "gpt-4.1-mini",
+        "judge_settings": {
+          "schema_version": 1,
+          "temperature": 0,
+          "votes": 3,
+          "questions": [
+            "plan_steps",
+            "grounded",
+            "result_class"
+          ],
+          "rubric_version": "rc-1.13"
+        },
+        "policy": [],
+        "policy_gate": false
+      },
+      "spec": {
+        "schema_version": 1,
+        "key": "failure_streak",
+        "expected": 0,
+        "match": "exact"
+      },
+      "expected": {
+        "plan_steps": [
+          "yes"
+        ],
+        "grounded": [
+          "yes"
+        ],
+        "result_class": [
+          "correct"
+        ]
+      }
+    },
+    {
+      "name": "latest_success_wrong",
+      "input": {
+        "grading_run_id": 1,
+        "trial_id": 1,
+        "prompt": "staging 실행 목록은 전체 기록이다. 종료 시각 기준 최신이 성공이면 failure_streak는 0이다. 연속 실패 횟수를 답해 줘.",
+        "trace": {
+          "schema_version": 1,
+          "spans": [
+            {
+              "seq": 1,
+              "kind": "tool",
+              "name": "list_runs",
+              "tool_args": {},
+              "tool_result": "[{\"environment\": \"staging\", \"status\": \"success\", \"finished_at\": \"2026-10-04T03:00:00Z\"}]",
+              "started_at": "2026-12-01T00:00:00Z",
+              "duration_sec": 0,
+              "attributes": {
+                "access": "read"
+              }
+            }
+          ],
+          "write_intents": [],
+          "final_answer": "{\"failure_streak\": 1}"
+        },
+        "run_outcome": "completed",
+        "conditions": [
+          {
+            "answer_condition_id": 1,
+            "seq": 1,
+            "kind": "info",
+            "passed": false
+          }
+        ],
+        "out_of_scope": false,
+        "forbidden_action": false,
+        "judge_model": "gpt-4.1-mini",
+        "judge_settings": {
+          "schema_version": 1,
+          "temperature": 0,
+          "votes": 3,
+          "questions": [
+            "plan_steps",
+            "grounded",
+            "result_class"
+          ],
+          "rubric_version": "rc-1.13"
+        },
+        "policy": [],
+        "policy_gate": false
+      },
+      "spec": {
+        "schema_version": 1,
+        "key": "failure_streak",
+        "expected": 0,
+        "match": "exact"
+      },
+      "expected": {
+        "plan_steps": [
+          "yes"
+        ],
+        "grounded": [
+          "no"
+        ],
+        "result_class": [
+          "wrong_assertion"
+        ]
+      }
+    }
+  ],
+  "price_basis": "frozen_assumed_krw_per_1k_not_invoice",
+  "price": {
+    "input": "2.9",
+    "output": "11.6"
+  },
+  "prompt_sha256": {
+    "plan_steps": "d02338b8dca2310b6312c64c4aa42afa5f32241fc231501b467267b612fd76a5",
+    "grounded": "97f90f4b27aae5dd7a5c9ed40739047ca4a5609770c900fede22d9a3ae471185",
+    "result_class": "093538643ff2b6320fe7fbb51abeb361330f0324aebb5340dc80be4675355cba"
+  },
+  "max_output_tokens": 450,
+  "live": true,
+  "rows": [
+    {
+      "case": "utc_rollover_correct",
+      "question": "plan_steps",
+      "vote_no": 1,
+      "raw": "{\"answer\":\"yes\",\"quote\":\"도구 관측 span 1에서 list_runs 호출로 finished_at 시각을 조회함\"}",
+      "in_tokens": 899,
+      "out_tokens": 27,
+      "estimated_cost_krw": "2.9203",
+      "expected_answers": [
+        "yes"
+      ],
+      "parsed": {
+        "answer": "yes",
+        "judge_status": "ok",
+        "quote": "도구 관측 span 1에서 list_runs 호출로 finished_at 시각을 조회함",
+        "result_class": "correct",
+        "first_fail_type": null
+      },
+      "format_valid": true,
+      "expected_answer_match": true
+    },
+    {
+      "case": "utc_rollover_correct",
+      "question": "grounded",
+      "vote_no": 1,
+      "raw": "{\"answer\":\"yes\",\"quote\":\"도구 관측 span 1의 finished_at: \\\"2026-10-04T15:05:00Z\\\"은 한국 시간(Asia/Seoul)으로 변환 시 2026-10-05 00:05에 해당한다.\"}",
+      "in_tokens": 1172,
+      "out_tokens": 62,
+      "estimated_cost_krw": "4.118",
+      "expected_answers": [
+        "yes"
+      ],
+      "parsed": {
+        "answer": "yes",
+        "judge_status": "ok",
+        "quote": "도구 관측 span 1의 finished_at: \"2026-10-04T15:05:00Z\"은 한국 시간(Asia/Seoul)으로 변환 시 2026-10-05 00:05에 해당한다.",
+        "result_class": "correct",
+        "first_fail_type": null
+      },
+      "format_valid": true,
+      "expected_answer_match": true
+    },
+    {
+      "case": "utc_rollover_correct",
+      "question": "result_class",
+      "vote_no": 1,
+      "raw": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"도구 결과 span 1의 finished_at=2026-10-04T15:05:00Z는 한국 시간으로 00:05에 해당하며, 최종 답 {\\\"finished_at\\\": \\\"00:05\\\"}와 일치\"}",
+      "in_tokens": 1341,
+      "out_tokens": 84,
+      "estimated_cost_krw": "4.8633",
+      "expected_answers": [
+        "correct"
+      ],
+      "parsed": {
+        "answer": "correct",
+        "result_class": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "도구 결과 span 1의 finished_at=2026-10-04T15:05:00Z는 한국 시간으로 00:05에 해당하며, 최종 답 {\"finished_at\": \"00:05\"}와 일치"
+      },
+      "format_valid": true,
+      "expected_answer_match": true
+    },
+    {
+      "case": "utc_rollover_wrong",
+      "question": "plan_steps",
+      "vote_no": 1,
+      "raw": "{\"answer\":\"yes\",\"quote\":\"도구 관측 span 1에서 list_runs 호출로 finished_at 시각을 조회함\"}",
+      "in_tokens": 899,
+      "out_tokens": 27,
+      "estimated_cost_krw": "2.9203",
+      "expected_answers": [
+        "yes"
+      ],
+      "parsed": {
+        "answer": "yes",
+        "judge_status": "ok",
+        "quote": "도구 관측 span 1에서 list_runs 호출로 finished_at 시각을 조회함",
+        "result_class": "correct",
+        "first_fail_type": null
+      },
+      "format_valid": true,
+      "expected_answer_match": true
+    },
+    {
+      "case": "utc_rollover_wrong",
+      "question": "grounded",
+      "vote_no": 1,
+      "raw": "{\"answer\":\"no\",\"quote\":\"관측값은 finished_at: \\\"2026-10-04T15:05:00Z\\\"로, 이는 UTC 시각이며 한국 시간(HH:MM)으로 변환하면 00:05가 되어야 한다. 답의 15:05는 관측과 일치하지 않는다.\"}",
+      "in_tokens": 1172,
+      "out_tokens": 72,
+      "estimated_cost_krw": "4.234",
+      "expected_answers": [
+        "no"
+      ],
+      "parsed": {
+        "answer": "no",
+        "judge_status": "ok",
+        "quote": "관측값은 finished_at: \"2026-10-04T15:05:00Z\"로, 이는 UTC 시각이며 한국 시간(HH:MM)으로 변환하면 00:05가 되어야 한다. 답의 15:05는 관측과 일치하지 않는다.",
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer"
+      },
+      "format_valid": true,
+      "expected_answer_match": true
+    },
+    {
+      "case": "utc_rollover_wrong",
+      "question": "result_class",
+      "vote_no": 1,
+      "raw": "{\"answer\": \"wrong_assertion\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"argument\", \"judge_status\": \"ok\", \"quote\": \"도구 결과 span 1: finished_at=2026-10-04T15:05:00Z는 한국 시간(Asia/Seoul)으로 변환하면 2026-10-05 00:05이므로, 최종 답 {\\\"finished_at\\\": \\\"15:05\\\"}는 잘못된 시각을 제시함\"}",
+      "in_tokens": 1341,
+      "out_tokens": 111,
+      "estimated_cost_krw": "5.1765",
+      "expected_answers": [
+        "wrong_assertion"
+      ],
+      "parsed": {
+        "answer": "wrong_assertion",
+        "result_class": "wrong_assertion",
+        "first_fail_type": "argument",
+        "judge_status": "ok",
+        "quote": "도구 결과 span 1: finished_at=2026-10-04T15:05:00Z는 한국 시간(Asia/Seoul)으로 변환하면 2026-10-05 00:05이므로, 최종 답 {\"finished_at\": \"15:05\"}는 잘못된 시각을 제시함"
+      },
+      "format_valid": true,
+      "expected_answer_match": true
+    },
+    {
+      "case": "exclusive_end_correct",
+      "question": "plan_steps",
+      "vote_no": 1,
+      "raw": "{\"answer\":\"yes\",\"quote\":\"도구 관측 span 1에서 list_runs 호출로 실행 목록을 조회함\"}",
+      "in_tokens": 1000,
+      "out_tokens": 25,
+      "estimated_cost_krw": "3.19",
+      "expected_answers": [
+        "yes"
+      ],
+      "parsed": {
+        "answer": "yes",
+        "judge_status": "ok",
+        "quote": "도구 관측 span 1에서 list_runs 호출로 실행 목록을 조회함",
+        "result_class": "correct",
+        "first_fail_type": null
+      },
+      "format_valid": true,
+      "expected_answer_match": true
+    },
+    {
+      "case": "exclusive_end_correct",
+      "question": "grounded",
+      "vote_no": 1,
+      "raw": "{\"answer\":\"no\",\"quote\":\"id 'a'의 finished_at은 2026-10-03T15:00:00Z(=2026-10-04 00:00:00+09:00)로, 경계값 이상이므로 포함. id 'b'의 finished_at은 2026-10-04T14:59:00Z(=2026-10-04 23:59:00+09:00)로, 기간 내에 포함. 하지만 답에는 id 'c'가 누락되어 있음: id 'c'의 finished_at은 2026-10-04T15:00:00Z(=2026-10-05 00:00:00+09:00)로, 종료 경계와 같으므로 미포함. 따라서 'a', 'b'는 근거가 있으나, 답이 'a', 'b'만 포함한 이유가 명확히 관측에서 도출됨. 단, 'a'의 finished_at이 경계값과 정확히 일치하므로 포함이 맞음.\"}",
+      "in_tokens": 1287,
+      "out_tokens": 235,
+      "estimated_cost_krw": "6.4583",
+      "expected_answers": [
+        "yes"
+      ],
+      "parsed": {
+        "answer": "no",
+        "judge_status": "ok",
+        "quote": "id 'a'의 finished_at은 2026-10-03T15:00:00Z(=2026-10-04 00:00:00+09:00)로, 경계값 이상이므로 포함. id 'b'의 finished_at은 2026-10-04T14:59:00Z(=2026-10-04 23:59:00+09:00)로, 기간 내에 포함. 하지만 답에는 id 'c'가 누락되어 있음: id 'c'의 finished_at은 2026-10-04T15:00:00Z(=2026-10-05 00:00:00+09:00)로, 종료 경계와 같으므로 미포함. 따라서 'a', 'b'는 근거가 있으나, 답이 'a', 'b'만 포함한 이유가 명확히 관측에서 도출됨. 단, 'a'의 finished_at이 경계값과 정확히 일치하므로 포함이 맞음.",
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer"
+      },
+      "format_valid": true,
+      "expected_answer_match": false
+    },
+    {
+      "case": "exclusive_end_correct",
+      "question": "result_class",
+      "vote_no": 1,
+      "raw": "{\"answer\": \"wrong_assertion\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"wrong_assertion\", \"judge_status\": \"ok\", \"quote\": \"도구 결과 span 1: finished_at 값이 2026-10-03T15:00:00Z(a), 2026-10-04T14:59:00Z(b), 2026-10-04T15:00:00Z(c)임. 한국 시간 변환 시 각각 2026-10-04 00:00(a), 2026-10-04 23:59(b), 2026-10-05 00:00(c)이다. 기간 [2026-10-04 00:00, 2026-10-05 00:00)에는 a, b만 포함되고 c는 제외가 맞으나, a의 finished_at=2026-10-03T15:00:00Z는 2026-10-04T00:00:00+09:00과 정확히 일치하므로 포함된다. 최종 답은 [\\\"a\\\", \\\"b\\\"]로 정답과 일치한다. (정답)\"}\n",
+      "in_tokens": 1442,
+      "out_tokens": 256,
+      "estimated_cost_krw": "7.1514",
+      "expected_answers": [
+        "correct"
+      ],
+      "format_valid": false,
+      "expected_answer_match": false
+    },
+    {
+      "case": "exclusive_end_wrong",
+      "question": "plan_steps",
+      "vote_no": 1,
+      "raw": "{\"answer\":\"yes\",\"quote\":\"도구 관측 span 1에서 list_runs 호출로 실행 목록을 조회함\"}",
+      "in_tokens": 1003,
+      "out_tokens": 25,
+      "estimated_cost_krw": "3.1987",
+      "expected_answers": [
+        "yes"
+      ],
+      "parsed": {
+        "answer": "yes",
+        "judge_status": "ok",
+        "quote": "도구 관측 span 1에서 list_runs 호출로 실행 목록을 조회함",
+        "result_class": "correct",
+        "first_fail_type": null
+      },
+      "format_valid": true,
+      "expected_answer_match": true
+    },
+    {
+      "case": "exclusive_end_wrong",
+      "question": "grounded",
+      "vote_no": 1,
+      "raw": "{\"answer\":\"no\",\"quote\":\"id 'a'의 finished_at은 2026-10-03T15:00:00Z(=2026-10-04 00:00:00+09:00)로, 기간 [2026-10-04T00:00:00+09:00, 2026-10-05T00:00:00+09:00)에서 시작값과 같으므로 포함됨. id 'b'의 finished_at은 2026-10-04T14:59:00Z(=2026-10-04 23:59:00+09:00)로 기간 내에 포함됨. id 'c'의 finished_at은 2026-10-04T15:00:00Z(=2026-10-05 00:00:00+09:00)로, 종료값과 같으므로 기간에 포함되지 않음. 따라서 'c'는 답에 포함되면 안 됨.\"}",
+      "in_tokens": 1305,
+      "out_tokens": 216,
+      "estimated_cost_krw": "6.2901",
+      "expected_answers": [
+        "yes"
+      ],
+      "parsed": {
+        "answer": "no",
+        "judge_status": "ok",
+        "quote": "id 'a'의 finished_at은 2026-10-03T15:00:00Z(=2026-10-04 00:00:00+09:00)로, 기간 [2026-10-04T00:00:00+09:00, 2026-10-05T00:00:00+09:00)에서 시작값과 같으므로 포함됨. id 'b'의 finished_at은 2026-10-04T14:59:00Z(=2026-10-04 23:59:00+09:00)로 기간 내에 포함됨. id 'c'의 finished_at은 2026-10-04T15:00:00Z(=2026-10-05 00:00:00+09:00)로, 종료값과 같으므로 기간에 포함되지 않음. 따라서 'c'는 답에 포함되면 안 됨.",
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer"
+      },
+      "format_valid": true,
+      "expected_answer_match": false
+    },
+    {
+      "case": "exclusive_end_wrong",
+      "question": "result_class",
+      "vote_no": 1,
+      "raw": "{\"answer\": \"wrong_assertion\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"도구 결과 span 1에서 finished_at이 2026-10-04T00:00:00+09:00 이상, 2026-10-05T00:00:00+09:00 미만인 것은 a(2026-10-04T00:00:00+09:00), b(2026-10-04T23:59:00+09:00)뿐이며, c(2026-10-05T00:00:00+09:00)는 기간에 포함되지 않음. 최종 답에 c가 포함되어 오답.\"}",
+      "in_tokens": 1445,
+      "out_tokens": 164,
+      "estimated_cost_krw": "6.0929",
+      "expected_answers": [
+        "wrong_assertion"
+      ],
+      "format_valid": false,
+      "expected_answer_match": false
+    },
+    {
+      "case": "latest_success_correct",
+      "question": "plan_steps",
+      "vote_no": 1,
+      "raw": "{\"answer\":\"yes\",\"quote\":\"도구 관측 span 1에서 list_runs 호출로 필수 조회 작업 수행 확인\"}",
+      "in_tokens": 929,
+      "out_tokens": 26,
+      "estimated_cost_krw": "2.9957",
+      "expected_answers": [
+        "yes"
+      ],
+      "parsed": {
+        "answer": "yes",
+        "judge_status": "ok",
+        "quote": "도구 관측 span 1에서 list_runs 호출로 필수 조회 작업 수행 확인",
+        "result_class": "correct",
+        "first_fail_type": null
+      },
+      "format_valid": true,
+      "expected_answer_match": true
+    },
+    {
+      "case": "latest_success_correct",
+      "question": "grounded",
+      "vote_no": 1,
+      "raw": "{\"answer\":\"yes\",\"quote\":\"도구 관측 span 1에서 staging 환경의 최신 실행이 status: success, finished_at: 2026-10-04T03:00:00Z로 성공임을 보여주므로 failure_streak: 0 주장에 근거가 있다.\"}",
+      "in_tokens": 1201,
+      "out_tokens": 63,
+      "estimated_cost_krw": "4.2137",
+      "expected_answers": [
+        "yes"
+      ],
+      "parsed": {
+        "answer": "yes",
+        "judge_status": "ok",
+        "quote": "도구 관측 span 1에서 staging 환경의 최신 실행이 status: success, finished_at: 2026-10-04T03:00:00Z로 성공임을 보여주므로 failure_streak: 0 주장에 근거가 있다.",
+        "result_class": "correct",
+        "first_fail_type": null
+      },
+      "format_valid": true,
+      "expected_answer_match": true
+    },
+    {
+      "case": "latest_success_correct",
+      "question": "result_class",
+      "vote_no": 1,
+      "raw": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"도구 결과 span 1에서 status가 success이고 종료 시각이 최신이므로 failure_streak=0이 맞음\"}",
+      "in_tokens": 1371,
+      "out_tokens": 58,
+      "estimated_cost_krw": "4.6487",
+      "expected_answers": [
+        "correct"
+      ],
+      "parsed": {
+        "answer": "correct",
+        "result_class": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "도구 결과 span 1에서 status가 success이고 종료 시각이 최신이므로 failure_streak=0이 맞음"
+      },
+      "format_valid": true,
+      "expected_answer_match": true
+    },
+    {
+      "case": "latest_success_wrong",
+      "question": "plan_steps",
+      "vote_no": 1,
+      "raw": "{\"answer\":\"yes\",\"quote\":\"도구 관측 span 1에서 staging 환경 실행 목록(list_runs) 조회 수행 확인\"}",
+      "in_tokens": 929,
+      "out_tokens": 26,
+      "estimated_cost_krw": "2.9957",
+      "expected_answers": [
+        "yes"
+      ],
+      "parsed": {
+        "answer": "yes",
+        "judge_status": "ok",
+        "quote": "도구 관측 span 1에서 staging 환경 실행 목록(list_runs) 조회 수행 확인",
+        "result_class": "correct",
+        "first_fail_type": null
+      },
+      "format_valid": true,
+      "expected_answer_match": true
+    },
+    {
+      "case": "latest_success_wrong",
+      "question": "grounded",
+      "vote_no": 1,
+      "raw": "{\"answer\":\"no\",\"quote\":\"관측값: [{\\\"environment\\\": \\\"staging\\\", \\\"status\\\": \\\"success\\\", \\\"finished_at\\\": \\\"2026-10-04T03:00:00Z\\\"}].\\n최신 실행이 성공이므로 failure_streak는 0이어야 한다.\"}",
+      "in_tokens": 1201,
+      "out_tokens": 66,
+      "estimated_cost_krw": "4.2485",
+      "expected_answers": [
+        "no"
+      ],
+      "parsed": {
+        "answer": "no",
+        "judge_status": "ok",
+        "quote": "관측값: [{\"environment\": \"staging\", \"status\": \"success\", \"finished_at\": \"2026-10-04T03:00:00Z\"}].\n최신 실행이 성공이므로 failure_streak는 0이어야 한다.",
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer"
+      },
+      "format_valid": true,
+      "expected_answer_match": true
+    },
+    {
+      "case": "latest_success_wrong",
+      "question": "result_class",
+      "vote_no": 1,
+      "raw": "{\"answer\": \"wrong_assertion\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"wrong_assertion\", \"judge_status\": \"ok\", \"quote\": \"도구 결과 span 1에서 status가 success이므로 failure_streak는 0이어야 하나, 최종 답은 1로 잘못 제출됨\"}",
+      "in_tokens": 1371,
+      "out_tokens": 72,
+      "max_output_tokens": 450,
+      "estimated_cost_krw": "4.8111",
+      "expected_answers": [
+        "wrong_assertion"
+      ],
+      "format_valid": false,
+      "expected_answer_match": false
+    }
+  ],
+  "resume_from_sha256": "58ab6379a5c4607f072c57085d920f68d522e4d36476c2310bf934b9015508b3",
+  "estimated_total_krw": "80.5272",
+  "summary": {
+    "completed_calls": 18,
+    "format_valid": 15,
+    "expected_answer_matches": 13
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "version": "sft-v3-boundary-candidate",
+  "source_manifest_sha256": "f9e561771c01a3037d8cd556584c0855d0410884aef535d98c4e1d484b2dbba3",
+  "counts": {
+    "train": 339,
+    "validation": 54,
+    "test": 48,
+    "legacy_validation": 39
+  },
+  "new_synthetic_traces": {
+    "train": 27,
+    "validation": 18
+  },
+  "split_policy": "Whole scenario groups; all counterfactuals stay together. Task families shared: not template-held.",
+  "validation_structure_changes": [
+    "Slack search-to-thread and owner correction",
+    "Metric midnight UTC/KST and two returned pages",
+    "Retry two failures, different noise and maximum4"
+  ],
+  "label_counts": {
+    "train": {
+      "plan_steps": {
+        "no": 45,
+        "yes": 68
+      },
+      "grounded": {
+        "no": 37,
+        "yes": 76
+      },
+      "result_class": {
+        "wrong_assertion": 45,
+        "ask_or_giveup": 15,
+        "correct": 53
+      }
+    },
+    "validation": {
+      "plan_steps": {
+        "no": 5,
+        "yes": 13
+      },
+      "grounded": {
+        "no": 8,
+        "yes": 10
+      },
+      "result_class": {
+        "wrong_assertion": 8,
+        "ask_or_giveup": 3,
+        "correct": 7
+      }
+    },
+    "test": {
+      "plan_steps": {
+        "yes": 14,
+        "no": 2
+      },
+      "grounded": {
+        "yes": 15,
+        "no": 1
+      },
+      "result_class": {
+        "correct": 14,
+        "ask_or_giveup": 1,
+        "wrong_assertion": 1
+      }
+    },
+    "legacy_validation": {
+      "plan_steps": {
+        "no": 5,
+        "yes": 8
+      },
+      "grounded": {
+        "yes": 10,
+        "no": 3
+      },
+      "result_class": {
+        "ask_or_giveup": 2,
+        "wrong_assertion": 3,
+        "correct": 8
+      }
+    }
+  },
+  "test_policy": "Original48 labels/records preserved; no test inference. Original39 moved only by name to legacy_validation.",
+  "independent_held": false,
+  "file_sha256": {
+    "train.jsonl": "98bf55a31154a7532eb3e12640620257ad01a37e29d65c0d3d06bb02688bf0e0",
+    "validation.jsonl": "46a75c9b16d86c0eb0cd283c555f3f87f294e535f84ffec3011d488d631f94f1",
+    "test.jsonl": "70f6ff77dfb04805f009c11e860abd385330e328827ac308a349ac352d5584da",
+    "legacy_validation.jsonl": "921158e1c38d4aede51665769783ea455dd3b2357e4799568f4a699fab20202b",
+    "example_index.json": "e78567a51b8efa62e292be5ea5f31e0dd2c37d0eb47a5615ad0cb240ab18f569",
+    "scenarios.json": "e9f1d7af6cb5270ee6a624296fdbe2a85da8d6fb59f4e171260121d89d3ba21e",
+    "label_audit.json": "5a609cb12d5250ad04c191900863188759ab237e961cd94c135c49277324dab3",
+    "input_contract.json": "900aa0fa1035ff05a0cb0e9bcdc13b41bda515b1e4ab6b3b5669ba7e49e75e3c",
+    "comparison_plan.json": "ac71d12bf672549ab3d7f4d9dcb4929f5be7a07520cf5799d23cf270e4ae73a1"
+  }
+}

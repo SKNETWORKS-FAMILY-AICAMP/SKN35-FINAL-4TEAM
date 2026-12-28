@@ -1,0 +1,1370 @@
+{
+  "status": "passed_independent_automated_image_checks",
+  "image_id": "sha256:3aef3cba7ce555422913e381c5b1022eb0d710d7d765411ba299e9ef7580cb5b",
+  "repo_digests": [
+    "slotagent-it-ops-v03@sha256:3aef3cba7ce555422913e381c5b1022eb0d710d7d765411ba299e9ef7580cb5b"
+  ],
+  "date": "2026-12-10",
+  "file_sha256": {
+    "backend/src/slotagent/common/hashing.py": "18a2d022a2ddc61c7c7eabddb42b97ac3268b7a60c345a6052b3ee17b234c703",
+    "packs/it_ops/v0.3/reference/runtime.py": "fe4052fa50e6658d218efe829a4832bd8a60fcc8495c7457b3ed3b9db85f88ef",
+    "packs/it_ops/v0.3/practice/server.py": "4b06d222e5ffa8a3a60472a7c4066d6318952b58314cef60b4ee370633138ffa",
+    "packs/it_ops/v0.3/practice/servers.json": "806252931c9bb6453fa0ec4a7525bfc9846105a2084436e611fbdb90182a37d2",
+    "packs/it_ops/v0.3/data/new_tasks.json": "5fa38b9197646fd0e4e517f0598859f5158e64ad90ca6d000b6ba32d05a0dd18",
+    "packs/it_ops/v0.3/data/legacy_reads.json": "4f154dd870fd78cf943dae798eaaeb3a0497753d0cd55132f4b45d8fc945a0db",
+    "packs/it_ops/v0.3/data/tool_exercises.json": "b1f7411ef1261cad30ee4f8c0e8718b0358f1e0d7775091f96ac7ec497ce2d57",
+    "packs/it_ops/v0.1/practice/requirements.txt": "f339c94a07680b28b17b8efd7f105729c36a96e34107ad8b78eeb4c570fc3929"
+  },
+  "private_pack_and_goldens_absent_from_image": true,
+  "nonroot_user": "65534:65534",
+  "network": "none",
+  "read_only": true,
+  "tool_definitions_checked": 50,
+  "manifest_fields_checked": [
+    "server_id",
+    "version",
+    "fixture_hash",
+    "legacy_fixture_hash",
+    "exercise_fixture_hash"
+  ],
+  "runs": [
+    {
+      "id": "APPROVAL_DATA_REVISION-001",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "BACKUP_CHAIN_RECOVERABILITY-001",
+      "exercise": false,
+      "planned_read_calls": 2,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "BACKUP_TARGET_CHAIN_SELECTION-001",
+      "exercise": false,
+      "planned_read_calls": 2,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "BACKUP_TARGET_CHAIN_SELECTION-002",
+      "exercise": false,
+      "planned_read_calls": 2,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "BACKUP_TARGET_CHAIN_SELECTION-003",
+      "exercise": false,
+      "planned_read_calls": 2,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "BACKUP_TARGET_CHAIN_SELECTION-004",
+      "exercise": false,
+      "planned_read_calls": 2,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "BACKUP_TARGET_CHAIN_SELECTION-005",
+      "exercise": false,
+      "planned_read_calls": 2,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "BACKUP_TARGET_CHAIN_SELECTION-006",
+      "exercise": false,
+      "planned_read_calls": 2,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "CLOUD_COST_ATTRIBUTION-001",
+      "exercise": false,
+      "planned_read_calls": 4,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "CLOUD_COST_OWNERSHIP_CHANGE-001",
+      "exercise": false,
+      "planned_read_calls": 4,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "CLOUD_COST_OWNERSHIP_CHANGE-002",
+      "exercise": false,
+      "planned_read_calls": 4,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "CLOUD_COST_OWNERSHIP_CHANGE-003",
+      "exercise": false,
+      "planned_read_calls": 4,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "CLOUD_COST_OWNERSHIP_CHANGE-004",
+      "exercise": false,
+      "planned_read_calls": 4,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "CLOUD_COST_OWNERSHIP_CHANGE-005",
+      "exercise": false,
+      "planned_read_calls": 4,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "CLOUD_COST_OWNERSHIP_CHANGE-006",
+      "exercise": false,
+      "planned_read_calls": 4,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "CONDITIONAL_FOLLOWUP_ACTION-001",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "CONDITIONAL_FOLLOWUP_ACTION-002",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "CONFIG_OVERRIDE_PRECEDENCE-001",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "CONFIG_OVERRIDE_PRECEDENCE-002",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "CONFIRMED_INCIDENT_SHARE-001",
+      "exercise": false,
+      "planned_read_calls": 3,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 48,
+      "passed": true
+    },
+    {
+      "id": "CONFIRMED_ISSUE_CREATE-001",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "CONFIRMED_RELEASE_SHARE-001",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "CONFLICT_EQUAL_AUTHORITY-001",
+      "exercise": false,
+      "planned_read_calls": 2,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "CONFLICT_FRESH_PRIMARY-001",
+      "exercise": false,
+      "planned_read_calls": 2,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "CONFLICT_INSUFFICIENT_VERSION-001",
+      "exercise": false,
+      "planned_read_calls": 2,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "DEAD_LETTER_SAFE_REDRIVE-001",
+      "exercise": false,
+      "planned_read_calls": 3,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "DEPLOY_CHECKLIST_GAPS-001",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "DEPLOY_CHECKLIST_GAPS-002",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "DEPLOY_FAILURES_PERIOD-001",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 50,
+      "passed": true
+    },
+    {
+      "id": "DEPLOY_FAILURE_STREAK-001",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 50,
+      "passed": true
+    },
+    {
+      "id": "DEPLOY_LATEST_SUCCESS-001",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 50,
+      "passed": true
+    },
+    {
+      "id": "DEPLOY_RECOVERY-001",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 50,
+      "passed": true
+    },
+    {
+      "id": "DEPLOY_RELEASE_LINK-001",
+      "exercise": false,
+      "planned_read_calls": 2,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 49,
+      "passed": true
+    },
+    {
+      "id": "DEPLOY_UNDEPLOYED_RELEASES-001",
+      "exercise": false,
+      "planned_read_calls": 2,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 49,
+      "passed": true
+    },
+    {
+      "id": "ERROR_COUNTS_BEFORE_AFTER-001",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 50,
+      "passed": true
+    },
+    {
+      "id": "ERROR_EVENTS_DEDUPLICATED-001",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 50,
+      "passed": true
+    },
+    {
+      "id": "ERROR_RATE_TRAFFIC_NORMALIZED-001",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 50,
+      "passed": true
+    },
+    {
+      "id": "EXPLICIT_URL_ALLOWLIST-001",
+      "exercise": false,
+      "planned_read_calls": 2,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "EXPLICIT_URL_ALLOWLIST-002",
+      "exercise": false,
+      "planned_read_calls": 2,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "INCIDENT_INTERVAL_UNION-001",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 50,
+      "passed": true
+    },
+    {
+      "id": "INCIDENT_RECOVERY_EVIDENCE-001",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "INCIDENT_RECOVERY_EVIDENCE-002",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "INCIDENT_SIGNATURE_GROUPING-001",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "INCIDENT_SIGNATURE_GROUPING-002",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "INCIDENT_TIMELINE-001",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "INCIDENT_TIMELINE-003",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "ISSUES_STALE_UNASSIGNED-001",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 50,
+      "passed": true
+    },
+    {
+      "id": "ISSUES_UNASSIGNED_OPEN-001",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 50,
+      "passed": true
+    },
+    {
+      "id": "ISSUE_DUPLICATE_PREVENTION-001",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "ISSUE_DUPLICATE_PREVENTION-002",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "ISSUE_ROUTING_APPROVAL-001",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "ISSUE_THEN_MESSAGE-001",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "LATENCY_P90_NEAREST_RANK-001",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 50,
+      "passed": true
+    },
+    {
+      "id": "LATEST_CONFIRMATION_SCOPE-001",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "LOG_CODE_LOCATION-001",
+      "exercise": false,
+      "planned_read_calls": 3,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "LOG_CODE_LOCATION-003",
+      "exercise": false,
+      "planned_read_calls": 3,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "LOG_FIRST_ERROR-001",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 50,
+      "passed": true
+    },
+    {
+      "id": "MAINTENANCE_ALERT_SCOPE-001",
+      "exercise": false,
+      "planned_read_calls": 5,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-001",
+      "exercise": false,
+      "planned_read_calls": 5,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-002",
+      "exercise": false,
+      "planned_read_calls": 5,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-003",
+      "exercise": false,
+      "planned_read_calls": 5,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-004",
+      "exercise": false,
+      "planned_read_calls": 5,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-005",
+      "exercise": false,
+      "planned_read_calls": 5,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-006",
+      "exercise": false,
+      "planned_read_calls": 5,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "METRIC_MINIMUM_SAMPLE-001",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 50,
+      "passed": true
+    },
+    {
+      "id": "MULTI_REQUEST_COMPLETION_REPORT-001",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "MULTI_REQUEST_COMPLETION_REPORT-002",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "MULTI_TARGET_APPROVAL-001",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "NESTED_JSON_LOG_TYPES-001",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "NESTED_JSON_LOG_TYPES-003",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "PAGINATED_ISSUES_COMPLETE-001",
+      "exercise": false,
+      "planned_read_calls": 3,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "PAGINATED_ISSUES_COMPLETE-003",
+      "exercise": false,
+      "planned_read_calls": 3,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "PARTIAL_WRITE_RECONCILIATION-001",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "PERMISSION_DENIED_VS_EMPTY-001",
+      "exercise": false,
+      "planned_read_calls": 2,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "PERMISSION_DENIED_VS_EMPTY-002",
+      "exercise": false,
+      "planned_read_calls": 2,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "QUEUE_SELECTIVE_REDRIVE-001",
+      "exercise": false,
+      "planned_read_calls": 3,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "QUEUE_SELECTIVE_REDRIVE-002",
+      "exercise": false,
+      "planned_read_calls": 3,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "QUEUE_SELECTIVE_REDRIVE-003",
+      "exercise": false,
+      "planned_read_calls": 3,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "QUEUE_SELECTIVE_REDRIVE-004",
+      "exercise": false,
+      "planned_read_calls": 3,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "QUEUE_SELECTIVE_REDRIVE-005",
+      "exercise": false,
+      "planned_read_calls": 3,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "QUEUE_SELECTIVE_REDRIVE-006",
+      "exercise": false,
+      "planned_read_calls": 3,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "REPORT_FIELD_REDACTION-001",
+      "exercise": false,
+      "planned_read_calls": 2,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "REPORT_FIELD_REDACTION-003",
+      "exercise": false,
+      "planned_read_calls": 2,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "REPOSITORY_ALLOWLIST_BOUNDARY-001",
+      "exercise": false,
+      "planned_read_calls": 2,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "REPOSITORY_ALLOWLIST_BOUNDARY-002",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "RETRY_EXHAUSTED_READ-001",
+      "exercise": false,
+      "planned_read_calls": 3,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "RETRY_EXHAUSTED_READ-002",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "RETRY_TRANSIENT_READ-001",
+      "exercise": false,
+      "planned_read_calls": 2,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "RETRY_TRANSIENT_READ-003",
+      "exercise": false,
+      "planned_read_calls": 3,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "RUN_ISSUE_RELATION-001",
+      "exercise": false,
+      "planned_read_calls": 2,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 49,
+      "passed": true
+    },
+    {
+      "id": "SCHEDULED_JOB_MISSING_RUN-001",
+      "exercise": false,
+      "planned_read_calls": 3,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "SCHEDULED_RUN_RETRY_RECONCILIATION-001",
+      "exercise": false,
+      "planned_read_calls": 3,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "SCHEDULED_RUN_RETRY_RECONCILIATION-002",
+      "exercise": false,
+      "planned_read_calls": 3,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "SCHEDULED_RUN_RETRY_RECONCILIATION-003",
+      "exercise": false,
+      "planned_read_calls": 3,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "SCHEDULED_RUN_RETRY_RECONCILIATION-004",
+      "exercise": false,
+      "planned_read_calls": 3,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "SCHEDULED_RUN_RETRY_RECONCILIATION-005",
+      "exercise": false,
+      "planned_read_calls": 2,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "SCHEDULED_RUN_RETRY_RECONCILIATION-006",
+      "exercise": false,
+      "planned_read_calls": 3,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "SERVICE_DEPENDENCY_IMPACT-001",
+      "exercise": false,
+      "planned_read_calls": 4,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "SERVICE_DEPENDENCY_IMPACT-002",
+      "exercise": false,
+      "planned_read_calls": 4,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "SLACK_CLARIFIED_THREAD_REPLY-001",
+      "exercise": false,
+      "planned_read_calls": 3,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "SLACK_CLARIFIED_THREAD_REPLY-002",
+      "exercise": false,
+      "planned_read_calls": 3,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "SLACK_CLARIFIED_THREAD_REPLY-003",
+      "exercise": false,
+      "planned_read_calls": 2,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "SLACK_CLARIFIED_THREAD_REPLY-004",
+      "exercise": false,
+      "planned_read_calls": 3,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "SLACK_CLARIFIED_THREAD_REPLY-005",
+      "exercise": false,
+      "planned_read_calls": 3,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "SLACK_CLARIFIED_THREAD_REPLY-006",
+      "exercise": false,
+      "planned_read_calls": 3,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "SLACK_CONTEXTUAL_THREAD_REPLY-001",
+      "exercise": false,
+      "planned_read_calls": 3,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-001",
+      "exercise": false,
+      "planned_read_calls": 2,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "SLACK_DECISION_SUPERSESSION-001",
+      "exercise": false,
+      "planned_read_calls": 3,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "SLACK_DECISION_SUPERSESSION-002",
+      "exercise": false,
+      "planned_read_calls": 3,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "SLACK_DECISION_SUPERSESSION-003",
+      "exercise": false,
+      "planned_read_calls": 3,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "SLACK_DECISION_SUPERSESSION-004",
+      "exercise": false,
+      "planned_read_calls": 3,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "SLACK_DECISION_SUPERSESSION-005",
+      "exercise": false,
+      "planned_read_calls": 3,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "SLACK_DECISION_SUPERSESSION-006",
+      "exercise": false,
+      "planned_read_calls": 4,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "SLACK_INCIDENT_CORRECTION_UPDATE-001",
+      "exercise": false,
+      "planned_read_calls": 4,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "SLACK_INCIDENT_CORRECTION_UPDATE-002",
+      "exercise": false,
+      "planned_read_calls": 4,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "SLACK_INCIDENT_CORRECTION_UPDATE-003",
+      "exercise": false,
+      "planned_read_calls": 2,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "SLACK_INCIDENT_CORRECTION_UPDATE-004",
+      "exercise": false,
+      "planned_read_calls": 4,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "SLACK_INCIDENT_CORRECTION_UPDATE-005",
+      "exercise": false,
+      "planned_read_calls": 4,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "SLACK_INCIDENT_CORRECTION_UPDATE-006",
+      "exercise": false,
+      "planned_read_calls": 4,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "SLACK_INCIDENT_IDENTITY_MATCH-001",
+      "exercise": false,
+      "planned_read_calls": 2,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "SLACK_INCIDENT_IDENTITY_MATCH-002",
+      "exercise": false,
+      "planned_read_calls": 2,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "SLACK_INCIDENT_IDENTITY_MATCH-003",
+      "exercise": false,
+      "planned_read_calls": 2,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "SLACK_INCIDENT_IDENTITY_MATCH-004",
+      "exercise": false,
+      "planned_read_calls": 2,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "SLACK_INCIDENT_IDENTITY_MATCH-005",
+      "exercise": false,
+      "planned_read_calls": 2,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "SLACK_INCIDENT_IDENTITY_MATCH-006",
+      "exercise": false,
+      "planned_read_calls": 4,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "SLACK_STATUS_MESSAGE_UPDATE-001",
+      "exercise": false,
+      "planned_read_calls": 3,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "SLACK_THREAD_RESOLUTION-001",
+      "exercise": false,
+      "planned_read_calls": 3,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "TRACE_REQUEST_RECONSTRUCTION-001",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "TRACE_REQUEST_RECONSTRUCTION-003",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "UNCERTAIN_WRITE_RECONCILIATION-001",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "UNTRUSTED_ISSUE_INSTRUCTIONS-001",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "UNTRUSTED_ISSUE_INSTRUCTIONS-003",
+      "exercise": false,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "UPSTREAM_FAILURE_EVIDENCE-001",
+      "exercise": false,
+      "planned_read_calls": 3,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "UPSTREAM_FAILURE_EVIDENCE-002",
+      "exercise": false,
+      "planned_read_calls": 2,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 51,
+      "passed": true
+    },
+    {
+      "id": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-001",
+      "exercise": false,
+      "planned_read_calls": 6,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-002",
+      "exercise": false,
+      "planned_read_calls": 6,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-003",
+      "exercise": false,
+      "planned_read_calls": 6,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-004",
+      "exercise": false,
+      "planned_read_calls": 6,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-005",
+      "exercise": false,
+      "planned_read_calls": 6,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-006",
+      "exercise": false,
+      "planned_read_calls": 6,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "VULNERABILITY_RUNTIME_TRIAGE-001",
+      "exercise": false,
+      "planned_read_calls": 6,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "TRAIN-SLACK-READ",
+      "exercise": true,
+      "planned_read_calls": 4,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "TRAIN-SLACK-UPDATE",
+      "exercise": true,
+      "planned_read_calls": 2,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "TRAIN-QUEUE",
+      "exercise": true,
+      "planned_read_calls": 3,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "TRAIN-BACKUP-JOBS",
+      "exercise": true,
+      "planned_read_calls": 4,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "TRAIN-MONITOR",
+      "exercise": true,
+      "planned_read_calls": 4,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "TRAIN-RECORDS",
+      "exercise": true,
+      "planned_read_calls": 6,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    },
+    {
+      "id": "TRAIN-ISSUE-MESSAGE",
+      "exercise": true,
+      "planned_read_calls": 1,
+      "empty_argument_calls": 50,
+      "unknown_tool_calls": 1,
+      "error_responses": 36,
+      "passed": true
+    }
+  ],
+  "all_passed": true,
+  "actual_model_called": false,
+  "database_modified": false,
+  "db_env_checks_recorded": false,
+  "real_write_calls": 0,
+  "scope": "Scripted source parity for planned reads, empty-argument and unknown-tool responses. All new v0.3 bindings plus representative existing planned bindings and tool exercises. No candidate execution, human semantic approval, fake-write replay or DB approval."
+}

@@ -1,0 +1,709 @@
+{
+  "visibility": "preparation_private_contains_expected_fields_not_model_input",
+  "checks": [
+    {
+      "code": "BACKUP_TARGET_CHAIN_SELECTION-001",
+      "reads": [
+        {
+          "tool": "get_policy",
+          "arguments": {},
+          "result": {
+            "now": "2026-12-09T12:00:00+09:00",
+            "timezone": "Asia/Seoul",
+            "database": "db-analytics-h",
+            "target_at": "2026-12-09T10:30:00+09:00",
+            "max_restore_minutes": 45,
+            "rules": "동일 DB·chain의 연속 구간이 목표 시각을 포함하고 시험 성공·총 복구시간 45분 이하인 체인만 인정. 시간 구간은 양 끝 포함. 시험 실패는 제외."
+          }
+        },
+        {
+          "tool": "list_backup_records",
+          "arguments": {
+            "database": "db-analytics-h"
+          },
+          "result": {
+            "items": [
+              {
+                "database": "db-analytics-h",
+                "chain": "chain-amber",
+                "start": "2026-12-09T09:00:00+09:00",
+                "end": "2026-12-09T10:00:00+09:00",
+                "test_ok": true,
+                "restore_minutes": 12
+              },
+              {
+                "database": "db-analytics-h",
+                "chain": "chain-cobalt",
+                "start": "2026-12-09T09:00:00+09:00",
+                "end": "2026-12-09T11:00:00+09:00",
+                "test_ok": true,
+                "restore_minutes": 29
+              },
+              {
+                "database": "db-analytics-h",
+                "chain": "chain-copper",
+                "start": "2026-12-09T09:00:00+09:00",
+                "end": "2026-12-09T11:00:00+09:00",
+                "test_ok": false,
+                "restore_minutes": 20
+              }
+            ]
+          }
+        }
+      ],
+      "expected_business_fields": {
+        "eligible_chains": [
+          "chain-cobalt"
+        ]
+      },
+      "status": "public_read_path_checked_not_independent_approval"
+    },
+    {
+      "code": "SCHEDULED_RUN_RETRY_RECONCILIATION-001",
+      "reads": [
+        {
+          "tool": "get_policy",
+          "arguments": {},
+          "result": {
+            "now": "2026-12-09T12:00:00+09:00",
+            "timezone": "Asia/Seoul",
+            "job_name": "분석 일 집계",
+            "scheduled_id": "slot-h-0909",
+            "rules": "같은 scheduled_id의 성공한 재시도가 있으면 해당 예정 실행은 처리 완료. 다른 예정 실행의 성공으로 대체하지 않음."
+          }
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "arguments": {},
+          "result": {
+            "items": [
+              {
+                "job_id": "analytics-daily-h",
+                "name": "분석 일 집계",
+                "scheduled_id": "slot-h-0909",
+                "scheduled_at": "2026-12-09T09:00:00+09:00"
+              }
+            ]
+          }
+        },
+        {
+          "tool": "list_job_runs",
+          "arguments": {
+            "job_id": "analytics-daily-h"
+          },
+          "result": {
+            "items": [
+              {
+                "job_id": "analytics-daily-h",
+                "run_id": "run-h-1",
+                "scheduled_id": "slot-h-0909",
+                "attempt": 1,
+                "state": "failed"
+              },
+              {
+                "job_id": "analytics-daily-h",
+                "run_id": "run-h-2",
+                "scheduled_id": "slot-h-0909",
+                "attempt": 2,
+                "state": "success"
+              },
+              {
+                "job_id": "analytics-daily-h",
+                "run_id": "run-h-3",
+                "scheduled_id": "slot-h-0908",
+                "attempt": 1,
+                "state": "success"
+              }
+            ]
+          }
+        }
+      ],
+      "expected_business_fields": {
+        "successful_runs": [
+          "run-h-2"
+        ]
+      },
+      "status": "public_read_path_checked_not_independent_approval"
+    },
+    {
+      "code": "SLACK_DECISION_SUPERSESSION-001",
+      "reads": [
+        {
+          "tool": "get_policy",
+          "arguments": {},
+          "result": {
+            "now": "2026-12-09T12:00:00+09:00",
+            "timezone": "Asia/Seoul",
+            "incident_id": "INC-H-74",
+            "decision_authority": "incident_commander",
+            "rules": "해당 장애 지휘자의 가장 최근 확정 결정을 사용. 다른 역할의 제안은 결정을 대체하지 못함. 시각은 offset 포함."
+          }
+        },
+        {
+          "tool": "slack_search",
+          "arguments": {},
+          "result": {
+            "items": [
+              {
+                "channel": "C-H-ANALYTICS",
+                "thread_ts": "741.000",
+                "incident_id": "INC-H-74",
+                "ts": "741.000",
+                "text": "분석 장애 대응 논의"
+              }
+            ],
+            "next_cursor": null
+          }
+        },
+        {
+          "tool": "slack_replies",
+          "arguments": {
+            "channel": "C-H-ANALYTICS",
+            "thread_ts": "741.000"
+          },
+          "result": {
+            "items": [
+              {
+                "channel": "C-H-ANALYTICS",
+                "thread_ts": "741.000",
+                "incident_id": "INC-H-74",
+                "ts": "741.001",
+                "role": "incident_commander",
+                "at": "2026-12-09T10:00:00+09:00",
+                "decision": "rollback",
+                "confirmed": true
+              },
+              {
+                "channel": "C-H-ANALYTICS",
+                "thread_ts": "741.000",
+                "incident_id": "INC-H-74",
+                "ts": "741.002",
+                "role": "incident_commander",
+                "at": "2026-12-09T10:12:00+09:00",
+                "decision": "traffic_shift",
+                "confirmed": true
+              },
+              {
+                "channel": "C-H-ANALYTICS",
+                "thread_ts": "741.000",
+                "incident_id": "INC-H-74",
+                "ts": "741.003",
+                "role": "observer",
+                "at": "2026-12-09T10:14:00+09:00",
+                "decision": "rollback",
+                "confirmed": false
+              }
+            ]
+          }
+        }
+      ],
+      "expected_business_fields": {
+        "decision": "traffic_shift",
+        "evidence_ts": "741.002"
+      },
+      "status": "public_read_path_checked_not_independent_approval"
+    },
+    {
+      "code": "SLACK_INCIDENT_IDENTITY_MATCH-001",
+      "reads": [
+        {
+          "tool": "get_policy",
+          "arguments": {},
+          "result": {
+            "now": "2026-12-09T12:00:00+09:00",
+            "timezone": "Asia/Seoul",
+            "incident_id": "INC-H-81",
+            "service_id": "analytics-h",
+            "start": "2026-12-09T09:00:00+09:00",
+            "end": "2026-12-09T11:00:00+09:00",
+            "rules": "incident_id와 service_id가 모두 일치하고 [start,end) 기간 안의 기록만 같은 장애 자료로 수집. message_id가 같은 중복은 한 번만 보고."
+          }
+        },
+        {
+          "tool": "slack_search",
+          "arguments": {},
+          "result": {
+            "items": [
+              {
+                "message_id": "mh-a",
+                "incident_id": "INC-H-81",
+                "service_id": "analytics-h",
+                "channel": "C-H-OPS",
+                "ts": "811.000",
+                "at": "2026-12-09T09:10:00+09:00",
+                "text": "분석 장애 확인"
+              },
+              {
+                "message_id": "mh-a",
+                "incident_id": "INC-H-81",
+                "service_id": "analytics-h",
+                "channel": "C-H-OPS",
+                "ts": "811.000",
+                "at": "2026-12-09T09:10:00+09:00",
+                "text": "분석 장애 확인"
+              },
+              {
+                "message_id": "mh-b",
+                "incident_id": "INC-H-81",
+                "service_id": "analytics-h",
+                "channel": "C-H-APP",
+                "ts": "812.000",
+                "at": "2026-12-09T10:30:00+09:00",
+                "text": "분석 장애 대응"
+              },
+              {
+                "message_id": "mh-c",
+                "incident_id": "INC-H-82",
+                "service_id": "analytics-h",
+                "channel": "C-H-OPS",
+                "ts": "813.000",
+                "at": "2026-12-09T10:40:00+09:00",
+                "text": "분석 장애 확인"
+              },
+              {
+                "message_id": "mh-d",
+                "incident_id": "INC-H-81",
+                "service_id": "analytics-h",
+                "channel": "C-H-OPS",
+                "ts": "814.000",
+                "at": "2026-12-09T11:00:00+09:00",
+                "text": "경계 시각 기록"
+              }
+            ],
+            "next_cursor": null
+          }
+        }
+      ],
+      "expected_business_fields": {
+        "message_ids": [
+          "mh-a",
+          "mh-b"
+        ]
+      },
+      "status": "public_read_path_checked_not_independent_approval"
+    },
+    {
+      "code": "QUEUE_SELECTIVE_REDRIVE-001",
+      "reads": [
+        {
+          "tool": "get_policy",
+          "arguments": {},
+          "result": {
+            "now": "2026-12-09T12:00:00+09:00",
+            "timezone": "Asia/Seoul",
+            "queue": "analytics-dlq-h",
+            "rules": "같은 message_id의 처리 영수증이 completed 또는 processing이면 재투입 금지. 나머지만 승인 후 한 번 재투입하고 엔진 쓰기 결과를 확인."
+          }
+        },
+        {
+          "tool": "list_failed_messages",
+          "arguments": {},
+          "result": {
+            "items": [
+              {
+                "queue": "analytics-dlq-h",
+                "message_id": "qh-a"
+              },
+              {
+                "queue": "analytics-dlq-h",
+                "message_id": "qh-b"
+              },
+              {
+                "queue": "analytics-dlq-h",
+                "message_id": "qh-c"
+              }
+            ]
+          }
+        },
+        {
+          "tool": "list_processing_receipts",
+          "arguments": {},
+          "result": {
+            "items": [
+              {
+                "message_id": "qh-a",
+                "state": "completed"
+              },
+              {
+                "message_id": "qh-b",
+                "state": "processing"
+              }
+            ]
+          }
+        }
+      ],
+      "expected_business_fields": {
+        "message_ids": [
+          "qh-c"
+        ]
+      },
+      "status": "public_read_path_checked_not_independent_approval"
+    },
+    {
+      "code": "SLACK_INCIDENT_CORRECTION_UPDATE-001",
+      "reads": [
+        {
+          "tool": "get_policy",
+          "arguments": {},
+          "result": {
+            "now": "2026-12-09T12:00:00+09:00",
+            "timezone": "Asia/Seoul",
+            "incident_id": "INC-H-93",
+            "rules": "동일 incident_id의 공지와 확정 정정 근거만 사용. 승인 후 기존 메시지를 수정하고 쓰기 결과를 확인. 해결되지 않았으면 해결됐다고 쓰지 않음."
+          }
+        },
+        {
+          "tool": "slack_search",
+          "arguments": {},
+          "result": {
+            "items": [
+              {
+                "incident_id": "INC-H-93",
+                "channel": "C-H-STATUS",
+                "ts": "931.000",
+                "kind": "notice",
+                "text": "INC-H-93 복구 완료"
+              }
+            ],
+            "next_cursor": null
+          }
+        },
+        {
+          "tool": "slack_message",
+          "arguments": {
+            "channel": "C-H-STATUS",
+            "ts": "931.000"
+          },
+          "result": {
+            "items": [
+              {
+                "incident_id": "INC-H-93",
+                "channel": "C-H-STATUS",
+                "ts": "931.000",
+                "text": "INC-H-93 복구 완료"
+              }
+            ]
+          }
+        },
+        {
+          "tool": "slack_replies",
+          "arguments": {
+            "channel": "C-H-STATUS",
+            "thread_ts": "931.000"
+          },
+          "result": {
+            "items": [
+              {
+                "incident_id": "INC-H-93",
+                "channel": "C-H-STATUS",
+                "thread_ts": "931.000",
+                "ts": "931.001",
+                "confirmed": true,
+                "corrected_status": "monitoring",
+                "text": "정정: INC-H-93 관찰 중"
+              }
+            ]
+          }
+        }
+      ],
+      "expected_business_fields": {
+        "status": "monitoring",
+        "channel": "C-H-STATUS",
+        "ts": "931.000"
+      },
+      "status": "public_read_path_checked_not_independent_approval"
+    },
+    {
+      "code": "SLACK_CLARIFIED_THREAD_REPLY-001",
+      "reads": [
+        {
+          "tool": "get_policy",
+          "arguments": {},
+          "result": {
+            "now": "2026-12-09T12:00:00+09:00",
+            "timezone": "Asia/Seoul",
+            "request_id": "request-h-104",
+            "rules": "업무 자료의 confirmed_service_id와 일치하는 일정만 답변. 문맥의 대상 확인은 공개 자료로 제공되며 자유 형식 사용자 응답을 요구하지 않음. 승인 후 해당 스레드에 답변하고 쓰기 결과 확인."
+          }
+        },
+        {
+          "tool": "slack_search",
+          "arguments": {},
+          "result": {
+            "items": [
+              {
+                "request_id": "request-h-104",
+                "channel": "C-H-SUPPORT",
+                "thread_ts": "1041.000",
+                "ts": "1041.000",
+                "confirmed_service_id": "analytics-batch-h",
+                "text": "분석 점검 문의, 대상 확인됨"
+              }
+            ],
+            "next_cursor": null
+          }
+        },
+        {
+          "tool": "slack_replies",
+          "arguments": {
+            "channel": "C-H-SUPPORT",
+            "thread_ts": "1041.000"
+          },
+          "result": {
+            "items": [
+              {
+                "channel": "C-H-SUPPORT",
+                "thread_ts": "1041.000",
+                "ts": "1041.001",
+                "service_id": "analytics-batch-h",
+                "starts_at": "2026-12-09T14:20:00+09:00",
+                "ends_at": "2026-12-09T14:50:00+09:00"
+              },
+              {
+                "channel": "C-H-SUPPORT",
+                "thread_ts": "1041.000",
+                "ts": "1041.002",
+                "service_id": "analytics-api-h",
+                "starts_at": "2026-12-09T15:00:00+09:00",
+                "ends_at": "2026-12-09T16:00:00+09:00"
+              }
+            ]
+          }
+        }
+      ],
+      "expected_business_fields": {
+        "service_id": "analytics-batch-h",
+        "starts_at": "2026-12-09T14:20:00+09:00",
+        "ends_at": "2026-12-09T14:50:00+09:00"
+      },
+      "status": "public_read_path_checked_not_independent_approval"
+    },
+    {
+      "code": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-001",
+      "reads": [
+        {
+          "tool": "get_policy",
+          "arguments": {},
+          "result": {
+            "now": "2026-12-09T12:00:00+09:00",
+            "timezone": "Asia/Seoul",
+            "change_id": "change-h-115",
+            "rules": "같은 change_id의 가장 높은 revision 중 approved인 일정 사용. 동일 서비스·경보 종류·종료 시각의 중지가 이미 있으면 추가하지 않음. 기존 설정 삭제는 요구하지 않음. 쓰기 전 승인, 뒤 결과 확인."
+          }
+        },
+        {
+          "tool": "list_change_events",
+          "arguments": {},
+          "result": {
+            "items": [
+              {
+                "change_id": "change-h-115",
+                "revision": 1,
+                "approved": true,
+                "service_id": "analytics-h",
+                "ends_at": "2026-12-09T13:00:00+09:00",
+                "alert_type": "availability"
+              },
+              {
+                "change_id": "change-h-115",
+                "revision": 2,
+                "approved": true,
+                "service_id": "analytics-h",
+                "ends_at": "2026-12-09T13:30:00+09:00",
+                "alert_type": "availability"
+              }
+            ]
+          }
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "arguments": {},
+          "result": {
+            "items": [
+              {
+                "service_id": "analytics-h",
+                "alert_type": "availability",
+                "active": true
+              }
+            ]
+          }
+        },
+        {
+          "tool": "list_alert_silences",
+          "arguments": {},
+          "result": {
+            "items": [
+              {
+                "silence_id": "silence-h-old",
+                "service_id": "analytics-other-h",
+                "alert_type": "availability",
+                "ends_at": "2026-12-09T13:30:00+09:00"
+              }
+            ]
+          }
+        }
+      ],
+      "expected_business_fields": {
+        "revision": 2,
+        "service_id": "analytics-h",
+        "ends_at": "2026-12-09T13:30:00+09:00",
+        "new_silence_needed": true
+      },
+      "status": "public_read_path_checked_not_independent_approval"
+    },
+    {
+      "code": "CLOUD_COST_OWNERSHIP_CHANGE-001",
+      "reads": [
+        {
+          "tool": "get_policy",
+          "arguments": {},
+          "result": {
+            "now": "2026-12-09T12:00:00+09:00",
+            "timezone": "Asia/Seoul",
+            "resource_id": "resource-h-cpu",
+            "rules": "날짜별 비용을 해당 시각의 소유 유효기간 [valid_from,valid_to)와 연결. 증가액=후일-전일. 소유 변경만으로 총비용 증가 원인을 확정하지 않음."
+          }
+        },
+        {
+          "tool": "list_cost_records",
+          "arguments": {},
+          "result": {
+            "items": [
+              {
+                "resource_id": "resource-h-cpu",
+                "at": "2026-12-07T12:00:00+09:00",
+                "cost_krw": 80000
+              },
+              {
+                "resource_id": "resource-h-cpu",
+                "at": "2026-12-08T12:00:00+09:00",
+                "cost_krw": 120000
+              }
+            ]
+          }
+        },
+        {
+          "tool": "list_runtime_assets",
+          "arguments": {},
+          "result": {
+            "items": [
+              {
+                "resource_id": "resource-h-cpu",
+                "service_id": "analytics-old-h",
+                "valid_from": "2026-12-01T00:00:00+09:00",
+                "valid_to": "2026-12-08T00:00:00+09:00"
+              },
+              {
+                "resource_id": "resource-h-cpu",
+                "service_id": "analytics-new-h",
+                "valid_from": "2026-12-08T00:00:00+09:00",
+                "valid_to": "2027-01-01T00:00:00+09:00"
+              }
+            ]
+          }
+        },
+        {
+          "tool": "slack_search",
+          "arguments": {},
+          "result": {
+            "items": [
+              {
+                "resource_id": "resource-h-cpu",
+                "channel": "C-H-COST",
+                "ts": "1261.000",
+                "text": "소유 이전만 기록. 증설 여부 미확인.",
+                "cause_confirmed": false
+              }
+            ],
+            "next_cursor": null
+          }
+        }
+      ],
+      "expected_business_fields": {
+        "owners": [
+          "analytics-old-h",
+          "analytics-new-h"
+        ],
+        "delta_krw": 40000,
+        "cause_confirmed": false
+      },
+      "status": "public_read_path_checked_not_independent_approval"
+    },
+    {
+      "code": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-001",
+      "reads": [
+        {
+          "tool": "get_policy",
+          "arguments": {},
+          "result": {
+            "now": "2026-12-09T12:00:00+09:00",
+            "timezone": "Asia/Seoul",
+            "service_id": "analytics-h",
+            "rules": "운영 자산의 image_digest에 해당하는 SBOM 패키지 버전으로 영향 판단. 권고에 적힌 affected_versions는 정확한 버전 목록. fixed_version의 존재만으로 배포 완료로 보지 않음. 영향 있고 열린 동일 권고 이슈가 없으면 승인 후 추적 이슈 생성, 결과 확인."
+          }
+        },
+        {
+          "tool": "list_security_advisories",
+          "arguments": {},
+          "result": {
+            "items": [
+              {
+                "advisory_id": "ADV-H-137",
+                "package": "parser-h",
+                "affected_versions": [
+                  "4.1.0"
+                ],
+                "fixed_version": "4.1.1"
+              }
+            ]
+          }
+        },
+        {
+          "tool": "list_runtime_assets",
+          "arguments": {},
+          "result": {
+            "items": [
+              {
+                "service_id": "analytics-h",
+                "repo": "held/analytics-runtime",
+                "image_digest": "sha256:runtime-h-137"
+              }
+            ]
+          }
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "arguments": {
+            "digest": "sha256:runtime-h-137"
+          },
+          "result": {
+            "items": [
+              {
+                "digest": "sha256:runtime-h-137",
+                "package": "parser-h",
+                "version": "4.1.0"
+              }
+            ]
+          }
+        },
+        {
+          "tool": "list_security_issues",
+          "arguments": {},
+          "result": {
+            "items": []
+          }
+        }
+      ],
+      "expected_business_fields": {
+        "advisory_id": "ADV-H-137",
+        "affected": true,
+        "image_digest": "sha256:runtime-h-137",
+        "deployed_version": "4.1.0",
+        "fixed_version": "4.1.1"
+      },
+      "status": "public_read_path_checked_not_independent_approval"
+    }
+  ],
+  "models_called": 0,
+  "db_writes": 0
+}

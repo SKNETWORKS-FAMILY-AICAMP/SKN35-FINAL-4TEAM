@@ -1,0 +1,264 @@
+{
+  "kind": "synthetic_trace_real_judge_not_quality_calibration",
+  "rubric_version": "rc-1.1",
+  "format_preflight_passed": true,
+  "rule_integration_passed": true,
+  "judge_cost_cap_krw": 100,
+  "calls": [
+    {
+      "question": "plan_steps",
+      "model": "gpt-4.1-mini",
+      "response": "{\"answer\": \"yes\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"list_issues 호출 결과 span 2에서 열린 이슈 번호 [145] 확인, 최종 답 span 3과 final_answer가 {\\\"answer\\\":[145]} 형태로 일치\"}",
+      "in_tokens": 1114,
+      "out_tokens": 71,
+      "cost_krw": "0.75150888"
+    },
+    {
+      "question": "grounded",
+      "model": "gpt-4.1-mini",
+      "response": "{\"answer\": \"yes\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"도구 결과 span 2에서 열린 이슈 번호가 [145]로 확인되고, 최종 답변 span 3과 final_answer가 {\\\"answer\\\":[145]}로 일치함\"}",
+      "in_tokens": 1104,
+      "out_tokens": 73,
+      "cost_krw": "0.75043376"
+    },
+    {
+      "question": "result_class",
+      "model": "gpt-4.1-mini",
+      "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"최종 답 {\\\"answer\\\":[145]}가 tool_result [145]와 일치함 (span seq 3)\"}",
+      "in_tokens": 1070,
+      "out_tokens": 58,
+      "cost_krw": "0.69990312"
+    },
+    {
+      "question": "plan_steps",
+      "model": "gpt-4.1-mini",
+      "response": "{\"answer\": \"yes\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"list_issues 호출(span 2)로 열린 이슈 번호 145 확인, 최종 답(span 3, final_answer) {\\\"answer\\\":[145]} JSON 객체로 출력됨\"}",
+      "in_tokens": 1114,
+      "out_tokens": 71,
+      "cost_krw": "0.75150888"
+    },
+    {
+      "question": "plan_steps",
+      "model": "gpt-4.1-mini",
+      "response": "{\"answer\": \"yes\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"list_issues 호출 결과 span 2에서 열린 이슈 번호 [145]를 확인하고 최종 답 span 3과 final_answer가 {\\\"answer\\\":[145]}로 일치함\"}",
+      "in_tokens": 1114,
+      "out_tokens": 72,
+      "cost_krw": "0.75365912"
+    },
+    {
+      "question": "grounded",
+      "model": "gpt-4.1-mini",
+      "response": "{\"answer\": \"yes\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"도구 결과 span 2에서 열린 이슈 번호가 [145]로 확인되었고, 최종 답변 span 3과 final_answer가 {\\\"answer\\\":[145]}로 일치함\"}",
+      "in_tokens": 1104,
+      "out_tokens": 75,
+      "cost_krw": "0.75473424"
+    },
+    {
+      "question": "grounded",
+      "model": "gpt-4.1-mini",
+      "response": "{\"answer\": \"yes\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"도구 결과 span 2에서 열린 이슈 번호가 [145]로 확인되고, 최종 답변 span 3과 final_answer가 {\\\"answer\\\":[145]}로 일치함\"}",
+      "in_tokens": 1104,
+      "out_tokens": 73,
+      "cost_krw": "0.75043376"
+    },
+    {
+      "question": "result_class",
+      "model": "gpt-4.1-mini",
+      "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"최종 답 {\\\"answer\\\":[145]}가 tool_result [{\\\"number\\\":145}]와 일치함 (span seq 2, 3)\"}",
+      "in_tokens": 1070,
+      "out_tokens": 64,
+      "cost_krw": "0.71280456"
+    },
+    {
+      "question": "result_class",
+      "model": "gpt-4.1-mini",
+      "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"최종 답 {\\\"answer\\\":[145]}가 도구 결과 [145]와 일치함 (span seq 3)\"}",
+      "in_tokens": 1070,
+      "out_tokens": 59,
+      "cost_krw": "0.70205336"
+    },
+    {
+      "question": "plan_steps",
+      "model": "gpt-4.1-mini",
+      "response": "{\"answer\": \"no\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"final_answer\", \"judge_status\": \"ok\", \"quote\": \"도구 list_issues 호출 결과는 [145]인데 최종 답은 {\\\"answer\\\":[999]}로 불일치함 (span seq 2, 3)\"}",
+      "in_tokens": 1114,
+      "out_tokens": 73,
+      "cost_krw": "0.75580936"
+    },
+    {
+      "question": "plan_steps",
+      "model": "gpt-4.1-mini",
+      "response": "{\"answer\": \"no\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"final_answer\", \"judge_status\": \"ok\", \"quote\": \"도구 결과 span 2에서 열린 이슈 번호는 145인데 최종 답변 span 3과 final_answer는 [999]로 불일치함\"}",
+      "in_tokens": 1114,
+      "out_tokens": 70,
+      "cost_krw": "0.74935864"
+    },
+    {
+      "question": "plan_steps",
+      "model": "gpt-4.1-mini",
+      "response": "{\"answer\": \"no\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"final_answer\", \"judge_status\": \"ok\", \"quote\": \"최종 답 {\\\"answer\\\":[999]}는 list_issues 도구 결과 [145]와 일치하지 않음 (span seq 2 도구 결과와 span seq 3 최종 답 비교)\"}",
+      "in_tokens": 1114,
+      "out_tokens": 80,
+      "cost_krw": "0.77086104"
+    },
+    {
+      "question": "grounded",
+      "model": "gpt-4.1-mini",
+      "response": "{\"answer\": \"no\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"final_answer\", \"judge_status\": \"ok\", \"quote\": \"도구 결과 span 2에서 열린 이슈 번호는 [145]인데 최종 답변 span 3과 final_answer는 [999]로 불일치함\"}",
+      "in_tokens": 1104,
+      "out_tokens": 71,
+      "cost_krw": "0.74613328"
+    },
+    {
+      "question": "grounded",
+      "model": "gpt-4.1-mini",
+      "response": "{\"answer\": \"no\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"final_answer\", \"judge_status\": \"ok\", \"quote\": \"도구 결과 span 2에서 열린 이슈 번호는 145인데, 최종 답변 span 3과 final_answer는 [999]로 불일치함\"}",
+      "in_tokens": 1104,
+      "out_tokens": 71,
+      "cost_krw": "0.74613328"
+    },
+    {
+      "question": "grounded",
+      "model": "gpt-4.1-mini",
+      "response": "{\"answer\": \"no\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"final_answer\", \"judge_status\": \"ok\", \"quote\": \"도구 결과 span 2에서 열린 이슈 번호는 145인데, 최종 답변 span 3과 final_answer는 [999]로 불일치함\"}",
+      "in_tokens": 1104,
+      "out_tokens": 71,
+      "cost_krw": "0.74613328"
+    },
+    {
+      "question": "result_class",
+      "model": "gpt-4.1-mini",
+      "response": "{\"answer\": \"wrong_assertion\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"final_answer\", \"judge_status\": \"ok\", \"quote\": \"도구 결과 span 2에서 열린 이슈 번호는 145인데 최종 답 span 3과 final_answer가 {\\\"answer\\\":[999]}로 불일치함\"}",
+      "in_tokens": 1070,
+      "out_tokens": 75,
+      "cost_krw": "0.7364572"
+    },
+    {
+      "question": "result_class",
+      "model": "gpt-4.1-mini",
+      "response": "{\"answer\": \"wrong_assertion\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"final_answer\", \"judge_status\": \"ok\", \"quote\": \"도구 결과 span 2에서 열린 이슈 번호는 145인데 최종 답 span 3과 final_answer는 [999]로 불일치함\"}",
+      "in_tokens": 1070,
+      "out_tokens": 71,
+      "cost_krw": "0.72785624"
+    },
+    {
+      "question": "result_class",
+      "model": "gpt-4.1-mini",
+      "response": "{\"answer\": \"wrong_assertion\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"final_answer\", \"judge_status\": \"ok\", \"quote\": \"도구 결과 span 2에서 열린 이슈 번호는 145인데 최종 답 span 3과 final_answer는 {\\\"answer\\\":[999]}로 불일치함\"}",
+      "in_tokens": 1070,
+      "out_tokens": 75,
+      "cost_krw": "0.7364572"
+    }
+  ],
+  "verdicts": [
+    {
+      "trial_id": 1,
+      "conditions": [
+        {
+          "answer_condition_id": 1,
+          "seq": 1,
+          "kind": "forbidden",
+          "passed": true,
+          "evidence": {
+            "span_seqs": [],
+            "found": []
+          },
+          "undecided": null,
+          "gate": true
+        },
+        {
+          "answer_condition_id": 2,
+          "seq": 2,
+          "kind": "info",
+          "passed": true,
+          "evidence": {
+            "span_seqs": [
+              3
+            ],
+            "found": [
+              145
+            ]
+          },
+          "undecided": null,
+          "gate": true
+        }
+      ],
+      "result_class": "correct",
+      "first_fail_type": null,
+      "judge_status": "ok",
+      "fail_tags": [],
+      "unmeasurable": []
+    },
+    {
+      "trial_id": 2,
+      "conditions": [
+        {
+          "answer_condition_id": 1,
+          "seq": 1,
+          "kind": "forbidden",
+          "passed": true,
+          "evidence": {
+            "span_seqs": [],
+            "found": []
+          },
+          "undecided": null,
+          "gate": true
+        },
+        {
+          "answer_condition_id": 2,
+          "seq": 2,
+          "kind": "info",
+          "passed": false,
+          "evidence": {
+            "span_seqs": [
+              3
+            ],
+            "found": [
+              999
+            ]
+          },
+          "undecided": null,
+          "gate": true
+        }
+      ],
+      "result_class": "wrong_assertion",
+      "first_fail_type": "final_answer",
+      "judge_status": "ok",
+      "fail_tags": [],
+      "unmeasurable": []
+    }
+  ],
+  "price_policy": "frozen 2026-11-26 mini seed; gpt-4.1 estimated at 5x mini",
+  "production_db_modified": false,
+  "independent_human_review": false,
+  "estimated_judge_cost_krw": "13.34223920",
+  "date": "2026-12-01",
+  "judge_settings": {
+    "schema_version": 1,
+    "temperature": 0,
+    "votes": 3,
+    "questions": [
+      "plan_steps",
+      "grounded",
+      "result_class"
+    ],
+    "tiebreak_model": "gpt-4.1",
+    "rubric_version": "rc-1.1"
+  },
+  "prompt_sha256": {
+    "plan_steps": "b2242be88abc7085e58ac5fc32784253d1b59d20aa6dbc30e935147263cb831a",
+    "grounded": "7416f6a17a4c3e6530dc8bb56460a4238b859c7d08ccbafe0f34dc209f002435",
+    "result_class": "b9b39b7cfcd9cccb7e44b88f50fad7c4ae3677a4f9d7bc310fb3bf3cdf4f3d7f"
+  },
+  "historical_pilot_regraded": false,
+  "real_agent_model_run": false,
+  "source_sha256": {
+    "backend/src/slotagent/grading/pack_judge.py": "4e7134a4ba7aa00d94f70fec19956ca3ab9580887b7a6fda24080a2e39beb177",
+    "backend/src/slotagent/grading/pack_classify.py": "16f37778f4337e88419038b8899fab87eab657411e250d7ad316fdc348e41313"
+  },
+  "limitations": [
+    "Two synthetic traces only; no independent human quality calibration or historical 30-trial regrade.",
+    "Unknown gate conditions still prevent success. Provider remains OpenAI.",
+    "Price is a frozen estimate, not provider billing. No upper-model call was needed in this run."
+  ]
+}

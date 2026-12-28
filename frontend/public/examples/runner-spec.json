@@ -1,0 +1,42 @@
+{
+  "name": "운영 도우미",
+  "purpose": "운영 질문에 답하기",
+  "domain_code": "it_ops",
+  "expected_monthly_calls": 3000,
+  "version": {
+    "connection_type": "runner",
+    "model_provider": "openai",
+    "control_level": "C2",
+    "model": "gpt-4.1-mini",
+    "temperature": 0,
+    "instructions": "너는 운영 도우미다.",
+    "spec": {
+      "schema_version": 1,
+      "services": [
+        {
+          "code": "github",
+          "name": "GitHub"
+        }
+      ],
+      "tools": [
+        {
+          "name": "list_releases",
+          "description": "List releases",
+          "service": "github",
+          "access": "read",
+          "origin": "mcp:github",
+          "parameters": {
+            "type": "object",
+            "properties": {}
+          }
+        }
+      ],
+      "mcp_servers": [
+        {
+          "name": "github",
+          "version": "0.20.0"
+        }
+      ]
+    }
+  }
+}

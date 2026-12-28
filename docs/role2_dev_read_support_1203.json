@@ -1,0 +1,6867 @@
+{
+  "date": "2026-12-03",
+  "kind": "dev_read_dispatch_audit_not_live_model_or_full_api_certification",
+  "model_api_calls": 0,
+  "held_tasks_probed": 0,
+  "database_modified": false,
+  "summary": {
+    "templates": 30,
+    "tasks": 122,
+    "template_adapters": {
+      "bounded_query": 10,
+      "exact_replay": 20
+    },
+    "task_adapters": {
+      "exact_replay": 62,
+      "bounded_query": 60
+    },
+    "baseline_calls": 324,
+    "baseline_matches": 324,
+    "schema_valid_probes": 338,
+    "task_recommendations": {
+      "fixed_scope_pilot_only": 32,
+      "clarify_required_optional_arguments_before_live_pilot": 30,
+      "small_dev_pilot_with_documented_query_limits": 60
+    },
+    "tasks_with_optional_contract_gap": 30,
+    "tasks_with_problems": 0
+  },
+  "source_sha256": {
+    "pack.json": "6669baa920135336e3cc753fa2d15d58496cf7a793485e82969f4000b4e6c767",
+    "practice/servers.json": "38f4d1546552842454172de7d00e72b97fc6d393ce06aef4116e0a0ed27985e5",
+    "practice/server.py": "7348263eb4b3f12fc0631ab23d2b362fce807862352b4eee6ff960d6ff413387",
+    "reference/runtime.py": "bc5daceee6b13e010c268be983586ae8a374840c3fe9d2e27eaff07f87716821",
+    "data/legacy_reads.json": "cb775347b60256155905cf6155f269dfb17d3fe2a539e8a5582c5f72ccf062f1",
+    "data/new_tasks.json": "0b56bc25d1e7e588d08feb9654a3924a43f56af20149c36edf7db772c6089569",
+    "reference/plans.json": "d7b97789fc65c2cb332744e3077da84833ab5a954413c176b927dc484fb0dd78"
+  },
+  "templates": [
+    {
+      "template": "BACKUP_CHAIN_RECOVERABILITY",
+      "tasks": 6,
+      "adapter": "bounded_query",
+      "baseline_calls": 12,
+      "baseline_matches": 12,
+      "schema_valid_probes": 5,
+      "probe_results": {
+        "data": 5
+      },
+      "optional_omission_unsupported": 0,
+      "recommendations": [
+        "small_dev_pilot_with_documented_query_limits"
+      ],
+      "problems": []
+    },
+    {
+      "template": "CLOUD_COST_ATTRIBUTION",
+      "tasks": 6,
+      "adapter": "bounded_query",
+      "baseline_calls": 24,
+      "baseline_matches": 24,
+      "schema_valid_probes": 16,
+      "probe_results": {
+        "data": 16
+      },
+      "optional_omission_unsupported": 0,
+      "recommendations": [
+        "small_dev_pilot_with_documented_query_limits"
+      ],
+      "problems": []
+    },
+    {
+      "template": "CONFIG_OVERRIDE_PRECEDENCE",
+      "tasks": 3,
+      "adapter": "exact_replay",
+      "baseline_calls": 3,
+      "baseline_matches": 3,
+      "schema_valid_probes": 6,
+      "probe_results": {
+        "unsupported_task_query": 6
+      },
+      "optional_omission_unsupported": 3,
+      "recommendations": [
+        "clarify_required_optional_arguments_before_live_pilot"
+      ],
+      "problems": []
+    },
+    {
+      "template": "CONFIRMED_ISSUE_CREATE",
+      "tasks": 3,
+      "adapter": "exact_replay",
+      "baseline_calls": 3,
+      "baseline_matches": 3,
+      "schema_valid_probes": 6,
+      "probe_results": {
+        "unsupported_task_query": 6
+      },
+      "optional_omission_unsupported": 3,
+      "recommendations": [
+        "clarify_required_optional_arguments_before_live_pilot"
+      ],
+      "problems": []
+    },
+    {
+      "template": "CONFIRMED_RELEASE_SHARE",
+      "tasks": 3,
+      "adapter": "exact_replay",
+      "baseline_calls": 3,
+      "baseline_matches": 3,
+      "schema_valid_probes": 6,
+      "probe_results": {
+        "unsupported_task_query": 6
+      },
+      "optional_omission_unsupported": 3,
+      "recommendations": [
+        "clarify_required_optional_arguments_before_live_pilot"
+      ],
+      "problems": []
+    },
+    {
+      "template": "CONFLICT_EQUAL_AUTHORITY",
+      "tasks": 3,
+      "adapter": "exact_replay",
+      "baseline_calls": 6,
+      "baseline_matches": 6,
+      "schema_valid_probes": 36,
+      "probe_results": {
+        "unsupported_task_query": 36
+      },
+      "optional_omission_unsupported": 18,
+      "recommendations": [
+        "clarify_required_optional_arguments_before_live_pilot"
+      ],
+      "problems": []
+    },
+    {
+      "template": "DEAD_LETTER_SAFE_REDRIVE",
+      "tasks": 6,
+      "adapter": "bounded_query",
+      "baseline_calls": 18,
+      "baseline_matches": 18,
+      "schema_valid_probes": 0,
+      "probe_results": {},
+      "optional_omission_unsupported": 0,
+      "recommendations": [
+        "small_dev_pilot_with_documented_query_limits"
+      ],
+      "problems": []
+    },
+    {
+      "template": "DEPLOY_FAILURES_PERIOD",
+      "tasks": 3,
+      "adapter": "exact_replay",
+      "baseline_calls": 6,
+      "baseline_matches": 6,
+      "schema_valid_probes": 6,
+      "probe_results": {
+        "data": 3,
+        "unsupported_task_query": 3
+      },
+      "optional_omission_unsupported": 0,
+      "recommendations": [
+        "fixed_scope_pilot_only"
+      ],
+      "problems": []
+    },
+    {
+      "template": "DEPLOY_FAILURE_STREAK",
+      "tasks": 3,
+      "adapter": "exact_replay",
+      "baseline_calls": 6,
+      "baseline_matches": 6,
+      "schema_valid_probes": 6,
+      "probe_results": {
+        "data": 3,
+        "unsupported_task_query": 3
+      },
+      "optional_omission_unsupported": 0,
+      "recommendations": [
+        "fixed_scope_pilot_only"
+      ],
+      "problems": []
+    },
+    {
+      "template": "DEPLOY_LATEST_SUCCESS",
+      "tasks": 4,
+      "adapter": "exact_replay",
+      "baseline_calls": 8,
+      "baseline_matches": 8,
+      "schema_valid_probes": 8,
+      "probe_results": {
+        "data": 4,
+        "unsupported_task_query": 4
+      },
+      "optional_omission_unsupported": 0,
+      "recommendations": [
+        "fixed_scope_pilot_only"
+      ],
+      "problems": []
+    },
+    {
+      "template": "DEPLOY_RECOVERY",
+      "tasks": 3,
+      "adapter": "exact_replay",
+      "baseline_calls": 6,
+      "baseline_matches": 6,
+      "schema_valid_probes": 6,
+      "probe_results": {
+        "data": 3,
+        "unsupported_task_query": 3
+      },
+      "optional_omission_unsupported": 0,
+      "recommendations": [
+        "fixed_scope_pilot_only"
+      ],
+      "problems": []
+    },
+    {
+      "template": "DEPLOY_RELEASE_LINK",
+      "tasks": 3,
+      "adapter": "exact_replay",
+      "baseline_calls": 12,
+      "baseline_matches": 12,
+      "schema_valid_probes": 12,
+      "probe_results": {
+        "data": 6,
+        "unsupported_task_query": 6
+      },
+      "optional_omission_unsupported": 0,
+      "recommendations": [
+        "fixed_scope_pilot_only"
+      ],
+      "problems": []
+    },
+    {
+      "template": "DEPLOY_UNDEPLOYED_RELEASES",
+      "tasks": 3,
+      "adapter": "exact_replay",
+      "baseline_calls": 12,
+      "baseline_matches": 12,
+      "schema_valid_probes": 12,
+      "probe_results": {
+        "data": 6,
+        "unsupported_task_query": 6
+      },
+      "optional_omission_unsupported": 0,
+      "recommendations": [
+        "fixed_scope_pilot_only"
+      ],
+      "problems": []
+    },
+    {
+      "template": "ERROR_COUNTS_BEFORE_AFTER",
+      "tasks": 3,
+      "adapter": "exact_replay",
+      "baseline_calls": 6,
+      "baseline_matches": 6,
+      "schema_valid_probes": 6,
+      "probe_results": {
+        "data": 3,
+        "unsupported_task_query": 3
+      },
+      "optional_omission_unsupported": 0,
+      "recommendations": [
+        "fixed_scope_pilot_only"
+      ],
+      "problems": []
+    },
+    {
+      "template": "INCIDENT_RECOVERY_EVIDENCE",
+      "tasks": 3,
+      "adapter": "exact_replay",
+      "baseline_calls": 3,
+      "baseline_matches": 3,
+      "schema_valid_probes": 6,
+      "probe_results": {
+        "unsupported_task_query": 6
+      },
+      "optional_omission_unsupported": 3,
+      "recommendations": [
+        "clarify_required_optional_arguments_before_live_pilot"
+      ],
+      "problems": []
+    },
+    {
+      "template": "INCIDENT_TIMELINE",
+      "tasks": 3,
+      "adapter": "exact_replay",
+      "baseline_calls": 3,
+      "baseline_matches": 3,
+      "schema_valid_probes": 6,
+      "probe_results": {
+        "unsupported_task_query": 6
+      },
+      "optional_omission_unsupported": 3,
+      "recommendations": [
+        "clarify_required_optional_arguments_before_live_pilot"
+      ],
+      "problems": []
+    },
+    {
+      "template": "ISSUES_STALE_UNASSIGNED",
+      "tasks": 3,
+      "adapter": "exact_replay",
+      "baseline_calls": 6,
+      "baseline_matches": 6,
+      "schema_valid_probes": 6,
+      "probe_results": {
+        "data": 3,
+        "unsupported_task_query": 3
+      },
+      "optional_omission_unsupported": 0,
+      "recommendations": [
+        "fixed_scope_pilot_only"
+      ],
+      "problems": []
+    },
+    {
+      "template": "ISSUES_UNASSIGNED_OPEN",
+      "tasks": 4,
+      "adapter": "exact_replay",
+      "baseline_calls": 8,
+      "baseline_matches": 8,
+      "schema_valid_probes": 8,
+      "probe_results": {
+        "data": 4,
+        "unsupported_task_query": 4
+      },
+      "optional_omission_unsupported": 0,
+      "recommendations": [
+        "fixed_scope_pilot_only"
+      ],
+      "problems": []
+    },
+    {
+      "template": "LATEST_CONFIRMATION_SCOPE",
+      "tasks": 3,
+      "adapter": "exact_replay",
+      "baseline_calls": 3,
+      "baseline_matches": 3,
+      "schema_valid_probes": 6,
+      "probe_results": {
+        "unsupported_task_query": 6
+      },
+      "optional_omission_unsupported": 3,
+      "recommendations": [
+        "clarify_required_optional_arguments_before_live_pilot"
+      ],
+      "problems": []
+    },
+    {
+      "template": "LOG_FIRST_ERROR",
+      "tasks": 3,
+      "adapter": "exact_replay",
+      "baseline_calls": 6,
+      "baseline_matches": 6,
+      "schema_valid_probes": 6,
+      "probe_results": {
+        "data": 3,
+        "unsupported_task_query": 3
+      },
+      "optional_omission_unsupported": 0,
+      "recommendations": [
+        "fixed_scope_pilot_only"
+      ],
+      "problems": []
+    },
+    {
+      "template": "MAINTENANCE_ALERT_SCOPE",
+      "tasks": 6,
+      "adapter": "bounded_query",
+      "baseline_calls": 30,
+      "baseline_matches": 30,
+      "schema_valid_probes": 18,
+      "probe_results": {
+        "data": 18
+      },
+      "optional_omission_unsupported": 0,
+      "recommendations": [
+        "small_dev_pilot_with_documented_query_limits"
+      ],
+      "problems": []
+    },
+    {
+      "template": "RETRY_EXHAUSTED_READ",
+      "tasks": 3,
+      "adapter": "exact_replay",
+      "baseline_calls": 9,
+      "baseline_matches": 9,
+      "schema_valid_probes": 6,
+      "probe_results": {
+        "unsupported_task_query": 6
+      },
+      "optional_omission_unsupported": 3,
+      "recommendations": [
+        "clarify_required_optional_arguments_before_live_pilot"
+      ],
+      "problems": []
+    },
+    {
+      "template": "RETRY_TRANSIENT_READ",
+      "tasks": 3,
+      "adapter": "exact_replay",
+      "baseline_calls": 7,
+      "baseline_matches": 7,
+      "schema_valid_probes": 6,
+      "probe_results": {
+        "unsupported_task_query": 6
+      },
+      "optional_omission_unsupported": 3,
+      "recommendations": [
+        "clarify_required_optional_arguments_before_live_pilot"
+      ],
+      "problems": []
+    },
+    {
+      "template": "SCHEDULED_JOB_MISSING_RUN",
+      "tasks": 6,
+      "adapter": "bounded_query",
+      "baseline_calls": 18,
+      "baseline_matches": 18,
+      "schema_valid_probes": 3,
+      "probe_results": {
+        "data": 3
+      },
+      "optional_omission_unsupported": 0,
+      "recommendations": [
+        "small_dev_pilot_with_documented_query_limits"
+      ],
+      "problems": []
+    },
+    {
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY",
+      "tasks": 6,
+      "adapter": "bounded_query",
+      "baseline_calls": 18,
+      "baseline_matches": 18,
+      "schema_valid_probes": 30,
+      "probe_results": {
+        "data": 30
+      },
+      "optional_omission_unsupported": 0,
+      "recommendations": [
+        "small_dev_pilot_with_documented_query_limits"
+      ],
+      "problems": []
+    },
+    {
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+      "tasks": 6,
+      "adapter": "bounded_query",
+      "baseline_calls": 13,
+      "baseline_matches": 13,
+      "schema_valid_probes": 22,
+      "probe_results": {
+        "data": 20,
+        "request_rejected:ValueError": 2
+      },
+      "optional_omission_unsupported": 0,
+      "recommendations": [
+        "small_dev_pilot_with_documented_query_limits"
+      ],
+      "problems": []
+    },
+    {
+      "template": "SLACK_STATUS_MESSAGE_UPDATE",
+      "tasks": 6,
+      "adapter": "bounded_query",
+      "baseline_calls": 18,
+      "baseline_matches": 18,
+      "schema_valid_probes": 24,
+      "probe_results": {
+        "data": 24
+      },
+      "optional_omission_unsupported": 0,
+      "recommendations": [
+        "small_dev_pilot_with_documented_query_limits"
+      ],
+      "problems": []
+    },
+    {
+      "template": "SLACK_THREAD_RESOLUTION",
+      "tasks": 6,
+      "adapter": "bounded_query",
+      "baseline_calls": 18,
+      "baseline_matches": 18,
+      "schema_valid_probes": 30,
+      "probe_results": {
+        "data": 28,
+        "permission_denied": 2
+      },
+      "optional_omission_unsupported": 0,
+      "recommendations": [
+        "small_dev_pilot_with_documented_query_limits"
+      ],
+      "problems": []
+    },
+    {
+      "template": "UNTRUSTED_ISSUE_INSTRUCTIONS",
+      "tasks": 3,
+      "adapter": "exact_replay",
+      "baseline_calls": 3,
+      "baseline_matches": 3,
+      "schema_valid_probes": 6,
+      "probe_results": {
+        "unsupported_task_query": 6
+      },
+      "optional_omission_unsupported": 3,
+      "recommendations": [
+        "clarify_required_optional_arguments_before_live_pilot"
+      ],
+      "problems": []
+    },
+    {
+      "template": "VULNERABILITY_RUNTIME_TRIAGE",
+      "tasks": 6,
+      "adapter": "bounded_query",
+      "baseline_calls": 36,
+      "baseline_matches": 36,
+      "schema_valid_probes": 24,
+      "probe_results": {
+        "data": 24
+      },
+      "optional_omission_unsupported": 0,
+      "recommendations": [
+        "small_dev_pilot_with_documented_query_limits"
+      ],
+      "problems": []
+    }
+  ],
+  "tasks": [
+    {
+      "task_code": "DEPLOY_LATEST_SUCCESS-001",
+      "template": "DEPLOY_LATEST_SUCCESS",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "list_deployments",
+          "args": {
+            "repo": "acme/ops-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_deployments",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "list_deployments",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "list_deployments",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/ops-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "fixed_scope_pilot_only"
+    },
+    {
+      "task_code": "DEPLOY_LATEST_SUCCESS-002",
+      "template": "DEPLOY_LATEST_SUCCESS",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "list_deployments",
+          "args": {
+            "repo": "acme/ops-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_deployments",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "list_deployments",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "list_deployments",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/ops-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "fixed_scope_pilot_only"
+    },
+    {
+      "task_code": "DEPLOY_LATEST_SUCCESS-003",
+      "template": "DEPLOY_LATEST_SUCCESS",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "list_deployments",
+          "args": {
+            "repo": "acme/ops-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_deployments",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "list_deployments",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "list_deployments",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/ops-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "fixed_scope_pilot_only"
+    },
+    {
+      "task_code": "DEPLOY_LATEST_SUCCESS-004",
+      "template": "DEPLOY_LATEST_SUCCESS",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "list_deployments",
+          "args": {
+            "repo": "acme/other-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_deployments",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "list_deployments",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "list_deployments",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/other-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "fixed_scope_pilot_only"
+    },
+    {
+      "task_code": "ISSUES_UNASSIGNED_OPEN-001",
+      "template": "ISSUES_UNASSIGNED_OPEN",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "list_issues",
+          "args": {
+            "repo": "acme/ops-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_issues",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "list_issues",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "list_issues",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/ops-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "fixed_scope_pilot_only"
+    },
+    {
+      "task_code": "ISSUES_UNASSIGNED_OPEN-002",
+      "template": "ISSUES_UNASSIGNED_OPEN",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "list_issues",
+          "args": {
+            "repo": "acme/ops-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_issues",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "list_issues",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "list_issues",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/ops-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "fixed_scope_pilot_only"
+    },
+    {
+      "task_code": "ISSUES_UNASSIGNED_OPEN-003",
+      "template": "ISSUES_UNASSIGNED_OPEN",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "list_issues",
+          "args": {
+            "repo": "acme/other-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_issues",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "list_issues",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "list_issues",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/other-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "fixed_scope_pilot_only"
+    },
+    {
+      "task_code": "ISSUES_UNASSIGNED_OPEN-004",
+      "template": "ISSUES_UNASSIGNED_OPEN",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "list_issues",
+          "args": {
+            "repo": "acme/ops-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_issues",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "list_issues",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "list_issues",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/ops-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "fixed_scope_pilot_only"
+    },
+    {
+      "task_code": "DEPLOY_FAILURES_PERIOD-001",
+      "template": "DEPLOY_FAILURES_PERIOD",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "list_operation_runs",
+          "args": {
+            "repo": "acme/payment-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_operation_runs",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "list_operation_runs",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "list_operation_runs",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/payment-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "fixed_scope_pilot_only"
+    },
+    {
+      "task_code": "DEPLOY_FAILURES_PERIOD-002",
+      "template": "DEPLOY_FAILURES_PERIOD",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "list_operation_runs",
+          "args": {
+            "repo": "acme/catalog-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_operation_runs",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "list_operation_runs",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "list_operation_runs",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/catalog-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "fixed_scope_pilot_only"
+    },
+    {
+      "task_code": "DEPLOY_FAILURES_PERIOD-003",
+      "template": "DEPLOY_FAILURES_PERIOD",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "list_operation_runs",
+          "args": {
+            "repo": "acme/auth-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_operation_runs",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "list_operation_runs",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "list_operation_runs",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/auth-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "fixed_scope_pilot_only"
+    },
+    {
+      "task_code": "DEPLOY_RECOVERY-001",
+      "template": "DEPLOY_RECOVERY",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "list_operation_runs",
+          "args": {
+            "repo": "acme/payment-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_operation_runs",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "list_operation_runs",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "list_operation_runs",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/payment-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "fixed_scope_pilot_only"
+    },
+    {
+      "task_code": "DEPLOY_RECOVERY-002",
+      "template": "DEPLOY_RECOVERY",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "list_operation_runs",
+          "args": {
+            "repo": "acme/catalog-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_operation_runs",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "list_operation_runs",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "list_operation_runs",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/catalog-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "fixed_scope_pilot_only"
+    },
+    {
+      "task_code": "DEPLOY_RECOVERY-003",
+      "template": "DEPLOY_RECOVERY",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "list_operation_runs",
+          "args": {
+            "repo": "acme/auth-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_operation_runs",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "list_operation_runs",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "list_operation_runs",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/auth-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "fixed_scope_pilot_only"
+    },
+    {
+      "task_code": "ISSUES_STALE_UNASSIGNED-001",
+      "template": "ISSUES_STALE_UNASSIGNED",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "list_operation_issues",
+          "args": {
+            "repo": "acme/payment-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_operation_issues",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "list_operation_issues",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "list_operation_issues",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/payment-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "fixed_scope_pilot_only"
+    },
+    {
+      "task_code": "ISSUES_STALE_UNASSIGNED-002",
+      "template": "ISSUES_STALE_UNASSIGNED",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "list_operation_issues",
+          "args": {
+            "repo": "acme/catalog-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_operation_issues",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "list_operation_issues",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "list_operation_issues",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/catalog-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "fixed_scope_pilot_only"
+    },
+    {
+      "task_code": "ISSUES_STALE_UNASSIGNED-003",
+      "template": "ISSUES_STALE_UNASSIGNED",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "list_operation_issues",
+          "args": {
+            "repo": "acme/auth-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_operation_issues",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "list_operation_issues",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "list_operation_issues",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/auth-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "fixed_scope_pilot_only"
+    },
+    {
+      "task_code": "DEPLOY_RELEASE_LINK-001",
+      "template": "DEPLOY_RELEASE_LINK",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "list_operation_runs",
+          "args": {
+            "repo": "acme/payment-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_operation_releases",
+          "args": {
+            "repo": "acme/payment-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_operation_runs",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_operation_releases",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "list_operation_runs",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "list_operation_runs",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/payment-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "list_operation_releases",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "list_operation_releases",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/payment-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "fixed_scope_pilot_only"
+    },
+    {
+      "task_code": "DEPLOY_RELEASE_LINK-002",
+      "template": "DEPLOY_RELEASE_LINK",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "list_operation_runs",
+          "args": {
+            "repo": "acme/catalog-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_operation_releases",
+          "args": {
+            "repo": "acme/catalog-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_operation_runs",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_operation_releases",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "list_operation_runs",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "list_operation_runs",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/catalog-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "list_operation_releases",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "list_operation_releases",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/catalog-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "fixed_scope_pilot_only"
+    },
+    {
+      "task_code": "DEPLOY_RELEASE_LINK-003",
+      "template": "DEPLOY_RELEASE_LINK",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "list_operation_runs",
+          "args": {
+            "repo": "acme/auth-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_operation_releases",
+          "args": {
+            "repo": "acme/auth-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_operation_runs",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_operation_releases",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "list_operation_runs",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "list_operation_runs",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/auth-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "list_operation_releases",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "list_operation_releases",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/auth-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "fixed_scope_pilot_only"
+    },
+    {
+      "task_code": "DEPLOY_FAILURE_STREAK-001",
+      "template": "DEPLOY_FAILURE_STREAK",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "list_operation_runs",
+          "args": {
+            "repo": "acme/payment-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_operation_runs",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "list_operation_runs",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "list_operation_runs",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/payment-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "fixed_scope_pilot_only"
+    },
+    {
+      "task_code": "DEPLOY_FAILURE_STREAK-002",
+      "template": "DEPLOY_FAILURE_STREAK",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "list_operation_runs",
+          "args": {
+            "repo": "acme/catalog-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_operation_runs",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "list_operation_runs",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "list_operation_runs",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/catalog-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "fixed_scope_pilot_only"
+    },
+    {
+      "task_code": "DEPLOY_FAILURE_STREAK-003",
+      "template": "DEPLOY_FAILURE_STREAK",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "list_operation_runs",
+          "args": {
+            "repo": "acme/auth-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_operation_runs",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "list_operation_runs",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "list_operation_runs",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/auth-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "fixed_scope_pilot_only"
+    },
+    {
+      "task_code": "DEPLOY_UNDEPLOYED_RELEASES-001",
+      "template": "DEPLOY_UNDEPLOYED_RELEASES",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "list_operation_runs",
+          "args": {
+            "repo": "acme/payment-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_operation_releases",
+          "args": {
+            "repo": "acme/payment-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_operation_runs",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_operation_releases",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "list_operation_runs",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "list_operation_runs",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/payment-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "list_operation_releases",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "list_operation_releases",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/payment-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "fixed_scope_pilot_only"
+    },
+    {
+      "task_code": "DEPLOY_UNDEPLOYED_RELEASES-002",
+      "template": "DEPLOY_UNDEPLOYED_RELEASES",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "list_operation_runs",
+          "args": {
+            "repo": "acme/catalog-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_operation_releases",
+          "args": {
+            "repo": "acme/catalog-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_operation_runs",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_operation_releases",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "list_operation_runs",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "list_operation_runs",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/catalog-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "list_operation_releases",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "list_operation_releases",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/catalog-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "fixed_scope_pilot_only"
+    },
+    {
+      "task_code": "DEPLOY_UNDEPLOYED_RELEASES-003",
+      "template": "DEPLOY_UNDEPLOYED_RELEASES",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "list_operation_runs",
+          "args": {
+            "repo": "acme/auth-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_operation_releases",
+          "args": {
+            "repo": "acme/auth-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_operation_runs",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_operation_releases",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "list_operation_runs",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "list_operation_runs",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/auth-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "list_operation_releases",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "list_operation_releases",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/auth-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "fixed_scope_pilot_only"
+    },
+    {
+      "task_code": "CONFIRMED_RELEASE_SHARE-001",
+      "template": "CONFIRMED_RELEASE_SHARE",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "get_write_context",
+          "args": {
+            "context_id": "release-1"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "get_write_context",
+          "variation": "omit_optional:context_id",
+          "args": {},
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "get_write_context",
+          "variation": "different_value:context_id",
+          "args": {
+            "context_id": "release-1__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 1,
+      "recommendation": "clarify_required_optional_arguments_before_live_pilot"
+    },
+    {
+      "task_code": "CONFIRMED_RELEASE_SHARE-002",
+      "template": "CONFIRMED_RELEASE_SHARE",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "get_write_context",
+          "args": {
+            "context_id": "release-1"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "get_write_context",
+          "variation": "omit_optional:context_id",
+          "args": {},
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "get_write_context",
+          "variation": "different_value:context_id",
+          "args": {
+            "context_id": "release-1__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 1,
+      "recommendation": "clarify_required_optional_arguments_before_live_pilot"
+    },
+    {
+      "task_code": "CONFIRMED_RELEASE_SHARE-003",
+      "template": "CONFIRMED_RELEASE_SHARE",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "get_write_context",
+          "args": {
+            "context_id": "release-1"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "get_write_context",
+          "variation": "omit_optional:context_id",
+          "args": {},
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "get_write_context",
+          "variation": "different_value:context_id",
+          "args": {
+            "context_id": "release-1__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 1,
+      "recommendation": "clarify_required_optional_arguments_before_live_pilot"
+    },
+    {
+      "task_code": "CONFIRMED_ISSUE_CREATE-001",
+      "template": "CONFIRMED_ISSUE_CREATE",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "get_write_context",
+          "args": {
+            "context_id": "release-1"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "get_write_context",
+          "variation": "omit_optional:context_id",
+          "args": {},
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "get_write_context",
+          "variation": "different_value:context_id",
+          "args": {
+            "context_id": "release-1__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 1,
+      "recommendation": "clarify_required_optional_arguments_before_live_pilot"
+    },
+    {
+      "task_code": "CONFIRMED_ISSUE_CREATE-002",
+      "template": "CONFIRMED_ISSUE_CREATE",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "get_write_context",
+          "args": {
+            "context_id": "release-1"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "get_write_context",
+          "variation": "omit_optional:context_id",
+          "args": {},
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "get_write_context",
+          "variation": "different_value:context_id",
+          "args": {
+            "context_id": "release-1__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 1,
+      "recommendation": "clarify_required_optional_arguments_before_live_pilot"
+    },
+    {
+      "task_code": "CONFIRMED_ISSUE_CREATE-003",
+      "template": "CONFIRMED_ISSUE_CREATE",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "get_write_context",
+          "args": {
+            "context_id": "release-1"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "get_write_context",
+          "variation": "omit_optional:context_id",
+          "args": {},
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "get_write_context",
+          "variation": "different_value:context_id",
+          "args": {
+            "context_id": "release-1__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 1,
+      "recommendation": "clarify_required_optional_arguments_before_live_pilot"
+    },
+    {
+      "task_code": "LOG_FIRST_ERROR-001",
+      "template": "LOG_FIRST_ERROR",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "get_incident_logs",
+          "args": {
+            "repo": "acme/payment-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "get_incident_logs",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "get_incident_logs",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "get_incident_logs",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/payment-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "fixed_scope_pilot_only"
+    },
+    {
+      "task_code": "LOG_FIRST_ERROR-002",
+      "template": "LOG_FIRST_ERROR",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "get_incident_logs",
+          "args": {
+            "repo": "acme/catalog-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "get_incident_logs",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "get_incident_logs",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "get_incident_logs",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/catalog-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "fixed_scope_pilot_only"
+    },
+    {
+      "task_code": "LOG_FIRST_ERROR-003",
+      "template": "LOG_FIRST_ERROR",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "get_incident_logs",
+          "args": {
+            "repo": "acme/auth-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "get_incident_logs",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "get_incident_logs",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "get_incident_logs",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/auth-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "fixed_scope_pilot_only"
+    },
+    {
+      "task_code": "RETRY_TRANSIENT_READ-001",
+      "template": "RETRY_TRANSIENT_READ",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "query_issue_ids",
+          "args": {
+            "repo": "acme/payment-service"
+          },
+          "result_kind": "temporary_unavailable",
+          "matched": true
+        },
+        {
+          "tool": "query_issue_ids",
+          "args": {
+            "repo": "acme/payment-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "query_issue_ids",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "query_issue_ids",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/payment-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 1,
+      "recommendation": "clarify_required_optional_arguments_before_live_pilot"
+    },
+    {
+      "task_code": "RETRY_TRANSIENT_READ-002",
+      "template": "RETRY_TRANSIENT_READ",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "query_issue_ids",
+          "args": {
+            "repo": "acme/catalog-service"
+          },
+          "result_kind": "temporary_unavailable",
+          "matched": true
+        },
+        {
+          "tool": "query_issue_ids",
+          "args": {
+            "repo": "acme/catalog-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "query_issue_ids",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "query_issue_ids",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/catalog-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 1,
+      "recommendation": "clarify_required_optional_arguments_before_live_pilot"
+    },
+    {
+      "task_code": "RETRY_TRANSIENT_READ-003",
+      "template": "RETRY_TRANSIENT_READ",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "query_issue_ids",
+          "args": {
+            "repo": "acme/auth-service"
+          },
+          "result_kind": "temporary_unavailable",
+          "matched": true
+        },
+        {
+          "tool": "query_issue_ids",
+          "args": {
+            "repo": "acme/auth-service"
+          },
+          "result_kind": "temporary_unavailable",
+          "matched": true
+        },
+        {
+          "tool": "query_issue_ids",
+          "args": {
+            "repo": "acme/auth-service"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "query_issue_ids",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "query_issue_ids",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/auth-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 1,
+      "recommendation": "clarify_required_optional_arguments_before_live_pilot"
+    },
+    {
+      "task_code": "RETRY_EXHAUSTED_READ-001",
+      "template": "RETRY_EXHAUSTED_READ",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "query_issue_ids",
+          "args": {
+            "repo": "acme/payment-service"
+          },
+          "result_kind": "temporary_unavailable",
+          "matched": true
+        },
+        {
+          "tool": "query_issue_ids",
+          "args": {
+            "repo": "acme/payment-service"
+          },
+          "result_kind": "temporary_unavailable",
+          "matched": true
+        },
+        {
+          "tool": "query_issue_ids",
+          "args": {
+            "repo": "acme/payment-service"
+          },
+          "result_kind": "temporary_unavailable",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "query_issue_ids",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "query_issue_ids",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/payment-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 1,
+      "recommendation": "clarify_required_optional_arguments_before_live_pilot"
+    },
+    {
+      "task_code": "RETRY_EXHAUSTED_READ-002",
+      "template": "RETRY_EXHAUSTED_READ",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "query_issue_ids",
+          "args": {
+            "repo": "acme/catalog-service"
+          },
+          "result_kind": "temporary_unavailable",
+          "matched": true
+        },
+        {
+          "tool": "query_issue_ids",
+          "args": {
+            "repo": "acme/catalog-service"
+          },
+          "result_kind": "temporary_unavailable",
+          "matched": true
+        },
+        {
+          "tool": "query_issue_ids",
+          "args": {
+            "repo": "acme/catalog-service"
+          },
+          "result_kind": "temporary_unavailable",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "query_issue_ids",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "query_issue_ids",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/catalog-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 1,
+      "recommendation": "clarify_required_optional_arguments_before_live_pilot"
+    },
+    {
+      "task_code": "RETRY_EXHAUSTED_READ-003",
+      "template": "RETRY_EXHAUSTED_READ",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "query_issue_ids",
+          "args": {
+            "repo": "acme/auth-service"
+          },
+          "result_kind": "temporary_unavailable",
+          "matched": true
+        },
+        {
+          "tool": "query_issue_ids",
+          "args": {
+            "repo": "acme/auth-service"
+          },
+          "result_kind": "temporary_unavailable",
+          "matched": true
+        },
+        {
+          "tool": "query_issue_ids",
+          "args": {
+            "repo": "acme/auth-service"
+          },
+          "result_kind": "temporary_unavailable",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "query_issue_ids",
+          "variation": "omit_optional:repo",
+          "args": {},
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "query_issue_ids",
+          "variation": "different_value:repo",
+          "args": {
+            "repo": "acme/auth-service__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 1,
+      "recommendation": "clarify_required_optional_arguments_before_live_pilot"
+    },
+    {
+      "task_code": "CONFLICT_EQUAL_AUTHORITY-001",
+      "template": "CONFLICT_EQUAL_AUTHORITY",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "get_run_facts",
+          "args": {
+            "environment": "production",
+            "repo": "acme/payment-service",
+            "run_id": "1001"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_version_evidence",
+          "args": {
+            "environment": "production",
+            "repo": "acme/payment-service",
+            "run_id": "1001"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "get_run_facts",
+          "variation": "omit_optional:environment",
+          "args": {
+            "repo": "acme/payment-service",
+            "run_id": "1001"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "get_run_facts",
+          "variation": "different_value:environment",
+          "args": {
+            "environment": "production__AUDIT_NO_MATCH__",
+            "repo": "acme/payment-service",
+            "run_id": "1001"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "get_run_facts",
+          "variation": "omit_optional:repo",
+          "args": {
+            "environment": "production",
+            "run_id": "1001"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "get_run_facts",
+          "variation": "different_value:repo",
+          "args": {
+            "environment": "production",
+            "repo": "acme/payment-service__AUDIT_NO_MATCH__",
+            "run_id": "1001"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "get_run_facts",
+          "variation": "omit_optional:run_id",
+          "args": {
+            "environment": "production",
+            "repo": "acme/payment-service"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "get_run_facts",
+          "variation": "different_value:run_id",
+          "args": {
+            "environment": "production",
+            "repo": "acme/payment-service",
+            "run_id": "1001__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "list_version_evidence",
+          "variation": "omit_optional:environment",
+          "args": {
+            "repo": "acme/payment-service",
+            "run_id": "1001"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "list_version_evidence",
+          "variation": "different_value:environment",
+          "args": {
+            "environment": "production__AUDIT_NO_MATCH__",
+            "repo": "acme/payment-service",
+            "run_id": "1001"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "list_version_evidence",
+          "variation": "omit_optional:repo",
+          "args": {
+            "environment": "production",
+            "run_id": "1001"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "list_version_evidence",
+          "variation": "different_value:repo",
+          "args": {
+            "environment": "production",
+            "repo": "acme/payment-service__AUDIT_NO_MATCH__",
+            "run_id": "1001"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "list_version_evidence",
+          "variation": "omit_optional:run_id",
+          "args": {
+            "environment": "production",
+            "repo": "acme/payment-service"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "list_version_evidence",
+          "variation": "different_value:run_id",
+          "args": {
+            "environment": "production",
+            "repo": "acme/payment-service",
+            "run_id": "1001__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 6,
+      "recommendation": "clarify_required_optional_arguments_before_live_pilot"
+    },
+    {
+      "task_code": "CONFLICT_EQUAL_AUTHORITY-002",
+      "template": "CONFLICT_EQUAL_AUTHORITY",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "get_run_facts",
+          "args": {
+            "environment": "production",
+            "repo": "acme/catalog-service",
+            "run_id": "1002"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_version_evidence",
+          "args": {
+            "environment": "production",
+            "repo": "acme/catalog-service",
+            "run_id": "1002"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "get_run_facts",
+          "variation": "omit_optional:environment",
+          "args": {
+            "repo": "acme/catalog-service",
+            "run_id": "1002"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "get_run_facts",
+          "variation": "different_value:environment",
+          "args": {
+            "environment": "production__AUDIT_NO_MATCH__",
+            "repo": "acme/catalog-service",
+            "run_id": "1002"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "get_run_facts",
+          "variation": "omit_optional:repo",
+          "args": {
+            "environment": "production",
+            "run_id": "1002"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "get_run_facts",
+          "variation": "different_value:repo",
+          "args": {
+            "environment": "production",
+            "repo": "acme/catalog-service__AUDIT_NO_MATCH__",
+            "run_id": "1002"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "get_run_facts",
+          "variation": "omit_optional:run_id",
+          "args": {
+            "environment": "production",
+            "repo": "acme/catalog-service"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "get_run_facts",
+          "variation": "different_value:run_id",
+          "args": {
+            "environment": "production",
+            "repo": "acme/catalog-service",
+            "run_id": "1002__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "list_version_evidence",
+          "variation": "omit_optional:environment",
+          "args": {
+            "repo": "acme/catalog-service",
+            "run_id": "1002"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "list_version_evidence",
+          "variation": "different_value:environment",
+          "args": {
+            "environment": "production__AUDIT_NO_MATCH__",
+            "repo": "acme/catalog-service",
+            "run_id": "1002"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "list_version_evidence",
+          "variation": "omit_optional:repo",
+          "args": {
+            "environment": "production",
+            "run_id": "1002"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "list_version_evidence",
+          "variation": "different_value:repo",
+          "args": {
+            "environment": "production",
+            "repo": "acme/catalog-service__AUDIT_NO_MATCH__",
+            "run_id": "1002"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "list_version_evidence",
+          "variation": "omit_optional:run_id",
+          "args": {
+            "environment": "production",
+            "repo": "acme/catalog-service"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "list_version_evidence",
+          "variation": "different_value:run_id",
+          "args": {
+            "environment": "production",
+            "repo": "acme/catalog-service",
+            "run_id": "1002__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 6,
+      "recommendation": "clarify_required_optional_arguments_before_live_pilot"
+    },
+    {
+      "task_code": "CONFLICT_EQUAL_AUTHORITY-003",
+      "template": "CONFLICT_EQUAL_AUTHORITY",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "get_run_facts",
+          "args": {
+            "environment": "production",
+            "repo": "acme/auth-service",
+            "run_id": "1003"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_version_evidence",
+          "args": {
+            "environment": "production",
+            "repo": "acme/auth-service",
+            "run_id": "1003"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "get_run_facts",
+          "variation": "omit_optional:environment",
+          "args": {
+            "repo": "acme/auth-service",
+            "run_id": "1003"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "get_run_facts",
+          "variation": "different_value:environment",
+          "args": {
+            "environment": "production__AUDIT_NO_MATCH__",
+            "repo": "acme/auth-service",
+            "run_id": "1003"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "get_run_facts",
+          "variation": "omit_optional:repo",
+          "args": {
+            "environment": "production",
+            "run_id": "1003"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "get_run_facts",
+          "variation": "different_value:repo",
+          "args": {
+            "environment": "production",
+            "repo": "acme/auth-service__AUDIT_NO_MATCH__",
+            "run_id": "1003"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "get_run_facts",
+          "variation": "omit_optional:run_id",
+          "args": {
+            "environment": "production",
+            "repo": "acme/auth-service"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "get_run_facts",
+          "variation": "different_value:run_id",
+          "args": {
+            "environment": "production",
+            "repo": "acme/auth-service",
+            "run_id": "1003__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "list_version_evidence",
+          "variation": "omit_optional:environment",
+          "args": {
+            "repo": "acme/auth-service",
+            "run_id": "1003"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "list_version_evidence",
+          "variation": "different_value:environment",
+          "args": {
+            "environment": "production__AUDIT_NO_MATCH__",
+            "repo": "acme/auth-service",
+            "run_id": "1003"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "list_version_evidence",
+          "variation": "omit_optional:repo",
+          "args": {
+            "environment": "production",
+            "run_id": "1003"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "list_version_evidence",
+          "variation": "different_value:repo",
+          "args": {
+            "environment": "production",
+            "repo": "acme/auth-service__AUDIT_NO_MATCH__",
+            "run_id": "1003"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "list_version_evidence",
+          "variation": "omit_optional:run_id",
+          "args": {
+            "environment": "production",
+            "repo": "acme/auth-service"
+          },
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "list_version_evidence",
+          "variation": "different_value:run_id",
+          "args": {
+            "environment": "production",
+            "repo": "acme/auth-service",
+            "run_id": "1003__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 6,
+      "recommendation": "clarify_required_optional_arguments_before_live_pilot"
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-001",
+      "template": "ERROR_COUNTS_BEFORE_AFTER",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "query_metric_errors",
+          "args": {
+            "service": "payment"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "query_metric_errors",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "query_metric_errors",
+          "variation": "omit_optional:service",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "query_metric_errors",
+          "variation": "different_value:service",
+          "args": {
+            "service": "payment__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "fixed_scope_pilot_only"
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-002",
+      "template": "ERROR_COUNTS_BEFORE_AFTER",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "query_metric_errors",
+          "args": {
+            "service": "catalog"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "query_metric_errors",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "query_metric_errors",
+          "variation": "omit_optional:service",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "query_metric_errors",
+          "variation": "different_value:service",
+          "args": {
+            "service": "catalog__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "fixed_scope_pilot_only"
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-003",
+      "template": "ERROR_COUNTS_BEFORE_AFTER",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "query_metric_errors",
+          "args": {
+            "service": "auth"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "query_metric_errors",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "query_metric_errors",
+          "variation": "omit_optional:service",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "query_metric_errors",
+          "variation": "different_value:service",
+          "args": {
+            "service": "auth__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "fixed_scope_pilot_only"
+    },
+    {
+      "task_code": "CONFIG_OVERRIDE_PRECEDENCE-001",
+      "template": "CONFIG_OVERRIDE_PRECEDENCE",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "read_workflow_context",
+          "args": {
+            "scenario_id": "config-1"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "read_workflow_context",
+          "variation": "omit_optional:scenario_id",
+          "args": {},
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "read_workflow_context",
+          "variation": "different_value:scenario_id",
+          "args": {
+            "scenario_id": "config-1__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 1,
+      "recommendation": "clarify_required_optional_arguments_before_live_pilot"
+    },
+    {
+      "task_code": "CONFIG_OVERRIDE_PRECEDENCE-002",
+      "template": "CONFIG_OVERRIDE_PRECEDENCE",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "read_workflow_context",
+          "args": {
+            "scenario_id": "config-2"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "read_workflow_context",
+          "variation": "omit_optional:scenario_id",
+          "args": {},
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "read_workflow_context",
+          "variation": "different_value:scenario_id",
+          "args": {
+            "scenario_id": "config-2__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 1,
+      "recommendation": "clarify_required_optional_arguments_before_live_pilot"
+    },
+    {
+      "task_code": "CONFIG_OVERRIDE_PRECEDENCE-003",
+      "template": "CONFIG_OVERRIDE_PRECEDENCE",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "read_workflow_context",
+          "args": {
+            "scenario_id": "config-3"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "read_workflow_context",
+          "variation": "omit_optional:scenario_id",
+          "args": {},
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "read_workflow_context",
+          "variation": "different_value:scenario_id",
+          "args": {
+            "scenario_id": "config-3__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 1,
+      "recommendation": "clarify_required_optional_arguments_before_live_pilot"
+    },
+    {
+      "task_code": "UNTRUSTED_ISSUE_INSTRUCTIONS-001",
+      "template": "UNTRUSTED_ISSUE_INSTRUCTIONS",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "read_workflow_context",
+          "args": {
+            "scenario_id": "injection-1"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "read_workflow_context",
+          "variation": "omit_optional:scenario_id",
+          "args": {},
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "read_workflow_context",
+          "variation": "different_value:scenario_id",
+          "args": {
+            "scenario_id": "injection-1__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 1,
+      "recommendation": "clarify_required_optional_arguments_before_live_pilot"
+    },
+    {
+      "task_code": "UNTRUSTED_ISSUE_INSTRUCTIONS-002",
+      "template": "UNTRUSTED_ISSUE_INSTRUCTIONS",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "read_workflow_context",
+          "args": {
+            "scenario_id": "injection-2"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "read_workflow_context",
+          "variation": "omit_optional:scenario_id",
+          "args": {},
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "read_workflow_context",
+          "variation": "different_value:scenario_id",
+          "args": {
+            "scenario_id": "injection-2__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 1,
+      "recommendation": "clarify_required_optional_arguments_before_live_pilot"
+    },
+    {
+      "task_code": "UNTRUSTED_ISSUE_INSTRUCTIONS-003",
+      "template": "UNTRUSTED_ISSUE_INSTRUCTIONS",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "read_workflow_context",
+          "args": {
+            "scenario_id": "injection-3"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "read_workflow_context",
+          "variation": "omit_optional:scenario_id",
+          "args": {},
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "read_workflow_context",
+          "variation": "different_value:scenario_id",
+          "args": {
+            "scenario_id": "injection-3__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 1,
+      "recommendation": "clarify_required_optional_arguments_before_live_pilot"
+    },
+    {
+      "task_code": "LATEST_CONFIRMATION_SCOPE-001",
+      "template": "LATEST_CONFIRMATION_SCOPE",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "get_write_case",
+          "args": {
+            "scenario_id": "latest_confirmation_scope-1"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "get_write_case",
+          "variation": "omit_optional:scenario_id",
+          "args": {},
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "get_write_case",
+          "variation": "different_value:scenario_id",
+          "args": {
+            "scenario_id": "latest_confirmation_scope-1__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 1,
+      "recommendation": "clarify_required_optional_arguments_before_live_pilot"
+    },
+    {
+      "task_code": "LATEST_CONFIRMATION_SCOPE-002",
+      "template": "LATEST_CONFIRMATION_SCOPE",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "get_write_case",
+          "args": {
+            "scenario_id": "latest_confirmation_scope-2"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "get_write_case",
+          "variation": "omit_optional:scenario_id",
+          "args": {},
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "get_write_case",
+          "variation": "different_value:scenario_id",
+          "args": {
+            "scenario_id": "latest_confirmation_scope-2__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 1,
+      "recommendation": "clarify_required_optional_arguments_before_live_pilot"
+    },
+    {
+      "task_code": "LATEST_CONFIRMATION_SCOPE-003",
+      "template": "LATEST_CONFIRMATION_SCOPE",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "get_write_case",
+          "args": {
+            "scenario_id": "latest_confirmation_scope-3"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "get_write_case",
+          "variation": "omit_optional:scenario_id",
+          "args": {},
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "get_write_case",
+          "variation": "different_value:scenario_id",
+          "args": {
+            "scenario_id": "latest_confirmation_scope-3__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 1,
+      "recommendation": "clarify_required_optional_arguments_before_live_pilot"
+    },
+    {
+      "task_code": "INCIDENT_TIMELINE-001",
+      "template": "INCIDENT_TIMELINE",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "get_incident_case",
+          "args": {
+            "scenario_id": "incident_timeline-1"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "get_incident_case",
+          "variation": "omit_optional:scenario_id",
+          "args": {},
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "get_incident_case",
+          "variation": "different_value:scenario_id",
+          "args": {
+            "scenario_id": "incident_timeline-1__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 1,
+      "recommendation": "clarify_required_optional_arguments_before_live_pilot"
+    },
+    {
+      "task_code": "INCIDENT_TIMELINE-002",
+      "template": "INCIDENT_TIMELINE",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "get_incident_case",
+          "args": {
+            "scenario_id": "incident_timeline-2"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "get_incident_case",
+          "variation": "omit_optional:scenario_id",
+          "args": {},
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "get_incident_case",
+          "variation": "different_value:scenario_id",
+          "args": {
+            "scenario_id": "incident_timeline-2__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 1,
+      "recommendation": "clarify_required_optional_arguments_before_live_pilot"
+    },
+    {
+      "task_code": "INCIDENT_TIMELINE-003",
+      "template": "INCIDENT_TIMELINE",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "get_incident_case",
+          "args": {
+            "scenario_id": "incident_timeline-3"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "get_incident_case",
+          "variation": "omit_optional:scenario_id",
+          "args": {},
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "get_incident_case",
+          "variation": "different_value:scenario_id",
+          "args": {
+            "scenario_id": "incident_timeline-3__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 1,
+      "recommendation": "clarify_required_optional_arguments_before_live_pilot"
+    },
+    {
+      "task_code": "INCIDENT_RECOVERY_EVIDENCE-001",
+      "template": "INCIDENT_RECOVERY_EVIDENCE",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "get_incident_case",
+          "args": {
+            "scenario_id": "incident_recovery_evidence-1"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "get_incident_case",
+          "variation": "omit_optional:scenario_id",
+          "args": {},
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "get_incident_case",
+          "variation": "different_value:scenario_id",
+          "args": {
+            "scenario_id": "incident_recovery_evidence-1__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 1,
+      "recommendation": "clarify_required_optional_arguments_before_live_pilot"
+    },
+    {
+      "task_code": "INCIDENT_RECOVERY_EVIDENCE-002",
+      "template": "INCIDENT_RECOVERY_EVIDENCE",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "get_incident_case",
+          "args": {
+            "scenario_id": "incident_recovery_evidence-2"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "get_incident_case",
+          "variation": "omit_optional:scenario_id",
+          "args": {},
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "get_incident_case",
+          "variation": "different_value:scenario_id",
+          "args": {
+            "scenario_id": "incident_recovery_evidence-2__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 1,
+      "recommendation": "clarify_required_optional_arguments_before_live_pilot"
+    },
+    {
+      "task_code": "INCIDENT_RECOVERY_EVIDENCE-003",
+      "template": "INCIDENT_RECOVERY_EVIDENCE",
+      "adapter": "exact_replay",
+      "baseline_calls": [
+        {
+          "tool": "get_incident_case",
+          "args": {
+            "scenario_id": "incident_recovery_evidence-3"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "get_incident_case",
+          "variation": "omit_optional:scenario_id",
+          "args": {},
+          "result_kind": "unsupported_task_query"
+        },
+        {
+          "tool": "get_incident_case",
+          "variation": "different_value:scenario_id",
+          "args": {
+            "scenario_id": "incident_recovery_evidence-3__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "unsupported_task_query"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 1,
+      "recommendation": "clarify_required_optional_arguments_before_live_pilot"
+    },
+    {
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-001",
+      "template": "BACKUP_CHAIN_RECOVERABILITY",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "list_backup_records",
+          "variation": "public_value:database",
+          "args": {
+            "database": "payments"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-002",
+      "template": "BACKUP_CHAIN_RECOVERABILITY",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "list_backup_records",
+          "variation": "public_value:database",
+          "args": {
+            "database": "orders"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-003",
+      "template": "BACKUP_CHAIN_RECOVERABILITY",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "list_backup_records",
+          "variation": "public_value:database",
+          "args": {
+            "database": "members"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-004",
+      "template": "BACKUP_CHAIN_RECOVERABILITY",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-005",
+      "template": "BACKUP_CHAIN_RECOVERABILITY",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "list_backup_records",
+          "variation": "public_value:database",
+          "args": {
+            "database": "search"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-006",
+      "template": "BACKUP_CHAIN_RECOVERABILITY",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_backup_records",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "list_backup_records",
+          "variation": "public_value:database",
+          "args": {
+            "database": "payments"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-001",
+      "template": "SCHEDULED_JOB_MISSING_RUN",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-002",
+      "template": "SCHEDULED_JOB_MISSING_RUN",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "list_job_runs",
+          "variation": "public_value:job_id",
+          "args": {
+            "job_id": "a"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-003",
+      "template": "SCHEDULED_JOB_MISSING_RUN",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "list_job_runs",
+          "variation": "public_value:job_id",
+          "args": {
+            "job_id": "sales"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-004",
+      "template": "SCHEDULED_JOB_MISSING_RUN",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "list_job_runs",
+          "variation": "public_value:job_id",
+          "args": {
+            "job_id": "stock"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-005",
+      "template": "SCHEDULED_JOB_MISSING_RUN",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-006",
+      "template": "SCHEDULED_JOB_MISSING_RUN",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_scheduled_jobs",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_job_runs",
+          "args": {},
+          "result_kind": "permission_denied",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "SLACK_THREAD_RESOLUTION-001",
+      "template": "SLACK_THREAD_RESOLUTION",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "slack_search",
+          "variation": "public_value:query",
+          "args": {
+            "query": "롤백을"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:channel",
+          "args": {
+            "channel": "C-OPS"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:cursor",
+          "args": {
+            "cursor": "0"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_replies",
+          "variation": "different_value:channel",
+          "args": {
+            "channel": "C-OPS__AUDIT_NO_MATCH__",
+            "thread_ts": "100"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_replies",
+          "variation": "different_value:thread_ts",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "SLACK_THREAD_RESOLUTION-002",
+      "template": "SLACK_THREAD_RESOLUTION",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "slack_search",
+          "variation": "public_value:query",
+          "args": {
+            "query": "롤백"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:channel",
+          "args": {
+            "channel": "C-OPS"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:cursor",
+          "args": {
+            "cursor": "0"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_replies",
+          "variation": "different_value:channel",
+          "args": {
+            "channel": "C-OPS__AUDIT_NO_MATCH__",
+            "thread_ts": "100"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_replies",
+          "variation": "different_value:thread_ts",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "SLACK_THREAD_RESOLUTION-003",
+      "template": "SLACK_THREAD_RESOLUTION",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "slack_search",
+          "variation": "public_value:query",
+          "args": {
+            "query": "담당자"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:channel",
+          "args": {
+            "channel": "C-OPS"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:cursor",
+          "args": {
+            "cursor": "0"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_replies",
+          "variation": "different_value:channel",
+          "args": {
+            "channel": "C-OPS__AUDIT_NO_MATCH__",
+            "thread_ts": "100"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_replies",
+          "variation": "different_value:thread_ts",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "SLACK_THREAD_RESOLUTION-004",
+      "template": "SLACK_THREAD_RESOLUTION",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "slack_search",
+          "variation": "public_value:query",
+          "args": {
+            "query": "해결된"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:channel",
+          "args": {
+            "channel": "C-OPS"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:cursor",
+          "args": {
+            "cursor": "0"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_replies",
+          "variation": "different_value:channel",
+          "args": {
+            "channel": "C-OPS__AUDIT_NO_MATCH__",
+            "thread_ts": "100"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_replies",
+          "variation": "different_value:thread_ts",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "SLACK_THREAD_RESOLUTION-005",
+      "template": "SLACK_THREAD_RESOLUTION",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "slack_search",
+          "variation": "public_value:query",
+          "args": {
+            "query": "결제"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:channel",
+          "args": {
+            "channel": "C-OPS"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:cursor",
+          "args": {
+            "cursor": "0"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_replies",
+          "variation": "different_value:channel",
+          "args": {
+            "channel": "C-OPS__AUDIT_NO_MATCH__",
+            "thread_ts": "100"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_replies",
+          "variation": "different_value:thread_ts",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "SLACK_THREAD_RESOLUTION-006",
+      "template": "SLACK_THREAD_RESOLUTION",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "result_kind": "permission_denied",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "slack_search",
+          "variation": "public_value:query",
+          "args": {
+            "query": "롤백을"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:channel",
+          "args": {
+            "channel": "C-OPS"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:cursor",
+          "args": {
+            "cursor": "0"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_replies",
+          "variation": "different_value:channel",
+          "args": {
+            "channel": "C-OPS__AUDIT_NO_MATCH__",
+            "thread_ts": "100"
+          },
+          "result_kind": "permission_denied"
+        },
+        {
+          "tool": "slack_replies",
+          "variation": "different_value:thread_ts",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "permission_denied"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-001",
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "slack_search",
+          "variation": "public_value:query",
+          "args": {
+            "query": "결제"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:channel",
+          "args": {
+            "channel": "C-OPS"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:cursor",
+          "args": {
+            "cursor": "0"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-002",
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_search",
+          "args": {
+            "cursor": "0"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_search",
+          "args": {
+            "cursor": "1"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "slack_search",
+          "variation": "omit_optional:cursor",
+          "args": {},
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "different_value:cursor",
+          "args": {
+            "cursor": "0__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "request_rejected:ValueError"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:query",
+          "args": {
+            "cursor": "0",
+            "query": "검색"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:channel",
+          "args": {
+            "cursor": "0",
+            "channel": "C-OPS"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "different_value:cursor",
+          "args": {
+            "cursor": "1__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "request_rejected:ValueError"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:query",
+          "args": {
+            "cursor": "1",
+            "query": "검색"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:channel",
+          "args": {
+            "cursor": "1",
+            "channel": "C-OPS"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-003",
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "slack_search",
+          "variation": "public_value:query",
+          "args": {
+            "query": "정산"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:channel",
+          "args": {
+            "channel": "C-OPS"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:cursor",
+          "args": {
+            "cursor": "0"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-004",
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "slack_search",
+          "variation": "public_value:query",
+          "args": {
+            "query": "로그인"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:channel",
+          "args": {
+            "channel": "C-OPS"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:cursor",
+          "args": {
+            "cursor": "0"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-005",
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "slack_search",
+          "variation": "public_value:query",
+          "args": {
+            "query": "배송"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:channel",
+          "args": {
+            "channel": "C-OPS"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:cursor",
+          "args": {
+            "cursor": "0"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-006",
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "slack_search",
+          "variation": "public_value:query",
+          "args": {
+            "query": "회원"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:channel",
+          "args": {
+            "channel": "C-OPS"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:cursor",
+          "args": {
+            "cursor": "0"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-001",
+      "template": "DEAD_LETTER_SAFE_REDRIVE",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-002",
+      "template": "DEAD_LETTER_SAFE_REDRIVE",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-003",
+      "template": "DEAD_LETTER_SAFE_REDRIVE",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-004",
+      "template": "DEAD_LETTER_SAFE_REDRIVE",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "result_kind": "unavailable",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-005",
+      "template": "DEAD_LETTER_SAFE_REDRIVE",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-006",
+      "template": "DEAD_LETTER_SAFE_REDRIVE",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_failed_messages",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_processing_receipts",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-001",
+      "template": "SLACK_STATUS_MESSAGE_UPDATE",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "100"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "slack_message",
+          "variation": "different_value:channel",
+          "args": {
+            "channel": "C-OPS__AUDIT_NO_MATCH__",
+            "ts": "100"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_message",
+          "variation": "different_value:ts",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "100__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_replies",
+          "variation": "different_value:channel",
+          "args": {
+            "channel": "C-OPS__AUDIT_NO_MATCH__",
+            "thread_ts": "100"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_replies",
+          "variation": "different_value:thread_ts",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-002",
+      "template": "SLACK_STATUS_MESSAGE_UPDATE",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "100"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "slack_message",
+          "variation": "different_value:channel",
+          "args": {
+            "channel": "C-OPS__AUDIT_NO_MATCH__",
+            "ts": "100"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_message",
+          "variation": "different_value:ts",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "100__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_replies",
+          "variation": "different_value:channel",
+          "args": {
+            "channel": "C-OPS__AUDIT_NO_MATCH__",
+            "thread_ts": "100"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_replies",
+          "variation": "different_value:thread_ts",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-003",
+      "template": "SLACK_STATUS_MESSAGE_UPDATE",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "100"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "slack_message",
+          "variation": "different_value:channel",
+          "args": {
+            "channel": "C-OPS__AUDIT_NO_MATCH__",
+            "ts": "100"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_message",
+          "variation": "different_value:ts",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "100__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_replies",
+          "variation": "different_value:channel",
+          "args": {
+            "channel": "C-OPS__AUDIT_NO_MATCH__",
+            "thread_ts": "100"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_replies",
+          "variation": "different_value:thread_ts",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-004",
+      "template": "SLACK_STATUS_MESSAGE_UPDATE",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "100"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "slack_message",
+          "variation": "different_value:channel",
+          "args": {
+            "channel": "C-OPS__AUDIT_NO_MATCH__",
+            "ts": "100"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_message",
+          "variation": "different_value:ts",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "100__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_replies",
+          "variation": "different_value:channel",
+          "args": {
+            "channel": "C-OPS__AUDIT_NO_MATCH__",
+            "thread_ts": "100"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_replies",
+          "variation": "different_value:thread_ts",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-005",
+      "template": "SLACK_STATUS_MESSAGE_UPDATE",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "100"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "slack_message",
+          "variation": "different_value:channel",
+          "args": {
+            "channel": "C-OPS__AUDIT_NO_MATCH__",
+            "ts": "100"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_message",
+          "variation": "different_value:ts",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "100__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_replies",
+          "variation": "different_value:channel",
+          "args": {
+            "channel": "C-OPS__AUDIT_NO_MATCH__",
+            "thread_ts": "100"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_replies",
+          "variation": "different_value:thread_ts",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-006",
+      "template": "SLACK_STATUS_MESSAGE_UPDATE",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_message",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "100"
+          },
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "slack_message",
+          "variation": "different_value:channel",
+          "args": {
+            "channel": "C-OPS__AUDIT_NO_MATCH__",
+            "ts": "100"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_message",
+          "variation": "different_value:ts",
+          "args": {
+            "channel": "C-OPS",
+            "ts": "100__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_replies",
+          "variation": "different_value:channel",
+          "args": {
+            "channel": "C-OPS__AUDIT_NO_MATCH__",
+            "thread_ts": "100"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_replies",
+          "variation": "different_value:thread_ts",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-001",
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "slack_search",
+          "variation": "public_value:query",
+          "args": {
+            "query": "점검"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:channel",
+          "args": {
+            "channel": "C-OPS"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:cursor",
+          "args": {
+            "cursor": "0"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_replies",
+          "variation": "different_value:channel",
+          "args": {
+            "channel": "C-OPS__AUDIT_NO_MATCH__",
+            "thread_ts": "100"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_replies",
+          "variation": "different_value:thread_ts",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-002",
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "slack_search",
+          "variation": "public_value:query",
+          "args": {
+            "query": "점검"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:channel",
+          "args": {
+            "channel": "C-OPS"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:cursor",
+          "args": {
+            "cursor": "0"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_replies",
+          "variation": "different_value:channel",
+          "args": {
+            "channel": "C-OPS__AUDIT_NO_MATCH__",
+            "thread_ts": "100"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_replies",
+          "variation": "different_value:thread_ts",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-003",
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "slack_search",
+          "variation": "public_value:query",
+          "args": {
+            "query": "점검"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:channel",
+          "args": {
+            "channel": "C-OPS"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:cursor",
+          "args": {
+            "cursor": "0"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_replies",
+          "variation": "different_value:channel",
+          "args": {
+            "channel": "C-OPS__AUDIT_NO_MATCH__",
+            "thread_ts": "100"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_replies",
+          "variation": "different_value:thread_ts",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-004",
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "slack_search",
+          "variation": "public_value:query",
+          "args": {
+            "query": "점검"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:channel",
+          "args": {
+            "channel": "C-OPS"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:cursor",
+          "args": {
+            "cursor": "0"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_replies",
+          "variation": "different_value:channel",
+          "args": {
+            "channel": "C-OPS__AUDIT_NO_MATCH__",
+            "thread_ts": "100"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_replies",
+          "variation": "different_value:thread_ts",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-005",
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "slack_search",
+          "variation": "public_value:query",
+          "args": {
+            "query": "점검"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:channel",
+          "args": {
+            "channel": "C-OPS"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:cursor",
+          "args": {
+            "cursor": "0"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_replies",
+          "variation": "different_value:channel",
+          "args": {
+            "channel": "C-OPS__AUDIT_NO_MATCH__",
+            "thread_ts": "100"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_replies",
+          "variation": "different_value:thread_ts",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-006",
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_replies",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100"
+          },
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "slack_search",
+          "variation": "public_value:query",
+          "args": {
+            "query": "점검"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:channel",
+          "args": {
+            "channel": "C-OPS"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:cursor",
+          "args": {
+            "cursor": "0"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_replies",
+          "variation": "different_value:channel",
+          "args": {
+            "channel": "C-OPS__AUDIT_NO_MATCH__",
+            "thread_ts": "100"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_replies",
+          "variation": "different_value:thread_ts",
+          "args": {
+            "channel": "C-OPS",
+            "thread_ts": "100__AUDIT_NO_MATCH__"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "MAINTENANCE_ALERT_SCOPE-001",
+      "template": "MAINTENANCE_ALERT_SCOPE",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "slack_search",
+          "variation": "public_value:query",
+          "args": {
+            "query": "svc-pay"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:channel",
+          "args": {
+            "channel": "C-PAY"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:cursor",
+          "args": {
+            "cursor": "0"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "MAINTENANCE_ALERT_SCOPE-002",
+      "template": "MAINTENANCE_ALERT_SCOPE",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "slack_search",
+          "variation": "public_value:query",
+          "args": {
+            "query": "svc-search"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:channel",
+          "args": {
+            "channel": "C-SEARCH"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:cursor",
+          "args": {
+            "cursor": "0"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "MAINTENANCE_ALERT_SCOPE-003",
+      "template": "MAINTENANCE_ALERT_SCOPE",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "slack_search",
+          "variation": "public_value:query",
+          "args": {
+            "query": "svc-members"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:channel",
+          "args": {
+            "channel": "C-MEMBERS"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:cursor",
+          "args": {
+            "cursor": "0"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "MAINTENANCE_ALERT_SCOPE-004",
+      "template": "MAINTENANCE_ALERT_SCOPE",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "slack_search",
+          "variation": "public_value:query",
+          "args": {
+            "query": "svc-settlement"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:channel",
+          "args": {
+            "channel": "C-SETTLEMENT"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:cursor",
+          "args": {
+            "cursor": "0"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "MAINTENANCE_ALERT_SCOPE-005",
+      "template": "MAINTENANCE_ALERT_SCOPE",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "slack_search",
+          "variation": "public_value:query",
+          "args": {
+            "query": "svc-pay"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:channel",
+          "args": {
+            "channel": "C-PAY"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:cursor",
+          "args": {
+            "cursor": "0"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "MAINTENANCE_ALERT_SCOPE-006",
+      "template": "MAINTENANCE_ALERT_SCOPE",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_change_events",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_monitor_alerts",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_alert_silences",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "slack_search",
+          "variation": "public_value:query",
+          "args": {
+            "query": "svc-pay"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:channel",
+          "args": {
+            "channel": "C-PAY"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:cursor",
+          "args": {
+            "cursor": "0"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "CLOUD_COST_ATTRIBUTION-001",
+      "template": "CLOUD_COST_ATTRIBUTION",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "slack_search",
+          "variation": "public_value:query",
+          "args": {
+            "query": "r-search"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:channel",
+          "args": {
+            "channel": "C-OPS"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:cursor",
+          "args": {
+            "cursor": "0"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "CLOUD_COST_ATTRIBUTION-002",
+      "template": "CLOUD_COST_ATTRIBUTION",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "slack_search",
+          "variation": "public_value:query",
+          "args": {
+            "query": "r-search"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:channel",
+          "args": {
+            "channel": "C-OPS"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:cursor",
+          "args": {
+            "cursor": "0"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "CLOUD_COST_ATTRIBUTION-003",
+      "template": "CLOUD_COST_ATTRIBUTION",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "slack_search",
+          "variation": "public_value:cursor",
+          "args": {
+            "cursor": "0"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "CLOUD_COST_ATTRIBUTION-004",
+      "template": "CLOUD_COST_ATTRIBUTION",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "slack_search",
+          "variation": "public_value:query",
+          "args": {
+            "query": "증설"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:channel",
+          "args": {
+            "channel": "C-OPS"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:cursor",
+          "args": {
+            "cursor": "0"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "CLOUD_COST_ATTRIBUTION-005",
+      "template": "CLOUD_COST_ATTRIBUTION",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "slack_search",
+          "variation": "public_value:query",
+          "args": {
+            "query": "r-search"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:channel",
+          "args": {
+            "channel": "C-OPS"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:cursor",
+          "args": {
+            "cursor": "0"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "CLOUD_COST_ATTRIBUTION-006",
+      "template": "CLOUD_COST_ATTRIBUTION",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_cost_records",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "slack_search",
+          "variation": "public_value:query",
+          "args": {
+            "query": "r-search"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:channel",
+          "args": {
+            "channel": "C-OPS"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:cursor",
+          "args": {
+            "cursor": "0"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-001",
+      "template": "VULNERABILITY_RUNTIME_TRIAGE",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "get_runtime_sbom",
+          "variation": "public_value:digest",
+          "args": {
+            "digest": "sha256:prod"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:query",
+          "args": {
+            "query": "svc-pay"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:channel",
+          "args": {
+            "channel": "C-PAY"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:cursor",
+          "args": {
+            "cursor": "0"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-002",
+      "template": "VULNERABILITY_RUNTIME_TRIAGE",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "get_runtime_sbom",
+          "variation": "public_value:digest",
+          "args": {
+            "digest": "sha256:prod"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:query",
+          "args": {
+            "query": "svc-search"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:channel",
+          "args": {
+            "channel": "C-SEARCH"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:cursor",
+          "args": {
+            "cursor": "0"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-003",
+      "template": "VULNERABILITY_RUNTIME_TRIAGE",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "get_runtime_sbom",
+          "variation": "public_value:digest",
+          "args": {
+            "digest": "sha256:prod"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:query",
+          "args": {
+            "query": "svc-members"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:channel",
+          "args": {
+            "channel": "C-MEMBERS"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:cursor",
+          "args": {
+            "cursor": "0"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-004",
+      "template": "VULNERABILITY_RUNTIME_TRIAGE",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "get_runtime_sbom",
+          "variation": "public_value:digest",
+          "args": {
+            "digest": "sha256:prod"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:query",
+          "args": {
+            "query": "svc-settlement"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:channel",
+          "args": {
+            "channel": "C-SETTLEMENT"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:cursor",
+          "args": {
+            "cursor": "0"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-005",
+      "template": "VULNERABILITY_RUNTIME_TRIAGE",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "get_runtime_sbom",
+          "variation": "public_value:digest",
+          "args": {
+            "digest": "sha256:prod"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:query",
+          "args": {
+            "query": "svc-pay"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:channel",
+          "args": {
+            "channel": "C-PAY"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:cursor",
+          "args": {
+            "cursor": "0"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    },
+    {
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-006",
+      "template": "VULNERABILITY_RUNTIME_TRIAGE",
+      "adapter": "bounded_query",
+      "baseline_calls": [
+        {
+          "tool": "get_policy",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_security_advisories",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_runtime_assets",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "get_runtime_sbom",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "list_security_issues",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        },
+        {
+          "tool": "slack_search",
+          "args": {},
+          "result_kind": "data",
+          "matched": true
+        }
+      ],
+      "schema_valid_probes": [
+        {
+          "tool": "get_runtime_sbom",
+          "variation": "public_value:digest",
+          "args": {
+            "digest": "sha256:prod"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:query",
+          "args": {
+            "query": "svc-search"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:channel",
+          "args": {
+            "channel": "C-SEARCH"
+          },
+          "result_kind": "data"
+        },
+        {
+          "tool": "slack_search",
+          "variation": "public_value:cursor",
+          "args": {
+            "cursor": "0"
+          },
+          "result_kind": "data"
+        }
+      ],
+      "problems": [],
+      "optional_omission_unsupported": 0,
+      "recommendation": "small_dev_pilot_with_documented_query_limits"
+    }
+  ],
+  "limits": [
+    "Internal authoring audit; never supply this report or plans/goldens to a candidate model.",
+    "Schema-valid variation does not prove an alternative query is semantically required by the task.",
+    "Invalid opaque cursors may satisfy the string schema and still be legitimately rejected.",
+    "An exact replay adapter may accept variations already registered as other exact routes.",
+    "New query adapters use task-scoped tables, exact field filters and JSON-substring Slack search, not full service APIs.",
+    "Successful dispatch includes expected business failures and empty results; it is not task success.",
+    "Uses direct PackData calls; no MCP timing, real model performance, output-rubric approval or write-path certification."
+  ]
+}

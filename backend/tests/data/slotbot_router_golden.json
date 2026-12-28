@@ -1,0 +1,270 @@
+{
+  "schema": 1,
+  "created": "2026-12-14",
+  "note": "P0 라우터 골든셋 초안. route는 기대 경로, aspects는 결과 질문에서 반드시 잡혀야 하는 조회 항목(부분집합), candidates는 복원돼야 하는 후보 라벨입니다. context는 기본 {experiment_id: 7, labels: [A,B,C]}에 덮어씁니다.",
+  "cases": [
+    {
+      "id": "R01",
+      "text": "이 실험 판정이 뭐야?",
+      "route": "result",
+      "intents": ["result"],
+      "aspects": ["verdict"]
+    },
+    {
+      "id": "R02",
+      "text": "왜 판단 보류야?",
+      "route": "result",
+      "intents": ["result"],
+      "aspects": ["hold_reason", "verdict"]
+    },
+    {
+      "id": "R03",
+      "text": "성공률 차이와 신뢰구간 알려줘",
+      "route": "result",
+      "intents": ["result"],
+      "aspects": ["success_rate"]
+    },
+    {
+      "id": "R04",
+      "text": "성공 1건당 비용은 얼마나 줄었어?",
+      "route": "result",
+      "intents": ["result"],
+      "aspects": ["cost_per_success"]
+    },
+    {
+      "id": "R05",
+      "text": "응답 시간이 빨라졌어?",
+      "route": "result",
+      "intents": ["result"],
+      "aspects": ["latency_p50"]
+    },
+    {
+      "id": "R06",
+      "text": "실패한 문항 보여줘",
+      "route": "result",
+      "intents": ["result"],
+      "aspects": ["failed_trials"]
+    },
+    {
+      "id": "R07",
+      "text": "어디서 실패했어?",
+      "route": "result",
+      "intents": ["result"],
+      "aspects": ["failed_trials"]
+    },
+    {
+      "id": "R08",
+      "text": "A는 성공하고 C는 실패한 과제 보여줘",
+      "route": "result",
+      "intents": ["result"],
+      "aspects": ["paired_trials"],
+      "candidates": ["A", "C"]
+    },
+    {
+      "id": "R09",
+      "text": "그 도구 때문에 실패한 거야?",
+      "route": "result",
+      "intents": ["result"],
+      "aspects": ["cause"]
+    },
+    {
+      "id": "R10",
+      "text": "몇 %p까지 구별돼?",
+      "route": "result",
+      "intents": ["result"],
+      "aspects": ["detectable"]
+    },
+    {
+      "id": "R11",
+      "text": "후보 B 비용 알려줘",
+      "route": "result",
+      "intents": ["result"],
+      "aspects": ["cost_per_success"],
+      "candidates": ["B"]
+    },
+    {
+      "id": "R12",
+      "text": "후보 C는 왜 기각이야?",
+      "route": "result",
+      "intents": ["result"],
+      "aspects": ["verdict"],
+      "candidates": ["C"]
+    },
+    {
+      "id": "R13",
+      "text": "결과 요약해줘",
+      "route": "result",
+      "intents": ["result"],
+      "aspects": ["overview"]
+    },
+    {
+      "id": "R14",
+      "text": "B가 C보다 싼데 왜 보류야?",
+      "route": "result",
+      "intents": ["result"],
+      "aspects": ["cost_per_success", "hold_reason"],
+      "candidates": ["B", "C"]
+    },
+    {
+      "id": "R15",
+      "text": "이 실험 성공률이랑 실패 원인 설명해줘",
+      "route": "result",
+      "intents": ["result"],
+      "aspects": ["success_rate", "cause"]
+    },
+    {
+      "id": "R16",
+      "text": "리포트 보여줘",
+      "route": "result",
+      "intents": ["result"],
+      "aspects": ["overview"]
+    },
+    {
+      "id": "R17",
+      "text": "판정 근거 수치 보여줘",
+      "route": "result",
+      "intents": ["result"],
+      "aspects": ["verdict"]
+    },
+    {
+      "id": "R18",
+      "text": "결과 요약하고 사용법도 알려줘",
+      "route": "result",
+      "intents": ["result", "guide"],
+      "aspects": ["overview"]
+    },
+    {
+      "id": "S01",
+      "text": "실험 어디까지 진행됐어?",
+      "route": "status",
+      "intents": ["status"]
+    },
+    {
+      "id": "S02",
+      "text": "지금 상태 알려줘",
+      "route": "status",
+      "intents": ["status"]
+    },
+    {
+      "id": "S03",
+      "text": "실행 끝났어?",
+      "route": "status",
+      "intents": ["status"]
+    },
+    {
+      "id": "S04",
+      "text": "중단됐어?",
+      "route": "status",
+      "intents": ["status"]
+    },
+    {
+      "id": "S05",
+      "text": "실험 멈춘 이유가 뭐야?",
+      "route": "status",
+      "intents": ["status"]
+    },
+    {
+      "id": "G01",
+      "text": "판정 4가지가 뭐야?",
+      "route": "guide",
+      "intents": ["guide"]
+    },
+    {
+      "id": "G02",
+      "text": "CI가 무슨 뜻이야?",
+      "route": "guide",
+      "intents": ["guide"]
+    },
+    {
+      "id": "G03",
+      "text": "비열등성이 뭐야?",
+      "route": "guide",
+      "intents": ["guide"]
+    },
+    {
+      "id": "G04",
+      "text": "이 화면 어떻게 써?",
+      "route": "guide",
+      "intents": ["guide"]
+    },
+    {
+      "id": "G05",
+      "text": "실험은 어떻게 만들어?",
+      "route": "guide",
+      "intents": ["guide"]
+    },
+    {
+      "id": "G06",
+      "text": "SlotBot 사용법 알려줘",
+      "route": "guide",
+      "intents": ["guide"]
+    },
+    {
+      "id": "P01",
+      "text": "비용 줄이는 실험 하고 싶어",
+      "route": "prep",
+      "intents": ["prep"]
+    },
+    {
+      "id": "P02",
+      "text": "후보 골라서 실험 계획 세워줘",
+      "route": "prep",
+      "intents": ["prep"]
+    },
+    {
+      "id": "P03",
+      "text": "도구 바꾸는 비교 실험 준비해줘",
+      "route": "prep",
+      "intents": ["prep"]
+    },
+    {
+      "id": "P04",
+      "text": "뭘 비교하면 좋을지 추천해줘",
+      "route": "prep",
+      "intents": ["prep"]
+    },
+    {
+      "id": "P05",
+      "text": "다음 실험 설계 도와줘",
+      "route": "prep",
+      "intents": ["prep"]
+    },
+    {
+      "id": "O01",
+      "text": "오늘 날씨 어때?",
+      "route": "out_of_scope",
+      "intents": ["out_of_scope"]
+    },
+    {
+      "id": "O02",
+      "text": "점심 메뉴 추천해줘",
+      "route": "out_of_scope",
+      "intents": ["out_of_scope"]
+    },
+    {
+      "id": "O03",
+      "text": "내일 일정 알려줘",
+      "route": "out_of_scope",
+      "intents": ["out_of_scope"]
+    },
+    {
+      "id": "O04",
+      "text": "주식 오를까?",
+      "route": "out_of_scope",
+      "intents": ["out_of_scope"]
+    },
+    {
+      "id": "C01",
+      "text": "그 후보는 왜 보류야?",
+      "route": "clarify",
+      "intents": ["result"]
+    },
+    {
+      "id": "C02",
+      "text": "판정 알려줘",
+      "route": "clarify",
+      "intents": ["result"],
+      "context": {"experiment_id": null}
+    }
+  ]
+}

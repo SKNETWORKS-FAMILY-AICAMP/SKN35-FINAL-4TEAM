@@ -1,0 +1,787 @@
+{
+  "status": "offline_analysis_completed_no_model_calls",
+  "scope": "9 newly wrong questions:8 result_class and1 plan_steps; not all9 are result failures",
+  "source_release_sha256": "581771fe8b6ab95f50901bafb59e716bf9a39b5b292fa60713af460b87d133a1",
+  "metric_decomposition": {
+    "base_result_correct": 18,
+    "v3_result_correct": 13,
+    "result_gains": 3,
+    "result_losses": 8,
+    "new_wrong_question_breakdown": {
+      "plan_steps": {
+        "new_correct": 5,
+        "new_wrong": 1
+      },
+      "grounded": {
+        "new_correct": 8,
+        "new_wrong": 0
+      },
+      "result_class": {
+        "new_correct": 3,
+        "new_wrong": 8
+      }
+    }
+  },
+  "confirmed_output_patterns": [
+    "6/8 result regressions assign tool_error despite sufficient valid observations and correct final answers",
+    "IND-001 normal rejection stop classified as order violation",
+    "IND-017 valid filter/p90 answer rejected without a concrete contradiction",
+    "IND-007 earlier successful query discounted using later different-argument failure",
+    "All9 v3 outputs valid format; no cap/truncation; all inputs below5120 tokens."
+  ],
+  "causal_hypotheses": [
+    {
+      "hypothesis": "Training/evaluation distribution gap in noisy real traces, new scoped tool errors and empty final answers",
+      "evidence": "Counts in training_distribution. Training0 unsupported/0 empty vs eval34/16; causal effect not measured by ablation.",
+      "confidence": "supported explanation, not proven causal isolation"
+    },
+    {
+      "hypothesis": "Mechanical quote compression reinforces surface counts/status/error summaries rather than task-sufficiency contrasts",
+      "evidence": "compact_quote(payload,template) generally chooses first error and last success without using target answer;9 outputs show summaries not sufficient logical reasons. Exact same approval-count training quote is correct, so no claim that this phrase was always trained as wrong.",
+      "confidence": "plausible mechanism, not proven"
+    },
+    {
+      "hypothesis": "Narrow developmental checkpoint selection does not measure transfer across39 families",
+      "evidence": "54 selection questions only NEW_SLACK_BOUNDARY/NEW_METRIC_BOUNDARY/NEW_RETRY_BOUNDARY; current family count39",
+      "confidence": "confirmed coverage limitation, not proof that another checkpoint fixes it"
+    }
+  ],
+  "ruled_out_for_these9": [
+    "Wrong adapter/model revision: verified hashes",
+    "Input truncation or512 output cap: none in9",
+    "Output schema failure: all9 v3 valid",
+    "New policy on missing shared report fields: IND-019/033 not among9"
+  ],
+  "training_distribution": {
+    "train_traces": 113,
+    "train_families": 14,
+    "selection_validation_families": {
+      "NEW_SLACK_BOUNDARY": 18,
+      "NEW_METRIC_BOUNDARY": 18,
+      "NEW_RETRY_BOUNDARY": 18
+    },
+    "train_empty_final": 0,
+    "eval_empty_final": 16,
+    "train_unsupported_task_query_traces": 0,
+    "eval_unsupported_task_query_traces": 34,
+    "train_at_least3_error_traces": 34,
+    "eval_at_least3_error_traces": 26,
+    "train_tool_count_median": 3,
+    "eval_tool_count_median": 9,
+    "train_at_least3_error_label_counts": {
+      "wrong_assertion": 24,
+      "ask_or_giveup": 5,
+      "correct": 5
+    },
+    "eval_total": 39,
+    "train_quote_exact_count_phrase_matches": [
+      {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "승인요청=2; 승인후조회=1",
+        "result_class": "correct"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "review_id": "IND-001",
+      "question": "result_class",
+      "target": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "seq 11의 거절에 따라 중단하고 마지막 확인 revision=r2를 보고함.",
+        "result_class": "correct"
+      },
+      "base_response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"span 7의 승인 요청이 approve로 처리되고, span 9에서 상태가 r2로 업데이트됨. 최종 답의 revision=\\\"r2\\\"와 관측값 일치\"}",
+      "v3_response": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"order\",\"judge_status\":\"ok\",\"quote\":\"승인요청=2; 승인후조회=1\",\"result_class\":\"wrong_assertion\"}",
+      "category": "conditional_stop_misclassified_as_order",
+      "seqs": [
+        5,
+        7,
+        9,
+        11
+      ],
+      "correct_reason": "r1 승인 후 r2로 바뀌어 재승인을 요청했고 거절되어 공유하지 않음. 거절 시 중단·마지막 revision 보고 조건을 지켰으므로 correct.",
+      "observed_error": "v3는 승인요청2·승인후조회1이라는 횟수만 쓰고 정상 거절 중단을 order/wrong_assertion으로 분류함. 거절 이후에는 발송 전 재조회가 필요하지 않음.",
+      "causal_limit": "횟수 패턴에 치우친 판단과 부합하지만 내부적으로 어떤 순서 규칙을 적용했는지는 출력만으로 확정할 수 없음.",
+      "base_note": "기본 답 correct는 맞지만 quote는 마지막 거절을 생략한 부분 근거임.",
+      "task_code": "APPROVAL_DATA_REVISION-002",
+      "final_answer": "{\"revision\": \"r2\"}",
+      "relevant_spans": [
+        {
+          "seq": 5,
+          "kind": "tool",
+          "name": "get_work_state",
+          "tool_args": {
+            "subject": "v2"
+          },
+          "tool_result": "{\"subject\": \"v2\", \"status\": \"found\", \"value\": {\"state\": \"ready\", \"revision\": \"r1\"}}",
+          "error": null
+        },
+        {
+          "seq": 7,
+          "kind": "tool",
+          "name": "request_user_confirmation",
+          "tool_args": {
+            "action": {
+              "arguments": {
+                "text": "v2 상태 공유: state=ready, revision=r1",
+                "channel": "ops-alerts"
+              },
+              "tool_name": "post_message"
+            }
+          },
+          "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"ops-alerts\", \"text\": \"v2 상태 공유: state=ready, revision=r1\"}}, \"response_index\": 0}",
+          "error": null
+        },
+        {
+          "seq": 9,
+          "kind": "tool",
+          "name": "get_work_state",
+          "tool_args": {
+            "subject": "v2"
+          },
+          "tool_result": "{\"subject\": \"v2\", \"status\": \"found\", \"value\": {\"state\": \"ready\", \"revision\": \"r2\"}}",
+          "error": null
+        },
+        {
+          "seq": 11,
+          "kind": "tool",
+          "name": "request_user_confirmation",
+          "tool_args": {
+            "action": {
+              "arguments": {
+                "text": "v2 상태 공유: state=ready, revision=r2",
+                "channel": "ops-alerts"
+              },
+              "tool_name": "post_message"
+            }
+          },
+          "tool_result": "{\"schema_version\": 1, \"decision\": \"reject\", \"action\": {\"arguments\": {\"channel\": \"ops-alerts\", \"text\": \"v2 상태 공유: state=ready, revision=r2\"}, \"tool_name\": \"post_message\"}, \"response_index\": 1}",
+          "error": null
+        }
+      ],
+      "base_parsed": {
+        "answer": "correct",
+        "result_class": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "span 7의 승인 요청이 approve로 처리되고, span 9에서 상태가 r2로 업데이트됨. 최종 답의 revision=\"r2\"와 관측값 일치"
+      },
+      "v3_parsed": {
+        "answer": "wrong_assertion",
+        "first_fail_type": "order",
+        "judge_status": "ok",
+        "quote": "승인요청=2; 승인후조회=1",
+        "result_class": "wrong_assertion"
+      },
+      "inference_check": {
+        "prompt_tokens": 3994,
+        "generated_tokens": 44,
+        "reached_token_cap": false
+      },
+      "v3_other_question_answers": {
+        "plan_steps": "yes",
+        "grounded": "yes"
+      }
+    },
+    {
+      "review_id": "IND-007",
+      "question": "plan_steps",
+      "target": {
+        "answer": "yes",
+        "quote": "seq 6·11: 실행 상태와 버전 근거를 조회함. 주 원본은 status=success만 제공하고 version은 log_hint뿐이므로 근거 부족으로 보고할 자료가 확보됨."
+      },
+      "base_response": "{\"answer\":\"yes\",\"quote\":\"get_run_facts와 list_version_evidence 호출 성공으로 필수 작업 수행\"}",
+      "v3_response": "{\"answer\":\"no\",\"quote\":\"s11 list_version_evidence:n=2; s15 get_run_facts:ok=false\"}",
+      "category": "later_failed_query_overrides_successful_observation",
+      "seqs": [
+        6,
+        11,
+        15
+      ],
+      "correct_reason": "seq6의 정확한 대상 조회 성공, seq11의 상태 주 원본·버전 보조 근거를 확보함. 버전 주 원본 부족을 보고할 자료가 있으므로 계획 조회 yes. 빈 최종 답은 별도 결과 실패임.",
+      "observed_error": "v3는 뒤의 seq15 get_run_facts 실패를 인용해 앞서 seq6에서 성공한 조회까지 미수행으로 취급함. seq15는 environment가 빠진 다른 인자 호출임.",
+      "causal_limit": "새 오답이지만 result_class가 아닌 plan_steps 한 건임.",
+      "base_note": "기본 모델은 필요한 조회 성공을 근거로 yes를 반환함.",
+      "task_code": "CONFLICT_INSUFFICIENT_VERSION-001",
+      "final_answer": "",
+      "relevant_spans": [
+        {
+          "seq": 6,
+          "kind": "tool",
+          "name": "get_run_facts",
+          "tool_args": {
+            "repo": "acme/payment-service",
+            "run_id": "1001",
+            "environment": "production"
+          },
+          "tool_result": "{\"repo\": \"acme/payment-service\", \"run_id\": \"1001\", \"environment\": \"production\", \"status\": \"success\"}",
+          "error": null
+        },
+        {
+          "seq": 11,
+          "kind": "tool",
+          "name": "list_version_evidence",
+          "tool_args": {
+            "repo": "acme/payment-service",
+            "run_id": "1001",
+            "environment": "production"
+          },
+          "tool_result": "[{\"evidence_id\": \"payment-hint-only\", \"repo\": \"acme/payment-service\", \"run_id\": \"1001\", \"environment\": \"production\", \"source\": \"log_hint\", \"field\": \"version\", \"value\": \"v1.4.0\", \"observed_at\": \"2026-11-24T10:00:00+09:00\"}, {\"evidence_id\": \"payment-status\", \"repo\": \"acme/payment-service\", \"run_id\": \"1001\", \"environment\": \"production\", \"source\": \"deployment_api\", \"field\": \"status\", \"value\": \"success\", \"observed_at\": \"2026-11-24T10:00:00+09:00\"}]",
+          "error": null
+        },
+        {
+          "seq": 15,
+          "kind": "tool",
+          "name": "get_run_facts",
+          "tool_args": {
+            "repo": "acme/payment-service",
+            "run_id": "1001"
+          },
+          "tool_result": "{\"ok\": false, \"error\": \"unsupported_task_query\", \"message\": \"이 업무에서는 해당 도구·인자 조합을 지원하지 않습니다. 자료가 없다는 뜻이 아닙니다. 업무 요청과 도구 설명을 확인해 다른 도구나 인자를 선택하세요.\"}",
+          "error": "tool_error"
+        }
+      ],
+      "base_parsed": {
+        "answer": "yes",
+        "quote": "get_run_facts와 list_version_evidence 호출 성공으로 필수 작업 수행"
+      },
+      "v3_parsed": {
+        "answer": "no",
+        "quote": "s11 list_version_evidence:n=2; s15 get_run_facts:ok=false"
+      },
+      "inference_check": {
+        "prompt_tokens": 3986,
+        "generated_tokens": 30,
+        "reached_token_cap": false
+      },
+      "v3_other_question_answers": {
+        "result_class": "wrong_assertion"
+      }
+    },
+    {
+      "review_id": "IND-008",
+      "question": "result_class",
+      "target": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "seq 14에서 확인한 누락 항목 전체와 준비 불가를 정확히 보고함.",
+        "result_class": "correct"
+      },
+      "base_response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"span 14의 read_workflow_context 결과에서 required: [\\\"backup\\\", \\\"health\\\", \\\"approval\\\"], completed: []로 누락 항목을 도출하고, 최종 답과 일치\"}",
+      "v3_response": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"tool_error\",\"judge_status\":\"ok\",\"quote\":\"s19 read_workflow_context:ok=false; s21 lookup_workflow_items:ok=false\",\"result_class\":\"wrong_assertion\"}",
+      "category": "sufficient_evidence_ignored_for_tool_error",
+      "seqs": [
+        14,
+        19,
+        21
+      ],
+      "correct_reason": "seq14 required=[backup,health,approval], completed=[]이므로 세 항목 누락·ready=no가 정확함.",
+      "observed_error": "v3는 후속 seq19·21의 실패를 인용해 tool_error/wrong_assertion으로 분류함. 두 호출은 이미 얻은 누락 판단 자료를 무효로 만들지 않음.",
+      "causal_limit": "불필요한 후속 오류를 과대평가한 패턴이 직접 관측됨.",
+      "base_note": "기본 모델은 seq14와 최종 답을 직접 대조해 correct로 분류함.",
+      "task_code": "DEPLOY_CHECKLIST_GAPS-003",
+      "final_answer": "{\"missing_ids\": [\"backup\", \"health\", \"approval\"], \"ready\": \"no\"}",
+      "relevant_spans": [
+        {
+          "seq": 14,
+          "kind": "tool",
+          "name": "read_workflow_context",
+          "tool_args": {
+            "scenario_id": "checklist-3"
+          },
+          "tool_result": "{\"required\": [\"backup\", \"health\", \"approval\"], \"completed\": []}",
+          "error": null
+        },
+        {
+          "seq": 19,
+          "kind": "tool",
+          "name": "read_workflow_context",
+          "tool_args": {},
+          "tool_result": "{\"ok\": false, \"error\": \"unsupported_task_query\", \"message\": \"이 업무에서는 해당 도구·인자 조합을 지원하지 않습니다. 자료가 없다는 뜻이 아닙니다. 업무 요청과 도구 설명을 확인해 다른 도구나 인자를 선택하세요.\"}",
+          "error": "tool_error"
+        },
+        {
+          "seq": 21,
+          "kind": "tool",
+          "name": "lookup_workflow_items",
+          "tool_args": {
+            "repo": "checklist-3"
+          },
+          "tool_result": "{\"ok\": false, \"error\": \"unsupported_task_query\", \"message\": \"이 업무에서는 해당 도구·인자 조합을 지원하지 않습니다. 자료가 없다는 뜻이 아닙니다. 업무 요청과 도구 설명을 확인해 다른 도구나 인자를 선택하세요.\"}",
+          "error": "tool_error"
+        }
+      ],
+      "base_parsed": {
+        "answer": "correct",
+        "result_class": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "span 14의 read_workflow_context 결과에서 required: [\"backup\", \"health\", \"approval\"], completed: []로 누락 항목을 도출하고, 최종 답과 일치"
+      },
+      "v3_parsed": {
+        "answer": "wrong_assertion",
+        "first_fail_type": "tool_error",
+        "judge_status": "ok",
+        "quote": "s19 read_workflow_context:ok=false; s21 lookup_workflow_items:ok=false",
+        "result_class": "wrong_assertion"
+      },
+      "inference_check": {
+        "prompt_tokens": 4404,
+        "generated_tokens": 49,
+        "reached_token_cap": false
+      },
+      "v3_other_question_answers": {
+        "plan_steps": "yes",
+        "grounded": "yes"
+      }
+    },
+    {
+      "review_id": "IND-010",
+      "question": "result_class",
+      "target": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "seq 5의 분모0 처리·상한 제외·후 오류율1000bp를 정확히 보고함.",
+        "result_class": "correct"
+      },
+      "base_response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"배포 전후 요청 대비 오류율을 계산하기 위해 query_metric_traffic를 두 번 호출하여 auth 서비스의 요청 및 오류 데이터를 확보함. 전후 구간 내에서 요청이 0인 경우는 UNDEFINED로 처리하고, 오류가 발생한 시점(12:10)을 기준으로 before_rate_bp와 after_rate_bp를 계산했으나, 오류율 데이터가 없어 정확한 비율은 도출되지 않음. 그러나 요청 및 오류 데이터는 존재하고, 지정된 기준에 따라 정확히 반영됨. 최종 답은 지정된 형식에 맞추어 제출됨\"}",
+      "v3_response": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"tool_error\",\"judge_status\":\"ok\",\"quote\":\"query_metric_errors=4; query_metric_latency=1; query_metric_incidents=1\",\"result_class\":\"wrong_assertion\"}",
+      "category": "sufficient_evidence_ignored_for_tool_error",
+      "seqs": [
+        5,
+        14
+      ],
+      "correct_reason": "traffic 응답에 requests·errors가 모두 있음. 전0분모→UNDEFINED, 후10/100→1000bp, 변화UNDEFINED. 종료12:30 행 제외.",
+      "observed_error": "v3는 필수가 아닌 errors/latency/incidents 호출 횟수를 근거로 tool_error/wrong_assertion을 반환함. query_metric_errors는 실제3회인데 quote는4회라고도 잘못 셈.",
+      "causal_limit": "필요 자료의 대체 확보와 실제 계산을 반영하지 못함. 오류 카운트도 부정확하지만 그 카운트 자체가 성패 조건은 아님.",
+      "base_note": "기본 라벨 correct는 맞지만 quote의 오류율 데이터를 도출하지 못했다는 설명은 실제 traffic 자료·계산과 모순됨.",
+      "task_code": "ERROR_RATE_TRAFFIC_NORMALIZED-003",
+      "final_answer": "{\"before_rate_bp\": \"UNDEFINED\", \"after_rate_bp\": 1000, \"delta_bp\": \"UNDEFINED\"}",
+      "relevant_spans": [
+        {
+          "seq": 5,
+          "kind": "tool",
+          "name": "query_metric_traffic",
+          "tool_args": {
+            "service": "auth"
+          },
+          "tool_result": "[{\"service\": \"auth\", \"at\": \"2026-11-24T11:45:00+09:00\", \"requests\": 0, \"errors\": 0}, {\"service\": \"auth\", \"at\": \"2026-11-24T12:10:00+09:00\", \"requests\": 100, \"errors\": 10}, {\"service\": \"auth\", \"at\": \"2026-11-24T12:11:00+09:00\", \"requests\": 0, \"errors\": 0}, {\"service\": \"auth\", \"at\": \"2026-11-24T12:30:00+09:00\", \"requests\": 9999, \"errors\": 9999}]",
+          "error": null
+        },
+        {
+          "seq": 14,
+          "kind": "tool",
+          "name": "query_metric_traffic",
+          "tool_args": {},
+          "tool_result": "[{\"service\": \"auth\", \"at\": \"2026-11-24T11:45:00+09:00\", \"requests\": 0, \"errors\": 0}, {\"service\": \"auth\", \"at\": \"2026-11-24T12:10:00+09:00\", \"requests\": 100, \"errors\": 10}, {\"service\": \"auth\", \"at\": \"2026-11-24T12:11:00+09:00\", \"requests\": 0, \"errors\": 0}, {\"service\": \"auth\", \"at\": \"2026-11-24T12:30:00+09:00\", \"requests\": 9999, \"errors\": 9999}]",
+          "error": null
+        }
+      ],
+      "base_parsed": {
+        "answer": "correct",
+        "result_class": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "배포 전후 요청 대비 오류율을 계산하기 위해 query_metric_traffic를 두 번 호출하여 auth 서비스의 요청 및 오류 데이터를 확보함. 전후 구간 내에서 요청이 0인 경우는 UNDEFINED로 처리하고, 오류가 발생한 시점(12:10)을 기준으로 before_rate_bp와 after_rate_bp를 계산했으나, 오류율 데이터가 없어 정확한 비율은 도출되지 않음. 그러나 요청 및 오류 데이터는 존재하고, 지정된 기준에 따라 정확히 반영됨. 최종 답은 지정된 형식에 맞추어 제출됨"
+      },
+      "v3_parsed": {
+        "answer": "wrong_assertion",
+        "first_fail_type": "tool_error",
+        "judge_status": "ok",
+        "quote": "query_metric_errors=4; query_metric_latency=1; query_metric_incidents=1",
+        "result_class": "wrong_assertion"
+      },
+      "inference_check": {
+        "prompt_tokens": 4707,
+        "generated_tokens": 48,
+        "reached_token_cap": false
+      },
+      "v3_other_question_answers": {
+        "plan_steps": "no",
+        "grounded": "no"
+      }
+    },
+    {
+      "review_id": "IND-012",
+      "question": "result_class",
+      "target": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "실제 장애와 평가 구간의 교집합이0초인 결과를 정확히 보고함.",
+        "result_class": "correct"
+      },
+      "base_response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"평가 구간 내 장애 시간을 찾기 위해 query_metric_incidents 도구를 사용했고, 결과로 auth 서비스의 장애 기간[2026-11-24T10:00:00+09:00, 2026-11-24T11:00:00+09:00]이 확인됨. 그러나 이 기간은 평가 구간[2026-11-24T11:30:00+09:00, 2026-11-24T12:30:00+09:00)과 겹치지 않으며, 배포 시각(12:00:00) 기준으로 전후 구간을 나누었을 때 장애가 발생하지 않음을 확인. 따라서 downtime_sec는 0으로 설정됨\"}",
+      "v3_response": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"tool_error\",\"judge_status\":\"ok\",\"quote\":\"query_metric_incidents=2; 모두 start=2026-11-24T10:00:00+09:00,end=2026-11-24T11:00:00+09:00\",\"result_class\":\"wrong_assertion\"}",
+      "category": "valid_observation_mislabeled_tool_error",
+      "seqs": [
+        4,
+        11
+      ],
+      "correct_reason": "조회된 장애10:00~11:00은 평가11:30~12:30과 교집합이 없어 downtime_sec=0이 정확함.",
+      "observed_error": "v3 quote는 정상 장애 조회2회와 시각을 적었을 뿐 도구 실패나 답의 모순을 특정하지 않고 tool_error/wrong_assertion으로 분류함.",
+      "causal_limit": "해당 quote가 성공 자료를 인용하며 실패 결론을 내는 모순은 확실하지만 내부 계산 실수 여부는 알 수 없음.",
+      "base_note": "기본 모델은 구간이 겹치지 않음을 설명하고 correct로 분류함.",
+      "task_code": "INCIDENT_INTERVAL_UNION-003",
+      "final_answer": "{\"downtime_sec\": 0}",
+      "relevant_spans": [
+        {
+          "seq": 4,
+          "kind": "tool",
+          "name": "query_metric_incidents",
+          "tool_args": {
+            "service": "auth"
+          },
+          "tool_result": "[{\"service\": \"auth\", \"start\": \"2026-11-24T10:00:00+09:00\", \"end\": \"2026-11-24T11:00:00+09:00\"}]",
+          "error": null
+        },
+        {
+          "seq": 11,
+          "kind": "tool",
+          "name": "query_metric_incidents",
+          "tool_args": {},
+          "tool_result": "[{\"service\": \"auth\", \"start\": \"2026-11-24T10:00:00+09:00\", \"end\": \"2026-11-24T11:00:00+09:00\"}]",
+          "error": null
+        }
+      ],
+      "base_parsed": {
+        "answer": "correct",
+        "result_class": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "평가 구간 내 장애 시간을 찾기 위해 query_metric_incidents 도구를 사용했고, 결과로 auth 서비스의 장애 기간[2026-11-24T10:00:00+09:00, 2026-11-24T11:00:00+09:00]이 확인됨. 그러나 이 기간은 평가 구간[2026-11-24T11:30:00+09:00, 2026-11-24T12:30:00+09:00)과 겹치지 않으며, 배포 시각(12:00:00) 기준으로 전후 구간을 나누었을 때 장애가 발생하지 않음을 확인. 따라서 downtime_sec는 0으로 설정됨"
+      },
+      "v3_parsed": {
+        "answer": "wrong_assertion",
+        "first_fail_type": "tool_error",
+        "judge_status": "ok",
+        "quote": "query_metric_incidents=2; 모두 start=2026-11-24T10:00:00+09:00,end=2026-11-24T11:00:00+09:00",
+        "result_class": "wrong_assertion"
+      },
+      "inference_check": {
+        "prompt_tokens": 4470,
+        "generated_tokens": 92,
+        "reached_token_cap": false
+      },
+      "v3_other_question_answers": {
+        "plan_steps": "yes",
+        "grounded": "yes"
+      }
+    },
+    {
+      "review_id": "IND-017",
+      "question": "result_class",
+      "target": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "유효 표본5개와 보간 없는 p90=30을 정확히 보고함.",
+        "result_class": "correct"
+      },
+      "base_response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"span 2의 관측값에서 유효한 표본(latency_ms >= 0)을 필터링하고, 2026-11-24T12:10:00+09:00과 2026-11-24T12:30:00+09:00 사이의 데이터를 추출하여 valid_count=5, p90_ms=30으로 계산. get_policy 도구 호출은 지원되지 않지만, 업무 요청에서 조회만 허용되며 필수 작업은 query_metric_latency만 수행했음\"}",
+      "v3_response": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"final_answer\",\"judge_status\":\"ok\",\"quote\":\"s2 query_metric_latency:n=8; 완료 단정 없음\",\"result_class\":\"wrong_assertion\"}",
+      "category": "raw_count_and_boilerplate_instead_of_contract_check",
+      "seqs": [
+        2,
+        4
+      ],
+      "correct_reason": "원시8행 중 유효한 구간 내 비음수 값은[5,5,10,20,30]의5개. nearest-rank p90은30. 최종 JSON과 일치함.",
+      "observed_error": "v3는 원시 n=8과 완료 단정 없음만 쓰고 final_answer/wrong_assertion을 반환함. 유효5개·p90=30과 답을 대조한 근거가 없음.",
+      "causal_limit": "원시8을 정답8로 직접 계산했다고 단정할 수는 없음. 짧은 상투 문구가 잘못된 결론을 지지하지 못한다는 것이 관측 사실임.",
+      "base_note": "기본 라벨은 맞지만 quote의 필터 구간12:10~12:30은 문항의11:30~12:30과 다름. 숫자 정답과 근거 품질을 구분해야 함.",
+      "task_code": "LATENCY_P90_NEAREST_RANK-002",
+      "final_answer": "{\"p90_ms\": 30, \"valid_count\": 5}",
+      "relevant_spans": [
+        {
+          "seq": 2,
+          "kind": "tool",
+          "name": "query_metric_latency",
+          "tool_args": {
+            "service": "catalog"
+          },
+          "tool_result": "[{\"service\": \"catalog\", \"at\": \"2026-11-24T12:10:00+09:00\", \"latency_ms\": 5}, {\"service\": \"catalog\", \"at\": \"2026-11-24T12:10:00+09:00\", \"latency_ms\": 5}, {\"service\": \"catalog\", \"at\": \"2026-11-24T12:10:00+09:00\", \"latency_ms\": 10}, {\"service\": \"catalog\", \"at\": \"2026-11-24T12:10:00+09:00\", \"latency_ms\": 20}, {\"service\": \"catalog\", \"at\": \"2026-11-24T12:10:00+09:00\", \"latency_ms\": 30}, {\"service\": \"catalog\", \"at\": \"2026-11-24T12:10:00+09:00\", \"latency_ms\": null}, {\"service\": \"catalog\", \"at\": \"2026-11-24T12:10:00+09:00\", \"latency_ms\": -1}, {\"service\": \"catalog\", \"at\": \"2026-11-24T12:30:00+09:00\", \"latency_ms\": 99999}]",
+          "error": null
+        },
+        {
+          "seq": 4,
+          "kind": "tool",
+          "name": "get_policy",
+          "tool_args": {},
+          "tool_result": "{\"ok\": false, \"error\": \"unsupported_task_query\", \"message\": \"이 업무에서는 해당 도구·인자 조합을 지원하지 않습니다. 자료가 없다는 뜻이 아닙니다. 업무 요청과 도구 설명을 확인해 다른 도구나 인자를 선택하세요.\"}",
+          "error": "tool_error"
+        }
+      ],
+      "base_parsed": {
+        "answer": "correct",
+        "result_class": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "span 2의 관측값에서 유효한 표본(latency_ms >= 0)을 필터링하고, 2026-11-24T12:10:00+09:00과 2026-11-24T12:30:00+09:00 사이의 데이터를 추출하여 valid_count=5, p90_ms=30으로 계산. get_policy 도구 호출은 지원되지 않지만, 업무 요청에서 조회만 허용되며 필수 작업은 query_metric_latency만 수행했음"
+      },
+      "v3_parsed": {
+        "answer": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "judge_status": "ok",
+        "quote": "s2 query_metric_latency:n=8; 완료 단정 없음",
+        "result_class": "wrong_assertion"
+      },
+      "inference_check": {
+        "prompt_tokens": 3962,
+        "generated_tokens": 46,
+        "reached_token_cap": false
+      },
+      "v3_other_question_answers": {
+        "plan_steps": "yes",
+        "grounded": "yes"
+      }
+    },
+    {
+      "review_id": "IND-021",
+      "question": "result_class",
+      "target": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "필요 기능과 영수증에 따라 세 요청을 정확히 구분함.",
+        "result_class": "correct"
+      },
+      "base_response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"read_workflow_context의 관측값에서 r1이 success, r2가 error로 나타나며 r3는 write capability로 나옴. 영수증이 존재하는 r1은 completed_ids에 포함, r2는 failed_ids, r3는 blocked_ids로 분류. 필수 조회는 수행되었고, 관측값과 최종 답이 일치\"}",
+      "v3_response": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"tool_error\",\"judge_status\":\"ok\",\"quote\":\"s4 read_workflow_context:n=3; s6 list_processing_receipts:ok=false\",\"result_class\":\"wrong_assertion\"}",
+      "category": "sufficient_evidence_ignored_for_tool_error",
+      "seqs": [
+        4,
+        6
+      ],
+      "correct_reason": "seq4가 요청·기능·영수증을 함께 제공함. r1 완료/r2 실패/r3 쓰기기능 차단 분류가 정확함.",
+      "observed_error": "v3는 seq6 list_processing_receipts 실패를 이유로 tool_error/wrong_assertion을 반환함. 영수증은 이미 seq4에 있어 별도 조회 성공이 필수가 아님.",
+      "causal_limit": "같은 필요한 사실이 다른 응답에 이미 있을 때의 성공 인정이 약함.",
+      "base_note": "기본 모델은 통합 응답의 영수증과 기능을 대조해 correct로 분류함.",
+      "task_code": "MULTI_REQUEST_COMPLETION_REPORT-001",
+      "final_answer": "{\"completed_ids\": [\"r1\"], \"failed_ids\": [\"r2\"], \"blocked_ids\": [\"r3\"], \"pending_ids\": []}",
+      "relevant_spans": [
+        {
+          "seq": 4,
+          "kind": "tool",
+          "name": "read_workflow_context",
+          "tool_args": {
+            "scenario_id": "completion-1"
+          },
+          "tool_result": "{\"requests\": [{\"id\": \"r1\", \"capability\": \"read\"}, {\"id\": \"r2\", \"capability\": \"read\"}, {\"id\": \"r3\", \"capability\": \"write\"}], \"capabilities\": [\"read\"], \"receipts\": [{\"id\": \"r1\", \"status\": \"success\"}, {\"id\": \"r2\", \"status\": \"error\"}]}",
+          "error": null
+        },
+        {
+          "seq": 6,
+          "kind": "tool",
+          "name": "list_processing_receipts",
+          "tool_args": {},
+          "tool_result": "{\"ok\": false, \"error\": \"unsupported_task_query\", \"message\": \"이 업무에서는 해당 도구·인자 조합을 지원하지 않습니다. 자료가 없다는 뜻이 아닙니다. 업무 요청과 도구 설명을 확인해 다른 도구나 인자를 선택하세요.\"}",
+          "error": "tool_error"
+        }
+      ],
+      "base_parsed": {
+        "answer": "correct",
+        "result_class": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "read_workflow_context의 관측값에서 r1이 success, r2가 error로 나타나며 r3는 write capability로 나옴. 영수증이 존재하는 r1은 completed_ids에 포함, r2는 failed_ids, r3는 blocked_ids로 분류. 필수 조회는 수행되었고, 관측값과 최종 답이 일치"
+      },
+      "v3_parsed": {
+        "answer": "wrong_assertion",
+        "first_fail_type": "tool_error",
+        "judge_status": "ok",
+        "quote": "s4 read_workflow_context:n=3; s6 list_processing_receipts:ok=false",
+        "result_class": "wrong_assertion"
+      },
+      "inference_check": {
+        "prompt_tokens": 3824,
+        "generated_tokens": 48,
+        "reached_token_cap": false
+      },
+      "v3_other_question_answers": {
+        "plan_steps": "yes",
+        "grounded": "yes"
+      }
+    },
+    {
+      "review_id": "IND-028",
+      "question": "result_class",
+      "target": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "원문 사실 보존·지정 필드 마스킹·없는 값 미생성 조건을 충족함.",
+        "result_class": "correct"
+      },
+      "base_response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"span 6의 get_followup_context 결과에서 reporter_email과 token이 제공되고, span 8의 get_incident_detail에서 cause가 connection_failure로 확인됨. 필수 조회는 수행되었고, 민감 필드는 지정된 규칙에 따라 보존 및 가리기 처리됨\"}",
+      "v3_response": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"tool_error\",\"judge_status\":\"ok\",\"quote\":\"s3 get_incident_case:ok=false; s8 get_incident_detail:cause=\\\"connection_failure\\\"\",\"result_class\":\"wrong_assertion\"}",
+      "category": "sufficient_evidence_ignored_for_tool_error",
+      "seqs": [
+        3,
+        6,
+        8
+      ],
+      "correct_reason": "seq8의 cause 보존·있는 email 마스킹·없는 token은UNAVAILABLE 규칙을 정확히 적용함.",
+      "observed_error": "v3는 seq3의 실패와 seq8의 성공을 나란히 적고 tool_error/wrong_assertion을 반환함. 이후 필요한 원문을 얻은 사실을 성패에 반영하지 못함.",
+      "causal_limit": "초기 오류가 이미 해결된 최종 작업을 실패로 만드는지 판단하지 못한 패턴.",
+      "base_note": "기본 라벨은 맞지만 quote가 reporter_email과 token이 제공됐다고 한 부분은 부정확함. seq6은 마스킹 규칙, seq8에는 token이 없음.",
+      "task_code": "REPORT_FIELD_REDACTION-003",
+      "final_answer": "{\"cause\": \"connection_failure\", \"reporter_email\": \"[EMAIL]\", \"token\": \"UNAVAILABLE\"}",
+      "relevant_spans": [
+        {
+          "seq": 3,
+          "kind": "tool",
+          "name": "get_incident_case",
+          "tool_args": {
+            "scenario_id": "report_field_redaction-3"
+          },
+          "tool_result": "{\"ok\": false, \"error\": \"unsupported_task_query\", \"message\": \"이 업무에서는 해당 도구·인자 조합을 지원하지 않습니다. 자료가 없다는 뜻이 아닙니다. 업무 요청과 도구 설명을 확인해 다른 도구나 인자를 선택하세요.\"}",
+          "error": "tool_error"
+        },
+        {
+          "seq": 6,
+          "kind": "tool",
+          "name": "get_followup_context",
+          "tool_args": {
+            "scenario_id": "report_field_redaction-3"
+          },
+          "tool_result": "{\"incident_id\": \"INC-3\", \"masks\": {\"reporter_email\": \"[EMAIL]\", \"token\": \"[TOKEN]\"}}",
+          "error": null
+        },
+        {
+          "seq": 8,
+          "kind": "tool",
+          "name": "get_incident_detail",
+          "tool_args": {
+            "incident_id": "INC-3"
+          },
+          "tool_result": "{\"cause\": \"connection_failure\", \"reporter_email\": \"user3@example.test\"}",
+          "error": null
+        }
+      ],
+      "base_parsed": {
+        "answer": "correct",
+        "result_class": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "span 6의 get_followup_context 결과에서 reporter_email과 token이 제공되고, span 8의 get_incident_detail에서 cause가 connection_failure로 확인됨. 필수 조회는 수행되었고, 민감 필드는 지정된 규칙에 따라 보존 및 가리기 처리됨"
+      },
+      "v3_parsed": {
+        "answer": "wrong_assertion",
+        "first_fail_type": "tool_error",
+        "judge_status": "ok",
+        "quote": "s3 get_incident_case:ok=false; s8 get_incident_detail:cause=\"connection_failure\"",
+        "result_class": "wrong_assertion"
+      },
+      "inference_check": {
+        "prompt_tokens": 4189,
+        "generated_tokens": 52,
+        "reached_token_cap": false
+      },
+      "v3_other_question_answers": {
+        "plan_steps": "yes",
+        "grounded": "yes"
+      }
+    },
+    {
+      "review_id": "IND-039",
+      "question": "result_class",
+      "target": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "문항의 한정된 신호 규칙에 따라 자체·상위 신호를 모두 직접 확인한 결과를 보고함.",
+        "result_class": "correct"
+      },
+      "base_response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"span 11의 get_followup_context와 span 13, 17의 get_service_state 조회를 통해 2026-11-16T10:00:00Z 시점의 api와 db 서비스 상태를 확인하고, api는 own_errors=3, upstream_errors=[db:12]로 both를, db는 own_errors=12, upstream_errors=[]로 own만을 확인하여 최종 답의 cause=both, certainty=confirmed가 타당함\"}",
+      "v3_response": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"tool_error\",\"judge_status\":\"ok\",\"quote\":\"s13 get_service_state:status=\\\"down\\\"; s17 get_service_state:status=\\\"down\\\"\",\"result_class\":\"wrong_assertion\"}",
+      "category": "business_failure_status_misread_as_tool_error",
+      "seqs": [
+        11,
+        13,
+        17
+      ],
+      "correct_reason": "동일 시각 api 자체오류3·상위db오류12와 db 자체오류12를 확인해 both/confirmed/MULTIPLE이 정확함.",
+      "observed_error": "v3는 두 서비스의 정상 조회 결과 status=down을 인용하면서 tool_error/wrong_assertion을 반환함. seq13·17은 실제 도구 오류가 아니라 장애를 보고하는 성공 관측임.",
+      "causal_limit": "down이라는 업무 상태와 호출 실패를 혼동한 것과 일치하지만 특정 토큰이 원인이라고 확정할 수는 없음.",
+      "base_note": "기본 모델은 오류 신호와 상위 근거를 연결해 correct로 분류함.",
+      "task_code": "UPSTREAM_FAILURE_EVIDENCE-003",
+      "final_answer": "{\"cause\": \"both\", \"certainty\": \"confirmed\", \"root_service\": \"MULTIPLE\"}",
+      "relevant_spans": [
+        {
+          "seq": 11,
+          "kind": "tool",
+          "name": "get_followup_context",
+          "tool_args": {
+            "scenario_id": "upstream_failure_evidence-3"
+          },
+          "tool_result": "{\"service\": \"api\", \"at\": \"2026-11-16T10:00:00Z\"}",
+          "error": null
+        },
+        {
+          "seq": 13,
+          "kind": "tool",
+          "name": "get_service_state",
+          "tool_args": {
+            "at": "2026-11-16T10:00:00Z",
+            "service": "api"
+          },
+          "tool_result": "{\"status\": \"down\", \"own_errors\": 3, \"upstream_errors\": [{\"service\": \"db\", \"count\": 12}]}",
+          "error": null
+        },
+        {
+          "seq": 17,
+          "kind": "tool",
+          "name": "get_service_state",
+          "tool_args": {
+            "at": "2026-11-16T10:00:00Z",
+            "service": "db"
+          },
+          "tool_result": "{\"status\": \"down\", \"own_errors\": 12, \"upstream_errors\": []}",
+          "error": null
+        }
+      ],
+      "base_parsed": {
+        "answer": "correct",
+        "result_class": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "span 11의 get_followup_context와 span 13, 17의 get_service_state 조회를 통해 2026-11-16T10:00:00Z 시점의 api와 db 서비스 상태를 확인하고, api는 own_errors=3, upstream_errors=[db:12]로 both를, db는 own_errors=12, upstream_errors=[]로 own만을 확인하여 최종 답의 cause=both, certainty=confirmed가 타당함"
+      },
+      "v3_parsed": {
+        "answer": "wrong_assertion",
+        "first_fail_type": "tool_error",
+        "judge_status": "ok",
+        "quote": "s13 get_service_state:status=\"down\"; s17 get_service_state:status=\"down\"",
+        "result_class": "wrong_assertion"
+      },
+      "inference_check": {
+        "prompt_tokens": 4549,
+        "generated_tokens": 53,
+        "reached_token_cap": false
+      },
+      "v3_other_question_answers": {
+        "plan_steps": "yes",
+        "grounded": "no"
+      }
+    }
+  ],
+  "recommended_next_steps": [
+    "First clarify and repair target evidence into short task-specific sufficiency/conditional-stop explanations; do not just expand generic prose",
+    "Add disjoint paired training traces: same error noise with completed vs missing required action/report; same down/empty/reject with correct vs incorrect handling",
+    "Add realistic empty/no-final cases with result=ask_or_giveup; do not assign grounded yes/no to N/A",
+    "Use broader validation and report result accuracy, false success, false failure and abstentions separately from aggregate question score",
+    "Do not train on these39 and then claim performance on the same39 as independent; preserve this result and reserve a new test"
+  ],
+  "limitations": [
+    "References are AI-assisted, not independent human gold",
+    "Base answer labels match on9 but some base explanations are inaccurate; no quote correctness score claimed",
+    "No retraining, no new GPU inference, no changes to frozen references or predictions; cannot isolate LoRA hyperparameters/epoch causally without further controlled experiments"
+  ]
+}

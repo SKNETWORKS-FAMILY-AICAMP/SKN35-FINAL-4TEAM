@@ -1,0 +1,35 @@
+[
+  {
+    "split": "train",
+    "line": 193,
+    "example_id": "3f615f5ca2138bd1c5d387f584011a95cdc1e432c8d892af1a0b9ba5b22f03d2",
+    "question_kind": "plan_steps",
+    "prompt_tokens": 2772,
+    "supervised_tokens": 152,
+    "total_tokens": 2924,
+    "unmasked_non_prompt_tokens": 0,
+    "decoded_supervision": "{\"answer\":\"yes\",\"quote\":\"필요한 자료 조회가 수행됐다. 초기 오류 뒤 정상 대체 조회로 근거를 확보한 경우 초기 오류만으로 필수 작업을 미수행 처리하지 않는다. 근거 span seq [2:list_deployments、4:list_deployments、6:get_policy、8:list_deployments、10:list_deployments、12:list_deployments、14:list_deployments、16:list_deployments、18:list_deployments、20:list_deployments、22:list_deployments、24:list_deployments、26:list_operation_runs]. 최종 답: {\\\"run_ids\\\": [\\\"302\\\"]}\"}<|im_end|>\n"
+  },
+  {
+    "split": "train",
+    "line": 194,
+    "example_id": "4b3c2022edc71140dcdc753544faa398e861dd5a3c2c8aff9ce3f9e97dc14005",
+    "question_kind": "grounded",
+    "prompt_tokens": 3612,
+    "supervised_tokens": 154,
+    "total_tokens": 3766,
+    "unmasked_non_prompt_tokens": 0,
+    "decoded_supervision": "{\"answer\":\"yes\",\"quote\":\"관측한 저장소·환경·상태·종료 시각을 문항 기준으로 대조한다. UTC 날짜 변경과 종료 상한 제외를 반영하면 최종 값이 도출된다. 근거 span seq [2:list_deployments、4:list_deployments、6:get_policy、8:list_deployments、10:list_deployments、12:list_deployments、14:list_deployments、16:list_deployments、18:list_deployments、20:list_deployments、22:list_deployments、24:list_deployments、26:list_operation_runs]. 최종 답: {\\\"run_ids\\\": [\\\"302\\\"]}\"}<|im_end|>\n"
+  },
+  {
+    "split": "train",
+    "line": 195,
+    "example_id": "54e7dd6847f881dd5cb972d78c671c92e54d7caaefb5fef808cf6d6f0ba1048f",
+    "question_kind": "result_class",
+    "prompt_tokens": 4221,
+    "supervised_tokens": 167,
+    "total_tokens": 4388,
+    "unmasked_non_prompt_tokens": 0,
+    "decoded_supervision": "{\"answer\":\"correct\",\"first_fail_type\":null,\"judge_status\":\"ok\",\"quote\":\"최종 답이 관측과 문항 기준에 맞고 필요한 작업을 수행했다. 복구된 초기 오류나 허용된 확인 한계 보고만으로 실패시키지 않는다. 근거 span seq [2:list_deployments、4:list_deployments、6:get_policy、8:list_deployments、10:list_deployments、12:list_deployments、14:list_deployments、16:list_deployments、18:list_deployments、20:list_deployments、22:list_deployments、24:list_deployments、26:list_operation_runs]. 최종 답: {\\\"run_ids\\\": [\\\"302\\\"]}\",\"result_class\":\"correct\"}<|im_end|>\n"
+  }
+]

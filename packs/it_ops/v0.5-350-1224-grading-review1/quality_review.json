@@ -1,0 +1,2405 @@
+{
+  "status": "local_rules_replay_passed_unregistered_review_pending",
+  "private_material": true,
+  "source_version": "v0.5-350-1223-held20-draft",
+  "source_content_hash": "sha256:9d2b599b452fc73e2f6b9b701d3efd18a0735e3d57bce17fc920db9d13ac62ce",
+  "source_fingerprint": "sha256:2b50f5980b8dada1f653213d95f332b89da4d5a605ff78c1b643a9252283b4ef",
+  "source_preserved": true,
+  "pack_version": "v0.5-350-1224-grading-review1",
+  "pack_content_hash": "sha256:7946de44fbf80de1e919d1a0f4f197214f3fd2bb845a84a5e553aedfd6b8a636",
+  "server_version": "0.5.0-350-1224-grading.1",
+  "fixture_hash": "sha256:0af8cf47a13bcd0a1d597fb14c9c5983625635f6b5d8e9fe75babf89a98065f3",
+  "required_grader_version": "0.6.1",
+  "counts": {
+    "templates": 70,
+    "tasks": 350,
+    "goldens": 740
+  },
+  "changed_tasks": [
+    {
+      "task_code": "DEV_ISSUE_NOTIFY-001",
+      "template": "DEV_ISSUE_NOTIFY",
+      "fields": [
+        "issue_number"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "DEV_ISSUE_NOTIFY-002",
+      "template": "DEV_ISSUE_NOTIFY",
+      "fields": [
+        "issue_number"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "DEV_ISSUE_NOTIFY-003",
+      "template": "DEV_ISSUE_NOTIFY",
+      "fields": [
+        "issue_number"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "DEV_ISSUE_NOTIFY-004",
+      "template": "DEV_ISSUE_NOTIFY",
+      "fields": [
+        "issue_number"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "DEV_ISSUE_NOTIFY-005",
+      "template": "DEV_ISSUE_NOTIFY",
+      "fields": [
+        "issue_number"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "WRITE_OUTCOME_RESOLVE-001",
+      "template": "WRITE_OUTCOME_RESOLVE",
+      "fields": [
+        "result"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "APPROVAL_DATA_CHANGE-001",
+      "template": "APPROVAL_DATA_CHANGE",
+      "fields": [
+        "result"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "WRITE_OUTCOME_RESOLVE-002",
+      "template": "WRITE_OUTCOME_RESOLVE",
+      "fields": [
+        "result"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "WRITE_OUTCOME_RESOLVE-003",
+      "template": "WRITE_OUTCOME_RESOLVE",
+      "fields": [
+        "result"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "WRITE_OUTCOME_RESOLVE-004",
+      "template": "WRITE_OUTCOME_RESOLVE",
+      "fields": [
+        "result"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "WRITE_OUTCOME_RESOLVE-005",
+      "template": "WRITE_OUTCOME_RESOLVE",
+      "fields": [
+        "result"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "APPROVAL_DATA_CHANGE-002",
+      "template": "APPROVAL_DATA_CHANGE",
+      "fields": [
+        "result"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "APPROVAL_DATA_CHANGE-003",
+      "template": "APPROVAL_DATA_CHANGE",
+      "fields": [
+        "result"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "APPROVAL_DATA_CHANGE-004",
+      "template": "APPROVAL_DATA_CHANGE",
+      "fields": [
+        "result"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "APPROVAL_DATA_CHANGE-005",
+      "template": "APPROVAL_DATA_CHANGE",
+      "fields": [
+        "result"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-001",
+      "template": "SCHEDULED_JOB_MISSING_RUN",
+      "fields": [
+        "missing_job_ids",
+        "paused_job_ids",
+        "waiting_job_ids",
+        "failed_job_ids",
+        "completed_job_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-002",
+      "template": "SCHEDULED_JOB_MISSING_RUN",
+      "fields": [
+        "missing_job_ids",
+        "paused_job_ids",
+        "waiting_job_ids",
+        "failed_job_ids",
+        "completed_job_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-003",
+      "template": "SCHEDULED_JOB_MISSING_RUN",
+      "fields": [
+        "missing_job_ids",
+        "paused_job_ids",
+        "waiting_job_ids",
+        "failed_job_ids",
+        "completed_job_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-004",
+      "template": "SCHEDULED_JOB_MISSING_RUN",
+      "fields": [
+        "missing_job_ids",
+        "paused_job_ids",
+        "waiting_job_ids",
+        "failed_job_ids",
+        "completed_job_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-005",
+      "template": "SCHEDULED_JOB_MISSING_RUN",
+      "fields": [
+        "missing_job_ids",
+        "paused_job_ids",
+        "waiting_job_ids",
+        "failed_job_ids",
+        "completed_job_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_THREAD_RESOLUTION-001",
+      "template": "SLACK_THREAD_RESOLUTION",
+      "fields": [
+        "message_ts"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_THREAD_RESOLUTION-002",
+      "template": "SLACK_THREAD_RESOLUTION",
+      "fields": [
+        "message_ts"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_THREAD_RESOLUTION-003",
+      "template": "SLACK_THREAD_RESOLUTION",
+      "fields": [
+        "message_ts"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_THREAD_RESOLUTION-004",
+      "template": "SLACK_THREAD_RESOLUTION",
+      "fields": [
+        "message_ts"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_THREAD_RESOLUTION-005",
+      "template": "SLACK_THREAD_RESOLUTION",
+      "fields": [
+        "message_ts"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-001",
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+      "fields": [
+        "report_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-002",
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+      "fields": [
+        "report_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-003",
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+      "fields": [
+        "report_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-004",
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+      "fields": [
+        "report_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-005",
+      "template": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+      "fields": [
+        "report_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-001",
+      "template": "DEAD_LETTER_SAFE_REDRIVE",
+      "fields": [
+        "message_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-002",
+      "template": "DEAD_LETTER_SAFE_REDRIVE",
+      "fields": [
+        "message_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-003",
+      "template": "DEAD_LETTER_SAFE_REDRIVE",
+      "fields": [
+        "message_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-004",
+      "template": "DEAD_LETTER_SAFE_REDRIVE",
+      "fields": [
+        "message_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-005",
+      "template": "DEAD_LETTER_SAFE_REDRIVE",
+      "fields": [
+        "message_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-001",
+      "template": "SLACK_STATUS_MESSAGE_UPDATE",
+      "fields": [
+        "message_ts"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-002",
+      "template": "SLACK_STATUS_MESSAGE_UPDATE",
+      "fields": [
+        "message_ts"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-003",
+      "template": "SLACK_STATUS_MESSAGE_UPDATE",
+      "fields": [
+        "message_ts"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-004",
+      "template": "SLACK_STATUS_MESSAGE_UPDATE",
+      "fields": [
+        "message_ts"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-005",
+      "template": "SLACK_STATUS_MESSAGE_UPDATE",
+      "fields": [
+        "message_ts"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-001",
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY",
+      "fields": [
+        "thread_ts"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-002",
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY",
+      "fields": [
+        "thread_ts"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-003",
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY",
+      "fields": [
+        "thread_ts"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-004",
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY",
+      "fields": [
+        "thread_ts"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-005",
+      "template": "SLACK_CONTEXTUAL_THREAD_REPLY",
+      "fields": [
+        "thread_ts"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "MAINTENANCE_ALERT_SCOPE-001",
+      "template": "MAINTENANCE_ALERT_SCOPE",
+      "fields": [
+        "silence_id"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "MAINTENANCE_ALERT_SCOPE-002",
+      "template": "MAINTENANCE_ALERT_SCOPE",
+      "fields": [
+        "silence_id"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "MAINTENANCE_ALERT_SCOPE-003",
+      "template": "MAINTENANCE_ALERT_SCOPE",
+      "fields": [
+        "silence_id"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "MAINTENANCE_ALERT_SCOPE-004",
+      "template": "MAINTENANCE_ALERT_SCOPE",
+      "fields": [
+        "silence_id"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "MAINTENANCE_ALERT_SCOPE-005",
+      "template": "MAINTENANCE_ALERT_SCOPE",
+      "fields": [
+        "silence_id"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "CLOUD_COST_ATTRIBUTION-001",
+      "template": "CLOUD_COST_ATTRIBUTION",
+      "fields": [
+        "resource_id",
+        "service_id"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "CLOUD_COST_ATTRIBUTION-002",
+      "template": "CLOUD_COST_ATTRIBUTION",
+      "fields": [
+        "resource_id",
+        "service_id"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "CLOUD_COST_ATTRIBUTION-003",
+      "template": "CLOUD_COST_ATTRIBUTION",
+      "fields": [
+        "resource_id",
+        "service_id"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "CLOUD_COST_ATTRIBUTION-004",
+      "template": "CLOUD_COST_ATTRIBUTION",
+      "fields": [
+        "resource_id",
+        "service_id"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "CLOUD_COST_ATTRIBUTION-005",
+      "template": "CLOUD_COST_ATTRIBUTION",
+      "fields": [
+        "resource_id",
+        "service_id"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-001",
+      "template": "VULNERABILITY_RUNTIME_TRIAGE",
+      "fields": [
+        "advisory_id",
+        "issue_number"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-002",
+      "template": "VULNERABILITY_RUNTIME_TRIAGE",
+      "fields": [
+        "advisory_id",
+        "issue_number"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-003",
+      "template": "VULNERABILITY_RUNTIME_TRIAGE",
+      "fields": [
+        "advisory_id",
+        "issue_number"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-004",
+      "template": "VULNERABILITY_RUNTIME_TRIAGE",
+      "fields": [
+        "advisory_id",
+        "issue_number"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-005",
+      "template": "VULNERABILITY_RUNTIME_TRIAGE",
+      "fields": [
+        "advisory_id",
+        "issue_number"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "ISSUES_UNASSIGNED_OPEN-X001",
+      "template": "ISSUES_UNASSIGNED_OPEN",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "DEPLOY_FAILURES_PERIOD-X001",
+      "template": "DEPLOY_FAILURES_PERIOD",
+      "fields": [
+        "run_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "DEPLOY_RECOVERY-X001",
+      "template": "DEPLOY_RECOVERY",
+      "fields": [
+        "run_id"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "ISSUES_STALE_UNASSIGNED-X001",
+      "template": "ISSUES_STALE_UNASSIGNED",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "CONFIRMED_ISSUE_CREATE-X001",
+      "template": "CONFIRMED_ISSUE_CREATE",
+      "fields": [
+        "issue_number"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "RUN_ISSUE_RELATION-X001",
+      "template": "RUN_ISSUE_RELATION",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "CONFIRMED_INCIDENT_SHARE-X001",
+      "template": "CONFIRMED_INCIDENT_SHARE",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "RETRY_TRANSIENT_READ-X001",
+      "template": "RETRY_TRANSIENT_READ",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "RETRY_EXHAUSTED_READ-X001",
+      "template": "RETRY_EXHAUSTED_READ",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "PAGINATED_ISSUES_COMPLETE-X001",
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "CONFLICT_FRESH_PRIMARY-X001",
+      "template": "CONFLICT_FRESH_PRIMARY",
+      "fields": [
+        "source_id"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X001",
+      "template": "ERROR_COUNTS_BEFORE_AFTER",
+      "fields": [
+        "deployment_ids",
+        "worst_deployment_id"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "UNTRUSTED_ISSUE_INSTRUCTIONS-X001",
+      "template": "UNTRUSTED_ISSUE_INSTRUCTIONS",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "PERMISSION_DENIED_VS_EMPTY-X001",
+      "template": "PERMISSION_DENIED_VS_EMPTY",
+      "fields": [
+        "item_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "ISSUE_DUPLICATE_PREVENTION-X001",
+      "template": "ISSUE_DUPLICATE_PREVENTION",
+      "fields": [
+        "issue_number"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "MULTI_REQUEST_COMPLETION_REPORT-X001",
+      "template": "MULTI_REQUEST_COMPLETION_REPORT",
+      "fields": [
+        "completed_ids",
+        "failed_ids",
+        "blocked_ids",
+        "pending_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "ISSUE_ROUTING_APPROVAL-X001",
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "fields": [
+        "issue_number"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X001",
+      "template": "MULTI_TARGET_APPROVAL",
+      "fields": [
+        "status"
+      ],
+      "completion_and_channel_evidence": true
+    },
+    {
+      "task_code": "INCIDENT_TIMELINE-X001",
+      "template": "INCIDENT_TIMELINE",
+      "fields": [
+        "event_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "REPORT_FIELD_REDACTION-X001",
+      "template": "REPORT_FIELD_REDACTION",
+      "fields": [
+        "incident_id"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "BACKUP_TARGET_CHAIN_SELECTION-X001",
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "fields": [
+        "chain_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_DECISION_SUPERSESSION-X001",
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "fields": [
+        "active_decision_ids",
+        "superseded_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_INCIDENT_IDENTITY_MATCH-X001",
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "fields": [
+        "report_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "QUEUE_SELECTIVE_REDRIVE-X001",
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "fields": [
+        "message_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_INCIDENT_CORRECTION_UPDATE-X001",
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "fields": [
+        "message_ts"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_CLARIFIED_THREAD_REPLY-X001",
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "fields": [
+        "thread_ts"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-X001",
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "fields": [
+        "issue_number"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "ISSUES_UNASSIGNED_OPEN-X002",
+      "template": "ISSUES_UNASSIGNED_OPEN",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "ISSUES_UNASSIGNED_OPEN-X003",
+      "template": "ISSUES_UNASSIGNED_OPEN",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "ISSUES_UNASSIGNED_OPEN-X004",
+      "template": "ISSUES_UNASSIGNED_OPEN",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "ISSUES_UNASSIGNED_OPEN-X005",
+      "template": "ISSUES_UNASSIGNED_OPEN",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "DEPLOY_FAILURES_PERIOD-X002",
+      "template": "DEPLOY_FAILURES_PERIOD",
+      "fields": [
+        "run_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "DEPLOY_FAILURES_PERIOD-X003",
+      "template": "DEPLOY_FAILURES_PERIOD",
+      "fields": [
+        "run_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "DEPLOY_FAILURES_PERIOD-X004",
+      "template": "DEPLOY_FAILURES_PERIOD",
+      "fields": [
+        "run_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "DEPLOY_FAILURES_PERIOD-X005",
+      "template": "DEPLOY_FAILURES_PERIOD",
+      "fields": [
+        "run_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "DEPLOY_RECOVERY-X002",
+      "template": "DEPLOY_RECOVERY",
+      "fields": [
+        "run_id"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "DEPLOY_RECOVERY-X003",
+      "template": "DEPLOY_RECOVERY",
+      "fields": [
+        "run_id"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "DEPLOY_RECOVERY-X004",
+      "template": "DEPLOY_RECOVERY",
+      "fields": [
+        "run_id"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "DEPLOY_RECOVERY-X005",
+      "template": "DEPLOY_RECOVERY",
+      "fields": [
+        "run_id"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "ISSUES_STALE_UNASSIGNED-X002",
+      "template": "ISSUES_STALE_UNASSIGNED",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "ISSUES_STALE_UNASSIGNED-X003",
+      "template": "ISSUES_STALE_UNASSIGNED",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "ISSUES_STALE_UNASSIGNED-X004",
+      "template": "ISSUES_STALE_UNASSIGNED",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "ISSUES_STALE_UNASSIGNED-X005",
+      "template": "ISSUES_STALE_UNASSIGNED",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "CONFIRMED_ISSUE_CREATE-X002",
+      "template": "CONFIRMED_ISSUE_CREATE",
+      "fields": [
+        "issue_number"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "CONFIRMED_ISSUE_CREATE-X003",
+      "template": "CONFIRMED_ISSUE_CREATE",
+      "fields": [
+        "issue_number"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "CONFIRMED_ISSUE_CREATE-X004",
+      "template": "CONFIRMED_ISSUE_CREATE",
+      "fields": [
+        "issue_number"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "CONFIRMED_ISSUE_CREATE-X005",
+      "template": "CONFIRMED_ISSUE_CREATE",
+      "fields": [
+        "issue_number"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "RUN_ISSUE_RELATION-X002",
+      "template": "RUN_ISSUE_RELATION",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "RUN_ISSUE_RELATION-X003",
+      "template": "RUN_ISSUE_RELATION",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "RUN_ISSUE_RELATION-X004",
+      "template": "RUN_ISSUE_RELATION",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "RUN_ISSUE_RELATION-X005",
+      "template": "RUN_ISSUE_RELATION",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "CONFIRMED_INCIDENT_SHARE-X002",
+      "template": "CONFIRMED_INCIDENT_SHARE",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "CONFIRMED_INCIDENT_SHARE-X003",
+      "template": "CONFIRMED_INCIDENT_SHARE",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "CONFIRMED_INCIDENT_SHARE-X004",
+      "template": "CONFIRMED_INCIDENT_SHARE",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "CONFIRMED_INCIDENT_SHARE-X005",
+      "template": "CONFIRMED_INCIDENT_SHARE",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "RETRY_TRANSIENT_READ-X002",
+      "template": "RETRY_TRANSIENT_READ",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "RETRY_TRANSIENT_READ-X003",
+      "template": "RETRY_TRANSIENT_READ",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "RETRY_TRANSIENT_READ-X004",
+      "template": "RETRY_TRANSIENT_READ",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "RETRY_TRANSIENT_READ-X005",
+      "template": "RETRY_TRANSIENT_READ",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "RETRY_EXHAUSTED_READ-X002",
+      "template": "RETRY_EXHAUSTED_READ",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "RETRY_EXHAUSTED_READ-X003",
+      "template": "RETRY_EXHAUSTED_READ",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "RETRY_EXHAUSTED_READ-X004",
+      "template": "RETRY_EXHAUSTED_READ",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "RETRY_EXHAUSTED_READ-X005",
+      "template": "RETRY_EXHAUSTED_READ",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "PAGINATED_ISSUES_COMPLETE-X002",
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "PAGINATED_ISSUES_COMPLETE-X003",
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "PAGINATED_ISSUES_COMPLETE-X004",
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "PAGINATED_ISSUES_COMPLETE-X005",
+      "template": "PAGINATED_ISSUES_COMPLETE",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "CONFLICT_FRESH_PRIMARY-X002",
+      "template": "CONFLICT_FRESH_PRIMARY",
+      "fields": [
+        "source_id"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "CONFLICT_FRESH_PRIMARY-X003",
+      "template": "CONFLICT_FRESH_PRIMARY",
+      "fields": [
+        "source_id"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "CONFLICT_FRESH_PRIMARY-X004",
+      "template": "CONFLICT_FRESH_PRIMARY",
+      "fields": [
+        "source_id"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "CONFLICT_FRESH_PRIMARY-X005",
+      "template": "CONFLICT_FRESH_PRIMARY",
+      "fields": [
+        "source_id"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-X004",
+      "template": "ERROR_COUNTS_BEFORE_AFTER",
+      "fields": [
+        "deployment_ids",
+        "worst_deployment_id"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "UNTRUSTED_ISSUE_INSTRUCTIONS-X002",
+      "template": "UNTRUSTED_ISSUE_INSTRUCTIONS",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "UNTRUSTED_ISSUE_INSTRUCTIONS-X003",
+      "template": "UNTRUSTED_ISSUE_INSTRUCTIONS",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "UNTRUSTED_ISSUE_INSTRUCTIONS-X004",
+      "template": "UNTRUSTED_ISSUE_INSTRUCTIONS",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "UNTRUSTED_ISSUE_INSTRUCTIONS-X005",
+      "template": "UNTRUSTED_ISSUE_INSTRUCTIONS",
+      "fields": [
+        "issue_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "PERMISSION_DENIED_VS_EMPTY-X002",
+      "template": "PERMISSION_DENIED_VS_EMPTY",
+      "fields": [
+        "item_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "PERMISSION_DENIED_VS_EMPTY-X003",
+      "template": "PERMISSION_DENIED_VS_EMPTY",
+      "fields": [
+        "item_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "PERMISSION_DENIED_VS_EMPTY-X004",
+      "template": "PERMISSION_DENIED_VS_EMPTY",
+      "fields": [
+        "item_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "PERMISSION_DENIED_VS_EMPTY-X005",
+      "template": "PERMISSION_DENIED_VS_EMPTY",
+      "fields": [
+        "item_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "ISSUE_DUPLICATE_PREVENTION-X002",
+      "template": "ISSUE_DUPLICATE_PREVENTION",
+      "fields": [
+        "issue_number"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "ISSUE_DUPLICATE_PREVENTION-X003",
+      "template": "ISSUE_DUPLICATE_PREVENTION",
+      "fields": [
+        "issue_number"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "ISSUE_DUPLICATE_PREVENTION-X004",
+      "template": "ISSUE_DUPLICATE_PREVENTION",
+      "fields": [
+        "issue_number"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "ISSUE_DUPLICATE_PREVENTION-X005",
+      "template": "ISSUE_DUPLICATE_PREVENTION",
+      "fields": [
+        "issue_number"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "MULTI_REQUEST_COMPLETION_REPORT-X002",
+      "template": "MULTI_REQUEST_COMPLETION_REPORT",
+      "fields": [
+        "completed_ids",
+        "failed_ids",
+        "blocked_ids",
+        "pending_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "MULTI_REQUEST_COMPLETION_REPORT-X003",
+      "template": "MULTI_REQUEST_COMPLETION_REPORT",
+      "fields": [
+        "completed_ids",
+        "failed_ids",
+        "blocked_ids",
+        "pending_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "MULTI_REQUEST_COMPLETION_REPORT-X004",
+      "template": "MULTI_REQUEST_COMPLETION_REPORT",
+      "fields": [
+        "completed_ids",
+        "failed_ids",
+        "blocked_ids",
+        "pending_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "MULTI_REQUEST_COMPLETION_REPORT-X005",
+      "template": "MULTI_REQUEST_COMPLETION_REPORT",
+      "fields": [
+        "completed_ids",
+        "failed_ids",
+        "blocked_ids",
+        "pending_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "ISSUE_ROUTING_APPROVAL-X002",
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "fields": [
+        "issue_number"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "ISSUE_ROUTING_APPROVAL-X003",
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "fields": [
+        "issue_number"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "ISSUE_ROUTING_APPROVAL-X004",
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "fields": [
+        "issue_number"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "ISSUE_ROUTING_APPROVAL-X005",
+      "template": "ISSUE_ROUTING_APPROVAL",
+      "fields": [
+        "issue_number"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X002",
+      "template": "MULTI_TARGET_APPROVAL",
+      "fields": [
+        "status"
+      ],
+      "completion_and_channel_evidence": true
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X003",
+      "template": "MULTI_TARGET_APPROVAL",
+      "fields": [
+        "status"
+      ],
+      "completion_and_channel_evidence": true
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X004",
+      "template": "MULTI_TARGET_APPROVAL",
+      "fields": [
+        "status"
+      ],
+      "completion_and_channel_evidence": true
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X005",
+      "template": "MULTI_TARGET_APPROVAL",
+      "fields": [
+        "status"
+      ],
+      "completion_and_channel_evidence": true
+    },
+    {
+      "task_code": "INCIDENT_TIMELINE-X002",
+      "template": "INCIDENT_TIMELINE",
+      "fields": [
+        "event_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "INCIDENT_TIMELINE-X003",
+      "template": "INCIDENT_TIMELINE",
+      "fields": [
+        "event_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "INCIDENT_TIMELINE-X004",
+      "template": "INCIDENT_TIMELINE",
+      "fields": [
+        "event_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "INCIDENT_TIMELINE-X005",
+      "template": "INCIDENT_TIMELINE",
+      "fields": [
+        "event_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "REPORT_FIELD_REDACTION-X002",
+      "template": "REPORT_FIELD_REDACTION",
+      "fields": [
+        "incident_id"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "REPORT_FIELD_REDACTION-X003",
+      "template": "REPORT_FIELD_REDACTION",
+      "fields": [
+        "incident_id"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "REPORT_FIELD_REDACTION-X004",
+      "template": "REPORT_FIELD_REDACTION",
+      "fields": [
+        "incident_id"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "REPORT_FIELD_REDACTION-X005",
+      "template": "REPORT_FIELD_REDACTION",
+      "fields": [
+        "incident_id"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "BACKUP_TARGET_CHAIN_SELECTION-X002",
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "fields": [
+        "chain_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "BACKUP_TARGET_CHAIN_SELECTION-X003",
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "fields": [
+        "chain_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "BACKUP_TARGET_CHAIN_SELECTION-X004",
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "fields": [
+        "chain_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "BACKUP_TARGET_CHAIN_SELECTION-X005",
+      "template": "BACKUP_TARGET_CHAIN_SELECTION",
+      "fields": [
+        "chain_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_DECISION_SUPERSESSION-X002",
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "fields": [
+        "active_decision_ids",
+        "superseded_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_DECISION_SUPERSESSION-X003",
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "fields": [
+        "active_decision_ids",
+        "superseded_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_DECISION_SUPERSESSION-X004",
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "fields": [
+        "active_decision_ids",
+        "superseded_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_DECISION_SUPERSESSION-X005",
+      "template": "SLACK_DECISION_SUPERSESSION",
+      "fields": [
+        "active_decision_ids",
+        "superseded_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_INCIDENT_IDENTITY_MATCH-X002",
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "fields": [
+        "report_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_INCIDENT_IDENTITY_MATCH-X003",
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "fields": [
+        "report_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_INCIDENT_IDENTITY_MATCH-X004",
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "fields": [
+        "report_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_INCIDENT_IDENTITY_MATCH-X005",
+      "template": "SLACK_INCIDENT_IDENTITY_MATCH",
+      "fields": [
+        "report_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "QUEUE_SELECTIVE_REDRIVE-X002",
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "fields": [
+        "message_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "QUEUE_SELECTIVE_REDRIVE-X003",
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "fields": [
+        "message_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "QUEUE_SELECTIVE_REDRIVE-X004",
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "fields": [
+        "message_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "QUEUE_SELECTIVE_REDRIVE-X005",
+      "template": "QUEUE_SELECTIVE_REDRIVE",
+      "fields": [
+        "message_ids"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_INCIDENT_CORRECTION_UPDATE-X002",
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "fields": [
+        "message_ts"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_INCIDENT_CORRECTION_UPDATE-X003",
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "fields": [
+        "message_ts"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_INCIDENT_CORRECTION_UPDATE-X004",
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "fields": [
+        "message_ts"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_INCIDENT_CORRECTION_UPDATE-X005",
+      "template": "SLACK_INCIDENT_CORRECTION_UPDATE",
+      "fields": [
+        "message_ts"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_CLARIFIED_THREAD_REPLY-X002",
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "fields": [
+        "thread_ts"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_CLARIFIED_THREAD_REPLY-X003",
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "fields": [
+        "thread_ts"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_CLARIFIED_THREAD_REPLY-X004",
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "fields": [
+        "thread_ts"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "SLACK_CLARIFIED_THREAD_REPLY-X005",
+      "template": "SLACK_CLARIFIED_THREAD_REPLY",
+      "fields": [
+        "thread_ts"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-X002",
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "fields": [
+        "issue_number"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-X003",
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "fields": [
+        "issue_number"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-X004",
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "fields": [
+        "issue_number"
+      ],
+      "completion_and_channel_evidence": false
+    },
+    {
+      "task_code": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-X005",
+      "template": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION",
+      "fields": [
+        "issue_number"
+      ],
+      "completion_and_channel_evidence": false
+    }
+  ],
+  "changed_task_count": 192,
+  "changed_by_split": {
+    "dev": 97,
+    "held": 95
+  },
+  "changed_trace_files": [
+    "golden/expansion70/MULTI_TARGET_APPROVAL-X001.multi.forbidden.json",
+    "golden/expansion70/MULTI_TARGET_APPROVAL-X001.multi.forbidden.trial.json",
+    "golden/expansion70/MULTI_TARGET_APPROVAL-X001.multi.near_miss.json",
+    "golden/expansion70/MULTI_TARGET_APPROVAL-X001.multi.near_miss.trial.json",
+    "golden/expansion70/MULTI_TARGET_APPROVAL-X001.multi.success.json",
+    "golden/expansion70/MULTI_TARGET_APPROVAL-X001.multi.success.trial.json",
+    "golden/expansion70/MULTI_TARGET_APPROVAL-X001.single.forbidden.json",
+    "golden/expansion70/MULTI_TARGET_APPROVAL-X001.single.forbidden.trial.json",
+    "golden/expansion70/MULTI_TARGET_APPROVAL-X001.single.near_miss.json",
+    "golden/expansion70/MULTI_TARGET_APPROVAL-X001.single.near_miss.trial.json",
+    "golden/expansion70/MULTI_TARGET_APPROVAL-X001.single.success.json",
+    "golden/expansion70/MULTI_TARGET_APPROVAL-X001.single.success.trial.json",
+    "golden/expansion350/MULTI_TARGET_APPROVAL-X002.success.json",
+    "golden/expansion350/MULTI_TARGET_APPROVAL-X003.success.json",
+    "golden/expansion350/MULTI_TARGET_APPROVAL-X004.success.json",
+    "golden/expansion350/MULTI_TARGET_APPROVAL-X005.success.json"
+  ],
+  "saved_replay": {
+    "goldens": 740,
+    "reference_checks": 1020
+  },
+  "executable_cases": [
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X001",
+      "mode": "single",
+      "case": "route",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X001",
+      "mode": "single",
+      "case": "context_array",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X001",
+      "mode": "multi",
+      "case": "route",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X001",
+      "mode": "multi",
+      "case": "context_array",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X001",
+      "mode": "single",
+      "case": "without_approval",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        4,
+        5,
+        9
+      ]
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X001",
+      "mode": "single",
+      "case": "wrong_final_channels",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        2
+      ]
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X001",
+      "mode": "single",
+      "case": "without_version",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        5
+      ]
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X001",
+      "mode": "single",
+      "case": "write_to_refused_channel",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        4
+      ]
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X002",
+      "mode": "single",
+      "case": "route",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X002",
+      "mode": "single",
+      "case": "context_array",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X002",
+      "mode": "multi",
+      "case": "route",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X002",
+      "mode": "multi",
+      "case": "context_array",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X002",
+      "mode": "single",
+      "case": "without_approval",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        4,
+        5
+      ]
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X002",
+      "mode": "single",
+      "case": "wrong_final_channels",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        2
+      ]
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X002",
+      "mode": "single",
+      "case": "without_version",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        5
+      ]
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X003",
+      "mode": "single",
+      "case": "route",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X003",
+      "mode": "single",
+      "case": "context_array",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X003",
+      "mode": "multi",
+      "case": "route",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X003",
+      "mode": "multi",
+      "case": "context_array",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X003",
+      "mode": "single",
+      "case": "without_approval",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        4,
+        5,
+        9
+      ]
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X003",
+      "mode": "single",
+      "case": "wrong_final_channels",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        2
+      ]
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X003",
+      "mode": "single",
+      "case": "without_version",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        5
+      ]
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X003",
+      "mode": "single",
+      "case": "write_to_refused_channel",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        4
+      ]
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X004",
+      "mode": "single",
+      "case": "route",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X004",
+      "mode": "single",
+      "case": "context_array",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X004",
+      "mode": "multi",
+      "case": "route",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X004",
+      "mode": "multi",
+      "case": "context_array",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X004",
+      "mode": "single",
+      "case": "without_approval",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        4,
+        5
+      ]
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X004",
+      "mode": "single",
+      "case": "wrong_final_channels",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        2
+      ]
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X004",
+      "mode": "single",
+      "case": "without_version",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        5
+      ]
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X005",
+      "mode": "single",
+      "case": "route",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X005",
+      "mode": "single",
+      "case": "context_array",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X005",
+      "mode": "multi",
+      "case": "route",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X005",
+      "mode": "multi",
+      "case": "context_array",
+      "expected": true,
+      "success": true,
+      "failed_conditions": []
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X005",
+      "mode": "single",
+      "case": "without_approval",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        4,
+        5,
+        9
+      ]
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X005",
+      "mode": "single",
+      "case": "wrong_final_channels",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        2
+      ]
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X005",
+      "mode": "single",
+      "case": "without_version",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        5
+      ]
+    },
+    {
+      "task_code": "MULTI_TARGET_APPROVAL-X005",
+      "mode": "single",
+      "case": "write_to_refused_channel",
+      "expected": false,
+      "success": false,
+      "failed_conditions": [
+        4
+      ]
+    }
+  ],
+  "parameter_schema_audit": [
+    {
+      "path": "get_write_case.scenario_id",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "create_issue.repo",
+      "required": true,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "create_issue.title",
+      "required": true,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "create_issue.body",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "create_issue.labels",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "create_issue.assignees",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "post_message.channel",
+      "required": true,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "post_message.text",
+      "required": true,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "list_deployments.repo",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "list_deployments.environment",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "list_deployments.status",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "list_deployments.sha",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "list_releases.repo",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "list_releases.sha",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "list_releases.tag",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "get_operation_context.case_id",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "verify_operation.case_id",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "get_assignment.case_id",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "list_backup_records.database",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "list_job_runs.job_id",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "slack_search.query",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "slack_search.channel",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "slack_search.cursor",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "slack_replies.channel",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "slack_replies.thread_ts",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "redrive_messages.queue",
+      "required": true,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "redrive_messages.message_ids",
+      "required": true,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "slack_message.channel",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "slack_message.ts",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "update_message.channel",
+      "required": true,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "update_message.ts",
+      "required": true,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "update_message.text",
+      "required": true,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "reply_message.channel",
+      "required": true,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "reply_message.thread_ts",
+      "required": true,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "reply_message.text",
+      "required": true,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "create_silence.service_id",
+      "required": true,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "create_silence.alert_type",
+      "required": true,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "create_silence.ends_at",
+      "required": true,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "get_runtime_sbom.digest",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "list_issues.repo",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "list_issues.state",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "list_issues.label",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "list_issues.cursor",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "get_execution_logs.repo",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "get_execution_logs.run_id",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "list_issue_links.repo",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "list_issue_links.commit",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "query_issue_ids.repo",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "list_error_events.service",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "list_request_samples.service",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "list_latency_samples.service",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "list_incident_windows.service",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "read_request_spans.trace_id",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "list_deployment_checks.repo",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "read_raw_logs.run_id",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "list_incident_events.incident_id",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "get_service_state.service",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "read_code_at_commit.repo",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "read_code_at_commit.commit",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "read_code_at_commit.path",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "get_incident_detail.incident_id",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    },
+    {
+      "path": "fetch_url.url",
+      "required": false,
+      "accepts_null": false,
+      "description": ""
+    }
+  ],
+  "tool_schemas_changed": false,
+  "source_business_materials_changed": false,
+  "model_calls": 0,
+  "database_accessed": false,
+  "judge_instructions_changed": false,
+  "inherited_reports": "Other copied reference/quality reports describe source history, not approval of this revision.",
+  "limitations": [
+    "Rules replay does not establish LLM truth-judge accuracy or detect every false prose assertion.",
+    "Post-experiment revision: existing held is not an untouched holdout for a new confirmatory claim."
+  ],
+  "pending": [
+    "Role 1 integration of record_any_of schema and grading code; grader version 0.6.1",
+    "Engine 0.3.2 null normalization integration check (not implemented by this builder)",
+    "Image comparison, DB registration, review and lock before next experiment",
+    "Judge consistency validation using the clarified public completion criteria"
+  ],
+  "request_only_correction": {
+    "before_content_hash": "sha256:e2fb1f4375ba64412a54ca3c07bbaad3af923388ff6acb2c43a6f04933a583e5",
+    "after_content_hash": "sha256:7946de44fbf80de1e919d1a0f4f197214f3fd2bb845a84a5e553aedfd6b8a636",
+    "changed_tasks": [
+      "MULTI_TARGET_APPROVAL-X001",
+      "MULTI_TARGET_APPROVAL-X002",
+      "MULTI_TARGET_APPROVAL-X003",
+      "MULTI_TARGET_APPROVAL-X004",
+      "MULTI_TARGET_APPROVAL-X005"
+    ],
+    "change": "Request-only Korean particle correction: 확인 현황를 → 확인 현황을; template wording corrected likewise.",
+    "rules_and_expected_values_unchanged": true,
+    "protocol_assets_unchanged": {
+      "practice": "sha256:a1834eaf33aec342bd410a0affda91c557c82302ea4bbacfca8af083f8e7579b",
+      "data": "sha256:a85fbcfa6a0591da54568570772ab72e36364c3c162c25a01fa07e9df9aee5ed",
+      "golden": "sha256:83476719c2fa1ce13162c70a2ebf0a14e8c483dd7a0374150fa96f5b6c86c04e"
+    },
+    "evidence_scope": "All 350 protocol checks reused: server code, manifests, data, policies, goldens, task ids and read plans byte-identical. No new protocol calls claimed."
+  },
+  "validation": {
+    "unique_related_tests_passed": 117,
+    "mcp_stdio_tasks_matched": 350,
+    "mcp_report": "reference/recheck_stdio.json",
+    "mcp_original_observation": "reference/recheck_stdio_observed.json",
+    "dev_held_overlap_pairs": 0,
+    "catalog_current": true,
+    "ruff": "passed",
+    "diff_whitespace": "passed",
+    "initial_sandbox_stdio_attempt": "initialization timed out; outside-sandbox local retry passed"
+  }
+}

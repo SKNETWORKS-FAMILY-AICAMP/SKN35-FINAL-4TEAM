@@ -1,0 +1,14 @@
+FROM python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+WORKDIR /workspace
+COPY packs/it_ops/v0.1/practice/requirements.txt /app/requirements.txt
+RUN pip install --no-cache-dir -r /app/requirements.txt
+COPY backend/src/slotagent/common/hashing.py /workspace/backend/src/slotagent/common/hashing.py
+COPY packs/it_ops/v0.3/reference/runtime.py /workspace/packs/it_ops/v0.3/reference/runtime.py
+COPY packs/it_ops/v0.3/practice/server.py /workspace/packs/it_ops/v0.3/practice/server.py
+COPY packs/it_ops/v0.3/practice/servers.json /workspace/packs/it_ops/v0.3/practice/servers.json
+COPY packs/it_ops/v0.3/data/new_tasks.json /workspace/packs/it_ops/v0.3/data/new_tasks.json
+COPY packs/it_ops/v0.3/data/legacy_reads.json /workspace/packs/it_ops/v0.3/data/legacy_reads.json
+COPY packs/it_ops/v0.3/data/tool_exercises.json /workspace/packs/it_ops/v0.3/data/tool_exercises.json
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONUTF8=1
+USER 65534:65534
+ENTRYPOINT ["python", "/workspace/packs/it_ops/v0.3/practice/server.py"]

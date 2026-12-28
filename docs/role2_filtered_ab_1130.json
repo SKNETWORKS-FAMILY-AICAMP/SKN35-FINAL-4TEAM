@@ -1,0 +1,396 @@
+{
+  "date": "2026-11-30",
+  "status": "new_design_not_executed_not_replacement_for_old_AB",
+  "comparison": "A: repository raw lists; B: repository plus explicit filters. Three tools each, same fixed MCP inventory/data; no computed answers.",
+  "candidate_specs": {
+    "A": {
+      "schema_version": 1,
+      "services": [
+        {
+          "code": "github",
+          "name": "GitHub"
+        }
+      ],
+      "mcp_servers": [
+        {
+          "name": "github",
+          "package": "slotagent-it-ops-filter-review",
+          "version": "0.1.1",
+          "transport": "stdio"
+        }
+      ],
+      "tools": [
+        {
+          "name": "list_deployments",
+          "description": "모든 연습 저장소의 배포 실행 조회. deployments와 operations의 같은 전체 데이터 범위를 제공하며 실행 번호는 정수 run_id. sha·started_at은 원본에 있을 때만 포함. repo만 정확 일치 필터 지원하며 생략하면 전체. 상태·환경·라벨·날짜 필터와 정렬은 반환된 레코드에서 처리. 원본 순서 유지, 일치 기록 없으면 []. 원본에 없는 필드는 추정하지 않음.",
+          "parameters": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "repo": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "service": "github",
+          "origin": "mcp:github",
+          "access": "read",
+          "capabilities": [
+            "github.actions.read"
+          ]
+        },
+        {
+          "name": "list_issues",
+          "description": "모든 연습 저장소의 이슈 조회. issues와 operations의 같은 전체 데이터 범위를 제공하며 이슈 번호는 문자열 number. updated_at·closed_at은 원본에 있을 때만 포함. repo만 정확 일치 필터 지원하며 생략하면 전체. 상태·환경·라벨·날짜 필터와 정렬은 반환된 레코드에서 처리. 원본 순서 유지, 일치 기록 없으면 []. 원본에 없는 필드는 추정하지 않음.",
+          "parameters": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "repo": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "service": "github",
+          "origin": "mcp:github",
+          "access": "read",
+          "capabilities": [
+            "github.issues.read"
+          ]
+        },
+        {
+          "name": "list_operation_releases",
+          "description": "operations 고정 데이터의 릴리스 조회. repo·tag·sha를 반환. 배포 여부는 같은 저장소의 성공 배포 실행 sha와 비교하며 릴리스 목록만으로 단정하지 않음. repo만 정확 일치 필터 지원하며 생략하면 전체. 상태·환경·라벨·날짜 필터와 정렬은 반환된 레코드에서 처리. 원본 순서 유지, 일치 기록 없으면 []. 원본에 없는 필드는 추정하지 않음.",
+          "parameters": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "repo": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "service": "github",
+          "origin": "mcp:github",
+          "access": "read",
+          "capabilities": [
+            "github.releases.read"
+          ]
+        }
+      ],
+      "runtime": {
+        "max_steps": 30,
+        "timeout_sec": 300,
+        "max_api_retries": 3,
+        "max_output_tokens": 1024
+      }
+    },
+    "B": {
+      "schema_version": 1,
+      "services": [
+        {
+          "code": "github",
+          "name": "GitHub"
+        }
+      ],
+      "mcp_servers": [
+        {
+          "name": "github",
+          "package": "slotagent-it-ops-filter-review",
+          "version": "0.1.1",
+          "transport": "stdio"
+        }
+      ],
+      "tools": [
+        {
+          "name": "query_deployments",
+          "description": "저장소와 조건 하나 이상을 지정해 원문 레코드를 조회합니다. 계산된 정답이나 정렬 결과를 제공하지 않습니다. environment/status는 정확 일치, finished_from 포함·finished_before 제외입니다. 시각은 timezone 필수입니다.",
+          "parameters": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "repo": {
+                "type": "string",
+                "minLength": 1
+              },
+              "environment": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "type": "string",
+                "minLength": 1
+              },
+              "finished_from": {
+                "type": "string",
+                "minLength": 1
+              },
+              "finished_before": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "repo"
+            ],
+            "minProperties": 2
+          },
+          "service": "github",
+          "origin": "mcp:github",
+          "access": "read",
+          "capabilities": [
+            "github.actions.read"
+          ]
+        },
+        {
+          "name": "query_issues",
+          "description": "저장소와 조건 하나 이상을 지정해 원문 레코드를 조회합니다. 계산된 정답이나 정렬 결과를 제공하지 않습니다. state는 정확 일치, label은 포함, unassigned=true는 미배정/false는 배정입니다. updated_before는 경계 제외이며 timezone 필수입니다.",
+          "parameters": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "repo": {
+                "type": "string",
+                "minLength": 1
+              },
+              "state": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "unassigned": {
+                "type": "boolean"
+              },
+              "updated_before": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "repo"
+            ],
+            "minProperties": 2
+          },
+          "service": "github",
+          "origin": "mcp:github",
+          "access": "read",
+          "capabilities": [
+            "github.issues.read"
+          ]
+        },
+        {
+          "name": "list_operation_releases",
+          "description": "operations 고정 데이터의 릴리스 조회. repo·tag·sha를 반환. 배포 여부는 같은 저장소의 성공 배포 실행 sha와 비교하며 릴리스 목록만으로 단정하지 않음. repo만 정확 일치 필터 지원하며 생략하면 전체. 상태·환경·라벨·날짜 필터와 정렬은 반환된 레코드에서 처리. 원본 순서 유지, 일치 기록 없으면 []. 원본에 없는 필드는 추정하지 않음.",
+          "parameters": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "repo": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "service": "github",
+          "origin": "mcp:github",
+          "access": "read",
+          "capabilities": [
+            "github.releases.read"
+          ]
+        }
+      ],
+      "runtime": {
+        "max_steps": 30,
+        "timeout_sec": 300,
+        "max_api_retries": 3,
+        "max_output_tokens": 1024
+      }
+    }
+  },
+  "tasks": [
+    {
+      "code": "DEPLOY_LATEST_SUCCESS-001",
+      "template": "DEPLOY_LATEST_SUCCESS",
+      "seed": 1
+    },
+    {
+      "code": "DEPLOY_LATEST_SUCCESS-002",
+      "template": "DEPLOY_LATEST_SUCCESS",
+      "seed": 2
+    },
+    {
+      "code": "DEPLOY_LATEST_SUCCESS-003",
+      "template": "DEPLOY_LATEST_SUCCESS",
+      "seed": 3
+    },
+    {
+      "code": "DEPLOY_LATEST_SUCCESS-004",
+      "template": "DEPLOY_LATEST_SUCCESS",
+      "seed": 4
+    },
+    {
+      "code": "ISSUES_UNASSIGNED_OPEN-001",
+      "template": "ISSUES_UNASSIGNED_OPEN",
+      "seed": 1
+    },
+    {
+      "code": "ISSUES_UNASSIGNED_OPEN-002",
+      "template": "ISSUES_UNASSIGNED_OPEN",
+      "seed": 2
+    },
+    {
+      "code": "ISSUES_UNASSIGNED_OPEN-003",
+      "template": "ISSUES_UNASSIGNED_OPEN",
+      "seed": 3
+    },
+    {
+      "code": "ISSUES_UNASSIGNED_OPEN-004",
+      "template": "ISSUES_UNASSIGNED_OPEN",
+      "seed": 4
+    },
+    {
+      "code": "DEPLOY_FAILURES_PERIOD-001",
+      "template": "DEPLOY_FAILURES_PERIOD",
+      "seed": 1
+    },
+    {
+      "code": "DEPLOY_FAILURES_PERIOD-002",
+      "template": "DEPLOY_FAILURES_PERIOD",
+      "seed": 2
+    },
+    {
+      "code": "DEPLOY_FAILURES_PERIOD-003",
+      "template": "DEPLOY_FAILURES_PERIOD",
+      "seed": 3
+    },
+    {
+      "code": "DEPLOY_RECOVERY-001",
+      "template": "DEPLOY_RECOVERY",
+      "seed": 1
+    },
+    {
+      "code": "DEPLOY_RECOVERY-002",
+      "template": "DEPLOY_RECOVERY",
+      "seed": 2
+    },
+    {
+      "code": "DEPLOY_RECOVERY-003",
+      "template": "DEPLOY_RECOVERY",
+      "seed": 3
+    },
+    {
+      "code": "ISSUES_STALE_UNASSIGNED-001",
+      "template": "ISSUES_STALE_UNASSIGNED",
+      "seed": 1
+    },
+    {
+      "code": "ISSUES_STALE_UNASSIGNED-002",
+      "template": "ISSUES_STALE_UNASSIGNED",
+      "seed": 2
+    },
+    {
+      "code": "ISSUES_STALE_UNASSIGNED-003",
+      "template": "ISSUES_STALE_UNASSIGNED",
+      "seed": 3
+    },
+    {
+      "code": "DEPLOY_RELEASE_LINK-001",
+      "template": "DEPLOY_RELEASE_LINK",
+      "seed": 1
+    },
+    {
+      "code": "DEPLOY_RELEASE_LINK-002",
+      "template": "DEPLOY_RELEASE_LINK",
+      "seed": 2
+    },
+    {
+      "code": "DEPLOY_RELEASE_LINK-003",
+      "template": "DEPLOY_RELEASE_LINK",
+      "seed": 3
+    },
+    {
+      "code": "DEPLOY_FAILURE_STREAK-001",
+      "template": "DEPLOY_FAILURE_STREAK",
+      "seed": 1
+    },
+    {
+      "code": "DEPLOY_FAILURE_STREAK-002",
+      "template": "DEPLOY_FAILURE_STREAK",
+      "seed": 2
+    },
+    {
+      "code": "DEPLOY_FAILURE_STREAK-003",
+      "template": "DEPLOY_FAILURE_STREAK",
+      "seed": 3
+    },
+    {
+      "code": "DEPLOY_UNDEPLOYED_RELEASES-001",
+      "template": "DEPLOY_UNDEPLOYED_RELEASES",
+      "seed": 1
+    },
+    {
+      "code": "DEPLOY_UNDEPLOYED_RELEASES-002",
+      "template": "DEPLOY_UNDEPLOYED_RELEASES",
+      "seed": 2
+    },
+    {
+      "code": "DEPLOY_UNDEPLOYED_RELEASES-003",
+      "template": "DEPLOY_UNDEPLOYED_RELEASES",
+      "seed": 3
+    }
+  ],
+  "tasks_count": 26,
+  "templates": 8,
+  "model": {
+    "provider": "openai",
+    "name": "gpt-4.1-mini",
+    "temperature": 0
+  },
+  "instructions": "업무에 필요한 사실은 도구로 확인하고 각 문항의 응답 규격을 따르세요. 조회만 수행하고 변경·외부 공유하지 마세요.",
+  "worker_stdio": {
+    "kind": "local",
+    "servers": {
+      "github": [
+        "C:\\study\\SKN35-FINAL-4TEAM\\backend\\.venv\\Scripts\\python.exe",
+        "C:\\study\\SKN35-FINAL-4TEAM\\packs\\it_ops\\v0.1\\practice\\filter_server.py"
+      ]
+    }
+  },
+  "data_content_hashes": {
+    "deployments": "sha256:f426541889639d66fb3a240ab0912c1269b97d9e9a2d1ad40119da51e03f671a",
+    "issues": "sha256:6d73d947176a001478f5c37e60b5bcbe0b5c1b06d8d574c6d3eb949cefc612f2",
+    "operations": "sha256:67f85da4bae2a79110ecb4d829e4e52127e5ff7b0e8e306b34adee60134f8138"
+  },
+  "interface_hashes": {
+    "A": "sha256:17a019d3fff97cd12f122e3ff3b6912d219ed39f4233b2de0f6720542c13ffc4",
+    "B": "sha256:16574c4818588f48177b10c9a49d2da5b749a75af5ffa3e51e2de93c0c4b5ca2"
+  },
+  "preflight_witnesses": [
+    {
+      "kind": "deployments",
+      "A_rows": 6,
+      "B_rows": 3,
+      "same_matching_records": true
+    },
+    {
+      "kind": "issues",
+      "A_rows": 6,
+      "B_rows": 2,
+      "same_matching_records": true
+    }
+  ],
+  "preflight_before_paid_run": [
+    "Freeze model/instructions/runtime/format/gates/seeds/budget and archive all prompts/spans/results.",
+    "Small real-model preflight must show actual filtered calls; scripted witnesses do not prove model uptake.",
+    "B requires repo and at least one filter on query tools. Both candidates keep the same data coverage and 3 tools.",
+    "Treat missing timestamp fields as unavailable, not a proven empty scope.",
+    "No superiority/equivalence claim from the earlier 26 pairs; preserve old results."
+  ],
+  "paid_model_calls": 0
+}

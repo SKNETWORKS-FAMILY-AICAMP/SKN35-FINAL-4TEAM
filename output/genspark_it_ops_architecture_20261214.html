@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genspark IT 운영 멀티에이전트 아키텍처 · SlotAgent 비교군</title>
+<style>
+  :root{
+    --navy:#102a43; --navy2:#1b3a5c; --blue:#2563eb; --blue-soft:#eef4ff;
+    --teal:#0f766e; --teal-soft:#e8f7f3; --amber:#b45309; --amber-soft:#fff6e8;
+    --indigo:#4338ca; --indigo-soft:#eef0ff; --red:#b91c1c; --red-soft:#fdeeee;
+    --ink:#17212f; --muted:#5b6b82; --line:#dbe3ee; --bg:#f5f7fb; --card:#ffffff;
+    --shadow:0 10px 30px rgba(16,42,67,.08);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+    line-height:1.65; word-break:keep-all; -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--blue); text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1120px; margin:0 auto; padding:0 24px}
+
+  .cover{
+    position:relative; overflow:hidden; color:#fff;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(56,189,248,.28), transparent 60%),
+      radial-gradient(700px 420px at 10% 110%, rgba(45,212,191,.18), transparent 60%),
+      linear-gradient(135deg,#0b1f35 0%, #102a43 48%, #17395c 100%);
+    padding:60px 0 52px; border-bottom:1px solid rgba(255,255,255,.08);
+  }
+  .cover .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:12px; letter-spacing:.14em; font-weight:700; color:#9fd7ff;
+    text-transform:uppercase; margin-bottom:16px;
+  }
+  .cover .eyebrow::before{content:""; width:26px; height:2px; background:#38bdf8; display:inline-block}
+  .cover h1{font-size:40px; line-height:1.22; margin:0 0 14px; letter-spacing:-.01em}
+  .cover .lead{font-size:17px; color:#c8d9ec; margin:0 0 22px; max-width:760px}
+  .cover .meta{display:flex; flex-wrap:wrap; gap:8px}
+  .cover .meta span{
+    font-size:12px; font-weight:600; color:#dbeafe;
+    background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.16);
+    border-radius:999px; padding:5px 12px;
+  }
+
+  main{padding:44px 0 60px}
+  section{margin:0 0 46px}
+  h2{
+    font-size:22px; margin:0 0 14px; letter-spacing:-.01em; color:var(--navy);
+    display:flex; align-items:center; gap:10px;
+  }
+  h2::before{content:""; width:6px; height:20px; border-radius:3px; background:var(--blue); display:inline-block}
+  h2 small{font-size:13px; font-weight:500; color:var(--muted)}
+  .sub{color:var(--muted); font-size:14px; margin:-6px 0 16px}
+
+  .card{background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow)}
+
+  /* stats */
+  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:18px}
+  .stat{padding:18px 20px; border-radius:14px; background:var(--card); border:1px solid var(--line); box-shadow:var(--shadow)}
+  .stat .k{font-size:12px; font-weight:700; color:var(--muted); letter-spacing:.04em}
+  .stat .v{font-size:28px; font-weight:800; color:var(--navy); line-height:1.25; margin-top:2px}
+  .stat .d{font-size:12px; color:var(--muted); margin-top:2px}
+
+  .diff{display:grid; grid-template-columns:repeat(3,1fr); gap:14px}
+  .diff .item{padding:18px 20px; border-radius:14px; background:var(--card); border:1px solid var(--line)}
+  .diff .num{
+    width:26px; height:26px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center;
+    font-size:13px; font-weight:800; color:#fff; background:var(--blue); margin-bottom:8px;
+  }
+  .diff h3{font-size:15px; margin:0 0 6px; color:var(--navy)}
+  .diff p{margin:0; font-size:13.5px; color:var(--muted)}
+  .diff b{color:var(--ink)}
+
+  /* diagram */
+  .diagram{padding:18px 18px 10px}
+  .diagram svg{width:100%; height:auto; display:block}
+  .caption{font-size:13px; color:var(--muted); margin:10px 4px 0}
+  .diagram .legend{display:flex; flex-wrap:wrap; gap:14px; margin:8px 4px 0; font-size:12.5px; color:var(--muted)}
+  .legend i{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; vertical-align:-1px}
+
+  /* tables */
+  table{width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; box-shadow:var(--shadow); font-size:14px}
+  th,td{padding:12px 14px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line)}
+  thead th{background:#f0f5fb; color:var(--navy); font-size:12.5px; letter-spacing:.02em}
+  tbody tr:last-child td{border-bottom:0}
+  td b{color:var(--navy)}
+  td code, p code, li code{font-family:"JetBrains Mono","Consolas","SFMono-Regular",monospace; font-size:12.5px; background:#eef2f8; padding:1px 6px; border-radius:6px; color:#0f2740}
+  .tag{display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; margin-right:6px; white-space:nowrap}
+  .t-orch{background:var(--blue-soft); color:var(--blue)}
+  .t-inv{background:var(--teal-soft); color:var(--teal)}
+  .t-ver{background:var(--indigo-soft); color:var(--indigo)}
+
+  /* handoff */
+  .handoff{display:grid; grid-template-columns:repeat(2,1fr); gap:14px}
+  .flow-card{padding:16px 18px; border-radius:14px; background:var(--card); border:1px solid var(--line)}
+  .flow-card .who{font-size:12px; font-weight:700; color:var(--muted); margin-bottom:6px}
+  .flow-card pre{
+    margin:0; padding:12px 14px; border-radius:10px; background:#0f1f33; color:#dbeafe;
+    font-family:"JetBrains Mono","Consolas","SFMono-Regular",monospace; font-size:12.5px; line-height:1.6; overflow-x:auto;
+  }
+
+  /* steps */
+  .steps{display:grid; grid-template-columns:repeat(7,1fr); gap:10px}
+  .step{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 12px; box-shadow:var(--shadow)}
+  .step .n{font-size:12px; font-weight:800; color:var(--blue); margin-bottom:4px}
+  .step h4{font-size:13px; margin:0 0 4px; color:var(--navy)}
+  .step p{font-size:12px; margin:0; color:var(--muted); word-break:keep-all}
+
+  /* meaning */
+  .meaning{display:grid; grid-template-columns:repeat(2,1fr); gap:14px}
+  .mcard{padding:18px 20px; border-radius:14px; background:var(--card); border:1px solid var(--line); border-left:4px solid var(--amber)}
+  .mcard h3{font-size:15px; margin:0 0 6px; color:var(--navy)}
+  .mcard p{font-size:13.5px; margin:0; color:var(--muted)}
+
+  /* plan */
+  .plan{display:grid; grid-template-columns:repeat(4,1fr); gap:12px}
+  .pstep{padding:16px; border-radius:14px; background:var(--card); border:1px solid var(--line); position:relative}
+  .pstep .badge{font-size:11px; font-weight:800; color:#fff; background:var(--navy); border-radius:8px; padding:3px 8px; display:inline-block; margin-bottom:8px}
+  .pstep h3{font-size:14.5px; margin:0 0 6px; color:var(--navy)}
+  .pstep p{font-size:12.5px; margin:0; color:var(--muted)}
+  .notice{
+    margin-top:14px; padding:14px 18px; border-radius:12px; background:var(--amber-soft);
+    border:1px solid #f1d9b5; color:#6b3f08; font-size:13.5px;
+  }
+
+  /* files */
+  .files{list-style:none; margin:0; padding:0; display:grid; gap:8px}
+  .files li{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 14px; font-size:13.5px}
+  .files li span{color:var(--muted); font-size:12.5px; display:block}
+
+  footer{border-top:1px solid var(--line); padding:26px 0 40px; color:var(--muted); font-size:12.5px}
+
+  @media (max-width:900px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .diff,.handoff,.meaning{grid-template-columns:1fr}
+    .steps{grid-template-columns:repeat(2,1fr)}
+    .plan{grid-template-columns:repeat(2,1fr)}
+    .cover h1{font-size:30px}
+  }
+  @media print{
+    body{background:#fff}
+    .cover{padding:34px 0}
+    .card,table,.stat,.diff .item,.flow-card,.step,.mcard,.pstep,.files li{box-shadow:none}
+    section{break-inside:avoid}
+    h2{break-after:avoid}
+  }
+</style>
+</head>
+<body>
+
+<header class="cover">
+  <div class="wrap">
+    <div class="eyebrow">SKN35 4TEAM · SlotAgent</div>
+    <h1>Genspark IT 운영<br>멀티에이전트 아키텍처</h1>
+    <p class="lead">기준 SlotAgent ReAct 엔진과 구조가 다른 비교군<br>오케스트레이터(슈퍼바이저) + 조사관 + 검증관, 3-에이전트 구성</p>
+    <div class="meta">
+      <span>2026-12-14</span>
+      <span>커밋 deb0112</span>
+      <span>명세 원본 · agents/genspark_it_ops</span>
+      <span>평가팩 it_ops v0.2</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="summary">
+    <h2>한눈에 보기</h2>
+    <div class="stats">
+      <div class="stat"><div class="k">에이전트</div><div class="v">3개</div><div class="d">오케스트레이터 · 조사관 · 검증관</div></div>
+      <div class="stat"><div class="k">문항당 최대 호출</div><div class="v">3회</div><div class="d">조사 → 검증 → 최종, fix면 +1회</div></div>
+      <div class="stat"><div class="k">재조회 한도</div><div class="v">1회</div><div class="d">fix 판정 시 조사관만 다시 호출</div></div>
+      <div class="stat"><div class="k">조사관 도구</div><div class="v">44개</div><div class="d">읽기 전용 · 쓰기 금지</div></div>
+    </div>
+
+    <div class="diff">
+      <div class="item">
+        <div class="num">1</div>
+        <h3>역할 분리</h3>
+        <p>기존은 <b>에이전트 1개</b>가 조회·판단·출력을 모두 수행. B'는 <b>조회(조사관)</b>, <b>판정(검증관)</b>, <b>조율(오케스트레이터)</b>을 나눠 수행.</p>
+      </div>
+      <div class="item">
+        <div class="num">2</div>
+        <h3>판정이 별도 단계</h3>
+        <p>모델이 루프 안에서 스스로 판단하지 않고, 검증관이 질문과 증거를 대조해 <b>pass / fix</b>를 판정. fix면 1회만 재조회.</p>
+      </div>
+      <div class="item">
+        <div class="num">3</div>
+        <h3>기록 방식</h3>
+        <p>기존은 <code>sa_spans</code> 자동 trace. B'는 대화 3개 + JSON 핸드오프라 <b>로그 수동 매핑</b>이 필요하고, 과정 채점 범위가 줄어듦.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="arch">
+    <h2>아키텍처 <small>질문 하나가 최종 JSON이 되기까지</small></h2>
+    <div class="card diagram">
+      <svg viewBox="0 0 1040 640" role="img" aria-label="오케스트레이터, 조사관, 검증관 3개 에이전트의 처리 흐름도">
+        <defs>
+          <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/>
+          </marker>
+          <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/>
+          </marker>
+          <marker id="arr-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#4338ca"/>
+          </marker>
+          <marker id="arr-navy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#102a43"/>
+          </marker>
+        </defs>
+
+        <!-- Question -->
+        <rect x="350" y="16" width="340" height="46" rx="12" fill="#eef4ff" stroke="#2563eb" stroke-width="1.5"/>
+        <text x="520" y="44" text-anchor="middle" font-size="14" font-weight="700" fill="#102a43">질문 + 판단 기준 + 출력 형식</text>
+        <line x1="520" y1="62" x2="520" y2="100" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)"/>
+
+        <!-- Orchestrator -->
+        <rect x="210" y="110" width="620" height="96" rx="16" fill="#102a43"/>
+        <text x="520" y="142" text-anchor="middle" font-size="17" font-weight="800" fill="#ffffff">오케스트레이터 · 슈퍼바이저</text>
+        <text x="520" y="167" text-anchor="middle" font-size="13" fill="#c8d9ec">입력 정리 → 조사관·검증관 호출 → 최종 JSON 출력</text>
+        <text x="520" y="189" text-anchor="middle" font-size="12" fill="#9fb6cf">직접 조회·판정하지 않음 · 도구 없음 · 재조회 1회 제한</text>
+
+        <!-- Arrows left: request / evidence -->
+        <line x1="230" y1="206" x2="230" y2="356" stroke="#2563eb" stroke-width="2" marker-end="url(#arr-blue)"/>
+        <text x="216" y="286" text-anchor="end" font-size="12" font-weight="700" fill="#2563eb">① 요청</text>
+        <line x1="310" y1="360" x2="310" y2="210" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-teal)"/>
+        <text x="324" y="300" text-anchor="start" font-size="12" font-weight="700" fill="#0f766e">② evidence</text>
+
+        <!-- Arrows right: question+evidence / verdict -->
+        <line x1="720" y1="206" x2="720" y2="356" stroke="#4338ca" stroke-width="2" marker-end="url(#arr-indigo)"/>
+        <text x="706" y="286" text-anchor="end" font-size="12" font-weight="700" fill="#4338ca">③ 질문 + 증거</text>
+        <line x1="800" y1="360" x2="800" y2="210" stroke="#4338ca" stroke-width="2" marker-end="url(#arr-indigo)"/>
+        <text x="814" y="300" text-anchor="start" font-size="12" font-weight="700" fill="#4338ca">④ pass | fix</text>
+
+        <!-- Investigator -->
+        <rect x="110" y="360" width="330" height="160" rx="16" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+        <rect x="128" y="376" width="150" height="22" rx="11" fill="#e8f7f3"/>
+        <text x="203" y="391" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0f766e">WORKER · 읽기 전용</text>
+        <text x="275" y="420" text-anchor="middle" font-size="16" font-weight="800" fill="#0f766e">조사관 에이전트</text>
+        <text x="275" y="445" text-anchor="middle" font-size="12.5" fill="#334155">읽기 도구 44개로 증거 수집 · 쓰기 금지</text>
+        <rect x="128" y="460" width="294" height="30" rx="8" fill="#f1f7f5"/>
+        <text x="275" y="480" text-anchor="middle" font-size="11.5" font-family="Consolas, monospace" fill="#0f766e">{"evidence":[...], "gaps":[...]}</text>
+        <text x="275" y="507" text-anchor="middle" font-size="11.5" fill="#64748b">승인 필요 항목은 실행하지 않고 보고만</text>
+
+        <!-- Verifier -->
+        <rect x="600" y="360" width="330" height="160" rx="16" fill="#ffffff" stroke="#4338ca" stroke-width="1.5"/>
+        <rect x="618" y="376" width="120" height="22" rx="11" fill="#eef0ff"/>
+        <text x="678" y="391" text-anchor="middle" font-size="10.5" font-weight="800" fill="#4338ca">WORKER · 판정</text>
+        <text x="765" y="420" text-anchor="middle" font-size="16" font-weight="800" fill="#4338ca">검증관 에이전트</text>
+        <text x="765" y="445" text-anchor="middle" font-size="12.5" fill="#334155">질문 + 증거를 원문과 대조 · 도구 없음</text>
+        <rect x="618" y="460" width="294" height="30" rx="8" fill="#f3f4ff"/>
+        <text x="765" y="480" text-anchor="middle" font-size="11.5" font-family="Consolas, monospace" fill="#4338ca">{"verdict":"pass|fix", "issues":[...]}</text>
+        <text x="765" y="507" text-anchor="middle" font-size="11.5" fill="#64748b">대상·기간·필수값·근거 없는 완료·ID 혼용 검사</text>
+
+        <!-- Fix loop note -->
+        <text x="110" y="548" text-anchor="start" font-size="12" font-weight="700" fill="#b45309">fix → 조사관 1회 재조회 → 검증관 1회 재검증</text>
+
+        <!-- Final output -->
+        <rect x="380" y="566" width="360" height="50" rx="14" fill="#102a43"/>
+        <text x="560" y="588" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">최종 JSON</text>
+        <text x="560" y="605" text-anchor="middle" font-size="11.5" font-family="Consolas, monospace" fill="#9fd7ff">{"status":"...", "facts":[...]}</text>
+        <path d="M 765 520 L 765 545 L 760 545 L 760 562" fill="none" stroke="#102a43" stroke-width="2" marker-end="url(#arr-navy)"/>
+        <text x="790" y="548" text-anchor="start" font-size="11.5" font-weight="700" fill="#102a43">pass일 때만</text>
+      </svg>
+      <div class="legend">
+        <span><i style="background:#2563eb"></i>오케스트레이터 → 조사관 요청</span>
+        <span><i style="background:#0f766e"></i>조사관 → 오케스트레이터 증거</span>
+        <span><i style="background:#4338ca"></i>검증 요청 · 판정</span>
+        <span><i style="background:#102a43"></i>검증 통과 후 최종 출력</span>
+      </div>
+      <p class="caption">각 화살표는 JSON 텍스트 핸드오프다. 에이전트는 서로의 대화를 보지 못하고, 넘겨준 JSON만 본다.</p>
+    </div>
+  </section>
+
+  <section id="roles">
+    <h2>에이전트별 역할</h2>
+    <table>
+      <thead>
+        <tr><th style="width:18%">에이전트</th><th style="width:26%">하는 일</th><th style="width:22%">입력 → 출력</th><th style="width:18%">도구</th><th>하지 않는 일</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="tag t-orch">SUPERVISOR</span><br><b>오케스트레이터</b></td>
+          <td>질문에서 대상·기간·기준·출력 형식을 정리하고 조사관·검증관을 순서대로 호출. fix면 재조회를 1회 지시하고, 통과한 값만 최종 JSON으로 출력</td>
+          <td>질문 → <code>{"status","facts"}</code></td>
+          <td>없음</td>
+          <td>직접 조회, 직접 판정, 검증관 pass 없이 완료 선언</td>
+        </tr>
+        <tr>
+          <td><span class="tag t-inv">WORKER</span><br><b>조사관</b></td>
+          <td>대상·기간·기준에 맞는 자료만 읽기 도구로 조회하고, 호출 인자와 원문 값을 증거로 정리. 못 확인한 항목은 gaps에 기록</td>
+          <td>요청 JSON → <code>{"evidence":[...],"gaps":[...]}</code></td>
+          <td>읽기 44개</td>
+          <td>최종 답 작성, 쓰기 실행, 추측 값 생성</td>
+        </tr>
+        <tr>
+          <td><span class="tag t-ver">WORKER</span><br><b>검증관</b></td>
+          <td>질문과 증거를 대조해 대상·기간·필수값·근거 없는 완료·ID 혼용·내부 일관성·gaps 처리 7가지를 검사하고 pass 또는 fix 판정</td>
+          <td>질문 + 증거 → <code>{"verdict":"pass|fix","issues":[...]}</code></td>
+          <td>없음</td>
+          <td>조회, 증거 보정, 쓰기, 최종 답 작성</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="handoff">
+    <h2>핸드오프 계약 <small>에이전트 사이에서 오가는 JSON</small></h2>
+    <div class="handoff">
+      <div class="flow-card">
+        <div class="who">① 오케스트레이터 → 조사관</div>
+        <pre>{
+  "task": "질문 원문",
+  "target": "저장소·실행·채널 등 대상",
+  "period": "기간·기준 시각",
+  "criteria": "판단 기준",
+  "output_format": "요구 JSON 형식"
+}</pre>
+      </div>
+      <div class="flow-card">
+        <div class="who">② 조사관 → 오케스트레이터</div>
+        <pre>{
+  "evidence": [
+    {"tool": "도구명", "args": { }, "value": "원문 값"}
+  ],
+  "gaps": ["확인 못한 항목"]
+}</pre>
+      </div>
+      <div class="flow-card">
+        <div class="who">③ 오케스트레이터 → 검증관</div>
+        <pre>{
+  "task": "질문 원문",
+  "target": "...", "period": "...",
+  "criteria": "...", "output_format": "...",
+  "evidence": [ ... ]
+}</pre>
+      </div>
+      <div class="flow-card">
+        <div class="who">④ 검증관 → 오케스트레이터</div>
+        <pre>{
+  "verdict": "pass | fix",
+  "issues": ["부족한 항목과 사유"]
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="steps">
+    <h2>동작 순서</h2>
+    <div class="steps">
+      <div class="step"><div class="n">STEP 1</div><h4>입력 정리</h4><p>오케스트레이터가 대상·기간·기준·출력 형식을 뽑는다.</p></div>
+      <div class="step"><div class="n">STEP 2</div><h4>조사 요청</h4><p>정리한 JSON을 조사관에게 넘긴다.</p></div>
+      <div class="step"><div class="n">STEP 3</div><h4>증거 수집</h4><p>조사관이 읽기 도구로 조회해 evidence를 반환한다.</p></div>
+      <div class="step"><div class="n">STEP 4</div><h4>검증 요청</h4><p>질문 정보와 증거를 검증관에게 넘긴다.</p></div>
+      <div class="step"><div class="n">STEP 5</div><h4>판정</h4><p>검증관이 pass 또는 fix와 사유를 반환한다.</p></div>
+      <div class="step"><div class="n">STEP 6</div><h4>재조회 1회</h4><p>fix면 issues를 넘겨 조사관 1회 재조회 후 재검증.</p></div>
+      <div class="step"><div class="n">STEP 7</div><h4>최종 출력</h4><p>pass된 값만 <code>{"status","facts"}</code>로 출력.</p></div>
+    </div>
+  </section>
+
+  <section id="compare">
+    <h2>기존 SlotAgent 엔진과 비교 <small>왜 "구조가 다르다"고 하는가</small></h2>
+    <table>
+      <thead>
+        <tr><th style="width:14%">항목</th><th style="width:43%">기존 에이전트 (SlotAgent 엔진)</th><th>B' (Genspark 멀티에이전트)</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>제어흐름</b></td>
+          <td>단일 ReAct 루프. 모델이 매 스텝 "도구 호출 또는 최종 답"을 스스로 결정 (<code>engine/loop.py</code>, max_steps 30). 계획은 모델 내부에만 존재</td>
+          <td>오케스트레이터가 라우팅. 입력 정리 → 조사관 조회 → 검증관 판정 → fix면 1회 재조회·재검증 → 최종 JSON. 조회·판정·출력이 분리</td>
+        </tr>
+        <tr>
+          <td><b>구성</b></td>
+          <td>에이전트 1개 + 자체 실행 엔진 + 연습 MCP 서버 1개. 도구 50개(읽기 44 / fake 쓰기 6), 모델 <code>gpt-5.4-mini</code>, temp 0, 지시문 <code>practice/instructions.txt</code></td>
+          <td>에이전트 3개. 오케스트레이터(도구 없음), 조사관(읽기 44개), 검증관(도구 없음, 판정만). 모델·temp는 Genspark 설정값</td>
+        </tr>
+        <tr>
+          <td><b>실행경로</b></td>
+          <td>API/큐가 구성 고정 → worker가 풀이 컨테이너와 stdio MCP 통신 → <code>write_proxy</code>가 쓰기 가로채 승인·fake 결과 기록 → 채점</td>
+          <td>오케스트레이터 → 조사관(evidence) → 오케스트레이터 → 검증관(verdict) → 필요 시 1회 재조회 → 최종 출력. 각 단계는 JSON 핸드오프, 쓰기 없음</td>
+        </tr>
+        <tr>
+          <td><b>실행주체</b></td>
+          <td>우리 worker(자체 엔진). 모델 호출은 공통 어댑터, API 키는 컨테이너 밖. 스텝·재시도·타임아웃을 우리가 제어</td>
+          <td>Genspark 호스팅 런타임(에이전트 3개). Super Agent가 조사관·검증관을 호출. 모델·스텝·도구 라우팅은 플랫폼이 제어</td>
+        </tr>
+        <tr>
+          <td><b>기록방식</b></td>
+          <td><code>sa_spans</code>에 원본 trace. 도구 호출 인자/결과, 스텝 수, 쓰기 시도·차단, 승인, 토큰·비용 정규화 → 자동 채점·재채점 가능</td>
+          <td>대화 3개 + 핸드오프 JSON. <code>sa_spans</code> 없음 → 로그 수동 매핑, 과정 지표(호출 순서·스텝·승인 소비)는 일부만 확보</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="meaning">
+    <h2>평가 플랫폼 관점에서의 의미</h2>
+    <div class="meaning">
+      <div class="mcard">
+        <h3>1. 과정 채점 범위가 달라진다</h3>
+        <p>기존은 trace로 도구 순서·승인·차단을 자동 채점한다. B'는 대화 로그를 수동 매핑해야 하므로 <b>결과 정확성 중심</b>으로 비교해야 한다.</p>
+      </div>
+      <div class="mcard">
+        <h3>2. 멀티에이전트 평가 지원 시험</h3>
+        <p>평가 플랫폼이 "에이전트 1개"만 가정하는지, 여러 에이전트의 핸드오프와 에이전트별 오류를 다룰 수 있는지 확인하는 사례가 된다.</p>
+      </div>
+      <div class="mcard">
+        <h3>3. 비용·시간 통제</h3>
+        <p>문항당 호출이 최대 3회로 늘어난다. 파일럿은 dev 대표 10~15문항, 반복 3회 이하로 제한한다.</p>
+      </div>
+      <div class="mcard">
+        <h3>4. "제한된 비교" 표기</h3>
+        <p>연습 MCP를 붙이지 못하면 결과 채점만 가능하다. 이 경우 결정 대기 P-15에 따라 리포트에 <b>제한된 비교</b>로 명시한다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="test">
+    <h2>검증 계획</h2>
+    <div class="plan">
+      <div class="pstep">
+        <div class="badge">0</div>
+        <h3>생성·설정</h3>
+        <p>Genspark에 에이전트 3개 생성, 지시문·지식 문서 입력, 조사관에 도구 연결, <code>agent_config_id</code> 기록</p>
+      </div>
+      <div class="pstep">
+        <div class="badge">1</div>
+        <h3>스모크 1문항</h3>
+        <p>조사관 evidence JSON → 검증관 pass/fix → 오케스트레이터 최종 JSON 형식 확인. 깨지면 본 실행 중단</p>
+      </div>
+      <div class="pstep">
+        <div class="badge">2</div>
+        <h3>구조 비교</h3>
+        <p>모델 <code>gpt-5.4-mini</code> 고정, 같은 12문항 × 2회. SlotAgent 1-에이전트와 성공률·호출 수·비용 비교</p>
+      </div>
+      <div class="pstep">
+        <div class="badge">3</div>
+        <h3>기록·채점</h3>
+        <p>대화 로그·evidence·verdict를 <code>runs/</code>에 저장하고 기존 채점표 형식으로 매핑</p>
+      </div>
+    </div>
+    <div class="notice">
+      선택 실험(모델 비교)은 구조를 SlotAgent 엔진으로 고정하고 Claude·Gemini·DeepSeek를 6문항 × 1~2회로만 본다. 구조 비교와 모델 비교를 한 실험에 섞지 않는다.
+    </div>
+  </section>
+
+  <section id="files">
+    <h2>관련 파일</h2>
+    <ul class="files">
+      <li><code>agents/genspark_it_ops/instructions.orchestrator.md</code><span>오케스트레이터(슈퍼바이저) 지시문</span></li>
+      <li><code>agents/genspark_it_ops/instructions.investigator.md</code><span>조사관 지시문</span></li>
+      <li><code>agents/genspark_it_ops/instructions.verifier.md</code><span>검증관 지시문</span></li>
+      <li><code>agents/genspark_it_ops/agent.yaml</code><span>에이전트 3개 설정, 핸드오프, 재조회 1회</span></li>
+      <li><code>docs/experiments/agent_structure_comparison_20261214.md</code><span>팀 공유용 구조 비교 문서</span></li>
+      <li><code>packs/it_ops/v0.2/practice/instructions.txt</code><span>출력 계약·상태 이름 기준 (13~27행)</span></li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    SKN35 FINAL 4TEAM · Genspark IT 운영 멀티에이전트 구조 정리 · 2026-12-14 · 기준 커밋 deb0112
+  </div>
+</footer>
+
+</body>
+</html>

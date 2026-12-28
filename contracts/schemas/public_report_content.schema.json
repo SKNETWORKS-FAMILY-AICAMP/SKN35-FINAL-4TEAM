@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://slotagent.local/schemas/public_report_content.schema.json",
+  "title": "공개 리포트 내용",
+  "description": "조회 전용 리포트 본문. 내부 저장 형식의 kind만 제외하며 모든 필드 스키마는 내부 계약을 참조한다.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "verdict",
+    "headline",
+    "evidence",
+    "caveats"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "report_content.schema.json#/properties/schema_version"
+    },
+    "verdict": {
+      "$ref": "report_content.schema.json#/properties/verdict"
+    },
+    "headline": {
+      "$ref": "report_content.schema.json#/properties/headline"
+    },
+    "candidates": {
+      "$ref": "report_content.schema.json#/properties/candidates"
+    },
+    "comparison_table": {
+      "$ref": "report_content.schema.json#/properties/comparison_table"
+    },
+    "evidence": {
+      "$ref": "report_content.schema.json#/properties/evidence"
+    },
+    "risks": {
+      "$ref": "report_content.schema.json#/properties/risks"
+    },
+    "premises": {
+      "$ref": "report_content.schema.json#/properties/premises"
+    },
+    "caveats": {
+      "$ref": "report_content.schema.json#/properties/caveats"
+    },
+    "detail": {
+      "$ref": "report_content.schema.json#/properties/detail"
+    }
+  }
+}

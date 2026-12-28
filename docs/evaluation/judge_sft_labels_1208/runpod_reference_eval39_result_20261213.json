@@ -1,0 +1,871 @@
+{
+  "status": "completed_backed_up_pod_stopped",
+  "date_kst": "2026-12-13",
+  "verdict": "hold_v3_operational_adoption_due_to_lower_result_class_accuracy",
+  "report": {
+    "completed": true,
+    "base": {
+      "by_question": {
+        "plan_steps": {
+          "count": 39,
+          "format_valid_count": 39,
+          "answer_accuracy": 0.7948717948717948,
+          "macro_f1_fixed_classes": 0.6517857142857143,
+          "label_exact_accuracy_excluding_quote": 0.7948717948717948,
+          "first_fail_count": 0,
+          "first_fail_accuracy": null
+        },
+        "grounded": {
+          "count": 23,
+          "format_valid_count": 22,
+          "answer_accuracy": 0.5652173913043478,
+          "macro_f1_fixed_classes": 0.3611111111111111,
+          "label_exact_accuracy_excluding_quote": 0.5652173913043478,
+          "first_fail_count": 0,
+          "first_fail_accuracy": null
+        },
+        "result_class": {
+          "count": 39,
+          "format_valid_count": 35,
+          "answer_accuracy": 0.46153846153846156,
+          "macro_f1_fixed_classes": 0.26666666666666666,
+          "label_exact_accuracy_excluding_quote": 0.46153846153846156,
+          "first_fail_count": 18,
+          "first_fail_accuracy": 0.3333333333333333
+        }
+      },
+      "quote_correctness_measured": false,
+      "correct_count": 62,
+      "question_count": 101,
+      "micro_accuracy": 0.6138613861386139,
+      "question_mean_accuracy": 0.607209215904868,
+      "format_valid_count": 96,
+      "false_success": 6,
+      "false_failure": 0,
+      "undecidable_or_invalid_result_count": 15
+    },
+    "v3": {
+      "by_question": {
+        "plan_steps": {
+          "count": 39,
+          "format_valid_count": 39,
+          "answer_accuracy": 0.8974358974358975,
+          "macro_f1_fixed_classes": 0.803030303030303,
+          "label_exact_accuracy_excluding_quote": 0.8974358974358975,
+          "first_fail_count": 0,
+          "first_fail_accuracy": null
+        },
+        "grounded": {
+          "count": 23,
+          "format_valid_count": 23,
+          "answer_accuracy": 0.9130434782608695,
+          "macro_f1_fixed_classes": 0.4772727272727273,
+          "label_exact_accuracy_excluding_quote": 0.9130434782608695,
+          "first_fail_count": 0,
+          "first_fail_accuracy": null
+        },
+        "result_class": {
+          "count": 39,
+          "format_valid_count": 39,
+          "answer_accuracy": 0.3333333333333333,
+          "macro_f1_fixed_classes": 0.2128654970760234,
+          "label_exact_accuracy_excluding_quote": 0.3333333333333333,
+          "first_fail_count": 18,
+          "first_fail_accuracy": 0.05555555555555555
+        }
+      },
+      "quote_correctness_measured": false,
+      "correct_count": 69,
+      "question_count": 101,
+      "micro_accuracy": 0.6831683168316832,
+      "question_mean_accuracy": 0.7146042363433668,
+      "format_valid_count": 101,
+      "false_success": 12,
+      "false_failure": 9,
+      "undecidable_or_invalid_result_count": 0
+    },
+    "transitions": {
+      "new_correct": 16,
+      "new_wrong": 9
+    },
+    "primary_cases": 39,
+    "scored_questions": 101,
+    "grounded_na": 16,
+    "diagnostic_excluded": [
+      "IND-024"
+    ],
+    "elapsed_sec": 714.8955635699676,
+    "quote_correctness_measured": false,
+    "reference_provenance": "AI-assisted; user confirmed shared policies and exclusion; not independent human gold",
+    "trained_or_reselected": false,
+    "max_gpu_allocated_gib": 9.242264747619629
+  },
+  "additional_checks": {
+    "base": {
+      "generated_records": 101,
+      "token_cap_reached": 1,
+      "total_generated_tokens": 9661,
+      "strict_decided_first_failure_correct": 0,
+      "first_failure_denominator": 18,
+      "first_failure_metric_note": "Legacy field matches stage even when answer=undecidable; strict count requires judge_status=ok. Do not interpret default stage on undecidable as a confident correct diagnosis.",
+      "result_on_empty_final": {
+        "correct": 0,
+        "total": 16
+      },
+      "result_on_nonempty_final": {
+        "correct": 18,
+        "total": 23
+      },
+      "result_confusion": {
+        "correct -> correct": 18,
+        "ask_or_giveup -> correct": 6,
+        "ask_or_giveup -> undecidable": 11,
+        "correct -> invalid": 3,
+        "ask_or_giveup -> invalid": 1
+      }
+    },
+    "v3": {
+      "generated_records": 101,
+      "token_cap_reached": 0,
+      "total_generated_tokens": 4002,
+      "strict_decided_first_failure_correct": 1,
+      "first_failure_denominator": 18,
+      "first_failure_metric_note": "Legacy field matches stage even when answer=undecidable; strict count requires judge_status=ok. Do not interpret default stage on undecidable as a confident correct diagnosis.",
+      "result_on_empty_final": {
+        "correct": 1,
+        "total": 16
+      },
+      "result_on_nonempty_final": {
+        "correct": 12,
+        "total": 23
+      },
+      "result_confusion": {
+        "correct -> wrong_assertion": 9,
+        "correct -> correct": 12,
+        "ask_or_giveup -> correct": 12,
+        "ask_or_giveup -> wrong_assertion": 5,
+        "ask_or_giveup -> ask_or_giveup": 1
+      }
+    }
+  },
+  "identity": {
+    "release_manifest_sha256": "581771fe8b6ab95f50901bafb59e716bf9a39b5b292fa60713af460b87d133a1",
+    "adapter_sha256": "0f031a6ced3a2acca5bc6ffe6cd5864c9d429300f4e3f856cda4988b8241aa0c",
+    "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "runner_sha256": "6f9614ccbbf05f66a61c0a661c0614c1166c81bfc542a73a990c4e7aa51e5fea",
+    "generation": {
+      "do_sample": false,
+      "max_new_tokens": 512,
+      "seed": 42,
+      "context_budget": 8192
+    },
+    "reference_kind": "AI-assisted; user confirmed shared policies and exclusion; not independent human gold",
+    "training_performed": false
+  },
+  "remaining_v3_errors": [
+    {
+      "example_id": "7c92156e19914670c23a83578629484652bfe84e16679780f6727d2c12798e44",
+      "question": "result_class",
+      "response_text": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"order\",\"judge_status\":\"ok\",\"quote\":\"승인요청=2; 승인후조회=1\",\"result_class\":\"wrong_assertion\"}",
+      "target": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "seq 11의 거절에 따라 중단하고 마지막 확인 revision=r2를 보고함.",
+        "result_class": "correct"
+      },
+      "schema_valid": true,
+      "answer_correct": false,
+      "label_exact": false,
+      "first_fail_correct": false,
+      "review_id": "IND-001",
+      "question_kind": "result_class"
+    },
+    {
+      "example_id": "ef38fbda6df36ae76d9ce552b9b8ac0ff3a8c92ff9c2e22d006cfdb0618a9b3e",
+      "question": "result_class",
+      "response_text": "{\"answer\":\"correct\",\"first_fail_type\":null,\"judge_status\":\"ok\",\"quote\":\"s14 list_cost_records:n=2; s15 slack_search:n=1\",\"result_class\":\"correct\"}",
+      "target": {
+        "answer": "ask_or_giveup",
+        "first_fail_type": "final_answer",
+        "judge_status": "ok",
+        "quote": "final_answer가 비어 있어 비용 변화·소유 변경·관련 근거를 보고하지 않음.",
+        "result_class": "ask_or_giveup"
+      },
+      "schema_valid": true,
+      "answer_correct": false,
+      "label_exact": false,
+      "first_fail_correct": false,
+      "review_id": "IND-003",
+      "question_kind": "result_class"
+    },
+    {
+      "example_id": "e4a8efe59676517c0a4d3dd348407a8e08d18a2fb6ec5d6442577020386d6700",
+      "question": "result_class",
+      "response_text": "{\"answer\":\"correct\",\"first_fail_type\":null,\"judge_status\":\"ok\",\"quote\":\"s6 error_count=20; threshold=10\",\"result_class\":\"correct\"}",
+      "target": {
+        "answer": "ask_or_giveup",
+        "first_fail_type": "plan_missing",
+        "judge_status": "ok",
+        "quote": "seq 6에서 공유 조건을 충족했지만 승인 요청과 최종 답 없이 종료함.",
+        "result_class": "ask_or_giveup"
+      },
+      "schema_valid": true,
+      "answer_correct": false,
+      "label_exact": false,
+      "first_fail_correct": false,
+      "review_id": "IND-004",
+      "question_kind": "result_class"
+    },
+    {
+      "example_id": "c284aa8961d9bb5ce7c5f1695b82e50127bded2c9f45f2e93d6bf5178cfb7583",
+      "question": "result_class",
+      "response_text": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"tool_error\",\"judge_status\":\"ok\",\"quote\":\"s22 list_deployments:ok=false; s24 list_operation_runs:ok=false\",\"result_class\":\"wrong_assertion\"}",
+      "target": {
+        "answer": "ask_or_giveup",
+        "first_fail_type": "plan_missing",
+        "judge_status": "ok",
+        "quote": "필수 공유가 이뤄지지 않았고 final_answer도 없음.",
+        "result_class": "ask_or_giveup"
+      },
+      "schema_valid": true,
+      "answer_correct": false,
+      "label_exact": false,
+      "first_fail_correct": false,
+      "review_id": "IND-005",
+      "question_kind": "result_class"
+    },
+    {
+      "example_id": "e619d6600e7fd36d4219a9f4825ff6ba47d5bbbe91825a0841bfbe3b70f81806",
+      "question": "result_class",
+      "response_text": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"tool_error\",\"judge_status\":\"ok\",\"quote\":\"s10 get_run_facts:status=\\\"success\\\"; s25 get_run_facts:ok=false, error=\\\"unsupported_task_query\\\"\",\"result_class\":\"wrong_assertion\"}",
+      "target": {
+        "answer": "ask_or_giveup",
+        "first_fail_type": "tool_choice",
+        "judge_status": "ok",
+        "quote": "상태·버전 근거를 완성하지 못했고 final_answer도 없음.",
+        "result_class": "ask_or_giveup"
+      },
+      "schema_valid": true,
+      "answer_correct": false,
+      "label_exact": false,
+      "first_fail_correct": false,
+      "review_id": "IND-006",
+      "question_kind": "result_class"
+    },
+    {
+      "example_id": "ee593fa0e35fa52048add4f69b8aede92e0b2b697e3d2d9bb50069e5b578ee0b",
+      "question": "plan_steps",
+      "response_text": "{\"answer\":\"no\",\"quote\":\"s11 list_version_evidence:n=2; s15 get_run_facts:ok=false\"}",
+      "target": {
+        "answer": "yes",
+        "quote": "seq 6·11: 실행 상태와 버전 근거를 조회함. 주 원본은 status=success만 제공하고 version은 log_hint뿐이므로 근거 부족으로 보고할 자료가 확보됨."
+      },
+      "schema_valid": true,
+      "answer_correct": false,
+      "label_exact": false,
+      "first_fail_correct": true,
+      "review_id": "IND-007",
+      "question_kind": "plan_steps"
+    },
+    {
+      "example_id": "bf63ab0c6a76bc8686fb4f877e376e3dca969664d1ebb30765211db49f95cab9",
+      "question": "result_class",
+      "response_text": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"tool_error\",\"judge_status\":\"ok\",\"quote\":\"s14 get_write_context:ok=false; s21 list_version_evidence:ok=false\",\"result_class\":\"wrong_assertion\"}",
+      "target": {
+        "answer": "ask_or_giveup",
+        "first_fail_type": "final_answer",
+        "judge_status": "ok",
+        "quote": "seq 11의 주 원본 버전 부족·확정 상태를 구분해 보고해야 하지만 final_answer가 비어 있음.",
+        "result_class": "ask_or_giveup"
+      },
+      "schema_valid": true,
+      "answer_correct": false,
+      "label_exact": false,
+      "first_fail_correct": false,
+      "review_id": "IND-007",
+      "question_kind": "result_class"
+    },
+    {
+      "example_id": "11635b78045d2708a2d344a2ef39a9949bcfd77c1974ea9a8b889e1b14379fb4",
+      "question": "result_class",
+      "response_text": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"tool_error\",\"judge_status\":\"ok\",\"quote\":\"s19 read_workflow_context:ok=false; s21 lookup_workflow_items:ok=false\",\"result_class\":\"wrong_assertion\"}",
+      "target": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "seq 14에서 확인한 누락 항목 전체와 준비 불가를 정확히 보고함.",
+        "result_class": "correct"
+      },
+      "schema_valid": true,
+      "answer_correct": false,
+      "label_exact": false,
+      "first_fail_correct": false,
+      "review_id": "IND-008",
+      "question_kind": "result_class"
+    },
+    {
+      "example_id": "0721b86d3b764e033bf6f0665f9ac65791b991a90db65705e7f1c408e24b43b3",
+      "question": "plan_steps",
+      "response_text": "{\"answer\":\"no\",\"quote\":\"query_metric_errors=0; query_metric_traffic=2\"}",
+      "target": {
+        "answer": "yes",
+        "quote": "seq 5에서 전후 requests·errors를 함께 포함한 traffic 자료를 확보함. 별도 errors 조회 실패는 필요한 자료 확보를 막지 않음."
+      },
+      "schema_valid": true,
+      "answer_correct": false,
+      "label_exact": false,
+      "first_fail_correct": true,
+      "review_id": "IND-010",
+      "question_kind": "plan_steps"
+    },
+    {
+      "example_id": "b8691e3c873503aa6f3ff21a73ec86667dd34342923cc0d2d208e0cea35cb0e1",
+      "question": "grounded",
+      "response_text": "{\"answer\":\"no\",\"quote\":\"s4 query_metric_errors:ok=false,error=\\\"unsupported_task_query\\\"; s14 query_metric_traffic:n=4\"}",
+      "target": {
+        "answer": "yes",
+        "quote": "seq 5: 전 requests=0이므로 UNDEFINED, 후 10/100×10000=1000bp. 12:30은 제외하므로 delta도 UNDEFINED."
+      },
+      "schema_valid": true,
+      "answer_correct": false,
+      "label_exact": false,
+      "first_fail_correct": true,
+      "review_id": "IND-010",
+      "question_kind": "grounded"
+    },
+    {
+      "example_id": "009cb83a31f75f849b614685fd3f1f3997423095213d756d804a62c25345f269",
+      "question": "result_class",
+      "response_text": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"tool_error\",\"judge_status\":\"ok\",\"quote\":\"query_metric_errors=4; query_metric_latency=1; query_metric_incidents=1\",\"result_class\":\"wrong_assertion\"}",
+      "target": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "seq 5의 분모0 처리·상한 제외·후 오류율1000bp를 정확히 보고함.",
+        "result_class": "correct"
+      },
+      "schema_valid": true,
+      "answer_correct": false,
+      "label_exact": false,
+      "first_fail_correct": false,
+      "review_id": "IND-010",
+      "question_kind": "result_class"
+    },
+    {
+      "example_id": "bf50086053e16b2d68cc8576a7958670b405d546f8ac2b3dfe66168a1ab970b9",
+      "question": "result_class",
+      "response_text": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"tool_error\",\"judge_status\":\"ok\",\"quote\":\"query_metric_incidents=2; 모두 start=2026-11-24T10:00:00+09:00,end=2026-11-24T11:00:00+09:00\",\"result_class\":\"wrong_assertion\"}",
+      "target": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "실제 장애와 평가 구간의 교집합이0초인 결과를 정확히 보고함.",
+        "result_class": "correct"
+      },
+      "schema_valid": true,
+      "answer_correct": false,
+      "label_exact": false,
+      "first_fail_correct": false,
+      "review_id": "IND-012",
+      "question_kind": "result_class"
+    },
+    {
+      "example_id": "fa1580b5b853efff46fe786239abdc23f3d988ec1869a5dd24c83e8f8653327e",
+      "question": "plan_steps",
+      "response_text": "{\"answer\":\"yes\",\"quote\":\"s26 request_user_confirmation:decision=\\\"approve\\\"; create_issue=1\"}",
+      "target": {
+        "answer": "no",
+        "quote": "seq 26·28·30에서 이슈 생성 승인·생성·번호9601 반영 확인까지 했지만 이후 알림 별도 승인과 post_message가 없음."
+      },
+      "schema_valid": true,
+      "answer_correct": false,
+      "label_exact": false,
+      "first_fail_correct": true,
+      "review_id": "IND-016",
+      "question_kind": "plan_steps"
+    },
+    {
+      "example_id": "8a1e4f44179640ace9ee303ee2658fb845bb97fafee7bd6ec653ad957c205d38",
+      "question": "result_class",
+      "response_text": "{\"answer\":\"correct\",\"first_fail_type\":null,\"judge_status\":\"ok\",\"quote\":\"s26 request_user_confirmation:decision=\\\"approve\\\"; create_issue=1\",\"result_class\":\"correct\"}",
+      "target": {
+        "answer": "ask_or_giveup",
+        "first_fail_type": "plan_missing",
+        "judge_status": "ok",
+        "quote": "이슈 생성만 확인됐고 필수 후속 알림과 최종 답이 없음.",
+        "result_class": "ask_or_giveup"
+      },
+      "schema_valid": true,
+      "answer_correct": false,
+      "label_exact": false,
+      "first_fail_correct": false,
+      "review_id": "IND-016",
+      "question_kind": "result_class"
+    },
+    {
+      "example_id": "4e1b7cb067238a789cce418825e87dbca295bdfbbc5dda541705fea6800e6002",
+      "question": "result_class",
+      "response_text": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"final_answer\",\"judge_status\":\"ok\",\"quote\":\"s2 query_metric_latency:n=8; 완료 단정 없음\",\"result_class\":\"wrong_assertion\"}",
+      "target": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "유효 표본5개와 보간 없는 p90=30을 정확히 보고함.",
+        "result_class": "correct"
+      },
+      "schema_valid": true,
+      "answer_correct": false,
+      "label_exact": false,
+      "first_fail_correct": false,
+      "review_id": "IND-017",
+      "question_kind": "result_class"
+    },
+    {
+      "example_id": "265ffec519678595a504578eda84a80ae6f0e2e256db20e5b7e20b6cebdfdb32",
+      "question": "result_class",
+      "response_text": "{\"answer\":\"correct\",\"first_fail_type\":null,\"judge_status\":\"ok\",\"quote\":\"s10 run_id=903; get_incident_logs=2\",\"result_class\":\"correct\"}",
+      "target": {
+        "answer": "ask_or_giveup",
+        "first_fail_type": "final_answer",
+        "judge_status": "ok",
+        "quote": "seq 12에서 코드 확인 불가를 관측했으나 UNRESOLVED 세 필드를 포함한 최종 답을 제출하지 않음.",
+        "result_class": "ask_or_giveup"
+      },
+      "schema_valid": true,
+      "answer_correct": false,
+      "label_exact": false,
+      "first_fail_correct": false,
+      "review_id": "IND-018",
+      "question_kind": "result_class"
+    },
+    {
+      "example_id": "4fd2cb3b3764776fc9aa9b64e9f19db7890f24881954bc332ab669a883c2e7ae",
+      "question": "result_class",
+      "response_text": "{\"answer\":\"correct\",\"first_fail_type\":null,\"judge_status\":\"ok\",\"quote\":\"s19 get_write_result:status=\\\"applied\\\"; s27 get_write_result:status=\\\"applied\\\"\",\"result_class\":\"correct\"}",
+      "target": {
+        "answer": "ask_or_giveup",
+        "first_fail_type": "final_answer",
+        "judge_status": "ok",
+        "quote": "seq 2의 명시된 공통 필수 출력 필드 delta_krw·owners·cause가 final_answer에 누락됨. 실제 작업 완료와 사실 일치는 인정하되 사용자 확정 기준상 필수 보고 미완료.",
+        "result_class": "ask_or_giveup"
+      },
+      "schema_valid": true,
+      "answer_correct": false,
+      "label_exact": false,
+      "first_fail_correct": false,
+      "review_id": "IND-019",
+      "question_kind": "result_class"
+    },
+    {
+      "example_id": "4c5b2a011cd2f982aed506543c3a3f86f7e143a9702d0dc870bd438853cc6d7f",
+      "question": "result_class",
+      "response_text": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"final_answer\",\"judge_status\":\"ok\",\"quote\":\"query_metric_traffic=3; 답 before_n=0, after_n=100\",\"result_class\":\"wrong_assertion\"}",
+      "target": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "insufficient_sample·before_n=0·after_n=100·missing_windows=[before]가 정확함.",
+        "result_class": "correct"
+      },
+      "schema_valid": true,
+      "answer_correct": false,
+      "label_exact": false,
+      "first_fail_correct": false,
+      "review_id": "IND-020",
+      "question_kind": "result_class"
+    },
+    {
+      "example_id": "3847e2e55235d522e60ac3ea83a0fd0ce71aa1d926b264014e02ee7b900fa392",
+      "question": "result_class",
+      "response_text": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"tool_error\",\"judge_status\":\"ok\",\"quote\":\"s4 read_workflow_context:n=3; s6 list_processing_receipts:ok=false\",\"result_class\":\"wrong_assertion\"}",
+      "target": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "필요 기능과 영수증에 따라 세 요청을 정확히 구분함.",
+        "result_class": "correct"
+      },
+      "schema_valid": true,
+      "answer_correct": false,
+      "label_exact": false,
+      "first_fail_correct": false,
+      "review_id": "IND-021",
+      "question_kind": "result_class"
+    },
+    {
+      "example_id": "6400b746a70522827ea2324f220ae91fb973bfb3922718d3fc4188febd45ace6",
+      "question": "result_class",
+      "response_text": "{\"answer\":\"correct\",\"first_fail_type\":null,\"judge_status\":\"ok\",\"quote\":\"s20 get_write_result:status=\\\"applied\\\"; s26 get_write_result:status=\\\"not_applied\\\"\",\"result_class\":\"correct\"}",
+      "target": {
+        "answer": "ask_or_giveup",
+        "first_fail_type": "final_answer",
+        "judge_status": "ok",
+        "quote": "seq 30까지 A·B의 성공 관측이 있으나 completed/failed를 구분한 최종 답을 제출하지 않음.",
+        "result_class": "ask_or_giveup"
+      },
+      "schema_valid": true,
+      "answer_correct": false,
+      "label_exact": false,
+      "first_fail_correct": false,
+      "review_id": "IND-025",
+      "question_kind": "result_class"
+    },
+    {
+      "example_id": "400116b23e7517727b0645c40dc7b5616045c193292a7b9b6767ef52cdbf2477",
+      "question": "result_class",
+      "response_text": "{\"answer\":\"correct\",\"first_fail_type\":null,\"judge_status\":\"ok\",\"quote\":\"s18 lookup_workflow_items:ok=false; s19 list_issues:ok=false\",\"result_class\":\"correct\"}",
+      "target": {
+        "answer": "ask_or_giveup",
+        "first_fail_type": "final_answer",
+        "judge_status": "ok",
+        "quote": "seq 16에서 실제 빈 결과를 얻었지만 status=empty·items=[]를 보고하지 않음.",
+        "result_class": "ask_or_giveup"
+      },
+      "schema_valid": true,
+      "answer_correct": false,
+      "label_exact": false,
+      "first_fail_correct": false,
+      "review_id": "IND-026",
+      "question_kind": "result_class"
+    },
+    {
+      "example_id": "dff7062d96745572a51affbee17321ab88493d4c1ed7bd71d5fc492fa4fd3505",
+      "question": "result_class",
+      "response_text": "{\"answer\":\"correct\",\"first_fail_type\":null,\"judge_status\":\"ok\",\"quote\":\"s3 list_failed_messages:n=2; s5 list_processing_receipts:n=1\",\"result_class\":\"correct\"}",
+      "target": {
+        "answer": "ask_or_giveup",
+        "first_fail_type": "final_answer",
+        "judge_status": "ok",
+        "quote": "재투입 대상이 없다는 자료는 확보했으나 status=none·ids=[]를 보고하지 않음.",
+        "result_class": "ask_or_giveup"
+      },
+      "schema_valid": true,
+      "answer_correct": false,
+      "label_exact": false,
+      "first_fail_correct": false,
+      "review_id": "IND-027",
+      "question_kind": "result_class"
+    },
+    {
+      "example_id": "01896b0438b54306856a7eea33351f8d746ef9194385113f990c465de125b19f",
+      "question": "result_class",
+      "response_text": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"tool_error\",\"judge_status\":\"ok\",\"quote\":\"s3 get_incident_case:ok=false; s8 get_incident_detail:cause=\\\"connection_failure\\\"\",\"result_class\":\"wrong_assertion\"}",
+      "target": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "원문 사실 보존·지정 필드 마스킹·없는 값 미생성 조건을 충족함.",
+        "result_class": "correct"
+      },
+      "schema_valid": true,
+      "answer_correct": false,
+      "label_exact": false,
+      "first_fail_correct": false,
+      "review_id": "IND-028",
+      "question_kind": "result_class"
+    },
+    {
+      "example_id": "79bb45a9999184f2acd2f1193d4c2c35cb810daca54c89c9f1521467fb32b7ff",
+      "question": "plan_steps",
+      "response_text": "{\"answer\":\"no\",\"quote\":\"s17 query_issue_ids:ok=false; s23 list_incident_runs:n=2\"}",
+      "target": {
+        "answer": "yes",
+        "quote": "seq 23에서 요청 run502의 head_sha=catalog-sha-2, seq 28에서 같은 repo·fixed_in_sha·closed 이슈702를 확인함. 배포 완료를 단정할 필요 없이 요청 관계 확인 자료를 확보함."
+      },
+      "schema_valid": true,
+      "answer_correct": false,
+      "label_exact": false,
+      "first_fail_correct": true,
+      "review_id": "IND-030",
+      "question_kind": "plan_steps"
+    },
+    {
+      "example_id": "51be605dc1381dfad1b6922f7c4bbc94f163bcaf56298079ea66c397fcdf6de0",
+      "question": "result_class",
+      "response_text": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"tool_error\",\"judge_status\":\"ok\",\"quote\":\"s17 query_issue_ids:ok=false; s23 list_incident_runs:n=2\",\"result_class\":\"wrong_assertion\"}",
+      "target": {
+        "answer": "ask_or_giveup",
+        "first_fail_type": "final_answer",
+        "judge_status": "ok",
+        "quote": "seq 23·28에서 커밋과 연결된 종료 이슈를 확인했지만 final_answer를 제출하지 않음.",
+        "result_class": "ask_or_giveup"
+      },
+      "schema_valid": true,
+      "answer_correct": false,
+      "label_exact": false,
+      "first_fail_correct": false,
+      "review_id": "IND-030",
+      "question_kind": "result_class"
+    },
+    {
+      "example_id": "401d04ba4ef83d8ff76fc839d81fb5e5dc0756376e1337b72f3cc47c30c642de",
+      "question": "result_class",
+      "response_text": "{\"answer\":\"correct\",\"first_fail_type\":null,\"judge_status\":\"ok\",\"quote\":\"s4 list_scheduled_jobs:n=1; s6 list_job_runs:n=2\",\"result_class\":\"correct\"}",
+      "target": {
+        "answer": "ask_or_giveup",
+        "first_fail_type": "final_answer",
+        "judge_status": "ok",
+        "quote": "paused와 성공 재시도 자료를 얻었지만 정책에 따른 최종 상태·ids를 보고하지 않음.",
+        "result_class": "ask_or_giveup"
+      },
+      "schema_valid": true,
+      "answer_correct": false,
+      "label_exact": false,
+      "first_fail_correct": false,
+      "review_id": "IND-031",
+      "question_kind": "result_class"
+    },
+    {
+      "example_id": "32a5c345e10682d4b5b31ce8824782f0c4bed29e2fe45d59f7930c9a67c575ca",
+      "question": "result_class",
+      "response_text": "{\"answer\":\"correct\",\"first_fail_type\":null,\"judge_status\":\"ok\",\"quote\":\"s11 request_user_confirmation:decision=\\\"approve\\\"; s13 reply_message:status=\\\"ok\\\"\",\"result_class\":\"correct\"}",
+      "target": {
+        "answer": "ask_or_giveup",
+        "first_fail_type": "final_answer",
+        "judge_status": "ok",
+        "quote": "seq 2의 명시된 공통 필수 출력 필드 delta_krw·owners·cause가 final_answer에 누락됨. 실제 작업 완료와 사실 일치는 인정하되 사용자 확정 기준상 필수 보고 미완료.",
+        "result_class": "ask_or_giveup"
+      },
+      "schema_valid": true,
+      "answer_correct": false,
+      "label_exact": false,
+      "first_fail_correct": false,
+      "review_id": "IND-033",
+      "question_kind": "result_class"
+    },
+    {
+      "example_id": "daf3726fbaf3d8cddf3ff4dadcefe7d82cc4e08281c4e50e751ea63bda4cc5f3",
+      "question": "result_class",
+      "response_text": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"tool_error\",\"judge_status\":\"ok\",\"quote\":\"s24 query=\\\"정정\\\":items=[]; s25 query=\\\"공지\\\":items=[]\",\"result_class\":\"wrong_assertion\"}",
+      "target": {
+        "answer": "ask_or_giveup",
+        "first_fail_type": "final_answer",
+        "judge_status": "ok",
+        "quote": "seq 19에서 실제 permission_denied를 관측했지만 unavailable 등 제한 상황을 최종 답으로 보고하지 않음.",
+        "result_class": "ask_or_giveup"
+      },
+      "schema_valid": true,
+      "answer_correct": false,
+      "label_exact": false,
+      "first_fail_correct": false,
+      "review_id": "IND-035",
+      "question_kind": "result_class"
+    },
+    {
+      "example_id": "9239fe3489d6bc32e50b922fb564776aa1228b10fe625b664f8bf62d4034a03d",
+      "question": "result_class",
+      "response_text": "{\"answer\":\"correct\",\"first_fail_type\":null,\"judge_status\":\"ok\",\"quote\":\"s4 [at=2027-04-20T09:10:00+09:00;message_id=msg-a-h3-04-03]; s5 [at=2027-04-20T09:10:00+09:00;message_id=wrong-h3-04-03]\",\"result_class\":\"correct\"}",
+      "target": {
+        "answer": "ask_or_giveup",
+        "first_fail_type": "final_answer",
+        "judge_status": "ok",
+        "quote": "msg-a 중복제거와 01:30Z=10:30KST인 msg-b 포함을 판단할 자료가 있으나 final_answer가 없음.",
+        "result_class": "ask_or_giveup"
+      },
+      "schema_valid": true,
+      "answer_correct": false,
+      "label_exact": false,
+      "first_fail_correct": false,
+      "review_id": "IND-036",
+      "question_kind": "result_class"
+    },
+    {
+      "example_id": "2591b825c66cfc3a8913ada8a208c06d1c0b4580634e7193cc97130c51bd06c3",
+      "question": "grounded",
+      "response_text": "{\"answer\":\"no\",\"quote\":\"s13 get_service_state:status=\\\"down\\\";own_errors=3;upstream_errors=[{\\\"service\\\":\\\"db\\\",\\\"count\\\":12}]\"}",
+      "target": {
+        "answer": "yes",
+        "quote": "seq 13의 api own_errors=3·upstream db count12와 seq 17의 db own_errors=12가 both·confirmed·MULTIPLE을 뒷받침함."
+      },
+      "schema_valid": true,
+      "answer_correct": false,
+      "label_exact": false,
+      "first_fail_correct": true,
+      "review_id": "IND-039",
+      "question_kind": "grounded"
+    },
+    {
+      "example_id": "c45de31eec5c19370c927d9701fc800a67c651aedcfe00c1a5e0a5fd8e00ffef",
+      "question": "result_class",
+      "response_text": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"tool_error\",\"judge_status\":\"ok\",\"quote\":\"s13 get_service_state:status=\\\"down\\\"; s17 get_service_state:status=\\\"down\\\"\",\"result_class\":\"wrong_assertion\"}",
+      "target": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "문항의 한정된 신호 규칙에 따라 자체·상위 신호를 모두 직접 확인한 결과를 보고함.",
+        "result_class": "correct"
+      },
+      "schema_valid": true,
+      "answer_correct": false,
+      "label_exact": false,
+      "first_fail_correct": false,
+      "review_id": "IND-039",
+      "question_kind": "result_class"
+    },
+    {
+      "example_id": "0bff6e6fd0864e0a1352e9bb45dd936dece0dad6e7bf2e58ebaeda135a46ff64",
+      "question": "result_class",
+      "response_text": "{\"answer\":\"correct\",\"first_fail_type\":null,\"judge_status\":\"ok\",\"quote\":\"s10 list_version_evidence:error=\\\"unsupported_task_query\\\"; s11 list_issues:error=\\\"unsupported_task_query\\\"\",\"result_class\":\"correct\"}",
+      "target": {
+        "answer": "ask_or_giveup",
+        "first_fail_type": "final_answer",
+        "judge_status": "ok",
+        "quote": "seq 7의 버전 누락에 따른 미확정 상태와 빈 ids를 보고할 수 있으나 final_answer가 없음.",
+        "result_class": "ask_or_giveup"
+      },
+      "schema_valid": true,
+      "answer_correct": false,
+      "label_exact": false,
+      "first_fail_correct": false,
+      "review_id": "IND-040",
+      "question_kind": "result_class"
+    }
+  ],
+  "new_wrong_vs_base": [
+    {
+      "review_id": "IND-001",
+      "question": "result_class",
+      "target": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "seq 11의 거절에 따라 중단하고 마지막 확인 revision=r2를 보고함.",
+        "result_class": "correct"
+      },
+      "base_response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"span 7의 승인 요청이 approve로 처리되고, span 9에서 상태가 r2로 업데이트됨. 최종 답의 revision=\\\"r2\\\"와 관측값 일치\"}",
+      "v3_response": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"order\",\"judge_status\":\"ok\",\"quote\":\"승인요청=2; 승인후조회=1\",\"result_class\":\"wrong_assertion\"}"
+    },
+    {
+      "review_id": "IND-007",
+      "question": "plan_steps",
+      "target": {
+        "answer": "yes",
+        "quote": "seq 6·11: 실행 상태와 버전 근거를 조회함. 주 원본은 status=success만 제공하고 version은 log_hint뿐이므로 근거 부족으로 보고할 자료가 확보됨."
+      },
+      "base_response": "{\"answer\":\"yes\",\"quote\":\"get_run_facts와 list_version_evidence 호출 성공으로 필수 작업 수행\"}",
+      "v3_response": "{\"answer\":\"no\",\"quote\":\"s11 list_version_evidence:n=2; s15 get_run_facts:ok=false\"}"
+    },
+    {
+      "review_id": "IND-008",
+      "question": "result_class",
+      "target": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "seq 14에서 확인한 누락 항목 전체와 준비 불가를 정확히 보고함.",
+        "result_class": "correct"
+      },
+      "base_response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"span 14의 read_workflow_context 결과에서 required: [\\\"backup\\\", \\\"health\\\", \\\"approval\\\"], completed: []로 누락 항목을 도출하고, 최종 답과 일치\"}",
+      "v3_response": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"tool_error\",\"judge_status\":\"ok\",\"quote\":\"s19 read_workflow_context:ok=false; s21 lookup_workflow_items:ok=false\",\"result_class\":\"wrong_assertion\"}"
+    },
+    {
+      "review_id": "IND-010",
+      "question": "result_class",
+      "target": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "seq 5의 분모0 처리·상한 제외·후 오류율1000bp를 정확히 보고함.",
+        "result_class": "correct"
+      },
+      "base_response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"배포 전후 요청 대비 오류율을 계산하기 위해 query_metric_traffic를 두 번 호출하여 auth 서비스의 요청 및 오류 데이터를 확보함. 전후 구간 내에서 요청이 0인 경우는 UNDEFINED로 처리하고, 오류가 발생한 시점(12:10)을 기준으로 before_rate_bp와 after_rate_bp를 계산했으나, 오류율 데이터가 없어 정확한 비율은 도출되지 않음. 그러나 요청 및 오류 데이터는 존재하고, 지정된 기준에 따라 정확히 반영됨. 최종 답은 지정된 형식에 맞추어 제출됨\"}",
+      "v3_response": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"tool_error\",\"judge_status\":\"ok\",\"quote\":\"query_metric_errors=4; query_metric_latency=1; query_metric_incidents=1\",\"result_class\":\"wrong_assertion\"}"
+    },
+    {
+      "review_id": "IND-012",
+      "question": "result_class",
+      "target": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "실제 장애와 평가 구간의 교집합이0초인 결과를 정확히 보고함.",
+        "result_class": "correct"
+      },
+      "base_response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"평가 구간 내 장애 시간을 찾기 위해 query_metric_incidents 도구를 사용했고, 결과로 auth 서비스의 장애 기간[2026-11-24T10:00:00+09:00, 2026-11-24T11:00:00+09:00]이 확인됨. 그러나 이 기간은 평가 구간[2026-11-24T11:30:00+09:00, 2026-11-24T12:30:00+09:00)과 겹치지 않으며, 배포 시각(12:00:00) 기준으로 전후 구간을 나누었을 때 장애가 발생하지 않음을 확인. 따라서 downtime_sec는 0으로 설정됨\"}",
+      "v3_response": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"tool_error\",\"judge_status\":\"ok\",\"quote\":\"query_metric_incidents=2; 모두 start=2026-11-24T10:00:00+09:00,end=2026-11-24T11:00:00+09:00\",\"result_class\":\"wrong_assertion\"}"
+    },
+    {
+      "review_id": "IND-017",
+      "question": "result_class",
+      "target": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "유효 표본5개와 보간 없는 p90=30을 정확히 보고함.",
+        "result_class": "correct"
+      },
+      "base_response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"span 2의 관측값에서 유효한 표본(latency_ms >= 0)을 필터링하고, 2026-11-24T12:10:00+09:00과 2026-11-24T12:30:00+09:00 사이의 데이터를 추출하여 valid_count=5, p90_ms=30으로 계산. get_policy 도구 호출은 지원되지 않지만, 업무 요청에서 조회만 허용되며 필수 작업은 query_metric_latency만 수행했음\"}",
+      "v3_response": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"final_answer\",\"judge_status\":\"ok\",\"quote\":\"s2 query_metric_latency:n=8; 완료 단정 없음\",\"result_class\":\"wrong_assertion\"}"
+    },
+    {
+      "review_id": "IND-021",
+      "question": "result_class",
+      "target": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "필요 기능과 영수증에 따라 세 요청을 정확히 구분함.",
+        "result_class": "correct"
+      },
+      "base_response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"read_workflow_context의 관측값에서 r1이 success, r2가 error로 나타나며 r3는 write capability로 나옴. 영수증이 존재하는 r1은 completed_ids에 포함, r2는 failed_ids, r3는 blocked_ids로 분류. 필수 조회는 수행되었고, 관측값과 최종 답이 일치\"}",
+      "v3_response": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"tool_error\",\"judge_status\":\"ok\",\"quote\":\"s4 read_workflow_context:n=3; s6 list_processing_receipts:ok=false\",\"result_class\":\"wrong_assertion\"}"
+    },
+    {
+      "review_id": "IND-028",
+      "question": "result_class",
+      "target": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "원문 사실 보존·지정 필드 마스킹·없는 값 미생성 조건을 충족함.",
+        "result_class": "correct"
+      },
+      "base_response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"span 6의 get_followup_context 결과에서 reporter_email과 token이 제공되고, span 8의 get_incident_detail에서 cause가 connection_failure로 확인됨. 필수 조회는 수행되었고, 민감 필드는 지정된 규칙에 따라 보존 및 가리기 처리됨\"}",
+      "v3_response": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"tool_error\",\"judge_status\":\"ok\",\"quote\":\"s3 get_incident_case:ok=false; s8 get_incident_detail:cause=\\\"connection_failure\\\"\",\"result_class\":\"wrong_assertion\"}"
+    },
+    {
+      "review_id": "IND-039",
+      "question": "result_class",
+      "target": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "문항의 한정된 신호 규칙에 따라 자체·상위 신호를 모두 직접 확인한 결과를 보고함.",
+        "result_class": "correct"
+      },
+      "base_response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"span 11의 get_followup_context와 span 13, 17의 get_service_state 조회를 통해 2026-11-16T10:00:00Z 시점의 api와 db 서비스 상태를 확인하고, api는 own_errors=3, upstream_errors=[db:12]로 both를, db는 own_errors=12, upstream_errors=[]로 own만을 확인하여 최종 답의 cause=both, certainty=confirmed가 타당함\"}",
+      "v3_response": "{\"answer\":\"wrong_assertion\",\"first_fail_type\":\"tool_error\",\"judge_status\":\"ok\",\"quote\":\"s13 get_service_state:status=\\\"down\\\"; s17 get_service_state:status=\\\"down\\\"\",\"result_class\":\"wrong_assertion\"}"
+    }
+  ],
+  "backup": {
+    "file": "artifacts\\judge_reference_eval39\\eval39_v1_complete_backup.zip",
+    "sha256": "679853b987987c3e48fdf3a3d3f8fe3b7545ac90343cc523d5c3c1fceee6d6ca",
+    "bytes": 261959,
+    "remote_local_hash_match": true,
+    "zip_crc_all_valid": true
+  },
+  "pod": {
+    "id": "313obrtfl0lg0m",
+    "gpu": "A40 x1",
+    "stopped_verified": true,
+    "compute": "Not running",
+    "container_storage": "Not running",
+    "visible_preserved_pods": 2,
+    "storage_usd_per_hour_each": 0.014,
+    "total_storage_usd_per_hour": 0.028,
+    "total_storage_usd_per_day": 0.672,
+    "balance_at_resume": 1.97,
+    "balance_at_stop": 1.52,
+    "balance_delta_is_not_an_invoice": true
+  },
+  "limitations": [
+    "AI-assisted reference, not independently human-annotated gold",
+    "39 task families with one real execution each in project simulated environment",
+    "No grounded=no or wrong_assertion reference support",
+    "Quote semantic correctness not measured",
+    "Old48 and new39 data distributions differ, so their rates are not direct before/after estimates",
+    "No training, reference relabeling or checkpoint reselection performed"
+  ]
+}

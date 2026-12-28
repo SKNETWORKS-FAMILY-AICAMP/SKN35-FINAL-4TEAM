@@ -1,0 +1,10 @@
+{
+  "existing_answer_and_stage_changes": 0,
+  "revised_quote_rows": 393,
+  "new_synthetic_cases": {
+    "train": 96,
+    "validation": 32
+  },
+  "protected_eval40_exact_prompt_or_trace_overlaps": 0,
+  "limitations": "Rule-author AI review only; families shared across development splits; not independent human gold."
+}

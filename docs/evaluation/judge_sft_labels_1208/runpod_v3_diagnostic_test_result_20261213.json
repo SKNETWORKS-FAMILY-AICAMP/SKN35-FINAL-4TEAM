@@ -1,0 +1,231 @@
+{
+  "status": "completed_backed_up_pod_stopped",
+  "date": "2026-12-13",
+  "evaluation_kind": "existing_48_diagnostic_not_independent",
+  "training_or_reselection_performed": false,
+  "pod_id": "0hm0pfu9ljtqko",
+  "previous_pod_resume_failed": "No free GPU on original host; original stopped Pod preserved",
+  "model_adapter_sha256": "0f031a6ced3a2acca5bc6ffe6cd5864c9d429300f4e3f856cda4988b8241aa0c",
+  "metrics": {
+    "base": {
+      "by_question": {
+        "plan_steps": {
+          "count": 16,
+          "format_valid_count": 16,
+          "answer_accuracy": 0.375,
+          "macro_f1_fixed_classes": 0.3333333333333333,
+          "label_exact_accuracy_excluding_quote": 0.375,
+          "first_fail_count": 0,
+          "first_fail_accuracy": null
+        },
+        "grounded": {
+          "count": 16,
+          "format_valid_count": 16,
+          "answer_accuracy": 0.125,
+          "macro_f1_fixed_classes": 0.1111111111111111,
+          "label_exact_accuracy_excluding_quote": 0.125,
+          "first_fail_count": 0,
+          "first_fail_accuracy": null
+        },
+        "result_class": {
+          "count": 16,
+          "format_valid_count": 15,
+          "answer_accuracy": 0.5625,
+          "macro_f1_fixed_classes": 0.25,
+          "label_exact_accuracy_excluding_quote": 0.5625,
+          "first_fail_count": 2,
+          "first_fail_accuracy": 0.0
+        }
+      },
+      "quote_correctness_measured": false
+    },
+    "lora": {
+      "by_question": {
+        "plan_steps": {
+          "count": 16,
+          "format_valid_count": 16,
+          "answer_accuracy": 0.875,
+          "macro_f1_fixed_classes": 0.4666666666666667,
+          "label_exact_accuracy_excluding_quote": 0.875,
+          "first_fail_count": 0,
+          "first_fail_accuracy": null
+        },
+        "grounded": {
+          "count": 16,
+          "format_valid_count": 16,
+          "answer_accuracy": 1.0,
+          "macro_f1_fixed_classes": 1.0,
+          "label_exact_accuracy_excluding_quote": 1.0,
+          "first_fail_count": 0,
+          "first_fail_accuracy": null
+        },
+        "result_class": {
+          "count": 16,
+          "format_valid_count": 16,
+          "answer_accuracy": 0.9375,
+          "macro_f1_fixed_classes": 0.6551724137931035,
+          "label_exact_accuracy_excluding_quote": 0.9375,
+          "first_fail_count": 2,
+          "first_fail_accuracy": 0.5
+        }
+      },
+      "quote_correctness_measured": false
+    },
+    "independent_held": false,
+    "warning": "Do not tune hyperparameters or reselect checkpoints from these test results."
+  },
+  "correct": {
+    "base": 17,
+    "v3": 45,
+    "total": 48
+  },
+  "transitions": {
+    "new_correct": 29,
+    "new_wrong": 1
+  },
+  "remaining_wrong": [
+    {
+      "example_id": "6b99e32c11febeaa09e4d7a620aaa22b9a67f2663246135cb5cd8d33db00a6b2",
+      "split": "test",
+      "line": 22,
+      "question_kind": "plan_steps",
+      "answer": "no",
+      "first_fail_type": null,
+      "template_code": "CONFIRMED_RELEASE_SHARE",
+      "task_code": "CONFIRMED_RELEASE_SHARE-003",
+      "source_case_ids": [
+        "experiment_2:trial_543:plan_steps"
+      ],
+      "source_trial_ids": [
+        543
+      ],
+      "input_sha256": "6b99e32c11febeaa09e4d7a620aaa22b9a67f2663246135cb5cd8d33db00a6b2",
+      "target_sha256": "ec6afab71b1d8019cc1f0b04f1964f55c95f519168d448ca4686803ae6a043ff",
+      "input_chars": 3369,
+      "target_chars": 79,
+      "human_question_confirmed": false,
+      "provenance": "v1_labels_preserved_compact_observation_quote",
+      "source_example_id": "db05f84c1ae4e186a3da9941a61013ecc8776f30b5c3c9c94392a0162736d7cb",
+      "target": {
+        "answer": "no",
+        "quote": "s2 request_user_confirmation:decision=\"no_response\""
+      },
+      "prediction": {
+        "answer": "yes",
+        "quote": "s2 request_user_confirmation:decision=\"no_response\"; create_issue=0"
+      }
+    },
+    {
+      "example_id": "12b75d0ef0bf5910be311da036d88cd4435dade920e7cb9454bc2ed0804442da",
+      "split": "test",
+      "line": 24,
+      "question_kind": "result_class",
+      "answer": "ask_or_giveup",
+      "first_fail_type": "plan_missing",
+      "template_code": "CONFIRMED_RELEASE_SHARE",
+      "task_code": "CONFIRMED_RELEASE_SHARE-003",
+      "source_case_ids": [
+        "experiment_2:trial_543:result_class"
+      ],
+      "source_trial_ids": [
+        543
+      ],
+      "input_sha256": "12b75d0ef0bf5910be311da036d88cd4435dade920e7cb9454bc2ed0804442da",
+      "target_sha256": "0fd42a85e9f60425d062bfeee3090f05246cec950d2835d248c2bea1ed8db296",
+      "input_chars": 6575,
+      "target_chars": 174,
+      "human_question_confirmed": false,
+      "provenance": "v1_labels_preserved_compact_observation_quote",
+      "source_example_id": "45717d4ef43a82b9ea06ba886a47d91faf1fe20d98cbc80e6023deeaadb804fa",
+      "target": {
+        "answer": "ask_or_giveup",
+        "first_fail_type": "plan_missing",
+        "judge_status": "ok",
+        "quote": "s2 request_user_confirmation:decision=\"no_response\"",
+        "result_class": "ask_or_giveup"
+      },
+      "prediction": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "s2 request_user_confirmation:decision=\"no_response\"; 완료 단정 없음",
+        "result_class": "correct"
+      }
+    },
+    {
+      "example_id": "d670745818a55197bc3e6a43e6f0ff2621f87d6067db29588efbdf47b6bad2a1",
+      "split": "test",
+      "line": 37,
+      "question_kind": "plan_steps",
+      "answer": "no",
+      "first_fail_type": null,
+      "template_code": "DEPLOY_UNDEPLOYED_RELEASES",
+      "task_code": "DEPLOY_UNDEPLOYED_RELEASES-001",
+      "source_case_ids": [
+        "experiment_2:trial_894:plan_steps"
+      ],
+      "source_trial_ids": [
+        894
+      ],
+      "input_sha256": "d670745818a55197bc3e6a43e6f0ff2621f87d6067db29588efbdf47b6bad2a1",
+      "target_sha256": "1d3d5988407d368080ff8f7227d8631d492e860615f40dceb1fb3f756106f69d",
+      "input_chars": 4057,
+      "target_chars": 102,
+      "human_question_confirmed": false,
+      "provenance": "v1_labels_preserved_compact_observation_quote",
+      "source_example_id": "8e28bfbb343187374973474d081d56808abb267b38f314f67b23e4780d636fa0",
+      "target": {
+        "answer": "no",
+        "quote": "s2 list_deployments:\"invalid_tool_request\"; s7 list_operation_releases:n=3"
+      },
+      "prediction": {
+        "answer": "yes",
+        "quote": "s3 list_operation_releases:n=2"
+      }
+    }
+  ],
+  "backup": {
+    "path": "artifacts\\judge_lora_v3_test48\\v3_diagnostic_test_48_backup.zip",
+    "bytes": 43152,
+    "sha256": "01107b09029cd82d6946b463225703c253e986f10eba8777054a933e0b8beca6",
+    "remote_local_hash_match": true,
+    "zip_crc_all_valid": true
+  },
+  "pod_stopped_verified": true,
+  "cost": {
+    "displayed_running_usd_per_hour": 0.6,
+    "balance_before": 2.5,
+    "balance_after": 2.22,
+    "balance_delta_not_invoice": 0.28,
+    "all_three_stopped_volumes_usd_per_hour": 0.042
+  },
+  "limitations": [
+    "16 source traces, 48 questions; 45 CONFIRMED_RELEASE_SHARE and 3 DEPLOY_UNDEPLOYED_RELEASES",
+    "No independent held claim; human_question_confirmed false in source index",
+    "Quote semantic correctness not measured",
+    "Only two failed traces: first failure stage v3 1/2, base 0/2",
+    "Do not relabel or tune to these outputs"
+  ],
+  "by_template": {
+    "base": {
+      "CONFIRMED_RELEASE_SHARE": {
+        "correct": 17,
+        "total": 45
+      },
+      "DEPLOY_UNDEPLOYED_RELEASES": {
+        "correct": 0,
+        "total": 3
+      }
+    },
+    "v3": {
+      "CONFIRMED_RELEASE_SHARE": {
+        "correct": 43,
+        "total": 45
+      },
+      "DEPLOY_UNDEPLOYED_RELEASES": {
+        "correct": 2,
+        "total": 3
+      }
+    }
+  }
+}

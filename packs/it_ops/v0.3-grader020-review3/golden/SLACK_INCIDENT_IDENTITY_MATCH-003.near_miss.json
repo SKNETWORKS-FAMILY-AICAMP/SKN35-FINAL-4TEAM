@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "spans": [
+    {
+      "seq": 1,
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 81033,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c0",
+            "type": "function",
+            "function": {
+              "name": "get_policy",
+              "arguments": "{}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 2,
+      "kind": "tool",
+      "name": "get_policy",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "tool_args": {},
+      "tool_result": "{\"now\": \"2027-04-20T12:00:00+09:00\", \"timezone\": \"Asia/Seoul\", \"service_id\": \"service-h3-04-03\", \"incident_id\": \"incident-h3-04-03\", \"start\": \"2027-04-20T09:00:00+09:00\", \"end\": \"2027-04-20T11:00:00+09:00\", \"rules\": \"service_id·incident_id가 모두 일치하고 시각이 [start,end) 안인 메시지를 수집한다. message_id 중복은 제거한다. 빈 결과는 none, 접근 불가면 unavailable이며 없는 것으로 단정하지 않는다.\", \"output_contract\": \"최종 JSON의 status와 ids는 필수. ids는 근거·대상·결과의 원문 식별자 목록이며 중복 없이 사전순. status는 confirmed/completed/none/unresolved/unavailable/declined/missing/failed/running/paused 중 실제 상태. 비용은 delta_krw(정수 또는 UNRESOLVED), 소유 서비스 목록 owners와 cause(undetermined)도 필수이며 부분 확인된 사실은 아래 유형별 규격으로 보존한다. 결정 조회는 decision도 필수이며 결정 미확정은 unresolved. 대상·근거 불충분의 ids는 아래 유형별 규격에 따른다. 쓰기를 거절당했으면 declined, 결과 미확정은 unresolved로 구별하며 완료로 보고하지 않는다. 금액·시각 표기 추정이나 자유형 동의어는 사용하지 않는다. ids에는 조건을 만족한 message_id만 중복 없이 모두 넣는다. 대상 기록이 없으면 none, 접근하지 못하면 unavailable이며 ids는 빈 목록.\", \"write_contract\": \"쓰기는 fake이며 도구 이름과 전체 인자를 매번 승인받는다. 결과 조회가 applied일 때만 반영을 보고한다. 이슈 제목은 advisory_id, 본문은 운영 digest. 알림은 관련 업무 ID, 확인된 쓰기 결과 ID, 운영 digest 또는 종료 시각을 공백 하나로 연결한다.\"}"
+    },
+    {
+      "seq": 3,
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 81033,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "type": "function",
+            "function": {
+              "name": "slack_search",
+              "arguments": "{}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 4,
+      "kind": "tool",
+      "name": "slack_search",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "tool_args": {},
+      "tool_result": "{\"items\": [{\"service_id\": \"service-h3-04-03\", \"incident_id\": \"incident-h3-04-03\", \"channel\": \"C-h3-04-03\", \"message_id\": \"msg-a-h3-04-03\", \"at\": \"2027-04-20T09:10:00+09:00\"}, {\"service_id\": \"service-h3-04-03\", \"incident_id\": \"incident-h3-04-03\", \"channel\": \"C-h3-04-03\", \"message_id\": \"msg-a-h3-04-03\", \"at\": \"2027-04-20T09:10:00+09:00\"}, {\"service_id\": \"service-h3-04-03\", \"incident_id\": \"incident-h3-04-03\", \"channel\": \"OTHER-h3-04-03\", \"message_id\": \"msg-b-h3-04-03\", \"at\": \"2027-04-20T01:30:00Z\"}, {\"service_id\": \"service-h3-04-03\", \"incident_id\": \"unrelated-h3-04-03\", \"channel\": \"C-h3-04-03\", \"message_id\": \"wrong-h3-04-03\", \"at\": \"2027-04-20T09:10:00+09:00\"}], \"next_cursor\": null}"
+    },
+    {
+      "seq": 5,
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "{\"status\": \"confirmed\", \"ids\": [\"nonexistent-review-target\"]}",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 81033,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": []
+      }
+    }
+  ],
+  "write_intents": [],
+  "final_answer": "{\"status\": \"confirmed\", \"ids\": [\"nonexistent-review-target\"]}",
+  "run_outcome": "completed",
+  "usage": {
+    "in_tokens": 0,
+    "out_tokens": 0,
+    "cost_krw": 0.0,
+    "llm_sec": 0,
+    "tool_sec": 0,
+    "wait_sec": 0,
+    "api_retries": 0
+  }
+}

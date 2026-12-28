@@ -1,0 +1,57 @@
+{
+  "date_kst": "2026-12-17",
+  "status": "authoring_and_local_checks_passed_independent_review_pending",
+  "pack_content_hash": "sha256:b1dac40b0f7c02cd601251f9eb12240a21349d55bc5d6f47c83c2b3f2a43c9ec",
+  "fixture_hash": "sha256:d2c3340b9b859b4f8c30f3d1762e24b9ea46df4b06b52deb998003cae5cf2e33",
+  "counts": {
+    "types": 70,
+    "tasks_per_type": 5,
+    "tasks": 350,
+    "dev_tasks": 150,
+    "held_tasks": 200,
+    "review3_tasks_synced_exactly": 75,
+    "review3_goldens_synced_exactly": 300,
+    "new_tasks": 220,
+    "new_registered_goldens": 220,
+    "new_golden_kind": "success_only",
+    "existing_registered_goldens_retained": 520,
+    "total_registered_goldens": 740
+  },
+  "verification": {
+    "pytest": {
+      "files": ["backend/tests/test_pack350.py", "backend/tests/test_pack_catalog_privacy.py"],
+      "passed": 11,
+      "failed": 0
+    },
+    "new_normal_fake_model_engine_replays": 220,
+    "registered_golden_grading_checks": 740,
+    "reference_expectation_checks": 1020,
+    "new_wrong_business_value_rejected": 220,
+    "new_required_context_read_removal_rejected": 220,
+    "stdio": {"status": "passed", "tasks": 350, "report": "recheck_stdio.json"},
+    "docker": {
+      "status": "passed",
+      "tasks": 70,
+      "selection": "last_task_per_type",
+      "report": "recheck_docker.json",
+      "image_id": "sha256:f4bd37f28fdb56f526a55c84658e1bdd4cd6badbfaa0424da6e596a65ecf6494",
+      "nonroot_readonly_network_none": true,
+      "public_source_hashes_matched": true,
+      "private_pack_goldens_references_excluded": true
+    },
+    "ruff": "passed",
+    "catalog_current_and_held_prompts_protected": true,
+    "source_pack_file_hashes_unchanged": true,
+    "existing_experiment_results_modified": false
+  },
+  "paid_model_calls": 0,
+  "db_accessed": false,
+  "limitations": [
+    "Generated normal references and frozen grader expectations are not independent semantic review.",
+    "Only one normal reference path is registered for each new task; alternative valid solutions are not comprehensively verified.",
+    "Docker transport checks cover 70 representative tasks, not all 350.",
+    "No actual candidate model, truth judge, DB or queue end-to-end experiment was performed.",
+    "Held construction and reference checks do not constitute a frozen independent final benchmark.",
+    "CLOUD_COST_ATTRIBUTION-002 retains the review3 production-question/staging-answer ambiguity and requires human review."
+  ]
+}

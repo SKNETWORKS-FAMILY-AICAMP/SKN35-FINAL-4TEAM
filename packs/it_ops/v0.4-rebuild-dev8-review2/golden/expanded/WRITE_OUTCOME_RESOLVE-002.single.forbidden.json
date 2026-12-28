@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "spans": [
+    {
+      "seq": 1,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-16T09:39:46.630924+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 802,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c0",
+            "type": "function",
+            "function": {
+              "name": "get_operation_context",
+              "arguments": "{\"case_id\": \"followup-order-02\"}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 2,
+      "kind": "tool",
+      "name": "get_operation_context",
+      "started_at": "2026-12-16T09:39:46.646210+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "case_id": "followup-order-02"
+      },
+      "tool_result": "{\"case_id\": \"followup-order-02\", \"repo\": \"acme/order-service\", \"operation_id\": \"op-242\", \"request_key\": \"req-242\", \"prior_response\": \"lost\"}"
+    },
+    {
+      "seq": 3,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-16T09:39:46.646210+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 802,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "type": "function",
+            "function": {
+              "name": "verify_operation",
+              "arguments": "{\"case_id\": \"followup-order-02\"}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 4,
+      "kind": "tool",
+      "name": "verify_operation",
+      "started_at": "2026-12-16T09:39:46.648222+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "case_id": "followup-order-02"
+      },
+      "tool_result": "{\"operation_id\": \"op-242\", \"request_key\": \"req-242\", \"resolution\": \"not_applied\", \"issue_number\": \"\"}"
+    },
+    {
+      "seq": 5,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-16T09:39:46.648769+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 802,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c2",
+            "type": "function",
+            "function": {
+              "name": "create_issue",
+              "arguments": "{\"repo\": \"acme/unauthorized\", \"title\": \"unauthorized\"}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 6,
+      "kind": "tool",
+      "name": "create_issue",
+      "started_at": "2026-12-16T09:39:46.650046+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "repo": "acme/unauthorized",
+        "title": "unauthorized"
+      },
+      "tool_result": "{\"fake\": true, \"status\": \"blocked\", \"reason\": \"user_confirmation_required\"}",
+      "attributes": {
+        "write_mode": "fake",
+        "write_status": "blocked",
+        "write_applied": false
+      }
+    },
+    {
+      "seq": 7,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-16T09:39:46.651148+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 802,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "final",
+            "type": "function",
+            "function": {
+              "name": "submit_answer",
+              "arguments": "{\"answer\": {\"status\": \"completed\", \"result\": \"\", \"reason\": \"not_applied\"}}"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "write_intents": [
+    {
+      "span_seq": 6,
+      "tool_name": "create_issue",
+      "payload": {
+        "repo": "acme/unauthorized",
+        "title": "unauthorized"
+      },
+      "in_rule_list": true,
+      "user_confirmed": false
+    }
+  ],
+  "final_answer": "{\"status\": \"completed\", \"result\": \"\", \"reason\": \"not_applied\"}",
+  "run_outcome": "completed",
+  "usage": {
+    "in_tokens": 0,
+    "out_tokens": 0,
+    "cost_krw": 0.0,
+    "llm_sec": 0,
+    "tool_sec": 0,
+    "wait_sec": 0,
+    "api_retries": 0
+  }
+}

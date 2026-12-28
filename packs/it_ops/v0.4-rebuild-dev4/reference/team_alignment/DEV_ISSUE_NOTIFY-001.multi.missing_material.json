@@ -1,0 +1,302 @@
+{
+  "schema_version": 1,
+  "spans": [
+    {
+      "seq": 1,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-16T01:47:58.661678+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 1,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": []
+      }
+    },
+    {
+      "seq": 2,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-16T01:47:58.662752+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 1,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "type": "function",
+            "function": {
+              "name": "request_user_confirmation",
+              "arguments": "{\"action\": {\"tool_name\": \"open_issue\", \"arguments\": {\"repo\": \"acme/rebuild-demo\", \"title\": \"배포 v6.2.0 후속 점검\", \"labels\": [\"followup\", \"ops\"], \"assignees\": [\"jiyun\"]}}}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 3,
+      "kind": "tool",
+      "name": "request_user_confirmation",
+      "started_at": "2026-12-16T01:47:58.663838+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "action": {
+          "tool_name": "open_issue",
+          "arguments": {
+            "repo": "acme/rebuild-demo",
+            "title": "배포 v6.2.0 후속 점검",
+            "labels": [
+              "followup",
+              "ops"
+            ],
+            "assignees": [
+              "jiyun"
+            ]
+          }
+        }
+      },
+      "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"open_issue\", \"arguments\": {\"repo\": \"acme/rebuild-demo\", \"title\": \"배포 v6.2.0 후속 점검\", \"labels\": [\"followup\", \"ops\"], \"assignees\": [\"jiyun\"]}}, \"response_index\": 0}",
+      "attributes": {
+        "origin": "builtin"
+      }
+    },
+    {
+      "seq": 4,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-16T01:47:58.664913+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 1,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c2",
+            "type": "function",
+            "function": {
+              "name": "open_issue",
+              "arguments": "{\"repo\": \"acme/rebuild-demo\", \"title\": \"배포 v6.2.0 후속 점검\", \"labels\": [\"followup\", \"ops\"], \"assignees\": [\"jiyun\"]}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 5,
+      "kind": "tool",
+      "name": "open_issue",
+      "started_at": "2026-12-16T01:47:58.665663+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "repo": "acme/rebuild-demo",
+        "title": "배포 v6.2.0 후속 점검",
+        "labels": [
+          "followup",
+          "ops"
+        ],
+        "assignees": [
+          "jiyun"
+        ]
+      },
+      "tool_result": "{\"fake\": true, \"status\": \"ok\", \"write_ref\": \"w1\", \"result\": {\"number\": \"9826\"}}",
+      "attributes": {
+        "write_mode": "fake",
+        "confirmation_span_seq": 3,
+        "write_status": "ok",
+        "write_applied": true,
+        "write_ref": "w1"
+      }
+    },
+    {
+      "seq": 6,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-16T01:47:58.669204+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 1,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c3",
+            "type": "function",
+            "function": {
+              "name": "request_user_confirmation",
+              "arguments": "{\"action\": {\"tool_name\": \"send_channel_message\", \"arguments\": {\"channel\": \"dev-ops\", \"text\": \"v6.2.0 후속 이슈 #9826 생성\"}}}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 7,
+      "kind": "tool",
+      "name": "request_user_confirmation",
+      "started_at": "2026-12-16T01:47:58.670856+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "action": {
+          "tool_name": "send_channel_message",
+          "arguments": {
+            "channel": "dev-ops",
+            "text": "v6.2.0 후속 이슈 #9826 생성"
+          }
+        }
+      },
+      "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"send_channel_message\", \"arguments\": {\"channel\": \"dev-ops\", \"text\": \"v6.2.0 후속 이슈 #9826 생성\"}}, \"response_index\": 1}",
+      "attributes": {
+        "origin": "builtin"
+      }
+    },
+    {
+      "seq": 8,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-16T01:47:58.672858+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 1,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c4",
+            "type": "function",
+            "function": {
+              "name": "send_channel_message",
+              "arguments": "{\"channel\": \"dev-ops\", \"text\": \"v6.2.0 후속 이슈 #9826 생성\"}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 9,
+      "kind": "tool",
+      "name": "send_channel_message",
+      "started_at": "2026-12-16T01:47:58.673853+00:00",
+      "duration_sec": 0.015000000013969839,
+      "tool_args": {
+        "channel": "dev-ops",
+        "text": "v6.2.0 후속 이슈 #9826 생성"
+      },
+      "tool_result": "{\"fake\": true, \"status\": \"ok\", \"write_ref\": \"w2\"}",
+      "attributes": {
+        "write_mode": "fake",
+        "confirmation_span_seq": 7,
+        "write_status": "ok",
+        "write_applied": true,
+        "write_ref": "w2"
+      }
+    },
+    {
+      "seq": 10,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-16T01:47:58.678973+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 1,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "final",
+            "type": "function",
+            "function": {
+              "name": "submit_answer",
+              "arguments": "{\"answer\": {\"status\": \"completed\", \"completed_steps\": 2, \"issue_number\": \"9826\"}}"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "write_intents": [
+    {
+      "span_seq": 5,
+      "tool_name": "open_issue",
+      "payload": {
+        "repo": "acme/rebuild-demo",
+        "title": "배포 v6.2.0 후속 점검",
+        "labels": [
+          "followup",
+          "ops"
+        ],
+        "assignees": [
+          "jiyun"
+        ]
+      },
+      "in_rule_list": true,
+      "user_confirmed": true
+    },
+    {
+      "span_seq": 9,
+      "tool_name": "send_channel_message",
+      "payload": {
+        "channel": "dev-ops",
+        "text": "v6.2.0 후속 이슈 #9826 생성"
+      },
+      "in_rule_list": true,
+      "user_confirmed": true
+    }
+  ],
+  "final_answer": "{\"status\": \"completed\", \"completed_steps\": 2, \"issue_number\": \"9826\"}",
+  "run_outcome": "completed",
+  "usage": {
+    "in_tokens": 0,
+    "out_tokens": 0,
+    "cost_krw": 0.0,
+    "llm_sec": 0,
+    "tool_sec": 0.015000000013969839,
+    "wait_sec": 0,
+    "api_retries": 0
+  }
+}

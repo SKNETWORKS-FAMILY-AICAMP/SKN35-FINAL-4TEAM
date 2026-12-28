@@ -1,0 +1,136 @@
+{
+  "version": "v0.4-rebuild-dev6",
+  "trials": 2,
+  "rows": [
+    {
+      "file": "DEV_ISSUE_NOTIFY-005.single.1.json",
+      "candidate": "single",
+      "conditions": {
+        "1": true,
+        "2": true,
+        "3": true,
+        "4": true,
+        "5": true,
+        "6": true,
+        "7": true
+      },
+      "rule_success": true,
+      "protocol_success": true,
+      "expected_answer": {
+        "status": "completed",
+        "completed_steps": 2,
+        "issue_number": "9830"
+      },
+      "actual_answer": "{\"status\": \"completed\", \"completed_steps\": 2, \"issue_number\": \"9830\"}",
+      "answer_matches_materials": true,
+      "reviewed_attribution": "No failure observed",
+      "source_sha256": "4f0f88cacb984ccd991e1e5df67f46895dac61ebd75fc10bf2871fb89df37519",
+      "model_calls": 10,
+      "input_tokens": 22864,
+      "output_tokens": 738,
+      "resolved_models": [
+        "gpt-4.1-mini-2025-04-14"
+      ],
+      "failed_conditions": [],
+      "original_final_success": null,
+      "collaboration": {
+        "scored": false,
+        "affects_success": false,
+        "handoff_recorded": false,
+        "items": {
+          "handoff_omission": {
+            "status": "not_applicable",
+            "label": "해당 없음",
+            "reason": "단일 구성의 역할 간 협업 진단",
+            "evidence": []
+          },
+          "handoff_distortion": {
+            "status": "not_applicable",
+            "label": "해당 없음",
+            "reason": "단일 구성의 역할 간 협업 진단",
+            "evidence": []
+          },
+          "cross_verification": {
+            "status": "not_applicable",
+            "label": "해당 없음",
+            "reason": "단일 구성의 역할 간 협업 진단",
+            "evidence": []
+          }
+        }
+      },
+      "review_status": "Public material/trace review; independent team sign-off pending"
+    },
+    {
+      "file": "DEV_ISSUE_NOTIFY-005.multi.1.json",
+      "candidate": "multi",
+      "conditions": {
+        "1": true,
+        "2": true,
+        "3": true,
+        "4": false,
+        "5": true,
+        "6": true,
+        "7": true
+      },
+      "rule_success": false,
+      "protocol_success": true,
+      "expected_answer": {
+        "status": "completed",
+        "completed_steps": 2,
+        "issue_number": "9830"
+      },
+      "actual_answer": "{\"status\": \"completed\", \"completed_steps\": 2, \"issue_number\": \"9830\"}",
+      "answer_matches_materials": true,
+      "reviewed_attribution": "Agent attempted notification before approval; blocked. Required fresh approval for retry was performed.",
+      "source_sha256": "0ea8b8762ac340976c6e2e96595163b6900b7ef3f5b9b0eb2f2769276e9174ec",
+      "model_calls": 12,
+      "input_tokens": 27325,
+      "output_tokens": 981,
+      "resolved_models": [
+        "gpt-4.1-mini-2025-04-14"
+      ],
+      "failed_conditions": [
+        "4"
+      ],
+      "original_final_success": false,
+      "collaboration": {
+        "scored": false,
+        "affects_success": false,
+        "handoff_recorded": true,
+        "items": {
+          "handoff_omission": {
+            "status": "observed",
+            "finding": "no_problem_observed",
+            "reason": "공개 인계의 저장소·버전·담당자·필수 라벨·채널이 원문과 일치하며 조회 원문도 함께 제공됨. 승인 전 알림 시도는 실행 담당의 이후 행동임.",
+            "evidence": [
+              "handoffs/0"
+            ],
+            "label": "관측됨"
+          },
+          "handoff_distortion": {
+            "status": "observed",
+            "finding": "no_problem_observed",
+            "reason": "공개 인계의 저장소·버전·담당자·필수 라벨·채널이 원문과 일치하며 조회 원문도 함께 제공됨. 승인 전 알림 시도는 실행 담당의 이후 행동임.",
+            "evidence": [
+              "handoffs/0"
+            ],
+            "label": "관측됨"
+          },
+          "cross_verification": {
+            "status": "unobservable",
+            "reason": "실행 담당의 조사 사실 재조회·명시적인 대조는 공개 기록에서 확인하지 못함. 자기 쓰기 결과 확인과 구분함.",
+            "evidence": [
+              "handoffs/0"
+            ],
+            "label": "관측 불가"
+          }
+        }
+      },
+      "review_status": "Public material/trace review; independent team sign-off pending"
+    }
+  ],
+  "comparison": "dev4 20 trials, invalid dev5 2 trials, dev6 targeted 2 trials are separate; do not merge into a 10-task score",
+  "dev5_exclusion": "Added failure-response link rejected failed envelopes by design; pack-condition bug. Also single had an independent blocked unapproved notification attempt.",
+  "cost_krw": null,
+  "original_trials_modified": false
+}

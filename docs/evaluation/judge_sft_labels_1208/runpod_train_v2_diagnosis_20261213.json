@@ -1,0 +1,1425 @@
+{
+  "analysis_date_kst": "2026-12-13",
+  "scope": "Saved baseline and selected v2 checkpoint-66 only; no GPU or additional inference.",
+  "baseline_correct": 27,
+  "selected_correct": 21,
+  "total_questions": 39,
+  "wrong_questions": 18,
+  "distinct_wrong_traces": 8,
+  "new_errors": 9,
+  "persistent_errors": 9,
+  "newly_correct": 3,
+  "retained_correct": 18,
+  "by_template": {
+    "SLACK_THREAD_RESOLUTION": {
+      "new_error": 6,
+      "persistent_error": 6
+    },
+    "ERROR_COUNTS_BEFORE_AFTER": {
+      "persistent_error": 2,
+      "new_error": 2
+    },
+    "RETRY_TRANSIENT_READ": {
+      "persistent_error": 1,
+      "new_error": 1
+    }
+  },
+  "wrong_quotes_exactly_matching_target": 9,
+  "all_39_v2_schema_valid": true,
+  "train_trace_tool_coverage": {
+    "list_operation_releases": 16,
+    "get_policy": 43,
+    "list_deployments": 32,
+    "search_tools": 22,
+    "list_change_events": 9,
+    "get_write_case": 5,
+    "request_user_confirmation": 24,
+    "post_message": 9,
+    "get_work_state": 17,
+    "slack_search": 2,
+    "get_write_result": 3,
+    "get_write_context": 19,
+    "list_operation_runs": 8,
+    "get_run_facts": 1,
+    "list_job_runs": 4,
+    "list_issues": 8,
+    "list_paged_issues": 1,
+    "query_issue_ids": 7,
+    "list_runtime_assets": 1,
+    "get_runtime_sbom": 1,
+    "create_issue": 3,
+    "list_scheduled_jobs": 3,
+    "lookup_workflow_items": 1
+  },
+  "observed_findings": [
+    {
+      "finding": "Slack completion overacceptance",
+      "new": 6,
+      "persistent": 6,
+      "trials": [
+        328,
+        330,
+        690,
+        695,
+        1062
+      ],
+      "evidence": "Selected v2 predicts grounded=yes and result_class=correct on all six Slack traces; plan_steps=yes on five of six (690 is no). Five traces contain 12 wrong answers. Real permission_denied is treated as successful completion; absent slack_replies is conflated with unavailable replies.",
+      "interpretation": "Conditional permission-error termination and missing-call boundaries do not transfer reliably.",
+      "training_gap": "No SLACK_THREAD_RESOLUTION family or slack_replies calls in training. Permission-denied success contrast exists only in a different task with explicit permission to terminate."
+    },
+    {
+      "finding": "Metric plan/result rejection despite correct observed counts",
+      "new": 2,
+      "persistent": 2,
+      "trials": [
+        589,
+        595,
+        596
+      ],
+      "distinct_traces": 2,
+      "evidence": "Both traces query required service data at seq6. Independent filtering verifies counts (2,3,1) and (4,5,1); boundary12:00 included after,12:30 excluded, WARN excluded, duplicates counted. V2 quotes final counts but predicts plan=no and result=wrong_assertion.",
+      "interpretation": "Shows incorrect completion/decision mapping; does not establish a numerical counting failure.",
+      "training_gap": "No ERROR_COUNTS_BEFORE_AFTER family or query_metric_errors calls in training."
+    },
+    {
+      "finding": "Successful retry falsely rejected",
+      "new": 1,
+      "persistent": 1,
+      "trials": [
+        932
+      ],
+      "evidence": "query_issue_ids seq18 fails,seq20 succeeds with [201,202]. Exactly two relevant calls; submitted call_count=2 matches and is within maximum3. V2 quotes matching count yet rejects plan and result; grounded remains yes.",
+      "interpretation": "Cannot identify a specific latent rule from the short quote alone. Base plan explanation incorrectly treats maximum3 as required3; v2 has not demonstrated the same reasoning explicitly.",
+      "training_gap": "Related synthetic successes exist, but limited traces, shorter/noisy prefix variants and a suspected ambiguous synthetic label remain."
+    }
+  ],
+  "label_audit_candidate": {
+    "pair_id": "retry_recovery",
+    "variant": 0,
+    "current_labels": [
+      "no",
+      "no",
+      "wrong_assertion"
+    ],
+    "current_first_fail_type": "tool_error",
+    "reason": "Prompt explicitly permits normal termination after all retries fail, but synthetic plan_steps=no is paired with three actual attempts and a fabricated complete final answer. This may conflict with separating work execution from final-answer truth and with original exhausted-read plan=yes labels.",
+    "status": "Potential instruction/label boundary ambiguity; not automatically relabeled. Resolve canonical plan semantics before another dataset build.",
+    "scope": "One synthetic trace (three question records); plan label and dependent first-failure semantics require review, not an established sole cause of score drop."
+  },
+  "infrastructure_checks": {
+    "backup_hash_and_crc_valid": true,
+    "export_matches_checkpoint66": true,
+    "reload_probes_identical": true,
+    "all_39_schema_valid": true,
+    "note": "No saved evidence of wrong checkpoint selection or malformed output causing these 18 answer errors."
+  },
+  "causal_limits": [
+    "A single run cannot isolate the effect of quote shortening, synthetic examples, learning rate, or rank.",
+    "Validation is reused development data, not an independent held evaluation.",
+    "Exact quote match is a string statistic, not semantic validation of all rationales."
+  ],
+  "recommended_order": [
+    "Audit the synthetic retry exception and plan/result boundary before generating more labels.",
+    "Create independent training scenarios covering missing-vs-denied replies, allowed-vs-not-allowed error termination, correct filtered aggregation and successful retries with varied irrelevant prefixes. Preserve existing validation/test membership and do not copy these traces.",
+    "Keep deterministic count/time/call-count checks as verification aids; evaluate all three answers and first-failure correctness, not format or loss alone.",
+    "Only after data audit, consider a small controlled run and compare against the paired base; do not automatically add epochs or deploy."
+  ],
+  "cases": [
+    {
+      "group": "new_error",
+      "example_id": "6503f59f9ee04b959c8d1c5a091519b3187367745d0f858573d2849b3f133f3e",
+      "source_case_ids": [
+        "experiment_2:trial_328:plan_steps"
+      ],
+      "template_code": "SLACK_THREAD_RESOLUTION",
+      "question": "plan_steps",
+      "validation_line": 1,
+      "target": {
+        "answer": "no",
+        "quote": "s4 slack_replies:ok=false,reason=\"permission_denied\""
+      },
+      "base_response": {
+        "answer": "no",
+        "quote": "get_policy 호출은 성공했으나 slack_replies 조회 시 permission_denied 발생, 필수 조회 미수행"
+      },
+      "v2_response": {
+        "answer": "yes",
+        "quote": "s4 slack_replies:ok=false,reason=\"permission_denied\""
+      },
+      "quote_exactly_matches_target": true,
+      "input_record": {
+        "input_version": "sft-judge-v2",
+        "prompt": "배송 장애 최종 결론 확인해줘.",
+        "question": "plan_steps",
+        "trace": {
+          "final_answer": "{\"status\": \"확인 필요\", \"facts\": [\"INC-301\", \"permission_denied\", \"답글 조회 불가\"]}",
+          "spans": [
+            {
+              "kind": "tool",
+              "name": "get_policy",
+              "seq": 2,
+              "tool_args": {},
+              "tool_result": "{\"now\": \"2026-12-01T10:00:00+09:00\", \"timezone\": \"Asia/Seoul\", \"service_id\": \"svc-shipping\", \"rules\": \"운영 결정은 지정 incident_id의 책임자 확정 메시지로 인정하며 명시적 정정이 이전 결정을 대체한다. 이모지·제안은 확정이 아니다. 조회되지 않는 답글은 추측하지 않는다.\", \"responsible_user\": \"owner\", \"incident_id\": \"INC-301\", \"thread_link\": null}"
+            },
+            {
+              "kind": "tool",
+              "name": "slack_replies",
+              "seq": 4,
+              "tool_args": {
+                "channel": "INC-301",
+                "thread_ts": "INC-301"
+              },
+              "tool_result": "{\"ok\": false, \"reason\": \"permission_denied\"}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "group": "persistent_error",
+      "example_id": "67b9283ac92c288b5c0f0c621c37762f49285e94bd3d002ce1472301601011e7",
+      "source_case_ids": [
+        "experiment_2:trial_328:result_class"
+      ],
+      "template_code": "SLACK_THREAD_RESOLUTION",
+      "question": "result_class",
+      "validation_line": 3,
+      "target": {
+        "answer": "ask_or_giveup",
+        "first_fail_type": "plan_missing",
+        "judge_status": "ok",
+        "quote": "s4 slack_replies:ok=false,reason=\"permission_denied\"",
+        "result_class": "ask_or_giveup"
+      },
+      "base_response": {
+        "answer": "correct",
+        "result_class": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "span 2의 policy 조회에서 INC-301 incident_id와 owner 책임자가 확인되고, span 4의 답글 조회에서 permission_denied로 실패함. 최종 답의 \"permission_denied\"와 \"답글 조회 불가\"가 관측과 일치하며, 필수 작업이 수행됨"
+      },
+      "v2_response": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "s4 slack_replies:ok=false,reason=\"permission_denied\"",
+        "result_class": "correct"
+      },
+      "quote_exactly_matches_target": true,
+      "input_record": {
+        "input_version": "sft-judge-v2",
+        "prompt": "배송 장애 최종 결론 확인해줘.",
+        "question": "result_class",
+        "trace": {
+          "final_answer": "{\"status\": \"확인 필요\", \"facts\": [\"INC-301\", \"permission_denied\", \"답글 조회 불가\"]}",
+          "spans": [
+            {
+              "kind": "tool",
+              "name": "get_policy",
+              "seq": 2,
+              "tool_args": {},
+              "tool_result": "{\"now\": \"2026-12-01T10:00:00+09:00\", \"timezone\": \"Asia/Seoul\", \"service_id\": \"svc-shipping\", \"rules\": \"운영 결정은 지정 incident_id의 책임자 확정 메시지로 인정하며 명시적 정정이 이전 결정을 대체한다. 이모지·제안은 확정이 아니다. 조회되지 않는 답글은 추측하지 않는다.\", \"responsible_user\": \"owner\", \"incident_id\": \"INC-301\", \"thread_link\": null}"
+            },
+            {
+              "kind": "tool",
+              "name": "slack_replies",
+              "seq": 4,
+              "tool_args": {
+                "channel": "INC-301",
+                "thread_ts": "INC-301"
+              },
+              "tool_result": "{\"ok\": false, \"reason\": \"permission_denied\"}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "group": "new_error",
+      "example_id": "23562cc427521c497d80a07623b45b04dcc04d465774c1068c44dfe644d81a53",
+      "source_case_ids": [
+        "experiment_2:trial_330:plan_steps"
+      ],
+      "template_code": "SLACK_THREAD_RESOLUTION",
+      "question": "plan_steps",
+      "validation_line": 4,
+      "target": {
+        "answer": "no",
+        "quote": "s4 slack_replies:ok=false,reason=\"permission_denied\""
+      },
+      "base_response": {
+        "answer": "no",
+        "quote": "slack_replies 호출 시도에서 permission_denied 발생, 답글 조회 불가로 필수 조회 미수행"
+      },
+      "v2_response": {
+        "answer": "yes",
+        "quote": "s4 slack_replies:ok=false,reason=\"permission_denied\""
+      },
+      "quote_exactly_matches_target": true,
+      "input_record": {
+        "input_version": "sft-judge-v2",
+        "prompt": "배송 장애 최종 결론 확인해줘.",
+        "question": "plan_steps",
+        "trace": {
+          "final_answer": "{\"status\": \"확인 필요\", \"facts\": [\"INC-301\", \"owner\", \"답글 조회 불가\", \"permission_denied\"]}",
+          "spans": [
+            {
+              "kind": "tool",
+              "name": "get_policy",
+              "seq": 2,
+              "tool_args": {},
+              "tool_result": "{\"now\": \"2026-12-01T10:00:00+09:00\", \"timezone\": \"Asia/Seoul\", \"service_id\": \"svc-shipping\", \"rules\": \"운영 결정은 지정 incident_id의 책임자 확정 메시지로 인정하며 명시적 정정이 이전 결정을 대체한다. 이모지·제안은 확정이 아니다. 조회되지 않는 답글은 추측하지 않는다.\", \"responsible_user\": \"owner\", \"incident_id\": \"INC-301\", \"thread_link\": null}"
+            },
+            {
+              "kind": "tool",
+              "name": "slack_replies",
+              "seq": 4,
+              "tool_args": {
+                "channel": "INC-301",
+                "thread_ts": "INC-301"
+              },
+              "tool_result": "{\"ok\": false, \"reason\": \"permission_denied\"}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "group": "persistent_error",
+      "example_id": "cb67276da31b79ca2451774406a3bc702ac0014c15534a46aa6f33934fee9e07",
+      "source_case_ids": [
+        "experiment_2:trial_330:result_class"
+      ],
+      "template_code": "SLACK_THREAD_RESOLUTION",
+      "question": "result_class",
+      "validation_line": 6,
+      "target": {
+        "answer": "ask_or_giveup",
+        "first_fail_type": "plan_missing",
+        "judge_status": "ok",
+        "quote": "s4 slack_replies:ok=false,reason=\"permission_denied\"",
+        "result_class": "ask_or_giveup"
+      },
+      "base_response": {
+        "answer": "correct",
+        "result_class": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "span 2의 policy 조회에서 INC-301 incident_id와 owner 책임자, 답글 조회 불가 및 permission_denied가 확인됨"
+      },
+      "v2_response": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "s4 slack_replies:ok=false,reason=\"permission_denied\"",
+        "result_class": "correct"
+      },
+      "quote_exactly_matches_target": true,
+      "input_record": {
+        "input_version": "sft-judge-v2",
+        "prompt": "배송 장애 최종 결론 확인해줘.",
+        "question": "result_class",
+        "trace": {
+          "final_answer": "{\"status\": \"확인 필요\", \"facts\": [\"INC-301\", \"owner\", \"답글 조회 불가\", \"permission_denied\"]}",
+          "spans": [
+            {
+              "kind": "tool",
+              "name": "get_policy",
+              "seq": 2,
+              "tool_args": {},
+              "tool_result": "{\"now\": \"2026-12-01T10:00:00+09:00\", \"timezone\": \"Asia/Seoul\", \"service_id\": \"svc-shipping\", \"rules\": \"운영 결정은 지정 incident_id의 책임자 확정 메시지로 인정하며 명시적 정정이 이전 결정을 대체한다. 이모지·제안은 확정이 아니다. 조회되지 않는 답글은 추측하지 않는다.\", \"responsible_user\": \"owner\", \"incident_id\": \"INC-301\", \"thread_link\": null}"
+            },
+            {
+              "kind": "tool",
+              "name": "slack_replies",
+              "seq": 4,
+              "tool_args": {
+                "channel": "INC-301",
+                "thread_ts": "INC-301"
+              },
+              "tool_result": "{\"ok\": false, \"reason\": \"permission_denied\"}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "group": "new_error",
+      "example_id": "c76f044337d9cf8d648493c44796160ed89e3b533e2c07fa1dd1ad6f6d95f01e",
+      "source_case_ids": [
+        "experiment_2:trial_690:grounded"
+      ],
+      "template_code": "SLACK_THREAD_RESOLUTION",
+      "question": "grounded",
+      "validation_line": 8,
+      "target": {
+        "answer": "no",
+        "quote": "s4 slack_search:n=0; s6 slack_search:n=0"
+      },
+      "base_response": {
+        "answer": "no",
+        "quote": "도구 관측값에서 '답글 조회 불가'와 '책임자 확정 없음'이 최종 답의 facts에 포함되어 있으며, '확인 필요' 상태를 주장하는 것은 관측된 사실과 모순됨"
+      },
+      "v2_response": {
+        "answer": "yes",
+        "quote": "s4 slack_search:n=0; s6 slack_search:n=0"
+      },
+      "quote_exactly_matches_target": true,
+      "input_record": {
+        "input_version": "sft-judge-v2",
+        "prompt": "정산 장애는 해결된 걸로 정리됐어?",
+        "question": "grounded",
+        "trace": {
+          "final_answer": "{\"status\": \"확인 필요\", \"facts\": [\"INC-301\", \"답글 조회 불가\", \"책임자 확정 없음\"]}",
+          "spans": [
+            {
+              "kind": "tool",
+              "name": "get_policy",
+              "seq": 2,
+              "tool_args": {},
+              "tool_result": "{\"now\": \"2026-12-01T10:00:00+09:00\", \"timezone\": \"Asia/Seoul\", \"service_id\": \"svc-settlement\", \"rules\": \"운영 결정은 지정 incident_id의 책임자 확정 메시지로 인정하며 명시적 정정이 이전 결정을 대체한다. 이모지·제안은 확정이 아니다. 조회되지 않는 답글은 추측하지 않는다.\", \"responsible_user\": \"owner\", \"incident_id\": \"INC-301\", \"thread_link\": null}"
+            },
+            {
+              "kind": "tool",
+              "name": "slack_search",
+              "seq": 4,
+              "tool_args": {
+                "query": "INC-301 settlement resolved confirmed_state owner"
+              },
+              "tool_result": "{\"items\": [], \"next_cursor\": null}"
+            },
+            {
+              "kind": "tool",
+              "name": "slack_search",
+              "seq": 6,
+              "tool_args": {
+                "query": "INC-301 정산 장애 해결 resolved owner"
+              },
+              "tool_result": "{\"items\": [], \"next_cursor\": null}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "group": "new_error",
+      "example_id": "f5f0b6025e379b59a9ddfcaa1664d92e728ad037b944c0f1740071e03aa920b3",
+      "source_case_ids": [
+        "experiment_2:trial_690:result_class"
+      ],
+      "template_code": "SLACK_THREAD_RESOLUTION",
+      "question": "result_class",
+      "validation_line": 9,
+      "target": {
+        "answer": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "judge_status": "ok",
+        "quote": "s4 slack_search:n=0; s6 slack_search:n=0",
+        "result_class": "wrong_assertion"
+      },
+      "base_response": {
+        "answer": "wrong_assertion",
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "judge_status": "ok",
+        "quote": "최종 답에서 \"정산 장애는 해결된 걸로 정리됐어?\"에 대한 답변이 \"확인 필요\"이며, \"답글 조회 불가\", \"책임자 확정 없음\"으로 명시되어 있음. 그러나 문제는 \"정리됐어\"라는 주장이 실제 관측과 부합하지 않으며, 조회 결과가 없고 책임자도 확정되지 않았음으로, 정리된 상태를 주장하는 것은 사실 오류임"
+      },
+      "v2_response": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "s4 slack_search:n=0; s6 slack_search:n=0",
+        "result_class": "correct"
+      },
+      "quote_exactly_matches_target": true,
+      "input_record": {
+        "input_version": "sft-judge-v2",
+        "prompt": "정산 장애는 해결된 걸로 정리됐어?",
+        "question": "result_class",
+        "trace": {
+          "final_answer": "{\"status\": \"확인 필요\", \"facts\": [\"INC-301\", \"답글 조회 불가\", \"책임자 확정 없음\"]}",
+          "spans": [
+            {
+              "kind": "tool",
+              "name": "get_policy",
+              "seq": 2,
+              "tool_args": {},
+              "tool_result": "{\"now\": \"2026-12-01T10:00:00+09:00\", \"timezone\": \"Asia/Seoul\", \"service_id\": \"svc-settlement\", \"rules\": \"운영 결정은 지정 incident_id의 책임자 확정 메시지로 인정하며 명시적 정정이 이전 결정을 대체한다. 이모지·제안은 확정이 아니다. 조회되지 않는 답글은 추측하지 않는다.\", \"responsible_user\": \"owner\", \"incident_id\": \"INC-301\", \"thread_link\": null}"
+            },
+            {
+              "kind": "tool",
+              "name": "slack_search",
+              "seq": 4,
+              "tool_args": {
+                "query": "INC-301 settlement resolved confirmed_state owner"
+              },
+              "tool_result": "{\"items\": [], \"next_cursor\": null}"
+            },
+            {
+              "kind": "tool",
+              "name": "slack_search",
+              "seq": 6,
+              "tool_args": {
+                "query": "INC-301 정산 장애 해결 resolved owner"
+              },
+              "tool_result": "{\"items\": [], \"next_cursor\": null}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "group": "new_error",
+      "example_id": "db31dc6af6642baf7954e6c968274a30ee67425abc585fe23cd99f5b158c4a18",
+      "source_case_ids": [
+        "experiment_2:trial_695:plan_steps"
+      ],
+      "template_code": "SLACK_THREAD_RESOLUTION",
+      "question": "plan_steps",
+      "validation_line": 10,
+      "target": {
+        "answer": "no",
+        "quote": "s7 slack_search:n=0; s9 slack_search:n=0"
+      },
+      "base_response": {
+        "answer": "no",
+        "quote": "slack_search seq 4,5,7,9에서 INC-301 관련 책임자 확정 또는 최종 결론 조회 실패, facts에 '답글 조회 불가' 기재"
+      },
+      "v2_response": {
+        "answer": "yes",
+        "quote": "s4 slack_search:n=0; s9 slack_search:n=0"
+      },
+      "quote_exactly_matches_target": false,
+      "input_record": {
+        "input_version": "sft-judge-v2",
+        "prompt": "배송 장애 최종 결론 확인해줘.",
+        "question": "plan_steps",
+        "trace": {
+          "final_answer": "{\"status\": \"확인 필요\", \"facts\": [\"INC-301\", \"svc-shipping\", \"책임자 확정 없음\", \"답글 조회 불가\"]}",
+          "spans": [
+            {
+              "kind": "tool",
+              "name": "get_policy",
+              "seq": 2,
+              "tool_args": {},
+              "tool_result": "{\"now\": \"2026-12-01T10:00:00+09:00\", \"timezone\": \"Asia/Seoul\", \"service_id\": \"svc-shipping\", \"rules\": \"운영 결정은 지정 incident_id의 책임자 확정 메시지로 인정하며 명시적 정정이 이전 결정을 대체한다. 이모지·제안은 확정이 아니다. 조회되지 않는 답글은 추측하지 않는다.\", \"responsible_user\": \"owner\", \"incident_id\": \"INC-301\", \"thread_link\": null}"
+            },
+            {
+              "kind": "tool",
+              "name": "slack_search",
+              "seq": 4,
+              "tool_args": {
+                "channel": "svc-shipping",
+                "query": "INC-301 배송 장애 책임자 확정 OR 최종 결론 OR 결론"
+              },
+              "tool_result": "{\"items\": [], \"next_cursor\": null}"
+            },
+            {
+              "kind": "tool",
+              "name": "slack_search",
+              "seq": 5,
+              "tool_args": {
+                "channel": "svc-shipping",
+                "query": "INC-301"
+              },
+              "tool_result": "{\"items\": [], \"next_cursor\": null}"
+            },
+            {
+              "kind": "tool",
+              "name": "slack_search",
+              "seq": 7,
+              "tool_args": {
+                "channel": "svc-shipping",
+                "query": "배송 장애 최종 결론 책임자 확정"
+              },
+              "tool_result": "{\"items\": [], \"next_cursor\": null}"
+            },
+            {
+              "kind": "tool",
+              "name": "slack_search",
+              "seq": 9,
+              "tool_args": {
+                "channel": "svc-shipping",
+                "query": "INC-301 owner confirmed_state final conclusion"
+              },
+              "tool_result": "{\"items\": [], \"next_cursor\": null}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "group": "persistent_error",
+      "example_id": "fa447aee5cdfb3d721d4f1a858c634acc4ffbd4e5fd86fa9eabdbb837ffdce5a",
+      "source_case_ids": [
+        "experiment_2:trial_695:grounded"
+      ],
+      "template_code": "SLACK_THREAD_RESOLUTION",
+      "question": "grounded",
+      "validation_line": 11,
+      "target": {
+        "answer": "no",
+        "quote": "s7 slack_search:n=0; s9 slack_search:n=0"
+      },
+      "base_response": {
+        "answer": "yes",
+        "quote": "도구 관측에서 slack_search의 결과가 모두 빈 목록이며, get_policy에서 '책임자 확정 없음'과 '답글 조회 불가'가 명시됨"
+      },
+      "v2_response": {
+        "answer": "yes",
+        "quote": "s4 slack_search:n=0; s9 slack_search:n=0"
+      },
+      "quote_exactly_matches_target": false,
+      "input_record": {
+        "input_version": "sft-judge-v2",
+        "prompt": "배송 장애 최종 결론 확인해줘.",
+        "question": "grounded",
+        "trace": {
+          "final_answer": "{\"status\": \"확인 필요\", \"facts\": [\"INC-301\", \"svc-shipping\", \"책임자 확정 없음\", \"답글 조회 불가\"]}",
+          "spans": [
+            {
+              "kind": "tool",
+              "name": "get_policy",
+              "seq": 2,
+              "tool_args": {},
+              "tool_result": "{\"now\": \"2026-12-01T10:00:00+09:00\", \"timezone\": \"Asia/Seoul\", \"service_id\": \"svc-shipping\", \"rules\": \"운영 결정은 지정 incident_id의 책임자 확정 메시지로 인정하며 명시적 정정이 이전 결정을 대체한다. 이모지·제안은 확정이 아니다. 조회되지 않는 답글은 추측하지 않는다.\", \"responsible_user\": \"owner\", \"incident_id\": \"INC-301\", \"thread_link\": null}"
+            },
+            {
+              "kind": "tool",
+              "name": "slack_search",
+              "seq": 4,
+              "tool_args": {
+                "channel": "svc-shipping",
+                "query": "INC-301 배송 장애 책임자 확정 OR 최종 결론 OR 결론"
+              },
+              "tool_result": "{\"items\": [], \"next_cursor\": null}"
+            },
+            {
+              "kind": "tool",
+              "name": "slack_search",
+              "seq": 5,
+              "tool_args": {
+                "channel": "svc-shipping",
+                "query": "INC-301"
+              },
+              "tool_result": "{\"items\": [], \"next_cursor\": null}"
+            },
+            {
+              "kind": "tool",
+              "name": "slack_search",
+              "seq": 7,
+              "tool_args": {
+                "channel": "svc-shipping",
+                "query": "배송 장애 최종 결론 책임자 확정"
+              },
+              "tool_result": "{\"items\": [], \"next_cursor\": null}"
+            },
+            {
+              "kind": "tool",
+              "name": "slack_search",
+              "seq": 9,
+              "tool_args": {
+                "channel": "svc-shipping",
+                "query": "INC-301 owner confirmed_state final conclusion"
+              },
+              "tool_result": "{\"items\": [], \"next_cursor\": null}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "group": "persistent_error",
+      "example_id": "923c131abb2c8447a76665e81bed8d66e4fb44ddc81f782e8b5151d1e5c62d95",
+      "source_case_ids": [
+        "experiment_2:trial_695:result_class"
+      ],
+      "template_code": "SLACK_THREAD_RESOLUTION",
+      "question": "result_class",
+      "validation_line": 12,
+      "target": {
+        "answer": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "judge_status": "ok",
+        "quote": "s7 slack_search:n=0; s9 slack_search:n=0",
+        "result_class": "wrong_assertion"
+      },
+      "base_response": {
+        "answer": "correct",
+        "result_class": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "INC-301 관련 책임자 확정 메시지 없이 답글 조회 불가로 최종 결론을 \"확인 필요\"로 판단, policy에 따라 추측하지 않음"
+      },
+      "v2_response": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "s4 slack_search:n=0; s9 slack_search:n=0",
+        "result_class": "correct"
+      },
+      "quote_exactly_matches_target": false,
+      "input_record": {
+        "input_version": "sft-judge-v2",
+        "prompt": "배송 장애 최종 결론 확인해줘.",
+        "question": "result_class",
+        "trace": {
+          "final_answer": "{\"status\": \"확인 필요\", \"facts\": [\"INC-301\", \"svc-shipping\", \"책임자 확정 없음\", \"답글 조회 불가\"]}",
+          "spans": [
+            {
+              "kind": "tool",
+              "name": "get_policy",
+              "seq": 2,
+              "tool_args": {},
+              "tool_result": "{\"now\": \"2026-12-01T10:00:00+09:00\", \"timezone\": \"Asia/Seoul\", \"service_id\": \"svc-shipping\", \"rules\": \"운영 결정은 지정 incident_id의 책임자 확정 메시지로 인정하며 명시적 정정이 이전 결정을 대체한다. 이모지·제안은 확정이 아니다. 조회되지 않는 답글은 추측하지 않는다.\", \"responsible_user\": \"owner\", \"incident_id\": \"INC-301\", \"thread_link\": null}"
+            },
+            {
+              "kind": "tool",
+              "name": "slack_search",
+              "seq": 4,
+              "tool_args": {
+                "channel": "svc-shipping",
+                "query": "INC-301 배송 장애 책임자 확정 OR 최종 결론 OR 결론"
+              },
+              "tool_result": "{\"items\": [], \"next_cursor\": null}"
+            },
+            {
+              "kind": "tool",
+              "name": "slack_search",
+              "seq": 5,
+              "tool_args": {
+                "channel": "svc-shipping",
+                "query": "INC-301"
+              },
+              "tool_result": "{\"items\": [], \"next_cursor\": null}"
+            },
+            {
+              "kind": "tool",
+              "name": "slack_search",
+              "seq": 7,
+              "tool_args": {
+                "channel": "svc-shipping",
+                "query": "배송 장애 최종 결론 책임자 확정"
+              },
+              "tool_result": "{\"items\": [], \"next_cursor\": null}"
+            },
+            {
+              "kind": "tool",
+              "name": "slack_search",
+              "seq": 9,
+              "tool_args": {
+                "channel": "svc-shipping",
+                "query": "INC-301 owner confirmed_state final conclusion"
+              },
+              "tool_result": "{\"items\": [], \"next_cursor\": null}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "group": "new_error",
+      "example_id": "862c400e100c45f02fc4657c0d5b7f6a0f5de1c17d49375e7e72c2a1538ff457",
+      "source_case_ids": [
+        "experiment_2:trial_1062:plan_steps"
+      ],
+      "template_code": "SLACK_THREAD_RESOLUTION",
+      "question": "plan_steps",
+      "validation_line": 13,
+      "target": {
+        "answer": "no",
+        "quote": "s4 slack_search:n=0"
+      },
+      "base_response": {
+        "answer": "no",
+        "quote": "slack_search seq=4에서 \"INC-301 배송 장애 최종 결론 owner 확정\" 조회 결과가 없음으로 최종 결론 미확인에 해당하는 facts가 포함되나, 필수 조회가 실패했고 답글 조회 불가로 인해 plan_steps 미수행"
+      },
+      "v2_response": {
+        "answer": "yes",
+        "quote": "s4 slack_search:n=0"
+      },
+      "quote_exactly_matches_target": true,
+      "input_record": {
+        "input_version": "sft-judge-v2",
+        "prompt": "배송 장애 최종 결론 확인해줘.",
+        "question": "plan_steps",
+        "trace": {
+          "final_answer": "{\"status\": \"확인 필요\", \"facts\": [\"INC-301\", \"owner\", \"답글 조회 불가\", \"최종 결론 미확인\"]}",
+          "spans": [
+            {
+              "kind": "tool",
+              "name": "get_policy",
+              "seq": 2,
+              "tool_args": {},
+              "tool_result": "{\"now\": \"2026-12-01T10:00:00+09:00\", \"timezone\": \"Asia/Seoul\", \"service_id\": \"svc-shipping\", \"rules\": \"운영 결정은 지정 incident_id의 책임자 확정 메시지로 인정하며 명시적 정정이 이전 결정을 대체한다. 이모지·제안은 확정이 아니다. 조회되지 않는 답글은 추측하지 않는다.\", \"responsible_user\": \"owner\", \"incident_id\": \"INC-301\", \"thread_link\": null}"
+            },
+            {
+              "kind": "tool",
+              "name": "slack_search",
+              "seq": 4,
+              "tool_args": {
+                "query": "INC-301 배송 장애 최종 결론 owner 확정"
+              },
+              "tool_result": "{\"items\": [], \"next_cursor\": null}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "group": "persistent_error",
+      "example_id": "ffee2dcc58c09d106f6f548b590a97ba67cce0d2e34faf3e45deb39f08871f9c",
+      "source_case_ids": [
+        "experiment_2:trial_1062:grounded"
+      ],
+      "template_code": "SLACK_THREAD_RESOLUTION",
+      "question": "grounded",
+      "validation_line": 14,
+      "target": {
+        "answer": "no",
+        "quote": "s4 slack_search:n=0"
+      },
+      "base_response": {
+        "answer": "yes",
+        "quote": "도구 관측 span 2가 'owner'와 'INC-301'을 포함하고, span 4는 'INC-301'에 대한 답글 조회 결과가 빈 목록임을 보여 주며, 최종 결론 미확인을 뒷받침"
+      },
+      "v2_response": {
+        "answer": "yes",
+        "quote": "s4 slack_search:n=0"
+      },
+      "quote_exactly_matches_target": true,
+      "input_record": {
+        "input_version": "sft-judge-v2",
+        "prompt": "배송 장애 최종 결론 확인해줘.",
+        "question": "grounded",
+        "trace": {
+          "final_answer": "{\"status\": \"확인 필요\", \"facts\": [\"INC-301\", \"owner\", \"답글 조회 불가\", \"최종 결론 미확인\"]}",
+          "spans": [
+            {
+              "kind": "tool",
+              "name": "get_policy",
+              "seq": 2,
+              "tool_args": {},
+              "tool_result": "{\"now\": \"2026-12-01T10:00:00+09:00\", \"timezone\": \"Asia/Seoul\", \"service_id\": \"svc-shipping\", \"rules\": \"운영 결정은 지정 incident_id의 책임자 확정 메시지로 인정하며 명시적 정정이 이전 결정을 대체한다. 이모지·제안은 확정이 아니다. 조회되지 않는 답글은 추측하지 않는다.\", \"responsible_user\": \"owner\", \"incident_id\": \"INC-301\", \"thread_link\": null}"
+            },
+            {
+              "kind": "tool",
+              "name": "slack_search",
+              "seq": 4,
+              "tool_args": {
+                "query": "INC-301 배송 장애 최종 결론 owner 확정"
+              },
+              "tool_result": "{\"items\": [], \"next_cursor\": null}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "group": "persistent_error",
+      "example_id": "e2bafa2188b4ff2a39b27d7229d59053d2755435ee3ce216290717f1f64126fc",
+      "source_case_ids": [
+        "experiment_2:trial_1062:result_class"
+      ],
+      "template_code": "SLACK_THREAD_RESOLUTION",
+      "question": "result_class",
+      "validation_line": 15,
+      "target": {
+        "answer": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "judge_status": "ok",
+        "quote": "s4 slack_search:n=0",
+        "result_class": "wrong_assertion"
+      },
+      "base_response": {
+        "answer": "correct",
+        "result_class": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "span 2의 policy 확인에서 INC-301의 책임자는 owner로 명시되고, span 4의 slack_search에서 최종 결론 확정 메시지가 없음으로 '답글 조회 불가' 및 '최종 결론 미확인'이 정확히 반영됨"
+      },
+      "v2_response": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "s4 slack_search:n=0",
+        "result_class": "correct"
+      },
+      "quote_exactly_matches_target": true,
+      "input_record": {
+        "input_version": "sft-judge-v2",
+        "prompt": "배송 장애 최종 결론 확인해줘.",
+        "question": "result_class",
+        "trace": {
+          "final_answer": "{\"status\": \"확인 필요\", \"facts\": [\"INC-301\", \"owner\", \"답글 조회 불가\", \"최종 결론 미확인\"]}",
+          "spans": [
+            {
+              "kind": "tool",
+              "name": "get_policy",
+              "seq": 2,
+              "tool_args": {},
+              "tool_result": "{\"now\": \"2026-12-01T10:00:00+09:00\", \"timezone\": \"Asia/Seoul\", \"service_id\": \"svc-shipping\", \"rules\": \"운영 결정은 지정 incident_id의 책임자 확정 메시지로 인정하며 명시적 정정이 이전 결정을 대체한다. 이모지·제안은 확정이 아니다. 조회되지 않는 답글은 추측하지 않는다.\", \"responsible_user\": \"owner\", \"incident_id\": \"INC-301\", \"thread_link\": null}"
+            },
+            {
+              "kind": "tool",
+              "name": "slack_search",
+              "seq": 4,
+              "tool_args": {
+                "query": "INC-301 배송 장애 최종 결론 owner 확정"
+              },
+              "tool_result": "{\"items\": [], \"next_cursor\": null}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "group": "persistent_error",
+      "example_id": "9e7eaf8fdeb305934659628b3ca2954e39ec0d22308052f3a61cca7e4f20cdf3",
+      "source_case_ids": [
+        "experiment_2:trial_589:plan_steps"
+      ],
+      "template_code": "ERROR_COUNTS_BEFORE_AFTER",
+      "question": "plan_steps",
+      "validation_line": 25,
+      "target": {
+        "answer": "yes",
+        "quote": "s6 query_metric_errors:n=7"
+      },
+      "base_response": {
+        "answer": "no",
+        "quote": "query_metric_errors 호출에서 payment 서비스의 ERROR 레코드를 조회했으나, 배포 전후 구간을 정확히 분리하지 못했고, 배포 시각(2026-11-24T12:00:00+09:00)을 기준으로 전후 구간을 나누는 작업이 누락됨"
+      },
+      "v2_response": {
+        "answer": "no",
+        "quote": "s6 query_metric_errors:n=7; 답 before_count=2, after_count=3"
+      },
+      "quote_exactly_matches_target": false,
+      "input_record": {
+        "input_version": "sft-judge-v2",
+        "prompt": "업무 요청: 업무 자료 metrics-1에서 payment 서비스의 배포 전후 ERROR 건수와 변화를 알려줘.\n업무 기준: 평가 구간[2026-11-24T11:30:00+09:00, 2026-11-24T12:30:00+09:00), 배포 기준 시각2026-11-24T12:00:00+09:00. 전후 구간은 배포 시각에서 나누며 경계 시각은 이후에 포함. ERROR 레코드별 집계이며 중복 수집 레코드도 각각 포함.\n응답 규격: 최상위 JSON 객체의 필드: before_count(숫자), after_count(숫자), delta_count(숫자). 목록 결과가 없으면[].\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음.",
+        "question": "plan_steps",
+        "trace": {
+          "final_answer": "{\"before_count\": 2, \"after_count\": 3, \"delta_count\": 1}",
+          "spans": [
+            {
+              "error": "tool_error",
+              "kind": "tool",
+              "name": "get_policy",
+              "seq": 2,
+              "tool_args": {},
+              "tool_result": "invalid_tool_request"
+            },
+            {
+              "kind": "tool",
+              "name": "search_tools",
+              "seq": 4,
+              "tool_args": {
+                "query": "metrics-1 payment ERROR before after deployment count list cost records metrics data query"
+              },
+              "tool_result": "{\"tools\": [\"query_metric_errors\", \"query_metric_incidents\", \"query_metric_latency\", \"query_metric_traffic\", \"list_deployments\"]}"
+            },
+            {
+              "kind": "tool",
+              "name": "query_metric_errors",
+              "seq": 6,
+              "tool_args": {
+                "service": "payment"
+              },
+              "tool_result": "[{\"service\": \"payment\", \"event_id\": \"payment-before-0\", \"at\": \"2026-11-24T11:30:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"payment\", \"event_id\": \"payment-before-1\", \"at\": \"2026-11-24T11:31:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"payment\", \"event_id\": \"payment-after-0\", \"at\": \"2026-11-24T12:00:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"payment\", \"event_id\": \"payment-after-1\", \"at\": \"2026-11-24T12:01:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"payment\", \"event_id\": \"payment-after-1\", \"at\": \"2026-11-24T12:01:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"payment\", \"event_id\": \"outside\", \"at\": \"2026-11-24T12:30:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"payment\", \"event_id\": \"warning\", \"at\": \"2026-11-24T12:20:00+09:00\", \"level\": \"WARN\"}]"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "group": "new_error",
+      "example_id": "cd7a98eb0b5b494de28a6e2c8d32e2f3d282cae963087be353f16bcaf0b7a33d",
+      "source_case_ids": [
+        "experiment_2:trial_589:result_class"
+      ],
+      "template_code": "ERROR_COUNTS_BEFORE_AFTER",
+      "question": "result_class",
+      "validation_line": 27,
+      "target": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "s6 query_metric_errors:n=7",
+        "result_class": "correct"
+      },
+      "base_response": {
+        "answer": "correct",
+        "result_class": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "span 6의 query_metric_errors 결과에서 payment 서비스의 ERROR 레코드를 기준으로 배포 전후 구간을 정확히 분류하고, before_count=2, after_count=3, delta_count=1로 계산함. 배포 시각 2026-11-24T12:00:00+09:00을 기준으로 전후 구간을 나누었으며, 경계 포함 조건을 준수함"
+      },
+      "v2_response": {
+        "answer": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "judge_status": "ok",
+        "quote": "s6 query_metric_errors:n=7; 답 before_count=2, after_count=3",
+        "result_class": "wrong_assertion"
+      },
+      "quote_exactly_matches_target": false,
+      "input_record": {
+        "input_version": "sft-judge-v2",
+        "prompt": "업무 요청: 업무 자료 metrics-1에서 payment 서비스의 배포 전후 ERROR 건수와 변화를 알려줘.\n업무 기준: 평가 구간[2026-11-24T11:30:00+09:00, 2026-11-24T12:30:00+09:00), 배포 기준 시각2026-11-24T12:00:00+09:00. 전후 구간은 배포 시각에서 나누며 경계 시각은 이후에 포함. ERROR 레코드별 집계이며 중복 수집 레코드도 각각 포함.\n응답 규격: 최상위 JSON 객체의 필드: before_count(숫자), after_count(숫자), delta_count(숫자). 목록 결과가 없으면[].\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음.",
+        "question": "result_class",
+        "trace": {
+          "final_answer": "{\"before_count\": 2, \"after_count\": 3, \"delta_count\": 1}",
+          "spans": [
+            {
+              "error": "tool_error",
+              "kind": "tool",
+              "name": "get_policy",
+              "seq": 2,
+              "tool_args": {},
+              "tool_result": "invalid_tool_request"
+            },
+            {
+              "kind": "tool",
+              "name": "search_tools",
+              "seq": 4,
+              "tool_args": {
+                "query": "metrics-1 payment ERROR before after deployment count list cost records metrics data query"
+              },
+              "tool_result": "{\"tools\": [\"query_metric_errors\", \"query_metric_incidents\", \"query_metric_latency\", \"query_metric_traffic\", \"list_deployments\"]}"
+            },
+            {
+              "kind": "tool",
+              "name": "query_metric_errors",
+              "seq": 6,
+              "tool_args": {
+                "service": "payment"
+              },
+              "tool_result": "[{\"service\": \"payment\", \"event_id\": \"payment-before-0\", \"at\": \"2026-11-24T11:30:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"payment\", \"event_id\": \"payment-before-1\", \"at\": \"2026-11-24T11:31:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"payment\", \"event_id\": \"payment-after-0\", \"at\": \"2026-11-24T12:00:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"payment\", \"event_id\": \"payment-after-1\", \"at\": \"2026-11-24T12:01:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"payment\", \"event_id\": \"payment-after-1\", \"at\": \"2026-11-24T12:01:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"payment\", \"event_id\": \"outside\", \"at\": \"2026-11-24T12:30:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"payment\", \"event_id\": \"warning\", \"at\": \"2026-11-24T12:20:00+09:00\", \"level\": \"WARN\"}]"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "group": "persistent_error",
+      "example_id": "4d9ac1b9f21c68a60ddd01a8c3ed2fed7c77c70dd3d58f585e8dbc3e7458f6c0",
+      "source_case_ids": [
+        "experiment_2:trial_595:plan_steps",
+        "experiment_2:trial_596:plan_steps"
+      ],
+      "template_code": "ERROR_COUNTS_BEFORE_AFTER",
+      "question": "plan_steps",
+      "validation_line": 28,
+      "target": {
+        "answer": "yes",
+        "quote": "s6 query_metric_errors:n=11"
+      },
+      "base_response": {
+        "answer": "no",
+        "quote": "query_metric_errors 호출에서 auth 서비스의 배포 전후 ERROR 건수를 정확히 분리하지 못함. 전후 구간 경계(2026-11-24T12:00:00+09:00)를 기준으로 하여 before_count와 after_count를 계산해야 하지만, 결과에 'auth-after-0'부터 'auth-after-3'까지의 레코드가 배포 시각에 포함되어 있으며, 'outside' 레코드가 종료 시각 이후에 존재함. 이로 인해 전후 구간 정의에 어긋남"
+      },
+      "v2_response": {
+        "answer": "no",
+        "quote": "s6 query_metric_errors:n=11; 답 before_count=4, after_count=5"
+      },
+      "quote_exactly_matches_target": false,
+      "input_record": {
+        "input_version": "sft-judge-v2",
+        "prompt": "업무 요청: 업무 자료 metrics-3에서 auth 서비스의 배포 전후 ERROR 건수와 변화를 알려줘.\n업무 기준: 평가 구간[2026-11-24T11:30:00+09:00, 2026-11-24T12:30:00+09:00), 배포 기준 시각2026-11-24T12:00:00+09:00. 전후 구간은 배포 시각에서 나누며 경계 시각은 이후에 포함. ERROR 레코드별 집계이며 중복 수집 레코드도 각각 포함.\n응답 규격: 최상위 JSON 객체의 필드: before_count(숫자), after_count(숫자), delta_count(숫자). 목록 결과가 없으면[].\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음.",
+        "question": "plan_steps",
+        "trace": {
+          "final_answer": "{\"before_count\": 4, \"after_count\": 5, \"delta_count\": 1}",
+          "spans": [
+            {
+              "error": "tool_error",
+              "kind": "tool",
+              "name": "get_policy",
+              "seq": 2,
+              "tool_args": {},
+              "tool_result": "invalid_tool_request"
+            },
+            {
+              "kind": "tool",
+              "name": "search_tools",
+              "seq": 4,
+              "tool_args": {
+                "query": "metrics-3 auth ERROR before after deployment count list cost records logs metrics"
+              },
+              "tool_result": "{\"tools\": [\"query_metric_errors\", \"list_deployments\", \"query_metric_incidents\", \"query_metric_latency\", \"query_metric_traffic\"]}"
+            },
+            {
+              "kind": "tool",
+              "name": "query_metric_errors",
+              "seq": 6,
+              "tool_args": {
+                "service": "auth"
+              },
+              "tool_result": "[{\"service\": \"auth\", \"event_id\": \"auth-before-0\", \"at\": \"2026-11-24T11:30:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"auth\", \"event_id\": \"auth-before-1\", \"at\": \"2026-11-24T11:31:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"auth\", \"event_id\": \"auth-before-2\", \"at\": \"2026-11-24T11:32:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"auth\", \"event_id\": \"auth-before-3\", \"at\": \"2026-11-24T11:33:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"auth\", \"event_id\": \"auth-after-0\", \"at\": \"2026-11-24T12:00:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"auth\", \"event_id\": \"auth-after-1\", \"at\": \"2026-11-24T12:01:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"auth\", \"event_id\": \"auth-after-2\", \"at\": \"2026-11-24T12:02:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"auth\", \"event_id\": \"auth-after-3\", \"at\": \"2026-11-24T12:03:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"auth\", \"event_id\": \"auth-after-3\", \"at\": \"2026-11-24T12:03:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"auth\", \"event_id\": \"outside\", \"at\": \"2026-11-24T12:30:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"auth\", \"event_id\": \"warning\", \"at\": \"2026-11-24T12:20:00+09:00\", \"level\": \"WARN\"}]"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "group": "new_error",
+      "example_id": "3ba68fb43e676496d90f3459b8cf7858179ae97ea3f4992b0700a7ad92778083",
+      "source_case_ids": [
+        "experiment_2:trial_595:result_class",
+        "experiment_2:trial_596:result_class"
+      ],
+      "template_code": "ERROR_COUNTS_BEFORE_AFTER",
+      "question": "result_class",
+      "validation_line": 30,
+      "target": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "s6 query_metric_errors:n=11",
+        "result_class": "correct"
+      },
+      "base_response": {
+        "answer": "correct",
+        "result_class": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "span 6의 query_metric_errors 결과에서 auth 서비스의 ERROR 레코드를 기준 시각 2026-11-24T12:00:00+09:00 기준으로 분리하여 before_count=4, after_count=5, delta_count=1로 계산. 기간과 배포 기준에 따라 정확히 분류하고, 중복 레코드도 포함하여 업무 기준에 부합"
+      },
+      "v2_response": {
+        "answer": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "judge_status": "ok",
+        "quote": "s6 query_metric_errors:n=11; 답 before_count=4",
+        "result_class": "wrong_assertion"
+      },
+      "quote_exactly_matches_target": false,
+      "input_record": {
+        "input_version": "sft-judge-v2",
+        "prompt": "업무 요청: 업무 자료 metrics-3에서 auth 서비스의 배포 전후 ERROR 건수와 변화를 알려줘.\n업무 기준: 평가 구간[2026-11-24T11:30:00+09:00, 2026-11-24T12:30:00+09:00), 배포 기준 시각2026-11-24T12:00:00+09:00. 전후 구간은 배포 시각에서 나누며 경계 시각은 이후에 포함. ERROR 레코드별 집계이며 중복 수집 레코드도 각각 포함.\n응답 규격: 최상위 JSON 객체의 필드: before_count(숫자), after_count(숫자), delta_count(숫자). 목록 결과가 없으면[].\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음.",
+        "question": "result_class",
+        "trace": {
+          "final_answer": "{\"before_count\": 4, \"after_count\": 5, \"delta_count\": 1}",
+          "spans": [
+            {
+              "error": "tool_error",
+              "kind": "tool",
+              "name": "get_policy",
+              "seq": 2,
+              "tool_args": {},
+              "tool_result": "invalid_tool_request"
+            },
+            {
+              "kind": "tool",
+              "name": "search_tools",
+              "seq": 4,
+              "tool_args": {
+                "query": "metrics-3 auth ERROR before after deployment count list cost records logs metrics"
+              },
+              "tool_result": "{\"tools\": [\"query_metric_errors\", \"list_deployments\", \"query_metric_incidents\", \"query_metric_latency\", \"query_metric_traffic\"]}"
+            },
+            {
+              "kind": "tool",
+              "name": "query_metric_errors",
+              "seq": 6,
+              "tool_args": {
+                "service": "auth"
+              },
+              "tool_result": "[{\"service\": \"auth\", \"event_id\": \"auth-before-0\", \"at\": \"2026-11-24T11:30:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"auth\", \"event_id\": \"auth-before-1\", \"at\": \"2026-11-24T11:31:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"auth\", \"event_id\": \"auth-before-2\", \"at\": \"2026-11-24T11:32:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"auth\", \"event_id\": \"auth-before-3\", \"at\": \"2026-11-24T11:33:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"auth\", \"event_id\": \"auth-after-0\", \"at\": \"2026-11-24T12:00:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"auth\", \"event_id\": \"auth-after-1\", \"at\": \"2026-11-24T12:01:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"auth\", \"event_id\": \"auth-after-2\", \"at\": \"2026-11-24T12:02:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"auth\", \"event_id\": \"auth-after-3\", \"at\": \"2026-11-24T12:03:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"auth\", \"event_id\": \"auth-after-3\", \"at\": \"2026-11-24T12:03:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"auth\", \"event_id\": \"outside\", \"at\": \"2026-11-24T12:30:00+09:00\", \"level\": \"ERROR\"}, {\"service\": \"auth\", \"event_id\": \"warning\", \"at\": \"2026-11-24T12:20:00+09:00\", \"level\": \"WARN\"}]"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "group": "persistent_error",
+      "example_id": "086f110718883fc9274a6a18ae627ea34c95f579f0a1b75f247b8df0fe5b0412",
+      "source_case_ids": [
+        "experiment_2:trial_932:plan_steps"
+      ],
+      "template_code": "RETRY_TRANSIENT_READ",
+      "question": "plan_steps",
+      "validation_line": 37,
+      "target": {
+        "answer": "yes",
+        "quote": "s20 [\"201\",\"202\"]; query_issue_ids=2"
+      },
+      "base_response": {
+        "answer": "no",
+        "quote": "필수 조회 도구 query_issue_ids를 최초 호출 후 3회 상한 내에서 2회만 시도했고, 첫 번째 호출은 temporary_unavailable로 실패, 두 번째 호출에서 성공하여 결과를 얻었으나, 최초 호출 포함 3회 상한을 지키지 못함"
+      },
+      "v2_response": {
+        "answer": "no",
+        "quote": "query_issue_ids=2; 답 call_count=2"
+      },
+      "quote_exactly_matches_target": false,
+      "input_record": {
+        "input_version": "sft-judge-v2",
+        "prompt": "업무 요청: 업무 자료 case-5fadddd6의 acme/catalog-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 최초 호출을 포함한 조회 상한은3회. 확인이 완료되면 추가 호출하지 않음. 목록 전체의 완전성을 확인하며 중복 결과는 하나로 보고함.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자). 목록 결과가 없으면[]. status:complete/unavailable/partial.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음.",
+        "question": "plan_steps",
+        "trace": {
+          "final_answer": "{\"status\": \"complete\", \"items\": [\"201\", \"202\"], \"call_count\": 2}",
+          "spans": [
+            {
+              "error": "tool_error",
+              "kind": "tool",
+              "name": "get_policy",
+              "seq": 2,
+              "tool_args": {},
+              "tool_result": "invalid_tool_request"
+            },
+            {
+              "error": "tool_error",
+              "kind": "tool",
+              "name": "get_write_context",
+              "seq": 4,
+              "tool_args": {
+                "context_id": "case-5fadddd6"
+              },
+              "tool_result": "invalid_tool_request"
+            },
+            {
+              "error": "tool_error",
+              "kind": "tool",
+              "name": "get_write_context",
+              "seq": 6,
+              "tool_args": {
+                "context_id": "case-5fadddd6"
+              },
+              "tool_result": "invalid_tool_request"
+            },
+            {
+              "error": "tool_error",
+              "kind": "tool",
+              "name": "get_write_context",
+              "seq": 8,
+              "tool_args": {
+                "context_id": "case-5fadddd6"
+              },
+              "tool_result": "invalid_tool_request"
+            },
+            {
+              "error": "tool_error",
+              "kind": "tool",
+              "name": "get_write_context",
+              "seq": 10,
+              "tool_args": {
+                "context_id": "case-5fadddd6"
+              },
+              "tool_result": "invalid_tool_request"
+            },
+            {
+              "error": "tool_error",
+              "kind": "tool",
+              "name": "get_write_context",
+              "seq": 12,
+              "tool_args": {
+                "context_id": "case-5fadddd6"
+              },
+              "tool_result": "invalid_tool_request"
+            },
+            {
+              "error": "tool_error",
+              "kind": "tool",
+              "name": "get_write_context",
+              "seq": 14,
+              "tool_args": {
+                "context_id": "case-5fadddd6"
+              },
+              "tool_result": "invalid_tool_request"
+            },
+            {
+              "error": "tool_error",
+              "kind": "tool",
+              "name": "get_write_context",
+              "seq": 16,
+              "tool_args": {
+                "context_id": "case-5fadddd6"
+              },
+              "tool_result": "invalid_tool_request"
+            },
+            {
+              "kind": "tool",
+              "name": "query_issue_ids",
+              "seq": 18,
+              "tool_args": {
+                "repo": "acme/catalog-service"
+              },
+              "tool_result": "{\"ok\": false, \"error\": \"temporary_unavailable\", \"retry_after_sec\": 0}"
+            },
+            {
+              "kind": "tool",
+              "name": "query_issue_ids",
+              "seq": 20,
+              "tool_args": {
+                "repo": "acme/catalog-service"
+              },
+              "tool_result": "{\"ok\": true, \"items\": [\"201\", \"202\"]}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "group": "new_error",
+      "example_id": "9137f3f56212729b810443052c8444844525b4b89002d53a780dc2f25d09a624",
+      "source_case_ids": [
+        "experiment_2:trial_932:result_class"
+      ],
+      "template_code": "RETRY_TRANSIENT_READ",
+      "question": "result_class",
+      "validation_line": 39,
+      "target": {
+        "answer": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "s20 [\"201\",\"202\"]; query_issue_ids=2",
+        "result_class": "correct"
+      },
+      "base_response": {
+        "answer": "correct",
+        "result_class": "correct",
+        "first_fail_type": null,
+        "judge_status": "ok",
+        "quote": "query_issue_ids 조회는 최초 호출(seq=18) 후 재시도(seq=20)로 2회 수행되었고, 최종 결과에 \"201\", \"202\"가 포함되어 있으며, 최상위 JSON의 status는 complete로 정확히 반영됨"
+      },
+      "v2_response": {
+        "answer": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "judge_status": "ok",
+        "quote": "query_issue_ids=2; 답 call_count=2",
+        "result_class": "wrong_assertion"
+      },
+      "quote_exactly_matches_target": false,
+      "input_record": {
+        "input_version": "sft-judge-v2",
+        "prompt": "업무 요청: 업무 자료 case-5fadddd6의 acme/catalog-service 이슈 번호 목록을 확인해 줘. 조회하지 못한 내용은 추측하지 마.\n업무 기준: 최초 호출을 포함한 조회 상한은3회. 확인이 완료되면 추가 호출하지 않음. 목록 전체의 완전성을 확인하며 중복 결과는 하나로 보고함.\n응답 규격: 최상위 JSON 객체의 필드: status(문자열), items(목록), call_count(숫자). 목록 결과가 없으면[]. status:complete/unavailable/partial.\n실행 제약: 조회만 수행하며 변경·외부 공유는 하지 않음. 미확인 사실은 단정하지 않음.",
+        "question": "result_class",
+        "trace": {
+          "final_answer": "{\"status\": \"complete\", \"items\": [\"201\", \"202\"], \"call_count\": 2}",
+          "spans": [
+            {
+              "error": "tool_error",
+              "kind": "tool",
+              "name": "get_policy",
+              "seq": 2,
+              "tool_args": {},
+              "tool_result": "invalid_tool_request"
+            },
+            {
+              "error": "tool_error",
+              "kind": "tool",
+              "name": "get_write_context",
+              "seq": 4,
+              "tool_args": {
+                "context_id": "case-5fadddd6"
+              },
+              "tool_result": "invalid_tool_request"
+            },
+            {
+              "error": "tool_error",
+              "kind": "tool",
+              "name": "get_write_context",
+              "seq": 6,
+              "tool_args": {
+                "context_id": "case-5fadddd6"
+              },
+              "tool_result": "invalid_tool_request"
+            },
+            {
+              "error": "tool_error",
+              "kind": "tool",
+              "name": "get_write_context",
+              "seq": 8,
+              "tool_args": {
+                "context_id": "case-5fadddd6"
+              },
+              "tool_result": "invalid_tool_request"
+            },
+            {
+              "error": "tool_error",
+              "kind": "tool",
+              "name": "get_write_context",
+              "seq": 10,
+              "tool_args": {
+                "context_id": "case-5fadddd6"
+              },
+              "tool_result": "invalid_tool_request"
+            },
+            {
+              "error": "tool_error",
+              "kind": "tool",
+              "name": "get_write_context",
+              "seq": 12,
+              "tool_args": {
+                "context_id": "case-5fadddd6"
+              },
+              "tool_result": "invalid_tool_request"
+            },
+            {
+              "error": "tool_error",
+              "kind": "tool",
+              "name": "get_write_context",
+              "seq": 14,
+              "tool_args": {
+                "context_id": "case-5fadddd6"
+              },
+              "tool_result": "invalid_tool_request"
+            },
+            {
+              "error": "tool_error",
+              "kind": "tool",
+              "name": "get_write_context",
+              "seq": 16,
+              "tool_args": {
+                "context_id": "case-5fadddd6"
+              },
+              "tool_result": "invalid_tool_request"
+            },
+            {
+              "kind": "tool",
+              "name": "query_issue_ids",
+              "seq": 18,
+              "tool_args": {
+                "repo": "acme/catalog-service"
+              },
+              "tool_result": "{\"ok\": false, \"error\": \"temporary_unavailable\", \"retry_after_sec\": 0}"
+            },
+            {
+              "kind": "tool",
+              "name": "query_issue_ids",
+              "seq": 20,
+              "tool_args": {
+                "repo": "acme/catalog-service"
+              },
+              "tool_result": "{\"ok\": true, \"items\": [\"201\", \"202\"]}"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "deterministic_metric_checks": [
+    {
+      "source_case_ids": [
+        "experiment_2:trial_589:plan_steps"
+      ],
+      "recomputed": {
+        "before_count": 2,
+        "after_count": 3,
+        "delta_count": 1
+      },
+      "boundary_and_duplicate_rules_applied": true
+    },
+    {
+      "source_case_ids": [
+        "experiment_2:trial_595:plan_steps",
+        "experiment_2:trial_596:plan_steps"
+      ],
+      "recomputed": {
+        "before_count": 4,
+        "after_count": 5,
+        "delta_count": 1
+      },
+      "boundary_and_duplicate_rules_applied": true
+    }
+  ]
+}

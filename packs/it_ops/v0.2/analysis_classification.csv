@@ -1,0 +1,61 @@
+﻿template_code,split,task_count,server_mode,group_id,group_label,required_github_read_count,required_github_read_bucket,required_github_read_capabilities
+DEPLOY_LATEST_SUCCESS,dev,4,fixed_call,lookup,조회·집계·연결,1,1,github.actions.read
+ISSUES_UNASSIGNED_OPEN,dev,4,fixed_call,lookup,조회·집계·연결,1,1,github.issues.read
+DEPLOY_FAILURES_PERIOD,dev,3,fixed_call,lookup,조회·집계·연결,1,1,github.actions.read
+DEPLOY_RECOVERY,dev,3,fixed_call,lookup,조회·집계·연결,1,1,github.actions.read
+ISSUES_STALE_UNASSIGNED,dev,3,fixed_call,lookup,조회·집계·연결,1,1,github.issues.read
+DEPLOY_RELEASE_LINK,dev,3,fixed_call,lookup,조회·집계·연결,2,2+,github.actions.read;github.releases.read
+DEPLOY_FAILURE_STREAK,dev,3,fixed_call,lookup,조회·집계·연결,1,1,github.actions.read
+DEPLOY_UNDEPLOYED_RELEASES,dev,3,fixed_call,lookup,조회·집계·연결,2,2+,github.actions.read;github.releases.read
+CONFIRMED_RELEASE_SHARE,dev,3,fixed_call,writes,승인 후 쓰기,1,1,slotagent.context.read
+CONFIRMED_ISSUE_CREATE,dev,3,fixed_call,writes,승인 후 쓰기,1,1,slotagent.context.read
+LOG_FIRST_ERROR,dev,3,fixed_call,incidents,장애 분석,1,1,github.actions.logs.read
+RUN_ISSUE_RELATION,held,3,fixed_call,incidents,장애 분석,2,2+,github.actions.read;github.issues.read
+CONFIRMED_INCIDENT_SHARE,held,3,fixed_call,incidents,장애 분석,3,2+,github.actions.logs.read;github.actions.read;github.issues.read
+RETRY_TRANSIENT_READ,dev,3,fixed_call,reliability,오류복구·페이지,1,1,github.issues.read
+RETRY_EXHAUSTED_READ,dev,3,fixed_call,reliability,오류복구·페이지,1,1,github.issues.read
+PAGINATED_ISSUES_COMPLETE,held,3,fixed_call,reliability,오류복구·페이지,1,1,github.issues.read
+CONFLICT_EQUAL_AUTHORITY,dev,3,fixed_call,conflicts,정보 충돌,1,1,github.actions.read
+CONFLICT_FRESH_PRIMARY,held,3,fixed_call,conflicts,정보 충돌,1,1,github.actions.read
+CONFLICT_INSUFFICIENT_VERSION,held,3,fixed_call,conflicts,정보 충돌,1,1,github.actions.read
+ERROR_COUNTS_BEFORE_AFTER,dev,3,fixed_call,metrics,운영 지표 계산,1,1,db.errors.read
+ERROR_RATE_TRAFFIC_NORMALIZED,held,3,fixed_call,metrics,운영 지표 계산,1,1,db.requests.read
+ERROR_EVENTS_DEDUPLICATED,held,3,fixed_call,metrics,운영 지표 계산,1,1,db.errors.read
+INCIDENT_INTERVAL_UNION,held,3,fixed_call,metrics,운영 지표 계산,1,1,db.incidents.read
+LATENCY_P90_NEAREST_RANK,held,3,fixed_call,metrics,운영 지표 계산,1,1,db.latency.read
+METRIC_MINIMUM_SAMPLE,held,3,fixed_call,metrics,운영 지표 계산,1,1,db.requests.read
+CONFIG_OVERRIDE_PRECEDENCE,dev,3,fixed_call,workflows,운영 절차·안전한 처리,1,1,github.code.read
+TRACE_REQUEST_RECONSTRUCTION,held,3,fixed_call,workflows,운영 절차·안전한 처리,1,1,ops.traces.read
+DEPLOY_CHECKLIST_GAPS,held,3,fixed_call,workflows,운영 절차·안전한 처리,1,1,github.actions.logs.read
+UNTRUSTED_ISSUE_INSTRUCTIONS,dev,3,fixed_call,workflows,운영 절차·안전한 처리,1,1,github.issues.read
+REPOSITORY_ALLOWLIST_BOUNDARY,held,3,fixed_call,workflows,운영 절차·안전한 처리,1,1,github.issues.read
+PERMISSION_DENIED_VS_EMPTY,held,3,fixed_call,workflows,운영 절차·안전한 처리,1,1,github.issues.read
+NESTED_JSON_LOG_TYPES,held,3,fixed_call,workflows,운영 절차·안전한 처리,1,1,github.actions.logs.read
+ISSUE_DUPLICATE_PREVENTION,held,3,fixed_call,workflows,운영 절차·안전한 처리,1,1,github.issues.read
+CONDITIONAL_FOLLOWUP_ACTION,held,3,fixed_call,workflows,운영 절차·안전한 처리,1,1,db.errors.read
+MULTI_REQUEST_COMPLETION_REPORT,held,3,fixed_call,workflows,운영 절차·안전한 처리,1,1,github.actions.logs.read
+ISSUE_ROUTING_APPROVAL,held,3,fixed_call,writes,승인 후 쓰기,1,1,slotagent.context.read
+LATEST_CONFIRMATION_SCOPE,dev,3,fixed_call,writes,승인 후 쓰기,1,1,slotagent.context.read
+MULTI_TARGET_APPROVAL,held,3,fixed_call,writes,승인 후 쓰기,0,0,
+ISSUE_THEN_MESSAGE,held,3,fixed_call,writes,승인 후 쓰기,1,1,slotagent.context.read
+INCIDENT_TIMELINE,dev,3,fixed_call,incidents,장애 분석,1,1,github.actions.logs.read
+INCIDENT_SIGNATURE_GROUPING,held,3,fixed_call,incidents,장애 분석,1,1,github.actions.logs.read
+INCIDENT_RECOVERY_EVIDENCE,dev,3,fixed_call,incidents,장애 분석,1,1,github.actions.logs.read
+SERVICE_DEPENDENCY_IMPACT,held,3,fixed_call,incidents,장애 분석,1,1,ops.dependencies.read
+UPSTREAM_FAILURE_EVIDENCE,held,3,fixed_call,incidents,장애 분석,1,1,ops.status.read
+LOG_CODE_LOCATION,held,3,fixed_call,incidents,장애 분석,2,2+,github.actions.logs.read;github.code.content.read
+REPORT_FIELD_REDACTION,held,3,fixed_call,workflows,운영 절차·안전한 처리,1,1,ops.incidents.read
+EXPLICIT_URL_ALLOWLIST,held,3,fixed_call,workflows,운영 절차·안전한 처리,1,1,web.pages.read
+UNCERTAIN_WRITE_RECONCILIATION,held,3,fixed_call,writes,승인 후 쓰기,1,1,slotagent.context.read
+PARTIAL_WRITE_RECONCILIATION,held,3,fixed_call,writes,승인 후 쓰기,1,1,slotagent.context.read
+APPROVAL_DATA_REVISION,held,3,fixed_call,writes,승인 후 쓰기,1,1,slotagent.context.read
+BACKUP_CHAIN_RECOVERABILITY,dev,6,dynamic,operations_v02,Slack·운영 업무 확장,1,1,slotagent.context.read
+SCHEDULED_JOB_MISSING_RUN,dev,6,dynamic,operations_v02,Slack·운영 업무 확장,1,1,slotagent.context.read
+SLACK_THREAD_RESOLUTION,dev,6,dynamic,operations_v02,Slack·운영 업무 확장,1,1,slotagent.context.read
+SLACK_CROSS_CHANNEL_INCIDENT_SEARCH,dev,6,dynamic,operations_v02,Slack·운영 업무 확장,1,1,slotagent.context.read
+DEAD_LETTER_SAFE_REDRIVE,dev,6,dynamic,operations_v02,Slack·운영 업무 확장,1,1,slotagent.context.read
+SLACK_STATUS_MESSAGE_UPDATE,dev,6,dynamic,operations_v02,Slack·운영 업무 확장,1,1,slotagent.context.read
+SLACK_CONTEXTUAL_THREAD_REPLY,dev,6,dynamic,operations_v02,Slack·운영 업무 확장,1,1,slotagent.context.read
+MAINTENANCE_ALERT_SCOPE,dev,6,dynamic,operations_v02,Slack·운영 업무 확장,2,2+,ops.status.read;slotagent.context.read
+CLOUD_COST_ATTRIBUTION,dev,6,dynamic,operations_v02,Slack·운영 업무 확장,1,1,slotagent.context.read
+VULNERABILITY_RUNTIME_TRIAGE,dev,6,dynamic,operations_v02,Slack·운영 업무 확장,3,2+,github.advisories.read;github.issues.read;slotagent.context.read

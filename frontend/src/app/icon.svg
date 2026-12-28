@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- 파비콘: 서비스 파란색 타일, 16px 격자에 맞춰 기울기를 뺀 간략판 -->
+  <rect width="64" height="64" rx="14" fill="#315fdf"/>
+  <path fill="#ffffff" d="M16 8h32v8H24v8h-8zM40 40h8v16H16v-8h24z"/>
+  <rect fill="#071a38" x="20" y="28" width="36" height="8" rx="2"/>
+</svg>

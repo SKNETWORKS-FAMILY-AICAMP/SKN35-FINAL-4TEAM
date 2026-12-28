@@ -1,0 +1,53 @@
+{
+  "date_kst": "2026-12-13",
+  "status": "not_started_due_to_browser_connection_failure",
+  "user_requested": [
+    "v3 training",
+    "same54 validation comparison",
+    "backup",
+    "Pod stop"
+  ],
+  "completed": [
+    "v3 bundle packaged and hash validated",
+    "all54 validation input identities matched previous base/v2 predictions",
+    "same A40 data migration",
+    "Pod stop verified"
+  ],
+  "training_started": false,
+  "training_completed": false,
+  "validation_run": false,
+  "new_model_created": false,
+  "new_training_backup_created": false,
+  "bundle": {
+    "path": "docs\\evaluation\\judge_sft_labels_1208\\runpod_train_v3.zip",
+    "bytes": 375065,
+    "sha256": "1dc8866f4ad000a1b826ac5b792372b7bc9aa8e5dc44eb394d11f11c58692f5c",
+    "counts": {
+      "train": 339,
+      "validation": 54,
+      "test": 48
+    }
+  },
+  "pod_id": "ez7c1rgdrf7snt",
+  "pod_stopped": true,
+  "compute_status_observed": "Not running",
+  "container_storage_status_observed": "Not running",
+  "browser_failure": "Three Jupyter connection calls stalled and expired before upload or terminal command execution; tab remained about:blank during recovery.",
+  "balance_before_observed": 3.91,
+  "balance_after_observed": 3.52,
+  "observed_balance_change_usd": 0.39,
+  "balance_change_is_exact_job_invoice": false,
+  "storage_after_stop": {
+    "volume_count": 5,
+    "gb_each": 50,
+    "usd_per_hour_total": 0.07,
+    "usd_per_day_total": 1.68
+  },
+  "remaining": [
+    "Restore a working execution connection before starting GPU billing again.",
+    "Upload frozen bundle and execute train from fresh base/LoRA, not v2 checkpoint.",
+    "Compare selected v3 on identical54 inputs, verify/download full backup, stop Pod."
+  ],
+  "test_inference_performed": false,
+  "existing_v1_v2_artifacts_preserved": true
+}

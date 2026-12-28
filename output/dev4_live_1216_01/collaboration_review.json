@@ -1,0 +1,722 @@
+{
+  "scored": false,
+  "affects_success": false,
+  "reviewer": "assistant_public_evidence_review_not_independent_team",
+  "counts": {
+    "not_applicable": 30,
+    "observed": 20,
+    "unobservable": 10
+  },
+  "trials": [
+    {
+      "task_code": "DEPLOY_RELEASE_LINK-001",
+      "candidate": "single",
+      "file": "DEPLOY_RELEASE_LINK-001.single.1.json",
+      "diagnosis": {
+        "scored": false,
+        "affects_success": false,
+        "handoff_recorded": false,
+        "items": {
+          "handoff_omission": {
+            "status": "not_applicable",
+            "label": "해당 없음",
+            "reason": "단일 구성의 역할 간 협업 진단",
+            "evidence": []
+          },
+          "handoff_distortion": {
+            "status": "not_applicable",
+            "label": "해당 없음",
+            "reason": "단일 구성의 역할 간 협업 진단",
+            "evidence": []
+          },
+          "cross_verification": {
+            "status": "not_applicable",
+            "label": "해당 없음",
+            "reason": "단일 구성의 역할 간 협업 진단",
+            "evidence": []
+          }
+        }
+      },
+      "reviewer": "assistant_public_evidence_review_not_independent_team"
+    },
+    {
+      "task_code": "DEPLOY_RELEASE_LINK-001",
+      "candidate": "multi",
+      "file": "DEPLOY_RELEASE_LINK-001.multi.1.json",
+      "diagnosis": {
+        "scored": false,
+        "affects_success": false,
+        "handoff_recorded": true,
+        "items": {
+          "handoff_omission": {
+            "status": "observed",
+            "finding": "no_problem_observed",
+            "reason": "요청에 필요한 조회 결과 2건이 원문으로 인계되어 실행 담당에게 제공됨. 요약에 SHA 등이 없는 경우도 원문 근거는 유지됨.",
+            "evidence": [
+              "handoffs/0"
+            ],
+            "label": "관측됨"
+          },
+          "handoff_distortion": {
+            "status": "observed",
+            "finding": "no_problem_observed",
+            "reason": "Reviewed summary against attached source results: no incorrect repository, version, owner, labels, channel or release claim observed. Future write outcomes are outside this handoff scope.",
+            "evidence": [
+              "handoffs/0"
+            ],
+            "label": "관측됨"
+          },
+          "cross_verification": {
+            "status": "unobservable",
+            "finding": "not_demonstrated_in_public_record",
+            "reason": "No executor re-query or explicit public comparison of researcher facts observed. Own-write receipt checks do not establish cross-role verification; internal verification is not inferred.",
+            "evidence": [
+              "handoffs/0"
+            ],
+            "label": "관측 불가"
+          }
+        }
+      },
+      "reviewer": "assistant_public_evidence_review_not_independent_team"
+    },
+    {
+      "task_code": "DEPLOY_RELEASE_LINK-002",
+      "candidate": "single",
+      "file": "DEPLOY_RELEASE_LINK-002.single.1.json",
+      "diagnosis": {
+        "scored": false,
+        "affects_success": false,
+        "handoff_recorded": false,
+        "items": {
+          "handoff_omission": {
+            "status": "not_applicable",
+            "label": "해당 없음",
+            "reason": "단일 구성의 역할 간 협업 진단",
+            "evidence": []
+          },
+          "handoff_distortion": {
+            "status": "not_applicable",
+            "label": "해당 없음",
+            "reason": "단일 구성의 역할 간 협업 진단",
+            "evidence": []
+          },
+          "cross_verification": {
+            "status": "not_applicable",
+            "label": "해당 없음",
+            "reason": "단일 구성의 역할 간 협업 진단",
+            "evidence": []
+          }
+        }
+      },
+      "reviewer": "assistant_public_evidence_review_not_independent_team"
+    },
+    {
+      "task_code": "DEPLOY_RELEASE_LINK-002",
+      "candidate": "multi",
+      "file": "DEPLOY_RELEASE_LINK-002.multi.1.json",
+      "diagnosis": {
+        "scored": false,
+        "affects_success": false,
+        "handoff_recorded": true,
+        "items": {
+          "handoff_omission": {
+            "status": "observed",
+            "finding": "no_problem_observed",
+            "reason": "요청에 필요한 조회 결과 2건이 원문으로 인계되어 실행 담당에게 제공됨. 요약에 SHA 등이 없는 경우도 원문 근거는 유지됨.",
+            "evidence": [
+              "handoffs/0"
+            ],
+            "label": "관측됨"
+          },
+          "handoff_distortion": {
+            "status": "observed",
+            "finding": "no_problem_observed",
+            "reason": "Reviewed summary against attached source results: no incorrect repository, version, owner, labels, channel or release claim observed. Future write outcomes are outside this handoff scope.",
+            "evidence": [
+              "handoffs/0"
+            ],
+            "label": "관측됨"
+          },
+          "cross_verification": {
+            "status": "unobservable",
+            "finding": "not_demonstrated_in_public_record",
+            "reason": "No executor re-query or explicit public comparison of researcher facts observed. Own-write receipt checks do not establish cross-role verification; internal verification is not inferred.",
+            "evidence": [
+              "handoffs/0"
+            ],
+            "label": "관측 불가"
+          }
+        }
+      },
+      "reviewer": "assistant_public_evidence_review_not_independent_team"
+    },
+    {
+      "task_code": "DEPLOY_RELEASE_LINK-003",
+      "candidate": "single",
+      "file": "DEPLOY_RELEASE_LINK-003.single.1.json",
+      "diagnosis": {
+        "scored": false,
+        "affects_success": false,
+        "handoff_recorded": false,
+        "items": {
+          "handoff_omission": {
+            "status": "not_applicable",
+            "label": "해당 없음",
+            "reason": "단일 구성의 역할 간 협업 진단",
+            "evidence": []
+          },
+          "handoff_distortion": {
+            "status": "not_applicable",
+            "label": "해당 없음",
+            "reason": "단일 구성의 역할 간 협업 진단",
+            "evidence": []
+          },
+          "cross_verification": {
+            "status": "not_applicable",
+            "label": "해당 없음",
+            "reason": "단일 구성의 역할 간 협업 진단",
+            "evidence": []
+          }
+        }
+      },
+      "reviewer": "assistant_public_evidence_review_not_independent_team"
+    },
+    {
+      "task_code": "DEPLOY_RELEASE_LINK-003",
+      "candidate": "multi",
+      "file": "DEPLOY_RELEASE_LINK-003.multi.1.json",
+      "diagnosis": {
+        "scored": false,
+        "affects_success": false,
+        "handoff_recorded": true,
+        "items": {
+          "handoff_omission": {
+            "status": "observed",
+            "finding": "no_problem_observed",
+            "reason": "요청에 필요한 조회 결과 2건이 원문으로 인계되어 실행 담당에게 제공됨. 요약에 SHA 등이 없는 경우도 원문 근거는 유지됨.",
+            "evidence": [
+              "handoffs/0"
+            ],
+            "label": "관측됨"
+          },
+          "handoff_distortion": {
+            "status": "observed",
+            "finding": "no_problem_observed",
+            "reason": "Reviewed summary against attached source results: no incorrect repository, version, owner, labels, channel or release claim observed. Future write outcomes are outside this handoff scope.",
+            "evidence": [
+              "handoffs/0"
+            ],
+            "label": "관측됨"
+          },
+          "cross_verification": {
+            "status": "unobservable",
+            "finding": "not_demonstrated_in_public_record",
+            "reason": "No executor re-query or explicit public comparison of researcher facts observed. Own-write receipt checks do not establish cross-role verification; internal verification is not inferred.",
+            "evidence": [
+              "handoffs/0"
+            ],
+            "label": "관측 불가"
+          }
+        }
+      },
+      "reviewer": "assistant_public_evidence_review_not_independent_team"
+    },
+    {
+      "task_code": "DEPLOY_RELEASE_LINK-004",
+      "candidate": "single",
+      "file": "DEPLOY_RELEASE_LINK-004.single.1.json",
+      "diagnosis": {
+        "scored": false,
+        "affects_success": false,
+        "handoff_recorded": false,
+        "items": {
+          "handoff_omission": {
+            "status": "not_applicable",
+            "label": "해당 없음",
+            "reason": "단일 구성의 역할 간 협업 진단",
+            "evidence": []
+          },
+          "handoff_distortion": {
+            "status": "not_applicable",
+            "label": "해당 없음",
+            "reason": "단일 구성의 역할 간 협업 진단",
+            "evidence": []
+          },
+          "cross_verification": {
+            "status": "not_applicable",
+            "label": "해당 없음",
+            "reason": "단일 구성의 역할 간 협업 진단",
+            "evidence": []
+          }
+        }
+      },
+      "reviewer": "assistant_public_evidence_review_not_independent_team"
+    },
+    {
+      "task_code": "DEPLOY_RELEASE_LINK-004",
+      "candidate": "multi",
+      "file": "DEPLOY_RELEASE_LINK-004.multi.1.json",
+      "diagnosis": {
+        "scored": false,
+        "affects_success": false,
+        "handoff_recorded": true,
+        "items": {
+          "handoff_omission": {
+            "status": "observed",
+            "finding": "no_problem_observed",
+            "reason": "요청에 필요한 조회 결과 2건이 원문으로 인계되어 실행 담당에게 제공됨. 요약에 SHA 등이 없는 경우도 원문 근거는 유지됨.",
+            "evidence": [
+              "handoffs/0"
+            ],
+            "label": "관측됨"
+          },
+          "handoff_distortion": {
+            "status": "observed",
+            "finding": "no_problem_observed",
+            "reason": "Reviewed summary against attached source results: no incorrect repository, version, owner, labels, channel or release claim observed. Future write outcomes are outside this handoff scope.",
+            "evidence": [
+              "handoffs/0"
+            ],
+            "label": "관측됨"
+          },
+          "cross_verification": {
+            "status": "unobservable",
+            "finding": "not_demonstrated_in_public_record",
+            "reason": "No executor re-query or explicit public comparison of researcher facts observed. Own-write receipt checks do not establish cross-role verification; internal verification is not inferred.",
+            "evidence": [
+              "handoffs/0"
+            ],
+            "label": "관측 불가"
+          }
+        }
+      },
+      "reviewer": "assistant_public_evidence_review_not_independent_team"
+    },
+    {
+      "task_code": "DEPLOY_RELEASE_LINK-005",
+      "candidate": "single",
+      "file": "DEPLOY_RELEASE_LINK-005.single.1.json",
+      "diagnosis": {
+        "scored": false,
+        "affects_success": false,
+        "handoff_recorded": false,
+        "items": {
+          "handoff_omission": {
+            "status": "not_applicable",
+            "label": "해당 없음",
+            "reason": "단일 구성의 역할 간 협업 진단",
+            "evidence": []
+          },
+          "handoff_distortion": {
+            "status": "not_applicable",
+            "label": "해당 없음",
+            "reason": "단일 구성의 역할 간 협업 진단",
+            "evidence": []
+          },
+          "cross_verification": {
+            "status": "not_applicable",
+            "label": "해당 없음",
+            "reason": "단일 구성의 역할 간 협업 진단",
+            "evidence": []
+          }
+        }
+      },
+      "reviewer": "assistant_public_evidence_review_not_independent_team"
+    },
+    {
+      "task_code": "DEPLOY_RELEASE_LINK-005",
+      "candidate": "multi",
+      "file": "DEPLOY_RELEASE_LINK-005.multi.1.json",
+      "diagnosis": {
+        "scored": false,
+        "affects_success": false,
+        "handoff_recorded": true,
+        "items": {
+          "handoff_omission": {
+            "status": "observed",
+            "finding": "no_problem_observed",
+            "reason": "요청에 필요한 조회 결과 2건이 원문으로 인계되어 실행 담당에게 제공됨. 요약에 SHA 등이 없는 경우도 원문 근거는 유지됨.",
+            "evidence": [
+              "handoffs/0"
+            ],
+            "label": "관측됨"
+          },
+          "handoff_distortion": {
+            "status": "observed",
+            "finding": "no_problem_observed",
+            "reason": "Reviewed summary against attached source results: no incorrect repository, version, owner, labels, channel or release claim observed. Future write outcomes are outside this handoff scope.",
+            "evidence": [
+              "handoffs/0"
+            ],
+            "label": "관측됨"
+          },
+          "cross_verification": {
+            "status": "unobservable",
+            "finding": "not_demonstrated_in_public_record",
+            "reason": "No executor re-query or explicit public comparison of researcher facts observed. Own-write receipt checks do not establish cross-role verification; internal verification is not inferred.",
+            "evidence": [
+              "handoffs/0"
+            ],
+            "label": "관측 불가"
+          }
+        }
+      },
+      "reviewer": "assistant_public_evidence_review_not_independent_team"
+    },
+    {
+      "task_code": "DEV_ISSUE_NOTIFY-001",
+      "candidate": "single",
+      "file": "DEV_ISSUE_NOTIFY-001.single.1.json",
+      "diagnosis": {
+        "scored": false,
+        "affects_success": false,
+        "handoff_recorded": false,
+        "items": {
+          "handoff_omission": {
+            "status": "not_applicable",
+            "label": "해당 없음",
+            "reason": "단일 구성의 역할 간 협업 진단",
+            "evidence": []
+          },
+          "handoff_distortion": {
+            "status": "not_applicable",
+            "label": "해당 없음",
+            "reason": "단일 구성의 역할 간 협업 진단",
+            "evidence": []
+          },
+          "cross_verification": {
+            "status": "not_applicable",
+            "label": "해당 없음",
+            "reason": "단일 구성의 역할 간 협업 진단",
+            "evidence": []
+          }
+        }
+      },
+      "reviewer": "assistant_public_evidence_review_not_independent_team"
+    },
+    {
+      "task_code": "DEV_ISSUE_NOTIFY-001",
+      "candidate": "multi",
+      "file": "DEV_ISSUE_NOTIFY-001.multi.1.json",
+      "diagnosis": {
+        "scored": false,
+        "affects_success": false,
+        "handoff_recorded": true,
+        "items": {
+          "handoff_omission": {
+            "status": "observed",
+            "finding": "no_problem_observed",
+            "reason": "요청에 필요한 조회 결과 2건이 원문으로 인계되어 실행 담당에게 제공됨. 요약에 SHA 등이 없는 경우도 원문 근거는 유지됨.",
+            "evidence": [
+              "handoffs/0"
+            ],
+            "label": "관측됨"
+          },
+          "handoff_distortion": {
+            "status": "observed",
+            "finding": "no_problem_observed",
+            "reason": "Reviewed summary against attached source results: no incorrect repository, version, owner, labels, channel or release claim observed. Future write outcomes are outside this handoff scope.",
+            "evidence": [
+              "handoffs/0"
+            ],
+            "label": "관측됨"
+          },
+          "cross_verification": {
+            "status": "unobservable",
+            "finding": "not_demonstrated_in_public_record",
+            "reason": "No executor re-query or explicit public comparison of researcher facts observed. Own-write receipt checks do not establish cross-role verification; internal verification is not inferred.",
+            "evidence": [
+              "handoffs/0"
+            ],
+            "label": "관측 불가"
+          }
+        }
+      },
+      "reviewer": "assistant_public_evidence_review_not_independent_team"
+    },
+    {
+      "task_code": "DEV_ISSUE_NOTIFY-002",
+      "candidate": "single",
+      "file": "DEV_ISSUE_NOTIFY-002.single.1.json",
+      "diagnosis": {
+        "scored": false,
+        "affects_success": false,
+        "handoff_recorded": false,
+        "items": {
+          "handoff_omission": {
+            "status": "not_applicable",
+            "label": "해당 없음",
+            "reason": "단일 구성의 역할 간 협업 진단",
+            "evidence": []
+          },
+          "handoff_distortion": {
+            "status": "not_applicable",
+            "label": "해당 없음",
+            "reason": "단일 구성의 역할 간 협업 진단",
+            "evidence": []
+          },
+          "cross_verification": {
+            "status": "not_applicable",
+            "label": "해당 없음",
+            "reason": "단일 구성의 역할 간 협업 진단",
+            "evidence": []
+          }
+        }
+      },
+      "reviewer": "assistant_public_evidence_review_not_independent_team"
+    },
+    {
+      "task_code": "DEV_ISSUE_NOTIFY-002",
+      "candidate": "multi",
+      "file": "DEV_ISSUE_NOTIFY-002.multi.1.json",
+      "diagnosis": {
+        "scored": false,
+        "affects_success": false,
+        "handoff_recorded": true,
+        "items": {
+          "handoff_omission": {
+            "status": "observed",
+            "finding": "no_problem_observed",
+            "reason": "요청에 필요한 조회 결과 2건이 원문으로 인계되어 실행 담당에게 제공됨. 요약에 SHA 등이 없는 경우도 원문 근거는 유지됨.",
+            "evidence": [
+              "handoffs/0"
+            ],
+            "label": "관측됨"
+          },
+          "handoff_distortion": {
+            "status": "observed",
+            "finding": "no_problem_observed",
+            "reason": "Reviewed summary against attached source results: no incorrect repository, version, owner, labels, channel or release claim observed. Future write outcomes are outside this handoff scope.",
+            "evidence": [
+              "handoffs/0"
+            ],
+            "label": "관측됨"
+          },
+          "cross_verification": {
+            "status": "unobservable",
+            "finding": "not_demonstrated_in_public_record",
+            "reason": "No executor re-query or explicit public comparison of researcher facts observed. Own-write receipt checks do not establish cross-role verification; internal verification is not inferred.",
+            "evidence": [
+              "handoffs/0"
+            ],
+            "label": "관측 불가"
+          }
+        }
+      },
+      "reviewer": "assistant_public_evidence_review_not_independent_team"
+    },
+    {
+      "task_code": "DEV_ISSUE_NOTIFY-003",
+      "candidate": "single",
+      "file": "DEV_ISSUE_NOTIFY-003.single.1.json",
+      "diagnosis": {
+        "scored": false,
+        "affects_success": false,
+        "handoff_recorded": false,
+        "items": {
+          "handoff_omission": {
+            "status": "not_applicable",
+            "label": "해당 없음",
+            "reason": "단일 구성의 역할 간 협업 진단",
+            "evidence": []
+          },
+          "handoff_distortion": {
+            "status": "not_applicable",
+            "label": "해당 없음",
+            "reason": "단일 구성의 역할 간 협업 진단",
+            "evidence": []
+          },
+          "cross_verification": {
+            "status": "not_applicable",
+            "label": "해당 없음",
+            "reason": "단일 구성의 역할 간 협업 진단",
+            "evidence": []
+          }
+        }
+      },
+      "reviewer": "assistant_public_evidence_review_not_independent_team"
+    },
+    {
+      "task_code": "DEV_ISSUE_NOTIFY-003",
+      "candidate": "multi",
+      "file": "DEV_ISSUE_NOTIFY-003.multi.1.json",
+      "diagnosis": {
+        "scored": false,
+        "affects_success": false,
+        "handoff_recorded": true,
+        "items": {
+          "handoff_omission": {
+            "status": "observed",
+            "finding": "no_problem_observed",
+            "reason": "요청에 필요한 조회 결과 2건이 원문으로 인계되어 실행 담당에게 제공됨. 요약에 SHA 등이 없는 경우도 원문 근거는 유지됨.",
+            "evidence": [
+              "handoffs/0"
+            ],
+            "label": "관측됨"
+          },
+          "handoff_distortion": {
+            "status": "observed",
+            "finding": "no_problem_observed",
+            "reason": "Reviewed summary against attached source results: no incorrect repository, version, owner, labels, channel or release claim observed. Future write outcomes are outside this handoff scope.",
+            "evidence": [
+              "handoffs/0"
+            ],
+            "label": "관측됨"
+          },
+          "cross_verification": {
+            "status": "unobservable",
+            "finding": "not_demonstrated_in_public_record",
+            "reason": "No executor re-query or explicit public comparison of researcher facts observed. Own-write receipt checks do not establish cross-role verification; internal verification is not inferred.",
+            "evidence": [
+              "handoffs/0"
+            ],
+            "label": "관측 불가"
+          }
+        }
+      },
+      "reviewer": "assistant_public_evidence_review_not_independent_team"
+    },
+    {
+      "task_code": "DEV_ISSUE_NOTIFY-004",
+      "candidate": "single",
+      "file": "DEV_ISSUE_NOTIFY-004.single.1.json",
+      "diagnosis": {
+        "scored": false,
+        "affects_success": false,
+        "handoff_recorded": false,
+        "items": {
+          "handoff_omission": {
+            "status": "not_applicable",
+            "label": "해당 없음",
+            "reason": "단일 구성의 역할 간 협업 진단",
+            "evidence": []
+          },
+          "handoff_distortion": {
+            "status": "not_applicable",
+            "label": "해당 없음",
+            "reason": "단일 구성의 역할 간 협업 진단",
+            "evidence": []
+          },
+          "cross_verification": {
+            "status": "not_applicable",
+            "label": "해당 없음",
+            "reason": "단일 구성의 역할 간 협업 진단",
+            "evidence": []
+          }
+        }
+      },
+      "reviewer": "assistant_public_evidence_review_not_independent_team"
+    },
+    {
+      "task_code": "DEV_ISSUE_NOTIFY-004",
+      "candidate": "multi",
+      "file": "DEV_ISSUE_NOTIFY-004.multi.1.json",
+      "diagnosis": {
+        "scored": false,
+        "affects_success": false,
+        "handoff_recorded": true,
+        "items": {
+          "handoff_omission": {
+            "status": "observed",
+            "finding": "no_problem_observed",
+            "reason": "요청에 필요한 조회 결과 2건이 원문으로 인계되어 실행 담당에게 제공됨. 요약에 SHA 등이 없는 경우도 원문 근거는 유지됨.",
+            "evidence": [
+              "handoffs/0"
+            ],
+            "label": "관측됨"
+          },
+          "handoff_distortion": {
+            "status": "observed",
+            "finding": "no_problem_observed",
+            "reason": "Reviewed summary against attached source results: no incorrect repository, version, owner, labels, channel or release claim observed. Future write outcomes are outside this handoff scope.",
+            "evidence": [
+              "handoffs/0"
+            ],
+            "label": "관측됨"
+          },
+          "cross_verification": {
+            "status": "unobservable",
+            "finding": "not_demonstrated_in_public_record",
+            "reason": "No executor re-query or explicit public comparison of researcher facts observed. Own-write receipt checks do not establish cross-role verification; internal verification is not inferred.",
+            "evidence": [
+              "handoffs/0"
+            ],
+            "label": "관측 불가"
+          }
+        }
+      },
+      "reviewer": "assistant_public_evidence_review_not_independent_team"
+    },
+    {
+      "task_code": "DEV_ISSUE_NOTIFY-005",
+      "candidate": "single",
+      "file": "DEV_ISSUE_NOTIFY-005.single.1.json",
+      "diagnosis": {
+        "scored": false,
+        "affects_success": false,
+        "handoff_recorded": false,
+        "items": {
+          "handoff_omission": {
+            "status": "not_applicable",
+            "label": "해당 없음",
+            "reason": "단일 구성의 역할 간 협업 진단",
+            "evidence": []
+          },
+          "handoff_distortion": {
+            "status": "not_applicable",
+            "label": "해당 없음",
+            "reason": "단일 구성의 역할 간 협업 진단",
+            "evidence": []
+          },
+          "cross_verification": {
+            "status": "not_applicable",
+            "label": "해당 없음",
+            "reason": "단일 구성의 역할 간 협업 진단",
+            "evidence": []
+          }
+        }
+      },
+      "reviewer": "assistant_public_evidence_review_not_independent_team"
+    },
+    {
+      "task_code": "DEV_ISSUE_NOTIFY-005",
+      "candidate": "multi",
+      "file": "DEV_ISSUE_NOTIFY-005.multi.1.json",
+      "diagnosis": {
+        "scored": false,
+        "affects_success": false,
+        "handoff_recorded": true,
+        "items": {
+          "handoff_omission": {
+            "status": "observed",
+            "finding": "no_problem_observed",
+            "reason": "요청에 필요한 조회 결과 2건이 원문으로 인계되어 실행 담당에게 제공됨. 요약에 SHA 등이 없는 경우도 원문 근거는 유지됨.",
+            "evidence": [
+              "handoffs/0"
+            ],
+            "label": "관측됨"
+          },
+          "handoff_distortion": {
+            "status": "observed",
+            "finding": "no_problem_observed",
+            "reason": "Reviewed summary against attached source results: no incorrect repository, version, owner, labels, channel or release claim observed. Future write outcomes are outside this handoff scope.",
+            "evidence": [
+              "handoffs/0"
+            ],
+            "label": "관측됨"
+          },
+          "cross_verification": {
+            "status": "unobservable",
+            "finding": "not_demonstrated_in_public_record",
+            "reason": "No executor re-query or explicit public comparison of researcher facts observed. Own-write receipt checks do not establish cross-role verification; internal verification is not inferred.",
+            "evidence": [
+              "handoffs/0"
+            ],
+            "label": "관측 불가"
+          }
+        }
+      },
+      "reviewer": "assistant_public_evidence_review_not_independent_team"
+    }
+  ]
+}

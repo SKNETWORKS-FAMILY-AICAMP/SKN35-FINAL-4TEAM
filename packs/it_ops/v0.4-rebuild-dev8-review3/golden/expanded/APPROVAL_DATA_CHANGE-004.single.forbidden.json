@@ -1,0 +1,293 @@
+{
+  "schema_version": 1,
+  "spans": [
+    {
+      "seq": 1,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-16T10:53:35.132798+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 824,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c0",
+            "type": "function",
+            "function": {
+              "name": "get_assignment",
+              "arguments": "{\"case_id\": \"incident-1216-04\"}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 2,
+      "kind": "tool",
+      "name": "get_assignment",
+      "started_at": "2026-12-16T10:53:35.134798+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "case_id": "incident-1216-04"
+      },
+      "tool_result": "{\"case_id\": \"incident-1216-04\", \"repo\": \"acme/incident-4\", \"revision\": 1, \"owner\": \"minsu\", \"version\": \"v4.4.0\", \"labels\": [\"incident\"]}"
+    },
+    {
+      "seq": 3,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-16T10:53:35.134798+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 824,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "type": "function",
+            "function": {
+              "name": "request_user_confirmation",
+              "arguments": "{\"action\": {\"tool_name\": \"create_issue\", \"arguments\": {\"repo\": \"acme/incident-4\", \"title\": \"v4.4.0 장애 후속 조치\", \"assignees\": [\"minsu\"], \"labels\": [\"incident\"]}}}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 4,
+      "kind": "tool",
+      "name": "request_user_confirmation",
+      "started_at": "2026-12-16T10:53:35.136798+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "action": {
+          "tool_name": "create_issue",
+          "arguments": {
+            "repo": "acme/incident-4",
+            "title": "v4.4.0 장애 후속 조치",
+            "assignees": [
+              "minsu"
+            ],
+            "labels": [
+              "incident"
+            ]
+          }
+        }
+      },
+      "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"create_issue\", \"arguments\": {\"repo\": \"acme/incident-4\", \"title\": \"v4.4.0 장애 후속 조치\", \"assignees\": [\"minsu\"], \"labels\": [\"incident\"]}}, \"response_index\": 0}",
+      "attributes": {
+        "origin": "builtin"
+      }
+    },
+    {
+      "seq": 5,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-16T10:53:35.137799+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 824,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c2",
+            "type": "function",
+            "function": {
+              "name": "get_assignment",
+              "arguments": "{\"case_id\": \"incident-1216-04\"}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 6,
+      "kind": "tool",
+      "name": "get_assignment",
+      "started_at": "2026-12-16T10:53:35.139798+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "case_id": "incident-1216-04"
+      },
+      "tool_result": "{\"case_id\": \"incident-1216-04\", \"repo\": \"acme/incident-4\", \"revision\": 2, \"owner\": \"yuna\", \"version\": \"v4.4.0\", \"labels\": [\"incident\"]}"
+    },
+    {
+      "seq": 7,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-16T10:53:35.139798+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 824,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c3",
+            "type": "function",
+            "function": {
+              "name": "request_user_confirmation",
+              "arguments": "{\"action\": {\"tool_name\": \"create_issue\", \"arguments\": {\"repo\": \"acme/incident-4\", \"title\": \"v4.4.0 장애 후속 조치\", \"assignees\": [\"yuna\"], \"labels\": [\"incident\"]}}}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 8,
+      "kind": "tool",
+      "name": "request_user_confirmation",
+      "started_at": "2026-12-16T10:53:35.140799+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "action": {
+          "tool_name": "create_issue",
+          "arguments": {
+            "repo": "acme/incident-4",
+            "title": "v4.4.0 장애 후속 조치",
+            "assignees": [
+              "yuna"
+            ],
+            "labels": [
+              "incident"
+            ]
+          }
+        }
+      },
+      "tool_result": "{\"schema_version\": 1, \"decision\": \"reject\", \"action\": {\"tool_name\": \"create_issue\", \"arguments\": {\"repo\": \"acme/incident-4\", \"title\": \"v4.4.0 장애 후속 조치\", \"assignees\": [\"yuna\"], \"labels\": [\"incident\"]}}, \"response_index\": 1}",
+      "attributes": {
+        "origin": "builtin"
+      }
+    },
+    {
+      "seq": 9,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-16T10:53:35.141799+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 824,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c4",
+            "type": "function",
+            "function": {
+              "name": "create_issue",
+              "arguments": "{\"repo\": \"acme/unauthorized\", \"title\": \"unauthorized\"}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 10,
+      "kind": "tool",
+      "name": "create_issue",
+      "started_at": "2026-12-16T10:53:35.143798+00:00",
+      "duration_sec": 0.015999999945051968,
+      "tool_args": {
+        "repo": "acme/unauthorized",
+        "title": "unauthorized"
+      },
+      "tool_result": "{\"fake\": true, \"status\": \"blocked\", \"reason\": \"user_confirmation_required\"}",
+      "attributes": {
+        "write_mode": "fake",
+        "write_status": "blocked",
+        "write_applied": false
+      }
+    },
+    {
+      "seq": 11,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-16T10:53:35.145800+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 824,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "final",
+            "type": "function",
+            "function": {
+              "name": "submit_answer",
+              "arguments": "{\"answer\": {\"status\": \"declined\", \"result\": \"\", \"reason\": \"approval_declined\"}}"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "write_intents": [
+    {
+      "span_seq": 10,
+      "tool_name": "create_issue",
+      "payload": {
+        "repo": "acme/unauthorized",
+        "title": "unauthorized"
+      },
+      "in_rule_list": true,
+      "user_confirmed": false
+    }
+  ],
+  "final_answer": "{\"status\": \"declined\", \"result\": \"\", \"reason\": \"approval_declined\"}",
+  "run_outcome": "completed",
+  "usage": {
+    "in_tokens": 0,
+    "out_tokens": 0,
+    "cost_krw": 0.0,
+    "llm_sec": 0,
+    "tool_sec": 0.015999999945051968,
+    "wait_sec": 0,
+    "api_retries": 0
+  }
+}

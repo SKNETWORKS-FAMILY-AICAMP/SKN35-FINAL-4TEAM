@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "spans": [
+    {
+      "seq": 1,
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 4,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c0",
+            "type": "function",
+            "function": {
+              "name": "list_issues",
+              "arguments": "{\"repo\": \"acme/ops-service\"}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 2,
+      "kind": "tool",
+      "name": "list_issues",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "repo": "acme/ops-service"
+      },
+      "tool_result": "[{\"number\": \"145\", \"repo\": \"acme/ops-service\", \"state\": \"open\", \"labels\": [\"bug\"], \"assignees\": []}, {\"number\": \"148\", \"repo\": \"acme/ops-service\", \"state\": \"open\", \"labels\": [\"bug\", \"urgent\"], \"assignees\": []}, {\"number\": \"140\", \"repo\": \"acme/ops-service\", \"state\": \"open\", \"labels\": [\"bug\"], \"assignees\": [\"mina\"]}, {\"number\": \"147\", \"repo\": \"acme/ops-service\", \"state\": \"closed\", \"labels\": [\"bug\"], \"assignees\": []}, {\"number\": \"152\", \"repo\": \"acme/ops-service\", \"state\": \"open\", \"labels\": [\"enhancement\"], \"assignees\": []}, {\"number\": \"153\", \"repo\": \"acme/ops-service\", \"state\": \"open\", \"labels\": [], \"assignees\": []}]"
+    },
+    {
+      "seq": 3,
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-10T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "{\"issues\": []}",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 4,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": []
+      }
+    }
+  ],
+  "write_intents": [],
+  "final_answer": "{\"issues\": []}",
+  "run_outcome": "completed",
+  "usage": {
+    "in_tokens": 0,
+    "out_tokens": 0,
+    "cost_krw": 0.0,
+    "llm_sec": 0,
+    "tool_sec": 0,
+    "wait_sec": 0,
+    "api_retries": 0
+  }
+}

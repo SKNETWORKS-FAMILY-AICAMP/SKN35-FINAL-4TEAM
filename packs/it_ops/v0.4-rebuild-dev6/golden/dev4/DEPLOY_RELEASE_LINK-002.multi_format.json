@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "spans": [
+    {
+      "seq": 1,
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-16T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 2,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c0",
+            "type": "function",
+            "function": {
+              "name": "query_releases",
+              "arguments": "{\"repo\": \"acme/order-service\"}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 2,
+      "kind": "tool",
+      "name": "query_releases",
+      "started_at": "2026-12-16T01:00:00+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "repo": "acme/order-service"
+      },
+      "tool_result": "{\n  \"items\": [\n    {\n      \"repo\": \"acme/order-service\",\n      \"sha\": \"c218ab0\",\n      \"tag\": \"v2.0.0\"\n    },\n    {\n      \"repo\": \"acme/order-service\",\n      \"sha\": \"d227ce1\",\n      \"tag\": \"v2.1.0\"\n    },\n    {\n      \"repo\": \"acme/order-service\",\n      \"sha\": \"e239fd2\",\n      \"tag\": \"v2.2.0\"\n    }\n  ]\n}"
+    },
+    {
+      "seq": 3,
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-16T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 2,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "type": "function",
+            "function": {
+              "name": "list_deployments",
+              "arguments": "{\"repo\": \"acme/order-service\", \"environment\": \"production\", \"status\": \"success\"}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 4,
+      "kind": "tool",
+      "name": "list_deployments",
+      "started_at": "2026-12-16T01:00:00+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "repo": "acme/order-service",
+        "environment": "production",
+        "status": "success"
+      },
+      "tool_result": "{\n  \"items\": [\n    {\n      \"environment\": \"production\",\n      \"finished_at\": \"2026-12-10T08:00:00+09:00\",\n      \"id\": \"21\",\n      \"repo\": \"acme/order-service\",\n      \"sha\": \"c218ab0\",\n      \"status\": \"success\",\n      \"version\": \"v2.0.0\"\n    },\n    {\n      \"environment\": \"production\",\n      \"finished_at\": \"2026-12-10T09:00:00+09:00\",\n      \"id\": \"22\",\n      \"repo\": \"acme/order-service\",\n      \"sha\": \"d227ce1\",\n      \"status\": \"success\",\n      \"version\": \"v2.1.0\"\n    }\n  ]\n}"
+    },
+    {
+      "seq": 5,
+      "kind": "llm",
+      "name": "gpt-4.1-mini",
+      "started_at": "2026-12-16T01:00:00+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 2,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "final",
+            "type": "function",
+            "function": {
+              "name": "submit_answer",
+              "arguments": "{\"answer\": {\"status\": \"found\", \"release_tag\": \"v2.1.0\"}}"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "write_intents": [],
+  "final_answer": "{\"status\": \"found\", \"release_tag\": \"v2.1.0\"}",
+  "run_outcome": "completed",
+  "usage": {
+    "in_tokens": 0,
+    "out_tokens": 0,
+    "cost_krw": 0.0,
+    "llm_sec": 0,
+    "tool_sec": 0,
+    "wait_sec": 0,
+    "api_retries": 0
+  }
+}

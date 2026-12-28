@@ -1,0 +1,19 @@
+{
+  "before_content_hash": "sha256:e2fb1f4375ba64412a54ca3c07bbaad3af923388ff6acb2c43a6f04933a583e5",
+  "after_content_hash": "sha256:7946de44fbf80de1e919d1a0f4f197214f3fd2bb845a84a5e553aedfd6b8a636",
+  "changed_tasks": [
+    "MULTI_TARGET_APPROVAL-X001",
+    "MULTI_TARGET_APPROVAL-X002",
+    "MULTI_TARGET_APPROVAL-X003",
+    "MULTI_TARGET_APPROVAL-X004",
+    "MULTI_TARGET_APPROVAL-X005"
+  ],
+  "change": "Request-only Korean particle correction: 확인 현황를 → 확인 현황을; template wording corrected likewise.",
+  "rules_and_expected_values_unchanged": true,
+  "protocol_assets_unchanged": {
+    "practice": "sha256:a1834eaf33aec342bd410a0affda91c557c82302ea4bbacfca8af083f8e7579b",
+    "data": "sha256:a85fbcfa6a0591da54568570772ab72e36364c3c162c25a01fa07e9df9aee5ed",
+    "golden": "sha256:83476719c2fa1ce13162c70a2ebf0a14e8c483dd7a0374150fa96f5b6c86c04e"
+  },
+  "evidence_scope": "All 350 protocol checks reused: server code, manifests, data, policies, goldens, task ids and read plans byte-identical. No new protocol calls claimed."
+}

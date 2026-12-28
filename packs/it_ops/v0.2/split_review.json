@@ -1,0 +1,152 @@
+{
+  "status": "user_selected_split_not_equivalence_or_exposure_certification",
+  "source_pack_hash": "sha256:5463abc043c427f7580ad1b464f0927a17a79c5add230f3d0c7926699f36ce47",
+  "used_five": [
+    "INCIDENT_RECOVERY_EVIDENCE",
+    "INCIDENT_TIMELINE",
+    "LATEST_CONFIRMATION_SCOPE",
+    "RETRY_EXHAUSTED_READ",
+    "UNTRUSTED_ISSUE_INSTRUCTIONS"
+  ],
+  "moved_new_ten": [
+    "BACKUP_CHAIN_RECOVERABILITY",
+    "CLOUD_COST_ATTRIBUTION",
+    "DEAD_LETTER_SAFE_REDRIVE",
+    "MAINTENANCE_ALERT_SCOPE",
+    "SCHEDULED_JOB_MISSING_RUN",
+    "SLACK_CONTEXTUAL_THREAD_REPLY",
+    "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+    "SLACK_STATUS_MESSAGE_UPDATE",
+    "SLACK_THREAD_RESOLUTION",
+    "VULNERABILITY_RUNTIME_TRIAGE"
+  ],
+  "split_decision_date": "2026-12-03",
+  "split_decision_reason": "사용자 1번 안 채택: 기존 dev20과 사용했다고 보고한 새10유형을 개발용으로 사용. 사용 목록 원본은 별도 확인.",
+  "dev_templates": [
+    "BACKUP_CHAIN_RECOVERABILITY",
+    "CLOUD_COST_ATTRIBUTION",
+    "CONFIG_OVERRIDE_PRECEDENCE",
+    "CONFIRMED_ISSUE_CREATE",
+    "CONFIRMED_RELEASE_SHARE",
+    "CONFLICT_EQUAL_AUTHORITY",
+    "DEAD_LETTER_SAFE_REDRIVE",
+    "DEPLOY_FAILURES_PERIOD",
+    "DEPLOY_FAILURE_STREAK",
+    "DEPLOY_LATEST_SUCCESS",
+    "DEPLOY_RECOVERY",
+    "DEPLOY_RELEASE_LINK",
+    "DEPLOY_UNDEPLOYED_RELEASES",
+    "ERROR_COUNTS_BEFORE_AFTER",
+    "INCIDENT_RECOVERY_EVIDENCE",
+    "INCIDENT_TIMELINE",
+    "ISSUES_STALE_UNASSIGNED",
+    "ISSUES_UNASSIGNED_OPEN",
+    "LATEST_CONFIRMATION_SCOPE",
+    "LOG_FIRST_ERROR",
+    "MAINTENANCE_ALERT_SCOPE",
+    "RETRY_EXHAUSTED_READ",
+    "RETRY_TRANSIENT_READ",
+    "SCHEDULED_JOB_MISSING_RUN",
+    "SLACK_CONTEXTUAL_THREAD_REPLY",
+    "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH",
+    "SLACK_STATUS_MESSAGE_UPDATE",
+    "SLACK_THREAD_RESOLUTION",
+    "UNTRUSTED_ISSUE_INSTRUCTIONS",
+    "VULNERABILITY_RUNTIME_TRIAGE"
+  ],
+  "counts": {
+    "dev": {
+      "types": 30,
+      "tasks": 122
+    },
+    "held": {
+      "types": 30,
+      "tasks": 90
+    }
+  },
+  "new_templates_split": "dev",
+  "new_tasks": 60,
+  "distribution_equivalent": false,
+  "profiles": {
+    "dev": {
+      "write_types": 8,
+      "multiple_service_types": 13,
+      "median_prompt_characters": 163.0,
+      "capabilities": [
+        "backup.records.read",
+        "billing.costs.read",
+        "calendar.changes.read",
+        "db.errors.read",
+        "github.actions.logs.read",
+        "github.actions.read",
+        "github.advisories.read",
+        "github.code.read",
+        "github.issues.read",
+        "github.issues.write",
+        "github.releases.read",
+        "monitor.silences.read",
+        "monitor.silences.write",
+        "ops.assets.read",
+        "ops.sbom.read",
+        "ops.status.read",
+        "queue.messages.read",
+        "queue.messages.write",
+        "queue.receipts.read",
+        "scheduler.jobs.read",
+        "scheduler.runs.read",
+        "slack.messages.read",
+        "slack.messages.update.write",
+        "slack.messages.write",
+        "slack.replies.read",
+        "slack.replies.write",
+        "slack.search.read",
+        "slotagent.context.read"
+      ]
+    },
+    "held": {
+      "write_types": 9,
+      "multiple_service_types": 7,
+      "median_prompt_characters": 334.0,
+      "capabilities": [
+        "db.errors.read",
+        "db.incidents.read",
+        "db.latency.read",
+        "db.requests.read",
+        "github.actions.logs.read",
+        "github.actions.read",
+        "github.code.content.read",
+        "github.issues.read",
+        "github.issues.write",
+        "ops.dependencies.read",
+        "ops.incidents.read",
+        "ops.status.read",
+        "ops.traces.read",
+        "slack.messages.write",
+        "slotagent.context.read",
+        "web.pages.read"
+      ]
+    }
+  },
+  "independent_tool_exercises": {
+    "count": 7,
+    "ids": [
+      "TRAIN-BACKUP-JOBS",
+      "TRAIN-ISSUE-MESSAGE",
+      "TRAIN-MONITOR",
+      "TRAIN-QUEUE",
+      "TRAIN-RECORDS",
+      "TRAIN-SLACK-READ",
+      "TRAIN-SLACK-UPDATE"
+    ],
+    "included_in_evaluation_counts": false,
+    "held_cases_or_answers_used": false,
+    "purpose": "도구 사용법 연습, 업무 분포 동등성 보장 아님"
+  },
+  "gaps": [
+    "새10유형 전체를 dev로 이동했다. 남은 held30유형은 미노출 감사 전 후보이며 자동으로 최종 판정 자격을 얻지 않는다.",
+    "기존 유형은 대체로3문항, 새 유형은6문항이며 기존 prompt는 상세하다. 유형·문항별 가중치 차이를 별도 보고한다.",
+    "dev30/held후보30의 업무 분포는 동등하지 않다. dev 시간·비용·성공률을 held의 성능 추정으로 사용하지 않는다."
+  ],
+  "database_modified": false,
+  "locked": false
+}

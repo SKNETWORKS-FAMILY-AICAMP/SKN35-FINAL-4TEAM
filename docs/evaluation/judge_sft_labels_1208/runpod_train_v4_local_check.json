@@ -1,0 +1,53 @@
+{
+  "zip": "C:\\study\\SKN35-FINAL-4TEAM\\docs\\evaluation\\judge_sft_labels_1208\\runpod_train_v4.zip",
+  "bytes": 710802,
+  "sha256": "e940e1783f6bbb53385b295ca8fd5166cfc84d659ebbee052d1a11937e06da2d",
+  "counts": {
+    "train": 603,
+    "validation": 142,
+    "test": 48
+  },
+  "selection_rule": "maximum generated validation result_class answer accuracy; invalid/undecidable is wrong; ties keep earliest epoch; other questions and first-failure reported; no held/test data used for selection",
+  "gpu_started": false,
+  "cpu_mask_check": {
+    "examples_checked": 793,
+    "native_render_and_tokens_unchanged": true,
+    "target_json_and_eos_exact": true,
+    "trainer_labels_match_assistant_mask": true,
+    "prompt_labels_all_minus_100": true,
+    "zero_supervision_examples": 0,
+    "batch_rows_checked": 793,
+    "padding_tokens_checked": 441722,
+    "padding_labels_all_minus_100": true,
+    "truncation_applied": false
+  },
+  "lengths": {
+    "train": {
+      "examples": 603,
+      "min": 1833,
+      "median": 3049.0,
+      "p95_nearest_rank": 3907,
+      "max": 4553,
+      "max_prompt_tokens": 4441,
+      "max_supervised_tokens": 112
+    },
+    "validation": {
+      "examples": 142,
+      "min": 1940,
+      "median": 2965.5,
+      "p95_nearest_rank": 3759,
+      "max": 3905,
+      "max_prompt_tokens": 3822,
+      "max_supervised_tokens": 109
+    },
+    "test": {
+      "examples": 48,
+      "min": 2016,
+      "median": 2986.5,
+      "p95_nearest_rank": 3706,
+      "max": 3780,
+      "max_prompt_tokens": 3732,
+      "max_supervised_tokens": 51
+    }
+  }
+}

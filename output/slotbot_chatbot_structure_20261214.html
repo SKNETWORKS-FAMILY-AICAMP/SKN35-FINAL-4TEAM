@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>SlotAgent 챗봇 구조 (2026-12-14)</title>
+<style>
+  :root { --ink:#1c2430; --muted:#667085; --line:#d0d5dd; --blue:#1d4ed8; --blue-bg:#eef4ff;
+          --gray-bg:#f4f5f7; --green:#067647; --green-bg:#ecfdf3; --amber:#b54708; --amber-bg:#fffaeb; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:32px 28px 56px; background:#f8f9fb; color:var(--ink);
+         font-family:"Segoe UI","Malgun Gothic",system-ui,sans-serif; }
+  main { max-width:1180px; margin:0 auto; }
+  h1 { font-size:24px; margin:0 0 6px; letter-spacing:-.02em; }
+  .sub { color:var(--muted); font-size:13px; margin:0 0 18px; }
+  .legend { display:flex; gap:18px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-bottom:22px; }
+  .legend span { display:inline-flex; align-items:center; gap:6px; }
+  .swatch { width:22px; height:0; border-top:2px solid var(--ink); }
+  .swatch.dash { border-top:2px dashed var(--amber); }
+  .lane { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+  .lane-label { font-size:11px; letter-spacing:.14em; color:var(--muted); font-weight:700; margin:0 0 8px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px 14px; min-height:104px; }
+  .card h3 { font-size:13px; margin:0 0 6px; }
+  .card p { margin:0; font-size:12px; line-height:1.55; color:#344054; }
+  .card code { font-size:11.5px; background:var(--gray-bg); padding:1px 4px; border-radius:4px; }
+  .card .tag { display:inline-block; font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:999px;
+               margin-bottom:7px; }
+  .t-blue { background:var(--blue-bg); color:var(--blue); }
+  .t-gray { background:var(--gray-bg); color:#475467; }
+  .t-green { background:var(--green-bg); color:var(--green); }
+  .t-amber { background:var(--amber-bg); color:var(--amber); }
+  .dashed { border:1.5px dashed var(--amber); background:#fffdf7; }
+  .arrows { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; height:34px; }
+  .arrows div { text-align:center; color:#98a2b3; font-size:16px; line-height:34px; }
+  .arrows div.off { color:transparent; }
+  .band { background:var(--gray-bg); border-radius:10px; padding:8px 12px; font-size:11.5px; color:#475467;
+          margin:2px 0 14px; }
+  .router { margin-top:30px; border:1.5px dashed var(--amber); background:#fffdf7; border-radius:12px; padding:18px 20px; }
+  .router h2 { font-size:16px; margin:0 0 4px; }
+  .router .note { font-size:12px; color:var(--amber); margin:0 0 16px; }
+  .flow { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; align-items:stretch; }
+  .step { background:#fff; border:1px solid #e4e7ec; border-radius:9px; padding:10px 12px; }
+  .step b { display:block; font-size:12px; margin-bottom:4px; }
+  .step span { font-size:11.5px; color:#475467; line-height:1.5; display:block; }
+  .step .no { font-size:10px; color:var(--muted); }
+  .link { text-align:center; color:var(--amber); font-size:16px; align-self:center; }
+  .foot { margin-top:26px; display:grid; grid-template-columns:1.15fr 1fr; gap:22px; }
+  .box { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .box h3 { font-size:13px; margin:0 0 8px; }
+  .box p, .box li { font-size:12px; line-height:1.6; color:#344054; }
+  .box ul { margin:0; padding-left:18px; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid #eaecf0; vertical-align:top; }
+  th { color:var(--muted); font-weight:600; background:#fcfcfd; }
+  .analogy { margin-top:22px; background:var(--blue-bg); border:1px solid #c7d7fe; border-radius:10px;
+             padding:14px 16px; font-size:12.5px; line-height:1.7; color:#1e3a8a; }
+  .analogy b { color:#1e40af; }
+</style>
+</head>
+<body>
+<main>
+  <h1>SlotBot 챗봇 구조</h1>
+  <p class="sub">2026-12-14 현재 코드 기준 · 실선은 지금 실제로 연결된 길, 점선은 새로 만들었지만 아직 화면·API에 연결하지 않은 것</p>
+
+  <div class="legend">
+    <span><i class="swatch"></i> 지금 동작 중</span>
+    <span><i class="swatch dash"></i> 새로 만든 P0 라우터 (미연결)</span>
+    <span>회색 점선 = 아직 없는 기능</span>
+  </div>
+
+  <!-- 1. 화면 -->
+  <p class="lane-label">① 사용자가 보는 화면</p>
+  <div class="lane">
+    <div class="card">
+      <span class="tag t-gray">데모</span>
+      <h3>DemoChat · <code>/</code> 첫 화면</h3>
+      <p>오른쪽 아래 “SlotBot에게 묻기” 버튼. <b>예시 답변</b>이라고 표시된 안내용 위젯.</p>
+    </div>
+    <div class="card">
+      <span class="tag t-blue">실사용</span>
+      <h3>PilotChat · <code>/live</code></h3>
+      <p>“무엇을 비교하고 싶나요?” → 목표 확인 → 계획 승인 → 실험 초안 저장.</p>
+    </div>
+    <div class="card">
+      <span class="tag t-blue">실사용</span>
+      <h3>ResultChat · <code>/?experiment=7</code></h3>
+      <p>결과 화면의 “SlotBot에게 묻기”. 질문 1건마다 조회 1건, 이전 질문을 기억하지 않음.</p>
+    </div>
+    <div class="card dashed" style="display:flex;align-items:center;justify-content:center;text-align:center">
+      <p style="color:var(--amber)">가이드 챗봇<br><small>(사용법·용어 안내)<br>아직 없음 · P1 예정</small></p>
+    </div>
+  </div>
+
+  <div class="arrows"><div>↓</div><div>↓</div><div>↓</div><div class="off">↓</div></div>
+
+  <!-- 2. 연결 -->
+  <p class="lane-label">② 서버로 가는 길 (API)</p>
+  <div class="lane">
+    <div class="card">
+      <h3>서버 호출 없음</h3>
+      <p>브라우저 안 <code>if</code>문이 문장을 그대로 출력. 네트워크 요청 0건.</p>
+    </div>
+    <div class="card">
+      <h3><code>POST /api/chat/threads</code></h3>
+      <p><code>POST /api/chat/threads/{id}/answers</code><br>승인·거절 응답을 그래프에 재개.</p>
+    </div>
+    <div class="card">
+      <h3><code>POST /api/chat/experiments/{id}/questions</code></h3>
+      <p>질문 문자열 하나만 전달. 대화 ID·이력은 없음.</p>
+    </div>
+    <div class="card dashed"><p style="color:var(--amber)">—</p></div>
+  </div>
+
+  <div class="arrows"><div>↓</div><div>↓</div><div>↓</div><div class="off">↓</div></div>
+
+  <!-- 3. 로직 -->
+  <p class="lane-label">③ 안에서 실제로 답을 만드는 곳</p>
+  <div class="lane">
+    <div class="card">
+      <span class="tag t-gray">정규식</span>
+      <h3><code>demo-chat.tsx</code></h3>
+      <p>“판정”, “비용”, “안전” 같은 단어를 찾아 미리 써 둔 문장 5개 중 하나를 고름.</p>
+    </div>
+    <div class="card">
+      <span class="tag t-blue">LangGraph + LLM</span>
+      <h3><code>orchestrator/graph.py</code><br><code>brain.py</code></h3>
+      <p>LLM이 목표를 해석하고 후보를 고름. 승인 지점(<code>interrupt</code>)에서 멈췄다가 사용자 확인 후 초안 저장.</p>
+    </div>
+    <div class="card">
+      <span class="tag t-blue">규칙 조회</span>
+      <h3><code>chatbot/results.py</code></h3>
+      <p>키워드로 주제를 고르고 → 고정 SQL 조회 → 숫자·판정을 문자열로 조립. LLM 없음.</p>
+    </div>
+    <div class="card dashed"><p style="color:var(--amber)">—</p></div>
+  </div>
+
+  <div class="arrows"><div>↓</div><div>↓</div><div>↓</div><div class="off">↓</div></div>
+
+  <!-- 4. 데이터 -->
+  <p class="lane-label">④ 읽고 쓰는 데이터</p>
+  <div class="lane">
+    <div class="card"><h3>없음 (mock)</h3><p>화면에 넣어 둔 예시 숫자만 사용.</p></div>
+    <div class="card">
+      <h3>체크포인트 + 등록 API</h3>
+      <p>Postgres <code>orchestrator</code> 스키마에 대화 상태 저장. 후보·계획은 기존 실험 API 사용.</p>
+    </div>
+    <div class="card">
+      <h3>실험 결과 테이블</h3>
+      <p><code>sa_analyses</code> · <code>sa_comparisons</code> · <code>sa_reports</code> · <code>sa_trial_grades</code> · <code>sa_trials</code> · <code>sa_spans</code></p>
+    </div>
+    <div class="card dashed"><p style="color:var(--amber)">—</p></div>
+  </div>
+  <div class="band">즉, 지금은 <b>이름만 같은 챗봇 3개</b>입니다. 입력·기억·답변 근거·데이터 경로가 모두 다릅니다.</div>
+
+  <!-- 새 라우터 -->
+  <section class="router">
+    <h2>새로 만든 P0 라우터 · <code>chatbot/router.py</code></h2>
+    <p class="note">테스트 49건은 통과했지만, 아직 어떤 화면·API에도 연결하지 않았습니다. (배선은 다음 작업)</p>
+    <div class="flow">
+      <div class="step"><span class="no">1</span><b>classify</b><span>질문 → 의도(result·status·guide·prep·범위 밖)<br>규칙 먼저, 비면 LLM</span></div>
+      <div class="link">→</div>
+      <div class="step"><span class="no">2</span><b>resolve</b><span>“그 후보” 같은 말을 이전 대화에서 복원<br>실험·후보·조회 항목 결정</span></div>
+      <div class="link">→</div>
+      <div class="step"><span class="no">3</span><b>dispatch → compose</b><span>의도별 조회를 순서대로 실행<br>여러 의도면 한 답에 합침</span></div>
+    </div>
+  </section>
+
+  <div class="foot">
+    <div class="box">
+      <h3>챗봇별 차이 한눈에</h3>
+      <table>
+        <tr><th>구분</th><th>데모</th><th>준비</th><th>결과</th></tr>
+        <tr><td>기억</td><td>없음</td><td>승인 단계만</td><td>없음</td></tr>
+        <tr><td>답변 근거</td><td>하드코딩</td><td>등록 후보·계획 API</td><td>저장된 분석·리포트</td></tr>
+        <tr><td>LLM</td><td>없음</td><td>목표 해석·후보 선택</td><td>없음</td></tr>
+        <tr><td>쓰기</td><td>없음</td><td>승인 후 초안 저장</td><td>없음(읽기 전용)</td></tr>
+      </table>
+    </div>
+    <div class="box">
+      <h3>라우터가 연결되면 바뀌는 것</h3>
+      <ul>
+        <li>화면 3개 → <b>SlotBot 하나</b>로 질문 창구 통일</li>
+        <li>“아까 그 후보는?” 같은 <b>후속 질문</b> 처리</li>
+        <li>“결과 요약하고 사용법도” 같은 <b>복합 질문</b> 처리</li>
+        <li>가이드(사용법·용어) 질문은 문서 근거로 안내</li>
+        <li>실험 준비는 지금 그래프로 <b>그대로 넘김</b>(승인 로직 유지)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="analogy">
+    <b>비유하면</b> — 지금은 매장에 계산대가 3개 있는데, 손님은 어느 계산대가 자기 용건을 처리하는지 모릅니다.
+    데모 계산대는 진짜 계산을 안 하고, 준비 계산대는 주문 접수만, 결과 계산대는 영수증 조회만 합니다.
+    새 라우터는 <b>입구의 안내데스크</b>예요. 손님 질문을 한 번에 받아 “이건 준비 계산대, 이건 결과 계산대”로 나눠 보내고,
+    답이 여러 개면 하나로 합쳐 돌려줍니다. 지금은 안내데스크를 지었지만 아직 매장에 연결하지 않은 상태입니다.
+  </div>
+</main>
+</body>
+</html>

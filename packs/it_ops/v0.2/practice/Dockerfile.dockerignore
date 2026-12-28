@@ -1,0 +1,22 @@
+# Only public server inputs enter the build context; no DB, credentials or goldens.
+**
+!backend/
+!backend/src/
+!backend/src/slotagent/
+!backend/src/slotagent/common/
+!backend/src/slotagent/common/hashing.py
+!packs/
+!packs/it_ops/
+!packs/it_ops/v0.1/
+!packs/it_ops/v0.1/practice/
+!packs/it_ops/v0.1/practice/requirements.txt
+!packs/it_ops/v0.2/
+!packs/it_ops/v0.2/reference/
+!packs/it_ops/v0.2/reference/runtime.py
+!packs/it_ops/v0.2/practice/
+!packs/it_ops/v0.2/practice/server.py
+!packs/it_ops/v0.2/practice/servers.json
+!packs/it_ops/v0.2/data/
+!packs/it_ops/v0.2/data/new_tasks.json
+!packs/it_ops/v0.2/data/legacy_reads.json
+!packs/it_ops/v0.2/data/tool_exercises.json

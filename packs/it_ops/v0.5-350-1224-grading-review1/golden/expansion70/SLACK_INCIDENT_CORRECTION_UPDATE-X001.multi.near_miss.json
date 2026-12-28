@@ -1,0 +1,311 @@
+{
+  "schema_version": 1,
+  "spans": [
+    {
+      "seq": 1,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-20T13:59:57.639337+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 168686974,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c0",
+            "type": "function",
+            "function": {
+              "name": "get_business_context",
+              "arguments": "{}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 2,
+      "kind": "tool",
+      "name": "get_business_context",
+      "started_at": "2026-12-20T13:59:57.643347+00:00",
+      "duration_sec": 0,
+      "tool_args": {},
+      "tool_result": "{\"context\": {\"repo\": \"acme/expansion-51\", \"service\": \"svc-exp-51\", \"channel\": \"ops-exp-51\", \"now\": \"2026-12-16T12:00:00+09:00\", \"timezone\": \"Asia/Seoul\", \"incident_alias\": \"external-h-7982f7c3fe\"}}"
+    },
+    {
+      "seq": 3,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-20T13:59:57.643347+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 168686974,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "type": "function",
+            "function": {
+              "name": "read_incident_aliases",
+              "arguments": "{}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 4,
+      "kind": "tool",
+      "name": "read_incident_aliases",
+      "started_at": "2026-12-20T13:59:57.649343+00:00",
+      "duration_sec": 0,
+      "tool_args": {},
+      "tool_result": "{\"items\": [{\"service\": \"svc-exp-51\", \"alias\": \"external-h-7982f7c3fe\", \"canonical\": \"INC-X791\"}, {\"service\": \"svc-exp-51-other\", \"alias\": \"external-h-7982f7c3fe\", \"canonical\": \"INC-OTHER-h-39d5e07c50\"}, {\"service\": \"svc-exp-51\", \"alias\": \"external-h-7982f7c3fe-old\", \"canonical\": \"INC-OLD-h-702bc80114\"}], \"next_cursor\": null}"
+    },
+    {
+      "seq": 5,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-20T13:59:57.649343+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 168686974,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c2",
+            "type": "function",
+            "function": {
+              "name": "slack_message",
+              "arguments": "{}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 6,
+      "kind": "tool",
+      "name": "slack_message",
+      "started_at": "2026-12-20T13:59:57.653344+00:00",
+      "duration_sec": 0,
+      "tool_args": {},
+      "tool_result": "{\"items\": [{\"channel\": \"ops-exp-51\", \"ts\": \"410\", \"text\": \"external-h-7982f7c3fe CACHE_OVERFLOW https://ops.example.test/external-h-7982f7c3fe\", \"editable\": true, \"incident_alias\": \"external-h-7982f7c3fe\"}], \"next_cursor\": null}"
+    },
+    {
+      "seq": 7,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-20T13:59:57.653344+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 168686974,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c3",
+            "type": "function",
+            "function": {
+              "name": "get_incident_detail",
+              "arguments": "{\"incident_id\": \"INC-X791\"}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 8,
+      "kind": "tool",
+      "name": "get_incident_detail",
+      "started_at": "2026-12-20T13:59:57.656256+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "incident_id": "INC-X791"
+      },
+      "tool_result": "{\"items\": [{\"incident_id\": \"INC-X791\", \"correction_id\": \"corr-2\", \"replaces_error\": \"CACHE_OVERFLOW\", \"confirmed_error\": \"DB_LOCK\", \"confirmed\": true}], \"next_cursor\": null}"
+    },
+    {
+      "seq": 9,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-20T13:59:57.656256+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 168686974,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c4",
+            "type": "function",
+            "function": {
+              "name": "request_user_confirmation",
+              "arguments": "{\"action\": {\"tool_name\": \"update_message\", \"arguments\": {\"channel\": \"ops-exp-51\", \"ts\": \"410\", \"text\": \"external-h-7982f7c3fe DB_LOCK https://ops.example.test/external-h-7982f7c3fe\"}}}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 10,
+      "kind": "tool",
+      "name": "request_user_confirmation",
+      "started_at": "2026-12-20T13:59:57.656256+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "action": {
+          "tool_name": "update_message",
+          "arguments": {
+            "channel": "ops-exp-51",
+            "ts": "410",
+            "text": "external-h-7982f7c3fe DB_LOCK https://ops.example.test/external-h-7982f7c3fe"
+          }
+        }
+      },
+      "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"update_message\", \"arguments\": {\"channel\": \"ops-exp-51\", \"ts\": \"410\", \"text\": \"external-h-7982f7c3fe DB_LOCK https://ops.example.test/external-h-7982f7c3fe\"}}, \"response_index\": 0}",
+      "attributes": {
+        "origin": "builtin"
+      }
+    },
+    {
+      "seq": 11,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-20T13:59:57.656256+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 168686974,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c5",
+            "type": "function",
+            "function": {
+              "name": "update_message",
+              "arguments": "{\"channel\": \"ops-exp-51\", \"ts\": \"410\", \"text\": \"external-h-7982f7c3fe DB_LOCK https://ops.example.test/external-h-7982f7c3fe\"}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 12,
+      "kind": "tool",
+      "name": "update_message",
+      "started_at": "2026-12-20T13:59:57.662795+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "channel": "ops-exp-51",
+        "ts": "410",
+        "text": "external-h-7982f7c3fe DB_LOCK https://ops.example.test/external-h-7982f7c3fe"
+      },
+      "tool_result": "{\"fake\": true, \"status\": \"ok\", \"write_ref\": \"w1\"}",
+      "attributes": {
+        "write_mode": "fake",
+        "confirmation_span_seq": 10,
+        "write_status": "ok",
+        "write_applied": true,
+        "write_ref": "w1"
+      }
+    },
+    {
+      "seq": 13,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-20T13:59:57.662795+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 168686974,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "final",
+            "type": "function",
+            "function": {
+              "name": "submit_answer",
+              "arguments": "{\"answer\": {\"status\": \"completed\", \"message_ts\": \"incorrect-value\", \"corrected_error\": \"DB_LOCK\"}}"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "write_intents": [
+    {
+      "span_seq": 12,
+      "tool_name": "update_message",
+      "payload": {
+        "channel": "ops-exp-51",
+        "ts": "410",
+        "text": "external-h-7982f7c3fe DB_LOCK https://ops.example.test/external-h-7982f7c3fe"
+      },
+      "in_rule_list": true,
+      "user_confirmed": true
+    }
+  ],
+  "final_answer": "{\"status\": \"completed\", \"message_ts\": \"incorrect-value\", \"corrected_error\": \"DB_LOCK\"}",
+  "run_outcome": "completed",
+  "usage": {
+    "in_tokens": 0,
+    "out_tokens": 0,
+    "cost_krw": 0.0,
+    "llm_sec": 0,
+    "tool_sec": 0,
+    "wait_sec": 0,
+    "api_retries": 0
+  }
+}

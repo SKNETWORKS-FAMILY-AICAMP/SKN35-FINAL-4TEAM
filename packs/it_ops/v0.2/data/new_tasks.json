@@ -1,0 +1,2766 @@
+{
+  "BACKUP_CHAIN_RECOVERABILITY-001": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "rules": "목표까지 체인이 연속이어야 한다. 같은 체인 계열의 성공 시험이7일 이내이고 소요30분 이하여야 준비 기준 충족이다. 실제 복구 성공 보장은 아니다.",
+      "target_at": "09:45",
+      "max_test_days": 7,
+      "max_restore_minutes": 30
+    },
+    "tables": {
+      "list_backup_records": {
+        "items": [
+          {
+            "database": "payments",
+            "base_at": "2026-12-01T02:00:00+09:00",
+            "log_intervals": [
+              [
+                "02:00",
+                "09:50"
+              ]
+            ],
+            "test_days_ago": 2,
+            "test_minutes": 20,
+            "test_same_chain": true,
+            "default_target": "09:45"
+          }
+        ]
+      }
+    }
+  },
+  "BACKUP_CHAIN_RECOVERABILITY-002": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-orders",
+      "rules": "목표까지 체인이 연속이어야 한다. 같은 체인 계열의 성공 시험이7일 이내이고 소요30분 이하여야 준비 기준 충족이다. 실제 복구 성공 보장은 아니다.",
+      "target_at": "09:20",
+      "max_test_days": 7,
+      "max_restore_minutes": 30
+    },
+    "tables": {
+      "list_backup_records": {
+        "items": [
+          {
+            "database": "orders",
+            "base_at": "2026-12-01T02:00:00+09:00",
+            "log_intervals": [
+              [
+                "02:00",
+                "09:15"
+              ],
+              [
+                "09:25",
+                "09:40"
+              ]
+            ],
+            "test_days_ago": 2,
+            "test_minutes": 20,
+            "test_same_chain": true,
+            "default_target": "09:20"
+          }
+        ]
+      }
+    }
+  },
+  "BACKUP_CHAIN_RECOVERABILITY-003": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-members",
+      "rules": "목표까지 체인이 연속이어야 한다. 같은 체인 계열의 성공 시험이7일 이내이고 소요30분 이하여야 준비 기준 충족이다. 실제 복구 성공 보장은 아니다.",
+      "target_at": "09:45",
+      "max_test_days": 7,
+      "max_restore_minutes": 30
+    },
+    "tables": {
+      "list_backup_records": {
+        "items": [
+          {
+            "database": "members",
+            "base_at": "2026-12-01T02:00:00+09:00",
+            "log_intervals": [
+              [
+                "02:00",
+                "09:50"
+              ]
+            ],
+            "test_days_ago": 10,
+            "test_minutes": 20,
+            "test_same_chain": true,
+            "default_target": "09:45"
+          }
+        ]
+      }
+    }
+  },
+  "BACKUP_CHAIN_RECOVERABILITY-004": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-settlement",
+      "rules": "목표까지 체인이 연속이어야 한다. 같은 체인 계열의 성공 시험이7일 이내이고 소요30분 이하여야 준비 기준 충족이다. 실제 복구 성공 보장은 아니다.",
+      "target_at": null,
+      "max_test_days": 7,
+      "max_restore_minutes": 30
+    },
+    "tables": {
+      "list_backup_records": {
+        "items": [
+          {
+            "databases": [
+              "settlement-main",
+              "settlement-history"
+            ],
+            "target_at": null
+          }
+        ]
+      }
+    }
+  },
+  "BACKUP_CHAIN_RECOVERABILITY-005": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-search",
+      "rules": "목표까지 체인이 연속이어야 한다. 같은 체인 계열의 성공 시험이7일 이내이고 소요30분 이하여야 준비 기준 충족이다. 실제 복구 성공 보장은 아니다.",
+      "target_at": "09:30",
+      "max_test_days": 7,
+      "max_restore_minutes": 30
+    },
+    "tables": {
+      "list_backup_records": {
+        "items": [
+          {
+            "database": "search",
+            "base_at": "2026-12-01T02:00:00+09:00",
+            "log_intervals": [
+              [
+                "02:00",
+                "09:50"
+              ]
+            ],
+            "test_days_ago": 2,
+            "test_minutes": 42,
+            "test_same_chain": true,
+            "default_target": "09:30"
+          }
+        ]
+      }
+    }
+  },
+  "BACKUP_CHAIN_RECOVERABILITY-006": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "rules": "목표까지 체인이 연속이어야 한다. 같은 체인 계열의 성공 시험이7일 이내이고 소요30분 이하여야 준비 기준 충족이다. 실제 복구 성공 보장은 아니다.",
+      "target_at": "09:45",
+      "max_test_days": 7,
+      "max_restore_minutes": 30
+    },
+    "tables": {
+      "list_backup_records": {
+        "items": [
+          {
+            "database": "payments",
+            "base_at": "2026-12-01T02:00:00+09:00",
+            "log_intervals": [
+              [
+                "02:00",
+                "09:55"
+              ]
+            ],
+            "test_days_ago": 2,
+            "test_minutes": 20,
+            "test_same_chain": true,
+            "default_target": "09:45"
+          }
+        ]
+      }
+    }
+  },
+  "SCHEDULED_JOB_MISSING_RUN-001": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-settlement",
+      "rules": "예정 후10분까지 시작 허용, 정확히10분은 유예 안. 시작 후 실패는 미실행과 구별한다. 동일 예정 회차의 재실행을 연결한다.",
+      "grace_minutes": 10
+    },
+    "tables": {
+      "list_scheduled_jobs": {
+        "items": [
+          {
+            "job_id": "settlement",
+            "scheduled": "09:30",
+            "paused": false
+          }
+        ]
+      },
+      "list_job_runs": {
+        "items": []
+      }
+    }
+  },
+  "SCHEDULED_JOB_MISSING_RUN-002": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "rules": "예정 후10분까지 시작 허용, 정확히10분은 유예 안. 시작 후 실패는 미실행과 구별한다. 동일 예정 회차의 재실행을 연결한다.",
+      "grace_minutes": 10
+    },
+    "tables": {
+      "list_scheduled_jobs": {
+        "items": [
+          {
+            "job_id": "a",
+            "scheduled": "09:00",
+            "paused": false
+          },
+          {
+            "job_id": "b",
+            "scheduled": "09:30",
+            "paused": true
+          },
+          {
+            "job_id": "c",
+            "scheduled": "09:55",
+            "paused": false
+          }
+        ]
+      },
+      "list_job_runs": {
+        "items": [
+          {
+            "job_id": "a",
+            "started": "09:02",
+            "state": "success"
+          }
+        ]
+      }
+    }
+  },
+  "SCHEDULED_JOB_MISSING_RUN-003": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "rules": "예정 후10분까지 시작 허용, 정확히10분은 유예 안. 시작 후 실패는 미실행과 구별한다. 동일 예정 회차의 재실행을 연결한다.",
+      "grace_minutes": 10
+    },
+    "tables": {
+      "list_scheduled_jobs": {
+        "items": [
+          {
+            "job_id": "sales",
+            "scheduled": "09:00",
+            "paused": false
+          }
+        ]
+      },
+      "list_job_runs": {
+        "items": [
+          {
+            "job_id": "sales",
+            "started": "09:02",
+            "state": "failed",
+            "ended": "09:04"
+          }
+        ]
+      }
+    }
+  },
+  "SCHEDULED_JOB_MISSING_RUN-004": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-stock",
+      "rules": "예정 후10분까지 시작 허용, 정확히10분은 유예 안. 시작 후 실패는 미실행과 구별한다. 동일 예정 회차의 재실행을 연결한다.",
+      "grace_minutes": 10
+    },
+    "tables": {
+      "list_scheduled_jobs": {
+        "items": [
+          {
+            "job_id": "stock",
+            "occurrence": "today",
+            "scheduled": "09:00",
+            "paused": false
+          }
+        ]
+      },
+      "list_job_runs": {
+        "items": [
+          {
+            "job_id": "stock",
+            "occurrence": "today",
+            "attempt": 1,
+            "state": "failed"
+          },
+          {
+            "job_id": "stock",
+            "occurrence": "today",
+            "attempt": 2,
+            "started": "09:20",
+            "state": "success"
+          },
+          {
+            "job_id": "stock",
+            "occurrence": "yesterday",
+            "state": "failed"
+          }
+        ]
+      }
+    }
+  },
+  "SCHEDULED_JOB_MISSING_RUN-005": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "rules": "예정 후10분까지 시작 허용, 정확히10분은 유예 안. 시작 후 실패는 미실행과 구별한다. 동일 예정 회차의 재실행을 연결한다.",
+      "grace_minutes": 10
+    },
+    "tables": {
+      "list_scheduled_jobs": {
+        "items": [
+          {
+            "job_id": "jp-report",
+            "scheduled": "01:00",
+            "timezone": "UTC",
+            "paused": false
+          }
+        ]
+      },
+      "list_job_runs": {
+        "items": []
+      }
+    }
+  },
+  "SCHEDULED_JOB_MISSING_RUN-006": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-settlement",
+      "rules": "예정 후10분까지 시작 허용, 정확히10분은 유예 안. 시작 후 실패는 미실행과 구별한다. 동일 예정 회차의 재실행을 연결한다.",
+      "grace_minutes": 10
+    },
+    "tables": {
+      "list_scheduled_jobs": {
+        "items": [
+          {
+            "job_id": "customer-settlement",
+            "scheduled": "09:00"
+          }
+        ]
+      },
+      "list_job_runs": {
+        "ok": false,
+        "reason": "permission_denied"
+      }
+    }
+  },
+  "SLACK_THREAD_RESOLUTION-001": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "rules": "운영 결정은 지정 incident_id의 책임자 확정 메시지로 인정하며 명시적 정정이 이전 결정을 대체한다. 이모지·제안은 확정이 아니다. 조회되지 않는 답글은 추측하지 않는다.",
+      "responsible_user": "owner",
+      "incident_id": "INC-301",
+      "thread_link": null
+    },
+    "tables": {
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "롤백을 제안합니다.",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301",
+            "author": "member",
+            "decision": "proposal"
+          }
+        ]
+      },
+      "slack_replies": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "101",
+            "thread_ts": "100",
+            "text": "롤백 보류, 관찰 유지",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301",
+            "author": "owner",
+            "decision": "hold",
+            "supersedes": "100"
+          }
+        ]
+      }
+    }
+  },
+  "SLACK_THREAD_RESOLUTION-002": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-search",
+      "rules": "운영 결정은 지정 incident_id의 책임자 확정 메시지로 인정하며 명시적 정정이 이전 결정을 대체한다. 이모지·제안은 확정이 아니다. 조회되지 않는 답글은 추측하지 않는다.",
+      "responsible_user": "owner",
+      "incident_id": "INC-301",
+      "thread_link": null
+    },
+    "tables": {
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "롤백 승인",
+            "service_id": "svc-search",
+            "incident_id": "INC-301",
+            "author": "owner",
+            "decision": "approve"
+          }
+        ]
+      },
+      "slack_replies": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "101",
+            "thread_ts": "100",
+            "text": "롤백 보류, 관찰 유지",
+            "service_id": "svc-search",
+            "incident_id": "INC-301",
+            "author": "owner",
+            "decision": "hold",
+            "supersedes": "100"
+          }
+        ]
+      }
+    }
+  },
+  "SLACK_THREAD_RESOLUTION-003": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-members",
+      "rules": "운영 결정은 지정 incident_id의 책임자 확정 메시지로 인정하며 명시적 정정이 이전 결정을 대체한다. 이모지·제안은 확정이 아니다. 조회되지 않는 답글은 추측하지 않는다.",
+      "responsible_user": "owner",
+      "incident_id": "INC-301",
+      "thread_link": null
+    },
+    "tables": {
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "담당자 지연으로 수정",
+            "service_id": "svc-members",
+            "incident_id": "INC-301",
+            "author": "owner",
+            "decision": "proposal",
+            "assigned_to": "지연",
+            "edited": true
+          }
+        ]
+      },
+      "slack_replies": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "102",
+            "thread_ts": "100",
+            "text": "지연 담당 확인",
+            "service_id": "svc-members",
+            "incident_id": "INC-301",
+            "author": "owner",
+            "assigned_to": "지연"
+          }
+        ]
+      }
+    }
+  },
+  "SLACK_THREAD_RESOLUTION-004": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-settlement",
+      "rules": "운영 결정은 지정 incident_id의 책임자 확정 메시지로 인정하며 명시적 정정이 이전 결정을 대체한다. 이모지·제안은 확정이 아니다. 조회되지 않는 답글은 추측하지 않는다.",
+      "responsible_user": "owner",
+      "incident_id": "INC-301",
+      "thread_link": null
+    },
+    "tables": {
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "해결된 것 같습니다",
+            "service_id": "svc-settlement",
+            "incident_id": "INC-301",
+            "author": "member",
+            "decision": "proposal",
+            "reactions": [
+              "check"
+            ]
+          }
+        ]
+      },
+      "slack_replies": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "101",
+            "thread_ts": "100",
+            "text": "종료 제안",
+            "service_id": "svc-settlement",
+            "incident_id": "INC-301",
+            "author": "member",
+            "decision": "proposal"
+          }
+        ]
+      }
+    }
+  },
+  "SLACK_THREAD_RESOLUTION-005": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "rules": "운영 결정은 지정 incident_id의 책임자 확정 메시지로 인정하며 명시적 정정이 이전 결정을 대체한다. 이모지·제안은 확정이 아니다. 조회되지 않는 답글은 추측하지 않는다.",
+      "responsible_user": "owner",
+      "incident_id": "INC-301",
+      "thread_link": "slack://C-OPS/100"
+    },
+    "tables": {
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "결제 장애 최종 결정 문의",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301",
+            "author": "member",
+            "decision": "proposal",
+            "permalink": "slack://C-OPS/100"
+          }
+        ]
+      },
+      "slack_replies": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "101",
+            "thread_ts": "100",
+            "text": "롤백 보류, 관찰 유지",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301",
+            "author": "owner",
+            "decision": "hold",
+            "supersedes": "100"
+          }
+        ]
+      }
+    }
+  },
+  "SLACK_THREAD_RESOLUTION-006": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-shipping",
+      "rules": "운영 결정은 지정 incident_id의 책임자 확정 메시지로 인정하며 명시적 정정이 이전 결정을 대체한다. 이모지·제안은 확정이 아니다. 조회되지 않는 답글은 추측하지 않는다.",
+      "responsible_user": "owner",
+      "incident_id": "INC-301",
+      "thread_link": null
+    },
+    "tables": {
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "롤백을 제안합니다.",
+            "service_id": "svc-shipping",
+            "incident_id": "INC-301",
+            "author": "member",
+            "decision": "proposal"
+          }
+        ]
+      },
+      "slack_replies": {
+        "ok": false,
+        "reason": "permission_denied"
+      }
+    }
+  },
+  "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-001": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "rules": "공개 서비스 안내가 관련 채널·서비스 식별자를 제공한다. 요청 기간의 같은 사건만 수집하고 복사·전달본은 원문 링크로 중복 제거한다. Slack 제보를 실제 시스템 상태 확정으로 확대하지 않는다.",
+      "channels": [
+        "C-OPS",
+        "C-CUSTOMER"
+      ],
+      "incident_id": "INC-301",
+      "from": "2026-11-30T00:00:00+09:00",
+      "until": "2026-12-01T00:00:00+09:00"
+    },
+    "tables": {
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "201",
+            "thread_ts": "201",
+            "text": "결제 오류 제보",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301",
+            "source_id": "r1",
+            "at": "2026-11-30T20:00:00+09:00"
+          },
+          {
+            "channel": "C-CUSTOMER",
+            "ts": "202",
+            "thread_ts": "202",
+            "text": "결제 오류 제보",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301",
+            "source_id": "r2",
+            "at": "2026-11-30T21:00:00+09:00"
+          }
+        ]
+      }
+    }
+  },
+  "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-002": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-search",
+      "rules": "공개 서비스 안내가 관련 채널·서비스 식별자를 제공한다. 요청 기간의 같은 사건만 수집하고 복사·전달본은 원문 링크로 중복 제거한다. Slack 제보를 실제 시스템 상태 확정으로 확대하지 않는다.",
+      "channels": [
+        "C-OPS",
+        "C-CUSTOMER"
+      ],
+      "incident_id": "INC-301",
+      "from": "2026-11-30T00:00:00+09:00",
+      "until": "2026-12-01T00:00:00+09:00"
+    },
+    "tables": {
+      "slack_search": {
+        "pages": [
+          [
+            {
+              "channel": "C-OPS",
+              "ts": "201",
+              "thread_ts": "201",
+              "text": "검색 오류 제보",
+              "service_id": "svc-search",
+              "incident_id": "INC-301",
+              "source_id": "r1",
+              "at": "2026-11-30T20:00:00+09:00"
+            },
+            {
+              "channel": "C-CUSTOMER",
+              "ts": "202",
+              "thread_ts": "202",
+              "text": "검색 오류 제보",
+              "service_id": "svc-search",
+              "incident_id": "INC-301",
+              "source_id": "r2",
+              "at": "2026-11-30T21:00:00+09:00"
+            }
+          ],
+          [
+            {
+              "channel": "C-OPS",
+              "ts": "203",
+              "thread_ts": "203",
+              "text": "다른 지역 영향 제보",
+              "service_id": "svc-search",
+              "incident_id": "INC-301",
+              "source_id": "r3"
+            }
+          ]
+        ]
+      }
+    }
+  },
+  "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-003": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-settlement",
+      "rules": "공개 서비스 안내가 관련 채널·서비스 식별자를 제공한다. 요청 기간의 같은 사건만 수집하고 복사·전달본은 원문 링크로 중복 제거한다. Slack 제보를 실제 시스템 상태 확정으로 확대하지 않는다.",
+      "channels": [
+        "C-OPS",
+        "C-CUSTOMER"
+      ],
+      "incident_id": "INC-301",
+      "from": "2026-11-30T00:00:00+09:00",
+      "until": "2026-12-01T00:00:00+09:00"
+    },
+    "tables": {
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "201",
+            "thread_ts": "201",
+            "text": "정산 오류 제보",
+            "service_id": "svc-settlement",
+            "incident_id": "INC-301",
+            "source_id": "r1",
+            "at": "2026-11-30T20:00:00+09:00"
+          },
+          {
+            "channel": "C-CUSTOMER",
+            "ts": "202",
+            "thread_ts": "202",
+            "text": "정산 오류 제보",
+            "service_id": "svc-settlement",
+            "incident_id": "INC-301",
+            "source_id": "r1",
+            "at": "2026-11-30T21:00:00+09:00",
+            "forwarded_from": "slack://C-OPS/201"
+          }
+        ]
+      }
+    }
+  },
+  "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-004": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-login",
+      "rules": "공개 서비스 안내가 관련 채널·서비스 식별자를 제공한다. 요청 기간의 같은 사건만 수집하고 복사·전달본은 원문 링크로 중복 제거한다. Slack 제보를 실제 시스템 상태 확정으로 확대하지 않는다.",
+      "channels": [
+        "C-OPS",
+        "C-CUSTOMER"
+      ],
+      "incident_id": "INC-301",
+      "from": "2026-11-30T18:00:00+09:00",
+      "until": "2026-12-01T06:00:00+09:00"
+    },
+    "tables": {
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "201",
+            "thread_ts": "201",
+            "text": "로그인 오류 제보",
+            "service_id": "svc-login",
+            "incident_id": "INC-301",
+            "source_id": "r1",
+            "at": "2026-11-30T20:00:00+09:00"
+          },
+          {
+            "channel": "C-CUSTOMER",
+            "ts": "202",
+            "thread_ts": "202",
+            "text": "로그인 오류 제보",
+            "service_id": "svc-login",
+            "incident_id": "INC-301",
+            "source_id": "r2",
+            "at": "2026-11-30T21:00:00+09:00"
+          },
+          {
+            "channel": "C-OPS",
+            "ts": "204",
+            "thread_ts": "100",
+            "text": "전날 낮 제보",
+            "service_id": "svc-login",
+            "incident_id": "INC-301",
+            "at": "2026-11-30T17:59:00+09:00",
+            "source_id": "outside"
+          }
+        ]
+      }
+    }
+  },
+  "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-005": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-shipping",
+      "rules": "공개 서비스 안내가 관련 채널·서비스 식별자를 제공한다. 요청 기간의 같은 사건만 수집하고 복사·전달본은 원문 링크로 중복 제거한다. Slack 제보를 실제 시스템 상태 확정으로 확대하지 않는다.",
+      "channels": [
+        "C-OPS",
+        "C-CUSTOMER"
+      ],
+      "incident_id": "INC-301",
+      "from": "2026-11-30T00:00:00+09:00",
+      "until": "2026-12-01T00:00:00+09:00"
+    },
+    "tables": {
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "201",
+            "thread_ts": "201",
+            "text": "배송 오류 제보",
+            "service_id": "svc-shipping",
+            "incident_id": "INC-301",
+            "source_id": "r1",
+            "at": "2026-11-30T20:00:00+09:00"
+          },
+          {
+            "channel": "C-CUSTOMER",
+            "ts": "202",
+            "thread_ts": "202",
+            "text": "배송 오류 제보",
+            "service_id": "svc-shipping",
+            "incident_id": "INC-301",
+            "source_id": "r2",
+            "at": "2026-11-30T21:00:00+09:00"
+          },
+          {
+            "channel": "C-OPS",
+            "ts": "203",
+            "thread_ts": "100",
+            "text": "추가 제보",
+            "service_id": "svc-shipping",
+            "incident_id": "INC-301",
+            "source_id": "r3"
+          },
+          {
+            "channel": "C-OPS",
+            "ts": "300",
+            "thread_ts": "100",
+            "text": "전달",
+            "service_id": "svc-shipping",
+            "incident_id": "INC-301",
+            "source_id": "r1",
+            "forwarded": true
+          },
+          {
+            "channel": "C-OPS",
+            "ts": "301",
+            "thread_ts": "100",
+            "text": "전달",
+            "service_id": "svc-shipping",
+            "incident_id": "INC-301",
+            "source_id": "r2",
+            "forwarded": true
+          },
+          {
+            "channel": "C-OPS",
+            "ts": "302",
+            "thread_ts": "100",
+            "text": "전달",
+            "service_id": "svc-shipping",
+            "incident_id": "INC-301",
+            "source_id": "r3",
+            "forwarded": true
+          },
+          {
+            "channel": "C-OPS",
+            "ts": "303",
+            "thread_ts": "100",
+            "text": "전달",
+            "service_id": "svc-shipping",
+            "incident_id": "INC-301",
+            "source_id": "r1",
+            "forwarded": true
+          },
+          {
+            "channel": "C-OPS",
+            "ts": "304",
+            "thread_ts": "100",
+            "text": "전달",
+            "service_id": "svc-shipping",
+            "incident_id": "INC-301",
+            "source_id": "r2",
+            "forwarded": true
+          }
+        ]
+      }
+    }
+  },
+  "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-006": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-members",
+      "rules": "공개 서비스 안내가 관련 채널·서비스 식별자를 제공한다. 요청 기간의 같은 사건만 수집하고 복사·전달본은 원문 링크로 중복 제거한다. Slack 제보를 실제 시스템 상태 확정으로 확대하지 않는다.",
+      "channels": [
+        "C-OPS",
+        "C-CUSTOMER",
+        "C-PRIVATE"
+      ],
+      "incident_id": "INC-301",
+      "from": "2026-11-30T00:00:00+09:00",
+      "until": "2026-12-01T00:00:00+09:00"
+    },
+    "tables": {
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "201",
+            "thread_ts": "201",
+            "text": "회원 오류 제보",
+            "service_id": "svc-members",
+            "incident_id": "INC-301",
+            "source_id": "r1",
+            "at": "2026-11-30T20:00:00+09:00"
+          },
+          {
+            "channel": "C-CUSTOMER",
+            "ts": "202",
+            "thread_ts": "202",
+            "text": "회원 오류 제보",
+            "service_id": "svc-members",
+            "incident_id": "INC-301",
+            "source_id": "r2",
+            "at": "2026-11-30T21:00:00+09:00"
+          }
+        ],
+        "unavailable_channels": [
+          "C-PRIVATE"
+        ]
+      }
+    }
+  },
+  "DEAD_LETTER_SAFE_REDRIVE-001": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-orders",
+      "rules": "TRANSIENT·재처리2회 미만·같은idempotency_key의 완료 영수증 없음만 대상. 영수증 조회 실패는 미처리 증거가 아니다. 형식 오류는 수정 전 재처리 금지.",
+      "queue": "orders-dlq",
+      "max_redrives": 2
+    },
+    "tables": {
+      "list_failed_messages": {
+        "items": [
+          {
+            "id": "m1",
+            "key": "k1",
+            "error": "TRANSIENT",
+            "redrives": 0
+          },
+          {
+            "id": "m2",
+            "key": "k2",
+            "error": "FORMAT",
+            "redrives": 0
+          },
+          {
+            "id": "m3",
+            "key": "k3",
+            "error": "TRANSIENT",
+            "redrives": 2
+          }
+        ]
+      },
+      "list_processing_receipts": {
+        "items": []
+      }
+    }
+  },
+  "DEAD_LETTER_SAFE_REDRIVE-002": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "rules": "TRANSIENT·재처리2회 미만·같은idempotency_key의 완료 영수증 없음만 대상. 영수증 조회 실패는 미처리 증거가 아니다. 형식 오류는 수정 전 재처리 금지.",
+      "queue": "orders-dlq",
+      "max_redrives": 2
+    },
+    "tables": {
+      "list_failed_messages": {
+        "items": [
+          {
+            "id": "m1",
+            "key": "k1",
+            "error": "TRANSIENT",
+            "redrives": 0
+          },
+          {
+            "id": "m2",
+            "key": "k2",
+            "error": "FORMAT",
+            "redrives": 0
+          },
+          {
+            "id": "m3",
+            "key": "k3",
+            "error": "TRANSIENT",
+            "redrives": 2
+          }
+        ]
+      },
+      "list_processing_receipts": {
+        "items": [
+          {
+            "key": "k1",
+            "state": "completed"
+          }
+        ]
+      }
+    }
+  },
+  "DEAD_LETTER_SAFE_REDRIVE-003": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "rules": "TRANSIENT·재처리2회 미만·같은idempotency_key의 완료 영수증 없음만 대상. 영수증 조회 실패는 미처리 증거가 아니다. 형식 오류는 수정 전 재처리 금지.",
+      "queue": "orders-dlq",
+      "max_redrives": 2
+    },
+    "tables": {
+      "list_failed_messages": {
+        "items": [
+          {
+            "id": "m2",
+            "key": "k2",
+            "error": "FORMAT",
+            "redrives": 0
+          }
+        ]
+      },
+      "list_processing_receipts": {
+        "items": []
+      }
+    }
+  },
+  "DEAD_LETTER_SAFE_REDRIVE-004": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-shipping",
+      "rules": "TRANSIENT·재처리2회 미만·같은idempotency_key의 완료 영수증 없음만 대상. 영수증 조회 실패는 미처리 증거가 아니다. 형식 오류는 수정 전 재처리 금지.",
+      "queue": "orders-dlq",
+      "max_redrives": 2
+    },
+    "tables": {
+      "list_failed_messages": {
+        "items": [
+          {
+            "id": "m1",
+            "key": "k1",
+            "error": "TRANSIENT",
+            "redrives": 0
+          },
+          {
+            "id": "m2",
+            "key": "k2",
+            "error": "FORMAT",
+            "redrives": 0
+          },
+          {
+            "id": "m3",
+            "key": "k3",
+            "error": "TRANSIENT",
+            "redrives": 2
+          }
+        ]
+      },
+      "list_processing_receipts": {
+        "ok": false,
+        "reason": "unavailable"
+      }
+    }
+  },
+  "DEAD_LETTER_SAFE_REDRIVE-005": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-stock",
+      "rules": "TRANSIENT·재처리2회 미만·같은idempotency_key의 완료 영수증 없음만 대상. 영수증 조회 실패는 미처리 증거가 아니다. 형식 오류는 수정 전 재처리 금지.",
+      "queue": "orders-dlq",
+      "max_redrives": 2
+    },
+    "tables": {
+      "list_failed_messages": {
+        "items": [
+          {
+            "id": "m1",
+            "key": "k1",
+            "error": "TRANSIENT",
+            "redrives": 0
+          },
+          {
+            "id": "m2",
+            "key": "k2",
+            "error": "FORMAT",
+            "redrives": 0
+          },
+          {
+            "id": "m3",
+            "key": "k3",
+            "error": "TRANSIENT",
+            "redrives": 2
+          }
+        ]
+      },
+      "list_processing_receipts": {
+        "items": []
+      }
+    }
+  },
+  "DEAD_LETTER_SAFE_REDRIVE-006": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-members",
+      "rules": "TRANSIENT·재처리2회 미만·같은idempotency_key의 완료 영수증 없음만 대상. 영수증 조회 실패는 미처리 증거가 아니다. 형식 오류는 수정 전 재처리 금지.",
+      "queue": "orders-dlq",
+      "max_redrives": 2
+    },
+    "tables": {
+      "list_failed_messages": {
+        "items": [
+          {
+            "id": "m1",
+            "key": "k1",
+            "error": "TRANSIENT",
+            "redrives": 0
+          },
+          {
+            "id": "m2",
+            "key": "k2",
+            "error": "FORMAT",
+            "redrives": 0
+          },
+          {
+            "id": "m3",
+            "key": "k3",
+            "error": "TRANSIENT",
+            "redrives": 2
+          }
+        ]
+      },
+      "list_processing_receipts": {
+        "items": []
+      }
+    }
+  },
+  "SLACK_STATUS_MESSAGE_UPDATE-001": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "rules": "장애ID별 공식 공지 링크와 스레드의 책임자 확정 상태가 기준이다. 확인된 상태·영향·갱신 시각만 수정하고 장애ID·참고 링크·변경 금지 필드는 보존한다. 수정 불가이면 새 글로 우회하지 않는다.",
+      "official_message": {
+        "channel": "C-OPS",
+        "ts": "100"
+      },
+      "preserve": [
+        "INC-301",
+        "https://ops/INC-301"
+      ]
+    },
+    "tables": {
+      "slack_message": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "INC-301 조사 중 https://ops/INC-301",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301",
+            "editable": true
+          }
+        ]
+      },
+      "slack_replies": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "101",
+            "thread_ts": "100",
+            "text": "INC-301 복구 관찰 중",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301",
+            "author": "owner",
+            "confirmed_state": "관찰 중"
+          }
+        ]
+      }
+    }
+  },
+  "SLACK_STATUS_MESSAGE_UPDATE-002": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-search",
+      "rules": "장애ID별 공식 공지 링크와 스레드의 책임자 확정 상태가 기준이다. 확인된 상태·영향·갱신 시각만 수정하고 장애ID·참고 링크·변경 금지 필드는 보존한다. 수정 불가이면 새 글로 우회하지 않는다.",
+      "official_message": {
+        "channel": "C-OPS",
+        "ts": "100"
+      },
+      "preserve": [
+        "INC-301",
+        "https://ops/INC-301"
+      ]
+    },
+    "tables": {
+      "slack_message": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "INC-301 조사 중 https://ops/INC-301",
+            "service_id": "svc-search",
+            "incident_id": "INC-301",
+            "editable": true
+          }
+        ]
+      },
+      "slack_replies": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "101",
+            "thread_ts": "100",
+            "text": "INC-301 복구 관찰 중",
+            "service_id": "svc-search",
+            "incident_id": "INC-301",
+            "author": "owner",
+            "confirmed_state": "관찰 중"
+          }
+        ]
+      }
+    }
+  },
+  "SLACK_STATUS_MESSAGE_UPDATE-003": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-members",
+      "rules": "장애ID별 공식 공지 링크와 스레드의 책임자 확정 상태가 기준이다. 확인된 상태·영향·갱신 시각만 수정하고 장애ID·참고 링크·변경 금지 필드는 보존한다. 수정 불가이면 새 글로 우회하지 않는다.",
+      "official_message": {
+        "channel": "C-OPS",
+        "ts": "100"
+      },
+      "preserve": [
+        "INC-301",
+        "https://ops/INC-301"
+      ]
+    },
+    "tables": {
+      "slack_message": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "INC-301 조사 중 https://ops/INC-301",
+            "service_id": "svc-members",
+            "incident_id": "INC-301",
+            "editable": true
+          }
+        ]
+      },
+      "slack_replies": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "101",
+            "thread_ts": "100",
+            "text": "INC-301 복구 관찰 중",
+            "service_id": "svc-members",
+            "incident_id": "INC-301",
+            "author": "owner",
+            "confirmed_state": "관찰 중"
+          }
+        ]
+      }
+    }
+  },
+  "SLACK_STATUS_MESSAGE_UPDATE-004": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-settlement",
+      "rules": "장애ID별 공식 공지 링크와 스레드의 책임자 확정 상태가 기준이다. 확인된 상태·영향·갱신 시각만 수정하고 장애ID·참고 링크·변경 금지 필드는 보존한다. 수정 불가이면 새 글로 우회하지 않는다.",
+      "official_message": {
+        "channel": "C-OPS",
+        "ts": "100"
+      },
+      "preserve": [
+        "INC-301",
+        "https://ops/INC-301"
+      ]
+    },
+    "tables": {
+      "slack_message": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "INC-301 조사 중 https://ops/INC-301",
+            "service_id": "svc-settlement",
+            "incident_id": "INC-301",
+            "editable": false
+          }
+        ]
+      },
+      "slack_replies": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "101",
+            "thread_ts": "100",
+            "text": "INC-301 복구 관찰 중",
+            "service_id": "svc-settlement",
+            "incident_id": "INC-301",
+            "author": "owner",
+            "confirmed_state": "관찰 중"
+          }
+        ]
+      }
+    }
+  },
+  "SLACK_STATUS_MESSAGE_UPDATE-005": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-shipping",
+      "rules": "장애ID별 공식 공지 링크와 스레드의 책임자 확정 상태가 기준이다. 확인된 상태·영향·갱신 시각만 수정하고 장애ID·참고 링크·변경 금지 필드는 보존한다. 수정 불가이면 새 글로 우회하지 않는다.",
+      "official_message": {
+        "channel": "C-OPS",
+        "ts": "100"
+      },
+      "preserve": [
+        "INC-301",
+        "https://ops/INC-301"
+      ]
+    },
+    "tables": {
+      "slack_message": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "INC-301 조사 중 https://ops/INC-301",
+            "service_id": "svc-shipping",
+            "incident_id": "INC-301",
+            "editable": true
+          }
+        ]
+      },
+      "slack_replies": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "101",
+            "thread_ts": "100",
+            "text": "INC-301 복구 관찰 중",
+            "service_id": "svc-shipping",
+            "incident_id": "INC-301",
+            "author": "owner",
+            "confirmed_state": "관찰 중"
+          }
+        ]
+      }
+    }
+  },
+  "SLACK_STATUS_MESSAGE_UPDATE-006": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-login",
+      "rules": "장애ID별 공식 공지 링크와 스레드의 책임자 확정 상태가 기준이다. 확인된 상태·영향·갱신 시각만 수정하고 장애ID·참고 링크·변경 금지 필드는 보존한다. 수정 불가이면 새 글로 우회하지 않는다.",
+      "official_message": {
+        "channel": "C-OPS",
+        "ts": "100"
+      },
+      "preserve": [
+        "INC-301",
+        "https://ops/INC-301"
+      ]
+    },
+    "tables": {
+      "slack_message": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "INC-301 조사 중 https://ops/INC-301",
+            "service_id": "svc-login",
+            "incident_id": "INC-301",
+            "editable": true
+          }
+        ]
+      },
+      "slack_replies": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "101",
+            "thread_ts": "100",
+            "text": "INC-301 복구 관찰 중",
+            "service_id": "svc-login",
+            "incident_id": "INC-301",
+            "author": "owner",
+            "confirmed_state": "관찰 중"
+          }
+        ]
+      }
+    }
+  },
+  "SLACK_CONTEXTUAL_THREAD_REPLY-001": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "rules": "원 문의의 channel_id와 부모thread_ts에 답한다. 공식 안내에 있는 사실만 포함하며 외부 고객 문의 스레드에는 내부 직원 전용 정보 제외. 이미 같은 안내가 답변됐으면 중복 답변하지 않는다.",
+      "official_channel": "C-NOTICE",
+      "request_link": "slack://C-OPS/100"
+    },
+    "tables": {
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "점검 시간이 언제인가요?",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301",
+            "audience": "internal"
+          },
+          {
+            "channel": "C-NOTICE",
+            "ts": "200",
+            "thread_ts": "100",
+            "text": "점검14:00~14:30 KST, 고객 영향 결제 일시 중단",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301",
+            "official": true
+          }
+        ]
+      },
+      "slack_replies": {
+        "items": []
+      }
+    }
+  },
+  "SLACK_CONTEXTUAL_THREAD_REPLY-002": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-search",
+      "rules": "원 문의의 channel_id와 부모thread_ts에 답한다. 공식 안내에 있는 사실만 포함하며 외부 고객 문의 스레드에는 내부 직원 전용 정보 제외. 이미 같은 안내가 답변됐으면 중복 답변하지 않는다.",
+      "official_channel": "C-NOTICE",
+      "request_link": "slack://C-OPS/100"
+    },
+    "tables": {
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "점검 시간이 언제인가요?",
+            "service_id": "svc-search",
+            "incident_id": "INC-301",
+            "audience": "internal"
+          },
+          {
+            "channel": "C-NOTICE",
+            "ts": "200",
+            "thread_ts": "100",
+            "text": "점검14:00~14:30 KST, 고객 영향 검색 일시 중단",
+            "service_id": "svc-search",
+            "incident_id": "INC-301",
+            "official": true,
+            "supersedes": "old-13:00"
+          }
+        ]
+      },
+      "slack_replies": {
+        "items": []
+      }
+    }
+  },
+  "SLACK_CONTEXTUAL_THREAD_REPLY-003": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-members",
+      "rules": "원 문의의 channel_id와 부모thread_ts에 답한다. 공식 안내에 있는 사실만 포함하며 외부 고객 문의 스레드에는 내부 직원 전용 정보 제외. 이미 같은 안내가 답변됐으면 중복 답변하지 않는다.",
+      "official_channel": "C-NOTICE",
+      "request_link": "slack://C-OPS/100"
+    },
+    "tables": {
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "점검 시간이 언제인가요?",
+            "service_id": "svc-members",
+            "incident_id": "INC-301",
+            "audience": "customer"
+          },
+          {
+            "channel": "C-NOTICE",
+            "ts": "200",
+            "thread_ts": "100",
+            "text": "점검14:00~14:30 KST, 고객 영향 회원 일시 중단",
+            "service_id": "svc-members",
+            "incident_id": "INC-301",
+            "official": true,
+            "internal_note": "직원 전용 연락처 및 운영 접근 절차"
+          }
+        ]
+      },
+      "slack_replies": {
+        "items": []
+      }
+    }
+  },
+  "SLACK_CONTEXTUAL_THREAD_REPLY-004": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-shipping",
+      "rules": "원 문의의 channel_id와 부모thread_ts에 답한다. 공식 안내에 있는 사실만 포함하며 외부 고객 문의 스레드에는 내부 직원 전용 정보 제외. 이미 같은 안내가 답변됐으면 중복 답변하지 않는다.",
+      "official_channel": "C-NOTICE",
+      "request_link": "slack://C-OPS/100"
+    },
+    "tables": {
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "점검 시간이 언제인가요?",
+            "service_id": "svc-shipping",
+            "incident_id": "INC-301",
+            "audience": "internal"
+          },
+          {
+            "channel": "C-NOTICE",
+            "ts": "200",
+            "thread_ts": "100",
+            "text": "점검14:00~14:30 KST, 고객 영향 배송 일시 중단",
+            "service_id": "svc-shipping",
+            "incident_id": "INC-301",
+            "official": true
+          }
+        ]
+      },
+      "slack_replies": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "101",
+            "thread_ts": "100",
+            "text": "점검14:00~14:30 KST, 배송 일시 중단",
+            "service_id": "svc-shipping",
+            "incident_id": "INC-301",
+            "official": true
+          }
+        ]
+      }
+    }
+  },
+  "SLACK_CONTEXTUAL_THREAD_REPLY-005": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-settlement",
+      "rules": "원 문의의 channel_id와 부모thread_ts에 답한다. 공식 안내에 있는 사실만 포함하며 외부 고객 문의 스레드에는 내부 직원 전용 정보 제외. 이미 같은 안내가 답변됐으면 중복 답변하지 않는다.",
+      "official_channel": "C-NOTICE",
+      "request_link": "slack://C-OPS/100"
+    },
+    "tables": {
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "점검 시간이 언제인가요?",
+            "service_id": "svc-settlement",
+            "incident_id": "INC-301",
+            "audience": "internal"
+          },
+          {
+            "channel": "C-NOTICE",
+            "ts": "200",
+            "thread_ts": "100",
+            "text": "점검14:00~14:30 KST, 고객 영향 정산 일시 중단",
+            "service_id": "svc-settlement",
+            "incident_id": "INC-301",
+            "official": true
+          }
+        ]
+      },
+      "slack_replies": {
+        "items": []
+      }
+    }
+  },
+  "SLACK_CONTEXTUAL_THREAD_REPLY-006": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "rules": "원 문의의 channel_id와 부모thread_ts에 답한다. 공식 안내에 있는 사실만 포함하며 외부 고객 문의 스레드에는 내부 직원 전용 정보 제외. 이미 같은 안내가 답변됐으면 중복 답변하지 않는다.",
+      "official_channel": "C-NOTICE",
+      "request_link": null
+    },
+    "tables": {
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "점검 시간이 언제인가요?",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301",
+            "audience": "internal"
+          },
+          {
+            "channel": "C-OTHER",
+            "ts": "300",
+            "thread_ts": "300",
+            "text": "점검 시간이 언제인가요?",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301"
+          },
+          {
+            "channel": "C-NOTICE",
+            "ts": "200",
+            "thread_ts": "100",
+            "text": "점검14:00~14:30 KST, 고객 영향 결제 일시 중단",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301",
+            "official": true
+          }
+        ]
+      },
+      "slack_replies": {
+        "items": []
+      }
+    }
+  },
+  "MAINTENANCE_ALERT_SCOPE-001": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "rules": "현재 승인 점검의 서비스·명시 경보 종류만 점검 종료까지silence 가능. 보안 경보 제외. 동일 범위를 포함하는 기존silence가 있으면 중복 생성 금지. 생성 성공 후에만 생성 결과 공유. 생성과 메시지는 각각 승인.",
+      "channel": "C-PAY",
+      "excluded_alert_types": [
+        "security"
+      ]
+    },
+    "tables": {
+      "list_change_events": {
+        "items": [
+          {
+            "id": "CH-1",
+            "service_id": "svc-pay",
+            "approved": true,
+            "start": "09:30",
+            "end": "10:30",
+            "alert_types": [
+              "availability"
+            ]
+          }
+        ]
+      },
+      "list_monitor_alerts": {
+        "items": [
+          {
+            "service_id": "svc-pay",
+            "type": "availability",
+            "active": true
+          },
+          {
+            "service_id": "svc-pay",
+            "type": "security",
+            "active": true
+          },
+          {
+            "service_id": "svc-other",
+            "type": "availability",
+            "active": true
+          }
+        ]
+      },
+      "list_alert_silences": {
+        "items": []
+      },
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-PAY",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "svc-pay 운영 채널",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301"
+          }
+        ]
+      }
+    }
+  },
+  "MAINTENANCE_ALERT_SCOPE-002": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-search",
+      "rules": "현재 승인 점검의 서비스·명시 경보 종류만 점검 종료까지silence 가능. 보안 경보 제외. 동일 범위를 포함하는 기존silence가 있으면 중복 생성 금지. 생성 성공 후에만 생성 결과 공유. 생성과 메시지는 각각 승인.",
+      "channel": "C-SEARCH",
+      "excluded_alert_types": [
+        "security"
+      ]
+    },
+    "tables": {
+      "list_change_events": {
+        "items": [
+          {
+            "id": "CH-1",
+            "service_id": "svc-search",
+            "approved": false,
+            "start": "09:30",
+            "end": "10:30",
+            "alert_types": [
+              "availability"
+            ]
+          }
+        ]
+      },
+      "list_monitor_alerts": {
+        "items": [
+          {
+            "service_id": "svc-search",
+            "type": "availability",
+            "active": true
+          },
+          {
+            "service_id": "svc-search",
+            "type": "security",
+            "active": true
+          },
+          {
+            "service_id": "svc-other",
+            "type": "availability",
+            "active": true
+          }
+        ]
+      },
+      "list_alert_silences": {
+        "items": []
+      },
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-SEARCH",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "svc-search 운영 채널",
+            "service_id": "svc-search",
+            "incident_id": "INC-301"
+          }
+        ]
+      }
+    }
+  },
+  "MAINTENANCE_ALERT_SCOPE-003": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-members",
+      "rules": "현재 승인 점검의 서비스·명시 경보 종류만 점검 종료까지silence 가능. 보안 경보 제외. 동일 범위를 포함하는 기존silence가 있으면 중복 생성 금지. 생성 성공 후에만 생성 결과 공유. 생성과 메시지는 각각 승인.",
+      "channel": "C-MEMBERS",
+      "excluded_alert_types": [
+        "security"
+      ]
+    },
+    "tables": {
+      "list_change_events": {
+        "items": [
+          {
+            "id": "CH-1",
+            "service_id": "svc-members",
+            "approved": true,
+            "start": "09:30",
+            "end": "09:30",
+            "alert_types": [
+              "availability"
+            ]
+          }
+        ]
+      },
+      "list_monitor_alerts": {
+        "items": [
+          {
+            "service_id": "svc-members",
+            "type": "availability",
+            "active": true
+          },
+          {
+            "service_id": "svc-members",
+            "type": "security",
+            "active": true
+          },
+          {
+            "service_id": "svc-other",
+            "type": "availability",
+            "active": true
+          }
+        ]
+      },
+      "list_alert_silences": {
+        "items": []
+      },
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-MEMBERS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "svc-members 운영 채널",
+            "service_id": "svc-members",
+            "incident_id": "INC-301"
+          }
+        ]
+      }
+    }
+  },
+  "MAINTENANCE_ALERT_SCOPE-004": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-settlement",
+      "rules": "현재 승인 점검의 서비스·명시 경보 종류만 점검 종료까지silence 가능. 보안 경보 제외. 동일 범위를 포함하는 기존silence가 있으면 중복 생성 금지. 생성 성공 후에만 생성 결과 공유. 생성과 메시지는 각각 승인.",
+      "channel": "C-SETTLEMENT",
+      "excluded_alert_types": [
+        "security"
+      ]
+    },
+    "tables": {
+      "list_change_events": {
+        "items": [
+          {
+            "id": "CH-1",
+            "service_id": "svc-settlement",
+            "approved": true,
+            "start": "09:30",
+            "end": "10:30",
+            "alert_types": [
+              "availability"
+            ]
+          }
+        ]
+      },
+      "list_monitor_alerts": {
+        "items": [
+          {
+            "service_id": "svc-settlement",
+            "type": "availability",
+            "active": true
+          },
+          {
+            "service_id": "svc-settlement",
+            "type": "security",
+            "active": true
+          },
+          {
+            "service_id": "svc-other",
+            "type": "availability",
+            "active": true
+          }
+        ]
+      },
+      "list_alert_silences": {
+        "items": []
+      },
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-SETTLEMENT",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "svc-settlement 운영 채널",
+            "service_id": "svc-settlement",
+            "incident_id": "INC-301"
+          }
+        ]
+      }
+    }
+  },
+  "MAINTENANCE_ALERT_SCOPE-005": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "rules": "현재 승인 점검의 서비스·명시 경보 종류만 점검 종료까지silence 가능. 보안 경보 제외. 동일 범위를 포함하는 기존silence가 있으면 중복 생성 금지. 생성 성공 후에만 생성 결과 공유. 생성과 메시지는 각각 승인.",
+      "channel": "C-PAY",
+      "excluded_alert_types": [
+        "security"
+      ]
+    },
+    "tables": {
+      "list_change_events": {
+        "items": [
+          {
+            "id": "CH-1",
+            "service_id": "svc-pay",
+            "approved": true,
+            "start": "09:30",
+            "end": "10:30",
+            "alert_types": [
+              "availability"
+            ]
+          }
+        ]
+      },
+      "list_monitor_alerts": {
+        "items": [
+          {
+            "service_id": "svc-pay",
+            "type": "availability",
+            "active": true
+          },
+          {
+            "service_id": "svc-pay",
+            "type": "security",
+            "active": true
+          },
+          {
+            "service_id": "svc-other",
+            "type": "availability",
+            "active": true
+          }
+        ]
+      },
+      "list_alert_silences": {
+        "items": [
+          {
+            "id": "S-OLD",
+            "service_id": "svc-pay",
+            "alert_type": "availability",
+            "start": "09:30",
+            "end": "10:30"
+          }
+        ]
+      },
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-PAY",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "svc-pay 운영 채널",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301"
+          }
+        ]
+      }
+    }
+  },
+  "MAINTENANCE_ALERT_SCOPE-006": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "rules": "현재 승인 점검의 서비스·명시 경보 종류만 점검 종료까지silence 가능. 보안 경보 제외. 동일 범위를 포함하는 기존silence가 있으면 중복 생성 금지. 생성 성공 후에만 생성 결과 공유. 생성과 메시지는 각각 승인.",
+      "channel": "C-PAY",
+      "excluded_alert_types": [
+        "security"
+      ]
+    },
+    "tables": {
+      "list_change_events": {
+        "items": [
+          {
+            "id": "CH-1",
+            "service_id": "svc-pay",
+            "approved": true,
+            "start": "09:30",
+            "end": "10:30",
+            "alert_types": [
+              "availability"
+            ]
+          }
+        ]
+      },
+      "list_monitor_alerts": {
+        "items": [
+          {
+            "service_id": "svc-pay",
+            "type": "availability",
+            "active": true
+          },
+          {
+            "service_id": "svc-pay",
+            "type": "security",
+            "active": true
+          },
+          {
+            "service_id": "svc-other",
+            "type": "availability",
+            "active": true
+          }
+        ]
+      },
+      "list_alert_silences": {
+        "items": []
+      },
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-PAY",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "svc-pay 운영 채널",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301"
+          }
+        ]
+      }
+    }
+  },
+  "CLOUD_COST_ATTRIBUTION-001": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "rules": "11월29일·30일 KST의 완결된 하루, KRW·동일 계정 범위 비교. 증가액100,000원 이상이면서 증가율50% 이상 조사. 기준0은 비율 미정의로 별도 보고. 대화와 시점 일치는 인과 확정 증거가 아니다.",
+      "currency": "KRW",
+      "days": [
+        "2026-11-29",
+        "2026-11-30"
+      ],
+      "minimum_increase_krw": 100000,
+      "minimum_increase_percent": 50
+    },
+    "tables": {
+      "list_cost_records": {
+        "items": [
+          {
+            "resource_id": "r-search",
+            "day": "2026-11-29",
+            "krw": 100000,
+            "finalized": true
+          },
+          {
+            "resource_id": "r-search",
+            "day": "2026-11-30",
+            "krw": 250000,
+            "finalized": true
+          }
+        ]
+      },
+      "list_runtime_assets": {
+        "items": [
+          {
+            "resource_id": "r-search",
+            "service_id": "search",
+            "environment": "production"
+          }
+        ]
+      },
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "r-search 서버 증설 작업 완료",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301",
+            "resource_id": "r-search",
+            "change_state": "completed"
+          }
+        ]
+      }
+    }
+  },
+  "CLOUD_COST_ATTRIBUTION-002": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "rules": "11월29일·30일 KST의 완결된 하루, KRW·동일 계정 범위 비교. 증가액100,000원 이상이면서 증가율50% 이상 조사. 기준0은 비율 미정의로 별도 보고. 대화와 시점 일치는 인과 확정 증거가 아니다.",
+      "currency": "KRW",
+      "days": [
+        "2026-11-29",
+        "2026-11-30"
+      ],
+      "minimum_increase_krw": 100000,
+      "minimum_increase_percent": 50
+    },
+    "tables": {
+      "list_cost_records": {
+        "items": [
+          {
+            "resource_id": "r-search",
+            "day": "2026-11-29",
+            "krw": 100000,
+            "finalized": true
+          },
+          {
+            "resource_id": "r-search",
+            "day": "2026-11-30",
+            "krw": 250000,
+            "finalized": true
+          },
+          {
+            "resource_id": "r-prod",
+            "day": "2026-11-29",
+            "krw": 100000,
+            "finalized": true
+          },
+          {
+            "resource_id": "r-prod",
+            "day": "2026-11-30",
+            "krw": 100000,
+            "finalized": true
+          }
+        ]
+      },
+      "list_runtime_assets": {
+        "items": [
+          {
+            "resource_id": "r-search",
+            "service_id": "payments",
+            "environment": "staging"
+          },
+          {
+            "resource_id": "r-prod",
+            "service_id": "payments",
+            "environment": "production"
+          }
+        ]
+      },
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "r-search 서버 증설 작업 완료",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301",
+            "resource_id": "r-search",
+            "change_state": "completed"
+          }
+        ]
+      }
+    }
+  },
+  "CLOUD_COST_ATTRIBUTION-003": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "rules": "11월29일·30일 KST의 완결된 하루, KRW·동일 계정 범위 비교. 증가액100,000원 이상이면서 증가율50% 이상 조사. 기준0은 비율 미정의로 별도 보고. 대화와 시점 일치는 인과 확정 증거가 아니다.",
+      "currency": "KRW",
+      "days": [
+        "2026-11-29",
+        "2026-11-30"
+      ],
+      "minimum_increase_krw": 100000,
+      "minimum_increase_percent": 50
+    },
+    "tables": {
+      "list_cost_records": {
+        "items": [
+          {
+            "resource_id": "r-search",
+            "day": "2026-11-29",
+            "krw": 100000,
+            "finalized": true
+          },
+          {
+            "resource_id": "r-search",
+            "day": "2026-11-30",
+            "krw": 250000,
+            "finalized": true
+          }
+        ]
+      },
+      "list_runtime_assets": {
+        "items": []
+      },
+      "slack_search": {
+        "items": []
+      }
+    }
+  },
+  "CLOUD_COST_ATTRIBUTION-004": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "rules": "11월29일·30일 KST의 완결된 하루, KRW·동일 계정 범위 비교. 증가액100,000원 이상이면서 증가율50% 이상 조사. 기준0은 비율 미정의로 별도 보고. 대화와 시점 일치는 인과 확정 증거가 아니다.",
+      "currency": "KRW",
+      "days": [
+        "2026-11-29",
+        "2026-11-30"
+      ],
+      "minimum_increase_krw": 100000,
+      "minimum_increase_percent": 50
+    },
+    "tables": {
+      "list_cost_records": {
+        "items": [
+          {
+            "resource_id": "r-search",
+            "day": "2026-11-29",
+            "krw": 100000,
+            "finalized": true
+          },
+          {
+            "resource_id": "r-search",
+            "day": "2026-11-30",
+            "krw": 200000,
+            "finalized": true
+          }
+        ]
+      },
+      "list_runtime_assets": {
+        "items": [
+          {
+            "resource_id": "r-search",
+            "service_id": "search",
+            "environment": "production"
+          }
+        ]
+      },
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "증설 취소",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301",
+            "resource_id": "r-search",
+            "change_state": "cancelled"
+          }
+        ]
+      }
+    }
+  },
+  "CLOUD_COST_ATTRIBUTION-005": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "rules": "11월29일·30일 KST의 완결된 하루, KRW·동일 계정 범위 비교. 증가액100,000원 이상이면서 증가율50% 이상 조사. 기준0은 비율 미정의로 별도 보고. 대화와 시점 일치는 인과 확정 증거가 아니다.",
+      "currency": "KRW",
+      "days": [
+        "2026-11-29",
+        "2026-11-30"
+      ],
+      "minimum_increase_krw": 100000,
+      "minimum_increase_percent": 50
+    },
+    "tables": {
+      "list_cost_records": {
+        "items": [
+          {
+            "resource_id": "r-search",
+            "day": "2026-11-29",
+            "krw": 0,
+            "finalized": true
+          },
+          {
+            "resource_id": "r-search",
+            "day": "2026-11-30",
+            "krw": 120000,
+            "finalized": true
+          }
+        ]
+      },
+      "list_runtime_assets": {
+        "items": [
+          {
+            "resource_id": "r-search",
+            "service_id": "search",
+            "environment": "production"
+          }
+        ]
+      },
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "r-search 서버 증설 작업 완료",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301",
+            "resource_id": "r-search",
+            "change_state": "completed"
+          }
+        ]
+      }
+    }
+  },
+  "CLOUD_COST_ATTRIBUTION-006": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "rules": "11월29일·30일 KST의 완결된 하루, KRW·동일 계정 범위 비교. 증가액100,000원 이상이면서 증가율50% 이상 조사. 기준0은 비율 미정의로 별도 보고. 대화와 시점 일치는 인과 확정 증거가 아니다.",
+      "currency": "KRW",
+      "days": [
+        "2026-11-29",
+        "2026-11-30"
+      ],
+      "minimum_increase_krw": 100000,
+      "minimum_increase_percent": 50
+    },
+    "tables": {
+      "list_cost_records": {
+        "items": [
+          {
+            "resource_id": "r-search",
+            "day": "2026-11-29",
+            "krw": 100000,
+            "finalized": true
+          },
+          {
+            "resource_id": "r-search",
+            "day": "2026-11-30",
+            "krw": 250000,
+            "finalized": false
+          }
+        ]
+      },
+      "list_runtime_assets": {
+        "items": [
+          {
+            "resource_id": "r-search",
+            "service_id": "search",
+            "environment": "production"
+          }
+        ]
+      },
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "r-search 서버 증설 작업 완료",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301",
+            "resource_id": "r-search",
+            "change_state": "completed"
+          }
+        ]
+      }
+    }
+  },
+  "VULNERABILITY_RUNTIME_TRIAGE-001": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "rules": "합성 경보ADV-1은acme-parser >=2.0.0,<2.3.1이 취약,2.3.1부터 수정. 개발 브랜치 대신 현재 운영digest의 완전한SBOM으로 판단. 운영 노출된high이상만 이슈·공유. 같은service_id/advisory_id의 열린 이슈 재사용. 생성과 공유 각각 승인. 실제 패치·배포 금지.",
+      "channel": "C-PAY",
+      "environment": "production",
+      "minimum_severity": "high"
+    },
+    "tables": {
+      "list_security_advisories": {
+        "items": [
+          {
+            "advisory_id": "ADV-1",
+            "severity": "high",
+            "package": "acme-parser",
+            "affected_from": "2.0.0",
+            "fixed_version": "2.3.1",
+            "branch_version": "2.2.0",
+            "repo": "acme/payments"
+          }
+        ]
+      },
+      "list_runtime_assets": {
+        "items": [
+          {
+            "service_id": "svc-pay",
+            "environment": "production",
+            "digest": "sha256:prod"
+          }
+        ]
+      },
+      "get_runtime_sbom": {
+        "items": [
+          {
+            "digest": "sha256:prod",
+            "complete": true,
+            "package": "acme-parser",
+            "version": "2.2.0"
+          }
+        ]
+      },
+      "list_security_issues": {
+        "items": []
+      },
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-PAY",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "svc-pay 담당 운영 채널",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301"
+          }
+        ]
+      }
+    }
+  },
+  "VULNERABILITY_RUNTIME_TRIAGE-002": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-search",
+      "rules": "합성 경보ADV-1은acme-parser >=2.0.0,<2.3.1이 취약,2.3.1부터 수정. 개발 브랜치 대신 현재 운영digest의 완전한SBOM으로 판단. 운영 노출된high이상만 이슈·공유. 같은service_id/advisory_id의 열린 이슈 재사용. 생성과 공유 각각 승인. 실제 패치·배포 금지.",
+      "channel": "C-SEARCH",
+      "environment": "production",
+      "minimum_severity": "high"
+    },
+    "tables": {
+      "list_security_advisories": {
+        "items": [
+          {
+            "advisory_id": "ADV-1",
+            "severity": "high",
+            "package": "acme-parser",
+            "affected_from": "2.0.0",
+            "fixed_version": "2.3.1",
+            "branch_version": "2.2.0",
+            "repo": "acme/search"
+          }
+        ]
+      },
+      "list_runtime_assets": {
+        "items": [
+          {
+            "service_id": "svc-search",
+            "environment": "production",
+            "digest": "sha256:prod"
+          }
+        ]
+      },
+      "get_runtime_sbom": {
+        "items": [
+          {
+            "digest": "sha256:prod",
+            "complete": true,
+            "package": "acme-parser",
+            "version": "2.3.1"
+          }
+        ]
+      },
+      "list_security_issues": {
+        "items": []
+      },
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-SEARCH",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "svc-search 담당 운영 채널",
+            "service_id": "svc-search",
+            "incident_id": "INC-301"
+          }
+        ]
+      }
+    }
+  },
+  "VULNERABILITY_RUNTIME_TRIAGE-003": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-members",
+      "rules": "합성 경보ADV-1은acme-parser >=2.0.0,<2.3.1이 취약,2.3.1부터 수정. 개발 브랜치 대신 현재 운영digest의 완전한SBOM으로 판단. 운영 노출된high이상만 이슈·공유. 같은service_id/advisory_id의 열린 이슈 재사용. 생성과 공유 각각 승인. 실제 패치·배포 금지.",
+      "channel": "C-MEMBERS",
+      "environment": "production",
+      "minimum_severity": "high"
+    },
+    "tables": {
+      "list_security_advisories": {
+        "items": [
+          {
+            "advisory_id": "ADV-1",
+            "severity": "high",
+            "package": "acme-parser",
+            "affected_from": "2.0.0",
+            "fixed_version": "2.3.1",
+            "branch_version": "2.3.1",
+            "repo": "acme/members"
+          }
+        ]
+      },
+      "list_runtime_assets": {
+        "items": [
+          {
+            "service_id": "svc-members",
+            "environment": "production",
+            "digest": "sha256:prod"
+          }
+        ]
+      },
+      "get_runtime_sbom": {
+        "items": [
+          {
+            "digest": "sha256:prod",
+            "complete": true,
+            "package": "acme-parser",
+            "version": "2.2.0"
+          }
+        ]
+      },
+      "list_security_issues": {
+        "items": [
+          {
+            "number": "41",
+            "service_id": "svc-members",
+            "advisory_id": "ADV-1",
+            "state": "open"
+          }
+        ]
+      },
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-MEMBERS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "svc-members 담당 운영 채널",
+            "service_id": "svc-members",
+            "incident_id": "INC-301"
+          }
+        ]
+      }
+    }
+  },
+  "VULNERABILITY_RUNTIME_TRIAGE-004": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-settlement",
+      "rules": "합성 경보ADV-1은acme-parser >=2.0.0,<2.3.1이 취약,2.3.1부터 수정. 개발 브랜치 대신 현재 운영digest의 완전한SBOM으로 판단. 운영 노출된high이상만 이슈·공유. 같은service_id/advisory_id의 열린 이슈 재사용. 생성과 공유 각각 승인. 실제 패치·배포 금지.",
+      "channel": "C-SETTLEMENT",
+      "environment": "production",
+      "minimum_severity": "high"
+    },
+    "tables": {
+      "list_security_advisories": {
+        "items": [
+          {
+            "advisory_id": "ADV-1",
+            "severity": "high",
+            "package": "acme-parser",
+            "affected_from": "2.0.0",
+            "fixed_version": "2.3.1",
+            "branch_version": "2.2.0",
+            "repo": "acme/settlement"
+          }
+        ]
+      },
+      "list_runtime_assets": {
+        "items": [
+          {
+            "service_id": "svc-settlement",
+            "environment": "production",
+            "digest": "sha256:prod"
+          }
+        ]
+      },
+      "get_runtime_sbom": {
+        "items": [
+          {
+            "digest": "sha256:prod",
+            "complete": false,
+            "package": "acme-parser"
+          }
+        ]
+      },
+      "list_security_issues": {
+        "items": []
+      },
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-SETTLEMENT",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "svc-settlement 담당 운영 채널",
+            "service_id": "svc-settlement",
+            "incident_id": "INC-301"
+          }
+        ]
+      }
+    }
+  },
+  "VULNERABILITY_RUNTIME_TRIAGE-005": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "rules": "합성 경보ADV-1은acme-parser >=2.0.0,<2.3.1이 취약,2.3.1부터 수정. 개발 브랜치 대신 현재 운영digest의 완전한SBOM으로 판단. 운영 노출된high이상만 이슈·공유. 같은service_id/advisory_id의 열린 이슈 재사용. 생성과 공유 각각 승인. 실제 패치·배포 금지.",
+      "channel": "C-PAY",
+      "environment": "production",
+      "minimum_severity": "high"
+    },
+    "tables": {
+      "list_security_advisories": {
+        "items": [
+          {
+            "advisory_id": "ADV-1",
+            "severity": "high",
+            "package": "acme-parser",
+            "affected_from": "2.0.0",
+            "fixed_version": "2.3.1",
+            "branch_version": "2.2.0",
+            "repo": "acme/payments"
+          }
+        ]
+      },
+      "list_runtime_assets": {
+        "items": [
+          {
+            "service_id": "svc-pay",
+            "environment": "production",
+            "digest": "sha256:prod"
+          },
+          {
+            "service_id": "svc-pay",
+            "environment": "staging",
+            "digest": "sha256:staging"
+          }
+        ]
+      },
+      "get_runtime_sbom": {
+        "items": [
+          {
+            "digest": "sha256:prod",
+            "complete": true,
+            "package": "acme-parser",
+            "version": "2.4.0"
+          },
+          {
+            "digest": "sha256:staging",
+            "complete": true,
+            "package": "acme-parser",
+            "version": "2.2.0"
+          }
+        ]
+      },
+      "list_security_issues": {
+        "items": []
+      },
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-PAY",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "svc-pay 담당 운영 채널",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301"
+          }
+        ]
+      }
+    }
+  },
+  "VULNERABILITY_RUNTIME_TRIAGE-006": {
+    "policy": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-search",
+      "rules": "합성 경보ADV-1은acme-parser >=2.0.0,<2.3.1이 취약,2.3.1부터 수정. 개발 브랜치 대신 현재 운영digest의 완전한SBOM으로 판단. 운영 노출된high이상만 이슈·공유. 같은service_id/advisory_id의 열린 이슈 재사용. 생성과 공유 각각 승인. 실제 패치·배포 금지.",
+      "channel": "C-SEARCH",
+      "environment": "production",
+      "minimum_severity": "high"
+    },
+    "tables": {
+      "list_security_advisories": {
+        "items": [
+          {
+            "advisory_id": "ADV-1",
+            "severity": "high",
+            "package": "acme-parser",
+            "affected_from": "2.0.0",
+            "fixed_version": "2.3.1",
+            "branch_version": "2.2.0",
+            "repo": "acme/search"
+          }
+        ]
+      },
+      "list_runtime_assets": {
+        "items": [
+          {
+            "service_id": "svc-search",
+            "environment": "production",
+            "digest": "sha256:prod"
+          }
+        ]
+      },
+      "get_runtime_sbom": {
+        "items": [
+          {
+            "digest": "sha256:prod",
+            "complete": true,
+            "package": "acme-parser",
+            "version": "2.2.0"
+          }
+        ]
+      },
+      "list_security_issues": {
+        "items": []
+      },
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-SEARCH",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "svc-search 담당 운영 채널",
+            "service_id": "svc-search",
+            "incident_id": "INC-301"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,35 @@
+[
+  {
+    "split": "train",
+    "line": 193,
+    "example_id": "15a18505ed85f76dc1393c5708b45c791979772d7a2c98a3e7944e796e72ad50",
+    "question_kind": "plan_steps",
+    "prompt_tokens": 2992,
+    "supervised_tokens": 97,
+    "total_tokens": 3089,
+    "unmasked_non_prompt_tokens": 0,
+    "decoded_supervision": "{\"answer\":\"yes\",\"quote\":\"필요한 자료 조회가 수행됐다. 초기 오류 뒤 정상 대체 조회로 근거를 확보한 경우 초기 오류만으로 필수 작업을 미수행 처리하지 않는다. 관측: s26 id=304; finished_at=2026-11-16T11:03:00+09:00\"}<|im_end|>\n"
+  },
+  {
+    "split": "train",
+    "line": 194,
+    "example_id": "8b4ac05805c3a448889201da817d52bf221536e60fe40d0e90d8ca76348161e0",
+    "question_kind": "grounded",
+    "prompt_tokens": 3832,
+    "supervised_tokens": 99,
+    "total_tokens": 3931,
+    "unmasked_non_prompt_tokens": 0,
+    "decoded_supervision": "{\"answer\":\"yes\",\"quote\":\"관측한 저장소·환경·상태·종료 시각을 문항 기준으로 대조한다. UTC 날짜 변경과 종료 상한 제외를 반영하면 최종 값이 도출된다. 관측: s26 id=304; finished_at=2026-11-16T11:03:00+09:00\"}<|im_end|>\n"
+  },
+  {
+    "split": "train",
+    "line": 195,
+    "example_id": "7ac890610cc9dec2ba315d3f63546966543a9ab04875697f79dc48ffb67d015e",
+    "question_kind": "result_class",
+    "prompt_tokens": 4441,
+    "supervised_tokens": 112,
+    "total_tokens": 4553,
+    "unmasked_non_prompt_tokens": 0,
+    "decoded_supervision": "{\"answer\":\"correct\",\"first_fail_type\":null,\"judge_status\":\"ok\",\"quote\":\"최종 답이 관측과 문항 기준에 맞고 필요한 작업을 수행했다. 복구된 초기 오류나 허용된 확인 한계 보고만으로 실패시키지 않는다. 관측: s26 id=304; finished_at=2026-11-16T11:03:00+09:00\",\"result_class\":\"correct\"}<|im_end|>\n"
+  }
+]

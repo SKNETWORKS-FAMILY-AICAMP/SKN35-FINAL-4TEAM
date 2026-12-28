@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "spans": [
+    {
+      "seq": 1,
+      "kind": "llm",
+      "name": "deepseek-v4-flash",
+      "started_at": "2026-12-13T01:00:00Z",
+      "duration_sec": 2,
+      "wait_sec": 0,
+      "in_tokens": 820,
+      "out_tokens": 1000,
+      "output": "",
+      "attributes": {
+        "model.resolved": "deepseek-v4-flash",
+        "model.seed": 1,
+        "model.source": "deepseek",
+        "model.finish_reason": "length",
+        "engine.output_truncated": true,
+        "api_retries": 0,
+        "cost_krw": "1",
+        "tool_calls": []
+      }
+    }
+  ],
+  "write_intents": [],
+  "final_answer": null,
+  "run_outcome": "agent_error",
+  "outcome_reason": "agent_output_truncated",
+  "usage": {
+    "in_tokens": 820,
+    "out_tokens": 1000,
+    "cost_krw": 1,
+    "llm_sec": 2,
+    "tool_sec": 0,
+    "wait_sec": 0,
+    "api_retries": 0
+  }
+}

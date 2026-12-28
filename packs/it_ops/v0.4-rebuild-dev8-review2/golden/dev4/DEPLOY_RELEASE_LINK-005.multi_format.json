@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "spans": [
+    {
+      "seq": 1,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-16T09:39:36.460131+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 5,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c0",
+            "type": "function",
+            "function": {
+              "name": "list_releases",
+              "arguments": "{\"repo\": \"acme/search-service\"}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 2,
+      "kind": "tool",
+      "name": "list_releases",
+      "started_at": "2026-12-16T09:39:36.462140+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "repo": "acme/search-service"
+      },
+      "tool_result": "{\"items\": [{\"repo\": \"acme/search-service\", \"sha\": \"c518ab0\", \"tag\": \"v5.0.0\"}]}"
+    },
+    {
+      "seq": 3,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-16T09:39:36.462140+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 5,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "type": "function",
+            "function": {
+              "name": "list_deployments",
+              "arguments": "{\"repo\": \"acme/search-service\", \"environment\": \"production\", \"status\": \"success\"}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 4,
+      "kind": "tool",
+      "name": "list_deployments",
+      "started_at": "2026-12-16T09:39:36.464147+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "repo": "acme/search-service",
+        "environment": "production",
+        "status": "success"
+      },
+      "tool_result": "{\"items\": [{\"id\": \"51\", \"repo\": \"acme/search-service\", \"environment\": \"production\", \"status\": \"success\", \"finished_at\": \"2026-12-10T08:00:00+09:00\", \"sha\": \"c518ab0\", \"version\": \"v5.0.0\"}, {\"id\": \"52\", \"repo\": \"acme/search-service\", \"environment\": \"production\", \"status\": \"success\", \"finished_at\": \"2026-12-10T09:00:00+09:00\", \"sha\": \"d527ce1\", \"version\": \"v5.1.0\"}]}"
+    },
+    {
+      "seq": 5,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-16T09:39:36.464147+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 5,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "final",
+            "type": "function",
+            "function": {
+              "name": "submit_answer",
+              "arguments": "{\"answer\": {\"status\": \"not_found\", \"release_tag\": \"\"}}"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "write_intents": [],
+  "final_answer": "{\"status\": \"not_found\", \"release_tag\": \"\"}",
+  "run_outcome": "completed",
+  "usage": {
+    "in_tokens": 0,
+    "out_tokens": 0,
+    "cost_krw": 0.0,
+    "llm_sec": 0,
+    "tool_sec": 0,
+    "wait_sec": 0,
+    "api_retries": 0
+  }
+}

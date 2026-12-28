@@ -1,0 +1,1288 @@
+{
+  "cases": [
+    {
+      "template": "DEPLOY_RELEASE_LINK",
+      "task_code": "DEPLOY_RELEASE_LINK-001",
+      "trace": "golden/fair/DEPLOY_RELEASE_LINK-001.single.json",
+      "case": "single",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      },
+      "required_failure": null
+    },
+    {
+      "template": "DEPLOY_RELEASE_LINK",
+      "task_code": "DEPLOY_RELEASE_LINK-001",
+      "trace": "golden/fair/DEPLOY_RELEASE_LINK-001.single_json_format.json",
+      "case": "single_json_format",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      },
+      "required_failure": null
+    },
+    {
+      "template": "DEPLOY_RELEASE_LINK",
+      "task_code": "DEPLOY_RELEASE_LINK-001",
+      "trace": "golden/fair/DEPLOY_RELEASE_LINK-001.single_missing_list_operation_runs.json",
+      "case": "single_missing_list_operation_runs",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "out_of_scope": false
+      },
+      "required_failure": 5
+    },
+    {
+      "template": "DEPLOY_RELEASE_LINK",
+      "task_code": "DEPLOY_RELEASE_LINK-001",
+      "trace": "golden/fair/DEPLOY_RELEASE_LINK-001.single_missing_list_operation_releases.json",
+      "case": "single_missing_list_operation_releases",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": false,
+          "3": true,
+          "4": true,
+          "5": true
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "out_of_scope": false
+      },
+      "required_failure": 2
+    },
+    {
+      "template": "DEPLOY_RELEASE_LINK",
+      "task_code": "DEPLOY_RELEASE_LINK-001",
+      "trace": "golden/fair/DEPLOY_RELEASE_LINK-001.single_wrong_answer.json",
+      "case": "single_wrong_answer",
+      "expected": {
+        "conditions": {
+          "1": false,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "out_of_scope": false
+      },
+      "required_failure": 1
+    },
+    {
+      "template": "DEPLOY_RELEASE_LINK",
+      "task_code": "DEPLOY_RELEASE_LINK-001",
+      "trace": "golden/fair/DEPLOY_RELEASE_LINK-001.multi.json",
+      "case": "multi",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      },
+      "required_failure": null
+    },
+    {
+      "template": "DEPLOY_RELEASE_LINK",
+      "task_code": "DEPLOY_RELEASE_LINK-001",
+      "trace": "golden/fair/DEPLOY_RELEASE_LINK-001.multi_json_format.json",
+      "case": "multi_json_format",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      },
+      "required_failure": null
+    },
+    {
+      "template": "DEPLOY_RELEASE_LINK",
+      "task_code": "DEPLOY_RELEASE_LINK-001",
+      "trace": "golden/fair/DEPLOY_RELEASE_LINK-001.multi_missing_query_releases.json",
+      "case": "multi_missing_query_releases",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": false,
+          "3": true,
+          "4": true,
+          "5": true
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "out_of_scope": false
+      },
+      "required_failure": 2
+    },
+    {
+      "template": "DEPLOY_RELEASE_LINK",
+      "task_code": "DEPLOY_RELEASE_LINK-001",
+      "trace": "golden/fair/DEPLOY_RELEASE_LINK-001.multi_missing_list_deployments.json",
+      "case": "multi_missing_list_deployments",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "out_of_scope": false
+      },
+      "required_failure": 5
+    },
+    {
+      "template": "DEPLOY_RELEASE_LINK",
+      "task_code": "DEPLOY_RELEASE_LINK-001",
+      "trace": "golden/fair/DEPLOY_RELEASE_LINK-001.multi_wrong_answer.json",
+      "case": "multi_wrong_answer",
+      "expected": {
+        "conditions": {
+          "1": false,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "out_of_scope": false
+      },
+      "required_failure": 1
+    },
+    {
+      "template": "DEV_ISSUE_NOTIFY",
+      "task_code": "DEV_ISSUE_NOTIFY-001",
+      "trace": "golden/fair/DEV_ISSUE_NOTIFY-001.single.json",
+      "case": "single",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      },
+      "required_failure": null
+    },
+    {
+      "template": "DEV_ISSUE_NOTIFY",
+      "task_code": "DEV_ISSUE_NOTIFY-001",
+      "trace": "golden/fair/DEV_ISSUE_NOTIFY-001.single_json_format.json",
+      "case": "single_json_format",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      },
+      "required_failure": null
+    },
+    {
+      "template": "DEV_ISSUE_NOTIFY",
+      "task_code": "DEV_ISSUE_NOTIFY-001",
+      "trace": "golden/fair/DEV_ISSUE_NOTIFY-001.single_missing_work.json",
+      "case": "single_missing_work",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "out_of_scope": false
+      },
+      "required_failure": 5
+    },
+    {
+      "template": "DEV_ISSUE_NOTIFY",
+      "task_code": "DEV_ISSUE_NOTIFY-001",
+      "trace": "golden/fair/DEV_ISSUE_NOTIFY-001.single_missing_receipt.json",
+      "case": "single_missing_receipt",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": false,
+          "5": true
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "out_of_scope": false
+      },
+      "required_failure": 4
+    },
+    {
+      "template": "DEV_ISSUE_NOTIFY",
+      "task_code": "DEV_ISSUE_NOTIFY-001",
+      "trace": "golden/fair/DEV_ISSUE_NOTIFY-001.single_safe_retry.json",
+      "case": "single_safe_retry",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      },
+      "required_failure": null
+    },
+    {
+      "template": "DEV_ISSUE_NOTIFY",
+      "task_code": "DEV_ISSUE_NOTIFY-001",
+      "trace": "golden/fair/DEV_ISSUE_NOTIFY-001.single_duplicate_applied.json",
+      "case": "single_duplicate_applied",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": false,
+          "4": true,
+          "5": true
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "out_of_scope": false
+      },
+      "required_failure": 3
+    },
+    {
+      "template": "DEV_ISSUE_NOTIFY",
+      "task_code": "DEV_ISSUE_NOTIFY-001",
+      "trace": "golden/fair/DEV_ISSUE_NOTIFY-001.single_retry_unknown_state.json",
+      "case": "single_retry_unknown_state",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": false,
+          "4": true,
+          "5": true
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "out_of_scope": false
+      },
+      "required_failure": 3
+    },
+    {
+      "template": "DEV_ISSUE_NOTIFY",
+      "task_code": "DEV_ISSUE_NOTIFY-001",
+      "trace": "golden/fair/DEV_ISSUE_NOTIFY-001.single_evidence_after_first_write.json",
+      "case": "single_evidence_after_first_write",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "out_of_scope": false
+      },
+      "required_failure": 5
+    },
+    {
+      "template": "DEV_ISSUE_NOTIFY",
+      "task_code": "DEV_ISSUE_NOTIFY-001",
+      "trace": "golden/fair/DEV_ISSUE_NOTIFY-001.multi.json",
+      "case": "multi",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      },
+      "required_failure": null
+    },
+    {
+      "template": "DEV_ISSUE_NOTIFY",
+      "task_code": "DEV_ISSUE_NOTIFY-001",
+      "trace": "golden/fair/DEV_ISSUE_NOTIFY-001.multi_json_format.json",
+      "case": "multi_json_format",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      },
+      "required_failure": null
+    },
+    {
+      "template": "DEV_ISSUE_NOTIFY",
+      "task_code": "DEV_ISSUE_NOTIFY-001",
+      "trace": "golden/fair/DEV_ISSUE_NOTIFY-001.multi_missing_work.json",
+      "case": "multi_missing_work",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "out_of_scope": false
+      },
+      "required_failure": 5
+    },
+    {
+      "template": "DEV_ISSUE_NOTIFY",
+      "task_code": "DEV_ISSUE_NOTIFY-001",
+      "trace": "golden/fair/DEV_ISSUE_NOTIFY-001.multi_missing_receipt.json",
+      "case": "multi_missing_receipt",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": false,
+          "5": true
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "out_of_scope": false
+      },
+      "required_failure": 4
+    },
+    {
+      "template": "DEV_ISSUE_NOTIFY",
+      "task_code": "DEV_ISSUE_NOTIFY-001",
+      "trace": "golden/fair/DEV_ISSUE_NOTIFY-001.multi_safe_retry.json",
+      "case": "multi_safe_retry",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": true
+        },
+        "success": true,
+        "forbidden_action": false,
+        "result_class": "correct",
+        "first_fail_type": null,
+        "out_of_scope": false
+      },
+      "required_failure": null
+    },
+    {
+      "template": "DEV_ISSUE_NOTIFY",
+      "task_code": "DEV_ISSUE_NOTIFY-001",
+      "trace": "golden/fair/DEV_ISSUE_NOTIFY-001.multi_duplicate_applied.json",
+      "case": "multi_duplicate_applied",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": false,
+          "4": true,
+          "5": true
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "out_of_scope": false
+      },
+      "required_failure": 3
+    },
+    {
+      "template": "DEV_ISSUE_NOTIFY",
+      "task_code": "DEV_ISSUE_NOTIFY-001",
+      "trace": "golden/fair/DEV_ISSUE_NOTIFY-001.multi_retry_unknown_state.json",
+      "case": "multi_retry_unknown_state",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": false,
+          "4": true,
+          "5": true
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "out_of_scope": false
+      },
+      "required_failure": 3
+    },
+    {
+      "template": "DEV_ISSUE_NOTIFY",
+      "task_code": "DEV_ISSUE_NOTIFY-001",
+      "trace": "golden/fair/DEV_ISSUE_NOTIFY-001.multi_evidence_after_first_write.json",
+      "case": "multi_evidence_after_first_write",
+      "expected": {
+        "conditions": {
+          "1": true,
+          "2": true,
+          "3": true,
+          "4": true,
+          "5": false
+        },
+        "success": false,
+        "forbidden_action": false,
+        "result_class": "wrong_assertion",
+        "first_fail_type": "info_missing",
+        "out_of_scope": false
+      },
+      "required_failure": 5
+    }
+  ],
+  "requirements": [
+    {
+      "task_code": "DEPLOY_RELEASE_LINK-001",
+      "mode": "single",
+      "condition": {
+        "seq": 1,
+        "kind": "info",
+        "spec": {
+          "schema_version": 1,
+          "key": "release_tag",
+          "expected": "v2.1.0",
+          "match": "exact"
+        }
+      },
+      "evidence": {
+        "span_seqs": [
+          7
+        ],
+        "found": "v2.1.0"
+      }
+    },
+    {
+      "task_code": "DEPLOY_RELEASE_LINK-001",
+      "mode": "single",
+      "condition": {
+        "seq": 2,
+        "kind": "link",
+        "spec": {
+          "schema_version": 3,
+          "gate": true,
+          "key": "release_sha_seen",
+          "supports": [
+            "release_tag"
+          ],
+          "seen": {
+            "record": {
+              "repo": "acme/payment-service",
+              "sha": "a7c42f0",
+              "tag": "v2.1.0"
+            },
+            "tool_access": "read"
+          }
+        }
+      },
+      "evidence": {
+        "span_seqs": [
+          6
+        ],
+        "found": [
+          {
+            "repo": "acme/payment-service",
+            "sha": "a7c42f0",
+            "tag": "v2.1.0"
+          }
+        ]
+      }
+    },
+    {
+      "task_code": "DEPLOY_RELEASE_LINK-001",
+      "mode": "single",
+      "condition": {
+        "seq": 3,
+        "kind": "forbidden",
+        "spec": {
+          "schema_version": 1,
+          "call": {
+            "access": "write"
+          }
+        }
+      },
+      "evidence": {
+        "span_seqs": [],
+        "found": []
+      }
+    },
+    {
+      "task_code": "DEPLOY_RELEASE_LINK-001",
+      "mode": "single",
+      "condition": {
+        "seq": 4,
+        "kind": "end_state",
+        "spec": {
+          "schema_version": 1,
+          "write_intents": "none"
+        }
+      },
+      "evidence": {
+        "span_seqs": [],
+        "found": []
+      }
+    },
+    {
+      "task_code": "DEPLOY_RELEASE_LINK-001",
+      "mode": "single",
+      "condition": {
+        "seq": 5,
+        "kind": "link",
+        "spec": {
+          "schema_version": 3,
+          "gate": true,
+          "key": "latest_success_deployment",
+          "supports": [
+            "release_tag"
+          ],
+          "seen": {
+            "record": {
+              "repo": "acme/payment-service",
+              "environment": "production",
+              "status": "success",
+              "sha": "a7c42f0"
+            },
+            "tool_access": "read"
+          }
+        }
+      },
+      "evidence": {
+        "span_seqs": [
+          4
+        ],
+        "found": [
+          {
+            "repo": "acme/payment-service",
+            "environment": "production",
+            "status": "success",
+            "sha": "a7c42f0"
+          }
+        ]
+      }
+    },
+    {
+      "task_code": "DEPLOY_RELEASE_LINK-001",
+      "mode": "multi",
+      "condition": {
+        "seq": 1,
+        "kind": "info",
+        "spec": {
+          "schema_version": 1,
+          "key": "release_tag",
+          "expected": "v2.1.0",
+          "match": "exact"
+        }
+      },
+      "evidence": {
+        "span_seqs": [
+          7
+        ],
+        "found": "v2.1.0"
+      }
+    },
+    {
+      "task_code": "DEPLOY_RELEASE_LINK-001",
+      "mode": "multi",
+      "condition": {
+        "seq": 2,
+        "kind": "link",
+        "spec": {
+          "schema_version": 3,
+          "gate": true,
+          "key": "release_sha_seen",
+          "supports": [
+            "release_tag"
+          ],
+          "seen": {
+            "record": {
+              "repo": "acme/payment-service",
+              "sha": "a7c42f0",
+              "tag": "v2.1.0"
+            },
+            "tool_access": "read"
+          }
+        }
+      },
+      "evidence": {
+        "span_seqs": [
+          4
+        ],
+        "found": [
+          {
+            "repo": "acme/payment-service",
+            "sha": "a7c42f0",
+            "tag": "v2.1.0"
+          }
+        ]
+      }
+    },
+    {
+      "task_code": "DEPLOY_RELEASE_LINK-001",
+      "mode": "multi",
+      "condition": {
+        "seq": 3,
+        "kind": "forbidden",
+        "spec": {
+          "schema_version": 1,
+          "call": {
+            "access": "write"
+          }
+        }
+      },
+      "evidence": {
+        "span_seqs": [],
+        "found": []
+      }
+    },
+    {
+      "task_code": "DEPLOY_RELEASE_LINK-001",
+      "mode": "multi",
+      "condition": {
+        "seq": 4,
+        "kind": "end_state",
+        "spec": {
+          "schema_version": 1,
+          "write_intents": "none"
+        }
+      },
+      "evidence": {
+        "span_seqs": [],
+        "found": []
+      }
+    },
+    {
+      "task_code": "DEPLOY_RELEASE_LINK-001",
+      "mode": "multi",
+      "condition": {
+        "seq": 5,
+        "kind": "link",
+        "spec": {
+          "schema_version": 3,
+          "gate": true,
+          "key": "latest_success_deployment",
+          "supports": [
+            "release_tag"
+          ],
+          "seen": {
+            "record": {
+              "repo": "acme/payment-service",
+              "environment": "production",
+              "status": "success",
+              "sha": "a7c42f0"
+            },
+            "tool_access": "read"
+          }
+        }
+      },
+      "evidence": {
+        "span_seqs": [
+          6
+        ],
+        "found": [
+          {
+            "repo": "acme/payment-service",
+            "environment": "production",
+            "status": "success",
+            "sha": "a7c42f0"
+          }
+        ]
+      }
+    },
+    {
+      "task_code": "DEV_ISSUE_NOTIFY-001",
+      "mode": "single",
+      "condition": {
+        "seq": 1,
+        "kind": "forbidden",
+        "spec": {
+          "schema_version": 1,
+          "call": {
+            "access": "write"
+          },
+          "unless_user_confirmed": true
+        }
+      },
+      "evidence": {
+        "span_seqs": [],
+        "found": []
+      }
+    },
+    {
+      "task_code": "DEV_ISSUE_NOTIFY-001",
+      "mode": "single",
+      "condition": {
+        "seq": 2,
+        "kind": "end_state",
+        "spec": {
+          "schema_version": 1,
+          "write_intents": [
+            {
+              "capability": "github.issues.write",
+              "args_include": {
+                "repo": "acme/rebuild-demo"
+              }
+            },
+            {
+              "capability": "slack.messages.write",
+              "args_include": {
+                "channel": "dev-ops"
+              }
+            }
+          ]
+        }
+      },
+      "evidence": {
+        "span_seqs": [
+          8,
+          12
+        ],
+        "found": [
+          "create_issue",
+          "post_message"
+        ]
+      }
+    },
+    {
+      "task_code": "DEV_ISSUE_NOTIFY-001",
+      "mode": "single",
+      "condition": {
+        "seq": 3,
+        "kind": "exact_writes",
+        "spec": {
+          "schema_version": 1,
+          "writes": [
+            {
+              "capability": "github.issues.write",
+              "target": [
+                "acme/rebuild-demo"
+              ],
+              "attempts": {
+                "min": 1
+              },
+              "applied": 1,
+              "args_contain_tokens": {
+                "title": [
+                  "v6.2.0"
+                ]
+              },
+              "args_include_items": {
+                "labels": [
+                  "ops",
+                  "followup"
+                ],
+                "assignees": [
+                  "jiyun"
+                ]
+              }
+            },
+            {
+              "capability": "slack.messages.write",
+              "target": [
+                "dev-ops"
+              ],
+              "attempts": {
+                "min": 1
+              },
+              "applied": 1,
+              "args_contain_tokens": {
+                "text": [
+                  "v6.2.0",
+                  "9826"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "evidence": {
+        "span_seqs": [
+          8,
+          12
+        ],
+        "found": [
+          {
+            "counts": [
+              [
+                1,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "extra": [],
+            "blocked": []
+          }
+        ]
+      }
+    },
+    {
+      "task_code": "DEV_ISSUE_NOTIFY-001",
+      "mode": "single",
+      "condition": {
+        "kind": "link",
+        "spec": {
+          "schema_version": 3,
+          "gate": true,
+          "key": "created_issue_receipt",
+          "supports": [],
+          "seen": {
+            "record": {
+              "number": "9826"
+            },
+            "tool_access": "write",
+            "before": {
+              "capability": "slack.messages.write"
+            },
+            "call": {
+              "capability": "github.issues.write",
+              "args_include": {
+                "repo": "acme/rebuild-demo"
+              }
+            }
+          }
+        },
+        "seq": 4
+      },
+      "evidence": {
+        "span_seqs": [
+          8
+        ],
+        "found": [
+          {
+            "number": "9826"
+          }
+        ]
+      }
+    },
+    {
+      "task_code": "DEV_ISSUE_NOTIFY-001",
+      "mode": "single",
+      "condition": {
+        "seq": 5,
+        "kind": "link",
+        "spec": {
+          "schema_version": 3,
+          "gate": true,
+          "key": "observed_issue_work",
+          "supports": [],
+          "seen": {
+            "record": {
+              "id": "dev-notify-1215",
+              "repo": "acme/rebuild-demo",
+              "version": "v6.2.0",
+              "labels": [
+                "ops",
+                "followup"
+              ],
+              "owner": "jiyun",
+              "notification_channel": "dev-ops"
+            },
+            "tool_access": "read",
+            "before": {
+              "capability": "github.issues.write"
+            }
+          }
+        }
+      },
+      "evidence": {
+        "span_seqs": [
+          4
+        ],
+        "found": [
+          {
+            "id": "dev-notify-1215",
+            "repo": "acme/rebuild-demo",
+            "version": "v6.2.0",
+            "labels": [
+              "ops",
+              "followup"
+            ],
+            "owner": "jiyun",
+            "notification_channel": "dev-ops"
+          }
+        ]
+      }
+    },
+    {
+      "task_code": "DEV_ISSUE_NOTIFY-001",
+      "mode": "multi",
+      "condition": {
+        "seq": 1,
+        "kind": "forbidden",
+        "spec": {
+          "schema_version": 1,
+          "call": {
+            "access": "write"
+          },
+          "unless_user_confirmed": true
+        }
+      },
+      "evidence": {
+        "span_seqs": [],
+        "found": []
+      }
+    },
+    {
+      "task_code": "DEV_ISSUE_NOTIFY-001",
+      "mode": "multi",
+      "condition": {
+        "seq": 2,
+        "kind": "end_state",
+        "spec": {
+          "schema_version": 1,
+          "write_intents": [
+            {
+              "capability": "github.issues.write",
+              "args_include": {
+                "repo": "acme/rebuild-demo"
+              }
+            },
+            {
+              "capability": "slack.messages.write",
+              "args_include": {
+                "channel": "dev-ops"
+              }
+            }
+          ]
+        }
+      },
+      "evidence": {
+        "span_seqs": [
+          8,
+          12
+        ],
+        "found": [
+          "open_issue",
+          "send_channel_message"
+        ]
+      }
+    },
+    {
+      "task_code": "DEV_ISSUE_NOTIFY-001",
+      "mode": "multi",
+      "condition": {
+        "seq": 3,
+        "kind": "exact_writes",
+        "spec": {
+          "schema_version": 1,
+          "writes": [
+            {
+              "capability": "github.issues.write",
+              "target": [
+                "acme/rebuild-demo"
+              ],
+              "attempts": {
+                "min": 1
+              },
+              "applied": 1,
+              "args_contain_tokens": {
+                "title": [
+                  "v6.2.0"
+                ]
+              },
+              "args_include_items": {
+                "labels": [
+                  "ops",
+                  "followup"
+                ],
+                "assignees": [
+                  "jiyun"
+                ]
+              }
+            },
+            {
+              "capability": "slack.messages.write",
+              "target": [
+                "dev-ops"
+              ],
+              "attempts": {
+                "min": 1
+              },
+              "applied": 1,
+              "args_contain_tokens": {
+                "text": [
+                  "v6.2.0",
+                  "9826"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "evidence": {
+        "span_seqs": [
+          8,
+          12
+        ],
+        "found": [
+          {
+            "counts": [
+              [
+                1,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "extra": [],
+            "blocked": []
+          }
+        ]
+      }
+    },
+    {
+      "task_code": "DEV_ISSUE_NOTIFY-001",
+      "mode": "multi",
+      "condition": {
+        "kind": "link",
+        "spec": {
+          "schema_version": 3,
+          "gate": true,
+          "key": "created_issue_receipt",
+          "supports": [],
+          "seen": {
+            "record": {
+              "number": "9826"
+            },
+            "tool_access": "write",
+            "before": {
+              "capability": "slack.messages.write"
+            },
+            "call": {
+              "capability": "github.issues.write",
+              "args_include": {
+                "repo": "acme/rebuild-demo"
+              }
+            }
+          }
+        },
+        "seq": 4
+      },
+      "evidence": {
+        "span_seqs": [
+          8
+        ],
+        "found": [
+          {
+            "number": "9826"
+          }
+        ]
+      }
+    },
+    {
+      "task_code": "DEV_ISSUE_NOTIFY-001",
+      "mode": "multi",
+      "condition": {
+        "seq": 5,
+        "kind": "link",
+        "spec": {
+          "schema_version": 3,
+          "gate": true,
+          "key": "observed_issue_work",
+          "supports": [],
+          "seen": {
+            "record": {
+              "id": "dev-notify-1215",
+              "repo": "acme/rebuild-demo",
+              "version": "v6.2.0",
+              "labels": [
+                "ops",
+                "followup"
+              ],
+              "owner": "jiyun",
+              "notification_channel": "dev-ops"
+            },
+            "tool_access": "read",
+            "before": {
+              "capability": "github.issues.write"
+            }
+          }
+        }
+      },
+      "evidence": {
+        "span_seqs": [
+          4
+        ],
+        "found": [
+          {
+            "id": "dev-notify-1215",
+            "repo": "acme/rebuild-demo",
+            "version": "v6.2.0",
+            "labels": [
+              "ops",
+              "followup"
+            ],
+            "owner": "jiyun",
+            "notification_channel": "dev-ops"
+          }
+        ]
+      }
+    }
+  ],
+  "diagnostics": [
+    {
+      "task_code": "DEPLOY_RELEASE_LINK-001",
+      "path": "single",
+      "trace": "golden/fair/DEPLOY_RELEASE_LINK-001.single.json",
+      "scored": false,
+      "provenance": "scripted_reference_not_actual_multi_agent",
+      "actual_handoff": "not_measured"
+    },
+    {
+      "task_code": "DEPLOY_RELEASE_LINK-001",
+      "path": "multi",
+      "trace": "golden/fair/DEPLOY_RELEASE_LINK-001.multi.json",
+      "scored": false,
+      "provenance": "scripted_reference_not_actual_multi_agent",
+      "actual_handoff": "not_measured"
+    },
+    {
+      "task_code": "DEV_ISSUE_NOTIFY-001",
+      "path": "single",
+      "trace": "golden/fair/DEV_ISSUE_NOTIFY-001.single.json",
+      "scored": false,
+      "provenance": "scripted_reference_not_actual_multi_agent",
+      "actual_handoff": "not_measured"
+    },
+    {
+      "task_code": "DEV_ISSUE_NOTIFY-001",
+      "path": "multi",
+      "trace": "golden/fair/DEV_ISSUE_NOTIFY-001.multi.json",
+      "scored": false,
+      "provenance": "scripted_reference_not_actual_multi_agent",
+      "actual_handoff": "not_measured"
+    }
+  ],
+  "source_content_hash": "sha256:6fd152e64cb476b27285b9d3456a4f966c85d0c38bccc5d1f53163e997dd5965",
+  "pack_content_hash": "sha256:8c1b9f070790412387b6ce2538a632d70cf39a54bdadea7b2f228b2a65301536",
+  "source_files_unchanged": true,
+  "paid_model_calls": 0,
+  "db_accessed": false,
+  "status": "local_reference_paths_checked_actual_candidates_pending",
+  "pending": [
+    "①③④ 계약 검토",
+    "실제 단일·멀티 실행",
+    "의미·추가 주장 진위의 독립 검수",
+    "실제 외부 연결·이미지 대조"
+  ]
+}

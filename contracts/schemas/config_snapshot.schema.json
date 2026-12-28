@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://slotagent.local/schemas/config_snapshot.schema.json",
+  "title": "실행 구성 묶음 (experiment_candidates.config_snapshot)",
+  "description": "만드는 함수 ① build_config_snapshot(agent_version, slot, candidate) · 저장하는 역할 ④ · 읽는 역할 ① 워커. 후보 구성은 이것만 봄 (agent_versions·candidates 를 다시 읽지 않음 → 재현성 NFR-REP-01). 문항(tasks.prompt·seed)과 연습 환경(data_snapshots)은 평가팩에서 읽음. 실행 때 정해지는 값(엔진 버전·풀이별 seed·모델 고정 버전)은 여기 없고 trials·spans 에 기록. config_hash = canonical_hash(config_snapshot)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "source", "tools", "write_tools", "mcp_servers", "runtime"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "source": {
+      "description": "어디서 합쳤는지. 해시로 원본이 바뀌지 않았음을 확인",
+      "type": "object", "additionalProperties": false,
+      "required": ["agent_version_id", "slot_id", "candidate_id", "agent_spec_hash", "component_spec_hash"],
+      "properties": {
+        "agent_version_id": { "$ref": "common.schema.json#/$defs/id" },
+        "slot_id": { "$ref": "common.schema.json#/$defs/id" },
+        "candidate_id": { "$ref": "common.schema.json#/$defs/id" },
+        "agent_spec_hash": { "$ref": "common.schema.json#/$defs/hash" },
+        "component_spec_hash": { "$ref": "common.schema.json#/$defs/hash" }
+      }
+    },
+    "model": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "provider", "temperature"],
+      "$comment": "seed 는 풀이마다 다름 → common.snapshot.trial_seed(task.seed, rep) 로 워커가 만들고 spans.attributes['model.seed'] 에 기록. 고정 버전은 spans.attributes['model.resolved']. 출력 토큰 상한은 runtime.max_output_tokens (11/22 검토 36)",
+      "properties": {
+        "name": { "description": "등록한 이름 (gpt-4.1-mini)", "type": "string" },
+        "provider": { "$ref": "common.schema.json#/$defs/model_provider" },
+        "temperature": { "type": "number", "minimum": 0, "maximum": 2 }
+      }
+    },
+    "instructions": { "type": "string" },
+    "tools": {
+      "description": "실행에 쓸 수 있는 도구 전부. 이름순 정렬, 이름 중복 없음. tool_search 칸이 있으면 그 deferred 도구는 검색 뒤에만 보임",
+      "type": "array", "minItems": 1,
+      "items": { "$ref": "common.schema.json#/$defs/tool_def" }
+    },
+    "write_tools": {
+      "description": "쓰기 가로채기(write proxy)가 막고 write_intents 에 남길 도구 이름. tools 중 access=write 전부. 실행 방식은 tools[].write_mode (비면 fake). exclude_tasks 도구가 필요한 문항 유형은 plan 에서 이미 빠져 있음",
+      "type": "array", "items": { "$ref": "common.schema.json#/$defs/tool_name" }, "uniqueItems": true
+    },
+    "mcp_servers": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/mcp_server" } },
+    "roles": {
+      "description": "① 12/18 P-18. agent_spec.roles 를 후보 반영 뒤로 푼 것(있을 때만). 모델에 주는 지시문 = instructions + 역할 지시문. 역할 도구는 tools 이름. 내장 도구(확인·쓰기 결과·제출)는 엔진이 붙임: 마지막 역할과 쓰기 도구가 있는 역할에 확인 도구, 마지막 역할에만 submit_answer(앞 역할이 부르면 잘못된 호출). 자리 교체 뒤 남은 도구는 원래 역할에, 새 도구는 자리 도구를 갖던 역할에. 단계·시간·승인 상태는 시행 하나에 하나. routing 이 graph 면 마지막 역할 = final. 역할 span 에는 attributes agent.role·agent.call(그 역할의 몇 번째 실행)·agent.parent·agent.input·agent.input_sha",
+      "type": "array", "minItems": 2, "maxItems": 10,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["name", "instructions", "tools"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$", "maxLength": 40 },
+          "instructions": { "type": "string" },
+          "model": { "description": "이 역할만 쓰는 모델 이름. 없으면 위 model. 아래 네 칸도 agent_spec 에 적었을 때만 있음", "type": "string", "minLength": 1 },
+          "provider": { "$ref": "agent_spec.schema.json#/properties/roles/items/properties/provider" },
+          "temperature": { "$ref": "agent_spec.schema.json#/properties/roles/items/properties/temperature" },
+          "reasoning_effort": { "$ref": "agent_spec.schema.json#/properties/roles/items/properties/reasoning_effort" },
+          "receive_tool_results": { "$ref": "agent_spec.schema.json#/properties/roles/items/properties/receive_tool_results" },
+          "tools": { "type": "array", "uniqueItems": true, "items": { "$ref": "common.schema.json#/$defs/tool_name" } }
+        }
+      }
+    },
+    "routing": { "$ref": "agent_spec.schema.json#/properties/routing" },
+    "tool_search": {
+      "description": "tool_search 후보일 때만 있음 (11/23). 이 칸이 있으면 deferred 도구는 처음에 모델에게 보이지 않고, 워커(engine/tool_search.py)가 검색 도구를 하나 더 열어 찾을 때만 설명을 넣음. 없으면 tools 전부가 처음부터 보임",
+      "type": "object", "additionalProperties": false,
+      "required": ["method", "top_k", "deferred"],
+      "properties": {
+        "method": { "enum": ["bm25"] },
+        "top_k": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "deferred": {
+          "description": "검색해야 보이는 도구 이름 (tools 중 자리 도구에서 always_loaded 를 뺀 것). 이름순",
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": { "$ref": "common.schema.json#/$defs/tool_name" }
+        }
+      }
+    },
+    "runtime": { "$ref": "common.schema.json#/$defs/runtime" },
+    "whole_agent": {
+      "description": "whole_agent 후보일 때만. 이 칸이 있으면 관문을 거쳐 실행하고, 없으면 지금처럼 엔진이 바로 실행. run_by=cli 면 model·instructions·roles·routing·tool_search 가 없음. 칸 뜻은 component_spec 의 whole_agent 와 같음",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["run_by"],
+      "properties": {
+        "run_by": { "$ref": "component_spec.schema.json#/$defs/whole_agent/properties/run_by" },
+        "agent_version_id": { "$ref": "component_spec.schema.json#/$defs/whole_agent/properties/agent_version_id" },
+        "agent": { "$ref": "component_spec.schema.json#/$defs/whole_agent/properties/agent" },
+        "image_digest": { "$ref": "component_spec.schema.json#/$defs/whole_agent/properties/image_digest" },
+        "setup_hash": { "$ref": "component_spec.schema.json#/$defs/whole_agent/properties/setup_hash" },
+        "network": { "$ref": "component_spec.schema.json#/$defs/whole_agent/properties/network" },
+        "model_access": { "$ref": "component_spec.schema.json#/$defs/whole_agent/properties/model_access" },
+        "models": { "$ref": "component_spec.schema.json#/$defs/whole_agent/properties/models" },
+        "roles": { "$ref": "component_spec.schema.json#/$defs/whole_agent/properties/roles" },
+        "edges": { "$ref": "component_spec.schema.json#/$defs/whole_agent/properties/edges" },
+        "handoff_tools": { "$ref": "component_spec.schema.json#/$defs/whole_agent/properties/handoff_tools" },
+        "memo_tools": { "$ref": "component_spec.schema.json#/$defs/whole_agent/properties/memo_tools" }
+      },
+      "dependentRequired": { "edges": ["roles"] },
+      "dependentSchemas": { "memo_tools": {"properties": {"network": {"const": "sealed"}, "model_access": {"const": "relay"}}} },
+      "if": { "properties": {"run_by": {"const": "cli"}}, "required": ["run_by"] },
+      "then": {
+        "required": ["agent", "image_digest", "setup_hash", "network", "model_access", "models"],
+        "not": { "required": ["agent_version_id"] },
+        "if": { "properties": {"image_digest": {"type": "null"}}, "required": ["image_digest"] },
+        "then": { "properties": {"network": {"const": "open"}} }
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            { "required": ["agent"] },
+            { "required": ["image_digest"] },
+            { "required": ["setup_hash"] },
+            { "required": ["network"] },
+            { "required": ["model_access"] },
+            { "required": ["models"] },
+            { "required": ["roles"] },
+            { "required": ["edges"] },
+            { "required": ["handoff_tools"] },
+            { "required": ["memo_tools"] }
+          ]
+        }
+      }
+    }
+  },
+  "if": { "required": ["whole_agent"], "properties": {"whole_agent": {"required": ["run_by"], "properties": {"run_by": {"const": "cli"}}}} },
+  "then": { "not": {"anyOf": [{"required": ["model"]}, {"required": ["instructions"]}, {"required": ["roles"]}, {"required": ["routing"]}, {"required": ["tool_search"]}]} },
+  "else": { "required": ["model", "instructions"] },
+  "dependentSchemas": { "whole_agent": {"properties": {"runtime": {"required": ["answer_tool"], "properties": {"answer_tool": {"const": true}}}}} }
+}

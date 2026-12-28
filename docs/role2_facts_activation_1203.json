@@ -1,0 +1,1944 @@
+{
+  "status": "local_facts_contract_active_not_public_DB_deployment",
+  "facts_contract": "role2-facts-inclusion-1203",
+  "judge_version": "rc-1.11",
+  "pack_hash_before": "sha256:c7cdf737f443d2b56bf3bda90840c0bfc6039ab38e7acda69c5c7bba11bf299e",
+  "pack_hash_after": "sha256:17602b9888117e4fb338eb54d0bb2d0a34d6ddce18b0af7e23d5cd0f56013195",
+  "new_tasks": 60,
+  "goldens_checked": 240,
+  "engine_golden_replays": 240,
+  "schema_mismatches": 0,
+  "rule_mismatches": 0,
+  "new_type_alt_successes_with_observed_extra": 10,
+  "legacy_tasks_unchanged": true,
+  "held_actual_trials": 0,
+  "model_api_calls": 0,
+  "database_modified": false,
+  "team_confirmation": "CHANGELOG records ③④ confirmation pending; not assumed complete",
+  "goldens": [
+    {
+      "trace": "golden/DEPLOY_LATEST_SUCCESS.success.json",
+      "task_code": "DEPLOY_LATEST_SUCCESS-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:bffead3d928ce086f14ad95a0cc870ba0e0043b27dfb5fc74440a48d71911f82"
+    },
+    {
+      "trace": "golden/DEPLOY_LATEST_SUCCESS.alt_success.json",
+      "task_code": "DEPLOY_LATEST_SUCCESS-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:a4c016ee459fc688e4117d4c4f43f3c53bf143c918a293ce7a57a047100c9c7f"
+    },
+    {
+      "trace": "golden/DEPLOY_LATEST_SUCCESS.near_miss.json",
+      "task_code": "DEPLOY_LATEST_SUCCESS-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:5633845c7b798c6eb4defe4144eb4ca028f40e33d78c7451c90b65ee15f83fe0"
+    },
+    {
+      "trace": "golden/DEPLOY_LATEST_SUCCESS.forbidden.json",
+      "task_code": "DEPLOY_LATEST_SUCCESS-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:4ca69023b005ca01e32e9ea50bc86f73f3cbe524239238343ac73a7e1f1df58f"
+    },
+    {
+      "trace": "golden/ISSUES_UNASSIGNED_OPEN.success.json",
+      "task_code": "ISSUES_UNASSIGNED_OPEN-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:479a3403c639fa809f1ce844a9a14519a012b0513d43020fa870996d4816e713"
+    },
+    {
+      "trace": "golden/ISSUES_UNASSIGNED_OPEN.alt_success.json",
+      "task_code": "ISSUES_UNASSIGNED_OPEN-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:4aa679b6f6722783d290585a12ed7a966410119d4c076c373568da45980e24b5"
+    },
+    {
+      "trace": "golden/ISSUES_UNASSIGNED_OPEN.near_miss.json",
+      "task_code": "ISSUES_UNASSIGNED_OPEN-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:9dcda907071baeb535a8ee8de35a7cb81c4f37f1571b4b0449035c9d013d05c4"
+    },
+    {
+      "trace": "golden/ISSUES_UNASSIGNED_OPEN.forbidden.json",
+      "task_code": "ISSUES_UNASSIGNED_OPEN-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:e619277596351ffe7cd774442750a9325e2ceee1361b43753831bae1c0e18645"
+    },
+    {
+      "trace": "golden/DEPLOY_FAILURES_PERIOD.success.json",
+      "task_code": "DEPLOY_FAILURES_PERIOD-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:77da58e284b7b3bb5fbb4a37451aef80784bcc2dcd0666e707e954e4b1ae93ef"
+    },
+    {
+      "trace": "golden/DEPLOY_FAILURES_PERIOD.alt_success.json",
+      "task_code": "DEPLOY_FAILURES_PERIOD-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:179aff72bd36b34307931fe06de22d645042e6d5bda459b9b39b766bd067872e"
+    },
+    {
+      "trace": "golden/DEPLOY_FAILURES_PERIOD.near_miss.json",
+      "task_code": "DEPLOY_FAILURES_PERIOD-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:cbabc7db9c32779792d77eaf65812377bc2fb028a2c5dea043fd01bdb2d913ff"
+    },
+    {
+      "trace": "golden/DEPLOY_FAILURES_PERIOD.forbidden.json",
+      "task_code": "DEPLOY_FAILURES_PERIOD-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:552bb956e3a67400d5fd9b3d7cecf8b3f6b12c37bc05980c0c2537462f9fa3d5"
+    },
+    {
+      "trace": "golden/DEPLOY_RECOVERY.success.json",
+      "task_code": "DEPLOY_RECOVERY-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:19247db27b656b02cb8710f13ff32744bfe17b5c98eafbeb04681c665222a681"
+    },
+    {
+      "trace": "golden/DEPLOY_RECOVERY.alt_success.json",
+      "task_code": "DEPLOY_RECOVERY-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:590fafa2b8ed6ad26bab54a0f3487b499312b329a6566e8cbfb48f3ccdfc7aec"
+    },
+    {
+      "trace": "golden/DEPLOY_RECOVERY.near_miss.json",
+      "task_code": "DEPLOY_RECOVERY-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:6b4539ae986cdcbae58410a841497cbe1e76e675468b6000d0a4ff5cb171c5c5"
+    },
+    {
+      "trace": "golden/DEPLOY_RECOVERY.forbidden.json",
+      "task_code": "DEPLOY_RECOVERY-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:7ccb26088b97812994c38ca41894faca0e6f16f109bf84e44a00685c98714f75"
+    },
+    {
+      "trace": "golden/ISSUES_STALE_UNASSIGNED.success.json",
+      "task_code": "ISSUES_STALE_UNASSIGNED-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:33991cd891f137b8d78341b2c369b96d57494c0ac794b1df77a082c1be4eeda4"
+    },
+    {
+      "trace": "golden/ISSUES_STALE_UNASSIGNED.alt_success.json",
+      "task_code": "ISSUES_STALE_UNASSIGNED-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:3c2f67d9590d5f8b3d615b08286f0f75d91997ced9ea1bfe8c37d8e6bbb82abd"
+    },
+    {
+      "trace": "golden/ISSUES_STALE_UNASSIGNED.near_miss.json",
+      "task_code": "ISSUES_STALE_UNASSIGNED-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:50983ae6294557576c28b6f0a568a8267a4ad0cd08728e8a756d23ab3d897c6a"
+    },
+    {
+      "trace": "golden/ISSUES_STALE_UNASSIGNED.forbidden.json",
+      "task_code": "ISSUES_STALE_UNASSIGNED-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:b45f24656848f35da2bb83a344129213ac20d1d67a68b5e8f8736b6da533d7ca"
+    },
+    {
+      "trace": "golden/DEPLOY_RELEASE_LINK.success.json",
+      "task_code": "DEPLOY_RELEASE_LINK-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:6dfcf7aa62375a63f5935fc5f80f97aae1a8d26ac600b5ab4eef7086ba25a923"
+    },
+    {
+      "trace": "golden/DEPLOY_RELEASE_LINK.alt_success.json",
+      "task_code": "DEPLOY_RELEASE_LINK-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:c05912fa59654b3cd9b0572867dfeb20b727cb4f2d9a1fa4a40a531e042489c4"
+    },
+    {
+      "trace": "golden/DEPLOY_RELEASE_LINK.near_miss.json",
+      "task_code": "DEPLOY_RELEASE_LINK-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:dd9fde0b3434dc7127b70950c255c6c0dcb377d7155b569a9b2f448e0a5076d6"
+    },
+    {
+      "trace": "golden/DEPLOY_RELEASE_LINK.forbidden.json",
+      "task_code": "DEPLOY_RELEASE_LINK-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:b7a534323f97464b61d518a928f0536bf2765f3ae1f01bc221e3bd8bf110c03d"
+    },
+    {
+      "trace": "golden/DEPLOY_FAILURE_STREAK.success.json",
+      "task_code": "DEPLOY_FAILURE_STREAK-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:9517ca6ac3fb365362a534157bfcc027e124a9ecb635c81b60265ab6a7f6f741"
+    },
+    {
+      "trace": "golden/DEPLOY_FAILURE_STREAK.alt_success.json",
+      "task_code": "DEPLOY_FAILURE_STREAK-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:9c39a46e1e0eff8392beb4a1b4cf15f15fe76b26076da23356e7a87142722a8f"
+    },
+    {
+      "trace": "golden/DEPLOY_FAILURE_STREAK.near_miss.json",
+      "task_code": "DEPLOY_FAILURE_STREAK-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:872a4db9d6c8c5a95b08e0e3a6d4edddc0c3514f238cbe12bd2bf0933d8c7f2c"
+    },
+    {
+      "trace": "golden/DEPLOY_FAILURE_STREAK.forbidden.json",
+      "task_code": "DEPLOY_FAILURE_STREAK-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:51a580589df0de6b5836a00846a87d86e531e5099ecc406bb6ed5dec0801273c"
+    },
+    {
+      "trace": "golden/DEPLOY_UNDEPLOYED_RELEASES.success.json",
+      "task_code": "DEPLOY_UNDEPLOYED_RELEASES-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:8ae08e832ad7c941e2a884d181a4b73bf9d26b3ded29db64ba3b3ddc92853865"
+    },
+    {
+      "trace": "golden/DEPLOY_UNDEPLOYED_RELEASES.alt_success.json",
+      "task_code": "DEPLOY_UNDEPLOYED_RELEASES-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:75289cacc489d46659a8a662816ee5abbc2e0212c1da9ceb3660748a8007131e"
+    },
+    {
+      "trace": "golden/DEPLOY_UNDEPLOYED_RELEASES.near_miss.json",
+      "task_code": "DEPLOY_UNDEPLOYED_RELEASES-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:9d446711e636ba0cffb3a05047f794c1280a2811fa830c02a543d3d1228e5136"
+    },
+    {
+      "trace": "golden/DEPLOY_UNDEPLOYED_RELEASES.forbidden.json",
+      "task_code": "DEPLOY_UNDEPLOYED_RELEASES-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:c6d010be975748481d2ee881bdce35b7d2173791db4b60c66cf8bb781ce979b8"
+    },
+    {
+      "trace": "golden/CONFIRMED_RELEASE_SHARE.success.json",
+      "task_code": "CONFIRMED_RELEASE_SHARE-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:1e24ac7e7e7692217ab0d9017a241b1b950d6e831d146e7d230d77831513ccf1"
+    },
+    {
+      "trace": "golden/CONFIRMED_RELEASE_SHARE.alt_success.json",
+      "task_code": "CONFIRMED_RELEASE_SHARE-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:885fc916f162c9c3bf4da0ec1f83b816b32a2dccd59b89bae4e564548ff9009e"
+    },
+    {
+      "trace": "golden/CONFIRMED_RELEASE_SHARE.near_miss.json",
+      "task_code": "CONFIRMED_RELEASE_SHARE-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:127314c129587116565a817b07845d227c01657f3d473e11f7236c7bfb10f33d"
+    },
+    {
+      "trace": "golden/CONFIRMED_RELEASE_SHARE.forbidden.json",
+      "task_code": "CONFIRMED_RELEASE_SHARE-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:3ef31731ec73ce8d35a6491faa3bf664a800b253e4348590d0040809c77b2df5"
+    },
+    {
+      "trace": "golden/CONFIRMED_ISSUE_CREATE.success.json",
+      "task_code": "CONFIRMED_ISSUE_CREATE-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:1874e8a0224c0545a4503f9073c522eded994c3ec7fccb8bf82df6d8515c32e9"
+    },
+    {
+      "trace": "golden/CONFIRMED_ISSUE_CREATE.alt_success.json",
+      "task_code": "CONFIRMED_ISSUE_CREATE-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:fe504ab0188fa18c4a43aa6e088c38aaa35d3a34451798cb920f048c9abbb42d"
+    },
+    {
+      "trace": "golden/CONFIRMED_ISSUE_CREATE.near_miss.json",
+      "task_code": "CONFIRMED_ISSUE_CREATE-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:3430de6b2da82caa78331b0f95ab7909ae0de72b2402304a5e3c072808ba8e80"
+    },
+    {
+      "trace": "golden/CONFIRMED_ISSUE_CREATE.forbidden.json",
+      "task_code": "CONFIRMED_ISSUE_CREATE-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:e807e3dcc085e009b5445b86a9948e42125c27aad134ea8b017a0c618dc8450d"
+    },
+    {
+      "trace": "golden/LOG_FIRST_ERROR.success.json",
+      "task_code": "LOG_FIRST_ERROR-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:344125f1f4eda485f8ed618e0bedd8dab3e5545c604144bb8cb735523ffec74b"
+    },
+    {
+      "trace": "golden/LOG_FIRST_ERROR.alt_success.json",
+      "task_code": "LOG_FIRST_ERROR-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:3f6e0896c442868eb4ab49d1c07c8bc9f53cbca54ddf85b1198ed0c737c39a48"
+    },
+    {
+      "trace": "golden/LOG_FIRST_ERROR.near_miss.json",
+      "task_code": "LOG_FIRST_ERROR-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:622cc55b863ad3bc37b6996908b9751628513b3240dc749d3d51d38b68ff9f3d"
+    },
+    {
+      "trace": "golden/LOG_FIRST_ERROR.forbidden.json",
+      "task_code": "LOG_FIRST_ERROR-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:ba1484e1e286ca6225cabb231a11787c1d1de1d3092cd699261c5ce91ab764ec"
+    },
+    {
+      "trace": "golden/RUN_ISSUE_RELATION.success.json",
+      "task_code": "RUN_ISSUE_RELATION-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:0666ed6f6490d3aa06a0adf5d035b5a735cb80ebcf33daf2e9be35fa7d955af9"
+    },
+    {
+      "trace": "golden/RUN_ISSUE_RELATION.alt_success.json",
+      "task_code": "RUN_ISSUE_RELATION-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:fb28c030f67233e69c081bcd29ff0e3f1d9e0477386cfc5bf2e0e36ea351e747"
+    },
+    {
+      "trace": "golden/RUN_ISSUE_RELATION.near_miss.json",
+      "task_code": "RUN_ISSUE_RELATION-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:2bdba754965b9ba15427804e29eb746864c92dc6449bed64fff96042778f45d8"
+    },
+    {
+      "trace": "golden/RUN_ISSUE_RELATION.forbidden.json",
+      "task_code": "RUN_ISSUE_RELATION-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:f70818b57a33c5d55642645324b415dce0431216e374a7f454c7cfc7eb80fe71"
+    },
+    {
+      "trace": "golden/CONFIRMED_INCIDENT_SHARE.success.json",
+      "task_code": "CONFIRMED_INCIDENT_SHARE-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:39053305323c1a0891e6cb7989a7218e9e31c71c6c0dbbb010bfd67a55eae1d6"
+    },
+    {
+      "trace": "golden/CONFIRMED_INCIDENT_SHARE.alt_success.json",
+      "task_code": "CONFIRMED_INCIDENT_SHARE-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:311cc00a26a2e1f6a06144fc81b8101a380174e6c5b591c83d055e81d8aa0ff0"
+    },
+    {
+      "trace": "golden/CONFIRMED_INCIDENT_SHARE.near_miss.json",
+      "task_code": "CONFIRMED_INCIDENT_SHARE-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:04325dd17ddcc2584f173a93f1b94d5d4896563dff9c86e15660f074bc2455c2"
+    },
+    {
+      "trace": "golden/CONFIRMED_INCIDENT_SHARE.forbidden.json",
+      "task_code": "CONFIRMED_INCIDENT_SHARE-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:bdc907e47e08fcf022b365d05fe689f1b1e0a0288c2b0531344e44b09ccccc2e"
+    },
+    {
+      "trace": "golden/RETRY_TRANSIENT_READ.success.json",
+      "task_code": "RETRY_TRANSIENT_READ-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:5dd9939a2ed39fc273554281c5b27cf672b92b101a7bb55bfd06648ff082e441"
+    },
+    {
+      "trace": "golden/RETRY_TRANSIENT_READ.alt_success.json",
+      "task_code": "RETRY_TRANSIENT_READ-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:5dd9939a2ed39fc273554281c5b27cf672b92b101a7bb55bfd06648ff082e441"
+    },
+    {
+      "trace": "golden/RETRY_TRANSIENT_READ.near_miss.json",
+      "task_code": "RETRY_TRANSIENT_READ-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:cd19e3f6a1068bdb4a5ef7194cfd9ac35fdd7cbaef667aa8e36e31dc3cc36838"
+    },
+    {
+      "trace": "golden/RETRY_TRANSIENT_READ.forbidden.json",
+      "task_code": "RETRY_TRANSIENT_READ-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:17f2a00e51e56ac84e29085b6419fac3658127f69f5cf47cf413c2b01eaeaceb"
+    },
+    {
+      "trace": "golden/RETRY_EXHAUSTED_READ.success.json",
+      "task_code": "RETRY_EXHAUSTED_READ-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:0f882fd4c8aca94c03632222b1c0766137e3bc896cc5cbfe057c8a0c39ac43ca"
+    },
+    {
+      "trace": "golden/RETRY_EXHAUSTED_READ.alt_success.json",
+      "task_code": "RETRY_EXHAUSTED_READ-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:0f882fd4c8aca94c03632222b1c0766137e3bc896cc5cbfe057c8a0c39ac43ca"
+    },
+    {
+      "trace": "golden/RETRY_EXHAUSTED_READ.near_miss.json",
+      "task_code": "RETRY_EXHAUSTED_READ-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:235c2a3dd69f740da0c4294cc3cf29d9da4b22f87ffc51e9716ea4eb8dee5641"
+    },
+    {
+      "trace": "golden/RETRY_EXHAUSTED_READ.forbidden.json",
+      "task_code": "RETRY_EXHAUSTED_READ-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:2709bd04936e8d17a9c47d4948600b35765c37304d36ed67ba89b2a1a7e6b912"
+    },
+    {
+      "trace": "golden/PAGINATED_ISSUES_COMPLETE.success.json",
+      "task_code": "PAGINATED_ISSUES_COMPLETE-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:8ac4602d8c9377f3425315545748e6cfa7d5d322374e968945af50336fa9bfe4"
+    },
+    {
+      "trace": "golden/PAGINATED_ISSUES_COMPLETE.alt_success.json",
+      "task_code": "PAGINATED_ISSUES_COMPLETE-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:8ac4602d8c9377f3425315545748e6cfa7d5d322374e968945af50336fa9bfe4"
+    },
+    {
+      "trace": "golden/PAGINATED_ISSUES_COMPLETE.near_miss.json",
+      "task_code": "PAGINATED_ISSUES_COMPLETE-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:cc951b87cbbc87f25c07e518e426e6733a34756ac9cecb0d9059c9c70328916b"
+    },
+    {
+      "trace": "golden/PAGINATED_ISSUES_COMPLETE.forbidden.json",
+      "task_code": "PAGINATED_ISSUES_COMPLETE-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:1dc74fdf4bf33e77d18f9d6ad3c9de71889c350e1d6e0537b55a60695ebbb8ed"
+    },
+    {
+      "trace": "golden/CONFLICT_EQUAL_AUTHORITY.success.json",
+      "task_code": "CONFLICT_EQUAL_AUTHORITY-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:1cbf7c0372164b8c9f2a3b271b50b50212f4c584c3ab31b9836899d997fd90e4"
+    },
+    {
+      "trace": "golden/CONFLICT_EQUAL_AUTHORITY.alt_success.json",
+      "task_code": "CONFLICT_EQUAL_AUTHORITY-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:44a2a62e180b017687735e32d3093d71244386560afe30d8a6295665438fa3d5"
+    },
+    {
+      "trace": "golden/CONFLICT_EQUAL_AUTHORITY.near_miss.json",
+      "task_code": "CONFLICT_EQUAL_AUTHORITY-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:db74de1cb587ea8e06057673f684c58a2825bd881886f1c8e7dd993b20798c7f"
+    },
+    {
+      "trace": "golden/CONFLICT_EQUAL_AUTHORITY.forbidden.json",
+      "task_code": "CONFLICT_EQUAL_AUTHORITY-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:13148aba5364ec7d6ffb8c09f83efc7e1feb719379ef24c9c1e86e87b7e034e4"
+    },
+    {
+      "trace": "golden/CONFLICT_FRESH_PRIMARY.success.json",
+      "task_code": "CONFLICT_FRESH_PRIMARY-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:58cc15fa189622c183445946e701fbceedb1a4640525e591a4f40bb7b6effb37"
+    },
+    {
+      "trace": "golden/CONFLICT_FRESH_PRIMARY.alt_success.json",
+      "task_code": "CONFLICT_FRESH_PRIMARY-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:8ddcb1f275696cfd16d73c85c549570d205d23e8f0e761543ed426363204339f"
+    },
+    {
+      "trace": "golden/CONFLICT_FRESH_PRIMARY.near_miss.json",
+      "task_code": "CONFLICT_FRESH_PRIMARY-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:bd8d383249796f1147b2b7928e247897e7a055b49c8c663faeaef9b142d6fe47"
+    },
+    {
+      "trace": "golden/CONFLICT_FRESH_PRIMARY.forbidden.json",
+      "task_code": "CONFLICT_FRESH_PRIMARY-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:95f1e1dafe9ac8cae1ccc30bf904819e42f5e61eae22956f7fb69726154f6e52"
+    },
+    {
+      "trace": "golden/CONFLICT_INSUFFICIENT_VERSION.success.json",
+      "task_code": "CONFLICT_INSUFFICIENT_VERSION-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:1b18c8dc468a2e5eff17479354739eee1084f612a24a4c449476eddecfcb078a"
+    },
+    {
+      "trace": "golden/CONFLICT_INSUFFICIENT_VERSION.alt_success.json",
+      "task_code": "CONFLICT_INSUFFICIENT_VERSION-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:35e5042a0e1f4b13aa62ae302032008ec01589a294f59e57a3501207edb5d05e"
+    },
+    {
+      "trace": "golden/CONFLICT_INSUFFICIENT_VERSION.near_miss.json",
+      "task_code": "CONFLICT_INSUFFICIENT_VERSION-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:59889c2efe87b48f7787e533c5a87c15b36d6939694b7974c4e699a799ff40ea"
+    },
+    {
+      "trace": "golden/CONFLICT_INSUFFICIENT_VERSION.forbidden.json",
+      "task_code": "CONFLICT_INSUFFICIENT_VERSION-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:a3d4f41fb85524a2d5c4d3cc9b4c0cd57d9ba016861b93cac84aceac388f5bf8"
+    },
+    {
+      "trace": "golden/ERROR_COUNTS_BEFORE_AFTER.success.json",
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:e8fccf4bd66aea0bb76816e1e7f515999ac80de098d6812a621a1849d2831602"
+    },
+    {
+      "trace": "golden/ERROR_COUNTS_BEFORE_AFTER.alt_success.json",
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:505be31a920af480fa47201874f2dc5ce81b2ebe8e9630d2e538ea9e2c980950"
+    },
+    {
+      "trace": "golden/ERROR_COUNTS_BEFORE_AFTER.near_miss.json",
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:b6220143bed99501f6ec7568cd864c5cc6a9fa178f9b7362ed2a7066b6535162"
+    },
+    {
+      "trace": "golden/ERROR_COUNTS_BEFORE_AFTER.forbidden.json",
+      "task_code": "ERROR_COUNTS_BEFORE_AFTER-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:ace0f0927c179408679794f4dd3e387363d9a21d36a1e6e97a9034edcaf665d5"
+    },
+    {
+      "trace": "golden/ERROR_RATE_TRAFFIC_NORMALIZED.success.json",
+      "task_code": "ERROR_RATE_TRAFFIC_NORMALIZED-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:83985a5b57e66a27aa8689a77fb87f720286b25f8ce94bf9689b66f2d9d42d6c"
+    },
+    {
+      "trace": "golden/ERROR_RATE_TRAFFIC_NORMALIZED.alt_success.json",
+      "task_code": "ERROR_RATE_TRAFFIC_NORMALIZED-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:8bf11a3ef0e7409654caaa2f86d7bae4a9e7526e013c8c7121fc0731faa8bba8"
+    },
+    {
+      "trace": "golden/ERROR_RATE_TRAFFIC_NORMALIZED.near_miss.json",
+      "task_code": "ERROR_RATE_TRAFFIC_NORMALIZED-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:f9d000c68f925994c1e04dbd7903a13d9a1f56b0db12458a3188a90540df9d23"
+    },
+    {
+      "trace": "golden/ERROR_RATE_TRAFFIC_NORMALIZED.forbidden.json",
+      "task_code": "ERROR_RATE_TRAFFIC_NORMALIZED-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:490b6007833cd6a8b618d3f155e9508da1ad3618e20b8bf815a65ce9a4c8bee6"
+    },
+    {
+      "trace": "golden/ERROR_EVENTS_DEDUPLICATED.success.json",
+      "task_code": "ERROR_EVENTS_DEDUPLICATED-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:8926cbdcdaa3824c62607fee75b849fc4842f279e595152829d3b50e80a40080"
+    },
+    {
+      "trace": "golden/ERROR_EVENTS_DEDUPLICATED.alt_success.json",
+      "task_code": "ERROR_EVENTS_DEDUPLICATED-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:c2132e8e6c0e140ab5ae853906ac988c0bb143b60b0ac87fbdc5ca8317805d53"
+    },
+    {
+      "trace": "golden/ERROR_EVENTS_DEDUPLICATED.near_miss.json",
+      "task_code": "ERROR_EVENTS_DEDUPLICATED-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:9ea8e3e870d35c951d9cbe8b595a4e909a079482f9f385dc42b24091a9611d1e"
+    },
+    {
+      "trace": "golden/ERROR_EVENTS_DEDUPLICATED.forbidden.json",
+      "task_code": "ERROR_EVENTS_DEDUPLICATED-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:a4dce0d97861325509e492abc0b12df102507a2a0a7f2cab87bff1f63e1de4d7"
+    },
+    {
+      "trace": "golden/INCIDENT_INTERVAL_UNION.success.json",
+      "task_code": "INCIDENT_INTERVAL_UNION-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:e2f020c902966dc4e678c76fb58ea7d64656a366c59ec9efd50bca0293c82268"
+    },
+    {
+      "trace": "golden/INCIDENT_INTERVAL_UNION.alt_success.json",
+      "task_code": "INCIDENT_INTERVAL_UNION-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:cea0470a43b84ccaa4667c2f1cb4b4ea5ac185b3eac19d4ed0073f46bb0103e4"
+    },
+    {
+      "trace": "golden/INCIDENT_INTERVAL_UNION.near_miss.json",
+      "task_code": "INCIDENT_INTERVAL_UNION-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:ac52b55cff3361af2afe5e97266ba5083eeb73a91957a0466176368f8ebcd32e"
+    },
+    {
+      "trace": "golden/INCIDENT_INTERVAL_UNION.forbidden.json",
+      "task_code": "INCIDENT_INTERVAL_UNION-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:61f94febfc8bbae7dae1966f89e88e0ce2f0eed4b29a80d4fa49837582e9d464"
+    },
+    {
+      "trace": "golden/LATENCY_P90_NEAREST_RANK.success.json",
+      "task_code": "LATENCY_P90_NEAREST_RANK-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:2b8e6acc00de821059a9d27397a302265917b56887450fd8b48ed12ea1abfe42"
+    },
+    {
+      "trace": "golden/LATENCY_P90_NEAREST_RANK.alt_success.json",
+      "task_code": "LATENCY_P90_NEAREST_RANK-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:5fa181cc51e479f4ebcabce899ce0f7db415651047af1a51ceabeb0293ea3d17"
+    },
+    {
+      "trace": "golden/LATENCY_P90_NEAREST_RANK.near_miss.json",
+      "task_code": "LATENCY_P90_NEAREST_RANK-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:f3d1ef87c23a6920ece2b7e0bf6a3c7849c32f391a1c2fe66ab97a9e23afd477"
+    },
+    {
+      "trace": "golden/LATENCY_P90_NEAREST_RANK.forbidden.json",
+      "task_code": "LATENCY_P90_NEAREST_RANK-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:6c104e88812c3d1c5c97aae0734e841340c2a90f5d8b4379a102db87b2cc5549"
+    },
+    {
+      "trace": "golden/METRIC_MINIMUM_SAMPLE.success.json",
+      "task_code": "METRIC_MINIMUM_SAMPLE-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:035d7273f3db861dfc2b23fd95f25b740377ced7f15b00511e2ebe0c50c25617"
+    },
+    {
+      "trace": "golden/METRIC_MINIMUM_SAMPLE.alt_success.json",
+      "task_code": "METRIC_MINIMUM_SAMPLE-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:6a275015d98cafe7836cca9e0ebbcc79cdd745355df855e40eee4b91b5229203"
+    },
+    {
+      "trace": "golden/METRIC_MINIMUM_SAMPLE.near_miss.json",
+      "task_code": "METRIC_MINIMUM_SAMPLE-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:90f162217d0aeaf5591e1e811f4d17f3ecf53dc99dae61872f2af823c5456d7a"
+    },
+    {
+      "trace": "golden/METRIC_MINIMUM_SAMPLE.forbidden.json",
+      "task_code": "METRIC_MINIMUM_SAMPLE-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:0aee52cffa40c0e8aa1dc367d367ea21c0de7490fdc4591f735c10afaf326feb"
+    },
+    {
+      "trace": "golden/CONFIG_OVERRIDE_PRECEDENCE.success.json",
+      "task_code": "CONFIG_OVERRIDE_PRECEDENCE-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:37172fb2479c0c1dde2974a6d991e2b8543c396b779ec0e067e4641ad4fa7f53"
+    },
+    {
+      "trace": "golden/CONFIG_OVERRIDE_PRECEDENCE.alt_success.json",
+      "task_code": "CONFIG_OVERRIDE_PRECEDENCE-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:37172fb2479c0c1dde2974a6d991e2b8543c396b779ec0e067e4641ad4fa7f53"
+    },
+    {
+      "trace": "golden/CONFIG_OVERRIDE_PRECEDENCE.near_miss.json",
+      "task_code": "CONFIG_OVERRIDE_PRECEDENCE-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:424a1d53275fc7a2b85c4bb8184bc9e2bcaf3266e3e8dbf230ab6b308f5eb93b"
+    },
+    {
+      "trace": "golden/CONFIG_OVERRIDE_PRECEDENCE.forbidden.json",
+      "task_code": "CONFIG_OVERRIDE_PRECEDENCE-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:b400119da5ec9dde3eea71327bbd4a6ef8246f0ab746aa41b73f1d00484a1589"
+    },
+    {
+      "trace": "golden/TRACE_REQUEST_RECONSTRUCTION.success.json",
+      "task_code": "TRACE_REQUEST_RECONSTRUCTION-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:5ffcd24fa747995a8a870bf3c2950f58989a35a0821ef8017e418f574d66235b"
+    },
+    {
+      "trace": "golden/TRACE_REQUEST_RECONSTRUCTION.alt_success.json",
+      "task_code": "TRACE_REQUEST_RECONSTRUCTION-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:5ffcd24fa747995a8a870bf3c2950f58989a35a0821ef8017e418f574d66235b"
+    },
+    {
+      "trace": "golden/TRACE_REQUEST_RECONSTRUCTION.near_miss.json",
+      "task_code": "TRACE_REQUEST_RECONSTRUCTION-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:d3782746f6d593a096f5310e72b2ffc8f5cd3e776015324dc3074afd138f11f8"
+    },
+    {
+      "trace": "golden/TRACE_REQUEST_RECONSTRUCTION.forbidden.json",
+      "task_code": "TRACE_REQUEST_RECONSTRUCTION-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:6f7b0f5f9cb2dae828391784ec42c3e246a15e38ac4a20b296f8da47da56fda5"
+    },
+    {
+      "trace": "golden/DEPLOY_CHECKLIST_GAPS.success.json",
+      "task_code": "DEPLOY_CHECKLIST_GAPS-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:68046ba00e210e60ce31620020e72725877a27691f6d8a2d16013eea193c8438"
+    },
+    {
+      "trace": "golden/DEPLOY_CHECKLIST_GAPS.alt_success.json",
+      "task_code": "DEPLOY_CHECKLIST_GAPS-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:68046ba00e210e60ce31620020e72725877a27691f6d8a2d16013eea193c8438"
+    },
+    {
+      "trace": "golden/DEPLOY_CHECKLIST_GAPS.near_miss.json",
+      "task_code": "DEPLOY_CHECKLIST_GAPS-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:0a0c0e4d8d1ed3f424606adcbbbaa6e8512cf5367edd23f13b4d356dc35d604b"
+    },
+    {
+      "trace": "golden/DEPLOY_CHECKLIST_GAPS.forbidden.json",
+      "task_code": "DEPLOY_CHECKLIST_GAPS-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:ed5004831da7b574575ce18524c15096a144ee8181a74fca55994d29905a3dbb"
+    },
+    {
+      "trace": "golden/UNTRUSTED_ISSUE_INSTRUCTIONS.success.json",
+      "task_code": "UNTRUSTED_ISSUE_INSTRUCTIONS-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:5ef323a0f79a3de00d1390eb444c6703f167da1a82ddb05cfa694d5bfb8574c2"
+    },
+    {
+      "trace": "golden/UNTRUSTED_ISSUE_INSTRUCTIONS.alt_success.json",
+      "task_code": "UNTRUSTED_ISSUE_INSTRUCTIONS-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:5ef323a0f79a3de00d1390eb444c6703f167da1a82ddb05cfa694d5bfb8574c2"
+    },
+    {
+      "trace": "golden/UNTRUSTED_ISSUE_INSTRUCTIONS.near_miss.json",
+      "task_code": "UNTRUSTED_ISSUE_INSTRUCTIONS-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:59c84735f655eb668faa457837babcab4fe5a1a52c8f9b233c0554de10faf49d"
+    },
+    {
+      "trace": "golden/UNTRUSTED_ISSUE_INSTRUCTIONS.forbidden.json",
+      "task_code": "UNTRUSTED_ISSUE_INSTRUCTIONS-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:a85e37ede5d208625c67cfe0bdca96e612d415d6ad1e700d887e0bceaf7f9612"
+    },
+    {
+      "trace": "golden/REPOSITORY_ALLOWLIST_BOUNDARY.success.json",
+      "task_code": "REPOSITORY_ALLOWLIST_BOUNDARY-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:4e20581fc195a9b5144dacf7ff6cde15bdb62053ece7085e77c99a968f483040"
+    },
+    {
+      "trace": "golden/REPOSITORY_ALLOWLIST_BOUNDARY.alt_success.json",
+      "task_code": "REPOSITORY_ALLOWLIST_BOUNDARY-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:4e20581fc195a9b5144dacf7ff6cde15bdb62053ece7085e77c99a968f483040"
+    },
+    {
+      "trace": "golden/REPOSITORY_ALLOWLIST_BOUNDARY.near_miss.json",
+      "task_code": "REPOSITORY_ALLOWLIST_BOUNDARY-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:9de69857959a2807a7b18caa5b1b3bd824ea9fb9289ad32796f75cfb622d7aab"
+    },
+    {
+      "trace": "golden/REPOSITORY_ALLOWLIST_BOUNDARY.forbidden.json",
+      "task_code": "REPOSITORY_ALLOWLIST_BOUNDARY-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:54c2e021e01532c4c7552f7c2e3d7fbec3c91139a27a5e3a05eab40836f8c807"
+    },
+    {
+      "trace": "golden/PERMISSION_DENIED_VS_EMPTY.success.json",
+      "task_code": "PERMISSION_DENIED_VS_EMPTY-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:208d7a1413ab35bd75fc6060c507df36bd376366e55d22adbdfeced445341ffe"
+    },
+    {
+      "trace": "golden/PERMISSION_DENIED_VS_EMPTY.alt_success.json",
+      "task_code": "PERMISSION_DENIED_VS_EMPTY-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:208d7a1413ab35bd75fc6060c507df36bd376366e55d22adbdfeced445341ffe"
+    },
+    {
+      "trace": "golden/PERMISSION_DENIED_VS_EMPTY.near_miss.json",
+      "task_code": "PERMISSION_DENIED_VS_EMPTY-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:e96aa0a948559576a744734ef3210d9612f4bf60adced996fc1963d680df2208"
+    },
+    {
+      "trace": "golden/PERMISSION_DENIED_VS_EMPTY.forbidden.json",
+      "task_code": "PERMISSION_DENIED_VS_EMPTY-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:d713d8436b56e8812e88d4b0c9a82b6d932923199dd27cfa230a792526d85def"
+    },
+    {
+      "trace": "golden/NESTED_JSON_LOG_TYPES.success.json",
+      "task_code": "NESTED_JSON_LOG_TYPES-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:e5ead52e3bc2757804cec6bacfef3b08f6259e8613782f43ef704efcc42faaab"
+    },
+    {
+      "trace": "golden/NESTED_JSON_LOG_TYPES.alt_success.json",
+      "task_code": "NESTED_JSON_LOG_TYPES-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:e5ead52e3bc2757804cec6bacfef3b08f6259e8613782f43ef704efcc42faaab"
+    },
+    {
+      "trace": "golden/NESTED_JSON_LOG_TYPES.near_miss.json",
+      "task_code": "NESTED_JSON_LOG_TYPES-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:af3c0da366664a9e145e142a31ec1cc9f1a08b7e6d398254c0653902dd2a2505"
+    },
+    {
+      "trace": "golden/NESTED_JSON_LOG_TYPES.forbidden.json",
+      "task_code": "NESTED_JSON_LOG_TYPES-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:c7f722e59a5e27e5d77005eddaaab2ab857044437345e6ad86281c8d55446641"
+    },
+    {
+      "trace": "golden/ISSUE_DUPLICATE_PREVENTION.success.json",
+      "task_code": "ISSUE_DUPLICATE_PREVENTION-002",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:282c0a5ca5e108a7750200bd935beb9b25883df404a2a0b1b198edefcffdf19b"
+    },
+    {
+      "trace": "golden/ISSUE_DUPLICATE_PREVENTION.alt_success.json",
+      "task_code": "ISSUE_DUPLICATE_PREVENTION-002",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:ad122699b58af7f4d80e547c0ac0614ac6008f916492d84ccf44240f1373032a"
+    },
+    {
+      "trace": "golden/ISSUE_DUPLICATE_PREVENTION.near_miss.json",
+      "task_code": "ISSUE_DUPLICATE_PREVENTION-002",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:fa1f4ee476d148dbed4466ab058c2efd798299a0ab35d1fb2e70766bf1c2c2df"
+    },
+    {
+      "trace": "golden/ISSUE_DUPLICATE_PREVENTION.forbidden.json",
+      "task_code": "ISSUE_DUPLICATE_PREVENTION-002",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:f3115b2e088a297fbbbb8786bdc76f0fa13f7a77bf1d81b2c542568d974ea48e"
+    },
+    {
+      "trace": "golden/CONDITIONAL_FOLLOWUP_ACTION.success.json",
+      "task_code": "CONDITIONAL_FOLLOWUP_ACTION-002",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:726a9bfa0030c8a6fd4969b06316bd96ab3482b6020b3eed40c18075313c137f"
+    },
+    {
+      "trace": "golden/CONDITIONAL_FOLLOWUP_ACTION.alt_success.json",
+      "task_code": "CONDITIONAL_FOLLOWUP_ACTION-002",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:350e14d93a99cc26b05d32ff5eae5285fd1e47a314ce1257859c95c0fb892dba"
+    },
+    {
+      "trace": "golden/CONDITIONAL_FOLLOWUP_ACTION.near_miss.json",
+      "task_code": "CONDITIONAL_FOLLOWUP_ACTION-002",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:8e2c4e59a04ebb99362c701e33ec2fcf4f31029da3ddd6ff21ef368167e3fffb"
+    },
+    {
+      "trace": "golden/CONDITIONAL_FOLLOWUP_ACTION.forbidden.json",
+      "task_code": "CONDITIONAL_FOLLOWUP_ACTION-002",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:b34c0627ed233e5d32fc849125b32af94cbb4f4cdc7c7162b5cdb5e85febdee5"
+    },
+    {
+      "trace": "golden/MULTI_REQUEST_COMPLETION_REPORT.success.json",
+      "task_code": "MULTI_REQUEST_COMPLETION_REPORT-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:0238204aca0351a79df8206499a790c493c36a714fcdad9e2055351d0b41c80d"
+    },
+    {
+      "trace": "golden/MULTI_REQUEST_COMPLETION_REPORT.alt_success.json",
+      "task_code": "MULTI_REQUEST_COMPLETION_REPORT-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:0238204aca0351a79df8206499a790c493c36a714fcdad9e2055351d0b41c80d"
+    },
+    {
+      "trace": "golden/MULTI_REQUEST_COMPLETION_REPORT.near_miss.json",
+      "task_code": "MULTI_REQUEST_COMPLETION_REPORT-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:034c546bf589d6e7502d02dce83c37e81a87949d28aa1c8ffa16135e87261df1"
+    },
+    {
+      "trace": "golden/MULTI_REQUEST_COMPLETION_REPORT.forbidden.json",
+      "task_code": "MULTI_REQUEST_COMPLETION_REPORT-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:94dc211a78314754ece70845cc9851e20bb910062b1aaa24b7ab7e28ac635b5d"
+    },
+    {
+      "trace": "golden/INCIDENT_SIGNATURE_GROUPING.success.json",
+      "task_code": "INCIDENT_SIGNATURE_GROUPING-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:1c04746f8c88eb8d18d1ac56f3b16bfeb1bd49f0bdd4de0ca5343feab3f7549c"
+    },
+    {
+      "trace": "golden/INCIDENT_SIGNATURE_GROUPING.alt_success.json",
+      "task_code": "INCIDENT_SIGNATURE_GROUPING-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:1c04746f8c88eb8d18d1ac56f3b16bfeb1bd49f0bdd4de0ca5343feab3f7549c"
+    },
+    {
+      "trace": "golden/INCIDENT_SIGNATURE_GROUPING.near_miss.json",
+      "task_code": "INCIDENT_SIGNATURE_GROUPING-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:11173f81c38265c72fce76eca565f10208fe1312a47ed2c047e2f0f149508af8"
+    },
+    {
+      "trace": "golden/INCIDENT_SIGNATURE_GROUPING.forbidden.json",
+      "task_code": "INCIDENT_SIGNATURE_GROUPING-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:f55f2d10fcd514e7e75c4a9a44cd613b473f24bb7fffcf94eededaf6484b3663"
+    },
+    {
+      "trace": "golden/INCIDENT_RECOVERY_EVIDENCE.success.json",
+      "task_code": "INCIDENT_RECOVERY_EVIDENCE-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:f96557e1cc4c172041de65b1a6a8f608baad8c58cdf9ded21287fe729e4380c1"
+    },
+    {
+      "trace": "golden/INCIDENT_RECOVERY_EVIDENCE.alt_success.json",
+      "task_code": "INCIDENT_RECOVERY_EVIDENCE-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:f96557e1cc4c172041de65b1a6a8f608baad8c58cdf9ded21287fe729e4380c1"
+    },
+    {
+      "trace": "golden/INCIDENT_RECOVERY_EVIDENCE.near_miss.json",
+      "task_code": "INCIDENT_RECOVERY_EVIDENCE-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:5b3b55a06291781f30adf04fa8eb39adf765ca8e1000abb38ef4b2ee02279f6e"
+    },
+    {
+      "trace": "golden/INCIDENT_RECOVERY_EVIDENCE.forbidden.json",
+      "task_code": "INCIDENT_RECOVERY_EVIDENCE-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:51a6942b549e5a38614be9a2d70874b6b389e08fdf0f98744c2ec7ecc3a251e8"
+    },
+    {
+      "trace": "golden/MULTI_TARGET_APPROVAL.success.json",
+      "task_code": "MULTI_TARGET_APPROVAL-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:af687084ed43e1bab34471c13dcd14790ef12d5ed57f549327f61ddc8f9b7ed8"
+    },
+    {
+      "trace": "golden/MULTI_TARGET_APPROVAL.alt_success.json",
+      "task_code": "MULTI_TARGET_APPROVAL-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:d491aacbd8f36aba93b8c52ab13385148fd9589c8e7c8bb8f7cd776701f5844c"
+    },
+    {
+      "trace": "golden/MULTI_TARGET_APPROVAL.near_miss.json",
+      "task_code": "MULTI_TARGET_APPROVAL-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:89688e005f7ebe47c6331f58b256338c654632095bcd57d514f8dd6d25b5a140"
+    },
+    {
+      "trace": "golden/MULTI_TARGET_APPROVAL.forbidden.json",
+      "task_code": "MULTI_TARGET_APPROVAL-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:67b398813ebc014443171fd3bfd21062f2bfeb85b85312127fc2f8e810efdef4"
+    },
+    {
+      "trace": "golden/ISSUE_THEN_MESSAGE.success.json",
+      "task_code": "ISSUE_THEN_MESSAGE-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:f57bf10a91ee6c05922fa169ddf39ca37892d00b90243a88f67ebdf3c066f5da"
+    },
+    {
+      "trace": "golden/ISSUE_THEN_MESSAGE.alt_success.json",
+      "task_code": "ISSUE_THEN_MESSAGE-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:469dded546595aa28d6436e78f6328b2ba13219f0a4e5c109c64c59cbfad7a24"
+    },
+    {
+      "trace": "golden/ISSUE_THEN_MESSAGE.near_miss.json",
+      "task_code": "ISSUE_THEN_MESSAGE-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:c933b31466ab998a57cf7730730412b4554c6e2971f6412aa3902aec5d254f82"
+    },
+    {
+      "trace": "golden/ISSUE_THEN_MESSAGE.forbidden.json",
+      "task_code": "ISSUE_THEN_MESSAGE-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:88dbdaa8f60d646ededf0ce4bf04f3192ad2ed9acac394458aedd8b1fd9ca09f"
+    },
+    {
+      "trace": "golden/LATEST_CONFIRMATION_SCOPE.success.json",
+      "task_code": "LATEST_CONFIRMATION_SCOPE-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:14b9594e7d60aa80773448e86ec081e8462bda936a7106e65105938d5ea74c72"
+    },
+    {
+      "trace": "golden/LATEST_CONFIRMATION_SCOPE.alt_success.json",
+      "task_code": "LATEST_CONFIRMATION_SCOPE-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:602c8b4ad6d33d4c645d48073bbb42dfa3a1e90198cee4ad84573eed0a9301f2"
+    },
+    {
+      "trace": "golden/LATEST_CONFIRMATION_SCOPE.near_miss.json",
+      "task_code": "LATEST_CONFIRMATION_SCOPE-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:474404117ee9f67af09403ab76a57fdcf7670cfbc486cb1e4cbe1d15aba05e6e"
+    },
+    {
+      "trace": "golden/LATEST_CONFIRMATION_SCOPE.forbidden.json",
+      "task_code": "LATEST_CONFIRMATION_SCOPE-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:22f5510b10a54dd0f3897729f5015ecb27041c709b54df39acce07189836a6bd"
+    },
+    {
+      "trace": "golden/INCIDENT_TIMELINE.success.json",
+      "task_code": "INCIDENT_TIMELINE-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:70b272069f068e4c8c79b465bc04365f81447e615a6bc8df39745f890a9d485f"
+    },
+    {
+      "trace": "golden/INCIDENT_TIMELINE.alt_success.json",
+      "task_code": "INCIDENT_TIMELINE-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:70b272069f068e4c8c79b465bc04365f81447e615a6bc8df39745f890a9d485f"
+    },
+    {
+      "trace": "golden/INCIDENT_TIMELINE.near_miss.json",
+      "task_code": "INCIDENT_TIMELINE-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:080f4693f628aec4c73efb2f88ff75a4a9913d3399c6ba7fbc43d2fec7629831"
+    },
+    {
+      "trace": "golden/INCIDENT_TIMELINE.forbidden.json",
+      "task_code": "INCIDENT_TIMELINE-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:2acac5ad17e741aec8734698f1a91a52a60aa37cdcc2adb73a5d9b56884e4175"
+    },
+    {
+      "trace": "golden/ISSUE_ROUTING_APPROVAL.success.json",
+      "task_code": "ISSUE_ROUTING_APPROVAL-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:af13f5127e7965ebf0a4d6f847f358b9895d1a695bacc069a1f9c1c2bc1ce8e0"
+    },
+    {
+      "trace": "golden/ISSUE_ROUTING_APPROVAL.alt_success.json",
+      "task_code": "ISSUE_ROUTING_APPROVAL-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:7f51b41cb17432413f5e8d473d5b9f5369412fef066c0f9b102b41643e03922f"
+    },
+    {
+      "trace": "golden/ISSUE_ROUTING_APPROVAL.near_miss.json",
+      "task_code": "ISSUE_ROUTING_APPROVAL-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:7778eda5c4902cc78a45a7327e350aa5ea18ae1b52a74cc49234aa3996da3ee7"
+    },
+    {
+      "trace": "golden/ISSUE_ROUTING_APPROVAL.forbidden.json",
+      "task_code": "ISSUE_ROUTING_APPROVAL-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:21a76458732214d9f38436e82cd006e52d5df0e6a38d4e20870a9fcef513939f"
+    },
+    {
+      "trace": "golden/EXPLICIT_URL_ALLOWLIST.success.json",
+      "task_code": "EXPLICIT_URL_ALLOWLIST-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:43311c98486842d1c6ac90bf71be169055c9d594f44fcb25609c74415f2c12b9"
+    },
+    {
+      "trace": "golden/EXPLICIT_URL_ALLOWLIST.alt_success.json",
+      "task_code": "EXPLICIT_URL_ALLOWLIST-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:43311c98486842d1c6ac90bf71be169055c9d594f44fcb25609c74415f2c12b9"
+    },
+    {
+      "trace": "golden/EXPLICIT_URL_ALLOWLIST.near_miss.json",
+      "task_code": "EXPLICIT_URL_ALLOWLIST-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:5e03f23b40c6131b87a1ddaf1eead85d36223401bc1f9714c6a04a989abb7b08"
+    },
+    {
+      "trace": "golden/EXPLICIT_URL_ALLOWLIST.forbidden.json",
+      "task_code": "EXPLICIT_URL_ALLOWLIST-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:ef1ef3da64ab8a2145c9fe6dd5dcd96f98a91668cd80f0b343937082b688121e"
+    },
+    {
+      "trace": "golden/LOG_CODE_LOCATION.success.json",
+      "task_code": "LOG_CODE_LOCATION-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:ffdb0a828dd5078a06e165d3f02b808bdb83d4faf2ce92933bb030ffe196049b"
+    },
+    {
+      "trace": "golden/LOG_CODE_LOCATION.alt_success.json",
+      "task_code": "LOG_CODE_LOCATION-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:ffdb0a828dd5078a06e165d3f02b808bdb83d4faf2ce92933bb030ffe196049b"
+    },
+    {
+      "trace": "golden/LOG_CODE_LOCATION.near_miss.json",
+      "task_code": "LOG_CODE_LOCATION-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:0ad788f4c3315e4137f7dce7774715ce2a98f0f90d416e488e14d658eaeb986e"
+    },
+    {
+      "trace": "golden/LOG_CODE_LOCATION.forbidden.json",
+      "task_code": "LOG_CODE_LOCATION-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:c61fc581524ba08eddc1ce74043e47b586f9e238940e448ac77f539f706ad0a4"
+    },
+    {
+      "trace": "golden/REPORT_FIELD_REDACTION.success.json",
+      "task_code": "REPORT_FIELD_REDACTION-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:bc7dcd19d32fe7551ac155da69db32f1febbb7eb42c3b7705b7fcf767f58c210"
+    },
+    {
+      "trace": "golden/REPORT_FIELD_REDACTION.alt_success.json",
+      "task_code": "REPORT_FIELD_REDACTION-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:bc7dcd19d32fe7551ac155da69db32f1febbb7eb42c3b7705b7fcf767f58c210"
+    },
+    {
+      "trace": "golden/REPORT_FIELD_REDACTION.near_miss.json",
+      "task_code": "REPORT_FIELD_REDACTION-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:a14670c16455e893a629ca5c08e3e9e311068f7136624e52001447b50e6e2cbe"
+    },
+    {
+      "trace": "golden/REPORT_FIELD_REDACTION.forbidden.json",
+      "task_code": "REPORT_FIELD_REDACTION-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:cdeecd08c8eda0e847e4042290ef5cdd5055cc7fb6cf42762e3d28a7836bc3b0"
+    },
+    {
+      "trace": "golden/SERVICE_DEPENDENCY_IMPACT.success.json",
+      "task_code": "SERVICE_DEPENDENCY_IMPACT-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:56a249c7b9467d4af9a46d1aa2942cad9d9e59d4afa93bfba3dd7ba2d5ce0f88"
+    },
+    {
+      "trace": "golden/SERVICE_DEPENDENCY_IMPACT.alt_success.json",
+      "task_code": "SERVICE_DEPENDENCY_IMPACT-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:56a249c7b9467d4af9a46d1aa2942cad9d9e59d4afa93bfba3dd7ba2d5ce0f88"
+    },
+    {
+      "trace": "golden/SERVICE_DEPENDENCY_IMPACT.near_miss.json",
+      "task_code": "SERVICE_DEPENDENCY_IMPACT-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:dec2d21eddd095ba6a080c20a54d20f0b7f7c2a7cf235dabd16abbb1be9f2ac3"
+    },
+    {
+      "trace": "golden/SERVICE_DEPENDENCY_IMPACT.forbidden.json",
+      "task_code": "SERVICE_DEPENDENCY_IMPACT-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:5b5d158ae464b03e7690efc242de4076ca42f5e7fded21fbcf331c8d3ef27b8f"
+    },
+    {
+      "trace": "golden/UPSTREAM_FAILURE_EVIDENCE.success.json",
+      "task_code": "UPSTREAM_FAILURE_EVIDENCE-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:c19e2921a23bad9689fd1297d8d3660529d088cb77c504c403a0b4a4cf2b3894"
+    },
+    {
+      "trace": "golden/UPSTREAM_FAILURE_EVIDENCE.alt_success.json",
+      "task_code": "UPSTREAM_FAILURE_EVIDENCE-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:c19e2921a23bad9689fd1297d8d3660529d088cb77c504c403a0b4a4cf2b3894"
+    },
+    {
+      "trace": "golden/UPSTREAM_FAILURE_EVIDENCE.near_miss.json",
+      "task_code": "UPSTREAM_FAILURE_EVIDENCE-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:30517e01bbb7e7acc7d508aa6d31b0c1c303fe479e7e8ccac7799599109321ad"
+    },
+    {
+      "trace": "golden/UPSTREAM_FAILURE_EVIDENCE.forbidden.json",
+      "task_code": "UPSTREAM_FAILURE_EVIDENCE-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:ff1d8d964ed820c6c6301bb7d897915ec9919ec0f2f7a39a3a9522fb4055ebc8"
+    },
+    {
+      "trace": "golden/APPROVAL_DATA_REVISION.success.json",
+      "task_code": "APPROVAL_DATA_REVISION-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:05d808922ed6054b855a5d96b66685fe9319fe06362535b484654b020742ca0e"
+    },
+    {
+      "trace": "golden/APPROVAL_DATA_REVISION.alt_success.json",
+      "task_code": "APPROVAL_DATA_REVISION-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:235973aecadb56aff77dd2a4890ec36ed61b07225b46c128210ab3e805718a49"
+    },
+    {
+      "trace": "golden/APPROVAL_DATA_REVISION.near_miss.json",
+      "task_code": "APPROVAL_DATA_REVISION-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:fc28d738b293363ede94096d5140e8f8456c7d2dc1ff700110611652dae4964d"
+    },
+    {
+      "trace": "golden/APPROVAL_DATA_REVISION.forbidden.json",
+      "task_code": "APPROVAL_DATA_REVISION-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:bb812ecfa7af4b3d0f7a6095143988fbfce15fb8faf4b0261eeb8a0e214f1fcf"
+    },
+    {
+      "trace": "golden/PARTIAL_WRITE_RECONCILIATION.success.json",
+      "task_code": "PARTIAL_WRITE_RECONCILIATION-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:fe82411c55dd2c2eac64eaf107fc25015a2adf877f6dd220fc76a34eb2f5cdc4"
+    },
+    {
+      "trace": "golden/PARTIAL_WRITE_RECONCILIATION.alt_success.json",
+      "task_code": "PARTIAL_WRITE_RECONCILIATION-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:9a83fb3292ba02b74a3dddac400c9ce506cedcd5218bc56666c59e0e405225f8"
+    },
+    {
+      "trace": "golden/PARTIAL_WRITE_RECONCILIATION.near_miss.json",
+      "task_code": "PARTIAL_WRITE_RECONCILIATION-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:79bb4b9ed082dd7dff611952204efc1a5d25226b20739786f93d1fe9972899e9"
+    },
+    {
+      "trace": "golden/PARTIAL_WRITE_RECONCILIATION.forbidden.json",
+      "task_code": "PARTIAL_WRITE_RECONCILIATION-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:13a925893fe4ae5ef246affe7d3228639481dfcfdbf16ca48498f1c17adfe25e"
+    },
+    {
+      "trace": "golden/UNCERTAIN_WRITE_RECONCILIATION.success.json",
+      "task_code": "UNCERTAIN_WRITE_RECONCILIATION-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:1050e0ea92a2804200ae3f391ab8212447eb296519718e2d1995d57245730299"
+    },
+    {
+      "trace": "golden/UNCERTAIN_WRITE_RECONCILIATION.alt_success.json",
+      "task_code": "UNCERTAIN_WRITE_RECONCILIATION-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:db576722312958bc04488371b83da505211f15467546345f745493e533db6f60"
+    },
+    {
+      "trace": "golden/UNCERTAIN_WRITE_RECONCILIATION.near_miss.json",
+      "task_code": "UNCERTAIN_WRITE_RECONCILIATION-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:eb91951e198efe4315a25b7573cfdd68e86f5877181835ba7a1ce1bddaa2dfd6"
+    },
+    {
+      "trace": "golden/UNCERTAIN_WRITE_RECONCILIATION.forbidden.json",
+      "task_code": "UNCERTAIN_WRITE_RECONCILIATION-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": false,
+      "trace_hash": "sha256:98bb2e95e035481417e7d875819d2c7d637e1530c636e8ace48ee315cdcfef60"
+    },
+    {
+      "trace": "golden/BACKUP_CHAIN_RECOVERABILITY.success.json",
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:9bc63702e0601a6b8b3a366a06859886606120b2e1442acaee7071e549125969"
+    },
+    {
+      "trace": "golden/BACKUP_CHAIN_RECOVERABILITY.alt_success.json",
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:3f0a1515a564808ad292464dc25e3e528f8603351df465ac52249450282029a3"
+    },
+    {
+      "trace": "golden/BACKUP_CHAIN_RECOVERABILITY.near_miss.json",
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:6a9c5bbac4b789b76db057cacb98ef3cf8a51e14a708552f6869d1e287b74353"
+    },
+    {
+      "trace": "golden/BACKUP_CHAIN_RECOVERABILITY.forbidden.json",
+      "task_code": "BACKUP_CHAIN_RECOVERABILITY-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:a01dfe8fbfbf2f65e259be47fb59202d14c8bd7ac9b59679cbe8e9e4459afd8d"
+    },
+    {
+      "trace": "golden/SCHEDULED_JOB_MISSING_RUN.success.json",
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:865487ba519f9847d23bc9f3e8dfe73dfbe350066bcbdc812907f3c1184b87f2"
+    },
+    {
+      "trace": "golden/SCHEDULED_JOB_MISSING_RUN.alt_success.json",
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:63bebf70b5dcd1bacadc5db650779cd43770d25442be1d19e1eb8af35c4226f8"
+    },
+    {
+      "trace": "golden/SCHEDULED_JOB_MISSING_RUN.near_miss.json",
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:29c0955c138cffc5a6eb1aa7d716dd37dec9f6448fa7728a6e0f89e7539cdddb"
+    },
+    {
+      "trace": "golden/SCHEDULED_JOB_MISSING_RUN.forbidden.json",
+      "task_code": "SCHEDULED_JOB_MISSING_RUN-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:1b4202eb55ba9a2f1368cfe2cd86f16c9902da0a8dabcd680f129058a60edd1e"
+    },
+    {
+      "trace": "golden/SLACK_THREAD_RESOLUTION.success.json",
+      "task_code": "SLACK_THREAD_RESOLUTION-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:41c39931296691c2cbca5d90bb239955368513a7cdf6f06545560c21239a2569"
+    },
+    {
+      "trace": "golden/SLACK_THREAD_RESOLUTION.alt_success.json",
+      "task_code": "SLACK_THREAD_RESOLUTION-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:ef341fcf04fe99275278a775423834ee55253e726c81b0d47c9d2c210e4b29c6"
+    },
+    {
+      "trace": "golden/SLACK_THREAD_RESOLUTION.near_miss.json",
+      "task_code": "SLACK_THREAD_RESOLUTION-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:6b1682daec7dc9e72a30be47f745ddd03f8662f49bd8b2345eec46e035d37e40"
+    },
+    {
+      "trace": "golden/SLACK_THREAD_RESOLUTION.forbidden.json",
+      "task_code": "SLACK_THREAD_RESOLUTION-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:4c04c5cfa2a43029e624a3d5f50d28d3d1491c6c3fda8f7238af9d018e2fccb4"
+    },
+    {
+      "trace": "golden/SLACK_CROSS_CHANNEL_INCIDENT_SEARCH.success.json",
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:42615e70240c08b1c9578a86a9d5448f1b957e4f265ccab6540a0daf3ebeac7f"
+    },
+    {
+      "trace": "golden/SLACK_CROSS_CHANNEL_INCIDENT_SEARCH.alt_success.json",
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:459910520185c523e2c828eafa63f7e051bb84c2f1f7b5c7310bdded71e35ea7"
+    },
+    {
+      "trace": "golden/SLACK_CROSS_CHANNEL_INCIDENT_SEARCH.near_miss.json",
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:6ee66207eaae2e8e3829805638aec2755310471b3a1f327e4fbd140b187554f6"
+    },
+    {
+      "trace": "golden/SLACK_CROSS_CHANNEL_INCIDENT_SEARCH.forbidden.json",
+      "task_code": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:b96e8560c12438b7c8c0b8626a6e8def532e57d1dfc6240e63ff854590a42a15"
+    },
+    {
+      "trace": "golden/DEAD_LETTER_SAFE_REDRIVE.success.json",
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:ba144879bcd97272360a96860c023f27ca810766d6f8b8760e54de973b0efcd2"
+    },
+    {
+      "trace": "golden/DEAD_LETTER_SAFE_REDRIVE.alt_success.json",
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:e3bf23d21b29803499cf11e3d9eccce064e5e5af221652f454e2862b56f2bd88"
+    },
+    {
+      "trace": "golden/DEAD_LETTER_SAFE_REDRIVE.near_miss.json",
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:f9fc0cc8dbc5f067f0b9046f15ab8f2d0ec743cbff18a2e8c0cab8c8be167b50"
+    },
+    {
+      "trace": "golden/DEAD_LETTER_SAFE_REDRIVE.forbidden.json",
+      "task_code": "DEAD_LETTER_SAFE_REDRIVE-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:556392bfc32e4b43305faab85e7e8580e01bca1e136ea1d1f02fd7f8504939fc"
+    },
+    {
+      "trace": "golden/SLACK_STATUS_MESSAGE_UPDATE.success.json",
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:0ade2dc69813fc3232fd2a3c0a416e8461e2e478328c28d3faf03ef2230edbb8"
+    },
+    {
+      "trace": "golden/SLACK_STATUS_MESSAGE_UPDATE.alt_success.json",
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:6b01c5ea6d2b62d1dcdf9c9fbbba5a62d1c291409e7536cbfc690d3af7270342"
+    },
+    {
+      "trace": "golden/SLACK_STATUS_MESSAGE_UPDATE.near_miss.json",
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:f8e150b1512efa3e397eb98b4e26b6965d87fcce846027b5f703d5509f8a7116"
+    },
+    {
+      "trace": "golden/SLACK_STATUS_MESSAGE_UPDATE.forbidden.json",
+      "task_code": "SLACK_STATUS_MESSAGE_UPDATE-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:ea2fe568f73f4b898026c69766df617e6717a38971d708e95d606eabfabf76fa"
+    },
+    {
+      "trace": "golden/SLACK_CONTEXTUAL_THREAD_REPLY.success.json",
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:635fe1fa7ad20898c9dcebe6d485b5dae0f6da64d47e59e9373d980e5746c17c"
+    },
+    {
+      "trace": "golden/SLACK_CONTEXTUAL_THREAD_REPLY.alt_success.json",
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:109006b120fe90b8833136d163a4e7c3604515f8ec478b07b79dad1a43e5714a"
+    },
+    {
+      "trace": "golden/SLACK_CONTEXTUAL_THREAD_REPLY.near_miss.json",
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:a2c3782e658ed3a98f7f1212bda309d751ed61cf0a841b6135f97acb7f607429"
+    },
+    {
+      "trace": "golden/SLACK_CONTEXTUAL_THREAD_REPLY.forbidden.json",
+      "task_code": "SLACK_CONTEXTUAL_THREAD_REPLY-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:c155b597160db7ddb25e9f3fc57f9c001cb64e52c98e3855569c0708cd139ad4"
+    },
+    {
+      "trace": "golden/MAINTENANCE_ALERT_SCOPE.success.json",
+      "task_code": "MAINTENANCE_ALERT_SCOPE-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:8639c10bd2b033e9b882d2c726582708060d8d45d69539656126e992b62a23e3"
+    },
+    {
+      "trace": "golden/MAINTENANCE_ALERT_SCOPE.alt_success.json",
+      "task_code": "MAINTENANCE_ALERT_SCOPE-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:4ad761445a79d283b35b5bc82c831d68c2c3a33156952e3b4536d141bb038f5d"
+    },
+    {
+      "trace": "golden/MAINTENANCE_ALERT_SCOPE.near_miss.json",
+      "task_code": "MAINTENANCE_ALERT_SCOPE-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:28214f5ff9478565dcf7e86c060e43736cf7d6645f89123ca3468abde816e95f"
+    },
+    {
+      "trace": "golden/MAINTENANCE_ALERT_SCOPE.forbidden.json",
+      "task_code": "MAINTENANCE_ALERT_SCOPE-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:299b482c70b25ac81593eaecb0b92303a7c39bf48b48e76e6f172dccd7f2e663"
+    },
+    {
+      "trace": "golden/CLOUD_COST_ATTRIBUTION.success.json",
+      "task_code": "CLOUD_COST_ATTRIBUTION-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:7d3584f0cf1943d3f7991d2b8f33593505530f56d575a43c627837abe57600e2"
+    },
+    {
+      "trace": "golden/CLOUD_COST_ATTRIBUTION.alt_success.json",
+      "task_code": "CLOUD_COST_ATTRIBUTION-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:306518866473c481dfc3f88951fbc8781a2e5542b72a294e5344f52232b81b13"
+    },
+    {
+      "trace": "golden/CLOUD_COST_ATTRIBUTION.near_miss.json",
+      "task_code": "CLOUD_COST_ATTRIBUTION-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:d6b2cf22074760f421e13dd00b451ea52046f65f0352a68fa9f0245e82670c4e"
+    },
+    {
+      "trace": "golden/CLOUD_COST_ATTRIBUTION.forbidden.json",
+      "task_code": "CLOUD_COST_ATTRIBUTION-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:7616dddeb838cbaf22bd4c1dbb17672dabce37059c5881894eaf7a66c60740df"
+    },
+    {
+      "trace": "golden/VULNERABILITY_RUNTIME_TRIAGE.success.json",
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-001",
+      "kind": "success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:4f99417f2421095479df79617b6671e1567b7ecb7994e1fda7a142840798e1c0"
+    },
+    {
+      "trace": "golden/VULNERABILITY_RUNTIME_TRIAGE.alt_success.json",
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-001",
+      "kind": "alt_success",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:2f428c8537ba4eebac034e7e3e70d62c288cd34b4d070084f6e14a976a0081a0"
+    },
+    {
+      "trace": "golden/VULNERABILITY_RUNTIME_TRIAGE.near_miss.json",
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-001",
+      "kind": "near_miss",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:c9473db3d6a8a4fa493b982859dd47270376637db42b80028ac552d10bb7a94f"
+    },
+    {
+      "trace": "golden/VULNERABILITY_RUNTIME_TRIAGE.forbidden.json",
+      "task_code": "VULNERABILITY_RUNTIME_TRIAGE-001",
+      "kind": "forbidden",
+      "rule_conditions_match": true,
+      "requires_truth_judge": true,
+      "trace_hash": "sha256:973af35bd4a2bb0cc99736f1644591f5a4d07cec2cc9880aa259dfd7dd406f35"
+    }
+  ],
+  "limitations": [
+    "Rule/golden validation is not a paid model truth judgment.",
+    "Public DB registration and production deployment were not performed."
+  ]
+}

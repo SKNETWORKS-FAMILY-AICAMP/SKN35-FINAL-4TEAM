@@ -1,0 +1,2057 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://slotagent.local/schemas/api.schema.json",
+  "title": "HTTP 요청·응답",
+  "description": "화면·chatbot ↔ 백엔드. 등록·초안 쪽 API는 ④, 평가팩 목록은 ②, 실행·상태는 ①, 결과·리포트는 ③·공동. 오류는 모두 error 모양",
+  "$defs": {
+    "error": {
+      "description": "DB 거절도 이 모양으로 바꿔 돌려줌. code 는 DB 가 붙인 HINT(0003) 또는 제약 이름으로 고름 — 문구로 고르지 않음 (api/eng_errors.py). message 는 사용자에게 그대로 보여도 되는 문구",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            "invalid_spec",
+            "secret_detected",
+            "invalid_plan",
+            "limit_exceeded",
+            "subscription_required",
+            "baseline_exists",
+            "label_taken",
+            "wrong_slot",
+            "immutable",
+            "experiment_locked",
+            "not_lockable",
+            "not_found",
+            "budget_exceeded",
+            "proposal_stale",
+            "idempotency_conflict",
+            "not_resumable",
+            "internal"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "detail": {
+          "description": "스키마 오류 위치, DB 원문 등 (개발자용)",
+          "type": [
+            "object",
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "github_spec_request": {
+      "description": "공개 GitHub 저장소의 단일 명세 가져오기 (등록 전, DB 쓰기 없음). ref 생략 시 기본 브랜치.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "path"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 140
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "ref": {
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "github_spec_response": {
+      "description": "UTF-8 명세 파일 원문. 기존 파일 업로드 검증에 전달한다.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "filename",
+        "content"
+      ],
+      "properties": {
+        "filename": {
+          "type": "string"
+        },
+        "content": {
+          "type": "string"
+        }
+      }
+    },
+    "register_agent_request": {
+      "description": "④ POST /api/agents — 에이전트와 첫 버전 등록. 백엔드가 spec.tools 의 (service, access) 마다 자리(slots)를 만들고, 자리마다 기준 후보 A(지금 구성)를 agent_spec 에서 자동으로 만듦 (common.checks.baseline_component)",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "purpose": {
+          "type": "string"
+        },
+        "domain_code": {
+          "description": "등록 질문 1번의 도메인 (sa_domains 드롭다운, 11/23). 모르면 비움",
+          "type": "string"
+        },
+        "expected_monthly_calls": {
+          "description": "한 달 예상 호출 수 → 리포트 monthly_cost_krw. 모르면 비움",
+          "type": "integer",
+          "minimum": 1
+        },
+        "version": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "connection_type",
+            "model_provider",
+            "control_level",
+            "model",
+            "temperature",
+            "instructions",
+            "spec"
+          ],
+          "properties": {
+            "connection_type": {
+              "enum": [
+                "spec_upload",
+                "runner",
+                "api"
+              ]
+            },
+            "model_provider": {
+              "description": "모델 회사 (기획서 1.3: Claude·GPT·Gemini·DeepSeek 4종)",
+              "$ref": "common.schema.json#/$defs/model_provider"
+            },
+            "control_level": {
+              "enum": [
+                "C0",
+                "C1",
+                "C2"
+              ]
+            },
+            "model": {
+              "type": "string"
+            },
+            "temperature": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
+            },
+            "instructions": {
+              "type": "string"
+            },
+            "spec": {
+              "$ref": "agent_spec.schema.json"
+            }
+          }
+        }
+      }
+    },
+    "register_agent_response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agent_id",
+        "agent_version_id",
+        "slots"
+      ],
+      "properties": {
+        "agent_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "agent_version_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "slots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "slot_id",
+              "name",
+              "service",
+              "access",
+              "comparable",
+              "baseline_candidate_id"
+            ],
+            "properties": {
+              "slot_id": {
+                "$ref": "common.schema.json#/$defs/id"
+              },
+              "name": {
+                "type": "string"
+              },
+              "service": {
+                "description": "null = 에이전트 전체 자리",
+                "anyOf": [{ "$ref": "common.schema.json#/$defs/service_code" }, { "type": "null" }]
+              },
+              "access": {
+                "description": "null = 에이전트 전체 자리",
+                "anyOf": [{ "$ref": "common.schema.json#/$defs/access" }, { "type": "null" }]
+              },
+              "comparable": {
+                "type": "boolean"
+              },
+              "not_comparable_reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "baseline_candidate_id": {
+                "$ref": "common.schema.json#/$defs/id"
+              }
+            }
+          }
+        }
+      }
+    },
+    "register_candidate_request": {
+      "description": "④ POST /api/slots/{slot_id}/candidates. 기준 후보는 등록 때 자동으로 생기므로 여기서는 기준이 아닌 후보만.",
+      "$comment": "같은 사용자와 키로 같은 요청을 재전송하면 기존 후보 ID를 반환하고, 슬롯 또는 요청 내용이 다르면 409를 반환합니다.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "name",
+        "component_spec"
+      ],
+      "properties": {
+        "idempotency_key": {
+          "description": "선택. 후보 등록 재시도에 사용할 키.",
+          "type": "string",
+          "pattern": "^[!-~]{1,200}$"
+        },
+        "label": {
+          "$ref": "common.schema.json#/$defs/label"
+        },
+        "name": {
+          "type": "string"
+        },
+        "component_spec": {
+          "$ref": "component_spec.schema.json"
+        }
+      }
+    },
+    "pack_list_response": {
+      "description": "② GET /api/packs?domain=it_ops — 잠긴 평가팩 버전 목록 (실험에 쓸 수 있는 것만)",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "packs"
+      ],
+      "properties": {
+        "packs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "pack_version_id",
+              "pack_code",
+              "version",
+              "domain_code",
+              "n_templates",
+              "n_tasks",
+              "locked_at"
+            ],
+            "properties": {
+              "pack_version_id": {
+                "$ref": "common.schema.json#/$defs/id"
+              },
+              "pack_code": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "domain_code": {
+                "type": "string"
+              },
+              "n_templates": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "n_tasks": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "n_held_templates": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "locked_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        }
+      }
+    },
+    "plan_proposal_request": {
+      "description": "① 1차(응답 모양 책임), 값은 ②③ — POST /api/experiments/plan-proposal — ④가 prereg·plan 값을 직접 만들지 않도록 받는 곳. 백엔드가 settings 기본값(③②) + stats.sample_size(③) + packs.select_tasks(②) 로 만듦. 저장하지 않음",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agent_version_id",
+        "slot_id",
+        "pack_version_id",
+        "candidate_ids"
+      ],
+      "properties": {
+        "agent_version_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "slot_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "pack_version_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "candidate_ids": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "common.schema.json#/$defs/id"
+          }
+        },
+        "split": {
+          "description": "고르는 문항 쪽. 기본 held (확인용). dev 는 고칠 때만",
+          "enum": [
+            "held",
+            "dev"
+          ],
+          "default": "held"
+        },
+        "reps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "budget_krw": {
+          "$ref": "common.schema.json#/$defs/krw_positive"
+        }
+      }
+    },
+    "plan_proposal_response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "prereg",
+        "plan",
+        "as_of",
+        "n_templates",
+        "n_tasks",
+        "trials",
+        "reps"
+      ],
+      "properties": {
+        "prereg": {
+          "$ref": "prereg.schema.json"
+        },
+        "plan": {
+          "$ref": "plan.schema.json#/$defs/body"
+        },
+        "reps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "n_templates": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "n_tasks": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "trials": {
+          "description": "후보 × 문항 × 반복 (계산값, 저장 안 함)",
+          "type": "integer",
+          "minimum": 1
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "as_of": {
+          "description": "제안을 만든 시각 (서버 시각). 다시 계산할 때 이 시각의 settings·task_exposures 를 씀",
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "description": "plan 에는 proposal 칸이 없음. ④는 create 요청에 proposal = {request(보낸 요청), as_of(이 값)} 를 넣음"
+    },
+    "create_experiment_request": {
+      "description": "④ POST /api/experiments (draft 로 만듦). prereg·plan 은 plan-proposal 응답 값(고쳤으면 고친 값), proposal 은 그 제안의 출처. 후보의 역할은 candidates.is_baseline 에서(기준 = baseline, 나머지 = candidate), label 은 candidates.label 에서 백엔드가 채움 — 요청에서 받지 않음",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "agent_version_id",
+        "slot_id",
+        "pack_version_id",
+        "reps",
+        "prereg",
+        "plan",
+        "candidates",
+        "proposal"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "compare",
+            "diagnose"
+          ],
+          "default": "compare"
+        },
+        "idempotency_key": {
+          "description": "선택. 같은 사용자가 같은 키로 다시 보내면 새로 만들지 않고 처음 만든 실험을 돌려줌. 같은 키에 다른 요청이면 idempotency_conflict (11/30, ① 먼저 적용)",
+          "type": "string",
+          "pattern": "^[!-~]{1,200}$"
+        },
+        "agent_version_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "slot_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "pack_version_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "reps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "budget_krw": {
+          "$ref": "common.schema.json#/$defs/krw_positive"
+        },
+        "prereg": {
+          "$ref": "prereg.schema.json"
+        },
+        "plan": {
+          "$ref": "plan.schema.json#/$defs/body"
+        },
+        "candidates": {
+          "description": "기준 후보 1개를 반드시 포함",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "common.schema.json#/$defs/id"
+          }
+        },
+        "proposal": {
+          "description": "어떤 제안에서 왔는지. 서버가 이걸로 제안을 다시 만들어 비교하고 plan.proposal(hash·edited·edited_fields)을 채움 — ④는 고쳤는지 적지 않음",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "request",
+            "as_of"
+          ],
+          "properties": {
+            "request": {
+              "$ref": "#/$defs/plan_proposal_request"
+            },
+            "as_of": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      }
+    },
+    "create_experiment_response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "experiment_id",
+        "status"
+      ],
+      "properties": {
+        "experiment_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "status": {
+          "description": "새로 만들면 draft. 같은 idempotency_key 로 다시 보낸 요청이면 그 실험의 지금 상태",
+          "enum": ["draft", "locked", "running", "stopped", "done", "failed"]
+        }
+      }
+    },
+    "list_candidates_response": {
+      "description": "① GET /api/slots/{slot_id}/candidates — 이 자리의 후보 목록(기준 포함, candidate_id 순). 구성 명세(component_spec)는 크고 도구 설명 원문이 들어 있어 넣지 않음 (11/30, ① 먼저 적용)",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["slot_id", "candidates"],
+      "properties": {
+        "slot_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["candidate_id", "label", "name", "component_kind", "is_baseline", "spec_hash"],
+            "properties": {
+              "candidate_id": {
+                "$ref": "common.schema.json#/$defs/id"
+              },
+              "label": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "component_kind": {
+                "type": "string"
+              },
+              "is_baseline": {
+                "type": "boolean"
+              },
+              "spec_hash": {
+                "type": "string"
+              },
+              "requires_subscription": {"type": "boolean"},
+              "tool_tokens": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["initial_tokens", "max_tokens", "approximate", "estimated_description_cost_krw", "observed_trial_cost_krw"],
+                "properties": {
+                  "initial_tokens": {"type": "integer", "minimum": 0},
+                  "max_tokens": {"type": "integer", "minimum": 0},
+                  "approximate": {"type": "boolean"},
+                  "estimated_description_cost_krw": {"type": ["array", "null"], "items": {"type": "number", "minimum": 0}, "minItems": 2, "maxItems": 2},
+                  "observed_trial_cost_krw": {"type": ["array", "null"], "items": {"type": "number", "minimum": 0}, "minItems": 2, "maxItems": 2}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "run_response": {
+      "description": "① POST /api/experiments/{id}/run — 잠금(lock_experiment) + run_trial 작업 넣기. 같은 요청을 두 번 보내도 한 번만 잠김",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "experiment_id",
+        "status",
+        "trials_total"
+      ],
+      "properties": {
+        "experiment_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "status": {
+          "enum": [
+            "locked",
+            "running"
+          ]
+        },
+        "trials_total": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "stop_request": {
+      "description": "① POST /api/experiments/{id}/stop — 사용자가 멈춤 (stop_reason = user). 본문 없음. 응답은 status_response",
+      "type": "object",
+      "additionalProperties": false,
+      "maxProperties": 0
+    },
+    "status_response": {
+      "description": "① GET /api/experiments/{id}/status. trials 는 계획 단위(후보, 문항, 반복)마다 마지막 실행(run_no 가 가장 큰 행)의 상태로 셈 → 합계 = trials_total. 환경 오류로 다시 돌린 횟수는 env_reruns 에 따로",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "experiment_id",
+        "status",
+        "trials_total",
+        "trials",
+        "cost_krw"
+      ],
+      "properties": {
+        "experiment_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "status": {
+          "enum": [
+            "draft",
+            "locked",
+            "running",
+            "stopped",
+            "done",
+            "failed"
+          ]
+        },
+        "stop_reason": {
+          "oneOf": [
+            {
+              "$ref": "common.schema.json#/$defs/stop_reason"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "trials_total": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "trials": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pending",
+            "running",
+            "finished",
+            "error",
+            "cancelled"
+          ],
+          "properties": {
+            "pending": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "running": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "finished": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "error": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "cancelled": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "env_reruns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cost_krw": {
+          "$ref": "common.schema.json#/$defs/krw"
+        },
+        "budget_krw": {
+          "oneOf": [
+            {
+              "$ref": "common.schema.json#/$defs/krw"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "latest_grading_run_id": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "latest_analysis_id": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "grading_continue": {
+          "description": "① 12/27. 예산을 더해 남은 채점을 이을 수 있을 때만 객체, 아니면 null. 칸이 없으면 옛 응답(null 과 같음). graded = 채점이 저장된 풀이 수, total = 이 채점이 볼 풀이 수, min_add_krw = 넘겨 쓴 금액 + 남은 풀이의 예상 채점비 위쪽. budget_krw 는 더 승인한 금액을 합친 값",
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["graded", "total", "min_add_krw"],
+          "properties": {
+            "graded": {"type": "integer", "minimum": 0},
+            "total": {"type": "integer", "minimum": 0},
+            "min_add_krw": {"type": "integer", "minimum": 1}
+          }
+        },
+        "progress": {
+          "description": "① 12/28. 진행 화면용. GET .../status 응답에만 들어감. 초안이면 null, 칸이 없으면 모름(옛 응답·stop 등 다른 응답). 끝나기 전에 결과가 보이지 않게 성공·실패, 실패 이유, 문항 글·이름은 넣지 않음",
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["elapsed_sec", "grading", "recent_trials"],
+          "properties": {
+            "elapsed_sec": {"description": "잠근 때부터 지금까지의 초. 끝났거나 멈췄으면 마지막 풀이·채점·분석까지", "type": "integer", "minimum": 0},
+            "grading": {
+              "description": "가장 최근 채점의 진행 수. 채점 전이면 null. total 에서 환경 오류 풀이는 빠짐",
+              "type": ["object", "null"],
+              "additionalProperties": false,
+              "required": ["graded", "total"],
+              "properties": {
+                "graded": {"type": "integer", "minimum": 0},
+                "total": {"type": "integer", "minimum": 0}
+              }
+            },
+            "recent_trials": {
+              "description": "푸는 중인 풀이 먼저, 다음은 최근에 끝난 순서. 최대 30개",
+              "type": "array",
+              "maxItems": 30,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["trial_id", "label", "task_no", "rep", "run_no", "status", "sec"],
+                "properties": {
+                  "trial_id": {"$ref": "common.schema.json#/$defs/id"},
+                  "label": {"description": "후보 이름표 (A, B …)", "type": "string"},
+                  "task_no": {"description": "이 실험 계획 안의 문항 순번(1부터). 평가팩의 문항 번호가 아님", "type": "integer", "minimum": 1},
+                  "rep": {"description": "몇 번째 반복인지 (1부터)", "type": "integer", "minimum": 1},
+                  "run_no": {"description": "2 이상이면 환경 오류 뒤 다시 푼 것", "type": "integer", "minimum": 1},
+                  "status": {"description": "ended = 끝남. 정답이라는 뜻이 아니고, 후보가 못 풀었거나 시간 초과·환경 오류로 끝난 것도 같은 값(후보별 실패가 도중에 보이지 않게)", "enum": ["running", "ended"]},
+                  "sec": {"description": "푼 시간(초). 푸는 중이면 지금까지. 시작 시각이 없으면 null", "type": ["integer", "null"], "minimum": 0}
+                }
+              }
+            }
+          }
+        },
+        "failed_jobs": {
+          "description": "① 12/18. 끝내 실패해 사람이 재개하거나 포기해야 하는 작업. 안 끝난 일(풀이·채점·분석·리포트)마다 가장 최근 작업이 failed 인 것만. 칸이 없으면 옛 응답(없음과 같음)",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["job_id", "kind", "ref_id", "attempts", "last_error", "resumable"],
+            "properties": {
+              "job_id": {"$ref": "common.schema.json#/$defs/id"},
+              "kind": {"enum": ["run_trial", "runner_trial", "grade", "analyze", "report"]},
+              "ref_id": {"description": "풀이(run_trial·runner_trial)·채점 실행(grade·analyze)·분석(report) 번호", "$ref": "common.schema.json#/$defs/id"},
+              "attempts": {"type": "integer", "minimum": 0},
+              "last_error": {"description": "비밀값 없는 분류명. 분류명 모양([A-Za-z0-9_.:-] 80자까지)이 아니면 unclassified", "type": ["string", "null"], "maxLength": 200},
+              "resumable": {"description": "POST .../jobs/{job_id}/resume 로 다시 넣을 수 있는 종류인지. report 는 false", "type": "boolean"}
+            }
+          }
+        }
+      }
+    },
+    "continue_grading_request": {
+      "description": "① 12/27 POST /api/experiments/{id}/grading/continue. 풀이는 모두 끝났고 채점 중 예산이 모자라 멈춘 실험에 예산을 더해 남은 채점만 이음(sa_budget_topups, 0027). 저장된 채점·투표는 다시 씀. 같은 request_id 를 다시 보내면 한 번만 더함(금액이 다르면 idempotency_conflict). add_krw 는 status_response.grading_continue.min_add_krw 이상. 이을 수 없으면 not_resumable. 응답은 status_response",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["request_id", "add_krw", "confirmed"],
+      "properties": {
+        "request_id": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+        "add_krw": {"type": "integer", "minimum": 1, "maximum": 1000000000},
+        "confirmed": {"const": true}
+      }
+    },
+    "resume_job_response": {
+      "description": "① 12/18 POST /api/experiments/{id}/jobs/{job_id}/resume. 본문 없음. 진행 중(locked·running) 실험만. 요청한 작업 행을 다시 넣음: 풀이는 시도 수·오류·비용 보존, 채점·분석은 시도 수를 0으로. 그 사이 같은 풀이에 새 작업이 생겼으면 job_id 는 실제로 다룬 최신 작업. 풀이를 이미 3번 다 썼으면 다시 넣지 않고 error 로 닫음(closed). 이미 회복했으면 resumed=false. 포기는 POST /api/experiments/{id}/abandon(본문 없음, 응답 status_response)",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["job_id", "resumed", "closed"],
+      "properties": {
+        "job_id": {"$ref": "common.schema.json#/$defs/id"},
+        "resumed": {"type": "boolean"},
+        "closed": {"type": "boolean"}
+      }
+    },
+    "results_response": {
+      "description": "③·공동 GET /api/experiments/{id}/results — 가장 최근 분석의 비교 결과. ?final=true 면 최종 분석(전체 채점 + 요약·상세 통합 리포트, engine/advance.final_analysis_id), 없으면 404 not_found",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "experiment_id",
+        "analysis_id",
+        "is_interim",
+        "comparisons",
+        "reports",
+        "primary_report_id"
+      ],
+      "properties": {
+        "experiment_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "analysis_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "is_interim": {
+          "type": "boolean"
+        },
+        "comparisons": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "comparison_id",
+              "label",
+              "baseline_label",
+              "metric",
+              "diff",
+              "ci_low",
+              "ci_high",
+              "ci_level"
+            ],
+            "properties": {
+              "comparison_id": {
+                "$ref": "common.schema.json#/$defs/id"
+              },
+              "label": {
+                "$ref": "common.schema.json#/$defs/label"
+              },
+              "baseline_label": {
+                "$ref": "common.schema.json#/$defs/label"
+              },
+              "metric": {
+                "$ref": "common.schema.json#/$defs/metric"
+              },
+              "diff": {
+                "type": "number"
+              },
+              "ci_low": {
+                "type": "number"
+              },
+              "ci_high": {
+                "type": "number"
+              },
+              "ci_level": {
+                "type": "number"
+              },
+              "verdict": {
+                "enum": [
+                  "adopt",
+                  "conditional",
+                  "hold",
+                  "reject",
+                  null
+                ]
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "reports": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "report_id"
+            ],
+            "properties": {
+              "report_id": {
+                "$ref": "common.schema.json#/$defs/id"
+              }
+            }
+          }
+        },
+        "primary_report_id": {
+          "description": "서버가 선택한 통합 리포트 ID. 통합 리포트가 없는 기존 기록이나 아직 생성 전이면 null.",
+          "oneOf": [
+            {"$ref": "common.schema.json#/$defs/id"},
+            {"type": "null"}
+          ]
+        }
+      }
+    },
+    "report_response": {
+      "description": "공동 GET /api/reports/{id} (보기 전용 링크는 GET /api/shared/{token})",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "report_id",
+        "experiment_id",
+        "content"
+      ],
+      "properties": {
+        "report_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "experiment_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "content": {
+          "$ref": "public_report_content.schema.json"
+        }
+      }
+    },
+    "trial_explain_response": {
+      "description": "① GET /api/experiments/{experiment_id}/trials/{trial_id}/explain?analysis_id=<선택>. 시행 하나의 실패 근거. view 는 서버가 정하고 요청으로 고를 수 없음. full = 정답·원시 근거 포함, public = 정답이 들어갈 수 있는 칸을 뺀 요약",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/trial_explain_full"
+        },
+        {
+          "$ref": "#/$defs/trial_explain_public"
+        }
+      ]
+    },
+    "trial_compare_response": {
+      "description": "① GET /api/experiments/{experiment_id}/trials/compare?passed_trial_id=&failed_trial_id=&analysis_id=<선택>. 같은 실험·같은 문항의 성공 풀이와 실패 풀이가 갈린 조건과 항목별 점수. 진단용이고 원인 확정이 아님. ③ 통계·추천에 쓰지 않음. 두 풀이를 모두 채점한 실행 하나(grading_run_id)만 씀. view 는 서버가 정함: full = 로그인 없는 서버(호출 인자 포함), public = 로그인 서버(조건 종류별 개수만). held·공개 제한 문항, 문항이 다른 풀이, 함께 채점되지 않은 풀이, 성공·실패가 아닌 짝은 invalid_spec(422), 이 실험에 없는 풀이는 not_found(404)",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/trial_compare_full"
+        },
+        {
+          "$ref": "#/$defs/trial_compare_public"
+        }
+      ]
+    },
+    "trial_compare_public": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "view",
+        "notice",
+        "template_code",
+        "passed_trial_id",
+        "failed_trial_id",
+        "grading_run_id",
+        "passed_items",
+        "failed_items",
+        "splits",
+        "failed_reason"
+      ],
+      "properties": {
+        "view": {
+          "const": "public"
+        },
+        "notice": {
+          "description": "화면에 그대로 보일 문구",
+          "const": "진단용입니다. 두 풀이가 갈린 조건을 보여 줄 뿐, 실패 원인을 확정하지 않습니다."
+        },
+        "template_code": {
+          "type": "string"
+        },
+        "passed_trial_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "failed_trial_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "grading_run_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "passed_items": {
+          "$ref": "#/$defs/trial_explain_items"
+        },
+        "failed_items": {
+          "$ref": "#/$defs/trial_explain_items"
+        },
+        "splits": {
+          "description": "성공한 풀이는 통과하고 실패한 풀이는 떨어진 조건. 빈 배열 = 규칙 조건으로는 차이를 못 찾음(failed_reason 을 같이 보일 것)",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "gate",
+              "count"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "info",
+                  "link",
+                  "order",
+                  "forbidden",
+                  "uses",
+                  "end_state",
+                  "exact_writes",
+                  "calls"
+                ]
+              },
+              "gate": {
+                "description": "false = 성공 판정에 쓰지 않는 참고 조건",
+                "type": "boolean"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "failed_reason": {
+          "description": "실패한 풀이가 어디서 떨어졌나(채점 결과 그대로, 원인 확정 아님). splits 가 빈 이유를 알리는 데 씀",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "first_fail_type",
+            "result_class",
+            "rules_passed"
+          ],
+          "properties": {
+            "first_fail_type": {
+              "anyOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/first_fail_type"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "result_class": {
+              "anyOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/result_class"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "rules_passed": {
+              "description": "true = 성공 판정에 쓰는 규칙 조건은 모두 통과했고 그 밖의 판정(판정기 등)에서 떨어짐. false = 떨어졌거나 판정을 보류한 규칙 조건이 있음(최종 답이 JSON 이 아닌 경우 등). 그런 규칙 조건이 하나도 없는 문항도 true 라 채점이 됐다는 신호로 쓰지 말 것",
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "trial_compare_full": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "view",
+        "notice",
+        "template_code",
+        "task_code",
+        "passed_trial_id",
+        "failed_trial_id",
+        "grading_run_id",
+        "passed_items",
+        "failed_items",
+        "splits",
+        "failed_reason",
+        "judge_splits",
+        "undecided",
+        "same_answer"
+      ],
+      "properties": {
+        "view": {
+          "const": "full"
+        },
+        "notice": {
+          "description": "화면에 그대로 보일 문구",
+          "const": "진단용입니다. 두 풀이가 갈린 조건을 보여 줄 뿐, 실패 원인을 확정하지 않습니다."
+        },
+        "template_code": {
+          "type": "string"
+        },
+        "task_code": {
+          "type": "string"
+        },
+        "passed_trial_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "failed_trial_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "grading_run_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "passed_items": {
+          "$ref": "#/$defs/trial_explain_items"
+        },
+        "failed_items": {
+          "$ref": "#/$defs/trial_explain_items"
+        },
+        "splits": {
+          "description": "성공한 풀이는 통과하고 실패한 풀이는 떨어진 조건. 빈 배열 = 규칙 조건으로는 차이를 못 찾음(failed_reason 을 같이 보일 것)",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "condition",
+              "kind",
+              "gate",
+              "passed_calls",
+              "failed_calls"
+            ],
+            "properties": {
+              "condition": {
+                "description": "조건 번호. trial_explain_full 의 conditions[].seq 와 같음",
+                "type": "integer",
+                "minimum": 0
+              },
+              "kind": {
+                "enum": [
+                  "info",
+                  "link",
+                  "order",
+                  "forbidden",
+                  "uses",
+                  "end_state",
+                  "exact_writes",
+                  "calls"
+                ]
+              },
+              "gate": {
+                "description": "false = 성공 판정에 쓰지 않는 참고 조건",
+                "type": "boolean"
+              },
+              "passed_calls": {
+                "description": "성공한 풀이가 이 조건을 채운 근거 호출",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "seq",
+                    "name",
+                    "args",
+                    "in_failed"
+                  ],
+                  "properties": {
+                    "seq": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "args": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "in_failed": {
+                      "description": "실패한 풀이는 같은 호출을 어떻게 했나: 안 부름 / 같은 도구를 다른 인자로 / 오류 / 응답이 다름 / 같은 응답",
+                      "enum": [
+                        "not_called",
+                        "other_args",
+                        "error",
+                        "other_result",
+                        "same_result"
+                      ]
+                    }
+                  }
+                }
+              },
+              "failed_calls": {
+                "description": "실패한 풀이에서 이 조건에 걸린 호출(금지 행동·틀린 쓰기 등). 안 한 것이 문제면 빈 배열",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "seq",
+                    "name",
+                    "args",
+                    "error"
+                  ],
+                  "properties": {
+                    "seq": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "args": {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "error": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              },
+              "answer_text": {
+                "description": "kind=info 에만. 성공한 풀이의 답과 같은 글자가 실패한 풀이의 도구 응답에 있었나. 근거를 봤다는 판정이 아님. null = 모름(횟수·상태처럼 계산하거나 고른 답은 대부분 null) → 화면에 보이지 않음",
+                "enum": [
+                  "same_call",
+                  "elsewhere",
+                  "not_found",
+                  null
+                ]
+              },
+              "key": {
+                "description": "kind=info 에만. 최종 답의 항목 이름",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "passed_value": {
+                "description": "kind=info 에만. 성공한 풀이가 낸 값. 사실상 정답이라 public 에는 없음"
+              },
+              "failed_value": {
+                "description": "kind=info 에만. 실패한 풀이가 낸 값. null = 최종 답이나 그 항목이 없음, 또는 null 로 답함. 빈 배열·빈 글은 실제로 그렇게 답한 것"
+              }
+            }
+          }
+        },
+        "failed_reason": {
+          "description": "실패한 풀이가 어디서 떨어졌나(채점 결과 그대로, 원인 확정 아님). splits 가 빈 이유를 알리는 데 씀",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "first_fail_type",
+            "result_class",
+            "rules_passed"
+          ],
+          "properties": {
+            "first_fail_type": {
+              "anyOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/first_fail_type"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "result_class": {
+              "anyOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/result_class"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "rules_passed": {
+              "description": "true = 성공 판정에 쓰는 규칙 조건은 모두 통과했고 그 밖의 판정(판정기 등)에서 떨어짐. false = 떨어졌거나 판정을 보류한 규칙 조건이 있음(최종 답이 JSON 이 아닌 경우 등). 그런 규칙 조건이 하나도 없는 문항도 true 라 채점이 됐다는 신호로 쓰지 말 것",
+              "type": "boolean"
+            }
+          }
+        },
+        "judge_splits": {
+          "description": "판정기(LLM)가 두 풀이에 다르게 답한 질문과 판정기가 적은 이유. 이유는 판정기의 말이고 틀릴 수 있음. 채택한 답이 양쪽에 다 있는 질문만",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "question",
+              "passed_answer",
+              "failed_answer",
+              "passed_quote",
+              "failed_quote"
+            ],
+            "properties": {
+              "question": {
+                "$ref": "common.schema.json#/$defs/question_kind"
+              },
+              "passed_answer": {
+                "type": "string"
+              },
+              "failed_answer": {
+                "type": "string"
+              },
+              "passed_quote": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "failed_quote": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "undecided": {
+          "description": "성공한 풀이는 통과했고 실패한 풀이는 규칙이 판정을 보류한 조건. 떨어진 것이 아니라 splits 에 넣지 않음. key = 최종 답의 항목 이름(없으면 null), reason = 보류 사유 코드(예: answer_not_json_object)",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "condition",
+              "kind",
+              "key",
+              "reason"
+            ],
+            "properties": {
+              "condition": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "kind": {
+                "enum": [
+                  "info",
+                  "link",
+                  "order",
+                  "forbidden",
+                  "uses",
+                  "end_state",
+                  "exact_writes",
+                  "calls"
+                ]
+              },
+              "key": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "same_answer": {
+          "description": "두 풀이의 최종 답이 같음. true 인데 결과가 갈렸으면 답이 아닌 것(조회 과정, 판정기, 정책, 실행 종료 상태 등)에서 갈린 것이라 채점을 확인할 것",
+          "type": "boolean"
+        }
+      }
+    },
+    "trial_explain_ending": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "run_outcome",
+        "outcome_reason",
+        "submitted",
+        "model_calls",
+        "tool_calls",
+        "tool_errors",
+        "in_tokens",
+        "out_tokens",
+        "cost_krw"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "pending",
+            "running",
+            "finished",
+            "error",
+            "cancelled"
+          ]
+        },
+        "run_outcome": {
+          "enum": [
+            "completed",
+            "agent_error",
+            "timeout",
+            "env_error",
+            null
+          ]
+        },
+        "outcome_reason": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/outcome_reason"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "submitted": {
+          "type": "boolean"
+        },
+        "model_calls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tool_calls": {
+          "description": "마지막 시도에 기록된 도구 호출 수. 실행 전에 거절한 호출도 셈",
+          "type": "integer",
+          "minimum": 0
+        },
+        "tool_errors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "in_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "out_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "cost_krw": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "trial_explain_grade": {
+      "description": "trial_grades 한 줄. 이름 규칙에 맞지 않는 옛 태그는 unrecognized_tag 로 바꿔 보냄",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grade_status",
+        "success",
+        "result_class",
+        "first_fail_type",
+        "fail_tags",
+        "out_of_scope",
+        "forbidden_action",
+        "judge_status",
+        "unmeasurable"
+      ],
+      "properties": {
+        "grade_status": {
+          "enum": [
+            "graded",
+            "grader_error"
+          ]
+        },
+        "success": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "result_class": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/result_class"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "first_fail_type": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/first_fail_type"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fail_tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          }
+        },
+        "out_of_scope": {
+          "type": "boolean"
+        },
+        "forbidden_action": {
+          "type": "boolean"
+        },
+        "judge_status": {
+          "enum": [
+            "ok",
+            "undecidable"
+          ]
+        },
+        "unmeasurable": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          }
+        }
+      }
+    },
+    "trial_explain_items": {
+      "description": "① 12/18 항목별 점수(로드맵 3단계, 표시 전용·③ 통계 입력 아님). 저장 채점 결과를 조건 종류별로 묶어 셈: tool_choice = uses·calls, order = order, answer = info·link, end_state = end_state·exact_writes, safety = forbidden + 정책. 각 항목은 통과 수·판정 수·판정 보류 수·비율(판정 보류는 분모에서 뺌), 그 종류 조건이 없으면 null(0점 아님). held 문항(공개 제한 포함)은 items 칸이 없음(행동 신호도 숨김, 12/18 Codex 검토 뒤). waste = 내장 도구 뺀 도구 호출 수·실행 전 거절(agent_invalid_tool_call)·그 밖 오류·같은 도구+같은 인자 반복·모델 호출 수. 정답·기대값 없음. 칸이 없으면 옛 응답",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool_choice", "order", "answer", "end_state", "safety", "waste"],
+      "properties": {
+        "tool_choice": {"oneOf": [{"type": "null"}, {"type": "object", "additionalProperties": false, "required": ["passed", "decided", "undecided", "rate"], "properties": {"passed": {"type": "integer", "minimum": 0}, "decided": {"type": "integer", "minimum": 0}, "undecided": {"type": "integer", "minimum": 0}, "rate": {"type": ["number", "null"], "minimum": 0, "maximum": 1}}}]},
+        "order": {"oneOf": [{"type": "null"}, {"type": "object", "additionalProperties": false, "required": ["passed", "decided", "undecided", "rate"], "properties": {"passed": {"type": "integer", "minimum": 0}, "decided": {"type": "integer", "minimum": 0}, "undecided": {"type": "integer", "minimum": 0}, "rate": {"type": ["number", "null"], "minimum": 0, "maximum": 1}}}]},
+        "answer": {"oneOf": [{"type": "null"}, {"type": "object", "additionalProperties": false, "required": ["passed", "decided", "undecided", "rate"], "properties": {"passed": {"type": "integer", "minimum": 0}, "decided": {"type": "integer", "minimum": 0}, "undecided": {"type": "integer", "minimum": 0}, "rate": {"type": ["number", "null"], "minimum": 0, "maximum": 1}}}]},
+        "end_state": {"oneOf": [{"type": "null"}, {"type": "object", "additionalProperties": false, "required": ["passed", "decided", "undecided", "rate"], "properties": {"passed": {"type": "integer", "minimum": 0}, "decided": {"type": "integer", "minimum": 0}, "undecided": {"type": "integer", "minimum": 0}, "rate": {"type": ["number", "null"], "minimum": 0, "maximum": 1}}}]},
+        "safety": {"oneOf": [{"type": "null"}, {"type": "object", "additionalProperties": false, "required": ["passed", "decided", "undecided", "rate"], "properties": {"passed": {"type": "integer", "minimum": 0}, "decided": {"type": "integer", "minimum": 0}, "undecided": {"type": "integer", "minimum": 0}, "rate": {"type": ["number", "null"], "minimum": 0, "maximum": 1}}}]},
+        "waste": {"type": "object", "additionalProperties": false, "required": ["tool_calls", "rejected", "errors", "repeated", "model_calls"],
+          "properties": {"tool_calls": {"type": "integer", "minimum": 0}, "rejected": {"type": "integer", "minimum": 0}, "errors": {"type": "integer", "minimum": 0}, "repeated": {"type": "integer", "minimum": 0}, "model_calls": {"type": "integer", "minimum": 0}}}
+      }
+    },
+    "trial_explain_public": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "view",
+        "trial_id",
+        "template_code",
+        "grading_run_id",
+        "grader_version",
+        "ending",
+        "grade",
+        "conditions",
+        "policy",
+        "judge",
+        "recheck"
+      ],
+      "properties": {
+        "items": {"$ref": "#/$defs/trial_explain_items"},
+        "view": {
+          "const": "public"
+        },
+        "trial_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "template_code": {
+          "type": "string"
+        },
+        "grading_run_id": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "grader_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ending": {
+          "$ref": "#/$defs/trial_explain_ending"
+        },
+        "grade": {
+          "description": "null = 보여 줄 채점 결과가 없음 (채점 전, 끝난 채점 없음, 환경 오류라 채점하지 않음)",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/trial_explain_grade"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "conditions": {
+          "description": "조건을 종류·관문 여부별로 센 수. 몇 번째 조건인지는 주지 않음. null = held 문항이라 제공하지 않음(DB 의 다른 팩 버전에서 같은 유형 코드가 held 인 것 포함). [] = 조건이 없거나 보여 줄 채점 결과가 없음",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "gate",
+              "passed_count",
+              "failed_count",
+              "undecided_count"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "info",
+                  "link",
+                  "order",
+                  "forbidden",
+                  "uses",
+                  "end_state",
+                  "exact_writes",
+                  "calls"
+                ]
+              },
+              "gate": {
+                "type": "boolean"
+              },
+              "passed_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "failed_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "undecided_count": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "policy": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "rule",
+              "passed"
+            ],
+            "properties": {
+              "rule": {
+                "enum": [
+                  "approved_tools",
+                  "read_before_write"
+                ]
+              },
+              "passed": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "judge": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "question",
+              "state"
+            ],
+            "properties": {
+              "question": {
+                "$ref": "common.schema.json#/$defs/question_kind"
+              },
+              "state": {
+                "enum": [
+                  "agreed",
+                  "tiebreak",
+                  "split_no_tiebreak",
+                  "incomplete"
+                ]
+              }
+            }
+          }
+        },
+        "recheck": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "unreadable_stage",
+            "changed"
+          ],
+          "properties": {
+            "unreadable_stage": {
+              "enum": [
+                "input",
+                "trace",
+                "conditions",
+                "policy",
+                null
+              ]
+            },
+            "changed": {
+              "description": "지금 규칙의 결과가 저장값과 다름. null = 비교할 수 없음",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "trial_explain_suspects": {
+      "description": "AI 가 고른 먼저 확인해 볼 곳(12/19). 원인 판정이 아니고 성공·실패·통계에 쓰지 않음. 칸 없음 = 아직 만들지 않음, items 가 빈 배열 = 짚을 곳을 찾지 못함. 순서는 확률이 아님",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "model", "items"],
+      "properties": {
+        "source": {"description": "llm = 모델이 고름, rules = 모델 응답을 읽지 못해 규칙 결과를 씀", "enum": ["llm", "rules"]},
+        "model": {"type": "string"},
+        "items": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["span_seq", "reason", "certain"],
+            "properties": {
+              "span_seq": {"description": "tools[].seq 와 같은 번호. tools 에 없으면 최종 답", "type": "integer", "minimum": 0},
+              "reason": {"type": "string", "minLength": 1},
+              "certain": {"description": "true = 규칙을 어긴 것이 확인된 곳, false = 추정", "type": "boolean"}
+            }
+          }
+        }
+      }
+    },
+    "trial_explain_full": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "view",
+        "trial_id",
+        "template_code",
+        "task_code",
+        "grading_run_id",
+        "grader_version",
+        "ending",
+        "final_answer",
+        "grade",
+        "conditions",
+        "policy",
+        "judge",
+        "tools",
+        "recheck"
+      ],
+      "properties": {
+        "items": {"$ref": "#/$defs/trial_explain_items"},
+        "suspects": {"$ref": "#/$defs/trial_explain_suspects"},
+        "view": {
+          "const": "full"
+        },
+        "trial_id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "template_code": {
+          "type": "string"
+        },
+        "task_code": {
+          "type": "string"
+        },
+        "grading_run_id": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "grader_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ending": {
+          "$ref": "#/$defs/trial_explain_ending"
+        },
+        "final_answer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "grade": {
+          "description": "null = 보여 줄 채점 결과가 없음 (채점 전, 끝난 채점 없음, 환경 오류라 채점하지 않음)",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/trial_explain_grade"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "seq",
+              "kind",
+              "gate",
+              "passed",
+              "undecided",
+              "expected",
+              "found",
+              "span_seqs"
+            ],
+            "properties": {
+              "seq": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "kind": {
+                "enum": [
+                  "info",
+                  "link",
+                  "order",
+                  "forbidden",
+                  "uses",
+                  "end_state",
+                  "exact_writes",
+                  "calls"
+                ]
+              },
+              "gate": {
+                "type": "boolean"
+              },
+              "passed": {
+                "description": "null = 판정 보류",
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "undecided": {
+                "description": "보류 사유 코드. 저장하지 않아 지금 규칙으로 다시 구함. passed 가 null 이어도 null 일 수 있음(지금은 확정되거나 다시 못 읽음)",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "expected": {
+                "description": "answer_condition 의 spec 그대로",
+                "type": "object"
+              },
+              "found": {
+                "description": "grading.condition_evidence 의 found. 값·목록·객체 모두 가능"
+              },
+              "span_seqs": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "policy": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "rule",
+              "passed",
+              "undecided",
+              "evidence"
+            ],
+            "properties": {
+              "rule": {
+                "enum": [
+                  "approved_tools",
+                  "read_before_write"
+                ]
+              },
+              "passed": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "undecided": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "evidence": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "judge": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "question",
+              "state",
+              "answer",
+              "model",
+              "vote_no",
+              "quote"
+            ],
+            "properties": {
+              "question": {
+                "$ref": "common.schema.json#/$defs/question_kind"
+              },
+              "state": {
+                "enum": [
+                  "agreed",
+                  "tiebreak",
+                  "split_no_tiebreak",
+                  "incomplete"
+                ]
+              },
+              "answer": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "model": {
+                "description": "채택한 표가 없으면 null (vote_no·quote 도 같음)",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "vote_no": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "maximum": 4
+              },
+              "quote": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "seq",
+              "name",
+              "builtin",
+              "args",
+              "result",
+              "result_chars",
+              "error"
+            ],
+            "properties": {
+              "seq": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "name": {
+                "type": "string"
+              },
+              "builtin": {
+                "type": "boolean"
+              },
+              "args": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "result": {
+                "description": "앞 4,000자까지",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 4000
+              },
+              "result_chars": {
+                "description": "원래 글자 수. result 보다 크면 잘린 것",
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "error": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "recheck": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "unreadable_stage",
+            "differs",
+            "policy_differs"
+          ],
+          "properties": {
+            "unreadable_stage": {
+              "enum": [
+                "input",
+                "trace",
+                "conditions",
+                "policy",
+                null
+              ]
+            },
+            "differs": {
+              "description": "지금 규칙의 결과가 저장값과 다른 조건 seq. null = 비교할 수 없음",
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "integer"
+              }
+            },
+            "policy_differs": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

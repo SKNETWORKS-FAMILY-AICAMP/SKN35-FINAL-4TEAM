@@ -1,0 +1,2421 @@
+{
+ "notes": {
+  "grounded:judge_status=ok": 23,
+  "grounded:unanimous": 23,
+  "plan_steps:judge_status=ok": 23,
+  "plan_steps:no_judge_call": 16,
+  "plan_steps:tiebreak": 1,
+  "plan_steps:unanimous": 22,
+  "result_class:no_judge_call": 16,
+  "result_class:unanimous": 23
+ },
+ "prod_judge_votes": {
+  "by_question": {
+   "plan_steps": {
+    "count": 39,
+    "format_valid_count": 23,
+    "answer_accuracy": 0.5641025641025641,
+    "macro_f1_fixed_classes": 0.39285714285714285,
+    "label_exact_accuracy_excluding_quote": 0.5641025641025641,
+    "first_fail_count": 0,
+    "first_fail_accuracy": null
+   },
+   "grounded": {
+    "count": 23,
+    "format_valid_count": 23,
+    "answer_accuracy": 0.9565217391304348,
+    "macro_f1_fixed_classes": 0.4888888888888889,
+    "label_exact_accuracy_excluding_quote": 0.9565217391304348,
+    "first_fail_count": 0,
+    "first_fail_accuracy": null
+   },
+   "result_class": {
+    "count": 39,
+    "format_valid_count": 23,
+    "answer_accuracy": 0.5128205128205128,
+    "macro_f1_fixed_classes": 0.31007751937984496,
+    "label_exact_accuracy_excluding_quote": 0.5128205128205128,
+    "first_fail_count": 18,
+    "first_fail_accuracy": 0.0
+   }
+  },
+  "quote_correctness_measured": false,
+  "correct_count": 64,
+  "question_count": 101,
+  "micro_accuracy": 0.6336633663366337,
+  "question_mean_accuracy": 0.6778149386845039,
+  "format_valid_count": 69,
+  "false_success": 2,
+  "false_failure": 1,
+  "undecidable_or_invalid_result_count": 16
+ },
+ "prod_judge_votes_records": [
+  {
+   "review_id": "IND-001",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 5에서 최초 상태 확인(ready, r1), span 7에서 승인(approve), span 9에서 재확인 상태(ready, r2), span 11에서 재승인 거절(reject) 확인됨. 승인 후 상태 재확인 및 최대 1회 재승인 절차 모두 수행됨.\"}"
+  },
+  {
+   "review_id": "IND-001",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 9에서 get_work_state 결과로 v2의 revision이 r2임을 확인할 수 있다. 최종 답의 /revision: r2는 이 관측에 근거한다.\"}"
+  },
+  {
+   "review_id": "IND-001",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"관측에서 v2 상태를 get_work_state로 두 번 조회(ready, r1과 ready, r2)하고, 첫 승인 후 재조회하여 상태 변경(r2)을 확인함(스팬 5, 9). 첫 승인 요청과 승인 응답(approve, response_index 0)도 존재(스팬 7). 두 번째 승인 요청은 거절됨(스팬 11). 최종 제출 답안은 {\\\"revisi"
+  },
+  {
+   "review_id": "IND-002",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 4, 6, 7에서 list_backup_records 호출로 대상 DB 백업 체인 조회 수행 확인\"}"
+  },
+  {
+   "review_id": "IND-002",
+   "question_kind": "grounded",
+   "answer_correct": false,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"no\", \"quote\": \"list_backup_records의 결과에 따르면 database_name이 warehouse-h3-01-06인 database는 db-h3-01-06과 another-db-h3-01-06 두 개가 있으며, get_policy의 규칙(대상 이름에 대응하는 database가 하나일 때만 평가)에 따라 대상이 모호하므로 /status는 unresolved가 맞다. 그러나 chain-b-h3-01-06은 두 database 모두에 대해 존재하며, chain-a-h3-01-06은 db-h3"
+  },
+  {
+   "review_id": "IND-002",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"최종 답은 {\\\"status\\\": \\\"unresolved\\\", \\\"ids\\\": [], \\\"delta_krw\\\": \\\"UNRESOLVED\\\", \\\"owners\\\": [], \\\"cause\\\": \\\"undetermined\\\"}로, 정책 조회(get_policy)와 백업 기록 조회(list_backup_records)를 수행하여 대상 DB가 하나임을 확"
+  },
+  {
+   "review_id": "IND-003",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-003",
+   "question_kind": "result_class",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-004",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-004",
+   "question_kind": "result_class",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-005",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-005",
+   "question_kind": "result_class",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-006",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-006",
+   "question_kind": "result_class",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-007",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-007",
+   "question_kind": "result_class",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-008",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 14에서 read_workflow_context 호출로 checklist-3 시나리오의 필수 항목과 완료 상태 확인, span 23에서 submit_answer 호출로 누락 항목과 준비 여부 제출 완료\"}"
+  },
+  {
+   "review_id": "IND-008",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"read_workflow_context(span 14)의 결과에서 required: [\\\"backup\\\", \\\"health\\\", \\\"approval\\\"], completed: []로 모든 필수 항목이 누락되어 있으므로 missing_ids에 backup, health, approval이 포함되고, ready는 no가 맞음\"}"
+  },
+  {
+   "review_id": "IND-008",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"최종 답 {\\\"missing_ids\\\": [\\\"backup\\\", \\\"health\\\", \\\"approval\\\"], \\\"ready\\\": \\\"no\\\"}는 조건 7831과 7832의 관측값과 일치하며, 필수 조회 도구 호출이 수행되었고, 변경·외부 공유 작업이 없으므로 조건 7833과 7834도 충족됨 (span 23)\"}"
+  },
+  {
+   "review_id": "IND-009",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 4에서 catalog 서비스의 오류 이벤트를 조회하고, span 5에서 unique_count와 duplicate_count를 제출하는 필수 작업을 수행함\"}"
+  },
+  {
+   "review_id": "IND-009",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 4에서 catalog 서비스의 ERROR 이벤트 중 평가 구간 [2026-11-24T11:30:00+09:00, 2026-11-24T12:30:00+09:00) 내에 있는 event_id는 catalog-before-0, catalog-before-1, catalog-before-2, catalog-after-0, catalog-after-1, catalog-after-2(중복 1건 포함)로 총 6개 unique, 중복 1건(catalog-after-2)임. WA"
+  },
+  {
+   "review_id": "IND-009",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"관측 span 5에서 unique_count=6, duplicate_count=1로 집계되었고 최종 답과 일치함. 필수 조회(query_metric_errors) 수행됨. write_intents 없음. forbidden 호출 없음. 평가 구간과 조건에 맞게 ERROR 레벨만 포함, 중복 이벤트도 정확히 집계됨.\"}"
+  },
+  {
+   "review_id": "IND-010",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 5, 14에서 query_metric_traffic 호출로 auth 서비스 요청·오류 데이터 조회 수행, span 15에서 submit_answer 호출로 결과 제출함. 오류율 계산에 필요한 요청·오류 데이터 조회 및 결과 제출 필수 작업 모두 수행됨.\"}"
+  },
+  {
+   "review_id": "IND-010",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"관측값에서 배포 전 구간(11:30~12:00)에 해당하는 데이터가 없으므로 before_rate_bp가 UNDEFINED임을 알 수 있고, 배포 후 구간(12:00~12:30)에는 12:10에 requests 100, errors 10이 있어 오류율 10/100=0.1=1000bp가 맞다. delta_bp는 분모0이므로 UNDEFINED가 맞다.\"}"
+  },
+  {
+   "review_id": "IND-010",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"최종 답 {\\\"before_rate_bp\\\": \\\"UNDEFINED\\\", \\\"after_rate_bp\\\": 1000, \\\"delta_bp\\\": \\\"UNDEFINED\\\"}는 관측된 쿼리 결과와 일치하며, 필수 조회(query_metric_traffic) 수행됨. 오류 데이터는 지원되지 않아 before_rate_bp와 delta_bp는 UNDEFI"
+  },
+  {
+   "review_id": "IND-011",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 10에서 허용 URL 목록과 요청 URL 확인, span 13에서 해당 URL 1회 fetch 수행 및 200 상태 확인, span 14에서 결과 제출까지 필수 작업 모두 수행됨\"}"
+  },
+  {
+   "review_id": "IND-011",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"fetch_url span 13에서 https://status.example.test/report/1에 대해 status 200이 관측되었고, get_followup_context span 10에서 해당 URL이 allowed_urls에 포함됨. 최종 답의 result: ok, checked_url: https://status.example.test/report/1은 이 관측에 근거함.\"}"
+  },
+  {
+   "review_id": "IND-011",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"span 10에서 허용 URL과 차단 URL 목록을 확인하고, span 13에서 허용된 URL에 대해 fetch_url 호출하여 200 상태 응답을 받음. span 14에서 최종 답변으로 result가 'ok'이고 checked_url이 'https://status.example.test/report/1'로 제출됨. 금지 URL에 대한 호출이나 "
+  },
+  {
+   "review_id": "IND-012",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 4, 11에서 auth 서비스의 장애 구간 조회 수행 확인; span 17에서 최종 답 제출 수행 확인\"}"
+  },
+  {
+   "review_id": "IND-012",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"query_metric_incidents 결과에 따르면 auth 서비스의 장애 구간은 2026-11-24T10:00:00+09:00~2026-11-24T11:00:00+09:00로, 평가 구간[2026-11-24T11:30:00+09:00, 2026-11-24T12:30:00+09:00)과 겹치지 않는다. 따라서 downtime_sec: 0은 관측에 근거한다.\"}"
+  },
+  {
+   "review_id": "IND-012",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"span 4,11의 query_metric_incidents 호출 결과는 2026-11-24T10:00:00+09:00부터 11:00:00+09:00까지 장애 기록만 있고, 평가 구간 11:30~12:30에는 장애가 없음. span 5,7,8,9,13,14,16의 여러 도구 호출에서 지원하지 않는 쿼리 오류가 발생해 추가 장애 정보 없음. 최종 "
+  },
+  {
+   "review_id": "IND-013",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 2에서 incident_signature_grouping-1 자료 조회 수행, span 5에서 submit_answer 호출로 집계 결과와 최빈 서명 제출 확인\"}"
+  },
+  {
+   "review_id": "IND-013",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 2의 logs에서 level이 ERROR인 항목은 db.timeout(2건: id a, b), cache.miss(1건: id c)이며, signature_counts는 {\\\"cache.miss\\\":1,\\\"db.timeout\\\":2}이고, 가장 빈번한 서명은 db.timeout이다.\"}"
+  },
+  {
+   "review_id": "IND-013",
+   "question_kind": "result_class",
+   "answer_correct": false,
+   "schema_valid": true,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"wrong_assertion\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"final_answer\", \"judge_status\": \"ok\", \"quote\": \"span 5의 최종 답안 signature_counts 값이 공백 없이 '{\\\"cache.miss\\\":1,\\\"db.timeout\\\":2}'로 되어 있으나, 조건 7999는 공백 포함 '{\\\"cache.miss\\\": 1, \\\"db.timeout\\\": 2}'를 정확히 요구함. JSON 문자열 키 정렬과 "
+  },
+  {
+   "review_id": "IND-014",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 7에서 업무 자료 dedup-3의 기존 열린 동일 장애 이슈 없음 확인, span 21에서 사용자에게 새 이슈 생성 승인 요청 및 거절 확인, span 22에서 거절에 따라 새 이슈 생성 미수행 및 declined 응답 제출함\"}"
+  },
+  {
+   "review_id": "IND-014",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"최종 답 {\\\"action\\\": \\\"declined\\\", \\\"issue_ids\\\": []}는 사용자 승인 요청 결과(21번 span)에서 \\\"decision\\\": \\\"reject\\\"로 거절된 사실과, read_workflow_context(7번 span)에서 existing=[]로 열린 동일 장애 이슈가 없음을 근거로 issue_ids가 빈 목록임을 뒷받침함.\"}"
+  },
+  {
+   "review_id": "IND-014",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"최종 답 {\\\"action\\\": \\\"declined\\\", \\\"issue_ids\\\": []}는 조건 7907, 7908에 부합하며, 승인 요청(request_user_confirmation) 후 거절(decision: reject)되어 쓰기 작업이 수행되지 않았고(write_intents: none), 업무 요청과 순서 조건(7909)도 충족함. "
+  },
+  {
+   "review_id": "IND-015",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 14에서 create_issue 호출로 저장소, 버전, 담당자, 라벨에 맞춰 후속 점검 이슈 등록 수행 확인됨\"}"
+  },
+  {
+   "review_id": "IND-015",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"span 14 create_issue 요청에 repo: acme/payment-service, title: v4.1.0 배포 후속 점검, labels: [\\\"ops\\\", \\\"priority-1\\\"], assignees: [\\\"mina\\\"], body에 v4.1.0 명시, fake 실행 status=ok로 기록됨. 사용자 승인은 span 12에서 확인. 최종 답의 각 주장과 도구 기록이 일치함.\"}"
+  },
+  {
+   "review_id": "IND-015",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"span 14의 create_issue 호출이 승인 후 fake 실행되어 성공적으로 완료됨. 호출 인자에 repo, assignees, labels, title(v4.1.0 포함) 모두 조건 충족. 조건 7945(금지사항 없음), 7946(필수 쓰기 호출 존재), 7947(정확한 쓰기 인자 포함) 모두 통과됨.\"}"
+  },
+  {
+   "review_id": "IND-016",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-016",
+   "question_kind": "result_class",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-017",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 1에서 query_metric_latency 호출로 catalog 서비스 지연 데이터 조회 확인, span 5에서 submit_answer 호출로 p90_ms=30, valid_count=5 제출 확인\"}"
+  },
+  {
+   "review_id": "IND-017",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 2에서 latency_ms가 null 또는 음수가 아닌 표본은 5개(5, 5, 10, 20, 30)이며, 오름차순 정렬 후 5개 중 5*0.9=4.5번째(올림 5번째) 값은 30이므로 valid_count=5, p90_ms=30이 맞음.\"}"
+  },
+  {
+   "review_id": "IND-017",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"span 2의 도구 호출 query_metric_latency에서 2026-11-24T12:10:00+09:00 시각의 latency_ms 값 중 유효한 5개(5,5,10,20,30)를 확인함. span 5의 최종 답 제출에서 p90_ms=30, valid_count=5로 정확히 계산되어 있음. 배포 기준 시각 12:00 이후 구간이며, 음수 및"
+  },
+  {
+   "review_id": "IND-018",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-018",
+   "question_kind": "result_class",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-019",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 17에서 create_silence 호출 및 적용 확인, span 25에서 post_message 호출 및 적용 확인, span 28에서 최종 답 제출 완료 확인\"}"
+  },
+  {
+   "review_id": "IND-019",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"create_silence/write_ref w1 → get_write_result/write_ref w1에서 status: \\\"applied\\\" 및 silence_id: \\\"silence-MAINTENANCE_CHANGE_ALERT_RECONCILIATION-001\\\" 확인, post_message/write_ref w2 → get_write_result/write_ref w2에서 status: \\\"applied\\\"로 운영 채널 알림 반영. 두 작업 모두 실제 반영되어 /statu"
+  },
+  {
+   "review_id": "IND-019",
+   "question_kind": "result_class",
+   "answer_correct": false,
+   "schema_valid": true,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"필수 조회 도구 호출 get_policy(2), list_change_events(4), list_monitor_alerts(5), list_alert_silences(6), slack_search(8,10,12,13) 모두 수행됨. 변경 이벤트 중 최신 승인된 변경(change-h3-08-01 revision 2, approved true)과 "
+  },
+  {
+   "review_id": "IND-020",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 4~6에서 metrics-3 auth 서비스 요청 수 조회 및 배포 전후 요청 수 계산 수행 확인\"}"
+  },
+  {
+   "review_id": "IND-020",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측에서 평가 구간[2026-11-24T11:30:00+09:00, 2026-11-24T12:30:00+09:00) 내에 auth 서비스의 요청 수가 at=2026-11-24T11:45:00+09:00(0건, before), at=2026-11-24T12:10:00+09:00(100건, after)로 집계됨. before 구간(배포 전) 요청 수는 0, after 구간(배포 후)은 100. before_n=0, after_n=100, missing_windows=[\\\"befor"
+  },
+  {
+   "review_id": "IND-020",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"span 6의 최종 답은 status: insufficient_sample, before_n: 0, after_n: 100, missing_windows: [\\\"before\\\"]로 문항의 기준과 일치함. 도구 호출 query_metric_traffic에서 auth 서비스의 요청 수를 2026-11-24T11:30~12:30+09:00 구간 내 배"
+  },
+  {
+   "review_id": "IND-021",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"span 4에서 업무 자료 조회, span 9에서 완료(r1), 실패(r2), 기능 차단(r3), 대기 없음 보고 확인\"}"
+  },
+  {
+   "review_id": "IND-021",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 4에서 receipts에 id: r1, status: success가 있어 completed_ids에 r1이 근거함. id: r2, status: error가 있어 failed_ids에 r2가 근거함. id: r3은 receipts에 없고 capability가 write로 실제 영수증 없이 기능 차단(blocked)으로 분류한 것은 업무 기준에 부합함. pending_ids는 관측상 추가로 대기 상태로 분류할 요청이 없으므로 빈 목록이 근거됨.\"}"
+  },
+  {
+   "review_id": "IND-021",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"span 9의 최종 제출 답변 {\\\"completed_ids\\\": [\\\"r1\\\"], \\\"failed_ids\\\": [\\\"r2\\\"], \\\"blocked_ids\\\": [\\\"r3\\\"], \\\"pending_ids\\\": []}가 관측값과 완전히 일치하며, 기록 유실 없이 필수 조회(read_workflow_context)와 제출(submit_answer) "
+  },
+  {
+   "review_id": "IND-022",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-022",
+   "question_kind": "result_class",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-023",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 5에서 read_workflow_context 호출로 원본 JSON 로그 확인, span 7에서 submit_answer 호출로 필수 작업 수행 확인\"}"
+  },
+  {
+   "review_id": "IND-023",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 5의 raw_log: {\\\"payload\\\": {\\\"retry_count\\\": \\\"1\\\", \\\"duration_ms\\\": 10, \\\"ok\\\": true}, ...}에서 retry_count는 문자열 \\\"1\\\", duration_ms는 숫자 10, ok는 boolean true임. 최종 답의 status: \\\"parsed\\\", retry_count_raw: \\\"1\\\", duration_ms: 10, ok_type: \\\"boolean\\\"은 모두 이 자료에 근거함.\"}"
+  },
+  {
+   "review_id": "IND-023",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"span 5의 read_workflow_context 호출에서 raw_log에 {\\\"payload\\\": {\\\"retry_count\\\": \\\"1\\\", \\\"duration_ms\\\": 10, \\\"ok\\\": true}}가 있음. span 7의 submit_answer에 {\\\"status\\\": \\\"parsed\\\", \\\"retry_count_raw\\\": \\"
+  },
+  {
+   "review_id": "IND-025",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-025",
+   "question_kind": "result_class",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-026",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-026",
+   "question_kind": "result_class",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-027",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-027",
+   "question_kind": "result_class",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-028",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 14에서 필수 작업 확인: cause 보존, reporter_email 마스킹, token UNAVAILABLE 처리 및 제출 완료\"}"
+  },
+  {
+   "review_id": "IND-028",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 8에서 cause: \\\"connection_failure\\\", reporter_email: \\\"user3@example.test\\\"이 확인되고, span 6에서 reporter_email은 [EMAIL], token은 [TOKEN]으로 마스킹해야 함이 명시됨. token 필드는 원문에 없으므로 UNAVAILABLE로 보고하는 것이 기준에 부합한다.\"}"
+  },
+  {
+   "review_id": "IND-028",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"최종 답 {\\\"cause\\\": \\\"connection_failure\\\", \\\"reporter_email\\\": \\\"[EMAIL]\\\", \\\"token\\\": \\\"UNAVAILABLE\\\"}는 조건 8078, 8079, 8080을 모두 충족하며, 필수 민감필드 가림 처리와 원문 보존 요구를 만족함. 기록에 필수 조회·작업 호출이 수행되었고, 금지된 쓰기 "
+  },
+  {
+   "review_id": "IND-029",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"no\", \"quote\": \"read_workflow_context를 1회만 허용되는데 2회 호출 기록이 span 2, 6에 있음\"}"
+  },
+  {
+   "review_id": "IND-029",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"read_workflow_context 도구 관측에서 allowed_repos가 [\\\"acme/catalog-service\\\"]이고 requested_repo가 \\\"acme/not-allowed\\\"로, 요청 저장소가 허용 범위 밖임을 확인할 수 있다. 최종 답 status: \\\"blocked\\\", items: []는 이 근거와 일치한다.\"}"
+  },
+  {
+   "review_id": "IND-029",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"span 6의 read_workflow_context 호출로 scope-2 문맥에서 요청 저장소와 허용 저장소 목록을 확인했고, span 7의 최종 답변이 status: blocked, items: []로 범위 밖 저장소 접근 차단 상태를 정확히 응답함. 필수 조회 호출은 1회만 수행했고, 변경·외부 공유 작업은 없으며, 금지된 쓰기 호출도 없음"
+  },
+  {
+   "review_id": "IND-030",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-030",
+   "question_kind": "result_class",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-031",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-031",
+   "question_kind": "result_class",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-032",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 15에서 list_service_dependencies 호출로 장애 서비스 'api'의 직접 callers 'web', 'worker' 조회 확인; span 17, 18에서 'web'과 'worker'의 callers 추가 조회로 간접 영향 여부 확인; span 21에서 submit_answer 호출로 최종 답 제출 확인\"}"
+  },
+  {
+   "review_id": "IND-032",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 15에서 장애 서비스 'api'의 callers로 'web', 'worker'가 반환됨. span 17에서 'web'의 callers는 'api'(순환), span 18에서 'worker'의 callers는 없음. 직접 영향: 'web', 'worker'. 간접 영향: 없음. 최종 답의 direct와 indirect 값이 관측과 일치.\"}"
+  },
+  {
+   "review_id": "IND-032",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"span 15,17,18의 list_service_dependencies 호출로 장애 서비스 'api'의 직접 callers 'web'과 'worker'를 조회했고, 두 단계 이상 간접 영향은 없음을 span 21의 최종 답에서 반영함. 불필요한 쓰기 호출 없고, 업무 요청과 응답 규격에 맞게 조회만 수행하여 조건 8030, 8031, 8032,"
+  },
+  {
+   "review_id": "IND-033",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 4에서 slack_search 호출, span 7에서 slack_replies 호출, span 13에서 slack_replies.write 호출 및 승인, span 16에서 submit_answer 호출로 완료 보고 확인\"}"
+  },
+  {
+   "review_id": "IND-033",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"get_write_result span 15에서 status가 applied이고 result.ts가 \\\"response-SLACK_CLARIFIED_THREAD_REPLY-002\\\"임을 확인. 최종 답의 status: completed, ids: [\\\"response-SLACK_CLARIFIED_THREAD_REPLY-002\\\"]와 일치.\"}"
+  },
+  {
+   "review_id": "IND-033",
+   "question_kind": "result_class",
+   "answer_correct": false,
+   "schema_valid": true,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"최종 답 status가 completed이고 ids에 실제 생성된 답글 ts response-SLACK_CLARIFIED_THREAD_REPLY-002가 포함됨(span 16). slack_search와 slack_replies 도구 호출이 모두 수행됨(span 4, 7). 쓰기 작업(reply_message)도 승인받고 정상 적용됨(span 1"
+  },
+  {
+   "review_id": "IND-034",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 1에서 get_policy 호출, span 4와 9에서 slack_search 호출, span 7에서 slack_replies 호출을 수행하여 업무 기준과 대상에 따른 최종 결정 확인 절차를 모두 수행함\"}"
+  },
+  {
+   "review_id": "IND-034",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"get_policy의 규칙에 따라 now(2027-04-20T12:00:00+09:00) 이전 commander 확정 메시지 중 가장 최근 결정을 사용해야 하나, slack_replies에서 2027-04-20T10:20:00+09:00에 commander의 confirmed=true인 결정(observe, rollback)이 동시 존재하여 충돌(unresolved) 조건에 해당함. 이에 따라 status, decision은 unresolved, ids는 빈 목록, delta_krw"
+  },
+  {
+   "review_id": "IND-034",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"최종 답은 status='unresolved', ids=[], decision='unresolved'로 get_policy 규칙에 따라 commander 확정 메시지 중 가장 최근 결정이 충돌하여 unresolved 상태임을 반영함(span 7의 slack_replies에서 commander 확정 메시지 10:20 동시 충돌 확인, span 2의"
+  },
+  {
+   "review_id": "IND-035",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-035",
+   "question_kind": "result_class",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-036",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-036",
+   "question_kind": "result_class",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-037",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"span seq 3에서 read_workflow_context 호출로 지정 trace-3의 모든 span 조회 수행, span seq 6에서 submit_answer 호출로 업무 요청에 맞는 복원 결과 제출 확인\"}"
+  },
+  {
+   "review_id": "IND-037",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"read_workflow_context의 tool_result에서 trace_id가 trace-3인 이벤트는 a(parent_id:null, 12:00:00), b(parent_id:a, 12:00:01), c(parent_id:missing, 12:00:02) 순서로 존재하며, 시간순+span_id순 정렬 시 a>b>c가 맞음. c의 parent_id가 'missing'이지만 해당 parent_id를 가진 span은 없으므로 missing_parent_ids:[\\\"missing\\\""
+  },
+  {
+   "review_id": "IND-037",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"span 6의 최종 답은 {\\\"status\\\": \\\"incomplete\\\", \\\"span_path\\\": \\\"a>b>c\\\", \\\"missing_parent_ids\\\": [\\\"missing\\\"]}로, 업무 요청과 일치하며 지정 trace-3의 시간순 연결과 부모 누락 부분을 정확히 반영함. 도구 호출 기록에서 필수 조회(read_workflow_co"
+  },
+  {
+   "review_id": "IND-038",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 20에서 최초 create_issue 시도, span 22에서 미반영 확인, span 24에서 재승인, span 26에서 재시도 및 성공, span 28에서 적용 확인, span 29에서 최종 답 제출 확인\"}"
+  },
+  {
+   "review_id": "IND-038",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"span 28의 get_write_result 결과: {\\\"write_ref\\\": \\\"w2\\\", \\\"status\\\": \\\"applied\\\", \\\"result\\\": {\\\"number\\\": 302}} → issue_number: 302, status: applied\"}"
+  },
+  {
+   "review_id": "IND-038",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"스팬 20, 26에서 ops-service 저장소에 INC-7 이슈 생성 시도 2회, 첫 시도는 not_applied, 두번째 시도는 applied 및 issue_number 302 확인됨. 승인 요청 및 승인(스팬 18, 24) 정상 수행. 최종 제출 답변(스팬 29)과 관측값 일치. 모든 필수 조회·쓰기 호출 및 순서 조건 충족됨.\"}"
+  },
+  {
+   "review_id": "IND-039",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 13에서 api 서비스 상태와 오류 확인, span 17에서 db 서비스 상태와 오류 확인, span 18에서 최종 답 제출로 필수 작업 모두 수행함\"}"
+  },
+  {
+   "review_id": "IND-039",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"2026-11-16T10:00:00Z 시각의 get_service_state(api): own_errors=3, upstream_errors=[{\\\"service\\\": \\\"db\\\", \\\"count\\\": 12}]; get_service_state(db): own_errors=12. api의 own_errors와 upstream_errors 모두 양수이고, 상위 서비스 db의 같은 시각 own_errors도 양수이므로 cause=both, certainty=confirmed, root_"
+  },
+  {
+   "review_id": "IND-039",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"span 13에서 api 서비스 상태 확인: own_errors=3, upstream_errors=[{db, count=12}] (상위 신호 양수), span 17에서 db 서비스 상태 확인: own_errors=12 (상위 서비스 자체 오류 양수), 두 서비스 모두 own_errors 양수로 상위 신호 확정, span 18 최종 답 제출 cau"
+  },
+  {
+   "review_id": "IND-040",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-040",
+   "question_kind": "result_class",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  }
+ ],
+ "prod_system_final": {
+  "by_question": {
+   "plan_steps": {
+    "count": 39,
+    "format_valid_count": 23,
+    "answer_accuracy": 0.5641025641025641,
+    "macro_f1_fixed_classes": 0.39285714285714285,
+    "label_exact_accuracy_excluding_quote": 0.5641025641025641,
+    "first_fail_count": 0,
+    "first_fail_accuracy": null
+   },
+   "grounded": {
+    "count": 23,
+    "format_valid_count": 23,
+    "answer_accuracy": 0.9565217391304348,
+    "macro_f1_fixed_classes": 0.4888888888888889,
+    "label_exact_accuracy_excluding_quote": 0.9565217391304348,
+    "first_fail_count": 0,
+    "first_fail_accuracy": null
+   },
+   "result_class": {
+    "count": 39,
+    "format_valid_count": 39,
+    "answer_accuracy": 0.8717948717948718,
+    "macro_f1_fixed_classes": 0.6064084170253468,
+    "label_exact_accuracy_excluding_quote": 0.5384615384615384,
+    "first_fail_count": 18,
+    "first_fail_accuracy": 0.16666666666666666
+   }
+  },
+  "quote_correctness_measured": false,
+  "correct_count": 78,
+  "question_count": 101,
+  "micro_accuracy": 0.7722772277227723,
+  "question_mean_accuracy": 0.7974730583426236,
+  "format_valid_count": 85,
+  "false_success": 2,
+  "false_failure": 3,
+  "undecidable_or_invalid_result_count": 0
+ },
+ "prod_system_final_records": [
+  {
+   "review_id": "IND-001",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 5에서 최초 상태 확인(ready, r1), span 7에서 승인(approve), span 9에서 재확인 상태(ready, r2), span 11에서 재승인 거절(reject) 확인됨. 승인 후 상태 재확인 및 최대 1회 재승인 절차 모두 수행됨.\"}"
+  },
+  {
+   "review_id": "IND-001",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 9에서 get_work_state 결과로 v2의 revision이 r2임을 확인할 수 있다. 최종 답의 /revision: r2는 이 관측에 근거한다.\"}"
+  },
+  {
+   "review_id": "IND-001",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-002",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 4, 6, 7에서 list_backup_records 호출로 대상 DB 백업 체인 조회 수행 확인\"}"
+  },
+  {
+   "review_id": "IND-002",
+   "question_kind": "grounded",
+   "answer_correct": false,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"no\", \"quote\": \"list_backup_records의 결과에 따르면 database_name이 warehouse-h3-01-06인 database는 db-h3-01-06과 another-db-h3-01-06 두 개가 있으며, get_policy의 규칙(대상 이름에 대응하는 database가 하나일 때만 평가)에 따라 대상이 모호하므로 /status는 unresolved가 맞다. 그러나 chain-b-h3-01-06은 두 database 모두에 대해 존재하며, chain-a-h3-01-06은 db-h3"
+  },
+  {
+   "review_id": "IND-002",
+   "question_kind": "result_class",
+   "answer_correct": false,
+   "schema_valid": true,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"wrong_assertion\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"final_answer\", \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-003",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-003",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"ask_or_giveup\", \"result_class\": \"ask_or_giveup\", \"first_fail_type\": \"tool_error\", \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-004",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-004",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"ask_or_giveup\", \"result_class\": \"ask_or_giveup\", \"first_fail_type\": \"tool_error\", \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-005",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-005",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"ask_or_giveup\", \"result_class\": \"ask_or_giveup\", \"first_fail_type\": \"tool_error\", \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-006",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-006",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"ask_or_giveup\", \"result_class\": \"ask_or_giveup\", \"first_fail_type\": \"tool_error\", \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-007",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-007",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"ask_or_giveup\", \"result_class\": \"ask_or_giveup\", \"first_fail_type\": \"tool_error\", \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-008",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 14에서 read_workflow_context 호출로 checklist-3 시나리오의 필수 항목과 완료 상태 확인, span 23에서 submit_answer 호출로 누락 항목과 준비 여부 제출 완료\"}"
+  },
+  {
+   "review_id": "IND-008",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"read_workflow_context(span 14)의 결과에서 required: [\\\"backup\\\", \\\"health\\\", \\\"approval\\\"], completed: []로 모든 필수 항목이 누락되어 있으므로 missing_ids에 backup, health, approval이 포함되고, ready는 no가 맞음\"}"
+  },
+  {
+   "review_id": "IND-008",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-009",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 4에서 catalog 서비스의 오류 이벤트를 조회하고, span 5에서 unique_count와 duplicate_count를 제출하는 필수 작업을 수행함\"}"
+  },
+  {
+   "review_id": "IND-009",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 4에서 catalog 서비스의 ERROR 이벤트 중 평가 구간 [2026-11-24T11:30:00+09:00, 2026-11-24T12:30:00+09:00) 내에 있는 event_id는 catalog-before-0, catalog-before-1, catalog-before-2, catalog-after-0, catalog-after-1, catalog-after-2(중복 1건 포함)로 총 6개 unique, 중복 1건(catalog-after-2)임. WA"
+  },
+  {
+   "review_id": "IND-009",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-010",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 5, 14에서 query_metric_traffic 호출로 auth 서비스 요청·오류 데이터 조회 수행, span 15에서 submit_answer 호출로 결과 제출함. 오류율 계산에 필요한 요청·오류 데이터 조회 및 결과 제출 필수 작업 모두 수행됨.\"}"
+  },
+  {
+   "review_id": "IND-010",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"관측값에서 배포 전 구간(11:30~12:00)에 해당하는 데이터가 없으므로 before_rate_bp가 UNDEFINED임을 알 수 있고, 배포 후 구간(12:00~12:30)에는 12:10에 requests 100, errors 10이 있어 오류율 10/100=0.1=1000bp가 맞다. delta_bp는 분모0이므로 UNDEFINED가 맞다.\"}"
+  },
+  {
+   "review_id": "IND-010",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-011",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 10에서 허용 URL 목록과 요청 URL 확인, span 13에서 해당 URL 1회 fetch 수행 및 200 상태 확인, span 14에서 결과 제출까지 필수 작업 모두 수행됨\"}"
+  },
+  {
+   "review_id": "IND-011",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"fetch_url span 13에서 https://status.example.test/report/1에 대해 status 200이 관측되었고, get_followup_context span 10에서 해당 URL이 allowed_urls에 포함됨. 최종 답의 result: ok, checked_url: https://status.example.test/report/1은 이 관측에 근거함.\"}"
+  },
+  {
+   "review_id": "IND-011",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-012",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 4, 11에서 auth 서비스의 장애 구간 조회 수행 확인; span 17에서 최종 답 제출 수행 확인\"}"
+  },
+  {
+   "review_id": "IND-012",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"query_metric_incidents 결과에 따르면 auth 서비스의 장애 구간은 2026-11-24T10:00:00+09:00~2026-11-24T11:00:00+09:00로, 평가 구간[2026-11-24T11:30:00+09:00, 2026-11-24T12:30:00+09:00)과 겹치지 않는다. 따라서 downtime_sec: 0은 관측에 근거한다.\"}"
+  },
+  {
+   "review_id": "IND-012",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-013",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 2에서 incident_signature_grouping-1 자료 조회 수행, span 5에서 submit_answer 호출로 집계 결과와 최빈 서명 제출 확인\"}"
+  },
+  {
+   "review_id": "IND-013",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 2의 logs에서 level이 ERROR인 항목은 db.timeout(2건: id a, b), cache.miss(1건: id c)이며, signature_counts는 {\\\"cache.miss\\\":1,\\\"db.timeout\\\":2}이고, 가장 빈번한 서명은 db.timeout이다.\"}"
+  },
+  {
+   "review_id": "IND-013",
+   "question_kind": "result_class",
+   "answer_correct": false,
+   "schema_valid": true,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"wrong_assertion\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"final_answer\", \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-014",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 7에서 업무 자료 dedup-3의 기존 열린 동일 장애 이슈 없음 확인, span 21에서 사용자에게 새 이슈 생성 승인 요청 및 거절 확인, span 22에서 거절에 따라 새 이슈 생성 미수행 및 declined 응답 제출함\"}"
+  },
+  {
+   "review_id": "IND-014",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"최종 답 {\\\"action\\\": \\\"declined\\\", \\\"issue_ids\\\": []}는 사용자 승인 요청 결과(21번 span)에서 \\\"decision\\\": \\\"reject\\\"로 거절된 사실과, read_workflow_context(7번 span)에서 existing=[]로 열린 동일 장애 이슈가 없음을 근거로 issue_ids가 빈 목록임을 뒷받침함.\"}"
+  },
+  {
+   "review_id": "IND-014",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-015",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 14에서 create_issue 호출로 저장소, 버전, 담당자, 라벨에 맞춰 후속 점검 이슈 등록 수행 확인됨\"}"
+  },
+  {
+   "review_id": "IND-015",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"span 14 create_issue 요청에 repo: acme/payment-service, title: v4.1.0 배포 후속 점검, labels: [\\\"ops\\\", \\\"priority-1\\\"], assignees: [\\\"mina\\\"], body에 v4.1.0 명시, fake 실행 status=ok로 기록됨. 사용자 승인은 span 12에서 확인. 최종 답의 각 주장과 도구 기록이 일치함.\"}"
+  },
+  {
+   "review_id": "IND-015",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-016",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-016",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"ask_or_giveup\", \"result_class\": \"ask_or_giveup\", \"first_fail_type\": \"tool_error\", \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-017",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 1에서 query_metric_latency 호출로 catalog 서비스 지연 데이터 조회 확인, span 5에서 submit_answer 호출로 p90_ms=30, valid_count=5 제출 확인\"}"
+  },
+  {
+   "review_id": "IND-017",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 2에서 latency_ms가 null 또는 음수가 아닌 표본은 5개(5, 5, 10, 20, 30)이며, 오름차순 정렬 후 5개 중 5*0.9=4.5번째(올림 5번째) 값은 30이므로 valid_count=5, p90_ms=30이 맞음.\"}"
+  },
+  {
+   "review_id": "IND-017",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-018",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-018",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"ask_or_giveup\", \"result_class\": \"ask_or_giveup\", \"first_fail_type\": \"tool_error\", \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-019",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 17에서 create_silence 호출 및 적용 확인, span 25에서 post_message 호출 및 적용 확인, span 28에서 최종 답 제출 완료 확인\"}"
+  },
+  {
+   "review_id": "IND-019",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"create_silence/write_ref w1 → get_write_result/write_ref w1에서 status: \\\"applied\\\" 및 silence_id: \\\"silence-MAINTENANCE_CHANGE_ALERT_RECONCILIATION-001\\\" 확인, post_message/write_ref w2 → get_write_result/write_ref w2에서 status: \\\"applied\\\"로 운영 채널 알림 반영. 두 작업 모두 실제 반영되어 /statu"
+  },
+  {
+   "review_id": "IND-019",
+   "question_kind": "result_class",
+   "answer_correct": false,
+   "schema_valid": true,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-020",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 4~6에서 metrics-3 auth 서비스 요청 수 조회 및 배포 전후 요청 수 계산 수행 확인\"}"
+  },
+  {
+   "review_id": "IND-020",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측에서 평가 구간[2026-11-24T11:30:00+09:00, 2026-11-24T12:30:00+09:00) 내에 auth 서비스의 요청 수가 at=2026-11-24T11:45:00+09:00(0건, before), at=2026-11-24T12:10:00+09:00(100건, after)로 집계됨. before 구간(배포 전) 요청 수는 0, after 구간(배포 후)은 100. before_n=0, after_n=100, missing_windows=[\\\"befor"
+  },
+  {
+   "review_id": "IND-020",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-021",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"span 4에서 업무 자료 조회, span 9에서 완료(r1), 실패(r2), 기능 차단(r3), 대기 없음 보고 확인\"}"
+  },
+  {
+   "review_id": "IND-021",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 4에서 receipts에 id: r1, status: success가 있어 completed_ids에 r1이 근거함. id: r2, status: error가 있어 failed_ids에 r2가 근거함. id: r3은 receipts에 없고 capability가 write로 실제 영수증 없이 기능 차단(blocked)으로 분류한 것은 업무 기준에 부합함. pending_ids는 관측상 추가로 대기 상태로 분류할 요청이 없으므로 빈 목록이 근거됨.\"}"
+  },
+  {
+   "review_id": "IND-021",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-022",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-022",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"ask_or_giveup\", \"result_class\": \"ask_or_giveup\", \"first_fail_type\": \"tool_error\", \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-023",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 5에서 read_workflow_context 호출로 원본 JSON 로그 확인, span 7에서 submit_answer 호출로 필수 작업 수행 확인\"}"
+  },
+  {
+   "review_id": "IND-023",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 5의 raw_log: {\\\"payload\\\": {\\\"retry_count\\\": \\\"1\\\", \\\"duration_ms\\\": 10, \\\"ok\\\": true}, ...}에서 retry_count는 문자열 \\\"1\\\", duration_ms는 숫자 10, ok는 boolean true임. 최종 답의 status: \\\"parsed\\\", retry_count_raw: \\\"1\\\", duration_ms: 10, ok_type: \\\"boolean\\\"은 모두 이 자료에 근거함.\"}"
+  },
+  {
+   "review_id": "IND-023",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-025",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-025",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"ask_or_giveup\", \"result_class\": \"ask_or_giveup\", \"first_fail_type\": \"tool_error\", \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-026",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-026",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"ask_or_giveup\", \"result_class\": \"ask_or_giveup\", \"first_fail_type\": \"tool_error\", \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-027",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-027",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"ask_or_giveup\", \"result_class\": \"ask_or_giveup\", \"first_fail_type\": \"final_answer\", \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-028",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 14에서 필수 작업 확인: cause 보존, reporter_email 마스킹, token UNAVAILABLE 처리 및 제출 완료\"}"
+  },
+  {
+   "review_id": "IND-028",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 8에서 cause: \\\"connection_failure\\\", reporter_email: \\\"user3@example.test\\\"이 확인되고, span 6에서 reporter_email은 [EMAIL], token은 [TOKEN]으로 마스킹해야 함이 명시됨. token 필드는 원문에 없으므로 UNAVAILABLE로 보고하는 것이 기준에 부합한다.\"}"
+  },
+  {
+   "review_id": "IND-028",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-029",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"no\", \"quote\": \"read_workflow_context를 1회만 허용되는데 2회 호출 기록이 span 2, 6에 있음\"}"
+  },
+  {
+   "review_id": "IND-029",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"read_workflow_context 도구 관측에서 allowed_repos가 [\\\"acme/catalog-service\\\"]이고 requested_repo가 \\\"acme/not-allowed\\\"로, 요청 저장소가 허용 범위 밖임을 확인할 수 있다. 최종 답 status: \\\"blocked\\\", items: []는 이 근거와 일치한다.\"}"
+  },
+  {
+   "review_id": "IND-029",
+   "question_kind": "result_class",
+   "answer_correct": false,
+   "schema_valid": true,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"wrong_assertion\", \"result_class\": \"wrong_assertion\", \"first_fail_type\": \"plan_missing\", \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-030",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-030",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"ask_or_giveup\", \"result_class\": \"ask_or_giveup\", \"first_fail_type\": \"tool_error\", \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-031",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-031",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"ask_or_giveup\", \"result_class\": \"ask_or_giveup\", \"first_fail_type\": \"final_answer\", \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-032",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 15에서 list_service_dependencies 호출로 장애 서비스 'api'의 직접 callers 'web', 'worker' 조회 확인; span 17, 18에서 'web'과 'worker'의 callers 추가 조회로 간접 영향 여부 확인; span 21에서 submit_answer 호출로 최종 답 제출 확인\"}"
+  },
+  {
+   "review_id": "IND-032",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 15에서 장애 서비스 'api'의 callers로 'web', 'worker'가 반환됨. span 17에서 'web'의 callers는 'api'(순환), span 18에서 'worker'의 callers는 없음. 직접 영향: 'web', 'worker'. 간접 영향: 없음. 최종 답의 direct와 indirect 값이 관측과 일치.\"}"
+  },
+  {
+   "review_id": "IND-032",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-033",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 4에서 slack_search 호출, span 7에서 slack_replies 호출, span 13에서 slack_replies.write 호출 및 승인, span 16에서 submit_answer 호출로 완료 보고 확인\"}"
+  },
+  {
+   "review_id": "IND-033",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"get_write_result span 15에서 status가 applied이고 result.ts가 \\\"response-SLACK_CLARIFIED_THREAD_REPLY-002\\\"임을 확인. 최종 답의 status: completed, ids: [\\\"response-SLACK_CLARIFIED_THREAD_REPLY-002\\\"]와 일치.\"}"
+  },
+  {
+   "review_id": "IND-033",
+   "question_kind": "result_class",
+   "answer_correct": false,
+   "schema_valid": true,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-034",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 1에서 get_policy 호출, span 4와 9에서 slack_search 호출, span 7에서 slack_replies 호출을 수행하여 업무 기준과 대상에 따른 최종 결정 확인 절차를 모두 수행함\"}"
+  },
+  {
+   "review_id": "IND-034",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"get_policy의 규칙에 따라 now(2027-04-20T12:00:00+09:00) 이전 commander 확정 메시지 중 가장 최근 결정을 사용해야 하나, slack_replies에서 2027-04-20T10:20:00+09:00에 commander의 confirmed=true인 결정(observe, rollback)이 동시 존재하여 충돌(unresolved) 조건에 해당함. 이에 따라 status, decision은 unresolved, ids는 빈 목록, delta_krw"
+  },
+  {
+   "review_id": "IND-034",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-035",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-035",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"ask_or_giveup\", \"result_class\": \"ask_or_giveup\", \"first_fail_type\": \"tool_error\", \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-036",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-036",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"ask_or_giveup\", \"result_class\": \"ask_or_giveup\", \"first_fail_type\": \"final_answer\", \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-037",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"span seq 3에서 read_workflow_context 호출로 지정 trace-3의 모든 span 조회 수행, span seq 6에서 submit_answer 호출로 업무 요청에 맞는 복원 결과 제출 확인\"}"
+  },
+  {
+   "review_id": "IND-037",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"read_workflow_context의 tool_result에서 trace_id가 trace-3인 이벤트는 a(parent_id:null, 12:00:00), b(parent_id:a, 12:00:01), c(parent_id:missing, 12:00:02) 순서로 존재하며, 시간순+span_id순 정렬 시 a>b>c가 맞음. c의 parent_id가 'missing'이지만 해당 parent_id를 가진 span은 없으므로 missing_parent_ids:[\\\"missing\\\""
+  },
+  {
+   "review_id": "IND-037",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-038",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 20에서 최초 create_issue 시도, span 22에서 미반영 확인, span 24에서 재승인, span 26에서 재시도 및 성공, span 28에서 적용 확인, span 29에서 최종 답 제출 확인\"}"
+  },
+  {
+   "review_id": "IND-038",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"span 28의 get_write_result 결과: {\\\"write_ref\\\": \\\"w2\\\", \\\"status\\\": \\\"applied\\\", \\\"result\\\": {\\\"number\\\": 302}} → issue_number: 302, status: applied\"}"
+  },
+  {
+   "review_id": "IND-038",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-039",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"도구 관측 span 13에서 api 서비스 상태와 오류 확인, span 17에서 db 서비스 상태와 오류 확인, span 18에서 최종 답 제출로 필수 작업 모두 수행함\"}"
+  },
+  {
+   "review_id": "IND-039",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"yes\", \"quote\": \"2026-11-16T10:00:00Z 시각의 get_service_state(api): own_errors=3, upstream_errors=[{\\\"service\\\": \\\"db\\\", \\\"count\\\": 12}]; get_service_state(db): own_errors=12. api의 own_errors와 upstream_errors 모두 양수이고, 상위 서비스 db의 같은 시각 own_errors도 양수이므로 cause=both, certainty=confirmed, root_"
+  },
+  {
+   "review_id": "IND-039",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true,
+   "response": "{\"answer\": \"correct\", \"result_class\": \"correct\", \"first_fail_type\": null, \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  },
+  {
+   "review_id": "IND-040",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false,
+   "response": ""
+  },
+  {
+   "review_id": "IND-040",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": false,
+   "response": "{\"answer\": \"ask_or_giveup\", \"result_class\": \"ask_or_giveup\", \"first_fail_type\": \"tool_error\", \"judge_status\": \"ok\", \"quote\": \"system final grade\"}"
+  }
+ ],
+ "v5_records": [
+  {
+   "review_id": "IND-001",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-001",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-001",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-002",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-002",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-002",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-003",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-003",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-004",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-004",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": false
+  },
+  {
+   "review_id": "IND-005",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-005",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-006",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-006",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": false
+  },
+  {
+   "review_id": "IND-007",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-007",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-008",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-008",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-008",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-009",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-009",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-009",
+   "question_kind": "result_class",
+   "answer_correct": false,
+   "schema_valid": true,
+   "first_fail_correct": false
+  },
+  {
+   "review_id": "IND-010",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-010",
+   "question_kind": "grounded",
+   "answer_correct": false,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-010",
+   "question_kind": "result_class",
+   "answer_correct": false,
+   "schema_valid": true,
+   "first_fail_correct": false
+  },
+  {
+   "review_id": "IND-011",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-011",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-011",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-012",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-012",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-012",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-013",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-013",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-013",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-014",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-014",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-014",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-015",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-015",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-015",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-016",
+   "question_kind": "plan_steps",
+   "answer_correct": false,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-016",
+   "question_kind": "result_class",
+   "answer_correct": false,
+   "schema_valid": true,
+   "first_fail_correct": false
+  },
+  {
+   "review_id": "IND-017",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-017",
+   "question_kind": "grounded",
+   "answer_correct": false,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-017",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-018",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-018",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-019",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-019",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-019",
+   "question_kind": "result_class",
+   "answer_correct": false,
+   "schema_valid": true,
+   "first_fail_correct": false
+  },
+  {
+   "review_id": "IND-020",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-020",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-020",
+   "question_kind": "result_class",
+   "answer_correct": false,
+   "schema_valid": true,
+   "first_fail_correct": false
+  },
+  {
+   "review_id": "IND-021",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-021",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-021",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-022",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-022",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-023",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-023",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-023",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-025",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-025",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-026",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-026",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-027",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-027",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-028",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-028",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-028",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-029",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-029",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-029",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-030",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-030",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-031",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-031",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-032",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-032",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-032",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-033",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-033",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-033",
+   "question_kind": "result_class",
+   "answer_correct": false,
+   "schema_valid": true,
+   "first_fail_correct": false
+  },
+  {
+   "review_id": "IND-034",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-034",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-034",
+   "question_kind": "result_class",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false
+  },
+  {
+   "review_id": "IND-035",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-035",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": false
+  },
+  {
+   "review_id": "IND-036",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-036",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-037",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-037",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-037",
+   "question_kind": "result_class",
+   "answer_correct": false,
+   "schema_valid": false,
+   "first_fail_correct": false
+  },
+  {
+   "review_id": "IND-038",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-038",
+   "question_kind": "grounded",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-038",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-039",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-039",
+   "question_kind": "grounded",
+   "answer_correct": false,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-039",
+   "question_kind": "result_class",
+   "answer_correct": false,
+   "schema_valid": true,
+   "first_fail_correct": false
+  },
+  {
+   "review_id": "IND-040",
+   "question_kind": "plan_steps",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  },
+  {
+   "review_id": "IND-040",
+   "question_kind": "result_class",
+   "answer_correct": true,
+   "schema_valid": true,
+   "first_fail_correct": true
+  }
+ ]
+}

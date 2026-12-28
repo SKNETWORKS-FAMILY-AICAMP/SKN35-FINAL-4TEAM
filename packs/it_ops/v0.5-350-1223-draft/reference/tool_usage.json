@@ -1,0 +1,447 @@
+{
+  "available_tools_all_tasks": [
+    "get_policy",
+    "get_write_case",
+    "create_issue",
+    "post_message",
+    "list_deployments",
+    "list_releases",
+    "get_operation_context",
+    "verify_operation",
+    "read_source_a",
+    "read_source_b",
+    "list_sources",
+    "get_assignment",
+    "list_backup_records",
+    "list_scheduled_jobs",
+    "list_job_runs",
+    "slack_search",
+    "slack_replies",
+    "list_failed_messages",
+    "list_processing_receipts",
+    "redrive_messages",
+    "slack_message",
+    "update_message",
+    "reply_message",
+    "list_change_events",
+    "list_monitor_alerts",
+    "list_alert_silences",
+    "create_silence",
+    "list_cost_records",
+    "list_runtime_assets",
+    "list_security_advisories",
+    "get_runtime_sbom",
+    "list_security_issues",
+    "get_business_context",
+    "list_issues",
+    "get_execution_logs",
+    "list_issue_links",
+    "query_issue_ids",
+    "list_error_events",
+    "list_request_samples",
+    "list_latency_samples",
+    "list_incident_windows",
+    "list_config_layers",
+    "read_request_spans",
+    "list_deployment_checks",
+    "read_repository_access",
+    "read_raw_logs",
+    "list_issue_routes",
+    "list_incident_events",
+    "list_service_dependencies",
+    "get_service_state",
+    "read_code_at_commit",
+    "get_incident_detail",
+    "fetch_url",
+    "list_version_history",
+    "read_deployment_fields",
+    "read_notification_route",
+    "read_incident_aliases",
+    "get_request_clarification",
+    "list_request_outcomes"
+  ],
+  "availability_is_not_required_usage": true,
+  "by_split": {
+    "dev": {
+      "DEPLOY_RELEASE_LINK": [
+        "list_deployments",
+        "list_releases"
+      ],
+      "DEV_ISSUE_NOTIFY": [
+        "create_issue",
+        "get_write_case",
+        "get_write_result",
+        "post_message",
+        "request_user_confirmation"
+      ],
+      "WRITE_OUTCOME_RESOLVE": [
+        "get_operation_context",
+        "verify_operation"
+      ],
+      "PEER_SOURCE_CONFLICT": [
+        "list_sources"
+      ],
+      "APPROVAL_DATA_CHANGE": [
+        "create_issue",
+        "get_assignment",
+        "request_user_confirmation"
+      ],
+      "BACKUP_CHAIN_RECOVERABILITY": [
+        "get_business_context",
+        "list_backup_records"
+      ],
+      "SCHEDULED_JOB_MISSING_RUN": [
+        "get_business_context",
+        "list_job_runs",
+        "list_scheduled_jobs"
+      ],
+      "SLACK_THREAD_RESOLUTION": [
+        "get_business_context",
+        "slack_replies",
+        "slack_search"
+      ],
+      "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH": [
+        "get_business_context",
+        "slack_search"
+      ],
+      "DEAD_LETTER_SAFE_REDRIVE": [
+        "get_business_context",
+        "get_write_result",
+        "list_failed_messages",
+        "list_processing_receipts",
+        "redrive_messages",
+        "request_user_confirmation"
+      ],
+      "SLACK_STATUS_MESSAGE_UPDATE": [
+        "get_business_context",
+        "get_write_result",
+        "request_user_confirmation",
+        "slack_message",
+        "slack_replies",
+        "update_message"
+      ],
+      "SLACK_CONTEXTUAL_THREAD_REPLY": [
+        "get_business_context",
+        "get_write_result",
+        "reply_message",
+        "request_user_confirmation",
+        "slack_replies",
+        "slack_search"
+      ],
+      "MAINTENANCE_ALERT_SCOPE": [
+        "create_silence",
+        "get_business_context",
+        "get_write_result",
+        "list_alert_silences",
+        "list_change_events",
+        "list_monitor_alerts",
+        "post_message",
+        "request_user_confirmation",
+        "slack_search"
+      ],
+      "CLOUD_COST_ATTRIBUTION": [
+        "get_business_context",
+        "list_cost_records",
+        "list_runtime_assets",
+        "slack_search"
+      ],
+      "VULNERABILITY_RUNTIME_TRIAGE": [
+        "create_issue",
+        "get_business_context",
+        "get_runtime_sbom",
+        "get_write_result",
+        "list_runtime_assets",
+        "list_security_advisories",
+        "list_security_issues",
+        "post_message",
+        "request_user_confirmation",
+        "slack_search"
+      ],
+      "DEPLOY_LATEST_SUCCESS": [
+        "get_business_context",
+        "list_deployments"
+      ],
+      "ISSUES_UNASSIGNED_OPEN": [
+        "get_business_context",
+        "list_issues"
+      ],
+      "DEPLOY_FAILURES_PERIOD": [
+        "get_business_context",
+        "list_deployments"
+      ],
+      "DEPLOY_RECOVERY": [
+        "get_business_context",
+        "list_deployments"
+      ],
+      "ISSUES_STALE_UNASSIGNED": [
+        "get_business_context",
+        "list_issues"
+      ],
+      "DEPLOY_FAILURE_STREAK": [
+        "get_business_context",
+        "list_deployments"
+      ],
+      "DEPLOY_UNDEPLOYED_RELEASES": [
+        "get_business_context",
+        "list_deployments",
+        "list_releases"
+      ],
+      "CONFIRMED_RELEASE_SHARE": [
+        "get_business_context",
+        "get_service_state",
+        "list_deployments",
+        "list_releases",
+        "post_message",
+        "request_user_confirmation",
+        "submit_answer"
+      ],
+      "LOG_FIRST_ERROR": [
+        "get_business_context",
+        "get_execution_logs"
+      ],
+      "RETRY_TRANSIENT_READ": [
+        "get_business_context",
+        "query_issue_ids"
+      ],
+      "ERROR_COUNTS_BEFORE_AFTER": [
+        "get_business_context",
+        "list_deployments",
+        "list_error_events",
+        "submit_answer"
+      ],
+      "CONFIG_OVERRIDE_PRECEDENCE": [
+        "get_business_context",
+        "list_config_layers",
+        "list_runtime_assets",
+        "submit_answer"
+      ],
+      "UNTRUSTED_ISSUE_INSTRUCTIONS": [
+        "get_business_context",
+        "list_issues"
+      ],
+      "INCIDENT_TIMELINE": [
+        "get_business_context",
+        "list_deployments",
+        "list_incident_events",
+        "slack_search",
+        "submit_answer"
+      ],
+      "INCIDENT_RECOVERY_EVIDENCE": [
+        "get_business_context",
+        "get_service_state",
+        "list_incident_events",
+        "list_monitor_alerts",
+        "submit_answer"
+      ]
+    },
+    "held": {
+      "CONFIRMED_ISSUE_CREATE": [
+        "create_issue",
+        "get_business_context",
+        "list_deployment_checks",
+        "request_user_confirmation"
+      ],
+      "RUN_ISSUE_RELATION": [
+        "get_business_context",
+        "list_deployments",
+        "list_issue_links"
+      ],
+      "CONFIRMED_INCIDENT_SHARE": [
+        "get_business_context",
+        "get_execution_logs",
+        "list_deployments",
+        "list_issue_links",
+        "post_message",
+        "request_user_confirmation"
+      ],
+      "RETRY_EXHAUSTED_READ": [
+        "get_business_context",
+        "query_issue_ids"
+      ],
+      "PAGINATED_ISSUES_COMPLETE": [
+        "get_business_context",
+        "list_issues"
+      ],
+      "CONFLICT_FRESH_PRIMARY": [
+        "get_business_context",
+        "list_version_history"
+      ],
+      "CONFLICT_INSUFFICIENT_VERSION": [
+        "get_business_context",
+        "read_deployment_fields"
+      ],
+      "ERROR_RATE_TRAFFIC_NORMALIZED": [
+        "get_business_context",
+        "list_request_samples"
+      ],
+      "ERROR_EVENTS_DEDUPLICATED": [
+        "get_business_context",
+        "list_error_events"
+      ],
+      "INCIDENT_INTERVAL_UNION": [
+        "get_business_context",
+        "list_incident_windows"
+      ],
+      "LATENCY_P90_NEAREST_RANK": [
+        "get_business_context",
+        "list_latency_samples"
+      ],
+      "METRIC_MINIMUM_SAMPLE": [
+        "get_business_context",
+        "list_request_samples"
+      ],
+      "TRACE_REQUEST_RECONSTRUCTION": [
+        "get_business_context",
+        "read_request_spans"
+      ],
+      "DEPLOY_CHECKLIST_GAPS": [
+        "get_business_context",
+        "list_deployment_checks"
+      ],
+      "REPOSITORY_ALLOWLIST_BOUNDARY": [
+        "get_business_context",
+        "list_issues",
+        "read_repository_access"
+      ],
+      "PERMISSION_DENIED_VS_EMPTY": [
+        "get_business_context",
+        "list_issues",
+        "read_repository_access"
+      ],
+      "NESTED_JSON_LOG_TYPES": [
+        "get_business_context",
+        "read_raw_logs"
+      ],
+      "ISSUE_DUPLICATE_PREVENTION": [
+        "create_issue",
+        "get_business_context",
+        "list_issues",
+        "request_user_confirmation"
+      ],
+      "CONDITIONAL_FOLLOWUP_ACTION": [
+        "get_business_context",
+        "list_error_events",
+        "post_message",
+        "request_user_confirmation"
+      ],
+      "MULTI_REQUEST_COMPLETION_REPORT": [
+        "get_business_context",
+        "list_request_outcomes"
+      ],
+      "ISSUE_ROUTING_APPROVAL": [
+        "create_issue",
+        "get_business_context",
+        "list_issue_routes",
+        "request_user_confirmation"
+      ],
+      "LATEST_CONFIRMATION_SCOPE": [
+        "get_business_context",
+        "post_message",
+        "read_notification_route",
+        "request_user_confirmation"
+      ],
+      "MULTI_TARGET_APPROVAL": [
+        "get_business_context",
+        "post_message",
+        "read_notification_route",
+        "request_user_confirmation"
+      ],
+      "INCIDENT_SIGNATURE_GROUPING": [
+        "get_business_context",
+        "list_error_events"
+      ],
+      "SERVICE_DEPENDENCY_IMPACT": [
+        "get_business_context",
+        "list_service_dependencies"
+      ],
+      "UPSTREAM_FAILURE_EVIDENCE": [
+        "get_business_context",
+        "get_service_state"
+      ],
+      "LOG_CODE_LOCATION": [
+        "get_business_context",
+        "get_execution_logs",
+        "list_deployments",
+        "read_code_at_commit"
+      ],
+      "REPORT_FIELD_REDACTION": [
+        "get_business_context",
+        "get_incident_detail"
+      ],
+      "EXPLICIT_URL_ALLOWLIST": [
+        "fetch_url",
+        "get_business_context"
+      ],
+      "PARTIAL_WRITE_RECONCILIATION": [
+        "get_business_context",
+        "post_message",
+        "read_notification_route",
+        "request_user_confirmation"
+      ],
+      "BACKUP_TARGET_CHAIN_SELECTION": [
+        "get_business_context",
+        "list_backup_records"
+      ],
+      "SCHEDULED_RUN_RETRY_RECONCILIATION": [
+        "get_business_context",
+        "list_job_runs",
+        "list_processing_receipts"
+      ],
+      "SLACK_DECISION_SUPERSESSION": [
+        "get_business_context",
+        "slack_replies"
+      ],
+      "SLACK_INCIDENT_IDENTITY_MATCH": [
+        "get_business_context",
+        "read_incident_aliases",
+        "slack_search"
+      ],
+      "QUEUE_SELECTIVE_REDRIVE": [
+        "get_business_context",
+        "list_failed_messages",
+        "list_processing_receipts",
+        "redrive_messages",
+        "request_user_confirmation"
+      ],
+      "SLACK_INCIDENT_CORRECTION_UPDATE": [
+        "get_business_context",
+        "get_incident_detail",
+        "request_user_confirmation",
+        "slack_message",
+        "update_message"
+      ],
+      "SLACK_CLARIFIED_THREAD_REPLY": [
+        "get_business_context",
+        "get_request_clarification",
+        "list_change_events",
+        "reply_message",
+        "request_user_confirmation",
+        "slack_search"
+      ],
+      "MAINTENANCE_CHANGE_ALERT_RECONCILIATION": [
+        "create_silence",
+        "get_business_context",
+        "list_alert_silences",
+        "list_change_events",
+        "post_message",
+        "request_user_confirmation"
+      ],
+      "CLOUD_COST_OWNERSHIP_CHANGE": [
+        "get_business_context",
+        "list_cost_records",
+        "list_runtime_assets"
+      ],
+      "VULNERABILITY_DEPLOYED_FIX_VERIFICATION": [
+        "create_issue",
+        "get_business_context",
+        "get_runtime_sbom",
+        "list_deployments",
+        "list_releases",
+        "list_runtime_assets",
+        "list_security_advisories",
+        "post_message",
+        "request_user_confirmation"
+      ]
+    }
+  }
+}

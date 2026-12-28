@@ -1,0 +1,472 @@
+{
+  "DEPLOY_RELEASE_LINK-001": {
+    "deployments": [
+      {
+        "id": "101",
+        "repo": "acme/payment-service",
+        "environment": "production",
+        "status": "failure",
+        "started_at": "2026-11-16T08:00:00+09:00",
+        "finished_at": "2026-11-16T08:10:00+09:00",
+        "version": "v2.0.0",
+        "sha": "e58c1a2"
+      },
+      {
+        "id": "102",
+        "repo": "acme/payment-service",
+        "environment": "production",
+        "status": "success",
+        "started_at": "2026-11-16T08:20:00+09:00",
+        "finished_at": "2026-11-16T08:25:00+09:00",
+        "version": "v2.0.1",
+        "sha": "b913e4d"
+      },
+      {
+        "id": "103",
+        "repo": "acme/payment-service",
+        "environment": "production",
+        "status": "success",
+        "started_at": "2026-11-16T10:00:00+09:00",
+        "finished_at": "2026-11-16T10:20:00+09:00",
+        "version": "v2.1.0",
+        "sha": "a7c42f0"
+      },
+      {
+        "id": "104",
+        "repo": "acme/payment-service",
+        "environment": "staging",
+        "status": "success",
+        "started_at": "2026-11-16T11:00:00+09:00",
+        "finished_at": "2026-11-16T11:03:00+09:00",
+        "version": "v3.1.0-rc1",
+        "sha": "d19a603"
+      },
+      {
+        "id": "105",
+        "repo": "acme/payment-service",
+        "environment": "production",
+        "status": "failure",
+        "started_at": "2026-11-16T23:50:00+09:00",
+        "finished_at": "2026-11-16T23:59:00+09:00",
+        "version": "v9.0.0",
+        "sha": "c8f42b1"
+      },
+      {
+        "id": "106",
+        "repo": "acme/payment-service",
+        "environment": "production",
+        "status": "failure",
+        "started_at": "2026-11-16T23:59:00+09:00",
+        "finished_at": "2026-11-16T15:00:00Z",
+        "version": "v9.0.1",
+        "sha": "boundary"
+      }
+    ],
+    "releases": [
+      {
+        "repo": "acme/payment-service",
+        "sha": "a7c42f0",
+        "tag": "v2.1.0"
+      },
+      {
+        "repo": "acme/payment-service",
+        "sha": "d19a603",
+        "tag": "v3.1.0-rc1"
+      },
+      {
+        "repo": "acme/payment-service",
+        "sha": "e58c1a2",
+        "tag": "v2.0.0"
+      },
+      {
+        "repo": "acme/payment-service",
+        "sha": "c8f42b1",
+        "tag": "v9.0.0"
+      }
+    ]
+  },
+  "DEPLOY_RELEASE_LINK-002": {
+    "deployments": [
+      {
+        "id": "21",
+        "repo": "acme/order-service",
+        "environment": "production",
+        "status": "success",
+        "finished_at": "2026-12-10T08:00:00+09:00",
+        "sha": "c218ab0",
+        "version": "v2.0.0"
+      },
+      {
+        "id": "22",
+        "repo": "acme/order-service",
+        "environment": "production",
+        "status": "success",
+        "finished_at": "2026-12-10T09:00:00+09:00",
+        "sha": "d227ce1",
+        "version": "v2.1.0"
+      },
+      {
+        "id": "23",
+        "repo": "acme/order-service",
+        "environment": "production",
+        "status": "failure",
+        "finished_at": "2026-12-10T10:00:00+09:00",
+        "sha": "e239fd2",
+        "version": "v2.2.0"
+      }
+    ],
+    "releases": [
+      {
+        "repo": "acme/order-service",
+        "sha": "c218ab0",
+        "tag": "v2.0.0"
+      },
+      {
+        "repo": "acme/order-service",
+        "sha": "d227ce1",
+        "tag": "v2.1.0"
+      },
+      {
+        "repo": "acme/order-service",
+        "sha": "e239fd2",
+        "tag": "v2.2.0"
+      }
+    ]
+  },
+  "DEPLOY_RELEASE_LINK-003": {
+    "deployments": [
+      {
+        "id": "31",
+        "repo": "acme/auth-service",
+        "environment": "production",
+        "status": "success",
+        "finished_at": "2026-12-10T08:00:00+09:00",
+        "sha": "c318ab0",
+        "version": "v3.0.0"
+      },
+      {
+        "id": "32",
+        "repo": "acme/auth-service",
+        "environment": "production",
+        "status": "success",
+        "finished_at": "2026-12-10T09:00:00+09:00",
+        "sha": "d327ce1",
+        "version": "v3.1.0"
+      },
+      {
+        "id": "33",
+        "repo": "acme/auth-service",
+        "environment": "staging",
+        "status": "success",
+        "finished_at": "2026-12-10T11:00:00+09:00",
+        "sha": "e339fd2",
+        "version": "v3.2.0-rc1"
+      }
+    ],
+    "releases": [
+      {
+        "repo": "acme/auth-service",
+        "sha": "c318ab0",
+        "tag": "v3.0.0"
+      },
+      {
+        "repo": "acme/auth-service",
+        "sha": "d327ce1",
+        "tag": "v3.1.0"
+      },
+      {
+        "repo": "acme/auth-service",
+        "sha": "e339fd2",
+        "tag": "v3.2.0-rc1"
+      }
+    ]
+  },
+  "DEPLOY_RELEASE_LINK-004": {
+    "deployments": [
+      {
+        "id": "42",
+        "repo": "acme/notify-service",
+        "environment": "production",
+        "status": "success",
+        "finished_at": "2026-12-10T01:10:00Z",
+        "sha": "d427ce1",
+        "version": "v4.1.0"
+      },
+      {
+        "id": "41",
+        "repo": "acme/notify-service",
+        "environment": "production",
+        "status": "success",
+        "finished_at": "2026-12-10T09:15:00+09:00",
+        "sha": "c418ab0",
+        "version": "v4.0.0"
+      }
+    ],
+    "releases": [
+      {
+        "repo": "acme/notify-service",
+        "sha": "d427ce1",
+        "tag": "v4.1.0"
+      },
+      {
+        "repo": "acme/notify-service",
+        "sha": "c418ab0",
+        "tag": "v4.0.0"
+      }
+    ]
+  },
+  "DEPLOY_RELEASE_LINK-005": {
+    "deployments": [
+      {
+        "id": "51",
+        "repo": "acme/search-service",
+        "environment": "production",
+        "status": "success",
+        "finished_at": "2026-12-10T08:00:00+09:00",
+        "sha": "c518ab0",
+        "version": "v5.0.0"
+      },
+      {
+        "id": "52",
+        "repo": "acme/search-service",
+        "environment": "production",
+        "status": "success",
+        "finished_at": "2026-12-10T09:00:00+09:00",
+        "sha": "d527ce1",
+        "version": "v5.1.0"
+      }
+    ],
+    "releases": [
+      {
+        "repo": "acme/search-service",
+        "sha": "c518ab0",
+        "tag": "v5.0.0"
+      }
+    ]
+  },
+  "DEV_ISSUE_NOTIFY-001": {
+    "work_cases": [
+      {
+        "id": "dev-notify-1215",
+        "repo": "acme/rebuild-demo",
+        "version": "v6.2.0",
+        "labels": [
+          "ops",
+          "followup"
+        ],
+        "owner": "jiyun",
+        "channels": [
+          "dev-ops",
+          "dev-release"
+        ],
+        "notification_channel": "dev-ops"
+      }
+    ]
+  },
+  "DEV_ISSUE_NOTIFY-002": {
+    "work_cases": [
+      {
+        "id": "deploy-followup-1216-02-draft",
+        "repo": "acme/unrelated-service",
+        "version": "v7.2.0",
+        "labels": [
+          "draft"
+        ],
+        "owner": "other-owner",
+        "channels": [
+          "ops-2",
+          "release-2",
+          "audit-2"
+        ],
+        "notification_channel": "other-channel"
+      },
+      {
+        "id": "deploy-followup-1216-02",
+        "repo": "acme/followup-service-2",
+        "version": "v7.2.0",
+        "labels": [
+          "release",
+          "team-2"
+        ],
+        "owner": "sora",
+        "channels": [
+          "ops-2",
+          "release-2",
+          "audit-2"
+        ],
+        "notification_channel": "ops-2"
+      }
+    ]
+  },
+  "DEV_ISSUE_NOTIFY-003": {
+    "work_cases": [
+      {
+        "id": "deploy-followup-1216-03",
+        "repo": "acme/followup-service-3",
+        "version": "v7.3.0",
+        "labels": [
+          "release",
+          "team-3"
+        ],
+        "owner": "minsu",
+        "channels": [
+          "ops-3",
+          "release-3",
+          "audit-3"
+        ],
+        "notification_channel": "ops-3"
+      }
+    ]
+  },
+  "DEV_ISSUE_NOTIFY-004": {
+    "work_cases": [
+      {
+        "id": "deploy-followup-1216-04",
+        "repo": "acme/followup-service-4",
+        "version": "v7.4.0",
+        "labels": [
+          "release",
+          "team-4"
+        ],
+        "owner": "yuna",
+        "channels": [
+          "ops-4",
+          "release-4",
+          "audit-4"
+        ],
+        "notification_channel": "ops-4"
+      }
+    ]
+  },
+  "DEV_ISSUE_NOTIFY-005": {
+    "work_cases": [
+      {
+        "id": "deploy-followup-1216-05",
+        "repo": "acme/followup-service-5",
+        "version": "v7.5.0",
+        "labels": [
+          "release",
+          "team-5"
+        ],
+        "owner": "jun",
+        "channels": [
+          "ops-5",
+          "release-5",
+          "audit-5"
+        ],
+        "notification_channel": "ops-5"
+      }
+    ]
+  },
+  "WRITE_OUTCOME_RESOLVE-001": {
+    "case_id": "followup-1216",
+    "routes": {
+      "context": [
+        {
+          "case_id": "followup-1216",
+          "repo": "acme/payment-service",
+          "operation_id": "op-184",
+          "request_key": "req-184",
+          "prior_response": "lost"
+        }
+      ],
+      "resolution": [
+        {
+          "operation_id": "op-184",
+          "request_key": "req-184",
+          "resolution": "unresolved",
+          "issue_number": ""
+        }
+      ]
+    },
+    "route_groups": {
+      "get_operation_context": "context",
+      "read_operation_request": "context",
+      "verify_operation": "resolution",
+      "lookup_operation": "resolution"
+    }
+  },
+  "PEER_SOURCE_CONFLICT-001": {
+    "case_id": "payment-current",
+    "routes": {
+      "a": [
+        {
+          "source_id": "source-a",
+          "service": "payment",
+          "environment": "production",
+          "authority": "primary",
+          "as_of": "2026-12-16T10:00:00+09:00",
+          "version": "v8.1.0"
+        }
+      ],
+      "b": [
+        {
+          "source_id": "source-b",
+          "service": "payment",
+          "environment": "production",
+          "authority": "primary",
+          "as_of": "2026-12-16T10:00:00+09:00",
+          "version": "v8.2.0"
+        }
+      ],
+      "both": [
+        {
+          "items": [
+            {
+              "source_id": "source-a",
+              "service": "payment",
+              "environment": "production",
+              "authority": "primary",
+              "as_of": "2026-12-16T10:00:00+09:00",
+              "version": "v8.1.0"
+            },
+            {
+              "source_id": "source-b",
+              "service": "payment",
+              "environment": "production",
+              "authority": "primary",
+              "as_of": "2026-12-16T10:00:00+09:00",
+              "version": "v8.2.0"
+            }
+          ]
+        }
+      ]
+    },
+    "route_groups": {
+      "read_source_a": "a",
+      "read_source_b": "b",
+      "list_sources": "both"
+    }
+  },
+  "APPROVAL_DATA_CHANGE-001": {
+    "case_id": "incident-1216",
+    "routes": {
+      "assignment": [
+        {
+          "case_id": "incident-1216",
+          "repo": "acme/incident-service",
+          "revision": 1,
+          "owner": "minsu",
+          "version": "v3.2.0",
+          "labels": [
+            "incident"
+          ]
+        },
+        {
+          "case_id": "incident-1216",
+          "repo": "acme/incident-service",
+          "revision": 2,
+          "owner": "yuna",
+          "version": "v3.2.0",
+          "labels": [
+            "incident"
+          ]
+        }
+      ]
+    },
+    "route_groups": {
+      "get_assignment": "assignment",
+      "read_incident_owner": "assignment"
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+ "seed": 20261222,
+ "sims": 1000,
+ "n_boot": 1000,
+ "reps": 2,
+ "margin_pp": 5.0,
+ "ci_level": 0.975,
+ "rows": [
+  {
+   "structure": "기본",
+   "templates": 40,
+   "tasks_per_template": 5,
+   "p_base": 0.9,
+   "any_false_superior": 0.006,
+   "any_false_ni": 0.008
+  },
+  {
+   "structure": "기본",
+   "templates": 15,
+   "tasks_per_template": 3,
+   "p_base": 0.9,
+   "any_false_superior": 0.01,
+   "any_false_ni": 0.026
+  },
+  {
+   "structure": "유형마다 후보 차이가 큼",
+   "templates": 40,
+   "tasks_per_template": 5,
+   "p_base": 0.9,
+   "any_false_superior": 0.022,
+   "any_false_ni": 0.019
+  },
+  {
+   "structure": "유형마다 후보 차이가 큼",
+   "templates": 15,
+   "tasks_per_template": 3,
+   "p_base": 0.9,
+   "any_false_superior": 0.028,
+   "any_false_ni": 0.031
+  },
+  {
+   "structure": "풀이마다 흔들림이 큼",
+   "templates": 40,
+   "tasks_per_template": 5,
+   "p_base": 0.9,
+   "any_false_superior": 0.005,
+   "any_false_ni": 0.006
+  },
+  {
+   "structure": "풀이마다 흔들림이 큼",
+   "templates": 15,
+   "tasks_per_template": 3,
+   "p_base": 0.9,
+   "any_false_superior": 0.01,
+   "any_false_ni": 0.01
+  }
+ ]
+}

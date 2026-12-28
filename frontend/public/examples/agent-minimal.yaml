@@ -1,0 +1,43 @@
+# 가장 짧은 등록 파일이에요. 값을 내 에이전트에 맞게 바꿔 쓰세요.
+# API 키나 비밀번호는 넣지 마세요.
+name: 배포 도우미
+purpose: 배포 상태를 찾아 알려 줘요
+version:
+  connection_type: spec_upload   # 내 PC에서 실행해 연결할 때는 runner
+  control_level: C2              # 그대로 두세요
+  model_provider: openai         # openai, anthropic, google, deepseek 중 하나
+  model: gpt-4.1-mini
+  temperature: 0                 # 0~2
+  instructions: 도구로 확인한 내용만 답합니다.
+  spec:
+    schema_version: 1            # 그대로 두세요
+    services:                    # 도구가 연결된 서비스
+    - code: github
+      name: GitHub
+    mcp_servers:                 # 도구를 주는 MCP 서버. 비교에서는 연습 서버(it-ops-v02)를 써요
+    - name: it-ops-v02
+      package: it-ops-fair-dev
+      version: 0.5.0-350-1223-held20.1
+      transport: stdio
+    tools:                       # 에이전트가 쓰는 도구를 모두 적어요
+    - name: list_releases
+      description: 릴리스 기록을 items 배열로 조회합니다. repo·sha·tag는 정확한 일치 필터이며 생략하면 현재 업무 범위 전체입니다.
+      service: github            # 위 services의 code
+      access: read               # 읽기만 하면 read, 바꾸거나 보내면 write
+      capabilities:              # 도구가 하는 일(이름표). 조회 도구도 적어야 실험을 만들 수 있어요. 이름은 전체 예시 파일을 참고하세요
+      - github.releases.read
+      origin: mcp:it-ops-v02     # MCP 서버의 도구는 mcp:서버이름, 직접 만든 도구는 custom
+      parameters:                # 도구가 받는 값 (JSON Schema). 연습 서버의 도구와 똑같아야 시작돼요
+        type: object
+        additionalProperties: false
+        required: []
+        properties:
+          repo:
+            type: string
+            minLength: 1
+          sha:
+            type: string
+            minLength: 1
+          tag:
+            type: string
+            minLength: 1

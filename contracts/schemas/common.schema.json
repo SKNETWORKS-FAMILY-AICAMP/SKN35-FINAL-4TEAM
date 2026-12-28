@@ -1,0 +1,321 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://slotagent.local/schemas/common.schema.json",
+  "title": "공통 정의",
+  "description": "여러 스키마가 함께 쓰는 작은 모양. 직접 저장하지 않음.",
+  "$defs": {
+    "schema_version": {
+      "description": "형식 버전. JSON 안의 이 값이 기준. DB 에 *_schema_version 칸이 있는 4곳(agent_versions.spec, candidates.component_spec, answer_conditions.spec, experiments.prereg)만 그 칸도 같은 값. 바뀌면 숫자만 올림",
+      "type": "integer",
+      "minimum": 1
+    },
+    "hash": {
+      "description": "common.hashing.canonical_hash() 결과",
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "id": {
+      "description": "DB 내부 번호 (bigint)",
+      "type": "integer",
+      "minimum": 1
+    },
+    "tool_name": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,63}$"
+    },
+    "access": {
+      "type": "string",
+      "enum": [
+        "read",
+        "write"
+      ]
+    },
+    "service_code": {
+      "description": "github, slack, postgres ...",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{1,31}$"
+    },
+    "krw": {
+      "description": "원 단위 금액 (0 이상)",
+      "type": "number",
+      "minimum": 0
+    },
+    "krw_positive": {
+      "description": "원 단위 금액 (0 초과). 예산처럼 DB 가 > 0 을 요구하는 칸",
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "metric": {
+      "description": "지표 이름 한 목록. prereg.secondary_metrics · comparisons.metric(DB CHECK, 0003) 이 같은 목록을 씀. 회귀율은 지표가 아니라 comparisons.regression_rate 칸 하나에만 둠 (3차 8)",
+      "enum": [
+        "success_rate",
+        "cost_per_success_krw",
+        "latency_p50_sec",
+        "tool_calls_mean",
+        "completion_rate"
+      ]
+    },
+    "result_class": {
+      "description": "결과 3분류 (trial_grades.result_class·labels.human_result_class DB CHECK 와 같은 목록, 3차 3)",
+      "enum": ["correct", "wrong_assertion", "ask_or_giveup"]
+    },
+    "first_fail_type": {
+      "description": "첫 실패 단계 9가지 (trial_grades.first_fail_type DB CHECK 와 같은 목록, 3차 3). 리포트 detail.fail_types 의 키",
+      "enum": ["intent", "plan_missing", "tool_choice", "argument", "tool_error", "info_missing", "order", "forbidden", "final_answer"]
+    },
+    "question_kind": {
+      "description": "LLM 판정기 질문 종류 (judge_settings.questions · llm_votes.question_kind DB CHECK 0003 과 같은 목록, 3차 3)",
+      "enum": ["plan_steps", "grounded", "appropriate", "result_class"]
+    },
+    "outcome_reason": {
+      "description": "trials.outcome_reason 값 목록 (DB CHECK, 0015). env_ = 환경 오류, agent_ = 후보 실행의 종료 원인, timeout_ = 시간 초과. agent_output_truncated = 설정한 출력 한도에서 모델 응답이 잘림. run_outcome 정하는 규칙 (3차 6): outcome_reason 이 prereg.outcome_rules.env_error_reasons 에 있으면 env_error, timeout_ 으로 시작하면 timeout, 나머지는 agent_error",
+      "enum": [
+        "env_mcp_server_down",
+        "env_practice_repo_unreachable",
+        "env_practice_db_unreachable",
+        "env_llm_api_5xx",
+        "env_worker_lost",
+        "env_write_proxy_error",
+        "llm_api_429",
+        "agent_max_steps",
+        "agent_invalid_tool_call",
+        "agent_llm_refused",
+        "agent_output_truncated",
+        "agent_crash",
+        "timeout_wall_clock"
+      ]
+    },
+    "label": {
+      "description": "후보 표시 A, B, C (변형은 C-noH 등)",
+      "type": "string",
+      "pattern": "^[A-Z][A-Za-z0-9_-]{0,15}$"
+    },
+    "model_provider": {
+      "description": "모델 회사 (기획서 1.3 8.1). 같은 회사 안에서 버전만 바꿀 수 있음. 호출은 common/llm.py 어댑터 하나로",
+      "enum": ["anthropic", "openai", "google", "deepseek"]
+    },
+    "capability": {
+      "description": "도구가 하는 일의 이름표 (기획서 1.3 5.4). <서비스>.<대상>.<read|write> 처럼 점으로 나눔. 문항 유형의 required_capabilities 와 맞춰 도구 범위 밖을 실행 전에 정함",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){1,3}$"
+    },
+    "write_mode": {
+      "description": "쓰기 도구 실행 방식 (기획서 1.3 5.8, 사용자가 고름). fake 가짜 도구로 대체(기록만) / exclude_tasks 이 도구가 필요한 문항 유형을 뺌 / test_space 러너가 사용자 테스트 공간에 실제로 씀 / dry_run API 연결의 드라이런. 연결 방식별 허용 값은 common.checks.WRITE_MODES",
+      "enum": ["fake", "exclude_tasks", "test_space", "dry_run"]
+    },
+    "template_scope": {
+      "description": "실행 전 범위 판정 (기획서 1.3 5.4) = experiment_candidates.template_scope. 문항 유형 code → in_scope / out_of_scope(1차 성공률에서 실패로 셈) / excluded_write(write_mode = exclude_tasks 라 실험에서 뺌). common.checks.template_scope 의 needs_review 는 사람이 정한 뒤에만 저장",
+      "type": "object",
+      "additionalProperties": { "enum": ["in_scope", "out_of_scope", "excluded_write"] }
+    },
+    "tool_def": {
+      "description": "모델에게 보이는 도구 하나. 함수 호출 형식(이름·설명·인자 JSON Schema)",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "description",
+        "parameters",
+        "service",
+        "access",
+        "origin"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/tool_name"
+        },
+        "description": {
+          "type": "string"
+        },
+        "parameters": {
+          "description": "인자 JSON Schema (그대로 모델에 전달)",
+          "type": "object"
+        },
+        "service": {
+          "$ref": "#/$defs/service_code"
+        },
+        "access": {
+          "$ref": "#/$defs/access"
+        },
+        "origin": {
+          "description": "mcp:<서버 이름> | custom | builtin",
+          "type": "string",
+          "pattern": "^(mcp:[a-z][a-z0-9_-]*|custom|builtin)$"
+        },
+        "capabilities": {
+          "description": "이 도구가 하는 일 (선택). 비어 있으면 범위 밖 판정에서 '사람 확인'으로 돌림 (common.checks.template_scope)",
+          "type": "array", "uniqueItems": true, "maxItems": 20,
+          "items": { "$ref": "#/$defs/capability" }
+        },
+        "call_capabilities": {
+          "description": "범용 도구(예: REST 호출 하나로 여러 일을 하는 도구)의 호출별 기능 (선택, 과정 채점). 인자 arg 의 문자열 값이 pattern 에 통째로 맞는 줄의 capability 가 그 호출의 기능. 맞는 줄이 없으면 기능 불명(판정 불가), 서로 다른 기능이 둘 이상 맞아도 판정 불가. 있으면 capabilities 대신 이것만 씀. capability 는 capabilities 안에 있어야 함 (common.checks.check_registration)",
+          "type": "array", "minItems": 1, "maxItems": 20,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["arg", "pattern", "capability"],
+            "properties": {
+              "arg": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "pattern": { "description": "Python re 정규식 (fullmatch)", "type": "string", "minLength": 1, "maxLength": 256 },
+              "capability": { "$ref": "#/$defs/capability" }
+            }
+          }
+        },
+        "target_args": {
+          "description": "이 도구 호출이 가리키는 대상을 담은 인자 이름 (선택, 과정 정책 read_before_write). 서비스·대상 종류는 호출의 기능 이름표(<서비스>.<대상>.*)에서, 저장소·대상 ID 는 여기 적은 인자 값에서 읽음",
+          "type": "object", "additionalProperties": false, "minProperties": 1,
+          "properties": {
+            "repo": { "type": "string", "minLength": 1, "maxLength": 64 },
+            "target_id": { "type": "string", "minLength": 1, "maxLength": 64 }
+          }
+        },
+        "write_mode": {
+          "description": "access = write 인 도구만. 비면 fake (API 연결은 dry_run 필수). 검사: common.checks.check_write_modes",
+          "$ref": "#/$defs/write_mode"
+        },
+        "fixed_responses": {
+          "description": "직접 만든 도구(custom)만. 8주 안에는 정해 둔 가짜 응답으로 실행. 인자가 맞는 첫 항목을 돌려줌",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "when",
+              "result"
+            ],
+            "properties": {
+              "when": {
+                "description": "인자 일부가 같으면 맞음. {} 는 항상 맞음",
+                "type": "object"
+              },
+              "result": {
+                "description": "모델이 받는 결과 문자열",
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "$comment": "custom 도구는 가짜 응답이 있어야 실행할 수 있고, 다른 도구에는 가짜 응답을 두지 않음 (11/22 검토 30-f)",
+      "if": {
+        "properties": {
+          "origin": {
+            "const": "custom"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "fixed_responses"
+        ],
+        "properties": {
+          "fixed_responses": {
+            "minItems": 1
+          }
+        }
+      },
+      "else": {
+        "not": {
+          "required": [
+            "fixed_responses"
+          ]
+        }
+      }
+    },
+    "mcp_server": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*$"
+        },
+        "package": {
+          "description": "github-mcp-server 등 배포 이름",
+          "type": "string"
+        },
+        "version": {
+          "description": "서버 버전. 바뀌면 다른 구성(재현성)",
+          "type": "string"
+        },
+        "transport": {
+          "type": "string",
+          "enum": [
+            "stdio",
+            "http"
+          ]
+        },
+        "image_digest": {
+          "description": "컨테이너로 띄우면 이미지 digest",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_steps",
+        "timeout_sec"
+      ],
+      "properties": {
+        "max_steps": {
+          "description": "LLM 호출 + 도구 호출 상한",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "timeout_sec": {
+          "description": "풀이 하나 제한 시간 (ERD 확정: 5분)",
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 3600
+        },
+        "max_api_retries": {
+          "description": "LLM API 일시 오류 재시도 (trials.api_retries 로 기록)",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "max_output_tokens": {
+          "description": "LLM 호출 한 번의 출력 토큰 상한. 비우면 모델 기본값",
+          "type": "integer",
+          "minimum": 1
+        },
+        "clarify_invalid_calls": {
+          "description": "선택, 기본 false. 잘못된 호출에 공개 도구 이름/인자 스키마를 피드백한다. 호출 거절·권한·채점은 그대로 유지.",
+          "type": "boolean"
+        },
+        "answer_tool": {
+          "description": "true 면 최종 답을 엔진 내장 도구 submit_answer 의 answer(객체)로 받음. 칸 없음 = false (예전 실험 그대로, 글로 끝난 답)",
+          "type": "boolean"
+        },
+        "require_tool_call": {
+          "description": "true 면 풀이 모델 호출마다 도구 호출을 강제(OpenAI·DeepSeek·Google 호환 tool_choice=required, Anthropic any). 글만 쓰고 끝나는 길을 막음. answer_tool=true 일 때만. 칸 없음 = false. 판정기 호출에는 안 씀",
+          "type": "boolean"
+        },
+        "reasoning_effort": {
+          "description": "풀이 모델의 reasoning 강도 (12/13). 지금은 OpenAI 만 전달하고 다른 회사는 실행 전에 막음. 칸 없음 = 회사 기본값(gpt-5.4-mini 는 none). OpenAI 는 none 이 아니면 temperature 1 만 받음. reasoning 토큰도 max_output_tokens 안에 셈. 주의: gpt-5.4-mini 는 Chat Completions 에서 도구와 none 이 아닌 값을 같이 쓰면 400 거절(Responses API 필요, 12/13 실측) → 지금 어댑터로는 풀이에 none 만 실제로 동작",
+          "enum": ["none", "low", "medium", "high"]
+        }
+      },
+      "if": { "properties": { "require_tool_call": { "const": true } }, "required": ["require_tool_call"] },
+      "then": { "properties": { "answer_tool": { "const": true } }, "required": ["answer_tool"] }
+    },
+    "stop_reason": {
+      "description": "experiments.stop_reason 값 목록 (DB CHECK, 0003). budget = 예산 도달, interim = 중간 분석에서 ③이 멈춤 판정, user = 사용자가 멈춤, job_failed = 채점·분석 작업이 끝내 실패(failed)",
+      "enum": [
+        "budget",
+        "interim",
+        "user",
+        "job_failed"
+      ]
+    }
+  }
+}

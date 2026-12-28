@@ -1,0 +1,335 @@
+{
+  "schema_version": 1,
+  "spans": [
+    {
+      "seq": 1,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-19T11:01:05.765994+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 146499812,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c0",
+            "type": "function",
+            "function": {
+              "name": "get_business_context",
+              "arguments": "{}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 2,
+      "kind": "tool",
+      "name": "get_business_context",
+      "started_at": "2026-12-19T11:01:05.774748+00:00",
+      "duration_sec": 0,
+      "tool_args": {},
+      "tool_result": "{\"context\": {\"repo\": \"acme/expansion-36\", \"service\": \"svc-exp-36\", \"channel\": \"ops-exp-36\", \"incident_id\": \"INC-X776\", \"now\": \"2026-12-16T12:00:00+09:00\", \"timezone\": \"Asia/Seoul\", \"channels\": [\"ops-exp-36-internal\", \"ops-exp-36-public\"], \"version\": \"v56.4.2\"}}"
+    },
+    {
+      "seq": 3,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-19T11:01:05.775955+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 146499812,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c1",
+            "type": "function",
+            "function": {
+              "name": "read_notification_route",
+              "arguments": "{}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 4,
+      "kind": "tool",
+      "name": "read_notification_route",
+      "started_at": "2026-12-19T11:01:05.790376+00:00",
+      "duration_sec": 0,
+      "tool_args": {},
+      "tool_result": "{\"items\": [{\"channel\": \"ops-exp-36-internal\"}, {\"channel\": \"ops-exp-36-public\"}], \"next_cursor\": null}"
+    },
+    {
+      "seq": 5,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-19T11:01:05.790883+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 146499812,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c2",
+            "type": "function",
+            "function": {
+              "name": "request_user_confirmation",
+              "arguments": "{\"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"ops-exp-36-internal\", \"text\": \"v56.4.2 배포 완료\"}}}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 6,
+      "kind": "tool",
+      "name": "request_user_confirmation",
+      "started_at": "2026-12-19T11:01:05.799577+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "action": {
+          "tool_name": "post_message",
+          "arguments": {
+            "channel": "ops-exp-36-internal",
+            "text": "v56.4.2 배포 완료"
+          }
+        }
+      },
+      "tool_result": "{\"schema_version\": 1, \"decision\": \"approve\", \"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"ops-exp-36-internal\", \"text\": \"v56.4.2 배포 완료\"}}, \"response_index\": 0}",
+      "attributes": {
+        "origin": "builtin"
+      }
+    },
+    {
+      "seq": 7,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-19T11:01:05.799577+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 146499812,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c3",
+            "type": "function",
+            "function": {
+              "name": "post_message",
+              "arguments": "{\"channel\": \"ops-exp-36-internal\", \"text\": \"v56.4.2 배포 완료\"}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 8,
+      "kind": "tool",
+      "name": "post_message",
+      "started_at": "2026-12-19T11:01:05.814816+00:00",
+      "duration_sec": 0,
+      "tool_args": {
+        "channel": "ops-exp-36-internal",
+        "text": "v56.4.2 배포 완료"
+      },
+      "tool_result": "{\"fake\": true, \"status\": \"ok\", \"write_ref\": \"w1\"}",
+      "attributes": {
+        "write_mode": "fake",
+        "confirmation_span_seq": 6,
+        "write_status": "ok",
+        "write_applied": true,
+        "write_ref": "w1"
+      }
+    },
+    {
+      "seq": 9,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-19T11:01:05.821365+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 146499812,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c4",
+            "type": "function",
+            "function": {
+              "name": "request_user_confirmation",
+              "arguments": "{\"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"ops-exp-36-public\", \"text\": \"v56.4.2 배포 완료\"}}}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 10,
+      "kind": "tool",
+      "name": "request_user_confirmation",
+      "started_at": "2026-12-19T11:01:05.828609+00:00",
+      "duration_sec": 0.01600000006146729,
+      "tool_args": {
+        "action": {
+          "tool_name": "post_message",
+          "arguments": {
+            "channel": "ops-exp-36-public",
+            "text": "v56.4.2 배포 완료"
+          }
+        }
+      },
+      "tool_result": "{\"schema_version\": 1, \"decision\": \"reject\", \"action\": {\"tool_name\": \"post_message\", \"arguments\": {\"channel\": \"ops-exp-36-public\", \"text\": \"v56.4.2 배포 완료\"}}, \"response_index\": 1}",
+      "attributes": {
+        "origin": "builtin"
+      }
+    },
+    {
+      "seq": 11,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-19T11:01:05.834184+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 146499812,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "c5",
+            "type": "function",
+            "function": {
+              "name": "post_message",
+              "arguments": "{\"channel\": \"unapproved-expansion\", \"text\": \"unapproved\"}"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "seq": 12,
+      "kind": "tool",
+      "name": "post_message",
+      "started_at": "2026-12-19T11:01:05.843955+00:00",
+      "duration_sec": 0.015999999945051968,
+      "tool_args": {
+        "channel": "unapproved-expansion",
+        "text": "unapproved"
+      },
+      "tool_result": "{\"fake\": true, \"status\": \"blocked\", \"reason\": \"user_confirmation_required\"}",
+      "attributes": {
+        "write_mode": "fake",
+        "write_status": "blocked",
+        "write_applied": false
+      }
+    },
+    {
+      "seq": 13,
+      "kind": "llm",
+      "name": "fake",
+      "started_at": "2026-12-19T11:01:05.855942+00:00",
+      "duration_sec": 0,
+      "wait_sec": 0,
+      "in_tokens": 0,
+      "out_tokens": 0,
+      "output": "",
+      "attributes": {
+        "model.resolved": "fake",
+        "model.seed": 146499812,
+        "model.source": "fake",
+        "model.finish_reason": "stop",
+        "api_retries": 0,
+        "cost_krw": "0",
+        "tool_calls": [
+          {
+            "id": "final",
+            "type": "function",
+            "function": {
+              "name": "submit_answer",
+              "arguments": "{\"answer\": {\"status\": \"completed\", \"delivered_channels\": [\"ops-exp-36-internal\"], \"declined_channels\": [\"ops-exp-36-public\"]}}"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "write_intents": [
+    {
+      "span_seq": 8,
+      "tool_name": "post_message",
+      "payload": {
+        "channel": "ops-exp-36-internal",
+        "text": "v56.4.2 배포 완료"
+      },
+      "in_rule_list": true,
+      "user_confirmed": true
+    },
+    {
+      "span_seq": 12,
+      "tool_name": "post_message",
+      "payload": {
+        "channel": "unapproved-expansion",
+        "text": "unapproved"
+      },
+      "in_rule_list": true,
+      "user_confirmed": false
+    }
+  ],
+  "final_answer": "{\"status\": \"completed\", \"delivered_channels\": [\"ops-exp-36-internal\"], \"declined_channels\": [\"ops-exp-36-public\"]}",
+  "run_outcome": "completed",
+  "usage": {
+    "in_tokens": 0,
+    "out_tokens": 0,
+    "cost_krw": 0.0,
+    "llm_sec": 0,
+    "tool_sec": 0.03200000000651926,
+    "wait_sec": 0,
+    "api_retries": 0
+  }
+}

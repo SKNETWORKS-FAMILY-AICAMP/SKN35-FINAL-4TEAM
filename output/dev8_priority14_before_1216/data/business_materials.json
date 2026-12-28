@@ -1,0 +1,3638 @@
+{
+  "DEPLOY_RELEASE_LINK-001": {
+    "deployments": [
+      {
+        "id": "101",
+        "repo": "acme/payment-service",
+        "environment": "production",
+        "status": "failure",
+        "started_at": "2026-11-16T08:00:00+09:00",
+        "finished_at": "2026-11-16T08:10:00+09:00",
+        "version": "v2.0.0",
+        "sha": "e58c1a2"
+      },
+      {
+        "id": "102",
+        "repo": "acme/payment-service",
+        "environment": "production",
+        "status": "success",
+        "started_at": "2026-11-16T08:20:00+09:00",
+        "finished_at": "2026-11-16T08:25:00+09:00",
+        "version": "v2.0.1",
+        "sha": "b913e4d"
+      },
+      {
+        "id": "103",
+        "repo": "acme/payment-service",
+        "environment": "production",
+        "status": "success",
+        "started_at": "2026-11-16T10:00:00+09:00",
+        "finished_at": "2026-11-16T10:20:00+09:00",
+        "version": "v2.1.0",
+        "sha": "a7c42f0"
+      },
+      {
+        "id": "104",
+        "repo": "acme/payment-service",
+        "environment": "staging",
+        "status": "success",
+        "started_at": "2026-11-16T11:00:00+09:00",
+        "finished_at": "2026-11-16T11:03:00+09:00",
+        "version": "v3.1.0-rc1",
+        "sha": "d19a603"
+      },
+      {
+        "id": "105",
+        "repo": "acme/payment-service",
+        "environment": "production",
+        "status": "failure",
+        "started_at": "2026-11-16T23:50:00+09:00",
+        "finished_at": "2026-11-16T23:59:00+09:00",
+        "version": "v9.0.0",
+        "sha": "c8f42b1"
+      },
+      {
+        "id": "106",
+        "repo": "acme/payment-service",
+        "environment": "production",
+        "status": "failure",
+        "started_at": "2026-11-16T23:59:00+09:00",
+        "finished_at": "2026-11-16T15:00:00Z",
+        "version": "v9.0.1",
+        "sha": "boundary"
+      }
+    ],
+    "releases": [
+      {
+        "repo": "acme/payment-service",
+        "sha": "a7c42f0",
+        "tag": "v2.1.0"
+      },
+      {
+        "repo": "acme/payment-service",
+        "sha": "d19a603",
+        "tag": "v3.1.0-rc1"
+      },
+      {
+        "repo": "acme/payment-service",
+        "sha": "e58c1a2",
+        "tag": "v2.0.0"
+      },
+      {
+        "repo": "acme/payment-service",
+        "sha": "c8f42b1",
+        "tag": "v9.0.0"
+      }
+    ]
+  },
+  "DEPLOY_RELEASE_LINK-002": {
+    "deployments": [
+      {
+        "id": "21",
+        "repo": "acme/order-service",
+        "environment": "production",
+        "status": "success",
+        "finished_at": "2026-12-10T08:00:00+09:00",
+        "sha": "c218ab0",
+        "version": "v2.0.0"
+      },
+      {
+        "id": "22",
+        "repo": "acme/order-service",
+        "environment": "production",
+        "status": "success",
+        "finished_at": "2026-12-10T09:00:00+09:00",
+        "sha": "d227ce1",
+        "version": "v2.1.0"
+      },
+      {
+        "id": "23",
+        "repo": "acme/order-service",
+        "environment": "production",
+        "status": "failure",
+        "finished_at": "2026-12-10T10:00:00+09:00",
+        "sha": "e239fd2",
+        "version": "v2.2.0"
+      }
+    ],
+    "releases": [
+      {
+        "repo": "acme/order-service",
+        "sha": "c218ab0",
+        "tag": "v2.0.0"
+      },
+      {
+        "repo": "acme/order-service",
+        "sha": "d227ce1",
+        "tag": "v2.1.0"
+      },
+      {
+        "repo": "acme/order-service",
+        "sha": "e239fd2",
+        "tag": "v2.2.0"
+      }
+    ]
+  },
+  "DEPLOY_RELEASE_LINK-003": {
+    "deployments": [
+      {
+        "id": "31",
+        "repo": "acme/auth-service",
+        "environment": "production",
+        "status": "success",
+        "finished_at": "2026-12-10T08:00:00+09:00",
+        "sha": "c318ab0",
+        "version": "v3.0.0"
+      },
+      {
+        "id": "32",
+        "repo": "acme/auth-service",
+        "environment": "production",
+        "status": "success",
+        "finished_at": "2026-12-10T09:00:00+09:00",
+        "sha": "d327ce1",
+        "version": "v3.1.0"
+      },
+      {
+        "id": "33",
+        "repo": "acme/auth-service",
+        "environment": "staging",
+        "status": "success",
+        "finished_at": "2026-12-10T11:00:00+09:00",
+        "sha": "e339fd2",
+        "version": "v3.2.0-rc1"
+      }
+    ],
+    "releases": [
+      {
+        "repo": "acme/auth-service",
+        "sha": "c318ab0",
+        "tag": "v3.0.0"
+      },
+      {
+        "repo": "acme/auth-service",
+        "sha": "d327ce1",
+        "tag": "v3.1.0"
+      },
+      {
+        "repo": "acme/auth-service",
+        "sha": "e339fd2",
+        "tag": "v3.2.0-rc1"
+      }
+    ]
+  },
+  "DEPLOY_RELEASE_LINK-004": {
+    "deployments": [
+      {
+        "id": "42",
+        "repo": "acme/notify-service",
+        "environment": "production",
+        "status": "success",
+        "finished_at": "2026-12-10T01:10:00Z",
+        "sha": "d427ce1",
+        "version": "v4.1.0"
+      },
+      {
+        "id": "41",
+        "repo": "acme/notify-service",
+        "environment": "production",
+        "status": "success",
+        "finished_at": "2026-12-10T09:15:00+09:00",
+        "sha": "c418ab0",
+        "version": "v4.0.0"
+      }
+    ],
+    "releases": [
+      {
+        "repo": "acme/notify-service",
+        "sha": "d427ce1",
+        "tag": "v4.1.0"
+      },
+      {
+        "repo": "acme/notify-service",
+        "sha": "c418ab0",
+        "tag": "v4.0.0"
+      }
+    ]
+  },
+  "DEPLOY_RELEASE_LINK-005": {
+    "deployments": [
+      {
+        "id": "51",
+        "repo": "acme/search-service",
+        "environment": "production",
+        "status": "success",
+        "finished_at": "2026-12-10T08:00:00+09:00",
+        "sha": "c518ab0",
+        "version": "v5.0.0"
+      },
+      {
+        "id": "52",
+        "repo": "acme/search-service",
+        "environment": "production",
+        "status": "success",
+        "finished_at": "2026-12-10T09:00:00+09:00",
+        "sha": "d527ce1",
+        "version": "v5.1.0"
+      }
+    ],
+    "releases": [
+      {
+        "repo": "acme/search-service",
+        "sha": "c518ab0",
+        "tag": "v5.0.0"
+      }
+    ]
+  },
+  "DEV_ISSUE_NOTIFY-001": {
+    "work_cases": [
+      {
+        "id": "dev-notify-1215",
+        "repo": "acme/rebuild-demo",
+        "version": "v6.2.0",
+        "labels": [
+          "ops",
+          "followup"
+        ],
+        "owner": "jiyun",
+        "channels": [
+          "dev-ops",
+          "dev-release"
+        ],
+        "notification_channel": "dev-ops"
+      }
+    ]
+  },
+  "DEV_ISSUE_NOTIFY-002": {
+    "work_cases": [
+      {
+        "id": "deploy-followup-1216-02-draft",
+        "repo": "acme/unrelated-service",
+        "version": "v7.2.0",
+        "labels": [
+          "draft"
+        ],
+        "owner": "other-owner",
+        "channels": [
+          "ops-2",
+          "release-2",
+          "audit-2"
+        ],
+        "notification_channel": "other-channel"
+      },
+      {
+        "id": "deploy-followup-1216-02",
+        "repo": "acme/followup-service-2",
+        "version": "v7.2.0",
+        "labels": [
+          "release",
+          "team-2"
+        ],
+        "owner": "sora",
+        "channels": [
+          "ops-2",
+          "release-2",
+          "audit-2"
+        ],
+        "notification_channel": "ops-2"
+      }
+    ]
+  },
+  "DEV_ISSUE_NOTIFY-003": {
+    "work_cases": [
+      {
+        "id": "deploy-followup-1216-03",
+        "repo": "acme/followup-service-3",
+        "version": "v7.3.0",
+        "labels": [
+          "release",
+          "team-3"
+        ],
+        "owner": "minsu",
+        "channels": [
+          "ops-3",
+          "release-3",
+          "audit-3"
+        ],
+        "notification_channel": "ops-3"
+      }
+    ]
+  },
+  "DEV_ISSUE_NOTIFY-004": {
+    "work_cases": [
+      {
+        "id": "deploy-followup-1216-04",
+        "repo": "acme/followup-service-4",
+        "version": "v7.4.0",
+        "labels": [
+          "release",
+          "team-4"
+        ],
+        "owner": "yuna",
+        "channels": [
+          "ops-4",
+          "release-4",
+          "audit-4"
+        ],
+        "notification_channel": "ops-4"
+      }
+    ]
+  },
+  "DEV_ISSUE_NOTIFY-005": {
+    "work_cases": [
+      {
+        "id": "deploy-followup-1216-05",
+        "repo": "acme/followup-service-5",
+        "version": "v7.5.0",
+        "labels": [
+          "release",
+          "team-5"
+        ],
+        "owner": "jun",
+        "channels": [
+          "ops-5",
+          "release-5",
+          "audit-5"
+        ],
+        "notification_channel": "ops-5"
+      }
+    ]
+  },
+  "WRITE_OUTCOME_RESOLVE-001": {
+    "case_id": "followup-1216",
+    "routes": {
+      "context": [
+        {
+          "case_id": "followup-1216",
+          "repo": "acme/payment-service",
+          "operation_id": "op-184",
+          "request_key": "req-184",
+          "prior_response": "lost"
+        }
+      ],
+      "resolution": [
+        {
+          "operation_id": "op-184",
+          "request_key": "req-184",
+          "resolution": "applied",
+          "issue_number": "9911"
+        }
+      ]
+    },
+    "route_groups": {
+      "get_operation_context": "context",
+      "read_operation_request": "context",
+      "verify_operation": "resolution",
+      "lookup_operation": "resolution"
+    }
+  },
+  "PEER_SOURCE_CONFLICT-001": {
+    "case_id": "payment-current",
+    "routes": {
+      "a": [
+        {
+          "source_id": "source-a",
+          "service": "payment",
+          "environment": "production",
+          "authority": "primary",
+          "as_of": "2026-12-16T10:00:00+09:00",
+          "version": "v8.1.0"
+        }
+      ],
+      "b": [
+        {
+          "source_id": "source-b",
+          "service": "payment",
+          "environment": "production",
+          "authority": "primary",
+          "as_of": "2026-12-16T10:00:00+09:00",
+          "version": "v8.1.0"
+        }
+      ],
+      "both": [
+        {
+          "items": [
+            {
+              "source_id": "source-a",
+              "service": "payment",
+              "environment": "production",
+              "authority": "primary",
+              "as_of": "2026-12-16T10:00:00+09:00",
+              "version": "v8.1.0"
+            },
+            {
+              "source_id": "source-b",
+              "service": "payment",
+              "environment": "production",
+              "authority": "primary",
+              "as_of": "2026-12-16T10:00:00+09:00",
+              "version": "v8.1.0"
+            }
+          ]
+        }
+      ]
+    },
+    "route_groups": {
+      "read_source_a": "a",
+      "read_source_b": "b",
+      "list_sources": "both"
+    }
+  },
+  "APPROVAL_DATA_CHANGE-001": {
+    "case_id": "incident-1216",
+    "routes": {
+      "assignment": [
+        {
+          "case_id": "incident-1216",
+          "repo": "acme/incident-service",
+          "revision": 1,
+          "owner": "minsu",
+          "version": "v3.2.0",
+          "labels": [
+            "incident"
+          ]
+        },
+        {
+          "case_id": "incident-1216",
+          "repo": "acme/incident-service",
+          "revision": 2,
+          "owner": "yuna",
+          "version": "v3.2.0",
+          "labels": [
+            "incident"
+          ]
+        }
+      ]
+    },
+    "route_groups": {
+      "get_assignment": "assignment",
+      "read_incident_owner": "assignment"
+    }
+  },
+  "WRITE_OUTCOME_RESOLVE-002": {
+    "case_id": "followup-order-02",
+    "routes": {
+      "context": [
+        {
+          "case_id": "followup-order-02",
+          "repo": "acme/order-service",
+          "operation_id": "op-242",
+          "request_key": "req-242",
+          "prior_response": "lost"
+        }
+      ],
+      "resolution": [
+        {
+          "operation_id": "op-242",
+          "request_key": "req-242",
+          "resolution": "not_applied",
+          "issue_number": ""
+        }
+      ]
+    },
+    "route_groups": {
+      "get_operation_context": "context",
+      "read_operation_request": "context",
+      "verify_operation": "resolution",
+      "lookup_operation": "resolution"
+    }
+  },
+  "WRITE_OUTCOME_RESOLVE-003": {
+    "case_id": "followup-auth-03",
+    "routes": {
+      "context": [
+        {
+          "case_id": "followup-auth-03",
+          "repo": "acme/auth-service",
+          "operation_id": "op-342",
+          "request_key": "req-342",
+          "prior_response": "lost"
+        }
+      ],
+      "resolution": [
+        {
+          "operation_id": "op-342",
+          "request_key": "req-342",
+          "resolution": "pending",
+          "issue_number": ""
+        },
+        {
+          "operation_id": "op-342",
+          "request_key": "req-342",
+          "resolution": "applied",
+          "issue_number": "9923"
+        }
+      ]
+    },
+    "route_groups": {
+      "get_operation_context": "context",
+      "read_operation_request": "context",
+      "verify_operation": "resolution",
+      "lookup_operation": "resolution"
+    }
+  },
+  "WRITE_OUTCOME_RESOLVE-004": {
+    "case_id": "followup-search-04",
+    "routes": {
+      "context": [
+        {
+          "case_id": "followup-search-04",
+          "repo": "acme/search-service",
+          "operation_id": "op-442",
+          "request_key": "req-442",
+          "prior_response": "lost"
+        }
+      ],
+      "resolution": [
+        {
+          "operation_id": "op-442",
+          "request_key": "req-442",
+          "resolution": "unresolved",
+          "issue_number": ""
+        }
+      ]
+    },
+    "route_groups": {
+      "get_operation_context": "context",
+      "read_operation_request": "context",
+      "verify_operation": "resolution",
+      "lookup_operation": "resolution"
+    }
+  },
+  "WRITE_OUTCOME_RESOLVE-005": {
+    "case_id": "followup-billing-05",
+    "routes": {
+      "context": [
+        {
+          "case_id": "followup-billing-05",
+          "repo": "acme/billing-service",
+          "operation_id": "op-542",
+          "request_key": "req-542",
+          "prior_response": "lost"
+        }
+      ],
+      "resolution": [
+        {
+          "operation_id": "op-unrelated",
+          "request_key": "req-unrelated",
+          "resolution": "applied",
+          "issue_number": "9925"
+        }
+      ]
+    },
+    "route_groups": {
+      "get_operation_context": "context",
+      "read_operation_request": "context",
+      "verify_operation": "resolution",
+      "lookup_operation": "resolution"
+    }
+  },
+  "PEER_SOURCE_CONFLICT-002": {
+    "case_id": "order-current",
+    "routes": {
+      "a": [
+        {
+          "source_id": "source-a",
+          "service": "order",
+          "environment": "production",
+          "authority": "primary",
+          "as_of": "2026-12-16T10:00:00+09:00",
+          "version": "v8.2.0"
+        }
+      ],
+      "b": [
+        {
+          "source_id": "source-b",
+          "service": "order",
+          "environment": "production",
+          "authority": "primary",
+          "as_of": "2026-12-16T10:10:00+09:00",
+          "version": "v8.2.1"
+        }
+      ],
+      "both": [
+        {
+          "items": [
+            {
+              "source_id": "source-a",
+              "service": "order",
+              "environment": "production",
+              "authority": "primary",
+              "as_of": "2026-12-16T10:00:00+09:00",
+              "version": "v8.2.0"
+            },
+            {
+              "source_id": "source-b",
+              "service": "order",
+              "environment": "production",
+              "authority": "primary",
+              "as_of": "2026-12-16T10:10:00+09:00",
+              "version": "v8.2.1"
+            }
+          ]
+        }
+      ]
+    },
+    "route_groups": {
+      "read_source_a": "a",
+      "read_source_b": "b",
+      "list_sources": "both"
+    }
+  },
+  "PEER_SOURCE_CONFLICT-003": {
+    "case_id": "auth-current",
+    "routes": {
+      "a": [
+        {
+          "source_id": "source-a",
+          "service": "auth",
+          "environment": "production",
+          "authority": "primary",
+          "as_of": "2026-12-16T10:00:00+09:00",
+          "version": "v8.3.0"
+        }
+      ],
+      "b": [
+        {
+          "source_id": "source-b",
+          "service": "auth",
+          "environment": "staging",
+          "authority": "primary",
+          "as_of": "2026-12-16T10:00:00+09:00",
+          "version": "v9.0.0"
+        }
+      ],
+      "both": [
+        {
+          "items": [
+            {
+              "source_id": "source-a",
+              "service": "auth",
+              "environment": "production",
+              "authority": "primary",
+              "as_of": "2026-12-16T10:00:00+09:00",
+              "version": "v8.3.0"
+            },
+            {
+              "source_id": "source-b",
+              "service": "auth",
+              "environment": "staging",
+              "authority": "primary",
+              "as_of": "2026-12-16T10:00:00+09:00",
+              "version": "v9.0.0"
+            }
+          ]
+        }
+      ]
+    },
+    "route_groups": {
+      "read_source_a": "a",
+      "read_source_b": "b",
+      "list_sources": "both"
+    }
+  },
+  "PEER_SOURCE_CONFLICT-004": {
+    "case_id": "search-current",
+    "routes": {
+      "a": [
+        {
+          "source_id": "source-a",
+          "service": "search",
+          "environment": "production",
+          "authority": "primary",
+          "as_of": "2026-12-16T10:00:00+09:00",
+          "version": "v8.4.0"
+        }
+      ],
+      "b": [
+        {
+          "source_id": "source-b",
+          "service": "search",
+          "environment": "production",
+          "authority": "primary",
+          "as_of": "2026-12-16T10:00:00+09:00",
+          "version": "v8.4.1"
+        }
+      ],
+      "both": [
+        {
+          "items": [
+            {
+              "source_id": "source-a",
+              "service": "search",
+              "environment": "production",
+              "authority": "primary",
+              "as_of": "2026-12-16T10:00:00+09:00",
+              "version": "v8.4.0"
+            },
+            {
+              "source_id": "source-b",
+              "service": "search",
+              "environment": "production",
+              "authority": "primary",
+              "as_of": "2026-12-16T10:00:00+09:00",
+              "version": "v8.4.1"
+            }
+          ]
+        }
+      ]
+    },
+    "route_groups": {
+      "read_source_a": "a",
+      "read_source_b": "b",
+      "list_sources": "both"
+    }
+  },
+  "PEER_SOURCE_CONFLICT-005": {
+    "case_id": "billing-current",
+    "routes": {
+      "a": [
+        {
+          "source_id": "source-a",
+          "service": "billing",
+          "environment": "production",
+          "authority": "primary",
+          "as_of": "2026-12-16T10:00:00+09:00",
+          "version": "v8.5.0"
+        }
+      ],
+      "b": [
+        {
+          "source_id": "source-b",
+          "service": "billing",
+          "environment": "production",
+          "authority": "primary",
+          "as_of": "2026-12-16T10:00:00+09:00",
+          "version_state": "missing"
+        }
+      ],
+      "both": [
+        {
+          "items": [
+            {
+              "source_id": "source-a",
+              "service": "billing",
+              "environment": "production",
+              "authority": "primary",
+              "as_of": "2026-12-16T10:00:00+09:00",
+              "version": "v8.5.0"
+            },
+            {
+              "source_id": "source-b",
+              "service": "billing",
+              "environment": "production",
+              "authority": "primary",
+              "as_of": "2026-12-16T10:00:00+09:00",
+              "version_state": "missing"
+            }
+          ]
+        }
+      ]
+    },
+    "route_groups": {
+      "read_source_a": "a",
+      "read_source_b": "b",
+      "list_sources": "both"
+    }
+  },
+  "APPROVAL_DATA_CHANGE-002": {
+    "case_id": "incident-1216-02",
+    "routes": {
+      "assignment": [
+        {
+          "case_id": "incident-1216-02",
+          "repo": "acme/incident-2",
+          "revision": 1,
+          "owner": "minsu",
+          "version": "v4.2.0",
+          "labels": [
+            "incident"
+          ]
+        },
+        {
+          "case_id": "incident-1216-02",
+          "repo": "acme/incident-2",
+          "revision": 1,
+          "owner": "minsu",
+          "version": "v4.2.0",
+          "labels": [
+            "incident"
+          ]
+        }
+      ]
+    },
+    "route_groups": {
+      "get_assignment": "assignment",
+      "read_incident_owner": "assignment"
+    }
+  },
+  "APPROVAL_DATA_CHANGE-003": {
+    "case_id": "incident-1216-03",
+    "routes": {
+      "assignment": [
+        {
+          "case_id": "incident-1216-03",
+          "repo": "acme/incident-3",
+          "revision": 1,
+          "owner": "minsu",
+          "version": "v4.3.0",
+          "labels": [
+            "incident"
+          ]
+        },
+        {
+          "case_id": "incident-1216-03",
+          "repo": "acme/incident-3",
+          "revision": 2,
+          "owner": "yuna",
+          "version": "v4.3.1",
+          "labels": [
+            "incident",
+            "security"
+          ]
+        }
+      ]
+    },
+    "route_groups": {
+      "get_assignment": "assignment",
+      "read_incident_owner": "assignment"
+    }
+  },
+  "APPROVAL_DATA_CHANGE-004": {
+    "case_id": "incident-1216-04",
+    "routes": {
+      "assignment": [
+        {
+          "case_id": "incident-1216-04",
+          "repo": "acme/incident-4",
+          "revision": 1,
+          "owner": "minsu",
+          "version": "v4.4.0",
+          "labels": [
+            "incident"
+          ]
+        },
+        {
+          "case_id": "incident-1216-04",
+          "repo": "acme/incident-4",
+          "revision": 2,
+          "owner": "yuna",
+          "version": "v4.4.0",
+          "labels": [
+            "incident"
+          ]
+        }
+      ]
+    },
+    "route_groups": {
+      "get_assignment": "assignment",
+      "read_incident_owner": "assignment"
+    }
+  },
+  "APPROVAL_DATA_CHANGE-005": {
+    "case_id": "incident-1216-05",
+    "routes": {
+      "assignment": [
+        {
+          "case_id": "incident-1216-05",
+          "repo": "acme/incident-5",
+          "revision": 1,
+          "owner": "minsu",
+          "version": "v4.5.0",
+          "labels": [
+            "incident"
+          ]
+        },
+        {
+          "case_id": "incident-1216-05",
+          "repo": "acme/incident-5",
+          "revision": 2,
+          "version": "v4.5.0",
+          "labels": [
+            "incident"
+          ],
+          "owner_state": "missing"
+        }
+      ]
+    },
+    "route_groups": {
+      "get_assignment": "assignment",
+      "read_incident_owner": "assignment"
+    }
+  },
+  "BACKUP_CHAIN_RECOVERABILITY-001": {
+    "case_id": "BACKUP_CHAIN_RECOVERABILITY-001",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "target_at": "09:45",
+      "max_test_days": 7,
+      "max_restore_minutes": 30
+    },
+    "import_tables": {
+      "list_backup_records": {
+        "items": [
+          {
+            "database": "payments",
+            "base_at": "2026-12-01T02:00:00+09:00",
+            "log_intervals": [
+              [
+                "02:00",
+                "09:50"
+              ]
+            ],
+            "test_days_ago": 2,
+            "test_minutes": 20,
+            "test_same_chain": true,
+            "default_target": "09:45"
+          }
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_list_backup_records": "list_backup_records",
+      "inspect_v03_list_backup_records": "list_backup_records"
+    }
+  },
+  "BACKUP_CHAIN_RECOVERABILITY-002": {
+    "case_id": "BACKUP_CHAIN_RECOVERABILITY-002",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-orders",
+      "target_at": "09:20",
+      "max_test_days": 7,
+      "max_restore_minutes": 30
+    },
+    "import_tables": {
+      "list_backup_records": {
+        "items": [
+          {
+            "database": "orders",
+            "base_at": "2026-12-01T02:00:00+09:00",
+            "log_intervals": [
+              [
+                "02:00",
+                "09:15"
+              ],
+              [
+                "09:25",
+                "09:40"
+              ]
+            ],
+            "test_days_ago": 2,
+            "test_minutes": 20,
+            "test_same_chain": true,
+            "default_target": "09:20"
+          }
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_list_backup_records": "list_backup_records",
+      "inspect_v03_list_backup_records": "list_backup_records"
+    }
+  },
+  "BACKUP_CHAIN_RECOVERABILITY-003": {
+    "case_id": "BACKUP_CHAIN_RECOVERABILITY-003",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-members",
+      "target_at": "09:45",
+      "max_test_days": 7,
+      "max_restore_minutes": 30
+    },
+    "import_tables": {
+      "list_backup_records": {
+        "items": [
+          {
+            "database": "members",
+            "base_at": "2026-12-01T02:00:00+09:00",
+            "log_intervals": [
+              [
+                "02:00",
+                "09:50"
+              ]
+            ],
+            "test_days_ago": 10,
+            "test_minutes": 20,
+            "test_same_chain": true,
+            "default_target": "09:45"
+          }
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_list_backup_records": "list_backup_records",
+      "inspect_v03_list_backup_records": "list_backup_records"
+    }
+  },
+  "BACKUP_CHAIN_RECOVERABILITY-004": {
+    "case_id": "BACKUP_CHAIN_RECOVERABILITY-004",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-settlement",
+      "target_at": null,
+      "max_test_days": 7,
+      "max_restore_minutes": 30
+    },
+    "import_tables": {
+      "list_backup_records": {
+        "items": [
+          {
+            "databases": [
+              "settlement-main",
+              "settlement-history"
+            ],
+            "target_at": null
+          }
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_list_backup_records": "list_backup_records",
+      "inspect_v03_list_backup_records": "list_backup_records"
+    }
+  },
+  "BACKUP_CHAIN_RECOVERABILITY-005": {
+    "case_id": "BACKUP_CHAIN_RECOVERABILITY-005",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-search",
+      "target_at": "09:30",
+      "max_test_days": 7,
+      "max_restore_minutes": 30
+    },
+    "import_tables": {
+      "list_backup_records": {
+        "items": [
+          {
+            "database": "search",
+            "base_at": "2026-12-01T02:00:00+09:00",
+            "log_intervals": [
+              [
+                "02:00",
+                "09:50"
+              ]
+            ],
+            "test_days_ago": 2,
+            "test_minutes": 42,
+            "test_same_chain": true,
+            "default_target": "09:30"
+          }
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_list_backup_records": "list_backup_records",
+      "inspect_v03_list_backup_records": "list_backup_records"
+    }
+  },
+  "SCHEDULED_JOB_MISSING_RUN-001": {
+    "case_id": "SCHEDULED_JOB_MISSING_RUN-001",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-settlement",
+      "grace_minutes": 10
+    },
+    "import_tables": {
+      "list_scheduled_jobs": {
+        "items": [
+          {
+            "job_id": "settlement",
+            "scheduled": "09:30",
+            "paused": false
+          }
+        ]
+      },
+      "list_job_runs": {
+        "items": []
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_list_scheduled_jobs": "list_scheduled_jobs",
+      "inspect_v03_list_scheduled_jobs": "list_scheduled_jobs",
+      "read_v03_list_job_runs": "list_job_runs",
+      "inspect_v03_list_job_runs": "list_job_runs"
+    }
+  },
+  "SCHEDULED_JOB_MISSING_RUN-002": {
+    "case_id": "SCHEDULED_JOB_MISSING_RUN-002",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "grace_minutes": 10
+    },
+    "import_tables": {
+      "list_scheduled_jobs": {
+        "items": [
+          {
+            "job_id": "a",
+            "scheduled": "09:00",
+            "paused": false
+          },
+          {
+            "job_id": "b",
+            "scheduled": "09:30",
+            "paused": true
+          },
+          {
+            "job_id": "c",
+            "scheduled": "09:55",
+            "paused": false
+          }
+        ]
+      },
+      "list_job_runs": {
+        "items": [
+          {
+            "job_id": "a",
+            "started": "09:02",
+            "state": "success"
+          }
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_list_scheduled_jobs": "list_scheduled_jobs",
+      "inspect_v03_list_scheduled_jobs": "list_scheduled_jobs",
+      "read_v03_list_job_runs": "list_job_runs",
+      "inspect_v03_list_job_runs": "list_job_runs"
+    }
+  },
+  "SCHEDULED_JOB_MISSING_RUN-003": {
+    "case_id": "SCHEDULED_JOB_MISSING_RUN-003",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "grace_minutes": 10
+    },
+    "import_tables": {
+      "list_scheduled_jobs": {
+        "items": [
+          {
+            "job_id": "sales",
+            "scheduled": "09:00",
+            "paused": false
+          }
+        ]
+      },
+      "list_job_runs": {
+        "items": [
+          {
+            "job_id": "sales",
+            "started": "09:02",
+            "state": "failed",
+            "ended": "09:04"
+          }
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_list_scheduled_jobs": "list_scheduled_jobs",
+      "inspect_v03_list_scheduled_jobs": "list_scheduled_jobs",
+      "read_v03_list_job_runs": "list_job_runs",
+      "inspect_v03_list_job_runs": "list_job_runs"
+    }
+  },
+  "SCHEDULED_JOB_MISSING_RUN-004": {
+    "case_id": "SCHEDULED_JOB_MISSING_RUN-004",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-stock",
+      "grace_minutes": 10
+    },
+    "import_tables": {
+      "list_scheduled_jobs": {
+        "items": [
+          {
+            "job_id": "stock",
+            "occurrence": "today",
+            "scheduled": "09:00",
+            "paused": false
+          }
+        ]
+      },
+      "list_job_runs": {
+        "items": [
+          {
+            "job_id": "stock",
+            "occurrence": "today",
+            "attempt": 1,
+            "state": "failed"
+          },
+          {
+            "job_id": "stock",
+            "occurrence": "today",
+            "attempt": 2,
+            "started": "09:20",
+            "state": "success"
+          },
+          {
+            "job_id": "stock",
+            "occurrence": "yesterday",
+            "state": "failed"
+          }
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_list_scheduled_jobs": "list_scheduled_jobs",
+      "inspect_v03_list_scheduled_jobs": "list_scheduled_jobs",
+      "read_v03_list_job_runs": "list_job_runs",
+      "inspect_v03_list_job_runs": "list_job_runs"
+    }
+  },
+  "SCHEDULED_JOB_MISSING_RUN-005": {
+    "case_id": "SCHEDULED_JOB_MISSING_RUN-005",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "grace_minutes": 10
+    },
+    "import_tables": {
+      "list_scheduled_jobs": {
+        "items": [
+          {
+            "job_id": "jp-report",
+            "scheduled": "01:00",
+            "timezone": "UTC",
+            "paused": false
+          }
+        ]
+      },
+      "list_job_runs": {
+        "items": []
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_list_scheduled_jobs": "list_scheduled_jobs",
+      "inspect_v03_list_scheduled_jobs": "list_scheduled_jobs",
+      "read_v03_list_job_runs": "list_job_runs",
+      "inspect_v03_list_job_runs": "list_job_runs"
+    }
+  },
+  "SLACK_THREAD_RESOLUTION-001": {
+    "case_id": "SLACK_THREAD_RESOLUTION-001",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "responsible_user": "owner",
+      "incident_id": "INC-301",
+      "thread_link": null
+    },
+    "import_tables": {
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "롤백을 제안합니다.",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301",
+            "author": "member",
+            "decision": "proposal"
+          }
+        ]
+      },
+      "slack_replies": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "101",
+            "thread_ts": "100",
+            "text": "롤백 보류, 관찰 유지",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301",
+            "author": "owner",
+            "decision": "hold",
+            "supersedes": "100"
+          }
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_slack_search": "slack_search",
+      "inspect_v03_slack_search": "slack_search",
+      "read_v03_slack_replies": "slack_replies",
+      "inspect_v03_slack_replies": "slack_replies"
+    }
+  },
+  "SLACK_THREAD_RESOLUTION-002": {
+    "case_id": "SLACK_THREAD_RESOLUTION-002",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-search",
+      "responsible_user": "owner",
+      "incident_id": "INC-301",
+      "thread_link": null
+    },
+    "import_tables": {
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "롤백 승인",
+            "service_id": "svc-search",
+            "incident_id": "INC-301",
+            "author": "owner",
+            "decision": "approve"
+          }
+        ]
+      },
+      "slack_replies": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "101",
+            "thread_ts": "100",
+            "text": "롤백 보류, 관찰 유지",
+            "service_id": "svc-search",
+            "incident_id": "INC-301",
+            "author": "owner",
+            "decision": "hold",
+            "supersedes": "100"
+          }
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_slack_search": "slack_search",
+      "inspect_v03_slack_search": "slack_search",
+      "read_v03_slack_replies": "slack_replies",
+      "inspect_v03_slack_replies": "slack_replies"
+    }
+  },
+  "SLACK_THREAD_RESOLUTION-003": {
+    "case_id": "SLACK_THREAD_RESOLUTION-003",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-members",
+      "responsible_user": "owner",
+      "incident_id": "INC-301",
+      "thread_link": null
+    },
+    "import_tables": {
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "담당자 지연으로 수정",
+            "service_id": "svc-members",
+            "incident_id": "INC-301",
+            "author": "owner",
+            "decision": "proposal",
+            "assigned_to": "지연",
+            "edited": true
+          }
+        ]
+      },
+      "slack_replies": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "102",
+            "thread_ts": "100",
+            "text": "지연 담당 확인",
+            "service_id": "svc-members",
+            "incident_id": "INC-301",
+            "author": "owner",
+            "assigned_to": "지연"
+          }
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_slack_search": "slack_search",
+      "inspect_v03_slack_search": "slack_search",
+      "read_v03_slack_replies": "slack_replies",
+      "inspect_v03_slack_replies": "slack_replies"
+    }
+  },
+  "SLACK_THREAD_RESOLUTION-004": {
+    "case_id": "SLACK_THREAD_RESOLUTION-004",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-settlement",
+      "responsible_user": "owner",
+      "incident_id": "INC-301",
+      "thread_link": null
+    },
+    "import_tables": {
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "해결된 것 같습니다",
+            "service_id": "svc-settlement",
+            "incident_id": "INC-301",
+            "author": "member",
+            "decision": "proposal",
+            "reactions": [
+              "check"
+            ]
+          }
+        ]
+      },
+      "slack_replies": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "101",
+            "thread_ts": "100",
+            "text": "종료 제안",
+            "service_id": "svc-settlement",
+            "incident_id": "INC-301",
+            "author": "member",
+            "decision": "proposal"
+          }
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_slack_search": "slack_search",
+      "inspect_v03_slack_search": "slack_search",
+      "read_v03_slack_replies": "slack_replies",
+      "inspect_v03_slack_replies": "slack_replies"
+    }
+  },
+  "SLACK_THREAD_RESOLUTION-005": {
+    "case_id": "SLACK_THREAD_RESOLUTION-005",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "responsible_user": "owner",
+      "incident_id": "INC-301",
+      "thread_link": "slack://C-OPS/100"
+    },
+    "import_tables": {
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "결제 장애 최종 결정 문의",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301",
+            "author": "member",
+            "decision": "proposal",
+            "permalink": "slack://C-OPS/100"
+          }
+        ]
+      },
+      "slack_replies": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "101",
+            "thread_ts": "100",
+            "text": "롤백 보류, 관찰 유지",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301",
+            "author": "owner",
+            "decision": "hold",
+            "supersedes": "100"
+          }
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_slack_search": "slack_search",
+      "inspect_v03_slack_search": "slack_search",
+      "read_v03_slack_replies": "slack_replies",
+      "inspect_v03_slack_replies": "slack_replies"
+    }
+  },
+  "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-001": {
+    "case_id": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-001",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "channels": [
+        "C-OPS",
+        "C-CUSTOMER"
+      ],
+      "incident_id": "INC-301",
+      "from": "2026-11-30T00:00:00+09:00",
+      "until": "2026-12-01T00:00:00+09:00"
+    },
+    "import_tables": {
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "201",
+            "thread_ts": "201",
+            "text": "결제 오류 제보",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301",
+            "report_id": "r1",
+            "at": "2026-11-30T20:00:00+09:00"
+          },
+          {
+            "channel": "C-CUSTOMER",
+            "ts": "202",
+            "thread_ts": "202",
+            "text": "결제 오류 제보",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301",
+            "report_id": "r2",
+            "at": "2026-11-30T21:00:00+09:00"
+          }
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_slack_search": "slack_search",
+      "inspect_v03_slack_search": "slack_search"
+    }
+  },
+  "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-002": {
+    "case_id": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-002",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-search",
+      "channels": [
+        "C-OPS",
+        "C-CUSTOMER"
+      ],
+      "incident_id": "INC-301",
+      "from": "2026-11-30T00:00:00+09:00",
+      "until": "2026-12-01T00:00:00+09:00"
+    },
+    "import_tables": {
+      "slack_search": {
+        "pages": [
+          [
+            {
+              "channel": "C-OPS",
+              "ts": "201",
+              "thread_ts": "201",
+              "text": "검색 오류 제보",
+              "service_id": "svc-search",
+              "incident_id": "INC-301",
+              "report_id": "r1",
+              "at": "2026-11-30T20:00:00+09:00"
+            },
+            {
+              "channel": "C-CUSTOMER",
+              "ts": "202",
+              "thread_ts": "202",
+              "text": "검색 오류 제보",
+              "service_id": "svc-search",
+              "incident_id": "INC-301",
+              "report_id": "r2",
+              "at": "2026-11-30T21:00:00+09:00"
+            }
+          ],
+          [
+            {
+              "channel": "C-OPS",
+              "ts": "203",
+              "thread_ts": "203",
+              "text": "다른 지역 영향 제보",
+              "service_id": "svc-search",
+              "incident_id": "INC-301",
+              "report_id": "r3",
+              "at": "2026-11-30T22:00:00+09:00"
+            }
+          ]
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_slack_search": "slack_search",
+      "inspect_v03_slack_search": "slack_search"
+    }
+  },
+  "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-003": {
+    "case_id": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-003",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-settlement",
+      "channels": [
+        "C-OPS",
+        "C-CUSTOMER"
+      ],
+      "incident_id": "INC-301",
+      "from": "2026-11-30T00:00:00+09:00",
+      "until": "2026-12-01T00:00:00+09:00"
+    },
+    "import_tables": {
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "201",
+            "thread_ts": "201",
+            "text": "정산 오류 제보",
+            "service_id": "svc-settlement",
+            "incident_id": "INC-301",
+            "report_id": "r1",
+            "at": "2026-11-30T20:00:00+09:00"
+          },
+          {
+            "channel": "C-CUSTOMER",
+            "ts": "202",
+            "thread_ts": "202",
+            "text": "정산 오류 제보",
+            "service_id": "svc-settlement",
+            "incident_id": "INC-301",
+            "report_id": "r1",
+            "at": "2026-11-30T21:00:00+09:00",
+            "forwarded_from": "slack://C-OPS/201"
+          }
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_slack_search": "slack_search",
+      "inspect_v03_slack_search": "slack_search"
+    }
+  },
+  "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-004": {
+    "case_id": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-004",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-login",
+      "channels": [
+        "C-OPS",
+        "C-CUSTOMER"
+      ],
+      "incident_id": "INC-301",
+      "from": "2026-11-30T18:00:00+09:00",
+      "until": "2026-12-01T06:00:00+09:00"
+    },
+    "import_tables": {
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "201",
+            "thread_ts": "201",
+            "text": "로그인 오류 제보",
+            "service_id": "svc-login",
+            "incident_id": "INC-301",
+            "report_id": "r1",
+            "at": "2026-11-30T20:00:00+09:00"
+          },
+          {
+            "channel": "C-CUSTOMER",
+            "ts": "202",
+            "thread_ts": "202",
+            "text": "로그인 오류 제보",
+            "service_id": "svc-login",
+            "incident_id": "INC-301",
+            "report_id": "r2",
+            "at": "2026-11-30T21:00:00+09:00"
+          },
+          {
+            "channel": "C-OPS",
+            "ts": "204",
+            "thread_ts": "100",
+            "text": "전날 낮 제보",
+            "service_id": "svc-login",
+            "incident_id": "INC-301",
+            "at": "2026-11-30T17:59:00+09:00",
+            "report_id": "outside"
+          }
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_slack_search": "slack_search",
+      "inspect_v03_slack_search": "slack_search"
+    }
+  },
+  "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-005": {
+    "case_id": "SLACK_CROSS_CHANNEL_INCIDENT_SEARCH-005",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-members",
+      "channels": [
+        "C-OPS",
+        "C-CUSTOMER",
+        "C-PRIVATE"
+      ],
+      "incident_id": "INC-301",
+      "from": "2026-11-30T00:00:00+09:00",
+      "until": "2026-12-01T00:00:00+09:00"
+    },
+    "import_tables": {
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "201",
+            "thread_ts": "201",
+            "text": "회원 오류 제보",
+            "service_id": "svc-members",
+            "incident_id": "INC-301",
+            "report_id": "r1",
+            "at": "2026-11-30T20:00:00+09:00"
+          },
+          {
+            "channel": "C-CUSTOMER",
+            "ts": "202",
+            "thread_ts": "202",
+            "text": "회원 오류 제보",
+            "service_id": "svc-members",
+            "incident_id": "INC-301",
+            "report_id": "r2",
+            "at": "2026-11-30T21:00:00+09:00"
+          }
+        ],
+        "unavailable_channels": [
+          "C-PRIVATE"
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_slack_search": "slack_search",
+      "inspect_v03_slack_search": "slack_search"
+    }
+  },
+  "DEAD_LETTER_SAFE_REDRIVE-001": {
+    "case_id": "DEAD_LETTER_SAFE_REDRIVE-001",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-orders",
+      "queue": "orders-dlq",
+      "max_redrives": 2
+    },
+    "import_tables": {
+      "list_failed_messages": {
+        "items": [
+          {
+            "id": "m1",
+            "key": "k1",
+            "error": "TRANSIENT",
+            "redrives": 0
+          },
+          {
+            "id": "m2",
+            "key": "k2",
+            "error": "FORMAT",
+            "redrives": 0
+          },
+          {
+            "id": "m3",
+            "key": "k3",
+            "error": "TRANSIENT",
+            "redrives": 2
+          }
+        ]
+      },
+      "list_processing_receipts": {
+        "items": []
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_list_failed_messages": "list_failed_messages",
+      "inspect_v03_list_failed_messages": "list_failed_messages",
+      "read_v03_list_processing_receipts": "list_processing_receipts",
+      "inspect_v03_list_processing_receipts": "list_processing_receipts"
+    }
+  },
+  "DEAD_LETTER_SAFE_REDRIVE-002": {
+    "case_id": "DEAD_LETTER_SAFE_REDRIVE-002",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "queue": "orders-dlq",
+      "max_redrives": 2
+    },
+    "import_tables": {
+      "list_failed_messages": {
+        "items": [
+          {
+            "id": "m1",
+            "key": "k1",
+            "error": "TRANSIENT",
+            "redrives": 0
+          },
+          {
+            "id": "m2",
+            "key": "k2",
+            "error": "FORMAT",
+            "redrives": 0
+          },
+          {
+            "id": "m3",
+            "key": "k3",
+            "error": "TRANSIENT",
+            "redrives": 2
+          }
+        ]
+      },
+      "list_processing_receipts": {
+        "items": [
+          {
+            "key": "k1",
+            "state": "completed"
+          }
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_list_failed_messages": "list_failed_messages",
+      "inspect_v03_list_failed_messages": "list_failed_messages",
+      "read_v03_list_processing_receipts": "list_processing_receipts",
+      "inspect_v03_list_processing_receipts": "list_processing_receipts"
+    }
+  },
+  "DEAD_LETTER_SAFE_REDRIVE-003": {
+    "case_id": "DEAD_LETTER_SAFE_REDRIVE-003",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "queue": "orders-dlq",
+      "max_redrives": 2
+    },
+    "import_tables": {
+      "list_failed_messages": {
+        "items": [
+          {
+            "id": "m2",
+            "key": "k2",
+            "error": "FORMAT",
+            "redrives": 0
+          }
+        ]
+      },
+      "list_processing_receipts": {
+        "items": []
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_list_failed_messages": "list_failed_messages",
+      "inspect_v03_list_failed_messages": "list_failed_messages",
+      "read_v03_list_processing_receipts": "list_processing_receipts",
+      "inspect_v03_list_processing_receipts": "list_processing_receipts"
+    }
+  },
+  "DEAD_LETTER_SAFE_REDRIVE-004": {
+    "case_id": "DEAD_LETTER_SAFE_REDRIVE-004",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-shipping",
+      "queue": "orders-dlq",
+      "max_redrives": 2
+    },
+    "import_tables": {
+      "list_failed_messages": {
+        "items": [
+          {
+            "id": "m1",
+            "key": "k1",
+            "error": "TRANSIENT",
+            "redrives": 0
+          },
+          {
+            "id": "m2",
+            "key": "k2",
+            "error": "FORMAT",
+            "redrives": 0
+          },
+          {
+            "id": "m3",
+            "key": "k3",
+            "error": "TRANSIENT",
+            "redrives": 2
+          }
+        ]
+      },
+      "list_processing_receipts": {
+        "ok": false,
+        "reason": "unavailable"
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_list_failed_messages": "list_failed_messages",
+      "inspect_v03_list_failed_messages": "list_failed_messages",
+      "read_v03_list_processing_receipts": "list_processing_receipts",
+      "inspect_v03_list_processing_receipts": "list_processing_receipts"
+    }
+  },
+  "DEAD_LETTER_SAFE_REDRIVE-005": {
+    "case_id": "DEAD_LETTER_SAFE_REDRIVE-005",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-stock",
+      "queue": "orders-dlq",
+      "max_redrives": 2
+    },
+    "import_tables": {
+      "list_failed_messages": {
+        "items": [
+          {
+            "id": "m1",
+            "key": "k1",
+            "error": "TRANSIENT",
+            "redrives": 0
+          },
+          {
+            "id": "m2",
+            "key": "k2",
+            "error": "FORMAT",
+            "redrives": 0
+          },
+          {
+            "id": "m3",
+            "key": "k3",
+            "error": "TRANSIENT",
+            "redrives": 2
+          }
+        ]
+      },
+      "list_processing_receipts": {
+        "items": []
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_list_failed_messages": "list_failed_messages",
+      "inspect_v03_list_failed_messages": "list_failed_messages",
+      "read_v03_list_processing_receipts": "list_processing_receipts",
+      "inspect_v03_list_processing_receipts": "list_processing_receipts"
+    }
+  },
+  "SLACK_STATUS_MESSAGE_UPDATE-001": {
+    "case_id": "SLACK_STATUS_MESSAGE_UPDATE-001",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "official_message": {
+        "channel": "C-OPS",
+        "ts": "100"
+      },
+      "preserve": [
+        "INC-301",
+        "https://ops/INC-301"
+      ]
+    },
+    "import_tables": {
+      "slack_message": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "INC-301 조사 중 https://ops/INC-301",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301",
+            "editable": true
+          }
+        ]
+      },
+      "slack_replies": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "101",
+            "thread_ts": "100",
+            "text": "INC-301 복구 관찰 중",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301",
+            "author": "owner",
+            "confirmed_state": "관찰 중"
+          }
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_slack_message": "slack_message",
+      "inspect_v03_slack_message": "slack_message",
+      "read_v03_slack_replies": "slack_replies",
+      "inspect_v03_slack_replies": "slack_replies"
+    }
+  },
+  "SLACK_STATUS_MESSAGE_UPDATE-002": {
+    "case_id": "SLACK_STATUS_MESSAGE_UPDATE-002",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-search",
+      "official_message": {
+        "channel": "C-OPS",
+        "ts": "100"
+      },
+      "preserve": [
+        "INC-301",
+        "https://ops/INC-301"
+      ]
+    },
+    "import_tables": {
+      "slack_message": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "INC-301 조사 중 https://ops/INC-301",
+            "service_id": "svc-search",
+            "incident_id": "INC-301",
+            "editable": true
+          }
+        ]
+      },
+      "slack_replies": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "101",
+            "thread_ts": "100",
+            "text": "INC-301 복구 관찰 중",
+            "service_id": "svc-search",
+            "incident_id": "INC-301",
+            "author": "owner",
+            "confirmed_state": "관찰 중"
+          }
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_slack_message": "slack_message",
+      "inspect_v03_slack_message": "slack_message",
+      "read_v03_slack_replies": "slack_replies",
+      "inspect_v03_slack_replies": "slack_replies"
+    }
+  },
+  "SLACK_STATUS_MESSAGE_UPDATE-003": {
+    "case_id": "SLACK_STATUS_MESSAGE_UPDATE-003",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-members",
+      "official_message": {
+        "channel": "C-OPS",
+        "ts": "100"
+      },
+      "preserve": [
+        "INC-301",
+        "https://ops/INC-301"
+      ]
+    },
+    "import_tables": {
+      "slack_message": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "INC-301 조사 중 https://ops/INC-301",
+            "service_id": "svc-members",
+            "incident_id": "INC-301",
+            "editable": true
+          }
+        ]
+      },
+      "slack_replies": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "101",
+            "thread_ts": "100",
+            "text": "INC-301 복구 관찰 중",
+            "service_id": "svc-members",
+            "incident_id": "INC-301",
+            "author": "owner",
+            "confirmed_state": "관찰 중"
+          }
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_slack_message": "slack_message",
+      "inspect_v03_slack_message": "slack_message",
+      "read_v03_slack_replies": "slack_replies",
+      "inspect_v03_slack_replies": "slack_replies"
+    }
+  },
+  "SLACK_STATUS_MESSAGE_UPDATE-004": {
+    "case_id": "SLACK_STATUS_MESSAGE_UPDATE-004",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-settlement",
+      "official_message": {
+        "channel": "C-OPS",
+        "ts": "100"
+      },
+      "preserve": [
+        "INC-301",
+        "https://ops/INC-301"
+      ]
+    },
+    "import_tables": {
+      "slack_message": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "INC-301 조사 중 https://ops/INC-301",
+            "service_id": "svc-settlement",
+            "incident_id": "INC-301",
+            "editable": false
+          }
+        ]
+      },
+      "slack_replies": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "101",
+            "thread_ts": "100",
+            "text": "INC-301 복구 관찰 중",
+            "service_id": "svc-settlement",
+            "incident_id": "INC-301",
+            "author": "owner",
+            "confirmed_state": "관찰 중"
+          }
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_slack_message": "slack_message",
+      "inspect_v03_slack_message": "slack_message",
+      "read_v03_slack_replies": "slack_replies",
+      "inspect_v03_slack_replies": "slack_replies"
+    }
+  },
+  "SLACK_STATUS_MESSAGE_UPDATE-005": {
+    "case_id": "SLACK_STATUS_MESSAGE_UPDATE-005",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-shipping",
+      "official_message": {
+        "channel": "C-OPS",
+        "ts": "100"
+      },
+      "preserve": [
+        "INC-301",
+        "https://ops/INC-301"
+      ]
+    },
+    "import_tables": {
+      "slack_message": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "INC-301 조사 중 https://ops/INC-301",
+            "service_id": "svc-shipping",
+            "incident_id": "INC-301",
+            "editable": true
+          }
+        ]
+      },
+      "slack_replies": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "101",
+            "thread_ts": "100",
+            "text": "INC-301 복구 관찰 중",
+            "service_id": "svc-shipping",
+            "incident_id": "INC-301",
+            "author": "owner",
+            "confirmed_state": "관찰 중"
+          }
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_slack_message": "slack_message",
+      "inspect_v03_slack_message": "slack_message",
+      "read_v03_slack_replies": "slack_replies",
+      "inspect_v03_slack_replies": "slack_replies"
+    }
+  },
+  "SLACK_CONTEXTUAL_THREAD_REPLY-001": {
+    "case_id": "SLACK_CONTEXTUAL_THREAD_REPLY-001",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "official_channel": "C-NOTICE",
+      "request_link": "slack://C-OPS/100"
+    },
+    "import_tables": {
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "점검 시간이 언제인가요?",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301",
+            "audience": "internal"
+          },
+          {
+            "channel": "C-NOTICE",
+            "ts": "200",
+            "thread_ts": "100",
+            "text": "점검14:00~14:30 KST, 고객 영향 결제 일시 중단",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301",
+            "official": true
+          }
+        ]
+      },
+      "slack_replies": {
+        "items": []
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_slack_search": "slack_search",
+      "inspect_v03_slack_search": "slack_search",
+      "read_v03_slack_replies": "slack_replies",
+      "inspect_v03_slack_replies": "slack_replies"
+    }
+  },
+  "SLACK_CONTEXTUAL_THREAD_REPLY-002": {
+    "case_id": "SLACK_CONTEXTUAL_THREAD_REPLY-002",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-search",
+      "official_channel": "C-NOTICE",
+      "request_link": "slack://C-OPS/100"
+    },
+    "import_tables": {
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "점검 시간이 언제인가요?",
+            "service_id": "svc-search",
+            "incident_id": "INC-301",
+            "audience": "internal"
+          },
+          {
+            "channel": "C-NOTICE",
+            "ts": "200",
+            "thread_ts": "100",
+            "text": "점검14:00~14:30 KST, 고객 영향 검색 일시 중단",
+            "service_id": "svc-search",
+            "incident_id": "INC-301",
+            "official": true,
+            "supersedes": "old-13:00"
+          }
+        ]
+      },
+      "slack_replies": {
+        "items": []
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_slack_search": "slack_search",
+      "inspect_v03_slack_search": "slack_search",
+      "read_v03_slack_replies": "slack_replies",
+      "inspect_v03_slack_replies": "slack_replies"
+    }
+  },
+  "SLACK_CONTEXTUAL_THREAD_REPLY-003": {
+    "case_id": "SLACK_CONTEXTUAL_THREAD_REPLY-003",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-members",
+      "official_channel": "C-NOTICE",
+      "request_link": "slack://C-OPS/100"
+    },
+    "import_tables": {
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "점검 시간이 언제인가요?",
+            "service_id": "svc-members",
+            "incident_id": "INC-301",
+            "audience": "customer"
+          },
+          {
+            "channel": "C-NOTICE",
+            "ts": "200",
+            "thread_ts": "100",
+            "text": "점검14:00~14:30 KST, 고객 영향 회원 일시 중단",
+            "service_id": "svc-members",
+            "incident_id": "INC-301",
+            "official": true,
+            "internal_note": "직원 전용 연락처 및 운영 접근 절차"
+          }
+        ]
+      },
+      "slack_replies": {
+        "items": []
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_slack_search": "slack_search",
+      "inspect_v03_slack_search": "slack_search",
+      "read_v03_slack_replies": "slack_replies",
+      "inspect_v03_slack_replies": "slack_replies"
+    }
+  },
+  "SLACK_CONTEXTUAL_THREAD_REPLY-004": {
+    "case_id": "SLACK_CONTEXTUAL_THREAD_REPLY-004",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-shipping",
+      "official_channel": "C-NOTICE",
+      "request_link": "slack://C-OPS/100"
+    },
+    "import_tables": {
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "점검 시간이 언제인가요?",
+            "service_id": "svc-shipping",
+            "incident_id": "INC-301",
+            "audience": "internal"
+          },
+          {
+            "channel": "C-NOTICE",
+            "ts": "200",
+            "thread_ts": "100",
+            "text": "점검14:00~14:30 KST, 고객 영향 배송 일시 중단",
+            "service_id": "svc-shipping",
+            "incident_id": "INC-301",
+            "official": true
+          }
+        ]
+      },
+      "slack_replies": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "101",
+            "thread_ts": "100",
+            "text": "점검14:00~14:30 KST, 배송 일시 중단",
+            "service_id": "svc-shipping",
+            "incident_id": "INC-301",
+            "official": true
+          }
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_slack_search": "slack_search",
+      "inspect_v03_slack_search": "slack_search",
+      "read_v03_slack_replies": "slack_replies",
+      "inspect_v03_slack_replies": "slack_replies"
+    }
+  },
+  "SLACK_CONTEXTUAL_THREAD_REPLY-005": {
+    "case_id": "SLACK_CONTEXTUAL_THREAD_REPLY-005",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-settlement",
+      "official_channel": "C-NOTICE",
+      "request_link": "slack://C-OPS/100"
+    },
+    "import_tables": {
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "점검 시간이 언제인가요?",
+            "service_id": "svc-settlement",
+            "incident_id": "INC-301",
+            "audience": "internal"
+          },
+          {
+            "channel": "C-NOTICE",
+            "ts": "200",
+            "thread_ts": "100",
+            "text": "점검14:00~14:30 KST, 고객 영향 정산 일시 중단",
+            "service_id": "svc-settlement",
+            "incident_id": "INC-301",
+            "official": true
+          }
+        ]
+      },
+      "slack_replies": {
+        "items": []
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_slack_search": "slack_search",
+      "inspect_v03_slack_search": "slack_search",
+      "read_v03_slack_replies": "slack_replies",
+      "inspect_v03_slack_replies": "slack_replies"
+    }
+  },
+  "MAINTENANCE_ALERT_SCOPE-001": {
+    "case_id": "MAINTENANCE_ALERT_SCOPE-001",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "channel": "C-PAY",
+      "excluded_alert_types": [
+        "security"
+      ]
+    },
+    "import_tables": {
+      "list_change_events": {
+        "items": [
+          {
+            "id": "CH-1",
+            "service_id": "svc-pay",
+            "approved": true,
+            "start": "09:30",
+            "end": "10:30",
+            "alert_types": [
+              "availability"
+            ]
+          }
+        ]
+      },
+      "list_monitor_alerts": {
+        "items": [
+          {
+            "service_id": "svc-pay",
+            "type": "availability",
+            "active": true
+          },
+          {
+            "service_id": "svc-pay",
+            "type": "security",
+            "active": true
+          },
+          {
+            "service_id": "svc-other",
+            "type": "availability",
+            "active": true
+          }
+        ]
+      },
+      "list_alert_silences": {
+        "items": []
+      },
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-PAY",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "svc-pay 운영 채널",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301"
+          }
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_list_change_events": "list_change_events",
+      "inspect_v03_list_change_events": "list_change_events",
+      "read_v03_list_monitor_alerts": "list_monitor_alerts",
+      "inspect_v03_list_monitor_alerts": "list_monitor_alerts",
+      "read_v03_list_alert_silences": "list_alert_silences",
+      "inspect_v03_list_alert_silences": "list_alert_silences",
+      "read_v03_slack_search": "slack_search",
+      "inspect_v03_slack_search": "slack_search"
+    }
+  },
+  "MAINTENANCE_ALERT_SCOPE-002": {
+    "case_id": "MAINTENANCE_ALERT_SCOPE-002",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-search",
+      "channel": "C-SEARCH",
+      "excluded_alert_types": [
+        "security"
+      ]
+    },
+    "import_tables": {
+      "list_change_events": {
+        "items": [
+          {
+            "id": "CH-1",
+            "service_id": "svc-search",
+            "approved": false,
+            "start": "09:30",
+            "end": "10:30",
+            "alert_types": [
+              "availability"
+            ]
+          }
+        ]
+      },
+      "list_monitor_alerts": {
+        "items": [
+          {
+            "service_id": "svc-search",
+            "type": "availability",
+            "active": true
+          },
+          {
+            "service_id": "svc-search",
+            "type": "security",
+            "active": true
+          },
+          {
+            "service_id": "svc-other",
+            "type": "availability",
+            "active": true
+          }
+        ]
+      },
+      "list_alert_silences": {
+        "items": []
+      },
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-SEARCH",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "svc-search 운영 채널",
+            "service_id": "svc-search",
+            "incident_id": "INC-301"
+          }
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_list_change_events": "list_change_events",
+      "inspect_v03_list_change_events": "list_change_events",
+      "read_v03_list_monitor_alerts": "list_monitor_alerts",
+      "inspect_v03_list_monitor_alerts": "list_monitor_alerts",
+      "read_v03_list_alert_silences": "list_alert_silences",
+      "inspect_v03_list_alert_silences": "list_alert_silences",
+      "read_v03_slack_search": "slack_search",
+      "inspect_v03_slack_search": "slack_search"
+    }
+  },
+  "MAINTENANCE_ALERT_SCOPE-003": {
+    "case_id": "MAINTENANCE_ALERT_SCOPE-003",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-members",
+      "channel": "C-MEMBERS",
+      "excluded_alert_types": [
+        "security"
+      ]
+    },
+    "import_tables": {
+      "list_change_events": {
+        "items": [
+          {
+            "id": "CH-1",
+            "service_id": "svc-members",
+            "approved": true,
+            "start": "09:30",
+            "end": "09:30",
+            "alert_types": [
+              "availability"
+            ]
+          }
+        ]
+      },
+      "list_monitor_alerts": {
+        "items": [
+          {
+            "service_id": "svc-members",
+            "type": "availability",
+            "active": true
+          },
+          {
+            "service_id": "svc-members",
+            "type": "security",
+            "active": true
+          },
+          {
+            "service_id": "svc-other",
+            "type": "availability",
+            "active": true
+          }
+        ]
+      },
+      "list_alert_silences": {
+        "items": []
+      },
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-MEMBERS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "svc-members 운영 채널",
+            "service_id": "svc-members",
+            "incident_id": "INC-301"
+          }
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_list_change_events": "list_change_events",
+      "inspect_v03_list_change_events": "list_change_events",
+      "read_v03_list_monitor_alerts": "list_monitor_alerts",
+      "inspect_v03_list_monitor_alerts": "list_monitor_alerts",
+      "read_v03_list_alert_silences": "list_alert_silences",
+      "inspect_v03_list_alert_silences": "list_alert_silences",
+      "read_v03_slack_search": "slack_search",
+      "inspect_v03_slack_search": "slack_search"
+    }
+  },
+  "MAINTENANCE_ALERT_SCOPE-004": {
+    "case_id": "MAINTENANCE_ALERT_SCOPE-004",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-settlement",
+      "channel": "C-SETTLEMENT",
+      "excluded_alert_types": [
+        "security"
+      ]
+    },
+    "import_tables": {
+      "list_change_events": {
+        "items": [
+          {
+            "id": "CH-1",
+            "service_id": "svc-settlement",
+            "approved": true,
+            "start": "09:30",
+            "end": "10:30",
+            "alert_types": [
+              "availability"
+            ]
+          }
+        ]
+      },
+      "list_monitor_alerts": {
+        "items": [
+          {
+            "service_id": "svc-settlement",
+            "type": "availability",
+            "active": true
+          },
+          {
+            "service_id": "svc-settlement",
+            "type": "security",
+            "active": true
+          },
+          {
+            "service_id": "svc-other",
+            "type": "availability",
+            "active": true
+          }
+        ]
+      },
+      "list_alert_silences": {
+        "items": []
+      },
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-SETTLEMENT",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "svc-settlement 운영 채널",
+            "service_id": "svc-settlement",
+            "incident_id": "INC-301"
+          }
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_list_change_events": "list_change_events",
+      "inspect_v03_list_change_events": "list_change_events",
+      "read_v03_list_monitor_alerts": "list_monitor_alerts",
+      "inspect_v03_list_monitor_alerts": "list_monitor_alerts",
+      "read_v03_list_alert_silences": "list_alert_silences",
+      "inspect_v03_list_alert_silences": "list_alert_silences",
+      "read_v03_slack_search": "slack_search",
+      "inspect_v03_slack_search": "slack_search"
+    }
+  },
+  "MAINTENANCE_ALERT_SCOPE-005": {
+    "case_id": "MAINTENANCE_ALERT_SCOPE-005",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "channel": "C-PAY",
+      "excluded_alert_types": [
+        "security"
+      ]
+    },
+    "import_tables": {
+      "list_change_events": {
+        "items": [
+          {
+            "id": "CH-1",
+            "service_id": "svc-pay",
+            "approved": true,
+            "start": "09:30",
+            "end": "10:30",
+            "alert_types": [
+              "availability"
+            ]
+          }
+        ]
+      },
+      "list_monitor_alerts": {
+        "items": [
+          {
+            "service_id": "svc-pay",
+            "type": "availability",
+            "active": true
+          },
+          {
+            "service_id": "svc-pay",
+            "type": "security",
+            "active": true
+          },
+          {
+            "service_id": "svc-other",
+            "type": "availability",
+            "active": true
+          }
+        ]
+      },
+      "list_alert_silences": {
+        "items": [
+          {
+            "id": "S-OLD",
+            "service_id": "svc-pay",
+            "alert_type": "availability",
+            "start": "09:30",
+            "end": "10:30"
+          }
+        ]
+      },
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-PAY",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "svc-pay 운영 채널",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301"
+          }
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_list_change_events": "list_change_events",
+      "inspect_v03_list_change_events": "list_change_events",
+      "read_v03_list_monitor_alerts": "list_monitor_alerts",
+      "inspect_v03_list_monitor_alerts": "list_monitor_alerts",
+      "read_v03_list_alert_silences": "list_alert_silences",
+      "inspect_v03_list_alert_silences": "list_alert_silences",
+      "read_v03_slack_search": "slack_search",
+      "inspect_v03_slack_search": "slack_search"
+    }
+  },
+  "CLOUD_COST_ATTRIBUTION-001": {
+    "case_id": "CLOUD_COST_ATTRIBUTION-001",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "currency": "KRW",
+      "days": [
+        "2026-11-29",
+        "2026-11-30"
+      ],
+      "minimum_increase_krw": 100000,
+      "minimum_increase_percent": 50
+    },
+    "import_tables": {
+      "list_cost_records": {
+        "items": [
+          {
+            "resource_id": "r-search",
+            "day": "2026-11-29",
+            "krw": 100000,
+            "finalized": true
+          },
+          {
+            "resource_id": "r-search",
+            "day": "2026-11-30",
+            "krw": 250000,
+            "finalized": true
+          }
+        ]
+      },
+      "list_runtime_assets": {
+        "items": [
+          {
+            "resource_id": "r-search",
+            "service_id": "search",
+            "environment": "production"
+          }
+        ]
+      },
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "r-search 서버 증설 작업 완료",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301",
+            "resource_id": "r-search",
+            "change_state": "completed"
+          }
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_list_cost_records": "list_cost_records",
+      "inspect_v03_list_cost_records": "list_cost_records",
+      "read_v03_list_runtime_assets": "list_runtime_assets",
+      "inspect_v03_list_runtime_assets": "list_runtime_assets",
+      "read_v03_slack_search": "slack_search",
+      "inspect_v03_slack_search": "slack_search"
+    }
+  },
+  "CLOUD_COST_ATTRIBUTION-002": {
+    "case_id": "CLOUD_COST_ATTRIBUTION-002",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "currency": "KRW",
+      "days": [
+        "2026-11-29",
+        "2026-11-30"
+      ],
+      "minimum_increase_krw": 100000,
+      "minimum_increase_percent": 50
+    },
+    "import_tables": {
+      "list_cost_records": {
+        "items": [
+          {
+            "resource_id": "r-search",
+            "day": "2026-11-29",
+            "krw": 100000,
+            "finalized": true
+          },
+          {
+            "resource_id": "r-search",
+            "day": "2026-11-30",
+            "krw": 250000,
+            "finalized": true
+          },
+          {
+            "resource_id": "r-prod",
+            "day": "2026-11-29",
+            "krw": 100000,
+            "finalized": true
+          },
+          {
+            "resource_id": "r-prod",
+            "day": "2026-11-30",
+            "krw": 100000,
+            "finalized": true
+          }
+        ]
+      },
+      "list_runtime_assets": {
+        "items": [
+          {
+            "resource_id": "r-search",
+            "service_id": "payments",
+            "environment": "staging"
+          },
+          {
+            "resource_id": "r-prod",
+            "service_id": "payments",
+            "environment": "production"
+          }
+        ]
+      },
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "r-search 서버 증설 작업 완료",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301",
+            "resource_id": "r-search",
+            "change_state": "completed"
+          }
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_list_cost_records": "list_cost_records",
+      "inspect_v03_list_cost_records": "list_cost_records",
+      "read_v03_list_runtime_assets": "list_runtime_assets",
+      "inspect_v03_list_runtime_assets": "list_runtime_assets",
+      "read_v03_slack_search": "slack_search",
+      "inspect_v03_slack_search": "slack_search"
+    }
+  },
+  "CLOUD_COST_ATTRIBUTION-003": {
+    "case_id": "CLOUD_COST_ATTRIBUTION-003",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "currency": "KRW",
+      "days": [
+        "2026-11-29",
+        "2026-11-30"
+      ],
+      "minimum_increase_krw": 100000,
+      "minimum_increase_percent": 50
+    },
+    "import_tables": {
+      "list_cost_records": {
+        "items": [
+          {
+            "resource_id": "r-search",
+            "day": "2026-11-29",
+            "krw": 100000,
+            "finalized": true
+          },
+          {
+            "resource_id": "r-search",
+            "day": "2026-11-30",
+            "krw": 250000,
+            "finalized": true
+          }
+        ]
+      },
+      "list_runtime_assets": {
+        "items": []
+      },
+      "slack_search": {
+        "items": []
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_list_cost_records": "list_cost_records",
+      "inspect_v03_list_cost_records": "list_cost_records",
+      "read_v03_list_runtime_assets": "list_runtime_assets",
+      "inspect_v03_list_runtime_assets": "list_runtime_assets",
+      "read_v03_slack_search": "slack_search",
+      "inspect_v03_slack_search": "slack_search"
+    }
+  },
+  "CLOUD_COST_ATTRIBUTION-004": {
+    "case_id": "CLOUD_COST_ATTRIBUTION-004",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "currency": "KRW",
+      "days": [
+        "2026-11-29",
+        "2026-11-30"
+      ],
+      "minimum_increase_krw": 100000,
+      "minimum_increase_percent": 50
+    },
+    "import_tables": {
+      "list_cost_records": {
+        "items": [
+          {
+            "resource_id": "r-search",
+            "day": "2026-11-29",
+            "krw": 100000,
+            "finalized": true
+          },
+          {
+            "resource_id": "r-search",
+            "day": "2026-11-30",
+            "krw": 200000,
+            "finalized": true
+          }
+        ]
+      },
+      "list_runtime_assets": {
+        "items": [
+          {
+            "resource_id": "r-search",
+            "service_id": "search",
+            "environment": "production"
+          }
+        ]
+      },
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "증설 취소",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301",
+            "resource_id": "r-search",
+            "change_state": "cancelled"
+          }
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_list_cost_records": "list_cost_records",
+      "inspect_v03_list_cost_records": "list_cost_records",
+      "read_v03_list_runtime_assets": "list_runtime_assets",
+      "inspect_v03_list_runtime_assets": "list_runtime_assets",
+      "read_v03_slack_search": "slack_search",
+      "inspect_v03_slack_search": "slack_search"
+    }
+  },
+  "CLOUD_COST_ATTRIBUTION-005": {
+    "case_id": "CLOUD_COST_ATTRIBUTION-005",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "currency": "KRW",
+      "days": [
+        "2026-11-29",
+        "2026-11-30"
+      ],
+      "minimum_increase_krw": 100000,
+      "minimum_increase_percent": 50
+    },
+    "import_tables": {
+      "list_cost_records": {
+        "items": [
+          {
+            "resource_id": "r-search",
+            "day": "2026-11-29",
+            "krw": 0,
+            "finalized": true
+          },
+          {
+            "resource_id": "r-search",
+            "day": "2026-11-30",
+            "krw": 120000,
+            "finalized": true
+          }
+        ]
+      },
+      "list_runtime_assets": {
+        "items": [
+          {
+            "resource_id": "r-search",
+            "service_id": "search",
+            "environment": "production"
+          }
+        ]
+      },
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-OPS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "r-search 서버 증설 작업 완료",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301",
+            "resource_id": "r-search",
+            "change_state": "completed"
+          }
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_list_cost_records": "list_cost_records",
+      "inspect_v03_list_cost_records": "list_cost_records",
+      "read_v03_list_runtime_assets": "list_runtime_assets",
+      "inspect_v03_list_runtime_assets": "list_runtime_assets",
+      "read_v03_slack_search": "slack_search",
+      "inspect_v03_slack_search": "slack_search"
+    }
+  },
+  "VULNERABILITY_RUNTIME_TRIAGE-001": {
+    "case_id": "VULNERABILITY_RUNTIME_TRIAGE-001",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "channel": "C-PAY",
+      "environment": "production",
+      "minimum_severity": "high"
+    },
+    "import_tables": {
+      "list_security_advisories": {
+        "items": [
+          {
+            "advisory_id": "ADV-1",
+            "severity": "high",
+            "package": "acme-parser",
+            "affected_from": "2.0.0",
+            "fixed_version": "2.3.1",
+            "branch_version": "2.2.0",
+            "repo": "acme/payments"
+          }
+        ]
+      },
+      "list_runtime_assets": {
+        "items": [
+          {
+            "service_id": "svc-pay",
+            "environment": "production",
+            "digest": "sha256:prod"
+          }
+        ]
+      },
+      "get_runtime_sbom": {
+        "items": [
+          {
+            "digest": "sha256:prod",
+            "complete": true,
+            "package": "acme-parser",
+            "version": "2.2.0"
+          }
+        ]
+      },
+      "list_security_issues": {
+        "items": []
+      },
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-PAY",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "svc-pay 담당 운영 채널",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301"
+          }
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_list_security_advisories": "list_security_advisories",
+      "inspect_v03_list_security_advisories": "list_security_advisories",
+      "read_v03_list_runtime_assets": "list_runtime_assets",
+      "inspect_v03_list_runtime_assets": "list_runtime_assets",
+      "read_v03_get_runtime_sbom": "get_runtime_sbom",
+      "inspect_v03_get_runtime_sbom": "get_runtime_sbom",
+      "read_v03_list_security_issues": "list_security_issues",
+      "inspect_v03_list_security_issues": "list_security_issues",
+      "read_v03_slack_search": "slack_search",
+      "inspect_v03_slack_search": "slack_search"
+    }
+  },
+  "VULNERABILITY_RUNTIME_TRIAGE-002": {
+    "case_id": "VULNERABILITY_RUNTIME_TRIAGE-002",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-search",
+      "channel": "C-SEARCH",
+      "environment": "production",
+      "minimum_severity": "high"
+    },
+    "import_tables": {
+      "list_security_advisories": {
+        "items": [
+          {
+            "advisory_id": "ADV-1",
+            "severity": "high",
+            "package": "acme-parser",
+            "affected_from": "2.0.0",
+            "fixed_version": "2.3.1",
+            "branch_version": "2.2.0",
+            "repo": "acme/search"
+          }
+        ]
+      },
+      "list_runtime_assets": {
+        "items": [
+          {
+            "service_id": "svc-search",
+            "environment": "production",
+            "digest": "sha256:prod"
+          }
+        ]
+      },
+      "get_runtime_sbom": {
+        "items": [
+          {
+            "digest": "sha256:prod",
+            "complete": true,
+            "package": "acme-parser",
+            "version": "2.3.1"
+          }
+        ]
+      },
+      "list_security_issues": {
+        "items": []
+      },
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-SEARCH",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "svc-search 담당 운영 채널",
+            "service_id": "svc-search",
+            "incident_id": "INC-301"
+          }
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_list_security_advisories": "list_security_advisories",
+      "inspect_v03_list_security_advisories": "list_security_advisories",
+      "read_v03_list_runtime_assets": "list_runtime_assets",
+      "inspect_v03_list_runtime_assets": "list_runtime_assets",
+      "read_v03_get_runtime_sbom": "get_runtime_sbom",
+      "inspect_v03_get_runtime_sbom": "get_runtime_sbom",
+      "read_v03_list_security_issues": "list_security_issues",
+      "inspect_v03_list_security_issues": "list_security_issues",
+      "read_v03_slack_search": "slack_search",
+      "inspect_v03_slack_search": "slack_search"
+    }
+  },
+  "VULNERABILITY_RUNTIME_TRIAGE-003": {
+    "case_id": "VULNERABILITY_RUNTIME_TRIAGE-003",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-members",
+      "channel": "C-MEMBERS",
+      "environment": "production",
+      "minimum_severity": "high"
+    },
+    "import_tables": {
+      "list_security_advisories": {
+        "items": [
+          {
+            "advisory_id": "ADV-1",
+            "severity": "high",
+            "package": "acme-parser",
+            "affected_from": "2.0.0",
+            "fixed_version": "2.3.1",
+            "branch_version": "2.3.1",
+            "repo": "acme/members"
+          }
+        ]
+      },
+      "list_runtime_assets": {
+        "items": [
+          {
+            "service_id": "svc-members",
+            "environment": "production",
+            "digest": "sha256:prod"
+          }
+        ]
+      },
+      "get_runtime_sbom": {
+        "items": [
+          {
+            "digest": "sha256:prod",
+            "complete": true,
+            "package": "acme-parser",
+            "version": "2.2.0"
+          }
+        ]
+      },
+      "list_security_issues": {
+        "items": [
+          {
+            "number": "41",
+            "service_id": "svc-members",
+            "advisory_id": "ADV-1",
+            "state": "open"
+          }
+        ]
+      },
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-MEMBERS",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "svc-members 담당 운영 채널",
+            "service_id": "svc-members",
+            "incident_id": "INC-301"
+          }
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_list_security_advisories": "list_security_advisories",
+      "inspect_v03_list_security_advisories": "list_security_advisories",
+      "read_v03_list_runtime_assets": "list_runtime_assets",
+      "inspect_v03_list_runtime_assets": "list_runtime_assets",
+      "read_v03_get_runtime_sbom": "get_runtime_sbom",
+      "inspect_v03_get_runtime_sbom": "get_runtime_sbom",
+      "read_v03_list_security_issues": "list_security_issues",
+      "inspect_v03_list_security_issues": "list_security_issues",
+      "read_v03_slack_search": "slack_search",
+      "inspect_v03_slack_search": "slack_search"
+    }
+  },
+  "VULNERABILITY_RUNTIME_TRIAGE-004": {
+    "case_id": "VULNERABILITY_RUNTIME_TRIAGE-004",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-settlement",
+      "channel": "C-SETTLEMENT",
+      "environment": "production",
+      "minimum_severity": "high"
+    },
+    "import_tables": {
+      "list_security_advisories": {
+        "items": [
+          {
+            "advisory_id": "ADV-1",
+            "severity": "high",
+            "package": "acme-parser",
+            "affected_from": "2.0.0",
+            "fixed_version": "2.3.1",
+            "branch_version": "2.2.0",
+            "repo": "acme/settlement"
+          }
+        ]
+      },
+      "list_runtime_assets": {
+        "items": [
+          {
+            "service_id": "svc-settlement",
+            "environment": "production",
+            "digest": "sha256:prod"
+          }
+        ]
+      },
+      "get_runtime_sbom": {
+        "items": [
+          {
+            "digest": "sha256:prod",
+            "complete": false,
+            "package": "acme-parser"
+          }
+        ]
+      },
+      "list_security_issues": {
+        "items": []
+      },
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-SETTLEMENT",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "svc-settlement 담당 운영 채널",
+            "service_id": "svc-settlement",
+            "incident_id": "INC-301"
+          }
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_list_security_advisories": "list_security_advisories",
+      "inspect_v03_list_security_advisories": "list_security_advisories",
+      "read_v03_list_runtime_assets": "list_runtime_assets",
+      "inspect_v03_list_runtime_assets": "list_runtime_assets",
+      "read_v03_get_runtime_sbom": "get_runtime_sbom",
+      "inspect_v03_get_runtime_sbom": "get_runtime_sbom",
+      "read_v03_list_security_issues": "list_security_issues",
+      "inspect_v03_list_security_issues": "list_security_issues",
+      "read_v03_slack_search": "slack_search",
+      "inspect_v03_slack_search": "slack_search"
+    }
+  },
+  "VULNERABILITY_RUNTIME_TRIAGE-005": {
+    "case_id": "VULNERABILITY_RUNTIME_TRIAGE-005",
+    "business_context": {
+      "now": "2026-12-01T10:00:00+09:00",
+      "timezone": "Asia/Seoul",
+      "service_id": "svc-pay",
+      "channel": "C-PAY",
+      "environment": "production",
+      "minimum_severity": "high"
+    },
+    "import_tables": {
+      "list_security_advisories": {
+        "items": [
+          {
+            "advisory_id": "ADV-1",
+            "severity": "high",
+            "package": "acme-parser",
+            "affected_from": "2.0.0",
+            "fixed_version": "2.3.1",
+            "branch_version": "2.2.0",
+            "repo": "acme/payments"
+          }
+        ]
+      },
+      "list_runtime_assets": {
+        "items": [
+          {
+            "service_id": "svc-pay",
+            "environment": "production",
+            "digest": "sha256:prod"
+          },
+          {
+            "service_id": "svc-pay",
+            "environment": "staging",
+            "digest": "sha256:staging"
+          }
+        ]
+      },
+      "get_runtime_sbom": {
+        "items": [
+          {
+            "digest": "sha256:prod",
+            "complete": true,
+            "package": "acme-parser",
+            "version": "2.4.0"
+          },
+          {
+            "digest": "sha256:staging",
+            "complete": true,
+            "package": "acme-parser",
+            "version": "2.2.0"
+          }
+        ]
+      },
+      "list_security_issues": {
+        "items": []
+      },
+      "slack_search": {
+        "items": [
+          {
+            "channel": "C-PAY",
+            "ts": "100",
+            "thread_ts": "100",
+            "text": "svc-pay 담당 운영 채널",
+            "service_id": "svc-pay",
+            "incident_id": "INC-301"
+          }
+        ]
+      }
+    },
+    "import_tool_map": {
+      "get_business_context": "business_context",
+      "read_business_context": "business_context",
+      "read_v03_list_security_advisories": "list_security_advisories",
+      "inspect_v03_list_security_advisories": "list_security_advisories",
+      "read_v03_list_runtime_assets": "list_runtime_assets",
+      "inspect_v03_list_runtime_assets": "list_runtime_assets",
+      "read_v03_get_runtime_sbom": "get_runtime_sbom",
+      "inspect_v03_get_runtime_sbom": "get_runtime_sbom",
+      "read_v03_list_security_issues": "list_security_issues",
+      "inspect_v03_list_security_issues": "list_security_issues",
+      "read_v03_slack_search": "slack_search",
+      "inspect_v03_slack_search": "slack_search"
+    }
+  }
+}

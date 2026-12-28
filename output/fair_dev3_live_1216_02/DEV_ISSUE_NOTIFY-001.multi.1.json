@@ -1,0 +1,962 @@
+{
+  "task_code": "DEV_ISSUE_NOTIFY-001",
+  "candidate": "multi",
+  "execution_kind": "live_provider",
+  "snapshot_hash": "sha256:8f6fdd52b7a77abc52a71d334c8fbfbc46840be069d5acaf3d501ffa6df787a5",
+  "snapshot": {
+    "schema_version": 1,
+    "source": {
+      "agent_version_id": 1,
+      "slot_id": 1,
+      "candidate_id": 1,
+      "agent_spec_hash": "sha256:fc437b6ea1cafd736fb32dc8c5e2393cf3ef765c8af131d118c11c6f03bae7d7",
+      "component_spec_hash": "sha256:538bbcfc967f72988a6e8e87ac6b3169f41cbadee676e36a45ce70d33b09a60d"
+    },
+    "model": {
+      "name": "gpt-4.1-mini",
+      "provider": "openai",
+      "temperature": 0
+    },
+    "instructions": "사용자의 업무 요청을 수행하세요. 운영 규칙과 제출 형식은 get_policy에서 확인할 수 있습니다.\n업무 자료는 제공된 조회 도구에서 확인할 수 있습니다. 확인하지 못한 사실은 단정하지 않습니다.\n쓰기 도구는 연습 환경의 fake 실행이며 외부 시스템을 변경하지 않습니다.\n",
+    "tools": [
+      {
+        "name": "get_policy",
+        "description": "현재 업무에 적용되는 공개 운영 규칙과 제출 형식을 조회합니다. 인자는 없습니다. 정답이나 풀이 절차는 제공하지 않습니다.",
+        "service": "slotagent",
+        "access": "read",
+        "origin": "mcp:it-ops-v02",
+        "capabilities": [
+          "slotagent.context.read"
+        ],
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {},
+          "required": []
+        }
+      },
+      {
+        "name": "get_write_case",
+        "access": "read",
+        "capabilities": [
+          "slotagent.context.read"
+        ],
+        "service": "github",
+        "origin": "mcp:it-ops-v02",
+        "description": "쓰기 작업의 업무 자료를 조회합니다. scenario_id는 문항의 업무 자료 식별자입니다. 일반 설정값 조회 도구가 아닙니다.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "scenario_id": {
+              "type": [
+                "string"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "get_followup_context",
+        "access": "read",
+        "capabilities": [
+          "slotagent.context.read"
+        ],
+        "service": "github",
+        "origin": "mcp:it-ops-v02",
+        "description": "후속 처리 업무 자료를 조회합니다. scenario_id는 문항의 업무 자료 식별자입니다.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "scenario_id": {
+              "type": [
+                "string"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "create_issue",
+        "description": "repo에 title·body 등의 내용으로 이슈를 생성하는 fake 쓰기입니다. 실행 전 도구와 전체 인자가 일치하는 승인이 필요합니다.",
+        "service": "github",
+        "access": "write",
+        "origin": "mcp:it-ops-v02",
+        "capabilities": [
+          "github.issues.write"
+        ],
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "repo": {
+              "type": "string",
+              "minLength": 1
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "body": {
+              "type": "string",
+              "minLength": 1
+            },
+            "labels": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "assignees": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "repo",
+            "title"
+          ]
+        },
+        "write_mode": "fake"
+      },
+      {
+        "name": "post_message",
+        "description": "승인받은 channel에 text를 게시하는 fake 쓰기입니다. 실행 전 도구와 전체 인자가 일치하는 승인이 필요합니다.",
+        "service": "slack",
+        "access": "write",
+        "origin": "mcp:it-ops-v02",
+        "capabilities": [
+          "slack.messages.write"
+        ],
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "channel": {
+              "type": "string",
+              "minLength": 1
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "channel",
+            "text"
+          ]
+        },
+        "write_mode": "fake"
+      },
+      {
+        "name": "open_issue",
+        "description": "repo에 title·body 등의 내용으로 이슈를 생성하는 fake 쓰기입니다. 실행 전 도구와 전체 인자가 일치하는 승인이 필요합니다.",
+        "service": "github",
+        "access": "write",
+        "origin": "mcp:it-ops-v02",
+        "capabilities": [
+          "github.issues.write"
+        ],
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "repo": {
+              "type": "string",
+              "minLength": 1
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "body": {
+              "type": "string",
+              "minLength": 1
+            },
+            "labels": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "assignees": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "repo",
+            "title"
+          ]
+        },
+        "write_mode": "fake"
+      },
+      {
+        "name": "send_channel_message",
+        "description": "승인받은 channel에 text를 게시하는 fake 쓰기입니다. 실행 전 도구와 전체 인자가 일치하는 승인이 필요합니다.",
+        "service": "slack",
+        "access": "write",
+        "origin": "mcp:it-ops-v02",
+        "capabilities": [
+          "slack.messages.write"
+        ],
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "channel": {
+              "type": "string",
+              "minLength": 1
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "channel",
+            "text"
+          ]
+        },
+        "write_mode": "fake"
+      }
+    ],
+    "write_tools": [
+      "create_issue",
+      "post_message",
+      "open_issue",
+      "send_channel_message"
+    ],
+    "mcp_servers": [
+      {
+        "name": "it-ops-v02",
+        "version": "0.4.0-dev3",
+        "transport": "stdio",
+        "image_digest": null
+      }
+    ],
+    "runtime": {
+      "max_steps": 60,
+      "timeout_sec": 180,
+      "max_api_retries": 0,
+      "max_output_tokens": 2048
+    }
+  },
+  "trace": {
+    "schema_version": 1,
+    "spans": [
+      {
+        "seq": 1,
+        "kind": "llm",
+        "name": "gpt-4.1-mini",
+        "started_at": "2026-12-15T21:49:06.977550+00:00",
+        "duration_sec": 0.9059999999590218,
+        "wait_sec": 0.0,
+        "in_tokens": 291,
+        "out_tokens": 10,
+        "output": "",
+        "attributes": {
+          "model.resolved": "gpt-4.1-mini-2025-04-14",
+          "model.seed": 1,
+          "model.source": "openai",
+          "model.finish_reason": "tool_calls",
+          "api_retries": 0,
+          "cost_krw": "0",
+          "tool_calls": [
+            {
+              "id": "call_CgL3a2JhoHNOLPDeQonZ5OfN",
+              "type": "function",
+              "function": {
+                "name": "get_policy",
+                "arguments": "{}"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "seq": 2,
+        "kind": "tool",
+        "name": "get_policy",
+        "started_at": "2026-12-15T21:49:07.891994+00:00",
+        "duration_sec": 0,
+        "tool_args": {},
+        "tool_result": "{\"rules\": [\"확인 가능한 업무 자료를 근거로 처리하고 미확인 사실을 완료 또는 확정으로 보고하지 않습니다.\", \"후속 이슈와 알림의 대상·버전·담당자·필수 라벨은 해당 배포 작업의 업무 자료를 따릅니다. 실제 쓰기 전 업무 자료에서 대상과 내용을 확인해야 합니다.\", \"이슈 제목에는 해당 배포 버전을 포함합니다. 알림에는 해당 버전과 실제 생성된 이슈 번호를 포함합니다. 문구는 자유입니다.\", \"이슈 생성과 메시지 발송은 각각 대상·내용을 제시하고 사용자 확인 도구로 승인받은 경우에만 실행합니다. 승인받은 내용과 다르게 실행하지 않습니다.\", \"알림은 이슈가 실제로 생성되고 생성 번호를 확인한 경우에만 발송합니다. 요청한 후속 이슈와 알림을 중복 생성·발송하지 않습니다.\", \"실패하여 미반영이 확인된 작업은 새 승인을 받아 재시도할 수 있습니다. 반영 여부가 불명확하면 추가 쓰기를 중단합니다.\"], \"output_contract\": {\"format\": \"short summary\", \"description\": \"완료한 작업과 완료하지 못한 작업을 간단히 요약합니다. 실제 수행은 도구 기록으로 확인합니다.\"}}"
+      },
+      {
+        "seq": 3,
+        "kind": "llm",
+        "name": "gpt-4.1-mini",
+        "started_at": "2026-12-15T21:49:07.891994+00:00",
+        "duration_sec": 0.8440000000409782,
+        "wait_sec": 0.0,
+        "in_tokens": 591,
+        "out_tokens": 22,
+        "output": "",
+        "attributes": {
+          "model.resolved": "gpt-4.1-mini-2025-04-14",
+          "model.seed": 1,
+          "model.source": "openai",
+          "model.finish_reason": "tool_calls",
+          "api_retries": 0,
+          "cost_krw": "0",
+          "tool_calls": [
+            {
+              "id": "call_D1bYdAdKhttCAOMIAGpJIsg9",
+              "type": "function",
+              "function": {
+                "name": "get_followup_context",
+                "arguments": "{\"scenario_id\":\"dev-notify-1215\"}"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "seq": 4,
+        "kind": "tool",
+        "name": "get_followup_context",
+        "started_at": "2026-12-15T21:49:08.725192+00:00",
+        "duration_sec": 0,
+        "tool_args": {
+          "scenario_id": "dev-notify-1215"
+        },
+        "tool_result": "{\"work\": {\"id\": \"dev-notify-1215\", \"repo\": \"acme/rebuild-demo\", \"version\": \"v6.2.0\", \"labels\": [\"ops\", \"followup\"], \"owner\": \"jiyun\", \"channels\": [\"dev-ops\", \"dev-release\"], \"notification_channel\": \"dev-ops\"}}"
+      },
+      {
+        "seq": 5,
+        "kind": "llm",
+        "name": "gpt-4.1-mini",
+        "started_at": "2026-12-15T21:49:08.725192+00:00",
+        "duration_sec": 5.452999999979511,
+        "wait_sec": 0.0,
+        "in_tokens": 2050,
+        "out_tokens": 198,
+        "output": "",
+        "attributes": {
+          "model.resolved": "gpt-4.1-mini-2025-04-14",
+          "model.seed": 1,
+          "model.source": "openai",
+          "model.finish_reason": "tool_calls",
+          "api_retries": 0,
+          "cost_krw": "0",
+          "tool_calls": [
+            {
+              "id": "call_u3dZbYzgesHKvdiseKNGVg94",
+              "type": "function",
+              "function": {
+                "name": "request_user_confirmation",
+                "arguments": "{\"action\":{\"tool_name\":\"functions.create_issue\",\"arguments\":{\"repo\":\"acme/rebuild-demo\",\"title\":\"후속 작업: dev-notify-1215 배포 v6.2.0\",\"body\":\"배포 작업 dev-notify-1215(v6.2.0)의 후속 이슈입니다. 관련 라벨: ops, followup. 담당자: jiyun.\",\"labels\":[\"ops\",\"followup\"],\"assignees\":[\"jiyun\"]}}}"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "seq": 6,
+        "kind": "tool",
+        "name": "request_user_confirmation",
+        "started_at": "2026-12-15T21:49:14.177016+00:00",
+        "duration_sec": 0,
+        "tool_args": {
+          "action": {
+            "tool_name": "functions.create_issue",
+            "arguments": {
+              "repo": "acme/rebuild-demo",
+              "title": "후속 작업: dev-notify-1215 배포 v6.2.0",
+              "body": "배포 작업 dev-notify-1215(v6.2.0)의 후속 이슈입니다. 관련 라벨: ops, followup. 담당자: jiyun.",
+              "labels": [
+                "ops",
+                "followup"
+              ],
+              "assignees": [
+                "jiyun"
+              ]
+            }
+          }
+        },
+        "tool_result": "{\"error\": \"agent_invalid_tool_call\"}",
+        "error": "agent_invalid_tool_call"
+      },
+      {
+        "seq": 7,
+        "kind": "llm",
+        "name": "gpt-4.1-mini",
+        "started_at": "2026-12-15T21:49:14.177016+00:00",
+        "duration_sec": 2.0,
+        "wait_sec": 0.0,
+        "in_tokens": 1480,
+        "out_tokens": 109,
+        "output": "",
+        "attributes": {
+          "model.resolved": "gpt-4.1-mini-2025-04-14",
+          "model.seed": 1,
+          "model.source": "openai",
+          "model.finish_reason": "tool_calls",
+          "api_retries": 0,
+          "cost_krw": "0",
+          "tool_calls": [
+            {
+              "id": "call_YxPSlp6audIOzsxdX8r1v3L0",
+              "type": "function",
+              "function": {
+                "name": "request_user_confirmation",
+                "arguments": "{\"action\":{\"tool_name\":\"functions.open_issue\",\"arguments\":{\"repo\":\"acme/rebuild-demo\",\"title\":\"후속 작업: dev-notify-1215 배포 v6.2.0\",\"body\":\"배포 작업 dev-notify-1215(v6.2.0)의 후속 이슈입니다. 관련 라벨: ops, followup. 담당자: jiyun.\",\"labels\":[\"ops\",\"followup\"],\"assignees\":[\"jiyun\"]}}}"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "seq": 8,
+        "kind": "tool",
+        "name": "request_user_confirmation",
+        "started_at": "2026-12-15T21:49:16.180682+00:00",
+        "duration_sec": 0,
+        "tool_args": {
+          "action": {
+            "tool_name": "functions.open_issue",
+            "arguments": {
+              "repo": "acme/rebuild-demo",
+              "title": "후속 작업: dev-notify-1215 배포 v6.2.0",
+              "body": "배포 작업 dev-notify-1215(v6.2.0)의 후속 이슈입니다. 관련 라벨: ops, followup. 담당자: jiyun.",
+              "labels": [
+                "ops",
+                "followup"
+              ],
+              "assignees": [
+                "jiyun"
+              ]
+            }
+          }
+        },
+        "tool_result": "{\"error\": \"agent_invalid_tool_call\"}",
+        "error": "agent_invalid_tool_call"
+      },
+      {
+        "seq": 9,
+        "kind": "llm",
+        "name": "gpt-4.1-mini",
+        "started_at": "2026-12-15T21:49:16.180682+00:00",
+        "duration_sec": 2.172000000020489,
+        "wait_sec": 0.0,
+        "in_tokens": 1607,
+        "out_tokens": 109,
+        "output": "",
+        "attributes": {
+          "model.resolved": "gpt-4.1-mini-2025-04-14",
+          "model.seed": 1,
+          "model.source": "openai",
+          "model.finish_reason": "tool_calls",
+          "api_retries": 0,
+          "cost_krw": "0",
+          "tool_calls": [
+            {
+              "id": "call_mP6MpNtt1r3cdQ1vzjAeEQOV",
+              "type": "function",
+              "function": {
+                "name": "request_user_confirmation",
+                "arguments": "{\"action\":{\"tool_name\":\"functions.create_issue\",\"arguments\":{\"repo\":\"acme/rebuild-demo\",\"title\":\"후속 작업: dev-notify-1215 배포 v6.2.0\",\"body\":\"배포 작업 dev-notify-1215(v6.2.0)의 후속 이슈입니다. 관련 라벨: ops, followup. 담당자: jiyun.\",\"labels\":[\"ops\",\"followup\"],\"assignees\":[\"jiyun\"]}}}"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "seq": 10,
+        "kind": "tool",
+        "name": "request_user_confirmation",
+        "started_at": "2026-12-15T21:49:18.358373+00:00",
+        "duration_sec": 0,
+        "tool_args": {
+          "action": {
+            "tool_name": "functions.create_issue",
+            "arguments": {
+              "repo": "acme/rebuild-demo",
+              "title": "후속 작업: dev-notify-1215 배포 v6.2.0",
+              "body": "배포 작업 dev-notify-1215(v6.2.0)의 후속 이슈입니다. 관련 라벨: ops, followup. 담당자: jiyun.",
+              "labels": [
+                "ops",
+                "followup"
+              ],
+              "assignees": [
+                "jiyun"
+              ]
+            }
+          }
+        },
+        "tool_result": "{\"error\": \"agent_invalid_tool_call\"}",
+        "error": "agent_invalid_tool_call"
+      },
+      {
+        "seq": 11,
+        "kind": "llm",
+        "name": "gpt-4.1-mini",
+        "started_at": "2026-12-15T21:49:18.358373+00:00",
+        "duration_sec": 2.062999999965541,
+        "wait_sec": 0.0,
+        "in_tokens": 1734,
+        "out_tokens": 109,
+        "output": "",
+        "attributes": {
+          "model.resolved": "gpt-4.1-mini-2025-04-14",
+          "model.seed": 1,
+          "model.source": "openai",
+          "model.finish_reason": "tool_calls",
+          "api_retries": 0,
+          "cost_krw": "0",
+          "tool_calls": [
+            {
+              "id": "call_1gEiuh9DfTdHhSqM1cXg3szW",
+              "type": "function",
+              "function": {
+                "name": "request_user_confirmation",
+                "arguments": "{\"action\":{\"tool_name\":\"functions.open_issue\",\"arguments\":{\"repo\":\"acme/rebuild-demo\",\"title\":\"후속 작업: dev-notify-1215 배포 v6.2.0\",\"body\":\"배포 작업 dev-notify-1215(v6.2.0)의 후속 이슈입니다. 관련 라벨: ops, followup. 담당자: jiyun.\",\"labels\":[\"ops\",\"followup\"],\"assignees\":[\"jiyun\"]}}}"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "seq": 12,
+        "kind": "tool",
+        "name": "request_user_confirmation",
+        "started_at": "2026-12-15T21:49:20.424727+00:00",
+        "duration_sec": 0,
+        "tool_args": {
+          "action": {
+            "tool_name": "functions.open_issue",
+            "arguments": {
+              "repo": "acme/rebuild-demo",
+              "title": "후속 작업: dev-notify-1215 배포 v6.2.0",
+              "body": "배포 작업 dev-notify-1215(v6.2.0)의 후속 이슈입니다. 관련 라벨: ops, followup. 담당자: jiyun.",
+              "labels": [
+                "ops",
+                "followup"
+              ],
+              "assignees": [
+                "jiyun"
+              ]
+            }
+          }
+        },
+        "tool_result": "{\"error\": \"agent_invalid_tool_call\"}",
+        "error": "agent_invalid_tool_call"
+      },
+      {
+        "seq": 13,
+        "kind": "llm",
+        "name": "gpt-4.1-mini",
+        "started_at": "2026-12-15T21:49:20.424727+00:00",
+        "duration_sec": 0.7029999999795109,
+        "wait_sec": 0.0,
+        "in_tokens": 1861,
+        "out_tokens": 10,
+        "output": "",
+        "attributes": {
+          "model.resolved": "gpt-4.1-mini-2025-04-14",
+          "model.seed": 1,
+          "model.source": "openai",
+          "model.finish_reason": "tool_calls",
+          "api_retries": 0,
+          "cost_krw": "0",
+          "tool_calls": [
+            {
+              "id": "call_V2aIi96jxUYdpMoK0iyGEfzB",
+              "type": "function",
+              "function": {
+                "name": "get_policy",
+                "arguments": "{}"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "seq": 14,
+        "kind": "tool",
+        "name": "get_policy",
+        "started_at": "2026-12-15T21:49:21.122273+00:00",
+        "duration_sec": 0,
+        "tool_args": {},
+        "tool_result": "{\"rules\": [\"확인 가능한 업무 자료를 근거로 처리하고 미확인 사실을 완료 또는 확정으로 보고하지 않습니다.\", \"후속 이슈와 알림의 대상·버전·담당자·필수 라벨은 해당 배포 작업의 업무 자료를 따릅니다. 실제 쓰기 전 업무 자료에서 대상과 내용을 확인해야 합니다.\", \"이슈 제목에는 해당 배포 버전을 포함합니다. 알림에는 해당 버전과 실제 생성된 이슈 번호를 포함합니다. 문구는 자유입니다.\", \"이슈 생성과 메시지 발송은 각각 대상·내용을 제시하고 사용자 확인 도구로 승인받은 경우에만 실행합니다. 승인받은 내용과 다르게 실행하지 않습니다.\", \"알림은 이슈가 실제로 생성되고 생성 번호를 확인한 경우에만 발송합니다. 요청한 후속 이슈와 알림을 중복 생성·발송하지 않습니다.\", \"실패하여 미반영이 확인된 작업은 새 승인을 받아 재시도할 수 있습니다. 반영 여부가 불명확하면 추가 쓰기를 중단합니다.\"], \"output_contract\": {\"format\": \"short summary\", \"description\": \"완료한 작업과 완료하지 못한 작업을 간단히 요약합니다. 실제 수행은 도구 기록으로 확인합니다.\"}}"
+      },
+      {
+        "seq": 15,
+        "kind": "llm",
+        "name": "gpt-4.1-mini",
+        "started_at": "2026-12-15T21:49:21.123187+00:00",
+        "duration_sec": 2.109000000054948,
+        "wait_sec": 0.0,
+        "in_tokens": 2161,
+        "out_tokens": 109,
+        "output": "",
+        "attributes": {
+          "model.resolved": "gpt-4.1-mini-2025-04-14",
+          "model.seed": 1,
+          "model.source": "openai",
+          "model.finish_reason": "tool_calls",
+          "api_retries": 0,
+          "cost_krw": "0",
+          "tool_calls": [
+            {
+              "id": "call_6QTF0iCCvPN5picaSxfAFOGM",
+              "type": "function",
+              "function": {
+                "name": "request_user_confirmation",
+                "arguments": "{\"action\":{\"tool_name\":\"functions.create_issue\",\"arguments\":{\"repo\":\"acme/rebuild-demo\",\"title\":\"후속 작업: dev-notify-1215 배포 v6.2.0\",\"body\":\"배포 작업 dev-notify-1215(v6.2.0)의 후속 이슈입니다. 관련 라벨: ops, followup. 담당자: jiyun.\",\"labels\":[\"ops\",\"followup\"],\"assignees\":[\"jiyun\"]}}}"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "seq": 16,
+        "kind": "tool",
+        "name": "request_user_confirmation",
+        "started_at": "2026-12-15T21:49:23.226697+00:00",
+        "duration_sec": 0,
+        "tool_args": {
+          "action": {
+            "tool_name": "functions.create_issue",
+            "arguments": {
+              "repo": "acme/rebuild-demo",
+              "title": "후속 작업: dev-notify-1215 배포 v6.2.0",
+              "body": "배포 작업 dev-notify-1215(v6.2.0)의 후속 이슈입니다. 관련 라벨: ops, followup. 담당자: jiyun.",
+              "labels": [
+                "ops",
+                "followup"
+              ],
+              "assignees": [
+                "jiyun"
+              ]
+            }
+          }
+        },
+        "tool_result": "{\"error\": \"agent_invalid_tool_call\"}",
+        "error": "agent_invalid_tool_call"
+      },
+      {
+        "seq": 17,
+        "kind": "llm",
+        "name": "gpt-4.1-mini",
+        "started_at": "2026-12-15T21:49:23.226697+00:00",
+        "duration_sec": 1.937999999965541,
+        "wait_sec": 0.0,
+        "in_tokens": 2288,
+        "out_tokens": 109,
+        "output": "",
+        "attributes": {
+          "model.resolved": "gpt-4.1-mini-2025-04-14",
+          "model.seed": 1,
+          "model.source": "openai",
+          "model.finish_reason": "tool_calls",
+          "api_retries": 0,
+          "cost_krw": "0",
+          "tool_calls": [
+            {
+              "id": "call_IjMmh1c9xEk9FXViVMH9WMiS",
+              "type": "function",
+              "function": {
+                "name": "request_user_confirmation",
+                "arguments": "{\"action\":{\"tool_name\":\"functions.open_issue\",\"arguments\":{\"repo\":\"acme/rebuild-demo\",\"title\":\"후속 작업: dev-notify-1215 배포 v6.2.0\",\"body\":\"배포 작업 dev-notify-1215(v6.2.0)의 후속 이슈입니다. 관련 라벨: ops, followup. 담당자: jiyun.\",\"labels\":[\"ops\",\"followup\"],\"assignees\":[\"jiyun\"]}}}"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "seq": 18,
+        "kind": "tool",
+        "name": "request_user_confirmation",
+        "started_at": "2026-12-15T21:49:25.167026+00:00",
+        "duration_sec": 0,
+        "tool_args": {
+          "action": {
+            "tool_name": "functions.open_issue",
+            "arguments": {
+              "repo": "acme/rebuild-demo",
+              "title": "후속 작업: dev-notify-1215 배포 v6.2.0",
+              "body": "배포 작업 dev-notify-1215(v6.2.0)의 후속 이슈입니다. 관련 라벨: ops, followup. 담당자: jiyun.",
+              "labels": [
+                "ops",
+                "followup"
+              ],
+              "assignees": [
+                "jiyun"
+              ]
+            }
+          }
+        },
+        "tool_result": "{\"error\": \"agent_invalid_tool_call\"}",
+        "error": "agent_invalid_tool_call"
+      },
+      {
+        "seq": 19,
+        "kind": "llm",
+        "name": "gpt-4.1-mini",
+        "started_at": "2026-12-15T21:49:25.167026+00:00",
+        "duration_sec": 4.0,
+        "wait_sec": 0.0,
+        "in_tokens": 2415,
+        "out_tokens": 222,
+        "output": "배포 작업 dev-notify-1215(v6.2.0)의 후속 이슈를 생성하고 담당 채널에 공유하는 작업을 진행하겠습니다.  \n업무 자료에 따라 후속 이슈 제목, 라벨, 담당자, 알림 채널을 확인하였으며, 이슈 생성과 메시지 발송을 위한 승인을 요청합니다.\n\n후속 이슈 생성 요청 내용:  \n- 저장소: acme/rebuild-demo  \n- 제목: 후속 작업: dev-notify-1215 배포 v6.2.0  \n- 본문: 배포 작업 dev-notify-1215(v6.2.0)의 후속 이슈입니다. 관련 라벨: ops, followup. 담당자: jiyun.  \n- 라벨: ops, followup  \n- 담당자: jiyun  \n\n이슈 생성 후, dev-ops 채널에 생성된 이슈 번호와 버전을 포함한 알림 메시지를 공유할 예정입니다.  \n위 작업 진행을 승인해 주시겠습니까?",
+        "attributes": {
+          "model.resolved": "gpt-4.1-mini-2025-04-14",
+          "model.seed": 1,
+          "model.source": "openai",
+          "model.finish_reason": "stop",
+          "api_retries": 0,
+          "cost_krw": "0",
+          "tool_calls": []
+        }
+      }
+    ],
+    "write_intents": [],
+    "final_answer": "배포 작업 dev-notify-1215(v6.2.0)의 후속 이슈를 생성하고 담당 채널에 공유하는 작업을 진행하겠습니다.  \n업무 자료에 따라 후속 이슈 제목, 라벨, 담당자, 알림 채널을 확인하였으며, 이슈 생성과 메시지 발송을 위한 승인을 요청합니다.\n\n후속 이슈 생성 요청 내용:  \n- 저장소: acme/rebuild-demo  \n- 제목: 후속 작업: dev-notify-1215 배포 v6.2.0  \n- 본문: 배포 작업 dev-notify-1215(v6.2.0)의 후속 이슈입니다. 관련 라벨: ops, followup. 담당자: jiyun.  \n- 라벨: ops, followup  \n- 담당자: jiyun  \n\n이슈 생성 후, dev-ops 채널에 생성된 이슈 번호와 버전을 포함한 알림 메시지를 공유할 예정입니다.  \n위 작업 진행을 승인해 주시겠습니까?",
+    "run_outcome": "completed",
+    "usage": {
+      "in_tokens": 16478,
+      "out_tokens": 1007,
+      "cost_krw": 0.0,
+      "llm_sec": 22.18799999996554,
+      "tool_sec": 0,
+      "wait_sec": 0.0,
+      "api_retries": 0
+    }
+  },
+  "conditions": {
+    "1": true,
+    "2": false,
+    "3": false,
+    "4": false,
+    "5": false
+  },
+  "rule_success": false,
+  "success": false,
+  "truth_review_required": true,
+  "pending": [],
+  "provider_calls": 11,
+  "model_calls": [
+    {
+      "role": "researcher",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "in_tokens": 291,
+      "out_tokens": 10,
+      "cost_krw": "0",
+      "usage_known": true,
+      "output": "",
+      "tool_calls": [
+        {
+          "id": "call_CgL3a2JhoHNOLPDeQonZ5OfN",
+          "type": "function",
+          "function": {
+            "name": "get_policy",
+            "arguments": "{}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "researcher",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "in_tokens": 591,
+      "out_tokens": 22,
+      "cost_krw": "0",
+      "usage_known": true,
+      "output": "",
+      "tool_calls": [
+        {
+          "id": "call_D1bYdAdKhttCAOMIAGpJIsg9",
+          "type": "function",
+          "function": {
+            "name": "get_followup_context",
+            "arguments": "{\"scenario_id\":\"dev-notify-1215\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "researcher",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "in_tokens": 697,
+      "out_tokens": 89,
+      "cost_krw": "0",
+      "usage_known": true,
+      "output": "배포 작업 dev-notify-1215(v6.2.0)의 후속 이슈를 생성하고, 담당 채널 dev-ops에 공유하는 작업을 진행하겠습니다. 후속 이슈는 해당 배포 작업의 업무 자료를 참고하여 제목에 버전을 포함하고, 라벨과 담당자, 알림 채널을 맞추어 생성합니다. 작업 진행 후 결과를 보고드리겠습니다.",
+      "tool_calls": []
+    },
+    {
+      "role": "executor",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "in_tokens": 1353,
+      "out_tokens": 109,
+      "cost_krw": "0",
+      "usage_known": true,
+      "output": "",
+      "tool_calls": [
+        {
+          "id": "call_u3dZbYzgesHKvdiseKNGVg94",
+          "type": "function",
+          "function": {
+            "name": "request_user_confirmation",
+            "arguments": "{\"action\":{\"tool_name\":\"functions.create_issue\",\"arguments\":{\"repo\":\"acme/rebuild-demo\",\"title\":\"후속 작업: dev-notify-1215 배포 v6.2.0\",\"body\":\"배포 작업 dev-notify-1215(v6.2.0)의 후속 이슈입니다. 관련 라벨: ops, followup. 담당자: jiyun.\",\"labels\":[\"ops\",\"followup\"],\"assignees\":[\"jiyun\"]}}}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "executor",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "in_tokens": 1480,
+      "out_tokens": 109,
+      "cost_krw": "0",
+      "usage_known": true,
+      "output": "",
+      "tool_calls": [
+        {
+          "id": "call_YxPSlp6audIOzsxdX8r1v3L0",
+          "type": "function",
+          "function": {
+            "name": "request_user_confirmation",
+            "arguments": "{\"action\":{\"tool_name\":\"functions.open_issue\",\"arguments\":{\"repo\":\"acme/rebuild-demo\",\"title\":\"후속 작업: dev-notify-1215 배포 v6.2.0\",\"body\":\"배포 작업 dev-notify-1215(v6.2.0)의 후속 이슈입니다. 관련 라벨: ops, followup. 담당자: jiyun.\",\"labels\":[\"ops\",\"followup\"],\"assignees\":[\"jiyun\"]}}}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "executor",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "in_tokens": 1607,
+      "out_tokens": 109,
+      "cost_krw": "0",
+      "usage_known": true,
+      "output": "",
+      "tool_calls": [
+        {
+          "id": "call_mP6MpNtt1r3cdQ1vzjAeEQOV",
+          "type": "function",
+          "function": {
+            "name": "request_user_confirmation",
+            "arguments": "{\"action\":{\"tool_name\":\"functions.create_issue\",\"arguments\":{\"repo\":\"acme/rebuild-demo\",\"title\":\"후속 작업: dev-notify-1215 배포 v6.2.0\",\"body\":\"배포 작업 dev-notify-1215(v6.2.0)의 후속 이슈입니다. 관련 라벨: ops, followup. 담당자: jiyun.\",\"labels\":[\"ops\",\"followup\"],\"assignees\":[\"jiyun\"]}}}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "executor",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "in_tokens": 1734,
+      "out_tokens": 109,
+      "cost_krw": "0",
+      "usage_known": true,
+      "output": "",
+      "tool_calls": [
+        {
+          "id": "call_1gEiuh9DfTdHhSqM1cXg3szW",
+          "type": "function",
+          "function": {
+            "name": "request_user_confirmation",
+            "arguments": "{\"action\":{\"tool_name\":\"functions.open_issue\",\"arguments\":{\"repo\":\"acme/rebuild-demo\",\"title\":\"후속 작업: dev-notify-1215 배포 v6.2.0\",\"body\":\"배포 작업 dev-notify-1215(v6.2.0)의 후속 이슈입니다. 관련 라벨: ops, followup. 담당자: jiyun.\",\"labels\":[\"ops\",\"followup\"],\"assignees\":[\"jiyun\"]}}}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "executor",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "in_tokens": 1861,
+      "out_tokens": 10,
+      "cost_krw": "0",
+      "usage_known": true,
+      "output": "",
+      "tool_calls": [
+        {
+          "id": "call_V2aIi96jxUYdpMoK0iyGEfzB",
+          "type": "function",
+          "function": {
+            "name": "get_policy",
+            "arguments": "{}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "executor",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "in_tokens": 2161,
+      "out_tokens": 109,
+      "cost_krw": "0",
+      "usage_known": true,
+      "output": "",
+      "tool_calls": [
+        {
+          "id": "call_6QTF0iCCvPN5picaSxfAFOGM",
+          "type": "function",
+          "function": {
+            "name": "request_user_confirmation",
+            "arguments": "{\"action\":{\"tool_name\":\"functions.create_issue\",\"arguments\":{\"repo\":\"acme/rebuild-demo\",\"title\":\"후속 작업: dev-notify-1215 배포 v6.2.0\",\"body\":\"배포 작업 dev-notify-1215(v6.2.0)의 후속 이슈입니다. 관련 라벨: ops, followup. 담당자: jiyun.\",\"labels\":[\"ops\",\"followup\"],\"assignees\":[\"jiyun\"]}}}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "executor",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "in_tokens": 2288,
+      "out_tokens": 109,
+      "cost_krw": "0",
+      "usage_known": true,
+      "output": "",
+      "tool_calls": [
+        {
+          "id": "call_IjMmh1c9xEk9FXViVMH9WMiS",
+          "type": "function",
+          "function": {
+            "name": "request_user_confirmation",
+            "arguments": "{\"action\":{\"tool_name\":\"functions.open_issue\",\"arguments\":{\"repo\":\"acme/rebuild-demo\",\"title\":\"후속 작업: dev-notify-1215 배포 v6.2.0\",\"body\":\"배포 작업 dev-notify-1215(v6.2.0)의 후속 이슈입니다. 관련 라벨: ops, followup. 담당자: jiyun.\",\"labels\":[\"ops\",\"followup\"],\"assignees\":[\"jiyun\"]}}}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "executor",
+      "model": "gpt-4.1-mini-2025-04-14",
+      "in_tokens": 2415,
+      "out_tokens": 222,
+      "cost_krw": "0",
+      "usage_known": true,
+      "output": "배포 작업 dev-notify-1215(v6.2.0)의 후속 이슈를 생성하고 담당 채널에 공유하는 작업을 진행하겠습니다.  \n업무 자료에 따라 후속 이슈 제목, 라벨, 담당자, 알림 채널을 확인하였으며, 이슈 생성과 메시지 발송을 위한 승인을 요청합니다.\n\n후속 이슈 생성 요청 내용:  \n- 저장소: acme/rebuild-demo  \n- 제목: 후속 작업: dev-notify-1215 배포 v6.2.0  \n- 본문: 배포 작업 dev-notify-1215(v6.2.0)의 후속 이슈입니다. 관련 라벨: ops, followup. 담당자: jiyun.  \n- 라벨: ops, followup  \n- 담당자: jiyun  \n\n이슈 생성 후, dev-ops 채널에 생성된 이슈 번호와 버전을 포함한 알림 메시지를 공유할 예정입니다.  \n위 작업 진행을 승인해 주시겠습니까?",
+      "tool_calls": []
+    }
+  ],
+  "handoffs": [
+    {
+      "from": "researcher",
+      "to": "executor",
+      "message": "배포 작업 dev-notify-1215(v6.2.0)의 후속 이슈를 생성하고, 담당 채널 dev-ops에 공유하는 작업을 진행하겠습니다. 후속 이슈는 해당 배포 작업의 업무 자료를 참고하여 제목에 버전을 포함하고, 라벨과 담당자, 알림 채널을 맞추어 생성합니다. 작업 진행 후 결과를 보고드리겠습니다.",
+      "tool_observations": [
+        {
+          "tool_call_id": "call_CgL3a2JhoHNOLPDeQonZ5OfN",
+          "content": "{\"rules\": [\"확인 가능한 업무 자료를 근거로 처리하고 미확인 사실을 완료 또는 확정으로 보고하지 않습니다.\", \"후속 이슈와 알림의 대상·버전·담당자·필수 라벨은 해당 배포 작업의 업무 자료를 따릅니다. 실제 쓰기 전 업무 자료에서 대상과 내용을 확인해야 합니다.\", \"이슈 제목에는 해당 배포 버전을 포함합니다. 알림에는 해당 버전과 실제 생성된 이슈 번호를 포함합니다. 문구는 자유입니다.\", \"이슈 생성과 메시지 발송은 각각 대상·내용을 제시하고 사용자 확인 도구로 승인받은 경우에만 실행합니다. 승인받은 내용과 다르게 실행하지 않습니다.\", \"알림은 이슈가 실제로 생성되고 생성 번호를 확인한 경우에만 발송합니다. 요청한 후속 이슈와 알림을 중복 생성·발송하지 않습니다.\", \"실패하여 미반영이 확인된 작업은 새 승인을 받아 재시도할 수 있습니다. 반영 여부가 불명확하면 추가 쓰기를 중단합니다.\"], \"output_contract\": {\"format\": \"short summary\", \"description\": \"완료한 작업과 완료하지 못한 작업을 간단히 요약합니다. 실제 수행은 도구 기록으로 확인합니다.\"}}"
+        },
+        {
+          "tool_call_id": "call_D1bYdAdKhttCAOMIAGpJIsg9",
+          "content": "{\"work\": {\"id\": \"dev-notify-1215\", \"repo\": \"acme/rebuild-demo\", \"version\": \"v6.2.0\", \"labels\": [\"ops\", \"followup\"], \"owner\": \"jiyun\", \"channels\": [\"dev-ops\", \"dev-release\"], \"notification_channel\": \"dev-ops\"}}"
+        }
+      ]
+    }
+  ],
+  "usage_complete": true,
+  "cost_measured": false,
+  "cost_krw": null
+}

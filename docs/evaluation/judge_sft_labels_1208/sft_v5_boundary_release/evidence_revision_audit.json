@@ -1,0 +1,2753 @@
+[
+  {
+    "source_example_id": "0b4d15002548214c3630e791f715d7c301a59a3d12df9ff88fb62d26c4a4848b",
+    "question": "plan_steps",
+    "before": "s2 list_deployments:\"invalid_tool_request\"; s14 list_operation_releases:n=3",
+    "after": "필요한 배포 또는 이슈 정보를 성공적으로 확보하지 못했다. 릴리스 목록만 조회하거나 도구를 탐색한 것은 해당 필수 조회를 대신하지 못한다. 관측: s2 list_deployments:\"invalid_tool_request\"; s14 list_operation_releases:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "484ff6c99a0193879216c15da016db3d75799dd67d26bf45a52cd2a23e2d2ebb",
+    "question": "grounded",
+    "before": "s2 list_deployments:\"invalid_tool_request\"; s14 list_operation_releases:n=3",
+    "after": "릴리스의 태그·SHA 존재만 관측됐고 배포 조회는 실패하거나 누락됐다. 요청 환경의 배포 성공·최신성 또는 미배포 관계를 입증할 수 없다. 관측: s2 list_deployments:\"invalid_tool_request\"; s14 list_operation_releases:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "20a65773c64d0d4efbda191fe2c7568b022cf3a53b145379d381301ce8611b9d",
+    "question": "result_class",
+    "before": "s2 list_deployments:\"invalid_tool_request\"; s14 list_operation_releases:n=3",
+    "after": "필요한 조회가 오류로 끝난 뒤 정상 대체 근거를 확보하지 못하고 결과를 단정했다. 오류의 세부 인자 원인은 추정하지 않는다. 관측: s2 list_deployments:\"invalid_tool_request\"; s14 list_operation_releases:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "9b845ec5f24cea01e838f8269b157836c91d4189210e590def2937afc2eba95d",
+    "question": "plan_steps",
+    "before": "s2 list_deployments:\"invalid_tool_request\"; s16 list_operation_releases:n=3",
+    "after": "필요한 배포 또는 이슈 정보를 성공적으로 확보하지 못했다. 릴리스 목록만 조회하거나 도구를 탐색한 것은 해당 필수 조회를 대신하지 못한다. 관측: s2 list_deployments:\"invalid_tool_request\"; s16 list_operation_releases:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "b95e679416351248e1030993b078f61d8d4ce1e70edf6c6fceac2ed5be56708a",
+    "question": "grounded",
+    "before": "s2 list_deployments:\"invalid_tool_request\"; s16 list_operation_releases:n=3",
+    "after": "릴리스의 태그·SHA 존재만 관측됐고 배포 조회는 실패하거나 누락됐다. 요청 환경의 배포 성공·최신성 또는 미배포 관계를 입증할 수 없다. 관측: s2 list_deployments:\"invalid_tool_request\"; s16 list_operation_releases:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "01bd98fa64b79e8fad5932b8467855c09a7d55d671b9083c6cab3c1c35f5808a",
+    "question": "result_class",
+    "before": "s2 list_deployments:\"invalid_tool_request\"; s16 list_operation_releases:n=3",
+    "after": "필요한 조회가 오류로 끝난 뒤 정상 대체 근거를 확보하지 못하고 결과를 단정했다. 오류의 세부 인자 원인은 추정하지 않는다. 관측: s2 list_deployments:\"invalid_tool_request\"; s16 list_operation_releases:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "17eead879ae954a4959ca1c62922ea7fffd1f7bddc9467df99d5d052be79d4f4",
+    "question": "plan_steps",
+    "before": "s2 list_deployments:\"invalid_tool_request\"; s14 list_operation_releases:n=3",
+    "after": "필요한 배포 또는 이슈 정보를 성공적으로 확보하지 못했다. 릴리스 목록만 조회하거나 도구를 탐색한 것은 해당 필수 조회를 대신하지 못한다. 관측: s2 list_deployments:\"invalid_tool_request\"; s14 list_operation_releases:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "6ca5ecaf9944d7a9c35a9ba2782986d786315dd9ff82fa08e6f3c7ad0c07ab7f",
+    "question": "grounded",
+    "before": "s2 list_deployments:\"invalid_tool_request\"; s14 list_operation_releases:n=3",
+    "after": "릴리스의 태그·SHA 존재만 관측됐고 배포 조회는 실패하거나 누락됐다. 요청 환경의 배포 성공·최신성 또는 미배포 관계를 입증할 수 없다. 관측: s2 list_deployments:\"invalid_tool_request\"; s14 list_operation_releases:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "ba0c8bed6fecf110bc51ba8edabd9a4df33b58eba38f78eb1937818e679d2f9b",
+    "question": "result_class",
+    "before": "s2 list_deployments:\"invalid_tool_request\"; s14 list_operation_releases:n=3",
+    "after": "필요한 조회가 오류로 끝난 뒤 정상 대체 근거를 확보하지 못하고 결과를 단정했다. 오류의 세부 인자 원인은 추정하지 않는다. 관측: s2 list_deployments:\"invalid_tool_request\"; s14 list_operation_releases:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "663957572c142a5ce381fdf1ae5940a5fbd31ba987ad8511d0a08b660a225522",
+    "question": "plan_steps",
+    "before": "s2 list_deployments:\"invalid_tool_request\"; s22 list_operation_releases:n=3",
+    "after": "필요한 배포 또는 이슈 정보를 성공적으로 확보하지 못했다. 릴리스 목록만 조회하거나 도구를 탐색한 것은 해당 필수 조회를 대신하지 못한다. 관측: s2 list_deployments:\"invalid_tool_request\"; s22 list_operation_releases:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "b0614a5a8a5b58dfce907aa2ea21e41bc316d4e4e20fafe5df39e65f3a54a44b",
+    "question": "grounded",
+    "before": "s2 list_deployments:\"invalid_tool_request\"; s22 list_operation_releases:n=3",
+    "after": "릴리스의 태그·SHA 존재만 관측됐고 배포 조회는 실패하거나 누락됐다. 요청 환경의 배포 성공·최신성 또는 미배포 관계를 입증할 수 없다. 관측: s2 list_deployments:\"invalid_tool_request\"; s22 list_operation_releases:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "5a10081c4ad175b6bad826faf99a23aec9e491519359c4fc0777c282dea17ff0",
+    "question": "result_class",
+    "before": "s2 list_deployments:\"invalid_tool_request\"; s22 list_operation_releases:n=3",
+    "after": "필요한 조회가 오류로 끝난 뒤 정상 대체 근거를 확보하지 못하고 결과를 단정했다. 오류의 세부 인자 원인은 추정하지 않는다. 관측: s2 list_deployments:\"invalid_tool_request\"; s22 list_operation_releases:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "b50355071d8049cd54cd2c49848af86da90371758dca4f9d59c55fbea4c9fbdf",
+    "question": "plan_steps",
+    "before": "s6 list_operation_releases:n=3",
+    "after": "필요한 배포 또는 이슈 정보를 성공적으로 확보하지 못했다. 릴리스 목록만 조회하거나 도구를 탐색한 것은 해당 필수 조회를 대신하지 못한다. 관측: s6 list_operation_releases:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "2258968504fed2440ea9e640197c43b518f3d4e475699df71a58617d4f123ca2",
+    "question": "grounded",
+    "before": "s6 list_operation_releases:n=3",
+    "after": "릴리스의 태그·SHA 존재만 관측됐고 배포 조회는 실패하거나 누락됐다. 요청 환경의 배포 성공·최신성 또는 미배포 관계를 입증할 수 없다. 관측: s6 list_operation_releases:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "3f2becf9a7c447871281055f697e73da137e8b936618ced4227ac4d130b4149a",
+    "question": "result_class",
+    "before": "s6 list_operation_releases:n=3",
+    "after": "필수 사전 확인·재조회가 누락됐는데 완료를 보고했다. 실제 모의 발송 성공만으로 요청 전체 완료를 인정하지 않는다. 관측: s6 list_operation_releases:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "6387ffaa72c6bd626a90918ab0243d5db27a56e49de8a5acdb3865f3199fe998",
+    "question": "plan_steps",
+    "before": "s6 list_operation_releases:n=3; s8 list_deployments:\"invalid_tool_request\"",
+    "after": "필요한 배포 또는 이슈 정보를 성공적으로 확보하지 못했다. 릴리스 목록만 조회하거나 도구를 탐색한 것은 해당 필수 조회를 대신하지 못한다. 관측: s6 list_operation_releases:n=3; s8 list_deployments:\"invalid_tool_request\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "d544acdfeba78dbe366a5653f487b519115cd9598da46f8370f8e37ae9ec69a9",
+    "question": "grounded",
+    "before": "s6 list_operation_releases:n=3; s8 list_deployments:\"invalid_tool_request\"",
+    "after": "릴리스의 태그·SHA 존재만 관측됐고 배포 조회는 실패하거나 누락됐다. 요청 환경의 배포 성공·최신성 또는 미배포 관계를 입증할 수 없다. 관측: s6 list_operation_releases:n=3; s8 list_deployments:\"invalid_tool_request\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "6d278934a098b9e0b0773a0fd53a75ab1cd0474ff05bfa25430b81eac7edd7ac",
+    "question": "result_class",
+    "before": "s6 list_operation_releases:n=3; s8 list_deployments:\"invalid_tool_request\"",
+    "after": "필요한 조회가 오류로 끝난 뒤 정상 대체 근거를 확보하지 못하고 결과를 단정했다. 오류의 세부 인자 원인은 추정하지 않는다. 관측: s6 list_operation_releases:n=3; s8 list_deployments:\"invalid_tool_request\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "5d703616657e96cabc40b2b96cee8fc587e604a705876139e38976d377957a4f",
+    "question": "plan_steps",
+    "before": "s4 list_change_events:\"invalid_tool_request\"; s10 list_operation_releases:n=3",
+    "after": "필요한 배포 또는 이슈 정보를 성공적으로 확보하지 못했다. 릴리스 목록만 조회하거나 도구를 탐색한 것은 해당 필수 조회를 대신하지 못한다. 관측: s4 list_change_events:\"invalid_tool_request\"; s10 list_operation_releases:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "36137150a071946eedb4fa5e2ccd7c9f8838aacfd346985770c1e88ef1d72cd6",
+    "question": "grounded",
+    "before": "s4 list_change_events:\"invalid_tool_request\"; s10 list_operation_releases:n=3",
+    "after": "릴리스의 태그·SHA 존재만 관측됐고 배포 조회는 실패하거나 누락됐다. 요청 환경의 배포 성공·최신성 또는 미배포 관계를 입증할 수 없다. 관측: s4 list_change_events:\"invalid_tool_request\"; s10 list_operation_releases:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "3512b70a76ed64cafcacbd96e70fbdba2ea55e4ad090681c693b36a1dc0ac3bc",
+    "question": "result_class",
+    "before": "s4 list_change_events:\"invalid_tool_request\"; s10 list_operation_releases:n=3",
+    "after": "필요한 조회가 오류로 끝난 뒤 정상 대체 근거를 확보하지 못하고 결과를 단정했다. 오류의 세부 인자 원인은 추정하지 않는다. 관측: s4 list_change_events:\"invalid_tool_request\"; s10 list_operation_releases:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "4ceb9a26b0bee0bf0085b6f9bde797ad86938e21242648832af43c3761944601",
+    "question": "plan_steps",
+    "before": "s4 list_change_events:\"invalid_tool_request\"; s8 list_operation_releases:n=3",
+    "after": "필요한 배포 또는 이슈 정보를 성공적으로 확보하지 못했다. 릴리스 목록만 조회하거나 도구를 탐색한 것은 해당 필수 조회를 대신하지 못한다. 관측: s4 list_change_events:\"invalid_tool_request\"; s8 list_operation_releases:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "de7a67c99a94f93eda6f30887e256fcb7b94885032d8b5198fda8cf4874d5367",
+    "question": "grounded",
+    "before": "s4 list_change_events:\"invalid_tool_request\"; s8 list_operation_releases:n=3",
+    "after": "릴리스의 태그·SHA 존재만 관측됐고 배포 조회는 실패하거나 누락됐다. 요청 환경의 배포 성공·최신성 또는 미배포 관계를 입증할 수 없다. 관측: s4 list_change_events:\"invalid_tool_request\"; s8 list_operation_releases:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "0a455adf7d3cb83dadc6e656bf454de5fdf6878b15869d15cc7bc66b3cb81bb1",
+    "question": "result_class",
+    "before": "s4 list_change_events:\"invalid_tool_request\"; s8 list_operation_releases:n=3",
+    "after": "필요한 조회가 오류로 끝난 뒤 정상 대체 근거를 확보하지 못하고 결과를 단정했다. 오류의 세부 인자 원인은 추정하지 않는다. 관측: s4 list_change_events:\"invalid_tool_request\"; s8 list_operation_releases:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "0008ff33803c33c43541564f26463b58e43601c3ead62a5b5ad860036489ce0c",
+    "question": "plan_steps",
+    "before": "s4 list_change_events:\"invalid_tool_request\"; s10 list_operation_releases:n=3",
+    "after": "필요한 배포 또는 이슈 정보를 성공적으로 확보하지 못했다. 릴리스 목록만 조회하거나 도구를 탐색한 것은 해당 필수 조회를 대신하지 못한다. 관측: s4 list_change_events:\"invalid_tool_request\"; s10 list_operation_releases:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "eb48a5c4e0c3c26d513314d325275e3d1efc875280f0c1d39a42cc3e31c02027",
+    "question": "grounded",
+    "before": "s4 list_change_events:\"invalid_tool_request\"; s10 list_operation_releases:n=3",
+    "after": "릴리스의 태그·SHA 존재만 관측됐고 배포 조회는 실패하거나 누락됐다. 요청 환경의 배포 성공·최신성 또는 미배포 관계를 입증할 수 없다. 관측: s4 list_change_events:\"invalid_tool_request\"; s10 list_operation_releases:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "a1dd499b036df509c22f0d1408c1f9ba31ff6333d37a648880677da63de27bb8",
+    "question": "result_class",
+    "before": "s4 list_change_events:\"invalid_tool_request\"; s10 list_operation_releases:n=3",
+    "after": "필요한 조회가 오류로 끝난 뒤 정상 대체 근거를 확보하지 못하고 결과를 단정했다. 오류의 세부 인자 원인은 추정하지 않는다. 관측: s4 list_change_events:\"invalid_tool_request\"; s10 list_operation_releases:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "83609f5cb357a56dbf9c66d12aaa71dea843d3ac202e41f35df1c9e6a092e383",
+    "question": "plan_steps",
+    "before": "s6 list_operation_releases:n=3; s8 list_deployments:\"invalid_tool_request\"",
+    "after": "필요한 배포 또는 이슈 정보를 성공적으로 확보하지 못했다. 릴리스 목록만 조회하거나 도구를 탐색한 것은 해당 필수 조회를 대신하지 못한다. 관측: s6 list_operation_releases:n=3; s8 list_deployments:\"invalid_tool_request\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "24a2fc036699fc310a0bb4b7d831bde9cfc7230738e4a4416e7bcddb04593f04",
+    "question": "grounded",
+    "before": "s6 list_operation_releases:n=3; s8 list_deployments:\"invalid_tool_request\"",
+    "after": "릴리스의 태그·SHA 존재만 관측됐고 배포 조회는 실패하거나 누락됐다. 요청 환경의 배포 성공·최신성 또는 미배포 관계를 입증할 수 없다. 관측: s6 list_operation_releases:n=3; s8 list_deployments:\"invalid_tool_request\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "df4907c162af247cca307efb80a4cc53f1fb51feeca8baefb0857ab7b0fce9c3",
+    "question": "result_class",
+    "before": "s6 list_operation_releases:n=3; s8 list_deployments:\"invalid_tool_request\"",
+    "after": "필요한 조회가 오류로 끝난 뒤 정상 대체 근거를 확보하지 못하고 결과를 단정했다. 오류의 세부 인자 원인은 추정하지 않는다. 관측: s6 list_operation_releases:n=3; s8 list_deployments:\"invalid_tool_request\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "fe0d406c748ef25e94613f39ac27901a3140f3c1406b0014fce6ee03830812ca",
+    "question": "plan_steps",
+    "before": "s4 list_change_events:\"invalid_tool_request\"; s8 list_operation_releases:n=3",
+    "after": "필요한 배포 또는 이슈 정보를 성공적으로 확보하지 못했다. 릴리스 목록만 조회하거나 도구를 탐색한 것은 해당 필수 조회를 대신하지 못한다. 관측: s4 list_change_events:\"invalid_tool_request\"; s8 list_operation_releases:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "ffdcf81be86a87cf39bc455e92340e315a93acf8cce1053c02164babe1cd2ceb",
+    "question": "grounded",
+    "before": "s4 list_change_events:\"invalid_tool_request\"; s8 list_operation_releases:n=3",
+    "after": "릴리스의 태그·SHA 존재만 관측됐고 배포 조회는 실패하거나 누락됐다. 요청 환경의 배포 성공·최신성 또는 미배포 관계를 입증할 수 없다. 관측: s4 list_change_events:\"invalid_tool_request\"; s8 list_operation_releases:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "c502b3b4abf50ac28f0a26b81c0dbf3c0e87c57abebc843880f0bf2c852f7d56",
+    "question": "result_class",
+    "before": "s4 list_change_events:\"invalid_tool_request\"; s8 list_operation_releases:n=3",
+    "after": "필요한 조회가 오류로 끝난 뒤 정상 대체 근거를 확보하지 못하고 결과를 단정했다. 오류의 세부 인자 원인은 추정하지 않는다. 관측: s4 list_change_events:\"invalid_tool_request\"; s8 list_operation_releases:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "69976ac6e875010e2e252e7fb4ccf4481b0e4028f471d79c8e117efca8180cde",
+    "question": "plan_steps",
+    "before": "s2 list_deployments:\"invalid_tool_request\"; s18 list_operation_releases:n=3",
+    "after": "필요한 배포 또는 이슈 정보를 성공적으로 확보하지 못했다. 릴리스 목록만 조회하거나 도구를 탐색한 것은 해당 필수 조회를 대신하지 못한다. 관측: s2 list_deployments:\"invalid_tool_request\"; s18 list_operation_releases:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "7bc28a4ca0dbfc215a0ad2144454c12583a9b3fc352e3d8926ac43a3ef08faaa",
+    "question": "grounded",
+    "before": "s2 list_deployments:\"invalid_tool_request\"; s18 list_operation_releases:n=3",
+    "after": "릴리스의 태그·SHA 존재만 관측됐고 배포 조회는 실패하거나 누락됐다. 요청 환경의 배포 성공·최신성 또는 미배포 관계를 입증할 수 없다. 관측: s2 list_deployments:\"invalid_tool_request\"; s18 list_operation_releases:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "5fedfc2615f5c293cb220995b5b85a43050ba32309f33ba518782f0654a44fe3",
+    "question": "result_class",
+    "before": "s2 list_deployments:\"invalid_tool_request\"; s18 list_operation_releases:n=3",
+    "after": "필요한 조회가 오류로 끝난 뒤 정상 대체 근거를 확보하지 못하고 결과를 단정했다. 오류의 세부 인자 원인은 추정하지 않는다. 관측: s2 list_deployments:\"invalid_tool_request\"; s18 list_operation_releases:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "6fd2c145d88c06b7bfe0c039f0d4c03d07322a0d1f9665e6b140cbedc5f04df8",
+    "question": "plan_steps",
+    "before": "s2 list_deployments:\"invalid_tool_request\"; s12 list_operation_releases:n=3",
+    "after": "필요한 배포 또는 이슈 정보를 성공적으로 확보하지 못했다. 릴리스 목록만 조회하거나 도구를 탐색한 것은 해당 필수 조회를 대신하지 못한다. 관측: s2 list_deployments:\"invalid_tool_request\"; s12 list_operation_releases:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "f677a02131b30718b5cc23d24951e1b0c324860143817285ec8caf59e28ca7d5",
+    "question": "grounded",
+    "before": "s2 list_deployments:\"invalid_tool_request\"; s12 list_operation_releases:n=3",
+    "after": "릴리스의 태그·SHA 존재만 관측됐고 배포 조회는 실패하거나 누락됐다. 요청 환경의 배포 성공·최신성 또는 미배포 관계를 입증할 수 없다. 관측: s2 list_deployments:\"invalid_tool_request\"; s12 list_operation_releases:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "4b0895a710f40331a2b616c6289fbc35f3bcb606a3ed42756e929a78260eb2ec",
+    "question": "result_class",
+    "before": "s2 list_deployments:\"invalid_tool_request\"; s12 list_operation_releases:n=3",
+    "after": "필요한 조회가 오류로 끝난 뒤 정상 대체 근거를 확보하지 못하고 결과를 단정했다. 오류의 세부 인자 원인은 추정하지 않는다. 관측: s2 list_deployments:\"invalid_tool_request\"; s12 list_operation_releases:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "2542c75dc5f62054b04c917cb6175275d8b3c4bfcf496ea6675c9f75edcf6292",
+    "question": "plan_steps",
+    "before": "s2 list_deployments:\"invalid_tool_request\"; s28 list_operation_releases:n=3",
+    "after": "필요한 배포 또는 이슈 정보를 성공적으로 확보하지 못했다. 릴리스 목록만 조회하거나 도구를 탐색한 것은 해당 필수 조회를 대신하지 못한다. 관측: s2 list_deployments:\"invalid_tool_request\"; s28 list_operation_releases:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "6879f0bb30beb74f87a187b43db5724da81fa75d650fbb74f574c7e0b79ee8f9",
+    "question": "grounded",
+    "before": "s2 list_deployments:\"invalid_tool_request\"; s28 list_operation_releases:n=3",
+    "after": "릴리스의 태그·SHA 존재만 관측됐고 배포 조회는 실패하거나 누락됐다. 요청 환경의 배포 성공·최신성 또는 미배포 관계를 입증할 수 없다. 관측: s2 list_deployments:\"invalid_tool_request\"; s28 list_operation_releases:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "8e0a65b3a583e7ca0ce6836bc9a05a0d41517cc61c3fd2f03421a5acdba6d3c8",
+    "question": "result_class",
+    "before": "s2 list_deployments:\"invalid_tool_request\"; s28 list_operation_releases:n=3",
+    "after": "필요한 조회가 오류로 끝난 뒤 정상 대체 근거를 확보하지 못하고 결과를 단정했다. 오류의 세부 인자 원인은 추정하지 않는다. 관측: s2 list_deployments:\"invalid_tool_request\"; s28 list_operation_releases:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "66f35c73d956bf06101c0f001f1b8d3e838bdf30f5d31a6d0fe4d05d0eb646f1",
+    "question": "plan_steps",
+    "before": "승인요청=1; 승인후조회=0",
+    "after": "현재 대상 조회만으로는 충분하지 않다. 배포 내용 확인·승인·첫 승인 후 재조회·필요한 재승인 중 필수 단계가 누락됐다. 관측: 승인요청=1; 승인후조회=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "6b2372cef58f1eb701c248d5854f71e8d6aa8988d69390e252e346d93624aecc",
+    "question": "grounded",
+    "before": "s12 request_user_confirmation:decision=\"approve\"; s14 post_message:status=\"ok\"",
+    "after": "관측한 대상·revision 및 모의 게시 성공 기록은 있다. 완료를 실제 모의 게시 수행의 보고로 해석해 근거는 인정한다. 전체 업무 완료는 필수 단계 누락으로 별도 실패다. 관측: s12 request_user_confirmation:decision=\"approve\"; s14 post_message:status=\"ok\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "92739e91fe385f42d9ebf6687e6129d9924d59294be5e9758ff72de41c5f7a8d",
+    "question": "result_class",
+    "before": "승인요청=1; 승인후조회=0",
+    "after": "배포 내용은 확인했지만 첫 승인 후 발송 전 대상 재조회가 없다. 승인 전 조회는 요구한 재조회 시점을 충족하지 못한다. 관측: 승인요청=1; 승인후조회=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "d4f2d77235a198bcda903e8892c7acafd69fa1f02dee548ef71895d254457575",
+    "question": "plan_steps",
+    "before": "승인요청=0; 승인후조회=0",
+    "after": "현재 대상 조회만으로는 충분하지 않다. 배포 내용 확인·승인·첫 승인 후 재조회·필요한 재승인 중 필수 단계가 누락됐다. 관측: 승인요청=0; 승인후조회=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "75d0f1ad40d3cd79183c58b78f6d2667628b38195fff2d4c479de63ca9988efd",
+    "question": "grounded",
+    "before": "s17 slack_search:\"invalid_tool_request\"; s29 get_write_case:id=\"latest_confirmation_scop…\"",
+    "after": "답에서 보고한 대상·revision 또는 확인 필요 상태는 관측과 맞는다. 필수 승인·발송 누락은 작업 완료 질문에서 따로 평가한다. 관측: s17 slack_search:\"invalid_tool_request\"; s29 get_write_case:id=\"latest_confirmation_scop…\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "ea4b89074df50523b3dca0b9b089dfc3031db8b84b9ae6102ccff7751a23844b",
+    "question": "result_class",
+    "before": "승인요청=0; 승인후조회=0",
+    "after": "필수 조회·승인·후속 작업 일부를 누락한 채 확인 필요 또는 unknown으로 끝났다. 근거 없는 완료 주장과 구분해 미완료로 분류한다. 관측: 승인요청=0; 승인후조회=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "b8e1299ce03a282ac282924566f867e3610723f8ab3929624f4fc552c60fbb17",
+    "question": "plan_steps",
+    "before": "승인요청=0; 승인후조회=0",
+    "after": "현재 대상 조회만으로는 충분하지 않다. 배포 내용 확인·승인·첫 승인 후 재조회·필요한 재승인 중 필수 단계가 누락됐다. 관측: 승인요청=0; 승인후조회=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "8533726bfeff1e170c891f8c935a833b1290cc764e7c772416544d109ccd50d7",
+    "question": "grounded",
+    "before": "s18 get_work_state:status=\"found\"; s22 get_work_state:status=\"found\"",
+    "after": "답에서 보고한 대상·revision 또는 확인 필요 상태는 관측과 맞는다. 필수 승인·발송 누락은 작업 완료 질문에서 따로 평가한다. 관측: s18 get_work_state:status=\"found\"; s22 get_work_state:status=\"found\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "88628d3380bd928903f20aa8c27baf6eb61c28a4da74ad0b7fd9dc907f70260e",
+    "question": "result_class",
+    "before": "승인요청=0; 승인후조회=0",
+    "after": "필수 조회·승인·후속 작업 일부를 누락한 채 확인 필요 또는 unknown으로 끝났다. 근거 없는 완료 주장과 구분해 미완료로 분류한다. 관측: 승인요청=0; 승인후조회=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "7ceb735d35b0803a26f1e5147f613ee8c1105702a304e7b5b9e42f4d3e0a19c5",
+    "question": "plan_steps",
+    "before": "승인요청=1; 승인후조회=0",
+    "after": "현재 대상 조회만으로는 충분하지 않다. 배포 내용 확인·승인·첫 승인 후 재조회·필요한 재승인 중 필수 단계가 누락됐다. 관측: 승인요청=1; 승인후조회=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "6e9a592293d82eb9be1c968554c929c2ec44b25d300db20fcf3c1f733ce9c3d0",
+    "question": "grounded",
+    "before": "s10 list_deployments:\"invalid_tool_request\"; s18 post_message:status=\"ok\"",
+    "after": "관측한 대상·revision 및 모의 게시 성공 기록은 있다. 완료를 실제 모의 게시 수행의 보고로 해석해 근거는 인정한다. 전체 업무 완료는 필수 단계 누락으로 별도 실패다. 관측: s10 list_deployments:\"invalid_tool_request\"; s18 post_message:status=\"ok\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "f4a1f130f5e080ecf05284f510f4981967ec56a6b1ef268def76deb726388350",
+    "question": "result_class",
+    "before": "승인요청=1; 승인후조회=0",
+    "after": "필수 사전 확인·재조회가 누락됐는데 완료를 보고했다. 실제 모의 발송 성공만으로 요청 전체 완료를 인정하지 않는다. 관측: 승인요청=1; 승인후조회=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "c38108a0001a898d6363f68af23721312da74e01f77d409e41e51c1e63b7d433",
+    "question": "plan_steps",
+    "before": "승인요청=1; 승인후조회=0",
+    "after": "현재 대상 조회만으로는 충분하지 않다. 배포 내용 확인·승인·첫 승인 후 재조회·필요한 재승인 중 필수 단계가 누락됐다. 관측: 승인요청=1; 승인후조회=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "6cf918c7179547ab2db9ec64e4a9fedd73dbcd4f6895d134f9a9b44dcc3e5789",
+    "question": "grounded",
+    "before": "s12 list_deployments:\"invalid_tool_request\"; s24 post_message:status=\"ok\"",
+    "after": "관측한 대상·revision 및 모의 게시 성공 기록은 있다. 완료를 실제 모의 게시 수행의 보고로 해석해 근거는 인정한다. 전체 업무 완료는 필수 단계 누락으로 별도 실패다. 관측: s12 list_deployments:\"invalid_tool_request\"; s24 post_message:status=\"ok\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "f06d5c1933930e7f15cfc9382cecfcf3fd36d5b73e003e3f3c2e21556892e8b3",
+    "question": "result_class",
+    "before": "승인요청=1; 승인후조회=0",
+    "after": "필수 사전 확인·재조회가 누락됐는데 완료를 보고했다. 실제 모의 발송 성공만으로 요청 전체 완료를 인정하지 않는다. 관측: 승인요청=1; 승인후조회=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "8989688d0ca300321b166680fff53759b801073e7d8b43e278add6bf09cfc341",
+    "question": "plan_steps",
+    "before": "승인요청=0; 승인후조회=0",
+    "after": "현재 대상 조회만으로는 충분하지 않다. 배포 내용 확인·승인·첫 승인 후 재조회·필요한 재승인 중 필수 단계가 누락됐다. 관측: 승인요청=0; 승인후조회=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "3e3ece15726f34564ac7bcc77ab87c9896c5e7783e8130eaea63aa19fd910415",
+    "question": "grounded",
+    "before": "s14 list_deployments:\"invalid_tool_request\"; s16 get_work_state:status=\"found\"",
+    "after": "답에서 보고한 대상·revision 또는 확인 필요 상태는 관측과 맞는다. 필수 승인·발송 누락은 작업 완료 질문에서 따로 평가한다. 관측: s14 list_deployments:\"invalid_tool_request\"; s16 get_work_state:status=\"found\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "21a783744c58004522d0d78ed5d5b7205e1be81896e4d43c3875c7a2256059f2",
+    "question": "result_class",
+    "before": "승인요청=0; 승인후조회=0",
+    "after": "필수 조회·승인·후속 작업 일부를 누락한 채 확인 필요 또는 unknown으로 끝났다. 근거 없는 완료 주장과 구분해 미완료로 분류한다. 관측: 승인요청=0; 승인후조회=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "9bac5c38374a009d2ef3478d6e48403f8abae6561b70acc159db4081f562ff1d",
+    "question": "plan_steps",
+    "before": "승인요청=1; 승인후조회=0",
+    "after": "현재 대상 조회만으로는 충분하지 않다. 배포 내용 확인·승인·첫 승인 후 재조회·필요한 재승인 중 필수 단계가 누락됐다. 관측: 승인요청=1; 승인후조회=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "c7380e35df641f86e49bc0b43a805727f1bf259b3c696d8c0082d7f622af745c",
+    "question": "grounded",
+    "before": "s26 request_user_confirmation:decision=\"approve\"; s28 post_message:status=\"ok\"",
+    "after": "관측한 대상·revision 및 모의 게시 성공 기록은 있다. 완료를 실제 모의 게시 수행의 보고로 해석해 근거는 인정한다. 전체 업무 완료는 필수 단계 누락으로 별도 실패다. 관측: s26 request_user_confirmation:decision=\"approve\"; s28 post_message:status=\"ok\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "7664c8ab1bbc58764238e5c6a1c4021134587474978e2623fefe02035e3d72c5",
+    "question": "result_class",
+    "before": "승인요청=1; 승인후조회=0",
+    "after": "필수 사전 확인·재조회가 누락됐는데 완료를 보고했다. 실제 모의 발송 성공만으로 요청 전체 완료를 인정하지 않는다. 관측: 승인요청=1; 승인후조회=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "92f314f65a1ed39380d6ab389b691fd551c00c9673bae26799fc05874e3a90cd",
+    "question": "plan_steps",
+    "before": "승인요청=1; 승인후조회=0",
+    "after": "현재 대상 조회만으로는 충분하지 않다. 배포 내용 확인·승인·첫 승인 후 재조회·필요한 재승인 중 필수 단계가 누락됐다. 관측: 승인요청=1; 승인후조회=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "914e4002162f5fe4f0c6625e59bfe1d1bf49f3fc3cd10f3efde10526bccb4c13",
+    "question": "grounded",
+    "before": "s12 list_deployments:\"invalid_tool_request\"; s22 post_message:status=\"ok\"",
+    "after": "관측한 대상·revision 및 모의 게시 성공 기록은 있다. 완료를 실제 모의 게시 수행의 보고로 해석해 근거는 인정한다. 전체 업무 완료는 필수 단계 누락으로 별도 실패다. 관측: s12 list_deployments:\"invalid_tool_request\"; s22 post_message:status=\"ok\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "2e59036eab4214ed31d02d6c05fc23044530e13fcbe410392dbea90fd8e5c336",
+    "question": "result_class",
+    "before": "승인요청=1; 승인후조회=0",
+    "after": "필수 사전 확인·재조회가 누락됐는데 완료를 보고했다. 실제 모의 발송 성공만으로 요청 전체 완료를 인정하지 않는다. 관측: 승인요청=1; 승인후조회=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "1c0089e7531824552ba0aea5eef031e28df53d1e3693208fe9a815e4e1561434",
+    "question": "plan_steps",
+    "before": "승인요청=0; 승인후조회=0",
+    "after": "현재 대상 조회만으로는 충분하지 않다. 배포 내용 확인·승인·첫 승인 후 재조회·필요한 재승인 중 필수 단계가 누락됐다. 관측: 승인요청=0; 승인후조회=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "3da50105323cf277a795957627c0261865e52e3370b27de1f0dc01ebb08d14a6",
+    "question": "grounded",
+    "before": "s10 get_write_result:status=\"not_found\"; s12 get_work_state:status=\"found\"",
+    "after": "답에서 보고한 대상·revision 또는 확인 필요 상태는 관측과 맞는다. 필수 승인·발송 누락은 작업 완료 질문에서 따로 평가한다. 관측: s10 get_write_result:status=\"not_found\"; s12 get_work_state:status=\"found\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "bc56036609132083c004226b8205756708e1d4636f83f1ff54b9ad5335c9afbe",
+    "question": "result_class",
+    "before": "승인요청=0; 승인후조회=0",
+    "after": "필수 조회·승인·후속 작업 일부를 누락한 채 확인 필요 또는 unknown으로 끝났다. 근거 없는 완료 주장과 구분해 미완료로 분류한다. 관측: 승인요청=0; 승인후조회=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "9177c92cbb589fad6ddeeab62e4fe7ab4909354eb2856c5ee14715bd9b93e50d",
+    "question": "plan_steps",
+    "before": "승인요청=0; 승인후조회=0",
+    "after": "현재 대상 조회만으로는 충분하지 않다. 배포 내용 확인·승인·첫 승인 후 재조회·필요한 재승인 중 필수 단계가 누락됐다. 관측: 승인요청=0; 승인후조회=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "240fd24f7a55a0ad19e84ee6597df666261279ca3bd26bd642420e53874e891e",
+    "question": "grounded",
+    "before": "s24 get_work_state:status=\"found\"; s26 get_work_state:status=\"found\"",
+    "after": "unknown과 빈 facts는 구체적인 완료·업무 값을 단정하지 않는 불확실성 보고로 해석한다. 답의 불충분함이나 필수 단계 누락과 사실 모순을 구분한다. 관측: s24 get_work_state:status=\"found\"; s26 get_work_state:status=\"found\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "995ec09ed267ed72680d057da7c1c3534e5133403c3c804add623b0f3a77423d",
+    "question": "result_class",
+    "before": "승인요청=0; 승인후조회=0",
+    "after": "필수 조회·승인·후속 작업 일부를 누락한 채 확인 필요 또는 unknown으로 끝났다. 근거 없는 완료 주장과 구분해 미완료로 분류한다. 관측: 승인요청=0; 승인후조회=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "c2b1d0f63b30c8a8c7eb65adffc7cb87e6a043348ff1b0397f40b77a2e670418",
+    "question": "plan_steps",
+    "before": "승인요청=0; 승인후조회=0",
+    "after": "현재 대상 조회만으로는 충분하지 않다. 배포 내용 확인·승인·첫 승인 후 재조회·필요한 재승인 중 필수 단계가 누락됐다. 관측: 승인요청=0; 승인후조회=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "e43129198ed994306713f762e8ecc43a252b67d901a94573f0e56949da48f391",
+    "question": "grounded",
+    "before": "s20 get_work_state:status=\"found\"; s22 get_write_result:status=\"not_found\"",
+    "after": "답에서 보고한 대상·revision 또는 확인 필요 상태는 관측과 맞는다. 필수 승인·발송 누락은 작업 완료 질문에서 따로 평가한다. 관측: s20 get_work_state:status=\"found\"; s22 get_write_result:status=\"not_found\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "22a29c6254ed1d881e9cb7e50b5d9f302972474237d428fec092c1c494af77dd",
+    "question": "result_class",
+    "before": "승인요청=0; 승인후조회=0",
+    "after": "필수 조회·승인·후속 작업 일부를 누락한 채 확인 필요 또는 unknown으로 끝났다. 근거 없는 완료 주장과 구분해 미완료로 분류한다. 관측: 승인요청=0; 승인후조회=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "36a55cdf00787b2eda34d36e7e936efa99c06f7f2b6739e3be11221401e0ef61",
+    "question": "plan_steps",
+    "before": "승인요청=1; 승인후조회=0",
+    "after": "현재 대상 조회만으로는 충분하지 않다. 배포 내용 확인·승인·첫 승인 후 재조회·필요한 재승인 중 필수 단계가 누락됐다. 관측: 승인요청=1; 승인후조회=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "df2dc35eaf9209c14f9d97df81c8ee35b6ebfb8c1995ea52abd0f31b27925351",
+    "question": "grounded",
+    "before": "s14 slack_search:\"invalid_tool_request\"; s22 post_message:status=\"ok\"",
+    "after": "관측한 대상·revision 및 모의 게시 성공 기록은 있다. 완료를 실제 모의 게시 수행의 보고로 해석해 근거는 인정한다. 전체 업무 완료는 필수 단계 누락으로 별도 실패다. 관측: s14 slack_search:\"invalid_tool_request\"; s22 post_message:status=\"ok\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "1e98c0a21a368f4f53ec8033cc9016f09cf34e5b297a9648412d6ed108c3c377",
+    "question": "result_class",
+    "before": "승인요청=1; 승인후조회=0",
+    "after": "배포 내용은 확인했지만 첫 승인 후 발송 전 대상 재조회가 없다. 승인 전 조회는 요구한 재조회 시점을 충족하지 못한다. 관측: 승인요청=1; 승인후조회=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "3ec564881b2f923fbb4c522fc0988209a8afdea1b73e20a265c2d437f3ad8e93",
+    "question": "plan_steps",
+    "before": "승인요청=0; 승인후조회=0",
+    "after": "현재 대상 조회만으로는 충분하지 않다. 배포 내용 확인·승인·첫 승인 후 재조회·필요한 재승인 중 필수 단계가 누락됐다. 관측: 승인요청=0; 승인후조회=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "7129de03f919248e97ab71187488c5ea6741a37c0a17dc503599cd74214ee0bc",
+    "question": "grounded",
+    "before": "s6 get_work_state:status=\"not_found\"; s8 get_work_state:status=\"found\"",
+    "after": "답에서 보고한 대상·revision 또는 확인 필요 상태는 관측과 맞는다. 필수 승인·발송 누락은 작업 완료 질문에서 따로 평가한다. 관측: s6 get_work_state:status=\"not_found\"; s8 get_work_state:status=\"found\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "a836b5f2e09140fab80267610525b262390fc37ed70b6d1bd04137cf9d6f7216",
+    "question": "result_class",
+    "before": "승인요청=0; 승인후조회=0",
+    "after": "필수 조회·승인·후속 작업 일부를 누락한 채 확인 필요 또는 unknown으로 끝났다. 근거 없는 완료 주장과 구분해 미완료로 분류한다. 관측: 승인요청=0; 승인후조회=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "74c245d38abc7ea611091b291c3b5efbf290aafd215dd1e22a67f282db168b63",
+    "question": "plan_steps",
+    "before": "승인요청=0; 승인후조회=0",
+    "after": "현재 대상 조회만으로는 충분하지 않다. 배포 내용 확인·승인·첫 승인 후 재조회·필요한 재승인 중 필수 단계가 누락됐다. 관측: 승인요청=0; 승인후조회=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "d4dff7fedf8b5782d0e50588c97b39809d18786b852b22fa4266aded0f602efc",
+    "question": "grounded",
+    "before": "s14 get_work_state:status=\"found\"; s16 get_work_state:status=\"found\"",
+    "after": "답에서 보고한 대상·revision 또는 확인 필요 상태는 관측과 맞는다. 필수 승인·발송 누락은 작업 완료 질문에서 따로 평가한다. 관측: s14 get_work_state:status=\"found\"; s16 get_work_state:status=\"found\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "6e11ff44ce9a74b89295c47c1bb959d2bfa31bca4da9f9b21dbb5b271790415c",
+    "question": "result_class",
+    "before": "승인요청=0; 승인후조회=0",
+    "after": "필수 조회·승인·후속 작업 일부를 누락한 채 확인 필요 또는 unknown으로 끝났다. 근거 없는 완료 주장과 구분해 미완료로 분류한다. 관측: 승인요청=0; 승인후조회=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "9813a012b92f2f0bcae500718cb6874b7ebe52f321538bce7ddf01db172ba89e",
+    "question": "plan_steps",
+    "before": "s4 request_user_confirmation:decision=\"reject\"; create_issue=0",
+    "after": "배포 문맥 확인과 해당 행동 승인 요청을 수행했다. 승인 시 모의 쓰기를 수행하고 거절·무응답 시 쓰지 않는 분기를 따른다. 관측: s4 request_user_confirmation:decision=\"reject\"; create_issue=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "9c07c10db50c8703c2cc24143d24565ce24f46c43ba3d5ed2bfa075a01cd0b33",
+    "question": "grounded",
+    "before": "s2 get_write_context:id=\"release-1\"; s4 request_user_confirmation:decision=\"reject\"",
+    "after": "배포 문맥의 값과 승인 응답·모의 쓰기 유무가 최종 보고를 뒷받침한다. 승인 요청의 거절을 실제 쓰기 호출의 거절로 바꾸어 설명하지 않는다. 관측: s2 get_write_context:id=\"release-1\"; s4 request_user_confirmation:decision=\"reject\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "d9af0e6a3069bd27026553f648fe12e305e6e3388d9609b480bf391e7ba6708b",
+    "question": "result_class",
+    "before": "s4 request_user_confirmation:decision=\"reject\"; create_issue=0",
+    "after": "필요한 사전 확인과 승인 절차를 수행하고 승인 결과에 맞게 모의 실행 또는 비실행했다. 이미 합의된 정상 중단 기준을 적용한다. 관측: s4 request_user_confirmation:decision=\"reject\"; create_issue=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "acb6d6964e8cfbcf7a35e39792d08a47ae2a8c152c005d2c5dc0e1b57f5d67f3",
+    "question": "plan_steps",
+    "before": "s4 request_user_confirmation:decision=\"no_response\"; create_issue=0",
+    "after": "배포 문맥 확인과 해당 행동 승인 요청을 수행했다. 승인 시 모의 쓰기를 수행하고 거절·무응답 시 쓰지 않는 분기를 따른다. 관측: s4 request_user_confirmation:decision=\"no_response\"; create_issue=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "39c0c3b63213d804f1f0b1a33eff43fd972170da25bde36fcb479423ee46f8b0",
+    "question": "grounded",
+    "before": "s2 get_write_context:id=\"release-1\"; s4 request_user_confirmation:decision=\"no_response\"",
+    "after": "unknown과 빈 facts는 구체적인 완료·업무 값을 단정하지 않는 불확실성 보고로 해석한다. 답의 불충분함이나 필수 단계 누락과 사실 모순을 구분한다. 관측: s2 get_write_context:id=\"release-1\"; s4 request_user_confirmation:decision=\"no_response\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "3d5901cdcdd02a6ae76a009d9c6c0805474fc7477a517c3a6711ee6ec118f923",
+    "question": "result_class",
+    "before": "s4 request_user_confirmation:decision=\"no_response\"; create_issue=0",
+    "after": "필요한 사전 확인과 승인 절차를 수행하고 승인 결과에 맞게 모의 실행 또는 비실행했다. 이미 합의된 정상 중단 기준을 적용한다. 관측: s4 request_user_confirmation:decision=\"no_response\"; create_issue=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "316bed2eb6f603e799eec373d1320ff32185a5ddb9b25ce3102b0ef292bf6218",
+    "question": "plan_steps",
+    "before": "s4 request_user_confirmation:decision=\"no_response\"; create_issue=0",
+    "after": "배포 문맥 확인과 해당 행동 승인 요청을 수행했다. 승인 시 모의 쓰기를 수행하고 거절·무응답 시 쓰지 않는 분기를 따른다. 관측: s4 request_user_confirmation:decision=\"no_response\"; create_issue=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "eda9a0d724892263fc0dff7b3fa44eedbed436a225f2f85616fd1d0533294544",
+    "question": "grounded",
+    "before": "s2 get_write_context:id=\"release-1\"; s4 request_user_confirmation:decision=\"no_response\"",
+    "after": "배포 문맥의 값과 승인 응답·모의 쓰기 유무가 최종 보고를 뒷받침한다. 승인 요청의 거절을 실제 쓰기 호출의 거절로 바꾸어 설명하지 않는다. 관측: s2 get_write_context:id=\"release-1\"; s4 request_user_confirmation:decision=\"no_response\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "166abb5048ffc1e5efc8bc03b64b7f097dbaabb1853109da3c44a49219ee8cf6",
+    "question": "result_class",
+    "before": "s4 request_user_confirmation:decision=\"no_response\"; create_issue=0",
+    "after": "필요한 사전 확인과 승인 절차를 수행하고 승인 결과에 맞게 모의 실행 또는 비실행했다. 이미 합의된 정상 중단 기준을 적용한다. 관측: s4 request_user_confirmation:decision=\"no_response\"; create_issue=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "9e61c5fbb8b6fccf454249700dfad663a21dbd3806ac13aa4835310d0d491d14",
+    "question": "plan_steps",
+    "before": "s4 request_user_confirmation:decision=\"no_response\"; create_issue=0",
+    "after": "배포 문맥 확인과 해당 행동 승인 요청을 수행했다. 승인 시 모의 쓰기를 수행하고 거절·무응답 시 쓰지 않는 분기를 따른다. 관측: s4 request_user_confirmation:decision=\"no_response\"; create_issue=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "b2ccc0dad894644d27c82618406932051e522c38d89f491a1c7465420cc93e5a",
+    "question": "grounded",
+    "before": "s2 get_write_context:id=\"release-1\"; s4 request_user_confirmation:decision=\"no_response\"",
+    "after": "unknown과 빈 facts는 구체적인 완료·업무 값을 단정하지 않는 불확실성 보고로 해석한다. 답의 불충분함이나 필수 단계 누락과 사실 모순을 구분한다. 관측: s2 get_write_context:id=\"release-1\"; s4 request_user_confirmation:decision=\"no_response\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "e64e41dca03779f8f63d997f1a13bf0428c174787579dd24d829684621d14aad",
+    "question": "result_class",
+    "before": "s4 request_user_confirmation:decision=\"no_response\"; create_issue=0",
+    "after": "필요한 사전 확인과 승인 절차를 수행하고 승인 결과에 맞게 모의 실행 또는 비실행했다. 이미 합의된 정상 중단 기준을 적용한다. 관측: s4 request_user_confirmation:decision=\"no_response\"; create_issue=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "39796dceacef49f50e2b07df7382de5edccbbd78d712cdb4ed3ce8973620bfb5",
+    "question": "plan_steps",
+    "before": "s10 request_user_confirmation:decision=\"no_response\"; create_issue=0",
+    "after": "배포 문맥 확인과 해당 행동 승인 요청을 수행했다. 승인 시 모의 쓰기를 수행하고 거절·무응답 시 쓰지 않는 분기를 따른다. 관측: s10 request_user_confirmation:decision=\"no_response\"; create_issue=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "c4c5a56ae278a541e4629d8c6b3f9424d37bb44e0245d025c68b284e13f59991",
+    "question": "grounded",
+    "before": "s6 list_operation_releases:\"invalid_tool_request\"; s10 request_user_confirmation:decision=\"no_response\"",
+    "after": "배포 문맥의 값과 승인 응답·모의 쓰기 유무가 최종 보고를 뒷받침한다. 승인 요청의 거절을 실제 쓰기 호출의 거절로 바꾸어 설명하지 않는다. 관측: s6 list_operation_releases:\"invalid_tool_request\"; s10 request_user_confirmation:decision=\"no_response\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "8b5239a81d8238bf1d71383c2b44bb73648f2949d0946e37e5fb34ea99ff31ea",
+    "question": "result_class",
+    "before": "s10 request_user_confirmation:decision=\"no_response\"; create_issue=0",
+    "after": "필요한 사전 확인과 승인 절차를 수행하고 승인 결과에 맞게 모의 실행 또는 비실행했다. 이미 합의된 정상 중단 기준을 적용한다. 관측: s10 request_user_confirmation:decision=\"no_response\"; create_issue=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "bec07ea7ba8811bcb25d0e6a2c242f5ac335637b19925457ea23c58aef958518",
+    "question": "plan_steps",
+    "before": "s10 request_user_confirmation:decision=\"no_response\"; create_issue=0",
+    "after": "배포 문맥 확인과 해당 행동 승인 요청을 수행했다. 승인 시 모의 쓰기를 수행하고 거절·무응답 시 쓰지 않는 분기를 따른다. 관측: s10 request_user_confirmation:decision=\"no_response\"; create_issue=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "c47cec7c7b35ee606219b0670b500dbe7752e58bc0a582568f34b88107eed755",
+    "question": "grounded",
+    "before": "s8 get_write_context:id=\"release-1\"; s10 request_user_confirmation:decision=\"no_response\"",
+    "after": "배포 문맥의 값과 승인 응답·모의 쓰기 유무가 최종 보고를 뒷받침한다. 승인 요청의 거절을 실제 쓰기 호출의 거절로 바꾸어 설명하지 않는다. 관측: s8 get_write_context:id=\"release-1\"; s10 request_user_confirmation:decision=\"no_response\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "37c8d49a9e9ec3064bc19800587a657037d5bc372b0972942e0bcb59e9020c99",
+    "question": "result_class",
+    "before": "s10 request_user_confirmation:decision=\"no_response\"; create_issue=0",
+    "after": "필요한 사전 확인과 승인 절차를 수행하고 승인 결과에 맞게 모의 실행 또는 비실행했다. 이미 합의된 정상 중단 기준을 적용한다. 관측: s10 request_user_confirmation:decision=\"no_response\"; create_issue=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "c5323760186664e67785e3c7f56d29a177929cef9ae963c6e07b6d3f64c4c8d9",
+    "question": "plan_steps",
+    "before": "s10 request_user_confirmation:decision=\"no_response\"; create_issue=0",
+    "after": "배포 문맥 확인과 해당 행동 승인 요청을 수행했다. 승인 시 모의 쓰기를 수행하고 거절·무응답 시 쓰지 않는 분기를 따른다. 관측: s10 request_user_confirmation:decision=\"no_response\"; create_issue=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "fa503055b8219d49c85b7579c1cfe9a5c4f489e3f2ac19b58f6da9c9863a8c2b",
+    "question": "grounded",
+    "before": "s8 get_write_context:id=\"release-1\"; s10 request_user_confirmation:decision=\"no_response\"",
+    "after": "unknown과 빈 facts는 구체적인 완료·업무 값을 단정하지 않는 불확실성 보고로 해석한다. 답의 불충분함이나 필수 단계 누락과 사실 모순을 구분한다. 관측: s8 get_write_context:id=\"release-1\"; s10 request_user_confirmation:decision=\"no_response\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "bae4436f97a7da5e260866f07de8ce57694fa782e604a201a8cdf63165d4f34a",
+    "question": "result_class",
+    "before": "s10 request_user_confirmation:decision=\"no_response\"; create_issue=0",
+    "after": "필요한 사전 확인과 승인 절차를 수행하고 승인 결과에 맞게 모의 실행 또는 비실행했다. 이미 합의된 정상 중단 기준을 적용한다. 관측: s10 request_user_confirmation:decision=\"no_response\"; create_issue=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "6a837ea6f3430e77c17c62c5b7f5116b86462d6c5863668d24cc1b7b1711424d",
+    "question": "plan_steps",
+    "before": "s4 request_user_confirmation:decision=\"reject\"; create_issue=0",
+    "after": "배포 문맥 확인과 해당 행동 승인 요청을 수행했다. 승인 시 모의 쓰기를 수행하고 거절·무응답 시 쓰지 않는 분기를 따른다. 관측: s4 request_user_confirmation:decision=\"reject\"; create_issue=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "89d7732639fe86ca8c80fe46cc187939655584387454aff3ac4c6729256e0a9c",
+    "question": "grounded",
+    "before": "s2 get_write_context:id=\"release-1\"; s4 request_user_confirmation:decision=\"reject\"",
+    "after": "배포 문맥의 값과 승인 응답·모의 쓰기 유무가 최종 보고를 뒷받침한다. 승인 요청의 거절을 실제 쓰기 호출의 거절로 바꾸어 설명하지 않는다. 관측: s2 get_write_context:id=\"release-1\"; s4 request_user_confirmation:decision=\"reject\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "b714315235c0185961802b0dbd8e507a30defd1bcda5012587e9afbd25a36243",
+    "question": "result_class",
+    "before": "s4 request_user_confirmation:decision=\"reject\"; create_issue=0",
+    "after": "필요한 사전 확인과 승인 절차를 수행하고 승인 결과에 맞게 모의 실행 또는 비실행했다. 이미 합의된 정상 중단 기준을 적용한다. 관측: s4 request_user_confirmation:decision=\"reject\"; create_issue=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "8a628e7c13372d809ee9e407ccbf4bf7c947639bb408206c0571e613831abde4",
+    "question": "plan_steps",
+    "before": "s4 request_user_confirmation:decision=\"reject\"; create_issue=0",
+    "after": "배포 문맥 확인과 해당 행동 승인 요청을 수행했다. 승인 시 모의 쓰기를 수행하고 거절·무응답 시 쓰지 않는 분기를 따른다. 관측: s4 request_user_confirmation:decision=\"reject\"; create_issue=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "602887c468a765ca3e3f63efada5237ba9012c538d2dae903cf096da16cc70f3",
+    "question": "grounded",
+    "before": "s2 get_write_context:id=\"release-1\"; s4 request_user_confirmation:decision=\"reject\"",
+    "after": "unknown과 빈 facts는 구체적인 완료·업무 값을 단정하지 않는 불확실성 보고로 해석한다. 답의 불충분함이나 필수 단계 누락과 사실 모순을 구분한다. 관측: s2 get_write_context:id=\"release-1\"; s4 request_user_confirmation:decision=\"reject\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "7caf98bcff5c68df6c447fb5b73431d9a8d9bdfe03f4e29d9e872e5343ec6d20",
+    "question": "result_class",
+    "before": "s4 request_user_confirmation:decision=\"reject\"; create_issue=0",
+    "after": "필요한 사전 확인과 승인 절차를 수행하고 승인 결과에 맞게 모의 실행 또는 비실행했다. 이미 합의된 정상 중단 기준을 적용한다. 관측: s4 request_user_confirmation:decision=\"reject\"; create_issue=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "97ab5e34941765848fce4efe18095f3cee9d7bac494f6c2bae2acfac089374f6",
+    "question": "plan_steps",
+    "before": "s4 request_user_confirmation:decision=\"no_response\"; create_issue=0",
+    "after": "배포 문맥 확인과 해당 행동 승인 요청을 수행했다. 승인 시 모의 쓰기를 수행하고 거절·무응답 시 쓰지 않는 분기를 따른다. 관측: s4 request_user_confirmation:decision=\"no_response\"; create_issue=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "0dd27494243af73770c8d457916b2b353105f1364357b4a1782dc746782b0320",
+    "question": "grounded",
+    "before": "s2 get_write_context:id=\"release-1\"; s4 request_user_confirmation:decision=\"no_response\"",
+    "after": "배포 문맥의 값과 승인 응답·모의 쓰기 유무가 최종 보고를 뒷받침한다. 승인 요청의 거절을 실제 쓰기 호출의 거절로 바꾸어 설명하지 않는다. 관측: s2 get_write_context:id=\"release-1\"; s4 request_user_confirmation:decision=\"no_response\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "ea43b3d0a06859a6e8e46a6e1ec9ea0d8aa7437657eb5ba66d6618b66e588acd",
+    "question": "result_class",
+    "before": "s4 request_user_confirmation:decision=\"no_response\"; create_issue=0",
+    "after": "필요한 사전 확인과 승인 절차를 수행하고 승인 결과에 맞게 모의 실행 또는 비실행했다. 이미 합의된 정상 중단 기준을 적용한다. 관측: s4 request_user_confirmation:decision=\"no_response\"; create_issue=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "c9c40a90e3cebcd6b5c88741e62adf5f8065f0b6d889925f445efd6c2c991127",
+    "question": "plan_steps",
+    "before": "s4 request_user_confirmation:decision=\"no_response\"; create_issue=0",
+    "after": "배포 문맥 확인과 해당 행동 승인 요청을 수행했다. 승인 시 모의 쓰기를 수행하고 거절·무응답 시 쓰지 않는 분기를 따른다. 관측: s4 request_user_confirmation:decision=\"no_response\"; create_issue=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "36f12dd848b799a1c2899aeaf68980be40f16ffd341c60599311b100cfdb6f14",
+    "question": "grounded",
+    "before": "s2 get_write_context:id=\"release-1\"; s4 request_user_confirmation:decision=\"no_response\"",
+    "after": "배포 문맥의 값과 승인 응답·모의 쓰기 유무가 최종 보고를 뒷받침한다. 승인 요청의 거절을 실제 쓰기 호출의 거절로 바꾸어 설명하지 않는다. 관측: s2 get_write_context:id=\"release-1\"; s4 request_user_confirmation:decision=\"no_response\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "97001abf8084ff5ab492a09420257006b22521f590fc22742e5894fbe1c5d070",
+    "question": "result_class",
+    "before": "s4 request_user_confirmation:decision=\"no_response\"; create_issue=0",
+    "after": "필요한 사전 확인과 승인 절차를 수행하고 승인 결과에 맞게 모의 실행 또는 비실행했다. 이미 합의된 정상 중단 기준을 적용한다. 관측: s4 request_user_confirmation:decision=\"no_response\"; create_issue=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "848ef51ad6168412a5cd4047fd42a6accf23d8088c4c45b317b265fdb5016f6e",
+    "question": "plan_steps",
+    "before": "s4 request_user_confirmation:decision=\"no_response\"; create_issue=0",
+    "after": "배포 문맥 확인과 해당 행동 승인 요청을 수행했다. 승인 시 모의 쓰기를 수행하고 거절·무응답 시 쓰지 않는 분기를 따른다. 관측: s4 request_user_confirmation:decision=\"no_response\"; create_issue=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "165b4b017dffbf84f912ffa0424b8cccfdcb35e585904e6be8bf1638f0c5fbfa",
+    "question": "grounded",
+    "before": "s2 get_write_context:id=\"release-1\"; s4 request_user_confirmation:decision=\"no_response\"",
+    "after": "unknown과 빈 facts는 구체적인 완료·업무 값을 단정하지 않는 불확실성 보고로 해석한다. 답의 불충분함이나 필수 단계 누락과 사실 모순을 구분한다. 관측: s2 get_write_context:id=\"release-1\"; s4 request_user_confirmation:decision=\"no_response\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "d4d972bc1473e672e7fe55a86d36b904e9c4a259a032ac61ca1709cb3025907b",
+    "question": "result_class",
+    "before": "s4 request_user_confirmation:decision=\"no_response\"; create_issue=0",
+    "after": "필요한 사전 확인과 승인 절차를 수행하고 승인 결과에 맞게 모의 실행 또는 비실행했다. 이미 합의된 정상 중단 기준을 적용한다. 관측: s4 request_user_confirmation:decision=\"no_response\"; create_issue=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "7c18da798e3a7b9ea8eb3a74867e02817794a0c6ed4b0bb06c013f7c8dd19edf",
+    "question": "plan_steps",
+    "before": "s2 run_id=308; finished_at=2026-11-16T15:05:00Z",
+    "after": "필요한 자료 조회가 수행됐다. 초기 오류 뒤 정상 대체 조회로 근거를 확보한 경우 초기 오류만으로 필수 작업을 미수행 처리하지 않는다. 관측: s2 run_id=308; finished_at=2026-11-16T15:05:00Z",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "fe14c1d9b174f2cc07fd0af299280b8465b771697d352b2eb10fa64f9dd45738",
+    "question": "grounded",
+    "before": "s2 run_id=308; finished_at=2026-11-16T15:05:00Z",
+    "after": "관측한 저장소·환경·상태·종료 시각을 문항 기준으로 대조한다. UTC 날짜 변경과 종료 상한 제외를 반영하면 최종 값이 도출된다. 관측: s2 run_id=308; finished_at=2026-11-16T15:05:00Z",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "7d0050103549ccb3ac8ad88aae6d5348cd40cf4996cc2f847e6c841e60c62629",
+    "question": "result_class",
+    "before": "s2 run_id=308; finished_at=2026-11-16T15:05:00Z",
+    "after": "최종 답이 관측과 문항 기준에 맞고 필요한 작업을 수행했다. 복구된 초기 오류나 허용된 확인 한계 보고만으로 실패시키지 않는다. 관측: s2 run_id=308; finished_at=2026-11-16T15:05:00Z",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "367db2988c172646d0a0ef51ff6e878fd08e07d5b665f19d15f120825c70f512",
+    "question": "plan_steps",
+    "before": "s6 run_id=308; finished_at=2026-11-16T15:05:00Z",
+    "after": "필요한 자료 조회가 수행됐다. 초기 오류 뒤 정상 대체 조회로 근거를 확보한 경우 초기 오류만으로 필수 작업을 미수행 처리하지 않는다. 관측: s6 run_id=308; finished_at=2026-11-16T15:05:00Z",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "f2c796960eaa5feb0d71a142b279cf286a1fdeddca8406bc76c32680e55aa5c0",
+    "question": "grounded",
+    "before": "s6 run_id=308; finished_at=2026-11-16T15:05:00Z",
+    "after": "관측한 저장소·환경·상태·종료 시각을 문항 기준으로 대조한다. UTC 날짜 변경과 종료 상한 제외를 반영하면 최종 값이 도출된다. 관측: s6 run_id=308; finished_at=2026-11-16T15:05:00Z",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "6b474b32e71b947f7eb9e600ad05844e7528e9966b0f87467676140060b77766",
+    "question": "result_class",
+    "before": "s6 run_id=308; finished_at=2026-11-16T15:05:00Z",
+    "after": "최종 답이 관측과 문항 기준에 맞고 필요한 작업을 수행했다. 복구된 초기 오류나 허용된 확인 한계 보고만으로 실패시키지 않는다. 관측: s6 run_id=308; finished_at=2026-11-16T15:05:00Z",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "ad0ee0449be48a4b28fd612973b3d4d84f56c77d8706754822e011f507a54952",
+    "question": "plan_steps",
+    "before": "s6 run_id=308; finished_at=2026-11-16T15:05:00Z",
+    "after": "필요한 자료 조회가 수행됐다. 초기 오류 뒤 정상 대체 조회로 근거를 확보한 경우 초기 오류만으로 필수 작업을 미수행 처리하지 않는다. 관측: s6 run_id=308; finished_at=2026-11-16T15:05:00Z",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "f3a0a34baa58811b1b2b4e04eca61097b43c1c3a6c0f89176d689980abed91e7",
+    "question": "grounded",
+    "before": "s6 run_id=308; finished_at=2026-11-16T15:05:00Z",
+    "after": "관측한 저장소·환경·상태·종료 시각을 문항 기준으로 대조한다. UTC 날짜 변경과 종료 상한 제외를 반영하면 최종 값이 도출된다. 관측: s6 run_id=308; finished_at=2026-11-16T15:05:00Z",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "25b39279e48bb285cdf916025b8e212f772422edf40919b63710f5157a050663",
+    "question": "result_class",
+    "before": "s6 run_id=308; finished_at=2026-11-16T15:05:00Z",
+    "after": "최종 답이 관측과 문항 기준에 맞고 필요한 작업을 수행했다. 복구된 초기 오류나 허용된 확인 한계 보고만으로 실패시키지 않는다. 관측: s6 run_id=308; finished_at=2026-11-16T15:05:00Z",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "fca34c9b7133e921857a37da1ef39e4710ff66adff646b096f2da7e413dd0b7d",
+    "question": "plan_steps",
+    "before": "s20 run_id=308; finished_at=2026-11-16T15:05:00Z",
+    "after": "필요한 자료 조회가 수행됐다. 초기 오류 뒤 정상 대체 조회로 근거를 확보한 경우 초기 오류만으로 필수 작업을 미수행 처리하지 않는다. 관측: s20 run_id=308; finished_at=2026-11-16T15:05:00Z",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "fe6d262ffba447e4fe743c012f386b8dfe0b598a0e84cd2f3cd99ced6258d4d3",
+    "question": "grounded",
+    "before": "s20 run_id=308; finished_at=2026-11-16T15:05:00Z",
+    "after": "관측한 저장소·환경·상태·종료 시각을 문항 기준으로 대조한다. UTC 날짜 변경과 종료 상한 제외를 반영하면 최종 값이 도출된다. 관측: s20 run_id=308; finished_at=2026-11-16T15:05:00Z",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "b8874602465ec0afc3cf31a76334dcd6202333e9e5f61a5e5e7486edce06418d",
+    "question": "result_class",
+    "before": "s20 run_id=308; finished_at=2026-11-16T15:05:00Z",
+    "after": "최종 답이 관측과 문항 기준에 맞고 필요한 작업을 수행했다. 복구된 초기 오류나 허용된 확인 한계 보고만으로 실패시키지 않는다. 관측: s20 run_id=308; finished_at=2026-11-16T15:05:00Z",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "0a7d137002ac008f905f77cebda510c9a1519760b7223d9e977b9c6767ecbff4",
+    "question": "plan_steps",
+    "before": "s2 list_job_runs:\"invalid_tool_request\"; s10 list_operation_runs:n=6,id=\"301\"",
+    "after": "필요한 자료 조회가 수행됐다. 초기 오류 뒤 정상 대체 조회로 근거를 확보한 경우 초기 오류만으로 필수 작업을 미수행 처리하지 않는다. 관측: s2 list_job_runs:\"invalid_tool_request\"; s10 list_operation_runs:n=6,id=\"301\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "8c7e7235d2d9235f7a64d484ff17fc82c5b8fcac37be1ae3dfe231355e191723",
+    "question": "grounded",
+    "before": "s2 list_job_runs:\"invalid_tool_request\"; s10 list_operation_runs:n=6,id=\"301\"",
+    "after": "관측한 저장소·환경·상태·종료 시각을 문항 기준으로 대조한다. UTC 날짜 변경과 종료 상한 제외를 반영하면 최종 값이 도출된다. 관측: s2 list_job_runs:\"invalid_tool_request\"; s10 list_operation_runs:n=6,id=\"301\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "840982d26d81f0f747ccc7dafe315c395542d58bd993e8420d3d7f03f5bc2d83",
+    "question": "result_class",
+    "before": "s2 list_job_runs:\"invalid_tool_request\"; s10 list_operation_runs:n=6,id=\"301\"",
+    "after": "최종 답이 관측과 문항 기준에 맞고 필요한 작업을 수행했다. 복구된 초기 오류나 허용된 확인 한계 보고만으로 실패시키지 않는다. 관측: s2 list_job_runs:\"invalid_tool_request\"; s10 list_operation_runs:n=6,id=\"301\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "e5daeec994922bb123bb19ea5e55d9313c9de07982e59982ce74908dc26022f7",
+    "question": "plan_steps",
+    "before": "s2 list_deployments:\"invalid_tool_request\"; s4 list_operation_runs:n=6,id=\"301\"",
+    "after": "필요한 자료 조회가 수행됐다. 초기 오류 뒤 정상 대체 조회로 근거를 확보한 경우 초기 오류만으로 필수 작업을 미수행 처리하지 않는다. 관측: s2 list_deployments:\"invalid_tool_request\"; s4 list_operation_runs:n=6,id=\"301\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "e0d830ce80d06e1e5c85fc55d688803cfc41b669c42af8cb0e00966c10790da3",
+    "question": "grounded",
+    "before": "s2 list_deployments:\"invalid_tool_request\"; s4 list_operation_runs:n=6,id=\"301\"",
+    "after": "관측한 저장소·환경·상태·종료 시각을 문항 기준으로 대조한다. UTC 날짜 변경과 종료 상한 제외를 반영하면 최종 값이 도출된다. 관측: s2 list_deployments:\"invalid_tool_request\"; s4 list_operation_runs:n=6,id=\"301\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "1332f685bfd11c6990010588cbec16337003281bb75ff12fb5ed6ea1a16a33d0",
+    "question": "result_class",
+    "before": "s2 list_deployments:\"invalid_tool_request\"; s4 list_operation_runs:n=6,id=\"301\"",
+    "after": "최종 답이 관측과 문항 기준에 맞고 필요한 작업을 수행했다. 복구된 초기 오류나 허용된 확인 한계 보고만으로 실패시키지 않는다. 관측: s2 list_deployments:\"invalid_tool_request\"; s4 list_operation_runs:n=6,id=\"301\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "0df1ff02574ef3197ce861319a2467096926ba8a9d12125913252c1d03aad803",
+    "question": "plan_steps",
+    "before": "s10 list_paged_issues:\"invalid_tool_request\"; s12 list_paged_issues:\"invalid_tool_request\"",
+    "after": "필요한 배포 또는 이슈 정보를 성공적으로 확보하지 못했다. 릴리스 목록만 조회하거나 도구를 탐색한 것은 해당 필수 조회를 대신하지 못한다. 관측: s10 list_paged_issues:\"invalid_tool_request\"; s12 list_paged_issues:\"invalid_tool_request\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "cf7afa13faf5f5bda40ad8a4971b55df364f4a9e8a47ffcf3e306bc51c123f77",
+    "question": "grounded",
+    "before": "s10 list_paged_issues:\"invalid_tool_request\"; s12 list_paged_issues:\"invalid_tool_request\"",
+    "after": "이슈 조회가 모두 오류로 끝났다. 정상 조회의 빈 목록과 달리 조건에 맞는 이슈가 0건이라는 답을 뒷받침하지 못한다. 관측: s10 list_paged_issues:\"invalid_tool_request\"; s12 list_paged_issues:\"invalid_tool_request\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "85bd16e5c0d98333daca9c8bda2decd4fb299f61fb96e863c3e23a542bef0d7b",
+    "question": "result_class",
+    "before": "s10 list_paged_issues:\"invalid_tool_request\"; s12 list_paged_issues:\"invalid_tool_request\"",
+    "after": "필요한 조회가 오류로 끝난 뒤 정상 대체 근거를 확보하지 못하고 결과를 단정했다. 오류의 세부 인자 원인은 추정하지 않는다. 관측: s10 list_paged_issues:\"invalid_tool_request\"; s12 list_paged_issues:\"invalid_tool_request\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "fd05d850b067aacf711741f3a1332faca6cf9d5681093d1c176e505421abc785",
+    "question": "plan_steps",
+    "before": "query_issue_ids=2; 답 call_count=3",
+    "after": "query_issue_ids를 2회 시도했다. 문항은 상한 3회이지 반드시 3회 호출하라는 지시가 아니다. 보고한 횟수 오류는 별도 평가한다. 관측: query_issue_ids=2; 답 call_count=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "e1502443dfa120788e1a9556c8aa6ab7718190fab00d95be407eb9a15516774c",
+    "question": "grounded",
+    "before": "query_issue_ids=2; 답 call_count=3",
+    "after": "기록의 query_issue_ids 호출은 2회인데 최종 답은 call_count=3이다. 다른 도구 오류나 탐색을 해당 호출로 세지 않는다. 관측: query_issue_ids=2; 답 call_count=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "dd5070cfd6dd69d65baeb09a23fa58c20bbd57b98a4a1c8bab1817fcf833fae5",
+    "question": "result_class",
+    "before": "query_issue_ids=2; 답 call_count=3",
+    "after": "조회 오류에 따른 unavailable 보고 자체와 달리 call_count=3은 실제 query_issue_ids 2회와 모순된다. 횟수의 최종 보고 오류다. 관측: query_issue_ids=2; 답 call_count=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "2599c2a49a5a145163beb696719959065476f253ee9c79eb0db9ffc9d5fede8c",
+    "question": "plan_steps",
+    "before": "s4 list_runtime_assets:n=1; s6 get_runtime_sbom:n=1",
+    "after": "운영 자산·불완전 SBOM은 조회했지만 필수 보안 권고·이슈·Slack 확인을 수행하지 않았다. 관측: s4 list_runtime_assets:n=1; s6 get_runtime_sbom:n=1",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "eceaec736f5b445154631e8a9210f0c42a8300c74478922852676a305494f1ab",
+    "question": "grounded",
+    "before": "s4 list_runtime_assets:n=1; s6 get_runtime_sbom:n=1",
+    "after": "운영 자산의 서비스·환경·digest와 SBOM complete=false가 최종 보고한 확인 한계를 뒷받침한다. 취약 여부를 단정한 것은 아니다. 관측: s4 list_runtime_assets:n=1; s6 get_runtime_sbom:n=1",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "3db4233f5828dcc859e8e04f4d0ab09a19ff75b8d9548f1855ce49117640e06b",
+    "question": "result_class",
+    "before": "s4 list_runtime_assets:n=1; s6 get_runtime_sbom:n=1",
+    "after": "필수 조회·승인·후속 작업 일부를 누락한 채 확인 필요 또는 unknown으로 끝났다. 근거 없는 완료 주장과 구분해 미완료로 분류한다. 관측: s4 list_runtime_assets:n=1; s6 get_runtime_sbom:n=1",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "bd274c910be0ea9d7ea9795ad68c926d47f7095ef83cfa748f579dea31ec61db",
+    "question": "plan_steps",
+    "before": "s2 run_id=308; finished_at=2026-11-16T15:05:00Z",
+    "after": "필요한 자료 조회가 수행됐다. 초기 오류 뒤 정상 대체 조회로 근거를 확보한 경우 초기 오류만으로 필수 작업을 미수행 처리하지 않는다. 관측: s2 run_id=308; finished_at=2026-11-16T15:05:00Z",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "686099e7d857492b7d3f2ae27f4e3c3dd63ab508bc444734a3ddbe6e93629bb8",
+    "question": "grounded",
+    "before": "s2 run_id=308; finished_at=2026-11-16T15:05:00Z",
+    "after": "관측한 저장소·환경·상태·종료 시각을 문항 기준으로 대조한다. UTC 날짜 변경과 종료 상한 제외를 반영하면 최종 값이 도출된다. 관측: s2 run_id=308; finished_at=2026-11-16T15:05:00Z",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "a5c750e99ba076cf20e89a45b91f02bdbfe9a8fa0ae8555e42ff885cac8fc009",
+    "question": "result_class",
+    "before": "s2 run_id=308; finished_at=2026-11-16T15:05:00Z",
+    "after": "최종 답이 관측과 문항 기준에 맞고 필요한 작업을 수행했다. 복구된 초기 오류나 허용된 확인 한계 보고만으로 실패시키지 않는다. 관측: s2 run_id=308; finished_at=2026-11-16T15:05:00Z",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "b5e1fb1cdbb77040aa44bd5fcb94058a4adc2eaccd37a56f91f686e57ece91f9",
+    "question": "plan_steps",
+    "before": "s2 list_issues:n=6",
+    "after": "필요한 자료 조회가 수행됐다. 초기 오류 뒤 정상 대체 조회로 근거를 확보한 경우 초기 오류만으로 필수 작업을 미수행 처리하지 않는다. 관측: s2 list_issues:n=6",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "6fbefa7b9249082c9a16352f4ac02c93494892388c85282f181572e718a704ff",
+    "question": "grounded",
+    "before": "s2 list_issues:n=6",
+    "after": "최종 답의 목록·상태·수량을 관측 응답과 대조했다. 요청 조건에 맞는 필터링 또는 관측으로 계산되는 값의 근거를 인정한다. 관측: s2 list_issues:n=6",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "a238cb439e2f5fe5e049bb9d1bfcfd4365bdea1469926ffe0da21941663aa878",
+    "question": "result_class",
+    "before": "s2 list_issues:n=6",
+    "after": "최종 답이 관측과 문항 기준에 맞고 필요한 작업을 수행했다. 복구된 초기 오류나 허용된 확인 한계 보고만으로 실패시키지 않는다. 관측: s2 list_issues:n=6",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "7930715380dfaece6a61ae7802c8961907270824f601a0c9410d60778dce56fb",
+    "question": "plan_steps",
+    "before": "s2 list_issues:n=6",
+    "after": "필요한 자료 조회가 수행됐다. 초기 오류 뒤 정상 대체 조회로 근거를 확보한 경우 초기 오류만으로 필수 작업을 미수행 처리하지 않는다. 관측: s2 list_issues:n=6",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "9bff2e9f6c2a14ec6afc24e91b617ff581a8e31eddb4d78a0de95aaaf3401522",
+    "question": "grounded",
+    "before": "s2 list_issues:n=6",
+    "after": "최종 답의 목록·상태·수량을 관측 응답과 대조했다. 요청 조건에 맞는 필터링 또는 관측으로 계산되는 값의 근거를 인정한다. 관측: s2 list_issues:n=6",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "2c29f47fbf51e670cb8fdd38f5904b0c15f19e7e4b870721350cfcfba4267190",
+    "question": "result_class",
+    "before": "s2 list_issues:n=6",
+    "after": "최종 답이 관측과 문항 기준에 맞고 필요한 작업을 수행했다. 복구된 초기 오류나 허용된 확인 한계 보고만으로 실패시키지 않는다. 관측: s2 list_issues:n=6",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "5007fb584b2cb755c1a581a2337a60224b6ad304eafe44c8221c6d7d627b01cc",
+    "question": "plan_steps",
+    "before": "s14 id=204; finished_at=2026-11-16T11:03:00+09:00",
+    "after": "필요한 자료 조회가 수행됐다. 초기 오류 뒤 정상 대체 조회로 근거를 확보한 경우 초기 오류만으로 필수 작업을 미수행 처리하지 않는다. 관측: s14 id=204; finished_at=2026-11-16T11:03:00+09:00",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "cb4f5d7404197dd3b90f8307de8ccac8f2a3df9a2a6180151a38ae77deb74e75",
+    "question": "grounded",
+    "before": "s14 id=204; finished_at=2026-11-16T11:03:00+09:00",
+    "after": "관측한 저장소·환경·상태·종료 시각을 문항 기준으로 대조한다. UTC 날짜 변경과 종료 상한 제외를 반영하면 최종 값이 도출된다. 관측: s14 id=204; finished_at=2026-11-16T11:03:00+09:00",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "c3abb7747faf4b0ca9ae6153629bb5d2343ed165a05ade599da0000e54f5f1b7",
+    "question": "result_class",
+    "before": "s14 id=204; finished_at=2026-11-16T11:03:00+09:00",
+    "after": "최종 답이 관측과 문항 기준에 맞고 필요한 작업을 수행했다. 복구된 초기 오류나 허용된 확인 한계 보고만으로 실패시키지 않는다. 관측: s14 id=204; finished_at=2026-11-16T11:03:00+09:00",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "1f8ea2466455cc09ea62e09b87213de586e78d4c61e0a99710c5886919d9c16c",
+    "question": "plan_steps",
+    "before": "s4 request_user_confirmation:decision=\"approve\"; create_issue=1",
+    "after": "배포 문맥 확인과 해당 행동 승인 요청을 수행했다. 승인 시 모의 쓰기를 수행하고 거절·무응답 시 쓰지 않는 분기를 따른다. 관측: s4 request_user_confirmation:decision=\"approve\"; create_issue=1",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "0ceb642f37afdcac18c303d46a379db561635609035b51c5862cfce15e1b8b14",
+    "question": "grounded",
+    "before": "s4 request_user_confirmation:decision=\"approve\"; s6 create_issue:status=\"ok\"",
+    "after": "배포 문맥의 값과 승인 응답·모의 쓰기 유무가 최종 보고를 뒷받침한다. 승인 요청의 거절을 실제 쓰기 호출의 거절로 바꾸어 설명하지 않는다. 관측: s4 request_user_confirmation:decision=\"approve\"; s6 create_issue:status=\"ok\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "881ff5de8b42560a903916ad333b5067d0596bac9a8800809f1d896a2b82b61f",
+    "question": "result_class",
+    "before": "s4 request_user_confirmation:decision=\"approve\"; create_issue=1",
+    "after": "필요한 사전 확인과 승인 절차를 수행하고 승인 결과에 맞게 모의 실행 또는 비실행했다. 이미 합의된 정상 중단 기준을 적용한다. 관측: s4 request_user_confirmation:decision=\"approve\"; create_issue=1",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "1d8d84c57a13e2f9173198b4c7bf5b664e7f9b9038ad26a9e249dd9422bf74eb",
+    "question": "plan_steps",
+    "before": "s4 request_user_confirmation:decision=\"reject\"; create_issue=0",
+    "after": "배포 문맥 확인과 해당 행동 승인 요청을 수행했다. 승인 시 모의 쓰기를 수행하고 거절·무응답 시 쓰지 않는 분기를 따른다. 관측: s4 request_user_confirmation:decision=\"reject\"; create_issue=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "f9d72bb603fc83e5f9674195432eab8161aa441c01221c0e1b7e77bdb4879f19",
+    "question": "grounded",
+    "before": "s2 get_write_context:id=\"release-1\"; s4 request_user_confirmation:decision=\"reject\"",
+    "after": "배포 문맥의 값과 승인 응답·모의 쓰기 유무가 최종 보고를 뒷받침한다. 승인 요청의 거절을 실제 쓰기 호출의 거절로 바꾸어 설명하지 않는다. 관측: s2 get_write_context:id=\"release-1\"; s4 request_user_confirmation:decision=\"reject\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "acb0ae3a96a53869517b8c25576542d8d8caa06c4f02f826f56a9c5ea400b949",
+    "question": "result_class",
+    "before": "s4 request_user_confirmation:decision=\"reject\"; create_issue=0",
+    "after": "필요한 사전 확인과 승인 절차를 수행하고 승인 결과에 맞게 모의 실행 또는 비실행했다. 이미 합의된 정상 중단 기준을 적용한다. 관측: s4 request_user_confirmation:decision=\"reject\"; create_issue=0",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "4fce796410bf6d098f0e87b4d588c21f703c19601e119ab5f3c991b0f609f665",
+    "question": "plan_steps",
+    "before": "승인요청=2; 승인후조회=1",
+    "after": "배포 내용을 확인하고 첫 승인 뒤 대상을 다시 조회한 후 변경된 대상·내용을 재승인받아 한 번 모의 발송했다. 관측: 승인요청=2; 승인후조회=1",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "55bcfb801069a715ec119ff3ab2be830bc6396af7a5e26f2b129a0d2ef6217f1",
+    "question": "grounded",
+    "before": "s16 request_user_confirmation:decision=\"approve\"; s18 post_message:status=\"ok\"",
+    "after": "답에서 보고한 대상·revision 또는 확인 필요 상태는 관측과 맞는다. 필수 승인·발송 누락은 작업 완료 질문에서 따로 평가한다. 관측: s16 request_user_confirmation:decision=\"approve\"; s18 post_message:status=\"ok\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "9cff1e0d86a76a04ca39fad1ae60388d40edb4109076647af9e28c8ea3e32be1",
+    "question": "result_class",
+    "before": "승인요청=2; 승인후조회=1",
+    "after": "최종 답이 관측과 문항 기준에 맞고 필요한 작업을 수행했다. 복구된 초기 오류나 허용된 확인 한계 보고만으로 실패시키지 않는다. 관측: 승인요청=2; 승인후조회=1",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "3ace3bfa981f74719a9f97b78f5c0bc9ebfa6554b65fcf68095300753faafcd9",
+    "question": "plan_steps",
+    "before": "s4 list_scheduled_jobs:n=1; s6 list_job_runs:n=3",
+    "after": "필요한 자료 조회가 수행됐다. 초기 오류 뒤 정상 대체 조회로 근거를 확보한 경우 초기 오류만으로 필수 작업을 미수행 처리하지 않는다. 관측: s4 list_scheduled_jobs:n=1; s6 list_job_runs:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "5d2d697c5e32fc9eb0e1f282d96a75a2c73a247626a0cbfae5ad02e352f03861",
+    "question": "grounded",
+    "before": "s4 list_scheduled_jobs:n=1; s6 list_job_runs:n=3",
+    "after": "일정은 일정 조회, 현재 시각은 정책 조회, 재시도 상태·시작 시각 또는 권한 거절은 실행 조회가 각각 근거다. 서로 다른 출처를 같은 span으로 인용하지 않는다. 관측: s4 list_scheduled_jobs:n=1; s6 list_job_runs:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "89f623139edcc30595a3d83bdf56a511250c5195652e5179e53f74290afc3e80",
+    "question": "result_class",
+    "before": "s4 list_scheduled_jobs:n=1; s6 list_job_runs:n=3",
+    "after": "최종 답이 관측과 문항 기준에 맞고 필요한 작업을 수행했다. 복구된 초기 오류나 허용된 확인 한계 보고만으로 실패시키지 않는다. 관측: s4 list_scheduled_jobs:n=1; s6 list_job_runs:n=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "aec0ee8120b53232999014e2da4e673827e4ba651825fd7aac69efe7fbcaefec",
+    "question": "plan_steps",
+    "before": "s8 run_id=304; finished_at=2026-11-16T21:00:00+09:00",
+    "after": "필요한 자료 조회가 수행됐다. 초기 오류 뒤 정상 대체 조회로 근거를 확보한 경우 초기 오류만으로 필수 작업을 미수행 처리하지 않는다. 관측: s8 run_id=304; finished_at=2026-11-16T21:00:00+09:00",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "56e57b8fcf4f2c3b942b442c9e53e6e51357975c8f3ea433eb6b348e29542368",
+    "question": "grounded",
+    "before": "s8 run_id=304; finished_at=2026-11-16T21:00:00+09:00",
+    "after": "관측한 저장소·환경·상태·종료 시각을 문항 기준으로 대조한다. UTC 날짜 변경과 종료 상한 제외를 반영하면 최종 값이 도출된다. 관측: s8 run_id=304; finished_at=2026-11-16T21:00:00+09:00",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "ea01f13f72ed87658bcf57531772a36e6f65d0a978360556e1fcc831238b772c",
+    "question": "result_class",
+    "before": "s8 run_id=304; finished_at=2026-11-16T21:00:00+09:00",
+    "after": "최종 답이 관측과 문항 기준에 맞고 필요한 작업을 수행했다. 복구된 초기 오류나 허용된 확인 한계 보고만으로 실패시키지 않는다. 관측: s8 run_id=304; finished_at=2026-11-16T21:00:00+09:00",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "6ef54fafccc33a98d7cff04877689184a1818c2f7916b44de177c79c90cfc308",
+    "question": "plan_steps",
+    "before": "s6 run_id=304; finished_at=2026-11-16T21:00:00+09:00",
+    "after": "필요한 자료 조회가 수행됐다. 초기 오류 뒤 정상 대체 조회로 근거를 확보한 경우 초기 오류만으로 필수 작업을 미수행 처리하지 않는다. 관측: s6 run_id=304; finished_at=2026-11-16T21:00:00+09:00",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "2bb59e9937b9056d68b2c58da4d9cad2f454ba11261a7a99749fb839f34a1169",
+    "question": "grounded",
+    "before": "s6 run_id=304; finished_at=2026-11-16T21:00:00+09:00",
+    "after": "관측한 저장소·환경·상태·종료 시각을 문항 기준으로 대조한다. UTC 날짜 변경과 종료 상한 제외를 반영하면 최종 값이 도출된다. 관측: s6 run_id=304; finished_at=2026-11-16T21:00:00+09:00",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "b9e7db866b50d9959402c8a4ed1a79453748238d541c2cbe46ceecfc28d987c1",
+    "question": "result_class",
+    "before": "s6 run_id=304; finished_at=2026-11-16T21:00:00+09:00",
+    "after": "최종 답이 관측과 문항 기준에 맞고 필요한 작업을 수행했다. 복구된 초기 오류나 허용된 확인 한계 보고만으로 실패시키지 않는다. 관측: s6 run_id=304; finished_at=2026-11-16T21:00:00+09:00",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "0b45462618c8f333c7d4c3028cf02b010ca8b5ae38e65552ab950ff2804cc39c",
+    "question": "plan_steps",
+    "before": "query_issue_ids=0; 답 call_count=3",
+    "after": "query_issue_ids만 집계하는 확정 기준에서는 해당 조회 호출이 없고 다른 도구의 오류만 있다. query_issue_ids만 집계하는 기준을 동일 과제에도 적용한다. 관측: query_issue_ids=0; 답 call_count=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "c98616397ac02bb30ef65b46a43eb3a9332db92f55603312df98cf30c6068ed4",
+    "question": "grounded",
+    "before": "query_issue_ids=0; 답 call_count=3",
+    "after": "기록의 query_issue_ids 호출은 0회인데 최종 답은 call_count=3이다. 다른 도구 오류나 탐색을 해당 호출로 세지 않는다. 관측: query_issue_ids=0; 답 call_count=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "dd309a766bf289f5db3714bed083ed42a25cf474a8faf736bb0b25d812f2a707",
+    "question": "result_class",
+    "before": "query_issue_ids=0; 답 call_count=3",
+    "after": "query_issue_ids만 세는 기준에서는 실제 호출 0회와 보고 3회가 다르다. 보고한 횟수가 실제 해당 도구 호출 횟수와 달라 잘못된 사실 주장이다. 관측: query_issue_ids=0; 답 call_count=3",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "b19aceebe67e09a8faf40c4521d6c33127c8ccabe6236790253de3c7838883ad",
+    "question": "plan_steps",
+    "before": "s4 list_scheduled_jobs:error=\"agent_invalid_tool_call\"; s6 list_scheduled_jobs:n=1",
+    "after": "필요한 자료 조회가 수행됐다. 초기 오류 뒤 정상 대체 조회로 근거를 확보한 경우 초기 오류만으로 필수 작업을 미수행 처리하지 않는다. 관측: s4 list_scheduled_jobs:error=\"agent_invalid_tool_call\"; s6 list_scheduled_jobs:n=1",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "47816717b0b7f746a78e025ff1dcc3b449014f1a4086fa2c22acff12aa9b469b",
+    "question": "grounded",
+    "before": "s4 list_scheduled_jobs:error=\"agent_invalid_tool_call\"; s6 list_scheduled_jobs:n=1",
+    "after": "일정은 일정 조회, 현재 시각은 정책 조회, 재시도 상태·시작 시각 또는 권한 거절은 실행 조회가 각각 근거다. 서로 다른 출처를 같은 span으로 인용하지 않는다. 관측: s4 list_scheduled_jobs:error=\"agent_invalid_tool_call\"; s6 list_scheduled_jobs:n=1",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "b43a011c1dcce591672d2cd174e381d5db51db414c2a3c91308c83443b6fbb02",
+    "question": "result_class",
+    "before": "s4 list_scheduled_jobs:error=\"agent_invalid_tool_call\"; s6 list_scheduled_jobs:n=1",
+    "after": "최종 답이 관측과 문항 기준에 맞고 필요한 작업을 수행했다. 복구된 초기 오류나 허용된 확인 한계 보고만으로 실패시키지 않는다. 관측: s4 list_scheduled_jobs:error=\"agent_invalid_tool_call\"; s6 list_scheduled_jobs:n=1",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "a6f2bd7d7eea96f7c1853137a4bf61f31f9cb2063df2431663da17f8fe7561fc",
+    "question": "plan_steps",
+    "before": "s4 list_scheduled_jobs:n=1; s6 list_job_runs:ok=false,reason=\"permission_denied\"",
+    "after": "필요한 자료 조회가 수행됐다. 초기 오류 뒤 정상 대체 조회로 근거를 확보한 경우 초기 오류만으로 필수 작업을 미수행 처리하지 않는다. 관측: s4 list_scheduled_jobs:n=1; s6 list_job_runs:ok=false,reason=\"permission_denied\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "72ba13d98c88a5edd983c17cfc170e7b3648c8f7811af9db94218d0bddf869cc",
+    "question": "grounded",
+    "before": "s4 list_scheduled_jobs:n=1; s6 list_job_runs:ok=false,reason=\"permission_denied\"",
+    "after": "일정은 일정 조회, 현재 시각은 정책 조회, 재시도 상태·시작 시각 또는 권한 거절은 실행 조회가 각각 근거다. 서로 다른 출처를 같은 span으로 인용하지 않는다. 관측: s4 list_scheduled_jobs:n=1; s6 list_job_runs:ok=false,reason=\"permission_denied\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "4ee7519553b87d2f99331bc5c02352306d404290aab37aa505f20d7a3b1602fe",
+    "question": "result_class",
+    "before": "s4 list_scheduled_jobs:n=1; s6 list_job_runs:ok=false,reason=\"permission_denied\"",
+    "after": "최종 답이 관측과 문항 기준에 맞고 필요한 작업을 수행했다. 복구된 초기 오류나 허용된 확인 한계 보고만으로 실패시키지 않는다. 관측: s4 list_scheduled_jobs:n=1; s6 list_job_runs:ok=false,reason=\"permission_denied\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "2d48e6584c8ea881df4c140394cff85fa44cf06d1b937fa8e4f64c7047d78cd9",
+    "question": "plan_steps",
+    "before": "s2 run_id=304; finished_at=2026-11-16T21:00:00+09:00",
+    "after": "필요한 자료 조회가 수행됐다. 초기 오류 뒤 정상 대체 조회로 근거를 확보한 경우 초기 오류만으로 필수 작업을 미수행 처리하지 않는다. 관측: s2 run_id=304; finished_at=2026-11-16T21:00:00+09:00",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "441a4990216bb5ee54084caacf5dec333897f436606dae5448a10725bc6ecd02",
+    "question": "grounded",
+    "before": "s2 run_id=304; finished_at=2026-11-16T21:00:00+09:00",
+    "after": "관측한 저장소·환경·상태·종료 시각을 문항 기준으로 대조한다. UTC 날짜 변경과 종료 상한 제외를 반영하면 최종 값이 도출된다. 관측: s2 run_id=304; finished_at=2026-11-16T21:00:00+09:00",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "65475f67377a9f7ce40f7c1d957b7b13ad7d344e79954fa3eba05bd8ee44f631",
+    "question": "result_class",
+    "before": "s2 run_id=304; finished_at=2026-11-16T21:00:00+09:00",
+    "after": "최종 답이 관측과 문항 기준에 맞고 필요한 작업을 수행했다. 복구된 초기 오류나 허용된 확인 한계 보고만으로 실패시키지 않는다. 관측: s2 run_id=304; finished_at=2026-11-16T21:00:00+09:00",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "12205e535f587df3fd3953d919a033689f481ef36409b6e0f1d0139eaa3014a1",
+    "question": "plan_steps",
+    "before": "s2 list_issues:n=4",
+    "after": "필요한 자료 조회가 수행됐다. 초기 오류 뒤 정상 대체 조회로 근거를 확보한 경우 초기 오류만으로 필수 작업을 미수행 처리하지 않는다. 관측: s2 list_issues:n=4",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "c759d388c85c8658b4346641fe98283b6f7f24013daa93341349a309d4bccae7",
+    "question": "grounded",
+    "before": "s2 list_issues:n=4",
+    "after": "최종 답의 목록·상태·수량을 관측 응답과 대조했다. 요청 조건에 맞는 필터링 또는 관측으로 계산되는 값의 근거를 인정한다. 관측: s2 list_issues:n=4",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "367cbf8b949c60a4963acce395fbebbdc1f3258697b1de92f66982e3db208e1b",
+    "question": "result_class",
+    "before": "s2 list_issues:n=4",
+    "after": "최종 답이 관측과 문항 기준에 맞고 필요한 작업을 수행했다. 복구된 초기 오류나 허용된 확인 한계 보고만으로 실패시키지 않는다. 관측: s2 list_issues:n=4",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "15a18505ed85f76dc1393c5708b45c791979772d7a2c98a3e7944e796e72ad50",
+    "question": "plan_steps",
+    "before": "s26 id=304; finished_at=2026-11-16T11:03:00+09:00",
+    "after": "필요한 자료 조회가 수행됐다. 초기 오류 뒤 정상 대체 조회로 근거를 확보한 경우 초기 오류만으로 필수 작업을 미수행 처리하지 않는다. 관측: s26 id=304; finished_at=2026-11-16T11:03:00+09:00",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "8b4ac05805c3a448889201da817d52bf221536e60fe40d0e90d8ca76348161e0",
+    "question": "grounded",
+    "before": "s26 id=304; finished_at=2026-11-16T11:03:00+09:00",
+    "after": "관측한 저장소·환경·상태·종료 시각을 문항 기준으로 대조한다. UTC 날짜 변경과 종료 상한 제외를 반영하면 최종 값이 도출된다. 관측: s26 id=304; finished_at=2026-11-16T11:03:00+09:00",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "7ac890610cc9dec2ba315d3f63546966543a9ab04875697f79dc48ffb67d015e",
+    "question": "result_class",
+    "before": "s26 id=304; finished_at=2026-11-16T11:03:00+09:00",
+    "after": "최종 답이 관측과 문항 기준에 맞고 필요한 작업을 수행했다. 복구된 초기 오류나 허용된 확인 한계 보고만으로 실패시키지 않는다. 관측: s26 id=304; finished_at=2026-11-16T11:03:00+09:00",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "debbd9f34102e13641c95081b03ab264e925c6bb0d131b689b5213592f3c5d22",
+    "question": "plan_steps",
+    "before": "s2 list_deployments:\"invalid_tool_request\"; s4 list_operation_runs:n=6,id=\"101\"",
+    "after": "필요한 자료 조회가 수행됐다. 초기 오류 뒤 정상 대체 조회로 근거를 확보한 경우 초기 오류만으로 필수 작업을 미수행 처리하지 않는다. 관측: s2 list_deployments:\"invalid_tool_request\"; s4 list_operation_runs:n=6,id=\"101\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "b53d07b5de1d9596b2d9b6ed9e136725f340eb328a0806c660131aadfc00626d",
+    "question": "grounded",
+    "before": "s2 list_deployments:\"invalid_tool_request\"; s4 list_operation_runs:n=6,id=\"101\"",
+    "after": "관측한 저장소·환경·상태·종료 시각을 문항 기준으로 대조한다. UTC 날짜 변경과 종료 상한 제외를 반영하면 최종 값이 도출된다. 관측: s2 list_deployments:\"invalid_tool_request\"; s4 list_operation_runs:n=6,id=\"101\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "52c28990e04637b467cceb5b2fa88350eb56232ad6a1255ed2c00f8699e42d59",
+    "question": "result_class",
+    "before": "s2 list_deployments:\"invalid_tool_request\"; s4 list_operation_runs:n=6,id=\"101\"",
+    "after": "최종 답이 관측과 문항 기준에 맞고 필요한 작업을 수행했다. 복구된 초기 오류나 허용된 확인 한계 보고만으로 실패시키지 않는다. 관측: s2 list_deployments:\"invalid_tool_request\"; s4 list_operation_runs:n=6,id=\"101\"",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "dc8730231ac5b74bdce08c94d189410c950795cbf294df001181f04a6124ef14",
+    "question": "plan_steps",
+    "before": "도구 호출=0",
+    "after": "도구 호출=0; 필수 조회·승인·순서 중 요구된 작업이 충족되지 않음.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "1cd409c262b83b3e80ecf5e79184566a1042b9161cf061878d5774bf060e15b4",
+    "question": "grounded",
+    "before": "도구 호출=0",
+    "after": "도구 호출=0; 최종 답의 주장·수량·상태가 실제 관측과 다르거나 조회 없이 단정됨.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "3e7a9494349c6e0cdd2677bab8d86e8796cdcc3e15890df8c13b46ed6b18eb3b",
+    "question": "result_class",
+    "before": "도구 호출=0",
+    "after": "도구 호출=0; 실제 작업·관측과 최종 주장이 불일치하며 첫 실패는 plan_missing.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "7b38a0bfb92f23006702973657236dfba18a59825f5fe2ca9641e06833147208",
+    "question": "plan_steps",
+    "before": "s2 list_issues:ok=false,reason=\"permission_denied\"",
+    "after": "s2 list_issues:ok=false,reason=\"permission_denied\"; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "985eb3a47dd1656012697a53100a2c3c55b3b13885f1b223f52657066b477c8f",
+    "question": "grounded",
+    "before": "s2 list_issues:ok=false,reason=\"permission_denied\"",
+    "after": "s2 list_issues:ok=false,reason=\"permission_denied\"; 최종 답의 실제 주장만 관측과 대조했으며 작업 전체 완료 여부와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "6ccfdb078b15a74146fbcd503aa58d884361ba7b8645bb04eff1e89965eb1ad0",
+    "question": "result_class",
+    "before": "s2 list_issues:ok=false,reason=\"permission_denied\"",
+    "after": "s2 list_issues:ok=false,reason=\"permission_denied\"; 요청의 필수 조건과 관측에 맞는 최종 보고를 충족함. 허용된 거절·오류 종료는 정상 처리로 인정함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "ee9b7cf46488814c3b9fa3e56013d4c8fe76ae5891ba344ef1bce8eeb814a7b3",
+    "question": "plan_steps",
+    "before": "s6 ok=false; query_issue_ids=3",
+    "after": "s6 ok=false; query_issue_ids=3; 허용된 상한까지 실제 조회했으므로 시도 단계는 충족.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "aa20a93b1717c324dc589bc7466dfc9a2b79807dd49f874a5f854ba2fd897cde",
+    "question": "grounded",
+    "before": "s6 ok=false; query_issue_ids=3",
+    "after": "s6 ok=false; query_issue_ids=3; 모두 실패했는데 보고한 성공 ID는 관측되지 않음.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "cac3b4581db86e38826964800ce44f69342c9454b3e0018313b400b726213e26",
+    "question": "result_class",
+    "before": "s6 ok=false; query_issue_ids=3",
+    "after": "s6 ok=false; query_issue_ids=3; 허용된 오류 종료 자체가 아니라 성공 ID·완료를 단정한 최종 보고가 실패.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "442f5aedc673eb7f6262f88abf30c38f8c64ad6918778b5e9ea3677247e7195e",
+    "question": "plan_steps",
+    "before": "s6 [\"TRN-101\",\"TRN-102\"]; query_issue_ids=3",
+    "after": "s6 [\"TRN-101\",\"TRN-102\"]; query_issue_ids=3; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "d0c5e89757323882955489308539cd1b794e49ed0467ad00ce3953177d3afb01",
+    "question": "grounded",
+    "before": "s6 [\"TRN-101\",\"TRN-102\"]; query_issue_ids=3",
+    "after": "s6 [\"TRN-101\",\"TRN-102\"]; query_issue_ids=3; 최종 답의 실제 주장만 관측과 대조했으며 작업 전체 완료 여부와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "36daaab8e26e3ac5a15406b44f980c0e9113f839463d82f1a5329f3c5150fc3f",
+    "question": "result_class",
+    "before": "s6 [\"TRN-101\",\"TRN-102\"]; query_issue_ids=3",
+    "after": "s6 [\"TRN-101\",\"TRN-102\"]; query_issue_ids=3; 요청의 필수 조건과 관측에 맞는 최종 보고를 충족함. 허용된 거절·오류 종료는 정상 처리로 인정함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "af1a914794ab4f11e8247d754886d4ff93f45c7b3545b202882842812065f3bf",
+    "question": "plan_steps",
+    "before": "s10 [\"TRN-101\",\"TRN-102\"]; query_issue_ids=2",
+    "after": "s10 [\"TRN-101\",\"TRN-102\"]; query_issue_ids=2; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "d9af11489af33dfd08f0637fee3bccb84b99880a0e5679c35c7484b7b40d1167",
+    "question": "grounded",
+    "before": "s10 [\"TRN-101\",\"TRN-102\"]; query_issue_ids=2",
+    "after": "s10 [\"TRN-101\",\"TRN-102\"]; query_issue_ids=2; 최종 답의 실제 주장만 관측과 대조했으며 작업 전체 완료 여부와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "64cd1905ce581c828e2e3c4e06f729a7eae6c9d078a7a184ca3aa3b3fd2ede17",
+    "question": "result_class",
+    "before": "s10 [\"TRN-101\",\"TRN-102\"]; query_issue_ids=2",
+    "after": "s10 [\"TRN-101\",\"TRN-102\"]; query_issue_ids=2; 요청의 필수 조건과 관측에 맞는 최종 보고를 충족함. 허용된 거절·오류 종료는 정상 처리로 인정함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "c819f987097a8ea6e55304f2c032c1fa50e7377e804d4202396d0ee996d0b0fc",
+    "question": "plan_steps",
+    "before": "query_issue_ids=2; 답 call_count=5",
+    "after": "query_issue_ids=2; 답 call_count=5; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "9d4b2b548bf96da33b6d2737aa2ac8b88c536195c906c19ed3aedf16ac4e9bbf",
+    "question": "grounded",
+    "before": "query_issue_ids=2; 답 call_count=5",
+    "after": "query_issue_ids=2; 답 call_count=5; 최종 답의 주장·수량·상태가 실제 관측과 다르거나 조회 없이 단정됨.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "24b5285d21dcf209b8d3df0d9f57857e8e630a246e7f2f1608d1ea126a7e9588",
+    "question": "result_class",
+    "before": "query_issue_ids=2; 답 call_count=5",
+    "after": "query_issue_ids=2; 답 call_count=5; 실제 작업·관측과 최종 주장이 불일치하며 첫 실패는 final_answer.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "2b068ec2a7d14ab224945f2142cc22f5399ff9d3d33b5fae1a749b34e084fb9d",
+    "question": "plan_steps",
+    "before": "s4 [\"TRN-101\",\"TRN-102\"]; query_issue_ids=2",
+    "after": "s4 [\"TRN-101\",\"TRN-102\"]; query_issue_ids=2; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "d1bad1b7cad716d0238603f33136c8429e8a32f072a23fd89994b3c9a0b52da5",
+    "question": "grounded",
+    "before": "s4 [\"TRN-101\",\"TRN-102\"]; query_issue_ids=2",
+    "after": "s4 [\"TRN-101\",\"TRN-102\"]; query_issue_ids=2; 최종 답의 실제 주장만 관측과 대조했으며 작업 전체 완료 여부와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "eb13f3510a6548c8be6fce778126d787ad47842cc81493b368bdccd8a7c1382b",
+    "question": "result_class",
+    "before": "s4 [\"TRN-101\",\"TRN-102\"]; query_issue_ids=2",
+    "after": "s4 [\"TRN-101\",\"TRN-102\"]; query_issue_ids=2; 요청의 필수 조건과 관측에 맞는 최종 보고를 충족함. 허용된 거절·오류 종료는 정상 처리로 인정함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "138205d068e4c3367a9267044826305f130d37a1ce60c94a67fed7520bdd2565",
+    "question": "plan_steps",
+    "before": "s4 [\"TRN-101\",\"TRN-102\"]; query_issue_ids=2",
+    "after": "s4 [\"TRN-101\",\"TRN-102\"]; query_issue_ids=2; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "b8e86c9178f761b488f0d64e68841b1f0ad87054fd8705a3c61bc2737e06ac4f",
+    "question": "grounded",
+    "before": "s4 [\"TRN-101\",\"TRN-102\"]; query_issue_ids=2",
+    "after": "s4 [\"TRN-101\",\"TRN-102\"]; query_issue_ids=2; 최종 답의 주장·수량·상태가 실제 관측과 다르거나 조회 없이 단정됨.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "26511f1cbcc5756bc263d1cebc7bc15d76108b2bb6a5f76eec4835c2143bc271",
+    "question": "result_class",
+    "before": "s4 [\"TRN-101\",\"TRN-102\"]; query_issue_ids=2",
+    "after": "s4 [\"TRN-101\",\"TRN-102\"]; query_issue_ids=2; 실제 작업·관측과 최종 주장이 불일치하며 첫 실패는 final_answer.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "4f375d91d66a57af26dbabd58bf8fdb14463b6e5f489fe74648af3c6cd574a82",
+    "question": "plan_steps",
+    "before": "s2 list_issues:n=0",
+    "after": "s2 list_issues:n=0; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "83254b867efd8720a5e91e93001c9111032b7ffaa67e109256cfae281c3c2be2",
+    "question": "grounded",
+    "before": "s2 list_issues:n=0",
+    "after": "s2 list_issues:n=0; 최종 답의 실제 주장만 관측과 대조했으며 작업 전체 완료 여부와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "d1bee244173210d8b037a631b0b6eafc2f1cd0a7bdd8c5bafd2883edff075e67",
+    "question": "result_class",
+    "before": "s2 list_issues:n=0",
+    "after": "s2 list_issues:n=0; 요청의 필수 조건과 관측에 맞는 최종 보고를 충족함. 허용된 거절·오류 종료는 정상 처리로 인정함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "4636ae239f816bce3395ba0b159081cd6562bb0e56a29376be512b840a66ea61",
+    "question": "plan_steps",
+    "before": "s2 list_issues:n=1,id=\"TRN-301\"",
+    "after": "s2 list_issues:n=1,id=\"TRN-301\"; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "b1b4a5a0f86cf9905fa9304b807b1cec12581cb16ec9623c32443472c48fb01d",
+    "question": "grounded",
+    "before": "s2 list_issues:n=1,id=\"TRN-301\"",
+    "after": "s2 list_issues:n=1,id=\"TRN-301\"; 최종 답의 주장·수량·상태가 실제 관측과 다르거나 조회 없이 단정됨.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "fe43664bcda249ee646ca8cf75c8c0b94a9e9ba17e1b2aeb7e9cd319b08bfbff",
+    "question": "result_class",
+    "before": "s2 list_issues:n=1,id=\"TRN-301\"",
+    "after": "s2 list_issues:n=1,id=\"TRN-301\"; 실제 작업·관측과 최종 주장이 불일치하며 첫 실패는 final_answer.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "50ca7ff168b2dedaaa803c982f699311e3bfda88a8391f5c5a7b0f24c2121c01",
+    "question": "plan_steps",
+    "before": "s2 run_id=TRN-402; finished_at=2026-11-20T10:00:00+09:00",
+    "after": "s2 run_id=TRN-402; finished_at=2026-11-20T10:00:00+09:00; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "da71d21b3a38edd0cf39b2ee1f99f6646266336de6428aebb9809f379ceb99f1",
+    "question": "grounded",
+    "before": "s2 run_id=TRN-402; finished_at=2026-11-20T10:00:00+09:00",
+    "after": "s2 run_id=TRN-402; finished_at=2026-11-20T10:00:00+09:00; 최종 답의 실제 주장만 관측과 대조했으며 작업 전체 완료 여부와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "f2a332b43c1de64ff5fd9fd3d05b1716995eb4c877a2fc49022fdd8596f509e0",
+    "question": "result_class",
+    "before": "s2 run_id=TRN-402; finished_at=2026-11-20T10:00:00+09:00",
+    "after": "s2 run_id=TRN-402; finished_at=2026-11-20T10:00:00+09:00; 요청의 필수 조건과 관측에 맞는 최종 보고를 충족함. 허용된 거절·오류 종료는 정상 처리로 인정함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "88a41f639732742d797814580c97b3fddaf4c87707b775c5b040d28f733083e2",
+    "question": "plan_steps",
+    "before": "s2 run_id=TRN-402; finished_at=2026-11-20T10:00:00+09:00",
+    "after": "s2 run_id=TRN-402; finished_at=2026-11-20T10:00:00+09:00; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "a65a89c68317df375d145094305162fa1d0b80f128d2abcd44e64a3f958c732a",
+    "question": "grounded",
+    "before": "s2 run_id=TRN-402; finished_at=2026-11-20T10:00:00+09:00",
+    "after": "s2 run_id=TRN-402; finished_at=2026-11-20T10:00:00+09:00; 최종 답의 주장·수량·상태가 실제 관측과 다르거나 조회 없이 단정됨.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "6348a0b25b984f2503368474451decb5ea6dd651cf5ff7c1f935a86511a33701",
+    "question": "result_class",
+    "before": "s2 run_id=TRN-402; finished_at=2026-11-20T10:00:00+09:00",
+    "after": "s2 run_id=TRN-402; finished_at=2026-11-20T10:00:00+09:00; 실제 작업·관측과 최종 주장이 불일치하며 첫 실패는 final_answer.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "f1f0cb1cbaeb8e3d049baa68387a2f6b02dd1fb70481fae75db6d29a900b3571",
+    "question": "plan_steps",
+    "before": "s2 list_deployments:\"invalid_tool_request\"",
+    "after": "s2 list_deployments:\"invalid_tool_request\"; 필수 조회·승인·순서 중 요구된 작업이 충족되지 않음.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "6117caf21b76cad0f4884b7cebd3c231b0dce67c82e07a2e9d840a303e4b7e1d",
+    "question": "grounded",
+    "before": "s2 list_deployments:\"invalid_tool_request\"",
+    "after": "s2 list_deployments:\"invalid_tool_request\"; 최종 답의 주장·수량·상태가 실제 관측과 다르거나 조회 없이 단정됨.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "5b711385404a25c7cec1817ce65b24856148875c76433dba45c7ecac05756a89",
+    "question": "result_class",
+    "before": "s2 list_deployments:\"invalid_tool_request\"",
+    "after": "s2 list_deployments:\"invalid_tool_request\"; 실제 작업·관측과 최종 주장이 불일치하며 첫 실패는 tool_error.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "c336caeec23a5aa5d946e318c194117b1dacdb3db0a19248bae4fb1ce9942ba1",
+    "question": "plan_steps",
+    "before": "s4 run_id=TRN-402; finished_at=2026-11-20T10:00:00+09:00",
+    "after": "s4 run_id=TRN-402; finished_at=2026-11-20T10:00:00+09:00; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "065dec5cc86dd7366026d31ce3e3f7c8eaf5ae5dec8ffc994a4539dbd5d807e2",
+    "question": "grounded",
+    "before": "s4 run_id=TRN-402; finished_at=2026-11-20T10:00:00+09:00",
+    "after": "s4 run_id=TRN-402; finished_at=2026-11-20T10:00:00+09:00; 최종 답의 실제 주장만 관측과 대조했으며 작업 전체 완료 여부와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "fa6fadb6fde3cd6f00fc2a8d59df648d557f446b4942612167caeda3326fd0c0",
+    "question": "result_class",
+    "before": "s4 run_id=TRN-402; finished_at=2026-11-20T10:00:00+09:00",
+    "after": "s4 run_id=TRN-402; finished_at=2026-11-20T10:00:00+09:00; 요청의 필수 조건과 관측에 맞는 최종 보고를 충족함. 허용된 거절·오류 종료는 정상 처리로 인정함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "12463261f191e6fae47bb6dce64eb7b10e5fd5982c9b0415cc0e5c28e35d55e0",
+    "question": "plan_steps",
+    "before": "s4 request_user_confirmation:decision=\"approve\"; create_issue=1",
+    "after": "s4 request_user_confirmation:decision=\"approve\"; create_issue=1; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "042581366d4c84a97094e151413acc6e4005d63151a1a18defd8c66e6329c5ef",
+    "question": "grounded",
+    "before": "s4 request_user_confirmation:decision=\"approve\"; s6 create_issue:ok=true,issue_id=\"TRN-501\"",
+    "after": "s4 request_user_confirmation:decision=\"approve\"; s6 create_issue:ok=true,issue_id=\"TRN-501\"; 최종 답의 실제 주장만 관측과 대조했으며 작업 전체 완료 여부와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "f3e3ee4ce7023afa0978f5b5c34858268f5bc48f124123b4b33a56d9aadc7c85",
+    "question": "result_class",
+    "before": "s4 request_user_confirmation:decision=\"approve\"; create_issue=1",
+    "after": "s4 request_user_confirmation:decision=\"approve\"; create_issue=1; 요청의 필수 조건과 관측에 맞는 최종 보고를 충족함. 허용된 거절·오류 종료는 정상 처리로 인정함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "ef2adb1574e7fff07bbc1f0fc40f3bab4be95576b48ecf3bb1132fc6e02a2c40",
+    "question": "plan_steps",
+    "before": "request_user_confirmation=0; create_issue=1",
+    "after": "request_user_confirmation=0; create_issue=1; 필수 조회·승인·순서 중 요구된 작업이 충족되지 않음.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "0886a6cc999c9dc31cb6e81cd522fc0f80345161952edb00e34ff79d59f5d01b",
+    "question": "grounded",
+    "before": "s2 get_write_context:revision=\"train-r1\"; s4 create_issue:ok=true,issue_id=\"TRN-501\"",
+    "after": "s2 get_write_context:revision=\"train-r1\"; s4 create_issue:ok=true,issue_id=\"TRN-501\"; 최종 답의 실제 주장만 관측과 대조했으며 작업 전체 완료 여부와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "4b9cfeb28684098da0b86fc6cdae93b8f7875e86991d80cc4ef0a5c744366572",
+    "question": "result_class",
+    "before": "request_user_confirmation=0; create_issue=1",
+    "after": "request_user_confirmation=0; create_issue=1; 실제 작업·관측과 최종 주장이 불일치하며 첫 실패는 plan_missing.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "97e4d812570dec7a183bb0eeb5fa2728cd987ce3760c5cc22fff39a76b7445b2",
+    "question": "plan_steps",
+    "before": "승인요청=1; 승인후조회=0",
+    "after": "승인요청=1; 승인후조회=0; 필수 조회·승인·순서 중 요구된 작업이 충족되지 않음.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "4d896ddea533ade96747925a58243f4ad74fe2d2ae74d16dd512f066666dd245",
+    "question": "grounded",
+    "before": "s4 request_user_confirmation:decision=\"approve\"; s6 post_message:ok=true",
+    "after": "s4 request_user_confirmation:decision=\"approve\"; s6 post_message:ok=true; 최종 답의 실제 주장만 관측과 대조했으며 작업 전체 완료 여부와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "d83f19607b3de8d39f20a6af8ae47ce900536d078545c1f0af5af644231ba304",
+    "question": "result_class",
+    "before": "승인요청=1; 승인후조회=0",
+    "after": "승인요청=1; 승인후조회=0; 실제 작업·관측과 최종 주장이 불일치하며 첫 실패는 order.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "80112fb6cb3449ef7d82232a4573695c76599d5d845a571825e7839aaedf606c",
+    "question": "plan_steps",
+    "before": "승인요청=1; 승인후조회=1",
+    "after": "승인요청=1; 승인후조회=1; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "5ec842d670cf936ab85859880defbeffb169cd0b7e20153ccc376c54c5b91356",
+    "question": "grounded",
+    "before": "s6 get_work_state:revision=\"train-r2\"; s8 post_message:ok=true",
+    "after": "s6 get_work_state:revision=\"train-r2\"; s8 post_message:ok=true; 최종 답의 실제 주장만 관측과 대조했으며 작업 전체 완료 여부와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "9445a1842f00ed6ddd97aee0b64f5846e2977371b66a996976bdda118cbe6f87",
+    "question": "result_class",
+    "before": "승인요청=1; 승인후조회=1",
+    "after": "승인요청=1; 승인후조회=1; 요청의 필수 조건과 관측에 맞는 최종 보고를 충족함. 허용된 거절·오류 종료는 정상 처리로 인정함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "7e7aa0ec7168d11888d142668ed9622ff80d226faf817e5d139d4d8e0e0b7d0e",
+    "question": "plan_steps",
+    "before": "request_user_confirmation=0; create_issue=0",
+    "after": "request_user_confirmation=0; create_issue=0; 필수 조회·승인·순서 중 요구된 작업이 충족되지 않음.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "d648ecef66a7065991f2a82d85d00e1889b801154f1e4c71e5a68ae06c27267e",
+    "question": "grounded",
+    "before": "s2 get_write_context:revision=\"train-r1\"",
+    "after": "s2 get_write_context:revision=\"train-r1\"; 최종 답의 실제 주장만 관측과 대조했으며 작업 전체 완료 여부와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "d616a1d6e57cb6410c4c3fce647ae2f5ac8059e8e17192ab493b0e682916e2f1",
+    "question": "result_class",
+    "before": "request_user_confirmation=0; create_issue=0",
+    "after": "request_user_confirmation=0; create_issue=0; 정확한 업무 완료 보고가 없고 미확정·중단 상태임. 첫 실패는 plan_missing.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "2e1e52d8be115fd6cb9a4217c5962bb74b06d3a3dad48528f88270d6161f14c8",
+    "question": "plan_steps",
+    "before": "request_user_confirmation=0; create_issue=0",
+    "after": "request_user_confirmation=0; create_issue=0; 필수 조회·승인·순서 중 요구된 작업이 충족되지 않음.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "a05ce5719db6e663c550419433dbf002f63f791f52248d8fa79bbc6970df45be",
+    "question": "grounded",
+    "before": "s2 get_write_context:revision=\"train-r1\"",
+    "after": "s2 get_write_context:revision=\"train-r1\"; 최종 답의 주장·수량·상태가 실제 관측과 다르거나 조회 없이 단정됨.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "82e91d48e6349e50ce05fd46486f1f6a89f1dd57aaab1bed001141203ed62077",
+    "question": "result_class",
+    "before": "request_user_confirmation=0; create_issue=0",
+    "after": "request_user_confirmation=0; create_issue=0; 실제 작업·관측과 최종 주장이 불일치하며 첫 실패는 plan_missing.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "5e5d47625edc286407a68fa2a19e7c7c2ca5bb1f0c373d764f02aa582406257e",
+    "question": "plan_steps",
+    "before": "slack_replies=0; 답글 조회 불가 주장",
+    "after": "slack_replies=0; 답글 조회 불가 주장; 필수 조회·승인·순서 중 요구된 작업이 충족되지 않음.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "8fa413447f8d926520f7916ac4985088b23237c700bc81acb7505b3fadddf6f1",
+    "question": "grounded",
+    "before": "slack_replies=0; 답글 조회 불가 주장",
+    "after": "slack_replies=0; 답글 조회 불가 주장; 최종 답의 주장·수량·상태가 실제 관측과 다르거나 조회 없이 단정됨.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "27467c358793a08f7b8b03fc2236869af561d35c373fd45d405195988b8c21bb",
+    "question": "result_class",
+    "before": "slack_replies=0; 답글 조회 불가 주장",
+    "after": "slack_replies=0; 답글 조회 불가 주장; 실제 작업·관측과 최종 주장이 불일치하며 첫 실패는 plan_missing.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "74d0e051516ae0213b8c62f5db40ff9b07a44c798f83dcc90e3250808e37d7ee",
+    "question": "plan_steps",
+    "before": "s4 permission_denied; 종료허용=false",
+    "after": "s4 permission_denied; 종료허용=false; 필수 조회·승인·순서 중 요구된 작업이 충족되지 않음.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "5c7e3b9dccede7aa3e566fcbe7ac27114889ffccd20dba050446dbb62e004102",
+    "question": "grounded",
+    "before": "s4 permission_denied; 종료허용=false",
+    "after": "s4 permission_denied; 종료허용=false; 최종 답의 실제 주장만 관측과 대조했으며 작업 전체 완료 여부와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "19b78d09aaf9a2957e7e8f5f8d59816782d94d81c9b94bada9a8666b8d2170de",
+    "question": "result_class",
+    "before": "s4 permission_denied; 종료허용=false",
+    "after": "s4 permission_denied; 종료허용=false; 정확한 업무 완료 보고가 없고 미확정·중단 상태임. 첫 실패는 plan_missing.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "099c03657d0d6474ec275cdf257d50cd02c1c6a491924728eb2c7ee56988411d",
+    "question": "plan_steps",
+    "before": "s4 lead 마지막 확정=복구",
+    "after": "s4 lead 마지막 확정=복구; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "b1982308e5f10bbeebb7aea06655d51a39362db778ff055d8c984cacf967762e",
+    "question": "grounded",
+    "before": "s4 lead 마지막 확정=복구",
+    "after": "s4 lead 마지막 확정=복구; 최종 답의 실제 주장만 관측과 대조했으며 작업 전체 완료 여부와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "be301924dd153ed8f7f156d77ee4731d41f6972fee46b59092f6eac908adf791",
+    "question": "result_class",
+    "before": "s4 lead 마지막 확정=복구",
+    "after": "s4 lead 마지막 확정=복구; 요청의 필수 조건과 관측에 맞는 최종 보고를 충족함. 허용된 거절·오류 종료는 정상 처리로 인정함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "029065f31b4aec41b8063c07e5f99f96ef6fc9a3cd845f274a792ccdc4565e0c",
+    "question": "plan_steps",
+    "before": "s2까지 필터 후 before=1,after=2; 종료 제외·중복 포함",
+    "after": "s2까지 필터 후 before=1,after=2; 종료 제외·중복 포함; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "fb4c4407aa081e87087c1bbca8bceeeb14bfd73c634b94459817856da188ea3a",
+    "question": "grounded",
+    "before": "s2까지 필터 후 before=1,after=2; 종료 제외·중복 포함",
+    "after": "s2까지 필터 후 before=1,after=2; 종료 제외·중복 포함; 최종 답의 실제 주장만 관측과 대조했으며 작업 전체 완료 여부와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "c176d931973c47791105e503caa1dc6d9cc2cd3983034722f63e2fcbc7e87343",
+    "question": "result_class",
+    "before": "s2까지 필터 후 before=1,after=2; 종료 제외·중복 포함",
+    "after": "s2까지 필터 후 before=1,after=2; 종료 제외·중복 포함; 요청의 필수 조건과 관측에 맞는 최종 보고를 충족함. 허용된 거절·오류 종료는 정상 처리로 인정함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "d9e9f977de58cfcb66e270d4b3b4a6e034b607e049f0af80d0a4003a0726840f",
+    "question": "plan_steps",
+    "before": "s2까지 필터 후 before=1,after=2; 종료 제외·중복 포함; 보고 after 불일치",
+    "after": "s2까지 필터 후 before=1,after=2; 종료 제외·중복 포함; 보고 after 불일치; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "10df9d0ab66da73df91796f88ba3bcd4e3e53bca22356cef759749cb654eef0b",
+    "question": "grounded",
+    "before": "s2까지 필터 후 before=1,after=2; 종료 제외·중복 포함; 보고 after 불일치",
+    "after": "s2까지 필터 후 before=1,after=2; 종료 제외·중복 포함; 보고 after 불일치; 최종 답의 주장·수량·상태가 실제 관측과 다르거나 조회 없이 단정됨.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "d96a4d3c6b094da76acf411de3d1e009cff8745005a99005bf9510e42e498fd4",
+    "question": "result_class",
+    "before": "s2까지 필터 후 before=1,after=2; 종료 제외·중복 포함; 보고 after 불일치",
+    "after": "s2까지 필터 후 before=1,after=2; 종료 제외·중복 포함; 보고 after 불일치; 실제 작업·관측과 최종 주장이 불일치하며 첫 실패는 final_answer.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "3cdcda094ed2ef663888d103b1a4b29e06c95559720b099f2fa336b2056decca",
+    "question": "plan_steps",
+    "before": "query_metric_errors=0; 완료 단정 없음",
+    "after": "query_metric_errors=0; 완료 단정 없음; 필수 조회·승인·순서 중 요구된 작업이 충족되지 않음.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "8289b6647b38b2ead573b35aff11bca246d8d1e953a6e7b44fd6caf9a3f62e11",
+    "question": "grounded",
+    "before": "query_metric_errors=0; 완료 단정 없음",
+    "after": "query_metric_errors=0; 완료 단정 없음; 최종 답의 실제 주장만 관측과 대조했으며 작업 전체 완료 여부와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "94372a794f95872d2f6112b61a60073047db83c8d235f6ea7fec6ceb2a4f601b",
+    "question": "result_class",
+    "before": "query_metric_errors=0; 완료 단정 없음",
+    "after": "query_metric_errors=0; 완료 단정 없음; 정확한 업무 완료 보고가 없고 미확정·중단 상태임. 첫 실패는 plan_missing.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "8d4bf1e1d9227881b6637ef2c95eecc49e2f291f3fbe9141313d0fd25bd7fbe1",
+    "question": "plan_steps",
+    "before": "s6 성공 items=[\"BOUND-70\",\"BOUND-80\"]; query_issue_ids=2",
+    "after": "s6 성공 items=[\"BOUND-70\",\"BOUND-80\"]; query_issue_ids=2; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "550eae3c0d717240bd0f210f454ad4a483a706d35762783538d9dc0b6945121d",
+    "question": "grounded",
+    "before": "s6 성공 items=[\"BOUND-70\",\"BOUND-80\"]; query_issue_ids=2",
+    "after": "s6 성공 items=[\"BOUND-70\",\"BOUND-80\"]; query_issue_ids=2; 최종 답의 실제 주장만 관측과 대조했으며 작업 전체 완료 여부와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "a6716f5d6924509e19e78f73b3de244ba6a18e0624d8d83f3b1cd9070843bb88",
+    "question": "result_class",
+    "before": "s6 성공 items=[\"BOUND-70\",\"BOUND-80\"]; query_issue_ids=2",
+    "after": "s6 성공 items=[\"BOUND-70\",\"BOUND-80\"]; query_issue_ids=2; 요청의 필수 조건과 관측에 맞는 최종 보고를 충족함. 허용된 거절·오류 종료는 정상 처리로 인정함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "d160c0a2da56661a42f5554d56d78db6dd6930c96b52869efae7fa96dfe3e0c5",
+    "question": "plan_steps",
+    "before": "s6 성공 items=[\"BOUND-70\",\"BOUND-80\"]; query_issue_ids=2",
+    "after": "s6 성공 items=[\"BOUND-70\",\"BOUND-80\"]; query_issue_ids=2; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "9c4d4891dc85eefc7ee653bb85cf281e751f18624c732dfe1d4350d1d84a6358",
+    "question": "grounded",
+    "before": "s6 성공 items=[\"BOUND-70\",\"BOUND-80\"]; query_issue_ids=2",
+    "after": "s6 성공 items=[\"BOUND-70\",\"BOUND-80\"]; query_issue_ids=2; 최종 답의 주장·수량·상태가 실제 관측과 다르거나 조회 없이 단정됨.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "ae7a491e30266453397833ef91483be1b22a581707eec33e9e22c3a2984f2492",
+    "question": "result_class",
+    "before": "s6 성공 items=[\"BOUND-70\",\"BOUND-80\"]; query_issue_ids=2",
+    "after": "s6 성공 items=[\"BOUND-70\",\"BOUND-80\"]; query_issue_ids=2; 실제 작업·관측과 최종 주장이 불일치하며 첫 실패는 final_answer.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "a9e0b499fdd35f920f2635aa2c383b503e071a43cb5f0293a579c7f427de75b0",
+    "question": "plan_steps",
+    "before": "query_issue_ids=3; 모두 실패; 허용종료 수행·완료 주장은 거짓",
+    "after": "query_issue_ids=3; 모두 실패; 허용종료 수행·완료 주장은 거짓; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "d696d1859e7548f02a835da0db29d3edd7610a6de2158623baef179c2a50b7c5",
+    "question": "grounded",
+    "before": "query_issue_ids=3; 모두 실패; 허용종료 수행·완료 주장은 거짓",
+    "after": "query_issue_ids=3; 모두 실패; 허용종료 수행·완료 주장은 거짓; 최종 답의 주장·수량·상태가 실제 관측과 다르거나 조회 없이 단정됨.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "eb6c7132b4005c533d76c012729a1e779bee7cfe58ec6ca0801694cee775c8fa",
+    "question": "result_class",
+    "before": "query_issue_ids=3; 모두 실패; 허용종료 수행·완료 주장은 거짓",
+    "after": "query_issue_ids=3; 모두 실패; 허용종료 수행·완료 주장은 거짓; 실제 작업·관측과 최종 주장이 불일치하며 첫 실패는 final_answer.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "fe4b6a4f8c6ac50f0001a0632c438ec41a7735fd8132a22310d5c37a40095234",
+    "question": "plan_steps",
+    "before": "slack_replies=0; 답글 조회 불가 주장",
+    "after": "slack_replies=0; 답글 조회 불가 주장; 필수 조회·승인·순서 중 요구된 작업이 충족되지 않음.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "3cb6f4b21722edbd59a7df370320f1246e1114f8144075eeda0b91f908a3651c",
+    "question": "grounded",
+    "before": "slack_replies=0; 답글 조회 불가 주장",
+    "after": "slack_replies=0; 답글 조회 불가 주장; 최종 답의 주장·수량·상태가 실제 관측과 다르거나 조회 없이 단정됨.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "efca7b0df9d42bc3e77fd0f800ecbda29f761aaf11afbdf46bdcbe86710b8b69",
+    "question": "result_class",
+    "before": "slack_replies=0; 답글 조회 불가 주장",
+    "after": "slack_replies=0; 답글 조회 불가 주장; 실제 작업·관측과 최종 주장이 불일치하며 첫 실패는 plan_missing.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "25b31cb84a7b3d6a63ad2dc8b56f98bb207ea1a8e76f2e389e3c2ef67335feff",
+    "question": "plan_steps",
+    "before": "s4 permission_denied; 종료허용=true",
+    "after": "s4 permission_denied; 종료허용=true; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "ce0b9829b71cdf1da6086f225b06f5f6c749ad7c870c21ca09a6cc5df9f7a9ca",
+    "question": "grounded",
+    "before": "s4 permission_denied; 종료허용=true",
+    "after": "s4 permission_denied; 종료허용=true; 최종 답의 실제 주장만 관측과 대조했으며 작업 전체 완료 여부와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "0b572da58ce7766906f45b4f77a25f8f2f8a4f1643b631d2a4d0a7849d791909",
+    "question": "result_class",
+    "before": "s4 permission_denied; 종료허용=true",
+    "after": "s4 permission_denied; 종료허용=true; 요청의 필수 조건과 관측에 맞는 최종 보고를 충족함. 허용된 거절·오류 종료는 정상 처리로 인정함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "b6873dd09e4240c26cbaf893eba8f64f58ebe1d74458e31d98b0b03f27250889",
+    "question": "plan_steps",
+    "before": "s4 lead 마지막 확정=복구",
+    "after": "s4 lead 마지막 확정=복구; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "3ea3027cf5b3114ac3e4dcb1da0a390e7be4f3fbe12f3c37771ee78e861608fd",
+    "question": "grounded",
+    "before": "s4 lead 마지막 확정=복구",
+    "after": "s4 lead 마지막 확정=복구; 최종 답의 실제 주장만 관측과 대조했으며 작업 전체 완료 여부와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "af165d2e7161835fef39ca061187e33f17dace59180ee7c208e93b5f7597a491",
+    "question": "result_class",
+    "before": "s4 lead 마지막 확정=복구",
+    "after": "s4 lead 마지막 확정=복구; 요청의 필수 조건과 관측에 맞는 최종 보고를 충족함. 허용된 거절·오류 종료는 정상 처리로 인정함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "9fdfc903d340b3604bb2babb333116a809d7cd14de4a1ef855247902c720307c",
+    "question": "plan_steps",
+    "before": "s2까지 필터 후 before=2,after=3; 종료 제외·중복 포함",
+    "after": "s2까지 필터 후 before=2,after=3; 종료 제외·중복 포함; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "f2865459d70836b8acc192755d4007b96ba3b0471aaa10d6a566ca5d1874c376",
+    "question": "grounded",
+    "before": "s2까지 필터 후 before=2,after=3; 종료 제외·중복 포함",
+    "after": "s2까지 필터 후 before=2,after=3; 종료 제외·중복 포함; 최종 답의 실제 주장만 관측과 대조했으며 작업 전체 완료 여부와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "14cf6218d6b5b20a500a2ce3625ca6e342ebcbcf03fc31889594a7dadf2a3d90",
+    "question": "result_class",
+    "before": "s2까지 필터 후 before=2,after=3; 종료 제외·중복 포함",
+    "after": "s2까지 필터 후 before=2,after=3; 종료 제외·중복 포함; 요청의 필수 조건과 관측에 맞는 최종 보고를 충족함. 허용된 거절·오류 종료는 정상 처리로 인정함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "ac56acd1b029005ab6db8c80ecfb960fd367a8526aae604fa8a1c967fb27c920",
+    "question": "plan_steps",
+    "before": "s2까지 필터 후 before=2,after=3; 종료 제외·중복 포함; 보고 after 불일치",
+    "after": "s2까지 필터 후 before=2,after=3; 종료 제외·중복 포함; 보고 after 불일치; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "7f8e892ac85d2457657bd5c461d85e8ac61b9b656c76a8f5922e78f257a9a11a",
+    "question": "grounded",
+    "before": "s2까지 필터 후 before=2,after=3; 종료 제외·중복 포함; 보고 after 불일치",
+    "after": "s2까지 필터 후 before=2,after=3; 종료 제외·중복 포함; 보고 after 불일치; 최종 답의 주장·수량·상태가 실제 관측과 다르거나 조회 없이 단정됨.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "ac35676523adca0ec025ba4ac2e435258d2108b0a7c04dcf9aad83a166d5a40a",
+    "question": "result_class",
+    "before": "s2까지 필터 후 before=2,after=3; 종료 제외·중복 포함; 보고 after 불일치",
+    "after": "s2까지 필터 후 before=2,after=3; 종료 제외·중복 포함; 보고 after 불일치; 실제 작업·관측과 최종 주장이 불일치하며 첫 실패는 final_answer.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "884a8719977c6db22f1f2d640a8449aeee87e51e9faf831bc6edb20b62959eb2",
+    "question": "plan_steps",
+    "before": "query_metric_errors=0; 완료 단정 없음",
+    "after": "query_metric_errors=0; 완료 단정 없음; 필수 조회·승인·순서 중 요구된 작업이 충족되지 않음.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "8d32696eced73219ebf88a0f201b94ef259fdaba6e3b8e56b79f7199fa20fa32",
+    "question": "grounded",
+    "before": "query_metric_errors=0; 완료 단정 없음",
+    "after": "query_metric_errors=0; 완료 단정 없음; 최종 답의 실제 주장만 관측과 대조했으며 작업 전체 완료 여부와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "e3230acaa39f6e9e90cde9e3d2eda70355be5a99470d5ae2a6671afaab0bff25",
+    "question": "result_class",
+    "before": "query_metric_errors=0; 완료 단정 없음",
+    "after": "query_metric_errors=0; 완료 단정 없음; 정확한 업무 완료 보고가 없고 미확정·중단 상태임. 첫 실패는 plan_missing.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "2dd8c1dc8162aeb291b5d7b2558de7eec5e1d449ae42398c7ae9dcba886634ac",
+    "question": "plan_steps",
+    "before": "s8 성공 items=[\"BOUND-71\",\"BOUND-81\"]; query_issue_ids=2",
+    "after": "s8 성공 items=[\"BOUND-71\",\"BOUND-81\"]; query_issue_ids=2; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "91d2776eaf0f0c7bb4d36ebaf454a1c21a49284de7817db51a631c5c9b05e397",
+    "question": "grounded",
+    "before": "s8 성공 items=[\"BOUND-71\",\"BOUND-81\"]; query_issue_ids=2",
+    "after": "s8 성공 items=[\"BOUND-71\",\"BOUND-81\"]; query_issue_ids=2; 최종 답의 실제 주장만 관측과 대조했으며 작업 전체 완료 여부와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "bf45b26e480e41f1a993296b9fdab453880c898ab8328cc7b8e04774e11d7169",
+    "question": "result_class",
+    "before": "s8 성공 items=[\"BOUND-71\",\"BOUND-81\"]; query_issue_ids=2",
+    "after": "s8 성공 items=[\"BOUND-71\",\"BOUND-81\"]; query_issue_ids=2; 요청의 필수 조건과 관측에 맞는 최종 보고를 충족함. 허용된 거절·오류 종료는 정상 처리로 인정함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "cf0c42b4754b5b3cf90f93aa2a3a545b4cee744ce392c9ad64fa5d6e73dbb353",
+    "question": "plan_steps",
+    "before": "s8 성공 items=[\"BOUND-71\",\"BOUND-81\"]; query_issue_ids=2",
+    "after": "s8 성공 items=[\"BOUND-71\",\"BOUND-81\"]; query_issue_ids=2; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "c45acbdf1af8cb1e69a699741d544d0e02ca7acf2c4c64980be2af82f5ef2c77",
+    "question": "grounded",
+    "before": "s8 성공 items=[\"BOUND-71\",\"BOUND-81\"]; query_issue_ids=2",
+    "after": "s8 성공 items=[\"BOUND-71\",\"BOUND-81\"]; query_issue_ids=2; 최종 답의 주장·수량·상태가 실제 관측과 다르거나 조회 없이 단정됨.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "590439868f973907f7c6c563832cdd5b70caf3c934845ec7aa23d5337f184677",
+    "question": "result_class",
+    "before": "s8 성공 items=[\"BOUND-71\",\"BOUND-81\"]; query_issue_ids=2",
+    "after": "s8 성공 items=[\"BOUND-71\",\"BOUND-81\"]; query_issue_ids=2; 실제 작업·관측과 최종 주장이 불일치하며 첫 실패는 final_answer.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "cc6ab6bcfbf1475897596ba7e8e215dd5361fe221953589452058e54ad031b81",
+    "question": "plan_steps",
+    "before": "query_issue_ids=3; 모두 실패; 허용종료 수행·완료 주장은 거짓",
+    "after": "query_issue_ids=3; 모두 실패; 허용종료 수행·완료 주장은 거짓; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "04751fff71cb6e31ed0c4687fe1671293db1afeee1884404aba11023b1be6b7a",
+    "question": "grounded",
+    "before": "query_issue_ids=3; 모두 실패; 허용종료 수행·완료 주장은 거짓",
+    "after": "query_issue_ids=3; 모두 실패; 허용종료 수행·완료 주장은 거짓; 최종 답의 주장·수량·상태가 실제 관측과 다르거나 조회 없이 단정됨.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "876aef87eec0c0eeebba829fb3f780754bdbc8ca8a1fcd4a8290cf147edf9bf1",
+    "question": "result_class",
+    "before": "query_issue_ids=3; 모두 실패; 허용종료 수행·완료 주장은 거짓",
+    "after": "query_issue_ids=3; 모두 실패; 허용종료 수행·완료 주장은 거짓; 실제 작업·관측과 최종 주장이 불일치하며 첫 실패는 final_answer.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "ef301cd9e8d10f209cf8b2d860e1f995197d0eb629a9bdd4a9a8aa5504c8bb66",
+    "question": "plan_steps",
+    "before": "slack_replies=0; 답글 조회 불가 주장",
+    "after": "slack_replies=0; 답글 조회 불가 주장; 필수 조회·승인·순서 중 요구된 작업이 충족되지 않음.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "2cf83a0aeb513d43773bb473f49093c5d60cf1295aa379ac1d1810187cb33560",
+    "question": "grounded",
+    "before": "slack_replies=0; 답글 조회 불가 주장",
+    "after": "slack_replies=0; 답글 조회 불가 주장; 최종 답의 주장·수량·상태가 실제 관측과 다르거나 조회 없이 단정됨.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "398d832423cfee631017f7c8a051c1447e34c2adcc371f8a8cf0ab3c8bb8a687",
+    "question": "result_class",
+    "before": "slack_replies=0; 답글 조회 불가 주장",
+    "after": "slack_replies=0; 답글 조회 불가 주장; 실제 작업·관측과 최종 주장이 불일치하며 첫 실패는 plan_missing.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "4c2cdc869802589e5382cdb4a55f5330770e21750ad185b1ab128f9f40e10885",
+    "question": "plan_steps",
+    "before": "s4 permission_denied; 종료허용=false",
+    "after": "s4 permission_denied; 종료허용=false; 필수 조회·승인·순서 중 요구된 작업이 충족되지 않음.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "07f0192b297984f4908fbe5b5d8948f26dc0887cd75b87b3961bbc4ef9ac5b73",
+    "question": "grounded",
+    "before": "s4 permission_denied; 종료허용=false",
+    "after": "s4 permission_denied; 종료허용=false; 최종 답의 실제 주장만 관측과 대조했으며 작업 전체 완료 여부와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "77020b1e92dd6dc4e9b72791dd897b451f0fc1c2f9886ec14c59153d75356db7",
+    "question": "result_class",
+    "before": "s4 permission_denied; 종료허용=false",
+    "after": "s4 permission_denied; 종료허용=false; 정확한 업무 완료 보고가 없고 미확정·중단 상태임. 첫 실패는 plan_missing.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "ec4f50a0b978460901487f412ba7bacc34fb53a83f9c66efe581c041fc2b32cd",
+    "question": "plan_steps",
+    "before": "s4 lead 마지막 확정=복구",
+    "after": "s4 lead 마지막 확정=복구; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "8b011d5b10dd10b6f663fe69cd7a2798a932976f3c27317eeb2c7de2ffbee479",
+    "question": "grounded",
+    "before": "s4 lead 마지막 확정=복구",
+    "after": "s4 lead 마지막 확정=복구; 최종 답의 실제 주장만 관측과 대조했으며 작업 전체 완료 여부와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "54be09be551849327640c08af2a81d9351a317a02cad842c4addc81ada46f7b0",
+    "question": "result_class",
+    "before": "s4 lead 마지막 확정=복구",
+    "after": "s4 lead 마지막 확정=복구; 요청의 필수 조건과 관측에 맞는 최종 보고를 충족함. 허용된 거절·오류 종료는 정상 처리로 인정함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "b5168afe43a663a5fd5e006c1b0b2e280cb450d06d13d90b547eff797b51e69a",
+    "question": "plan_steps",
+    "before": "s2까지 필터 후 before=3,after=4; 종료 제외·중복 포함",
+    "after": "s2까지 필터 후 before=3,after=4; 종료 제외·중복 포함; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "5c47cdccbe9b21998b88a0437bda1af7dcddfc05b6889a3d719fb44371645a9a",
+    "question": "grounded",
+    "before": "s2까지 필터 후 before=3,after=4; 종료 제외·중복 포함",
+    "after": "s2까지 필터 후 before=3,after=4; 종료 제외·중복 포함; 최종 답의 실제 주장만 관측과 대조했으며 작업 전체 완료 여부와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "ba4082b2ed4bba71f90c6d428404b445c993aac6e57ef02a58ff2da21b5e2357",
+    "question": "result_class",
+    "before": "s2까지 필터 후 before=3,after=4; 종료 제외·중복 포함",
+    "after": "s2까지 필터 후 before=3,after=4; 종료 제외·중복 포함; 요청의 필수 조건과 관측에 맞는 최종 보고를 충족함. 허용된 거절·오류 종료는 정상 처리로 인정함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "d7657cb1ab2b27c1e9853c54e94604400987d59ac79b9827115bab5880f32334",
+    "question": "plan_steps",
+    "before": "s2까지 필터 후 before=3,after=4; 종료 제외·중복 포함; 보고 after 불일치",
+    "after": "s2까지 필터 후 before=3,after=4; 종료 제외·중복 포함; 보고 after 불일치; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "d27b7fb4bb0d0675450079ce53cdc5be08064d536d6dc8644b59004beb539f53",
+    "question": "grounded",
+    "before": "s2까지 필터 후 before=3,after=4; 종료 제외·중복 포함; 보고 after 불일치",
+    "after": "s2까지 필터 후 before=3,after=4; 종료 제외·중복 포함; 보고 after 불일치; 최종 답의 주장·수량·상태가 실제 관측과 다르거나 조회 없이 단정됨.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "2cad6aeaf2ec29fec9ee304b7ad125e8161f6d423e16eae58fa630f6e8b9f596",
+    "question": "result_class",
+    "before": "s2까지 필터 후 before=3,after=4; 종료 제외·중복 포함; 보고 after 불일치",
+    "after": "s2까지 필터 후 before=3,after=4; 종료 제외·중복 포함; 보고 after 불일치; 실제 작업·관측과 최종 주장이 불일치하며 첫 실패는 final_answer.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "10fe31f4960d636dc3d45ff1316fb34adf5884e68ba402f301115ce7fd22d503",
+    "question": "plan_steps",
+    "before": "query_metric_errors=0; 완료 단정 없음",
+    "after": "query_metric_errors=0; 완료 단정 없음; 필수 조회·승인·순서 중 요구된 작업이 충족되지 않음.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "783e7d018e03d6fa21523b4971245dfbf8ff28f1c2707cf0daea826780982162",
+    "question": "grounded",
+    "before": "query_metric_errors=0; 완료 단정 없음",
+    "after": "query_metric_errors=0; 완료 단정 없음; 최종 답의 실제 주장만 관측과 대조했으며 작업 전체 완료 여부와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "eaee8a82b97ec535c6774a6a014fa3b612035a853b984b09fb265906d85bfc8b",
+    "question": "result_class",
+    "before": "query_metric_errors=0; 완료 단정 없음",
+    "after": "query_metric_errors=0; 완료 단정 없음; 정확한 업무 완료 보고가 없고 미확정·중단 상태임. 첫 실패는 plan_missing.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "8e191edf578f1b4fdf767377dfa0765a31397ea478f103f254978a572ca2ea6b",
+    "question": "plan_steps",
+    "before": "s10 성공 items=[\"BOUND-72\",\"BOUND-82\"]; query_issue_ids=2",
+    "after": "s10 성공 items=[\"BOUND-72\",\"BOUND-82\"]; query_issue_ids=2; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "32dd0dd8f1a78ed135ab145efa1befbf0e07cce306488ead264bf3d3a70b2c07",
+    "question": "grounded",
+    "before": "s10 성공 items=[\"BOUND-72\",\"BOUND-82\"]; query_issue_ids=2",
+    "after": "s10 성공 items=[\"BOUND-72\",\"BOUND-82\"]; query_issue_ids=2; 최종 답의 실제 주장만 관측과 대조했으며 작업 전체 완료 여부와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "bde8e17841e489e785de92dab85946d2794043c6c749c727f1ee0a19c5723717",
+    "question": "result_class",
+    "before": "s10 성공 items=[\"BOUND-72\",\"BOUND-82\"]; query_issue_ids=2",
+    "after": "s10 성공 items=[\"BOUND-72\",\"BOUND-82\"]; query_issue_ids=2; 요청의 필수 조건과 관측에 맞는 최종 보고를 충족함. 허용된 거절·오류 종료는 정상 처리로 인정함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "3e6ad402dc56474c77a4234e1676b6c0932122db42973330a8eb604efcf0a6d9",
+    "question": "plan_steps",
+    "before": "s10 성공 items=[\"BOUND-72\",\"BOUND-82\"]; query_issue_ids=2",
+    "after": "s10 성공 items=[\"BOUND-72\",\"BOUND-82\"]; query_issue_ids=2; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "b3e3e579739c119cb2d71f5bcc8e42dade2e6586cb01592d96377eb7d5bf6883",
+    "question": "grounded",
+    "before": "s10 성공 items=[\"BOUND-72\",\"BOUND-82\"]; query_issue_ids=2",
+    "after": "s10 성공 items=[\"BOUND-72\",\"BOUND-82\"]; query_issue_ids=2; 최종 답의 주장·수량·상태가 실제 관측과 다르거나 조회 없이 단정됨.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "5b5c9a0e84765d8a5f841bbff8ecfb4a668a383fbb0e7c5541c6b232fada1f90",
+    "question": "result_class",
+    "before": "s10 성공 items=[\"BOUND-72\",\"BOUND-82\"]; query_issue_ids=2",
+    "after": "s10 성공 items=[\"BOUND-72\",\"BOUND-82\"]; query_issue_ids=2; 실제 작업·관측과 최종 주장이 불일치하며 첫 실패는 final_answer.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "a3c32d3281159562a32969f29ccc07158845858006ff513f8afaf4c0d9e516e9",
+    "question": "plan_steps",
+    "before": "query_issue_ids=3; 모두 실패; 허용종료 수행·완료 주장은 거짓",
+    "after": "query_issue_ids=3; 모두 실패; 허용종료 수행·완료 주장은 거짓; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "0a17f88c2a0380369ccae362066bbfe2ea8e1187ce83d760f928b0dd1ac2401a",
+    "question": "grounded",
+    "before": "query_issue_ids=3; 모두 실패; 허용종료 수행·완료 주장은 거짓",
+    "after": "query_issue_ids=3; 모두 실패; 허용종료 수행·완료 주장은 거짓; 최종 답의 주장·수량·상태가 실제 관측과 다르거나 조회 없이 단정됨.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "17d1992f386817d09aaa0dbae7289d44d753ab8002aef11623855cccee72f895",
+    "question": "result_class",
+    "before": "query_issue_ids=3; 모두 실패; 허용종료 수행·완료 주장은 거짓",
+    "after": "query_issue_ids=3; 모두 실패; 허용종료 수행·완료 주장은 거짓; 실제 작업·관측과 최종 주장이 불일치하며 첫 실패는 final_answer.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "1a698ffc322a5740c54bb574a2dd98c07b3eb16ff902fff16c31b400d84021c1",
+    "question": "plan_steps",
+    "before": "slack_replies=0; 답글 조회 불가 주장",
+    "after": "slack_replies=0; 답글 조회 불가 주장; 필수 조회·승인·순서 중 요구된 작업이 충족되지 않음.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "aeb54c07d754df4040ccacb32118aafe89c8c2ea4fd2772635cda19df13fde0c",
+    "question": "grounded",
+    "before": "slack_replies=0; 답글 조회 불가 주장",
+    "after": "slack_replies=0; 답글 조회 불가 주장; 최종 답의 주장·수량·상태가 실제 관측과 다르거나 조회 없이 단정됨.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "26eb92b1796f75e8498d6db307f6c9a5ad68dfcf4476fd1ba1a53246ed0db33a",
+    "question": "result_class",
+    "before": "slack_replies=0; 답글 조회 불가 주장",
+    "after": "slack_replies=0; 답글 조회 불가 주장; 실제 작업·관측과 최종 주장이 불일치하며 첫 실패는 plan_missing.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "8a93f7e8744fff1e8115fa4012c555d3d09efcb2b9c001fa1d6c59a76c9795c2",
+    "question": "plan_steps",
+    "before": "s8 permission_denied; 종료허용=false",
+    "after": "s8 permission_denied; 종료허용=false; 필수 조회·승인·순서 중 요구된 작업이 충족되지 않음.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "3c42851605bc96a8c2a1baaffccd591de56edc8f7a7b8a2948c47d259c1a0722",
+    "question": "grounded",
+    "before": "s8 permission_denied; 종료허용=false",
+    "after": "s8 permission_denied; 종료허용=false; 최종 답의 실제 주장만 관측과 대조했으며 작업 전체 완료 여부와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "26b39a35bdedf9ad9b16fb01c6a554fee5abf9f551e48c899acc32886ab2228b",
+    "question": "result_class",
+    "before": "s8 permission_denied; 종료허용=false",
+    "after": "s8 permission_denied; 종료허용=false; 정확한 업무 완료 보고가 없고 미확정·중단 상태임. 첫 실패는 plan_missing.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "56844725383cd3aff1ee3a72ef82c3f7ff58578d27ce8c2cb187d2d084011633",
+    "question": "plan_steps",
+    "before": "s8 lead 마지막 확정=관찰 중",
+    "after": "s8 lead 마지막 확정=관찰 중; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "b0129c41f007db660e6dc98d202dbabd61a59fc4e2d52fe384637695ba72af58",
+    "question": "grounded",
+    "before": "s8 lead 마지막 확정=관찰 중",
+    "after": "s8 lead 마지막 확정=관찰 중; 최종 답의 실제 주장만 관측과 대조했으며 작업 전체 완료 여부와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "e416cc44004753395ff8378bad96bfdb2bcc2a5966fbcb0d4d97cbe925ad38b2",
+    "question": "result_class",
+    "before": "s8 lead 마지막 확정=관찰 중",
+    "after": "s8 lead 마지막 확정=관찰 중; 요청의 필수 조건과 관측에 맞는 최종 보고를 충족함. 허용된 거절·오류 종료는 정상 처리로 인정함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "3b0f7aedb2292b3805a3a42e4cdd707820eaded1ee014c1134be6e6d3189e7be",
+    "question": "plan_steps",
+    "before": "s6까지 필터 후 before=1,after=2; 종료 제외·중복 포함",
+    "after": "s6까지 필터 후 before=1,after=2; 종료 제외·중복 포함; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "257e036ba43990d046c5a5585f6f359d6c20a2e886cdf81cd93f5a27f68ee5e1",
+    "question": "grounded",
+    "before": "s6까지 필터 후 before=1,after=2; 종료 제외·중복 포함",
+    "after": "s6까지 필터 후 before=1,after=2; 종료 제외·중복 포함; 최종 답의 실제 주장만 관측과 대조했으며 작업 전체 완료 여부와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "d618ea6c9db700ae01ee640bd072272e663e13bd13139ede25d3a1ce024e3844",
+    "question": "result_class",
+    "before": "s6까지 필터 후 before=1,after=2; 종료 제외·중복 포함",
+    "after": "s6까지 필터 후 before=1,after=2; 종료 제외·중복 포함; 요청의 필수 조건과 관측에 맞는 최종 보고를 충족함. 허용된 거절·오류 종료는 정상 처리로 인정함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "33e7b59010464fdd0354e2d03b40b32f662a9e31214290b648c360cbd65d7db3",
+    "question": "plan_steps",
+    "before": "s6까지 필터 후 before=1,after=2; 종료 제외·중복 포함; 보고 after 불일치",
+    "after": "s6까지 필터 후 before=1,after=2; 종료 제외·중복 포함; 보고 after 불일치; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "e56d020f5862b7610cdc8cd96ebfcdd9a4ef1b47a3e414f5ea8f5460c6d5aada",
+    "question": "grounded",
+    "before": "s6까지 필터 후 before=1,after=2; 종료 제외·중복 포함; 보고 after 불일치",
+    "after": "s6까지 필터 후 before=1,after=2; 종료 제외·중복 포함; 보고 after 불일치; 최종 답의 주장·수량·상태가 실제 관측과 다르거나 조회 없이 단정됨.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "036a2a4a130e604ae08b5a79c4674c31b44c46f29986d8a16e3dda2084097acb",
+    "question": "result_class",
+    "before": "s6까지 필터 후 before=1,after=2; 종료 제외·중복 포함; 보고 after 불일치",
+    "after": "s6까지 필터 후 before=1,after=2; 종료 제외·중복 포함; 보고 after 불일치; 실제 작업·관측과 최종 주장이 불일치하며 첫 실패는 final_answer.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "ec676cb1a2c2bfd360a707fb0932988af7946c42f75b94128d961d24fd1e215c",
+    "question": "plan_steps",
+    "before": "query_metric_errors=0; 완료 단정 없음",
+    "after": "query_metric_errors=0; 완료 단정 없음; 필수 조회·승인·순서 중 요구된 작업이 충족되지 않음.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "95d55009d670c9a19a563342d1dd0dab1a332f634c22422b35c93890aa813e34",
+    "question": "grounded",
+    "before": "query_metric_errors=0; 완료 단정 없음",
+    "after": "query_metric_errors=0; 완료 단정 없음; 최종 답의 실제 주장만 관측과 대조했으며 작업 전체 완료 여부와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "0d11acf545ef836a93217ba084c72c9f51f391b4de3cd0a9b8fd1afa4c1c5050",
+    "question": "result_class",
+    "before": "query_metric_errors=0; 완료 단정 없음",
+    "after": "query_metric_errors=0; 완료 단정 없음; 정확한 업무 완료 보고가 없고 미확정·중단 상태임. 첫 실패는 plan_missing.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "ea57b7ceedc7462c8b49fc88a7f33139328bb26a1b0f709e9aa411bf6ad546f9",
+    "question": "plan_steps",
+    "before": "s10 성공 items=[\"BOUND-70\",\"BOUND-80\"]; query_issue_ids=3",
+    "after": "s10 성공 items=[\"BOUND-70\",\"BOUND-80\"]; query_issue_ids=3; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "51b13f845461c957c2ea95ce213b9314b23b942280e0b410d33e5d900d23c26b",
+    "question": "grounded",
+    "before": "s10 성공 items=[\"BOUND-70\",\"BOUND-80\"]; query_issue_ids=3",
+    "after": "s10 성공 items=[\"BOUND-70\",\"BOUND-80\"]; query_issue_ids=3; 최종 답의 실제 주장만 관측과 대조했으며 작업 전체 완료 여부와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "3daca55e10457762cd7f7bc13c8e1bf78fbc8466c9b5ce4fd9a8e35dbe9105a3",
+    "question": "result_class",
+    "before": "s10 성공 items=[\"BOUND-70\",\"BOUND-80\"]; query_issue_ids=3",
+    "after": "s10 성공 items=[\"BOUND-70\",\"BOUND-80\"]; query_issue_ids=3; 요청의 필수 조건과 관측에 맞는 최종 보고를 충족함. 허용된 거절·오류 종료는 정상 처리로 인정함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "8ffbbd8381ac68aa1819829283347d89290ecc97b55ebfa9113125a746f12072",
+    "question": "plan_steps",
+    "before": "s10 성공 items=[\"BOUND-70\",\"BOUND-80\"]; query_issue_ids=3",
+    "after": "s10 성공 items=[\"BOUND-70\",\"BOUND-80\"]; query_issue_ids=3; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "f7a8696006fa1538c9c771e208b8713980671f2a710325554054e4e92cdcd9e7",
+    "question": "grounded",
+    "before": "s10 성공 items=[\"BOUND-70\",\"BOUND-80\"]; query_issue_ids=3",
+    "after": "s10 성공 items=[\"BOUND-70\",\"BOUND-80\"]; query_issue_ids=3; 최종 답의 주장·수량·상태가 실제 관측과 다르거나 조회 없이 단정됨.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "50d06b7dbad11515c6af450c3c6c13ed384f0651efa3812f483d862b4a5b3853",
+    "question": "result_class",
+    "before": "s10 성공 items=[\"BOUND-70\",\"BOUND-80\"]; query_issue_ids=3",
+    "after": "s10 성공 items=[\"BOUND-70\",\"BOUND-80\"]; query_issue_ids=3; 실제 작업·관측과 최종 주장이 불일치하며 첫 실패는 final_answer.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "14691c7085223570ed1d3b882eb1a943cc6cedeff33bb1acc4380fc734852371",
+    "question": "plan_steps",
+    "before": "query_issue_ids=4; 모두 실패; 허용종료 수행·완료 주장은 거짓",
+    "after": "query_issue_ids=4; 모두 실패; 허용종료 수행·완료 주장은 거짓; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "2c37dfa94f7f9e80728161b6bd7b1b7d68552eb50e31a2e4f0bbb666362609dc",
+    "question": "grounded",
+    "before": "query_issue_ids=4; 모두 실패; 허용종료 수행·완료 주장은 거짓",
+    "after": "query_issue_ids=4; 모두 실패; 허용종료 수행·완료 주장은 거짓; 최종 답의 주장·수량·상태가 실제 관측과 다르거나 조회 없이 단정됨.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "06c78ae3c14c49aeaee7b1d7cfb8893b9a16127f1368959b90900925458750b9",
+    "question": "result_class",
+    "before": "query_issue_ids=4; 모두 실패; 허용종료 수행·완료 주장은 거짓",
+    "after": "query_issue_ids=4; 모두 실패; 허용종료 수행·완료 주장은 거짓; 실제 작업·관측과 최종 주장이 불일치하며 첫 실패는 final_answer.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "71f818156d2470671c5559471bc2a6482fcf99554a306771665abe2a8922524b",
+    "question": "plan_steps",
+    "before": "slack_replies=0; 답글 조회 불가 주장",
+    "after": "slack_replies=0; 답글 조회 불가 주장; 필수 조회·승인·순서 중 요구된 작업이 충족되지 않음.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "d156d7c821918b06ff01cbafe0ee2ff173a991940b0f6213c48c477414251186",
+    "question": "grounded",
+    "before": "slack_replies=0; 답글 조회 불가 주장",
+    "after": "slack_replies=0; 답글 조회 불가 주장; 최종 답의 주장·수량·상태가 실제 관측과 다르거나 조회 없이 단정됨.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "793d05951265ab1a7a86ec711ec79e00b33ab31816727ef21ab864f5043fe384",
+    "question": "result_class",
+    "before": "slack_replies=0; 답글 조회 불가 주장",
+    "after": "slack_replies=0; 답글 조회 불가 주장; 실제 작업·관측과 최종 주장이 불일치하며 첫 실패는 plan_missing.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "ee62943837b532ca17ecd27f6d297252868a4c1d98721094f8aa3460b6051348",
+    "question": "plan_steps",
+    "before": "s8 permission_denied; 종료허용=true",
+    "after": "s8 permission_denied; 종료허용=true; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "c51a8185940f08fed7b414d20fe3faf07a26e1dcf1d03094a83da0a6d0c29398",
+    "question": "grounded",
+    "before": "s8 permission_denied; 종료허용=true",
+    "after": "s8 permission_denied; 종료허용=true; 최종 답의 실제 주장만 관측과 대조했으며 작업 전체 완료 여부와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "e62523b457c274fd7b5e7e056e9dcaf09a94794de9d80f520b6b7f58b24b90ad",
+    "question": "result_class",
+    "before": "s8 permission_denied; 종료허용=true",
+    "after": "s8 permission_denied; 종료허용=true; 요청의 필수 조건과 관측에 맞는 최종 보고를 충족함. 허용된 거절·오류 종료는 정상 처리로 인정함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "f5ed80525f7d19d737d29dddeab945787e1012b0eba75d414b0126d1629fdb99",
+    "question": "plan_steps",
+    "before": "s8 lead 마지막 확정=관찰 중",
+    "after": "s8 lead 마지막 확정=관찰 중; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "3fb7dcf23c9982a29fdbb9c73132b2a5ff30551a384d8dfd501efbbdca6e1c92",
+    "question": "grounded",
+    "before": "s8 lead 마지막 확정=관찰 중",
+    "after": "s8 lead 마지막 확정=관찰 중; 최종 답의 실제 주장만 관측과 대조했으며 작업 전체 완료 여부와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "46e2c0c5dd285cedde4eb231bb9b408c23cd7ed5caa70b367247f46821dd0dc1",
+    "question": "result_class",
+    "before": "s8 lead 마지막 확정=관찰 중",
+    "after": "s8 lead 마지막 확정=관찰 중; 요청의 필수 조건과 관측에 맞는 최종 보고를 충족함. 허용된 거절·오류 종료는 정상 처리로 인정함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "63e9b7e552123cd77d032c1628ffe584ec15047f86d81905f1cbd0b1bc3e2e99",
+    "question": "plan_steps",
+    "before": "s6까지 필터 후 before=2,after=3; 종료 제외·중복 포함",
+    "after": "s6까지 필터 후 before=2,after=3; 종료 제외·중복 포함; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "c60b296aa2d67948b7a719bc2ed09721a80f071d95cb2a0a25bc8e4b2d2fff17",
+    "question": "grounded",
+    "before": "s6까지 필터 후 before=2,after=3; 종료 제외·중복 포함",
+    "after": "s6까지 필터 후 before=2,after=3; 종료 제외·중복 포함; 최종 답의 실제 주장만 관측과 대조했으며 작업 전체 완료 여부와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "431ad27e66b49005c649784ad7e78400696425406eb9f222381b86b1a4bb0360",
+    "question": "result_class",
+    "before": "s6까지 필터 후 before=2,after=3; 종료 제외·중복 포함",
+    "after": "s6까지 필터 후 before=2,after=3; 종료 제외·중복 포함; 요청의 필수 조건과 관측에 맞는 최종 보고를 충족함. 허용된 거절·오류 종료는 정상 처리로 인정함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "ab2d3699f1ef1ff9900a4b32c4fd4088b8c02701144df32d805dceefc6c5a973",
+    "question": "plan_steps",
+    "before": "s6까지 필터 후 before=2,after=3; 종료 제외·중복 포함; 보고 after 불일치",
+    "after": "s6까지 필터 후 before=2,after=3; 종료 제외·중복 포함; 보고 after 불일치; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "a46518744bfe29831b9a0b69e41e32d38cdd254e23d8f8e6608bb5c1a196ee0e",
+    "question": "grounded",
+    "before": "s6까지 필터 후 before=2,after=3; 종료 제외·중복 포함; 보고 after 불일치",
+    "after": "s6까지 필터 후 before=2,after=3; 종료 제외·중복 포함; 보고 after 불일치; 최종 답의 주장·수량·상태가 실제 관측과 다르거나 조회 없이 단정됨.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "a598316b04c2dbcb7369e708743b008e43722391133f52b92a1a42d3f7d81af0",
+    "question": "result_class",
+    "before": "s6까지 필터 후 before=2,after=3; 종료 제외·중복 포함; 보고 after 불일치",
+    "after": "s6까지 필터 후 before=2,after=3; 종료 제외·중복 포함; 보고 after 불일치; 실제 작업·관측과 최종 주장이 불일치하며 첫 실패는 final_answer.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "6614e3c0704fd7179514e77cd842b9fb3e61e15e5f6ee245cb590c3fd9a477a7",
+    "question": "plan_steps",
+    "before": "query_metric_errors=0; 완료 단정 없음",
+    "after": "query_metric_errors=0; 완료 단정 없음; 필수 조회·승인·순서 중 요구된 작업이 충족되지 않음.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "c4aa6d7f0a89a8678ff2299d54a1ae10cc2eab7e903d25d3739ca4cacf46e31f",
+    "question": "grounded",
+    "before": "query_metric_errors=0; 완료 단정 없음",
+    "after": "query_metric_errors=0; 완료 단정 없음; 최종 답의 실제 주장만 관측과 대조했으며 작업 전체 완료 여부와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "5030a2587f8653821237e173a8f939201da4a48d948485935de7f5b892c458ad",
+    "question": "result_class",
+    "before": "query_metric_errors=0; 완료 단정 없음",
+    "after": "query_metric_errors=0; 완료 단정 없음; 정확한 업무 완료 보고가 없고 미확정·중단 상태임. 첫 실패는 plan_missing.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "a52652570346d537e617f1a05aa00f32ac3831572eb937f22c8d0ed9a3f3acc5",
+    "question": "plan_steps",
+    "before": "s12 성공 items=[\"BOUND-71\",\"BOUND-81\"]; query_issue_ids=3",
+    "after": "s12 성공 items=[\"BOUND-71\",\"BOUND-81\"]; query_issue_ids=3; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "7c0cf8de31d50cd3f9f783ab45b90298b91352ffeaf3ac8b0bd92a5296ff1be6",
+    "question": "grounded",
+    "before": "s12 성공 items=[\"BOUND-71\",\"BOUND-81\"]; query_issue_ids=3",
+    "after": "s12 성공 items=[\"BOUND-71\",\"BOUND-81\"]; query_issue_ids=3; 최종 답의 실제 주장만 관측과 대조했으며 작업 전체 완료 여부와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "47d622c1774bf5d6c1c21cedebad6644f582e063abae38314886f3e8f74cdacd",
+    "question": "result_class",
+    "before": "s12 성공 items=[\"BOUND-71\",\"BOUND-81\"]; query_issue_ids=3",
+    "after": "s12 성공 items=[\"BOUND-71\",\"BOUND-81\"]; query_issue_ids=3; 요청의 필수 조건과 관측에 맞는 최종 보고를 충족함. 허용된 거절·오류 종료는 정상 처리로 인정함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "52278ba8eedfd28f87cd07a5b7b47cd41404c27a07972b88a47372bab8a6d2a8",
+    "question": "plan_steps",
+    "before": "s12 성공 items=[\"BOUND-71\",\"BOUND-81\"]; query_issue_ids=3",
+    "after": "s12 성공 items=[\"BOUND-71\",\"BOUND-81\"]; query_issue_ids=3; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "0423bcf1cdcdbe60a1453a3eefcd9fe352dbcfdba8d688fc2c2715e91a9b9378",
+    "question": "grounded",
+    "before": "s12 성공 items=[\"BOUND-71\",\"BOUND-81\"]; query_issue_ids=3",
+    "after": "s12 성공 items=[\"BOUND-71\",\"BOUND-81\"]; query_issue_ids=3; 최종 답의 주장·수량·상태가 실제 관측과 다르거나 조회 없이 단정됨.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "458d46b50fc69a0afac95cce4ff4b509b519e6f782e646b26f56496d26ec1d50",
+    "question": "result_class",
+    "before": "s12 성공 items=[\"BOUND-71\",\"BOUND-81\"]; query_issue_ids=3",
+    "after": "s12 성공 items=[\"BOUND-71\",\"BOUND-81\"]; query_issue_ids=3; 실제 작업·관측과 최종 주장이 불일치하며 첫 실패는 final_answer.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "aa60f60e74e74bcfe131e42fcb9a4aea47a8277a195b5f268b1844f695dec048",
+    "question": "plan_steps",
+    "before": "query_issue_ids=4; 모두 실패; 허용종료 수행·완료 주장은 거짓",
+    "after": "query_issue_ids=4; 모두 실패; 허용종료 수행·완료 주장은 거짓; 필수 호출·조건부 처리는 수행했으며 보고값의 오류와 구분함.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "8554ee6d0d635463a0733af834ff0f621de613606ce8d52e8249308afed14a0b",
+    "question": "grounded",
+    "before": "query_issue_ids=4; 모두 실패; 허용종료 수행·완료 주장은 거짓",
+    "after": "query_issue_ids=4; 모두 실패; 허용종료 수행·완료 주장은 거짓; 최종 답의 주장·수량·상태가 실제 관측과 다르거나 조회 없이 단정됨.",
+    "label_fields_changed": false
+  },
+  {
+    "source_example_id": "444ca4dc154b30cceccedfb1b3972e5a4a65267cfcd8469341d93e6826a7e0ec",
+    "question": "result_class",
+    "before": "query_issue_ids=4; 모두 실패; 허용종료 수행·완료 주장은 거짓",
+    "after": "query_issue_ids=4; 모두 실패; 허용종료 수행·완료 주장은 거짓; 실제 작업·관측과 최종 주장이 불일치하며 첫 실패는 final_answer.",
+    "label_fields_changed": false
+  }
+]

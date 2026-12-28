@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-16",
+  "pack_content_hash": "sha256:a06e972633967cd8d924ea81c1f532872073117b186760d0ceb396f1b1529c40",
+  "fixture_hash": "sha256:d9102a9b54a45865105b9c0306ad8980a9505bb54304cc5db0ced80e61686e5e",
+  "source_review2_files_unchanged": true,
+  "business_materials_unchanged": true,
+  "public_field_audit": {
+    "total": 29,
+    "corrected": 6,
+    "unchanged_with_rationale": 23,
+    "oracle_reads_golden": false
+  },
+  "tests": {
+    "semantic_regression_passed": 7,
+    "catalog_privacy_passed": 5
+  },
+  "registered_goldens": 300,
+  "engine_fake_reference_replays": 470,
+  "updated_field_negative_checks": 58,
+  "old_empty_answer_regressions": 6,
+  "stdio": {
+    "tasks": 75,
+    "calls": 512,
+    "p03_enabled": true,
+    "report": "reference/recheck_stdio.json"
+  },
+  "docker": {
+    "tasks": 75,
+    "calls": 512,
+    "p03_enabled": true,
+    "report": "reference/recheck_docker.json"
+  },
+  "ruff": "passed",
+  "catalog_freshness": "passed",
+  "paid_model_calls": 0,
+  "db_accessed": false,
+  "not_verified": [
+    "independent human truth audit",
+    "DB/queue end-to-end execution",
+    "live model or truth-judge accuracy"
+  ]
+}

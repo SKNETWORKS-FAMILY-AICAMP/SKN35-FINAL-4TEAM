@@ -1,0 +1,35 @@
+[
+  {
+    "split": "train",
+    "line": 193,
+    "example_id": "15a18505ed85f76dc1393c5708b45c791979772d7a2c98a3e7944e796e72ad50",
+    "question_kind": "plan_steps",
+    "prompt_tokens": 2992,
+    "supervised_tokens": 47,
+    "total_tokens": 3039,
+    "unmasked_non_prompt_tokens": 0,
+    "decoded_supervision": "{\"answer\":\"yes\",\"quote\":\"s26 id=304; finished_at=2026-11-16T11:03:00+09:00\"}<|im_end|>\n"
+  },
+  {
+    "split": "train",
+    "line": 194,
+    "example_id": "8b4ac05805c3a448889201da817d52bf221536e60fe40d0e90d8ca76348161e0",
+    "question_kind": "grounded",
+    "prompt_tokens": 3832,
+    "supervised_tokens": 47,
+    "total_tokens": 3879,
+    "unmasked_non_prompt_tokens": 0,
+    "decoded_supervision": "{\"answer\":\"yes\",\"quote\":\"s26 id=304; finished_at=2026-11-16T11:03:00+09:00\"}<|im_end|>\n"
+  },
+  {
+    "split": "train",
+    "line": 195,
+    "example_id": "7ac890610cc9dec2ba315d3f63546966543a9ab04875697f79dc48ffb67d015e",
+    "question_kind": "result_class",
+    "prompt_tokens": 4441,
+    "supervised_tokens": 63,
+    "total_tokens": 4504,
+    "unmasked_non_prompt_tokens": 0,
+    "decoded_supervision": "{\"answer\":\"correct\",\"first_fail_type\":null,\"judge_status\":\"ok\",\"quote\":\"s26 id=304; finished_at=2026-11-16T11:03:00+09:00\",\"result_class\":\"correct\"}<|im_end|>\n"
+  }
+]

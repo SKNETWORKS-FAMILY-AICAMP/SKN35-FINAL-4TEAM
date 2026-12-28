@@ -1,0 +1,11 @@
+{
+  "runs": [
+    "base_model",
+    "saved_v2_adapter"
+  ],
+  "split": "validation",
+  "new_training_performed": false,
+  "purpose": "Measure current models on fresh diagnostic inputs before v3 training.",
+  "adapter_sha256": "856f1f9b4e5d5581935c2bcbfb6bd1d541b6017e9d558b9942ea67eef12461e5",
+  "limits": "Shared rule-author and task families; synthetic diagnostic, not independent human gold or template-held evaluation."
+}

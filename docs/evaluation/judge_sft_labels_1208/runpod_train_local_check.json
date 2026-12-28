@@ -1,0 +1,15 @@
+{
+  "synthetic_cpu_training_completed": true,
+  "epochs": 3,
+  "optimizer_steps": 3,
+  "epoch_checkpoint_and_eval": true,
+  "resume_selected_adapter_identical": true,
+  "candidate_weights_downloaded": false,
+  "generation_mocked": true,
+  "gpu_full_training_executed": false,
+  "actual_train_validation_masks_checked": 237,
+  "limits": "Random tiny model and synthetic rows; CUDA/BF16, real Qwen quality and GPU timing not tested.",
+  "bundle_check_passed": true,
+  "unit_tests_passed": 6,
+  "ruff_passed": true
+}

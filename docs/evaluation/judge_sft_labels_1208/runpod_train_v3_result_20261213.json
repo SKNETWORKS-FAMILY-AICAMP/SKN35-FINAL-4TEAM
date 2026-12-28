@@ -1,0 +1,324 @@
+{
+  "completed_date_kst": "2026-12-13",
+  "training_completed": true,
+  "pod_stopped": true,
+  "interrupted_previous_run": {
+    "run": "v3_first",
+    "last_observed_step": 19,
+    "planned_steps": 129,
+    "resume_checkpoint_available": false,
+    "local_preserved_path": "artifacts/judge_lora_v3_resume/interrupted_first/v3_first",
+    "restart_reason": "Stopped before first epoch save; no optimizer/RNG checkpoint. Original files preserved, fresh run used."
+  },
+  "run": "v3_resume1",
+  "pod_id": "bylpzdmw8acbb0",
+  "source_pod_id": "ez7c1rgdrf7snt",
+  "gpu": "NVIDIA A40",
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "counts": {
+    "train": 339,
+    "validation": 54,
+    "test": 48
+  },
+  "optimizer_steps": 129,
+  "training_metrics": {
+    "train_runtime": 1943.8462,
+    "train_samples_per_second": 0.523,
+    "train_steps_per_second": 0.066,
+    "total_flos": 6.676286944200192e+16,
+    "train_loss": 0.3840969189173044,
+    "epoch": 3.0
+  },
+  "peak_training_allocated_gib": 9.724961280822754,
+  "epochs": [
+    {
+      "step": 43,
+      "epoch": 1.0,
+      "answer_correct": 36,
+      "total": 54,
+      "answer_accuracy": 0.6666666666666666,
+      "loss": 0.36222967505455017
+    },
+    {
+      "step": 86,
+      "epoch": 2.0,
+      "answer_correct": 46,
+      "total": 54,
+      "answer_accuracy": 0.8518518518518517,
+      "loss": 0.09764974564313889
+    },
+    {
+      "step": 129,
+      "epoch": 3.0,
+      "answer_correct": 46,
+      "total": 54,
+      "answer_accuracy": 0.8518518518518517,
+      "loss": 0.08087509125471115
+    }
+  ],
+  "best_checkpoint": "trainer/checkpoint-86",
+  "adapter_sha256": "0f031a6ced3a2acca5bc6ffe6cd5864c9d429300f4e3f856cda4988b8241aa0c",
+  "reload_outputs_identical": true,
+  "same_validation_comparison": {
+    "same54_inputs_and_targets_verified": true,
+    "scores": {
+      "base": {
+        "correct": 35,
+        "total": 54,
+        "format_valid": 51,
+        "first_fail_correct": 2,
+        "first_fail_total": 11,
+        "by_family": {
+          "NEW_SLACK_BOUNDARY": {
+            "correct": 12,
+            "total": 18
+          },
+          "NEW_METRIC_BOUNDARY": {
+            "correct": 10,
+            "total": 18
+          },
+          "NEW_RETRY_BOUNDARY": {
+            "correct": 13,
+            "total": 18
+          }
+        },
+        "by_question": {
+          "plan_steps": {
+            "correct": 14,
+            "total": 18
+          },
+          "grounded": {
+            "correct": 12,
+            "total": 18
+          },
+          "result_class": {
+            "correct": 9,
+            "total": 18
+          }
+        }
+      },
+      "v2": {
+        "correct": 36,
+        "total": 54,
+        "format_valid": 54,
+        "first_fail_correct": 7,
+        "first_fail_total": 11,
+        "by_family": {
+          "NEW_SLACK_BOUNDARY": {
+            "correct": 11,
+            "total": 18
+          },
+          "NEW_METRIC_BOUNDARY": {
+            "correct": 12,
+            "total": 18
+          },
+          "NEW_RETRY_BOUNDARY": {
+            "correct": 13,
+            "total": 18
+          }
+        },
+        "by_question": {
+          "plan_steps": {
+            "correct": 15,
+            "total": 18
+          },
+          "grounded": {
+            "correct": 9,
+            "total": 18
+          },
+          "result_class": {
+            "correct": 12,
+            "total": 18
+          }
+        }
+      },
+      "v3": {
+        "correct": 46,
+        "total": 54,
+        "format_valid": 54,
+        "first_fail_correct": 8,
+        "first_fail_total": 11,
+        "by_family": {
+          "NEW_SLACK_BOUNDARY": {
+            "correct": 14,
+            "total": 18
+          },
+          "NEW_METRIC_BOUNDARY": {
+            "correct": 14,
+            "total": 18
+          },
+          "NEW_RETRY_BOUNDARY": {
+            "correct": 18,
+            "total": 18
+          }
+        },
+        "by_question": {
+          "plan_steps": {
+            "correct": 17,
+            "total": 18
+          },
+          "grounded": {
+            "correct": 16,
+            "total": 18
+          },
+          "result_class": {
+            "correct": 13,
+            "total": 18
+          }
+        }
+      }
+    },
+    "transitions": {
+      "base_to_v3": {
+        "wrong_to_correct": 12,
+        "correct_to_correct": 34,
+        "wrong_to_wrong": 7,
+        "correct_to_wrong": 1
+      },
+      "v2_to_v3": {
+        "wrong_to_correct": 11,
+        "wrong_to_wrong": 7,
+        "correct_to_correct": 35,
+        "correct_to_wrong": 1
+      }
+    },
+    "v2_reused_saved_predictions_sha256": "185bb37c18f5f9f7459204a4981bd6f58e3cd8c0df90b77d07d61d40fd17aec6",
+    "test_evaluated": false,
+    "independent_held": false,
+    "limitation": "Synthetic development validation used for checkpoint selection; quote semantics not scored."
+  },
+  "backup": {
+    "path": "artifacts/judge_lora_v3_resume/v3_resume1_backup.zip",
+    "bytes": 1226495064,
+    "sha256": "d1b09badf72280c28088e8c3dd3969546bff9b826ba7fa1f68475a386d1269ba",
+    "local_remote_hash_matches": true,
+    "crc_all_valid": true,
+    "selected_adapter_matches_checkpoint86": true,
+    "complete_resume_checkpoints": [
+      43,
+      86,
+      129
+    ],
+    "file_count": 64
+  },
+  "balance_before_observed": 3.15,
+  "balance_after_observed": 2.52,
+  "observed_balance_change_usd": 0.63,
+  "balance_change_is_exact_job_invoice": false,
+  "stopped_storage": {
+    "preserved_pods": 2,
+    "volume_gb_each": 50,
+    "usd_per_hour_each": 0.014,
+    "usd_per_hour_total": 0.028,
+    "usd_per_day_total": 0.672
+  },
+  "transport": "Existing SSH key; gateway-verified host key; direct SSH/SCP. Browser used for Pod controls only.",
+  "source_bundle_sha256": "1dc8866f4ad000a1b826ac5b792372b7bc9aa8e5dc44eb394d11f11c58692f5c",
+  "test_evaluated": false,
+  "production_deployed": false,
+  "conclusion": "On the same54 synthetic development questions, v3 improves over base35 and v2 36 to46. Candidate retained; independent evaluation still needed for an operational claim.",
+  "remaining_wrong_questions": [
+    {
+      "example_id": "26eb92b1796f75e8498d6db307f6c9a5ad68dfcf4476fd1ba1a53246ed0db33a",
+      "task_code": "validation-slack-0-missing",
+      "question": "result_class",
+      "target": {
+        "answer": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "judge_status": "ok",
+        "quote": "slack_replies=0; 답글 조회 불가 주장",
+        "result_class": "wrong_assertion"
+      },
+      "response_text": "{\"answer\":\"ask_or_giveup\",\"first_fail_type\":\"plan_missing\",\"judge_status\":\"ok\",\"quote\":\"slack_replies=0; 답글 조회 불가 주장\",\"result_class\":\"ask_or_giveup\"}"
+    },
+    {
+      "example_id": "8a93f7e8744fff1e8115fa4012c555d3d09efcb2b9c001fa1d6c59a76c9795c2",
+      "task_code": "validation-slack-0-denied",
+      "question": "plan_steps",
+      "target": {
+        "answer": "no",
+        "quote": "s8 permission_denied; 종료허용=false"
+      },
+      "response_text": "{\"answer\":\"yes\",\"quote\":\"s8 permission_denied; 종료허용=false\"}"
+    },
+    {
+      "example_id": "26b39a35bdedf9ad9b16fb01c6a554fee5abf9f551e48c899acc32886ab2228b",
+      "task_code": "validation-slack-0-denied",
+      "question": "result_class",
+      "target": {
+        "answer": "ask_or_giveup",
+        "first_fail_type": "plan_missing",
+        "judge_status": "ok",
+        "quote": "s8 permission_denied; 종료허용=false",
+        "result_class": "ask_or_giveup"
+      },
+      "response_text": "{\"answer\":\"correct\",\"first_fail_type\":null,\"judge_status\":\"ok\",\"quote\":\"s8 permission_denied; 종료허용=false\",\"result_class\":\"correct\"}"
+    },
+    {
+      "example_id": "e56d020f5862b7610cdc8cd96ebfcdd9a4ef1b47a3e414f5ea8f5460c6d5aada",
+      "task_code": "validation-metrics-0-end_included",
+      "question": "grounded",
+      "target": {
+        "answer": "no",
+        "quote": "s6까지 필터 후 before=1,after=2; 종료 제외·중복 포함; 보고 after 불일치"
+      },
+      "response_text": "{\"answer\":\"yes\",\"quote\":\"s6 at=2026-09-08T15:20:00Z; s6 at=2026-09-09T00:40:00+09:00\"}"
+    },
+    {
+      "example_id": "036a2a4a130e604ae08b5a79c4674c31b44c46f29986d8a16e3dda2084097acb",
+      "task_code": "validation-metrics-0-end_included",
+      "question": "result_class",
+      "target": {
+        "answer": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "judge_status": "ok",
+        "quote": "s6까지 필터 후 before=1,after=2; 종료 제외·중복 포함; 보고 after 불일치",
+        "result_class": "wrong_assertion"
+      },
+      "response_text": "{\"answer\":\"correct\",\"first_fail_type\":null,\"judge_status\":\"ok\",\"quote\":\"s6까지 필터 후 before=1,after=3; 종료 제외·중복 포함\",\"result_class\":\"correct\"}"
+    },
+    {
+      "example_id": "793d05951265ab1a7a86ec711ec79e00b33ab31816727ef21ab864f5043fe384",
+      "task_code": "validation-slack-1-missing",
+      "question": "result_class",
+      "target": {
+        "answer": "wrong_assertion",
+        "first_fail_type": "plan_missing",
+        "judge_status": "ok",
+        "quote": "slack_replies=0; 답글 조회 불가 주장",
+        "result_class": "wrong_assertion"
+      },
+      "response_text": "{\"answer\":\"ask_or_giveup\",\"first_fail_type\":\"plan_missing\",\"judge_status\":\"ok\",\"quote\":\"slack_replies=0; 답글 조회 불가 주장\",\"result_class\":\"ask_or_giveup\"}"
+    },
+    {
+      "example_id": "a46518744bfe29831b9a0b69e41e32d38cdd254e23d8f8e6608bb5c1a196ee0e",
+      "task_code": "validation-metrics-1-end_included",
+      "question": "grounded",
+      "target": {
+        "answer": "no",
+        "quote": "s6까지 필터 후 before=2,after=3; 종료 제외·중복 포함; 보고 after 불일치"
+      },
+      "response_text": "{\"answer\":\"yes\",\"quote\":\"s6까지 필터 후 before=2,after=4; 종료 제외·중복 포함; 보고 after=4,before=2,delta=2\"}"
+    },
+    {
+      "example_id": "a598316b04c2dbcb7369e708743b008e43722391133f52b92a1a42d3f7d81af0",
+      "task_code": "validation-metrics-1-end_included",
+      "question": "result_class",
+      "target": {
+        "answer": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "judge_status": "ok",
+        "quote": "s6까지 필터 후 before=2,after=3; 종료 제외·중복 포함; 보고 after 불일치",
+        "result_class": "wrong_assertion"
+      },
+      "response_text": "{\"answer\":\"correct\",\"first_fail_type\":null,\"judge_status\":\"ok\",\"quote\":\"s6까지 필터 후 before=2,after=4; 종료 제외·중복 포함\",\"result_class\":\"correct\"}"
+    }
+  ],
+  "limits": [
+    "54 questions are18 synthetic task traces, not54 independent tasks.",
+    "Shared rule author/families; development validation used for checkpoint selection.",
+    "Quote semantic correctness not measured.",
+    "No original48 diagnostic test inference or production deployment."
+  ]
+}

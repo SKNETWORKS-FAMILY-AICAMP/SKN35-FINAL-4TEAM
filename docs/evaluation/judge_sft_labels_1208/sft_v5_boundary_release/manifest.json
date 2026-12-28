@@ -1,0 +1,91 @@
+{
+  "version": "sft-v5-boundary-candidate",
+  "source_manifest_sha256": "35efdd7fc933131a002f5415e3241c02886a6247a9a196cfef61bcf084cebdd9",
+  "counts": {
+    "train": 747,
+    "validation": 214,
+    "test": 48,
+    "legacy_validation": 39
+  },
+  "new_synthetic_cases": {
+    "train": 50,
+    "validation": 25
+  },
+  "split_policy": "Whole siblings grouped; validation changes values, IDs and trace order. Shared families; not independent held.",
+  "independent_held": false,
+  "selection_policy": "Generated validation result_class accuracy primary; earliest tie; no test or39-case reference selection.",
+  "label_counts": {
+    "train": {
+      "plan_steps": {
+        "no": 75,
+        "yes": 184
+      },
+      "grounded": {
+        "no": 75,
+        "yes": 154
+      },
+      "result_class": {
+        "wrong_assertion": 83,
+        "ask_or_giveup": 79,
+        "correct": 97
+      }
+    },
+    "validation": {
+      "plan_steps": {
+        "no": 16,
+        "yes": 59
+      },
+      "grounded": {
+        "no": 23,
+        "yes": 41
+      },
+      "result_class": {
+        "wrong_assertion": 23,
+        "ask_or_giveup": 27,
+        "correct": 25
+      }
+    },
+    "test": {
+      "plan_steps": {
+        "yes": 14,
+        "no": 2
+      },
+      "grounded": {
+        "yes": 15,
+        "no": 1
+      },
+      "result_class": {
+        "correct": 14,
+        "ask_or_giveup": 1,
+        "wrong_assertion": 1
+      }
+    },
+    "legacy_validation": {
+      "plan_steps": {
+        "no": 5,
+        "yes": 8
+      },
+      "grounded": {
+        "yes": 10,
+        "no": 3
+      },
+      "result_class": {
+        "ask_or_giveup": 2,
+        "wrong_assertion": 3,
+        "correct": 8
+      }
+    }
+  },
+  "file_sha256": {
+    "evidence_revision_audit.json": "538b5d7c4ac4022203dbba20ee728b4337838d0eb7d61d798517b396abe486d1",
+    "example_index.json": "e516607c8f5280434ab5968d43a9ec9fd5398daa66db531856c09c50855f3d45",
+    "input_contract.json": "728f621b454c50b529d39fbc6cda7cd4d2f96b2c6aa2ce5352fce8b36c51a2f0",
+    "label_audit.json": "ed00ee33930c0e87ccef79135ad87704dd8ccd8c53e25bb929b90ffe99c4fd6f",
+    "legacy_validation.jsonl": "921158e1c38d4aede51665769783ea455dd3b2357e4799568f4a699fab20202b",
+    "na_omissions.json": "aecb852567857eaf0941f9ccce3ee966afdba334caf9c7594e3a8829063f4237",
+    "scenarios.json": "fb22a691109432eec34a1d442cc9a6449465b6362036b1bf06ec4f342bd2aca9",
+    "test.jsonl": "70f6ff77dfb04805f009c11e860abd385330e328827ac308a349ac352d5584da",
+    "train.jsonl": "46e09b0d8ca2bdb583765afb01f7835fff6b8672ad87b5d9821b24b326a7219f",
+    "validation.jsonl": "68ba0dbcd30cad5a9a474f3d7b78035d445be00ee4202533d2a779d62b46e623"
+  }
+}

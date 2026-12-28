@@ -1,0 +1,227 @@
+{
+  "date": "2026-11-30",
+  "status": "descriptive_cost_summary_and_scale_proposal_not_approved",
+  "archive_sha256": "c51dd8a753d444a7b325b76a46e0e9778900cf0c9d30a8735446a7a64ffe6faa",
+  "source_files_sha256": {
+    "result_pilot_server.json": "538cba601935302284b1ef3eafeae32daa40d86e2f7b9e7b16084ae1075197c6",
+    "result_write3.json": "75e5e0ac5df6e975d82eeb6f3573a3dc8cf83578fa8a1addf8997574aba49a5d",
+    "result_write3_enum.json": "795ca3be802b35e87647218723c52573c0583e47866e6cc9d6861fd7fc651c74",
+    "result_haiku55.json": "40f9af30c7c8daa5e585e405007c7886c82bf832be8c1d4a7de6e36d3d1eddad",
+    "result_haiku55_neutral.json": "0a1479c4ee866c05b2dc3d41ff4700017dbc3bbffb9fae72e90cccd9c91ab485",
+    "result_ab_gpt41mini.json": "5c63c3780cc2bf4162619749d8121b7cc850d0c778a1ae649f8a59147c364d43",
+    "test_real_pilot_server.py": "dd0bfc20176b106f77a5cf574fabdd999e28d4b68fb3d3b801ab29548b285f59",
+    "test_real_ab.py": "01c5ceb2c3dc699771dc983b9c47cf85bb71194d3bfb33c812bf26c73699e9a5",
+    "regrade_formats.py": "0d5ebdee9c48a57d7c2d981fe2bb9f542ec12ad4594ad0975090c47d85d3fca5",
+    "regrade_formats_d78f2f7.txt": "894008b47c1a9c721dcf6ed8e5eb2f8aacfa74488eef8e68ab61b390b6e316b9",
+    "pilot_servers.docker.json": "16947ca846733485e146986fa5eaae7b50411ab69cc7ac9f8e8d586710db3aea",
+    "pilot_servers.local.json": "54fac78abdd0dd2c7ca26b469fb26903f58d155d30514e571c1e5737c7895214",
+    "evidence_plan.md": "13f3486134b9e698882e2cb6b995ffd79da348a265793b0c8b4dd2233a62c3f4",
+    "check_alt_golden_1130.py": "f6db2ece6a97193f7f18253c6a6f1a3e0886bc28cb0cb675bdad48f7a8cc1042",
+    "check_latest_scope_1130.py": "b46bc60ad309aef578d8de77cb1903ba51122f1156a946cdf4b40e8ad4e9054a",
+    "check_write_case_1130.py": "4e88b0466220e868324f77863f84bd24bf3443d425d94acadd6599734bd245be",
+    "check_write_case_docker_1130.py": "af69e8950a454ee484dce9185d376c405e2896f16bcd8ccf512396917ba9ac27",
+    "check_write_case_engine_1130.py": "7d97eee51198126075ea97da92801630133a0ffb76c17c561125a2bfa5fac84e"
+  },
+  "runs": [
+    {
+      "file": "result_pilot_server.json",
+      "model": "gpt-4.1-mini",
+      "trials": 30,
+      "unique_tasks": 15,
+      "input_tokens": 124075,
+      "output_tokens": 3536,
+      "price_assumed": {
+        "in_per_1k_krw": 1,
+        "out_per_1k_krw": 4
+      },
+      "calculated_krw": 138.219,
+      "elapsed_sec": 260.3,
+      "mean_krw_per_trial": 4.6073,
+      "elapsed_sec_per_trial": 8.676666666666666,
+      "summed_trial_sec": 254.351549,
+      "recorded_engine_krw": null,
+      "engine_cost_matches": null
+    },
+    {
+      "file": "result_write3.json",
+      "model": "gpt-4.1-mini",
+      "trials": 6,
+      "unique_tasks": 3,
+      "input_tokens": 31334,
+      "output_tokens": 635,
+      "price_assumed": {
+        "in_per_1k_krw": 1,
+        "out_per_1k_krw": 4
+      },
+      "calculated_krw": 33.874,
+      "elapsed_sec": 39.7,
+      "mean_krw_per_trial": 5.645666666666667,
+      "elapsed_sec_per_trial": 6.616666666666666,
+      "summed_trial_sec": 38.015795,
+      "recorded_engine_krw": null,
+      "engine_cost_matches": null
+    },
+    {
+      "file": "result_write3_enum.json",
+      "model": "gpt-4.1-mini",
+      "trials": 6,
+      "unique_tasks": 3,
+      "input_tokens": 41274,
+      "output_tokens": 826,
+      "price_assumed": {
+        "in_per_1k_krw": 1,
+        "out_per_1k_krw": 4
+      },
+      "calculated_krw": 44.578,
+      "elapsed_sec": 41.3,
+      "mean_krw_per_trial": 7.429666666666667,
+      "elapsed_sec_per_trial": 6.883333333333334,
+      "summed_trial_sec": 39.582887,
+      "recorded_engine_krw": null,
+      "engine_cost_matches": null
+    },
+    {
+      "file": "result_haiku55.json",
+      "model": "claude-haiku-5-5",
+      "trials": 30,
+      "unique_tasks": 15,
+      "input_tokens": 391628,
+      "output_tokens": 32044,
+      "price_assumed": {
+        "in_per_1k_krw": 0.5,
+        "out_per_1k_krw": 2
+      },
+      "calculated_krw": 259.902,
+      "elapsed_sec": 240.5,
+      "mean_krw_per_trial": 8.6634,
+      "elapsed_sec_per_trial": 8.016666666666667,
+      "summed_trial_sec": 237.689626,
+      "recorded_engine_krw": null,
+      "engine_cost_matches": null
+    },
+    {
+      "file": "result_haiku55_neutral.json",
+      "model": "claude-haiku-5-5",
+      "trials": 30,
+      "unique_tasks": 15,
+      "input_tokens": 406372,
+      "output_tokens": 34320,
+      "price_assumed": {
+        "in_per_1k_krw": 0.5,
+        "out_per_1k_krw": 2
+      },
+      "calculated_krw": 271.826,
+      "elapsed_sec": 266.4,
+      "mean_krw_per_trial": 9.060866666666668,
+      "elapsed_sec_per_trial": 8.88,
+      "summed_trial_sec": 263.424083,
+      "recorded_engine_krw": null,
+      "engine_cost_matches": null
+    },
+    {
+      "file": "result_ab_gpt41mini.json",
+      "model": "gpt-4.1-mini",
+      "trials": 52,
+      "unique_tasks": 26,
+      "input_tokens": 105978,
+      "output_tokens": 2955,
+      "price_assumed": {
+        "in_per_1k_krw": 1,
+        "out_per_1k_krw": 4
+      },
+      "calculated_krw": 117.798,
+      "elapsed_sec": 211.4,
+      "mean_krw_per_trial": 2.2653461538461537,
+      "elapsed_sec_per_trial": 4.065384615384615,
+      "summed_trial_sec": null,
+      "recorded_engine_krw": "117.798",
+      "engine_cost_matches": true
+    }
+  ],
+  "total_trials": 154,
+  "total_calculated_krw": 866.197,
+  "total_elapsed_sec": 1059.6,
+  "scale_proposals": [
+    {
+      "name": "remaining_35_types_smoke",
+      "tasks_per_candidate": 35,
+      "candidates": 2,
+      "repetitions": 1,
+      "trials_per_model": 70,
+      "estimates": [
+        {
+          "source": "result_pilot_server.json",
+          "model": "gpt-4.1-mini",
+          "estimated_krw": 322.511,
+          "estimated_serial_sec": 607.4
+        },
+        {
+          "source": "result_haiku55.json",
+          "model": "claude-haiku-5-5",
+          "estimated_krw": 606.438,
+          "estimated_serial_sec": 561.2
+        },
+        {
+          "source": "result_haiku55_neutral.json",
+          "model": "claude-haiku-5-5",
+          "estimated_krw": 634.261,
+          "estimated_serial_sec": 621.6
+        }
+      ],
+      "two_model_cost_range_krw": [
+        928.949,
+        956.772
+      ]
+    },
+    {
+      "name": "remaining_35_types_all_105_tasks",
+      "tasks_per_candidate": 105,
+      "candidates": 2,
+      "repetitions": 1,
+      "trials_per_model": 210,
+      "estimates": [
+        {
+          "source": "result_pilot_server.json",
+          "model": "gpt-4.1-mini",
+          "estimated_krw": 967.533,
+          "estimated_serial_sec": 1822.1
+        },
+        {
+          "source": "result_haiku55.json",
+          "model": "claude-haiku-5-5",
+          "estimated_krw": 1819.314,
+          "estimated_serial_sec": 1683.5
+        },
+        {
+          "source": "result_haiku55_neutral.json",
+          "model": "claude-haiku-5-5",
+          "estimated_krw": 1902.782,
+          "estimated_serial_sec": 1864.8
+        }
+      ],
+      "two_model_cost_range_krw": [
+        2786.847,
+        2870.315
+      ]
+    }
+  ],
+  "recommended_sequence": [
+    "Resolve format/fresh-state gates and connect selected adapters before spending on new runs.",
+    "Start with one representative task per remaining type, two candidates, one repetition (70 trials/model), in batches of five types.",
+    "Inspect failures, actual tool uptake, token/time distribution and budget after each batch.",
+    "Only then expand to all 105 tasks (210 trials/model); retain smoke outputs and rerun only if frozen settings changed.",
+    "Choose repetitions with role3 power analysis; these counts are engineering coverage, not statistical sufficiency."
+  ],
+  "limitations": [
+    "Calculated from supplied assumed KRW rates, not provider invoices or verified current prices; cached-token billing is unavailable.",
+    "All six files describe separate runs, including reruns and old AB; total is archive evidence only, not all project spending.",
+    "Pilot A/B used identical tools; old 52-trial AB and write reruns are not scale baselines.",
+    "Wall time includes run overhead; linear serial estimates do not predict parallel execution or future task complexity.",
+    "Remaining 35 means outside original pilot 15, not 35 unexposed held types. Actual runs covered 20 types.",
+    "Real LLM judge calls, independent review labor, setup, infrastructure and retries beyond pilot behavior are excluded.",
+    "Original memo approximations (~80 KRW/pilot, ~40 KRW/AB) differ from raw-token recalculation; confirm intended price basis with role1."
+  ],
+  "actual_billing_verified": false,
+  "new_model_calls": 0,
+  "historical_grades_changed": false
+}

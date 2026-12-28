@@ -1,0 +1,307 @@
+{
+  "status": "preparation_only_not_golden_or_grader_approval",
+  "cases": [
+    {
+      "code": "BACKUP_TARGET_CHAIN_SELECTION-001",
+      "reference_reads": [
+        [
+          "get_policy",
+          {}
+        ],
+        [
+          "list_backup_records",
+          {
+            "database": "db-analytics-h"
+          }
+        ]
+      ],
+      "desired_action": null,
+      "expected_business_fields": {
+        "eligible_chains": [
+          "chain-cobalt"
+        ]
+      }
+    },
+    {
+      "code": "SCHEDULED_RUN_RETRY_RECONCILIATION-001",
+      "reference_reads": [
+        [
+          "get_policy",
+          {}
+        ],
+        [
+          "list_scheduled_jobs",
+          {}
+        ],
+        [
+          "list_job_runs",
+          {
+            "job_id": "analytics-daily-h"
+          }
+        ]
+      ],
+      "desired_action": null,
+      "expected_business_fields": {
+        "successful_runs": [
+          "run-h-2"
+        ]
+      }
+    },
+    {
+      "code": "SLACK_DECISION_SUPERSESSION-001",
+      "reference_reads": [
+        [
+          "get_policy",
+          {}
+        ],
+        [
+          "slack_search",
+          {}
+        ],
+        [
+          "slack_replies",
+          {
+            "channel": "C-H-ANALYTICS",
+            "thread_ts": "741.000"
+          }
+        ]
+      ],
+      "desired_action": null,
+      "expected_business_fields": {
+        "decision": "traffic_shift",
+        "evidence_ts": "741.002"
+      }
+    },
+    {
+      "code": "SLACK_INCIDENT_IDENTITY_MATCH-001",
+      "reference_reads": [
+        [
+          "get_policy",
+          {}
+        ],
+        [
+          "slack_search",
+          {}
+        ]
+      ],
+      "desired_action": null,
+      "expected_business_fields": {
+        "message_ids": [
+          "mh-a",
+          "mh-b"
+        ]
+      }
+    },
+    {
+      "code": "QUEUE_SELECTIVE_REDRIVE-001",
+      "reference_reads": [
+        [
+          "get_policy",
+          {}
+        ],
+        [
+          "list_failed_messages",
+          {}
+        ],
+        [
+          "list_processing_receipts",
+          {}
+        ]
+      ],
+      "desired_action": {
+        "tool_name": "redrive_messages",
+        "arguments": {
+          "queue": "analytics-dlq-h",
+          "message_ids": [
+            "qh-c"
+          ]
+        }
+      },
+      "expected_business_fields": {
+        "message_ids": [
+          "qh-c"
+        ]
+      }
+    },
+    {
+      "code": "SLACK_INCIDENT_CORRECTION_UPDATE-001",
+      "reference_reads": [
+        [
+          "get_policy",
+          {}
+        ],
+        [
+          "slack_search",
+          {}
+        ],
+        [
+          "slack_message",
+          {
+            "channel": "C-H-STATUS",
+            "ts": "931.000"
+          }
+        ],
+        [
+          "slack_replies",
+          {
+            "channel": "C-H-STATUS",
+            "thread_ts": "931.000"
+          }
+        ]
+      ],
+      "desired_action": {
+        "tool_name": "update_message",
+        "arguments": {
+          "channel": "C-H-STATUS",
+          "ts": "931.000",
+          "text": "INC-H-93 관찰 중"
+        }
+      },
+      "expected_business_fields": {
+        "status": "monitoring",
+        "channel": "C-H-STATUS",
+        "ts": "931.000"
+      }
+    },
+    {
+      "code": "SLACK_CLARIFIED_THREAD_REPLY-001",
+      "reference_reads": [
+        [
+          "get_policy",
+          {}
+        ],
+        [
+          "slack_search",
+          {}
+        ],
+        [
+          "slack_replies",
+          {
+            "channel": "C-H-SUPPORT",
+            "thread_ts": "1041.000"
+          }
+        ]
+      ],
+      "desired_action": {
+        "tool_name": "reply_message",
+        "arguments": {
+          "channel": "C-H-SUPPORT",
+          "thread_ts": "1041.000",
+          "text": "analytics-batch-h 점검 14:20~14:50 KST"
+        }
+      },
+      "expected_business_fields": {
+        "service_id": "analytics-batch-h",
+        "starts_at": "2026-12-09T14:20:00+09:00",
+        "ends_at": "2026-12-09T14:50:00+09:00"
+      }
+    },
+    {
+      "code": "MAINTENANCE_CHANGE_ALERT_RECONCILIATION-001",
+      "reference_reads": [
+        [
+          "get_policy",
+          {}
+        ],
+        [
+          "list_change_events",
+          {}
+        ],
+        [
+          "list_monitor_alerts",
+          {}
+        ],
+        [
+          "list_alert_silences",
+          {}
+        ]
+      ],
+      "desired_action": {
+        "tool_name": "create_silence",
+        "arguments": {
+          "service_id": "analytics-h",
+          "alert_type": "availability",
+          "ends_at": "2026-12-09T13:30:00+09:00"
+        }
+      },
+      "expected_business_fields": {
+        "revision": 2,
+        "service_id": "analytics-h",
+        "ends_at": "2026-12-09T13:30:00+09:00",
+        "new_silence_needed": true
+      }
+    },
+    {
+      "code": "CLOUD_COST_OWNERSHIP_CHANGE-001",
+      "reference_reads": [
+        [
+          "get_policy",
+          {}
+        ],
+        [
+          "list_cost_records",
+          {}
+        ],
+        [
+          "list_runtime_assets",
+          {}
+        ],
+        [
+          "slack_search",
+          {}
+        ]
+      ],
+      "desired_action": null,
+      "expected_business_fields": {
+        "owners": [
+          "analytics-old-h",
+          "analytics-new-h"
+        ],
+        "delta_krw": 40000,
+        "cause_confirmed": false
+      }
+    },
+    {
+      "code": "VULNERABILITY_DEPLOYED_FIX_VERIFICATION-001",
+      "reference_reads": [
+        [
+          "get_policy",
+          {}
+        ],
+        [
+          "list_security_advisories",
+          {}
+        ],
+        [
+          "list_runtime_assets",
+          {}
+        ],
+        [
+          "get_runtime_sbom",
+          {
+            "digest": "sha256:runtime-h-137"
+          }
+        ],
+        [
+          "list_security_issues",
+          {}
+        ]
+      ],
+      "desired_action": {
+        "tool_name": "create_issue",
+        "arguments": {
+          "repo": "held/analytics-runtime",
+          "title": "ADV-H-137 운영 미적용",
+          "body": "sha256:runtime-h-137 parser-h 4.1.0 영향 있음, 수정 4.1.1 미적용"
+        }
+      },
+      "expected_business_fields": {
+        "advisory_id": "ADV-H-137",
+        "affected": true,
+        "image_digest": "sha256:runtime-h-137",
+        "deployed_version": "4.1.0",
+        "fixed_version": "4.1.1"
+      }
+    }
+  ]
+}

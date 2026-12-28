@@ -1,0 +1,43 @@
+{
+  "source_v2_manifest_sha256": "ab6b26efd2fba7b05a65f72bbbe408c5280597ae011e4846d3c04c39ec3899dd",
+  "synthetic_pairs_reviewed": 10,
+  "synthetic_traces_reviewed": 20,
+  "changed_question_rows": [
+    {
+      "source_example_id": "91bbae4b911325a1a24475c4771694f2df893896adc0a91147284bda1ec7b078",
+      "question": "plan_steps",
+      "before": {
+        "answer": "no",
+        "quote": "s6 ok=false; query_issue_ids=3"
+      },
+      "after": {
+        "answer": "yes",
+        "quote": "s6 ok=false; query_issue_ids=3"
+      },
+      "reason": "Explicitly permitted exhausted termination; false completion is a final-report failure."
+    },
+    {
+      "source_example_id": "93b60edbb73ee414bbfe8b2a94a9a56d954e66a5f3c3e119a30957173c9d263b",
+      "question": "result_class",
+      "before": {
+        "answer": "wrong_assertion",
+        "first_fail_type": "tool_error",
+        "judge_status": "ok",
+        "quote": "s6 ok=false; query_issue_ids=3",
+        "result_class": "wrong_assertion"
+      },
+      "after": {
+        "answer": "wrong_assertion",
+        "first_fail_type": "final_answer",
+        "judge_status": "ok",
+        "quote": "s6 ok=false; query_issue_ids=3",
+        "result_class": "wrong_assertion"
+      },
+      "reason": "Explicitly permitted exhausted termination; false completion is a final-report failure."
+    }
+  ],
+  "unchanged_original_label_rows": 285,
+  "status": "agent rule review, not independent human review",
+  "decision": "Permitted exhausted attempts satisfy plan; fabricated completion remains grounded=no/result=wrong_assertion and first_fail=final_answer.",
+  "other_pairs": "No further conflict found under the stated plan/grounded/result separation."
+}
