@@ -350,9 +350,11 @@ for (const c of [
     await expect(page.getByRole("heading", { name: c.verdict, exact: true })).toBeVisible();
     const card = page.locator(".result-verdict");
     await expect(card).toContainText(`고른 기준: ${c.criterion}`);
-    await expect(card.getByRole("figure")).toContainText(c.range);
-    if (c.verdict === "판단 보류") await expect(card).toContainText("몇 문제가 더 필요한지는");
-    if (c.reason) await expect(card).toContainText(c.reason);
+    // 신뢰구간 그림과 판정 근거 문장은 판정 카드 아래 "통계적 판정 근거" 칸에 있다 (16afc3a5)
+    const analysis = page.locator(".single-result-analysis");
+    await expect(analysis.getByRole("figure")).toContainText(c.range);
+    if (c.verdict === "판단 보류") await expect(analysis).toContainText("몇 문제가 더 필요한지는");
+    if (c.reason) await expect(analysis).toContainText(c.reason);
     await expect(page.locator(".result-warning")).toContainText(c.caution);
     await expect(page.locator(".result-kpis")).toContainText("오래 걸린 답변(p90)은 2.7 →");
     await expect(page.locator(".result-limits")).toContainText("모델은 GPT-4.1 mini 하나예요.");

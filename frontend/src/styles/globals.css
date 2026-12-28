@@ -715,7 +715,9 @@ body:has(.sticky-actions) .slotbot-launcher + .chat.open { bottom: 168px; height
 @media (max-width: 860px) { .step-value { display: none; } }
 .flow-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
 .flow-main { min-width: 0; }
-.flow-main .agent-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.flow-main .agent-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+/* 'GitHub 조회 비교 만들기'처럼 긴 버튼 문구가 두 줄로 꺾이지 않게. 칸보다 길면 말줄임(전체 문구는 aria-label) */
+.agent-actions > a, .agent-actions > button { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .flow-summary { position: sticky; top: 96px; align-self: start; display: grid; gap: 14px; padding: 20px; }
 .flow-summary h2 { margin: 0; font-size: 16px; }
 .flow-summary dl { margin: 0; display: grid; gap: 12px; }

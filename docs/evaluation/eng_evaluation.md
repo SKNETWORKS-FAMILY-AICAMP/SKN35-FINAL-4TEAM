@@ -68,7 +68,7 @@
 
 ## SFT 입력 고정과 JSONL
 
-현재 사용할 산출물은 `judge_sft_labels_1208/sft_v1_release/`다. [입력·출력 계약](judge_sft_labels_1208/sft_v1_release/input_contract.json), [분할·해시·분포](judge_sft_labels_1208/sft_v1_release/manifest.json), [원본 대응표](judge_sft_labels_1208/sft_v1_release/example_index.json)를 함께 보관한다. `sft_v1/`은 최초 생성 점검본이며 현재 릴리스 경로가 아니다.
+현재 사용할 산출물은 `judge_sft_labels_1208/sft_v1_release/`다. [입력·출력 계약](judge_sft_labels_1208/sft_v1_release/input_contract.json), [분할·해시·분포](judge_sft_labels_1208/sft_v1_release/manifest.json), [원본 대응표](judge_sft_labels_1208/sft_v1_release/example_index.json)를 함께 보관한다. 최초 생성 점검본 `sft_v1/`은 릴리스와 같은 파일이라 12/28에 정리했다.
 
 입력 버전은 `sft-judge-v1`이다. system은 rc-1.15 질문별 지침에 사용자 확정 기준을 덧붙여 문자열·해시로 고정했다. user는 질문·문항과 원본 tool span(seq/name/args/result/error)·에이전트 최종 답만 받는다. 정답 조건·기대값·채점 결과·기존 투표·검수 메모·후보 이름·LLM 사고 기록은 입력에 넣지 않는다. 도구 결과는 자르지 않고 평가 자료로 전달한다. 시간 계산 보조표는 이 입력 버전에 포함하지 않는다. assistant만 질문별 JSON 정답이다. 운영 rubric이나 기존 메시지 경로를 수정한 것은 아니다.
 

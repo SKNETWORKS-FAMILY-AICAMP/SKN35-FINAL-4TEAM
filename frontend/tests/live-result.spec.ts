@@ -115,7 +115,7 @@ test("makes improved candidates from practice failures and registers after a che
   await expect(section.getByRole("alert")).toContainText("연습 문항으로 비교한 결과에서만");
   await make.click();
   await expect(section.getByText("열린 이슈를 찾을 때 써요")).toBeVisible();
-  await expect(section.getByText("이 후보가 진 원인으로 볼 도구를 찾지 못했어요.")).toBeVisible();
+  await expect(section.getByText("개선에 활용할 만한 도구 사용 차이를 찾지 못했어요.")).toBeVisible();
   await expect(section.getByText(/채점에 쓰는 낱말/)).toBeVisible();
   await section.screenshot({ path: `test-results/drafts-${test.info().project.name}.png` });
   expect(sent).toBeUndefined(); // 확인하기 전에는 등록하지 않는다
