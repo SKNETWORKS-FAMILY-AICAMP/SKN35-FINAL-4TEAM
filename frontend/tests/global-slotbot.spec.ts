@@ -589,7 +589,7 @@ test("history menu renames, cancels deletion, and removes active thread", async 
   expect(deleteCount).toBe(0);
   await widget.getByRole("button", {name: "발표용 대화 대화 관리"}).click();
   await widget.getByRole("button", {name: "대화 삭제", exact: true}).click();
-  await widget.getByRole("button", {name: "삭제 확인", exact: true}).click();
+  await widget.getByRole("button", {name: "삭제", exact: true}).click();
   await expect(widget.locator(".slotbot-history-list")).toHaveCount(0);
   expect(deleteCount).toBe(1);
   await widget.getByRole("button", {name: "대화 목록"}).click();
@@ -651,7 +651,22 @@ test("history card visual comparison", async ({ page }, testInfo) => {
   await widget.getByRole("button", {name: titles[titles.length-1]+" 대화 관리"}).click();
   await expect(widget.getByRole("button", {name: "대화 삭제", exact: true})).toBeVisible();
   await widget.getByRole("button", {name: "대화 삭제", exact: true}).click();
-  await expect(widget.getByRole("button", {name: "삭제 확인"})).toBeVisible();
+  await expect(widget.getByRole("button", {name: "삭제", exact: true})).toBeVisible();
+  const deleteActions = widget.locator(".slotbot-history-delete-actions");
+  const buttons = deleteActions.getByRole("button");
+  await expect(buttons).toHaveText(["삭제", "취소"]);
+  expect(await buttons.evaluateAll(elements => elements.every(element => {
+    const rect = element.getBoundingClientRect();
+    return rect.height === 30 && rect.width === 60 && getComputedStyle(element).fontSize === "12px";
+  }))).toBe(true);
+  await expect(buttons.first()).toHaveCSS("background-color", "rgb(49, 95, 223)");
   await widget.getByRole("button", {name: "취소", exact: true}).click();
   await expect(rows).toHaveCount(titles.length);
+  if (process.env.SLOTBOT_HISTORY_SCREENSHOTS) {
+    await trigger.click();
+    await widget.getByRole("button", {name: "대화 삭제", exact: true}).click();
+    await expect(widget.getByRole("button", {name: "삭제", exact: true})).toBeVisible();
+    await widget.screenshot({path: process.env.SLOTBOT_HISTORY_SCREENSHOTS + "-delete-" + testInfo.project.name + ".png"});
+    await widget.getByRole("button", {name: "취소", exact: true}).click();
+  }
 });
