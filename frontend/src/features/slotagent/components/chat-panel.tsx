@@ -555,7 +555,7 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
           <button type="button" onClick={() => { setManageTitle(item.title); setManageMode("rename"); }}><Pencil size={15} aria-hidden="true" />제목 변경</button>
           <button type="button" className="slotbot-history-danger" onClick={() => setManageMode("delete")}><Trash2 size={15} aria-hidden="true" />대화 삭제</button>
         </div>}
-        {manageId === item.conversation_id && manageMode !== "menu" && <div className="slotbot-history-actions">
+        {manageId === item.conversation_id && manageMode !== "menu" && <div className={"slotbot-history-actions" + (manageMode === "delete" ? " slotbot-history-delete-actions" : "")}>
           {manageMode === "rename" && <>
             <input className="slotbot-history-title" aria-label="대화 제목" autoFocus value={manageTitle} maxLength={70}
               disabled={manageBusy} onChange={event => setManageTitle(event.target.value)}
@@ -563,8 +563,8 @@ export function ChatPanel({ experimentId, children, storageOwner, floating = fal
             <Button type="button" disabled={manageBusy || !manageTitle.trim()} onClick={() => void saveConversation(item, false)}>저장</Button>
           </>}
           {manageMode === "delete" && <>
-            <p>이 대화를 삭제할까요? 삭제 후 대화 목록에서 다시 열 수 없어요.</p>
-            <Button type="button" className="slotbot-history-delete-confirm" disabled={manageBusy} onClick={() => void saveConversation(item, true)}>삭제 확인</Button>
+            <p className="slotbot-history-delete-message">이 대화를 삭제할까요?<span>삭제한 대화는 다시 열 수 없어요.</span></p>
+            <Button type="button" className="slotbot-history-delete-confirm" disabled={manageBusy} onClick={() => void saveConversation(item, true)}>삭제</Button>
           </>}
           <Button type="button" variant="outline" disabled={manageBusy} onClick={() => { setManageId(null); setManageError(""); manageTrigger.current?.focus({ preventScroll: true }); }}>취소</Button>
           {manageError && <p role="alert">{manageError}</p>}

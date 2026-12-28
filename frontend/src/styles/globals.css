@@ -1359,7 +1359,13 @@ body:has(.sticky-actions) .slotbot-launcher + .chat.open { bottom: 168px; height
 .slotbot-history-menu .slotbot-history-danger:hover { background: color-mix(in srgb, var(--red, #dc2626) 10%, transparent); }
 .slotbot-history-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; padding: 8px 10px 10px; border-top: 1px solid var(--line, #d5dbe5); }
 .slotbot-history-actions p { flex-basis: 100%; margin: 0; font-size: 13px; }
-.slotbot-history-actions .slotbot-history-delete-confirm { background: #b91c1c; color: white; }
+.slotbot-history-delete-actions { gap: 8px; }
+.slotbot-history-delete-actions .slotbot-history-delete-message { color: var(--ink2); line-height: 1.5; }
+.slotbot-history-delete-message span { display: block; margin-top: 2px; font-size: 11px; color: var(--muted); }
+.slotbot-history-delete-actions .btn { width: 60px; height: 30px; min-height: 30px; padding: 0; border-radius: 6px; font-size: 12px; font-weight: 500; line-height: 1; background: var(--subtle); color: var(--ink2); border-color: var(--line); }
+.slotbot-history-delete-actions .btn.slotbot-history-delete-confirm { background: var(--brand); border-color: var(--brand); color: #fff; }
+.slotbot-history-delete-actions .btn.slotbot-history-delete-confirm:hover:not(:disabled) { background: color-mix(in srgb, var(--brand) 86%, var(--ink)); border-color: transparent; }
+.slotbot-history-delete-actions .btn:not(.slotbot-history-delete-confirm):hover:not(:disabled) { background: var(--brandSoft); color: var(--brand); }
 .slotbot-history-title { width: 100%; min-width: 0; padding: 7px; border: 1px solid var(--border, #d5dbe5); border-radius: 6px; background: var(--card, transparent); }
 
 /* 등록 방식 비교표와 설정 파일 형식 안내 팝업 (registration.tsx · spec-guide-dialog.tsx) */
