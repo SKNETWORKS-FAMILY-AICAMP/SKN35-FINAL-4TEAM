@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 
 from slotagent.common.checks import CheckError
+from slotagent.common.snapshot import DEFAULT_RUNTIME
 from slotagent.engine import fixed_tools
 
 PACKS = Path(__file__).resolve().parents[4] / "packs"
@@ -87,7 +88,7 @@ def _practice_roles(spec: dict, tools: list[dict]) -> list[dict]:
 
 
 def practice_spec(spec: dict, pack_code: str, version: str) -> dict | None:
-    """도구만 평가팩의 연습 도구로 바꾼 구성 명세. 실행 설정은 그대로 두고 답 제출 도구만 켬. 목록 파일이 없는 팩은 None."""
+    """도구만 평가팩의 연습 도구로 바꾼 구성 명세. 실행 설정은 그대로 두고 (안 적은 칸은 실행 때 쓰는 기본값) 답 제출 도구만 켬. 목록 파일이 없는 팩은 None."""
     practice = _practice(pack_code, version)
     if not practice or not practice.get("tools"):
         return None
@@ -97,7 +98,7 @@ def practice_spec(spec: dict, pack_code: str, version: str) -> dict | None:
            "services": [{"code": c, "name": SERVICE_NAMES.get(c, c)} for c in sorted({t["service"] for t in tools})],
            "mcp_servers": [{"name": n, "package": practice["server_id"], "version": practice["version"],
                             "transport": "stdio", "image_digest": None} for n in names],
-           "runtime": {**spec.get("runtime", {}), "answer_tool": True}}
+           "runtime": {**DEFAULT_RUNTIME, **spec.get("runtime", {}), "answer_tool": True}}
     if spec.get("roles"):
         out["roles"] = _practice_roles(spec, tools)
     return out

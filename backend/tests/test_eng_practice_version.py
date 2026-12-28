@@ -12,7 +12,7 @@ from test_register_agent import agent_request as agent_request
 
 from slotagent.api.eng_app import create_app
 from slotagent.common import checks, contracts
-from slotagent.common.snapshot import build_config_snapshot
+from slotagent.common.snapshot import DEFAULT_RUNTIME, build_config_snapshot
 from slotagent.engine.eng_tool_check import _mismatch, _practice_roles, _practice_tools, pack_fit, practice_spec
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -56,7 +56,7 @@ def test_mismatched_agent_continues_with_practice_tools(api, agent_request):
     assert [r[0] for r in rows] == [1, 2] and rows[0][1:7] == rows[1][1:7]
     assert rows[0][7] == agent_request["version"]["spec"]              # 처음 등록한 버전은 그대로
     old, new = rows[0][7].get("runtime", {}), rows[1][7]["runtime"]
-    assert new == {**old, "answer_tool": True}
+    assert new == {**DEFAULT_RUNTIME, **old, "answer_tool": True}
 
     ready = next(s for s in made["slots"] if s["comparable"] and s["service"])
     after = fit_of(client, ready["slot_id"], pack)
@@ -118,6 +118,20 @@ def test_roles_get_the_practice_tools():
     # 읽던 이름이 연습 서버에서는 쓰기면 그 역할이 갖지 않음
     flipped = {"roles": [{"name": "a", "tools": ["x"]}, {"name": "b", "tools": ["y"]}], "tools": [tool("x"), tool("y", "write")]}
     assert [r["tools"] for r in _practice_roles(flipped, [tool("x", "write")])] == [[], ["x"]]
+
+
+def test_agent_without_runtime_gets_the_defaults(api, agent_request):
+    """가장 짧은 등록 파일처럼 runtime 을 안 적은 에이전트 (12/28 실제로 돌려 보다 500 으로 발견)."""
+    client, conn = api
+    pack = lock(conn, VERSION)
+    request = copy.deepcopy(agent_request)
+    request["version"]["spec"].pop("runtime", None)
+    slot = client.post("/api/agents", json=request).json()["slots"][0]["slot_id"]
+    response = client.post(f"/api/slots/{slot}/practice-version", json={"pack_version_id": pack})
+    assert response.status_code == 200, response.text
+    runtime, = conn.execute("SELECT spec->'runtime' FROM sa_agent_versions WHERE agent_version_id=%s",
+                            (response.json()["agent_version_id"],)).fetchone()
+    assert runtime == {**DEFAULT_RUNTIME, "answer_tool": True}
 
 
 @pytest.mark.parametrize("name", ["agent-spec.json", "agent-graph.json"])
