@@ -4,6 +4,7 @@
 등록         에이전트 3개 (보관한 것 빼고)       제한 없음
 러너         안 됨 (등록·연결 코드·시작)       됨
 비교 시작     연결한 로그인 제공자마다 1회        제한 없음   (탈퇴 뒤 다시 가입해도 쓴 횟수는 안 돌아옴)
+에이전트 비교  안 됨 (내 것끼리도, 12/27)      됨            (에이전트를 통째로 바꾸는 비교. 도구·지시문 후보는 둘 다 됨)
 기록 보기     최초 최종 분석 후 7일            활성 구독 중 기간 제한 없음
 
 구독이 끝나면 등록해 둔 것은 그대로 두고 새 등록·새 시작만 막습니다.
@@ -29,32 +30,22 @@ def _is_free(conn, user: int) -> bool:
     return conn.execute(f"SELECT {PLAN} FROM sa_users u WHERE user_id=%s FOR NO KEY UPDATE", (user,)).fetchone()[0] == "free"
 
 
-EXTERNAL_AGENT_MESSAGE = "정식 외부 에이전트 평가는 Plus 구독 회원만 이용할 수 있습니다. 구독 후 다시 시도해 주세요."
+EXTERNAL_AGENT_MESSAGE = "다른 에이전트와 비교(내 다른 에이전트 포함)와 외부 에이전트 평가는 Plus 구독 회원만 이용할 수 있습니다. 구독 후 다시 시도해 주세요."
 
 
-def can_evaluate_external(conn, user: int) -> bool:
+def can_compare_agents(conn, user: int) -> bool:
     return not session.public_url() or not _is_free(conn, user)
 
 
-def _require_external_plan(conn, user: int) -> None:
-    if not can_evaluate_external(conn, user):
+def _require_plus(conn, user: int) -> None:
+    if not can_compare_agents(conn, user):
         raise CheckError("subscription_required", [EXTERNAL_AGENT_MESSAGE])
 
 
-def requires_external_plan(conn, user: int, component: dict) -> bool:
-    """CLI and another owner's whole-agent version, not ordinary API diagnostics."""
-    if component.get("kind") != "whole_agent":
-        return False
-    if component.get("run_by") == "cli":
-        return True
-    version = component.get("agent_version_id")
-    if version is None:
-        return False
-    row = conn.execute(
-        "SELECT a.owner_id FROM sa_agent_versions v JOIN sa_agents a USING (agent_id) "
-        "WHERE v.agent_version_id=%s", (version,),
-    ).fetchone()
-    return row is None or row[0] != user
+def requires_plus(component: dict) -> bool:
+    """외부 CLI 에이전트와, 다른 등록 버전을 상대로 쓰는 비교 (내 것이어도, 12/27). 기준 후보와 역할만 바꾼 후보는 아님."""
+    return component.get("kind") == "whole_agent" and (
+        component.get("run_by") == "cli" or component.get("agent_version_id") is not None)
 
 
 def check_candidate_registration(conn, user: int, component: dict) -> None:
@@ -63,8 +54,8 @@ def check_candidate_registration(conn, user: int, component: dict) -> None:
     version = component.get("agent_version_id")
     if version is not None and comparable_version(conn, version, user) is None:
         raise CheckError("not_found", ["비교 에이전트 버전을 찾을 수 없습니다."])
-    if requires_external_plan(conn, user, component):
-        _require_external_plan(conn, user)
+    if requires_plus(component):
+        _require_plus(conn, user)
 
 
 def check_candidate_selection(conn, user: int, slot_id: int, candidate_ids: list[int]) -> None:
@@ -74,8 +65,8 @@ def check_candidate_selection(conn, user: int, slot_id: int, candidate_ids: list
         "SELECT component_spec FROM sa_candidates WHERE slot_id=%s AND candidate_id=ANY(%s)",
         (slot_id, candidate_ids),
     )
-    if any(requires_external_plan(conn, user, component) for (component,) in rows):
-        _require_external_plan(conn, user)
+    if any(requires_plus(component) for (component,) in rows):
+        _require_plus(conn, user)
 
 
 def check_external_execution(conn, user: int, experiment_id: int) -> None:
@@ -86,9 +77,8 @@ def check_external_execution(conn, user: int, experiment_id: int) -> None:
         "SELECT config_snapshot->'whole_agent' FROM sa_experiment_candidates WHERE experiment_id=%s",
         (experiment_id,),
     )
-    if any(requires_external_plan(conn, user, {**whole, "kind": "whole_agent"})
-           for (whole,) in rows if whole):
-        _require_external_plan(conn, user)
+    if any(requires_plus({**whole, "kind": "whole_agent"}) for (whole,) in rows if whole):
+        _require_plus(conn, user)
 
 
 def comparisons_left(conn, user: int) -> int:

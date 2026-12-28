@@ -143,7 +143,7 @@ export function LiveRun({ experimentId, onBack, onComplete }: {
           onChange={(e) => setConfirmed(e.target.checked)} /> 예상 비용과 예산을 확인했으며 실제 실행에 동의해요.</label>
         <Button onClick={start} disabled={!validBudget || !confirmed || starting}>{starting ? "실행 요청 중" : "승인하고 비교 시작"}</Button>
         <Button variant="outline" onClick={() => { setQuote(null); setConfirmed(false); setRevision((n) => n + 1); }} disabled={starting}>비용 다시 확인</Button>
-      </> : <p>실행 비용을 확인하고 있어요. 아직 시작하지 않았습니다.</p>}
+      </> : <p>{error ? "아직 시작하지 않았어요. 비용도 들지 않았어요." : "실행 비용을 확인하고 있어요. 아직 시작하지 않았습니다."}</p>}
     </section>}
     <div className="run-layout">
       <section className="card">

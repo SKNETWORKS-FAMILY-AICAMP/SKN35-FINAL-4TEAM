@@ -49,7 +49,7 @@ def test_auto_candidates_over_http(agent_db_context, agent_request, monkeypatch)
     # held 유형에 필요한 도구도 B 에 남아야 함
     for code, split, caps in (("T1", "dev", base["capabilities"]), ("T2", "held", ["test.held"])):
         conn.execute("INSERT INTO sa_templates (pack_version_id, code, question_pattern, split, required_capabilities) "
-                     "VALUES (%s,%s,'q',%s,%s)", (pack, code, split, Jsonb(caps)))
+                     "VALUES (%s,%s,%s,%s,%s)", (pack, code, f"{split} 질문", split, Jsonb(caps)))
     url = f"/api/slots/{slot['slot_id']}/candidates/auto"
     refused(client.post(url, json={"pack_version_id": pack}), 404, "not_found")   # 안 잠긴 팩
     assert pack not in {p["pack_version_id"] for p in client.get("/api/packs").json()["packs"]}
@@ -59,8 +59,12 @@ def test_auto_candidates_over_http(agent_db_context, agent_request, monkeypatch)
                  "VALUES (%s,'fixed_response','auto','frozen',now())", (pack,))
     conn.execute("UPDATE sa_pack_versions SET status='locked', locked_at=now() WHERE pack_version_id=%s", (pack,))
     listed = client.get("/api/packs")
-    assert listed.status_code == 200 and "비밀 문항" not in listed.text
-    assert {"pack_version_id": pack, "name": "IT 운영", "version": "1", "dev_tasks": 1, "held_tasks": 2} in listed.json()["packs"]
+    assert listed.status_code == 200 and "비밀 문항" not in listed.text and "held 질문" not in listed.text
+    services = sorted({c.split(".")[0] for c in base["capabilities"]} | {"test"})
+    shown = next(p for p in listed.json()["packs"] if p["pack_version_id"] == pack)
+    assert sorted(shown.pop("services")) == services
+    assert shown == {"pack_version_id": pack, "name": "IT 운영", "version": "1", "dev_tasks": 1, "held_tasks": 2,
+                     "task_types": 2, "examples": ["dev 질문"]}
 
     first = client.post(url, json={"pack_version_id": pack})
     assert first.status_code == 200, first.text

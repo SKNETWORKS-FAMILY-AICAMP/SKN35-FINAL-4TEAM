@@ -1,4 +1,5 @@
 import json
+import os
 import pathlib
 import sys
 from urllib.parse import urlsplit
@@ -8,6 +9,13 @@ import pytest
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend" / "src"))
 EX = ROOT / "contracts" / "examples"
+
+# 시험은 저장소 루트의 실제 .env(운영 DB 주소·API 키)를 읽지 않습니다. 필요한 값은 환경 변수로 직접 줍니다.
+os.environ["PYTHON_DOTENV_DISABLED"] = "1"  # load_dotenv (자식 프로세스 포함)
+from slotagent.common import db, llm  # noqa: E402
+
+db._ENV_FILE = pathlib.Path(os.devnull)
+llm.dotenv_values = lambda *args, **kwargs: {}
 
 
 def load(name: str) -> dict:

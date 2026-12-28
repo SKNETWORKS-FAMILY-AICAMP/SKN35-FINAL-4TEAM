@@ -19,6 +19,7 @@ from starlette.exceptions import HTTPException
 from slotagent.api import (
     chat,
     eng_auth,
+    eng_customer_tasks,
     eng_errors,
     eng_experiments,
     eng_improve,
@@ -165,6 +166,7 @@ def create_app(connect: Callable | None = None) -> FastAPI:
     app.include_router(eng_payments.router)
     app.include_router(eng_experiments.router)
     app.include_router(eng_trial_explain.router)
+    app.include_router(eng_customer_tasks.router)
     app.include_router(eng_improve.router)
     app.include_router(eng_plan_proposal.router)
     app.include_router(eng_intake.router)
